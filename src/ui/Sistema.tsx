@@ -9,6 +9,7 @@ import { Icone } from './comp/Icone';
 import { registrarFluido, type Preferencias } from './preferencias';
 import type { ArExterno } from './automatico';
 import { fmt } from './campos';
+import { BotaoFichaFluido } from './FichaFluido';
 
 interface Props {
   cfg: Config;
@@ -50,7 +51,7 @@ export function Sistema({ cfg, set, prefs, setPrefs, arExterno }: Props) {
       <Altitude valor={cfg.altitude} onValor={(altitude) => set({ altitude })} />
 
       <fieldset class="bloco">
-        <legend>Fluido</legend>
+        <legend class="legenda-com-info">Fluido <BotaoFichaFluido id={cfg.fluido} rotulo={dadosFluido(cfg.fluido).rotulo} /></legend>
         <div class="chips">
           {recentes.map((id) => (
             <button type="button" class={`chip ${cfg.fluido === id ? 'ativo' : ''}`} aria-pressed={cfg.fluido === id} onClick={() => escolherFluido(id)}>

@@ -3,6 +3,7 @@ import { fluido, pressaoSaturacao, temperaturaSaturacaoDetalhada, faixaTabela, F
 import { UNIDADES, manometricaParaAbsoluta, pressaoAtmosferica } from '../core/unidades';
 import type { Config } from './config';
 import { CampoNumero, Cartao, fmt, lerNumero } from './campos';
+import { BotaoFichaFluido } from './FichaFluido';
 
 export function TabelaPT({ cfg }: { cfg: Config; set: (m: Partial<Config>) => void }) {
   const [p, setP] = useState('');
@@ -50,7 +51,7 @@ export function TabelaPT({ cfg }: { cfg: Config; set: (m: Partial<Config>) => vo
         )}
         {mistura && <p class="nota">Mistura: use orvalho para superaquecimento e bolha para sub-resfriamento. Carregue sempre em fase líquida.</p>}
       </Cartao>
-      <Cartao titulo={`${f.rotulo} em ${u.rotulo}, a ${alt} m`} classe="cartao-tabela">
+      <Cartao titulo={<span class="titulo-com-info">{`${f.rotulo} em ${u.rotulo}, a ${alt} m`}<BotaoFichaFluido id={f.id} rotulo={f.rotulo} /></span>} classe="cartao-tabela">
         <table class="tabela">
           <thead><tr><th>°C</th>{mistura ? <><th>Bolha</th><th>Orvalho</th></> : <th>Pressão</th>}</tr></thead>
           <tbody>

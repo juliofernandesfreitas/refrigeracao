@@ -7,6 +7,8 @@ import { EtiquetaEstado } from './comp/EtiquetaEstado';
 import { Expansivel } from './comp/Expansivel';
 import { Icone } from './comp/Icone';
 import type { ArExterno } from './automatico';
+import { CicloFrigorifico } from './comp/CicloFrigorifico';
+import { componentesDaFalha } from './ciclo';
 
 const NOMES: Record<keyof Indicadores, string> = {
   pBaixa: 'Pressão de baixa', pAlta: 'Pressão de alta', sa: 'Superaquecimento', sr: 'Sub-resfriamento',
@@ -50,6 +52,8 @@ export function ResultadoDiagnostico({ d, l, perfilId, cfg, arEstimado }: Props)
 
   const rotuloSA = fsa.origem === 'SA do evaporador' ? 'SA do evaporador' : 'Superaquecimento';
   const outros = conhecidos.filter((x) => x !== 'sa' && x !== 'sr');
+  const principal = !d.normal && d.hipoteses.length > 0 ? d.hipoteses[0] : null;
+  const ciclo = principal ? componentesDaFalha(principal.falha.id) : { partes: [], onde: '' };
 
   return (
     <div class="resultado" id="resultado">
@@ -111,6 +115,17 @@ export function ResultadoDiagnostico({ d, l, perfilId, cfg, arEstimado }: Props)
           {faltam.length > 0 && <p class="nota">Para um diagnóstico mais seguro, informe: {faltam.join('; ')}.</p>}
         </Cartao>
       )}
+
+      <Cartao titulo={principal ? 'Onde olhar no sistema' : 'Ciclo do sistema'}>
+        <CicloFrigorifico expansao={perfil.expansao} suspeitos={ciclo.partes}
+          valores={{ evaporacao: `Evap. ${fmt(k.tEvap)} °C`, condensacao: `Cond. ${fmt(k.tCondBolha)} °C`, sa: `SA ${fmt(fsa.valor)} K`, sr: `SR ${fmt(k.sr)} K` }}
+          descricao={principal
+            ? `Ciclo frigorífico com ${principal.falha.nome.toLowerCase()} marcado em vermelho. ${ciclo.onde}`
+            : 'Ciclo frigorífico: compressor, condensador, filtro secador, expansão e evaporador.'} />
+        {principal
+          ? <p class="ciclo-legenda"><span class="ciclo-ponto suspeito" aria-hidden="true" /><span><strong>{principal.falha.nome}:</strong> {ciclo.onde}</span></p>
+          : <p class="nota">Linha vermelha: lado de alta. Linha azul: lado de baixa. Nenhuma peça suspeita.</p>}
+      </Cartao>
 
       {arEstimado && (
         <p class="nota-estimado"><Icone nome="sol" tamanho={16} />Ar externo estimado pela previsão do tempo ({fmt(arEstimado.valor)} °C às {arEstimado.hora}). Meça à sombra para confirmar o CTOA e a pressão de alta.</p>

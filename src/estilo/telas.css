@@ -162,3 +162,59 @@ body.digitando .tela { padding-bottom: 40vh; }
 .foto-canto { fill: #fff; stroke: var(--cor-baixa); stroke-width: 3; vector-effect: non-scaling-stroke; }
 .foto-canto-toque { fill: transparent; cursor: grab; touch-action: none; }
 .foto-visor { display: block; width: 60%; margin: 0 auto; border-radius: 8px; image-rendering: pixelated; }
+
+/* ---------- Ficha do fluido (botão "i") ---------- */
+.botao-info {
+  flex: none; width: 36px; height: 36px; border-radius: 18px; border: 0; padding: 0;
+  display: inline-flex; align-items: center; justify-content: center;
+  background: var(--cor-selecao); color: var(--cor-baixa); position: relative;
+}
+.botao-info::after { content: ''; position: absolute; inset: -6px; } /* alvo de toque de 48 px */
+.botao-info.claro { background: var(--cor-painel-chip); color: var(--cor-painel-texto); }
+.contexto-resto {
+  display: flex; align-items: center; gap: var(--e2); flex: 1; min-width: 0; min-height: 44px;
+  border: 0; padding: 0; background: none; color: inherit; text-align: left;
+}
+.contexto > .contexto-chip.forte { border: 0; color: inherit; }
+.legenda-com-info, .titulo-com-info { display: flex; align-items: center; justify-content: space-between; gap: var(--e2); width: 100%; }
+.ficha { display: flex; flex-direction: column; gap: var(--e4); }
+.ficha-topo { display: flex; flex-direction: column; gap: var(--e1); }
+.ficha-formula { font-size: var(--fs-tela); font-weight: var(--fw-display); letter-spacing: -0.01em; overflow-wrap: anywhere; }
+.ficha-nome { font-size: var(--fs-corpo); color: var(--cor-tinta-suave); }
+.ficha-classe { align-self: flex-start; margin-top: var(--e2); padding: 6px 12px; border-radius: var(--raio-pilula); font-size: var(--fs-legenda); background: var(--cor-ok-fundo); color: var(--cor-ok-forte); }
+.ficha-classe.classe-a2l, .ficha-classe.classe-a2 { background: var(--cor-atencao-fundo); color: var(--cor-atencao); }
+.ficha-classe.classe-a3, .ficha-classe.classe-b2l, .ficha-classe.classe-b1 { background: var(--cor-critico-fundo); color: var(--cor-critico); }
+.ficha-sub { font-size: var(--fs-rotulo); font-weight: var(--fw-forte); margin-bottom: var(--e1); }
+.ficha-quimico { margin-left: 6px; color: var(--cor-tinta-suave); font-weight: var(--fw-normal); }
+.ficha-valor { text-align: right; max-width: 60%; }
+
+/* ---------- Ciclo frigorífico ---------- */
+.ciclo { display: block; width: 100%; height: auto; max-width: 460px; margin: 0 auto; }
+.ciclo .linha { fill: none; stroke-width: 5; stroke-linecap: round; stroke-linejoin: round; opacity: 0.35; }
+.ciclo .linha.alta, .ciclo .fluxo.alta { stroke: var(--cor-alta); }
+.ciclo .linha.baixa, .ciclo .fluxo.baixa { stroke: var(--cor-baixa); }
+.ciclo .fluxo { fill: none; stroke-width: 3; stroke-linecap: round; stroke-linejoin: round; stroke-dasharray: 6 12; animation: correr 1.4s linear infinite; }
+@keyframes correr { to { stroke-dashoffset: -18; } }
+.ciclo-linhas.suspeito .linha { stroke: var(--cor-critico); opacity: 0.6; }
+.ciclo .peca-corpo { fill: var(--cor-campo); stroke: var(--cor-tinta-suave); stroke-width: 2.5; }
+.ciclo .peca-corpo.capilar { fill: none; stroke-width: 3; }
+.ciclo .peca-ponto { fill: var(--cor-tinta-suave); }
+.ciclo .bulbo { fill: none; stroke: var(--cor-tinta-suave); stroke-width: 1.5; stroke-dasharray: 3 3; }
+.ciclo .serpentina, .ciclo .compressor-seta { fill: none; stroke: var(--cor-tinta-suave); stroke-width: 1.8; stroke-linecap: round; }
+.ciclo .ciclo-peca.suspeito .peca-corpo { fill: var(--cor-critico-fundo); stroke: var(--cor-critico); stroke-width: 3.5; }
+.ciclo .ciclo-peca.suspeito .peca-corpo.capilar { fill: none; }
+.ciclo .ciclo-peca.suspeito .serpentina, .ciclo .ciclo-peca.suspeito .compressor-seta { stroke: var(--cor-critico); }
+.ciclo .ciclo-peca.suspeito .ciclo-rotulo { fill: var(--cor-critico); font-weight: var(--fw-forte); }
+.ciclo-rotulo { font-family: var(--fonte); font-size: 12.5px; font-weight: var(--fw-medio); fill: var(--cor-tinta); text-anchor: middle; }
+.ciclo-rotulo.inicio { text-anchor: start; }
+.ciclo-rotulo.fim { text-anchor: end; }
+.ciclo-valor { font-family: var(--fonte); font-size: 11.5px; fill: var(--cor-tinta-suave); text-anchor: middle; }
+.ciclo-valor.inicio { text-anchor: start; }
+.ciclo-valor.inicio-linha { text-anchor: start; }
+.marca-halo { fill: var(--cor-critico); opacity: 0.25; transform-origin: center; animation: pulsar 1.6s ease-out infinite; }
+.marca-fundo { fill: var(--cor-critico); }
+.marca-texto { font-family: var(--fonte); font-size: 13px; font-weight: var(--fw-display); fill: #fff; text-anchor: middle; }
+@keyframes pulsar { 0% { transform: scale(1); opacity: 0.4; } 100% { transform: scale(1.9); opacity: 0; } }
+@media (prefers-reduced-motion: reduce) { .ciclo .fluxo, .marca-halo { animation: none; } }
+.ciclo-legenda { display: flex; gap: var(--e2); align-items: flex-start; margin-top: var(--e3); font-size: var(--fs-rotulo); line-height: 1.4; }
+.ciclo-ponto { flex: none; width: 12px; height: 12px; border-radius: 6px; margin-top: 4px; background: var(--cor-critico); }

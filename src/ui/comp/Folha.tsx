@@ -1,5 +1,9 @@
 import type { ComponentChildren } from 'preact';
 import { useEffect, useRef } from 'preact/hooks';
+import { createPortal } from 'preact/compat';
+
+/** Quantas folhas estão abertas (uma pode abrir por cima de outra). */
+let abertas = 0;
 
 interface Props {
   aberta: boolean;
@@ -19,11 +23,17 @@ export function Folha({ aberta, titulo, aoFechar, children, rotuloFechar = 'Pron
     const tecla = (e: KeyboardEvent) => { if (e.key === 'Escape') aoFechar(); };
     ref.current?.addEventListener('keydown', tecla);
     const el = ref.current;
+    abertas += 1;
     document.body.classList.add('com-folha');
-    return () => { el?.removeEventListener('keydown', tecla); document.body.classList.remove('com-folha'); };
+    return () => {
+      el?.removeEventListener('keydown', tecla);
+      abertas -= 1;
+      if (abertas === 0) document.body.classList.remove('com-folha');
+    };
   }, [aberta]);
   if (!aberta) return null;
-  return (
+  // Vai direto no <body>: aberta de dentro do painel do topo, a folha não pode herdar o empilhamento nem as cores dele.
+  return createPortal(
     <div class="folha-fundo" onClick={(e) => { if (e.target === e.currentTarget) aoFechar(); }}>
       <div class="folha" role="dialog" aria-modal="true" aria-label={titulo} tabIndex={-1} ref={ref}>
         <span class="folha-alca" aria-hidden="true" />
@@ -33,6 +43,7 @@ export function Folha({ aberta, titulo, aoFechar, children, rotuloFechar = 'Pron
         </div>
         <div class="folha-corpo">{children}</div>
       </div>
-    </div>
+    </div>,
+    document.body,
   );
 }

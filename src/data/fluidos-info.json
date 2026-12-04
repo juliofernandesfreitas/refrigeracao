@@ -1,0 +1,870 @@
+{
+ "fonte": "CoolProp 8.1.0; GWP 100 anos IPCC AR4",
+ "fluidos": [
+  {
+   "id": "R22",
+   "rotulo": "R-22",
+   "classe": "A1",
+   "classeTexto": "Baixa toxicidade, não inflamável",
+   "tipo": "puro",
+   "familia": "HCFC",
+   "oleo": "Mineral ou alquilbenzeno",
+   "aplicacao": "Ar-condicionado e refrigeração antigos (em eliminação)",
+   "substitui": null,
+   "nomeQuimico": "Clorodifluorometano",
+   "formula": "CHClF₂",
+   "cas": "75-45-6",
+   "gwp": 1810,
+   "odp": 0.055,
+   "massaMolar": 86.47,
+   "ebulicaoBolha": -40.8,
+   "ebulicaoOrvalho": -40.8,
+   "tcrit": 96.1,
+   "pcritBar": 49.9,
+   "densidadeLiquido25": 1191.0
+  },
+  {
+   "id": "R410A",
+   "rotulo": "R-410A",
+   "classe": "A1",
+   "classeTexto": "Baixa toxicidade, não inflamável",
+   "tipo": "mistura",
+   "familia": "HFC",
+   "oleo": "POE",
+   "aplicacao": "Ar-condicionado split e residencial",
+   "substitui": "R-22",
+   "composicao": [
+    {
+     "componente": "R-32",
+     "nome": "Difluorometano",
+     "formula": "CH₂F₂",
+     "massa": 50.0
+    },
+    {
+     "componente": "R-125",
+     "nome": "Pentafluoroetano",
+     "formula": "C₂HF₅",
+     "massa": 50.0
+    }
+   ],
+   "gwp": 2088,
+   "odp": 0.0,
+   "massaMolar": 72.59,
+   "serie": "quase azeotrópica",
+   "ebulicaoBolha": -51.4,
+   "ebulicaoOrvalho": -51.4,
+   "glide": 0.1,
+   "tcrit": 71.3,
+   "pcritBar": 49.0,
+   "densidadeLiquido25": 1059.0
+  },
+  {
+   "id": "R32",
+   "rotulo": "R-32",
+   "classe": "A2L",
+   "classeTexto": "Baixa toxicidade, levemente inflamável",
+   "tipo": "puro",
+   "familia": "HFC",
+   "oleo": "POE ou PVE",
+   "aplicacao": "Ar-condicionado split e inverter",
+   "substitui": "R-410A",
+   "nomeQuimico": "Difluorometano",
+   "formula": "CH₂F₂",
+   "cas": "75-10-5",
+   "gwp": 675,
+   "odp": 0,
+   "massaMolar": 52.02,
+   "ebulicaoBolha": -51.7,
+   "ebulicaoOrvalho": -51.7,
+   "tcrit": 78.1,
+   "pcritBar": 57.8,
+   "densidadeLiquido25": 961.0
+  },
+  {
+   "id": "R454B",
+   "rotulo": "R-454B",
+   "classe": "A2L",
+   "classeTexto": "Baixa toxicidade, levemente inflamável",
+   "tipo": "mistura",
+   "familia": "HFO/HFC",
+   "oleo": "POE",
+   "aplicacao": "Ar-condicionado",
+   "substitui": "R-410A",
+   "composicao": [
+    {
+     "componente": "R-32",
+     "nome": "Difluorometano",
+     "formula": "CH₂F₂",
+     "massa": 68.9
+    },
+    {
+     "componente": "R-1234yf",
+     "nome": "2,3,3,3-Tetrafluoropropeno",
+     "formula": "C₃H₂F₄",
+     "massa": 31.1
+    }
+   ],
+   "gwp": 466,
+   "odp": 0.0,
+   "massaMolar": 62.61,
+   "serie": "zeotrópica",
+   "ebulicaoBolha": -50.7,
+   "ebulicaoOrvalho": -49.5,
+   "glide": 1.2,
+   "tcrit": 78.3,
+   "pcritBar": 53.0,
+   "densidadeLiquido25": 986.0
+  },
+  {
+   "id": "R407C",
+   "rotulo": "R-407C",
+   "classe": "A1",
+   "classeTexto": "Baixa toxicidade, não inflamável",
+   "tipo": "mistura",
+   "familia": "HFC",
+   "oleo": "POE",
+   "aplicacao": "Ar-condicionado e chillers",
+   "substitui": "R-22",
+   "composicao": [
+    {
+     "componente": "R-32",
+     "nome": "Difluorometano",
+     "formula": "CH₂F₂",
+     "massa": 23.0
+    },
+    {
+     "componente": "R-125",
+     "nome": "Pentafluoroetano",
+     "formula": "C₂HF₅",
+     "massa": 25.0
+    },
+    {
+     "componente": "R-134a",
+     "nome": "1,1,1,2-Tetrafluoroetano",
+     "formula": "C₂H₂F₄",
+     "massa": 52.0
+    }
+   ],
+   "gwp": 1774,
+   "odp": 0.0,
+   "massaMolar": 86.2,
+   "serie": "zeotrópica",
+   "ebulicaoBolha": -43.6,
+   "ebulicaoOrvalho": -36.6,
+   "glide": 7.0,
+   "tcrit": 86.1,
+   "pcritBar": 46.4,
+   "densidadeLiquido25": 1137.0
+  },
+  {
+   "id": "R134a",
+   "rotulo": "R-134a",
+   "classe": "A1",
+   "classeTexto": "Baixa toxicidade, não inflamável",
+   "tipo": "puro",
+   "familia": "HFC",
+   "oleo": "POE (PAG no automotivo)",
+   "aplicacao": "Refrigeradores, chillers e ar automotivo",
+   "substitui": "R-12",
+   "nomeQuimico": "1,1,1,2-Tetrafluoroetano",
+   "formula": "C₂H₂F₄",
+   "cas": "811-97-2",
+   "gwp": 1430,
+   "odp": 0,
+   "massaMolar": 102.03,
+   "ebulicaoBolha": -26.1,
+   "ebulicaoOrvalho": -26.1,
+   "tcrit": 101.1,
+   "pcritBar": 40.6,
+   "densidadeLiquido25": 1207.0
+  },
+  {
+   "id": "R1234yf",
+   "rotulo": "R-1234yf",
+   "classe": "A2L",
+   "classeTexto": "Baixa toxicidade, levemente inflamável",
+   "tipo": "puro",
+   "familia": "HFO",
+   "oleo": "PAG ou POE",
+   "aplicacao": "Ar-condicionado automotivo",
+   "substitui": "R-134a",
+   "nomeQuimico": "2,3,3,3-Tetrafluoropropeno",
+   "formula": "C₃H₂F₄",
+   "cas": "754-12-1",
+   "gwp": 4,
+   "odp": 0,
+   "massaMolar": 114.04,
+   "ebulicaoBolha": -29.5,
+   "ebulicaoOrvalho": -29.5,
+   "tcrit": 94.7,
+   "pcritBar": 33.8,
+   "densidadeLiquido25": 1092.0
+  },
+  {
+   "id": "R1234ze",
+   "rotulo": "R-1234ze(E)",
+   "classe": "A2L",
+   "classeTexto": "Baixa toxicidade, levemente inflamável",
+   "tipo": "puro",
+   "familia": "HFO",
+   "oleo": "POE",
+   "aplicacao": "Chillers e bombas de calor",
+   "substitui": "R-134a",
+   "nomeQuimico": "trans-1,3,3,3-Tetrafluoropropeno",
+   "formula": "C₃H₂F₄",
+   "cas": "29118-24-9",
+   "gwp": 6,
+   "odp": 0,
+   "massaMolar": 114.04,
+   "ebulicaoBolha": -19.0,
+   "ebulicaoOrvalho": -19.0,
+   "tcrit": 109.4,
+   "pcritBar": 36.3,
+   "densidadeLiquido25": 1163.0
+  },
+  {
+   "id": "R513A",
+   "rotulo": "R-513A",
+   "classe": "A1",
+   "classeTexto": "Baixa toxicidade, não inflamável",
+   "tipo": "mistura",
+   "familia": "HFO/HFC",
+   "oleo": "POE",
+   "aplicacao": "Refrigeração comercial e chillers",
+   "substitui": "R-134a",
+   "composicao": [
+    {
+     "componente": "R-1234yf",
+     "nome": "2,3,3,3-Tetrafluoropropeno",
+     "formula": "C₃H₂F₄",
+     "massa": 56.0
+    },
+    {
+     "componente": "R-134a",
+     "nome": "1,1,1,2-Tetrafluoroetano",
+     "formula": "C₂H₂F₄",
+     "massa": 44.0
+    }
+   ],
+   "gwp": 631,
+   "odp": 0.0,
+   "massaMolar": 108.43,
+   "serie": "azeotrópica",
+   "ebulicaoBolha": -29.4,
+   "ebulicaoOrvalho": -29.3,
+   "glide": 0.1,
+   "tcrit": 95.4,
+   "pcritBar": 36.6,
+   "densidadeLiquido25": 1134.0
+  },
+  {
+   "id": "R404A",
+   "rotulo": "R-404A",
+   "classe": "A1",
+   "classeTexto": "Baixa toxicidade, não inflamável",
+   "tipo": "mistura",
+   "familia": "HFC",
+   "oleo": "POE",
+   "aplicacao": "Refrigeração comercial de média e baixa temperatura",
+   "substitui": "R-502",
+   "composicao": [
+    {
+     "componente": "R-125",
+     "nome": "Pentafluoroetano",
+     "formula": "C₂HF₅",
+     "massa": 44.0
+    },
+    {
+     "componente": "R-134a",
+     "nome": "1,1,1,2-Tetrafluoroetano",
+     "formula": "C₂H₂F₄",
+     "massa": 4.0
+    },
+    {
+     "componente": "R-143a",
+     "nome": "1,1,1-Trifluoroetano",
+     "formula": "C₂H₃F₃",
+     "massa": 52.0
+    }
+   ],
+   "gwp": 3922,
+   "odp": 0.0,
+   "massaMolar": 97.6,
+   "serie": "zeotrópica",
+   "ebulicaoBolha": -46.2,
+   "ebulicaoOrvalho": -45.5,
+   "glide": 0.8,
+   "tcrit": 72.1,
+   "pcritBar": 37.3,
+   "densidadeLiquido25": 1044.0
+  },
+  {
+   "id": "R507A",
+   "rotulo": "R-507A",
+   "classe": "A1",
+   "classeTexto": "Baixa toxicidade, não inflamável",
+   "tipo": "mistura",
+   "familia": "HFC",
+   "oleo": "POE",
+   "aplicacao": "Refrigeração comercial de baixa temperatura",
+   "substitui": "R-502",
+   "composicao": [
+    {
+     "componente": "R-125",
+     "nome": "Pentafluoroetano",
+     "formula": "C₂HF₅",
+     "massa": 50.0
+    },
+    {
+     "componente": "R-143a",
+     "nome": "1,1,1-Trifluoroetano",
+     "formula": "C₂H₃F₃",
+     "massa": 50.0
+    }
+   ],
+   "gwp": 3985,
+   "odp": 0.0,
+   "massaMolar": 98.86,
+   "serie": "azeotrópica",
+   "ebulicaoBolha": -46.7,
+   "ebulicaoOrvalho": -46.7,
+   "glide": 0.0,
+   "tcrit": 70.6,
+   "pcritBar": 37.0,
+   "densidadeLiquido25": 1048.0
+  },
+  {
+   "id": "R448A",
+   "rotulo": "R-448A",
+   "classe": "A1",
+   "classeTexto": "Baixa toxicidade, não inflamável",
+   "tipo": "mistura",
+   "familia": "HFO/HFC",
+   "oleo": "POE",
+   "aplicacao": "Refrigeração comercial",
+   "substitui": "R-404A",
+   "composicao": [
+    {
+     "componente": "R-32",
+     "nome": "Difluorometano",
+     "formula": "CH₂F₂",
+     "massa": 26.0
+    },
+    {
+     "componente": "R-125",
+     "nome": "Pentafluoroetano",
+     "formula": "C₂HF₅",
+     "massa": 26.0
+    },
+    {
+     "componente": "R-1234yf",
+     "nome": "2,3,3,3-Tetrafluoropropeno",
+     "formula": "C₃H₂F₄",
+     "massa": 20.0
+    },
+    {
+     "componente": "R-134a",
+     "nome": "1,1,1,2-Tetrafluoroetano",
+     "formula": "C₂H₂F₄",
+     "massa": 21.0
+    },
+    {
+     "componente": "R-1234ze(E)",
+     "nome": "trans-1,3,3,3-Tetrafluoropropeno",
+     "formula": "C₃H₂F₄",
+     "massa": 7.0
+    }
+   ],
+   "gwp": 1387,
+   "odp": 0.0,
+   "massaMolar": 86.28,
+   "serie": "zeotrópica",
+   "ebulicaoBolha": -46.2,
+   "ebulicaoOrvalho": -39.7,
+   "glide": 6.5,
+   "tcrit": 82.8,
+   "pcritBar": 46.1,
+   "densidadeLiquido25": 1097.0
+  },
+  {
+   "id": "R449A",
+   "rotulo": "R-449A",
+   "classe": "A1",
+   "classeTexto": "Baixa toxicidade, não inflamável",
+   "tipo": "mistura",
+   "familia": "HFO/HFC",
+   "oleo": "POE",
+   "aplicacao": "Refrigeração comercial",
+   "substitui": "R-404A",
+   "composicao": [
+    {
+     "componente": "R-32",
+     "nome": "Difluorometano",
+     "formula": "CH₂F₂",
+     "massa": 24.3
+    },
+    {
+     "componente": "R-125",
+     "nome": "Pentafluoroetano",
+     "formula": "C₂HF₅",
+     "massa": 24.7
+    },
+    {
+     "componente": "R-1234yf",
+     "nome": "2,3,3,3-Tetrafluoropropeno",
+     "formula": "C₃H₂F₄",
+     "massa": 25.3
+    },
+    {
+     "componente": "R-134a",
+     "nome": "1,1,1,2-Tetrafluoroetano",
+     "formula": "C₂H₂F₄",
+     "massa": 25.7
+    }
+   ],
+   "gwp": 1397,
+   "odp": 0.0,
+   "massaMolar": 87.21,
+   "serie": "zeotrópica",
+   "ebulicaoBolha": -45.9,
+   "ebulicaoOrvalho": -39.8,
+   "glide": 6.0,
+   "tcrit": 82.5,
+   "pcritBar": 45.2,
+   "densidadeLiquido25": 1097.0
+  },
+  {
+   "id": "R452A",
+   "rotulo": "R-452A",
+   "classe": "A1",
+   "classeTexto": "Baixa toxicidade, não inflamável",
+   "tipo": "mistura",
+   "familia": "HFO/HFC",
+   "oleo": "POE",
+   "aplicacao": "Transporte frigorífico e refrigeração comercial",
+   "substitui": "R-404A",
+   "composicao": [
+    {
+     "componente": "R-32",
+     "nome": "Difluorometano",
+     "formula": "CH₂F₂",
+     "massa": 11.0
+    },
+    {
+     "componente": "R-125",
+     "nome": "Pentafluoroetano",
+     "formula": "C₂HF₅",
+     "massa": 59.0
+    },
+    {
+     "componente": "R-1234yf",
+     "nome": "2,3,3,3-Tetrafluoropropeno",
+     "formula": "C₃H₂F₄",
+     "massa": 30.0
+    }
+   ],
+   "gwp": 2140,
+   "odp": 0.0,
+   "massaMolar": 103.51,
+   "serie": "zeotrópica",
+   "ebulicaoBolha": -46.9,
+   "ebulicaoOrvalho": -42.9,
+   "glide": 4.0,
+   "tcrit": 75.1,
+   "pcritBar": 39.8,
+   "densidadeLiquido25": 1124.0
+  },
+  {
+   "id": "R454C",
+   "rotulo": "R-454C",
+   "classe": "A2L",
+   "classeTexto": "Baixa toxicidade, levemente inflamável",
+   "tipo": "mistura",
+   "familia": "HFO/HFC",
+   "oleo": "POE",
+   "aplicacao": "Refrigeração comercial",
+   "substitui": "R-404A",
+   "composicao": [
+    {
+     "componente": "R-32",
+     "nome": "Difluorometano",
+     "formula": "CH₂F₂",
+     "massa": 21.5
+    },
+    {
+     "componente": "R-1234yf",
+     "nome": "2,3,3,3-Tetrafluoropropeno",
+     "formula": "C₃H₂F₄",
+     "massa": 78.5
+    }
+   ],
+   "gwp": 148,
+   "odp": 0.0,
+   "massaMolar": 90.78,
+   "serie": "zeotrópica",
+   "ebulicaoBolha": -45.4,
+   "ebulicaoOrvalho": -37.2,
+   "glide": 8.2,
+   "tcrit": 87.6,
+   "pcritBar": 43.7,
+   "densidadeLiquido25": 1045.0
+  },
+  {
+   "id": "R455A",
+   "rotulo": "R-455A",
+   "classe": "A2L",
+   "classeTexto": "Baixa toxicidade, levemente inflamável",
+   "tipo": "mistura",
+   "familia": "HFO/HFC/CO₂",
+   "oleo": "POE",
+   "aplicacao": "Refrigeração comercial",
+   "substitui": "R-404A",
+   "composicao": [
+    {
+     "componente": "R-744",
+     "nome": "Dióxido de carbono",
+     "formula": "CO₂",
+     "massa": 3.0
+    },
+    {
+     "componente": "R-32",
+     "nome": "Difluorometano",
+     "formula": "CH₂F₂",
+     "massa": 21.5
+    },
+    {
+     "componente": "R-1234yf",
+     "nome": "2,3,3,3-Tetrafluoropropeno",
+     "formula": "C₃H₂F₄",
+     "massa": 75.5
+    }
+   ],
+   "gwp": 148,
+   "odp": 0.0,
+   "massaMolar": 87.45,
+   "serie": "zeotrópica",
+   "ebulicaoBolha": -52.1,
+   "ebulicaoOrvalho": -38.6,
+   "glide": 13.5,
+   "tcrit": 85.6,
+   "pcritBar": 46.0,
+   "densidadeLiquido25": 1032.0
+  },
+  {
+   "id": "R407A",
+   "rotulo": "R-407A",
+   "classe": "A1",
+   "classeTexto": "Baixa toxicidade, não inflamável",
+   "tipo": "mistura",
+   "familia": "HFC",
+   "oleo": "POE",
+   "aplicacao": "Refrigeração comercial",
+   "substitui": "R-22 e R-404A",
+   "composicao": [
+    {
+     "componente": "R-32",
+     "nome": "Difluorometano",
+     "formula": "CH₂F₂",
+     "massa": 20.0
+    },
+    {
+     "componente": "R-125",
+     "nome": "Pentafluoroetano",
+     "formula": "C₂HF₅",
+     "massa": 40.0
+    },
+    {
+     "componente": "R-134a",
+     "nome": "1,1,1,2-Tetrafluoroetano",
+     "formula": "C₂H₂F₄",
+     "massa": 40.0
+    }
+   ],
+   "gwp": 2107,
+   "odp": 0.0,
+   "massaMolar": 90.11,
+   "serie": "zeotrópica",
+   "ebulicaoBolha": -45.0,
+   "ebulicaoOrvalho": -38.6,
+   "glide": 6.4,
+   "tcrit": 82.2,
+   "pcritBar": 45.1,
+   "densidadeLiquido25": 1145.0
+  },
+  {
+   "id": "R407F",
+   "rotulo": "R-407F",
+   "classe": "A1",
+   "classeTexto": "Baixa toxicidade, não inflamável",
+   "tipo": "mistura",
+   "familia": "HFC",
+   "oleo": "POE",
+   "aplicacao": "Refrigeração comercial",
+   "substitui": "R-22 e R-404A",
+   "composicao": [
+    {
+     "componente": "R-32",
+     "nome": "Difluorometano",
+     "formula": "CH₂F₂",
+     "massa": 30.0
+    },
+    {
+     "componente": "R-125",
+     "nome": "Pentafluoroetano",
+     "formula": "C₂HF₅",
+     "massa": 30.0
+    },
+    {
+     "componente": "R-134a",
+     "nome": "1,1,1,2-Tetrafluoroetano",
+     "formula": "C₂H₂F₄",
+     "massa": 40.0
+    }
+   ],
+   "gwp": 1825,
+   "odp": 0.0,
+   "massaMolar": 82.06,
+   "serie": "zeotrópica",
+   "ebulicaoBolha": -46.1,
+   "ebulicaoOrvalho": -39.7,
+   "glide": 6.4,
+   "tcrit": 82.6,
+   "pcritBar": 47.5,
+   "densidadeLiquido25": 1117.0
+  },
+  {
+   "id": "R422D",
+   "rotulo": "R-422D",
+   "classe": "A1",
+   "classeTexto": "Baixa toxicidade, não inflamável",
+   "tipo": "mistura",
+   "familia": "HFC/HC",
+   "oleo": "Mineral, alquilbenzeno ou POE",
+   "aplicacao": "Retrofit de sistemas com R-22",
+   "substitui": "R-22",
+   "composicao": [
+    {
+     "componente": "R-125",
+     "nome": "Pentafluoroetano",
+     "formula": "C₂HF₅",
+     "massa": 65.1
+    },
+    {
+     "componente": "R-134a",
+     "nome": "1,1,1,2-Tetrafluoroetano",
+     "formula": "C₂H₂F₄",
+     "massa": 31.5
+    },
+    {
+     "componente": "R-600a",
+     "nome": "Isobutano",
+     "formula": "C₄H₁₀",
+     "massa": 3.4
+    }
+   ],
+   "gwp": 2729,
+   "odp": 0.0,
+   "massaMolar": 109.94,
+   "serie": "zeotrópica",
+   "ebulicaoBolha": -43.4,
+   "ebulicaoOrvalho": -38.4,
+   "glide": 5.0,
+   "tcrit": 78.1,
+   "pcritBar": 38.0,
+   "densidadeLiquido25": 1144.0
+  },
+  {
+   "id": "R427A",
+   "rotulo": "R-427A",
+   "classe": "A1",
+   "classeTexto": "Baixa toxicidade, não inflamável",
+   "tipo": "mistura",
+   "familia": "HFC",
+   "oleo": "POE",
+   "aplicacao": "Retrofit de sistemas com R-22",
+   "substitui": "R-22",
+   "composicao": [
+    {
+     "componente": "R-32",
+     "nome": "Difluorometano",
+     "formula": "CH₂F₂",
+     "massa": 15.0
+    },
+    {
+     "componente": "R-125",
+     "nome": "Pentafluoroetano",
+     "formula": "C₂HF₅",
+     "massa": 25.0
+    },
+    {
+     "componente": "R-143a",
+     "nome": "1,1,1-Trifluoroetano",
+     "formula": "C₂H₃F₃",
+     "massa": 10.0
+    },
+    {
+     "componente": "R-134a",
+     "nome": "1,1,1,2-Tetrafluoroetano",
+     "formula": "C₂H₂F₄",
+     "massa": 50.0
+    }
+   ],
+   "gwp": 2138,
+   "odp": 0.0,
+   "massaMolar": 90.44,
+   "serie": "zeotrópica",
+   "ebulicaoBolha": -43.0,
+   "ebulicaoOrvalho": -36.2,
+   "glide": 6.8,
+   "tcrit": 85.5,
+   "pcritBar": 44.1,
+   "densidadeLiquido25": 1130.0
+  },
+  {
+   "id": "R290",
+   "rotulo": "R-290 (propano)",
+   "classe": "A3",
+   "classeTexto": "Baixa toxicidade, altamente inflamável",
+   "tipo": "puro",
+   "familia": "HC (natural)",
+   "oleo": "Mineral ou POE, conforme o compressor",
+   "aplicacao": "Refrigeração comercial compacta e ar-condicionado pequeno",
+   "substitui": "R-22 e R-404A",
+   "nomeQuimico": "Propano",
+   "formula": "C₃H₈",
+   "cas": "74-98-6",
+   "gwp": 3,
+   "odp": 0,
+   "massaMolar": 44.1,
+   "ebulicaoBolha": -42.1,
+   "ebulicaoOrvalho": -42.1,
+   "tcrit": 96.7,
+   "pcritBar": 42.5,
+   "densidadeLiquido25": 492.0
+  },
+  {
+   "id": "R600a",
+   "rotulo": "R-600a (isobutano)",
+   "classe": "A3",
+   "classeTexto": "Baixa toxicidade, altamente inflamável",
+   "tipo": "puro",
+   "familia": "HC (natural)",
+   "oleo": "Mineral ou alquilbenzeno",
+   "aplicacao": "Refrigeradores e freezers domésticos",
+   "substitui": "R-12 e R-134a",
+   "nomeQuimico": "Isobutano",
+   "formula": "C₄H₁₀",
+   "cas": "75-28-5",
+   "gwp": 3,
+   "odp": 0,
+   "massaMolar": 58.12,
+   "ebulicaoBolha": -11.7,
+   "ebulicaoOrvalho": -11.7,
+   "tcrit": 134.7,
+   "pcritBar": 36.3,
+   "densidadeLiquido25": 551.0
+  },
+  {
+   "id": "R12",
+   "rotulo": "R-12",
+   "classe": "A1",
+   "classeTexto": "Baixa toxicidade, não inflamável",
+   "tipo": "puro",
+   "familia": "CFC",
+   "oleo": "Mineral",
+   "aplicacao": "Refrigeradores e ar automotivo antigos (proibido)",
+   "substitui": null,
+   "nomeQuimico": "Diclorodifluorometano",
+   "formula": "CCl₂F₂",
+   "cas": "75-71-8",
+   "gwp": 10900,
+   "odp": 1.0,
+   "massaMolar": 120.91,
+   "ebulicaoBolha": -29.8,
+   "ebulicaoOrvalho": -29.8,
+   "tcrit": 112.0,
+   "pcritBar": 41.4,
+   "densidadeLiquido25": 1311.0
+  },
+  {
+   "id": "R502",
+   "rotulo": "R-502",
+   "classe": "A1",
+   "classeTexto": "Baixa toxicidade, não inflamável",
+   "tipo": "mistura",
+   "familia": "CFC/HCFC",
+   "oleo": "Mineral ou alquilbenzeno",
+   "aplicacao": "Refrigeração de baixa temperatura antiga (proibido)",
+   "substitui": null,
+   "composicao": [
+    {
+     "componente": "R-22",
+     "nome": "Clorodifluorometano",
+     "formula": "CHClF₂",
+     "massa": 48.8
+    },
+    {
+     "componente": "R-115",
+     "nome": "Cloropentafluoroetano",
+     "formula": "C₂ClF₅",
+     "massa": 51.2
+    }
+   ],
+   "gwp": 4657,
+   "odp": 0.334,
+   "massaMolar": 111.63,
+   "serie": "azeotrópica",
+   "ebulicaoBolha": -44.8,
+   "ebulicaoOrvalho": -44.3,
+   "glide": 0.5,
+   "tcrit": 82.3,
+   "pcritBar": 40.5,
+   "densidadeLiquido25": 1226.0
+  },
+  {
+   "id": "R717",
+   "rotulo": "R-717 (amônia)",
+   "classe": "B2L",
+   "classeTexto": "Maior toxicidade, levemente inflamável",
+   "tipo": "puro",
+   "familia": "Natural",
+   "oleo": "Mineral ou PAO",
+   "aplicacao": "Refrigeração industrial (não usar cobre nem latão)",
+   "substitui": null,
+   "nomeQuimico": "Amônia",
+   "formula": "NH₃",
+   "cas": "7664-41-7",
+   "gwp": 0,
+   "odp": 0,
+   "massaMolar": 17.03,
+   "ebulicaoBolha": -33.3,
+   "ebulicaoOrvalho": -33.3,
+   "tcrit": 132.4,
+   "pcritBar": 113.6,
+   "densidadeLiquido25": 603.0
+  },
+  {
+   "id": "R744",
+   "rotulo": "R-744 (CO₂)",
+   "classe": "A1",
+   "classeTexto": "Baixa toxicidade, não inflamável",
+   "tipo": "puro",
+   "familia": "Natural",
+   "oleo": "POE ou PAG",
+   "aplicacao": "Refrigeração comercial transcrítica e cascata",
+   "substitui": "R-404A",
+   "nomeQuimico": "Dióxido de carbono",
+   "formula": "CO₂",
+   "cas": "124-38-9",
+   "gwp": 1,
+   "odp": 0,
+   "massaMolar": 44.01,
+   "ebulicaoBolha": null,
+   "ebulicaoOrvalho": null,
+   "nota": "A 1 atm o CO₂ sublima a −78,5 °C (gelo-seco); só existe líquido acima de 5,2 bar (ponto triplo).",
+   "tcrit": 31.0,
+   "pcritBar": 73.8,
+   "densidadeLiquido25": 711.0
+  }
+ ]
+}

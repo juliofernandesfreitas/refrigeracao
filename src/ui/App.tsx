@@ -12,6 +12,7 @@ import { UNIDADES } from '../core/unidades';
 import { usePreferencias } from './preferencias';
 import { useLocalAutomatico } from './automatico';
 import { AvisoAtualizacao, CartaoAtualizacoes } from './Atualizacoes';
+import { BotaoFichaFluido } from './FichaFluido';
 
 const ABAS: readonly { id: 'diag' | 'pt' | 'estatica' | 'faixas'; nome: string; titulo: string; icone: NomeIcone }[] = [
   { id: 'diag', nome: 'Diagnóstico', titulo: 'Diagnóstico', icone: 'diagnostico' },
@@ -64,13 +65,19 @@ export function App() {
           )}
         </div>
         {aba !== 'faixas' && (
-          <button type="button" class="contexto" onClick={() => setFolha(true)} aria-label="Trocar equipamento e local">
-            <span class="contexto-chip forte">{fluido(cfg.fluido).rotulo}</span>
-            {aba === 'diag' && <span class="contexto-chip">{CURTO[perfil.id] ?? perfil.nome}</span>}
-            <span class="contexto-chip">{uni}</span>
-            <span class="contexto-chip"><span class="icone-gps"><Icone nome="local" tamanho={14} espessura={2.4} /></span>{cfg.altitude || '0'} m</span>
-            <span class="contexto-abrir"><Icone nome="abaixo" tamanho={16} espessura={2.4} /></span>
-          </button>
+          <div class="contexto">
+            <button type="button" class="contexto-chip forte" onClick={() => setFolha(true)} aria-label={`Fluido ${fluido(cfg.fluido).rotulo}: trocar`}>
+              {fluido(cfg.fluido).rotulo}
+            </button>
+            {/* No Diagnóstico falta espaço a 360 px: lá a ficha fica na folha Equipamento e local. */}
+            {aba !== 'diag' && <BotaoFichaFluido id={cfg.fluido} rotulo={fluido(cfg.fluido).rotulo} claro />}
+            <button type="button" class="contexto-resto" onClick={() => setFolha(true)} aria-label="Trocar equipamento e local">
+              {aba === 'diag' && <span class="contexto-chip">{CURTO[perfil.id] ?? perfil.nome}</span>}
+              <span class="contexto-chip">{uni}</span>
+              <span class="contexto-chip"><span class="icone-gps"><Icone nome="local" tamanho={14} espessura={2.4} /></span>{cfg.altitude || '0'} m</span>
+              <span class="contexto-abrir"><Icone nome="abaixo" tamanho={16} espessura={2.4} /></span>
+            </button>
+          </div>
         )}
       </header>
 
