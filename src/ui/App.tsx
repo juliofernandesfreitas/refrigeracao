@@ -66,7 +66,13 @@ export function App() {
 
   // Com o teclado aberto, a barra de resultado e a navegação saem da frente do campo.
   useEffect(() => {
-    const entra = (e: FocusEvent) => { if ((e.target as HTMLElement).matches?.('input[type="text"]')) document.body.classList.add('digitando'); };
+    const entra = (e: FocusEvent) => {
+      const campo = e.target as HTMLElement;
+      if (!campo.matches?.('input[type="text"]')) return;
+      document.body.classList.add('digitando');
+      // O topo encolhe e o teclado sobe: depois que a tela se ajusta, traz o campo para o meio da área visível.
+      for (const atraso of [120, 400]) setTimeout(() => { if (document.activeElement === campo) campo.scrollIntoView({ block: 'center', behavior: 'auto' }); }, atraso);
+    };
     const sai = () => document.body.classList.remove('digitando');
     document.addEventListener('focusin', entra);
     document.addEventListener('focusout', sai);

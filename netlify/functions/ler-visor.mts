@@ -4,6 +4,7 @@
  * MODELO_IA troca o modelo (padrão claude-opus-5-5; claude-haiku-5-5 sai bem mais barato).
  */
 import Anthropic from '@anthropic-ai/sdk';
+import { CHAVE_DO_APP } from '../../src/atualizacao/chave.ts';
 
 const TAMANHO_MAXIMO = 3_000_000; // ~2,2 MB de JPEG em base64
 
@@ -62,7 +63,7 @@ export default async (req: Request): Promise<Response> => {
   if (req.method === 'OPTIONS') return resposta(null, 204, origem);
   if (req.method !== 'POST') return resposta({ erro: 'Use POST.' }, 405, origem);
   if (o && !origem) return resposta({ erro: 'Origem não permitida.' }, 403, null);
-  if (req.headers.get('x-app') !== 'refrigeracao') return resposta({ erro: 'Pedido sem identificação do app.' }, 403, origem);
+  if (req.headers.get('x-app') !== CHAVE_DO_APP) return resposta({ erro: 'Pedido sem identificação do app.' }, 403, origem);
 
   const chave = process.env.ANTHROPIC_API_KEY;
   if (!chave) return resposta({ erro: 'A leitura com IA ainda não foi ligada: falta colocar a chave da Anthropic no site (ANTHROPIC_API_KEY).' }, 503, origem);
