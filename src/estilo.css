@@ -6,7 +6,7 @@
   color-scheme: light;
 }
 @media (prefers-color-scheme: dark) {
-  :root {
+  :root:not([data-theme="light"]) {
     --fundo: #0f1620; --cartao: #18222e; --texto: #e7edf4; --suave: #9aa8b8; --borda: #2c3a4a;
     --primaria: #4c9bf0; --primaria-texto: #08121d; --campo: #0f1822;
     --ok: #6fd393; --ok-fundo: #133222; --atencao: #f3c75a; --atencao-fundo: #332a10;
@@ -14,6 +14,13 @@
     color-scheme: dark;
   }
 }
+:root[data-theme="dark"] {
+    --fundo: #0f1620; --cartao: #18222e; --texto: #e7edf4; --suave: #9aa8b8; --borda: #2c3a4a;
+    --primaria: #4c9bf0; --primaria-texto: #08121d; --campo: #0f1822;
+    --ok: #6fd393; --ok-fundo: #133222; --atencao: #f3c75a; --atencao-fundo: #332a10;
+    --critico: #ff8a80; --critico-fundo: #3a1714; --baixo: #7fb2ff; --alto: #ffa46b;
+    color-scheme: dark;
+  }
 * { box-sizing: border-box; }
 body { margin: 0; background: var(--fundo); color: var(--texto); font: 16px/1.45 system-ui, -apple-system, "Segoe UI", Roboto, sans-serif; }
 .topo { position: sticky; top: 0; z-index: 5; background: var(--primaria); color: var(--primaria-texto); padding: 10px 16px 0; padding-top: max(10px, env(safe-area-inset-top)); }

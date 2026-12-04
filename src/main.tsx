@@ -1,7 +1,10 @@
 import { render } from 'preact';
-import { registerSW } from 'virtual:pwa-register';
 import { App } from './ui/App';
 import './estilo.css';
 
-registerSW({ immediate: true });
 render(<App />, document.getElementById('app')!);
+
+// Modo offline: registra o service worker quando o navegador permite.
+import('virtual:pwa-register')
+  .then(({ registerSW }) => registerSW({ immediate: true }))
+  .catch(() => { /* sem service worker: o app funciona online normalmente */ });
