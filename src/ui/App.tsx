@@ -76,7 +76,7 @@ export function App() {
 
       <main class={`tela tela-${aba}`}>
         <AvisoAtualizacao />
-        {aba === 'diag' && <Diagnostico cfg={cfg} leituras={leituras} setLeituras={setLeituras} arExterno={arExterno} />}
+        {aba === 'diag' && <Diagnostico cfg={cfg} leituras={leituras} setLeituras={setLeituras} arExterno={arExterno} aoTrocarFluido={(id) => set({ fluido: id })} />}
         {aba === 'pt' && <TabelaPT cfg={cfg} set={set} />}
         {aba === 'estatica' && <PressaoEstatica cfg={cfg} set={set} />}
         {aba === 'faixas' && (

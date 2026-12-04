@@ -92,5 +92,5 @@ export default defineConfig({
     }),
     pacoteAtualizacao(),
   ],
-  test: { include: ['tests/**/*.test.ts'] },
+  test: { include: ['tests/**/*.test.ts', 'netlify/**/*.test.ts'] },
 });

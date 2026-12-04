@@ -28,3 +28,8 @@
   [headers.values]
     Cache-Control = "no-cache"
     Access-Control-Allow-Origin = "*"
+
+# Leitura da foto do manifold com IA (netlify/functions/ler-visor.mts).
+# A chave fica na variável ANTHROPIC_API_KEY do site (Configuração do projeto > Variáveis de ambiente).
+[functions]
+  node_bundler = "esbuild"

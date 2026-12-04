@@ -8,6 +8,8 @@ import { Mostrador } from './comp/Mostrador';
 import { Icone } from './comp/Icone';
 import { ResultadoDiagnostico } from './ResultadoDiagnostico';
 import type { ArExterno } from './automatico';
+import { useState } from 'preact/hooks';
+import { FotoManifold } from './FotoManifold';
 
 type Campos = Record<string, string>;
 
@@ -57,9 +59,11 @@ interface Props {
   leituras: Campos;
   setLeituras: (f: (x: Campos) => Campos) => void;
   arExterno: ArExterno | null;
+  aoTrocarFluido: (id: string) => void;
 }
 
-export function Diagnostico({ cfg, leituras: c, setLeituras: setC, arExterno }: Props) {
+export function Diagnostico({ cfg, leituras: c, setLeituras: setC, arExterno, aoTrocarFluido }: Props) {
+  const [foto, setFoto] = useState<File | null>(null);
   const perfil = cfg.perfis.find((p) => p.id === cfg.perfil) ?? cfg.perfis[0];
   const uni = UNIDADES.find((u) => u.id === cfg.unidade)!.rotulo;
   // Valores automáticos entram só quando o campo está vazio; o que o técnico digita sempre vale.
@@ -110,10 +114,34 @@ export function Diagnostico({ cfg, leituras: c, setLeituras: setC, arExterno }: 
 
   const fsa = resultado ? faixaSA(perfil, resultado.d.calculos) : null;
   const rotuloSA = fsa && fsa.origem === 'SA do evaporador' ? 'SA evaporador' : 'SA total';
+  const escolherFoto = (e: Event) => {
+    const input = e.target as HTMLInputElement;
+    const f = input.files?.[0];
+    input.value = ''; // deixa escolher a mesma foto de novo
+    if (f) setFoto(f);
+  };
+  const botaoFoto = (rotulo: string, icone: 'camera' | 'galeria', classe: string, camera: boolean) => (
+    <label class={`botao ${classe} foto-escolher`}>
+      <Icone nome={icone} />{rotulo}
+      <input type="file" accept="image/*" capture={camera ? 'environment' : undefined} class="so-leitor" onChange={escolherFoto} />
+    </label>
+  );
+
   const irAoResultado = () => document.getElementById('resultado')?.scrollIntoView({ behavior: 'smooth', block: 'start' });
 
   return (
     <>
+      <section class="cartao foto-entrada">
+        <h2 class="cartao-titulo">Ler do manifold digital</h2>
+        <p class="nota">Tire uma foto do visor e o app preenche pressões e temperaturas.</p>
+        <div class="foto-entrada-botoes">
+          {botaoFoto('Tirar foto', 'camera', 'botao-principal', true)}
+          {botaoFoto('Da galeria', 'galeria', 'botao-secundario', false)}
+        </div>
+      </section>
+      <FotoManifold cfg={cfg} arquivo={foto} aoFechar={() => setFoto(null)} aoTrocarFluido={aoTrocarFluido}
+        aoPreencher={(campos) => { setC((x) => ({ ...x, ...campos })); setFoto(null); }} />
+
       {lado('Lado de baixa', 'lado-baixa', `${OBRIGATORIOS[0].ajuda}; temperatura ${OBRIGATORIOS[1].ajuda.toLowerCase()}.`, ['pBaixa', 'tSuccao'])}
       {lado('Lado de alta', 'lado-alta', `${OBRIGATORIOS[2].ajuda}; temperatura na ${OBRIGATORIOS[3].ajuda.toLowerCase()}.`, ['pAlta', 'tLiquido'])}
 

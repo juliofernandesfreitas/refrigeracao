@@ -140,6 +140,9 @@ body.digitando .barra-resultado, body.digitando .nav-inferior { display: none; }
 .botao { min-height: var(--toque); border-radius: 14px; padding: 0 18px; font-size: var(--fs-rotulo); font-weight: var(--fw-forte); border: 0; }
 .botao-principal { background: var(--cor-tinta); color: var(--cor-sobre-tinta); }
 .botao-pilula { border-radius: var(--raio-pilula); min-height: 44px; }
+.botao-secundario { background: var(--cor-campo); color: var(--cor-tinta); box-shadow: inset 0 0 0 1.5px var(--cor-borda-campo); }
+.botao { display: inline-flex; align-items: center; justify-content: center; gap: var(--e2); }
+.botao:disabled { opacity: 0.55; }
 .botao-texto { background: none; color: var(--cor-baixa); padding: 0 4px; text-decoration: underline; text-underline-offset: 3px; }
 
 .chave {

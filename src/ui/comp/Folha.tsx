@@ -6,10 +6,12 @@ interface Props {
   titulo: string;
   aoFechar: () => void;
   children: ComponentChildren;
+  /** Texto do botão de cima (padrão "Pronto"). */
+  rotuloFechar?: string;
 }
 
 /** Folha que sobe da parte de baixo da tela, ao alcance do polegar. */
-export function Folha({ aberta, titulo, aoFechar, children }: Props) {
+export function Folha({ aberta, titulo, aoFechar, children, rotuloFechar = 'Pronto' }: Props) {
   const ref = useRef<HTMLDivElement>(null);
   useEffect(() => {
     if (!aberta) return;
@@ -27,7 +29,7 @@ export function Folha({ aberta, titulo, aoFechar, children }: Props) {
         <span class="folha-alca" aria-hidden="true" />
         <div class="folha-topo">
           <h2>{titulo}</h2>
-          <button type="button" class="botao botao-principal botao-pilula" onClick={aoFechar}>Pronto</button>
+          <button type="button" class="botao botao-principal botao-pilula" onClick={aoFechar}>{rotuloFechar}</button>
         </div>
         <div class="folha-corpo">{children}</div>
       </div>
