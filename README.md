@@ -1,0 +1,32 @@
+# Refrigeração
+
+App de campo para diagnóstico de sistemas de refrigeração e ar-condicionado, feito para rodar no celular Android, inclusive sem internet (app web instalável).
+
+## Versão 0.1: diagnóstico
+
+- **Diagnóstico:** superaquecimento (total, do evaporador e da linha), sub-resfriamento, CTOA, approach, DTD, queda de temperatura do ar, superaquecimento de descarga e corrente. Classifica cada leitura pela faixa do tipo de sistema e aponta até três causas prováveis pela matriz de falhas, com o que conferir em cada uma.
+- **Tabela P×T:** conversão pressão ↔ temperatura para 26 fluidos, com bolha e orvalho nas misturas e correção de altitude.
+- **Pressão estática:** teste de não condensáveis.
+- **Faixas:** todas as faixas de referência podem ser editadas no celular.
+
+A base técnica é a especificação aprovada pelo Júlio, apoiada no material "Termodinâmica e Diagnóstico em Refrigeração".
+
+## Como funciona por dentro
+
+- `tools/gerar_tabelas.py` gera `src/data/saturacao.json` com o CoolProp (pressão absoluta em kPa de −50 a 70 °C, bolha e orvalho). Rodar com `npm run tabelas` (precisa de `pip install CoolProp`).
+- `src/core/` tem os cálculos, sem interface: `saturacao.ts`, `unidades.ts`, `perfis.ts` e `diagnostico.ts`.
+- `src/ui/` tem as telas (Preact).
+- `tests/` confere as tabelas contra a tabela do material de referência (diferença menor que 0,35 K) e os cenários de falha.
+
+## Comandos
+
+```bash
+npm install
+npm test          # testes
+npm run dev       # servidor local
+npm run build     # gera dist/ para publicar
+```
+
+## Fora desta versão
+
+R-438A (o CoolProp não tem o par binário R-32/isopentano), CO₂ transcrítico, carga térmica (etapas 2 e 3) e equalização.
