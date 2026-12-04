@@ -218,7 +218,7 @@ body.digitando .tela { padding-bottom: 40vh; }
   margin: -14px calc(-1 * var(--margem-tela)) 0;
   border-radius: 0 0 var(--raio-folha) var(--raio-folha);
   padding: var(--e2) var(--margem-tela) var(--e4);
-  box-shadow: var(--sombra-topo);
+  box-shadow: var(--sombra-topo); border-bottom: 1px solid var(--cor-painel-linha);
 }
 .fechar-servico .nota { margin-bottom: var(--e3); }
 .fechar-servico .botao { width: 100%; min-height: var(--toque-grande); }

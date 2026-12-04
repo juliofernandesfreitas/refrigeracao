@@ -4,7 +4,7 @@
   background: var(--cor-painel); color: var(--cor-painel-texto);
   padding: max(16px, env(safe-area-inset-top)) var(--margem-tela) 14px;
   display: flex; flex-direction: column; gap: var(--e3);
-  box-shadow: var(--sombra-topo);
+  box-shadow: var(--sombra-topo); border-bottom: 1px solid var(--cor-painel-linha);
 }
 .painel-linha { display: flex; align-items: center; justify-content: space-between; gap: var(--e3); min-height: 44px; }
 .painel-topo h1 { font-size: var(--fs-tela); font-weight: var(--fw-display); letter-spacing: -0.2px; line-height: 1.1; }
@@ -35,7 +35,7 @@
 /* ---------- Navegação inferior ---------- */
 .nav-inferior {
   position: fixed; left: 0; right: 0; bottom: 0; z-index: 20;
-  background: var(--cor-superficie); border-top: 1px solid var(--cor-divisoria);
+  background: var(--cor-nav); border-top: 1px solid var(--cor-divisoria);
   display: grid; grid-template-columns: repeat(4, minmax(0, 1fr));
   height: calc(var(--altura-nav) + env(safe-area-inset-bottom)); padding-bottom: env(safe-area-inset-bottom);
 }
@@ -51,7 +51,7 @@
 .barra-resultado {
   position: fixed; z-index: 15; left: 10px; right: 10px;
   bottom: calc(var(--altura-nav) + env(safe-area-inset-bottom));
-  background: var(--cor-painel); color: var(--cor-painel-texto); border: 0;
+  background: var(--cor-painel); color: var(--cor-painel-texto); border: 1px solid var(--cor-painel-linha); border-bottom: 0;
   border-radius: 22px 22px 0 0; padding: 12px 14px; box-shadow: var(--sombra-painel);
   display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)) auto; align-items: center; gap: var(--e2);
   text-align: left; min-height: 64px; max-width: 700px; margin: 0 auto;
@@ -218,7 +218,7 @@ body.com-folha { overflow: hidden; }
 }
 
 /* ---------- Tela de resultado (como no protótipo) ---------- */
-.painel-resultado-topo { box-shadow: none; padding-bottom: var(--e2); }
+.painel-resultado-topo { box-shadow: none; border-bottom-color: transparent; padding-bottom: var(--e2); }
 .painel-voltar { justify-content: flex-start; }
 .botao-voltar {
   flex: none; width: var(--toque); height: var(--toque); border-radius: 50%; border: 0;
