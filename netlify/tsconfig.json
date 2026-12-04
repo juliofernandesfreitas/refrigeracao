@@ -10,5 +10,5 @@
     "allowImportingTsExtensions": true,
     "types": ["node"]
   },
-  "include": ["functions", "*.test.ts"]
+  "include": ["functions", "edge-functions", "*.test.ts"]
 }

@@ -1,3 +1,4 @@
+import { CHAVE_DO_APP } from '../src/atualizacao/chave';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 
 const criar = vi.fn();
@@ -15,7 +16,7 @@ const { default: lerVisor } = await import('./functions/ler-visor.mts');
 const pedido = (corpo: unknown, cab: Record<string, string> = {}, metodo = 'POST') =>
   new Request('https://refrigeracao-y7jo.netlify.app/.netlify/functions/ler-visor', {
     method: metodo,
-    headers: { 'Content-Type': 'application/json', 'X-App': 'refrigeracao', Origin: 'https://localhost', ...cab },
+    headers: { 'Content-Type': 'application/json', 'X-App': CHAVE_DO_APP, Origin: 'https://localhost', ...cab },
     body: metodo === 'POST' ? JSON.stringify(corpo) : undefined,
   });
 
