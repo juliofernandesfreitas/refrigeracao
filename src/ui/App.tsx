@@ -13,15 +13,20 @@ import { usePreferencias } from './preferencias';
 import { useLocalAutomatico } from './automatico';
 import { AvisoAtualizacao, CartaoAtualizacoes } from './Atualizacoes';
 import { BotaoFichaFluido } from './FichaFluido';
-import { Novidades } from './Novidades';
 import { marcarVistas, temNaoVista } from './novidades';
+import { useTema } from './tema';
+import { CabecalhoVoltar } from './comp/CabecalhoVoltar';
+import { Mais, SUBTELAS, type Subtela } from './mais/Mais';
+import { HistoricoVersoes } from './mais/HistoricoVersoes';
+import { DadosExportacao } from './mais/DadosExportacao';
+import { SobreApp } from './mais/SobreApp';
 
-const ABAS: readonly { id: 'diag' | 'pt' | 'estatica' | 'novidades' | 'faixas'; nome: string; titulo: string; icone: NomeIcone }[] = [
+/** Navegação principal: as ferramentas de campo e o menu Mais (tema, configurações, versões, dados). */
+const ABAS: readonly { id: 'diag' | 'pt' | 'estatica' | 'mais'; nome: string; titulo: string; icone: NomeIcone }[] = [
   { id: 'diag', nome: 'Diagnóstico', titulo: 'Diagnóstico', icone: 'diagnostico' },
   { id: 'pt', nome: 'P×T', titulo: 'Tabela P×T', icone: 'tabela' },
   { id: 'estatica', nome: 'Estática', titulo: 'Pressão estática', icone: 'estatica' },
-  { id: 'novidades', nome: 'Novidades', titulo: 'Novidades', icone: 'historico' },
-  { id: 'faixas', nome: 'Ajustes', titulo: 'Ajustes', icone: 'ajustes' },
+  { id: 'mais', nome: 'Mais', titulo: 'Mais', icone: 'mais' },
 ];
 
 type Aba = (typeof ABAS)[number]['id'];
@@ -39,6 +44,8 @@ export function App() {
   const [folha, setFolha] = useState(false);
   const [leituras, setLeituras] = useState<Record<string, string>>({});
   const [resultadoAberto, setResultadoAberto] = useState(false);
+  const [sub, setSub] = useState<Subtela | null>(null);
+  const [tema, setTema] = useTema();
   const [novidadeNova, setNovidadeNova] = useState(() => temNaoVista());
   const { arExterno } = useLocalAutomatico({
     altitude: prefs.altitudeAutomatica,
@@ -46,9 +53,9 @@ export function App() {
     aoAchar: (m) => set({ altitude: String(m) }),
   });
 
-  // Tela de resultado: entra no histórico para o botão Voltar do celular fechar só ela.
+  // Resultado e telas do menu Mais entram no histórico para o botão Voltar do celular fechar só elas.
   useEffect(() => {
-    const voltar = () => setResultadoAberto(false);
+    const voltar = () => { setResultadoAberto(false); setSub(null); };
     window.addEventListener('popstate', voltar);
     return () => window.removeEventListener('popstate', voltar);
   }, []);
@@ -63,6 +70,19 @@ export function App() {
     window.scrollTo(0, 0);
   };
   const noResultado = aba === 'diag' && resultadoAberto;
+
+  const abrirSub = (s: Subtela) => {
+    history.pushState({ sub: s }, '');
+    setSub(s);
+    if (s === 'versoes') { marcarVistas(); setNovidadeNova(false); }
+    window.scrollTo(0, 0);
+  };
+  const fecharSub = () => {
+    if ((history.state as { sub?: string } | null)?.sub) history.back();
+    else setSub(null);
+    window.scrollTo(0, 0);
+  };
+  const naSub = aba === 'mais' && sub !== null;
 
   // Com o teclado aberto, a barra de resultado e a navegação saem da frente do campo.
   useEffect(() => {
@@ -80,8 +100,8 @@ export function App() {
   }, []);
 
   const atual = ABAS.find((a) => a.id === aba)!;
-  // Novidades e Ajustes não usam fluido nem unidade: o topo fica só com o título.
-  const comContexto = aba !== 'faixas' && aba !== 'novidades';
+  // O menu Mais não usa fluido nem unidade: o topo fica só com o título.
+  const comContexto = aba !== 'mais';
   const perfil = cfg.perfis.find((p) => p.id === cfg.perfil) ?? cfg.perfis[0];
   const uni = UNIDADES.find((u) => u.id === cfg.unidade)!.rotulo;
   const temLeitura = Object.values(leituras).some((v) => v !== '');
@@ -90,17 +110,11 @@ export function App() {
     <>
       <header class={`painel-topo${noResultado ? ' painel-resultado-topo' : ''}`}>
         {noResultado && (
-          <div class="painel-linha painel-voltar">
-            <button type="button" class="botao-voltar" onClick={fecharResultado} aria-label="Voltar às leituras">
-              <Icone nome="esquerda" tamanho={22} espessura={2.6} />
-            </button>
-            <div class="painel-titulo">
-              <h1>Resultado</h1>
-              <p class="painel-sub">{fluido(cfg.fluido).rotulo} · {CURTO[perfil.id] ?? perfil.nome} · {cfg.altitude || '0'} m</p>
-            </div>
-          </div>
+          <CabecalhoVoltar titulo="Resultado" rotuloVoltar="Voltar às leituras" aoVoltar={fecharResultado}
+            sub={`${fluido(cfg.fluido).rotulo} · ${CURTO[perfil.id] ?? perfil.nome} · ${cfg.altitude || '0'} m`} />
         )}
-        {!noResultado && (<>
+        {naSub && <CabecalhoVoltar titulo={SUBTELAS[sub]} sub="Mais" rotuloVoltar="Voltar ao menu Mais" aoVoltar={fecharSub} />}
+        {!noResultado && !naSub && (<>
         <div class="painel-linha">
           <h1>{atual.titulo}</h1>
           <div class="painel-acoes">
@@ -132,27 +146,21 @@ export function App() {
         </>)}
       </header>
 
-      <main class={`tela tela-${aba}`}>
+      <main class={`tela tela-${aba}${naSub ? ` subtela subtela-${sub}` : ''}`}>
         <AvisoAtualizacao />
         {aba === 'diag' && <Diagnostico cfg={cfg} leituras={leituras} setLeituras={setLeituras} arExterno={arExterno} aoTrocarFluido={(id) => set({ fluido: id })}
           resultadoAberto={resultadoAberto} abrirResultado={abrirResultado} fecharResultado={fecharResultado} />}
         {aba === 'pt' && <TabelaPT cfg={cfg} set={set} />}
         {aba === 'estatica' && <PressaoEstatica cfg={cfg} set={set} />}
-        {aba === 'novidades' && <Novidades />}
-        {aba === 'faixas' && (
-          <>
-            <button type="button" class="linha-acao" onClick={() => setFolha(true)}>
-              <span class="linha-acao-texto">
-                <span class="linha-acao-titulo">Equipamento e local</span>
-                <span class="linha-acao-sub">{fluido(cfg.fluido).rotulo}, {perfil.nome.toLowerCase()}, {uni}, {cfg.altitude || '0'} m</span>
-              </span>
-              <Icone nome="direita" />
-            </button>
-            <Faixas cfg={cfg} set={set} />
-            <CartaoAtualizacoes />
-            <p class="rodape">Funciona sem internet</p>
-          </>
+        {aba === 'mais' && !naSub && (
+          <Mais cfg={cfg} set={set} prefs={prefs} setPrefs={setPrefs} arExterno={arExterno} tema={tema} setTema={setTema}
+            novidadeNova={novidadeNova} abrir={abrirSub} abrirEquipamento={() => setFolha(true)} />
         )}
+        {naSub && sub === 'versoes' && <HistoricoVersoes />}
+        {naSub && sub === 'faixas' && <Faixas cfg={cfg} set={set} />}
+        {naSub && sub === 'atualizacoes' && <CartaoAtualizacoes />}
+        {naSub && sub === 'dados' && <DadosExportacao />}
+        {naSub && sub === 'sobre' && <SobreApp />}
       </main>
 
       <nav class="nav-inferior" aria-label="Telas">
@@ -160,12 +168,12 @@ export function App() {
           <button type="button" class={aba === a.id ? 'ativa' : ''} aria-current={aba === a.id ? 'page' : undefined}
             onClick={() => {
               if (resultadoAberto) fecharResultado();
-              if (a.id === 'novidades') { marcarVistas(); setNovidadeNova(false); }
+              if (sub) fecharSub();
               setAba(a.id); window.scrollTo(0, 0);
             }}>
             <span class="nav-icone">
               <Icone nome={a.icone} />
-              {a.id === 'novidades' && novidadeNova && <span class="nav-ponto" aria-label="Novidade não vista" />}
+              {a.id === 'mais' && novidadeNova && <span class="nav-ponto" aria-label="Novidade não vista" />}
             </span>
             {a.nome}
           </button>

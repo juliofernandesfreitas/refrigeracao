@@ -1,18 +1,34 @@
 /**
- * Histórico de versões mostrado na aba Novidades, do mais novo para o mais antigo.
+ * Histórico de versões (Mais › Histórico de versões), do mais novo para o mais antigo.
  * A cada mudança que chega ao app, acrescente uma entrada NO TOPO, em linguagem de campo
- * (o que o técnico vê ou ganha), sem nomes de código.
+ * (o que o técnico vê ou ganha), sem nomes de código, com o número da versão seguinte:
+ * sobe o do meio (v1.10.0 → v1.11.0) para novidade; o último (v1.10.0 → v1.10.1) para correção pequena.
  */
 export interface Novidade {
   /** Identificador único e crescente (data e hora de Brasília, AAAA-MM-DD HH:MM). */
   id: string;
+  /** Número da versão mostrado ao usuário, no formato vMAIOR.MENOR.CORREÇÃO (ex.: v1.10.0). */
+  versao: string;
   titulo: string;
   itens: string[];
 }
 
 export const NOVIDADES: readonly Novidade[] = [
   {
+    id: '2026-12-04 20:40',
+    versao: 'v1.10.0',
+    titulo: 'Menu Mais, temas e histórico de versões',
+    itens: [
+      'A barra de baixo ficou com 4 abas: Diagnóstico, P×T, Estática e Mais.',
+      'Em Mais: tema (automático, claro, escuro AMOLED, clean e clean escuro), unidade do manômetro, altitude e preferências.',
+      'O tema clean esconde textos de ajuda e sombras e deixa só o essencial na tela.',
+      'Histórico de versões com o número de cada versão e o que mudou nela.',
+      'Cópia dos dados do app (configuração e faixas) para guardar ou passar para outro celular.',
+    ],
+  },
+  {
     id: '2026-12-04 19:50',
+    versao: 'v1.9.0',
     titulo: 'Aba Novidades',
     itens: [
       'Nova aba com o histórico de versões e o que entrou em cada uma.',
@@ -21,6 +37,7 @@ export const NOVIDADES: readonly Novidade[] = [
   },
   {
     id: '2026-12-04 19:32',
+    versao: 'v1.8.0',
     titulo: 'Site do app protegido',
     itens: [
       'O endereço de onde o app baixa as atualizações só responde ao próprio app: aberto no navegador, não mostra nada.',
@@ -29,6 +46,7 @@ export const NOVIDADES: readonly Novidade[] = [
   },
   {
     id: '2026-12-04 19:23',
+    versao: 'v1.7.0',
     titulo: 'Teclado sem atrapalhar',
     itens: [
       'Com o teclado aberto, o topo encolhe e o campo que você está preenchendo vai para o meio da tela.',
@@ -36,6 +54,7 @@ export const NOVIDADES: readonly Novidade[] = [
   },
   {
     id: '2026-12-04 18:42',
+    versao: 'v1.6.0',
     titulo: 'Topo em grade e tela de Resultado',
     itens: [
       'Fluido, sistema, unidade e altitude aparecem em grade no topo; toque em qualquer um para trocar.',
@@ -46,6 +65,7 @@ export const NOVIDADES: readonly Novidade[] = [
   },
   {
     id: '2026-12-04 15:35',
+    versao: 'v1.5.0',
     titulo: 'Ficha do gás e ciclo frigorífico',
     itens: [
       'Botão "i" com a ficha do fluido: composição, propriedades, glide, classe de segurança, óleo e aplicação.',
@@ -54,6 +74,7 @@ export const NOVIDADES: readonly Novidade[] = [
   },
   {
     id: '2026-12-04 14:42',
+    versao: 'v1.4.0',
     titulo: 'Foto do manifold',
     itens: [
       'Tire foto do visor do manifold digital e o app preenche baixa, alta e temperaturas.',
@@ -62,6 +83,7 @@ export const NOVIDADES: readonly Novidade[] = [
   },
   {
     id: '2026-12-04 14:04',
+    versao: 'v1.3.0',
     titulo: 'Atualizar sozinho ou na mão',
     itens: [
       'Em Ajustes, chave "Atualizar sozinho" (vem ligada).',
@@ -70,6 +92,7 @@ export const NOVIDADES: readonly Novidade[] = [
   },
   {
     id: '2026-12-04 12:35',
+    versao: 'v1.2.0',
     titulo: 'Visual novo e preenchimento automático',
     itens: [
       'Visual novo, com letra fácil de ler no sol e botões ao alcance do polegar.',
@@ -81,6 +104,7 @@ export const NOVIDADES: readonly Novidade[] = [
   },
   {
     id: '2026-12-04 10:51',
+    versao: 'v1.1.0',
     titulo: 'App Android (APK)',
     itens: [
       'O app pode ser instalado como APK e funciona sem internet.',
@@ -89,6 +113,7 @@ export const NOVIDADES: readonly Novidade[] = [
   },
   {
     id: '2026-12-04 09:58',
+    versao: 'v1.0.0',
     titulo: 'Primeira versão: diagnóstico',
     itens: [
       'Superaquecimento, sub-resfriamento, CTOA, DTD e ΔT do ar, com pontos de orvalho e de bolha para gases com glide.',
@@ -103,7 +128,7 @@ export const NOVIDADES: readonly Novidade[] = [
 
 const CHAVE = 'refrigeracao.novidades.v1';
 
-/** Id da novidade mais nova que a pessoa já viu (null se nunca abriu a aba). */
+/** Id da novidade mais nova que a pessoa já viu (null se nunca abriu o histórico). */
 export function ultimaVista(): string | null {
   try { return localStorage.getItem(CHAVE); } catch { return null; }
 }
@@ -123,4 +148,15 @@ export function dataDaNovidade(id: string): string {
   if (!m) return id;
   const meses = ['janeiro', 'fevereiro', 'março', 'abril', 'maio', 'junho', 'julho', 'agosto', 'setembro', 'outubro', 'novembro', 'dezembro'];
   return `${Number(m[3])} de ${meses[Number(m[2]) - 1]} de ${m[1]}, ${m[4]}`;
+}
+
+/** Versão mais nova do histórico (a que está no app). */
+export const VERSAO_ATUAL = NOVIDADES[0].versao;
+
+/** Compara "v1.10.0" com "v1.9.2" pelos números: positivo se a for mais nova. */
+export function compararVersoes(a: string, b: string): number {
+  const na = a.replace(/^v/, '').split('.').map(Number);
+  const nb = b.replace(/^v/, '').split('.').map(Number);
+  for (let i = 0; i < 3; i++) if ((na[i] ?? 0) !== (nb[i] ?? 0)) return (na[i] ?? 0) - (nb[i] ?? 0);
+  return 0;
 }

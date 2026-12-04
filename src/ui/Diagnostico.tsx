@@ -140,7 +140,7 @@ export function Diagnostico({ cfg, leituras: c, setLeituras: setC, arExterno, ao
         <ResultadoDiagnostico {...resultado} perfilId={perfil.id} cfg={cfg} arEstimado={arEstimado ? arExterno : null} continuo />
         <section class="cartao fechar-servico">
           <h2 class="cartao-titulo">Antes de fechar o serviço</h2>
-          <p class="nota">Faltou alguma leitura ou quer conferir de novo? Volte às leituras: tudo que você digitou continua lá.</p>
+          <p class="nota ajuda">Faltou alguma leitura ou quer conferir de novo? Volte às leituras: tudo que você digitou continua lá.</p>
           <button type="button" class="botao botao-principal" onClick={fecharResultado}>Medir mais</button>
         </section>
       </>
@@ -151,7 +151,7 @@ export function Diagnostico({ cfg, leituras: c, setLeituras: setC, arExterno, ao
     <>
       <section class="cartao foto-entrada">
         <h2 class="cartao-titulo">Ler do manifold digital</h2>
-        <p class="nota">Tire uma foto do visor e o app preenche pressões e temperaturas.</p>
+        <p class="nota ajuda">Tire uma foto do visor e o app preenche pressões e temperaturas.</p>
         <div class="foto-entrada-botoes">
           {botaoFoto('Tirar foto', 'camera', 'botao-principal', true)}
           {botaoFoto('Da galeria', 'galeria', 'botao-secundario', false)}
@@ -175,7 +175,7 @@ export function Diagnostico({ cfg, leituras: c, setLeituras: setC, arExterno, ao
         <ol class="passos">{PASSOS.map((p) => <li>{p}</li>)}</ol>
       </Expansivel>
 
-      {!resultado && <p class="nota centro espera">Preencha as quatro leituras do manifold para ver o resultado.</p>}
+      {!resultado && <p class="nota ajuda centro espera">Preencha as quatro leituras do manifold para ver o resultado.</p>}
 
       <button type="button" class={`barra-resultado ${resultado ? 'completa' : ''}`} onClick={abrirResultado} disabled={!resultado}
         aria-label={resultado ? 'Ver o resultado completo' : `Faltam ${faltam} de 4 leituras`}>
