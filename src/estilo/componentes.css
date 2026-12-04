@@ -227,3 +227,11 @@ body.com-folha { overflow: hidden; }
 }
 .painel-titulo { min-width: 0; }
 .painel-sub { font-size: var(--fs-legenda); color: var(--cor-painel-suave); margin-top: 2px; }
+
+/* ---------- Digitando: o topo encolhe para o campo não ficar escondido ---------- */
+/* Com o teclado aberto sobra pouca tela; a grade de contexto some e fica só o título. */
+body.digitando .contexto-grade { display: none; }
+body.digitando .painel-topo { padding-top: max(8px, env(safe-area-inset-top)); padding-bottom: 8px; gap: 0; }
+body.digitando .painel-linha { min-height: 40px; }
+body.digitando .painel-topo h1 { font-size: 22px; }
+body.digitando .campo-caixa input { scroll-margin-top: 80px; scroll-margin-bottom: 24px; }
