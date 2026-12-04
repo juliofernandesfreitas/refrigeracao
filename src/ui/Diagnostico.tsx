@@ -1,11 +1,15 @@
-import { useState } from 'preact/hooks';
-import { diagnosticar, faixaSA, type Leituras, type Estado, type Indicadores } from '../core/diagnostico';
-import { COMPRESSORES, type TipoCompressor } from '../core/perfis';
-import { fluido } from '../core/saturacao';
+import { diagnosticar, faixaSA, type Leituras } from '../core/diagnostico';
+import type { Perfil } from '../core/perfis';
 import { UNIDADES } from '../core/unidades';
 import type { Config } from './config';
-import { CampoNumero, Cartao, Selecao, fmt, lerNumero } from './campos';
-import { Sistema } from './Sistema';
+import { CampoNumero, fmt, lerNumero } from './campos';
+import { Expansivel } from './comp/Expansivel';
+import { Mostrador } from './comp/Mostrador';
+import { Icone } from './comp/Icone';
+import { ResultadoDiagnostico } from './ResultadoDiagnostico';
+import type { ArExterno } from './automatico';
+import { useState } from 'preact/hooks';
+import { FotoManifold } from './FotoManifold';
 
 type Campos = Record<string, string>;
 
@@ -29,13 +33,6 @@ const EXTRAS: { k: string; rotulo: string; unidade: string; ajuda?: string }[] =
   { k: 'tFiltroSaida', rotulo: 'Saída do filtro secador', unidade: '°C' },
 ];
 
-const NOMES: Record<keyof Indicadores, string> = {
-  pBaixa: 'Pressão de baixa', pAlta: 'Pressão de alta', sa: 'Superaquecimento', sr: 'Sub-resfriamento',
-  corrente: 'Corrente', dtAr: 'Queda de temp. do ar',
-};
-
-const SETA: Record<Estado, string> = { baixo: '↓ baixo', normal: '= normal', alto: '↑ alto' };
-
 const PASSOS = [
   'Inspeção do ar e limpeza: filtros, serpentinas, ventiladores, recirculação de ar quente. Antes de ligar o manômetro.',
   'Identificação: fluido da etiqueta, dispositivo de expansão, reservatório de líquido, inverter.',
@@ -47,12 +44,31 @@ const PASSOS = [
   'Correção e comissionamento: reparo, filtro secador novo, nitrogênio, vácuo abaixo de 500 mícrons com teste de decaimento, carga por balança.',
 ];
 
-export function Diagnostico({ cfg, set }: { cfg: Config; set: (m: Partial<Config>) => void }) {
-  const [c, setC] = useState<Campos>({});
-  const [extras, setExtras] = useState(false);
+/** Rótulos curtos dos campos obrigatórios, na tela agrupada por lado do manifold. */
+const CURTOS: Record<string, string> = { pBaixa: 'Pressão', tSuccao: 'Temp. sucção', pAlta: 'Pressão', tLiquido: 'Temp. líquido' };
+
+/** Leituras extras que mais ajudam em cada tipo de sistema (o resto fica em "Outras leituras"). */
+function recomendadas(perfil: Perfil): string[] {
+  if (perfil.expansao === 'capilar') return ['tbuRetorno', 'tArCondensador', 'tArRetorno', 'tArInsuflamento', 'corrente', 'correnteNominal'];
+  if (perfil.dtAr !== null) return ['tSaidaEvap', 'tArCondensador', 'tArRetorno', 'tArInsuflamento', 'corrente', 'correnteNominal'];
+  return ['tSaidaEvap', 'tArRetorno', 'tArCondensador', 'tDescarga', 'corrente', 'correnteNominal'];
+}
+
+interface Props {
+  cfg: Config;
+  leituras: Campos;
+  setLeituras: (f: (x: Campos) => Campos) => void;
+  arExterno: ArExterno | null;
+  aoTrocarFluido: (id: string) => void;
+}
+
+export function Diagnostico({ cfg, leituras: c, setLeituras: setC, arExterno, aoTrocarFluido }: Props) {
+  const [foto, setFoto] = useState<File | null>(null);
   const perfil = cfg.perfis.find((p) => p.id === cfg.perfil) ?? cfg.perfis[0];
   const uni = UNIDADES.find((u) => u.id === cfg.unidade)!.rotulo;
-  const campo = (k: string) => c[k] ?? '';
+  // Valores automáticos entram só quando o campo está vazio; o que o técnico digita sempre vale.
+  const auto: Campos = arExterno ? { tArCondensador: fmt(arExterno.valor) } : {};
+  const campo = (k: string) => c[k] || auto[k] || '';
   const mudar = (k: string) => (v: string) => setC((x) => ({ ...x, [k]: v }));
 
   const num = (k: string) => lerNumero(campo(k));
@@ -67,105 +83,101 @@ export function Diagnostico({ cfg, set }: { cfg: Config; set: (m: Partial<Config
     resultado = { d: diagnosticar(perfil, l), l };
   }
 
-  return (
-    <>
-      <Cartao titulo="Sistema">
-        <Sistema cfg={cfg} set={set} />
-        <Selecao rotulo="Tipo de sistema" valor={perfil.id} onValor={(p) => set({ perfil: p })}
-          opcoes={cfg.perfis.map((p) => ({ id: p.id, nome: p.nome }))} />
-        <Selecao<TipoCompressor> rotulo="Compressor" valor={cfg.compressor} onValor={(compressor) => set({ compressor })}
-          opcoes={COMPRESSORES.map((x) => ({ id: x.id, nome: x.nome }))} />
-        <p class="nota">Carga: {perfil.carga}.{perfil.observacao ? ` ${perfil.observacao}` : ''}</p>
-      </Cartao>
+  const faltam = OBRIGATORIOS.filter((o) => num(o.k) === undefined).length;
+  const arEstimado = !c.tArCondensador && auto.tArCondensador !== undefined;
+  const idsRec = recomendadas(perfil);
+  const rec = idsRec.map((k) => EXTRAS.find((e) => e.k === k)!);
+  const outras = EXTRAS.filter((e) => !idsRec.includes(e.k));
+  const preenchidas = (lista: typeof EXTRAS) => lista.filter((e) => (c[e.k] ?? '') !== '').length;
 
-      <details class="cartao passos">
-        <summary>Protocolo em 8 passos</summary>
-        <ol>{PASSOS.map((p) => <li>{p}</li>)}</ol>
-      </details>
-
-      <Cartao titulo="Leituras">
-        {OBRIGATORIOS.map((o) => (
-          <CampoNumero rotulo={o.rotulo} unidade={o.tipo === 'p' ? uni : '°C'} valor={campo(o.k)} onValor={mudar(o.k)} ajuda={o.ajuda} />
-        ))}
-        <button type="button" class="secundario" onClick={() => setExtras(!extras)}>
-          {extras ? 'Esconder leituras extras' : 'Leituras extras (deixam o diagnóstico mais seguro)'}
-        </button>
-        {extras && (
-          <div class="grade2">
-            {EXTRAS.map((e) => (
-              <CampoNumero rotulo={e.rotulo} unidade={e.unidade} valor={campo(e.k)} onValor={mudar(e.k)} ajuda={e.ajuda} negativo={e.unidade !== 'A'} />
-            ))}
-          </div>
-        )}
-        <button type="button" class="link" onClick={() => setC({})}>Limpar leituras</button>
-      </Cartao>
-
-      {!completos && <p class="nota centro">Preencha as quatro leituras para ver o resultado.</p>}
-      {resultado && <Resultado {...resultado} perfilId={perfil.id} cfg={cfg} />}
-    </>
+  const campoExtra = (e: (typeof EXTRAS)[number]) => (
+    <CampoNumero formato="linha" rotulo={e.rotulo} unidade={e.unidade} valor={c[e.k] ?? ''} onValor={mudar(e.k)}
+      ajuda={e.ajuda} negativo={e.unidade !== 'A'}
+      sugestao={auto[e.k] ? { valor: auto[e.k], origem: `Previsão do tempo às ${arExterno!.hora} (estimado)` } : undefined} />
   );
-}
 
-function Resultado({ d, l, perfilId, cfg }: { d: ReturnType<typeof diagnosticar>; l: Leituras; perfilId: string; cfg: Config }) {
-  const k = d.calculos;
-  const perfil = cfg.perfis.find((p) => p.id === perfilId)!;
-  const fsa = faixaSA(perfil, k);
-  const mistura = fluido(l.fluido).tipo === 'mistura';
-  const faixa = (f: [number, number] | null) => (f ? `${fmt(f[0])} a ${fmt(f[1])}` : '—');
-  const linhas: [string, string, string][] = [
-    [mistura ? 'Evaporação (orvalho)' : 'Evaporação', `${fmt(k.tEvap)} °C`, ''],
-    [mistura ? 'Condensação (bolha / orvalho)' : 'Condensação', mistura ? `${fmt(k.tCondBolha)} / ${fmt(k.tCondOrvalho)} °C` : `${fmt(k.tCondBolha)} °C`, ''],
-    ['SA total no compressor', `${fmt(k.saTotal)} K`, perfil.expansao === 'capilar' ? fsa.origem : faixa(perfil.saTotal)],
-    ...(k.saEvap !== null ? [['SA do evaporador', `${fmt(k.saEvap)} K`, faixa(perfil.saEvap)] as [string, string, string]] : []),
-    ...(k.saLinha !== null ? [['Ganho na linha de sucção', `${fmt(k.saLinha)} K`, ''] as [string, string, string]] : []),
-    ['Sub-resfriamento', `${fmt(k.sr)} K`, faixa(perfil.sr)],
-    ...(k.ctoa !== null ? [['CTOA (condensação − ar)', `${fmt(k.ctoa)} K`, faixa(perfil.ctoa)] as [string, string, string]] : []),
-    ...(k.approach !== null ? [['Approach de líquido', `${fmt(k.approach)} K`, '3 a 6 (modernos)'] as [string, string, string]] : []),
-    ...(k.dtd !== null ? [['DTD (ar − evaporação)', `${fmt(k.dtd)} K`, faixa(perfil.dtd)] as [string, string, string]] : []),
-    ...(k.dtAr !== null ? [['Queda de temp. do ar', `${fmt(k.dtAr)} K`, faixa(perfil.dtAr)] as [string, string, string]] : []),
-    ...(k.saDescarga !== null ? [['SA de descarga', `${fmt(k.saDescarga)} K`, ''] as [string, string, string]] : []),
-    ...(k.correnteRel !== null ? [['Corrente / placa', `${fmt(k.correnteRel * 100, 0)} %`, '60 a 100 (a confirmar)'] as [string, string, string]] : []),
-  ];
-  const conhecidos = (Object.keys(d.indicadores) as (keyof Indicadores)[]).filter((x) => d.indicadores[x] !== null);
-  const faltam: string[] = [];
-  if (d.indicadores.pBaixa === null) faltam.push('ar de retorno (para avaliar a pressão de baixa)');
-  if (d.indicadores.pAlta === null) faltam.push('ar de entrada do condensador (para avaliar a pressão de alta)');
-  if (d.indicadores.corrente === null) faltam.push('corrente e corrente de placa');
+  const lado = (titulo: string, classe: string, nota: string, ks: [string, string]) => (
+    <section class={`lado ${classe}`}>
+      <div class="lado-topo">
+        <span class="lado-marca" aria-hidden="true" />
+        <h2>{titulo}</h2>
+      </div>
+      <div class="lado-campos">
+        {ks.map((k) => {
+          const o = OBRIGATORIOS.find((x) => x.k === k)!;
+          return <CampoNumero rotulo={CURTOS[k]} unidade={o.tipo === 'p' ? uni : '°C'} valor={c[k] ?? ''} onValor={mudar(k)} />;
+        })}
+      </div>
+      <p class="lado-nota">{nota}</p>
+    </section>
+  );
+
+  const fsa = resultado ? faixaSA(perfil, resultado.d.calculos) : null;
+  const rotuloSA = fsa && fsa.origem === 'SA do evaporador' ? 'SA evaporador' : 'SA total';
+  const escolherFoto = (e: Event) => {
+    const input = e.target as HTMLInputElement;
+    const f = input.files?.[0];
+    input.value = ''; // deixa escolher a mesma foto de novo
+    if (f) setFoto(f);
+  };
+  const botaoFoto = (rotulo: string, icone: 'camera' | 'galeria', classe: string, camera: boolean) => (
+    <label class={`botao ${classe} foto-escolher`}>
+      <Icone nome={icone} />{rotulo}
+      <input type="file" accept="image/*" capture={camera ? 'environment' : undefined} class="so-leitor" onChange={escolherFoto} />
+    </label>
+  );
+
+  const irAoResultado = () => document.getElementById('resultado')?.scrollIntoView({ behavior: 'smooth', block: 'start' });
 
   return (
     <>
-      {k.avisosLeitura.length > 0 && (
-        <Cartao classe="aviso">{k.avisosLeitura.map((a) => <p>{a}</p>)}</Cartao>
-      )}
-      <Cartao titulo="Resultado">
-        <table class="tabela">
-          <thead><tr><th>Grandeza</th><th>Medido</th><th>Faixa</th></tr></thead>
-          <tbody>{linhas.map(([a, b, c]) => <tr><td>{a}</td><td class="num">{b}</td><td class="faixa">{c}</td></tr>)}</tbody>
-        </table>
-        <div class="indicadores">
-          {conhecidos.map((x) => <span class={`ind ${d.indicadores[x]}`}>{NOMES[x]}: {SETA[d.indicadores[x]!]}</span>)}
+      <section class="cartao foto-entrada">
+        <h2 class="cartao-titulo">Ler do manifold digital</h2>
+        <p class="nota">Tire uma foto do visor e o app preenche pressões e temperaturas.</p>
+        <div class="foto-entrada-botoes">
+          {botaoFoto('Tirar foto', 'camera', 'botao-principal', true)}
+          {botaoFoto('Da galeria', 'galeria', 'botao-secundario', false)}
         </div>
-      </Cartao>
+      </section>
+      <FotoManifold cfg={cfg} arquivo={foto} aoFechar={() => setFoto(null)} aoTrocarFluido={aoTrocarFluido}
+        aoPreencher={(campos) => { setC((x) => ({ ...x, ...campos })); setFoto(null); }} />
 
-      {d.alertas.length > 0 && (
-        <Cartao titulo="Alertas">
-          {d.alertas.map((a) => <p class={`alerta ${a.nivel}`}>{a.texto}</p>)}
-        </Cartao>
-      )}
+      {lado('Lado de baixa', 'lado-baixa', `${OBRIGATORIOS[0].ajuda}; temperatura ${OBRIGATORIOS[1].ajuda.toLowerCase()}.`, ['pBaixa', 'tSuccao'])}
+      {lado('Lado de alta', 'lado-alta', `${OBRIGATORIOS[2].ajuda}; temperatura na ${OBRIGATORIOS[3].ajuda.toLowerCase()}.`, ['pAlta', 'tLiquido'])}
 
-      <Cartao titulo="Diagnóstico provável">
-        {d.normal && <p class="ok">As leituras estão dentro das faixas do tipo de sistema escolhido.</p>}
-        {!d.normal && d.hipoteses.length === 0 && <p>O padrão não bate com nenhuma falha da tabela. Confira as leituras e complete as extras.</p>}
-        {d.hipoteses.map((h, i) => (
-          <div class="hipotese">
-            <h3>{i + 1}. {h.falha.nome} <span class="pontos">{fmt(h.pontuacao * 100, 0)}%</span></h3>
-            {h.contrariam.length > 0 && <p class="nota">Não combina: {h.contrariam.map((x) => NOMES[x].toLowerCase()).join(', ')}.</p>}
-            <p><strong>Como confirmar:</strong> {h.falha.confirmar}</p>
-          </div>
-        ))}
-        {faltam.length > 0 && <p class="nota">Para um diagnóstico mais seguro, informe: {faltam.join('; ')}.</p>}
-        <p class="nota">Resultado provável. A decisão final é do técnico.</p>
-      </Cartao>
+      <section class="cartao cartao-lista">
+        <h2 class="cartao-titulo">Leituras que ajudam neste sistema</h2>
+        {rec.map(campoExtra)}
+        <Expansivel titulo="Outras leituras" resumo={`${preenchidas(outras)} de ${outras.length}`}>
+          {outras.map(campoExtra)}
+        </Expansivel>
+      </section>
+
+      <Expansivel classe="cartao" titulo="Protocolo em 8 passos">
+        <ol class="passos">{PASSOS.map((p) => <li>{p}</li>)}</ol>
+      </Expansivel>
+
+      {resultado
+        ? <ResultadoDiagnostico {...resultado} perfilId={perfil.id} cfg={cfg} arEstimado={arEstimado ? arExterno : null} />
+        : <p class="nota centro espera">Preencha as quatro leituras do manifold para ver o resultado.</p>}
+
+      <button type="button" class={`barra-resultado ${resultado ? 'completa' : ''}`} onClick={irAoResultado} disabled={!resultado}
+        aria-label={resultado ? 'Ver o resultado completo' : `Faltam ${faltam} de 4 leituras`}>
+        {resultado && fsa ? (
+          <>
+            <Mostrador rotulo={rotuloSA} valor={fsa.valor} unidade="K" faixa={fsa.faixa} estado={resultado.d.indicadores.sa} />
+            <Mostrador rotulo="Sub-resfr." valor={resultado.d.calculos.sr} unidade="K" faixa={perfil.sr} estado={resultado.d.indicadores.sr} />
+            <span class="barra-resultado-seta"><Icone nome="abaixo" /></span>
+          </>
+        ) : (
+          <span class="barra-resultado-falta">
+            <span class="pontos-progresso" aria-hidden="true">
+              {OBRIGATORIOS.map((o) => <span class={num(o.k) !== undefined ? 'cheio' : ''} />)}
+            </span>
+            Faltam {faltam} de 4 leituras
+          </span>
+        )}
+      </button>
     </>
   );
 }

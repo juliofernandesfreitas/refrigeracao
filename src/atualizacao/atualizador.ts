@@ -1,0 +1,212 @@
+import { useEffect, useState } from 'preact/hooks';
+import { Capacitor } from '@capacitor/core';
+import { decidir, lerInfoVersao, numeroApk, podeProcurar, type InfoVersao } from './regras';
+
+/** Versão deste pacote (hora do commit, em segundos), gravada na montagem. */
+export const VERSAO: number = __VERSAO__;
+
+/** Site de onde o APK busca as versões novas (versao.json e o pacote .zip). */
+export const ENDERECO_ATUALIZACAO = 'https://refrigeracao-y7jo.netlify.app/';
+
+const INTERVALO = 30 * 60 * 1000; // procura sozinho no máximo a cada 30 min (ao abrir ou voltar para o app)
+const TEMPO_LIMITE = 15 * 1000;
+const CHAVE = 'refrigeracao.atualizacao.v1';
+
+export type Fase =
+  | 'parado' // ainda não procurou
+  | 'procurando'
+  | 'atual' // já está na versão mais nova
+  | 'disponivel' // achou versão nova; espera o toque em "Atualizar"
+  | 'baixando'
+  | 'pronta' // baixada; entra ao reabrir o app (ou no toque em "Atualizar agora")
+  | 'precisa-apk' // a versão nova precisa de um APK novo
+  | 'sem-acesso'; // sem internet ou site fora do ar / privado
+
+export interface EstadoAtualizacao {
+  fase: Fase;
+  nativo: boolean;
+  /** Atualizar sozinho (padrão) ou só quando o usuário tocar em "Atualizar". */
+  automatica: boolean;
+  nova: InfoVersao | null;
+  ultimaProcura: number | null;
+}
+
+function lerAutomatica(): boolean {
+  try {
+    const v = JSON.parse(localStorage.getItem(CHAVE) ?? '{}') as { automatica?: unknown };
+    return v.automatica !== false;
+  } catch {
+    return true;
+  }
+}
+
+let estado: EstadoAtualizacao = {
+  fase: 'parado', nativo: Capacitor.isNativePlatform(), automatica: lerAutomatica(), nova: null, ultimaProcura: null,
+};
+const ouvintes = new Set<(e: EstadoAtualizacao) => void>();
+function mudar(parcial: Partial<EstadoAtualizacao>) {
+  estado = { ...estado, ...parcial };
+  ouvintes.forEach((f) => f(estado));
+}
+
+/** Estado da atualização para as telas. */
+export function useAtualizacao(): EstadoAtualizacao {
+  const [e, setE] = useState(estado);
+  useEffect(() => {
+    ouvintes.add(setE);
+    setE(estado);
+    return () => { ouvintes.delete(setE); };
+  }, []);
+  return e;
+}
+
+/** Liga ou desliga a atualização sozinha (fica gravado no aparelho). */
+export function definirAutomatica(automatica: boolean) {
+  try { localStorage.setItem(CHAVE, JSON.stringify({ automatica })); } catch { /* sem armazenamento */ }
+  mudar({ automatica });
+}
+
+// ---------- APK (Capacitor): baixa o pacote novo do site e troca ----------
+
+type Atualizador = typeof import('@capgo/capacitor-updater')['CapacitorUpdater'];
+let atualizador: Atualizador | null = null;
+let pacotePronto: { id: string; versao: number } | null = null;
+let ocupado = false;
+
+async function buscarInfo(): Promise<InfoVersao | null> {
+  const ctrl = new AbortController();
+  const t = setTimeout(() => ctrl.abort(), TEMPO_LIMITE);
+  try {
+    const r = await fetch(`${ENDERECO_ATUALIZACAO}versao.json?t=${Date.now()}`, { cache: 'no-store', signal: ctrl.signal });
+    if (!r.ok) return null;
+    return lerInfoVersao(await r.json());
+  } catch {
+    return null;
+  } finally {
+    clearTimeout(t);
+  }
+}
+
+/** Baixa o pacote da versão nova; devolve o id do pacote baixado. */
+async function baixar(info: InfoVersao): Promise<string> {
+  if (pacotePronto?.versao === info.versao) return pacotePronto.id;
+  mudar({ fase: 'baixando', nova: info });
+  const pacote = await atualizador!.download({ url: new URL(info.pacote, ENDERECO_ATUALIZACAO).href, version: String(info.versao) });
+  pacotePronto = { id: pacote.id, versao: info.versao };
+  return pacote.id;
+}
+
+/** Procura no site. Com a atualização sozinha ligada, já baixa e deixa para entrar ao reabrir o app. */
+async function procurarNoApk(baixarSozinho: boolean) {
+  if (!atualizador || ocupado) return;
+  if (pacotePronto) { mudar({ fase: 'pronta' }); return; }
+  ocupado = true;
+  mudar({ fase: 'procurando', ultimaProcura: Date.now() });
+  try {
+    const info = await buscarInfo();
+    if (!info) { mudar({ fase: 'sem-acesso' }); return; }
+    const { native } = await atualizador.current();
+    const decisao = decidir(VERSAO, info, numeroApk(native));
+    if (decisao !== 'baixar') { mudar({ fase: decisao, nova: info }); return; }
+    if (!baixarSozinho) { mudar({ fase: 'disponivel', nova: info }); return; }
+    const id = await baixar(info);
+    await atualizador.next({ id }); // entra quando o app for para o fundo e voltar, ou ao reabrir
+    mudar({ fase: 'pronta' });
+  } catch {
+    mudar({ fase: 'sem-acesso' });
+  } finally {
+    ocupado = false;
+  }
+}
+
+/** Toque em "Atualizar": baixa (se ainda não baixou) e troca já; o app recarrega. */
+async function atualizarApk() {
+  if (!atualizador || ocupado) return;
+  const info = estado.nova;
+  if (!pacotePronto && !info) return;
+  ocupado = true;
+  try {
+    const id = pacotePronto?.id ?? (await baixar(info!));
+    await atualizador.set({ id });
+  } catch {
+    mudar({ fase: 'sem-acesso' });
+  } finally {
+    ocupado = false;
+  }
+}
+
+// ---------- Versão web (PWA): o service worker traz os arquivos novos ----------
+
+let registroSW: ServiceWorkerRegistration | undefined;
+let trocarSW: ((recarregar?: boolean) => Promise<void>) | undefined;
+let swNovoEsperando = false;
+
+async function procurarNaWeb() {
+  if (swNovoEsperando) { mudar({ fase: 'disponivel' }); return; }
+  mudar({ fase: 'procurando', ultimaProcura: Date.now() });
+  try {
+    await registroSW?.update();
+    // Se houver versão nova, onNeedRefresh muda a fase para 'disponivel' (ou atualiza sozinho).
+    if (estado.fase === 'procurando') mudar({ fase: navigator.onLine ? 'atual' : 'sem-acesso' });
+  } catch {
+    mudar({ fase: 'sem-acesso' });
+  }
+}
+
+// ---------- Para as telas ----------
+
+/** Botão "Procurar atualização": só procura e mostra se há versão nova. */
+export function procurarAtualizacao(): Promise<void> {
+  return estado.nativo ? procurarNoApk(false) : procurarNaWeb();
+}
+
+/** Botão "Atualizar": instala a versão nova já (o app recarrega; leituras digitadas se perdem). */
+export async function atualizarAgora(): Promise<void> {
+  if (estado.nativo) return atualizarApk();
+  if (!trocarSW) return;
+  await trocarSW(true);
+  // Se a página ainda não era controlada pelo service worker (primeira visita), recarrega à mão.
+  setTimeout(() => window.location.reload(), 2500);
+}
+
+function aoVoltar(procurar: () => void) {
+  document.addEventListener('visibilitychange', () => {
+    if (document.visibilityState === 'visible' && estado.automatica && podeProcurar(Date.now(), estado.ultimaProcura, INTERVALO)) procurar();
+  });
+}
+
+/** Liga a atualização. Chamado uma vez, ao abrir o app. */
+export async function iniciarAtualizacao(): Promise<void> {
+  if (estado.nativo) {
+    try {
+      const m = await import('@capgo/capacitor-updater');
+      atualizador = m.CapacitorUpdater;
+      // Avisa que esta versão abriu bem; se uma versão nova travar antes disso, o app volta para a anterior.
+      await atualizador.notifyAppReady();
+    } catch {
+      return; // APK antigo, sem o atualizador
+    }
+    aoVoltar(() => { void procurarNoApk(true); });
+    if (estado.automatica) void procurarNoApk(true);
+    return;
+  }
+
+  try {
+    const { registerSW } = await import('virtual:pwa-register');
+    trocarSW = registerSW({
+      immediate: true,
+      onNeedRefresh() {
+        swNovoEsperando = true;
+        if (estado.automatica) void trocarSW?.(true);
+        else mudar({ fase: 'disponivel' });
+      },
+      onRegisteredSW(_url, registro) {
+        registroSW = registro;
+        aoVoltar(() => { void procurarNaWeb(); });
+        mudar({ ultimaProcura: Date.now() });
+      },
+    });
+  } catch {
+    /* sem service worker: o app funciona online normalmente */
+  }
+}

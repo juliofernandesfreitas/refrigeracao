@@ -21,3 +21,15 @@
   for = "/assets/*"
   [headers.values]
     Cache-Control = "public, max-age=31536000, immutable"
+
+# O APK consulta este arquivo para saber se há versão nova: nunca em cache.
+[[headers]]
+  for = "/versao.json"
+  [headers.values]
+    Cache-Control = "no-cache"
+    Access-Control-Allow-Origin = "*"
+
+# Leitura da foto do manifold com IA (netlify/functions/ler-visor.mts).
+# A chave fica na variável ANTHROPIC_API_KEY do site (Configuração do projeto > Variáveis de ambiente).
+[functions]
+  node_bundler = "esbuild"

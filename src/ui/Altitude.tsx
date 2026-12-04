@@ -1,5 +1,6 @@
 import { useState } from 'preact/hooks';
 import { CampoNumero } from './campos';
+import { Icone } from './comp/Icone';
 
 const CIDADES = [
   { nome: 'Nível do mar', alt: 0 },
@@ -10,7 +11,7 @@ const CIDADES = [
 ];
 
 /** Elevação do terreno (m) pelo serviço gratuito Open-Meteo; null sem internet ou em erro. */
-async function buscarElevacao(lat: number, lon: number): Promise<number | null> {
+export async function buscarElevacao(lat: number, lon: number): Promise<number | null> {
   try {
     const r = await fetch(`https://api.open-meteo.com/v1/elevation?latitude=${lat.toFixed(4)}&longitude=${lon.toFixed(4)}`);
     if (!r.ok) return null;
@@ -50,9 +51,9 @@ export function Altitude({ valor, onValor }: { valor: string; onValor: (v: strin
   };
   return (
     <div class="altitude">
-      <CampoNumero rotulo="Altitude do local" unidade="m" valor={valor} onValor={onValor} negativo={false} />
+      <CampoNumero rotulo="Altitude do local" unidade="m" valor={valor} onValor={onValor} negativo={false} sequencia={false} formato="linha" />
       <div class="chips">
-        <button type="button" class="chip" onClick={gps}>Usar GPS</button>
+        <button type="button" class="chip chip-gps" onClick={gps}><Icone nome="local" tamanho={16} />Usar GPS</button>
         {CIDADES.map((c) => (
           <button type="button" class={`chip ${valor === String(c.alt) ? 'ativo' : ''}`} onClick={() => { onValor(String(c.alt)); setMsg(''); }}>
             {c.nome}

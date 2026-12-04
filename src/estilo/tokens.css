@@ -1,0 +1,91 @@
+/* Tokens do design system: cores (claro e escuro), tipografia, espaço, forma e toque.
+   Azul = lado de baixa, vermelho = lado de alta (como as mangueiras do manifold).
+   Verde, âmbar e vermelho cheio indicam o estado do resultado, sempre com ícone e palavra. */
+:root {
+  --cor-fundo: #EDF1F5;
+  --cor-superficie: #FFFFFF;
+  --cor-superficie-2: #F3F6F9;
+  --cor-campo: #F7F9FB;
+  --cor-tinta: #1B2633;
+  --cor-tinta-suave: #4A5565;
+  --cor-borda-campo: #7D8796;
+  --cor-divisoria: #E3E7EC;
+  --cor-selecao: #EAF1FB;
+  --cor-nav-ativa: #DCE6F2;
+  --cor-baixa: #1F62C4;
+  --cor-alta: #C2362B;
+  --cor-ok: #15784A;
+  --cor-ok-fundo: #E6F4EC;
+  --cor-ok-forte: #0E5434;
+  --cor-atencao: #8A5300;
+  --cor-atencao-fundo: #FFF3DB;
+  --cor-critico: #B42318;
+  --cor-critico-fundo: #FDECEA;
+  --cor-sobre-tinta: #FFFFFF;
+  /* Painel de instrumentos: topo e barra de resultado. */
+  --cor-painel: #0F2336;
+  --cor-painel-texto: #FFFFFF;
+  --cor-painel-suave: #B7C4D3;
+  --cor-painel-chip: rgba(255, 255, 255, 0.12);
+  --cor-painel-borda: rgba(255, 255, 255, 0.28);
+  --cor-painel-trilho: #2A4058;
+  --cor-painel-ok: #3DDC97;
+  --cor-painel-atencao: #F5C25B;
+  --cor-painel-critico: #FF8F84;
+  --cor-painel-gps: #7CC4FF;
+  --sombra-painel: 0 -6px 24px rgba(15, 35, 54, 0.18);
+
+  --fonte: 'Atkinson Hyperlegible Next Variable', 'Atkinson Hyperlegible Next', system-ui, -apple-system, Roboto, sans-serif;
+  --fs-leitura: 36px;
+  --fs-tela: 26px;
+  --fs-valor: 28px;
+  --fs-numero: 20px;
+  --fs-titulo: 17px;
+  --fs-corpo: 16px;
+  --fs-rotulo: 15px;
+  --fs-legenda: 14px;
+  --fw-normal: 400;
+  --fw-medio: 600;
+  --fw-forte: 700;
+  --fw-display: 800;
+
+  --e1: 4px; --e2: 8px; --e3: 12px; --e4: 16px; --e5: 24px; --e6: 32px; --e7: 48px;
+  --margem-tela: 16px;
+  --raio-campo: 12px;
+  --raio-cartao: 18px;
+  --raio-folha: 24px;
+  --raio-pilula: 999px;
+  --toque: 48px;
+  --toque-grande: 56px;
+  --altura-nav: 72px;
+  --movimento: 150ms;
+
+  color-scheme: light;
+}
+
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) {
+    --cor-fundo: #0E141B; --cor-superficie: #141B24; --cor-superficie-2: #1A2330; --cor-campo: #0F1822;
+    --cor-tinta: #E7ECF1; --cor-tinta-suave: #A7B1BE; --cor-borda-campo: #5C6B7D; --cor-divisoria: #243040;
+    --cor-selecao: #1B2B40; --cor-nav-ativa: #243A55;
+    --cor-baixa: #6AAEF5; --cor-alta: #FF8A7A;
+    --cor-ok: #5FD39A; --cor-ok-fundo: #12271D; --cor-ok-forte: #7FE0B0;
+    --cor-atencao: #F5C25B; --cor-atencao-fundo: #2E240E;
+    --cor-critico: #FF8F84; --cor-critico-fundo: #331614;
+    --cor-sobre-tinta: #141B24;
+    --cor-painel: #13243A; --cor-painel-trilho: #2C425C;
+    color-scheme: dark;
+  }
+}
+:root[data-theme="dark"] {
+  --cor-fundo: #0E141B; --cor-superficie: #141B24; --cor-superficie-2: #1A2330; --cor-campo: #0F1822;
+  --cor-tinta: #E7ECF1; --cor-tinta-suave: #A7B1BE; --cor-borda-campo: #5C6B7D; --cor-divisoria: #243040;
+  --cor-selecao: #1B2B40; --cor-nav-ativa: #243A55;
+  --cor-baixa: #6AAEF5; --cor-alta: #FF8A7A;
+  --cor-ok: #5FD39A; --cor-ok-fundo: #12271D; --cor-ok-forte: #7FE0B0;
+  --cor-atencao: #F5C25B; --cor-atencao-fundo: #2E240E;
+  --cor-critico: #FF8F84; --cor-critico-fundo: #331614;
+  --cor-sobre-tinta: #141B24;
+  --cor-painel: #13243A; --cor-painel-trilho: #2C425C;
+  color-scheme: dark;
+}

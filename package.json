@@ -5,16 +5,25 @@
   "type": "module",
   "scripts": {
     "dev": "vite",
-    "build": "tsc --noEmit && vite build",
+    "build": "tsc --noEmit && tsc -p netlify && vite build",
     "preview": "vite preview",
     "test": "vitest run",
-    "tabelas": "python3 tools/gerar_tabelas.py"
+    "tabelas": "python3 tools/gerar_tabelas.py",
+    "android": "npm run build && cap sync android"
   },
   "dependencies": {
+    "@anthropic-ai/sdk": "^1.17.0",
+    "@capacitor/android": "^8.3.7",
+    "@capacitor/core": "^8.3.7",
+    "@capgo/capacitor-updater": "^8.54.2",
+    "@fontsource-variable/atkinson-hyperlegible-next": "^5.3.0",
     "preact": "^10.29.8"
   },
   "devDependencies": {
+    "@capacitor/cli": "^8.3.7",
     "@preact/preset-vite": "^2.10.6",
+    "@types/node": "^22.20.7",
+    "fflate": "^0.8.3",
     "typescript": "^7.0.2",
     "vite": "^7.3.8",
     "vite-plugin-pwa": "^2.0.0",

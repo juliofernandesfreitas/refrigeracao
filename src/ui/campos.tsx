@@ -1,4 +1,4 @@
-import type { ComponentChildren } from 'preact';
+import type { ComponentChildren, JSX } from 'preact';
 
 /** Converte texto digitado (aceita vírgula) em número. */
 export function lerNumero(s: string): number | undefined {
@@ -13,6 +13,17 @@ export function fmt(v: number | null | undefined, casas = 1): string {
   return v.toFixed(casas).replace('.', ',');
 }
 
+/** Tecla Enter (ou "Próximo" do teclado) leva ao próximo campo de leitura; no último, fecha o teclado. */
+function irParaProximo(e: JSX.TargetedKeyboardEvent<HTMLInputElement>) {
+  if (e.key !== 'Enter') return;
+  e.preventDefault();
+  const todos = Array.from(document.querySelectorAll<HTMLInputElement>('input[data-sequencia]'));
+  const i = todos.indexOf(e.currentTarget);
+  const prox = todos[i + 1];
+  if (prox) prox.focus();
+  else e.currentTarget.blur();
+}
+
 interface CampoProps {
   rotulo: string;
   unidade?: string;
@@ -20,22 +31,48 @@ interface CampoProps {
   onValor: (v: string) => void;
   ajuda?: string;
   negativo?: boolean;
+  /** Valor sugerido automaticamente (ex.: previsão do tempo), mostrado quando o campo está vazio. */
+  sugestao?: { valor: string; origem: string };
+  /** 'bloco' = rótulo acima e valor grande; 'linha' = rótulo à esquerda, campo à direita. */
+  formato?: 'bloco' | 'linha';
+  /** Participa da sequência de "Próximo" do teclado. */
+  sequencia?: boolean;
 }
 
-/** Campo numérico grande, com botão ± (o teclado numérico do Android nem sempre tem sinal de menos). */
-export function CampoNumero({ rotulo, unidade, valor, onValor, ajuda, negativo = true }: CampoProps) {
-  const trocarSinal = () => onValor(valor.startsWith('-') ? valor.slice(1) : '-' + valor);
+/** Campo numérico grande, com tecla ± (o teclado numérico do Android nem sempre tem sinal de menos). */
+export function CampoNumero({ rotulo, unidade, valor, onValor, ajuda, negativo = true, sugestao, formato = 'bloco', sequencia = true }: CampoProps) {
+  const trocarSinal = () => {
+    const base = valor === '' && sugestao ? sugestao.valor : valor;
+    onValor(base.startsWith('-') ? base.slice(1) : '-' + base);
+  };
+  const usandoSugestao = valor === '' && sugestao !== undefined;
   return (
-    <label class="campo">
-      <span class="campo-rotulo">{rotulo}</span>
-      <span class="campo-linha">
-        {negativo && <button type="button" class="sinal" onClick={trocarSinal} aria-label="Trocar sinal">±</button>}
-        <input type="text" inputMode="decimal" autocomplete="off" value={valor}
-          onInput={(e) => onValor((e.target as HTMLInputElement).value)} />
-        {unidade && <span class="campo-unidade">{unidade}</span>}
+    <label class={`campo campo-${formato}${usandoSugestao ? ' campo-sugerido' : ''}`}>
+      <span class="campo-texto">
+        <span class="campo-rotulo">{rotulo}{unidade && formato === 'bloco' && <span class="campo-unidade-rotulo">{unidade}</span>}</span>
+        {usandoSugestao && (
+          <span class="campo-origem"><Raio />{sugestao.origem}</span>
+        )}
+        {ajuda && !usandoSugestao && <span class="campo-ajuda">{ajuda}</span>}
       </span>
-      {ajuda && <span class="campo-ajuda">{ajuda}</span>}
+      <span class="campo-caixa">
+        {negativo && <button type="button" class="campo-sinal" onClick={trocarSinal} aria-label={`Trocar sinal de ${rotulo}`}>±</button>}
+        <input type="text" inputMode="decimal" autocomplete="off" enterKeyHint="next" value={valor}
+          placeholder={usandoSugestao ? sugestao.valor : ''}
+          data-sequencia={sequencia ? '' : undefined}
+          onKeyDown={sequencia ? irParaProximo : undefined}
+          onInput={(e) => onValor((e.target as HTMLInputElement).value)} />
+        {unidade && formato === 'linha' && <span class="campo-unidade">{unidade}</span>}
+      </span>
     </label>
+  );
+}
+
+function Raio() {
+  return (
+    <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+      <path d="M13 2L4 14h7l-1 8 9-12h-7z" />
+    </svg>
   );
 }
 
@@ -48,8 +85,8 @@ interface SelecaoProps<T extends string> {
 
 export function Selecao<T extends string>({ rotulo, valor, opcoes, onValor }: SelecaoProps<T>) {
   return (
-    <label class="campo">
-      <span class="campo-rotulo">{rotulo}</span>
+    <label class="selecao">
+      <span class="selecao-rotulo">{rotulo}</span>
       <select value={valor} onChange={(e) => onValor((e.target as HTMLSelectElement).value as T)}>
         {opcoes.map((o) => <option value={o.id}>{o.nome}</option>)}
       </select>
@@ -57,10 +94,10 @@ export function Selecao<T extends string>({ rotulo, valor, opcoes, onValor }: Se
   );
 }
 
-export function Cartao({ titulo, children, classe }: { titulo?: string; children: ComponentChildren; classe?: string }) {
+export function Cartao({ titulo, children, classe, id }: { titulo?: ComponentChildren; children: ComponentChildren; classe?: string; id?: string }) {
   return (
-    <section class={`cartao ${classe ?? ''}`}>
-      {titulo && <h2>{titulo}</h2>}
+    <section class={`cartao ${classe ?? ''}`} id={id}>
+      {titulo && <h2 class="cartao-titulo">{titulo}</h2>}
       {children}
     </section>
   );
