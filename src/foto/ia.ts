@@ -1,6 +1,7 @@
 /** Leitura da foto pela IA (função no site do app, que guarda a chave da Anthropic). */
 import { Capacitor } from '@capacitor/core';
 import { ENDERECO_ATUALIZACAO } from '../atualizacao/atualizador';
+import { CHAVE_DO_APP } from '../atualizacao/chave';
 import { lerResposta, type LeituraVisor } from './visor';
 
 const CAMINHO = '.netlify/functions/ler-visor';
@@ -19,7 +20,7 @@ export async function lerComIa(jpeg: string, fluidoApp: string): Promise<Leitura
   try {
     r = await fetch(endereco(), {
       method: 'POST',
-      headers: { 'Content-Type': 'application/json', 'X-App': 'refrigeracao' },
+      headers: { 'Content-Type': 'application/json', 'X-App': CHAVE_DO_APP },
       body: JSON.stringify({ imagem: jpeg.replace(/^data:image\/jpeg;base64,/, ''), fluido: fluidoApp }),
       signal: ctrl.signal,
     });

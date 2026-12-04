@@ -1,5 +1,6 @@
 import { useEffect, useState } from 'preact/hooks';
 import { Capacitor } from '@capacitor/core';
+import { CHAVE_DO_APP } from './chave';
 import { decidir, lerInfoVersao, numeroApk, podeProcurar, type InfoVersao } from './regras';
 
 /** Versão deste pacote (hora do commit, em segundos), gravada na montagem. */
@@ -77,7 +78,7 @@ async function buscarInfo(): Promise<InfoVersao | null> {
   const ctrl = new AbortController();
   const t = setTimeout(() => ctrl.abort(), TEMPO_LIMITE);
   try {
-    const r = await fetch(`${ENDERECO_ATUALIZACAO}versao.json?t=${Date.now()}`, { cache: 'no-store', signal: ctrl.signal });
+    const r = await fetch(`${ENDERECO_ATUALIZACAO}versao.json?t=${Date.now()}&k=${CHAVE_DO_APP}`, { cache: 'no-store', signal: ctrl.signal });
     if (!r.ok) return null;
     return lerInfoVersao(await r.json());
   } catch {
@@ -91,7 +92,7 @@ async function buscarInfo(): Promise<InfoVersao | null> {
 async function baixar(info: InfoVersao): Promise<string> {
   if (pacotePronto?.versao === info.versao) return pacotePronto.id;
   mudar({ fase: 'baixando', nova: info });
-  const pacote = await atualizador!.download({ url: new URL(info.pacote, ENDERECO_ATUALIZACAO).href, version: String(info.versao) });
+  const pacote = await atualizador!.download({ url: `${new URL(info.pacote, ENDERECO_ATUALIZACAO).href}?k=${CHAVE_DO_APP}`, version: String(info.versao) });
   pacotePronto = { id: pacote.id, versao: info.versao };
   return pacote.id;
 }
