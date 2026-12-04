@@ -1,0 +1,7 @@
+<?xml version='1.0' encoding='utf-8'?>
+<resources>
+    <string name="app_name">Refrigeração</string>
+    <string name="title_activity_main">Refrigeração</string>
+    <string name="package_name">app.refrigeracao.campo</string>
+    <string name="custom_url_scheme">app.refrigeracao.campo</string>
+</resources>

@@ -1,0 +1,69 @@
+name: APK Android
+
+# Monta o APK a cada mudança na main (e no ramo do app) e publica em "Releases".
+on:
+  push:
+    branches: [main, app-android]
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  apk:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v5
+
+      - uses: actions/setup-node@v5
+        with:
+          node-version: 22
+          cache: npm
+
+      - uses: actions/setup-java@v5
+        with:
+          distribution: temurin
+          java-version: 21
+
+      - name: Testes
+        run: |
+          set -o pipefail
+          { npm ci && npm test; } 2>&1 | tee -a "$RUNNER_TEMP/montagem.log"
+
+      - name: Monta o app web e copia para o Android
+        run: |
+          set -o pipefail
+          npm run android 2>&1 | tee -a "$RUNNER_TEMP/montagem.log"
+
+      - name: Monta o APK
+        working-directory: android
+        env:
+          VERSAO_CODIGO: ${{ github.run_number }}
+          VERSAO_NOME: 0.1.${{ github.run_number }}
+          # Chave própria do app (repositório privado; para a Play Store usar uma chave guardada nos segredos).
+          ANDROID_CHAVE_ARQUIVO: chave-app.keystore
+          ANDROID_CHAVE_APELIDO: refrigeracao
+          ANDROID_CHAVE_SENHA: refrigeracao-campo
+        run: |
+          chmod +x gradlew
+          set -o pipefail
+          ./gradlew assembleRelease --no-daemon 2>&1 | tee -a "$RUNNER_TEMP/montagem.log"
+          cp app/build/outputs/apk/release/app-release.apk "../Refrigeracao-0.1.${{ github.run_number }}.apk"
+
+      - name: Publica em Releases
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          gh release create "apk-${{ github.run_number }}" "Refrigeracao-0.1.${{ github.run_number }}.apk" \
+            --target "${{ github.sha }}" \
+            --title "Refrigeração 0.1.${{ github.run_number }}" \
+            --notes "APK gerado do commit ${{ github.sha }} (ramo ${{ github.ref_name }})." \
+            ${{ github.ref_name != 'main' && '--prerelease' || '' }}
+
+      - name: Resumo do erro
+        if: failure()
+        run: |
+          # Mostra o fim do registro como anotação, para dar para ler o erro sem abrir o log completo.
+          touch "$RUNNER_TEMP/montagem.log"
+          msg=$(grep -v '^\s*$' "$RUNNER_TEMP/montagem.log" | tail -n 60 | sed 's/%/%25/g' | sed ':a;N;$!ba;s/\n/%0A/g')
+          echo "::error title=Falha na montagem::${msg}"
