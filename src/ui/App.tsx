@@ -11,6 +11,7 @@ import { fluido } from '../core/saturacao';
 import { UNIDADES } from '../core/unidades';
 import { usePreferencias } from './preferencias';
 import { useLocalAutomatico } from './automatico';
+import { AvisoAtualizacao, CartaoAtualizacoes } from './Atualizacoes';
 
 const ABAS: readonly { id: 'diag' | 'pt' | 'estatica' | 'faixas'; nome: string; titulo: string; icone: NomeIcone }[] = [
   { id: 'diag', nome: 'Diagnóstico', titulo: 'Diagnóstico', icone: 'diagnostico' },
@@ -74,6 +75,7 @@ export function App() {
       </header>
 
       <main class={`tela tela-${aba}`}>
+        <AvisoAtualizacao />
         {aba === 'diag' && <Diagnostico cfg={cfg} leituras={leituras} setLeituras={setLeituras} arExterno={arExterno} />}
         {aba === 'pt' && <TabelaPT cfg={cfg} set={set} />}
         {aba === 'estatica' && <PressaoEstatica cfg={cfg} set={set} />}
@@ -87,7 +89,8 @@ export function App() {
               <Icone nome="direita" />
             </button>
             <Faixas cfg={cfg} set={set} />
-            <p class="rodape">Versão 0.2 · funciona sem internet</p>
+            <CartaoAtualizacoes />
+            <p class="rodape">Funciona sem internet</p>
           </>
         )}
       </main>

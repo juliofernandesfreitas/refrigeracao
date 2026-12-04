@@ -1,0 +1,52 @@
+import { describe, expect, it } from 'vitest';
+import { dataDaVersao, decidir, lerInfoVersao, numeroApk, podeProcurar, type InfoVersao } from '../src/atualizacao/regras';
+
+const remoto = (versao: number, apkMinimo = 0): InfoVersao => ({ versao, data: '', pacote: `atualizacao/app-${versao}.zip`, apkMinimo });
+
+describe('atualização automática', () => {
+  it('aceita o versao.json esperado', () => {
+    expect(lerInfoVersao({ versao: 1764862800, data: '2026-12-04T15:40:00Z', pacote: 'atualizacao/app-1764862800.zip', apkMinimo: 3 }))
+      .toEqual({ versao: 1764862800, data: '2026-12-04T15:40:00Z', pacote: 'atualizacao/app-1764862800.zip', apkMinimo: 3 });
+  });
+
+  it('recusa resposta que não é o versao.json (página de login, lixo)', () => {
+    expect(lerInfoVersao(null)).toBeNull();
+    expect(lerInfoVersao('<html>')).toBeNull();
+    expect(lerInfoVersao({ versao: '10', pacote: 'a.zip' })).toBeNull();
+    expect(lerInfoVersao({ versao: 10, pacote: 'index.html' })).toBeNull();
+    expect(lerInfoVersao({ versao: -1, pacote: 'a.zip' })).toBeNull();
+  });
+
+  it('apkMinimo ausente vale 0', () => {
+    expect(lerInfoVersao({ versao: 10, pacote: 'a.zip' })?.apkMinimo).toBe(0);
+  });
+
+  it('lê o número do APK', () => {
+    expect(numeroApk('0.1.12')).toBe(12);
+    expect(numeroApk(' 0.1.3 ')).toBe(3);
+    expect(numeroApk('1.0')).toBe(0);
+    expect(numeroApk(undefined)).toBe(0);
+  });
+
+  it('baixa só quando a versão publicada é mais nova', () => {
+    expect(decidir(100, remoto(100), 5)).toBe('atual');
+    expect(decidir(100, remoto(90), 5)).toBe('atual');
+    expect(decidir(100, remoto(101), 5)).toBe('baixar');
+  });
+
+  it('pede APK novo quando o pacote precisa de um APK mais recente', () => {
+    expect(decidir(100, remoto(101, 6), 5)).toBe('precisa-apk');
+    expect(decidir(100, remoto(101, 5), 5)).toBe('baixar');
+    expect(decidir(100, remoto(100, 9), 5)).toBe('atual');
+  });
+
+  it('formata a data da versão', () => {
+    expect(dataDaVersao(0)).toMatch(/^\d{2}\/\d{2}\/19(69|70) \d{2}:\d{2}$/);
+  });
+
+  it('respeita o intervalo entre procuras', () => {
+    expect(podeProcurar(1000, null, 500)).toBe(true);
+    expect(podeProcurar(1000, 600, 500)).toBe(false);
+    expect(podeProcurar(1100, 600, 500)).toBe(true);
+  });
+});

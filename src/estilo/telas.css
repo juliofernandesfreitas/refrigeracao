@@ -109,3 +109,18 @@ body.digitando .tela { padding-bottom: 40vh; }
 .radio input { width: 20px; height: 20px; margin: 0; flex: none; accent-color: var(--cor-tinta); }
 .altitude { display: flex; flex-direction: column; gap: var(--e2); }
 .altitude .campo-linha { border-bottom: 0; padding: 0; }
+
+/* ---------- Atualização automática ---------- */
+.aviso-atualizacao {
+  display: flex; align-items: center; gap: var(--e3); padding: 10px 10px 10px 14px;
+  background: var(--cor-ok-fundo); color: var(--cor-ok-forte); border-radius: var(--raio-cartao);
+}
+.aviso-atualizacao p { flex: 1; font-size: var(--fs-rotulo); font-weight: var(--fw-medio); line-height: 1.35; }
+.aviso-atualizacao .botao { flex: none; }
+.aviso-fechar { flex: none; width: 44px; height: 44px; border: 0; background: none; color: inherit; font-size: 26px; line-height: 1; }
+.atualizacoes { display: flex; flex-direction: column; gap: var(--e2); }
+.atualizacoes-versao { font-size: var(--fs-corpo); font-weight: var(--fw-forte); }
+.atualizacoes-estado { font-size: var(--fs-rotulo); color: var(--cor-tinta-suave); line-height: 1.4; }
+.atualizacoes-acoes { display: flex; gap: var(--e2); margin-top: var(--e1); }
+.atualizacoes-acoes .botao { flex: 1; }
+.atualizacoes .botao:disabled { opacity: 0.6; }
