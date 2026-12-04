@@ -89,7 +89,8 @@ export default async (req: Request): Promise<Response> => {
       // Rede de segurança contra recusas indevidas; o Haiku não aceita este parâmetro.
       ...(modelo.startsWith('claude-haiku') ? {} : { betas: ['server-side-fallback-2026-07-01'], fallbacks: 'default' as const }),
       system: INSTRUCOES,
-      output_config: { format: { type: 'json_schema', schema: ESQUEMA } },
+      // Ler números não pede muito raciocínio: esforço baixo gasta menos.
+      output_config: { effort: 'low', format: { type: 'json_schema', schema: ESQUEMA } },
       messages: [{
         role: 'user',
         content: [
