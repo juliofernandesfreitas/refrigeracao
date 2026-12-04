@@ -1,51 +1,71 @@
 import { useState } from 'preact/hooks';
-import { aplicarAgora, procurarAtualizacao, useAtualizacao, VERSAO, type Fase } from '../atualizacao/atualizador';
+import {
+  atualizarAgora, definirAutomatica, procurarAtualizacao, useAtualizacao, VERSAO, type Fase,
+} from '../atualizacao/atualizador';
 import { dataDaVersao } from '../atualizacao/regras';
+import { Chave } from './comp/Chave';
 import { Icone } from './comp/Icone';
 
 const TEXTO: Record<Fase, string> = {
-  parado: 'Procura sozinho ao abrir o app.',
-  procurando: 'Procurando versão nova…',
+  parado: 'Toque em "Procurar atualização" para ver se há versão nova.',
+  procurando: 'Procurando atualização…',
   atual: 'Você está na versão mais nova.',
-  baixando: 'Baixando a versão nova…',
-  pronta: 'Versão nova baixada. Ela entra sozinha quando você sair e voltar ao app.',
-  'precisa-apk': 'Há uma versão nova que precisa do APK novo. Instale o APK mais recente.',
-  'sem-acesso': 'Não deu para procurar agora (sem internet ou site fora do ar). Tenta de novo sozinho mais tarde.',
+  disponivel: 'Nova atualização disponível.',
+  baixando: 'Baixando a atualização…',
+  pronta: 'Atualização baixada. Entra sozinha quando você sair e voltar ao app, ou toque em "Atualizar agora".',
+  'precisa-apk': 'A nova versão precisa do APK novo. Instale o APK mais recente.',
+  'sem-acesso': 'Não deu para procurar agora (sem internet ou site fora do ar).',
 };
 
-/** Faixa discreta no topo da tela quando há versão nova pronta. */
+/** Faixa no topo da tela quando há atualização nova. */
 export function AvisoAtualizacao() {
   const a = useAtualizacao();
   const [fechado, setFechado] = useState(false);
-  if (fechado || (a.fase !== 'pronta' && a.fase !== 'precisa-apk')) return null;
+  if (fechado || (a.fase !== 'disponivel' && a.fase !== 'pronta' && a.fase !== 'precisa-apk')) return null;
+  const temBotao = a.fase !== 'precisa-apk';
   return (
     <div class="aviso-atualizacao" role="status">
-      <Icone nome={a.fase === 'pronta' ? 'ok' : 'alerta'} />
-      <p>{a.fase === 'pronta' ? 'Versão nova pronta. Entra ao reabrir o app.' : 'Há um APK novo para instalar.'}</p>
-      {a.fase === 'pronta' && <button type="button" class="botao botao-pilula botao-principal" onClick={() => void aplicarAgora()}>Aplicar agora</button>}
+      <Icone nome={temBotao ? 'ok' : 'alerta'} />
+      <p>{temBotao ? 'Nova atualização disponível.' : 'Há um APK novo para instalar.'}</p>
+      {temBotao && <button type="button" class="botao botao-pilula botao-principal" onClick={() => void atualizarAgora()}>Atualizar</button>}
       <button type="button" class="aviso-fechar" aria-label="Fechar aviso" onClick={() => setFechado(true)}>×</button>
     </div>
   );
 }
 
-/** Cartão em Ajustes: versão em uso, situação e botão para procurar já. */
+/** Cartão em Ajustes: atualizar sozinho (chave), procurar atualização e atualizar. */
 export function CartaoAtualizacoes() {
   const a = useAtualizacao();
   const ocupado = a.fase === 'procurando' || a.fase === 'baixando';
+  const temNova = a.fase === 'disponivel' || a.fase === 'pronta' || (a.fase === 'baixando' && !a.automatica);
   return (
     <section class="cartao atualizacoes">
       <h2 class="cartao-titulo">Atualizações</h2>
       <p class="atualizacoes-versao">Versão de {dataDaVersao(VERSAO)}{a.nativo ? ' (app Android)' : ' (web)'}</p>
-      <p class="atualizacoes-estado" aria-live="polite">{TEXTO[a.fase]}</p>
-      {a.nova && a.fase !== 'atual' && <p class="nota">Versão publicada: {dataDaVersao(a.nova.versao)}</p>}
+
+      <div class="linha-auto">
+        <span class="linha-auto-texto">
+          <span class="linha-auto-titulo">Atualizar sozinho</span>
+          <span class="linha-auto-sub">{a.automatica ? 'Procura e instala ao abrir o app' : 'Só quando você tocar em "Atualizar"'}</span>
+        </span>
+        <Chave ligada={a.automatica} rotulo="Atualizar sozinho" aoMudar={definirAutomatica} />
+      </div>
+
+      <p class={`atualizacoes-estado${temNova ? ' nova' : ''}`} aria-live="polite">
+        {TEXTO[a.fase]}
+        {temNova && a.nova && <> Versão de {dataDaVersao(a.nova.versao)}.</>}
+      </p>
+
       <div class="atualizacoes-acoes">
-        {a.fase === 'pronta'
-          ? <button type="button" class="botao botao-principal" onClick={() => void aplicarAgora()}>Aplicar agora</button>
+        {temNova
+          ? <button type="button" class="botao botao-principal" disabled={ocupado} onClick={() => void atualizarAgora()}>
+              {a.fase === 'baixando' ? 'Baixando…' : a.fase === 'pronta' ? 'Atualizar agora' : 'Atualizar'}
+            </button>
           : <button type="button" class="botao botao-principal" disabled={ocupado} onClick={() => void procurarAtualizacao()}>
-              {ocupado ? 'Procurando…' : 'Procurar agora'}
+              {a.fase === 'procurando' ? 'Procurando…' : 'Procurar atualização'}
             </button>}
       </div>
-      {a.nativo && <p class="nota">Ao aplicar agora, o app recarrega e as leituras digitadas se perdem.</p>}
+      {temNova && <p class="nota">Ao atualizar, o app recarrega e as leituras digitadas se perdem.</p>}
     </section>
   );
 }

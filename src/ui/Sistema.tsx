@@ -1,4 +1,5 @@
 import { FLUIDOS, fluido as dadosFluido } from '../core/saturacao';
+import { Chave } from './comp/Chave';
 import { UNIDADES, type UnidadePressao } from '../core/unidades';
 import { COMPRESSORES, type TipoCompressor } from '../core/perfis';
 import type { Config } from './config';
@@ -15,14 +16,6 @@ interface Props {
   prefs: Preferencias;
   setPrefs: (m: Partial<Preferencias>) => void;
   arExterno: ArExterno | null;
-}
-
-function Chave({ ligada, rotulo, aoMudar }: { ligada: boolean; rotulo: string; aoMudar: (v: boolean) => void }) {
-  return (
-    <button type="button" role="switch" aria-checked={ligada} aria-label={rotulo} class="chave" onClick={() => aoMudar(!ligada)}>
-      <span class="chave-bola" />
-    </button>
-  );
 }
 
 /** Fluido, unidade, tipo de sistema, compressor, altitude e automações: usados em todas as telas. */

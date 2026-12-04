@@ -66,7 +66,7 @@ export default defineConfig({
   plugins: [
     preact(),
     VitePWA({
-      registerType: 'autoUpdate',
+      registerType: 'prompt', // a troca é feita por src/atualizacao (sozinha ou no botão "Atualizar")
       includeAssets: ['icone.svg', 'icone-192.png', 'icone-512.png'],
       manifest: {
         name: 'Refrigeração: diagnóstico e cálculo',

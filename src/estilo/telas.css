@@ -124,3 +124,5 @@ body.digitando .tela { padding-bottom: 40vh; }
 .atualizacoes-acoes { display: flex; gap: var(--e2); margin-top: var(--e1); }
 .atualizacoes-acoes .botao { flex: 1; }
 .atualizacoes .botao:disabled { opacity: 0.6; }
+.atualizacoes .linha-auto { border-top: 1px solid var(--cor-divisoria); border-bottom: 1px solid var(--cor-divisoria); }
+.atualizacoes-estado.nova { color: var(--cor-ok-forte); font-weight: var(--fw-forte); }
