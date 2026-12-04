@@ -4,6 +4,7 @@
   background: var(--cor-painel); color: var(--cor-painel-texto);
   padding: max(16px, env(safe-area-inset-top)) var(--margem-tela) 14px;
   display: flex; flex-direction: column; gap: var(--e3);
+  box-shadow: var(--sombra-topo);
 }
 .painel-linha { display: flex; align-items: center; justify-content: space-between; gap: var(--e3); min-height: 44px; }
 .painel-topo h1 { font-size: var(--fs-tela); font-weight: var(--fw-display); letter-spacing: -0.2px; line-height: 1.1; }
@@ -12,21 +13,24 @@
   border: 1px solid var(--cor-painel-borda); background: transparent; color: var(--cor-painel-texto);
   font-size: var(--fs-rotulo); font-weight: var(--fw-medio);
 }
-.contexto {
-  display: flex; align-items: center; gap: var(--e2); width: 100%;
-  border: 0; padding: 4px 0; min-height: 44px; background: none; color: var(--cor-painel-texto); text-align: left; min-width: 0;
+.painel-acoes { display: flex; align-items: center; gap: var(--e2); flex: none; }
+/* Barra de contexto: grade de campos (rótulo pequeno + valor), cada um abre "Equipamento e local". */
+.contexto-grade { display: grid; gap: var(--e2); }
+.contexto-grade.quatro { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+.contexto-grade.tres { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+.contexto-campo {
+  min-height: var(--toque-grande); border: 0; border-radius: var(--raio-campo); padding: 8px 12px;
+  background: var(--cor-painel-chip); color: var(--cor-painel-texto); text-align: left;
+  display: flex; flex-direction: column; justify-content: center; gap: 2px; min-width: 0;
 }
-.contexto-chip {
-  height: 36px; padding: 0 12px; border-radius: 18px; background: var(--cor-painel-chip);
-  display: inline-flex; align-items: center; gap: 6px; font-size: var(--fs-rotulo);
-  white-space: nowrap; overflow: hidden; text-overflow: ellipsis; min-width: 0; flex: 0 1 auto;
+.contexto-campo:active { background: var(--cor-painel-borda); }
+.contexto-rotulo { font-size: 13px; line-height: 1.2; color: var(--cor-painel-suave); }
+.contexto-valor {
+  font-size: var(--fs-titulo); font-weight: var(--fw-medio); line-height: 1.2;
+  display: inline-flex; align-items: center; gap: 5px; overflow-wrap: anywhere;
 }
-.contexto-chip.forte { font-weight: var(--fw-forte); flex: none; }
-.icone-gps { color: var(--cor-painel-gps); display: inline-flex; }
-.contexto-abrir {
-  margin-left: auto; flex: none; width: 36px; height: 36px; border-radius: 18px; background: var(--cor-painel-chip);
-  display: inline-flex; align-items: center; justify-content: center;
-}
+.contexto-valor.forte { font-weight: var(--fw-display); }
+.icone-gps { color: var(--cor-painel-gps); display: inline-flex; flex: none; }
 
 /* ---------- Navegação inferior ---------- */
 .nav-inferior {
@@ -212,3 +216,14 @@ body.com-folha { overflow: hidden; }
   .mostrador-grande .mostrador-arco { width: 120px; height: 70px; }
   .mostrador-grande .mostrador-valor { font-size: 30px; }
 }
+
+/* ---------- Tela de resultado (como no protótipo) ---------- */
+.painel-resultado-topo { box-shadow: none; padding-bottom: var(--e2); }
+.painel-voltar { justify-content: flex-start; }
+.botao-voltar {
+  flex: none; width: var(--toque); height: var(--toque); border-radius: 50%; border: 0;
+  background: var(--cor-painel-chip); color: var(--cor-painel-texto);
+  display: inline-flex; align-items: center; justify-content: center;
+}
+.painel-titulo { min-width: 0; }
+.painel-sub { font-size: var(--fs-legenda); color: var(--cor-painel-suave); margin-top: 2px; }

@@ -171,11 +171,6 @@ body.digitando .tela { padding-bottom: 40vh; }
 }
 .botao-info::after { content: ''; position: absolute; inset: -6px; } /* alvo de toque de 48 px */
 .botao-info.claro { background: var(--cor-painel-chip); color: var(--cor-painel-texto); }
-.contexto-resto {
-  display: flex; align-items: center; gap: var(--e2); flex: 1; min-width: 0; min-height: 44px;
-  border: 0; padding: 0; background: none; color: inherit; text-align: left;
-}
-.contexto > .contexto-chip.forte { border: 0; color: inherit; }
 .legenda-com-info, .titulo-com-info { display: flex; align-items: center; justify-content: space-between; gap: var(--e2); width: 100%; }
 .ficha { display: flex; flex-direction: column; gap: var(--e4); }
 .ficha-topo { display: flex; flex-direction: column; gap: var(--e1); }
@@ -218,3 +213,12 @@ body.digitando .tela { padding-bottom: 40vh; }
 @media (prefers-reduced-motion: reduce) { .ciclo .fluxo, .marca-halo { animation: none; } }
 .ciclo-legenda { display: flex; gap: var(--e2); align-items: flex-start; margin-top: var(--e3); font-size: var(--fs-rotulo); line-height: 1.4; }
 .ciclo-ponto { flex: none; width: 12px; height: 12px; border-radius: 6px; margin-top: 4px; background: var(--cor-critico); }
+/* Na tela de resultado o painel dos mostradores continua o azul do topo, de ponta a ponta. */
+.painel-resultado.continuo {
+  margin: -14px calc(-1 * var(--margem-tela)) 0;
+  border-radius: 0 0 var(--raio-folha) var(--raio-folha);
+  padding: var(--e2) var(--margem-tela) var(--e4);
+  box-shadow: var(--sombra-topo);
+}
+.fechar-servico .nota { margin-bottom: var(--e3); }
+.fechar-servico .botao { width: 100%; min-height: var(--toque-grande); }

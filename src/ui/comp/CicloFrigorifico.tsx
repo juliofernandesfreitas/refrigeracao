@@ -48,7 +48,7 @@ export function CicloFrigorifico({ expansao, suspeitos, valores = {}, descricao 
         <rect x="108" y="22" width="144" height="44" rx="8" class="peca-corpo alta" />
         <path class="serpentina" d="M120 34 H240 M120 44 H240 M120 54 H240" />
         <text x="180" y="14" class="ciclo-rotulo">Condensador</text>
-        {valores.condensacao && <text x="180" y="86" class="ciclo-valor">{valores.condensacao}</text>}
+        {valores.condensacao && <text x="186" y="84" class="ciclo-valor inicio">{valores.condensacao}</text>}
       </g>
 
       {/* Filtro secador */}

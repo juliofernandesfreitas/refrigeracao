@@ -35,11 +35,30 @@ export function App() {
   const [aba, setAba] = useState<Aba>('diag');
   const [folha, setFolha] = useState(false);
   const [leituras, setLeituras] = useState<Record<string, string>>({});
+  const [resultadoAberto, setResultadoAberto] = useState(false);
   const { arExterno } = useLocalAutomatico({
     altitude: prefs.altitudeAutomatica,
     arExterno: prefs.arExternoAutomatico,
     aoAchar: (m) => set({ altitude: String(m) }),
   });
+
+  // Tela de resultado: entra no histórico para o botão Voltar do celular fechar só ela.
+  useEffect(() => {
+    const voltar = () => setResultadoAberto(false);
+    window.addEventListener('popstate', voltar);
+    return () => window.removeEventListener('popstate', voltar);
+  }, []);
+  const abrirResultado = () => {
+    history.pushState({ resultado: true }, '');
+    setResultadoAberto(true);
+    window.scrollTo(0, 0);
+  };
+  const fecharResultado = () => {
+    if ((history.state as { resultado?: boolean } | null)?.resultado) history.back();
+    else setResultadoAberto(false);
+    window.scrollTo(0, 0);
+  };
+  const noResultado = aba === 'diag' && resultadoAberto;
 
   // Com o teclado aberto, a barra de resultado e a navegação saem da frente do campo.
   useEffect(() => {
@@ -57,33 +76,54 @@ export function App() {
 
   return (
     <>
-      <header class="painel-topo">
-        <div class="painel-linha">
-          <h1>{atual.titulo}</h1>
-          {aba === 'diag' && temLeitura && (
-            <button type="button" class="botao-painel" onClick={() => setLeituras({})}>Limpar</button>
-          )}
-        </div>
-        {aba !== 'faixas' && (
-          <div class="contexto">
-            <button type="button" class="contexto-chip forte" onClick={() => setFolha(true)} aria-label={`Fluido ${fluido(cfg.fluido).rotulo}: trocar`}>
-              {fluido(cfg.fluido).rotulo}
+      <header class={`painel-topo${noResultado ? ' painel-resultado-topo' : ''}`}>
+        {noResultado && (
+          <div class="painel-linha painel-voltar">
+            <button type="button" class="botao-voltar" onClick={fecharResultado} aria-label="Voltar às leituras">
+              <Icone nome="esquerda" tamanho={22} espessura={2.6} />
             </button>
-            {/* No Diagnóstico falta espaço a 360 px: lá a ficha fica na folha Equipamento e local. */}
-            {aba !== 'diag' && <BotaoFichaFluido id={cfg.fluido} rotulo={fluido(cfg.fluido).rotulo} claro />}
-            <button type="button" class="contexto-resto" onClick={() => setFolha(true)} aria-label="Trocar equipamento e local">
-              {aba === 'diag' && <span class="contexto-chip">{CURTO[perfil.id] ?? perfil.nome}</span>}
-              <span class="contexto-chip">{uni}</span>
-              <span class="contexto-chip"><span class="icone-gps"><Icone nome="local" tamanho={14} espessura={2.4} /></span>{cfg.altitude || '0'} m</span>
-              <span class="contexto-abrir"><Icone nome="abaixo" tamanho={16} espessura={2.4} /></span>
-            </button>
+            <div class="painel-titulo">
+              <h1>Resultado</h1>
+              <p class="painel-sub">{fluido(cfg.fluido).rotulo} · {CURTO[perfil.id] ?? perfil.nome} · {cfg.altitude || '0'} m</p>
+            </div>
           </div>
         )}
+        {!noResultado && (<>
+        <div class="painel-linha">
+          <h1>{atual.titulo}</h1>
+          <div class="painel-acoes">
+            {aba === 'diag' && temLeitura && (
+              <button type="button" class="botao-painel" onClick={() => setLeituras({})}>Limpar</button>
+            )}
+            {aba !== 'faixas' && <BotaoFichaFluido id={cfg.fluido} rotulo={fluido(cfg.fluido).rotulo} claro />}
+          </div>
+        </div>
+        {aba !== 'faixas' && (
+          // Cada campo abre a folha "Equipamento e local"; nada é cortado: o valor quebra linha se faltar espaço.
+          <div class={`contexto-grade ${aba === 'diag' ? 'quatro' : 'tres'}`}>
+            {[
+              { rotulo: 'Fluido', valor: fluido(cfg.fluido).rotulo, forte: true },
+              ...(aba === 'diag' ? [{ rotulo: 'Sistema', valor: CURTO[perfil.id] ?? perfil.nome }] : []),
+              { rotulo: 'Unidade', valor: uni },
+              { rotulo: 'Altitude (GPS)', valor: `${cfg.altitude || '0'} m`, gps: true },
+            ].map((c) => (
+              <button type="button" class="contexto-campo" onClick={() => setFolha(true)} aria-label={`${c.rotulo}: ${c.valor}. Trocar`}>
+                <span class="contexto-rotulo">{c.rotulo}</span>
+                <span class={`contexto-valor${'forte' in c ? ' forte' : ''}`}>
+                  {'gps' in c && <span class="icone-gps"><Icone nome="local" tamanho={15} espessura={2.4} /></span>}
+                  {c.valor}
+                </span>
+              </button>
+            ))}
+          </div>
+        )}
+        </>)}
       </header>
 
       <main class={`tela tela-${aba}`}>
         <AvisoAtualizacao />
-        {aba === 'diag' && <Diagnostico cfg={cfg} leituras={leituras} setLeituras={setLeituras} arExterno={arExterno} aoTrocarFluido={(id) => set({ fluido: id })} />}
+        {aba === 'diag' && <Diagnostico cfg={cfg} leituras={leituras} setLeituras={setLeituras} arExterno={arExterno} aoTrocarFluido={(id) => set({ fluido: id })}
+          resultadoAberto={resultadoAberto} abrirResultado={abrirResultado} fecharResultado={fecharResultado} />}
         {aba === 'pt' && <TabelaPT cfg={cfg} set={set} />}
         {aba === 'estatica' && <PressaoEstatica cfg={cfg} set={set} />}
         {aba === 'faixas' && (
@@ -105,7 +145,7 @@ export function App() {
       <nav class="nav-inferior" aria-label="Telas">
         {ABAS.map((a) => (
           <button type="button" class={aba === a.id ? 'ativa' : ''} aria-current={aba === a.id ? 'page' : undefined}
-            onClick={() => { setAba(a.id); window.scrollTo(0, 0); }}>
+            onClick={() => { if (resultadoAberto) fecharResultado(); setAba(a.id); window.scrollTo(0, 0); }}>
             <span class="nav-icone"><Icone nome={a.icone} /></span>
             {a.nome}
           </button>
