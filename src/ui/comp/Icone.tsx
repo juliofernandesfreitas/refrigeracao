@@ -1,0 +1,27 @@
+/** Ícones de traço, desenhados à mão (sem biblioteca, para funcionar sem internet). */
+const CAMINHOS = {
+  diagnostico: <><circle cx="12" cy="13" r="8" /><path d="M12 13l4-4" /><path d="M9 3h6" /></>,
+  tabela: <><rect x="4" y="4" width="16" height="16" rx="2" /><path d="M4 10h16M10 4v16" /></>,
+  estatica: <><path d="M12 3v12" /><circle cx="12" cy="18" r="3" /></>,
+  ajustes: <><path d="M4 7h10M18 7h2M4 17h4M12 17h8" /><circle cx="16" cy="7" r="2" /><circle cx="10" cy="17" r="2" /></>,
+  local: <><circle cx="12" cy="10" r="3" /><path d="M12 21s-7-6.2-7-11a7 7 0 0 1 14 0c0 4.8-7 11-7 11z" /></>,
+  abaixo: <path d="M6 9l6 6 6-6" />,
+  direita: <path d="M9 6l6 6-6 6" />,
+  esquerda: <path d="M15 6l-6 6 6 6" />,
+  raio: <path d="M13 2L4 14h7l-1 8 9-12h-7z" />,
+  sol: <><circle cx="12" cy="12" r="4" /><path d="M12 2v2M12 20v2M2 12h2M20 12h2M5 5l1.5 1.5M17.5 17.5L19 19M5 19l1.5-1.5M17.5 6.5L19 5" /></>,
+  ok: <path d="M5 12l5 5 9-10" />,
+  alerta: <><path d="M12 8v5" /><path d="M12 17h.01" /><circle cx="12" cy="12" r="9" /></>,
+  limpar: <><path d="M4 7h16" /><path d="M10 11v6M14 11v6" /><path d="M6 7l1 13h10l1-13" /><path d="M9 7V4h6v3" /></>,
+};
+
+export type NomeIcone = keyof typeof CAMINHOS;
+
+export function Icone({ nome, tamanho = 20, espessura = 2.2 }: { nome: NomeIcone; tamanho?: number; espessura?: number }) {
+  return (
+    <svg class="icone" width={tamanho} height={tamanho} viewBox="0 0 24 24" fill="none" stroke="currentColor"
+      stroke-width={espessura} stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+      {CAMINHOS[nome]}
+    </svg>
+  );
+}
