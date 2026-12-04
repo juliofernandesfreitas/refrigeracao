@@ -12,11 +12,26 @@ export interface Novidade {
 
 export const NOVIDADES: readonly Novidade[] = [
   {
-    id: '2026-12-04 19:30',
+    id: '2026-12-04 19:50',
     titulo: 'Aba Novidades',
     itens: [
       'Nova aba com o histórico de versões e o que entrou em cada uma.',
       'Um ponto na aba avisa quando chegou novidade que você ainda não viu.',
+    ],
+  },
+  {
+    id: '2026-12-04 19:32',
+    titulo: 'Site do app protegido',
+    itens: [
+      'O endereço de onde o app baixa as atualizações só responde ao próprio app: aberto no navegador, não mostra nada.',
+      'A leitura do visor com IA também só atende o app.',
+    ],
+  },
+  {
+    id: '2026-12-04 19:23',
+    titulo: 'Teclado sem atrapalhar',
+    itens: [
+      'Com o teclado aberto, o topo encolhe e o campo que você está preenchendo vai para o meio da tela.',
     ],
   },
   {
