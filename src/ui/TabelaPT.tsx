@@ -3,9 +3,8 @@ import { fluido, pressaoSaturacao, temperaturaSaturacaoDetalhada, faixaTabela, F
 import { UNIDADES, manometricaParaAbsoluta, pressaoAtmosferica } from '../core/unidades';
 import type { Config } from './config';
 import { CampoNumero, Cartao, fmt, lerNumero } from './campos';
-import { Sistema } from './Sistema';
 
-export function TabelaPT({ cfg, set }: { cfg: Config; set: (m: Partial<Config>) => void }) {
+export function TabelaPT({ cfg }: { cfg: Config; set: (m: Partial<Config>) => void }) {
   const [p, setP] = useState('');
   const [t, setT] = useState('');
   const f = fluido(cfg.fluido);
@@ -25,34 +24,38 @@ export function TabelaPT({ cfg, set }: { cfg: Config; set: (m: Partial<Config>) 
   const temps: number[] = [];
   for (let x = Math.ceil(tmin / 5) * 5; x <= tmax; x += 5) temps.push(x);
 
+  // Linha da tabela mais perto do último valor convertido (só para destacar).
+  const referencia = tn ?? (tb && !tb.fora ? tb.t : null);
+  const perto = referencia === null || referencia === undefined ? null
+    : temps.reduce((a, b) => (Math.abs(b - referencia) < Math.abs(a - referencia) ? b : a), temps[0]);
+
   return (
     <>
-      <Cartao titulo="Fluido e local"><Sistema cfg={cfg} set={set} /></Cartao>
       <Cartao titulo="Converter">
-        <CampoNumero rotulo="Pressão lida no manômetro" unidade={u.rotulo} valor={p} onValor={setP} />
+        <CampoNumero formato="linha" rotulo="Pressão lida no manômetro" unidade={u.rotulo} valor={p} onValor={setP} />
         {pAbs !== null && (
-          <p class="destaque">
+          <p class="conversao" aria-live="polite">
             {tb?.fora || to?.fora ? 'Fora da tabela do fluido.' : mistura
-              ? <>Bolha {fmt(tb!.t)} °C · Orvalho {fmt(to!.t)} °C <small>(glide {fmt(to!.t! - tb!.t!)} K)</small></>
-              : <>{fmt(tb!.t)} °C</>}
+              ? <>Bolha <strong>{fmt(tb!.t)} °C</strong> · Orvalho <strong>{fmt(to!.t)} °C</strong> <small>(glide {fmt(to!.t! - tb!.t!)} K)</small></>
+              : <><strong>{fmt(tb!.t)} °C</strong> de saturação</>}
           </p>
         )}
-        <CampoNumero rotulo="Temperatura de saturação" unidade="°C" valor={t} onValor={setT} />
+        <CampoNumero formato="linha" rotulo="Temperatura de saturação" unidade="°C" valor={t} onValor={setT} />
         {tn !== undefined && (
-          <p class="destaque">
+          <p class="conversao" aria-live="polite">
             {mistura
-              ? <>Bolha {fmt(paraLeitura(pressaoSaturacao(f.id, tn, 'bolha')), 2)} · Orvalho {fmt(paraLeitura(pressaoSaturacao(f.id, tn, 'orvalho')), 2)} {u.rotulo}</>
-              : <>{fmt(paraLeitura(pressaoSaturacao(f.id, tn, 'bolha')), 2)} {u.rotulo}</>}
+              ? <>Bolha <strong>{fmt(paraLeitura(pressaoSaturacao(f.id, tn, 'bolha')), 2)}</strong> · Orvalho <strong>{fmt(paraLeitura(pressaoSaturacao(f.id, tn, 'orvalho')), 2)}</strong> {u.rotulo}</>
+              : <><strong>{fmt(paraLeitura(pressaoSaturacao(f.id, tn, 'bolha')), 2)} {u.rotulo}</strong> no manômetro</>}
           </p>
         )}
         {mistura && <p class="nota">Mistura: use orvalho para superaquecimento e bolha para sub-resfriamento. Carregue sempre em fase líquida.</p>}
       </Cartao>
-      <Cartao titulo={`Tabela ${f.rotulo} em ${u.rotulo} (${alt} m)`}>
+      <Cartao titulo={`${f.rotulo} em ${u.rotulo}, a ${alt} m`} classe="cartao-tabela">
         <table class="tabela">
           <thead><tr><th>°C</th>{mistura ? <><th>Bolha</th><th>Orvalho</th></> : <th>Pressão</th>}</tr></thead>
           <tbody>
             {temps.map((x) => (
-              <tr class={f.estimados.includes(x) ? 'estimado' : ''}>
+              <tr class={`${f.estimados.includes(x) ? 'estimado' : ''} ${x === perto ? 'perto' : ''}`}>
                 <td>{x}</td>
                 <td class="num">{fmt(paraLeitura(pressaoSaturacao(f.id, x, 'bolha')), 2)}</td>
                 {mistura && <td class="num">{fmt(paraLeitura(pressaoSaturacao(f.id, x, 'orvalho')), 2)}</td>}
@@ -60,7 +63,7 @@ export function TabelaPT({ cfg, set }: { cfg: Config; set: (m: Partial<Config>) 
             ))}
           </tbody>
         </table>
-        <p class="nota">Valores negativos são vácuo. Fonte: {FONTE_TABELAS}.{f.tcrit !== null && f.tcrit < 70 ? ` Acima de ${fmt(f.tcrit)} °C não há saturação (ponto crítico).` : ''}</p>
+        <p class="nota">Valores negativos são vácuo.{f.estimados.length > 0 ? ' Linhas em itálico são estimadas.' : ''} Fonte: {FONTE_TABELAS}.{f.tcrit !== null && f.tcrit < 70 ? ` Acima de ${fmt(f.tcrit)} °C não há saturação (ponto crítico).` : ''}</p>
       </Cartao>
     </>
   );

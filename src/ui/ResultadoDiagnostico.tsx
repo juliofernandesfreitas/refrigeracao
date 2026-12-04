@@ -1,0 +1,134 @@
+import { diagnosticar, faixaSA, type Leituras, type Indicadores } from '../core/diagnostico';
+import { fluido } from '../core/saturacao';
+import type { Config } from './config';
+import { Cartao, fmt } from './campos';
+import { Mostrador } from './comp/Mostrador';
+import { EtiquetaEstado } from './comp/EtiquetaEstado';
+import { Expansivel } from './comp/Expansivel';
+import { Icone } from './comp/Icone';
+import type { ArExterno } from './automatico';
+
+const NOMES: Record<keyof Indicadores, string> = {
+  pBaixa: 'Pressão de baixa', pAlta: 'Pressão de alta', sa: 'Superaquecimento', sr: 'Sub-resfriamento',
+  corrente: 'Corrente', dtAr: 'Queda de temp. do ar',
+};
+
+interface Props {
+  d: ReturnType<typeof diagnosticar>;
+  l: Leituras;
+  perfilId: string;
+  cfg: Config;
+  /** Preenchido quando o ar externo veio da previsão do tempo, e não de medição. */
+  arEstimado: ArExterno | null;
+}
+
+export function ResultadoDiagnostico({ d, l, perfilId, cfg, arEstimado }: Props) {
+  const k = d.calculos;
+  const perfil = cfg.perfis.find((p) => p.id === perfilId)!;
+  const fsa = faixaSA(perfil, k);
+  const mistura = fluido(l.fluido).tipo === 'mistura';
+  const faixa = (f: [number, number] | null) => (f ? `${fmt(f[0])} a ${fmt(f[1])}` : '—');
+  const linhas: [string, string, string][] = [
+    [mistura ? 'Evaporação (orvalho)' : 'Evaporação', `${fmt(k.tEvap)} °C`, ''],
+    [mistura ? 'Condensação (bolha / orvalho)' : 'Condensação', mistura ? `${fmt(k.tCondBolha)} / ${fmt(k.tCondOrvalho)} °C` : `${fmt(k.tCondBolha)} °C`, ''],
+    ['SA total no compressor', `${fmt(k.saTotal)} K`, perfil.expansao === 'capilar' ? fsa.origem : faixa(perfil.saTotal)],
+    ...(k.saEvap !== null ? [['SA do evaporador', `${fmt(k.saEvap)} K`, faixa(perfil.saEvap)] as [string, string, string]] : []),
+    ...(k.saLinha !== null ? [['Ganho na linha de sucção', `${fmt(k.saLinha)} K`, ''] as [string, string, string]] : []),
+    ['Sub-resfriamento', `${fmt(k.sr)} K`, faixa(perfil.sr)],
+    ...(k.ctoa !== null ? [['CTOA (condensação − ar)', `${fmt(k.ctoa)} K`, faixa(perfil.ctoa)] as [string, string, string]] : []),
+    ...(k.approach !== null ? [['Approach de líquido', `${fmt(k.approach)} K`, '3 a 6 (modernos)'] as [string, string, string]] : []),
+    ...(k.dtd !== null ? [['DTD (ar − evaporação)', `${fmt(k.dtd)} K`, faixa(perfil.dtd)] as [string, string, string]] : []),
+    ...(k.dtAr !== null ? [['Queda de temp. do ar', `${fmt(k.dtAr)} K`, faixa(perfil.dtAr)] as [string, string, string]] : []),
+    ...(k.saDescarga !== null ? [['SA de descarga', `${fmt(k.saDescarga)} K`, ''] as [string, string, string]] : []),
+    ...(k.correnteRel !== null ? [['Corrente / placa', `${fmt(k.correnteRel * 100, 0)} %`, '60 a 100 (a confirmar)'] as [string, string, string]] : []),
+  ];
+  const conhecidos = (Object.keys(d.indicadores) as (keyof Indicadores)[]).filter((x) => d.indicadores[x] !== null);
+  const faltam: string[] = [];
+  if (d.indicadores.pBaixa === null) faltam.push('ar de retorno (para avaliar a pressão de baixa)');
+  if (d.indicadores.pAlta === null) faltam.push('ar de entrada do condensador (para avaliar a pressão de alta)');
+  if (d.indicadores.corrente === null) faltam.push('corrente e corrente de placa');
+
+  const rotuloSA = fsa.origem === 'SA do evaporador' ? 'SA do evaporador' : 'Superaquecimento';
+  const outros = conhecidos.filter((x) => x !== 'sa' && x !== 'sr');
+
+  return (
+    <div class="resultado" id="resultado">
+      <section class="painel-resultado" aria-label="Superaquecimento e sub-resfriamento">
+        <div class="painel-mostradores">
+          <Mostrador tamanho="grande" rotulo={rotuloSA} valor={fsa.valor} unidade="K" faixa={fsa.faixa} estado={d.indicadores.sa}
+            legenda={fsa.faixa ? `faixa ${faixa(fsa.faixa)}` : undefined} />
+          <Mostrador tamanho="grande" rotulo="Sub-resfriamento" valor={k.sr} unidade="K" faixa={perfil.sr} estado={d.indicadores.sr}
+            legenda={perfil.sr ? `faixa ${faixa(perfil.sr)}` : undefined} />
+        </div>
+        {outros.length > 0 && (
+          <div class="indicadores">
+            {outros.map((x) => <EtiquetaEstado estado={d.indicadores[x]!} nome={NOMES[x]} />)}
+          </div>
+        )}
+      </section>
+
+      {k.avisosLeitura.length > 0 && (
+        <div class="alerta atencao" role="status">
+          <Icone nome="alerta" />
+          <div>{k.avisosLeitura.map((a) => <p>{a}</p>)}</div>
+        </div>
+      )}
+
+      {d.alertas.map((a) => (
+        <div class={`alerta ${a.nivel}`} role="status">
+          <Icone nome="alerta" />
+          <p>{a.texto}</p>
+        </div>
+      ))}
+
+      {d.normal && (
+        <div class="veredito ok">
+          <span class="veredito-icone"><Icone nome="ok" espessura={3} /></span>
+          <div>
+            <h2>Leituras dentro das faixas</h2>
+            <p>Dentro das faixas do tipo de sistema escolhido.{faltam.length > 0 ? ` Para mais segurança, informe: ${faltam.join('; ')}.` : ''}</p>
+          </div>
+        </div>
+      )}
+
+      {!d.normal && (
+        <Cartao titulo="Diagnóstico provável">
+          {d.hipoteses.length === 0 && <p>O padrão não bate com nenhuma falha da tabela. Confira as leituras e complete as extras.</p>}
+          {d.hipoteses.map((h, i) => (
+            <div class="hipotese">
+              <div class="hipotese-topo">
+                <span class="hipotese-posicao">{i + 1}</span>
+                <h3>{h.falha.nome}</h3>
+                <span class="hipotese-pontos">{fmt(h.pontuacao * 100, 0)}%</span>
+              </div>
+              <span class="hipotese-barra" aria-hidden="true"><span style={{ width: `${Math.max(0, Math.min(100, h.pontuacao * 100))}%` }} /></span>
+              {h.contrariam.length > 0 && <p class="nota">Não combina: {h.contrariam.map((x) => NOMES[x].toLowerCase()).join(', ')}.</p>}
+              <Expansivel titulo="Como confirmar" aberto={i === 0}>
+                <p>{h.falha.confirmar}</p>
+              </Expansivel>
+            </div>
+          ))}
+          {faltam.length > 0 && <p class="nota">Para um diagnóstico mais seguro, informe: {faltam.join('; ')}.</p>}
+        </Cartao>
+      )}
+
+      {arEstimado && (
+        <p class="nota-estimado"><Icone nome="sol" tamanho={16} />Ar externo estimado pela previsão do tempo ({fmt(arEstimado.valor)} °C às {arEstimado.hora}). Meça à sombra para confirmar o CTOA e a pressão de alta.</p>
+      )}
+
+      <section class="cartao cartao-lista">
+        <h2 class="cartao-titulo">Todas as grandezas</h2>
+        <dl class="grandezas">
+          {linhas.map(([a, b, c]) => (
+            <div class="grandeza">
+              <dt>{a}{c && <span class="grandeza-faixa">{c}</span>}</dt>
+              <dd>{b}</dd>
+            </div>
+          ))}
+        </dl>
+      </section>
+
+      <p class="nota centro">Resultado provável. A decisão final é do técnico.</p>
+    </div>
+  );
+}

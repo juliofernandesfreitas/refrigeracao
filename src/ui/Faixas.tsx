@@ -1,6 +1,7 @@
 import { PERFIS_PADRAO, type Faixa, type Perfil } from '../core/perfis';
 import type { Config } from './config';
-import { Cartao, fmt, lerNumero } from './campos';
+import { fmt, lerNumero } from './campos';
+import { Expansivel } from './comp/Expansivel';
 
 const CAMPOS: { k: keyof Perfil; nome: string }[] = [
   { k: 'saEvap', nome: 'SA do evaporador (K)' },
@@ -27,25 +28,29 @@ export function Faixas({ cfg, set }: { cfg: Config; set: (m: Partial<Config>) =>
   const restaurar = (id: string) =>
     set({ perfis: cfg.perfis.map((p) => (p.id === id ? PERFIS_PADRAO.find((x) => x.id === id)! : p)) });
 
+  // O perfil em uso aparece primeiro e já aberto.
+  const ordem = [...cfg.perfis].sort((a, b) => Number(b.id === cfg.perfil) - Number(a.id === cfg.perfil));
+
   return (
     <>
-      <p class="nota">As faixas abaixo definem o que é baixo, normal e alto no diagnóstico. Mude conforme a sua experiência ou o manual do fabricante. Fica salvo neste celular.</p>
-      {cfg.perfis.map((p) => (
-        <Cartao titulo={p.nome}>
+      <h2 class="secao-titulo">Faixas de referência</h2>
+      <p class="nota">Definem o que é baixo, normal e alto no diagnóstico. Mude conforme a sua experiência ou o manual do fabricante. Fica salvo neste celular.</p>
+      {ordem.map((p) => (
+        <Expansivel classe="cartao" titulo={p.nome} resumo={p.id === cfg.perfil ? 'em uso' : undefined} aberto={p.id === cfg.perfil}>
           {CAMPOS.map(({ k, nome }) => {
             const f = p[k] as Faixa | null;
             if (f === null) return null;
             return (
-              <div class="faixa-linha">
+              <div class="faixa-linha" role="group" aria-label={nome}>
                 <span>{nome}</span>
-                <input type="text" inputMode="decimal" value={fmt(f[0])} onChange={(e) => mudar(p.id, k, 0, (e.target as HTMLInputElement).value)} />
-                <span>a</span>
-                <input type="text" inputMode="decimal" value={fmt(f[1])} onChange={(e) => mudar(p.id, k, 1, (e.target as HTMLInputElement).value)} />
+                <input type="text" inputMode="decimal" aria-label={`${nome}, mínimo`} value={fmt(f[0])} onChange={(e) => mudar(p.id, k, 0, (e.target as HTMLInputElement).value)} />
+                <span aria-hidden="true">a</span>
+                <input type="text" inputMode="decimal" aria-label={`${nome}, máximo`} value={fmt(f[1])} onChange={(e) => mudar(p.id, k, 1, (e.target as HTMLInputElement).value)} />
               </div>
             );
           })}
-          <button type="button" class="link" onClick={() => restaurar(p.id)}>Voltar ao padrão</button>
-        </Cartao>
+          <button type="button" class="botao botao-texto" onClick={() => restaurar(p.id)}>Voltar ao padrão</button>
+        </Expansivel>
       ))}
     </>
   );

@@ -3,9 +3,9 @@ import { testePressaoEstatica } from '../core/diagnostico';
 import { UNIDADES } from '../core/unidades';
 import type { Config } from './config';
 import { CampoNumero, Cartao, fmt, lerNumero } from './campos';
-import { Sistema } from './Sistema';
+import { Icone } from './comp/Icone';
 
-export function PressaoEstatica({ cfg, set }: { cfg: Config; set: (m: Partial<Config>) => void }) {
+export function PressaoEstatica({ cfg }: { cfg: Config; set: (m: Partial<Config>) => void }) {
   const [p, setP] = useState('');
   const [t, setT] = useState('');
   const u = UNIDADES.find((x) => x.id === cfg.unidade)!;
@@ -14,29 +14,32 @@ export function PressaoEstatica({ cfg, set }: { cfg: Config; set: (m: Partial<Co
     ? testePressaoEstatica(cfg.fluido, pn, cfg.unidade, lerNumero(cfg.altitude) ?? 0, tn) : null;
   return (
     <>
-      <Cartao titulo="Teste de pressão estática">
-        <p>Serve para achar ar ou nitrogênio no sistema (não condensáveis), ou gás errado.</p>
-        <ol>
-          <li>Desligue a máquina e espere ela chegar à temperatura do ambiente, longe do sol.</li>
-          <li>Meça a temperatura do ponto mais frio do circuito.</li>
-          <li>Leia a pressão e compare abaixo.</li>
-        </ol>
-      </Cartao>
-      <Cartao titulo="Leituras"><Sistema cfg={cfg} set={set} />
-        <CampoNumero rotulo="Pressão com a máquina parada" unidade={u.rotulo} valor={p} onValor={setP} />
-        <CampoNumero rotulo="Temperatura do ponto mais frio" unidade="°C" valor={t} onValor={setT} />
+      <p class="introducao">Serve para achar ar ou nitrogênio no sistema (não condensáveis), ou gás errado.</p>
+      <ol class="passos passos-numerados">
+        <li>Desligue a máquina e espere ela chegar à temperatura do ambiente, longe do sol.</li>
+        <li>Meça a temperatura do ponto mais frio do circuito.</li>
+        <li>Leia a pressão e compare abaixo.</li>
+      </ol>
+      <Cartao titulo="Leituras">
+        <div class="lado-campos">
+          <CampoNumero rotulo="Pressão parada" unidade={u.rotulo} valor={p} onValor={setP} />
+          <CampoNumero rotulo="Ponto mais frio" unidade="°C" valor={t} onValor={setT} />
+        </div>
       </Cartao>
       {r && (
-        <Cartao titulo="Resultado">
-          <p class="destaque">Saturação {fmt(r.tSat)} °C · diferença {fmt(r.diferenca)} K</p>
-          {r.diferenca === null ? <p>Pressão fora da tabela do fluido.</p>
-            : r.suspeita
-              ? <p class="alerta critico">Mais de 1,7 K acima: suspeita de não condensáveis ou fluido errado. Recolha tudo, faça vácuo abaixo de 500 mícrons com teste de decaimento e carregue gás novo.</p>
-              : r.diferenca < -1.7
-                ? <p class="alerta atencao">Pressão abaixo da saturação: pode não haver líquido no circuito (carga muito baixa) ou o sistema ainda não equalizou.</p>
-                : <p class="ok">Dentro de ±1,7 K. Atenção: isso só mostra que há líquido no circuito; não prova que a carga está certa.</p>}
-        </Cartao>
+        <section class="painel-resultado painel-simples" aria-live="polite">
+          <div class="painel-numeros">
+            <span><small>Saturação</small>{fmt(r.tSat)} °C</span>
+            <span><small>Diferença</small>{fmt(r.diferenca)} K</span>
+          </div>
+        </section>
       )}
+      {r && (r.diferenca === null ? <p class="alerta atencao"><Icone nome="alerta" />Pressão fora da tabela do fluido.</p>
+        : r.suspeita
+          ? <p class="alerta critico"><Icone nome="alerta" />Mais de 1,7 K acima: suspeita de não condensáveis ou fluido errado. Recolha tudo, faça vácuo abaixo de 500 mícrons com teste de decaimento e carregue gás novo.</p>
+          : r.diferenca < -1.7
+            ? <p class="alerta atencao"><Icone nome="alerta" />Pressão abaixo da saturação: pode não haver líquido no circuito (carga muito baixa) ou o sistema ainda não equalizou.</p>
+            : <div class="veredito ok"><span class="veredito-icone"><Icone nome="ok" espessura={3} /></span><div><h2>Dentro de ±1,7 K</h2><p>Isso só mostra que há líquido no circuito; não prova que a carga está certa.</p></div></div>)}
     </>
   );
 }
