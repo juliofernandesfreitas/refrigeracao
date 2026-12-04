@@ -8,12 +8,16 @@
     "build": "tsc --noEmit && vite build",
     "preview": "vite preview",
     "test": "vitest run",
-    "tabelas": "python3 tools/gerar_tabelas.py"
+    "tabelas": "python3 tools/gerar_tabelas.py",
+    "android": "npm run build && cap sync android"
   },
   "dependencies": {
+    "@capacitor/android": "^8.3.7",
+    "@capacitor/core": "^8.3.7",
     "preact": "^10.29.8"
   },
   "devDependencies": {
+    "@capacitor/cli": "^8.3.7",
     "@preact/preset-vite": "^2.10.6",
     "typescript": "^7.0.2",
     "vite": "^7.3.8",

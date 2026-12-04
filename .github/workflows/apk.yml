@@ -1,0 +1,58 @@
+name: APK Android
+
+# Monta o APK a cada mudança na main (e no ramo do app) e publica em "Releases".
+on:
+  push:
+    branches: [main, app-android]
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  apk:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: 21
+
+      - name: Testes
+        run: |
+          npm ci
+          npm test
+
+      - name: Monta o app web e copia para o Android
+        run: npm run android
+
+      - name: Monta o APK
+        working-directory: android
+        env:
+          VERSAO_CODIGO: ${{ github.run_number }}
+          VERSAO_NOME: 0.1.${{ github.run_number }}
+          # Chave própria do app (repositório privado; para a Play Store usar uma chave guardada nos segredos).
+          ANDROID_CHAVE_ARQUIVO: chave-app.keystore
+          ANDROID_CHAVE_APELIDO: refrigeracao
+          ANDROID_CHAVE_SENHA: refrigeracao-campo
+        run: |
+          chmod +x gradlew
+          ./gradlew assembleRelease --no-daemon
+          cp app/build/outputs/apk/release/app-release.apk "../Refrigeracao-0.1.${{ github.run_number }}.apk"
+
+      - name: Publica em Releases
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          gh release create "apk-${{ github.run_number }}" "Refrigeracao-0.1.${{ github.run_number }}.apk" \
+            --target "${{ github.sha }}" \
+            --title "Refrigeração 0.1.${{ github.run_number }}" \
+            --notes "APK gerado do commit ${{ github.sha }} (ramo ${{ github.ref_name }})." \
+            ${{ github.ref_name != 'main' && '--prerelease' || '' }}
