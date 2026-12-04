@@ -13,11 +13,14 @@ import { usePreferencias } from './preferencias';
 import { useLocalAutomatico } from './automatico';
 import { AvisoAtualizacao, CartaoAtualizacoes } from './Atualizacoes';
 import { BotaoFichaFluido } from './FichaFluido';
+import { Novidades } from './Novidades';
+import { marcarVistas, temNaoVista } from './novidades';
 
-const ABAS: readonly { id: 'diag' | 'pt' | 'estatica' | 'faixas'; nome: string; titulo: string; icone: NomeIcone }[] = [
+const ABAS: readonly { id: 'diag' | 'pt' | 'estatica' | 'novidades' | 'faixas'; nome: string; titulo: string; icone: NomeIcone }[] = [
   { id: 'diag', nome: 'Diagnóstico', titulo: 'Diagnóstico', icone: 'diagnostico' },
-  { id: 'pt', nome: 'Tabela P×T', titulo: 'Tabela P×T', icone: 'tabela' },
+  { id: 'pt', nome: 'P×T', titulo: 'Tabela P×T', icone: 'tabela' },
   { id: 'estatica', nome: 'Estática', titulo: 'Pressão estática', icone: 'estatica' },
+  { id: 'novidades', nome: 'Novidades', titulo: 'Novidades', icone: 'historico' },
   { id: 'faixas', nome: 'Ajustes', titulo: 'Ajustes', icone: 'ajustes' },
 ];
 
@@ -36,6 +39,7 @@ export function App() {
   const [folha, setFolha] = useState(false);
   const [leituras, setLeituras] = useState<Record<string, string>>({});
   const [resultadoAberto, setResultadoAberto] = useState(false);
+  const [novidadeNova, setNovidadeNova] = useState(() => temNaoVista());
   const { arExterno } = useLocalAutomatico({
     altitude: prefs.altitudeAutomatica,
     arExterno: prefs.arExternoAutomatico,
@@ -70,6 +74,8 @@ export function App() {
   }, []);
 
   const atual = ABAS.find((a) => a.id === aba)!;
+  // Novidades e Ajustes não usam fluido nem unidade: o topo fica só com o título.
+  const comContexto = aba !== 'faixas' && aba !== 'novidades';
   const perfil = cfg.perfis.find((p) => p.id === cfg.perfil) ?? cfg.perfis[0];
   const uni = UNIDADES.find((u) => u.id === cfg.unidade)!.rotulo;
   const temLeitura = Object.values(leituras).some((v) => v !== '');
@@ -95,10 +101,10 @@ export function App() {
             {aba === 'diag' && temLeitura && (
               <button type="button" class="botao-painel" onClick={() => setLeituras({})}>Limpar</button>
             )}
-            {aba !== 'faixas' && <BotaoFichaFluido id={cfg.fluido} rotulo={fluido(cfg.fluido).rotulo} claro />}
+            {comContexto && <BotaoFichaFluido id={cfg.fluido} rotulo={fluido(cfg.fluido).rotulo} claro />}
           </div>
         </div>
-        {aba !== 'faixas' && (
+        {comContexto && (
           // Cada campo abre a folha "Equipamento e local"; nada é cortado: o valor quebra linha se faltar espaço.
           <div class={`contexto-grade ${aba === 'diag' ? 'quatro' : 'tres'}`}>
             {[
@@ -126,6 +132,7 @@ export function App() {
           resultadoAberto={resultadoAberto} abrirResultado={abrirResultado} fecharResultado={fecharResultado} />}
         {aba === 'pt' && <TabelaPT cfg={cfg} set={set} />}
         {aba === 'estatica' && <PressaoEstatica cfg={cfg} set={set} />}
+        {aba === 'novidades' && <Novidades />}
         {aba === 'faixas' && (
           <>
             <button type="button" class="linha-acao" onClick={() => setFolha(true)}>
@@ -145,8 +152,15 @@ export function App() {
       <nav class="nav-inferior" aria-label="Telas">
         {ABAS.map((a) => (
           <button type="button" class={aba === a.id ? 'ativa' : ''} aria-current={aba === a.id ? 'page' : undefined}
-            onClick={() => { if (resultadoAberto) fecharResultado(); setAba(a.id); window.scrollTo(0, 0); }}>
-            <span class="nav-icone"><Icone nome={a.icone} /></span>
+            onClick={() => {
+              if (resultadoAberto) fecharResultado();
+              if (a.id === 'novidades') { marcarVistas(); setNovidadeNova(false); }
+              setAba(a.id); window.scrollTo(0, 0);
+            }}>
+            <span class="nav-icone">
+              <Icone nome={a.icone} />
+              {a.id === 'novidades' && novidadeNova && <span class="nav-ponto" aria-label="Novidade não vista" />}
+            </span>
             {a.nome}
           </button>
         ))}

@@ -1,0 +1,111 @@
+/**
+ * Histórico de versões mostrado na aba Novidades, do mais novo para o mais antigo.
+ * A cada mudança que chega ao app, acrescente uma entrada NO TOPO, em linguagem de campo
+ * (o que o técnico vê ou ganha), sem nomes de código.
+ */
+export interface Novidade {
+  /** Identificador único e crescente (data e hora de Brasília, AAAA-MM-DD HH:MM). */
+  id: string;
+  titulo: string;
+  itens: string[];
+}
+
+export const NOVIDADES: readonly Novidade[] = [
+  {
+    id: '2026-12-04 19:30',
+    titulo: 'Aba Novidades',
+    itens: [
+      'Nova aba com o histórico de versões e o que entrou em cada uma.',
+      'Um ponto na aba avisa quando chegou novidade que você ainda não viu.',
+    ],
+  },
+  {
+    id: '2026-12-04 18:42',
+    titulo: 'Topo em grade e tela de Resultado',
+    itens: [
+      'Fluido, sistema, unidade e altitude aparecem em grade no topo; toque em qualquer um para trocar.',
+      'O resultado do diagnóstico abre numa tela própria, e o botão Voltar do celular volta às leituras.',
+      'Modo escuro em preto puro, que gasta menos bateria em tela AMOLED.',
+      'No APK, a tela usa a maior taxa de atualização do celular (até 120 Hz).',
+    ],
+  },
+  {
+    id: '2026-12-04 15:35',
+    titulo: 'Ficha do gás e ciclo frigorífico',
+    itens: [
+      'Botão "i" com a ficha do fluido: composição, propriedades, glide, classe de segurança, óleo e aplicação.',
+      'No resultado, desenho do ciclo frigorífico com a peça suspeita marcada em vermelho.',
+    ],
+  },
+  {
+    id: '2026-12-04 14:42',
+    titulo: 'Foto do manifold',
+    itens: [
+      'Tire foto do visor do manifold digital e o app preenche baixa, alta e temperaturas.',
+      'A leitura é feita no próprio celular, sem internet. Se não der, há a opção "Ler com IA".',
+    ],
+  },
+  {
+    id: '2026-12-04 14:04',
+    titulo: 'Atualizar sozinho ou na mão',
+    itens: [
+      'Em Ajustes, chave "Atualizar sozinho" (vem ligada).',
+      'Botão "Procurar atualização" para atualizar quando você quiser.',
+    ],
+  },
+  {
+    id: '2026-12-04 12:35',
+    titulo: 'Visual novo e preenchimento automático',
+    itens: [
+      'Visual novo, com letra fácil de ler no sol e botões ao alcance do polegar.',
+      'Leituras separadas por lado do manifold e mostradores de ponteiro para SA e SR.',
+      'Altitude pelo GPS ao abrir o app e temperatura do ar externo pela previsão do tempo (marcada como estimada).',
+      'Só aparecem os campos que fazem sentido para o tipo de sistema escolhido.',
+      'O app se atualiza sozinho quando sai versão nova.',
+    ],
+  },
+  {
+    id: '2026-12-04 10:51',
+    titulo: 'App Android (APK)',
+    itens: [
+      'O app pode ser instalado como APK e funciona sem internet.',
+      'Ícone e tela de abertura próprios.',
+    ],
+  },
+  {
+    id: '2026-12-04 09:58',
+    titulo: 'Primeira versão: diagnóstico',
+    itens: [
+      'Superaquecimento, sub-resfriamento, CTOA, DTD e ΔT do ar, com pontos de orvalho e de bolha para gases com glide.',
+      'Tabela P×T com 26 fluidos, de R-22 e R-410A a R-290, R-717 e R-744.',
+      'Correção da pressão pela altitude do local (GPS ou cidade).',
+      'Hipóteses de falha (falta ou excesso de gás, restrição, ar no evaporador ou no condensador, incondensáveis e outras) com alertas de segurança.',
+      'Teste de pressão estática para achar incondensáveis.',
+      'Faixas de SA, SR e demais valores editáveis para cada tipo de sistema.',
+    ],
+  },
+];
+
+const CHAVE = 'refrigeracao.novidades.v1';
+
+/** Id da novidade mais nova que a pessoa já viu (null se nunca abriu a aba). */
+export function ultimaVista(): string | null {
+  try { return localStorage.getItem(CHAVE); } catch { return null; }
+}
+
+export function marcarVistas(): void {
+  try { localStorage.setItem(CHAVE, NOVIDADES[0].id); } catch { /* sem armazenamento: o ponto volta a aparecer */ }
+}
+
+/** Há novidade que a pessoa ainda não viu? */
+export function temNaoVista(vista: string | null = ultimaVista()): boolean {
+  return vista === null || vista < NOVIDADES[0].id;
+}
+
+/** "4 de dezembro de 2026, 19:30" a partir do id. */
+export function dataDaNovidade(id: string): string {
+  const m = /^(\d{4})-(\d{2})-(\d{2}) (\d{2}:\d{2})$/.exec(id);
+  if (!m) return id;
+  const meses = ['janeiro', 'fevereiro', 'março', 'abril', 'maio', 'junho', 'julho', 'agosto', 'setembro', 'outubro', 'novembro', 'dezembro'];
+  return `${Number(m[3])} de ${meses[Number(m[2]) - 1]} de ${m[1]}, ${m[4]}`;
+}
