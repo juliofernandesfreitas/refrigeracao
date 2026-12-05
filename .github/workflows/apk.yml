@@ -3,7 +3,7 @@ name: APK Android
 # Monta o APK a cada mudança na main (e nos ramos de trabalho) e publica em "Releases".
 on:
   push:
-    branches: [main, app-android, claude/project-thread-kz9m3m, novidades, claude/project-thread-tyawsw, claude/project-thread-n3noe8]
+    branches: [main, app-android, claude/project-thread-kz9m3m, novidades, claude/project-thread-tyawsw]
   workflow_dispatch:
 
 permissions:
