@@ -33,8 +33,11 @@ jobs:
       # A produção da Netlify só aguenta ~20 publicações por mês no plano grátis; as prévias de PR são de graça.
       # O app baixa as atualizações da prévia do PR 23 (ramo claude/publicar = main + 1 commit). NUNCA mesclar o PR 23.
       # O commit extra leva a mesma data do commit da main, para a versão publicada ficar igual à do APK.
+      # Se este arquivo (apk.yml) mudar, o token do Actions não consegue empurrar o ramo (falta a permissão "workflows"):
+      # nesse caso refaça o ramo claude/publicar à mão uma vez. O APK sai mesmo assim.
       - name: Publica a atualização (prévia fixa do PR 23)
         if: github.ref_name == 'main'
+        continue-on-error: true
         run: |
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
