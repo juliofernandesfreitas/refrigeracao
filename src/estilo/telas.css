@@ -270,3 +270,29 @@ body.digitando .tela { padding-bottom: 40vh; }
 .captura-ultimos code, .captura-registro { font-family: ui-monospace, "Roboto Mono", monospace; font-size: 13px; overflow-wrap: anywhere; }
 .captura-registro { white-space: pre-wrap; margin: 0; max-height: 50vh; overflow: auto; background: var(--cor-superficie-2); border-radius: 12px; padding: 10px; }
 details.captura summary { cursor: pointer; min-height: var(--toque); display: flex; align-items: center; }
+
+/* ---------- Diagnóstico por sintoma (relato do cliente) ---------- */
+.sintoma-cartao { display: flex; flex-direction: column; gap: var(--e2); }
+.sintoma-cartao .cartao-titulo { margin-bottom: 0; }
+.sintoma-chips .chip { font-weight: var(--fw-medio); }
+.sintoma-rotulo { font-size: var(--fs-legenda); font-weight: var(--fw-forte); color: var(--cor-tinta-suave); text-transform: uppercase; letter-spacing: 0.04em; }
+.sintoma-linha { display: flex; align-items: center; gap: var(--e2); }
+.sintoma-nome { flex: 1; min-width: 0; font-size: var(--fs-titulo); font-weight: var(--fw-forte); line-height: 1.25; }
+.sintoma-ver { justify-content: space-between; width: 100%; }
+.sintoma-primeiro, .sintoma-causas { display: flex; flex-direction: column; gap: var(--e2); }
+.sintoma-primeiro h3, .sintoma-causas h3 { font-size: var(--fs-titulo); font-weight: var(--fw-forte); }
+.sintoma-primeiro ol { margin: 0; padding-left: 1.3em; display: flex; flex-direction: column; gap: 6px; font-size: var(--fs-rotulo); line-height: 1.45; }
+.sintoma-primeiro { background: var(--cor-selecao); border-radius: 14px; padding: 12px 14px; }
+.sintoma-causa { display: flex; gap: 10px; align-items: flex-start; border-top: 1px solid var(--cor-divisoria); }
+.sintoma-causa:first-of-type { border-top: 0; }
+.sintoma-causa .hipotese-posicao { margin-top: 15px; }
+.sintoma-causa .expansivel { flex: 1; min-width: 0; }
+.sintoma-causa .expansivel > summary { min-height: var(--toque-grande); }
+.sintoma-causa .expansivel-corpo { display: flex; flex-direction: column; gap: 6px; padding-bottom: var(--e3); font-size: var(--fs-rotulo); line-height: 1.45; }
+.sintoma-cuidado { display: flex; gap: 6px; align-items: flex-start; color: var(--cor-atencao); font-weight: var(--fw-medio); }
+.sintoma-cuidado .icone { margin-top: 2px; flex: none; }
+.sintoma-campos { color: var(--cor-tinta-suave); }
+.hipotese-relato {
+  display: inline-flex; align-items: center; gap: 4px; margin: 6px 0 0 36px; padding: 3px 9px; border-radius: var(--raio-pilula);
+  font-size: 13px; font-weight: var(--fw-forte); color: var(--cor-ok-forte); background: var(--cor-ok-fundo);
+}

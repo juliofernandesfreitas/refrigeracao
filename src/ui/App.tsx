@@ -167,6 +167,7 @@ export function App() {
       resumo: r ? resumoDoResultado(perfil, r) : null,
       resumoEstatica: pe !== undefined && te !== undefined
         ? testePressaoEstatica(cfg.fluido, pe, cfg.unidade, lerNumero(cfg.altitude) ?? 0, te) : null,
+      ...(andamento.sintoma ? { sintoma: andamento.sintoma } : {}),
     };
     setAtendimentos((l) => guardar(l, a));
     setAndamento((x) => ({ ...x, leituras: a.leituras, atendimentoId: a.id }));
@@ -175,7 +176,7 @@ export function App() {
 
   /** Abre um atendimento salvo para continuar: leituras de volta e o mesmo equipamento. */
   const continuarAtendimento = (a: Atendimento) => {
-    setAndamento(() => ({ leituras: a.leituras, estatica: a.estatica, atendimentoId: a.id }));
+    setAndamento(() => ({ leituras: a.leituras, estatica: a.estatica, atendimentoId: a.id, ...(a.sintoma ? { sintoma: a.sintoma } : {}) }));
     const m: Partial<typeof cfg> = { fluido: a.contexto.fluido, unidade: a.contexto.unidade, altitude: a.contexto.altitude };
     if (cfg.perfis.some((p) => p.id === a.contexto.perfil)) m.perfil = a.contexto.perfil;
     if (a.contexto.compressor) m.compressor = a.contexto.compressor;
@@ -206,8 +207,11 @@ export function App() {
         <div class="painel-linha">
           <h1>{titulo}</h1>
           <div class="painel-acoes">
-            {aba === 'diag' && (temLeitura || atual) && (
-              <button type="button" class="botao-painel" onClick={() => setAndamento((a) => ({ ...a, leituras: {}, atendimentoId: temEstatica ? a.atendimentoId : null }))}>Limpar</button>
+            {aba === 'diag' && (temLeitura || atual || andamento.sintoma) && (
+              <button type="button" class="botao-painel" onClick={() => setAndamento((a) => {
+                const { sintoma: _, ...resto } = a;
+                return { ...resto, leituras: {}, atendimentoId: temEstatica ? a.atendimentoId : null };
+              })}>Limpar</button>
             )}
             {aba === 'estatica' && temEstatica && (
               <button type="button" class="botao-painel" onClick={() => setAndamento((a) => ({ ...a, estatica: ESTATICA_VAZIA }))}>Limpar</button>
@@ -246,7 +250,11 @@ export function App() {
       <main class={`tela tela-${aba}${naSub ? ` subtela subtela-${sub}` : abaSubtela ? ` subtela subtela-${aba}` : ''}`}>
         <AvisoAtualizacao />
         {aba === 'diag' && <Diagnostico cfg={cfg} leituras={leituras} setLeituras={setLeituras} arExterno={arExterno} aoTrocarFluido={(id) => set({ fluido: id })}
-          resultadoAberto={resultadoAberto} abrirResultado={abrirResultado} fecharResultado={fecharResultado} topo={aviso} fimResultado={cartaoSalvar} />}
+          resultadoAberto={resultadoAberto} abrirResultado={abrirResultado} fecharResultado={fecharResultado} topo={aviso} fimResultado={cartaoSalvar}
+          sintoma={andamento.sintoma} setSintoma={(id) => setAndamento((a) => {
+            const { sintoma: _, ...resto } = a;
+            return id ? { ...resto, sintoma: id } : resto;
+          })} />}
         {aba === 'pt' && <TabelaPT cfg={cfg} set={set} />}
         {aba === 'estatica' && <PressaoEstatica cfg={cfg} valor={andamento.estatica} onValor={(estatica) => setAndamento((a) => ({ ...a, estatica }))}
           topo={aviso} fim={cartaoSalvar} />}
