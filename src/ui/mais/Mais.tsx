@@ -20,6 +20,7 @@ import { NOME_IA, escolherIa, iaEmUso, useEscolhaIa, type EstadoIa } from '../..
 /** Telas que abrem a partir do menu Mais (com botão Voltar no topo). */
 export const SUBTELAS = {
   atendimentos: 'Atendimentos salvos',
+  agenda: 'Agenda do dia',
   versoes: 'Histórico de versões',
   faixas: 'Faixas de referência',
   atualizacoes: 'Atualizações',
@@ -47,6 +48,8 @@ interface Props {
   abrir: (s: Subtela) => void;
   abrirEquipamento: () => void;
   qtdAtendimentos: number;
+  /** Visitas de hoje: quantas faltam e quantas são. */
+  visitasHoje: { faltam: number; total: number };
 }
 
 /** Escolha da IA que lê a foto do manifold: só aparecem as que têm chave no site. */
@@ -73,7 +76,7 @@ function EscolhaIa({ e }: { e: EstadoIa }) {
 }
 
 /** Menu Mais: tema, configurações, histórico de versões e utilitários. */
-export function Mais({ barra, cfg, set, prefs, setPrefs, arExterno, tema, setTema, cab, setCab, novidadeNova, abrir, abrirEquipamento, qtdAtendimentos }: Props) {
+export function Mais({ barra, cfg, set, prefs, setPrefs, arExterno, tema, setTema, cab, setCab, novidadeNova, abrir, abrirEquipamento, qtdAtendimentos, visitasHoje }: Props) {
   const perfil = cfg.perfis.find((p) => p.id === cfg.perfil) ?? cfg.perfis[0];
   const atualizacao = useAtualizacao();
   const escolhaIa = useEscolhaIa();
@@ -81,6 +84,10 @@ export function Mais({ barra, cfg, set, prefs, setPrefs, arExterno, tema, setTem
   return (
     <>
       <SecaoMenu titulo="Atendimentos" id="mais-atendimentos">
+        <ItemMenu icone="agenda" titulo={SUBTELAS.agenda}
+          sub={visitasHoje.total === 0 ? 'Visitas, rota no Maps ou Waze e tempo de cada serviço'
+            : visitasHoje.faltam === 0 ? 'Todas as visitas de hoje feitas' : `Faltam ${visitasHoje.faltam} de ${visitasHoje.total} visitas hoje`}
+          valor={visitasHoje.total > 0 ? String(visitasHoje.total) : undefined} aoTocar={() => abrir('agenda')} />
         <ItemMenu icone="prancheta" titulo={SUBTELAS.atendimentos}
           sub={qtdAtendimentos === 0 ? 'Nenhum ainda: salve no fim do Resultado' : 'Abrir, continuar ou enviar'}
           valor={qtdAtendimentos > 0 ? String(qtdAtendimentos) : undefined} aoTocar={() => abrir('atendimentos')} />

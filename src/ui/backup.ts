@@ -3,6 +3,7 @@
  * no celular com chave "refrigeracao.". Só lê e grava as mesmas chaves, sem mudar o formato delas.
  */
 import { CHAVE_ANDAMENTO, CHAVE_LISTA, lerLista, mesclar } from './atendimentos';
+import { CHAVE_AGENDA, lerAgenda, mesclarAgenda } from './agenda';
 
 const PREFIXO = 'refrigeracao.';
 const MARCA = 'refrigeracao-backup';
@@ -48,13 +49,14 @@ export function lerBackup(texto: string): Backup | null {
 }
 
 /**
- * Grava a cópia no celular. Os atendimentos salvos se JUNTAM aos que já existem (para passar de um celular
+ * Grava a cópia no celular. Os atendimentos salvos e as visitas da agenda se JUNTAM aos que já existem (para passar de um celular
  * para outro sem perder nada), e o atendimento em andamento deste celular não é trocado.
  */
 export function restaurarBackup(arm: Armazenamento, b: Backup): number {
   const chaves = Object.keys(b.dados).filter((k) => k !== CHAVE_ANDAMENTO);
   for (const k of chaves) {
     if (k === CHAVE_LISTA) arm.setItem(k, JSON.stringify(mesclar(lerLista(arm.getItem(k)), lerLista(b.dados[k]))));
+    else if (k === CHAVE_AGENDA) arm.setItem(k, JSON.stringify(mesclarAgenda(lerAgenda(arm.getItem(k)), lerAgenda(b.dados[k]))));
     else arm.setItem(k, b.dados[k]);
   }
   return chaves.length;

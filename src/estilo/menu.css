@@ -158,3 +158,62 @@ a.botao { text-decoration: none; }
 .continuando-texto { flex: 1; display: flex; flex-direction: column; min-width: 0; }
 .continuando-texto strong { overflow-wrap: anywhere; }
 .continuando-texto small { color: var(--cor-tinta-suave); font-size: var(--fs-legenda); }
+
+/* ---------- Agenda do dia ---------- */
+.agenda-dia {
+  display: flex; align-items: center; gap: var(--e3); padding: 10px 12px; border-radius: 18px; background: var(--cor-superficie);
+}
+.agenda-dia-nome { flex: 1; display: flex; flex-direction: column; align-items: center; text-align: center; min-width: 0; }
+.agenda-dia-nome strong { font-size: var(--fs-titulo); line-height: 1.2; text-transform: capitalize; }
+.agenda-dia-nome small { color: var(--cor-tinta-suave); font-size: var(--fs-legenda); }
+.agenda-hoje { display: block; margin: var(--e2) auto 0; min-height: 40px; }
+.agenda-resumo { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: var(--e2); margin-top: var(--e3); }
+.agenda-resumo span {
+  display: flex; flex-direction: column; gap: 2px; padding: 10px 12px; border-radius: 16px; background: var(--cor-superficie);
+  color: var(--cor-tinta-suave); font-size: var(--fs-legenda);
+}
+.agenda-resumo b { color: var(--cor-tinta); font-size: var(--fs-corpo); font-variant-numeric: tabular-nums; overflow-wrap: anywhere; }
+.agenda-resumo b small { font-size: var(--fs-legenda); color: var(--cor-tinta-suave); }
+.agenda-lista { list-style: none; margin: var(--e3) 0; padding: 0; display: flex; flex-direction: column; gap: var(--e3); }
+.agenda-lista:empty { display: none; }
+.visita { padding-bottom: 6px; }
+.visita-topo { display: flex; align-items: flex-start; gap: var(--e3); }
+.visita-num {
+  flex: none; width: 30px; height: 30px; border-radius: 15px; display: inline-flex; align-items: center; justify-content: center;
+  background: var(--cor-superficie-2); color: var(--cor-tinta); font-weight: var(--fw-forte); font-variant-numeric: tabular-nums;
+}
+.visita-proxima .visita-num { background: var(--cor-tinta); color: var(--cor-sobre-tinta); }
+.visita-no-local .visita-num { background: var(--cor-baixa); color: var(--cor-sobre-tinta); }
+.visita-feita .visita-num { background: var(--cor-ok-fundo); color: var(--cor-ok-forte); }
+.visita-nome { flex: 1; min-width: 0; display: flex; flex-direction: column; }
+.visita-nome strong { font-size: var(--fs-corpo); overflow-wrap: anywhere; }
+.visita-nome span { color: var(--cor-tinta-suave); font-size: var(--fs-legenda); overflow-wrap: anywhere; }
+.visita-hora {
+  flex: none; padding: 2px 8px; border-radius: 8px; background: var(--cor-selecao); color: var(--cor-tinta);
+  font-size: var(--fs-legenda); font-weight: var(--fw-forte); font-variant-numeric: tabular-nums;
+}
+.visita-endereco { display: flex; gap: 6px; align-items: flex-start; margin: var(--e2) 0 0; font-size: var(--fs-legenda); overflow-wrap: anywhere; }
+.visita-endereco .icone { flex: none; margin-top: 2px; color: var(--cor-tinta-suave); }
+.visita-selo { margin: var(--e2) 0 0; font-size: var(--fs-legenda); font-weight: var(--fw-forte); color: var(--cor-baixa); }
+.visita-tempo {
+  margin: var(--e2) 0 0; padding: 8px 12px; border-radius: 12px; background: var(--cor-superficie-2);
+  font-size: var(--fs-legenda); font-variant-numeric: tabular-nums;
+}
+.visita-tempo.ativo { background: var(--cor-selecao); }
+.visita-feita .visita-tempo { background: var(--cor-ok-fundo); }
+.visita-tempo b { font-size: var(--fs-corpo); }
+.visita-acoes { display: flex; flex-wrap: wrap; gap: var(--e2); margin-top: var(--e3); }
+.visita-acoes:empty { display: none; }
+.visita-acoes .botao { flex: 1 1 auto; }
+.visita-acoes .visita-marcar { flex: 2 1 120px; }
+.visita-acoes .visita-marcar.sair { background: var(--cor-ok-forte); }
+.visita-rodape {
+  display: flex; align-items: center; gap: var(--e3); margin-top: var(--e3); padding-top: 6px; border-top: 1px solid var(--cor-divisoria);
+}
+.visita-rodape .botao-info:disabled { opacity: 0.35; }
+.visita-rodape .botao-texto { min-height: 40px; font-size: var(--fs-legenda); }
+.visita-editar { margin-left: auto; }
+.visita-campos-lado { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: var(--e3); }
+.visita-campos-lado .campo-livre input { min-width: 0; }
+.visita-erro { color: var(--cor-critico); }
+.agenda-enviar { margin-top: var(--e4); }

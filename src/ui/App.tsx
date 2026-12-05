@@ -35,6 +35,8 @@ import {
 import { calcularResultado, resumoDoResultado, type Campos } from './leituras';
 import { AvisoContinuando, CartaoSalvar, FolhaSalvar } from './SalvarAtendimento';
 import { Atendimentos } from './mais/Atendimentos';
+import { Agenda } from './mais/Agenda';
+import { diaDe, situacao, useAgenda, visitasDoDia } from './agenda';
 import { testePressaoEstatica } from '../core/diagnostico';
 import { fmt, lerNumero } from './campos';
 
@@ -44,7 +46,7 @@ type Aba = IdAtalho | 'mais';
 /** Telas que só usam a configuração técnica no topo (fluido, sistema, unidade, altitude). */
 const COM_CONTEXTO: readonly Aba[] = ['diag', 'pt', 'estatica'];
 /** Telas do menu Mais que também podem virar atalho: abrem com o mesmo visual de subtela. */
-const ATALHO_SUBTELA: readonly Aba[] = ['linha', 'vet', 'faixas'];
+const ATALHO_SUBTELA: readonly Aba[] = ['linha', 'vet', 'faixas', 'agenda'];
 
 /** Nome curto do tipo de sistema para a barra de contexto. */
 const CURTO: Record<string, string> = {
@@ -64,6 +66,8 @@ export function App() {
   // Leituras do Diagnóstico e da Estática: ficam guardadas no celular mesmo se o app fechar.
   const [andamento, setAndamento] = useAndamento();
   const [atendimentos, setAtendimentos] = useListaAtendimentos();
+  const [agenda, setAgenda] = useAgenda();
+  const hoje = visitasDoDia(agenda, diaDe(new Date()));
   const [folhaSalvar, setFolhaSalvar] = useState(false);
   const leituras = andamento.leituras;
   const setLeituras = (f: (x: Campos) => Campos) => setAndamento((a) => ({ ...a, leituras: f(a.leituras) }));
@@ -247,10 +251,12 @@ export function App() {
         {aba === 'linha' && <LinhaLiquido cfg={cfg} leituras={leituras} />}
         {aba === 'vet' && <AjudaVet />}
         {aba === 'faixas' && <Faixas cfg={cfg} set={set} />}
+        {aba === 'agenda' && <Agenda agenda={agenda} setAgenda={setAgenda} />}
         {aba === 'mais' && !naSub && (
           <Mais barra={barra} cfg={cfg} set={set} prefs={prefs} setPrefs={setPrefs} arExterno={arExterno} tema={tema} setTema={setTema}
             cab={cab} setCab={setCab} novidadeNova={novidadeNova} abrir={abrirSub} abrirEquipamento={() => setFolha(true)}
-            qtdAtendimentos={atendimentos.length} />
+            qtdAtendimentos={atendimentos.length}
+            visitasHoje={{ total: hoje.length, faltam: hoje.filter((v) => situacao(v) !== 'feita').length }} />
         )}
         {naSub && sub === 'versoes' && <HistoricoVersoes />}
         {naSub && sub === 'faixas' && <Faixas cfg={cfg} set={set} />}
@@ -260,6 +266,7 @@ export function App() {
         {naSub && sub === 'linha' && <LinhaLiquido cfg={cfg} leituras={leituras} />}
         {naSub && sub === 'vet' && <AjudaVet />}
         {naSub && sub === 'barra' && <EscolhaBarra barra={barra} setBarra={setBarra} />}
+        {naSub && sub === 'agenda' && <Agenda agenda={agenda} setAgenda={setAgenda} />}
         {naSub && sub === 'atendimentos' && (
           <Atendimentos lista={atendimentos} cfg={cfg} telaOcupada={telaOcupada} aoContinuar={continuarAtendimento}
             aoApagar={(id) => {
