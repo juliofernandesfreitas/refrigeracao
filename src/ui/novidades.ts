@@ -15,6 +15,16 @@ export interface Novidade {
 
 export const NOVIDADES: readonly Novidade[] = [
   {
+    id: '2026-12-05 15:20',
+    versao: '0.1.35',
+    titulo: 'Temperatura da câmara ajustável',
+    itens: [
+      'Cada tipo de sistema agora tem a sua temperatura de câmara, e você pode mudar. Congelados já vem de −40 a −18 °C, então câmara a −30 °C entra sem problema.',
+      'Mude em Equipamento e local, logo abaixo do tipo de sistema, ou em Mais › Faixas de referência. A tecla ± troca o sinal quando o teclado não tem o menos.',
+      'Se o ar da câmara medido sair dessa faixa, o diagnóstico avisa para conferir o tipo escolhido.',
+    ],
+  },
+  {
     id: '2026-12-05 12:50',
     versao: '0.1.34',
     titulo: 'Atualização automática de volta',
