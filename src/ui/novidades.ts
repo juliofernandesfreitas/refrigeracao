@@ -15,6 +15,15 @@ export interface Novidade {
 
 export const NOVIDADES: readonly Novidade[] = [
   {
+    id: '2026-12-05 17:50',
+    versao: '0.1.36',
+    titulo: 'Foto do manifold não sai mais cortada',
+    itens: [
+      'Depois de preencher uma vez, a segunda foto ou print abria a folha mais larga que a tela: o botão Fechar, a coluna da Alta e o Preencher ficavam cortados à direita. Agora a folha cabe inteira.',
+      'No topo do Diagnóstico, quando aparece o botão Limpar (ou com a fonte do celular grande), os botões descem para a linha de baixo em vez de empurrar a tela para o lado.',
+    ],
+  },
+  {
     id: '2026-12-05 15:20',
     versao: '0.1.35',
     titulo: 'Temperatura da câmara ajustável',
