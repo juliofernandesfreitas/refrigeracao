@@ -10,6 +10,7 @@ import { EscolhaTema } from '../comp/EscolhaTema';
 import { fluido } from '../../core/saturacao';
 import { VERSAO_ATUAL } from '../novidades';
 import { useAtualizacao } from '../../atualizacao/atualizador';
+import { ESTILOS_BARRA, atalho, type Barra } from '../barra';
 import { NOME_IA, escolherIa, iaEmUso, useEscolhaIa, type EstadoIa } from '../../foto/ia';
 
 /** Telas que abrem a partir do menu Mais (com botão Voltar no topo). */
@@ -21,11 +22,13 @@ export const SUBTELAS = {
   sobre: 'Sobre o app',
   linha: 'SR na entrada da válvula',
   vet: 'Válvula de expansão (VET)',
+  barra: 'Barra de atalhos',
 } as const;
 
 export type Subtela = keyof typeof SUBTELAS;
 
 interface Props {
+  barra: Barra;
   cfg: Config;
   set: (m: Partial<Config>) => void;
   prefs: Preferencias;
@@ -62,7 +65,7 @@ function EscolhaIa({ e }: { e: EstadoIa }) {
 }
 
 /** Menu Mais: tema, configurações, histórico de versões e utilitários. */
-export function Mais({ cfg, set, prefs, setPrefs, arExterno, tema, setTema, novidadeNova, abrir, abrirEquipamento }: Props) {
+export function Mais({ barra, cfg, set, prefs, setPrefs, arExterno, tema, setTema, novidadeNova, abrir, abrirEquipamento }: Props) {
   const perfil = cfg.perfis.find((p) => p.id === cfg.perfil) ?? cfg.perfis[0];
   const atualizacao = useAtualizacao();
   const escolhaIa = useEscolhaIa();
@@ -70,6 +73,12 @@ export function Mais({ cfg, set, prefs, setPrefs, arExterno, tema, setTema, novi
     <>
       <SecaoMenu titulo="Tema" id="mais-tema">
         <EscolhaTema valor={tema} aoEscolher={setTema} />
+      </SecaoMenu>
+
+      <SecaoMenu titulo="Barra de atalhos" id="mais-barra">
+        <ItemMenu icone="barra" titulo={SUBTELAS.barra}
+          sub={`${ESTILOS_BARRA.find((e) => e.id === barra.estilo)?.nome} · ${barra.atalhos.map((id) => atalho(id).nome).join(', ')}`}
+          aoTocar={() => abrir('barra')} />
       </SecaoMenu>
 
       <SecaoMenu titulo="Configurações" id="mais-config">
