@@ -37,24 +37,29 @@ export function useSaidaSegura({ podeVoltarNoApp, voltarNoApp }: Opcoes) {
     let remover: (() => void) | undefined;
     let cancelado = false;
     (async () => {
-      const { Capacitor } = await import('@capacitor/core');
-      if (!Capacitor.isNativePlatform()) return;
-      const { App } = await import('@capacitor/app');
-      const ouvinte = await App.addListener('backButton', () => {
-        // 1º: janelas abertas (folhas, modal de saída). 2º: resultado e subtelas. 3º: só então a regra de sair.
-        if (fecharCamadaDoTopo()) return;
-        if (ref.current.podeVoltarNoApp()) { ref.current.voltarNoApp(); return; }
-        if (passoDoVoltar(ultimo.current, Date.now()) === 'confirmar') {
-          zerar();
-          setConfirmando(true);
-        } else {
-          ultimo.current = Date.now();
-          setAviso(true);
-          clearTimeout(timer.current);
-          timer.current = setTimeout(zerar, JANELA_SAIDA_MS);
-        }
-      });
-      if (cancelado) void ouvinte.remove(); else remover = () => void ouvinte.remove();
+      try {
+        const { Capacitor } = await import('@capacitor/core');
+        if (!Capacitor.isNativePlatform()) return;
+        const { App } = await import('@capacitor/app');
+        const ouvinte = await App.addListener('backButton', () => {
+          // 1º: janelas abertas (folhas, modal de saída). 2º: resultado e subtelas. 3º: só então a regra de sair.
+          if (fecharCamadaDoTopo()) return;
+          if (ref.current.podeVoltarNoApp()) { ref.current.voltarNoApp(); return; }
+          if (passoDoVoltar(ultimo.current, Date.now()) === 'confirmar') {
+            zerar();
+            setConfirmando(true);
+          } else {
+            ultimo.current = Date.now();
+            setAviso(true);
+            clearTimeout(timer.current);
+            timer.current = setTimeout(zerar, JANELA_SAIDA_MS);
+          }
+        });
+        if (cancelado) void ouvinte.remove(); else remover = () => void ouvinte.remove();
+      } catch (erro) {
+        // APK sem o plugin (anterior ao 0.1.25): o Voltar fica como o Android faz por padrão.
+        console.warn('Botão Voltar: plugin indisponível, instale o APK mais novo.', erro);
+      }
     })();
     return () => { cancelado = true; remover?.(); clearTimeout(timer.current); };
   }, []);

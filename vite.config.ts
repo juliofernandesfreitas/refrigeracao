@@ -26,7 +26,8 @@ const VERSAO = versaoDoCommit();
  * Número do APK que o pacote web precisa (o N de 0.1.N). Suba só quando entrar plugin ou permissão nova
  * no Android: APKs mais antigos deixam de baixar pacotes e mostram "instale o APK novo".
  */
-const APK_MINIMO = 0;
+// 25: o plugin @capacitor/app (botão Voltar do Android) entrou no APK 0.1.25; sem ele o duplo Voltar não funciona.
+const APK_MINIMO = 25;
 
 /** Na montagem, grava versao.json e atualizacao/app-<versão>.zip (o app inteiro) para o APK se atualizar sozinho. */
 function pacoteAtualizacao(): Plugin {

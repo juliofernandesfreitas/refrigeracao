@@ -15,6 +15,15 @@ export interface Novidade {
 
 export const NOVIDADES: readonly Novidade[] = [
   {
+    id: '2026-12-05 02:50',
+    versao: '0.1.28',
+    titulo: 'Duplo Voltar exige o APK novo',
+    itens: [
+      'O aviso "Pressione voltar novamente para sair" e a janela "Sair do aplicativo?" dependem de uma peça nativa que só vem dentro do APK (0.1.25 ou mais novo). Quem só recebeu a atualização automática por cima de um APK mais antigo continua saindo com um toque.',
+      'Agora, quem está num APK antigo vê em Mais > Atualizações o aviso para instalar o APK novo, em vez de receber pacotes que não funcionam direito.',
+    ],
+  },
+  {
     id: '2026-12-05 02:20',
     versao: '0.1.27',
     titulo: 'Câmara fria de resfriados e de congelados',
