@@ -22,6 +22,9 @@ const CAMINHOS = {
   info: <><circle cx="12" cy="12" r="9" /><path d="M12 11v6" /><path d="M12 7.5h.01" /></>,
   subida: <><path d="M7 20V7" /><path d="M4 10l3-3 3 3" /><path d="M7 20h11" /><path d="M18 20v-5" /></>,
   valvula: <><path d="M4 8l8 4-8 4z" /><path d="M20 8l-8 4 8 4z" /><path d="M12 12V5" /><path d="M9 5h6" /></>,
+  barra: <><rect x="3" y="14" width="18" height="7" rx="2" /><path d="M7.5 17.5h.01M12 17.5h.01M16.5 17.5h.01" /><path d="M9 4h6M8 8h8" /></>,
+  fechar: <path d="M6 6l12 12M18 6L6 18" />,
+  adicionar: <path d="M12 5v14M5 12h14" />,
   limpar: <><path d="M4 7h16" /><path d="M10 11v6M14 11v6" /><path d="M6 7l1 13h10l1-13" /><path d="M9 7V4h6v3" /></>,
 };
 

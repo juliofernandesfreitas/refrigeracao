@@ -1,0 +1,152 @@
+/* ---------- Barra de atalhos (barra de baixo) ----------
+   Quatro estilos: simples (sem animação), lâmpada, bolha e preencher.
+   O indicador (.barra-indicador) tem a largura de um lugar e desliza até o ativo: --n lugares, ativo em --i. */
+.barra {
+  background: var(--cor-nav);
+  display: grid; grid-auto-flow: column; grid-auto-columns: minmax(0, 1fr);
+  --anda: 460ms cubic-bezier(0.65, 0, 0.25, 1);
+}
+.barra button {
+  position: relative; z-index: 1; border: 0; background: none; color: var(--cor-tinta-suave);
+  font-size: 12.5px; line-height: 1.2; min-width: 0;
+  display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 4px;
+  -webkit-tap-highlight-color: transparent;
+}
+.barra button.ativa { color: var(--cor-tinta); font-weight: var(--fw-forte); }
+.nav-nome { max-width: 100%; padding: 0 2px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.nav-icone { position: relative; width: 52px; height: 30px; border-radius: 15px; display: flex; align-items: center; justify-content: center; transition: background var(--movimento), opacity var(--movimento); }
+.nav-ponto { position: absolute; top: 3px; right: 10px; width: 9px; height: 9px; border-radius: 50%; background: var(--cor-alta); box-shadow: 0 0 0 2px var(--cor-nav); }
+
+.barra-indicador {
+  position: absolute; z-index: 0; top: 0; bottom: 0; left: 0; pointer-events: none;
+  width: calc(100% / var(--n)); transform: translateX(calc(var(--i) * 100%));
+  transition: transform var(--anda);
+}
+.nav-inferior .barra-indicador { bottom: env(safe-area-inset-bottom); }
+.barra-luz { position: absolute; inset: 0; }
+
+/* Amostra dentro da tela de escolha: mesma barra, sem ficar presa no rodapé. */
+.barra-amostra { position: relative; height: 72px; border-radius: 18px; border: 1px solid var(--cor-divisoria); overflow: hidden; }
+
+/* ---------- Simples (como era antes) ---------- */
+.barra-classica button.ativa .nav-icone { background: var(--cor-nav-ativa); }
+
+/* ---------- Lâmpada: barra escura, faixa de luz em cima e um facho sobre o atalho ---------- */
+.barra-lampada { background: var(--cor-painel); border-top-color: var(--cor-painel-linha); }
+.barra-lampada button { color: var(--cor-painel-suave); }
+.barra-lampada button:not(.ativa) .nav-icone { opacity: 0.6; }
+.barra-lampada button.ativa { color: var(--cor-painel-texto); }
+.barra-lampada .nav-ponto { box-shadow: 0 0 0 2px var(--cor-painel); }
+.barra-lampada .barra-luz::before {
+  content: ''; position: absolute; top: 0; left: 21%; width: 58%; height: 4px; border-radius: 0 0 4px 4px;
+  background: var(--cor-painel-texto);
+  box-shadow: 0 0 14px 2px color-mix(in srgb, var(--cor-painel-texto) 55%, transparent);
+}
+.barra-lampada .barra-luz::after {
+  content: ''; position: absolute; top: 4px; left: 6%; width: 88%; height: 82%;
+  background: linear-gradient(to bottom, color-mix(in srgb, var(--cor-painel-texto) 30%, transparent), transparent);
+  clip-path: polygon(17% 0, 83% 0, 100% 100%, 0 100%);
+  animation: lampada-acende 520ms ease-out;
+}
+/* Enquanto anda, o facho fica fraco; ao chegar, acende com uma piscada. */
+@keyframes lampada-acende {
+  0%, 55% { opacity: 0.25; }
+  70% { opacity: 1; }
+  80% { opacity: 0.6; }
+  100% { opacity: 1; }
+}
+
+/* ---------- Bolha: o atalho sobe numa bolinha e a barra abre um recorte em volta ---------- */
+:root[data-barra="bolha"] { --altura-nav: 86px; }
+.barra-bolha {
+  --topo-bolha: 26px;
+  /* A faixa de cima tem a cor do fundo da tela: a barra "começa" mais abaixo e a bolha fica metade para fora. */
+  background: linear-gradient(to bottom, var(--cor-fundo) 0 var(--topo-bolha), var(--cor-nav) var(--topo-bolha));
+  border-top: 0;
+}
+.barra-bolha::before { content: ''; position: absolute; left: 0; right: 0; top: var(--topo-bolha); border-top: 1px solid var(--cor-divisoria); }
+.barra-bolha.barra-amostra { height: 86px; border: 0; border-radius: 0 0 18px 18px; }
+.barra-bolha button { padding-top: var(--topo-bolha); }
+.barra-bolha button.ativa .nav-icone { opacity: 0; }
+/* Recorte: círculo na cor do fundo, um pouco maior que a bolha. */
+.barra-bolha .barra-luz {
+  inset: auto; left: 50%; top: calc(var(--topo-bolha) + 2px); width: 60px; height: 60px; margin: -30px 0 0 -30px;
+  border-radius: 50%; background: var(--cor-fundo);
+  animation: bolha-sobe 560ms cubic-bezier(0.34, 1.4, 0.64, 1);
+}
+.barra-bolha-icone {
+  position: absolute; inset: 7px; border-radius: 50%;
+  background: var(--cor-nav-ativa); color: var(--cor-tinta);
+  display: flex; align-items: center; justify-content: center;
+  box-shadow: 0 0 0 1px var(--cor-divisoria);
+}
+/* Afunda na barra enquanto desliza e salta para fora quando chega. */
+@keyframes bolha-sobe {
+  0% { transform: translateY(24px) scale(0.35); }
+  45% { transform: translateY(24px) scale(0.35); }
+  78% { transform: translateY(-4px) scale(1.06); }
+  100% { transform: none; }
+}
+
+/* ---------- Preencher: o ícone se enche de cor com um pulinho e o nome fica colorido ---------- */
+.barra-preencher button.ativa { color: var(--cor-baixa); }
+.barra-preencher .icone { transition: fill-opacity var(--movimento); fill: currentColor; fill-opacity: 0; }
+.barra-preencher button.ativa .icone { fill-opacity: 0.35; animation: preencher-pula 520ms cubic-bezier(0.34, 1.56, 0.64, 1), preencher-enche 520ms ease-out; }
+@keyframes preencher-pula {
+  0% { transform: scale(0.7); }
+  55% { transform: scale(1.22) translateY(-2px); }
+  100% { transform: none; }
+}
+@keyframes preencher-enche {
+  0% { fill-opacity: 0; }
+  60% { fill-opacity: 0.6; }
+  100% { fill-opacity: 0.35; }
+}
+
+/* Com 5 lugares, nome um pouco menor para "Diagnóstico" caber inteiro. */
+.barra-cheia button { font-size: 11.5px; letter-spacing: -0.1px; }
+.barra-cheia .nav-nome { padding: 0; }
+
+/* ---------- Flutuante: barra solta da borda, cada atalho de uma cor e brilho colorido no escolhido ---------- */
+:root[data-barra="flutuante"] { --altura-nav: 84px; }
+.barra-flutuante {
+  background: var(--cor-superficie); border: 1px solid var(--cor-divisoria); border-radius: 26px;
+  box-shadow: 0 10px 30px rgba(15, 35, 54, 0.18), 0 2px 6px rgba(15, 35, 54, 0.08);
+  padding: 0 4px;
+}
+.barra-flutuante.nav-inferior {
+  left: 12px; right: 12px; bottom: calc(12px + env(safe-area-inset-bottom));
+  height: 66px; padding-bottom: 0; border-top: 1px solid var(--cor-divisoria);
+}
+.barra-flutuante.barra-amostra { height: 66px; overflow: visible; margin: 4px 2px 10px; }
+.barra-flutuante button { color: var(--cor-item, var(--cor-tinta-suave)); gap: 2px; }
+.barra-flutuante button.ativa { color: var(--cor-item, var(--cor-tinta)); }
+.barra-flutuante .nav-icone {
+  width: 44px; height: 34px; border-radius: 13px;
+  transition: background 220ms ease, box-shadow 220ms ease, transform 320ms cubic-bezier(0.34, 1.56, 0.64, 1);
+}
+/* Escolhido: fundo na cor do atalho, ícone branco e uma sombra da mesma cor embaixo. */
+.barra-flutuante button.ativa .nav-icone {
+  background: var(--cor-item); color: #FFFFFF; transform: translateY(-3px);
+  box-shadow: 0 6px 16px color-mix(in srgb, var(--cor-item) 60%, transparent), 0 0 0 4px color-mix(in srgb, var(--cor-item) 16%, transparent);
+  animation: flutuante-salta 480ms cubic-bezier(0.34, 1.56, 0.64, 1);
+}
+.barra-flutuante .nav-ponto { box-shadow: 0 0 0 2px var(--cor-superficie); }
+@keyframes flutuante-salta {
+  0% { transform: translateY(2px) scale(0.75); }
+  60% { transform: translateY(-5px) scale(1.1); }
+  100% { transform: translateY(-3px); }
+}
+/* No escuro a sombra preta some: o brilho colorido fica mais forte. */
+:root[data-theme="dark"] .barra-flutuante { box-shadow: 0 0 0 1px #262B33; }
+:root[data-theme="dark"] .barra-flutuante button.ativa .nav-icone { box-shadow: 0 4px 20px color-mix(in srgb, var(--cor-item) 75%, transparent), 0 0 0 4px color-mix(in srgb, var(--cor-item) 22%, transparent); }
+:root[data-visual="clean"] .barra-flutuante { box-shadow: none; }
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) .barra-flutuante { box-shadow: 0 0 0 1px #262B33; }
+  :root:not([data-theme="light"]) .barra-flutuante button.ativa .nav-icone { box-shadow: 0 4px 20px color-mix(in srgb, var(--cor-item) 75%, transparent), 0 0 0 4px color-mix(in srgb, var(--cor-item) 22%, transparent); }
+}
+/* Barra de resultado do Diagnóstico também solta, logo acima da barra flutuante. */
+:root[data-barra="flutuante"] .barra-resultado {
+  bottom: calc(var(--altura-nav) + 6px + env(safe-area-inset-bottom));
+  border-radius: 22px; border-bottom: 1px solid var(--cor-painel-linha);
+}

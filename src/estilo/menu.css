@@ -87,3 +87,36 @@
   padding: 10px 12px; font: inherit; font-size: var(--fs-legenda); color: inherit; resize: vertical;
 }
 .dados-confirmar { margin-top: var(--e3); padding: 12px 14px; border-radius: 14px; background: var(--cor-selecao); font-size: var(--fs-rotulo); }
+
+/* ---------- Barra de atalhos (Mais › Barra de atalhos) ---------- */
+.barra-teste { display: flex; flex-direction: column; gap: var(--e2); }
+.atalho-linha {
+  display: flex; align-items: center; gap: var(--e3); width: 100%; min-height: 64px;
+  padding: 10px var(--e3) 10px var(--e4); border: 0; background: none; color: var(--cor-tinta); text-align: left;
+}
+.atalho-por:active { background: var(--cor-superficie-2); }
+.atalho-por:disabled { opacity: 0.45; }
+.atalho-botoes { flex: none; display: flex; gap: 6px; }
+.atalho-botao {
+  flex: none; width: 40px; height: 40px; border-radius: 12px; border: 1px solid var(--cor-divisoria);
+  background: var(--cor-superficie-2); color: var(--cor-tinta); display: flex; align-items: center; justify-content: center;
+}
+.atalho-botao:disabled { opacity: 0.35; }
+.atalho-botao.tirar { color: var(--cor-alta); }
+.atalho-botao.por { color: var(--cor-baixa); }
+
+/* Miniatura de cada estilo: um traço da barra com o indicador dele (cores fixas, como as do tema). */
+.barra-mini {
+  flex: none; position: relative; width: 44px; height: 52px; border-radius: 10px; overflow: hidden;
+  background: #EDF1F5; box-shadow: inset 0 0 0 1px var(--cor-divisoria);
+}
+.barra-mini > span { position: absolute; left: 4px; right: 4px; bottom: 4px; height: 18px; border-radius: 6px; background: #FFFFFF; }
+.barra-mini-classica > span::after { content: ''; position: absolute; left: 12px; top: 5px; width: 12px; height: 8px; border-radius: 4px; background: #DCE6F2; }
+.barra-mini-lampada > span { background: #0F2336; }
+.barra-mini-lampada > span::before { content: ''; position: absolute; left: 13px; top: 0; width: 10px; height: 2px; border-radius: 0 0 2px 2px; background: #FFFFFF; box-shadow: 0 0 5px 1px rgba(255, 255, 255, 0.6); }
+.barra-mini-lampada > span::after { content: ''; position: absolute; left: 10px; top: 2px; width: 16px; height: 13px; background: linear-gradient(rgba(255, 255, 255, 0.35), transparent); clip-path: polygon(20% 0, 80% 0, 100% 100%, 0 100%); }
+.barra-mini-bolha > span::after { content: ''; position: absolute; left: 11px; top: -8px; width: 14px; height: 14px; border-radius: 50%; background: #DCE6F2; box-shadow: 0 0 0 3px #EDF1F5; }
+.barra-mini-preencher > span::after { content: ''; position: absolute; left: 13px; top: 4px; width: 10px; height: 10px; border-radius: 3px; background: #1F62C4; }
+.barra-mini-flutuante > span { left: 6px; right: 6px; bottom: 7px; height: 16px; border-radius: 8px; box-shadow: 0 2px 5px rgba(15, 35, 54, 0.25); }
+.barra-mini-flutuante > span::before { content: ''; position: absolute; left: 17px; top: 5px; width: 16px; height: 6px; background: radial-gradient(circle 3px at 3px 3px, #0FA67A 95%, transparent), radial-gradient(circle 3px at 12px 3px, #E8930C 95%, transparent); }
+.barra-mini-flutuante > span::after { content: ''; position: absolute; left: 3px; top: 3px; width: 10px; height: 10px; border-radius: 4px; background: #2F7BF6; box-shadow: 0 2px 5px rgba(47, 123, 246, 0.7); }

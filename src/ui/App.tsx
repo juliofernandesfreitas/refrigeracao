@@ -6,7 +6,9 @@ import { PressaoEstatica } from './PressaoEstatica';
 import { Faixas } from './Faixas';
 import { Sistema } from './Sistema';
 import { Folha } from './comp/Folha';
-import { Icone, type NomeIcone } from './comp/Icone';
+import { Icone } from './comp/Icone';
+import { BarraAtalhos } from './comp/BarraAtalhos';
+import { atalho, useBarra, type IdAtalho } from './barra';
 import { fluido } from '../core/saturacao';
 import { UNIDADES } from '../core/unidades';
 import { usePreferencias } from './preferencias';
@@ -22,16 +24,15 @@ import { DadosExportacao } from './mais/DadosExportacao';
 import { SobreApp } from './mais/SobreApp';
 import { LinhaLiquido } from './mais/LinhaLiquido';
 import { AjudaVet } from './mais/AjudaVet';
+import { EscolhaBarra, itensDaBarra } from './mais/EscolhaBarra';
 
-/** Navegação principal: as ferramentas de campo e o menu Mais (tema, configurações, versões, dados). */
-const ABAS: readonly { id: 'diag' | 'pt' | 'estatica' | 'mais'; nome: string; titulo: string; icone: NomeIcone }[] = [
-  { id: 'diag', nome: 'Diagnóstico', titulo: 'Diagnóstico', icone: 'diagnostico' },
-  { id: 'pt', nome: 'P×T', titulo: 'Tabela P×T', icone: 'tabela' },
-  { id: 'estatica', nome: 'Estática', titulo: 'Pressão estática', icone: 'estatica' },
-  { id: 'mais', nome: 'Mais', titulo: 'Mais', icone: 'mais' },
-];
+/** Navegação principal: os atalhos que o usuário escolheu (Mais › Barra de atalhos) e o menu Mais, fixo no fim. */
+type Aba = IdAtalho | 'mais';
 
-type Aba = (typeof ABAS)[number]['id'];
+/** Telas que só usam a configuração técnica no topo (fluido, sistema, unidade, altitude). */
+const COM_CONTEXTO: readonly Aba[] = ['diag', 'pt', 'estatica'];
+/** Telas do menu Mais que também podem virar atalho: abrem com o mesmo visual de subtela. */
+const ATALHO_SUBTELA: readonly Aba[] = ['linha', 'vet', 'faixas'];
 
 /** Nome curto do tipo de sistema para a barra de contexto. */
 const CURTO: Record<string, string> = {
@@ -42,7 +43,8 @@ const CURTO: Record<string, string> = {
 export function App() {
   const [cfg, set] = useConfig();
   const [prefs, setPrefs] = usePreferencias();
-  const [aba, setAba] = useState<Aba>('diag');
+  const [barra, setBarra] = useBarra();
+  const [aba, setAba] = useState<Aba>(() => barra.atalhos[0]);
   const [folha, setFolha] = useState(false);
   const [leituras, setLeituras] = useState<Record<string, string>>({});
   const [resultadoAberto, setResultadoAberto] = useState(false);
@@ -101,9 +103,13 @@ export function App() {
     return () => { document.removeEventListener('focusin', entra); document.removeEventListener('focusout', sai); };
   }, []);
 
-  const atual = ABAS.find((a) => a.id === aba)!;
-  // O menu Mais não usa fluido nem unidade: o topo fica só com o título.
-  const comContexto = aba !== 'mais';
+  // O estilo vai para o <html>: a bolha precisa de uma barra mais alta e o conteúdo sobe junto.
+  useEffect(() => { document.documentElement.dataset.barra = barra.estilo; }, [barra.estilo]);
+
+  const titulo = aba === 'mais' ? 'Mais' : atalho(aba).titulo;
+  // Mais e as consultas não usam o contexto do topo: o topo fica só com o título.
+  const comContexto = COM_CONTEXTO.includes(aba);
+  const abaSubtela = ATALHO_SUBTELA.includes(aba);
   const perfil = cfg.perfis.find((p) => p.id === cfg.perfil) ?? cfg.perfis[0];
   const uni = UNIDADES.find((u) => u.id === cfg.unidade)!.rotulo;
   const temLeitura = Object.values(leituras).some((v) => v !== '');
@@ -118,7 +124,7 @@ export function App() {
         {naSub && <CabecalhoVoltar titulo={SUBTELAS[sub]} sub="Mais" rotuloVoltar="Voltar ao menu Mais" aoVoltar={fecharSub} />}
         {!noResultado && !naSub && (<>
         <div class="painel-linha">
-          <h1>{atual.titulo}</h1>
+          <h1>{titulo}</h1>
           <div class="painel-acoes">
             {aba === 'diag' && temLeitura && (
               <button type="button" class="botao-painel" onClick={() => setLeituras({})}>Limpar</button>
@@ -148,14 +154,17 @@ export function App() {
         </>)}
       </header>
 
-      <main class={`tela tela-${aba}${naSub ? ` subtela subtela-${sub}` : ''}`}>
+      <main class={`tela tela-${aba}${naSub ? ` subtela subtela-${sub}` : abaSubtela ? ` subtela subtela-${aba}` : ''}`}>
         <AvisoAtualizacao />
         {aba === 'diag' && <Diagnostico cfg={cfg} leituras={leituras} setLeituras={setLeituras} arExterno={arExterno} aoTrocarFluido={(id) => set({ fluido: id })}
           resultadoAberto={resultadoAberto} abrirResultado={abrirResultado} fecharResultado={fecharResultado} />}
         {aba === 'pt' && <TabelaPT cfg={cfg} set={set} />}
         {aba === 'estatica' && <PressaoEstatica cfg={cfg} set={set} />}
+        {aba === 'linha' && <LinhaLiquido cfg={cfg} leituras={leituras} />}
+        {aba === 'vet' && <AjudaVet />}
+        {aba === 'faixas' && <Faixas cfg={cfg} set={set} />}
         {aba === 'mais' && !naSub && (
-          <Mais cfg={cfg} set={set} prefs={prefs} setPrefs={setPrefs} arExterno={arExterno} tema={tema} setTema={setTema}
+          <Mais barra={barra} cfg={cfg} set={set} prefs={prefs} setPrefs={setPrefs} arExterno={arExterno} tema={tema} setTema={setTema}
             novidadeNova={novidadeNova} abrir={abrirSub} abrirEquipamento={() => setFolha(true)} />
         )}
         {naSub && sub === 'versoes' && <HistoricoVersoes />}
@@ -165,24 +174,15 @@ export function App() {
         {naSub && sub === 'sobre' && <SobreApp />}
         {naSub && sub === 'linha' && <LinhaLiquido cfg={cfg} leituras={leituras} />}
         {naSub && sub === 'vet' && <AjudaVet />}
+        {naSub && sub === 'barra' && <EscolhaBarra barra={barra} setBarra={setBarra} />}
       </main>
 
-      <nav class="nav-inferior" aria-label="Telas">
-        {ABAS.map((a) => (
-          <button type="button" class={aba === a.id ? 'ativa' : ''} aria-current={aba === a.id ? 'page' : undefined}
-            onClick={() => {
-              if (resultadoAberto) fecharResultado();
-              if (sub) fecharSub();
-              setAba(a.id); window.scrollTo(0, 0);
-            }}>
-            <span class="nav-icone">
-              <Icone nome={a.icone} />
-              {a.id === 'mais' && novidadeNova && <span class="nav-ponto" aria-label="Novidade não vista" />}
-            </span>
-            {a.nome}
-          </button>
-        ))}
-      </nav>
+      <BarraAtalhos itens={itensDaBarra(barra, novidadeNova)} ativo={aba} estilo={barra.estilo}
+        aoTocar={(id) => {
+          if (resultadoAberto) fecharResultado();
+          if (sub) fecharSub();
+          setAba(id as Aba); window.scrollTo(0, 0);
+        }} />
 
       <Folha aberta={folha} titulo="Equipamento e local" aoFechar={() => setFolha(false)}>
         <Sistema cfg={cfg} set={set} prefs={prefs} setPrefs={setPrefs} arExterno={arExterno} />
