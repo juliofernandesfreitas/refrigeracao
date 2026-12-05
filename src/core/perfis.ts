@@ -61,6 +61,18 @@ export const PERFIS_PADRAO: Perfil[] = [
     saEvap: [1, 3], saTotal: [8, 17], sr: [0, 3], dtd: [3.9, 7.3], ctoa: [5.6, 8.3], dtAr: null,
   },
   {
+    id: 'camara_resfriados', nome: 'Câmara fria de resfriados (0 a +10 °C), VET', expansao: 'vet',
+    carga: 'Massa ou visor limpo a plena carga (não carregar pelo SR)', comReservatorio: true, inverter: false,
+    saEvap: [3, 6], saTotal: [8, 17], sr: [0, 3], dtd: [3.9, 7.3], ctoa: [8.3, 11.1], dtAr: null,
+    observacao: 'Mesmas faixas da refrigeração média temperatura. Compare o DTD com o ar da câmara.',
+  },
+  {
+    id: 'camara_congelados', nome: 'Câmara fria de congelados (−18 a −25 °C), VET', expansao: 'vet',
+    carga: 'Massa ou visor limpo a plena carga (não carregar pelo SR)', comReservatorio: true, inverter: false,
+    saEvap: [1, 3], saTotal: [8, 17], sr: [0, 3], dtd: [3.9, 7.3], ctoa: [5.6, 8.3], dtAr: null,
+    observacao: 'Mesmas faixas da refrigeração baixa temperatura. Compare o DTD com o ar da câmara.',
+  },
+  {
     id: 'adega', nome: 'Adega climatizada (12 a 14 °C)', expansao: 'vet',
     carga: 'Pelo SR', comReservatorio: false, inverter: false,
     saEvap: [4, 7], saTotal: [8, 17], sr: [3, 8], dtd: [8, 11], ctoa: [8.3, 11.1], dtAr: null,

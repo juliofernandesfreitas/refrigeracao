@@ -15,6 +15,16 @@ export interface Novidade {
 
 export const NOVIDADES: readonly Novidade[] = [
   {
+    id: '2026-12-05 02:20',
+    versao: '0.1.27',
+    titulo: 'Câmara fria de resfriados e de congelados',
+    itens: [
+      'Dois tipos novos de equipamento: "Câmara fria de resfriados (0 a +10 °C)" e "Câmara fria de congelados (−18 a −25 °C)", ambos com VET e tanque de líquido.',
+      'Resfriados usa as mesmas faixas da refrigeração média temperatura e congelados as da baixa temperatura. Os dois avisam para não carregar pelo SR.',
+      'As faixas dos dois podem ser ajustadas em Mais > Faixas, como as dos outros tipos. Os tipos antigos continuam iguais.',
+    ],
+  },
+  {
     id: '2026-12-05 02:10',
     versao: '0.1.26',
     titulo: 'Ler o print do app do manifold e número da versão',

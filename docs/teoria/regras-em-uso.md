@@ -46,7 +46,11 @@ Código: `src/core/perfis.ts`. Fonte: [T].
 | Inverter / multi / VRF | 3–6 | 5–30 | 3–8 | 16,6–22,2 | 8,3–12,2 | 9,4–11,7 |
 | Refrig. média (−18 a 0 °C) | 3–6 | 8–17 | 0–3 | 3,9–7,3 | 8,3–11,1 | — |
 | Refrig. baixa (< −18 °C) | 1–3 | 8–17 | 0–3 | 3,9–7,3 | 5,6–8,3 | — |
+| Câmara fria de resfriados (0 a +10 °C) | 3–6 | 8–17 | 0–3 | 3,9–7,3 | 8,3–11,1 | — |
+| Câmara fria de congelados (−18 a −25 °C) | 1–3 | 8–17 | 0–3 | 3,9–7,3 | 5,6–8,3 | — |
 | Adega (12 a 14 °C) | 4–7 | 8–17 | 3–8 | 8–11 ⚠ | 8,3–11,1 | — |
+
+As câmaras frias copiam as faixas de média e baixa temperatura (aprovado pelo Júlio em 2026-12-05).
 
 Regras de escolha da faixa de SA: em capilar com TBU e TBS medidos, usa SA alvo ± 3 K (⚠ a confirmar); em válvula, usa SA do evaporador se medido, senão SA total.
 
