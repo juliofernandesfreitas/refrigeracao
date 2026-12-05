@@ -15,6 +15,16 @@ export interface Novidade {
 
 export const NOVIDADES: readonly Novidade[] = [
   {
+    id: '2026-12-05 03:30',
+    versao: '0.1.30',
+    titulo: 'Simulador: modelos de equipamento e textos de campo e de cliente (ainda sem tela)',
+    itens: [
+      'Seis equipamentos prontos para o simulador: split inverter, câmara fria de resfriados, túnel de congelamento, chiller de grande porte, transporte/industrial e geladeira doméstica, cada um com compressor, expansão, fluido e acessórios coerentes.',
+      'Explicação de cada peça do circuito, em linguagem de campo (função, onde medir, faixas, sintomas de falha) e em linguagem simples para mostrar ao cliente. Lembra de medir o SC antes do tanque de líquido.',
+      'Textos prontos para os 7 casos de diagnóstico e para o resumo dos estados físicos do gás. Nada muda nas telas por enquanto.',
+    ],
+  },
+  {
     id: '2026-12-05 02:55',
     versao: '0.1.29',
     titulo: 'Base do simulador do ciclo frigorífico (ainda sem tela)',
