@@ -97,3 +97,33 @@ describe('teste de pressão estática', () => {
     expect(ruim.suspeita).toBe(true);
   });
 });
+
+describe('ficha F-001 (dispositivos de expansão)', () => {
+  it('avisa quando o SA alvo do capilar fica abaixo de 2,8 K', () => {
+    // TBU 15 °C e externo 32 °C: SA alvo = (45 − 32 − 8,89)/2 ≈ 2,1 K
+    const d = diagnosticar(perfil('ac_capilar'), base({
+      pBaixa: barg('R410A', 6, 'orvalho'), pAlta: barg('R410A', 45, 'bolha'), tSuccao: 12, tLiquido: 40,
+      tbuRetorno: 15, tArCondensador: 32,
+    }));
+    expect(d.calculos.saAlvo).toBeNull();
+    expect(d.calculos.saAlvoForaJanela!).toBeCloseTo(2.06, 1);
+    expect(d.alertas.some((a) => a.texto.includes('fora da janela de carga'))).toBe(true);
+  });
+
+  it('não avisa com SA alvo válido', () => {
+    const d = diagnosticar(perfil('ac_capilar'), base({
+      pBaixa: barg('R410A', 6, 'orvalho'), pAlta: barg('R410A', 45, 'bolha'), tSuccao: 15, tLiquido: 40,
+      tbuRetorno: 19, tArCondensador: 30,
+    }));
+    expect(d.calculos.saAlvoForaJanela).toBeNull();
+    expect(d.alertas.some((a) => a.texto.includes('fora da janela de carga'))).toBe(false);
+  });
+
+  it('VET travada fechada: SA muito alto, SR normal, alta baixa e corrente baixa', () => {
+    const d = diagnosticar(perfil('ref_media'), base({
+      fluido: 'R404A', pBaixa: barg('R404A', -25, 'orvalho'), pAlta: barg('R404A', 38, 'bolha'),
+      tSuccao: 0, tSaidaEvap: -5, tLiquido: 36, tArRetorno: -10, tArCondensador: 32, corrente: 4, correnteNominal: 10,
+    }));
+    expect(d.hipoteses[0].falha.id).toBe('vet_fechada');
+  });
+});

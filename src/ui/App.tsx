@@ -20,6 +20,8 @@ import { Mais, SUBTELAS, type Subtela } from './mais/Mais';
 import { HistoricoVersoes } from './mais/HistoricoVersoes';
 import { DadosExportacao } from './mais/DadosExportacao';
 import { SobreApp } from './mais/SobreApp';
+import { LinhaLiquido } from './mais/LinhaLiquido';
+import { AjudaVet } from './mais/AjudaVet';
 
 /** Navegação principal: as ferramentas de campo e o menu Mais (tema, configurações, versões, dados). */
 const ABAS: readonly { id: 'diag' | 'pt' | 'estatica' | 'mais'; nome: string; titulo: string; icone: NomeIcone }[] = [
@@ -161,6 +163,8 @@ export function App() {
         {naSub && sub === 'atualizacoes' && <CartaoAtualizacoes />}
         {naSub && sub === 'dados' && <DadosExportacao />}
         {naSub && sub === 'sobre' && <SobreApp />}
+        {naSub && sub === 'linha' && <LinhaLiquido cfg={cfg} leituras={leituras} />}
+        {naSub && sub === 'vet' && <AjudaVet />}
       </main>
 
       <nav class="nav-inferior" aria-label="Telas">

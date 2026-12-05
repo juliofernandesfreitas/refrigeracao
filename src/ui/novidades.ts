@@ -15,13 +15,25 @@ export interface Novidade {
 
 export const NOVIDADES: readonly Novidade[] = [
   {
-    id: '2026-12-04 22:01',
-    versao: '0.1.20',
+    id: '2026-12-05 00:28',
+    versao: '0.1.22',
     titulo: 'Escolher a IA que lê a foto',
     itens: [
       'Em Mais > Configurações dá para escolher qual IA lê a foto do manifold: Claude, ChatGPT ou Gemini.',
       'Só aparecem as IAs que já estão ligadas no site do app.',
       'O botão da foto mostra o nome da IA escolhida, como "Ler com Gemini".',
+    ],
+  },
+  {
+    id: '2026-12-04 23:58',
+    versao: '0.1.21',
+    titulo: 'Válvula de expansão: alertas, testes e consulta',
+    itens: [
+      'Capilar: se o SA alvo der abaixo de 2,8 K, o app avisa que o sistema está fora da janela de carga e que não é para adicionar fluido.',
+      'Válvula travada fechada agora combina com pressão de alta normal ou baixa, como na prática.',
+      '"Como confirmar" de cada falha ganhou os testes de campo: teste do bulbo no gelo e na água morna, carcaça suando, gelo depois do filtro e o SR que separa falta de fluido de válvula fechada.',
+      'Nova consulta em Mais: SR na entrada da válvula, que calcula quanto SR a subida da linha de líquido e o filtro consomem e avisa se forma flash gas antes da válvula.',
+      'Nova consulta em Mais: Válvula de expansão, com teste do bulbo, sentido do ajuste, posição do bulbo e equalização externa.',
     ],
   },
   {
