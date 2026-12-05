@@ -15,6 +15,14 @@ export interface Novidade {
 
 export const NOVIDADES: readonly Novidade[] = [
   {
+    id: '2026-12-05 19:30',
+    versao: '0.1.37',
+    titulo: 'Atualizações pelo GitHub',
+    itens: [
+      'O app agora também baixa as versões novas direto do GitHub, que não tem limite de publicações. Os outros endereços continuam como reserva.',
+    ],
+  },
+  {
     id: '2026-12-05 17:50',
     versao: '0.1.36',
     titulo: 'Foto do manifold não sai mais cortada',

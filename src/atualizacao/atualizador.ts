@@ -14,8 +14,11 @@ export const ENDERECO_ATUALIZACAO = 'https://refrigeracao-y7jo.netlify.app/';
  * O plano grátis da Netlify só dá ~20 publicações de produção por mês; as prévias de PR não gastam créditos.
  * Por isso cada push na main também atualiza o PR 23 (ramo claude/publicar, nunca mesclar), e a prévia dele
  * fica sempre com a versão mais nova. A produção fica como reserva. Vale a que tiver a versão mais nova.
+ * O GitHub (ramo atualizacoes) é o principal: não tem limite de publicações.
  */
 export const ENDERECOS_PUBLICACAO = [
+  // Ramo "atualizacoes" do repositório do app (precisa estar público): o apk.yml publica lá, a cada push na main, só os arquivos prontos.
+  'https://raw.githubusercontent.com/juliofernandesfreitas/refrigeracao/atualizacoes/',
   'https://deploy-preview-23--refrigeracao-y7jo.netlify.app/',
   ENDERECO_ATUALIZACAO,
 ];
