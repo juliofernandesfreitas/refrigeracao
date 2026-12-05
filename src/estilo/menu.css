@@ -143,7 +143,7 @@
 a.botao { text-decoration: none; }
 .atendimento-apagar { display: flex; flex-wrap: wrap; align-items: center; gap: var(--e2); margin-top: var(--e4); font-size: var(--fs-rotulo); }
 .botao-perigo { background: var(--cor-critico); color: var(--cor-sobre-tinta); }
-.botao-texto.perigo { color: var(--cor-critico); display: inline-flex; align-items: center; gap: 6px; min-height: var(--toque); }
+.botao-texto.perigo { color: var(--cor-critico); }
 .campo-livre { display: flex; flex-direction: column; gap: 6px; margin-bottom: var(--e3); }
 .campo-livre :is(input, textarea) {
   width: 100%; min-height: var(--toque); border-radius: var(--raio-campo); border: 1.5px solid var(--cor-borda-campo);

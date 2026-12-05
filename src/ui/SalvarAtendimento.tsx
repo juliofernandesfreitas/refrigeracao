@@ -1,4 +1,4 @@
-import { useEffect, useState } from 'preact/hooks';
+import { useLayoutEffect, useState } from 'preact/hooks';
 import { Folha } from './comp/Folha';
 import { Icone } from './comp/Icone';
 import { dataHora, type Atendimento } from './atendimentos';
@@ -24,7 +24,7 @@ export function AvisoContinuando({ atual, aoNovo }: { atual: Atendimento; aoNovo
     <div class="continuando" role="status">
       <Icone nome="prancheta" />
       <span class="continuando-texto"><strong>{atual.local || 'Atendimento sem local'}</strong><small>Continuando, salvo em {dataHora(atual.atualizado)}</small></span>
-      <button type="button" class="botao-texto" onClick={aoNovo}>Começar outro</button>
+      <button type="button" class="botao botao-texto" onClick={aoNovo}>Começar outro</button>
     </div>
   );
 }
@@ -41,7 +41,7 @@ interface FolhaProps {
 export function FolhaSalvar({ aberta, aoFechar, atual, aoSalvar }: FolhaProps) {
   const [local, setLocal] = useState('');
   const [obs, setObs] = useState('');
-  useEffect(() => {
+  useLayoutEffect(() => {
     if (aberta) { setLocal(atual?.local ?? ''); setObs(atual?.obs ?? ''); }
   }, [aberta]);
   const salvar = (novo: boolean) => aoSalvar({ local: local.trim(), obs: obs.trim(), novo });

@@ -109,7 +109,7 @@ export function Atendimentos({ lista, cfg, telaOcupada, aoContinuar, aoApagar }:
                   <button type="button" class="botao botao-secundario" onClick={() => setConfirmarApagar(false)}>Não</button>
                 </>
               ) : (
-                <button type="button" class="botao-texto perigo" onClick={() => setConfirmarApagar(true)}><Icone nome="limpar" tamanho={18} />Apagar atendimento</button>
+                <button type="button" class="botao botao-texto perigo" onClick={() => setConfirmarApagar(true)}><Icone nome="limpar" tamanho={18} />Apagar atendimento</button>
               )}
             </div>
           </>
