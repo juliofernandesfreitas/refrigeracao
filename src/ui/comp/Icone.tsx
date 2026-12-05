@@ -20,6 +20,8 @@ const CAMINHOS = {
   atualizar: <><path d="M20 12a8 8 0 1 1-2.3-5.7" /><path d="M20 4v5h-5" /></>,
   dados: <><path d="M12 4v11" /><path d="M7.5 10.5L12 15l4.5-4.5" /><path d="M4 17v3h16v-3" /></>,
   info: <><circle cx="12" cy="12" r="9" /><path d="M12 11v6" /><path d="M12 7.5h.01" /></>,
+  subida: <><path d="M7 20V7" /><path d="M4 10l3-3 3 3" /><path d="M7 20h11" /><path d="M18 20v-5" /></>,
+  valvula: <><path d="M4 8l8 4-8 4z" /><path d="M20 8l-8 4 8 4z" /><path d="M12 12V5" /><path d="M9 5h6" /></>,
   limpar: <><path d="M4 7h16" /><path d="M10 11v6M14 11v6" /><path d="M6 7l1 13h10l1-13" /><path d="M9 7V4h6v3" /></>,
 };
 

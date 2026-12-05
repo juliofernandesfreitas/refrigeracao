@@ -15,6 +15,18 @@ export interface Novidade {
 
 export const NOVIDADES: readonly Novidade[] = [
   {
+    id: '2026-12-04 23:58',
+    versao: '0.1.21',
+    titulo: 'Válvula de expansão: alertas, testes e consulta',
+    itens: [
+      'Capilar: se o SA alvo der abaixo de 2,8 K, o app avisa que o sistema está fora da janela de carga e que não é para adicionar fluido.',
+      'Válvula travada fechada agora combina com pressão de alta normal ou baixa, como na prática.',
+      '"Como confirmar" de cada falha ganhou os testes de campo: teste do bulbo no gelo e na água morna, carcaça suando, gelo depois do filtro e o SR que separa falta de fluido de válvula fechada.',
+      'Nova consulta em Mais: SR na entrada da válvula, que calcula quanto SR a subida da linha de líquido e o filtro consomem e avisa se forma flash gas antes da válvula.',
+      'Nova consulta em Mais: Válvula de expansão, com teste do bulbo, sentido do ajuste, posição do bulbo e equalização externa.',
+    ],
+  },
+  {
     id: '2026-12-04 22:00',
     versao: '0.1.18',
     titulo: 'Mesmo número no app e no arquivo',

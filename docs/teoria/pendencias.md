@@ -8,7 +8,7 @@
 
 ## Decisões da ficha F-001 (expansão)
 
-Propostas P1 a P8 em [fichas/F-001-expansao-vet-orificio.md](fichas/F-001-expansao-vet-orificio.md): alerta de SA alvo < 2,8 K, SA do evaporador 3–7 K em AC com VET, duas linhas da matriz de falhas, textos de conferência, conta de perda de SR na subida e ajuda da VET.
+P1, P3, P5, P6 e P7 aplicadas. Ficaram de fora, para decidir depois: P2 (SA do evaporador 3–7 K em AC com VET), P4 (SR só baixo na VET travada aberta) e P8 (seleção de orifício, depois da carga térmica e com tabela do fabricante conferida).
 
 ## Falta teoria para as próximas etapas
 

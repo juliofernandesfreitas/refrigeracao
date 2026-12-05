@@ -44,16 +44,26 @@ export interface Calculos {
   dtAr: number | null;
   quedaFiltro: number | null;
   saAlvo: number | null;
+  /** SA alvo calculado quando deu abaixo de 2,8 K (fora da janela de carga pelo SA). */
+  saAlvoForaJanela: number | null;
   correnteRel: number | null;
   avisosLeitura: string[];
 }
 
 const def = (x: number | undefined): x is number => typeof x === 'number' && Number.isFinite(x);
 
+/** SA alvo (K) para capilar/orifício sem o limite: (3·TBU − TBS − 8,89)/2. */
+export function saAlvoCalculado(tbuRetorno: number, tbsExterno: number): number {
+  return (3 * tbuRetorno - tbsExterno - 8.89) / 2;
+}
+
+/** Abaixo deste SA alvo (K) o sistema está fora da janela de carga pelo SA: não adicionar fluido. */
+export const SA_ALVO_MINIMO = 2.8;
+
 /** SA alvo (K) para capilar/orifício: (3·TBU − TBS − 8,89)/2. null quando < 2,8 K. */
 export function saAlvo(tbuRetorno: number, tbsExterno: number): number | null {
-  const v = (3 * tbuRetorno - tbsExterno - 8.89) / 2;
-  return v < 2.8 ? null : v;
+  const v = saAlvoCalculado(tbuRetorno, tbsExterno);
+  return v < SA_ALVO_MINIMO ? null : v;
 }
 
 export function calcular(l: Leituras): Calculos {
@@ -79,7 +89,9 @@ export function calcular(l: Leituras): Calculos {
   const dtd = tEvap !== null && def(l.tArRetorno) ? l.tArRetorno - tEvap : null;
   const dtAr = def(l.tArRetorno) && def(l.tArInsuflamento) ? l.tArRetorno - l.tArInsuflamento : null;
   const quedaFiltro = def(l.tFiltroEntrada) && def(l.tFiltroSaida) ? l.tFiltroEntrada - l.tFiltroSaida : null;
-  const alvo = def(l.tbuRetorno) && def(l.tArCondensador) ? saAlvo(l.tbuRetorno, l.tArCondensador) : null;
+  const alvoBruto = def(l.tbuRetorno) && def(l.tArCondensador) ? saAlvoCalculado(l.tbuRetorno, l.tArCondensador) : null;
+  const alvo = alvoBruto !== null && alvoBruto >= SA_ALVO_MINIMO ? alvoBruto : null;
+  const alvoFora = alvoBruto !== null && alvoBruto < SA_ALVO_MINIMO ? alvoBruto : null;
   const correnteRel = def(l.corrente) && def(l.correnteNominal) && l.correnteNominal > 0 ? l.corrente / l.correnteNominal : null;
 
   if (sr !== null && sr < -1) avisos.push('Sub-resfriamento negativo: a temperatura do líquido está acima da saturação. Confira o sensor e a pressão de alta.');
@@ -88,7 +100,7 @@ export function calcular(l: Leituras): Calculos {
   return {
     pBaixaAbs: pB, pAltaAbs: pA, tEvap, tCondOrvalho: tCO, tCondBolha: tCB,
     saTotal, saEvap, saLinha: saTotal !== null && saEvap !== null ? saTotal - saEvap : null,
-    sr, ctoa, approach, saDescarga, dtd, dtAr, quedaFiltro, saAlvo: alvo, correnteRel, avisosLeitura: avisos,
+    sr, ctoa, approach, saDescarga, dtd, dtAr, quedaFiltro, saAlvo: alvo, saAlvoForaJanela: alvoFora, correnteRel, avisosLeitura: avisos,
   };
 }
 
@@ -150,21 +162,21 @@ const BN: Estado[] = ['baixo', 'normal'], NA: Estado[] = ['normal', 'alto'];
 
 export const FALHAS: Falha[] = [
   { id: 'falta', nome: 'Falta de fluido (vazamento)', padrao: () => ({ pBaixa: B, pAlta: B, sa: A, sr: B, corrente: BN, dtAr: BN }),
-    confirmar: 'Visor com bolhas, SR perto de 0 e SA alto. Ache e conserte o vazamento antes de completar a carga.' },
+    confirmar: 'Visor com bolhas, SR perto de 0 e SA alto. O SR baixo separa a falta de fluido da válvula travada fechada, onde o SR fica normal ou alto. Ache e conserte o vazamento antes de completar a carga.' },
   { id: 'excesso', nome: 'Excesso de fluido', padrao: (e) => ({ pBaixa: NA, pAlta: A, sa: e === 'capilar' ? B : BN, sr: A, corrente: NA, dtAr: BN }),
-    confirmar: 'CTOA e SR altos juntos, depois de descartar condensador sujo e restrição.' },
+    confirmar: 'CTOA e SR altos juntos, depois de descartar condensador sujo e restrição. Com válvula de expansão o SA pode ficar normal, porque a válvula segura o SA enquanto SR e CTOA sobem.' },
   { id: 'restricao', nome: 'Restrição na linha de líquido (filtro, tela, tubo amassado)', padrao: () => ({ pBaixa: B, pAlta: BN, sa: A, sr: A, corrente: BN, dtAr: BN }),
-    confirmar: 'Queda de temperatura no filtro secador acima de 1 a 2 K, ou gelo depois da restrição.' },
+    confirmar: 'Queda de temperatura no filtro secador ou na entrada da válvula acima de 1 a 2 K (pode chegar a 8 a 11 K), ou gelo logo depois da restrição. Confira também a tela do orifício.' },
   { id: 'ar_evap', nome: 'Pouco ar no evaporador (filtro, serpentina suja, gelo, ventilador)', padrao: (e) => ({ pBaixa: B, pAlta: BN, sa: e === 'capilar' ? B : BN, sr: BN, corrente: BN, dtAr: A }),
-    confirmar: 'Limpe filtros e confira turbina, correia e serpentina antes de mexer na carga.' },
+    confirmar: 'Limpe filtros e confira turbina, correia e serpentina antes de mexer na carga ou na válvula. Se a serpentina fechar de gelo, o SA despenca e volta líquido para o compressor.' },
   { id: 'ar_cond', nome: 'Pouco ar no condensador (sujeira, ventilador, recirculação)', padrao: (e) => ({ pBaixa: NA, pAlta: A, sa: e === 'capilar' ? NA : N, corrente: A, dtAr: BN }),
     confirmar: 'CTOA acima de 19 a 22 K; ar na face da serpentina 2 a 3 K mais quente que à sombra indica recirculação.' },
   { id: 'gnc', nome: 'Gases não condensáveis (ar ou nitrogênio)', padrao: () => ({ pBaixa: NA, pAlta: A, sa: N, sr: A, corrente: NA, dtAr: BN }),
     confirmar: 'Faça o teste de pressão estática: com a máquina parada e equalizada, a pressão passa da saturação em mais de 1,7 K.' },
-  { id: 'vet_fechada', nome: 'Válvula de expansão travada fechada ou bulbo sem carga', somenteValvula: true, padrao: () => ({ pBaixa: B, pAlta: NA, sa: A, sr: NA, corrente: B, dtAr: B }),
-    confirmar: 'SR normal ou alto mostra que o líquido chega à válvula. Aqueça o bulbo: se a baixa não subir, a válvula está com defeito.' },
+  { id: 'vet_fechada', nome: 'Válvula de expansão travada fechada ou bulbo sem carga', somenteValvula: true, padrao: () => ({ pBaixa: B, pAlta: BN, sa: A, sr: NA, corrente: B, dtAr: B }),
+    confirmar: 'SA muito alto (14 a 25 K ou mais) com SR normal ou alto: o líquido chega à válvula. Teste do bulbo: solte o bulbo e aqueça na mão ou em água morna; a baixa tem que subir rápido. Se não subir, o elemento termostático está com defeito. Se a válvula responde no teste mas falha montada, confira posição, contato e isolamento do bulbo, equalização entupida, orifício sujo ou errado e falta de SR na entrada.' },
   { id: 'vet_aberta', nome: 'Válvula de expansão travada aberta ou bulbo solto', somenteValvula: true, padrao: () => ({ pBaixa: A, pAlta: BN, sa: B, sr: BN, corrente: NA, dtAr: BN }),
-    confirmar: 'Carcaça do compressor suando ou congelando. Bulbo em água gelada deve fechar a válvula; se não fechar, está com defeito.' },
+    confirmar: 'Carcaça do compressor suando ou congelando (risco de golpe). Teste do bulbo: solte o bulbo e mergulhe em água com gelo picado (0 °C); a baixa tem que cair e o SA subir. Se não fechar, a válvula está com defeito. Confira também se o orifício não é grande demais para o sistema.' },
   { id: 'compressor', nome: 'Compressor ineficiente (válvulas, anéis, bypass interno)', padrao: () => ({ pBaixa: A, pAlta: B, sa: NA, corrente: B, dtAr: B }),
     confirmar: 'Descarga muito quente com corrente baixa; as pressões equalizam rápido ao desligar.' },
   { id: 'carga_termica', nome: 'Carga térmica alta (porta aberta, ambiente quente)', padrao: () => ({ pBaixa: A, pAlta: A, sa: A, sr: N, corrente: A }),
@@ -206,6 +218,7 @@ export interface Alerta { nivel: 'critico' | 'atencao'; texto: string }
 
 export function alertas(perfil: Perfil, l: Leituras, c: Calculos): Alerta[] {
   const a: Alerta[] = [];
+  if (perfil.expansao === 'capilar' && c.saAlvoForaJanela !== null) a.push({ nivel: 'atencao', texto: `SA alvo de ${c.saAlvoForaJanela.toFixed(1)} K, abaixo de 2,8 K: com estas temperaturas o sistema está fora da janela de carga pelo SA. Não adicione fluido por este método; use a massa da placa na balança.` });
   if (c.saTotal !== null && c.saTotal < 3) a.push({ nivel: 'critico', texto: `SA no compressor de ${c.saTotal.toFixed(1)} K: risco de retorno de líquido (golpe).` });
   if (c.saTotal !== null && c.saTotal > 30) a.push({ nivel: 'atencao', texto: `SA no compressor de ${c.saTotal.toFixed(1)} K, acima de cerca de 30 K: o motor do compressor esfria pouco.` });
   if (def(l.tDescarga)) {

@@ -2,7 +2,7 @@
 
 - **Fonte:** texto "Base Técnica Unificada: Dispositivos de Expansão (VET, Orifício Fixo, VEE) e Catálogo Danfoss/Elgin (Brasil)", enviado pelo Júlio. Cópia completa em `teoria/originais/F-001-expansao-vet-orificio-catalogo.md` na pasta do projeto.
 - **Enviado por:** Júlio, 2026-12-04
-- **Situação:** Analisada (aguardando decisão do Júlio)
+- **Situação:** Aplicada no código (P1, P3, P5, P6, P7), aguardando o Júlio liberar o APK
 
 ## O que diz (resumo)
 
@@ -89,4 +89,12 @@ R-134a no texto fica 15 a 25% abaixo do Danfoss (ex.: orifício 06: 2,60 TR no t
 
 ## Decisão do Júlio
 
-(pendente)
+2026-12-04 23:53 (Brasília), no cartão: aplicar **P1, P3, P5, P6 e P7**. P2 (SA do evaporador 3–7 K) e P4 (SR só baixo na VET aberta) ficam como estão. P8 fica para depois da carga térmica.
+
+Aplicado no PR 6:
+- P1: alerta em `src/core/diagnostico.ts` (`saAlvoForaJanela`, `SA_ALVO_MINIMO`).
+- P3: matriz `vet_fechada` com pressão de alta "baixo ou normal".
+- P5: textos "Como confirmar" de falta, excesso, restrição, pouco ar no evaporador, VET fechada e VET aberta.
+- P6: `src/core/linhaLiquido.ts` + `src/data/densidade-liquido.json` (gerado por `tools/gerar_densidade.py`); tela Mais › SR na entrada da válvula.
+- P7: tela Mais › Válvula de expansão (VET).
+- Testes: `tests/linhaLiquido.test.ts` e bloco "ficha F-001" em `tests/diagnostico.test.ts`.

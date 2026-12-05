@@ -2,7 +2,7 @@
 
 Tudo o que o app calcula hoje, com a fonte e o lugar no código. Use esta lista para conferir: se algum número estiver errado para o seu campo, mande a correção. **Nada aqui muda sem aprovação do Júlio.**
 
-Fontes: **[T]** = PDF "Termodinâmica e Diagnóstico em Refrigeração" (especificação aprovada em 2026-12-04); **[CP]** = CoolProp; **[F]** = fabricante (Bitzer, Danfoss, Copeland), via [T].
+Fontes: **[F-001]** = ficha de dispositivos de expansão (aprovada em 2026-12-04); **[T]** = PDF "Termodinâmica e Diagnóstico em Refrigeração" (especificação aprovada em 2026-12-04); **[CP]** = CoolProp; **[F]** = fabricante (Bitzer, Danfoss, Copeland), via [T].
 
 ## 1. Pressão e saturação
 
@@ -32,7 +32,8 @@ Fora da tabela: R-438A (CoolProp sem dados) e CO₂ transcrítico.
 | DTD | T ar de retorno (ou câmara) − T evaporação |
 | ΔT do ar | T retorno − T insuflamento |
 | Queda no filtro | T entrada − T saída do filtro secador |
-| SA alvo (capilar) | (3 × TBU retorno − TBS externo − 8,89) / 2; não usa se < 2,8 K |
+| SA alvo (capilar) | (3 × TBU retorno − TBS externo − 8,89) / 2; não usa se < 2,8 K (e avisa) |
+| SR na entrada da válvula | SR medido − [T bolha(P alta) − T bolha(P alta − ρ·g·Δz − perdas)], com ρ do líquido saturado (CoolProp). Mais › SR na entrada da válvula [F-001] |
 
 ## 3. Faixas por tipo de sistema (K, todas editáveis no app)
 
@@ -70,7 +71,7 @@ Código: `src/core/diagnostico.ts`. Fonte: [T]. B = baixo, N = normal, A = alto,
 | Pouco ar no evaporador | B | BN | B (capilar) / BN | BN | BN | A |
 | Pouco ar no condensador | NA | A | NA (capilar) / N | — | A | BN |
 | Não condensáveis | NA | A | N | A | NA | BN |
-| VET fechada / bulbo sem carga (só válvula) | B | NA | A | NA | B | B |
+| VET fechada / bulbo sem carga (só válvula) | B | BN [F-001] | A | NA | B | B |
 | VET aberta / bulbo solto (só válvula) | A | BN | B | BN | NA | BN |
 | Compressor ineficiente | A | B | NA | — | B | B |
 | Carga térmica alta | A | A | A | N | A | — |
@@ -79,6 +80,7 @@ Código: `src/core/diagnostico.ts`. Fonte: [T]. B = baixo, N = normal, A = alto,
 
 | Alerta | Limite | Fonte |
 |---|---|---|
+| Fora da janela de carga (capilar) | SA alvo < 2,8 K: não adicionar fluido | [F-001] |
 | Retorno de líquido | SA total < 3 K (crítico) | [T] |
 | Motor esfria pouco | SA total > 30 K | [T] |
 | Descarga alta | > 107 °C hermético de refrigeração (104 °C com R-448A/R-449A); > 130 °C alternativo/scroll Danfoss; > 135 °C scroll Copeland | [F] |
@@ -89,3 +91,4 @@ Código: `src/core/diagnostico.ts`. Fonte: [T]. B = baixo, N = normal, A = alto,
 | Com reservatório | Não carregar pelo SR; bolha no visor não prova falta | [T] |
 | Adega úmida | DTD < 5 K (risco de mofo) | [T] |
 | Pressão estática (não condensáveis) | Suspeita se T saturação − T ponto mais frio > 1,7 K | [T] |
+| Flash gas antes da válvula | SR na entrada da válvula ≤ 0 | [F-001] |
