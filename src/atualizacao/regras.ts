@@ -2,14 +2,17 @@
  * Regras da atualização automática (sem acesso a rede ou ao Android, para dar para testar).
  *
  * A cada publicação do site sai um arquivo versao.json, por exemplo:
- *   { "versao": 1764862800, "data": "2026-12-04T15:40:00Z", "pacote": "atualizacao/app-1764862800.zip", "apkMinimo": 0 }
+ *   { "versao": 1764862800, "data": "2026-12-04T15:40:00Z", "pacote": "atualizacao/app-1764862800.zip", "checksum": "<sha256>", "apkMinimo": 0 }
  * "versao" é a hora do commit (segundos), igual no site e no APK montados do mesmo commit.
+ * "checksum" é o SHA-256 (hex) do .zip: o atualizador do APK (@capgo/capacitor-updater 8.5x) recusa baixar sem ele.
  * "apkMinimo" é o número do APK (o N de 0.1.N) que o pacote precisa; sobe só quando muda algo nativo.
  */
 export interface InfoVersao {
   versao: number;
   data: string;
   pacote: string;
+  /** SHA-256 do pacote em hexadecimal (minúsculo); '' quando o site é antigo e não publica. */
+  checksum: string;
   apkMinimo: number;
 }
 
@@ -25,6 +28,7 @@ export function lerInfoVersao(x: unknown): InfoVersao | null {
     versao: o.versao,
     data: typeof o.data === 'string' ? o.data : '',
     pacote: o.pacote,
+    checksum: typeof o.checksum === 'string' && /^[0-9a-f]{64}$/i.test(o.checksum) ? o.checksum.toLowerCase() : '',
     apkMinimo: typeof o.apkMinimo === 'number' && Number.isFinite(o.apkMinimo) ? o.apkMinimo : 0,
   };
 }

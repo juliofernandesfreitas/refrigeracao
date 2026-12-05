@@ -15,6 +15,7 @@ const TEXTO: Record<Fase, string> = {
   pronta: 'Atualização baixada. Entra sozinha quando você sair e voltar ao app, ou toque em "Atualizar agora".',
   'precisa-apk': 'A nova versão precisa do APK novo. Instale o APK mais recente.',
   'sem-acesso': 'Não deu para procurar agora (sem internet ou site fora do ar).',
+  'erro-baixar': 'Achou a versão nova, mas não deu para baixar. Toque em "Procurar atualização" para tentar de novo.',
 };
 
 /** Faixa no topo da tela quando há atualização nova. */
@@ -33,7 +34,7 @@ export function AvisoAtualizacao() {
   );
 }
 
-/** Cartão em Ajustes: atualizar sozinho (chave), procurar atualização e atualizar. */
+/** Cartão em Ajustes: atualizações automáticas (chave), procurar atualização e atualizar. */
 export function CartaoAtualizacoes() {
   const a = useAtualizacao();
   const ocupado = a.fase === 'procurando' || a.fase === 'baixando';
@@ -45,10 +46,10 @@ export function CartaoAtualizacoes() {
 
       <div class="linha-auto">
         <span class="linha-auto-texto">
-          <span class="linha-auto-titulo">Atualizar sozinho</span>
+          <span class="linha-auto-titulo">Ativar atualizações automáticas</span>
           <span class="linha-auto-sub">{a.automatica ? 'Procura e instala ao abrir o app' : 'Só quando você tocar em "Atualizar"'}</span>
         </span>
-        <Chave ligada={a.automatica} rotulo="Atualizar sozinho" aoMudar={definirAutomatica} />
+        <Chave ligada={a.automatica} rotulo="Ativar atualizações automáticas" aoMudar={definirAutomatica} />
       </div>
 
       <p class={`atualizacoes-estado${temNova ? ' nova' : ''}`} aria-live="polite">

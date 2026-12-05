@@ -15,6 +15,16 @@ export interface Novidade {
 
 export const NOVIDADES: readonly Novidade[] = [
   {
+    id: '2026-12-05 01:30',
+    versao: '0.1.23',
+    titulo: 'Atualização automática voltou a funcionar',
+    itens: [
+      'O app agora baixa e instala a versão nova sozinho. Antes ele achava a versão nova, mas o download era recusado.',
+      'A chave passou a se chamar "Ativar atualizações automáticas".',
+      'Se o download falhar, o app avisa isso, em vez de dizer que está sem internet.',
+    ],
+  },
+  {
     id: '2026-12-05 00:28',
     versao: '0.1.22',
     titulo: 'Escolher a IA que lê a foto',

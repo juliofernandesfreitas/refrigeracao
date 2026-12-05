@@ -1,6 +1,7 @@
 /// <reference types="vitest/config" />
 /// <reference types="node" />
 import { execSync } from 'node:child_process';
+import { createHash } from 'node:crypto';
 import { readdirSync, readFileSync, mkdirSync, writeFileSync } from 'node:fs';
 import { join, relative, sep } from 'node:path';
 import { zipSync } from 'fflate';
@@ -51,8 +52,11 @@ function pacoteAtualizacao(): Plugin {
         andar(saida);
         const pacote = `atualizacao/app-${VERSAO}.zip`;
         mkdirSync(join(saida, 'atualizacao'), { recursive: true });
-        writeFileSync(join(saida, pacote), zipSync(arquivos, { level: 9 }));
-        const info = { versao: VERSAO, data: new Date(VERSAO * 1000).toISOString(), pacote, apkMinimo: APK_MINIMO };
+        const zip = zipSync(arquivos, { level: 9 });
+        writeFileSync(join(saida, pacote), zip);
+        // O atualizador do APK só aceita o pacote com a impressão digital (SHA-256) dele; sem ela, recusa o download.
+        const checksum = createHash('sha256').update(zip).digest('hex');
+        const info = { versao: VERSAO, data: new Date(VERSAO * 1000).toISOString(), pacote, checksum, apkMinimo: APK_MINIMO };
         writeFileSync(join(saida, 'versao.json'), JSON.stringify(info, null, 2));
       },
     },
