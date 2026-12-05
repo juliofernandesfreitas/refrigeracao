@@ -15,6 +15,16 @@ export interface Novidade {
 
 export const NOVIDADES: readonly Novidade[] = [
   {
+    id: '2026-12-05 00:28',
+    versao: '0.1.22',
+    titulo: 'Escolher a IA que lê a foto',
+    itens: [
+      'Em Mais > Configurações dá para escolher qual IA lê a foto do manifold: Claude, ChatGPT ou Gemini.',
+      'Só aparecem as IAs que já estão ligadas no site do app.',
+      'O botão da foto mostra o nome da IA escolhida, como "Ler com Gemini".',
+    ],
+  },
+  {
     id: '2026-12-04 23:58',
     versao: '0.1.21',
     titulo: 'Válvula de expansão: alertas, testes e consulta',
