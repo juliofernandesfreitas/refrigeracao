@@ -1,13 +1,24 @@
 import { useEffect, useState } from 'preact/hooks';
 import { Capacitor } from '@capacitor/core';
 import { CHAVE_DO_APP } from './chave';
-import { decidir, lerInfoVersao, numeroApk, podeProcurar, type InfoVersao } from './regras';
+import { decidir, escolherMaisNova, lerInfoVersao, numeroApk, podeProcurar, type InfoVersao } from './regras';
 
 /** Versão deste pacote (hora do commit, em segundos), gravada na montagem. */
 export const VERSAO: number = __VERSAO__;
 
-/** Site de onde o APK busca as versões novas (versao.json e o pacote .zip). */
+/** Site principal (produção na Netlify). A leitura da foto com IA usa este endereço. */
 export const ENDERECO_ATUALIZACAO = 'https://refrigeracao-y7jo.netlify.app/';
+
+/**
+ * De onde o APK busca as versões novas (versao.json e o pacote .zip), em ordem.
+ * O plano grátis da Netlify só dá ~20 publicações de produção por mês; as prévias de PR não gastam créditos.
+ * Por isso cada push na main também atualiza o PR 23 (ramo claude/publicar, nunca mesclar), e a prévia dele
+ * fica sempre com a versão mais nova. A produção fica como reserva. Vale a que tiver a versão mais nova.
+ */
+export const ENDERECOS_PUBLICACAO = [
+  'https://deploy-preview-23--refrigeracao-y7jo.netlify.app/',
+  ENDERECO_ATUALIZACAO,
+];
 
 const INTERVALO = 30 * 60 * 1000; // procura sozinho no máximo a cada 30 min (ao abrir ou voltar para o app)
 const TEMPO_LIMITE = 15 * 1000;
@@ -75,18 +86,25 @@ let atualizador: Atualizador | null = null;
 let pacotePronto: { id: string; versao: number } | null = null;
 let ocupado = false;
 
-async function buscarInfo(): Promise<InfoVersao | null> {
+async function buscarInfoEm(base: string): Promise<InfoVersao | null> {
   const ctrl = new AbortController();
   const t = setTimeout(() => ctrl.abort(), TEMPO_LIMITE);
   try {
-    const r = await fetch(`${ENDERECO_ATUALIZACAO}versao.json?t=${Date.now()}&k=${CHAVE_DO_APP}`, { cache: 'no-store', signal: ctrl.signal });
+    const r = await fetch(`${base}versao.json?t=${Date.now()}&k=${CHAVE_DO_APP}`, { cache: 'no-store', signal: ctrl.signal });
     if (!r.ok) return null;
-    return lerInfoVersao(await r.json());
+    const info = lerInfoVersao(await r.json());
+    // O pacote é baixado do mesmo endereço que respondeu.
+    return info ? { ...info, pacote: new URL(info.pacote, base).href } : null;
   } catch {
     return null;
   } finally {
     clearTimeout(t);
   }
+}
+
+/** Pergunta a todos os endereços ao mesmo tempo e fica com a versão mais nova. */
+async function buscarInfo(): Promise<InfoVersao | null> {
+  return escolherMaisNova(await Promise.all(ENDERECOS_PUBLICACAO.map(buscarInfoEm)));
 }
 
 /** Pacote desta versão que já foi baixado antes (ex.: o app fechou antes de trocar), para não baixar de novo. */
@@ -109,7 +127,7 @@ async function baixar(info: InfoVersao): Promise<string> {
     // O atualizador recusa baixar sem a impressão digital (SHA-256) do pacote; ela vem no versao.json.
     if (!info.checksum) throw new Error('versao.json sem checksum');
     const pacote = await atualizador!.download({
-      url: `${new URL(info.pacote, ENDERECO_ATUALIZACAO).href}?k=${CHAVE_DO_APP}`,
+      url: `${info.pacote}?k=${CHAVE_DO_APP}`,
       version: String(info.versao),
       checksum: info.checksum,
     });

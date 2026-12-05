@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { dataDaVersao, decidir, lerInfoVersao, numeroApk, podeProcurar, type InfoVersao } from '../src/atualizacao/regras';
+import { dataDaVersao, decidir, escolherMaisNova, lerInfoVersao, numeroApk, podeProcurar, type InfoVersao } from '../src/atualizacao/regras';
 
 const remoto = (versao: number, apkMinimo = 0): InfoVersao => ({ versao, data: '', pacote: `atualizacao/app-${versao}.zip`, checksum: 'a'.repeat(64), apkMinimo });
 
@@ -26,6 +26,14 @@ describe('atualização automática', () => {
     expect(lerInfoVersao({ versao: 10, pacote: 'a.zip', checksum: h })?.checksum).toBe(h.toLowerCase());
     expect(lerInfoVersao({ versao: 10, pacote: 'a.zip', checksum: 'curto' })?.checksum).toBe('');
     expect(lerInfoVersao({ versao: 10, pacote: 'a.zip' })?.checksum).toBe('');
+  });
+
+  it('fica com o endereço que tem a versão mais nova', () => {
+    expect(escolherMaisNova([null, null])).toBeNull();
+    expect(escolherMaisNova([null, remoto(5)])?.versao).toBe(5);
+    expect(escolherMaisNova([remoto(9), remoto(5)])?.versao).toBe(9);
+    expect(escolherMaisNova([remoto(5), remoto(9)])?.versao).toBe(9);
+    const a = remoto(7); expect(escolherMaisNova([a, remoto(7)])).toBe(a);
   });
 
   it('lê o número do APK', () => {
