@@ -6,6 +6,8 @@ const CAMINHOS = {
   ajustes: <><path d="M4 7h10M18 7h2M4 17h4M12 17h8" /><circle cx="16" cy="7" r="2" /><circle cx="10" cy="17" r="2" /></>,
   local: <><circle cx="12" cy="10" r="3" /><path d="M12 21s-7-6.2-7-11a7 7 0 0 1 14 0c0 4.8-7 11-7 11z" /></>,
   abaixo: <path d="M6 9l6 6 6-6" />,
+  acima: <path d="M6 15l6-6 6 6" />,
+  agenda: <><rect x="4" y="5" width="16" height="16" rx="2" /><path d="M4 10h16M9 3v4M15 3v4" /><path d="M8 14h3M8 17.5h6" /></>,
   direita: <path d="M9 6l6 6-6 6" />,
   esquerda: <path d="M15 6l-6 6 6 6" />,
   raio: <path d="M13 2L4 14h7l-1 8 9-12h-7z" />,

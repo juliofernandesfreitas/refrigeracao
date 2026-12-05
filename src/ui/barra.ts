@@ -16,7 +16,7 @@ export const ESTILOS_BARRA: readonly { id: EstiloBarra; nome: string; descricao:
   { id: 'classica', nome: 'Simples', descricao: 'Sem animação, como antes' },
 ];
 
-export type IdAtalho = 'diag' | 'pt' | 'estatica' | 'linha' | 'vet' | 'faixas';
+export type IdAtalho = 'diag' | 'pt' | 'estatica' | 'linha' | 'vet' | 'faixas' | 'agenda';
 
 export interface Atalho {
   id: IdAtalho;
@@ -38,6 +38,7 @@ export const ATALHOS: readonly Atalho[] = [
   { id: 'linha', nome: 'Linha', titulo: 'SR na entrada da válvula', icone: 'subida', descricao: 'SR perdido na subida da linha de líquido', cor: '#8B5CF6' },
   { id: 'vet', nome: 'VET', titulo: 'Válvula de expansão (VET)', icone: 'valvula', descricao: 'Teste do bulbo, ajuste e instalação', cor: '#E0479E' },
   { id: 'faixas', nome: 'Faixas', titulo: 'Faixas de referência', icone: 'ajustes', descricao: 'SA, SR, DTD e CTOA de cada sistema', cor: '#0EA5C6' },
+  { id: 'agenda', nome: 'Agenda', titulo: 'Agenda do dia', icone: 'agenda', descricao: 'Visitas do dia, rota e tempo de cada serviço', cor: '#14A44D' },
 ];
 
 /** Quantos atalhos cabem antes do "Mais" (5 lugares no total). */
