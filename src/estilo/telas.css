@@ -51,9 +51,9 @@ body.digitando .tela { padding-bottom: 40vh; }
 .grandezas { margin: 0; }
 .grandeza { display: flex; align-items: center; gap: var(--e3); min-height: 52px; padding: 6px 0; border-bottom: 1px solid var(--cor-divisoria); }
 .grandeza:last-child { border-bottom: 0; }
-.grandeza dt { flex: 1; font-size: var(--fs-rotulo); display: flex; flex-direction: column; }
+.grandeza dt { flex: 1; min-width: 0; overflow-wrap: anywhere; font-size: var(--fs-rotulo); display: flex; flex-direction: column; }
 .grandeza-faixa { font-size: 13.5px; color: var(--cor-tinta-suave); }
-.grandeza dd { margin: 0; font-size: 18px; font-weight: var(--fw-forte); white-space: nowrap; }
+.grandeza dd { margin: 0; font-size: 18px; font-weight: var(--fw-forte); text-align: right; }
 
 /* ---------- Tabela P×T ---------- */
 .conversao { font-size: var(--fs-corpo); padding: 4px 0 10px; }
