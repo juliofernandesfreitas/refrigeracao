@@ -15,6 +15,24 @@ export interface Novidade {
 
 export const NOVIDADES: readonly Novidade[] = [
   {
+    id: '2026-12-05 12:15',
+    versao: '0.1.32',
+    titulo: 'Contorno verde e amarelo nas caixas',
+    itens: [
+      'As caixas do app ganharam uma linha em volta nas cores da bandeira do Brasil: verde, amarelo, azul e branco (no tema claro termina no azul).',
+      'Vale em todos os temas. Para tirar, use Mais › Tema › Contorno verde e amarelo.',
+    ],
+  },
+  {
+    id: '2026-12-05 12:10',
+    versao: '0.1.31',
+    titulo: 'Campos lado a lado sempre alinhados',
+    itens: [
+      'Na Pressão estática, no Diagnóstico e na Linha de líquido, quando um rótulo quebra em duas linhas (fonte grande no celular), as caixas vizinhas ficam na mesma altura.',
+      'Nas leituras em linha (Leituras que ajudam), a caixa encolhe um pouco em tela estreita para o nome da leitura não ficar cortado.',
+    ],
+  },
+  {
     id: '2026-12-05 03:30',
     versao: '0.1.30',
     titulo: 'Simulador: modelos de equipamento, textos e desenho animado do circuito (ainda sem tela)',

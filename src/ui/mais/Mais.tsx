@@ -7,6 +7,8 @@ import { AutomacoesLocal, EscolhaUnidade } from '../Sistema';
 import { Altitude } from '../Altitude';
 import { SecaoMenu, ItemMenu, LinhaMenu } from '../comp/Menu';
 import { EscolhaTema } from '../comp/EscolhaTema';
+import { Chave } from '../comp/Chave';
+import { useContorno } from '../contorno';
 import { fluido } from '../../core/saturacao';
 import { VERSAO_ATUAL } from '../novidades';
 import { useAtualizacao } from '../../atualizacao/atualizador';
@@ -75,6 +77,7 @@ export function Mais({ barra, cfg, set, prefs, setPrefs, arExterno, tema, setTem
   const perfil = cfg.perfis.find((p) => p.id === cfg.perfil) ?? cfg.perfis[0];
   const atualizacao = useAtualizacao();
   const escolhaIa = useEscolhaIa();
+  const [contorno, setContorno] = useContorno();
   return (
     <>
       <SecaoMenu titulo="Atendimentos" id="mais-atendimentos">
@@ -85,6 +88,9 @@ export function Mais({ barra, cfg, set, prefs, setPrefs, arExterno, tema, setTem
 
       <SecaoMenu titulo="Tema" id="mais-tema">
         <EscolhaTema valor={tema} aoEscolher={setTema} />
+        <LinhaMenu titulo="Contorno verde e amarelo" sub="Linha nas cores da bandeira em volta das caixas">
+          <Chave ligada={contorno} rotulo="Contorno verde e amarelo" aoMudar={setContorno} />
+        </LinhaMenu>
       </SecaoMenu>
 
       <SecaoMenu titulo="Barra de atalhos" id="mais-barra">
