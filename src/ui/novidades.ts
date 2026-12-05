@@ -16,7 +16,7 @@ export interface Novidade {
 export const NOVIDADES: readonly Novidade[] = [
   {
     id: '2026-12-05 18:30',
-    versao: '0.1.37',
+    versao: '0.1.38',
     titulo: 'Agenda do dia com rota e tempo de serviço',
     itens: [
       'Nova tela Mais › Agenda do dia: ponha os clientes do dia na ordem da rota, com endereço, serviço e hora combinada. Dá para planejar amanhã ou ver um dia que passou com as setas.',
