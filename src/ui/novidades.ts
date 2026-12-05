@@ -17,11 +17,12 @@ export const NOVIDADES: readonly Novidade[] = [
   {
     id: '2026-12-05 03:30',
     versao: '0.1.30',
-    titulo: 'Simulador: modelos de equipamento e textos de campo e de cliente (ainda sem tela)',
+    titulo: 'Simulador: modelos de equipamento, textos e desenho animado do circuito (ainda sem tela)',
     itens: [
       'Seis equipamentos prontos para o simulador: split inverter, câmara fria de resfriados, túnel de congelamento, chiller de grande porte, transporte/industrial e geladeira doméstica, cada um com compressor, expansão, fluido e acessórios coerentes.',
       'Explicação de cada peça do circuito, em linguagem de campo (função, onde medir, faixas, sintomas de falha) e em linguagem simples para mostrar ao cliente. Lembra de medir o SC antes do tanque de líquido.',
-      'Textos prontos para os 7 casos de diagnóstico e para o resumo dos estados físicos do gás. Nada muda nas telas por enquanto.',
+      'Textos prontos para os 7 casos de diagnóstico e para o resumo dos estados físicos do gás.',
+      'Desenho animado do circuito pronto: condensador e evaporador em corte com os 3 passes e o ventilador girando, gás mudando de cor de vapor para líquido ao longo das serpentinas, geada onde a falha gela o tubo, visor com bolhas, VET com orifício, bulbo e equalizador, e os pontos de medição (o SC antes do tanque de líquido). Nada muda nas telas por enquanto.',
     ],
   },
   {
