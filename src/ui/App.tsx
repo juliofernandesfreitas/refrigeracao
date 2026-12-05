@@ -25,6 +25,7 @@ import { SobreApp } from './mais/SobreApp';
 import { LinhaLiquido } from './mais/LinhaLiquido';
 import { AjudaVet } from './mais/AjudaVet';
 import { EscolhaBarra, itensDaBarra } from './mais/EscolhaBarra';
+import { CapturaBluetooth } from './mais/CapturaBluetooth';
 import { useCabecalho } from './cabecalho';
 import { useSaidaSegura } from './saida';
 import { ItensCabecalho } from './comp/ItensCabecalho';
@@ -266,6 +267,7 @@ export function App() {
         {naSub && sub === 'linha' && <LinhaLiquido cfg={cfg} leituras={leituras} />}
         {naSub && sub === 'vet' && <AjudaVet />}
         {naSub && sub === 'barra' && <EscolhaBarra barra={barra} setBarra={setBarra} />}
+        {naSub && sub === 'bluetooth' && <CapturaBluetooth />}
         {naSub && sub === 'agenda' && <Agenda agenda={agenda} setAgenda={setAgenda} />}
         {naSub && sub === 'atendimentos' && (
           <Atendimentos lista={atendimentos} cfg={cfg} telaOcupada={telaOcupada} aoContinuar={continuarAtendimento}

@@ -246,3 +246,27 @@ body.digitando .tela { padding-bottom: 40vh; }
   flex: 1; min-width: 0; width: 100%; height: 100%; border: 0; background: transparent; outline: none;
   text-align: center; font-size: 17px; font-weight: var(--fw-forte); color: inherit;
 }
+
+/* Mais › Captura Bluetooth */
+.captura-acoes { display: flex; flex-wrap: wrap; gap: var(--e2); }
+.captura-acoes .botao { flex: 1 1 140px; }
+.captura-aparelhos { list-style: none; margin: var(--e3) 0 0; padding: 0; }
+.captura-aparelhos li { display: flex; align-items: center; justify-content: space-between; gap: var(--e2); padding: 10px 0; border-top: 1px solid var(--cor-divisoria); }
+.captura-aparelhos li > div { min-width: 0; overflow-wrap: anywhere; }
+.captura-aparelhos li .nota { margin: 2px 0 0; }
+.captura-aparelhos li .botao { flex: none; }
+.captura-aparelhos li.alvo b { color: var(--cor-baixa); }
+.captura-selo { display: inline-block; margin-left: 8px; font-size: 13px; font-weight: var(--fw-forte); padding: 2px 8px; border-radius: var(--raio-pilula); background: var(--cor-selecao); color: var(--cor-baixa); }
+.captura-conectado p { display: flex; align-items: center; gap: 6px; flex-wrap: wrap; overflow-wrap: anywhere; margin: 0 0 var(--e2); }
+.captura-conectado .botao { width: 100%; }
+.captura-marca { display: flex; gap: var(--e2); margin-top: var(--e2); }
+.captura-campo {
+  flex: 1; min-width: 0; width: 100%; min-height: var(--toque); border-radius: var(--raio-campo); border: 1.5px solid var(--cor-borda-campo);
+  background: var(--cor-campo); padding: 10px 12px; font: inherit; font-size: var(--fs-corpo); color: inherit;
+}
+.captura-marca .botao { flex: none; }
+.captura-ultimos { list-style: none; margin: 0; padding: 0; }
+.captura-ultimos li { display: flex; flex-direction: column; gap: 2px; padding: 6px 0; border-top: 1px solid var(--cor-divisoria); }
+.captura-ultimos code, .captura-registro { font-family: ui-monospace, "Roboto Mono", monospace; font-size: 13px; overflow-wrap: anywhere; }
+.captura-registro { white-space: pre-wrap; margin: 0; max-height: 50vh; overflow: auto; background: var(--cor-superficie-2); border-radius: 12px; padding: 10px; }
+details.captura summary { cursor: pointer; min-height: var(--toque); display: flex; align-items: center; }

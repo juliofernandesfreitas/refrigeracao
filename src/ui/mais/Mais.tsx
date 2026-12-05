@@ -29,6 +29,7 @@ export const SUBTELAS = {
   linha: 'SR na entrada da válvula',
   vet: 'Válvula de expansão (VET)',
   barra: 'Barra de atalhos',
+  bluetooth: 'Captura Bluetooth do manifold',
 } as const;
 
 export type Subtela = keyof typeof SUBTELAS;
@@ -126,6 +127,10 @@ export function Mais({ barra, cfg, set, prefs, setPrefs, arExterno, tema, setTem
         <ItemMenu icone="local" titulo="Equipamento padrão" sub={`${fluido(cfg.fluido).rotulo}, ${perfil.nome.toLowerCase()}`} aoTocar={abrirEquipamento} />
         <ItemMenu icone="ajustes" titulo={SUBTELAS.faixas} sub="SA, SR, DTD e CTOA de cada sistema" aoTocar={() => abrir('faixas')} />
         <ItemMenu icone="atualizar" titulo={SUBTELAS.atualizacoes} sub={atualizacao.automatica ? 'Automáticas ativadas' : 'Só quando você mandar'} aoTocar={() => abrir('atualizacoes')} />
+      </SecaoMenu>
+
+      <SecaoMenu titulo="Manifold" id="mais-manifold">
+        <ItemMenu icone="bluetooth" titulo={SUBTELAS.bluetooth} sub="Gravar o que o manifold manda pelo Bluetooth (Elitech LMG-10W)" aoTocar={() => abrir('bluetooth')} />
       </SecaoMenu>
 
       <SecaoMenu titulo="Consulta" id="mais-consulta">

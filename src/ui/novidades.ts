@@ -15,6 +15,16 @@ export interface Novidade {
 
 export const NOVIDADES: readonly Novidade[] = [
   {
+    id: '2026-12-05 20:20',
+    versao: '0.1.40',
+    titulo: 'Captura Bluetooth do manifold',
+    itens: [
+      'Nova tela Mais › Captura Bluetooth do manifold: procura o manifold, conecta e grava tudo o que ele manda pelo Bluetooth. É o primeiro passo para o app ler o Elitech LMG-10W direto, sem foto nem print.',
+      'Durante a gravação, anote o que o visor mostra (ex. "LP 36.5 HP 198.5") e toque em Marcar. No fim, Compartilhar ou Copiar manda a captura para o Claude descobrir o formato.',
+      'Precisa deste APK novo: o Bluetooth não chega pela atualização automática.',
+    ],
+  },
+  {
     id: '2026-12-05 20:10',
     versao: '0.1.39',
     titulo: 'Agenda do dia com rota e tempo de serviço',
