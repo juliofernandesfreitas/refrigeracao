@@ -20,14 +20,27 @@ const PADRAO: Config = {
   altitude: '0', perfis: PERFIS_PADRAO,
 };
 
+/**
+ * Junta os perfis salvos no celular com os padrões desta versão. O nome vem sempre do padrão (não é
+ * editável); campos novos, como a faixa de temperatura da câmara, entram com o valor padrão sem apagar
+ * o que o técnico mudou; perfis novos aparecem no fim.
+ */
+export function atualizarPerfis(salvos: Perfil[]): Perfil[] {
+  const atualizados = salvos.map((p) => {
+    const padrao = PERFIS_PADRAO.find((x) => x.id === p.id);
+    return padrao ? { ...padrao, ...p, nome: padrao.nome, observacao: padrao.observacao } : p;
+  });
+  const ids = new Set(atualizados.map((p) => p.id));
+  return [...atualizados, ...PERFIS_PADRAO.filter((p) => !ids.has(p.id))];
+}
+
 function carregar(): Config {
   try {
     const s = localStorage.getItem(CHAVE);
     if (!s) return PADRAO;
     const c = { ...PADRAO, ...JSON.parse(s) } as Config;
     // Garante que perfis novos de versões futuras apareçam.
-    const ids = new Set(c.perfis.map((p) => p.id));
-    c.perfis = [...c.perfis, ...PERFIS_PADRAO.filter((p) => !ids.has(p.id))];
+    c.perfis = atualizarPerfis(c.perfis);
     return c;
   } catch {
     return PADRAO;

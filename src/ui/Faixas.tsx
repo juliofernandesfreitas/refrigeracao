@@ -1,7 +1,8 @@
-import { PERFIS_PADRAO, type Faixa, type Perfil } from '../core/perfis';
+import { PERFIS_PADRAO, nomePerfil, type Faixa, type Perfil } from '../core/perfis';
 import type { Config } from './config';
 import { fmt, lerNumero } from './campos';
 import { Expansivel } from './comp/Expansivel';
+import { TempAmbiente } from './comp/TempAmbiente';
 
 const CAMPOS: { k: keyof Perfil; nome: string }[] = [
   { k: 'saEvap', nome: 'SA do evaporador (K)' },
@@ -25,6 +26,7 @@ export function Faixas({ cfg, set }: { cfg: Config; set: (m: Partial<Config>) =>
       }),
     });
   };
+  const mudarTemp = (id: string, tAmbiente: Faixa) => set({ perfis: cfg.perfis.map((p) => (p.id === id ? { ...p, tAmbiente } : p)) });
   const restaurar = (id: string) =>
     set({ perfis: cfg.perfis.map((p) => (p.id === id ? PERFIS_PADRAO.find((x) => x.id === id)! : p)) });
 
@@ -36,7 +38,8 @@ export function Faixas({ cfg, set }: { cfg: Config; set: (m: Partial<Config>) =>
       <h2 class="secao-titulo">Faixas de referência</h2>
       <p class="nota ajuda">Definem o que é baixo, normal e alto no diagnóstico. Mude conforme a sua experiência ou o manual do fabricante. Fica salvo neste celular.</p>
       {ordem.map((p) => (
-        <Expansivel classe="cartao" titulo={p.nome} resumo={p.id === cfg.perfil ? 'em uso' : undefined} aberto={p.id === cfg.perfil}>
+        <Expansivel classe="cartao" titulo={nomePerfil(p)} resumo={p.id === cfg.perfil ? 'em uso' : undefined} aberto={p.id === cfg.perfil}>
+          <TempAmbiente perfil={p} aoMudar={(f) => mudarTemp(p.id, f)} />
           {CAMPOS.map(({ k, nome }) => {
             const f = p[k] as Faixa | null;
             if (f === null) return null;
