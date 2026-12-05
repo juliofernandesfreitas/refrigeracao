@@ -1,6 +1,7 @@
 import type { ComponentChildren } from 'preact';
 import { useEffect, useRef } from 'preact/hooks';
 import { createPortal } from 'preact/compat';
+import { useCamada } from './camadas';
 
 /** Quantas folhas estão abertas (uma pode abrir por cima de outra). */
 let abertas = 0;
@@ -17,6 +18,8 @@ interface Props {
 /** Folha que sobe da parte de baixo da tela, ao alcance do polegar. */
 export function Folha({ aberta, titulo, aoFechar, children, rotuloFechar = 'Pronto' }: Props) {
   const ref = useRef<HTMLDivElement>(null);
+  // O botão Voltar do celular fecha a folha de cima.
+  useCamada(aberta, aoFechar);
   useEffect(() => {
     if (!aberta) return;
     ref.current?.focus();
