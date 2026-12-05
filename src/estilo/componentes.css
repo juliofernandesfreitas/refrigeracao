@@ -109,11 +109,15 @@ body.digitando .barra-resultado, body.digitando .nav-inferior { display: none; }
 .campo-sinal:active { background: var(--cor-divisoria); }
 .campo-unidade { flex: none; font-size: var(--fs-rotulo); color: var(--cor-tinta-suave); }
 .campo:not(:has(.campo-sinal)) .campo-caixa { padding-left: 10px; }
+/* Lado a lado (grade): a caixa desce para a base, assim campos vizinhos ficam na mesma altura
+   mesmo quando um rótulo quebra em duas linhas. */
+.campo-bloco .campo-caixa { margin-top: auto; }
 /* Linha: rótulo à esquerda, campo menor à direita. */
 .campo-linha { flex-direction: row; align-items: center; gap: var(--e3); min-height: 64px; padding: 6px 0; border-bottom: 1px solid var(--cor-divisoria); }
 .campo-linha .campo-texto { flex: 1; }
-.campo-linha .campo-rotulo { font-size: var(--fs-rotulo); }
-.campo-linha .campo-caixa { width: 152px; flex: none; height: 52px; }
+.campo-linha .campo-rotulo { font-size: var(--fs-rotulo); overflow-wrap: anywhere; hyphens: auto; }
+/* Em tela estreita ou fonte grande do sistema, a caixa encolhe para o rótulo não ser cortado. */
+.campo-linha .campo-caixa { width: min(152px, 46%); flex: none; height: 52px; }
 .campo-linha .campo-caixa input { font-size: var(--fs-numero); text-align: right; }
 .campo-linha:last-child { border-bottom: 0; }
 
