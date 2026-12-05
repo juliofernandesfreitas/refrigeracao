@@ -3,8 +3,10 @@
  * Tenta alguns recortes do visor e fica com a leitura que mais confere.
  */
 import { FLUIDOS } from '../core/saturacao';
+import type { UnidadePressao } from '../core/unidades';
 import { endireitar, paraCinza, type Cinza, type Ponto } from './imagem';
 import { candidatosVisor, VISOR_A, VISOR_L } from './lcd';
+import { lerPrint, type LeituraPrint } from './printApp';
 import { lerVisorHulter, type LeituraBruta, type Numero } from './seteSegmentos';
 import { conferir, type Conferencia, type LeituraVisor, type TipoMeio } from './visor';
 
@@ -14,7 +16,10 @@ export interface ResultadoLocal {
   /** Fluido que bate com as pressões e saturações do visor (pode diferir do escolhido no app). */
   fluido: string;
   cantos: [Ponto, Ponto, Ponto, Ponto];
-  visor: Cinza;
+  /** Visor recortado e endireitado (não existe quando é o print da tela do app). */
+  visor?: Cinza;
+  /** true quando a imagem é o print da tela do app do manifold (não tem cantos para ajustar). */
+  print?: boolean;
 }
 
 const valor = (n: Numero) => n.valor;
@@ -65,8 +70,46 @@ export function prepararImagem(largura: number, altura: number, rgba: Uint8Clamp
   return paraCinza(largura, altura, rgba);
 }
 
-/** Lê uma foto já convertida: procura o visor sozinho e fica com o recorte que mais confere. */
+// ---------- Print da tela do app do manifold ----------
+
+const UNIDADES_PRINT: UnidadePressao[] = ['psig', 'bar', 'kPa', 'kgfcm2'];
+const soNumeros = (id: string) => id.replace(/\D/g, '');
+
+/** Confere o print pelas duas linhas que ele mostra: EV/CO (saturação) e SH/SC. */
+export function conferirPrint(p: LeituraPrint, fluido: string, unidade: UnidadePressao): { leitura: LeituraVisor; conferencia: Conferencia } {
+  const leitura: LeituraVisor = {
+    fluido, unidade, pBaixa: p.pBaixa, pAlta: p.pAlta, tl: p.tl, th: p.th,
+    meio: { tipo: 'ev_co', esquerda: p.ev, direita: p.co },
+  };
+  const c1 = conferir(leitura, fluido);
+  const semShSc = p.sh === null && p.sc === null;
+  const c2 = semShSc ? { conferida: true, avisos: [] } : conferir({ ...leitura, meio: { tipo: 'sh_sc', esquerda: p.sh, direita: p.sc } }, fluido);
+  return { leitura, conferencia: { conferida: c1.conferida && c2.conferida, avisos: [...new Set([...c1.avisos, ...c2.avisos])] } };
+}
+
+/**
+ * Escolhe o fluido e a unidade que conferem com o print. Tenta primeiro o fluido escrito na barra azul
+ * (pelos algarismos, ex. "22" → R22), depois o do app, depois os outros; psi antes de bar, kPa e kgf/cm².
+ */
+export function avaliarPrint(p: LeituraPrint, fluidoApp: string): ResultadoLocal {
+  const ids = FLUIDOS.map((f) => f.id);
+  const doPrint = p.numeroFluido ? ids.filter((id) => soNumeros(id) === p.numeroFluido) : [];
+  const ordem = [...new Set([...doPrint, fluidoApp, ...ids])];
+  const cantos: [Ponto, Ponto, Ponto, Ponto] = [{ x: 0, y: 0 }, { x: 1, y: 0 }, { x: 1, y: 1 }, { x: 0, y: 1 }];
+  for (const fluido of ordem) {
+    for (const unidade of UNIDADES_PRINT) {
+      const r = conferirPrint(p, fluido, unidade);
+      if (r.conferencia.conferida) return { ...r, fluido, cantos, print: true };
+    }
+  }
+  const fluido = doPrint.length === 1 ? doPrint[0] : fluidoApp;
+  return { ...conferirPrint(p, fluido, 'psig'), fluido, cantos, print: true };
+}
+
+/** Lê uma foto já convertida: primeiro vê se é o print do app; senão procura o visor e fica com o recorte que mais confere. */
 export function lerImagem(img: { cinza: Cinza; saturacao: Uint8ClampedArray }, fluidoApp: string): ResultadoLocal | null {
+  const print = lerPrint(img.cinza, img.saturacao);
+  if (print) return avaliarPrint(print, fluidoApp);
   let melhor: Avaliacao | null = null;
   for (const c of candidatosVisor(img.cinza, img.saturacao, 6)) {
     const a = avaliar(img.cinza, c.cantos, fluidoApp, c.nota);

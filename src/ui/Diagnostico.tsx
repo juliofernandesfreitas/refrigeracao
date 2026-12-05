@@ -151,7 +151,7 @@ export function Diagnostico({ cfg, leituras: c, setLeituras: setC, arExterno, ao
     <>
       <section class="cartao foto-entrada">
         <h2 class="cartao-titulo">Ler do manifold digital</h2>
-        <p class="nota ajuda">Tire uma foto do visor e o app preenche pressões e temperaturas.</p>
+        <p class="nota ajuda">Tire uma foto do visor, ou escolha na galeria o print da tela do app do manifold, e o app preenche pressões e temperaturas.</p>
         <div class="foto-entrada-botoes">
           {botaoFoto('Tirar foto', 'camera', 'botao-principal', true)}
           {botaoFoto('Da galeria', 'galeria', 'botao-secundario', false)}

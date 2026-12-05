@@ -21,6 +21,8 @@ interface Leitura {
   /** IA que leu, quando origem = 'ia'. */
   ia?: Ia;
   visor?: Cinza;
+  /** Lido do print da tela do app do manifold. */
+  print?: boolean;
 }
 
 interface Props {
@@ -129,7 +131,7 @@ export function FotoManifold({ cfg, arquivo, aoFechar, aoPreencher, aoTrocarFlui
     setErro(null);
   };
 
-  const doCelular = (r: ResultadoLocal): Leitura => ({ leitura: r.leitura, conferencia: r.conferencia, fluido: r.fluido, origem: 'celular', visor: r.visor });
+  const doCelular = (r: ResultadoLocal): Leitura => ({ leitura: r.leitura, conferencia: r.conferencia, fluido: r.fluido, origem: 'celular', visor: r.visor, print: r.print });
 
   useEffect(() => {
     if (!arquivo) return;
@@ -144,7 +146,8 @@ export function FotoManifold({ cfg, arquivo, aoFechar, aoPreencher, aoTrocarFlui
       const r = await lerNoCelular(f, cfg.fluido);
       if (minha !== vez.current) return;
       if (r) {
-        setCantos(r.cantos);
+        // Print da tela do app: não tem visor para recortar, então não mostra os cantos.
+        setCantos(r.print ? null : r.cantos);
         usar(doCelular(r));
       } else {
         setCantos(cantosPadrao(f));
@@ -202,7 +205,7 @@ export function FotoManifold({ cfg, arquivo, aoFechar, aoPreencher, aoTrocarFlui
   const campo = (k: string) => {
     const c = CAMPOS.find((x) => x.k === k)!;
     return (
-      <CampoNumero rotulo={c.rotulo} unidade={c.tipo === 'p' ? uni : '°C'} valor={campos[k] ?? ''} sequencia={false}
+      <CampoNumero rotulo={res?.print ? c.rotulo.replace('(TL)', '(TLOW)').replace('(TH)', '(THIGH)') : c.rotulo} unidade={c.tipo === 'p' ? uni : '°C'} valor={campos[k] ?? ''} sequencia={false}
         onValor={(v) => setCampos((x) => ({ ...x, [k]: v }))} />
     );
   };
@@ -223,14 +226,14 @@ export function FotoManifold({ cfg, arquivo, aoFechar, aoPreencher, aoTrocarFlui
             ? (
               <p class="foto-conferida">
                 <Icone nome="ok" />
-                {res.origem === 'ia' ? `Lido com ${res.ia ? NOME_IA[res.ia] : 'IA'}` : 'Lido no celular'} e conferido pela tabela P×T ({res.fluido}).
+                {res.origem === 'ia' ? `Lido com ${res.ia ? NOME_IA[res.ia] : 'IA'}` : res.print ? 'Print do app lido no celular' : 'Lido no celular'} e conferido pela tabela P×T ({res.fluido}).
               </p>
             )
             : (
               <div class="foto-aviso">
                 <Icone nome="alerta" />
                 <div>
-                  <p>{res.origem === 'ia' ? `Lido com ${res.ia ? NOME_IA[res.ia] : 'IA'}` : 'Lido no celular'}, mas não deu para conferir tudo. Confira os números com o visor antes de preencher.</p>
+                  <p>{res.origem === 'ia' ? `Lido com ${res.ia ? NOME_IA[res.ia] : 'IA'}` : res.print ? 'Print do app lido no celular' : 'Lido no celular'}, mas não deu para conferir tudo. Confira os números com {res.print ? 'o print' : 'o visor'} antes de preencher.</p>
                   {res.conferencia.avisos.length > 0 && <ul>{res.conferencia.avisos.map((a) => <li>{a}</li>)}</ul>}
                 </div>
               </div>
@@ -239,7 +242,7 @@ export function FotoManifold({ cfg, arquivo, aoFechar, aoPreencher, aoTrocarFlui
 
         {res && outroFluido && !ocupado && (
           <div class="foto-fluido">
-            <p>O visor está em <b>{outroFluido}</b> e o app em <b>{cfg.fluido}</b>.</p>
+            <p>{res.print ? 'O print' : 'O visor'} está em <b>{outroFluido}</b> e o app em <b>{cfg.fluido}</b>.</p>
             <button type="button" class="botao botao-secundario botao-pilula" onClick={() => aoTrocarFluido(outroFluido)}>Usar {outroFluido}</button>
           </div>
         )}
@@ -259,7 +262,7 @@ export function FotoManifold({ cfg, arquivo, aoFechar, aoPreencher, aoTrocarFlui
           </div>
         )}
         {convertido && <p class="nota">Pressões convertidas de {UNIDADES.find((u) => u.id === unidadeVisor)?.rotulo ?? unidadeVisor} para {uni}.</p>}
-        {res && res.leitura.th === null && <p class="nota">Sem pinça na alta (TH): digite a temperatura do líquido.</p>}
+        {res && res.leitura.th === null && <p class="nota">Sem pinça na alta ({res.print ? 'THIGH' : 'TH'}): digite a temperatura do líquido.</p>}
 
         <div class="foto-acoes">
           <button type="button" class="botao botao-secundario" disabled={!foto || ocupado !== null || !ia} onClick={() => void comIa()}>

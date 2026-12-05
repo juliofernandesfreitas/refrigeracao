@@ -5,6 +5,7 @@ import {
 import { dataDaVersao } from '../atualizacao/regras';
 import { Chave } from './comp/Chave';
 import { Icone } from './comp/Icone';
+import { VERSAO_ATUAL } from './novidades';
 
 const TEXTO: Record<Fase, string> = {
   parado: 'Toque em "Procurar atualização" para ver se há versão nova.',
@@ -42,7 +43,8 @@ export function CartaoAtualizacoes() {
   return (
     <section class="cartao atualizacoes">
       <h2 class="cartao-titulo">Atualizações</h2>
-      <p class="atualizacoes-versao">Versão de {dataDaVersao(VERSAO)}{a.nativo ? ' (app Android)' : ' (web)'}</p>
+      <p class="atualizacoes-versao">Versão {VERSAO_ATUAL}</p>
+      <p class="atualizacoes-data">De {dataDaVersao(VERSAO)}{a.nativo ? ' · app Android' : ' · web'}</p>
 
       <div class="linha-auto">
         <span class="linha-auto-texto">
