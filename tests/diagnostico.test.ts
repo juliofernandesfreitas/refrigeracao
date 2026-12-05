@@ -127,3 +127,19 @@ describe('ficha F-001 (dispositivos de expansão)', () => {
     expect(d.hipoteses[0].falha.id).toBe('vet_fechada');
   });
 });
+
+describe('câmaras frias', () => {
+  it('resfriados e congelados usam as faixas de média e baixa temperatura', () => {
+    const faixas = (p: ReturnType<typeof perfil>) => ({ saEvap: p.saEvap, saTotal: p.saTotal, sr: p.sr, dtd: p.dtd, ctoa: p.ctoa, dtAr: p.dtAr, expansao: p.expansao, comReservatorio: p.comReservatorio });
+    expect(faixas(perfil('camara_resfriados'))).toEqual(faixas(perfil('ref_media')));
+    expect(faixas(perfil('camara_congelados'))).toEqual(faixas(perfil('ref_baixa')));
+  });
+
+  it('avisa para não carregar pelo SR', () => {
+    const d = diagnosticar(perfil('camara_congelados'), base({
+      fluido: 'R404A', pBaixa: barg('R404A', -28, 'orvalho'), pAlta: barg('R404A', 38, 'bolha'),
+      tSuccao: -15, tSaidaEvap: -26, tLiquido: 36, tArRetorno: -22, tArCondensador: 31,
+    }));
+    expect(d.alertas.some((a) => a.texto.includes('não carregue pelo SR'))).toBe(true);
+  });
+});

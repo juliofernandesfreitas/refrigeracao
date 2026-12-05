@@ -42,6 +42,7 @@ const ATALHO_SUBTELA: readonly Aba[] = ['linha', 'vet', 'faixas'];
 const CURTO: Record<string, string> = {
   ac_capilar: 'AC capilar', ac_vet: 'AC com VET', ac_inverter: 'Inverter / VRF',
   ref_media: 'Refrig. média', ref_baixa: 'Refrig. baixa', adega: 'Adega',
+  camara_resfriados: 'Câmara resfriados', camara_congelados: 'Câmara congelados',
 };
 
 export function App() {
