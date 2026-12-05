@@ -17,11 +17,12 @@ export const NOVIDADES: readonly Novidade[] = [
   {
     id: '2026-12-05 02:10',
     versao: '0.1.26',
-    titulo: 'Ler o print do app do manifold',
+    titulo: 'Ler o print do app do manifold e número da versão',
     itens: [
       'Além da foto do visor, agora dá para escolher na galeria o print da tela do app do manifold (tela Dashboard). O app lê baixa, alta, TLOW e THIGH e preenche o diagnóstico.',
       'A leitura é feita no próprio celular, sem internet, e é conferida pelas linhas EV/CO e SH/SC do print usando a tabela P×T.',
       'O fluido escrito no topo do print (ex. R22) também é lido: se for diferente do escolhido no app, aparece o botão para trocar.',
+      'Em Mais > Atualizações, a versão aparece pelo número (0.1.N), igual ao do arquivo do app.',
     ],
   },
   {
