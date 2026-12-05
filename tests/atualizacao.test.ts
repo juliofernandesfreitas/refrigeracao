@@ -1,12 +1,12 @@
 import { describe, expect, it } from 'vitest';
 import { dataDaVersao, decidir, lerInfoVersao, numeroApk, podeProcurar, type InfoVersao } from '../src/atualizacao/regras';
 
-const remoto = (versao: number, apkMinimo = 0): InfoVersao => ({ versao, data: '', pacote: `atualizacao/app-${versao}.zip`, apkMinimo });
+const remoto = (versao: number, apkMinimo = 0): InfoVersao => ({ versao, data: '', pacote: `atualizacao/app-${versao}.zip`, checksum: 'a'.repeat(64), apkMinimo });
 
 describe('atualização automática', () => {
   it('aceita o versao.json esperado', () => {
     expect(lerInfoVersao({ versao: 1764862800, data: '2026-12-04T15:40:00Z', pacote: 'atualizacao/app-1764862800.zip', apkMinimo: 3 }))
-      .toEqual({ versao: 1764862800, data: '2026-12-04T15:40:00Z', pacote: 'atualizacao/app-1764862800.zip', apkMinimo: 3 });
+      .toEqual({ versao: 1764862800, data: '2026-12-04T15:40:00Z', pacote: 'atualizacao/app-1764862800.zip', checksum: '', apkMinimo: 3 });
   });
 
   it('recusa resposta que não é o versao.json (página de login, lixo)', () => {
@@ -19,6 +19,13 @@ describe('atualização automática', () => {
 
   it('apkMinimo ausente vale 0', () => {
     expect(lerInfoVersao({ versao: 10, pacote: 'a.zip' })?.apkMinimo).toBe(0);
+  });
+
+  it('lê a impressão digital (SHA-256) do pacote, que o atualizador do APK exige', () => {
+    const h = 'AB'.repeat(32);
+    expect(lerInfoVersao({ versao: 10, pacote: 'a.zip', checksum: h })?.checksum).toBe(h.toLowerCase());
+    expect(lerInfoVersao({ versao: 10, pacote: 'a.zip', checksum: 'curto' })?.checksum).toBe('');
+    expect(lerInfoVersao({ versao: 10, pacote: 'a.zip' })?.checksum).toBe('');
   });
 
   it('lê o número do APK', () => {

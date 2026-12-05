@@ -21,7 +21,8 @@ export type Fase =
   | 'baixando'
   | 'pronta' // baixada; entra ao reabrir o app (ou no toque em "Atualizar agora")
   | 'precisa-apk' // a versão nova precisa de um APK novo
-  | 'sem-acesso'; // sem internet ou site fora do ar / privado
+  | 'sem-acesso' // sem internet ou site fora do ar / privado
+  | 'erro-baixar'; // achou a versão nova, mas o download (ou a troca) falhou
 
 export interface EstadoAtualizacao {
   fase: Fase;
@@ -88,13 +89,34 @@ async function buscarInfo(): Promise<InfoVersao | null> {
   }
 }
 
+/** Pacote desta versão que já foi baixado antes (ex.: o app fechou antes de trocar), para não baixar de novo. */
+async function jaBaixado(info: InfoVersao): Promise<string | null> {
+  try {
+    const { bundles } = await atualizador!.list();
+    const p = bundles.find((b) => b.version === String(info.versao) && (b.status === 'success' || b.status === 'pending'));
+    return p?.id ?? null;
+  } catch {
+    return null;
+  }
+}
+
 /** Baixa o pacote da versão nova; devolve o id do pacote baixado. */
 async function baixar(info: InfoVersao): Promise<string> {
   if (pacotePronto?.versao === info.versao) return pacotePronto.id;
   mudar({ fase: 'baixando', nova: info });
-  const pacote = await atualizador!.download({ url: `${new URL(info.pacote, ENDERECO_ATUALIZACAO).href}?k=${CHAVE_DO_APP}`, version: String(info.versao) });
-  pacotePronto = { id: pacote.id, versao: info.versao };
-  return pacote.id;
+  let id = await jaBaixado(info);
+  if (!id) {
+    // O atualizador recusa baixar sem a impressão digital (SHA-256) do pacote; ela vem no versao.json.
+    if (!info.checksum) throw new Error('versao.json sem checksum');
+    const pacote = await atualizador!.download({
+      url: `${new URL(info.pacote, ENDERECO_ATUALIZACAO).href}?k=${CHAVE_DO_APP}`,
+      version: String(info.versao),
+      checksum: info.checksum,
+    });
+    id = pacote.id;
+  }
+  pacotePronto = { id, versao: info.versao };
+  return id;
 }
 
 /** Procura no site. Com a atualização sozinha ligada, já baixa e deixa para entrar ao reabrir o app. */
@@ -110,9 +132,13 @@ async function procurarNoApk(baixarSozinho: boolean) {
     const decisao = decidir(VERSAO, info, numeroApk(native));
     if (decisao !== 'baixar') { mudar({ fase: decisao, nova: info }); return; }
     if (!baixarSozinho) { mudar({ fase: 'disponivel', nova: info }); return; }
-    const id = await baixar(info);
-    await atualizador.next({ id }); // entra quando o app for para o fundo e voltar, ou ao reabrir
-    mudar({ fase: 'pronta' });
+    try {
+      const id = await baixar(info);
+      await atualizador.next({ id }); // entra quando o app for para o fundo e voltar, ou ao reabrir
+      mudar({ fase: 'pronta' });
+    } catch {
+      mudar({ fase: 'erro-baixar' });
+    }
   } catch {
     mudar({ fase: 'sem-acesso' });
   } finally {
@@ -130,7 +156,8 @@ async function atualizarApk() {
     const id = pacotePronto?.id ?? (await baixar(info!));
     await atualizador.set({ id });
   } catch {
-    mudar({ fase: 'sem-acesso' });
+    pacotePronto = null;
+    mudar({ fase: 'erro-baixar' });
   } finally {
     ocupado = false;
   }
