@@ -15,6 +15,17 @@ export interface Novidade {
 
 export const NOVIDADES: readonly Novidade[] = [
   {
+    id: '2026-12-05 02:00',
+    versao: '0.1.25',
+    titulo: 'Saída segura e cabeçalho ajustável',
+    itens: [
+      'O botão Voltar do celular fecha primeiro a janela aberta, depois o resultado ou a tela do Mais. Na tela principal, o primeiro toque só avisa "Pressione voltar novamente para sair"; o segundo, em até 2 segundos, pergunta "Sair do aplicativo?" com Cancelar e Sair.',
+      'Novo alfinete no topo do Diagnóstico, P×T e Estática: fixo, o cabeçalho fica travado em cima; solto, ele rola junto com a tela e sobra mais espaço.',
+      'Novo botão de ajuste no topo: escolha quais informações aparecem (fluido, sistema, unidade e altitude). O título da tela sempre fica.',
+      'As duas opções também estão em Mais > Cabeçalho e ficam guardadas no celular.',
+    ],
+  },
+  {
     id: '2026-12-05 01:40',
     versao: '0.1.24',
     titulo: 'Barra de atalhos animada',

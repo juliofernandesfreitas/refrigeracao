@@ -11,6 +11,8 @@ import { fluido } from '../../core/saturacao';
 import { VERSAO_ATUAL } from '../novidades';
 import { useAtualizacao } from '../../atualizacao/atualizador';
 import { ESTILOS_BARRA, atalho, type Barra } from '../barra';
+import { ItensCabecalho } from '../comp/ItensCabecalho';
+import type { Cabecalho } from '../cabecalho';
 import { NOME_IA, escolherIa, iaEmUso, useEscolhaIa, type EstadoIa } from '../../foto/ia';
 
 /** Telas que abrem a partir do menu Mais (com botão Voltar no topo). */
@@ -36,6 +38,8 @@ interface Props {
   arExterno: ArExterno | null;
   tema: Tema;
   setTema: (t: Tema) => void;
+  cab: Cabecalho;
+  setCab: (m: Partial<Cabecalho>) => void;
   novidadeNova: boolean;
   abrir: (s: Subtela) => void;
   abrirEquipamento: () => void;
@@ -65,7 +69,7 @@ function EscolhaIa({ e }: { e: EstadoIa }) {
 }
 
 /** Menu Mais: tema, configurações, histórico de versões e utilitários. */
-export function Mais({ barra, cfg, set, prefs, setPrefs, arExterno, tema, setTema, novidadeNova, abrir, abrirEquipamento }: Props) {
+export function Mais({ barra, cfg, set, prefs, setPrefs, arExterno, tema, setTema, cab, setCab, novidadeNova, abrir, abrirEquipamento }: Props) {
   const perfil = cfg.perfis.find((p) => p.id === cfg.perfil) ?? cfg.perfis[0];
   const atualizacao = useAtualizacao();
   const escolhaIa = useEscolhaIa();
@@ -79,6 +83,12 @@ export function Mais({ barra, cfg, set, prefs, setPrefs, arExterno, tema, setTem
         <ItemMenu icone="barra" titulo={SUBTELAS.barra}
           sub={`${ESTILOS_BARRA.find((e) => e.id === barra.estilo)?.nome} · ${barra.atalhos.map((id) => atalho(id).nome).join(', ')}`}
           aoTocar={() => abrir('barra')} />
+      </SecaoMenu>
+
+      <SecaoMenu titulo="Cabeçalho" id="mais-cabecalho">
+        <div class="menu-linha menu-bloco">
+          <ItensCabecalho cab={cab} setCab={setCab} />
+        </div>
       </SecaoMenu>
 
       <SecaoMenu titulo="Configurações" id="mais-config">
