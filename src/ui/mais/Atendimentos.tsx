@@ -4,6 +4,7 @@ import type { Config } from '../config';
 import { fmt } from '../campos';
 import { Folha } from '../comp/Folha';
 import { Icone } from '../comp/Icone';
+import { nomePerfil } from '../../core/perfis';
 import { contarLeituras, dataHora, textoDoAtendimento, type Atendimento } from '../atendimentos';
 
 interface Props {
@@ -35,7 +36,7 @@ export function Atendimentos({ lista, cfg, telaOcupada, aoContinuar, aoApagar }:
   const [confirmarApagar, setConfirmarApagar] = useState(false);
   const [msg, setMsg] = useState('');
   const aberto = lista.find((a) => a.id === abertoId);
-  const nomeSistema = (id: string) => cfg.perfis.find((p) => p.id === id)?.nome ?? id;
+  const nomeSistema = (id: string) => { const p = cfg.perfis.find((x) => x.id === id); return p ? nomePerfil(p) : id; };
   const abrir = (id: string | null) => { setAbertoId(id); setConfirmarTroca(false); setConfirmarApagar(false); setMsg(''); };
 
   if (lista.length === 0) {
