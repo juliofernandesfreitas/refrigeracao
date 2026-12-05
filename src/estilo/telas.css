@@ -120,6 +120,7 @@ body.digitando .tela { padding-bottom: 40vh; }
 .aviso-fechar { flex: none; width: 44px; height: 44px; border: 0; background: none; color: inherit; font-size: 26px; line-height: 1; }
 .atualizacoes { display: flex; flex-direction: column; gap: var(--e2); }
 .atualizacoes-versao { font-size: var(--fs-corpo); font-weight: var(--fw-forte); }
+.atualizacoes-data { font-size: var(--fs-rotulo); color: var(--cor-tinta-suave); margin-top: calc(-1 * var(--e1)); }
 .atualizacoes-estado { font-size: var(--fs-rotulo); color: var(--cor-tinta-suave); line-height: 1.4; }
 .atualizacoes-acoes { display: flex; gap: var(--e2); margin-top: var(--e1); }
 .atualizacoes-acoes .botao { flex: 1; }
