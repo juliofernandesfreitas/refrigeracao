@@ -15,6 +15,14 @@ export interface Novidade {
 
 export const NOVIDADES: readonly Novidade[] = [
   {
+    id: '2026-12-05 02:10',
+    versao: '0.1.26',
+    titulo: 'Número da versão em Atualizações',
+    itens: [
+      'Em Mais > Atualizações aparece o número da versão, como 0.1.26, com a data embaixo.',
+    ],
+  },
+  {
     id: '2026-12-05 02:00',
     versao: '0.1.25',
     titulo: 'Saída segura e cabeçalho ajustável',
