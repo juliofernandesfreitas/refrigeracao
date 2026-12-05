@@ -6,6 +6,8 @@
   display: flex; flex-direction: column; gap: var(--e3);
   box-shadow: var(--sombra-topo); border-bottom: 1px solid var(--cor-painel-linha);
 }
+/* Cabeçalho rolável: sai da tela junto com o conteúdo e libera espaço vertical. */
+.painel-topo.rolavel { position: static; }
 .painel-linha { display: flex; align-items: center; justify-content: space-between; gap: var(--e3); min-height: 44px; }
 .painel-topo h1 { font-size: var(--fs-tela); font-weight: var(--fw-display); letter-spacing: -0.2px; line-height: 1.1; }
 .botao-painel {
@@ -16,6 +18,8 @@
 .painel-acoes { display: flex; align-items: center; gap: var(--e2); flex: none; }
 /* Barra de contexto: grade de campos (rótulo pequeno + valor), cada um abre "Equipamento e local". */
 .contexto-grade { display: grid; gap: var(--e2); }
+.contexto-grade.um { grid-template-columns: minmax(0, 1fr); }
+.contexto-grade.dois { grid-template-columns: repeat(2, minmax(0, 1fr)); }
 .contexto-grade.quatro { grid-template-columns: repeat(2, minmax(0, 1fr)); }
 .contexto-grade.tres { grid-template-columns: repeat(3, minmax(0, 1fr)); }
 .contexto-campo {
@@ -227,3 +231,19 @@ body.digitando .painel-topo { padding-top: max(8px, env(safe-area-inset-top)); p
 body.digitando .painel-linha { min-height: 40px; }
 body.digitando .painel-topo h1 { font-size: 22px; }
 body.digitando .campo-caixa input { scroll-margin-top: 80px; scroll-margin-bottom: 24px; }
+
+/* ---------- Saída segura ---------- */
+.aviso-saida {
+  position: fixed; left: 50%; transform: translateX(-50%); z-index: 35;
+  bottom: calc(var(--altura-nav) + env(safe-area-inset-bottom) + 20px);
+  max-width: calc(100vw - 32px); padding: 10px 16px; border-radius: var(--raio-pilula);
+  background: var(--cor-tinta); color: var(--cor-superficie); font-size: var(--fs-rotulo); font-weight: var(--fw-medio);
+  text-align: center; animation: subir 180ms ease-out;
+}
+.dialogo-fundo { position: fixed; inset: 0; z-index: 50; background: rgba(10, 24, 38, 0.55); display: flex; align-items: center; justify-content: center; padding: var(--margem-tela); }
+.dialogo {
+  width: 100%; max-width: 360px; background: var(--cor-superficie); border-radius: var(--raio-folha);
+  padding: 24px var(--e4) var(--e4); display: flex; flex-direction: column; gap: var(--e4); outline: none;
+}
+.dialogo h2 { font-size: 22px; font-weight: var(--fw-display); }
+.dialogo-botoes { display: flex; justify-content: flex-end; gap: var(--e3); }

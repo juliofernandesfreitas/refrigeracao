@@ -25,6 +25,10 @@ import { SobreApp } from './mais/SobreApp';
 import { LinhaLiquido } from './mais/LinhaLiquido';
 import { AjudaVet } from './mais/AjudaVet';
 import { EscolhaBarra, itensDaBarra } from './mais/EscolhaBarra';
+import { useCabecalho } from './cabecalho';
+import { useSaidaSegura } from './saida';
+import { ItensCabecalho } from './comp/ItensCabecalho';
+import { AvisoSaida, ConfirmaSaida } from './comp/ConfirmaSaida';
 
 /** Navegação principal: os atalhos que o usuário escolheu (Mais › Barra de atalhos) e o menu Mais, fixo no fim. */
 type Aba = IdAtalho | 'mais';
@@ -46,6 +50,8 @@ export function App() {
   const [barra, setBarra] = useBarra();
   const [aba, setAba] = useState<Aba>(() => barra.atalhos[0]);
   const [folha, setFolha] = useState(false);
+  const [folhaCabecalho, setFolhaCabecalho] = useState(false);
+  const [cab, setCab] = useCabecalho();
   const [leituras, setLeituras] = useState<Record<string, string>>({});
   const [resultadoAberto, setResultadoAberto] = useState(false);
   const [sub, setSub] = useState<Subtela | null>(null);
@@ -88,6 +94,12 @@ export function App() {
   };
   const naSub = aba === 'mais' && sub !== null;
 
+  // Botão Voltar do Android: fecha janelas, depois resultado e subtelas; na tela principal pede confirmação para sair.
+  const saida = useSaidaSegura({
+    podeVoltarNoApp: () => resultadoAberto || sub !== null,
+    voltarNoApp: () => { if (resultadoAberto) fecharResultado(); else fecharSub(); },
+  });
+
   // Com o teclado aberto, a barra de resultado e a navegação saem da frente do campo.
   useEffect(() => {
     const entra = (e: FocusEvent) => {
@@ -113,10 +125,17 @@ export function App() {
   const perfil = cfg.perfis.find((p) => p.id === cfg.perfil) ?? cfg.perfis[0];
   const uni = UNIDADES.find((u) => u.id === cfg.unidade)!.rotulo;
   const temLeitura = Object.values(leituras).some((v) => v !== '');
+  // Indicadores escolhidos em "Ajustar cabeçalho"; o Sistema só existe no Diagnóstico.
+  const camposContexto = [
+    { id: 'fluido', rotulo: 'Fluido', valor: fluido(cfg.fluido).rotulo, forte: true },
+    { id: 'sistema', rotulo: 'Sistema', valor: CURTO[perfil.id] ?? perfil.nome },
+    { id: 'unidade', rotulo: 'Unidade', valor: uni },
+    { id: 'altitude', rotulo: 'Altitude (GPS)', valor: `${cfg.altitude || '0'} m`, gps: true },
+  ].filter((c) => cab.itens.includes(c.id as typeof cab.itens[number]) && (c.id !== 'sistema' || aba === 'diag'));
 
   return (
     <>
-      <header class={`painel-topo${noResultado ? ' painel-resultado-topo' : ''}`}>
+      <header class={`painel-topo${noResultado ? ' painel-resultado-topo' : ''}${comContexto && !cab.fixo ? ' rolavel' : ''}`}>
         {noResultado && (
           <CabecalhoVoltar titulo="Resultado" rotuloVoltar="Voltar às leituras" aoVoltar={fecharResultado}
             sub={`${fluido(cfg.fluido).rotulo} · ${CURTO[perfil.id] ?? perfil.nome} · ${cfg.altitude || '0'} m`} />
@@ -129,18 +148,24 @@ export function App() {
             {aba === 'diag' && temLeitura && (
               <button type="button" class="botao-painel" onClick={() => setLeituras({})}>Limpar</button>
             )}
+            {comContexto && (
+              <button type="button" class="botao-info claro" aria-label="Ajustar o que o cabeçalho mostra" onClick={() => setFolhaCabecalho(true)}>
+                <Icone nome="ajustes" tamanho={18} espessura={2.4} />
+              </button>
+            )}
+            {comContexto && (
+              <button type="button" class="botao-info claro" aria-pressed={cab.fixo} onClick={() => setCab({ fixo: !cab.fixo })}
+                aria-label={cab.fixo ? 'Cabeçalho fixo: tocar para deixar rolar com a tela' : 'Cabeçalho rolável: tocar para fixar no topo'}>
+                <Icone nome={cab.fixo ? 'alfinete' : 'alfineteLivre'} tamanho={18} espessura={2.4} />
+              </button>
+            )}
             {comContexto && <BotaoFichaFluido id={cfg.fluido} rotulo={fluido(cfg.fluido).rotulo} claro />}
           </div>
         </div>
-        {comContexto && (
+        {comContexto && camposContexto.length > 0 && (
           // Cada campo abre a folha "Equipamento e local"; nada é cortado: o valor quebra linha se faltar espaço.
-          <div class={`contexto-grade ${aba === 'diag' ? 'quatro' : 'tres'}`}>
-            {[
-              { rotulo: 'Fluido', valor: fluido(cfg.fluido).rotulo, forte: true },
-              ...(aba === 'diag' ? [{ rotulo: 'Sistema', valor: CURTO[perfil.id] ?? perfil.nome }] : []),
-              { rotulo: 'Unidade', valor: uni },
-              { rotulo: 'Altitude (GPS)', valor: `${cfg.altitude || '0'} m`, gps: true },
-            ].map((c) => (
+          <div class={`contexto-grade ${['', 'um', 'dois', 'tres', 'quatro'][camposContexto.length]}`}>
+            {camposContexto.map((c) => (
               <button type="button" class="contexto-campo" onClick={() => setFolha(true)} aria-label={`${c.rotulo}: ${c.valor}. Trocar`}>
                 <span class="contexto-rotulo">{c.rotulo}</span>
                 <span class={`contexto-valor${'forte' in c ? ' forte' : ''}`}>
@@ -165,7 +190,7 @@ export function App() {
         {aba === 'faixas' && <Faixas cfg={cfg} set={set} />}
         {aba === 'mais' && !naSub && (
           <Mais barra={barra} cfg={cfg} set={set} prefs={prefs} setPrefs={setPrefs} arExterno={arExterno} tema={tema} setTema={setTema}
-            novidadeNova={novidadeNova} abrir={abrirSub} abrirEquipamento={() => setFolha(true)} />
+            cab={cab} setCab={setCab} novidadeNova={novidadeNova} abrir={abrirSub} abrirEquipamento={() => setFolha(true)} />
         )}
         {naSub && sub === 'versoes' && <HistoricoVersoes />}
         {naSub && sub === 'faixas' && <Faixas cfg={cfg} set={set} />}
@@ -183,6 +208,15 @@ export function App() {
           if (sub) fecharSub();
           setAba(id as Aba); window.scrollTo(0, 0);
         }} />
+
+      <AvisoSaida visivel={saida.aviso} />
+      <ConfirmaSaida aberta={saida.confirmando} aoCancelar={saida.cancelar} aoSair={saida.sair} />
+
+      <Folha aberta={folhaCabecalho} titulo="Ajustar cabeçalho" aoFechar={() => setFolhaCabecalho(false)}>
+        <ItensCabecalho cab={cab} setCab={setCab} comFixo={false} />
+        <p class="nota">O título da tela sempre fica. Para trocar fluido, unidade ou altitude sem os campos, use o botão abaixo.</p>
+        <button type="button" class="botao botao-pilula" onClick={() => { setFolhaCabecalho(false); setFolha(true); }}>Equipamento e local</button>
+      </Folha>
 
       <Folha aberta={folha} titulo="Equipamento e local" aoFechar={() => setFolha(false)}>
         <Sistema cfg={cfg} set={set} prefs={prefs} setPrefs={setPrefs} arExterno={arExterno} />
