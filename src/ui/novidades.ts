@@ -1,0 +1,171 @@
+/**
+ * Histórico de versões (Mais › Histórico de versões), do mais novo para o mais antigo.
+ * A cada mudança que chega ao app, acrescente uma entrada NO TOPO, em linguagem de campo
+ * (o que o técnico vê ou ganha), sem nomes de código. O número da versão é o do APK que leva a mudança
+ * (0.1.N, onde N é o número da montagem no GitHub Actions): confira o N depois que o APK sair.
+ */
+export interface Novidade {
+  /** Identificador único e crescente (data e hora de Brasília, AAAA-MM-DD HH:MM). */
+  id: string;
+  /** Número da versão: o mesmo do nome do APK (Refrigeracao-0.1.N.apk). 0.1.1 é a primeira versão, só web. */
+  versao: string;
+  titulo: string;
+  itens: string[];
+}
+
+export const NOVIDADES: readonly Novidade[] = [
+  {
+    id: '2026-12-04 22:00',
+    versao: '0.1.18',
+    titulo: 'Mesmo número no app e no arquivo',
+    itens: [
+      'O número da versão mostrado no app (Mais e Histórico de versões) agora é o mesmo do nome do arquivo do APK, como 0.1.18.',
+      'Cada versão do histórico leva o número do APK em que chegou.',
+    ],
+  },
+  {
+    id: '2026-12-04 20:40',
+    versao: '0.1.17',
+    titulo: 'Menu Mais, temas e histórico de versões',
+    itens: [
+      'A barra de baixo ficou com 4 abas: Diagnóstico, P×T, Estática e Mais.',
+      'Em Mais: tema (automático, claro, escuro AMOLED, clean e clean escuro), unidade do manômetro, altitude e preferências.',
+      'O tema clean esconde textos de ajuda e sombras e deixa só o essencial na tela.',
+      'Histórico de versões com o número de cada versão e o que mudou nela.',
+      'Cópia dos dados do app (configuração e faixas) para guardar ou passar para outro celular.',
+    ],
+  },
+  {
+    id: '2026-12-04 19:50',
+    versao: '0.1.16',
+    titulo: 'Aba Novidades',
+    itens: [
+      'Nova aba com o histórico de versões e o que entrou em cada uma.',
+      'Um ponto na aba avisa quando chegou novidade que você ainda não viu.',
+    ],
+  },
+  {
+    id: '2026-12-04 19:32',
+    versao: '0.1.14',
+    titulo: 'Site do app protegido',
+    itens: [
+      'O endereço de onde o app baixa as atualizações só responde ao próprio app: aberto no navegador, não mostra nada.',
+      'A leitura do visor com IA também só atende o app.',
+    ],
+  },
+  {
+    id: '2026-12-04 19:23',
+    versao: '0.1.13',
+    titulo: 'Teclado sem atrapalhar',
+    itens: [
+      'Com o teclado aberto, o topo encolhe e o campo que você está preenchendo vai para o meio da tela.',
+    ],
+  },
+  {
+    id: '2026-12-04 18:42',
+    versao: '0.1.11',
+    titulo: 'Topo em grade e tela de Resultado',
+    itens: [
+      'Fluido, sistema, unidade e altitude aparecem em grade no topo; toque em qualquer um para trocar.',
+      'O resultado do diagnóstico abre numa tela própria, e o botão Voltar do celular volta às leituras.',
+      'Modo escuro em preto puro, que gasta menos bateria em tela AMOLED.',
+      'No APK, a tela usa a maior taxa de atualização do celular (até 120 Hz).',
+    ],
+  },
+  {
+    id: '2026-12-04 15:35',
+    versao: '0.1.7',
+    titulo: 'Ficha do gás e ciclo frigorífico',
+    itens: [
+      'Botão "i" com a ficha do fluido: composição, propriedades, glide, classe de segurança, óleo e aplicação.',
+      'No resultado, desenho do ciclo frigorífico com a peça suspeita marcada em vermelho.',
+    ],
+  },
+  {
+    id: '2026-12-04 14:42',
+    versao: '0.1.5',
+    titulo: 'Foto do manifold',
+    itens: [
+      'Tire foto do visor do manifold digital e o app preenche baixa, alta e temperaturas.',
+      'A leitura é feita no próprio celular, sem internet. Se não der, há a opção "Ler com IA".',
+    ],
+  },
+  {
+    id: '2026-12-04 14:04',
+    versao: '0.1.4',
+    titulo: 'Atualizar sozinho ou na mão',
+    itens: [
+      'Em Ajustes, chave "Atualizar sozinho" (vem ligada).',
+      'Botão "Procurar atualização" para atualizar quando você quiser.',
+    ],
+  },
+  {
+    id: '2026-12-04 12:35',
+    versao: '0.1.3',
+    titulo: 'Visual novo e preenchimento automático',
+    itens: [
+      'Visual novo, com letra fácil de ler no sol e botões ao alcance do polegar.',
+      'Leituras separadas por lado do manifold e mostradores de ponteiro para SA e SR.',
+      'Altitude pelo GPS ao abrir o app e temperatura do ar externo pela previsão do tempo (marcada como estimada).',
+      'Só aparecem os campos que fazem sentido para o tipo de sistema escolhido.',
+      'O app se atualiza sozinho quando sai versão nova.',
+    ],
+  },
+  {
+    id: '2026-12-04 10:51',
+    versao: '0.1.2',
+    titulo: 'App Android (APK)',
+    itens: [
+      'O app pode ser instalado como APK e funciona sem internet.',
+      'Ícone e tela de abertura próprios.',
+    ],
+  },
+  {
+    id: '2026-12-04 09:58',
+    versao: '0.1.1',
+    titulo: 'Primeira versão: diagnóstico',
+    itens: [
+      'Superaquecimento, sub-resfriamento, CTOA, DTD e ΔT do ar, com pontos de orvalho e de bolha para gases com glide.',
+      'Tabela P×T com 26 fluidos, de R-22 e R-410A a R-290, R-717 e R-744.',
+      'Correção da pressão pela altitude do local (GPS ou cidade).',
+      'Hipóteses de falha (falta ou excesso de gás, restrição, ar no evaporador ou no condensador, incondensáveis e outras) com alertas de segurança.',
+      'Teste de pressão estática para achar incondensáveis.',
+      'Faixas de SA, SR e demais valores editáveis para cada tipo de sistema.',
+    ],
+  },
+];
+
+const CHAVE = 'refrigeracao.novidades.v1';
+
+/** Id da novidade mais nova que a pessoa já viu (null se nunca abriu o histórico). */
+export function ultimaVista(): string | null {
+  try { return localStorage.getItem(CHAVE); } catch { return null; }
+}
+
+export function marcarVistas(): void {
+  try { localStorage.setItem(CHAVE, NOVIDADES[0].id); } catch { /* sem armazenamento: o ponto volta a aparecer */ }
+}
+
+/** Há novidade que a pessoa ainda não viu? */
+export function temNaoVista(vista: string | null = ultimaVista()): boolean {
+  return vista === null || vista < NOVIDADES[0].id;
+}
+
+/** "4 de dezembro de 2026, 19:30" a partir do id. */
+export function dataDaNovidade(id: string): string {
+  const m = /^(\d{4})-(\d{2})-(\d{2}) (\d{2}:\d{2})$/.exec(id);
+  if (!m) return id;
+  const meses = ['janeiro', 'fevereiro', 'março', 'abril', 'maio', 'junho', 'julho', 'agosto', 'setembro', 'outubro', 'novembro', 'dezembro'];
+  return `${Number(m[3])} de ${meses[Number(m[2]) - 1]} de ${m[1]}, ${m[4]}`;
+}
+
+/** Versão mais nova do histórico (a que está no app). */
+export const VERSAO_ATUAL = NOVIDADES[0].versao;
+
+/** Compara "0.1.17" com "0.1.9" pelos números: positivo se a for mais nova. */
+export function compararVersoes(a: string, b: string): number {
+  const na = a.replace(/^v/, '').split('.').map(Number);
+  const nb = b.replace(/^v/, '').split('.').map(Number);
+  for (let i = 0; i < 3; i++) if ((na[i] ?? 0) !== (nb[i] ?? 0)) return (na[i] ?? 0) - (nb[i] ?? 0);
+  return 0;
+}

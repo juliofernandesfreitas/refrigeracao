@@ -222,3 +222,10 @@ body.digitando .tela { padding-bottom: 40vh; }
 }
 .fechar-servico .nota { margin-bottom: var(--e3); }
 .fechar-servico .botao { width: 100%; min-height: var(--toque-grande); }
+
+/* ---------- Novidades (histórico de versões) ---------- */
+.novidades-instalada { padding: 0 var(--e1); }
+.novidades { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: var(--e3); }
+.novidade-data { font-size: var(--fs-legenda); color: var(--cor-tinta-suave); display: flex; align-items: center; gap: var(--e2); flex-wrap: wrap; margin-bottom: 4px; }
+.novidade-selo { font-size: 12px; font-weight: var(--fw-forte); color: var(--cor-ok-forte); background: var(--cor-ok-fundo); border-radius: 10px; padding: 2px 8px; }
+.novidade-itens { margin: 0; padding-left: 1.2em; display: flex; flex-direction: column; gap: 6px; line-height: 1.45; }

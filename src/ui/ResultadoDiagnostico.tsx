@@ -126,7 +126,7 @@ export function ResultadoDiagnostico({ d, l, perfilId, cfg, arEstimado, continuo
             : 'Ciclo frigorífico: compressor, condensador, filtro secador, expansão e evaporador.'} />
         {principal
           ? <p class="ciclo-legenda"><span class="ciclo-ponto suspeito" aria-hidden="true" /><span><strong>{principal.falha.nome}:</strong> {ciclo.onde}</span></p>
-          : <p class="nota">Linha vermelha: lado de alta. Linha azul: lado de baixa. Nenhuma peça suspeita.</p>}
+          : <p class="nota ajuda">Linha vermelha: lado de alta. Linha azul: lado de baixa. Nenhuma peça suspeita.</p>}
       </Cartao>
 
       {arEstimado && (

@@ -1,0 +1,72 @@
+import type { Config } from '../config';
+import type { Preferencias } from '../preferencias';
+import type { ArExterno } from '../automatico';
+import type { Tema } from '../tema';
+import { TEMAS } from '../tema';
+import { AutomacoesLocal, EscolhaUnidade } from '../Sistema';
+import { Altitude } from '../Altitude';
+import { SecaoMenu, ItemMenu, LinhaMenu } from '../comp/Menu';
+import { EscolhaTema } from '../comp/EscolhaTema';
+import { fluido } from '../../core/saturacao';
+import { VERSAO_ATUAL } from '../novidades';
+import { useAtualizacao } from '../../atualizacao/atualizador';
+
+/** Telas que abrem a partir do menu Mais (com botão Voltar no topo). */
+export const SUBTELAS = {
+  versoes: 'Histórico de versões',
+  faixas: 'Faixas de referência',
+  atualizacoes: 'Atualizações',
+  dados: 'Dados e exportação',
+  sobre: 'Sobre o app',
+} as const;
+
+export type Subtela = keyof typeof SUBTELAS;
+
+interface Props {
+  cfg: Config;
+  set: (m: Partial<Config>) => void;
+  prefs: Preferencias;
+  setPrefs: (m: Partial<Preferencias>) => void;
+  arExterno: ArExterno | null;
+  tema: Tema;
+  setTema: (t: Tema) => void;
+  novidadeNova: boolean;
+  abrir: (s: Subtela) => void;
+  abrirEquipamento: () => void;
+}
+
+/** Menu Mais: tema, configurações, histórico de versões e utilitários. */
+export function Mais({ cfg, set, prefs, setPrefs, arExterno, tema, setTema, novidadeNova, abrir, abrirEquipamento }: Props) {
+  const perfil = cfg.perfis.find((p) => p.id === cfg.perfil) ?? cfg.perfis[0];
+  const atualizacao = useAtualizacao();
+  return (
+    <>
+      <SecaoMenu titulo="Tema" id="mais-tema">
+        <EscolhaTema valor={tema} aoEscolher={setTema} />
+      </SecaoMenu>
+
+      <SecaoMenu titulo="Configurações" id="mais-config">
+        <LinhaMenu titulo="Unidade do manômetro" sub="Pressões em todas as telas" empilhar>
+          <EscolhaUnidade valor={cfg.unidade} aoEscolher={(unidade) => set({ unidade })} />
+        </LinhaMenu>
+        <div class="menu-linha menu-bloco">
+          <Altitude valor={cfg.altitude} onValor={(altitude) => set({ altitude })} />
+        </div>
+        <div class="menu-linha menu-bloco">
+          <AutomacoesLocal prefs={prefs} setPrefs={setPrefs} arExterno={arExterno} />
+        </div>
+        <ItemMenu icone="local" titulo="Equipamento padrão" sub={`${fluido(cfg.fluido).rotulo}, ${perfil.nome.toLowerCase()}`} aoTocar={abrirEquipamento} />
+        <ItemMenu icone="ajustes" titulo={SUBTELAS.faixas} sub="SA, SR, DTD e CTOA de cada sistema" aoTocar={() => abrir('faixas')} />
+        <ItemMenu icone="atualizar" titulo={SUBTELAS.atualizacoes} sub={atualizacao.automatica ? 'Atualiza sozinho' : 'Só quando você mandar'} aoTocar={() => abrir('atualizacoes')} />
+      </SecaoMenu>
+
+      <SecaoMenu titulo="App" id="mais-app">
+        <ItemMenu icone="historico" titulo={SUBTELAS.versoes} sub="O que mudou em cada versão" valor={VERSAO_ATUAL} aviso={novidadeNova} aoTocar={() => abrir('versoes')} />
+        <ItemMenu icone="dados" titulo={SUBTELAS.dados} sub="Guardar ou restaurar seus ajustes" aoTocar={() => abrir('dados')} />
+        <ItemMenu icone="info" titulo={SUBTELAS.sobre} sub="Versão, referências e avisos" aoTocar={() => abrir('sobre')} />
+      </SecaoMenu>
+
+      <p class="rodape">{TEMAS.find((t) => t.id === tema)?.nome} · {VERSAO_ATUAL} · Funciona sem internet</p>
+    </>
+  );
+}
