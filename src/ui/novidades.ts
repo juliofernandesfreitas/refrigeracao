@@ -15,6 +15,15 @@ export interface Novidade {
 
 export const NOVIDADES: readonly Novidade[] = [
   {
+    id: '2026-12-05 12:15',
+    versao: '0.1.32',
+    titulo: 'Contorno verde e amarelo nas caixas',
+    itens: [
+      'As caixas do app ganharam uma linha em volta nas cores da bandeira do Brasil: verde, amarelo, azul e branco (no tema claro termina no azul).',
+      'Vale em todos os temas. Para tirar, use Mais › Tema › Contorno verde e amarelo.',
+    ],
+  },
+  {
     id: '2026-12-05 12:10',
     versao: '0.1.31',
     titulo: 'Campos lado a lado sempre alinhados',
