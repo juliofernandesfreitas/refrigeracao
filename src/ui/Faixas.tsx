@@ -34,7 +34,7 @@ export function Faixas({ cfg, set }: { cfg: Config; set: (m: Partial<Config>) =>
   return (
     <>
       <h2 class="secao-titulo">Faixas de referência</h2>
-      <p class="nota">Definem o que é baixo, normal e alto no diagnóstico. Mude conforme a sua experiência ou o manual do fabricante. Fica salvo neste celular.</p>
+      <p class="nota ajuda">Definem o que é baixo, normal e alto no diagnóstico. Mude conforme a sua experiência ou o manual do fabricante. Fica salvo neste celular.</p>
       {ordem.map((p) => (
         <Expansivel classe="cartao" titulo={p.nome} resumo={p.id === cfg.perfil ? 'em uso' : undefined} aberto={p.id === cfg.perfil}>
           {CAMPOS.map(({ k, nome }) => {

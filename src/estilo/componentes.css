@@ -4,6 +4,7 @@
   background: var(--cor-painel); color: var(--cor-painel-texto);
   padding: max(16px, env(safe-area-inset-top)) var(--margem-tela) 14px;
   display: flex; flex-direction: column; gap: var(--e3);
+  box-shadow: var(--sombra-topo); border-bottom: 1px solid var(--cor-painel-linha);
 }
 .painel-linha { display: flex; align-items: center; justify-content: space-between; gap: var(--e3); min-height: 44px; }
 .painel-topo h1 { font-size: var(--fs-tela); font-weight: var(--fw-display); letter-spacing: -0.2px; line-height: 1.1; }
@@ -12,42 +13,46 @@
   border: 1px solid var(--cor-painel-borda); background: transparent; color: var(--cor-painel-texto);
   font-size: var(--fs-rotulo); font-weight: var(--fw-medio);
 }
-.contexto {
-  display: flex; align-items: center; gap: var(--e2); width: 100%;
-  border: 0; padding: 4px 0; min-height: 44px; background: none; color: var(--cor-painel-texto); text-align: left; min-width: 0;
+.painel-acoes { display: flex; align-items: center; gap: var(--e2); flex: none; }
+/* Barra de contexto: grade de campos (rótulo pequeno + valor), cada um abre "Equipamento e local". */
+.contexto-grade { display: grid; gap: var(--e2); }
+.contexto-grade.quatro { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+.contexto-grade.tres { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+.contexto-campo {
+  min-height: var(--toque-grande); border: 0; border-radius: var(--raio-campo); padding: 8px 12px;
+  background: var(--cor-painel-chip); color: var(--cor-painel-texto); text-align: left;
+  display: flex; flex-direction: column; justify-content: center; gap: 2px; min-width: 0;
 }
-.contexto-chip {
-  height: 36px; padding: 0 12px; border-radius: 18px; background: var(--cor-painel-chip);
-  display: inline-flex; align-items: center; gap: 6px; font-size: var(--fs-rotulo);
-  white-space: nowrap; overflow: hidden; text-overflow: ellipsis; min-width: 0; flex: 0 1 auto;
+.contexto-campo:active { background: var(--cor-painel-borda); }
+.contexto-rotulo { font-size: 13px; line-height: 1.2; color: var(--cor-painel-suave); }
+.contexto-valor {
+  font-size: var(--fs-titulo); font-weight: var(--fw-medio); line-height: 1.2;
+  display: inline-flex; align-items: center; gap: 5px; overflow-wrap: anywhere;
 }
-.contexto-chip.forte { font-weight: var(--fw-forte); flex: none; }
-.icone-gps { color: var(--cor-painel-gps); display: inline-flex; }
-.contexto-abrir {
-  margin-left: auto; flex: none; width: 36px; height: 36px; border-radius: 18px; background: var(--cor-painel-chip);
-  display: inline-flex; align-items: center; justify-content: center;
-}
+.contexto-valor.forte { font-weight: var(--fw-display); }
+.icone-gps { color: var(--cor-painel-gps); display: inline-flex; flex: none; }
 
 /* ---------- Navegação inferior ---------- */
 .nav-inferior {
   position: fixed; left: 0; right: 0; bottom: 0; z-index: 20;
-  background: var(--cor-superficie); border-top: 1px solid var(--cor-divisoria);
-  display: grid; grid-template-columns: repeat(4, minmax(0, 1fr));
+  background: var(--cor-nav); border-top: 1px solid var(--cor-divisoria);
+  display: grid; grid-auto-flow: column; grid-auto-columns: minmax(0, 1fr);
   height: calc(var(--altura-nav) + env(safe-area-inset-bottom)); padding-bottom: env(safe-area-inset-bottom);
 }
 .nav-inferior button {
-  border: 0; background: none; color: var(--cor-tinta-suave); font-size: 13px; line-height: 1.2;
+  border: 0; background: none; color: var(--cor-tinta-suave); font-size: 12.5px; line-height: 1.2;
   display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 4px; min-width: 0;
 }
-.nav-icone { width: 56px; height: 30px; border-radius: 15px; display: flex; align-items: center; justify-content: center; transition: background var(--movimento); }
+.nav-icone { position: relative; width: 52px; height: 30px; border-radius: 15px; display: flex; align-items: center; justify-content: center; transition: background var(--movimento); }
 .nav-inferior button.ativa { color: var(--cor-tinta); font-weight: var(--fw-forte); }
 .nav-inferior button.ativa .nav-icone { background: var(--cor-nav-ativa); }
+.nav-ponto { position: absolute; top: 3px; right: 10px; width: 9px; height: 9px; border-radius: 50%; background: var(--cor-alta); box-shadow: 0 0 0 2px var(--cor-nav); }
 
 /* ---------- Barra de resultado (fixa acima da navegação) ---------- */
 .barra-resultado {
   position: fixed; z-index: 15; left: 10px; right: 10px;
   bottom: calc(var(--altura-nav) + env(safe-area-inset-bottom));
-  background: var(--cor-painel); color: var(--cor-painel-texto); border: 0;
+  background: var(--cor-painel); color: var(--cor-painel-texto); border: 1px solid var(--cor-painel-linha); border-bottom: 0;
   border-radius: 22px 22px 0 0; padding: 12px 14px; box-shadow: var(--sombra-painel);
   display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)) auto; align-items: center; gap: var(--e2);
   text-align: left; min-height: 64px; max-width: 700px; margin: 0 auto;
@@ -212,3 +217,22 @@ body.com-folha { overflow: hidden; }
   .mostrador-grande .mostrador-arco { width: 120px; height: 70px; }
   .mostrador-grande .mostrador-valor { font-size: 30px; }
 }
+
+/* ---------- Tela de resultado (como no protótipo) ---------- */
+.painel-resultado-topo { box-shadow: none; border-bottom-color: transparent; padding-bottom: var(--e2); }
+.painel-voltar { justify-content: flex-start; }
+.botao-voltar {
+  flex: none; width: var(--toque); height: var(--toque); border-radius: 50%; border: 0;
+  background: var(--cor-painel-chip); color: var(--cor-painel-texto);
+  display: inline-flex; align-items: center; justify-content: center;
+}
+.painel-titulo { min-width: 0; }
+.painel-sub { font-size: var(--fs-legenda); color: var(--cor-painel-suave); margin-top: 2px; }
+
+/* ---------- Digitando: o topo encolhe para o campo não ficar escondido ---------- */
+/* Com o teclado aberto sobra pouca tela; a grade de contexto some e fica só o título. */
+body.digitando .contexto-grade { display: none; }
+body.digitando .painel-topo { padding-top: max(8px, env(safe-area-inset-top)); padding-bottom: 8px; gap: 0; }
+body.digitando .painel-linha { min-height: 40px; }
+body.digitando .painel-topo h1 { font-size: 22px; }
+body.digitando .campo-caixa input { scroll-margin-top: 80px; scroll-margin-bottom: 24px; }

@@ -8,7 +8,7 @@ import { Mostrador } from './comp/Mostrador';
 import { Icone } from './comp/Icone';
 import { ResultadoDiagnostico } from './ResultadoDiagnostico';
 import type { ArExterno } from './automatico';
-import { useState } from 'preact/hooks';
+import { useEffect, useState } from 'preact/hooks';
 import { FotoManifold } from './FotoManifold';
 
 type Campos = Record<string, string>;
@@ -60,9 +60,13 @@ interface Props {
   setLeituras: (f: (x: Campos) => Campos) => void;
   arExterno: ArExterno | null;
   aoTrocarFluido: (id: string) => void;
+  /** Tela de resultado aberta (como no protótipo): mostra só o resultado. */
+  resultadoAberto: boolean;
+  abrirResultado: () => void;
+  fecharResultado: () => void;
 }
 
-export function Diagnostico({ cfg, leituras: c, setLeituras: setC, arExterno, aoTrocarFluido }: Props) {
+export function Diagnostico({ cfg, leituras: c, setLeituras: setC, arExterno, aoTrocarFluido, resultadoAberto, abrirResultado, fecharResultado }: Props) {
   const [foto, setFoto] = useState<File | null>(null);
   const perfil = cfg.perfis.find((p) => p.id === cfg.perfil) ?? cfg.perfis[0];
   const uni = UNIDADES.find((u) => u.id === cfg.unidade)!.rotulo;
@@ -127,13 +131,27 @@ export function Diagnostico({ cfg, leituras: c, setLeituras: setC, arExterno, ao
     </label>
   );
 
-  const irAoResultado = () => document.getElementById('resultado')?.scrollIntoView({ behavior: 'smooth', block: 'start' });
+  // Sem as quatro leituras não há resultado: a tela de resultado fecha sozinha.
+  useEffect(() => { if (resultadoAberto && !resultado) fecharResultado(); }, [resultadoAberto, resultado === null]);
+
+  if (resultadoAberto && resultado) {
+    return (
+      <>
+        <ResultadoDiagnostico {...resultado} perfilId={perfil.id} cfg={cfg} arEstimado={arEstimado ? arExterno : null} continuo />
+        <section class="cartao fechar-servico">
+          <h2 class="cartao-titulo">Antes de fechar o serviço</h2>
+          <p class="nota ajuda">Faltou alguma leitura ou quer conferir de novo? Volte às leituras: tudo que você digitou continua lá.</p>
+          <button type="button" class="botao botao-principal" onClick={fecharResultado}>Medir mais</button>
+        </section>
+      </>
+    );
+  }
 
   return (
     <>
       <section class="cartao foto-entrada">
         <h2 class="cartao-titulo">Ler do manifold digital</h2>
-        <p class="nota">Tire uma foto do visor e o app preenche pressões e temperaturas.</p>
+        <p class="nota ajuda">Tire uma foto do visor e o app preenche pressões e temperaturas.</p>
         <div class="foto-entrada-botoes">
           {botaoFoto('Tirar foto', 'camera', 'botao-principal', true)}
           {botaoFoto('Da galeria', 'galeria', 'botao-secundario', false)}
@@ -157,17 +175,15 @@ export function Diagnostico({ cfg, leituras: c, setLeituras: setC, arExterno, ao
         <ol class="passos">{PASSOS.map((p) => <li>{p}</li>)}</ol>
       </Expansivel>
 
-      {resultado
-        ? <ResultadoDiagnostico {...resultado} perfilId={perfil.id} cfg={cfg} arEstimado={arEstimado ? arExterno : null} />
-        : <p class="nota centro espera">Preencha as quatro leituras do manifold para ver o resultado.</p>}
+      {!resultado && <p class="nota ajuda centro espera">Preencha as quatro leituras do manifold para ver o resultado.</p>}
 
-      <button type="button" class={`barra-resultado ${resultado ? 'completa' : ''}`} onClick={irAoResultado} disabled={!resultado}
+      <button type="button" class={`barra-resultado ${resultado ? 'completa' : ''}`} onClick={abrirResultado} disabled={!resultado}
         aria-label={resultado ? 'Ver o resultado completo' : `Faltam ${faltam} de 4 leituras`}>
         {resultado && fsa ? (
           <>
             <Mostrador rotulo={rotuloSA} valor={fsa.valor} unidade="K" faixa={fsa.faixa} estado={resultado.d.indicadores.sa} />
             <Mostrador rotulo="Sub-resfr." valor={resultado.d.calculos.sr} unidade="K" faixa={perfil.sr} estado={resultado.d.indicadores.sr} />
-            <span class="barra-resultado-seta"><Icone nome="abaixo" /></span>
+            <span class="barra-resultado-seta"><Icone nome="direita" /></span>
           </>
         ) : (
           <span class="barra-resultado-falta">

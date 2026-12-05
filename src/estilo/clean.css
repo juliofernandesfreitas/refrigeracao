@@ -1,0 +1,35 @@
+/* ---------- Tema clean: só o essencial ----------
+   Sem textos de ajuda, sem sombras, painel do topo na cor do fundo e cartões com contorno fino.
+   Avisos de segurança, origem "estimado" dos valores e resultados continuam aparecendo. */
+:root[data-visual="clean"] {
+  --sombra-painel: none;
+  --sombra-topo: none;
+  --raio-cartao: 14px;
+}
+:root[data-visual="clean"][data-theme="light"] {
+  --cor-fundo: #F6F7F9;
+  --cor-superficie-2: #F6F7F9;
+  --cor-painel: #FFFFFF;
+  --cor-painel-texto: #1B2633;
+  --cor-painel-suave: #4A5565;
+  --cor-painel-chip: #F1F4F7;
+  --cor-painel-borda: #C9D1DA;
+  --cor-painel-trilho: #DDE3EA;
+  --cor-painel-ok: #15784A;
+  --cor-painel-atencao: #8A5300;
+  --cor-painel-critico: #B42318;
+  --cor-painel-gps: #1F62C4;
+  --cor-painel-linha: #E3E7EC;
+}
+:root[data-visual="clean"] .cartao,
+:root[data-visual="clean"] .lado,
+:root[data-visual="clean"] .menu-cartao,
+:root[data-visual="clean"] .linha-acao { box-shadow: inset 0 0 0 1px var(--cor-divisoria); }
+:root[data-visual="clean"] .barra-resultado { border: 1px solid var(--cor-painel-linha); border-bottom: 0; }
+:root[data-visual="clean"] .mostrador-grande { background: var(--cor-painel-chip); }
+:root[data-visual="clean"][data-theme="light"] .etiqueta { background: var(--cor-painel-chip); }
+
+/* Menos informação: textos de ajuda e explicações somem (classe "ajuda" marca os que só explicam a tela). */
+:root[data-visual="clean"] :is(.ajuda, .campo-ajuda, .lado-nota, .introducao, .rodape, .linha-auto-sub, .mostrador-legenda),
+:root[data-visual="clean"] .menu-item .menu-item-sub { display: none; }
+:root[data-visual="clean"] .menu-item, :root[data-visual="clean"] .tema-opcao { min-height: 56px; }

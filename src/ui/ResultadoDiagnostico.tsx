@@ -22,9 +22,11 @@ interface Props {
   cfg: Config;
   /** Preenchido quando o ar externo veio da previsão do tempo, e não de medição. */
   arEstimado: ArExterno | null;
+  /** Na tela de resultado, o painel dos mostradores continua o painel azul do topo. */
+  continuo?: boolean;
 }
 
-export function ResultadoDiagnostico({ d, l, perfilId, cfg, arEstimado }: Props) {
+export function ResultadoDiagnostico({ d, l, perfilId, cfg, arEstimado, continuo = false }: Props) {
   const k = d.calculos;
   const perfil = cfg.perfis.find((p) => p.id === perfilId)!;
   const fsa = faixaSA(perfil, k);
@@ -57,7 +59,7 @@ export function ResultadoDiagnostico({ d, l, perfilId, cfg, arEstimado }: Props)
 
   return (
     <div class="resultado" id="resultado">
-      <section class="painel-resultado" aria-label="Superaquecimento e sub-resfriamento">
+      <section class={`painel-resultado${continuo ? ' continuo' : ''}`} aria-label="Superaquecimento e sub-resfriamento">
         <div class="painel-mostradores">
           <Mostrador tamanho="grande" rotulo={rotuloSA} valor={fsa.valor} unidade="K" faixa={fsa.faixa} estado={d.indicadores.sa}
             legenda={fsa.faixa ? `faixa ${faixa(fsa.faixa)}` : undefined} />
@@ -124,7 +126,7 @@ export function ResultadoDiagnostico({ d, l, perfilId, cfg, arEstimado }: Props)
             : 'Ciclo frigorífico: compressor, condensador, filtro secador, expansão e evaporador.'} />
         {principal
           ? <p class="ciclo-legenda"><span class="ciclo-ponto suspeito" aria-hidden="true" /><span><strong>{principal.falha.nome}:</strong> {ciclo.onde}</span></p>
-          : <p class="nota">Linha vermelha: lado de alta. Linha azul: lado de baixa. Nenhuma peça suspeita.</p>}
+          : <p class="nota ajuda">Linha vermelha: lado de alta. Linha azul: lado de baixa. Nenhuma peça suspeita.</p>}
       </Cartao>
 
       {arEstimado && (
