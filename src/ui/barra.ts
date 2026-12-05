@@ -6,9 +6,10 @@
 import { useEffect, useState } from 'preact/hooks';
 import type { NomeIcone } from './comp/Icone';
 
-export type EstiloBarra = 'classica' | 'lampada' | 'bolha' | 'preencher';
+export type EstiloBarra = 'flutuante' | 'classica' | 'lampada' | 'bolha' | 'preencher';
 
 export const ESTILOS_BARRA: readonly { id: EstiloBarra; nome: string; descricao: string }[] = [
+  { id: 'flutuante', nome: 'Flutuante', descricao: 'Barra solta, cada atalho de uma cor e brilho no escolhido' },
   { id: 'lampada', nome: 'Lâmpada', descricao: 'Uma luz desliza e ilumina o atalho escolhido' },
   { id: 'bolha', nome: 'Bolha', descricao: 'O atalho escolhido sobe numa bolinha' },
   { id: 'preencher', nome: 'Preencher', descricao: 'O atalho escolhido se enche de cor' },
@@ -26,15 +27,17 @@ export interface Atalho {
   icone: NomeIcone;
   /** Explicação na lista de escolha. */
   descricao: string;
+  /** Cor do atalho no estilo Flutuante (sem vermelho, que no app é o lado de alta). */
+  cor: string;
 }
 
 export const ATALHOS: readonly Atalho[] = [
-  { id: 'diag', nome: 'Diagnóstico', titulo: 'Diagnóstico', icone: 'diagnostico', descricao: 'Leituras, SA, SR e resultado' },
-  { id: 'pt', nome: 'P×T', titulo: 'Tabela P×T', icone: 'tabela', descricao: 'Pressão e temperatura de saturação' },
-  { id: 'estatica', nome: 'Estática', titulo: 'Pressão estática', icone: 'estatica', descricao: 'Pressão com o sistema parado' },
-  { id: 'linha', nome: 'Linha', titulo: 'SR na entrada da válvula', icone: 'subida', descricao: 'SR perdido na subida da linha de líquido' },
-  { id: 'vet', nome: 'VET', titulo: 'Válvula de expansão (VET)', icone: 'valvula', descricao: 'Teste do bulbo, ajuste e instalação' },
-  { id: 'faixas', nome: 'Faixas', titulo: 'Faixas de referência', icone: 'ajustes', descricao: 'SA, SR, DTD e CTOA de cada sistema' },
+  { id: 'diag', nome: 'Diagnóstico', titulo: 'Diagnóstico', icone: 'diagnostico', descricao: 'Leituras, SA, SR e resultado', cor: '#2F7BF6' },
+  { id: 'pt', nome: 'P×T', titulo: 'Tabela P×T', icone: 'tabela', descricao: 'Pressão e temperatura de saturação', cor: '#0FA67A' },
+  { id: 'estatica', nome: 'Estática', titulo: 'Pressão estática', icone: 'estatica', descricao: 'Pressão com o sistema parado', cor: '#E8930C' },
+  { id: 'linha', nome: 'Linha', titulo: 'SR na entrada da válvula', icone: 'subida', descricao: 'SR perdido na subida da linha de líquido', cor: '#8B5CF6' },
+  { id: 'vet', nome: 'VET', titulo: 'Válvula de expansão (VET)', icone: 'valvula', descricao: 'Teste do bulbo, ajuste e instalação', cor: '#E0479E' },
+  { id: 'faixas', nome: 'Faixas', titulo: 'Faixas de referência', icone: 'ajustes', descricao: 'SA, SR, DTD e CTOA de cada sistema', cor: '#0EA5C6' },
 ];
 
 /** Quantos atalhos cabem antes do "Mais" (5 lugares no total). */
@@ -45,7 +48,10 @@ export interface Barra {
   atalhos: IdAtalho[];
 }
 
-export const BARRA_PADRAO: Barra = { estilo: 'lampada', atalhos: ['diag', 'pt', 'estatica'] };
+/** Cor do "Mais" no estilo Flutuante. */
+export const COR_MAIS = '#64748B';
+
+export const BARRA_PADRAO: Barra = { estilo: 'flutuante', atalhos: ['diag', 'pt', 'estatica'] };
 
 const CHAVE = 'refrigeracao.barra.v1';
 

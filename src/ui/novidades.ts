@@ -19,7 +19,8 @@ export const NOVIDADES: readonly Novidade[] = [
     versao: '0.1.23',
     titulo: 'Barra de atalhos animada',
     itens: [
-      'A barra de baixo ganhou animação. Em Mais > Barra de atalhos dá para escolher o estilo: Lâmpada (uma luz desliza até o atalho), Bolha (o atalho sobe numa bolinha), Preencher (o ícone se enche de cor) ou Simples, sem animação.',
+      'A barra de baixo agora é flutuante: fica solta da borda, cada atalho tem a sua cor e o escolhido acende com um brilho da mesma cor.',
+      'Em Mais > Barra de atalhos dá para trocar o estilo: Flutuante, Lâmpada (uma luz desliza até o atalho), Bolha (o atalho sobe numa bolinha), Preencher (o ícone se enche de cor) ou Simples, sem animação.',
       'Na mesma tela você escolhe quais atalhos ficam na barra (até 4) e a ordem deles: Diagnóstico, P×T, Estática, SR na linha, VET e Faixas.',
       'O Mais fica sempre no fim da barra.',
     ],

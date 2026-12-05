@@ -2,13 +2,13 @@ import { useState } from 'preact/hooks';
 import { SecaoMenu } from '../comp/Menu';
 import { Icone } from '../comp/Icone';
 import { BarraAtalhos, type ItemBarra } from '../comp/BarraAtalhos';
-import { ATALHOS, ESTILOS_BARRA, MAX_ATALHOS, alternarAtalho, atalho, moverAtalho, type Barra } from '../barra';
+import { ATALHOS, COR_MAIS, ESTILOS_BARRA, MAX_ATALHOS, alternarAtalho, atalho, moverAtalho, type Barra } from '../barra';
 
 /** Itens da barra na ordem escolhida, com o "Mais" fixo no fim. */
 export function itensDaBarra(barra: Barra, avisoMais = false): ItemBarra[] {
   return [
-    ...barra.atalhos.map((id) => { const a = atalho(id); return { id: a.id, nome: a.nome, icone: a.icone }; }),
-    { id: 'mais', nome: 'Mais', icone: 'mais', aviso: avisoMais },
+    ...barra.atalhos.map((id) => { const a = atalho(id); return { id: a.id, nome: a.nome, icone: a.icone, cor: a.cor }; }),
+    { id: 'mais', nome: 'Mais', icone: 'mais', cor: COR_MAIS, aviso: avisoMais },
   ];
 }
 

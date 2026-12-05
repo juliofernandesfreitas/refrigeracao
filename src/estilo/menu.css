@@ -117,3 +117,6 @@
 .barra-mini-lampada > span::after { content: ''; position: absolute; left: 10px; top: 2px; width: 16px; height: 13px; background: linear-gradient(rgba(255, 255, 255, 0.35), transparent); clip-path: polygon(20% 0, 80% 0, 100% 100%, 0 100%); }
 .barra-mini-bolha > span::after { content: ''; position: absolute; left: 11px; top: -8px; width: 14px; height: 14px; border-radius: 50%; background: #DCE6F2; box-shadow: 0 0 0 3px #EDF1F5; }
 .barra-mini-preencher > span::after { content: ''; position: absolute; left: 13px; top: 4px; width: 10px; height: 10px; border-radius: 3px; background: #1F62C4; }
+.barra-mini-flutuante > span { left: 6px; right: 6px; bottom: 7px; height: 16px; border-radius: 8px; box-shadow: 0 2px 5px rgba(15, 35, 54, 0.25); }
+.barra-mini-flutuante > span::before { content: ''; position: absolute; left: 17px; top: 5px; width: 16px; height: 6px; background: radial-gradient(circle 3px at 3px 3px, #0FA67A 95%, transparent), radial-gradient(circle 3px at 12px 3px, #E8930C 95%, transparent); }
+.barra-mini-flutuante > span::after { content: ''; position: absolute; left: 3px; top: 3px; width: 10px; height: 10px; border-radius: 4px; background: #2F7BF6; box-shadow: 0 2px 5px rgba(47, 123, 246, 0.7); }

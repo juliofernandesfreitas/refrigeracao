@@ -5,6 +5,8 @@ export interface ItemBarra {
   id: string;
   nome: string;
   icone: NomeIcone;
+  /** Cor própria do atalho (usada no estilo Flutuante). */
+  cor?: string;
   /** Ponto vermelho de "novo" no ícone. */
   aviso?: boolean;
 }
@@ -39,7 +41,7 @@ export function BarraAtalhos({ itens, ativo, estilo, aoTocar, amostra }: Props) 
       )}
       {itens.map((a) => (
         <button type="button" class={ativo === a.id ? 'ativa' : ''} aria-current={ativo === a.id ? 'page' : undefined}
-          onClick={() => aoTocar(a.id)}>
+          style={a.cor ? `--cor-item:${a.cor}` : undefined} onClick={() => aoTocar(a.id)}>
           <span class="nav-icone" key={ativo === a.id ? `${a.id}-on` : a.id}>
             <Icone nome={a.icone} />
             {a.aviso && <span class="nav-ponto" aria-label="Novidade não vista" />}
