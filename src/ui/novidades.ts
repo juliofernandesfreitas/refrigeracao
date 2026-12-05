@@ -15,6 +15,26 @@ export interface Novidade {
 
 export const NOVIDADES: readonly Novidade[] = [
   {
+    id: '2026-12-05 03:30',
+    versao: '0.1.30',
+    titulo: 'Simulador: modelos de equipamento e textos de campo e de cliente (ainda sem tela)',
+    itens: [
+      'Seis equipamentos prontos para o simulador: split inverter, câmara fria de resfriados, túnel de congelamento, chiller de grande porte, transporte/industrial e geladeira doméstica, cada um com compressor, expansão, fluido e acessórios coerentes.',
+      'Explicação de cada peça do circuito, em linguagem de campo (função, onde medir, faixas, sintomas de falha) e em linguagem simples para mostrar ao cliente. Lembra de medir o SC antes do tanque de líquido.',
+      'Textos prontos para os 7 casos de diagnóstico e para o resumo dos estados físicos do gás. Nada muda nas telas por enquanto.',
+    ],
+  },
+  {
+    id: '2026-12-05 02:55',
+    versao: '0.1.29',
+    titulo: 'Base do simulador do ciclo frigorífico (ainda sem tela)',
+    itens: [
+      'Primeira parte do simulador: o app já sabe, a partir das leituras do Diagnóstico, qual destes casos mostrar no desenho do ciclo: normal, falta de gás, filtro secador obstruído, orifício restrito, retorno de líquido, efeito hunting ou condensador sujo.',
+      'Já conhece os 7 tipos de compressor (alternativo, scroll, parafuso, centrífugo, rotativo, linear e palhetas) e a expansão por capilar, orifício fixo, VET com orifício 0X a 06 (equalização interna ou externa) e VEE.',
+      'Nada muda nas telas por enquanto. O desenho animado vem na próxima etapa.',
+    ],
+  },
+  {
     id: '2026-12-05 02:50',
     versao: '0.1.28',
     titulo: 'Duplo Voltar exige o APK novo',

@@ -96,3 +96,23 @@ Código: `src/core/diagnostico.ts`. Fonte: [T]. B = baixo, N = normal, A = alto,
 | Adega úmida | DTD < 5 K (risco de mofo) | [T] |
 | Pressão estática (não condensáveis) | Suspeita se T saturação − T ponto mais frio > 1,7 K | [T] |
 | Flash gas antes da válvula | SR na entrada da válvula ≤ 0 | [F-001] |
+
+## 7. Simulador frigorífico (Etapa 1, só domínio, ainda sem tela)
+
+Fonte: **[J]** = pedido do Júlio em 2026-12-05 (regras de desempate). Código: `src/core/simulador/`. O simulador não tem conta própria: SH, SC, ΔT do filtro e CTOA vêm de `calcular()` e "alto/baixo" vem das faixas da seção 3.
+
+| Ordem | Regra | Cenário | Fonte |
+|---|---|---|---|
+| 1 | SH total < 3 K | Retorno de líquido (crítico no compressor, geada na sucção) | [J], [T] |
+| 2 | Ventilador do condensador parado, ou CTOA acima da faixa | Condensador sujo (alerta secundário de descarga no compressor) | [J] |
+| 3 | SH alto + SC baixo (VET e VEE), ou SH alto (capilar e orifício fixo) | Falta de gás | [J] |
+| 4 | SH alto + SC alto + ΔT do filtro > 2 K | Filtro secador obstruído (geada no filtro, flash gas depois dele) | [J] |
+| 5 | SH alto + SC alto + ΔT do filtro ≤ 2 K (ou não medido) | Orifício / expansão restrita | [J] |
+| 6 | VET com carga do orifício < 70% | Efeito hunting | [J] |
+| 7 | Tudo normal | Ciclo normal | — |
+
+A confirmar com o Júlio: a ordem 1 → 2 → 3 (condensação alta antes do SH alto, porque falta de gás tem a alta baixa); leituras que não caem em nenhuma regra mostram o ciclo normal com aviso; lista de compressores atípicos (scroll semi-hermético, centrífugo hermético, rotativo e linear fora do hermético, palhetas semi-hermético).
+
+## 8. Simulador frigorífico (Etapa 2, textos e presets, ainda sem tela)
+
+Código: `src/core/simulador/model/equipmentPreset.ts` (6 presets) e `src/core/simulador/catalogo/` (33 itens do catálogo, 7 banners, 7 estados físicos). As faixas citadas nos textos reaproveitam as da seção 3 (perfis) e os limites do mapeador (SH < 3 K, ΔT do filtro > 2 K, carga do orifício < 70%). A confirmar com o Júlio: faixas típicas que não vêm dos perfis (parafuso 5 a 10 K de SH, centrífugo 0,5 a 2 K, diferencial dos pressostatos, queda de 1 K na solenoide), fluidos dos presets (R-32, R-404A, R-507A, R-134a, R-600a) e orifícios padrão da VET (03 e 04). Geladeira doméstica ainda não tem perfil de faixas no app; o chiller usa o perfil de VEE.
