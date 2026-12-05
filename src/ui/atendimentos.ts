@@ -1,0 +1,205 @@
+/**
+ * Atendimentos salvos no celular: as leituras de um serviço (Diagnóstico e Estática), o local e o resultado daquela hora.
+ * Também guarda o atendimento em andamento, para as leituras não sumirem quando o app fecha.
+ * Chaves novas; nenhuma chave antiga muda de formato.
+ */
+import { useEffect, useState } from 'preact/hooks';
+import { fluido } from '../core/saturacao';
+import { UNIDADES } from '../core/unidades';
+import { fmt } from './campos';
+import { EXTRAS, OBRIGATORIOS, type Campos, type Contexto } from './leituras';
+
+export const CHAVE_LISTA = 'refrigeracao.atendimentos.v1';
+export const CHAVE_ANDAMENTO = 'refrigeracao.andamento.v1';
+
+export interface Estatica { pressao: string; temperatura: string }
+
+export interface ResumoDiagnostico {
+  sa: number | null;
+  rotuloSA: string;
+  sr: number | null;
+  /** Falha mais provável; null quando está normal ou não deu para apontar. */
+  falha: string | null;
+  normal: boolean;
+}
+
+export interface ResumoEstatica { tSat: number | null; diferenca: number | null; suspeita: boolean }
+
+export interface Atendimento {
+  id: string;
+  criado: string;
+  atualizado: string;
+  local: string;
+  obs: string;
+  contexto: Contexto;
+  /** Exatamente o que foi digitado no Diagnóstico. */
+  leituras: Campos;
+  estatica: Estatica;
+  resumo: ResumoDiagnostico | null;
+  resumoEstatica: ResumoEstatica | null;
+}
+
+/** O que está na tela agora; `atendimentoId` diz qual atendimento salvo está sendo continuado. */
+export interface Andamento {
+  leituras: Campos;
+  estatica: Estatica;
+  atendimentoId: string | null;
+}
+
+export const ESTATICA_VAZIA: Estatica = { pressao: '', temperatura: '' };
+export const ANDAMENTO_VAZIO: Andamento = { leituras: {}, estatica: ESTATICA_VAZIA, atendimentoId: null };
+
+const objeto = (x: unknown): x is Record<string, unknown> => typeof x === 'object' && x !== null && !Array.isArray(x);
+const texto = (x: unknown) => (typeof x === 'string' ? x : '');
+
+function campos(x: unknown): Campos {
+  const c: Campos = {};
+  if (objeto(x)) for (const [k, v] of Object.entries(x)) if (typeof v === 'string') c[k] = v;
+  return c;
+}
+
+function estatica(x: unknown): Estatica {
+  return objeto(x) ? { pressao: texto(x.pressao), temperatura: texto(x.temperatura) } : ESTATICA_VAZIA;
+}
+
+function json(s: string | null): unknown {
+  if (!s) return null;
+  try { return JSON.parse(s); } catch { return null; }
+}
+
+function atendimento(x: unknown): Atendimento | null {
+  if (!objeto(x) || typeof x.id !== 'string' || !x.id || !objeto(x.contexto)) return null;
+  const c = x.contexto;
+  return {
+    id: x.id,
+    criado: texto(x.criado),
+    atualizado: texto(x.atualizado) || texto(x.criado),
+    local: texto(x.local),
+    obs: texto(x.obs),
+    contexto: {
+      fluido: texto(c.fluido), perfil: texto(c.perfil), compressor: texto(c.compressor) as Contexto['compressor'],
+      unidade: (texto(c.unidade) || 'psig') as Contexto['unidade'], altitude: texto(c.altitude),
+    },
+    leituras: campos(x.leituras),
+    estatica: estatica(x.estatica),
+    resumo: objeto(x.resumo) ? (x.resumo as unknown as ResumoDiagnostico) : null,
+    resumoEstatica: objeto(x.resumoEstatica) ? (x.resumoEstatica as unknown as ResumoEstatica) : null,
+  };
+}
+
+const maisNovoPrimeiro = (a: Atendimento, b: Atendimento) => (a.atualizado < b.atualizado ? 1 : a.atualizado > b.atualizado ? -1 : 0);
+
+/** Lê a lista guardada; ignora o que não for um atendimento. */
+export function lerLista(s: string | null): Atendimento[] {
+  const x = json(s);
+  if (!Array.isArray(x)) return [];
+  return x.map(atendimento).filter((a): a is Atendimento => a !== null).sort(maisNovoPrimeiro);
+}
+
+export function lerAndamento(s: string | null): Andamento {
+  const x = json(s);
+  if (!objeto(x)) return ANDAMENTO_VAZIO;
+  return { leituras: campos(x.leituras), estatica: estatica(x.estatica), atendimentoId: typeof x.atendimentoId === 'string' ? x.atendimentoId : null };
+}
+
+export function andamentoVazio(a: Andamento): boolean {
+  return Object.values(a.leituras).every((v) => v === '') && !a.estatica.pressao && !a.estatica.temperatura;
+}
+
+/** Acrescenta ou troca (pelo id) um atendimento; a lista fica do mais novo para o mais antigo. */
+export function guardar(lista: readonly Atendimento[], a: Atendimento): Atendimento[] {
+  return [a, ...lista.filter((x) => x.id !== a.id)].sort(maisNovoPrimeiro);
+}
+
+export function apagar(lista: readonly Atendimento[], id: string): Atendimento[] {
+  return lista.filter((x) => x.id !== id);
+}
+
+/** Junta duas listas (ex.: a cópia de dados vinda de outro celular): no mesmo atendimento, fica a versão mais nova. */
+export function mesclar(atual: readonly Atendimento[], vindos: readonly Atendimento[]): Atendimento[] {
+  const m = new Map(atual.map((a) => [a.id, a]));
+  for (const v of vindos) {
+    const a = m.get(v.id);
+    if (!a || v.atualizado > a.atualizado) m.set(v.id, v);
+  }
+  return [...m.values()].sort(maisNovoPrimeiro);
+}
+
+export function novoId(agora = new Date()): string {
+  return `${agora.getTime().toString(36)}-${Math.random().toString(36).slice(2, 8)}`;
+}
+
+export function dataHora(iso: string): string {
+  const d = new Date(iso);
+  return Number.isNaN(d.getTime()) ? '' : d.toLocaleString('pt-BR', { dateStyle: 'short', timeStyle: 'short' });
+}
+
+function nomeFluido(id: string): string {
+  try { return fluido(id).rotulo; } catch { return id; }
+}
+
+function rotuloUnidade(u: string): string {
+  return UNIDADES.find((x) => x.id === u)?.rotulo ?? u;
+}
+
+/** Quantas leituras foram preenchidas (Diagnóstico + Estática). */
+export function contarLeituras(a: Pick<Atendimento, 'leituras' | 'estatica'>): number {
+  return Object.values(a.leituras).filter((v) => v !== '').length + (a.estatica.pressao ? 1 : 0) + (a.estatica.temperatura ? 1 : 0);
+}
+
+/** Texto para mandar por WhatsApp ou guardar numa nota. `nomeSistema` é o nome do tipo de sistema (perfil). */
+export function textoDoAtendimento(a: Atendimento, nomeSistema: string): string {
+  const uni = rotuloUnidade(a.contexto.unidade);
+  const linhas: string[] = [];
+  linhas.push(`*Atendimento${a.local ? `: ${a.local}` : ''}*`);
+  linhas.push(dataHora(a.atualizado || a.criado));
+  linhas.push(`${nomeFluido(a.contexto.fluido)} · ${nomeSistema} · altitude ${a.contexto.altitude || '0'} m`);
+  if (a.resumo) {
+    linhas.push('', '*Resultado*');
+    linhas.push(`${a.resumo.rotuloSA}: ${fmt(a.resumo.sa)} K`);
+    linhas.push(`Sub-resfriamento: ${fmt(a.resumo.sr)} K`);
+    linhas.push(a.resumo.normal ? 'Tudo dentro das faixas' : `Falha provável: ${a.resumo.falha ?? 'não deu para apontar'}`);
+  }
+  const lidas = [
+    ...OBRIGATORIOS.map((o) => ({ k: o.k, rotulo: o.rotulo, unidade: o.tipo === 'p' ? uni : '°C' })),
+    ...EXTRAS,
+  ].filter((e) => (a.leituras[e.k] ?? '') !== '');
+  if (lidas.length > 0) {
+    linhas.push('', '*Leituras*');
+    for (const e of lidas) linhas.push(`${e.rotulo}: ${a.leituras[e.k]} ${e.unidade}`);
+  }
+  if (a.estatica.pressao || a.estatica.temperatura) {
+    linhas.push('', '*Pressão estática*');
+    if (a.estatica.pressao) linhas.push(`Pressão parada: ${a.estatica.pressao} ${uni}`);
+    if (a.estatica.temperatura) linhas.push(`Ponto mais frio: ${a.estatica.temperatura} °C`);
+    const r = a.resumoEstatica;
+    if (r && r.diferenca !== null) {
+      linhas.push(`Saturação ${fmt(r.tSat)} °C, diferença ${fmt(r.diferenca)} K${r.suspeita ? ' (suspeita de não condensáveis ou fluido errado)' : ''}`);
+    }
+  }
+  if (a.obs.trim()) linhas.push('', '*Observação*', a.obs.trim());
+  return linhas.join('\n');
+}
+
+/* ---------- Guardar no celular ---------- */
+
+function ler(chave: string): string | null {
+  try { return localStorage.getItem(chave); } catch { return null; }
+}
+function gravar(chave: string, valor: string) {
+  try { localStorage.setItem(chave, valor); } catch { /* sem armazenamento: vale só até fechar */ }
+}
+
+/** O que está na tela agora (leituras do Diagnóstico e da Estática); continua depois de fechar o app. */
+export function useAndamento(): [Andamento, (f: (a: Andamento) => Andamento) => void] {
+  const [a, setA] = useState<Andamento>(() => lerAndamento(ler(CHAVE_ANDAMENTO)));
+  useEffect(() => { gravar(CHAVE_ANDAMENTO, JSON.stringify(a)); }, [a]);
+  return [a, setA];
+}
+
+export function useListaAtendimentos(): [Atendimento[], (f: (l: Atendimento[]) => Atendimento[]) => void] {
+  const [l, setL] = useState<Atendimento[]>(() => lerLista(ler(CHAVE_LISTA)));
+  const [mudou, setMudou] = useState(false);
+  useEffect(() => { if (mudou) gravar(CHAVE_LISTA, JSON.stringify(l)); }, [l]);
+  return [l, (f) => { setMudou(true); setL(f); }];
+}

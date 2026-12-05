@@ -29,6 +29,14 @@ import { useCabecalho } from './cabecalho';
 import { useSaidaSegura } from './saida';
 import { ItensCabecalho } from './comp/ItensCabecalho';
 import { AvisoSaida, ConfirmaSaida } from './comp/ConfirmaSaida';
+import {
+  ANDAMENTO_VAZIO, ESTATICA_VAZIA, andamentoVazio, apagar, guardar, novoId, useAndamento, useListaAtendimentos, type Atendimento,
+} from './atendimentos';
+import { calcularResultado, resumoDoResultado, type Campos } from './leituras';
+import { AvisoContinuando, CartaoSalvar, FolhaSalvar } from './SalvarAtendimento';
+import { Atendimentos } from './mais/Atendimentos';
+import { testePressaoEstatica } from '../core/diagnostico';
+import { fmt, lerNumero } from './campos';
 
 /** Navegação principal: os atalhos que o usuário escolheu (Mais › Barra de atalhos) e o menu Mais, fixo no fim. */
 type Aba = IdAtalho | 'mais';
@@ -53,7 +61,13 @@ export function App() {
   const [folha, setFolha] = useState(false);
   const [folhaCabecalho, setFolhaCabecalho] = useState(false);
   const [cab, setCab] = useCabecalho();
-  const [leituras, setLeituras] = useState<Record<string, string>>({});
+  // Leituras do Diagnóstico e da Estática: ficam guardadas no celular mesmo se o app fechar.
+  const [andamento, setAndamento] = useAndamento();
+  const [atendimentos, setAtendimentos] = useListaAtendimentos();
+  const [folhaSalvar, setFolhaSalvar] = useState(false);
+  const leituras = andamento.leituras;
+  const setLeituras = (f: (x: Campos) => Campos) => setAndamento((a) => ({ ...a, leituras: f(a.leituras) }));
+  const atual = atendimentos.find((a) => a.id === andamento.atendimentoId);
   const [resultadoAberto, setResultadoAberto] = useState(false);
   const [sub, setSub] = useState<Subtela | null>(null);
   const [tema, setTema] = useTema();
@@ -126,6 +140,46 @@ export function App() {
   const perfil = cfg.perfis.find((p) => p.id === cfg.perfil) ?? cfg.perfis[0];
   const uni = UNIDADES.find((u) => u.id === cfg.unidade)!.rotulo;
   const temLeitura = Object.values(leituras).some((v) => v !== '');
+  const temEstatica = !!(andamento.estatica.pressao || andamento.estatica.temperatura);
+
+  /** Guarda o que está na tela como atendimento (novo, ou por cima do que está sendo continuado). */
+  const salvarAtendimento = ({ local, obs, novo }: { local: string; obs: string; novo: boolean }) => {
+    const agora = new Date().toISOString();
+    // O ar externo da previsão do tempo entra no resultado; fica guardado como leitura para a conta bater ao reabrir.
+    const auto: Campos = arExterno && !leituras.tArCondensador ? { tArCondensador: fmt(arExterno.valor) } : {};
+    const r = calcularResultado(cfg, perfil, leituras, auto);
+    const pe = lerNumero(andamento.estatica.pressao), te = lerNumero(andamento.estatica.temperatura);
+    const base = novo ? undefined : atual;
+    const a: Atendimento = {
+      id: base?.id ?? novoId(),
+      criado: base?.criado ?? agora,
+      atualizado: agora,
+      local, obs,
+      contexto: { fluido: cfg.fluido, perfil: cfg.perfil, compressor: cfg.compressor, unidade: cfg.unidade, altitude: cfg.altitude },
+      leituras: r ? { ...leituras, ...auto } : { ...leituras },
+      estatica: andamento.estatica,
+      resumo: r ? resumoDoResultado(perfil, r) : null,
+      resumoEstatica: pe !== undefined && te !== undefined
+        ? testePressaoEstatica(cfg.fluido, pe, cfg.unidade, lerNumero(cfg.altitude) ?? 0, te) : null,
+    };
+    setAtendimentos((l) => guardar(l, a));
+    setAndamento((x) => ({ ...x, leituras: a.leituras, atendimentoId: a.id }));
+    setFolhaSalvar(false);
+  };
+
+  /** Abre um atendimento salvo para continuar: leituras de volta e o mesmo equipamento. */
+  const continuarAtendimento = (a: Atendimento) => {
+    setAndamento(() => ({ leituras: a.leituras, estatica: a.estatica, atendimentoId: a.id }));
+    const m: Partial<typeof cfg> = { fluido: a.contexto.fluido, unidade: a.contexto.unidade, altitude: a.contexto.altitude };
+    if (cfg.perfis.some((p) => p.id === a.contexto.perfil)) m.perfil = a.contexto.perfil;
+    if (a.contexto.compressor) m.compressor = a.contexto.compressor;
+    set(m);
+    fecharSub();
+    setAba('diag');
+  };
+  const telaOcupada = (id: string) => !andamentoVazio(andamento) && andamento.atendimentoId !== id;
+  const aviso = atual ? <AvisoContinuando atual={atual} aoNovo={() => setAndamento(() => ANDAMENTO_VAZIO)} /> : null;
+  const cartaoSalvar = <CartaoSalvar atual={atual} aoAbrir={() => setFolhaSalvar(true)} />;
   // Indicadores escolhidos em "Ajustar cabeçalho"; o Sistema só existe no Diagnóstico.
   const camposContexto = [
     { id: 'fluido', rotulo: 'Fluido', valor: fluido(cfg.fluido).rotulo, forte: true },
@@ -146,8 +200,11 @@ export function App() {
         <div class="painel-linha">
           <h1>{titulo}</h1>
           <div class="painel-acoes">
-            {aba === 'diag' && temLeitura && (
-              <button type="button" class="botao-painel" onClick={() => setLeituras({})}>Limpar</button>
+            {aba === 'diag' && (temLeitura || atual) && (
+              <button type="button" class="botao-painel" onClick={() => setAndamento((a) => ({ ...a, leituras: {}, atendimentoId: temEstatica ? a.atendimentoId : null }))}>Limpar</button>
+            )}
+            {aba === 'estatica' && temEstatica && (
+              <button type="button" class="botao-painel" onClick={() => setAndamento((a) => ({ ...a, estatica: ESTATICA_VAZIA }))}>Limpar</button>
             )}
             {comContexto && (
               <button type="button" class="botao-info claro" aria-label="Ajustar o que o cabeçalho mostra" onClick={() => setFolhaCabecalho(true)}>
@@ -183,15 +240,17 @@ export function App() {
       <main class={`tela tela-${aba}${naSub ? ` subtela subtela-${sub}` : abaSubtela ? ` subtela subtela-${aba}` : ''}`}>
         <AvisoAtualizacao />
         {aba === 'diag' && <Diagnostico cfg={cfg} leituras={leituras} setLeituras={setLeituras} arExterno={arExterno} aoTrocarFluido={(id) => set({ fluido: id })}
-          resultadoAberto={resultadoAberto} abrirResultado={abrirResultado} fecharResultado={fecharResultado} />}
+          resultadoAberto={resultadoAberto} abrirResultado={abrirResultado} fecharResultado={fecharResultado} topo={aviso} fimResultado={cartaoSalvar} />}
         {aba === 'pt' && <TabelaPT cfg={cfg} set={set} />}
-        {aba === 'estatica' && <PressaoEstatica cfg={cfg} set={set} />}
+        {aba === 'estatica' && <PressaoEstatica cfg={cfg} valor={andamento.estatica} onValor={(estatica) => setAndamento((a) => ({ ...a, estatica }))}
+          topo={aviso} fim={cartaoSalvar} />}
         {aba === 'linha' && <LinhaLiquido cfg={cfg} leituras={leituras} />}
         {aba === 'vet' && <AjudaVet />}
         {aba === 'faixas' && <Faixas cfg={cfg} set={set} />}
         {aba === 'mais' && !naSub && (
           <Mais barra={barra} cfg={cfg} set={set} prefs={prefs} setPrefs={setPrefs} arExterno={arExterno} tema={tema} setTema={setTema}
-            cab={cab} setCab={setCab} novidadeNova={novidadeNova} abrir={abrirSub} abrirEquipamento={() => setFolha(true)} />
+            cab={cab} setCab={setCab} novidadeNova={novidadeNova} abrir={abrirSub} abrirEquipamento={() => setFolha(true)}
+            qtdAtendimentos={atendimentos.length} />
         )}
         {naSub && sub === 'versoes' && <HistoricoVersoes />}
         {naSub && sub === 'faixas' && <Faixas cfg={cfg} set={set} />}
@@ -201,6 +260,13 @@ export function App() {
         {naSub && sub === 'linha' && <LinhaLiquido cfg={cfg} leituras={leituras} />}
         {naSub && sub === 'vet' && <AjudaVet />}
         {naSub && sub === 'barra' && <EscolhaBarra barra={barra} setBarra={setBarra} />}
+        {naSub && sub === 'atendimentos' && (
+          <Atendimentos lista={atendimentos} cfg={cfg} telaOcupada={telaOcupada} aoContinuar={continuarAtendimento}
+            aoApagar={(id) => {
+              setAtendimentos((l) => apagar(l, id));
+              if (andamento.atendimentoId === id) setAndamento((a) => ({ ...a, atendimentoId: null }));
+            }} />
+        )}
       </main>
 
       <BarraAtalhos itens={itensDaBarra(barra, novidadeNova)} ativo={aba} estilo={barra.estilo}
@@ -218,6 +284,8 @@ export function App() {
         <p class="nota">O título da tela sempre fica. Para trocar fluido, unidade ou altitude sem os campos, use o botão abaixo.</p>
         <button type="button" class="botao botao-pilula" onClick={() => { setFolhaCabecalho(false); setFolha(true); }}>Equipamento e local</button>
       </Folha>
+
+      <FolhaSalvar aberta={folhaSalvar} aoFechar={() => setFolhaSalvar(false)} atual={atual} aoSalvar={salvarAtendimento} />
 
       <Folha aberta={folha} titulo="Equipamento e local" aoFechar={() => setFolha(false)}>
         <Sistema cfg={cfg} set={set} prefs={prefs} setPrefs={setPrefs} arExterno={arExterno} />

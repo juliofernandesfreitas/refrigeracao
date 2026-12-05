@@ -27,6 +27,8 @@ const CAMINHOS = {
   alfineteLivre: <><path d="M2 2l20 20" /><path d="M12 17v5" /><path d="M9 9v1.76a2 2 0 0 1-1.11 1.79l-1.78.9A2 2 0 0 0 5 15.24V16a1 1 0 0 0 1 1h11" /><path d="M15 9.34V7a1 1 0 0 1 1-1 2 2 0 0 0 0-4H7.89" /></>,
   fechar: <path d="M6 6l12 12M18 6L6 18" />,
   adicionar: <path d="M12 5v14M5 12h14" />,
+  prancheta: <><rect x="5" y="4" width="14" height="17" rx="2" /><path d="M9 4V3h6v1" /><path d="M9 10h6M9 14h6M9 18h3" /></>,
+  enviar: <><path d="M21 3L10 14" /><path d="M21 3l-7 18-4-7-7-4z" /></>,
   limpar: <><path d="M4 7h16" /><path d="M10 11v6M14 11v6" /><path d="M6 7l1 13h10l1-13" /><path d="M9 7V4h6v3" /></>,
 };
 

@@ -1,0 +1,120 @@
+import { useState } from 'preact/hooks';
+import { fluido } from '../../core/saturacao';
+import type { Config } from '../config';
+import { fmt } from '../campos';
+import { Folha } from '../comp/Folha';
+import { Icone } from '../comp/Icone';
+import { contarLeituras, dataHora, textoDoAtendimento, type Atendimento } from '../atendimentos';
+
+interface Props {
+  lista: Atendimento[];
+  cfg: Config;
+  /** O que está na tela agora tem leituras que ainda não foram salvas neste atendimento. */
+  telaOcupada: (id: string) => boolean;
+  aoContinuar: (a: Atendimento) => void;
+  aoApagar: (id: string) => void;
+}
+
+function nomeFluido(id: string) {
+  try { return fluido(id).rotulo; } catch { return id; }
+}
+
+async function copiar(texto: string): Promise<string> {
+  try {
+    await navigator.clipboard.writeText(texto);
+    return 'Texto copiado. Cole numa conversa ou nota.';
+  } catch {
+    return 'Não deu para copiar neste celular.';
+  }
+}
+
+/** Mais › Atendimentos salvos: lista do mais novo para o mais antigo; tocar abre a ficha. */
+export function Atendimentos({ lista, cfg, telaOcupada, aoContinuar, aoApagar }: Props) {
+  const [abertoId, setAbertoId] = useState<string | null>(null);
+  const [confirmarTroca, setConfirmarTroca] = useState(false);
+  const [confirmarApagar, setConfirmarApagar] = useState(false);
+  const [msg, setMsg] = useState('');
+  const aberto = lista.find((a) => a.id === abertoId);
+  const nomeSistema = (id: string) => cfg.perfis.find((p) => p.id === id)?.nome ?? id;
+  const abrir = (id: string | null) => { setAbertoId(id); setConfirmarTroca(false); setConfirmarApagar(false); setMsg(''); };
+
+  if (lista.length === 0) {
+    return (
+      <section class="cartao">
+        <h2 class="cartao-titulo">Nenhum atendimento salvo</h2>
+        <p class="nota">No fim do Resultado do Diagnóstico, ou na tela Estática, toque em <strong>Salvar atendimento</strong>. Ele aparece aqui para abrir de novo, continuar ou enviar.</p>
+      </section>
+    );
+  }
+
+  const texto = aberto ? textoDoAtendimento(aberto, nomeSistema(aberto.contexto.perfil)) : '';
+  const compartilhar = typeof navigator.share === 'function';
+
+  return (
+    <>
+      <p class="introducao">{lista.length === 1 ? '1 atendimento salvo neste celular.' : `${lista.length} atendimentos salvos neste celular.`}</p>
+      <div class="atendimentos">
+        {lista.map((a) => (
+          <button type="button" class="atendimento" onClick={() => abrir(a.id)}>
+            <span class="atendimento-topo">
+              <strong>{a.local || 'Sem local'}</strong>
+              <small>{dataHora(a.atualizado)}</small>
+            </span>
+            <span class="atendimento-sub">{nomeFluido(a.contexto.fluido)} · {nomeSistema(a.contexto.perfil)} · {contarLeituras(a)} leituras</span>
+            {a.resumo && (
+              <span class={`atendimento-resultado ${a.resumo.normal ? 'ok' : 'falha'}`}>
+                SA {fmt(a.resumo.sa)} K · SR {fmt(a.resumo.sr)} K · {a.resumo.normal ? 'dentro das faixas' : a.resumo.falha ?? 'fora das faixas'}
+              </span>
+            )}
+            {!a.resumo && a.resumoEstatica && <span class="atendimento-resultado">Só pressão estática</span>}
+          </button>
+        ))}
+      </div>
+
+      <Folha aberta={!!aberto} titulo={aberto?.local || 'Atendimento'} aoFechar={() => abrir(null)} rotuloFechar="Fechar">
+        {aberto && (
+          <>
+            <pre class="atendimento-texto">{texto.replace(/\*/g, '')}</pre>
+            {confirmarTroca ? (
+              <div class="dados-confirmar">
+                <p>As leituras que estão na tela agora ainda não foram salvas e serão trocadas por este atendimento.</p>
+                <div class="dados-acoes">
+                  <button type="button" class="botao botao-principal" onClick={() => aoContinuar(aberto)}>Trocar e continuar</button>
+                  <button type="button" class="botao botao-secundario" onClick={() => setConfirmarTroca(false)}>Cancelar</button>
+                </div>
+              </div>
+            ) : (
+              <button type="button" class="botao botao-principal largura-toda"
+                onClick={() => (telaOcupada(aberto.id) ? setConfirmarTroca(true) : aoContinuar(aberto))}>
+                <Icone nome="diagnostico" />Continuar este atendimento
+              </button>
+            )}
+            <p class="nota ajuda">Volta as leituras para o Diagnóstico e a Estática, com o fluido, o sistema, a unidade e a altitude deste atendimento.</p>
+            <div class="dados-acoes">
+              <a class="botao botao-secundario" href={`https://wa.me/?text=${encodeURIComponent(texto)}`} target="_blank" rel="noopener">
+                <Icone nome="enviar" />WhatsApp
+              </a>
+              {compartilhar && (
+                <button type="button" class="botao botao-secundario"
+                  onClick={() => navigator.share({ title: 'Atendimento', text: texto }).catch(() => undefined)}>Compartilhar</button>
+              )}
+              <button type="button" class="botao botao-secundario" onClick={async () => setMsg(await copiar(texto))}>Copiar texto</button>
+            </div>
+            {msg && <p class="nota dados-msg" role="status">{msg}</p>}
+            <div class="atendimento-apagar">
+              {confirmarApagar ? (
+                <>
+                  <span>Apagar este atendimento do celular?</span>
+                  <button type="button" class="botao botao-perigo" onClick={() => { aoApagar(aberto.id); abrir(null); }}>Apagar</button>
+                  <button type="button" class="botao botao-secundario" onClick={() => setConfirmarApagar(false)}>Não</button>
+                </>
+              ) : (
+                <button type="button" class="botao botao-texto perigo" onClick={() => setConfirmarApagar(true)}><Icone nome="limpar" tamanho={18} />Apagar atendimento</button>
+              )}
+            </div>
+          </>
+        )}
+      </Folha>
+    </>
+  );
+}

@@ -15,6 +15,17 @@ export interface Novidade {
 
 export const NOVIDADES: readonly Novidade[] = [
   {
+    id: '2026-12-05 12:45',
+    versao: '0.1.33',
+    titulo: 'Salvar atendimentos e continuar depois',
+    itens: [
+      'As leituras do Diagnóstico e da Estática ficam guardadas mesmo se o app fechar. O botão Limpar apaga quando você quiser começar outro.',
+      'No fim do Resultado e na Estática há o botão Salvar atendimento: põe o local ou cliente e uma observação, e o app guarda data, fluido, sistema, altitude, todas as leituras e o resultado daquela hora.',
+      'Em Mais › Atendimentos salvos fica a lista, do mais novo para o mais antigo. Tocando num deles você pode continuar o atendimento (as leituras voltam e o equipamento também), enviar pelo WhatsApp, copiar o texto ou apagar.',
+      'A cópia de dados (Mais › Dados e exportação) leva os atendimentos. Restaurar no outro celular junta com os que já estão lá, sem apagar nenhum.',
+    ],
+  },
+  {
     id: '2026-12-05 12:15',
     versao: '0.1.32',
     titulo: 'Contorno verde e amarelo nas caixas',
