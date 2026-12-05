@@ -18,6 +18,8 @@ export const SUBTELAS = {
   atualizacoes: 'Atualizações',
   dados: 'Dados e exportação',
   sobre: 'Sobre o app',
+  linha: 'SR na entrada da válvula',
+  vet: 'Válvula de expansão (VET)',
 } as const;
 
 export type Subtela = keyof typeof SUBTELAS;
@@ -58,6 +60,11 @@ export function Mais({ cfg, set, prefs, setPrefs, arExterno, tema, setTema, novi
         <ItemMenu icone="local" titulo="Equipamento padrão" sub={`${fluido(cfg.fluido).rotulo}, ${perfil.nome.toLowerCase()}`} aoTocar={abrirEquipamento} />
         <ItemMenu icone="ajustes" titulo={SUBTELAS.faixas} sub="SA, SR, DTD e CTOA de cada sistema" aoTocar={() => abrir('faixas')} />
         <ItemMenu icone="atualizar" titulo={SUBTELAS.atualizacoes} sub={atualizacao.automatica ? 'Atualiza sozinho' : 'Só quando você mandar'} aoTocar={() => abrir('atualizacoes')} />
+      </SecaoMenu>
+
+      <SecaoMenu titulo="Consulta" id="mais-consulta">
+        <ItemMenu icone="subida" titulo={SUBTELAS.linha} sub="SR perdido na subida da linha de líquido" aoTocar={() => abrir('linha')} />
+        <ItemMenu icone="valvula" titulo={SUBTELAS.vet} sub="Teste do bulbo, ajuste e instalação" aoTocar={() => abrir('vet')} />
       </SecaoMenu>
 
       <SecaoMenu titulo="App" id="mais-app">

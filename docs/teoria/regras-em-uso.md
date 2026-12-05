@@ -1,0 +1,94 @@
+# Regras em uso no app (versão 0.1.x)
+
+Tudo o que o app calcula hoje, com a fonte e o lugar no código. Use esta lista para conferir: se algum número estiver errado para o seu campo, mande a correção. **Nada aqui muda sem aprovação do Júlio.**
+
+Fontes: **[F-001]** = ficha de dispositivos de expansão (aprovada em 2026-12-04); **[T]** = PDF "Termodinâmica e Diagnóstico em Refrigeração" (especificação aprovada em 2026-12-04); **[CP]** = CoolProp; **[F]** = fabricante (Bitzer, Danfoss, Copeland), via [T].
+
+## 1. Pressão e saturação
+
+| Regra | Valor | Fonte | Código |
+|---|---|---|---|
+| Tabela P×T | CoolProp, −50 a 70 °C, bolha e orvalho, 26 fluidos | [CP] | `tools/gerar_tabelas.py`, `src/data/saturacao.json` |
+| Conferência da tabela | Diferença < 0,35 K contra a tabela em bar(g) do material | [T] | `tests/saturacao.test.ts` |
+| Pressão atmosférica pela altitude | P = 101,325 × (1 − 2,25577·10⁻⁵ × h)^5,25588 kPa | atmosfera padrão | `src/core/unidades.ts` |
+| Manômetro (analógico e digital) | Absoluta = leitura + atmosfera local | [T] | `src/core/unidades.ts` |
+| Evaporação | Orvalho na pressão de baixa | [T] | `src/core/diagnostico.ts` |
+| SA de descarga | Usa orvalho na pressão de alta | [T] | idem |
+| SR | Usa bolha na pressão de alta | [T] | idem |
+| CTOA em mistura | Média entre bolha e orvalho na alta | [T] | idem |
+
+Fora da tabela: R-438A (CoolProp sem dados) e CO₂ transcrítico.
+
+## 2. Grandezas calculadas
+
+| Grandeza | Fórmula |
+|---|---|
+| SA total | T sucção no compressor − T evaporação |
+| SA do evaporador | T saída do evaporador − T evaporação |
+| SR | T condensação (bolha) − T linha de líquido |
+| CTOA | T condensação − T ar de entrada do condensador |
+| Approach | T linha de líquido − T ar de entrada do condensador |
+| SA de descarga | T descarga − T condensação (orvalho) |
+| DTD | T ar de retorno (ou câmara) − T evaporação |
+| ΔT do ar | T retorno − T insuflamento |
+| Queda no filtro | T entrada − T saída do filtro secador |
+| SA alvo (capilar) | (3 × TBU retorno − TBS externo − 8,89) / 2; não usa se < 2,8 K (e avisa) |
+| SR na entrada da válvula | SR medido − [T bolha(P alta) − T bolha(P alta − ρ·g·Δz − perdas)], com ρ do líquido saturado (CoolProp). Mais › SR na entrada da válvula [F-001] |
+
+## 3. Faixas por tipo de sistema (K, todas editáveis no app)
+
+Código: `src/core/perfis.ts`. Fonte: [T].
+
+| Perfil | SA evap | SA total | SR | DTD | CTOA | ΔT ar |
+|---|---|---|---|---|---|---|
+| AC capilar/orifício | — | 5–12 | 3–8 | 16,6–22,2 | 8,3–16,7 | 9,4–11,7 |
+| AC com VET | 5–7 | 8–17 | 3–8 | 16,6–22,2 | 8,3–16,7 | 9,4–11,7 |
+| Inverter / multi / VRF | 3–6 | 5–30 | 3–8 | 16,6–22,2 | 8,3–12,2 | 9,4–11,7 |
+| Refrig. média (−18 a 0 °C) | 3–6 | 8–17 | 0–3 | 3,9–7,3 | 8,3–11,1 | — |
+| Refrig. baixa (< −18 °C) | 1–3 | 8–17 | 0–3 | 3,9–7,3 | 5,6–8,3 | — |
+| Adega (12 a 14 °C) | 4–7 | 8–17 | 3–8 | 8–11 ⚠ | 8,3–11,1 | — |
+
+Regras de escolha da faixa de SA: em capilar com TBU e TBS medidos, usa SA alvo ± 3 K (⚠ a confirmar); em válvula, usa SA do evaporador se medido, senão SA total.
+
+## 4. Como o app lê cada indicador
+
+| Indicador | Regra |
+|---|---|
+| Pressão de baixa | Pelo DTD: DTD alto = baixa baixa; DTD baixo = baixa alta |
+| Pressão de alta | Pelo CTOA |
+| Corrente | < 60% da nominal = baixa; > 100% = alta |
+| Causas mostradas | Até 3, só com pontuação ≥ 40% na matriz de falhas |
+
+## 5. Matriz de falhas
+
+Código: `src/core/diagnostico.ts`. Fonte: [T]. B = baixo, N = normal, A = alto, "BN"/"NA" = aceita os dois.
+
+| Falha | P baixa | P alta | SA | SR | Corrente | ΔT ar |
+|---|---|---|---|---|---|---|
+| Falta de fluido | B | B | A | B | BN | BN |
+| Excesso de fluido | NA | A | B (capilar) / BN | A | NA | BN |
+| Restrição na linha de líquido | B | BN | A | A | BN | BN |
+| Pouco ar no evaporador | B | BN | B (capilar) / BN | BN | BN | A |
+| Pouco ar no condensador | NA | A | NA (capilar) / N | — | A | BN |
+| Não condensáveis | NA | A | N | A | NA | BN |
+| VET fechada / bulbo sem carga (só válvula) | B | BN [F-001] | A | NA | B | B |
+| VET aberta / bulbo solto (só válvula) | A | BN | B | BN | NA | BN |
+| Compressor ineficiente | A | B | NA | — | B | B |
+| Carga térmica alta | A | A | A | N | A | — |
+
+## 6. Alertas
+
+| Alerta | Limite | Fonte |
+|---|---|---|
+| Fora da janela de carga (capilar) | SA alvo < 2,8 K: não adicionar fluido | [F-001] |
+| Retorno de líquido | SA total < 3 K (crítico) | [T] |
+| Motor esfria pouco | SA total > 30 K | [T] |
+| Descarga alta | > 107 °C hermético de refrigeração (104 °C com R-448A/R-449A); > 130 °C alternativo/scroll Danfoss; > 135 °C scroll Copeland | [F] |
+| Óleo diluído | SA de descarga < 30 K (R-744, R-407A/C/F, R-410A, R-22, R-717) ou < 20 K (demais) | [F] Bitzer |
+| Problema sério no lado de alta | CTOA > 19 K | [T] |
+| Restrição no filtro | Queda > 2 K | [T] |
+| Inverter | Medir em frequência fixa (modo teste ~20 min) | [T] |
+| Com reservatório | Não carregar pelo SR; bolha no visor não prova falta | [T] |
+| Adega úmida | DTD < 5 K (risco de mofo) | [T] |
+| Pressão estática (não condensáveis) | Suspeita se T saturação − T ponto mais frio > 1,7 K | [T] |
+| Flash gas antes da válvula | SR na entrada da válvula ≤ 0 | [F-001] |
