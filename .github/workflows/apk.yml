@@ -52,27 +52,30 @@ jobs:
           set -o pipefail
           npm run android 2>&1 | tee -a "$RUNNER_TEMP/montagem.log"
 
-      # Publica os arquivos prontos do app (versao.json e o .zip) num repositório público SÓ de atualizações, de onde o app baixa.
-      # Precisa do segredo ATUALIZACOES_TOKEN (senha de acesso com escrita só nesse repositório). Sem ele, o passo é pulado.
+      # Publica os arquivos prontos do app (versao.json e o .zip) no ramo "atualizacoes" deste mesmo repositório, de onde o app baixa.
+      # Só funciona com o repositório público (o app lê pelo raw.githubusercontent.com, sem senha). Se o push falhar, o APK sai mesmo assim.
       - name: Publica a atualização no GitHub
         if: github.ref_name == 'main'
         continue-on-error: true
         env:
-          ATUALIZACOES_TOKEN: ${{ secrets.ATUALIZACOES_TOKEN }}
+          GH_TOKEN: ${{ github.token }}
         run: |
-          if [ -z "$ATUALIZACOES_TOKEN" ]; then echo "Sem ATUALIZACOES_TOKEN: pulando."; exit 0; fi
-          git clone --depth 1 "https://x-access-token:${ATUALIZACOES_TOKEN}@github.com/juliofernandesfreitas/refrigeracao-atualizacoes.git" "$RUNNER_TEMP/atualizacoes"
-          cd "$RUNNER_TEMP/atualizacoes"
+          D="$RUNNER_TEMP/atualizacoes"
+          URL="https://x-access-token:${GH_TOKEN}@github.com/${GITHUB_REPOSITORY}.git"
+          git clone -q --branch atualizacoes --single-branch "$URL" "$D" 2>/dev/null || {
+            git init -q "$D"; git -C "$D" remote add origin "$URL"; git -C "$D" checkout -q -b atualizacoes
+          }
+          cd "$D"
           mkdir -p atualizacao
-          # mantém só os 3 pacotes mais recentes, para o repositório não crescer
+          # mantém só os 3 pacotes mais recentes, para o ramo não crescer
           ls -1 atualizacao/*.zip 2>/dev/null | sort -V | head -n -2 | xargs -r rm -f
           cp "$GITHUB_WORKSPACE"/dist/atualizacao/*.zip atualizacao/
           cp "$GITHUB_WORKSPACE/dist/versao.json" versao.json
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
           git add -A
-          git commit -q -m "Atualização ${{ github.sha }}" || { echo "Nada novo."; exit 0; }
-          git push origin HEAD:main
+          git commit -q -m "Atualização ${GITHUB_SHA}" || { echo "Nada novo."; exit 0; }
+          git push origin HEAD:atualizacoes
 
       - name: Monta o APK
         working-directory: android

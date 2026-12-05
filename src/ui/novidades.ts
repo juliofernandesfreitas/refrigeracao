@@ -15,11 +15,30 @@ export interface Novidade {
 
 export const NOVIDADES: readonly Novidade[] = [
   {
-    id: '2026-12-05 13:10',
-    versao: '0.1.35',
+    id: '2026-12-05 19:30',
+    versao: '0.1.37',
     titulo: 'Atualizações pelo GitHub',
     itens: [
-      'O app agora também baixa as versões novas de um repositório do GitHub, que não tem limite de publicações. Os outros endereços continuam como reserva.',
+      'O app agora também baixa as versões novas direto do GitHub, que não tem limite de publicações. Os outros endereços continuam como reserva.',
+    ],
+  },
+  {
+    id: '2026-12-05 17:50',
+    versao: '0.1.36',
+    titulo: 'Foto do manifold não sai mais cortada',
+    itens: [
+      'Depois de preencher uma vez, a segunda foto ou print abria a folha mais larga que a tela: o botão Fechar, a coluna da Alta e o Preencher ficavam cortados à direita. Agora a folha cabe inteira.',
+      'No topo do Diagnóstico, quando aparece o botão Limpar (ou com a fonte do celular grande), os botões descem para a linha de baixo em vez de empurrar a tela para o lado.',
+    ],
+  },
+  {
+    id: '2026-12-05 15:20',
+    versao: '0.1.35',
+    titulo: 'Temperatura da câmara ajustável',
+    itens: [
+      'Cada tipo de sistema agora tem a sua temperatura de câmara, e você pode mudar. Congelados já vem de −40 a −18 °C, então câmara a −30 °C entra sem problema.',
+      'Mude em Equipamento e local, logo abaixo do tipo de sistema, ou em Mais › Faixas de referência. A tecla ± troca o sinal quando o teclado não tem o menos.',
+      'Se o ar da câmara medido sair dessa faixa, o diagnóstico avisa para conferir o tipo escolhido.',
     ],
   },
   {

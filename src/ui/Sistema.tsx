@@ -1,7 +1,7 @@
 import { FLUIDOS, fluido as dadosFluido } from '../core/saturacao';
 import { Chave } from './comp/Chave';
 import { UNIDADES, type UnidadePressao } from '../core/unidades';
-import { COMPRESSORES, type TipoCompressor } from '../core/perfis';
+import { COMPRESSORES, nomePerfil, type TipoCompressor } from '../core/perfis';
 import type { Config } from './config';
 import { Selecao } from './campos';
 import { Altitude } from './Altitude';
@@ -10,6 +10,7 @@ import { registrarFluido, type Preferencias } from './preferencias';
 import type { ArExterno } from './automatico';
 import { fmt } from './campos';
 import { BotaoFichaFluido } from './FichaFluido';
+import { TempAmbiente } from './comp/TempAmbiente';
 
 interface Props {
   cfg: Config;
@@ -52,10 +53,11 @@ export function Sistema({ cfg, set, prefs, setPrefs, arExterno }: Props) {
           {cfg.perfis.map((p) => (
             <label class={`radio ${p.id === perfil.id ? 'ativo' : ''}`}>
               <input type="radio" name="perfil" value={p.id} checked={p.id === perfil.id} onChange={() => set({ perfil: p.id })} />
-              <span>{p.nome}</span>
+              <span>{nomePerfil(p)}</span>
             </label>
           ))}
         </div>
+        <TempAmbiente perfil={perfil} aoMudar={(tAmbiente) => set({ perfis: cfg.perfis.map((p) => (p.id === perfil.id ? { ...p, tAmbiente } : p)) })} />
         <p class="nota">Carga: {perfil.carga}.{perfil.observacao ? ` ${perfil.observacao}` : ''}</p>
       </fieldset>
 

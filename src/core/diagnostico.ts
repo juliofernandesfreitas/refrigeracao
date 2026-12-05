@@ -1,7 +1,7 @@
 /** Cálculos do diagnóstico (SA, SR, CTOA...) e matriz de falhas. */
 import { temperaturaSaturacaoDetalhada } from './saturacao';
 import { manometricaParaAbsoluta, type UnidadePressao } from './unidades';
-import { type Perfil, type Faixa, type TipoCompressor, limiteDescarga, saDescargaMinimo } from './perfis';
+import { type Perfil, type Faixa, type TipoCompressor, limiteDescarga, saDescargaMinimo, textoTempAmbiente, faixaTempAmbiente } from './perfis';
 
 export interface Leituras {
   fluido: string;
@@ -233,6 +233,10 @@ export function alertas(perfil: Perfil, l: Leituras, c: Calculos): Alerta[] {
   if (c.quedaFiltro !== null && c.quedaFiltro > 2) a.push({ nivel: 'atencao', texto: `Queda de ${c.quedaFiltro.toFixed(1)} K no filtro secador: sinal de restrição.` });
   if (perfil.inverter) a.push({ nivel: 'atencao', texto: 'Inverter: as leituras só valem em modo de resfriamento forçado (frequência fixa).' });
   if (perfil.comReservatorio) a.push({ nivel: 'atencao', texto: 'Sistema com reservatório: não carregue pelo SR. Bolha no visor sozinha não prova falta de gás.' });
+  if (perfil.tAmbiente && def(l.tArRetorno)) {
+    const [fria, quente] = faixaTempAmbiente(perfil.tAmbiente);
+    if (l.tArRetorno < fria - 2 || l.tArRetorno > quente + 2) a.push({ nivel: 'atencao', texto: `Ar da câmara (ou de retorno) a ${l.tArRetorno.toFixed(1).replace('.', ',')} °C, fora da faixa de ${textoTempAmbiente(perfil)} deste tipo de sistema. Confira o tipo escolhido ou mude a faixa em Mais › Faixas de referência. Se a câmara ainda está baixando, espere estabilizar.` });
+  }
   if (perfil.id === 'adega' && c.dtd !== null && c.dtd < 5) a.push({ nivel: 'atencao', texto: 'DTD abaixo de 5 K na adega: umidade alta, risco de mofo.' });
   return a;
 }

@@ -8,14 +8,17 @@
 }
 /* Cabeçalho rolável: sai da tela junto com o conteúdo e libera espaço vertical. */
 .painel-topo.rolavel { position: static; }
-.painel-linha { display: flex; align-items: center; justify-content: space-between; gap: var(--e3); min-height: 44px; }
+.painel-linha { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: var(--e2) var(--e3); min-height: 44px; }
+/* Com fonte grande do Android ou com o botão Limpar, os botões descem para a linha de baixo em vez de alargar a tela. */
+.painel-linha h1 { min-width: 0; overflow-wrap: anywhere; }
+.painel-voltar { flex-wrap: nowrap; }
 .painel-topo h1 { font-size: var(--fs-tela); font-weight: var(--fw-display); letter-spacing: -0.2px; line-height: 1.1; }
 .botao-painel {
   min-height: 44px; padding: 0 16px; border-radius: var(--raio-pilula);
   border: 1px solid var(--cor-painel-borda); background: transparent; color: var(--cor-painel-texto);
   font-size: var(--fs-rotulo); font-weight: var(--fw-medio);
 }
-.painel-acoes { display: flex; align-items: center; gap: var(--e2); flex: none; }
+.painel-acoes { display: flex; align-items: center; gap: var(--e2); flex: none; margin-left: auto; }
 /* Barra de contexto: grade de campos (rótulo pequeno + valor), cada um abre "Equipamento e local". */
 .contexto-grade { display: grid; gap: var(--e2); }
 .contexto-grade.um { grid-template-columns: minmax(0, 1fr); }
@@ -52,9 +55,9 @@
   display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)) auto; align-items: center; gap: var(--e2);
   text-align: left; min-height: 64px; max-width: 700px; margin: 0 auto;
 }
-.barra-resultado:disabled { cursor: default; grid-template-columns: 1fr; }
+.barra-resultado:disabled { cursor: default; grid-template-columns: minmax(0, 1fr); }
 .barra-resultado-seta { color: var(--cor-painel-suave); }
-.barra-resultado-falta { display: flex; align-items: center; gap: var(--e3); font-size: var(--fs-rotulo); font-weight: var(--fw-medio); color: var(--cor-painel-suave); }
+.barra-resultado-falta { min-width: 0; flex-wrap: wrap; row-gap: 4px; display: flex; align-items: center; gap: var(--e3); font-size: var(--fs-rotulo); font-weight: var(--fw-medio); color: var(--cor-painel-suave); }
 .pontos-progresso { display: inline-flex; gap: 6px; }
 .pontos-progresso span { width: 10px; height: 10px; border-radius: 5px; border: 2px solid var(--cor-painel-suave); }
 .pontos-progresso span.cheio { background: var(--cor-painel-ok); border-color: var(--cor-painel-ok); }
@@ -201,7 +204,7 @@ body.digitando .barra-resultado, body.digitando .nav-inferior { display: none; }
 @keyframes subir { from { transform: translateY(24px); opacity: 0.6; } }
 .folha-alca { align-self: center; width: 44px; height: 5px; border-radius: 3px; background: var(--cor-divisoria); }
 .folha-topo { display: flex; align-items: center; gap: var(--e3); position: sticky; top: -10px; background: var(--cor-superficie); padding: 6px 0; z-index: 1; }
-.folha-topo h2 { flex: 1; font-size: 22px; font-weight: var(--fw-display); }
+.folha-topo h2 { flex: 1; min-width: 0; overflow-wrap: anywhere; font-size: 22px; font-weight: var(--fw-display); }
 .folha-corpo { display: flex; flex-direction: column; gap: var(--e4); }
 body.com-folha { overflow: hidden; }
 
