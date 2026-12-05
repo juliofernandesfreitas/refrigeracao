@@ -15,8 +15,8 @@ export interface Novidade {
 
 export const NOVIDADES: readonly Novidade[] = [
   {
-    id: '2026-12-05 18:30',
-    versao: '0.1.38',
+    id: '2026-12-05 20:10',
+    versao: '0.1.39',
     titulo: 'Agenda do dia com rota e tempo de serviço',
     itens: [
       'Nova tela Mais › Agenda do dia: ponha os clientes do dia na ordem da rota, com endereço, serviço e hora combinada. Dá para planejar amanhã ou ver um dia que passou com as setas.',
@@ -24,6 +24,14 @@ export const NOVIDADES: readonly Novidade[] = [
       'Ao chegar, toque em Cheguei; ao ir embora, em Saí. O tempo no local conta sozinho, mesmo com a tela apagada. Esqueceu de marcar? Corrija a hora em Editar.',
       'No topo, o resumo do dia: visitas feitas, tempo em serviço e tempo entre uma visita e outra. Em Enviar o dia sai a lista com chegada, saída e tempo de cada cliente, para cobrar pelo WhatsApp ou guardar.',
       'Também pode virar atalho na barra (Mais › Barra de atalhos), e a cópia de dados leva a agenda junto.',
+    ],
+  },
+  {
+    id: '2026-12-05 19:30',
+    versao: '0.1.37',
+    titulo: 'Atualizações pelo GitHub',
+    itens: [
+      'O app agora também baixa as versões novas direto do GitHub, que não tem limite de publicações. Os outros endereços continuam como reserva.',
     ],
   },
   {
