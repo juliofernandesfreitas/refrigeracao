@@ -15,6 +15,14 @@ export interface Novidade {
 
 export const NOVIDADES: readonly Novidade[] = [
   {
+    id: '2026-12-05 13:10',
+    versao: '0.1.35',
+    titulo: 'Atualizações pelo GitHub',
+    itens: [
+      'O app agora também baixa as versões novas de um repositório do GitHub, que não tem limite de publicações. Os outros endereços continuam como reserva.',
+    ],
+  },
+  {
     id: '2026-12-05 12:50',
     versao: '0.1.34',
     titulo: 'Atualização automática de volta',
