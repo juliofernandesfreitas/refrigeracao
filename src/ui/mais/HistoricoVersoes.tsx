@@ -24,7 +24,7 @@ export function HistoricoVersoes() {
   return (
     <>
       <p class="nota novidades-instalada">
-        Você está na {NOVIDADES[0].versao}, atualizada em {dataDaVersao(VERSAO)}. São {NOVIDADES.length} versões desde a primeira.
+        Você está na versão {NOVIDADES[0].versao}, atualizada em {dataDaVersao(VERSAO)}. São {NOVIDADES.length} versões desde a primeira.
       </p>
       <ol class="novidades">
         {NOVIDADES.map((n, i) => <CartaoVersao key={n.id} n={n} atual={i === 0} />)}

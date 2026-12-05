@@ -15,7 +15,7 @@ interface ItemProps {
   icone: NomeIcone;
   titulo: string;
   sub?: string;
-  /** Texto curto à direita (ex.: "v1.10.0"). */
+  /** Texto curto à direita (ex.: "0.1.18"). */
   valor?: string;
   /** Ponto vermelho de "novo". */
   aviso?: boolean;

@@ -9,18 +9,18 @@ describe('histórico de versões', () => {
     expect([...ids].sort().reverse()).toEqual(ids);
   });
 
-  it('número de versão explícito (vX.Y.Z), único e decrescente', () => {
+  it('número de versão igual ao do APK (0.1.N), único e decrescente', () => {
     const vs = NOVIDADES.map((n) => n.versao);
-    for (const v of vs) expect(v).toMatch(/^v\d+\.\d+\.\d+$/);
+    for (const v of vs) expect(v).toMatch(/^\d+\.\d+\.\d+$/);
     expect(new Set(vs).size).toBe(vs.length);
     for (let i = 1; i < vs.length; i++) expect(compararVersoes(vs[i - 1], vs[i])).toBeGreaterThan(0);
     expect(VERSAO_ATUAL).toBe(vs[0]);
   });
 
   it('compara versões pelos números, não pelo texto', () => {
-    expect(compararVersoes('v1.10.0', 'v1.9.0')).toBeGreaterThan(0);
-    expect(compararVersoes('v1.2.1', 'v1.2.0')).toBeGreaterThan(0);
-    expect(compararVersoes('v2.0.0', 'v2.0.0')).toBe(0);
+    expect(compararVersoes('0.1.10', '0.1.9')).toBeGreaterThan(0);
+    expect(compararVersoes('0.1.2', '0.1.1')).toBeGreaterThan(0);
+    expect(compararVersoes('0.2.0', '0.2.0')).toBe(0);
   });
 
   it('toda versão tem título e ao menos um item', () => {
