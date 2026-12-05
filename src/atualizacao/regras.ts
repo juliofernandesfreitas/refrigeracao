@@ -33,6 +33,13 @@ export function lerInfoVersao(x: unknown): InfoVersao | null {
   };
 }
 
+/** Entre as respostas dos endereços (null = não respondeu), fica com a versão mais nova; no empate, a primeira. */
+export function escolherMaisNova(respostas: readonly (InfoVersao | null)[]): InfoVersao | null {
+  let melhor: InfoVersao | null = null;
+  for (const r of respostas) if (r && (!melhor || r.versao > melhor.versao)) melhor = r;
+  return melhor;
+}
+
 /** Número do APK a partir do nome da versão nativa ("0.1.12" → 12). Desconhecido → 0. */
 export function numeroApk(nomeNativo: string | undefined | null): number {
   const m = /^\d+\.\d+\.(\d+)$/.exec((nomeNativo ?? '').trim());

@@ -15,6 +15,15 @@ export interface Novidade {
 
 export const NOVIDADES: readonly Novidade[] = [
   {
+    id: '2026-12-05 12:50',
+    versao: '0.1.34',
+    titulo: 'Atualização automática de volta',
+    itens: [
+      'O app voltou a receber as versões novas sozinho. O site de onde ele baixava tinha parado de publicar porque o plano grátis da Netlify tem limite de publicações por mês.',
+      'Agora as atualizações vêm de um endereço que não gasta esse limite. Instale este APK uma vez; as próximas chegam sozinhas.',
+    ],
+  },
+  {
     id: '2026-12-05 12:45',
     versao: '0.1.33',
     titulo: 'Salvar atendimentos e continuar depois',
