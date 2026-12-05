@@ -1,6 +1,6 @@
 import { useEffect, useRef, useState } from 'preact/hooks';
 import { carregarFoto, lerNoCelular, relerComCantos, type FotoCarregada } from '../foto/carregar';
-import { lerComIa } from '../foto/ia';
+import { NOME_IA, consultarIas, iaEmUso, lerComIa, useEscolhaIa, type Ia } from '../foto/ia';
 import type { Cinza, Ponto } from '../foto/imagem';
 import type { ResultadoLocal } from '../foto/leitorLocal';
 import { camposDaLeitura, conferir, idDoFluido, type Conferencia, type LeituraVisor } from '../foto/visor';
@@ -18,6 +18,8 @@ interface Leitura {
   /** Fluido que bate com o visor. */
   fluido: string;
   origem: 'celular' | 'ia';
+  /** IA que leu, quando origem = 'ia'. */
+  ia?: Ia;
   visor?: Cinza;
 }
 
@@ -116,6 +118,9 @@ export function FotoManifold({ cfg, arquivo, aoFechar, aoPreencher, aoTrocarFlui
   const [ocupado, setOcupado] = useState<'abrindo' | 'lendo' | 'ia' | null>(null);
   const [erro, setErro] = useState<string | null>(null);
   const vez = useRef(0);
+  const escolhaIa = useEscolhaIa(false);
+  const ia = iaEmUso(escolhaIa);
+  const nomeIa = ia ? NOME_IA[ia] : 'IA';
   const uni = UNIDADES.find((u) => u.id === cfg.unidade)!.rotulo;
 
   const usar = (l: Leitura) => {
@@ -128,6 +133,7 @@ export function FotoManifold({ cfg, arquivo, aoFechar, aoPreencher, aoTrocarFlui
 
   useEffect(() => {
     if (!arquivo) return;
+    void consultarIas(); // confere se a IA escolhida continua ligada no site
     const minha = ++vez.current;
     setFoto(null); setCantos(null); setRes(null); setCampos({}); setErro(null); setOcupado('abrindo');
     (async () => {
@@ -142,7 +148,7 @@ export function FotoManifold({ cfg, arquivo, aoFechar, aoPreencher, aoTrocarFlui
         usar(doCelular(r));
       } else {
         setCantos(cantosPadrao(f));
-        setErro('Não achei o visor na foto. Arraste os quatro cantos até as bordas do visor ou use "Ler com IA".');
+        setErro(`Não achei o visor na foto. Arraste os quatro cantos até as bordas do visor ou use "Ler com ${nomeIa}".`);
       }
     })()
       .catch(() => { if (minha === vez.current) setErro('Não deu para abrir a foto. Tente outra.'); })
@@ -156,7 +162,7 @@ export function FotoManifold({ cfg, arquivo, aoFechar, aoPreencher, aoTrocarFlui
       const r = await relerComCantos(q, cfg.fluido);
       if (minha !== vez.current) return;
       if (r) usar(doCelular(r));
-      else setErro('Não deu para ler o visor nesse recorte. Ajuste os cantos ou use "Ler com IA".');
+      else setErro(`Não deu para ler o visor nesse recorte. Ajuste os cantos ou use "Ler com ${nomeIa}".`);
     } catch {
       if (minha === vez.current) setErro('Não deu para ler a foto.');
     } finally {
@@ -166,14 +172,15 @@ export function FotoManifold({ cfg, arquivo, aoFechar, aoPreencher, aoTrocarFlui
 
   const comIa = async () => {
     if (!foto) return;
+    if (!ia) { setErro('Nenhuma IA está ligada no site do app. Leia pelo celular ou digite os números.'); return; }
     const minha = ++vez.current;
     setOcupado('ia');
     setErro(null);
     try {
-      const leitura = await lerComIa(foto.jpeg, cfg.fluido);
+      const leitura = await lerComIa(foto.jpeg, cfg.fluido, ia);
       if (minha !== vez.current) return;
       const fluido = idDoFluido(leitura.fluido) ?? cfg.fluido;
-      usar({ leitura, conferencia: conferir(leitura, fluido), fluido, origem: 'ia' });
+      usar({ leitura, conferencia: conferir(leitura, fluido), fluido, origem: 'ia', ia });
     } catch (e) {
       if (minha === vez.current) setErro(e instanceof Error ? e.message : 'A IA não conseguiu ler agora.');
     } finally {
@@ -206,7 +213,7 @@ export function FotoManifold({ cfg, arquivo, aoFechar, aoPreencher, aoTrocarFlui
         {ocupado && (
           <p class="foto-estado" role="status">
             <span class="girando" aria-hidden="true" />
-            {ocupado === 'abrindo' ? 'Abrindo a foto…' : ocupado === 'lendo' ? 'Lendo o visor no celular…' : 'Lendo com IA…'}
+            {ocupado === 'abrindo' ? 'Abrindo a foto…' : ocupado === 'lendo' ? 'Lendo o visor no celular…' : `Lendo com ${nomeIa}…`}
           </p>
         )}
         {erro && !ocupado && <p class="foto-aviso" role="alert"><Icone nome="alerta" />{erro}</p>}
@@ -216,14 +223,14 @@ export function FotoManifold({ cfg, arquivo, aoFechar, aoPreencher, aoTrocarFlui
             ? (
               <p class="foto-conferida">
                 <Icone nome="ok" />
-                {res.origem === 'ia' ? 'Lido com IA' : 'Lido no celular'} e conferido pela tabela P×T ({res.fluido}).
+                {res.origem === 'ia' ? `Lido com ${res.ia ? NOME_IA[res.ia] : 'IA'}` : 'Lido no celular'} e conferido pela tabela P×T ({res.fluido}).
               </p>
             )
             : (
               <div class="foto-aviso">
                 <Icone nome="alerta" />
                 <div>
-                  <p>{res.origem === 'ia' ? 'Lido com IA' : 'Lido no celular'}, mas não deu para conferir tudo. Confira os números com o visor antes de preencher.</p>
+                  <p>{res.origem === 'ia' ? `Lido com ${res.ia ? NOME_IA[res.ia] : 'IA'}` : 'Lido no celular'}, mas não deu para conferir tudo. Confira os números com o visor antes de preencher.</p>
                   {res.conferencia.avisos.length > 0 && <ul>{res.conferencia.avisos.map((a) => <li>{a}</li>)}</ul>}
                 </div>
               </div>
@@ -255,8 +262,8 @@ export function FotoManifold({ cfg, arquivo, aoFechar, aoPreencher, aoTrocarFlui
         {res && res.leitura.th === null && <p class="nota">Sem pinça na alta (TH): digite a temperatura do líquido.</p>}
 
         <div class="foto-acoes">
-          <button type="button" class="botao botao-secundario" disabled={!foto || ocupado !== null} onClick={() => void comIa()}>
-            <Icone nome="ia" />Ler com IA
+          <button type="button" class="botao botao-secundario" disabled={!foto || ocupado !== null || !ia} onClick={() => void comIa()}>
+            <Icone nome="ia" />Ler com {nomeIa}
           </button>
           <button type="button" class="botao botao-principal" disabled={!algumCampo || ocupado !== null} onClick={preencher}>
             Preencher
