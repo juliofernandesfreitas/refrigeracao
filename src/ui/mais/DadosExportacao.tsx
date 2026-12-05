@@ -63,7 +63,7 @@ export function DadosExportacao() {
     <>
       <section class="cartao">
         <h2 class="cartao-titulo">Guardar uma cópia</h2>
-        <p class="nota">Leva fluido, tipo de sistema, unidade, altitude, faixas de referência, preferências e tema. Serve para trocar de celular ou passar para outro técnico.</p>
+        <p class="nota">Leva fluido, tipo de sistema, unidade, altitude, faixas de referência, preferências, tema e os atendimentos salvos. Serve para trocar de celular ou passar para outro técnico.</p>
         <div class="dados-acoes">
           <button type="button" class="botao botao-principal" onClick={async () => setMsg(await entregar(texto(), nativo))}>
             <Icone nome="dados" />Salvar arquivo
@@ -75,7 +75,7 @@ export function DadosExportacao() {
 
       <section class="cartao">
         <h2 class="cartao-titulo">Restaurar uma cópia</h2>
-        <p class="nota">Troca os ajustes atuais pelos da cópia. As leituras do diagnóstico não são guardadas.</p>
+        <p class="nota">Troca os ajustes atuais pelos da cópia. Os atendimentos salvos se juntam aos que já estão aqui, sem apagar nenhum.</p>
         <div class="dados-acoes">
           <button type="button" class="botao botao-secundario" onClick={() => arquivo.current?.click()}>Abrir arquivo</button>
           <input ref={arquivo} type="file" accept="application/json,.json,text/plain" hidden onChange={abrirArquivo} />

@@ -17,6 +17,7 @@ import { NOME_IA, escolherIa, iaEmUso, useEscolhaIa, type EstadoIa } from '../..
 
 /** Telas que abrem a partir do menu Mais (com botão Voltar no topo). */
 export const SUBTELAS = {
+  atendimentos: 'Atendimentos salvos',
   versoes: 'Histórico de versões',
   faixas: 'Faixas de referência',
   atualizacoes: 'Atualizações',
@@ -43,6 +44,7 @@ interface Props {
   novidadeNova: boolean;
   abrir: (s: Subtela) => void;
   abrirEquipamento: () => void;
+  qtdAtendimentos: number;
 }
 
 /** Escolha da IA que lê a foto do manifold: só aparecem as que têm chave no site. */
@@ -69,12 +71,18 @@ function EscolhaIa({ e }: { e: EstadoIa }) {
 }
 
 /** Menu Mais: tema, configurações, histórico de versões e utilitários. */
-export function Mais({ barra, cfg, set, prefs, setPrefs, arExterno, tema, setTema, cab, setCab, novidadeNova, abrir, abrirEquipamento }: Props) {
+export function Mais({ barra, cfg, set, prefs, setPrefs, arExterno, tema, setTema, cab, setCab, novidadeNova, abrir, abrirEquipamento, qtdAtendimentos }: Props) {
   const perfil = cfg.perfis.find((p) => p.id === cfg.perfil) ?? cfg.perfis[0];
   const atualizacao = useAtualizacao();
   const escolhaIa = useEscolhaIa();
   return (
     <>
+      <SecaoMenu titulo="Atendimentos" id="mais-atendimentos">
+        <ItemMenu icone="prancheta" titulo={SUBTELAS.atendimentos}
+          sub={qtdAtendimentos === 0 ? 'Nenhum ainda: salve no fim do Resultado' : 'Abrir, continuar ou enviar'}
+          valor={qtdAtendimentos > 0 ? String(qtdAtendimentos) : undefined} aoTocar={() => abrir('atendimentos')} />
+      </SecaoMenu>
+
       <SecaoMenu titulo="Tema" id="mais-tema">
         <EscolhaTema valor={tema} aoEscolher={setTema} />
       </SecaoMenu>
@@ -114,7 +122,7 @@ export function Mais({ barra, cfg, set, prefs, setPrefs, arExterno, tema, setTem
 
       <SecaoMenu titulo="App" id="mais-app">
         <ItemMenu icone="historico" titulo={SUBTELAS.versoes} sub="O que mudou em cada versão" valor={VERSAO_ATUAL} aviso={novidadeNova} aoTocar={() => abrir('versoes')} />
-        <ItemMenu icone="dados" titulo={SUBTELAS.dados} sub="Guardar ou restaurar seus ajustes" aoTocar={() => abrir('dados')} />
+        <ItemMenu icone="dados" titulo={SUBTELAS.dados} sub="Guardar ou passar ajustes e atendimentos" aoTocar={() => abrir('dados')} />
         <ItemMenu icone="info" titulo={SUBTELAS.sobre} sub="Versão, referências e avisos" aoTocar={() => abrir('sobre')} />
       </SecaoMenu>
 

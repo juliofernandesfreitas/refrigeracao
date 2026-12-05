@@ -1,4 +1,4 @@
-import { diagnosticar, faixaSA, type Leituras } from '../core/diagnostico';
+import { faixaSA } from '../core/diagnostico';
 import type { Perfil } from '../core/perfis';
 import { UNIDADES } from '../core/unidades';
 import type { Config } from './config';
@@ -9,29 +9,10 @@ import { Icone } from './comp/Icone';
 import { ResultadoDiagnostico } from './ResultadoDiagnostico';
 import type { ArExterno } from './automatico';
 import { useEffect, useState } from 'preact/hooks';
+import type { ComponentChildren } from 'preact';
 import { FotoManifold } from './FotoManifold';
 
-type Campos = Record<string, string>;
-
-const OBRIGATORIOS: { k: string; rotulo: string; tipo: 'p' | 't'; ajuda: string }[] = [
-  { k: 'pBaixa', rotulo: 'Pressão de baixa (sucção)', tipo: 'p', ajuda: 'Válvula de serviço da sucção' },
-  { k: 'tSuccao', rotulo: 'Temperatura na sucção do compressor', tipo: 't', ajuda: 'Cerca de 15 cm antes do compressor' },
-  { k: 'pAlta', rotulo: 'Pressão de alta (líquido ou descarga)', tipo: 'p', ajuda: 'Válvula de serviço do líquido ou da descarga' },
-  { k: 'tLiquido', rotulo: 'Temperatura da linha de líquido', tipo: 't', ajuda: 'Saída do condensador' },
-];
-
-const EXTRAS: { k: string; rotulo: string; unidade: string; ajuda?: string }[] = [
-  { k: 'tArRetorno', rotulo: 'Ar de retorno (ou da câmara), bulbo seco', unidade: '°C' },
-  { k: 'tbuRetorno', rotulo: 'Ar de retorno, bulbo úmido', unidade: '°C', ajuda: 'Para o SA alvo em capilar' },
-  { k: 'tArInsuflamento', rotulo: 'Ar de insuflamento', unidade: '°C' },
-  { k: 'tArCondensador', rotulo: 'Ar de entrada do condensador', unidade: '°C', ajuda: 'Medido à sombra' },
-  { k: 'tSaidaEvap', rotulo: 'Saída do evaporador', unidade: '°C', ajuda: 'Junto ao bulbo da válvula' },
-  { k: 'tDescarga', rotulo: 'Temperatura de descarga', unidade: '°C', ajuda: '15 cm após o compressor, sensor isolado' },
-  { k: 'corrente', rotulo: 'Corrente do compressor', unidade: 'A' },
-  { k: 'correnteNominal', rotulo: 'Corrente da placa (RLA)', unidade: 'A' },
-  { k: 'tFiltroEntrada', rotulo: 'Entrada do filtro secador', unidade: '°C' },
-  { k: 'tFiltroSaida', rotulo: 'Saída do filtro secador', unidade: '°C' },
-];
+import { EXTRAS, OBRIGATORIOS, calcularResultado, type Campos } from './leituras';
 
 const PASSOS = [
   'Inspeção do ar e limpeza: filtros, serpentinas, ventiladores, recirculação de ar quente. Antes de ligar o manômetro.',
@@ -64,9 +45,13 @@ interface Props {
   resultadoAberto: boolean;
   abrirResultado: () => void;
   fecharResultado: () => void;
+  /** Aparece acima das leituras (ex.: aviso de atendimento salvo sendo continuado). */
+  topo?: ComponentChildren;
+  /** Aparece no fim do resultado (ex.: cartão para salvar o atendimento). */
+  fimResultado?: ComponentChildren;
 }
 
-export function Diagnostico({ cfg, leituras: c, setLeituras: setC, arExterno, aoTrocarFluido, resultadoAberto, abrirResultado, fecharResultado }: Props) {
+export function Diagnostico({ cfg, leituras: c, setLeituras: setC, arExterno, aoTrocarFluido, resultadoAberto, abrirResultado, fecharResultado, topo, fimResultado }: Props) {
   const [foto, setFoto] = useState<File | null>(null);
   const perfil = cfg.perfis.find((p) => p.id === cfg.perfil) ?? cfg.perfis[0];
   const uni = UNIDADES.find((u) => u.id === cfg.unidade)!.rotulo;
@@ -76,16 +61,7 @@ export function Diagnostico({ cfg, leituras: c, setLeituras: setC, arExterno, ao
   const mudar = (k: string) => (v: string) => setC((x) => ({ ...x, [k]: v }));
 
   const num = (k: string) => lerNumero(campo(k));
-  const completos = OBRIGATORIOS.every((o) => num(o.k) !== undefined);
-  let resultado = null;
-  if (completos) {
-    const l: Leituras = {
-      fluido: cfg.fluido, unidade: cfg.unidade, altitude: lerNumero(cfg.altitude) ?? 0, compressor: cfg.compressor,
-      pBaixa: num('pBaixa')!, pAlta: num('pAlta')!, tSuccao: num('tSuccao')!, tLiquido: num('tLiquido')!,
-    };
-    for (const e of EXTRAS) (l as unknown as Record<string, number | undefined>)[e.k] = num(e.k);
-    resultado = { d: diagnosticar(perfil, l), l };
-  }
+  const resultado = calcularResultado(cfg, perfil, c, auto);
 
   const faltam = OBRIGATORIOS.filter((o) => num(o.k) === undefined).length;
   const arEstimado = !c.tArCondensador && auto.tArCondensador !== undefined;
@@ -143,12 +119,14 @@ export function Diagnostico({ cfg, leituras: c, setLeituras: setC, arExterno, ao
           <p class="nota ajuda">Faltou alguma leitura ou quer conferir de novo? Volte às leituras: tudo que você digitou continua lá.</p>
           <button type="button" class="botao botao-principal" onClick={fecharResultado}>Medir mais</button>
         </section>
+        {fimResultado}
       </>
     );
   }
 
   return (
     <>
+      {topo}
       <section class="cartao foto-entrada">
         <h2 class="cartao-titulo">Ler do manifold digital</h2>
         <p class="nota ajuda">Tire uma foto do visor, ou escolha na galeria o print da tela do app do manifold, e o app preenche pressões e temperaturas.</p>
