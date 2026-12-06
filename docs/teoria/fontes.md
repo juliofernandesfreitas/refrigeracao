@@ -8,7 +8,9 @@
 | NBR 16401 | ABNT NBR 16401 (instalações de ar-condicionado, partes 1 a 3; Parte 1: 2024) | Carga térmica de climatização e conforto | Planejado (etapa 2) |
 | NBR 16655 | ABNT NBR 16655 (sistemas de refrigeração: segurança e instalação) | Requisitos de segurança e instalação de câmaras e sistemas | Planejado |
 | ASHRAE | ASHRAE Handbook, Refrigeration (carga de câmara fria) | Carga térmica de câmara fria e adega | Planejado (etapa 3) |
-| B3 | Texto "Bloco 3 de 6" do Júlio (eficiência por falha de ensaios CALMAC / RMA, matriz de 9 falhas, teste estático, protocolo) | Ficha F-002 | Analisada |
+| B1 | Texto "Bloco 1 de 6" do Júlio (metrologia, ciclo, regra bolha/orvalho, altitude, incerteza) | Ficha F-002 | Analisada |
+| B2 | Texto "Bloco 2 de 6" do Júlio (expansão por dispositivo, fluidos, CO₂ transcrítico, envelope do compressor, óleo POE) | Ficha F-003 | Analisada |
+| B3 | Texto "Bloco 3 de 6" do Júlio (eficiência por falha de ensaios CALMAC / RMA, matriz de 9 falhas, teste estático, protocolo) | Ficha F-004 | Analisada |
 | NBR 16069 | ABNT NBR 16069:2018 (confirmada em 2023), segurança em sistemas frigoríficos | Referência de segurança | Só referência |
 | NBR 15848 | ABNT NBR 15848:2024, manutenção de sistemas de ar-condicionado e qualidade do ar interior | Referência | Só referência |
 | NBR 17037 | ABNT NBR 17037:2023 (corrigida em 2024), qualidade do ar interior em ambientes climatizados | Referência | Só referência |

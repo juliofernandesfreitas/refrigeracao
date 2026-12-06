@@ -1,4 +1,4 @@
-# F-002 · Matriz de 9 falhas, não condensáveis, protocolo de campo e normas
+# F-004 · Matriz de 9 falhas, não condensáveis, protocolo de campo e normas
 
 - **Fonte:** texto "Bloco 3 de 6 — Base teórica: matriz de falhas, GNCs, protocolo de campo e normas", enviado pelo Júlio (números de eficiência atribuídos a ensaios CALMAC / RMA citados no texto; não conferidos com o original).
 - **Enviado por:** Júlio, 2026-12-06
@@ -259,7 +259,7 @@ Ordem:
 4. Em fixo, SA baixo confirma excesso; SA normal aponta não condensáveis.
 5. Histórico ajuda: reparo recente sem vácuo bem feito → mais chance de não condensáveis.
 
-Observação: o approach não é uma leitura nova (approach ≈ CTOA − SR). Ele só deixa explícito que o condensador sujo sobe o CTOA sem subir o SR na mesma medida. Precisa de faixa própria (a confirmar).
+Observação: o approach não é uma leitura nova (approach ≈ CTOA − SR; a conta só fecha exata com o CTOA pela bolha, ver [F-002](F-002-metrologia-ciclo-bolha-orvalho.md) D-2). Ele só deixa explícito que o condensador sujo sobe o CTOA sem subir o SR na mesma medida. Precisa de faixa própria (a confirmar).
 
 ### B. P sucção baixa + SA alto: falta de fluido × restrição × VET fechada
 

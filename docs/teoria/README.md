@@ -41,4 +41,6 @@ Os originais (PDFs, fotos) ficam na pasta do projeto, em `teoria/originais/`, e 
 | # | Assunto | Fonte | Situação |
 |---|---|---|---|
 | [F-001](fichas/F-001-expansao-vet-orificio.md) | Dispositivos de expansão (VET, orifício, VEE) e catálogo Danfoss/Elgin | Texto do Júlio, conferido com catálogos Danfoss e Elgin | Aplicada (P1, P3, P5, P6, P7) |
-| [F-002](fichas/F-002-matriz-falhas-gnc-protocolo.md) | Matriz de 9 falhas com pontuação e desempates, não condensáveis, protocolo de 8 passos, normas | Bloco 3 do Júlio (CALMAC / RMA citados) | Analisada |
+| [F-002](fichas/F-002-metrologia-ciclo-bolha-orvalho.md) | Metrologia, ciclo e regra bolha/orvalho (Bloco 1 de 6) | Texto do Júlio, conferido com a tabela CoolProp do app | Analisada |
+| [F-003](fichas/F-003-expansao-fluidos-co2-compressor.md) | Expansão por dispositivo, fluidos, CO₂ transcrítico, envelope do compressor e óleo POE (Bloco 2 de 6) | Texto do Júlio, conferido com o código e a tabela do app | Analisada |
+| [F-004](fichas/F-004-matriz-falhas-gnc-protocolo.md) | Matriz de 9 falhas com pontuação e desempates, não condensáveis, protocolo de 8 passos, normas (Bloco 3 de 6) | Texto do Júlio (CALMAC / RMA citados) | Analisada |
