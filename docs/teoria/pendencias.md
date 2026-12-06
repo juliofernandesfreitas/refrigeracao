@@ -10,6 +10,10 @@
 
 P1, P3, P5, P6 e P7 aplicadas. Ficaram de fora, para decidir depois: P2 (SA do evaporador 3–7 K em AC com VET), P4 (SR só baixo na VET travada aberta) e P8 (seleção de orifício, depois da carga térmica e com tabela do fabricante conferida).
 
+## Decisões da ficha F-002 (Bloco 1: metrologia, ciclo, bolha/orvalho)
+
+Aguardando o Júlio: D-1 (kPa ou bar interno), D-2 (CTOA pela bolha em vez da média), D-3 (DTD em mistura), D-8 (glide do R-454B) e a prioridade de D-4 a D-7 (conversões, COP, campos de chiller, validações novas). Casos de borda B-1 a B-13 listados na ficha.
+
 ## Falta teoria para as próximas etapas
 
 - **Etapa 2, carga térmica de climatização (NBR 16401):** condições externas por cidade, ganhos por pessoa, iluminação, equipamentos, insolação por orientação (o app vai usar GPS + bússola), renovação de ar.
