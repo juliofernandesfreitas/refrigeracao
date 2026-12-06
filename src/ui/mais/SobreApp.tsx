@@ -1,6 +1,7 @@
 import { useAtualizacao, VERSAO } from '../../atualizacao/atualizador';
 import { dataDaVersao } from '../../atualizacao/regras';
 import { VERSAO_ATUAL } from '../novidades';
+import { resolucaoFisica, useTaxaTela } from '../taxaTela';
 
 function Dado({ rotulo, valor }: { rotulo: string; valor: string }) {
   return (
@@ -14,6 +15,8 @@ function Dado({ rotulo, valor }: { rotulo: string; valor: string }) {
 /** Informações do app: versão, onde roda e de onde vêm os números. */
 export function SobreApp() {
   const a = useAtualizacao();
+  const taxa = useTaxaTela();
+  const resolucao = resolucaoFisica(screen.width, screen.height, window.devicePixelRatio || 1);
   return (
     <>
       <section class="cartao sobre">
@@ -24,6 +27,8 @@ export function SobreApp() {
           <Dado rotulo="Atualizada em" valor={dataDaVersao(VERSAO)} />
           <Dado rotulo="Rodando como" valor={a.nativo ? 'App Android (APK)' : 'App web'} />
           <Dado rotulo="Sem internet" valor="Funciona" />
+          {resolucao && <Dado rotulo="Tela" valor={resolucao} />}
+          <Dado rotulo="Fluidez medida" valor={taxa === null ? 'medindo…' : `${taxa} quadros/s`} />
         </dl>
       </section>
       <section class="cartao">

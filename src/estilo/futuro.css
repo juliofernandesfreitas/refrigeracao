@@ -84,13 +84,17 @@
 :root[data-visual="futuro"] .nav-inferior { border-top: 1px solid var(--cor-painel-linha); }
 :root[data-visual="futuro"] .barra-resultado { box-shadow: var(--sombra-painel), inset 0 1px 0 rgba(38, 217, 255, 0.4); }
 
-/* Cartões holográficos: vidro + contorno brilhante. */
+/* Cartões holográficos: vidro + contorno brilhante.
+   Sem backdrop-filter de propósito: atrás dos cartões só há o fundo fixo (degradês e grade a 5%), então o
+   desfoque não aparecia, mas era refeito a cada quadro da rolagem e derrubava os 120 Hz em tela QHD+.
+   O vidro fosco de verdade fica onde há algo atrás: barras fixas (topo, resultado, navegação) e o cartão
+   de inspeção, que fica por cima do desenho do simulador. */
 :root[data-visual="futuro"] :is(.cartao, .lado, .menu-cartao, .linha-acao, .sintoma-cartao, .salvar-cartao,
   .simulador-cartao, .inspecao-cartao, .atendimento, .visita, .ficha, .hipotese) {
   background: var(--cor-superficie);
   box-shadow: var(--brilho);
-  -webkit-backdrop-filter: blur(14px); backdrop-filter: blur(14px);
 }
+:root[data-visual="futuro"] .inspecao-cartao { -webkit-backdrop-filter: blur(14px); backdrop-filter: blur(14px); }
 :root[data-visual="futuro"] .lado { position: relative; overflow: hidden; }
 :root[data-visual="futuro"] .lado::before {
   content: ''; position: absolute; inset: 0 0 auto 0; height: 3px; background: var(--cor-lado, var(--neon-ciano));
@@ -160,7 +164,7 @@
 .tema-mini-futuro .tema-mini-cartao { background: #121A30; box-shadow: inset 0 0 0 1px #26D9FF88; }
 
 /* Mais: atalhos como cartões de vidro com brilho. */
-:root[data-visual="futuro"] .menu-atalho { box-shadow: var(--brilho); -webkit-backdrop-filter: blur(14px); backdrop-filter: blur(14px); }
+:root[data-visual="futuro"] .menu-atalho { box-shadow: var(--brilho); }
 :root[data-visual="futuro"] .menu-atalho-valor { background: var(--gradiente-neon); box-shadow: 0 0 12px rgba(38, 217, 255, 0.5); }
 :root[data-visual="futuro"] .menu-secao-titulo { color: var(--neon-ciano); letter-spacing: 2px; }
 :root[data-visual="futuro"] .menu-cartao .tema-opcao.ativo { box-shadow: inset 0 0 0 2px var(--neon-ciano), 0 0 18px rgba(38, 217, 255, 0.3); }

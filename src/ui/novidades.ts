@@ -15,6 +15,15 @@ export interface Novidade {
 
 export const NOVIDADES: readonly Novidade[] = [
   {
+    id: '2026-12-06 18:10',
+    versao: '0.1.56',
+    titulo: 'Mais fluido em tela de 120 Hz',
+    itens: [
+      'No tema Futuro Neon a rolagem ficou bem mais leve: o vidro fosco agora fica só nas barras de cima e de baixo, onde aparece. Em telas grandes, como 3120 × 1440, o celular consegue manter os 120 Hz.',
+      'Mais › Sobre mostra a resolução da tela e quantos quadros por segundo o app está recebendo, para conferir se está em 120.',
+    ],
+  },
+  {
     id: '2026-12-06 17:40',
     versao: '0.1.55',
     titulo: 'Menu Mais maior e mais arredondado',
