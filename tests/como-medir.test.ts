@@ -1,14 +1,18 @@
 import { describe, expect, it } from 'vitest';
 import { COMO_MEDIR } from '../src/ui/comoMedir';
-import { EXTRAS } from '../src/ui/leituras';
+import { EXTRAS, OBRIGATORIOS } from '../src/ui/leituras';
 
 describe('como tirar cada leitura (botão "?")', () => {
   it('toda leitura de "Leituras que ajudam" tem explicação', () => {
     for (const e of EXTRAS) expect(COMO_MEDIR[e.k], e.k).toBeDefined();
   });
 
+  it('as quatro leituras do manifold também têm explicação', () => {
+    for (const o of OBRIGATORIOS) expect(COMO_MEDIR[o.k], o.k).toBeDefined();
+  });
+
   it('não explica leitura que não existe na tela', () => {
-    const ks = new Set(EXTRAS.map((e) => e.k));
+    const ks = new Set([...OBRIGATORIOS, ...EXTRAS].map((e) => e.k));
     for (const k of Object.keys(COMO_MEDIR)) expect(ks.has(k), k).toBe(true);
   });
 

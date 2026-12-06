@@ -108,7 +108,8 @@ export function Diagnostico({ cfg, leituras: c, setLeituras: setC, arExterno, ao
       <div class="lado-campos">
         {ks.map((k) => {
           const o = OBRIGATORIOS.find((x) => x.k === k)!;
-          return <CampoNumero rotulo={CURTOS[k]} unidade={o.tipo === 'p' ? uni : '°C'} valor={c[k] ?? ''} onValor={mudar(k)} />;
+          return <CampoNumero rotulo={CURTOS[k]} unidade={o.tipo === 'p' ? uni : '°C'} valor={c[k] ?? ''} onValor={mudar(k)}
+            aoExplicar={() => setExplicar(k)} />;
         })}
       </div>
       <p class="lado-nota">{nota}</p>
@@ -192,7 +193,8 @@ export function Diagnostico({ cfg, leituras: c, setLeituras: setC, arExterno, ao
           {outras.map(campoExtra)}
         </Expansivel>
       </section>
-      <ComoMedirFolha leitura={explicar} rotulo={EXTRAS.find((e) => e.k === explicar)?.rotulo ?? ''} aoFechar={() => setExplicar(null)} />
+      <ComoMedirFolha leitura={explicar} rotulo={[...OBRIGATORIOS, ...EXTRAS].find((e) => e.k === explicar)?.rotulo ?? ''}
+        aoFechar={() => setExplicar(null)} />
 
       <Expansivel classe="cartao" titulo="Protocolo em 8 passos">
         <ol class="passos">{PASSOS.map((p) => <li>{p}</li>)}</ol>

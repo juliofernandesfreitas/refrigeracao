@@ -19,7 +19,7 @@ export const NOVIDADES: readonly Novidade[] = [
     versao: '0.1.49',
     titulo: 'Como tirar cada leitura',
     itens: [
-      'Em "Leituras que ajudam" (e em Outras leituras), cada leitura tem uma bolinha "?" ao lado do nome.',
+      'Cada leitura do Diagnóstico tem uma bolinha "?" ao lado do nome: as quatro do manifold (lados de baixa e de alta) e as de "Leituras que ajudam" e Outras leituras.',
       'Toque nela para ver o que é a leitura, onde medir no sistema, com que instrumento e o passo a passo, com os cuidados para não errar.',
     ],
   },

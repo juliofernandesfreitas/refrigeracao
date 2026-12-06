@@ -1,6 +1,6 @@
 /**
  * "Como tirar esta leitura": o que é, onde medir, com que instrumento e o passo a passo de cada
- * leitura extra do Diagnóstico (o botão "?" ao lado do nome do campo abre este texto).
+ * leitura do Diagnóstico (as 4 do manifold e as extras; o botão "?" ao lado do nome do campo abre este texto).
  * Linguagem de técnico de campo. Os números citados (60%/100% da corrente, 2 K no filtro, 15 cm)
  * são os mesmos que o app já usa (docs/teoria/regras-em-uso.md); mudar um deles exige o ok do Júlio.
  */
@@ -20,6 +20,71 @@ export interface ComoMedir {
 const REGIME = 'Sistema ligado e em regime há 10 a 20 minutos, sem degelo e com a porta da câmara fechada.';
 
 export const COMO_MEDIR: Record<string, ComoMedir> = {
+  pBaixa: {
+    oQue: 'Pressão do lado de baixa (sucção), no manômetro azul do manifold. O app converte essa pressão na temperatura de evaporação (orvalho, já corrigida pela altitude) e com ela calcula o superaquecimento e o DTD.',
+    onde: 'Na válvula de serviço da linha de sucção: a tubulação mais grossa, que volta para o compressor. Split: válvula de serviço da linha grossa, na condensadora. Unidade condensadora e câmara: válvula de serviço de sucção do compressor (rotalock) ou tomada Schrader da sucção.',
+    instrumento: 'Manifold analógico ou digital, mangueira azul (de preferência com registro na ponta, para perder pouco gás).',
+    passos: [
+      'Confira o fluido na etiqueta e escolha o mesmo no manifold e no app.',
+      'Manifold digital: zere com as mangueiras abertas para o ar, antes de ligar no sistema.',
+      'Com os registros do manifold fechados, rosqueie a mangueira azul na tomada de sucção. Em válvula rotalock, tire a tampa e dê meia volta na haste para abrir a porta de serviço.',
+      'Purgue o ar da mangueira rapidamente.',
+      REGIME,
+      'Leia e anote junto com a temperatura da sucção, no mesmo momento.',
+    ],
+    cuidados: [
+      'Em split, a linha grossa é a sucção; a fina é o líquido. Não troque as duas.',
+      'Ao terminar, volte a haste da rotalock (assentar atrás) antes de tirar a mangueira e recoloque a tampa.',
+    ],
+  },
+  tSuccao: {
+    oQue: 'Temperatura do tubo de sucção perto do compressor. Menos a temperatura de evaporação dá o superaquecimento total, que mostra a carga de gás e se o evaporador está bem alimentado. Abaixo de 3 K é risco de retorno de líquido.',
+    onde: 'Na linha de sucção, a cerca de 15 cm antes do compressor. Em split, na linha grossa perto da válvula de serviço da condensadora.',
+    instrumento: 'Pinça de tubo do manifold digital ou termopar tipo K de contato.',
+    passos: [
+      'Tire o isolamento do tubo no ponto da medição e limpe o cobre (pano ou lixa fina).',
+      'Prenda a pinça num trecho reto, longe de solda e de curva, bem encostada no tubo.',
+      'Cubra a pinça com espuma ou fita isolante para o ar ambiente não falsear.',
+      REGIME,
+      'Leia junto com a pressão de baixa e anote.',
+    ],
+    cuidados: [
+      'Tubo suado ou com gelo: seque antes de prender a pinça.',
+      'Ao terminar, recoloque o isolamento do tubo.',
+    ],
+  },
+  pAlta: {
+    oQue: 'Pressão do lado de alta, no manômetro vermelho do manifold. O app converte essa pressão na temperatura de condensação (bolha, já corrigida pela altitude) e com ela calcula o sub-resfriamento e o CTOA.',
+    onde: 'Na tomada de serviço da linha de líquido (saída do condensador ou do tanque de líquido) ou na tomada de descarga do compressor. Prefira a do líquido, que é a pressão que vale para o sub-resfriamento.',
+    instrumento: 'Manifold analógico ou digital, mangueira vermelha com registro na ponta.',
+    passos: [
+      'Com os registros do manifold fechados, rosqueie a mangueira vermelha na tomada de alta.',
+      'Purgue o ar da mangueira rapidamente.',
+      REGIME,
+      'Leia e anote junto com a temperatura da linha de líquido, no mesmo momento.',
+    ],
+    cuidados: [
+      'Lado de alta tem pressão alta e líquido: use luva e óculos.',
+      'R-410A e R-32 trabalham com quase o dobro da pressão do R-22: confira a escala do manômetro e das mangueiras.',
+      'Split pequeno que só tem tomada na linha grossa não permite ler a alta pelo manifold.',
+    ],
+  },
+  tLiquido: {
+    oQue: 'Temperatura do tubo da linha de líquido na saída do condensador. A temperatura de condensação menos esta dá o sub-resfriamento, que mostra a carga de gás e se o condensador está trocando calor.',
+    onde: 'Na saída do condensador, antes do tanque de líquido (quando houver) e antes do filtro secador. Em split, na linha fina perto da válvula de serviço da condensadora.',
+    instrumento: 'Pinça de tubo do manifold digital ou termopar tipo K de contato.',
+    passos: [
+      'Limpe o tubo no ponto da medição (pano ou lixa fina).',
+      'Prenda a pinça num trecho reto, bem encostada no tubo.',
+      'Cubra a pinça com espuma ou fita isolante.',
+      REGIME,
+      'Leia junto com a pressão de alta e anote.',
+    ],
+    cuidados: [
+      'Não meça depois do filtro secador nem perto da válvula de expansão: ali a temperatura já caiu.',
+      'Sol direto no tubo ou o ar quente do ventilador batendo na pinça sobem a leitura.',
+    ],
+  },
   tArRetorno: {
     oQue: 'Temperatura do ar que volta para o evaporador, antes de passar na serpentina. Em câmara fria e adega é a temperatura do ambiente refrigerado. Menos a temperatura de evaporação dá o DTD, que mostra se a pressão de baixa está alta ou baixa para aquele ambiente.',
     onde: 'Split e self: na grelha de retorno, no ar que entra no filtro da evaporadora. Câmara e adega: na aspiração do evaporador (lado de trás do forçador, onde o ar é puxado), longe da porta e da lâmpada.',
