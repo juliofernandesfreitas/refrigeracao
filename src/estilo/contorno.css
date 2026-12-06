@@ -5,8 +5,8 @@
 @media (prefers-color-scheme: dark) { :root:not([data-theme="light"]) { --br-fim: #FFFFFF; } }
 :root[data-theme="dark"] { --br-fim: #FFFFFF; }
 
-:root[data-contorno="bandeira"] :is(.cartao, .lado, .passos-numerados, .contexto-campo, .menu-cartao) { position: relative; }
-:root[data-contorno="bandeira"] :is(.cartao, .lado, .passos-numerados, .contexto-campo, .menu-cartao)::before {
+:root[data-contorno="bandeira"] :is(.cartao, .lado, .passos-numerados, .contexto-campo, .menu-cartao, .menu-grupo, .menu-atalho) { position: relative; }
+:root[data-contorno="bandeira"] :is(.cartao, .lado, .passos-numerados, .contexto-campo, .menu-cartao, .menu-grupo, .menu-atalho)::before {
   content: ''; position: absolute; inset: 0; z-index: 1; border-radius: inherit; padding: 2px; pointer-events: none;
   background: linear-gradient(135deg, var(--br-verde), var(--br-amarelo) 45%, var(--br-azul) 80%, var(--br-fim));
   -webkit-mask: linear-gradient(#000 0 0) content-box, linear-gradient(#000 0 0);

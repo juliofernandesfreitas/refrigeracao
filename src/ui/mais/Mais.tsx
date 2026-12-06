@@ -1,24 +1,17 @@
-import type { Config } from '../config';
-import type { Preferencias } from '../preferencias';
-import type { ArExterno } from '../automatico';
+import { useState } from 'preact/hooks';
+import { GRUPO_INICIAL, alternarGrupo, type GrupoMais } from './grupos';
 import type { Tema } from '../tema';
 import { TEMAS } from '../tema';
-import { AutomacoesLocal, EscolhaUnidade } from '../Sistema';
-import { Altitude } from '../Altitude';
 import { SecaoMenu, ItemMenu, LinhaMenu } from '../comp/Menu';
-import { EscolhaTema } from '../comp/EscolhaTema';
-import { Chave } from '../comp/Chave';
-import { useContorno } from '../contorno';
-import { fluido } from '../../core/saturacao';
+import { Icone, type NomeIcone } from '../comp/Icone';
 import { VERSAO_ATUAL } from '../novidades';
 import { useAtualizacao } from '../../atualizacao/atualizador';
-import { ESTILOS_BARRA, atalho, type Barra } from '../barra';
-import { ItensCabecalho } from '../comp/ItensCabecalho';
-import type { Cabecalho } from '../cabecalho';
 import { NOME_IA, escolherIa, iaEmUso, useEscolhaIa, type EstadoIa } from '../../foto/ia';
 
 /** Telas que abrem a partir do menu Mais (com botão Voltar no topo). */
 export const SUBTELAS = {
+  medicao: 'Medição',
+  aparencia: 'Aparência',
   atendimentos: 'Atendimentos salvos',
   agenda: 'Agenda do dia',
   versoes: 'Histórico de versões',
@@ -38,21 +31,10 @@ export const SUBTELAS = {
 export type Subtela = keyof typeof SUBTELAS;
 
 interface Props {
-  barra: Barra;
-  cfg: Config;
-  set: (m: Partial<Config>) => void;
-  prefs: Preferencias;
-  setPrefs: (m: Partial<Preferencias>) => void;
-  arExterno: ArExterno | null;
   tema: Tema;
-  setTema: (t: Tema) => void;
-  cab: Cabecalho;
-  setCab: (m: Partial<Cabecalho>) => void;
   novidadeNova: boolean;
   abrir: (s: Subtela) => void;
-  abrirEquipamento: () => void;
   qtdAtendimentos: number;
-  /** Visitas de hoje: quantas faltam e quantas são. */
   visitasHoje: { faltam: number; total: number };
 }
 
@@ -79,75 +61,62 @@ function EscolhaIa({ e }: { e: EstadoIa }) {
   );
 }
 
+/** Cartão compacto de acesso rápido no topo do menu Mais. */
+function Atalho({ icone, titulo, sub, valor, aoTocar }: { icone: NomeIcone; titulo: string; sub: string; valor?: string; aoTocar: () => void }) {
+  return (
+    <button type="button" class="menu-atalho" onClick={aoTocar}>
+      <span class="menu-atalho-cima">
+        <span class="menu-item-icone"><Icone nome={icone} /></span>
+        <span class="menu-atalho-titulo">{titulo}</span>
+        {valor && <span class="menu-atalho-valor">{valor}</span>}
+      </span>
+      <span class="menu-atalho-sub">{sub}</span>
+    </button>
+  );
+}
+
 /** Menu Mais: tema, configurações, histórico de versões e utilitários. */
-export function Mais({ barra, cfg, set, prefs, setPrefs, arExterno, tema, setTema, cab, setCab, novidadeNova, abrir, abrirEquipamento, qtdAtendimentos, visitasHoje }: Props) {
-  const perfil = cfg.perfis.find((p) => p.id === cfg.perfil) ?? cfg.perfis[0];
+export function Mais({ tema, novidadeNova, abrir, qtdAtendimentos, visitasHoje }: Props) {
   const atualizacao = useAtualizacao();
   const escolhaIa = useEscolhaIa();
-  const [contorno, setContorno] = useContorno();
+  const [grupo, setGrupo] = useState<GrupoMais | null>(GRUPO_INICIAL);
+  const grupos = {
+    aberta: (id: GrupoMais) => grupo === id,
+    alternar: (id: GrupoMais) => setGrupo((atual) => alternarGrupo(atual, id)),
+  };
   return (
     <>
-      <SecaoMenu titulo="Atendimentos" id="mais-atendimentos">
-        <ItemMenu icone="agenda" titulo={SUBTELAS.agenda}
-          sub={visitasHoje.total === 0 ? 'Visitas, rota no Maps ou Waze e tempo de cada serviço'
-            : visitasHoje.faltam === 0 ? 'Todas as visitas de hoje feitas' : `Faltam ${visitasHoje.faltam} de ${visitasHoje.total} visitas hoje`}
-          valor={visitasHoje.total > 0 ? String(visitasHoje.total) : undefined} aoTocar={() => abrir('agenda')} />
-        <ItemMenu icone="prancheta" titulo={SUBTELAS.atendimentos}
-          sub={qtdAtendimentos === 0 ? 'Nenhum ainda: salve no fim do Resultado' : 'Abrir, continuar ou enviar'}
-          valor={qtdAtendimentos > 0 ? String(qtdAtendimentos) : undefined} aoTocar={() => abrir('atendimentos')} />
-      </SecaoMenu>
-
-      <SecaoMenu titulo="Tema" id="mais-tema">
-        <EscolhaTema valor={tema} aoEscolher={setTema} />
-        <LinhaMenu titulo="Contorno verde e amarelo" sub="Linha nas cores da bandeira em volta das caixas">
-          <Chave ligada={contorno} rotulo="Contorno verde e amarelo" aoMudar={setContorno} />
-        </LinhaMenu>
-      </SecaoMenu>
-
-      <SecaoMenu titulo="Barra de atalhos" id="mais-barra">
-        <ItemMenu icone="barra" titulo={SUBTELAS.barra}
-          sub={`${ESTILOS_BARRA.find((e) => e.id === barra.estilo)?.nome} · ${barra.atalhos.map((id) => atalho(id).nome).join(', ')}`}
-          aoTocar={() => abrir('barra')} />
-      </SecaoMenu>
-
-      <SecaoMenu titulo="Cabeçalho" id="mais-cabecalho">
-        <div class="menu-linha menu-bloco">
-          <ItensCabecalho cab={cab} setCab={setCab} />
+      <section class="menu-secao" aria-labelledby="mais-rapido">
+        <h2 class="menu-secao-titulo" id="mais-rapido">Acesso rápido</h2>
+        <div class="menu-grade">
+          <Atalho icone="agenda" titulo="Agenda" sub={visitasHoje.total === 0 ? 'Visitas de hoje' : visitasHoje.faltam === 0 ? 'Tudo feito hoje' : `Faltam ${visitasHoje.faltam} de ${visitasHoje.total}`}
+            valor={visitasHoje.total > 0 ? String(visitasHoje.total) : undefined} aoTocar={() => abrir('agenda')} />
+          <Atalho icone="prancheta" titulo="Atendimentos" sub={qtdAtendimentos === 0 ? 'Nenhum salvo' : 'Abrir ou enviar'}
+            valor={qtdAtendimentos > 0 ? String(qtdAtendimentos) : undefined} aoTocar={() => abrir('atendimentos')} />
+          <Atalho icone="diagnostico" titulo="Painel ao vivo" sub="Manifold a cada segundo" aoTocar={() => abrir('painel')} />
+          <Atalho icone="circuito" titulo="Simulador" sub="Laboratório frigorífico" aoTocar={() => abrir('simulador')} />
         </div>
-      </SecaoMenu>
+      </section>
 
-      <SecaoMenu titulo="Configurações" id="mais-config">
-        <LinhaMenu titulo="Unidade do manômetro" sub="Pressões em todas as telas" empilhar>
-          <EscolhaUnidade valor={cfg.unidade} aoEscolher={(unidade) => set({ unidade })} />
-        </LinhaMenu>
-        <div class="menu-linha menu-bloco">
-          <Altitude valor={cfg.altitude} onValor={(altitude) => set({ altitude })} />
-        </div>
+      <SecaoMenu titulo="Manifold" icone="bluetooth" id="mais-manifold" aberta={grupos.aberta('manifold')} aoAlternar={() => grupos.alternar('manifold')}>
+        <ItemMenu icone="bluetooth" titulo={SUBTELAS.bluetooth} sub="Gravar o que o manifold manda (Elitech LMG-10W)" aoTocar={() => abrir('bluetooth')} />
         <EscolhaIa e={escolhaIa} />
-        <div class="menu-linha menu-bloco">
-          <AutomacoesLocal prefs={prefs} setPrefs={setPrefs} arExterno={arExterno} />
-        </div>
-        <ItemMenu icone="local" titulo="Equipamento padrão" sub={`${fluido(cfg.fluido).rotulo}, ${perfil.nome.toLowerCase()}`} aoTocar={abrirEquipamento} />
-        <ItemMenu icone="ajustes" titulo={SUBTELAS.faixas} sub="SA, SR, DTD e CTOA de cada sistema" aoTocar={() => abrir('faixas')} />
-        <ItemMenu icone="atualizar" titulo={SUBTELAS.atualizacoes} sub={atualizacao.automatica ? 'Automáticas ativadas' : 'Só quando você mandar'} aoTocar={() => abrir('atualizacoes')} />
       </SecaoMenu>
 
-      <SecaoMenu titulo="Manifold" id="mais-manifold">
-        <ItemMenu icone="diagnostico" titulo={SUBTELAS.painel} sub="Pressões com mínimo e máximo, saturação, pinças, SA e SR a cada segundo" aoTocar={() => abrir('painel')} />
-        <ItemMenu icone="bluetooth" titulo={SUBTELAS.bluetooth} sub="Gravar o que o manifold manda pelo Bluetooth (Elitech LMG-10W)" aoTocar={() => abrir('bluetooth')} />
-      </SecaoMenu>
-
-      <SecaoMenu titulo="Simulador" id="mais-simulador">
-        <ItemMenu icone="circuito" titulo={SUBTELAS.simulador} sub="Laboratório: equipamentos, compressores em corte, expansão e falhas" aoTocar={() => abrir('simulador')} />
-      </SecaoMenu>
-
-      <SecaoMenu titulo="Consulta" id="mais-consulta">
+      <SecaoMenu titulo="Consulta técnica" icone="prancheta" id="mais-consulta" aberta={grupos.aberta('consulta')} aoAlternar={() => grupos.alternar('consulta')}>
         <ItemMenu icone="subida" titulo={SUBTELAS.linha} sub="SR perdido na subida da linha de líquido" aoTocar={() => abrir('linha')} />
         <ItemMenu icone="valvula" titulo={SUBTELAS.vet} sub="Teste do bulbo, ajuste e instalação" aoTocar={() => abrir('vet')} />
-        <ItemMenu icone="taca" titulo={SUBTELAS.vinhos} sub="Champanhe, brancos, tintos: temperatura ideal e a da adega" aoTocar={() => abrir('vinhos')} />
+        <ItemMenu icone="ajustes" titulo={SUBTELAS.faixas} sub="SA, SR, DTD e CTOA de cada sistema" aoTocar={() => abrir('faixas')} />
+        <ItemMenu icone="taca" titulo={SUBTELAS.vinhos} sub="Temperatura ideal e a da adega" aoTocar={() => abrir('vinhos')} />
       </SecaoMenu>
 
-      <SecaoMenu titulo="App" id="mais-app">
+      <SecaoMenu titulo="Configurações" icone="ajustes" id="mais-configuracoes" aberta={grupos.aberta('configuracoes')} aoAlternar={() => grupos.alternar('configuracoes')}>
+        <ItemMenu icone="ajustes" titulo={SUBTELAS.medicao} sub="Equipamento, unidade e localização" aoTocar={() => abrir('medicao')} />
+        <ItemMenu icone="sol" titulo={SUBTELAS.aparencia} sub="Tema, contorno e cabeçalho" aoTocar={() => abrir('aparencia')} />
+      </SecaoMenu>
+
+      <SecaoMenu titulo="App" icone="info" id="mais-app" aberta={grupos.aberta('app')} aoAlternar={() => grupos.alternar('app')}>
+        <ItemMenu icone="atualizar" titulo={SUBTELAS.atualizacoes} sub={atualizacao.automatica ? 'Automáticas ativadas' : 'Só quando você mandar'} aoTocar={() => abrir('atualizacoes')} />
         <ItemMenu icone="historico" titulo={SUBTELAS.versoes} sub="O que mudou em cada versão" valor={VERSAO_ATUAL} aviso={novidadeNova} aoTocar={() => abrir('versoes')} />
         <ItemMenu icone="dados" titulo={SUBTELAS.dados} sub="Guardar ou passar ajustes e atendimentos" aoTocar={() => abrir('dados')} />
         <ItemMenu icone="info" titulo={SUBTELAS.sobre} sub="Versão, referências e avisos" aoTocar={() => abrir('sobre')} />

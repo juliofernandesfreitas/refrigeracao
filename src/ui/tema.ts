@@ -4,7 +4,7 @@
  */
 import { useEffect, useState } from 'preact/hooks';
 
-export type Tema = 'auto' | 'claro' | 'escuro' | 'clean' | 'clean-escuro';
+export type Tema = 'auto' | 'claro' | 'escuro' | 'clean' | 'clean-escuro' | 'futuro';
 
 export interface OpcaoTema {
   id: Tema;
@@ -18,6 +18,7 @@ export const TEMAS: readonly OpcaoTema[] = [
   { id: 'escuro', nome: 'Escuro AMOLED', descricao: 'Preto puro, gasta menos bateria' },
   { id: 'clean', nome: 'Clean', descricao: 'Claro, sem textos de ajuda nem sombras' },
   { id: 'clean-escuro', nome: 'Clean escuro', descricao: 'Preto puro e só o essencial' },
+  { id: 'futuro', nome: 'Futuro Neon', descricao: 'Ousado: vidro, brilho ciano e verde-água' },
 ];
 
 const CHAVE = 'refrigeracao.tema.v1';
@@ -27,12 +28,13 @@ export function lerTema(guardado: string | null): Tema {
 }
 
 /** Atributos do <html> para cada tema: data-theme (cores) e data-visual (menos informação). */
-export function atributosDoTema(t: Tema): { theme: 'light' | 'dark' | null; visual: 'clean' | null } {
+export function atributosDoTema(t: Tema): { theme: 'light' | 'dark' | null; visual: 'clean' | 'futuro' | null } {
   switch (t) {
     case 'claro': return { theme: 'light', visual: null };
     case 'escuro': return { theme: 'dark', visual: null };
     case 'clean': return { theme: 'light', visual: 'clean' };
     case 'clean-escuro': return { theme: 'dark', visual: 'clean' };
+    case 'futuro': return { theme: 'dark', visual: 'futuro' };
     default: return { theme: null, visual: null };
   }
 }
@@ -47,7 +49,7 @@ export function aplicarTema(t: Tema): void {
   if (theme) raiz.dataset.theme = theme; else delete raiz.dataset.theme;
   if (visual) raiz.dataset.visual = visual; else delete raiz.dataset.visual;
   // Barra de status do celular acompanha o painel do topo.
-  const cor = theme === 'dark' ? '#000000' : visual === 'clean' ? '#FFFFFF' : theme === 'light' ? '#0F2336' : null;
+  const cor = visual === 'futuro' ? '#05070F' : theme === 'dark' ? '#000000' : visual === 'clean' ? '#FFFFFF' : theme === 'light' ? '#0F2336' : null;
   document.querySelectorAll<HTMLMetaElement>('meta[name="theme-color"]').forEach((m) => {
     if (!m.dataset.original) m.dataset.original = m.content;
     m.content = cor ?? m.dataset.original;

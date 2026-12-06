@@ -1,12 +1,27 @@
 import type { ComponentChildren } from 'preact';
 import { Icone, type NomeIcone } from './Icone';
 
-/** Grupo do menu: título pequeno e um cartão com as linhas. */
-export function SecaoMenu({ titulo, children, id }: { titulo: string; children: ComponentChildren; id?: string }) {
+/** Grupo recolhível: o cartão inteiro do cabeçalho abre e fecha suas opções. */
+export function SecaoMenu({ titulo, children, id, icone, aberta = true, aoAlternar }: {
+  titulo: string; children: ComponentChildren; id?: string; icone?: NomeIcone; aberta?: boolean; aoAlternar?: () => void;
+}) {
+  const fechavel = !!aoAlternar;
   return (
-    <section class="menu-secao" aria-labelledby={id}>
-      <h2 class="menu-secao-titulo" id={id}>{titulo}</h2>
-      <div class="menu-cartao">{children}</div>
+    <section class={`menu-secao${fechavel ? ' menu-grupo' : ''}`} aria-labelledby={id}>
+      {fechavel ? (
+        <button type="button" class="menu-secao-titulo menu-secao-botao" id={id} aria-expanded={aberta} aria-controls={id ? `${id}-opcoes` : undefined} onClick={(evento) => {
+          const cartao = evento.currentTarget;
+          aoAlternar?.();
+          requestAnimationFrame(() => cartao.scrollIntoView({ block: 'nearest', behavior: 'auto' }));
+        }}>
+          {icone && <span class="menu-item-icone" aria-hidden="true"><Icone nome={icone} /></span>}
+          <span class="menu-grupo-titulo">{titulo}</span>
+          <span class="menu-secao-seta" aria-hidden="true"><Icone nome="abaixo" tamanho={16} /></span>
+        </button>
+      ) : (
+        <h2 class="menu-secao-titulo" id={id}>{titulo}</h2>
+      )}
+      {fechavel ? <div class="menu-grupo-opcoes" id={id ? `${id}-opcoes` : undefined} hidden={!aberta}>{aberta && children}</div> : <div class="menu-cartao">{children}</div>}
     </section>
   );
 }

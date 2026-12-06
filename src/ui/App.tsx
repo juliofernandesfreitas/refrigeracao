@@ -19,6 +19,8 @@ import { marcarVistas, temNaoVista } from './novidades';
 import { useTema } from './tema';
 import { CabecalhoVoltar } from './comp/CabecalhoVoltar';
 import { Mais, SUBTELAS, type Subtela } from './mais/Mais';
+import { Medicao } from './mais/Medicao';
+import { Aparencia } from './mais/Aparencia';
 import { HistoricoVersoes } from './mais/HistoricoVersoes';
 import { DadosExportacao } from './mais/DadosExportacao';
 import { SobreApp } from './mais/SobreApp';
@@ -90,7 +92,8 @@ export function App() {
 
   // Resultado e telas do menu Mais entram no histórico para o botão Voltar do celular fechar só elas.
   useEffect(() => {
-    const voltar = () => { setResultadoAberto(false); setSub(null); };
+    // Aparência › Barra de atalhos empilha uma subtela sobre outra: Voltar devolve à de baixo.
+    const voltar = () => { setResultadoAberto(false); setSub((history.state as { sub?: Subtela } | null)?.sub ?? null); };
     window.addEventListener('popstate', voltar);
     return () => window.removeEventListener('popstate', voltar);
   }, []);
@@ -107,7 +110,8 @@ export function App() {
   const noResultado = aba === 'diag' && resultadoAberto;
 
   const abrirSub = (s: Subtela) => {
-    history.pushState({ sub: s }, '');
+    const nivel = ((history.state as { nivel?: number } | null)?.nivel ?? 0) + 1;
+    history.pushState({ sub: s, nivel }, '');
     setSub(s);
     if (s === 'versoes') { marcarVistas(); setNovidadeNova(false); }
     window.scrollTo(0, 0);
@@ -116,6 +120,12 @@ export function App() {
     if ((history.state as { sub?: string } | null)?.sub) history.back();
     else setSub(null);
     window.scrollTo(0, 0);
+  };
+  /** Sai de todas as subtelas empilhadas de uma vez (ao trocar de aba). */
+  const sairDasSubs = () => {
+    const nivel = (history.state as { nivel?: number } | null)?.nivel ?? 0;
+    if (nivel > 0) history.go(-nivel);
+    setSub(null);
   };
   const naSub = aba === 'mais' && sub !== null;
 
@@ -206,7 +216,13 @@ export function App() {
           <CabecalhoVoltar titulo="Resultado" rotuloVoltar="Voltar às leituras" aoVoltar={fecharResultado}
             sub={`${fluido(cfg.fluido).rotulo} · ${CURTO[perfil.id] ?? perfil.nome} · ${cfg.altitude || '0'} m`} />
         )}
-        {naSub && <CabecalhoVoltar titulo={SUBTELAS[sub]} sub="Mais" rotuloVoltar="Voltar ao menu Mais" aoVoltar={fecharSub} />}
+        {naSub && (() => {
+          // Subtela aberta por cima de outra (Aparência › Barra de atalhos): Voltar leva à de baixo.
+          const nivel = (history.state as { nivel?: number } | null)?.nivel ?? 1;
+          const deAparencia = sub === 'barra' && nivel > 1;
+          return <CabecalhoVoltar titulo={SUBTELAS[sub]} sub={deAparencia ? 'Mais › Aparência' : 'Mais'}
+            rotuloVoltar={deAparencia ? 'Voltar a Aparência' : 'Voltar ao menu Mais'} aoVoltar={fecharSub} />;
+        })()}
         {!noResultado && !naSub && (<>
         <div class="painel-linha">
           <h1>{titulo}</h1>
@@ -267,11 +283,12 @@ export function App() {
         {aba === 'faixas' && <Faixas cfg={cfg} set={set} />}
         {aba === 'agenda' && <Agenda agenda={agenda} setAgenda={setAgenda} />}
         {aba === 'mais' && !naSub && (
-          <Mais barra={barra} cfg={cfg} set={set} prefs={prefs} setPrefs={setPrefs} arExterno={arExterno} tema={tema} setTema={setTema}
-            cab={cab} setCab={setCab} novidadeNova={novidadeNova} abrir={abrirSub} abrirEquipamento={() => setFolha(true)}
+          <Mais tema={tema} novidadeNova={novidadeNova} abrir={abrirSub}
             qtdAtendimentos={atendimentos.length}
             visitasHoje={{ total: hoje.length, faltam: hoje.filter((v) => situacao(v) !== 'feita').length }} />
         )}
+        {naSub && sub === 'medicao' && <Medicao cfg={cfg} set={set} prefs={prefs} setPrefs={setPrefs} arExterno={arExterno} abrirEquipamento={() => setFolha(true)} />}
+        {naSub && sub === 'aparencia' && <Aparencia barra={barra} tema={tema} setTema={setTema} cab={cab} setCab={setCab} abrirBarra={() => abrirSub('barra')} />}
         {naSub && sub === 'versoes' && <HistoricoVersoes />}
         {naSub && sub === 'faixas' && <Faixas cfg={cfg} set={set} />}
         {naSub && sub === 'atualizacoes' && <CartaoAtualizacoes />}
@@ -297,7 +314,7 @@ export function App() {
       <BarraAtalhos itens={itensDaBarra(barra, novidadeNova)} ativo={aba} estilo={barra.estilo}
         aoTocar={(id) => {
           if (resultadoAberto) fecharResultado();
-          if (sub) fecharSub();
+          if (sub) sairDasSubs();
           setAba(id as Aba); window.scrollTo(0, 0);
         }} />
 
