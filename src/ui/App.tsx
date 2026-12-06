@@ -26,6 +26,7 @@ import { LinhaLiquido } from './mais/LinhaLiquido';
 import { AjudaVet } from './mais/AjudaVet';
 import { EscolhaBarra, itensDaBarra } from './mais/EscolhaBarra';
 import { CapturaBluetooth } from './mais/CapturaBluetooth';
+import { PainelManifold } from './PainelManifold';
 import { SimuladorExploradorAdiado } from './simulador/adiado';
 import { useCabecalho } from './cabecalho';
 import { useSaidaSegura } from './saida';
@@ -276,6 +277,7 @@ export function App() {
         {naSub && sub === 'linha' && <LinhaLiquido cfg={cfg} leituras={leituras} />}
         {naSub && sub === 'vet' && <AjudaVet />}
         {naSub && sub === 'barra' && <EscolhaBarra barra={barra} setBarra={setBarra} />}
+        {naSub && sub === 'painel' && <PainelManifold cfg={cfg} comConectar />}
         {naSub && sub === 'bluetooth' && <CapturaBluetooth />}
         {naSub && sub === 'simulador' && <SimuladorExploradorAdiado cfg={cfg} leituras={leituras} />}
         {naSub && sub === 'agenda' && <Agenda agenda={agenda} setAgenda={setAgenda} />}
