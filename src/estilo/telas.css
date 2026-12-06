@@ -133,6 +133,10 @@ body.digitando .tela { padding-bottom: 40vh; }
 .foto-entrada .nota { margin-bottom: var(--e3); }
 .foto-entrada-botoes { display: grid; grid-template-columns: 1fr 1fr; gap: var(--e2); }
 .foto-bluetooth { grid-column: 1 / -1; min-height: var(--toque-grande); }
+.bt-ao-vivo { display: flex; align-items: center; gap: var(--e2); margin: var(--e2) 0 0; font-size: var(--fs-rotulo); font-weight: var(--fw-medio); color: var(--cor-tinta-suave); }
+.bt-ponto { flex: none; width: 10px; height: 10px; border-radius: 50%; background: #1fa055; animation: bt-pulso 1.2s ease-in-out infinite; }
+@keyframes bt-pulso { 50% { opacity: 0.35; } }
+@media (prefers-reduced-motion: reduce) { .bt-ponto { animation: none; } }
 .bt-rotulo { margin: 0; font-size: var(--fs-rotulo); color: var(--cor-tinta-suave); }
 .bt-valor { margin: 0 0 var(--e2); font-variant-numeric: tabular-nums; }
 .bt-valor b { font-size: 1.6em; }

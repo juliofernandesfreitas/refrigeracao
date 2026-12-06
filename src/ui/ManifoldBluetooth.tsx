@@ -1,4 +1,4 @@
-import { useEffect, useState } from 'preact/hooks';
+import { useEffect, useRef, useState } from 'preact/hooks';
 import { ManifoldAoVivo, type SituacaoAoVivo } from '../bluetooth/manifoldAoVivo';
 import { ble } from '../bluetooth/plugin';
 import type { LeituraElitech } from '../bluetooth/elitech';
@@ -8,11 +8,19 @@ import type { Config } from './config';
 import { Folha } from './comp/Folha';
 import { Icone } from './comp/Icone';
 
+/** Endereço do último manifold que conectou. */
+const CHAVE_MANIFOLD = 'refrigeracao.manifold.v1';
+
 /** A conexão continua viva com a folha fechada: abrir de novo mostra a leitura na hora. */
 let conexao: ManifoldAoVivo | null = null;
 const ouvintes = new Set<(s: SituacaoAoVivo) => void>();
 function manifold(): ManifoldAoVivo {
-  conexao ??= new ManifoldAoVivo(ble, (s) => ouvintes.forEach((f) => f(s)));
+  conexao ??= new ManifoldAoVivo(ble, (s) => ouvintes.forEach((f) => f(s)), {
+    memoria: {
+      ler: () => { try { return localStorage.getItem(CHAVE_MANIFOLD); } catch { return null; } },
+      gravar: (id) => { try { localStorage.setItem(CHAVE_MANIFOLD, id); } catch { /* sem espaço */ } },
+    },
+  });
   return conexao;
 }
 
@@ -36,7 +44,7 @@ export function camposDoManifold(l: LeituraElitech, cfg: Config): Record<string,
 
 const TEXTO_ESTADO: Record<SituacaoAoVivo['estado'], string> = {
   parado: 'Desconectado',
-  procurando: 'Procurando o manifold…',
+  procurando: 'Procurando o manifold pelo anúncio…',
   conectando: 'Conectando…',
   iniciando: 'Pedindo as leituras…',
   lendo: 'Ao vivo',
@@ -47,12 +55,11 @@ interface Props {
   cfg: Config;
   aberta: boolean;
   aoFechar: () => void;
-  aoPreencher: (campos: Record<string, string>) => void;
   aoTrocarFluido: (id: string) => void;
 }
 
 /** Folha com as leituras ao vivo do manifold Elitech pelo Bluetooth. */
-export function ManifoldBluetooth({ cfg, aberta, aoFechar, aoPreencher, aoTrocarFluido }: Props) {
+export function ManifoldBluetooth({ cfg, aberta, aoFechar, aoTrocarFluido }: Props) {
   const s = useManifoldAoVivo();
   const m = manifold();
   const uni = UNIDADES.find((u) => u.id === cfg.unidade)!.rotulo;
@@ -66,6 +73,13 @@ export function ManifoldBluetooth({ cfg, aberta, aoFechar, aoPreencher, aoTrocar
   const campos = l ? camposDoManifold(l, cfg) : {};
   const fluido = l ? idDoFluido(l.fluido) : null;
   const outroFluido = fluido && fluido !== cfg.fluido ? fluido : null;
+  // Quando as leituras começam a chegar, a janela fecha sozinha e o Diagnóstico já vem preenchido
+  // (fica aberta se o gás do manifold for outro, para o técnico escolher).
+  const antes = useRef(s.estado);
+  useEffect(() => {
+    if (aberta && s.estado === 'lendo' && antes.current !== 'lendo' && !outroFluido) aoFechar();
+    antes.current = s.estado;
+  }, [s.estado, aberta]);
   const ocupado = s.estado === 'procurando' || s.estado === 'conectando' || s.estado === 'iniciando';
   const valor = (k: string, unidade: string) => (
     <p class="bt-valor"><b>{campos[k] ?? '—'}</b> <span>{campos[k] ? unidade : ''}</span></p>
@@ -106,9 +120,9 @@ export function ManifoldBluetooth({ cfg, aberta, aoFechar, aoPreencher, aoTrocar
           {s.estado === 'parado' || s.estado === 'erro'
             ? <button type="button" class="botao botao-secundario" onClick={() => void m.conectar()}><Icone nome="bluetooth" />Conectar</button>
             : <button type="button" class="botao botao-secundario" onClick={() => void m.desconectar()}>Desconectar</button>}
-          <button type="button" class="botao botao-principal" disabled={!l} onClick={() => aoPreencher(campos)}>Preencher</button>
+          <button type="button" class="botao botao-principal" onClick={aoFechar}>{l ? 'Ver o Diagnóstico' : 'Fechar'}</button>
         </div>
-        <p class="nota ajuda">Feche o app AI Tools antes: o manifold só conversa com um aplicativo por vez. A conexão continua com esta janela fechada; abra de novo para preencher com a leitura do momento.</p>
+        <p class="nota ajuda">Enquanto estiver conectado, as leituras entram sozinhas no Diagnóstico e se atualizam a cada segundo. Feche o app AI Tools antes: o manifold só conversa com um aplicativo por vez.</p>
       </div>
     </Folha>
   );

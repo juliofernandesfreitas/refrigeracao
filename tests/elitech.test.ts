@@ -75,6 +75,7 @@ describe('conexão ao vivo', () => {
     let notif: ((v: DataView) => void) | null = null;
     let caiu: (() => void) | null = null;
     const escritos: { carac: string; hex: string }[] = [];
+    const conectados: string[] = [];
     const ble: Ble = {
       initialize: async () => {},
       isEnabled: async () => true,
@@ -84,7 +85,7 @@ describe('conexão ao vivo', () => {
         cb({ device: { deviceId: 'C7:EA:11:28:8D:29', name: 'LMG-10W' }, localName: 'LMG-10W' } as ScanResult);
       },
       stopLEScan: async () => {},
-      connect: async (_id, aoDesconectar) => { caiu = () => aoDesconectar?.(_id); },
+      connect: async (_id, aoDesconectar) => { if (!conectados.includes(_id)) conectados.push(_id); caiu = () => aoDesconectar?.(_id); },
       disconnect: async () => {},
       getServices: async () => [],
       read: async () => new DataView(new ArrayBuffer(0)),
@@ -93,7 +94,7 @@ describe('conexão ao vivo', () => {
       startNotifications: async (_id, _s, c, cb) => { if (c === CARAC_LEITURAS) notif = cb; },
     };
     return {
-      ble, escritos,
+      ble, escritos, conectados,
       mandar: (b: Uint8Array) => notif!(new DataView(b.buffer)),
       cair: () => caiu!(),
     };
@@ -102,14 +103,14 @@ describe('conexão ao vivo', () => {
   it('conecta no LMG-10W, manda os comandos na fcfe e entrega as leituras', async () => {
     const f = manifoldFalso();
     const estados: SituacaoAoVivo[] = [];
+    // O manifold responde logo depois do 4º comando (como o de verdade, ~20 ms depois).
+    const escrever = f.ble.writeWithoutResponse;
+    f.ble.writeWithoutResponse = async (...a) => { await escrever(...a); if (f.escritos.length === 4) f.mandar(leituraDoManifold(1990, 257, 0, 0x7ff8)); };
     const m = new ManifoldAoVivo(f.ble, (s) => estados.push(s), { agora: () => dataBrasilia('2026-12-06T05:37:50Z'), pausa: async () => {} });
     await m.conectar();
     expect(f.escritos.map((e) => e.carac)).toEqual(Array(4).fill(CARAC_COMANDOS));
     expect(f.escritos.map((e) => e.hex)).toEqual(GRAVADOS);
-    expect(m.situacao().estado).toBe('iniciando');
     expect(m.situacao().aparelho).toBe('LMG-10W');
-
-    f.mandar(leituraDoManifold(1990, 257, 0, 0x7ff8));
     expect(m.situacao().estado).toBe('lendo');
     expect(m.situacao().leitura?.pBaixa).toBe(199);
 
@@ -117,12 +118,36 @@ describe('conexão ao vivo', () => {
     expect(m.situacao().estado).toBe('erro');
     f.mandar(leituraDoManifold(500, 257, 0, 0x7ff8)); // depois de cair não vale mais
     expect(m.situacao().leitura?.pBaixa).toBe(199);
-    expect(estados.some((s) => s.estado === 'procurando')).toBe(true);
+    expect(f.conectados).toEqual(['C7:EA:11:28:8D:29']); // direto pelo endereço, sem procurar
+    expect(estados.some((s) => s.estado === 'procurando')).toBe(false);
+  });
+
+  it('se não conecta direto, procura pelo anúncio e lembra o endereço', async () => {
+    const f = manifoldFalso();
+    const connect = f.ble.connect;
+    f.ble.connect = async (id, cb, op) => { f.conectados.push(id); if (id === 'AA:AA:AA:AA:AA:AA') throw new Error('falhou'); await connect(id, cb, op); };
+    f.ble.writeWithoutResponse = async () => { f.mandar(leituraDoManifold(100, 200, 300, 400)); };
+    let gravado = '';
+    const m = new ManifoldAoVivo(f.ble, () => {}, { pausa: async () => {}, memoria: { ler: () => 'AA:AA:AA:AA:AA:AA', gravar: (id) => { gravado = id; } } });
+    await m.conectar();
+    expect(f.conectados).toEqual(['AA:AA:AA:AA:AA:AA', 'C7:EA:11:28:8D:29']);
+    expect(m.situacao().estado).toBe('lendo');
+    expect(gravado).toBe('C7:EA:11:28:8D:29');
+  });
+
+  it('conectou mas não vem leitura: manda os comandos de novo e depois avisa', async () => {
+    const f = manifoldFalso();
+    const m = new ManifoldAoVivo(f.ble, () => {}, { pausa: async () => {} });
+    await m.conectar();
+    expect(f.escritos).toHaveLength(8);
+    expect(m.situacao().estado).toBe('erro');
+    expect(m.situacao().erro).toMatch(/não mandou as leituras/);
   });
 
   it('avisa quando não acha o manifold', async () => {
     const f = manifoldFalso();
     f.ble.requestLEScan = async () => {};
+    f.ble.connect = async () => { throw new Error('fora de alcance'); };
     const m = new ManifoldAoVivo(f.ble, () => {}, { pausa: async () => {}, tempoProcura: 1000 });
     await m.conectar();
     expect(m.situacao().estado).toBe('erro');

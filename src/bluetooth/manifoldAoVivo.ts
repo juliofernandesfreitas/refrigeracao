@@ -31,10 +31,18 @@ export class ManifoldAoVivo {
   constructor(
     private ble: Ble,
     private aoMudar: (s: SituacaoAoVivo) => void,
-    private op: { agora?: () => Date; pausa?: (ms: number) => Promise<void>; tempoProcura?: number } = {},
+    private op: {
+      agora?: () => Date;
+      pausa?: (ms: number) => Promise<void>;
+      tempoProcura?: number;
+      /** Guarda o endereço do último manifold que funcionou, para conectar direto da próxima vez. */
+      memoria?: { ler(): string | null; gravar(id: string): void };
+    } = {},
   ) {}
 
   situacao(): SituacaoAoVivo { return { ...this.s }; }
+
+  private lendo() { return this.s.estado === 'lendo'; }
 
   private mudar(p: Partial<SituacaoAoVivo>) {
     this.s = { ...this.s, ...p };
@@ -46,7 +54,7 @@ export class ManifoldAoVivo {
   /** Procura o manifold (o MAC conhecido ou um nome LMG/Elitech) por até alguns segundos. */
   private async procurar(vez: number): Promise<{ id: string; nome: string } | null> {
     let achado: { id: string; nome: string } | null = null;
-    await this.ble.requestLEScan({ allowDuplicates: false }, (r: ScanResult) => {
+    await this.ble.requestLEScan({ allowDuplicates: true }, (r: ScanResult) => {
       const nome = r.localName || r.device.name || '';
       if (!achado && (mesmoMac(r.device.deviceId, MAC_PADRAO) || nomeDeManifold(nome))) achado = { id: r.device.deviceId, nome: nome || r.device.deviceId };
     });
@@ -60,28 +68,51 @@ export class ManifoldAoVivo {
     if (this.s.estado !== 'parado' && this.s.estado !== 'erro') return;
     const vez = ++this.vez;
     this.montador = new Montador();
-    this.mudar({ estado: 'procurando', erro: null, leitura: null, quando: null });
+    this.mudar({ estado: 'conectando', erro: null, leitura: null, quando: null });
     try {
       if (!this.iniciado) { await this.ble.initialize(); this.iniciado = true; }
       if (!(await this.ble.isEnabled())) await this.ble.requestEnable();
-      const achado = await this.procurar(vez);
-      if (vez !== this.vez) return;
-      if (!achado) {
-        this.mudar({ estado: 'erro', erro: 'Manifold não encontrado. Ligue o manifold, feche o AI Tools e chegue o celular perto.' });
-        return;
+      // 1º: conecta direto no endereço conhecido. Funciona mesmo quando o manifold não anuncia
+      // (por exemplo, ainda ligado ao AI Tools em segundo plano, que no Android divide a conexão).
+      const conhecido = this.op.memoria?.ler() ?? MAC_PADRAO;
+      let achado: { id: string; nome: string } | null = null;
+      this.mudar({ estado: 'conectando', aparelho: 'LMG-10W' });
+      try {
+        await this.ble.connect(conhecido, () => this.caiu(vez), { timeout: 8000 });
+        achado = { id: conhecido, nome: 'LMG-10W' };
+      } catch {
+        if (vez !== this.vez) return;
+        // 2º: procura pelo anúncio (MAC ou nome LMG/Elitech) e conecta no que achar.
+        this.mudar({ estado: 'procurando' });
+        const visto = await this.procurar(vez);
+        if (vez !== this.vez) return;
+        if (!visto) {
+          this.mudar({ estado: 'erro', erro: 'Manifold não encontrado. Confira se ele está ligado e com o Bluetooth ativo, chegue o celular perto e toque em Conectar de novo.' });
+          return;
+        }
+        this.mudar({ estado: 'conectando', aparelho: visto.nome });
+        await this.ble.connect(visto.id, () => this.caiu(vez), { timeout: 15000 });
+        achado = visto;
       }
-      this.mudar({ estado: 'conectando', aparelho: achado.nome });
-      await this.ble.connect(achado.id, () => this.caiu(vez), { timeout: 15000 });
       this.id = achado.id;
+      this.op.memoria?.gravar(achado.id);
       if (vez !== this.vez) { await this.desligarId(); return; }
       this.mudar({ estado: 'iniciando' });
       await this.ble.startNotifications(achado.id, SERVICO, CARAC_LEITURAS, (v) => this.chegou(vez, v));
       await this.pausa(1000);
-      for (const c of comandosIniciais((this.op.agora ?? (() => new Date()))())) {
-        if (vez !== this.vez) return;
-        await this.ble.writeWithoutResponse(achado.id, SERVICO, CARAC_COMANDOS, new DataView(c.buffer, c.byteOffset, c.byteLength));
-        await this.pausa(120);
+      // Manda os comandos de início; sem leitura em ~6 s, manda de novo uma vez antes de desistir.
+      for (let tentativa = 0; tentativa < 2; tentativa++) {
+        for (const c of comandosIniciais((this.op.agora ?? (() => new Date()))())) {
+          if (vez !== this.vez) return;
+          await this.ble.writeWithoutResponse(achado.id, SERVICO, CARAC_COMANDOS, new DataView(c.buffer, c.byteOffset, c.byteLength));
+          await this.pausa(120);
+        }
+        for (let t = 0; t < 6000 && vez === this.vez && !this.lendo(); t += 250) await this.pausa(250);
+        if (vez !== this.vez || this.lendo()) return;
       }
+      await this.desligarId();
+      this.vez++;
+      this.mudar({ estado: 'erro', erro: 'O manifold conectou mas não mandou as leituras. Feche o AI Tools de vez (arraste para fora da lista de apps recentes) e toque em Conectar de novo.' });
     } catch (e) {
       if (vez !== this.vez) return;
       await this.desligarId();
