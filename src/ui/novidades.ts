@@ -15,6 +15,17 @@ export interface Novidade {
 
 export const NOVIDADES: readonly Novidade[] = [
   {
+    id: '2026-12-05 21:35',
+    versao: '0.1.43',
+    titulo: 'Simulador: ajustes conforme a especificação',
+    itens: [
+      'No retorno de líquido, a válvula de expansão também fica marcada como crítica, junto com o compressor.',
+      'Na falta de gás, a linha de líquido fica destacada junto com o tanque e o visor, e a entrada do evaporador aparece com geada (também no filtro obstruído).',
+      'Com orifício fixo, o acumulador de sucção entra sozinho no desenho.',
+      'Novo aviso de combinação rara entre compressor e expansão, como centrífugo ou parafuso com capilar.',
+    ],
+  },
+  {
     id: '2026-12-05 21:30',
     versao: '0.1.42',
     titulo: 'Simulador frigorífico: compressores em corte e zoom',

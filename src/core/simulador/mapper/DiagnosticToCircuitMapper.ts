@@ -12,7 +12,7 @@ import type { Perfil } from '../../perfis';
 import { compressor as criarCompressor, type CompressorConfig } from '../model/compressor';
 import { expansaoDoPerfil, expansaoPadrao, familiaExpansao, type ExpansionConfig } from '../model/expansao';
 import { DIAGNOSTIC_SCENARIOS, type DiagnosticScenarioId } from '../model/cenario';
-import { fluidoNoCircuito, montarEstadoCircuito, type CircuitDiagramState } from '../model/estadoCircuito';
+import { fluidoNoCircuito, montarEstadoCircuito, type CircuitDiagramState, type OpcoesExibicao } from '../model/estadoCircuito';
 
 /** SH no compressor abaixo disto = retorno de líquido (mesmo limite do alerta do diagnóstico). */
 export const SH_RETORNO_LIQUIDO = 3;
@@ -32,6 +32,8 @@ export interface EntradaSimulador {
   cargaOrificio?: number;
   /** Ventilador do condensador parado (visto no local). */
   ventiladorCondensadorParado?: boolean;
+  /** Sondas, acessórios comerciais e modo cliente. */
+  opcoes?: OpcoesExibicao;
 }
 
 export interface Escolha {
@@ -114,11 +116,12 @@ export function mapearDiagnosticoParaCircuito(e: EntradaSimulador): CircuitDiagr
       sh, sc: c.sr, dtFiltro: c.quedaFiltro, ctoa: c.ctoa,
     },
     alertas: [...c.avisosLeitura.map((texto) => ({ nivel: 'atencao' as const, texto })), ...alertasDiagnostico(perfil, e.leituras, c)],
+    opcoes: e.opcoes,
   });
 }
 
 /** Estado de um cenário escolhido à mão (modo demonstração, sem leituras). */
-export function estadoDoCenario(id: DiagnosticScenarioId, op: { fluido: string; expansao: ExpansionConfig; compressor?: CompressorConfig }): CircuitDiagramState {
+export function estadoDoCenario(id: DiagnosticScenarioId, op: { fluido: string; expansao: ExpansionConfig; compressor?: CompressorConfig; opcoes?: OpcoesExibicao }): CircuitDiagramState {
   return montarEstadoCircuito({
     fluido: fluidoNoCircuito(op.fluido, null),
     compressor: op.compressor ?? criarCompressor('alternativo', 'hermetico'),
@@ -128,6 +131,7 @@ export function estadoDoCenario(id: DiagnosticScenarioId, op: { fluido: string; 
     regra: 'Cenário escolhido na demonstração.',
     leituras: null,
     alertas: [],
+    opcoes: op.opcoes,
   });
 }
 
