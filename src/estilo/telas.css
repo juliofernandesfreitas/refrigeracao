@@ -132,6 +132,10 @@ body.digitando .tela { padding-bottom: 40vh; }
 .so-leitor { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
 .foto-entrada .nota { margin-bottom: var(--e3); }
 .foto-entrada-botoes { display: grid; grid-template-columns: 1fr 1fr; gap: var(--e2); }
+.foto-bluetooth { grid-column: 1 / -1; min-height: var(--toque-grande); }
+.bt-rotulo { margin: 0; font-size: var(--fs-rotulo); color: var(--cor-tinta-suave); }
+.bt-valor { margin: 0 0 var(--e2); font-variant-numeric: tabular-nums; }
+.bt-valor b { font-size: 1.6em; }
 .foto-escolher { position: relative; cursor: pointer; min-height: var(--toque-grande); }
 .foto-escolher:focus-within { outline: 3px solid var(--cor-baixa); outline-offset: 2px; }
 

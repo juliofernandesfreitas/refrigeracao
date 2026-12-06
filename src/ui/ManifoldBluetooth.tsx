@@ -1,0 +1,115 @@
+import { useEffect, useState } from 'preact/hooks';
+import { ManifoldAoVivo, type SituacaoAoVivo } from '../bluetooth/manifoldAoVivo';
+import { ble } from '../bluetooth/plugin';
+import type { LeituraElitech } from '../bluetooth/elitech';
+import { camposDaLeitura, idDoFluido } from '../foto/visor';
+import { UNIDADES } from '../core/unidades';
+import type { Config } from './config';
+import { Folha } from './comp/Folha';
+import { Icone } from './comp/Icone';
+
+/** A conexão continua viva com a folha fechada: abrir de novo mostra a leitura na hora. */
+let conexao: ManifoldAoVivo | null = null;
+const ouvintes = new Set<(s: SituacaoAoVivo) => void>();
+function manifold(): ManifoldAoVivo {
+  conexao ??= new ManifoldAoVivo(ble, (s) => ouvintes.forEach((f) => f(s)));
+  return conexao;
+}
+
+/** Situação da conexão, atualizada a cada leitura. */
+export function useManifoldAoVivo(): SituacaoAoVivo {
+  const m = manifold();
+  const [s, setS] = useState(() => m.situacao());
+  useEffect(() => {
+    ouvintes.add(setS);
+    setS(m.situacao());
+    return () => { ouvintes.delete(setS); };
+  }, []);
+  return s;
+}
+
+/** Campos do Diagnóstico (já na unidade do app) a partir da leitura do manifold. */
+export function camposDoManifold(l: LeituraElitech, cfg: Config): Record<string, string> {
+  return camposDaLeitura({ fluido: l.fluido, unidade: 'psig', pBaixa: l.pBaixa, pAlta: l.pAlta, tl: l.tBaixa, th: l.tAlta,
+    meio: { tipo: 'outro', esquerda: null, direita: null } }, cfg.unidade);
+}
+
+const TEXTO_ESTADO: Record<SituacaoAoVivo['estado'], string> = {
+  parado: 'Desconectado',
+  procurando: 'Procurando o manifold…',
+  conectando: 'Conectando…',
+  iniciando: 'Pedindo as leituras…',
+  lendo: 'Ao vivo',
+  erro: '',
+};
+
+interface Props {
+  cfg: Config;
+  aberta: boolean;
+  aoFechar: () => void;
+  aoPreencher: (campos: Record<string, string>) => void;
+  aoTrocarFluido: (id: string) => void;
+}
+
+/** Folha com as leituras ao vivo do manifold Elitech pelo Bluetooth. */
+export function ManifoldBluetooth({ cfg, aberta, aoFechar, aoPreencher, aoTrocarFluido }: Props) {
+  const s = useManifoldAoVivo();
+  const m = manifold();
+  const uni = UNIDADES.find((u) => u.id === cfg.unidade)!.rotulo;
+
+  // Abrir a folha já conecta.
+  useEffect(() => {
+    if (aberta && (s.estado === 'parado')) void m.conectar();
+  }, [aberta]);
+
+  const l = s.leitura;
+  const campos = l ? camposDoManifold(l, cfg) : {};
+  const fluido = l ? idDoFluido(l.fluido) : null;
+  const outroFluido = fluido && fluido !== cfg.fluido ? fluido : null;
+  const ocupado = s.estado === 'procurando' || s.estado === 'conectando' || s.estado === 'iniciando';
+  const valor = (k: string, unidade: string) => (
+    <p class="bt-valor"><b>{campos[k] ?? '—'}</b> <span>{campos[k] ? unidade : ''}</span></p>
+  );
+
+  return (
+    <Folha aberta={aberta} titulo="Manifold Bluetooth" aoFechar={aoFechar} rotuloFechar="Fechar">
+      <div class="foto">
+        {ocupado && <p class="foto-estado" role="status"><span class="girando" aria-hidden="true" />{TEXTO_ESTADO[s.estado]}</p>}
+        {s.estado === 'lendo' && <p class="foto-conferida" role="status"><Icone nome="bluetooth" />Ao vivo do {s.aparelho ?? 'manifold'}, uma leitura por segundo.</p>}
+        {s.estado === 'erro' && s.erro && <p class="foto-aviso" role="alert"><Icone nome="alerta" />{s.erro}</p>}
+
+        {outroFluido && (
+          <div class="foto-fluido">
+            <p>O manifold está em <b>{outroFluido}</b> e o app em <b>{cfg.fluido}</b>.</p>
+            <button type="button" class="botao botao-secundario botao-pilula" onClick={() => aoTrocarFluido(outroFluido)}>Usar {outroFluido}</button>
+          </div>
+        )}
+
+        {l && (
+          <div class="foto-campos">
+            <section class="foto-lado lado-baixa">
+              <h3><span class="lado-marca" aria-hidden="true" />Baixa</h3>
+              <p class="bt-rotulo">Pressão</p>{valor('pBaixa', uni)}
+              <p class="bt-rotulo">Temp. sucção</p>{valor('tSuccao', '°C')}
+            </section>
+            <section class="foto-lado lado-alta">
+              <h3><span class="lado-marca" aria-hidden="true" />Alta</h3>
+              <p class="bt-rotulo">Pressão</p>{valor('pAlta', uni)}
+              <p class="bt-rotulo">Temp. líquido</p>{valor('tLiquido', '°C')}
+            </section>
+          </div>
+        )}
+        {l && l.tAlta === null && <p class="nota">Sem pinça na alta: digite a temperatura do líquido depois de preencher.</p>}
+        {l && l.tBaixa === null && <p class="nota">Sem pinça na baixa: digite a temperatura de sucção depois de preencher.</p>}
+
+        <div class="foto-acoes">
+          {s.estado === 'parado' || s.estado === 'erro'
+            ? <button type="button" class="botao botao-secundario" onClick={() => void m.conectar()}><Icone nome="bluetooth" />Conectar</button>
+            : <button type="button" class="botao botao-secundario" onClick={() => void m.desconectar()}>Desconectar</button>}
+          <button type="button" class="botao botao-principal" disabled={!l} onClick={() => aoPreencher(campos)}>Preencher</button>
+        </div>
+        <p class="nota ajuda">Feche o app AI Tools antes: o manifold só conversa com um aplicativo por vez. A conexão continua com esta janela fechada; abra de novo para preencher com a leitura do momento.</p>
+      </div>
+    </Folha>
+  );
+}

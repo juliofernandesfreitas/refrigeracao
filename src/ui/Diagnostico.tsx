@@ -11,6 +11,8 @@ import type { ArExterno } from './automatico';
 import { useEffect, useState } from 'preact/hooks';
 import type { ComponentChildren } from 'preact';
 import { FotoManifold } from './FotoManifold';
+import { ManifoldBluetooth, useManifoldAoVivo } from './ManifoldBluetooth';
+import { temBluetooth } from '../bluetooth/plugin';
 import { CartaoSintoma, FolhaSintoma } from './Sintomas';
 import { camposDoSintoma, falhasDoSintoma, sintoma as acharSintoma } from '../core/sintomas';
 
@@ -59,6 +61,9 @@ interface Props {
 export function Diagnostico({ cfg, leituras: c, setLeituras: setC, arExterno, aoTrocarFluido, resultadoAberto, abrirResultado, fecharResultado, topo, fimResultado, sintoma, setSintoma }: Props) {
   const [foto, setFoto] = useState<File | null>(null);
   const [folhaSintoma, setFolhaSintoma] = useState(false);
+  const [folhaBt, setFolhaBt] = useState(false);
+  const bt = useManifoldAoVivo();
+  const comBluetooth = temBluetooth();
   const relato = acharSintoma(sintoma);
   const perfil = cfg.perfis.find((p) => p.id === cfg.perfil) ?? cfg.perfis[0];
   const uni = UNIDADES.find((u) => u.id === cfg.unidade)!.rotulo;
@@ -143,12 +148,21 @@ export function Diagnostico({ cfg, leituras: c, setLeituras: setC, arExterno, ao
       <FolhaSintoma aberta={folhaSintoma} sintoma={relato} perfil={perfil} aoFechar={() => setFolhaSintoma(false)} />
       <section class="cartao foto-entrada">
         <h2 class="cartao-titulo">Ler do manifold digital</h2>
-        <p class="nota ajuda">Tire uma foto do visor, ou escolha na galeria o print da tela do app do manifold, e o app preenche pressões e temperaturas.</p>
+        <p class="nota ajuda">Tire uma foto do visor, escolha na galeria o print da tela do app do manifold ou leia direto pelo Bluetooth, e o app preenche pressões e temperaturas.</p>
         <div class="foto-entrada-botoes">
           {botaoFoto('Tirar foto', 'camera', 'botao-principal', true)}
           {botaoFoto('Da galeria', 'galeria', 'botao-secundario', false)}
+          {comBluetooth && (
+            <button type="button" class="botao botao-secundario foto-bluetooth" onClick={() => setFolhaBt(true)}>
+              <Icone nome="bluetooth" />{bt.estado === 'lendo' ? 'Bluetooth: ao vivo' : 'Ler pelo Bluetooth (Elitech)'}
+            </button>
+          )}
         </div>
       </section>
+      {comBluetooth && (
+        <ManifoldBluetooth cfg={cfg} aberta={folhaBt} aoFechar={() => setFolhaBt(false)} aoTrocarFluido={aoTrocarFluido}
+          aoPreencher={(campos) => { setC((x) => ({ ...x, ...campos })); setFolhaBt(false); }} />
+      )}
       <FotoManifold cfg={cfg} arquivo={foto} aoFechar={() => setFoto(null)} aoTrocarFluido={aoTrocarFluido}
         aoPreencher={(campos) => { setC((x) => ({ ...x, ...campos })); setFoto(null); }} />
 
