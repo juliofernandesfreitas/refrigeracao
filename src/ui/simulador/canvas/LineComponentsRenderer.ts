@@ -249,7 +249,7 @@ export function planoLinha(estado: CircuitDiagramState, acessorios: AcessoriosCo
     pecas.push(rotuloDir('pressostato_alta', CAIXAS.pressostatoAlta, 'Pressostato de alta', 0.36, 0.755));
     pecas.push(rotuloDir('pressostato_baixa', CAIXAS.pressostatoBaixa, 'Pressostato de baixa', 0.64, 0.755));
   }
-  if (acessorios?.acumuladorSuccao) pecas.push(rotuloDir('acumulador', CAIXAS.acumulador, 'Acumulador', 0.718));
+  if (acessorios?.acumuladorSuccao || estado.acumuladorSuccao) pecas.push(rotuloDir('acumulador', CAIXAS.acumulador, 'Acumulador', 0.718));
 
   const perfil = estado.cenario.perfil;
   const efeitos = estado.efeitos;

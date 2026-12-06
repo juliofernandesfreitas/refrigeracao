@@ -15,6 +15,17 @@ export interface Novidade {
 
 export const NOVIDADES: readonly Novidade[] = [
   {
+    id: '2026-12-05 21:30',
+    versao: '0.1.41',
+    titulo: 'Simulador: ajustes da base conforme a especificação (ainda sem tela no app)',
+    itens: [
+      'No retorno de líquido, a válvula de expansão também fica marcada como crítica, junto com o compressor.',
+      'Na falta de gás, a linha de líquido fica destacada junto com o tanque e o visor, e a entrada do evaporador aparece com geada (também no filtro obstruído).',
+      'Com orifício fixo, o acumulador de sucção entra sozinho no desenho.',
+      'Novo aviso de combinação rara entre compressor e expansão, como centrífugo ou parafuso com capilar.',
+    ],
+  },
+  {
     id: '2026-12-05 20:20',
     versao: '0.1.40',
     titulo: 'Captura Bluetooth do manifold',

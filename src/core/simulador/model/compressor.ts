@@ -73,3 +73,20 @@ export function compressor(principio: PrincipioCompressor, construcao: Construca
 export function todasCombinacoesCompressor(): readonly CompressorConfig[] {
   return Object.freeze(PRINCIPIOS_COMPRESSOR.flatMap((p) => CONSTRUCOES_COMPRESSOR.map((c) => compressor(p, c))));
 }
+
+/**
+ * Combinações raras entre compressor e dispositivo de expansão (A CONFIRMAR com o Júlio).
+ * Capilar e orifício fixo só servem a sistemas pequenos; o compressor linear só existe em geladeira.
+ */
+export function detectarCombinacaoAtipicaCompressorExpansao(c: CompressorConfig,
+  expansao: 'capilar' | 'orificio_fixo' | 'vet' | 'vee'): Atipicidade {
+  const fixa = expansao === 'capilar' || expansao === 'orificio_fixo';
+  const nomeExp = expansao === 'capilar' ? 'capilar' : expansao === 'orificio_fixo' ? 'orifício fixo' : expansao === 'vet' ? 'VET' : 'VEE';
+  let motivo = '';
+  if (fixa && (c.principio === 'centrifugo' || c.principio === 'parafuso')) {
+    motivo = `${NOME_PRINCIPIO[c.principio]} com ${nomeExp} é raro: esses compressores atendem sistemas grandes, que usam válvula de expansão.`;
+  } else if (!fixa && c.principio === 'linear') {
+    motivo = `Compressor linear com ${nomeExp} é raro: o linear aparece em geladeira, com capilar.`;
+  }
+  return Object.freeze({ atipica: motivo !== '', motivo });
+}

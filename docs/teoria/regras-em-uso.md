@@ -135,3 +135,5 @@ Fonte: **[J]** = pedido do Júlio em 2026-12-05 (Etapa 3). Código: `src/ui/simu
 | Partículas | O vapor corre e o líquido anda a cerca de 1/3 da velocidade, então as partículas se juntam onde há líquido (escala comprimida, só visual) | — |
 
 A confirmar com o Júlio: âmbar #F59E0B como cor da zona fria no Clean (o pedido cita "âmbar" sem o código); visor mostrando "seco" por padrão (nenhum cenário trata umidade); acumulador, separador de óleo e pressostatos só aparecem quando o equipamento (preset) os tem.
+
+Ajustes de 2026-12-05 (especificação do simulador, seção 2.2): retorno de líquido marca compressor **e** expansão como críticos; falta de gás destaca linha de líquido, tanque e visor; geada na entrada do evaporador em falta de gás, orifício restrito e filtro obstruído; orifício fixo liga o acumulador de sucção; aviso de combinação rara compressor × expansão (centrífugo ou parafuso com capilar/orifício fixo; linear com VET/VEE), a confirmar com o Júlio.
