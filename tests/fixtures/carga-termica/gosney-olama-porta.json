@@ -1,0 +1,39 @@
+{
+  "descricao": "Infiltração por porta, Método 2 (Gosney & Olama 1975; ASHRAE Refrigeration cap. 24). Caso enviado pelo Júlio no Bloco 4 (2026-12-06). Ver docs/teoria/carga-termica/01-clima-envoltoria-infiltracao.md, seção 6.",
+  "fonte": "F-002",
+  "formula": "q_aberta = 0.221 * A * (h_i - h_r) * rho_r * (1 - rho_i/rho_r)^0.5 * (g*H)^0.5 * F_m; q_media = q_aberta * D_t * D_f * (1 - E_f)",
+  "unidades": {
+    "dimensoes": "m",
+    "rho": "kg/m3",
+    "h": "kJ/kg ar seco",
+    "temperatura": "°C",
+    "ur": "%",
+    "tempoPassagem": "s",
+    "minutosAberta": "min",
+    "horasPorDia": "h",
+    "q": "kW"
+  },
+  "entrada": {
+    "porta": { "largura": 1.2, "altura": 2.2 },
+    "camara": { "t": -18, "ur": 90, "rho": 1.383, "h": -16.4 },
+    "ladoQuente": { "t": 32, "ur": 60, "rho": 1.145, "h": 78.3 },
+    "g": 9.81,
+    "passagensDia": 60,
+    "tempoPassagem": 15,
+    "minutosAberta": 0,
+    "horasPorDia": 24,
+    "df": 0.8
+  },
+  "esperado": {
+    "area": 2.64,
+    "fm": { "informado": 0.9531, "recalculado": 0.953176, "toleranciaAbs": 0.0001 },
+    "dt": { "informado": 0.01042, "recalculado": 0.0104167, "toleranciaAbs": 0.00001 },
+    "qAberta": { "informado": 140.43, "recalculado": 140.367, "toleranciaRel": 0.001 },
+    "qMedia": [
+      { "fatorResidual": 1.0, "descricao": "sem proteção", "informado": 1.170, "recalculado": 1.1697, "toleranciaRel": 0.005 },
+      { "fatorResidual": 0.4, "descricao": "E_f = 60 %", "informado": 0.468, "recalculado": 0.4679, "toleranciaRel": 0.005 },
+      { "fatorResidual": 0.2, "descricao": "E_f = 80 %", "informado": 0.234, "recalculado": 0.2339, "toleranciaRel": 0.005 }
+    ]
+  },
+  "observacao": "O q com a porta aberta recalculado dá 140,37 kW contra 140,43 kW informados (-0,04 %). As médias de 24 h batem nas três casas. O teste usa rho e h como informados; a conferência dos estados pela psicrometria está em psicrometria-estados.json (32 °C/60 % e -18 °C/90 %)."
+}
