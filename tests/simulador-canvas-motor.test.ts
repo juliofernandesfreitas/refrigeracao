@@ -93,22 +93,37 @@ describe('partículas', () => {
 });
 
 describe('motor do canvas', () => {
-  it('desenha um quadro completo: fundo, ventiladores, camadas em cache, partículas e alertas', () => {
+  it('desenha um quadro completo: base em cache, ventiladores nos remendos, partículas e alertas', () => {
     const fab = fabricaDeCamadas();
     const motor = new MotorCanvasFrigorifico(fab.criar);
     motor.configurar({ estado: estado('FALTA_DE_GAS'), acessorios: camara.acessorios, tema: 'escuro' });
     motor.redimensionar(600);
     const tela = criarCtxFalso(600);
     motor.quadro(tela.ctx, 1 / 60);
-    expect(tela.chamadas[0]).toEqual({ m: '=fillStyle', a: ['#000000'] });
-    expect(tela.contar('drawImage')).toBe(2);
-    expect(tela.contar('ellipse')).toBe(10); // 5 pás × 2 ventiladores
-    expect(tela.contar('arc')).toBeGreaterThan(motor.particulas.length * 0.9);
+    // 1ª chamada: a base opaca inteira (fundo + tubos + peças); depois 2 remendos (os 2 ventiladores girando)
+    expect(tela.chamadas[0].m).toBe('drawImage');
+    expect(tela.contar('drawImage')).toBe(1 + 2 * 2);
+    expect(tela.contar('clip')).toBe(3); // 2 remendos + a janela do visor (bolhas)
+    expect(tela.contar('bezierCurveTo')).toBe(10); // 5 pás × 2 ventiladores
+    // Partículas: uma elipse cada, mas poucos preenchimentos (um por cor)
+    expect(tela.contar('ellipse')).toBeGreaterThan(motor.particulas.length * 0.5);
     expect(tela.atribuidos('strokeStyle')).toContain('#D9FF00'); // tanque e visor (zona quente)
     expect(tela.atribuidos('strokeStyle')).toContain('#EF4444'); // evaporador (zona fria)
     // Camada da frente: compressor reservado, rótulos e sondas
     const pecas = fab.criadas[1];
     expect(pecas.textos()).toEqual(expect.arrayContaining(['Compressor', 'Condensador', 'Evaporador', 'SC', 'SH', 'ΔT', '03']));
+    // A base começa pelo fundo do tema
+    expect(fab.criadas[2].chamadas.find((c) => c.m === '=fillStyle')!.a[0]).toBe('#000000');
+  });
+
+  it('partículas: poucas chamadas de preenchimento por quadro, qualquer que seja o número de partículas', () => {
+    const motor = new MotorCanvasFrigorifico(fabricaDeCamadas().criar);
+    motor.configurar({ estado: estado('FALTA_DE_GAS'), acessorios: camara.acessorios, tema: 'escuro' });
+    motor.redimensionar(600);
+    const tela = criarCtxFalso(600);
+    motor.quadro(tela.ctx, 1 / 60);
+    expect(tela.contar('fill')).toBeLessThan(motor.particulas.length / 4);
+    expect(tela.contar('stroke')).toBeLessThan(motor.particulas.length / 4);
   });
 
   it('cache: as camadas só são refeitas quando muda tamanho, tema, circuito ou a fonte', () => {
@@ -118,23 +133,24 @@ describe('motor do canvas', () => {
     const cfg = { estado: estado('NORMAL'), acessorios: camara.acessorios, tema: 'escuro' as const };
     motor.configurar(cfg);
     motor.redimensionar(600);
+    // 3 camadas por vez: tubos, peças e a base (as duas juntas sobre o fundo)
     for (let k = 0; k < 30; k++) motor.quadro(tela, 1 / 60);
-    expect(motor.camadasCriadas).toBe(2);
+    expect(motor.camadasCriadas).toBe(3);
     motor.configurar({ ...cfg }); // mesma configuração
     motor.quadro(tela, 1 / 60);
-    expect(motor.camadasCriadas).toBe(2);
+    expect(motor.camadasCriadas).toBe(3);
     motor.configurar({ ...cfg, tema: 'clean' });
     motor.quadro(tela, 1 / 60);
-    expect(motor.camadasCriadas).toBe(4);
+    expect(motor.camadasCriadas).toBe(6);
     motor.redimensionar(900);
     motor.quadro(tela, 1 / 60);
-    expect(motor.camadasCriadas).toBe(6);
+    expect(motor.camadasCriadas).toBe(9);
     motor.invalidar();
     motor.quadro(tela, 1 / 60);
-    expect(motor.camadasCriadas).toBe(8);
+    expect(motor.camadasCriadas).toBe(12);
     motor.configurar({ ...cfg, tema: 'clean', estado: estado('FILTRO_SECADOR_OBSTRUIDO') });
     motor.quadro(tela, 1 / 60);
-    expect(motor.camadasCriadas).toBe(10);
+    expect(motor.camadasCriadas).toBe(15);
   });
 
   it('o quadro reaproveita os mesmos arrays (nada novo por quadro)', () => {
@@ -151,17 +167,26 @@ describe('motor do canvas', () => {
     expect(motor.titulo).toBe(t);
   });
 
-  it('sem hunting o fluido vem pronto da camada; com hunting é repintado a cada quadro', () => {
+  it('sem hunting o fluido vem pronto da camada; com hunting só o evaporador é repintado a cada quadro', () => {
     const conta = (id: DiagnosticScenarioId) => {
-      const motor = new MotorCanvasFrigorifico(fabricaDeCamadas().criar);
+      const fab = fabricaDeCamadas();
+      const motor = new MotorCanvasFrigorifico(fab.criar);
       motor.configurar({ estado: estado(id), tema: 'escuro' });
       motor.redimensionar(600);
       const tela = criarCtxFalso(600);
       motor.quadro(tela.ctx, 1 / 60);
-      return tela.contar('lineTo');
+      return { quadro: tela.contar('lineTo'), camada: fab.criadas[0].contar('lineTo'), motor };
     };
-    expect(conta('EFEITO_HUNTING')).toBeGreaterThan(1000);
-    expect(conta('NORMAL')).toBeLessThan(100);
+    const normal = conta('NORMAL'), hunting = conta('EFEITO_HUNTING');
+    // Pontos do evaporador: saem da camada e entram no quadro
+    const nEvap = Array.from(normal.motor.tabela.trocador).filter((t) => t === TROCADOR.EVAPORADOR).length;
+    expect(normal.camada - hunting.camada).toBeGreaterThan(nEvap * 0.9);
+    expect(hunting.quadro - normal.quadro).toBeGreaterThan(nEvap * 0.9);
+    expect(hunting.quadro - normal.quadro).toBeLessThan(nEvap * 1.2);
+    // O remendo do hunting cobre o evaporador inteiro (com o ventilador dele)
+    const evap = hunting.motor.regioesDinamicas.find((r) => r.w > 0.4)!;
+    expect(evap.y).toBeGreaterThan(0.6);
+    expect(normal.motor.regioesDinamicas.every((r) => r.w < 0.2)).toBe(true);
   });
 
   it('o tracejado dos alertas anda com o tempo', () => {
@@ -254,8 +279,12 @@ describe('prévias (equivalente aos @Preview)', () => {
       motor.configurar({ estado: p.estado, acessorios: p.acessorios, tema: p.tema });
       motor.redimensionar(720);
       const tela = criarCtxFalso(720);
-      expect(() => { for (let k = 0; k < 10; k++) motor.quadro(tela.ctx, 1 / 60); }).not.toThrow();
-      expect(tela.chamadas[0].a[0]).toBe(p.tema === 'escuro' ? TOKENS_ESCURO.fundo : TOKENS_CLEAN.fundo);
+      const fab = fabricaDeCamadas();
+      const m2 = new MotorCanvasFrigorifico(fab.criar);
+      m2.configurar({ estado: p.estado, acessorios: p.acessorios, tema: p.tema });
+      m2.redimensionar(720);
+      expect(() => { for (let k = 0; k < 10; k++) { motor.quadro(tela.ctx, 1 / 60); m2.quadro(tela.ctx, 1 / 60); } }).not.toThrow();
+      expect(fab.criadas[2].chamadas.find((c) => c.m === '=fillStyle')!.a[0]).toBe(p.tema === 'escuro' ? TOKENS_ESCURO.fundo : TOKENS_CLEAN.fundo);
     }
   });
 });

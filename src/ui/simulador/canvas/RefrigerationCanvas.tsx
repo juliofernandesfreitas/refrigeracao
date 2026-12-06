@@ -27,7 +27,7 @@ import {
   type DiagnosticScenario, type DiagnosticScenarioId, type EstadoFisicoId, type PresetId,
 } from '../../../core/simulador';
 import {
-  LARGURA, caminhoRetArredondado, expandir, fonte, ret,
+  LARGURA, caminhoRetArredondado, expandir, fonte, ret, retCentro, sobrepoe,
   type Ctx2D, type Ponto, type Retangulo,
 } from './desenho';
 import {
@@ -36,7 +36,7 @@ import {
   type PlanoGeada, type PlanoSerpentina,
 } from './SerpentineRenderer';
 import {
-  desenharBolhasVisor, desenharPecas, desenharRotulos, desenharSondas, pecaDoPlano, planoLinha,
+  desenharBolhasVisor, desenharPecas, desenharRotulos, desenharSondas, desenharVETMovel, pecaDoPlano, planoLinha,
   type IdPeca, type PlanoLinha,
 } from './LineComponentsRenderer';
 import {
@@ -49,7 +49,7 @@ import {
   type AlvoToque, type Vista,
 } from './ZoomSuave';
 import {
-  FASE, codigoFase, corDoAlerta, indiceCorFluido, mascaraDoEstadoFisico, paletaFluido, temaCanvasDoDocumento,
+  COR, FASE, codigoFase, corDoAlerta, indiceCorFluido, mascaraDoEstadoFisico, paletaFluido, temaCanvasDoDocumento,
   textoDoSelo, tokensDoTema, zonaTermica, type PaletaFluido, type SimulatorColorTokens, type TemaCanvas,
 } from './SimulatorColorTokens';
 
@@ -72,7 +72,18 @@ export interface TabelaTrajeto {
   readonly trocador: Uint8Array;
   /** Fração percorrida dentro do trocador (0 a 1); 0 fora deles. */
   readonly fracaoTrocador: Float32Array;
+  /**
+   * Trajeto das partículas: o mesmo, com os cantos de 90° arredondados (média móvel das posições), e a
+   * normal (−ty, tx) dele. Sem isso a partícula fora do centro do tubo pula de lado ao virar o canto.
+   */
+  readonly px: Float32Array;
+  readonly py: Float32Array;
+  readonly nx: Float32Array;
+  readonly ny: Float32Array;
 }
+
+/** Raio (em fração do lado) da média que arredonda os cantos do trajeto das partículas. */
+export const RAIO_CANTO_PARTICULAS = 0.01;
 
 /** Amostra o trajeto em n pontos igualmente espaçados (s = (i + 0.5) / n). */
 export function montarTabelaTrajeto(n = 2400, sampler: CircuitPathSampler = circuitPathSampler): TabelaTrajeto {
@@ -80,6 +91,7 @@ export function montarTabelaTrajeto(n = 2400, sampler: CircuitPathSampler = circ
     n,
     x: new Float32Array(n), y: new Float32Array(n), tx: new Float32Array(n), ty: new Float32Array(n),
     segmento: new Uint8Array(n), trocador: new Uint8Array(n), fracaoTrocador: new Float32Array(n),
+    px: new Float32Array(n), py: new Float32Array(n), nx: new Float32Array(n), ny: new Float32Array(n),
   };
   for (let i = 0; i < n; i++) {
     const s = (i + 0.5) / n;
@@ -90,7 +102,43 @@ export function montarTabelaTrajeto(n = 2400, sampler: CircuitPathSampler = circ
     t.trocador[i] = tr ? (tr.trocador === 'condensador' ? TROCADOR.CONDENSADOR : TROCADOR.EVAPORADOR) : TROCADOR.NENHUM;
     t.fracaoTrocador[i] = tr ? tr.fracao : 0;
   }
+  // Cantos arredondados: média das posições numa janela simétrica (o circuito é fechado: dá a volta).
+  const m = Math.max(1, Math.round(RAIO_CANTO_PARTICULAS / (sampler.comprimentoTotal / n)));
+  for (let i = 0; i < n; i++) {
+    let sx = 0, sy = 0;
+    for (let j = -m; j <= m; j++) {
+      const k = (i + j + n) % n;
+      sx += t.x[k]; sy += t.y[k];
+    }
+    t.px[i] = sx / (2 * m + 1);
+    t.py[i] = sy / (2 * m + 1);
+  }
+  for (let i = 0; i < n; i++) {
+    const a = (i + n - 1) % n, b = (i + 1) % n;
+    let dx = t.px[b] - t.px[a], dy = t.py[b] - t.py[a];
+    const d = Math.hypot(dx, dy);
+    if (d > 1e-9) { dx /= d; dy /= d; } else { dx = t.tx[i]; dy = t.ty[i]; }
+    t.nx[i] = -dy;
+    t.ny[i] = dx;
+  }
   return Object.freeze(t);
+}
+
+/**
+ * Média móvel "para trás" (janela [i − m, i], dando a volta no circuito) de origem em destino. É um atraso
+ * de transporte: o que muda num ponto aparece aos poucos rio abaixo, nunca antes dele (as bolhas da
+ * expansão não aparecem antes da válvula). Não aloca: rascunho tem n + 1 posições.
+ */
+export function suavizarParaTras(origem: ArrayLike<number>, destino: Float32Array, m: number, rascunho: Float64Array): void {
+  const n = destino.length;
+  rascunho[0] = 0;
+  for (let i = 0; i < n; i++) rascunho[i + 1] = rascunho[i] + origem[i];
+  const total = rascunho[n], janela = m + 1;
+  for (let i = 0; i < n; i++) {
+    const a = i - m;
+    const soma = a >= 0 ? rascunho[i + 1] - rascunho[a] : rascunho[i + 1] + total - rascunho[n + a];
+    destino[i] = soma / janela;
+  }
 }
 
 /** Estado físico de cada ponto da tabela no cenário (feito ao configurar; pode alocar). */
@@ -156,36 +204,123 @@ export function avancarParticulas(p: Float32Array, dtS: number, tab: TabelaTraje
   }
 }
 
+/**
+ * Passo da física das partículas (s). Um quadro a 60 Hz anda 4 passos e um a 120 Hz anda 2, do mesmo
+ * tamanho: o refrigerante anda igual nas duas taxas de tela (e em qualquer outra, a menos do arredondamento).
+ */
+export const PASSO_FISICO = 1 / 240;
+
+/**
+ * Avança as partículas dt segundos com a velocidade (já suavizada) de cada ponto da tabela, em passos fixos
+ * de PASSO_FISICO. Só números: roda a cada quadro sem alocar.
+ */
+export function avancarParticulasSuave(p: Float32Array, dtS: number, velocidade: Float32Array): void {
+  const n = velocidade.length;
+  const passos = Math.max(1, Math.ceil(dtS / PASSO_FISICO - 1e-6));
+  const h = (Math.max(0, dtS) * VELOCIDADE_BASE) / passos;
+  if (h === 0) return;
+  for (let i = 0; i < p.length; i++) {
+    let s = p[i];
+    for (let q = 0; q < passos; q++) {
+      let k = (s * n) | 0;
+      if (k >= n) k = n - 1;
+      s += h * velocidade[k];
+      s -= Math.floor(s);
+    }
+    p[i] = s;
+  }
+}
+
+/**
+ * Quanto do fluido, no desenho das partículas, é vapor (0 só líquido, 1 só vapor). É o título, com duas
+ * exceções: o flash gas aparece com mais bolhas que o título real (para dar para ver) e a compressão é vapor.
+ */
+export function fracaoVaporVisual(fase: number, titulo: number): number {
+  switch (fase) {
+    case FASE.VAPOR_ALTA: case FASE.VAPOR_BAIXA: case FASE.COMPRIMINDO: return 1;
+    case FASE.LIQUIDO: return 0;
+    case FASE.FLASH: return 0.35;
+    default: return Math.min(1, Math.max(0, titulo));
+  }
+}
+
+const suave01 = (a: number, b: number, x: number) => {
+  const t = Math.min(1, Math.max(0, (x - a) / (b - a)));
+  return t * t * (3 - 2 * t);
+};
+
+/**
+ * Qual fase é a contínua (0 líquido com bolhas, 1 vapor com gotas). Muda aos poucos no fim da evaporação e
+ * no começo da condensação (escoamento anular): as bolhas se alongam em filetes de vapor, e vice-versa.
+ */
+export function continuidadeVapor(fase: number, titulo: number): number {
+  switch (fase) {
+    case FASE.VAPOR_ALTA: case FASE.VAPOR_BAIXA: case FASE.COMPRIMINDO: case FASE.LIQUIDO_SUCCAO: return 1;
+    case FASE.LIQUIDO: case FASE.FLASH: return 0;
+    default: return suave01(0.72, 0.98, titulo);
+  }
+}
+
+/** Lado de alta (vapor de descarga, condensando, líquido, flash) ou de baixa. */
+const ladoDeAlta = (fase: number) => fase <= FASE.FLASH;
+
+/** Cor (índice da paleta) da parcela de vapor e da de líquido no ponto. */
+export function corParcelaVapor(fase: number): number {
+  return fase === FASE.FLASH ? COR.FLASH : ladoDeAlta(fase) ? COR.VAPOR_ALTA : COR.VAPOR_BAIXA;
+}
+export function corParcelaLiquido(fase: number): number {
+  return ladoDeAlta(fase) ? COR.LIQUIDO_ALTA : fase === FASE.LIQUIDO_SUCCAO ? COR.LIQUIDO_SUCCAO : COR.EVAPORANDO_0;
+}
+/** As cores que as partículas usam (cada uma vira um único preenchimento por quadro). */
+const CORES_PARTICULA = [COR.VAPOR_ALTA, COR.FLASH, COR.VAPOR_BAIXA, COR.LIQUIDO_ALTA, COR.LIQUIDO_SUCCAO, COR.EVAPORANDO_0] as const;
+
 /** Paredes de cobre das linhas (fora dos trocadores e do compressor), seguindo a tabela do trajeto. */
 export function desenharParedes(ctx: Ctx2D, L: number, tab: TabelaTrajeto, t: SimulatorColorTokens): void {
   ctx.lineCap = 'round';
   ctx.lineJoin = 'round';
   ctx.lineWidth = LARGURA.parede * L;
   ctx.strokeStyle = t.tuboParede;
+  // Cada trecho recebe borda sombreada e reflexo do cobre antes da camada do fluido.
+  const pintarTrecho = () => {
+    ctx.lineWidth = LARGURA.parede * L * 1.1;
+    ctx.strokeStyle = t.tema === 'escuro' ? '#472f27' : '#75584a';
+    ctx.stroke();
+    ctx.lineWidth = LARGURA.parede * L;
+    ctx.strokeStyle = t.tuboParede;
+    ctx.stroke();
+    ctx.lineWidth = LARGURA.parede * L * 0.81;
+    ctx.strokeStyle = t.tema === 'escuro' ? '#edb489' : '#d99e75';
+    ctx.stroke();
+    ctx.lineWidth = LARGURA.parede * L * .73;
+    ctx.strokeStyle = '#a66547';
+    ctx.stroke();
+  };
   let aberto = false;
   for (let i = 0; i < tab.n; i++) {
     const fora = tab.segmento[i] === SEG_COMPRESSOR || tab.trocador[i] !== TROCADOR.NENHUM;
     if (fora) {
-      if (aberto) { ctx.stroke(); aberto = false; }
+      if (aberto) { pintarTrecho(); aberto = false; }
       continue;
     }
     if (!aberto) { ctx.beginPath(); ctx.moveTo(tab.x[i] * L, tab.y[i] * L); aberto = true; } else ctx.lineTo(tab.x[i] * L, tab.y[i] * L);
   }
-  if (aberto) ctx.stroke();
+  if (aberto) pintarTrecho();
 }
 
 /**
  * Fluido dentro dos tubos, com a cor do estado físico em cada ponto (degradê ao longo dos passes).
  * Junta os pontos seguidos de mesma cor num traço só. Não aloca memória.
+ * so: só os pontos desse trocador (TROCADOR.*); exceto: todos menos os desse trocador. −1 = sem filtro.
  */
 export function desenharNucleoFluido(ctx: Ctx2D, L: number, tab: TabelaTrajeto, fase: Uint8Array, titulo: Float32Array,
-  paleta: PaletaFluido): void {
+  paleta: PaletaFluido, so = -1, exceto = -1): void {
   ctx.lineCap = 'round';
   ctx.lineJoin = 'round';
   ctx.lineWidth = LARGURA.nucleo * L;
   let cor = -1;
   for (let i = 0; i < tab.n; i++) {
-    if (tab.segmento[i] === SEG_COMPRESSOR) {
+    const tr = tab.trocador[i];
+    if (tab.segmento[i] === SEG_COMPRESSOR || (so >= 0 && tr !== so) || tr === exceto) {
       if (cor >= 0) { ctx.stroke(); cor = -1; }
       continue;
     }
@@ -305,6 +440,20 @@ export function montarAlvos(linha: PlanoLinha, comp: PlanoCompressor): readonly 
   return Object.freeze(a);
 }
 
+/**
+ * Caixas (x0, y0, x1, y1 seguidos) das peças montadas sobre o tubo: tanque, filtro, visor, válvulas, bulbo,
+ * compressor... As partículas são desenhadas por cima das peças (numa camada só), então somem dentro delas.
+ */
+export function montarMascaras(linha: PlanoLinha, comp: PlanoCompressor): Float32Array {
+  const caixas: Retangulo[] = [comp.caixaTotal];
+  for (const p of linha.pecas) caixas.push(p.caixa);
+  if (linha.expansao.bulbo) caixas.push(linha.expansao.bulbo);
+  if (linha.expansao.sensorS2) caixas.push(linha.expansao.sensorS2);
+  const m = new Float32Array(caixas.length * 4);
+  caixas.forEach((c, i) => { m.set([c.x, c.y, c.x + c.w, c.y + c.h], i * 4); });
+  return m;
+}
+
 /** Caixa (normalizada) dos pontos do trajeto cujo estado físico está na máscara; null se nenhum. */
 export function caixaDasFases(tab: TabelaTrajeto, fase: Uint8Array, mascara: number): Retangulo | null {
   let x0 = Infinity, y0 = Infinity, x1 = -Infinity, y1 = -Infinity;
@@ -332,30 +481,55 @@ export interface Camada {
   readonly ctx: Ctx2D;
   readonly imagem: CanvasImageSource;
 }
-export type CriarCamada = (lado: number) => Camada;
+/** opaca: a camada cobre tudo (sem transparência); deixa copiar sem misturar, mais barato. */
+export type CriarCamada = (lado: number, opaca?: boolean) => Camada;
 
 /** Camada fora da tela (OffscreenCanvas quando existe, senão um <canvas> solto). */
-export function criarCamadaNavegador(lado: number): Camada {
+export function criarCamadaNavegador(lado: number, opaca = false): Camada {
+  const opcoes = opaca ? { alpha: false } : undefined;
   if (typeof OffscreenCanvas !== 'undefined') {
     const c = new OffscreenCanvas(lado, lado);
-    return { ctx: c.getContext('2d') as unknown as Ctx2D, imagem: c };
+    return { ctx: c.getContext('2d', opcoes) as unknown as Ctx2D, imagem: c };
   }
   const c = document.createElement('canvas');
   c.width = lado; c.height = lado;
-  return { ctx: c.getContext('2d')!, imagem: c };
+  return { ctx: c.getContext('2d', opcoes) as CanvasRenderingContext2D, imagem: c };
 }
 
 const SEM_TRACO: number[] = [];
-export const N_PARTICULAS = 170;
+export const N_PARTICULAS = 240;
 const PAI = Math.PI * 2;
 /** Tempo com a vista parada até repintar as camadas ampliadas (nítidas). */
 export const ESPERA_NITIDO = 0.12;
+/** Janelas das médias "para trás" (em fração do comprimento do circuito): velocidade e aparência das partículas. */
+const JANELA_VELOCIDADE = 0.004, JANELA_APARENCIA = 0.007;
+
+/**
+ * Abertura da VET (0 fechada, 1 toda aberta) no cenário, no instante tempoS.
+ *
+ * Sem oscilação ela fica parada no ponto do cenário (SH alto abre mais; retorno de líquido = alimentando
+ * demais). No hunting é a mesma onda da frente de evaporação adiantada de 1/4 de período: a frente
+ * (fim = base + A·sen ωt) avança enquanto a válvula está mais aberta que o normal (abertura = base + a·cos ωt),
+ * e o bulbo, que sente o SH com atraso, manda abrir quando a frente recuou. É o laço que sustenta a oscilação.
+ */
+export function aberturaVET(cenario: DiagnosticScenario, tempoS: number): number {
+  const p = cenario.perfil;
+  const base = p.tituloSuccao < 1 ? 0.95 : Math.min(1, Math.max(0.15, 0.55 + (0.82 - p.fimEvaporacao) * 0.85));
+  if (!p.oscilacao) return base;
+  const t = Number.isFinite(tempoS) ? tempoS : 0;
+  return Math.min(1, Math.max(0.05, base + 0.32 * Math.cos((PAI * t) / p.oscilacao.periodoS)));
+}
 
 export class MotorCanvasFrigorifico {
   readonly tabela: TabelaTrajeto;
   /** Estado físico (código) e título em cada ponto da tabela, para o cenário atual. */
   readonly fase: Uint8Array;
   readonly titulo: Float32Array;
+  /** Velocidade relativa suavizada em cada ponto (a das partículas). */
+  readonly velocidadePonto: Float32Array;
+  /** Fração de vapor e continuidade do vapor suavizadas (aparência das partículas). */
+  readonly fracaoVapor: Float32Array;
+  readonly continuidade: Float32Array;
   /** Posição s ∈ [0, 1) de cada partícula. */
   readonly particulas: Float32Array;
   /** Desvio lateral fixo de cada partícula dentro do tubo (−1 a 1). */
@@ -378,12 +552,20 @@ export class MotorCanvasFrigorifico {
   private chaveCamadas = '';
   private cenarioAtual: DiagnosticScenario | null = null;
   private L = 0;
+  /** Camadas em cache: tubos (transparente), peças (transparente) e base (fundo + tubos + peças, opaca). */
   private tubos: Camada | null = null;
   private pecas: Camada | null = null;
+  private base: Camada | null = null;
   private tubosAmpliados: Camada | null = null;
   private pecasAmpliadas: Camada | null = null;
+  private baseAmpliada: Camada | null = null;
   private ladoAmpliado = 0;
   private vistaAmpliada: Vista | null = null;
+  /** Repintura nítida em 6 quadros (tubos, peças e base; cada uma pintada e depois rasterizada). */
+  private etapaAmpliada = 0;
+  private readonly vistaPendente: Vista = vistaInicial();
+  /** Canvas de 1×1 para forçar a rasterização de uma camada (ver rasterizarJa). */
+  private umPixel: Camada | null = null;
   private tokens: SimulatorColorTokens = tokensDoTema('escuro');
   private paleta: PaletaFluido = paletaFluido(this.tokens);
   private serpentinas: readonly PlanoSerpentina[] = [];
@@ -395,25 +577,64 @@ export class MotorCanvasFrigorifico {
   private alertasAtuais: readonly AlertaDesenho[] = [];
   private tracos: number[][] = [];
   private tracoDestaque: number[] = [0, 0];
+  private tracoCapilar: number[] = [0, 0];
   private fluidoDinamico = false;
+  /** Regiões redesenhadas a cada quadro por baixo das peças (ventiladores girando, evaporador no hunting). */
+  private remendos: readonly Retangulo[] = [];
+  /** Caixas (x0, y0, x1, y1) das peças por cima do tubo: as partículas somem dentro delas. */
+  private mascaras: Float32Array = new Float32Array(0);
   private angulo = 0;
   private versao = 0;
   private inset = 0;
   private paradoS = Infinity;
   private foco: Retangulo | null = null;
   private mascaraDestaque = 0;
+  private mudou = true;
   private tS = 1;
   private tX = 0;
   private tY = 0;
+  private readonly bruto: Float32Array;
+  private readonly rascunho: Float64Array;
+  private readonly janelaVelocidade: number;
+  private readonly janelaAparencia: number;
+  // Rascunho das partículas (um quadro calcula tudo e desenha por cor, sem alocar).
+  private readonly limiar: Float32Array;
+  private readonly pX: Float32Array;
+  private readonly pY: Float32Array;
+  private readonly pA: Float32Array;
+  private readonly pB: Float32Array;
+  private readonly pAng: Float32Array;
+  private readonly pCor: Uint8Array;
+  /** 0 não desenha, 1 parcela (elipse), 2 seta do sentido do fluxo. */
+  private readonly pTipo: Uint8Array;
+  private readonly pAnel: Uint8Array;
 
   constructor(private readonly criarCamada: CriarCamada = criarCamadaNavegador,
     private readonly sampler: CircuitPathSampler = circuitPathSampler, nParticulas = N_PARTICULAS) {
     this.tabela = montarTabelaTrajeto(2400, sampler);
-    this.fase = new Uint8Array(this.tabela.n);
-    this.titulo = new Float32Array(this.tabela.n);
+    const n = this.tabela.n;
+    this.fase = new Uint8Array(n);
+    this.titulo = new Float32Array(n);
+    this.velocidadePonto = new Float32Array(n).fill(1);
+    this.fracaoVapor = new Float32Array(n);
+    this.continuidade = new Float32Array(n);
+    this.bruto = new Float32Array(n);
+    this.rascunho = new Float64Array(n + 1);
+    const celula = sampler.comprimentoTotal / n;
+    this.janelaVelocidade = Math.max(1, Math.round((JANELA_VELOCIDADE * sampler.comprimentoTotal) / celula));
+    this.janelaAparencia = Math.max(1, Math.round((JANELA_APARENCIA * sampler.comprimentoTotal) / celula));
     this.particulas = new Float32Array(nParticulas);
     this.desvio = new Float32Array(nParticulas);
-    for (let i = 0; i < nParticulas; i++) this.desvio[i] = (((i * 0.618034) % 1) * 2 - 1);
+    this.limiar = new Float32Array(nParticulas);
+    for (let i = 0; i < nParticulas; i++) {
+      this.desvio[i] = (((i * 0.618034) % 1) * 2 - 1);
+      // Em que fração de vapor a parcela i deixa de ser líquido e vira vapor (espalhado de 0,04 a 0,96).
+      this.limiar[i] = 0.04 + 0.92 * ((i * 0.7548777 + 0.31) % 1);
+    }
+    this.pX = new Float32Array(nParticulas); this.pY = new Float32Array(nParticulas);
+    this.pA = new Float32Array(nParticulas); this.pB = new Float32Array(nParticulas);
+    this.pAng = new Float32Array(nParticulas);
+    this.pCor = new Uint8Array(nParticulas); this.pTipo = new Uint8Array(nParticulas); this.pAnel = new Uint8Array(nParticulas);
   }
 
   get alertas(): readonly AlertaDesenho[] { return this.alertasAtuais; }
@@ -424,6 +645,12 @@ export class MotorCanvasFrigorifico {
   get lado(): number { return this.L; }
   get focoAtual(): Retangulo | null { return this.foco; }
   get destaqueAtual(): number { return this.mascaraDestaque; }
+  /** Regiões redesenhadas a cada quadro por baixo das peças. */
+  get regioesDinamicas(): readonly Retangulo[] { return this.remendos; }
+  /** Abertura atual da VET (0 a 1); 0 sem VET. */
+  get aberturaVET(): number {
+    return this.linha?.expansao.tipo === 'vet' && this.cenarioAtual ? aberturaVET(this.cenarioAtual, this.tempo) : 0;
+  }
 
   /** Troca o circuito, o tema ou as opções. Só refaz o que mudou. */
   configurar(cfg: ConfigCanvas): void {
@@ -434,6 +661,7 @@ export class MotorCanvasFrigorifico {
     this.cfg = cfg;
     if (chave === this.chave) return;
     this.chave = chave;
+    this.mudou = true;
     this.tokens = tokensDoTema(cfg.tema);
     this.paleta = paletaFluido(this.tokens);
     this.serpentinas = Object.freeze([planoSerpentina('condensador', e.cenario), planoSerpentina('evaporador', e.cenario)]);
@@ -443,9 +671,16 @@ export class MotorCanvasFrigorifico {
     this.alvosToque = montarAlvos(this.linha, this.compressor);
     this.alertasAtuais = montarAlertas(e, this.linha, this.tokens);
     this.fluidoDinamico = e.cenario.perfil.oscilacao !== null;
+    this.remendos = Object.freeze(this.serpentinas.flatMap((s) => {
+      if (this.fluidoDinamico && s.trocador === 'evaporador') return [expandir(s.casco, 0.006)];
+      const v = s.ventilador;
+      return v.girando ? [retCentro(v.cx, v.cy, 2.3 * v.r, 2.3 * v.r)] : [];
+    }));
+    this.mascaras = montarMascaras(this.linha, this.compressor);
     if (this.cenarioAtual?.id !== e.cenario.id) {
       this.cenarioAtual = e.cenario;
       preencherEstados(this.tabela, e.cenario, this.tempo, this.fase, this.titulo, this.sampler);
+      this.atualizarTabelasVisuais();
       this.aquecer();
     }
     this.tracos = this.alertasAtuais.map(() => [0, 0]);
@@ -457,12 +692,14 @@ export class MotorCanvasFrigorifico {
     const L = Math.max(0, Math.round(lado));
     if (L === this.L) return;
     this.L = L;
+    this.mudou = true;
     this.prepararTracos();
   }
 
   /** Força refazer as camadas em cache (ex.: a fonte terminou de carregar). */
   invalidar(): void {
     this.versao++;
+    this.mudou = true;
   }
 
   // ── Zoom ──
@@ -478,6 +715,7 @@ export class MotorCanvasFrigorifico {
     limitarVista(this.vistaAlvo, ESCALA_MAX, this.inset);
     if (instantaneo) copiarVista(this.vistaAlvo, this.vista);
     this.paradoS = 0;
+    this.mudou = true;
   }
 
   /** Aproxima sobre a caixa (normalizada), centrada acima do cartão compacto. */
@@ -494,6 +732,7 @@ export class MotorCanvasFrigorifico {
     zoomNoPonto(this.vista, fator, fx, fy, ESCALA_MAX, this.inset);
     copiarVista(this.vista, this.vistaAlvo);
     this.paradoS = 0;
+    this.mudou = true;
   }
 
   /** Arrasto em frações da tela (só com zoom). */
@@ -501,6 +740,7 @@ export class MotorCanvasFrigorifico {
     arrastarVista(this.vista, dfx, dfy, ESCALA_MAX, this.inset);
     copiarVista(this.vista, this.vistaAlvo);
     this.paradoS = 0;
+    this.mudou = true;
   }
 
   /** Ponto do desenho sob (fx, fy) da tela. */
@@ -525,93 +765,169 @@ export class MotorCanvasFrigorifico {
   /** Moldura de foco em volta da caixa (null tira). */
   definirFoco(c: Retangulo | null): void {
     this.foco = c;
+    this.mudou = true;
   }
 
   /** Destaca no desenho os trechos com as fases da máscara (0 tira). */
   definirDestaque(mascara: number): void {
     this.mascaraDestaque = mascara | 0;
+    this.mudou = true;
   }
 
-  /** Avança a animação dt segundos (partículas, ventiladores, frente de evaporação, zoom). Não aloca. */
-  avancar(dtS: number): void {
+  /**
+   * Avança a animação dtS segundos do fluido (partículas, mecanismos, ventiladores, frente de evaporação) e
+   * tempoCamera segundos do zoom. Em câmera lenta o fluido anda ¼ e o zoom continua no tempo real. Não aloca.
+   */
+  avancar(dtS: number, tempoCamera = dtS): void {
     const dt = Number.isFinite(dtS) ? Math.min(0.1, Math.max(0, dtS)) : 0;
-    this.tempo += dt;
-    this.angulo = (this.angulo + dt * 7.5) % PAI;
-    const cen = this.cenarioAtual;
-    if (cen && this.fluidoDinamico) atualizarFrenteEvaporacao(this.tabela, cen, this.tempo, this.fase, this.titulo, this.sampler);
-    avancarParticulas(this.particulas, dt, this.tabela, this.fase, this.titulo);
-    const andando = aproximarVista(this.vista, this.vistaAlvo, dt);
-    if (andando || this.gestoAtivo) this.paradoS = 0; else this.paradoS += dt;
+    if (dt > 0) {
+      this.tempo += dt;
+      this.angulo = (this.angulo + dt * 7.5) % PAI;
+      const cen = this.cenarioAtual;
+      if (cen && this.fluidoDinamico) {
+        atualizarFrenteEvaporacao(this.tabela, cen, this.tempo, this.fase, this.titulo, this.sampler);
+        this.atualizarTabelasVisuais();
+      }
+      avancarParticulasSuave(this.particulas, dt, this.velocidadePonto);
+    }
+    const dtCamera = Number.isFinite(tempoCamera) ? Math.min(0.1, Math.max(0, tempoCamera)) : 0;
+    const andando = aproximarVista(this.vista, this.vistaAlvo, dtCamera);
+    if (andando || this.gestoAtivo) this.paradoS = 0; else this.paradoS += dtCamera;
+  }
+
+  /**
+   * Algo mudaria na tela se desenhasse agora? Com a animação parada (pausa), só o zoom andando, um gesto, a
+   * repintura nítida pendente ou uma troca de configuração pedem quadro novo.
+   */
+  precisaDesenhar(): boolean {
+    if (this.mudou || this.gestoAtivo || this.paradoS < ESPERA_NITIDO + 0.05) return true;
+    const v = this.vista;
+    if (!comZoom(v)) return false;
+    return this.vistaAmpliada === null || this.ladoAmpliado !== this.L || distanciaVista(this.vistaAmpliada, v) >= 1e-4;
   }
 
   /** Desenha o quadro atual. Não aloca (as camadas em cache só são refeitas quando algo mudou). */
   desenhar(ctx: Ctx2D): void {
     const L = this.L;
     if (!this.cfg || !this.linha || L <= 0) return;
+    this.mudou = false;
     this.garantirCamadas();
-    const t = this.tokens;
-    ctx.fillStyle = t.fundo;
-    ctx.fillRect(0, 0, L, L);
     const v = this.vista, zoom = comZoom(v);
     let nitido = false;
     if (zoom) {
-      nitido = this.vistaAmpliada !== null && this.ladoAmpliado === L && distanciaVista(this.vistaAmpliada, v) < 1e-4;
+      nitido = this.ampliadaPronta();
       if (!nitido && !this.gestoAtivo && (this.semAnimacao || this.paradoS >= ESPERA_NITIDO)) {
-        this.pintarAmpliadas();
-        nitido = true;
+        nitido = this.semAnimacao ? this.repintarAmpliadasJa() : this.passoAmpliado();
       }
       this.tS = v.escala;
       this.tX = -origemX(v) * v.escala * L;
       this.tY = -origemY(v) * v.escala * L;
       ctx.save();
-      this.aplicarVista(ctx);
+      if (!nitido) this.aplicarVista(ctx);
     }
-    // 1. Ventiladores ao fundo
-    for (let i = 0; i < this.serpentinas.length; i++) {
-      const s = this.serpentinas[i].ventilador;
-      desenharVentilador(ctx, L, s, t, s.girando ? this.angulo * s.sentido + i : 0.4);
+    // 1. Base opaca: fundo, ventiladores, carcaças, tubos, fluido e peças (uma imagem só)
+    ctx.drawImage(nitido ? this.baseAmpliada!.imagem : this.base!.imagem, 0, 0);
+    if (nitido) this.aplicarVista(ctx);
+    // 2. Remendos por baixo das peças: ventiladores girando e, no hunting, o evaporador com a frente oscilando
+    // (só os que aparecem: com zoom num canto da bancada os ventiladores costumam ficar fora da tela)
+    const vx = origemX(v), vy = origemY(v), ve = 1 / v.escala;
+    for (let i = 0; i < this.remendos.length; i++) {
+      const r = this.remendos[i];
+      if (r.x > vx + ve || r.x + r.w < vx || r.y > vy + ve || r.y + r.h < vy) continue;
+      this.desenharRemendo(ctx, r, nitido);
     }
-    // 2. Carcaças, tubos (e fluido, se não oscila)
-    this.desenharCamada(ctx, nitido ? this.tubosAmpliados! : this.tubos!, nitido);
-    // 3. Fluido com a frente de evaporação oscilando
-    if (this.fluidoDinamico) desenharNucleoFluido(ctx, L, this.tabela, this.fase, this.titulo, this.paleta);
-    // 4. Partículas
+    // 3. Partículas (somem dentro das peças)
     this.desenharParticulas(ctx);
-    // 5. Peças, geada, compressor (partes fixas), rótulos e sondas
-    this.desenharCamada(ctx, nitido ? this.pecasAmpliadas! : this.pecas!, nitido);
-    // 6. Mecanismo do compressor
+    // 4. VET, mecanismo do compressor, bolhas no visor, trecho destacado, alertas e moldura de foco
+    this.desenharExpansaoEmMovimento(ctx);
     desenharCompressorMovel(ctx, this.recursosCompressor!, this.tempo);
-    // 7. Bolhas no visor, trecho destacado, alertas e moldura de foco
-    desenharBolhasVisor(ctx, L, this.linha, t, this.tempo);
+    desenharBolhasVisor(ctx, L, this.linha, this.tokens, this.tempo);
     this.desenharDestaque(ctx);
     this.desenharAlertas(ctx);
     this.desenharFoco(ctx);
     if (zoom) ctx.restore();
   }
 
-  /** avancar + desenhar. */
-  quadro(ctx: Ctx2D, dtS: number): void {
-    this.avancar(dtS);
+  /**
+   * avancar + desenhar. velocidade: 1 normal, 0.25 câmera lenta, 0 pausa (o zoom segue no tempo real).
+   * Devolve false quando não precisou desenhar (pausado e nada mudou).
+   */
+  quadro(ctx: Ctx2D, dtS: number, velocidade = 1): boolean {
+    const v = Number.isFinite(velocidade) ? Math.max(0, velocidade) : 1;
+    this.avancar(dtS * v, dtS);
+    if (v === 0 && !this.precisaDesenhar()) return false;
     this.desenhar(ctx);
+    return true;
   }
 
   private aplicarVista(ctx: Ctx2D): void {
     ctx.setTransform(this.tS, 0, 0, this.tS, this.tX, this.tY);
   }
 
+  /**
+   * Redesenha uma região (normalizada) por baixo das peças: fundo, ventilador, tubos, fluido dinâmico e
+   * peças, recortados nela. As camadas são desenhadas inteiras, mas o recorte limita a pintura à região.
+   */
+  private desenharRemendo(ctx: Ctx2D, r: Retangulo, nitido: boolean): void {
+    const L = this.L, t = this.tokens, zoom = comZoom(this.vista);
+    // Recorte em pixels inteiros da tela: um recorte fracionário vira máscara suavizada (caminho lento)
+    const e = zoom ? this.tS * L : L, dx = zoom ? this.tX : 0, dy = zoom ? this.tY : 0;
+    const x0 = Math.max(0, Math.floor(r.x * e + dx)), y0 = Math.max(0, Math.floor(r.y * e + dy));
+    const x1 = Math.min(L, Math.ceil((r.x + r.w) * e + dx)), y1 = Math.min(L, Math.ceil((r.y + r.h) * e + dy));
+    ctx.save();
+    if (zoom) ctx.setTransform(1, 0, 0, 1, 0, 0);
+    ctx.beginPath();
+    ctx.rect(x0, y0, x1 - x0, y1 - y0);
+    ctx.clip();
+    ctx.fillStyle = t.fundo;
+    ctx.fillRect(x0, y0, x1 - x0, y1 - y0);
+    if (zoom) this.aplicarVista(ctx);
+    for (let i = 0; i < this.serpentinas.length; i++) {
+      const s = this.serpentinas[i].ventilador;
+      if (!sobrepoe(r, retCentro(s.cx, s.cy, 2.2 * s.r, 2.2 * s.r))) continue;
+      desenharVentilador(ctx, L, s, t, s.girando ? this.angulo * s.sentido + i : 0.4);
+    }
+    this.camadaNoRemendo(ctx, nitido ? this.tubosAmpliados! : this.tubos!, r, nitido);
+    if (this.fluidoDinamico && sobrepoe(r, CASCOS.evaporador)) {
+      desenharNucleoFluido(ctx, L, this.tabela, this.fase, this.titulo, this.paleta, TROCADOR.EVAPORADOR);
+    }
+    this.camadaNoRemendo(ctx, nitido ? this.pecasAmpliadas! : this.pecas!, r, nitido);
+    ctx.restore();
+  }
+
   /** Camada em cache: a normal (esticada pela vista) ou a ampliada (já pintada na vista, sem esticar). */
-  private desenharCamada(ctx: Ctx2D, c: Camada, ampliada: boolean): void {
-    if (!ampliada) { ctx.drawImage(c.imagem, 0, 0); return; }
-    ctx.setTransform(1, 0, 0, 1, 0, 0);
-    ctx.drawImage(c.imagem, 0, 0);
-    this.aplicarVista(ctx);
+  /**
+   * Copia só o pedaço da camada que cai no remendo (drawImage com retângulo de origem): copiar a camada
+   * inteira e deixar o recorte descartar o resto custa a tela toda no raster por software.
+   */
+  private camadaNoRemendo(ctx: Ctx2D, c: Camada, r: Retangulo, ampliada: boolean): void {
+    const L = this.L;
+    // Na camada ampliada o remendo está em pixels de tela (a vista já foi aplicada ao pintar a camada).
+    const e = ampliada ? this.tS * L : L, dx = ampliada ? this.tX : 0, dy = ampliada ? this.tY : 0;
+    const x0 = Math.max(0, Math.floor(r.x * e + dx) - 1), y0 = Math.max(0, Math.floor(r.y * e + dy) - 1);
+    const x1 = Math.min(L, Math.ceil((r.x + r.w) * e + dx) + 1), y1 = Math.min(L, Math.ceil((r.y + r.h) * e + dy) + 1);
+    if (x1 <= x0 || y1 <= y0) return;
+    if (ampliada) ctx.setTransform(1, 0, 0, 1, 0, 0);
+    ctx.drawImage(c.imagem, x0, y0, x1 - x0, y1 - y0, x0, y0, x1 - x0, y1 - y0);
+    if (ampliada) this.aplicarVista(ctx);
+  }
+
+  /** Recalcula as tabelas suavizadas (velocidade e aparência) a partir da fase e do título. Não aloca. */
+  private atualizarTabelasVisuais(): void {
+    const n = this.tabela.n, f = this.fase, x = this.titulo, b = this.bruto, r = this.rascunho;
+    for (let i = 0; i < n; i++) b[i] = fatorVelocidade(f[i], x[i]);
+    suavizarParaTras(b, this.velocidadePonto, this.janelaVelocidade, r);
+    for (let i = 0; i < n; i++) b[i] = fracaoVaporVisual(f[i], x[i]);
+    suavizarParaTras(b, this.fracaoVapor, this.janelaAparencia, r);
+    for (let i = 0; i < n; i++) b[i] = continuidadeVapor(f[i], x[i]);
+    suavizarParaTras(b, this.continuidade, this.janelaAparencia, r);
   }
 
   /** Distribui as partículas e deixa a densidade assentar (mais juntas no líquido) antes do 1º quadro. */
   private aquecer(): void {
     const p = this.particulas;
     for (let i = 0; i < p.length; i++) p[i] = i / p.length;
-    for (let k = 0; k < 600; k++) avancarParticulas(p, 1 / 20, this.tabela, this.fase, this.titulo);
+    for (let k = 0; k < 600; k++) avancarParticulasSuave(p, 1 / 20, this.velocidadePonto);
   }
 
   private prepararTracos(): void {
@@ -623,36 +939,92 @@ export class MotorCanvasFrigorifico {
     });
     this.tracoDestaque[0] = 0.012 * L;
     this.tracoDestaque[1] = 0.009 * L;
+    this.tracoCapilar[0] = 0.004 * L;
+    this.tracoCapilar[1] = 0.034 * L;
   }
 
   private garantirCamadas(): void {
     const L = this.L;
     const chave = `${L}|${this.chave}|${this.versao}`;
-    if (chave === this.chaveCamadas && this.tubos && this.pecas) return;
+    if (chave === this.chaveCamadas && this.tubos && this.pecas && this.base) return;
     this.chaveCamadas = chave;
     this.recursosCompressor = prepararCompressor(this.compressor, L, this.tokens, this.paleta);
     this.tubos = this.criarCamada(L);
     this.pecas = this.criarCamada(L);
-    this.camadasCriadas += 2;
+    this.base = this.criarCamada(L, true);
+    this.camadasCriadas += 3;
     this.pintarTubos(this.tubos.ctx, null);
     this.pintarPecas(this.pecas.ctx, null);
+    this.pintarBase(this.base.ctx, this.tubos, this.pecas, null);
     this.vistaAmpliada = null;
+    this.etapaAmpliada = 0;
   }
 
-  /** Repinta as camadas em cache já ampliadas na vista atual (desenho nítido com o zoom parado). */
-  private pintarAmpliadas(): void {
+  private ampliadaPronta(): boolean {
+    return this.vistaAmpliada !== null && this.ladoAmpliado === this.L && distanciaVista(this.vistaAmpliada, this.vista) < 1e-4;
+  }
+
+  private garantirAmpliadas(): void {
     const L = this.L;
-    if (!this.tubosAmpliados || !this.pecasAmpliadas || this.ladoAmpliado !== L) {
-      this.tubosAmpliados = this.criarCamada(L);
-      this.pecasAmpliadas = this.criarCamada(L);
-      this.ladoAmpliado = L;
-      this.camadasCriadas += 2;
-    }
+    if (this.tubosAmpliados && this.pecasAmpliadas && this.baseAmpliada && this.ladoAmpliado === L) return;
+    this.tubosAmpliados = this.criarCamada(L);
+    this.pecasAmpliadas = this.criarCamada(L);
+    this.baseAmpliada = this.criarCamada(L, true);
+    this.ladoAmpliado = L;
+    this.camadasCriadas += 3;
+  }
+
+  /** Sem animação: repinta as três camadas ampliadas de uma vez. */
+  private repintarAmpliadasJa(): boolean {
+    this.etapaAmpliada = 0;
+    while (!this.passoAmpliado(false)) { /* tubos, peças, base */ }
+    return true;
+  }
+
+  /**
+   * O navegador só rasteriza o que foi pintado numa camada quando ela é usada. Copiar 1 pixel dela para um
+   * canvas de 1×1 obriga a rasterizar agora (sem ler pixels de volta), para o custo cair neste quadro.
+   */
+  private rasterizarJa(c: Camada): void {
+    const um = (this.umPixel ??= this.criarCamada(1));
+    um.ctx.clearRect(0, 0, 1, 1);
+    um.ctx.drawImage(c.imagem, 0, 0, 1, 1, 0, 0, 1, 1);
+  }
+
+  /**
+   * Um passo da repintura nítida, um por quadro, para o quadro do fim do zoom não estourar o tempo:
+   * pinta os tubos, rasteriza; pinta as peças, rasteriza; monta a base, rasteriza. Sem espalhar
+   * (espalhar = false) pula as rasterizações forçadas. Se a vista mexer no meio, recomeça.
+   * true quando a base ficou pronta.
+   */
+  private passoAmpliado(espalhar = true): boolean {
     const v = this.vista;
-    this.pintarTubos(this.tubosAmpliados.ctx, v);
-    this.pintarPecas(this.pecasAmpliadas.ctx, v);
+    if (this.etapaAmpliada > 0 && distanciaVista(this.vistaPendente, v) >= 1e-4) this.etapaAmpliada = 0;
+    this.garantirAmpliadas();
+    const etapa = this.etapaAmpliada;
+    this.etapaAmpliada = etapa + 1;
+    switch (etapa) {
+      case 0:
+        copiarVista(v, this.vistaPendente);
+        this.pintarTubos(this.tubosAmpliados!.ctx, v);
+        if (!espalhar) this.etapaAmpliada = 2;
+        return false;
+      case 1: this.rasterizarJa(this.tubosAmpliados!); return false;
+      case 2:
+        this.pintarPecas(this.pecasAmpliadas!.ctx, v);
+        if (!espalhar) this.etapaAmpliada = 4;
+        return false;
+      case 3: this.rasterizarJa(this.pecasAmpliadas!); return false;
+      case 4:
+        this.pintarBase(this.baseAmpliada!.ctx, this.tubosAmpliados!, this.pecasAmpliadas!, v);
+        if (espalhar) return false;
+        break;
+      default: this.rasterizarJa(this.baseAmpliada!);
+    }
     this.vistaAmpliada = copiarVista(v, this.vistaAmpliada ?? vistaInicial());
+    this.etapaAmpliada = 0;
     this.pinturasAmpliadas++;
+    return true;
   }
 
   private comecarCamada(ctx: Ctx2D, v: Vista | null): void {
@@ -668,7 +1040,8 @@ export class MotorCanvasFrigorifico {
     for (const s of this.serpentinas) desenharCasco(ctx, L, s, t);
     for (const s of this.serpentinas) desenharTubosDoTrocador(ctx, L, s, t);
     desenharParedes(ctx, L, this.tabela, t);
-    if (!this.fluidoDinamico) desenharNucleoFluido(ctx, L, this.tabela, this.fase, this.titulo, this.paleta);
+    // No hunting o evaporador é pintado a cada quadro (no remendo); o resto do fluido fica no cache.
+    desenharNucleoFluido(ctx, L, this.tabela, this.fase, this.titulo, this.paleta, -1, this.fluidoDinamico ? TROCADOR.EVAPORADOR : -1);
     ctx.setTransform(1, 0, 0, 1, 0, 0);
   }
 
@@ -687,36 +1060,157 @@ export class MotorCanvasFrigorifico {
     ctx.setTransform(1, 0, 0, 1, 0, 0);
   }
 
+  /** Base opaca: fundo, ventiladores (parados no ângulo atual), tubos e peças já prontos. */
+  private pintarBase(ctx: Ctx2D, tubos: Camada, pecas: Camada, v: Vista | null): void {
+    const L = this.L, t = this.tokens;
+    ctx.setTransform(1, 0, 0, 1, 0, 0);
+    ctx.fillStyle = t.fundo;
+    ctx.fillRect(0, 0, L, L);
+    if (v) ctx.setTransform(v.escala, 0, 0, v.escala, -origemX(v) * v.escala * L, -origemY(v) * v.escala * L);
+    for (let i = 0; i < this.serpentinas.length; i++) {
+      const s = this.serpentinas[i].ventilador;
+      desenharVentilador(ctx, L, s, t, s.girando ? this.angulo * s.sentido + i : 0.4);
+    }
+    ctx.setTransform(1, 0, 0, 1, 0, 0);
+    ctx.drawImage(tubos.imagem, 0, 0);
+    ctx.drawImage(pecas.imagem, 0, 0);
+  }
+
+  /**
+   * Partes da expansão que se mexem: o capilar com o fluxo andando e, na VET, o diafragma, a haste e a agulha
+   * na sede, com a abertura do cenário (no hunting, a onda que comanda a frente de evaporação).
+   */
+  private desenharExpansaoEmMovimento(ctx: Ctx2D): void {
+    const e = this.linha!.expansao, L = this.L;
+    if (e.tipo === 'capilar' && e.espiral) {
+      ctx.save();
+      // O núcleo do tubo enrolado cobre o traçado reto da tabela do circuito.
+      ctx.beginPath();
+      ctx.moveTo(e.espiral[0] * L, e.espiral[1] * L);
+      for (let i = 2; i < e.espiral.length; i += 2) ctx.lineTo(e.espiral[i] * L, e.espiral[i + 1] * L);
+      ctx.setLineDash(this.tracoCapilar);
+      ctx.lineDashOffset = -this.tempo * 0.05 * L;
+      ctx.lineWidth = 0.0024 * L;
+      ctx.strokeStyle = this.tokens.texto;
+      ctx.stroke();
+      ctx.restore();
+      ctx.setLineDash(SEM_TRACO);
+    } else if (e.tipo === 'vet' && this.cenarioAtual) {
+      desenharVETMovel(ctx, L, e, this.tokens, this.paleta, aberturaVET(this.cenarioAtual, this.tempo));
+    }
+  }
+
+  /**
+   * Partículas: cada uma é uma parcela de líquido ou de vapor, conforme a fração de vapor do ponto (cada
+   * partícula vira vapor num limiar seu, então a proporção de bolhas acompanha o título). A parcela muda de
+   * forma aos poucos: encolhe até sumir no limiar e cresce do outro tipo; as bolhas crescem com o título e
+   * se alongam em filetes quando o vapor vira a fase contínua (e o contrário na condensação).
+   * Calcula tudo num passe e desenha um preenchimento por cor (poucas chamadas ao Canvas). Não aloca.
+   */
   private desenharParticulas(ctx: Ctx2D): void {
-    const L = this.L, tab = this.tabela, n = tab.n, p = this.particulas, pal = this.paleta.particula;
-    const desvioMax = LARGURA.nucleo * 0.26 * L;
-    ctx.lineWidth = Math.max(1, 0.0018 * L);
-    ctx.strokeStyle = this.tokens.bolha;
-    for (let i = 0; i < p.length; i++) {
+    const L = this.L, tab = this.tabela, n = tab.n, p = this.particulas, N = p.length;
+    const desvioMax = LARGURA.nucleo * 0.27 * L;
+    const margem = 0.02;
+    const esquerda = origemX(this.vista) - margem, cima = origemY(this.vista) - margem;
+    const extensao = 1 / this.vista.escala + 2 * margem;
+    const masc = this.mascaras, nm = masc.length;
+    const pX = this.pX, pY = this.pY, pA = this.pA, pB = this.pB, pAng = this.pAng, pCor = this.pCor, pTipo = this.pTipo, pAnel = this.pAnel;
+    const tempo = this.tempo;
+    for (let i = 0; i < N; i++) {
+      pTipo[i] = 0;
       const f = p[i] * n;
       let k = f | 0;
       if (k >= n) k = n - 1;
       if (tab.segmento[k] === SEG_COMPRESSOR) continue;
       const k1 = k + 1 < n ? k + 1 : 0, u = f - k;
-      const off = this.desvio[i] * desvioMax;
-      const x = (tab.x[k] + (tab.x[k1] - tab.x[k]) * u) * L - tab.ty[k] * off;
-      const y = (tab.y[k] + (tab.y[k1] - tab.y[k]) * u) * L + tab.tx[k] * off;
-      const fase = this.fase[k], tit = this.titulo[k];
-      const liquido = fase === FASE.LIQUIDO || fase === FASE.FLASH || fase === FASE.LIQUIDO_SUCCAO;
-      const raio = (liquido ? 0.0043 : fase === FASE.CONDENSANDO || fase === FASE.EVAPORANDO ? 0.0043 - 0.0017 * tit : 0.0026) * L;
-      ctx.fillStyle = pal[indiceCorFluido(fase, tit)];
-      ctx.beginPath();
-      ctx.arc(x, y, raio, 0, PAI);
-      ctx.fill();
-      // Bolhas de vapor: flash gas na linha de líquido e mistura no meio dos trocadores.
-      const bolha = (fase === FASE.FLASH && i % 2 === 0) ||
-        ((fase === FASE.CONDENSANDO || fase === FASE.EVAPORANDO) && i % 3 === 0 && tit > 0.15 && tit < 0.92);
-      if (bolha) {
-        ctx.beginPath();
-        ctx.arc(x + tab.ty[k] * off * 1.6, y - tab.tx[k] * off * 1.6, raio * 0.85, 0, PAI);
-        ctx.stroke();
+      const xn = tab.px[k] + (tab.px[k1] - tab.px[k]) * u, yn = tab.py[k] + (tab.py[k1] - tab.py[k]) * u;
+      if (xn < esquerda || xn > esquerda + extensao || yn < cima || yn > cima + extensao) continue;
+      let dentro = false;
+      for (let j = 0; j < nm; j += 4) {
+        if (xn > masc[j] && xn < masc[j + 2] && yn > masc[j + 1] && yn < masc[j + 3]) { dentro = true; break; }
+      }
+      if (dentro) continue;
+      const nx = tab.nx[k], ny = tab.ny[k];
+      const fase = this.fase[k], share = this.fracaoVapor[k], c = this.continuidade[k];
+      const vapor = suave01(this.limiar[i] - 0.06, this.limiar[i] + 0.06, share);
+      // Bolhas no meio do líquido tremem um pouco (ebulição); filetes e gotas andam retos.
+      const tremor = vapor > 0.5 && c < 0.9 ? Math.sin(tempo * 9 + i * 1.7) * 0.3 * (1 - c) : 0;
+      const off = (this.desvio[i] + tremor) * desvioMax * 0.85;
+      pX[i] = xn * L + nx * off;
+      pY[i] = yn * L + ny * off;
+      pAng[i] = Math.atan2(-nx, ny);
+      if (i % 17 === 0) { pTipo[i] = 2; continue; }
+      // Tamanho: some no limiar (0,5) e cresce do outro lado, sem trocar de forma de repente.
+      const g = Math.sqrt(Math.abs(2 * vapor - 1));
+      if (g < 0.08) continue;
+      pTipo[i] = 1;
+      if (vapor >= 0.5) {
+        const rb = (0.0019 + 0.0032 * share) * L;
+        pA[i] = g * (rb + (0.0068 * L - rb) * c);
+        pB[i] = g * (rb + (0.0011 * L - rb) * c);
+        pCor[i] = corParcelaVapor(fase);
+        pAnel[i] = c < 0.6 ? 1 : 0;
+      } else {
+        pA[i] = g * (0.0027 + 0.0014 * c) * L;
+        pB[i] = g * (0.0015 + 0.001 * c) * L;
+        pCor[i] = corParcelaLiquido(fase);
+        pAnel[i] = 0;
       }
     }
+    const pal = this.paleta.particula, nucleo = this.paleta.nucleo;
+    for (let ci = 0; ci < CORES_PARTICULA.length; ci++) {
+      const cor = CORES_PARTICULA[ci];
+      let algum = false;
+      ctx.beginPath();
+      for (let i = 0; i < N; i++) {
+        if (pTipo[i] !== 1 || pCor[i] !== cor) continue;
+        const a = pA[i], ang = pAng[i];
+        ctx.moveTo(pX[i] + a * Math.cos(ang), pY[i] + a * Math.sin(ang));
+        ctx.ellipse(pX[i], pY[i], a, pB[i], ang, 0, PAI);
+        algum = true;
+      }
+      // Líquido no lado de baixa na cor cheia (mais escuro que a mistura em volta); o resto clareado.
+      if (algum) { ctx.fillStyle = cor === COR.EVAPORANDO_0 || cor === COR.LIQUIDO_SUCCAO ? nucleo[cor] : pal[cor]; ctx.fill(); }
+    }
+    // Contorno claro das bolhas (todas num traço só)
+    let anel = false;
+    ctx.beginPath();
+    for (let i = 0; i < N; i++) {
+      if (pTipo[i] !== 1 || pAnel[i] === 0) continue;
+      const a = pA[i], ang = pAng[i];
+      ctx.moveTo(pX[i] + a * Math.cos(ang), pY[i] + a * Math.sin(ang));
+      ctx.ellipse(pX[i], pY[i], a, pB[i], ang, 0, PAI);
+      anel = true;
+    }
+    if (anel) {
+      ctx.lineWidth = Math.max(1, 0.0011 * L);
+      ctx.strokeStyle = this.tokens.bolha;
+      ctx.stroke();
+      // Brilho de cada bolha (em cima, à esquerda)
+      ctx.beginPath();
+      for (let i = 0; i < N; i++) {
+        if (pTipo[i] !== 1 || pAnel[i] === 0) continue;
+        const rr = pB[i] * 0.32, x = pX[i] - pB[i] * 0.38, y = pY[i] - pB[i] * 0.38;
+        ctx.moveTo(x + rr, y);
+        ctx.arc(x, y, rr, 0, PAI);
+      }
+      ctx.fillStyle = this.tokens.bolha;
+      ctx.fill();
+    }
+    // Setas do sentido do fluxo
+    let seta = false;
+    const s = 0.007 * L;
+    ctx.beginPath();
+    for (let i = 0; i < N; i++) {
+      if (pTipo[i] !== 2) continue;
+      const dx = Math.cos(pAng[i]), dy = Math.sin(pAng[i]), x = pX[i], y = pY[i];
+      ctx.moveTo(x + dx * s, y + dy * s);
+      ctx.lineTo(x - (dx + 0.64 * dy) * s, y - (dy - 0.64 * dx) * s);
+      ctx.lineTo(x - (dx - 0.64 * dy) * s, y - (dy + 0.64 * dx) * s);
+      ctx.closePath();
+      seta = true;
+    }
+    if (seta) { ctx.fillStyle = this.tokens.texto; ctx.fill(); }
   }
 
   /** Trecho do circuito com o estado físico escolhido no sumário: brilho pulsando e tracejado andando. */
@@ -830,6 +1324,52 @@ export class MotorCanvasFrigorifico {
   }
 }
 
+// ── Contador de quadros ─────────────────────────────────────────────────────
+
+/**
+ * Conta os quadros desenhados por segundo e o tempo médio (e o pior) de desenho de cada quadro, e devolve o
+ * texto do contador uma vez por segundo (null nos outros quadros). Não mede a tela física: um quadro só conta
+ * se o simulador desenhou. Uma pausa longa entre quadros (aba escondida) recomeça a janela.
+ */
+export class MedidorCadencia {
+  private inicio = -1;
+  private ultimo = -1;
+  private quadros = 0;
+  private soma = 0;
+  private pior = 0;
+
+  registrar(agora: number, custoMs: number | null, pausado = false): string | null {
+    if (this.inicio < 0 || agora - this.ultimo > 1000) {
+      // O primeiro quadro só marca o começo da janela (contar ele daria 61 quadros em 1 s a 60 Hz)
+      this.zerar(agora);
+      this.ultimo = agora;
+      return null;
+    }
+    this.ultimo = agora;
+    if (custoMs !== null) {
+      this.quadros++;
+      this.soma += custoMs;
+      if (custoMs > this.pior) this.pior = custoMs;
+    }
+    const janela = agora - this.inicio;
+    if (janela < 1000) return null;
+    const texto = this.quadros === 0 || (pausado && this.quadros < 3)
+      ? 'Pausado'
+      : `${Math.round((1000 * this.quadros) / janela)} FPS · ${formatarMs(this.soma / this.quadros)} ms (pior ${formatarMs(this.pior)})`;
+    this.zerar(agora);
+    return texto;
+  }
+
+  private zerar(agora: number): void {
+    this.inicio = agora;
+    this.quadros = 0;
+    this.soma = 0;
+    this.pior = 0;
+  }
+}
+
+const formatarMs = (ms: number) => ms.toFixed(1).replace('.', ',');
+
 // ── Componente Preact ───────────────────────────────────────────────────────
 
 export interface RefrigerationCanvasProps {
@@ -841,6 +1381,13 @@ export interface RefrigerationCanvasProps {
   visorUmido?: boolean;
   /** false: desenha um quadro parado. Também para quando o celular pede menos movimento. */
   animar?: boolean;
+  /**
+   * Ritmo do fluido e dos mecanismos: 1 normal, 0.25 câmera lenta, 0 pausa. O zoom e a pinça continuam no
+   * tempo real em qualquer ritmo. Trocar não reinicia o laço de quadros.
+   */
+  velocidade?: number;
+  /** Mostra o contador de quadros por segundo e o tempo de cada quadro (canto de cima). */
+  mostrarCadencia?: boolean;
   class?: string;
   /** Peça (moldura de foco) ou estado físico (destaque do trecho) em foco: aproxima suavemente sobre ele. */
   foco?: FocoCanvas | null;
@@ -895,7 +1442,7 @@ interface Gesto {
 
 /** Circuito frigorífico animado, quadrado (1:1), ocupando a largura disponível, com zoom suave. */
 export function RefrigerationCanvas({
-  estado, acessorios = null, tema, visorUmido = false, animar = true, class: classe,
+  estado, acessorios = null, tema, visorUmido = false, animar = true, velocidade = 1, mostrarCadencia = true, class: classe,
   foco, aoTocarPeca, aoRestaurarZoom, insetInferior = 0, interativo = true, children,
 }: RefrigerationCanvasProps) {
   const caixa = useRef<HTMLDivElement>(null);
@@ -906,6 +1453,9 @@ export function RefrigerationCanvas({
   const [visivel, setVisivel] = useState(true);
   const [zoomAtivo, setZoomAtivo] = useState(false);
   const [rotuloZoom, setRotuloZoom] = useState('100%');
+  const cadencia = useRef<HTMLSpanElement>(null);
+  const ritmo = useRef(velocidade);
+  ritmo.current = Number.isFinite(velocidade) ? Math.max(0, velocidade) : 1;
   const [focoInterno, setFocoInterno] = useState<FocoCanvas | null>(null);
   const podeAnimar = animar && !menosMovimento;
   const animando = podeAnimar && visivel;
@@ -924,7 +1474,7 @@ export function RefrigerationCanvas({
   };
 
   const pintar = () => {
-    const ctx = tela.current?.getContext('2d');
+    const ctx = tela.current?.getContext('2d', { alpha: false });
     if (ctx) motor.desenhar(ctx);
   };
 
@@ -959,7 +1509,7 @@ export function RefrigerationCanvas({
     if (!div || !c) return;
     const medir = () => {
       const lado = div.clientWidth;
-      const px = Math.round(lado * (window.devicePixelRatio || 1));
+      const px = Math.min(1440, Math.round(lado * Math.min(2, window.devicePixelRatio || 1)));
       if (px <= 0) return;
       if (c.width !== px) { c.width = px; c.height = px; }
       motor.redimensionar(px);
@@ -980,16 +1530,29 @@ export function RefrigerationCanvas({
   }, []);
 
   useEffect(() => {
-    if (!animando) { pintar(); return; }
+    const rotulo = cadencia.current;
+    if (!animando) {
+      if (rotulo) rotulo.textContent = 'Parado';
+      pintar();
+      return;
+    }
+    const ctx = tela.current?.getContext('2d', { alpha: false });
+    if (!ctx) return;
+    const medidor = new MedidorCadencia();
     let id = 0, ultimo = performance.now(), z = comZoom(motor.vista);
     const passo = (agora: number) => {
-      const ctx = tela.current?.getContext('2d');
-      if (ctx) motor.quadro(ctx, (agora - ultimo) / 1000);
+      id = requestAnimationFrame(passo);
+      const r = ritmo.current;
+      const t0 = performance.now();
+      const desenhou = motor.quadro(ctx, (agora - ultimo) / 1000, r);
+      const custo = performance.now() - t0;
       ultimo = agora;
+      const texto = medidor.registrar(agora, desenhou ? custo : null, r === 0);
+      if (texto !== null && rotulo) rotulo.textContent = texto;
       const zz = comZoom(motor.vista);
       if (zz !== z) { z = zz; sincronizarZoom(); }
-      id = requestAnimationFrame(passo);
     };
+    if (rotulo) rotulo.textContent = 'Medindo…';
     id = requestAnimationFrame(passo);
     return () => cancelAnimationFrame(id);
   }, [animando]);
@@ -1090,6 +1653,10 @@ export function RefrigerationCanvas({
       <canvas ref={tela} role="img" aria-label={descricao}
         style={{ display: 'block', width: '100%', height: '100%', touchAction: zoomAtivo ? 'none' : 'pan-y' }}
         onPointerDown={aoApertar} onPointerMove={aoMover} onPointerUp={aoSoltar} onPointerCancel={aoSoltar} onWheel={aoRolar} />
+      {interativo && mostrarCadencia && (
+        <span ref={cadencia} class="rc-cadencia" aria-hidden="true"
+          title="Quadros desenhados pelo simulador por segundo e o tempo médio de desenho de cada quadro (a 120 Hz o limite é 8,3 ms)" />
+      )}
       {interativo && (
         <button type="button" class="rc-zoom" onClick={restaurar} disabled={!zoomAtivo}
           aria-label={zoomAtivo ? `Zoom em ${rotuloZoom}. Voltar para 100%` : 'Zoom em 100%'}>
