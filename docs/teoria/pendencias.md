@@ -48,6 +48,8 @@ Nada aplicado ainda. Especificação em [carga-termica/03-adegas-selecao-equipam
     - **Resposta:**
 18. **Normas (F-007 P11).** Conferir os anos citados e, fora do RS, qual instrução técnica do Corpo de Bombeiros usar no lugar da RTCBMRS 31/2025.
     - **Resposta:**
+19. **Temperatura de serviço por tipo de vinho (F-007 P12).** A tabela nova (champanhe brut 6 °C, branco leve 8 °C, rosé 9 °C, tinto leve 13 °C, tinto médio 15 °C, tinto encorpado 17 °C, e outros) está certa para o seu uso?
+    - **Resposta:**
 
 ## Falta teoria para as próximas etapas
 

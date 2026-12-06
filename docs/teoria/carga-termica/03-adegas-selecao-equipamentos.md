@@ -32,6 +32,35 @@ Regras para o motor:
 | Oscilação registrada > ±1,0 K (on/off) ou > ±0,5 K (inverter) | aviso | "A temperatura oscila mais do que o vinho aceita." |
 | Setpoint de serviço < 10 °C com vidro | aviso | Leva ao verificador de vidros (seção 1.5) com vidro aquecido |
 
+### 1.1.1 Temperatura ideal de serviço por tipo de vinho
+
+Pedido do Júlio em 2026-12-06: cada tipo de vinho tem a sua temperatura ideal (champanhe a 6 °C, por exemplo). A tabela detalha as quatro faixas de serviço da seção 1.1. Os valores são referência de sommelier, não do bloco, e ficam "a conferir" (P12).
+
+| Tipo | Exemplos | Ideal | Faixa | Grupo da seção 1.1 |
+|---|---|---|---|---|
+| Espumante doce | Asti, moscatel espumante | 5 °C | 5–6 °C | Espumantes |
+| **Champanhe e espumante brut** | Champanhe não safrado, Cava, Prosecco, espumante brasileiro brut | **6 °C** | 6–8 °C | Espumantes |
+| Champanhe safrado ou de prestígio | Champanhe millésime, blanc de noirs | 8 °C | 8–10 °C | Espumantes (acima da faixa do bloco) |
+| Branco de sobremesa | Sauternes, colheita tardia, Tokaji | 8 °C | 7–9 °C | Brancos e rosés |
+| Branco leve e aromático | Sauvignon Blanc, Riesling seco, Vinho Verde, Alvarinho, Pinot Grigio | 8 °C | 7–10 °C | Brancos e rosés |
+| Rosé | Rosé de Provence, rosé brasileiro | 9 °C | 8–10 °C | Brancos e rosés |
+| Branco encorpado | Chardonnay com madeira, Viognier | 11 °C | 10–12 °C | Brancos e rosés |
+| Tinto leve | Beaujolais, Gamay, Pinot Noir leve | 13 °C | 12–14 °C | Tintos jovens |
+| Tinto médio | Merlot, Pinot Noir da Borgonha, Chianti, Tempranillo jovem, Carménère | 15 °C | 14–16 °C | Tintos jovens |
+| Tinto encorpado | Cabernet Sauvignon, Bordeaux, Syrah, Malbec, Tannat, Barolo | 17 °C | 16–18 °C | Tintos encorpados |
+| Jerez fino e manzanilla | | 8 °C | 7–9 °C | Brancos e rosés |
+| Porto tawny | | 13 °C | 12–14 °C | Tintos jovens |
+| Porto ruby e vintage | | 17 °C | 16–18 °C | Tintos encorpados |
+
+Regras para o app:
+
+- **Serviço não é guarda.** Na guarda, qualquer vinho fica a 12–14 °C (ótimo 13 °C). A tabela vale para a adega ou geladeira de serviço, ou para a zona de serviço de uma adega de várias zonas.
+- **Sugestão de setpoint:** ao escolher o tipo de vinho, o app sugere o valor "Ideal" como setpoint da adega de serviço. Se a adega guarda vários tipos, sugere o do tipo mais frio e avisa que os outros vão precisar esquentar na taça.
+- **O vinho esquenta na taça** cerca de 1 a 2 °C nos primeiros minutos. Por isso, o "Ideal" fica no lado baixo da faixa.
+- **Setpoint fora da faixa do tipo escolhido:** aviso "Para [tipo], o ideal é X °C (de A a B °C)."
+- **Setpoint abaixo de 10–12 °C com porta de vidro:** chama o verificador de vidros (seção 1.5), porque é o caso do vidro aquecido.
+- **Champanhe safrado (8–10 °C)** passa do limite de 8 °C que o bloco dá para espumantes. Fica assim porque é a prática de serviço; a confirmar em P12.
+
 Na guarda, a faixa de 12 a 14 °C é a mesma do perfil `adega` de `src/core/perfis.ts`. Já o perfil `adega` de `src/core/cargaTermica/degelo.ts` vai de +10 a +18 °C e não cobre as adegas de serviço de espumantes e brancos (5 a 10 °C): ver pendência P7.
 
 ### 1.2 Paradoxo do SHR (por que split comum resseca a adega)
@@ -391,6 +420,11 @@ export type UsoAdega = 'guarda' | 'barricas' | 'servico_espumante' | 'servico_br
   | 'servico_tinto_jovem' | 'servico_tinto_encorpado';
 export interface FaixaAdega { t: [number, number]; tOtimo?: number; ur: [number, number]; urAceitavel?: [number, number] }
 export const MICROCLIMA_ADEGA: Record<UsoAdega, FaixaAdega>;
+export type TipoVinho = 'espumante_doce' | 'champanhe_brut' | 'champanhe_safrado' | 'branco_sobremesa'
+  | 'branco_leve' | 'rose' | 'branco_encorpado' | 'tinto_leve' | 'tinto_medio' | 'tinto_encorpado'
+  | 'jerez_fino' | 'porto_tawny' | 'porto_ruby_vintage';
+export const SERVICO_VINHO: Record<TipoVinho, { nome: string; ideal_C: number; faixa_C: [number, number]; uso: UsoAdega }>;
+export function sugerirSetpointServico(tipos: TipoVinho[]): { setpoint_C: number; avisos: Aviso[] };
 export function conferirMicroclima(uso: UsoAdega, tC: number, urPct: number, oscilacaoK?: number, inverter?: boolean): Aviso[];
 
 // src/core/adega/umidade.ts
@@ -460,9 +494,11 @@ export function escalaPullDown(t0_C: number, setpoint_C: number): { etapas: { de
 | Margem | adega, 1,25 | aviso se P9 aprovada; ok se não |
 | Pull-down | 30 → −25 °C | 58 + 72 + 79 h = 209 h |
 | T12 | garrafas + `vinho_seco` no mesmo projeto | erro |
+| Serviço, champanhe | tipo `champanhe_brut` | setpoint sugerido 6 °C; aviso acima de 8 °C |
+| Serviço, vários tipos | `champanhe_brut` + `tinto_encorpado` | sugere 6 °C e avisa que o tinto precisa esquentar até 16–18 °C |
 
 ---
 
 ## 8. Pendências desta parte
 
-Estão na ficha [F-007](../fichas/F-007-adegas-selecao-equipamentos-normas.md#pendências-p) (P1 a P11) e em [pendencias.md](../pendencias.md).
+Estão na ficha [F-007](../fichas/F-007-adegas-selecao-equipamentos-normas.md#pendências-p) (P1 a P12) e em [pendencias.md](../pendencias.md).

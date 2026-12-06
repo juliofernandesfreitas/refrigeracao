@@ -10,7 +10,7 @@ Especificação completa, com fórmulas, tabelas, tipos de dados e testes: [carg
 
 ## O que diz (resumo)
 
-1. **Microclima de adega:** guarda de 12 a 14 °C (ótimo 13 °C) e 60 a 65% de UR (aceitável de 50 a 70%), com estabilidade de ±1 K (±0,5 K no inverter). Sala de barricas de 12 a 15 °C e 75 a 85%. Serviço de 5 a 18 °C conforme o vinho.
+1. **Microclima de adega:** guarda de 12 a 14 °C (ótimo 13 °C) e 60 a 65% de UR (aceitável de 50 a 70%), com estabilidade de ±1 K (±0,5 K no inverter). Sala de barricas de 12 a 15 °C e 75 a 85%. Serviço de 5 a 18 °C conforme o vinho, com a temperatura ideal de cada tipo (champanhe brut a 6 °C, tinto encorpado a 17 °C etc.), tabela acrescentada a pedido do Júlio.
 2. **SHR:** o split de conforto (SHR 0,75) tira 3,8 vezes mais água que um climatizador de adega (SHR 0,92) e resseca a adega.
 3. **Garrafas:** vinho com c = 3,80 e vidro com 0,84 kJ/(kg·K). Garrafa padrão de 3,27 kJ/K. Reposição q = N·C·Δt / (3.600·n). Densidade de 42 a 78 garrafas/m³. Inércia τ = C/UA, controle por sonda de garrafa.
 4. **Vidros:** T_s = T_ext − (U/h_ext)(T_ext − T_int), com h_ext = 7,7. Condensa se T_s ≤ orvalho. Tabela de U de 5,7 (monolítico) a 0,7 (triplo Low-E). Exigências de caixilho e vedação, e vidro aquecido de 50 a 100 W/m².
@@ -93,6 +93,7 @@ Especificação completa, com fórmulas, tabelas, tipos de dados e testes: [carg
 - **P9.** Adega: limitar a margem do compressor a 1,15 (sugestão), coerente com o FS de no máximo 10%?
 - **P10.** Faixas W/m³: falta a de câmara grande de resfriados, e a fronteira de congelados está como "> 500–2.000 m³". Qual volume separa pequena de grande?
 - **P11.** Normas: conferir os anos (NBR 16069:2018 confirmada em 2023, NBR 15220-2:2022, NBR 16401-1:2024) e a RTCBMRS 31/2025, que vale no RS; para outros estados, qual instrução técnica citar?
+- **P12.** Temperatura de serviço por tipo de vinho (seção 1.1.1 da especificação): os valores são referência de sommelier, acrescentados a pedido do Júlio. Confere os ideais (champanhe brut a 6 °C, branco leve a 8 °C, rosé a 9 °C, tinto leve a 13 °C, tinto médio a 15 °C, tinto encorpado a 17 °C) e o champanhe safrado a 8–10 °C, acima da faixa de espumantes do bloco?
 
 ## Decisão do Júlio
 
