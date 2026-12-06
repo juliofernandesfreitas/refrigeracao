@@ -16,7 +16,7 @@ export interface Novidade {
 export const NOVIDADES: readonly Novidade[] = [
   {
     id: '2026-12-06 18:10',
-    versao: '0.1.57',
+    versao: '0.1.58',
     titulo: 'Mais fluido em tela de 120 Hz e escolha 60, 90 ou 120 Hz',
     itens: [
       'Nova escolha em Mais › Configurações › Aparência › Taxa da tela: 60, 90 ou 120 Hz, para o app todo. 120 é o mais fluido; 60 gasta menos bateria. Se o celular não tiver a taxa escolhida, o app mostra qual ficou valendo. Precisa do APK novo.',
