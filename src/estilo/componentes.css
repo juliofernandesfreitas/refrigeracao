@@ -277,3 +277,50 @@ body.digitando .campo-caixa input { scroll-margin-top: 80px; scroll-margin-botto
 }
 .dialogo h2 { font-size: 22px; font-weight: var(--fw-display); }
 .dialogo-botoes { display: flex; justify-content: flex-end; gap: var(--e3); }
+
+/* ---------- Busca de fluido: digita "404", "R410", "290" e toca no resultado ---------- */
+.busca-fluido { display: flex; flex-direction: column; gap: var(--e2); margin-top: var(--e3); }
+.busca-fluido-campo { display: flex; flex-direction: column; gap: 6px; scroll-margin-top: 96px; }
+.busca-fluido-caixa {
+  display: flex; align-items: center; gap: var(--e2); height: var(--toque-grande); padding: 0 6px 0 14px;
+  background: var(--cor-campo); border: 1.5px solid var(--cor-borda-campo); border-radius: var(--raio-campo);
+  color: var(--cor-tinta-suave); transition: border-color var(--movimento), box-shadow var(--movimento);
+}
+.busca-fluido-caixa:focus-within { border-color: var(--cor-tinta); box-shadow: 0 0 0 1.5px var(--cor-tinta); background: var(--cor-superficie); }
+.busca-fluido-caixa input {
+  flex: 1; min-width: 0; height: 100%; border: 0; background: transparent; outline: none; padding: 0;
+  font-size: var(--fs-numero); font-weight: var(--fw-forte); color: var(--cor-tinta); caret-color: var(--cor-baixa);
+}
+.busca-fluido-caixa input::placeholder { color: var(--cor-tinta-suave); font-weight: var(--fw-normal); opacity: 1; }
+.busca-fluido-caixa input::-webkit-search-cancel-button { display: none; }
+.busca-fluido-limpar {
+  flex: none; width: 44px; height: 44px; display: grid; place-items: center; border: 0; border-radius: 50%;
+  background: transparent; color: var(--cor-tinta-suave);
+}
+.busca-fluido-limpar:active { background: var(--cor-divisoria); }
+.busca-fluido-lista {
+  list-style: none; margin: 0; padding: 0; border: 1.5px solid var(--cor-borda-campo); border-radius: 16px; overflow: hidden;
+  max-height: 336px; overflow-y: auto; overscroll-behavior: contain;
+}
+.busca-fluido-lista li + li { border-top: 1px solid var(--cor-divisoria); }
+.busca-fluido-item {
+  display: flex; align-items: center; gap: var(--e3); width: 100%; min-height: var(--toque-grande); padding: 6px 14px;
+  border: 0; background: var(--cor-superficie); color: var(--cor-tinta); text-align: left; font: inherit;
+}
+.busca-fluido-item:active { background: var(--cor-divisoria); }
+.busca-fluido-item.ativo { background: var(--cor-selecao); }
+.busca-fluido-nome { flex: 1; min-width: 0; font-size: var(--fs-corpo); font-weight: var(--fw-forte); overflow-wrap: anywhere; }
+.busca-fluido-classe { flex: none; font-size: var(--fs-legenda); color: var(--cor-tinta-suave); }
+.busca-fluido-vazio { margin: 0; }
+.busca-fluido-todos {
+  align-self: flex-start; display: inline-flex; align-items: center; gap: 6px; min-height: 44px; padding: 0 4px;
+  border: 0; background: transparent; color: var(--cor-baixa); font-size: var(--fs-rotulo); font-weight: var(--fw-medio);
+}
+
+/* Folha de um item do cabeçalho (tocou em Fluido, Sistema, Unidade ou Altitude). */
+.escolha-cabecalho { display: flex; flex-direction: column; gap: var(--e3); }
+.escolha-cabecalho .busca-fluido { margin-top: 0; }
+.escolha-ver-tudo {
+  align-self: flex-start; display: inline-flex; align-items: center; gap: 6px; min-height: var(--toque); padding: 0 4px;
+  border: 0; background: transparent; color: var(--cor-baixa); font-size: var(--fs-rotulo); font-weight: var(--fw-medio);
+}
