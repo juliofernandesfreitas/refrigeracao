@@ -135,3 +135,20 @@ Fonte: **[J]** = pedido do Júlio em 2026-12-05 (Etapa 3). Código: `src/ui/simu
 | Partículas | O vapor corre e o líquido anda a cerca de 1/3 da velocidade, então as partículas se juntam onde há líquido (escala comprimida, só visual) | — |
 
 A confirmar com o Júlio: âmbar #F59E0B como cor da zona fria no Clean (o pedido cita "âmbar" sem o código); visor mostrando "seco" por padrão (nenhum cenário trata umidade); acumulador, separador de óleo e pressostatos só aparecem quando o equipamento (preset) os tem.
+
+## 10. Simulador frigorífico (Etapa 4, compressores em corte, zoom e telas)
+
+Fonte: **[J]** = pedido do Júlio em 2026-12-05 (Etapa 4). Código: `src/ui/simulador/canvas/CompressorRenderer.ts`, `ZoomSuave.ts`, `src/ui/simulador/components/` e `src/ui/simulador/SimulatorViewModel.ts` / `SimulatorScreen.tsx`. O simulador continua sem conta própria: o cenário do modo Diagnóstico sai do mapeador (seção 7) com as leituras do técnico.
+
+| O quê | Como fica | Fonte |
+|---|---|---|
+| Compressor em corte | 7 princípios (pistão, rotativo de pistão rolante, palhetas, scroll, parafuso, centrífugo, linear) × 3 construções (hermético soldado com bornes; semi-hermético parafusado com caixa elétrica e visor de óleo; aberto com selo no eixo, volante, polia, correia andando e motor elétrico de fora) | [J] |
+| Retorno de líquido | Gotas na câmara, óleo do cárter mais alto e espumando, mecanismo batendo, geada na base e selo LÍQUIDO! piscando na cor da zona fria | [J], [T] |
+| Condensador sujo | Ondas de calor na descarga e selo QUENTE piscando na cor da zona quente (o alerta secundário da seção 7) | [J] |
+| Zoom | Tocar numa peça (ou escolher no menu "Aproximar em" ou no sumário) aproxima com animação suave e moldura de foco; arrasto só com zoom (sem zoom o dedo rola a tela); pinça de 1× a 6×; botão fixo 100% | [J] |
+| Cartão de inspeção | Compacto na base do desenho; o zoom enquadra a peça na parte de cima (30% da altura ficam para o cartão). "Ver tudo" abre a folha com Função, Onde medir, Faixas típicas e Sintomas de falha, ou só o texto simples no modo "Explicar ao Cliente" | [J] |
+| Barra do manifold | Pressões convertidas para a unidade das configurações (só troca de escala: as duas são manométricas). Misturas com glide mostram orvalho (Dew) na evaporação e bolha (Bubble) na condensação | [J], [T] |
+| Selo de inflamável | Todo fluido de classe 2L, 2 ou 3 (R-32 e R-454B: A2L; R-290 e R-600a: A3; R-717: B2L) | [J], ASHRAE 34 |
+| Equipamento no modo Diagnóstico | Deduzido do perfil e do compressor das configurações: VEE → rotativo hermético com acumulador; capilar → rotativo hermético (scroll se Copeland); VET → hermético de refrigeração = alternativo hermético, Copeland = scroll, padrão = semi-hermético alternativo com reservatório ou scroll hermético sem | — |
+
+A confirmar com o Júlio: o compressor deduzido do perfil no modo Diagnóstico (o app ainda não pergunta princípio e construção); selo também para A2L/A3 além do R-32 e R-290 citados no pedido; "Explicar ao Cliente" guardado no celular e valendo nos dois modos; o cartão do simulador entra no Resultado sem tirar o esquema "Onde olhar no sistema".

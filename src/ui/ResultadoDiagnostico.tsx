@@ -9,6 +9,7 @@ import { Icone } from './comp/Icone';
 import type { ArExterno } from './automatico';
 import { CicloFrigorifico } from './comp/CicloFrigorifico';
 import { componentesDaFalha } from './ciclo';
+import { SimuladorDiagnosticoAdiado } from './simulador/adiado';
 
 const NOMES: Record<keyof Indicadores, string> = {
   pBaixa: 'Pressão de baixa', pAlta: 'Pressão de alta', sa: 'Superaquecimento', sr: 'Sub-resfriamento',
@@ -117,6 +118,8 @@ export function ResultadoDiagnostico({ d, l, perfilId, cfg, arEstimado, continuo
           {faltam.length > 0 && <p class="nota">Para um diagnóstico mais seguro, informe: {faltam.join('; ')}.</p>}
         </Cartao>
       )}
+
+      <SimuladorDiagnosticoAdiado perfil={perfil} leituras={l} cfg={cfg} />
 
       <Cartao titulo={principal ? 'Onde olhar no sistema' : 'Ciclo do sistema'}>
         <CicloFrigorifico expansao={perfil.expansao} suspeitos={ciclo.partes}
