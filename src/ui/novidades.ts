@@ -15,6 +15,17 @@ export interface Novidade {
 
 export const NOVIDADES: readonly Novidade[] = [
   {
+    id: '2026-12-06 03:40',
+    versao: '0.1.47',
+    titulo: 'Simulador frigorífico ao vivo com o manifold',
+    itens: [
+      'Em Mais › Simulador frigorífico, escolha "Ao vivo (manifold)" e toque em Conectar: o circuito acompanha as pressões e temperaturas do manifold Elitech a cada segundo.',
+      'O cenário (normal, falta de gás, filtro obstruído…) muda sozinho conforme as leituras, com o equipamento do tipo de sistema escolhido.',
+      'O que o manifold não mede (pinça desligada, leituras extras) vem do que você digitou no Diagnóstico.',
+      'O modo Laboratório continua igual, para montar e explicar à vontade.',
+    ],
+  },
+  {
     id: '2026-12-06 03:10',
     versao: '0.1.46',
     titulo: 'Bluetooth: preenche sozinho e atualiza ao vivo',

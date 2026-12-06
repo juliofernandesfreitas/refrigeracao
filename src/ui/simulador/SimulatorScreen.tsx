@@ -11,7 +11,7 @@
  * Os dois usam o mesmo painel: barra do manifold, desenho com zoom, cartão de inspeção, banner do cenário e
  * sumário dos estados físicos.
  */
-import { useMemo } from 'preact/hooks';
+import { useMemo, useState } from 'preact/hooks';
 import {
   BANNERS_DIAGNOSTICO, CENARIOS, CONSTRUCOES_COMPRESSOR, EQUIPMENT_PRESETS, EqualizationType,
   NOME_CONSTRUCAO, NOME_PRINCIPIO, ORIFICIOS_VET, PRESET_IDS, PRINCIPIOS_COMPRESSOR,
@@ -20,6 +20,8 @@ import {
 } from '../../core/simulador';
 import { FLUIDOS } from '../../core/saturacao';
 import type { Leituras } from '../../core/diagnostico';
+import type { Campos } from '../leituras';
+import { SimuladorAoVivo } from './SimuladorAoVivo';
 import type { Perfil } from '../../core/perfis';
 import type { Config } from '../config';
 import { Chave } from '../comp/Chave';
@@ -48,7 +50,7 @@ export function opcoesDeFoco(estado: CircuitDiagramState, acessorios: Acessorios
   return Object.freeze(ordem.filter((id) => vistos.has(id)).map((id) => Object.freeze({ id, nome: NOME_ALVO[id] ?? id })));
 }
 
-interface PainelProps {
+export interface PainelProps {
   estado: CircuitDiagramState;
   acessorios: AcessoriosComerciais | null;
   vm: EstadoSimulador;
@@ -58,7 +60,7 @@ interface PainelProps {
 }
 
 /** Painel comum: manifold, desenho com zoom e inspeção, banner do cenário, sumário e "Explicar ao Cliente". */
-function PainelSimulador({ estado, acessorios, vm, despachar, cfg, modo }: PainelProps) {
+export function PainelSimulador({ estado, acessorios, vm, despachar, cfg, modo }: PainelProps) {
   const cliente = vm.explicarCliente;
   const banner = BANNERS_DIAGNOSTICO[estado.cenario.id];
   const pecaEmFoco = vm.foco?.tipo === 'peca' ? vm.foco.id : null;
@@ -170,8 +172,24 @@ function Chips<T extends string>({ rotulo, opcoes, valor, aoEscolher, nomes, rol
   );
 }
 
+type FonteSimulador = 'laboratorio' | 'aovivo';
+
+/** Menu Mais › Simulador: Laboratório (tudo livre) ou Ao vivo (leituras do manifold pelo Bluetooth). */
+export function SimuladorExplorador({ cfg, leituras = {} }: { cfg: Config; leituras?: Campos }) {
+  const [fonte, setFonte] = useState<FonteSimulador>('laboratorio');
+  return (
+    <>
+      <div class="simulador-fonte">
+        <Chips rotulo="Modo" opcoes={['laboratorio', 'aovivo'] as const} valor={fonte}
+          nomes={{ laboratorio: 'Laboratório', aovivo: 'Ao vivo (manifold)' }} aoEscolher={setFonte} />
+      </div>
+      {fonte === 'aovivo' ? <SimuladorAoVivo cfg={cfg} leituras={leituras} /> : <SimuladorLaboratorio cfg={cfg} />}
+    </>
+  );
+}
+
 /** Laboratório: equipamento, compressor, expansão, fluido e cenário livres. */
-export function SimuladorExplorador({ cfg }: { cfg: Config }) {
+function SimuladorLaboratorio({ cfg }: { cfg: Config }) {
   const [vm, despachar] = useSimulatorViewModel();
   const estado = useMemo(() => circuitoDoExplorador(vm), [vm.cenario, vm.fluido, vm.expansao, vm.compressor]);
   const preset = vm.presetId ? EQUIPMENT_PRESETS[vm.presetId] : null;

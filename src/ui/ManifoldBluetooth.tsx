@@ -24,6 +24,9 @@ function manifold(): ManifoldAoVivo {
   return conexao;
 }
 
+/** Liga a conexão com o manifold (de qualquer tela). */
+export function conectarManifold(): void { void manifold().conectar(); }
+
 /** Situação da conexão, atualizada a cada leitura. */
 export function useManifoldAoVivo(): SituacaoAoVivo {
   const m = manifold();
