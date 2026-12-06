@@ -91,6 +91,19 @@ body.digitando .barra-resultado, body.digitando .nav-inferior { display: none; }
 .campo { display: flex; flex-direction: column; gap: 6px; min-width: 0; }
 .campo-texto { display: flex; flex-direction: column; gap: 2px; min-width: 0; }
 .campo-rotulo { font-size: var(--fs-legenda); font-weight: var(--fw-medio); display: flex; justify-content: space-between; gap: var(--e2); }
+/* Botão "?" ao lado do nome: abre a explicação de como tirar a leitura.
+   A bolinha é pequena, mas a área de toque passa de 40 px (margem negativa compensa). */
+.campo-rotulo-nome { min-width: 0; }
+.campo-rotulo-fim { white-space: nowrap; }
+.campo-explicar {
+  display: inline-flex; align-items: center; justify-content: center; vertical-align: middle;
+  width: 22px; height: 22px; margin: -11px -9px -11px -4px; padding: 0; box-sizing: content-box;
+  border: 9px solid transparent; background-clip: padding-box; border-radius: 50%;
+  background-color: var(--cor-baixa); color: var(--cor-superficie);
+  font-size: 14px; font-weight: var(--fw-forte); line-height: 1; cursor: pointer;
+}
+.campo-explicar:active { filter: brightness(0.85); }
+.campo-explicar:focus-visible { outline: 2px solid var(--cor-tinta); outline-offset: -7px; }
 .campo-unidade-rotulo { font-weight: var(--fw-normal); color: var(--cor-tinta-suave); }
 .campo-ajuda { font-size: 13.5px; color: var(--cor-tinta-suave); line-height: 1.3; }
 .campo-origem { font-size: 13.5px; color: var(--cor-atencao); display: inline-flex; align-items: center; gap: 4px; line-height: 1.3; }
@@ -206,6 +219,16 @@ body.digitando .barra-resultado, body.digitando .nav-inferior { display: none; }
 .folha-topo { display: flex; align-items: center; gap: var(--e3); position: sticky; top: -10px; background: var(--cor-superficie); padding: 6px 0; z-index: 1; }
 .folha-topo h2 { flex: 1; min-width: 0; overflow-wrap: anywhere; font-size: 22px; font-weight: var(--fw-display); }
 .folha-corpo { display: flex; flex-direction: column; gap: var(--e4); }
+
+/* Como tirar a leitura (folha do botão "?"). */
+.como-medir { display: flex; flex-direction: column; gap: var(--e3); }
+.como-medir p, .como-medir dd { margin: 0; font-size: var(--fs-rotulo); line-height: 1.45; }
+.como-medir h3 { margin: var(--e2) 0 0; font-size: var(--fs-legenda); font-weight: var(--fw-forte); text-transform: uppercase; letter-spacing: 0.04em; color: var(--cor-tinta-suave); }
+.como-medir-fichas { margin: 0; display: flex; flex-direction: column; gap: var(--e3); }
+.como-medir-fichas > div { padding: 12px 14px; border-radius: var(--raio-campo); background: var(--cor-campo); border-left: 4px solid var(--cor-baixa); }
+.como-medir-fichas dt { font-size: var(--fs-legenda); font-weight: var(--fw-forte); color: var(--cor-tinta-suave); margin-bottom: 4px; }
+.como-medir-cuidados { margin: 0; padding-left: 22px; font-size: var(--fs-rotulo); line-height: 1.45; }
+.como-medir-cuidados li + li { margin-top: 6px; }
 body.com-folha { overflow: hidden; }
 
 /* Telas estreitas (360 px): mostradores e valores um pouco menores para caber "−12,5". */
