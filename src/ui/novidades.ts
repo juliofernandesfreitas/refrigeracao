@@ -15,6 +15,17 @@ export interface Novidade {
 
 export const NOVIDADES: readonly Novidade[] = [
   {
+    id: '2026-12-06 03:00',
+    versao: '0.1.45',
+    titulo: 'Leitura ao vivo do manifold Elitech pelo Bluetooth',
+    itens: [
+      'No Diagnóstico, em "Ler do manifold digital", toque em "Ler pelo Bluetooth (Elitech)": o app conecta no LMG-10W e mostra pressão e temperatura da baixa e da alta, atualizando a cada segundo.',
+      'Toque em Preencher e as quatro leituras entram no Diagnóstico, já na unidade do app. Se o gás do manifold for outro, o app oferece trocar.',
+      'A conexão continua com a janela fechada: abra de novo para preencher com a leitura do momento.',
+      'Feche o app AI Tools antes, porque o manifold só conversa com um aplicativo por vez.',
+    ],
+  },
+  {
     id: '2026-12-06 01:40',
     versao: '0.1.44',
     titulo: 'Começar pelo que o cliente relata',
