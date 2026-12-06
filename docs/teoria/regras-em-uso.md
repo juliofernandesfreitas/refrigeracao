@@ -154,3 +154,42 @@ Fonte: **[J]** = pedido do Júlio em 2026-12-05 (Etapa 4). Código: `src/ui/simu
 A confirmar com o Júlio: o compressor deduzido do perfil no modo Diagnóstico (o app ainda não pergunta princípio e construção); selo também para A2L/A3 além do R-32 e R-290 citados no pedido; "Explicar ao Cliente" guardado no celular e valendo nos dois modos; o cartão do simulador entra no Resultado sem tirar o esquema "Onde olhar no sistema".
 
 Ajustes da seção 7 em 2026-12-05 (especificação do simulador, seção 2.2): retorno de líquido marca compressor **e** expansão como críticos; falta de gás destaca linha de líquido, tanque e visor; geada na entrada do evaporador em falta de gás, orifício restrito e filtro obstruído; orifício fixo liga o acumulador de sucção; aviso de combinação rara compressor × expansão (centrífugo ou parafuso com capilar/orifício fixo; linear com VET/VEE), a confirmar com o Júlio.
+
+## 11. Carga térmica de câmaras (só domínio, ainda sem tela)
+
+Fonte: **[F-002]** (Bloco 5, valores do ASHRAE Handbook Refrigeration Ch. 19 e 24). Código: `src/core/cargaTermica/`. Catálogo: `src/data/produtos.json` (schema `src/data/produtos.schema.json`). Unidades internas: kJ por 24 h e kW. Transmissão e infiltração entram como valores informados.
+
+| Parcela | Fórmula | Validações principais |
+|---|---|---|
+| Produto sem congelar | m·c₁·(t₁ − t_final) | massa ≥ 0; 0 < n ≤ 72 h; t_final ≥ t_i − 1 K |
+| Produto congelando | m·c₁·(t₁ − t_f) + m·h_if + m·c₂·(t_f − t_final) | bloqueia produto que não pode congelar (cerveja, vinho, maçã) |
+| Produto já congelado | m·c₂·(t₁ − t_final), sem latente | precisa de c₂ |
+| Pull-down | q = Q/(3.600·n); por dia Q × 24/n | CF de 0,5 a 1,0 só na parte acima de t_f |
+| Propriedades | catálogo → Siebel (X_w) → bloqueia | Siebel: c₁ = 0,837 + 3,349·X_w; c₂ = 0,84 + 1,26·X_w; h_if = 334·X_w; t_f = −2 °C |
+| Embalagens | Σ m·c·ΔT, com o mesmo n | c do catálogo pelo máximo da faixa |
+| Respiração | m_estoque × R × 0,0864 kJ/dia | R pelo máximo, log-linear entre pontos; aviso acima da tabela |
+| Pessoas (câmara) | N × (272 − 6·t_i) × (1 ou 1,25) × h × 3,6 | só fora de adega |
+| Pessoas (adega) | 97 / 117 / 145 W por atividade, com a parte latente | só em adega |
+| Iluminação | W/m² × área × (1 ou 1,23) × h × 3,6 | aviso fora de 2–6 (LED), 10–16, 20–32 W/m² |
+| Motores | A: P/η; B: P; C: P(1−η)/η | η 0,30–0,98; sem η usa 1.246 / 1.084 / 865 W/HP |
+| Empilhadeiras | N × P × h × 3.600 | aviso fora de 3–5 kW |
+| Anti-suor | portas × W × 24 × 3,6 | aviso fora de 50–100 (resfriado) ou 100–300 W (congelado) |
+| Degelo explícito | Q₅ = P × t_deg × N × f_retido × 3.600; t_líq = 24 − N × (t_deg + t_gotejamento) | elétrico/gás quente precisam de P; ar/off-cycle P = 0; t_líq < 12 h bloqueia |
+
+**Fechamento:**
+
+- Implícito: q_req = (1 + FS) × Q_24h / (3.600 × t_op), sem Q₅.
+- Explícito: q_req = (1 + FS) × (Q_24h + Q₅) / (3.600 × t_líq).
+- Ventilador estimado (73,1 W/kW): q_req = (1 + FS) × E / [3.600 × (t − (1 + FS) × 0,0731 × h_v)], com h_v = 24 h (implícito) ou 24 − N·t_deg (explícito).
+- Túnel por lote: q_req = (1 + FS) × [Q₃/(3.600·n) + demais cargas/86.400 + ventiladores]; degelo entre lotes, sem t_op.
+- Evaporador: capacidade de catálogo ≥ q_req / (1 − redução), com redução de 3% (gás quente), 5% (elétrico), 8% (ar) ou 10% (off-cycle). Nunca entra em q_req.
+
+| Perfil | FS recomendado | t_op recomendado | Bloqueia |
+|---|---|---|---|
+| Resfriados, degelo natural | 10–15% | 16–18 h | FS > 50% |
+| Resfriados, elétrico ou gás quente | 10–15% | 18–22 h | FS > 50% |
+| Congelados | 10–15% | 16–20 h | FS > 50% |
+| Túnel | 10–50% | 16–20 h ou o lote | FS > 50% |
+| Adega | 0–10% | 20–24 h | **FS > 10%** |
+
+Travas contra dupla contagem (T1 a T11) e pendências na ficha [F-002](fichas/F-002-carga-termica-camara.md).

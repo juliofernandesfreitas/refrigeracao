@@ -1,0 +1,114 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "refrigeracao/produtos.schema.json",
+  "title": "Catálogo de produtos e embalagens para carga térmica de câmaras (SI)",
+  "description": "Ficha F-002. Unidades no nome de cada campo. Checagens que o schema não faz (ids únicos, pontos em ordem, mínimos ≤ máximos) estão em src/core/cargaTermica/catalogo.ts.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["versao", "fontes", "volumeBrutoPorCategoria_m3_t", "fracaoUtilPaletes", "produtos", "embalagens"],
+  "properties": {
+    "$schema": { "type": "string" },
+    "versao": { "type": "string", "pattern": "^\\d+\\.\\d+\\.\\d+$" },
+    "fontes": { "type": "object", "additionalProperties": { "type": "string", "minLength": 1 } },
+    "volumeBrutoPorCategoria_m3_t": {
+      "description": "Pré-dimensionamento do volume bruto da câmara por tonelada estocada. Não entra na carga.",
+      "type": "object",
+      "propertyNames": { "$ref": "#/$defs/categoria" },
+      "additionalProperties": { "type": "number", "exclusiveMinimum": 0, "maximum": 10 }
+    },
+    "fracaoUtilPaletes": { "type": "number", "exclusiveMinimum": 0, "maximum": 1 },
+    "produtos": { "type": "array", "items": { "$ref": "#/$defs/produto" } },
+    "embalagens": { "type": "array", "items": { "$ref": "#/$defs/embalagem" } }
+  },
+  "$defs": {
+    "id": { "type": "string", "pattern": "^[a-z0-9]+(_[a-z0-9]+)*$" },
+    "categoria": {
+      "enum": ["carnes", "aves", "pescados", "laticinios", "sorvetes_congelados",
+               "frutas", "hortalicas", "flores", "bebidas", "outros"]
+    },
+    "status": { "enum": ["aprovado", "pendente"] },
+    "fonte": {
+      "type": "object", "additionalProperties": false, "required": ["ref"],
+      "properties": {
+        "ref": { "type": "string", "description": "Chave em 'fontes'." },
+        "tabela": { "type": "string" },
+        "observacao": { "type": "string" }
+      }
+    },
+    "termico": {
+      "type": "object", "additionalProperties": false,
+      "required": ["tf_C", "c1_kJ_kgK", "podeCongelar"],
+      "properties": {
+        "tf_C":         { "type": "number", "minimum": -60, "maximum": 0 },
+        "c1_kJ_kgK":    { "type": "number", "minimum": 0.5, "maximum": 4.3 },
+        "c2_kJ_kgK":    { "type": "number", "minimum": 0.5, "maximum": 3.0 },
+        "hif_kJ_kg":    { "type": "number", "minimum": 0, "maximum": 340 },
+        "xw":           { "type": "number", "minimum": 0, "maximum": 1 },
+        "podeCongelar": { "type": "boolean" }
+      },
+      "if":   { "properties": { "podeCongelar": { "const": true } } },
+      "then": { "anyOf": [ { "required": ["c2_kJ_kgK", "hif_kJ_kg"] }, { "required": ["xw"] } ] }
+    },
+    "respiracao": {
+      "type": "object", "additionalProperties": false, "required": ["pontos"],
+      "properties": {
+        "pontos": {
+          "type": "array", "minItems": 1,
+          "items": {
+            "type": "object", "additionalProperties": false,
+            "required": ["t_C", "Rmin_mW_kg", "Rmax_mW_kg"],
+            "properties": {
+              "t_C":        { "type": "number", "minimum": -5, "maximum": 40 },
+              "Rmin_mW_kg": { "type": "number", "minimum": 0 },
+              "Rmax_mW_kg": { "type": "number", "minimum": 0 }
+            }
+          }
+        }
+      }
+    },
+    "armazenagem": {
+      "type": "object", "additionalProperties": false,
+      "properties": {
+        "tMin_C": { "type": "number" },
+        "tMax_C": { "type": "number" },
+        "urMin_pct": { "type": "number", "minimum": 0, "maximum": 100 },
+        "urMax_pct": { "type": "number", "minimum": 0, "maximum": 100 },
+        "vidaUtil": { "type": "string" }
+      }
+    },
+    "produto": {
+      "type": "object", "additionalProperties": false,
+      "required": ["id", "nome", "categoria", "fonte", "status"],
+      "anyOf": [ { "required": ["termico"] }, { "required": ["respiracao"] } ],
+      "properties": {
+        "id": { "$ref": "#/$defs/id" },
+        "nome": { "type": "string", "minLength": 1 },
+        "sinonimos": { "type": "array", "items": { "type": "string" } },
+        "categoria": { "$ref": "#/$defs/categoria" },
+        "termico": { "$ref": "#/$defs/termico" },
+        "respiracao": { "$ref": "#/$defs/respiracao" },
+        "armazenagem": { "$ref": "#/$defs/armazenagem" },
+        "volumeBruto_m3_t": { "type": "number", "exclusiveMinimum": 0, "maximum": 10 },
+        "fonte": { "$ref": "#/$defs/fonte" },
+        "status": { "$ref": "#/$defs/status" },
+        "observacao": { "type": "string" }
+      },
+      "if":   { "properties": { "categoria": { "enum": ["frutas", "hortalicas", "flores"] } } },
+      "then": { "required": ["respiracao"] },
+      "else": { "not": { "required": ["respiracao"] } }
+    },
+    "embalagem": {
+      "type": "object", "additionalProperties": false,
+      "required": ["id", "nome", "cMin_kJ_kgK", "cMax_kJ_kgK", "fonte", "status"],
+      "properties": {
+        "id": { "$ref": "#/$defs/id" },
+        "nome": { "type": "string", "minLength": 1 },
+        "cMin_kJ_kgK": { "type": "number", "minimum": 0.1, "maximum": 4.3 },
+        "cMax_kJ_kgK": { "type": "number", "minimum": 0.1, "maximum": 4.3 },
+        "fonte": { "$ref": "#/$defs/fonte" },
+        "status": { "$ref": "#/$defs/status" },
+        "observacao": { "type": "string" }
+      }
+    }
+  }
+}

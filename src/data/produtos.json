@@ -1,0 +1,347 @@
+{
+  "$schema": "./produtos.schema.json",
+  "versao": "0.1.0",
+  "fontes": {
+    "J5": "Base técnica do Bloco 5 enviada pelo Júlio em 2026-12-06 (valores do ASHRAE Handbook Refrigeration, Ch. 19 e 24). Conferir contra a tabela original."
+  },
+  "volumeBrutoPorCategoria_m3_t": {
+    "bebidas": 1.5,
+    "laticinios": 1.5,
+    "carnes": 2.0,
+    "aves": 2.0,
+    "pescados": 2.0,
+    "frutas": 2.5,
+    "hortalicas": 2.5,
+    "sorvetes_congelados": 3.0
+  },
+  "fracaoUtilPaletes": 0.57,
+  "produtos": [
+    {
+      "id": "carne_bovina_magra",
+      "nome": "Carne bovina magra",
+      "categoria": "carnes",
+      "termico": {
+        "tf_C": -1.7,
+        "c1_kJ_kgK": 3.49,
+        "c2_kJ_kgK": 2.13,
+        "hif_kJ_kg": 234,
+        "podeCongelar": true
+      },
+      "fonte": {
+        "ref": "J5"
+      },
+      "status": "pendente"
+    },
+    {
+      "id": "carne_suina",
+      "nome": "Carne suína",
+      "categoria": "carnes",
+      "termico": {
+        "tf_C": -2.2,
+        "c1_kJ_kgK": 3.59,
+        "c2_kJ_kgK": 2.2,
+        "hif_kJ_kg": 243,
+        "podeCongelar": true
+      },
+      "fonte": {
+        "ref": "J5"
+      },
+      "status": "pendente"
+    },
+    {
+      "id": "frango",
+      "nome": "Frango e aves",
+      "categoria": "aves",
+      "termico": {
+        "tf_C": -2.8,
+        "c1_kJ_kgK": 3.38,
+        "c2_kJ_kgK": 1.77,
+        "hif_kJ_kg": 220,
+        "podeCongelar": true
+      },
+      "fonte": {
+        "ref": "J5"
+      },
+      "status": "pendente"
+    },
+    {
+      "id": "pescado_magro",
+      "nome": "Pescado magro",
+      "categoria": "pescados",
+      "termico": {
+        "tf_C": -2.2,
+        "c1_kJ_kgK": 3.78,
+        "c2_kJ_kgK": 2.14,
+        "hif_kJ_kg": 271,
+        "podeCongelar": true
+      },
+      "fonte": {
+        "ref": "J5"
+      },
+      "status": "pendente"
+    },
+    {
+      "id": "leite_integral",
+      "nome": "Leite integral",
+      "categoria": "laticinios",
+      "termico": {
+        "tf_C": -0.6,
+        "c1_kJ_kgK": 3.89,
+        "c2_kJ_kgK": 1.81,
+        "hif_kJ_kg": 293,
+        "podeCongelar": true
+      },
+      "fonte": {
+        "ref": "J5"
+      },
+      "status": "pendente"
+    },
+    {
+      "id": "sorvete",
+      "nome": "Sorvete",
+      "categoria": "sorvetes_congelados",
+      "termico": {
+        "tf_C": -3.0,
+        "c1_kJ_kgK": 3.27,
+        "c2_kJ_kgK": 1.88,
+        "hif_kJ_kg": 109,
+        "podeCongelar": true
+      },
+      "fonte": {
+        "ref": "J5"
+      },
+      "status": "pendente",
+      "observacao": "Calor latente 109 kJ/kg parece baixo: por Siebel, com cerca de 60% de água, daria perto de 200 kJ/kg. Pode ser porque o sorvete chega parcialmente congelado. A confirmar (pendência F-002 P1)."
+    },
+    {
+      "id": "maca",
+      "nome": "Maçã",
+      "categoria": "frutas",
+      "termico": {
+        "tf_C": -1.5,
+        "c1_kJ_kgK": 3.7,
+        "c2_kJ_kgK": 1.91,
+        "hif_kJ_kg": 280,
+        "podeCongelar": false
+      },
+      "respiracao": {
+        "pontos": [
+          {
+            "t_C": 0,
+            "Rmin_mW_kg": 12.1,
+            "Rmax_mW_kg": 12.1
+          }
+        ]
+      },
+      "fonte": {
+        "ref": "J5"
+      },
+      "status": "pendente",
+      "observacao": "Não deve congelar (estraga a fruta); c₂ e calor latente ficam só como referência."
+    },
+    {
+      "id": "cerveja",
+      "nome": "Cerveja",
+      "categoria": "bebidas",
+      "termico": {
+        "tf_C": -2.0,
+        "c1_kJ_kgK": 3.85,
+        "podeCongelar": false
+      },
+      "fonte": {
+        "ref": "J5"
+      },
+      "status": "pendente"
+    },
+    {
+      "id": "vinho_seco",
+      "nome": "Vinho seco (12% vol.)",
+      "categoria": "bebidas",
+      "termico": {
+        "tf_C": -5.0,
+        "c1_kJ_kgK": 3.8,
+        "podeCongelar": false
+      },
+      "fonte": {
+        "ref": "J5"
+      },
+      "status": "pendente"
+    },
+    {
+      "id": "batata",
+      "nome": "Batata",
+      "categoria": "hortalicas",
+      "respiracao": {
+        "pontos": [
+          {
+            "t_C": 0,
+            "Rmin_mW_kg": 9,
+            "Rmax_mW_kg": 9
+          }
+        ]
+      },
+      "fonte": {
+        "ref": "J5"
+      },
+      "status": "pendente",
+      "observacao": "Só respiração: para a carga de produto, informe a fração de água."
+    },
+    {
+      "id": "cebola",
+      "nome": "Cebola",
+      "categoria": "hortalicas",
+      "respiracao": {
+        "pontos": [
+          {
+            "t_C": 0,
+            "Rmin_mW_kg": 14.5,
+            "Rmax_mW_kg": 14.5
+          }
+        ]
+      },
+      "fonte": {
+        "ref": "J5"
+      },
+      "status": "pendente",
+      "observacao": "Só respiração: para a carga de produto, informe a fração de água."
+    },
+    {
+      "id": "laranja",
+      "nome": "Laranja",
+      "categoria": "frutas",
+      "respiracao": {
+        "pontos": [
+          {
+            "t_C": 0,
+            "Rmin_mW_kg": 10.7,
+            "Rmax_mW_kg": 10.7
+          }
+        ]
+      },
+      "fonte": {
+        "ref": "J5"
+      },
+      "status": "pendente",
+      "observacao": "Só respiração: para a carga de produto, informe a fração de água."
+    },
+    {
+      "id": "alface",
+      "nome": "Alface",
+      "categoria": "hortalicas",
+      "respiracao": {
+        "pontos": [
+          {
+            "t_C": 0,
+            "Rmin_mW_kg": 31.5,
+            "Rmax_mW_kg": 31.5
+          }
+        ]
+      },
+      "fonte": {
+        "ref": "J5"
+      },
+      "status": "pendente",
+      "observacao": "Só respiração: para a carga de produto, informe a fração de água."
+    },
+    {
+      "id": "morango",
+      "nome": "Morango",
+      "categoria": "frutas",
+      "respiracao": {
+        "pontos": [
+          {
+            "t_C": 0,
+            "Rmin_mW_kg": 39,
+            "Rmax_mW_kg": 45
+          }
+        ]
+      },
+      "fonte": {
+        "ref": "J5"
+      },
+      "status": "pendente",
+      "observacao": "Só respiração: para a carga de produto, informe a fração de água."
+    },
+    {
+      "id": "agriao",
+      "nome": "Agrião",
+      "categoria": "hortalicas",
+      "respiracao": {
+        "pontos": [
+          {
+            "t_C": 0,
+            "Rmin_mW_kg": 44.5,
+            "Rmax_mW_kg": 44.5
+          }
+        ]
+      },
+      "fonte": {
+        "ref": "J5"
+      },
+      "status": "pendente",
+      "observacao": "Só respiração: para a carga de produto, informe a fração de água."
+    }
+  ],
+  "embalagens": [
+    {
+      "id": "papelao",
+      "nome": "Papelão",
+      "cMin_kJ_kgK": 1.4,
+      "cMax_kJ_kgK": 1.88,
+      "fonte": {
+        "ref": "J5"
+      },
+      "status": "pendente"
+    },
+    {
+      "id": "madeira",
+      "nome": "Madeira (caixas, úmida)",
+      "cMin_kJ_kgK": 1.7,
+      "cMax_kJ_kgK": 2.8,
+      "fonte": {
+        "ref": "J5"
+      },
+      "status": "pendente"
+    },
+    {
+      "id": "madeira_seca",
+      "nome": "Madeira seca estrutural (palete)",
+      "cMin_kJ_kgK": 1.34,
+      "cMax_kJ_kgK": 1.34,
+      "fonte": {
+        "ref": "J5"
+      },
+      "status": "pendente"
+    },
+    {
+      "id": "plastico_pvc",
+      "nome": "Plástico ou PVC",
+      "cMin_kJ_kgK": 1.6,
+      "cMax_kJ_kgK": 1.68,
+      "fonte": {
+        "ref": "J5"
+      },
+      "status": "pendente"
+    },
+    {
+      "id": "vidro",
+      "nome": "Vidro",
+      "cMin_kJ_kgK": 0.84,
+      "cMax_kJ_kgK": 0.84,
+      "fonte": {
+        "ref": "J5"
+      },
+      "status": "pendente"
+    },
+    {
+      "id": "aco",
+      "nome": "Aço",
+      "cMin_kJ_kgK": 0.46,
+      "cMax_kJ_kgK": 0.46,
+      "fonte": {
+        "ref": "J5"
+      },
+      "status": "pendente"
+    }
+  ]
+}
