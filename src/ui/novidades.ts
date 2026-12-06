@@ -15,6 +15,15 @@ export interface Novidade {
 
 export const NOVIDADES: readonly Novidade[] = [
   {
+    id: '2026-12-06 13:30',
+    versao: '0.1.49',
+    titulo: 'Como tirar cada leitura',
+    itens: [
+      'Em "Leituras que ajudam" (e em Outras leituras), cada leitura tem uma bolinha "?" ao lado do nome.',
+      'Toque nela para ver o que é a leitura, onde medir no sistema, com que instrumento e o passo a passo, com os cuidados para não errar.',
+    ],
+  },
+  {
     id: '2026-12-06 03:45',
     versao: '0.1.48',
     titulo: 'Painel ao vivo do manifold',

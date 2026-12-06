@@ -37,10 +37,12 @@ interface CampoProps {
   formato?: 'bloco' | 'linha';
   /** Participa da sequência de "Próximo" do teclado. */
   sequencia?: boolean;
+  /** Mostra o botão "?" ao lado do nome, que explica como tirar a leitura. */
+  aoExplicar?: () => void;
 }
 
 /** Campo numérico grande, com tecla ± (o teclado numérico do Android nem sempre tem sinal de menos). */
-export function CampoNumero({ rotulo, unidade, valor, onValor, ajuda, negativo = true, sugestao, formato = 'bloco', sequencia = true }: CampoProps) {
+export function CampoNumero({ rotulo, unidade, valor, onValor, ajuda, negativo = true, sugestao, formato = 'bloco', sequencia = true, aoExplicar }: CampoProps) {
   const trocarSinal = () => {
     const base = valor === '' && sugestao ? sugestao.valor : valor;
     onValor(base.startsWith('-') ? base.slice(1) : '-' + base);
@@ -49,7 +51,22 @@ export function CampoNumero({ rotulo, unidade, valor, onValor, ajuda, negativo =
   return (
     <label class={`campo campo-${formato}${usandoSugestao ? ' campo-sugerido' : ''}`}>
       <span class="campo-texto">
-        <span class="campo-rotulo">{rotulo}{unidade && formato === 'bloco' && <span class="campo-unidade-rotulo">{unidade}</span>}</span>
+        <span class="campo-rotulo">
+          <span class="campo-rotulo-nome">
+            {aoExplicar ? (
+              // A última palavra vai grudada no "?", para a bolinha não descer sozinha para outra linha.
+              <>
+                {rotulo.slice(0, rotulo.lastIndexOf(' ') + 1)}
+                <span class="campo-rotulo-fim">
+                  {rotulo.slice(rotulo.lastIndexOf(' ') + 1)}
+                  <button type="button" class="campo-explicar" onClick={(e) => { e.preventDefault(); aoExplicar(); }}
+                    aria-label={`Como tirar a leitura: ${rotulo}`}>?</button>
+                </span>
+              </>
+            ) : rotulo}
+          </span>
+          {unidade && formato === 'bloco' && <span class="campo-unidade-rotulo">{unidade}</span>}
+        </span>
         {usandoSugestao && (
           <span class="campo-origem"><Raio />{sugestao.origem}</span>
         )}

@@ -11,6 +11,8 @@ import type { ArExterno } from './automatico';
 import { useEffect, useState } from 'preact/hooks';
 import type { ComponentChildren } from 'preact';
 import { FotoManifold } from './FotoManifold';
+import { ComoMedirFolha } from './ComoMedirFolha';
+import { COMO_MEDIR } from './comoMedir';
 import { ManifoldBluetooth, camposDoManifold, useManifoldAoVivo } from './ManifoldBluetooth';
 import { temBluetooth } from '../bluetooth/plugin';
 import { PainelManifold } from './PainelManifold';
@@ -63,6 +65,7 @@ export function Diagnostico({ cfg, leituras: c, setLeituras: setC, arExterno, ao
   const [foto, setFoto] = useState<File | null>(null);
   const [folhaSintoma, setFolhaSintoma] = useState(false);
   const [folhaBt, setFolhaBt] = useState(false);
+  const [explicar, setExplicar] = useState<string | null>(null);
   const bt = useManifoldAoVivo();
   const comBluetooth = temBluetooth();
   // Conectado ao manifold pelo Bluetooth: as leituras entram sozinhas e se atualizam a cada segundo.
@@ -92,7 +95,7 @@ export function Diagnostico({ cfg, leituras: c, setLeituras: setC, arExterno, ao
 
   const campoExtra = (e: (typeof EXTRAS)[number]) => (
     <CampoNumero formato="linha" rotulo={e.rotulo} unidade={e.unidade} valor={c[e.k] ?? ''} onValor={mudar(e.k)}
-      ajuda={e.ajuda} negativo={e.unidade !== 'A'}
+      ajuda={e.ajuda} negativo={e.unidade !== 'A'} aoExplicar={COMO_MEDIR[e.k] ? () => setExplicar(e.k) : undefined}
       sugestao={auto[e.k] ? { valor: auto[e.k], origem: `Previsão do tempo às ${arExterno!.hora} (estimado)` } : undefined} />
   );
 
@@ -189,6 +192,7 @@ export function Diagnostico({ cfg, leituras: c, setLeituras: setC, arExterno, ao
           {outras.map(campoExtra)}
         </Expansivel>
       </section>
+      <ComoMedirFolha leitura={explicar} rotulo={EXTRAS.find((e) => e.k === explicar)?.rotulo ?? ''} aoFechar={() => setExplicar(null)} />
 
       <Expansivel classe="cartao" titulo="Protocolo em 8 passos">
         <ol class="passos">{PASSOS.map((p) => <li>{p}</li>)}</ol>
