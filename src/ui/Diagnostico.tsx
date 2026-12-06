@@ -11,7 +11,7 @@ import type { ArExterno } from './automatico';
 import { useEffect, useState } from 'preact/hooks';
 import type { ComponentChildren } from 'preact';
 import { FotoManifold } from './FotoManifold';
-import { ManifoldBluetooth, useManifoldAoVivo } from './ManifoldBluetooth';
+import { ManifoldBluetooth, camposDoManifold, useManifoldAoVivo } from './ManifoldBluetooth';
 import { temBluetooth } from '../bluetooth/plugin';
 import { CartaoSintoma, FolhaSintoma } from './Sintomas';
 import { camposDoSintoma, falhasDoSintoma, sintoma as acharSintoma } from '../core/sintomas';
@@ -64,6 +64,11 @@ export function Diagnostico({ cfg, leituras: c, setLeituras: setC, arExterno, ao
   const [folhaBt, setFolhaBt] = useState(false);
   const bt = useManifoldAoVivo();
   const comBluetooth = temBluetooth();
+  // Conectado ao manifold pelo Bluetooth: as leituras entram sozinhas e se atualizam a cada segundo.
+  const camposBt = comBluetooth && bt.estado === 'lendo' && bt.leitura ? camposDoManifold(bt.leitura, cfg) : null;
+  useEffect(() => {
+    if (camposBt && Object.entries(camposBt).some(([k, v]) => c[k] !== v)) setC((x) => ({ ...x, ...camposBt }));
+  }, [bt.quando, cfg.unidade]);
   const relato = acharSintoma(sintoma);
   const perfil = cfg.perfis.find((p) => p.id === cfg.perfil) ?? cfg.perfis[0];
   const uni = UNIDADES.find((u) => u.id === cfg.unidade)!.rotulo;
@@ -158,10 +163,16 @@ export function Diagnostico({ cfg, leituras: c, setLeituras: setC, arExterno, ao
             </button>
           )}
         </div>
+        {camposBt && (
+          <p class="bt-ao-vivo" role="status"><span class="bt-ponto" aria-hidden="true" />Ao vivo do {bt.aparelho ?? 'manifold'}: pressões e temperaturas se atualizam sozinhas.</p>
+        )}
+        {comBluetooth && bt.estado === 'erro' && bt.erro && bt.leitura && (
+          <p class="foto-aviso" role="alert"><Icone nome="alerta" />{bt.erro}</p>
+        )}
       </section>
       {comBluetooth && (
         <ManifoldBluetooth cfg={cfg} aberta={folhaBt} aoFechar={() => setFolhaBt(false)} aoTrocarFluido={aoTrocarFluido}
-          aoPreencher={(campos) => { setC((x) => ({ ...x, ...campos })); setFolhaBt(false); }} />
+          />
       )}
       <FotoManifold cfg={cfg} arquivo={foto} aoFechar={() => setFoto(null)} aoTrocarFluido={aoTrocarFluido}
         aoPreencher={(campos) => { setC((x) => ({ ...x, ...campos })); setFoto(null); }} />

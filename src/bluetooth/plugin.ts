@@ -2,13 +2,14 @@
 import { Capacitor } from '@capacitor/core';
 import { BleClient } from '@capacitor-community/bluetooth-le';
 import type { Ble } from './captura';
+import { bleFalso } from './falso';
 
 /** O plugin de Bluetooth só existe no APK novo; APKs antigos e o navegador não têm. */
 export const temBluetooth = () => (Capacitor.isNativePlatform() && Capacitor.isPluginAvailable('BluetoothLe'))
   // Só para ver as telas no navegador durante o desenvolvimento (npm run dev, endereço com ?bt).
   || (import.meta.env.DEV && location.search.includes('bt'));
 
-export const ble: Ble = {
+const bleReal: Ble = {
   initialize: () => BleClient.initialize(),
   isEnabled: () => BleClient.isEnabled(),
   requestEnable: () => BleClient.requestEnable(),
@@ -22,3 +23,6 @@ export const ble: Ble = {
   writeWithoutResponse: (id, s, c, v) => BleClient.writeWithoutResponse(id, s, c, v),
   startNotifications: (id, s, c, cb) => BleClient.startNotifications(id, s, c, cb),
 };
+
+/** No desenvolvimento, ?bt=falso usa um manifold de mentira que manda leituras. */
+export const ble: Ble = import.meta.env.DEV && typeof location !== 'undefined' && location.search.includes('bt=falso') ? bleFalso() : bleReal;

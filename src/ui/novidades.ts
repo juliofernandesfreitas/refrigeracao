@@ -15,6 +15,16 @@ export interface Novidade {
 
 export const NOVIDADES: readonly Novidade[] = [
   {
+    id: '2026-12-06 03:10',
+    versao: '0.1.46',
+    titulo: 'Bluetooth: preenche sozinho e atualiza ao vivo',
+    itens: [
+      'Conectou no manifold Elitech, as pressões e temperaturas já entram no Diagnóstico, sem tocar em Preencher.',
+      'Enquanto estiver conectado, os números se atualizam a cada segundo, e o Resultado acompanha.',
+      'A janela do Bluetooth fecha sozinha quando as leituras começam (só fica aberta se o gás do manifold for outro, para você escolher).',
+    ],
+  },
+  {
     id: '2026-12-06 03:00',
     versao: '0.1.45',
     titulo: 'Leitura ao vivo do manifold Elitech pelo Bluetooth',
