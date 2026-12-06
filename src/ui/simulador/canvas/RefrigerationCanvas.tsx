@@ -162,16 +162,31 @@ export function desenharParedes(ctx: Ctx2D, L: number, tab: TabelaTrajeto, t: Si
   ctx.lineJoin = 'round';
   ctx.lineWidth = LARGURA.parede * L;
   ctx.strokeStyle = t.tuboParede;
+  // Cada trecho recebe borda sombreada e reflexo do cobre antes da camada do fluido.
+  const pintarTrecho = () => {
+    ctx.lineWidth = LARGURA.parede * L * 1.1;
+    ctx.strokeStyle = t.tema === 'escuro' ? '#472f27' : '#75584a';
+    ctx.stroke();
+    ctx.lineWidth = LARGURA.parede * L;
+    ctx.strokeStyle = t.tuboParede;
+    ctx.stroke();
+    ctx.lineWidth = LARGURA.parede * L * 0.81;
+    ctx.strokeStyle = t.tema === 'escuro' ? '#edb489' : '#d99e75';
+    ctx.stroke();
+    ctx.lineWidth = LARGURA.parede * L * .73;
+    ctx.strokeStyle = '#a66547';
+    ctx.stroke();
+  };
   let aberto = false;
   for (let i = 0; i < tab.n; i++) {
     const fora = tab.segmento[i] === SEG_COMPRESSOR || tab.trocador[i] !== TROCADOR.NENHUM;
     if (fora) {
-      if (aberto) { ctx.stroke(); aberto = false; }
+      if (aberto) { pintarTrecho(); aberto = false; }
       continue;
     }
     if (!aberto) { ctx.beginPath(); ctx.moveTo(tab.x[i] * L, tab.y[i] * L); aberto = true; } else ctx.lineTo(tab.x[i] * L, tab.y[i] * L);
   }
-  if (aberto) ctx.stroke();
+  if (aberto) pintarTrecho();
 }
 
 /**
@@ -533,15 +548,16 @@ export class MotorCanvasFrigorifico {
   }
 
   /** Avança a animação dt segundos (partículas, ventiladores, frente de evaporação, zoom). Não aloca. */
-  avancar(dtS: number): void {
+  avancar(dtS: number, tempoCamera = dtS): void {
     const dt = Number.isFinite(dtS) ? Math.min(0.1, Math.max(0, dtS)) : 0;
     this.tempo += dt;
     this.angulo = (this.angulo + dt * 7.5) % PAI;
     const cen = this.cenarioAtual;
     if (cen && this.fluidoDinamico) atualizarFrenteEvaporacao(this.tabela, cen, this.tempo, this.fase, this.titulo, this.sampler);
     avancarParticulas(this.particulas, dt, this.tabela, this.fase, this.titulo);
-    const andando = aproximarVista(this.vista, this.vistaAlvo, dt);
-    if (andando || this.gestoAtivo) this.paradoS = 0; else this.paradoS += dt;
+    const dtCamera = Number.isFinite(tempoCamera) ? Math.min(.1, Math.max(0, tempoCamera)) : 0;
+    const andando = aproximarVista(this.vista, this.vistaAlvo, dtCamera);
+    if (andando || this.gestoAtivo) this.paradoS = 0; else this.paradoS += dtCamera;
   }
 
   /** Desenha o quadro atual. Não aloca (as camadas em cache só são refeitas quando algo mudou). */
@@ -580,6 +596,7 @@ export class MotorCanvasFrigorifico {
     // 5. Peças, geada, compressor (partes fixas), rótulos e sondas
     this.desenharCamada(ctx, nitido ? this.pecasAmpliadas! : this.pecas!, nitido);
     // 6. Mecanismo do compressor
+    this.desenharExpansaoEmMovimento(ctx);
     desenharCompressorMovel(ctx, this.recursosCompressor!, this.tempo);
     // 7. Bolhas no visor, trecho destacado, alertas e moldura de foco
     desenharBolhasVisor(ctx, L, this.linha, t, this.tempo);
@@ -590,8 +607,8 @@ export class MotorCanvasFrigorifico {
   }
 
   /** avancar + desenhar. */
-  quadro(ctx: Ctx2D, dtS: number): void {
-    this.avancar(dtS);
+  quadro(ctx: Ctx2D, dtS: number, velocidade = 1): void {
+    this.avancar(dtS * velocidade, dtS);
     this.desenhar(ctx);
   }
 
@@ -687,9 +704,46 @@ export class MotorCanvasFrigorifico {
     ctx.setTransform(1, 0, 0, 1, 0, 0);
   }
 
+  private desenharExpansaoEmMovimento(ctx: Ctx2D): void {
+    const e = this.linha!.expansao, L = this.L;
+    ctx.save();
+    if (e.tipo === 'capilar' && e.espiral) {
+      // O núcleo do tubo enrolado cobre o traçado reto da tabela do circuito.
+      ctx.beginPath();
+      ctx.moveTo(e.espiral[0] * L, e.espiral[1] * L);
+      for (let i = 2; i < e.espiral.length; i += 2) ctx.lineTo(e.espiral[i] * L, e.espiral[i + 1] * L);
+      ctx.setLineDash([.004 * L, .034 * L]);
+      ctx.lineDashOffset = -this.tempo * .05 * L;
+      ctx.lineWidth = .0024 * L;
+      ctx.strokeStyle = this.tokens.texto;
+      ctx.stroke();
+    } else if (e.tipo === 'vet' && e.corpo && e.cabeca) {
+      const c = e.corpo, h = e.cabeca;
+      const y = (h.y + h.h * .5) * L;
+      const oscilacao = this.cenarioAtual?.perfil.oscilacao;
+      const curso = oscilacao ? Math.sin(this.tempo * PAI / oscilacao.periodoS) : 0;
+      const x = (h.x + h.w * (.46 + .12 * curso)) * L;
+      const sede = c.x * L;
+      ctx.strokeStyle = this.tokens.texto;
+      ctx.lineWidth = .002 * L;
+      ctx.beginPath();
+      ctx.moveTo((h.x + h.w * .48) * L, y - .013 * L);
+      ctx.quadraticCurveTo(x - .005 * L, y, (h.x + h.w * .48) * L, y + .013 * L);
+      ctx.stroke();
+      ctx.beginPath();
+      ctx.moveTo(x, y);
+      ctx.lineTo(sede - (.004 - .003 * curso) * L, y);
+      ctx.stroke();
+    }
+    ctx.restore();
+  }
+
   private desenharParticulas(ctx: Ctx2D): void {
     const L = this.L, tab = this.tabela, n = tab.n, p = this.particulas, pal = this.paleta.particula;
     const desvioMax = LARGURA.nucleo * 0.26 * L;
+    const margem = .02;
+    const esquerda = origemX(this.vista) - margem, cima = origemY(this.vista) - margem;
+    const extensao = 1 / this.vista.escala + 2 * margem;
     ctx.lineWidth = Math.max(1, 0.0018 * L);
     ctx.strokeStyle = this.tokens.bolha;
     for (let i = 0; i < p.length; i++) {
@@ -697,23 +751,54 @@ export class MotorCanvasFrigorifico {
       let k = f | 0;
       if (k >= n) k = n - 1;
       if (tab.segmento[k] === SEG_COMPRESSOR) continue;
+      if (tab.x[k] < esquerda || tab.x[k] > esquerda + extensao || tab.y[k] < cima || tab.y[k] > cima + extensao) continue;
       const k1 = k + 1 < n ? k + 1 : 0, u = f - k;
       const off = this.desvio[i] * desvioMax;
       const x = (tab.x[k] + (tab.x[k1] - tab.x[k]) * u) * L - tab.ty[k] * off;
       const y = (tab.y[k] + (tab.y[k1] - tab.y[k]) * u) * L + tab.tx[k] * off;
       const fase = this.fase[k], tit = this.titulo[k];
-      const liquido = fase === FASE.LIQUIDO || fase === FASE.FLASH || fase === FASE.LIQUIDO_SUCCAO;
-      const raio = (liquido ? 0.0043 : fase === FASE.CONDENSANDO || fase === FASE.EVAPORANDO ? 0.0043 - 0.0017 * tit : 0.0026) * L;
-      ctx.fillStyle = pal[indiceCorFluido(fase, tit)];
+      const dx = tab.tx[k], dy = tab.ty[k];
+      const vapor = fase === FASE.VAPOR_ALTA || fase === FASE.VAPOR_BAIXA;
+      const cor = pal[indiceCorFluido(fase, tit)];
+      ctx.fillStyle = cor;
       ctx.beginPath();
-      ctx.arc(x, y, raio, 0, PAI);
-      ctx.fill();
-      // Bolhas de vapor: flash gas na linha de líquido e mistura no meio dos trocadores.
-      const bolha = (fase === FASE.FLASH && i % 2 === 0) ||
-        ((fase === FASE.CONDENSANDO || fase === FASE.EVAPORANDO) && i % 3 === 0 && tit > 0.15 && tit < 0.92);
-      if (bolha) {
+      if (i % 17 === 0) {
+        const seta = .007 * L;
+        ctx.moveTo(x + dx * seta, y + dy * seta);
+        ctx.lineTo(x - (dx + .64 * dy) * seta, y - (dy - .64 * dx) * seta);
+        ctx.lineTo(x - (dx - .64 * dy) * seta, y - (dy + .64 * dx) * seta);
+        ctx.closePath();
+        ctx.fillStyle = this.tokens.texto;
+        ctx.fill();
+      } else if (vapor || fase === FASE.LIQUIDO) {
+        const comprimento = (vapor ? .009 : .004) * L;
+        ctx.moveTo(x - dx * comprimento, y - dy * comprimento);
+        ctx.lineTo(x + dx * comprimento * .4, y + dy * comprimento * .4);
+        ctx.strokeStyle = cor;
+        ctx.lineWidth = (vapor ? .0018 : .0032) * L;
+        ctx.lineCap = 'round';
+        ctx.stroke();
+        if (vapor && i % 3 === 0) {
+          ctx.beginPath();
+          ctx.moveTo(x, y);
+          ctx.lineTo(x + dx * comprimento * .4, y + dy * comprimento * .4);
+          ctx.lineWidth *= .64;
+          ctx.strokeStyle = this.tokens.bolha;
+          ctx.stroke();
+        }
+      } else if (fase === FASE.LIQUIDO_SUCCAO) {
+        ctx.ellipse(x, y, .005 * L, .003 * L, Math.atan2(dy, dx), 0, PAI);
+        ctx.fill();
+      } else {
+        // O título local controla o crescimento das bolhas no evaporador e sua redução no condensador.
+        const raio = (.0015 + .0034 * (fase === FASE.FLASH ? .35 : tit)) * L;
+        ctx.arc(x, y, raio, 0, PAI);
+        ctx.fill();
+        ctx.strokeStyle = this.tokens.bolha;
+        ctx.lineWidth = .0012 * L;
+        ctx.stroke();
         ctx.beginPath();
-        ctx.arc(x + tab.ty[k] * off * 1.6, y - tab.tx[k] * off * 1.6, raio * 0.85, 0, PAI);
+        ctx.arc(x, y, raio * .64, 3.5, 5);
         ctx.stroke();
       }
     }
@@ -841,6 +926,7 @@ export interface RefrigerationCanvasProps {
   visorUmido?: boolean;
   /** false: desenha um quadro parado. Também para quando o celular pede menos movimento. */
   animar?: boolean;
+  velocidade?: number;
   class?: string;
   /** Peça (moldura de foco) ou estado físico (destaque do trecho) em foco: aproxima suavemente sobre ele. */
   foco?: FocoCanvas | null;
@@ -895,7 +981,7 @@ interface Gesto {
 
 /** Circuito frigorífico animado, quadrado (1:1), ocupando a largura disponível, com zoom suave. */
 export function RefrigerationCanvas({
-  estado, acessorios = null, tema, visorUmido = false, animar = true, class: classe,
+  estado, acessorios = null, tema, visorUmido = false, animar = true, velocidade = 1, class: classe,
   foco, aoTocarPeca, aoRestaurarZoom, insetInferior = 0, interativo = true, children,
 }: RefrigerationCanvasProps) {
   const caixa = useRef<HTMLDivElement>(null);
@@ -906,6 +992,7 @@ export function RefrigerationCanvas({
   const [visivel, setVisivel] = useState(true);
   const [zoomAtivo, setZoomAtivo] = useState(false);
   const [rotuloZoom, setRotuloZoom] = useState('100%');
+  const [fps, setFps] = useState<number | null>(null);
   const [focoInterno, setFocoInterno] = useState<FocoCanvas | null>(null);
   const podeAnimar = animar && !menosMovimento;
   const animando = podeAnimar && visivel;
@@ -959,7 +1046,7 @@ export function RefrigerationCanvas({
     if (!div || !c) return;
     const medir = () => {
       const lado = div.clientWidth;
-      const px = Math.round(lado * (window.devicePixelRatio || 1));
+      const px = Math.min(1440, Math.round(lado * Math.min(2, window.devicePixelRatio || 1)));
       if (px <= 0) return;
       if (c.width !== px) { c.width = px; c.height = px; }
       motor.redimensionar(px);
@@ -980,19 +1067,29 @@ export function RefrigerationCanvas({
   }, []);
 
   useEffect(() => {
+    setFps(null);
     if (!animando) { pintar(); return; }
+    const ctx = tela.current?.getContext('2d');
+    if (!ctx) return;
     let id = 0, ultimo = performance.now(), z = comZoom(motor.vista);
+    let inicio = ultimo, quadros = 0;
     const passo = (agora: number) => {
-      const ctx = tela.current?.getContext('2d');
-      if (ctx) motor.quadro(ctx, (agora - ultimo) / 1000);
+      id = requestAnimationFrame(passo);
+      motor.quadro(ctx, (agora - ultimo) / 1000, velocidade);
+      if (agora - ultimo > 1000) { inicio = agora; quadros = 0; }
+      else quadros++;
+      if (agora - inicio >= 1000) {
+        setFps(Math.round(1000 * quadros / (agora - inicio)));
+        inicio = agora;
+        quadros = 0;
+      }
       ultimo = agora;
       const zz = comZoom(motor.vista);
       if (zz !== z) { z = zz; sincronizarZoom(); }
-      id = requestAnimationFrame(passo);
     };
     id = requestAnimationFrame(passo);
     return () => cancelAnimationFrame(id);
-  }, [animando]);
+  }, [animando, velocidade]);
 
   // ── Gestos: toque, arrasto (só com zoom) e pinça ──
   const fracao = (e: PointerEvent): { x: number; y: number } => {
@@ -1090,6 +1187,7 @@ export function RefrigerationCanvas({
       <canvas ref={tela} role="img" aria-label={descricao}
         style={{ display: 'block', width: '100%', height: '100%', touchAction: zoomAtivo ? 'none' : 'pan-y' }}
         onPointerDown={aoApertar} onPointerMove={aoMover} onPointerUp={aoSoltar} onPointerCancel={aoSoltar} onWheel={aoRolar} />
+      {interativo && <span class="rc-cadencia" title="Quadros desenhados por segundo">{animando ? (fps === null ? 'Medindo FPS…' : fps + ' FPS') : 'Pausado'}</span>}
       {interativo && (
         <button type="button" class="rc-zoom" onClick={restaurar} disabled={!zoomAtivo}
           aria-label={zoomAtivo ? `Zoom em ${rotuloZoom}. Voltar para 100%` : 'Zoom em 100%'}>

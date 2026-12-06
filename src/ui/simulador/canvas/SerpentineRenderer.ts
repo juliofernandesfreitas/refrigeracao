@@ -181,14 +181,46 @@ export function desenharVentilador(ctx: Ctx2D, L: number, v: PlanoVentilador, t:
   const passo = (Math.PI * 2) / v.pas;
   for (let i = 0; i < v.pas; i++) {
     const a = angulo + i * passo;
+    // Perfil curvo da pá e nervura estampada giram juntos com o cubo.
+    ctx.save();
+    ctx.translate(cx, cy);
+    ctx.rotate(a);
+    const s = v.sentido;
     ctx.beginPath();
-    ctx.ellipse(cx + Math.cos(a) * r * 0.52, cy + Math.sin(a) * r * 0.52, r * 0.47, r * 0.17, a + 0.35 * v.sentido, 0, Math.PI * 2);
+    ctx.moveTo(r * .12, -s * r * .07);
+    ctx.bezierCurveTo(r * .4, -s * r * .24, r * .83, -s * r * .18, r * .99, s * r * .02);
+    ctx.quadraticCurveTo(r * .94, s * r * .34, r * .73, s * r * .43);
+    ctx.quadraticCurveTo(r * .37, s * r * .17, r * .12, s * r * .08);
+    ctx.closePath();
+    ctx.fillStyle = t.ventiladorPa;
+    ctx.fill();
+    // A face curva reflete uma luz fixa conforme muda a orientação da pá.
+    ctx.globalAlpha = .16 + .12 * Math.cos(a + .7);
+    ctx.fillStyle = '#f1f6f7';
+    ctx.beginPath();
+    ctx.moveTo(r * .2, 0);
+    ctx.quadraticCurveTo(r * .64, -s * r * .2, r * .96, s * r * .02);
+    ctx.quadraticCurveTo(r * .64, -s * r * .06, r * .2, 0);
+    ctx.fill();
+    ctx.restore();
+    ctx.beginPath();
+    ctx.ellipse(cx + Math.cos(a) * r * 0.52, cy + Math.sin(a) * r * 0.52, r * 0.33, r * 0.025, a + 0.18 * v.sentido, 0, Math.PI * 2);
+    ctx.fillStyle = t.ventiladorCubo;
     ctx.fill();
   }
   // Cubo
   ctx.beginPath();
   ctx.arc(cx, cy, r * 0.17, 0, Math.PI * 2);
   ctx.fillStyle = t.ventiladorCubo;
+  ctx.fill();
+  ctx.fillStyle = t.cabeceira;
+  ctx.beginPath();
+  for (let i = 0; i < 3; i++) {
+    const a = angulo + i * Math.PI * 2 / 3;
+    const x = cx + r * .105 * Math.cos(a), y = cy + r * .105 * Math.sin(a);
+    ctx.moveTo(x + r * .022, y);
+    ctx.arc(x, y, r * .022, 0, Math.PI * 2);
+  }
   ctx.fill();
 }
 
@@ -213,6 +245,18 @@ export function desenharCasco(ctx: Ctx2D, L: number, p: PlanoSerpentina, t: Simu
   ctx.lineWidth = Math.max(1, 0.0022 * L);
   ctx.strokeStyle = t.aleta;
   ctx.stroke();
+  // Dobra iluminada de cada aleta, na camada estática que é refeita ao ampliar.
+  ctx.save();
+  ctx.beginPath();
+  for (let x = a.x + passo / 2; x < a.x + a.w - .002; x += passo) {
+    ctx.moveTo((x + .002) * L, a.y * L);
+    ctx.lineTo((x + .002) * L, (a.y + a.h) * L);
+  }
+  ctx.strokeStyle = t.cabeceira;
+  ctx.globalAlpha = .28;
+  ctx.lineWidth = .0013 * L;
+  ctx.stroke();
+  ctx.restore();
 
   // Cabeceiras (chapas onde os tubos atravessam).
   ctx.beginPath();
@@ -224,6 +268,42 @@ export function desenharCasco(ctx: Ctx2D, L: number, p: PlanoSerpentina, t: Simu
   ctx.strokeStyle = t.cabeceira;
   ctx.stroke();
 
+  // As molduras dobradas, rebites e grade ficam na camada estática, inclusive com zoom.
+  const c = p.casco;
+  const metal = ctx.createLinearGradient(0, c.y * L, 0, (c.y + c.h) * L);
+  metal.addColorStop(0, '#d2dce0');
+  metal.addColorStop(0.08, '#74858d');
+  metal.addColorStop(0.5, '#485760');
+  metal.addColorStop(0.93, '#93a4aa');
+  metal.addColorStop(1, '#46565e');
+  caminhoRet(ctx, L, c, 0.018);
+  ctx.lineWidth = L * 0.008;
+  ctx.strokeStyle = metal;
+  ctx.stroke();
+  for (const x of [c.x + 0.014, c.x + c.w - 0.014]) {
+    for (const y of [c.y + 0.014, c.y + c.h - 0.014]) {
+      ctx.beginPath();
+      ctx.arc(x * L, y * L, 0.004 * L, 0, 2 * Math.PI);
+      ctx.fillStyle = '#46545a';
+      ctx.fill();
+      ctx.beginPath();
+      ctx.moveTo((x - 0.0025) * L, (y + 0.001) * L);
+      ctx.lineTo((x + 0.0025) * L, (y - 0.001) * L);
+      ctx.lineWidth = 0.0014 * L;
+      ctx.strokeStyle = '#d4e0e1';
+      ctx.stroke();
+    }
+  }
+  const v = p.ventilador;
+  ctx.lineWidth = L * 0.0016;
+  ctx.strokeStyle = t.cabeceira;
+  ctx.beginPath();
+  for (let anel = 1; anel <= 4; anel++) {
+    const raio = v.r * anel * L / 4;
+    ctx.moveTo(v.cx * L + raio, v.cy * L);
+    ctx.arc(v.cx * L, v.cy * L, raio, 0, 2 * Math.PI);
+  }
+  ctx.stroke();
   if (p.sujo) desenharSujeira(ctx, L, a, t);
 }
 

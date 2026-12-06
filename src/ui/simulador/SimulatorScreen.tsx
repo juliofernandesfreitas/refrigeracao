@@ -11,7 +11,7 @@
  * Os dois usam o mesmo painel: barra do manifold, desenho com zoom, cartão de inspeção, banner do cenário e
  * sumário dos estados físicos.
  */
-import { useMemo, useState } from 'preact/hooks';
+import { useMemo, useRef, useState } from 'preact/hooks';
 import {
   BANNERS_DIAGNOSTICO, CENARIOS, CONSTRUCOES_COMPRESSOR, EQUIPMENT_PRESETS, EqualizationType,
   NOME_CONSTRUCAO, NOME_PRINCIPIO, ORIFICIOS_VET, PRESET_IDS, PRINCIPIOS_COMPRESSOR,
@@ -31,6 +31,7 @@ import { RefrigerationCanvas, montarAlvos } from './canvas/RefrigerationCanvas';
 import { planoLinha } from './canvas/LineComponentsRenderer';
 import { planoCompressor } from './canvas/CompressorRenderer';
 import { temaCanvasDoDocumento } from './canvas/SimulatorColorTokens';
+import { BancadaVisual } from './components/BancadaVisual';
 import { MiniManifoldBar } from './components/MiniManifoldBar';
 import { PhaseLegendSummary } from './components/PhaseLegendSummary';
 import { ComponentInspectionSheet, NOME_ALVO } from './components/ComponentInspectionSheet';
@@ -62,6 +63,8 @@ export interface PainelProps {
 
 /** Painel comum: manifold, desenho com zoom e inspeção, banner do cenário, sumário e "Explicar ao Cliente". */
 export function PainelSimulador({ estado, acessorios, vm, despachar, cfg, modo }: PainelProps) {
+  const [ritmo, definirRitmo] = useState(1);
+  const quadro = useRef<HTMLDivElement>(null);
   const cliente = vm.explicarCliente;
   const banner = BANNERS_DIAGNOSTICO[estado.cenario.id];
   const pecaEmFoco = vm.foco?.tipo === 'peca' ? vm.foco.id : null;
@@ -70,12 +73,23 @@ export function PainelSimulador({ estado, acessorios, vm, despachar, cfg, modo }
   return (
     <div class={`simulador simulador-${modo}`}>
       <MiniManifoldBar estado={estado} unidade={cfg.unidade} cliente={cliente} />
-      <RefrigerationCanvas estado={estado} acessorios={acessorios} class="simulador-canvas"
+      <div class="simulador-bancada">
+        {modo === 'explorador' && <BancadaVisual estado={estado} preset={vm.presetId} aoLocalizar={id => {
+          despachar({ tipo: 'focar', foco: { tipo: 'peca', id } });
+          quadro.current?.scrollIntoView({ block: 'nearest' });
+        }} />}
+        <div class="bancada-circuito" ref={quadro}>
+          <div class="ritmo-circuito" role="group" aria-label="Velocidade da animação">
+            {([0, 0.25, 1] as const).map(v => <button type="button" key={v} aria-pressed={ritmo === v} onClick={() => definirRitmo(v)}>{v === 0 ? 'Pausar' : v === 1 ? 'Normal' : 'Câmera lenta'}</button>)}
+          </div>
+      <RefrigerationCanvas velocidade={ritmo} animar={ritmo > 0} estado={estado} acessorios={acessorios} class="simulador-canvas"
         foco={vm.foco} aoTocarPeca={(id) => despachar({ tipo: 'tocar', id })} aoRestaurarZoom={() => despachar({ tipo: 'focar', foco: null })}
         insetInferior={pecaEmFoco ? INSET_CARTAO : 0}>
         <ComponentInspectionSheet alvo={pecaEmFoco} estado={estado} acessorios={acessorios} cliente={cliente}
           aoFechar={() => despachar({ tipo: 'focar', foco: null })} />
       </RefrigerationCanvas>
+        </div>
+      </div>
       <p class="simulador-dica ajuda">Toque numa peça para aproximar. Com zoom, arraste com um dedo ou use dois dedos; o botão 100% volta ao circuito inteiro.</p>
 
       {estado.semCenario
@@ -190,7 +204,7 @@ export function SimuladorExplorador({ cfg, leituras = {} }: { cfg: Config; leitu
 }
 
 /** Laboratório: equipamento, compressor, expansão, fluido e cenário livres. */
-function SimuladorLaboratorio({ cfg }: { cfg: Config }) {
+export function SimuladorLaboratorio({ cfg }: { cfg: Config }) {
   const [vm, despachar] = useSimulatorViewModel();
   const estado = useMemo(() => circuitoDoExplorador(vm), [vm.cenario, vm.fluido, vm.expansao, vm.compressor]);
   const preset = vm.presetId ? EQUIPMENT_PRESETS[vm.presetId] : null;
@@ -200,10 +214,17 @@ function SimuladorLaboratorio({ cfg }: { cfg: Config }) {
     <div class="simulador-explorador">
       <section class="cartao simulador-cartao" aria-label="Simulador">
         <div class="simulador-escolhas">
-          <Chips rotulo="Equipamento" opcoes={PRESET_IDS} valor={vm.presetId} nomes={nomesPreset} rolagem
-            aoEscolher={(id) => despachar({ tipo: 'preset', id })} />
-          <Chips rotulo="Cenário" opcoes={CENARIOS} valor={vm.cenario} nomes={NOME_CURTO_CENARIO} rolagem
-            aoEscolher={(valor) => despachar({ tipo: 'cenario', valor })} />
+          <label><span>Equipamento</span>
+            <select aria-label="Equipamento" value={vm.presetId ?? ''} onChange={ev => despachar({ tipo: 'preset', id: ev.currentTarget.value as typeof PRESET_IDS[number] })}>
+              {!vm.presetId && <option value="">Personalizado</option>}
+              {PRESET_IDS.map(id => <option key={id} value={id}>{nomesPreset[id]}</option>)}
+            </select>
+          </label>
+          <label><span>Cenário</span>
+            <select aria-label="Cenário" value={vm.cenario} onChange={ev => despachar({ tipo: 'cenario', valor: ev.currentTarget.value as DiagnosticScenarioId })}>
+              {CENARIOS.map(id => <option key={id} value={id}>{NOME_CURTO_CENARIO[id]}</option>)}
+            </select>
+          </label>
         </div>
         <PainelSimulador estado={estado} acessorios={vm.acessorios} vm={vm} despachar={despachar} cfg={cfg} modo="explorador" />
       </section>

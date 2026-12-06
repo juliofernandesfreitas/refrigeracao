@@ -354,7 +354,12 @@ function desenharCarcaca(ctx: Ctx2D, r: RecursosCompressor): void {
     ctx.fill();
     contorno(ctx, L, t.compressor.borda);
     caminhoRet(ctx, L, ret(B.x - 0.004, B.y, B.w + 0.008, B.h * 0.14), 0.006);
-    ctx.fillStyle = t.compressor.carcaca;
+    const tinta = ctx.createLinearGradient(B.x * L, 0, (B.x + B.w) * L, 0);
+    tinta.addColorStop(0, '#203f37');
+    tinta.addColorStop(0.22, '#87a894');
+    tinta.addColorStop(0.42, '#49775e');
+    tinta.addColorStop(1, '#234837');
+    ctx.fillStyle = tinta;
     ctx.fill();
     contorno(ctx, L, t.compressor.borda);
     if (p.construcao === 'semi_hermetico') {
@@ -365,10 +370,20 @@ function desenharCarcaca(ctx: Ctx2D, r: RecursosCompressor): void {
       contorno(ctx, L, t.compressor.borda, 0.005);
     }
     for (const q of p.parafusos) {
-      circulo(ctx, L, q.x, q.y, 0.0034);
+      circulo(ctx, L, q.x, q.y, 0.0044);
+      ctx.fillStyle = '#394743';
+      ctx.fill();
+      ctx.beginPath();
+      for (let face = 0; face < 6; face++) {
+        const angulo = face * Math.PI / 3;
+        const x = (q.x + 0.0034 * Math.cos(angulo)) * L;
+        const y = (q.y + 0.0034 * Math.sin(angulo)) * L;
+        if (face === 0) ctx.moveTo(x, y); else ctx.lineTo(x, y);
+      }
+      ctx.closePath();
       ctx.fillStyle = t.compressor.eixo;
       ctx.fill();
-      contorno(ctx, L, t.compressor.borda, 0.0018);
+      contorno(ctx, L, '#b7c4be', 0.0009);
     }
   }
   if (p.caixaEletrica) {
@@ -735,17 +750,32 @@ function desenharAlternativo(ctx: Ctx2D, r: RecursosCompressor, th: number): voi
   // Gás no cilindro: aspirado na descida, comprimido na subida
   const yPlaca = M.y + M.h * 0.14;
   ctx.globalAlpha = 0.6;
-  ctx.fillStyle = compressao > 0.62 ? r.corCompressao : r.corBaixa;
+  ctx.fillStyle = r.corBaixa;
   ctx.fillRect((cx - M.w * 0.18) * L, yPlaca * L, M.w * 0.36 * L, (topo - yPlaca) * L);
+  ctx.globalAlpha = .82 * compressao;
+  ctx.fillStyle = r.corCompressao;
+  ctx.fillRect((cx - M.w * .18) * L, yPlaca * L, M.w * .36 * L, (topo - yPlaca) * L);
   ctx.globalAlpha = 1;
+  // Marcadores de vapor confinados ao volume instantâneo do cilindro.
+  const alturaGas = topo - yPlaca;
+  if (alturaGas > M.h * .025) {
+    ctx.fillStyle = subindo ? r.corCompressao : r.corBaixa;
+    for (let i = 0; i < 12; i++) {
+      const fase = ((th / (2 * PI) + i * .618) % 1 + 1) % 1;
+      const lateral = (i % 4 - 1.5) * .076 + .019 * Math.sin(th + i);
+      circulo(ctx, L, cx + lateral * M.w, yPlaca + alturaGas * (.09 + .82 * (subindo ? 1 - fase : fase)), M.w * .014);
+      ctx.fill();
+    }
+  }
   // Válvulas (palhetas da placa): sucção abre na descida, descarga no fim da subida
-  const sucAberta = Math.sin(th) > 0.15, descAberta = subindo && Math.cos(th) > 0.35;
+  const cursoSuccao = Math.max(0, (Math.sin(th) - .15) / .85);
+  const cursoDescarga = Math.max(0, -Math.sin(th)) * Math.max(0, (Math.cos(th) - .35) / .65);
   ctx.lineCap = 'round';
   ctx.beginPath();
   ctx.moveTo((cx - M.w * 0.16) * L, yPlaca * L);
-  ctx.lineTo((cx - M.w * 0.04) * L, (yPlaca + (sucAberta ? M.h * 0.06 : 0)) * L);
+  ctx.lineTo((cx - M.w * 0.04) * L, (yPlaca + M.h * .075 * cursoSuccao) * L);
   ctx.moveTo((cx + M.w * 0.16) * L, (yPlaca - M.h * 0.06) * L);
-  ctx.lineTo((cx + M.w * 0.04) * L, (yPlaca - M.h * 0.06 - (descAberta ? M.h * 0.05 : 0)) * L);
+  ctx.lineTo((cx + M.w * 0.04) * L, (yPlaca - M.h * .06 - M.h * .09 * cursoDescarga) * L);
   contorno(ctx, L, t.compressor.eixo, 0.003);
   // Pistão com anéis
   caminhoRetArredondado(ctx, (cx - M.w * 0.18) * L, topo * L, M.w * 0.36 * L, (pino - topo + M.h * 0.06) * L, 0.002 * L);

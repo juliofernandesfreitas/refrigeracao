@@ -276,7 +276,13 @@ export function pecaDoPlano(p: PlanoLinha, id: IdPeca): PecaNoDesenho | undefine
 
 function corpoMetal(ctx: Ctx2D, L: number, r: Retangulo, raio: number, t: SimulatorColorTokens, cor = t.pecaCorpo): void {
   caminhoRet(ctx, L, r, raio);
-  ctx.fillStyle = cor;
+  const metal = ctx.createLinearGradient(r.x * L, 0, (r.x + r.w) * L, 0);
+  metal.addColorStop(0, t.pecaBorda);
+  metal.addColorStop(0.19, cor);
+  metal.addColorStop(0.34, t.pecaBrilho);
+  metal.addColorStop(0.55, cor);
+  metal.addColorStop(1, t.pecaBorda);
+  ctx.fillStyle = metal;
   ctx.fill();
   ctx.lineWidth = LARGURA.contorno * L;
   ctx.strokeStyle = t.pecaBorda;
@@ -326,6 +332,20 @@ function cilindroComNivel(ctx: Ctx2D, L: number, r: Retangulo, nivel: number, co
 
 function desenharFiltro(ctx: Ctx2D, L: number, r: Retangulo, t: SimulatorColorTokens): void {
   corpoMetal(ctx, L, r, 0.014, t);
+  // Luvas de cobre brasadas nas duas extremidades do filtro.
+  const largura = r.w * 0.47 * L;
+  const esquerda = (r.x + r.w / 2) * L - largura / 2;
+  const cobre = ctx.createLinearGradient(esquerda, 0, esquerda + largura, 0);
+  cobre.addColorStop(0, '#653c29');
+  cobre.addColorStop(0.32, '#f5c89b');
+  cobre.addColorStop(0.61, '#c18559');
+  cobre.addColorStop(1, '#78432d');
+  for (const ponta of [r.y - 0.007, r.y + r.h - 0.002]) {
+    ctx.fillStyle = cobre;
+    ctx.fillRect(esquerda, ponta * L, largura, 0.009 * L);
+    ctx.fillStyle = '#956c50';
+    ctx.fillRect(esquerda - L * 0.001, (ponta + 0.004) * L, largura + L * 0.002, L * 0.002);
+  }
   // Pontas cônicas (repuxo) e seta do sentido do fluxo
   ctx.beginPath();
   ctx.moveTo((r.x + 0.006) * L, (r.y + 0.012) * L); ctx.lineTo((r.x + r.w - 0.006) * L, (r.y + 0.012) * L);

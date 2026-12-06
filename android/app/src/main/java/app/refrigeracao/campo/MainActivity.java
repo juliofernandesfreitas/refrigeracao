@@ -7,37 +7,42 @@ import android.view.WindowManager;
 import com.getcapacitor.BridgeActivity;
 
 public class MainActivity extends BridgeActivity {
+    private static final float TAXA_ALVO = 120f;
 
     @Override
     public void onCreate(Bundle savedInstanceState) {
         super.onCreate(savedInstanceState);
-        pedirTaxaMaxima();
+        pedir120Hz();
     }
 
     @Override
     public void onResume() {
         super.onResume();
-        pedirTaxaMaxima();
+        pedir120Hz();
     }
 
     /**
-     * Pede ao Android a maior taxa de atualização da tela (ex.: 120 Hz) na resolução atual.
+     * Prioriza 120 Hz entre os modos disponíveis na resolução atual.
      * Sem isso, alguns aparelhos deixam apps com WebView em 60 Hz.
      */
-    private void pedirTaxaMaxima() {
+    private void pedir120Hz() {
         Display tela = Build.VERSION.SDK_INT >= Build.VERSION_CODES.R ? getDisplay() : getWindowManager().getDefaultDisplay();
         if (tela == null) return;
         Display.Mode atual = tela.getMode();
         Display.Mode melhor = atual;
         for (Display.Mode m : tela.getSupportedModes()) {
             boolean mesmaResolucao = m.getPhysicalWidth() == atual.getPhysicalWidth() && m.getPhysicalHeight() == atual.getPhysicalHeight();
-            if (mesmaResolucao && m.getRefreshRate() > melhor.getRefreshRate()) melhor = m;
+            if (mesmaResolucao && Math.abs(m.getRefreshRate() - TAXA_ALVO)
+                    < Math.abs(melhor.getRefreshRate() - TAXA_ALVO)) melhor = m;
         }
         WindowManager.LayoutParams p = getWindow().getAttributes();
-        if (p.preferredDisplayModeId != melhor.getModeId()) {
+        if (p.preferredDisplayModeId != melhor.getModeId() || p.preferredRefreshRate != melhor.getRefreshRate()) {
             p.preferredDisplayModeId = melhor.getModeId();
             p.preferredRefreshRate = melhor.getRefreshRate();
             getWindow().setAttributes(p);
+        }
+        if (Build.VERSION.SDK_INT >= 35 && getBridge() != null && getBridge().getWebView() != null) {
+            getBridge().getWebView().setRequestedFrameRate(melhor.getRefreshRate());
         }
     }
 }
