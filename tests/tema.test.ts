@@ -14,9 +14,10 @@ describe('tema', () => {
     expect(atributosDoTema('escuro')).toEqual({ theme: 'dark', visual: null });
     expect(atributosDoTema('clean')).toEqual({ theme: 'light', visual: 'clean' });
     expect(atributosDoTema('clean-escuro')).toEqual({ theme: 'dark', visual: 'clean' });
+    expect(atributosDoTema('futuro')).toEqual({ theme: 'dark', visual: 'futuro' });
   });
 
   it('lista tem os temas antigos e o clean', () => {
-    expect(TEMAS.map((t) => t.id)).toEqual(['auto', 'claro', 'escuro', 'clean', 'clean-escuro']);
+    expect(TEMAS.map((t) => t.id)).toEqual(['auto', 'claro', 'escuro', 'clean', 'clean-escuro', 'futuro']);
   });
 });

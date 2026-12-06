@@ -1,0 +1,166 @@
+/* ---------- Tema Futuro Neon: ousado, futurista, moderno ----------
+   Fundo espacial azul-noite, cartões de vidro fosco, contornos que brilham em ciano e verde-água,
+   números em Space Grotesk. Azul = baixa e vermelho = alta continuam valendo (agora em neon). */
+:root[data-visual="futuro"] {
+  --cor-fundo: #05070F;
+  --cor-superficie: rgba(18, 26, 48, 0.62);
+  --cor-superficie-2: rgba(28, 38, 66, 0.55);
+  --cor-campo: rgba(4, 8, 20, 0.75);
+  --cor-tinta: #EAF6FF;
+  --cor-tinta-suave: #93A6C6;
+  --cor-borda-campo: #3B5C8F;
+  --cor-divisoria: rgba(120, 180, 255, 0.14);
+  --cor-selecao: rgba(0, 229, 255, 0.12);
+  --cor-nav-ativa: rgba(0, 229, 255, 0.18);
+  --cor-baixa: #26D9FF;
+  --cor-alta: #FF6A3D;
+  --cor-ok: #3DFFB0;
+  --cor-ok-fundo: rgba(61, 255, 176, 0.10);
+  --cor-ok-forte: #7DFFC9;
+  --cor-atencao: #FFC94D;
+  --cor-atencao-fundo: rgba(255, 201, 77, 0.10);
+  --cor-critico: #FF4A3D;
+  --cor-critico-fundo: rgba(255, 74, 61, 0.12);
+  --cor-sobre-tinta: #03121A;
+  --cor-painel: rgba(6, 10, 24, 0.72);
+  --cor-painel-texto: #F2FAFF;
+  --cor-painel-suave: #8FA7CC;
+  --cor-painel-chip: rgba(38, 217, 255, 0.08);
+  --cor-painel-borda: rgba(38, 217, 255, 0.35);
+  --cor-painel-trilho: #1A2846;
+  --cor-painel-ok: #3DFFB0;
+  --cor-painel-atencao: #FFC94D;
+  --cor-painel-critico: #FF4A3D;
+  --cor-painel-gps: #26D9FF;
+  --cor-painel-linha: rgba(38, 217, 255, 0.25);
+  --cor-nav: rgba(6, 10, 24, 0.78);
+  --neon-ciano: #26D9FF;
+  --neon-verde: #3DFFB0;
+  --gradiente-neon: linear-gradient(120deg, #26D9FF 0%, #1FA2FF 50%, #3DFFB0 100%);
+  --brilho: 0 0 0 1px rgba(38, 217, 255, 0.28), 0 0 24px rgba(38, 217, 255, 0.12);
+  --sombra-painel: 0 -10px 40px rgba(38, 217, 255, 0.16);
+  --sombra-topo: 0 10px 30px rgba(0, 0, 0, 0.55);
+  --fonte-display: 'Space Grotesk Variable', 'Space Grotesk', var(--fonte);
+  --raio-campo: 14px;
+  --raio-cartao: 20px;
+  --raio-folha: 28px;
+  --movimento: 200ms;
+  color-scheme: dark;
+}
+
+/* Fundo: grade de laboratório + auroras ciano e verde-água, fixos atrás de tudo. */
+:root[data-visual="futuro"] body {
+  background:
+    radial-gradient(900px 500px at 110% -10%, rgba(31, 120, 255, 0.22), transparent 60%),
+    radial-gradient(800px 500px at -20% 30%, rgba(38, 217, 255, 0.16), transparent 60%),
+    linear-gradient(rgba(38, 217, 255, 0.05) 1px, transparent 1px) 0 0 / 32px 32px,
+    linear-gradient(90deg, rgba(38, 217, 255, 0.05) 1px, transparent 1px) 0 0 / 32px 32px,
+    #05070F;
+  background-attachment: fixed;
+}
+
+/* Títulos e números com fonte geométrica. */
+:root[data-visual="futuro"] :is(h1, h2, h3, .secao-titulo, .cartao-titulo, .mostrador-valor, .pm-valor, .pm-numero,
+  .bt-valor, .contexto-valor, .ciclo-valor, .grandeza, .ficha-valor, .versao-numero, .campo-caixa input) {
+  font-family: var(--fonte-display);
+}
+:root[data-visual="futuro"] .painel-topo h1 {
+  letter-spacing: -0.5px;
+  background: var(--gradiente-neon); -webkit-background-clip: text; background-clip: text; color: transparent;
+}
+:root[data-visual="futuro"] .secao-titulo {
+  text-transform: uppercase; letter-spacing: 2px; font-size: 13px; color: var(--neon-ciano);
+  display: flex; align-items: center; gap: 10px;
+}
+:root[data-visual="futuro"] .secao-titulo::after {
+  content: ''; flex: 1; height: 1px; background: linear-gradient(90deg, rgba(38, 217, 255, 0.5), transparent);
+}
+
+/* Vidro fosco: painel do topo, barra de resultado e navegação. */
+:root[data-visual="futuro"] :is(.painel-topo, .barra-resultado, .nav-inferior, .folha, .dialogo) {
+  -webkit-backdrop-filter: blur(18px) saturate(160%); backdrop-filter: blur(18px) saturate(160%);
+}
+:root[data-visual="futuro"] .painel-topo { border-bottom: 1px solid transparent; border-image: var(--gradiente-neon) 1; }
+:root[data-visual="futuro"] .nav-inferior { border-top: 1px solid var(--cor-painel-linha); }
+:root[data-visual="futuro"] .barra-resultado { box-shadow: var(--sombra-painel), inset 0 1px 0 rgba(38, 217, 255, 0.4); }
+
+/* Cartões holográficos: vidro + contorno brilhante. */
+:root[data-visual="futuro"] :is(.cartao, .lado, .menu-cartao, .linha-acao, .sintoma-cartao, .salvar-cartao,
+  .simulador-cartao, .inspecao-cartao, .atendimento, .visita, .ficha, .hipotese) {
+  background: var(--cor-superficie);
+  box-shadow: var(--brilho);
+  -webkit-backdrop-filter: blur(14px); backdrop-filter: blur(14px);
+}
+:root[data-visual="futuro"] .lado { position: relative; overflow: hidden; }
+:root[data-visual="futuro"] .lado::before {
+  content: ''; position: absolute; inset: 0 0 auto 0; height: 3px; background: var(--cor-lado, var(--neon-ciano));
+  box-shadow: 0 0 16px var(--cor-lado, var(--neon-ciano));
+}
+/* A faixa de cor do topo do lado substitui o contorno da bandeira nele (sem máscara de contorno). */
+:root[data-visual="futuro"] .lado::before { padding: 0; -webkit-mask: none; mask: none; }
+:root[data-visual="futuro"] .lado-baixa { --cor-lado: var(--cor-baixa); box-shadow: 0 0 0 1px rgba(38, 217, 255, 0.35), 0 0 30px rgba(38, 217, 255, 0.10); }
+:root[data-visual="futuro"] .lado-alta { --cor-lado: var(--cor-alta); box-shadow: 0 0 0 1px rgba(255, 106, 61, 0.35), 0 0 30px rgba(255, 106, 61, 0.10); }
+
+/* Campos: fundo escuro com foco em neon. */
+:root[data-visual="futuro"] .campo-caixa { transition: box-shadow var(--movimento), border-color var(--movimento); }
+:root[data-visual="futuro"] .campo-caixa:focus-within {
+  border-color: var(--neon-ciano); box-shadow: 0 0 0 3px rgba(38, 217, 255, 0.18), 0 0 18px rgba(38, 217, 255, 0.25);
+}
+:root[data-visual="futuro"] :focus-visible { outline-color: var(--neon-ciano); }
+
+/* Botões: principal em gradiente neon com brilho. */
+:root[data-visual="futuro"] .botao-principal {
+  background: var(--gradiente-neon); color: #03121A;
+  box-shadow: 0 6px 24px rgba(38, 217, 255, 0.35), 0 0 0 1px rgba(255, 255, 255, 0.15) inset;
+  transition: transform var(--movimento), box-shadow var(--movimento);
+}
+:root[data-visual="futuro"] .botao-principal:active { transform: scale(0.97); box-shadow: 0 2px 12px rgba(61, 255, 176, 0.45); }
+:root[data-visual="futuro"] :is(.botao-secundario, .botao-painel, .chip, .botao-pilula) {
+  background: rgba(38, 217, 255, 0.06); border: 1px solid rgba(38, 217, 255, 0.35); color: var(--cor-tinta);
+}
+:root[data-visual="futuro"] .botao-perigo { box-shadow: 0 0 0 1px var(--cor-critico), 0 0 18px rgba(255, 74, 61, 0.3); }
+:root[data-visual="futuro"] .contexto-campo { box-shadow: inset 0 0 0 1px rgba(38, 217, 255, 0.18); }
+
+/* Mostradores: arcos e valores acendem. */
+:root[data-visual="futuro"] .mostrador-grande {
+  background: radial-gradient(120% 90% at 50% 0%, rgba(38, 217, 255, 0.14), rgba(6, 10, 24, 0.5));
+  box-shadow: inset 0 0 0 1px rgba(38, 217, 255, 0.22);
+}
+:root[data-visual="futuro"] :is(.mostrador-faixa, .mostrador-ponteiro, .pm-ponteiro) { filter: drop-shadow(0 0 4px currentColor); }
+:root[data-visual="futuro"] :is(.mostrador-valor, .pm-valor) { text-shadow: 0 0 18px rgba(38, 217, 255, 0.45); }
+
+/* Etiquetas e resultados com brilho da cor do estado. */
+:root[data-visual="futuro"] .etiqueta { background: rgba(38, 217, 255, 0.08); box-shadow: inset 0 0 0 1px rgba(38, 217, 255, 0.25); }
+:root[data-visual="futuro"] .veredito { box-shadow: inset 0 0 0 1px currentColor; }
+:root[data-visual="futuro"] .veredito-icone { filter: drop-shadow(0 0 8px currentColor); }
+
+/* Navegação: item ativo vira cápsula de luz. */
+:root[data-visual="futuro"] .nav-inferior button.ativa .nav-icone {
+  background: rgba(38, 217, 255, 0.16); color: var(--neon-ciano);
+  box-shadow: 0 0 0 1px rgba(38, 217, 255, 0.45), 0 0 20px rgba(38, 217, 255, 0.35);
+}
+:root[data-visual="futuro"] .nav-inferior button.ativa .nav-nome { color: var(--neon-ciano); }
+
+/* Folhas e janelas. */
+:root[data-visual="futuro"] .folha { background: rgba(10, 14, 30, 0.88); box-shadow: 0 -1px 0 rgba(38, 217, 255, 0.4), 0 -20px 60px rgba(0, 0, 0, 0.6); }
+:root[data-visual="futuro"] .folha-alca { background: var(--gradiente-neon); }
+:root[data-visual="futuro"] .dialogo { background: rgba(10, 14, 30, 0.92); box-shadow: var(--brilho); }
+:root[data-visual="futuro"] .menu-item-icone { color: var(--neon-ciano); filter: drop-shadow(0 0 6px rgba(38, 217, 255, 0.5)); }
+
+/* Entrada suave das telas. */
+@keyframes futuro-entrada { from { opacity: 0; transform: translateY(8px); } to { opacity: 1; transform: none; } }
+:root[data-visual="futuro"] .tela > * { animation: futuro-entrada 320ms ease-out both; }
+:root[data-visual="futuro"] .tela > *:nth-child(2) { animation-delay: 40ms; }
+:root[data-visual="futuro"] .tela > *:nth-child(3) { animation-delay: 80ms; }
+:root[data-visual="futuro"] .tela > *:nth-child(n+4) { animation-delay: 120ms; }
+
+/* Miniatura na escolha de tema. */
+.tema-mini-futuro { background: radial-gradient(circle at 100% 0, #0A2A5C, #05070F 70%); box-shadow: inset 0 0 0 1px #26D9FF66; }
+.tema-mini-futuro .tema-mini-topo { background: linear-gradient(120deg, #26D9FF, #3DFFB0); }
+.tema-mini-futuro .tema-mini-cartao { background: #121A30; box-shadow: inset 0 0 0 1px #26D9FF88; }
+
+/* Mais: atalhos como cartões de vidro com brilho. */
+:root[data-visual="futuro"] .menu-atalho { box-shadow: var(--brilho); -webkit-backdrop-filter: blur(14px); backdrop-filter: blur(14px); }
+:root[data-visual="futuro"] .menu-atalho-valor { background: var(--gradiente-neon); box-shadow: 0 0 12px rgba(38, 217, 255, 0.5); }
+:root[data-visual="futuro"] .menu-secao-titulo { color: var(--neon-ciano); letter-spacing: 2px; }
+:root[data-visual="futuro"] .menu-cartao .tema-opcao.ativo { box-shadow: inset 0 0 0 2px var(--neon-ciano), 0 0 18px rgba(38, 217, 255, 0.3); }

@@ -1,5 +1,6 @@
 /* Ponto de entrada dos estilos (importado por main.tsx). */
 @import '@fontsource-variable/atkinson-hyperlegible-next/index.css';
+@import '@fontsource-variable/space-grotesk/index.css';
 @import './estilo/tokens.css';
 @import './estilo/base.css';
 @import './estilo/componentes.css';
@@ -9,3 +10,4 @@
 @import './estilo/simulador.css';
 @import './estilo/clean.css';
 @import './estilo/contorno.css';
+@import './estilo/futuro.css';

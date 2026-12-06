@@ -15,6 +15,17 @@ export interface Novidade {
 
 export const NOVIDADES: readonly Novidade[] = [
   {
+    id: '2026-12-06 17:30',
+    versao: '0.1.54',
+    titulo: 'Tema Futuro Neon e menu Mais em cartões',
+    itens: [
+      'Tema novo em Mais › Configurações › Aparência: Futuro Neon, fundo azul-noite, caixas de vidro e brilho ciano e verde-água. Os outros cinco temas continuam iguais.',
+      'O menu Mais ficou mais curto: no topo, quatro atalhos (Agenda, Atendimentos, Painel ao vivo e Simulador).',
+      'Manifold, Consulta técnica, Configurações e App viraram cartões fechados. Toque no cartão para abrir; toque de novo para fechar. Só um fica aberto por vez.',
+      'Medição (unidade, altitude, automações, equipamento padrão) e Aparência (tema, contorno, barra de atalhos, cabeçalho) agora têm tela própria dentro de Configurações.',
+    ],
+  },
+  {
     id: '2026-12-06 14:40',
     versao: '0.1.52',
     titulo: 'Temperatura dos vinhos e da adega',
