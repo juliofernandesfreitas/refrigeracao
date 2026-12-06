@@ -351,3 +351,11 @@ details.captura summary { cursor: pointer; min-height: var(--toque); display: fl
 .vinhos-em-uso { font-weight: var(--fw-medio); }
 .tabela-vinhos td { vertical-align: top; }
 .vinhos-exemplos { font-size: 13px; }
+
+/* Vacuômetro testo 552 ao vivo (Mais › Manifold) */
+.vac-mostrador .pm-arco { max-width: 220px; }
+.vac-meta { fill: none; stroke: var(--cor-painel-ok); stroke-width: 8; stroke-linecap: round; opacity: 0.55; }
+.vac-valor { font-size: 40px; }
+.vac-ok .vac-valor { color: var(--cor-painel-ok); }
+.vac-meta-texto.ok { color: var(--cor-painel-ok); font-weight: var(--fw-forte); }
+.vac-delta { grid-column: 1 / -1; }

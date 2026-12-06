@@ -24,6 +24,7 @@ export const SUBTELAS = {
   vinhos: 'Temperatura dos vinhos',
   barra: 'Barra de atalhos',
   painel: 'Painel ao vivo do manifold',
+  vacuometro: 'Vacuômetro ao vivo (testo 552)',
   bluetooth: 'Captura Bluetooth do manifold',
   simulador: 'Simulador frigorífico',
 } as const;
@@ -99,6 +100,7 @@ export function Mais({ tema, novidadeNova, abrir, qtdAtendimentos, visitasHoje }
       </section>
 
       <SecaoMenu titulo="Manifold" icone="bluetooth" id="mais-manifold" cor="#2F7BF6" aberta={grupos.aberta('manifold')} aoAlternar={() => grupos.alternar('manifold')}>
+        <ItemMenu icone="bluetooth" titulo={SUBTELAS.vacuometro} sub="Mícrons, ar, evaporação da água e ΔT a cada meio segundo" aoTocar={() => abrir('vacuometro')} />
         <ItemMenu icone="bluetooth" titulo={SUBTELAS.bluetooth} sub="Gravar o que o manifold manda (Elitech LMG-10W)" aoTocar={() => abrir('bluetooth')} />
         <EscolhaIa e={escolhaIa} />
       </SecaoMenu>

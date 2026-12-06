@@ -30,6 +30,7 @@ import { Vinhos } from './mais/Vinhos';
 import { EscolhaBarra, itensDaBarra } from './mais/EscolhaBarra';
 import { CapturaBluetooth } from './mais/CapturaBluetooth';
 import { PainelManifold } from './PainelManifold';
+import { VacuometroTesto } from './VacuometroTesto';
 import { SimuladorExploradorAdiado } from './simulador/adiado';
 import { useCabecalho } from './cabecalho';
 import { useSaidaSegura } from './saida';
@@ -299,6 +300,7 @@ export function App() {
         {naSub && sub === 'vinhos' && <Vinhos cfg={cfg} set={set} />}
         {naSub && sub === 'barra' && <EscolhaBarra barra={barra} setBarra={setBarra} />}
         {naSub && sub === 'painel' && <PainelManifold cfg={cfg} comConectar />}
+        {naSub && sub === 'vacuometro' && <VacuometroTesto />}
         {naSub && sub === 'bluetooth' && <CapturaBluetooth />}
         {naSub && sub === 'simulador' && <SimuladorExploradorAdiado cfg={cfg} leituras={leituras} />}
         {naSub && sub === 'agenda' && <Agenda agenda={agenda} setAgenda={setAgenda} />}
