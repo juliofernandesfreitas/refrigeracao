@@ -12,7 +12,7 @@ Como ler cada item:
 
 | Bloco | Ficha | Situação |
 |---|---|---|
-| 1 e 2 | [F-001](fichas/F-001-expansao-vet-orificio.md) e material anterior | Analisados |
+| 1 e 2 | Enviados antes desta ficha; confirmar se já viraram ficha (F-001 é sobre expansão) | A confirmar |
 | 3 | [F-002](fichas/F-002-matriz-falhas-gnc-protocolo.md) | Analisado |
 | 4 a 6 | — | Aguardando |
 
