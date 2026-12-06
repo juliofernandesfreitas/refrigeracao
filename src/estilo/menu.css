@@ -23,6 +23,8 @@
   gap: 0; border: 1px solid var(--cor-divisoria); border-radius: var(--raio-cartao);
   background: var(--cor-superficie); overflow: hidden;
 }
+/* Cartões de grupo mais juntos entre si (8 px). */
+.menu-secao.menu-grupo + .menu-secao.menu-grupo { margin-top: -4px; }
 .menu-grupo > .menu-secao-botao {
   min-height: 62px; padding: 10px var(--e3); text-align: left;
   color: var(--cor-tinta); font-size: var(--fs-corpo); text-transform: none; letter-spacing: 0;

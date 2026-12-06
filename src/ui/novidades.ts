@@ -19,7 +19,7 @@ export const NOVIDADES: readonly Novidade[] = [
     versao: '0.1.55',
     titulo: 'Cartões do Mais mais arredondados',
     itens: [
-      'Os cartões Manifold, Consulta técnica, Configurações e App têm cantos mais redondos, iguais aos atalhos do topo.',
+      'Os cartões Manifold, Consulta técnica, Configurações e App têm cantos mais redondos, iguais aos atalhos do topo, e ficaram mais perto um do outro.',
     ],
   },
   {
