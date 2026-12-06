@@ -40,7 +40,7 @@ Antes dos blocos já existia a [F-001](fichas/F-001-expansao-vet-orificio.md) (d
 |---|---|---|
 | `src/ui/PressaoEstatica.tsx` (tela de pressão estática) | 3 | `saturacao.ts` |
 | `src/core/cargaTermica/psicrometria.ts`, `clima.ts`, `envoltoria.ts`, `infiltracao.ts` + `src/data/clima-ashrae-2009.json`, `materiais-envoltoria.json` | 4 | `unidades.ts` |
-| `src/core/adega/` (`microclima.ts`, `umidade.ts`, `garrafas.ts`) | 6 | `cargaTermica/tipos.ts`; a inércia usa o UA do bloco 4 |
+| `src/core/adega/` (`vinhos.ts` **já no app**; `microclima.ts`, `umidade.ts`, `garrafas.ts` previstos) | 6 | `cargaTermica/tipos.ts`; a inércia usa o UA do bloco 4 |
 | `src/core/vidros/condensacao.ts` | 6 | **`psicrometria.ts` do bloco 4** (ponto de orvalho) |
 | `src/core/selecao/` (`evaporador.ts`, `condensador.ts`, `compressor.ts`, `benchmark.ts`) | 6 | q_req do `cargaTermica/fechamento.ts` |
 | `src/core/comissionamento/pulldown.ts` | 6 | nada |

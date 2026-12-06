@@ -2,7 +2,8 @@
 import { useEffect, useState } from 'preact/hooks';
 import type { UnidadePressao } from '../core/unidades';
 import type { TipoCompressor, Perfil } from '../core/perfis';
-import { PERFIS_PADRAO } from '../core/perfis';
+import { PERFIS_PADRAO, type Faixa } from '../core/perfis';
+import type { TipoVinho } from '../core/adega/vinhos';
 
 export interface Config {
   fluido: string;
@@ -11,14 +12,21 @@ export interface Config {
   unidade: UnidadePressao;
   altitude: string;
   perfis: Perfil[];
+  /** Vinhos que o cliente quer servir na adega (sugerem a temperatura da adega). */
+  vinhos: TipoVinho[];
 }
 
 const CHAVE = 'refrigeracao.config.v1';
 
 const PADRAO: Config = {
   fluido: 'R410A', perfil: 'ac_capilar', compressor: 'alternativo_scroll', unidade: 'psig',
-  altitude: '0', perfis: PERFIS_PADRAO,
+  altitude: '0', perfis: PERFIS_PADRAO, vinhos: [],
 };
+
+/** Grava a faixa de temperatura de um perfil (ex.: a adega), sem mexer nos outros. */
+export function comTempAmbiente(perfis: Perfil[], id: string, tAmbiente: Faixa): Perfil[] {
+  return perfis.map((p) => (p.id === id ? { ...p, tAmbiente } : p));
+}
 
 /**
  * Junta os perfis salvos no celular com os padrões desta versão. O nome vem sempre do padrão (não é

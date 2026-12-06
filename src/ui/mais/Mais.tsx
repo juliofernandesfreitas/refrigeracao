@@ -28,6 +28,7 @@ export const SUBTELAS = {
   sobre: 'Sobre o app',
   linha: 'SR na entrada da válvula',
   vet: 'Válvula de expansão (VET)',
+  vinhos: 'Temperatura dos vinhos',
   barra: 'Barra de atalhos',
   painel: 'Painel ao vivo do manifold',
   bluetooth: 'Captura Bluetooth do manifold',
@@ -143,6 +144,7 @@ export function Mais({ barra, cfg, set, prefs, setPrefs, arExterno, tema, setTem
       <SecaoMenu titulo="Consulta" id="mais-consulta">
         <ItemMenu icone="subida" titulo={SUBTELAS.linha} sub="SR perdido na subida da linha de líquido" aoTocar={() => abrir('linha')} />
         <ItemMenu icone="valvula" titulo={SUBTELAS.vet} sub="Teste do bulbo, ajuste e instalação" aoTocar={() => abrir('vet')} />
+        <ItemMenu icone="taca" titulo={SUBTELAS.vinhos} sub="Champanhe, brancos, tintos: temperatura ideal e a da adega" aoTocar={() => abrir('vinhos')} />
       </SecaoMenu>
 
       <SecaoMenu titulo="App" id="mais-app">

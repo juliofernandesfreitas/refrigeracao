@@ -15,6 +15,17 @@ export interface Novidade {
 
 export const NOVIDADES: readonly Novidade[] = [
   {
+    id: '2026-12-06 14:40',
+    versao: '0.1.52',
+    titulo: 'Temperatura dos vinhos e da adega',
+    itens: [
+      'Em Mais › Temperatura dos vinhos, a tabela com a temperatura ideal de cada tipo: champanhe a 6 °C, branco leve a 8 °C, rosé a 9 °C, tinto leve a 13 °C, tinto encorpado a 17 °C e outros.',
+      'Toque nos vinhos que o cliente quer servir e o app diz a temperatura da adega. Se não cabem numa temperatura só (champanhe e tinto encorpado, por exemplo), mostra cada zona e o que fazer numa adega de zona única.',
+      'O botão "Usar na adega" grava a faixa no tipo de sistema Adega climatizada. A mesma escolha aparece ao escolher Adega no tipo de sistema.',
+      'Para guardar (envelhecer), qualquer vinho fica a 12 a 14 °C, com 60 a 65% de umidade.',
+    ],
+  },
+  {
     id: '2026-12-06 13:55',
     versao: '0.1.51',
     titulo: 'Nome da leitura numa linha só',

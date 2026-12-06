@@ -2,7 +2,7 @@
 
 - **Fonte:** texto "Bloco 6 de 6: base teórica, adegas climatizadas, seleção de equipamentos e normas", enviado pelo Júlio. Cita catálogos Heatcraft (altitude, DT), tabela de THR para compressor resfriado pela sucção, derating de unidade condensadora R-404A, ABNT NBR 16069, 15220-2 e 16401-1, ANVISA RDC 216/2004 e 275/2002, RIISPOA e RTCBMRS 31/2025. Nenhum original foi conferido; os números foram conferidos pela conta (abaixo).
 - **Enviado por:** Júlio, 2026-12-06
-- **Situação:** Analisada (só especificação; nenhum código alterado)
+- **Situação:** Analisada. Só a tabela de serviço por tipo de vinho (seção 1.1.1) já está no app, a pedido do Júlio (2026-12-06); o resto é especificação.
 
 Número: o bloco 6 recebe F-007 porque F-002 já está em uso na `main` (Bloco 5) e F-003 a F-006 ficam para os blocos 1 a 4, que estão em PRs abertos. Ver [INDEX.md](../INDEX.md), seção 3.
 
@@ -95,6 +95,12 @@ Especificação completa, com fórmulas, tabelas, tipos de dados e testes: [carg
 - **P11.** Normas: conferir os anos (NBR 16069:2018 confirmada em 2023, NBR 15220-2:2022, NBR 16401-1:2024) e a RTCBMRS 31/2025, que vale no RS; para outros estados, qual instrução técnica citar?
 - **P12.** Temperatura de serviço por tipo de vinho (seção 1.1.1 da especificação): os valores são referência de sommelier, acrescentados a pedido do Júlio. Confere os ideais (champanhe brut a 6 °C, branco leve a 8 °C, rosé a 9 °C, tinto leve a 13 °C, tinto médio a 15 °C, tinto encorpado a 17 °C) e o champanhe safrado a 8–10 °C, acima da faixa de espumantes do bloco?
 
+## Como ficou no código
+
+- Tabela de serviço e sugestão pelos vinhos do cliente: `src/core/adega/vinhos.ts` (`SERVICO_VINHO`, `sugerirServico`, `faixaParaAdega`), testes em `tests/vinhos.test.ts`.
+- Telas: Mais › Temperatura dos vinhos (`src/ui/mais/Vinhos.tsx`) e "Temperatura pelos vinhos do cliente" no tipo de sistema Adega (`src/ui/comp/VinhosCliente.tsx`). O botão grava a faixa na temperatura da adega (`tAmbiente` do perfil `adega`).
+- Regras em [regras-em-uso.md](../regras-em-uso.md), seção 12.
+
 ## Decisão do Júlio
 
-(pendente)
+2026-12-06: pediu a tabela de temperatura de serviço por tipo de vinho no app, com a escolha dos vinhos do cliente para ajustar a temperatura da adega (aplicado). O resto da ficha segue pendente.

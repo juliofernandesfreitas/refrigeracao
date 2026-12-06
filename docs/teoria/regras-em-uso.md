@@ -193,3 +193,18 @@ Fonte: **[F-002]** (Bloco 5, valores do ASHRAE Handbook Refrigeration Ch. 19 e 2
 | Adega | 0–10% | 20–24 h | **FS > 10%** |
 
 Travas contra dupla contagem (T1 a T11) e pendências na ficha [F-002](fichas/F-002-carga-termica-camara.md).
+
+## 12. Temperatura dos vinhos (adega)
+
+Fonte: **[F-007]**, seção 1.1.1 (temperaturas de sommelier, a conferir em P12). Código: `src/core/adega/vinhos.ts`. Telas: Mais › Temperatura dos vinhos e tipo de sistema Adega.
+
+| Regra | Valor |
+|---|---|
+| Serviço por tipo | Espumante doce 5 (5–6); champanhe brut 6 (6–8); branco de sobremesa 8 (7–9); jerez fino 8 (7–9); branco leve 8 (7–10); champanhe safrado 8 (8–10); rosé 9 (8–10); branco encorpado 11 (10–12); tinto leve 13 (12–14); porto tawny 13 (12–14); tinto médio 15 (14–16); tinto encorpado 17 (16–18); porto ruby/vintage 17 (16–18) °C |
+| Guarda | 12–14 °C (ótimo 13), 60–65% UR, qualquer vinho |
+| Vinhos do cliente → zonas | Do mais frio ao mais quente; um vinho entra na zona enquanto houver faixa comum; senão abre outra zona |
+| Temperatura da zona | Média dos ideais, arredondada a 0,5 °C, dentro da faixa comum |
+| Faixa gravada na adega | A faixa comum; se tiver menos de 1 °C, temperatura da zona ± 0,5 °C |
+| Adega de zona única com vinhos que não cabem juntos | Fica na temperatura da zona mais fria; os outros esquentam fora da adega antes de servir |
+| Aviso de vidro | Zona mais fria abaixo de 12 °C: vidro pode suar (Low-E com argônio ou aquecido) |
+

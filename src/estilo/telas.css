@@ -338,3 +338,16 @@ details.captura summary { cursor: pointer; min-height: var(--toque); display: fl
 .pm-zerar { color: var(--cor-painel-texto); background: var(--cor-painel-chip); border: 0; }
 .pm-conectar { display: flex; flex-direction: column; gap: var(--e3); }
 @media (prefers-reduced-motion: reduce) { .pm-ponteiro { transition: none; } }
+
+/* Temperatura dos vinhos (Mais › Temperatura dos vinhos e tipo de sistema Adega) */
+.vinhos-cliente { display: flex; flex-direction: column; gap: var(--e3); }
+.vinhos-zona { display: flex; flex-direction: column; gap: var(--e2); padding-top: var(--e3); border-top: 1px solid var(--cor-divisoria); }
+.vinhos-zona > .nota { margin: 0; }
+.vinhos-temp { margin: 0; font-size: var(--fs-rotulo); }
+.vinhos-temp strong { font-size: 1.5em; }
+.vinhos-faixa, .vinhos-exemplos { color: var(--cor-tinta-suave); }
+.vinhos-zona-nome { font-weight: var(--fw-forte); }
+.vinhos-alerta { font-weight: var(--fw-medio); color: var(--cor-atencao); }
+.vinhos-em-uso { font-weight: var(--fw-medio); }
+.tabela-vinhos td { vertical-align: top; }
+.vinhos-exemplos { font-size: 13px; }

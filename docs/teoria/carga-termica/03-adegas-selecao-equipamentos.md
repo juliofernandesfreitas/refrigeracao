@@ -52,6 +52,8 @@ Pedido do Júlio em 2026-12-06: cada tipo de vinho tem a sua temperatura ideal (
 | Porto tawny | | 13 °C | 12–14 °C | Tintos jovens |
 | Porto ruby e vintage | | 17 °C | 16–18 °C | Tintos encorpados |
 
+No app desde 2026-12-06: `src/core/adega/vinhos.ts`, Mais › Temperatura dos vinhos, e o tipo de sistema Adega.
+
 Regras para o app:
 
 - **Serviço não é guarda.** Na guarda, qualquer vinho fica a 12–14 °C (ótimo 13 °C). A tabela vale para a adega ou geladeira de serviço, ou para a zona de serviço de uma adega de várias zonas.
