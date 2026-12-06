@@ -2,12 +2,14 @@ import type { ComponentChildren } from 'preact';
 import { Icone, type NomeIcone } from './Icone';
 
 /** Grupo recolhível: o cartão inteiro do cabeçalho abre e fecha suas opções. */
-export function SecaoMenu({ titulo, children, id, icone, aberta = true, aoAlternar }: {
+export function SecaoMenu({ titulo, children, id, icone, aberta = true, aoAlternar, cor }: {
   titulo: string; children: ComponentChildren; id?: string; icone?: NomeIcone; aberta?: boolean; aoAlternar?: () => void;
+  /** Cor do grupo (degradê leve do cartão e ícone). */
+  cor?: string;
 }) {
   const fechavel = !!aoAlternar;
   return (
-    <section class={`menu-secao${fechavel ? ' menu-grupo' : ''}`} aria-labelledby={id}>
+    <section class={`menu-secao${fechavel ? ' menu-grupo' : ''}`} aria-labelledby={id} style={cor ? { '--cor-grupo': cor } : undefined}>
       {fechavel ? (
         <button type="button" class="menu-secao-titulo menu-secao-botao" id={id} aria-expanded={aberta} aria-controls={id ? `${id}-opcoes` : undefined} onClick={(evento) => {
           const cartao = evento.currentTarget;

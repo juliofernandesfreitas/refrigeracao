@@ -15,6 +15,16 @@ export interface Novidade {
 
 export const NOVIDADES: readonly Novidade[] = [
   {
+    id: '2026-12-06 17:40',
+    versao: '0.1.55',
+    titulo: 'Menu Mais maior e mais arredondado',
+    itens: [
+      'Os cartões Manifold, Consulta técnica, Configurações e App ficaram maiores, com cantos mais redondos, e mais perto um do outro.',
+      'Os quatro atalhos do topo (Agenda, Atendimentos, Painel ao vivo e Simulador) ganharam destaque: maiores, ícone grande e cada um com sua cor.',
+      'Cada cartão tem um degradê leve da sua cor: Manifold azul, Consulta técnica verde, Configurações laranja e App ciano.',
+    ],
+  },
+  {
     id: '2026-12-06 17:30',
     versao: '0.1.54',
     titulo: 'Tema Futuro Neon e menu Mais em cartões',
