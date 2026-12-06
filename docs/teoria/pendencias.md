@@ -16,3 +16,7 @@ P1, P3, P5, P6 e P7 aplicadas. Ficaram de fora, para decidir depois: P2 (SA do e
 - **Etapa 3, câmara fria e adega:** transmissão pelas paredes (painel e espessura), infiltração por abertura de porta, produto (calor específico acima/abaixo do congelamento, calor latente, respiração), pessoas, iluminação, motores, degelo, fator de segurança e horas de funcionamento.
 - **Equalização do sistema frigorífico:** o que o Júlio entende por "equalizar" (dimensionar tubulação? casar compressor, condensador, evaporador e válvula?).
 - **Fluidos fora da tabela:** R-438A e CO₂ transcrítico.
+
+## Decisões da ficha F-002 (matriz de falhas, não condensáveis, protocolo)
+
+Tudo aguardando o Júlio: pontuação em 5 níveis com vetos e testes de confirmação, ordem obrigatória "ar antes da carga" (G1 a G7), empate e teste de desempate na tela, e ligação do teste estático ao diagnóstico (E1 a E7). Números a confirmar: limites de "muito", margem de empate 0,15, faixa de approach, validade do teste estático, corrente 45% / 115%. Divergência entre fontes: P descarga na restrição e na VET fechada (F-001 P3 × bloco 3).
