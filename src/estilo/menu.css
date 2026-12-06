@@ -281,10 +281,14 @@ a.botao { text-decoration: none; }
 .menu-cartao .menu-bloco .tema-lista { margin: 0; }
 
 /* Mais preenchendo a tela: atalhos de cima em destaque, cada um com sua cor. */
+/* Força do degradê: maior nos temas claros (a cor some no fundo branco), leve nos escuros. */
+:root { --degrade-forca: 34%; --degrade-fim: 95%; }
+@media (prefers-color-scheme: dark) { :root:not([data-theme="light"]) { --degrade-forca: 16%; --degrade-fim: 70%; } }
+:root[data-theme="dark"] { --degrade-forca: 16%; --degrade-fim: 70%; }
 .menu-grade { gap: 10px; }
 .menu-atalho {
   min-height: 112px; padding: 14px; gap: 8px; justify-content: space-between;
-  background: linear-gradient(160deg, color-mix(in srgb, var(--cor-atalho, var(--cor-baixa)) 16%, var(--cor-superficie)), var(--cor-superficie) 70%);
+  background: linear-gradient(160deg, color-mix(in srgb, var(--cor-atalho, var(--cor-baixa)) var(--degrade-forca), var(--cor-superficie)), var(--cor-superficie) var(--degrade-fim));
 }
 .menu-atalho-cima { flex-direction: column; align-items: flex-start; gap: 10px; position: relative; width: 100%; }
 .menu-atalho .menu-item-icone {
@@ -300,7 +304,7 @@ a.botao { text-decoration: none; }
 .menu-grade > .menu-atalho:nth-child(4) { --cor-atalho: #0EA5C6; }
 /* Grupos com degradê leve da cor de cada um (Manifold azul, Consulta verde, Configurações laranja, App ciano). */
 .menu-secao.menu-grupo {
-  background: linear-gradient(160deg, color-mix(in srgb, var(--cor-grupo, var(--cor-baixa)) 16%, var(--cor-superficie)), var(--cor-superficie) 70%);
+  background: linear-gradient(160deg, color-mix(in srgb, var(--cor-grupo, var(--cor-baixa)) var(--degrade-forca), var(--cor-superficie)), var(--cor-superficie) var(--degrade-fim));
 }
 .menu-grupo > .menu-secao-botao .menu-item-icone {
   background: color-mix(in srgb, var(--cor-grupo, var(--cor-baixa)) 20%, transparent); color: var(--cor-grupo, var(--cor-baixa));
