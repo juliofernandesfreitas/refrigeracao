@@ -23,14 +23,14 @@
   gap: 0; border: 1px solid var(--cor-divisoria); border-radius: var(--raio-cartao);
   background: var(--cor-superficie); overflow: hidden;
 }
-/* Cartões de grupo mais juntos entre si (8 px). */
-.menu-secao.menu-grupo + .menu-secao.menu-grupo { margin-top: -4px; }
+/* Cartões de grupo mais juntos entre si (10 px). */
+.menu-secao.menu-grupo + .menu-secao.menu-grupo { margin-top: -2px; }
 .menu-grupo > .menu-secao-botao {
-  min-height: 62px; padding: 10px var(--e3); text-align: left;
-  color: var(--cor-tinta); font-size: var(--fs-corpo); text-transform: none; letter-spacing: 0;
+  min-height: 76px; padding: 12px var(--e4); text-align: left;
+  color: var(--cor-tinta); font-size: var(--fs-titulo); text-transform: none; letter-spacing: 0;
 }
 .menu-grupo-titulo { flex: 1; min-width: 0; overflow-wrap: anywhere; }
-.menu-grupo > .menu-secao-botao .menu-item-icone { width: 32px; height: 32px; border-radius: 8px; }
+.menu-grupo > .menu-secao-botao .menu-item-icone { width: 44px; height: 44px; border-radius: 14px; }
 .menu-grupo > .menu-secao-botao:active { background: var(--cor-superficie-2); }
 .menu-grupo > .menu-secao-botao:focus-visible { outline: 2px solid var(--cor-baixa); outline-offset: -3px; }
 .menu-grupo-opcoes:not([hidden]) { border-top: 1px solid var(--cor-divisoria); }
@@ -279,3 +279,22 @@ a.botao { text-decoration: none; }
 .menu-cartao .tema-opcao .tema-marca { display: none; }
 .menu-cartao .tema-opcao.ativo { box-shadow: inset 0 0 0 2px var(--cor-baixa); }
 .menu-cartao .menu-bloco .tema-lista { margin: 0; }
+
+/* Mais preenchendo a tela: atalhos de cima em destaque, cada um com sua cor. */
+.menu-grade { gap: 10px; }
+.menu-atalho {
+  min-height: 112px; padding: 14px; gap: 8px; justify-content: space-between;
+  background: linear-gradient(160deg, color-mix(in srgb, var(--cor-atalho, var(--cor-baixa)) 16%, var(--cor-superficie)), var(--cor-superficie) 70%);
+}
+.menu-atalho-cima { flex-direction: column; align-items: flex-start; gap: 10px; position: relative; width: 100%; }
+.menu-atalho .menu-item-icone {
+  width: 44px; height: 44px; border-radius: 14px;
+  background: color-mix(in srgb, var(--cor-atalho, var(--cor-baixa)) 20%, transparent); color: var(--cor-atalho, var(--cor-baixa));
+}
+.menu-atalho-titulo { font-size: var(--fs-titulo); }
+.menu-atalho-sub { font-size: var(--fs-legenda); }
+.menu-atalho-valor { position: absolute; top: 0; right: 0; background: var(--cor-atalho, var(--cor-baixa)); }
+.menu-grade > .menu-atalho:nth-child(1) { --cor-atalho: #2F7BF6; }
+.menu-grade > .menu-atalho:nth-child(2) { --cor-atalho: #0FA67A; }
+.menu-grade > .menu-atalho:nth-child(3) { --cor-atalho: #E8930C; }
+.menu-grade > .menu-atalho:nth-child(4) { --cor-atalho: #0EA5C6; }

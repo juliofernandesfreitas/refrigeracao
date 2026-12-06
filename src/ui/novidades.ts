@@ -17,9 +17,10 @@ export const NOVIDADES: readonly Novidade[] = [
   {
     id: '2026-12-06 17:40',
     versao: '0.1.55',
-    titulo: 'Cartões do Mais mais arredondados',
+    titulo: 'Menu Mais maior e mais arredondado',
     itens: [
-      'Os cartões Manifold, Consulta técnica, Configurações e App têm cantos mais redondos, iguais aos atalhos do topo, e ficaram mais perto um do outro.',
+      'Os cartões Manifold, Consulta técnica, Configurações e App ficaram maiores, com cantos mais redondos, e mais perto um do outro.',
+      'Os quatro atalhos do topo (Agenda, Atendimentos, Painel ao vivo e Simulador) ganharam destaque: maiores, ícone grande e cada um com sua cor.',
     ],
   },
   {
