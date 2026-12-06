@@ -122,6 +122,11 @@
 :root[data-visual="futuro"] :is(.botao-secundario, .botao-painel, .chip, .botao-pilula) {
   background: rgba(38, 217, 255, 0.06); border: 1px solid rgba(38, 217, 255, 0.35); color: var(--cor-tinta);
 }
+/* Chip escolhido (unidade, taxa da tela…): a regra acima apagava o destaque; acende em ciano como a navegação. */
+:root[data-visual="futuro"] .chip.ativo {
+  background: rgba(38, 217, 255, 0.18); border-color: var(--neon-ciano); color: var(--neon-ciano);
+  box-shadow: 0 0 14px rgba(38, 217, 255, 0.3);
+}
 :root[data-visual="futuro"] .botao-perigo { box-shadow: 0 0 0 1px var(--cor-critico), 0 0 18px rgba(255, 74, 61, 0.3); }
 :root[data-visual="futuro"] .contexto-campo { box-shadow: inset 0 0 0 1px rgba(38, 217, 255, 0.18); }
 

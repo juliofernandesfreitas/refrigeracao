@@ -17,8 +17,9 @@ export const NOVIDADES: readonly Novidade[] = [
   {
     id: '2026-12-06 18:10',
     versao: '0.1.57',
-    titulo: 'Mais fluido em tela de 120 Hz',
+    titulo: 'Mais fluido em tela de 120 Hz e escolha 60, 90 ou 120 Hz',
     itens: [
+      'Nova escolha em Mais › Configurações › Aparência › Taxa da tela: 60, 90 ou 120 Hz, para o app todo. 120 é o mais fluido; 60 gasta menos bateria. Se o celular não tiver a taxa escolhida, o app mostra qual ficou valendo. Precisa do APK novo.',
       'No tema Futuro Neon a rolagem ficou bem mais leve: o vidro fosco agora fica só nas barras de cima e de baixo, onde aparece. Em telas grandes, como 3120 × 1440, o celular consegue manter os 120 Hz.',
       'Mais › Sobre mostra a resolução da tela e quantos quadros por segundo o app está recebendo, para conferir se está em 120.',
     ],

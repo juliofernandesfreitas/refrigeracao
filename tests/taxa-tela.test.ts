@@ -23,3 +23,22 @@ describe('taxa da tela', () => {
     expect(resolucaoFisica(0, 800, 3)).toBeNull();
   });
 });
+
+describe('escolha da taxa da tela', () => {
+  it('120 Hz por padrão; aceita só 60, 90 ou 120', async () => {
+    const { lerTaxaEscolhida } = await import('../src/ui/taxaTela');
+    expect(lerTaxaEscolhida(null)).toBe(120);
+    expect(lerTaxaEscolhida('60')).toBe(60);
+    expect(lerTaxaEscolhida('90')).toBe(90);
+    expect(lerTaxaEscolhida('144')).toBe(120);
+    expect(lerTaxaEscolhida('lixo')).toBe(120);
+  });
+  it('explica o que ficou valendo', async () => {
+    const { resumoTaxa } = await import('../src/ui/taxaTela');
+    expect(resumoTaxa(120, null, false)).toMatch(/só pode ser escolhida no app Android/);
+    expect(resumoTaxa(120, null, true)).toMatch(/versão nova do app/);
+    expect(resumoTaxa(90, { alvo: 90, aplicada: 90, disponiveis: [60, 90, 120] }, true)).toBe('Usando 90 Hz em todo o app.');
+    expect(resumoTaxa(90, { alvo: 90, aplicada: 60, disponiveis: [60, 120] }, true))
+      .toBe('Este celular não tem 90 Hz nesta resolução: ficou em 60 Hz (a tela tem 60, 120 Hz).');
+  });
+});
