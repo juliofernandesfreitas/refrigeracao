@@ -105,3 +105,13 @@ describe('captura Bluetooth do manifold', () => {
     expect(s.registros.at(-1)).toMatchObject({ tipo: 'erro', texto: 'Conectar: timeout' });
   });
 });
+
+describe('aparelhos Testo na captura', () => {
+  it('reconhece o vacuômetro Testo pelo nome', async () => {
+    const { nomeDeTesto, nomeDeManifold } = await import('../src/bluetooth/captura');
+    expect(nomeDeTesto('testo 552')).toBe(true);
+    expect(nomeDeTesto('T552')).toBe(true);
+    expect(nomeDeTesto('Fone JBL')).toBe(false);
+    expect(nomeDeManifold('testo 552')).toBe(false); // a leitura ao vivo do Elitech não confunde com o Testo
+  });
+});
