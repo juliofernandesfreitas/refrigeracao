@@ -15,6 +15,17 @@ export interface Novidade {
 
 export const NOVIDADES: readonly Novidade[] = [
   {
+    id: '2026-12-06 01:40',
+    versao: '0.1.44',
+    titulo: 'Começar pelo que o cliente relata',
+    itens: [
+      'No topo do Diagnóstico, toque no que o cliente contou: não gela, congela o evaporador, pinga água, desarma o disjuntor ou barulho.',
+      'Abre a lista das causas mais comuns, em ordem, para o tipo de sistema escolhido (ar-condicionado ou câmara e adega), com o que medir primeiro e como confirmar cada uma.',
+      'As leituras que ajudam naquele relato sobem para o topo, e no Resultado as hipóteses que combinam com o relato ficam marcadas.',
+      'O relato vai junto quando você salva o atendimento e aparece no texto do WhatsApp.',
+    ],
+  },
+  {
     id: '2026-12-05 21:35',
     versao: '0.1.43',
     titulo: 'Simulador: ajustes conforme a especificação',

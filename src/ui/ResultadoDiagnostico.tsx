@@ -25,9 +25,11 @@ interface Props {
   arEstimado: ArExterno | null;
   /** Na tela de resultado, o painel dos mostradores continua o painel azul do topo. */
   continuo?: boolean;
+  /** O que o cliente relatou: marca as hipóteses que combinam e dá acesso às causas do relato. */
+  relato?: { rotulo: string; falhas: Set<string>; aoVer: () => void };
 }
 
-export function ResultadoDiagnostico({ d, l, perfilId, cfg, arEstimado, continuo = false }: Props) {
+export function ResultadoDiagnostico({ d, l, perfilId, cfg, arEstimado, continuo = false, relato }: Props) {
   const k = d.calculos;
   const perfil = cfg.perfis.find((p) => p.id === perfilId)!;
   const fsa = faixaSA(perfil, k);
@@ -108,6 +110,7 @@ export function ResultadoDiagnostico({ d, l, perfilId, cfg, arEstimado, continuo
                 <h3>{h.falha.nome}</h3>
                 <span class="hipotese-pontos">{fmt(h.pontuacao * 100, 0)}%</span>
               </div>
+              {relato?.falhas.has(h.falha.id) && <span class="hipotese-relato"><Icone nome="ok" tamanho={14} espessura={3} />Combina com o relato do cliente</span>}
               <span class="hipotese-barra" aria-hidden="true"><span style={{ width: `${Math.max(0, Math.min(100, h.pontuacao * 100))}%` }} /></span>
               {h.contrariam.length > 0 && <p class="nota">Não combina: {h.contrariam.map((x) => NOMES[x].toLowerCase()).join(', ')}.</p>}
               <Expansivel titulo="Como confirmar" aberto={i === 0}>
@@ -117,6 +120,23 @@ export function ResultadoDiagnostico({ d, l, perfilId, cfg, arEstimado, continuo
           ))}
           {faltam.length > 0 && <p class="nota">Para um diagnóstico mais seguro, informe: {faltam.join('; ')}.</p>}
         </Cartao>
+      )}
+
+      {relato && (
+        <section class="cartao sintoma-cartao escolhido">
+          <span class="sintoma-rotulo">Relato do cliente</span>
+          <strong class="sintoma-nome">{relato.rotulo}</strong>
+          <p class="nota ajuda">
+            {d.normal
+              ? 'O ciclo está dentro das faixas: a causa do relato pode estar fora dele (dreno, elétrica, ventilação, uso). Veja a lista de causas.'
+              : d.hipoteses.some((h) => relato.falhas.has(h.falha.id))
+                ? 'As hipóteses marcadas acima combinam com o que o cliente contou.'
+                : 'Nenhuma hipótese das leituras está entre as causas comuns deste relato. Confira as leituras e as outras causas.'}
+          </p>
+          <button type="button" class="botao botao-secundario sintoma-ver" onClick={relato.aoVer}>
+            Causas e o que medir primeiro<Icone nome="direita" tamanho={18} />
+          </button>
+        </section>
       )}
 
       <SimuladorDiagnosticoAdiado perfil={perfil} leituras={l} cfg={cfg} />

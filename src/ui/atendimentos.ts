@@ -7,6 +7,7 @@ import { useEffect, useState } from 'preact/hooks';
 import { fluido } from '../core/saturacao';
 import { UNIDADES } from '../core/unidades';
 import { fmt } from './campos';
+import { sintoma as acharSintoma } from '../core/sintomas';
 import { EXTRAS, OBRIGATORIOS, type Campos, type Contexto } from './leituras';
 
 export const CHAVE_LISTA = 'refrigeracao.atendimentos.v1';
@@ -37,6 +38,8 @@ export interface Atendimento {
   estatica: Estatica;
   resumo: ResumoDiagnostico | null;
   resumoEstatica: ResumoEstatica | null;
+  /** O que o cliente relatou (id do sintoma), quando o técnico começou por ele. */
+  sintoma?: string;
 }
 
 /** O que está na tela agora; `atendimentoId` diz qual atendimento salvo está sendo continuado. */
@@ -44,6 +47,8 @@ export interface Andamento {
   leituras: Campos;
   estatica: Estatica;
   atendimentoId: string | null;
+  /** O que o cliente relatou (id do sintoma), escolhido no topo do Diagnóstico. */
+  sintoma?: string;
 }
 
 export const ESTATICA_VAZIA: Estatica = { pressao: '', temperatura: '' };
@@ -84,6 +89,7 @@ function atendimento(x: unknown): Atendimento | null {
     estatica: estatica(x.estatica),
     resumo: objeto(x.resumo) ? (x.resumo as unknown as ResumoDiagnostico) : null,
     resumoEstatica: objeto(x.resumoEstatica) ? (x.resumoEstatica as unknown as ResumoEstatica) : null,
+    ...(acharSintoma(texto(x.sintoma)) ? { sintoma: texto(x.sintoma) } : {}),
   };
 }
 
@@ -99,11 +105,14 @@ export function lerLista(s: string | null): Atendimento[] {
 export function lerAndamento(s: string | null): Andamento {
   const x = json(s);
   if (!objeto(x)) return ANDAMENTO_VAZIO;
-  return { leituras: campos(x.leituras), estatica: estatica(x.estatica), atendimentoId: typeof x.atendimentoId === 'string' ? x.atendimentoId : null };
+  return {
+    leituras: campos(x.leituras), estatica: estatica(x.estatica), atendimentoId: typeof x.atendimentoId === 'string' ? x.atendimentoId : null,
+    ...(acharSintoma(texto(x.sintoma)) ? { sintoma: texto(x.sintoma) } : {}),
+  };
 }
 
 export function andamentoVazio(a: Andamento): boolean {
-  return Object.values(a.leituras).every((v) => v === '') && !a.estatica.pressao && !a.estatica.temperatura;
+  return Object.values(a.leituras).every((v) => v === '') && !a.estatica.pressao && !a.estatica.temperatura && !a.sintoma;
 }
 
 /** Acrescenta ou troca (pelo id) um atendimento; a lista fica do mais novo para o mais antigo. */
@@ -154,6 +163,8 @@ export function textoDoAtendimento(a: Atendimento, nomeSistema: string): string 
   linhas.push(`*Atendimento${a.local ? `: ${a.local}` : ''}*`);
   linhas.push(dataHora(a.atualizado || a.criado));
   linhas.push(`${nomeFluido(a.contexto.fluido)} · ${nomeSistema} · altitude ${a.contexto.altitude || '0'} m`);
+  const relato = acharSintoma(a.sintoma);
+  if (relato) linhas.push(`Relato do cliente: ${relato.rotulo.toLowerCase()}`);
   if (a.resumo) {
     linhas.push('', '*Resultado*');
     linhas.push(`${a.resumo.rotuloSA}: ${fmt(a.resumo.sa)} K`);

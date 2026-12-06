@@ -11,6 +11,8 @@ import type { ArExterno } from './automatico';
 import { useEffect, useState } from 'preact/hooks';
 import type { ComponentChildren } from 'preact';
 import { FotoManifold } from './FotoManifold';
+import { CartaoSintoma, FolhaSintoma } from './Sintomas';
+import { camposDoSintoma, falhasDoSintoma, sintoma as acharSintoma } from '../core/sintomas';
 
 import { EXTRAS, OBRIGATORIOS, calcularResultado, type Campos } from './leituras';
 
@@ -49,10 +51,15 @@ interface Props {
   topo?: ComponentChildren;
   /** Aparece no fim do resultado (ex.: cartão para salvar o atendimento). */
   fimResultado?: ComponentChildren;
+  /** O que o cliente relatou (id do sintoma). */
+  sintoma?: string;
+  setSintoma: (id: string | undefined) => void;
 }
 
-export function Diagnostico({ cfg, leituras: c, setLeituras: setC, arExterno, aoTrocarFluido, resultadoAberto, abrirResultado, fecharResultado, topo, fimResultado }: Props) {
+export function Diagnostico({ cfg, leituras: c, setLeituras: setC, arExterno, aoTrocarFluido, resultadoAberto, abrirResultado, fecharResultado, topo, fimResultado, sintoma, setSintoma }: Props) {
   const [foto, setFoto] = useState<File | null>(null);
+  const [folhaSintoma, setFolhaSintoma] = useState(false);
+  const relato = acharSintoma(sintoma);
   const perfil = cfg.perfis.find((p) => p.id === cfg.perfil) ?? cfg.perfis[0];
   const uni = UNIDADES.find((u) => u.id === cfg.unidade)!.rotulo;
   // Valores automáticos entram só quando o campo está vazio; o que o técnico digita sempre vale.
@@ -65,7 +72,9 @@ export function Diagnostico({ cfg, leituras: c, setLeituras: setC, arExterno, ao
 
   const faltam = OBRIGATORIOS.filter((o) => num(o.k) === undefined).length;
   const arEstimado = !c.tArCondensador && auto.tArCondensador !== undefined;
-  const idsRec = recomendadas(perfil);
+  // Com relato do cliente, as leituras que ajudam a confirmar as causas dele sobem para o topo.
+  const doRelato = relato ? camposDoSintoma(relato, perfil).filter((k) => EXTRAS.some((e) => e.k === k)) : [];
+  const idsRec = [...new Set([...doRelato, ...recomendadas(perfil)])].slice(0, Math.max(6, Math.min(8, doRelato.length)));
   const rec = idsRec.map((k) => EXTRAS.find((e) => e.k === k)!);
   const outras = EXTRAS.filter((e) => !idsRec.includes(e.k));
   const preenchidas = (lista: typeof EXTRAS) => lista.filter((e) => (c[e.k] ?? '') !== '').length;
@@ -113,13 +122,15 @@ export function Diagnostico({ cfg, leituras: c, setLeituras: setC, arExterno, ao
   if (resultadoAberto && resultado) {
     return (
       <>
-        <ResultadoDiagnostico {...resultado} perfilId={perfil.id} cfg={cfg} arEstimado={arEstimado ? arExterno : null} continuo />
+        <ResultadoDiagnostico {...resultado} perfilId={perfil.id} cfg={cfg} arEstimado={arEstimado ? arExterno : null} continuo
+          relato={relato ? { rotulo: relato.rotulo, falhas: falhasDoSintoma(relato, perfil), aoVer: () => setFolhaSintoma(true) } : undefined} />
         <section class="cartao fechar-servico">
           <h2 class="cartao-titulo">Antes de fechar o serviço</h2>
           <p class="nota ajuda">Faltou alguma leitura ou quer conferir de novo? Volte às leituras: tudo que você digitou continua lá.</p>
           <button type="button" class="botao botao-principal" onClick={fecharResultado}>Medir mais</button>
         </section>
         {fimResultado}
+        <FolhaSintoma aberta={folhaSintoma} sintoma={relato} perfil={perfil} aoFechar={() => setFolhaSintoma(false)} />
       </>
     );
   }
@@ -127,6 +138,9 @@ export function Diagnostico({ cfg, leituras: c, setLeituras: setC, arExterno, ao
   return (
     <>
       {topo}
+      <CartaoSintoma atual={relato} aoEscolher={(s) => { setSintoma(s.id); setFolhaSintoma(true); }}
+        aoVer={() => setFolhaSintoma(true)} aoLimpar={() => setSintoma(undefined)} />
+      <FolhaSintoma aberta={folhaSintoma} sintoma={relato} perfil={perfil} aoFechar={() => setFolhaSintoma(false)} />
       <section class="cartao foto-entrada">
         <h2 class="cartao-titulo">Ler do manifold digital</h2>
         <p class="nota ajuda">Tire uma foto do visor, ou escolha na galeria o print da tela do app do manifold, e o app preenche pressões e temperaturas.</p>
@@ -142,7 +156,7 @@ export function Diagnostico({ cfg, leituras: c, setLeituras: setC, arExterno, ao
       {lado('Lado de alta', 'lado-alta', `${OBRIGATORIOS[2].ajuda}; temperatura na ${OBRIGATORIOS[3].ajuda.toLowerCase()}.`, ['pAlta', 'tLiquido'])}
 
       <section class="cartao cartao-lista">
-        <h2 class="cartao-titulo">Leituras que ajudam neste sistema</h2>
+        <h2 class="cartao-titulo">{relato ? 'Leituras que ajudam neste relato' : 'Leituras que ajudam neste sistema'}</h2>
         {rec.map(campoExtra)}
         <Expansivel titulo="Outras leituras" resumo={`${preenchidas(outras)} de ${outras.length}`}>
           {outras.map(campoExtra)}
