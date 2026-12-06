@@ -15,6 +15,14 @@ export interface Novidade {
 
 export const NOVIDADES: readonly Novidade[] = [
   {
+    id: '2026-12-06 17:20',
+    versao: '0.1.55',
+    titulo: 'Cartões do Mais mais arredondados',
+    itens: [
+      'Os cartões Manifold, Consulta técnica, Configurações e App têm cantos mais redondos, iguais aos atalhos do topo.',
+    ],
+  },
+  {
     id: '2026-12-06 17:30',
     versao: '0.1.54',
     titulo: 'Tema Futuro Neon e menu Mais em cartões',

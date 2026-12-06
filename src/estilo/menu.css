@@ -20,7 +20,7 @@
 
 /* O grupo vira um único cartão: cabeçalho clicável e opções sem outro cartão dentro. */
 .menu-secao.menu-grupo {
-  gap: 0; border: 1px solid var(--cor-divisoria); border-radius: 8px;
+  gap: 0; border: 1px solid var(--cor-divisoria); border-radius: var(--raio-cartao);
   background: var(--cor-superficie); overflow: hidden;
 }
 .menu-grupo > .menu-secao-botao {
