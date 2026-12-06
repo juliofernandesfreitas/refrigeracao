@@ -8,6 +8,14 @@ Como ler cada item:
 - **Esforço:** P (pequeno, até 1 arquivo e testes), M (médio, motor ou uma tela) ou G (grande, várias telas ou dados novos).
 - **Fonte:** de onde vem a regra. "Sugestão" = ideia minha, sem fonte técnica; precisa do aval do Júlio pela experiência de campo.
 
+**Combinado com o Júlio (2026-12-06):** primeiro termina a base teórica (6 blocos; o bloco 3 virou a F-002). Só depois disso os lotes da seção F entram no código. Até lá, cada bloco novo acrescenta itens aqui, e os itens já listados podem mudar se a teoria nova pedir.
+
+| Bloco | Ficha | Situação |
+|---|---|---|
+| 1 e 2 | [F-001](fichas/F-001-expansao-vet-orificio.md) e material anterior | Analisados |
+| 3 | [F-002](fichas/F-002-matriz-falhas-gnc-protocolo.md) | Analisado |
+| 4 a 6 | — | Aguardando |
+
 Situação: **Decidida** (Júlio concordou), **Proposta** (aguardando), **Falta teoria** (precisa de material antes).
 
 ## Resumo por prioridade
@@ -211,6 +219,9 @@ Situação: **Decidida** (Júlio concordou), **Proposta** (aguardando), **Falta 
 ---
 
 ## F. Ordem sugerida para aplicar (cada lote = um PR com testes)
+
+Só depois dos 6 blocos da base teórica.
+
 
 1. **Lote 1:** A1, B3, E8 e E4. Pequenos e já corrigem erros de hoje.
 2. **Lote 2:** B1, B2 e E7. Ordem obrigatória, vetos e checklist do ar.
