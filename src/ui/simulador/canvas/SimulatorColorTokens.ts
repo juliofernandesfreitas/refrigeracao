@@ -11,7 +11,7 @@
  * evaporando...) com degradê, para a cor mudar aos poucos ao longo dos passes das serpentinas.
  * Só dados e contas: nenhum desenho aqui.
  */
-import type { ComponenteCircuito, EfeitoVisual } from '../../../core/simulador';
+import type { ComponenteCircuito, EfeitoVisual, EstadoFisicoId } from '../../../core/simulador';
 import type { FaseFluido } from '../../../core/simulador';
 
 export type TemaCanvas = 'escuro' | 'clean';
@@ -82,7 +82,22 @@ export interface SimulatorColorTokens {
   readonly geada: CoresGeada;
   readonly alerta: CoresAlerta;
   readonly sonda: { readonly pino: string; readonly etiqueta: string; readonly texto: string };
-  readonly compressor: { readonly corpo: string; readonly borda: string; readonly texto: string };
+  readonly compressor: {
+    readonly corpo: string;
+    readonly borda: string;
+    readonly texto: string;
+    /** Carcaça em corte transparente (deixa ver o mecanismo por dentro). */
+    readonly carcaca: string;
+    /** Enrolamento de cobre do motor elétrico. */
+    readonly cobre: string;
+    /** Eixo, virabrequim e partes polidas. */
+    readonly eixo: string;
+    /** Correia do compressor aberto (corpo e marcas que andam). */
+    readonly correia: string;
+    readonly correiaMarca: string;
+  };
+  /** Moldura de foco do zoom e destaque do trecho escolhido no sumário. */
+  readonly foco: { readonly cor: string; readonly halo: string; readonly borda: string | null };
 }
 
 const congelar = <T extends object>(o: T): T => Object.freeze(o);
@@ -135,7 +150,11 @@ export const TOKENS_ESCURO: SimulatorColorTokens = congelar({
     textoSeloFria: '#000000',
   }),
   sonda: congelar({ pino: '#E2E8F0', etiqueta: '#E2E8F0', texto: '#0F172A' }),
-  compressor: congelar({ corpo: '#334155', borda: '#94A3B8', texto: '#E7ECF1' }),
+  compressor: congelar({
+    corpo: '#334155', borda: '#94A3B8', texto: '#E7ECF1',
+    carcaca: 'rgba(71, 85, 105, 0.34)', cobre: '#C47A3D', eixo: '#CBD5E1', correia: '#475569', correiaMarca: '#E2E8F0',
+  }),
+  foco: congelar({ cor: '#38BDF8', halo: 'rgba(56, 189, 248, 0.28)', borda: null }),
 });
 
 export const TOKENS_CLEAN: SimulatorColorTokens = congelar({
@@ -186,7 +205,11 @@ export const TOKENS_CLEAN: SimulatorColorTokens = congelar({
     textoSeloFria: '#1E293B',
   }),
   sonda: congelar({ pino: '#1E293B', etiqueta: '#1E293B', texto: '#FFFFFF' }),
-  compressor: congelar({ corpo: '#CBD5E1', borda: '#334155', texto: '#1B2633' }),
+  compressor: congelar({
+    corpo: '#CBD5E1', borda: '#334155', texto: '#1B2633',
+    carcaca: 'rgba(148, 163, 184, 0.28)', cobre: '#B45F2A', eixo: '#475569', correia: '#1E293B', correiaMarca: '#CBD5E1',
+  }),
+  foco: congelar({ cor: '#0369A1', halo: 'rgba(3, 105, 161, 0.20)', borda: '#FFFFFF' }),
 });
 
 export function tokensDoTema(t: TemaCanvas): SimulatorColorTokens {
@@ -355,4 +378,27 @@ export function paletaFluido(t: SimulatorColorTokens): PaletaFluido {
   nucleo[COR.COMPRESSAO] = f.compressao;
   const particula = nucleo.map((c) => misturar(c, '#FFFFFF', t.realceParticula));
   return Object.freeze({ nucleo: Object.freeze(nucleo), particula: Object.freeze(particula) });
+}
+
+// ── Sumário de estados físicos ↔ fases do desenho ───────────────────────────
+
+/** Fase do desenho (código numérico) de cada item do Sumário Visual de Estados Físicos. */
+export const FASE_DO_ESTADO_FISICO: Readonly<Record<EstadoFisicoId, number>> = Object.freeze({
+  vapor_superaquecido_descarga: FASE.VAPOR_ALTA,
+  mistura_condensando: FASE.CONDENSANDO,
+  liquido_subresfriado: FASE.LIQUIDO,
+  mistura_apos_expansao: FASE.EVAPORANDO,
+  vapor_superaquecido_succao: FASE.VAPOR_BAIXA,
+  flash_gas: FASE.FLASH,
+  liquido_na_succao: FASE.LIQUIDO_SUCCAO,
+});
+
+/** Máscara de bits das fases de um estado físico (para destacar o trecho no desenho). */
+export function mascaraDoEstadoFisico(id: EstadoFisicoId): number {
+  return 1 << FASE_DO_ESTADO_FISICO[id];
+}
+
+/** Cor do fluido que o desenho usa para o estado físico (meio do degradê nas misturas). */
+export function corDoEstadoFisico(id: EstadoFisicoId, paleta: PaletaFluido): string {
+  return paleta.nucleo[indiceCorFluido(FASE_DO_ESTADO_FISICO[id], 0.5)];
 }

@@ -30,6 +30,7 @@ export const SUBTELAS = {
   vet: 'Válvula de expansão (VET)',
   barra: 'Barra de atalhos',
   bluetooth: 'Captura Bluetooth do manifold',
+  simulador: 'Simulador frigorífico',
 } as const;
 
 export type Subtela = keyof typeof SUBTELAS;
@@ -131,6 +132,10 @@ export function Mais({ barra, cfg, set, prefs, setPrefs, arExterno, tema, setTem
 
       <SecaoMenu titulo="Manifold" id="mais-manifold">
         <ItemMenu icone="bluetooth" titulo={SUBTELAS.bluetooth} sub="Gravar o que o manifold manda pelo Bluetooth (Elitech LMG-10W)" aoTocar={() => abrir('bluetooth')} />
+      </SecaoMenu>
+
+      <SecaoMenu titulo="Simulador" id="mais-simulador">
+        <ItemMenu icone="circuito" titulo={SUBTELAS.simulador} sub="Laboratório: equipamentos, compressores em corte, expansão e falhas" aoTocar={() => abrir('simulador')} />
       </SecaoMenu>
 
       <SecaoMenu titulo="Consulta" id="mais-consulta">
