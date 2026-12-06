@@ -48,4 +48,4 @@ Testes: `tests/carga-termica-produto.test.ts`, `-internas`, `-fechamento`, `-cat
 
 ## Decisão do Júlio
 
-2026-12-06: autorizou aplicar a especificação do Bloco 5 ("Pode fazer as alterações"). P2, P3 (parte da seleção) e P5 aplicados como propostos; P1, P4 e P6 seguem abertos.
+2026-12-06: autorizou aplicar a especificação do Bloco 5 ("Pode fazer as alterações"). P2, P3 (parte da seleção) e P5 aplicados como propostos; P1, P4 e P6 seguem abertos. As perguntas para responder estão em [pendencias.md](../pendencias.md), itens 4 a 7.
