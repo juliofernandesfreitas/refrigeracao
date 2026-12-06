@@ -5,9 +5,31 @@
 import { fluido as dadosFluido, glide as glideFluido, type Lado } from '../../saturacao';
 import type { UnidadePressao } from '../../unidades';
 import type { Alerta } from '../../diagnostico';
-import { detectarCombinacaoAtipica, type Atipicidade, type CompressorConfig } from './compressor';
+import { detectarCombinacaoAtipica, detectarCombinacaoAtipicaCompressorExpansao, type Atipicidade, type CompressorConfig } from './compressor';
 import { acessoriosExpansao, familiaExpansao, type AcessoriosExpansao, type ExpansionConfig } from './expansao';
 import type { ComponenteCircuito, Destaque, DiagnosticScenario, EfeitoVisual } from './cenario';
+import { circuitPathSampler, PIPE_SEGMENTS, type PipeSegment } from '../physics/CircuitPathSampler';
+
+/* Contrato da seção 2.2 da especificação (nomes iguais aos do documento). */
+
+/** Nível de alerta de cada peça no desenho. */
+export type AlertLevel = 'NORMAL' | 'WARNING' | 'CRITICAL';
+/** Como o fluido corre em cada trecho. */
+export type FlowPattern = 'NORMAL' | 'FLASH_GAS' | 'STARVED' | 'FLOODED' | 'HUNTING';
+/** Onde aparece geada. */
+export type FrostZone = 'EVAP_INLET' | 'EVAP_FULL' | 'SUCTION_LINE' | 'FILTER_DRIER';
+/** Peças e linhas que recebem nível de alerta (inclui linha de líquido e acumulador). */
+export type CircuitComponent = ComponenteCircuito | 'linha_liquido' | 'acumulador_succao';
+
+/** Chaves de exibição escolhidas na tela. */
+export interface OpcoesExibicao {
+  /** Pontos de sonda (SC antes do tanque, ΔT do filtro, SH, descarga). */
+  mostrarSondas?: boolean;
+  /** Acumulador de sucção, separador de óleo e pressostatos. */
+  mostrarAcessoriosComerciais?: boolean;
+  /** Modo "Explicar ao Cliente". */
+  modoCliente?: boolean;
+}
 
 export interface Inflamabilidade {
   readonly classe: string;
@@ -58,6 +80,21 @@ export interface CircuitDiagramState {
   readonly efeitos: readonly EfeitoVisual[];
   readonly leituras: LeiturasCircuito | null;
   readonly alertas: readonly Alerta[];
+
+  // Campos do contrato da seção 2.2 (derivados dos de cima; não mudam o que já existia).
+  readonly showProbes: boolean;
+  readonly showCommercialAccessories: boolean;
+  readonly clientFriendlyMode: boolean;
+  /** Orifício fixo liga o acumulador de sucção sozinho. */
+  readonly acumuladorSuccao: boolean;
+  /** Nível de alerta de cada peça desenhada (NORMAL quando não há destaque). */
+  readonly componentAlerts: Readonly<Partial<Record<CircuitComponent, AlertLevel>>>;
+  readonly pipeFlowStates: Readonly<Record<PipeSegment, FlowPattern>>;
+  readonly frostZones: readonly FrostZone[];
+  /** Texto do aviso de combinação rara (compressor ou compressor × expansão); null quando comum. */
+  readonly atypicalComboWarning: string | null;
+  /** Mesmo objeto de `leituras` (nome da especificação). */
+  readonly liveReadings: LeiturasCircuito | null;
 }
 
 const COMPLETO: readonly ComponenteCircuito[] = [
@@ -102,7 +139,39 @@ export interface PartesEstado {
   regra: string;
   leituras: LeiturasCircuito | null;
   alertas: readonly Alerta[];
+  opcoes?: OpcoesExibicao;
 }
+
+const SEGMENTOS_EVAPORADOR = PIPE_SEGMENTS.filter((x) => x.startsWith('evaporador'));
+
+/** Padrão de fluxo de cada trecho, tirado do perfil térmico do cenário. */
+export function padroesDeFluxo(cenario: DiagnosticScenario): Readonly<Record<PipeSegment, FlowPattern>> {
+  const p = cenario.perfil;
+  const r = Object.fromEntries(PIPE_SEGMENTS.map((x) => [x, 'NORMAL'])) as Record<PipeSegment, FlowPattern>;
+  if (p.flashLinhaLiquido === 'desde_condensador') r.linha_liquido = 'FLASH_GAS';
+  if (p.flashLinhaLiquido !== 'nenhum') r.linha_liquido_apos_filtro = 'FLASH_GAS';
+  const [a, b] = [circuitPathSampler.trecho('evaporador_passe_1').sInicio, circuitPathSampler.trecho('evaporador_passe_3').sFim];
+  for (const seg of SEGMENTOS_EVAPORADOR) {
+    const inicio = (circuitPathSampler.trecho(seg).sInicio - a) / (b - a);
+    if (p.oscilacao) r[seg] = 'HUNTING';
+    else if (p.fimEvaporacao > 1) r[seg] = 'FLOODED';
+    else if (inicio >= p.fimEvaporacao - 1e-9 && p.fimEvaporacao < 0.5) r[seg] = 'STARVED';
+  }
+  if (p.tituloSuccao < 1) { r.succao = 'FLOODED'; r.compressor = 'FLOODED'; }
+  return Object.freeze(r);
+}
+
+/** Zonas de geada a partir dos efeitos do cenário. */
+export function zonasDeGeada(efeitos: readonly EfeitoVisual[]): readonly FrostZone[] {
+  const z: FrostZone[] = [];
+  if (efeitos.includes('geada_entrada_evaporador')) z.push('EVAP_INLET');
+  if (efeitos.includes('liquido_na_succao')) z.push('EVAP_FULL');
+  if (efeitos.includes('geada_succao')) z.push('SUCTION_LINE');
+  if (efeitos.includes('geada_filtro')) z.push('FILTER_DRIER');
+  return Object.freeze(z);
+}
+
+const NIVEL: Readonly<Record<Destaque['nivel'], AlertLevel>> = { critico: 'CRITICAL', atencao: 'WARNING' };
 
 /** Monta o estado imutável; os destaques de peças que não existem no desenho são descartados. */
 export function montarEstadoCircuito(p: PartesEstado): CircuitDiagramState {
@@ -111,6 +180,23 @@ export function montarEstadoCircuito(p: PartesEstado): CircuitDiagramState {
   if (p.fluido.inflamabilidade) alertas.push({ nivel: 'atencao', texto: p.fluido.inflamabilidade.texto });
   const atipico = detectarCombinacaoAtipica(p.compressor);
   if (atipico.atipica) alertas.push({ nivel: 'atencao', texto: `Compressor atípico: ${atipico.motivo}` });
+  const atipicoExp = detectarCombinacaoAtipicaCompressorExpansao(p.compressor, p.expansao.tipo);
+  if (atipicoExp.atipica) alertas.push({ nivel: 'atencao', texto: `Combinação atípica: ${atipicoExp.motivo}` });
+  const avisoAtipico = [atipico.motivo, atipicoExp.motivo].filter((x) => x !== '').join(' ');
+
+  const op = p.opcoes ?? {};
+  const acumulador = p.expansao.tipo === 'orificio_fixo';
+  const destaques = p.cenario.destaques.filter((x) => componentes.includes(x.componente));
+  const alertasPecas: Partial<Record<CircuitComponent, AlertLevel>> = {};
+  for (const c of componentes) alertasPecas[c] = 'NORMAL';
+  alertasPecas.linha_liquido = p.cenario.id === 'FALTA_DE_GAS' ? 'WARNING' : 'NORMAL';
+  if (acumulador) alertasPecas.acumulador_succao = 'NORMAL';
+  for (const d of destaques) {
+    const atual = alertasPecas[d.componente];
+    if (atual !== 'CRITICAL') alertasPecas[d.componente] = NIVEL[d.nivel];
+  }
+  const leituras = p.leituras ? Object.freeze({ ...p.leituras }) : null;
+
   return Object.freeze({
     fluido: p.fluido,
     compressor: p.compressor,
@@ -121,9 +207,18 @@ export function montarEstadoCircuito(p: PartesEstado): CircuitDiagramState {
     cenario: p.cenario,
     semCenario: p.semCenario,
     regra: p.regra,
-    destaques: Object.freeze(p.cenario.destaques.filter((x) => componentes.includes(x.componente))),
+    destaques: Object.freeze(destaques),
     efeitos: p.cenario.efeitos,
-    leituras: p.leituras ? Object.freeze({ ...p.leituras }) : null,
+    leituras,
     alertas: Object.freeze(alertas.map((a) => Object.freeze({ ...a }))),
+    showProbes: op.mostrarSondas ?? false,
+    showCommercialAccessories: op.mostrarAcessoriosComerciais ?? false,
+    clientFriendlyMode: op.modoCliente ?? false,
+    acumuladorSuccao: acumulador,
+    componentAlerts: Object.freeze(alertasPecas),
+    pipeFlowStates: padroesDeFluxo(p.cenario),
+    frostZones: zonasDeGeada(p.cenario.efeitos),
+    atypicalComboWarning: avisoAtipico === '' ? null : avisoAtipico,
+    liveReadings: leituras,
   });
 }
