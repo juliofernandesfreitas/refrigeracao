@@ -1,0 +1,10 @@
+/* Página do HTML offline: só a bancada (fora do app). */
+body{background:#101a1d}
+main{max-width:1040px;margin:auto;padding:20px max(12px,env(safe-area-inset-right)) max(28px,env(safe-area-inset-bottom)) max(12px,env(safe-area-inset-left))}
+.lab-titulo{display:flex;align-items:center;gap:12px;margin:0 0 15px;color:#eef5f2;font:700 clamp(24px,4vw,39px)/1.12 system-ui;letter-spacing:-.045em}
+.lab-titulo:before{content:"";width:6px;height:1em;background:#a5ebc9;border-radius:2px}
+.simulador-cartao,.simulador-montagem{background:#1d292e;border:1px solid #3a4b50;padding:clamp(10px,2vw,20px);border-radius:15px}
+.simulador-montagem{margin-top:8px}
+@media(orientation:landscape) and (max-height:500px){main{padding-top:8px}
+.lab-titulo{font-size:24px}
+.simulador-bancada:has(.bancada-visual){grid-template-columns:minmax(0,1fr) minmax(0,1fr)}}

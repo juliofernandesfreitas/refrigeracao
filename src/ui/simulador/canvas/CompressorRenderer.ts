@@ -737,58 +737,134 @@ export function desenharCompressorFixo(ctx: Ctx2D, r: RecursosCompressor): void 
 
 // ── Desenho a cada quadro (sem alocar) ──────────────────────────────────────
 
+/** Cilindro do alternativo no desenho: razão de pressões, espaço morto (fração do volume deslocado) e expoente. */
+export const RAZAO_PRESSOES_VISUAL = 3.5;
+export const ESPACO_MORTO = 0.07;
+export const EXPOENTE_POLITROPICO = 1.12;
+/** Manivela e biela em fração da altura do mecanismo (as mesmas do desenho). */
+const MANIVELA = 0.12, BIELA = 0.4;
+
+export interface EstadoCilindro {
+  /** Posição do pistão: 1 no ponto morto superior, 0 no inferior. */
+  readonly curso: number;
+  /** Volume do gás (espaço morto + deslocado), em frações do volume deslocado. */
+  readonly volume: number;
+  /** Pressão no cilindro em escala log: 0 = sucção, 1 = descarga. */
+  readonly pressao: number;
+  /** Abertura das palhetas de sucção e de descarga (0 fechada, 1 toda aberta). */
+  readonly succao: number;
+  readonly descarga: number;
+}
+
+const restringir = (x: number, a = 0, b = 1) => Math.min(b, Math.max(a, x));
+
+function cursoPistao(th: number): number {
+  const h = alturaPinoPistao(th, MANIVELA, BIELA);
+  return (h - (BIELA - MANIVELA)) / (2 * MANIVELA);
+}
+
+/**
+ * Ciclo do compressor alternativo no ângulo θ do virabrequim (θ = 0 no ponto morto superior). Função pura.
+ *
+ * Descida (0 a π): o gás do espaço morto reexpande (pressão cai) e só quando chega à de sucção a palheta de
+ * sucção abre; ela fecha no ponto morto inferior. Subida (π a 2π): compressão com as duas fechadas até a
+ * pressão chegar à de descarga, aí abre a palheta de descarga, que fecha no ponto morto superior.
+ * A abertura de cada palheta acompanha a vazão (velocidade do pistão), então nada salta.
+ */
+export function cicloAlternativo(theta: number): EstadoCilindro {
+  const th = ((Number.isFinite(theta) ? theta : 0) % PI2 + PI2) % PI2;
+  const curso = cursoPistao(th);
+  const volume = ESPACO_MORTO + 1 - curso;
+  const r = RAZAO_PRESSOES_VISUAL, n = EXPOENTE_POLITROPICO;
+  const velocidade = Math.abs(cursoPistao(th + 1e-3) - cursoPistao(th - 1e-3)) / 2e-3;
+  const vazao = restringir(velocidade / 0.42);
+  let p: number, succao = 0, descarga = 0;
+  if (th < PI) {
+    const reexpansao = r * Math.pow(ESPACO_MORTO / volume, n);
+    p = Math.max(1, reexpansao);
+    succao = restringir((1 - reexpansao) / 0.3) * vazao;
+  } else {
+    const compressao = Math.pow((1 + ESPACO_MORTO) / volume, n);
+    p = Math.min(r, compressao);
+    descarga = restringir((compressao / r - 1) / 0.2) * vazao;
+  }
+  return { curso, volume, pressao: Math.log(p) / Math.log(r), succao, descarga };
+}
+
+/** Posições fixas (frações da altura) das marcas de gás no cilindro: chegam mais perto quando comprime. */
+const MARCAS_GAS = [0.06, 0.15, 0.24, 0.33, 0.42, 0.51, 0.6, 0.69, 0.78, 0.87, 0.95, 0.28];
+
 function desenharAlternativo(ctx: Ctx2D, r: RecursosCompressor, th: number): void {
   const { plano: p, L, t } = r;
   const M = p.mecanismo, cx = M.x + M.w / 2;
   const cy = p.centroAcionamento.y;
-  const manivela = M.h * 0.12, biela = M.h * 0.4;
+  const manivela = M.h * MANIVELA, biela = M.h * BIELA;
   const pino = cy - alturaPinoPistao(th, manivela, biela);
   const topo = pino - M.h * 0.1;
-  const topoPMS = cy - manivela - biela - M.h * 0.1, topoPMI = cy + manivela - biela - M.h * 0.1;
-  const subindo = Math.sin(th) < 0;
-  const compressao = subindo ? (topoPMI - topo) / (topoPMI - topoPMS) : 0;
-  // Gás no cilindro: aspirado na descida, comprimido na subida
+  const ciclo = cicloAlternativo(th);
+  // Gás no cilindro: cor da sucção que esquenta com a pressão (contínua, sem troca brusca no ponto morto)
   const yPlaca = M.y + M.h * 0.14;
+  const xc = cx - M.w * 0.18, wc = M.w * 0.36, alturaGas = topo - yPlaca;
   ctx.globalAlpha = 0.6;
   ctx.fillStyle = r.corBaixa;
-  ctx.fillRect((cx - M.w * 0.18) * L, yPlaca * L, M.w * 0.36 * L, (topo - yPlaca) * L);
-  ctx.globalAlpha = .82 * compressao;
+  ctx.fillRect(xc * L, yPlaca * L, wc * L, alturaGas * L);
+  ctx.globalAlpha = 0.85 * ciclo.pressao;
   ctx.fillStyle = r.corCompressao;
-  ctx.fillRect((cx - M.w * .18) * L, yPlaca * L, M.w * .36 * L, (topo - yPlaca) * L);
+  ctx.fillRect(xc * L, yPlaca * L, wc * L, alturaGas * L);
   ctx.globalAlpha = 1;
-  // Marcadores de vapor confinados ao volume instantâneo do cilindro.
-  const alturaGas = topo - yPlaca;
-  if (alturaGas > M.h * .025) {
-    ctx.fillStyle = subindo ? r.corCompressao : r.corBaixa;
-    for (let i = 0; i < 12; i++) {
-      const fase = ((th / (2 * PI) + i * .618) % 1 + 1) % 1;
-      const lateral = (i % 4 - 1.5) * .076 + .019 * Math.sin(th + i);
-      circulo(ctx, L, cx + lateral * M.w, yPlaca + alturaGas * (.09 + .82 * (subindo ? 1 - fase : fase)), M.w * .014);
-      ctx.fill();
+  // Marcas do gás presas ao volume: juntam na compressão e se espalham na sucção
+  if (alturaGas > M.h * 0.02) {
+    ctx.beginPath();
+    for (let i = 0; i < MARCAS_GAS.length; i++) {
+      const x = (cx + ((i % 4) - 1.5) * 0.076 * M.w + 0.012 * M.w * Math.sin(th + i)) * L;
+      const y = (yPlaca + alturaGas * MARCAS_GAS[i]) * L, raio = M.w * 0.013 * L;
+      ctx.moveTo(x + raio, y);
+      ctx.arc(x, y, raio, 0, PI2);
     }
+    ctx.globalAlpha = 0.75;
+    ctx.fillStyle = t.bolha;
+    ctx.fill();
+    ctx.globalAlpha = 1;
   }
-  // Válvulas (palhetas da placa): sucção abre na descida, descarga no fim da subida
-  const cursoSuccao = Math.max(0, (Math.sin(th) - .15) / .85);
-  const cursoDescarga = Math.max(0, -Math.sin(th)) * Math.max(0, (Math.cos(th) - .35) / .65);
+  // Gás passando pelas câmaras da placa: desce na sucção, sobe na descarga, só com a palheta aberta
+  const yCam = M.y, hCam = M.h * 0.08;
+  for (let lado = 0; lado < 2; lado++) {
+    const abre = lado === 0 ? ciclo.succao : ciclo.descarga;
+    if (abre < 0.02) continue;
+    const x0 = lado === 0 ? cx - M.w * 0.19 : cx + M.w * 0.02;
+    ctx.beginPath();
+    for (let j = 0; j < 3; j++) {
+      const f = ((th / PI2) * 5 + j / 3) % 1;
+      const y = lado === 0 ? yCam + hCam * f : yCam + hCam * (1 - f);
+      const x = (x0 + M.w * (0.03 + 0.055 * j)) * L, raio = M.w * 0.011 * L;
+      ctx.moveTo(x + raio, y * L);
+      ctx.arc(x, y * L, raio, 0, PI2);
+    }
+    ctx.globalAlpha = abre;
+    ctx.fillStyle = lado === 0 ? t.bolha : r.corAlta;
+    ctx.fill();
+    ctx.globalAlpha = 1;
+  }
+  // Palhetas da placa de válvulas: abrem na medida da vazão (sucção para dentro, descarga para fora)
   ctx.lineCap = 'round';
   ctx.beginPath();
   ctx.moveTo((cx - M.w * 0.16) * L, yPlaca * L);
-  ctx.lineTo((cx - M.w * 0.04) * L, (yPlaca + M.h * .075 * cursoSuccao) * L);
+  ctx.lineTo((cx - M.w * 0.04) * L, (yPlaca + M.h * 0.075 * ciclo.succao) * L);
   ctx.moveTo((cx + M.w * 0.16) * L, (yPlaca - M.h * 0.06) * L);
-  ctx.lineTo((cx + M.w * 0.04) * L, (yPlaca - M.h * .06 - M.h * .09 * cursoDescarga) * L);
+  ctx.lineTo((cx + M.w * 0.04) * L, (yPlaca - M.h * 0.06 - M.h * 0.07 * ciclo.descarga) * L);
   contorno(ctx, L, t.compressor.eixo, 0.003);
   // Pistão com anéis
-  caminhoRetArredondado(ctx, (cx - M.w * 0.18) * L, topo * L, M.w * 0.36 * L, (pino - topo + M.h * 0.06) * L, 0.002 * L);
+  caminhoRetArredondado(ctx, xc * L, topo * L, wc * L, (pino - topo + M.h * 0.06) * L, 0.002 * L);
   ctx.fillStyle = t.compressor.corpo;
   ctx.fill();
   contorno(ctx, L, t.compressor.borda, 0.003);
   ctx.beginPath();
   for (const f of [0.03, 0.06]) {
-    ctx.moveTo((cx - M.w * 0.18) * L, (topo + M.h * f) * L);
-    ctx.lineTo((cx + M.w * 0.18) * L, (topo + M.h * f) * L);
+    ctx.moveTo(xc * L, (topo + M.h * f) * L);
+    ctx.lineTo((xc + wc) * L, (topo + M.h * f) * L);
   }
   contorno(ctx, L, t.compressor.borda, 0.0015);
-  // Manivela com contrapeso e biela
+  // Manivela com contrapeso
   const mx = cx + manivela * Math.sin(th), my = cy - manivela * Math.cos(th);
   ctx.beginPath();
   ctx.moveTo(cx * L, cy * L);
@@ -800,10 +876,31 @@ function desenharAlternativo(ctx: Ctx2D, r: RecursosCompressor, th: number): voi
   ctx.moveTo(cx * L, cy * L);
   ctx.lineTo(mx * L, my * L);
   contorno(ctx, L, t.compressor.eixo, 0.006);
+  // Biela: haste afinando do olhal grande (moente) ao olhal pequeno (pino do pistão)
+  const dx = cx - mx, dy = pino - my, d = Math.hypot(dx, dy) || 1, ux = -dy / d, uy = dx / d;
+  const larguraGrande = M.w * 0.05, larguraPequena = M.w * 0.03;
   ctx.beginPath();
-  ctx.moveTo(mx * L, my * L);
-  ctx.lineTo(cx * L, pino * L);
-  contorno(ctx, L, t.compressor.eixo, 0.0045);
+  ctx.moveTo((mx + ux * larguraGrande) * L, (my + uy * larguraGrande) * L);
+  ctx.lineTo((cx + ux * larguraPequena) * L, (pino + uy * larguraPequena) * L);
+  ctx.lineTo((cx - ux * larguraPequena) * L, (pino - uy * larguraPequena) * L);
+  ctx.lineTo((mx - ux * larguraGrande) * L, (my - uy * larguraGrande) * L);
+  ctx.closePath();
+  ctx.fillStyle = t.compressor.eixo;
+  ctx.fill();
+  ctx.beginPath();
+  ctx.moveTo((mx + M.w * 0.065) * L, my * L);
+  ctx.arc(mx * L, my * L, M.w * 0.065 * L, 0, PI2);
+  ctx.moveTo((cx + M.w * 0.04) * L, pino * L);
+  ctx.arc(cx * L, pino * L, M.w * 0.04 * L, 0, PI2);
+  ctx.fill();
+  contorno(ctx, L, t.compressor.borda, 0.0015);
+  ctx.beginPath();
+  ctx.moveTo((mx + M.w * 0.025) * L, my * L);
+  ctx.arc(mx * L, my * L, M.w * 0.025 * L, 0, PI2);
+  ctx.moveTo((cx + M.w * 0.016) * L, pino * L);
+  ctx.arc(cx * L, pino * L, M.w * 0.016 * L, 0, PI2);
+  ctx.fillStyle = t.compressor.borda;
+  ctx.fill();
   circulo(ctx, L, cx, cy, M.h * 0.04);
   ctx.fillStyle = t.compressor.eixo;
   ctx.fill();
@@ -996,7 +1093,7 @@ function desenharRotorMotor(ctx: Ctx2D, r: RecursosCompressor, th: number): void
   // Barras do rotor em gaiola passando pela frente (dá a ideia do giro)
   const cx = m.x + m.w / 2, raio = m.w * 0.17, y0 = m.y + m.h * 0.1, h = m.h * 0.8;
   for (let k = 0; k < 6; k++) {
-    const a = th * 2 + (k * PI) / 3;
+    const a = th + (k * PI) / 3; // mesmo eixo do virabrequim
     const c = Math.cos(a);
     if (c <= 0.05) continue;
     ctx.fillStyle = t.compressor.cobre;

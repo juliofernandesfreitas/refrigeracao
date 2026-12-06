@@ -176,38 +176,45 @@ export function desenharVentilador(ctx: Ctx2D, L: number, v: PlanoVentilador, t:
   ctx.lineWidth = 0.007 * L;
   ctx.strokeStyle = t.ventiladorAro;
   ctx.stroke();
-  // Pás
-  ctx.fillStyle = t.ventiladorPa;
-  const passo = (Math.PI * 2) / v.pas;
+  // Pás: perfil curvo, todas num caminho só (os pontos são girados aqui, sem save/rotate por pá)
+  const passo = (Math.PI * 2) / v.pas, s = v.sentido;
+  let co = 1, si = 0;
+  const px = (u: number, w: number) => cx + (u * co - w * si) * r;
+  const py = (u: number, w: number) => cy + (u * si + w * co) * r;
+  ctx.beginPath();
   for (let i = 0; i < v.pas; i++) {
     const a = angulo + i * passo;
-    // Perfil curvo da pá e nervura estampada giram juntos com o cubo.
-    ctx.save();
-    ctx.translate(cx, cy);
-    ctx.rotate(a);
-    const s = v.sentido;
-    ctx.beginPath();
-    ctx.moveTo(r * .12, -s * r * .07);
-    ctx.bezierCurveTo(r * .4, -s * r * .24, r * .83, -s * r * .18, r * .99, s * r * .02);
-    ctx.quadraticCurveTo(r * .94, s * r * .34, r * .73, s * r * .43);
-    ctx.quadraticCurveTo(r * .37, s * r * .17, r * .12, s * r * .08);
+    co = Math.cos(a); si = Math.sin(a);
+    ctx.moveTo(px(0.12, -s * 0.07), py(0.12, -s * 0.07));
+    ctx.bezierCurveTo(px(0.4, -s * 0.24), py(0.4, -s * 0.24), px(0.83, -s * 0.18), py(0.83, -s * 0.18), px(0.99, s * 0.02), py(0.99, s * 0.02));
+    ctx.quadraticCurveTo(px(0.94, s * 0.34), py(0.94, s * 0.34), px(0.73, s * 0.43), py(0.73, s * 0.43));
+    ctx.quadraticCurveTo(px(0.37, s * 0.17), py(0.37, s * 0.17), px(0.12, s * 0.08), py(0.12, s * 0.08));
     ctx.closePath();
-    ctx.fillStyle = t.ventiladorPa;
-    ctx.fill();
-    // A face curva reflete uma luz fixa conforme muda a orientação da pá.
-    ctx.globalAlpha = .16 + .12 * Math.cos(a + .7);
-    ctx.fillStyle = '#f1f6f7';
+  }
+  ctx.fillStyle = t.ventiladorPa;
+  ctx.fill();
+  // A face curva de cada pá reflete uma luz fixa conforme muda a orientação (por isso uma por vez)
+  ctx.fillStyle = '#f1f6f7';
+  for (let i = 0; i < v.pas; i++) {
+    const a = angulo + i * passo;
+    co = Math.cos(a); si = Math.sin(a);
+    ctx.globalAlpha = 0.16 + 0.12 * Math.cos(a + 0.7);
     ctx.beginPath();
-    ctx.moveTo(r * .2, 0);
-    ctx.quadraticCurveTo(r * .64, -s * r * .2, r * .96, s * r * .02);
-    ctx.quadraticCurveTo(r * .64, -s * r * .06, r * .2, 0);
-    ctx.fill();
-    ctx.restore();
-    ctx.beginPath();
-    ctx.ellipse(cx + Math.cos(a) * r * 0.52, cy + Math.sin(a) * r * 0.52, r * 0.33, r * 0.025, a + 0.18 * v.sentido, 0, Math.PI * 2);
-    ctx.fillStyle = t.ventiladorCubo;
+    ctx.moveTo(px(0.2, 0), py(0.2, 0));
+    ctx.quadraticCurveTo(px(0.64, -s * 0.2), py(0.64, -s * 0.2), px(0.96, s * 0.02), py(0.96, s * 0.02));
+    ctx.quadraticCurveTo(px(0.64, -s * 0.06), py(0.64, -s * 0.06), px(0.2, 0), py(0.2, 0));
     ctx.fill();
   }
+  ctx.globalAlpha = 1;
+  // Nervuras estampadas
+  ctx.beginPath();
+  for (let i = 0; i < v.pas; i++) {
+    const a = angulo + i * passo, ex = cx + Math.cos(a) * r * 0.52, ey = cy + Math.sin(a) * r * 0.52, rot = a + 0.18 * s;
+    ctx.moveTo(ex + Math.cos(rot) * r * 0.33, ey + Math.sin(rot) * r * 0.33);
+    ctx.ellipse(ex, ey, r * 0.33, r * 0.025, rot, 0, Math.PI * 2);
+  }
+  ctx.fillStyle = t.ventiladorCubo;
+  ctx.fill();
   // Cubo
   ctx.beginPath();
   ctx.arc(cx, cy, r * 0.17, 0, Math.PI * 2);

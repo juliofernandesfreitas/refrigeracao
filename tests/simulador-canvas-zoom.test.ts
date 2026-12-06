@@ -180,12 +180,12 @@ describe('motor do canvas com zoom', () => {
     expect(motor.alvoEm(m.x + m.w / 2, m.y + m.h / 2)).toBe('compressor');
   });
 
-  it('sem zoom: 2 imagens das camadas normais, sem setTransform', () => {
+  it('sem zoom: a base e os 2 remendos (tubos e peças por cima de cada ventilador), sem setTransform', () => {
     const { motor, imagens } = montar();
     const t = quadro(motor);
-    expect(imagensDesenhadas(t)).toEqual([0, 1]);
+    expect(imagensDesenhadas(t)).toEqual([2, 0, 1, 0, 1]);
     expect(t.contar('setTransform')).toBe(0);
-    expect(imagens).toHaveLength(2);
+    expect(imagens).toHaveLength(3);
   });
 
   it('zoom sem animação: vai direto, desenha ampliado e nítido (camadas repintadas uma vez só)', () => {
@@ -195,32 +195,50 @@ describe('motor do canvas com zoom', () => {
     expect(comZoom(motor.vista)).toBe(true);
     const t = quadro(motor);
     expect(t.contar('setTransform')).toBeGreaterThan(0);
-    expect(t.contar('drawImage')).toBe(2);
-    expect(imagensDesenhadas(t)).toEqual([2, 3]); // camadas ampliadas
+    expect(imagensDesenhadas(t)[0]).toBe(5); // base ampliada
+    // Só a base ampliada: os remendos dos ventiladores ficam fora da tela com o zoom no compressor
+    expect(imagensDesenhadas(t)).toEqual([5]);
     expect(motor.pinturasAmpliadas).toBe(1);
-    expect(imagens).toHaveLength(4);
+    expect(imagens).toHaveLength(6);
     for (let k = 0; k < 20; k++) quadro(motor);
     expect(motor.pinturasAmpliadas).toBe(1);
-    expect(motor.camadasCriadas).toBe(4);
-    expect(t.contar('ellipse')).toBe(10);
+    expect(motor.camadasCriadas).toBe(6);
+  });
+
+  it('zoom nítido no evaporador: o remendo do ventilador copia só o pedaço das camadas ampliadas que cai nele', () => {
+    const { motor } = montar();
+    motor.semAnimacao = true;
+    motor.focarCaixa(motor.caixaDoAlvo('evaporador')!);
+    const t = quadro(motor);
+    expect(imagensDesenhadas(t)).toEqual([5, 3, 4]);
+    for (const c of t.chamadas.filter((c) => c.m === 'drawImage').slice(1)) {
+      const [, sx, sy, sw, sh, dx, dy, dw, dh] = c.a as number[];
+      expect([sx, sy]).toEqual([dx, dy]);
+      expect([sw, sh]).toEqual([dw, dh]);
+      expect(sx).toBeGreaterThanOrEqual(0);
+      expect(sy).toBeGreaterThanOrEqual(0);
+      expect(sx + sw).toBeLessThanOrEqual(600);
+      expect(sy + sh).toBeLessThanOrEqual(600);
+      expect(sw * sh).toBeLessThan(600 * 600 * 0.6);
+    }
   });
 
   it('zoom animado: estica as camadas enquanto anda e repinta nítido só quando para', () => {
     const { motor } = montar();
     motor.focarCaixa(motor.caixaDoAlvo('filtro_secador')!);
     const t0 = quadro(motor);
-    expect(imagensDesenhadas(t0)).toEqual([0, 1]);
+    expect(imagensDesenhadas(t0)[0]).toBe(2);
     expect(motor.pinturasAmpliadas).toBe(0);
     let k = 0;
     while (motor.pinturasAmpliadas === 0 && k < 200) { quadro(motor); k++; }
     expect(motor.pinturasAmpliadas).toBe(1);
     expect(k).toBeGreaterThan(Math.round(ESPERA_NITIDO * 60));
-    expect(imagensDesenhadas(quadro(motor))).toEqual([2, 3]);
+    expect(imagensDesenhadas(quadro(motor))[0]).toBe(5);
     // Volta ao 100%: as camadas normais de novo
     motor.voltarAo100();
     for (let i = 0; i < 120; i++) quadro(motor);
     expect(comZoom(motor.vista)).toBe(false);
-    expect(imagensDesenhadas(quadro(motor))).toEqual([0, 1]);
+    expect(imagensDesenhadas(quadro(motor))).toEqual([2, 0, 1, 0, 1]);
   });
 
   it('com o dedo na tela (pinça ou arrasto) não repinta nítido no meio do gesto', () => {
@@ -281,6 +299,6 @@ describe('motor do canvas com zoom', () => {
     const t = quadro(motor);
     expect(fab[1].textos()).toEqual(expect.arrayContaining(['Compressor', 'Alternativo · aberto', 'motor elétrico']));
     expect(t.textos()).toContain('LÍQUIDO!');
-    expect(t.contar('drawImage')).toBe(2);
+    expect(t.contar('drawImage')).toBe(5);
   });
 });

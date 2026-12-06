@@ -493,26 +493,31 @@ function desenharExpansao(ctx: Ctx2D, L: number, e: PlanoExpansao, t: SimulatorC
     ctx.lineWidth = LARGURA.contorno * L;
     ctx.strokeStyle = t.pecaBorda;
     ctx.stroke();
-    ctx.beginPath();
-    ctx.moveTo((c.x + c.w * 0.62) * L, (c.y + 0.006) * L);
-    ctx.lineTo((c.x + c.w * 0.62) * L, (c.y + c.h - 0.006) * L);
-    ctx.lineWidth = Math.max(1, 0.003 * L);
-    ctx.stroke();
+    // O diafragma, a haste e a agulha se mexem: desenharVETMovel, a cada quadro.
+    if (e.corpo) {
+      // Passagem da haste pela parede entre a cabeça e o corpo e a sede do orifício
+      const y = G.yExpansao, s = SEDE_VET_X;
+      ctx.fillStyle = t.fundo;
+      ctx.fillRect((c.x + c.w - 0.002) * L, (y - 0.0025) * L, (s - c.x - c.w + 0.002) * L, 0.005 * L);
+      ctx.fillStyle = t.pecaBorda;
+      ctx.fillRect((s - 0.0015) * L, (y - 0.009) * L, 0.003 * L, 0.0055 * L);
+      ctx.fillRect((s - 0.0015) * L, (y + 0.0035) * L, 0.003 * L, 0.0055 * L);
+    }
   }
   if (e.cartucho && e.corpo) {
-    // Cartucho do orifício intercambiável com o número gravado
-    const k = retCentro(XL, G.yExpansao, 0.03, 0.022);
+    // Cartucho do orifício intercambiável com o número gravado (à direita da sede, onde a agulha não chega)
+    const k = CARTUCHO_VET;
     caminhoRet(ctx, L, k, 0.004);
     ctx.fillStyle = t.fundo;
     ctx.fill();
     ctx.lineWidth = Math.max(1, 0.0025 * L);
     ctx.strokeStyle = t.pecaBorda;
     ctx.stroke();
-    ctx.font = fonte(L, 0.62, 800);
+    ctx.font = fonte(L, 0.58, 800);
     ctx.textAlign = 'center';
     ctx.textBaseline = 'middle';
     ctx.fillStyle = t.texto;
-    ctx.fillText(e.cartucho, XL * L, (G.yExpansao + 0.001) * L);
+    ctx.fillText(e.cartucho, (k.x + k.w / 2) * L, (G.yExpansao + 0.001) * L);
   }
   if (e.equalizacao === EqualizationType.INTERNAL && e.corpo) {
     // Equalização interna: passagem pelo próprio corpo, da saída até o diafragma
@@ -644,6 +649,130 @@ export function desenharSondas(ctx: Ctx2D, L: number, p: PlanoLinha, t: Simulato
     ctx.fillText(s.texto, ex, ey + 0.001 * L);
     ctx.restore();
   }
+}
+
+// ── VET em movimento ────────────────────────────────────────────────────────
+
+/** Sede do orifício da VET (x), logo depois da parede do corpo, e o cartucho à direita dela. */
+export const SEDE_VET_X = XL - 0.0165;
+export const CARTUCHO_VET = retCentro(XL + 0.0065, G.yExpansao, 0.024, 0.02);
+/** Folga máxima entre a agulha e a sede (VET toda aberta) e curso do centro do diafragma. */
+export const FOLGA_MAX_VET = 0.0055;
+
+export interface PosicaoVET {
+  /** x do centro do diafragma (arqueado para o lado do corpo quando abre). */
+  readonly diafragma: number;
+  /** x da ponta da agulha (do lado de baixo da sede: afastar = abrir). */
+  readonly agulha: number;
+  /** Folga entre a agulha e a sede (fração do lado). */
+  readonly folga: number;
+}
+
+/**
+ * Onde ficam o diafragma e a agulha para a abertura (0 a 1). A pressão do bulbo empurra o diafragma, a haste
+ * empurra a agulha para longe da sede (abre) contra a mola; tudo anda junto, na mesma distância.
+ */
+export function posicaoVET(cabeca: Retangulo, abertura: number): PosicaoVET {
+  const a = Math.min(1, Math.max(0, Number.isFinite(abertura) ? abertura : 0));
+  const folga = 0.0004 + (FOLGA_MAX_VET - 0.0004) * a;
+  const repouso = cabeca.x + cabeca.w * 0.6;
+  return Object.freeze({ diafragma: repouso + folga, agulha: SEDE_VET_X + folga, folga });
+}
+
+/**
+ * Partes móveis da VET, a cada quadro: câmara do bulbo (cor da temperatura que o bulbo sente), diafragma
+ * arqueando, haste, agulha afastando da sede, mola, jato pela folga, bulbo e a barrinha da abertura.
+ * Não aloca nada.
+ */
+export function desenharVETMovel(ctx: Ctx2D, L: number, e: PlanoExpansao, t: SimulatorColorTokens, paleta: PaletaFluido,
+  abertura: number): void {
+  const c = e.cabeca, corpo = e.corpo;
+  if (!c || !corpo) return;
+  const y = G.yExpansao, pos = posicaoVET(c, abertura), a = Math.min(1, Math.max(0, abertura));
+  const meia = c.h / 2 - 0.0045, xd = pos.diafragma, repouso = c.x + c.w * 0.6;
+  const frio = paleta.nucleo[COR.VAPOR_BAIXA], quente = paleta.nucleo[COR.VAPOR_ALTA];
+  ctx.save();
+  // Câmara do bulbo (entre a cúpula e o diafragma): fria com a sucção fria, quente com SH alto
+  ctx.beginPath();
+  ctx.moveTo(xd * L, (y - meia) * L);
+  ctx.arc((c.x + c.w * 0.5) * L, y * L, meia * L, -Math.PI / 2, Math.PI / 2, true);
+  ctx.lineTo(xd * L, (y + meia) * L);
+  ctx.quadraticCurveTo((2 * xd - repouso) * L, y * L, xd * L, (y - meia) * L);
+  ctx.globalAlpha = 0.55;
+  ctx.fillStyle = frio;
+  ctx.fill();
+  ctx.globalAlpha = 0.65 * a;
+  ctx.fillStyle = quente;
+  ctx.fill();
+  ctx.globalAlpha = 1;
+  // Diafragma (membrana presa nas bordas, arqueada no meio)
+  ctx.beginPath();
+  ctx.moveTo(repouso * L, (y - meia) * L);
+  ctx.quadraticCurveTo((2 * xd - repouso) * L, y * L, repouso * L, (y + meia) * L);
+  ctx.lineCap = 'round';
+  ctx.lineWidth = Math.max(1.5, 0.0034 * L);
+  ctx.strokeStyle = t.pecaBorda;
+  ctx.stroke();
+  ctx.lineWidth = Math.max(1, 0.0014 * L);
+  ctx.strokeStyle = t.pecaBrilho;
+  ctx.stroke();
+  // Prato e haste até a agulha
+  ctx.fillStyle = t.compressor.eixo;
+  ctx.fillRect((xd - 0.0005) * L, (y - 0.006) * L, 0.0025 * L, 0.012 * L);
+  ctx.beginPath();
+  ctx.moveTo((xd + 0.002) * L, y * L);
+  ctx.lineTo((pos.agulha + 0.0005) * L, y * L);
+  ctx.lineWidth = Math.max(1, 0.0022 * L);
+  ctx.strokeStyle = t.compressor.eixo;
+  ctx.stroke();
+  // Jato pela folga entre a agulha e a sede: mais forte quanto mais aberta
+  const xs = SEDE_VET_X;
+  ctx.globalAlpha = 0.35 + 0.65 * a;
+  ctx.fillStyle = paleta.nucleo[COR.EVAPORANDO_0 + 3];
+  ctx.fillRect(xs * L, (y - 0.0035) * L, pos.folga * L, 0.007 * L);
+  ctx.globalAlpha = 1;
+  // Agulha (cone apontando para a sede)
+  const base = pos.agulha + 0.0055;
+  ctx.beginPath();
+  ctx.moveTo(pos.agulha * L, y * L);
+  ctx.lineTo(base * L, (y - 0.0045) * L);
+  ctx.lineTo(base * L, (y + 0.0045) * L);
+  ctx.closePath();
+  ctx.fillStyle = t.compressor.eixo;
+  ctx.fill();
+  ctx.lineWidth = Math.max(1, 0.0012 * L);
+  ctx.strokeStyle = t.pecaBorda;
+  ctx.stroke();
+  // Mola da agulha até o cartucho: comprime quando a válvula abre
+  const x1 = CARTUCHO_VET.x, passos = 6;
+  ctx.beginPath();
+  ctx.moveTo(base * L, y * L);
+  for (let k = 1; k <= passos; k++) {
+    const x = base + ((x1 - base) * k) / passos;
+    ctx.lineTo(x * L, (y + (k < passos ? (k % 2 === 0 ? -1 : 1) * 0.0035 : 0)) * L);
+  }
+  ctx.lineWidth = Math.max(1, 0.0012 * L);
+  ctx.strokeStyle = t.compressor.cobre;
+  ctx.stroke();
+  // Bulbo: a mesma temperatura que chega à câmara (o capilar liga os dois)
+  if (e.bulbo) {
+    const b = e.bulbo, m = 0.0022;
+    caminhoRet(ctx, L, ret(b.x + m, b.y + m, b.w - 2 * m, b.h - 2 * m), 0.005);
+    ctx.globalAlpha = 0.5;
+    ctx.fillStyle = frio;
+    ctx.fill();
+    ctx.globalAlpha = 0.6 * a;
+    ctx.fillStyle = quente;
+    ctx.fill();
+    ctx.globalAlpha = 1;
+  }
+  // Barrinha da abertura em cima da cabeça
+  const bx = c.x, by = c.y - 0.0105, bw = c.w, bh = 0.0045;
+  ctx.fillStyle = t.pecaBorda;
+  ctx.fillRect(bx * L, by * L, bw * L, bh * L);
+  ctx.fillStyle = t.sinalEletrico;
+  ctx.fillRect(bx * L, by * L, bw * a * L, bh * L);
+  ctx.restore();
 }
 
 /**
