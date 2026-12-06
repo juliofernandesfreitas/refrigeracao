@@ -15,7 +15,7 @@ export interface Novidade {
 
 export const NOVIDADES: readonly Novidade[] = [
   {
-    id: '2026-12-06 17:20',
+    id: '2026-12-06 17:40',
     versao: '0.1.55',
     titulo: 'Cartões do Mais mais arredondados',
     itens: [
