@@ -18,6 +18,7 @@ Não precisa organizar nada. Eu leio, resumo numa ficha, comparo com o que o app
 
 | Arquivo | O que tem |
 |---|---|
+| [propostas-diagnostico.md](propostas-diagnostico.md) | Tudo o que está sugerido para mudar no diagnóstico, com o porquê, a prioridade e a ordem de aplicação |
 | [regras-em-uso.md](regras-em-uso.md) | Todo número e fórmula que o app usa hoje, com a fonte e onde está no código |
 | [fontes.md](fontes.md) | Lista das referências (normas, apostilas, fabricantes) |
 | [pendencias.md](pendencias.md) | Pontos a confirmar e teoria que ainda falta para as próximas etapas |

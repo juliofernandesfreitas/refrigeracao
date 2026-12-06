@@ -321,4 +321,5 @@ As duas dão P sucção baixa. Pouco ar no evaporador: SA = ou ↓ e ΔT do ar �
 
 ## Decisão do Júlio
 
-(pendente)
+- 2026-12-06: D4 e D5 (pressão de alta na restrição e na VET fechada) passam a não contar. Aplicação no código adiada. Lista completa das propostas em [propostas-diagnostico.md](../propostas-diagnostico.md).
+- Demais itens: pendentes.
