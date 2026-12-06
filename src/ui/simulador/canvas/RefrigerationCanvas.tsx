@@ -6,24 +6,29 @@
  *   2. carcaças translúcidas, aletas, paredes dos tubos e, sem hunting, o fluido colorido   (cache)
  *   3. fluido colorido, só quando a frente de evaporação oscila (hunting)            (a cada quadro)
  *   4. partículas andando pelo trajeto do CircuitPathSampler                        (a cada quadro)
- *   5. geada, peças da linha, compressor (espaço reservado), rótulos e sondas         (cache)
- *   6. bolhas no visor e alertas tracejados animados                                (a cada quadro)
+ *   5. geada, peças da linha, compressor em corte (partes fixas), rótulos e sondas    (cache)
+ *   6. mecanismo do compressor, correia, espuma e calor (CompressorRenderer)         (a cada quadro)
+ *   7. bolhas no visor, trecho destacado pelo sumário, alertas e moldura de foco      (a cada quadro)
  *
  * As camadas em cache só são refeitas quando muda o tamanho, o tema ou o circuito (o mesmo papel do
  * drawWithCache). O quadro não aloca memória: o trajeto foi amostrado uma vez em Float32Array e as
  * partículas são um Float32Array de posições s ∈ [0, 1).
  *
- * O compressor é só um espaço reservado limpo: o desenho detalhado vem na Etapa 4.
+ * Zoom suave (ZoomSuave): tocar numa peça, ou escolhê-la no sumário ou nos menus, aproxima com moldura de
+ * foco. Arrasto só com zoom (sem zoom o dedo rola a tela), pinça para aproximar e botão fixo 100%.
+ * Enquanto o zoom anda, as camadas em cache são esticadas; quando a vista para, elas são repintadas
+ * ampliadas, para o desenho ficar nítido.
  */
+import type { ComponentChildren } from 'preact';
 import { useEffect, useLayoutEffect, useMemo, useRef, useState } from 'preact/hooks';
 import {
   DIAGNOSTIC_SCENARIOS, EQUIPMENT_PRESETS, GEOMETRIA, PIPE_SEGMENTS, circuitPathSampler, estadoDoCenario,
   type AcessoriosComerciais, type CircuitDiagramState, type CircuitPathSampler, type ComponenteCircuito,
-  type DiagnosticScenario, type DiagnosticScenarioId, type PresetId,
+  type DiagnosticScenario, type DiagnosticScenarioId, type EstadoFisicoId, type PresetId,
 } from '../../../core/simulador';
 import {
-  LARGURA, caminhoRet, caminhoRetArredondado, expandir, fonte, ret, retCentro, textoComHalo,
-  type Ctx2D, type Retangulo,
+  LARGURA, caminhoRetArredondado, expandir, fonte, ret,
+  type Ctx2D, type Ponto, type Retangulo,
 } from './desenho';
 import {
   CASCOS, desenharCasco, desenharGeadaDoCircuito, desenharMarcaParado, desenharRotuloTrocador,
@@ -35,9 +40,20 @@ import {
   type IdPeca, type PlanoLinha,
 } from './LineComponentsRenderer';
 import {
-  FASE, codigoFase, corDoAlerta, indiceCorFluido, paletaFluido, temaCanvasDoDocumento, textoDoSelo, tokensDoTema,
-  zonaTermica, type PaletaFluido, type SimulatorColorTokens, type TemaCanvas,
+  CAIXA_COMPRESSOR, desenharCompressorFixo, desenharCompressorMovel, nomeDoCompressor, planoCompressor, prepararCompressor,
+  type PlanoCompressor, type RecursosCompressor,
+} from './CompressorRenderer';
+import {
+  ESCALA_MAX, alvoNoPonto, aproximarVista, arrastarVista, caixaDoAlvo, comZoom, copiarVista, distanciaVista,
+  limitarVista, origemX, origemY, rotuloEscala, telaParaNormal, vistaInicial, vistaParaCaixa, zoomNoPonto,
+  type AlvoToque, type Vista,
+} from './ZoomSuave';
+import {
+  FASE, codigoFase, corDoAlerta, indiceCorFluido, mascaraDoEstadoFisico, paletaFluido, temaCanvasDoDocumento,
+  textoDoSelo, tokensDoTema, zonaTermica, type PaletaFluido, type SimulatorColorTokens, type TemaCanvas,
 } from './SimulatorColorTokens';
+
+export { CAIXA_COMPRESSOR };
 
 // ── Tabela do trajeto (amostrada uma vez) ───────────────────────────────────
 
@@ -138,42 +154,6 @@ export function avancarParticulas(p: Float32Array, dtS: number, tab: TabelaTraje
     s -= Math.floor(s);
     p[i] = s;
   }
-}
-
-// ── Peças fixas do motor ────────────────────────────────────────────────────
-
-/** Espaço reservado do compressor (Etapa 4 troca pelo desenho de cada princípio e construção). */
-export const CAIXA_COMPRESSOR = retCentro(GEOMETRIA.xDireita, (GEOMETRIA.yCompressor[0] + GEOMETRIA.yCompressor[1]) / 2, 0.11, 0.14);
-
-export function desenharCompressorPlaceholder(ctx: Ctx2D, L: number, t: SimulatorColorTokens): void {
-  const c = CAIXA_COMPRESSOR;
-  // Base com pés
-  ctx.fillStyle = t.compressor.borda;
-  ctx.fillRect((c.x - 0.008) * L, (c.y + c.h - 0.006) * L, (c.w + 0.016) * L, 0.01 * L);
-  // Carcaça em domo
-  caminhoRetArredondado(ctx, c.x * L, c.y * L, c.w * L, (c.h - 0.004) * L, c.w * 0.42 * L);
-  ctx.fillStyle = t.compressor.corpo;
-  ctx.fill();
-  ctx.lineWidth = LARGURA.contorno * L;
-  ctx.strokeStyle = t.compressor.borda;
-  ctx.stroke();
-  // Costura da tampa e brilho
-  ctx.beginPath();
-  ctx.moveTo(c.x * L, (c.y + c.h * 0.34) * L);
-  ctx.lineTo((c.x + c.w) * L, (c.y + c.h * 0.34) * L);
-  ctx.lineWidth = Math.max(1, 0.003 * L);
-  ctx.stroke();
-  ctx.beginPath();
-  ctx.moveTo((c.x + c.w * 0.24) * L, (c.y + c.h * 0.16) * L);
-  ctx.lineTo((c.x + c.w * 0.24) * L, (c.y + c.h * 0.8) * L);
-  ctx.lineCap = 'round';
-  ctx.lineWidth = c.w * 0.12 * L;
-  ctx.strokeStyle = t.pecaBrilho;
-  ctx.stroke();
-  ctx.font = fonte(L, 0.88, 700);
-  ctx.textAlign = 'right';
-  ctx.textBaseline = 'middle';
-  textoComHalo(ctx, 'Compressor', (c.x - 0.03) * L, (c.y + c.h / 2) * L, t.texto, t.fundo, L);
 }
 
 /** Paredes de cobre das linhas (fora dos trocadores e do compressor), seguindo a tabela do trajeto. */
@@ -294,6 +274,50 @@ export function montarAlertas(estado: CircuitDiagramState, linha: PlanoLinha, t:
   return Object.freeze(saida);
 }
 
+
+// ── Alvos de toque e zoom ───────────────────────────────────────────────────
+
+/** Peças e trechos que podem ser tocados ou escolhidos nos menus (além das peças da linha). */
+export type IdAlvo =
+  | ComponenteCircuito | IdPeca | 'linha_liquido' | 'bulbo' | 'sensor_s2'
+  | 'sonda_SC' | 'sonda_SH' | 'sonda_DT' | 'sonda_PA' | 'sonda_PB';
+
+/** Peça (moldura de foco) ou trecho do circuito com um estado físico (destaque do trecho). */
+export type FocoCanvas = { readonly tipo: 'peca'; readonly id: string } | { readonly tipo: 'estado'; readonly id: EstadoFisicoId };
+
+/** Tudo o que o dedo pode tocar no desenho. A menor caixa sob o dedo vence (peça pequena dentro de linha). */
+export function montarAlvos(linha: PlanoLinha, comp: PlanoCompressor): readonly AlvoToque[] {
+  const a: AlvoToque[] = [];
+  const add = (id: IdAlvo, caixa: Retangulo) => a.push(Object.freeze({ id, caixa }));
+  add('compressor', comp.caixaTotal);
+  add('condensador', CASCOS.condensador);
+  add('evaporador', CASCOS.evaporador);
+  for (const p of linha.pecas) add(p.id, p.caixa);
+  if (linha.expansao.bulbo) add('bulbo', expandir(linha.expansao.bulbo, 0.006));
+  if (linha.expansao.sensorS2) add('sensor_s2', expandir(linha.expansao.sensorS2, 0.006));
+  for (const c of ['linha_descarga', 'linha_succao'] as const) for (const k of caixasDoComponente(c, linha)) add(c, k);
+  const G = GEOMETRIA;
+  add('linha_liquido', ret(G.xEsquerda - 0.022, G.yCondensador[2] - 0.012, 0.044, G.yExpansao - G.yCondensador[2]));
+  for (const s of linha.sondas) {
+    const larg = 0.024 + 0.015 * s.texto.length;
+    add(`sonda_${s.id}` as IdAlvo, ret(s.etiqueta.x - larg / 2 - 0.004, s.etiqueta.y - 0.025, larg + 0.008, 0.05));
+  }
+  return Object.freeze(a);
+}
+
+/** Caixa (normalizada) dos pontos do trajeto cujo estado físico está na máscara; null se nenhum. */
+export function caixaDasFases(tab: TabelaTrajeto, fase: Uint8Array, mascara: number): Retangulo | null {
+  let x0 = Infinity, y0 = Infinity, x1 = -Infinity, y1 = -Infinity;
+  for (let i = 0; i < tab.n; i++) {
+    if (tab.segmento[i] === SEG_COMPRESSOR || ((mascara >> fase[i]) & 1) === 0) continue;
+    x0 = Math.min(x0, tab.x[i]); y0 = Math.min(y0, tab.y[i]);
+    x1 = Math.max(x1, tab.x[i]); y1 = Math.max(y1, tab.y[i]);
+  }
+  if (x0 === Infinity) return null;
+  const m = LARGURA.parede / 2;
+  return ret(x0 - m, y0 - m, x1 - x0 + 2 * m, y1 - y0 + 2 * m);
+}
+
 // ── Motor ───────────────────────────────────────────────────────────────────
 
 export interface ConfigCanvas {
@@ -324,6 +348,8 @@ export function criarCamadaNavegador(lado: number): Camada {
 const SEM_TRACO: number[] = [];
 export const N_PARTICULAS = 170;
 const PAI = Math.PI * 2;
+/** Tempo com a vista parada até repintar as camadas ampliadas (nítidas). */
+export const ESPERA_NITIDO = 0.12;
 
 export class MotorCanvasFrigorifico {
   readonly tabela: TabelaTrajeto;
@@ -336,7 +362,16 @@ export class MotorCanvasFrigorifico {
   readonly desvio: Float32Array;
   /** Quantas camadas em cache foram criadas (para conferir o cache nos testes). */
   camadasCriadas = 0;
+  /** Quantas vezes as camadas ampliadas foram repintadas (zoom parado). */
+  pinturasAmpliadas = 0;
   tempo = 0;
+  /** Vista atual (anda suavemente até a vista alvo). */
+  readonly vista: Vista = vistaInicial();
+  readonly vistaAlvo: Vista = vistaInicial();
+  /** Dedo na tela (arrasto ou pinça): não repinta ampliado no meio do gesto. */
+  gestoAtivo = false;
+  /** Sem animação (menos movimento ou quadro parado): o zoom vai direto e sai nítido na hora. */
+  semAnimacao = false;
 
   private cfg: ConfigCanvas | null = null;
   private chave = '';
@@ -345,16 +380,31 @@ export class MotorCanvasFrigorifico {
   private L = 0;
   private tubos: Camada | null = null;
   private pecas: Camada | null = null;
+  private tubosAmpliados: Camada | null = null;
+  private pecasAmpliadas: Camada | null = null;
+  private ladoAmpliado = 0;
+  private vistaAmpliada: Vista | null = null;
   private tokens: SimulatorColorTokens = tokensDoTema('escuro');
   private paleta: PaletaFluido = paletaFluido(this.tokens);
   private serpentinas: readonly PlanoSerpentina[] = [];
   private linha: PlanoLinha | null = null;
   private geada: PlanoGeada | null = null;
+  private compressor: PlanoCompressor = planoCompressor({ principio: 'alternativo', construcao: 'hermetico' });
+  private recursosCompressor: RecursosCompressor | null = null;
+  private alvosToque: readonly AlvoToque[] = [];
   private alertasAtuais: readonly AlertaDesenho[] = [];
   private tracos: number[][] = [];
+  private tracoDestaque: number[] = [0, 0];
   private fluidoDinamico = false;
   private angulo = 0;
   private versao = 0;
+  private inset = 0;
+  private paradoS = Infinity;
+  private foco: Retangulo | null = null;
+  private mascaraDestaque = 0;
+  private tS = 1;
+  private tX = 0;
+  private tY = 0;
 
   constructor(private readonly criarCamada: CriarCamada = criarCamadaNavegador,
     private readonly sampler: CircuitPathSampler = circuitPathSampler, nParticulas = N_PARTICULAS) {
@@ -369,12 +419,16 @@ export class MotorCanvasFrigorifico {
   get alertas(): readonly AlertaDesenho[] { return this.alertasAtuais; }
   get planoLinha(): PlanoLinha | null { return this.linha; }
   get planosSerpentina(): readonly PlanoSerpentina[] { return this.serpentinas; }
+  get planoCompressor(): PlanoCompressor { return this.compressor; }
+  get alvos(): readonly AlvoToque[] { return this.alvosToque; }
   get lado(): number { return this.L; }
+  get focoAtual(): Retangulo | null { return this.foco; }
+  get destaqueAtual(): number { return this.mascaraDestaque; }
 
   /** Troca o circuito, o tema ou as opções. Só refaz o que mudou. */
   configurar(cfg: ConfigCanvas): void {
     const e = cfg.estado;
-    const chave = [cfg.tema, e.cenario.id, JSON.stringify(e.expansao), e.componentes.join(','),
+    const chave = [cfg.tema, e.cenario.id, JSON.stringify(e.expansao), JSON.stringify(e.compressor), e.componentes.join(','),
       e.destaques.map((d) => `${d.componente}:${d.nivel}:${d.secundario}`).join(','),
       JSON.stringify(cfg.acessorios ?? null), cfg.visorUmido ? 1 : 0].join('|');
     this.cfg = cfg;
@@ -385,6 +439,8 @@ export class MotorCanvasFrigorifico {
     this.serpentinas = Object.freeze([planoSerpentina('condensador', e.cenario), planoSerpentina('evaporador', e.cenario)]);
     this.linha = planoLinha(e, cfg.acessorios ?? null, { visorUmido: cfg.visorUmido });
     this.geada = planoGeada(e.efeitos);
+    this.compressor = planoCompressor(e.compressor, e.efeitos);
+    this.alvosToque = montarAlvos(this.linha, this.compressor);
     this.alertasAtuais = montarAlertas(e, this.linha, this.tokens);
     this.fluidoDinamico = e.cenario.perfil.oscilacao !== null;
     if (this.cenarioAtual?.id !== e.cenario.id) {
@@ -409,7 +465,74 @@ export class MotorCanvasFrigorifico {
     this.versao++;
   }
 
-  /** Avança a animação dt segundos (partículas, ventiladores, frente de evaporação). Não aloca. */
+  // ── Zoom ──
+
+  /** Fração da altura coberta embaixo (cartão compacto): o enquadramento deixa a peça acima dele. */
+  definirInset(fracao: number): void {
+    this.inset = Math.min(0.6, Math.max(0, Number.isFinite(fracao) ? fracao : 0));
+  }
+
+  /** Vai para a vista (suave, ou direto sem animação). */
+  irParaVista(v: Vista, instantaneo = this.semAnimacao): void {
+    copiarVista(v, this.vistaAlvo);
+    limitarVista(this.vistaAlvo, ESCALA_MAX, this.inset);
+    if (instantaneo) copiarVista(this.vistaAlvo, this.vista);
+    this.paradoS = 0;
+  }
+
+  /** Aproxima sobre a caixa (normalizada), centrada acima do cartão compacto. */
+  focarCaixa(c: Retangulo, instantaneo = this.semAnimacao): void {
+    this.irParaVista(vistaParaCaixa(c, { insetInferior: this.inset }), instantaneo);
+  }
+
+  voltarAo100(instantaneo = this.semAnimacao): void {
+    this.irParaVista(vistaInicial(), instantaneo);
+  }
+
+  /** Pinça: escala pelo fator mantendo parado o ponto (fx, fy) da tela (frações do lado). */
+  pincar(fator: number, fx: number, fy: number): void {
+    zoomNoPonto(this.vista, fator, fx, fy, ESCALA_MAX, this.inset);
+    copiarVista(this.vista, this.vistaAlvo);
+    this.paradoS = 0;
+  }
+
+  /** Arrasto em frações da tela (só com zoom). */
+  arrastar(dfx: number, dfy: number): void {
+    arrastarVista(this.vista, dfx, dfy, ESCALA_MAX, this.inset);
+    copiarVista(this.vista, this.vistaAlvo);
+    this.paradoS = 0;
+  }
+
+  /** Ponto do desenho sob (fx, fy) da tela. */
+  pontoNaTela(fx: number, fy: number): Ponto {
+    return telaParaNormal(this.vista, fx, fy);
+  }
+
+  /** Id da peça sob (fx, fy) da tela, ou null. */
+  alvoEm(fx: number, fy: number): string | null {
+    return alvoNoPonto(this.alvosToque, this.pontoNaTela(fx, fy));
+  }
+
+  caixaDoAlvo(id: string): Retangulo | null {
+    return caixaDoAlvo(this.alvosToque, id);
+  }
+
+  /** Caixa do trecho onde o fluido está no estado físico (no instante atual). */
+  caixaDoEstado(id: EstadoFisicoId): Retangulo | null {
+    return caixaDasFases(this.tabela, this.fase, mascaraDoEstadoFisico(id));
+  }
+
+  /** Moldura de foco em volta da caixa (null tira). */
+  definirFoco(c: Retangulo | null): void {
+    this.foco = c;
+  }
+
+  /** Destaca no desenho os trechos com as fases da máscara (0 tira). */
+  definirDestaque(mascara: number): void {
+    this.mascaraDestaque = mascara | 0;
+  }
+
+  /** Avança a animação dt segundos (partículas, ventiladores, frente de evaporação, zoom). Não aloca. */
   avancar(dtS: number): void {
     const dt = Number.isFinite(dtS) ? Math.min(0.1, Math.max(0, dtS)) : 0;
     this.tempo += dt;
@@ -417,6 +540,8 @@ export class MotorCanvasFrigorifico {
     const cen = this.cenarioAtual;
     if (cen && this.fluidoDinamico) atualizarFrenteEvaporacao(this.tabela, cen, this.tempo, this.fase, this.titulo, this.sampler);
     avancarParticulas(this.particulas, dt, this.tabela, this.fase, this.titulo);
+    const andando = aproximarVista(this.vista, this.vistaAlvo, dt);
+    if (andando || this.gestoAtivo) this.paradoS = 0; else this.paradoS += dt;
   }
 
   /** Desenha o quadro atual. Não aloca (as camadas em cache só são refeitas quando algo mudou). */
@@ -427,28 +552,59 @@ export class MotorCanvasFrigorifico {
     const t = this.tokens;
     ctx.fillStyle = t.fundo;
     ctx.fillRect(0, 0, L, L);
+    const v = this.vista, zoom = comZoom(v);
+    let nitido = false;
+    if (zoom) {
+      nitido = this.vistaAmpliada !== null && this.ladoAmpliado === L && distanciaVista(this.vistaAmpliada, v) < 1e-4;
+      if (!nitido && !this.gestoAtivo && (this.semAnimacao || this.paradoS >= ESPERA_NITIDO)) {
+        this.pintarAmpliadas();
+        nitido = true;
+      }
+      this.tS = v.escala;
+      this.tX = -origemX(v) * v.escala * L;
+      this.tY = -origemY(v) * v.escala * L;
+      ctx.save();
+      this.aplicarVista(ctx);
+    }
     // 1. Ventiladores ao fundo
     for (let i = 0; i < this.serpentinas.length; i++) {
-      const v = this.serpentinas[i].ventilador;
-      desenharVentilador(ctx, L, v, t, v.girando ? this.angulo * v.sentido + i : 0.4);
+      const s = this.serpentinas[i].ventilador;
+      desenharVentilador(ctx, L, s, t, s.girando ? this.angulo * s.sentido + i : 0.4);
     }
     // 2. Carcaças, tubos (e fluido, se não oscila)
-    ctx.drawImage(this.tubos!.imagem, 0, 0);
+    this.desenharCamada(ctx, nitido ? this.tubosAmpliados! : this.tubos!, nitido);
     // 3. Fluido com a frente de evaporação oscilando
     if (this.fluidoDinamico) desenharNucleoFluido(ctx, L, this.tabela, this.fase, this.titulo, this.paleta);
     // 4. Partículas
     this.desenharParticulas(ctx);
-    // 5. Peças, geada, rótulos e sondas
-    ctx.drawImage(this.pecas!.imagem, 0, 0);
-    // 6. Bolhas no visor e alertas
+    // 5. Peças, geada, compressor (partes fixas), rótulos e sondas
+    this.desenharCamada(ctx, nitido ? this.pecasAmpliadas! : this.pecas!, nitido);
+    // 6. Mecanismo do compressor
+    desenharCompressorMovel(ctx, this.recursosCompressor!, this.tempo);
+    // 7. Bolhas no visor, trecho destacado, alertas e moldura de foco
     desenharBolhasVisor(ctx, L, this.linha, t, this.tempo);
+    this.desenharDestaque(ctx);
     this.desenharAlertas(ctx);
+    this.desenharFoco(ctx);
+    if (zoom) ctx.restore();
   }
 
   /** avancar + desenhar. */
   quadro(ctx: Ctx2D, dtS: number): void {
     this.avancar(dtS);
     this.desenhar(ctx);
+  }
+
+  private aplicarVista(ctx: Ctx2D): void {
+    ctx.setTransform(this.tS, 0, 0, this.tS, this.tX, this.tY);
+  }
+
+  /** Camada em cache: a normal (esticada pela vista) ou a ampliada (já pintada na vista, sem esticar). */
+  private desenharCamada(ctx: Ctx2D, c: Camada, ampliada: boolean): void {
+    if (!ampliada) { ctx.drawImage(c.imagem, 0, 0); return; }
+    ctx.setTransform(1, 0, 0, 1, 0, 0);
+    ctx.drawImage(c.imagem, 0, 0);
+    this.aplicarVista(ctx);
   }
 
   /** Distribui as partículas e deixa a densidade assentar (mais juntas no líquido) antes do 1º quadro. */
@@ -465,6 +621,8 @@ export class MotorCanvasFrigorifico {
       this.tracos[i][0] = a.traco[0] * L;
       this.tracos[i][1] = a.traco[1] * L;
     });
+    this.tracoDestaque[0] = 0.012 * L;
+    this.tracoDestaque[1] = 0.009 * L;
   }
 
   private garantirCamadas(): void {
@@ -472,34 +630,61 @@ export class MotorCanvasFrigorifico {
     const chave = `${L}|${this.chave}|${this.versao}`;
     if (chave === this.chaveCamadas && this.tubos && this.pecas) return;
     this.chaveCamadas = chave;
+    this.recursosCompressor = prepararCompressor(this.compressor, L, this.tokens, this.paleta);
     this.tubos = this.criarCamada(L);
     this.pecas = this.criarCamada(L);
     this.camadasCriadas += 2;
-    this.pintarTubos(this.tubos.ctx);
-    this.pintarPecas(this.pecas.ctx);
+    this.pintarTubos(this.tubos.ctx, null);
+    this.pintarPecas(this.pecas.ctx, null);
+    this.vistaAmpliada = null;
   }
 
-  private pintarTubos(ctx: Ctx2D): void {
-    const L = this.L, t = this.tokens;
+  /** Repinta as camadas em cache já ampliadas na vista atual (desenho nítido com o zoom parado). */
+  private pintarAmpliadas(): void {
+    const L = this.L;
+    if (!this.tubosAmpliados || !this.pecasAmpliadas || this.ladoAmpliado !== L) {
+      this.tubosAmpliados = this.criarCamada(L);
+      this.pecasAmpliadas = this.criarCamada(L);
+      this.ladoAmpliado = L;
+      this.camadasCriadas += 2;
+    }
+    const v = this.vista;
+    this.pintarTubos(this.tubosAmpliados.ctx, v);
+    this.pintarPecas(this.pecasAmpliadas.ctx, v);
+    this.vistaAmpliada = copiarVista(v, this.vistaAmpliada ?? vistaInicial());
+    this.pinturasAmpliadas++;
+  }
+
+  private comecarCamada(ctx: Ctx2D, v: Vista | null): void {
+    const L = this.L;
+    ctx.setTransform(1, 0, 0, 1, 0, 0);
     ctx.clearRect(0, 0, L, L);
+    if (v) ctx.setTransform(v.escala, 0, 0, v.escala, -origemX(v) * v.escala * L, -origemY(v) * v.escala * L);
+  }
+
+  private pintarTubos(ctx: Ctx2D, v: Vista | null): void {
+    const L = this.L, t = this.tokens;
+    this.comecarCamada(ctx, v);
     for (const s of this.serpentinas) desenharCasco(ctx, L, s, t);
     for (const s of this.serpentinas) desenharTubosDoTrocador(ctx, L, s, t);
     desenharParedes(ctx, L, this.tabela, t);
     if (!this.fluidoDinamico) desenharNucleoFluido(ctx, L, this.tabela, this.fase, this.titulo, this.paleta);
+    ctx.setTransform(1, 0, 0, 1, 0, 0);
   }
 
-  private pintarPecas(ctx: Ctx2D): void {
+  private pintarPecas(ctx: Ctx2D, v: Vista | null): void {
     const L = this.L, t = this.tokens, linha = this.linha!;
-    ctx.clearRect(0, 0, L, L);
+    this.comecarCamada(ctx, v);
     desenharGeadaDoCircuito(ctx, L, this.geada!, t);
     desenharPecas(ctx, L, linha, t, this.paleta);
-    desenharCompressorPlaceholder(ctx, L, t);
+    desenharCompressorFixo(ctx, this.recursosCompressor!);
     for (const s of this.serpentinas) {
       desenharMarcaParado(ctx, L, s, t);
       desenharRotuloTrocador(ctx, L, s, t);
     }
     desenharRotulos(ctx, L, linha, t);
     desenharSondas(ctx, L, linha, t);
+    ctx.setTransform(1, 0, 0, 1, 0, 0);
   }
 
   private desenharParticulas(ctx: Ctx2D): void {
@@ -532,6 +717,72 @@ export class MotorCanvasFrigorifico {
         ctx.stroke();
       }
     }
+  }
+
+  /** Trecho do circuito com o estado físico escolhido no sumário: brilho pulsando e tracejado andando. */
+  private desenharDestaque(ctx: Ctx2D): void {
+    const m = this.mascaraDestaque;
+    if (m === 0) return;
+    const L = this.L, tab = this.tabela, f = this.tokens.foco;
+    ctx.save();
+    ctx.lineCap = 'round';
+    ctx.lineJoin = 'round';
+    for (let passo = 0; passo < 2; passo++) {
+      if (passo === 0) {
+        ctx.globalAlpha = 0.7 + 0.3 * Math.sin(this.tempo * 4);
+        ctx.lineWidth = LARGURA.parede * 2.1 * L;
+        ctx.strokeStyle = f.halo;
+        ctx.setLineDash(SEM_TRACO);
+      } else {
+        ctx.globalAlpha = 1;
+        ctx.lineWidth = Math.max(1.5, (0.0035 * L) / this.vista.escala);
+        ctx.strokeStyle = f.cor;
+        ctx.setLineDash(this.tracoDestaque);
+        ctx.lineDashOffset = -this.tempo * 0.05 * L;
+      }
+      let aberto = false;
+      for (let i = 0; i < tab.n; i++) {
+        const dentro = tab.segmento[i] !== SEG_COMPRESSOR && ((m >> this.fase[i]) & 1) === 1;
+        if (dentro) {
+          if (!aberto) { ctx.beginPath(); ctx.moveTo(tab.x[i] * L, tab.y[i] * L); aberto = true; } else ctx.lineTo(tab.x[i] * L, tab.y[i] * L);
+        } else if (aberto) { ctx.stroke(); aberto = false; }
+      }
+      if (aberto) ctx.stroke();
+    }
+    ctx.restore();
+    ctx.setLineDash(SEM_TRACO);
+  }
+
+  /** Moldura de foco: halo e cantos em colchete; a espessura fica igual na tela com qualquer zoom. */
+  private desenharFoco(ctx: Ctx2D): void {
+    const c = this.foco;
+    if (!c) return;
+    const L = this.L, s = this.vista.escala, f = this.tokens.foco, m = 0.01;
+    const x = (c.x - m) * L, y = (c.y - m) * L, w = (c.w + 2 * m) * L, h = (c.h + 2 * m) * L;
+    const k = Math.min(w, h) * 0.3;
+    ctx.save();
+    ctx.setLineDash(SEM_TRACO);
+    ctx.globalAlpha = 0.82 + 0.18 * Math.sin(this.tempo * 3.5);
+    caminhoRetArredondado(ctx, x, y, w, h, 0.01 * L);
+    ctx.lineWidth = (0.012 * L) / s;
+    ctx.strokeStyle = f.halo;
+    ctx.stroke();
+    ctx.beginPath();
+    ctx.moveTo(x, y + k); ctx.lineTo(x, y); ctx.lineTo(x + k, y);
+    ctx.moveTo(x + w - k, y); ctx.lineTo(x + w, y); ctx.lineTo(x + w, y + k);
+    ctx.moveTo(x + w, y + h - k); ctx.lineTo(x + w, y + h); ctx.lineTo(x + w - k, y + h);
+    ctx.moveTo(x + k, y + h); ctx.lineTo(x, y + h); ctx.lineTo(x, y + h - k);
+    ctx.lineCap = 'round';
+    ctx.lineJoin = 'round';
+    if (f.borda) {
+      ctx.lineWidth = (0.0085 * L) / s;
+      ctx.strokeStyle = f.borda;
+      ctx.stroke();
+    }
+    ctx.lineWidth = (0.005 * L) / s;
+    ctx.strokeStyle = f.cor;
+    ctx.stroke();
+    ctx.restore();
   }
 
   private desenharAlertas(ctx: Ctx2D): void {
@@ -591,6 +842,18 @@ export interface RefrigerationCanvasProps {
   /** false: desenha um quadro parado. Também para quando o celular pede menos movimento. */
   animar?: boolean;
   class?: string;
+  /** Peça (moldura de foco) ou estado físico (destaque do trecho) em foco: aproxima suavemente sobre ele. */
+  foco?: FocoCanvas | null;
+  /** Toque numa peça (id) ou fora de tudo (null). Sem isto, o próprio canvas foca a peça tocada. */
+  aoTocarPeca?: (id: string | null) => void;
+  /** Botão 100% tocado. */
+  aoRestaurarZoom?: () => void;
+  /** Fração da altura coberta embaixo (cartão compacto): o zoom centra a peça acima dele. */
+  insetInferior?: number;
+  /** false: sem toque, pinça nem botão de zoom. */
+  interativo?: boolean;
+  /** Por cima do desenho, na base (ex.: cartão compacto de inspeção). */
+  children?: ComponentChildren;
 }
 
 function useTemaCanvas(): TemaCanvas {
@@ -619,15 +882,46 @@ function usePrefereMenosMovimento(): boolean {
   return r;
 }
 
-/** Circuito frigorífico animado, quadrado (1:1), ocupando a largura disponível. */
-export function RefrigerationCanvas({ estado, acessorios = null, tema, visorUmido = false, animar = true, class: classe }: RefrigerationCanvasProps) {
+interface Gesto {
+  tipo: 'nenhum' | 'toque' | 'arrasto' | 'pinca';
+  x0: number;
+  y0: number;
+  t0: number;
+  /** Última posição (arrasto) ou distância e meio entre os dedos (pinça), em frações do lado. */
+  ux: number;
+  uy: number;
+  dist: number;
+}
+
+/** Circuito frigorífico animado, quadrado (1:1), ocupando a largura disponível, com zoom suave. */
+export function RefrigerationCanvas({
+  estado, acessorios = null, tema, visorUmido = false, animar = true, class: classe,
+  foco, aoTocarPeca, aoRestaurarZoom, insetInferior = 0, interativo = true, children,
+}: RefrigerationCanvasProps) {
   const caixa = useRef<HTMLDivElement>(null);
   const tela = useRef<HTMLCanvasElement>(null);
   const motor = useMemo(() => new MotorCanvasFrigorifico(), []);
   const temaDoApp = useTemaCanvas();
   const menosMovimento = usePrefereMenosMovimento();
-  const animando = animar && !menosMovimento;
+  const [visivel, setVisivel] = useState(true);
+  const [zoomAtivo, setZoomAtivo] = useState(false);
+  const [rotuloZoom, setRotuloZoom] = useState('100%');
+  const [focoInterno, setFocoInterno] = useState<FocoCanvas | null>(null);
+  const podeAnimar = animar && !menosMovimento;
+  const animando = podeAnimar && visivel;
   const temaFinal = tema ?? temaDoApp;
+  const controlado = aoTocarPeca !== undefined;
+  const focoFinal = controlado ? foco ?? null : focoInterno ?? foco ?? null;
+  const ponteiros = useRef(new Map<number, { x: number; y: number }>());
+  const gesto = useRef<Gesto>({ tipo: 'nenhum', x0: 0, y0: 0, t0: 0, ux: 0, uy: 0, dist: 0 });
+  motor.semAnimacao = !podeAnimar;
+
+  /** Mostra o estado do zoom no botão e libera (ou não) o arrasto da página. */
+  const sincronizarZoom = () => {
+    const z = comZoom(motor.vistaAlvo) || comZoom(motor.vista);
+    setZoomAtivo(z);
+    setRotuloZoom(rotuloEscala(motor.vistaAlvo));
+  };
 
   const pintar = () => {
     const ctx = tela.current?.getContext('2d');
@@ -638,6 +932,27 @@ export function RefrigerationCanvas({ estado, acessorios = null, tema, visorUmid
     motor.configurar({ estado, acessorios, tema: temaFinal, visorUmido });
     pintar();
   }, [estado, acessorios, temaFinal, visorUmido]);
+
+  // Foco vindo de fora (sumário, menus) ou do toque: moldura na peça ou destaque do trecho, e zoom suave.
+  useLayoutEffect(() => {
+    motor.definirInset(insetInferior);
+    if (!focoFinal) {
+      motor.definirFoco(null);
+      motor.definirDestaque(0);
+    } else if (focoFinal.tipo === 'peca') {
+      const c = motor.caixaDoAlvo(focoFinal.id);
+      motor.definirDestaque(0);
+      motor.definirFoco(c);
+      if (c) motor.focarCaixa(c);
+    } else {
+      motor.definirFoco(null);
+      motor.definirDestaque(mascaraDoEstadoFisico(focoFinal.id));
+      const c = motor.caixaDoEstado(focoFinal.id);
+      if (c) motor.focarCaixa(c);
+    }
+    sincronizarZoom();
+    pintar();
+  }, [focoFinal?.tipo, focoFinal?.id, estado, acessorios, insetInferior]);
 
   useEffect(() => {
     const div = caixa.current, c = tela.current;
@@ -653,29 +968,135 @@ export function RefrigerationCanvas({ estado, acessorios = null, tema, visorUmid
     medir();
     const ro = typeof ResizeObserver !== 'undefined' ? new ResizeObserver(medir) : null;
     ro?.observe(div);
+    // Fora da tela não anima (economiza bateria no Resultado, que rola).
+    const io = typeof IntersectionObserver !== 'undefined'
+      ? new IntersectionObserver((es) => setVisivel(es[es.length - 1].isIntersecting), { rootMargin: '120px' })
+      : null;
+    io?.observe(div);
     // A fonte dos rótulos pode chegar depois do 1º desenho: refaz as camadas em cache.
     let vivo = true;
     document.fonts?.ready.then(() => { if (vivo) { motor.invalidar(); pintar(); } });
-    return () => { vivo = false; ro?.disconnect(); };
+    return () => { vivo = false; ro?.disconnect(); io?.disconnect(); };
   }, []);
 
   useEffect(() => {
     if (!animando) { pintar(); return; }
-    let id = 0, ultimo = performance.now();
+    let id = 0, ultimo = performance.now(), z = comZoom(motor.vista);
     const passo = (agora: number) => {
       const ctx = tela.current?.getContext('2d');
       if (ctx) motor.quadro(ctx, (agora - ultimo) / 1000);
       ultimo = agora;
+      const zz = comZoom(motor.vista);
+      if (zz !== z) { z = zz; sincronizarZoom(); }
       id = requestAnimationFrame(passo);
     };
     id = requestAnimationFrame(passo);
     return () => cancelAnimationFrame(id);
   }, [animando]);
 
-  const descricao = `Circuito frigorífico, ${estado.cenario.nome}. ${estado.cenario.descricao}`;
+  // ── Gestos: toque, arrasto (só com zoom) e pinça ──
+  const fracao = (e: PointerEvent): { x: number; y: number } => {
+    const r = tela.current!.getBoundingClientRect();
+    return { x: (e.clientX - r.left) / (r.width || 1), y: (e.clientY - r.top) / (r.height || 1) };
+  };
+  const doisDedos = () => {
+    const [a, b] = [...ponteiros.current.values()];
+    return { dist: Math.hypot(a.x - b.x, a.y - b.y), mx: (a.x + b.x) / 2, my: (a.y + b.y) / 2 };
+  };
+  const depoisDoGesto = () => {
+    if (!animando) pintar();
+    sincronizarZoom();
+  };
+  const tocarPeca = (id: string | null) => {
+    if (controlado) aoTocarPeca!(id);
+    else setFocoInterno(id ? { tipo: 'peca', id } : null);
+  };
+
+  const aoApertar = (e: PointerEvent) => {
+    if (!interativo) return;
+    const p = fracao(e);
+    ponteiros.current.set(e.pointerId, p);
+    tela.current?.setPointerCapture?.(e.pointerId);
+    const g = gesto.current;
+    if (ponteiros.current.size === 1) {
+      Object.assign(g, { tipo: 'toque', x0: p.x, y0: p.y, t0: performance.now(), ux: p.x, uy: p.y, dist: 0 });
+    } else if (ponteiros.current.size === 2) {
+      const d = doisDedos();
+      Object.assign(g, { tipo: 'pinca', ux: d.mx, uy: d.my, dist: d.dist });
+      motor.gestoAtivo = true;
+    }
+  };
+  const aoMover = (e: PointerEvent) => {
+    if (!interativo || !ponteiros.current.has(e.pointerId)) return;
+    const p = fracao(e);
+    ponteiros.current.set(e.pointerId, p);
+    const g = gesto.current;
+    if (g.tipo === 'pinca' && ponteiros.current.size >= 2) {
+      e.preventDefault();
+      const d = doisDedos();
+      if (g.dist > 0.01) motor.pincar(d.dist / g.dist, d.mx, d.my);
+      motor.arrastar(d.mx - g.ux, d.my - g.uy);
+      Object.assign(g, { ux: d.mx, uy: d.my, dist: d.dist });
+      depoisDoGesto();
+      return;
+    }
+    if (g.tipo === 'toque' && Math.hypot(p.x - g.x0, p.y - g.y0) > 0.02) {
+      // Sem zoom o dedo rola a página; com zoom, arrasta o desenho.
+      g.tipo = comZoom(motor.vista) ? 'arrasto' : 'nenhum';
+      motor.gestoAtivo = g.tipo === 'arrasto';
+    }
+    if (g.tipo === 'arrasto') {
+      e.preventDefault();
+      motor.arrastar(p.x - g.ux, p.y - g.uy);
+      g.ux = p.x; g.uy = p.y;
+      depoisDoGesto();
+    }
+  };
+  const aoSoltar = (e: PointerEvent) => {
+    if (!interativo || !ponteiros.current.has(e.pointerId)) return;
+    const g = gesto.current;
+    if (g.tipo === 'toque' && e.type === 'pointerup' && performance.now() - g.t0 < 500) {
+      const p = fracao(e);
+      tocarPeca(motor.alvoEm(p.x, p.y));
+    }
+    ponteiros.current.delete(e.pointerId);
+    if (ponteiros.current.size === 1 && g.tipo === 'pinca') {
+      const [q] = [...ponteiros.current.values()];
+      Object.assign(g, { tipo: comZoom(motor.vista) ? 'arrasto' : 'nenhum', ux: q.x, uy: q.y });
+    } else if (ponteiros.current.size === 0) {
+      g.tipo = 'nenhum';
+      motor.gestoAtivo = false;
+    }
+    depoisDoGesto();
+  };
+  const aoRolar = (e: WheelEvent) => {
+    // No computador: Ctrl + roda aproxima (sem Ctrl a roda rola a página normalmente).
+    if (!interativo || !e.ctrlKey) return;
+    e.preventDefault();
+    const p = fracao(e as unknown as PointerEvent);
+    motor.pincar(Math.exp(-e.deltaY * 0.01), p.x, p.y);
+    depoisDoGesto();
+  };
+  const restaurar = () => {
+    motor.voltarAo100();
+    if (!controlado) setFocoInterno(null);
+    aoRestaurarZoom?.();
+    depoisDoGesto();
+  };
+
+  const descricao = `Circuito frigorífico, ${estado.cenario.nome}. ${estado.cenario.descricao} ${nomeDoCompressor(motor.planoCompressor)}.`;
   return (
-    <div ref={caixa} class={classe} style={{ width: '100%', aspectRatio: '1 / 1', position: 'relative' }}>
-      <canvas ref={tela} role="img" aria-label={descricao} style={{ display: 'block', width: '100%', height: '100%' }} />
+    <div ref={caixa} class={`rc-caixa${classe ? ` ${classe}` : ''}`} style={{ width: '100%', aspectRatio: '1 / 1', position: 'relative', overflow: 'hidden' }}>
+      <canvas ref={tela} role="img" aria-label={descricao}
+        style={{ display: 'block', width: '100%', height: '100%', touchAction: zoomAtivo ? 'none' : 'pan-y' }}
+        onPointerDown={aoApertar} onPointerMove={aoMover} onPointerUp={aoSoltar} onPointerCancel={aoSoltar} onWheel={aoRolar} />
+      {interativo && (
+        <button type="button" class="rc-zoom" onClick={restaurar} disabled={!zoomAtivo}
+          aria-label={zoomAtivo ? `Zoom em ${rotuloZoom}. Voltar para 100%` : 'Zoom em 100%'}>
+          {zoomAtivo ? <><span class="rc-zoom-atual">{rotuloZoom}</span> 100%</> : '100%'}
+        </button>
+      )}
+      {children}
     </div>
   );
 }
@@ -712,10 +1133,10 @@ export const PREVIEWS_REFRIGERATION_CANVAS: readonly PreviewCanvas[] = Object.fr
     (['NORMAL', 'FALTA_DE_GAS', 'FILTRO_SECADOR_OBSTRUIDO'] as const).map((c) => previewDe(tema, c))),
 );
 
-export function PreviewRefrigerationCanvas({ preview, animar = true }: { preview: PreviewCanvas; animar?: boolean }) {
+export function PreviewRefrigerationCanvas({ preview, animar = true, foco }: { preview: PreviewCanvas; animar?: boolean; foco?: FocoCanvas | null }) {
   return (
     <figure style={{ margin: 0, background: tokensDoTema(preview.tema).fundo, padding: '8px', borderRadius: '12px' }}>
-      <RefrigerationCanvas estado={preview.estado} acessorios={preview.acessorios} tema={preview.tema} animar={animar} />
+      <RefrigerationCanvas estado={preview.estado} acessorios={preview.acessorios} tema={preview.tema} animar={animar} foco={foco} />
       <figcaption style={{ color: tokensDoTema(preview.tema).texto, font: '600 14px system-ui', padding: '6px 2px 0' }}>{preview.titulo}</figcaption>
     </figure>
   );

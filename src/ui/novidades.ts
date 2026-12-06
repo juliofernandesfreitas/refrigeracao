@@ -15,14 +15,26 @@ export interface Novidade {
 
 export const NOVIDADES: readonly Novidade[] = [
   {
-    id: '2026-12-05 21:30',
-    versao: '0.1.41',
-    titulo: 'Simulador: ajustes da base conforme a especificação (ainda sem tela no app)',
+    id: '2026-12-05 21:35',
+    versao: '0.1.43',
+    titulo: 'Simulador: ajustes conforme a especificação',
     itens: [
       'No retorno de líquido, a válvula de expansão também fica marcada como crítica, junto com o compressor.',
       'Na falta de gás, a linha de líquido fica destacada junto com o tanque e o visor, e a entrada do evaporador aparece com geada (também no filtro obstruído).',
       'Com orifício fixo, o acumulador de sucção entra sozinho no desenho.',
       'Novo aviso de combinação rara entre compressor e expansão, como centrífugo ou parafuso com capilar.',
+    ],
+  },
+  {
+    id: '2026-12-05 21:30',
+    versao: '0.1.42',
+    titulo: 'Simulador frigorífico: compressores em corte e zoom',
+    itens: [
+      'No Resultado do Diagnóstico entrou o cartão Simulador do circuito: o app escolhe sozinho o cenário pelas leituras e mostra o gás circulando, com as pressões na sua unidade, o lado orvalho (Dew) e bolha (Bubble) nos fluidos com glide e o selo A2L ou A3 nos inflamáveis.',
+      'O compressor aparece em corte transparente e se mexe: pistão, rotativo, palhetas, scroll, parafuso, centrífugo ou linear, em carcaça hermética soldada, semi-hermética parafusada ou aberta com polias, correia e motor de fora. No retorno de líquido o óleo espuma e pisca LÍQUIDO!; com o condensador sujo a descarga pisca QUENTE.',
+      'Toque numa peça para aproximar com zoom suave: aparece um cartão embaixo com o resumo, e Ver tudo abre onde medir, faixas e sintomas de falha. Com zoom, arraste com um dedo ou use dois dedos; o botão 100% volta ao circuito inteiro. Sem zoom, o dedo rola a tela normalmente.',
+      'Em Estados do fluido, toque num estado (líquido sub-resfriado, flash gas...) para destacar o trecho no desenho. Explicar ao cliente troca tudo por palavras simples, sem siglas.',
+      'Nova tela Mais › Simulador frigorífico (laboratório): escolha o equipamento pronto, o cenário e monte à vontade (compressor, expansão, orifício e equalização interna ou externa da VET, fluido). Combinações raras de compressor ganham um aviso discreto.',
     ],
   },
   {
