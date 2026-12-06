@@ -95,6 +95,11 @@ body.digitando .barra-resultado, body.digitando .nav-inferior { display: none; }
    A bolinha é pequena, mas a área de toque passa de 40 px (margem negativa compensa). */
 .campo-rotulo-nome { min-width: 0; }
 .campo-rotulo-fim { white-space: nowrap; }
+/* Lado a lado (bloco): nome curto e "?" sempre na mesma linha. Em tela estreita ou fonte grande,
+   quem desce é a unidade (para a linha de baixo, à direita), nunca o nome. */
+.campo-bloco.campo-com-explicar .campo-rotulo { flex-wrap: wrap; row-gap: 0; }
+.campo-bloco.campo-com-explicar .campo-rotulo-nome { white-space: nowrap; }
+.campo-bloco.campo-com-explicar .campo-unidade-rotulo { margin-left: auto; }
 .campo-explicar {
   display: inline-flex; align-items: center; justify-content: center; vertical-align: middle;
   width: 22px; height: 22px; margin: -11px -9px -11px -4px; padding: 0; box-sizing: content-box;

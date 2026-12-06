@@ -49,7 +49,7 @@ export function CampoNumero({ rotulo, unidade, valor, onValor, ajuda, negativo =
   };
   const usandoSugestao = valor === '' && sugestao !== undefined;
   return (
-    <label class={`campo campo-${formato}${usandoSugestao ? ' campo-sugerido' : ''}`}>
+    <label class={`campo campo-${formato}${usandoSugestao ? ' campo-sugerido' : ''}${aoExplicar ? ' campo-com-explicar' : ''}`}>
       <span class="campo-texto">
         <span class="campo-rotulo">
           <span class="campo-rotulo-nome">
