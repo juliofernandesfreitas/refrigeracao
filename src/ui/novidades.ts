@@ -15,6 +15,14 @@ export interface Novidade {
 
 export const NOVIDADES: readonly Novidade[] = [
   {
+    id: '2026-12-06 13:55',
+    versao: '0.1.51',
+    titulo: 'Nome da leitura numa linha só',
+    itens: [
+      'Nos lados de baixa e de alta, "Temp. sucção" e "Temp. líquido" não quebram mais de linha por causa da bolinha "?". Em tela estreita ou fonte grande, quem desce é a unidade (°C, psig).',
+    ],
+  },
+  {
     id: '2026-12-06 13:45',
     versao: '0.1.50',
     titulo: 'Buscar o fluido e trocar pelo cabeçalho',
