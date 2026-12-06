@@ -1,6 +1,31 @@
 /** Manifold Elitech de mentira, só para ver as telas no navegador em desenvolvimento (endereço com ?bt=falso). */
 import type { Ble } from './captura';
 import { crc16Modbus } from './elitech';
+import { SERVICO_TESTO, emPedacos, quadroTesto } from './testo552';
+
+/** Quadro ao vivo do testo 552: nome + float32 LE + status válido. */
+function medidaTesto(nome: string, valor: number): Uint8Array[] {
+  const d = new Uint8Array(4 + nome.length + 6);
+  const v = new DataView(d.buffer);
+  v.setUint32(0, nome.length, true);
+  [...nome].forEach((c, i) => { d[4 + i] = c.charCodeAt(0); });
+  v.setFloat32(4 + nome.length, valor, true);
+  d[8 + nome.length] = 1;
+  return emPedacos(quadroTesto(0x10, 0x80, [...d]));
+}
+
+/** Vácuo de mentira: desce de ~5.000 para ~300 mícrons. */
+function cicloTesto(n: number): Uint8Array[] {
+  const microns = 300 + 4700 * Math.exp(-n / 40);
+  const pa = microns * 0.1333224;
+  const tAgua = 10 * Math.log10(pa / 611.657) * 3.1; // aproximação só para a tela
+  return [
+    ...medidaTesto('AirTemperature', 30.2),
+    ...medidaTesto('VacuumPressure', pa),
+    ...medidaTesto('WaterTemperature', tAgua),
+    ...medidaTesto('DifferentialTemperature', tAgua - 30.2),
+  ];
+}
 
 function leitura(pb: number, tb: number, pa: number, ta: number): DataView {
   const b = new Uint8Array(41);
@@ -28,7 +53,12 @@ export function bleFalso(): Ble {
     read: async () => new DataView(new ArrayBuffer(0)),
     write: async () => {},
     writeWithoutResponse: async () => {},
-    startNotifications: async (_id, _s, _c, cb) => {
+    startNotifications: async (_id, servico, _c, cb) => {
+      if (servico === SERVICO_TESTO) {
+        let k = 0;
+        setInterval(() => { k++; for (const p of cicloTesto(k)) cb(new DataView(p.buffer)); }, 500);
+        return;
+      }
       relogio = setInterval(() => { n++; cb(leitura(380 + (n % 5) * 10, 105 + n, 2480 + (n % 3) * 10, 352)); }, 1000);
     },
   };

@@ -15,6 +15,17 @@ export interface Novidade {
 
 export const NOVIDADES: readonly Novidade[] = [
   {
+    id: '2026-12-06 19:10',
+    versao: '0.1.59',
+    titulo: 'Vacuômetro testo 552 ao vivo pelo Bluetooth',
+    itens: [
+      'Nova tela em Mais › Manifold › Vacuômetro ao vivo (testo 552): toque em Conectar e o app mostra as mesmas 4 leituras do testo Smart, a cada meio segundo.',
+      'Pressão de vácuo em mícrons num mostrador, com a menor pressão desde que conectou e a meta de 500 mícrons marcada.',
+      'Temperatura do ar, temperatura de evaporação da água nessa pressão e o ΔT (água − ar): quando o ΔT fica negativo, a umidade do sistema ferve e sai.',
+      'Mostra também a bateria do vacuômetro. Feche o app testo Smart antes de conectar.',
+    ],
+  },
+  {
     id: '2026-12-06 18:10',
     versao: '0.1.58',
     titulo: 'Mais fluido em tela de 120 Hz e escolha 60, 90 ou 120 Hz',
