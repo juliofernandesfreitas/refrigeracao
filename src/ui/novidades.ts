@@ -15,6 +15,15 @@ export interface Novidade {
 
 export const NOVIDADES: readonly Novidade[] = [
   {
+    id: '2026-12-06 03:50',
+    versao: '0.1.48',
+    titulo: 'Captura Bluetooth também para o vacuômetro Testo',
+    itens: [
+      'Em Mais › Captura Bluetooth, o vacuômetro Testo 552 aparece no topo da lista e o app grava o que ele anuncia, mesmo sem conectar.',
+      'É o primeiro passo para ler o vácuo do 552 ao vivo no app, como já é feito com o manifold Elitech.',
+    ],
+  },
+  {
     id: '2026-12-06 03:10',
     versao: '0.1.46',
     titulo: 'Bluetooth: preenche sozinho e atualiza ao vivo',

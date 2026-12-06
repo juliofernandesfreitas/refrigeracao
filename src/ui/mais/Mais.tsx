@@ -131,7 +131,7 @@ export function Mais({ barra, cfg, set, prefs, setPrefs, arExterno, tema, setTem
       </SecaoMenu>
 
       <SecaoMenu titulo="Manifold" id="mais-manifold">
-        <ItemMenu icone="bluetooth" titulo={SUBTELAS.bluetooth} sub="Gravar o que o manifold manda pelo Bluetooth (Elitech LMG-10W)" aoTocar={() => abrir('bluetooth')} />
+        <ItemMenu icone="bluetooth" titulo={SUBTELAS.bluetooth} sub="Gravar o que o manifold ou o vacuômetro manda pelo Bluetooth (Elitech, Testo 552)" aoTocar={() => abrir('bluetooth')} />
       </SecaoMenu>
 
       <SecaoMenu titulo="Simulador" id="mais-simulador">

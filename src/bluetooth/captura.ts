@@ -106,6 +106,9 @@ const mesmoMac = (a: string, b: string) => a.replace(/[^0-9a-f]/gi, '').toUpperC
 /** Nome que parece de manifold Elitech (LMG-10W e parecidos). */
 export const nomeDeManifold = (nome: string) => /lmg|elitech|manifold/i.test(nome);
 
+/** Nome que parece de aparelho Testo (vacuômetro 552, sondas Smart). */
+export const nomeDeTesto = (nome: string) => /testo|t552|\b552\b/i.test(nome);
+
 const segundos = (ms: number) => `+${(ms / 1000).toFixed(3)}s`;
 
 /** Linha de texto de um registro, para copiar e mandar. */
@@ -206,7 +209,7 @@ export class Captura {
   private anuncio(r: ScanResult) {
     const id = r.device.deviceId;
     const nome = r.localName || r.device.name || '';
-    const alvo = mesmoMac(id, this.macAlvo) || nomeDeManifold(nome);
+    const alvo = mesmoMac(id, this.macAlvo) || nomeDeManifold(nome) || nomeDeTesto(nome);
     const antes = this.aparelhos.get(id);
     this.aparelhos.set(id, { id, nome: nome || antes?.nome || '', rssi: r.rssi ?? null, alvo: alvo || !!antes?.alvo });
     if (alvo) {
