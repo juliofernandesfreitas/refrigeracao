@@ -15,6 +15,17 @@ export interface Novidade {
 
 export const NOVIDADES: readonly Novidade[] = [
   {
+    id: '2026-12-06 13:45',
+    versao: '0.1.50',
+    titulo: 'Buscar o fluido e trocar pelo cabeçalho',
+    itens: [
+      'No topo do Diagnóstico, P×T e Estática, tocar numa caixa abre só a escolha dela: Fluido, Sistema, Unidade ou Altitude. Fluido e unidade fecham sozinhos assim que você escolhe.',
+      'O fluido agora tem um campo de busca: digite 404, R410, 290 ou até propano e toque no resultado, sem rolar a lista.',
+      'Vale com ou sem o R, com ou sem traço, maiúscula ou minúscula. O Enter escolhe o primeiro da lista.',
+      'Os quatro fluidos mais usados continuam como botões no alto, e "Ver todos os fluidos" abre a lista inteira. O simulador do ciclo ganhou a mesma busca.',
+    ],
+  },
+  {
     id: '2026-12-06 13:30',
     versao: '0.1.49',
     titulo: 'Como tirar cada leitura',

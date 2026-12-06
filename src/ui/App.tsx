@@ -4,7 +4,7 @@ import { Diagnostico } from './Diagnostico';
 import { TabelaPT } from './TabelaPT';
 import { PressaoEstatica } from './PressaoEstatica';
 import { Faixas } from './Faixas';
-import { Sistema } from './Sistema';
+import { EscolhaDoCabecalho, Sistema, TITULO_ESCOLHA, type ItemEscolha } from './Sistema';
 import { Folha } from './comp/Folha';
 import { Icone } from './comp/Icone';
 import { BarraAtalhos } from './comp/BarraAtalhos';
@@ -64,6 +64,8 @@ export function App() {
   const [barra, setBarra] = useBarra();
   const [aba, setAba] = useState<Aba>(() => barra.atalhos[0]);
   const [folha, setFolha] = useState(false);
+  /** Item do cabeçalho tocado: abre só a escolha dele. */
+  const [itemCab, setItemCab] = useState<ItemEscolha | null>(null);
   const [folhaCabecalho, setFolhaCabecalho] = useState(false);
   const [cab, setCab] = useCabecalho();
   // Leituras do Diagnóstico e da Estática: ficam guardadas no celular mesmo se o app fechar.
@@ -232,10 +234,10 @@ export function App() {
           </div>
         </div>
         {comContexto && camposContexto.length > 0 && (
-          // Cada campo abre a folha "Equipamento e local"; nada é cortado: o valor quebra linha se faltar espaço.
+          // Cada campo abre só a escolha dele (o fluido já com a busca); nada é cortado: o valor quebra linha se faltar espaço.
           <div class={`contexto-grade ${['', 'um', 'dois', 'tres', 'quatro'][camposContexto.length]}`}>
             {camposContexto.map((c) => (
-              <button type="button" class="contexto-campo" onClick={() => setFolha(true)} aria-label={`${c.rotulo}: ${c.valor}. Trocar`}>
+              <button type="button" class="contexto-campo" onClick={() => setItemCab(c.id as ItemEscolha)} aria-label={`${c.rotulo}: ${c.valor}. Trocar`}>
                 <span class="contexto-rotulo">{c.rotulo}</span>
                 <span class={`contexto-valor${'forte' in c ? ' forte' : ''}`}>
                   {'gps' in c && <span class="icone-gps"><Icone nome="local" tamanho={15} espessura={2.4} /></span>}
@@ -307,6 +309,11 @@ export function App() {
       </Folha>
 
       <FolhaSalvar aberta={folhaSalvar} aoFechar={() => setFolhaSalvar(false)} atual={atual} aoSalvar={salvarAtendimento} />
+
+      <Folha aberta={itemCab !== null} titulo={itemCab ? TITULO_ESCOLHA[itemCab] : ''} aoFechar={() => setItemCab(null)}>
+        {itemCab && <EscolhaDoCabecalho item={itemCab} cfg={cfg} set={set} prefs={prefs} setPrefs={setPrefs}
+          aoFechar={() => setItemCab(null)} aoVerTudo={() => { setItemCab(null); setFolha(true); }} />}
+      </Folha>
 
       <Folha aberta={folha} titulo="Equipamento e local" aoFechar={() => setFolha(false)}>
         <Sistema cfg={cfg} set={set} prefs={prefs} setPrefs={setPrefs} arExterno={arExterno} />

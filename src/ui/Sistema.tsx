@@ -1,4 +1,4 @@
-import { FLUIDOS, fluido as dadosFluido } from '../core/saturacao';
+import { fluido as dadosFluido } from '../core/saturacao';
 import { Chave } from './comp/Chave';
 import { UNIDADES, type UnidadePressao } from '../core/unidades';
 import { COMPRESSORES, nomePerfil, type TipoCompressor } from '../core/perfis';
@@ -11,6 +11,7 @@ import type { ArExterno } from './automatico';
 import { fmt } from './campos';
 import { BotaoFichaFluido } from './FichaFluido';
 import { TempAmbiente } from './comp/TempAmbiente';
+import { BuscaFluido } from './comp/BuscaFluido';
 
 interface Props {
   cfg: Config;
@@ -22,12 +23,6 @@ interface Props {
 
 /** Fluido, unidade, tipo de sistema, compressor, altitude e automações: usados em todas as telas. */
 export function Sistema({ cfg, set, prefs, setPrefs, arExterno }: Props) {
-  const escolherFluido = (id: string) => {
-    set({ fluido: id });
-    setPrefs({ fluidosRecentes: registrarFluido(prefs.fluidosRecentes, id) });
-  };
-  const recentes = prefs.fluidosRecentes.includes(cfg.fluido) ? prefs.fluidosRecentes : [cfg.fluido, ...prefs.fluidosRecentes].slice(0, 4);
-  const perfil = cfg.perfis.find((p) => p.id === cfg.perfil) ?? cfg.perfis[0];
   return (
     <>
       <AutomacoesLocal prefs={prefs} setPrefs={setPrefs} arExterno={arExterno} />
@@ -36,29 +31,12 @@ export function Sistema({ cfg, set, prefs, setPrefs, arExterno }: Props) {
 
       <fieldset class="bloco">
         <legend class="legenda-com-info">Fluido <BotaoFichaFluido id={cfg.fluido} rotulo={dadosFluido(cfg.fluido).rotulo} /></legend>
-        <div class="chips">
-          {recentes.map((id) => (
-            <button type="button" class={`chip ${cfg.fluido === id ? 'ativo' : ''}`} aria-pressed={cfg.fluido === id} onClick={() => escolherFluido(id)}>
-              {dadosFluido(id).rotulo}
-            </button>
-          ))}
-        </div>
-        <Selecao rotulo="Todos os fluidos" valor={cfg.fluido} onValor={escolherFluido}
-          opcoes={FLUIDOS.map((f) => ({ id: f.id, nome: `${f.rotulo} (${f.classe}${f.tipo === 'mistura' ? ', mistura' : ''})` }))} />
+        <EscolhaFluido cfg={cfg} set={set} prefs={prefs} setPrefs={setPrefs} />
       </fieldset>
 
       <fieldset class="bloco">
         <legend>Tipo de sistema</legend>
-        <div class="lista-radio">
-          {cfg.perfis.map((p) => (
-            <label class={`radio ${p.id === perfil.id ? 'ativo' : ''}`}>
-              <input type="radio" name="perfil" value={p.id} checked={p.id === perfil.id} onChange={() => set({ perfil: p.id })} />
-              <span>{nomePerfil(p)}</span>
-            </label>
-          ))}
-        </div>
-        <TempAmbiente perfil={perfil} aoMudar={(tAmbiente) => set({ perfis: cfg.perfis.map((p) => (p.id === perfil.id ? { ...p, tAmbiente } : p)) })} />
-        <p class="nota">Carga: {perfil.carga}.{perfil.observacao ? ` ${perfil.observacao}` : ''}</p>
+        <EscolhaSistema cfg={cfg} set={set} />
       </fieldset>
 
       <fieldset class="bloco">
@@ -72,18 +50,96 @@ export function Sistema({ cfg, set, prefs, setPrefs, arExterno }: Props) {
   );
 }
 
+/** Fluidos usados por último (botões) e a busca por número ou nome. */
+export function EscolhaFluido({ cfg, set, prefs, setPrefs, aoEscolher }: Pick<Props, 'cfg' | 'set' | 'prefs' | 'setPrefs'> & { aoEscolher?: () => void }) {
+  const escolher = (id: string) => {
+    set({ fluido: id });
+    setPrefs({ fluidosRecentes: registrarFluido(prefs.fluidosRecentes, id) });
+    aoEscolher?.();
+  };
+  const recentes = prefs.fluidosRecentes.includes(cfg.fluido) ? prefs.fluidosRecentes : [cfg.fluido, ...prefs.fluidosRecentes].slice(0, 4);
+  return (
+    <>
+      <div class="chips">
+        {recentes.map((id) => (
+          <button type="button" class={`chip ${cfg.fluido === id ? 'ativo' : ''}`} aria-pressed={cfg.fluido === id} onClick={() => escolher(id)}>
+            {dadosFluido(id).rotulo}
+          </button>
+        ))}
+      </div>
+      <BuscaFluido valor={cfg.fluido} aoEscolher={escolher} />
+    </>
+  );
+}
+
+/** Tipo de sistema (perfil), com a faixa de temperatura do ambiente quando o perfil tem. */
+export function EscolhaSistema({ cfg, set }: Pick<Props, 'cfg' | 'set'>) {
+  const perfil = cfg.perfis.find((p) => p.id === cfg.perfil) ?? cfg.perfis[0];
+  return (
+    <>
+      <div class="lista-radio">
+        {cfg.perfis.map((p) => (
+          <label class={`radio ${p.id === perfil.id ? 'ativo' : ''}`}>
+            <input type="radio" name="perfil" value={p.id} checked={p.id === perfil.id} onChange={() => set({ perfil: p.id })} />
+            <span>{nomePerfil(p)}</span>
+          </label>
+        ))}
+      </div>
+      <TempAmbiente perfil={perfil} aoMudar={(tAmbiente) => set({ perfis: cfg.perfis.map((p) => (p.id === perfil.id ? { ...p, tAmbiente } : p)) })} />
+      <p class="nota">Carga: {perfil.carga}.{perfil.observacao ? ` ${perfil.observacao}` : ''}</p>
+    </>
+  );
+}
+
+export type ItemEscolha = 'fluido' | 'sistema' | 'unidade' | 'altitude';
+
+export const TITULO_ESCOLHA: Record<ItemEscolha, string> = {
+  fluido: 'Fluido refrigerante', sistema: 'Tipo de sistema', unidade: 'Unidade do manômetro', altitude: 'Altitude do local',
+};
+
+/**
+ * Só a escolha de um item do cabeçalho (o que foi tocado), para trocar sem abrir tudo.
+ * Fluido e unidade fecham a folha ao tocar; sistema e altitude ficam abertos (há faixa e GPS para ajustar).
+ */
+export function EscolhaDoCabecalho({ item, cfg, set, prefs, setPrefs, aoFechar, aoVerTudo }: Pick<Props, 'cfg' | 'set' | 'prefs' | 'setPrefs'> & {
+  item: ItemEscolha; aoFechar: () => void; aoVerTudo: () => void;
+}) {
+  return (
+    <div class="escolha-cabecalho">
+      {item === 'fluido' && <EscolhaFluido cfg={cfg} set={set} prefs={prefs} setPrefs={setPrefs} aoEscolher={aoFechar} />}
+      {item === 'sistema' && <EscolhaSistema cfg={cfg} set={set} />}
+      {item === 'unidade' && <EscolhaUnidade valor={cfg.unidade} aoEscolher={(unidade) => { set({ unidade }); aoFechar(); }} />}
+      {item === 'altitude' && (
+        <>
+          <LinhaAltitudeGps prefs={prefs} setPrefs={setPrefs} />
+          <Altitude valor={cfg.altitude} onValor={(altitude) => set({ altitude })} />
+        </>
+      )}
+      <button type="button" class="escolha-ver-tudo" onClick={aoVerTudo}>
+        Equipamento e local completo<Icone nome="direita" tamanho={18} />
+      </button>
+    </div>
+  );
+}
+
+function LinhaAltitudeGps({ prefs, setPrefs }: Pick<Props, 'prefs' | 'setPrefs'>) {
+  return (
+    <div class="linha-auto">
+      <span class="linha-auto-icone icone-baixa"><Icone nome="local" /></span>
+      <span class="linha-auto-texto">
+        <span class="linha-auto-titulo">Altitude pelo GPS</span>
+        <span class="linha-auto-sub">Atualiza sozinha quando o app abre</span>
+      </span>
+      <Chave ligada={prefs.altitudeAutomatica} rotulo="Altitude pelo GPS" aoMudar={(v) => setPrefs({ altitudeAutomatica: v })} />
+    </div>
+  );
+}
+
 /** Chaves das automações do local: altitude pelo GPS e ar externo pela previsão. */
 export function AutomacoesLocal({ prefs, setPrefs, arExterno }: Pick<Props, 'prefs' | 'setPrefs' | 'arExterno'>) {
   return (
     <div class="grupo-auto">
-      <div class="linha-auto">
-        <span class="linha-auto-icone icone-baixa"><Icone nome="local" /></span>
-        <span class="linha-auto-texto">
-          <span class="linha-auto-titulo">Altitude pelo GPS</span>
-          <span class="linha-auto-sub">Atualiza sozinha quando o app abre</span>
-        </span>
-        <Chave ligada={prefs.altitudeAutomatica} rotulo="Altitude pelo GPS" aoMudar={(v) => setPrefs({ altitudeAutomatica: v })} />
-      </div>
+      <LinhaAltitudeGps prefs={prefs} setPrefs={setPrefs} />
       <div class="linha-auto">
         <span class="linha-auto-icone icone-atencao"><Icone nome="sol" /></span>
         <span class="linha-auto-texto">
