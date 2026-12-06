@@ -23,6 +23,7 @@ const CAMINHOS = {
   dados: <><path d="M12 4v11" /><path d="M7.5 10.5L12 15l4.5-4.5" /><path d="M4 17v3h16v-3" /></>,
   info: <><circle cx="12" cy="12" r="9" /><path d="M12 11v6" /><path d="M12 7.5h.01" /></>,
   subida: <><path d="M7 20V7" /><path d="M4 10l3-3 3 3" /><path d="M7 20h11" /><path d="M18 20v-5" /></>,
+  taca: <><path d="M8 3h8l-.6 5.5a3.4 3.4 0 0 1-6.8 0z" /><path d="M12 12v8" /><path d="M8.5 20.5h7" /></>,
   valvula: <><path d="M4 8l8 4-8 4z" /><path d="M20 8l-8 4 8 4z" /><path d="M12 12V5" /><path d="M9 5h6" /></>,
   barra: <><rect x="3" y="14" width="18" height="7" rx="2" /><path d="M7.5 17.5h.01M12 17.5h.01M16.5 17.5h.01" /><path d="M9 4h6M8 8h8" /></>,
   alfinete: <><path d="M12 17v5" /><path d="M9 10.76a2 2 0 0 1-1.11 1.79l-1.78.9A2 2 0 0 0 5 15.24V16a1 1 0 0 0 1 1h12a1 1 0 0 0 1-1v-.76a2 2 0 0 0-1.11-1.79l-1.78-.9A2 2 0 0 1 15 10.76V7a1 1 0 0 1 1-1 2 2 0 0 0 0-4H8a2 2 0 0 0 0 4 1 1 0 0 1 1 1z" /></>,

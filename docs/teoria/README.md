@@ -18,9 +18,11 @@ Não precisa organizar nada. Eu leio, resumo numa ficha, comparo com o que o app
 
 | Arquivo | O que tem |
 |---|---|
+| [INDEX.md](INDEX.md) | Índice mestre dos 6 blocos de teoria: ficha, especificação e o que cada um muda no código |
 | [regras-em-uso.md](regras-em-uso.md) | Todo número e fórmula que o app usa hoje, com a fonte e onde está no código |
 | [fontes.md](fontes.md) | Lista das referências (normas, apostilas, fabricantes) |
 | [pendencias.md](pendencias.md) | Pontos a confirmar e teoria que ainda falta para as próximas etapas |
+| [carga-termica/](carga-termica/) | Especificações longas de carga térmica, adegas e seleção de equipamentos |
 | [fichas/](fichas/) | Uma ficha por assunto; modelo em [fichas/_modelo.md](fichas/_modelo.md) |
 
 Os originais (PDFs, fotos) ficam na pasta do projeto, em `teoria/originais/`, e não no repositório.
@@ -40,3 +42,6 @@ Os originais (PDFs, fotos) ficam na pasta do projeto, em `teoria/originais/`, e 
 | # | Assunto | Fonte | Situação |
 |---|---|---|---|
 | [F-001](fichas/F-001-expansao-vet-orificio.md) | Dispositivos de expansão (VET, orifício, VEE) e catálogo Danfoss/Elgin | Texto do Júlio, conferido com catálogos Danfoss e Elgin | Aplicada (P1, P3, P5, P6, P7) |
+| [F-002](fichas/F-002-carga-termica-camara.md) | Carga térmica de câmara: produto, respiração, cargas internas, degelo e fechamento (Bloco 5) | Bloco 5 do Júlio (ASHRAE Refrigeration Ch. 19 e 24) | Aplicada (domínio, sem tela) |
+| F-003 a F-006 | Blocos 1 a 4 | Em PRs abertos; ver [INDEX.md](INDEX.md), seção 3 | Analisada |
+| [F-007](fichas/F-007-adegas-selecao-equipamentos-normas.md) | Adegas, seleção de equipamentos, condensação em vidros e normas (Bloco 6) | Bloco 6 do Júlio (Heatcraft, ABNT, ANVISA, RTCBMRS) | Analisada |

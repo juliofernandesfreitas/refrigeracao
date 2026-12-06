@@ -24,6 +24,7 @@ import { DadosExportacao } from './mais/DadosExportacao';
 import { SobreApp } from './mais/SobreApp';
 import { LinhaLiquido } from './mais/LinhaLiquido';
 import { AjudaVet } from './mais/AjudaVet';
+import { Vinhos } from './mais/Vinhos';
 import { EscolhaBarra, itensDaBarra } from './mais/EscolhaBarra';
 import { CapturaBluetooth } from './mais/CapturaBluetooth';
 import { PainelManifold } from './PainelManifold';
@@ -278,6 +279,7 @@ export function App() {
         {naSub && sub === 'sobre' && <SobreApp />}
         {naSub && sub === 'linha' && <LinhaLiquido cfg={cfg} leituras={leituras} />}
         {naSub && sub === 'vet' && <AjudaVet />}
+        {naSub && sub === 'vinhos' && <Vinhos cfg={cfg} set={set} />}
         {naSub && sub === 'barra' && <EscolhaBarra barra={barra} setBarra={setBarra} />}
         {naSub && sub === 'painel' && <PainelManifold cfg={cfg} comConectar />}
         {naSub && sub === 'bluetooth' && <CapturaBluetooth />}

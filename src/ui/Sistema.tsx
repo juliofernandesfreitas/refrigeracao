@@ -12,6 +12,9 @@ import { fmt } from './campos';
 import { BotaoFichaFluido } from './FichaFluido';
 import { TempAmbiente } from './comp/TempAmbiente';
 import { BuscaFluido } from './comp/BuscaFluido';
+import { Expansivel } from './comp/Expansivel';
+import { VinhosCliente } from './comp/VinhosCliente';
+import { comTempAmbiente } from './config';
 
 interface Props {
   cfg: Config;
@@ -85,7 +88,13 @@ export function EscolhaSistema({ cfg, set }: Pick<Props, 'cfg' | 'set'>) {
           </label>
         ))}
       </div>
-      <TempAmbiente perfil={perfil} aoMudar={(tAmbiente) => set({ perfis: cfg.perfis.map((p) => (p.id === perfil.id ? { ...p, tAmbiente } : p)) })} />
+      <TempAmbiente perfil={perfil} aoMudar={(tAmbiente) => set({ perfis: comTempAmbiente(cfg.perfis, perfil.id, tAmbiente) })} />
+      {perfil.id === 'adega' && (
+        <Expansivel titulo="Temperatura pelos vinhos do cliente" resumo={cfg.vinhos.length ? `${cfg.vinhos.length} escolhido${cfg.vinhos.length > 1 ? 's' : ''}` : undefined}>
+          <VinhosCliente tipos={cfg.vinhos} aoMudarTipos={(vinhos) => set({ vinhos })} faixaAtual={perfil.tAmbiente}
+            aoAplicar={(f) => set({ perfis: comTempAmbiente(cfg.perfis, 'adega', f) })} />
+        </Expansivel>
+      )}
       <p class="nota">Carga: {perfil.carga}.{perfil.observacao ? ` ${perfil.observacao}` : ''}</p>
     </>
   );

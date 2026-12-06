@@ -2,7 +2,7 @@
 
 ## A confirmar pelo Júlio (já está no app com valor provisório)
 
-1. **DTD da adega 8 a 11 K.** Abaixo de 5 K há risco de mofo; acima de 11 K resseca. Precisa de fonte ou regra de campo.
+1. **DTD da adega 8 a 11 K.** Abaixo de 5 K há risco de mofo; acima de 11 K resseca. Precisa de fonte ou regra de campo. O Bloco 6 traz a fonte: classe 3, DT de 7 a 9 K (65 a 80% de UR). Decidir em F-007 P1, abaixo.
 2. **SA alvo ± 3 K em capilar.** A tolerância em torno do SA alvo foi assumida; confirmar se é ± 3 K.
 3. **Corrente:** limites de 60% e 100% da nominal para "baixa" e "alta".
 4. **Calor latente do sorvete (F-002 P1).** O catálogo usa 109 kJ/kg, mas pela fração de água (cerca de 60%) daria perto de 200 kJ/kg. De onde vem o 109? Se for porque o sorvete já chega parcialmente congelado, qual fração já vem congelada?
@@ -21,6 +21,35 @@ P1, P3, P5, P6 e P7 aplicadas. Ficaram de fora, para decidir depois: P2 (SA do e
 ## Decisões da ficha F-002 (carga térmica de câmara)
 
 P2, P3 (só na seleção) e P5 aplicadas. As perguntas abertas (P1, P3, P4 e P6) estão nos itens 4 a 7 de "A confirmar pelo Júlio", acima.
+
+## Decisões da ficha F-007 (Bloco 6: adegas, seleção, vidros e normas)
+
+Nada aplicado ainda. Especificação em [carga-termica/03-adegas-selecao-equipamentos.md](carga-termica/03-adegas-selecao-equipamentos.md).
+
+8. **DTD da adega (F-007 P1).** Trocar os 8–11 K por 7–9 K (classe 3) ou por 8–10 K (miolo para 60–65% de UR)?
+   - **Resposta:**
+9. **DTD de congelados (F-007 P2).** O app usa 3,9–7,3 K; o Bloco 6 diz 6–8 K. Qual vale?
+   - **Resposta:**
+10. **Fatores de THR (F-007 P3).** Pela conta, parecem baixos para compressor hermético resfriado pela sucção a 43 °C (implicam 69 a 83% do COP de Carnot). De que tabela e coluna vieram?
+    - **Resposta:**
+11. **Margem do vidro (F-007 P4).** Usar 2 K entre a face do vidro e o orvalho como "no limite", ou só o critério do bloco (> seco, ≤ sua)?
+    - **Resposta:**
+12. **Vidro aquecido (F-007 P5).** Que fração da potência vai para dentro da adega? Até decidir, 100%.
+    - **Resposta:**
+13. **Balanço de umidade (F-007 P6).** Avisar quando o equipamento tirar mais água do que entra e sugerir umidificador?
+    - **Resposta:**
+14. **Perfil adega na carga térmica (F-007 P7).** Estender para 5–18 °C (serviço) ou criar "adega de serviço"?
+    - **Resposta:**
+15. **Margem do compressor (F-007 P8).** "70–85% da nominal" e "1,05 a 1,30" não batem entre si. Confirma que 70–85% é tempo de funcionamento (já no t_op) e 1,05–1,30 é a margem de capacidade?
+    - **Resposta:**
+16. **Margem do compressor em adega (F-007 P9).** Limitar a 1,15?
+    - **Resposta:**
+17. **Faixas W/m³ (F-007 P10).** Falta a câmara grande de resfriados; e a fronteira de congelados "pequena × grande" é 500 ou 2.000 m³?
+    - **Resposta:**
+18. **Normas (F-007 P11).** Conferir os anos citados e, fora do RS, qual instrução técnica do Corpo de Bombeiros usar no lugar da RTCBMRS 31/2025.
+    - **Resposta:**
+19. **Temperatura de serviço por tipo de vinho (F-007 P12).** A tabela nova (champanhe brut 6 °C, branco leve 8 °C, rosé 9 °C, tinto leve 13 °C, tinto médio 15 °C, tinto encorpado 17 °C, e outros) está certa para o seu uso?
+    - **Resposta:**
 
 ## Falta teoria para as próximas etapas
 
