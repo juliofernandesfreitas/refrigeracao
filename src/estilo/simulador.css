@@ -132,3 +132,7 @@
 @media (prefers-reduced-motion: reduce) {
   .rc-zoom, .sumario-item { transition: none; }
 }
+
+/* Escolha Laboratório / Ao vivo (manifold pelo Bluetooth) */
+.simulador-fonte { margin-bottom: var(--e3); }
+.simulador-aovivo-conectar { display: flex; flex-direction: column; gap: var(--e2); margin-bottom: var(--e2); }

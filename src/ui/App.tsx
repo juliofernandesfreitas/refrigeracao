@@ -277,7 +277,7 @@ export function App() {
         {naSub && sub === 'vet' && <AjudaVet />}
         {naSub && sub === 'barra' && <EscolhaBarra barra={barra} setBarra={setBarra} />}
         {naSub && sub === 'bluetooth' && <CapturaBluetooth />}
-        {naSub && sub === 'simulador' && <SimuladorExploradorAdiado cfg={cfg} />}
+        {naSub && sub === 'simulador' && <SimuladorExploradorAdiado cfg={cfg} leituras={leituras} />}
         {naSub && sub === 'agenda' && <Agenda agenda={agenda} setAgenda={setAgenda} />}
         {naSub && sub === 'atendimentos' && (
           <Atendimentos lista={atendimentos} cfg={cfg} telaOcupada={telaOcupada} aoContinuar={continuarAtendimento}
