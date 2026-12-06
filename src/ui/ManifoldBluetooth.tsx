@@ -8,11 +8,19 @@ import type { Config } from './config';
 import { Folha } from './comp/Folha';
 import { Icone } from './comp/Icone';
 
+/** Endereço do último manifold que conectou. */
+const CHAVE_MANIFOLD = 'refrigeracao.manifold.v1';
+
 /** A conexão continua viva com a folha fechada: abrir de novo mostra a leitura na hora. */
 let conexao: ManifoldAoVivo | null = null;
 const ouvintes = new Set<(s: SituacaoAoVivo) => void>();
 function manifold(): ManifoldAoVivo {
-  conexao ??= new ManifoldAoVivo(ble, (s) => ouvintes.forEach((f) => f(s)));
+  conexao ??= new ManifoldAoVivo(ble, (s) => ouvintes.forEach((f) => f(s)), {
+    memoria: {
+      ler: () => { try { return localStorage.getItem(CHAVE_MANIFOLD); } catch { return null; } },
+      gravar: (id) => { try { localStorage.setItem(CHAVE_MANIFOLD, id); } catch { /* sem espaço */ } },
+    },
+  });
   return conexao;
 }
 
@@ -36,7 +44,7 @@ export function camposDoManifold(l: LeituraElitech, cfg: Config): Record<string,
 
 const TEXTO_ESTADO: Record<SituacaoAoVivo['estado'], string> = {
   parado: 'Desconectado',
-  procurando: 'Procurando o manifold…',
+  procurando: 'Procurando o manifold pelo anúncio…',
   conectando: 'Conectando…',
   iniciando: 'Pedindo as leituras…',
   lendo: 'Ao vivo',

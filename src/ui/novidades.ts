@@ -22,6 +22,8 @@ export const NOVIDADES: readonly Novidade[] = [
       'Conectou no manifold Elitech, as pressões e temperaturas já entram no Diagnóstico, sem tocar em Preencher.',
       'Enquanto estiver conectado, os números se atualizam a cada segundo, e o Resultado acompanha.',
       'A janela do Bluetooth fecha sozinha quando as leituras começam (só fica aberta se o gás do manifold for outro, para você escolher).',
+      'Corrigido "Manifold não encontrado": o app agora conecta direto no seu manifold pelo endereço, mesmo quando ele não aparece na procura (por exemplo, com o AI Tools aberto em segundo plano).',
+      'Se conectar e as leituras não vierem, o app pede de novo sozinho antes de avisar.',
     ],
   },
   {
