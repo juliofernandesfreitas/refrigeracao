@@ -13,6 +13,7 @@ import type { ComponentChildren } from 'preact';
 import { FotoManifold } from './FotoManifold';
 import { ManifoldBluetooth, camposDoManifold, useManifoldAoVivo } from './ManifoldBluetooth';
 import { temBluetooth } from '../bluetooth/plugin';
+import { PainelManifold } from './PainelManifold';
 import { CartaoSintoma, FolhaSintoma } from './Sintomas';
 import { camposDoSintoma, falhasDoSintoma, sintoma as acharSintoma } from '../core/sintomas';
 
@@ -164,12 +165,13 @@ export function Diagnostico({ cfg, leituras: c, setLeituras: setC, arExterno, ao
           )}
         </div>
         {camposBt && (
-          <p class="bt-ao-vivo" role="status"><span class="bt-ponto" aria-hidden="true" />Ao vivo do {bt.aparelho ?? 'manifold'}: pressões e temperaturas se atualizam sozinhas.</p>
+          <p class="nota ajuda">Ao vivo: os campos abaixo se atualizam sozinhos a cada segundo.</p>
         )}
         {comBluetooth && bt.estado === 'erro' && bt.erro && bt.leitura && (
           <p class="foto-aviso" role="alert"><Icone nome="alerta" />{bt.erro}</p>
         )}
       </section>
+      {camposBt && <PainelManifold cfg={cfg} />}
       {comBluetooth && (
         <ManifoldBluetooth cfg={cfg} aberta={folhaBt} aoFechar={() => setFolhaBt(false)} aoTrocarFluido={aoTrocarFluido}
           />

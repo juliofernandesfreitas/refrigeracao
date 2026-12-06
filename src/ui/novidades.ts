@@ -15,6 +15,16 @@ export interface Novidade {
 
 export const NOVIDADES: readonly Novidade[] = [
   {
+    id: '2026-12-06 03:45',
+    versao: '0.1.48',
+    titulo: 'Painel ao vivo do manifold',
+    itens: [
+      'Conectado ao manifold pelo Bluetooth, o Diagnóstico mostra um painel com as duas pressões em mostradores, com o mínimo e o máximo desde que conectou.',
+      'Também mostra a saturação de evaporação e de condensação, as temperaturas das pinças, o superaquecimento e o sub-resfriamento, com a faixa do tipo de sistema.',
+      'O mesmo painel fica em tela cheia em Mais › Manifold › Painel ao vivo do manifold. O botão Zerar recomeça o mínimo e o máximo.',
+    ],
+  },
+  {
     id: '2026-12-06 03:40',
     versao: '0.1.47',
     titulo: 'Simulador frigorífico ao vivo com o manifold',

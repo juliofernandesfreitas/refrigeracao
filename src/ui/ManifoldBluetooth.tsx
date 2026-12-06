@@ -2,6 +2,7 @@ import { useEffect, useRef, useState } from 'preact/hooks';
 import { ManifoldAoVivo, type SituacaoAoVivo } from '../bluetooth/manifoldAoVivo';
 import { ble } from '../bluetooth/plugin';
 import type { LeituraElitech } from '../bluetooth/elitech';
+import { SEM_EXTREMOS, somarExtremos, type Extremos } from '../bluetooth/painel';
 import { camposDaLeitura, idDoFluido } from '../foto/visor';
 import { UNIDADES } from '../core/unidades';
 import type { Config } from './config';
@@ -14,8 +15,21 @@ const CHAVE_MANIFOLD = 'refrigeracao.manifold.v1';
 /** A conexão continua viva com a folha fechada: abrir de novo mostra a leitura na hora. */
 let conexao: ManifoldAoVivo | null = null;
 const ouvintes = new Set<(s: SituacaoAoVivo) => void>();
+/** Mínimo e máximo das pressões desde que conectou (zeram a cada conexão nova ou no botão Zerar). */
+let extremos: Extremos = SEM_EXTREMOS;
+let ultimaLeitura: number | null = null;
+let estadoAnterior: SituacaoAoVivo['estado'] = 'parado';
+function aoMudar(s: SituacaoAoVivo) {
+  if ((estadoAnterior === 'parado' || estadoAnterior === 'erro') && s.estado !== 'parado' && s.estado !== 'erro') extremos = SEM_EXTREMOS;
+  estadoAnterior = s.estado;
+  if (s.estado === 'lendo' && s.leitura && s.quando !== ultimaLeitura) {
+    ultimaLeitura = s.quando;
+    extremos = somarExtremos(extremos, s.leitura);
+  }
+  ouvintes.forEach((f) => f(s));
+}
 function manifold(): ManifoldAoVivo {
-  conexao ??= new ManifoldAoVivo(ble, (s) => ouvintes.forEach((f) => f(s)), {
+  conexao ??= new ManifoldAoVivo(ble, aoMudar, {
     memoria: {
       ler: () => { try { return localStorage.getItem(CHAVE_MANIFOLD); } catch { return null; } },
       gravar: (id) => { try { localStorage.setItem(CHAVE_MANIFOLD, id); } catch { /* sem espaço */ } },
@@ -26,6 +40,16 @@ function manifold(): ManifoldAoVivo {
 
 /** Liga a conexão com o manifold (de qualquer tela). */
 export function conectarManifold(): void { void manifold().conectar(); }
+
+/** Mínimo e máximo das pressões (psi) desde que conectou. */
+export function extremosDoManifold(): Extremos { return extremos; }
+
+/** Zera o mínimo e o máximo (começam de novo na próxima leitura). */
+export function zerarExtremos(): void {
+  extremos = SEM_EXTREMOS;
+  const s = { ...manifold().situacao() };
+  ouvintes.forEach((f) => f(s));
+}
 
 /** Situação da conexão, atualizada a cada leitura. */
 export function useManifoldAoVivo(): SituacaoAoVivo {

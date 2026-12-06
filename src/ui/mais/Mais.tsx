@@ -29,6 +29,7 @@ export const SUBTELAS = {
   linha: 'SR na entrada da válvula',
   vet: 'Válvula de expansão (VET)',
   barra: 'Barra de atalhos',
+  painel: 'Painel ao vivo do manifold',
   bluetooth: 'Captura Bluetooth do manifold',
   simulador: 'Simulador frigorífico',
 } as const;
@@ -131,6 +132,7 @@ export function Mais({ barra, cfg, set, prefs, setPrefs, arExterno, tema, setTem
       </SecaoMenu>
 
       <SecaoMenu titulo="Manifold" id="mais-manifold">
+        <ItemMenu icone="diagnostico" titulo={SUBTELAS.painel} sub="Pressões com mínimo e máximo, saturação, pinças, SA e SR a cada segundo" aoTocar={() => abrir('painel')} />
         <ItemMenu icone="bluetooth" titulo={SUBTELAS.bluetooth} sub="Gravar o que o manifold manda pelo Bluetooth (Elitech LMG-10W)" aoTocar={() => abrir('bluetooth')} />
       </SecaoMenu>
 
