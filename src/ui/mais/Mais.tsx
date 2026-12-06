@@ -98,24 +98,24 @@ export function Mais({ tema, novidadeNova, abrir, qtdAtendimentos, visitasHoje }
         </div>
       </section>
 
-      <SecaoMenu titulo="Manifold" icone="bluetooth" id="mais-manifold" aberta={grupos.aberta('manifold')} aoAlternar={() => grupos.alternar('manifold')}>
+      <SecaoMenu titulo="Manifold" icone="bluetooth" id="mais-manifold" cor="#2F7BF6" aberta={grupos.aberta('manifold')} aoAlternar={() => grupos.alternar('manifold')}>
         <ItemMenu icone="bluetooth" titulo={SUBTELAS.bluetooth} sub="Gravar o que o manifold manda (Elitech LMG-10W)" aoTocar={() => abrir('bluetooth')} />
         <EscolhaIa e={escolhaIa} />
       </SecaoMenu>
 
-      <SecaoMenu titulo="Consulta técnica" icone="prancheta" id="mais-consulta" aberta={grupos.aberta('consulta')} aoAlternar={() => grupos.alternar('consulta')}>
+      <SecaoMenu titulo="Consulta técnica" icone="prancheta" id="mais-consulta" cor="#0FA67A" aberta={grupos.aberta('consulta')} aoAlternar={() => grupos.alternar('consulta')}>
         <ItemMenu icone="subida" titulo={SUBTELAS.linha} sub="SR perdido na subida da linha de líquido" aoTocar={() => abrir('linha')} />
         <ItemMenu icone="valvula" titulo={SUBTELAS.vet} sub="Teste do bulbo, ajuste e instalação" aoTocar={() => abrir('vet')} />
         <ItemMenu icone="ajustes" titulo={SUBTELAS.faixas} sub="SA, SR, DTD e CTOA de cada sistema" aoTocar={() => abrir('faixas')} />
         <ItemMenu icone="taca" titulo={SUBTELAS.vinhos} sub="Temperatura ideal e a da adega" aoTocar={() => abrir('vinhos')} />
       </SecaoMenu>
 
-      <SecaoMenu titulo="Configurações" icone="ajustes" id="mais-configuracoes" aberta={grupos.aberta('configuracoes')} aoAlternar={() => grupos.alternar('configuracoes')}>
+      <SecaoMenu titulo="Configurações" icone="ajustes" id="mais-configuracoes" cor="#E8930C" aberta={grupos.aberta('configuracoes')} aoAlternar={() => grupos.alternar('configuracoes')}>
         <ItemMenu icone="ajustes" titulo={SUBTELAS.medicao} sub="Equipamento, unidade e localização" aoTocar={() => abrir('medicao')} />
         <ItemMenu icone="sol" titulo={SUBTELAS.aparencia} sub="Tema, contorno e cabeçalho" aoTocar={() => abrir('aparencia')} />
       </SecaoMenu>
 
-      <SecaoMenu titulo="App" icone="info" id="mais-app" aberta={grupos.aberta('app')} aoAlternar={() => grupos.alternar('app')}>
+      <SecaoMenu titulo="App" icone="info" id="mais-app" cor="#0EA5C6" aberta={grupos.aberta('app')} aoAlternar={() => grupos.alternar('app')}>
         <ItemMenu icone="atualizar" titulo={SUBTELAS.atualizacoes} sub={atualizacao.automatica ? 'Automáticas ativadas' : 'Só quando você mandar'} aoTocar={() => abrir('atualizacoes')} />
         <ItemMenu icone="historico" titulo={SUBTELAS.versoes} sub="O que mudou em cada versão" valor={VERSAO_ATUAL} aviso={novidadeNova} aoTocar={() => abrir('versoes')} />
         <ItemMenu icone="dados" titulo={SUBTELAS.dados} sub="Guardar ou passar ajustes e atendimentos" aoTocar={() => abrir('dados')} />

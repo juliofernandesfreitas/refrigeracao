@@ -21,6 +21,7 @@ export const NOVIDADES: readonly Novidade[] = [
     itens: [
       'Os cartões Manifold, Consulta técnica, Configurações e App ficaram maiores, com cantos mais redondos, e mais perto um do outro.',
       'Os quatro atalhos do topo (Agenda, Atendimentos, Painel ao vivo e Simulador) ganharam destaque: maiores, ícone grande e cada um com sua cor.',
+      'Cada cartão tem um degradê leve da sua cor: Manifold azul, Consulta técnica verde, Configurações laranja e App ciano.',
     ],
   },
   {
