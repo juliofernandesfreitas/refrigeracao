@@ -1,7 +1,8 @@
-import { useEffect, useLayoutEffect, useState } from 'preact/hooks';
+import { useEffect, useLayoutEffect, useRef, useState } from 'preact/hooks';
 import { Folha } from '../comp/Folha';
 import { Icone } from '../comp/Icone';
 import type { DadosLinkVisita } from '../linkProfundo';
+import { entendeuAlgo, interpretarDitado, ouvir } from '../ditado';
 import {
   apagarVisita, diaDe, diaPorExtenso, duracao, guardarVisita, horaDe, instanteDe, linkMaps, linkWaze, minutosEntre, moverVisita,
   novaVisita, proximaOrdem, resumoDoDia, situacao, somarDias, tempoNoLocal, textoDoDia, visitasDoDia, type Visita,
@@ -43,6 +44,8 @@ export function Agenda({ agenda, setAgenda, link, aoConsumirLink }: Props) {
   const hoje = diaDe(new Date());
   const [dia, setDia] = useState(hoje);
   const [editando, setEditando] = useState<Visita | null>(null);
+  /** Ao abrir a folha pelo botão de voz, já começa a escutar. */
+  const [ditarAoAbrir, setDitarAoAbrir] = useState(false);
   const [msg, setMsg] = useState('');
   const visitas = visitasDoDia(agenda, dia);
   const agora = useAgora(visitas.some((v) => situacao(v) === 'no-local'));
@@ -145,10 +148,16 @@ export function Agenda({ agenda, setAgenda, link, aoConsumirLink }: Props) {
         })}
       </ol>
 
-      <button type="button" class="botao botao-principal largura-toda"
-        onClick={() => setEditando(novaVisita(dia, proximaOrdem(agenda, dia)))}>
-        <Icone nome="adicionar" />Nova visita
-      </button>
+      <div class="agenda-nova">
+        <button type="button" class="botao botao-principal"
+          onClick={() => { setDitarAoAbrir(false); setEditando(novaVisita(dia, proximaOrdem(agenda, dia))); }}>
+          <Icone nome="adicionar" />Nova visita
+        </button>
+        <button type="button" class="botao botao-secundario" aria-label="Nova visita por voz"
+          onClick={() => { setDitarAoAbrir(true); setEditando(novaVisita(dia, proximaOrdem(agenda, dia))); }}>
+          <Icone nome="microfone" />Por voz
+        </button>
+      </div>
 
       {visitas.length > 0 && (
         <section class="cartao agenda-enviar">
@@ -168,7 +177,7 @@ export function Agenda({ agenda, setAgenda, link, aoConsumirLink }: Props) {
         </section>
       )}
 
-      <FolhaVisita visita={editando} existe={!!editando && agenda.some((v) => v.id === editando.id)} aoFechar={() => setEditando(null)}
+      <FolhaVisita visita={editando} ditarAoAbrir={ditarAoAbrir} existe={!!editando && agenda.some((v) => v.id === editando.id)} aoFechar={() => setEditando(null)}
         aoSalvar={(v) => { setAgenda((l) => guardarVisita(l, v)); setEditando(null); if (v.dia !== dia) irPara(v.dia); }}
         aoApagar={(id) => { setAgenda((l) => apagarVisita(l, id)); setEditando(null); }} />
     </>
@@ -178,23 +187,47 @@ export function Agenda({ agenda, setAgenda, link, aoConsumirLink }: Props) {
 interface FolhaProps {
   visita: Visita | null;
   existe: boolean;
+  ditarAoAbrir?: boolean;
   aoFechar: () => void;
   aoSalvar: (v: Visita) => void;
   aoApagar: (id: string) => void;
 }
 
 /** Folha para pôr ou corrigir uma visita: cliente, endereço, serviço, hora combinada, observação e as horas marcadas. */
-function FolhaVisita({ visita, existe, aoFechar, aoSalvar, aoApagar }: FolhaProps) {
+function FolhaVisita({ visita, existe, ditarAoAbrir, aoFechar, aoSalvar, aoApagar }: FolhaProps) {
   const [f, setF] = useState({ cliente: '', endereco: '', servico: '', hora: '', obs: '', dia: '', chegada: '', saida: '' });
   const [confirmarApagar, setConfirmarApagar] = useState(false);
   const [erro, setErro] = useState('');
+  const [ouvindo, setOuvindo] = useState(false);
+  const [ouvido, setOuvido] = useState('');
+  const vivo = useRef(true);
+  useEffect(() => { vivo.current = true; return () => { vivo.current = false; }; }, []);
+  /** Escuta uma frase e preenche os campos que entendeu (os outros ficam como estão). */
+  const ditar = async () => {
+    if (ouvindo) return;
+    setOuvindo(true); setErro(''); setOuvido('');
+    const r = await ouvir();
+    if (!vivo.current) return;
+    setOuvindo(false);
+    if ('erro' in r) { setErro(r.erro); return; }
+    if (!r.texto) return; // cancelou a janela de voz
+    const d = interpretarDitado(r.texto);
+    setOuvido(r.texto);
+    if (!entendeuAlgo(d)) { setErro('Não entendi. Tente: "cliente Padaria Central, serviço preventiva, amanhã às 14 horas".'); return; }
+    setF((x) => ({
+      ...x,
+      cliente: d.cliente || x.cliente, endereco: d.endereco || x.endereco, servico: d.servico || x.servico,
+      dia: d.dia || x.dia, hora: d.hora || x.hora, obs: d.obs ? (x.obs ? `${x.obs}\n${d.obs}` : d.obs) : x.obs,
+    }));
+  };
   useLayoutEffect(() => {
     if (!visita) return;
     setF({
       cliente: visita.cliente, endereco: visita.endereco, servico: visita.servico, hora: visita.hora, obs: visita.obs,
       dia: visita.dia, chegada: horaDe(visita.chegada), saida: horaDe(visita.saida),
     });
-    setConfirmarApagar(false); setErro('');
+    setConfirmarApagar(false); setErro(''); setOuvido('');
+    if (ditarAoAbrir && !existe) void ditar();
   }, [visita?.id]);
   if (!visita) return null;
   const campo = (k: keyof typeof f) => (e: Event) => setF((x) => ({ ...x, [k]: (e.currentTarget as HTMLInputElement).value }));
@@ -220,6 +253,14 @@ function FolhaVisita({ visita, existe, aoFechar, aoSalvar, aoApagar }: FolhaProp
 
   return (
     <Folha aberta titulo={existe ? 'Editar visita' : 'Nova visita'} aoFechar={aoFechar} rotuloFechar="Cancelar">
+      {!existe && (
+        <>
+          <button type="button" class="botao botao-secundario largura-toda" onClick={ditar} disabled={ouvindo}>
+            <Icone nome="microfone" />{ouvindo ? 'Ouvindo…' : 'Ditar a visita'}
+          </button>
+          {ouvido && <p class="nota ajuda" role="status">Ouvi: “{ouvido}”. Confira os campos abaixo.</p>}
+        </>
+      )}
       <label class="campo-livre">
         <span class="campo-rotulo">Cliente</span>
         <input type="text" value={f.cliente} autocomplete="off" enterKeyHint="next" placeholder="Ex.: Padaria Central" onInput={campo('cliente')} />

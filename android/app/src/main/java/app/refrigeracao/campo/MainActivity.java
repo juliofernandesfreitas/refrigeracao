@@ -43,6 +43,7 @@ public class MainActivity extends BridgeActivity {
     @Override
     public void onCreate(Bundle savedInstanceState) {
         registerPlugin(TaxaTelaPlugin.class);
+        registerPlugin(DitadoPlugin.class);
         super.onCreate(savedInstanceState);
         // A escolha fica guardada também aqui, para valer desde a abertura, antes da parte web carregar.
         taxaAlvo = getSharedPreferences(PREFS, MODE_PRIVATE).getFloat(CHAVE_TAXA, TAXA_PADRAO);
