@@ -1,7 +1,7 @@
 import { Chave } from './Chave';
 import { ITENS_CABECALHO, alternarItem, type Cabecalho } from '../cabecalho';
 
-/** Chaves do cabeçalho: fixo ou rolável e quais indicadores aparecem. Usado na janela de ajuste e em Mais › Configurações. */
+/** Chaves do cabeçalho: fixo ou rolável e quais indicadores aparecem. Usado na janela de ajuste e em Ajustes › Aparência. */
 export function ItensCabecalho({ cab, setCab, comFixo = true }: { cab: Cabecalho; setCab: (m: Partial<Cabecalho>) => void; comFixo?: boolean }) {
   return (
     <div class="grupo-auto">

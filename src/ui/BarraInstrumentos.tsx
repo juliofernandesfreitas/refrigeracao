@@ -63,3 +63,18 @@ export function BarraInstrumentos({ aoAbrir = true }: Props) {
     </div>
   );
 }
+
+/** Duas luzinhas no topo de Aparelhos: manifold e vacuômetro (só aparecem se o aparelho tem Bluetooth). */
+export function LuzesTopo() {
+  const m = useManifoldAoVivo();
+  const v = useVacuometro();
+  if (!temBluetooth()) return null;
+  const lm = luzDe(m.estado, m.reconectando);
+  const lv = luzDe(v.estado, v.reconectando);
+  return (
+    <span class="luzes-topo" role="group" aria-label="Instrumentos Bluetooth">
+      <span class={`luz-topo luz-${lm}`} aria-label={`Manifold: ${TEXTO_LUZ[lm]}`}><span class="instr-luz" aria-hidden="true" />Manifold</span>
+      <span class={`luz-topo luz-${lv}`} aria-label={`Vacuômetro: ${TEXTO_LUZ[lv]}`}><span class="instr-luz" aria-hidden="true" />Vacuômetro</span>
+    </span>
+  );
+}

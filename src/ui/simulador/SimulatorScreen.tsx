@@ -4,7 +4,7 @@
  *   - SimuladorDiagnostico: cartão dentro do Resultado do Diagnóstico, no layout enxuto (Clean). O motor de
  *     cálculo escolhe sozinho o cenário a partir das leituras; o técnico só toca nas peças, escolhe trechos
  *     no sumário e liga o "Explicar ao Cliente".
- *   - SimuladorExplorador: subtela do menu Mais (Laboratório). Presets de equipamento, cenários e todos os
+ *   - SimuladorExplorador: ficha Simulador da aba Consulta (Laboratório). Presets de equipamento, cenários e todos os
  *     seletores: princípio e construção do compressor (com aviso discreto das combinações atípicas),
  *     dispositivo de expansão, orifício e equalização (interna/externa) da VET e fluido.
  *
@@ -189,7 +189,7 @@ function Chips<T extends string>({ rotulo, opcoes, valor, aoEscolher, nomes, rol
 
 type FonteSimulador = 'laboratorio' | 'aovivo';
 
-/** Menu Mais › Simulador: Laboratório (tudo livre) ou Ao vivo (leituras do manifold pelo Bluetooth). */
+/** Consulta › Simulador: Laboratório (tudo livre) ou Ao vivo (leituras do manifold pelo Bluetooth). */
 export function SimuladorExplorador({ cfg, leituras = {} }: { cfg: Config; leituras?: Campos }) {
   const [fonte, setFonte] = useState<FonteSimulador>('laboratorio');
   return (

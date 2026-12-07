@@ -140,7 +140,7 @@ a mudança seria feita em `App.tsx`, `barra.ts`, `mais/Mais.tsx` e nos testes de
 
 ---
 
-# Status: itens 1 a 5 já aplicados no app real (branch do PR #56, sem merge)
+# Status: itens 1 a 5 aplicados no app real (versão 0.1.65)
 
 | Item | Onde ficou no app real |
 |---|---|
@@ -150,7 +150,7 @@ a mudança seria feita em `App.tsx`, `barra.ts`, `mais/Mais.tsx` e nos testes de
 | 4. "Aparelhos" no lugar de "Manifold" | título do grupo em Mais (o app real ainda não tem a barra de 5 abas) |
 | 5. Atualizações + Histórico = um item | Mais › App › "Atualizações e versões" (uma tela) |
 
-Ainda só desenhado (sem alteração no código): barra de 5 abas, Estática dentro do Diagnóstico, contexto em uma linha e sugestões A a E.
+**Versão 0.1.66:** o resto também foi aplicado: barra de 5 abas fixas, Estática dentro do Diagnóstico, contexto em uma linha e sugestões A a E. Não foi feito só o botão "Usar no Diagnóstico" da tela Aparelhos (não existia no app; as leituras ao vivo já entram sozinhas no Diagnóstico).
 
 ---
 

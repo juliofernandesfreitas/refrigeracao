@@ -1,25 +1,31 @@
-import { useEffect, useRef, useState } from 'preact/hooks';
+import { useEffect, useState } from 'preact/hooks';
 import { useConfig } from './config';
 import { Diagnostico } from './Diagnostico';
 import { TabelaPT } from './TabelaPT';
 import { PressaoEstatica } from './PressaoEstatica';
 import { Faixas } from './Faixas';
-import { EscolhaDoCabecalho, Sistema, TITULO_ESCOLHA, type ItemEscolha } from './Sistema';
+import { Sistema } from './Sistema';
 import { Folha } from './comp/Folha';
 import { Icone } from './comp/Icone';
 import { BarraAtalhos } from './comp/BarraAtalhos';
-import { atalho, useBarra, type IdAtalho } from './barra';
+import { aba as infoAba, useBarra, type IdAba } from './barra';
 import { fluido } from '../core/saturacao';
 import { UNIDADES } from '../core/unidades';
 import { usePreferencias } from './preferencias';
 import { useLocalAutomatico } from './automatico';
 import { AvisoAtualizacao, CartaoAtualizacoes } from './Atualizacoes';
+import { useAtualizacao } from '../atualizacao/atualizador';
 import { BotaoFichaFluido } from './FichaFluido';
 import { marcarVistas, temNaoVista } from './novidades';
 import { useTema } from './tema';
 import { CabecalhoVoltar } from './comp/CabecalhoVoltar';
-import { Mais, SUBTELAS, type Subtela } from './mais/Mais';
-import { Medicao } from './mais/Medicao';
+import { Ajustes, SUBTELAS, type Subtela } from './mais/Ajustes';
+import { FotoIa } from './mais/FotoIa';
+import { SubAbas } from './comp/SubAbas';
+import {
+  CONSULTA_COM_CONTEXTO, FICHAS_APARELHOS, FICHAS_CONSULTA, FICHAS_DIAG, FICHAS_SERVICO, linhaDeContexto,
+  type FichaAparelhos, type FichaConsulta, type FichaDiag, type FichaServico,
+} from './fichas';
 import { Aparencia } from './mais/Aparencia';
 import { HistoricoVersoes } from './mais/HistoricoVersoes';
 import { DadosExportacao } from './mais/DadosExportacao';
@@ -31,12 +37,11 @@ import { EscolhaBarra, itensDaBarra } from './mais/EscolhaBarra';
 import { CapturaBluetooth } from './mais/CapturaBluetooth';
 import { PainelManifold } from './PainelManifold';
 import { VacuometroTesto } from './VacuometroTesto';
-import { BarraInstrumentos } from './BarraInstrumentos';
+import { BarraInstrumentos, LuzesTopo } from './BarraInstrumentos';
 import { SimuladorExploradorAdiado } from './simulador/adiado';
 import { useCabecalho } from './cabecalho';
 import { useSaidaSegura } from './saida';
-import { limparEstadoPreso, voltouDeAtendimentos } from './historico';
-import { ItensCabecalho } from './comp/ItensCabecalho';
+import { limparEstadoPreso } from './historico';
 import { AvisoSaida, ConfirmaSaida } from './comp/ConfirmaSaida';
 import {
   ANDAMENTO_VAZIO, ESTATICA_VAZIA, andamentoVazio, apagar, guardar, novoId, useAndamento, useListaAtendimentos, type Atendimento,
@@ -49,13 +54,8 @@ import { diaDe, situacao, useAgenda, visitasDoDia } from './agenda';
 import { testePressaoEstatica } from '../core/diagnostico';
 import { fmt, lerNumero } from './campos';
 
-/** Navegação principal: os atalhos que o usuário escolheu (Mais › Barra de atalhos) e o menu Mais, fixo no fim. */
-type Aba = IdAtalho | 'mais';
-
-/** Telas que só usam a configuração técnica no topo (fluido, sistema, unidade, altitude). */
-const COM_CONTEXTO: readonly Aba[] = ['diag', 'pt', 'estatica'];
-/** Telas do menu Mais que também podem virar atalho: abrem com o mesmo visual de subtela. */
-const ATALHO_SUBTELA: readonly Aba[] = ['linha', 'vet', 'faixas', 'agenda'];
+/** Navegação principal: cinco abas fixas na barra de baixo; cada uma tem suas fichas no topo (src/ui/fichas.ts). */
+type Aba = IdAba;
 
 /** Nome curto do tipo de sistema para a barra de contexto. */
 const CURTO: Record<string, string> = {
@@ -68,11 +68,13 @@ export function App() {
   const [cfg, set] = useConfig();
   const [prefs, setPrefs] = usePreferencias();
   const [barra, setBarra] = useBarra();
-  const [aba, setAba] = useState<Aba>(() => barra.atalhos[0]);
+  const [aba, setAba] = useState<Aba>('diag');
+  const [fichaDiag, setFichaDiag] = useState<FichaDiag>('leituras');
+  const [fichaConsulta, setFichaConsulta] = useState<FichaConsulta>('pt');
+  const [fichaAparelhos, setFichaAparelhos] = useState<FichaAparelhos>('vivo');
+  const [fichaServico, setFichaServico] = useState<FichaServico>('agenda');
+  const atualizacao = useAtualizacao();
   const [folha, setFolha] = useState(false);
-  /** Item do cabeçalho tocado: abre só a escolha dele. */
-  const [itemCab, setItemCab] = useState<ItemEscolha | null>(null);
-  const [folhaCabecalho, setFolhaCabecalho] = useState(false);
   const [cab, setCab] = useCabecalho();
   // Leituras do Diagnóstico e da Estática: ficam guardadas no celular mesmo se o app fechar.
   const [andamento, setAndamento] = useAndamento();
@@ -85,10 +87,6 @@ export function App() {
   const atual = atendimentos.find((a) => a.id === andamento.atendimentoId);
   const [resultadoAberto, setResultadoAberto] = useState(false);
   const [sub, setSub] = useState<Subtela | null>(null);
-  // Atendimentos salvos: o 1º Voltar leva ao menu Mais; o 2º, estando nele, leva ao Diagnóstico.
-  const subAtual = useRef<Subtela | null>(null);
-  subAtual.current = sub;
-  const veioDeAtendimentos = useRef(false);
   const [tema, setTema] = useTema();
   const [novidadeNova, setNovidadeNova] = useState(() => temNaoVista());
   const { arExterno } = useLocalAutomatico({
@@ -97,15 +95,13 @@ export function App() {
     aoAchar: (m) => set({ altitude: String(m) }),
   });
 
-  // Resultado e telas do menu Mais entram no histórico para o botão Voltar do celular fechar só elas.
+  // Resultado e telas de Ajustes entram no histórico para o botão Voltar do celular fechar só elas.
   useEffect(() => {
-    // Recarregar (ex.: "Atualizar agora") mantém o estado da entrada do histórico, mas o app nasce no menu Mais:
+    // Recarregar (ex.: "Atualizar agora") mantém o estado da entrada do histórico, mas o app nasce na tela principal:
     // sem limpar, o Voltar de qualquer subtela cai de novo em Atualizações e a saída fica presa.
     limparEstadoPreso(history);
-    // Aparência › Barra de atalhos empilha uma subtela sobre outra: Voltar devolve à de baixo.
     const voltar = () => {
       const novo = (history.state as { sub?: Subtela } | null)?.sub ?? null;
-      veioDeAtendimentos.current = voltouDeAtendimentos(subAtual.current, novo);
       setResultadoAberto(false);
       setSub(novo);
     };
@@ -122,10 +118,9 @@ export function App() {
     else setResultadoAberto(false);
     window.scrollTo(0, 0);
   };
-  const noResultado = aba === 'diag' && resultadoAberto;
+  const noResultado = aba === 'diag' && fichaDiag === 'leituras' && resultadoAberto;
 
   const abrirSub = (s: Subtela) => {
-    veioDeAtendimentos.current = false;
     const nivel = ((history.state as { nivel?: number } | null)?.nivel ?? 0) + 1;
     history.pushState({ sub: s, nivel }, '');
     setSub(s);
@@ -143,15 +138,14 @@ export function App() {
     if (nivel > 0) history.go(-nivel);
     setSub(null);
   };
-  const naSub = aba === 'mais' && sub !== null;
+  const naSub = aba === 'ajustes' && sub !== null;
 
   // Botão Voltar do Android: fecha janelas, depois resultado e subtelas; na tela principal pede confirmação para sair.
   const saida = useSaidaSegura({
-    podeVoltarNoApp: () => resultadoAberto || sub !== null || (aba === 'mais' && veioDeAtendimentos.current),
+    podeVoltarNoApp: () => resultadoAberto || sub !== null,
     voltarNoApp: () => {
       if (resultadoAberto) fecharResultado();
-      else if (sub !== null) fecharSub();
-      else { veioDeAtendimentos.current = false; setAba('diag'); window.scrollTo(0, 0); } // 2º Voltar a partir de Atendimentos
+      else fecharSub();
     },
   });
 
@@ -173,10 +167,9 @@ export function App() {
   // O estilo vai para o <html>: a bolha precisa de uma barra mais alta e o conteúdo sobe junto.
   useEffect(() => { document.documentElement.dataset.barra = barra.estilo; }, [barra.estilo]);
 
-  const titulo = aba === 'mais' ? 'Mais' : atalho(aba).titulo;
-  // Mais e as consultas não usam o contexto do topo: o topo fica só com o título.
-  const comContexto = COM_CONTEXTO.includes(aba);
-  const abaSubtela = ATALHO_SUBTELA.includes(aba);
+  const titulo = infoAba(aba).titulo;
+  // Diagnóstico e as consultas que usam fluido, unidade e altitude mostram o contexto em uma linha no topo.
+  const comContexto = aba === 'diag' || (aba === 'consulta' && CONSULTA_COM_CONTEXTO.includes(fichaConsulta));
   const perfil = cfg.perfis.find((p) => p.id === cfg.perfil) ?? cfg.perfis[0];
   const uni = UNIDADES.find((u) => u.id === cfg.unidade)!.rotulo;
   const temLeitura = Object.values(leituras).some((v) => v !== '');
@@ -215,19 +208,19 @@ export function App() {
     if (cfg.perfis.some((p) => p.id === a.contexto.perfil)) m.perfil = a.contexto.perfil;
     if (a.contexto.compressor) m.compressor = a.contexto.compressor;
     set(m);
-    fecharSub();
     setAba('diag');
+    setFichaDiag('leituras');
   };
   const telaOcupada = (id: string) => !andamentoVazio(andamento) && andamento.atendimentoId !== id;
   const aviso = atual ? <AvisoContinuando atual={atual} aoNovo={() => setAndamento(() => ANDAMENTO_VAZIO)} /> : null;
   const cartaoSalvar = <CartaoSalvar atual={atual} aoAbrir={() => setFolhaSalvar(true)} />;
-  // Indicadores escolhidos em "Ajustar cabeçalho"; o Sistema só existe no Diagnóstico.
-  const camposContexto = [
-    { id: 'fluido', rotulo: 'Fluido', valor: fluido(cfg.fluido).rotulo, forte: true },
-    { id: 'sistema', rotulo: 'Sistema', valor: CURTO[perfil.id] ?? perfil.nome },
-    { id: 'unidade', rotulo: 'Unidade', valor: uni },
-    { id: 'altitude', rotulo: 'Altitude (GPS)', valor: `${cfg.altitude || '0'} m`, gps: true },
-  ].filter((c) => cab.itens.includes(c.id as typeof cab.itens[number]) && (c.id !== 'sistema' || aba === 'diag'));
+  // Contexto em uma linha, só com os indicadores ligados em Ajustes › Aparência; tocar abre "Equipamento e local".
+  const contexto = linhaDeContexto(cab.itens, {
+    fluido: fluido(cfg.fluido).rotulo, sistema: CURTO[perfil.id] ?? perfil.nome, unidade: uni, altitude: `${cfg.altitude || '0'} m`,
+  }, aba === 'diag');
+  const resumoEquipamento = `${fluido(cfg.fluido).rotulo} · ${CURTO[perfil.id] ?? perfil.nome} · ${cfg.altitude || '0'} m`;
+  // Ponto vermelho em Ajustes: novidade que ainda não foi vista ou atualização esperando.
+  const avisoAtualizacao = novidadeNova || ['disponivel', 'pronta', 'precisa-apk'].includes(atualizacao.fase);
 
   return (
     <>
@@ -236,80 +229,82 @@ export function App() {
           <CabecalhoVoltar titulo="Resultado" rotuloVoltar="Voltar às leituras" aoVoltar={fecharResultado}
             sub={`${fluido(cfg.fluido).rotulo} · ${CURTO[perfil.id] ?? perfil.nome} · ${cfg.altitude || '0'} m`} />
         )}
-        {naSub && (() => {
-          // Subtela aberta por cima de outra (Aparência › Barra de atalhos): Voltar leva à de baixo.
-          const nivel = (history.state as { nivel?: number } | null)?.nivel ?? 1;
-          const deAparencia = sub === 'barra' && nivel > 1;
-          return <CabecalhoVoltar titulo={SUBTELAS[sub]} sub={deAparencia ? 'Mais › Aparência' : 'Mais'}
-            rotuloVoltar={deAparencia ? 'Voltar a Aparência' : 'Voltar ao menu Mais'} aoVoltar={fecharSub} />;
-        })()}
+        {naSub && (
+          <CabecalhoVoltar titulo={SUBTELAS[sub]} sub="Ajustes" rotuloVoltar="Voltar a Ajustes" aoVoltar={fecharSub} />
+        )}
         {!noResultado && !naSub && (<>
         <div class="painel-linha">
           <h1>{titulo}</h1>
           <div class="painel-acoes">
-            {aba === 'diag' && (temLeitura || atual || andamento.sintoma) && (
+            {aba === 'diag' && fichaDiag === 'leituras' && (temLeitura || atual || andamento.sintoma) && (
               <button type="button" class="botao-painel" onClick={() => setAndamento((a) => {
                 const { sintoma: _, ...resto } = a;
                 return { ...resto, leituras: {}, atendimentoId: temEstatica ? a.atendimentoId : null };
               })}>Limpar</button>
             )}
-            {aba === 'estatica' && temEstatica && (
+            {aba === 'diag' && fichaDiag === 'estatica' && temEstatica && (
               <button type="button" class="botao-painel" onClick={() => setAndamento((a) => ({ ...a, estatica: ESTATICA_VAZIA }))}>Limpar</button>
             )}
-            {comContexto && (
-              <button type="button" class="botao-info claro" aria-label="Ajustar o que o cabeçalho mostra" onClick={() => setFolhaCabecalho(true)}>
-                <Icone nome="ajustes" tamanho={18} espessura={2.4} />
-              </button>
-            )}
-            {comContexto && (
-              <button type="button" class="botao-info claro" aria-pressed={cab.fixo} onClick={() => setCab({ fixo: !cab.fixo })}
-                aria-label={cab.fixo ? 'Cabeçalho fixo: tocar para deixar rolar com a tela' : 'Cabeçalho rolável: tocar para fixar no topo'}>
-                <Icone nome={cab.fixo ? 'alfinete' : 'alfineteLivre'} tamanho={18} espessura={2.4} />
-              </button>
-            )}
+            {aba === 'aparelhos' && <LuzesTopo />}
             {comContexto && <BotaoFichaFluido id={cfg.fluido} rotulo={fluido(cfg.fluido).rotulo} claro />}
           </div>
         </div>
-        {comContexto && camposContexto.length > 0 && (
-          // Cada campo abre só a escolha dele (o fluido já com a busca); nada é cortado: o valor quebra linha se faltar espaço.
-          <div class={`contexto-grade ${['', 'um', 'dois', 'tres', 'quatro'][camposContexto.length]}`}>
-            {camposContexto.map((c) => (
-              <button type="button" class="contexto-campo" onClick={() => setItemCab(c.id as ItemEscolha)} aria-label={`${c.rotulo}: ${c.valor}. Trocar`}>
-                <span class="contexto-rotulo">{c.rotulo}</span>
-                <span class={`contexto-valor${'forte' in c ? ' forte' : ''}`}>
-                  {'gps' in c && <span class="icone-gps"><Icone nome="local" tamanho={15} espessura={2.4} /></span>}
-                  {c.valor}
-                </span>
-              </button>
-            ))}
-          </div>
+        {comContexto && contexto !== '' && (
+          // Uma linha só; tocar abre "Equipamento e local" (fluido, sistema, unidade e altitude).
+          <button type="button" class="contexto-linha" onClick={() => setFolha(true)} aria-label={`${contexto}. Trocar equipamento e local`}>
+            <span class="icone-gps"><Icone nome="local" tamanho={15} espessura={2.4} /></span>
+            <span class="contexto-linha-texto">{contexto}</span>
+            <Icone nome="abaixo" tamanho={16} espessura={2.4} />
+          </button>
+        )}
+        {aba === 'diag' && <SubAbas rotulo="Diagnóstico" fichas={FICHAS_DIAG} ativa={fichaDiag} aoEscolher={setFichaDiag} />}
+        {aba === 'consulta' && <SubAbas rotulo="Consulta" fichas={FICHAS_CONSULTA} ativa={fichaConsulta} aoEscolher={setFichaConsulta} colunas={3} />}
+        {aba === 'aparelhos' && <SubAbas rotulo="Aparelhos" fichas={FICHAS_APARELHOS} ativa={fichaAparelhos} aoEscolher={setFichaAparelhos} colunas={3} />}
+        {aba === 'servico' && (
+          <SubAbas rotulo="Serviço" ativa={fichaServico} aoEscolher={setFichaServico}
+            fichas={FICHAS_SERVICO.map((f) => ({ ...f, contagem: f.id === 'agenda' ? hoje.length : atendimentos.length }))} />
         )}
         </>)}
       </header>
 
-      <main class={`tela tela-${aba}${naSub ? ` subtela subtela-${sub}` : abaSubtela ? ` subtela subtela-${aba}` : ''}`}>
+      <main class={`tela tela-${aba === 'diag' && fichaDiag === 'estatica' ? 'estatica' : aba}${naSub ? ` subtela subtela-${sub}` : aba === 'consulta' && fichaConsulta === 'faixas' ? ' subtela subtela-faixas' : ''}`}>
         <AvisoAtualizacao />
-        {aba === 'diag' && <Diagnostico cfg={cfg} leituras={leituras} setLeituras={setLeituras} arExterno={arExterno} aoTrocarFluido={(id) => set({ fluido: id })}
+        {aba === 'diag' && fichaDiag === 'leituras' && <Diagnostico cfg={cfg} leituras={leituras} setLeituras={setLeituras} arExterno={arExterno} aoTrocarFluido={(id) => set({ fluido: id })}
           resultadoAberto={resultadoAberto} abrirResultado={abrirResultado} fecharResultado={fecharResultado} topo={aviso} fimResultado={cartaoSalvar}
           sintoma={andamento.sintoma} setSintoma={(id) => setAndamento((a) => {
             const { sintoma: _, ...resto } = a;
             return id ? { ...resto, sintoma: id } : resto;
           })} />}
-        {aba === 'pt' && <TabelaPT cfg={cfg} set={set} />}
-        {aba === 'estatica' && <PressaoEstatica cfg={cfg} valor={andamento.estatica} onValor={(estatica) => setAndamento((a) => ({ ...a, estatica }))}
+        {aba === 'diag' && fichaDiag === 'estatica' && <PressaoEstatica cfg={cfg} valor={andamento.estatica} onValor={(estatica) => setAndamento((a) => ({ ...a, estatica }))}
           topo={aviso} fim={cartaoSalvar} />}
-        {aba === 'linha' && <LinhaLiquido cfg={cfg} leituras={leituras} />}
-        {aba === 'vet' && <AjudaVet />}
-        {aba === 'faixas' && <Faixas cfg={cfg} set={set} />}
-        {aba === 'agenda' && <Agenda agenda={agenda} setAgenda={setAgenda} />}
-        {aba === 'mais' && !naSub && (
-          <Mais tema={tema} novidadeNova={novidadeNova} abrir={abrirSub}
-            qtdAtendimentos={atendimentos.length}
-            visitasHoje={{ total: hoje.length, faltam: hoje.filter((v) => situacao(v) !== 'feita').length }} />
+
+        {aba === 'consulta' && fichaConsulta === 'pt' && <TabelaPT cfg={cfg} set={set} />}
+        {aba === 'consulta' && fichaConsulta === 'linha' && <LinhaLiquido cfg={cfg} leituras={leituras} />}
+        {aba === 'consulta' && fichaConsulta === 'vet' && <AjudaVet />}
+        {aba === 'consulta' && fichaConsulta === 'faixas' && <Faixas cfg={cfg} set={set} />}
+        {aba === 'consulta' && fichaConsulta === 'vinhos' && <Vinhos cfg={cfg} set={set} />}
+        {aba === 'consulta' && fichaConsulta === 'simulador' && <SimuladorExploradorAdiado cfg={cfg} leituras={leituras} />}
+
+        {aba === 'aparelhos' && (fichaAparelhos === 'vivo' || fichaAparelhos === 'vacuometro') && <BarraInstrumentos />}
+        {aba === 'aparelhos' && fichaAparelhos === 'vivo' && <PainelManifold cfg={cfg} comConectar />}
+        {aba === 'aparelhos' && fichaAparelhos === 'vacuometro' && <VacuometroTesto />}
+        {aba === 'aparelhos' && fichaAparelhos === 'foto' && <FotoIa />}
+        {aba === 'aparelhos' && fichaAparelhos === 'bluetooth' && <CapturaBluetooth />}
+
+        {aba === 'servico' && fichaServico === 'agenda' && <Agenda agenda={agenda} setAgenda={setAgenda} />}
+        {aba === 'servico' && fichaServico === 'atendimentos' && (
+          <Atendimentos lista={atendimentos} cfg={cfg} telaOcupada={telaOcupada} aoContinuar={continuarAtendimento}
+            aoApagar={(id) => {
+              setAtendimentos((l) => apagar(l, id));
+              if (andamento.atendimentoId === id) setAndamento((a) => ({ ...a, atendimentoId: null }));
+            }} />
         )}
-        {naSub && sub === 'medicao' && <Medicao cfg={cfg} set={set} prefs={prefs} setPrefs={setPrefs} arExterno={arExterno} abrirEquipamento={() => setFolha(true)} />}
-        {naSub && sub === 'aparencia' && <Aparencia barra={barra} tema={tema} setTema={setTema} cab={cab} setCab={setCab} abrirBarra={() => abrirSub('barra')} />}
-        {naSub && sub === 'faixas' && <Faixas cfg={cfg} set={set} />}
+
+        {aba === 'ajustes' && !naSub && (
+          <Ajustes tema={tema} estiloBarra={barra.estilo} avisoAtualizacao={avisoAtualizacao} equipamento={resumoEquipamento} unidade={uni}
+            abrir={abrirSub} abrirEquipamento={() => setFolha(true)} />
+        )}
+        {naSub && sub === 'aparencia' && <Aparencia tema={tema} setTema={setTema} cab={cab} setCab={setCab} />}
         {naSub && sub === 'atualizacoes' && (
           <>
             <CartaoAtualizacoes />
@@ -321,28 +316,11 @@ export function App() {
         )}
         {naSub && sub === 'dados' && <DadosExportacao />}
         {naSub && sub === 'sobre' && <SobreApp />}
-        {naSub && sub === 'linha' && <LinhaLiquido cfg={cfg} leituras={leituras} />}
-        {naSub && sub === 'vet' && <AjudaVet />}
-        {naSub && sub === 'vinhos' && <Vinhos cfg={cfg} set={set} />}
         {naSub && sub === 'barra' && <EscolhaBarra barra={barra} setBarra={setBarra} />}
-        {naSub && (sub === 'painel' || sub === 'vacuometro') && <BarraInstrumentos />}
-        {naSub && sub === 'painel' && <PainelManifold cfg={cfg} comConectar />}
-        {naSub && sub === 'vacuometro' && <VacuometroTesto />}
-        {naSub && sub === 'bluetooth' && <CapturaBluetooth />}
-        {naSub && sub === 'simulador' && <SimuladorExploradorAdiado cfg={cfg} leituras={leituras} />}
-        {naSub && sub === 'agenda' && <Agenda agenda={agenda} setAgenda={setAgenda} />}
-        {naSub && sub === 'atendimentos' && (
-          <Atendimentos lista={atendimentos} cfg={cfg} telaOcupada={telaOcupada} aoContinuar={continuarAtendimento}
-            aoApagar={(id) => {
-              setAtendimentos((l) => apagar(l, id));
-              if (andamento.atendimentoId === id) setAndamento((a) => ({ ...a, atendimentoId: null }));
-            }} />
-        )}
       </main>
 
-      <BarraAtalhos itens={itensDaBarra(barra, novidadeNova)} ativo={aba} estilo={barra.estilo}
+      <BarraAtalhos itens={itensDaBarra(avisoAtualizacao)} ativo={aba} estilo={barra.estilo}
         aoTocar={(id) => {
-          veioDeAtendimentos.current = false;
           if (resultadoAberto) fecharResultado();
           if (sub) sairDasSubs();
           setAba(id as Aba); window.scrollTo(0, 0);
@@ -351,18 +329,7 @@ export function App() {
       <AvisoSaida visivel={saida.aviso} />
       <ConfirmaSaida aberta={saida.confirmando} aoCancelar={saida.cancelar} aoSair={saida.sair} />
 
-      <Folha aberta={folhaCabecalho} titulo="Ajustar cabeçalho" aoFechar={() => setFolhaCabecalho(false)}>
-        <ItensCabecalho cab={cab} setCab={setCab} comFixo={false} />
-        <p class="nota">O título da tela sempre fica. Para trocar fluido, unidade ou altitude sem os campos, use o botão abaixo.</p>
-        <button type="button" class="botao botao-pilula" onClick={() => { setFolhaCabecalho(false); setFolha(true); }}>Equipamento e local</button>
-      </Folha>
-
       <FolhaSalvar aberta={folhaSalvar} aoFechar={() => setFolhaSalvar(false)} atual={atual} aoSalvar={salvarAtendimento} />
-
-      <Folha aberta={itemCab !== null} titulo={itemCab ? TITULO_ESCOLHA[itemCab] : ''} aoFechar={() => setItemCab(null)}>
-        {itemCab && <EscolhaDoCabecalho item={itemCab} cfg={cfg} set={set} prefs={prefs} setPrefs={setPrefs}
-          aoFechar={() => setItemCab(null)} aoVerTudo={() => { setItemCab(null); setFolha(true); }} />}
-      </Folha>
 
       <Folha aberta={folha} titulo="Equipamento e local" aoFechar={() => setFolha(false)}>
         <Sistema cfg={cfg} set={set} prefs={prefs} setPrefs={setPrefs} arExterno={arExterno} />

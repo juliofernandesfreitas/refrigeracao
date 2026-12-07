@@ -39,7 +39,7 @@ async function compartilhar(texto: string): Promise<boolean> {
 
 const MOSTRAR = 150;
 
-/** Mais › Captura Bluetooth: grava o que o manifold manda pelo Bluetooth para descobrir como ler direto no app. */
+/** Aparelhos › Captura Bluetooth: grava o que o manifold manda pelo Bluetooth para descobrir como ler direto no app. */
 export function CapturaBluetooth() {
   const disponivel = temBluetooth();
   const c = disponivel ? captura() : null;

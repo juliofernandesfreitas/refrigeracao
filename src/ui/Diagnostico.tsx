@@ -18,7 +18,7 @@ import { ManifoldBluetooth, camposDoManifold, useManifoldAoVivo } from './Manifo
 import { temBluetooth } from '../bluetooth/plugin';
 import { PainelManifold } from './PainelManifold';
 import { BarraInstrumentos } from './BarraInstrumentos';
-import { CartaoSintoma, FolhaSintoma } from './Sintomas';
+import { CartaoSintoma, FolhaEscolhaRelato, FolhaSintoma } from './Sintomas';
 import { camposDoSintoma, falhasDoSintoma, sintoma as acharSintoma } from '../core/sintomas';
 
 import { EXTRAS, OBRIGATORIOS, calcularResultado, type Campos } from './leituras';
@@ -66,6 +66,7 @@ interface Props {
 export function Diagnostico({ cfg, leituras: c, setLeituras: setC, arExterno, aoTrocarFluido, resultadoAberto, abrirResultado, fecharResultado, topo, fimResultado, sintoma, setSintoma }: Props) {
   const [foto, setFoto] = useState<File | null>(null);
   const [folhaSintoma, setFolhaSintoma] = useState(false);
+  const [folhaRelato, setFolhaRelato] = useState(false);
   const [folhaBt, setFolhaBt] = useState(false);
   const [explicar, setExplicar] = useState<string | null>(null);
   const [folhaBaixa, setFolhaBaixa] = useState(false);
@@ -161,9 +162,6 @@ export function Diagnostico({ cfg, leituras: c, setLeituras: setC, arExterno, ao
   return (
     <>
       {topo}
-      <CartaoSintoma atual={relato} aoEscolher={(s) => { setSintoma(s.id); setFolhaSintoma(true); }}
-        aoVer={() => setFolhaSintoma(true)} aoLimpar={() => setSintoma(undefined)} />
-      <FolhaSintoma aberta={folhaSintoma} sintoma={relato} perfil={perfil} aoFechar={() => setFolhaSintoma(false)} />
       {/* Recolhido por padrão; o conteúdo continua montado (o <details> só esconde), então a conexão automática dos instrumentos segue igual. */}
       <Expansivel classe="cartao foto-entrada" titulo="Ler do manifold digital" resumo={bt.estado === 'lendo' ? 'Ao vivo' : undefined}>
         <p class="nota ajuda">Tire uma foto do visor, escolha na galeria o print da tela do app do manifold ou leia direto pelo Bluetooth, e o app preenche pressões e temperaturas.</p>
@@ -195,6 +193,12 @@ export function Diagnostico({ cfg, leituras: c, setLeituras: setC, arExterno, ao
 
       {lado('Baixa pressão', 'lado-baixa', `${OBRIGATORIOS[0].ajuda}; temperatura ${OBRIGATORIOS[1].ajuda.toLowerCase()}.`, ['pBaixa', 'tSuccao'], { termo: 'linha de sucção', aoAbrir: () => setFolhaBaixa(true) })}
       {lado('Alta pressão', 'lado-alta', `${OBRIGATORIOS[2].ajuda}; temperatura na ${OBRIGATORIOS[3].ajuda.toLowerCase()}.`, ['pAlta', 'tLiquido'], { termo: 'linha de líquido', aoAbrir: () => setFolhaAlta(true) })}
+
+      <CartaoSintoma atual={relato} aoAbrirLista={() => setFolhaRelato(true)}
+        aoVer={() => setFolhaSintoma(true)} aoLimpar={() => setSintoma(undefined)} />
+      <FolhaEscolhaRelato aberta={folhaRelato} aoFechar={() => setFolhaRelato(false)}
+        aoEscolher={(s) => { setSintoma(s.id); setFolhaRelato(false); setFolhaSintoma(true); }} />
+      <FolhaSintoma aberta={folhaSintoma} sintoma={relato} perfil={perfil} aoFechar={() => setFolhaSintoma(false)} />
 
       <section class="cartao cartao-lista">
         <h2 class="cartao-titulo">{relato ? 'Leituras que ajudam neste relato' : 'Leituras que ajudam neste sistema'}</h2>

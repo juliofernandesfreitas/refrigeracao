@@ -1,6 +1,6 @@
 import { Icone } from './Icone';
 
-/** Linha do painel do topo com botão Voltar redondo, título e subtítulo (Resultado, telas do menu Mais). */
+/** Linha do painel do topo com botão Voltar redondo, título e subtítulo (Resultado, telas de Ajustes). */
 export function CabecalhoVoltar({ titulo, sub, rotuloVoltar, aoVoltar }: {
   titulo: string; sub?: string; rotuloVoltar: string; aoVoltar: () => void;
 }) {

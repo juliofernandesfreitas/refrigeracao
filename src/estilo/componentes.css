@@ -19,6 +19,27 @@
   font-size: var(--fs-rotulo); font-weight: var(--fw-medio);
 }
 .painel-acoes { display: flex; align-items: center; gap: var(--e2); flex: none; margin-left: auto; }
+/* Contexto em uma linha (fluido · sistema · unidade · altitude): tocar abre "Equipamento e local". */
+.contexto-linha {
+  display: flex; align-items: center; gap: var(--e2); width: 100%; min-height: var(--toque-grande);
+  border: 0; border-radius: var(--raio-campo); padding: 8px 12px;
+  background: var(--cor-painel-chip); color: var(--cor-painel-texto); text-align: left; font: inherit;
+}
+.contexto-linha:active { background: var(--cor-painel-borda); }
+.contexto-linha-texto { flex: 1; min-width: 0; font-weight: var(--fw-display); overflow-wrap: anywhere; }
+/* Fichas no topo de cada aba: todas visíveis, a ativa em destaque. */
+.sub-abas { display: grid; grid-template-columns: repeat(var(--colunas, 2), minmax(0, 1fr)); gap: var(--e2); }
+.sub-aba {
+  min-height: 44px; border: 0; border-radius: var(--raio-campo); padding: 0 8px;
+  background: var(--cor-painel-chip); color: var(--cor-painel-texto);
+  font: inherit; font-size: var(--fs-rotulo); font-weight: var(--fw-medio);
+}
+.sub-aba.ativa { background: var(--cor-painel-texto); color: var(--cor-painel); font-weight: var(--fw-display); }
+.sub-aba.larga { grid-column: 1 / -1; }
+.sub-aba-conta { margin-left: 6px; padding: 1px 7px; border-radius: 999px; font-size: 12px; background: rgba(127, 127, 127, 0.32); }
+/* Luzes dos instrumentos no topo de Aparelhos. */
+.luzes-topo { display: inline-flex; align-items: center; gap: var(--e3); font-size: 12px; color: var(--cor-painel-suave); }
+.luz-topo { display: inline-flex; align-items: center; gap: 5px; }
 /* Barra de contexto: grade de campos (rótulo pequeno + valor), cada um abre "Equipamento e local". */
 .contexto-grade { display: grid; gap: var(--e2); }
 .contexto-grade.um { grid-template-columns: minmax(0, 1fr); }
@@ -261,7 +282,7 @@ body.com-folha { overflow: hidden; }
 
 /* ---------- Digitando: o topo encolhe para o campo não ficar escondido ---------- */
 /* Com o teclado aberto sobra pouca tela; a grade de contexto some e fica só o título. */
-body.digitando .contexto-grade { display: none; }
+body.digitando :is(.contexto-grade, .contexto-linha, .sub-abas) { display: none; }
 body.digitando .painel-topo { padding-top: max(8px, env(safe-area-inset-top)); padding-bottom: 8px; gap: 0; }
 body.digitando .painel-linha { min-height: 40px; }
 body.digitando .painel-topo h1 { font-size: 22px; }

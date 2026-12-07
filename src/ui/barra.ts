@@ -1,7 +1,6 @@
 /**
- * Barra de atalhos (a barra de baixo): estilo da animação e quais telas aparecem nela.
- * Fica guardada à parte da configuração técnica; "Mais" é fixo no fim para nunca sumir o caminho
- * de volta às configurações.
+ * Barra de baixo: cinco abas fixas (Diagnóstico, Consulta, Aparelhos, Serviço e Ajustes) e o estilo da animação.
+ * Fica guardada à parte da configuração técnica.
  */
 import { useEffect, useState } from 'preact/hooks';
 import type { NomeIcone } from './comp/Icone';
@@ -9,85 +8,55 @@ import type { NomeIcone } from './comp/Icone';
 export type EstiloBarra = 'flutuante' | 'classica' | 'lampada' | 'bolha' | 'preencher';
 
 export const ESTILOS_BARRA: readonly { id: EstiloBarra; nome: string; descricao: string }[] = [
-  { id: 'flutuante', nome: 'Flutuante', descricao: 'Barra solta, cada atalho de uma cor e brilho no escolhido' },
-  { id: 'lampada', nome: 'Lâmpada', descricao: 'Uma luz desliza e ilumina o atalho escolhido' },
-  { id: 'bolha', nome: 'Bolha', descricao: 'O atalho escolhido sobe numa bolinha' },
-  { id: 'preencher', nome: 'Preencher', descricao: 'O atalho escolhido se enche de cor' },
+  { id: 'flutuante', nome: 'Flutuante', descricao: 'Barra solta, cada aba de uma cor e brilho na escolhida' },
+  { id: 'lampada', nome: 'Lâmpada', descricao: 'Uma luz desliza e ilumina a aba escolhida' },
+  { id: 'bolha', nome: 'Bolha', descricao: 'A aba escolhida sobe numa bolinha' },
+  { id: 'preencher', nome: 'Preencher', descricao: 'A aba escolhida se enche de cor' },
   { id: 'classica', nome: 'Simples', descricao: 'Sem animação, como antes' },
 ];
 
-export type IdAtalho = 'diag' | 'pt' | 'estatica' | 'linha' | 'vet' | 'faixas' | 'agenda';
+export type IdAba = 'diag' | 'consulta' | 'aparelhos' | 'servico' | 'ajustes';
 
-export interface Atalho {
-  id: IdAtalho;
+export interface Aba {
+  id: IdAba;
   /** Nome curto, embaixo do ícone. */
   nome: string;
   /** Título no topo da tela. */
   titulo: string;
   icone: NomeIcone;
-  /** Explicação na lista de escolha. */
-  descricao: string;
-  /** Cor do atalho no estilo Flutuante (sem vermelho, que no app é o lado de alta). */
+  /** Cor da aba no estilo Flutuante (sem vermelho, que no app é o lado de alta). */
   cor: string;
 }
 
-export const ATALHOS: readonly Atalho[] = [
-  { id: 'diag', nome: 'Diagnóstico', titulo: 'Diagnóstico', icone: 'diagnostico', descricao: 'Leituras, SA, SR e resultado', cor: '#2F7BF6' },
-  { id: 'pt', nome: 'P×T', titulo: 'Tabela P×T', icone: 'tabela', descricao: 'Pressão e temperatura de saturação', cor: '#0FA67A' },
-  { id: 'estatica', nome: 'Estática', titulo: 'Pressão estática', icone: 'estatica', descricao: 'Pressão com o sistema parado', cor: '#E8930C' },
-  { id: 'linha', nome: 'Linha', titulo: 'SR na entrada da válvula', icone: 'subida', descricao: 'SR perdido na subida da linha de líquido', cor: '#8B5CF6' },
-  { id: 'vet', nome: 'VET', titulo: 'Válvula de expansão (VET)', icone: 'valvula', descricao: 'Teste do bulbo, ajuste e instalação', cor: '#E0479E' },
-  { id: 'faixas', nome: 'Faixas', titulo: 'Faixas de referência', icone: 'ajustes', descricao: 'SA, SR, DTD e CTOA de cada sistema', cor: '#0EA5C6' },
-  { id: 'agenda', nome: 'Agenda', titulo: 'Agenda do dia', icone: 'agenda', descricao: 'Visitas do dia, rota e tempo de cada serviço', cor: '#14A44D' },
+/** As cinco abas fixas da barra de baixo, sempre nesta ordem. */
+export const ABAS: readonly Aba[] = [
+  { id: 'diag', nome: 'Diagnóstico', titulo: 'Diagnóstico', icone: 'diagnostico', cor: '#2F7BF6' },
+  { id: 'consulta', nome: 'Consulta', titulo: 'Consulta', icone: 'tabela', cor: '#0FA67A' },
+  { id: 'aparelhos', nome: 'Aparelhos', titulo: 'Aparelhos', icone: 'bluetooth', cor: '#8B5CF6' },
+  { id: 'servico', nome: 'Serviço', titulo: 'Serviço', icone: 'agenda', cor: '#E8930C' },
+  { id: 'ajustes', nome: 'Ajustes', titulo: 'Ajustes', icone: 'mais', cor: '#64748B' },
 ];
 
-/** Quantos atalhos cabem antes do "Mais" (5 lugares no total). */
-export const MAX_ATALHOS = 4;
-
-export interface Barra {
-  estilo: EstiloBarra;
-  atalhos: IdAtalho[];
+export function aba(id: IdAba): Aba {
+  return ABAS.find((a) => a.id === id)!;
 }
 
-/** Cor do "Mais" no estilo Flutuante. */
-export const COR_MAIS = '#64748B';
+/** A barra é fixa: só o estilo da animação é escolha do usuário. */
+export interface Barra {
+  estilo: EstiloBarra;
+}
 
-export const BARRA_PADRAO: Barra = { estilo: 'flutuante', atalhos: ['diag', 'pt', 'estatica'] };
+export const BARRA_PADRAO: Barra = { estilo: 'flutuante' };
 
 const CHAVE = 'refrigeracao.barra.v1';
 
-/** Lê o que foi guardado, descartando estilo ou atalho desconhecido, repetido ou a mais. */
+/** Lê o que foi guardado: só o estilo vale (a lista de atalhos das versões antigas é ignorada). */
 export function lerBarra(guardado: string | null): Barra {
   let bruto: unknown = null;
   try { bruto = guardado ? JSON.parse(guardado) : null; } catch { bruto = null; }
-  const b = (bruto && typeof bruto === 'object' ? bruto : {}) as { estilo?: unknown; atalhos?: unknown };
+  const b = (bruto && typeof bruto === 'object' ? bruto : {}) as { estilo?: unknown };
   const estilo = ESTILOS_BARRA.some((e) => e.id === b.estilo) ? (b.estilo as EstiloBarra) : BARRA_PADRAO.estilo;
-  const lista = Array.isArray(b.atalhos) ? b.atalhos : [];
-  const atalhos: IdAtalho[] = [];
-  for (const id of lista) {
-    if (ATALHOS.some((a) => a.id === id) && !atalhos.includes(id as IdAtalho) && atalhos.length < MAX_ATALHOS) atalhos.push(id as IdAtalho);
-  }
-  return { estilo, atalhos: atalhos.length ? atalhos : [...BARRA_PADRAO.atalhos] };
-}
-
-export function atalho(id: IdAtalho): Atalho {
-  return ATALHOS.find((a) => a.id === id)!;
-}
-
-/** Liga ou desliga um atalho (sempre fica pelo menos um, e no máximo MAX_ATALHOS). */
-export function alternarAtalho(lista: readonly IdAtalho[], id: IdAtalho): IdAtalho[] {
-  if (lista.includes(id)) return lista.length > 1 ? lista.filter((x) => x !== id) : [...lista];
-  return lista.length < MAX_ATALHOS ? [...lista, id] : [...lista];
-}
-
-/** Move um atalho uma posição para a esquerda (-1) ou para a direita (+1) na barra. */
-export function moverAtalho(lista: readonly IdAtalho[], id: IdAtalho, passo: -1 | 1): IdAtalho[] {
-  const i = lista.indexOf(id);
-  const j = i + passo;
-  if (i < 0 || j < 0 || j >= lista.length) return [...lista];
-  const nova = [...lista];
-  [nova[i], nova[j]] = [nova[j], nova[i]];
-  return nova;
+  return { estilo };
 }
 
 function carregar(): Barra {

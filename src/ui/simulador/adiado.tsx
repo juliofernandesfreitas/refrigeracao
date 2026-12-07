@@ -1,6 +1,6 @@
 /**
  * O simulador (desenho, compressores e textos) só é carregado quando aparece: no Resultado do Diagnóstico
- * ou na subtela do menu Mais. O resto do app abre tão rápido quanto antes; offline continua funcionando
+ * ou na ficha Simulador da aba Consulta. O resto do app abre tão rápido quanto antes; offline continua funcionando
  * porque o pedaço separado também entra no cache do app.
  */
 import { Suspense, lazy } from 'preact/compat';

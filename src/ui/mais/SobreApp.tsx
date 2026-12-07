@@ -1,6 +1,4 @@
-import { useAtualizacao, VERSAO } from '../../atualizacao/atualizador';
-import { dataDaVersao } from '../../atualizacao/regras';
-import { VERSAO_ATUAL } from '../novidades';
+import { useAtualizacao } from '../../atualizacao/atualizador';
 import { resolucaoFisica, useTaxaTela } from '../taxaTela';
 
 function Dado({ rotulo, valor }: { rotulo: string; valor: string }) {
@@ -12,7 +10,7 @@ function Dado({ rotulo, valor }: { rotulo: string; valor: string }) {
   );
 }
 
-/** Informações do app: versão, onde roda e de onde vêm os números. */
+/** Informações do app: onde roda e de onde vêm os números (a versão fica em Atualizações e versões). */
 export function SobreApp() {
   const a = useAtualizacao();
   const taxa = useTaxaTela();
@@ -23,8 +21,6 @@ export function SobreApp() {
         <h2 class="sobre-nome">Refrigeração</h2>
         <p class="nota">Diagnóstico de refrigeração e ar-condicionado para uso em campo.</p>
         <dl class="sobre-dados">
-          <Dado rotulo="Versão" valor={VERSAO_ATUAL} />
-          <Dado rotulo="Atualizada em" valor={dataDaVersao(VERSAO)} />
           <Dado rotulo="Rodando como" valor={a.nativo ? 'App Android (APK)' : 'App web'} />
           <Dado rotulo="Sem internet" valor="Funciona" />
           {resolucao && <Dado rotulo="Tela" valor={resolucao} />}
@@ -36,7 +32,7 @@ export function SobreApp() {
         <ul class="novidade-itens">
           <li>Tabelas pressão × temperatura calculadas com o CoolProp, com ponto de orvalho e de bolha para gases com glide.</li>
           <li>Pressão corrigida pela altitude do local, também para manifold digital.</li>
-          <li>Faixas de SA, SR e demais valores editáveis em Mais › Faixas de referência.</li>
+          <li>Faixas de SA, SR e demais valores editáveis em Consulta › Faixas.</li>
         </ul>
         <p class="nota sobre-aviso">O resultado é apoio ao diagnóstico. Confira sempre com o manual do fabricante do equipamento.</p>
       </section>
