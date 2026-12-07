@@ -1,4 +1,4 @@
-import { useEffect, useState } from 'preact/hooks';
+import { useEffect, useRef, useState } from 'preact/hooks';
 import { useConfig } from './config';
 import { Diagnostico } from './Diagnostico';
 import { TabelaPT } from './TabelaPT';
@@ -59,6 +59,8 @@ import {
 } from './cadastro';
 import { Atendimentos } from './mais/Atendimentos';
 import { Agenda } from './mais/Agenda';
+import { FolhaRelato, Relatos } from './mais/Relatar';
+import { descreverTela, pendentes, useRelatos } from './relatos';
 import { diaDe, situacao, useAgenda, visitasDoDia } from './agenda';
 import { testePressaoEstatica } from '../core/diagnostico';
 import { fmt, lerNumero } from './campos';
@@ -92,6 +94,8 @@ export function App() {
   const [equipAberto, setEquipAberto] = useState<string | null>(null);
   /** Formulário de aparelho aberto: 'novo' ou o id do aparelho em edição. */
   const [formEquip, setFormEquip] = useState<string | null>(null);
+  const [relatos, setRelatos] = useRelatos();
+  const [folhaRelato, setFolhaRelato] = useState(false);
   const [agenda, setAgenda] = useAgenda();
   const hoje = visitasDoDia(agenda, diaDe(new Date()));
   const [folhaSalvar, setFolhaSalvar] = useState(false);
@@ -197,6 +201,18 @@ export function App() {
   useEffect(() => { document.documentElement.dataset.barra = barra.estilo; }, [barra.estilo]);
 
   const titulo = infoAba(aba).titulo;
+  // Onde o técnico estava antes de abrir Ajustes: segue o relato como "tela anterior".
+  const telaAtual = descreverTela(
+    titulo,
+    aba === 'diag' ? (fichaDiag === 'estatica' ? 'Estática' : resultadoAberto ? 'Resultado' : 'Leituras')
+      : aba === 'consulta' ? FICHAS_CONSULTA.find((f) => f.id === fichaConsulta)?.nome
+      : aba === 'aparelhos' ? FICHAS_APARELHOS.find((f) => f.id === fichaAparelhos)?.nome
+      : aba === 'servico' ? FICHAS_SERVICO.find((f) => f.id === fichaServico)?.nome
+      : sub ? SUBTELAS[sub] : undefined,
+    naFicha && 'Ficha do equipamento',
+  );
+  const telaAntesDeAjustes = useRef(telaAtual);
+  if (aba !== 'ajustes') telaAntesDeAjustes.current = telaAtual;
   // Diagnóstico e as consultas que usam fluido, unidade e altitude mostram o contexto em uma linha no topo.
   const comContexto = aba === 'diag' || (aba === 'consulta' && CONSULTA_COM_CONTEXTO.includes(fichaConsulta));
   const perfil = cfg.perfis.find((p) => p.id === cfg.perfil) ?? cfg.perfis[0];
@@ -409,7 +425,8 @@ export function App() {
 
         {aba === 'ajustes' && !naSub && (
           <Ajustes tema={tema} estiloBarra={barra.estilo} avisoAtualizacao={avisoAtualizacao} equipamento={resumoEquipamento} unidade={uni}
-            abrir={abrirSub} abrirEquipamento={() => setFolha(true)} />
+            abrir={abrirSub} abrirEquipamento={() => setFolha(true)}
+            relatos={{ fila: pendentes(relatos).length, total: relatos.length }} abrirRelato={() => setFolhaRelato(true)} />
         )}
         {naSub && sub === 'aparencia' && <Aparencia tema={tema} setTema={setTema} cab={cab} setCab={setCab} />}
         {naSub && sub === 'atualizacoes' && (
@@ -423,6 +440,7 @@ export function App() {
         )}
         {naSub && sub === 'dados' && <DadosExportacao />}
         {naSub && sub === 'sobre' && <SobreApp />}
+        {naSub && sub === 'relatos' && <Relatos lista={relatos} setLista={setRelatos} />}
         {naSub && sub === 'barra' && <EscolhaBarra barra={barra} setBarra={setBarra} />}
       </main>
 
@@ -439,6 +457,8 @@ export function App() {
 
       <FolhaSalvar aberta={folhaSalvar} aoFechar={() => setFolhaSalvar(false)} atual={atual} aoSalvar={salvarAtendimento}
         cadastro={cadastro} equipamentoId={andamento.equipamentoId} padrao={{ fluido: cfg.fluido, perfil: cfg.perfil, resumo: resumoEquipamento }} />
+
+      <FolhaRelato aberta={folhaRelato} aoFechar={() => setFolhaRelato(false)} tela={telaAntesDeAjustes.current} setRelatos={setRelatos} />
 
       <FolhaEquipamento aberta={formEquip !== null} aoFechar={() => setFormEquip(null)} cfg={cfg} cadastro={cadastro}
         equipamento={formEquip && formEquip !== 'novo' ? acharEquipamento(cadastro, formEquip) : undefined} aoSalvar={gravarAparelho} />

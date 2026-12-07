@@ -15,6 +15,17 @@ export interface Novidade {
 
 export const NOVIDADES: readonly Novidade[] = [
   {
+    id: '2026-12-07 18:00',
+    versao: '0.1.70',
+    titulo: 'Relatar problema ou ideia de dentro do app',
+    itens: [
+      'Em Ajustes, o novo item "Relatar problema ou ideia" abre uma folha para escolher Erro ou Ideia, escrever e, se quiser, anexar uma captura de tela.',
+      'O app anexa sozinho a versão (e o número da montagem do APK), o modelo do celular e do Android, e a última tela em que você estava antes de abrir Ajustes.',
+      'Funciona sem internet: "Guardar para depois" deixa o relato numa fila em Ajustes › Relatos. "Enviar" compartilha o texto pronto para o desenvolvimento, e dá para abrir o chamado já preenchido no GitHub.',
+      'Os relatos entram na cópia de dados.',
+    ],
+  },
+  {
     id: '2026-12-07 16:00',
     versao: '0.1.69',
     titulo: 'Ficha por equipamento',

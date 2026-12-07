@@ -60,9 +60,9 @@ export function ListaAlertas({ alertas, vazio }: { alertas: Alerta[]; vazio?: st
   return (
     <ul class="alertas">
       {alertas.map((a) => (
-        <li class={`alerta alerta-${a.nivel}`}>
-          <span class="alerta-icone"><Icone nome={a.nivel === 'atencao' ? 'alerta' : 'info'} tamanho={18} /></span>
-          <span class="alerta-texto"><strong>{a.titulo}</strong><small>{a.texto}</small></span>
+        <li class={`tend tend-${a.nivel}`}>
+          <span class="tend-icone"><Icone nome={a.nivel === 'atencao' ? 'alerta' : 'info'} tamanho={18} /></span>
+          <span class="tend-texto"><strong>{a.titulo}</strong><small>{a.texto}</small></span>
         </li>
       ))}
     </ul>
