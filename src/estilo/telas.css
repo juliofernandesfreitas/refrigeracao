@@ -283,6 +283,12 @@ details.captura summary { cursor: pointer; min-height: var(--toque); display: fl
 .sintoma-cartao { display: flex; flex-direction: column; gap: var(--e2); }
 .sintoma-cartao .cartao-titulo { margin-bottom: 0; }
 .sintoma-chips .chip { font-weight: var(--fw-medio); }
+/* Relato do cliente em uma linha só (opcional): tocar abre a lista de relatos. */
+.sintoma-linha-compacta { flex-direction: row; align-items: center; justify-content: space-between; width: 100%; text-align: left; font: inherit; color: inherit; cursor: pointer; }
+.sintoma-compacto-texto { display: flex; flex-direction: column; gap: 2px; min-width: 0; }
+.sintoma-compacto-titulo { font-weight: var(--fw-display); }
+.sintoma-compacto-titulo small { font-weight: var(--fw-normal, 400); opacity: 0.7; }
+.sintoma-compacto-sub { font-size: var(--fs-nota, 14px); opacity: 0.75; }
 .sintoma-rotulo { font-size: var(--fs-legenda); font-weight: var(--fw-forte); color: var(--cor-tinta-suave); text-transform: uppercase; letter-spacing: 0.04em; }
 .sintoma-linha { display: flex; align-items: center; gap: var(--e2); }
 .sintoma-nome { flex: 1; min-width: 0; font-size: var(--fs-titulo); font-weight: var(--fw-forte); line-height: 1.25; }

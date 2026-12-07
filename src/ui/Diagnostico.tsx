@@ -4,6 +4,7 @@ import { UNIDADES } from '../core/unidades';
 import type { Config } from './config';
 import { CampoNumero, fmt, lerNumero } from './campos';
 import { Expansivel } from './comp/Expansivel';
+import { Folha } from './comp/Folha';
 import { Mostrador } from './comp/Mostrador';
 import { Icone } from './comp/Icone';
 import { ResultadoDiagnostico } from './ResultadoDiagnostico';
@@ -17,7 +18,7 @@ import { ManifoldBluetooth, camposDoManifold, useManifoldAoVivo } from './Manifo
 import { temBluetooth } from '../bluetooth/plugin';
 import { PainelManifold } from './PainelManifold';
 import { BarraInstrumentos } from './BarraInstrumentos';
-import { CartaoSintoma, FolhaSintoma } from './Sintomas';
+import { CartaoSintoma, FolhaEscolhaRelato, FolhaSintoma } from './Sintomas';
 import { camposDoSintoma, falhasDoSintoma, sintoma as acharSintoma } from '../core/sintomas';
 
 import { EXTRAS, OBRIGATORIOS, calcularResultado, type Campos } from './leituras';
@@ -65,8 +66,11 @@ interface Props {
 export function Diagnostico({ cfg, leituras: c, setLeituras: setC, arExterno, aoTrocarFluido, resultadoAberto, abrirResultado, fecharResultado, topo, fimResultado, sintoma, setSintoma }: Props) {
   const [foto, setFoto] = useState<File | null>(null);
   const [folhaSintoma, setFolhaSintoma] = useState(false);
+  const [folhaRelato, setFolhaRelato] = useState(false);
   const [folhaBt, setFolhaBt] = useState(false);
   const [explicar, setExplicar] = useState<string | null>(null);
+  const [folhaBaixa, setFolhaBaixa] = useState(false);
+  const [folhaAlta, setFolhaAlta] = useState(false);
   const bt = useManifoldAoVivo();
   const comBluetooth = temBluetooth();
   // Conectado ao manifold pelo Bluetooth: as leituras entram sozinhas e se atualizam a cada segundo.
@@ -100,11 +104,15 @@ export function Diagnostico({ cfg, leituras: c, setLeituras: setC, arExterno, ao
       sugestao={auto[e.k] ? { valor: auto[e.k], origem: `Previsão do tempo às ${arExterno!.hora} (estimado)` } : undefined} />
   );
 
-  const lado = (titulo: string, classe: string, nota: string, ks: [string, string]) => (
+  const lado = (titulo: string, classe: string, nota: string, ks: [string, string], esclarecer?: { termo: string; aoAbrir: () => void }) => (
     <section class={`lado ${classe}`}>
       <div class="lado-topo">
         <span class="lado-marca" aria-hidden="true" />
         <h2>{titulo}</h2>
+        {esclarecer && (
+          <button type="button" class="campo-explicar" onClick={esclarecer.aoAbrir}
+            aria-label={`O que é ${titulo.toLowerCase()}: ${esclarecer.termo}`}>?</button>
+        )}
       </div>
       <div class="lado-campos">
         {ks.map((k) => {
@@ -154,11 +162,8 @@ export function Diagnostico({ cfg, leituras: c, setLeituras: setC, arExterno, ao
   return (
     <>
       {topo}
-      <CartaoSintoma atual={relato} aoEscolher={(s) => { setSintoma(s.id); setFolhaSintoma(true); }}
-        aoVer={() => setFolhaSintoma(true)} aoLimpar={() => setSintoma(undefined)} />
-      <FolhaSintoma aberta={folhaSintoma} sintoma={relato} perfil={perfil} aoFechar={() => setFolhaSintoma(false)} />
-      <section class="cartao foto-entrada">
-        <h2 class="cartao-titulo">Ler do manifold digital</h2>
+      {/* Recolhido por padrão; o conteúdo continua montado (o <details> só esconde), então a conexão automática dos instrumentos segue igual. */}
+      <Expansivel classe="cartao foto-entrada" titulo="Ler do manifold digital" resumo={bt.estado === 'lendo' ? 'Ao vivo' : undefined}>
         <p class="nota ajuda">Tire uma foto do visor, escolha na galeria o print da tela do app do manifold ou leia direto pelo Bluetooth, e o app preenche pressões e temperaturas.</p>
         <div class="foto-entrada-botoes">
           {botaoFoto('Tirar foto', 'camera', 'botao-principal', true)}
@@ -173,10 +178,11 @@ export function Diagnostico({ cfg, leituras: c, setLeituras: setC, arExterno, ao
         {camposBt && (
           <p class="nota ajuda">Ao vivo: os campos abaixo se atualizam sozinhos a cada segundo.</p>
         )}
-        {comBluetooth && bt.estado === 'erro' && bt.erro && bt.leitura && (
-          <p class="foto-aviso" role="alert"><Icone nome="alerta" />{bt.erro}</p>
-        )}
-      </section>
+      </Expansivel>
+      {/* O aviso de erro do Bluetooth fica fora do card para não ficar escondido quando ele está recolhido. */}
+      {comBluetooth && bt.estado === 'erro' && bt.erro && bt.leitura && (
+        <p class="foto-aviso" role="alert"><Icone nome="alerta" />{bt.erro}</p>
+      )}
       {camposBt && <PainelManifold cfg={cfg} />}
       {comBluetooth && (
         <ManifoldBluetooth cfg={cfg} aberta={folhaBt} aoFechar={() => setFolhaBt(false)} aoTrocarFluido={aoTrocarFluido}
@@ -185,8 +191,14 @@ export function Diagnostico({ cfg, leituras: c, setLeituras: setC, arExterno, ao
       <FotoManifold cfg={cfg} arquivo={foto} aoFechar={() => setFoto(null)} aoTrocarFluido={aoTrocarFluido}
         aoPreencher={(campos) => { setC((x) => ({ ...x, ...campos })); setFoto(null); }} />
 
-      {lado('Lado de baixa', 'lado-baixa', `${OBRIGATORIOS[0].ajuda}; temperatura ${OBRIGATORIOS[1].ajuda.toLowerCase()}.`, ['pBaixa', 'tSuccao'])}
-      {lado('Lado de alta', 'lado-alta', `${OBRIGATORIOS[2].ajuda}; temperatura na ${OBRIGATORIOS[3].ajuda.toLowerCase()}.`, ['pAlta', 'tLiquido'])}
+      {lado('Baixa pressão', 'lado-baixa', `${OBRIGATORIOS[0].ajuda}; temperatura ${OBRIGATORIOS[1].ajuda.toLowerCase()}.`, ['pBaixa', 'tSuccao'], { termo: 'linha de sucção', aoAbrir: () => setFolhaBaixa(true) })}
+      {lado('Alta pressão', 'lado-alta', `${OBRIGATORIOS[2].ajuda}; temperatura na ${OBRIGATORIOS[3].ajuda.toLowerCase()}.`, ['pAlta', 'tLiquido'], { termo: 'linha de líquido', aoAbrir: () => setFolhaAlta(true) })}
+
+      <CartaoSintoma atual={relato} aoAbrirLista={() => setFolhaRelato(true)}
+        aoVer={() => setFolhaSintoma(true)} aoLimpar={() => setSintoma(undefined)} />
+      <FolhaEscolhaRelato aberta={folhaRelato} aoFechar={() => setFolhaRelato(false)}
+        aoEscolher={(s) => { setSintoma(s.id); setFolhaRelato(false); setFolhaSintoma(true); }} />
+      <FolhaSintoma aberta={folhaSintoma} sintoma={relato} perfil={perfil} aoFechar={() => setFolhaSintoma(false)} />
 
       <section class="cartao cartao-lista">
         <h2 class="cartao-titulo">{relato ? 'Leituras que ajudam neste relato' : 'Leituras que ajudam neste sistema'}</h2>
@@ -195,6 +207,18 @@ export function Diagnostico({ cfg, leituras: c, setLeituras: setC, arExterno, ao
           {outras.map(campoExtra)}
         </Expansivel>
       </section>
+      <Folha aberta={folhaBaixa} titulo="Linha de sucção" aoFechar={() => setFolhaBaixa(false)} rotuloFechar="Entendi">
+        <div class="como-medir">
+          <p class="como-medir-oque">Baixa pressão é o lado da linha de sucção: a tubulação mais grossa, que volta para o compressor. No split, é a linha grossa, na válvula de serviço da condensadora.</p>
+          <p class="como-medir-oque">É nesse trecho que se lê a pressão (manômetro azul) e a Temp. sucção, a cerca de 15 cm antes do compressor.</p>
+        </div>
+      </Folha>
+      <Folha aberta={folhaAlta} titulo="Linha de líquido" aoFechar={() => setFolhaAlta(false)} rotuloFechar="Entendi">
+        <div class="como-medir">
+          <p class="como-medir-oque">Alta pressão é o lado da linha de líquido: a tubulação mais fina, que sai do condensador (ou do tanque de líquido). No split, é a linha fina, na válvula de serviço da condensadora.</p>
+          <p class="como-medir-oque">É nesse trecho que se lê a pressão (manômetro vermelho) e a Temp. líquido, na saída do condensador, antes do filtro secador.</p>
+        </div>
+      </Folha>
       <ComoMedirFolha leitura={explicar} rotulo={[...OBRIGATORIOS, ...EXTRAS].find((e) => e.k === explicar)?.rotulo ?? ''}
         aoFechar={() => setExplicar(null)} />
 

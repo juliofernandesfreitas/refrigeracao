@@ -7,6 +7,7 @@ App de campo para diagnóstico de sistemas de refrigeração e ar-condicionado, 
 - **Diagnóstico:** superaquecimento (total, do evaporador e da linha), sub-resfriamento, CTOA, approach, DTD, queda de temperatura do ar, superaquecimento de descarga e corrente. Classifica cada leitura pela faixa do tipo de sistema e aponta até três causas prováveis pela matriz de falhas, com o que conferir em cada uma.
 - **Tabela P×T:** conversão pressão ↔ temperatura para 26 fluidos, com bolha e orvalho nas misturas e correção de altitude.
 - **Pressão estática:** teste de não condensáveis.
+- **Equalizar:** casamento entre compressor, condensador, evaporador e expansão (ficha dentro de Diagnóstico). Usa as leituras do Diagnóstico mais o ar de retorno e o do condensador, e, se informadas, as capacidades de catálogo. Aponta evaporador pequeno ou grande, condensador com rejeição insuficiente ou excessiva, expansão subalimentada ou inundada, razão de compressão e envelope do compressor, com os ajustes sugeridos. Regras em `src/core/equalizacao.ts`; limiares a confirmar em `LIMITES`.
 - **Faixas:** todas as faixas de referência podem ser editadas no celular.
 
 A base técnica é a especificação aprovada pelo Júlio, apoiada no material "Termodinâmica e Diagnóstico em Refrigeração".
@@ -29,4 +30,4 @@ npm run build     # gera dist/ para publicar
 
 ## Fora desta versão
 
-R-438A (o CoolProp não tem o par binário R-32/isopentano), CO₂ transcrítico, carga térmica (etapas 2 e 3) e equalização.
+R-438A (o CoolProp não tem o par binário R-32/isopentano), CO₂ transcrítico, carga térmica (etapas 2 e 3).

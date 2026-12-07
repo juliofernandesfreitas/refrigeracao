@@ -15,6 +15,94 @@ export interface Novidade {
 
 export const NOVIDADES: readonly Novidade[] = [
   {
+    id: '2026-12-07 20:00',
+    versao: '0.1.71',
+    titulo: 'Dicas de uso em cada tela',
+    itens: [
+      'Na primeira visita a cada tela aparece um cartão curto de dica no topo, sem janela e sem travar o que você está fazendo. "Entendi" dispensa só aquela dica, e a seta minimiza o cartão.',
+      'O botão ? no topo das telas com dicas mostra a orientação da tela quando você quiser.',
+      'Em Ajustes › Dicas de uso: chave para ligar ou desligar as dicas automáticas e o botão "Reexibir todas as dicas".',
+      'Em Ajustes, a nova seção "Ajuda e dicas" tem a Central de ajuda, com todas as dicas do app agrupadas por aba.',
+      'Tudo fica guardado no celular e funciona sem internet.',
+    ],
+  },
+  {
+    id: '2026-12-07 18:00',
+    versao: '0.1.70',
+    titulo: 'Relatar problema ou ideia de dentro do app',
+    itens: [
+      'Em Ajustes, o novo item "Relatar problema ou ideia" abre uma folha para escolher Erro ou Ideia, escrever e, se quiser, anexar uma captura de tela.',
+      'O app anexa sozinho a versão (e o número da montagem do APK), o modelo do celular e do Android, e a última tela em que você estava antes de abrir Ajustes.',
+      'Funciona sem internet: "Guardar para depois" deixa o relato numa fila em Ajustes › Relatos. "Enviar" compartilha o texto pronto para o desenvolvimento, e dá para abrir o chamado já preenchido no GitHub.',
+      'Os relatos entram na cópia de dados.',
+    ],
+  },
+  {
+    id: '2026-12-07 16:00',
+    versao: '0.1.69',
+    titulo: 'Ficha por equipamento',
+    itens: [
+      'Em Serviço › Equipamentos, "Novo equipamento" abre a ficha cadastral completa: cliente (telefone e endereço), local, marca, modelo, série, tag ou QR Code, tipo de sistema, fluido, carga nominal (g ou kg), tensão, capacidade (BTU/h ou kcal/h) e observações técnicas.',
+      'A ficha do aparelho reúne os dados de placa, os alertas de tendência, a linha do tempo das visitas e o comparativo entre duas visitas. Dá para editar ou apagar o aparelho.',
+      'O botão "Nova leitura" abre o Diagnóstico já com o fluido e o tipo de sistema do aparelho, e o que você salvar entra no histórico dele.',
+      'Se o celular tiver leitor de código, o botão QR preenche o número de série pela foto da etiqueta.',
+    ],
+  },
+  {
+    id: '2026-12-07 14:00',
+    versao: '0.1.68',
+    titulo: 'Histórico de equipamento: compare as visitas',
+    itens: [
+      'No fim do Resultado, o botão "Salvar no histórico" guarda a leitura ligada a um aparelho. Escolha um aparelho que já existe ou cadastre na hora (cliente, local, marca, modelo e série ou tag).',
+      'Com um aparelho escolhido, o Resultado já compara as leituras de agora com a última visita dele: mudança de pressão, superaquecimento, sub-resfriamento, temperaturas e corrente.',
+      'Nova ficha Serviço › Equipamentos: lista dos aparelhos, linha do tempo das visitas e comparativo lado a lado entre duas visitas (marque "Comparar" em duas).',
+      'Alertas de tendência: o app avisa quando o superaquecimento só sobe, o sub-resfriamento só cai, a pressão de baixa vai caindo ou a corrente vai subindo visita após visita (a partir de 3 visitas).',
+      'Os aparelhos e clientes também entram na cópia de dados.',
+    ],
+  },
+  {
+    id: '2026-12-07 12:00',
+    versao: '0.1.67',
+    titulo: 'Contorno em laranja papaya',
+    itens: [
+      'Em Ajustes › Aparência, o contorno das caixas agora tem 3 opções: Verde e amarelo (como antes), Laranja papaya e Nenhum.',
+    ],
+  },
+  {
+    id: '2026-12-07 00:40',
+    versao: '0.1.66',
+    titulo: 'Novo layout: barra com 5 abas e fichas no topo',
+    itens: [
+      'A barra de baixo agora tem 5 abas fixas: Diagnóstico, Consulta, Aparelhos, Serviço e Ajustes. O "Mais" virou "Ajustes".',
+      'Estática ficou dentro do Diagnóstico (fichas Leituras e Estática). Em Consulta: P×T, Linha, VET, Faixas, Vinhos e Simulador. Em Aparelhos: Ao vivo, Vacuômetro, Foto (IA) e Captura Bluetooth. Em Serviço: Agenda e Atendimentos.',
+      'O topo mostra o contexto em uma linha (fluido, sistema, unidade e altitude). Toque nela para trocar em "Equipamento e local".',
+      'O "Relato do cliente" virou uma linha (opcional), logo abaixo de Alta pressão. Toque para escolher o relato.',
+      'Ajustes é uma lista só, sem grupos que abrem e fecham. A tela Medição saiu: use "Equipamento e local" e "Unidade do manômetro".',
+      'A versão do app aparece só em "Atualizações e versões". A aba Ajustes também mostra o ponto vermelho quando há atualização esperando.',
+      'Em Aparência, tema e cabeçalho vêm primeiro; contorno e taxa da tela ficam no fim. A barra de baixo não é mais personalizável: só o estilo da animação.',
+    ],
+  },
+  {
+    id: '2026-12-07 00:10',
+    versao: '0.1.65',
+    titulo: 'Baixa e Alta pressão, Aparelhos e Atualizações e versões',
+    itens: [
+      'No Diagnóstico, os cartões agora se chamam "Baixa pressão" e "Alta pressão". O "?" de cada um explica a linha de sucção e a linha de líquido.',
+      '"Ler do manifold digital" vem fechado. Toque nele para abrir Tirar foto, Galeria e Bluetooth.',
+      'A aba "Manifold" passou a se chamar "Aparelhos".',
+      'Em Mais › App, "Atualizações" e "Histórico de versões" viraram um item só: "Atualizações e versões".',
+    ],
+  },
+  {
+    id: '2026-12-06 22:35',
+    versao: '0.1.63',
+    titulo: 'Voltar em Atendimentos salvos leva ao Diagnóstico',
+    itens: [
+      'Em Atendimentos salvos, o 1º Voltar leva ao menu Mais. Voltando mais uma vez, o app abre o Diagnóstico.',
+      'Depois de "Atualizar agora", o Voltar não cai mais em Atualizações nem prende você na tela.',
+    ],
+  },
+  {
     id: '2026-12-06 22:20',
     versao: '0.1.60',
     titulo: 'Conexão mais firme com o manifold e o vacuômetro',

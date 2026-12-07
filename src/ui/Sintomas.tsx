@@ -15,10 +15,11 @@ const ROTULOS: Record<string, string> = Object.fromEntries([
   ...EXTRAS.map((e) => [e.k, e.rotulo.replace(/, bulbo seco$/, '').replace(/ \(ou da câmara\)/, '')]),
 ]);
 
-/** Cartão no topo das leituras: escolher o relato ou ver de novo as causas do relato escolhido. */
-export function CartaoSintoma({ atual, aoEscolher, aoVer, aoLimpar }: {
+/** Linha do relato do cliente: uma linha compacta para escolher, ou o relato escolhido com as causas. */
+export function CartaoSintoma({ atual, aoAbrirLista, aoVer, aoLimpar }: {
   atual: Sintoma | undefined;
-  aoEscolher: (s: Sintoma) => void;
+  /** Abre a folha com os relatos para escolher. */
+  aoAbrirLista: () => void;
   aoVer: () => void;
   aoLimpar: () => void;
 }) {
@@ -37,15 +38,27 @@ export function CartaoSintoma({ atual, aoEscolher, aoVer, aoLimpar }: {
     );
   }
   return (
-    <section class="cartao sintoma-cartao">
-      <h2 class="cartao-titulo">O que o cliente relata?</h2>
+    <button type="button" class="cartao sintoma-cartao sintoma-linha-compacta" onClick={aoAbrirLista}>
+      <span class="sintoma-compacto-texto">
+        <span class="sintoma-compacto-titulo">Relato do cliente <small>(opcional)</small></span>
+        <span class="sintoma-compacto-sub">Toque para escolher o que o cliente contou.</span>
+      </span>
+      <Icone nome="direita" tamanho={18} />
+    </button>
+  );
+}
+
+/** Folha com os relatos mais comuns: escolher um abre as causas e o que medir primeiro. */
+export function FolhaEscolhaRelato({ aberta, aoEscolher, aoFechar }: { aberta: boolean; aoEscolher: (s: Sintoma) => void; aoFechar: () => void }) {
+  return (
+    <Folha aberta={aberta} titulo="O que o cliente relata?" aoFechar={aoFechar}>
       <p class="nota ajuda">Toque no que o cliente contou: o app mostra as causas mais comuns, em ordem, e o que medir primeiro.</p>
       <div class="chips sintoma-chips">
         {SINTOMAS.map((s) => (
           <button type="button" class="chip" onClick={() => aoEscolher(s)}>{s.curto}</button>
         ))}
       </div>
-    </section>
+    </Folha>
   );
 }
 

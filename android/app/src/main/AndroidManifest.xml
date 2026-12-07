@@ -18,6 +18,13 @@
                 <action android:name="android.intent.action.MAIN" />
                 <category android:name="android.intent.category.LAUNCHER" />
             </intent-filter>
+            <!-- Link direto "Nova visita": https://visita.app.local/nova?cliente=…  (Activity singleTask: link novo chega em onNewIntent, sem duplicar telas) -->
+            <intent-filter>
+                <action android:name="android.intent.action.VIEW" />
+                <category android:name="android.intent.category.DEFAULT" />
+                <category android:name="android.intent.category.BROWSABLE" />
+                <data android:scheme="https" android:host="visita.app.local" android:pathPrefix="/nova" />
+            </intent-filter>
         </activity>
 
         <provider

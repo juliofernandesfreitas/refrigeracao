@@ -104,15 +104,17 @@
 }
 
 /* Com 5 lugares, nome um pouco menor para "Diagnóstico" caber inteiro. */
-.barra-cheia button { font-size: 11.5px; letter-spacing: -0.1px; }
+.barra-cheia button { font-size: 11px; letter-spacing: -0.2px; }
+.barra-cheia button.ativa { font-weight: var(--fw-medio); }
 .barra-cheia .nav-nome { padding: 0; }
+@media (max-width: 380px) { .barra-cheia button { font-size: 10px; letter-spacing: -0.3px; } }
 
 /* ---------- Flutuante: barra solta da borda, cada atalho de uma cor e brilho colorido no escolhido ---------- */
 :root[data-barra="flutuante"] { --altura-nav: 84px; }
 .barra-flutuante {
   background: var(--cor-superficie); border: 1px solid var(--cor-divisoria); border-radius: 26px;
   box-shadow: 0 10px 30px rgba(15, 35, 54, 0.18), 0 2px 6px rgba(15, 35, 54, 0.08);
-  padding: 0 4px;
+  padding: 0 2px;
 }
 .barra-flutuante.nav-inferior {
   left: 12px; right: 12px; bottom: calc(12px + env(safe-area-inset-bottom));
