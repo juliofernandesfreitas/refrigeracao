@@ -2,7 +2,7 @@ import { useEffect, useLayoutEffect, useRef, useState } from 'preact/hooks';
 import { Folha } from '../comp/Folha';
 import { Icone } from '../comp/Icone';
 import type { DadosLinkVisita } from '../linkProfundo';
-import { entendeuAlgo, interpretarDitado, ouvir } from '../ditado';
+import { entendeuAlgo, interpretarDitado, ouvir, pararDeOuvir } from '../ditado';
 import {
   apagarVisita, diaDe, diaPorExtenso, duracao, guardarVisita, horaDe, instanteDe, linkMaps, linkWaze, minutosEntre, moverVisita,
   novaVisita, proximaOrdem, resumoDoDia, situacao, somarDias, tempoNoLocal, textoDoDia, visitasDoDia, type Visita,
@@ -200,20 +200,23 @@ function FolhaVisita({ visita, existe, ditarAoAbrir, aoFechar, aoSalvar, aoApaga
   const [erro, setErro] = useState('');
   const [ouvindo, setOuvindo] = useState(false);
   const [ouvido, setOuvido] = useState('');
+  const [parcial, setParcial] = useState('');
+  /** Aviso da voz, mostrado logo abaixo do botão (o erro do Salvar fica lá embaixo e passava despercebido). */
+  const [erroVoz, setErroVoz] = useState('');
   const vivo = useRef(true);
   useEffect(() => { vivo.current = true; return () => { vivo.current = false; }; }, []);
   /** Escuta uma frase e preenche os campos que entendeu (os outros ficam como estão). */
   const ditar = async () => {
     if (ouvindo) return;
-    setOuvindo(true); setErro(''); setOuvido('');
-    const r = await ouvir();
+    setOuvindo(true); setErro(''); setErroVoz(''); setOuvido(''); setParcial('');
+    const r = await ouvir((t) => { if (vivo.current) setParcial(t); });
     if (!vivo.current) return;
-    setOuvindo(false);
-    if ('erro' in r) { setErro(r.erro); return; }
-    if (!r.texto) return; // cancelou a janela de voz
+    setOuvindo(false); setParcial('');
+    if ('erro' in r) { setErroVoz(r.erro); return; }
+    if (!r.texto) { setErroVoz('Não ouvi nada. Toque em Ditar e fale logo em seguida.'); return; }
     const d = interpretarDitado(r.texto);
     setOuvido(r.texto);
-    if (!entendeuAlgo(d)) { setErro('Não entendi. Tente: "cliente Padaria Central, serviço preventiva, amanhã às 14 horas".'); return; }
+    if (!entendeuAlgo(d)) { setErroVoz('Não entendi. Tente: "cliente Padaria Central, serviço preventiva, amanhã às 14 horas".'); return; }
     setF((x) => ({
       ...x,
       cliente: d.cliente || x.cliente, endereco: d.endereco || x.endereco, servico: d.servico || x.servico,
@@ -226,7 +229,7 @@ function FolhaVisita({ visita, existe, ditarAoAbrir, aoFechar, aoSalvar, aoApaga
       cliente: visita.cliente, endereco: visita.endereco, servico: visita.servico, hora: visita.hora, obs: visita.obs,
       dia: visita.dia, chegada: horaDe(visita.chegada), saida: horaDe(visita.saida),
     });
-    setConfirmarApagar(false); setErro(''); setOuvido('');
+    setConfirmarApagar(false); setErro(''); setErroVoz(''); setOuvido('');
     if (ditarAoAbrir && !existe) void ditar();
   }, [visita?.id]);
   if (!visita) return null;
@@ -255,9 +258,11 @@ function FolhaVisita({ visita, existe, ditarAoAbrir, aoFechar, aoSalvar, aoApaga
     <Folha aberta titulo={existe ? 'Editar visita' : 'Nova visita'} aoFechar={aoFechar} rotuloFechar="Cancelar">
       {!existe && (
         <>
-          <button type="button" class="botao botao-secundario largura-toda" onClick={ditar} disabled={ouvindo}>
-            <Icone nome="microfone" />{ouvindo ? 'Ouvindo…' : 'Ditar a visita'}
+          <button type="button" class={`botao ${ouvindo ? 'botao-principal' : 'botao-secundario'} largura-toda`} onClick={ouvindo ? pararDeOuvir : ditar}>
+            <Icone nome="microfone" />{ouvindo ? 'Ouvindo… toque para terminar' : 'Ditar a visita'}
           </button>
+          {ouvindo && <p class="nota ajuda" role="status">{parcial ? `“${parcial}”` : 'Fale agora: cliente, endereço, serviço, dia e hora.'}</p>}
+          {erroVoz && <p class="nota visita-erro" role="alert">{erroVoz}</p>}
           {ouvido && <p class="nota ajuda" role="status">Ouvi: “{ouvido}”. Confira os campos abaixo.</p>}
         </>
       )}

@@ -64,6 +64,14 @@ describe('link direto "Nova visita"', () => {
     expect(limparTexto(undefined)).toBe('');
   });
 
+  it('aceita também o esquema próprio refrigeracao://nova', () => {
+    expect(lerLinkVisita('refrigeracao://nova?cliente=Padaria+Central&hora=14%3A00')).toEqual({
+      cliente: 'Padaria Central', endereco: '', servico: '', dia: '', hora: '14:00', obs: '',
+    });
+    expect(lerLinkVisita('refrigeracao://nova')?.cliente).toBe('');
+    expect(lerLinkVisita('refrigeracao://outra?cliente=A')).toBeNull();
+  });
+
   it('só aceita https, o host e o caminho combinados', () => {
     expect(lerLinkVisita('http://visita.app.local/nova')).toBeNull();
     expect(lerLinkVisita('https://outro.com/nova')).toBeNull();

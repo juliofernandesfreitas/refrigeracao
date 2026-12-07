@@ -25,6 +25,13 @@
                 <category android:name="android.intent.category.BROWSABLE" />
                 <data android:scheme="https" android:host="visita.app.local" android:pathPrefix="/nova" />
             </intent-filter>
+            <!-- Mesmo link com esquema próprio: abre sem depender de domínio verificado (Assistente, Tasker, atalhos). Ex.: refrigeracao://nova?cliente=Ana -->
+            <intent-filter>
+                <action android:name="android.intent.action.VIEW" />
+                <category android:name="android.intent.category.DEFAULT" />
+                <category android:name="android.intent.category.BROWSABLE" />
+                <data android:scheme="refrigeracao" android:host="nova" />
+            </intent-filter>
         </activity>
 
         <provider
@@ -40,11 +47,17 @@
         <intent>
             <action android:name="android.speech.action.RECOGNIZE_SPEECH" />
         </intent>
+        <!-- Android 11+: sem isto o app não enxerga o reconhecedor de fala do Google e o microfone falha em silêncio -->
+        <intent>
+            <action android:name="android.speech.RecognitionService" />
+        </intent>
     </queries>
 
     <!-- Permissions -->
 
     <uses-permission android:name="android.permission.INTERNET" />
+    <!-- Microfone: só para ditar a visita (Agenda › Por voz) -->
+    <uses-permission android:name="android.permission.RECORD_AUDIO" />
     <!-- GPS: altitude do local (e, nas próximas etapas, posição do sol na carga térmica) -->
     <uses-permission android:name="android.permission.ACCESS_COARSE_LOCATION" />
     <uses-permission android:name="android.permission.ACCESS_FINE_LOCATION" />
