@@ -15,6 +15,17 @@ export interface Novidade {
 
 export const NOVIDADES: readonly Novidade[] = [
   {
+    id: '2026-12-06 22:20',
+    versao: '0.1.60',
+    titulo: 'Conexão mais firme com o manifold e o vacuômetro',
+    itens: [
+      'Se a conexão cair no meio do serviço, o app tenta voltar sozinho por até 1 minuto, sem perder o mínimo e o máximo. Só para se você tocar em Desconectar.',
+      'Ao abrir o app, ele já conecta sozinho no manifold e no vacuômetro que funcionaram antes neste celular. Se estiverem desligados, fica quieto, sem mensagem de erro.',
+      'Enquanto um instrumento estiver lendo ao vivo, a tela não apaga (com a tela apagada o Android pode derrubar o Bluetooth).',
+      'No Diagnóstico, no painel do manifold e no vacuômetro: uma luz para cada instrumento (verde ao vivo, amarela conectando, vermelha sem conexão) e o botão "Conectar instrumentos", que liga os dois.',
+    ],
+  },
+  {
     id: '2026-12-06 19:10',
     versao: '0.1.59',
     titulo: 'Vacuômetro testo 552 ao vivo pelo Bluetooth',

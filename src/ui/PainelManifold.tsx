@@ -93,14 +93,14 @@ export function PainelManifold({ cfg, comConectar = false }: Props) {
     );
   }
   const l = bt.leitura;
-  const ocupado = bt.estado === 'procurando' || bt.estado === 'conectando' || bt.estado === 'iniciando';
+  const ocupado = bt.reconectando || bt.estado === 'procurando' || bt.estado === 'conectando' || bt.estado === 'iniciando';
 
   if (bt.estado !== 'lendo' || !l) {
     if (!comConectar) return null;
     return (
       <section class="cartao pm-conectar">
         {ocupado
-          ? <p class="foto-estado" role="status"><span class="girando" aria-hidden="true" />Conectando ao manifold…</p>
+          ? <p class="foto-estado" role="status"><span class="girando" aria-hidden="true" />{bt.reconectando ? 'A conexão caiu. Reconectando ao manifold…' : 'Conectando ao manifold…'}</p>
           : (
             <>
               {bt.erro && <p class="foto-aviso" role="alert"><Icone nome="alerta" />{bt.erro}</p>}
