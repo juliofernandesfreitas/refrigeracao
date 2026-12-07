@@ -54,6 +54,8 @@ interface Props {
   fecharResultado: () => void;
   /** Aparece acima das leituras (ex.: aviso de atendimento salvo sendo continuado). */
   topo?: ComponentChildren;
+  /** Abre Vácuo e estanqueidade. */
+  abrirVacuo?: () => void;
   /** Aparece no fim do resultado (ex.: cartão para salvar o atendimento). */
   fimResultado?: ComponentChildren;
   /** O que o cliente relatou (id do sintoma). */
@@ -61,7 +63,7 @@ interface Props {
   setSintoma: (id: string | undefined) => void;
 }
 
-export function Diagnostico({ cfg, leituras: c, setLeituras: setC, arExterno, aoTrocarFluido, resultadoAberto, abrirResultado, fecharResultado, topo, fimResultado, sintoma, setSintoma }: Props) {
+export function Diagnostico({ cfg, leituras: c, setLeituras: setC, arExterno, aoTrocarFluido, resultadoAberto, abrirResultado, fecharResultado, topo, fimResultado, sintoma, setSintoma, abrirVacuo }: Props) {
   const [foto, setFoto] = useState<File | null>(null);
   const [folhaSintoma, setFolhaSintoma] = useState(false);
   const [folhaBt, setFolhaBt] = useState(false);
@@ -199,6 +201,11 @@ export function Diagnostico({ cfg, leituras: c, setLeituras: setC, arExterno, ao
       <Expansivel classe="cartao" titulo="Protocolo em 8 passos">
         <ol class="passos">{PASSOS.map((p) => <li>{p}</li>)}</ol>
       </Expansivel>
+      {abrirVacuo && (
+        <button type="button" class="botao botao-secundario largura-toda vq-atalho" onClick={abrirVacuo}>
+          <Icone nome="cronometro" />Vácuo e estanqueidade
+        </button>
+      )}
 
       {!resultado && <p class="nota ajuda centro espera">Preencha as quatro leituras do manifold para ver o resultado.</p>}
 

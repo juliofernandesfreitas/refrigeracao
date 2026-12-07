@@ -1,0 +1,46 @@
+/* Vácuo e estanqueidade: cronômetro, leitura ao vivo, marcas do nitrogênio e curva do vácuo. */
+.vq-cartao { display: flex; flex-direction: column; gap: var(--e3); }
+.vq-cartao .dados-acoes { margin-top: 0; }
+.vq-conectar { align-self: flex-start; display: inline-flex; align-items: center; gap: 6px; min-height: var(--toque); }
+.vq-vivo { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: var(--e2); }
+.vq-manual { display: flex; align-items: flex-end; gap: var(--e2); }
+.vq-manual .campo { flex: 1; }
+
+.vq-cronometro {
+  display: flex; align-items: baseline; justify-content: space-between; gap: var(--e3);
+  padding: 12px var(--e4); border-radius: var(--raio-campo); background: var(--cor-painel); color: var(--cor-painel-texto);
+}
+.vq-cronometro-rotulo { display: inline-flex; align-items: center; gap: 6px; font-size: var(--fs-rotulo); color: var(--cor-painel-suave); }
+.vq-cronometro-valor { font-size: 40px; font-weight: var(--fw-display); font-variant-numeric: tabular-nums; line-height: 1; }
+.vq-cronometro-fim .vq-cronometro-valor, .vq-cronometro-fim .vq-cronometro-rotulo { color: var(--cor-painel-atencao); }
+
+.vq-leitura { display: flex; flex-direction: column; gap: 2px; }
+.vq-microns { font-size: var(--fs-leitura); font-weight: var(--fw-display); font-variant-numeric: tabular-nums; line-height: 1.1; color: var(--cor-tinta); }
+.vq-microns small { font-size: var(--fs-rotulo); font-weight: var(--fw-medio); color: var(--cor-tinta-suave); }
+.vq-microns.ok { color: var(--cor-ok); }
+
+.vq-numeros { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: var(--e3); }
+.vq-numeros span { display: flex; flex-direction: column; font-size: var(--fs-numero); font-weight: var(--fw-forte); font-variant-numeric: tabular-nums; }
+.vq-numeros small { font-size: var(--fs-legenda); font-weight: var(--fw-normal); color: var(--cor-tinta-suave); }
+
+.vq-marca {
+  display: grid; grid-template-columns: auto 1fr auto; align-items: baseline; gap: var(--e3);
+  padding: 10px 14px; border-radius: var(--raio-campo); background: var(--cor-campo); border-left: 4px solid var(--cor-baixa);
+}
+.vq-marca span { font-size: var(--fs-legenda); color: var(--cor-tinta-suave); }
+.vq-marca strong { font-size: var(--fs-numero); font-variant-numeric: tabular-nums; }
+.vq-marca small { font-size: var(--fs-legenda); color: var(--cor-tinta-suave); }
+.vq-previa { font-variant-numeric: tabular-nums; }
+
+.vq-alerta { display: flex; gap: var(--e3); align-items: flex-start; }
+.vq-alerta strong { display: block; font-size: var(--fs-titulo); margin-bottom: 2px; }
+.vq-alerta p { font-size: var(--fs-rotulo); line-height: 1.4; }
+
+.vq-grafico { margin: 0; }
+.vq-grafico svg { width: 100%; height: auto; display: block; background: var(--cor-campo); border-radius: var(--raio-campo); }
+.vq-grafico-linha { fill: none; stroke: var(--cor-baixa); stroke-width: 2.4; stroke-linejoin: round; stroke-linecap: round; }
+.vq-grafico-meta { stroke: var(--cor-ok); stroke-width: 1.4; stroke-dasharray: 5 4; }
+.vq-grafico-texto { font-size: 10px; fill: var(--cor-tinta-suave); font-family: var(--fonte); }
+.vq-grafico figcaption { font-size: var(--fs-legenda); color: var(--cor-tinta-suave); margin-top: 4px; }
+
+.vq-atalho { display: flex; align-items: center; justify-content: center; gap: var(--e2); }

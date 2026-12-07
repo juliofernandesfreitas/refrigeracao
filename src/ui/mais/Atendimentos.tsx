@@ -68,6 +68,7 @@ export function Atendimentos({ lista, cfg, telaOcupada, aoContinuar, aoApagar }:
               </span>
             )}
             {!a.resumo && a.resumoEstatica && <span class="atendimento-resultado">Só pressão estática</span>}
+            {a.vacuo && <span class="atendimento-sub">Com vácuo e estanqueidade</span>}
           </button>
         ))}
       </div>

@@ -30,7 +30,9 @@ import { Vinhos } from './mais/Vinhos';
 import { EscolhaBarra, itensDaBarra } from './mais/EscolhaBarra';
 import { CapturaBluetooth } from './mais/CapturaBluetooth';
 import { PainelManifold } from './PainelManifold';
-import { VacuometroTesto } from './VacuometroTesto';
+import { VacuometroTesto, ouvirVacuometro } from './VacuometroTesto';
+import { VacuoEstanqueidade } from './VacuoEstanqueidade';
+import { SERVICO_VAZIO, ligarVacuometro, mudarServico, servicoAtual, servicoVazio, useServicoVacuo } from './vacuo';
 import { SimuladorExploradorAdiado } from './simulador/adiado';
 import { useCabecalho } from './cabecalho';
 import { useSaidaSegura } from './saida';
@@ -53,7 +55,7 @@ type Aba = IdAtalho | 'mais';
 /** Telas que só usam a configuração técnica no topo (fluido, sistema, unidade, altitude). */
 const COM_CONTEXTO: readonly Aba[] = ['diag', 'pt', 'estatica'];
 /** Telas do menu Mais que também podem virar atalho: abrem com o mesmo visual de subtela. */
-const ATALHO_SUBTELA: readonly Aba[] = ['linha', 'vet', 'faixas', 'agenda'];
+const ATALHO_SUBTELA: readonly Aba[] = ['linha', 'vet', 'faixas', 'agenda', 'vacuo'];
 
 /** Nome curto do tipo de sistema para a barra de contexto. */
 const CURTO: Record<string, string> = {
@@ -74,6 +76,9 @@ export function App() {
   const [cab, setCab] = useCabecalho();
   // Leituras do Diagnóstico e da Estática: ficam guardadas no celular mesmo se o app fechar.
   const [andamento, setAndamento] = useAndamento();
+  // Vácuo e estanqueidade do atendimento em andamento; as leituras do testo 552 entram mesmo com a tela fechada.
+  const servicoVacuo = useServicoVacuo();
+  useEffect(() => ligarVacuometro(ouvirVacuometro), []);
   const [atendimentos, setAtendimentos] = useListaAtendimentos();
   const [agenda, setAgenda] = useAgenda();
   const hoje = visitasDoDia(agenda, diaDe(new Date()));
@@ -129,6 +134,10 @@ export function App() {
     setSub(null);
   };
   const naSub = aba === 'mais' && sub !== null;
+  /** Abre uma tela do Mais a partir de outra aba (ex.: o vacuômetro a partir do atalho Vácuo). */
+  const abrirNoMais = (s: Subtela) => { setAba('mais'); abrirSub(s); };
+  /** Vácuo e estanqueidade: na própria aba, se estiver na barra; senão dentro do Mais. */
+  const abrirVacuo = () => { if (barra.atalhos.includes('vacuo')) { setAba('vacuo'); window.scrollTo(0, 0); } else abrirNoMais('vacuo'); };
 
   // Botão Voltar do Android: fecha janelas, depois resultado e subtelas; na tela principal pede confirmação para sair.
   const saida = useSaidaSegura({
@@ -183,6 +192,7 @@ export function App() {
       resumoEstatica: pe !== undefined && te !== undefined
         ? testePressaoEstatica(cfg.fluido, pe, cfg.unidade, lerNumero(cfg.altitude) ?? 0, te) : null,
       ...(andamento.sintoma ? { sintoma: andamento.sintoma } : {}),
+      ...(servicoVazio(servicoAtual()) ? {} : { vacuo: servicoAtual() }),
     };
     setAtendimentos((l) => guardar(l, a));
     setAndamento((x) => ({ ...x, leituras: a.leituras, atendimentoId: a.id }));
@@ -192,6 +202,7 @@ export function App() {
   /** Abre um atendimento salvo para continuar: leituras de volta e o mesmo equipamento. */
   const continuarAtendimento = (a: Atendimento) => {
     setAndamento(() => ({ leituras: a.leituras, estatica: a.estatica, atendimentoId: a.id, ...(a.sintoma ? { sintoma: a.sintoma } : {}) }));
+    mudarServico(() => a.vacuo ?? SERVICO_VAZIO);
     const m: Partial<typeof cfg> = { fluido: a.contexto.fluido, unidade: a.contexto.unidade, altitude: a.contexto.altitude };
     if (cfg.perfis.some((p) => p.id === a.contexto.perfil)) m.perfil = a.contexto.perfil;
     if (a.contexto.compressor) m.compressor = a.contexto.compressor;
@@ -199,8 +210,8 @@ export function App() {
     fecharSub();
     setAba('diag');
   };
-  const telaOcupada = (id: string) => !andamentoVazio(andamento) && andamento.atendimentoId !== id;
-  const aviso = atual ? <AvisoContinuando atual={atual} aoNovo={() => setAndamento(() => ANDAMENTO_VAZIO)} /> : null;
+  const telaOcupada = (id: string) => (!andamentoVazio(andamento) || !servicoVazio(servicoVacuo)) && andamento.atendimentoId !== id;
+  const aviso = atual ? <AvisoContinuando atual={atual} aoNovo={() => { setAndamento(() => ANDAMENTO_VAZIO); mudarServico(() => SERVICO_VAZIO); }} /> : null;
   const cartaoSalvar = <CartaoSalvar atual={atual} aoAbrir={() => setFolhaSalvar(true)} />;
   // Indicadores escolhidos em "Ajustar cabeçalho"; o Sistema só existe no Diagnóstico.
   const camposContexto = [
@@ -271,7 +282,7 @@ export function App() {
       <main class={`tela tela-${aba}${naSub ? ` subtela subtela-${sub}` : abaSubtela ? ` subtela subtela-${aba}` : ''}`}>
         <AvisoAtualizacao />
         {aba === 'diag' && <Diagnostico cfg={cfg} leituras={leituras} setLeituras={setLeituras} arExterno={arExterno} aoTrocarFluido={(id) => set({ fluido: id })}
-          resultadoAberto={resultadoAberto} abrirResultado={abrirResultado} fecharResultado={fecharResultado} topo={aviso} fimResultado={cartaoSalvar}
+          resultadoAberto={resultadoAberto} abrirResultado={abrirResultado} fecharResultado={fecharResultado} topo={aviso} fimResultado={cartaoSalvar} abrirVacuo={abrirVacuo}
           sintoma={andamento.sintoma} setSintoma={(id) => setAndamento((a) => {
             const { sintoma: _, ...resto } = a;
             return id ? { ...resto, sintoma: id } : resto;
@@ -283,6 +294,7 @@ export function App() {
         {aba === 'vet' && <AjudaVet />}
         {aba === 'faixas' && <Faixas cfg={cfg} set={set} />}
         {aba === 'agenda' && <Agenda agenda={agenda} setAgenda={setAgenda} />}
+        {aba === 'vacuo' && <VacuoEstanqueidade cfg={cfg} abrirPainel={() => abrirNoMais('painel')} abrirVacuometro={() => abrirNoMais('vacuometro')} topo={aviso} fim={cartaoSalvar} />}
         {aba === 'mais' && !naSub && (
           <Mais tema={tema} novidadeNova={novidadeNova} abrir={abrirSub}
             qtdAtendimentos={atendimentos.length}
@@ -301,6 +313,7 @@ export function App() {
         {naSub && sub === 'barra' && <EscolhaBarra barra={barra} setBarra={setBarra} />}
         {naSub && sub === 'painel' && <PainelManifold cfg={cfg} comConectar />}
         {naSub && sub === 'vacuometro' && <VacuometroTesto />}
+        {naSub && sub === 'vacuo' && <VacuoEstanqueidade cfg={cfg} abrirPainel={() => abrirSub('painel')} abrirVacuometro={() => abrirSub('vacuometro')} topo={aviso} fim={cartaoSalvar} />}
         {naSub && sub === 'bluetooth' && <CapturaBluetooth />}
         {naSub && sub === 'simulador' && <SimuladorExploradorAdiado cfg={cfg} leituras={leituras} />}
         {naSub && sub === 'agenda' && <Agenda agenda={agenda} setAgenda={setAgenda} />}
