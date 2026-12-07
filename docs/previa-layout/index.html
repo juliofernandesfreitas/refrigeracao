@@ -114,7 +114,7 @@ td.t{white-space:nowrap;font-weight:700}
 .decisoes li{margin:8px 0}
 .marcas-legenda{font-size:14px}
 .marcas-legenda span.b{display:inline-grid;place-items:center;width:20px;height:20px;border-radius:50%;background:#E8930C;color:#fff;font-weight:800;font-size:12px;margin-right:6px}
-.q{display:inline-grid;place-items:center;width:20px;height:20px;border-radius:50%;background:var(--baixa);color:#fff;font-size:13px;font-weight:800;margin-left:4px;vertical-align:middle;box-shadow:0 0 0 3px rgba(232,147,12,.55)}
+.q{display:inline-grid;place-items:center;width:20px;height:20px;border-radius:50%;background:var(--baixa);color:#fff;font-size:13px;font-weight:800;margin-left:4px;vertical-align:middle}
 .sombra{position:absolute;inset:0;background:rgba(15,35,54,.55);z-index:3}
 .folha-mock{position:absolute;left:0;right:0;bottom:0;z-index:4;background:#fff;border-radius:22px 22px 0 0;padding:10px 18px 22px}
 .folha-mock .alca{width:44px;height:5px;border-radius:3px;background:#cfd6de;margin:0 auto 12px}
@@ -124,6 +124,23 @@ td.t{white-space:nowrap;font-weight:700}
 .folha-mock p{margin:0 0 10px;font-size:14.5px;line-height:1.45}
 .novo-lote{background:#E6F4EC;border:2px solid #15784A;border-radius:14px;padding:12px 16px;margin:0 0 18px}
 .novo-lote ul{margin:6px 0 0;padding-left:20px}
+.tag{display:inline-block;font-size:11.5px;font-weight:800;letter-spacing:.04em;border-radius:999px;padding:2px 10px;vertical-align:middle;margin-right:6px}
+.tag-def{background:#E3EEFF;color:#1F4FA0;border:1.5px solid #2F7BF6}
+.tag-sug{background:#FFF3DB;color:#8A5300;border:1.5px dashed #E8930C}
+.tag-base{background:#EEF1F4;color:#4A5565;border:1.5px solid #b8c1cc}
+.m-def{outline:3px solid #2F7BF6;outline-offset:2px}
+.m-sug{outline:3px dashed #E8930C;outline-offset:2px}
+.q.alta{background:var(--alta)}
+.resumo{background:#fff;border-radius:18px;padding:16px 20px;box-shadow:0 1px 3px rgba(15,35,54,.12);margin:0 0 18px}
+.resumo h3{margin:10px 0 4px}.resumo ul,.resumo ol{margin:4px 0 0;padding-left:20px}.resumo li{margin:4px 0}
+.sug-cartao{background:#fff;border-radius:16px;border-left:6px solid #E8930C;padding:12px 16px;margin:10px 0}
+.sug-cartao h4{margin:0 0 4px;font-size:16px}.sug-cartao p{margin:3px 0;font-size:14.5px}
+.sug-cartao .porque{color:var(--suave)}.sug-cartao .custo{color:#8A5300;font-size:13.5px}
+.versao-mock{background:#fff;border:1px solid var(--linha);border-radius:14px;padding:9px 12px}
+.versao-mock b{font-size:18px}.versao-mock small{display:block;color:var(--suave)}
+.chip-mock{display:inline-block;border:1.5px solid var(--borda);border-radius:999px;padding:5px 11px;font-size:13px;font-weight:700;margin:2px 3px 2px 0;background:#fff}
+.chave{display:inline-block;width:42px;height:24px;border-radius:12px;background:#15784A;position:relative;vertical-align:middle}
+.chave::after{content:"";position:absolute;right:3px;top:3px;width:18px;height:18px;border-radius:50%;background:#fff}
 @media(max-width:600px){h1{font-size:24px}.item-celular,.cel{width:312px}}
 </style>
 </head>
@@ -161,11 +178,22 @@ td.t{white-space:nowrap;font-weight:700}
 
 <div class="faixa">PRÉVIA ESTÁTICA · Nada do app real foi alterado. Este arquivo é só um desenho para você aprovar (ou pedir ajustes) antes de qualquer mudança no código.</div>
 
-<div class="novo-lote"><b>Ajustes desta rodada</b>
-<ul>
-<li>Card do Diagnóstico: <b>"Lado de baixa" → "Baixa pressão"</b>, com um ponto "?" que explica a <b>linha de sucção</b> (tela ① e tela ①b abaixo). <b>Já aplicado no app real</b> (só texto e uma folha de explicação).</li>
-<li>Aba <b>"Manifold" → "Aparelhos"</b> na barra de baixo e no cabeçalho da aba (tela ③). Só na prévia: o app real ainda não tem essa barra de 5 abas.</li>
-</ul></div>
+<div class="resumo">
+  <b>Como ler esta prévia</b> &nbsp;
+  <span class="tag tag-def">JÁ DEFINIDO POR VOCÊ</span> contorno azul sólido &nbsp;
+  <span class="tag tag-sug">SUGESTÃO MINHA</span> contorno laranja tracejado &nbsp;
+  <span class="tag tag-base">BASE</span> estrutura da prévia anterior
+  <h3><span class="tag tag-def">DEFINIDO</span>As 4 mudanças que você pediu</h3>
+  <ol>
+    <li>Diagnóstico › <b>"Baixa pressão"</b> com ponto "?" explicando <b>linha de sucção</b> (telas ①, ①b).</li>
+    <li>Diagnóstico › <b>"Alta pressão"</b> com ponto "?" explicando <b>linha de líquido</b> (telas ①, ①c).</li>
+    <li>3ª aba da barra e cabeçalho: <b>"Aparelhos"</b> no lugar de "Manifold" (tela ③).</li>
+    <li>Ajustes › App: <b>"Atualizações" e "Histórico de versões" viram um item só</b> (telas ⑤, ⑤b).</li>
+  </ol>
+  <h3><span class="tag tag-sug">SUGESTÃO</span>6 melhorias que eu proponho (seção 7, com o porquê de cada uma)</h3>
+  <p style="margin:0">A · relato do cliente compacto · B · cartão do manifold enxuto · C · versão do app em um lugar só · D · ponto de "atualização disponível" na aba Ajustes · E · "Equipamento e local" em um lugar só · F · Taxa da tela para o fim de Aparência.</p>
+  <p class="nota" style="margin:8px 0 0"><b>Nada foi alterado no app real nesta rodada.</b> A única mudança real que existe é a da rodada anterior (título "Baixa pressão" + "?"), na branch do PR #56, ainda sem mesclar.</p>
+</div>
 
 <h1>Layout proposto · app Refrigeração</h1>
 <p class="lead">Mesma identidade visual do app (topo azul-marinho, cartões brancos, lado de baixa azul e de alta vermelho). A mudança está só na <b>organização</b>: uma barra de baixo fixa com 5 lugares, e cada função no lugar que o nome dela sugere.</p>
@@ -226,7 +254,7 @@ td.t{white-space:nowrap;font-weight:700}
     <div class="no" style="border-left:5px solid var(--c-cons)"><b>Consulta</b><span class="folha t1">P×T</span><span class="folha t2">Linha de líquido</span><span class="folha t2">VET</span><span class="folha t2">Faixas</span><span class="folha t2">Vinhos</span><span class="folha t2">Simulador</span></div>
     <div class="no" style="border-left:5px solid var(--c-man)"><b>Aparelhos</b><span class="folha t1">Ao vivo</span><span class="folha t2">Vacuômetro</span><span class="folha t2">Foto (IA)</span><span class="folha t2">Captura Bluetooth</span></div>
     <div class="no" style="border-left:5px solid var(--c-serv)"><b>Serviço</b><span class="folha t1">Agenda de hoje</span><span class="folha t2">Atendimentos salvos</span></div>
-    <div class="no" style="border-left:5px solid var(--c-ajus)"><b>Ajustes</b> <small>(lista única, sem grupos fechados)</small><span class="folha t2">Equipamento e medição</span><span class="folha t2">Aparência</span><span class="folha t2">Atualizações</span><span class="folha t2">Histórico de versões</span><span class="folha t2">Dados e exportação</span><span class="folha t2">Sobre</span></div>
+    <div class="no" style="border-left:5px solid var(--c-ajus)"><b>Ajustes</b> <small>(lista única, sem grupos fechados)</small><span class="folha t2">Equipamento e medição</span><span class="folha t2">Aparência</span><span class="folha t2" style="outline:2px solid #2F7BF6">Atualizações e versões</span><span class="folha t2">Dados e exportação</span><span class="folha t2">Sobre</span></div>
     <div class="legenda"><span><i style="background:#9ed1b6"></i>1 toque</span><span><i style="background:#ecd49a"></i>2 toques</span><span><i style="background:#e0a79f"></i>3 ou mais</span></div>
   </div>
 </div>
@@ -316,14 +344,14 @@ Abaixo de cada tela proposta há uma nota curta sobre o que mudou.</p>
       <div class="corpo">
         <div class="cx"><h5>Ler do manifold digital</h5>
           <div class="btns"><span class="btn p">Tirar foto</span><span class="btn">Galeria</span><span class="btn">Bluetooth</span></div></div>
-        <div class="lado"><h5>Baixa pressão <span class="q" title="Linha de sucção">?</span></h5><div class="campos"><div class="campo">Pressão<b>— psig</b></div><div class="campo">Temp. sucção<b>— °C</b></div></div></div>
-        <div class="lado alta"><h5>Lado de alta</h5><div class="campos"><div class="campo">Pressão<b>— psig</b></div><div class="campo">Temp. líquido<b>— °C</b></div></div></div>
+        <div class="lado m-def"><h5>Baixa pressão <span class="q" title="Linha de sucção">?</span></h5><div class="campos"><div class="campo">Pressão<b>— psig</b></div><div class="campo">Temp. sucção<b>— °C</b></div></div></div>
+        <div class="lado alta m-def"><h5>Alta pressão <span class="q alta" title="Linha de líquido">?</span></h5><div class="campos"><div class="campo">Pressão<b>— psig</b></div><div class="campo">Temp. líquido<b>— °C</b></div></div></div>
         <div class="cx"><h5>Relato do cliente <small style="font-weight:400;color:var(--suave)">(opcional)</small></h5><p style="margin:0">Toque para escolher o que o cliente contou.</p></div>
       </div>
       <div class="barra-res"><span>Faltam 4 leituras</span><span>›</span></div>
       <div class="nav"><button class="ativa" style="--c:var(--c-diag)"><svg class="ico"><use href="#i-diagnostico"/></svg>Diagnóstico</button><button class="" style="--c:var(--c-cons)"><svg class="ico"><use href="#i-tabela"/></svg>Consulta</button><button class="" style="--c:var(--c-man)"><svg class="ico"><use href="#i-bluetooth"/></svg>Aparelhos</button><button class="" style="--c:var(--c-serv)"><svg class="ico"><use href="#i-agenda"/></svg>Serviço</button><button class="" style="--c:var(--c-ajus)"><svg class="ico"><use href="#i-mais"/></svg>Ajustes</button></div>
     </div>
-    <div class="nota" style="margin-top:8px"><b>Notas:</b> a linha de contexto troca os 4 campos (1 toque abre "Equipamento e local"); fixar/ajustar o cabeçalho vai para Ajustes › Aparência.</div>
+    <div class="nota" style="margin-top:8px"><b>Notas:</b> <span class="tag tag-def">DEFINIDO</span> Baixa/Alta pressão com "?". <span class="tag tag-base">BASE</span> a linha de contexto troca os 4 campos (1 toque abre "Equipamento e local"); fixar/ajustar o cabeçalho vai para Ajustes › Aparência.</div>
   </figure>
 
   <!-- Diagnóstico: folha do ponto de esclarecimento -->
@@ -349,6 +377,31 @@ Abaixo de cada tela proposta há uma nota curta sobre o que mudou.</p>
       </div>
     </div>
     <div class="nota" style="margin-top:8px"><b>Notas:</b> usa a mesma bolinha "?" e a mesma folha "Entendi" que o app já tem nas leituras. Só aparece quando você toca.</div>
+  </figure>
+
+  <!-- Diagnóstico: folha Alta pressão -->
+  <figure class="item-celular" style="margin:0">
+    <figcaption><b>①c Diagnóstico › "?" da Alta pressão</b><span><span class="tag tag-def">DEFINIDO</span>Mesmo estilo do "?" da Baixa pressão, com "linha de líquido".</span></figcaption>
+    <div class="cel">
+      <div class="status"><span>9:41</span><span>●●●</span></div>
+      <div class="topo">
+        <div class="linha"><h4>Diagnóstico</h4><span class="bt-ico"><svg class="ico"><use href="#i-info"/></svg></span></div>
+        <div class="ctx-linha"><svg class="ico"><use href="#i-local"/></svg><span><b>R410A</b> · AC capilar · psig · 760 m</span><span class="seta"><svg class="ico"><use href="#i-abaixo"/></svg></span></div>
+        <div class="fichas"><span class="ficha ativa">Leituras</span><span class="ficha">Estática</span></div>
+      </div>
+      <div class="corpo">
+        <div class="lado"><h5>Baixa pressão <span class="q">?</span></h5><div class="campos"><div class="campo">Pressão<b>— psig</b></div><div class="campo">Temp. sucção<b>— °C</b></div></div></div>
+        <div class="lado alta"><h5>Alta pressão <span class="q alta">?</span></h5><div class="campos"><div class="campo">Pressão<b>— psig</b></div><div class="campo">Temp. líquido<b>— °C</b></div></div></div>
+      </div>
+      <div class="sombra"></div>
+      <div class="folha-mock">
+        <div class="alca"></div>
+        <div class="cab"><b>Linha de líquido</b><span class="ok">Entendi</span></div>
+        <p>Alta pressão é o lado da linha de líquido: a tubulação mais fina, que sai do condensador (ou do tanque de líquido). No split, é a linha fina, na válvula de serviço da condensadora.</p>
+        <p>É aí que se lê a pressão (manômetro vermelho) e a Temp. líquido, na saída do condensador, antes do filtro secador.</p>
+      </div>
+    </div>
+    <div class="nota" style="margin-top:8px"><b>Notas:</b> texto baseado no "Como tirar" que o app já tem para estas leituras (saída do condensador, linha fina, manômetro vermelho).</div>
   </figure>
 
   <!-- Consulta -->
@@ -384,7 +437,7 @@ Abaixo de cada tela proposta há uma nota curta sobre o que mudou.</p>
 
   <!-- Aparelhos -->
   <figure class="item-celular" style="margin:0">
-    <figcaption><b>③ Aparelhos</b><span>Manifold, Vacuômetro e Foto (IA) num lugar só. Rótulo trocado de "Manifold" para "Aparelhos".</span></figcaption>
+    <figcaption><b>③ Aparelhos</b><span>Manifold, Vacuômetro e Foto (IA) num lugar só. <span class="tag tag-def">DEFINIDO</span> Rótulo trocado de "Manifold" para "Aparelhos".</span></figcaption>
     <div class="cel">
       <div class="status"><span>9:41</span><span>●●●</span></div>
       <div class="topo">
@@ -454,15 +507,34 @@ Abaixo de cada tela proposta há uma nota curta sobre o que mudou.</p>
         </div>
         <div class="sec-titulo">App</div>
         <div class="cx" style="padding:4px 12px">
-          <div class="menu-item"><span class="i"><svg class="ico"><use href="#i-atualizar"/></svg></span><span>Atualizações</span><span class="v">Auto ›</span></div>
-          <div class="menu-item"><span class="i"><svg class="ico"><use href="#i-historico"/></svg></span><span>Histórico de versões ●</span><span class="v">0.1.63 ›</span></div>
+          <div class="menu-item m-def"><span class="i"><svg class="ico"><use href="#i-atualizar"/></svg></span><span>Atualizações e versões ●<small>Auto · você está na 0.1.63</small></span><span class="seta v">›</span></div>
           <div class="menu-item"><span class="i"><svg class="ico"><use href="#i-dados"/></svg></span><span>Dados e exportação</span><span class="v">›</span></div>
           <div class="menu-item"><span class="i"><svg class="ico"><use href="#i-info"/></svg></span><span>Sobre o app</span><span class="v">›</span></div>
         </div>
       </div>
       <div class="nav"><button class="" style="--c:var(--c-diag)"><svg class="ico"><use href="#i-diagnostico"/></svg>Diagnóstico</button><button class="" style="--c:var(--c-cons)"><svg class="ico"><use href="#i-tabela"/></svg>Consulta</button><button class="" style="--c:var(--c-man)"><svg class="ico"><use href="#i-bluetooth"/></svg>Aparelhos</button><button class="" style="--c:var(--c-serv)"><svg class="ico"><use href="#i-agenda"/></svg>Serviço</button><button class="ativa" style="--c:var(--c-ajus)"><svg class="ico"><use href="#i-mais"/></svg>Ajustes</button></div>
     </div>
-    <div class="nota" style="margin-top:8px"><b>Notas:</b> o ponto ● de "novidade" continua, e a aba Ajustes também ganha o ponto. A barra deixa de ser personalizável; só o estilo visual se mantém.</div>
+    <div class="nota" style="margin-top:8px"><b>Notas:</b> <span class="tag tag-def">DEFINIDO</span> Atualizações e Histórico viraram um item (abre a tela ⑤b). O ponto ● de "novidade" continua, e a aba Ajustes também ganha o ponto. A barra deixa de ser personalizável; só o estilo visual se mantém.</div>
+  </figure>
+
+  <!-- Ajustes: Atualizações e versões -->
+  <figure class="item-celular" style="margin:0">
+    <figcaption><b>⑤b Ajustes › Atualizações e versões</b><span><span class="tag tag-def">DEFINIDO</span>Uma tela só: estado e botão em cima, histórico embaixo.</span></figcaption>
+    <div class="cel">
+      <div class="status"><span>9:41</span><span>●●●</span></div>
+      <div class="topo"><div class="linha"><span class="bt-ico" style="font-size:14px">‹</span><h4 style="font-size:19px">Atualizações e versões</h4></div></div>
+      <div class="corpo m-def" style="margin:6px;border-radius:16px">
+        <div class="cx"><h5>Versão 0.1.63</h5><p style="margin:0 0 8px">De 6 dez · web</p>
+          <div class="menu-item" style="padding:6px 0"><span>Atualizações automáticas<small>Procura e instala ao abrir o app</small></span><span class="v"><span class="chave"></span></span></div>
+          <p style="margin:6px 0">Você está na versão mais nova.</p>
+          <div class="btns"><span class="btn p">Procurar atualização</span></div></div>
+        <div class="sec-titulo">O que mudou em cada versão</div>
+        <div class="versao-mock"><b>0.1.63</b> <span style="background:#E6F4EC;color:#0E5434;border-radius:999px;padding:1px 8px;font-size:11px;font-weight:800">Esta versão</span><small>Voltar em Atendimentos salvos leva ao Diagnóstico</small></div>
+        <div class="versao-mock"><b>0.1.60</b><small>Conexão mais firme com o manifold e o vacuômetro</small></div>
+        <div class="versao-mock"><b>0.1.59</b><small>Vacuômetro testo 552 ao vivo pelo Bluetooth</small></div>
+      </div>
+    </div>
+    <div class="nota" style="margin-top:8px"><b>Notas:</b> reaproveita os dois cartões que já existem (o de Atualizações e a lista de versões), um acima do outro. Só some a tela extra.</div>
   </figure>
 </div>
 
@@ -501,22 +573,83 @@ Abaixo de cada tela proposta há uma nota curta sobre o que mudou.</p>
     <tr><td>Equipamento padrão e unidade</td><td>Mais › Configurações › Medição</td><td>Ajustes</td><td class="t sobe">3 → 2</td></tr>
     <tr><td>Tema, contorno, cabeçalho</td><td>Mais › Configurações › Aparência</td><td>Ajustes</td><td class="t sobe">3 → 2</td></tr>
     <tr><td>Estilo da barra de baixo</td><td>Mais › Config. › Aparência › Barra</td><td>Ajustes</td><td class="t sobe">4 → 2</td></tr>
-    <tr><td>Atualizações · Versões · Dados · Sobre</td><td>Mais › App</td><td>Ajustes</td><td class="t sobe">3 → 2</td></tr>
+    <tr><td>Atualizações + Histórico de versões</td><td>Mais › App (2 telas)</td><td>Ajustes › Atualizações e versões (1 tela)</td><td class="t sobe">3 → 2</td></tr>
+    <tr><td>Dados e exportação · Sobre</td><td>Mais › App</td><td>Ajustes</td><td class="t sobe">3 → 2</td></tr>
   </tbody>
 </table>
 <p class="nota">Única piora: a Estática deixa de ser 1 toque. Em compensação, passa a dividir o topo e o contexto com o Diagnóstico.</p>
 
+<!-- ======================= 7. SUGESTÕES ======================= -->
+<h2>7 · <span class="tag tag-sug">SUGESTÃO MINHA</span>Melhorias além do que você definiu</h2>
+<p class="lead">Todas usam coisas que já existem no app (nenhuma função nova). Cada uma tem o motivo, achado no código ou na tela real, e o custo. Você aprova uma a uma.</p>
+
+<div class="fila">
+  <figure class="item-celular" style="margin:0">
+    <figcaption><b>Diagnóstico com as sugestões A e B</b><span><span class="tag tag-sug">SUGESTÃO</span>As leituras sobem para a primeira tela.</span></figcaption>
+    <div class="cel">
+      <div class="status"><span>9:41</span><span>●●●</span></div>
+      <div class="topo">
+        <div class="linha"><h4>Diagnóstico</h4><span class="bt-ico"><svg class="ico"><use href="#i-info"/></svg></span></div>
+        <div class="ctx-linha"><svg class="ico"><use href="#i-local"/></svg><span><b>R410A</b> · AC capilar · psig · 760 m</span><span class="seta"><svg class="ico"><use href="#i-abaixo"/></svg></span></div>
+        <div class="fichas"><span class="ficha ativa">Leituras</span><span class="ficha">Estática</span></div>
+      </div>
+      <div class="corpo">
+        <div class="cx m-sug" style="padding:9px 14px;display:flex;justify-content:space-between;align-items:center"><span><b>Relato do cliente</b> <span style="color:var(--suave);font-size:13px">· opcional</span></span><span style="color:var(--baixa);font-weight:700;font-size:14px">Escolher ›</span></div>
+        <div class="cx m-sug" style="padding:9px 14px"><h5 style="margin:0 0 6px">Ler do manifold digital</h5><div class="btns"><span class="btn p">Foto</span><span class="btn">Galeria</span><span class="btn">Bluetooth</span></div></div>
+        <div class="lado"><h5>Baixa pressão <span class="q">?</span></h5><div class="campos"><div class="campo">Pressão<b>— psig</b></div><div class="campo">Temp. sucção<b>— °C</b></div></div></div>
+        <div class="lado alta"><h5>Alta pressão <span class="q alta">?</span></h5><div class="campos"><div class="campo">Pressão<b>— psig</b></div><div class="campo">Temp. líquido<b>— °C</b></div></div></div>
+        <div class="cx"><h5 style="margin:0">Leituras que ajudam neste sistema</h5></div>
+      </div>
+      <div class="barra-res"><span>Faltam 4 leituras</span><span>›</span></div>
+      <div class="nav"><button class="ativa" style="--c:var(--c-diag)"><svg class="ico"><use href="#i-diagnostico"/></svg>Diagnóstico</button><button class="" style="--c:var(--c-cons)"><svg class="ico"><use href="#i-tabela"/></svg>Consulta</button><button class="" style="--c:var(--c-man)"><svg class="ico"><use href="#i-bluetooth"/></svg>Aparelhos</button><button class="" style="--c:var(--c-serv)"><svg class="ico"><use href="#i-agenda"/></svg>Serviço</button><button class="" style="--c:var(--c-ajus)"><svg class="ico"><use href="#i-mais"/></svg>Ajustes</button></div>
+    </div>
+    <div class="nota" style="margin-top:8px"><b>Notas:</b> compare com a tela ①: lá "Baixa pressão" e "Alta pressão" aparecem só depois de rolar; aqui já cabem as duas na primeira tela.</div>
+  </figure>
+</div>
+
+<div class="sug-cartao"><h4>A · Relato do cliente em uma linha</h4>
+  <p><b>O quê:</b> o cartão grande "O que o cliente relata?" (título, explicação e 5 botões) vira uma linha "Relato do cliente · Escolher ›". Ao tocar, abre a folha que já existe com os 5 botões.</p>
+  <p class="porque"><b>Por quê:</b> na tela real, esse cartão ocupa cerca de um terço da primeira tela e empurra as leituras (o motivo de abrir o Diagnóstico) para baixo da dobra.</p>
+  <p class="custo">Custo: quem usa o relato gasta 1 toque a mais. Quem escolhe um relato já vê o cartão compacto "Relato escolhido" que existe hoje.</p></div>
+<div class="sug-cartao"><h4>B · Cartão "Ler do manifold digital" mais enxuto</h4>
+  <p><b>O quê:</b> tirar o parágrafo de 3 linhas e deixar só o título e os botões (Foto, Galeria, Bluetooth) numa linha. A explicação passa para o "?" no título.</p>
+  <p class="porque"><b>Por quê:</b> o parágrafo repete o que os próprios botões já dizem e faz o cartão ficar com o dobro da altura.</p>
+  <p class="custo">Custo: nenhum de função; só texto e espaço.</p></div>
+<div class="sug-cartao"><h4>C · Versão do app em um lugar só</h4>
+  <p><b>O quê:</b> a versão e a data aparecem hoje em 4 lugares: Atualizações, Histórico de versões, Sobre o app e o item do menu. Com a tela unificada (sua decisão 4), o número fica nela; "Sobre o app" mantém só "De onde vêm os números", o aviso e os dados do aparelho.</p>
+  <p class="porque"><b>Por quê:</b> evita informação repetida e o risco de uma tela mostrar uma versão diferente da outra.</p>
+  <p class="custo">Custo: pequeno corte em SobreApp.</p></div>
+<div class="sug-cartao"><h4>D · Ponto de "atualização disponível" na aba Ajustes</h4>
+  <p><b>O quê:</b> hoje o ponto vermelho só avisa "versão nova com novidades não vistas". Sugiro que ele também acenda quando houver atualização para instalar.</p>
+  <p class="porque"><b>Por quê:</b> o aviso de atualização é uma faixa no topo que, depois de fechada no ×, some até reabrir o app. Sem o ponto, o técnico em campo não vê que ainda há atualização.</p>
+  <p class="custo">Custo: ligar o estado do atualizador ao ponto que já existe na barra.</p></div>
+<div class="sug-cartao"><h4>E · "Equipamento e local" em um lugar só</h4>
+  <p><b>O quê:</b> o item de Ajustes "Equipamento e local" abre direto a folha que já existe no topo do Diagnóstico (fluido, sistema, unidade, altitude, automações). A tela "Medição" deixa de existir, e a linha "Unidade do manômetro" que aparece na tela ⑤ sairia de Ajustes (a unidade fica dentro da folha).</p>
+  <p class="porque"><b>Por quê:</b> o código mostra os mesmos controles (unidade, altitude, automações) em dois lugares: na folha "Equipamento e local" e na tela Medição. Um lugar só evita ajustar num e achar que mudou no outro.</p>
+  <p class="custo">Custo: remover uma tela; a folha precisa abrir também a partir de Ajustes.</p></div>
+<div class="sug-cartao"><h4>F · "Taxa da tela" para o fim de Aparência</h4>
+  <p><b>O quê:</b> em Aparência, deixar Tema, Cabeçalho e Estilo da barra no começo, e Contorno e Taxa da tela no fim.</p>
+  <p class="porque"><b>Por quê:</b> Taxa da tela (60/90/120 Hz) é ajuste feito uma vez; os outros três são os que o técnico mais mexe.</p>
+  <p class="custo">Custo: só a ordem dos itens.</p></div>
+
 <!-- ======================= 6. DECISÕES ======================= -->
-<h2>6 · O que preciso que você decida</h2>
+<h2>6 · Para aprovar e o que mudaria no código</h2>
 <div class="cartao-doc">
+  <h3>Ainda em aberto (da prévia anterior)</h3>
   <ol class="decisoes">
-    <li><b>Barra fixa</b> (igual para todos) em vez de personalizável? Se sim, some a tela "Barra de atalhos"; o estilo visual continua.</li>
-    <li><b>"Mais" vira "Ajustes"</b>, já que só sobra configuração e manutenção do app?</li>
-    <li><b>Estática</b> como ficha dentro do Diagnóstico (proposta) ou aba própria?</li>
-    <li><b>Contexto em uma linha</b> no topo (proposta) ou manter os 4 campos separados?</li>
-    <li><b>Nomes das abas</b>: Consulta, <b>Aparelhos</b> (já ajustado) e Serviço servem? Alternativas: Tabelas / Instrumentos / Agenda.</li>
+    <li><span class="tag tag-base">BASE</span> Assumi a barra fixa de 5 abas e "Ajustes", porque você os usou como referência. Confirme se é isso.</li>
+    <li><span class="tag tag-base">BASE</span> Estática como ficha dentro do Diagnóstico e contexto em uma linha: ainda sem resposta sua.</li>
+    <li><span class="tag tag-sug">SUGESTÃO</span> Quais das sugestões A a F entram?</li>
   </ol>
-  <p class="nota">Quando você aprovar (ou pedir ajustes), eu monto o plano de mudança no código. Até lá, nenhum arquivo de <code>src/</code> é alterado.</p>
+  <h3>Arquivos que provavelmente mudam quando você aprovar (não mexi em nenhum agora)</h3>
+  <ul>
+    <li><code>src/ui/Diagnostico.tsx</code> (Alta pressão + "?", e sugestões A/B)</li>
+    <li><code>src/ui/App.tsx</code>, <code>barra.ts</code>, <code>comp/BarraAtalhos.tsx</code> (barra fixa de 5 abas e fichas por aba)</li>
+    <li><code>src/ui/mais/Mais.tsx</code> e <code>Atualizacoes.tsx</code>/<code>HistoricoVersoes.tsx</code> (tela unificada)</li>
+    <li><code>src/ui/mais/SobreApp.tsx</code> e <code>taxaTela.ts</code>: textos "Mais › ..." que ficariam desatualizados</li>
+    <li>Testes de navegação: <code>tests/barra.test.ts</code>, <code>tests/mais-grupos.test.ts</code>; cuidado extra com o botão Voltar do Android (<code>historico.ts</code>, <code>saida.ts</code>)</li>
+  </ul>
+  <p class="nota">Nenhum arquivo de <code>src/</code> foi alterado nesta rodada, e não há merge antes da sua aprovação.</p>
 </div>
 
 </div>

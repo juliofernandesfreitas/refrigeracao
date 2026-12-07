@@ -137,3 +137,87 @@ Aparelhos ─ cabeçalho: "Aparelhos"   ● Manifold  ○ Vacuômetro
 Nenhuma rota, estado, componente ou teste do app foi alterado. Só depois da sua aprovação
 a mudança seria feita em `App.tsx`, `barra.ts`, `mais/Mais.tsx` e nos testes de navegação
 (`tests/barra.test.ts`, `tests/mais-grupos.test.ts`, `tests/cabecalho.test.ts`).
+
+---
+
+# Rodada 3 · mudanças definidas × sugestões (nada do app real foi alterado nesta rodada)
+
+Legenda: **[DEFINIDO]** = você pediu. **[SUGESTÃO]** = proposta minha, só entra se você aprovar.
+**[BASE]** = estrutura da prévia anterior (barra de 5 abas, que você usou como referência).
+
+## [DEFINIDO] 1. Diagnóstico › Baixa pressão e Alta pressão, com "?"
+
+```
+┌──────────────────────────────────┐  toque no ?  ┌──────────────────────────────────┐
+│ ▌ Baixa pressão (?)              │ ───────────▶ │ Linha de sucção        [Entendi] │
+│  Pressão [— psig] Temp.sucção[—] │              │ Tubulação mais grossa, volta ao  │
+└──────────────────────────────────┘              │ compressor. Aí se lê a pressão   │
+┌──────────────────────────────────┐  toque no ?  │ (manômetro azul) e a Temp.sucção │
+│ ▌ Alta pressão (?)               │ ───────────▶ ├──────────────────────────────────┤
+│  Pressão [— psig] Temp.líquido[—]│              │ Linha de líquido       [Entendi] │
+└──────────────────────────────────┘              │ Tubulação mais fina, sai do      │
+                                                  │ condensador. Aí se lê a pressão  │
+                                                  │ (manômetro vermelho) e a Temp.   │
+                                                  │ líquido (antes do filtro secador)│
+                                                  └──────────────────────────────────┘
+```
+
+## [DEFINIDO] 2. 3ª aba: "Aparelhos"
+
+```
+┌────────────┬────────────┬────────────┬────────────┬────────────┐
+│Diagnóstico │  Consulta  │ Aparelhos  │  Serviço   │  Ajustes   │
+└────────────┴────────────┴────────────┴────────────┴────────────┘
+Aparelhos: título "Aparelhos"   ● Manifold  ○ Vacuômetro
+           [ Ao vivo ] [ Vacuômetro ] [ Foto (IA) ] [ Captura Bluetooth ]
+```
+
+## [DEFINIDO] 3. Ajustes › App: Atualizações + Histórico = um item
+
+```
+AJUSTES                                  ATUALIZAÇÕES E VERSÕES
+ APP                                    ┌─────────────────────────────────┐
+ ┌─────────────────────────────────┐    │ Versão 0.1.63 · De 6 dez · web  │
+ │ Atualizações e versões ●      › │ ─▶ │ Atualizações automáticas  [ON]  │
+ │ Dados e exportação            › │    │ Você está na versão mais nova.  │
+ │ Sobre o app                   › │    │ [ Procurar atualização ]        │
+ └─────────────────────────────────┘    ├─────────────────────────────────┤
+ (antes: dois itens, duas telas)        │ O que mudou em cada versão      │
+                                        │  0.1.63 · Esta versão           │
+                                        │  0.1.60 · ...                   │
+                                        └─────────────────────────────────┘
+```
+
+## [SUGESTÃO] A a F (cada uma com o porquê na prévia, seção 7)
+
+| | Sugestão | Por quê (resumo) |
+|---|---|---|
+| A | "Relato do cliente" vira uma linha ("Escolher ›") | o cartão ocupa ~1/3 da 1ª tela e empurra as leituras para baixo da dobra |
+| B | "Ler do manifold digital" sem o parágrafo, 3 botões em linha | o texto repete o que os botões já dizem |
+| C | Versão do app em um lugar só (tela unificada); Sobre fica sem a versão | hoje a versão aparece em 4 lugares |
+| D | Ponto vermelho da aba Ajustes também para "atualização disponível" | a faixa de aviso some ao fechar no × |
+| E | "Equipamento e local" abre a folha que já existe; a tela Medição some | mesmos controles (unidade, altitude, automações) existem em dois lugares |
+| F | Em Aparência, "Taxa da tela" e "Contorno" para o fim | ajuste feito uma vez; os outros três são os mais usados |
+
+```
+DIAGNÓSTICO com A + B (sugestão)
+┌──────────────────────────────────┐
+│ Diagnóstico                   ⓘ  │
+│ R410A · AC capilar · psig · 760m │
+│ [ Leituras | Estática ]          │
+├──────────────────────────────────┤
+│ Relato do cliente · opcional  ›  │  ◀ A
+│ Ler do manifold digital          │
+│ [ Foto ][ Galeria ][ Bluetooth ] │  ◀ B
+│ ▌ Baixa pressão (?)              │
+│ ▌ Alta pressão (?)               │  ← já cabem na 1ª tela
+│ [Faltam 4 leituras]              │
+└──────────────────────────────────┘
+```
+
+## Arquivos que provavelmente mudam depois da aprovação (nenhum foi alterado agora)
+
+`src/ui/Diagnostico.tsx`, `src/ui/App.tsx`, `src/ui/barra.ts`, `src/ui/comp/BarraAtalhos.tsx`,
+`src/ui/mais/Mais.tsx`, `src/ui/Atualizacoes.tsx`, `src/ui/mais/HistoricoVersoes.tsx`,
+`src/ui/mais/SobreApp.tsx`, `src/ui/taxaTela.ts` (comentário), e os testes
+`tests/barra.test.ts` e `tests/mais-grupos.test.ts`. Atenção ao botão Voltar do Android (`historico.ts`, `saida.ts`).
