@@ -31,6 +31,7 @@ import { HistoricoVersoes } from './mais/HistoricoVersoes';
 import { DadosExportacao } from './mais/DadosExportacao';
 import { SobreApp } from './mais/SobreApp';
 import { LinhaLiquido } from './mais/LinhaLiquido';
+import { Equalizar } from './Equalizar';
 import { AjudaVet } from './mais/AjudaVet';
 import { Vinhos } from './mais/Vinhos';
 import { EscolhaBarra, itensDaBarra } from './mais/EscolhaBarra';
@@ -391,6 +392,8 @@ export function App() {
           })} />}
         {aba === 'diag' && fichaDiag === 'estatica' && <PressaoEstatica cfg={cfg} valor={andamento.estatica} onValor={(estatica) => setAndamento((a) => ({ ...a, estatica }))}
           topo={aviso} fim={cartaoSalvar} />}
+
+        {aba === 'diag' && fichaDiag === 'equalizar' && <Equalizar cfg={cfg} perfil={perfil} leituras={leituras} setLeituras={setLeituras} />}
 
         {aba === 'consulta' && fichaConsulta === 'pt' && <TabelaPT cfg={cfg} set={set} />}
         {aba === 'consulta' && fichaConsulta === 'linha' && <LinhaLiquido cfg={cfg} leituras={leituras} />}

@@ -35,3 +35,9 @@ describe('linha de contexto do topo', () => {
     expect(linhaDeContexto([], valores, true)).toBe('');
   });
 });
+
+describe('ficha Equalizar', () => {
+  it('fica no Diagnóstico depois de Leituras e Estática', () => {
+    expect(FICHAS_DIAG.map((f) => f.id)).toEqual(['leituras', 'estatica', 'equalizar']);
+  });
+});
