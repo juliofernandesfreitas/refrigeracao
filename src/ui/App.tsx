@@ -66,6 +66,8 @@ import { Agenda } from './mais/Agenda';
 import { FolhaRelato, Relatos } from './mais/Relatar';
 import { descreverTela, pendentes, useRelatos } from './relatos';
 import { diaDe, situacao, useAgenda, visitasDoDia } from './agenda';
+import type { DadosLinkVisita } from './linkProfundo';
+import { useLinkProfundo } from './linkProfundoOuvinte';
 import { testePressaoEstatica } from '../core/diagnostico';
 import { fmt, lerNumero } from './campos';
 
@@ -101,6 +103,8 @@ export function App() {
   const [relatos, setRelatos] = useRelatos();
   const [folhaRelato, setFolhaRelato] = useState(false);
   const [agenda, setAgenda] = useAgenda();
+  /** Link "Nova visita" esperando para abrir o formulário; a Agenda consome e zera (uma vez só). */
+  const [linkVisita, setLinkVisita] = useState<DadosLinkVisita | null>(null);
   const hoje = visitasDoDia(agenda, diaDe(new Date()));
   const [folhaSalvar, setFolhaSalvar] = useState(false);
   const leituras = andamento.leituras;
@@ -174,6 +178,19 @@ export function App() {
     window.scrollTo(0, 0);
   };
   const equipAtual = acharEquipamento(cadastro, equipAberto);
+  // Link externo "Nova visita": fecha o que estiver aberto e vai para Serviço › Agenda, com o formulário já preenchido.
+  const abrirLinkVisita = (dados: DadosLinkVisita) => {
+    if (resultadoAberto) fecharResultado();
+    if (sub) sairDasSubs();
+    if (equipAberto) fecharEquip();
+    setFolha(false); setFolhaSalvar(false); setFolhaRelato(false); setFormEquip(null);
+    setAba('servico'); setFichaServico('agenda');
+    setLinkVisita({ ...dados });
+    window.scrollTo(0, 0);
+  };
+  const abrirLinkRef = useRef(abrirLinkVisita);
+  abrirLinkRef.current = abrirLinkVisita;
+  useLinkProfundo((d) => abrirLinkRef.current(d));
   const naFicha = aba === 'servico' && fichaServico === 'equipamentos' && equipAtual !== undefined;
   // Dicas de uso: a tela atual e se o técnico reabriu a orientação pelo `?` (volta ao normal ao trocar de tela).
   const telaDica = telaDaDica({ aba, ficha: aba === 'diag' ? fichaDiag : aba === 'consulta' ? fichaConsulta : aba === 'aparelhos' ? fichaAparelhos : fichaServico, resultado: noResultado, equipamento: naFicha });
@@ -418,7 +435,7 @@ export function App() {
         {aba === 'aparelhos' && fichaAparelhos === 'foto' && <FotoIa />}
         {aba === 'aparelhos' && fichaAparelhos === 'bluetooth' && <CapturaBluetooth />}
 
-        {aba === 'servico' && fichaServico === 'agenda' && <Agenda agenda={agenda} setAgenda={setAgenda} />}
+        {aba === 'servico' && fichaServico === 'agenda' && <Agenda agenda={agenda} setAgenda={setAgenda} link={linkVisita} aoConsumirLink={() => setLinkVisita(null)} />}
         {aba === 'servico' && fichaServico === 'atendimentos' && (
           <Atendimentos lista={atendimentos} cfg={cfg} telaOcupada={telaOcupada} aoContinuar={continuarAtendimento}
             aoApagar={(id) => {

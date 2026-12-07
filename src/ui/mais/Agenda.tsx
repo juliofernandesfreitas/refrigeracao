@@ -1,6 +1,7 @@
 import { useEffect, useLayoutEffect, useState } from 'preact/hooks';
 import { Folha } from '../comp/Folha';
 import { Icone } from '../comp/Icone';
+import type { DadosLinkVisita } from '../linkProfundo';
 import {
   apagarVisita, diaDe, diaPorExtenso, duracao, guardarVisita, horaDe, instanteDe, linkMaps, linkWaze, minutosEntre, moverVisita,
   novaVisita, proximaOrdem, resumoDoDia, situacao, somarDias, tempoNoLocal, textoDoDia, visitasDoDia, type Visita,
@@ -9,6 +10,9 @@ import {
 interface Props {
   agenda: Visita[];
   setAgenda: (f: (l: Visita[]) => Visita[]) => void;
+  /** Dados de um link externo "Nova visita": abre o formulário preenchido (sem salvar) e depois é consumido. */
+  link?: DadosLinkVisita | null;
+  aoConsumirLink?: () => void;
 }
 
 async function copiar(texto: string): Promise<string> {
@@ -35,7 +39,7 @@ function useAgora(ligado: boolean): Date {
 }
 
 /** Mais › Agenda do dia: visitas na ordem da rota, com Maps/Waze, chegada e saída e o tempo de cada serviço. */
-export function Agenda({ agenda, setAgenda }: Props) {
+export function Agenda({ agenda, setAgenda, link, aoConsumirLink }: Props) {
   const hoje = diaDe(new Date());
   const [dia, setDia] = useState(hoje);
   const [editando, setEditando] = useState<Visita | null>(null);
@@ -47,6 +51,16 @@ export function Agenda({ agenda, setAgenda }: Props) {
   const compartilhar = typeof navigator.share === 'function';
   // A próxima da rota: a primeira que ainda não teve chegada (só faz sentido hoje).
   const proxima = dia === hoje ? visitas.find((v) => situacao(v) === 'pendente')?.id : undefined;
+
+  // Link externo: abre "Nova visita" preenchida e consome o pedido, para girar a tela ou voltar não reabrir nem apagar edições.
+  useEffect(() => {
+    if (!link) return;
+    const d = link.dia || dia;
+    setDia(d);
+    setMsg('');
+    setEditando({ ...novaVisita(d, proximaOrdem(agenda, d)), cliente: link.cliente, endereco: link.endereco, servico: link.servico, hora: link.hora, obs: link.obs });
+    aoConsumirLink?.();
+  }, [link]);
 
   const trocar = (id: string, m: Partial<Visita>) =>
     setAgenda((l) => l.map((v) => (v.id === id ? { ...v, ...m, atualizado: new Date().toISOString() } : v)));
