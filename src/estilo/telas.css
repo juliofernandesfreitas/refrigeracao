@@ -359,3 +359,17 @@ details.captura summary { cursor: pointer; min-height: var(--toque); display: fl
 .vac-ok .vac-valor { color: var(--cor-painel-ok); }
 .vac-meta-texto.ok { color: var(--cor-painel-ok); font-weight: var(--fw-forte); }
 .vac-delta { grid-column: 1 / -1; }
+
+/* Barra de instrumentos Bluetooth (manifold + vacuômetro) */
+.instr { display: flex; flex-wrap: wrap; align-items: center; gap: var(--e2); margin-top: var(--e3); }
+.instr-item { display: inline-flex; align-items: center; gap: 6px; min-height: 40px; padding: 4px 12px; border-radius: 999px;
+  border: 1px solid var(--cor-divisoria); background: var(--cor-superficie); color: var(--cor-tinta); font: inherit; font-size: var(--fs-rotulo); }
+.instr-item:disabled { opacity: 1; cursor: default; }
+.instr-nome { font-weight: var(--fw-forte); }
+.instr-estado { color: var(--cor-tinta-suave); }
+.instr-luz { width: 10px; height: 10px; border-radius: 50%; background: #9aa3ad; flex: none; }
+.luz-verde .instr-luz { background: #1fa055; animation: bt-pulso 1.2s ease-in-out infinite; }
+.luz-amarela .instr-luz { background: #e0a100; animation: bt-pulso 0.6s ease-in-out infinite; }
+.luz-vermelha .instr-luz { background: #d93838; }
+.instr-conectar { margin-left: auto; }
+@media (prefers-reduced-motion: reduce) { .instr-luz { animation: none !important; } }

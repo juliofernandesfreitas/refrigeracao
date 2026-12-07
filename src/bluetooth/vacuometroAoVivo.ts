@@ -18,16 +18,22 @@ export interface SituacaoVacuometro {
   quando: number | null;
   aparelho: string | null;
   erro: string | null;
+  /** A conexão caiu e o app está tentando voltar sozinho. */
+  reconectando: boolean;
 }
 
 const espera = (ms: number) => new Promise<void>((r) => setTimeout(r, ms));
 const mesmoMac = (a: string, b: string) => a.replace(/[^0-9a-f]/gi, '').toUpperCase() === b.replace(/[^0-9a-f]/gi, '').toUpperCase();
 
 export class VacuometroAoVivo {
-  private s: SituacaoVacuometro = { estado: 'parado', leitura: null, quando: null, aparelho: null, erro: null };
+  private s: SituacaoVacuometro = { estado: 'parado', leitura: null, quando: null, aparelho: null, erro: null, reconectando: false };
   private iniciado = false;
   private id: string | null = null;
   private vez = 0;
+  /** O técnico tocou em Desconectar: não reconecta sozinho. */
+  private parouManual = false;
+  /** Já chegou leitura nesta conexão (só reconecta sozinho depois de ter funcionado). */
+  private funcionou = false;
   private montador = new MontadorTesto();
   private acumulada: LeituraTesto = LEITURA_TESTO_VAZIA;
   /** Último seq confirmado pelo 552 (resposta tipo 0x07). */
@@ -39,6 +45,8 @@ export class VacuometroAoVivo {
     private op: {
       pausa?: (ms: number) => Promise<void>;
       tempoProcura?: number;
+      /** Quanto tempo tenta reconectar sozinho depois de cair (ms). 0 desliga. */
+      tempoReconectar?: number;
       memoria?: { ler(): string | null; gravar(id: string): void };
     } = {},
   ) {}
@@ -76,8 +84,9 @@ export class VacuometroAoVivo {
     for (let t = 0; t < 1500 && vez === this.vez && this.confirmado !== seq; t += 50) await this.pausa(50);
   }
 
-  async conectar(): Promise<void> {
+  async conectar(auto = false): Promise<void> {
     if (this.s.estado !== 'parado' && this.s.estado !== 'erro') return;
+    if (!auto) { this.parouManual = false; this.funcionou = false; this.mudar({ reconectando: false }); }
     const vez = ++this.vez;
     this.montador = new MontadorTesto();
     this.acumulada = LEITURA_TESTO_VAZIA;
@@ -140,7 +149,7 @@ export class VacuometroAoVivo {
       this.acumulada = nova;
       // Uma atualização por ciclo: na pressão (a medida principal) e no ΔT (último do ciclo).
       if (m.nome === 'VacuumPressure' || m.nome === 'DifferentialTemperature' || !this.lendo()) {
-        this.mudar({ estado: 'lendo', leitura: { ...nova }, quando: Date.now() });
+        { this.funcionou = true; this.mudar({ estado: 'lendo', reconectando: false, leitura: { ...nova }, quando: Date.now() }); }
       }
     }
   }
@@ -149,7 +158,27 @@ export class VacuometroAoVivo {
     if (vez !== this.vez) return;
     this.id = null;
     this.vez++;
+    const limite = this.op.tempoReconectar ?? 60000;
+    if (this.funcionou && !this.parouManual && limite > 0) {
+      this.mudar({ estado: 'erro', erro: 'A conexão caiu. Reconectando…', reconectando: true });
+      void this.reconectar(limite);
+      return;
+    }
     this.mudar({ estado: 'erro', erro: 'O vacuômetro desconectou. Toque em Conectar de novo.' });
+  }
+
+  /** Tenta voltar sozinho a cada ~3 s até o limite; para se o técnico desconectar ou conectar à mão. */
+  private async reconectar(limite: number) {
+    for (let t = 0; t < limite; t += 3000) {
+      await this.pausa(3000);
+      if (this.parouManual || !this.s.reconectando) return;
+      if (this.s.estado === 'erro') await this.conectar(true);
+      if (this.lendo()) { this.mudar({ reconectando: false }); return; }
+    }
+    if (this.parouManual || this.lendo()) return;
+    this.vez++;
+    await this.desligarId();
+    this.mudar({ estado: 'erro', reconectando: false, erro: 'O vacuômetro desconectou e não voltou em 1 minuto. Confira se está ligado e perto, e toque em Conectar.' });
   }
 
   private async desligarId() {
@@ -159,6 +188,7 @@ export class VacuometroAoVivo {
   }
 
   async desconectar(): Promise<void> {
+    this.parouManual = true;
     const id = this.id;
     this.vez++;
     try { await this.ble.stopLEScan(); } catch { /* não estava procurando */ }
@@ -167,6 +197,6 @@ export class VacuometroAoVivo {
       try { for (const p of emPedacos(comandoFimTesto(8))) await this.ble.write(id, SERVICO_TESTO, CARAC_COMANDOS_TESTO, new DataView(p.buffer)); } catch { /* sem resposta */ }
     }
     await this.desligarId();
-    this.mudar({ estado: 'parado', erro: null });
+    this.mudar({ estado: 'parado', erro: null, reconectando: false });
   }
 }

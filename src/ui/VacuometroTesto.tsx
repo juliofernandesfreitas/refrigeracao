@@ -8,6 +8,7 @@ import { ble, temBluetooth } from '../bluetooth/plugin';
 import { fmt } from './campos';
 import { CENTRO, caminhoArco, pontoArco } from './mostrador';
 import { Icone } from './comp/Icone';
+import { telaAcesa } from './telaAcesa';
 
 const CHAVE_VACUOMETRO = 'refrigeracao.vacuometro.v1';
 
@@ -23,7 +24,8 @@ let menor: number | null = null;
 let estadoAnterior: SituacaoVacuometro['estado'] = 'parado';
 
 function aoMudar(s: SituacaoVacuometro) {
-  if ((estadoAnterior === 'parado' || estadoAnterior === 'erro') && s.estado !== 'parado' && s.estado !== 'erro') menor = null;
+  if ((estadoAnterior === 'parado' || estadoAnterior === 'erro') && s.estado !== 'parado' && s.estado !== 'erro' && !s.reconectando) menor = null;
+  telaAcesa('vacuometro', s.estado === 'lendo' || s.reconectando);
   estadoAnterior = s.estado;
   const m = s.leitura?.microns;
   if (s.estado === 'lendo' && m != null) menor = menor === null ? m : Math.min(menor, m);
@@ -38,6 +40,24 @@ function vacuometro(): VacuometroAoVivo {
     },
   });
   return conexao;
+}
+
+let desconectouAMao = false;
+let jaTentouAoAbrir = false;
+
+export function conectarVacuometro(): Promise<void> { desconectouAMao = false; return vacuometro().conectar(); }
+export function desconectarVacuometro(): Promise<void> { desconectouAMao = true; return vacuometro().desconectar(); }
+export function vacuometroConhecido(): boolean { try { return !!localStorage.getItem(CHAVE_VACUOMETRO); } catch { return false; } }
+
+/** Ao abrir a tela: conecta sozinho no testo 552 que já funcionou antes; se não achar, volta quieto. */
+export function conectarVacuometroAoAbrir(): Promise<void> {
+  const v = vacuometro();
+  if (jaTentouAoAbrir || desconectouAMao || !vacuometroConhecido() || v.situacao().estado !== 'parado') return Promise.resolve();
+  jaTentouAoAbrir = true;
+  return v.conectar().then(() => {
+    const s = v.situacao();
+    if (s.estado === 'erro' && !s.reconectando && !desconectouAMao) void v.desconectar();
+  });
 }
 
 export function useVacuometro(): SituacaoVacuometro {
@@ -71,7 +91,6 @@ const TEXTO_ESTADO: Record<SituacaoVacuometro['estado'], string> = {
 
 export function VacuometroTesto() {
   const s = useVacuometro();
-  const v = vacuometro();
 
   if (!temBluetooth()) {
     return (
@@ -83,17 +102,17 @@ export function VacuometroTesto() {
   }
 
   const l = s.leitura;
-  const ocupado = s.estado === 'procurando' || s.estado === 'conectando' || s.estado === 'iniciando';
+  const ocupado = s.reconectando || s.estado === 'procurando' || s.estado === 'conectando' || s.estado === 'iniciando';
   if (s.estado !== 'lendo' || !l) {
     return (
       <section class="cartao pm-conectar">
         {ocupado
-          ? <p class="foto-estado" role="status"><span class="girando" aria-hidden="true" />{TEXTO_ESTADO[s.estado]}</p>
+          ? <p class="foto-estado" role="status"><span class="girando" aria-hidden="true" />{s.reconectando ? 'A conexão caiu. Reconectando ao testo 552…' : TEXTO_ESTADO[s.estado]}</p>
           : (
             <>
               {s.erro && <p class="foto-aviso" role="alert"><Icone nome="alerta" />{s.erro}</p>}
               <p class="nota">Ligue o testo 552 e toque em Conectar. O app mostra a pressão de vácuo, a temperatura do ar, a temperatura de evaporação da água e o ΔT a cada meio segundo. Feche o app testo Smart antes: o vacuômetro conversa com um aplicativo por vez.</p>
-              <button type="button" class="botao botao-principal" onClick={() => void v.conectar()}><Icone nome="bluetooth" />Conectar ao testo 552</button>
+              <button type="button" class="botao botao-principal" onClick={() => void conectarVacuometro()}><Icone nome="bluetooth" />Conectar ao testo 552</button>
             </>
           )}
       </section>
@@ -150,7 +169,7 @@ export function VacuometroTesto() {
 
       <div class="pm-rodape">
         <span>Menor pressão desde que conectou</span>
-        <button type="button" class="botao botao-pilula pm-zerar" onClick={() => void v.desconectar()}>Desconectar</button>
+        <button type="button" class="botao botao-pilula pm-zerar" onClick={() => void desconectarVacuometro()}>Desconectar</button>
       </div>
     </section>
   );

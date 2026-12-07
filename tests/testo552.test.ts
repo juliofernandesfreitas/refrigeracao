@@ -99,6 +99,7 @@ import { CARAC_DADOS_TESTO, MontadorTesto as Mt, quadroTesto } from '../src/blue
 describe('conexão ao vivo com o testo 552', () => {
   function testoFalso(responder = true) {
     let notif: ((v: DataView) => void) | null = null;
+    let caiu: (() => void) | null = null;
     const pacotes: string[] = [];
     const conectados: string[] = [];
     const m = new Mt();
@@ -108,7 +109,7 @@ describe('conexão ao vivo com o testo 552', () => {
       requestEnable: async () => {},
       requestLEScan: async () => {},
       stopLEScan: async () => {},
-      connect: async (id) => { conectados.push(id); },
+      connect: async (id, aoDesconectar) => { conectados.push(id); caiu = () => aoDesconectar?.(id); },
       disconnect: async () => {},
       getServices: async () => [],
       read: async () => new DataView(new ArrayBuffer(0)),
@@ -124,7 +125,7 @@ describe('conexão ao vivo com o testo 552', () => {
       writeWithoutResponse: async () => {},
       startNotifications: async (_id, _s, c, cb) => { if (c === CARAC_DADOS_TESTO) notif = cb; },
     };
-    return { ble, pacotes, conectados };
+    return { ble, pacotes, conectados, cair: () => caiu!() };
   }
 
   it('manda os comandos em pedaços de 20 bytes e entrega a leitura', async () => {
@@ -152,5 +153,40 @@ describe('conexão ao vivo com o testo 552', () => {
     await v.conectar();
     expect(v.situacao().estado).toBe('erro');
     expect(v.situacao().erro).toMatch(/testo Smart/);
+  });
+
+  it('reconecta sozinho quando cai depois de ter funcionado', async () => {
+    const f = testoFalso();
+    const v = new VacuometroAoVivo(f.ble, () => {}, { pausa: async () => {} });
+    await v.conectar();
+    expect(v.situacao().estado).toBe('lendo');
+    f.cair();
+    expect(v.situacao().reconectando).toBe(true);
+    for (let i = 0; i < 20 && v.situacao().estado !== 'lendo'; i++) await new Promise((r) => setTimeout(r, 0));
+    expect(v.situacao().estado).toBe('lendo');
+    expect(v.situacao().reconectando).toBe(false);
+    expect(f.conectados).toHaveLength(2);
+  });
+
+  it('não reconecta depois de Desconectar', async () => {
+    const f = testoFalso();
+    const v = new VacuometroAoVivo(f.ble, () => {}, { pausa: async () => {} });
+    await v.conectar();
+    await v.desconectar();
+    f.cair();
+    expect(v.situacao().estado).toBe('parado');
+    expect(v.situacao().reconectando).toBe(false);
+  });
+
+  it('desiste depois do tempo e avisa', async () => {
+    const f = testoFalso();
+    const v = new VacuometroAoVivo(f.ble, () => {}, { pausa: async () => {}, tempoReconectar: 9000 });
+    await v.conectar();
+    f.ble.connect = async () => { throw new Error('fora de alcance'); };
+    f.ble.requestLEScan = async () => {};
+    f.cair();
+    for (let i = 0; i < 50 && v.situacao().reconectando; i++) await new Promise((r) => setTimeout(r, 0));
+    expect(v.situacao().reconectando).toBe(false);
+    expect(v.situacao().erro).toMatch(/não voltou em 1 minuto/);
   });
 });
