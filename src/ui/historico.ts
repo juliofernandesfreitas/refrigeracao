@@ -8,10 +8,10 @@ export interface HistoricoLike {
   replaceState(dados: unknown, titulo: string): void;
 }
 
-/** Estado que só o app grava no histórico (subtela de Ajustes e Resultado). */
+/** Estado que só o app grava no histórico (subtela de Ajustes, Resultado e ficha de equipamento). */
 function ehEstadoDoApp(s: unknown): boolean {
   if (typeof s !== 'object' || s === null) return false;
-  return 'sub' in s || 'resultado' in s || 'nivel' in s;
+  return 'sub' in s || 'resultado' in s || 'nivel' in s || 'equip' in s;
 }
 
 /** Ao abrir o app: solta o estado de tela que sobrou de antes da recarga. Devolve true se limpou. */

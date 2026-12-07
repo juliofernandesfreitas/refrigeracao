@@ -7,7 +7,7 @@ import type { Ficha } from './comp/SubAbas';
 export type FichaDiag = 'leituras' | 'estatica';
 export type FichaConsulta = 'pt' | 'linha' | 'vet' | 'faixas' | 'vinhos' | 'simulador';
 export type FichaAparelhos = 'vivo' | 'vacuometro' | 'foto' | 'bluetooth';
-export type FichaServico = 'agenda' | 'atendimentos';
+export type FichaServico = 'agenda' | 'atendimentos' | 'equipamentos';
 
 export const FICHAS_DIAG: readonly Ficha<FichaDiag>[] = [
   { id: 'leituras', nome: 'Leituras' },
@@ -33,6 +33,7 @@ export const FICHAS_APARELHOS: readonly Ficha<FichaAparelhos>[] = [
 export const FICHAS_SERVICO: readonly Ficha<FichaServico>[] = [
   { id: 'agenda', nome: 'Agenda' },
   { id: 'atendimentos', nome: 'Atendimentos' },
+  { id: 'equipamentos', nome: 'Equipamentos' },
 ];
 
 /** Em quais fichas de Consulta o contexto (fluido, unidade, altitude) vale e aparece no topo. */

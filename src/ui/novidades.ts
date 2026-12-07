@@ -15,6 +15,18 @@ export interface Novidade {
 
 export const NOVIDADES: readonly Novidade[] = [
   {
+    id: '2026-12-07 14:00',
+    versao: '0.1.68',
+    titulo: 'Histórico de equipamento: compare as visitas',
+    itens: [
+      'No fim do Resultado, o botão "Salvar no histórico" guarda a leitura ligada a um aparelho. Escolha um aparelho que já existe ou cadastre na hora (cliente, local, marca, modelo e série ou tag).',
+      'Com um aparelho escolhido, o Resultado já compara as leituras de agora com a última visita dele: mudança de pressão, superaquecimento, sub-resfriamento, temperaturas e corrente.',
+      'Nova ficha Serviço › Equipamentos: lista dos aparelhos, linha do tempo das visitas e comparativo lado a lado entre duas visitas (marque "Comparar" em duas).',
+      'Alertas de tendência: o app avisa quando o superaquecimento só sobe, o sub-resfriamento só cai, a pressão de baixa vai caindo ou a corrente vai subindo visita após visita (a partir de 3 visitas).',
+      'Os aparelhos e clientes também entram na cópia de dados.',
+    ],
+  },
+  {
     id: '2026-12-07 12:00',
     versao: '0.1.67',
     titulo: 'Contorno em laranja papaya',

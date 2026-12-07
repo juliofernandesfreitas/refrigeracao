@@ -44,10 +44,17 @@ import { useSaidaSegura } from './saida';
 import { limparEstadoPreso } from './historico';
 import { AvisoSaida, ConfirmaSaida } from './comp/ConfirmaSaida';
 import {
-  ANDAMENTO_VAZIO, ESTATICA_VAZIA, andamentoVazio, apagar, guardar, novoId, useAndamento, useListaAtendimentos, type Atendimento,
+  ANDAMENTO_VAZIO, ESTATICA_VAZIA, andamentoVazio, apagar, atendimentosDoEquipamento, guardar, novoId, retratoDaVisita, useAndamento,
+  useListaAtendimentos, type Atendimento,
 } from './atendimentos';
 import { calcularResultado, resumoDoResultado, type Campos } from './leituras';
-import { AvisoContinuando, CartaoSalvar, FolhaSalvar } from './SalvarAtendimento';
+import { AvisoAparelho, AvisoContinuando, CartaoSalvar, FolhaSalvar, type DadosSalvar } from './SalvarAtendimento';
+import { Equipamentos } from './mais/Equipamentos';
+import { FichaEquipamento } from './FichaEquipamento';
+import { CartaoComparaAtual } from './Historico';
+import {
+  acharEquipamento, adicionarEquipamento, etiquetaEquipamento, nomeEquipamento, useCadastro,
+} from './cadastro';
 import { Atendimentos } from './mais/Atendimentos';
 import { Agenda } from './mais/Agenda';
 import { diaDe, situacao, useAgenda, visitasDoDia } from './agenda';
@@ -79,6 +86,8 @@ export function App() {
   // Leituras do Diagnóstico e da Estática: ficam guardadas no celular mesmo se o app fechar.
   const [andamento, setAndamento] = useAndamento();
   const [atendimentos, setAtendimentos] = useListaAtendimentos();
+  const [cadastro, setCadastro] = useCadastro();
+  const [equipAberto, setEquipAberto] = useState<string | null>(null);
   const [agenda, setAgenda] = useAgenda();
   const hoje = visitasDoDia(agenda, diaDe(new Date()));
   const [folhaSalvar, setFolhaSalvar] = useState(false);
@@ -101,9 +110,10 @@ export function App() {
     // sem limpar, o Voltar de qualquer subtela cai de novo em Atualizações e a saída fica presa.
     limparEstadoPreso(history);
     const voltar = () => {
-      const novo = (history.state as { sub?: Subtela } | null)?.sub ?? null;
+      const estado = history.state as { sub?: Subtela; equip?: string } | null;
       setResultadoAberto(false);
-      setSub(novo);
+      setSub(estado?.sub ?? null);
+      setEquipAberto(estado?.equip ?? null);
     };
     window.addEventListener('popstate', voltar);
     return () => window.removeEventListener('popstate', voltar);
@@ -140,11 +150,26 @@ export function App() {
   };
   const naSub = aba === 'ajustes' && sub !== null;
 
+  /** Abre a ficha de um aparelho (entra no histórico para o Voltar do celular fechar só ela). */
+  const abrirEquip = (id: string) => {
+    history.pushState({ equip: id }, '');
+    setEquipAberto(id);
+    window.scrollTo(0, 0);
+  };
+  const fecharEquip = () => {
+    if ((history.state as { equip?: string } | null)?.equip) history.back();
+    else setEquipAberto(null);
+    window.scrollTo(0, 0);
+  };
+  const equipAtual = acharEquipamento(cadastro, equipAberto);
+  const naFicha = aba === 'servico' && fichaServico === 'equipamentos' && equipAtual !== undefined;
+
   // Botão Voltar do Android: fecha janelas, depois resultado e subtelas; na tela principal pede confirmação para sair.
   const saida = useSaidaSegura({
-    podeVoltarNoApp: () => resultadoAberto || sub !== null,
+    podeVoltarNoApp: () => resultadoAberto || sub !== null || naFicha,
     voltarNoApp: () => {
       if (resultadoAberto) fecharResultado();
+      else if (naFicha) fecharEquip();
       else fecharSub();
     },
   });
@@ -176,8 +201,19 @@ export function App() {
   const temEstatica = !!(andamento.estatica.pressao || andamento.estatica.temperatura);
 
   /** Guarda o que está na tela como atendimento (novo, ou por cima do que está sendo continuado). */
-  const salvarAtendimento = ({ local, obs, novo }: { local: string; obs: string; novo: boolean }) => {
+  const salvarAtendimento = ({ local: localDigitado, obs, novo, equipamentoId, novoEquipamento }: DadosSalvar) => {
     const agora = new Date().toISOString();
+    // Aparelho escolhido (ou cadastrado agora): o atendimento entra no histórico dele e leva o nome dele como local.
+    let cad = cadastro;
+    let eqId = equipamentoId ?? undefined;
+    if (novoEquipamento) {
+      const r = adicionarEquipamento(cadastro, novoEquipamento, novoId(), agora, novoId());
+      cad = r.cadastro;
+      eqId = r.equipamento.id;
+      setCadastro(() => r.cadastro);
+    }
+    const eq = acharEquipamento(cad, eqId);
+    const local = eq ? etiquetaEquipamento(cad, eq) : localDigitado;
     // O ar externo da previsão do tempo entra no resultado; fica guardado como leitura para a conta bater ao reabrir.
     const auto: Campos = arExterno && !leituras.tArCondensador ? { tArCondensador: fmt(arExterno.valor) } : {};
     const r = calcularResultado(cfg, perfil, leituras, auto);
@@ -195,25 +231,55 @@ export function App() {
       resumoEstatica: pe !== undefined && te !== undefined
         ? testePressaoEstatica(cfg.fluido, pe, cfg.unidade, lerNumero(cfg.altitude) ?? 0, te) : null,
       ...(andamento.sintoma ? { sintoma: andamento.sintoma } : {}),
+      ...(eq ? { equipamentoId: eq.id } : {}),
     };
     setAtendimentos((l) => guardar(l, a));
-    setAndamento((x) => ({ ...x, leituras: a.leituras, atendimentoId: a.id }));
+    setAndamento((x) => {
+      const { equipamentoId: _, ...resto } = x;
+      return { ...resto, leituras: a.leituras, atendimentoId: a.id, ...(eq ? { equipamentoId: eq.id } : {}) };
+    });
     setFolhaSalvar(false);
   };
 
   /** Abre um atendimento salvo para continuar: leituras de volta e o mesmo equipamento. */
   const continuarAtendimento = (a: Atendimento) => {
-    setAndamento(() => ({ leituras: a.leituras, estatica: a.estatica, atendimentoId: a.id, ...(a.sintoma ? { sintoma: a.sintoma } : {}) }));
+    setAndamento(() => ({
+      leituras: a.leituras, estatica: a.estatica, atendimentoId: a.id,
+      ...(a.sintoma ? { sintoma: a.sintoma } : {}), ...(a.equipamentoId ? { equipamentoId: a.equipamentoId } : {}),
+    }));
     const m: Partial<typeof cfg> = { fluido: a.contexto.fluido, unidade: a.contexto.unidade, altitude: a.contexto.altitude };
     if (cfg.perfis.some((p) => p.id === a.contexto.perfil)) m.perfil = a.contexto.perfil;
     if (a.contexto.compressor) m.compressor = a.contexto.compressor;
     set(m);
+    if (equipAberto) fecharEquip();
     setAba('diag');
     setFichaDiag('leituras');
   };
   const telaOcupada = (id: string) => !andamentoVazio(andamento) && andamento.atendimentoId !== id;
-  const aviso = atual ? <AvisoContinuando atual={atual} aoNovo={() => setAndamento(() => ANDAMENTO_VAZIO)} /> : null;
-  const cartaoSalvar = <CartaoSalvar atual={atual} aoAbrir={() => setFolhaSalvar(true)} />;
+  // Aparelho do histórico em que se está trabalhando (vem de uma ficha de equipamento ou de um atendimento salvo).
+  const eqAndamento = acharEquipamento(cadastro, andamento.equipamentoId);
+  const aviso = (atual || eqAndamento) ? (
+    <>
+      {atual && <AvisoContinuando atual={atual} aoNovo={() => setAndamento((a) => ({ ...ANDAMENTO_VAZIO, ...(a.equipamentoId ? { equipamentoId: a.equipamentoId } : {}) }))} />}
+      {eqAndamento && <AvisoAparelho cadastro={cadastro} equipamento={eqAndamento}
+        aoTirar={() => setAndamento((a) => { const { equipamentoId: _, ...resto } = a; return resto; })} />}
+    </>
+  ) : null;
+  // No Resultado: as leituras de agora contra a última visita guardada do mesmo aparelho.
+  const comparaAtual = (() => {
+    if (!eqAndamento) return null;
+    const auto: Campos = arExterno && !leituras.tArCondensador ? { tArCondensador: fmt(arExterno.valor) } : {};
+    const r = calcularResultado(cfg, perfil, leituras, auto);
+    const anteriores = atendimentosDoEquipamento(atendimentos, eqAndamento.id).filter((v) => v.id !== andamento.atendimentoId);
+    const retrato = retratoDaVisita(new Date().toISOString(), cfg, { ...leituras, ...auto }, r ? resumoDoResultado(perfil, r) : null);
+    return <CartaoComparaAtual anteriores={anteriores} atual={retrato} nomeAparelho={nomeEquipamento(eqAndamento)} />;
+  })();
+  const cartaoSalvar = (
+    <>
+      {comparaAtual}
+      <CartaoSalvar atual={atual} aoAbrir={() => setFolhaSalvar(true)} />
+    </>
+  );
   // Contexto em uma linha, só com os indicadores ligados em Ajustes › Aparência; tocar abre "Equipamento e local".
   const contexto = linhaDeContexto(cab.itens, {
     fluido: fluido(cfg.fluido).rotulo, sistema: CURTO[perfil.id] ?? perfil.nome, unidade: uni, altitude: `${cfg.altitude || '0'} m`,
@@ -232,7 +298,10 @@ export function App() {
         {naSub && (
           <CabecalhoVoltar titulo={SUBTELAS[sub]} sub="Ajustes" rotuloVoltar="Voltar a Ajustes" aoVoltar={fecharSub} />
         )}
-        {!noResultado && !naSub && (<>
+        {naFicha && equipAtual && (
+          <CabecalhoVoltar titulo="Ficha do equipamento" sub={etiquetaEquipamento(cadastro, equipAtual)} rotuloVoltar="Voltar aos equipamentos" aoVoltar={fecharEquip} />
+        )}
+        {!noResultado && !naSub && !naFicha && (<>
         <div class="painel-linha">
           <h1>{titulo}</h1>
           <div class="painel-acoes">
@@ -262,7 +331,7 @@ export function App() {
         {aba === 'aparelhos' && <SubAbas rotulo="Aparelhos" fichas={FICHAS_APARELHOS} ativa={fichaAparelhos} aoEscolher={setFichaAparelhos} colunas={3} />}
         {aba === 'servico' && (
           <SubAbas rotulo="Serviço" ativa={fichaServico} aoEscolher={setFichaServico}
-            fichas={FICHAS_SERVICO.map((f) => ({ ...f, contagem: f.id === 'agenda' ? hoje.length : atendimentos.length }))} />
+            fichas={FICHAS_SERVICO.map((f) => ({ ...f, contagem: f.id === 'agenda' ? hoje.length : f.id === 'atendimentos' ? atendimentos.length : cadastro.equipamentos.length }))} />
         )}
         </>)}
       </header>
@@ -300,6 +369,13 @@ export function App() {
             }} />
         )}
 
+        {aba === 'servico' && fichaServico === 'equipamentos' && !naFicha && (
+          <Equipamentos cadastro={cadastro} cfg={cfg} atendimentos={atendimentos} aoAbrir={abrirEquip} />
+        )}
+        {naFicha && equipAtual && (
+          <FichaEquipamento equipamento={equipAtual} cadastro={cadastro} cfg={cfg} atendimentos={atendimentos} aoContinuar={continuarAtendimento} />
+        )}
+
         {aba === 'ajustes' && !naSub && (
           <Ajustes tema={tema} estiloBarra={barra.estilo} avisoAtualizacao={avisoAtualizacao} equipamento={resumoEquipamento} unidade={uni}
             abrir={abrirSub} abrirEquipamento={() => setFolha(true)} />
@@ -323,13 +399,15 @@ export function App() {
         aoTocar={(id) => {
           if (resultadoAberto) fecharResultado();
           if (sub) sairDasSubs();
+          if (equipAberto) fecharEquip();
           setAba(id as Aba); window.scrollTo(0, 0);
         }} />
 
       <AvisoSaida visivel={saida.aviso} />
       <ConfirmaSaida aberta={saida.confirmando} aoCancelar={saida.cancelar} aoSair={saida.sair} />
 
-      <FolhaSalvar aberta={folhaSalvar} aoFechar={() => setFolhaSalvar(false)} atual={atual} aoSalvar={salvarAtendimento} />
+      <FolhaSalvar aberta={folhaSalvar} aoFechar={() => setFolhaSalvar(false)} atual={atual} aoSalvar={salvarAtendimento}
+        cadastro={cadastro} equipamentoId={andamento.equipamentoId} padrao={{ fluido: cfg.fluido, perfil: cfg.perfil, resumo: resumoEquipamento }} />
 
       <Folha aberta={folha} titulo="Equipamento e local" aoFechar={() => setFolha(false)}>
         <Sistema cfg={cfg} set={set} prefs={prefs} setPrefs={setPrefs} arExterno={arExterno} />

@@ -44,6 +44,13 @@ describe('estado preso no histórico depois de recarregar', () => {
     expect(h.state).toBe(null);
   });
 
+  it('também solta a ficha de equipamento presa', () => {
+    const { h, empurrar } = navegadorFalso();
+    empurrar({ equip: 'e1' });
+    expect(limparEstadoPreso(h)).toBe(true);
+    expect(h.state).toBe(null);
+  });
+
   it('preserva estados que não são do app (outras bibliotecas)', () => {
     const { h, empurrar } = navegadorFalso();
     empurrar({ outra: 1 });
