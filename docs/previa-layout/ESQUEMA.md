@@ -140,12 +140,12 @@ a mudança seria feita em `App.tsx`, `barra.ts`, `mais/Mais.tsx` e nos testes de
 
 ---
 
-# Rodada 3 · mudanças definidas × sugestões (nada do app real foi alterado nesta rodada)
+# Rodada 4 · mudanças definidas × sugestões (só prévia e esquema; nada do app real foi alterado)
 
 Legenda: **[DEFINIDO]** = você pediu. **[SUGESTÃO]** = proposta minha, só entra se você aprovar.
 **[BASE]** = estrutura da prévia anterior (barra de 5 abas, que você usou como referência).
 
-## [DEFINIDO] 1. Diagnóstico › Baixa pressão e Alta pressão, com "?"
+## [DEFINIDO] 1 e 2. Diagnóstico › Baixa pressão e Alta pressão, com "?"
 
 ```
 ┌──────────────────────────────────┐  toque no ?  ┌──────────────────────────────────┐
@@ -162,7 +162,22 @@ Legenda: **[DEFINIDO]** = você pediu. **[SUGESTÃO]** = proposta minha, só ent
                                                   └──────────────────────────────────┘
 ```
 
-## [DEFINIDO] 2. 3ª aba: "Aparelhos"
+## [DEFINIDO] 3. "Ler do manifold digital": card recolhido por padrão
+
+```
+RECOLHIDO (padrão)                         ABERTO (depois de tocar)
+┌──────────────────────────────────┐       ┌──────────────────────────────────┐
+│ Ler do manifold digital        ⌄ │  ───▶ │ Ler do manifold digital        ⌃ │
+│ Foto, galeria ou Bluetooth       │ toque │ [ Tirar foto ][ Galeria ][ BT ]  │
+└──────────────────────────────────┘       └──────────────────────────────────┘
+┌──────────────────────────────────┐       ┌──────────────────────────────────┐
+│ ▌ Baixa pressão (?)              │       │ ▌ Baixa pressão (?)  (desce)     │
+│ ▌ Alta pressão (?)               │       │ ...                              │
+└──────────────────────────────────┘       └──────────────────────────────────┘
+(tocar de novo recolhe; as leituras já digitadas não mudam)
+```
+
+## [DEFINIDO] 4. 3ª aba: "Aparelhos"
 
 ```
 ┌────────────┬────────────┬────────────┬────────────┬────────────┐
@@ -172,7 +187,7 @@ Aparelhos: título "Aparelhos"   ● Manifold  ○ Vacuômetro
            [ Ao vivo ] [ Vacuômetro ] [ Foto (IA) ] [ Captura Bluetooth ]
 ```
 
-## [DEFINIDO] 3. Ajustes › App: Atualizações + Histórico = um item
+## [DEFINIDO] 5. Ajustes › App: Atualizações + Histórico = um item
 
 ```
 AJUSTES                                  ATUALIZAÇÕES E VERSÕES
@@ -188,36 +203,36 @@ AJUSTES                                  ATUALIZAÇÕES E VERSÕES
                                         └─────────────────────────────────┘
 ```
 
-## [SUGESTÃO] A a F (cada uma com o porquê na prévia, seção 7)
+## [SUGESTÃO] A a E (cada uma com o porquê na prévia, seção 7)
+
+A antiga sugestão B (enxugar o card do manifold) virou o seu item 3 e saiu desta lista.
 
 | | Sugestão | Por quê (resumo) |
 |---|---|---|
 | A | "Relato do cliente" vira uma linha ("Escolher ›") | o cartão ocupa ~1/3 da 1ª tela e empurra as leituras para baixo da dobra |
-| B | "Ler do manifold digital" sem o parágrafo, 3 botões em linha | o texto repete o que os botões já dizem |
-| C | Versão do app em um lugar só (tela unificada); Sobre fica sem a versão | hoje a versão aparece em 4 lugares |
-| D | Ponto vermelho da aba Ajustes também para "atualização disponível" | a faixa de aviso some ao fechar no × |
-| E | "Equipamento e local" abre a folha que já existe; a tela Medição some | mesmos controles (unidade, altitude, automações) existem em dois lugares |
-| F | Em Aparência, "Taxa da tela" e "Contorno" para o fim | ajuste feito uma vez; os outros três são os mais usados |
+| B | Versão do app em um lugar só (tela unificada); Sobre fica sem a versão | hoje a versão aparece em 4 lugares |
+| C | Ponto vermelho da aba Ajustes também para "atualização disponível" | a faixa de aviso some ao fechar no × |
+| D | "Equipamento e local" abre a folha que já existe; a tela Medição some | mesmos controles (unidade, altitude, automações) existem em dois lugares |
+| E | Em Aparência, "Taxa da tela" e "Contorno" para o fim | ajuste feito uma vez; os outros três são os mais usados |
 
 ```
-DIAGNÓSTICO com A + B (sugestão)
+DIAGNÓSTICO com a sugestão A (e o card recolhido, que já é definido)
 ┌──────────────────────────────────┐
 │ Diagnóstico                   ⓘ  │
 │ R410A · AC capilar · psig · 760m │
 │ [ Leituras | Estática ]          │
 ├──────────────────────────────────┤
-│ Relato do cliente · opcional  ›  │  ◀ A
-│ Ler do manifold digital          │
-│ [ Foto ][ Galeria ][ Bluetooth ] │  ◀ B
+│ Relato do cliente · opcional  ›  │  ◀ sugestão A
+│ Ler do manifold digital       ⌄  │  ◀ definido (recolhido)
 │ ▌ Baixa pressão (?)              │
-│ ▌ Alta pressão (?)               │  ← já cabem na 1ª tela
+│ ▌ Alta pressão (?)               │
 │ [Faltam 4 leituras]              │
 └──────────────────────────────────┘
 ```
 
 ## Arquivos que provavelmente mudam depois da aprovação (nenhum foi alterado agora)
 
-`src/ui/Diagnostico.tsx`, `src/ui/App.tsx`, `src/ui/barra.ts`, `src/ui/comp/BarraAtalhos.tsx`,
-`src/ui/mais/Mais.tsx`, `src/ui/Atualizacoes.tsx`, `src/ui/mais/HistoricoVersoes.tsx`,
-`src/ui/mais/SobreApp.tsx`, `src/ui/taxaTela.ts` (comentário), e os testes
+`src/ui/Diagnostico.tsx` (card recolhível do manifold e "Alta pressão"), `src/ui/App.tsx`, `src/ui/barra.ts`,
+`src/ui/comp/BarraAtalhos.tsx`, `src/ui/mais/Mais.tsx`, `src/ui/Atualizacoes.tsx`,
+`src/ui/mais/HistoricoVersoes.tsx`, `src/ui/mais/SobreApp.tsx`, `src/ui/taxaTela.ts` (comentário), e os testes
 `tests/barra.test.ts` e `tests/mais-grupos.test.ts`. Atenção ao botão Voltar do Android (`historico.ts`, `saida.ts`).
