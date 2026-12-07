@@ -15,15 +15,25 @@ export interface Novidade {
 
 export const NOVIDADES: readonly Novidade[] = [
   {
-    id: '2026-12-06 22:40',
-    versao: '0.1.61',
+    id: '2026-12-06 23:40',
+    versao: '0.1.64',
     titulo: 'Vácuo e estanqueidade com cronômetro',
     itens: [
       'Nova tela Vácuo e estanqueidade, em Mais › Manifold, no botão do fim do Diagnóstico e como atalho da barra (Mais › Aparência › Barra de atalhos).',
       'Teste com nitrogênio: marque o início e o fim. A pressão vem do manifold ao vivo (lado de alta ou de baixa) e a temperatura da pinça, ou digite. O app desconta o que a pressão muda só pela temperatura e avisa em vermelho se caiu mais de 1 psi.',
+      'Durante o teste com nitrogênio, o app acompanha as pressões de alta e de baixa do manifold e as pinças a cada 10 segundos, mesmo com a tela fechada: mostra o gráfico com a linha do que era esperado só pela temperatura, a menor e a maior pressão.',
       'Vácuo: com o testo 552 ao vivo, o app marca a hora, desenha a curva e dá um bipe quando chega na meta de 500 mícrons. Continua anotando mesmo com a tela fechada.',
       'Teste de decaimento: isole a bomba e o cronômetro conta 10 minutos. No fim diz se passou (até 1.000 mícrons), se parece umidade (subiu e parou) ou vazamento (continuou subindo). Meta, tempo, limite e tolerância mudam em Ajustes do teste.',
       'Tudo entra no atendimento salvo e no texto do WhatsApp, com os horários, como comprovante do serviço. A vibração junto com o bipe precisa do APK novo.',
+    ],
+  },
+  {
+    id: '2026-12-06 22:35',
+    versao: '0.1.63',
+    titulo: 'Voltar em Atendimentos salvos leva ao Diagnóstico',
+    itens: [
+      'Em Atendimentos salvos, o 1º Voltar leva ao menu Mais. Voltando mais uma vez, o app abre o Diagnóstico.',
+      'Depois de "Atualizar agora", o Voltar não cai mais em Atualizações nem prende você na tela.',
     ],
   },
   {

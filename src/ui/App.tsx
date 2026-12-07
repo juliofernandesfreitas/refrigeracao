@@ -1,4 +1,4 @@
-import { useEffect, useState } from 'preact/hooks';
+import { useEffect, useRef, useState } from 'preact/hooks';
 import { useConfig } from './config';
 import { Diagnostico } from './Diagnostico';
 import { TabelaPT } from './TabelaPT';
@@ -37,6 +37,7 @@ import { SERVICO_VAZIO, ligarVacuometro, mudarServico, servicoAtual, servicoVazi
 import { SimuladorExploradorAdiado } from './simulador/adiado';
 import { useCabecalho } from './cabecalho';
 import { useSaidaSegura } from './saida';
+import { limparEstadoPreso, voltouDeAtendimentos } from './historico';
 import { ItensCabecalho } from './comp/ItensCabecalho';
 import { AvisoSaida, ConfirmaSaida } from './comp/ConfirmaSaida';
 import {
@@ -89,6 +90,10 @@ export function App() {
   const atual = atendimentos.find((a) => a.id === andamento.atendimentoId);
   const [resultadoAberto, setResultadoAberto] = useState(false);
   const [sub, setSub] = useState<Subtela | null>(null);
+  // Atendimentos salvos: o 1º Voltar leva ao menu Mais; o 2º, estando nele, leva ao Diagnóstico.
+  const subAtual = useRef<Subtela | null>(null);
+  subAtual.current = sub;
+  const veioDeAtendimentos = useRef(false);
   const [tema, setTema] = useTema();
   const [novidadeNova, setNovidadeNova] = useState(() => temNaoVista());
   const { arExterno } = useLocalAutomatico({
@@ -99,8 +104,16 @@ export function App() {
 
   // Resultado e telas do menu Mais entram no histórico para o botão Voltar do celular fechar só elas.
   useEffect(() => {
+    // Recarregar (ex.: "Atualizar agora") mantém o estado da entrada do histórico, mas o app nasce no menu Mais:
+    // sem limpar, o Voltar de qualquer subtela cai de novo em Atualizações e a saída fica presa.
+    limparEstadoPreso(history);
     // Aparência › Barra de atalhos empilha uma subtela sobre outra: Voltar devolve à de baixo.
-    const voltar = () => { setResultadoAberto(false); setSub((history.state as { sub?: Subtela } | null)?.sub ?? null); };
+    const voltar = () => {
+      const novo = (history.state as { sub?: Subtela } | null)?.sub ?? null;
+      veioDeAtendimentos.current = voltouDeAtendimentos(subAtual.current, novo);
+      setResultadoAberto(false);
+      setSub(novo);
+    };
     window.addEventListener('popstate', voltar);
     return () => window.removeEventListener('popstate', voltar);
   }, []);
@@ -117,6 +130,7 @@ export function App() {
   const noResultado = aba === 'diag' && resultadoAberto;
 
   const abrirSub = (s: Subtela) => {
+    veioDeAtendimentos.current = false;
     const nivel = ((history.state as { nivel?: number } | null)?.nivel ?? 0) + 1;
     history.pushState({ sub: s, nivel }, '');
     setSub(s);
@@ -142,8 +156,12 @@ export function App() {
 
   // Botão Voltar do Android: fecha janelas, depois resultado e subtelas; na tela principal pede confirmação para sair.
   const saida = useSaidaSegura({
-    podeVoltarNoApp: () => resultadoAberto || sub !== null,
-    voltarNoApp: () => { if (resultadoAberto) fecharResultado(); else fecharSub(); },
+    podeVoltarNoApp: () => resultadoAberto || sub !== null || (aba === 'mais' && veioDeAtendimentos.current),
+    voltarNoApp: () => {
+      if (resultadoAberto) fecharResultado();
+      else if (sub !== null) fecharSub();
+      else { veioDeAtendimentos.current = false; setAba('diag'); window.scrollTo(0, 0); } // 2º Voltar a partir de Atendimentos
+    },
   });
 
   // Com o teclado aberto, a barra de resultado e a navegação saem da frente do campo.
@@ -330,6 +348,7 @@ export function App() {
 
       <BarraAtalhos itens={itensDaBarra(barra, novidadeNova)} ativo={aba} estilo={barra.estilo}
         aoTocar={(id) => {
+          veioDeAtendimentos.current = false;
           if (resultadoAberto) fecharResultado();
           if (sub) sairDasSubs();
           setAba(id as Aba); window.scrollTo(0, 0);
