@@ -15,6 +15,20 @@ export interface Novidade {
 
 export const NOVIDADES: readonly Novidade[] = [
   {
+    id: '2026-12-07 00:40',
+    versao: '0.1.66',
+    titulo: 'Novo layout: barra com 5 abas e fichas no topo',
+    itens: [
+      'A barra de baixo agora tem 5 abas fixas: Diagnóstico, Consulta, Aparelhos, Serviço e Ajustes. O "Mais" virou "Ajustes".',
+      'Estática ficou dentro do Diagnóstico (fichas Leituras e Estática). Em Consulta: P×T, Linha, VET, Faixas, Vinhos e Simulador. Em Aparelhos: Ao vivo, Vacuômetro, Foto (IA) e Captura Bluetooth. Em Serviço: Agenda e Atendimentos.',
+      'O topo mostra o contexto em uma linha (fluido, sistema, unidade e altitude). Toque nela para trocar em "Equipamento e local".',
+      'O "Relato do cliente" virou uma linha (opcional), logo abaixo de Alta pressão. Toque para escolher o relato.',
+      'Ajustes é uma lista só, sem grupos que abrem e fecham. A tela Medição saiu: use "Equipamento e local" e "Unidade do manômetro".',
+      'A versão do app aparece só em "Atualizações e versões". A aba Ajustes também mostra o ponto vermelho quando há atualização esperando.',
+      'Em Aparência, tema e cabeçalho vêm primeiro; contorno e taxa da tela ficam no fim. A barra de baixo não é mais personalizável: só o estilo da animação.',
+    ],
+  },
+  {
     id: '2026-12-07 00:10',
     versao: '0.1.65',
     titulo: 'Baixa e Alta pressão, Aparelhos e Atualizações e versões',

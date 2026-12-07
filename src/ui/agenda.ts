@@ -1,5 +1,5 @@
 /**
- * Agenda do dia (Mais › Agenda do dia): as visitas de cada dia, na ordem da rota, com o endereço que abre
+ * Agenda do dia (Serviço › Agenda): as visitas de cada dia, na ordem da rota, com o endereço que abre
  * no Google Maps ou no Waze, a hora de chegada e de saída e o tempo gasto em cada serviço.
  * Fica guardada no celular numa chave nova; nenhuma chave antiga muda de formato.
  */

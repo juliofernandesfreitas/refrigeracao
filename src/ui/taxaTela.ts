@@ -1,6 +1,6 @@
 /**
  * Mede quantos quadros por segundo o app recebe (60, 90, 120 Hz…) e a resolução real da tela.
- * Mostrado em Mais › Sobre, para conferir no celular se a tela de 120 Hz está sendo usada.
+ * Mostrado em Ajustes › Sobre, para conferir no celular se a tela de 120 Hz está sendo usada.
  */
 import { useEffect, useState } from 'preact/hooks';
 
@@ -45,7 +45,7 @@ export function useTaxaTela(): number | null {
   return taxa;
 }
 
-// ── Escolha da taxa da tela (Mais › Configurações › Aparência): vale para o app todo ──
+// ── Escolha da taxa da tela (Ajustes › Aparência): vale para o app todo ──
 
 export const TAXAS_ESCOLHA = [60, 90, 120] as const;
 export type TaxaEscolhida = (typeof TAXAS_ESCOLHA)[number];

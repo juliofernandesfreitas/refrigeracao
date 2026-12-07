@@ -16,7 +16,7 @@ interface Props {
   ativo: string;
   estilo: EstiloBarra;
   aoTocar: (id: string) => void;
-  /** Amostra parada dentro da tela (Mais › Barra de atalhos), em vez de presa no rodapé. */
+  /** Amostra parada dentro da tela (Ajustes › Estilo da barra de baixo), em vez de presa no rodapé. */
   amostra?: boolean;
 }
 
