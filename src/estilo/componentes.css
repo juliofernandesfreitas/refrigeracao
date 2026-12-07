@@ -383,3 +383,9 @@ body.digitando .campo-caixa input { scroll-margin-top: 80px; scroll-margin-botto
   border-left: 4px solid var(--cor-baixa); border-radius: var(--raio-cartao); flex-direction: row;
 }
 .dica-minima-texto { flex: 1; min-width: 0; font-size: var(--fs-legenda); font-weight: var(--fw-medio); overflow-wrap: anywhere; }
+
+.guia-passos { padding: var(--e3) var(--e4) var(--e2) 40px; }
+.guia-passos li { margin-bottom: var(--e3); line-height: 1.4; }
+.guia-passos strong { display: block; }
+.guia-onde { display: block; margin: 0 0 2px; }
+.guia-abas { padding: 0 var(--e4) var(--e4) 32px; }

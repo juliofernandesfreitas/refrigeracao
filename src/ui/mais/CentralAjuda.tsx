@@ -3,7 +3,7 @@ import { SecaoMenu } from '../comp/Menu';
 import { Expansivel } from '../comp/Expansivel';
 import { Icone } from '../comp/Icone';
 import { ABAS_DICAS, dicasDaTela } from '../dicas';
-import { buscarDicas, buscarDuvidas } from '../faq';
+import { ABAS_GUIA, buscarDicas, buscarDuvidas, buscarGuia } from '../faq';
 
 /**
  * Ajustes › Central de ajuda: busca, dúvidas frequentes (perguntas que abrem a resposta) e todas as dicas por aba.
@@ -13,6 +13,7 @@ export function CentralAjuda() {
   const [busca, setBusca] = useState('');
   const buscando = busca.trim() !== '';
   const duvidas = buscarDuvidas(busca);
+  const passos = buscarGuia(busca);
   const achadas = new Set(buscarDicas(busca).map((d) => d.id));
 
   return (
@@ -32,6 +33,25 @@ export function CentralAjuda() {
           </span>
         </label>
       </div>
+
+      {passos.length > 0 && (
+        <SecaoMenu titulo="Guia do app: um atendimento" id="ajuda-guia">
+          <ol class="passos passos-numerados guia-passos">
+            {passos.map((p) => (
+              <li key={p.titulo}>
+                <strong>{p.titulo}</strong>
+                <span class="nota guia-onde">{p.onde}</span>
+                {p.texto}
+              </li>
+            ))}
+          </ol>
+          {!buscando && (
+            <ul class="novidade-itens guia-abas">
+              {ABAS_GUIA.map((a) => <li key={a.nome}><strong>{a.nome}:</strong> {a.texto}</li>)}
+            </ul>
+          )}
+        </SecaoMenu>
+      )}
 
       {duvidas.length > 0 && (
         <SecaoMenu titulo="Dúvidas frequentes" id="ajuda-duvidas">
@@ -63,7 +83,7 @@ export function CentralAjuda() {
         );
       })}
 
-      {duvidas.length === 0 && achadas.size === 0 && (
+      {duvidas.length === 0 && achadas.size === 0 && passos.length === 0 && (
         <p class="nota" role="status">Nada encontrado para "{busca.trim()}". Tente outra palavra ou use Relatar problema ou ideia em Ajustes.</p>
       )}
     </>

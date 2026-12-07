@@ -36,6 +36,33 @@ export const DUVIDAS: readonly Duvida[] = [
     resposta: 'Em Ajustes, toque em Relatar problema ou ideia. O app anexa sozinho a versão e a tela em que você estava, e funciona sem internet.' },
 ];
 
+export interface PassoGuia { titulo: string; texto: string; onde: string }
+
+/** Um atendimento do começo ao fim, na ordem em que o técnico usa o app. */
+export const PASSOS_GUIA: readonly PassoGuia[] = [
+  { titulo: 'Defina o equipamento', onde: 'Diagnóstico › linha de contexto',
+    texto: 'Escolha o fluido, o tipo de sistema, a unidade do manômetro e a altitude. Se o aparelho já está cadastrado, abra a ficha dele e toque em Nova leitura.' },
+  { titulo: 'Anote o relato do cliente', onde: 'Diagnóstico › Leituras',
+    texto: 'Escolha o sintoma, se houver. As leituras que mais ajudam sobem para o topo.' },
+  { titulo: 'Meça e preencha', onde: 'Diagnóstico › Leituras',
+    texto: 'Digite baixa, alta e as pinças de sucção e líquido, ou use o manifold ao vivo ou a foto do visor. Com sistema estável.' },
+  { titulo: 'Leia o resultado', onde: 'Diagnóstico › Resultado',
+    texto: 'Veja cada leitura contra a faixa do sistema e as causas prováveis, com o que conferir em cada uma.' },
+  { titulo: 'Confira o casamento e a estática', onde: 'Diagnóstico › Equalizar e Estática',
+    texto: 'Equalizar compara compressor, condensador, evaporador e expansão. Estática testa gases não condensáveis com o sistema parado.' },
+  { titulo: 'Salve no histórico', onde: 'Resultado › Salvar atendimento',
+    texto: 'Guarde o atendimento e ligue ao aparelho. Na próxima visita, o app compara com a anterior.' },
+];
+
+/** O que cada aba da barra de baixo faz. */
+export const ABAS_GUIA: readonly { nome: string; texto: string }[] = [
+  { nome: 'Diagnóstico', texto: 'Leituras, resultado, estática e equalização do sistema.' },
+  { nome: 'Consulta', texto: 'Tabela P×T, linha de líquido, VET, faixas, vinhos e simulador do ciclo.' },
+  { nome: 'Aparelhos', texto: 'Manifold ao vivo, vacuômetro, foto do visor e captura Bluetooth.' },
+  { nome: 'Serviço', texto: 'Agenda do dia, atendimentos salvos e ficha dos equipamentos.' },
+  { nome: 'Ajustes', texto: 'Aparência, atualizações, dados, ajuda e relato de problemas.' },
+];
+
 const normalizar = (t: string) => t.normalize('NFD').replace(/[̀-ͯ]/g, '').toLowerCase();
 
 /** Palavras da busca precisam aparecer todas (sem acento e sem maiúsculas). Busca vazia devolve tudo. */
@@ -51,4 +78,8 @@ export function buscarDuvidas(busca: string): Duvida[] {
 
 export function buscarDicas(busca: string): Dica[] {
   return DICAS.filter((d) => combina(busca, d.titulo, d.texto));
+}
+
+export function buscarGuia(busca: string): PassoGuia[] {
+  return PASSOS_GUIA.filter((p) => combina(busca, p.titulo, p.texto, p.onde));
 }

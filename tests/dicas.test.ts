@@ -75,3 +75,13 @@ describe('dúvidas frequentes', () => {
     expect(buscarDicas('vacuo').length).toBeGreaterThan(0);
   });
 });
+
+describe('guia do app', () => {
+  it('passos preenchidos e achados pela busca', async () => {
+    const { PASSOS_GUIA, ABAS_GUIA, buscarGuia } = await import('../src/ui/faq');
+    for (const p of PASSOS_GUIA) { expect(p.titulo).not.toBe(''); expect(p.texto.length).toBeGreaterThan(20); expect(p.onde).not.toBe(''); }
+    expect(ABAS_GUIA).toHaveLength(5);
+    expect(buscarGuia('SALVE').length).toBeGreaterThan(0);
+    expect(buscarGuia('')).toHaveLength(PASSOS_GUIA.length);
+  });
+});
