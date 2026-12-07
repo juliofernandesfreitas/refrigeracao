@@ -15,6 +15,17 @@ export interface Novidade {
 
 export const NOVIDADES: readonly Novidade[] = [
   {
+    id: '2026-12-07 00:10',
+    versao: '0.1.65',
+    titulo: 'Baixa e Alta pressão, Aparelhos e Atualizações e versões',
+    itens: [
+      'No Diagnóstico, os cartões agora se chamam "Baixa pressão" e "Alta pressão". O "?" de cada um explica a linha de sucção e a linha de líquido.',
+      '"Ler do manifold digital" vem fechado. Toque nele para abrir Tirar foto, Galeria e Bluetooth.',
+      'A aba "Manifold" passou a se chamar "Aparelhos".',
+      'Em Mais › App, "Atualizações" e "Histórico de versões" viraram um item só: "Atualizações e versões".',
+    ],
+  },
+  {
     id: '2026-12-06 22:35',
     versao: '0.1.63',
     titulo: 'Voltar em Atendimentos salvos leva ao Diagnóstico',
