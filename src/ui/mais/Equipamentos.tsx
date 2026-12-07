@@ -16,10 +16,11 @@ interface Props {
   cfg: Config;
   atendimentos: Atendimento[];
   aoAbrir: (equipamentoId: string) => void;
+  aoNovo: () => void;
 }
 
 /** Serviço › Equipamentos: os aparelhos atendidos, com a última visita e os alertas de cada um. */
-export function Equipamentos({ cadastro, cfg, atendimentos, aoAbrir }: Props) {
+export function Equipamentos({ cadastro, cfg, atendimentos, aoAbrir, aoNovo }: Props) {
   const [busca, setBusca] = useState('');
   const lista = ordenarEquipamentos(cadastro).filter((e) => correspondeBusca(cadastro, e, busca));
   const nomeSistema = (id: string) => { const p = cfg.perfis.find((x) => x.id === id); return p ? nomePerfil(p) : ''; };
@@ -28,13 +29,15 @@ export function Equipamentos({ cadastro, cfg, atendimentos, aoAbrir }: Props) {
     return (
       <section class="cartao">
         <h2 class="cartao-titulo">Nenhum equipamento no histórico</h2>
-        <p class="nota">No fim do Resultado do Diagnóstico, toque em <strong>Salvar no histórico</strong> e escolha <strong>Cadastrar um aparelho novo</strong>. Ele aparece aqui, com a linha do tempo das visitas e a comparação entre elas.</p>
+        <p class="nota">Cadastre o aparelho aqui, ou no fim do Resultado do Diagnóstico toque em <strong>Salvar no histórico</strong> e escolha <strong>Cadastrar um aparelho novo</strong>. Ele aparece aqui, com a ficha de placa, a linha do tempo das visitas e a comparação entre elas.</p>
+        <button type="button" class="botao botao-principal largura-toda" onClick={aoNovo}><Icone nome="adicionar" />Novo equipamento</button>
       </section>
     );
   }
 
   return (
     <>
+      <button type="button" class="botao botao-principal largura-toda" onClick={aoNovo}><Icone nome="adicionar" />Novo equipamento</button>
       <label class="campo-livre equip-busca">
         <span class="campo-rotulo">Buscar</span>
         <input type="search" value={busca} placeholder="Cliente, local, marca, modelo ou série" autocomplete="off"

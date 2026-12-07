@@ -15,6 +15,17 @@ export interface Novidade {
 
 export const NOVIDADES: readonly Novidade[] = [
   {
+    id: '2026-12-07 16:00',
+    versao: '0.1.69',
+    titulo: 'Ficha por equipamento',
+    itens: [
+      'Em Serviço › Equipamentos, "Novo equipamento" abre a ficha cadastral completa: cliente (telefone e endereço), local, marca, modelo, série, tag ou QR Code, tipo de sistema, fluido, carga nominal (g ou kg), tensão, capacidade (BTU/h ou kcal/h) e observações técnicas.',
+      'A ficha do aparelho reúne os dados de placa, os alertas de tendência, a linha do tempo das visitas e o comparativo entre duas visitas. Dá para editar ou apagar o aparelho.',
+      'O botão "Nova leitura" abre o Diagnóstico já com o fluido e o tipo de sistema do aparelho, e o que você salvar entra no histórico dele.',
+      'Se o celular tiver leitor de código, o botão QR preenche o número de série pela foto da etiqueta.',
+    ],
+  },
+  {
     id: '2026-12-07 14:00',
     versao: '0.1.68',
     titulo: 'Histórico de equipamento: compare as visitas',

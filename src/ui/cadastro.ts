@@ -29,9 +29,28 @@ export interface Equipamento {
   perfil: string;
   /** Fluido refrigerante (id). */
   fluido: string;
+  /** Carga nominal de fluido da placa, em gramas; null se não informada. */
+  cargaG: number | null;
+  /** Tensão da placa (ex.: 220 V mono, 380 V tri). */
+  tensao: string;
+  /** Capacidade da placa na unidade de `capacidadeUnidade`; null se não informada. */
+  capacidade: number | null;
+  capacidadeUnidade: UnidadeCapacidade;
+  /** Observações técnicas do aparelho (histórico de reparos, peculiaridades). */
+  obs: string;
   criado: string;
   atualizado: string;
 }
+
+export type UnidadeCapacidade = 'btuh' | 'kcalh';
+
+export const UNIDADES_CAPACIDADE: { id: UnidadeCapacidade; rotulo: string }[] = [
+  { id: 'btuh', rotulo: 'BTU/h' },
+  { id: 'kcalh', rotulo: 'kcal/h' },
+];
+
+/** 1 kcal/h = 3,9683 BTU/h. */
+export const BTU_POR_KCAL = 3.9683;
 
 export interface Cadastro {
   clientes: Cliente[];
@@ -42,6 +61,8 @@ export const CADASTRO_VAZIO: Cadastro = { clientes: [], equipamentos: [] };
 
 const objeto = (x: unknown): x is Record<string, unknown> => typeof x === 'object' && x !== null && !Array.isArray(x);
 const texto = (x: unknown) => (typeof x === 'string' ? x : '');
+
+const positivo = (x: unknown) => (typeof x === 'number' && Number.isFinite(x) && x > 0 ? x : null);
 
 function cliente(x: unknown): Cliente | null {
   if (!objeto(x) || typeof x.id !== 'string' || !x.id) return null;
@@ -57,6 +78,8 @@ function equipamento(x: unknown): Equipamento | null {
     clienteId: typeof x.clienteId === 'string' && x.clienteId ? x.clienteId : null,
     local: texto(x.local), marca: texto(x.marca), modelo: texto(x.modelo), serie: texto(x.serie),
     perfil: texto(x.perfil), fluido: texto(x.fluido),
+    cargaG: positivo(x.cargaG), tensao: texto(x.tensao), capacidade: positivo(x.capacidade),
+    capacidadeUnidade: x.capacidadeUnidade === 'kcalh' ? 'kcalh' : 'btuh', obs: texto(x.obs),
     criado, atualizado: texto(x.atualizado) || criado,
   };
 }
@@ -112,7 +135,7 @@ export function etiquetaEquipamento(c: Cadastro, e: Equipamento): string {
   return [cli, e.local.trim()].filter(Boolean).join(' · ') || nomeEquipamento(e);
 }
 
-/** Dados para criar um aparelho (e o cliente, se for novo) na hora de salvar. */
+/** Dados de um aparelho (e do cliente dele) vindos do formulário; os campos de placa são opcionais. */
 export interface NovoEquipamento {
   cliente: string;
   local: string;
@@ -121,22 +144,80 @@ export interface NovoEquipamento {
   serie: string;
   perfil: string;
   fluido: string;
+  telefone?: string;
+  endereco?: string;
+  cargaG?: number | null;
+  tensao?: string;
+  capacidade?: number | null;
+  capacidadeUnidade?: UnidadeCapacidade;
+  obs?: string;
 }
 
-/** Cria o equipamento (e o cliente, se o nome ainda não existir). Devolve o cadastro novo e o equipamento criado. */
-export function adicionarEquipamento(c: Cadastro, d: NovoEquipamento, id: string, agora: string, idCliente: string): { cadastro: Cadastro; equipamento: Equipamento } {
+/**
+ * Cria o equipamento (ou troca os dados dele, se `idExistente`) e o cliente, se o nome ainda não existir.
+ * Telefone e endereço preenchidos atualizam o cliente. Devolve o cadastro novo e o equipamento gravado.
+ */
+export function gravarEquipamento(
+  c: Cadastro, d: NovoEquipamento, idExistente: string | null, id: string, agora: string, idCliente: string,
+): { cadastro: Cadastro; equipamento: Equipamento } {
   const nome = d.cliente.trim();
   let clientes = c.clientes;
-  let existente = clientePeloNome(c, nome);
-  if (nome && !existente) {
-    existente = { id: idCliente, nome, telefone: '', endereco: '', criado: agora, atualizado: agora };
-    clientes = [...clientes, existente];
+  let cli = clientePeloNome(c, nome);
+  if (nome && !cli) {
+    cli = { id: idCliente, nome, telefone: (d.telefone ?? '').trim(), endereco: (d.endereco ?? '').trim(), criado: agora, atualizado: agora };
+    clientes = [...clientes, cli];
+  } else if (cli && (d.telefone !== undefined || d.endereco !== undefined)) {
+    const novo = { ...cli, telefone: (d.telefone ?? cli.telefone).trim(), endereco: (d.endereco ?? cli.endereco).trim() };
+    if (novo.telefone !== cli.telefone || novo.endereco !== cli.endereco) {
+      const atualizado = { ...novo, atualizado: agora };
+      clientes = clientes.map((x) => (x.id === atualizado.id ? atualizado : x));
+      cli = atualizado;
+    }
   }
+  const antigo = idExistente ? acharEquipamento(c, idExistente) : undefined;
   const e: Equipamento = {
-    id, clienteId: existente?.id ?? null, local: d.local.trim(), marca: d.marca.trim(), modelo: d.modelo.trim(), serie: d.serie.trim(),
-    perfil: d.perfil, fluido: d.fluido, criado: agora, atualizado: agora,
+    id: antigo?.id ?? id, clienteId: cli?.id ?? null, local: d.local.trim(), marca: d.marca.trim(), modelo: d.modelo.trim(), serie: d.serie.trim(),
+    perfil: d.perfil, fluido: d.fluido,
+    cargaG: d.cargaG ?? antigo?.cargaG ?? null, tensao: (d.tensao ?? antigo?.tensao ?? '').trim(),
+    capacidade: d.capacidade === undefined ? antigo?.capacidade ?? null : d.capacidade,
+    capacidadeUnidade: d.capacidadeUnidade ?? antigo?.capacidadeUnidade ?? 'btuh',
+    obs: (d.obs ?? antigo?.obs ?? '').trim(),
+    criado: antigo?.criado ?? agora, atualizado: agora,
   };
-  return { cadastro: { clientes, equipamentos: [...c.equipamentos, e] }, equipamento: e };
+  const equipamentos = antigo ? c.equipamentos.map((x) => (x.id === antigo.id ? e : x)) : [...c.equipamentos, e];
+  return { cadastro: { clientes, equipamentos }, equipamento: e };
+}
+
+/** Cria o aparelho na hora de salvar um atendimento (atalho de `gravarEquipamento`). */
+export function adicionarEquipamento(c: Cadastro, d: NovoEquipamento, id: string, agora: string, idCliente: string) {
+  return gravarEquipamento(c, d, null, id, agora, idCliente);
+}
+
+/** Tira o aparelho do cadastro (o cliente fica). */
+export function removerEquipamento(c: Cadastro, id: string): Cadastro {
+  return { ...c, equipamentos: c.equipamentos.filter((e) => e.id !== id) };
+}
+
+const numeroBR = (v: number, casas: number) => v.toLocaleString('pt-BR', { maximumFractionDigits: casas });
+
+/** "850 g" ou "1,25 kg". */
+export function textoCarga(g: number | null): string {
+  if (g === null) return '';
+  return g >= 1000 ? `${numeroBR(g / 1000, 3)} kg` : `${numeroBR(g, 0)} g`;
+}
+
+/** Converte o que foi digitado (aceita vírgula) em gramas; null se vazio ou inválido. */
+export function cargaEmGramas(texto: string, unidade: 'g' | 'kg'): number | null {
+  const n = Number(texto.trim().replace(',', '.'));
+  if (texto.trim() === '' || !Number.isFinite(n) || n <= 0) return null;
+  return Math.round(unidade === 'kg' ? n * 1000 : n);
+}
+
+/** "12.000 BTU/h (3.024 kcal/h)": a unidade da placa e a outra, entre parênteses. */
+export function textoCapacidade(valor: number | null, unidade: UnidadeCapacidade): string {
+  if (valor === null) return '';
+  const outro = unidade === 'btuh' ? `${numeroBR(valor / BTU_POR_KCAL, 0)} kcal/h` : `${numeroBR(valor * BTU_POR_KCAL, 0)} BTU/h`;
+  return `${numeroBR(valor, 0)} ${unidade === 'btuh' ? 'BTU/h' : 'kcal/h'} (${outro})`;
 }
 
 /** Equipamentos ordenados por cliente e local, para as listas. */

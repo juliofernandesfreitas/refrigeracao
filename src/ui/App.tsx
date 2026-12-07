@@ -51,9 +51,11 @@ import { calcularResultado, resumoDoResultado, type Campos } from './leituras';
 import { AvisoAparelho, AvisoContinuando, CartaoSalvar, FolhaSalvar, type DadosSalvar } from './SalvarAtendimento';
 import { Equipamentos } from './mais/Equipamentos';
 import { FichaEquipamento } from './FichaEquipamento';
+import { FolhaEquipamento } from './FormEquipamento';
 import { CartaoComparaAtual } from './Historico';
 import {
-  acharEquipamento, adicionarEquipamento, etiquetaEquipamento, nomeEquipamento, useCadastro,
+  acharEquipamento, adicionarEquipamento, etiquetaEquipamento, gravarEquipamento, nomeEquipamento, removerEquipamento, useCadastro,
+  type Equipamento, type NovoEquipamento,
 } from './cadastro';
 import { Atendimentos } from './mais/Atendimentos';
 import { Agenda } from './mais/Agenda';
@@ -88,6 +90,8 @@ export function App() {
   const [atendimentos, setAtendimentos] = useListaAtendimentos();
   const [cadastro, setCadastro] = useCadastro();
   const [equipAberto, setEquipAberto] = useState<string | null>(null);
+  /** Formulário de aparelho aberto: 'novo' ou o id do aparelho em edição. */
+  const [formEquip, setFormEquip] = useState<string | null>(null);
   const [agenda, setAgenda] = useAgenda();
   const hoje = visitasDoDia(agenda, diaDe(new Date()));
   const [folhaSalvar, setFolhaSalvar] = useState(false);
@@ -255,6 +259,31 @@ export function App() {
     setAba('diag');
     setFichaDiag('leituras');
   };
+  /** Cadastra ou atualiza um aparelho pelo formulário completo. */
+  const gravarAparelho = (d: NovoEquipamento, idExistente: string | null) => {
+    const r = gravarEquipamento(cadastro, d, idExistente, novoId(), new Date().toISOString(), novoId());
+    setCadastro(() => r.cadastro);
+    setFormEquip(null);
+    if (!idExistente) { setAba('servico'); setFichaServico('equipamentos'); abrirEquip(r.equipamento.id); }
+  };
+  /** Abre o Diagnóstico para uma leitura nova daquele aparelho, já com o fluido e o tipo de sistema dele. */
+  const novaLeituraDoAparelho = (e: Equipamento) => {
+    setAndamento(() => ({ ...ANDAMENTO_VAZIO, equipamentoId: e.id }));
+    const m: Partial<typeof cfg> = {};
+    if (e.fluido) m.fluido = e.fluido;
+    if (cfg.perfis.some((p) => p.id === e.perfil)) m.perfil = e.perfil;
+    set(m);
+    if (equipAberto) fecharEquip();
+    setAba('diag');
+    setFichaDiag('leituras');
+    window.scrollTo(0, 0);
+  };
+  const apagarAparelho = (e: Equipamento) => {
+    setCadastro((c) => removerEquipamento(c, e.id));
+    setAtendimentos((l) => l.map((a) => { if (a.equipamentoId !== e.id) return a; const { equipamentoId: _, ...resto } = a; return resto; }));
+    if (andamento.equipamentoId === e.id) setAndamento((a) => { const { equipamentoId: _, ...resto } = a; return resto; });
+    fecharEquip();
+  };
   const telaOcupada = (id: string) => !andamentoVazio(andamento) && andamento.atendimentoId !== id;
   // Aparelho do histórico em que se está trabalhando (vem de uma ficha de equipamento ou de um atendimento salvo).
   const eqAndamento = acharEquipamento(cadastro, andamento.equipamentoId);
@@ -370,10 +399,12 @@ export function App() {
         )}
 
         {aba === 'servico' && fichaServico === 'equipamentos' && !naFicha && (
-          <Equipamentos cadastro={cadastro} cfg={cfg} atendimentos={atendimentos} aoAbrir={abrirEquip} />
+          <Equipamentos cadastro={cadastro} cfg={cfg} atendimentos={atendimentos} aoAbrir={abrirEquip} aoNovo={() => setFormEquip('novo')} />
         )}
         {naFicha && equipAtual && (
-          <FichaEquipamento equipamento={equipAtual} cadastro={cadastro} cfg={cfg} atendimentos={atendimentos} aoContinuar={continuarAtendimento} />
+          <FichaEquipamento equipamento={equipAtual} cadastro={cadastro} cfg={cfg} atendimentos={atendimentos} aoContinuar={continuarAtendimento}
+            telaOcupada={!andamentoVazio(andamento) && andamento.atendimentoId === null} aoNovaLeitura={novaLeituraDoAparelho}
+            aoEditar={(e) => setFormEquip(e.id)} aoApagar={apagarAparelho} />
         )}
 
         {aba === 'ajustes' && !naSub && (
@@ -408,6 +439,9 @@ export function App() {
 
       <FolhaSalvar aberta={folhaSalvar} aoFechar={() => setFolhaSalvar(false)} atual={atual} aoSalvar={salvarAtendimento}
         cadastro={cadastro} equipamentoId={andamento.equipamentoId} padrao={{ fluido: cfg.fluido, perfil: cfg.perfil, resumo: resumoEquipamento }} />
+
+      <FolhaEquipamento aberta={formEquip !== null} aoFechar={() => setFormEquip(null)} cfg={cfg} cadastro={cadastro}
+        equipamento={formEquip && formEquip !== 'novo' ? acharEquipamento(cadastro, formEquip) : undefined} aoSalvar={gravarAparelho} />
 
       <Folha aberta={folha} titulo="Equipamento e local" aoFechar={() => setFolha(false)}>
         <Sistema cfg={cfg} set={set} prefs={prefs} setPrefs={setPrefs} arExterno={arExterno} />

@@ -59,3 +59,15 @@
 .expansivel-simples { margin-top: 4px; }
 .expansivel-simples > summary { min-height: 40px; display: flex; align-items: center; font-size: var(--fs-rotulo); font-weight: var(--fw-forte); color: var(--cor-baixa); cursor: pointer; }
 .expansivel-simples[open] > summary { margin-bottom: var(--e2); }
+
+/* Ficha cadastral do equipamento */
+.form-grupo { margin: var(--e4) 0 var(--e2); font-size: var(--fs-legenda); font-weight: var(--fw-forte); color: var(--cor-tinta-suave); text-transform: uppercase; letter-spacing: 0.6px; }
+.form-grupo:first-child { margin-top: 0; }
+.campo-com-botao { display: flex; gap: var(--e2); align-items: stretch; }
+.campo-com-botao input { flex: 1; min-width: 0; }
+.campo-com-botao select { flex: none; width: auto; min-width: 84px; }
+.campo-com-botao .botao { flex: none; }
+.equip-obs { display: flex; flex-direction: column; gap: 2px; margin: var(--e3) 0 0; padding: 10px 12px; border-radius: 14px; background: var(--cor-superficie-2); font-size: var(--fs-rotulo); white-space: pre-wrap; overflow-wrap: anywhere; }
+.equip-obs strong { font-size: var(--fs-legenda); color: var(--cor-tinta-suave); text-transform: uppercase; letter-spacing: 0.4px; }
+.equip-nova { margin-top: var(--e3); }
+.equip-cabecalho .sobre-dado dd { overflow-wrap: anywhere; }
