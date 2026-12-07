@@ -20,3 +20,11 @@ export function limparEstadoPreso(h: HistoricoLike): boolean {
   h.replaceState(null, '');
   return true;
 }
+
+/**
+ * Voltar a partir de "Atendimentos salvos": o 1º Voltar fecha a subtela (volta ao menu Mais, 1 página);
+ * o 2º, no menu Mais, leva ao Diagnóstico. Diz se o popstate acabou de sair de Atendimentos para o menu Mais.
+ */
+export function voltouDeAtendimentos(antes: string | null, depois: string | null): boolean {
+  return antes === 'atendimentos' && depois === null;
+}
