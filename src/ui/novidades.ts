@@ -15,6 +15,15 @@ export interface Novidade {
 
 export const NOVIDADES: readonly Novidade[] = [
   {
+    id: '2026-12-06 22:35',
+    versao: '0.1.63',
+    titulo: 'Voltar em Atendimentos salvos leva ao Diagnóstico',
+    itens: [
+      'Em Atendimentos salvos, o 1º Voltar leva ao menu Mais. Voltando mais uma vez, o app abre o Diagnóstico.',
+      'Depois de "Atualizar agora", o Voltar não cai mais em Atualizações nem prende você na tela.',
+    ],
+  },
+  {
     id: '2026-12-06 22:20',
     versao: '0.1.60',
     titulo: 'Conexão mais firme com o manifold e o vacuômetro',
