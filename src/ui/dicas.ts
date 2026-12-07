@@ -1,0 +1,158 @@
+/**
+ * Dicas de uso: repositório central (offline) e preferências guardadas no celular.
+ * Para incluir uma dica, acrescente um item em DICAS com a tela de destino; nada mais precisa mudar.
+ * Chave própria no armazenamento ("refrigeracao.dicas.v1"): entra na cópia de dados sem mexer em outras chaves.
+ */
+import { useEffect, useState } from 'preact/hooks';
+import type { NomeIcone } from './comp/Icone';
+
+/** Telas que têm dicas: "aba.ficha". */
+export type TelaDica =
+  | 'diag.leituras' | 'diag.resultado' | 'diag.estatica' | 'diag.equalizar'
+  | 'consulta.pt' | 'consulta.linha' | 'consulta.vet' | 'consulta.faixas' | 'consulta.vinhos' | 'consulta.simulador'
+  | 'aparelhos.vivo' | 'aparelhos.vacuometro' | 'aparelhos.foto' | 'aparelhos.bluetooth'
+  | 'servico.agenda' | 'servico.atendimentos' | 'servico.equipamentos' | 'servico.ficha';
+
+export interface Dica {
+  /** Identificador único e estável (é o que fica guardado como "já dispensada"). */
+  id: string;
+  tela: TelaDica;
+  icone: NomeIcone;
+  titulo: string;
+  /** Texto objetivo: até 3 linhas na tela. */
+  texto: string;
+}
+
+export const DICAS: readonly Dica[] = [
+  // Diagnóstico
+  { id: 'diag-leituras-ordem', tela: 'diag.leituras', icone: 'diagnostico', titulo: 'Comece pelo manifold',
+    texto: 'Preencha baixa, alta e as duas pinças com o sistema estável. O resultado aparece sozinho assim que as quatro leituras estão completas.' },
+  { id: 'diag-leituras-sintoma', tela: 'diag.leituras', icone: 'alerta', titulo: 'Use o relato do cliente',
+    texto: 'Escolher o sintoma sobe as leituras que mais ajudam e marca no resultado as causas que combinam com o relato.' },
+  { id: 'diag-resultado-causas', tela: 'diag.resultado', icone: 'ok', titulo: 'Confira as causas na ordem',
+    texto: 'O app lista até três causas prováveis e o que conferir em cada uma. Comece pela primeira e meça de novo depois de cada ajuste.' },
+  { id: 'diag-estatica-nc', tela: 'diag.estatica', icone: 'estatica', titulo: 'Teste de não condensáveis',
+    texto: 'Com o sistema desligado por tempo suficiente para equalizar, informe a pressão e a temperatura ambiente. Diferença grande indica gás estranho.' },
+  { id: 'diag-equalizar-casamento', tela: 'diag.equalizar', icone: 'circuito', titulo: 'Casamento dos componentes',
+    texto: 'Usa as leituras do Diagnóstico e o ar de retorno e do condensador. As capacidades de catálogo são opcionais e deixam a análise mais completa.' },
+  // Consulta
+  { id: 'consulta-pt-conversao', tela: 'consulta.pt', icone: 'tabela', titulo: 'Pressão e temperatura',
+    texto: 'Digite a pressão para ver a temperatura de saturação, ou o contrário. Nas misturas, use orvalho para superaquecimento e bolha para sub-resfriamento.' },
+  { id: 'consulta-linha-liquido', tela: 'consulta.linha', icone: 'valvula', titulo: 'Linha de líquido',
+    texto: 'Informe as leituras da linha para conferir se o líquido chega à expansão sem perda excessiva de pressão ou formação de vapor.' },
+  { id: 'consulta-vet-bulbo', tela: 'consulta.vet', icone: 'valvula', titulo: 'Antes de condenar a válvula',
+    texto: 'Faça o teste do bulbo em gelo e depois aquecido. Se a válvula responde no teste, revise posição, contato e isolamento do bulbo.' },
+  { id: 'consulta-faixas-editar', tela: 'consulta.faixas', icone: 'ajustes', titulo: 'Faixas editáveis',
+    texto: 'Cada tipo de sistema tem suas faixas de referência. Ajuste os valores à realidade do equipamento e o diagnóstico passa a usá-los.' },
+  { id: 'consulta-vinhos-adega', tela: 'consulta.vinhos', icone: 'taca', titulo: 'Temperatura de serviço',
+    texto: 'Veja a faixa de cada tipo de vinho e grave-a como temperatura da adega para o diagnóstico usar a faixa certa.' },
+  { id: 'consulta-simulador-ciclo', tela: 'consulta.simulador', icone: 'circuito', titulo: 'Ciclo ao vivo',
+    texto: 'O simulador mostra o ciclo com as suas leituras. Toque em um componente para ver o que ele faz e o que a leitura indica.' },
+  // Aparelhos
+  { id: 'aparelhos-vivo-conectar', tela: 'aparelhos.vivo', icone: 'bluetooth', titulo: 'Manifold ao vivo',
+    texto: 'Ligue o manifold digital e toque em Conectar. O app mostra pressões, saturação, SA e SR a cada segundo, sem digitar.' },
+  { id: 'aparelhos-vacuometro-tempo', tela: 'aparelhos.vacuometro', icone: 'estatica', titulo: 'Acompanhe o vácuo',
+    texto: 'Veja a pressão de vácuo e a temperatura de evaporação da água. Feche a válvula e confira se o vácuo se mantém antes de liberar o gás.' },
+  { id: 'aparelhos-foto-visor', tela: 'aparelhos.foto', icone: 'camera', titulo: 'Foto do manifold',
+    texto: 'Fotografe o visor de frente, sem reflexo. Se algum número sair errado, arraste os cantos até as bordas do visor e o app lê de novo.' },
+  { id: 'aparelhos-bluetooth-captura', tela: 'aparelhos.bluetooth', icone: 'bluetooth', titulo: 'Captura Bluetooth',
+    texto: 'Ferramenta para registrar os pacotes de um instrumento novo. Use quando precisar enviar os dados para dar suporte a outro modelo.' },
+  // Serviço
+  { id: 'servico-agenda-rota', tela: 'servico.agenda', icone: 'agenda', titulo: 'Rota do dia',
+    texto: 'Ponha as visitas na ordem da rota. Use Cheguei e Saí para registrar o tempo de cada cliente e conferir as horas depois.' },
+  { id: 'servico-atendimentos-salvar', tela: 'servico.atendimentos', icone: 'prancheta', titulo: 'Atendimentos salvos',
+    texto: 'Salve o atendimento no fim do Resultado. Aqui você reabre, continua de onde parou ou envia o resumo ao cliente.' },
+  { id: 'servico-equipamentos-cadastro', tela: 'servico.equipamentos', icone: 'local', titulo: 'Cadastre os aparelhos',
+    texto: 'Com o aparelho cadastrado, cada visita entra no histórico dele e o app compara as leituras com as visitas anteriores.' },
+  { id: 'servico-ficha-historico', tela: 'servico.ficha', icone: 'historico', titulo: 'Histórico do aparelho',
+    texto: 'Veja os dados de placa, a tendência das leituras e compare duas visitas. Nova leitura abre o Diagnóstico já com o fluido do aparelho.' },
+];
+
+/** Qual conjunto de dicas vale para o ponto da navegação em que o técnico está (Ajustes não tem dicas). */
+export function telaDaDica(p: { aba: string; ficha: string; resultado: boolean; equipamento: boolean }): TelaDica | null {
+  if (p.aba === 'ajustes') return null;
+  if (p.aba === 'diag' && p.resultado) return 'diag.resultado';
+  if (p.aba === 'servico' && p.equipamento) return 'servico.ficha';
+  const id = `${p.aba}.${p.ficha}`;
+  return DICAS.some((d) => d.tela === id) ? (id as TelaDica) : null;
+}
+
+/** Dicas de uma tela, na ordem do repositório. */
+export function dicasDaTela(tela: TelaDica): Dica[] {
+  return DICAS.filter((d) => d.tela === tela);
+}
+
+/** Dicas da tela que ainda não foram dispensadas. */
+export function pendentesDaTela(tela: TelaDica, dispensadas: readonly string[]): Dica[] {
+  return dicasDaTela(tela).filter((d) => !dispensadas.includes(d.id));
+}
+
+export interface EstadoDicas {
+  /** Exibição automática de dicas (padrão: ligada). */
+  dicasAtivas: boolean;
+  /** IDs das dicas que o usuário já dispensou. */
+  dispensadas: string[];
+}
+
+export const CHAVE_DICAS = 'refrigeracao.dicas.v1';
+export const ESTADO_PADRAO: EstadoDicas = { dicasAtivas: true, dispensadas: [] };
+
+/** Lê o texto guardado; qualquer coisa fora do formato volta ao padrão (dicas ligadas, nenhuma dispensada). */
+export function lerEstadoDicas(guardado: string | null): EstadoDicas {
+  if (!guardado) return ESTADO_PADRAO;
+  try {
+    const x = JSON.parse(guardado) as unknown;
+    if (typeof x !== 'object' || x === null || Array.isArray(x)) return ESTADO_PADRAO;
+    const o = x as Record<string, unknown>;
+    const ids = Array.isArray(o.dispensadas) ? o.dispensadas.filter((i): i is string => typeof i === 'string') : [];
+    return { dicasAtivas: o.dicasAtivas !== false, dispensadas: [...new Set(ids)] };
+  } catch {
+    return ESTADO_PADRAO;
+  }
+}
+
+export function dispensar(e: EstadoDicas, ids: readonly string[]): EstadoDicas {
+  return { ...e, dispensadas: [...new Set([...e.dispensadas, ...ids])] };
+}
+
+export function reexibirTodas(e: EstadoDicas): EstadoDicas {
+  return { ...e, dispensadas: [] };
+}
+
+// Estado compartilhado: a tela, o "?" e Ajustes enxergam a mesma coisa sem passar props.
+let estado: EstadoDicas | null = null;
+const ouvintes = new Set<(e: EstadoDicas) => void>();
+
+function atual(): EstadoDicas {
+  if (!estado) {
+    try { estado = lerEstadoDicas(localStorage.getItem(CHAVE_DICAS)); } catch { estado = ESTADO_PADRAO; }
+  }
+  return estado;
+}
+
+function mudar(f: (e: EstadoDicas) => EstadoDicas): void {
+  estado = f(atual());
+  try { localStorage.setItem(CHAVE_DICAS, JSON.stringify(estado)); } catch { /* sem armazenamento: vale só até fechar o app */ }
+  ouvintes.forEach((o) => o(estado!));
+}
+
+export interface UsoDicas extends EstadoDicas {
+  definirAtivas: (v: boolean) => void;
+  dispensar: (ids: readonly string[]) => void;
+  reexibirTodas: () => void;
+}
+
+export function useDicas(): UsoDicas {
+  const [e, setE] = useState<EstadoDicas>(atual);
+  useEffect(() => {
+    ouvintes.add(setE);
+    setE(atual());
+    return () => { ouvintes.delete(setE); };
+  }, []);
+  return {
+    ...e,
+    definirAtivas: (v) => mudar((x) => ({ ...x, dicasAtivas: v })),
+    dispensar: (ids) => mudar((x) => dispensar(x, ids)),
+    reexibirTodas: () => mudar(reexibirTodas),
+  };
+}

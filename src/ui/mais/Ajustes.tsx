@@ -1,6 +1,9 @@
 import type { Tema } from '../tema';
 import { TEMAS } from '../tema';
-import { SecaoMenu, ItemMenu } from '../comp/Menu';
+import { useState } from 'preact/hooks';
+import { SecaoMenu, ItemMenu, LinhaMenu } from '../comp/Menu';
+import { Chave } from '../comp/Chave';
+import { useDicas } from '../dicas';
 import { useAtualizacao } from '../../atualizacao/atualizador';
 import { ESTILOS_BARRA, type EstiloBarra } from '../barra';
 
@@ -34,6 +37,8 @@ interface Props {
 /** Ajustes: lista única e plana, em ordem de uso (sem grupos que abrem e fecham). */
 export function Ajustes({ tema, estiloBarra, avisoAtualizacao, equipamento, unidade, abrir, abrirEquipamento, relatos, abrirRelato }: Props) {
   const atualizacao = useAtualizacao();
+  const dicas = useDicas();
+  const [reexibidas, setReexibidas] = useState(false);
   return (
     <>
       <SecaoMenu titulo="Equipamento e medição" id="ajustes-medicao">
@@ -44,6 +49,16 @@ export function Ajustes({ tema, estiloBarra, avisoAtualizacao, equipamento, unid
       <SecaoMenu titulo="Aparência" id="ajustes-aparencia">
         <ItemMenu icone="sol" titulo={SUBTELAS.aparencia} sub="Tema, cabeçalho, contorno e taxa da tela" valor={TEMAS.find((t) => t.id === tema)?.nome} aoTocar={() => abrir('aparencia')} />
         <ItemMenu icone="barra" titulo={SUBTELAS.barra} sub="Como a barra de baixo anima" valor={ESTILOS_BARRA.find((e) => e.id === estiloBarra)?.nome} aoTocar={() => abrir('barra')} />
+      </SecaoMenu>
+
+      <SecaoMenu titulo="Dicas de uso" id="ajustes-dicas">
+        <LinhaMenu icone="ajuda" titulo="Mostrar dicas automaticamente" sub="Um aviso curto na primeira visita a cada tela. O ? no topo abre a dica quando quiser">
+          <Chave ligada={dicas.dicasAtivas} rotulo="Mostrar dicas automaticamente" aoMudar={dicas.definirAtivas} />
+        </LinhaMenu>
+        <LinhaMenu titulo="Reexibir todas as dicas" sub="Volta a mostrar as dicas que você já dispensou" empilhar>
+          <button type="button" class="botao botao-secundario" onClick={() => { dicas.reexibirTodas(); setReexibidas(true); }}>Reexibir todas as dicas</button>
+          {reexibidas && <p class="nota" role="status">✓ Pronto: as dicas voltarão a aparecer em cada tela.</p>}
+        </LinhaMenu>
       </SecaoMenu>
 
       <SecaoMenu titulo="App" id="ajustes-app">

@@ -13,6 +13,8 @@ import { fluido } from '../core/saturacao';
 import { UNIDADES } from '../core/unidades';
 import { usePreferencias } from './preferencias';
 import { useLocalAutomatico } from './automatico';
+import { BotaoAjudaDica, DicaContextual } from './comp/DicaContextual';
+import { telaDaDica, type TelaDica } from './dicas';
 import { AvisoAtualizacao, CartaoAtualizacoes } from './Atualizacoes';
 import { useAtualizacao } from '../atualizacao/atualizador';
 import { BotaoFichaFluido } from './FichaFluido';
@@ -172,6 +174,11 @@ export function App() {
   };
   const equipAtual = acharEquipamento(cadastro, equipAberto);
   const naFicha = aba === 'servico' && fichaServico === 'equipamentos' && equipAtual !== undefined;
+  // Dicas de uso: a tela atual e se o técnico reabriu a orientação pelo `?` (volta ao normal ao trocar de tela).
+  const telaDica = telaDaDica({ aba, ficha: aba === 'diag' ? fichaDiag : aba === 'consulta' ? fichaConsulta : aba === 'aparelhos' ? fichaAparelhos : fichaServico, resultado: noResultado, equipamento: naFicha });
+  const [dicaReaberta, setDicaReaberta] = useState<TelaDica | null>(null);
+  const reaberta = telaDica !== null && dicaReaberta === telaDica;
+  const botaoAjuda = <BotaoAjudaDica tela={telaDica} aberta={reaberta} aoAlternar={() => setDicaReaberta(reaberta ? null : telaDica)} />;
 
   // Botão Voltar do Android: fecha janelas, depois resultado e subtelas; na tela principal pede confirmação para sair.
   const saida = useSaidaSegura({
@@ -338,14 +345,14 @@ export function App() {
     <>
       <header class={`painel-topo${noResultado ? ' painel-resultado-topo' : ''}${comContexto && !cab.fixo ? ' rolavel' : ''}`}>
         {noResultado && (
-          <CabecalhoVoltar titulo="Resultado" rotuloVoltar="Voltar às leituras" aoVoltar={fecharResultado}
+          <CabecalhoVoltar titulo="Resultado" rotuloVoltar="Voltar às leituras" aoVoltar={fecharResultado} acoes={botaoAjuda}
             sub={`${fluido(cfg.fluido).rotulo} · ${CURTO[perfil.id] ?? perfil.nome} · ${cfg.altitude || '0'} m`} />
         )}
         {naSub && (
           <CabecalhoVoltar titulo={SUBTELAS[sub]} sub="Ajustes" rotuloVoltar="Voltar a Ajustes" aoVoltar={fecharSub} />
         )}
         {naFicha && equipAtual && (
-          <CabecalhoVoltar titulo="Ficha do equipamento" sub={etiquetaEquipamento(cadastro, equipAtual)} rotuloVoltar="Voltar aos equipamentos" aoVoltar={fecharEquip} />
+          <CabecalhoVoltar titulo="Ficha do equipamento" sub={etiquetaEquipamento(cadastro, equipAtual)} rotuloVoltar="Voltar aos equipamentos" aoVoltar={fecharEquip} acoes={botaoAjuda} />
         )}
         {!noResultado && !naSub && !naFicha && (<>
         <div class="painel-linha">
@@ -361,6 +368,7 @@ export function App() {
               <button type="button" class="botao-painel" onClick={() => setAndamento((a) => ({ ...a, estatica: ESTATICA_VAZIA }))}>Limpar</button>
             )}
             {aba === 'aparelhos' && <LuzesTopo />}
+            {botaoAjuda}
             {comContexto && <BotaoFichaFluido id={cfg.fluido} rotulo={fluido(cfg.fluido).rotulo} claro />}
           </div>
         </div>
@@ -384,6 +392,7 @@ export function App() {
 
       <main class={`tela tela-${aba === 'diag' && fichaDiag === 'estatica' ? 'estatica' : aba}${naSub ? ` subtela subtela-${sub}` : aba === 'consulta' && fichaConsulta === 'faixas' ? ' subtela subtela-faixas' : ''}`}>
         <AvisoAtualizacao />
+        <DicaContextual tela={telaDica} reaberta={reaberta} aoFecharReaberta={() => setDicaReaberta(null)} />
         {aba === 'diag' && fichaDiag === 'leituras' && <Diagnostico cfg={cfg} leituras={leituras} setLeituras={setLeituras} arExterno={arExterno} aoTrocarFluido={(id) => set({ fluido: id })}
           resultadoAberto={resultadoAberto} abrirResultado={abrirResultado} fecharResultado={fecharResultado} topo={aviso} fimResultado={cartaoSalvar}
           sintoma={andamento.sintoma} setSintoma={(id) => setAndamento((a) => {

@@ -1,0 +1,52 @@
+import { describe, expect, it } from 'vitest';
+import { DICAS, dicasDaTela, dispensar, lerEstadoDicas, pendentesDaTela, reexibirTodas, telaDaDica } from '../src/ui/dicas';
+import { FICHAS_APARELHOS, FICHAS_CONSULTA, FICHAS_DIAG, FICHAS_SERVICO } from '../src/ui/fichas';
+
+describe('repositório de dicas', () => {
+  it('ids únicos e textos preenchidos, curtos e sem marcas', () => {
+    expect(new Set(DICAS.map((d) => d.id)).size).toBe(DICAS.length);
+    for (const d of DICAS) {
+      expect(d.titulo.trim()).not.toBe('');
+      expect(d.texto.length).toBeGreaterThan(20);
+      expect(d.texto.length).toBeLessThanOrEqual(190);
+      expect(`${d.titulo} ${d.texto}`).not.toMatch(/elitech|testo|danfoss|copeland|google|whatsapp/i);
+    }
+  });
+
+  it('toda ficha de todas as abas tem ao menos uma dica', () => {
+    const casos: [string, readonly { id: string }[]][] = [
+      ['diag', FICHAS_DIAG], ['consulta', FICHAS_CONSULTA], ['aparelhos', FICHAS_APARELHOS], ['servico', FICHAS_SERVICO],
+    ];
+    for (const [aba, fichas] of casos) {
+      for (const f of fichas) {
+        const t = telaDaDica({ aba, ficha: f.id, resultado: false, equipamento: false });
+        expect(t, `${aba}.${f.id}`).not.toBeNull();
+        expect(dicasDaTela(t!).length).toBeGreaterThan(0);
+      }
+    }
+  });
+
+  it('resultado, ficha do equipamento e Ajustes', () => {
+    expect(telaDaDica({ aba: 'diag', ficha: 'leituras', resultado: true, equipamento: false })).toBe('diag.resultado');
+    expect(telaDaDica({ aba: 'servico', ficha: 'equipamentos', resultado: false, equipamento: true })).toBe('servico.ficha');
+    expect(telaDaDica({ aba: 'ajustes', ficha: '', resultado: false, equipamento: false })).toBeNull();
+  });
+});
+
+describe('estado das dicas', () => {
+  it('padrão: ativas e nenhuma dispensada; texto inválido volta ao padrão', () => {
+    for (const x of [null, '', '{', '[]', '"a"']) expect(lerEstadoDicas(x)).toEqual({ dicasAtivas: true, dispensadas: [] });
+  });
+
+  it('lê o que foi guardado e ignora ids que não são texto', () => {
+    expect(lerEstadoDicas('{"dicasAtivas":false,"dispensadas":["a",1,"a","b"]}')).toEqual({ dicasAtivas: false, dispensadas: ['a', 'b'] });
+  });
+
+  it('dispensar vale só para aquela dica e reexibir limpa tudo', () => {
+    const [a, b] = dicasDaTela('diag.leituras');
+    const e = dispensar({ dicasAtivas: true, dispensadas: [] }, [a.id]);
+    expect(pendentesDaTela('diag.leituras', e.dispensadas).map((d) => d.id)).toEqual(b ? [b.id] : []);
+    expect(pendentesDaTela('diag.estatica', e.dispensadas).length).toBe(dicasDaTela('diag.estatica').length);
+    expect(reexibirTodas({ ...e, dicasAtivas: false })).toEqual({ dicasAtivas: false, dispensadas: [] });
+  });
+});

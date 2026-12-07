@@ -15,6 +15,17 @@ export interface Novidade {
 
 export const NOVIDADES: readonly Novidade[] = [
   {
+    id: '2026-12-07 20:00',
+    versao: '0.1.71',
+    titulo: 'Dicas de uso em cada tela',
+    itens: [
+      'Na primeira visita a cada tela aparece um cartão curto de dica no topo, sem janela e sem travar o que você está fazendo. "Entendi" dispensa só aquela dica, e a seta minimiza o cartão.',
+      'O botão ? no topo das telas com dicas mostra a orientação da tela quando você quiser.',
+      'Em Ajustes › Dicas de uso: chave para ligar ou desligar as dicas automáticas e o botão "Reexibir todas as dicas".',
+      'Tudo fica guardado no celular e funciona sem internet.',
+    ],
+  },
+  {
     id: '2026-12-07 18:00',
     versao: '0.1.70',
     titulo: 'Relatar problema ou ideia de dentro do app',
