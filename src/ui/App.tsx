@@ -129,7 +129,7 @@ export function App() {
     const nivel = ((history.state as { nivel?: number } | null)?.nivel ?? 0) + 1;
     history.pushState({ sub: s, nivel }, '');
     setSub(s);
-    if (s === 'versoes') { marcarVistas(); setNovidadeNova(false); }
+    if (s === 'atualizacoes') { marcarVistas(); setNovidadeNova(false); }
     window.scrollTo(0, 0);
   };
   const fecharSub = () => {
@@ -309,9 +309,16 @@ export function App() {
         )}
         {naSub && sub === 'medicao' && <Medicao cfg={cfg} set={set} prefs={prefs} setPrefs={setPrefs} arExterno={arExterno} abrirEquipamento={() => setFolha(true)} />}
         {naSub && sub === 'aparencia' && <Aparencia barra={barra} tema={tema} setTema={setTema} cab={cab} setCab={setCab} abrirBarra={() => abrirSub('barra')} />}
-        {naSub && sub === 'versoes' && <HistoricoVersoes />}
         {naSub && sub === 'faixas' && <Faixas cfg={cfg} set={set} />}
-        {naSub && sub === 'atualizacoes' && <CartaoAtualizacoes />}
+        {naSub && sub === 'atualizacoes' && (
+          <>
+            <CartaoAtualizacoes />
+            <section class="menu-secao" aria-labelledby="versoes-titulo">
+              <h2 class="menu-secao-titulo" id="versoes-titulo">O que mudou em cada versão</h2>
+              <HistoricoVersoes comResumo={false} />
+            </section>
+          </>
+        )}
         {naSub && sub === 'dados' && <DadosExportacao />}
         {naSub && sub === 'sobre' && <SobreApp />}
         {naSub && sub === 'linha' && <LinhaLiquido cfg={cfg} leituras={leituras} />}
