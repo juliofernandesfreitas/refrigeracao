@@ -11,7 +11,7 @@ export function CartaoSalvar({ atual, aoAbrir }: { atual: Atendimento | undefine
       <p class="nota">
         {atual
           ? `Continuando "${atual.local || 'sem local'}", salvo em ${dataHora(atual.atualizado)}. Salve de novo para guardar o que mudou.`
-          : 'Guarda no celular as leituras do Diagnóstico e da Estática, com o resultado de agora. Depois dá para abrir, continuar ou enviar.'}
+          : 'Guarda no celular as leituras do Diagnóstico, da Estática e do vácuo, com o resultado de agora. Depois dá para abrir, continuar ou enviar.'}
       </p>
       <button type="button" class="botao botao-principal" onClick={aoAbrir}><Icone nome="prancheta" />{atual ? 'Salvar alterações' : 'Salvar atendimento'}</button>
     </section>

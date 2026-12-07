@@ -9,6 +9,7 @@ import { UNIDADES } from '../core/unidades';
 import { fmt } from './campos';
 import { sintoma as acharSintoma } from '../core/sintomas';
 import { EXTRAS, OBRIGATORIOS, type Campos, type Contexto } from './leituras';
+import { lerServico, servicoVazio, textoVacuo, type ServicoVacuo } from './vacuo';
 
 export const CHAVE_LISTA = 'refrigeracao.atendimentos.v1';
 export const CHAVE_ANDAMENTO = 'refrigeracao.andamento.v1';
@@ -40,6 +41,8 @@ export interface Atendimento {
   resumoEstatica: ResumoEstatica | null;
   /** O que o cliente relatou (id do sintoma), quando o técnico começou por ele. */
   sintoma?: string;
+  /** Teste com nitrogênio, vácuo e decaimento (comprovante do serviço). */
+  vacuo?: ServicoVacuo;
 }
 
 /** O que está na tela agora; `atendimentoId` diz qual atendimento salvo está sendo continuado. */
@@ -90,6 +93,7 @@ function atendimento(x: unknown): Atendimento | null {
     resumo: objeto(x.resumo) ? (x.resumo as unknown as ResumoDiagnostico) : null,
     resumoEstatica: objeto(x.resumoEstatica) ? (x.resumoEstatica as unknown as ResumoEstatica) : null,
     ...(acharSintoma(texto(x.sintoma)) ? { sintoma: texto(x.sintoma) } : {}),
+    ...(objeto(x.vacuo) && !servicoVazio(lerServico(x.vacuo)) ? { vacuo: lerServico(x.vacuo) } : {}),
   };
 }
 
@@ -187,6 +191,10 @@ export function textoDoAtendimento(a: Atendimento, nomeSistema: string): string 
     if (r && r.diferenca !== null) {
       linhas.push(`Saturação ${fmt(r.tSat)} °C, diferença ${fmt(r.diferenca)} K${r.suspeita ? ' (suspeita de não condensáveis ou fluido errado)' : ''}`);
     }
+  }
+  if (a.vacuo && !servicoVazio(a.vacuo)) {
+    const v = textoVacuo(a.vacuo, Number(a.contexto.altitude.replace(',', '.')) || 0);
+    if (v.length > 0) linhas.push('', '*Vácuo e estanqueidade*', ...v);
   }
   if (a.obs.trim()) linhas.push('', '*Observação*', a.obs.trim());
   return linhas.join('\n');

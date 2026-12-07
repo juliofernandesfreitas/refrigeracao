@@ -11,6 +11,7 @@ const CAMINHOS = {
   direita: <path d="M9 6l6 6-6 6" />,
   esquerda: <path d="M15 6l-6 6 6 6" />,
   raio: <path d="M13 2L4 14h7l-1 8 9-12h-7z" />,
+  cronometro: <><circle cx="12" cy="14" r="7.5" /><path d="M12 14v-4" /><path d="M9.5 3h5" /><path d="M12 3v3.5" /><path d="M18.5 7.5l1.5-1.5" /></>,
   sol: <><circle cx="12" cy="12" r="4" /><path d="M12 2v2M12 20v2M2 12h2M20 12h2M5 5l1.5 1.5M17.5 17.5L19 19M5 19l1.5-1.5M17.5 6.5L19 5" /></>,
   ok: <path d="M5 12l5 5 9-10" />,
   alerta: <><path d="M12 8v5" /><path d="M12 17h.01" /><circle cx="12" cy="12" r="9" /></>,
