@@ -53,9 +53,9 @@ export function Equalizar({ cfg, perfil, leituras, setLeituras }: Props) {
     <>
       <p class="introducao">Confere se compressor, condensador, evaporador e expansão estão casados: mostra qual peça está pequena ou grande demais e o que ajustar. Usa as mesmas leituras do Diagnóstico.</p>
       <ol class="passos passos-numerados">
-        <li>Com a máquina em regime (10 a 20 minutos), leia as quatro medidas do manifold.</li>
-        <li>Meça o ar de retorno e o ar de entrada do condensador (à sombra): sem eles não há DTD nem CTOA.</li>
-        <li>Se tiver os catálogos, informe as capacidades para comparar as peças entre si.</li>
+        <li>Com a máquina estável (10 a 20 minutos ligada), anote as pressões de baixa e de alta e as temperaturas da sucção e da linha de líquido.</li>
+        <li>Meça o ar que entra no evaporador e o ar que entra no condensador, este à sombra. Sem essas duas medidas o app não calcula o DTD nem o CTOA.</li>
+        <li>Se tiver o catálogo das peças, informe as capacidades para o app comparar uma com a outra. Esse passo é opcional.</li>
       </ol>
       <Cartao titulo="Leituras (as mesmas do Diagnóstico)">
         <div class="lado-campos">
