@@ -4,6 +4,7 @@ import { UNIDADES } from '../core/unidades';
 import type { Config } from './config';
 import { CampoNumero, fmt, lerNumero } from './campos';
 import { Expansivel } from './comp/Expansivel';
+import { Folha } from './comp/Folha';
 import { Mostrador } from './comp/Mostrador';
 import { Icone } from './comp/Icone';
 import { ResultadoDiagnostico } from './ResultadoDiagnostico';
@@ -67,6 +68,7 @@ export function Diagnostico({ cfg, leituras: c, setLeituras: setC, arExterno, ao
   const [folhaSintoma, setFolhaSintoma] = useState(false);
   const [folhaBt, setFolhaBt] = useState(false);
   const [explicar, setExplicar] = useState<string | null>(null);
+  const [folhaBaixa, setFolhaBaixa] = useState(false);
   const bt = useManifoldAoVivo();
   const comBluetooth = temBluetooth();
   // Conectado ao manifold pelo Bluetooth: as leituras entram sozinhas e se atualizam a cada segundo.
@@ -100,11 +102,15 @@ export function Diagnostico({ cfg, leituras: c, setLeituras: setC, arExterno, ao
       sugestao={auto[e.k] ? { valor: auto[e.k], origem: `Previsão do tempo às ${arExterno!.hora} (estimado)` } : undefined} />
   );
 
-  const lado = (titulo: string, classe: string, nota: string, ks: [string, string]) => (
+  const lado = (titulo: string, classe: string, nota: string, ks: [string, string], aoEsclarecer?: () => void) => (
     <section class={`lado ${classe}`}>
       <div class="lado-topo">
         <span class="lado-marca" aria-hidden="true" />
         <h2>{titulo}</h2>
+        {aoEsclarecer && (
+          <button type="button" class="campo-explicar" onClick={aoEsclarecer}
+            aria-label={`O que é ${titulo.toLowerCase()}: linha de sucção`}>?</button>
+        )}
       </div>
       <div class="lado-campos">
         {ks.map((k) => {
@@ -185,7 +191,7 @@ export function Diagnostico({ cfg, leituras: c, setLeituras: setC, arExterno, ao
       <FotoManifold cfg={cfg} arquivo={foto} aoFechar={() => setFoto(null)} aoTrocarFluido={aoTrocarFluido}
         aoPreencher={(campos) => { setC((x) => ({ ...x, ...campos })); setFoto(null); }} />
 
-      {lado('Lado de baixa', 'lado-baixa', `${OBRIGATORIOS[0].ajuda}; temperatura ${OBRIGATORIOS[1].ajuda.toLowerCase()}.`, ['pBaixa', 'tSuccao'])}
+      {lado('Baixa pressão', 'lado-baixa', `${OBRIGATORIOS[0].ajuda}; temperatura ${OBRIGATORIOS[1].ajuda.toLowerCase()}.`, ['pBaixa', 'tSuccao'], () => setFolhaBaixa(true))}
       {lado('Lado de alta', 'lado-alta', `${OBRIGATORIOS[2].ajuda}; temperatura na ${OBRIGATORIOS[3].ajuda.toLowerCase()}.`, ['pAlta', 'tLiquido'])}
 
       <section class="cartao cartao-lista">
@@ -195,6 +201,12 @@ export function Diagnostico({ cfg, leituras: c, setLeituras: setC, arExterno, ao
           {outras.map(campoExtra)}
         </Expansivel>
       </section>
+      <Folha aberta={folhaBaixa} titulo="Linha de sucção" aoFechar={() => setFolhaBaixa(false)} rotuloFechar="Entendi">
+        <div class="como-medir">
+          <p class="como-medir-oque">Baixa pressão é o lado da linha de sucção: a tubulação mais grossa, que volta para o compressor. No split, é a linha grossa, na válvula de serviço da condensadora.</p>
+          <p class="como-medir-oque">É nesse trecho que se lê a pressão (manômetro azul) e a Temp. sucção, a cerca de 15 cm antes do compressor.</p>
+        </div>
+      </Folha>
       <ComoMedirFolha leitura={explicar} rotulo={[...OBRIGATORIOS, ...EXTRAS].find((e) => e.k === explicar)?.rotulo ?? ''}
         aoFechar={() => setExplicar(null)} />
 

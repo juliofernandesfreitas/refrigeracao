@@ -41,7 +41,7 @@ MAIS (tela única, 17 subtelas por trás)
 ```
 ┌────────────┬────────────┬────────────┬────────────┬────────────┐
 │     🩺     │     📚     │     📡     │     📋     │     ⋯      │
-│Diagnóstico │  Consulta  │  Manifold  │  Serviço   │  Ajustes   │
+│Diagnóstico │  Consulta  │ Aparelhos  │  Serviço   │  Ajustes   │
 └────────────┴────────────┴────────────┴────────────┴────────────┘
 ```
 
@@ -49,7 +49,7 @@ MAIS (tela única, 17 subtelas por trás)
 |---|---|---|---|
 | **Diagnóstico** | Fazer a medição e ver o resultado | Leituras | Estática |
 | **Consulta** | Tabelas e ajuda técnica | P×T | Linha de líquido · VET · Faixas · Vinhos · Simulador |
-| **Manifold** | Instrumentos Bluetooth | Ao vivo (painel) | Vacuômetro · Foto (IA) · Captura Bluetooth |
+| **Aparelhos** | Manifold, Vacuômetro e Foto (IA) | Ao vivo (painel) | Vacuômetro · Foto (IA) · Captura Bluetooth |
 | **Serviço** | Rotina do dia | Agenda de hoje | Atendimentos salvos |
 | **Ajustes** | Configurar e manter o app | lista única, sem grupos fechados | — |
 
@@ -86,10 +86,10 @@ Fixar/ajustar o cabeçalho vai para Ajustes › Aparência (ajuste raro não pre
 | Faixas de referência | Mais › Consulta técnica | Consulta › Faixas | 3 → 2 |
 | Temperatura dos vinhos | Mais › Consulta técnica | Consulta › Vinhos | 3 → 2 |
 | Simulador | Mais › Acesso rápido | Consulta › Simulador | 2 → 2 |
-| Painel ao vivo | Mais › Acesso rápido | Manifold (abre nele) | 2 → 1 |
-| Vacuômetro ao vivo | Mais › Manifold | Manifold › Vacuômetro | 3 → 2 |
-| IA que lê a foto | Mais › Manifold | Manifold › Foto (IA) | 3 → 2 |
-| Captura Bluetooth | Mais › Manifold | Manifold › Captura | 3 → 2 |
+| Painel ao vivo | Mais › Acesso rápido | Aparelhos (abre nele) | 2 → 1 |
+| Vacuômetro ao vivo | Mais › Manifold | Aparelhos › Vacuômetro | 3 → 2 |
+| IA que lê a foto | Mais › Manifold | Aparelhos › Foto (IA) | 3 → 2 |
+| Captura Bluetooth | Mais › Manifold | Aparelhos › Captura | 3 → 2 |
 | Agenda do dia | Mais › Acesso rápido | Serviço (abre nela) | 2 → 1 |
 | Atendimentos salvos | Mais › Acesso rápido | Serviço › Atendimentos | 2 → 2 |
 | Medição / equipamento padrão | Mais › Configurações | Ajustes | 3 → 2 |
@@ -99,13 +99,38 @@ Fixar/ajustar o cabeçalho vai para Ajustes › Aparência (ajuste raro não pre
 
 Perda assumida: **Estática** deixa de ser 1 toque. Em troca, fica junto do Diagnóstico, com o mesmo topo de contexto.
 
+## 2b. Ajustes desta rodada (telas afetadas)
+
+1. **Diagnóstico › card do lado de baixa**: título "Lado de baixa" → **"Baixa pressão"**, com um ponto "?" que abre uma folha curta sobre a **linha de sucção**. *Já aplicado no app real.*
+2. **Aba "Manifold" → "Aparelhos"**, na barra de baixo e no cabeçalho da aba. *Só na prévia* (o app real ainda não tem a barra de 5 abas).
+
+```
+DIAGNÓSTICO › LEITURAS (card alterado)             FOLHA ao tocar no "?"
+┌──────────────────────────────────┐              ┌──────────────────────────────────┐
+│ ▌ Baixa pressão (?)              │   toque      │ ──                               │
+│ ┌──────────────┬───────────────┐ │  ───────▶    │ Linha de sucção      [Entendi]   │
+│ │ Pressão      │ Temp. sucção  │ │              │ Baixa pressão é o lado da linha  │
+│ │ — psig       │ — °C          │ │              │ de sucção: a tubulação mais      │
+│ └──────────────┴───────────────┘ │              │ grossa, que volta p/ o compressor│
+└──────────────────────────────────┘              │ É aí que se lê a pressão e a     │
+(o card "Lado de alta" não mudou)                 │ Temp. sucção (~15 cm do compres.)│
+                                                  └──────────────────────────────────┘
+
+BARRA DE BAIXO + CABEÇALHO DA ABA (prévia)
+┌────────────┬────────────┬────────────┬────────────┬────────────┐
+│Diagnóstico │  Consulta  │ Aparelhos  │  Serviço   │  Ajustes   │
+└────────────┴────────────┴────────────┴────────────┴────────────┘
+Aparelhos ─ cabeçalho: "Aparelhos"   ● Manifold  ○ Vacuômetro
+          ─ fichas:    [ Ao vivo ] [ Vacuômetro ] [ Foto (IA) ] [ Captura Bluetooth ]
+```
+
 ## 3. Decisões que dependem de você
 
 1. **Barra fixa em vez de personalizável?** Some "Escolher atalhos"; o estilo visual (Flutuante, Lâmpada, Bolha…) continua.
 2. **"Mais" vira "Ajustes"** (só terá configuração e manutenção do app).
 3. **Estática dentro do Diagnóstico** (ficha ao lado de Leituras) ou aba própria?
 4. **Contexto em 1 linha** no topo (em vez de 4 campos), tocando abre "Equipamento e local".
-5. Nomes: Consulta / Manifold / Serviço servem, ou prefere outros?
+5. Nomes: Consulta / Aparelhos / Serviço servem, ou prefere outros? ("Manifold" já foi trocado por "Aparelhos".)
 
 ## 4. Fora do escopo desta etapa
 
