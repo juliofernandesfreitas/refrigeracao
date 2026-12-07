@@ -4,7 +4,7 @@
  */
 import type { Ficha } from './comp/SubAbas';
 
-export type FichaDiag = 'leituras' | 'estatica';
+export type FichaDiag = 'leituras' | 'estatica' | 'equalizar';
 export type FichaConsulta = 'pt' | 'linha' | 'vet' | 'faixas' | 'vinhos' | 'simulador';
 export type FichaAparelhos = 'vivo' | 'vacuometro' | 'foto' | 'bluetooth';
 export type FichaServico = 'agenda' | 'atendimentos';
@@ -12,6 +12,7 @@ export type FichaServico = 'agenda' | 'atendimentos';
 export const FICHAS_DIAG: readonly Ficha<FichaDiag>[] = [
   { id: 'leituras', nome: 'Leituras' },
   { id: 'estatica', nome: 'Estática' },
+  { id: 'equalizar', nome: 'Equalizar' },
 ];
 
 export const FICHAS_CONSULTA: readonly Ficha<FichaConsulta>[] = [

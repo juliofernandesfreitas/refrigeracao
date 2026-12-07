@@ -350,3 +350,9 @@ body.digitando .campo-caixa input { scroll-margin-top: 80px; scroll-margin-botto
   align-self: flex-start; display: inline-flex; align-items: center; gap: 6px; min-height: var(--toque); padding: 0 4px;
   border: 0; background: transparent; color: var(--cor-baixa); font-size: var(--fs-rotulo); font-weight: var(--fw-medio);
 }
+
+/* Equalização: um cartão por desequilíbrio, com a cor do nível na lateral. */
+.equal-achado { border-left: 4px solid var(--cor-borda, currentColor); }
+.equal-achado .cartao-titulo { display: flex; gap: 8px; align-items: center; }
+.equal-critico { border-left-color: var(--cor-critico); }
+.equal-atencao { border-left-color: var(--cor-atencao); }
