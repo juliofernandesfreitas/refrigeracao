@@ -174,34 +174,81 @@ export function entendeuAlgo(d: DadosDitado): boolean {
 // ── Ponte com o microfone ──
 
 interface PonteDitado {
-  ouvir(o: { dica?: string }): Promise<{ texto: string }>;
+  ouvir(o?: object): Promise<{ texto: string; naoOuviu?: boolean }>;
+  parar(): Promise<void>;
+  cancelar(): Promise<void>;
+  addListener(evento: 'parcial', f: (e: { texto: string }) => void): Promise<{ remove: () => Promise<void> }>;
 }
 
 export type ResultadoOuvir = { texto: string } | { erro: string };
 
-/** Escuta uma frase. No Android usa a janela de voz do Google; no navegador, o reconhecimento do próprio navegador. */
-export async function ouvir(dica = 'Fale a visita: cliente, endereço, serviço, dia e hora'): Promise<ResultadoOuvir> {
+const MSG_GENERICA = 'Não consegui ouvir. Tente de novo.';
+
+/** Frase de erro para a pessoa, a partir do código que o Android devolve. */
+export function erroDeVoz(e: unknown): string {
+  const x = e as { code?: string; message?: string } | null;
+  switch (x?.code) {
+    case 'permissao': return 'Sem permissão do microfone. Vá em Configurações › Apps › Refrigeração › Permissões e permita o Microfone.';
+    case 'rede': return 'Sem internet para reconhecer a voz. Conecte e tente de novo.';
+    case 'indisponivel': return 'Este celular não tem reconhecimento de voz. Instale ou ative o app Google.';
+    case 'UNIMPLEMENTED': return 'Precisa instalar a versão nova do app (APK) para ditar.';
+    default: return x?.message && /not implemented|unimplemented|not available/i.test(x.message)
+      ? 'Precisa instalar a versão nova do app (APK) para ditar.' : MSG_GENERICA;
+  }
+}
+
+let ponteAtiva: PonteDitado | null = null;
+
+/** Termina de ouvir já (o que foi dito até aqui vira o resultado). */
+export function pararDeOuvir() {
+  void ponteAtiva?.parar().catch(() => undefined);
+  parouNavegador?.();
+}
+
+let parouNavegador: (() => void) | null = null;
+
+/**
+ * Escuta uma frase. No Android usa o reconhecedor de fala direto (com o texto aparecendo enquanto fala);
+ * no navegador, o reconhecimento do próprio navegador. `aoParcial` recebe o que já foi entendido.
+ */
+export async function ouvir(aoParcial?: (texto: string) => void): Promise<ResultadoOuvir> {
+  let nativo = false;
   try {
     const { Capacitor, registerPlugin } = await import('@capacitor/core');
-    if (Capacitor.isNativePlatform()) {
+    nativo = Capacitor.isNativePlatform();
+    if (nativo) {
       if (!Capacitor.isPluginAvailable('Ditado')) return { erro: 'Precisa instalar a versão nova do app (APK) para ditar.' };
-      const r = await registerPlugin<PonteDitado>('Ditado').ouvir({ dica });
-      return { texto: (r?.texto ?? '').trim() };
+      const p = registerPlugin<PonteDitado>('Ditado');
+      ponteAtiva = p;
+      const ouvinte = await p.addListener('parcial', (e) => aoParcial?.(e.texto)).catch(() => null);
+      try {
+        const r = await p.ouvir();
+        if (r?.naoOuviu) return { erro: 'Não ouvi nada. Toque, espere o aviso e fale logo em seguida.' };
+        return { texto: (r?.texto ?? '').trim() };
+      } finally {
+        void ouvinte?.remove();
+        ponteAtiva = null;
+      }
     }
   } catch (e) {
-    return { erro: /indispon/i.test(String((e as { message?: string })?.message)) ? 'Este celular não tem reconhecimento de voz instalado (app Google).' : 'Não consegui ouvir. Tente de novo.' };
+    return { erro: erroDeVoz(e) };
   }
   const W = window as unknown as { SpeechRecognition?: new () => any; webkitSpeechRecognition?: new () => any };
   const Rec = W.SpeechRecognition ?? W.webkitSpeechRecognition;
-  if (!Rec) return { erro: 'Este navegador não tem reconhecimento de voz.' };
+  if (nativo || !Rec) return { erro: 'Este navegador não tem reconhecimento de voz.' };
   return new Promise((resolve) => {
     const rec = new Rec();
+    let ultimo = '';
     rec.lang = 'pt-BR';
-    rec.interimResults = false;
+    rec.interimResults = true;
     rec.maxAlternatives = 1;
-    rec.onresult = (e: any) => resolve({ texto: String(e.results?.[0]?.[0]?.transcript ?? '').trim() });
-    rec.onerror = () => resolve({ erro: 'Não consegui ouvir. Tente de novo.' });
-    rec.onend = () => resolve({ texto: '' });
-    try { rec.start(); } catch { resolve({ erro: 'Não consegui ouvir. Tente de novo.' }); }
+    rec.onresult = (e: any) => {
+      ultimo = Array.from(e.results as ArrayLike<any>).map((r) => String(r?.[0]?.transcript ?? '')).join(' ').trim();
+      aoParcial?.(ultimo);
+    };
+    rec.onerror = () => { parouNavegador = null; resolve({ erro: MSG_GENERICA }); };
+    rec.onend = () => { parouNavegador = null; resolve({ texto: ultimo }); };
+    parouNavegador = () => { try { rec.stop(); } catch { /* já parou */ } };
+    try { rec.start(); } catch { parouNavegador = null; resolve({ erro: MSG_GENERICA }); }
   });
 }

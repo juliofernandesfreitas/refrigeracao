@@ -60,9 +60,15 @@ export function lerLinkVisita(url: string | null | undefined): DadosLinkVisita |
   if (typeof url !== 'string') return null;
   try {
     const u = new URL(url.trim());
-    if (u.protocol !== 'https:' || u.hostname.toLowerCase() !== HOST_LINK) return null;
-    const caminho = u.pathname.replace(/\/+$/, '');
-    if (caminho !== CAMINHO_LINK && !caminho.startsWith(`${CAMINHO_LINK}/`)) return null;
+    const host = u.hostname.toLowerCase();
+    if (u.protocol === 'refrigeracao:') {
+      // Esquema próprio: refrigeracao://nova?cliente=…
+      if (host !== 'nova') return null;
+    } else {
+      if (u.protocol !== 'https:' || host !== HOST_LINK) return null;
+      const caminho = u.pathname.replace(/\/+$/, '');
+      if (caminho !== CAMINHO_LINK && !caminho.startsWith(`${CAMINHO_LINK}/`)) return null;
+    }
     const q = u.searchParams;
     return {
       cliente: limparTexto(q.get('cliente')),
