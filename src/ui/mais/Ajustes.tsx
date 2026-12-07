@@ -11,6 +11,7 @@ export const SUBTELAS = {
   dados: 'Dados e exportação',
   sobre: 'Sobre o app',
   barra: 'Estilo da barra de baixo',
+  relatos: 'Relatos na fila',
 } as const;
 
 export type Subtela = keyof typeof SUBTELAS;
@@ -25,10 +26,13 @@ interface Props {
   unidade: string;
   abrir: (s: Subtela) => void;
   abrirEquipamento: () => void;
+  /** Quantos relatos esperam para ser enviados e quantos há no total. */
+  relatos: { fila: number; total: number };
+  abrirRelato: () => void;
 }
 
 /** Ajustes: lista única e plana, em ordem de uso (sem grupos que abrem e fecham). */
-export function Ajustes({ tema, estiloBarra, avisoAtualizacao, equipamento, unidade, abrir, abrirEquipamento }: Props) {
+export function Ajustes({ tema, estiloBarra, avisoAtualizacao, equipamento, unidade, abrir, abrirEquipamento, relatos, abrirRelato }: Props) {
   const atualizacao = useAtualizacao();
   return (
     <>
@@ -47,6 +51,11 @@ export function Ajustes({ tema, estiloBarra, avisoAtualizacao, equipamento, unid
           sub={atualizacao.automatica ? 'Automáticas ativadas · o que mudou em cada versão' : 'Só quando você mandar · o que mudou em cada versão'}
           aviso={avisoAtualizacao} aoTocar={() => abrir('atualizacoes')} />
         <ItemMenu icone="dados" titulo={SUBTELAS.dados} sub="Guardar ou passar ajustes e atendimentos" aoTocar={() => abrir('dados')} />
+        <ItemMenu icone="alerta" titulo="Relatar problema ou ideia" sub="Erro ou sugestão, com versão e tela já anexadas" aoTocar={abrirRelato} />
+        {relatos.total > 0 && (
+          <ItemMenu icone="enviar" titulo={SUBTELAS.relatos} sub="Mandar, copiar ou apagar o que você relatou"
+            valor={relatos.fila > 0 ? `${relatos.fila} para enviar` : 'tudo enviado'} aviso={relatos.fila > 0} aoTocar={() => abrir('relatos')} />
+        )}
         <ItemMenu icone="info" titulo={SUBTELAS.sobre} sub="Onde roda, referências e avisos" aoTocar={() => abrir('sobre')} />
       </SecaoMenu>
 

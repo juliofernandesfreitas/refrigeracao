@@ -4,6 +4,8 @@
  */
 import { CHAVE_ANDAMENTO, CHAVE_LISTA, lerLista, mesclar } from './atendimentos';
 import { CHAVE_AGENDA, lerAgenda, mesclarAgenda } from './agenda';
+import { CHAVE_CADASTRO, lerCadastro, mesclarCadastro } from './cadastro';
+import { CHAVE_RELATOS, lerRelatos, mesclarRelatos } from './relatos';
 
 const PREFIXO = 'refrigeracao.';
 const MARCA = 'refrigeracao-backup';
@@ -49,13 +51,15 @@ export function lerBackup(texto: string): Backup | null {
 }
 
 /**
- * Grava a cópia no celular. Os atendimentos salvos e as visitas da agenda se JUNTAM aos que já existem (para passar de um celular
+ * Grava a cópia no celular. Os atendimentos salvos, o cadastro de clientes e equipamentos e as visitas da agenda se JUNTAM aos que já existem (para passar de um celular
  * para outro sem perder nada), e o atendimento em andamento deste celular não é trocado.
  */
 export function restaurarBackup(arm: Armazenamento, b: Backup): number {
   const chaves = Object.keys(b.dados).filter((k) => k !== CHAVE_ANDAMENTO);
   for (const k of chaves) {
     if (k === CHAVE_LISTA) arm.setItem(k, JSON.stringify(mesclar(lerLista(arm.getItem(k)), lerLista(b.dados[k]))));
+    else if (k === CHAVE_CADASTRO) arm.setItem(k, JSON.stringify(mesclarCadastro(lerCadastro(arm.getItem(k)), lerCadastro(b.dados[k]))));
+    else if (k === CHAVE_RELATOS) arm.setItem(k, JSON.stringify(mesclarRelatos(lerRelatos(arm.getItem(k)), lerRelatos(b.dados[k]))));
     else if (k === CHAVE_AGENDA) arm.setItem(k, JSON.stringify(mesclarAgenda(lerAgenda(arm.getItem(k)), lerAgenda(b.dados[k]))));
     else arm.setItem(k, b.dados[k]);
   }

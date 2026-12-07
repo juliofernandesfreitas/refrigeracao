@@ -9,6 +9,7 @@ describe('fichas das abas', () => {
     expect(FICHAS_CONSULTA[0].id).toBe('pt');
     expect(FICHAS_APARELHOS[0].id).toBe('vivo');
     expect(FICHAS_SERVICO[0].id).toBe('agenda');
+    expect(FICHAS_SERVICO.map((f) => f.id)).toContain('equipamentos');
     for (const lista of [FICHAS_DIAG, FICHAS_CONSULTA, FICHAS_APARELHOS, FICHAS_SERVICO]) {
       expect(new Set(lista.map((f) => f.id)).size).toBe(lista.length);
     }

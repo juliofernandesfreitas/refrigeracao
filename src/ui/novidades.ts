@@ -15,6 +15,40 @@ export interface Novidade {
 
 export const NOVIDADES: readonly Novidade[] = [
   {
+    id: '2026-12-07 18:00',
+    versao: '0.1.70',
+    titulo: 'Relatar problema ou ideia de dentro do app',
+    itens: [
+      'Em Ajustes, o novo item "Relatar problema ou ideia" abre uma folha para escolher Erro ou Ideia, escrever e, se quiser, anexar uma captura de tela.',
+      'O app anexa sozinho a versão (e o número da montagem do APK), o modelo do celular e do Android, e a última tela em que você estava antes de abrir Ajustes.',
+      'Funciona sem internet: "Guardar para depois" deixa o relato numa fila em Ajustes › Relatos. "Enviar" compartilha o texto pronto para o desenvolvimento, e dá para abrir o chamado já preenchido no GitHub.',
+      'Os relatos entram na cópia de dados.',
+    ],
+  },
+  {
+    id: '2026-12-07 16:00',
+    versao: '0.1.69',
+    titulo: 'Ficha por equipamento',
+    itens: [
+      'Em Serviço › Equipamentos, "Novo equipamento" abre a ficha cadastral completa: cliente (telefone e endereço), local, marca, modelo, série, tag ou QR Code, tipo de sistema, fluido, carga nominal (g ou kg), tensão, capacidade (BTU/h ou kcal/h) e observações técnicas.',
+      'A ficha do aparelho reúne os dados de placa, os alertas de tendência, a linha do tempo das visitas e o comparativo entre duas visitas. Dá para editar ou apagar o aparelho.',
+      'O botão "Nova leitura" abre o Diagnóstico já com o fluido e o tipo de sistema do aparelho, e o que você salvar entra no histórico dele.',
+      'Se o celular tiver leitor de código, o botão QR preenche o número de série pela foto da etiqueta.',
+    ],
+  },
+  {
+    id: '2026-12-07 14:00',
+    versao: '0.1.68',
+    titulo: 'Histórico de equipamento: compare as visitas',
+    itens: [
+      'No fim do Resultado, o botão "Salvar no histórico" guarda a leitura ligada a um aparelho. Escolha um aparelho que já existe ou cadastre na hora (cliente, local, marca, modelo e série ou tag).',
+      'Com um aparelho escolhido, o Resultado já compara as leituras de agora com a última visita dele: mudança de pressão, superaquecimento, sub-resfriamento, temperaturas e corrente.',
+      'Nova ficha Serviço › Equipamentos: lista dos aparelhos, linha do tempo das visitas e comparativo lado a lado entre duas visitas (marque "Comparar" em duas).',
+      'Alertas de tendência: o app avisa quando o superaquecimento só sobe, o sub-resfriamento só cai, a pressão de baixa vai caindo ou a corrente vai subindo visita após visita (a partir de 3 visitas).',
+      'Os aparelhos e clientes também entram na cópia de dados.',
+    ],
+  },
+  {
     id: '2026-12-07 12:00',
     versao: '0.1.67',
     titulo: 'Contorno em laranja papaya',

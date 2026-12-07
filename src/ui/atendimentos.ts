@@ -6,9 +6,10 @@
 import { useEffect, useState } from 'preact/hooks';
 import { fluido } from '../core/saturacao';
 import { UNIDADES } from '../core/unidades';
-import { fmt } from './campos';
+import { fmt, lerNumero } from './campos';
 import { sintoma as acharSintoma } from '../core/sintomas';
 import { EXTRAS, OBRIGATORIOS, type Campos, type Contexto } from './leituras';
+import type { RetratoVisita } from '../core/historico';
 
 export const CHAVE_LISTA = 'refrigeracao.atendimentos.v1';
 export const CHAVE_ANDAMENTO = 'refrigeracao.andamento.v1';
@@ -40,6 +41,8 @@ export interface Atendimento {
   resumoEstatica: ResumoEstatica | null;
   /** O que o cliente relatou (id do sintoma), quando o técnico começou por ele. */
   sintoma?: string;
+  /** Equipamento do cadastro (src/ui/cadastro.ts) a que este atendimento pertence: forma o histórico do aparelho. */
+  equipamentoId?: string;
 }
 
 /** O que está na tela agora; `atendimentoId` diz qual atendimento salvo está sendo continuado. */
@@ -49,6 +52,8 @@ export interface Andamento {
   atendimentoId: string | null;
   /** O que o cliente relatou (id do sintoma), escolhido no topo do Diagnóstico. */
   sintoma?: string;
+  /** Equipamento do cadastro em que o técnico está trabalhando; o que for salvo entra no histórico dele. */
+  equipamentoId?: string;
 }
 
 export const ESTATICA_VAZIA: Estatica = { pressao: '', temperatura: '' };
@@ -90,6 +95,7 @@ function atendimento(x: unknown): Atendimento | null {
     resumo: objeto(x.resumo) ? (x.resumo as unknown as ResumoDiagnostico) : null,
     resumoEstatica: objeto(x.resumoEstatica) ? (x.resumoEstatica as unknown as ResumoEstatica) : null,
     ...(acharSintoma(texto(x.sintoma)) ? { sintoma: texto(x.sintoma) } : {}),
+    ...(texto(x.equipamentoId) ? { equipamentoId: texto(x.equipamentoId) } : {}),
   };
 }
 
@@ -108,6 +114,7 @@ export function lerAndamento(s: string | null): Andamento {
   return {
     leituras: campos(x.leituras), estatica: estatica(x.estatica), atendimentoId: typeof x.atendimentoId === 'string' ? x.atendimentoId : null,
     ...(acharSintoma(texto(x.sintoma)) ? { sintoma: texto(x.sintoma) } : {}),
+    ...(texto(x.equipamentoId) ? { equipamentoId: texto(x.equipamentoId) } : {}),
   };
 }
 
@@ -133,6 +140,26 @@ export function mesclar(atual: readonly Atendimento[], vindos: readonly Atendime
   }
   return [...m.values()].sort(maisNovoPrimeiro);
 }
+
+/** Os atendimentos de um aparelho, do mais antigo para o mais novo (a ordem da linha do tempo). */
+export function atendimentosDoEquipamento(lista: readonly Atendimento[], equipamentoId: string): Atendimento[] {
+  return lista.filter((a) => a.equipamentoId === equipamentoId).sort((a, b) => (a.criado < b.criado ? -1 : a.criado > b.criado ? 1 : 0));
+}
+
+/**
+ * Retrato de uma visita para comparar (deltas e tendências). Serve para um atendimento salvo e também para as leituras
+ * que ainda estão na tela (`resumo` = o resultado delas, se já deu para calcular).
+ */
+export function retratoDaVisita(data: string, ctx: Contexto, leituras: Campos, resumo: ResumoDiagnostico | null): RetratoVisita {
+  const num = (k: string) => lerNumero(leituras[k] ?? '') ?? null;
+  return {
+    data, unidade: ctx.unidade, fluido: nomeFluido(ctx.fluido),
+    pBaixa: num('pBaixa'), pAlta: num('pAlta'), tSuccao: num('tSuccao'), tLiquido: num('tLiquido'), corrente: num('corrente'),
+    sa: resumo?.sa ?? null, sr: resumo?.sr ?? null, falha: resumo?.falha ?? null, normal: resumo ? resumo.normal : null,
+  };
+}
+
+export const retratoDoAtendimento = (a: Atendimento): RetratoVisita => retratoDaVisita(a.criado, a.contexto, a.leituras, a.resumo);
 
 export function novoId(agora = new Date()): string {
   return `${agora.getTime().toString(36)}-${Math.random().toString(36).slice(2, 8)}`;
