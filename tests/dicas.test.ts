@@ -58,3 +58,20 @@ describe('central de ajuda', () => {
     expect(ids.sort()).toEqual(DICAS.map((d) => d.id).sort());
   });
 });
+
+describe('dúvidas frequentes', () => {
+  it('ids únicos e perguntas com resposta', async () => {
+    const { DUVIDAS } = await import('../src/ui/faq');
+    expect(new Set(DUVIDAS.map((d) => d.id)).size).toBe(DUVIDAS.length);
+    for (const d of DUVIDAS) { expect(d.pergunta.endsWith('?') || d.pergunta.endsWith('.')).toBe(true); expect(d.resposta.length).toBeGreaterThan(30); }
+  });
+
+  it('busca sem acento e sem maiúsculas; vazia devolve tudo', async () => {
+    const { DUVIDAS, buscarDuvidas, buscarDicas } = await import('../src/ui/faq');
+    expect(buscarDuvidas('')).toHaveLength(DUVIDAS.length);
+    expect(buscarDuvidas('ALTITUDE').map((d) => d.id)).toContain('altitude');
+    expect(buscarDuvidas('orvalho bolha').map((d) => d.id)).toContain('misturas');
+    expect(buscarDuvidas('xyzxyz')).toEqual([]);
+    expect(buscarDicas('vacuo').length).toBeGreaterThan(0);
+  });
+});

@@ -53,7 +53,7 @@ export function Ajustes({ tema, estiloBarra, avisoAtualizacao, equipamento, unid
       </SecaoMenu>
 
       <SecaoMenu titulo="Ajuda e dicas" id="ajustes-dicas">
-        <ItemMenu icone="ajuda" titulo={SUBTELAS.ajuda} sub="Todas as dicas do app, por tela" aoTocar={() => abrir('ajuda')} />
+        <ItemMenu icone="ajuda" titulo={SUBTELAS.ajuda} sub="Tire dúvidas e veja as dicas de cada tela" aoTocar={() => abrir('ajuda')} />
         <LinhaMenu icone="ajuda" titulo="Mostrar dicas automaticamente" sub="Um aviso curto na primeira visita a cada tela. O ? no topo abre a dica quando quiser">
           <Chave ligada={dicas.dicasAtivas} rotulo="Mostrar dicas automaticamente" aoMudar={dicas.definirAtivas} />
         </LinhaMenu>

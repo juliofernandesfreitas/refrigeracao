@@ -1,0 +1,54 @@
+/** Dúvidas frequentes da Central de ajuda (Ajustes). Para incluir uma, acrescente um item em DUVIDAS. */
+import { DICAS, type Dica } from './dicas';
+
+export interface Duvida {
+  id: string;
+  pergunta: string;
+  resposta: string;
+}
+
+export const DUVIDAS: readonly Duvida[] = [
+  { id: 'resultado-nao-aparece', pergunta: 'Por que o resultado do Diagnóstico não aparece?',
+    resposta: 'O resultado só aparece com as quatro leituras do manifold preenchidas: baixa, alta e as duas pinças (sucção e líquido). Confira também se o fluido e o tipo de sistema estão certos em Equipamento e local.' },
+  { id: 'trocar-fluido', pergunta: 'Como troco o fluido, o tipo de sistema ou a unidade de pressão?',
+    resposta: 'Toque na linha de contexto no topo do Diagnóstico, ou abra Ajustes › Equipamento e local. A mudança vale para todas as telas.' },
+  { id: 'altitude', pergunta: 'Como funciona a altitude?',
+    resposta: 'O app pode buscar a altitude pelo GPS ao abrir, ou você digita em Equipamento e local. Ela corrige a pressão atmosférica nas contas, principalmente nas leituras em manômetro.' },
+  { id: 'misturas', pergunta: 'O que uso em fluido misto: bolha ou orvalho?',
+    resposta: 'Use orvalho para calcular o superaquecimento e bolha para o sub-resfriamento. Carregue sempre em fase líquida.' },
+  { id: 'salvar', pergunta: 'Como guardo um atendimento e onde o encontro?',
+    resposta: 'No fim do Resultado (ou na Estática), toque em Salvar atendimento. Ele fica em Serviço › Atendimentos, onde dá para reabrir, continuar ou enviar.' },
+  { id: 'equipamento', pergunta: 'Para que serve cadastrar o aparelho?',
+    resposta: 'Cada visita salva fica no histórico do aparelho. Na ficha dele você vê a tendência das leituras e compara duas visitas. Nova leitura já abre o Diagnóstico com o fluido dele.' },
+  { id: 'faixas', pergunta: 'Posso mudar as faixas de referência?',
+    resposta: 'Sim. Em Consulta › Faixas, cada tipo de sistema tem suas faixas editáveis, e o diagnóstico passa a usar o que você definir.' },
+  { id: 'manifold-bluetooth', pergunta: 'O manifold digital não conecta. O que faço?',
+    resposta: 'Use o app instalado no celular (APK), com o Bluetooth ligado e o instrumento ligado e próximo. Feche o aplicativo do fabricante do instrumento antes, porque só um app conecta por vez.' },
+  { id: 'foto-errada', pergunta: 'A leitura da foto do manifold saiu errada.',
+    resposta: 'Fotografe o visor de frente e sem reflexo. Se algum número vier errado, arraste os quatro cantos até as bordas do visor e o app lê de novo. Você também pode corrigir o valor na mão.' },
+  { id: 'offline', pergunta: 'O app funciona sem internet?',
+    resposta: 'Sim. Tabelas, cálculos, dicas e dados salvos ficam no celular. A internet só é usada para a previsão do tempo, atualizações e leitura de foto por IA.' },
+  { id: 'backup', pergunta: 'Como guardo ou passo meus dados para outro celular?',
+    resposta: 'Em Ajustes › Dados e exportação você gera uma cópia dos ajustes e atendimentos e importa em outro aparelho.' },
+  { id: 'dicas', pergunta: 'Como faço as dicas pararem de aparecer, ou voltarem?',
+    resposta: 'Em Ajustes › Ajuda e dicas, desligue a chave para parar as dicas automáticas, ou toque em Reexibir todas as dicas. O botão ? no topo de cada tela abre as dicas dela quando quiser.' },
+  { id: 'problema', pergunta: 'Encontrei um erro ou tenho uma ideia.',
+    resposta: 'Em Ajustes, toque em Relatar problema ou ideia. O app anexa sozinho a versão e a tela em que você estava, e funciona sem internet.' },
+];
+
+const normalizar = (t: string) => t.normalize('NFD').replace(/[̀-ͯ]/g, '').toLowerCase();
+
+/** Palavras da busca precisam aparecer todas (sem acento e sem maiúsculas). Busca vazia devolve tudo. */
+function combina(busca: string, ...textos: string[]): boolean {
+  const palavras = normalizar(busca).split(/\s+/).filter(Boolean);
+  const alvo = normalizar(textos.join(' '));
+  return palavras.every((p) => alvo.includes(p));
+}
+
+export function buscarDuvidas(busca: string): Duvida[] {
+  return DUVIDAS.filter((d) => combina(busca, d.pergunta, d.resposta));
+}
+
+export function buscarDicas(busca: string): Dica[] {
+  return DICAS.filter((d) => combina(busca, d.titulo, d.texto));
+}

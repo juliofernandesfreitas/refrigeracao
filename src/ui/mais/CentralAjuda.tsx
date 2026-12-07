@@ -1,27 +1,71 @@
+import { useState } from 'preact/hooks';
 import { SecaoMenu } from '../comp/Menu';
+import { Expansivel } from '../comp/Expansivel';
 import { Icone } from '../comp/Icone';
 import { ABAS_DICAS, dicasDaTela } from '../dicas';
+import { buscarDicas, buscarDuvidas } from '../faq';
 
-/** Ajustes › Central de ajuda: todas as dicas do app, agrupadas por aba e tela, para ler quando quiser. */
+/**
+ * Ajustes › Central de ajuda: busca, dúvidas frequentes (perguntas que abrem a resposta) e todas as dicas por aba.
+ * Tudo vem do próprio app, então funciona sem internet.
+ */
 export function CentralAjuda() {
+  const [busca, setBusca] = useState('');
+  const buscando = busca.trim() !== '';
+  const duvidas = buscarDuvidas(busca);
+  const achadas = new Set(buscarDicas(busca).map((d) => d.id));
+
   return (
     <>
-      <p class="nota">Estas são as mesmas dicas que aparecem na primeira visita a cada tela. Em qualquer tela, o botão ? no topo mostra as dicas dela.</p>
-      {ABAS_DICAS.map((aba) => (
-        <SecaoMenu key={aba.id} titulo={aba.nome} id={`ajuda-${aba.id}`}>
-          {aba.telas.flatMap((t) => dicasDaTela(t.tela).map((d) => (
-            <div class="menu-linha" key={d.id}>
-              <div class="menu-linha-topo">
-                <span class="menu-item-icone"><Icone nome={d.icone} /></span>
-                <span class="menu-item-texto">
-                  <span class="menu-item-titulo">{t.nome}: {d.titulo}</span>
-                  <span class="menu-item-sub ajuda-texto">{d.texto}</span>
-                </span>
-              </div>
-            </div>
-          )))}
+      <div class="busca-fluido">
+        <label class="busca-fluido-campo">
+          <span class="selecao-rotulo">Qual é a sua dúvida?</span>
+          <span class="busca-fluido-caixa">
+            <Icone nome="lupa" />
+            <input type="search" value={busca} placeholder="Ex.: foto, salvar, fluido" autocomplete="off" autocorrect="off" spellcheck={false}
+              enterKeyHint="search" onInput={(e) => setBusca((e.target as HTMLInputElement).value)} />
+            {buscando && (
+              <button type="button" class="busca-fluido-limpar" aria-label="Limpar busca" onClick={() => setBusca('')}>
+                <Icone nome="fechar" tamanho={18} />
+              </button>
+            )}
+          </span>
+        </label>
+      </div>
+
+      {duvidas.length > 0 && (
+        <SecaoMenu titulo="Dúvidas frequentes" id="ajuda-duvidas">
+          {duvidas.map((d) => (
+            <Expansivel key={d.id} titulo={d.pergunta} aberto={buscando && duvidas.length <= 3}>
+              <p class="nota">{d.resposta}</p>
+            </Expansivel>
+          ))}
         </SecaoMenu>
-      ))}
+      )}
+
+      {ABAS_DICAS.map((aba) => {
+        const linhas = aba.telas.flatMap((t) => dicasDaTela(t.tela).filter((d) => achadas.has(d.id)).map((d) => ({ t, d })));
+        if (linhas.length === 0) return null;
+        return (
+          <SecaoMenu key={aba.id} titulo={`Dicas · ${aba.nome}`} id={`ajuda-${aba.id}`}>
+            {linhas.map(({ t, d }) => (
+              <div class="menu-linha" key={d.id}>
+                <div class="menu-linha-topo">
+                  <span class="menu-item-icone"><Icone nome={d.icone} /></span>
+                  <span class="menu-item-texto">
+                    <span class="menu-item-titulo">{t.nome}: {d.titulo}</span>
+                    <span class="menu-item-sub">{d.texto}</span>
+                  </span>
+                </div>
+              </div>
+            ))}
+          </SecaoMenu>
+        );
+      })}
+
+      {duvidas.length === 0 && achadas.size === 0 && (
+        <p class="nota" role="status">Nada encontrado para "{busca.trim()}". Tente outra palavra ou use Relatar problema ou ideia em Ajustes.</p>
+      )}
     </>
   );
 }
