@@ -3,8 +3,7 @@ import type { Cabecalho } from '../cabecalho';
 import { SecaoMenu, LinhaMenu } from '../comp/Menu';
 import { EscolhaTema } from '../comp/EscolhaTema';
 import { ItensCabecalho } from '../comp/ItensCabecalho';
-import { Chave } from '../comp/Chave';
-import { useContorno } from '../contorno';
+import { useContorno, ESTILOS_CONTORNO } from '../contorno';
 import { TAXAS_ESCOLHA, resumoTaxa, useTaxaEscolhida } from '../taxaTela';
 
 /** Tema e cabeçalho (os mais usados) primeiro; contorno e taxa da tela, que se ajustam uma vez, no fim. */
@@ -20,8 +19,13 @@ export function Aparencia({ tema, setTema, cab, setCab }: {
       <LinhaMenu titulo="Cabeçalho" sub="O que aparece no contexto do topo e se ele fica fixo" empilhar>
         <ItensCabecalho cab={cab} setCab={setCab} />
       </LinhaMenu>
-      <LinhaMenu titulo="Contorno verde e amarelo" sub="Linha nas cores da bandeira em volta das caixas">
-        <Chave ligada={contorno} rotulo="Contorno verde e amarelo" aoMudar={setContorno} />
+      <LinhaMenu titulo="Contorno" sub="Linha em volta das caixas: cores da bandeira ou laranja papaya" empilhar>
+        <div class="chips" role="group" aria-label="Contorno">
+          {ESTILOS_CONTORNO.map((e) => (
+            <button type="button" key={e.id} class={`chip ${contorno === e.id ? 'ativo' : ''}`} aria-pressed={contorno === e.id}
+              onClick={() => setContorno(e.id)}>{e.nome}</button>
+          ))}
+        </div>
       </LinhaMenu>
       <LinhaMenu titulo="Taxa da tela" sub={resumoTaxa(taxa.escolhida, taxa.info, taxa.nativo)} empilhar>
         <div class="chips" role="group" aria-label="Taxa da tela">
