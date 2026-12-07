@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import { avaliarDecaimento, avaliarN2, converterPressao, fmtDuracao, pressaoEsperadaN2, somarPonto, type PontoVacuo } from '../src/core/vacuo';
 import {
-  SERVICO_VAZIO, iniciarVacuo, isolarBomba, lerServico, marcarN2Fim, marcarN2Inicio, registrarMicrons, resultadoDecaimento,
+  SERVICO_VAZIO, esperadaNoPonto, extremosN2, iniciarVacuo, isolarBomba, lerServico, marcarN2Fim, marcarN2Inicio, registrarManifold, registrarMicrons, resultadoDecaimento,
   servicoVazio, textoVacuo, terminarDecaimento,
 } from '../src/ui/vacuo';
 import { lerLista, textoDoAtendimento, type Atendimento } from '../src/ui/atendimentos';
@@ -166,5 +166,37 @@ describe('comprovante no atendimento', () => {
 describe('decaimento começado cedo', () => {
   it('isolou acima do limite: pede mais vácuo, não fala em vazamento', () => {
     expect(avaliarDecaimento(2400, 1400, 1000).resultado).toBe('cedo');
+  });
+});
+
+describe('acompanhamento do manifold no nitrogênio', () => {
+  const inicio = marcarN2Inicio(SERVICO_VAZIO, { pressao: 150, temperatura: 30, quando: t0.toISOString(), fonte: 'manifold' }, 'psig', 1, 'alta');
+  const leitura = (pAlta: number, tAlta: number | null = 30) => ({ pBaixa: 140, pAlta, tBaixa: 29, tAlta });
+
+  it('guarda uma leitura a cada 10 s, só durante o teste', () => {
+    let s = registrarManifold(inicio, leitura(150), mais(1));
+    s = registrarManifold(s, leitura(149.9), mais(5));
+    s = registrarManifold(s, leitura(149.8), mais(12));
+    expect(s.monitor).toEqual([[1, 140, 150, 29, 30], [12, 140, 149.8, 29, 30]]);
+    expect(registrarManifold(SERVICO_VAZIO, leitura(150), mais(20))).toBe(SERVICO_VAZIO);
+    const fim = marcarN2Fim(s, { pressao: 149, temperatura: 30, quando: mais(60).toISOString(), fonte: 'manifold' });
+    expect(registrarManifold(fim, leitura(148), mais(70))).toBe(fim);
+  });
+
+  it('converte para a unidade do teste', () => {
+    const emBar = marcarN2Inicio(SERVICO_VAZIO, { pressao: 10, temperatura: 30, quando: t0.toISOString(), fonte: 'manifold' }, 'bar', 1, 'baixa');
+    const s = registrarManifold(emBar, { pBaixa: 145.04, pAlta: null, tBaixa: null, tAlta: null }, mais(0));
+    expect(s.monitor[0][1]).toBeCloseTo(10, 1);
+    expect(s.monitor[0][2]).toBeNull();
+  });
+
+  it('linha esperada usa a pinça do lado; extremos e texto', () => {
+    let s = registrarManifold(inicio, leitura(150, 30), mais(0));
+    s = registrarManifold(s, leitura(147.3, 25), mais(600));
+    expect(esperadaNoPonto(s, s.monitor[1], 0)).toBeCloseTo(147.28, 1);
+    expect(extremosN2(s)).toEqual({ menor: 147.3, maior: 150 });
+    s = marcarN2Fim(s, { pressao: 147.3, temperatura: 25, quando: mais(600).toISOString(), fonte: 'manifold' });
+    expect(lerServico(JSON.parse(JSON.stringify(s)))).toEqual(s);
+    expect(textoVacuo(s, 0).join('\n')).toContain('Acompanhado pelo manifold (lado de alta): 2 leituras, menor 147,3 psig, maior 150,0 psig');
   });
 });

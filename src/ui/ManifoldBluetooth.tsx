@@ -79,6 +79,12 @@ export function zerarExtremos(): void {
 }
 
 /** Situação da conexão, atualizada a cada leitura. */
+/** Recebe cada mudança do manifold mesmo com a tela fechada (ex.: o teste com nitrogênio). Devolve a função que para. */
+export function ouvirManifold(f: (s: SituacaoAoVivo) => void): () => void {
+  ouvintes.add(f);
+  return () => { ouvintes.delete(f); };
+}
+
 export function useManifoldAoVivo(): SituacaoAoVivo {
   const m = manifold();
   const [s, setS] = useState(() => m.situacao());

@@ -43,3 +43,14 @@
 .vq-grafico figcaption { font-size: var(--fs-legenda); color: var(--cor-tinta-suave); margin-top: 4px; }
 
 .vq-atalho { display: flex; align-items: center; justify-content: center; gap: var(--e2); }
+
+/* Acompanhamento do nitrogênio: alta em vermelho, baixa em azul (como as mangueiras). */
+.vq-acompanha { display: flex; flex-direction: column; gap: var(--e2); }
+.vq-numeros-3 { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+.vq-linha-alta { stroke: var(--cor-alta); }
+.vq-linha-baixa { stroke: var(--cor-baixa); }
+.vq-legenda { white-space: nowrap; }
+.vq-legenda::before { content: ''; display: inline-block; width: 14px; height: 3px; border-radius: 2px; margin-right: 4px; vertical-align: middle; }
+.vq-legenda-alta::before { background: var(--cor-alta); }
+.vq-legenda-baixa::before { background: var(--cor-baixa); }
+.vq-legenda-esperada::before { background: repeating-linear-gradient(90deg, var(--cor-ok) 0 4px, transparent 4px 7px); }

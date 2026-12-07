@@ -33,7 +33,8 @@ import { PainelManifold } from './PainelManifold';
 import { VacuometroTesto, ouvirVacuometro } from './VacuometroTesto';
 import { BarraInstrumentos } from './BarraInstrumentos';
 import { VacuoEstanqueidade } from './VacuoEstanqueidade';
-import { SERVICO_VAZIO, ligarVacuometro, mudarServico, servicoAtual, servicoVazio, useServicoVacuo } from './vacuo';
+import { ouvirManifold } from './ManifoldBluetooth';
+import { SERVICO_VAZIO, ligarManifold, ligarVacuometro, mudarServico, servicoAtual, servicoVazio, useServicoVacuo } from './vacuo';
 import { SimuladorExploradorAdiado } from './simulador/adiado';
 import { useCabecalho } from './cabecalho';
 import { useSaidaSegura } from './saida';
@@ -81,6 +82,7 @@ export function App() {
   // Vácuo e estanqueidade do atendimento em andamento; as leituras do testo 552 entram mesmo com a tela fechada.
   const servicoVacuo = useServicoVacuo();
   useEffect(() => ligarVacuometro(ouvirVacuometro), []);
+  useEffect(() => ligarManifold(ouvirManifold), []);
   const [atendimentos, setAtendimentos] = useListaAtendimentos();
   const [agenda, setAgenda] = useAgenda();
   const hoje = visitasDoDia(agenda, diaDe(new Date()));

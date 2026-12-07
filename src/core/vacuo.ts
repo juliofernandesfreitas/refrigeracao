@@ -119,7 +119,7 @@ export function avaliarDecaimento(inicio: number, fim: number, limite: number, p
 }
 
 /** Acrescenta um ponto à curva sem deixá-la crescer demais: passando de `maximo`, fica um a cada dois. */
-export function somarPonto(pontos: readonly PontoVacuo[], p: PontoVacuo, maximo = 360): PontoVacuo[] {
+export function somarPonto<T>(pontos: readonly T[], p: T, maximo = 360): T[] {
   const novos = [...pontos, p];
   if (novos.length <= maximo) return novos;
   // Guarda sempre o primeiro e o último.

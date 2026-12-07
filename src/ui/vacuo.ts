@@ -5,7 +5,7 @@
  */
 import { useEffect, useState } from 'preact/hooks';
 import {
-  FUNDO_VACUOMETRO, LIMITE_DECAIMENTO_PADRAO, META_VACUO_PADRAO, MINUTOS_DECAIMENTO_PADRAO, TOLERANCIA_N2_PSI_PADRAO,
+  FUNDO_VACUOMETRO, converterPressao, pressaoEsperadaN2, LIMITE_DECAIMENTO_PADRAO, META_VACUO_PADRAO, MINUTOS_DECAIMENTO_PADRAO, TOLERANCIA_N2_PSI_PADRAO,
   avaliarDecaimento, avaliarN2, somarPonto, type AvaliacaoDecaimento, type MarcaN2, type PontoVacuo, type ResultadoN2,
 } from '../core/vacuo';
 import { UNIDADES, type UnidadePressao } from '../core/unidades';
@@ -16,6 +16,12 @@ export const CHAVE_AJUSTES_VACUO = 'refrigeracao.vacuo.ajustes.v1';
 
 /** Um ponto na curva a cada 5 s. */
 export const PASSO_CURVA_S = 5;
+/** No teste com nitrogênio, uma leitura do manifold a cada 10 s. */
+export const PASSO_N2_S = 10;
+
+/** Leitura do manifold no teste com nitrogênio: segundos desde o início, pressão de baixa e de alta (na unidade do teste), pinça de baixa e de alta (°C). */
+export type PontoN2 = [number, number | null, number | null, number | null, number | null];
+export type LadoN2 = 'alta' | 'baixa';
 
 export interface AjustesVacuo {
   meta: number;
@@ -46,6 +52,10 @@ export interface ServicoVacuo {
   toleranciaPsi: number;
   n2Inicio: MarcaN2 | null;
   n2Fim: MarcaN2 | null;
+  /** Lado do manifold usado nas marcas. */
+  lado: LadoN2;
+  /** Acompanhamento das pressões do manifold durante o teste com nitrogênio. */
+  monitor: PontoN2[];
   /** Hora em que o vácuo começou a ser acompanhado (ISO). */
   vacuoInicio: string | null;
   meta: number;
@@ -57,7 +67,7 @@ export interface ServicoVacuo {
 }
 
 export const SERVICO_VAZIO: ServicoVacuo = {
-  unidade: 'psig', toleranciaPsi: TOLERANCIA_N2_PSI_PADRAO, n2Inicio: null, n2Fim: null,
+  unidade: 'psig', toleranciaPsi: TOLERANCIA_N2_PSI_PADRAO, n2Inicio: null, n2Fim: null, lado: 'alta', monitor: [],
   vacuoInicio: null, meta: META_VACUO_PADRAO, curva: [], menor: null, metaEm: null, decaimento: null,
 };
 
@@ -76,6 +86,14 @@ function marca(x: unknown): MarcaN2 | null {
 function pontos(x: unknown): PontoVacuo[] {
   if (!Array.isArray(x)) return [];
   return x.filter((p): p is PontoVacuo => Array.isArray(p) && p.length === 2 && num(p[0]) !== null && num(p[1]) !== null);
+}
+
+const numOuNulo = (x: unknown): number | null => num(x);
+
+function monitor(x: unknown): PontoN2[] {
+  if (!Array.isArray(x)) return [];
+  return x.filter((p): p is unknown[] => Array.isArray(p) && p.length === 5 && num(p[0]) !== null)
+    .map((p) => [p[0] as number, numOuNulo(p[1]), numOuNulo(p[2]), numOuNulo(p[3]), numOuNulo(p[4])]);
 }
 
 function decaimento(x: unknown): Decaimento | null {
@@ -99,6 +117,8 @@ export function lerServico(x: unknown): ServicoVacuo {
     toleranciaPsi: positivo(x.toleranciaPsi, TOLERANCIA_N2_PSI_PADRAO),
     n2Inicio: marca(x.n2Inicio),
     n2Fim: marca(x.n2Inicio) ? marca(x.n2Fim) : null,
+    lado: x.lado === 'baixa' ? 'baixa' : 'alta',
+    monitor: marca(x.n2Inicio) ? monitor(x.monitor) : [],
     vacuoInicio: texto(x.vacuoInicio),
     meta: positivo(x.meta, META_VACUO_PADRAO),
     curva: pontos(x.curva),
@@ -122,8 +142,8 @@ export function servicoVazio(s: ServicoVacuo): boolean {
 
 /* ---------- Mudanças (funções puras, testáveis) ---------- */
 
-export function marcarN2Inicio(s: ServicoVacuo, m: MarcaN2, unidade: UnidadePressao, toleranciaPsi: number): ServicoVacuo {
-  return { ...s, unidade, toleranciaPsi, n2Inicio: m, n2Fim: null };
+export function marcarN2Inicio(s: ServicoVacuo, m: MarcaN2, unidade: UnidadePressao, toleranciaPsi: number, lado: LadoN2 = 'alta'): ServicoVacuo {
+  return { ...s, unidade, toleranciaPsi, n2Inicio: m, n2Fim: null, lado, monitor: [] };
 }
 
 export function marcarN2Fim(s: ServicoVacuo, m: MarcaN2): ServicoVacuo {
@@ -131,7 +151,41 @@ export function marcarN2Fim(s: ServicoVacuo, m: MarcaN2): ServicoVacuo {
 }
 
 export function refazerN2(s: ServicoVacuo): ServicoVacuo {
-  return { ...s, n2Inicio: null, n2Fim: null };
+  return { ...s, n2Inicio: null, n2Fim: null, monitor: [] };
+}
+
+const arred = (v: number) => Math.round(v * 100) / 100;
+
+/** Leitura do manifold (psi e °C) durante o teste com nitrogênio: guarda uma a cada 10 s. */
+export function registrarManifold(
+  s: ServicoVacuo, l: { pBaixa: number | null; pAlta: number | null; tBaixa: number | null; tAlta: number | null }, agora: Date,
+): ServicoVacuo {
+  if (!s.n2Inicio || s.n2Fim) return s;
+  const t = (agora.getTime() - Date.parse(s.n2Inicio.quando)) / 1000;
+  if (t < 0) return s;
+  const ultimo = s.monitor[s.monitor.length - 1];
+  if (ultimo && t - ultimo[0] < PASSO_N2_S) return s;
+  if (l.pBaixa === null && l.pAlta === null) return s;
+  const p = (v: number | null) => (v === null ? null : arred(converterPressao(v, 'psig', s.unidade)));
+  return { ...s, monitor: somarPonto<PontoN2>(s.monitor, [Math.round(t), p(l.pBaixa), p(l.pAlta), l.tBaixa, l.tAlta]) };
+}
+
+/** Pressão do lado do teste num ponto do acompanhamento. */
+export const pressaoDoLado = (p: PontoN2, lado: LadoN2) => (lado === 'alta' ? p[2] : p[1]);
+export const pincaDoLado = (p: PontoN2, lado: LadoN2) => (lado === 'alta' ? p[4] : p[3]);
+
+/** Pressão esperada só pela temperatura em cada ponto (com a pinça do lado; sem ela, a do início). */
+export function esperadaNoPonto(s: ServicoVacuo, p: PontoN2, altitudeM: number): number | null {
+  if (!s.n2Inicio) return null;
+  const t = pincaDoLado(p, s.lado) ?? s.n2Inicio.temperatura;
+  return pressaoEsperadaN2(s.n2Inicio.pressao, s.n2Inicio.temperatura, t, s.unidade, altitudeM);
+}
+
+/** Menor e maior pressão do lado do teste (marcas e acompanhamento). */
+export function extremosN2(s: ServicoVacuo): { menor: number; maior: number } | null {
+  const v = [s.n2Inicio?.pressao, s.n2Fim?.pressao, ...s.monitor.map((p) => pressaoDoLado(p, s.lado))]
+    .filter((x): x is number => typeof x === 'number');
+  return v.length ? { menor: Math.min(...v), maior: Math.max(...v) } : null;
 }
 
 export function iniciarVacuo(s: ServicoVacuo, meta: number, agora: Date): ServicoVacuo {
@@ -156,7 +210,7 @@ export function terminarDecaimento(s: ServicoVacuo, micronsFim: number, agora: D
   if (!d || d.fim) return s;
   const t = (agora.getTime() - Date.parse(d.inicio)) / 1000;
   const ultimo = d.pontos[d.pontos.length - 1];
-  const pts = ultimo && ultimo[0] >= t ? d.pontos : somarPonto(d.pontos, [Math.round(t), micronsFim]);
+  const pts = ultimo && ultimo[0] >= t ? d.pontos : somarPonto<PontoVacuo>(d.pontos, [Math.round(t), micronsFim]);
   return { ...s, decaimento: { ...d, pontos: pts, fim: agora.toISOString(), micronsFim } };
 }
 
@@ -179,7 +233,7 @@ export function registrarMicrons(s: ServicoVacuo, leitura: number | null, agora:
     if (t >= d.minutos * 60) return { s: terminarDecaimento(s, m, agora), aviso: 'decaimento' };
     const ultimo = d.pontos[d.pontos.length - 1];
     if (ultimo && t - ultimo[0] < PASSO_CURVA_S) return { s, aviso: null };
-    return { s: { ...s, decaimento: { ...d, pontos: somarPonto(d.pontos, [Math.round(t), m]) } }, aviso: null };
+    return { s: { ...s, decaimento: { ...d, pontos: somarPonto<PontoVacuo>(d.pontos, [Math.round(t), m]) } }, aviso: null };
   }
   if (!s.vacuoInicio || d) return { s, aviso: null };
   let n = s;
@@ -188,7 +242,7 @@ export function registrarMicrons(s: ServicoVacuo, leitura: number | null, agora:
   if (!s.metaEm && m <= s.meta) { n = { ...n, metaEm: agora.toISOString() }; aviso = 'meta'; }
   const t = (agora.getTime() - Date.parse(s.vacuoInicio)) / 1000;
   const ultimo = s.curva[s.curva.length - 1];
-  if (!ultimo || t - ultimo[0] >= PASSO_CURVA_S) n = { ...n, curva: somarPonto(s.curva, [Math.round(t), m]) };
+  if (!ultimo || t - ultimo[0] >= PASSO_CURVA_S) n = { ...n, curva: somarPonto<PontoVacuo>(s.curva, [Math.round(t), m]) };
   return { s: n, aviso };
 }
 
@@ -262,6 +316,22 @@ export function avisar(): void {
   } catch { /* sem som */ }
 }
 
+/** Liga as leituras do manifold ao teste com nitrogênio em andamento (uma vez, ao abrir o app). */
+export function ligarManifold(ouvir: (f: (s: {
+  estado: string; quando: number | null;
+  leitura: { pBaixa: number | null; pAlta: number | null; tBaixa: number | null; tAlta: number | null } | null;
+}) => void) => () => void): () => void {
+  let ultima: number | null = null;
+  return ouvir((m) => {
+    if (m.estado !== 'lendo' || !m.leitura || m.quando === ultima) return;
+    ultima = m.quando;
+    const s = servicoAtual();
+    if (!s.n2Inicio || s.n2Fim) return;
+    const n = registrarManifold(s, m.leitura, new Date(m.quando ?? Date.now()));
+    if (n !== s) mudarServico(() => n);
+  });
+}
+
 /** Liga as leituras do vacuômetro ao serviço em andamento (uma vez, ao abrir o app). */
 export function ligarVacuometro(ouvir: (f: (s: { estado: string; leitura: { microns: number | null } | null; quando: number | null }) => void) => () => void): () => void {
   let ultima: number | null = null;
@@ -309,6 +379,10 @@ export function textoVacuo(s: ServicoVacuo, altitudeM: number): string[] {
     if (s.n2Fim) {
       const f = s.n2Fim;
       linhas.push(`Nitrogênio, fim: ${p(f.pressao)} a ${fmt(f.temperatura)} °C (${hora(f.quando)}), depois de ${minutosEntre(i.quando, f.quando)} min`);
+      const e = extremosN2(s);
+      if (s.monitor.length > 0 && e) {
+        linhas.push(`Acompanhado pelo manifold (lado de ${s.lado}): ${s.monitor.length} leituras, menor ${p(e.menor)}, maior ${p(e.maior)}`);
+      }
       const r = resultadoN2(s, altitudeM);
       if (r) {
         linhas.push(`Esperado só pela temperatura: ${p(r.esperada)}`);

@@ -15,7 +15,7 @@ import { useManifoldAoVivo } from './ManifoldBluetooth';
 import { useVacuometro } from './VacuometroTesto';
 import { BarraInstrumentos } from './BarraInstrumentos';
 import {
-  CASAS_PRESSAO, SERVICO_VAZIO, TEXTO_DECAIMENTO, avisar, cancelarDecaimento, hora, iniciarVacuo, isolarBomba, marcarN2Fim, marcarN2Inicio,
+  CASAS_PRESSAO, SERVICO_VAZIO, esperadaNoPonto, extremosN2, pressaoDoLado, TEXTO_DECAIMENTO, avisar, cancelarDecaimento, hora, iniciarVacuo, isolarBomba, marcarN2Fim, marcarN2Inicio,
   microns, mudarServico, refazerN2, refazerVacuo, registrarMicrons, resultadoDecaimento, resultadoN2, servicoVazio, terminarDecaimento,
   useAjustesVacuo, useServicoVacuo, type AjustesVacuo, type ServicoVacuo,
 } from './vacuo';
@@ -82,9 +82,68 @@ function Grafico({ pontos, linha, rotulo }: { pontos: readonly PontoVacuo[]; lin
 
 /* ---------- Nitrogênio ---------- */
 
+/** Pressões do manifold durante o teste: alta e baixa, e a linha esperada só pela temperatura no lado do teste. */
+function AcompanhamentoN2({ s, altitude, uni, casas, correndo }: { s: ServicoVacuo; altitude: number; uni: string; casas: number; correndo: boolean }) {
+  const pts = s.monitor;
+  const e = extremosN2(s);
+  if (pts.length === 0) {
+    return correndo ? <p class="nota ajuda">Com o manifold ao vivo, o app anota as pressões de alta e de baixa a cada 10 segundos, mesmo com a tela fechada.</p> : null;
+  }
+  const L = 320, A = 140, mx = 40, my = 10;
+  const esperadas = pts.map((p) => esperadaNoPonto(s, p, altitude));
+  // A escala segue o lado do teste (é nele que um vazamento pequeno aparece); o outro lado só entra se couber.
+  const doLado = [...pts.map((p) => pressaoDoLado(p, s.lado)), ...esperadas].filter((v): v is number => v !== null);
+  const lo0 = Math.min(...doLado), hi0 = Math.max(...doLado);
+  const folga = Math.max((hi0 - lo0) * 0.15, 1);
+  const lo = lo0 - folga, hi = hi0 + folga;
+  const outro = pts.map((p) => (s.lado === 'alta' ? p[1] : p[2]));
+  const outroCabe = outro.every((v) => v === null || (v >= lo && v <= hi));
+  const ultimoOutro = [...outro].reverse().find((v) => v !== null) ?? null;
+  const t1 = Math.max(pts[pts.length - 1][0], 1);
+  const x = (t: number) => mx + (t / t1) * (L - mx - 4);
+  const y = (v: number) => my + (1 - (v - lo) / (hi - lo)) * (A - 2 * my);
+  const linha = (vals: (number | null)[]) => {
+    let d = '', solto = true;
+    vals.forEach((v, i) => {
+      if (v === null) { solto = true; return; }
+      d += `${solto ? 'M' : 'L'}${x(pts[i][0]).toFixed(1)},${y(v).toFixed(1)}`;
+      solto = false;
+    });
+    return d;
+  };
+  const baixa = s.lado === 'baixa' || outroCabe ? linha(pts.map((p) => p[1])) : '';
+  const alta = s.lado === 'alta' || outroCabe ? linha(pts.map((p) => p[2])) : '';
+  const ultimo = pts[pts.length - 1];
+  const agoraLado = pressaoDoLado(ultimo, s.lado);
+  return (
+    <div class="vq-acompanha">
+      <div class="vq-numeros vq-numeros-3">
+        <span><small>Menor</small>{e ? `${fmt(e.menor, casas)}` : '—'}</span>
+        <span><small>Maior</small>{e ? `${fmt(e.maior, casas)}` : '—'}</span>
+        <span><small>Última ({s.lado})</small>{fmt(agoraLado, casas)}</span>
+      </div>
+      <figure class="vq-grafico">
+        <svg viewBox={`0 0 ${L} ${A}`} role="img" aria-label={`Pressões do manifold em ${Math.round(t1 / 60)} minutos`}>
+          <path d={linha(esperadas)} class="vq-grafico-meta" fill="none" />
+          {baixa && <path d={baixa} class="vq-grafico-linha vq-linha-baixa" />}
+          {alta && <path d={alta} class="vq-grafico-linha vq-linha-alta" />}
+          <text x={mx - 4} y={my + 8} class="vq-grafico-texto" text-anchor="end">{fmt(hi, casas)}</text>
+          <text x={mx - 4} y={A - my} class="vq-grafico-texto" text-anchor="end">{fmt(lo, casas)}</text>
+        </svg>
+        <figcaption>
+          <span class="vq-legenda vq-legenda-alta">alta</span> <span class="vq-legenda vq-legenda-baixa">baixa</span>{' '}
+          <span class="vq-legenda vq-legenda-esperada">esperada pela temperatura</span> · {uni} · {fmtDuracao(t1)} · {pts.length} leituras
+          {!outroCabe && ultimoOutro !== null && <> · lado de {s.lado === 'alta' ? 'baixa' : 'alta'} fora da escala: {fmt(ultimoOutro, casas)} {uni}</>}
+        </figcaption>
+      </figure>
+    </div>
+  );
+}
+
 function CartaoN2({ cfg, s, ajustes }: { cfg: Config; s: ServicoVacuo; ajustes: AjustesVacuo }) {
   const bt = useManifoldAoVivo();
-  const [lado, setLado] = useState<'alta' | 'baixa'>('alta');
+  const [ladoEscolhido, setLado] = useState<'alta' | 'baixa'>('alta');
+  const lado = s.n2Inicio ? s.lado : ladoEscolhido;
   const [pTxt, setPTxt] = useState('');
   const [tTxt, setTTxt] = useState('');
   const correndo = !!s.n2Inicio && !s.n2Fim;
@@ -105,7 +164,7 @@ function CartaoN2({ cfg, s, ajustes }: { cfg: Config; s: ServicoVacuo; ajustes: 
   const marcar = (qual: 'inicio' | 'fim') => {
     if (!pronto) return;
     const m = { pressao, temperatura, quando: new Date().toISOString(), fonte: lerNumero(pTxt) === undefined ? 'manifold' as const : 'digitado' as const };
-    mudarServico((x) => (qual === 'inicio' ? marcarN2Inicio(x, m, cfg.unidade, ajustes.toleranciaPsi) : marcarN2Fim(x, m)));
+    mudarServico((x) => (qual === 'inicio' ? marcarN2Inicio(x, m, cfg.unidade, ajustes.toleranciaPsi, lado) : marcarN2Fim(x, m)));
     setPTxt(''); setTTxt('');
   };
 
@@ -125,10 +184,12 @@ function CartaoN2({ cfg, s, ajustes }: { cfg: Config; s: ServicoVacuo; ajustes: 
           {l && (
             <div class="vq-vivo">
               <p class="bt-ao-vivo" role="status"><span class="bt-ponto" aria-hidden="true" />Manifold ao vivo</p>
-              <div class="chips" role="group" aria-label="Lado do manifold">
-                <button type="button" class={`chip ${lado === 'alta' ? 'ativo' : ''}`} aria-pressed={lado === 'alta'} onClick={() => setLado('alta')}>Lado de alta</button>
-                <button type="button" class={`chip ${lado === 'baixa' ? 'ativo' : ''}`} aria-pressed={lado === 'baixa'} onClick={() => setLado('baixa')}>Lado de baixa</button>
-              </div>
+              {s.n2Inicio ? <span class="pm-fluido">Lado de {lado}</span> : (
+                <div class="chips" role="group" aria-label="Lado do manifold">
+                  <button type="button" class={`chip ${lado === 'alta' ? 'ativo' : ''}`} aria-pressed={lado === 'alta'} onClick={() => setLado('alta')}>Lado de alta</button>
+                  <button type="button" class={`chip ${lado === 'baixa' ? 'ativo' : ''}`} aria-pressed={lado === 'baixa'} onClick={() => setLado('baixa')}>Lado de baixa</button>
+                </div>
+              )}
             </div>
           )}
           <div class="lado-campos">
@@ -154,6 +215,8 @@ function CartaoN2({ cfg, s, ajustes }: { cfg: Config; s: ServicoVacuo; ajustes: 
           {previa.situacao === 'caiu' ? ` (já caiu ${fmt(previa.queda, casas)} ${uni} a mais)` : ''}.
         </p>
       )}
+
+      <AcompanhamentoN2 s={s} altitude={altitude} uni={uni} casas={casas} correndo={correndo} />
 
       {r && (
         r.situacao === 'caiu'
