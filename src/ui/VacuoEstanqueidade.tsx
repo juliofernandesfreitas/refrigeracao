@@ -71,8 +71,8 @@ function Grafico({ pontos, linha, rotulo }: { pontos: readonly PontoVacuo[]; lin
       <svg viewBox={`0 0 ${L} ${A}`} role="img" aria-label={`Curva do vácuo em ${Math.round((t1 - t0) / 60)} minutos`}>
         <line x1={mx} x2={L - 4} y1={y(linha)} y2={y(linha)} class="vq-grafico-meta" />
         <text x={mx - 4} y={y(linha) + 4} class="vq-grafico-texto" text-anchor="end">{Math.round(linha)}</text>
-        <text x={mx - 4} y={my + 8} class="vq-grafico-texto" text-anchor="end">{Math.round(10 ** hi)}</text>
-        <text x={mx - 4} y={A - my} class="vq-grafico-texto" text-anchor="end">{Math.round(10 ** lo)}</text>
+        {Math.abs(y(linha) - my) > 14 && <text x={mx - 4} y={my + 8} class="vq-grafico-texto" text-anchor="end">{Math.round(10 ** hi)}</text>}
+        {Math.abs(y(linha) - (A - my)) > 14 && <text x={mx - 4} y={A - my} class="vq-grafico-texto" text-anchor="end">{Math.round(10 ** lo)}</text>}
         <path d={d} class="vq-grafico-linha" />
       </svg>
       <figcaption>{rotulo} · {fmtDuracao(t1 - t0)}</figcaption>
