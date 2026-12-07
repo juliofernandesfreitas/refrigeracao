@@ -35,6 +35,7 @@ import { BarraInstrumentos } from './BarraInstrumentos';
 import { SimuladorExploradorAdiado } from './simulador/adiado';
 import { useCabecalho } from './cabecalho';
 import { useSaidaSegura } from './saida';
+import { limparEstadoPreso } from './historico';
 import { ItensCabecalho } from './comp/ItensCabecalho';
 import { AvisoSaida, ConfirmaSaida } from './comp/ConfirmaSaida';
 import {
@@ -94,6 +95,9 @@ export function App() {
 
   // Resultado e telas do menu Mais entram no histórico para o botão Voltar do celular fechar só elas.
   useEffect(() => {
+    // Recarregar (ex.: "Atualizar agora") mantém o estado da entrada do histórico, mas o app nasce no menu Mais:
+    // sem limpar, o Voltar de qualquer subtela cai de novo em Atualizações e a saída fica presa.
+    limparEstadoPreso(history);
     // Aparência › Barra de atalhos empilha uma subtela sobre outra: Voltar devolve à de baixo.
     const voltar = () => { setResultadoAberto(false); setSub((history.state as { sub?: Subtela } | null)?.sub ?? null); };
     window.addEventListener('popstate', voltar);
