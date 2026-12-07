@@ -68,6 +68,22 @@ export const DICAS: readonly Dica[] = [
     texto: 'Veja os dados de placa, a tendência das leituras e compare duas visitas. Nova leitura abre o Diagnóstico já com o fluido do aparelho.' },
 ];
 
+/** Nome de cada tela e da aba a que pertence, para a Central de ajuda. */
+export const ABAS_DICAS: { id: string; nome: string; telas: { tela: TelaDica; nome: string }[] }[] = [
+  { id: 'diag', nome: 'Diagnóstico', telas: [
+    { tela: 'diag.leituras', nome: 'Leituras' }, { tela: 'diag.resultado', nome: 'Resultado' },
+    { tela: 'diag.estatica', nome: 'Estática' }, { tela: 'diag.equalizar', nome: 'Equalizar' } ] },
+  { id: 'consulta', nome: 'Consulta', telas: [
+    { tela: 'consulta.pt', nome: 'P×T' }, { tela: 'consulta.linha', nome: 'Linha' }, { tela: 'consulta.vet', nome: 'VET' },
+    { tela: 'consulta.faixas', nome: 'Faixas' }, { tela: 'consulta.vinhos', nome: 'Vinhos' }, { tela: 'consulta.simulador', nome: 'Simulador' } ] },
+  { id: 'aparelhos', nome: 'Aparelhos', telas: [
+    { tela: 'aparelhos.vivo', nome: 'Ao vivo' }, { tela: 'aparelhos.vacuometro', nome: 'Vacuômetro' },
+    { tela: 'aparelhos.foto', nome: 'Foto (IA)' }, { tela: 'aparelhos.bluetooth', nome: 'Captura Bluetooth' } ] },
+  { id: 'servico', nome: 'Serviço', telas: [
+    { tela: 'servico.agenda', nome: 'Agenda' }, { tela: 'servico.atendimentos', nome: 'Atendimentos' },
+    { tela: 'servico.equipamentos', nome: 'Equipamentos' }, { tela: 'servico.ficha', nome: 'Ficha do equipamento' } ] },
+];
+
 /** Qual conjunto de dicas vale para o ponto da navegação em que o técnico está (Ajustes não tem dicas). */
 export function telaDaDica(p: { aba: string; ficha: string; resultado: boolean; equipamento: boolean }): TelaDica | null {
   if (p.aba === 'ajustes') return null;

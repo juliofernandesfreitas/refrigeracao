@@ -15,6 +15,7 @@ export const SUBTELAS = {
   sobre: 'Sobre o app',
   barra: 'Estilo da barra de baixo',
   relatos: 'Relatos na fila',
+  ajuda: 'Central de ajuda',
 } as const;
 
 export type Subtela = keyof typeof SUBTELAS;
@@ -51,7 +52,8 @@ export function Ajustes({ tema, estiloBarra, avisoAtualizacao, equipamento, unid
         <ItemMenu icone="barra" titulo={SUBTELAS.barra} sub="Como a barra de baixo anima" valor={ESTILOS_BARRA.find((e) => e.id === estiloBarra)?.nome} aoTocar={() => abrir('barra')} />
       </SecaoMenu>
 
-      <SecaoMenu titulo="Dicas de uso" id="ajustes-dicas">
+      <SecaoMenu titulo="Ajuda e dicas" id="ajustes-dicas">
+        <ItemMenu icone="ajuda" titulo={SUBTELAS.ajuda} sub="Todas as dicas do app, por tela" aoTocar={() => abrir('ajuda')} />
         <LinhaMenu icone="ajuda" titulo="Mostrar dicas automaticamente" sub="Um aviso curto na primeira visita a cada tela. O ? no topo abre a dica quando quiser">
           <Chave ligada={dicas.dicasAtivas} rotulo="Mostrar dicas automaticamente" aoMudar={dicas.definirAtivas} />
         </LinhaMenu>

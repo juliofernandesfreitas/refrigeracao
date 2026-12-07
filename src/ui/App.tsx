@@ -22,6 +22,7 @@ import { marcarVistas, temNaoVista } from './novidades';
 import { useTema } from './tema';
 import { CabecalhoVoltar } from './comp/CabecalhoVoltar';
 import { Ajustes, SUBTELAS, type Subtela } from './mais/Ajustes';
+import { CentralAjuda } from './mais/CentralAjuda';
 import { FotoIa } from './mais/FotoIa';
 import { SubAbas } from './comp/SubAbas';
 import {
@@ -453,6 +454,7 @@ export function App() {
         {naSub && sub === 'dados' && <DadosExportacao />}
         {naSub && sub === 'sobre' && <SobreApp />}
         {naSub && sub === 'relatos' && <Relatos lista={relatos} setLista={setRelatos} />}
+        {naSub && sub === 'ajuda' && <CentralAjuda />}
         {naSub && sub === 'barra' && <EscolhaBarra barra={barra} setBarra={setBarra} />}
       </main>
 

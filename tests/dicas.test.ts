@@ -50,3 +50,11 @@ describe('estado das dicas', () => {
     expect(reexibirTodas({ ...e, dicasAtivas: false })).toEqual({ dicasAtivas: false, dispensadas: [] });
   });
 });
+
+describe('central de ajuda', () => {
+  it('lista todas as dicas do repositório, sem repetir', async () => {
+    const { ABAS_DICAS } = await import('../src/ui/dicas');
+    const ids = ABAS_DICAS.flatMap((a) => a.telas.flatMap((t) => dicasDaTela(t.tela).map((d) => d.id)));
+    expect(ids.sort()).toEqual(DICAS.map((d) => d.id).sort());
+  });
+});

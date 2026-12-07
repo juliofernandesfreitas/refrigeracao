@@ -22,6 +22,7 @@ export const NOVIDADES: readonly Novidade[] = [
       'Na primeira visita a cada tela aparece um cartão curto de dica no topo, sem janela e sem travar o que você está fazendo. "Entendi" dispensa só aquela dica, e a seta minimiza o cartão.',
       'O botão ? no topo das telas com dicas mostra a orientação da tela quando você quiser.',
       'Em Ajustes › Dicas de uso: chave para ligar ou desligar as dicas automáticas e o botão "Reexibir todas as dicas".',
+      'Em Ajustes, a nova seção "Ajuda e dicas" tem a Central de ajuda, com todas as dicas do app agrupadas por aba.',
       'Tudo fica guardado no celular e funciona sem internet.',
     ],
   },
