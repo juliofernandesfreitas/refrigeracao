@@ -1,5 +1,6 @@
 /** Tabelas de saturação (bolha e orvalho) geradas pelo CoolProp. */
 import dados from '../data/saturacao.json';
+import { manometricaParaAbsoluta, type UnidadePressao } from './unidades';
 
 export type Lado = 'bolha' | 'orvalho';
 
@@ -81,4 +82,27 @@ export function faixaTabela(id: string): { tmin: number; tmax: number } {
   let tmax = TMIN;
   tab.forEach((v, i) => { if (v != null) tmax = TMIN + i; });
   return { tmin: TMIN, tmax };
+}
+
+export interface SatCampo {
+  /** vazio/inválido/fora: a tela não mostra temperatura (e não mostra erro enquanto o técnico digita). */
+  estado: 'vazio' | 'invalido' | 'fora' | 'ok';
+  t?: number;
+  fora?: 'abaixo' | 'acima';
+}
+
+/**
+ * Temperatura de saturação (°C) para o texto digitado no campo de pressão do manômetro.
+ * Mesma conta do Diagnóstico e da aba P×T: converte para absoluta (unidade + altitude) e usa a tabela do fluido.
+ * Nunca lança erro: texto incompleto, fluido desconhecido e pressão fora da tabela viram um estado.
+ */
+export function satDoCampo(fluidoId: string, texto: string, unidade: UnidadePressao, altitudeM: number, lado: Lado): SatCampo {
+  const s = texto.trim().replace(',', '.');
+  if (s === '' || s === '-' || s === '.') return { estado: 'vazio' };
+  const n = Number(s);
+  if (!Number.isFinite(n)) return { estado: 'invalido' };
+  if (!FLUIDOS.some((f) => f.id === fluidoId)) return { estado: 'vazio' };
+  const r = temperaturaSaturacaoDetalhada(fluidoId, manometricaParaAbsoluta(n, unidade, altitudeM), lado);
+  if (r.t === null) return { estado: 'fora', fora: r.fora };
+  return { estado: 'ok', t: r.t };
 }

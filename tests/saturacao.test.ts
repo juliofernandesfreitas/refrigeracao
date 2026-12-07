@@ -1,7 +1,7 @@
 import { describe, it, expect } from 'vitest';
 import ref from './fixtures/tabela_pdf_barg.json';
-import { pressaoSaturacao, temperaturaSaturacao, type Lado } from '../src/core/saturacao';
-import { P_ATM_NIVEL_MAR, pressaoAtmosferica } from '../src/core/unidades';
+import { pressaoSaturacao, satDoCampo, temperaturaSaturacao, type Lado } from '../src/core/saturacao';
+import { P_ATM_NIVEL_MAR, manometricaParaAbsoluta, pressaoAtmosferica } from '../src/core/unidades';
 
 describe('tabelas de saturação contra o material de referência', () => {
   for (const [col, valores] of Object.entries(ref.colunas)) {
@@ -44,5 +44,44 @@ describe('correção de altitude', () => {
       const tErrada = temperaturaSaturacao(id, leituraKPa + P_ATM_NIVEL_MAR, 'bolha')!;
       expect(tErrada).toBeCloseTo(erro, 1);
     }
+  });
+});
+
+describe('satDoCampo (temperatura de saturação sob o campo de pressão)', () => {
+  const sat = (txt: string, lado: Lado, id = 'R410A', un: 'psig' | 'bar' | 'kPa' | 'kgfcm2' = 'bar', alt = 0) =>
+    satDoCampo(id, txt, un, alt, lado);
+
+  it('campo vazio ou só sinal/ponto: sem resultado', () => {
+    for (const t of ['', '  ', '-', '.', ',']) expect(sat(t, 'orvalho').estado).toBe('vazio');
+  });
+
+  it('texto que não é número: inválido', () => {
+    for (const t of ['abc', '1,2,3', '--5']) expect(sat(t, 'orvalho').estado).toBe('invalido');
+  });
+
+  it('fluido desconhecido não quebra', () => {
+    expect(sat('5', 'bolha', 'XYZ').estado).toBe('vazio');
+  });
+
+  it('igual ao cálculo usado no Diagnóstico (aceita vírgula, unidade e altitude)', () => {
+    for (const [txt, un, alt] of [['4,5', 'bar', 0], ['68', 'psig', 850], ['300', 'kPa', 0]] as const) {
+      const p = manometricaParaAbsoluta(Number(txt.replace(',', '.')), un, alt);
+      for (const lado of ['bolha', 'orvalho'] as const) {
+        const r = satDoCampo('R407C', txt, un, alt, lado);
+        expect(r.estado).toBe('ok');
+        expect(r.t).toBe(temperaturaSaturacao('R407C', p, lado));
+      }
+    }
+  });
+
+  it('mistura: orvalho > bolha na mesma pressão', () => {
+    expect(sat('4', 'orvalho', 'R407C').t!).toBeGreaterThan(sat('4', 'bolha', 'R407C').t!);
+  });
+
+  it('pressão fora da tabela: abaixo e acima', () => {
+    expect(sat('-0,99', 'orvalho')).toMatchObject({ estado: 'fora', fora: 'abaixo' });
+    expect(sat('-5', 'orvalho')).toMatchObject({ estado: 'fora', fora: 'abaixo' });
+    expect(sat('9000', 'bolha', 'R744')).toMatchObject({ estado: 'fora', fora: 'acima' });
+    expect(sat('500', 'bolha')).toMatchObject({ estado: 'fora', fora: 'acima' });
   });
 });

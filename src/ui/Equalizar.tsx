@@ -7,6 +7,7 @@ import { CampoNumero, Cartao, Selecao, fmt } from './campos';
 import { Expansivel } from './comp/Expansivel';
 import { Icone } from './comp/Icone';
 import type { Campos } from './leituras';
+import { linhaSat } from './satLinha';
 import { CATALOGO_VAZIO, lerCatalogo, montarEntrada, type Catalogo } from './equalizar';
 
 const CHAVE = 'refrigeracao.equalizar.v1';
@@ -59,10 +60,10 @@ export function Equalizar({ cfg, perfil, leituras, setLeituras }: Props) {
       </ol>
       <Cartao titulo="Leituras (as mesmas do Diagnóstico)">
         <div class="lado-campos">
-          <CampoNumero rotulo="Pressão de baixa" unidade={u.rotulo} valor={leituras.pBaixa ?? ''} onValor={set('pBaixa')} negativo={false} />
-          <CampoNumero rotulo="Temp. sucção" unidade="°C" valor={leituras.tSuccao ?? ''} onValor={set('tSuccao')} />
-          <CampoNumero rotulo="Pressão de alta" unidade={u.rotulo} valor={leituras.pAlta ?? ''} onValor={set('pAlta')} negativo={false} />
-          <CampoNumero rotulo="Temp. líquido" unidade="°C" valor={leituras.tLiquido ?? ''} onValor={set('tLiquido')} />
+          <CampoNumero rotulo="Pressão de baixa" unidade={u.rotulo} valor={leituras.pBaixa ?? ''} onValor={set('pBaixa')} negativo={false} rodape={linhaSat(cfg, leituras.pBaixa ?? '', 'baixa')} />
+          <CampoNumero rotulo="Temp. sucção" unidade="°C" valor={leituras.tSuccao ?? ''} onValor={set('tSuccao')} rodape="" />
+          <CampoNumero rotulo="Pressão de alta" unidade={u.rotulo} valor={leituras.pAlta ?? ''} onValor={set('pAlta')} negativo={false} rodape={linhaSat(cfg, leituras.pAlta ?? '', 'alta')} />
+          <CampoNumero rotulo="Temp. líquido" unidade="°C" valor={leituras.tLiquido ?? ''} onValor={set('tLiquido')} rodape="" />
           <CampoNumero rotulo="Ar de retorno (ou câmara)" unidade="°C" valor={leituras.tArRetorno ?? ''} onValor={set('tArRetorno')} />
           <CampoNumero rotulo="Ar de entrada do condensador" unidade="°C" valor={leituras.tArCondensador ?? ''} onValor={set('tArCondensador')} />
           {perfil.expansao !== 'capilar' && <CampoNumero rotulo="Saída do evaporador" unidade="°C" valor={leituras.tSaidaEvap ?? ''} onValor={set('tSaidaEvap')} />}

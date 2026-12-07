@@ -21,6 +21,7 @@ import { BarraInstrumentos } from './BarraInstrumentos';
 import { CartaoSintoma, FolhaEscolhaRelato, FolhaSintoma } from './Sintomas';
 import { camposDoSintoma, falhasDoSintoma, sintoma as acharSintoma } from '../core/sintomas';
 
+import { linhaSat } from './satLinha';
 import { EXTRAS, OBRIGATORIOS, calcularResultado, type Campos } from './leituras';
 
 const PASSOS = [
@@ -118,7 +119,7 @@ export function Diagnostico({ cfg, leituras: c, setLeituras: setC, arExterno, ao
         {ks.map((k) => {
           const o = OBRIGATORIOS.find((x) => x.k === k)!;
           return <CampoNumero rotulo={CURTOS[k]} unidade={o.tipo === 'p' ? uni : '°C'} valor={c[k] ?? ''} onValor={mudar(k)}
-            aoExplicar={() => setExplicar(k)} />;
+            aoExplicar={() => setExplicar(k)} rodape={o.tipo === 'p' ? linhaSat(cfg, c[k] ?? '', k === 'pBaixa' ? 'baixa' : 'alta') : ''} />;
         })}
       </div>
       <p class="lado-nota">{nota}</p>

@@ -39,10 +39,12 @@ interface CampoProps {
   sequencia?: boolean;
   /** Mostra o botão "?" ao lado do nome, que explica como tirar a leitura. */
   aoExplicar?: () => void;
+  /** Linha discreta sob o input (ex.: temperatura de saturação). String vazia reserva o espaço; undefined não mostra nada. */
+  rodape?: string;
 }
 
 /** Campo numérico grande, com tecla ± (o teclado numérico do Android nem sempre tem sinal de menos). */
-export function CampoNumero({ rotulo, unidade, valor, onValor, ajuda, negativo = true, sugestao, formato = 'bloco', sequencia = true, aoExplicar }: CampoProps) {
+export function CampoNumero({ rotulo, unidade, valor, onValor, ajuda, negativo = true, sugestao, formato = 'bloco', sequencia = true, aoExplicar, rodape }: CampoProps) {
   const trocarSinal = () => {
     const base = valor === '' && sugestao ? sugestao.valor : valor;
     onValor(base.startsWith('-') ? base.slice(1) : '-' + base);
@@ -81,6 +83,7 @@ export function CampoNumero({ rotulo, unidade, valor, onValor, ajuda, negativo =
           onInput={(e) => onValor((e.target as HTMLInputElement).value)} />
         {unidade && formato === 'linha' && <span class="campo-unidade">{unidade}</span>}
       </span>
+      {rodape !== undefined && <span class="campo-sat" aria-live="polite">{rodape}</span>}
     </label>
   );
 }

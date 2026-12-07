@@ -4,6 +4,7 @@ import { UNIDADES } from '../core/unidades';
 import type { Config } from './config';
 import { CampoNumero, Cartao, fmt, lerNumero } from './campos';
 import { Icone } from './comp/Icone';
+import { linhaSat } from './satLinha';
 import type { Estatica } from './atendimentos';
 
 interface Props {
@@ -34,8 +35,8 @@ export function PressaoEstatica({ cfg, valor, onValor, topo, fim }: Props) {
       </ol>
       <Cartao titulo="Leituras">
         <div class="lado-campos">
-          <CampoNumero rotulo="Pressão parada" unidade={u.rotulo} valor={p} onValor={setP} />
-          <CampoNumero rotulo="Ponto mais frio" unidade="°C" valor={t} onValor={setT} />
+          <CampoNumero rotulo="Pressão parada" unidade={u.rotulo} valor={p} onValor={setP} rodape={linhaSat(cfg, p, 'estatica')} />
+          <CampoNumero rotulo="Ponto mais frio" unidade="°C" valor={t} onValor={setT} rodape="" />
         </div>
       </Cartao>
       {r && (
