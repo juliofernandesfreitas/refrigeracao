@@ -20,12 +20,14 @@ export function CartaoVersao({ n, atual }: { n: Novidade; atual?: boolean }) {
 }
 
 /** Histórico de versões, da mais nova para a mais antiga. */
-export function HistoricoVersoes() {
+export function HistoricoVersoes({ comResumo = true }: { comResumo?: boolean }) {
   return (
     <>
-      <p class="nota novidades-instalada">
-        Você está na versão {NOVIDADES[0].versao}, atualizada em {dataDaVersao(VERSAO)}. São {NOVIDADES.length} versões desde a primeira.
-      </p>
+      {comResumo && (
+        <p class="nota novidades-instalada">
+          Você está na versão {NOVIDADES[0].versao}, atualizada em {dataDaVersao(VERSAO)}. São {NOVIDADES.length} versões desde a primeira.
+        </p>
+      )}
       <ol class="novidades">
         {NOVIDADES.map((n, i) => <CartaoVersao key={n.id} n={n} atual={i === 0} />)}
       </ol>

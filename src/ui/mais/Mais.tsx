@@ -14,9 +14,8 @@ export const SUBTELAS = {
   aparencia: 'Aparência',
   atendimentos: 'Atendimentos salvos',
   agenda: 'Agenda do dia',
-  versoes: 'Histórico de versões',
   faixas: 'Faixas de referência',
-  atualizacoes: 'Atualizações',
+  atualizacoes: 'Atualizações e versões',
   dados: 'Dados e exportação',
   sobre: 'Sobre o app',
   linha: 'SR na entrada da válvula',
@@ -99,7 +98,7 @@ export function Mais({ tema, novidadeNova, abrir, qtdAtendimentos, visitasHoje }
         </div>
       </section>
 
-      <SecaoMenu titulo="Manifold" icone="bluetooth" id="mais-manifold" cor="#2F7BF6" aberta={grupos.aberta('manifold')} aoAlternar={() => grupos.alternar('manifold')}>
+      <SecaoMenu titulo="Aparelhos" icone="bluetooth" id="mais-manifold" cor="#2F7BF6" aberta={grupos.aberta('manifold')} aoAlternar={() => grupos.alternar('manifold')}>
         <ItemMenu icone="bluetooth" titulo={SUBTELAS.vacuometro} sub="Mícrons, ar, evaporação da água e ΔT a cada meio segundo" aoTocar={() => abrir('vacuometro')} />
         <ItemMenu icone="bluetooth" titulo={SUBTELAS.bluetooth} sub="Gravar o que o manifold manda (Elitech LMG-10W)" aoTocar={() => abrir('bluetooth')} />
         <EscolhaIa e={escolhaIa} />
@@ -118,8 +117,7 @@ export function Mais({ tema, novidadeNova, abrir, qtdAtendimentos, visitasHoje }
       </SecaoMenu>
 
       <SecaoMenu titulo="App" icone="info" id="mais-app" cor="#0EA5C6" aberta={grupos.aberta('app')} aoAlternar={() => grupos.alternar('app')}>
-        <ItemMenu icone="atualizar" titulo={SUBTELAS.atualizacoes} sub={atualizacao.automatica ? 'Automáticas ativadas' : 'Só quando você mandar'} aoTocar={() => abrir('atualizacoes')} />
-        <ItemMenu icone="historico" titulo={SUBTELAS.versoes} sub="O que mudou em cada versão" valor={VERSAO_ATUAL} aviso={novidadeNova} aoTocar={() => abrir('versoes')} />
+        <ItemMenu icone="atualizar" titulo={SUBTELAS.atualizacoes} sub={atualizacao.automatica ? 'Automáticas ativadas · o que mudou em cada versão' : 'Só quando você mandar · o que mudou em cada versão'} valor={VERSAO_ATUAL} aviso={novidadeNova} aoTocar={() => abrir('atualizacoes')} />
         <ItemMenu icone="dados" titulo={SUBTELAS.dados} sub="Guardar ou passar ajustes e atendimentos" aoTocar={() => abrir('dados')} />
         <ItemMenu icone="info" titulo={SUBTELAS.sobre} sub="Versão, referências e avisos" aoTocar={() => abrir('sobre')} />
       </SecaoMenu>

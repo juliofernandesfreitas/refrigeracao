@@ -176,7 +176,7 @@ td.t{white-space:nowrap;font-weight:700}
 
 <div class="pagina">
 
-<div class="faixa">PRÉVIA ESTÁTICA · Nada do app real foi alterado. Este arquivo é só um desenho para você aprovar (ou pedir ajustes) antes de qualquer mudança no código.</div>
+<div class="faixa">PRÉVIA ESTÁTICA · Este arquivo é só um desenho. As 5 mudanças que você definiu já foram aplicadas no app real (veja o quadro abaixo); o restante (barra de 5 abas, sugestões A a E) continua só desenhado, sem alteração no código.</div>
 
 <div class="resumo">
   <b>Como ler esta prévia</b> &nbsp;
@@ -193,7 +193,7 @@ td.t{white-space:nowrap;font-weight:700}
   </ol>
   <h3><span class="tag tag-sug">SUGESTÃO</span>5 melhorias que eu proponho (seção 7, com o porquê de cada uma)</h3>
   <p style="margin:0">A · relato do cliente compacto · B · versão do app em um lugar só · C · ponto de "atualização disponível" na aba Ajustes · D · "Equipamento e local" em um lugar só · E · Taxa da tela para o fim de Aparência.</p>
-  <p class="nota" style="margin:8px 0 0"><b>Nada foi alterado no app real nesta rodada.</b> A única mudança real que existe é a da rodada anterior (título "Baixa pressão" + "?"), na branch do PR #56, ainda sem mesclar.</p>
+  <p class="nota" style="margin:8px 0 0"><b>Status no app real (branch do PR #56, ainda sem mesclar):</b> aplicados os itens 1 a 5. Diferença para o desenho: o app real ainda não tem a barra de 5 abas, então "Aparelhos" aparece hoje como o título do grupo dentro de Mais (o que antes se chamava "Manifold"), e "Atualizações e versões" está em Mais › App. Não foram aplicadas: barra de 5 abas, Estática dentro do Diagnóstico, contexto em uma linha e sugestões A a E.</p>
 </div>
 
 <h1>Layout proposto · app Refrigeração</h1>
@@ -665,7 +665,7 @@ Abaixo de cada tela proposta há uma nota curta sobre o que mudou.</p>
     <li><code>src/ui/mais/SobreApp.tsx</code> e <code>taxaTela.ts</code>: textos "Mais › ..." que ficariam desatualizados</li>
     <li>Testes de navegação: <code>tests/barra.test.ts</code>, <code>tests/mais-grupos.test.ts</code>; cuidado extra com o botão Voltar do Android (<code>historico.ts</code>, <code>saida.ts</code>)</li>
   </ul>
-  <p class="nota">Nenhum arquivo de <code>src/</code> foi alterado nesta rodada, e não há merge antes da sua aprovação.</p>
+  <p class="nota">Itens 1 a 5 já estão em <code>src/ui/</code> na branch do PR (veja o status acima); o resto só entra depois da sua aprovação, e não há merge antes dela.</p>
 </div>
 
 </div>

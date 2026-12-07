@@ -140,7 +140,21 @@ a mudança seria feita em `App.tsx`, `barra.ts`, `mais/Mais.tsx` e nos testes de
 
 ---
 
-# Rodada 4 · mudanças definidas × sugestões (só prévia e esquema; nada do app real foi alterado)
+# Status: itens 1 a 5 já aplicados no app real (branch do PR #56, sem merge)
+
+| Item | Onde ficou no app real |
+|---|---|
+| 1. Baixa pressão + "?" (linha de sucção) | Diagnóstico › card de baixa |
+| 2. Alta pressão + "?" (linha de líquido) | Diagnóstico › card de alta |
+| 3. "Ler do manifold digital" recolhido por padrão | Diagnóstico (card que abre ao tocar) |
+| 4. "Aparelhos" no lugar de "Manifold" | título do grupo em Mais (o app real ainda não tem a barra de 5 abas) |
+| 5. Atualizações + Histórico = um item | Mais › App › "Atualizações e versões" (uma tela) |
+
+Ainda só desenhado (sem alteração no código): barra de 5 abas, Estática dentro do Diagnóstico, contexto em uma linha e sugestões A a E.
+
+---
+
+# Rodada 4 · mudanças definidas × sugestões
 
 Legenda: **[DEFINIDO]** = você pediu. **[SUGESTÃO]** = proposta minha, só entra se você aprovar.
 **[BASE]** = estrutura da prévia anterior (barra de 5 abas, que você usou como referência).
