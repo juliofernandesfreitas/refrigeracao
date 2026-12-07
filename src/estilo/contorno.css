@@ -1,15 +1,20 @@
 /* Contorno nas cores da bandeira do Brasil (Mais › Tema › Contorno verde e amarelo).
    Linha de 2 px em degradê verde → amarelo → azul → branco (no tema claro termina no azul escuro,
    porque branco some no fundo claro). Feita com ::before + máscara para não mexer no fundo de cada caixa. */
-:root { --br-verde: #009C3B; --br-amarelo: #FFDF00; --br-azul: #2F6FE0; --br-fim: #002776; }
+:root { --pp-1: #FFB066; --pp-2: #FF9340; --pp-3: #F2711C; --br-verde: #009C3B; --br-amarelo: #FFDF00; --br-azul: #2F6FE0; --br-fim: #002776; }
 @media (prefers-color-scheme: dark) { :root:not([data-theme="light"]) { --br-fim: #FFFFFF; } }
 :root[data-theme="dark"] { --br-fim: #FFFFFF; }
 
-:root[data-contorno="bandeira"] :is(.cartao, .lado, .passos-numerados, .contexto-campo, .menu-cartao, .menu-grupo, .menu-atalho) { position: relative; }
-:root[data-contorno="bandeira"] :is(.cartao, .lado, .passos-numerados, .contexto-campo, .menu-cartao, .menu-grupo, .menu-atalho)::before {
+:root[data-contorno] :is(.cartao, .lado, .passos-numerados, .contexto-campo, .menu-cartao, .menu-grupo, .menu-atalho) { position: relative; }
+:root[data-contorno] :is(.cartao, .lado, .passos-numerados, .contexto-campo, .menu-cartao, .menu-grupo, .menu-atalho)::before {
   content: ''; position: absolute; inset: 0; z-index: 1; border-radius: inherit; padding: 2px; pointer-events: none;
   background: linear-gradient(135deg, var(--br-verde), var(--br-amarelo) 45%, var(--br-azul) 80%, var(--br-fim));
   -webkit-mask: linear-gradient(#000 0 0) content-box, linear-gradient(#000 0 0);
   -webkit-mask-composite: xor;
   mask: linear-gradient(#000 0 0) content-box exclude, linear-gradient(#000 0 0);
+}
+
+/* Laranja papaya: mesmo desenho, só troca o degradê. */
+:root[data-contorno="papaya"] :is(.cartao, .lado, .passos-numerados, .contexto-campo, .menu-cartao, .menu-grupo, .menu-atalho)::before {
+  background: linear-gradient(135deg, var(--pp-1), var(--pp-2) 50%, var(--pp-3));
 }

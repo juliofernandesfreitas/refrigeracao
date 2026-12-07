@@ -15,6 +15,14 @@ export interface Novidade {
 
 export const NOVIDADES: readonly Novidade[] = [
   {
+    id: '2026-12-07 12:00',
+    versao: '0.1.67',
+    titulo: 'Contorno em laranja papaya',
+    itens: [
+      'Em Ajustes › Aparência, o contorno das caixas agora tem 3 opções: Verde e amarelo (como antes), Laranja papaya e Nenhum.',
+    ],
+  },
+  {
     id: '2026-12-07 00:40',
     versao: '0.1.66',
     titulo: 'Novo layout: barra com 5 abas e fichas no topo',
