@@ -147,7 +147,7 @@ describe('comprovante no atendimento', () => {
   it('entra no atendimento salvo e no texto enviado', () => {
     const a: Atendimento = {
       id: 'x', criado: t0.toISOString(), atualizado: t0.toISOString(), local: 'Câmara 2', obs: '',
-      contexto: { fluido: 'R404A', perfil: 'camara_congelados', compressor: '', unidade: 'psig', altitude: '850' } as Atendimento['contexto'],
+      contexto: { fluido: 'R404A', perfil: 'camara_congelados', compressor: '', unidade: 'psig', altitude: '850' } as unknown as Atendimento['contexto'],
       leituras: {}, estatica: { pressao: '', temperatura: '' }, resumo: null, resumoEstatica: null, vacuo: s,
     };
     const [lido] = lerLista(JSON.stringify([a]));
@@ -160,5 +160,11 @@ describe('comprovante no atendimento', () => {
   it('atendimento antigo sem vácuo continua igual', () => {
     const [lido] = lerLista(JSON.stringify([{ id: 'y', contexto: { fluido: 'R410A', unidade: 'psig', altitude: '0' }, leituras: {} }]));
     expect(lido.vacuo).toBeUndefined();
+  });
+});
+
+describe('decaimento começado cedo', () => {
+  it('isolou acima do limite: pede mais vácuo, não fala em vazamento', () => {
+    expect(avaliarDecaimento(2400, 1400, 1000).resultado).toBe('cedo');
   });
 });

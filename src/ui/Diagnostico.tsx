@@ -16,6 +16,7 @@ import { COMO_MEDIR } from './comoMedir';
 import { ManifoldBluetooth, camposDoManifold, useManifoldAoVivo } from './ManifoldBluetooth';
 import { temBluetooth } from '../bluetooth/plugin';
 import { PainelManifold } from './PainelManifold';
+import { BarraInstrumentos } from './BarraInstrumentos';
 import { CartaoSintoma, FolhaSintoma } from './Sintomas';
 import { camposDoSintoma, falhasDoSintoma, sintoma as acharSintoma } from '../core/sintomas';
 
@@ -170,6 +171,7 @@ export function Diagnostico({ cfg, leituras: c, setLeituras: setC, arExterno, ao
             </button>
           )}
         </div>
+        {comBluetooth && <BarraInstrumentos />}
         {camposBt && (
           <p class="nota ajuda">Ao vivo: os campos abaixo se atualizam sozinhos a cada segundo.</p>
         )}

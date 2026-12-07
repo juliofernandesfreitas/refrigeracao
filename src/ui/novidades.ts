@@ -15,6 +15,29 @@ export interface Novidade {
 
 export const NOVIDADES: readonly Novidade[] = [
   {
+    id: '2026-12-06 22:40',
+    versao: '0.1.61',
+    titulo: 'Vácuo e estanqueidade com cronômetro',
+    itens: [
+      'Nova tela Vácuo e estanqueidade, em Mais › Manifold, no botão do fim do Diagnóstico e como atalho da barra (Mais › Aparência › Barra de atalhos).',
+      'Teste com nitrogênio: marque o início e o fim. A pressão vem do manifold ao vivo (lado de alta ou de baixa) e a temperatura da pinça, ou digite. O app desconta o que a pressão muda só pela temperatura e avisa em vermelho se caiu mais de 1 psi.',
+      'Vácuo: com o testo 552 ao vivo, o app marca a hora, desenha a curva e dá um bipe quando chega na meta de 500 mícrons. Continua anotando mesmo com a tela fechada.',
+      'Teste de decaimento: isole a bomba e o cronômetro conta 10 minutos. No fim diz se passou (até 1.000 mícrons), se parece umidade (subiu e parou) ou vazamento (continuou subindo). Meta, tempo, limite e tolerância mudam em Ajustes do teste.',
+      'Tudo entra no atendimento salvo e no texto do WhatsApp, com os horários, como comprovante do serviço. A vibração junto com o bipe precisa do APK novo.',
+    ],
+  },
+  {
+    id: '2026-12-06 22:20',
+    versao: '0.1.60',
+    titulo: 'Conexão mais firme com o manifold e o vacuômetro',
+    itens: [
+      'Se a conexão cair no meio do serviço, o app tenta voltar sozinho por até 1 minuto, sem perder o mínimo e o máximo. Só para se você tocar em Desconectar.',
+      'Ao abrir o app, ele já conecta sozinho no manifold e no vacuômetro que funcionaram antes neste celular. Se estiverem desligados, fica quieto, sem mensagem de erro.',
+      'Enquanto um instrumento estiver lendo ao vivo, a tela não apaga (com a tela apagada o Android pode derrubar o Bluetooth).',
+      'No Diagnóstico, no painel do manifold e no vacuômetro: uma luz para cada instrumento (verde ao vivo, amarela conectando, vermelha sem conexão) e o botão "Conectar instrumentos", que liga os dois.',
+    ],
+  },
+  {
     id: '2026-12-06 19:10',
     versao: '0.1.59',
     titulo: 'Vacuômetro testo 552 ao vivo pelo Bluetooth',

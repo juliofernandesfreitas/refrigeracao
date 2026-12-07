@@ -295,6 +295,7 @@ export const TEXTO_DECAIMENTO: Record<AvaliacaoDecaimento['resultado'], string> 
   umidade: 'não passou: a subida perdeu força, parece umidade. Faça mais vácuo e repita',
   vazamento: 'não passou: continuou subindo, parece vazamento. Procure o vazamento e repita',
   reprovado: 'não passou: subiu acima do limite. Repita com o vacuômetro ligado para ver a curva',
+  cedo: 'não passou: a bomba foi isolada antes de o vácuo ficar abaixo do limite. Faça mais vácuo e repita',
 };
 
 /** Linhas do comprovante (sem título) para o texto do atendimento. */

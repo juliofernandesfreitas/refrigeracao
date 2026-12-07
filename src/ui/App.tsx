@@ -31,6 +31,7 @@ import { EscolhaBarra, itensDaBarra } from './mais/EscolhaBarra';
 import { CapturaBluetooth } from './mais/CapturaBluetooth';
 import { PainelManifold } from './PainelManifold';
 import { VacuometroTesto, ouvirVacuometro } from './VacuometroTesto';
+import { BarraInstrumentos } from './BarraInstrumentos';
 import { VacuoEstanqueidade } from './VacuoEstanqueidade';
 import { SERVICO_VAZIO, ligarVacuometro, mudarServico, servicoAtual, servicoVazio, useServicoVacuo } from './vacuo';
 import { SimuladorExploradorAdiado } from './simulador/adiado';
@@ -294,7 +295,7 @@ export function App() {
         {aba === 'vet' && <AjudaVet />}
         {aba === 'faixas' && <Faixas cfg={cfg} set={set} />}
         {aba === 'agenda' && <Agenda agenda={agenda} setAgenda={setAgenda} />}
-        {aba === 'vacuo' && <VacuoEstanqueidade cfg={cfg} abrirPainel={() => abrirNoMais('painel')} abrirVacuometro={() => abrirNoMais('vacuometro')} topo={aviso} fim={cartaoSalvar} />}
+        {aba === 'vacuo' && <VacuoEstanqueidade cfg={cfg} topo={aviso} fim={cartaoSalvar} />}
         {aba === 'mais' && !naSub && (
           <Mais tema={tema} novidadeNova={novidadeNova} abrir={abrirSub}
             qtdAtendimentos={atendimentos.length}
@@ -311,9 +312,10 @@ export function App() {
         {naSub && sub === 'vet' && <AjudaVet />}
         {naSub && sub === 'vinhos' && <Vinhos cfg={cfg} set={set} />}
         {naSub && sub === 'barra' && <EscolhaBarra barra={barra} setBarra={setBarra} />}
+        {naSub && (sub === 'painel' || sub === 'vacuometro') && <BarraInstrumentos />}
         {naSub && sub === 'painel' && <PainelManifold cfg={cfg} comConectar />}
         {naSub && sub === 'vacuometro' && <VacuometroTesto />}
-        {naSub && sub === 'vacuo' && <VacuoEstanqueidade cfg={cfg} abrirPainel={() => abrirSub('painel')} abrirVacuometro={() => abrirSub('vacuometro')} topo={aviso} fim={cartaoSalvar} />}
+        {naSub && sub === 'vacuo' && <VacuoEstanqueidade cfg={cfg} topo={aviso} fim={cartaoSalvar} />}
         {naSub && sub === 'bluetooth' && <CapturaBluetooth />}
         {naSub && sub === 'simulador' && <SimuladorExploradorAdiado cfg={cfg} leituras={leituras} />}
         {naSub && sub === 'agenda' && <Agenda agenda={agenda} setAgenda={setAgenda} />}

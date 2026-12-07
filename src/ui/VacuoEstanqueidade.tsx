@@ -13,6 +13,7 @@ import { Icone } from './comp/Icone';
 import { Expansivel } from './comp/Expansivel';
 import { useManifoldAoVivo } from './ManifoldBluetooth';
 import { useVacuometro } from './VacuometroTesto';
+import { BarraInstrumentos } from './BarraInstrumentos';
 import {
   CASAS_PRESSAO, SERVICO_VAZIO, TEXTO_DECAIMENTO, avisar, cancelarDecaimento, hora, iniciarVacuo, isolarBomba, marcarN2Fim, marcarN2Inicio,
   microns, mudarServico, refazerN2, refazerVacuo, registrarMicrons, resultadoDecaimento, resultadoN2, servicoVazio, terminarDecaimento,
@@ -21,9 +22,6 @@ import {
 
 interface Props {
   cfg: Config;
-  /** Abre a tela do painel do manifold ou do vacuômetro (para conectar). */
-  abrirPainel: () => void;
-  abrirVacuometro: () => void;
   topo?: ComponentChildren;
   fim?: ComponentChildren;
 }
@@ -84,7 +82,7 @@ function Grafico({ pontos, linha, rotulo }: { pontos: readonly PontoVacuo[]; lin
 
 /* ---------- Nitrogênio ---------- */
 
-function CartaoN2({ cfg, s, ajustes, abrirPainel }: { cfg: Config; s: ServicoVacuo; ajustes: AjustesVacuo; abrirPainel: () => void }) {
+function CartaoN2({ cfg, s, ajustes }: { cfg: Config; s: ServicoVacuo; ajustes: AjustesVacuo }) {
   const bt = useManifoldAoVivo();
   const [lado, setLado] = useState<'alta' | 'baixa'>('alta');
   const [pTxt, setPTxt] = useState('');
@@ -124,7 +122,7 @@ function CartaoN2({ cfg, s, ajustes, abrirPainel }: { cfg: Config; s: ServicoVac
               ? 'Deixe o nitrogênio parado o tempo do teste. No fim, marque de novo: o app desconta o que a pressão muda só pela temperatura.'
               : 'Pressurize com nitrogênio, feche o cilindro e marque o início. A temperatura pode ser a da pinça no tubo ou a do ambiente.'}
           </p>
-          {l ? (
+          {l && (
             <div class="vq-vivo">
               <p class="bt-ao-vivo" role="status"><span class="bt-ponto" aria-hidden="true" />Manifold ao vivo</p>
               <div class="chips" role="group" aria-label="Lado do manifold">
@@ -132,8 +130,6 @@ function CartaoN2({ cfg, s, ajustes, abrirPainel }: { cfg: Config; s: ServicoVac
                 <button type="button" class={`chip ${lado === 'baixa' ? 'ativo' : ''}`} aria-pressed={lado === 'baixa'} onClick={() => setLado('baixa')}>Lado de baixa</button>
               </div>
             </div>
-          ) : (
-            <button type="button" class="botao botao-texto vq-conectar" onClick={abrirPainel}><Icone nome="bluetooth" tamanho={18} />Ler do manifold ao vivo</button>
           )}
           <div class="lado-campos">
             <CampoNumero rotulo="Pressão" unidade={uni} valor={pTxt} onValor={setPTxt} negativo={false} sequencia={false}
@@ -179,7 +175,7 @@ function CartaoN2({ cfg, s, ajustes, abrirPainel }: { cfg: Config; s: ServicoVac
 
 /* ---------- Vácuo ---------- */
 
-function CartaoVacuo({ s, ajustes, abrirVacuometro }: { s: ServicoVacuo; ajustes: AjustesVacuo; abrirVacuometro: () => void }) {
+function CartaoVacuo({ s, ajustes }: { s: ServicoVacuo; ajustes: AjustesVacuo }) {
   const v = useVacuometro();
   const [mTxt, setMTxt] = useState('');
   const d = s.decaimento;
@@ -211,7 +207,6 @@ function CartaoVacuo({ s, ajustes, abrirVacuometro }: { s: ServicoVacuo; ajustes
         </div>
       ) : (
         <>
-          <button type="button" class="botao botao-texto vq-conectar" onClick={abrirVacuometro}><Icone nome="bluetooth" tamanho={18} />Ler do testo 552 ao vivo</button>
           {(s.vacuoInicio || !d) && (
             <div class="vq-manual">
               <CampoNumero rotulo="Mícrons agora" unidade="µ" valor={mTxt} onValor={setMTxt} negativo={false} sequencia={false} formato="linha" />
@@ -254,6 +249,7 @@ function CartaoVacuo({ s, ajustes, abrirVacuometro }: { s: ServicoVacuo; ajustes
             <button type="button" class="botao botao-secundario" onClick={() => mudarServico(refazerVacuo)}>Recomeçar</button>
           </div>
           {atual === null && <p class="nota ajuda">Para isolar a bomba, o app precisa da leitura de agora: conecte o testo 552 ou digite os mícrons.</p>}
+          {atual !== null && atual > ajustes.limite && <p class="nota">Ainda acima do limite do decaimento ({microns(ajustes.limite)}): o teste não vai passar. Continue o vácuo.</p>}
         </>
       )}
 
@@ -264,7 +260,13 @@ function CartaoVacuo({ s, ajustes, abrirVacuometro }: { s: ServicoVacuo; ajustes
             <span><small>Bomba isolada com</small>{microns(d.microns0)}</span>
             <span><small>Limite</small>{microns(d.limite)}</span>
           </div>
-          {atual !== null && <p class="nota" role="status">Subiu {Math.round(atual - d.microns0).toLocaleString('pt-BR')} µ até agora.</p>}
+          {atual !== null && (
+            <p class="nota" role="status">
+              {atual >= d.microns0
+                ? `Subiu ${Math.round(atual - d.microns0).toLocaleString('pt-BR')} µ até agora.`
+                : `Desceu ${Math.round(d.microns0 - atual).toLocaleString('pt-BR')} µ: a bomba ainda está puxando? Feche o registro dela.`}
+            </p>
+          )}
           <Grafico pontos={d.pontos} linha={d.limite} rotulo="Decaimento" />
           <div class="dados-acoes">
             <button type="button" class={`botao ${acabouTempo ? 'botao-principal' : 'botao-secundario'}`} disabled={atual === null}
@@ -281,7 +283,7 @@ function CartaoVacuo({ s, ajustes, abrirVacuometro }: { s: ServicoVacuo; ajustes
         <>
           {rd.resultado === 'passou'
             ? <Veredito tipo="ok" titulo="Decaimento: passou">De {microns(d.microns0)} para {microns(d.micronsFim)} em {d.minutos} min, abaixo do limite de {microns(d.limite)}.</Veredito>
-            : <Veredito tipo={rd.resultado === 'umidade' ? 'atencao' : 'critico'} titulo="Decaimento: não passou">
+            : <Veredito tipo={rd.resultado === 'umidade' || rd.resultado === 'cedo' ? 'atencao' : 'critico'} titulo="Decaimento: não passou">
                 De {microns(d.microns0)} para {microns(d.micronsFim)}, acima de {microns(d.limite)}: {TEXTO_DECAIMENTO[rd.resultado].replace('não passou: ', '')}.
               </Veredito>}
           <Grafico pontos={d.pontos} linha={d.limite} rotulo="Decaimento" />
@@ -305,7 +307,7 @@ function CampoAjuste({ rotulo, unidade, valor, aoMudar }: { rotulo: string; unid
   );
 }
 
-export function VacuoEstanqueidade({ cfg, abrirPainel, abrirVacuometro, topo, fim }: Props) {
+export function VacuoEstanqueidade({ cfg, topo, fim }: Props) {
   const s = useServicoVacuo();
   const [ajustes, setAjustes] = useAjustesVacuo();
   const [confirmar, setConfirmar] = useState(false);
@@ -313,8 +315,9 @@ export function VacuoEstanqueidade({ cfg, abrirPainel, abrirVacuometro, topo, fi
     <>
       {topo}
       <p class="introducao">Comprovante do serviço: estanqueidade com nitrogênio, vácuo em mícrons e teste de decaimento. Entra no atendimento quando você salvar.</p>
-      <CartaoN2 cfg={cfg} s={s} ajustes={ajustes} abrirPainel={abrirPainel} />
-      <CartaoVacuo s={s} ajustes={ajustes} abrirVacuometro={abrirVacuometro} />
+      <BarraInstrumentos />
+      <CartaoN2 cfg={cfg} s={s} ajustes={ajustes} />
+      <CartaoVacuo s={s} ajustes={ajustes} />
       <Expansivel classe="cartao" titulo="Ajustes do teste" resumo={`${ajustes.meta} µ · ${ajustes.minutos} min · ${ajustes.limite} µ`}>
         <CampoAjuste rotulo="Meta de vácuo" unidade="µ" valor={ajustes.meta} aoMudar={(meta) => setAjustes({ meta })} />
         <CampoAjuste rotulo="Tempo do decaimento" unidade="min" valor={ajustes.minutos} aoMudar={(minutos) => setAjustes({ minutos })} />

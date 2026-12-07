@@ -8,6 +8,7 @@ import { UNIDADES } from '../core/unidades';
 import type { Config } from './config';
 import { Folha } from './comp/Folha';
 import { Icone } from './comp/Icone';
+import { telaAcesa } from './telaAcesa';
 
 /** Endereço do último manifold que conectou. */
 const CHAVE_MANIFOLD = 'refrigeracao.manifold.v1';
@@ -20,7 +21,9 @@ let extremos: Extremos = SEM_EXTREMOS;
 let ultimaLeitura: number | null = null;
 let estadoAnterior: SituacaoAoVivo['estado'] = 'parado';
 function aoMudar(s: SituacaoAoVivo) {
-  if ((estadoAnterior === 'parado' || estadoAnterior === 'erro') && s.estado !== 'parado' && s.estado !== 'erro') extremos = SEM_EXTREMOS;
+  // Mínimo e máximo zeram numa conexão nova, não quando o app reconecta sozinho.
+  if ((estadoAnterior === 'parado' || estadoAnterior === 'erro') && s.estado !== 'parado' && s.estado !== 'erro' && !s.reconectando) extremos = SEM_EXTREMOS;
+  telaAcesa('manifold', s.estado === 'lendo' || s.reconectando);
   estadoAnterior = s.estado;
   if (s.estado === 'lendo' && s.leitura && s.quando !== ultimaLeitura) {
     ultimaLeitura = s.quando;
@@ -38,8 +41,32 @@ function manifold(): ManifoldAoVivo {
   return conexao;
 }
 
+/** O técnico desconectou nesta sessão do app: não conecta mais sozinho ao abrir as telas. */
+let desconectouAMao = false;
+let jaTentouAoAbrir = false;
+
 /** Liga a conexão com o manifold (de qualquer tela). */
-export function conectarManifold(): void { void manifold().conectar(); }
+export function conectarManifold(): Promise<void> { desconectouAMao = false; return manifold().conectar(); }
+
+/** Desliga a conexão a pedido do técnico. */
+export function desconectarManifold(): Promise<void> { desconectouAMao = true; return manifold().desconectar(); }
+
+/** Já conectou alguma vez neste celular (sabe o endereço). */
+export function manifoldConhecido(): boolean { try { return !!localStorage.getItem(CHAVE_MANIFOLD); } catch { return false; } }
+
+/**
+ * Ao abrir o Diagnóstico ou o painel: conecta sozinho no manifold que já funcionou antes, uma vez por uso do app.
+ * Se não achar (manifold desligado), volta quieto para Desconectado, sem mensagem de erro.
+ */
+export function conectarManifoldAoAbrir(): Promise<void> {
+  const m = manifold();
+  if (jaTentouAoAbrir || desconectouAMao || !manifoldConhecido() || m.situacao().estado !== 'parado') return Promise.resolve();
+  jaTentouAoAbrir = true;
+  return m.conectar().then(() => {
+    const s = m.situacao();
+    if (s.estado === 'erro' && !s.reconectando && !desconectouAMao) void m.desconectar();
+  });
+}
 
 /** Mínimo e máximo das pressões (psi) desde que conectou. */
 export function extremosDoManifold(): Extremos { return extremos; }
@@ -93,7 +120,7 @@ export function ManifoldBluetooth({ cfg, aberta, aoFechar, aoTrocarFluido }: Pro
 
   // Abrir a folha já conecta.
   useEffect(() => {
-    if (aberta && (s.estado === 'parado')) void m.conectar();
+    if (aberta && (s.estado === 'parado')) void conectarManifold();
   }, [aberta]);
 
   const l = s.leitura;
@@ -145,8 +172,8 @@ export function ManifoldBluetooth({ cfg, aberta, aoFechar, aoTrocarFluido }: Pro
 
         <div class="foto-acoes">
           {s.estado === 'parado' || s.estado === 'erro'
-            ? <button type="button" class="botao botao-secundario" onClick={() => void m.conectar()}><Icone nome="bluetooth" />Conectar</button>
-            : <button type="button" class="botao botao-secundario" onClick={() => void m.desconectar()}>Desconectar</button>}
+            ? <button type="button" class="botao botao-secundario" onClick={() => void conectarManifold()}><Icone nome="bluetooth" />Conectar</button>
+            : <button type="button" class="botao botao-secundario" onClick={() => void desconectarManifold()}>Desconectar</button>}
           <button type="button" class="botao botao-principal" onClick={aoFechar}>{l ? 'Ver o Diagnóstico' : 'Fechar'}</button>
         </div>
         <p class="nota ajuda">Enquanto estiver conectado, as leituras entram sozinhas no Diagnóstico e se atualizam a cada segundo. Feche o app AI Tools antes: o manifold só conversa com um aplicativo por vez.</p>

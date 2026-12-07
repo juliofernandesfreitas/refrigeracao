@@ -75,7 +75,7 @@ export function avaliarN2(inicio: MarcaN2, fim: MarcaN2, unidade: UnidadePressao
 /** Ponto da curva de vácuo: segundos desde o começo e mícrons. */
 export type PontoVacuo = [number, number];
 
-export type ResultadoDecaimento = 'passou' | 'umidade' | 'vazamento' | 'reprovado';
+export type ResultadoDecaimento = 'passou' | 'umidade' | 'vazamento' | 'reprovado' | 'cedo';
 
 export interface AvaliacaoDecaimento {
   resultado: ResultadoDecaimento;
@@ -109,6 +109,8 @@ export function avaliarDecaimento(inicio: number, fim: number, limite: number, p
     ritmoFim = ritmo(pontos.filter((p) => p[0] - t0 >= 2 * terco));
   }
   if (fim <= limite) return { resultado: 'passou', subida, ritmoInicio, ritmoFim };
+  // Isolou a bomba já acima do limite: não dá para julgar a subida.
+  if (inicio > limite) return { resultado: 'cedo', subida, ritmoInicio, ritmoFim };
   if (ritmoInicio === null || ritmoFim === null) return { resultado: 'reprovado', subida, ritmoInicio, ritmoFim };
   // Chegou ao fundo da escala: o sistema está aberto.
   if (fim >= FUNDO_VACUOMETRO) return { resultado: 'vazamento', subida, ritmoInicio, ritmoFim };

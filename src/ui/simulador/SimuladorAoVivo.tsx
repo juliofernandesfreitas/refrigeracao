@@ -29,7 +29,7 @@ export function SimuladorAoVivo({ cfg, leituras }: { cfg: Config; leituras: Camp
   const circuito = useMemo(() => (r ? circuitoDoDiagnostico(perfil, r.l, cfg.compressor) : null),
     [chave, perfil.id, perfil.expansao, perfil.comReservatorio, cfg.compressor]);
   const fluidoManifold = bt.leitura ? idDoFluido(bt.leitura.fluido) : null;
-  const ocupado = bt.estado === 'procurando' || bt.estado === 'conectando' || bt.estado === 'iniciando';
+  const ocupado = bt.reconectando || bt.estado === 'procurando' || bt.estado === 'conectando' || bt.estado === 'iniciando';
   const faltam = OBRIGATORIOS.filter((o) => !(campos[o.k] ?? '').trim()).map((o) => NOME_CAMPO[o.k] ?? o.k);
 
   if (!temBluetooth()) {
