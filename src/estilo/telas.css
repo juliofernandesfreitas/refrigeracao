@@ -379,3 +379,30 @@ details.captura summary { cursor: pointer; min-height: var(--toque); display: fl
 .luz-vermelha .instr-luz { background: #d93838; }
 .instr-conectar { margin-left: auto; }
 @media (prefers-reduced-motion: reduce) { .instr-luz { animation: none !important; } }
+
+/* ---------- Consulta › Compressores: busca, filtros e ficha técnica ---------- */
+.comp-busca { display: flex; flex-direction: column; gap: var(--e3); }
+.comp-filtro { display: flex; flex-direction: column; gap: 6px; }
+.comp-legenda { margin: 0; }
+.comp-contagem { display: flex; align-items: center; justify-content: space-between; margin: 0; padding: 0 4px; font-size: var(--fs-rotulo); font-weight: var(--fw-forte); color: var(--cor-tinta); }
+.comp-cartao { display: flex; flex-direction: column; gap: var(--e3); }
+.comp-topo { display: flex; align-items: flex-start; justify-content: space-between; gap: var(--e3); }
+.comp-nome { min-width: 0; display: flex; flex-direction: column; }
+.comp-fabricante { font-size: var(--fs-legenda); font-weight: var(--fw-forte); color: var(--cor-tinta-suave); }
+.comp-modelo { margin: 0; font-size: 24px; font-weight: var(--fw-display); color: var(--cor-tinta); overflow-wrap: anywhere; }
+.comp-faixas { display: flex; flex-wrap: wrap; gap: 6px; justify-content: flex-end; flex: none; }
+.comp-faixa {
+  min-width: 48px; padding: 6px 10px; border-radius: 10px; text-align: center; font-size: var(--fs-rotulo); font-weight: var(--fw-display);
+  background: var(--cor-tinta); color: var(--cor-sobre-tinta);
+}
+.comp-dados { display: grid; grid-template-columns: 1fr 1fr; gap: 1px; margin: 0; background: var(--cor-divisoria); border-radius: 14px; overflow: hidden; }
+.comp-dado { margin: 0; padding: 10px 12px; background: var(--cor-superficie); display: flex; flex-direction: column; gap: 2px; min-width: 0; }
+.comp-dado dt { font-size: var(--fs-legenda); font-weight: var(--fw-forte); color: var(--cor-tinta-suave); }
+.comp-dado dd { margin: 0; font-size: var(--fs-corpo); font-weight: var(--fw-medio); color: var(--cor-tinta); overflow-wrap: anywhere; }
+.comp-dado.destaque dd { font-size: var(--fs-numero); font-weight: var(--fw-display); }
+.comp-obs, .comp-tipico { margin: 0; }
+.comp-tipico { color: var(--cor-atencao); }
+.comp-copiar { width: 100%; min-height: var(--toque-grande); }
+.comp-vazio { padding: 0 4px; }
+.comp-aviso-copia { position: sticky; bottom: 8px; min-height: 0; text-align: center; font-weight: var(--fw-forte); color: var(--cor-ok-forte); }
+@media (max-width: 340px) { .comp-dados { grid-template-columns: 1fr; } }
