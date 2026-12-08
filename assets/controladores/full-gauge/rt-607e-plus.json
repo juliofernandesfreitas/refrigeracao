@@ -1,0 +1,358 @@
+{
+  "$schema": "../controlador.schema.json",
+  "id": "fullgauge_rt607e_plus",
+  "marca": "Full Gauge",
+  "modelo": "RT-607E Plus",
+  "resumo": "Termostato digital com agenda de eventos: até oito eventos por dia, com início e fim programáveis, para degelo, aquecedor de água, forno e outros processos por horário.",
+  "alimentacao": "RT-607E Plus: 115 ou 230 Vac ±10%, 50/60 Hz. RT-607EL Plus: 12 ou 24 Vac/dc.",
+  "sensores": [
+    "S1: ambiente (terminais 1 e 2, sem polaridade)"
+  ],
+  "acesso": "Toque curto em ; (menu facilitado) até [Code], digite 123 para liberar; depois [Func] para os parâmetros e [ProG] para a agenda de eventos. Também se entra apertando < e > juntas. Segure SET para o setpoint.",
+  "conferencia": {
+    "status": "conferido",
+    "fonte": "Manual oficial Full Gauge RT-607e plus (espanhol), tabela de parâmetros e esquema de ligação.",
+    "versaoManual": "RT-607e plus Ver.02 (RT607EPLV02-01T-15592)",
+    "observacao": "Os horários dos eventos se programam no menu [ProG] do aparelho; as funções aqui são as de configuração (f01 a f18). Confira os bornes com a etiqueta."
+  },
+  "parametros": [
+    {
+      "codigo": "SP",
+      "nome": "Setpoint do termostato",
+      "descricao": "Temperatura de controle da saída THERM, ajustada pela tecla SET. O manual não traz setpoint de fábrica: o valor mostrado é só o mínimo permitido de fábrica (f03).",
+      "categoria": "temperatura",
+      "unidade": "°C",
+      "min": -50,
+      "max": 200,
+      "padrao": -50,
+      "passo": 0.1
+    },
+    {
+      "codigo": "f01",
+      "nome": "Diferencial de controle (histerese)",
+      "descricao": "Diferença de temperatura entre ligar e desligar a saída do termostato (THERM).",
+      "categoria": "temperatura",
+      "unidade": "°C",
+      "min": 0.1,
+      "max": 20,
+      "padrao": 1,
+      "passo": 0.1
+    },
+    {
+      "codigo": "f02",
+      "nome": "Deslocamento da indicação (offset) do sensor",
+      "descricao": "Compensa desvio de leitura do sensor. O valor mínimo (−5,1) desabilita o sensor e o aparelho vira só um programador horário.",
+      "categoria": "calibracao",
+      "unidade": "°C",
+      "min": -5.1,
+      "max": 5,
+      "padrao": 0,
+      "passo": 0.1
+    },
+    {
+      "codigo": "f03",
+      "nome": "Setpoint mínimo permitido ao usuário",
+      "descricao": "Trava inferior do setpoint, para não ajustar uma temperatura baixa demais por engano.",
+      "categoria": "temperatura",
+      "unidade": "°C",
+      "min": -50,
+      "max": 200,
+      "padrao": -50,
+      "passo": 0.1
+    },
+    {
+      "codigo": "f04",
+      "nome": "Setpoint máximo permitido ao usuário",
+      "descricao": "Trava superior do setpoint.",
+      "categoria": "temperatura",
+      "unidade": "°C",
+      "min": -50,
+      "max": 200,
+      "padrao": 105,
+      "passo": 0.1
+    },
+    {
+      "codigo": "f05",
+      "nome": "Modo de operação",
+      "descricao": "Define se a saída THERM refrigera ou aquece. O padrão de fábrica do manual é aquecimento.",
+      "categoria": "temperatura",
+      "unidade": "código",
+      "min": 0,
+      "max": 1,
+      "padrao": 1,
+      "opcoes": [
+        {
+          "valor": 0,
+          "visor": "0",
+          "rotulo": "Refrigeração"
+        },
+        {
+          "valor": 1,
+          "visor": "1",
+          "rotulo": "Aquecimento"
+        }
+      ]
+    },
+    {
+      "codigo": "f06",
+      "nome": "Tempo mínimo da saída do termostato desligada",
+      "descricao": "Depois de desligar, a saída THERM não religa antes desse tempo. Protege o compressor. 0 desliga.",
+      "categoria": "compressor",
+      "unidade": "s",
+      "min": 0,
+      "max": 999,
+      "padrao": 0
+    },
+    {
+      "codigo": "f07",
+      "nome": "Vincular o termostato à agenda de eventos",
+      "descricao": "Com sim, o termostato só controla dentro dos horários da agenda de eventos.",
+      "categoria": "sistema",
+      "unidade": "código",
+      "min": 0,
+      "max": 1,
+      "padrao": 0,
+      "opcoes": [
+        {
+          "valor": 0,
+          "visor": "no",
+          "rotulo": "Não"
+        },
+        {
+          "valor": 1,
+          "visor": "yes",
+          "rotulo": "Sim"
+        }
+      ]
+    },
+    {
+      "codigo": "f08",
+      "nome": "Tempo de acionamento manual da saída de eventos",
+      "descricao": "Quanto tempo a saída EVENT fica ligada quando acionada à mão. 0 desliga.",
+      "categoria": "sistema",
+      "unidade": "min",
+      "min": 0,
+      "max": 999,
+      "padrao": 0
+    },
+    {
+      "codigo": "f09",
+      "nome": "Visualização preferencial no visor",
+      "descricao": "Escolhe o que o visor mostra normalmente.",
+      "categoria": "sistema",
+      "unidade": "código",
+      "min": 0,
+      "max": 2,
+      "padrao": 0,
+      "opcoes": [
+        {
+          "valor": 0,
+          "visor": "Temp",
+          "rotulo": "Temperatura (se o sensor estiver habilitado)"
+        },
+        {
+          "valor": 1,
+          "visor": "Hour",
+          "rotulo": "Hora"
+        },
+        {
+          "valor": 2,
+          "visor": "All",
+          "rotulo": "Alterna entre temperatura e hora"
+        }
+      ]
+    },
+    {
+      "codigo": "f10",
+      "nome": "Recirculação: tempo de varredura (scan)",
+      "descricao": "Só em aquecimento (f05 = 1): tempo em que a circulação de água fica ligada para igualar a temperatura da água no barrilete. 0 desliga.",
+      "categoria": "sistema",
+      "unidade": "min",
+      "min": 0,
+      "max": 999,
+      "padrao": 0
+    },
+    {
+      "codigo": "f11",
+      "nome": "Intervalo entre varreduras (scans)",
+      "descricao": "Só em aquecimento (f05 = 1): intervalo entre uma varredura de temperatura e a próxima. Se o termostato ligar, o ciclo recomeça. 0 desliga.",
+      "categoria": "sistema",
+      "unidade": "min",
+      "min": 0,
+      "max": 999,
+      "padrao": 0
+    },
+    {
+      "codigo": "f12",
+      "nome": "Tempo máximo da saída do termostato ligada sem atingir o setpoint",
+      "descricao": "Só em aquecimento (f05 = 1): se a saída ficar ligada esse tempo sem chegar no setpoint, dispara o alarme visual. 0 desliga.",
+      "categoria": "alarme",
+      "unidade": "min",
+      "min": 0,
+      "max": 999,
+      "padrao": 0
+    },
+    {
+      "codigo": "f13",
+      "nome": "Tempo da saída do termostato desligada em alarme",
+      "descricao": "Só em aquecimento (f05 = 1): tempo da saída desligada enquanto estiver em alarme por não atingir o setpoint; depois ele confere de novo pelo tempo de f12.",
+      "categoria": "alarme",
+      "unidade": "min",
+      "min": 1,
+      "max": 999,
+      "padrao": 1
+    },
+    {
+      "codigo": "f14",
+      "nome": "Filtro digital do sensor",
+      "descricao": "Simula mais massa térmica no sensor: quanto maior, mais devagar a leitura responde. 0 desliga.",
+      "categoria": "calibracao",
+      "unidade": "código",
+      "min": 0,
+      "max": 9,
+      "padrao": 0
+    },
+    {
+      "codigo": "f15",
+      "nome": "Modo de bloqueio de funções",
+      "descricao": "Protege contra alterações indevidas. Com 1, o setpoint continua liberado.",
+      "categoria": "sistema",
+      "unidade": "código",
+      "min": 0,
+      "max": 2,
+      "padrao": 0
+    },
+    {
+      "codigo": "f16",
+      "nome": "Tempo para o bloqueio de funções",
+      "descricao": "Quanto tempo segurar a tecla para bloquear as funções.",
+      "categoria": "sistema",
+      "unidade": "s",
+      "min": 15,
+      "max": 60,
+      "padrao": 15
+    },
+    {
+      "codigo": "f17",
+      "nome": "Desligamento das funções de controle",
+      "descricao": "Permite desligar o controle e deixar o aparelho só como indicador.",
+      "categoria": "sistema",
+      "unidade": "código",
+      "min": 0,
+      "max": 4,
+      "padrao": 0
+    },
+    {
+      "codigo": "f18",
+      "nome": "Endereço na rede RS-485",
+      "descricao": "Endereço do aparelho na rede do Sitrad. Cada controlador da rede deve ter um endereço diferente.",
+      "categoria": "sistema",
+      "unidade": "código",
+      "min": 1,
+      "max": 247,
+      "padrao": 1
+    }
+  ],
+  "ligacao": {
+    "bornes": [
+      {
+        "numero": 1,
+        "funcao": "sensor_s1",
+        "rotulo": "Sensor S1",
+        "detalhe": "Sem polaridade"
+      },
+      {
+        "numero": 2,
+        "funcao": "sensor_s1",
+        "rotulo": "Sensor S1",
+        "detalhe": "Sem polaridade"
+      },
+      {
+        "numero": 5,
+        "funcao": "serial",
+        "rotulo": "Sitrad A (RS-485)"
+      },
+      {
+        "numero": 6,
+        "funcao": "serial",
+        "rotulo": "Sitrad B (RS-485)"
+      },
+      {
+        "numero": 9,
+        "funcao": "alimentacao",
+        "rotulo": "Alimentação (um dos fios)",
+        "detalhe": "Vale para qualquer tensão; o outro fio vai no 10 (115 Vac) ou no 11 (230 Vac)"
+      },
+      {
+        "numero": 10,
+        "funcao": "alimentacao",
+        "rotulo": "Alimentação 115 Vac",
+        "detalhe": "Para 115 Vac e 12 Vac/dc use 9 e 10"
+      },
+      {
+        "numero": 11,
+        "funcao": "alimentacao",
+        "rotulo": "Alimentação 230 Vac",
+        "detalhe": "Para 230 Vac e 24 Vac/dc use 9 e 11"
+      },
+      {
+        "numero": 12,
+        "funcao": "comum",
+        "rotulo": "Comum da saída EVENT"
+      },
+      {
+        "numero": 13,
+        "funcao": "rele_aux",
+        "rotulo": "Saída EVENT (NF)"
+      },
+      {
+        "numero": 14,
+        "funcao": "rele_aux",
+        "rotulo": "Saída EVENT (NA)",
+        "detalhe": "Aciona a carga da agenda de eventos"
+      },
+      {
+        "numero": 15,
+        "funcao": "rele_compressor",
+        "rotulo": "Saída THERM (NA)",
+        "detalhe": "Aciona a carga controlada pelo termostato"
+      },
+      {
+        "numero": 16,
+        "funcao": "comum",
+        "rotulo": "Comum da saída THERM"
+      }
+    ],
+    "reles": [
+      {
+        "funcao": "rele_compressor",
+        "bornes": [
+          16,
+          15
+        ],
+        "correnteMax_A": 16,
+        "tensaoMax_V": 250,
+        "potenciaMax": "2 HP",
+        "contato": "NA"
+      },
+      {
+        "funcao": "rele_aux",
+        "bornes": [
+          12,
+          14
+        ],
+        "correnteMax_A": 10,
+        "tensaoMax_V": 240,
+        "potenciaMax": "1/4 HP",
+        "contato": "reversível"
+      }
+    ],
+    "avisos": [
+      "Confira os números dos bornes no desenho do manual e na etiqueta do aparelho antes de ligar.",
+      "A saída THERM (termostato) aguenta 16 A (12 A em motor) e 2 HP; a saída EVENT (agenda), só 10 A e 1/4 HP. Carga maior: use contatora.",
+      "Desligue o disjuntor antes de mexer na ligação e confira a tensão da etiqueta.",
+      "O intervalo mínimo entre eventos da agenda é de 10 minutos.",
+      "Passe o cabo do sensor longe dos cabos de força, e não no mesmo eletroduto."
+    ]
+  }
+}
