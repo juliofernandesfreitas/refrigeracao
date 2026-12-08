@@ -15,6 +15,17 @@ export interface Novidade {
 
 export const NOVIDADES: readonly Novidade[] = [
   {
+    id: '2026-12-08 21:00',
+    versao: '0.1.106',
+    titulo: 'Mostrador "Refrigeração" para o relógio',
+    itens: [
+      'Mostrador novo para o Galaxy Watch: pressão de baixa e de alta grandes, SA e SR no meio, vácuo em mícron embaixo e a hora pequena no topo. Tocar num número abre o app do relógio.',
+      'Instala pelo celular: Aparelhos › Relógio › Depuração sem fio › Instalar o mostrador pelo Wi-Fi. Depois, no relógio, toque e segure o mostrador, passe até o fim, toque em Adicionar e escolha Refrigeração.',
+      'O app do relógio agora oferece as leituras como complicações (baixa, alta, SA, SR e vácuo): dá para pôr em outros mostradores que aceitam complicações, como os da Samsung.',
+      'Os números mudam sozinhos enquanto o celular manda as leituras. Sem leitura, aparece "--".',
+    ],
+  },
+  {
     id: '2026-12-08 20:50',
     versao: '0.1.105',
     titulo: 'Fotos reais nos controladores Full Gauge',

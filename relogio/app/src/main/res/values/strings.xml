@@ -1,4 +1,9 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
     <string name="app_name">Refrigeração</string>
+    <string name="comp_baixa">Pressão de baixa</string>
+    <string name="comp_alta">Pressão de alta</string>
+    <string name="comp_sa">Superaquecimento (SA)</string>
+    <string name="comp_sr">Subresfriamento (SR)</string>
+    <string name="comp_vacuo">Vácuo (mícron)</string>
 </resources>

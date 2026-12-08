@@ -52,3 +52,18 @@ Alertas, Sistema, Tile e Mostrador.
 (10 temas × 11 páginas) em 44 mm (`app/build/capturas/`), em 40 mm (`app/build/capturas-40mm/`) e em 44 mm com
 o texto Máximo (`app/build/capturas-maximo/`). As fotos
 são do Robolectric no computador; não substituem o teste no relógio.
+
+## Mostrador e complicações
+
+- `app/.../complicacoes/`: o app oferece cinco complicações (Pressão de baixa, Pressão de alta,
+  Superaquecimento, Subresfriamento, Vácuo), tipos SHORT_TEXT e LONG_TEXT. Quando o celular manda
+  número novo, `Complicacoes.avisar` pede ao mostrador para redesenhar só o que mudou, no máximo a
+  cada 3 s. A cada 5 min o sistema pergunta de novo (vira "--" se o celular parou de mandar).
+- `mostrador/`: mostrador "Refrigeração" no Watch Face Format 2 (APK separado, sem código,
+  pacote `app.refrigeracao.campo.mostrador`, mesma chave). `res/raw/watchface.xml` tem cinco
+  quadros que já vêm com as complicações do app (`primaryProvider`); o app lista o mostrador em
+  `SAFE_WATCH_FACES`, então não pede permissão. A prévia sai de `mostrador/gerar_previa.py`.
+- O `relogio.yml` confere o `watchface.xml` com o validador oficial (github.com/google/watchface)
+  e publica `Refrigeracao-Mostrador-0.1.N.apk` na mesma Release `relogio-N`, depois do APK do app.
+- Instalar: Aparelhos › Relógio › Depuração sem fio › "Instalar o mostrador pelo Wi-Fi", ou pelo PC
+  com `adb install Refrigeracao-Mostrador-0.1.N.apk`.

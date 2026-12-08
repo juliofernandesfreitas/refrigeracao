@@ -69,6 +69,15 @@ describe('versão nova do relógio no GitHub', () => {
     expect(escolherVersao(lista, true)?.teste).toBe(true);
   });
 
+  it('separa o APK do app do APK do mostrador (que pode vir primeiro)', () => {
+    const r = { tag_name: 'relogio-30', prerelease: false, assets: [
+      { name: 'Refrigeracao-Mostrador-0.1.30.apk', browser_download_url: 'https://x/m.apk' },
+      { name: 'Refrigeracao-Relogio-0.1.30.apk', browser_download_url: 'https://x/r.apk' }] };
+    expect(escolherVersao([r], false)).toEqual({ codigo: 30, nome: '0.1.30', url: 'https://x/r.apk', teste: false, mostrador: 'https://x/m.apk' });
+    // Só o mostrador, sem o app: não serve como versão do app.
+    expect(escolherVersao([{ ...r, assets: [r.assets[0]] }], false)).toBeNull();
+  });
+
   it('sem APK ou resposta estranha: nada', () => {
     expect(escolherVersao([rel(9, false, false)], true)).toBeNull();
     expect(escolherVersao({ message: 'rate limit' }, true)).toBeNull();

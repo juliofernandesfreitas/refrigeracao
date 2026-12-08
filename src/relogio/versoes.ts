@@ -7,7 +7,12 @@ export interface VersaoRelogio {
   url: string;
   /** Montada de um ramo de trabalho (pré-lançamento), ainda não da main. */
   teste: boolean;
+  /** APK do mostrador "Refrigeração" (Watch Face Format) da mesma montagem, se veio junto. */
+  mostrador?: string;
 }
+
+/** O mostrador vai na mesma Release que o app do relógio, num APK com "Mostrador" no nome. */
+const ehMostrador = (nome: string) => /mostrador/i.test(nome);
 
 export const ENDERECO_VERSOES = 'https://api.github.com/repos/juliofernandesfreitas/refrigeracao/releases?per_page=60';
 
@@ -27,10 +32,14 @@ export function escolherVersao(releases: unknown, incluirTeste: boolean): Versao
     if (!m || r.draft) continue;
     const teste = !!r.prerelease;
     if (teste && !incluirTeste) continue;
-    const apk = r.assets?.find((a) => /\.apk$/i.test(a.name ?? '') && a.browser_download_url?.startsWith('https://'));
+    const apks = (r.assets ?? []).filter((a) => /\.apk$/i.test(a.name ?? '') && a.browser_download_url?.startsWith('https://'));
+    const apk = apks.find((a) => !ehMostrador(a.name!));
     if (!apk) continue;
+    const mostrador = apks.find((a) => ehMostrador(a.name!));
     const codigo = Number(m[1]);
-    if (!melhor || codigo > melhor.codigo) melhor = { codigo, nome: `0.1.${codigo}`, url: apk.browser_download_url!, teste };
+    if (!melhor || codigo > melhor.codigo) {
+      melhor = { codigo, nome: `0.1.${codigo}`, url: apk.browser_download_url!, teste, ...(mostrador ? { mostrador: mostrador.browser_download_url! } : {}) };
+    }
   }
   return melhor;
 }
