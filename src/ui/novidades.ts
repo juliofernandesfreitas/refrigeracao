@@ -15,6 +15,17 @@ export interface Novidade {
 
 export const NOVIDADES: readonly Novidade[] = [
   {
+    id: '2026-12-08 19:00',
+    versao: '0.1.100',
+    titulo: 'Relógio também pela internet (4G ou Wi-Fi)',
+    itens: [
+      'Longe do Bluetooth, as leituras vão ao relógio pela internet (4G ou Wi-Fi do relógio). Precisa da "Conexão remota" ligada no app Galaxy Wearable.',
+      'Pela internet o celular manda a cada 2 segundos, o relógio espera mais antes de mostrar "sem sinal" e indica "Pela internet".',
+      'O app do relógio procura e baixa as próprias atualizações pela internet dele, sem precisar do celular por perto. Na tela de atualização do relógio há o botão Procurar.',
+      'Precisa do APK novo do celular e da versão nova do app do relógio.',
+    ],
+  },
+  {
     id: '2026-12-08 18:30',
     versao: '0.1.99',
     titulo: 'Aviso de possíveis problemas a cada 5 minutos e botão Encerrar',

@@ -134,7 +134,7 @@ private fun Painel() {
         Espaco(2f)
         Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(1.2f.cw)) {
             LuzLigacao(c.ligado || c.demo, 1.3f)
-            Texto(if (c.demo) "LINK SIMULADO 1 Hz" else if (c.ligado) "CELULAR · RECEBENDO" else "SEM SINAL", 2.5f, cor = Cores.texto, fonte = Mono, espacamentoEm = 0.12f)
+            Texto(if (c.demo) "LINK SIMULADO 1 Hz" else if (c.pelaInternet) "CELULAR · INTERNET" else if (c.ligado) "CELULAR · RECEBENDO" else "SEM SINAL", 2.5f, cor = Cores.texto, fonte = Mono, espacamentoEm = 0.12f)
         }
     }
 }
@@ -525,7 +525,7 @@ private fun Sistema() {
             app.refrigeracao.campo.relogio.tema.Cabecalho("Sistema", c.hora, c.ligado, c.demo, "Configurações e status")
             Espaco(1.4f)
             Divisoria()
-            LinhaSistema(Ic.Sincronizar, "Conexão", if (c.ligado) "Conectado" else if (c.demo) "Demonstração" else "Sem sinal", if (c.ligado) Cores.vacuo else Cores.alerta, Cores.vacuo)
+            LinhaSistema(Ic.Sincronizar, "Conexão", c.textoConexao, if (c.ligado) Cores.vacuo else Cores.alerta, Cores.vacuo)
             LinhaSistema(Ic.Raio, "Energia", if (aj.economia) "Economia" else "Normal", if (aj.economia) Cores.alerta else Cores.vacuo, Cores.vacuo) { aj.economia = !aj.economia }
             Row(Modifier.fillMaxWidth().padding(vertical = 1.2f.cw), verticalAlignment = Alignment.CenterVertically) {
                 Icone(Ic.Relogio, 3.6f, Cores.vacuo, traco = 1.6f)

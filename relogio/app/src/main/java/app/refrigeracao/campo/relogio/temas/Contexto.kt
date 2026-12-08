@@ -40,6 +40,15 @@ class Contexto(
     val m: Manifold? get() = leituras.manifold
     val micron: Double? get() = leituras.vacuometro?.micron
     val semSinal: Boolean get() = !demo && !ligado
+    /** Recebendo pela internet (4G ou Wi-Fi do relógio), sem Bluetooth. */
+    val pelaInternet: Boolean get() = ligado && !demo && leituras.internet
+    /** "Conectado", "Pela internet", "Demonstração" ou "Sem sinal". */
+    val textoConexao: String get() = when {
+        demo -> "Demonstração"
+        pelaInternet -> "Pela internet"
+        ligado -> "Conectado"
+        else -> "Sem sinal"
+    }
     val economia: Boolean get() = monitor.ajustes.economia || miniatura
 
     /** Mesmo estado, desenhado como miniatura (gerenciador de temas): sem toque e sem animação. */

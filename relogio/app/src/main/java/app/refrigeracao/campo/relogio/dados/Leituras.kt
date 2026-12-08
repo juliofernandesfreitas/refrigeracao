@@ -10,6 +10,8 @@ data class Leituras(
     val momento: Long,
     val manifold: Manifold? = null,
     val vacuometro: Vacuometro? = null,
+    /** Chegou pela internet (4G ou Wi-Fi, via Google), não pelo Bluetooth: vem mais devagar. */
+    val internet: Boolean = false,
 )
 
 data class Manifold(

@@ -11,6 +11,8 @@ import { fluido as dadosFluido } from '../core/saturacao';
 export interface PacoteRelogio {
   v: 1;
   t: number;
+  /** Só quando chegou pela internet (relógio longe do Bluetooth). */
+  internet?: true;
   manifold?: {
     conectado: boolean;
     nome?: string | null;
@@ -43,8 +45,11 @@ export function pacoteRelogio(
   v: SituacaoVacuometro | null,
   cfg: { fluido: string; altitude: number },
   agora: number,
+  internet = false,
 ): PacoteRelogio {
   const p: PacoteRelogio = { v: 1, t: agora };
+  // O relógio espera mais antes de mostrar "sem sinal" e avisa que está "pela internet".
+  if (internet) p.internet = true;
   if (m && m.estado !== 'parado') {
     const l = m.estado === 'lendo' ? m.leitura : null;
     if (l) {

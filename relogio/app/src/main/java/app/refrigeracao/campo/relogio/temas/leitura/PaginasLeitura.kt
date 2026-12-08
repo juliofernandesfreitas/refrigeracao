@@ -241,7 +241,7 @@ private fun Manifold() {
         Grande("HP · alta", F.um(m?.pAlta), "psi", Vermelho, tamanho = 15f, embaixo = "Cond. ${F.temp(m?.satAlta)}")
         Dica("mais abaixo")
         Detalhe("Bateria manifold", m?.bateria?.let { "$it%" } ?: "--")
-        Detalhe("Conexão", if (c.ligado) "Conectado" else if (c.demo) "Demonstração" else "Sem sinal", if (c.ligado) Verde else Ambar)
+        Detalhe("Conexão", c.textoConexao, if (c.ligado) Verde else Ambar)
     }
 }
 

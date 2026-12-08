@@ -27,7 +27,8 @@ export interface Andamento { etapa: 'baixando' | 'enviando' | 'conectando' | 'in
 
 interface PonteRelogio {
   estado(): Promise<EstadoRelogio>;
-  enviarLeituras(o: { json: string }): Promise<{ enviados: number }>;
+  /** perto: quantos receberam pelo Bluetooth (APKs antigos não mandam). */
+  enviarLeituras(o: { json: string }): Promise<{ enviados: number; perto?: number }>;
   atualizar(o: { url: string }): Promise<{ relogios: number }>;
   /** Depuração sem fio: pareia com o código de "Parear novo dispositivo" do relógio. */
   parear(o: { host: string; porta: number; codigo: string }): Promise<void>;
@@ -77,6 +78,20 @@ export function ouvirEnvioRelogio(f: (n: number) => void): () => void {
 let iniciada = false;
 
 /** Liga o envio ao relógio (uma vez por uso do app). lerCfg dá o gás e a altitude atuais do app. */
+/** Chegou só pela internet (relógio longe do Bluetooth, com 4G ou Wi-Fi)? APK antigo sem "perto": Bluetooth. */
+export const pelaInternet = (enviados: number, perto: number | undefined) => enviados > 0 && perto === 0;
+
+/**
+ * De quanto em quanto tempo mandar. Ligado: 1 por segundo pelo Bluetooth; pela internet a cada 2 s
+ * (cada envio passa pelo Google e gasta dados móveis do relógio). Parado: sinal de vida a cada 3 s
+ * (6 s pela internet); sem relógio nenhum, a cada 15 s.
+ */
+export function intervaloEnvio(ligado: boolean, internet: boolean, falhasSeguidas: number): number {
+  if (falhasSeguidas > 3) return ligado ? 2000 : 15000;
+  if (ligado) return internet ? 2000 : 1000;
+  return internet ? 6000 : 3000;
+}
+
 export function iniciarPonteRelogio(lerCfg: () => { fluido: string; altitude: number }): void {
   if (iniciada) return;
   iniciada = true;
@@ -89,16 +104,17 @@ export function iniciarPonteRelogio(lerCfg: () => { fluido: string; altitude: nu
     ouvirVacuometro((s) => { v = s; });
     let ultimoEnvio = 0;
     let falhasSeguidas = 0;
+    let internet = false;
     const passo = async () => {
       const agora = Date.now();
       const ligado = temInstrumento(m, v);
-      // Ligado: 1 por segundo. Parado: sinal de vida a cada 3 s; sem relógio por perto, a cada 15 s.
-      const intervalo = ligado ? 1000 : falhasSeguidas > 3 ? 15000 : 3000;
+      const intervalo = intervaloEnvio(ligado, internet, falhasSeguidas);
       if (agora - ultimoEnvio < intervalo - 50) return;
       ultimoEnvio = agora;
       try {
-        const { enviados } = await ponte.enviarLeituras({ json: JSON.stringify(pacoteRelogio(m, v, lerCfg(), agora)) });
+        const { enviados, perto } = await ponte.enviarLeituras({ json: JSON.stringify(pacoteRelogio(m, v, lerCfg(), agora, internet)) });
         falhasSeguidas = enviados > 0 ? 0 : falhasSeguidas + 1;
+        internet = pelaInternet(enviados, perto);
         if (enviados !== entregues) { entregues = enviados; ouvintesEnvio.forEach((f) => f(enviados)); }
       } catch {
         falhasSeguidas++;

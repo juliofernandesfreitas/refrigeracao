@@ -127,7 +127,7 @@ export function RelogioTela() {
           <p class="nota">Nenhum relógio ligado ao celular. Confira o Bluetooth e o app Galaxy Wearable. Se o relógio estiver ligado e sem o app, instale pelo cartão "Depuração sem fio", aqui embaixo.</p>
         )}
         <dl class="sobre-dados">
-          <Dado rotulo="Relógio" valor={relogio ? `${relogio.nome}${relogio.proximo ? '' : ' (longe)'}` : semApp ? `${semApp.nome} (sem o app)` : 'não encontrado'} />
+          <Dado rotulo="Relógio" valor={relogio ? `${relogio.nome}${relogio.proximo ? '' : ' (pela internet)'}` : semApp ? `${semApp.nome} (sem o app)` : 'não encontrado'} />
           <Dado rotulo="Leituras ao vivo" valor={entregues > 0 ? 'enviando ao relógio' : relogio ? 'aguardando' : '—'} />
           <Dado rotulo="App no relógio" valor={instalada !== undefined ? `versão ${estado.versaoNome ?? instalada}` : relogio ? 'abra o app no relógio uma vez' : '—'} />
           <Dado rotulo="Versão mais nova" valor={nova ? `${nova.nome}${nova.teste ? ' (teste)' : ''}` : erroVersao ? '—' : 'nenhuma publicada'} />

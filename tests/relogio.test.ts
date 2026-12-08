@@ -95,3 +95,28 @@ describe('depuração sem fio: endereço e código do relógio', () => {
     expect(codigoValido('48a913')).toBe(false);
   });
 });
+
+import { intervaloEnvio, pelaInternet } from '../src/relogio/ponte';
+import { pacoteRelogio as pacote2 } from '../src/relogio/pacote';
+
+describe('relógio pela internet (4G ou Wi-Fi do relógio)', () => {
+  it('só é internet quando entregou e nenhum estava perto', () => {
+    expect(pelaInternet(1, 0)).toBe(true);
+    expect(pelaInternet(1, 1)).toBe(false);
+    expect(pelaInternet(0, 0)).toBe(false);
+    expect(pelaInternet(1, undefined)).toBe(false); // APK antigo
+  });
+
+  it('manda mais devagar pela internet', () => {
+    expect(intervaloEnvio(true, false, 0)).toBe(1000);
+    expect(intervaloEnvio(true, true, 0)).toBe(2000);
+    expect(intervaloEnvio(false, false, 0)).toBe(3000);
+    expect(intervaloEnvio(false, true, 0)).toBe(6000);
+    expect(intervaloEnvio(false, false, 5)).toBe(15000);
+  });
+
+  it('o pacote marca internet só quando é', () => {
+    expect(pacote2(null, null, { fluido: 'R410A', altitude: 0 }, 1).internet).toBeUndefined();
+    expect(pacote2(null, null, { fluido: 'R410A', altitude: 0 }, 1, true).internet).toBe(true);
+  });
+});

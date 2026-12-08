@@ -84,7 +84,7 @@ class AtualizarActivity : ComponentActivity() {
                         }
                     }
                     is Atualizador.Estado.Instalando -> Texto("Instalando…", 4f, cor = Cores.baixa)
-                    is Atualizador.Estado.Recebendo -> Texto("Recebendo do celular…", 3.4f, cor = Cores.baixa)
+                    is Atualizador.Estado.Recebendo -> Texto("Recebendo atualização…", 3.4f, cor = Cores.baixa)
                     is Atualizador.Estado.Erro -> {
                         Texto("Não atualizou", 4f, cor = Cores.alta)
                         Espaco(1.5f)
@@ -97,6 +97,8 @@ class AtualizarActivity : ComponentActivity() {
                         Espaco(1f)
                         Texto("versão ${BuildConfig.VERSION_NAME}", 2.6f, cor = Cores.textoApagado, fonte = Mono)
                         Espaco(3f)
+                        BotaoHud("Procurar", { BuscaInternet.procurar(this@AtualizarActivity, forcar = true) }, tamanho = TamanhoBotao.Pequeno)
+                        Espaco(1.5f)
                         BotaoHud("Fechar", aoFechar, tamanho = TamanhoBotao.Pequeno)
                     }
                 }
