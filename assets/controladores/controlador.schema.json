@@ -39,8 +39,8 @@
   },
   "$defs": {
     "id": { "type": "string", "pattern": "^[a-z0-9]+(_[a-z0-9]+)*$" },
-    "categoria": { "enum": ["temperatura", "degelo", "ventilador", "compressor", "alarme", "calibracao", "sistema", "umidade", "valvula"] },
-    "unidade": { "enum": ["°C", "min", "s", "h", "h.min", "PSI", "%", "passos/s", "Hz×10", "%UR", "V", "×10 V", "código"] },
+    "categoria": { "enum": ["temperatura", "degelo", "ventilador", "compressor", "alarme", "calibracao", "sistema", "umidade", "valvula", "pressao"] },
+    "unidade": { "enum": ["°C", "min", "s", "h", "h.min", "PSI", "%", "passos/s", "×10 h", "Hz×10", "%UR", "V", "×10 V", "código"] },
     "parametro": {
       "type": "object", "additionalProperties": false,
       "required": ["codigo", "nome", "descricao", "categoria", "unidade", "min", "max", "padrao"],
@@ -68,7 +68,7 @@
       "type": "object", "additionalProperties": false, "required": ["numero", "funcao", "rotulo"],
       "properties": {
         "numero": { "type": "integer", "minimum": 1, "maximum": 40 },
-        "funcao": { "enum": ["alimentacao", "sensor_s1", "sensor_s2", "sensor_s3", "sensor_p1", "valvula", "rele_compressor", "rele_degelo", "rele_ventilador", "rele_alarme", "rele_aux", "rele_aux3", "rele_aux4", "rele_luz", "rele_termostato", "rele_umidade", "rele_bomba", "entrada", "serial", "comum"] },
+        "funcao": { "enum": ["alimentacao", "sensor_s1", "sensor_s2", "sensor_s3", "sensor_p1", "valvula", "rele_compressor", "rele_degelo", "rele_ventilador", "rele_alarme", "rele_aux", "rele_aux3", "rele_aux4", "rele_luz", "rele_termostato", "rele_umidade", "rele_bomba", "rele_d1", "rele_d2", "rele_d3", "rele_d4", "rele_d5", "saida_analogica", "entrada", "serial", "comum"] },
         "rotulo": { "type": "string", "minLength": 2 },
         "detalhe": { "type": "string" }
       }
@@ -76,7 +76,7 @@
     "rele": {
       "type": "object", "additionalProperties": false, "required": ["funcao", "bornes", "tensaoMax_V"],
       "properties": {
-        "funcao": { "enum": ["rele_compressor", "rele_degelo", "rele_ventilador", "rele_alarme", "rele_aux", "rele_aux3", "rele_aux4", "rele_luz", "rele_termostato", "rele_umidade", "rele_bomba"] },
+        "funcao": { "enum": ["rele_compressor", "rele_degelo", "rele_ventilador", "rele_alarme", "rele_aux", "rele_aux3", "rele_aux4", "rele_luz", "rele_termostato", "rele_umidade", "rele_bomba", "rele_d1", "rele_d2", "rele_d3", "rele_d4", "rele_d5"] },
         "bornes": { "type": "array", "items": { "type": "integer" } },
         "correnteMax_A": { "type": "number", "exclusiveMinimum": 0, "maximum": 40 },
         "tensaoMax_V": { "type": "number", "exclusiveMinimum": 0, "maximum": 400 },

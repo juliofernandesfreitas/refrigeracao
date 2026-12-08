@@ -1,0 +1,2057 @@
+{
+  "$schema": "../controlador.schema.json",
+  "id": "fullgauge_pct410e_plus",
+  "marca": "Full Gauge",
+  "modelo": "PCT-410E Plus",
+  "resumo": "Controlador de pressão para centrais de refrigeração: controla até 5 compressores (sucção) ou 5 ventiladores (descarga) por saídas digitais, mais uma saída analógica 0-10 V para inversor de frequência. Entrada para transdutor 4-20 mA, sensor NTC e entrada digital, com rede RS-485 para o Sitrad e entre controladores.",
+  "alimentacao": "12 Vdc, 250 mA (fonte externa). O transdutor de pressão usa os mesmos 12 Vdc.",
+  "sensores": [
+    "S1: transdutor de pressão 4-20 mA (SB69-200A, SB69-500A ou SB69-850A), borne 4",
+    "S2: sensor de temperatura NTC (SB41 ou SB59), borne 3",
+    "DIGIN: entrada digital de contato seco, borne 2"
+  ],
+  "acesso": "Aperte < e > ao mesmo tempo (ou use [func] no menu facilitado) e entre em [Code]. Digite o código 123 com < ou > e confirme com SET. Depois escolha [Func] (parâmetros F), [CtrL] (parâmetros C) ou [GAS] (curva de gás P). O setpoint do dia (C05) é ajustado pelo atalho: segure SET quando a pressão está no visor.",
+  "conferencia": {
+    "status": "conferido",
+    "fonte": "Manual oficial Full Gauge PCT-410E Plus (português), tabelas de parâmetros, descrições e esquema de ligação.",
+    "versaoManual": "PCT-410E Plus Ver.04 (PCT410E-05T-14662)",
+    "observacao": "Faixas e padrões em psi e °C (o aparelho também aceita bar e °F via F45/F46; as faixas em bar/°F estão no manual). Textos das descrições resumidos do manual. Os parâmetros de estágio C20 a C59 seguem a mesma ordem para cada saída digital. O modo de funcionamento das saídas (linear, rodízio, capacidades e individual) é explicado nos capítulos 7 e 8 do manual."
+  },
+  "parametros": [
+    {
+      "codigo": "F01",
+      "nome": "Limite inferior de pressão do sensor 1 (Pressão a 4 mA)",
+      "descricao": "Pressão aplicada ao sensor de pressão 1 quando a saída dele está em 4 mA (início da faixa do transdutor 4-20 mA).",
+      "categoria": "calibracao",
+      "unidade": "PSI",
+      "min": 0.0,
+      "max": 850.0,
+      "padrao": 0.0
+    },
+    {
+      "codigo": "F02",
+      "nome": "Limite superior de pressão do sensor 1 (Pressão a 20 mA)",
+      "descricao": "Pressão aplicada ao sensor de pressão 1 quando a saída dele está em 20 mA (fim da faixa do transdutor). Ex.: SB69-500A = 500 psi.",
+      "categoria": "calibracao",
+      "unidade": "PSI",
+      "min": 0.0,
+      "max": 850.0,
+      "padrao": 500.0
+    },
+    {
+      "codigo": "F03",
+      "nome": "Offset de pressão (sensor 1)",
+      "descricao": "Permite compensar desvios na leitura da pressão do sensor 1.",
+      "categoria": "calibracao",
+      "unidade": "PSI",
+      "min": -5.0,
+      "max": 5.0,
+      "padrao": 0.0
+    },
+    {
+      "codigo": "F04",
+      "nome": "Habilitação do sensor de temperatura",
+      "descricao": "OFF – Sensor desligado ON – Sensor ligado",
+      "categoria": "calibracao",
+      "unidade": "código",
+      "min": 0.0,
+      "max": 1.0,
+      "padrao": 0.0,
+      "opcoes": [
+        {
+          "valor": 0,
+          "visor": "OFF",
+          "rotulo": "Desligado"
+        },
+        {
+          "valor": 1,
+          "visor": "On",
+          "rotulo": "Ligado"
+        }
+      ]
+    },
+    {
+      "codigo": "F05",
+      "nome": "Offset de temperatura (sensor 2)",
+      "descricao": "Permite compensar desvios na leitura da temperatura do sensor 2.",
+      "categoria": "calibracao",
+      "unidade": "°C",
+      "min": -5.0,
+      "max": 5.0,
+      "padrao": 0.0
+    },
+    {
+      "codigo": "F06",
+      "nome": "Alarme de pressão baixa",
+      "descricao": "Pressão de referência para o alarme de pressão baixa. Ao ocorrer, as saídas de tipo pressostato e start/stop vão para o estado de F22 e a saída analógica fica no valor fixo de F26, respeitando F29 e F30. O padrão de fábrica (−1) fica fora da faixa: o alarme sai desligado.",
+      "categoria": "alarme",
+      "unidade": "PSI",
+      "min": -1,
+      "max": 850.0,
+      "padrao": -1.0
+    },
+    {
+      "codigo": "F07",
+      "nome": "Alarme de pressão alta",
+      "descricao": "Pressão de referência para o alarme de pressão alta. Ao ocorrer, as saídas de tipo pressostato e start/stop vão para o estado de F23 e a saída analógica fica no valor fixo de F27, respeitando F29 e F30. O padrão de fábrica (851) fica fora da faixa: o alarme sai desligado.",
+      "categoria": "alarme",
+      "unidade": "PSI",
+      "min": 0.0,
+      "max": 851.0,
+      "padrao": 851.0
+    },
+    {
+      "codigo": "F08",
+      "nome": "Histerese dos alarmes de pressão",
+      "descricao": "É a diferença de pressão para sair da situação de alarme.",
+      "categoria": "alarme",
+      "unidade": "PSI",
+      "min": 1.0,
+      "max": 20.0,
+      "padrao": 1.0
+    },
+    {
+      "codigo": "F09",
+      "nome": "Alarme de temperatura baixa",
+      "descricao": "Temperatura de referência para sinalizar temperatura baixa. No limite inferior (−50,1 °C) a função fica desabilitada.",
+      "categoria": "alarme",
+      "unidade": "°C",
+      "min": -50.1,
+      "max": 200.0,
+      "padrao": -50.1,
+      "passo": 0.1
+    },
+    {
+      "codigo": "F10",
+      "nome": "Alarme de temperatura alta",
+      "descricao": "Temperatura de referência para sinalizar temperatura alta. No limite superior (200,1 °C) a função fica desabilitada.",
+      "categoria": "alarme",
+      "unidade": "°C",
+      "min": -50.0,
+      "max": 200.1,
+      "padrao": 200.1,
+      "passo": 0.1
+    },
+    {
+      "codigo": "F11",
+      "nome": "Temperatura de superaquecimento/sub-resfriamento crítico",
+      "descricao": "Abaixo desta temperatura dispara o alarme crítico de superaquecimento/sub-resfriamento. Se o controle é de sucção, as saídas de pressostato são desligadas (respeitando F30); se é de descarga, são ligadas (respeitando F29). No limite inferior (−0,1 °C) a função fica desabilitada.",
+      "categoria": "alarme",
+      "unidade": "°C",
+      "min": -0.1,
+      "max": 50.0,
+      "padrao": -0.1,
+      "passo": 0.1
+    },
+    {
+      "codigo": "F12",
+      "nome": "Temperatura de superaquecimento/sub-resfriamento baixo",
+      "descricao": "Abaixo desta temperatura dispara o alarme de superaquecimento/sub-resfriamento baixo. O funcionamento do controlador não muda. No limite inferior (−0,1 °C) a função fica desabilitada.",
+      "categoria": "alarme",
+      "unidade": "°C",
+      "min": -0.1,
+      "max": 50.0,
+      "padrao": -0.1,
+      "passo": 0.1
+    },
+    {
+      "codigo": "F13",
+      "nome": "Temperatura de superaquecimento/sub-resfriamento alto",
+      "descricao": "Acima desta temperatura dispara o alarme de baixo rendimento. No limite superior (50,1 °C) a função fica desabilitada.",
+      "categoria": "alarme",
+      "unidade": "°C",
+      "min": 0.0,
+      "max": 50.1,
+      "padrao": 50.1,
+      "passo": 0.1
+    },
+    {
+      "codigo": "F14",
+      "nome": "Histerese dos alarmes de temperatura",
+      "descricao": "É a diferença de temperatura para sair da situação de alarme.",
+      "categoria": "alarme",
+      "unidade": "°C",
+      "min": 0.3,
+      "max": 20.0,
+      "padrao": 5.0
+    },
+    {
+      "codigo": "F15",
+      "nome": "Tempo de validação de alarmes",
+      "descricao": "É o tempo em que o alarme permanecerá desabilitado mesmo que em condições de alarme. Este tempo de inibição começa a ser contado após terminada a contagem de retardo de partida (F18).",
+      "categoria": "alarme",
+      "unidade": "s",
+      "min": 0.0,
+      "max": 999.0,
+      "padrao": 0.0
+    },
+    {
+      "codigo": "F16",
+      "nome": "Modo de rearme",
+      "descricao": "Método de rearme do controlador após falhas/alarmes: 0 = só rearme manual; 1 a 9 = número de rearmes automáticos permitidos dentro do período de F17; 10 = sempre rearma automaticamente.",
+      "categoria": "alarme",
+      "unidade": "código",
+      "min": 0.0,
+      "max": 10.0,
+      "padrao": 0.0
+    },
+    {
+      "codigo": "F17",
+      "nome": "Período de tempo para rearmes automáticos",
+      "descricao": "Período em que os rearmes automáticos de F16 são permitidos. Se todos já foram usados dentro desse período e ocorrer nova falha, o controlador só pode ser rearmado manualmente.",
+      "categoria": "alarme",
+      "unidade": "min",
+      "min": 1.0,
+      "max": 999.0,
+      "padrao": 1.0
+    },
+    {
+      "codigo": "F18",
+      "nome": "Retardo de partida (energização)",
+      "descricao": "Tempo contado a partir da inicialização em que o instrumento apenas indica a pressão e temperatura sem acionar os alarmes nem os estágios.",
+      "categoria": "alarme",
+      "unidade": "s",
+      "min": 0.0,
+      "max": 999.0,
+      "padrao": 0.0
+    },
+    {
+      "codigo": "F19",
+      "nome": "Tempo de inibição de alarmes (energização)",
+      "descricao": "É o tempo em que os alarmes permanecerão inibidos após a energização mesmo que em condição de alarme. Este tempo de inibição começa a ser contado após terminada a contagem do tempo especificado em F18 - Retardo de partida (energização).",
+      "categoria": "alarme",
+      "unidade": "s",
+      "min": 0.0,
+      "max": 999.0,
+      "padrao": 0.0
+    },
+    {
+      "codigo": "F20",
+      "nome": "Tempo de inibição do timer cíclico (energização)",
+      "descricao": "É o tempo em que os timers ciclicos permanecerão inibidos após a energização . Este tempo de inibição começa a ser contado após terminada a contagem do tempo especificado em F18 - Retardo de partida (energização).",
+      "categoria": "alarme",
+      "unidade": "min",
+      "min": 0.0,
+      "max": 999.0,
+      "padrao": 0.0
+    },
+    {
+      "codigo": "F21",
+      "nome": "Estado das saídas digitais ao ocorrer erro no sensor de pressão",
+      "descricao": "Estado de cada saída digital quando ocorrer erro no sensor de pressão. O valor (0 a 31) é a soma binária das saídas ligadas: saída 1 = 1, saída 2 = 2, saída 3 = 4, saída 4 = 8, saída 5 = 16 (Tabela 1 do manual). Só estágios de pressostato e start/stop são afetados.",
+      "categoria": "alarme",
+      "unidade": "código",
+      "min": 0.0,
+      "max": 31.0,
+      "padrao": 0.0
+    },
+    {
+      "codigo": "F22",
+      "nome": "Estado das saídas digitais caso haja alarme de pressão baixa",
+      "descricao": "Estado de cada saída digital quando ocorrer alarme de pressão baixa. O valor (0 a 31) é a soma binária das saídas ligadas: saída 1 = 1, saída 2 = 2, saída 3 = 4, saída 4 = 8, saída 5 = 16 (Tabela 1 do manual). Só estágios de pressostato e start/stop são afetados.",
+      "categoria": "alarme",
+      "unidade": "código",
+      "min": 0.0,
+      "max": 31.0,
+      "padrao": 0.0
+    },
+    {
+      "codigo": "F23",
+      "nome": "Estado das saídas digitais caso haja alarme de pressão alta",
+      "descricao": "Estado de cada saída digital quando ocorrer alarme de pressão alta. O valor (0 a 31) é a soma binária das saídas ligadas: saída 1 = 1, saída 2 = 2, saída 3 = 4, saída 4 = 8, saída 5 = 16 (Tabela 1 do manual). Só estágios de pressostato e start/stop são afetados.",
+      "categoria": "alarme",
+      "unidade": "código",
+      "min": 0.0,
+      "max": 31.0,
+      "padrao": 0.0
+    },
+    {
+      "codigo": "F24",
+      "nome": "Estado das saídas digitais caso haja alarme remoto",
+      "descricao": "Estado de cada saída digital quando ocorrer alarme remoto. O valor (0 a 31) é a soma binária das saídas ligadas: saída 1 = 1, saída 2 = 2, saída 3 = 4, saída 4 = 8, saída 5 = 16 (Tabela 1 do manual). Só estágios de pressostato e start/stop são afetados.",
+      "categoria": "alarme",
+      "unidade": "código",
+      "min": 0.0,
+      "max": 31.0,
+      "padrao": 0.0
+    },
+    {
+      "codigo": "F25",
+      "nome": "Valor da saída analógica ao ocorrer erro no sensor de pressão",
+      "descricao": "Percentual da saída analógica aplicado quando ocorrer erro no sensor de pressão. Os limites C16 e C17 são ignorados.",
+      "categoria": "alarme",
+      "unidade": "%",
+      "min": 0.0,
+      "max": 100.0,
+      "padrao": 0.0
+    },
+    {
+      "codigo": "F26",
+      "nome": "Valor da saída analógica ao ocorrer alarme de pressão baixa",
+      "descricao": "Percentual da saída analógica aplicado em alarme de pressão baixa. Os limites C16 e C17 são ignorados.",
+      "categoria": "alarme",
+      "unidade": "%",
+      "min": 0.0,
+      "max": 100.0,
+      "padrao": 0.0
+    },
+    {
+      "codigo": "F27",
+      "nome": "Valor da saída analógica ao ocorrer alarme de pressão alta",
+      "descricao": "Percentual da saída analógica aplicado em alarme de pressão alta. Os limites C16 e C17 são ignorados.",
+      "categoria": "alarme",
+      "unidade": "%",
+      "min": 0.0,
+      "max": 100.0,
+      "padrao": 0.0
+    },
+    {
+      "codigo": "F28",
+      "nome": "Valor da saída analógica ao ocorrer alarme remoto",
+      "descricao": "Percentual da saída analógica aplicado em alarme remoto. Os limites C16 e C17 são ignorados.",
+      "categoria": "alarme",
+      "unidade": "%",
+      "min": 0.0,
+      "max": 100.0,
+      "padrao": 0.0
+    },
+    {
+      "codigo": "F29",
+      "nome": "Tempo mínimo entre acionamentos",
+      "descricao": "Este tempo garante que não irão ocorrer acionamentos simultâneos de saídas do tipo pressostato e/ou start/stop. Os objetivos principais dessa função são: minimizar interferências na rede elétrica da instalação, causadas pelo acionamento simultâneo de cargas, evitar o acionamento desnecessário de cargas quando há variações rápidas na pressão do sistema.",
+      "categoria": "compressor",
+      "unidade": "s",
+      "min": 0.0,
+      "max": 999.0,
+      "padrao": 0.0
+    },
+    {
+      "codigo": "F30",
+      "nome": "Tempo mínimo entre desacionamentos",
+      "descricao": "Este tempo garante que não irão ocorrer desacionamentos simultâneos de saídas do tipo pressostato e/ou start/stop. Os objetivos principais dessa função são: minimizar interferências na rede elétrica da instalação, causadas pelo acionamento simultâneo de cargas, evitar o acionamento desnecessário de cargas quando há variações rápidas na pressão do sistema.",
+      "categoria": "compressor",
+      "unidade": "s",
+      "min": 0.0,
+      "max": 999.0,
+      "padrao": 0.0
+    },
+    {
+      "codigo": "F31",
+      "nome": "Tempo mínimo de estágio ligado",
+      "descricao": "É o tempo mínimo em que uma saída do tipo pressostato ou start/stop permanecerá ligado, ou seja, espaço de tempo entre a última partida e a próxima parada. O objetivo principal dessa função é limitar o número de acionamentos por hora de motores.",
+      "categoria": "compressor",
+      "unidade": "s",
+      "min": 0.0,
+      "max": 999.0,
+      "padrao": 0.0
+    },
+    {
+      "codigo": "F32",
+      "nome": "Tempo mínimo de estágio desligado",
+      "descricao": "É o tempo mínimo em que uma saída do tipo pressostato ou start/stop permanecerá desligado, ou seja, espaço de tempo entre a última parada e a próxima partida. O objetivo principal dessa função é limitar o número de desacionamentos por hora de motores.",
+      "categoria": "compressor",
+      "unidade": "s",
+      "min": 0.0,
+      "max": 999.0,
+      "padrao": 0.0
+    },
+    {
+      "codigo": "F33",
+      "nome": "Modo de operação da entrada digital",
+      "descricao": "Modo de funcionamento da entrada digital (contato seco).",
+      "categoria": "sistema",
+      "unidade": "código",
+      "min": 0.0,
+      "max": 4.0,
+      "padrao": 0.0,
+      "opcoes": [
+        {
+          "valor": 0,
+          "visor": "0",
+          "rotulo": "Desligada: entrada desativada"
+        },
+        {
+          "valor": 1,
+          "visor": "1",
+          "rotulo": "Ativa o setpoint econômico (C06) quando a entrada está ativa"
+        },
+        {
+          "valor": 2,
+          "visor": "2",
+          "rotulo": "Liga todas as saídas de pressostato"
+        },
+        {
+          "valor": 3,
+          "visor": "3",
+          "rotulo": "Desliga todas as saídas de pressostato"
+        },
+        {
+          "valor": 4,
+          "visor": "4",
+          "rotulo": "Alarme virtual: ativa o alarme da entrada digital sem ligar/desligar saídas e sem contar nos rearmes"
+        }
+      ]
+    },
+    {
+      "codigo": "F34",
+      "nome": "Inverter entrada digital",
+      "descricao": "Inverte o sentido da entrada digital.",
+      "categoria": "sistema",
+      "unidade": "código",
+      "min": 0.0,
+      "max": 1.0,
+      "padrao": 0.0,
+      "opcoes": [
+        {
+          "valor": 0,
+          "visor": "0",
+          "rotulo": "Desligado: contato aberto = entrada acionada"
+        },
+        {
+          "valor": 1,
+          "visor": "1",
+          "rotulo": "Ligado: contato aberto = entrada desacionada"
+        }
+      ]
+    },
+    {
+      "codigo": "F35",
+      "nome": "Modo de operação da saída de alarme",
+      "descricao": "Modo de funcionamento da saída de alarme dedicada (borne 16).",
+      "categoria": "alarme",
+      "unidade": "código",
+      "min": 0.0,
+      "max": 5.0,
+      "padrao": 0.0,
+      "opcoes": [
+        {
+          "valor": 0,
+          "visor": "0",
+          "rotulo": "Desligada"
+        },
+        {
+          "valor": 1,
+          "visor": "1",
+          "rotulo": "Só com erro no transdutor de pressão"
+        },
+        {
+          "valor": 2,
+          "visor": "2",
+          "rotulo": "Com alarmes de pressão alta/baixa"
+        },
+        {
+          "valor": 3,
+          "visor": "3",
+          "rotulo": "Com alarmes de temperatura alta/baixa"
+        },
+        {
+          "valor": 4,
+          "visor": "4",
+          "rotulo": "Com o alarme da entrada digital"
+        },
+        {
+          "valor": 5,
+          "visor": "5",
+          "rotulo": "Com qualquer alarme"
+        }
+      ]
+    },
+    {
+      "codigo": "F36",
+      "nome": "Tempo de alarme ligado",
+      "descricao": "Tempo em que a saída de alarme fica ativa quando está ciclando. Com F36 e F37 em zero a saída fica continuamente ligada.",
+      "categoria": "alarme",
+      "unidade": "s",
+      "min": 0.0,
+      "max": 999.0,
+      "padrao": 0.0
+    },
+    {
+      "codigo": "F37",
+      "nome": "Tempo de alarme desligado",
+      "descricao": "Tempo em que a saída de alarme fica desativada quando está ciclando. Com F36 e F37 em zero a saída fica continuamente ligada.",
+      "categoria": "alarme",
+      "unidade": "s",
+      "min": 0.0,
+      "max": 999.0,
+      "padrao": 0.0
+    },
+    {
+      "codigo": "F38",
+      "nome": "Tempo de timer cíclico ligado",
+      "descricao": "Tempo ligado das saídas configuradas como timer cíclico. A unidade (segundos ou minutos) vem de F40.",
+      "categoria": "sistema",
+      "unidade": "s",
+      "min": 1.0,
+      "max": 999.0,
+      "padrao": 1.0
+    },
+    {
+      "codigo": "F39",
+      "nome": "Tempo de timer cíclico desligado",
+      "descricao": "Tempo desligado das saídas configuradas como timer cíclico. A unidade (segundos ou minutos) vem de F40.",
+      "categoria": "sistema",
+      "unidade": "s",
+      "min": 1.0,
+      "max": 999.0,
+      "padrao": 1.0
+    },
+    {
+      "codigo": "F40",
+      "nome": "Base de tempo do timer cíclico",
+      "descricao": "Base de tempo usada por F38 e F39.",
+      "categoria": "sistema",
+      "unidade": "código",
+      "min": 0.0,
+      "max": 1.0,
+      "padrao": 0.0,
+      "opcoes": [
+        {
+          "valor": 0,
+          "visor": "0",
+          "rotulo": "Segundos"
+        },
+        {
+          "valor": 1,
+          "visor": "1",
+          "rotulo": "Minutos"
+        }
+      ]
+    },
+    {
+      "codigo": "F41",
+      "nome": "Tipo de pressostato",
+      "descricao": "Tipo de pressostato (sucção ou descarga). Necessário para o cálculo de superaquecimento (sucção) ou sub-resfriamento (descarga).",
+      "categoria": "sistema",
+      "unidade": "código",
+      "min": 0.0,
+      "max": 1.0,
+      "padrao": 1.0,
+      "opcoes": [
+        {
+          "valor": 0,
+          "visor": "0",
+          "rotulo": "Sucção"
+        },
+        {
+          "valor": 1,
+          "visor": "1",
+          "rotulo": "Descarga"
+        }
+      ]
+    },
+    {
+      "codigo": "F42",
+      "nome": "Seleção mestre/escravo (rede entre PCT-410e plus)",
+      "descricao": "Define se este controlador é mestre ou escravo na rede secundária entre PCT-410E Plus. Os escravos mudam o funcionamento quando o mestre está em alarme.",
+      "categoria": "sistema",
+      "unidade": "código",
+      "min": 0.0,
+      "max": 1.0,
+      "padrao": 1.0,
+      "opcoes": [
+        {
+          "valor": 0,
+          "visor": "0",
+          "rotulo": "Mestre"
+        },
+        {
+          "valor": 1,
+          "visor": "1",
+          "rotulo": "Escravo"
+        }
+      ]
+    },
+    {
+      "codigo": "F43",
+      "nome": "Tempo de tecla pressionada para bloqueio de ajuste de funções",
+      "descricao": "Tempo da tecla pressionada para bloquear o ajuste das funções. Valor até 14 = [no], ou seja, não permite o bloqueio. Com o bloqueio ativo só dá para ver os parâmetros (aparece [LOC]).",
+      "categoria": "sistema",
+      "unidade": "s",
+      "min": 14.0,
+      "max": 60.0,
+      "padrao": 14.0
+    },
+    {
+      "codigo": "F44",
+      "nome": "Desligamento das funções de controle",
+      "descricao": "Permite desligar todas as saídas do controlador, mantendo a medição de pressão e temperatura (vira só indicador).",
+      "categoria": "sistema",
+      "unidade": "código",
+      "min": 0.0,
+      "max": 2.0,
+      "padrao": 0.0,
+      "opcoes": [
+        {
+          "valor": 0,
+          "visor": "0",
+          "rotulo": "Não permite desligar as funções de controle"
+        },
+        {
+          "valor": 1,
+          "visor": "1",
+          "rotulo": "Permite ligar/desligar só com as funções desbloqueadas"
+        },
+        {
+          "valor": 2,
+          "visor": "2",
+          "rotulo": "Permite ligar/desligar mesmo com as funções bloqueadas"
+        }
+      ]
+    },
+    {
+      "codigo": "F45",
+      "nome": "Unidade de temperatura",
+      "descricao": "Unidade de medida de temperatura do sistema. Mudar este parâmetro não converte o restante da tabela.",
+      "categoria": "sistema",
+      "unidade": "código",
+      "min": 0,
+      "max": 1,
+      "padrao": 0,
+      "opcoes": [
+        {
+          "valor": 0,
+          "visor": "°C",
+          "rotulo": "°C"
+        },
+        {
+          "valor": 1,
+          "visor": "°F",
+          "rotulo": "°F"
+        }
+      ]
+    },
+    {
+      "codigo": "F46",
+      "nome": "Unidade de pressão",
+      "descricao": "Unidade de medida de pressão do sistema. Mudar este parâmetro não converte o restante da tabela (as faixas deste ficha estão em psi).",
+      "categoria": "sistema",
+      "unidade": "código",
+      "min": 0,
+      "max": 1,
+      "padrao": 0,
+      "opcoes": [
+        {
+          "valor": 0,
+          "visor": "psi",
+          "rotulo": "psi"
+        },
+        {
+          "valor": 1,
+          "visor": "bar",
+          "rotulo": "bar"
+        }
+      ]
+    },
+    {
+      "codigo": "F47",
+      "nome": "Endereço da rede RS485 (rede entre PCT-410e plus)",
+      "descricao": "Endereço do instrumento na rede RS-485 secundária entre PCT-410E Plus (bornes 5 e 6). Não pode haver endereço repetido na mesma rede.",
+      "categoria": "sistema",
+      "unidade": "código",
+      "min": 1.0,
+      "max": 247.0,
+      "padrao": 1.0
+    },
+    {
+      "codigo": "F48",
+      "nome": "Endereço da rede RS485 (Sitrad)",
+      "descricao": "Endereço do instrumento na rede RS-485 primária com o software Sitrad (bornes 7 e 8). Não pode haver endereço repetido na mesma rede.",
+      "categoria": "sistema",
+      "unidade": "código",
+      "min": 1.0,
+      "max": 247.0,
+      "padrao": 1.0
+    },
+    {
+      "codigo": "C01",
+      "nome": "Tipo de controle",
+      "descricao": "Tipo de controle das saídas digitais de pressostato. As demais funções C dependem dele.",
+      "categoria": "pressao",
+      "unidade": "código",
+      "min": 0.0,
+      "max": 4.0,
+      "padrao": 0.0,
+      "opcoes": [
+        {
+          "valor": 0,
+          "visor": "0",
+          "rotulo": "Desligado: o controle não usa as saídas digitais de pressostato"
+        },
+        {
+          "valor": 1,
+          "visor": "1",
+          "rotulo": "Linear"
+        },
+        {
+          "valor": 2,
+          "visor": "2",
+          "rotulo": "Rodízio"
+        },
+        {
+          "valor": 3,
+          "visor": "3",
+          "rotulo": "Capacidades"
+        },
+        {
+          "valor": 4,
+          "visor": "4",
+          "rotulo": "Individual: cada estágio tem setpoint próprio"
+        }
+      ]
+    },
+    {
+      "codigo": "C02",
+      "nome": "Modo de controle",
+      "descricao": "Modo de controle: despressurizar ou pressurizar. Vale para C01 = 0, 1, 2 ou 3.",
+      "categoria": "pressao",
+      "unidade": "código",
+      "min": 0.0,
+      "max": 1.0,
+      "padrao": 0.0,
+      "opcoes": [
+        {
+          "valor": 0,
+          "visor": "0",
+          "rotulo": "Despressurizar"
+        },
+        {
+          "valor": 1,
+          "visor": "1",
+          "rotulo": "Pressurizar"
+        }
+      ]
+    },
+    {
+      "codigo": "C03",
+      "nome": "Limite mínimo do setpoint",
+      "descricao": "Limite inferior para evitar setpoints exageradamente baixos (normal e econômico). Vale para C01 = 0, 1, 2 ou 3.",
+      "categoria": "pressao",
+      "unidade": "PSI",
+      "min": 0.0,
+      "max": 850.0,
+      "padrao": 0.0
+    },
+    {
+      "codigo": "C04",
+      "nome": "Limite máximo do setpoint",
+      "descricao": "Limite superior para evitar setpoints exageradamente altos (normal e econômico). Vale para C01 = 0, 1, 2 ou 3.",
+      "categoria": "pressao",
+      "unidade": "PSI",
+      "min": 0.0,
+      "max": 850.0,
+      "padrao": 850.0
+    },
+    {
+      "codigo": "C05",
+      "nome": "Setpoint diurno",
+      "descricao": "Pressão de controle no modo diurno (normal). É o setpoint ajustado pelo atalho do menu facilitado. Vale para C01 = 0, 1, 2 ou 3.",
+      "categoria": "pressao",
+      "unidade": "PSI",
+      "min": 0.0,
+      "max": 850.0,
+      "padrao": 100.0
+    },
+    {
+      "codigo": "C06",
+      "nome": "Setpoint econômico",
+      "descricao": "Pressão de controle no modo econômico. Fica ativo se F33 = 1 e a entrada digital estiver ativa. Vale para C01 = 0, 1, 2 ou 3.",
+      "categoria": "pressao",
+      "unidade": "PSI",
+      "min": 0.0,
+      "max": 850.0,
+      "padrao": 80.0
+    },
+    {
+      "codigo": "C07",
+      "nome": "Histerese (diferencial) das saídas digitais",
+      "descricao": "Diferencial de pressão que define a faixa dentro da qual os estágios digitais são acionados. Os pontos de acionamento de cada compressor dependem do número de saídas e do tipo de controle. Vale para C01 = 0, 1, 2 ou 3.",
+      "categoria": "pressao",
+      "unidade": "PSI",
+      "min": 0.0,
+      "max": 425.0,
+      "padrao": 32.0
+    },
+    {
+      "codigo": "C08",
+      "nome": "Limite de zona morta inferior",
+      "descricao": "Limite inferior da zona morta. Com tipo linear ou rodízio, modo despressurizar e saída analógica desligada, dentro da faixa entre C08 e C09 o número de saídas ativas não muda, mesmo com flutuação de pressão. Vale para C01 = 0, 1, 2 ou 3.",
+      "categoria": "pressao",
+      "unidade": "PSI",
+      "min": 0.0,
+      "max": 850.0,
+      "padrao": 0.0
+    },
+    {
+      "codigo": "C09",
+      "nome": "Limite de zona morta superior",
+      "descricao": "Limite superior da zona morta (veja C08). Vale para C01 = 0, 1, 2 ou 3.",
+      "categoria": "pressao",
+      "unidade": "PSI",
+      "min": 0.0,
+      "max": 850.0,
+      "padrao": 0.0
+    },
+    {
+      "codigo": "C10",
+      "nome": "Habilitação de saída analógica",
+      "descricao": "Define se o controle usa a saída analógica 0-10 V (para inversor de frequência).",
+      "categoria": "pressao",
+      "unidade": "código",
+      "min": 0.0,
+      "max": 1.0,
+      "padrao": 0.0,
+      "opcoes": [
+        {
+          "valor": 0,
+          "visor": "OFF",
+          "rotulo": "Desligada: o controle não usa a saída analógica"
+        },
+        {
+          "valor": 1,
+          "visor": "On",
+          "rotulo": "Ligada: o controle usa a saída analógica"
+        }
+      ]
+    },
+    {
+      "codigo": "C11",
+      "nome": "Modo de controle da saída analógica",
+      "descricao": "Modo de controle da saída analógica: despressurizar ou pressurizar. Vale para C01 = 4 (Individual).",
+      "categoria": "pressao",
+      "unidade": "código",
+      "min": 0.0,
+      "max": 1.0,
+      "padrao": 0.0,
+      "opcoes": [
+        {
+          "valor": 0,
+          "visor": "0",
+          "rotulo": "Despressurizar"
+        },
+        {
+          "valor": 1,
+          "visor": "1",
+          "rotulo": "Pressurizar"
+        }
+      ]
+    },
+    {
+      "codigo": "C12",
+      "nome": "Limite mínimo de setpoint da saída analógica",
+      "descricao": "Limite inferior do setpoint da saída analógica, para evitar valores exageradamente baixos. Vale para C01 = 4 (Individual).",
+      "categoria": "pressao",
+      "unidade": "PSI",
+      "min": 0.0,
+      "max": 850.0,
+      "padrao": 0.0
+    },
+    {
+      "codigo": "C13",
+      "nome": "Limite máximo de setpoint da saída analógica",
+      "descricao": "Limite superior do setpoint da saída analógica, para evitar valores exageradamente altos. Vale para C01 = 4 (Individual).",
+      "categoria": "pressao",
+      "unidade": "PSI",
+      "min": 0.0,
+      "max": 850.0,
+      "padrao": 850.0
+    },
+    {
+      "codigo": "C14",
+      "nome": "Setpoint de pressão da saída analógica",
+      "descricao": "Pressão de controle da saída analógica. Vale para C01 = 4 (Individual).",
+      "categoria": "pressao",
+      "unidade": "PSI",
+      "min": 0.0,
+      "max": 850.0,
+      "padrao": 100.0
+    },
+    {
+      "codigo": "C15",
+      "nome": "Histerese da saída analógica",
+      "descricao": "Diferencial de pressão que define a faixa em que a saída analógica atua. O percentual depende dos valores mínimo e máximo, do número de saídas de pressostato e do tipo de controle.",
+      "categoria": "pressao",
+      "unidade": "PSI",
+      "min": 0.0,
+      "max": 425.0,
+      "padrao": 10.0
+    },
+    {
+      "codigo": "C16",
+      "nome": "Valor mínimo da saída analógica",
+      "descricao": "Valor mínimo da saída analógica quando acionada; limita a rotação mínima do compressor/ventilador. É % de 10 V (50% = 5 V).",
+      "categoria": "pressao",
+      "unidade": "%",
+      "min": 0.0,
+      "max": 100.0,
+      "padrao": 20.0
+    },
+    {
+      "codigo": "C17",
+      "nome": "Valor máximo da saída analógica",
+      "descricao": "Valor máximo da saída analógica quando acionada; limita a rotação máxima do compressor/ventilador. É % de 10 V (50% = 5 V).",
+      "categoria": "pressao",
+      "unidade": "%",
+      "min": 0.0,
+      "max": 100.0,
+      "padrao": 100.0
+    },
+    {
+      "codigo": "C18",
+      "nome": "Capacidade saída analógica",
+      "descricao": "Capacidade do estágio analógico no tipo de controle Capacidades (C01 = 3). A soma das capacidades dos estágios de pressostato e da analógica (se ativa) não deve passar de 100%.",
+      "categoria": "pressao",
+      "unidade": "%",
+      "min": 0.0,
+      "max": 100.0,
+      "padrao": 20.0
+    },
+    {
+      "codigo": "C19",
+      "nome": "Tempo máximo de operação entre manutenções da saída analógica",
+      "descricao": "Tempo (×10 h) que o estágio analógico pode funcionar sem manutenção.",
+      "categoria": "pressao",
+      "unidade": "×10 h",
+      "min": 0.0,
+      "max": 999.0,
+      "padrao": 999.0
+    },
+    {
+      "codigo": "C20",
+      "nome": "Estágio 1 - Tipo de estágio",
+      "descricao": "Tipo de função da saída digital 1 (borne 11).",
+      "categoria": "pressao",
+      "unidade": "código",
+      "min": 0.0,
+      "max": 6.0,
+      "padrao": 0.0,
+      "opcoes": [
+        {
+          "valor": 0,
+          "visor": "0",
+          "rotulo": "Sem função: o estágio fica sempre desligado"
+        },
+        {
+          "valor": 1,
+          "visor": "1",
+          "rotulo": "Pressostato: saída para compressor/ventilador"
+        },
+        {
+          "valor": 2,
+          "visor": "2",
+          "rotulo": "Start/Stop: partida/parada de inversor de frequência"
+        },
+        {
+          "valor": 3,
+          "visor": "3",
+          "rotulo": "Timer cíclico começando ligado (tempos F38, F39, F40)"
+        },
+        {
+          "valor": 4,
+          "visor": "4",
+          "rotulo": "Timer cíclico começando desligado (tempos F38, F39, F40)"
+        },
+        {
+          "valor": 5,
+          "visor": "5",
+          "rotulo": "Alarme intra-faixa (limites mínimo e máximo do estágio)"
+        },
+        {
+          "valor": 6,
+          "visor": "6",
+          "rotulo": "Alarme extra-faixa (limites mínimo e máximo do estágio)"
+        }
+      ]
+    },
+    {
+      "codigo": "C21",
+      "nome": "Estágio 1 - Tempo máximo de operação entre manutenções",
+      "descricao": "Tempo (×10 h) que o estágio 1 pode funcionar sem manutenção. Só vale para estágio de pressostato ou start/stop (tipos 1 e 2).",
+      "categoria": "pressao",
+      "unidade": "×10 h",
+      "min": 0.0,
+      "max": 999.0,
+      "padrao": 999.0
+    },
+    {
+      "codigo": "C22",
+      "nome": "Estágio 1 - Capacidade",
+      "descricao": "Capacidade do estágio 1 no tipo de controle Capacidades (C01 = 3). A soma das capacidades dos estágios de pressostato e da analógica (se ativa) não deve passar de 100%.",
+      "categoria": "pressao",
+      "unidade": "%",
+      "min": 0.0,
+      "max": 100.0,
+      "padrao": 20.0
+    },
+    {
+      "codigo": "C23",
+      "nome": "Estágio 1 - Modo de controle",
+      "descricao": "Modo de controle do estágio 1: despressurizar ou pressurizar. Vale para C01 = 4 (Individual).",
+      "categoria": "pressao",
+      "unidade": "código",
+      "min": 0.0,
+      "max": 1.0,
+      "padrao": 0.0,
+      "opcoes": [
+        {
+          "valor": 0,
+          "visor": "0",
+          "rotulo": "Despressurizar"
+        },
+        {
+          "valor": 1,
+          "visor": "1",
+          "rotulo": "Pressurizar"
+        }
+      ]
+    },
+    {
+      "codigo": "C24",
+      "nome": "Estágio 1 - Limite mínimo do setpoint",
+      "descricao": "Limite inferior do setpoint do estágio 1. Também é o limite inferior de pressão dos alarmes intra/extra-faixa (tipos 5 e 6). Vale para C01 = 4 (Individual).",
+      "categoria": "pressao",
+      "unidade": "PSI",
+      "min": 0.0,
+      "max": 850.0,
+      "padrao": 0.0
+    },
+    {
+      "codigo": "C25",
+      "nome": "Estágio 1 - Limite máximo do setpoint",
+      "descricao": "Limite superior do setpoint do estágio 1. Também é o limite superior de pressão dos alarmes intra/extra-faixa (tipos 5 e 6). Vale para C01 = 4 (Individual).",
+      "categoria": "pressao",
+      "unidade": "PSI",
+      "min": 0.0,
+      "max": 850.0,
+      "padrao": 850.0
+    },
+    {
+      "codigo": "C26",
+      "nome": "Estágio 1 - Setpoint",
+      "descricao": "Pressão de controle do estágio 1. Vale para C01 = 4 (Individual).",
+      "categoria": "pressao",
+      "unidade": "PSI",
+      "min": 0.0,
+      "max": 850.0,
+      "padrao": 100.0
+    },
+    {
+      "codigo": "C27",
+      "nome": "Estágio 1 - Histerese",
+      "descricao": "Diferença de pressão em relação ao setpoint do estágio 1 para ligá-lo ou desligá-lo. Vale para C01 = 4 (Individual).",
+      "categoria": "pressao",
+      "unidade": "PSI",
+      "min": 0.0,
+      "max": 425.0,
+      "padrao": 100.0
+    },
+    {
+      "codigo": "C28",
+      "nome": "Estágio 2 - Tipo de estágio",
+      "descricao": "Tipo de função da saída digital 2 (borne 12).",
+      "categoria": "pressao",
+      "unidade": "código",
+      "min": 0.0,
+      "max": 7.0,
+      "padrao": 0.0,
+      "opcoes": [
+        {
+          "valor": 0,
+          "visor": "0",
+          "rotulo": "Sem função: o estágio fica sempre desligado"
+        },
+        {
+          "valor": 1,
+          "visor": "1",
+          "rotulo": "Pressostato: saída para compressor/ventilador"
+        },
+        {
+          "valor": 2,
+          "visor": "2",
+          "rotulo": "Start/Stop: partida/parada de inversor de frequência"
+        },
+        {
+          "valor": 3,
+          "visor": "3",
+          "rotulo": "Timer cíclico começando ligado (tempos F38, F39, F40)"
+        },
+        {
+          "valor": 4,
+          "visor": "4",
+          "rotulo": "Timer cíclico começando desligado (tempos F38, F39, F40)"
+        },
+        {
+          "valor": 5,
+          "visor": "5",
+          "rotulo": "Alarme intra-faixa (limites mínimo e máximo do estágio)"
+        },
+        {
+          "valor": 6,
+          "visor": "6",
+          "rotulo": "Alarme extra-faixa (limites mínimo e máximo do estágio)"
+        },
+        {
+          "valor": 7,
+          "visor": "7",
+          "rotulo": "Alarme extra-faixa relativo ao setpoint do estágio 1 (setpoint ± histerese do estágio 1)"
+        }
+      ]
+    },
+    {
+      "codigo": "C29",
+      "nome": "Estágio 2 - Tempo máximo de operação entre manutenções",
+      "descricao": "Tempo (×10 h) que o estágio 2 pode funcionar sem manutenção. Só vale para estágio de pressostato ou start/stop (tipos 1 e 2).",
+      "categoria": "pressao",
+      "unidade": "×10 h",
+      "min": 0.0,
+      "max": 999.0,
+      "padrao": 999.0
+    },
+    {
+      "codigo": "C30",
+      "nome": "Estágio 2 - Capacidade",
+      "descricao": "Capacidade do estágio 2 no tipo de controle Capacidades (C01 = 3). A soma das capacidades dos estágios de pressostato e da analógica (se ativa) não deve passar de 100%.",
+      "categoria": "pressao",
+      "unidade": "%",
+      "min": 0.0,
+      "max": 100.0,
+      "padrao": 20.0
+    },
+    {
+      "codigo": "C31",
+      "nome": "Estágio 2 - Modo de controle",
+      "descricao": "Modo de controle do estágio 2: despressurizar ou pressurizar. Vale para C01 = 4 (Individual).",
+      "categoria": "pressao",
+      "unidade": "código",
+      "min": 0.0,
+      "max": 1.0,
+      "padrao": 0.0,
+      "opcoes": [
+        {
+          "valor": 0,
+          "visor": "0",
+          "rotulo": "Despressurizar"
+        },
+        {
+          "valor": 1,
+          "visor": "1",
+          "rotulo": "Pressurizar"
+        }
+      ]
+    },
+    {
+      "codigo": "C32",
+      "nome": "Estágio 2 - Limite mínimo do setpoint",
+      "descricao": "Limite inferior do setpoint do estágio 2. Também é o limite inferior de pressão dos alarmes intra/extra-faixa (tipos 5 e 6). Vale para C01 = 4 (Individual).",
+      "categoria": "pressao",
+      "unidade": "PSI",
+      "min": 0.0,
+      "max": 850.0,
+      "padrao": 0.0
+    },
+    {
+      "codigo": "C33",
+      "nome": "Estágio 2 - Limite máximo do setpoint",
+      "descricao": "Limite superior do setpoint do estágio 2. Também é o limite superior de pressão dos alarmes intra/extra-faixa (tipos 5 e 6). Vale para C01 = 4 (Individual).",
+      "categoria": "pressao",
+      "unidade": "PSI",
+      "min": 0.0,
+      "max": 850.0,
+      "padrao": 850.0
+    },
+    {
+      "codigo": "C34",
+      "nome": "Estágio 2 - Setpoint",
+      "descricao": "Pressão de controle do estágio 2. Vale para C01 = 4 (Individual).",
+      "categoria": "pressao",
+      "unidade": "PSI",
+      "min": 0.0,
+      "max": 850.0,
+      "padrao": 100.0
+    },
+    {
+      "codigo": "C35",
+      "nome": "Estágio 2 - Histerese",
+      "descricao": "Diferença de pressão em relação ao setpoint do estágio 2 para ligá-lo ou desligá-lo. Vale para C01 = 4 (Individual).",
+      "categoria": "pressao",
+      "unidade": "PSI",
+      "min": 0.0,
+      "max": 425.0,
+      "padrao": 100.0
+    },
+    {
+      "codigo": "C36",
+      "nome": "Estágio 3 - Tipo de estágio",
+      "descricao": "Tipo de função da saída digital 3 (borne 13).",
+      "categoria": "pressao",
+      "unidade": "código",
+      "min": 0.0,
+      "max": 7.0,
+      "padrao": 0.0,
+      "opcoes": [
+        {
+          "valor": 0,
+          "visor": "0",
+          "rotulo": "Sem função: o estágio fica sempre desligado"
+        },
+        {
+          "valor": 1,
+          "visor": "1",
+          "rotulo": "Pressostato: saída para compressor/ventilador"
+        },
+        {
+          "valor": 2,
+          "visor": "2",
+          "rotulo": "Start/Stop: partida/parada de inversor de frequência"
+        },
+        {
+          "valor": 3,
+          "visor": "3",
+          "rotulo": "Timer cíclico começando ligado (tempos F38, F39, F40)"
+        },
+        {
+          "valor": 4,
+          "visor": "4",
+          "rotulo": "Timer cíclico começando desligado (tempos F38, F39, F40)"
+        },
+        {
+          "valor": 5,
+          "visor": "5",
+          "rotulo": "Alarme intra-faixa (limites mínimo e máximo do estágio)"
+        },
+        {
+          "valor": 6,
+          "visor": "6",
+          "rotulo": "Alarme extra-faixa (limites mínimo e máximo do estágio)"
+        },
+        {
+          "valor": 7,
+          "visor": "7",
+          "rotulo": "Alarme extra-faixa relativo ao setpoint do estágio 1 (setpoint ± histerese do estágio 1)"
+        }
+      ]
+    },
+    {
+      "codigo": "C37",
+      "nome": "Estágio 3 - Tempo máximo de operação entre manutenções",
+      "descricao": "Tempo (×10 h) que o estágio 3 pode funcionar sem manutenção. Só vale para estágio de pressostato ou start/stop (tipos 1 e 2).",
+      "categoria": "pressao",
+      "unidade": "×10 h",
+      "min": 0.0,
+      "max": 999.0,
+      "padrao": 999.0
+    },
+    {
+      "codigo": "C38",
+      "nome": "Estágio 3 - Capacidade",
+      "descricao": "Capacidade do estágio 3 no tipo de controle Capacidades (C01 = 3). A soma das capacidades dos estágios de pressostato e da analógica (se ativa) não deve passar de 100%.",
+      "categoria": "pressao",
+      "unidade": "%",
+      "min": 0.0,
+      "max": 100.0,
+      "padrao": 20.0
+    },
+    {
+      "codigo": "C39",
+      "nome": "Estágio 3 - Modo de controle",
+      "descricao": "Modo de controle do estágio 3: despressurizar ou pressurizar. Vale para C01 = 4 (Individual).",
+      "categoria": "pressao",
+      "unidade": "código",
+      "min": 0.0,
+      "max": 1.0,
+      "padrao": 0.0,
+      "opcoes": [
+        {
+          "valor": 0,
+          "visor": "0",
+          "rotulo": "Despressurizar"
+        },
+        {
+          "valor": 1,
+          "visor": "1",
+          "rotulo": "Pressurizar"
+        }
+      ]
+    },
+    {
+      "codigo": "C40",
+      "nome": "Estágio 3 - Limite mínimo do setpoint",
+      "descricao": "Limite inferior do setpoint do estágio 3. Também é o limite inferior de pressão dos alarmes intra/extra-faixa (tipos 5 e 6). Vale para C01 = 4 (Individual).",
+      "categoria": "pressao",
+      "unidade": "PSI",
+      "min": 0.0,
+      "max": 850.0,
+      "padrao": 0.0
+    },
+    {
+      "codigo": "C41",
+      "nome": "Estágio 3 - Limite máximo do setpoint",
+      "descricao": "Limite superior do setpoint do estágio 3. Também é o limite superior de pressão dos alarmes intra/extra-faixa (tipos 5 e 6). Vale para C01 = 4 (Individual).",
+      "categoria": "pressao",
+      "unidade": "PSI",
+      "min": 0.0,
+      "max": 850.0,
+      "padrao": 850.0
+    },
+    {
+      "codigo": "C42",
+      "nome": "Estágio 3 - Setpoint",
+      "descricao": "Pressão de controle do estágio 3. Vale para C01 = 4 (Individual).",
+      "categoria": "pressao",
+      "unidade": "PSI",
+      "min": 0.0,
+      "max": 850.0,
+      "padrao": 100.0
+    },
+    {
+      "codigo": "C43",
+      "nome": "Estágio 3 - Histerese",
+      "descricao": "Diferença de pressão em relação ao setpoint do estágio 3 para ligá-lo ou desligá-lo. Vale para C01 = 4 (Individual).",
+      "categoria": "pressao",
+      "unidade": "PSI",
+      "min": 0.0,
+      "max": 425.0,
+      "padrao": 100.0
+    },
+    {
+      "codigo": "C44",
+      "nome": "Estágio 4 - Tipo de estágio",
+      "descricao": "Tipo de função da saída digital 4 (borne 14).",
+      "categoria": "pressao",
+      "unidade": "código",
+      "min": 0.0,
+      "max": 7.0,
+      "padrao": 0.0,
+      "opcoes": [
+        {
+          "valor": 0,
+          "visor": "0",
+          "rotulo": "Sem função: o estágio fica sempre desligado"
+        },
+        {
+          "valor": 1,
+          "visor": "1",
+          "rotulo": "Pressostato: saída para compressor/ventilador"
+        },
+        {
+          "valor": 2,
+          "visor": "2",
+          "rotulo": "Start/Stop: partida/parada de inversor de frequência"
+        },
+        {
+          "valor": 3,
+          "visor": "3",
+          "rotulo": "Timer cíclico começando ligado (tempos F38, F39, F40)"
+        },
+        {
+          "valor": 4,
+          "visor": "4",
+          "rotulo": "Timer cíclico começando desligado (tempos F38, F39, F40)"
+        },
+        {
+          "valor": 5,
+          "visor": "5",
+          "rotulo": "Alarme intra-faixa (limites mínimo e máximo do estágio)"
+        },
+        {
+          "valor": 6,
+          "visor": "6",
+          "rotulo": "Alarme extra-faixa (limites mínimo e máximo do estágio)"
+        },
+        {
+          "valor": 7,
+          "visor": "7",
+          "rotulo": "Alarme extra-faixa relativo ao setpoint do estágio 1 (setpoint ± histerese do estágio 1)"
+        }
+      ]
+    },
+    {
+      "codigo": "C45",
+      "nome": "Estágio 4 - Tempo máximo de operação entre manutenções",
+      "descricao": "Tempo (×10 h) que o estágio 4 pode funcionar sem manutenção. Só vale para estágio de pressostato ou start/stop (tipos 1 e 2).",
+      "categoria": "pressao",
+      "unidade": "×10 h",
+      "min": 0.0,
+      "max": 999.0,
+      "padrao": 999.0
+    },
+    {
+      "codigo": "C46",
+      "nome": "Estágio 4 - Capacidade",
+      "descricao": "Capacidade do estágio 4 no tipo de controle Capacidades (C01 = 3). A soma das capacidades dos estágios de pressostato e da analógica (se ativa) não deve passar de 100%.",
+      "categoria": "pressao",
+      "unidade": "%",
+      "min": 0.0,
+      "max": 100.0,
+      "padrao": 20.0
+    },
+    {
+      "codigo": "C47",
+      "nome": "Estágio 4 - Modo de controle",
+      "descricao": "Modo de controle do estágio 4: despressurizar ou pressurizar. Vale para C01 = 4 (Individual).",
+      "categoria": "pressao",
+      "unidade": "código",
+      "min": 0.0,
+      "max": 1.0,
+      "padrao": 0.0,
+      "opcoes": [
+        {
+          "valor": 0,
+          "visor": "0",
+          "rotulo": "Despressurizar"
+        },
+        {
+          "valor": 1,
+          "visor": "1",
+          "rotulo": "Pressurizar"
+        }
+      ]
+    },
+    {
+      "codigo": "C48",
+      "nome": "Estágio 4 - Limite mínimo do setpoint",
+      "descricao": "Limite inferior do setpoint do estágio 4. Também é o limite inferior de pressão dos alarmes intra/extra-faixa (tipos 5 e 6). Vale para C01 = 4 (Individual).",
+      "categoria": "pressao",
+      "unidade": "PSI",
+      "min": 0.0,
+      "max": 850.0,
+      "padrao": 0.0
+    },
+    {
+      "codigo": "C49",
+      "nome": "Estágio 4 - Limite máximo do setpoint",
+      "descricao": "Limite superior do setpoint do estágio 4. Também é o limite superior de pressão dos alarmes intra/extra-faixa (tipos 5 e 6). Vale para C01 = 4 (Individual).",
+      "categoria": "pressao",
+      "unidade": "PSI",
+      "min": 0.0,
+      "max": 850.0,
+      "padrao": 850.0
+    },
+    {
+      "codigo": "C50",
+      "nome": "Estágio 4 - Setpoint",
+      "descricao": "Pressão de controle do estágio 4. Vale para C01 = 4 (Individual).",
+      "categoria": "pressao",
+      "unidade": "PSI",
+      "min": 0.0,
+      "max": 850.0,
+      "padrao": 100.0
+    },
+    {
+      "codigo": "C51",
+      "nome": "Estágio 4 - Histerese",
+      "descricao": "Diferença de pressão em relação ao setpoint do estágio 4 para ligá-lo ou desligá-lo. Vale para C01 = 4 (Individual).",
+      "categoria": "pressao",
+      "unidade": "PSI",
+      "min": 0.0,
+      "max": 425.0,
+      "padrao": 100.0
+    },
+    {
+      "codigo": "C52",
+      "nome": "Estágio 5 - Tipo de estágio",
+      "descricao": "Tipo de função da saída digital 5 (borne 15).",
+      "categoria": "pressao",
+      "unidade": "código",
+      "min": 0.0,
+      "max": 7.0,
+      "padrao": 0.0,
+      "opcoes": [
+        {
+          "valor": 0,
+          "visor": "0",
+          "rotulo": "Sem função: o estágio fica sempre desligado"
+        },
+        {
+          "valor": 1,
+          "visor": "1",
+          "rotulo": "Pressostato: saída para compressor/ventilador"
+        },
+        {
+          "valor": 2,
+          "visor": "2",
+          "rotulo": "Start/Stop: partida/parada de inversor de frequência"
+        },
+        {
+          "valor": 3,
+          "visor": "3",
+          "rotulo": "Timer cíclico começando ligado (tempos F38, F39, F40)"
+        },
+        {
+          "valor": 4,
+          "visor": "4",
+          "rotulo": "Timer cíclico começando desligado (tempos F38, F39, F40)"
+        },
+        {
+          "valor": 5,
+          "visor": "5",
+          "rotulo": "Alarme intra-faixa (limites mínimo e máximo do estágio)"
+        },
+        {
+          "valor": 6,
+          "visor": "6",
+          "rotulo": "Alarme extra-faixa (limites mínimo e máximo do estágio)"
+        },
+        {
+          "valor": 7,
+          "visor": "7",
+          "rotulo": "Alarme extra-faixa relativo ao setpoint do estágio 1 (setpoint ± histerese do estágio 1)"
+        }
+      ]
+    },
+    {
+      "codigo": "C53",
+      "nome": "Estágio 5 - Tempo máximo de operação entre manutenções",
+      "descricao": "Tempo (×10 h) que o estágio 5 pode funcionar sem manutenção. Só vale para estágio de pressostato ou start/stop (tipos 1 e 2).",
+      "categoria": "pressao",
+      "unidade": "×10 h",
+      "min": 0.0,
+      "max": 999.0,
+      "padrao": 999.0
+    },
+    {
+      "codigo": "C54",
+      "nome": "Estágio 5 - Capacidade",
+      "descricao": "Capacidade do estágio 5 no tipo de controle Capacidades (C01 = 3). A soma das capacidades dos estágios de pressostato e da analógica (se ativa) não deve passar de 100%.",
+      "categoria": "pressao",
+      "unidade": "%",
+      "min": 0.0,
+      "max": 100.0,
+      "padrao": 20.0
+    },
+    {
+      "codigo": "C55",
+      "nome": "Estágio 5 - Modo de controle",
+      "descricao": "Modo de controle do estágio 5: despressurizar ou pressurizar. Vale para C01 = 4 (Individual).",
+      "categoria": "pressao",
+      "unidade": "código",
+      "min": 0.0,
+      "max": 1.0,
+      "padrao": 0.0,
+      "opcoes": [
+        {
+          "valor": 0,
+          "visor": "0",
+          "rotulo": "Despressurizar"
+        },
+        {
+          "valor": 1,
+          "visor": "1",
+          "rotulo": "Pressurizar"
+        }
+      ]
+    },
+    {
+      "codigo": "C56",
+      "nome": "Estágio 5 - Limite mínimo do setpoint",
+      "descricao": "Limite inferior do setpoint do estágio 5. Também é o limite inferior de pressão dos alarmes intra/extra-faixa (tipos 5 e 6). Vale para C01 = 4 (Individual).",
+      "categoria": "pressao",
+      "unidade": "PSI",
+      "min": 0.0,
+      "max": 850.0,
+      "padrao": 0.0
+    },
+    {
+      "codigo": "C57",
+      "nome": "Estágio 5 - Limite máximo do setpoint",
+      "descricao": "Limite superior do setpoint do estágio 5. Também é o limite superior de pressão dos alarmes intra/extra-faixa (tipos 5 e 6). Vale para C01 = 4 (Individual).",
+      "categoria": "pressao",
+      "unidade": "PSI",
+      "min": 0.0,
+      "max": 850.0,
+      "padrao": 850.0
+    },
+    {
+      "codigo": "C58",
+      "nome": "Estágio 5 - Setpoint",
+      "descricao": "Pressão de controle do estágio 5. Vale para C01 = 4 (Individual).",
+      "categoria": "pressao",
+      "unidade": "PSI",
+      "min": 0.0,
+      "max": 850.0,
+      "padrao": 100.0
+    },
+    {
+      "codigo": "C59",
+      "nome": "Estágio 5 - Histerese",
+      "descricao": "Diferença de pressão em relação ao setpoint do estágio 5 para ligá-lo ou desligá-lo. Vale para C01 = 4 (Individual).",
+      "categoria": "pressao",
+      "unidade": "PSI",
+      "min": 0.0,
+      "max": 425.0,
+      "padrao": 100.0
+    },
+    {
+      "codigo": "P01",
+      "nome": "Seleção da curva de gás",
+      "descricao": "Curva de gás saturado do fluido do sistema, usada no cálculo do superaquecimento (sucção) ou sub-resfriamento (descarga). As curvas pré-programadas seguem o ponto de orvalho (dew point). Com Personalizada, os 10 pontos P02 a P21 são ajustados à mão.",
+      "categoria": "pressao",
+      "unidade": "código",
+      "min": 0,
+      "max": 15,
+      "padrao": 15,
+      "opcoes": [
+        {
+          "valor": 0,
+          "visor": "0",
+          "rotulo": "R22"
+        },
+        {
+          "valor": 1,
+          "visor": "1",
+          "rotulo": "R32"
+        },
+        {
+          "valor": 2,
+          "visor": "2",
+          "rotulo": "R134A"
+        },
+        {
+          "valor": 3,
+          "visor": "3",
+          "rotulo": "R290"
+        },
+        {
+          "valor": 4,
+          "visor": "4",
+          "rotulo": "R401A"
+        },
+        {
+          "valor": 5,
+          "visor": "5",
+          "rotulo": "R404A/R507A"
+        },
+        {
+          "valor": 6,
+          "visor": "6",
+          "rotulo": "R407A"
+        },
+        {
+          "valor": 7,
+          "visor": "7",
+          "rotulo": "R407F"
+        },
+        {
+          "valor": 8,
+          "visor": "8",
+          "rotulo": "R410A"
+        },
+        {
+          "valor": 9,
+          "visor": "9",
+          "rotulo": "R422D"
+        },
+        {
+          "valor": 10,
+          "visor": "10",
+          "rotulo": "R600"
+        },
+        {
+          "valor": 11,
+          "visor": "11",
+          "rotulo": "R600A"
+        },
+        {
+          "valor": 12,
+          "visor": "12",
+          "rotulo": "R717 (NH3)"
+        },
+        {
+          "valor": 13,
+          "visor": "13",
+          "rotulo": "R744 (CO2)"
+        },
+        {
+          "valor": 14,
+          "visor": "14",
+          "rotulo": "R1270"
+        },
+        {
+          "valor": 15,
+          "visor": "15",
+          "rotulo": "Personalizada (valores manuais)"
+        }
+      ]
+    },
+    {
+      "codigo": "P02",
+      "nome": "Ponto 1 - Pressão da curva mapeada",
+      "descricao": "Pressão do ponto 1 da curva de gás saturado personalizada (P01 = 15). O valor −1 deixa o ponto sem uso.",
+      "categoria": "pressao",
+      "unidade": "PSI",
+      "min": -1,
+      "max": 850,
+      "padrao": -1
+    },
+    {
+      "codigo": "P03",
+      "nome": "Ponto 1 - Temperatura da curva mapeada",
+      "descricao": "Temperatura do ponto 1 da curva de gás saturado personalizada (P01 = 15). O valor −50,1 °C deixa o ponto sem uso.",
+      "categoria": "pressao",
+      "unidade": "°C",
+      "min": -50.1,
+      "max": 200,
+      "padrao": -50.1,
+      "passo": 0.1
+    },
+    {
+      "codigo": "P04",
+      "nome": "Ponto 2 - Pressão da curva mapeada",
+      "descricao": "Pressão do ponto 2 da curva de gás saturado personalizada (P01 = 15). O valor −1 deixa o ponto sem uso.",
+      "categoria": "pressao",
+      "unidade": "PSI",
+      "min": -1,
+      "max": 850,
+      "padrao": -1
+    },
+    {
+      "codigo": "P05",
+      "nome": "Ponto 2 - Temperatura da curva mapeada",
+      "descricao": "Temperatura do ponto 2 da curva de gás saturado personalizada (P01 = 15). O valor −50,1 °C deixa o ponto sem uso.",
+      "categoria": "pressao",
+      "unidade": "°C",
+      "min": -50.1,
+      "max": 200,
+      "padrao": -50.1,
+      "passo": 0.1
+    },
+    {
+      "codigo": "P06",
+      "nome": "Ponto 3 - Pressão da curva mapeada",
+      "descricao": "Pressão do ponto 3 da curva de gás saturado personalizada (P01 = 15). O valor −1 deixa o ponto sem uso.",
+      "categoria": "pressao",
+      "unidade": "PSI",
+      "min": -1,
+      "max": 850,
+      "padrao": -1
+    },
+    {
+      "codigo": "P07",
+      "nome": "Ponto 3 - Temperatura da curva mapeada",
+      "descricao": "Temperatura do ponto 3 da curva de gás saturado personalizada (P01 = 15). O valor −50,1 °C deixa o ponto sem uso.",
+      "categoria": "pressao",
+      "unidade": "°C",
+      "min": -50.1,
+      "max": 200,
+      "padrao": -50.1,
+      "passo": 0.1
+    },
+    {
+      "codigo": "P08",
+      "nome": "Ponto 4 - Pressão da curva mapeada",
+      "descricao": "Pressão do ponto 4 da curva de gás saturado personalizada (P01 = 15). O valor −1 deixa o ponto sem uso.",
+      "categoria": "pressao",
+      "unidade": "PSI",
+      "min": -1,
+      "max": 850,
+      "padrao": -1
+    },
+    {
+      "codigo": "P09",
+      "nome": "Ponto 4 - Temperatura da curva mapeada",
+      "descricao": "Temperatura do ponto 4 da curva de gás saturado personalizada (P01 = 15). O valor −50,1 °C deixa o ponto sem uso.",
+      "categoria": "pressao",
+      "unidade": "°C",
+      "min": -50.1,
+      "max": 200,
+      "padrao": -50.1,
+      "passo": 0.1
+    },
+    {
+      "codigo": "P10",
+      "nome": "Ponto 5 - Pressão da curva mapeada",
+      "descricao": "Pressão do ponto 5 da curva de gás saturado personalizada (P01 = 15). O valor −1 deixa o ponto sem uso.",
+      "categoria": "pressao",
+      "unidade": "PSI",
+      "min": -1,
+      "max": 850,
+      "padrao": -1
+    },
+    {
+      "codigo": "P11",
+      "nome": "Ponto 5 - Temperatura da curva mapeada",
+      "descricao": "Temperatura do ponto 5 da curva de gás saturado personalizada (P01 = 15). O valor −50,1 °C deixa o ponto sem uso.",
+      "categoria": "pressao",
+      "unidade": "°C",
+      "min": -50.1,
+      "max": 200,
+      "padrao": -50.1,
+      "passo": 0.1
+    },
+    {
+      "codigo": "P12",
+      "nome": "Ponto 6 - Pressão da curva mapeada",
+      "descricao": "Pressão do ponto 6 da curva de gás saturado personalizada (P01 = 15). O valor −1 deixa o ponto sem uso.",
+      "categoria": "pressao",
+      "unidade": "PSI",
+      "min": -1,
+      "max": 850,
+      "padrao": -1
+    },
+    {
+      "codigo": "P13",
+      "nome": "Ponto 6 - Temperatura da curva mapeada",
+      "descricao": "Temperatura do ponto 6 da curva de gás saturado personalizada (P01 = 15). O valor −50,1 °C deixa o ponto sem uso.",
+      "categoria": "pressao",
+      "unidade": "°C",
+      "min": -50.1,
+      "max": 200,
+      "padrao": -50.1,
+      "passo": 0.1
+    },
+    {
+      "codigo": "P14",
+      "nome": "Ponto 7 - Pressão da curva mapeada",
+      "descricao": "Pressão do ponto 7 da curva de gás saturado personalizada (P01 = 15). O valor −1 deixa o ponto sem uso.",
+      "categoria": "pressao",
+      "unidade": "PSI",
+      "min": -1,
+      "max": 850,
+      "padrao": -1
+    },
+    {
+      "codigo": "P15",
+      "nome": "Ponto 7 - Temperatura da curva mapeada",
+      "descricao": "Temperatura do ponto 7 da curva de gás saturado personalizada (P01 = 15). O valor −50,1 °C deixa o ponto sem uso.",
+      "categoria": "pressao",
+      "unidade": "°C",
+      "min": -50.1,
+      "max": 200,
+      "padrao": -50.1,
+      "passo": 0.1
+    },
+    {
+      "codigo": "P16",
+      "nome": "Ponto 8 - Pressão da curva mapeada",
+      "descricao": "Pressão do ponto 8 da curva de gás saturado personalizada (P01 = 15). O valor −1 deixa o ponto sem uso.",
+      "categoria": "pressao",
+      "unidade": "PSI",
+      "min": -1,
+      "max": 850,
+      "padrao": -1
+    },
+    {
+      "codigo": "P17",
+      "nome": "Ponto 8 - Temperatura da curva mapeada",
+      "descricao": "Temperatura do ponto 8 da curva de gás saturado personalizada (P01 = 15). O valor −50,1 °C deixa o ponto sem uso.",
+      "categoria": "pressao",
+      "unidade": "°C",
+      "min": -50.1,
+      "max": 200,
+      "padrao": -50.1,
+      "passo": 0.1
+    },
+    {
+      "codigo": "P18",
+      "nome": "Ponto 9 - Pressão da curva mapeada",
+      "descricao": "Pressão do ponto 9 da curva de gás saturado personalizada (P01 = 15). O valor −1 deixa o ponto sem uso.",
+      "categoria": "pressao",
+      "unidade": "PSI",
+      "min": -1,
+      "max": 850,
+      "padrao": -1
+    },
+    {
+      "codigo": "P19",
+      "nome": "Ponto 9 - Temperatura da curva mapeada",
+      "descricao": "Temperatura do ponto 9 da curva de gás saturado personalizada (P01 = 15). O valor −50,1 °C deixa o ponto sem uso.",
+      "categoria": "pressao",
+      "unidade": "°C",
+      "min": -50.1,
+      "max": 200,
+      "padrao": -50.1,
+      "passo": 0.1
+    },
+    {
+      "codigo": "P20",
+      "nome": "Ponto 10 - Pressão da curva mapeada",
+      "descricao": "Pressão do ponto 10 da curva de gás saturado personalizada (P01 = 15). O valor −1 deixa o ponto sem uso.",
+      "categoria": "pressao",
+      "unidade": "PSI",
+      "min": -1,
+      "max": 850,
+      "padrao": -1
+    },
+    {
+      "codigo": "P21",
+      "nome": "Ponto 10 - Temperatura da curva mapeada",
+      "descricao": "Temperatura do ponto 10 da curva de gás saturado personalizada (P01 = 15). O valor −50,1 °C deixa o ponto sem uso.",
+      "categoria": "pressao",
+      "unidade": "°C",
+      "min": -50.1,
+      "max": 200,
+      "padrao": -50.1,
+      "passo": 0.1
+    }
+  ],
+  "ligacao": {
+    "bornes": [
+      {
+        "numero": 1,
+        "funcao": "saida_analogica",
+        "rotulo": "Saída analógica ANOUT 0-10 V",
+        "detalhe": "Para o inversor de frequência; o retorno vai ao GND (borne 9). Máx. 10 mA"
+      },
+      {
+        "numero": 2,
+        "funcao": "entrada",
+        "rotulo": "Entrada digital DIGIN",
+        "detalhe": "Contato seco entre o borne 2 e o GND (borne 9)"
+      },
+      {
+        "numero": 3,
+        "funcao": "sensor_s2",
+        "rotulo": "Sensor S2 (temperatura, NTC)",
+        "detalhe": "Entre o borne 3 e o GND (borne 9)"
+      },
+      {
+        "numero": 4,
+        "funcao": "sensor_p1",
+        "rotulo": "Transdutor de pressão S1: sinal 4-20 mA",
+        "detalhe": "Fio verde ou branco do transdutor; o fio marrom vai aos +12 Vdc (borne 10)"
+      },
+      {
+        "numero": 5,
+        "funcao": "serial",
+        "rotulo": "Rede PCT-410E: A",
+        "detalhe": "RS-485 secundária entre controladores PCT-410E Plus"
+      },
+      {
+        "numero": 6,
+        "funcao": "serial",
+        "rotulo": "Rede PCT-410E: B",
+        "detalhe": "RS-485 secundária entre controladores PCT-410E Plus"
+      },
+      {
+        "numero": 7,
+        "funcao": "serial",
+        "rotulo": "Sitrad: A",
+        "detalhe": "RS-485 primária para o software Sitrad"
+      },
+      {
+        "numero": 8,
+        "funcao": "serial",
+        "rotulo": "Sitrad: B",
+        "detalhe": "RS-485 primária para o software Sitrad"
+      },
+      {
+        "numero": 9,
+        "funcao": "alimentacao",
+        "rotulo": "Alimentação: GND (−)",
+        "detalhe": "Negativo da fonte; também é o retorno de ANOUT, DIGIN e S2"
+      },
+      {
+        "numero": 10,
+        "funcao": "alimentacao",
+        "rotulo": "Alimentação: +12 Vdc",
+        "detalhe": "Positivo da fonte; também alimenta o transdutor de pressão (fio marrom)"
+      },
+      {
+        "numero": 11,
+        "funcao": "rele_d1",
+        "rotulo": "Saída digital DIGOUT1 (NA)"
+      },
+      {
+        "numero": 12,
+        "funcao": "rele_d2",
+        "rotulo": "Saída digital DIGOUT2 (NA)"
+      },
+      {
+        "numero": 13,
+        "funcao": "rele_d3",
+        "rotulo": "Saída digital DIGOUT3 (NA)"
+      },
+      {
+        "numero": 14,
+        "funcao": "rele_d4",
+        "rotulo": "Saída digital DIGOUT4 (NA)"
+      },
+      {
+        "numero": 15,
+        "funcao": "rele_d5",
+        "rotulo": "Saída digital DIGOUT5 (NA)"
+      },
+      {
+        "numero": 16,
+        "funcao": "rele_alarme",
+        "rotulo": "Saída de alarme ALARMOUT (NF)"
+      },
+      {
+        "numero": 17,
+        "funcao": "comum",
+        "rotulo": "COMUM das saídas 11 a 16",
+        "detalhe": "Recebe a fase ou o comando da carga"
+      }
+    ],
+    "reles": [
+      {
+        "funcao": "rele_d1",
+        "bornes": [
+          17,
+          11
+        ],
+        "correnteMax_A": 1,
+        "tensaoMax_V": 250,
+        "contato": "NA"
+      },
+      {
+        "funcao": "rele_d2",
+        "bornes": [
+          17,
+          12
+        ],
+        "correnteMax_A": 1,
+        "tensaoMax_V": 250,
+        "contato": "NA"
+      },
+      {
+        "funcao": "rele_d3",
+        "bornes": [
+          17,
+          13
+        ],
+        "correnteMax_A": 1,
+        "tensaoMax_V": 250,
+        "contato": "NA"
+      },
+      {
+        "funcao": "rele_d4",
+        "bornes": [
+          17,
+          14
+        ],
+        "correnteMax_A": 1,
+        "tensaoMax_V": 250,
+        "contato": "NA"
+      },
+      {
+        "funcao": "rele_d5",
+        "bornes": [
+          17,
+          15
+        ],
+        "correnteMax_A": 1,
+        "tensaoMax_V": 250,
+        "contato": "NA"
+      },
+      {
+        "funcao": "rele_alarme",
+        "bornes": [
+          17,
+          16
+        ],
+        "correnteMax_A": 3,
+        "tensaoMax_V": 250,
+        "contato": "NF"
+      }
+    ],
+    "avisos": [
+      "Confira os números dos bornes no desenho do manual e na etiqueta do aparelho antes de ligar.",
+      "Cada saída digital aguenta só 1 A / 250 Vac (alarme: 3 A). Compressor e ventilador devem ser comandados por contatora: ligue a bobina da contatora na saída, nunca a carga direto.",
+      "O controlador é alimentado por fonte externa de 12 Vdc (250 mA): borne 9 = GND, borne 10 = +12 Vdc. A mesma fonte alimenta o transdutor (fio marrom aos +12 Vdc, fio verde ou branco ao borne 4).",
+      "A saída analógica entrega 0 a 10 Vdc e no máximo 10 mA, só para o sinal do inversor de frequência. Use o GND como retorno.",
+      "O manual manda usar chave de fenda 3/32\" (2,4 mm) nos bornes de sinal e Phillips nº 1 nos bornes de potência, e instalar o controlador longe de motores, contatoras e relés (interferência).",
+      "Desligue a alimentação antes de mexer na ligação."
+    ]
+  }
+}

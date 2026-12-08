@@ -52,7 +52,7 @@ describe('schema dos controladores', () => {
   it('schema recusa campo desconhecido, categoria inválida e conferido sem versão do manual', () => {
     const a = tc900() as unknown as Record<string, unknown>; a.extra = 1;
     expect(validar(a)).toBe(false);
-    const b = tc900(); (b.parametros[0] as { categoria: string }).categoria = 'pressao';
+    const b = tc900(); (b.parametros[0] as { categoria: string }).categoria = 'inexistente';
     expect(validar(b)).toBe(false);
     const c = tc900(); c.conferencia = { status: 'conferido', fonte: 'manual' };
     expect(validar(c)).toBe(false);

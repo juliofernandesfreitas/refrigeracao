@@ -1,9 +1,9 @@
 /** Ficha de um controlador digital de refrigeração (schema em assets/controladores/controlador.schema.json). */
 
-export type Categoria = 'temperatura' | 'degelo' | 'ventilador' | 'compressor' | 'alarme' | 'calibracao' | 'sistema' | 'umidade' | 'valvula';
-export type UnidadeParametro = '°C' | 'min' | 's' | 'h' | 'h.min' | 'PSI' | '%' | 'passos/s' | 'Hz×10' | '%UR' | 'V' | '×10 V' | 'código';
+export type Categoria = 'temperatura' | 'degelo' | 'ventilador' | 'compressor' | 'alarme' | 'calibracao' | 'sistema' | 'umidade' | 'valvula' | 'pressao';
+export type UnidadeParametro = '°C' | 'min' | 's' | 'h' | 'h.min' | 'PSI' | '%' | 'passos/s' | '×10 h' | 'Hz×10' | '%UR' | 'V' | '×10 V' | 'código';
 export type FuncaoBorne =
-  | 'alimentacao' | 'sensor_s1' | 'sensor_s2' | 'sensor_s3' | 'sensor_p1' | 'valvula' | 'rele_compressor' | 'rele_degelo' | 'rele_ventilador' | 'rele_alarme' | 'rele_aux' | 'rele_aux3' | 'rele_aux4' | 'rele_luz' | 'rele_termostato' | 'rele_umidade' | 'rele_bomba' | 'entrada' | 'serial' | 'comum';
+  | 'alimentacao' | 'sensor_s1' | 'sensor_s2' | 'sensor_s3' | 'sensor_p1' | 'valvula' | 'rele_compressor' | 'rele_degelo' | 'rele_ventilador' | 'rele_alarme' | 'rele_aux' | 'rele_aux3' | 'rele_aux4' | 'rele_luz' | 'rele_termostato' | 'rele_umidade' | 'rele_bomba' | 'rele_d1' | 'rele_d2' | 'rele_d3' | 'rele_d4' | 'rele_d5' | 'saida_analogica' | 'entrada' | 'serial' | 'comum';
 export type FuncaoRele = Extract<FuncaoBorne, `rele_${string}`>;
 
 export interface OpcaoParametro { valor: number; visor?: string; rotulo: string }
@@ -53,6 +53,7 @@ export const CATEGORIAS: readonly { id: Categoria; nome: string }[] = [
   { id: 'alarme', nome: 'Alarme' },
   { id: 'umidade', nome: 'Umidade' },
   { id: 'valvula', nome: 'Válvula e superaquecimento' },
+  { id: 'pressao', nome: 'Pressão e estágios' },
   { id: 'calibracao', nome: 'Calibração' },
   { id: 'sistema', nome: 'Sistema' },
 ];
@@ -78,6 +79,12 @@ export const FUNCOES_BORNE: Record<FuncaoBorne, string> = {
   rele_termostato: 'Relé do termostato (THERM)',
   rele_umidade: 'Relé de umidade (HUMID)',
   rele_bomba: 'Relé da bomba',
+  rele_d1: 'Saída digital 1 (DIGOUT1)',
+  rele_d2: 'Saída digital 2 (DIGOUT2)',
+  rele_d3: 'Saída digital 3 (DIGOUT3)',
+  rele_d4: 'Saída digital 4 (DIGOUT4)',
+  rele_d5: 'Saída digital 5 (DIGOUT5)',
+  saida_analogica: 'Saída analógica 0-10 V (ANOUT)',
   entrada: 'Entrada digital',
   serial: 'Comunicação serial',
   comum: 'Comum',

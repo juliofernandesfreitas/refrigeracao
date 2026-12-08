@@ -39,6 +39,7 @@
 .ctrl-cat-compressor { color: var(--cor-ok); }
 .ctrl-cat-alarme { color: var(--cor-atencao); }
 .ctrl-cat-umidade { color: var(--cor-baixa); }
+.ctrl-cat-pressao { color: var(--cor-atencao); }
 .ctrl-cat-valvula { color: var(--cor-ok); }
 .ctrl-descricao { font-size: var(--fs-corpo); line-height: 1.45; margin-top: var(--e2); }
 .ctrl-de-modelo {
@@ -75,6 +76,12 @@
 .ctrl-f-rele_termostato { --cf: #B5481B; }
 .ctrl-f-rele_umidade { --cf: #1B6EA8; }
 .ctrl-f-rele_bomba { --cf: #2E7D4F; }
+.ctrl-f-rele_d1 { --cf: #1F6FA5; }
+.ctrl-f-rele_d2 { --cf: #2E7D4F; }
+.ctrl-f-rele_d3 { --cf: #A3560F; }
+.ctrl-f-rele_d4 { --cf: #0F6B6B; }
+.ctrl-f-rele_d5 { --cf: #7A4B1E; }
+.ctrl-f-saida_analogica { --cf: #5B6B1F; }
 .ctrl-f-entrada { --cf: #0F6B6B; }
 .ctrl-f-serial { --cf: #7A4B1E; }
 .ctrl-cor { flex: none; display: inline-block; width: 18px; height: 18px; border-radius: 5px; background: var(--cf); }
