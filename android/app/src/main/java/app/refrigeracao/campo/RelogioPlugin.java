@@ -17,7 +17,9 @@ import com.google.android.gms.wearable.DataMap;
 import com.google.android.gms.wearable.DataMapItem;
 import com.google.android.gms.wearable.Node;
 import com.google.android.gms.wearable.Wearable;
+import io.github.muntashirakon.adb.AdbStream;
 import java.io.File;
+import java.io.FileInputStream;
 import java.io.FileOutputStream;
 import java.io.InputStream;
 import java.io.OutputStream;
@@ -228,6 +230,138 @@ public class RelogioPlugin extends Plugin {
             try { Tasks.await(canais.unregisterChannelCallback(canal, aviso), 5, TimeUnit.SECONDS); } catch (Exception ignorado) { /* já fechou */ }
             try { Tasks.await(canais.close(canal), 5, TimeUnit.SECONDS); } catch (Exception ignorado) { /* já fechou */ }
         }
+    }
+
+    // ---------- Depuração sem fio (ADB pelo Wi-Fi) ----------
+
+    private static final String ATIVIDADE_RELOGIO = "app.refrigeracao.campo/app.refrigeracao.campo.relogio.MainActivity";
+
+    /** Pareia com o relógio usando o código de 6 dígitos de "Parear novo dispositivo" (uma vez só). */
+    @PluginMethod
+    public void parear(PluginCall call) {
+        String host = call.getString("host");
+        Integer porta = call.getInt("porta");
+        String codigo = call.getString("codigo");
+        if (host == null || porta == null || codigo == null) { call.reject("Preencha o endereço, a porta e o código."); return; }
+        if (android.os.Build.VERSION.SDK_INT < 30) { call.reject("Parear pelo Wi-Fi precisa de Android 11 ou mais novo no celular."); return; }
+        fila.execute(() -> {
+            try {
+                boolean ok = AdbRelogio.obter(getContext()).pair(host.trim(), porta, codigo.trim());
+                if (!ok) throw new Exception("O relógio recusou o código. Gere um código novo e tente de novo.");
+                call.resolve();
+            } catch (Exception e) {
+                call.reject(textoErro(e));
+            }
+        });
+    }
+
+    /** Conecta: procura o relógio na rede sozinho; se não achar e vier endereço:porta, usa ele. */
+    private AdbRelogio conectarAdb(String host, Integer porta) throws Exception {
+        AdbRelogio adb = AdbRelogio.obter(getContext());
+        if (adb.isConnected()) return adb;
+        avisar("conectando", 0, "Procurando o relógio na rede Wi-Fi…");
+        boolean ok = false;
+        try { ok = adb.autoConnect(getContext(), 8000); } catch (Exception ignorado) { /* tenta o endereço */ }
+        if (!ok && host != null && porta != null) ok = adb.connect(host.trim(), porta);
+        if (!ok) throw new Exception("Não achei o relógio pelo Wi-Fi. Confira se a depuração sem fio está ligada no relógio e se os dois estão na mesma rede.");
+        return adb;
+    }
+
+    /** Roda um comando no relógio e devolve o que ele respondeu. */
+    private static String executar(AdbRelogio adb, String comando) throws Exception {
+        AdbStream fluxo = adb.openStream("exec:" + comando);
+        try (InputStream in = fluxo.openInputStream()) {
+            return lerTudo(in);
+        } finally {
+            try { fluxo.close(); } catch (Exception ignorado) { /* já fechou */ }
+        }
+    }
+
+    private static String lerTudo(InputStream in) throws Exception {
+        java.io.ByteArrayOutputStream o = new java.io.ByteArrayOutputStream();
+        byte[] b = new byte[4096];
+        int n;
+        try {
+            while ((n = in.read(b)) > 0) o.write(b, 0, n);
+        } catch (java.io.IOException fim) {
+            // O relógio fechou o fluxo: é o fim normal da resposta.
+        }
+        return o.toString("UTF-8").trim();
+    }
+
+    /**
+     * Instala (ou atualiza) o app no relógio pela depuração sem fio, sem tocar no relógio:
+     * baixa o APK, manda para o "cmd package install", libera a atualização pelo Bluetooth e abre o app.
+     */
+    @PluginMethod
+    public void instalarPorWifi(PluginCall call) {
+        String url = call.getString("url");
+        String host = call.getString("host");
+        Integer porta = call.getInt("porta");
+        if (url == null || !url.startsWith("https://")) { call.reject("Endereço do APK inválido."); return; }
+        if (atualizando) { call.reject("Já tem uma atualização em andamento."); return; }
+        atualizando = true;
+        fila.execute(() -> {
+            File apk = new File(getContext().getCacheDir(), "relogio-wifi.apk");
+            try {
+                baixar(url, apk);
+                AdbRelogio adb = conectarAdb(host, porta);
+                avisar("instalando", 0, "Instalando no relógio…");
+                long tamanho = apk.length();
+                AdbStream fluxo = adb.openStream("exec:cmd package install -r -S " + tamanho);
+                String resposta;
+                try {
+                    try (InputStream arquivo = new FileInputStream(apk)) {
+                        OutputStream saida = fluxo.openOutputStream();
+                        byte[] buf = new byte[64 * 1024];
+                        long enviado = 0;
+                        long ultimoAviso = 0;
+                        int n;
+                        while ((n = arquivo.read(buf)) > 0) {
+                            saida.write(buf, 0, n);
+                            enviado += n;
+                            long agora = System.currentTimeMillis();
+                            if (agora - ultimoAviso > 300) {
+                                ultimoAviso = agora;
+                                avisar("instalando", (double) enviado / tamanho, "Instalando no relógio…");
+                            }
+                        }
+                        saida.flush();
+                    }
+                    resposta = lerTudo(fluxo.openInputStream());
+                } finally {
+                    try { fluxo.close(); } catch (Exception ignorado) { /* já fechou */ }
+                }
+                if (!resposta.contains("Success")) throw new Exception("O relógio não instalou: " + (resposta.isEmpty() ? "sem resposta" : resposta));
+                // Deixa o próprio app do relógio instalar as próximas versões que chegarem pelo Bluetooth.
+                try { executar(adb, "appops set app.refrigeracao.campo REQUEST_INSTALL_PACKAGES allow"); } catch (Exception ignorado) { /* opcional */ }
+                // Abre o app no relógio: ele grava a versão e já começa a receber as leituras.
+                try { executar(adb, "am start -n " + ATIVIDADE_RELOGIO); } catch (Exception ignorado) { /* opcional */ }
+                nosEm = 0;
+                avisar("enviado", 1, "Instalado no relógio.");
+                call.resolve();
+            } catch (Exception e) {
+                avisar("erro", 0, textoErro(e));
+                call.reject(textoErro(e));
+            } finally {
+                apk.delete();
+                atualizando = false;
+            }
+        });
+    }
+
+    /** Esquece a conexão ADB (por exemplo, para trocar de relógio). */
+    @PluginMethod
+    public void desconectarWifi(PluginCall call) {
+        fila.execute(() -> {
+            try { AdbRelogio.obter(getContext()).disconnect(); } catch (Exception ignorado) { /* já desligado */ }
+            call.resolve();
+        });
+    }
+
+    private static String textoErro(Exception e) {
+        String m = e.getMessage();
+        return m == null || m.isEmpty() ? e.getClass().getSimpleName() : m;
     }
 
     private void avisar(String etapa, double fracao, String mensagem) {

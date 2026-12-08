@@ -21,6 +21,11 @@ allprojects {
     repositories {
         google()
         mavenCentral()
+        // libadb-android (depuração sem fio do relógio) só sai pelo JitPack.
+        maven {
+            url 'https://jitpack.io'
+            content { includeGroup 'com.github.MuntashirAkon' }
+        }
     }
 }
 
