@@ -15,6 +15,17 @@ export interface Novidade {
 
 export const NOVIDADES: readonly Novidade[] = [
   {
+    id: '2026-12-08 17:30',
+    versao: '0.1.97',
+    titulo: 'Carga térmica de adega e escolha dos equipamentos',
+    itens: [
+      'Nova ficha Consulta › Carga térmica: adega climatizada pelo método ASHRAE (sem NBR 16401). Entram as paredes, o teto e o piso (painel, alvenaria ou laje com isolante, ou o U do fabricante), o vidro, o sol, o ar que entra pela porta, as garrafas que chegam, as pessoas, a luz, os equipamentos e os ventiladores.',
+      'Em Resultado: a carga em W, BTU/h e kcal/h, cada parcela com a conta feita, o calor sensível e a umidade (SHR), se o vidro vai suar por fora e quanto tempo a adega aguenta sem energia. O botão copia a memória de cálculo.',
+      'Em Equipamentos: a evaporação e a capacidade de catálogo do evaporador, a faixa do compressor no ponto de projeto (com os modelos do catálogo do app para começar a busca) e a capacidade do condensador corrigida pela altitude e pelo ar na condensadora.',
+      'Em Premissas estão todas as fórmulas, os valores e o que ainda falta você confirmar. Os dados ficam gravados no celular.',
+    ],
+  },
+  {
     id: '2026-12-08 15:30',
     versao: '0.1.96',
     titulo: 'Catálogo de controladores Full Gauge completo, com desenhos',

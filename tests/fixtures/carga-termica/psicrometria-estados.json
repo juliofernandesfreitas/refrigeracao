@@ -1,0 +1,27 @@
+{
+  "descricao": "Estados de referência para a função estadoAr (ASHRAE Fundamentals cap. 1, Hyland-Wexler; UR sobre gelo abaixo de 0 °C). Valores 'esperado' = enviados pelo Júlio no Bloco 4 (2026-12-06); 'recalculado' = implementação de referência em Python (2026-12-06). Ver docs/teoria/carga-termica/01-clima-envoltoria-infiltracao.md, seção 4.",
+  "fonte": "F-002",
+  "unidades": { "t": "°C", "ur": "%", "altitude": "m", "w": "g/kg ar seco", "h": "kJ/kg ar seco", "rho": "kg/m3 ar úmido", "torv": "°C" },
+  "tolerancia": { "w": 0.05, "h": 0.4, "rho": 0.002, "torv": 0.15, "ur": 0.3 },
+  "internos": [
+    { "id": "adega-servico-tinto", "entrada": { "tbs": 16, "ur": 60, "altitude": 0 }, "esperado": { "w": 6.76, "h": 33.19, "rho": 1.216 }, "recalculado": { "w": 6.77, "h": 33.23, "rho": 1.216, "torv": 8.2 } },
+    { "id": "adega-guarda", "entrada": { "tbs": 13, "ur": 65, "altitude": 0 }, "esperado": { "w": 6.02, "h": 28.29, "rho": 1.229 }, "recalculado": { "w": 6.03, "h": 28.31, "rho": 1.229, "torv": 6.6 } },
+    { "id": "adega-brancos", "entrada": { "tbs": 8, "ur": 65, "altitude": 0 }, "esperado": { "w": 4.30, "h": 18.88, "rho": 1.252 }, "recalculado": { "w": 4.31, "h": 18.89, "rho": 1.252, "torv": 1.8 } },
+    { "id": "resfriados-4", "entrada": { "tbs": 4, "ur": 85, "altitude": 0 }, "esperado": { "w": 4.27, "h": 14.73, "rho": 1.270 }, "recalculado": { "w": 4.27, "h": 14.74, "rho": 1.270, "torv": 1.7 } },
+    { "id": "resfriados-0", "entrada": { "tbs": 0, "ur": 90, "altitude": 0 }, "esperado": { "w": 3.39, "h": 8.49, "rho": 1.290 }, "recalculado": { "w": 3.39, "h": 8.49, "rho": 1.290, "torv": -1.3 } },
+    { "id": "congelados", "entrada": { "tbs": -18, "ur": 90, "altitude": 0 }, "esperado": { "w": 0.69, "h": -16.41, "rho": 1.383 }, "recalculado": { "w": 0.69, "h": -16.40, "rho": 1.383, "torv": -19.1 } },
+    { "id": "ultracongelados", "entrada": { "tbs": -25, "ur": 90, "altitude": 0 }, "esperado": { "w": 0.35, "h": -24.29, "rho": 1.422 }, "recalculado": { "w": 0.35, "h": -24.29, "rho": 1.422, "torv": -26.1 } },
+    { "id": "tunel", "entrada": { "tbs": -35, "ur": 90, "altitude": 0 }, "esperado": { "w": 0.12, "h": -34.91, "rho": 1.482 }, "recalculado": { "w": 0.12, "h": -34.91, "rho": 1.482, "torv": -36.0 } },
+    { "id": "corredor-gosney", "entrada": { "tbs": 32, "ur": 60, "altitude": 0 }, "esperado": { "h": 78.3, "rho": 1.145 }, "recalculado": { "w": 18.03, "h": 78.37, "rho": 1.144, "torv": 23.3 } }
+  ],
+  "cidades": [
+    { "id": "belo-horizonte-mg", "entrada": { "tbs": 33.0, "tbu": 20.7, "altitude": 785 }, "esperado": { "ur": 34.0, "w": 11.8, "h": 63.3, "torv": 15.1, "rho": 1.042 }, "recalculado": { "ur": 34.0, "w": 11.76, "h": 63.33, "torv": 15.1, "rho": 1.042 } },
+    { "id": "recife-pe", "entrada": { "tbs": 34.0, "tbu": 27.1, "altitude": 19 }, "esperado": { "h": 85.0, "torv": 24.8 }, "recalculado": { "ur": 59.0, "w": 19.94, "h": 85.32, "torv": 24.8, "rho": 1.133 } },
+    { "id": "cuiaba-mt", "entrada": { "tbs": 38.0, "tbu": 22.9, "altitude": 187 }, "esperado": { "h": 68.2 }, "recalculado": { "ur": 27.6, "w": 11.70, "h": 68.32, "torv": 16.1, "rho": 1.102 } },
+    { "id": "sao-paulo-sp", "entrada": { "tbs": 32.1, "tbu": 20.4, "altitude": 803 }, "esperado": { "h": 62.4, "rho": 1.043 }, "recalculado": { "ur": 35.6, "w": 11.73, "h": 62.33, "torv": 15.0, "rho": 1.043 } },
+    { "id": "brasilia-df", "entrada": { "tbs": 32.1, "tbu": 17.9, "altitude": 1061 }, "esperado": { "h": 54.7, "rho": 1.013 }, "recalculado": { "ur": 25.8, "w": 8.74, "h": 54.66, "torv": 10.1, "rho": 1.013 } },
+    { "id": "curitiba-pr", "entrada": { "tbs": 30.9, "tbu": 20.3, "altitude": 908 }, "esperado": { "h": 62.6, "rho": 1.034 }, "recalculado": { "ur": 39.4, "w": 12.30, "h": 62.55, "torv": 15.5, "rho": 1.034 } },
+    { "id": "rio-de-janeiro-rj", "entrada": { "tbs": 34.1, "tbu": 25.1, "altitude": 3 }, "esperado": { "h": 76.3, "torv": 21.8 }, "recalculado": { "ur": 48.6, "w": 16.39, "h": 76.34, "torv": 21.7, "rho": 1.137 } },
+    { "id": "manaus-am", "entrada": { "tbs": 34.7, "tbu": 25.9, "altitude": 84 }, "esperado": { "h": 80.4, "torv": 22.9 }, "recalculado": { "ur": 50.1, "w": 17.70, "h": 80.31, "torv": 22.8, "rho": 1.123 } }
+  ]
+}

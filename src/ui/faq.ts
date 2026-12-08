@@ -57,7 +57,7 @@ export const PASSOS_GUIA: readonly PassoGuia[] = [
 /** O que cada aba da barra de baixo faz. */
 export const ABAS_GUIA: readonly { nome: string; texto: string }[] = [
   { nome: 'Diagnóstico', texto: 'Leituras, resultado, estática e equalização do sistema.' },
-  { nome: 'Consulta', texto: 'Tabela P×T, linha de líquido, VET, faixas, vinhos, simulador do ciclo, fichas de compressores e parâmetros e ligação de controladores.' },
+  { nome: 'Consulta', texto: 'Tabela P×T, linha de líquido, VET, faixas, vinhos, simulador do ciclo, fichas de compressores, parâmetros e ligação de controladores e carga térmica de adega com a escolha do evaporador, do compressor e do condensador.' },
   { nome: 'Aparelhos', texto: 'Manifold ao vivo, vacuômetro, foto do visor e captura Bluetooth.' },
   { nome: 'Serviço', texto: 'Agenda do dia, atendimentos salvos e ficha dos equipamentos.' },
   { nome: 'Ajustes', texto: 'Aparência, atualizações, dados, ajuda e relato de problemas.' },

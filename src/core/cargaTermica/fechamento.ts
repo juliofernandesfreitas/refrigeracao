@@ -24,10 +24,12 @@ export interface EntradaFechamento {
   ti_C: number;
   /** Fator de segurança (fração: 0,10 = 10%). */
   FS: number;
-  /** Transmissão (Bloco anterior), kJ por 24 h. */
-  Q1_kJ_dia: number;
-  /** Infiltração (Bloco anterior), kJ por 24 h. */
-  Q2_kJ_dia: number;
+  /** Transmissão, kJ por 24 h (valor informado) ou a parcela já calculada com a memória. */
+  Q1_kJ_dia: number | ResultadoParcela;
+  /** Infiltração, kJ por 24 h (valor informado) ou a parcela já calculada com a memória. */
+  Q2_kJ_dia: number | ResultadoParcela;
+  /** Outras parcelas já calculadas (ex.: garrafas da adega). Entram na soma como estão. */
+  extras?: ResultadoParcela[];
   produtos?: EntradaProduto[];
   respiracao?: EntradaRespiracao[];
   internas?: EntradaInternas;
@@ -99,8 +101,9 @@ export function calcularFechamento(e: EntradaFechamento): ResultadoFechamento {
 
   const ti = e.ti_C;
   const parcelas: ResultadoParcela[] = [
-    informada('transmissao', 'Transmissão (Q_1)', e.Q1_kJ_dia),
-    informada('infiltracao', 'Infiltração (Q_2)', e.Q2_kJ_dia),
+    typeof e.Q1_kJ_dia === 'number' ? informada('transmissao', 'Transmissão (Q_1)', e.Q1_kJ_dia) : e.Q1_kJ_dia,
+    typeof e.Q2_kJ_dia === 'number' ? informada('infiltracao', 'Infiltração (Q_2)', e.Q2_kJ_dia) : e.Q2_kJ_dia,
+    ...(e.extras ?? []),
   ];
   const produtos: ResultadoProduto[] = (e.produtos ?? []).map((p) => calcularProduto(p, ti));
   parcelas.push(...produtos);

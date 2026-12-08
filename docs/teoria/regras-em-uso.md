@@ -208,3 +208,27 @@ Fonte: **[F-007]**, seção 1.1.1 (temperaturas de sommelier, a conferir em P12)
 | Adega de zona única com vinhos que não cabem juntos | Fica na temperatura da zona mais fria; os outros esquentam fora da adega antes de servir |
 | Aviso de vidro | Zona mais fria abaixo de 12 °C: vidro pode suar (Low-E com argônio ou aquecido) |
 
+
+## 13. Carga térmica de adega e seleção dos equipamentos (Consulta › Carga térmica)
+
+Método ASHRAE (Refrigeration cap. 24), sem NBR 16401 (pedido do Júlio em 2026-12-08). Fontes: Bloco 4 ([01-clima-envoltoria-infiltracao](carga-termica/01-clima-envoltoria-infiltracao.md), PR #37), Bloco 5 (seção 11) e Bloco 6 ([03-adegas-selecao-equipamentos](carga-termica/03-adegas-selecao-equipamentos.md)). Os valores marcados "a conferir" usam a proposta da especificação até o Júlio decidir.
+
+| Regra | Valor | Código |
+|---|---|---|
+| Psicrometria | Hyland-Wexler (gelo abaixo de 0 °C), h = 1,006 t + W(2.501 + 1,86 t), pressão pela altitude | `src/core/cargaTermica/psicrometria.ts` |
+| U das partes opacas | 1,15 / (R_si + Σ e/λ + R_se); λ PIR 0,021, PUR 0,023, XPS 0,032, EPS 0,036, lã de rocha 0,040, concreto 1,75, argamassa 1,15, tijolo 0,80 (P11) | `src/core/cargaTermica/transmissao.ts` |
+| R_si / R_se | Parede rua 0,13/0,04; interna 0,13/0,13; teto rua 0,17/0,04; teto com ambiente 0,17/0,17 (a conferir); piso no solo 0,10/0 (P10); piso com ambiente 0,10/0,10 (a conferir) | idem |
+| Construções da tela | Painel = isolante; alvenaria = reboco 2 + tijolo 14 + reboco 2 cm + isolante; laje = concreto 10 cm + isolante; ou U do fabricante | `src/core/adega/cargaAdega.ts` |
+| Vidro | U de centro de vidro (5,7 a 0,7), sem fator 1,15; sol através do vidro não calculado (aviso) | idem |
+| Δt solar | Valor de cima da faixa (P12) | `transmissao.ts` |
+| Solo | t = TBU da rua; lado mais frio que a adega conta 0 com aviso (P15) | `cargaAdega.ts`, `transmissao.ts` |
+| Infiltração, volume | V × N × F_uso × ρ × Δh; N da tabela em log-log; abaixo de 5,7 m³ exige N ou portas (P13) | `src/core/cargaTermica/infiltracao.ts` |
+| Infiltração, portas | Gosney & Olama, D_f 0,8/1,1, proteção no lado seguro (P12); ar vem do ambiente vizinho | idem |
+| Garrafas | N × C × Δt, C 3,17 / 3,27 / 3,69 / 6,44 kJ/K; trava T12 (só por aqui) | `src/core/adega/garrafas.ts` |
+| Pessoas, luz, equipamentos, vidro aquecido | Tabela da adega (seção 11); LED W/m² × piso; equipamento = potência; anti-suor 100% dentro | `src/core/cargaTermica/internas.ts` |
+| Fechamento | Perfil adega: FS até 10% (padrão 10%), t_op padrão 20 h, ventiladores 73,1 W/kW; Q₁, Q₂ e garrafas entram como parcelas com memória | `src/core/cargaTermica/fechamento.ts` |
+| Conferências | W/m³ 36–47 (vidro em ≥ 20% das paredes: 47–94); vidro T_s com h_ext 7,7 e folga 2 K (P4); inércia τ = C/(UA × 3,6), limite t_i + 2 K; estoque 42–78 garrafas/m³ | `cargaAdega.ts`, `src/core/adega/vidros.ts` |
+| Evaporador | T_evap = t_i − DT (padrão 8 K, classe 3: 7–9 K); catálogo ≥ q × DT_cat/DT_proj × fator de altitude (1,00–1,17) | `src/core/selecao/index.ts` |
+| Compressor | 1,05 a 1,15 × q no ponto (P9); HBP com evaporação ≥ 0 °C, MBP de −15 a 0 °C; candidatos do catálogo do app só como ponto de partida | idem |
+| Condensador | THR = q × fator pela evaporação (P3, a conferir) ou q + W elétrico, o maior; catálogo ≥ THR × altitude / fração do ar (27 °C 100% … 43 °C 77,5%, ref. R-404A); condensação = ar + 11 K (padrão) | idem |
+| Testes | `tests/carga-adega.test.ts` (fixtures do Bloco 4 e casos do Bloco 6) | |
