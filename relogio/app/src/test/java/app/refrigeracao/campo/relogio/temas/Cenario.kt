@@ -50,7 +50,7 @@ object Cenario {
 
     fun monitor(b: Base, tema: TemaId): Monitor {
         TimeZone.setDefault(fuso)
-        val aj = Ajustes(ArmazemMemoria()).apply { this.tema = tema.name }
+        val aj = Ajustes(ArmazemMemoria()).apply { this.tema = tema.name; temasApresentados = true }
         val mon = Monitor(aj)
         mon.alertas.aoAvisar = null
         // Sem alertas automáticos do histórico: os da captura são fixos, abaixo.

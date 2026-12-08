@@ -41,6 +41,10 @@ class Ajustes(private val armazem: Armazem) {
     var tema by texto("tema", "ORIGINAL")
     var economia by logico("economia", false)
     var altoContraste by logico("altoContraste", false)
+    /** Tamanho do texto: 0 Normal, 1 Grande, 2 Máximo. */
+    var tamanhoTexto by inteiro("texto.tamanho", 0)
+    /** Já mostrou a lista de temas na primeira abertura. */
+    var temasApresentados by logico("temas.apresentados", false)
     /** Guardar o histórico das leituras para os gráficos ("Registro de dados"). */
     var registro by logico("registro", true)
 

@@ -23,6 +23,8 @@ open class CapturasTest {
 
     open val pasta = "build/capturas"
     open val tela44 = true
+    /** Tamanho do texto (0 Normal, 1 Grande, 2 Máximo). */
+    open val nivel = 0
 
     protected fun tema(t: TemaId) {
         val base = if (t == TemaId.ORIGINAL) Cenario.original else Cenario.novos
@@ -31,7 +33,7 @@ open class CapturasTest {
         Pagina.entries.forEach { p ->
             captureRoboImage("$pasta/${t.name.lowercase()}/${"%02d".format(p.ordinal + 1)}-${p.name.lowercase()}.png") {
                 TemaRelogio {
-                    CompositionLocalProvider(LocalContexto provides c) {
+                    CompositionLocalProvider(LocalContexto provides c, app.refrigeracao.campo.relogio.tema.LocalNivelTexto provides nivel) {
                         Box(Modifier.fillMaxSize()) {
                             PaginaDoTema(t, p)
                             AcabamentoDoTema(t, p.ordinal)
@@ -58,4 +60,11 @@ open class CapturasTest {
 class Capturas40mmTest : CapturasTest() {
     override val pasta = "build/capturas-40mm"
     override val tela44 = false
+}
+
+/** As 99 telas em 44 mm com o texto no tamanho Máximo (Sistema → Tamanho do texto). */
+@Config(sdk = [35], qualifiers = "w240dp-h240dp-round-xhdpi")
+class CapturasMaximoTest : CapturasTest() {
+    override val pasta = "build/capturas-maximo"
+    override val nivel = 2
 }

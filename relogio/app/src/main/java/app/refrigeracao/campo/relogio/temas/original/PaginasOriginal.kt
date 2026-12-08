@@ -420,10 +420,13 @@ private fun Vacuometro() {
         Texto("${tend?.let { F.inteiro(it) } ?: "--"} TENDÊNCIA 30 s", 2.2f, Modifier.padding(top = 0.6f.cw), cor = Cores.texto, fonte = Mono, espacamentoEm = 0.06f)
         c.monitor.historico.versao
         val serie = c.monitor.historico.serie(Canal.MICRON, c.agora - 300_000L)
-        Grafico(
-            listOf(Linha(serie, Cores.vacuo, espessuraCw = 0.45f, ponto = false)), eixoAuto(listOf(serie), 50f, 2), emptyList(), 300_000L, c.agora,
-            Modifier.width(62f.cw).height(5.5f.cw), grade = Color.Transparent, gradeVertical = false, brilho = 0.3f, margemEsquerdaCw = 0f, margemBaixoCw = 0f, moldura = Cores.trilho,
-        )
+        // Os números do eixo ficam fora do gráfico, à esquerda: a caixa mais larga (centralizada) inclui eles na medida.
+        Box(Modifier.width(76f.cw), contentAlignment = Alignment.Center) {
+            Grafico(
+                listOf(Linha(serie, Cores.vacuo, espessuraCw = 0.45f, ponto = false)), eixoAuto(listOf(serie), 50f, 2), emptyList(), 300_000L, c.agora,
+                Modifier.width(62f.cw).height(5.5f.cw), grade = Color.Transparent, gradeVertical = false, brilho = 0.3f, margemEsquerdaCw = 0f, margemBaixoCw = 0f, moldura = Cores.trilho,
+            )
+        }
         Row(Modifier.padding(top = 0.8f.cw), horizontalArrangement = Arrangement.spacedBy(1.2f.cw), verticalAlignment = Alignment.CenterVertically) {
             BotaoHud("Crono", { v.mudarModo(false) }, ativo = !v.regressivo, tamanho = TamanhoBotao.Mini)
             BotaoHud("Regressivo", { v.mudarModo(true) }, ativo = v.regressivo, tamanho = TamanhoBotao.Mini)
@@ -518,10 +521,7 @@ private fun Sistema() {
     val atualizacao by Atualizador.estado.collectAsState()
     Box(Modifier.fillMaxSize().background(Cores.tela)) {
         MolduraHud()
-        Column(
-            Modifier.fillMaxSize().verticalScroll(rememberScrollState()).padding(top = 7.5f.cw, start = 12f.cw, end = 12f.cw, bottom = 14f.cw),
-            horizontalAlignment = Alignment.CenterHorizontally,
-        ) {
+        app.refrigeracao.campo.relogio.temas.comum.ColunaRolavel(rememberScrollState(), Modifier.padding(top = 7.5f.cw, start = 12f.cw, end = 12f.cw, bottom = 14f.cw)) {
             app.refrigeracao.campo.relogio.tema.Cabecalho("Sistema", c.hora, c.ligado, c.demo, "Configurações e status")
             Espaco(1.4f)
             Divisoria()
@@ -552,8 +552,19 @@ private fun Sistema() {
                 Texto("Tema", 2.8f, Modifier.padding(start = 2f.cw), cor = Cores.texto)
             }
             Row(Modifier.padding(top = 0.8f.cw, start = 5f.cw), horizontalArrangement = Arrangement.spacedBy(2f.cw)) {
-                BotaoHud("Padrão ▸", { c.acoes.abrir(Sobreposta.Temas) }, ativo = !aj.altoContraste, tamanho = TamanhoBotao.Mini)
+                BotaoHud("Temas ▸", { c.acoes.abrir(Sobreposta.Temas) }, ativo = !aj.altoContraste, tamanho = TamanhoBotao.Mini)
                 BotaoHud("Alto contraste", { aj.altoContraste = !aj.altoContraste }, ativo = aj.altoContraste, tamanho = TamanhoBotao.Mini)
+            }
+            Espaco(1.2f)
+            Divisoria()
+            Row(Modifier.fillMaxWidth().padding(top = 1.2f.cw), verticalAlignment = Alignment.CenterVertically) {
+                Icone(Ic.Documento, 3.6f, Cores.baixa, traco = 1.6f)
+                Texto("Tamanho do texto", 2.8f, Modifier.padding(start = 2f.cw), cor = Cores.texto)
+            }
+            Row(Modifier.padding(top = 0.8f.cw), horizontalArrangement = Arrangement.spacedBy(1.4f.cw)) {
+                app.refrigeracao.campo.relogio.tema.NOMES_NIVEL_TEXTO.forEachIndexed { i, nome ->
+                    BotaoHud(nome, { aj.tamanhoTexto = i }, ativo = aj.tamanhoTexto == i, tamanho = TamanhoBotao.Mini)
+                }
             }
             Espaco(1.6f)
             Divisoria()

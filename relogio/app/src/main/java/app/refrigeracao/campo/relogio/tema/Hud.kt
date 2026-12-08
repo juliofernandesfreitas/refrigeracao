@@ -29,6 +29,7 @@ import androidx.compose.runtime.getValue
 import androidx.compose.runtime.remember
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.foundation.verticalScroll
 import androidx.compose.ui.draw.alpha
 import androidx.compose.ui.draw.drawBehind
 import androidx.compose.ui.draw.scale
@@ -156,18 +157,34 @@ fun TelaHud(
 ) {
     Box(Modifier.fillMaxSize().background(Cores.tela)) {
         MolduraHud()
+        if (LocalNivelTexto.current > 0) {
+            // Texto Grande ou Máximo: tudo aumenta e a tela rola; cada linha encolhe só o que precisa na borda.
+            app.refrigeracao.campo.relogio.temas.comum.ColunaRolavel(
+                androidx.compose.foundation.rememberScrollState(),
+                Modifier.padding(top = 7.5f.cw, start = 10f.cw, end = 10f.cw, bottom = 8f.cw),
+            ) {
+                Cabecalho(titulo, hora, ligado, demo, detalhe)
+                if (semSinal) FaixaSemSinal()
+                corpo()
+            }
+            return@Box
+        }
         Column(
             Modifier.fillMaxSize().padding(top = 7.5f.cw, start = 10f.cw, end = 10f.cw, bottom = 8f.cw),
             horizontalAlignment = Alignment.CenterHorizontally,
         ) {
             Cabecalho(titulo, hora, ligado, demo, detalhe)
             if (semSinal) FaixaSemSinal()
-            Column(
-                Modifier.fillMaxWidth().weight(1f).alpha(if (semSinal) 0.4f else 1f),
-                horizontalAlignment = Alignment.CenterHorizontally,
-                verticalArrangement = Arrangement.Center,
-                content = corpo,
-            )
+            // Com letra maior o corpo pode não caber: rola (e continua centralizado quando cabe).
+            androidx.compose.foundation.layout.BoxWithConstraints(Modifier.fillMaxWidth().weight(1f).alpha(if (semSinal) 0.4f else 1f)) {
+                val altura = maxHeight
+                Column(
+                    Modifier.fillMaxWidth().verticalScroll(androidx.compose.foundation.rememberScrollState()).heightIn(min = altura),
+                    horizontalAlignment = Alignment.CenterHorizontally,
+                    verticalArrangement = Arrangement.Center,
+                    content = corpo,
+                )
+            }
         }
     }
 }
