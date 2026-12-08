@@ -15,6 +15,15 @@ export interface Novidade {
 
 export const NOVIDADES: readonly Novidade[] = [
   {
+    id: '2026-12-08 20:50',
+    versao: '0.1.105',
+    titulo: 'Fotos reais nos controladores Full Gauge',
+    itens: [
+      'Em Consulta › Controladores, oito modelos agora aparecem com a foto do produto: TC-900E Log, MT-512E Log, MT-543E Plus, MT-516E, MT-530E Super, Microsol II E Plus, RT-607E Plus e RCK-862 Plus.',
+      'Os modelos que ainda não têm foto continuam com o desenho.',
+    ],
+  },
+  {
     id: '2026-12-08 20:45',
     versao: '0.1.104',
     titulo: 'Botão Encerrar atendimento em todas as telas',
