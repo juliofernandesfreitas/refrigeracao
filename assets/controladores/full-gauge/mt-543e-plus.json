@@ -1,0 +1,966 @@
+{
+  "$schema": "../controlador.schema.json",
+  "id": "fullgauge_mt543e_plus",
+  "marca": "Full Gauge",
+  "modelo": "MT-543E Plus",
+  "resumo": "Controlador de quatro estágios para refrigeração ou aquecimento, com ventilação mínima, timer cíclico, alarme, patamares e comunicação serial com o Sitrad.",
+  "alimentacao": "MT-543E Plus: 115 ou 230 Vac, 50/60 Hz. MT-543EL Plus: 12 ou 24 Vac/dc.",
+  "sensores": [
+    "S1: NTC (−50 a 200 °C) ou Pt-100 (−99 a 300 °C), terminais 1 e 2"
+  ],
+  "acesso": "Toque curto em ; (menu facilitado) até [Func] e confirme; ou aperte < e > juntas. Em F01 digite o código 123 para alterar. Segure SET por 2 s para o setpoint.",
+  "conferencia": {
+    "status": "conferido",
+    "fonte": "Manual oficial Full Gauge MT-543e plus (pt-BR), tabela de parâmetros e esquema de ligação.",
+    "versaoManual": "MT-543e plus Ver.05",
+    "observacao": "Valores do sensor NTC em Celsius. A versão com Pt-100 tem faixas de setpoint e offset maiores (−99 a 300 °C). Confira os bornes com a etiqueta."
+  },
+  "parametros": [
+    {
+      "codigo": "SP",
+      "nome": "Setpoint do 1º estágio (SP1)",
+      "descricao": "Temperatura de controle do 1º estágio, ajustada pela tecla SET. O manual não traz setpoint de fábrica: o valor mostrado é só o mínimo permitido de fábrica (F04). Os estágios 2, 3 e 4 têm setpoints próprios (SP2, SP3 e SP4).",
+      "categoria": "temperatura",
+      "unidade": "°C",
+      "min": -50,
+      "max": 200,
+      "padrao": -50,
+      "passo": 0.1
+    },
+    {
+      "codigo": "F01",
+      "nome": "Código de acesso",
+      "descricao": "Digite 123 para liberar a alteração das funções.",
+      "categoria": "sistema",
+      "unidade": "código",
+      "min": 0,
+      "max": 999,
+      "padrao": 0
+    },
+    {
+      "codigo": "F02",
+      "nome": "Deslocamento da indicação (offset)",
+      "descricao": "Compensa desvio de leitura do sensor (troca de sensor ou cabo comprido).",
+      "categoria": "calibracao",
+      "unidade": "°C",
+      "min": -5,
+      "max": 5,
+      "padrao": 0,
+      "passo": 0.1
+    },
+    {
+      "codigo": "F03",
+      "nome": "Modo do 1º estágio (OUT1)",
+      "descricao": "Define se a saída 1 refrigera ou aquece. O padrão de fábrica do manual é aquecimento.",
+      "categoria": "temperatura",
+      "unidade": "código",
+      "min": 0,
+      "max": 1,
+      "padrao": 1,
+      "opcoes": [
+        {
+          "valor": 0,
+          "visor": "0",
+          "rotulo": "Refrigeração"
+        },
+        {
+          "valor": 1,
+          "visor": "1",
+          "rotulo": "Aquecimento"
+        }
+      ]
+    },
+    {
+      "codigo": "F04",
+      "nome": "Setpoint mínimo permitido (1º estágio)",
+      "descricao": "Trava inferior do setpoint, para não ajustar uma temperatura baixa demais por engano.",
+      "categoria": "temperatura",
+      "unidade": "°C",
+      "min": -50,
+      "max": 200,
+      "padrao": -50,
+      "passo": 0.1
+    },
+    {
+      "codigo": "F05",
+      "nome": "Setpoint máximo permitido (1º estágio)",
+      "descricao": "Trava superior do setpoint.",
+      "categoria": "temperatura",
+      "unidade": "°C",
+      "min": -50,
+      "max": 200,
+      "padrao": 105,
+      "passo": 0.1
+    },
+    {
+      "codigo": "F06",
+      "nome": "Diferencial de controle (histerese) do 1º estágio",
+      "descricao": "Diferença entre ligar e desligar a saída OUT1.",
+      "categoria": "temperatura",
+      "unidade": "°C",
+      "min": 0.1,
+      "max": 20,
+      "padrao": 1,
+      "passo": 0.1
+    },
+    {
+      "codigo": "F07",
+      "nome": "Retardo mínimo para religar a saída do 1º estágio",
+      "descricao": "Tempo mínimo da saída OUT1 desligada entre a última parada e a próxima partida. Protege o compressor.",
+      "categoria": "compressor",
+      "unidade": "s",
+      "min": 0,
+      "max": 999,
+      "padrao": 0
+    },
+    {
+      "codigo": "F08",
+      "nome": "Modo do 2º estágio (OUT2)",
+      "descricao": "Define se a saída 2 refrigera ou aquece e por qual setpoint é controlada.",
+      "categoria": "temperatura",
+      "unidade": "código",
+      "min": 0,
+      "max": 3,
+      "padrao": 0,
+      "opcoes": [
+        {
+          "valor": 0,
+          "visor": "0",
+          "rotulo": "Refrigeração (controlado por SP2)"
+        },
+        {
+          "valor": 1,
+          "visor": "1",
+          "rotulo": "Aquecimento (controlado por SP2)"
+        },
+        {
+          "valor": 2,
+          "visor": "2",
+          "rotulo": "Refrigeração (controlado por SP1)"
+        },
+        {
+          "valor": 3,
+          "visor": "3",
+          "rotulo": "Aquecimento (controlado por SP1)"
+        }
+      ]
+    },
+    {
+      "codigo": "F09",
+      "nome": "Setpoint mínimo permitido (2º estágio)",
+      "descricao": "Trava inferior do setpoint, para não ajustar uma temperatura baixa demais por engano.",
+      "categoria": "temperatura",
+      "unidade": "°C",
+      "min": -50,
+      "max": 200,
+      "padrao": -50,
+      "passo": 0.1
+    },
+    {
+      "codigo": "F10",
+      "nome": "Setpoint máximo permitido (2º estágio)",
+      "descricao": "Trava superior do setpoint.",
+      "categoria": "temperatura",
+      "unidade": "°C",
+      "min": -50,
+      "max": 200,
+      "padrao": 105,
+      "passo": 0.1
+    },
+    {
+      "codigo": "F11",
+      "nome": "Diferencial de controle (histerese) do 2º estágio",
+      "descricao": "Diferença entre ligar e desligar a saída OUT2.",
+      "categoria": "temperatura",
+      "unidade": "°C",
+      "min": 0.1,
+      "max": 20,
+      "padrao": 1,
+      "passo": 0.1
+    },
+    {
+      "codigo": "F12",
+      "nome": "Retardo mínimo para religar a saída do 2º estágio",
+      "descricao": "Tempo mínimo da saída OUT2 desligada entre a última parada e a próxima partida. Protege o compressor.",
+      "categoria": "compressor",
+      "unidade": "s",
+      "min": 0,
+      "max": 999,
+      "padrao": 0
+    },
+    {
+      "codigo": "F13",
+      "nome": "Modo do 3º estágio (OUT3)",
+      "descricao": "Define o que a saída 3 faz: refrigeração, aquecimento, timer cíclico ou ventilação mínima.",
+      "categoria": "temperatura",
+      "unidade": "código",
+      "min": 0,
+      "max": 5,
+      "padrao": 0,
+      "opcoes": [
+        {
+          "valor": 0,
+          "visor": "0",
+          "rotulo": "Refrigeração (controlado por SP3)"
+        },
+        {
+          "valor": 1,
+          "visor": "1",
+          "rotulo": "Aquecimento (controlado por SP3)"
+        },
+        {
+          "valor": 2,
+          "visor": "2",
+          "rotulo": "Timer cíclico"
+        },
+        {
+          "valor": 3,
+          "visor": "3",
+          "rotulo": "Ventilação mínima"
+        },
+        {
+          "valor": 4,
+          "visor": "4",
+          "rotulo": "Refrigeração (controlado por SP1)"
+        },
+        {
+          "valor": 5,
+          "visor": "5",
+          "rotulo": "Aquecimento (controlado por SP1)"
+        }
+      ]
+    },
+    {
+      "codigo": "F14",
+      "nome": "Setpoint mínimo permitido (3º estágio)",
+      "descricao": "Trava inferior do setpoint, para não ajustar uma temperatura baixa demais por engano.",
+      "categoria": "temperatura",
+      "unidade": "°C",
+      "min": -50,
+      "max": 200,
+      "padrao": -50,
+      "passo": 0.1
+    },
+    {
+      "codigo": "F15",
+      "nome": "Setpoint máximo permitido (3º estágio)",
+      "descricao": "Trava superior do setpoint.",
+      "categoria": "temperatura",
+      "unidade": "°C",
+      "min": -50,
+      "max": 200,
+      "padrao": 105,
+      "passo": 0.1
+    },
+    {
+      "codigo": "F16",
+      "nome": "Diferencial de controle (histerese) do 3º estágio",
+      "descricao": "Diferença entre ligar e desligar a saída OUT3.",
+      "categoria": "temperatura",
+      "unidade": "°C",
+      "min": 0.1,
+      "max": 20,
+      "padrao": 1,
+      "passo": 0.1
+    },
+    {
+      "codigo": "F17",
+      "nome": "Retardo mínimo para religar a saída do 3º estágio",
+      "descricao": "Tempo mínimo da saída OUT3 desligada entre a última parada e a próxima partida. Protege o compressor.",
+      "categoria": "compressor",
+      "unidade": "s",
+      "min": 0,
+      "max": 999,
+      "padrao": 0
+    },
+    {
+      "codigo": "F18",
+      "nome": "Base de tempo do timer cíclico do 3º estágio",
+      "descricao": "Unidade dos tempos ligado e desligado do timer (F20 e F21).",
+      "categoria": "sistema",
+      "unidade": "código",
+      "min": 0,
+      "max": 1,
+      "padrao": 0,
+      "opcoes": [
+        {
+          "valor": 0,
+          "visor": "0",
+          "rotulo": "Segundos"
+        },
+        {
+          "valor": 1,
+          "visor": "1",
+          "rotulo": "Minutos"
+        }
+      ]
+    },
+    {
+      "codigo": "F19",
+      "nome": "Tempo para ativar o timer cíclico do 3º estágio",
+      "descricao": "Toda vez que a temperatura chega no SP1, espera esse tempo antes de ativar o timer. 0 ativa na hora. Só vale com F22 = 1.",
+      "categoria": "sistema",
+      "unidade": "s",
+      "min": 0,
+      "max": 999,
+      "padrao": 5
+    },
+    {
+      "codigo": "F20",
+      "nome": "Tempo do timer cíclico do 3º estágio ligado",
+      "descricao": "Quanto tempo o timer fica ligado. A unidade depende de F18.",
+      "categoria": "sistema",
+      "unidade": "código",
+      "min": 0,
+      "max": 999,
+      "padrao": 0
+    },
+    {
+      "codigo": "F21",
+      "nome": "Tempo do timer cíclico do 3º estágio desligado",
+      "descricao": "Quanto tempo o timer fica desligado. A unidade depende de F18.",
+      "categoria": "sistema",
+      "unidade": "código",
+      "min": 0,
+      "max": 999,
+      "padrao": 0
+    },
+    {
+      "codigo": "F22",
+      "nome": "Modo de operação do timer cíclico",
+      "descricao": "Como o timer da saída 3 se relaciona com o 1º estágio.",
+      "categoria": "sistema",
+      "unidade": "código",
+      "min": 0,
+      "max": 5,
+      "padrao": 0,
+      "opcoes": [
+        {
+          "valor": 0,
+          "visor": "0",
+          "rotulo": "Timer cíclico independente"
+        },
+        {
+          "valor": 1,
+          "visor": "1",
+          "rotulo": "Disparado pelo setpoint do 1º estágio (SP1)"
+        },
+        {
+          "valor": 2,
+          "visor": "2",
+          "rotulo": "1º estágio atrelado ao timer (timer inicia ligado na energização)"
+        },
+        {
+          "valor": 3,
+          "visor": "3",
+          "rotulo": "1º estágio atrelado ao timer (timer inicia desligado na energização)"
+        },
+        {
+          "valor": 4,
+          "visor": "4",
+          "rotulo": "Saída do timer ligada sempre que o 1º estágio estiver ligado"
+        },
+        {
+          "valor": 5,
+          "visor": "5",
+          "rotulo": "Saída do timer ciclando sempre que o 1º estágio estiver ligado"
+        }
+      ]
+    },
+    {
+      "codigo": "F23",
+      "nome": "Modo do alarme sonoro (buzzer)",
+      "descricao": "Define como os limites F24 e F25 acionam o buzzer.",
+      "categoria": "alarme",
+      "unidade": "código",
+      "min": 0,
+      "max": 2,
+      "padrao": 1,
+      "opcoes": [
+        {
+          "valor": 0,
+          "visor": "0",
+          "rotulo": "Alarme dentro da faixa (F24 e F25)"
+        },
+        {
+          "valor": 1,
+          "visor": "1",
+          "rotulo": "Alarme fora da faixa (F24 e F25)"
+        },
+        {
+          "valor": 2,
+          "visor": "2",
+          "rotulo": "Alarme fora da faixa relativo ao SP1 (SP1 − F24 e SP1 + F25)"
+        }
+      ]
+    },
+    {
+      "codigo": "F24",
+      "nome": "Ponto de atuação do buzzer (limite inferior)",
+      "descricao": "Limite inferior de temperatura para o buzzer, conforme F23.",
+      "categoria": "alarme",
+      "unidade": "°C",
+      "min": -50,
+      "max": 200,
+      "padrao": -50,
+      "passo": 0.1
+    },
+    {
+      "codigo": "F25",
+      "nome": "Ponto de atuação do buzzer (limite superior)",
+      "descricao": "Limite superior de temperatura para o buzzer, conforme F23.",
+      "categoria": "alarme",
+      "unidade": "°C",
+      "min": -50,
+      "max": 200,
+      "padrao": 105,
+      "passo": 0.1
+    },
+    {
+      "codigo": "F26",
+      "nome": "Tempo de buzzer ligado",
+      "descricao": "Duração ligada do ciclo do buzzer. 0 desabilita o alarme sonoro.",
+      "categoria": "alarme",
+      "unidade": "s",
+      "min": 0,
+      "max": 999,
+      "padrao": 1
+    },
+    {
+      "codigo": "F27",
+      "nome": "Tempo de buzzer desligado",
+      "descricao": "Duração desligada do ciclo do buzzer. 0 desabilita o alarme sonoro.",
+      "categoria": "alarme",
+      "unidade": "s",
+      "min": 0,
+      "max": 999,
+      "padrao": 1
+    },
+    {
+      "codigo": "F28",
+      "nome": "Tempo de inibição do buzzer na energização",
+      "descricao": "Tempo em que o buzzer fica calado ao ligar o controlador, mesmo em alarme.",
+      "categoria": "alarme",
+      "unidade": "min",
+      "min": 0,
+      "max": 999,
+      "padrao": 0
+    },
+    {
+      "codigo": "F29",
+      "nome": "Tempo de reativação do buzzer inibido manualmente",
+      "descricao": "−1 = Auto (o buzzer fica inibido até a temperatura voltar ao normal e entrar em alarme de novo). 0 = o buzzer não pode ser inibido pelas teclas. 1 a 999 = minutos inibido.",
+      "categoria": "alarme",
+      "unidade": "min",
+      "min": -1,
+      "max": 999,
+      "padrao": -1
+    },
+    {
+      "codigo": "F30",
+      "nome": "Modo do 4º estágio (OUT4)",
+      "descricao": "Define o que a saída 4 faz: refrigeração, aquecimento ou alarme.",
+      "categoria": "temperatura",
+      "unidade": "código",
+      "min": 0,
+      "max": 6,
+      "padrao": 3,
+      "opcoes": [
+        {
+          "valor": 0,
+          "visor": "0",
+          "rotulo": "Refrigeração (controlado por SP4)"
+        },
+        {
+          "valor": 1,
+          "visor": "1",
+          "rotulo": "Aquecimento (controlado por SP4)"
+        },
+        {
+          "valor": 2,
+          "visor": "2",
+          "rotulo": "Alarme dentro da faixa (F31 e F32)"
+        },
+        {
+          "valor": 3,
+          "visor": "3",
+          "rotulo": "Alarme fora da faixa (F31 e F32)"
+        },
+        {
+          "valor": 4,
+          "visor": "4",
+          "rotulo": "Alarme fora da faixa relativo ao SP1 (SP1 − F31 e SP1 + F32)"
+        },
+        {
+          "valor": 5,
+          "visor": "5",
+          "rotulo": "Refrigeração (controlado por SP1)"
+        },
+        {
+          "valor": 6,
+          "visor": "6",
+          "rotulo": "Aquecimento (controlado por SP1)"
+        }
+      ]
+    },
+    {
+      "codigo": "F31",
+      "nome": "Mínimo permitido ou alarme baixo (4º estágio)",
+      "descricao": "Como termostato é a trava inferior do setpoint; como alarme é o limite inferior. Padrão de fábrica 21 °C.",
+      "categoria": "alarme",
+      "unidade": "°C",
+      "min": -50,
+      "max": 200,
+      "padrao": 21,
+      "passo": 0.1
+    },
+    {
+      "codigo": "F32",
+      "nome": "Máximo permitido ou alarme alto (4º estágio)",
+      "descricao": "Como termostato é a trava superior do setpoint; como alarme é o limite superior. Padrão de fábrica 27 °C.",
+      "categoria": "alarme",
+      "unidade": "°C",
+      "min": -50,
+      "max": 200,
+      "padrao": 27,
+      "passo": 0.1
+    },
+    {
+      "codigo": "F33",
+      "nome": "Diferencial de controle (histerese) do 4º estágio",
+      "descricao": "Diferença entre ligar e desligar a saída OUT4.",
+      "categoria": "temperatura",
+      "unidade": "°C",
+      "min": 0.1,
+      "max": 20,
+      "padrao": 1,
+      "passo": 0.1
+    },
+    {
+      "codigo": "F34",
+      "nome": "Retardo mínimo para religar a saída do 4º estágio",
+      "descricao": "Tempo mínimo da saída OUT4 desligada entre a última parada e a próxima partida.",
+      "categoria": "compressor",
+      "unidade": "s",
+      "min": 0,
+      "max": 999,
+      "padrao": 0
+    },
+    {
+      "codigo": "F35",
+      "nome": "Tempo de inibição do alarme ao ligar o controlador",
+      "descricao": "Segura o alarme na energização, enquanto o sistema ainda não chegou na temperatura de trabalho.",
+      "categoria": "alarme",
+      "unidade": "min",
+      "min": 0,
+      "max": 999,
+      "padrao": 0
+    },
+    {
+      "codigo": "F36",
+      "nome": "Tempo de reativação do alarme inibido manualmente",
+      "descricao": "Só com F30 = 2, 3 ou 4. −1 = Auto; 0 = não pode ser inibido pelas teclas; 1 a 999 = minutos.",
+      "categoria": "alarme",
+      "unidade": "min",
+      "min": -1,
+      "max": 999,
+      "padrao": -1
+    },
+    {
+      "codigo": "F37",
+      "nome": "Tempo de alarme ligado",
+      "descricao": "Duração ligada do ciclo da saída de alarme.",
+      "categoria": "alarme",
+      "unidade": "s",
+      "min": 0,
+      "max": 999,
+      "padrao": 1
+    },
+    {
+      "codigo": "F38",
+      "nome": "Tempo de alarme desligado",
+      "descricao": "Duração desligada do ciclo da saída de alarme.",
+      "categoria": "alarme",
+      "unidade": "s",
+      "min": 0,
+      "max": 999,
+      "padrao": 1
+    },
+    {
+      "codigo": "F39",
+      "nome": "Tempo de inibição dos alarmes (delay)",
+      "descricao": "Atraso para sinalizar os alarmes. 0 desliga.",
+      "categoria": "alarme",
+      "unidade": "min",
+      "min": 0,
+      "max": 999,
+      "padrao": 0
+    },
+    {
+      "codigo": "F40",
+      "nome": "Modo do filtro digital",
+      "descricao": "Define em que sentido o filtro age.",
+      "categoria": "calibracao",
+      "unidade": "código",
+      "min": 0,
+      "max": 1,
+      "padrao": 0,
+      "opcoes": [
+        {
+          "valor": 0,
+          "visor": "0",
+          "rotulo": "Atua na subida e na descida da temperatura"
+        },
+        {
+          "valor": 1,
+          "visor": "1",
+          "rotulo": "Atua só na subida; na descida a resposta é imediata"
+        }
+      ]
+    },
+    {
+      "codigo": "F41",
+      "nome": "Intensidade do filtro digital",
+      "descricao": "Tempo, em segundos, para a temperatura variar 0,1 °C. 0 desliga.",
+      "categoria": "calibracao",
+      "unidade": "s",
+      "min": 0,
+      "max": 20,
+      "padrao": 0
+    },
+    {
+      "codigo": "F42",
+      "nome": "Bloqueio de funções",
+      "descricao": "Protege contra alterações indevidas.",
+      "categoria": "sistema",
+      "unidade": "código",
+      "min": 0,
+      "max": 2,
+      "padrao": 0,
+      "opcoes": [
+        {
+          "valor": 0,
+          "visor": "0",
+          "rotulo": "Sem bloqueio"
+        },
+        {
+          "valor": 1,
+          "visor": "1",
+          "rotulo": "Bloqueio parcial: o setpoint continua liberado"
+        },
+        {
+          "valor": 2,
+          "visor": "2",
+          "rotulo": "Bloqueio total"
+        }
+      ]
+    },
+    {
+      "codigo": "F43",
+      "nome": "Tempo para o bloqueio de funções",
+      "descricao": "Quanto tempo segurar a tecla para bloquear as funções.",
+      "categoria": "sistema",
+      "unidade": "s",
+      "min": 15,
+      "max": 60,
+      "padrao": 15
+    },
+    {
+      "codigo": "F44",
+      "nome": "Desligamento das funções de controle",
+      "descricao": "Permite desligar o controle e deixar o aparelho só como termômetro.",
+      "categoria": "sistema",
+      "unidade": "código",
+      "min": 0,
+      "max": 2,
+      "padrao": 0,
+      "opcoes": [
+        {
+          "valor": 0,
+          "visor": "0",
+          "rotulo": "Não permite desligar"
+        },
+        {
+          "valor": 1,
+          "visor": "1",
+          "rotulo": "Permite se as funções estiverem desbloqueadas"
+        },
+        {
+          "valor": 2,
+          "visor": "2",
+          "rotulo": "Permite mesmo com as funções bloqueadas"
+        }
+      ]
+    },
+    {
+      "codigo": "F45",
+      "nome": "Patamar (soak) na saída OUT1",
+      "descricao": "Liga a função de patamares: o controle segue até 5 temperaturas, cada uma por um tempo.",
+      "categoria": "temperatura",
+      "unidade": "código",
+      "min": 0,
+      "max": 1,
+      "padrao": 0,
+      "opcoes": [
+        {
+          "valor": 0,
+          "visor": "0",
+          "rotulo": "Patamar desligado"
+        },
+        {
+          "valor": 1,
+          "visor": "1",
+          "rotulo": "Patamar ligado na saída OUT1"
+        }
+      ]
+    },
+    {
+      "codigo": "F46",
+      "nome": "Temperatura do patamar 1 (SSP1)",
+      "descricao": "Temperatura de controle do patamar 1.",
+      "categoria": "temperatura",
+      "unidade": "°C",
+      "min": -50,
+      "max": 200,
+      "padrao": 23,
+      "passo": 0.1
+    },
+    {
+      "codigo": "F47",
+      "nome": "Tempo de permanência no patamar 1",
+      "descricao": "Quanto tempo o controle fica no patamar 1.",
+      "categoria": "temperatura",
+      "unidade": "min",
+      "min": 0,
+      "max": 999,
+      "padrao": 0
+    },
+    {
+      "codigo": "F48",
+      "nome": "Temperatura do patamar 2 (SSP2)",
+      "descricao": "Temperatura de controle do patamar 2.",
+      "categoria": "temperatura",
+      "unidade": "°C",
+      "min": -50,
+      "max": 200,
+      "padrao": 23,
+      "passo": 0.1
+    },
+    {
+      "codigo": "F49",
+      "nome": "Tempo de permanência no patamar 2",
+      "descricao": "Quanto tempo o controle fica no patamar 2.",
+      "categoria": "temperatura",
+      "unidade": "min",
+      "min": 0,
+      "max": 999,
+      "padrao": 0
+    },
+    {
+      "codigo": "F50",
+      "nome": "Temperatura do patamar 3 (SSP3)",
+      "descricao": "Temperatura de controle do patamar 3.",
+      "categoria": "temperatura",
+      "unidade": "°C",
+      "min": -50,
+      "max": 200,
+      "padrao": 23,
+      "passo": 0.1
+    },
+    {
+      "codigo": "F51",
+      "nome": "Tempo de permanência no patamar 3",
+      "descricao": "Quanto tempo o controle fica no patamar 3.",
+      "categoria": "temperatura",
+      "unidade": "min",
+      "min": 0,
+      "max": 999,
+      "padrao": 0
+    },
+    {
+      "codigo": "F52",
+      "nome": "Temperatura do patamar 4 (SSP4)",
+      "descricao": "Temperatura de controle do patamar 4.",
+      "categoria": "temperatura",
+      "unidade": "°C",
+      "min": -50,
+      "max": 200,
+      "padrao": 23,
+      "passo": 0.1
+    },
+    {
+      "codigo": "F53",
+      "nome": "Tempo de permanência no patamar 4",
+      "descricao": "Quanto tempo o controle fica no patamar 4.",
+      "categoria": "temperatura",
+      "unidade": "min",
+      "min": 0,
+      "max": 999,
+      "padrao": 0
+    },
+    {
+      "codigo": "F54",
+      "nome": "Temperatura do patamar 5 (SSP5)",
+      "descricao": "Temperatura de controle do patamar 5.",
+      "categoria": "temperatura",
+      "unidade": "°C",
+      "min": -50,
+      "max": 200,
+      "padrao": 23,
+      "passo": 0.1
+    },
+    {
+      "codigo": "F55",
+      "nome": "Tempo de permanência no patamar 5",
+      "descricao": "Quanto tempo o controle fica no patamar 5.",
+      "categoria": "temperatura",
+      "unidade": "min",
+      "min": 0,
+      "max": 999,
+      "padrao": 0
+    },
+    {
+      "codigo": "F56",
+      "nome": "Endereço na rede RS-485",
+      "descricao": "Endereço do aparelho na rede do Sitrad. Cada controlador da rede deve ter um endereço diferente.",
+      "categoria": "sistema",
+      "unidade": "código",
+      "min": 1,
+      "max": 247,
+      "padrao": 1
+    }
+  ],
+  "ligacao": {
+    "bornes": [
+      {
+        "numero": 1,
+        "funcao": "sensor_s1",
+        "rotulo": "Sensor S1 (NTC ou Pt-100)",
+        "detalhe": "Sem polaridade"
+      },
+      {
+        "numero": 2,
+        "funcao": "sensor_s1",
+        "rotulo": "Sensor S1 (NTC ou Pt-100)",
+        "detalhe": "Sem polaridade"
+      },
+      {
+        "numero": 5,
+        "funcao": "serial",
+        "rotulo": "Sitrad A (RS-485)"
+      },
+      {
+        "numero": 6,
+        "funcao": "serial",
+        "rotulo": "Sitrad B (RS-485)"
+      },
+      {
+        "numero": 9,
+        "funcao": "alimentacao",
+        "rotulo": "Alimentação (neutro ou 0 V)",
+        "detalhe": "Vale para qualquer tensão; o outro fio vai no 10 (115 Vac) ou no 11 (230 Vac)"
+      },
+      {
+        "numero": 10,
+        "funcao": "alimentacao",
+        "rotulo": "Alimentação 115 Vac",
+        "detalhe": "Para 115 Vac use 9 e 10"
+      },
+      {
+        "numero": 11,
+        "funcao": "alimentacao",
+        "rotulo": "Alimentação 230 Vac",
+        "detalhe": "Para 230 Vac use 9 e 11"
+      },
+      {
+        "numero": 12,
+        "funcao": "rele_compressor",
+        "rotulo": "Saída 1 (OUT1)",
+        "detalhe": "Contato NA com o comum 1 (15)"
+      },
+      {
+        "numero": 13,
+        "funcao": "rele_aux",
+        "rotulo": "Saída 2 (OUT2)",
+        "detalhe": "Contato NA com o comum 1 (15)"
+      },
+      {
+        "numero": 14,
+        "funcao": "rele_aux3",
+        "rotulo": "Saída 3 (OUT3)",
+        "detalhe": "Contato NA com o comum 1 (15)"
+      },
+      {
+        "numero": 15,
+        "funcao": "comum",
+        "rotulo": "Comum 1",
+        "detalhe": "Comum das saídas 1, 2 e 3"
+      },
+      {
+        "numero": 16,
+        "funcao": "comum",
+        "rotulo": "Comum 2",
+        "detalhe": "Comum da saída 4"
+      },
+      {
+        "numero": 17,
+        "funcao": "rele_aux4",
+        "rotulo": "Saída 4 (OUT4)",
+        "detalhe": "Contato NA com o comum 2 (16)"
+      }
+    ],
+    "reles": [
+      {
+        "funcao": "rele_compressor",
+        "bornes": [
+          15,
+          12
+        ],
+        "correnteMax_A": 5,
+        "tensaoMax_V": 250,
+        "potenciaMax": "1/8 HP",
+        "contato": "NA"
+      },
+      {
+        "funcao": "rele_aux",
+        "bornes": [
+          15,
+          13
+        ],
+        "correnteMax_A": 5,
+        "tensaoMax_V": 250,
+        "potenciaMax": "1/8 HP",
+        "contato": "NA"
+      },
+      {
+        "funcao": "rele_aux3",
+        "bornes": [
+          15,
+          14
+        ],
+        "correnteMax_A": 5,
+        "tensaoMax_V": 250,
+        "potenciaMax": "1/8 HP",
+        "contato": "NA"
+      },
+      {
+        "funcao": "rele_aux4",
+        "bornes": [
+          16,
+          17
+        ],
+        "correnteMax_A": 5,
+        "tensaoMax_V": 250,
+        "potenciaMax": "1/8 HP",
+        "contato": "NA"
+      }
+    ],
+    "avisos": [
+      "Confira os números dos bornes no desenho do manual e na etiqueta do aparelho antes de ligar.",
+      "Cada saída aguenta só 5 A (3 A em carga de motor) e 1/8 HP. Compressor e motores maiores: use contatora, com a bobina na saída do controlador.",
+      "As saídas 1, 2 e 3 dividem o mesmo comum (15); a saída 4 tem comum próprio (16).",
+      "Desligue o disjuntor antes de mexer na ligação e confira a tensão da etiqueta.",
+      "Passe o cabo do sensor longe dos cabos de força, e não no mesmo eletroduto."
+    ]
+  }
+}
