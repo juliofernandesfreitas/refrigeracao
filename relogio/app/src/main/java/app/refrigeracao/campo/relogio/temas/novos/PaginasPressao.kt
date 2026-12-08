@@ -123,6 +123,7 @@ fun ManifoldNovo() {
     TelaTema(topoCw = topoPadrao) {
         Cabecalho(
             "Manifold",
+            larguraCw = if (chipAoLado) 58f else 62f,
             direita = if (chipAoLado) ({ ChipFluido(tamanhoCw = 3f) }) else if (e.id == SAMSUNG_02) ({ Icone(Ic.Pontos, 4.4f, Color.White) }) else null,
             abaixo = if (!chipAoLado) ({ ChipFluido(Modifier.padding(top = 0.3f.cw), tamanhoCw = 3.1f) }) else null,
         )
@@ -157,7 +158,7 @@ fun ManifoldNovo() {
         // Gráfico LP/HP (toque: MIN/AVG/MAX)
         val legenda = if (e.id in listOf(SAMSUNG_05, GARMIN_03, GARMIN_05)) listOf("HP" to e.cor.alta, "LP" to e.cor.baixa) else null
         val (lg, al) = when {
-            e.id == SAMSUNG_02 -> 76f to 20f
+            e.id == SAMSUNG_02 -> 68f to 20f
             dial && comBarra -> 78f to 20f
             dial -> 78f to 24f
             comBarra -> 78f to 27f
@@ -200,6 +201,7 @@ fun Manifold02Novo() {
         } else Cabecalho(
             "Manifold 02",
             tituloCw = if (chipAoLado) 4.8f else 5.4f,
+            larguraCw = if (chipAoLado) 58f else 62f,
             direita = if (chipAoLado) ({ ChipFluido(tamanhoCw = 3f) }) else null,
             abaixo = if (!chipAoLado) ({ ChipFluido(Modifier.padding(top = 0.3f.cw), tamanhoCw = 3.1f) }) else null,
         )
@@ -208,11 +210,11 @@ fun Manifold02Novo() {
             SAMSUNG_01 -> {
                 Row(verticalAlignment = Alignment.CenterVertically) {
                     Column(verticalArrangement = Arrangement.spacedBy(2.4f.cw)) {
-                        CaixaCiclo("EV", ev, false, 21f, alturaCw = 14f); CaixaCiclo("SH", sh, false, 21f, alturaCw = 14f)
+                        CaixaCiclo("EV", ev, false, 20f, alturaCw = 14f); CaixaCiclo("SH", sh, false, 20f, alturaCw = 14f)
                     }
-                    Ciclo(FormaCiclo.Quadrado, Modifier.width(46f.cw).height(46f.cw))
+                    Ciclo(FormaCiclo.Quadrado, Modifier.width(44f.cw).height(46f.cw))
                     Column(verticalArrangement = Arrangement.spacedBy(2.4f.cw)) {
-                        CaixaCiclo("CO", co, true, 21f, alturaCw = 14f); CaixaCiclo("SC", sc, true, 21f, alturaCw = 14f)
+                        CaixaCiclo("CO", co, true, 20f, alturaCw = 14f); CaixaCiclo("SC", sc, true, 20f, alturaCw = 14f)
                     }
                 }
                 Esp(1f)
@@ -276,11 +278,11 @@ fun Manifold02Novo() {
                 Row(horizontalArrangement = Arrangement.spacedBy(2f.cw)) { CaixaCiclo("SH", sh, false, 25f, alturaCw = 11f); CaixaCiclo("SC", sc, true, 25f, alturaCw = 11f) }
             }
             else -> { // GARMIN_05
-                Box(Modifier.width(76f.cw).height(31f.cw)) {
-                    Ciclo(FormaCiclo.Blocos, Modifier.fillMaxSize())
-                    TextoCiclo("EV", ev, Modifier.align(Alignment.BottomStart).padding(start = 2f.cw), alinhar = Alignment.Start, valorCw = 4.4f)
-                    T("COMP", 3f, Modifier.align(Alignment.BottomCenter).padding(bottom = 3.6f.cw), cor = Color.White)
-                    TextoCiclo("CO", co, Modifier.align(Alignment.BottomEnd).padding(end = 2f.cw), alinhar = Alignment.End, valorCw = 4.4f)
+                Ciclo(FormaCiclo.Blocos, Modifier.width(76f.cw).height(22f.cw))
+                Row(Modifier.width(72f.cw), verticalAlignment = Alignment.Top) {
+                    TextoCiclo("EV", ev, Modifier.weight(1f), alinhar = Alignment.Start, valorCw = 4.4f)
+                    T("COMP", 3f, cor = Color.White)
+                    TextoCiclo("CO", co, Modifier.weight(1f), alinhar = Alignment.End, valorCw = 4.4f)
                 }
                 Esp(1.2f)
                 Grade2x2(listOf("TLOW" to tl, "THIGH" to th, "SH" to sh, "SC" to sc), listOf(38f, 32f), 9.6f, icones = true, cartoes = false, valorCw = 4.8f)
@@ -437,7 +439,7 @@ fun TileNovo() {
             "EV" to F.temp(m?.satBaixa), "CO" to F.temp(m?.satAlta), "TLOW" to F.temp(m?.tBaixa),
             "THIGH" to F.temp(m?.tAlta), "SH" to F.k(m?.superaquecimento), "SC" to F.k(m?.subresfriamento),
         )
-        val h = if (linhas.size == 2) 15f else 11f
+        val h = if (linhas.size == 2) 16f else 12.8f
         val larguras = if (linhas.size == 2) listOf(44f, 39f) else listOf(44f, 43f, 35f)
         Column(Modifier.toque { c.acoes.irPara(Pagina.Temperaturas) }, verticalArrangement = Arrangement.spacedBy(1.2f.cw), horizontalAlignment = Alignment.CenterHorizontally) {
             linhas.forEachIndexed { i, (a, b) ->
@@ -464,14 +466,14 @@ private fun PressaoTile(alta: Boolean, v: Double?) {
     val clara = if (alta) e.cor.altaClara else e.cor.baixaClara
     val cheio = e.id == SAMSUNG_04 || e.id == SAMSUNG_01 || e.id == SAMSUNG_05
     Row(
-        Modifier.width(37f.cw).height(14.6f.cw).cartao(cor, cheio = cheio, forcaTom = 1.2f).padding(horizontal = 2.4f.cw),
+        Modifier.width(36f.cw).height(16.4f.cw).cartao(cor, cheio = cheio, forcaTom = 1.2f).padding(horizontal = 2.4f.cw),
         verticalAlignment = Alignment.CenterVertically,
         horizontalArrangement = if (e.id == SAMSUNG_03) Arrangement.Center else Arrangement.Start,
     ) {
-        if (e.id != SAMSUNG_03) { Icone(Ic.Manometro, 6.4f, if (cheio) Color.White else clara, traco = 2.1f); EspH(1.6f) }
+        if (e.id != SAMSUNG_03) { Icone(Ic.Manometro, 5.8f, if (cheio) Color.White else clara, traco = 2.1f); EspH(1.2f) }
         Column(horizontalAlignment = if (e.id == SAMSUNG_03) Alignment.CenterHorizontally else Alignment.Start) {
             T(if (alta) "HP" else "LP", 3.4f, cor = if (cheio) Color.White else clara, alinhar = TextAlign.Start)
-            TA(valorUnidade(F.um(v), "psi", 0.6f), 5.8f, cor = Color.White, peso = FontWeight.Bold)
+            TA(valorUnidade(F.um(v), "psi", 0.6f), 5.9f, cor = Color.White, peso = FontWeight.Bold)
         }
     }
 }

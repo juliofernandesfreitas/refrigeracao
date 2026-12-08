@@ -27,6 +27,7 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import app.refrigeracao.campo.relogio.temas.comum.cabeNaTela
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.text.font.FontWeight
@@ -61,7 +62,7 @@ private fun Folha(titulo: String, fechar: () -> Unit, conteudo: @Composable () -
             horizontalAlignment = Alignment.CenterHorizontally,
             verticalArrangement = Arrangement.spacedBy(1.4f.cw),
         ) {
-            Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
+            Row(Modifier.width(58f.cw), verticalAlignment = Alignment.CenterVertically) {
                 Box(Modifier.size(7f.cw).toque(fechar), contentAlignment = Alignment.Center) { Icone(Ic.Voltar, 3.6f, Color.White, traco = 2.4f) }
                 T(titulo, 4.4f, Modifier.weight(1f), cor = Color.White, peso = FontWeight.Bold, italico = e.italico)
                 Spacer(Modifier.width(7f.cw))
@@ -79,7 +80,7 @@ private fun Botao(texto: String, modifier: Modifier = Modifier, destaque: Boolea
     val e = LocalEstilo.current
     val a = corAcento()
     Box(
-        modifier.height(8f.cw).toque(aoTocar)
+        modifier.height(8f.cw).cabeNaTela().toque(aoTocar)
             .background(if (destaque) a else e.cor.cartao, RoundedCornerShape(50))
             .border(1.dp, if (destaque) a else e.cor.borda, RoundedCornerShape(50))
             .padding(horizontal = 4f.cw),
@@ -121,7 +122,7 @@ private fun GerenciadorTemas(fechar: () -> Unit) {
         for (t in TemaId.entries) {
             val e = LocalEstilo.current
             Row(
-                Modifier.fillMaxWidth().height(21f.cw).toque { previa = t }
+                Modifier.fillMaxWidth().height(21f.cw).cabeNaTela().toque { previa = t }
                     .background(e.cor.cartao, RoundedCornerShape(4f.cw))
                     .border(if (t == atual) 1.6.dp else 1.dp, if (t == atual) corAcento() else e.cor.borda, RoundedCornerShape(4f.cw))
                     .padding(horizontal = 1.6f.cw),
@@ -169,7 +170,7 @@ private fun Previa(tema: TemaId, aplicar: () -> Unit, voltar: () -> Unit) {
 private fun Passo(rotulo: String, valor: String, menos: () -> Unit, mais: () -> Unit) {
     val e = LocalEstilo.current
     Row(
-        Modifier.fillMaxWidth().height(10f.cw).background(e.cor.cartao, RoundedCornerShape(3f.cw)).border(1.dp, e.cor.borda, RoundedCornerShape(3f.cw)).padding(horizontal = 1.4f.cw),
+        Modifier.fillMaxWidth().height(10f.cw).cabeNaTela().background(e.cor.cartao, RoundedCornerShape(3f.cw)).border(1.dp, e.cor.borda, RoundedCornerShape(3f.cw)).padding(horizontal = 1.4f.cw),
         verticalAlignment = Alignment.CenterVertically,
     ) {
         Column(Modifier.weight(1f).padding(start = 1f.cw)) {
@@ -186,7 +187,7 @@ private fun Passo(rotulo: String, valor: String, menos: () -> Unit, mais: () -> 
 private fun Chave(rotulo: String, ligado: Boolean, aoMudar: (Boolean) -> Unit) {
     val e = LocalEstilo.current
     Row(
-        Modifier.fillMaxWidth().height(9f.cw).background(e.cor.cartao, RoundedCornerShape(3f.cw)).border(1.dp, e.cor.borda, RoundedCornerShape(3f.cw)).padding(horizontal = 2.4f.cw),
+        Modifier.fillMaxWidth().height(9f.cw).cabeNaTela().background(e.cor.cartao, RoundedCornerShape(3f.cw)).border(1.dp, e.cor.borda, RoundedCornerShape(3f.cw)).padding(horizontal = 2.4f.cw),
         verticalAlignment = Alignment.CenterVertically,
     ) {
         T(rotulo, 3f, Modifier.weight(1f), cor = Color.White, alinhar = TextAlign.Start)

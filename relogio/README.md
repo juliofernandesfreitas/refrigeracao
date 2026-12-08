@@ -3,15 +3,43 @@
 App nativo (Kotlin + Jetpack Compose) para o Galaxy Watch. O app do celular é web (Capacitor) e não roda
 no relógio, que não tem WebView. Este app só **mostra** o que o celular manda; todo cálculo fica no celular.
 
-- Visual: protótipo "Refri Watch Pro" (Lovable), tema original **HUD Ciano**. Medidas em % da largura da tela
-  (`tema/Medidas.kt`), como o `cqw` do protótipo.
+- Visual: "Refri Watch Pro", com **9 temas** escolhidos no próprio relógio (Sistema → Tema). Medidas em % da
+  largura da tela (`tema/Medidas.kt`), como o `cqw` do protótipo: o mesmo desenho serve no Watch 7 de 40 e 44 mm.
 - Build separado do app do celular: mexer aqui nunca quebra o APK do celular.
 - Montagem: `.github/workflows/relogio.yml` gera `Refrigeracao-Relogio-0.1.N.apk` em Releases (tag `relogio-N`).
 - Comunicação e atualização: ver `PROTOCOLO.md`.
 
+## Temas
+
+Tema Original (HUD Ciano), Samsung 01 a 05 e Garmin 01, 03 e 05. Cada tema tem as mesmas 11 páginas
+(deslizar ou girar o aro): Painel, Manifold, Manifold 02, Temperaturas, Estanqueidade, Vacuômetro, Elevação,
+Alertas, Sistema, Tile e Mostrador.
+
+- **Elevação** é o teste de subida do vácuo com a bomba isolada (Δµ, taxa em µ/min, inicial, atual, limite e
+  tempo). Das imagens de altitude ficou só o visual.
+- Os temas Garmin são só identidade visual; o app roda no Galaxy Watch.
+- **Tile** e **Mostrador** são páginas do app com o desenho de um bloco e de um mostrador; não são um Tile
+  nem um mostrador (watch face) do sistema.
+- Gerenciador de temas: miniaturas dos 9 temas, prévia das 11 páginas, Aplicar (fica gravado) e Restaurar
+  original. Trocar de tema só troca o desenho: cronômetros, testes, alertas e histórico continuam.
+- Números nunca são inventados: os ponteiros e arcos andam suaves até a leitura nova, mas o número mostrado é
+  sempre a leitura real. Sem dado do celular aparece "--" e o aviso "Sem sinal do celular".
+- Economia de energia (Sistema): fundo preto, sem animação, sem ponteiro de segundos. Alto contraste: cores
+  mais fortes no tema original.
+
 ## Pastas
 
-- `tema/`: cores, fontes (Space Grotesk e JetBrains Mono, licença OFL), moldura HUD, cabeçalho, botões.
+- `tema/`: cores, fontes (Space Grotesk e JetBrains Mono, licença OFL), medidas e peças do tema original.
 - `dados/`: leituras vindas do celular e o serviço que recebe.
 - `atualizacao/`: recebe o APK novo, confere e instala.
-- `telas/`: telas do relógio.
+- `monitor/`: o que não depende do tema: histórico (30 min), MIN/AVG/MAX, cronômetro, testes de
+  estanqueidade, vácuo e elevação, alertas e ajustes gravados.
+- `temas/`: pager, gerenciador de temas e telas sobrepostas (`AppRelogio.kt`, `Sobrepostas.kt`), estilos
+  (`Tema.kt`, `Estilos.kt`), peças comuns (`comum/`), as 11 páginas do original (`original/`) e as 11 páginas
+  dos oito temas novos (`novos/`, ligadas por `samsung/` e `garmin/`).
+
+## Testes
+
+`gradle testDebugUnitTest` roda os testes do monitor, o teste do gerenciador de temas e tira as 99 fotos
+(9 temas × 11 páginas) em 44 mm (`app/build/capturas/`) e em 40 mm (`app/build/capturas-40mm/`). As fotos
+são do Robolectric no computador; não substituem o teste no relógio.

@@ -11,6 +11,8 @@ import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
+import androidx.compose.foundation.layout.wrapContentHeight
+import androidx.compose.foundation.layout.requiredSize
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
@@ -297,8 +299,12 @@ fun VacuometroNovo() {
             SAMSUNG_03 -> T("Vacuômetro", 5.5f, peso = FontWeight.Medium)
             else -> Cabecalho("Vacuômetro", voltar = e.id != GARMIN_01 && e.id != GARMIN_03, tituloCw = 5.3f)
         }
-        val tamanho = when (e.id) { SAMSUNG_01 -> 56f; SAMSUNG_03 -> 52f; SAMSUNG_02, SAMSUNG_04 -> 58f; GARMIN_01 -> 58f; else -> 56f }
-        Box(Modifier.size(tamanho.cw).toque(ajustes), contentAlignment = Alignment.Center) {
+        val tamanho = when (e.id) { SAMSUNG_01 -> 72f; SAMSUNG_03 -> 66f; SAMSUNG_02 -> 66f; SAMSUNG_04 -> 68f; GARMIN_01 -> 66f; else -> 64f }
+        // Arcos de 220° (Samsung 01/03) deixam mais vão embaixo do que os mostradores de 270°.
+        val corte = if (e.id == SAMSUNG_01 || e.id == SAMSUNG_03) 0.8f else 0.87f
+        val kv = tamanho / 58f
+        Box(Modifier.width(tamanho.cw).height((tamanho * corte).cw), contentAlignment = Alignment.TopCenter) {
+        Box(Modifier.wrapContentHeight(Alignment.Top, unbounded = true).requiredSize(tamanho.cw).toque(ajustes), contentAlignment = Alignment.Center) {
             when (e.id) {
                 SAMSUNG_01 -> Arco(Escala.marcas(5000.0, 2000.0, 1000.0, 500.0, 200.0, 100.0).fracao(micron), e.cor.baixa, e.cor.baixaClara, Color(0xFF1B2A44), Modifier.fillMaxSize(), inicio = 160f, varredura = 220f, espessuraCw = 5f, brilho = 0.7f, pontaRedonda = false)
                 SAMSUNG_03 -> Arco(Escala(1000.0 to 0f, 0.0 to 1f).fracao(micron), e.cor.baixa, Color(0xFF8FD3FF), Color(0xFF2A2E37), Modifier.fillMaxSize(), inicio = 160f, varredura = 220f, espessuraCw = 4.4f, brilho = 0.5f)
@@ -311,17 +317,17 @@ fun VacuometroNovo() {
             }
             Column(Modifier.padding(top = (tamanho * 0.08f).cw), horizontalAlignment = Alignment.CenterHorizontally) {
                 when (e.id) {
-                    SAMSUNG_01 -> { Icone(Ic.Vacuo, 6.0f, Color.White, traco = 1.6f); T("Vácuo", 4.1f) }
-                    SAMSUNG_02 -> Icone(Ic.Manometro, 5.5f, e.cor.baixaClara)
-                    GARMIN_03 -> Icone(Ic.Vacuo, 5.5f, e.cor.acento)
-                    SAMSUNG_04, SAMSUNG_05, GARMIN_05 -> T("Vácuo", 3.8f)
+                    SAMSUNG_01 -> { Icone(Ic.Vacuo, 6.0f * kv, Color.White, traco = 1.6f); T("Vácuo", 4.1f * kv) }
+                    SAMSUNG_02 -> Icone(Ic.Manometro, 5.5f * kv, e.cor.baixaClara)
+                    GARMIN_03 -> Icone(Ic.Vacuo, 5.5f * kv, e.cor.acento)
+                    SAMSUNG_04, SAMSUNG_05, GARMIN_05 -> T("Vácuo", 3.8f * kv)
                     else -> {}
                 }
-                T(F.inteiro(micron), if (e.id == SAMSUNG_03) 10f else 8.6f, peso = FontWeight.Bold, italico = e.italico)
+                T(F.inteiro(micron), (if (e.id == SAMSUNG_03) 10f else 8.6f) * kv, peso = FontWeight.Bold, italico = e.italico)
                 when (e.id) {
-                    SAMSUNG_05 -> Pilula("microns", e.cor.acento, Color.Transparent, tamanhoCw = 3.6f, horizCw = 0f)
-                    SAMSUNG_02, SAMSUNG_03, GARMIN_01, GARMIN_03 -> T("micron", 4.1f, cor = e.cinzaTexto)
-                    else -> T("microns", 4.1f, cor = e.cinzaTexto)
+                    SAMSUNG_05 -> Pilula("microns", e.cor.acento, Color.Transparent, tamanhoCw = 3.6f * kv, horizCw = 0f)
+                    SAMSUNG_02, SAMSUNG_03, GARMIN_01, GARMIN_03 -> T("micron", 4.1f * kv, cor = e.cinzaTexto)
+                    else -> T("microns", 4.1f * kv, cor = e.cinzaTexto)
                 }
                 if (e.id in listOf(SAMSUNG_05, GARMIN_03, GARMIN_05)) T(meta, 2.9f, Modifier.padding(top = 0.7f.cw))
             }
@@ -331,6 +337,7 @@ fun VacuometroNovo() {
                 androidx.compose.foundation.layout.Spacer(Modifier.weight(1f))
                 T(if (e.id == SAMSUNG_01) "100" else "0", 2.4f)
             }
+        }
         }
         Box(Modifier.padding(top = 0.0f.cw)) {
             when (e.id) {

@@ -34,7 +34,7 @@ fun Moldura(modifier: Modifier = Modifier) {
             TemaId.GARMIN_01 -> {
                 drawCircle(Color(0xFF2A2C30), 49.4f * u, c, style = Stroke(0.9f * u))
                 for (g in listOf(-128f, -52f)) drawLine(laranja, p(42.8f, g), p(47.6f, g + 4f * (if (g < -90) 1 else -1)), 1.5f * u, StrokeCap.Round)
-                drawLine(laranja, p(47.6f, -90f), p(49.4f, -90f), 2.2f * u)
+                drawLine(laranja, p(47.0f, -90f), p(48.9f, -90f), 2.2f * u)
             }
             TemaId.GARMIN_03 -> {
                 drawCircle(Brush.radialGradient(listOf(Color(0xFF1B1C1F), Color(0xFF3A3C41)), c, 50f * u), 48.6f * u, c, style = Stroke(2.6f * u))

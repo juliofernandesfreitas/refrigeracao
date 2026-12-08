@@ -571,7 +571,7 @@ private fun Sistema() {
             Texto("Versão ${BuildConfig.VERSION_NAME}", 2.3f, Modifier.padding(top = 1f.cw), cor = Cores.textoApagado, fonte = Mono)
         }
         // Esmaece embaixo (como as listas do Wear OS): nada aparece cortado pela borda redonda.
-        Box(Modifier.align(Alignment.BottomCenter).fillMaxWidth().height(15f.cw).background(androidx.compose.ui.graphics.Brush.verticalGradient(listOf(Color.Transparent, Cores.tela.copy(alpha = 0.92f), Cores.tela))))
+        Box(Modifier.align(Alignment.BottomCenter).fillMaxWidth().height(19f.cw).background(androidx.compose.ui.graphics.Brush.verticalGradient(0f to Color.Transparent, 0.4f to Cores.tela.copy(alpha = 0.94f), 1f to Cores.tela)))
     }
 }
 

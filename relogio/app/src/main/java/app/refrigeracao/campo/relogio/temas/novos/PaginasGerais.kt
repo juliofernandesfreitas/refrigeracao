@@ -59,6 +59,7 @@ import app.refrigeracao.campo.relogio.temas.comum.Interruptor
 import app.refrigeracao.campo.relogio.temas.comum.Marca
 import app.refrigeracao.campo.relogio.temas.comum.Pilula
 import app.refrigeracao.campo.relogio.temas.comum.T
+import app.refrigeracao.campo.relogio.temas.comum.cabeNaTela
 import app.refrigeracao.campo.relogio.temas.comum.TA
 import app.refrigeracao.campo.relogio.temas.comum.TelaTema
 import app.refrigeracao.campo.relogio.temas.comum.cartao
@@ -94,7 +95,7 @@ fun AlertasNovo() {
         val relogio = e.id in listOf(SAMSUNG_04, GARMIN_03, GARMIN_05)
         Column(verticalArrangement = Arrangement.spacedBy((if (e.laranja) 0.8f else 1.2f).cw), horizontalAlignment = Alignment.CenterHorizontally) {
             linhas.forEachIndexed { i, ev ->
-                val largura = listOf(72f, 84f, 80f)[i]
+                val largura = listOf(66f, 80f, 76f)[i]
                 CartaoAlerta(ev, largura, if (e.id == SAMSUNG_01 || e.id == SAMSUNG_02) 14.4f else 13.6f, relogio, primeiro = i == 0)
             }
             if (linhas.isEmpty()) T("Nenhum alerta", 4.1f, cor = e.cinzaTexto)
@@ -203,7 +204,7 @@ private fun Linha(
     val e = LocalEstilo.current
     val semCartao = e.id == GARMIN_01
     Row(
-        modifier.height(alturaCw.cw)
+        modifier.height(alturaCw.cw).cabeNaTela()
             .then(if (semCartao) Modifier.background(Color(0xFF15171A), RoundedCornerShape(1.9f.cw)) else Modifier.cartao())
             .toque { if (ligado != null) aoMudar(!ligado) else aoTocar() }
             .padding(horizontal = 3.1f.cw),
@@ -255,7 +256,7 @@ fun MostradorNovo() {
             }
             SAMSUNG_02 -> {
                 Riscos(Modifier, { Color(0xCCFFFFFF) }, raioCw = 48f, maiorCw = 4f, menorCw = 1.4f, espMaior = 1f)
-                Column(Modifier.padding(top = 11f.cw), horizontalAlignment = Alignment.CenterHorizontally) {
+                Column(Modifier.padding(top = 8f.cw), horizontalAlignment = Alignment.CenterHorizontally) { Zoom(1.25f) {
                     Icone(Ic.Floco, 6f, e.cor.baixaClara, traco = 2f)
                     T(c.hora, 4f, peso = FontWeight.Medium)
                     Row(horizontalArrangement = Arrangement.spacedBy(2f.cw)) {
@@ -266,13 +267,13 @@ fun MostradorNovo() {
                     ParLinha("EV", F.temp(m?.satBaixa), "CO", F.temp(m?.satAlta), 54f)
                     Esp(0.8f)
                     ParLinha("SH", F.k(m?.superaquecimento), "SC", F.k(m?.subresfriamento), 46f)
-                }
+                } }
             }
             SAMSUNG_03 -> {
                 Riscos(Modifier, { Color(0x99FFFFFF) }, raioCw = 47f, maiorCw = 2.6f, menorCw = 1.2f)
                 ArcoBorda(Modifier, e.cor.baixa, 120f, 110f, fracaoPressao(false, m?.pBaixa), raioCw = 44f, espessuraCw = 2.6f)
                 ArcoBorda(Modifier, e.cor.alta, -50f, 110f, fracaoPressao(true, m?.pAlta), raioCw = 44f, espessuraCw = 2.6f)
-                Column(Modifier.padding(top = 11f.cw), horizontalAlignment = Alignment.CenterHorizontally) {
+                Column(Modifier.padding(top = 10f.cw), horizontalAlignment = Alignment.CenterHorizontally) { Zoom(1.2f) {
                     Icone(Ic.Floco, 5f, e.cor.baixaClara, traco = 2f)
                     T("Refri Watch Pro", 3.6f)
                     T(c.hora, 17f, peso = FontWeight.Bold, espacamentoEm = -0.02f)
@@ -283,11 +284,11 @@ fun MostradorNovo() {
                         Box(Modifier.padding(horizontal = 2.4f.cw).width(0.3f.cw).height(8f.cw).background(Color(0x66FFFFFF)))
                         Column(horizontalAlignment = Alignment.CenterHorizontally) { T("HP", 3f, cor = e.cor.altaClara); TA(valorUnidade(hp, "psi", 0.55f), 4.6f, peso = FontWeight.Medium) }
                     }
-                }
+                } }
             }
             SAMSUNG_04 -> {
                 Riscos(Modifier, { k -> if (k in 33..57) e.cor.baixa else if (k in 3..27) e.cor.alta else Color(0xCCFFFFFF) }, raioCw = 47.5f, maiorCw = 4.4f, menorCw = 3f, espMaior = 1f, espMenor = 0.7f, n = 120)
-                Column(Modifier.padding(top = 13f.cw), horizontalAlignment = Alignment.CenterHorizontally) {
+                Column(Modifier.padding(top = 11f.cw), horizontalAlignment = Alignment.CenterHorizontally) { Zoom(1.2f) {
                     Row(verticalAlignment = Alignment.CenterVertically) { Icone(Ic.Floco, 3.6f, e.cor.baixaClara); EspH(0.8f); TA(app.refrigeracao.campo.relogio.temas.comum.marca(e.cor.baixaClara), 3.4f) }
                     T(c.hora, 16f, peso = FontWeight.Bold)
                     T(c.data, 3.4f)
@@ -300,11 +301,11 @@ fun MostradorNovo() {
                     Box(Modifier.size(9f.cw).background(Brush.verticalGradient(listOf(Color(0xFF16305C), Color(0xFF0A1630))), CircleShape).border(1.dp, e.cor.baixa, CircleShape), contentAlignment = Alignment.Center) {
                         Icone(Ic.Floco, 5f, e.cor.baixaClara)
                     }
-                }
+                } }
             }
             SAMSUNG_05 -> {
                 Riscos(Modifier, { e.cor.acento }, raioCw = 47.5f, maiorCw = 3.6f, menorCw = 1.6f, espMaior = 1.4f, espMenor = 0.7f)
-                Column(Modifier.padding(top = 11f.cw), horizontalAlignment = Alignment.CenterHorizontally) {
+                Column(Modifier.padding(top = 8f.cw), horizontalAlignment = Alignment.CenterHorizontally) { Zoom(1.35f) {
                     T("Refri", 3.8f, peso = FontWeight.Medium)
                     TA(buildAnnotatedString { append("Watch "); withStyle(SpanStyle(color = e.cor.acento)) { append("Pro") } }, 3.8f, peso = FontWeight.Medium)
                     T(c.hora, 15f, peso = FontWeight.Bold)
@@ -316,10 +317,10 @@ fun MostradorNovo() {
                         MiniTemp(iconeDe("EV", e), "EV", F.temp(m?.satBaixa), e.cor.baixaClara)
                         MiniTemp(Ic.Ondas, "CO", F.temp(m?.satAlta), e.cor.acento)
                     }
-                }
+                } }
             }
             GARMIN_01 -> {
-                Column(Modifier.padding(top = 13f.cw), horizontalAlignment = Alignment.CenterHorizontally) {
+                Column(Modifier.padding(top = 11f.cw), horizontalAlignment = Alignment.CenterHorizontally) { Zoom(1.35f) {
                     Marca(tamanhoCw = 3.4f)
                     Esp(0.6f)
                     T(c.data.uppercase(), 3.4f, peso = FontWeight.Medium)
@@ -329,11 +330,11 @@ fun MostradorNovo() {
                         CartaoPressao(true, m?.pAlta, 0f, larguraCw = 24f, alturaCw = 17f, valorCw = 5f)
                     }
                     Icone(Ic.Abaixo, 3f, e.cor.acento, Modifier.offset(y = 0.6f.cw).graphicsRotate(), traco = 3f)
-                }
+                } }
             }
             GARMIN_03 -> {
                 Riscos(Modifier, { k -> if (k % 5 == 0) e.cor.acento else e.cor.acento.copy(alpha = 0.7f) }, raioCw = 45.5f, maiorCw = 4f, menorCw = 2.2f, espMaior = 1.4f, espMenor = 0.5f)
-                Column(Modifier.padding(top = 13f.cw), horizontalAlignment = Alignment.CenterHorizontally) {
+                Column(Modifier.padding(top = 11f.cw), horizontalAlignment = Alignment.CenterHorizontally) { Zoom(1.3f) {
                     Marca(tamanhoCw = 3.2f)
                     T(c.hora, 16f, peso = FontWeight.Bold, italico = true)
                     Row(verticalAlignment = Alignment.CenterVertically) {
@@ -353,10 +354,10 @@ fun MostradorNovo() {
                         Box(Modifier.padding(horizontal = 2.4f.cw).width(0.3f.cw).height(5f.cw).background(Color(0x88FFFFFF)))
                         Column(horizontalAlignment = Alignment.CenterHorizontally) { T("CO", 2.2f, cor = e.cinzaTexto); T(F.temp(m?.satAlta), 3f) }
                     }
-                }
+                } }
             }
             else -> { // GARMIN_05
-                Column(Modifier.padding(top = 13f.cw), horizontalAlignment = Alignment.CenterHorizontally) {
+                Column(Modifier.padding(top = 10f.cw), horizontalAlignment = Alignment.CenterHorizontally) { Zoom(1.3f) {
                     Icone(Ic.Montanha, 7f, Color.White, traco = 1.5f)
                     TA(buildAnnotatedString { append("Refri Watch "); withStyle(SpanStyle(color = e.cor.acento)) { append("Pro") } }, 3.8f, peso = FontWeight.Bold, italico = true)
                     T(c.hora, 16f, peso = FontWeight.Bold, italico = true)
@@ -367,7 +368,7 @@ fun MostradorNovo() {
                     Row(horizontalArrangement = Arrangement.spacedBy(3f.cw)) {
                         T("EV ${F.temp(m?.satBaixa)}", 3.2f); T("CO ${F.temp(m?.satAlta)}", 3.2f)
                     }
-                }
+                } }
                 Icone(Ic.Montanha, 18f, e.cor.acento, Modifier.align(Alignment.BottomCenter).padding(bottom = 4f.cw), preenchido = true, traco = 1f)
             }
         }
@@ -427,5 +428,13 @@ private fun PressaoMostrador(alta: Boolean, valor: String) {
         }
         T(valor, 4.2f, peso = FontWeight.Bold)
         T("psi", 2.2f, cor = Color(0xFFC9CFD8))
+    }
+}
+
+/** Aumenta a unidade de medida (1% da largura) do conteúdo central dos mostradores. */
+@Composable
+private fun Zoom(f: Float, conteudo: @Composable androidx.compose.foundation.layout.ColumnScope.() -> Unit) {
+    androidx.compose.runtime.CompositionLocalProvider(app.refrigeracao.campo.relogio.tema.LocalCw provides app.refrigeracao.campo.relogio.tema.LocalCw.current * f) {
+        Column(horizontalAlignment = Alignment.CenterHorizontally, content = conteudo)
     }
 }
