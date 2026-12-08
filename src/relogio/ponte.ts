@@ -16,6 +16,8 @@ export interface EstadoRelogio {
   /** Google Play Services com a Data Layer respondeu. */
   servicos: boolean;
   relogios: RelogioVisto[];
+  /** Relógios ligados ao celular, com ou sem o app (versões antigas do APK não mandam). */
+  ligados?: RelogioVisto[];
   versaoCodigo?: number;
   versaoNome?: string;
   erro?: string;

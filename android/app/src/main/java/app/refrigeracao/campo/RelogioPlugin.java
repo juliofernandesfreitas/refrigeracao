@@ -81,6 +81,18 @@ public class RelogioPlugin extends Plugin {
                     lista.put(o);
                 }
                 r.put("servicos", true);
+                // Relógios ligados ao celular, com ou sem o app (para a 1ª instalação).
+                JSArray ligados = new JSArray();
+                try {
+                    for (Node n : Tasks.await(Wearable.getNodeClient(getContext()).getConnectedNodes(), 10, TimeUnit.SECONDS)) {
+                        JSObject o = new JSObject();
+                        o.put("id", n.getId());
+                        o.put("nome", n.getDisplayName());
+                        o.put("proximo", n.isNearby());
+                        ligados.put(o);
+                    }
+                } catch (Exception ignorado) { /* sem a lista: segue só com quem tem o app */ }
+                r.put("ligados", ligados);
             } catch (Exception e) {
                 // Sem Google Play Services / sem Galaxy Wearable: nenhum relógio.
                 r.put("servicos", false);

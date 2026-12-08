@@ -88,6 +88,7 @@ export function RelogioTela() {
   }
 
   const relogio = estado.relogios[0];
+  const semApp = relogio ? undefined : estado.ligados?.[0];
   const instalada = estado.versaoCodigo;
   const temNova = !!(nova && relogio && (instalada === undefined || nova.codigo > instalada));
   const ocupado = andamento?.etapa === 'baixando' || andamento?.etapa === 'enviando' || andamento?.etapa === 'conectando' || andamento?.etapa === 'instalando';
@@ -109,11 +110,14 @@ export function RelogioTela() {
         {!estado.servicos && (
           <p class="foto-aviso" role="alert"><Icone nome="alerta" />Este celular não respondeu pelo serviço de relógios do Google. Confira se o app Galaxy Wearable está instalado e o relógio pareado.</p>
         )}
-        {estado.servicos && !relogio && (
-          <p class="nota">Nenhum relógio com o app Refrigeração por perto. Na primeira vez o app do relógio é instalado pelo PC; depois, abra o app no relógio uma vez e volte aqui.</p>
+        {estado.servicos && !relogio && semApp && (
+          <p class="nota">O {semApp.nome} está ligado ao celular, mas ainda sem o app Refrigeração. Instale pelo cartão "Depuração sem fio", aqui embaixo.</p>
+        )}
+        {estado.servicos && !relogio && !semApp && (
+          <p class="nota">Nenhum relógio ligado ao celular. Confira o Bluetooth e o app Galaxy Wearable. Se o relógio estiver ligado e sem o app, instale pelo cartão "Depuração sem fio", aqui embaixo.</p>
         )}
         <dl class="sobre-dados">
-          <Dado rotulo="Relógio" valor={relogio ? `${relogio.nome}${relogio.proximo ? '' : ' (longe)'}` : 'não encontrado'} />
+          <Dado rotulo="Relógio" valor={relogio ? `${relogio.nome}${relogio.proximo ? '' : ' (longe)'}` : semApp ? `${semApp.nome} (sem o app)` : 'não encontrado'} />
           <Dado rotulo="Leituras ao vivo" valor={entregues > 0 ? 'enviando ao relógio' : relogio ? 'aguardando' : '—'} />
           <Dado rotulo="App no relógio" valor={instalada !== undefined ? `versão ${estado.versaoNome ?? instalada}` : relogio ? 'abra o app no relógio uma vez' : '—'} />
           <Dado rotulo="Versão mais nova" valor={nova ? `${nova.nome}${nova.teste ? ' (teste)' : ''}` : erroVersao ? '—' : 'nenhuma publicada'} />

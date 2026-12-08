@@ -15,6 +15,15 @@ export interface Novidade {
 
 export const NOVIDADES: readonly Novidade[] = [
   {
+    id: '2026-12-08 00:30',
+    versao: '0.1.84',
+    titulo: 'Relógio aparece antes de instalar o app',
+    itens: [
+      'Aparelhos › Relógio agora mostra o relógio ligado ao celular mesmo antes de ter o app, com a indicação "(sem o app)", e aponta para a instalação pela depuração sem fio.',
+      'Precisa do APK novo do celular.',
+    ],
+  },
+  {
     id: '2026-12-08 00:00',
     versao: '0.1.83',
     titulo: 'Leituras no relógio (Galaxy Watch)',
