@@ -55,7 +55,9 @@ jobs:
         env:
           GH_TOKEN: ${{ github.token }}
         run: |
-          gh release create "relogio-${{ github.run_number }}" "Refrigeracao-Relogio-0.1.${{ github.run_number }}.apk" \
+          # As fotos das telas vão junto (o Claude baixa daqui para mostrar ao Júlio).
+          for f in relogio/app/build/capturas/*.png; do [ -e "$f" ] && cp "$f" "captura-$(basename "$f")"; done
+          gh release create "relogio-${{ github.run_number }}" "Refrigeracao-Relogio-0.1.${{ github.run_number }}.apk" captura-*.png \
             --target "${{ github.sha }}" \
             --title "Relógio 0.1.${{ github.run_number }}" \
             --notes "APK do relógio gerado do commit ${{ github.sha }} (ramo ${{ github.ref_name }})." \
