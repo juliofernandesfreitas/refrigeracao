@@ -27,7 +27,8 @@
       "min": -50,
       "max": 105,
       "padrao": -15,
-      "passo": 0.1
+      "passo": 0.1,
+      "papel": "setpoint"
     },
     {
       "codigo": "F00",
@@ -87,7 +88,8 @@
       "min": 0.1,
       "max": 20,
       "padrao": 2,
-      "passo": 0.1
+      "passo": 0.1,
+      "papel": "diferencial"
     },
     {
       "codigo": "F03",
@@ -98,7 +100,8 @@
       "min": -50,
       "max": 105,
       "padrao": -50,
-      "passo": 0.1
+      "passo": 0.1,
+      "papel": "setpoint_min"
     },
     {
       "codigo": "F04",
@@ -109,7 +112,8 @@
       "min": -50,
       "max": 105,
       "padrao": 105,
-      "passo": 0.1
+      "passo": 0.1,
+      "papel": "setpoint_max"
     },
     {
       "codigo": "F05",
@@ -119,7 +123,8 @@
       "unidade": "min",
       "min": 0,
       "max": 30,
-      "padrao": 0
+      "padrao": 0,
+      "papel": "retardo_partida"
     },
     {
       "codigo": "F06",
@@ -130,7 +135,8 @@
       "min": -50,
       "max": 105,
       "padrao": -50,
-      "passo": 0.1
+      "passo": 0.1,
+      "papel": "alarme_baixa"
     },
     {
       "codigo": "F07",
@@ -141,7 +147,8 @@
       "min": -50,
       "max": 105,
       "padrao": 105,
-      "passo": 0.1
+      "passo": 0.1,
+      "papel": "alarme_alta"
     },
     {
       "codigo": "F08",
@@ -151,7 +158,8 @@
       "unidade": "min",
       "min": 1,
       "max": 999,
-      "padrao": 240
+      "padrao": 240,
+      "papel": "degelo_intervalo"
     },
     {
       "codigo": "F09",
@@ -171,7 +179,8 @@
       "unidade": "s",
       "min": 0,
       "max": 9999,
-      "padrao": 0
+      "padrao": 0,
+      "papel": "compressor_desligado_min"
     },
     {
       "codigo": "F11",
@@ -213,14 +222,17 @@
         {
           "valor": 0,
           "visor": "no",
-          "rotulo": "Não"
+          "rotulo": "Não",
+          "significado": "nao"
         },
         {
           "valor": 1,
           "visor": "yes",
-          "rotulo": "Sim"
+          "rotulo": "Sim",
+          "significado": "sim"
         }
-      ]
+      ],
+      "papel": "degelo_na_partida"
     },
     {
       "codigo": "F13",
@@ -231,7 +243,8 @@
       "min": -50,
       "max": 105,
       "padrao": 30,
-      "passo": 0.1
+      "passo": 0.1,
+      "papel": "degelo_fim_temp"
     },
     {
       "codigo": "F14",
@@ -241,7 +254,8 @@
       "unidade": "min",
       "min": 0,
       "max": 90,
-      "padrao": 30
+      "padrao": 30,
+      "papel": "degelo_duracao"
     },
     {
       "codigo": "F15",
@@ -256,14 +270,17 @@
         {
           "valor": 0,
           "visor": "off",
-          "rotulo": "Desligado"
+          "rotulo": "Desligado",
+          "significado": "nao"
         },
         {
           "valor": 1,
           "visor": "on",
-          "rotulo": "Ligado"
+          "rotulo": "Ligado",
+          "significado": "sim"
         }
-      ]
+      ],
+      "papel": "ventilador_no_degelo"
     },
     {
       "codigo": "F16",
@@ -278,14 +295,17 @@
         {
           "valor": 0,
           "visor": "0",
-          "rotulo": "Elétrico (resistência): só a saída de degelo"
+          "rotulo": "Elétrico (resistência): só a saída de degelo",
+          "significado": "eletrico"
         },
         {
           "valor": 1,
           "visor": "1",
-          "rotulo": "Gás quente: compressor e degelo ligados"
+          "rotulo": "Gás quente: compressor e degelo ligados",
+          "significado": "gas_quente"
         }
-      ]
+      ],
+      "papel": "degelo_tipo"
     },
     {
       "codigo": "F17",
@@ -305,7 +325,8 @@
       "unidade": "min",
       "min": 0,
       "max": 99,
-      "padrao": 1
+      "padrao": 1,
+      "papel": "degelo_gotejamento"
     },
     {
       "codigo": "F19",
@@ -316,7 +337,8 @@
       "min": -50,
       "max": 105,
       "padrao": 20,
-      "passo": 0.1
+      "passo": 0.1,
+      "papel": "ventilador_retorno_temp"
     },
     {
       "codigo": "F20",

@@ -5,6 +5,8 @@ import type { Config } from './config';
 import { Icone } from './comp/Icone';
 import { LinhaDoTempo, ListaAlertas, alertasDoAparelho } from './Historico';
 import { atendimentosDoEquipamento, dataHora, type Atendimento } from './atendimentos';
+import { Expansivel } from './comp/Expansivel';
+import { alternarMarcado, presetsDoEquipamento, usePresets } from './presets';
 import { acharCliente, etiquetaEquipamento, nomeEquipamento, textoCapacidade, textoCarga, type Cadastro, type Equipamento } from './cadastro';
 
 function nomeFluido(id: string) {
@@ -77,6 +79,7 @@ export function FichaEquipamento({ equipamento: e, cadastro, cfg, atendimentos, 
         <h2 class="cartao-titulo">Alertas de tendência</h2>
         <ListaAlertas alertas={alertasDoAparelho(visitas)} vazio={visitas.length < 2 ? 'Com duas visitas já dá para comparar; com três, aparece a tendência.' : 'Nada fora do normal nas últimas visitas.'} />
       </section>
+      <PresetsDoAparelho equipamentoId={e.id} />
       <LinhaDoTempo visitas={visitas} nomeSistema={nomeSistema} aoContinuar={aoContinuar} />
       <div class="atendimento-apagar">
         {confirmarApagar ? (
@@ -90,5 +93,53 @@ export function FichaEquipamento({ equipamento: e, cadastro, cfg, atendimentos, 
         )}
       </div>
     </>
+  );
+}
+
+const ORIGEM_CURTA = { informado: 'informado', calculado: 'calculado', assumido: 'assumido' } as const;
+
+/** Presets de parâmetros salvos para o aparelho (Consulta › Controladores › Gerar), com o checklist do que foi programado. */
+function PresetsDoAparelho({ equipamentoId }: { equipamentoId: string }) {
+  const [presets, setPresets] = usePresets();
+  const [apagar, setApagar] = useState<string | null>(null);
+  const lista = presetsDoEquipamento(presets, equipamentoId);
+  if (lista.length === 0) return null;
+  return (
+    <section class="cartao">
+      <h2 class="cartao-titulo">Parâmetros do controlador</h2>
+      {lista.map((p, i) => (
+        <Expansivel key={p.id} aberto={i === 0} titulo={`${p.controlador} · ${p.aplicacao}`}
+          resumo={`${new Date(p.criado).toLocaleDateString('pt-BR')} · ${p.marcados.length}/${p.linhas.length}`}>
+          {p.texto && <p class="nota">“{p.texto}”</p>}
+          <table class="tabela gp-ficha-tabela">
+            <thead><tr><th>Feito</th><th>Código</th><th>Valor</th></tr></thead>
+            <tbody>
+              {p.linhas.map((l) => (
+                <tr>
+                  <td>
+                    <input type="checkbox" checked={p.marcados.includes(l.codigo)} aria-label={`${l.codigo} programado`}
+                      onChange={() => setPresets((ls) => ls.map((x) => (x.id === p.id ? alternarMarcado(x, l.codigo, new Date().toISOString()) : x)))} />
+                  </td>
+                  <td><strong>{l.codigo}</strong><br /><span class="nota">{l.nome}</span></td>
+                  <td class={p.marcados.includes(l.codigo) ? 'feito' : ''}>{l.texto}<br /><span class="nota">{ORIGEM_CURTA[l.origem]}</span></td>
+                </tr>
+              ))}
+            </tbody>
+          </table>
+          {p.avisos.length > 0 && <ul class="nota">{p.avisos.map((a) => <li>{a}</li>)}</ul>}
+          <div class="atendimento-apagar">
+            {apagar === p.id ? (
+              <>
+                <span>Apagar este preset?</span>
+                <button type="button" class="botao botao-perigo" onClick={() => { setPresets((ls) => ls.filter((x) => x.id !== p.id)); setApagar(null); }}>Apagar</button>
+                <button type="button" class="botao botao-secundario" onClick={() => setApagar(null)}>Não</button>
+              </>
+            ) : (
+              <button type="button" class="botao botao-texto perigo" onClick={() => setApagar(p.id)}><Icone nome="limpar" tamanho={18} />Apagar preset</button>
+            )}
+          </div>
+        </Expansivel>
+      ))}
+    </section>
   );
 }

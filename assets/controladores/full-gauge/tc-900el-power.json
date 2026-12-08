@@ -1,0 +1,65 @@
+{
+  "$schema": "../controlador.schema.json",
+  "id": "fullgauge_tc900el_power",
+  "marca": "Full Gauge",
+  "modelo": "TC-900EL Power",
+  "resumo": "Versão do TC-900E Power alimentada em 12/24 V (baixa tensão): três relés (compressor, degelo e ventilador) e dois sensores (ambiente e evaporador).",
+  "alimentacao": "12 ou 24 V (baixa tensão) conforme a versão; confira na etiqueta se é corrente alternada ou contínua",
+  "sensores": ["S1: ambiente (controle da temperatura)", "S2: evaporador (fim de degelo e ventilador)"],
+  "acesso": "Toque SET por 2 s para o setpoint. Para as funções, segure ▲ por 2 s até aparecer F01, entre com o código 123 e navegue com ▲ e ▼; SET mostra e grava o valor.",
+  "conferencia": {
+    "status": "a_conferir",
+    "fonte": "Guia visual \"Controladores Digitais Full Gauge Controls\" (Brasil), que só traz o nome e a descrição do modelo. Funções, faixas e ligação copiadas da ficha do TC-900E Power deste catálogo (mesma família, mesmo frontal).",
+    "observacao": "Variante cadastrada sem o manual próprio: segundo o guia, a diferença para o TC-900E Power é a alimentação em 12/24 V. Confira cada função e os bornes no manual que acompanha o aparelho antes de programar ou ligar."
+  },
+  "parametros": [
+    { "codigo": "SP", "papel": "setpoint", "nome": "Setpoint", "descricao": "Temperatura de controle do ambiente. O compressor desliga ao chegar no setpoint e religa quando sobe o diferencial (F02).", "categoria": "temperatura", "unidade": "°C", "min": -50, "max": 105, "padrao": -15, "passo": 0.1 },
+    { "codigo": "F01", "nome": "Código de acesso", "descricao": "Digite 123 para liberar a alteração das funções. Sem o código, as funções só podem ser vistas.", "categoria": "sistema", "unidade": "código", "min": 0, "max": 999, "padrao": 0 },
+    { "codigo": "F02", "papel": "diferencial", "nome": "Diferencial de controle (histerese)", "descricao": "Quantos graus a temperatura sobe acima do setpoint antes de o compressor religar. Diferencial pequeno aumenta o número de partidas.", "categoria": "temperatura", "unidade": "°C", "min": 0.1, "max": 20, "padrao": 2, "passo": 0.1 },
+    { "codigo": "F03", "nome": "Deslocamento da indicação do sensor S1", "descricao": "Corrige a leitura do sensor ambiente (offset) quando ela difere de um termômetro de referência.", "categoria": "calibracao", "unidade": "°C", "min": -20, "max": 20, "padrao": 0, "passo": 0.1 },
+    { "codigo": "F04", "papel": "setpoint_min", "nome": "Setpoint mínimo permitido", "descricao": "Trava inferior do setpoint: impede que o usuário final ajuste abaixo deste valor.", "categoria": "temperatura", "unidade": "°C", "min": -50, "max": 105, "padrao": -50, "passo": 0.1 },
+    { "codigo": "F05", "papel": "setpoint_max", "nome": "Setpoint máximo permitido", "descricao": "Trava superior do setpoint: impede que o usuário final ajuste acima deste valor.", "categoria": "temperatura", "unidade": "°C", "min": -50, "max": 105, "padrao": 105, "passo": 0.1 },
+    { "codigo": "F06", "papel": "retardo_partida", "nome": "Retardo na partida", "descricao": "Tempo que as saídas esperam depois que o controlador é energizado. Evita que vários equipamentos partam juntos após a volta da energia.", "categoria": "compressor", "unidade": "min", "min": 0, "max": 30, "padrao": 0 },
+    { "codigo": "F07", "papel": "degelo_fim_temp", "nome": "Temperatura de fim de degelo (S2)", "descricao": "Quando o sensor do evaporador chega a esta temperatura, o degelo termina antes do tempo máximo.", "categoria": "degelo", "unidade": "°C", "min": -50, "max": 105, "padrao": 30, "passo": 0.1 },
+    { "codigo": "F08", "papel": "degelo_intervalo", "nome": "Tempo de refrigeração (intervalo entre degelos)", "descricao": "Tempo de refrigeração entre o fim de um degelo e o início do próximo.", "categoria": "degelo", "unidade": "min", "min": 1, "max": 999, "padrao": 240 },
+    { "codigo": "F09", "papel": "degelo_duracao", "nome": "Duração máxima do degelo", "descricao": "Tempo limite do degelo, mesmo que o evaporador não chegue à temperatura de fim de degelo (segurança).", "categoria": "degelo", "unidade": "min", "min": 1, "max": 99, "padrao": 30 },
+    { "codigo": "F10", "papel": "degelo_tipo", "nome": "Tipo de degelo", "descricao": "Resistência elétrica ou gás quente. No gás quente o compressor fica ligado junto com a válvula de degelo.", "categoria": "degelo", "unidade": "código", "min": 0, "max": 1, "padrao": 0, "opcoes": [ { "valor": 0, "significado": "eletrico", "rotulo": "Resistência elétrica" }, { "valor": 1, "significado": "gas_quente", "rotulo": "Gás quente" } ] },
+    { "codigo": "F11", "papel": "degelo_na_partida", "nome": "Degelo na partida", "descricao": "Faz um degelo assim que o controlador é energizado.", "categoria": "degelo", "unidade": "código", "min": 0, "max": 1, "padrao": 0, "opcoes": [ { "valor": 0, "significado": "nao", "rotulo": "Não" }, { "valor": 1, "significado": "sim", "rotulo": "Sim" } ] },
+    { "codigo": "F12", "papel": "degelo_gotejamento", "nome": "Tempo de gotejamento", "descricao": "Pausa depois do degelo, com compressor e ventilador parados, para a água escorrer do evaporador.", "categoria": "degelo", "unidade": "min", "min": 0, "max": 99, "padrao": 5 },
+    { "codigo": "F13", "papel": "degelo_visor", "nome": "Indicação travada durante o degelo", "descricao": "Mantém no visor a última temperatura antes do degelo, para o cliente não estranhar a subida.", "categoria": "degelo", "unidade": "código", "min": 0, "max": 1, "padrao": 1, "opcoes": [ { "valor": 0, "significado": "real", "rotulo": "Não (mostra a temperatura real)" }, { "valor": 1, "significado": "travado", "rotulo": "Sim" } ] },
+    { "codigo": "F14", "papel": "ventilador_retorno_temp", "nome": "Temperatura de retorno do ventilador (S2)", "descricao": "Depois do degelo, o ventilador só religa quando o evaporador esfria abaixo deste valor, para não jogar ar quente e água no produto.", "categoria": "ventilador", "unidade": "°C", "min": -50, "max": 105, "padrao": 0, "passo": 0.1 },
+    { "codigo": "F15", "papel": "ventilador_modo", "nome": "Modo do ventilador", "descricao": "Ventilador acompanha o compressor ou fica ligado o tempo todo (fora do degelo e do gotejamento).", "categoria": "ventilador", "unidade": "código", "min": 0, "max": 1, "padrao": 0, "opcoes": [ { "valor": 0, "significado": "com_compressor", "rotulo": "Liga junto com o compressor" }, { "valor": 1, "significado": "continuo", "rotulo": "Contínuo" } ] },
+    { "codigo": "F16", "papel": "ventilador_no_degelo", "nome": "Ventilador durante o degelo", "descricao": "Liga ou não o ventilador no degelo. Com resistência, o normal é desligado.", "categoria": "ventilador", "unidade": "código", "min": 0, "max": 1, "padrao": 0, "opcoes": [ { "valor": 0, "significado": "nao", "rotulo": "Desligado" }, { "valor": 1, "significado": "sim", "rotulo": "Ligado" } ] },
+    { "codigo": "F17", "papel": "compressor_desligado_min", "nome": "Tempo mínimo de compressor desligado", "descricao": "Proteção do compressor: espera mínima entre desligar e religar, para equalizar as pressões.", "categoria": "compressor", "unidade": "min", "min": 0, "max": 30, "padrao": 3 },
+    { "codigo": "F18", "papel": "alarme_baixa", "nome": "Alarme de temperatura baixa", "descricao": "Abaixo deste valor o visor sinaliza alarme de temperatura baixa.", "categoria": "alarme", "unidade": "°C", "min": -50, "max": 105, "padrao": -50, "passo": 0.1 },
+    { "codigo": "F19", "papel": "alarme_alta", "nome": "Alarme de temperatura alta", "descricao": "Acima deste valor o visor sinaliza alarme de temperatura alta.", "categoria": "alarme", "unidade": "°C", "min": -50, "max": 105, "padrao": 105, "passo": 0.1 },
+    { "codigo": "F20", "papel": "alarme_retardo", "nome": "Retardo do alarme", "descricao": "Tempo que a temperatura precisa ficar fora da faixa antes de o alarme aparecer (evita alarme depois de porta aberta ou degelo).", "categoria": "alarme", "unidade": "min", "min": 0, "max": 999, "padrao": 0 },
+    { "codigo": "F21", "nome": "Deslocamento da indicação do sensor S2", "descricao": "Corrige a leitura do sensor do evaporador (offset).", "categoria": "calibracao", "unidade": "°C", "min": -20, "max": 20, "padrao": 0, "passo": 0.1 },
+    { "codigo": "F22", "papel": "sensor_evaporador", "nome": "Sensor S2 instalado", "descricao": "Sem o sensor do evaporador, o degelo termina só pelo tempo (F09) e o ventilador volta pelo tempo de gotejamento.", "categoria": "calibracao", "unidade": "código", "min": 0, "max": 1, "padrao": 1, "opcoes": [ { "valor": 0, "significado": "nao", "rotulo": "Não" }, { "valor": 1, "significado": "sim", "rotulo": "Sim" } ] }
+  ],
+  "ligacao": {
+    "bornes": [
+      { "numero": 1, "funcao": "alimentacao", "rotulo": "Alimentação (fase)", "detalhe": "12 ou 24 V, conforme a etiqueta" },
+      { "numero": 2, "funcao": "alimentacao", "rotulo": "Alimentação (neutro ou fase 2)" },
+      { "numero": 3, "funcao": "sensor_s1", "rotulo": "Sensor S1 (ambiente)" },
+      { "numero": 4, "funcao": "comum", "rotulo": "Comum dos sensores" },
+      { "numero": 5, "funcao": "sensor_s2", "rotulo": "Sensor S2 (evaporador)" },
+      { "numero": 6, "funcao": "comum", "rotulo": "Comum dos relés", "detalhe": "Recebe a fase que alimenta as cargas" },
+      { "numero": 7, "funcao": "rele_compressor", "rotulo": "Saída compressor (NA)" },
+      { "numero": 8, "funcao": "rele_degelo", "rotulo": "Saída degelo (NA)" },
+      { "numero": 9, "funcao": "rele_ventilador", "rotulo": "Saída ventilador (NA)" }
+    ],
+    "reles": [
+      { "funcao": "rele_compressor", "bornes": [6, 7], "correnteMax_A": 16, "tensaoMax_V": 250, "potenciaMax": "1 HP", "contato": "NA" },
+      { "funcao": "rele_degelo", "bornes": [6, 8], "correnteMax_A": 16, "tensaoMax_V": 250, "contato": "NA" },
+      { "funcao": "rele_ventilador", "bornes": [6, 9], "correnteMax_A": 5, "tensaoMax_V": 250, "contato": "NA" }
+    ],
+    "avisos": [
+      "Confira os números dos bornes no desenho da etiqueta do próprio controlador antes de ligar: eles mudam entre versões.",
+      "Compressor acima de 1 HP ou resistência de degelo com corrente maior que a do relé: use contatora, com a bobina ligada na saída do controlador.",
+      "Desligue o disjuntor antes de mexer na ligação e confira a tensão da etiqueta (12 ou 24 V): ligar em 127 ou 220 V queima o controlador.",
+      "Passe o cabo dos sensores longe dos cabos de força e da resistência para não dar leitura errada.",
+      "O sensor S2 fica preso nas aletas do evaporador, no ponto que degela por último."
+    ]
+  }
+}

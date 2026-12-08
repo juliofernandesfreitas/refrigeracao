@@ -6,10 +6,66 @@ export type FuncaoBorne =
   | 'alimentacao' | 'sensor_s1' | 'sensor_s2' | 'sensor_s3' | 'sensor_s4' | 'sensor_s5' | 'sensor_s6' | 'sensor_p1' | 'valvula' | 'rele_compressor' | 'rele_degelo' | 'rele_ventilador' | 'rele_alarme' | 'rele_aux' | 'rele_aux3' | 'rele_aux4' | 'rele_luz' | 'rele_termostato' | 'rele_umidade' | 'rele_bomba' | 'rele_d1' | 'rele_d2' | 'rele_d3' | 'rele_d4' | 'rele_d5' | 'rele_d6' | 'saida_analogica' | 'entrada' | 'serial' | 'comum';
 export type FuncaoRele = Extract<FuncaoBorne, `rele_${string}`>;
 
-export interface OpcaoParametro { valor: number; visor?: string; rotulo: string }
+export interface OpcaoParametro {
+  valor: number;
+  visor?: string;
+  rotulo: string;
+  /** O que a opção quer dizer para o Gerador de Parâmetros (valores aceitos por papel em PAPEIS). */
+  significado?: string;
+}
+
+/**
+ * Função de um parâmetro, igual em todos os modelos: é por ela que o Gerador de Parâmetros acha o código certo
+ * (SP, F02, r.d…) de cada controlador, sem adivinhar pelo nome.
+ */
+export type Papel =
+  | 'setpoint' | 'diferencial' | 'setpoint_min' | 'setpoint_max'
+  | 'retardo_partida' | 'retardo_compressor' | 'compressor_desligado_min' | 'compressor_entre_partidas'
+  | 'degelo_tipo' | 'degelo_intervalo' | 'degelo_primeiro' | 'degelo_duracao' | 'degelo_fim_temp' | 'degelo_gotejamento'
+  | 'degelo_na_partida' | 'degelo_visor'
+  | 'ventilador_retorno_temp' | 'ventilador_modo' | 'ventilador_no_degelo'
+  | 'alarme_baixa' | 'alarme_alta' | 'alarme_diferencial' | 'alarme_retardo' | 'alarme_retardo_energizar' | 'alarme_retardo_degelo'
+  | 'sensor_evaporador' | 'modo_operacao';
+
+/** Grandeza de cada papel: temperatura, tempo ou escolha (com os significados aceitos nas opções). */
+export type GrandezaPapel = { tipo: 'temperatura' } | { tipo: 'tempo' } | { tipo: 'escolha'; significados: readonly string[] };
+
+const SIM_NAO = ['sim', 'nao'] as const;
+
+export const PAPEIS: Readonly<Record<Papel, GrandezaPapel>> = {
+  setpoint: { tipo: 'temperatura' },
+  diferencial: { tipo: 'temperatura' },
+  setpoint_min: { tipo: 'temperatura' },
+  setpoint_max: { tipo: 'temperatura' },
+  retardo_partida: { tipo: 'tempo' },
+  retardo_compressor: { tipo: 'tempo' },
+  compressor_desligado_min: { tipo: 'tempo' },
+  compressor_entre_partidas: { tipo: 'tempo' },
+  degelo_tipo: { tipo: 'escolha', significados: ['eletrico', 'gas_quente', 'natural'] },
+  degelo_intervalo: { tipo: 'tempo' },
+  degelo_primeiro: { tipo: 'tempo' },
+  degelo_duracao: { tipo: 'tempo' },
+  degelo_fim_temp: { tipo: 'temperatura' },
+  degelo_gotejamento: { tipo: 'tempo' },
+  degelo_na_partida: { tipo: 'escolha', significados: SIM_NAO },
+  degelo_visor: { tipo: 'escolha', significados: ['real', 'travado', 'sinal'] },
+  ventilador_retorno_temp: { tipo: 'temperatura' },
+  ventilador_modo: { tipo: 'escolha', significados: ['com_compressor', 'continuo'] },
+  ventilador_no_degelo: { tipo: 'escolha', significados: SIM_NAO },
+  alarme_baixa: { tipo: 'temperatura' },
+  alarme_alta: { tipo: 'temperatura' },
+  alarme_diferencial: { tipo: 'temperatura' },
+  alarme_retardo: { tipo: 'tempo' },
+  alarme_retardo_energizar: { tipo: 'tempo' },
+  alarme_retardo_degelo: { tipo: 'tempo' },
+  sensor_evaporador: { tipo: 'escolha', significados: SIM_NAO },
+  modo_operacao: { tipo: 'escolha', significados: ['refrigeracao', 'aquecimento'] },
+};
 
 export interface Parametro {
   codigo: string;
+  /** Função do parâmetro para o Gerador de Parâmetros; sem papel, o gerador manda manter o padrão de fábrica. */
+  papel?: Papel;
   nome: string;
   descricao: string;
   categoria: Categoria;

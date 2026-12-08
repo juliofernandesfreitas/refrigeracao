@@ -46,6 +46,10 @@
       "required": ["codigo", "nome", "descricao", "categoria", "unidade", "min", "max", "padrao"],
       "properties": {
         "codigo": { "type": "string", "pattern": "^[A-Za-z0-9][A-Za-z0-9.]{0,9}$" },
+        "papel": {
+          "description": "Função do parâmetro para o Gerador de Parâmetros (o mesmo papel em todos os modelos). Sem papel, o gerador manda manter o padrão de fábrica.",
+          "enum": ["setpoint", "diferencial", "setpoint_min", "setpoint_max", "retardo_partida", "retardo_compressor", "compressor_desligado_min", "compressor_entre_partidas", "degelo_tipo", "degelo_intervalo", "degelo_primeiro", "degelo_duracao", "degelo_fim_temp", "degelo_gotejamento", "degelo_na_partida", "degelo_visor", "ventilador_retorno_temp", "ventilador_modo", "ventilador_no_degelo", "alarme_baixa", "alarme_alta", "alarme_diferencial", "alarme_retardo", "alarme_retardo_energizar", "alarme_retardo_degelo", "sensor_evaporador", "modo_operacao"]
+        },
         "nome": { "type": "string", "minLength": 3 },
         "descricao": { "type": "string", "minLength": 10 },
         "categoria": { "$ref": "#/$defs/categoria" },
@@ -59,7 +63,10 @@
           "type": "array", "minItems": 2,
           "items": {
             "type": "object", "additionalProperties": false, "required": ["valor", "rotulo"],
-            "properties": { "valor": { "type": "number" }, "visor": { "type": "string" }, "rotulo": { "type": "string", "minLength": 2 } }
+            "properties": {
+              "valor": { "type": "number" }, "visor": { "type": "string" }, "rotulo": { "type": "string", "minLength": 2 },
+              "significado": { "type": "string", "pattern": "^[a-z_]+$", "description": "O que a opção quer dizer para o Gerador de Parâmetros (ex.: eletrico, gas_quente, natural, sim, nao). Os valores aceitos por papel ficam em src/core/controladores/tipos.ts." }
+            }
           }
         }
       }
