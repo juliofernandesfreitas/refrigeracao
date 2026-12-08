@@ -6,3 +6,6 @@ export * from './internas';
 export * from './degelo';
 export * from './fechamento';
 export * from './catalogo';
+export * from './psicrometria';
+export * from './transmissao';
+export * from './infiltracao';

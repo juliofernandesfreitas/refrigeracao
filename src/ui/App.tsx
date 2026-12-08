@@ -38,6 +38,7 @@ import { Equalizar } from './Equalizar';
 import { Controladores } from './Controladores';
 import { AjudaVet } from './mais/AjudaVet';
 import { Vinhos } from './mais/Vinhos';
+import { CargaTermica } from './CargaTermica';
 import { Compressores } from './Compressores';
 import { EscolhaBarra, itensDaBarra } from './mais/EscolhaBarra';
 import { CapturaBluetooth } from './mais/CapturaBluetooth';
@@ -441,6 +442,7 @@ export function App() {
         {aba === 'consulta' && fichaConsulta === 'compressores' && <Compressores />}
         {aba === 'consulta' && fichaConsulta === 'simulador' && <SimuladorExploradorAdiado cfg={cfg} leituras={leituras} />}
         {aba === 'consulta' && fichaConsulta === 'controladores' && <Controladores cadastro={cadastro} />}
+        {aba === 'consulta' && fichaConsulta === 'carga' && <CargaTermica cfg={cfg} />}
 
         {aba === 'aparelhos' && (fichaAparelhos === 'vivo' || fichaAparelhos === 'vacuometro') && <BarraInstrumentos />}
         {aba === 'aparelhos' && fichaAparelhos === 'vivo' && <PainelManifold cfg={cfg} comConectar />}
