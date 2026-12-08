@@ -1,9 +1,9 @@
 /** Ficha de um controlador digital de refrigeração (schema em assets/controladores/controlador.schema.json). */
 
 export type Categoria = 'temperatura' | 'degelo' | 'ventilador' | 'compressor' | 'alarme' | 'calibracao' | 'sistema';
-export type UnidadeParametro = '°C' | 'min' | 's' | 'h' | 'código';
+export type UnidadeParametro = '°C' | 'min' | 's' | 'h' | 'h.min' | 'Hz×10' | 'V' | '×10 V' | 'código';
 export type FuncaoBorne =
-  | 'alimentacao' | 'sensor_s1' | 'sensor_s2' | 'rele_compressor' | 'rele_degelo' | 'rele_ventilador' | 'rele_alarme' | 'rele_aux' | 'rele_aux3' | 'rele_aux4' | 'entrada' | 'serial' | 'comum';
+  | 'alimentacao' | 'sensor_s1' | 'sensor_s2' | 'rele_compressor' | 'rele_degelo' | 'rele_ventilador' | 'rele_alarme' | 'rele_aux' | 'rele_aux3' | 'rele_aux4' | 'rele_luz' | 'entrada' | 'serial' | 'comum';
 export type FuncaoRele = Extract<FuncaoBorne, `rele_${string}`>;
 
 export interface OpcaoParametro { valor: number; visor?: string; rotulo: string }
@@ -42,7 +42,7 @@ export interface Controlador {
   acesso: string;
   conferencia: { status: 'conferido' | 'a_conferir'; fonte: string; versaoManual?: string; observacao?: string };
   parametros: Parametro[];
-  ligacao: { bornes: Borne[]; reles: Rele[]; avisos: string[] };
+  ligacao: { semEsquema?: boolean; bornes: Borne[]; reles: Rele[]; avisos: string[] };
 }
 
 export const CATEGORIAS: readonly { id: Categoria; nome: string }[] = [
@@ -69,6 +69,7 @@ export const FUNCOES_BORNE: Record<FuncaoBorne, string> = {
   rele_aux: 'Relé da 2ª saída',
   rele_aux3: 'Relé da 3ª saída',
   rele_aux4: 'Relé da 4ª saída',
+  rele_luz: 'Relé da lâmpada',
   entrada: 'Entrada digital',
   serial: 'Comunicação serial',
   comum: 'Comum',

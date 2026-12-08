@@ -194,7 +194,7 @@ function Parametros({ c, texto, setTexto, todos, marcarTodos, setTodos, categori
 }
 
 /** Cor de identificação de cada função no desenho (a fiação de verdade segue a NBR 5410). */
-const ORDEM_FUNCOES: FuncaoBorne[] = ['alimentacao', 'sensor_s1', 'sensor_s2', 'comum', 'rele_compressor', 'rele_degelo', 'rele_ventilador', 'rele_alarme', 'rele_aux', 'rele_aux3', 'rele_aux4', 'entrada', 'serial'];
+const ORDEM_FUNCOES: FuncaoBorne[] = ['alimentacao', 'sensor_s1', 'sensor_s2', 'comum', 'rele_compressor', 'rele_degelo', 'rele_ventilador', 'rele_alarme', 'rele_aux', 'rele_aux3', 'rele_aux4', 'rele_luz', 'entrada', 'serial'];
 
 function Ligacao({ c }: { c: Controlador }) {
   const bornes = [...c.ligacao.bornes].sort((a, b) => a.numero - b.numero);
@@ -208,6 +208,12 @@ function Ligacao({ c }: { c: Controlador }) {
         </div>
       </div>
 
+      {c.ligacao.semEsquema ? (
+        <Cartao titulo="Esquema de ligação">
+          <p>O manual de uso deste modelo não traz o esquema de ligação, e o app não inventa números de bornes. Use a etiqueta colada no módulo base e o manual de instalação do fabricante.</p>
+        </Cartao>
+      ) : (
+        <>
       <Cartao titulo="Régua de bornes" classe="ctrl-desenho-cartao">
         <Bornes bornes={bornes} />
         <ul class="ctrl-legenda" aria-label="Legenda das cores">
@@ -231,13 +237,16 @@ function Ligacao({ c }: { c: Controlador }) {
         </table>
       </Cartao>
 
+        </>
+      )}
+
       <Cartao titulo="Relés de saída">
         <ul class="ctrl-reles">
           {c.ligacao.reles.map((r) => (
             <li>
               <span class={`ctrl-cor ctrl-f-${r.funcao}`} aria-hidden="true" />
               <div>
-                <p class="ctrl-rele-nome">{FUNCOES_BORNE[r.funcao]} <span class="nota">bornes {r.bornes.join(' e ')}</span></p>
+                <p class="ctrl-rele-nome">{FUNCOES_BORNE[r.funcao]} {r.bornes.length > 0 && <span class="nota">bornes {r.bornes.join(' e ')}</span>}</p>
                 <p class="ctrl-rele-max">
                   Máx. {numero(r.correnteMax_A)} A · {numero(r.tensaoMax_V)} Vac{r.potenciaMax && ` · ${r.potenciaMax}`}{r.contato && ` · contato ${r.contato}`}
                 </p>

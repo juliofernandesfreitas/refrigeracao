@@ -39,7 +39,7 @@ describe('schema dos controladores', () => {
 
   it('todo modelo tem setpoint, diferencial e aviso de contatora', () => {
     for (const c of CONTROLADORES) {
-      expect(c.parametros.some((p) => p.codigo === 'SP'), c.id).toBe(true);
+      expect(c.parametros.some((p) => p.codigo === 'SP' || /setpoint/i.test(p.nome)), c.id).toBe(true);
       expect(buscarParametros(c, 'diferencial').length, c.id).toBeGreaterThan(0);
       expect(c.ligacao.avisos.some((a) => /contatora/i.test(a)), c.id).toBe(true);
     }

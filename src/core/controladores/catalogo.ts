@@ -28,12 +28,19 @@ export function validarControlador(c: Controlador): string[] {
 
   const numeros = c.ligacao.bornes.map((b) => b.numero);
   if (new Set(numeros).size !== numeros.length) erros.push(onde('borne repetido'));
+  if (c.ligacao.semEsquema) {
+    // Sem esquema no manual: nada de bornes inventados; só a capacidade dos relés.
+    if (c.ligacao.bornes.length > 0) erros.push(onde('ligação sem esquema não pode trazer bornes'));
+    if (c.ligacao.reles.some((r) => r.bornes.length > 0)) erros.push(onde('ligação sem esquema não pode trazer bornes nos relés'));
+    return erros;
+  }
+  if (c.ligacao.bornes.length < 3) erros.push(onde('poucos bornes'));
   const temFuncao = (f: string) => c.ligacao.bornes.some((b) => b.funcao === f);
   if (c.ligacao.bornes.filter((b) => b.funcao === 'alimentacao').length < 2) erros.push(onde('alimentação precisa de dois bornes'));
   if (!temFuncao('sensor_s1')) erros.push(onde('falta o borne do sensor S1'));
   if (!temFuncao('rele_compressor')) erros.push(onde('falta o borne do relé do compressor'));
-
   for (const r of c.ligacao.reles) {
+    if (r.bornes.length < 2) erros.push(onde(`relé ${r.funcao} precisa de dois bornes`));
     for (const n of r.bornes) if (!numeros.includes(n)) erros.push(onde(`relé ${r.funcao} usa o borne ${n}, que não existe`));
     if (!r.bornes.some((n) => c.ligacao.bornes.find((b) => b.numero === n)?.funcao === r.funcao)) {
       erros.push(onde(`relé ${r.funcao} sem borne de saída com a mesma função`));

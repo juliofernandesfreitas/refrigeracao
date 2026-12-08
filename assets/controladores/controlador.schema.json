@@ -30,7 +30,8 @@
     "ligacao": {
       "type": "object", "additionalProperties": false, "required": ["bornes", "reles", "avisos"],
       "properties": {
-        "bornes": { "type": "array", "minItems": 3, "items": { "$ref": "#/$defs/borne" } },
+        "semEsquema": { "type": "boolean", "description": "Verdadeiro quando o manual de uso não traz o esquema de ligação: bornes pode ficar vazio e os relés só informam a capacidade." },
+        "bornes": { "type": "array", "items": { "$ref": "#/$defs/borne" } },
         "reles": { "type": "array", "minItems": 1, "items": { "$ref": "#/$defs/rele" } },
         "avisos": { "type": "array", "minItems": 1, "items": { "type": "string", "minLength": 10 } }
       }
@@ -39,7 +40,7 @@
   "$defs": {
     "id": { "type": "string", "pattern": "^[a-z0-9]+(_[a-z0-9]+)*$" },
     "categoria": { "enum": ["temperatura", "degelo", "ventilador", "compressor", "alarme", "calibracao", "sistema"] },
-    "unidade": { "enum": ["°C", "min", "s", "h", "código"] },
+    "unidade": { "enum": ["°C", "min", "s", "h", "h.min", "Hz×10", "V", "×10 V", "código"] },
     "parametro": {
       "type": "object", "additionalProperties": false,
       "required": ["codigo", "nome", "descricao", "categoria", "unidade", "min", "max", "padrao"],
@@ -67,7 +68,7 @@
       "type": "object", "additionalProperties": false, "required": ["numero", "funcao", "rotulo"],
       "properties": {
         "numero": { "type": "integer", "minimum": 1, "maximum": 40 },
-        "funcao": { "enum": ["alimentacao", "sensor_s1", "sensor_s2", "rele_compressor", "rele_degelo", "rele_ventilador", "rele_alarme", "rele_aux", "rele_aux3", "rele_aux4", "entrada", "serial", "comum"] },
+        "funcao": { "enum": ["alimentacao", "sensor_s1", "sensor_s2", "rele_compressor", "rele_degelo", "rele_ventilador", "rele_alarme", "rele_aux", "rele_aux3", "rele_aux4", "rele_luz", "entrada", "serial", "comum"] },
         "rotulo": { "type": "string", "minLength": 2 },
         "detalhe": { "type": "string" }
       }
@@ -75,8 +76,8 @@
     "rele": {
       "type": "object", "additionalProperties": false, "required": ["funcao", "bornes", "correnteMax_A", "tensaoMax_V"],
       "properties": {
-        "funcao": { "enum": ["rele_compressor", "rele_degelo", "rele_ventilador", "rele_alarme", "rele_aux", "rele_aux3", "rele_aux4"] },
-        "bornes": { "type": "array", "minItems": 2, "items": { "type": "integer" } },
+        "funcao": { "enum": ["rele_compressor", "rele_degelo", "rele_ventilador", "rele_alarme", "rele_aux", "rele_aux3", "rele_aux4", "rele_luz"] },
+        "bornes": { "type": "array", "items": { "type": "integer" } },
         "correnteMax_A": { "type": "number", "exclusiveMinimum": 0, "maximum": 40 },
         "tensaoMax_V": { "type": "number", "exclusiveMinimum": 0, "maximum": 400 },
         "potenciaMax": { "type": "string", "description": "Ex.: 1 HP, 2 HP (carga de motor direto no relé)." },
