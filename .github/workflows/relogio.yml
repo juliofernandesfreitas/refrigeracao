@@ -58,7 +58,9 @@ jobs:
           GH_TOKEN: ${{ github.token }}
         run: |
           # As fotos das telas vão junto (o Claude baixa daqui para mostrar ao Júlio).
-          for f in relogio/app/build/capturas/*.png; do [ -e "$f" ] && cp "$f" "captura-$(basename "$f")"; done
+          # Uma foto do Painel de cada tema (as 99 ficam no artefato capturas-relogio).
+          shopt -s nullglob
+          for f in relogio/app/build/capturas/*/01-painel.png; do cp "$f" "captura-$(basename "$(dirname "$f")").png"; done
           gh release create "relogio-${{ github.run_number }}" "Refrigeracao-Relogio-0.1.${{ github.run_number }}.apk" captura-*.png \
             --target "${{ github.sha }}" \
             --title "Relógio 0.1.${{ github.run_number }}" \
