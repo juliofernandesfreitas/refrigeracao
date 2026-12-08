@@ -24,6 +24,7 @@ import app.refrigeracao.campo.relogio.tema.PontosPagina
 import app.refrigeracao.campo.relogio.temas.comum.Moldura
 import app.refrigeracao.campo.relogio.temas.comum.PontosCurvos
 import app.refrigeracao.campo.relogio.temas.garmin.PaginaGarmin
+import app.refrigeracao.campo.relogio.temas.leitura.PaginaLeitura
 import app.refrigeracao.campo.relogio.temas.original.PaginaOriginal
 import app.refrigeracao.campo.relogio.temas.samsung.PaginaSamsung
 import kotlinx.coroutines.launch
@@ -34,6 +35,7 @@ fun PaginaDoTema(tema: TemaId, p: Pagina) {
     CompositionLocalProvider(LocalEstilo provides Estilos.de(tema)) {
         when {
             tema == TemaId.ORIGINAL -> PaginaOriginal(p)
+            tema == TemaId.LEITURA -> PaginaLeitura(p)
             tema.samsung -> PaginaSamsung(p)
             else -> PaginaGarmin(p)
         }
@@ -46,6 +48,7 @@ fun AcabamentoDoTema(tema: TemaId, pagina: Int) {
     CompositionLocalProvider(LocalEstilo provides Estilos.de(tema)) {
         Box(Modifier.fillMaxSize()) {
             if (tema == TemaId.ORIGINAL) PontosPagina(Pagina.entries.size, pagina)
+            else if (tema == TemaId.LEITURA) PontosCurvos(Pagina.entries.size, pagina)
             else { Moldura(); PontosCurvos(Pagina.entries.size, pagina) }
         }
     }
@@ -73,7 +76,7 @@ fun AppRelogio(contexto: (Acoes) -> Contexto, paginaInicial: Int = 0, abrirAtual
     val foco = remember { FocusRequester() }
     var giro by remember { mutableFloatStateOf(0f) }
 
-    // Primeira abertura depois da atualização: mostra a lista dos 9 temas uma vez.
+    // Primeira abertura depois da atualização: mostra a lista dos temas uma vez.
     LaunchedEffect(Unit) {
         val aj = c.monitor.ajustes
         if (!aj.temasApresentados) { aj.temasApresentados = true; sobreposta = Sobreposta.Temas }

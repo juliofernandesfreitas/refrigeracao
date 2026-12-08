@@ -23,7 +23,7 @@ class Acoes(
     val abrirAtualizacao: () -> Unit = {},
 )
 
-/** O que toda página recebe: dados, hora e ações. Igual para os nove temas. */
+/** O que toda página recebe: dados, hora e ações. Igual para todos os temas. */
 class Contexto(
     val monitor: Monitor,
     val leituras: Leituras,

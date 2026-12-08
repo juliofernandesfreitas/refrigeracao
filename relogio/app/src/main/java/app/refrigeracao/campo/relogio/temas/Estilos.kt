@@ -31,6 +31,15 @@ object Estilos {
             ),
             Cabeca.Floco, pressao = Pressao.ArcoLivre, raio = 0.4f, neon = 0f,
         ),
+        TemaId.LEITURA to Estilo(
+            TemaId.LEITURA,
+            Paleta(
+                baixa = Color(0xFF59B4FF), baixaClara = Color(0xFF8CCBFF), alta = Color(0xFFFF6257), altaClara = Color(0xFFFF8C83),
+                acento = Color(0xFF59B4FF), ok = Color(0xFF45E08F), aviso = Color(0xFFFFC43D), perigo = Color(0xFFFF6257),
+                apagado = Color(0xFF9AA4B2), cartao = Color(0xFF181C23), cartaoFundo = Color(0xFF0E1015), borda = Color(0xFF323946),
+            ),
+            Cabeca.Floco, pressao = Pressao.CartaoCheio, neon = 0f, raio = 3.4f, maiusculas = false,
+        ),
         TemaId.SAMSUNG_01 to Estilo(TemaId.SAMSUNG_01, azul, Cabeca.LogoQuadrado, pressao = Pressao.CartaoArco),
         TemaId.SAMSUNG_02 to Estilo(
             TemaId.SAMSUNG_02, azul.copy(borda = Color(0xFF2E4466), cartao = Color(0xFF14213A)),

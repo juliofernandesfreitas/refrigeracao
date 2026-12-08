@@ -118,11 +118,11 @@ private fun GerenciadorTemas(fechar: () -> Unit) {
     }
     val atual = TemaId.de(aj.tema)
     Folha("Temas", fechar) {
-        T("Toque para pré-visualizar", 2.7f, cor = Color(0xFFB8C0CC))
+        T("Toque para pré-visualizar", 3.8f, cor = Color(0xFFB8C0CC))
         for (t in TemaId.entries) {
             val e = LocalEstilo.current
             Row(
-                Modifier.fillMaxWidth().height(21f.cw).cabeNaTela().toque { previa = t }
+                Modifier.fillMaxWidth().height(24f.cw).cabeNaTela().toque { previa = t }
                     .background(e.cor.cartao, RoundedCornerShape(4f.cw))
                     .border(if (t == atual) 1.6.dp else 1.dp, if (t == atual) corAcento() else e.cor.borda, RoundedCornerShape(4f.cw))
                     .padding(horizontal = 1.6f.cw),
@@ -130,9 +130,9 @@ private fun GerenciadorTemas(fechar: () -> Unit) {
             ) {
                 Miniatura(t, 17f)
                 Column(Modifier.padding(start = 2.4f.cw).weight(1f)) {
-                    T(t.nome, 3.4f, cor = Color.White, peso = FontWeight.Bold, alinhar = TextAlign.Start)
-                    T(t.descricao, 2.4f, cor = Color(0xFFB8C0CC), alinhar = TextAlign.Start)
-                    if (t == atual) T("● Em uso", 2.4f, cor = corAcento(), peso = FontWeight.Medium, alinhar = TextAlign.Start)
+                    T(t.nome, 4.8f, cor = Color.White, peso = FontWeight.Bold, alinhar = TextAlign.Start)
+                    T(t.descricao, 3.4f, cor = Color(0xFFB8C0CC), alinhar = TextAlign.Start, maxLinhas = 2)
+                    if (t == atual) T("● Em uso", 3.4f, cor = corAcento(), peso = FontWeight.Medium, alinhar = TextAlign.Start)
                 }
             }
         }
