@@ -386,11 +386,11 @@ details.captura summary { cursor: pointer; min-height: var(--toque); display: fl
 .comp-legenda { margin: 0; }
 .comp-contagem { display: flex; align-items: center; justify-content: space-between; margin: 0; padding: 0 4px; font-size: var(--fs-rotulo); font-weight: var(--fw-forte); color: var(--cor-tinta); }
 .comp-cartao { display: flex; flex-direction: column; gap: var(--e3); }
-.comp-topo { display: flex; align-items: flex-start; justify-content: space-between; gap: var(--e3); }
+.comp-topo { display: flex; align-items: center; gap: var(--e3); }
 .comp-nome { min-width: 0; display: flex; flex-direction: column; }
 .comp-fabricante { font-size: var(--fs-legenda); font-weight: var(--fw-forte); color: var(--cor-tinta-suave); }
 .comp-modelo { margin: 0; font-size: 24px; font-weight: var(--fw-display); color: var(--cor-tinta); overflow-wrap: anywhere; }
-.comp-faixas { display: flex; flex-wrap: wrap; gap: 6px; justify-content: flex-end; flex: none; }
+.comp-faixas { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 6px; }
 .comp-faixa {
   min-width: 48px; padding: 6px 10px; border-radius: 10px; text-align: center; font-size: var(--fs-rotulo); font-weight: var(--fw-display);
   background: var(--cor-tinta); color: var(--cor-sobre-tinta);

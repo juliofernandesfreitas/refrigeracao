@@ -1,6 +1,7 @@
 import { useEffect, useMemo, useState } from 'preact/hooks';
 import { Cartao } from './campos';
 import { Icone } from './comp/Icone';
+import { FrenteControlador, resumoControlador } from './comp/Ilustracoes';
 import { CONTROLADORES, acharControlador, marcas, modelosDaMarca } from '../core/controladores/catalogo';
 import { buscarEm } from '../core/controladores/busca';
 import {
@@ -59,9 +60,13 @@ export function Controladores() {
           ))}
         </div>
         <p class="ctrl-rotulo" id="ctrl-modelo">Modelo</p>
-        <div class="chips" role="group" aria-labelledby="ctrl-modelo">
+        <div class="ctrl-catalogo" role="group" aria-labelledby="ctrl-modelo">
           {modelosDaMarca(marca).map((m) => (
-            <button type="button" class={`chip chip-grande${id === m.id ? ' ativo' : ''}`} aria-pressed={id === m.id} onClick={() => escolherModelo(m)}>{m.modelo}</button>
+            <button type="button" class={`ctrl-item${id === m.id ? ' ativo' : ''}`} aria-pressed={id === m.id} onClick={() => escolherModelo(m)}>
+              <span class="vitrine"><FrenteControlador c={m} /></span>
+              <span class="ctrl-item-nome">{m.modelo}</span>
+              <span class="ctrl-item-sub">{resumoControlador(m)}</span>
+            </button>
           ))}
         </div>
         <p class="nota">{CONTROLADORES.length} modelos no catálogo. Outras marcas (Ageon, Carel, Danfoss…) entram como novos arquivos, sem mudar o app.</p>
@@ -72,6 +77,7 @@ export function Controladores() {
       {c && (
         <>
           <section class="ctrl-cabeca" aria-label="Modelo escolhido">
+            <div class="vitrine"><FrenteControlador c={c} /></div>
             <p class="ctrl-marca">{c.marca}</p>
             <h2 class="ctrl-modelo">{c.modelo}</h2>
             <p class="ctrl-resumo">{c.resumo}</p>

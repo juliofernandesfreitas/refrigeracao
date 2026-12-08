@@ -5,6 +5,7 @@ import {
 } from '../core/compressores';
 import { Expansivel } from './comp/Expansivel';
 import { Icone } from './comp/Icone';
+import { IlustraCompressor, NOME_FORMA, formaDoCompressor } from './comp/Ilustracoes';
 
 /** Copia o texto; devolve o aviso que o técnico vê (o app roda sem internet, então só a área de transferência local). */
 async function copiar(texto: string): Promise<string> {
@@ -46,15 +47,20 @@ function Dado({ nome, valor, destaque }: { nome: string; valor: string; destaque
 }
 
 function CartaoCompressor({ c, aviso, aoCopiar }: { c: Compressor; aviso: boolean; aoCopiar: (c: Compressor) => void }) {
+  const forma = formaDoCompressor(c);
   return (
     <article class="cartao comp-cartao" aria-label={`${NOME_FABRICANTE[c.fabricante]} ${c.modelo}`}>
       <header class="comp-topo">
+        <div class="vitrine comp-vitrine">
+          <IlustraCompressor forma={forma} capacitor={c.partida === 'CSIR' || c.partida === 'CSR' || c.partida === 'PSC'} />
+        </div>
         <div class="comp-nome">
           <span class="comp-fabricante">{NOME_FABRICANTE[c.fabricante]}</span>
           <h3 class="comp-modelo">{c.modelo}</h3>
-        </div>
-        <div class="comp-faixas" aria-label="Aplicação">
-          {c.aplicacao.map((a) => <span key={a} class="comp-faixa" title={NOME_APLICACAO[a]}>{a}</span>)}
+          <span class="comp-forma">{NOME_FORMA[forma]}</span>
+          <div class="comp-faixas" aria-label="Aplicação">
+            {c.aplicacao.map((a) => <span key={a} class="comp-faixa" title={NOME_APLICACAO[a]}>{a}</span>)}
+          </div>
         </div>
       </header>
       <dl class="comp-dados">
