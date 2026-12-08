@@ -3,7 +3,7 @@
  * Entra no pacote do app (funciona sem internet). Para incluir um modelo, basta criar o arquivo:
  * o schema (controlador.schema.json) e validarControlador() conferem tudo nos testes.
  */
-import type { Controlador } from './tipos';
+import { PAPEIS, type Controlador, type Papel } from './tipos';
 
 /** Checagens que o JSON Schema não faz. Devolve a lista de problemas (vazia = ficha correta). */
 export function validarControlador(c: Controlador): string[] {
@@ -23,6 +23,26 @@ export function validarControlador(c: Controlador): string[] {
       if (!valores.includes(p.padrao)) erros.push(onde(`${p.codigo}: padrão não está entre as opções`));
       if (valores.some((v) => v < p.min || v > p.max)) erros.push(onde(`${p.codigo}: opção fora da faixa`));
       if (p.unidade !== 'código') erros.push(onde(`${p.codigo}: parâmetro com opções deve ter unidade "código"`));
+    }
+  }
+
+  const papeis = new Set<Papel>();
+  for (const p of c.parametros) {
+    if (!p.papel) continue;
+    const g = PAPEIS[p.papel];
+    if (!g) { erros.push(onde(`${p.codigo}: papel desconhecido ${p.papel}`)); continue; }
+    if (papeis.has(p.papel)) erros.push(onde(`papel repetido ${p.papel}`));
+    papeis.add(p.papel);
+    if (g.tipo === 'escolha') {
+      if (!p.opcoes) erros.push(onde(`${p.codigo}: papel ${p.papel} precisa de opções`));
+      for (const o of p.opcoes ?? []) {
+        if (!o.significado) erros.push(onde(`${p.codigo}: opção ${o.valor} sem significado`));
+        else if (!g.significados.includes(o.significado)) erros.push(onde(`${p.codigo}: significado ${o.significado} não vale para ${p.papel}`));
+      }
+    } else {
+      if (p.opcoes) erros.push(onde(`${p.codigo}: papel ${p.papel} não leva opções`));
+      const unidadeOk = g.tipo === 'temperatura' ? p.unidade === '°C' : ['min', 's', 'h'].includes(p.unidade);
+      if (!unidadeOk) erros.push(onde(`${p.codigo}: unidade ${p.unidade} não combina com ${p.papel}`));
     }
   }
 
