@@ -110,7 +110,10 @@ export function iniciarPonteRelogio(lerCfg: () => { fluido: string; altitude: nu
 
 /** Lê "192.168.0.10:37123" (com ou sem espaços). */
 export function lerEndereco(texto: string): { host: string; porta: number } | null {
-  const m = /^\s*(\d{1,3}(?:\.\d{1,3}){3}|\[[0-9a-f:]+\])\s*:\s*(\d{2,5})\s*$/i.exec(texto);
+  // Teclado em português costuma pôr vírgula no lugar do ponto, e nem todo teclado tem ":":
+  // aceita "192,168,0,15:37123" e "192.168.0.15 37123".
+  const t = texto.replace(/,/g, '.').replace(/[\u00a0;]/g, ' ');
+  const m = /^\s*(\d{1,3}(?:\.\d{1,3}){3}|\[[0-9a-f:]+\])\s*(?::|\s)\s*(\d{2,5})\s*$/i.exec(t);
   if (!m) return null;
   const porta = Number(m[2]);
   if (porta < 1 || porta > 65535) return null;

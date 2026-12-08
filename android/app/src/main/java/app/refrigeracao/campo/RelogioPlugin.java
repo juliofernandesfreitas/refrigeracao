@@ -51,6 +51,9 @@ public class RelogioPlugin extends Plugin {
 
     private final ExecutorService fila = Executors.newSingleThreadExecutor();
     private final ExecutorService envio = Executors.newSingleThreadExecutor();
+    /** Depuração sem fio numa fila própria: não espera a procura do relógio pelo Bluetooth (até 20 s). */
+    private final ExecutorService filaAdb = Executors.newSingleThreadExecutor();
+    private final ExecutorService tentativaAdb = Executors.newCachedThreadPool();
     private List<Node> nos = new ArrayList<>();
     private long nosEm = 0;
     private volatile boolean atualizando = false;
@@ -256,9 +259,11 @@ public class RelogioPlugin extends Plugin {
         String codigo = call.getString("codigo");
         if (host == null || porta == null || codigo == null) { call.reject("Preencha o endereço, a porta e o código."); return; }
         if (android.os.Build.VERSION.SDK_INT < 30) { call.reject("Parear pelo Wi-Fi precisa de Android 11 ou mais novo no celular."); return; }
-        fila.execute(() -> {
+        filaAdb.execute(() -> {
             try {
-                boolean ok = AdbRelogio.obter(getContext()).pair(host.trim(), porta, codigo.trim());
+                AdbRelogio adb = AdbRelogio.obter(getContext());
+                boolean ok = comPrazo(() -> adb.pair(host.trim(), porta, codigo.trim()), 25,
+                    "O relógio não respondeu no endereço " + host.trim() + ":" + porta + ". Confira o IP e a porta da tela do código e se o relógio está no mesmo Wi-Fi.");
                 if (!ok) throw new Exception("O relógio recusou o código. Gere um código novo e tente de novo.");
                 call.resolve();
             } catch (Exception e) {
@@ -275,9 +280,28 @@ public class RelogioPlugin extends Plugin {
         avisar("conectando", 0, "Procurando o relógio na rede Wi-Fi…");
         boolean ok = false;
         try { ok = adb.autoConnect(getContext(), 8000); } catch (Exception ignorado) { /* tenta o endereço */ }
-        if (!ok && host != null && porta != null) ok = adb.connect(host.trim(), porta);
+        if (!ok && host != null && porta != null) {
+            final String h = host.trim();
+            final int p = porta;
+            ok = comPrazo(() -> adb.connect(h, p), 20, "O relógio não respondeu em " + h + ":" + p + ".");
+        }
         if (!ok) throw new Exception("Não achei o relógio pelo Wi-Fi. Confira se a depuração sem fio está ligada no relógio e se os dois estão na mesma rede.");
         return adb;
+    }
+
+    /** Roda uma tentativa de rede com prazo: sem isso, um IP errado deixa o botão girando por minutos. */
+    private <T> T comPrazo(java.util.concurrent.Callable<T> tarefa, int segundos, String mensagemPrazo) throws Exception {
+        java.util.concurrent.Future<T> f = tentativaAdb.submit(tarefa);
+        try {
+            return f.get(segundos, TimeUnit.SECONDS);
+        } catch (java.util.concurrent.TimeoutException t) {
+            f.cancel(true);
+            throw new Exception(mensagemPrazo);
+        } catch (java.util.concurrent.ExecutionException e) {
+            Throwable c = e.getCause();
+            if (c instanceof Exception) throw (Exception) c;
+            throw new Exception(String.valueOf(c));
+        }
     }
 
     /** Roda um comando no relógio e devolve o que ele respondeu. */
@@ -314,7 +338,7 @@ public class RelogioPlugin extends Plugin {
         if (url == null || !url.startsWith("https://")) { call.reject("Endereço do APK inválido."); return; }
         if (atualizando) { call.reject("Já tem uma atualização em andamento."); return; }
         atualizando = true;
-        fila.execute(() -> {
+        filaAdb.execute(() -> {
             File apk = new File(getContext().getCacheDir(), "relogio-wifi.apk");
             try {
                 baixar(url, apk);
@@ -366,7 +390,7 @@ public class RelogioPlugin extends Plugin {
     /** Esquece a conexão ADB (por exemplo, para trocar de relógio). */
     @PluginMethod
     public void desconectarWifi(PluginCall call) {
-        fila.execute(() -> {
+        filaAdb.execute(() -> {
             try { AdbRelogio.obter(getContext()).disconnect(); } catch (Exception ignorado) { /* já desligado */ }
             call.resolve();
         });
