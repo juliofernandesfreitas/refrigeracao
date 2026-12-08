@@ -3,9 +3,10 @@ import { Capacitor } from '@capacitor/core';
 import { BleClient } from '@capacitor-community/bluetooth-le';
 import type { Ble } from './captura';
 import { bleFalso } from './falso';
+import { modoTesteLigado } from './teste';
 
 /** O plugin de Bluetooth só existe no APK novo; APKs antigos e o navegador não têm. */
-export const temBluetooth = () => (Capacitor.isNativePlatform() && Capacitor.isPluginAvailable('BluetoothLe'))
+export const temBluetooth = () => modoTesteLigado() || (Capacitor.isNativePlatform() && Capacitor.isPluginAvailable('BluetoothLe'))
   // Só para ver as telas no navegador durante o desenvolvimento (npm run dev, endereço com ?bt).
   || (import.meta.env.DEV && location.search.includes('bt'));
 
@@ -24,5 +25,22 @@ const bleReal: Ble = {
   startNotifications: (id, s, c, cb) => BleClient.startNotifications(id, s, c, cb),
 };
 
-/** No desenvolvimento, ?bt=falso usa um manifold de mentira que manda leituras. */
-export const ble: Ble = import.meta.env.DEV && typeof location !== 'undefined' && location.search.includes('bt=falso') ? bleFalso() : bleReal;
+const falso = bleFalso();
+const falsoNoEndereco = import.meta.env.DEV && typeof location !== 'undefined' && location.search.includes('bt=falso');
+
+/** Usa o manifold e o vacuômetro de mentira no modo de teste (Ajustes) ou, no desenvolvimento, com ?bt=falso. */
+const atual = (): Ble => (falsoNoEndereco || modoTesteLigado() ? falso : bleReal);
+export const ble: Ble = {
+  initialize: () => atual().initialize(),
+  isEnabled: () => atual().isEnabled(),
+  requestEnable: () => atual().requestEnable(),
+  requestLEScan: (op, cb) => atual().requestLEScan(op, cb),
+  stopLEScan: () => atual().stopLEScan(),
+  connect: (id, aoDesconectar, op) => atual().connect(id, aoDesconectar, op),
+  disconnect: (id) => atual().disconnect(id),
+  getServices: (id) => atual().getServices(id),
+  read: (id, s, c) => atual().read(id, s, c),
+  write: (id, s, c, v) => atual().write(id, s, c, v),
+  writeWithoutResponse: (id, s, c, v) => atual().writeWithoutResponse(id, s, c, v),
+  startNotifications: (id, s, c, cb) => atual().startNotifications(id, s, c, cb),
+};
