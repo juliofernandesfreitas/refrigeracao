@@ -60,6 +60,12 @@ export function conectarVacuometroAoAbrir(): Promise<void> {
   });
 }
 
+/** Recebe cada mudança do vacuômetro mesmo com a tela fechada (ex.: o cronômetro de vácuo). Devolve a função que para. */
+export function ouvirVacuometro(f: (s: SituacaoVacuometro) => void): () => void {
+  ouvintes.add(f);
+  return () => { ouvintes.delete(f); };
+}
+
 export function useVacuometro(): SituacaoVacuometro {
   const v = vacuometro();
   const [s, setS] = useState(() => v.situacao());

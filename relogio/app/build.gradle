@@ -1,0 +1,88 @@
+plugins {
+    id 'com.android.application'
+    id 'org.jetbrains.kotlin.android'
+    id 'org.jetbrains.kotlin.plugin.compose'
+}
+
+android {
+    namespace = 'app.refrigeracao.campo.relogio'
+    compileSdk = 36
+
+    defaultConfig {
+        // Mesmo pacote e mesma chave do app do celular: é assim que o relógio e o celular
+        // se reconhecem pela Data Layer e que a atualização do relógio confere a assinatura.
+        applicationId = 'app.refrigeracao.campo'
+        minSdk = 30
+        targetSdk = 36
+        versionCode = Integer.parseInt(System.getenv('VERSAO_CODIGO') ?: '1')
+        versionName = System.getenv('VERSAO_NOME') ?: '0.1'
+    }
+
+    signingConfigs {
+        release {
+            def chave = System.getenv('ANDROID_CHAVE_ARQUIVO')
+            if (chave) {
+                storeFile = file(chave)
+                storePassword = System.getenv('ANDROID_CHAVE_SENHA')
+                keyAlias = System.getenv('ANDROID_CHAVE_APELIDO')
+                keyPassword = System.getenv('ANDROID_CHAVE_SENHA')
+            }
+        }
+    }
+
+    buildTypes {
+        release {
+            signingConfig = System.getenv('ANDROID_CHAVE_ARQUIVO') ? signingConfigs.release : signingConfigs.debug
+            minifyEnabled = false
+        }
+    }
+
+    compileOptions {
+        sourceCompatibility = JavaVersion.VERSION_17
+        targetCompatibility = JavaVersion.VERSION_17
+    }
+
+    testOptions {
+        unitTests {
+            // Capturas de tela das telas do relógio rodam no computador (Robolectric + Roborazzi).
+            includeAndroidResources = true
+            all {
+                systemProperty 'roborazzi.test.record', 'true'
+            }
+        }
+    }
+
+    buildFeatures {
+        compose = true
+        buildConfig = true
+    }
+}
+
+kotlin {
+    compilerOptions {
+        jvmTarget = org.jetbrains.kotlin.gradle.dsl.JvmTarget.JVM_17
+    }
+}
+
+dependencies {
+    def composeBom = platform('androidx.compose:compose-bom:2025.06.00')
+    implementation composeBom
+    implementation 'androidx.compose.ui:ui'
+    implementation 'androidx.compose.foundation:foundation'
+    implementation 'androidx.wear.compose:compose-foundation:1.4.1'
+    implementation 'androidx.wear.compose:compose-material:1.4.1'
+    implementation 'androidx.activity:activity-compose:1.10.1'
+    implementation 'androidx.core:core-ktx:1.16.0'
+    // Pedido de permissão (avisos) precisa do Fragment 1.3+; uma dependência antiga trazia o 1.x velho.
+    implementation 'androidx.fragment:fragment:1.8.9'
+    implementation 'com.google.android.gms:play-services-wearable:19.0.0'
+    implementation 'org.jetbrains.kotlinx:kotlinx-coroutines-android:1.10.2'
+    implementation 'org.jetbrains.kotlinx:kotlinx-coroutines-play-services:1.10.2'
+
+    testImplementation 'junit:junit:4.13.2'
+    testImplementation 'org.robolectric:robolectric:4.16.1'
+    testImplementation 'io.github.takahirom.roborazzi:roborazzi:1.81.0'
+    testImplementation 'io.github.takahirom.roborazzi:roborazzi-compose:1.81.0'
+    testImplementation 'androidx.compose.ui:ui-test-junit4'
+    testImplementation 'androidx.test.ext:junit:1.3.0'
+}

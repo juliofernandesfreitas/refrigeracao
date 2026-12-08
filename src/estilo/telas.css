@@ -406,3 +406,13 @@ details.captura summary { cursor: pointer; min-height: var(--toque); display: fl
 .comp-vazio { padding: 0 4px; }
 .comp-aviso-copia { position: sticky; bottom: 8px; min-height: 0; text-align: center; font-weight: var(--fw-forte); color: var(--cor-ok-forte); }
 @media (max-width: 340px) { .comp-dados { grid-template-columns: 1fr; } }
+
+/* Aparelhos › Relógio: andamento da atualização do app do relógio */
+.relogio-andamento { display: flex; flex-direction: column; gap: 8px; margin: var(--e3) 0; font-size: var(--fs-rotulo); }
+.relogio-andamento.erro { color: var(--cor-critico); }
+.relogio-andamento.enviado { color: var(--cor-ok-forte); }
+.relogio-barra { display: block; height: 6px; border-radius: 3px; background: var(--cor-divisoria); overflow: hidden; }
+.relogio-barra i { display: block; height: 100%; background: var(--cor-baixa); transition: width .3s; }
+.relogio-teste { display: flex; align-items: center; gap: 8px; margin-top: var(--e3); font-size: var(--fs-rotulo); }
+.relogio-passos { margin: var(--e3) 0; padding-left: 1.3em; font-size: var(--fs-rotulo); line-height: 1.45; }
+.relogio-passos li + li { margin-top: 6px; }
