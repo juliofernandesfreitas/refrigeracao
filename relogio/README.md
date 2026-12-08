@@ -64,6 +64,6 @@ são do Robolectric no computador; não substituem o teste no relógio.
   quadros que já vêm com as complicações do app (`primaryProvider`); o app lista o mostrador em
   `SAFE_WATCH_FACES`, então não pede permissão. A prévia sai de `mostrador/gerar_previa.py`.
 - O `relogio.yml` confere o `watchface.xml` com o validador oficial (github.com/google/watchface)
-  e publica `Refrigeracao-Mostrador-0.1.N.apk` na mesma Release `relogio-N`, depois do APK do app.
+  e publica `Relogio-Mostrador-0.1.N.apk` na mesma Release `relogio-N` (o nome fica depois do APK do app na ordem alfabética do GitHub: o relógio até a 0.1.20 pega o primeiro .apk).
 - Instalar: Aparelhos › Relógio › Depuração sem fio › "Instalar o mostrador pelo Wi-Fi", ou pelo PC
-  com `adb install Refrigeracao-Mostrador-0.1.N.apk`.
+  com `adb install Relogio-Mostrador-0.1.N.apk`.

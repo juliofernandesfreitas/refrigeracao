@@ -26,7 +26,7 @@ class BuscaInternetTest {
     @Test fun ignoraOApkDoMostrador() {
         val comMostrador = """
             [{"tag_name":"relogio-30","prerelease":false,"assets":[
-              {"name":"Refrigeracao-Mostrador-0.1.30.apk","browser_download_url":"https://x/m.apk"},
+              {"name":"Relogio-Mostrador-0.1.30.apk","browser_download_url":"https://x/m.apk"},
               {"name":"Refrigeracao-Relogio-0.1.30.apk","browser_download_url":"https://x/r.apk"}]}]
         """.trimIndent()
         assertEquals("https://x/r.apk", BuscaInternet.escolher(comMostrador, 20)?.url)
