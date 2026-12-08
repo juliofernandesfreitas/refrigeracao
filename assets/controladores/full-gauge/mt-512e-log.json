@@ -1,0 +1,48 @@
+{
+  "$schema": "../controlador.schema.json",
+  "id": "fullgauge_mt512e_log",
+  "marca": "Full Gauge",
+  "modelo": "MT-512E Log",
+  "resumo": "Versão do MT-512E com memória interna de registros e comunicação com o Sitrad: termostato de refrigeração com um relé (compressor) e degelo natural por parada do compressor.",
+  "alimentacao": "115 ou 230 Vac conforme a versão (veja na etiqueta), 50/60 Hz",
+  "sensores": ["S1: ambiente"],
+  "acesso": "Toque SET por 2 s para o setpoint. Para as funções, segure ▲ por 2 s até aparecer F01, entre com o código 123 e navegue com ▲ e ▼; SET mostra e grava o valor.",
+  "conferencia": {
+    "status": "a_conferir",
+    "fonte": "Guia visual \"Controladores Digitais Full Gauge Controls\" (Brasil), que só traz o nome e a descrição do modelo. Funções, faixas e ligação copiadas da ficha do MT-512E 2HP deste catálogo (mesma família, mesmo frontal).",
+    "observacao": "Variante cadastrada sem o manual próprio: o MT-512E Log tem funções a mais (registro e endereço de rede para o Sitrad) que não estão nesta ficha, e a numeração pode ser diferente da do MT-512E 2HP; a potência do relé não foi conferida. Confira cada função e os bornes no manual que acompanha o aparelho antes de programar ou ligar."
+  },
+  "parametros": [
+    { "codigo": "SP", "papel": "setpoint", "nome": "Setpoint", "descricao": "Temperatura de controle. A saída desliga ao chegar no setpoint e religa quando sobe o diferencial (F02).", "categoria": "temperatura", "unidade": "°C", "min": -50, "max": 75, "padrao": 3, "passo": 0.1 },
+    { "codigo": "F01", "nome": "Código de acesso", "descricao": "Digite 123 para liberar a alteração das funções.", "categoria": "sistema", "unidade": "código", "min": 0, "max": 999, "padrao": 0 },
+    { "codigo": "F02", "papel": "diferencial", "nome": "Diferencial de controle (histerese)", "descricao": "Quantos graus a temperatura sobe acima do setpoint antes de o compressor religar.", "categoria": "temperatura", "unidade": "°C", "min": 0.1, "max": 20, "padrao": 2, "passo": 0.1 },
+    { "codigo": "F03", "papel": "setpoint_min", "nome": "Setpoint mínimo permitido", "descricao": "Trava inferior do setpoint para o usuário final.", "categoria": "temperatura", "unidade": "°C", "min": -50, "max": 75, "padrao": -50, "passo": 0.1 },
+    { "codigo": "F04", "papel": "setpoint_max", "nome": "Setpoint máximo permitido", "descricao": "Trava superior do setpoint para o usuário final.", "categoria": "temperatura", "unidade": "°C", "min": -50, "max": 75, "padrao": 75, "passo": 0.1 },
+    { "codigo": "F05", "nome": "Deslocamento da indicação", "descricao": "Corrige a leitura do sensor (offset) quando ela difere de um termômetro de referência.", "categoria": "calibracao", "unidade": "°C", "min": -5, "max": 5, "padrao": 0, "passo": 0.1 },
+    { "codigo": "F06", "papel": "retardo_partida", "nome": "Retardo na partida", "descricao": "Tempo que a saída espera depois que o controlador é energizado (evita partidas simultâneas na volta da energia).", "categoria": "compressor", "unidade": "min", "min": 0, "max": 30, "padrao": 0 },
+    { "codigo": "F07", "papel": "degelo_intervalo", "nome": "Tempo de refrigeração (intervalo entre degelos)", "descricao": "Tempo de refrigeração entre um degelo e o próximo. O degelo é feito parando o compressor.", "categoria": "degelo", "unidade": "min", "min": 1, "max": 999, "padrao": 240 },
+    { "codigo": "F08", "papel": "degelo_duracao", "nome": "Duração do degelo", "descricao": "Tempo em que o compressor fica parado para o evaporador degelar naturalmente. Zero desliga o degelo.", "categoria": "degelo", "unidade": "min", "min": 0, "max": 99, "padrao": 20 },
+    { "codigo": "F09", "papel": "compressor_desligado_min", "nome": "Tempo mínimo de saída desligada", "descricao": "Proteção do compressor: espera mínima entre desligar e religar, para equalizar as pressões.", "categoria": "compressor", "unidade": "min", "min": 0, "max": 30, "padrao": 3 },
+    { "codigo": "F10", "papel": "degelo_na_partida", "nome": "Estado inicial ao energizar", "descricao": "Começa em refrigeração ou já faz um degelo quando o controlador é ligado.", "categoria": "degelo", "unidade": "código", "min": 0, "max": 1, "padrao": 0, "opcoes": [ { "valor": 0, "significado": "nao", "rotulo": "Refrigeração" }, { "valor": 1, "significado": "sim", "rotulo": "Degelo" } ] },
+    { "codigo": "F11", "papel": "degelo_visor", "nome": "Indicação travada durante o degelo", "descricao": "Mantém no visor a última temperatura antes do degelo.", "categoria": "degelo", "unidade": "código", "min": 0, "max": 1, "padrao": 0, "opcoes": [ { "valor": 0, "significado": "real", "rotulo": "Não (mostra a temperatura real)" }, { "valor": 1, "significado": "travado", "rotulo": "Sim" } ] }
+  ],
+  "ligacao": {
+    "bornes": [
+      { "numero": 1, "funcao": "alimentacao", "rotulo": "Alimentação (fase)", "detalhe": "115 ou 230 Vac, conforme a etiqueta" },
+      { "numero": 2, "funcao": "alimentacao", "rotulo": "Alimentação (neutro ou fase 2)" },
+      { "numero": 3, "funcao": "sensor_s1", "rotulo": "Sensor S1" },
+      { "numero": 4, "funcao": "sensor_s1", "rotulo": "Sensor S1" },
+      { "numero": 5, "funcao": "comum", "rotulo": "Comum do relé" },
+      { "numero": 6, "funcao": "rele_compressor", "rotulo": "Saída compressor (NA)" }
+    ],
+    "reles": [
+      { "funcao": "rele_compressor", "bornes": [5, 6], "correnteMax_A": 16, "tensaoMax_V": 250, "potenciaMax": "2 HP", "contato": "NA" }
+    ],
+    "avisos": [
+      "Confira os números dos bornes no desenho da etiqueta do próprio controlador antes de ligar: eles mudam entre versões.",
+      "O relé aguenta até 2 HP. Compressor maior ou trifásico: use contatora, com a bobina ligada na saída do controlador.",
+      "Desligue o disjuntor antes de mexer na ligação e confira a tensão da etiqueta (115 ou 230 Vac).",
+      "Passe o cabo do sensor longe dos cabos de força para não dar leitura errada."
+    ]
+  }
+}
