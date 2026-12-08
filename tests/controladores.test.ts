@@ -93,7 +93,7 @@ describe('checagens que o schema não faz', () => {
 describe('navegação por marca e modelo', () => {
   it('marcas em ordem e modelos de cada marca', () => {
     expect(marcas()).toEqual(['Coel', 'Full Gauge']);
-    expect(modelosDaMarca('Full Gauge').map((c) => c.modelo)).toEqual(['MT-512E 2HP', 'TC-900E Power']);
+    expect(modelosDaMarca('Full Gauge').map((c) => c.modelo)).toEqual(['MT-512E 2HP', 'MT-516E', 'TC-900E Power']);
   });
   it('todas as categorias usadas existem', () => {
     const ids = CATEGORIAS.map((c) => c.id);

@@ -219,8 +219,8 @@ export function IlustraCompressor({ forma, capacitor = false, classe = '' }: { f
 
 /* ───────────────────────── Controladores ───────────────────────── */
 
-const ORDEM_LED: FuncaoRele[] = ['rele_compressor', 'rele_degelo', 'rele_ventilador', 'rele_alarme'];
-const NOME_LED: Record<FuncaoRele, string> = { rele_compressor: 'COMP', rele_degelo: 'DEG', rele_ventilador: 'VENT', rele_alarme: 'ALM' };
+const ORDEM_LED: FuncaoRele[] = ['rele_compressor', 'rele_degelo', 'rele_ventilador', 'rele_alarme', 'rele_aux'];
+const NOME_LED: Record<FuncaoRele, string> = { rele_compressor: 'COMP', rele_degelo: 'DEG', rele_ventilador: 'VENT', rele_alarme: 'ALM', rele_aux: 'OUT2' };
 
 /** Botões que a ficha cita no texto de acesso ("SET", "P", "▲", "▼"); se não achar, os três de sempre. */
 export function botoesDoControlador(c: Pick<Controlador, 'acesso'>): string[] {

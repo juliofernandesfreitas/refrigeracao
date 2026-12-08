@@ -63,6 +63,7 @@
 .ctrl-f-rele_degelo { --cf: #B54708; }
 .ctrl-f-rele_ventilador { --cf: #0E7490; }
 .ctrl-f-rele_alarme { --cf: #8A5300; }
+.ctrl-f-rele_aux { --cf: #5B6B1F; }
 .ctrl-cor { flex: none; display: inline-block; width: 18px; height: 18px; border-radius: 5px; background: var(--cf); }
 .ctrl-num { display: inline-grid; place-items: center; min-width: 36px; height: 36px; border-radius: 8px; background: var(--cf); color: #FFFFFF; font-size: 18px; font-weight: var(--fw-display); }
 

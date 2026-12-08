@@ -67,7 +67,7 @@
       "type": "object", "additionalProperties": false, "required": ["numero", "funcao", "rotulo"],
       "properties": {
         "numero": { "type": "integer", "minimum": 1, "maximum": 40 },
-        "funcao": { "enum": ["alimentacao", "sensor_s1", "sensor_s2", "rele_compressor", "rele_degelo", "rele_ventilador", "rele_alarme", "comum"] },
+        "funcao": { "enum": ["alimentacao", "sensor_s1", "sensor_s2", "rele_compressor", "rele_degelo", "rele_ventilador", "rele_alarme", "rele_aux", "comum"] },
         "rotulo": { "type": "string", "minLength": 2 },
         "detalhe": { "type": "string" }
       }
@@ -75,7 +75,7 @@
     "rele": {
       "type": "object", "additionalProperties": false, "required": ["funcao", "bornes", "correnteMax_A", "tensaoMax_V"],
       "properties": {
-        "funcao": { "enum": ["rele_compressor", "rele_degelo", "rele_ventilador", "rele_alarme"] },
+        "funcao": { "enum": ["rele_compressor", "rele_degelo", "rele_ventilador", "rele_alarme", "rele_aux"] },
         "bornes": { "type": "array", "minItems": 2, "items": { "type": "integer" } },
         "correnteMax_A": { "type": "number", "exclusiveMinimum": 0, "maximum": 40 },
         "tensaoMax_V": { "type": "number", "exclusiveMinimum": 0, "maximum": 400 },
