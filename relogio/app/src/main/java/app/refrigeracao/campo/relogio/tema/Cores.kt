@@ -1,5 +1,8 @@
 package app.refrigeracao.campo.relogio.tema
 
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.setValue
 import androidx.compose.ui.graphics.Color
 
 /**
@@ -19,13 +22,16 @@ object Cores {
     /** Alerta e aviso, âmbar. */
     val alerta = Color(0xFFFFBC36)
 
+    /** "Alto contraste" (Sistema): textos secundários e linhas mais claros, para sol forte. */
+    var altoContraste by mutableStateOf(false)
+
     val texto = Color(0xFFECF3F5)
-    val textoApagado = Color(0xFF88989E)
+    val textoApagado: Color get() = if (altoContraste) Color(0xFFC9D4D8) else Color(0xFF88989E)
     val fundo = Color(0xFF010304)
     val cartao = Color(0xFF050A0D)
 
     /** Linhas finas das réguas, divisórias e moldura. */
-    val trilho = Color(0x2694A9B0)
+    val trilho: Color get() = if (altoContraste) Color(0x5594A9B0) else Color(0x2694A9B0)
     /** Grade dos gráficos. */
     val grade = Color(0x1794A9B0)
     val grafite = Color(0xFF080F11)

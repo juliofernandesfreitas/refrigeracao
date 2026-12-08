@@ -2,38 +2,41 @@ package app.refrigeracao.campo.relogio
 
 import android.Manifest
 import android.content.Intent
+import android.content.IntentFilter
+import android.os.BatteryManager
 import android.os.Build
 import android.os.Bundle
+import android.os.VibrationEffect
+import android.os.Vibrator
 import androidx.activity.ComponentActivity
 import androidx.activity.compose.setContent
 import androidx.activity.result.contract.ActivityResultContracts
-import androidx.compose.foundation.layout.Box
-import androidx.compose.foundation.layout.fillMaxSize
-import androidx.compose.foundation.pager.HorizontalPager
-import androidx.compose.foundation.pager.rememberPagerState
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.SideEffect
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableLongStateOf
+import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
-import androidx.compose.ui.Modifier
+import androidx.compose.ui.platform.LocalConfiguration
+import androidx.compose.ui.platform.LocalDensity
 import app.refrigeracao.campo.relogio.atualizacao.AtualizarActivity
 import app.refrigeracao.campo.relogio.atualizacao.Atualizador
 import app.refrigeracao.campo.relogio.dados.Celular
 import app.refrigeracao.campo.relogio.dados.LeiturasDemo
 import app.refrigeracao.campo.relogio.dados.OuvinteCelular
-import app.refrigeracao.campo.relogio.tema.PontosPagina
+import app.refrigeracao.campo.relogio.monitor.Demo
+import app.refrigeracao.campo.relogio.monitor.Monitor
+import app.refrigeracao.campo.relogio.monitor.Nivel
+import app.refrigeracao.campo.relogio.tema.Cores
 import app.refrigeracao.campo.relogio.tema.TemaRelogio
-import app.refrigeracao.campo.relogio.telas.TelaManifold
-import app.refrigeracao.campo.relogio.telas.TelaSistema
+import app.refrigeracao.campo.relogio.temas.AppRelogio
+import app.refrigeracao.campo.relogio.temas.Contexto
 import com.google.android.gms.wearable.PutDataMapRequest
 import com.google.android.gms.wearable.Wearable
 import kotlinx.coroutines.delay
-import java.text.SimpleDateFormat
-import java.util.Date
-import java.util.Locale
 
 class MainActivity : ComponentActivity() {
 
@@ -43,7 +46,9 @@ class MainActivity : ComponentActivity() {
         super.onCreate(savedInstanceState)
         if (Build.VERSION.SDK_INT >= 33) pedirAvisos.launch(Manifest.permission.POST_NOTIFICATIONS)
         contarVersaoAoCelular()
-        setContent { TemaRelogio { Telas() } }
+        val monitor = Monitor.de(this)
+        monitor.alertas.aoAvisar = { e -> vibrar(e.nivel) }
+        setContent { TemaRelogio { Telas(monitor) } }
     }
 
     override fun onResume() {
@@ -60,32 +65,49 @@ class MainActivity : ComponentActivity() {
         Wearable.getDataClient(this).putDataItem(pedido)
     }
 
+    /** Alerta vibra (perigo: dois toques; demais: um). */
+    private fun vibrar(nivel: Nivel) {
+        val v = getSystemService(Vibrator::class.java) ?: return
+        val efeito = if (nivel == Nivel.Perigo) VibrationEffect.createWaveform(longArrayOf(0, 180, 120, 180), -1)
+        else VibrationEffect.createOneShot(120, VibrationEffect.DEFAULT_AMPLITUDE)
+        runCatching { v.vibrate(efeito) }
+    }
+
+    private fun bateria(): Int? = registerReceiver(null, IntentFilter(Intent.ACTION_BATTERY_CHANGED))?.let { i ->
+        val n = i.getIntExtra(BatteryManager.EXTRA_LEVEL, -1); val t = i.getIntExtra(BatteryManager.EXTRA_SCALE, -1)
+        if (n < 0 || t <= 0) null else n * 100 / t
+    }
+
     @Composable
-    private fun Telas() {
+    private fun Telas(monitor: Monitor) {
         var agora by remember { mutableLongStateOf(System.currentTimeMillis()) }
+        var nivelBateria by remember { mutableStateOf(bateria()) }
+        val recebidas by Celular.leituras.collectAsState()
+        val inicioDemo = remember { System.currentTimeMillis() }
+
+        // Leitura nova do celular: entra no histórico, nas estatísticas, nos testes e nos alertas.
+        LaunchedEffect(recebidas) { recebidas?.let { monitor.registrar(it, System.currentTimeMillis()) } }
+        // Relógio de 1 s: cronômetros, contagens e (sem celular) o link simulado da demonstração.
         LaunchedEffect(Unit) {
+            var n = 0
             while (true) {
                 agora = System.currentTimeMillis()
+                if (Celular.leituras.value == null) monitor.registrar(Demo.leituras(agora, inicioDemo, monitor), agora)
+                else monitor.tique(agora)
+                if (n++ % 60 == 0) nivelBateria = bateria()
                 delay(1000L - agora % 1000L)
             }
         }
-        val recebidas by Celular.leituras.collectAsState()
+        SideEffect { Cores.altoContraste = monitor.ajustes.altoContraste }
+
         val ligado = Celular.ligado(agora)
         val demo = recebidas == null
-        val leituras = recebidas ?: LeiturasDemo
-        val hora = remember(agora / 60_000) { SimpleDateFormat("HH:mm", Locale.ROOT).format(Date(agora)) }
-
-        val paginas = rememberPagerState { 2 }
-        Box(Modifier.fillMaxSize()) {
-            HorizontalPager(paginas, Modifier.fillMaxSize()) { pagina ->
-                when (pagina) {
-                    0 -> TelaManifold(leituras, hora, ligado, demo, agora)
-                    else -> TelaSistema(hora, ligado, demo) {
-                        startActivity(Intent(this@MainActivity, AtualizarActivity::class.java))
-                    }
-                }
-            }
-            PontosPagina(2, paginas.currentPage)
-        }
+        val px = LocalConfiguration.current.screenWidthDp * LocalDensity.current.density
+        AppRelogio(
+            contexto = { acoes ->
+                Contexto(monitor, monitor.ultima ?: LeiturasDemo, agora, ligado, demo, nivelBateria, acoes, tela44 = px >= 456f)
+            },
+            abrirAtualizacao = { startActivity(Intent(this@MainActivity, AtualizarActivity::class.java)) },
+        )
     }
 }
