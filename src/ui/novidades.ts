@@ -15,6 +15,16 @@ export interface Novidade {
 
 export const NOVIDADES: readonly Novidade[] = [
   {
+    id: '2026-12-08 10:00',
+    versao: '0.1.88',
+    titulo: 'Parear o relógio ficou mais fácil',
+    itens: [
+      'O campo do endereço do relógio abre o teclado com ponto e dois-pontos. Também aceita vírgula no lugar do ponto e espaço no lugar dos dois-pontos.',
+      'Ao parear aparece "Pareando…" e, se o relógio não responder em 25 segundos, uma mensagem dizendo o que conferir, em vez de ficar girando.',
+      'Com o próximo APK do celular, o pareamento não espera mais a procura do relógio pelo Bluetooth.',
+    ],
+  },
+  {
     id: '2026-12-08 09:30',
     versao: '0.1.86',
     titulo: 'Correção: tela do relógio parada em "Procurando o relógio…"',

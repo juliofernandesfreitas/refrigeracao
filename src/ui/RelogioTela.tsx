@@ -174,8 +174,8 @@ function DepuracaoSemFio({ nova, ocupado, andamento, aoComecar, aoErro }: {
     if (!e) { setAviso('Digite o endereço como aparece no relógio, por exemplo 192.168.0.15:37123.'); return; }
     if (!codigoValido(codigo)) { setAviso('O código tem 6 números.'); return; }
     const p = await ponteRelogio();
-    if (!p) return;
-    setAviso(null);
+    if (!p) { setAviso('Este celular está sem a parte nativa do relógio: instale o APK novo do celular.'); return; }
+    setAviso('Pareando… deixe a tela do código aberta no relógio.');
     setPareando(true);
     try {
       await p.parear({ host: e.host, porta: e.porta, codigo: codigo.trim() });
@@ -212,7 +212,7 @@ function DepuracaoSemFio({ nova, ocupado, andamento, aoComecar, aoErro }: {
           </ol>
           <label class="campo-livre">
             <span class="campo-rotulo">Endereço do pareamento (IP:porta)</span>
-            <input type="text" inputMode="decimal" value={endPar} autocomplete="off" placeholder="Ex.: 192.168.0.15:37123"
+            <input type="text" inputMode="url" autocapitalize="off" spellcheck={false} value={endPar} autocomplete="off" placeholder="Ex.: 192.168.0.15:37123"
               onInput={(e) => setEndPar((e.currentTarget as HTMLInputElement).value)} />
           </label>
           <label class="campo-livre">
@@ -235,7 +235,7 @@ function DepuracaoSemFio({ nova, ocupado, andamento, aoComecar, aoErro }: {
           </button>
           <label class="campo-livre">
             <span class="campo-rotulo">Se não achar o relógio sozinho: endereço da Depuração por Wi-Fi (IP:porta)</span>
-            <input type="text" inputMode="decimal" value={endConexao} autocomplete="off" placeholder="Ex.: 192.168.0.15:41235"
+            <input type="text" inputMode="url" autocapitalize="off" spellcheck={false} value={endConexao} autocomplete="off" placeholder="Ex.: 192.168.0.15:41235"
               onInput={(e) => setEndConexao((e.currentTarget as HTMLInputElement).value)} />
           </label>
           <button type="button" class="botao botao-pilula" onClick={() => { setPareado(false); gravarPrefs({ pareado: false }); setAviso(null); }}>Parear de novo</button>
