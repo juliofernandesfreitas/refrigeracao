@@ -1,4 +1,4 @@
-/** Manifold Elitech de mentira, só para ver as telas no navegador em desenvolvimento (endereço com ?bt=falso). */
+/** Manifold Elitech e vacuômetro testo 552 de mentira, para ver as telas sem o aparelho (Ajustes › Modo de teste ou ?bt=falso no desenvolvimento). */
 import type { Ble } from './captura';
 import { crc16Modbus } from './elitech';
 import { SERVICO_TESTO, emPedacos, quadroTesto } from './testo552';
@@ -40,6 +40,7 @@ function leitura(pb: number, tb: number, pa: number, ta: number): DataView {
 
 export function bleFalso(): Ble {
   let relogio: ReturnType<typeof setInterval> | null = null;
+  let relogioTesto: ReturnType<typeof setInterval> | null = null;
   let n = 0;
   return {
     initialize: async () => {},
@@ -48,7 +49,11 @@ export function bleFalso(): Ble {
     requestLEScan: async (_o, cb) => { setTimeout(() => cb({ device: { deviceId: 'C7:EA:11:28:8D:29', name: 'LMG-10W' }, localName: 'LMG-10W' } as never), 300); },
     stopLEScan: async () => {},
     connect: async () => {},
-    disconnect: async () => { if (relogio) clearInterval(relogio); relogio = null; },
+    disconnect: async () => {
+      if (relogio) clearInterval(relogio);
+      if (relogioTesto) clearInterval(relogioTesto);
+      relogio = null; relogioTesto = null;
+    },
     getServices: async () => [],
     read: async () => new DataView(new ArrayBuffer(0)),
     write: async () => {},
@@ -56,9 +61,11 @@ export function bleFalso(): Ble {
     startNotifications: async (_id, servico, _c, cb) => {
       if (servico === SERVICO_TESTO) {
         let k = 0;
-        setInterval(() => { k++; for (const p of cicloTesto(k)) cb(new DataView(p.buffer)); }, 500);
+        if (relogioTesto) clearInterval(relogioTesto);
+        relogioTesto = setInterval(() => { k++; for (const p of cicloTesto(k)) cb(new DataView(p.buffer)); }, 500);
         return;
       }
+      if (relogio) clearInterval(relogio);
       relogio = setInterval(() => { n++; cb(leitura(380 + (n % 5) * 10, 105 + n, 2480 + (n % 3) * 10, 352)); }, 1000);
     },
   };
