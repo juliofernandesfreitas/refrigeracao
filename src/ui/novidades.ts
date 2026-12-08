@@ -16,7 +16,7 @@ export interface Novidade {
 export const NOVIDADES: readonly Novidade[] = [
   {
     id: '2026-12-08 00:00',
-    versao: '0.1.82',
+    versao: '0.1.83',
     titulo: 'Leituras no relógio (Galaxy Watch)',
     itens: [
       'Nova tela Aparelhos › Relógio: mostra o relógio pareado, se as leituras estão indo para ele e a versão do app do relógio.',
