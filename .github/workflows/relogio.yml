@@ -57,6 +57,6 @@ jobs:
         if: failure()
         run: |
           touch "$RUNNER_TEMP/montagem.log"
-          msg=$(grep -E 'e: |error:|FAILURE|What went wrong|Could not|> ' "$RUNNER_TEMP/montagem.log" | head -n 50 | sed 's/%/%25/g' | sed ':a;N;$!ba;s/\n/%0A/g')
+          msg=$(grep -E '^e: |Error:|error:|What went wrong|Could not|FAILED' "$RUNNER_TEMP/montagem.log" | head -n 50 | sed 's/%/%25/g' | sed ':a;N;$!ba;s/\n/%0A/g')
           [ -z "$msg" ] && msg=$(grep -v '^\s*$' "$RUNNER_TEMP/montagem.log" | tail -n 60 | sed 's/%/%25/g' | sed ':a;N;$!ba;s/\n/%0A/g')
           echo "::error title=Falha na montagem do relógio::${msg}"
