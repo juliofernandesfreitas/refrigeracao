@@ -1,9 +1,9 @@
 /** Ficha de um controlador digital de refrigeração (schema em assets/controladores/controlador.schema.json). */
 
-export type Categoria = 'temperatura' | 'degelo' | 'ventilador' | 'compressor' | 'alarme' | 'calibracao' | 'sistema' | 'umidade';
-export type UnidadeParametro = '°C' | 'min' | 's' | 'h' | 'h.min' | 'Hz×10' | '%UR' | 'V' | '×10 V' | 'código';
+export type Categoria = 'temperatura' | 'degelo' | 'ventilador' | 'compressor' | 'alarme' | 'calibracao' | 'sistema' | 'umidade' | 'valvula';
+export type UnidadeParametro = '°C' | 'min' | 's' | 'h' | 'h.min' | 'PSI' | '%' | 'passos/s' | 'Hz×10' | '%UR' | 'V' | '×10 V' | 'código';
 export type FuncaoBorne =
-  | 'alimentacao' | 'sensor_s1' | 'sensor_s2' | 'sensor_s3' | 'rele_compressor' | 'rele_degelo' | 'rele_ventilador' | 'rele_alarme' | 'rele_aux' | 'rele_aux3' | 'rele_aux4' | 'rele_luz' | 'rele_termostato' | 'rele_umidade' | 'rele_bomba' | 'entrada' | 'serial' | 'comum';
+  | 'alimentacao' | 'sensor_s1' | 'sensor_s2' | 'sensor_s3' | 'sensor_p1' | 'valvula' | 'rele_compressor' | 'rele_degelo' | 'rele_ventilador' | 'rele_alarme' | 'rele_aux' | 'rele_aux3' | 'rele_aux4' | 'rele_luz' | 'rele_termostato' | 'rele_umidade' | 'rele_bomba' | 'entrada' | 'serial' | 'comum';
 export type FuncaoRele = Extract<FuncaoBorne, `rele_${string}`>;
 
 export interface OpcaoParametro { valor: number; visor?: string; rotulo: string }
@@ -26,7 +26,7 @@ export interface Borne { numero: number; funcao: FuncaoBorne; rotulo: string; de
 export interface Rele {
   funcao: FuncaoRele;
   bornes: number[];
-  correnteMax_A: number;
+  correnteMax_A?: number;
   tensaoMax_V: number;
   potenciaMax?: string;
   contato?: 'NA' | 'NF' | 'reversível';
@@ -52,6 +52,7 @@ export const CATEGORIAS: readonly { id: Categoria; nome: string }[] = [
   { id: 'compressor', nome: 'Proteção/Compressor' },
   { id: 'alarme', nome: 'Alarme' },
   { id: 'umidade', nome: 'Umidade' },
+  { id: 'valvula', nome: 'Válvula e superaquecimento' },
   { id: 'calibracao', nome: 'Calibração' },
   { id: 'sistema', nome: 'Sistema' },
 ];
@@ -64,6 +65,8 @@ export const FUNCOES_BORNE: Record<FuncaoBorne, string> = {
   sensor_s1: 'Sensor S1',
   sensor_s2: 'Sensor S2',
   sensor_s3: 'Sensor S3',
+  sensor_p1: 'Transdutor de pressão P1',
+  valvula: 'Válvula de expansão (VEE)',
   rele_compressor: 'Relé compressor',
   rele_degelo: 'Relé degelo',
   rele_ventilador: 'Relé ventilador',
