@@ -16,7 +16,7 @@ export interface Novidade {
 export const NOVIDADES: readonly Novidade[] = [
   {
     id: '2026-12-08 09:00',
-    versao: '0.1.72',
+    versao: '0.1.84',
     titulo: 'Parâmetros e ligação de controladores',
     itens: [
       'Nova ficha Consulta › Controladores: escolha a marca e o modelo (Full Gauge TC-900E Power e MT-512E 2HP, Coel TLZ11) e veja cada função com código em destaque, descrição, faixa de ajuste, unidade, padrão de fábrica e categoria.',
@@ -24,6 +24,18 @@ export const NOVIDADES: readonly Novidade[] = [
       'Aba Ligação elétrica: régua de bornes colorida por função, tabela de ligação, corrente máxima de cada relé e os avisos de segurança (quando usar contatora).',
       'Os valores ainda estão marcados "a conferir com o manual": a numeração das funções muda entre versões do mesmo modelo. Confira a etiqueta do controlador antes de ajustar ou ligar.',
       'Funciona sem internet.',
+    ],
+  },
+  {
+    id: '2026-12-08 00:00',
+    versao: '0.1.83',
+    titulo: 'Leituras no relógio (Galaxy Watch)',
+    itens: [
+      'Nova tela Aparelhos › Relógio: mostra o relógio pareado, se as leituras estão indo para ele e a versão do app do relógio.',
+      'Com o manifold ou o vacuômetro ligados, o celular manda ao relógio a cada segundo as pressões, as pinças, a saturação, o SA, o SR e o vácuo.',
+      'Botão "Atualizar relógio": o celular baixa a versão nova do app do relógio e manda pelo Bluetooth; no relógio é só tocar em Atualizar.',
+      'Depuração sem fio: pareie uma vez com o código do relógio e o celular instala ou atualiza o app do relógio pelo Wi-Fi, sem PC e sem tocar no relógio (serve para a primeira instalação).',
+      'Precisa do APK novo do celular (a ligação com o relógio é uma parte nativa).',
     ],
   },
   {
