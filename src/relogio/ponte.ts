@@ -21,12 +21,17 @@ export interface EstadoRelogio {
   erro?: string;
 }
 
-export interface Andamento { etapa: 'baixando' | 'enviando' | 'enviado' | 'erro'; fracao: number; mensagem: string }
+export interface Andamento { etapa: 'baixando' | 'enviando' | 'conectando' | 'instalando' | 'enviado' | 'erro'; fracao: number; mensagem: string }
 
 interface PonteRelogio {
   estado(): Promise<EstadoRelogio>;
   enviarLeituras(o: { json: string }): Promise<{ enviados: number }>;
   atualizar(o: { url: string }): Promise<{ relogios: number }>;
+  /** Depuração sem fio: pareia com o código de "Parear novo dispositivo" do relógio. */
+  parear(o: { host: string; porta: number; codigo: string }): Promise<void>;
+  /** Depuração sem fio: instala ou atualiza o app no relógio sem tocar nele. host/porta só se não achar sozinho. */
+  instalarPorWifi(o: { url: string; host?: string; porta?: number }): Promise<void>;
+  desconectarWifi(): Promise<void>;
   addListener(evento: 'andamento', f: (a: Andamento) => void): Promise<PluginListenerHandle>;
 }
 
@@ -88,3 +93,16 @@ export function iniciarPonteRelogio(lerCfg: () => { fluido: string; altitude: nu
     setInterval(() => { void passo(); }, 1000);
   })();
 }
+
+/** Lê "192.168.0.10:37123" (com ou sem espaços). */
+export function lerEndereco(texto: string): { host: string; porta: number } | null {
+  const m = /^\s*(\d{1,3}(?:\.\d{1,3}){3}|\[[0-9a-f:]+\])\s*:\s*(\d{2,5})\s*$/i.exec(texto);
+  if (!m) return null;
+  const porta = Number(m[2]);
+  if (porta < 1 || porta > 65535) return null;
+  if (!m[1].startsWith('[') && m[1].split('.').some((n) => Number(n) > 255)) return null;
+  return { host: m[1].replace(/^\[|\]$/g, ''), porta };
+}
+
+/** Código de pareamento do relógio: 6 dígitos. */
+export const codigoValido = (c: string) => /^\d{6}$/.test(c.trim());

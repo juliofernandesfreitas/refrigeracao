@@ -387,3 +387,5 @@ details.captura summary { cursor: pointer; min-height: var(--toque); display: fl
 .relogio-barra { display: block; height: 6px; border-radius: 3px; background: var(--cor-divisoria); overflow: hidden; }
 .relogio-barra i { display: block; height: 100%; background: var(--cor-baixa); transition: width .3s; }
 .relogio-teste { display: flex; align-items: center; gap: 8px; margin-top: var(--e3); font-size: var(--fs-rotulo); }
+.relogio-passos { margin: var(--e3) 0; padding-left: 1.3em; font-size: var(--fs-rotulo); line-height: 1.45; }
+.relogio-passos li + li { margin-top: 6px; }

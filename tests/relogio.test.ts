@@ -74,3 +74,22 @@ describe('versão nova do relógio no GitHub', () => {
     expect(escolherVersao({ message: 'rate limit' }, true)).toBeNull();
   });
 });
+
+import { codigoValido, lerEndereco } from '../src/relogio/ponte';
+
+describe('depuração sem fio: endereço e código do relógio', () => {
+  it('lê IP:porta como o relógio mostra', () => {
+    expect(lerEndereco('192.168.0.15:37123')).toEqual({ host: '192.168.0.15', porta: 37123 });
+    expect(lerEndereco(' 10.0.0.2 : 5555 ')).toEqual({ host: '10.0.0.2', porta: 5555 });
+    expect(lerEndereco('192.168.0.300:5555')).toBeNull();
+    expect(lerEndereco('192.168.0.15')).toBeNull();
+    expect(lerEndereco('relogio:5555')).toBeNull();
+  });
+
+  it('código de 6 números', () => {
+    expect(codigoValido('482913')).toBe(true);
+    expect(codigoValido(' 482913 ')).toBe(true);
+    expect(codigoValido('48291')).toBe(false);
+    expect(codigoValido('48a913')).toBe(false);
+  });
+});
