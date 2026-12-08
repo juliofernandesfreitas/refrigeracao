@@ -1,0 +1,65 @@
+{
+  "$schema": "../controlador.schema.json",
+  "id": "coel_tlz11",
+  "marca": "Coel",
+  "modelo": "TLZ11",
+  "resumo": "Controlador de refrigeração com saída de compressor e segunda saída para degelo, duas entradas de sonda (ambiente e evaporador).",
+  "alimentacao": "100 a 240 Vac (versão H) ou 12 Vac/dc, conforme o código do modelo na etiqueta",
+  "sensores": ["Pr1: ambiente (controle)", "Pr2: evaporador (fim de degelo), opcional"],
+  "acesso": "Segure P por cerca de 5 s para entrar nos parâmetros. Os grupos aparecem pela letra antes do ponto (S., i., r., P., d., A.). Use ▲ e ▼ para mudar o valor e P para gravar.",
+  "conferencia": {
+    "status": "a_conferir",
+    "fonte": "Tabela de referência de campo da família TLZ (projeto Tecnologic, distribuída pela Coel). O manual oficial não pôde ser aberto na montagem desta ficha.",
+    "observacao": "O código completo (ex.: TLZ11-HRR) diz a alimentação e as saídas. Confira no manual do código exato."
+  },
+  "parametros": [
+    { "codigo": "SP", "nome": "Setpoint", "descricao": "Temperatura de controle. O compressor desliga ao chegar no setpoint e religa quando sobe o diferencial (r.d).", "categoria": "temperatura", "unidade": "°C", "min": -50, "max": 99.9, "padrao": 0, "passo": 0.1 },
+    { "codigo": "S.LS", "nome": "Setpoint mínimo permitido", "descricao": "Trava inferior do setpoint.", "categoria": "temperatura", "unidade": "°C", "min": -50, "max": 99.9, "padrao": -50, "passo": 0.1 },
+    { "codigo": "S.HS", "nome": "Setpoint máximo permitido", "descricao": "Trava superior do setpoint.", "categoria": "temperatura", "unidade": "°C", "min": -50, "max": 99.9, "padrao": 99.9, "passo": 0.1 },
+    { "codigo": "i.SE", "nome": "Tipo de sonda", "descricao": "Tipo do sensor ligado. Sonda do tipo errado dá leitura deslocada em vários graus.", "categoria": "calibracao", "unidade": "código", "min": 0, "max": 1, "padrao": 1, "opcoes": [ { "valor": 0, "visor": "Pt", "rotulo": "PTC" }, { "valor": 1, "visor": "nt", "rotulo": "NTC" } ] },
+    { "codigo": "i.C1", "nome": "Calibração da sonda Pr1", "descricao": "Corrige a leitura da sonda ambiente (offset) contra um termômetro de referência.", "categoria": "calibracao", "unidade": "°C", "min": -30, "max": 30, "padrao": 0, "passo": 0.1 },
+    { "codigo": "i.P2", "nome": "Uso da sonda Pr2", "descricao": "Diz se a segunda sonda está instalada no evaporador para terminar o degelo por temperatura.", "categoria": "calibracao", "unidade": "código", "min": 0, "max": 1, "padrao": 1, "opcoes": [ { "valor": 0, "visor": "0", "rotulo": "Não usada" }, { "valor": 1, "visor": "dE", "rotulo": "Sonda de degelo (evaporador)" } ] },
+    { "codigo": "i.C2", "nome": "Calibração da sonda Pr2", "descricao": "Corrige a leitura da sonda do evaporador (offset).", "categoria": "calibracao", "unidade": "°C", "min": -30, "max": 30, "padrao": 0, "passo": 0.1 },
+    { "codigo": "r.d", "nome": "Diferencial (histerese)", "descricao": "Quantos graus a temperatura sobe acima do setpoint antes de o compressor religar.", "categoria": "temperatura", "unidade": "°C", "min": 0, "max": 30, "padrao": 2, "passo": 0.1 },
+    { "codigo": "r.HC", "nome": "Modo de operação", "descricao": "Refrigeração (liga acima do setpoint) ou aquecimento (liga abaixo).", "categoria": "sistema", "unidade": "código", "min": 0, "max": 1, "padrao": 0, "opcoes": [ { "valor": 0, "visor": "C", "rotulo": "Refrigeração" }, { "valor": 1, "visor": "H", "rotulo": "Aquecimento" } ] },
+    { "codigo": "P.P1", "nome": "Retardo na ligação do compressor", "descricao": "Espera antes de ligar o compressor quando a temperatura pede frio.", "categoria": "compressor", "unidade": "min", "min": 0, "max": 99, "padrao": 0 },
+    { "codigo": "P.P2", "nome": "Tempo mínimo de compressor desligado", "descricao": "Proteção do compressor: espera mínima entre desligar e religar, para equalizar as pressões.", "categoria": "compressor", "unidade": "min", "min": 0, "max": 99, "padrao": 3 },
+    { "codigo": "P.P3", "nome": "Tempo mínimo entre partidas", "descricao": "Intervalo mínimo entre duas partidas seguidas do compressor.", "categoria": "compressor", "unidade": "min", "min": 0, "max": 99, "padrao": 0 },
+    { "codigo": "P.od", "nome": "Retardo das saídas ao energizar", "descricao": "Tempo que as saídas esperam depois que o controlador é ligado (evita partidas simultâneas na volta da energia).", "categoria": "compressor", "unidade": "min", "min": 0, "max": 99, "padrao": 0 },
+    { "codigo": "d.dt", "nome": "Tipo de degelo", "descricao": "Resistência elétrica, gás quente (inversão) ou só parada do compressor.", "categoria": "degelo", "unidade": "código", "min": 0, "max": 2, "padrao": 0, "opcoes": [ { "valor": 0, "visor": "EL", "rotulo": "Resistência elétrica" }, { "valor": 1, "visor": "in", "rotulo": "Gás quente (inversão)" }, { "valor": 2, "visor": "no", "rotulo": "Parada do compressor" } ] },
+    { "codigo": "d.di", "nome": "Intervalo entre degelos", "descricao": "Tempo entre o início de um degelo e o do próximo. Zero desliga os degelos automáticos.", "categoria": "degelo", "unidade": "h", "min": 0, "max": 99, "padrao": 6 },
+    { "codigo": "d.Sd", "nome": "Retardo do primeiro degelo", "descricao": "Tempo, depois de energizar, até o primeiro degelo.", "categoria": "degelo", "unidade": "h", "min": 0, "max": 99, "padrao": 6 },
+    { "codigo": "d.dE", "nome": "Duração máxima do degelo", "descricao": "Tempo limite do degelo, mesmo se o evaporador não chegar à temperatura de fim (d.tE).", "categoria": "degelo", "unidade": "min", "min": 1, "max": 99, "padrao": 20 },
+    { "codigo": "d.tE", "nome": "Temperatura de fim de degelo (Pr2)", "descricao": "Com a sonda Pr2 no evaporador, o degelo termina quando ela chega a esta temperatura.", "categoria": "degelo", "unidade": "°C", "min": -50, "max": 99.9, "padrao": 8, "passo": 0.1 },
+    { "codigo": "d.dL", "nome": "Visor durante o degelo", "descricao": "O que aparece no visor durante o degelo.", "categoria": "degelo", "unidade": "código", "min": 0, "max": 2, "padrao": 2, "opcoes": [ { "valor": 0, "visor": "oF", "rotulo": "Temperatura real" }, { "valor": 1, "visor": "on", "rotulo": "Sinal de degelo" }, { "valor": 2, "visor": "Lb", "rotulo": "Última temperatura antes do degelo" } ] },
+    { "codigo": "A.LA", "nome": "Alarme de temperatura baixa", "descricao": "Abaixo deste valor o controlador sinaliza alarme de baixa.", "categoria": "alarme", "unidade": "°C", "min": -50, "max": 99.9, "padrao": -50, "passo": 0.1 },
+    { "codigo": "A.HA", "nome": "Alarme de temperatura alta", "descricao": "Acima deste valor o controlador sinaliza alarme de alta.", "categoria": "alarme", "unidade": "°C", "min": -50, "max": 99.9, "padrao": 99.9, "passo": 0.1 },
+    { "codigo": "A.Ad", "nome": "Diferencial do alarme", "descricao": "Quanto a temperatura precisa voltar para dentro da faixa para o alarme sair.", "categoria": "alarme", "unidade": "°C", "min": 0, "max": 30, "padrao": 1, "passo": 0.1 },
+    { "codigo": "A.PA", "nome": "Retardo do alarme ao energizar", "descricao": "Tempo sem alarme depois de ligar o controlador, enquanto o ambiente ainda está baixando a temperatura.", "categoria": "alarme", "unidade": "min", "min": 0, "max": 99, "padrao": 60 },
+    { "codigo": "A.dA", "nome": "Retardo do alarme após o degelo", "descricao": "Tempo sem alarme depois do degelo, enquanto o ambiente recupera a temperatura.", "categoria": "alarme", "unidade": "min", "min": 0, "max": 99, "padrao": 30 }
+  ],
+  "ligacao": {
+    "bornes": [
+      { "numero": 1, "funcao": "comum", "rotulo": "Comum OUT1" },
+      { "numero": 2, "funcao": "rele_compressor", "rotulo": "OUT1 compressor (NA)" },
+      { "numero": 3, "funcao": "comum", "rotulo": "Comum OUT2" },
+      { "numero": 4, "funcao": "rele_degelo", "rotulo": "OUT2 degelo (NA)" },
+      { "numero": 6, "funcao": "alimentacao", "rotulo": "Alimentação", "detalhe": "Conforme o código do modelo (H = 100 a 240 Vac)" },
+      { "numero": 7, "funcao": "alimentacao", "rotulo": "Alimentação" },
+      { "numero": 9, "funcao": "sensor_s1", "rotulo": "Sonda Pr1 (ambiente)" },
+      { "numero": 10, "funcao": "comum", "rotulo": "Comum das sondas" },
+      { "numero": 11, "funcao": "sensor_s2", "rotulo": "Sonda Pr2 (evaporador)" }
+    ],
+    "reles": [
+      { "funcao": "rele_compressor", "bornes": [1, 2], "correnteMax_A": 16, "tensaoMax_V": 250, "potenciaMax": "1 HP", "contato": "NA" },
+      { "funcao": "rele_degelo", "bornes": [3, 4], "correnteMax_A": 5, "tensaoMax_V": 250, "contato": "NA" }
+    ],
+    "avisos": [
+      "Confira os números dos bornes no desenho da etiqueta do próprio controlador antes de ligar: eles mudam com o código do modelo.",
+      "OUT1 é de 16 A em carga resistiva; para motor, conte bem menos. Compressor acima de 1 HP: use contatora, com a bobina ligada na OUT1.",
+      "A OUT2 é fraca para resistência de degelo: ligue a resistência por contatora, com a bobina na OUT2.",
+      "Confira a tensão de alimentação no código do modelo antes de energizar.",
+      "Passe o cabo das sondas longe dos cabos de força para não dar leitura errada."
+    ]
+  }
+}

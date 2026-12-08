@@ -1,0 +1,87 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "refrigeracao/controlador.schema.json",
+  "title": "Ficha de um controlador digital de refrigeração (um arquivo por modelo)",
+  "description": "Um arquivo por modelo em assets/controladores/<marca>/<modelo>.json. Checagens que o schema não faz (códigos e bornes únicos, mínimo ≤ padrão ≤ máximo, opção padrão existente, relé ligado a um borne) ficam em src/core/controladores/catalogo.ts.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["id", "marca", "modelo", "resumo", "alimentacao", "acesso", "conferencia", "parametros", "ligacao"],
+  "properties": {
+    "$schema": { "type": "string" },
+    "id": { "$ref": "#/$defs/id" },
+    "marca": { "type": "string", "minLength": 2 },
+    "modelo": { "type": "string", "minLength": 2 },
+    "resumo": { "type": "string", "minLength": 10, "description": "Para que serve, em uma frase." },
+    "alimentacao": { "type": "string", "minLength": 3 },
+    "sensores": { "type": "array", "items": { "type": "string", "minLength": 2 } },
+    "acesso": { "type": "string", "minLength": 10, "description": "Como entrar nos parâmetros (teclas e código de acesso)." },
+    "conferencia": {
+      "type": "object", "additionalProperties": false, "required": ["status", "fonte"],
+      "properties": {
+        "status": { "enum": ["conferido", "a_conferir"] },
+        "fonte": { "type": "string", "minLength": 3 },
+        "versaoManual": { "type": "string" },
+        "observacao": { "type": "string" }
+      },
+      "if": { "properties": { "status": { "const": "conferido" } } },
+      "then": { "required": ["versaoManual"] }
+    },
+    "parametros": { "type": "array", "minItems": 3, "items": { "$ref": "#/$defs/parametro" } },
+    "ligacao": {
+      "type": "object", "additionalProperties": false, "required": ["bornes", "reles", "avisos"],
+      "properties": {
+        "bornes": { "type": "array", "minItems": 3, "items": { "$ref": "#/$defs/borne" } },
+        "reles": { "type": "array", "minItems": 1, "items": { "$ref": "#/$defs/rele" } },
+        "avisos": { "type": "array", "minItems": 1, "items": { "type": "string", "minLength": 10 } }
+      }
+    }
+  },
+  "$defs": {
+    "id": { "type": "string", "pattern": "^[a-z0-9]+(_[a-z0-9]+)*$" },
+    "categoria": { "enum": ["temperatura", "degelo", "ventilador", "compressor", "alarme", "calibracao", "sistema"] },
+    "unidade": { "enum": ["°C", "min", "s", "h", "código"] },
+    "parametro": {
+      "type": "object", "additionalProperties": false,
+      "required": ["codigo", "nome", "descricao", "categoria", "unidade", "min", "max", "padrao"],
+      "properties": {
+        "codigo": { "type": "string", "pattern": "^[A-Za-z][A-Za-z0-9.]{0,5}$" },
+        "nome": { "type": "string", "minLength": 3 },
+        "descricao": { "type": "string", "minLength": 10 },
+        "categoria": { "$ref": "#/$defs/categoria" },
+        "unidade": { "$ref": "#/$defs/unidade" },
+        "min": { "type": "number" },
+        "max": { "type": "number" },
+        "padrao": { "type": "number" },
+        "passo": { "type": "number", "exclusiveMinimum": 0 },
+        "opcoes": {
+          "description": "Para parâmetros de escolha: valor gravado no controlador e o que ele significa.",
+          "type": "array", "minItems": 2,
+          "items": {
+            "type": "object", "additionalProperties": false, "required": ["valor", "rotulo"],
+            "properties": { "valor": { "type": "number" }, "visor": { "type": "string" }, "rotulo": { "type": "string", "minLength": 2 } }
+          }
+        }
+      }
+    },
+    "borne": {
+      "type": "object", "additionalProperties": false, "required": ["numero", "funcao", "rotulo"],
+      "properties": {
+        "numero": { "type": "integer", "minimum": 1, "maximum": 40 },
+        "funcao": { "enum": ["alimentacao", "sensor_s1", "sensor_s2", "rele_compressor", "rele_degelo", "rele_ventilador", "rele_alarme", "comum"] },
+        "rotulo": { "type": "string", "minLength": 2 },
+        "detalhe": { "type": "string" }
+      }
+    },
+    "rele": {
+      "type": "object", "additionalProperties": false, "required": ["funcao", "bornes", "correnteMax_A", "tensaoMax_V"],
+      "properties": {
+        "funcao": { "enum": ["rele_compressor", "rele_degelo", "rele_ventilador", "rele_alarme"] },
+        "bornes": { "type": "array", "minItems": 2, "items": { "type": "integer" } },
+        "correnteMax_A": { "type": "number", "exclusiveMinimum": 0, "maximum": 40 },
+        "tensaoMax_V": { "type": "number", "exclusiveMinimum": 0, "maximum": 400 },
+        "potenciaMax": { "type": "string", "description": "Ex.: 1 HP, 2 HP (carga de motor direto no relé)." },
+        "contato": { "enum": ["NA", "NF", "reversível"] }
+      }
+    }
+  }
+}
