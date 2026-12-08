@@ -93,7 +93,28 @@ describe('checagens que o schema não faz', () => {
 describe('navegação por marca e modelo', () => {
   it('marcas em ordem e modelos de cada marca', () => {
     expect(marcas()).toEqual(['Coel', 'Full Gauge']);
-    expect(modelosDaMarca('Full Gauge').map((c) => c.modelo)).toEqual(['MT-512E 2HP', 'TC-900E Power']);
+    expect(modelosDaMarca('Full Gauge').map((c) => c.modelo)).toEqual([
+      'MT-512E 2HP', 'MT-512E Faston', 'MT-512E Log', 'MT-512G', 'TC-900E 2HP', 'TC-900E Log', 'TC-900E Power', 'TC-900EL Power',
+    ]);
+  });
+
+  it('variantes sem manual próprio: mesmas funções do modelo-base, marcadas a conferir', () => {
+    const familias: [string, string[]][] = [
+      ['fullgauge_tc900e_power', ['fullgauge_tc900e_log', 'fullgauge_tc900e_2hp', 'fullgauge_tc900el_power']],
+      ['fullgauge_mt512e_2hp', ['fullgauge_mt512e_log', 'fullgauge_mt512e_faston', 'fullgauge_mt512g']],
+    ];
+    for (const [base, variantes] of familias) {
+      const b = acharControlador(base)!;
+      for (const id of variantes) {
+        const v = acharControlador(id)!;
+        expect(v, id).toBeDefined();
+        expect(v.parametros, id).toEqual(b.parametros);
+        expect(v.conferencia.status, id).toBe('a_conferir');
+        expect(v.conferencia.observacao, id).toMatch(/sem o manual próprio/);
+      }
+    }
+    expect(acharControlador('fullgauge_tc900e_2hp')!.ligacao.reles[0].potenciaMax).toBe('2 HP');
+    expect(acharControlador('fullgauge_tc900el_power')!.alimentacao).toMatch(/12 ou 24 V/);
   });
   it('todas as categorias usadas existem', () => {
     const ids = CATEGORIAS.map((c) => c.id);

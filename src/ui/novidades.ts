@@ -15,6 +15,15 @@ export interface Novidade {
 
 export const NOVIDADES: readonly Novidade[] = [
   {
+    id: '2026-12-08 14:00',
+    versao: '0.1.94',
+    titulo: 'Mais modelos Full Gauge em Controladores',
+    itens: [
+      'Entraram as variantes das famílias TC-900E (TC-900E Log, TC-900E 2HP e TC-900EL Power) e MT-512E (MT-512E Log, MT-512E Faston e MT-512G), também no Gerador de parâmetros.',
+      'Essas variantes ainda não foram conferidas com o manual de cada uma: as funções e a ligação são as do modelo-base da família (TC-900E Power ou MT-512E 2HP). Funções a mais das versões Log (relógio, registro, Sitrad) ficaram de fora. Confira no manual do aparelho antes de programar.',
+    ],
+  },
+  {
     id: '2026-12-08 12:00',
     versao: '0.1.93',
     titulo: 'Gerador de parâmetros do controlador',
