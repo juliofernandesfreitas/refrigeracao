@@ -283,3 +283,32 @@ describe('SimulatorScreen', () => {
     for (const id of CENARIOS) expect(NOME_CURTO_CENARIO[id].length).toBeLessThan(20);
   });
 });
+
+describe('orifício da VET no simulador do Diagnóstico', () => {
+  const l: Leituras = { fluido: 'R404A', unidade: 'bar', altitude: 0, compressor: 'alternativo_scroll', pBaixa: 3.3, pAlta: 17.2, tSuccao: -9, tLiquido: 36 };
+
+  it('usa o orifício e a equalização escolhidos (padrão 02 externa)', () => {
+    const padrao = circuitoDoDiagnostico(perfil('camara_resfriados'), l, 'alternativo_scroll').estado;
+    expect(padrao.expansao).toEqual(vet('02', EqualizationType.EXTERNAL));
+    const escolhido = circuitoDoDiagnostico(perfil('camara_resfriados'), l, 'alternativo_scroll', { orificio: '04', equalizacao: EqualizationType.INTERNAL }).estado;
+    expect(escolhido.expansao).toEqual(vet('04', EqualizationType.INTERNAL));
+  });
+
+  it('perfil sem VET ignora a escolha', () => {
+    const r = circuitoDoDiagnostico(perfil('ac_capilar'), l, 'alternativo_scroll', { orificio: '04', equalizacao: EqualizationType.INTERNAL }).estado;
+    expect(r.expansao.tipo).toBe('capilar');
+  });
+
+  it('escolher no Diagnóstico não muda a montagem do laboratório', () => {
+    const s0 = estadoInicialSimulador();
+    const s1 = reduzirSimulador(s0, { tipo: 'vetDiagnostico', orificio: '05' });
+    expect(s1.vetDiagnostico.orificio).toBe('05');
+    expect(s1.orificioVet).toBe(s0.orificioVet);
+    expect(s1.expansao).toBe(s0.expansao);
+    expect(s1.presetId).toBe(s0.presetId);
+    // Guardado no celular: volta igual ao reabrir.
+    const s2 = reduzirSimulador(restaurarSimulador(guardarSimulador(s1)), { tipo: 'vetDiagnostico', equalizacao: EqualizationType.INTERNAL });
+    expect(s2.vetDiagnostico).toEqual({ orificio: '05', equalizacao: EqualizationType.INTERNAL });
+    expect(restaurarSimulador(null).vetDiagnostico).toEqual({ orificio: '02', equalizacao: EqualizationType.EXTERNAL });
+  });
+});

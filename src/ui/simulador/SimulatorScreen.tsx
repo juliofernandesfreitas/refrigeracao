@@ -145,11 +145,12 @@ interface DiagnosticoProps {
 export function SimuladorDiagnostico({ perfil, leituras, cfg }: DiagnosticoProps) {
   const [vm, despachar] = useSimulatorViewModel();
   const chave = JSON.stringify(leituras);
-  const { estado, acessorios } = useMemo(() => circuitoDoDiagnostico(perfil, leituras, cfg.compressor),
-    [perfil.id, perfil.expansao, perfil.comReservatorio, chave, cfg.compressor]);
+  const { estado, acessorios } = useMemo(() => circuitoDoDiagnostico(perfil, leituras, cfg.compressor, vm.vetDiagnostico),
+    [perfil.id, perfil.expansao, perfil.comReservatorio, chave, cfg.compressor, vm.vetDiagnostico]);
   return (
     <section class="cartao simulador-cartao" aria-label="Simulador do circuito">
       <h2 class="cartao-titulo">Simulador do circuito</h2>
+      {perfil.expansao === 'vet' && <EscolhaVetDiagnostico vm={vm} despachar={despachar} />}
       <PainelSimulador estado={estado} acessorios={acessorios} vm={vm} despachar={despachar} cfg={cfg} modo="diagnostico" />
     </section>
   );
@@ -183,6 +184,18 @@ function Chips<T extends string>({ rotulo, opcoes, valor, aoEscolher, nomes, rol
           </button>
         ))}
       </div>
+    </div>
+  );
+}
+
+/** Diagnóstico com VET: escolher o orifício e a equalização da válvula do equipamento (fica guardado). */
+export function EscolhaVetDiagnostico({ vm, despachar }: { vm: EstadoSimulador; despachar: (a: AcaoSimulador) => void }) {
+  return (
+    <div class="simulador-vet-diagnostico">
+      <Chips rotulo="Orifício da VET" opcoes={ORIFICIOS_VET} valor={vm.vetDiagnostico.orificio} rolagem
+        aoEscolher={(orificio) => despachar({ tipo: 'vetDiagnostico', orificio })} />
+      <Chips rotulo="Equalização da VET" opcoes={[EqualizationType.INTERNAL, EqualizationType.EXTERNAL] as const} valor={vm.vetDiagnostico.equalizacao}
+        nomes={{ INTERNAL: 'Interna', EXTERNAL: 'Externa' }} aoEscolher={(equalizacao) => despachar({ tipo: 'vetDiagnostico', equalizacao })} />
     </div>
   );
 }
