@@ -37,8 +37,8 @@ export function validarControlador(c: Controlador): string[] {
   if (c.ligacao.bornes.length < 3) erros.push(onde('poucos bornes'));
   const temFuncao = (f: string) => c.ligacao.bornes.some((b) => b.funcao === f);
   if (c.ligacao.bornes.filter((b) => b.funcao === 'alimentacao').length < 2) erros.push(onde('alimentação precisa de dois bornes'));
-  if (!temFuncao('sensor_s1')) erros.push(onde('falta o borne do sensor S1'));
-  if (!temFuncao('rele_compressor')) erros.push(onde('falta o borne do relé do compressor'));
+  if (!c.ligacao.bornes.some((b) => b.funcao.startsWith('sensor_'))) erros.push(onde('falta o borne do sensor'));
+  if (!c.ligacao.bornes.some((b) => b.funcao.startsWith('rele_'))) erros.push(onde('falta o borne de um relé de saída'));
   for (const r of c.ligacao.reles) {
     if (r.bornes.length < 2) erros.push(onde(`relé ${r.funcao} precisa de dois bornes`));
     for (const n of r.bornes) if (!numeros.includes(n)) erros.push(onde(`relé ${r.funcao} usa o borne ${n}, que não existe`));

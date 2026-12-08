@@ -194,7 +194,7 @@ function Parametros({ c, texto, setTexto, todos, marcarTodos, setTodos, categori
 }
 
 /** Cor de identificação de cada função no desenho (a fiação de verdade segue a NBR 5410). */
-const ORDEM_FUNCOES: FuncaoBorne[] = ['alimentacao', 'sensor_s1', 'sensor_s2', 'comum', 'rele_compressor', 'rele_degelo', 'rele_ventilador', 'rele_alarme', 'rele_aux', 'rele_aux3', 'rele_aux4', 'rele_luz', 'entrada', 'serial'];
+const ORDEM_FUNCOES: FuncaoBorne[] = ['alimentacao', 'sensor_s1', 'sensor_s2', 'comum', 'rele_compressor', 'rele_degelo', 'rele_ventilador', 'rele_alarme', 'rele_aux', 'rele_aux3', 'rele_aux4', 'rele_luz', 'rele_termostato', 'rele_umidade', 'rele_bomba', 'entrada', 'serial'];
 
 function Ligacao({ c }: { c: Controlador }) {
   const bornes = [...c.ligacao.bornes].sort((a, b) => a.numero - b.numero);

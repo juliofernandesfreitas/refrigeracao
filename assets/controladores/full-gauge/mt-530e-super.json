@@ -1,0 +1,900 @@
+{
+  "$schema": "../controlador.schema.json",
+  "id": "fullgauge_mt530e_super",
+  "marca": "Full Gauge",
+  "modelo": "MT-530E Super",
+  "resumo": "Controlador e indicador de temperatura e umidade, com três saídas (termostato, umidostato e uma auxiliar) e comunicação serial com o Sitrad. Para umidificador, desumidificador, adega climatizada e estufa de secagem.",
+  "alimentacao": "MT-530E Super: 115 ou 230 Vac ±10%, 50/60 Hz. MT-530EL Super: 12 ou 24 Vac/dc.",
+  "sensores": [
+    "Sonda única de temperatura e umidade (4 fios, terminais 1 a 4), umidade de 10 a 85 %UR sem condensação"
+  ],
+  "acesso": "Aperte os botões superior e inferior juntos por 2 s até aparecer [Func] (ou pelo menu facilitado). Aparece F01: aperte SET, use as setas para digitar o código 123 e confirme com SET. Depois escolha a função com as setas e aperte SET para ver e mudar o valor. Para sair, segure SET até aparecer [----]. Setpoints: segure o botão superior ou inferior por 2 s (SP1, SP2 e, se houver, SP3).",
+  "conferencia": {
+    "status": "conferido",
+    "fonte": "Manual oficial Full Gauge MT-530E Super (inglês), tabela de parâmetros e esquema de ligação.",
+    "versaoManual": "MT-530E Super Ver.06 (MT530ES06-05T-19461)",
+    "observacao": "Faixas e padrões em °C. O manual dá os valores em °F à parte; a função F01 (unidade °C/°F, código 231) não está na lista. Os setpoints não têm padrão de fábrica no manual."
+  },
+  "parametros": [
+    {
+      "codigo": "SP1",
+      "nome": "Setpoint do termostato (saída THERM)",
+      "descricao": "Temperatura de controle da saída THERM. Aperte e segure o botão superior ou inferior por 2 s. O manual não traz setpoint de fábrica: o valor mostrado é só o mínimo permitido (F04).",
+      "categoria": "temperatura",
+      "unidade": "°C",
+      "min": -10,
+      "max": 70,
+      "padrao": -10,
+      "passo": 0.1
+    },
+    {
+      "codigo": "SP2",
+      "nome": "Setpoint do umidostato (saída HUMID)",
+      "descricao": "Umidade de controle da saída HUMID. O manual não traz setpoint de fábrica: o valor mostrado é o mínimo permitido (F09).",
+      "categoria": "umidade",
+      "unidade": "%UR",
+      "min": 0,
+      "max": 100,
+      "padrao": 0,
+      "passo": 0.1
+    },
+    {
+      "codigo": "SP3",
+      "nome": "Setpoint da saída AUX",
+      "descricao": "Só aparece quando o modo da saída AUX (F15) pede setpoint. Em °C nos modos de temperatura e em %UR nos modos de umidade. O manual não traz setpoint de fábrica.",
+      "categoria": "temperatura",
+      "unidade": "°C",
+      "min": -10,
+      "max": 100,
+      "padrao": -10,
+      "passo": 0.1
+    },
+    {
+      "codigo": "F02",
+      "nome": "Atraso na energização do instrumento",
+      "descricao": "Ao ligar, o controle fica desativado por este tempo e o aparelho só indica temperatura e umidade. Evita picos de demanda quando há vários aparelhos na mesma linha: use tempos diferentes em cada um. 0 desliga.",
+      "categoria": "compressor",
+      "unidade": "min",
+      "min": 0,
+      "max": 240,
+      "padrao": 0
+    },
+    {
+      "codigo": "F03",
+      "nome": "Modo de operação do termostato (saída THERM)",
+      "descricao": "Define se a saída THERM refrigera ou aquece.",
+      "categoria": "temperatura",
+      "unidade": "código",
+      "min": 0,
+      "max": 1,
+      "padrao": 0,
+      "opcoes": [
+        {
+          "valor": 0,
+          "visor": "0",
+          "rotulo": "Refrigeração"
+        },
+        {
+          "valor": 1,
+          "visor": "1",
+          "rotulo": "Aquecimento"
+        }
+      ]
+    },
+    {
+      "codigo": "F04",
+      "nome": "Setpoint mínimo permitido ao usuário (termostato)",
+      "descricao": "Trava inferior do setpoint de temperatura, para evitar ajuste errado.",
+      "categoria": "temperatura",
+      "unidade": "°C",
+      "min": -10,
+      "max": 70,
+      "padrao": -10,
+      "passo": 0.1
+    },
+    {
+      "codigo": "F05",
+      "nome": "Setpoint máximo permitido ao usuário (termostato)",
+      "descricao": "Trava superior do setpoint de temperatura.",
+      "categoria": "temperatura",
+      "unidade": "°C",
+      "min": -10,
+      "max": 70,
+      "padrao": 70,
+      "passo": 0.1
+    },
+    {
+      "codigo": "F06",
+      "nome": "Diferencial (histerese) do termostato",
+      "descricao": "Diferença de temperatura entre ligar e desligar a saída THERM.",
+      "categoria": "temperatura",
+      "unidade": "°C",
+      "min": 0.1,
+      "max": 20,
+      "padrao": 1.5,
+      "passo": 0.1
+    },
+    {
+      "codigo": "F07",
+      "nome": "Atraso mínimo para ligar a saída do termostato",
+      "descricao": "Tempo mínimo com a saída THERM desligada antes de poder ligar de novo (entre a última parada e a próxima partida). 0 desliga.",
+      "categoria": "compressor",
+      "unidade": "s",
+      "min": 0,
+      "max": 999,
+      "padrao": 0
+    },
+    {
+      "codigo": "F08",
+      "nome": "Modo de operação do umidostato (saída HUMID)",
+      "descricao": "Define o que a saída HUMID faz. Nos modos 2 e 3, o termostato tem prioridade sobre a umidade.",
+      "categoria": "umidade",
+      "unidade": "código",
+      "min": 0,
+      "max": 3,
+      "padrao": 1,
+      "opcoes": [
+        {
+          "valor": 0,
+          "visor": "0",
+          "rotulo": "Desumidificação"
+        },
+        {
+          "valor": 1,
+          "visor": "1",
+          "rotulo": "Umidificação"
+        },
+        {
+          "valor": 2,
+          "visor": "2",
+          "rotulo": "Desumidificação por resistência ligada ao termostato (umidade só é controlada com a saída THERM desligada)"
+        },
+        {
+          "valor": 3,
+          "visor": "3",
+          "rotulo": "Desumidificação por gás quente (ao chegar na temperatura a saída THERM continua ligada e a HUMID controla a umidade pela válvula reversora; as duas desligam ao atingir a umidade)"
+        }
+      ]
+    },
+    {
+      "codigo": "F09",
+      "nome": "Setpoint mínimo permitido ao usuário (umidostato)",
+      "descricao": "Trava inferior do setpoint de umidade.",
+      "categoria": "umidade",
+      "unidade": "%UR",
+      "min": 0,
+      "max": 100,
+      "padrao": 0,
+      "passo": 0.1
+    },
+    {
+      "codigo": "F10",
+      "nome": "Setpoint máximo permitido ao usuário (umidostato)",
+      "descricao": "Trava superior do setpoint de umidade.",
+      "categoria": "umidade",
+      "unidade": "%UR",
+      "min": 0,
+      "max": 100,
+      "padrao": 100,
+      "passo": 0.1
+    },
+    {
+      "codigo": "F11",
+      "nome": "Diferencial (histerese) do umidostato",
+      "descricao": "Diferença de umidade entre ligar e desligar a saída HUMID.",
+      "categoria": "umidade",
+      "unidade": "%UR",
+      "min": 0.1,
+      "max": 20,
+      "padrao": 5,
+      "passo": 0.1
+    },
+    {
+      "codigo": "F12",
+      "nome": "Atraso mínimo para ligar a saída do umidostato",
+      "descricao": "Tempo mínimo com a saída HUMID desligada antes de poder ligar de novo. 0 desliga.",
+      "categoria": "compressor",
+      "unidade": "s",
+      "min": 0,
+      "max": 999,
+      "padrao": 0
+    },
+    {
+      "codigo": "F13",
+      "nome": "Saída de umidade ligada (tempo ligada)",
+      "descricao": "Tempo em que a saída HUMID fica ligada em cada ciclo. F13 e F14 formam um programa cíclico, em segundos, para a água pulverizada ter tempo de virar umidade do ar. Com os dois em zero o ciclo é desligado.",
+      "categoria": "umidade",
+      "unidade": "s",
+      "min": 0,
+      "max": 999,
+      "padrao": 5
+    },
+    {
+      "codigo": "F14",
+      "nome": "Saída de umidade desligada (tempo desligada)",
+      "descricao": "Tempo em que a saída HUMID fica desligada em cada ciclo (ver F13).",
+      "categoria": "umidade",
+      "unidade": "s",
+      "min": 0,
+      "max": 999,
+      "padrao": 5
+    },
+    {
+      "codigo": "F15",
+      "nome": "Modo de operação da saída auxiliar (AUX)",
+      "descricao": "Define o que a saída AUX faz: segundo estágio de temperatura ou umidade, alarme, timer cíclico ou ventilador do evaporador. Ao mudar este modo, F16, F17, F18 e o setpoint da AUX voltam ao padrão.",
+      "categoria": "sistema",
+      "unidade": "código",
+      "min": 0,
+      "max": 11,
+      "padrao": 5,
+      "opcoes": [
+        {
+          "valor": 0,
+          "visor": "0",
+          "rotulo": "Refrigeração"
+        },
+        {
+          "valor": 1,
+          "visor": "1",
+          "rotulo": "Aquecimento"
+        },
+        {
+          "valor": 2,
+          "visor": "2",
+          "rotulo": "Desumidificação"
+        },
+        {
+          "valor": 3,
+          "visor": "3",
+          "rotulo": "Umidificação"
+        },
+        {
+          "valor": 4,
+          "visor": "4",
+          "rotulo": "Alarme dentro da faixa"
+        },
+        {
+          "valor": 5,
+          "visor": "5",
+          "rotulo": "Alarme fora da faixa"
+        },
+        {
+          "valor": 6,
+          "visor": "6",
+          "rotulo": "Timer cíclico independente"
+        },
+        {
+          "valor": 7,
+          "visor": "7",
+          "rotulo": "Timer cíclico só quando a temperatura atinge o setpoint (THERM desativada)"
+        },
+        {
+          "valor": 8,
+          "visor": "8",
+          "rotulo": "Timer cíclico só quando a umidade atinge o setpoint (HUMID desativada)"
+        },
+        {
+          "valor": 9,
+          "visor": "9",
+          "rotulo": "Timer cíclico quando a temperatura ou a umidade atingem o setpoint"
+        },
+        {
+          "valor": 10,
+          "visor": "10",
+          "rotulo": "Timer cíclico quando a temperatura e a umidade atingem o setpoint"
+        },
+        {
+          "valor": 11,
+          "visor": "11",
+          "rotulo": "Ventilador do evaporador: liga junto com a saída do termostato"
+        }
+      ]
+    },
+    {
+      "codigo": "F16",
+      "nome": "Setpoint mínimo permitido ao usuário (saída AUX)",
+      "descricao": "Trava inferior do setpoint da AUX. Depende do modo F15: em °C (mínimo −10) nos modos de temperatura e em %UR (mínimo 0) nos de umidade. O padrão é o de °C.",
+      "categoria": "temperatura",
+      "unidade": "°C",
+      "min": -10,
+      "max": 70,
+      "padrao": -10,
+      "passo": 0.1
+    },
+    {
+      "codigo": "F17",
+      "nome": "Setpoint máximo permitido ao usuário (saída AUX)",
+      "descricao": "Trava superior do setpoint da AUX. Depende de F15: 70 °C nos modos de temperatura e 100 %UR nos de umidade. O padrão é o de °C.",
+      "categoria": "temperatura",
+      "unidade": "°C",
+      "min": -10,
+      "max": 100,
+      "padrao": 70,
+      "passo": 0.1
+    },
+    {
+      "codigo": "F18",
+      "nome": "Diferencial (histerese) da saída AUX",
+      "descricao": "Diferença entre ligar e desligar a AUX. Depende de F15: padrão 1,5 °C nos modos de temperatura e 5,0 %UR nos de umidade. Mostrado em °C.",
+      "categoria": "temperatura",
+      "unidade": "°C",
+      "min": 0.1,
+      "max": 20,
+      "padrao": 1.5,
+      "passo": 0.1
+    },
+    {
+      "codigo": "F19",
+      "nome": "Atraso mínimo para ligar a saída AUX",
+      "descricao": "Tempo mínimo com a AUX desligada antes de ligar de novo. Só vale com F15 em 0, 1, 2 ou 3. 0 desliga.",
+      "categoria": "compressor",
+      "unidade": "s",
+      "min": 0,
+      "max": 999,
+      "padrao": 0
+    },
+    {
+      "codigo": "F20",
+      "nome": "Base de tempo do timer da saída AUX",
+      "descricao": "Define a unidade de tempo ligado (F21) e desligado (F22) do timer da AUX.",
+      "categoria": "sistema",
+      "unidade": "código",
+      "min": 0,
+      "max": 3,
+      "padrao": 0,
+      "opcoes": [
+        {
+          "valor": 0,
+          "visor": "0",
+          "rotulo": "F21 em segundos, F22 em segundos"
+        },
+        {
+          "valor": 1,
+          "visor": "1",
+          "rotulo": "F21 em minutos, F22 em minutos"
+        },
+        {
+          "valor": 2,
+          "visor": "2",
+          "rotulo": "F21 em segundos, F22 em minutos"
+        },
+        {
+          "valor": 3,
+          "visor": "3",
+          "rotulo": "F21 em minutos, F22 em segundos"
+        }
+      ]
+    },
+    {
+      "codigo": "F21",
+      "nome": "Saída AUX ligada (tempo ligada)",
+      "descricao": "Tempo em que a AUX fica ligada no alarme ou no timer cíclico. Unidade conforme F20 (segundos ou minutos).",
+      "categoria": "sistema",
+      "unidade": "s",
+      "min": 0,
+      "max": 999,
+      "padrao": 5
+    },
+    {
+      "codigo": "F22",
+      "nome": "Saída AUX desligada (tempo desligada)",
+      "descricao": "Tempo em que a AUX fica desligada no alarme ou no timer cíclico. Unidade conforme F20 (segundos ou minutos).",
+      "categoria": "sistema",
+      "unidade": "s",
+      "min": 0,
+      "max": 999,
+      "padrao": 5
+    },
+    {
+      "codigo": "F23",
+      "nome": "Alarme de temperatura ambiente baixa",
+      "descricao": "Temperatura abaixo da qual o alarme de temperatura baixa age.",
+      "categoria": "alarme",
+      "unidade": "°C",
+      "min": -10,
+      "max": 70,
+      "padrao": -10,
+      "passo": 0.1
+    },
+    {
+      "codigo": "F24",
+      "nome": "Alarme de temperatura ambiente alta",
+      "descricao": "Temperatura acima da qual o alarme de temperatura alta age.",
+      "categoria": "alarme",
+      "unidade": "°C",
+      "min": -10,
+      "max": 70,
+      "padrao": 70,
+      "passo": 0.1
+    },
+    {
+      "codigo": "F25",
+      "nome": "Alarme de umidade ambiente baixa",
+      "descricao": "Umidade abaixo da qual o alarme de umidade baixa age.",
+      "categoria": "alarme",
+      "unidade": "%UR",
+      "min": 0,
+      "max": 100,
+      "padrao": 0,
+      "passo": 0.1
+    },
+    {
+      "codigo": "F26",
+      "nome": "Alarme de umidade ambiente alta",
+      "descricao": "Umidade acima da qual o alarme de umidade alta age.",
+      "categoria": "alarme",
+      "unidade": "%UR",
+      "min": 0,
+      "max": 100,
+      "padrao": 100,
+      "passo": 0.1
+    },
+    {
+      "codigo": "F27",
+      "nome": "Atraso mínimo para ligar a AUX (modo alarme)",
+      "descricao": "Tempo mínimo com a AUX desligada depois que o controlador inicia. Só vale com F15 em 4 ou 5 (alarme).",
+      "categoria": "alarme",
+      "unidade": "min",
+      "min": 0,
+      "max": 999,
+      "padrao": 0
+    },
+    {
+      "codigo": "F28",
+      "nome": "Modo de operação do buzzer",
+      "descricao": "Define se o buzzer toca dentro ou fora da faixa de alarme.",
+      "categoria": "alarme",
+      "unidade": "código",
+      "min": 0,
+      "max": 1,
+      "padrao": 1,
+      "opcoes": [
+        {
+          "valor": 0,
+          "visor": "0",
+          "rotulo": "Alarme dentro da faixa"
+        },
+        {
+          "valor": 1,
+          "visor": "1",
+          "rotulo": "Alarme fora da faixa"
+        }
+      ]
+    },
+    {
+      "codigo": "F29",
+      "nome": "Ponto de acionamento do buzzer por temperatura baixa",
+      "descricao": "Temperatura mínima para o buzzer tocar, conforme o modo F28.",
+      "categoria": "alarme",
+      "unidade": "°C",
+      "min": -10,
+      "max": 70,
+      "padrao": -10,
+      "passo": 0.1
+    },
+    {
+      "codigo": "F30",
+      "nome": "Ponto de acionamento do buzzer por temperatura alta",
+      "descricao": "Temperatura máxima para o buzzer tocar, conforme o modo F28.",
+      "categoria": "alarme",
+      "unidade": "°C",
+      "min": -10,
+      "max": 70,
+      "padrao": 70,
+      "passo": 0.1
+    },
+    {
+      "codigo": "F31",
+      "nome": "Ponto de acionamento do buzzer por umidade baixa",
+      "descricao": "Umidade mínima para o buzzer tocar, conforme o modo F28.",
+      "categoria": "alarme",
+      "unidade": "%UR",
+      "min": 0,
+      "max": 100,
+      "padrao": 0,
+      "passo": 0.1
+    },
+    {
+      "codigo": "F32",
+      "nome": "Ponto de acionamento do buzzer por umidade alta",
+      "descricao": "Umidade máxima para o buzzer tocar, conforme o modo F28.",
+      "categoria": "alarme",
+      "unidade": "%UR",
+      "min": 0,
+      "max": 100,
+      "padrao": 100,
+      "passo": 0.1
+    },
+    {
+      "codigo": "F33",
+      "nome": "Tempo máximo da saída THERM ligada para ativar o alarme",
+      "descricao": "Tempo máximo em que a saída THERM pode ficar ligada sem atingir o setpoint antes de soar o buzzer. 0 (no) desliga.",
+      "categoria": "alarme",
+      "unidade": "min",
+      "min": 0,
+      "max": 999,
+      "padrao": 0
+    },
+    {
+      "codigo": "F34",
+      "nome": "Tempo máximo da saída HUMID ligada para ativar o alarme",
+      "descricao": "Tempo máximo em que a saída HUMID pode ficar ligada sem atingir o setpoint antes de soar o buzzer. 0 (no) desliga.",
+      "categoria": "alarme",
+      "unidade": "min",
+      "min": 0,
+      "max": 999,
+      "padrao": 0
+    },
+    {
+      "codigo": "F35",
+      "nome": "Tempo máximo da saída AUX ligada para ativar o alarme",
+      "descricao": "Tempo máximo em que a saída AUX pode ficar ligada sem atingir o setpoint antes de soar o buzzer. 0 (no) desliga.",
+      "categoria": "alarme",
+      "unidade": "min",
+      "min": 0,
+      "max": 999,
+      "padrao": 0
+    },
+    {
+      "codigo": "F36",
+      "nome": "Tempo do buzzer ligado",
+      "descricao": "Quanto tempo o buzzer toca em cada ciclo. 0 desliga o alarme sonoro.",
+      "categoria": "alarme",
+      "unidade": "s",
+      "min": 0,
+      "max": 999,
+      "padrao": 1
+    },
+    {
+      "codigo": "F37",
+      "nome": "Tempo do buzzer desligado",
+      "descricao": "Quanto tempo o buzzer fica em silêncio em cada ciclo. 0 deixa o buzzer sempre ligado.",
+      "categoria": "alarme",
+      "unidade": "s",
+      "min": 0,
+      "max": 999,
+      "padrao": 1
+    },
+    {
+      "codigo": "F38",
+      "nome": "Inibição do buzzer na energização",
+      "descricao": "Tempo em que o alarme fica desligado mesmo em condição de alarme, enquanto o sistema não chega na temperatura de trabalho.",
+      "categoria": "alarme",
+      "unidade": "min",
+      "min": 0,
+      "max": 999,
+      "padrao": 0
+    },
+    {
+      "codigo": "F39",
+      "nome": "Estado das saídas em caso de alarme",
+      "descricao": "Define se as saídas desligam no alarme. Em falha de sensor as saídas desligam sempre, qualquer que seja este valor. A AUX não desliga se estiver como alarme ou timer cíclico.",
+      "categoria": "alarme",
+      "unidade": "código",
+      "min": 0,
+      "max": 1,
+      "padrao": 0,
+      "opcoes": [
+        {
+          "valor": 0,
+          "visor": "0",
+          "rotulo": "As saídas não mudam"
+        },
+        {
+          "valor": 1,
+          "visor": "1",
+          "rotulo": "Desliga as saídas THERM, HUMID e AUX"
+        }
+      ]
+    },
+    {
+      "codigo": "F40",
+      "nome": "Tempo de refrigeração do termostato (intervalo entre degelos)",
+      "descricao": "Tempo em que o controlador opera em refrigeração; ao fim dele entra em degelo.",
+      "categoria": "degelo",
+      "unidade": "min",
+      "min": 1,
+      "max": 9999,
+      "padrao": 240
+    },
+    {
+      "codigo": "F41",
+      "nome": "Tempo de degelo do termostato",
+      "descricao": "Duração do degelo. Durante ele o relé fica desligado e os alarmes de temperatura são ignorados. 0 (Off) desliga o degelo. Só vale com a saída THERM em refrigeração (F03 = 0).",
+      "categoria": "degelo",
+      "unidade": "min",
+      "min": 0,
+      "max": 999,
+      "padrao": 0
+    },
+    {
+      "codigo": "F42",
+      "nome": "Estado inicial do termostato ao ligar o controlador",
+      "descricao": "Permite fazer um degelo ao energizar o controlador.",
+      "categoria": "degelo",
+      "unidade": "código",
+      "min": 0,
+      "max": 1,
+      "padrao": 0,
+      "opcoes": [
+        {
+          "valor": 0,
+          "visor": "0",
+          "rotulo": "Refrigeração"
+        },
+        {
+          "valor": 1,
+          "visor": "1",
+          "rotulo": "Degelo"
+        }
+      ]
+    },
+    {
+      "codigo": "F43",
+      "nome": "Tempo adicional no fim do primeiro ciclo de refrigeração",
+      "descricao": "Aumenta a refrigeração só no primeiro ciclo. Em instalações com vários aparelhos, evita degelos juntos e picos de demanda.",
+      "categoria": "degelo",
+      "unidade": "min",
+      "min": 0,
+      "max": 240,
+      "padrao": 0
+    },
+    {
+      "codigo": "F44",
+      "nome": "Modo de visualização",
+      "descricao": "Define o que o visor mostra.",
+      "categoria": "sistema",
+      "unidade": "código",
+      "min": 0,
+      "max": 2,
+      "padrao": 0,
+      "opcoes": [
+        {
+          "valor": 0,
+          "visor": "0",
+          "rotulo": "Alterna temperatura e umidade"
+        },
+        {
+          "valor": 1,
+          "visor": "1",
+          "rotulo": "Só temperatura"
+        },
+        {
+          "valor": 2,
+          "visor": "2",
+          "rotulo": "Só umidade"
+        }
+      ]
+    },
+    {
+      "codigo": "F45",
+      "nome": "Deslocamento (offset) da indicação de temperatura",
+      "descricao": "Compensa desvio de leitura de temperatura, por exemplo depois de trocar o sensor ou o comprimento do cabo.",
+      "categoria": "calibracao",
+      "unidade": "°C",
+      "min": -20,
+      "max": 20,
+      "padrao": 0,
+      "passo": 0.1
+    },
+    {
+      "codigo": "F46",
+      "nome": "Deslocamento (offset) da indicação de umidade",
+      "descricao": "Compensa desvio de leitura de umidade, por exemplo depois de trocar o sensor ou o comprimento do cabo.",
+      "categoria": "calibracao",
+      "unidade": "%UR",
+      "min": -20,
+      "max": 20,
+      "padrao": 0,
+      "passo": 0.1
+    },
+    {
+      "codigo": "F47",
+      "nome": "Modo de bloqueio de funções",
+      "descricao": "Protege contra alterações indevidas.",
+      "categoria": "sistema",
+      "unidade": "código",
+      "min": 0,
+      "max": 2,
+      "padrao": 0,
+      "opcoes": [
+        {
+          "valor": 0,
+          "visor": "0",
+          "rotulo": "Não permite o bloqueio"
+        },
+        {
+          "valor": 1,
+          "visor": "1",
+          "rotulo": "Bloqueio parcial: bloqueia as funções de controle, mas libera o ajuste dos setpoints"
+        },
+        {
+          "valor": 2,
+          "visor": "2",
+          "rotulo": "Bloqueio total: sobra só o menu facilitado"
+        }
+      ]
+    },
+    {
+      "codigo": "F48",
+      "nome": "Tempo para bloquear as funções",
+      "descricao": "Tempo em que se segura a tecla para bloquear as funções.",
+      "categoria": "sistema",
+      "unidade": "s",
+      "min": 15,
+      "max": 60,
+      "padrao": 15
+    },
+    {
+      "codigo": "F49",
+      "nome": "Desligamento das funções de controle",
+      "descricao": "Permite desligar o controle e deixar o aparelho só como indicador, com todas as saídas desligadas.",
+      "categoria": "sistema",
+      "unidade": "código",
+      "min": 0,
+      "max": 2,
+      "padrao": 0,
+      "opcoes": [
+        {
+          "valor": 0,
+          "visor": "0",
+          "rotulo": "Não permite desligar (Off)"
+        },
+        {
+          "valor": 1,
+          "visor": "1",
+          "rotulo": "Permite ligar e desligar só com as funções desbloqueadas"
+        },
+        {
+          "valor": 2,
+          "visor": "2",
+          "rotulo": "Permite mesmo com as funções bloqueadas"
+        }
+      ]
+    },
+    {
+      "codigo": "F50",
+      "nome": "Endereço do equipamento na rede RS-485",
+      "descricao": "Endereço do aparelho para o Sitrad. Dois aparelhos na mesma rede não podem ter o mesmo endereço.",
+      "categoria": "sistema",
+      "unidade": "código",
+      "min": 1,
+      "max": 247,
+      "padrao": 1
+    }
+  ],
+  "ligacao": {
+    "bornes": [
+      {
+        "numero": 1,
+        "funcao": "sensor_s1",
+        "rotulo": "Sonda temperatura/umidade: fio amarelo"
+      },
+      {
+        "numero": 2,
+        "funcao": "sensor_s1",
+        "rotulo": "Sonda temperatura/umidade: fio marrom"
+      },
+      {
+        "numero": 3,
+        "funcao": "sensor_s1",
+        "rotulo": "Sonda temperatura/umidade: fio verde"
+      },
+      {
+        "numero": 4,
+        "funcao": "sensor_s1",
+        "rotulo": "Sonda temperatura/umidade: fio vermelho"
+      },
+      {
+        "numero": 6,
+        "funcao": "serial",
+        "rotulo": "RS-485: malha/terra do cabo"
+      },
+      {
+        "numero": 7,
+        "funcao": "serial",
+        "rotulo": "RS-485: A (+)"
+      },
+      {
+        "numero": 8,
+        "funcao": "serial",
+        "rotulo": "RS-485: B (−)"
+      },
+      {
+        "numero": 9,
+        "funcao": "alimentacao",
+        "rotulo": "Alimentação (um dos fios)",
+        "detalhe": "Vale para qualquer tensão; o outro fio vai no 10 (115 Vac ou 12 Vac/dc) ou no 11 (230 Vac ou 24 Vac/dc)"
+      },
+      {
+        "numero": 10,
+        "funcao": "alimentacao",
+        "rotulo": "Alimentação 115 Vac / 12 Vac/dc"
+      },
+      {
+        "numero": 11,
+        "funcao": "alimentacao",
+        "rotulo": "Alimentação 230 Vac / 24 Vac/dc"
+      },
+      {
+        "numero": 12,
+        "funcao": "rele_termostato",
+        "rotulo": "Saída THERM (NA)",
+        "detalhe": "Aciona a carga do termostato (compressor, resistência)"
+      },
+      {
+        "numero": 13,
+        "funcao": "comum",
+        "rotulo": "Comum da saída THERM",
+        "detalhe": "Recebe a fase"
+      },
+      {
+        "numero": 14,
+        "funcao": "rele_umidade",
+        "rotulo": "Saída HUMID (NF)"
+      },
+      {
+        "numero": 15,
+        "funcao": "rele_umidade",
+        "rotulo": "Saída HUMID (NA)",
+        "detalhe": "Aciona a carga do umidostato"
+      },
+      {
+        "numero": 16,
+        "funcao": "comum",
+        "rotulo": "Comum das saídas HUMID e AUX",
+        "detalhe": "Recebe a fase"
+      },
+      {
+        "numero": 17,
+        "funcao": "rele_aux",
+        "rotulo": "Saída AUX (NA)",
+        "detalhe": "Aciona a carga da saída auxiliar"
+      }
+    ],
+    "reles": [
+      {
+        "funcao": "rele_termostato",
+        "bornes": [
+          13,
+          12
+        ],
+        "correnteMax_A": 16,
+        "tensaoMax_V": 250,
+        "potenciaMax": "1 HP",
+        "contato": "NA"
+      },
+      {
+        "funcao": "rele_umidade",
+        "bornes": [
+          16,
+          15,
+          14
+        ],
+        "correnteMax_A": 5,
+        "tensaoMax_V": 250,
+        "potenciaMax": "1/8 HP",
+        "contato": "reversível"
+      },
+      {
+        "funcao": "rele_aux",
+        "bornes": [
+          16,
+          17
+        ],
+        "correnteMax_A": 5,
+        "tensaoMax_V": 250,
+        "potenciaMax": "1/8 HP",
+        "contato": "NA"
+      }
+    ],
+    "avisos": [
+      "Confira os números dos bornes no desenho do manual e na etiqueta do aparelho antes de ligar.",
+      "THERM aguenta 16 A (8 A em carga indutiva) e 1 HP; HUMID e AUX, só 5 A (3 A em carga indutiva) e 1/8 HP. Carga maior: use contatora.",
+      "O manual manda instalar um filtro RC (supressor) em paralelo com as cargas ou com a bobina da contatora, para proteger os relés.",
+      "Desligue o disjuntor antes de mexer na ligação e confira a tensão da etiqueta.",
+      "Cabo do sensor pode ser prolongado até 200 m com cabo 5x22 AWG, longe dos cabos de força."
+    ]
+  }
+}

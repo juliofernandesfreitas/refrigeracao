@@ -1,9 +1,9 @@
 /** Ficha de um controlador digital de refrigeração (schema em assets/controladores/controlador.schema.json). */
 
-export type Categoria = 'temperatura' | 'degelo' | 'ventilador' | 'compressor' | 'alarme' | 'calibracao' | 'sistema';
-export type UnidadeParametro = '°C' | 'min' | 's' | 'h' | 'h.min' | 'Hz×10' | 'V' | '×10 V' | 'código';
+export type Categoria = 'temperatura' | 'degelo' | 'ventilador' | 'compressor' | 'alarme' | 'calibracao' | 'sistema' | 'umidade';
+export type UnidadeParametro = '°C' | 'min' | 's' | 'h' | 'h.min' | 'Hz×10' | '%UR' | 'V' | '×10 V' | 'código';
 export type FuncaoBorne =
-  | 'alimentacao' | 'sensor_s1' | 'sensor_s2' | 'rele_compressor' | 'rele_degelo' | 'rele_ventilador' | 'rele_alarme' | 'rele_aux' | 'rele_aux3' | 'rele_aux4' | 'rele_luz' | 'entrada' | 'serial' | 'comum';
+  | 'alimentacao' | 'sensor_s1' | 'sensor_s2' | 'rele_compressor' | 'rele_degelo' | 'rele_ventilador' | 'rele_alarme' | 'rele_aux' | 'rele_aux3' | 'rele_aux4' | 'rele_luz' | 'rele_termostato' | 'rele_umidade' | 'rele_bomba' | 'entrada' | 'serial' | 'comum';
 export type FuncaoRele = Extract<FuncaoBorne, `rele_${string}`>;
 
 export interface OpcaoParametro { valor: number; visor?: string; rotulo: string }
@@ -51,6 +51,7 @@ export const CATEGORIAS: readonly { id: Categoria; nome: string }[] = [
   { id: 'ventilador', nome: 'Ventilador' },
   { id: 'compressor', nome: 'Proteção/Compressor' },
   { id: 'alarme', nome: 'Alarme' },
+  { id: 'umidade', nome: 'Umidade' },
   { id: 'calibracao', nome: 'Calibração' },
   { id: 'sistema', nome: 'Sistema' },
 ];
@@ -70,6 +71,9 @@ export const FUNCOES_BORNE: Record<FuncaoBorne, string> = {
   rele_aux3: 'Relé da 3ª saída',
   rele_aux4: 'Relé da 4ª saída',
   rele_luz: 'Relé da lâmpada',
+  rele_termostato: 'Relé do termostato (THERM)',
+  rele_umidade: 'Relé de umidade (HUMID)',
+  rele_bomba: 'Relé da bomba',
   entrada: 'Entrada digital',
   serial: 'Comunicação serial',
   comum: 'Comum',
