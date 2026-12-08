@@ -15,7 +15,7 @@ export interface Novidade {
 
 export const NOVIDADES: readonly Novidade[] = [
   {
-    id: '2026-12-08 20:40',
+    id: '2026-12-08 20:50',
     versao: '0.1.105',
     titulo: 'Fotos reais nos controladores Full Gauge',
     itens: [
