@@ -15,6 +15,17 @@ export interface Novidade {
 
 export const NOVIDADES: readonly Novidade[] = [
   {
+    id: '2026-12-08 12:00',
+    versao: '0.1.89',
+    titulo: 'Gerador de parâmetros do controlador',
+    itens: [
+      'Nova aba Consulta › Controladores › Gerar: escreva o que precisa (ex.: "câmara de congelados a −18 °C, degelo elétrico 4 vezes ao dia, 2 sensores, proteção de 3 min no compressor") ou toque nos atalhos (Congelados, Resfriados, Cervejeira, Adega, Balcão frigorífico) e receba a tabela pronta com os códigos do modelo escolhido (SP, F02, r.d…).',
+      'Cada valor vem com a justificativa e a marca de onde veio: Informado, Calculado ou Assumido automaticamente (o que você não disse entra como padrão técnico seguro para você revisar).',
+      'Regras de segurança aplicadas: compressor parado no mínimo 3 min, diferencial entre 1 e 6 °C, drenagem depois do degelo, travas do setpoint e nenhum valor fora da faixa do controlador. Quando o modelo não faz o que foi pedido (ex.: degelo elétrico sem relé de degelo), aparece um aviso.',
+      'Vá marcando cada função conforme programa no painel e salve o preset na ficha do equipamento (Serviço › Equipamentos › Parâmetros do controlador). Funciona sem internet.',
+    ],
+  },
+  {
     id: '2026-12-08 10:00',
     versao: '0.1.88',
     titulo: 'Parear o relógio ficou mais fácil',

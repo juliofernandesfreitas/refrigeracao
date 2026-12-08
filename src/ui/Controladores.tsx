@@ -3,6 +3,8 @@ import { Cartao } from './campos';
 import { Icone } from './comp/Icone';
 import { CONTROLADORES, acharControlador, marcas, modelosDaMarca } from '../core/controladores/catalogo';
 import { buscarEm } from '../core/controladores/busca';
+import { GeradorParametros } from './GeradorParametros';
+import type { Cadastro } from './cadastro';
 import {
   CATEGORIAS, FUNCOES_BORNE, nomeCategoria,
   type Borne, type Categoria, type Controlador, type FuncaoBorne, type Parametro,
@@ -29,13 +31,13 @@ function padraoTexto(p: Parametro): string {
   return o ? `${o.visor ?? numero(o.valor)} · ${o.rotulo}` : comUnidade(p.padrao, p.unidade);
 }
 
-type Aba = 'parametros' | 'ligacao';
+type Aba = 'parametros' | 'ligacao' | 'gerar';
 
 /**
  * Consulta › Controladores: funções, faixas e padrões de fábrica e a ligação dos bornes, por marca e modelo.
  * Os dados vêm de assets/controladores (um JSON por modelo) e funcionam sem internet.
  */
-export function Controladores() {
+export function Controladores({ cadastro }: { cadastro?: Cadastro } = {}) {
   const [id, setId] = useState<string | null>(() => acharControlador(lerUltimo())?.id ?? null);
   const c = acharControlador(id);
   const [marca, setMarca] = useState<string>(() => c?.marca ?? marcas()[0]);
@@ -77,7 +79,7 @@ export function Controladores() {
             <p class="ctrl-resumo">{c.resumo}</p>
           </section>
 
-          {c.conferencia.status === 'a_conferir' && (
+          {c.conferencia.status === 'a_conferir' && aba !== 'gerar' && (
             <div class="alerta atencao" role="note">
               <Icone nome="alerta" />
               <div>
@@ -89,7 +91,8 @@ export function Controladores() {
 
           <div class="ctrl-abas" role="tablist" aria-label="Conteúdo do modelo">
             <button type="button" role="tab" aria-selected={aba === 'parametros'} class={aba === 'parametros' ? 'ativa' : ''} onClick={() => setAba('parametros')}>Parâmetros</button>
-            <button type="button" role="tab" aria-selected={aba === 'ligacao'} class={aba === 'ligacao' ? 'ativa' : ''} onClick={() => setAba('ligacao')}>Ligação elétrica</button>
+            <button type="button" role="tab" aria-selected={aba === 'ligacao'} class={aba === 'ligacao' ? 'ativa' : ''} onClick={() => setAba('ligacao')}>Ligação</button>
+            <button type="button" role="tab" aria-selected={aba === 'gerar'} class={aba === 'gerar' ? 'ativa' : ''} onClick={() => setAba('gerar')}>Gerar</button>
           </div>
 
           {aba === 'parametros' && (
@@ -97,6 +100,7 @@ export function Controladores() {
               categoria={categoria} setCategoria={setCategoria} abrirModelo={(m) => { setMarca(m.marca); escolherModelo(m); setTodos(false); }} />
           )}
           {aba === 'ligacao' && <Ligacao c={c} />}
+          {aba === 'gerar' && <GeradorParametros c={c} cadastro={cadastro} abrirModelo={(m) => { setMarca(m.marca); escolherModelo(m); }} />}
         </>
       )}
     </>

@@ -440,7 +440,7 @@ export function App() {
         {aba === 'consulta' && fichaConsulta === 'vinhos' && <Vinhos cfg={cfg} set={set} />}
         {aba === 'consulta' && fichaConsulta === 'compressores' && <Compressores />}
         {aba === 'consulta' && fichaConsulta === 'simulador' && <SimuladorExploradorAdiado cfg={cfg} leituras={leituras} />}
-        {aba === 'consulta' && fichaConsulta === 'controladores' && <Controladores />}
+        {aba === 'consulta' && fichaConsulta === 'controladores' && <Controladores cadastro={cadastro} />}
 
         {aba === 'aparelhos' && (fichaAparelhos === 'vivo' || fichaAparelhos === 'vacuometro') && <BarraInstrumentos />}
         {aba === 'aparelhos' && fichaAparelhos === 'vivo' && <PainelManifold cfg={cfg} comConectar />}
