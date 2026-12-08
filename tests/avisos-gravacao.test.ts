@@ -39,6 +39,16 @@ describe('verificação do manifold a cada 5 minutos', () => {
     expect(problemasDe({ t: 300, itens })).toBeGreaterThan(0);
   });
 
+  it('falha descartada no Diagnóstico não volta como possível', () => {
+    const g = manifold(() => [pb, pa, -10 + 30, 40 - 0.2]);
+    const antes = textos(g).find((i) => i.nivel === 'problema')!.texto;
+    expect(antes).toMatch(/Também pode ser: compressor ineficiente/);
+    const depois = textos(g, { ...ctx(), contestacao: { conferencias: ['compressor_ok'], duvidosas: {} } });
+    const t = depois.map((i) => i.texto).join(' ');
+    expect(t).not.toMatch(/pode ser: compressor ineficiente/);
+    expect(t).toMatch(/Descartada por você: compressor ineficiente/);
+  });
+
   it('SA quase zero: avisa risco de golpe de líquido', () => {
     const itens = textos(manifold(() => [pb, pa, -10 + 1, 40 - 2]));
     expect(itens.some((i) => i.nivel === 'problema' && /golpe/.test(i.texto))).toBe(true);

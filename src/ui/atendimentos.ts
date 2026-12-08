@@ -10,6 +10,7 @@ import { fmt, lerNumero } from './campos';
 import { sintoma as acharSintoma } from '../core/sintomas';
 import { EXTRAS, OBRIGATORIOS, type Campos, type Contexto } from './leituras';
 import type { RetratoVisita } from '../core/historico';
+import { conferencia, leituraDuvidosa, lerContestacao, type Contestacao } from '../core/contestacao';
 
 export const CHAVE_LISTA = 'refrigeracao.atendimentos.v1';
 export const CHAVE_ANDAMENTO = 'refrigeracao.andamento.v1';
@@ -43,6 +44,8 @@ export interface Atendimento {
   sintoma?: string;
   /** Equipamento do cadastro (src/ui/cadastro.ts) a que este atendimento pertence: forma o histórico do aparelho. */
   equipamentoId?: string;
+  /** O que o técnico contestou nas hipóteses (conferências de campo e leituras duvidosas). */
+  contestacao?: Contestacao;
 }
 
 /** O que está na tela agora; `atendimentoId` diz qual atendimento salvo está sendo continuado. */
@@ -54,6 +57,8 @@ export interface Andamento {
   sintoma?: string;
   /** Equipamento do cadastro em que o técnico está trabalhando; o que for salvo entra no histórico dele. */
   equipamentoId?: string;
+  /** O que o técnico contestou nas hipóteses do Diagnóstico; vale até limpar as leituras. */
+  contestacao?: Contestacao;
 }
 
 export const ESTATICA_VAZIA: Estatica = { pressao: '', temperatura: '' };
@@ -96,7 +101,13 @@ function atendimento(x: unknown): Atendimento | null {
     resumoEstatica: objeto(x.resumoEstatica) ? (x.resumoEstatica as unknown as ResumoEstatica) : null,
     ...(acharSintoma(texto(x.sintoma)) ? { sintoma: texto(x.sintoma) } : {}),
     ...(texto(x.equipamentoId) ? { equipamentoId: texto(x.equipamentoId) } : {}),
+    ...contestacaoDe(x.contestacao),
   };
+}
+
+function contestacaoDe(x: unknown): { contestacao?: Contestacao } {
+  const c = lerContestacao(x);
+  return c ? { contestacao: c } : {};
 }
 
 const maisNovoPrimeiro = (a: Atendimento, b: Atendimento) => (a.atualizado < b.atualizado ? 1 : a.atualizado > b.atualizado ? -1 : 0);
@@ -115,6 +126,7 @@ export function lerAndamento(s: string | null): Andamento {
     leituras: campos(x.leituras), estatica: estatica(x.estatica), atendimentoId: typeof x.atendimentoId === 'string' ? x.atendimentoId : null,
     ...(acharSintoma(texto(x.sintoma)) ? { sintoma: texto(x.sintoma) } : {}),
     ...(texto(x.equipamentoId) ? { equipamentoId: texto(x.equipamentoId) } : {}),
+    ...contestacaoDe(x.contestacao),
   };
 }
 
@@ -197,6 +209,15 @@ export function textoDoAtendimento(a: Atendimento, nomeSistema: string): string 
     linhas.push(`${a.resumo.rotuloSA}: ${fmt(a.resumo.sa)} K`);
     linhas.push(`Sub-resfriamento: ${fmt(a.resumo.sr)} K`);
     linhas.push(a.resumo.normal ? 'Tudo dentro das faixas' : `Falha provável: ${a.resumo.falha ?? 'não deu para apontar'}`);
+  }
+  const ct = a.contestacao;
+  if (ct) {
+    const conferidas = ct.conferencias.map((id) => conferencia(id)?.texto).filter(Boolean);
+    const duvidosas = Object.entries(ct.duvidosas).map(([id, motivo]) => `${leituraDuvidosa(id)?.nome ?? id} (${motivo})`);
+    if (conferidas.length || duvidosas.length || ct.outro?.trim()) linhas.push('', '*Conferido em campo*');
+    for (const t of conferidas) linhas.push(`- ${t}`);
+    if (duvidosas.length) linhas.push(`Leituras fora da conta: ${duvidosas.join('; ')}`);
+    if (ct.outro?.trim()) linhas.push(`Outro motivo: ${ct.outro.trim()}`);
   }
   const lidas = [
     ...OBRIGATORIOS.map((o) => ({ k: o.k, rotulo: o.rotulo, unidade: o.tipo === 'p' ? uni : '°C' })),

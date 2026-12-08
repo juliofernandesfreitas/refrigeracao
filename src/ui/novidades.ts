@@ -15,6 +15,18 @@ export interface Novidade {
 
 export const NOVIDADES: readonly Novidade[] = [
   {
+    id: '2026-12-08 20:30',
+    versao: '0.1.103',
+    titulo: 'Contestar as falhas sugeridas no Diagnóstico',
+    itens: [
+      'Cada falha do Resultado ganhou o botão Contestar: mostra por que o app sugeriu (as leituras que combinam e as que não combinam) e deixa marcar o que você conferiu em campo, como carga feita na balança, condensador limpo ou teste do bulbo.',
+      'O que você marca descarta, enfraquece, reforça ou confirma a falha, e a lista se refaz na hora. As descartadas ficam em "Descartadas por você", com o motivo e o botão Rever.',
+      'Dá para marcar uma leitura como duvidosa (pinça mal presa, ar externo estimado, gás errado no manifold): ela sai da conta e aparece riscada.',
+      'O app rebate: quando o que você marcou briga com uma leitura, ou quando a primeira falha sai, ele diz o que mais explica as leituras.',
+      'Vale até limpar as leituras, entra nos avisos de 5 em 5 minutos da gravação e vai junto ao salvar e compartilhar o atendimento. Funciona sem internet.',
+    ],
+  },
+  {
     id: '2026-12-08 19:45',
     versao: '0.1.102',
     titulo: 'Correção: orifício da VET voltava para 02',

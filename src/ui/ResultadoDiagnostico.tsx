@@ -1,4 +1,7 @@
-import { diagnosticar, faixaSA, type Leituras, type Indicadores } from '../core/diagnostico';
+import { faixaSA, type Falha, type Leituras, type Indicadores } from '../core/diagnostico';
+import { CONTESTACAO_VAZIA, diagnosticarContestado, type Contestacao, type DiagnosticoContestado } from '../core/contestacao';
+import { useState } from 'preact/hooks';
+import { FolhaContestar, NOMES_INDICADOR } from './Contestar';
 import { fluido } from '../core/saturacao';
 import type { Config } from './config';
 import { Cartao, fmt } from './campos';
@@ -11,13 +14,10 @@ import { CicloFrigorifico } from './comp/CicloFrigorifico';
 import { componentesDaFalha } from './ciclo';
 import { SimuladorDiagnosticoAdiado } from './simulador/adiado';
 
-const NOMES: Record<keyof Indicadores, string> = {
-  pBaixa: 'Pressão de baixa', pAlta: 'Pressão de alta', sa: 'Superaquecimento', sr: 'Sub-resfriamento',
-  corrente: 'Corrente', dtAr: 'Queda de temp. do ar',
-};
+const NOMES = NOMES_INDICADOR;
 
 interface Props {
-  d: ReturnType<typeof diagnosticar>;
+  d: DiagnosticoContestado;
   l: Leituras;
   perfilId: string;
   cfg: Config;
@@ -27,14 +27,26 @@ interface Props {
   continuo?: boolean;
   /** O que o cliente relatou: marca as hipóteses que combinam e dá acesso às causas do relato. */
   relato?: { rotulo: string; falhas: Set<string>; aoVer: () => void };
+  /** O que o técnico contestou; com aoContestar, cada hipótese ganha o botão Contestar. */
+  contestacao?: Contestacao;
+  aoContestar?: (c: Contestacao) => void;
 }
 
-export function ResultadoDiagnostico({ d, l, perfilId, cfg, arEstimado, continuo = false, relato }: Props) {
+export function ResultadoDiagnostico({ d, l, perfilId, cfg, arEstimado, continuo = false, relato, contestacao, aoContestar }: Props) {
   const k = d.calculos;
   const perfil = cfg.perfis.find((p) => p.id === perfilId)!;
+  const [contestando, setContestando] = useState<Falha | null>(null);
+  // Sem contestação: o que as leituras sozinhas dizem (para a folha mostrar por que o app sugeriu).
+  const original = d.contestado ? diagnosticarContestado(perfil, l, null) : d;
+  const fora = new Set(d.foraDaConta);
   const fsa = faixaSA(perfil, k);
   const mistura = fluido(l.fluido).tipo === 'mistura';
   const faixa = (f: [number, number] | null) => (f ? `${fmt(f[0])} a ${fmt(f[1])}` : '—');
+  /** Linha das grandezas → indicador que ela alimenta (para riscar a leitura duvidosa). */
+  const DO_INDICADOR: Record<string, keyof Indicadores> = {
+    'SA total no compressor': 'sa', 'SA do evaporador': 'sa', 'Sub-resfriamento': 'sr', 'CTOA (condensação − ar)': 'pAlta',
+    'DTD (ar − evaporação)': 'pBaixa', 'Queda de temp. do ar': 'dtAr', 'Corrente / placa': 'corrente',
+  };
   const linhas: [string, string, string][] = [
     [mistura ? 'Evaporação (orvalho)' : 'Evaporação', `${fmt(k.tEvap)} °C`, ''],
     [mistura ? 'Condensação (bolha / orvalho)' : 'Condensação', mistura ? `${fmt(k.tCondBolha)} / ${fmt(k.tCondOrvalho)} °C` : `${fmt(k.tCondBolha)} °C`, ''],
@@ -65,9 +77,9 @@ export function ResultadoDiagnostico({ d, l, perfilId, cfg, arEstimado, continuo
       <section class={`painel-resultado${continuo ? ' continuo' : ''}`} aria-label="Superaquecimento e sub-resfriamento">
         <div class="painel-mostradores">
           <Mostrador tamanho="grande" rotulo={rotuloSA} valor={fsa.valor} unidade="K" faixa={fsa.faixa} estado={d.indicadores.sa}
-            legenda={fsa.faixa ? `faixa ${faixa(fsa.faixa)}` : undefined} />
+            legenda={fora.has('sa') ? 'duvidosa, fora da conta' : fsa.faixa ? `faixa ${faixa(fsa.faixa)}` : undefined} />
           <Mostrador tamanho="grande" rotulo="Sub-resfriamento" valor={k.sr} unidade="K" faixa={perfil.sr} estado={d.indicadores.sr}
-            legenda={perfil.sr ? `faixa ${faixa(perfil.sr)}` : undefined} />
+            legenda={fora.has('sr') ? 'duvidosa, fora da conta' : perfil.sr ? `faixa ${faixa(perfil.sr)}` : undefined} />
         </div>
         {outros.length > 0 && (
           <div class="indicadores">
@@ -100,9 +112,23 @@ export function ResultadoDiagnostico({ d, l, perfilId, cfg, arEstimado, continuo
         </div>
       )}
 
-      {!d.normal && (
-        <Cartao titulo="Diagnóstico provável">
-          {d.hipoteses.length === 0 && <p>O padrão não bate com nenhuma falha da tabela. Confira as leituras e complete as extras.</p>}
+      {d.estabilizando && (
+        <div class="alerta atencao" role="status">
+          <Icone nome="alerta" />
+          <p>O sistema ainda está estabilizando: espere firmar e confira as leituras de novo antes de mexer na carga.</p>
+        </div>
+      )}
+
+      {d.rebates.length > 0 && (
+        <div class="alerta atencao rebate" role="status">
+          <Icone nome="alerta" />
+          <div>{d.rebates.map((r) => <p>{r}</p>)}</div>
+        </div>
+      )}
+
+      {(!d.normal || d.hipoteses.length > 0) && (
+        <Cartao titulo={d.normal ? 'Confirmado em campo' : 'Diagnóstico provável'}>
+          {d.hipoteses.length === 0 && <p>{d.descartadas.length > 0 ? 'Nenhuma outra falha da tabela explica as leituras. Confira as leituras; a causa pode estar fora do ciclo.' : 'O padrão não bate com nenhuma falha da tabela. Confira as leituras e complete as extras.'}</p>}
           {d.hipoteses.map((h, i) => (
             <div class="hipotese">
               <div class="hipotese-topo">
@@ -110,16 +136,43 @@ export function ResultadoDiagnostico({ d, l, perfilId, cfg, arEstimado, continuo
                 <h3>{h.falha.nome}</h3>
                 <span class="hipotese-pontos">{fmt(h.pontuacao * 100, 0)}%</span>
               </div>
+              {h.confirmada && <span class="hipotese-relato"><Icone nome="ok" tamanho={14} espessura={3} />Confirmado em campo</span>}
               {relato?.falhas.has(h.falha.id) && <span class="hipotese-relato"><Icone nome="ok" tamanho={14} espessura={3} />Combina com o relato do cliente</span>}
               <span class="hipotese-barra" aria-hidden="true"><span style={{ width: `${Math.max(0, Math.min(100, h.pontuacao * 100))}%` }} /></span>
               {h.contrariam.length > 0 && <p class="nota">Não combina: {h.contrariam.map((x) => NOMES[x].toLowerCase()).join(', ')}.</p>}
+              {h.motivos.filter((m) => m.efeito !== 'confirma').map((m) => (
+                <p class="nota hipotese-motivo">{m.efeito === 'reforca' ? 'Sobe' : 'Desce'}: {m.texto.charAt(0).toLowerCase()}{m.texto.slice(1)}.</p>
+              ))}
               <Expansivel titulo="Como confirmar" aberto={i === 0}>
                 <p>{h.falha.confirmar}</p>
               </Expansivel>
+              {aoContestar && (
+                <button type="button" class="botao botao-secundario hipotese-contestar" onClick={() => setContestando(h.falha)}>Contestar</button>
+              )}
             </div>
           ))}
+          {d.foraDaConta.length > 0 && <p class="nota">Fora da conta (duvidosas): {d.foraDaConta.map((x) => NOMES[x].toLowerCase()).join(', ')}.</p>}
           {faltam.length > 0 && <p class="nota">Para um diagnóstico mais seguro, informe: {faltam.join('; ')}.</p>}
         </Cartao>
+      )}
+
+      {d.descartadas.length > 0 && (
+        <Cartao titulo="Descartadas por você">
+          {d.descartadas.map((x) => (
+            <div class="descartada">
+              <div>
+                <strong>{x.falha.nome}</strong>
+                <p class="nota">{x.motivos.map((m) => m.texto).join('; ')}.</p>
+              </div>
+              {aoContestar && <button type="button" class="botao botao-texto" onClick={() => setContestando(x.falha)}>Rever</button>}
+            </div>
+          ))}
+        </Cartao>
+      )}
+
+      {aoContestar && (
+        <FolhaContestar falha={contestando} aoFechar={() => setContestando(null)} perfil={perfil} original={original} atual={d}
+          contestacao={contestacao ?? CONTESTACAO_VAZIA} aoMudar={aoContestar} />
       )}
 
       {relato && (
@@ -160,8 +213,8 @@ export function ResultadoDiagnostico({ d, l, perfilId, cfg, arEstimado, continuo
         <h2 class="cartao-titulo">Todas as grandezas</h2>
         <dl class="grandezas">
           {linhas.map(([a, b, c]) => (
-            <div class="grandeza">
-              <dt>{a}{c && <span class="grandeza-faixa">{c}</span>}</dt>
+            <div class={`grandeza${fora.has(DO_INDICADOR[a]) ? ' fora-da-conta' : ''}`}>
+              <dt>{a}{c && <span class="grandeza-faixa">{c}</span>}{fora.has(DO_INDICADOR[a]) && <span class="grandeza-faixa">duvidosa, fora da conta</span>}</dt>
               <dd>{b}</dd>
             </div>
           ))}

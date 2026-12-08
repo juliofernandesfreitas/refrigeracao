@@ -1,5 +1,6 @@
 /** Leituras do Diagnóstico: nomes dos campos e conta do resultado a partir do que foi digitado. */
-import { diagnosticar, faixaSA, type Leituras } from '../core/diagnostico';
+import { faixaSA, type Leituras } from '../core/diagnostico';
+import { diagnosticarContestado, type Contestacao } from '../core/contestacao';
 import type { Perfil } from '../core/perfis';
 import type { Config } from './config';
 import { lerNumero } from './campos';
@@ -33,7 +34,7 @@ export type Contexto = Pick<Config, 'fluido' | 'perfil' | 'compressor' | 'unidad
  * Faz a mesma conta da tela do Diagnóstico. `auto` são valores que entram só quando o campo está vazio
  * (ex.: ar externo da previsão do tempo). Devolve null enquanto faltar uma das quatro leituras do manifold.
  */
-export function calcularResultado(ctx: Contexto, perfil: Perfil, c: Campos, auto: Campos = {}) {
+export function calcularResultado(ctx: Contexto, perfil: Perfil, c: Campos, auto: Campos = {}, contestacao?: Contestacao | null) {
   const num = (k: string) => lerNumero(c[k] || auto[k] || '');
   if (!OBRIGATORIOS.every((o) => num(o.k) !== undefined)) return null;
   const l: Leituras = {
@@ -41,7 +42,7 @@ export function calcularResultado(ctx: Contexto, perfil: Perfil, c: Campos, auto
     pBaixa: num('pBaixa')!, pAlta: num('pAlta')!, tSuccao: num('tSuccao')!, tLiquido: num('tLiquido')!,
   };
   for (const e of EXTRAS) (l as unknown as Record<string, number | undefined>)[e.k] = num(e.k);
-  return { d: diagnosticar(perfil, l), l };
+  return { d: diagnosticarContestado(perfil, l, contestacao), l };
 }
 
 /** Os números que resumem um diagnóstico: SA (como a tela mostra), SR e a falha mais provável. */
