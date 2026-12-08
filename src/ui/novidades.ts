@@ -15,6 +15,18 @@ export interface Novidade {
 
 export const NOVIDADES: readonly Novidade[] = [
   {
+    id: '2026-12-08 18:00',
+    versao: '0.1.98',
+    titulo: 'Gravação automática do manifold e do vacuômetro',
+    itens: [
+      'Conectou o manifold ou o vacuômetro (um ou os dois), o app começa a gravar as leituras sozinho, com qualquer tela aberta. Ao desconectar, a gravação fica salva.',
+      'Se a conexão cair e voltar em até 2 minutos, a gravação continua a mesma, sem partir em pedaços. Tocar em Desconectar salva na hora.',
+      'Nova ficha Aparelhos › Gravações: cada gravação com o gráfico das pressões de alta e de baixa e a curva do vácuo, o menor, o maior e o último valor de cada leitura, e um campo para anotar o local.',
+      'Dá para mandar o resumo pelo WhatsApp ou copiar a tabela com todas as leituras para uma planilha. Embaixo das luzes dos instrumentos aparece "Gravando" com o tempo.',
+      'Para separar um serviço do outro sem desconectar, toque em "Salvar agora e começar outra". A gravação automática pode ser desligada na mesma tela.',
+    ],
+  },
+  {
     id: '2026-12-08 17:30',
     versao: '0.1.97',
     titulo: 'Carga térmica de adega e escolha dos equipamentos',
