@@ -67,7 +67,7 @@
       "type": "object", "additionalProperties": false, "required": ["numero", "funcao", "rotulo"],
       "properties": {
         "numero": { "type": "integer", "minimum": 1, "maximum": 40 },
-        "funcao": { "enum": ["alimentacao", "sensor_s1", "sensor_s2", "rele_compressor", "rele_degelo", "rele_ventilador", "rele_alarme", "rele_aux", "comum"] },
+        "funcao": { "enum": ["alimentacao", "sensor_s1", "sensor_s2", "rele_compressor", "rele_degelo", "rele_ventilador", "rele_alarme", "rele_aux", "entrada", "serial", "comum"] },
         "rotulo": { "type": "string", "minLength": 2 },
         "detalhe": { "type": "string" }
       }

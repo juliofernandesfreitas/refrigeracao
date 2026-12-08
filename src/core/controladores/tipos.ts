@@ -3,7 +3,7 @@
 export type Categoria = 'temperatura' | 'degelo' | 'ventilador' | 'compressor' | 'alarme' | 'calibracao' | 'sistema';
 export type UnidadeParametro = '°C' | 'min' | 's' | 'h' | 'código';
 export type FuncaoBorne =
-  | 'alimentacao' | 'sensor_s1' | 'sensor_s2' | 'rele_compressor' | 'rele_degelo' | 'rele_ventilador' | 'rele_alarme' | 'rele_aux' | 'comum';
+  | 'alimentacao' | 'sensor_s1' | 'sensor_s2' | 'rele_compressor' | 'rele_degelo' | 'rele_ventilador' | 'rele_alarme' | 'rele_aux' | 'entrada' | 'serial' | 'comum';
 export type FuncaoRele = Extract<FuncaoBorne, `rele_${string}`>;
 
 export interface OpcaoParametro { valor: number; visor?: string; rotulo: string }
@@ -67,5 +67,7 @@ export const FUNCOES_BORNE: Record<FuncaoBorne, string> = {
   rele_ventilador: 'Relé ventilador',
   rele_alarme: 'Relé alarme',
   rele_aux: 'Relé da 2ª saída',
+  entrada: 'Entrada digital',
+  serial: 'Comunicação serial',
   comum: 'Comum',
 };
