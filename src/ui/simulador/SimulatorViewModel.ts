@@ -29,6 +29,8 @@ export interface EstadoSimulador {
   /** Último orifício e equalização da VET (voltam quando se escolhe VET de novo). */
   readonly orificioVet: OrificioVET;
   readonly equalizacaoVet: EqualizationType;
+  /** VET do equipamento no simulador do Diagnóstico (separado da montagem do laboratório). */
+  readonly vetDiagnostico: { readonly orificio: OrificioVET; readonly equalizacao: EqualizationType };
   readonly fluido: string;
   readonly acessorios: AcessoriosComerciais;
   readonly cenario: DiagnosticScenarioId;
@@ -43,6 +45,8 @@ export type AcaoSimulador =
   | { readonly tipo: 'expansao'; readonly valor: TipoExpansao }
   | { readonly tipo: 'orificio'; readonly valor: OrificioVET }
   | { readonly tipo: 'equalizacao'; readonly valor: EqualizationType }
+  /** Orifício e equalização da VET no simulador do Diagnóstico: não mexe na montagem do laboratório. */
+  | { readonly tipo: 'vetDiagnostico'; readonly orificio?: OrificioVET; readonly equalizacao?: EqualizationType }
   | { readonly tipo: 'fluido'; readonly valor: string }
   | { readonly tipo: 'cenario'; readonly valor: DiagnosticScenarioId }
   | { readonly tipo: 'explicarCliente'; readonly valor: boolean }
@@ -55,7 +59,9 @@ export type AcaoSimulador =
 
 export const PRESET_INICIAL: PresetId = 'camara_fria_resfriados';
 
-function doPreset(id: PresetId, base: Pick<EstadoSimulador, 'cenario' | 'explicarCliente'>): EstadoSimulador {
+const VET_DIAGNOSTICO_PADRAO = Object.freeze({ orificio: '02' as OrificioVET, equalizacao: EqualizationType.EXTERNAL });
+
+function doPreset(id: PresetId, base: Pick<EstadoSimulador, 'cenario' | 'explicarCliente'> & Partial<Pick<EstadoSimulador, 'vetDiagnostico'>>): EstadoSimulador {
   const p = EQUIPMENT_PRESETS[id];
   const e = p.expansao;
   return Object.freeze({
@@ -68,6 +74,7 @@ function doPreset(id: PresetId, base: Pick<EstadoSimulador, 'cenario' | 'explica
     acessorios: p.acessorios,
     cenario: base.cenario,
     explicarCliente: base.explicarCliente,
+    vetDiagnostico: base.vetDiagnostico ?? VET_DIAGNOSTICO_PADRAO,
     foco: null,
   });
 }
@@ -105,6 +112,10 @@ export function reduzirSimulador(s: EstadoSimulador, a: AcaoSimulador): EstadoSi
     case 'equalizacao':
       if (a.valor === s.equalizacaoVet && s.expansao.tipo === 'vet') return s;
       return com({ presetId: null, equalizacaoVet: a.valor, expansao: vet(s.orificioVet, a.valor) });
+    case 'vetDiagnostico':
+      return com({ vetDiagnostico: Object.freeze({
+        orificio: a.orificio ?? s.vetDiagnostico.orificio, equalizacao: a.equalizacao ?? s.vetDiagnostico.equalizacao,
+      }) });
     case 'fluido':
       return a.valor === s.fluido ? s : com({ presetId: null, fluido: a.valor });
     case 'cenario':
@@ -163,11 +174,14 @@ export function equipamentoDoPerfil(perfil: Perfil, tipo: TipoCompressor): Equip
 }
 
 /** Circuito do modo Diagnóstico: o motor de cálculo escolhe o cenário a partir das leituras. */
-export function circuitoDoDiagnostico(perfil: Perfil, leituras: Leituras, tipo: TipoCompressor): {
+export function circuitoDoDiagnostico(perfil: Perfil, leituras: Leituras, tipo: TipoCompressor,
+  valvula?: { orificio: OrificioVET; equalizacao: EqualizationType }): {
   estado: CircuitDiagramState; acessorios: AcessoriosComerciais;
 } {
   const eq = equipamentoDoPerfil(perfil, tipo);
-  return { estado: mapearDiagnosticoParaCircuito({ perfil, leituras, compressor: eq.compressor }), acessorios: eq.acessorios };
+  // Perfil com VET: usa o orifício e a equalização escolhidos no Diagnóstico (padrão 02, externa).
+  const expansao = perfil.expansao === 'vet' && valvula ? vet(valvula.orificio, valvula.equalizacao) : undefined;
+  return { estado: mapearDiagnosticoParaCircuito({ perfil, leituras, compressor: eq.compressor, expansao }), acessorios: eq.acessorios };
 }
 
 // ── Guardado no celular ─────────────────────────────────────────────────────
@@ -181,6 +195,8 @@ interface Guardado {
   expansao?: string;
   orificioVet?: string;
   equalizacaoVet?: string;
+  orificioDiagnostico?: string;
+  equalizacaoDiagnostico?: string;
   fluido?: string;
   cenario?: string;
   explicarCliente?: boolean;
@@ -210,6 +226,11 @@ export function restaurarSimulador(texto: string | null): EstadoSimulador {
   }
   const cen = de(CENARIOS, g.cenario);
   if (cen) s = reduzirSimulador(s, { tipo: 'cenario', valor: cen });
+  s = reduzirSimulador(s, {
+    tipo: 'vetDiagnostico',
+    orificio: de(ORIFICIOS_VET, g.orificioDiagnostico),
+    equalizacao: de(Object.values(EqualizationType), g.equalizacaoDiagnostico),
+  });
   return s;
 }
 
@@ -218,6 +239,7 @@ export function guardarSimulador(s: EstadoSimulador): string {
   const g: Guardado = {
     presetId: s.presetId, principio: s.compressor.principio, construcao: s.compressor.construcao,
     expansao: s.expansao.tipo, orificioVet: s.orificioVet, equalizacaoVet: s.equalizacaoVet,
+    orificioDiagnostico: s.vetDiagnostico.orificio, equalizacaoDiagnostico: s.vetDiagnostico.equalizacao,
     fluido: s.fluido, cenario: s.cenario, explicarCliente: s.explicarCliente,
   };
   return JSON.stringify(g);

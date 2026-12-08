@@ -15,6 +15,15 @@ export interface Novidade {
 
 export const NOVIDADES: readonly Novidade[] = [
   {
+    id: '2026-12-08 19:30',
+    versao: '0.1.101',
+    titulo: 'Orifício da VET no simulador do Diagnóstico',
+    itens: [
+      'No simulador do Resultado e no simulador ao vivo, equipamento com VET agora deixa escolher o orifício (0X a 06) e a equalização (interna ou externa). Antes ficava preso no 02 com equalização externa.',
+      'A escolha fica guardada e não mexe na montagem do Laboratório.',
+    ],
+  },
+  {
     id: '2026-12-08 19:00',
     versao: '0.1.100',
     titulo: 'Relógio também pela internet (4G ou Wi-Fi)',

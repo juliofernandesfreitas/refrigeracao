@@ -11,7 +11,7 @@ import { temBluetooth } from '../../bluetooth/plugin';
 import { idDoFluido } from '../../foto/visor';
 import { Icone } from '../comp/Icone';
 import { useSimulatorViewModel, circuitoDoDiagnostico } from './SimulatorViewModel';
-import { PainelSimulador } from './SimulatorScreen';
+import { EscolhaVetDiagnostico, PainelSimulador } from './SimulatorScreen';
 
 const NOME_CAMPO: Record<string, string> = {
   pBaixa: 'pressão de baixa', tSuccao: 'temperatura de sucção (pinça da baixa)',
@@ -26,8 +26,8 @@ export function SimuladorAoVivo({ cfg, leituras }: { cfg: Config; leituras: Camp
   const campos: Campos = aoVivo ? { ...leituras, ...aoVivo } : leituras;
   const r = aoVivo ? calcularResultado(cfg, perfil, campos) : null;
   const chave = JSON.stringify(r?.l ?? null);
-  const circuito = useMemo(() => (r ? circuitoDoDiagnostico(perfil, r.l, cfg.compressor) : null),
-    [chave, perfil.id, perfil.expansao, perfil.comReservatorio, cfg.compressor]);
+  const circuito = useMemo(() => (r ? circuitoDoDiagnostico(perfil, r.l, cfg.compressor, vm.vetDiagnostico) : null),
+    [chave, perfil.id, perfil.expansao, perfil.comReservatorio, cfg.compressor, vm.vetDiagnostico]);
   const fluidoManifold = bt.leitura ? idDoFluido(bt.leitura.fluido) : null;
   const ocupado = bt.reconectando || bt.estado === 'procurando' || bt.estado === 'conectando' || bt.estado === 'iniciando';
   const faltam = OBRIGATORIOS.filter((o) => !(campos[o.k] ?? '').trim()).map((o) => NOME_CAMPO[o.k] ?? o.k);
@@ -66,6 +66,8 @@ export function SimuladorAoVivo({ cfg, leituras }: { cfg: Config; leituras: Camp
       {aoVivo && !circuito && (
         <p class="nota" role="status">Falta {faltam.join(' e ')}. Ligue a pinça no manifold ou digite no Diagnóstico.</p>
       )}
+
+      {perfil.expansao === 'vet' && <EscolhaVetDiagnostico vm={vm} despachar={despachar} />}
 
       {circuito && (
         <PainelSimulador estado={circuito.estado} acessorios={circuito.acessorios} vm={vm} despachar={despachar} cfg={cfg} modo="diagnostico" />
