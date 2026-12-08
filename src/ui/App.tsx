@@ -46,7 +46,7 @@ import { RelogioTela } from './RelogioTela';
 import { iniciarPonteRelogio } from '../relogio/ponte';
 import { PainelManifold } from './PainelManifold';
 import { VacuometroTesto } from './VacuometroTesto';
-import { Gravacoes } from './Gravacoes';
+import { AlertaAoVivo, Gravacoes } from './Gravacoes';
 import { iniciarGravacaoAutomatica } from './gravacoes';
 import { BarraInstrumentos, LuzesTopo } from './BarraInstrumentos';
 import { SimuladorExploradorAdiado } from './simulador/adiado';
@@ -128,7 +128,13 @@ export function App() {
   });
 
   // Grava sozinho as leituras do manifold e do vacuômetro enquanto estiverem conectados (de qualquer tela).
-  useEffect(() => { iniciarGravacaoAutomatica(); }, []);
+  // A cada 5 minutos de gravação, aponta os possíveis problemas com o gás, o tipo de sistema e a altitude do app.
+  useEffect(() => {
+    iniciarGravacaoAutomatica(() => {
+      const c = cfgRelogio.current;
+      return { fluido: c.fluido, perfil: c.perfis.find((p) => p.id === c.perfil) ?? c.perfis[0], compressor: c.compressor, altitude: lerNumero(c.altitude) ?? 0 };
+    });
+  }, []);
 
   // Leituras ao vivo para o app do relógio (Galaxy Watch), quando o APK tem a ponte.
   const cfgRelogio = useRef(cfg);
@@ -505,6 +511,7 @@ export function App() {
           setAba(id as Aba); window.scrollTo(0, 0);
         }} />
 
+      <AlertaAoVivo />
       <AvisoSaida visivel={saida.aviso} />
       <ConfirmaSaida aberta={saida.confirmando} aoCancelar={saida.cancelar} aoSair={saida.sair} />
 

@@ -15,6 +15,18 @@ export interface Novidade {
 
 export const NOVIDADES: readonly Novidade[] = [
   {
+    id: '2026-12-08 18:30',
+    versao: '0.1.99',
+    titulo: 'Aviso de possíveis problemas a cada 5 minutos e botão Encerrar',
+    itens: [
+      'Com o manifold ou o vacuômetro conectado, a cada 5 minutos o app olha as leituras e mostra na tela, em qualquer aba, um cartão com os possíveis problemas: ! vermelho para possível problema, ! amarelo para atenção. Tudo certo aparece em verde e some sozinho.',
+      'Manifold: superaquecimento e sub-resfriamento com a falha mais provável (pelo tipo de sistema escolhido), risco de golpe de líquido, baixa oscilando, sistema parado com a pressão caindo (vazamento), pinça sem leitura e gás do manifold diferente do app.',
+      'Vacuômetro: vácuo que não passa de 20.000 mícrons, vácuo parado (umidade ou vazamento), vácuo subindo, vácuo abaixo de 500 (hora do teste de decaimento) e bateria fraca. A queda de conexão com cada instrumento também aparece.',
+      'Ao lado de "Gravando" aparece quantos avisos a última verificação teve; tocar abre a lista. Todas as verificações ficam guardadas na gravação e vão junto no resumo do WhatsApp.',
+      'Novo botão "Encerrar e salvar": para de gravar sem desconectar os instrumentos. Para gravar de novo, toque em "Gravar de novo" ou desconecte e conecte.',
+    ],
+  },
+  {
     id: '2026-12-08 18:00',
     versao: '0.1.98',
     titulo: 'Gravação automática do manifold e do vacuômetro',

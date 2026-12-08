@@ -109,6 +109,31 @@ describe('gravação automática', () => {
     expect(t.g.atual()!.id).not.toBe(t.salvas[0].id);
   });
 
+  it('"Encerrar e salvar": salva e não grava mais até desconectar e conectar de novo', () => {
+    const t = montar();
+    lerPor(t, 20);
+    t.g.encerrar();
+    expect(t.salvas).toHaveLength(1);
+    expect(t.g.pausado()).toBe(true);
+    lerPor(t, 30);
+    expect(t.g.atual()).toBeNull();
+    t.g.manifold(parado);
+    expect(t.g.pausado()).toBe(false);
+    lerPor(t, 20);
+    expect(t.g.atual()).not.toBeNull();
+  });
+
+  it('"Gravar de novo" depois de encerrar, sem desconectar', () => {
+    const t = montar();
+    lerPor(t, 20);
+    t.g.encerrar();
+    lerPor(t, 10);
+    expect(t.g.atual()).toBeNull();
+    t.g.retomar();
+    lerPor(t, 10);
+    expect(t.g.atual()!.id).not.toBe(t.salvas[0].id);
+  });
+
   it('gravação longa: rareia os pontos e dobra o passo', () => {
     const t = montar();
     lerPor(t, (MAX_PONTOS + 1) * PASSO_INICIAL_S);
@@ -140,7 +165,7 @@ describe('gravação automática', () => {
 
 describe('guardar e ler', () => {
   const g = (id: string, inicio: number): Gravacao => ({
-    id, inicio, fim: inicio + 10_000, passo: 5, fluido: null, obs: '', manifold: [[0, 60, 250, null, null], [5, 61, 251, 8, 40]], vacuometro: [],
+    id, inicio, fim: inicio + 10_000, passo: 5, fluido: null, obs: '', manifold: [[0, 60, 250, null, null], [5, 61, 251, 8, 40]], vacuometro: [], avisos: [],
   });
 
   it('lê só o que é gravação, da mais nova para a mais antiga', () => {

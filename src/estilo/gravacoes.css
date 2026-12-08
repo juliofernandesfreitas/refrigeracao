@@ -31,3 +31,51 @@
 .grav-tabela tbody th { text-align: left; font-weight: var(--fw-forte); white-space: nowrap; }
 .grav-tabela small { color: var(--cor-tinta-suave); font-weight: normal; }
 .instr .grav-aviso { flex-basis: 100%; margin-top: 0; }
+
+/* Verificação a cada 5 minutos */
+.grav-selo {
+  margin-left: auto; padding: 4px 10px; border: 0; border-radius: 999px; font: inherit; font-size: var(--fs-legenda);
+  font-weight: var(--fw-forte); white-space: nowrap;
+}
+.grav-selo.com-problema { background: var(--cor-critico-fundo); color: var(--cor-critico); }
+.grav-selo.tudo-certo { background: var(--cor-ok-fundo); color: var(--cor-ok); }
+.grav-avisos { list-style: none; margin: var(--e2) 0; padding: 0; display: flex; flex-direction: column; gap: var(--e2); }
+.grav-aviso-item { display: flex; gap: 10px; align-items: flex-start; font-size: var(--fs-rotulo); line-height: 1.4; }
+.grav-aviso-item > span:last-child { display: flex; flex-direction: column; gap: 2px; min-width: 0; overflow-wrap: anywhere; }
+.grav-aviso-item small { color: var(--cor-tinta-suave); font-size: var(--fs-legenda); font-weight: var(--fw-forte); }
+.grav-marca {
+  flex: none; display: grid; place-items: center; width: 24px; height: 24px; border-radius: 50%;
+  font-weight: 800; font-size: 15px; color: #fff;
+}
+.grav-aviso-item.nivel-problema .grav-marca { background: var(--cor-critico); }
+.grav-aviso-item.nivel-atencao .grav-marca { background: #D98A00; }
+.grav-aviso-item.nivel-ok .grav-marca { background: var(--cor-ok); }
+.grav-historico { margin: var(--e3) 0; }
+.grav-historico summary { cursor: pointer; font-weight: var(--fw-forte); font-size: var(--fs-rotulo); padding: 6px 0; }
+.grav-verificacao { padding: var(--e2) 0; border-top: 1px solid var(--cor-divisoria); }
+.grav-verificacao > strong { font-size: var(--fs-legenda); color: var(--cor-tinta-suave); }
+.grav-alerta {
+  position: fixed; left: 12px; right: 12px; top: calc(env(safe-area-inset-top, 0px) + 12px); z-index: 60;
+  max-height: 70vh; overflow-y: auto; padding: 14px 16px; border-radius: 20px; background: var(--cor-superficie);
+  color: var(--cor-tinta); box-shadow: 0 10px 30px rgba(0, 0, 0, 0.3); border-left: 6px solid var(--cor-ok);
+  animation: grav-entra 0.25s ease-out;
+}
+.grav-alerta.nivel-problema { border-left-color: var(--cor-critico); }
+.grav-alerta.nivel-atencao { border-left-color: #D98A00; }
+@keyframes grav-entra { from { transform: translateY(-20px); opacity: 0; } }
+@media (prefers-reduced-motion: reduce) { .grav-alerta { animation: none; } }
+.grav-alerta-topo { display: flex; align-items: center; gap: 10px; font-size: var(--fs-corpo); }
+.grav-alerta-icone {
+  flex: none; display: grid; place-items: center; width: 30px; height: 30px; border-radius: 50%;
+  background: var(--cor-ok); color: #fff; font-weight: 800; font-size: 18px;
+}
+.grav-alerta.nivel-problema .grav-alerta-icone { background: var(--cor-critico); }
+.grav-alerta.nivel-atencao .grav-alerta-icone { background: #D98A00; }
+.grav-alerta-acoes { display: flex; justify-content: flex-end; gap: var(--e2); margin-top: var(--e2); }
+@media (min-width: 640px) { .grav-alerta { left: auto; width: 420px; } }
+.grav-aviso { flex-wrap: wrap; }
+.grav-encerrar {
+  margin-left: auto; padding: 6px 12px; min-height: 34px; border: 1.5px solid var(--cor-borda-campo); border-radius: 999px;
+  background: var(--cor-superficie); color: var(--cor-tinta); font: inherit; font-size: var(--fs-legenda); font-weight: var(--fw-forte);
+}
+.grav-selo + .grav-encerrar { margin-left: 0; }
