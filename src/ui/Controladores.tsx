@@ -1,0 +1,281 @@
+import { useEffect, useMemo, useState } from 'preact/hooks';
+import { Cartao } from './campos';
+import { Icone } from './comp/Icone';
+import { CONTROLADORES, acharControlador, marcas, modelosDaMarca } from '../core/controladores/catalogo';
+import { buscarEm } from '../core/controladores/busca';
+import {
+  CATEGORIAS, FUNCOES_BORNE, nomeCategoria,
+  type Borne, type Categoria, type Controlador, type FuncaoBorne, type Parametro,
+} from '../core/controladores/tipos';
+
+/** Último modelo aberto: fica guardado no celular para voltar direto nele no próximo atendimento. */
+const CHAVE = 'refrigeracao.controlador.v1';
+
+function lerUltimo(): string | null {
+  try { return (JSON.parse(localStorage.getItem(CHAVE) ?? 'null') as { id?: string } | null)?.id ?? null; } catch { return null; }
+}
+
+/** Número como o técnico lê: vírgula decimal e sinal de menos de verdade. */
+export function numero(n: number): string {
+  const t = Number.isInteger(n) ? String(Math.abs(n)) : Math.abs(n).toFixed(1).replace('.', ',');
+  return n < 0 ? `−${t}` : t;
+}
+
+const comUnidade = (n: number, u: Parametro['unidade']) => (u === 'código' ? numero(n) : `${numero(n)} ${u}`);
+
+/** Valor padrão por extenso: nas escolhas, o que o número quer dizer. */
+function padraoTexto(p: Parametro): string {
+  const o = p.opcoes?.find((x) => x.valor === p.padrao);
+  return o ? `${o.visor ?? numero(o.valor)} · ${o.rotulo}` : comUnidade(p.padrao, p.unidade);
+}
+
+type Aba = 'parametros' | 'ligacao';
+
+/**
+ * Consulta › Controladores: funções, faixas e padrões de fábrica e a ligação dos bornes, por marca e modelo.
+ * Os dados vêm de assets/controladores (um JSON por modelo) e funcionam sem internet.
+ */
+export function Controladores() {
+  const [id, setId] = useState<string | null>(() => acharControlador(lerUltimo())?.id ?? null);
+  const c = acharControlador(id);
+  const [marca, setMarca] = useState<string>(() => c?.marca ?? marcas()[0]);
+  const [aba, setAba] = useState<Aba>('parametros');
+  const [texto, setTexto] = useState('');
+  const [todos, setTodos] = useState(false);
+  const [categoria, setCategoria] = useState<Categoria | null>(null);
+
+  useEffect(() => { try { localStorage.setItem(CHAVE, JSON.stringify({ id })); } catch { /* sem armazenamento */ } }, [id]);
+
+  const escolherModelo = (m: Controlador) => { setId(m.id); setCategoria(null); };
+  const buscandoTodos = todos && texto.trim() !== '';
+
+  return (
+    <>
+      <Cartao titulo="Marca e modelo">
+        <p class="ctrl-rotulo" id="ctrl-marca">Marca</p>
+        <div class="chips" role="group" aria-labelledby="ctrl-marca">
+          {marcas().map((m) => (
+            <button type="button" class={`chip chip-grande${marca === m ? ' ativo' : ''}`} aria-pressed={marca === m} onClick={() => setMarca(m)}>{m}</button>
+          ))}
+        </div>
+        <p class="ctrl-rotulo" id="ctrl-modelo">Modelo</p>
+        <div class="chips" role="group" aria-labelledby="ctrl-modelo">
+          {modelosDaMarca(marca).map((m) => (
+            <button type="button" class={`chip chip-grande${id === m.id ? ' ativo' : ''}`} aria-pressed={id === m.id} onClick={() => escolherModelo(m)}>{m.modelo}</button>
+          ))}
+        </div>
+        <p class="nota">{CONTROLADORES.length} modelos no catálogo. Outras marcas (Ageon, Carel, Danfoss…) entram como novos arquivos, sem mudar o app.</p>
+      </Cartao>
+
+      {!c && <p class="nota ctrl-vazio">Escolha a marca e o modelo para ver as funções e a ligação.</p>}
+
+      {c && (
+        <>
+          <section class="ctrl-cabeca" aria-label="Modelo escolhido">
+            <p class="ctrl-marca">{c.marca}</p>
+            <h2 class="ctrl-modelo">{c.modelo}</h2>
+            <p class="ctrl-resumo">{c.resumo}</p>
+          </section>
+
+          {c.conferencia.status === 'a_conferir' && (
+            <div class="alerta atencao" role="note">
+              <Icone nome="alerta" />
+              <div>
+                <p><strong>Valores a conferir com o manual.</strong> {c.conferencia.observacao}</p>
+                <p>Fonte: {c.conferencia.fonte}</p>
+              </div>
+            </div>
+          )}
+
+          <div class="ctrl-abas" role="tablist" aria-label="Conteúdo do modelo">
+            <button type="button" role="tab" aria-selected={aba === 'parametros'} class={aba === 'parametros' ? 'ativa' : ''} onClick={() => setAba('parametros')}>Parâmetros</button>
+            <button type="button" role="tab" aria-selected={aba === 'ligacao'} class={aba === 'ligacao' ? 'ativa' : ''} onClick={() => setAba('ligacao')}>Ligação elétrica</button>
+          </div>
+
+          {aba === 'parametros' && (
+            <Parametros c={c} texto={texto} setTexto={setTexto} todos={buscandoTodos} setTodos={setTodos} marcarTodos={todos}
+              categoria={categoria} setCategoria={setCategoria} abrirModelo={(m) => { setMarca(m.marca); escolherModelo(m); setTodos(false); }} />
+          )}
+          {aba === 'ligacao' && <Ligacao c={c} />}
+        </>
+      )}
+    </>
+  );
+}
+
+function Parametros({ c, texto, setTexto, todos, marcarTodos, setTodos, categoria, setCategoria, abrirModelo }: {
+  c: Controlador;
+  texto: string; setTexto: (t: string) => void;
+  /** Busca valendo para todo o catálogo agora (marcado e com texto). */
+  todos: boolean; marcarTodos: boolean; setTodos: (v: boolean) => void;
+  categoria: Categoria | null; setCategoria: (c: Categoria | null) => void;
+  abrirModelo: (c: Controlador) => void;
+}) {
+  const achados = useMemo(() => buscarEm(todos ? CONTROLADORES : [c], texto), [c, texto, todos]);
+  const usadas = CATEGORIAS.filter((k) => c.parametros.some((p) => p.categoria === k.id));
+  const lista = todos || !categoria ? achados : achados.filter((a) => a.parametro.categoria === categoria);
+
+  return (
+    <>
+      <Cartao titulo="Como entrar nas funções">
+        <p class="ctrl-acesso">{c.acesso}</p>
+      </Cartao>
+
+      <div class="busca-fluido ctrl-busca">
+        <label class="busca-fluido-campo">
+          <span class="ctrl-rotulo">Buscar função</span>
+          <span class="busca-fluido-caixa">
+            <Icone nome="lupa" />
+            <input type="search" value={texto} placeholder="Ex.: F01, r.d, degelo, retardo"
+              autocomplete="off" autocorrect="off" spellcheck={false} enterKeyHint="search"
+              onInput={(e) => setTexto((e.target as HTMLInputElement).value)} />
+            {texto && (
+              <button type="button" class="busca-fluido-limpar" aria-label="Limpar busca" onClick={() => setTexto('')}>
+                <Icone nome="fechar" />
+              </button>
+            )}
+          </span>
+        </label>
+        <label class="ctrl-todos">
+          <input type="checkbox" checked={marcarTodos} onChange={(e) => setTodos((e.target as HTMLInputElement).checked)} />
+          Buscar em todos os modelos
+        </label>
+      </div>
+
+      {!todos && (
+        <div class="chips ctrl-categorias" role="group" aria-label="Categoria">
+          <button type="button" class={`chip${categoria === null ? ' ativo' : ''}`} aria-pressed={categoria === null} onClick={() => setCategoria(null)}>Todas</button>
+          {usadas.map((k) => (
+            <button type="button" class={`chip${categoria === k.id ? ' ativo' : ''}`} aria-pressed={categoria === k.id} onClick={() => setCategoria(k.id)}>{k.nome}</button>
+          ))}
+        </div>
+      )}
+
+      <p class="nota" aria-live="polite">
+        {lista.length === 0 ? 'Nenhuma função encontrada.' : `${lista.length} ${lista.length === 1 ? 'função' : 'funções'}${todos ? ' em todos os modelos' : ''}.`}
+      </p>
+
+      <ul class="ctrl-lista">
+        {lista.map(({ controlador, parametro: p }) => (
+          <li class="ctrl-param" key={`${controlador.id}.${p.codigo}`}>
+            <div class="ctrl-param-topo">
+              <span class="ctrl-codigo">{p.codigo}</span>
+              <div class="ctrl-param-nome">
+                <h3>{p.nome}</h3>
+                <span class={`ctrl-cat ctrl-cat-${p.categoria}`}>{nomeCategoria(p.categoria)}</span>
+              </div>
+            </div>
+            {todos && (
+              <button type="button" class="ctrl-de-modelo" onClick={() => abrirModelo(controlador)}>
+                {controlador.marca} {controlador.modelo}<Icone nome="direita" tamanho={16} />
+              </button>
+            )}
+            <p class="ctrl-descricao">{p.descricao}</p>
+            <dl class="ctrl-valores">
+              <div><dt>Faixa</dt><dd>{p.opcoes ? `${numero(p.min)} a ${numero(p.max)}` : `${numero(p.min)} a ${comUnidade(p.max, p.unidade)}`}</dd></div>
+              <div><dt>Padrão de fábrica</dt><dd>{padraoTexto(p)}</dd></div>
+            </dl>
+            {p.opcoes && (
+              <ul class="ctrl-opcoes">
+                {p.opcoes.map((o) => <li><strong>{o.visor ?? numero(o.valor)}</strong> {o.rotulo}</li>)}
+              </ul>
+            )}
+          </li>
+        ))}
+      </ul>
+    </>
+  );
+}
+
+/** Cor de identificação de cada função no desenho (a fiação de verdade segue a NBR 5410). */
+const ORDEM_FUNCOES: FuncaoBorne[] = ['alimentacao', 'sensor_s1', 'sensor_s2', 'comum', 'rele_compressor', 'rele_degelo', 'rele_ventilador', 'rele_alarme'];
+
+function Ligacao({ c }: { c: Controlador }) {
+  const bornes = [...c.ligacao.bornes].sort((a, b) => a.numero - b.numero);
+  const usadas = ORDEM_FUNCOES.filter((f) => bornes.some((b) => b.funcao === f));
+  return (
+    <>
+      <div class="alerta critico" role="note">
+        <Icone nome="alerta" />
+        <div>
+          {c.ligacao.avisos.map((a) => <p>{a}</p>)}
+        </div>
+      </div>
+
+      <Cartao titulo="Régua de bornes" classe="ctrl-desenho-cartao">
+        <Bornes bornes={bornes} />
+        <ul class="ctrl-legenda" aria-label="Legenda das cores">
+          {usadas.map((f) => <li><span class={`ctrl-cor ctrl-f-${f}`} aria-hidden="true" />{FUNCOES_BORNE[f]}</li>)}
+        </ul>
+        <p class="nota">Cores só para identificar no app. Na fiação: neutro azul-claro e terra verde-amarelo (NBR 5410).</p>
+      </Cartao>
+
+      <Cartao titulo="Tabela de ligação" classe="cartao-tabela">
+        <table class="tabela ctrl-tabela">
+          <thead><tr><th>Borne</th><th>Função</th><th>Ligação</th></tr></thead>
+          <tbody>
+            {bornes.map((b) => (
+              <tr>
+                <td class="num"><span class={`ctrl-num ctrl-f-${b.funcao}`}>{b.numero}</span></td>
+                <td><strong>{FUNCOES_BORNE[b.funcao]}</strong></td>
+                <td>{b.rotulo}{b.detalhe && <><br /><span class="nota">{b.detalhe}</span></>}</td>
+              </tr>
+            ))}
+          </tbody>
+        </table>
+      </Cartao>
+
+      <Cartao titulo="Relés de saída">
+        <ul class="ctrl-reles">
+          {c.ligacao.reles.map((r) => (
+            <li>
+              <span class={`ctrl-cor ctrl-f-${r.funcao}`} aria-hidden="true" />
+              <div>
+                <p class="ctrl-rele-nome">{FUNCOES_BORNE[r.funcao]} <span class="nota">bornes {r.bornes.join(' e ')}</span></p>
+                <p class="ctrl-rele-max">
+                  Máx. {numero(r.correnteMax_A)} A · {numero(r.tensaoMax_V)} Vac{r.potenciaMax && ` · ${r.potenciaMax}`}{r.contato && ` · contato ${r.contato}`}
+                </p>
+              </div>
+            </li>
+          ))}
+        </ul>
+        <p class="nota">Acima desses limites, ligue a carga por contatora e use o relé do controlador só para a bobina.</p>
+      </Cartao>
+
+      <Cartao titulo="Dados do modelo">
+        <dl class="ctrl-valores">
+          <div><dt>Alimentação</dt><dd>{c.alimentacao}</dd></div>
+          {c.sensores && <div><dt>Sensores</dt><dd>{c.sensores.join('; ')}</dd></div>}
+        </dl>
+      </Cartao>
+    </>
+  );
+}
+
+/** Régua de bornes desenhada em SVG: cada borne com o número e a cor da função; o fio desce até o nome. */
+function Bornes({ bornes }: { bornes: Borne[] }) {
+  const L = 44, G = 6, M = 8;
+  const largura = M * 2 + bornes.length * L + (bornes.length - 1) * G;
+  const altura = 214;
+  return (
+    <div class="ctrl-desenho">
+      <svg viewBox={`0 0 ${largura} ${altura}`} width="100%" style={`max-width:${largura}px`} role="img"
+        aria-label={`Régua de bornes: ${bornes.map((b) => `${b.numero} ${FUNCOES_BORNE[b.funcao]}`).join(', ')}`}>
+        <rect x="1" y="1" width={largura - 2} height="62" rx="8" class="ctrl-svg-corpo" />
+        {bornes.map((b, i) => {
+          const x = M + i * (L + G);
+          const cx = x + L / 2;
+          return (
+            <g class={`ctrl-f-${b.funcao}`}>
+              <rect x={x} y="9" width={L} height="46" rx="6" class="ctrl-svg-borne" />
+              <circle cx={cx} cy="22" r="5" class="ctrl-svg-parafuso" />
+              <text x={cx} y="47" text-anchor="middle" class="ctrl-svg-num">{b.numero}</text>
+              <line x1={cx} y1="63" x2={cx} y2="92" class="ctrl-svg-fio" />
+              <text x={cx} y="98" transform={`rotate(90 ${cx} 98)`} class="ctrl-svg-rotulo">{FUNCOES_BORNE[b.funcao]}</text>
+            </g>
+          );
+        })}
+      </svg>
+    </div>
+  );
+}

@@ -1,0 +1,76 @@
+/**
+ * Catálogo de controladores: um JSON por modelo em assets/controladores/<marca>/<modelo>.json.
+ * Entra no pacote do app (funciona sem internet). Para incluir um modelo, basta criar o arquivo:
+ * o schema (controlador.schema.json) e validarControlador() conferem tudo nos testes.
+ */
+import type { Controlador } from './tipos';
+
+/** Checagens que o JSON Schema não faz. Devolve a lista de problemas (vazia = ficha correta). */
+export function validarControlador(c: Controlador): string[] {
+  const erros: string[] = [];
+  const onde = (s: string) => `${c.id}: ${s}`;
+
+  const codigos = new Set<string>();
+  for (const p of c.parametros) {
+    const chave = p.codigo.toUpperCase();
+    if (codigos.has(chave)) erros.push(onde(`código repetido ${p.codigo}`));
+    codigos.add(chave);
+    if (p.min > p.max) erros.push(onde(`${p.codigo}: mínimo maior que o máximo`));
+    if (p.padrao < p.min || p.padrao > p.max) erros.push(onde(`${p.codigo}: padrão ${p.padrao} fora da faixa ${p.min} a ${p.max}`));
+    if (p.opcoes) {
+      const valores = p.opcoes.map((o) => o.valor);
+      if (new Set(valores).size !== valores.length) erros.push(onde(`${p.codigo}: opção repetida`));
+      if (!valores.includes(p.padrao)) erros.push(onde(`${p.codigo}: padrão não está entre as opções`));
+      if (valores.some((v) => v < p.min || v > p.max)) erros.push(onde(`${p.codigo}: opção fora da faixa`));
+      if (p.unidade !== 'código') erros.push(onde(`${p.codigo}: parâmetro com opções deve ter unidade "código"`));
+    }
+  }
+
+  const numeros = c.ligacao.bornes.map((b) => b.numero);
+  if (new Set(numeros).size !== numeros.length) erros.push(onde('borne repetido'));
+  const temFuncao = (f: string) => c.ligacao.bornes.some((b) => b.funcao === f);
+  if (c.ligacao.bornes.filter((b) => b.funcao === 'alimentacao').length < 2) erros.push(onde('alimentação precisa de dois bornes'));
+  if (!temFuncao('sensor_s1')) erros.push(onde('falta o borne do sensor S1'));
+  if (!temFuncao('rele_compressor')) erros.push(onde('falta o borne do relé do compressor'));
+
+  for (const r of c.ligacao.reles) {
+    for (const n of r.bornes) if (!numeros.includes(n)) erros.push(onde(`relé ${r.funcao} usa o borne ${n}, que não existe`));
+    if (!r.bornes.some((n) => c.ligacao.bornes.find((b) => b.numero === n)?.funcao === r.funcao)) {
+      erros.push(onde(`relé ${r.funcao} sem borne de saída com a mesma função`));
+    }
+  }
+  for (const b of c.ligacao.bornes) {
+    if (b.funcao.startsWith('rele_') && !c.ligacao.reles.some((r) => r.funcao === b.funcao)) {
+      erros.push(onde(`borne ${b.numero} (${b.funcao}) sem relé descrito`));
+    }
+  }
+  return erros;
+}
+
+/** Monta o catálogo a partir dos arquivos: ordena por marca e modelo e confere ids únicos. */
+export function montarCatalogo(arquivos: Record<string, unknown>): Controlador[] {
+  const lista = Object.values(arquivos).map((m) => ((m as { default?: unknown }).default ?? m) as Controlador);
+  const ids = new Set<string>();
+  for (const c of lista) {
+    if (ids.has(c.id)) throw new Error(`Controlador repetido: ${c.id}`);
+    ids.add(c.id);
+  }
+  return lista.sort((a, b) => a.marca.localeCompare(b.marca, 'pt-BR') || a.modelo.localeCompare(b.modelo, 'pt-BR'));
+}
+
+export const CONTROLADORES: readonly Controlador[] = montarCatalogo(
+  import.meta.glob('../../../assets/controladores/*/*.json', { eager: true, import: 'default' }),
+);
+
+/** Marcas do catálogo, em ordem alfabética. */
+export function marcas(lista: readonly Controlador[] = CONTROLADORES): string[] {
+  return [...new Set(lista.map((c) => c.marca))];
+}
+
+export function modelosDaMarca(marca: string, lista: readonly Controlador[] = CONTROLADORES): Controlador[] {
+  return lista.filter((c) => c.marca === marca);
+}
+
+export function acharControlador(id: string | null | undefined, lista: readonly Controlador[] = CONTROLADORES): Controlador | undefined {
+  return id ? lista.find((c) => c.id === id) : undefined;
+}

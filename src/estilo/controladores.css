@@ -1,0 +1,86 @@
+/* Consulta › Controladores: alto contraste para ler em campo (sol, celular sujo, luva). */
+.ctrl-rotulo { font-size: var(--fs-rotulo); font-weight: var(--fw-forte); margin: var(--e3) 0 var(--e2); }
+.cartao .ctrl-rotulo:first-of-type { margin-top: 0; }
+.chip-grande { min-height: var(--toque); font-size: var(--fs-corpo); font-weight: var(--fw-medio); }
+.ctrl-vazio { text-align: center; padding: var(--e5) var(--e4); }
+
+.ctrl-cabeca { padding: var(--e2) 2px 0; }
+.ctrl-marca { font-size: var(--fs-rotulo); font-weight: var(--fw-forte); color: var(--cor-tinta-suave); text-transform: uppercase; letter-spacing: 0.04em; }
+.ctrl-modelo { font-size: var(--fs-tela); font-weight: var(--fw-display); line-height: 1.15; }
+.ctrl-resumo { font-size: var(--fs-corpo); margin-top: var(--e1); }
+
+.ctrl-abas { display: grid; grid-template-columns: 1fr 1fr; gap: 4px; padding: 4px; border-radius: 16px; background: var(--cor-superficie); border: 1.5px solid var(--cor-borda-campo); }
+.ctrl-abas button {
+  min-height: var(--toque-grande); border: 0; border-radius: 12px; background: transparent; color: var(--cor-tinta);
+  font-size: var(--fs-corpo); font-weight: var(--fw-medio);
+}
+.ctrl-abas button.ativa { background: var(--cor-tinta); color: var(--cor-sobre-tinta); font-weight: var(--fw-forte); }
+
+.ctrl-acesso { font-size: var(--fs-corpo); line-height: 1.45; }
+.ctrl-busca { margin-top: 0; }
+.ctrl-todos { display: flex; align-items: center; gap: var(--e2); min-height: var(--toque); font-size: var(--fs-rotulo); }
+.ctrl-todos input { width: 22px; height: 22px; accent-color: var(--cor-tinta); }
+.ctrl-categorias .chip { min-height: 40px; }
+
+.ctrl-lista { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: var(--e3); }
+.ctrl-param { background: var(--cor-superficie); border-radius: var(--raio-cartao); padding: 14px var(--e4) var(--e4); border: 1.5px solid var(--cor-divisoria); }
+.ctrl-param-topo { display: flex; gap: var(--e3); align-items: flex-start; }
+.ctrl-codigo {
+  flex: none; min-width: 64px; padding: 6px 10px; border-radius: 10px; text-align: center;
+  background: var(--cor-tinta); color: var(--cor-sobre-tinta);
+  font-family: 'Space Grotesk Variable', var(--fonte); font-size: 24px; font-weight: var(--fw-forte); line-height: 1.15;
+  font-variant-numeric: tabular-nums;
+}
+.ctrl-param-nome { display: flex; flex-direction: column; gap: 4px; min-width: 0; }
+.ctrl-param-nome h3 { font-size: var(--fs-titulo); font-weight: var(--fw-forte); line-height: 1.25; }
+.ctrl-cat { align-self: flex-start; font-size: 13px; font-weight: var(--fw-forte); padding: 2px 8px; border-radius: var(--raio-pilula); border: 1.5px solid currentColor; color: var(--cor-tinta-suave); }
+.ctrl-cat-temperatura { color: var(--cor-baixa); }
+.ctrl-cat-degelo { color: var(--cor-alta); }
+.ctrl-cat-compressor { color: var(--cor-ok); }
+.ctrl-cat-alarme { color: var(--cor-atencao); }
+.ctrl-descricao { font-size: var(--fs-corpo); line-height: 1.45; margin-top: var(--e2); }
+.ctrl-de-modelo {
+  display: inline-flex; align-items: center; gap: 4px; min-height: 40px; margin-top: var(--e2); padding: 0 12px;
+  border: 1.5px solid var(--cor-baixa); border-radius: var(--raio-pilula); background: transparent; color: var(--cor-baixa);
+  font-size: var(--fs-rotulo); font-weight: var(--fw-forte);
+}
+
+.ctrl-valores { display: grid; grid-template-columns: 1fr 1fr; gap: var(--e2); margin: var(--e3) 0 0; }
+.ctrl-valores > div { background: var(--cor-superficie-2); border-radius: 12px; padding: 8px 12px; min-width: 0; }
+.ctrl-valores dt { font-size: var(--fs-legenda); color: var(--cor-tinta-suave); }
+.ctrl-valores dd { margin: 2px 0 0; font-size: var(--fs-numero); font-weight: var(--fw-forte); font-variant-numeric: tabular-nums; overflow-wrap: anywhere; }
+.cartao > .ctrl-valores { grid-template-columns: 1fr; margin-top: 0; }
+.cartao > .ctrl-valores dd { font-size: var(--fs-corpo); }
+.ctrl-opcoes { list-style: none; margin: var(--e2) 0 0; padding: 0; display: flex; flex-direction: column; gap: 4px; font-size: var(--fs-rotulo); }
+.ctrl-opcoes strong { display: inline-block; min-width: 2.2em; font-variant-numeric: tabular-nums; }
+
+/* Cores de identificação das funções dos bornes: texto branco por cima com contraste ≥ 4,5:1. */
+.ctrl-f-alimentacao { --cf: #B42318; }
+.ctrl-f-sensor_s1 { --cf: #1F62C4; }
+.ctrl-f-sensor_s2 { --cf: #6941C6; }
+.ctrl-f-comum { --cf: #475467; }
+.ctrl-f-rele_compressor { --cf: #15784A; }
+.ctrl-f-rele_degelo { --cf: #B54708; }
+.ctrl-f-rele_ventilador { --cf: #0E7490; }
+.ctrl-f-rele_alarme { --cf: #8A5300; }
+.ctrl-cor { flex: none; display: inline-block; width: 18px; height: 18px; border-radius: 5px; background: var(--cf); }
+.ctrl-num { display: inline-grid; place-items: center; min-width: 36px; height: 36px; border-radius: 8px; background: var(--cf); color: #FFFFFF; font-size: 18px; font-weight: var(--fw-display); }
+
+.ctrl-desenho { margin: 0 calc(-1 * var(--e2)); }
+.ctrl-desenho svg { display: block; margin: 0 auto; }
+.ctrl-svg-corpo { fill: var(--cor-superficie-2); stroke: var(--cor-tinta); stroke-width: 2; }
+.ctrl-svg-borne { fill: var(--cf); }
+.ctrl-svg-parafuso { fill: none; stroke: #FFFFFF; stroke-width: 2; }
+.ctrl-svg-num { fill: #FFFFFF; font-size: 18px; font-weight: 800; font-family: var(--fonte); }
+.ctrl-svg-fio { stroke: var(--cf); stroke-width: 5; stroke-linecap: round; }
+.ctrl-svg-rotulo { fill: var(--cor-tinta); font-size: 13px; font-weight: 700; font-family: var(--fonte); dominant-baseline: middle; }
+
+.ctrl-legenda { list-style: none; margin: var(--e3) 0 var(--e2); padding: 0; display: flex; flex-wrap: wrap; gap: var(--e2) var(--e4); font-size: var(--fs-rotulo); }
+.ctrl-legenda li { display: flex; align-items: center; gap: 6px; }
+
+.ctrl-tabela td { vertical-align: middle; }
+.ctrl-reles { list-style: none; margin: 0 0 var(--e2); padding: 0; display: flex; flex-direction: column; gap: var(--e3); }
+.ctrl-reles li { display: flex; gap: var(--e3); align-items: flex-start; }
+.ctrl-reles .ctrl-cor { margin-top: 4px; }
+.ctrl-rele-nome { font-size: var(--fs-corpo); font-weight: var(--fw-forte); }
+.ctrl-rele-max { font-size: var(--fs-numero); font-weight: var(--fw-forte); font-variant-numeric: tabular-nums; }

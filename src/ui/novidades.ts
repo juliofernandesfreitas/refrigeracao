@@ -15,14 +15,26 @@ export interface Novidade {
 
 export const NOVIDADES: readonly Novidade[] = [
   {
-    id: '2026-12-08 00:30',
-    versao: '0.1.84',
+    id: '2026-12-08 09:30',
+    versao: '0.1.86',
     titulo: 'Correção: tela do relógio parada em "Procurando o relógio…"',
     itens: [
       'Aparelhos › Relógio ficava para sempre em "Procurando o relógio…" e o cartão de parear não aparecia. Corrigido; as leituras também não estavam indo para o relógio por causa disso.',
       'O cartão "Depuração sem fio" aparece logo, mesmo enquanto o celular procura o relógio.',
       'A escolha da taxa da tela (120 Hz) em Aparência tinha o mesmo defeito e também foi corrigida.',
       'Com o próximo APK do celular, o relógio ligado aparece mesmo antes de ter o app, com a indicação "(sem o app)".',
+    ],
+  },
+  {
+    id: '2026-12-08 09:00',
+    versao: '0.1.84',
+    titulo: 'Parâmetros e ligação de controladores',
+    itens: [
+      'Nova ficha Consulta › Controladores: escolha a marca e o modelo (Full Gauge TC-900E Power e MT-512E 2HP, Coel TLZ11) e veja cada função com código em destaque, descrição, faixa de ajuste, unidade, padrão de fábrica e categoria.',
+      'Busca pelo código (F01, f1, r.d, SP) ou por palavra (degelo, diferencial, retardo, sensor), com filtro por categoria e opção de buscar em todos os modelos.',
+      'Aba Ligação elétrica: régua de bornes colorida por função, tabela de ligação, corrente máxima de cada relé e os avisos de segurança (quando usar contatora).',
+      'Os valores ainda estão marcados "a conferir com o manual": a numeração das funções muda entre versões do mesmo modelo. Confira a etiqueta do controlador antes de ajustar ou ligar.',
+      'Funciona sem internet.',
     ],
   },
   {

@@ -9,7 +9,7 @@ import type { NomeIcone } from './comp/Icone';
 /** Telas que têm dicas: "aba.ficha". */
 export type TelaDica =
   | 'diag.leituras' | 'diag.resultado' | 'diag.estatica' | 'diag.equalizar'
-  | 'consulta.pt' | 'consulta.linha' | 'consulta.vet' | 'consulta.faixas' | 'consulta.vinhos' | 'consulta.simulador'
+  | 'consulta.pt' | 'consulta.linha' | 'consulta.vet' | 'consulta.faixas' | 'consulta.vinhos' | 'consulta.simulador' | 'consulta.compressores' | 'consulta.controladores'
   | 'aparelhos.vivo' | 'aparelhos.vacuometro' | 'aparelhos.relogio' | 'aparelhos.foto' | 'aparelhos.bluetooth'
   | 'servico.agenda' | 'servico.atendimentos' | 'servico.equipamentos' | 'servico.ficha';
 
@@ -48,6 +48,10 @@ export const DICAS: readonly Dica[] = [
     texto: 'Veja a faixa de cada tipo de vinho e grave-a como temperatura da adega para o diagnóstico usar a faixa certa.' },
   { id: 'consulta-simulador-ciclo', tela: 'consulta.simulador', icone: 'circuito', titulo: 'Ciclo ao vivo',
     texto: 'O simulador mostra o ciclo com as suas leituras. Toque em um componente para ver o que ele faz e o que a leitura indica.' },
+  { id: 'consulta-compressores-busca', tela: 'consulta.compressores', icone: 'lupa', titulo: 'Ficha do compressor',
+    texto: 'Digite o modelo da etiqueta, inteiro ou só um pedaço, sem se preocupar com espaço ou hífen. Toque em Copiar para levar a ficha ao orçamento ou à conversa.' },
+  { id: 'consulta-controladores-busca', tela: 'consulta.controladores', icone: 'circuito', titulo: 'Funções do controlador',
+    texto: 'Escolha marca e modelo e busque pelo código (F01, r.d) ou por palavra (degelo, retardo). Em Ligação elétrica estão os bornes e o limite de cada relé.' },
   // Aparelhos
   { id: 'aparelhos-vivo-conectar', tela: 'aparelhos.vivo', icone: 'bluetooth', titulo: 'Manifold ao vivo',
     texto: 'Ligue o manifold digital e toque em Conectar. O app mostra pressões, saturação, SA e SR a cada segundo, sem digitar.' },
@@ -77,7 +81,8 @@ export const ABAS_DICAS: { id: string; nome: string; telas: { tela: TelaDica; no
     { tela: 'diag.estatica', nome: 'Estática' }, { tela: 'diag.equalizar', nome: 'Equalizar' } ] },
   { id: 'consulta', nome: 'Consulta', telas: [
     { tela: 'consulta.pt', nome: 'P×T' }, { tela: 'consulta.linha', nome: 'Linha' }, { tela: 'consulta.vet', nome: 'VET' },
-    { tela: 'consulta.faixas', nome: 'Faixas' }, { tela: 'consulta.vinhos', nome: 'Vinhos' }, { tela: 'consulta.simulador', nome: 'Simulador' } ] },
+    { tela: 'consulta.faixas', nome: 'Faixas' }, { tela: 'consulta.vinhos', nome: 'Vinhos' }, { tela: 'consulta.simulador', nome: 'Simulador' }, { tela: 'consulta.compressores', nome: 'Compressores' },
+    { tela: 'consulta.controladores', nome: 'Controladores' } ] },
   { id: 'aparelhos', nome: 'Aparelhos', telas: [
     { tela: 'aparelhos.vivo', nome: 'Ao vivo' }, { tela: 'aparelhos.vacuometro', nome: 'Vacuômetro' },
     { tela: 'aparelhos.relogio', nome: 'Relógio' }, { tela: 'aparelhos.foto', nome: 'Foto (IA)' }, { tela: 'aparelhos.bluetooth', nome: 'Captura Bluetooth' } ] },
