@@ -73,7 +73,17 @@ fun AppRelogio(contexto: (Acoes) -> Contexto, paginaInicial: Int = 0, abrirAtual
     val foco = remember { FocusRequester() }
     var giro by remember { mutableFloatStateOf(0f) }
 
-    CompositionLocalProvider(LocalContexto provides c, LocalEstilo provides Estilos.de(tema)) {
+    // Primeira abertura depois da atualização: mostra a lista dos 9 temas uma vez.
+    LaunchedEffect(Unit) {
+        val aj = c.monitor.ajustes
+        if (!aj.temasApresentados) { aj.temasApresentados = true; sobreposta = Sobreposta.Temas }
+    }
+
+    CompositionLocalProvider(
+        LocalContexto provides c,
+        LocalEstilo provides Estilos.de(tema),
+        app.refrigeracao.campo.relogio.tema.LocalNivelTexto provides c.monitor.ajustes.tamanhoTexto.coerceIn(0, 2),
+    ) {
         Box(
             Modifier.fillMaxSize()
                 .onRotaryScrollEvent { e ->

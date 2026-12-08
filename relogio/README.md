@@ -26,6 +26,10 @@ Alertas, Sistema, Tile e Mostrador.
   sempre a leitura real. Sem dado do celular aparece "--" e o aviso "Sem sinal do celular".
 - Economia de energia (Sistema): fundo preto, sem animação, sem ponteiro de segundos. Alto contraste: cores
   mais fortes no tema original.
+- Tamanho do texto (Sistema): Normal, Grande (1,2×) ou Máximo (1,4×). Em Grande e Máximo a página inteira
+  aumenta e rola na vertical; cada linha encolhe só o que precisa para caber no círculo na altura em que está
+  (cabeçalho e rodapé ficam no tamanho Normal). O Mostrador não muda. Em Normal o desenho é o de sempre.
+- Na primeira abertura depois de instalar, o app mostra a lista dos 9 temas uma vez.
 
 ## Pastas
 
@@ -41,5 +45,6 @@ Alertas, Sistema, Tile e Mostrador.
 ## Testes
 
 `gradle testDebugUnitTest` roda os testes do monitor, o teste do gerenciador de temas e tira as 99 fotos
-(9 temas × 11 páginas) em 44 mm (`app/build/capturas/`) e em 40 mm (`app/build/capturas-40mm/`). As fotos
+(9 temas × 11 páginas) em 44 mm (`app/build/capturas/`), em 40 mm (`app/build/capturas-40mm/`) e em 44 mm com
+o texto Máximo (`app/build/capturas-maximo/`). As fotos
 são do Robolectric no computador; não substituem o teste no relógio.

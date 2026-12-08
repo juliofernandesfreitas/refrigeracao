@@ -95,7 +95,7 @@ fun Miniatura(tema: TemaId, tamanhoCw: Float, pagina: Pagina = Pagina.Painel, mo
     val cw = LocalCw.current
     val c = LocalContexto.current
     Box(modifier.size(tamanhoCw.cw).clip(CircleShape).background(Color.Black)) {
-        CompositionLocalProvider(LocalCw provides cw * (tamanhoCw / 100f), LocalContexto provides c.miniatura()) {
+        CompositionLocalProvider(LocalCw provides cw * (tamanhoCw / 100f), LocalContexto provides c.miniatura(), app.refrigeracao.campo.relogio.tema.LocalNivelTexto provides 0) {
             PaginaDoTema(tema, pagina)
             AcabamentoDoTema(tema, pagina.ordinal)
         }

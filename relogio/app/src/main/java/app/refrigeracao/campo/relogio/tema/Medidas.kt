@@ -31,6 +31,17 @@ val Number.cwSp: TextUnit
         return with(LocalDensity.current) { (LocalCw.current * n).toSp() }
     }
 
+/** Tamanho do texto escolhido em Sistema: 0 Normal, 1 Grande, 2 Máximo. */
+val LocalNivelTexto = staticCompositionLocalOf { 0 }
+
+val NOMES_NIVEL_TEXTO = listOf("Normal", "Grande", "Máximo")
+
+/**
+ * Quanto a página aumenta em cada nível: tudo cresce junto (letras, cartões, medidores), a página
+ * rola na vertical e cada linha encolhe só o necessário para caber no círculo (ver ColunaRedonda).
+ */
+fun zoomDoNivel(nivel: Int): Float = when (nivel) { 1 -> 1.2f; 2 -> 1.4f; else -> 1f }
+
 /** Raiz do tema: mede a tela e fornece a unidade. */
 @Composable
 fun TemaRelogio(conteudo: @Composable () -> Unit) {

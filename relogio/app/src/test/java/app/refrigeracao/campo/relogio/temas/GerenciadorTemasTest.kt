@@ -71,4 +71,36 @@ class GerenciadorTemasTest {
         assertTrue(mon.cronometro.rodando)
         regra.onRoot().captureRoboImage("build/capturas/gerenciador/04-original.png")
     }
+
+    @Test
+    fun listaAbreNaPrimeiraVez() {
+        val mon = Cenario.monitor(Cenario.novos, TemaId.ORIGINAL)
+        mon.ajustes.temasApresentados = false
+        regra.setContent {
+            TemaRelogio {
+                AppRelogio(contexto = { a -> Contexto(mon, mon.ultima!!, Cenario.agora, ligado = true, demo = false, bateriaRelogio = 78, acoes = a) })
+            }
+        }
+        regra.waitForIdle()
+        regra.onNodeWithText("Toque para pré-visualizar").assertExists()
+        assertTrue(mon.ajustes.temasApresentados)
+    }
+
+    @Test
+    fun tamanhoDoTextoNoSistema() {
+        val mon = Cenario.monitor(Cenario.novos, TemaId.SAMSUNG_01)
+        regra.setContent {
+            TemaRelogio {
+                AppRelogio(
+                    contexto = { a -> Contexto(mon, mon.ultima!!, Cenario.agora, ligado = true, demo = false, bateriaRelogio = 78, acoes = a) },
+                    paginaInicial = Pagina.Sistema.ordinal,
+                )
+            }
+        }
+        regra.onNodeWithText("Tamanho do texto").performClick()
+        regra.waitForIdle()
+        assertEquals(1, mon.ajustes.tamanhoTexto)
+        regra.onNodeWithText("Grande").assertExists()
+        regra.onRoot().captureRoboImage("build/capturas/gerenciador/05-sistema-grande.png")
+    }
 }

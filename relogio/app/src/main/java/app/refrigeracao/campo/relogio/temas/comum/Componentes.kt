@@ -30,6 +30,7 @@ import androidx.compose.runtime.getValue
 import androidx.compose.runtime.remember
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.foundation.verticalScroll
 import androidx.compose.ui.draw.drawBehind
 import androidx.compose.ui.draw.scale
 import androidx.compose.ui.geometry.CornerRadius
@@ -274,11 +275,8 @@ fun Chama(esquerda: Boolean) {
 fun TelaTema(topoCw: Float = 3.6f, modifier: Modifier = Modifier, conteudo: @Composable ColumnScope.() -> Unit) {
     val c = LocalContexto.current
     Box(modifier.fillMaxSize().background(Color.Black)) {
-        Column(
-            Modifier.fillMaxSize().padding(top = topoCw.cw),
-            horizontalAlignment = Alignment.CenterHorizontally,
-            content = conteudo,
-        )
+        // Com texto Grande ou Máximo a página aumenta e rola na vertical (ver ColunaRolavel).
+        ColunaRolavel(androidx.compose.foundation.rememberScrollState(), Modifier.padding(top = topoCw.cw, bottom = 12f.cw), conteudo)
         if (c.semSinal) SemSinal(Modifier.align(Alignment.Center))
     }
 }

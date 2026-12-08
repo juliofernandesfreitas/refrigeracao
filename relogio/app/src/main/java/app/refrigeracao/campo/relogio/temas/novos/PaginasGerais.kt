@@ -153,10 +153,7 @@ fun SistemaNovo() {
     val aj = c.monitor.ajustes
     val rolagem = rememberScrollState()
     Box(Modifier.fillMaxSize().background(Color.Black)) {
-        Column(
-            Modifier.fillMaxSize().verticalScroll(rolagem).padding(top = (if (e.id == SAMSUNG_02 || e.id == SAMSUNG_03) 8f else topoPadrao).cw, bottom = 26.4f.cw),
-            horizontalAlignment = Alignment.CenterHorizontally,
-        ) {
+        app.refrigeracao.campo.relogio.temas.comum.ColunaRolavel(rolagem, Modifier.padding(top = (if (e.id == SAMSUNG_02 || e.id == SAMSUNG_03) 8f else topoPadrao).cw, bottom = 26.4f.cw)) {
             when (e.id) {
                 SAMSUNG_02 -> Cabecalho("Sistema", marca = false, iconeTitulo = Ic.Engrenagem, tituloCw = 5.0f, larguraCw = 62f)
                 SAMSUNG_03 -> Row(verticalAlignment = Alignment.CenterVertically) { Icone(Ic.Engrenagem, 5.8f, e.cor.baixaClara); EspH(1.7f); T("Sistema", 5.5f, peso = FontWeight.Medium) }
@@ -167,20 +164,28 @@ fun SistemaNovo() {
             val h = if (e.id == SAMSUNG_05 || e.id == GARMIN_05) 11.4f else 10.6f
             val vao = if (e.id == GARMIN_01 || e.id == GARMIN_03) 0.5f else 0.9f
             val corIcone = if (e.laranja) e.cor.acento else if (e.id == SAMSUNG_04) e.cor.baixaClara else Color.White
-            Column(verticalArrangement = Arrangement.spacedBy(vao.cw), horizontalAlignment = Alignment.CenterHorizontally) {
-                val larguras = listOf(72f, 84f, 86f, 84f, 78f, 78f, 78f, 78f, 78f)
-                var i = 0
-                @Composable fun w() = Modifier.width(larguras[(i++).coerceAtMost(larguras.lastIndex)].cw)
-                Linha(w(), Ic.Floco, "Refrigerante", c.fluido, h, corIcone, sub = e.id == SAMSUNG_05 || e.id == GARMIN_05) { c.acoes.abrir(Sobreposta.Fluido) }
-                Linha(w(), Ic.Paleta, "Tema", TemaId.de(aj.tema).nome, h, corIcone, sub = e.id == SAMSUNG_05 || e.id == GARMIN_05) { c.acoes.abrir(Sobreposta.Temas) }
-                Linha(w(), Ic.Sino, "Alertas", null, h, corIcone, ligado = aj.alertasAtivos, aoMudar = { aj.alertasAtivos = it })
-                Linha(w(), Ic.Deslizadores, "Limites de alerta", null, h, corIcone) { c.acoes.abrir(Sobreposta.Limites) }
-                Linha(w(), Ic.Documento, "Registro de dados", null, h, corIcone, ligado = aj.registro, aoMudar = { aj.registro = it })
-                Linha(w(), Ic.Raio, "Economia de energia", null, h, corIcone, ligado = aj.economia, aoMudar = { aj.economia = it })
-                Linha(w(), Ic.Vacuo, "Vácuo e testes", null, h, corIcone) { c.acoes.abrir(Sobreposta.AjustesTestes) }
-                Linha(w(), Ic.Paleta, "Alto contraste", null, h, corIcone, ligado = aj.altoContraste, aoMudar = { aj.altoContraste = it })
-                Linha(w(), Ic.Info, "Sobre o app", "v" + BuildConfig.VERSION_NAME, h, corIcone, sub = e.id == SAMSUNG_05 || e.id == GARMIN_05) { c.acoes.abrirAtualizacao() }
-            }
+            val larguras = listOf(72f, 84f, 86f, 86f, 84f, 78f, 78f, 78f, 78f, 78f)
+            var i = 0
+            @Composable fun w() = Modifier.width(larguras[(i++).coerceAtMost(larguras.lastIndex)].cw)
+            Linha(w(), Ic.Floco, "Refrigerante", c.fluido, h, corIcone, sub = e.id == SAMSUNG_05 || e.id == GARMIN_05) { c.acoes.abrir(Sobreposta.Fluido) }
+            Esp(vao)
+            Linha(w(), Ic.Paleta, "Tema", TemaId.de(aj.tema).nome, h, corIcone, sub = e.id == SAMSUNG_05 || e.id == GARMIN_05) { c.acoes.abrir(Sobreposta.Temas) }
+            Esp(vao)
+            Linha(w(), Ic.Documento, "Tamanho do texto", app.refrigeracao.campo.relogio.tema.NOMES_NIVEL_TEXTO[aj.tamanhoTexto.coerceIn(0, 2)], h, corIcone, sub = e.id == SAMSUNG_05 || e.id == GARMIN_05) { aj.tamanhoTexto = (aj.tamanhoTexto + 1) % 3 }
+            Esp(vao)
+            Linha(w(), Ic.Sino, "Alertas", null, h, corIcone, ligado = aj.alertasAtivos, aoMudar = { aj.alertasAtivos = it })
+            Esp(vao)
+            Linha(w(), Ic.Deslizadores, "Limites de alerta", null, h, corIcone) { c.acoes.abrir(Sobreposta.Limites) }
+            Esp(vao)
+            Linha(w(), Ic.Documento, "Registro de dados", null, h, corIcone, ligado = aj.registro, aoMudar = { aj.registro = it })
+            Esp(vao)
+            Linha(w(), Ic.Raio, "Economia de energia", null, h, corIcone, ligado = aj.economia, aoMudar = { aj.economia = it })
+            Esp(vao)
+            Linha(w(), Ic.Vacuo, "Vácuo e testes", null, h, corIcone) { c.acoes.abrir(Sobreposta.AjustesTestes) }
+            Esp(vao)
+            Linha(w(), Ic.Paleta, "Alto contraste", null, h, corIcone, ligado = aj.altoContraste, aoMudar = { aj.altoContraste = it })
+            Esp(vao)
+            Linha(w(), Ic.Info, "Sobre o app", "v" + BuildConfig.VERSION_NAME, h, corIcone, sub = e.id == SAMSUNG_05 || e.id == GARMIN_05) { c.acoes.abrirAtualizacao() }
         }
         // Esmaece embaixo, como as listas do Wear OS, para nada aparecer cortado pela borda redonda.
         Box(Modifier.align(Alignment.BottomCenter).fillMaxWidth().height(14f.cw).background(Brush.verticalGradient(listOf(Color.Transparent, Color.Black.copy(alpha = 0.9f), Color.Black))))

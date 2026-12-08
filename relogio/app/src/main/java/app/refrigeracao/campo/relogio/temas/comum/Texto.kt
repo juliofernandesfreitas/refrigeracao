@@ -56,6 +56,7 @@ fun TA(
     maxLinhas: Int = 1,
     alturaLinha: Float? = null,
 ) {
+    val base = tamanhoCw * LocalEscalaTexto.current
     BasicText(
         text = texto,
         modifier = modifier,
@@ -64,7 +65,7 @@ fun TA(
             fontFamily = fonte,
             fontWeight = peso,
             fontStyle = if (italico) FontStyle.Italic else FontStyle.Normal,
-            fontSize = (tamanhoCw * LocalEscalaTexto.current).cwSp,
+            fontSize = base.cwSp,
             letterSpacing = espacamentoEm.em,
             textAlign = alinhar,
             fontFeatureSettings = "tnum",
