@@ -21,7 +21,7 @@ export const NOVIDADES: readonly Novidade[] = [
     itens: [
       'Aparelhos › Relógio ficava para sempre em "Procurando o relógio…" e o cartão de parear não aparecia. Corrigido; as leituras também não estavam indo para o relógio por causa disso.',
       'O cartão "Depuração sem fio" aparece logo, mesmo enquanto o celular procura o relógio.',
-      'A escolha da taxa da tela (120 Hz) em Ajustes tinha o mesmo defeito e também foi corrigida.',
+      'A escolha da taxa da tela (120 Hz) em Aparência tinha o mesmo defeito e também foi corrigida.',
       'Com o próximo APK do celular, o relógio ligado aparece mesmo antes de ter o app, com a indicação "(sem o app)".',
     ],
   },
