@@ -91,7 +91,7 @@ jobs:
       - name: Compila o app do celular
         run: |
           set -o pipefail
-          { npm ci && npm test && npm run android && cd android && chmod +x gradlew && ./gradlew assembleDebug --no-daemon; } 2>&1 | tee -a "$RUNNER_TEMP/celular.log"
+          { npm ci && npm test && npm run android && cd android && chmod +x gradlew && ./gradlew assembleRelease --no-daemon; } 2>&1 | tee -a "$RUNNER_TEMP/celular.log"
       - name: Resumo do erro
         if: failure()
         run: |

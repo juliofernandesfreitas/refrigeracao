@@ -257,6 +257,7 @@ public class RelogioPlugin extends Plugin {
 
     /** Conecta: procura o relógio na rede sozinho; se não achar e vier endereço:porta, usa ele. */
     private AdbRelogio conectarAdb(String host, Integer porta) throws Exception {
+        if (android.os.Build.VERSION.SDK_INT < 30) throw new Exception("A depuração sem fio precisa de Android 11 ou mais novo no celular.");
         AdbRelogio adb = AdbRelogio.obter(getContext());
         if (adb.isConnected()) return adb;
         avisar("conectando", 0, "Procurando o relógio na rede Wi-Fi…");
