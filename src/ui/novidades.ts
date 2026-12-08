@@ -16,7 +16,7 @@ export interface Novidade {
 export const NOVIDADES: readonly Novidade[] = [
   {
     id: '2026-12-08 12:00',
-    versao: '0.1.89',
+    versao: '0.1.93',
     titulo: 'Gerador de parâmetros do controlador',
     itens: [
       'Nova aba Consulta › Controladores › Gerar: escreva o que precisa (ex.: "câmara de congelados a −18 °C, degelo elétrico 4 vezes ao dia, 2 sensores, proteção de 3 min no compressor") ou toque nos atalhos (Congelados, Resfriados, Cervejeira, Adega, Balcão frigorífico) e receba a tabela pronta com os códigos do modelo escolhido (SP, F02, r.d…).',
