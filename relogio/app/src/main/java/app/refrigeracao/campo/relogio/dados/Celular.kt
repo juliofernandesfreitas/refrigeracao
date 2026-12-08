@@ -9,6 +9,8 @@ import org.json.JSONObject
 object Celular {
     /** Depois disso sem mensagem, a luz fica âmbar e os números ficam apagados. */
     const val SEM_SINAL_MS = 5_000L
+    /** Pela internet o celular manda a cada 2 s (parado, a cada 6 s) e cada mensagem pode atrasar. */
+    const val SEM_SINAL_INTERNET_MS = 15_000L
 
     private val _leituras = MutableStateFlow<Leituras?>(null)
     val leituras: StateFlow<Leituras?> = _leituras.asStateFlow()
@@ -23,12 +25,14 @@ object Celular {
         _ultimaChegada.value = agora
     }
 
-    fun ligado(agora: Long): Boolean = agora - _ultimaChegada.value < SEM_SINAL_MS
+    fun ligado(agora: Long): Boolean =
+        agora - _ultimaChegada.value < if (_leituras.value?.internet == true) SEM_SINAL_INTERNET_MS else SEM_SINAL_MS
 
     fun interpretar(json: String): Leituras {
         val o = JSONObject(json)
         return Leituras(
             momento = o.optLong("t", 0L),
+            internet = o.optBoolean("internet", false),
             manifold = o.optJSONObject("manifold")?.let { m ->
                 Manifold(
                     conectado = m.optBoolean("conectado", false),

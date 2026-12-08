@@ -24,6 +24,7 @@ import java.io.File
  * 1. o celular abre o canal "/refrigeracao/apk" e manda o APK novo pelo Bluetooth;
  * 2. o relógio grava o arquivo e confere: mesmo pacote, versão maior e mesma assinatura;
  * 3. aparece um aviso "Atualizar?"; um toque instala (ver [Instalador]).
+ * O relógio também baixa sozinho pela internet dele ([BuscaInternet]) e cai no mesmo passo 2.
  * A outra via (depuração sem fio, feita pelo celular) não passa por aqui.
  */
 object Atualizador {
@@ -43,7 +44,7 @@ object Atualizador {
     private const val ID_AVISO = 41
 
     private fun pasta(ctx: Context) = File(ctx.filesDir, "atualizacao").apply { mkdirs() }
-    private fun arquivoTemporario(ctx: Context) = File(pasta(ctx), "recebendo.apk")
+    fun arquivoTemporario(ctx: Context) = File(pasta(ctx), "recebendo.apk")
     fun arquivoPronto(ctx: Context) = File(pasta(ctx), "relogio.apk")
 
     fun comecarAReceber(ctx: Context, canal: ChannelClient.Channel) {
@@ -61,6 +62,14 @@ object Atualizador {
             _estado.value = Estado.Erro("A transferência caiu. O celular tenta de novo.")
             return
         }
+        arquivoChegou(ctx, tmp)
+    }
+
+    /** Baixando pela internet do próprio relógio ([BuscaInternet]). */
+    fun baixando() { _estado.value = Estado.Recebendo }
+
+    /** O APK novo terminou de chegar (pelo celular ou pela internet): confere e pergunta "Atualizar?". */
+    fun arquivoChegou(ctx: Context, tmp: File) {
         val pronto = arquivoPronto(ctx)
         pronto.delete()
         if (!tmp.renameTo(pronto)) {
@@ -135,7 +144,7 @@ object Atualizador {
         val aviso = NotificationCompat.Builder(ctx, CANAL_AVISO)
             .setSmallIcon(R.drawable.ic_frente)
             .setContentTitle("Atualizar o app?")
-            .setContentText("Versão ${pronta.versaoNome} chegou do celular. Toque para instalar.")
+            .setContentText("Versão ${pronta.versaoNome} pronta. Toque para instalar.")
             .setContentIntent(abrir)
             .setAutoCancel(true)
             .setPriority(NotificationCompat.PRIORITY_HIGH)

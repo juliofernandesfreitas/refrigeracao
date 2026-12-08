@@ -54,6 +54,8 @@ class MainActivity : ComponentActivity() {
     override fun onResume() {
         super.onResume()
         Atualizador.conferir(this)
+        // Procura versão nova pela internet do próprio relógio (no máximo a cada 6 h).
+        app.refrigeracao.campo.relogio.atualizacao.BuscaInternet.procurar(this)
     }
 
     /** Deixa a versão do relógio guardada na Data Layer, para o celular saber se precisa mandar atualização. */

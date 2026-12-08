@@ -26,6 +26,10 @@ Mensagem (`MessageClient`) no caminho `/refrigeracao/leituras`, cerca de 1 por s
 - Qualquer campo pode faltar ou vir `null`: o relógio mostra `--`.
 - O relógio **não calcula** nada: saturação, SA e SR já vêm prontos do celular (uma fonte só de verdade).
 - Sem mensagem por 5 s, o relógio mostra "SEM SINAL DO CELULAR" e apaga os números.
+- **Pela internet:** sem Bluetooth, o Google entrega a mensagem pela internet (4G ou Wi-Fi do relógio; precisa da
+  "Conexão remota" ligada no Galaxy Wearable). O celular sabe pelo `isNearby()` do nó, manda `"internet": true`
+  e passa a enviar a cada 2 s (parado, a cada 6 s). Com `internet`, o relógio espera 15 s antes de "sem sinal"
+  e mostra "Pela internet".
 
 ## Versão do relógio (relógio → celular)
 
@@ -44,6 +48,13 @@ Na primeira vez, o relógio precisa da permissão "instalar apps desconhecidos".
 ```
 adb shell appops set app.refrigeracao.campo REQUEST_INSTALL_PACKAGES allow
 ```
+
+## Atualização pela internet do próprio relógio
+
+Ao abrir (no máximo a cada 6 h) ou no botão "Procurar" da tela de atualização, o relógio consulta
+`api.github.com/repos/juliofernandesfreitas/refrigeracao/releases`, pega a maior tag `relogio-N` final com APK e N maior
+que o instalado, baixa pela internet dele e segue o passo 3 acima (`atualizacao/BuscaInternet.kt`).
+Só funciona enquanto o repositório estiver público.
 
 ## Atualização por depuração sem fio (celular → relógio)
 

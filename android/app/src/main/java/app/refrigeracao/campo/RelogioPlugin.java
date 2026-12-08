@@ -136,11 +136,14 @@ public class RelogioPlugin extends Plugin {
         final byte[] dados = json.getBytes(StandardCharsets.UTF_8);
         envio.execute(() -> {
             int enviados = 0;
+            int perto = 0;
             try {
                 for (Node n : relogios(false)) {
                     try {
                         Tasks.await(Wearable.getMessageClient(getContext()).sendMessage(n.getId(), CAMINHO_LEITURAS, dados), 5, TimeUnit.SECONDS);
                         enviados++;
+                        // Perto = Bluetooth. Longe = o Google entrega pela internet (4G ou Wi-Fi do relógio).
+                        if (n.isNearby()) perto++;
                     } catch (Exception e) {
                         nosEm = 0; // procura de novo na próxima
                     }
@@ -150,6 +153,7 @@ public class RelogioPlugin extends Plugin {
             }
             JSObject r = new JSObject();
             r.put("enviados", enviados);
+            r.put("perto", perto);
             call.resolve(r);
         });
     }
