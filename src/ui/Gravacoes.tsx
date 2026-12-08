@@ -13,6 +13,8 @@ import { Icone } from './comp/Icone';
 import {
   anotarGravacao, apagarGravacao, dispensarAviso, encerrarGravacao, gravarDeNovo, ligarGravacaoAutomatica, salvarGravacaoAgora, useGravacoes, verificarAgora,
 } from './gravacoes';
+import { desconectarManifold } from './ManifoldBluetooth';
+import { desconectarVacuometro } from './VacuometroTesto';
 import { INTERVALO_VERIFICACAO_S, problemasDe, type ItemAviso, type Verificacao } from '../core/avisosGravacao';
 
 const NOME: Record<string, string> = { manifold: 'Manifold', vacuometro: 'Vacuômetro' };
@@ -214,9 +216,9 @@ export function Gravacoes({ unidade }: { unidade: UnidadePressao }) {
           <button type="button" class="botao botao-texto" onClick={verificarAgora}>Verificar agora</button>
           <HistoricoAvisos g={atual} />
           <button type="button" class="botao botao-principal largura-toda" onClick={encerrarGravacao}>
-            <Icone nome="ok" />Encerrar e salvar
+            <Icone nome="ok" />Parar de gravar e salvar
           </button>
-          <p class="nota ajuda">Para de gravar e salva. Os instrumentos continuam conectados; a próxima gravação começa quando você conectar de novo ou tocar em Gravar de novo.</p>
+          <p class="nota ajuda">Os instrumentos continuam conectados; a próxima gravação começa quando você conectar de novo ou tocar em Gravar de novo. Para encerrar tudo, use Encerrar atendimento na barra de baixo.</p>
           <button type="button" class="botao botao-secundario largura-toda" onClick={salvarGravacaoAgora}>Salvar e começar outra</button>
           <p class="nota ajuda">Separa um serviço do outro sem parar de gravar.</p>
         </section>
@@ -345,7 +347,6 @@ export function AvisoGravando() {
             {n > 0 ? `! ${n === 1 ? '1 aviso' : `${n} avisos`}` : '✓ tudo certo'}
           </button>
         )}
-        <button type="button" class="grav-encerrar" onClick={encerrarGravacao}>Encerrar e salvar</button>
       </p>
       <Folha aberta={aberto && !!ultima} titulo="Última verificação" aoFechar={() => setAberto(false)} rotuloFechar="Fechar">
         {ultima && <>
@@ -394,5 +395,90 @@ export function AlertaAoVivo() {
         <button type="button" class="botao botao-principal" onClick={() => { setDetalhe(false); dispensarAviso(); }}>Entendi</button>
       </div>
     </div>
+  );
+}
+
+interface PropsBarraColeta {
+  /** Leva para Aparelhos › Gravações. */
+  aoVerGravacoes: () => void;
+  /** Abre "Salvar atendimento" do Diagnóstico; ausente quando não há leituras na tela. */
+  aoSalvarDiagnostico?: () => void;
+}
+
+/**
+ * Barra fixa acima da navegação, em todas as telas, enquanto a coleta está gravando:
+ * "Gravando · 12 min" e o botão Encerrar atendimento (para a gravação, salva e desconecta os instrumentos).
+ */
+export function BarraColeta({ aoVerGravacoes, aoSalvarDiagnostico }: PropsBarraColeta) {
+  const { atual, lista } = useGravacoes();
+  const [folha, setFolha] = useState<'fechada' | 'confirmar' | 'pronto'>('fechada');
+  const [idSalva, setIdSalva] = useState<string | null>(null);
+  useAgora(!!atual);
+  const visivel = !!atual;
+  useEffect(() => {
+    document.body.classList.toggle('gravando', visivel);
+    return () => document.body.classList.remove('gravando');
+  }, [visivel]);
+
+  const encerrar = async (desconectar: boolean) => {
+    const id = atual?.id;
+    encerrarGravacao();
+    if (desconectar) { await desconectarManifold(); await desconectarVacuometro(); }
+    setFolha('pronto');
+    setIdSalva(id ?? null);
+  };
+  const gravada = idSalva ? lista.find((g) => g.id === idSalva) ?? null : null;
+
+  const ultima = atual ? [...atual.avisos].reverse().find((v) => v.itens.length > 0) ?? null : null;
+  const n = problemasDe(ultima);
+  return (
+    <>
+      {atual && (
+        <div class="grav-barra" role="region" aria-label="Coleta de dados">
+          <span class="grav-barra-texto">
+            <span class="grav-ponto" aria-hidden="true" />
+            <span><strong>Gravando</strong> · {fmtDuracao(Math.max(0, (Date.now() - atual.inicio) / 1000))}{n > 0 && <span class="grav-barra-avisos"> · ! {n}</span>}</span>
+          </span>
+          <button type="button" class="botao grav-barra-botao" onClick={() => setFolha('confirmar')}>Encerrar atendimento</button>
+        </div>
+      )}
+      <Folha aberta={folha !== 'fechada'} titulo={folha === 'pronto' ? 'Atendimento encerrado' : 'Encerrar atendimento?'}
+        aoFechar={() => setFolha('fechada')} rotuloFechar={folha === 'pronto' ? 'Pronto' : 'Cancelar'}>
+        {folha === 'confirmar' && atual && (
+          <>
+            <p class="nota">
+              Para a coleta de dados e salva a gravação: {fmtDuracao(Math.max(0, (Date.now() - atual.inicio) / 1000))} de{' '}
+              {instrumentosDa(atual).map((i) => NOME[i].toLowerCase()).join(' e ') || 'leituras'}.
+            </p>
+            <button type="button" class="botao botao-principal largura-toda" onClick={() => void encerrar(true)}>
+              <Icone nome="ok" />Encerrar e desconectar os instrumentos
+            </button>
+            <button type="button" class="botao botao-secundario largura-toda grav-folha-botao" onClick={() => void encerrar(false)}>
+              Só parar de gravar (continuar vendo ao vivo)
+            </button>
+          </>
+        )}
+        {folha === 'pronto' && (
+          <>
+            <p class="nota">
+              {gravada ? `Gravação salva em Aparelhos › Gravações (${fmtDuracao(duracaoS(gravada))}).` : 'A coleta foi encerrada. Foi curta demais (menos de 10 segundos) para virar gravação.'}
+            </p>
+            {gravada && (
+              <button type="button" class="botao botao-principal largura-toda" onClick={() => { setFolha('fechada'); aoVerGravacoes(); }}>
+                Ver a gravação
+              </button>
+            )}
+            {aoSalvarDiagnostico && (
+              <>
+                <button type="button" class="botao botao-secundario largura-toda grav-folha-botao" onClick={() => { setFolha('fechada'); aoSalvarDiagnostico(); }}>
+                  Salvar também as leituras do Diagnóstico
+                </button>
+                <p class="nota ajuda">O Diagnóstico tem leituras na tela. Salve como atendimento para abrir de novo depois.</p>
+              </>
+            )}
+          </>
+        )}
+      </Folha>
+    </>
   );
 }

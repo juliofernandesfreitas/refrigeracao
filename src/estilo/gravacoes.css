@@ -79,3 +79,26 @@
   background: var(--cor-superficie); color: var(--cor-tinta); font: inherit; font-size: var(--fs-legenda); font-weight: var(--fw-forte);
 }
 .grav-selo + .grav-encerrar { margin-left: 0; }
+
+/* Barra "Gravando · Encerrar atendimento": fixa acima da navegação, em todas as telas, enquanto grava. */
+.grav-barra {
+  position: fixed; z-index: 16; left: 10px; right: 10px; max-width: 700px; margin: 0 auto;
+  bottom: calc(var(--altura-nav) + env(safe-area-inset-bottom) + 6px);
+  display: flex; align-items: center; justify-content: space-between; gap: var(--e2);
+  padding: 6px 6px 6px 14px; min-height: 52px; border-radius: 18px;
+  background: var(--cor-painel); color: var(--cor-painel-texto); box-shadow: var(--sombra-painel, 0 6px 20px rgba(0,0,0,.25));
+  font-size: var(--fs-rotulo); font-variant-numeric: tabular-nums;
+}
+:root[data-barra="flutuante"] .grav-barra { bottom: calc(var(--altura-nav) + env(safe-area-inset-bottom) + 12px); }
+.grav-barra-texto { display: flex; align-items: center; gap: 8px; min-width: 0; white-space: nowrap; }
+.grav-barra-avisos { color: var(--cor-painel-critico); font-weight: var(--fw-forte); }
+.grav-barra-botao {
+  flex: none; min-height: 40px; padding: 8px 14px; border-radius: 14px; border: 0;
+  background: var(--cor-critico); color: #fff; font-weight: var(--fw-forte); white-space: nowrap;
+}
+.grav-folha-botao { margin-top: var(--e2); }
+/* Com a barra de gravação, o conteúdo e a barra de resultado do Diagnóstico sobem para não ficar por baixo dela. */
+body.gravando .tela { padding-bottom: calc(var(--altura-nav) + env(safe-area-inset-bottom) + 84px); }
+body.gravando .tela-diag { padding-bottom: calc(var(--altura-nav) + env(safe-area-inset-bottom) + 168px); }
+body.gravando .barra-resultado { bottom: calc(var(--altura-nav) + env(safe-area-inset-bottom) + 62px); }
+:root[data-barra="flutuante"] body.gravando .barra-resultado { bottom: calc(var(--altura-nav) + env(safe-area-inset-bottom) + 68px); }
