@@ -45,6 +45,7 @@ open class CapturasTest {
     }
 
     @Test fun original() = tema(TemaId.ORIGINAL)
+    @Test fun leitura() = tema(TemaId.LEITURA)
     @Test fun samsung01() = tema(TemaId.SAMSUNG_01)
     @Test fun samsung02() = tema(TemaId.SAMSUNG_02)
     @Test fun samsung03() = tema(TemaId.SAMSUNG_03)

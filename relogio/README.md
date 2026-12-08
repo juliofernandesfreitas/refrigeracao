@@ -3,7 +3,7 @@
 App nativo (Kotlin + Jetpack Compose) para o Galaxy Watch. O app do celular é web (Capacitor) e não roda
 no relógio, que não tem WebView. Este app só **mostra** o que o celular manda; todo cálculo fica no celular.
 
-- Visual: "Refri Watch Pro", com **9 temas** escolhidos no próprio relógio (Sistema → Tema). Medidas em % da
+- Visual: "Refri Watch Pro", com **10 temas** escolhidos no próprio relógio (Sistema → Tema). Medidas em % da
   largura da tela (`tema/Medidas.kt`), como o `cqw` do protótipo: o mesmo desenho serve no Watch 7 de 40 e 44 mm.
 - Build separado do app do celular: mexer aqui nunca quebra o APK do celular.
 - Montagem: `.github/workflows/relogio.yml` gera `Refrigeracao-Relogio-0.1.N.apk` em Releases (tag `relogio-N`).
@@ -11,10 +11,14 @@ no relógio, que não tem WebView. Este app só **mostra** o que o celular manda
 
 ## Temas
 
-Tema Original (HUD Ciano), Samsung 01 a 05 e Garmin 01, 03 e 05. Cada tema tem as mesmas 11 páginas
+Tema Original (HUD Ciano), **Leitura Fácil**, Samsung 01 a 05 e Garmin 01, 03 e 05. Cada tema tem as mesmas 11 páginas
 (deslizar ou girar o aro): Painel, Manifold, Manifold 02, Temperaturas, Estanqueidade, Vacuômetro, Elevação,
 Alertas, Sistema, Tile e Mostrador.
 
+- **Leitura Fácil** (`temas/leitura/`): feito para ler de relance. Cada tela mostra no máximo dois números
+  grandes (cerca de 3× a letra dos outros temas) e o essencial logo abaixo; os detalhes ficam rolando a tela.
+  Botões redondos grandes nos testes. A página "Tile" vira "Resumo" (LP, HP, vácuo e SH). O "Tamanho do texto"
+  não muda este tema, que já é grande.
 - **Elevação** é o teste de subida do vácuo com a bomba isolada (Δµ, taxa em µ/min, inicial, atual, limite e
   tempo). Das imagens de altitude ficou só o visual.
 - Os temas Garmin são só identidade visual; o app roda no Galaxy Watch.
@@ -29,7 +33,7 @@ Alertas, Sistema, Tile e Mostrador.
 - Tamanho do texto (Sistema): Normal, Grande (1,2×) ou Máximo (1,4×). Em Grande e Máximo a página inteira
   aumenta e rola na vertical; cada linha encolhe só o que precisa para caber no círculo na altura em que está
   (cabeçalho e rodapé ficam no tamanho Normal). O Mostrador não muda. Em Normal o desenho é o de sempre.
-- Na primeira abertura depois de instalar, o app mostra a lista dos 9 temas uma vez.
+- Na primeira abertura depois de instalar, o app mostra a lista dos temas uma vez.
 
 ## Pastas
 
@@ -44,7 +48,7 @@ Alertas, Sistema, Tile e Mostrador.
 
 ## Testes
 
-`gradle testDebugUnitTest` roda os testes do monitor, o teste do gerenciador de temas e tira as 99 fotos
-(9 temas × 11 páginas) em 44 mm (`app/build/capturas/`), em 40 mm (`app/build/capturas-40mm/`) e em 44 mm com
+`gradle testDebugUnitTest` roda os testes do monitor, o teste do gerenciador de temas e tira as 110 fotos
+(10 temas × 11 páginas) em 44 mm (`app/build/capturas/`), em 40 mm (`app/build/capturas-40mm/`) e em 44 mm com
 o texto Máximo (`app/build/capturas-maximo/`). As fotos
 são do Robolectric no computador; não substituem o teste no relógio.

@@ -3,9 +3,10 @@ package app.refrigeracao.campo.relogio.temas
 import androidx.compose.runtime.staticCompositionLocalOf
 import androidx.compose.ui.graphics.Color
 
-/** Os nove temas visuais. A lógica (monitor, testes, alertas) é a mesma; muda a composição visual. */
+/** Os dez temas visuais. A lógica (monitor, testes, alertas) é a mesma; muda a composição visual. */
 enum class TemaId(val nome: String, val descricao: String) {
     ORIGINAL("Tema Original", "HUD Ciano"),
+    LEITURA("Leitura Fácil", "Letras grandes, pouca coisa por tela"),
     SAMSUNG_01("Samsung 01", "Cartões em vidro azul"),
     SAMSUNG_02("Samsung 02", "Arcos e manômetros"),
     SAMSUNG_03("Samsung 03", "Limpo e arejado"),

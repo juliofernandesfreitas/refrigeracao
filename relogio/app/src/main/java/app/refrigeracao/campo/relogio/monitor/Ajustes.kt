@@ -43,8 +43,8 @@ class Ajustes(private val armazem: Armazem) {
     var altoContraste by logico("altoContraste", false)
     /** Tamanho do texto: 0 Normal, 1 Grande, 2 Máximo. */
     var tamanhoTexto by inteiro("texto.tamanho", 0)
-    /** Já mostrou a lista de temas na primeira abertura. */
-    var temasApresentados by logico("temas.apresentados", false)
+    /** Já mostrou a lista de temas na primeira abertura (v2: de novo, para mostrar o tema Leitura Fácil). */
+    var temasApresentados by logico("temas.apresentados.v2", false)
     /** Guardar o histórico das leituras para os gráficos ("Registro de dados"). */
     var registro by logico("registro", true)
 

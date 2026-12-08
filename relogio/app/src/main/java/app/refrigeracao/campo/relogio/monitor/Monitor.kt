@@ -9,7 +9,7 @@ import app.refrigeracao.campo.relogio.dados.Leituras
 
 /**
  * Tudo o que o relógio acompanha, num lugar só e fora das telas: histórico, estatísticas, cronômetro de
- * monitoramento, testes e alertas. Os nove temas só desenham este estado; trocar de tema (ou de página)
+ * monitoramento, testes e alertas. Os temas só desenham este estado; trocar de tema (ou de página)
  * não para nada que estiver em andamento.
  */
 class Monitor(val ajustes: Ajustes) {
