@@ -46,7 +46,7 @@ import { RelogioTela } from './RelogioTela';
 import { iniciarPonteRelogio } from '../relogio/ponte';
 import { PainelManifold } from './PainelManifold';
 import { VacuometroTesto } from './VacuometroTesto';
-import { AlertaAoVivo, Gravacoes } from './Gravacoes';
+import { AlertaAoVivo, BarraColeta, Gravacoes } from './Gravacoes';
 import { iniciarGravacaoAutomatica } from './gravacoes';
 import { BarraInstrumentos, LuzesTopo } from './BarraInstrumentos';
 import { SimuladorExploradorAdiado } from './simulador/adiado';
@@ -525,6 +525,14 @@ export function App() {
         }} />
 
       <AlertaAoVivo />
+      <BarraColeta
+        aoVerGravacoes={() => {
+          if (resultadoAberto) fecharResultado();
+          if (sub) sairDasSubs();
+          if (equipAberto) fecharEquip();
+          setAba('aparelhos'); setFichaAparelhos('gravacoes'); window.scrollTo(0, 0);
+        }}
+        aoSalvarDiagnostico={temLeitura || temEstatica ? () => setFolhaSalvar(true) : undefined} />
       <AvisoSaida visivel={saida.aviso} />
       <ConfirmaSaida aberta={saida.confirmando} aoCancelar={saida.cancelar} aoSair={saida.sair} />
 

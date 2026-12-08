@@ -15,6 +15,16 @@ export interface Novidade {
 
 export const NOVIDADES: readonly Novidade[] = [
   {
+    id: '2026-12-08 20:45',
+    versao: '0.1.104',
+    titulo: 'Botão Encerrar atendimento em todas as telas',
+    itens: [
+      'Enquanto o app grava o manifold ou o vacuômetro, aparece uma barra acima da barra de baixo, em todas as telas, com "Gravando" e o tempo e o botão Encerrar atendimento.',
+      'Encerrar atendimento para a coleta de dados, salva a gravação e desconecta os instrumentos. Se quiser continuar vendo as leituras ao vivo, escolha "Só parar de gravar".',
+      'Depois de encerrar, dá para abrir a gravação na hora e, se o Diagnóstico tiver leituras na tela, salvar também o atendimento.',
+    ],
+  },
+  {
     id: '2026-12-08 20:30',
     versao: '0.1.103',
     titulo: 'Contestar as falhas sugeridas no Diagnóstico',
