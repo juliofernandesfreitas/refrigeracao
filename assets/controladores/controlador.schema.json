@@ -30,7 +30,8 @@
     "ligacao": {
       "type": "object", "additionalProperties": false, "required": ["bornes", "reles", "avisos"],
       "properties": {
-        "bornes": { "type": "array", "minItems": 3, "items": { "$ref": "#/$defs/borne" } },
+        "semEsquema": { "type": "boolean", "description": "Verdadeiro quando o manual de uso não traz o esquema de ligação: bornes pode ficar vazio e os relés só informam a capacidade." },
+        "bornes": { "type": "array", "items": { "$ref": "#/$defs/borne" } },
         "reles": { "type": "array", "minItems": 1, "items": { "$ref": "#/$defs/rele" } },
         "avisos": { "type": "array", "minItems": 1, "items": { "type": "string", "minLength": 10 } }
       }
@@ -38,13 +39,13 @@
   },
   "$defs": {
     "id": { "type": "string", "pattern": "^[a-z0-9]+(_[a-z0-9]+)*$" },
-    "categoria": { "enum": ["temperatura", "degelo", "ventilador", "compressor", "alarme", "calibracao", "sistema"] },
-    "unidade": { "enum": ["°C", "min", "s", "h", "código"] },
+    "categoria": { "enum": ["temperatura", "degelo", "ventilador", "compressor", "alarme", "calibracao", "sistema", "umidade", "valvula", "pressao"] },
+    "unidade": { "enum": ["°C", "min", "s", "h", "h.min", "PSI", "%", "passos/s", "×10 h", "Hz×10", "%UR", "V", "×10 V", "código"] },
     "parametro": {
       "type": "object", "additionalProperties": false,
       "required": ["codigo", "nome", "descricao", "categoria", "unidade", "min", "max", "padrao"],
       "properties": {
-        "codigo": { "type": "string", "pattern": "^[A-Za-z][A-Za-z0-9.]{0,5}$" },
+        "codigo": { "type": "string", "pattern": "^[A-Za-z0-9][A-Za-z0-9.]{0,9}$" },
         "papel": {
           "description": "Função do parâmetro para o Gerador de Parâmetros (o mesmo papel em todos os modelos). Sem papel, o gerador manda manter o padrão de fábrica.",
           "enum": ["setpoint", "diferencial", "setpoint_min", "setpoint_max", "retardo_partida", "retardo_compressor", "compressor_desligado_min", "compressor_entre_partidas", "degelo_tipo", "degelo_intervalo", "degelo_primeiro", "degelo_duracao", "degelo_fim_temp", "degelo_gotejamento", "degelo_na_partida", "degelo_visor", "ventilador_retorno_temp", "ventilador_modo", "ventilador_no_degelo", "alarme_baixa", "alarme_alta", "alarme_diferencial", "alarme_retardo", "alarme_retardo_energizar", "alarme_retardo_degelo", "sensor_evaporador", "modo_operacao"]
@@ -73,17 +74,17 @@
     "borne": {
       "type": "object", "additionalProperties": false, "required": ["numero", "funcao", "rotulo"],
       "properties": {
-        "numero": { "type": "integer", "minimum": 1, "maximum": 40 },
-        "funcao": { "enum": ["alimentacao", "sensor_s1", "sensor_s2", "rele_compressor", "rele_degelo", "rele_ventilador", "rele_alarme", "comum"] },
+        "numero": { "type": "integer", "minimum": 1, "maximum": 64 },
+        "funcao": { "enum": ["alimentacao", "sensor_s1", "sensor_s2", "sensor_s3", "sensor_s4", "sensor_s5", "sensor_s6", "sensor_p1", "valvula", "rele_compressor", "rele_degelo", "rele_ventilador", "rele_alarme", "rele_aux", "rele_aux3", "rele_aux4", "rele_luz", "rele_termostato", "rele_umidade", "rele_bomba", "rele_d1", "rele_d2", "rele_d3", "rele_d4", "rele_d5", "rele_d6", "saida_analogica", "entrada", "serial", "comum"] },
         "rotulo": { "type": "string", "minLength": 2 },
         "detalhe": { "type": "string" }
       }
     },
     "rele": {
-      "type": "object", "additionalProperties": false, "required": ["funcao", "bornes", "correnteMax_A", "tensaoMax_V"],
+      "type": "object", "additionalProperties": false, "required": ["funcao", "bornes", "tensaoMax_V"],
       "properties": {
-        "funcao": { "enum": ["rele_compressor", "rele_degelo", "rele_ventilador", "rele_alarme"] },
-        "bornes": { "type": "array", "minItems": 2, "items": { "type": "integer" } },
+        "funcao": { "enum": ["rele_compressor", "rele_degelo", "rele_ventilador", "rele_alarme", "rele_aux", "rele_aux3", "rele_aux4", "rele_luz", "rele_termostato", "rele_umidade", "rele_bomba", "rele_d1", "rele_d2", "rele_d3", "rele_d4", "rele_d5", "rele_d6"] },
+        "bornes": { "type": "array", "items": { "type": "integer" } },
         "correnteMax_A": { "type": "number", "exclusiveMinimum": 0, "maximum": 40 },
         "tensaoMax_V": { "type": "number", "exclusiveMinimum": 0, "maximum": 400 },
         "potenciaMax": { "type": "string", "description": "Ex.: 1 HP, 2 HP (carga de motor direto no relé)." },

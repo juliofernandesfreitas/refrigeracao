@@ -337,8 +337,9 @@ describe('validação de faixas (nenhum valor fora do limite do controlador)', (
 });
 
 describe('papéis no catálogo', () => {
-  it('todo modelo diz qual parâmetro é o setpoint, o diferencial e a proteção do compressor', () => {
-    for (const c of CONTROLADORES) {
+  it('todo modelo com gerador diz qual parâmetro é o setpoint, o diferencial e a proteção do compressor', () => {
+    // Modelos sem nenhum papel (pressão, rack, umidade…) ficam sem a aba Gerar.
+    for (const c of CONTROLADORES.filter((x) => x.parametros.some((p) => p.papel))) {
       const papeis = c.parametros.map((p) => p.papel);
       for (const p of ['setpoint', 'diferencial', 'compressor_desligado_min', 'degelo_intervalo', 'degelo_duracao'] as Papel[]) expect(papeis, `${c.id} ${p}`).toContain(p);
     }

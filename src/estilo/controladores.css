@@ -38,6 +38,9 @@
 .ctrl-cat-degelo { color: var(--cor-alta); }
 .ctrl-cat-compressor { color: var(--cor-ok); }
 .ctrl-cat-alarme { color: var(--cor-atencao); }
+.ctrl-cat-umidade { color: var(--cor-baixa); }
+.ctrl-cat-pressao { color: var(--cor-atencao); }
+.ctrl-cat-valvula { color: var(--cor-ok); }
 .ctrl-descricao { font-size: var(--fs-corpo); line-height: 1.45; margin-top: var(--e2); }
 .ctrl-de-modelo {
   display: inline-flex; align-items: center; gap: 4px; min-height: 40px; margin-top: var(--e2); padding: 0 12px;
@@ -58,11 +61,31 @@
 .ctrl-f-alimentacao { --cf: #B42318; }
 .ctrl-f-sensor_s1 { --cf: #1F62C4; }
 .ctrl-f-sensor_s2 { --cf: #6941C6; }
+.ctrl-f-sensor_s3 { --cf: #5F7A8A; }
+.ctrl-f-sensor_p1 { --cf: #A3560F; }
+.ctrl-f-valvula { --cf: #0E6F82; }
 .ctrl-f-comum { --cf: #475467; }
 .ctrl-f-rele_compressor { --cf: #15784A; }
 .ctrl-f-rele_degelo { --cf: #B54708; }
 .ctrl-f-rele_ventilador { --cf: #0E7490; }
 .ctrl-f-rele_alarme { --cf: #8A5300; }
+.ctrl-f-rele_aux { --cf: #5B6B1F; }
+.ctrl-f-rele_aux3 { --cf: #8A3F1D; }
+.ctrl-f-rele_aux4 { --cf: #3E5C7A; }
+.ctrl-f-rele_luz { --cf: #8A6A00; }
+.ctrl-f-rele_termostato { --cf: #B5481B; }
+.ctrl-f-rele_umidade { --cf: #1B6EA8; }
+.ctrl-f-rele_bomba { --cf: #2E7D4F; }
+.ctrl-f-rele_d1 { --cf: #1F6FA5; }
+.ctrl-f-rele_d2 { --cf: #2E7D4F; }
+.ctrl-f-rele_d3 { --cf: #A3560F; }
+.ctrl-f-rele_d4 { --cf: #0F6B6B; }
+.ctrl-f-rele_d5 { --cf: #7A4B1E; }
+.ctrl-f-rele_d6 { --cf: #4B5E8A; }
+.ctrl-f-sensor_s4, .ctrl-f-sensor_s5, .ctrl-f-sensor_s6 { --cf: #5F7A8A; }
+.ctrl-f-saida_analogica { --cf: #5B6B1F; }
+.ctrl-f-entrada { --cf: #0F6B6B; }
+.ctrl-f-serial { --cf: #7A4B1E; }
 .ctrl-cor { flex: none; display: inline-block; width: 18px; height: 18px; border-radius: 5px; background: var(--cf); }
 .ctrl-num { display: inline-grid; place-items: center; min-width: 36px; height: 36px; border-radius: 8px; background: var(--cf); color: #FFFFFF; font-size: 18px; font-weight: var(--fw-display); }
 

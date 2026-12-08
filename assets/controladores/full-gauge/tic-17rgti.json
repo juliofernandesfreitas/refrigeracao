@@ -1,0 +1,173 @@
+{
+  "$schema": "../controlador.schema.json",
+  "id": "fullgauge_tic17rgti",
+  "marca": "Full Gauge",
+  "modelo": "TIC-17RGTi",
+  "resumo": "Termostato digital de uma tecla (SET) e uma saída, para frio ou calor, de −50 a 105 °C. Serve para balcões, freezers, estufas, fornos e aquecedores.",
+  "alimentacao": "TIC-17RGTi: 115 ou 230 Vac, 50/60 Hz. TIC-17RGTiL: 12 ou 24 Vac/dc.",
+  "sensores": [
+    "S1: ambiente (terminais 1 e 2, sem polaridade, cabo de 2 m)"
+  ],
+  "acesso": "Segure SET por 2 s para o setpoint. Para os parâmetros: segure SET por 10 s até aparecer o código, solte, espere 2 s e aperte SET até chegar em 023. Depois (em até 15 s entre um passo e outro) aperte SET para escolher OP, dF, dL, OF, Lo ou Hi; espere 2 s para ver o valor, aperte SET para mudar e espere 4 s para gravar.",
+  "conferencia": {
+    "status": "conferido",
+    "fonte": "Manual oficial Full Gauge TIC-17RGTi (inglês), tabela de parâmetros e diagrama de ligação.",
+    "versaoManual": "TIC-17RGTi Ver.09 (TIC17RIV09-09T-1848)",
+    "observacao": "O manual não dá o número do terminal 12 nem o setpoint de fábrica. Confira os bornes com a etiqueta do aparelho."
+  },
+  "parametros": [
+    {
+      "codigo": "SP",
+      "nome": "Setpoint (temperatura de controle)",
+      "descricao": "Temperatura em que a saída desliga (em refrigeração). Ajustada segurando SET por 2 s. O manual não traz setpoint de fábrica: o valor mostrado é só o mínimo permitido de fábrica (Lo).",
+      "categoria": "temperatura",
+      "unidade": "°C",
+      "min": -50,
+      "max": 105,
+      "padrao": -50,
+      "passo": 0.1
+    },
+    {
+      "codigo": "OP",
+      "nome": "Modo de operação",
+      "descricao": "Define se a saída refrigera ou aquece. Em refrigeração liga acima do setpoint + diferencial e desliga abaixo do setpoint; em aquecimento liga abaixo do setpoint − diferencial e desliga acima do setpoint.",
+      "categoria": "temperatura",
+      "unidade": "código",
+      "min": 0,
+      "max": 1,
+      "padrao": 0,
+      "opcoes": [
+        {
+          "valor": 0,
+          "visor": "0",
+          "rotulo": "Refrigeração"
+        },
+        {
+          "valor": 1,
+          "visor": "1",
+          "rotulo": "Aquecimento"
+        }
+      ]
+    },
+    {
+      "codigo": "dF",
+      "nome": "Diferencial (histerese)",
+      "descricao": "Diferença de temperatura entre ligar e desligar a saída. Diferencial muito pequeno liga e desliga demais e gasta o relé e a carga.",
+      "categoria": "temperatura",
+      "unidade": "°C",
+      "min": 0.1,
+      "max": 20,
+      "padrao": 2,
+      "passo": 0.1
+    },
+    {
+      "codigo": "dL",
+      "nome": "Atraso mínimo para ligar a saída",
+      "descricao": "Tempo mínimo com a saída desligada antes de poder ligar de novo. Protege o compressor contra partidas seguidas. 0 desliga.",
+      "categoria": "compressor",
+      "unidade": "s",
+      "min": 0,
+      "max": 999,
+      "padrao": 0
+    },
+    {
+      "codigo": "OF",
+      "nome": "Deslocamento da indicação (offset)",
+      "descricao": "Compensa desvio de leitura do sensor, por exemplo depois de mudar o comprimento do cabo. Para acertar, coloque o sensor junto de um termômetro padrão.",
+      "categoria": "calibracao",
+      "unidade": "°C",
+      "min": -5,
+      "max": 5,
+      "padrao": 0,
+      "passo": 0.1
+    },
+    {
+      "codigo": "Lo",
+      "nome": "Setpoint mínimo permitido ao usuário",
+      "descricao": "Trava inferior do setpoint, para ninguém ajustar uma temperatura baixa demais por engano.",
+      "categoria": "temperatura",
+      "unidade": "°C",
+      "min": -50,
+      "max": 105,
+      "padrao": -50,
+      "passo": 0.1
+    },
+    {
+      "codigo": "Hi",
+      "nome": "Setpoint máximo permitido ao usuário",
+      "descricao": "Trava superior do setpoint.",
+      "categoria": "temperatura",
+      "unidade": "°C",
+      "min": -50,
+      "max": 105,
+      "padrao": 105,
+      "passo": 0.1
+    }
+  ],
+  "ligacao": {
+    "bornes": [
+      {
+        "numero": 1,
+        "funcao": "sensor_s1",
+        "rotulo": "Sensor S1",
+        "detalhe": "Sem polaridade"
+      },
+      {
+        "numero": 2,
+        "funcao": "sensor_s1",
+        "rotulo": "Sensor S1",
+        "detalhe": "Sem polaridade"
+      },
+      {
+        "numero": 7,
+        "funcao": "alimentacao",
+        "rotulo": "Alimentação: neutro (comum)",
+        "detalhe": "O neutro (ou o outro fio) vai sempre no 7"
+      },
+      {
+        "numero": 8,
+        "funcao": "alimentacao",
+        "rotulo": "Alimentação 115 Vac",
+        "detalhe": "Para 115 Vac e 12 V use 7 e 8. A trava de fábrica fica no 8 e deve ir para o 9 nesse caso"
+      },
+      {
+        "numero": 9,
+        "funcao": "alimentacao",
+        "rotulo": "Alimentação 230 Vac",
+        "detalhe": "Para 230 Vac e 24 V use 7 e 9. Mantenha a trava (jumper) no 9"
+      },
+      {
+        "numero": 10,
+        "funcao": "comum",
+        "rotulo": "Comum do relé",
+        "detalhe": "Recebe a fase da rede"
+      },
+      {
+        "numero": 11,
+        "funcao": "rele_compressor",
+        "rotulo": "Saída do relé (NA)",
+        "detalhe": "A carga vai aqui. O LED Relay acende quando este contato fecha"
+      }
+    ],
+    "reles": [
+      {
+        "funcao": "rele_compressor",
+        "bornes": [
+          10,
+          11
+        ],
+        "correnteMax_A": 16,
+        "tensaoMax_V": 250,
+        "potenciaMax": "1 HP",
+        "contato": "NA"
+      }
+    ],
+    "avisos": [
+      "Confira os números dos bornes no desenho do manual e na etiqueta do aparelho antes de ligar.",
+      "A saída aguenta 16 A em carga resistiva e 8 A em carga indutiva (motor), até 1 HP. Carga maior: use contatora, ligando a bobina entre o borne 11 e o neutro.",
+      "O manual manda ligar um filtro RC (supressor) em paralelo com a carga, ou com a bobina da contatora, para proteger o relé.",
+      "Desligue o disjuntor antes de mexer na ligação e confira a tensão da etiqueta.",
+      "Passe o cabo do sensor longe dos cabos de força, e não no mesmo eletroduto. Pode alongar até 200 m com cabo PP 2x24 AWG."
+    ]
+  }
+}

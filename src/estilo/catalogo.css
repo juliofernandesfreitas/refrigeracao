@@ -1,0 +1,45 @@
+/* Vitrine de catálogo: fundo de estúdio (luz no centro) atrás das ilustrações de compressores e controladores.
+   Só degradê, sem blur nem sombra animada: barato para rolar a 120 Hz. */
+.vitrine {
+  --vitrine-luz: #FFFFFF; --vitrine-fundo: #DCE3EA; --vitrine-sombra: rgba(15, 35, 54, 0.28);
+  display: grid; place-items: center; border-radius: 14px; overflow: hidden;
+  background: radial-gradient(ellipse 75% 70% at 50% 42%, var(--vitrine-luz), var(--vitrine-fundo));
+}
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) .vitrine { --vitrine-luz: #3A424D; --vitrine-fundo: #15191E; --vitrine-sombra: rgba(0, 0, 0, 0.6); }
+}
+:root[data-theme="dark"] .vitrine { --vitrine-luz: #3A424D; --vitrine-fundo: #15191E; --vitrine-sombra: rgba(0, 0, 0, 0.6); }
+
+.ilu { display: block; width: 100%; height: auto; }
+.ilu-sombra { fill: var(--vitrine-sombra, rgba(0, 0, 0, 0.25)); }
+.ilu-visor { font-variant-numeric: tabular-nums; font-family: 'Space Grotesk Variable', var(--fonte); font-size: 32px; font-weight: 700; fill: #FF3B2F; letter-spacing: 1px; }
+.ilu-visor-fundo { fill: #FF3B2F; opacity: 0.09; }
+.ilu-led-rotulo { font-family: var(--fonte); font-size: 6.5px; font-weight: 700; fill: #AAB3BE; letter-spacing: 0.3px; }
+.ilu-face-modelo { font-family: var(--fonte); font-size: 9px; font-weight: 700; fill: #C9D0D8; letter-spacing: 0.3px; }
+.ilu-tecla { font-family: var(--fonte); font-size: 11px; font-weight: 800; fill: #FFFFFF; }
+
+/* Compressores: foto do catálogo à esquerda do nome. */
+.comp-vitrine { flex: none; width: 116px; aspect-ratio: 6 / 5; padding: 4px; }
+.comp-forma { font-size: var(--fs-legenda); color: var(--cor-tinta-suave); line-height: 1.3; margin-top: 2px; }
+@media (max-width: 340px) { .comp-vitrine { width: 92px; } }
+
+/* Controladores: catálogo de modelos em grade, um cartão por modelo com a frente desenhada. */
+.ctrl-catalogo { display: grid; grid-template-columns: repeat(auto-fill, minmax(150px, 1fr)); gap: var(--e3); margin-top: var(--e1); }
+.ctrl-item {
+  display: flex; flex-direction: column; gap: 6px; padding: 8px 8px 12px; text-align: left; min-height: var(--toque);
+  border-radius: 16px; border: 2px solid var(--cor-divisoria); background: var(--cor-superficie); color: var(--cor-tinta);
+  font: inherit; cursor: pointer;
+}
+.ctrl-item .vitrine { aspect-ratio: 2 / 1.15; padding: 6px; }
+.ctrl-item-nome { font-size: var(--fs-titulo); font-weight: var(--fw-display); line-height: 1.2; padding: 0 4px; }
+.ctrl-item-sub { font-size: var(--fs-legenda); color: var(--cor-tinta-suave); padding: 0 4px; }
+.ctrl-item.ativo { border-color: var(--cor-tinta); box-shadow: inset 0 0 0 1px var(--cor-tinta); }
+.ctrl-item.ativo .ctrl-item-nome::after { content: ' ✓'; }
+
+.ctrl-cabeca .vitrine { margin-bottom: var(--e3); padding: var(--e3) var(--e4); }
+.ctrl-cabeca .vitrine .ilu { max-width: 340px; }
+
+/* Foto real no lugar do desenho: cabe inteira na vitrine, sem cortar o produto. */
+.ilu-foto { object-fit: contain; max-height: 200px; }
+.ctrl-item .ilu-foto { max-height: 110px; }
+.comp-vitrine .ilu-foto { max-height: 96px; }

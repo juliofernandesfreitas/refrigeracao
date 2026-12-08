@@ -15,6 +15,18 @@ export interface Novidade {
 
 export const NOVIDADES: readonly Novidade[] = [
   {
+    id: '2026-12-08 15:30',
+    versao: '0.1.96',
+    titulo: 'Catálogo de controladores Full Gauge completo, com desenhos',
+    itens: [
+      'Entraram os modelos do catálogo Full Gauge: MT-516E, MT-530E Super, MT-543E Plus, RT-607E Plus, TIC-17RGTi, Microsol II E Plus, D-Core, VX-1025E Plus, PCT-410E Plus e RCK-862 Plus, cada um com parâmetros e ligação lidos do manual oficial. O TC-900E Log agora também vem do manual dele, com as funções e a ligação do próprio modelo.',
+      'RCK-862 Plus: ficha parcial. Tem a ligação completa e os parâmetros principais (grupos, sucção e descarga); o resto está no manual do aparelho, e a ficha avisa isso.',
+      'D-Core: o manual não traz o esquema de ligação, então a ficha mostra só a capacidade dos relés e manda ligar pela etiqueta.',
+      'A aba Gerar só aparece nos modelos de refrigeração com degelo; nos de pressão, válvula e umidade ela fica de fora.',
+      'Cada controlador e cada compressor ganhou um desenho no catálogo (a frente do aparelho e a forma do compressor), para achar o modelo mais rápido. São desenhos representativos, não fotos.',
+    ],
+  },
+  {
     id: '2026-12-08 14:00',
     versao: '0.1.94',
     titulo: 'Mais modelos Full Gauge em Controladores',

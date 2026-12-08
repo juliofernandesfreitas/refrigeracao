@@ -39,7 +39,7 @@ describe('schema dos controladores', () => {
 
   it('todo modelo tem setpoint, diferencial e aviso de contatora', () => {
     for (const c of CONTROLADORES) {
-      expect(c.parametros.some((p) => p.codigo === 'SP'), c.id).toBe(true);
+      expect(c.parametros.some((p) => p.codigo === 'SP' || /setpoint/i.test(p.nome)), c.id).toBe(true);
       expect(buscarParametros(c, 'diferencial').length, c.id).toBeGreaterThan(0);
       expect(c.ligacao.avisos.some((a) => /contatora/i.test(a)), c.id).toBe(true);
     }
@@ -52,7 +52,7 @@ describe('schema dos controladores', () => {
   it('schema recusa campo desconhecido, categoria inválida e conferido sem versão do manual', () => {
     const a = tc900() as unknown as Record<string, unknown>; a.extra = 1;
     expect(validar(a)).toBe(false);
-    const b = tc900(); (b.parametros[0] as { categoria: string }).categoria = 'pressao';
+    const b = tc900(); (b.parametros[0] as { categoria: string }).categoria = 'inexistente';
     expect(validar(b)).toBe(false);
     const c = tc900(); c.conferencia = { status: 'conferido', fonte: 'manual' };
     expect(validar(c)).toBe(false);
@@ -82,6 +82,13 @@ describe('checagens que o schema não faz', () => {
     expect(validarControlador(c).join()).toMatch(/padrão não está entre as opções/);
   });
 
+  it('ligação sem esquema no manual não pode trazer bornes inventados', () => {
+    const c = tc900(); c.ligacao.semEsquema = true;
+    expect(validarControlador(c).join()).toMatch(/sem esquema não pode trazer bornes/);
+    const d = tc900(); d.ligacao.semEsquema = true; d.ligacao.bornes = []; d.ligacao.reles = d.ligacao.reles.map((r) => ({ ...r, bornes: [] }));
+    expect(validarControlador(d)).toEqual([]);
+  });
+
   it('relé precisa apontar para bornes que existem', () => {
     const c = tc900(); c.ligacao.reles[0].bornes = [6, 30];
     expect(validarControlador(c).join()).toMatch(/borne 30, que não existe/);
@@ -93,14 +100,14 @@ describe('checagens que o schema não faz', () => {
 describe('navegação por marca e modelo', () => {
   it('marcas em ordem e modelos de cada marca', () => {
     expect(marcas()).toEqual(['Coel', 'Full Gauge']);
-    expect(modelosDaMarca('Full Gauge').map((c) => c.modelo)).toEqual([
-      'MT-512E 2HP', 'MT-512E Faston', 'MT-512E Log', 'MT-512G', 'TC-900E 2HP', 'TC-900E Log', 'TC-900E Power', 'TC-900EL Power',
-    ]);
+    const fg = modelosDaMarca('Full Gauge').map((c) => c.modelo);
+    expect(fg).toEqual([...fg].sort((a, b) => a.localeCompare(b, 'pt-BR')));
+    expect(fg).toEqual(expect.arrayContaining(['MT-512E 2HP', 'MT-512E Faston', 'MT-512E Log', 'MT-512G', 'TC-900E 2HP', 'TC-900EL Power', 'TC-900E Power', 'MT-516E', 'TC-900E Log', 'PCT-410E Plus', 'RCK-862 Plus', 'VX-1025E Plus', 'D-Core']));
   });
 
   it('variantes sem manual próprio: mesmas funções do modelo-base, marcadas a conferir', () => {
     const familias: [string, string[]][] = [
-      ['fullgauge_tc900e_power', ['fullgauge_tc900e_log', 'fullgauge_tc900e_2hp', 'fullgauge_tc900el_power']],
+      ['fullgauge_tc900e_power', ['fullgauge_tc900e_2hp', 'fullgauge_tc900el_power']],
       ['fullgauge_mt512e_2hp', ['fullgauge_mt512e_log', 'fullgauge_mt512e_faston', 'fullgauge_mt512g']],
     ];
     for (const [base, variantes] of familias) {

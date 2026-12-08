@@ -1,6 +1,7 @@
 import { useEffect, useMemo, useState } from 'preact/hooks';
 import { Cartao } from './campos';
 import { Icone } from './comp/Icone';
+import { FotoOuDesenho, FrenteControlador, fotoDoCatalogo, resumoControlador } from './comp/Ilustracoes';
 import { CONTROLADORES, acharControlador, marcas, modelosDaMarca } from '../core/controladores/catalogo';
 import { buscarEm } from '../core/controladores/busca';
 import { GeradorParametros } from './GeradorParametros';
@@ -41,7 +42,10 @@ export function Controladores({ cadastro }: { cadastro?: Cadastro } = {}) {
   const [id, setId] = useState<string | null>(() => acharControlador(lerUltimo())?.id ?? null);
   const c = acharControlador(id);
   const [marca, setMarca] = useState<string>(() => c?.marca ?? marcas()[0]);
-  const [aba, setAba] = useState<Aba>('parametros');
+  const [abaEscolhida, setAba] = useState<Aba>('parametros');
+  // O Gerador só aparece nos modelos que dizem o papel de cada função (setpoint, degelo…); nos outros fica de fora.
+  const temGerador = !!c?.parametros.some((p) => p.papel);
+  const aba: Aba = abaEscolhida === 'gerar' && !temGerador ? 'parametros' : abaEscolhida;
   const [texto, setTexto] = useState('');
   const [todos, setTodos] = useState(false);
   const [categoria, setCategoria] = useState<Categoria | null>(null);
@@ -61,9 +65,13 @@ export function Controladores({ cadastro }: { cadastro?: Cadastro } = {}) {
           ))}
         </div>
         <p class="ctrl-rotulo" id="ctrl-modelo">Modelo</p>
-        <div class="chips" role="group" aria-labelledby="ctrl-modelo">
+        <div class="ctrl-catalogo" role="group" aria-labelledby="ctrl-modelo">
           {modelosDaMarca(marca).map((m) => (
-            <button type="button" class={`chip chip-grande${id === m.id ? ' ativo' : ''}`} aria-pressed={id === m.id} onClick={() => escolherModelo(m)}>{m.modelo}</button>
+            <button type="button" class={`ctrl-item${id === m.id ? ' ativo' : ''}`} aria-pressed={id === m.id} onClick={() => escolherModelo(m)}>
+              <span class="vitrine"><FotoOuDesenho foto={fotoDoCatalogo(m.id)} alt={`Foto do ${m.marca} ${m.modelo}`} desenho={<FrenteControlador c={m} />} /></span>
+              <span class="ctrl-item-nome">{m.modelo}</span>
+              <span class="ctrl-item-sub">{resumoControlador(m)}</span>
+            </button>
           ))}
         </div>
         <p class="nota">{CONTROLADORES.length} modelos no catálogo. Outras marcas (Ageon, Carel, Danfoss…) entram como novos arquivos, sem mudar o app.</p>
@@ -74,6 +82,7 @@ export function Controladores({ cadastro }: { cadastro?: Cadastro } = {}) {
       {c && (
         <>
           <section class="ctrl-cabeca" aria-label="Modelo escolhido">
+            <div class="vitrine"><FotoOuDesenho foto={fotoDoCatalogo(c.id)} alt={`Foto do ${c.marca} ${c.modelo}`} desenho={<FrenteControlador c={c} />} /></div>
             <p class="ctrl-marca">{c.marca}</p>
             <h2 class="ctrl-modelo">{c.modelo}</h2>
             <p class="ctrl-resumo">{c.resumo}</p>
@@ -92,7 +101,7 @@ export function Controladores({ cadastro }: { cadastro?: Cadastro } = {}) {
           <div class="ctrl-abas" role="tablist" aria-label="Conteúdo do modelo">
             <button type="button" role="tab" aria-selected={aba === 'parametros'} class={aba === 'parametros' ? 'ativa' : ''} onClick={() => setAba('parametros')}>Parâmetros</button>
             <button type="button" role="tab" aria-selected={aba === 'ligacao'} class={aba === 'ligacao' ? 'ativa' : ''} onClick={() => setAba('ligacao')}>Ligação</button>
-            <button type="button" role="tab" aria-selected={aba === 'gerar'} class={aba === 'gerar' ? 'ativa' : ''} onClick={() => setAba('gerar')}>Gerar</button>
+            {temGerador && <button type="button" role="tab" aria-selected={aba === 'gerar'} class={aba === 'gerar' ? 'ativa' : ''} onClick={() => setAba('gerar')}>Gerar</button>}
           </div>
 
           {aba === 'parametros' && (
@@ -100,7 +109,7 @@ export function Controladores({ cadastro }: { cadastro?: Cadastro } = {}) {
               categoria={categoria} setCategoria={setCategoria} abrirModelo={(m) => { setMarca(m.marca); escolherModelo(m); setTodos(false); }} />
           )}
           {aba === 'ligacao' && <Ligacao c={c} />}
-          {aba === 'gerar' && <GeradorParametros c={c} cadastro={cadastro} abrirModelo={(m) => { setMarca(m.marca); escolherModelo(m); }} />}
+          {aba === 'gerar' && temGerador && <GeradorParametros c={c} cadastro={cadastro} abrirModelo={(m) => { setMarca(m.marca); escolherModelo(m); }} />}
         </>
       )}
     </>
@@ -192,7 +201,7 @@ function Parametros({ c, texto, setTexto, todos, marcarTodos, setTodos, categori
 }
 
 /** Cor de identificação de cada função no desenho (a fiação de verdade segue a NBR 5410). */
-const ORDEM_FUNCOES: FuncaoBorne[] = ['alimentacao', 'sensor_s1', 'sensor_s2', 'comum', 'rele_compressor', 'rele_degelo', 'rele_ventilador', 'rele_alarme'];
+const ORDEM_FUNCOES: FuncaoBorne[] = ['alimentacao', 'sensor_s1', 'sensor_s2', 'sensor_s3', 'sensor_s4', 'sensor_s5', 'sensor_s6', 'sensor_p1', 'valvula', 'comum', 'rele_compressor', 'rele_degelo', 'rele_ventilador', 'rele_alarme', 'rele_aux', 'rele_aux3', 'rele_aux4', 'rele_luz', 'rele_termostato', 'rele_umidade', 'rele_bomba', 'rele_d1', 'rele_d2', 'rele_d3', 'rele_d4', 'rele_d5', 'rele_d6', 'saida_analogica', 'entrada', 'serial'];
 
 function Ligacao({ c }: { c: Controlador }) {
   const bornes = [...c.ligacao.bornes].sort((a, b) => a.numero - b.numero);
@@ -206,6 +215,12 @@ function Ligacao({ c }: { c: Controlador }) {
         </div>
       </div>
 
+      {c.ligacao.semEsquema ? (
+        <Cartao titulo="Esquema de ligação">
+          <p>O manual de uso deste modelo não traz o esquema de ligação, e o app não inventa números de bornes. Use a etiqueta colada no módulo base e o manual de instalação do fabricante.</p>
+        </Cartao>
+      ) : (
+        <>
       <Cartao titulo="Régua de bornes" classe="ctrl-desenho-cartao">
         <Bornes bornes={bornes} />
         <ul class="ctrl-legenda" aria-label="Legenda das cores">
@@ -229,15 +244,18 @@ function Ligacao({ c }: { c: Controlador }) {
         </table>
       </Cartao>
 
+        </>
+      )}
+
       <Cartao titulo="Relés de saída">
         <ul class="ctrl-reles">
           {c.ligacao.reles.map((r) => (
             <li>
               <span class={`ctrl-cor ctrl-f-${r.funcao}`} aria-hidden="true" />
               <div>
-                <p class="ctrl-rele-nome">{FUNCOES_BORNE[r.funcao]} <span class="nota">bornes {r.bornes.join(' e ')}</span></p>
+                <p class="ctrl-rele-nome">{FUNCOES_BORNE[r.funcao]} {r.bornes.length > 0 && <span class="nota">bornes {r.bornes.join(' e ')}</span>}</p>
                 <p class="ctrl-rele-max">
-                  Máx. {numero(r.correnteMax_A)} A · {numero(r.tensaoMax_V)} Vac{r.potenciaMax && ` · ${r.potenciaMax}`}{r.contato && ` · contato ${r.contato}`}
+                  Máx. {r.correnteMax_A !== undefined && `${numero(r.correnteMax_A)} A · `}{numero(r.tensaoMax_V)} Vac{r.potenciaMax && ` · ${r.potenciaMax}`}{r.contato && ` · contato ${r.contato}`}
                 </p>
               </div>
             </li>

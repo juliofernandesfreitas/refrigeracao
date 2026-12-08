@@ -1,0 +1,1753 @@
+{
+  "$schema": "../controlador.schema.json",
+  "id": "fullgauge_vx1025e_plus",
+  "marca": "Full Gauge",
+  "modelo": "VX-1025E Plus",
+  "resumo": "Controlador de refrigeração com módulo integrado para válvula de expansão eletrônica (VEE): controla o superaquecimento, a temperatura ambiente, degelos, pressão, ventilação, lâmpada e alarmes. Pode funcionar só como driver da válvula.",
+  "alimentacao": "12 Vdc ±10%, cerca de 600 mA (fonte externa). As cargas usam a rede elétrica no borne comum 25.",
+  "sensores": [
+    "S1: temperatura ambiente (terminais 11 e 12)",
+    "S2: temperatura do evaporador (13 e 14)",
+    "S3: temperatura da linha de sucção (15 e 16)",
+    "P1: transdutor de pressão 4-20 mA (terminais 3 e 4)",
+    "D1: entrada digital, contato seco (17 e 18)"
+  ],
+  "acesso": "Aperte < e > juntas durante a indicação de pressão (ou use [Func] no menu facilitado). Entre em F01 com a tecla SET, digite o código 123 com < ou > e confirme. O código 231 libera a escolha das unidades (°C/°F e PSI/bar) e o 717 libera os parâmetros da válvula (c01 a c23). Setpoints: segure SET por 2 s. Para sair, segure SET até aparecer [----].",
+  "conferencia": {
+    "status": "conferido",
+    "fonte": "Manual oficial Full Gauge VX-1025E Plus (português), tabela de parâmetros, descrições e esquema de ligação.",
+    "versaoManual": "VX-1025E Plus Ver.03 UL (VX1025EPLV03(UL)-06T-19782)",
+    "observacao": "Faixas e padrões em °C e PSI. Os textos das descrições foram resumidos do manual; veja o manual para os exemplos completos. Os parâmetros c01 a c23 (válvula) exigem o código 717. A agenda de degelos e o ajuste de data e hora ficam nos menus do aparelho."
+  },
+  "parametros": [
+    {
+      "codigo": "F02",
+      "nome": "Tipo de Sistema",
+      "descricao": "Permite escolher as características dinâmicas do sistema em que o controlador está instalado. Aplica um filtro no sinal do sensor, evitando que oscilações afetem o controle do sistema: Nota: a alteração deste parâmetro pode acarretar na necessidade de ajuste dos parâmetros controle PID.",
+      "categoria": "valvula",
+      "unidade": "código",
+      "min": 1.0,
+      "max": 4.0,
+      "padrao": 1.0,
+      "opcoes": [
+        {
+          "valor": 1,
+          "visor": "1",
+          "rotulo": "Sistema estável"
+        },
+        {
+          "valor": 2,
+          "visor": "2",
+          "rotulo": "Sistema oscilatório"
+        },
+        {
+          "valor": 3,
+          "visor": "3",
+          "rotulo": "Sistema turbulento"
+        },
+        {
+          "valor": 4,
+          "visor": "4",
+          "rotulo": "Sistema instável"
+        }
+      ]
+    },
+    {
+      "codigo": "F03",
+      "nome": "Setpoint de superaquecimento",
+      "descricao": "É o valor de referência para o controle do superaquecimento. O superaquecimento indica o quanto o vapor está acima da temperatura de saturação (ponto de ebulição) em uma determinada pressão. É necessário um transdutor de pressão na linha de sucção e um sensor de temperatura na saída do evaporador (útil) ou na entrada do compressor (total). Superaquecimento = temperatura de sucção - temperatura de vapor saturado (curva de fluído).",
+      "categoria": "valvula",
+      "unidade": "°C",
+      "min": 0.0,
+      "max": 50.0,
+      "padrao": 8.0
+    },
+    {
+      "codigo": "F04",
+      "nome": "Fluído refrigerante",
+      "descricao": "Permite escolher qual fluído refrigerante será utilizado no cálculo de superaquecimento:",
+      "categoria": "valvula",
+      "unidade": "código",
+      "min": 1.0,
+      "max": 23.0,
+      "padrao": 5.0,
+      "opcoes": [
+        {
+          "valor": 1,
+          "visor": "1",
+          "rotulo": "R22"
+        },
+        {
+          "valor": 2,
+          "visor": "2",
+          "rotulo": "R32"
+        },
+        {
+          "valor": 3,
+          "visor": "3",
+          "rotulo": "R134A"
+        },
+        {
+          "valor": 4,
+          "visor": "4",
+          "rotulo": "R290"
+        },
+        {
+          "valor": 5,
+          "visor": "5",
+          "rotulo": "R404A"
+        },
+        {
+          "valor": 6,
+          "visor": "6",
+          "rotulo": "R407A"
+        },
+        {
+          "valor": 7,
+          "visor": "7",
+          "rotulo": "R407C"
+        },
+        {
+          "valor": 8,
+          "visor": "8",
+          "rotulo": "R407F"
+        },
+        {
+          "valor": 9,
+          "visor": "9",
+          "rotulo": "R410A"
+        },
+        {
+          "valor": 10,
+          "visor": "10",
+          "rotulo": "R422A"
+        },
+        {
+          "valor": 11,
+          "visor": "11",
+          "rotulo": "R422D"
+        },
+        {
+          "valor": 12,
+          "visor": "12",
+          "rotulo": "R427A"
+        },
+        {
+          "valor": 13,
+          "visor": "13",
+          "rotulo": "R441A"
+        },
+        {
+          "valor": 14,
+          "visor": "14",
+          "rotulo": "R448A"
+        },
+        {
+          "valor": 15,
+          "visor": "15",
+          "rotulo": "R449A"
+        },
+        {
+          "valor": 16,
+          "visor": "16",
+          "rotulo": "R450A"
+        },
+        {
+          "valor": 17,
+          "visor": "17",
+          "rotulo": "R452A"
+        },
+        {
+          "valor": 18,
+          "visor": "18",
+          "rotulo": "R507A"
+        },
+        {
+          "valor": 19,
+          "visor": "19",
+          "rotulo": "R513A"
+        },
+        {
+          "valor": 20,
+          "visor": "20",
+          "rotulo": "R600A"
+        },
+        {
+          "valor": 21,
+          "visor": "21",
+          "rotulo": "R744"
+        },
+        {
+          "valor": 22,
+          "visor": "22",
+          "rotulo": "R1234YF"
+        },
+        {
+          "valor": 23,
+          "visor": "23",
+          "rotulo": "R1234ZE (E)"
+        }
+      ]
+    },
+    {
+      "codigo": "F05",
+      "nome": "Limite inferior de pressão do transdutor P1 (Pressão à 4mA)",
+      "descricao": "Pressão aplicada no sensor de pressão quando este apresenta em sua saída uma corrente de 4 mA.",
+      "categoria": "valvula",
+      "unidade": "PSI",
+      "min": -14.5,
+      "max": 3191.0,
+      "padrao": 0.0
+    },
+    {
+      "codigo": "F06",
+      "nome": "Limite superior de pressão do transdutor P1 (Pressão à 20mA)",
+      "descricao": "Pressão aplicada no sensor de pressão quando este apresenta em sua saída uma corrente de 20 mA",
+      "categoria": "valvula",
+      "unidade": "PSI",
+      "min": -14.5,
+      "max": 3191.0,
+      "padrao": 232.0
+    },
+    {
+      "codigo": "F07",
+      "nome": "Temperatura desejada - Setpoint normal",
+      "descricao": "É a temperatura de controle do modo de operação normal. Quando a temperatura do sensor S1 (ambiente) for menor que o valor configurado nesta função. o compressor será desligado.",
+      "categoria": "temperatura",
+      "unidade": "°C",
+      "min": -50.0,
+      "max": 105.0,
+      "padrao": -15.0
+    },
+    {
+      "codigo": "F08",
+      "nome": "Temperatura desejada - Setpoint econômico",
+      "descricao": "É a temperatura de controle quando o modo de operação econômico estiver ativo. Se a temperatura do sensor S1 (ambiente) for menor que o valor configurado nesta função, o compressor será desligado.",
+      "categoria": "temperatura",
+      "unidade": "°C",
+      "min": -50.0,
+      "max": 105.0,
+      "padrao": -10.0
+    },
+    {
+      "codigo": "F09",
+      "nome": "Mínimo setpoint permitido ao usuário final",
+      "descricao": "Limites cuja finalidade é evitar que, por engano, regule-se temperaturas exageradamente altas ou baixas de setpoint de temperatura, o que poderá acarretar um alto consumo de energia por manter o sistema continuamente ligado.",
+      "categoria": "temperatura",
+      "unidade": "°C",
+      "min": -50.0,
+      "max": 105.0,
+      "padrao": -50.0
+    },
+    {
+      "codigo": "F10",
+      "nome": "Máximo setpoint permitido ao usuário final",
+      "descricao": "Limites cuja finalidade é evitar que, por engano, regule-se temperaturas exageradamente altas ou baixas de setpoint de temperatura, o que poderá acarretar um alto consumo de energia por manter o sistema continuamente ligado.",
+      "categoria": "temperatura",
+      "unidade": "°C",
+      "min": -50.0,
+      "max": 105.0,
+      "padrao": 105.0
+    },
+    {
+      "codigo": "F11",
+      "nome": "Diferencial de controle - Setpoint normal (histerese)",
+      "descricao": "É a diferença de temperatura entre DESLIGAR e RELIGAR a refrigeração no modo de operação econômico.",
+      "categoria": "temperatura",
+      "unidade": "°C",
+      "min": 0.1,
+      "max": 20.0,
+      "padrao": 2.0
+    },
+    {
+      "codigo": "F12",
+      "nome": "Diferencial de controle - Setpoint econômico (histerese)",
+      "descricao": "É a diferença de temperatura entre DESLIGAR e RELIGAR a refrigeração no modo de operação econômico.",
+      "categoria": "temperatura",
+      "unidade": "°C",
+      "min": 0.1,
+      "max": 20.0,
+      "padrao": 2.0
+    },
+    {
+      "codigo": "F13",
+      "nome": "Pressão de pump down, setpoint de pressão do evaporador (EPR) ou do degelo por gás quente",
+      "descricao": "Setpoint de pressão do degelo por gás quente se c01=4 Ao atingir o setpoint de temperatura (F07 ou F08), o compressor não será desligado se a pressão do transdutor P1 estiver maior que o valor configurado nesta função, permanecendo ligado até a pressão diminuir deste valor. Esta função pode ser desligada ajustando-a no valor mínimo Off. Nota: Com o instrumento operando em modo driver para válvula eletrônica de controle de pressão do evaporador (EPR) c01 = 2, Setpoint de pressão do evaporador (EPR) ou Setpoint de pressão do degelo por gás quente se c01=4, este parâmetro é utilizado como setpoint para controle da pressão no evaporador.",
+      "categoria": "valvula",
+      "unidade": "PSI",
+      "min": -14.5,
+      "max": 3191.0,
+      "padrao": -14.5,
+      "passo": 0.1
+    },
+    {
+      "codigo": "F14",
+      "nome": "Tempo máximo de Pump Down",
+      "descricao": "É o tempo máximo que o compressor permancerá ligado durante o processo de Pump Down (por segurança). Após este tempo, o compressor será desligado. Se esta função for ajustada com o valor mínimo 0 Off, o compressor será desligado somente se a pressão do transdutor P1 for menor que F13. Nota: Em caso de erro no sensor do ambiente S1 ou no transdutor de pressão P1, o recurso de Pump Down será desativado.",
+      "categoria": "valvula",
+      "unidade": "s",
+      "min": 0.0,
+      "max": 600.0,
+      "padrao": 30.0
+    },
+    {
+      "codigo": "F15",
+      "nome": "Horário para iniciar modo econômico (Segunda a sexta)",
+      "descricao": "Horário onde o setpoint econômico [SP-E] será ativado nos dias úteis. Esta função pode ser desligada ajustando-a no valor máximo Off.",
+      "categoria": "temperatura",
+      "unidade": "h.min",
+      "min": 0.0,
+      "max": 24.0,
+      "padrao": 24.0
+    },
+    {
+      "codigo": "F16",
+      "nome": "Horário para iniciar modo econômico (Sábado)",
+      "descricao": "Horário onde o setpoint econômico [SP-E] será ativado no Sábado. Esta função pode ser desligada ajustando-a no valor máximo Off.",
+      "categoria": "temperatura",
+      "unidade": "h.min",
+      "min": 0.0,
+      "max": 24.0,
+      "padrao": 24.0
+    },
+    {
+      "codigo": "F17",
+      "nome": "Horário para iniciar modo econômico (Domingo)",
+      "descricao": "Horário onde o setpoint econômico [SP-E] será ativado no Domingo. Esta função pode ser desligada ajustando-a no valor máximo Off.",
+      "categoria": "temperatura",
+      "unidade": "h.min",
+      "min": 0.0,
+      "max": 24.0,
+      "padrao": 24.0
+    },
+    {
+      "codigo": "F18",
+      "nome": "Tempo máximo no modo econômico",
+      "descricao": "Permite configurar o tempo máximo de atuação do modo econômico. Após este tempo, o setpoint volta a ser o do modo de operação normal. Caso configurado como Off este tempo é desconsiderado.",
+      "categoria": "temperatura",
+      "unidade": "min",
+      "min": 0.0,
+      "max": 999.0,
+      "padrao": 120.0
+    },
+    {
+      "codigo": "F19",
+      "nome": "Limite de temperatura para Fast Freezing",
+      "descricao": "É a temperatura mínima que o instrumento poderá atingir durante o processo de Fast Freezing (congelamento rápido).",
+      "categoria": "temperatura",
+      "unidade": "°C",
+      "min": -50.0,
+      "max": 60.0,
+      "padrao": -25.0
+    },
+    {
+      "codigo": "F20",
+      "nome": "Tempo máximo de Fast Freezing",
+      "descricao": "É o tempo de duração do processo de Fast Freezing (congelamento rápido).",
+      "categoria": "temperatura",
+      "unidade": "min",
+      "min": 0.0,
+      "max": 999.0,
+      "padrao": 300.0
+    },
+    {
+      "codigo": "F21",
+      "nome": "Tempo mínimo de compressor ligado",
+      "descricao": "É o tempo mínimo que o compressor permanecerá ligado, ou seja, espaço de tempo entre a última partida e a próxima parada. Serve para evitar surtos de alta tensão na rede elétrica.",
+      "categoria": "compressor",
+      "unidade": "s",
+      "min": 0.0,
+      "max": 9999.0,
+      "padrao": 0.0
+    },
+    {
+      "codigo": "F22",
+      "nome": "Tempo mínimo de compressor desligado",
+      "descricao": "É o tempo mínimo que o compressor permanecerá desligado, ou seja, espaço de tempo entre a última parada e a próxima partida. Serve para aliviar a pressão de descarga e aumentar o tempo de vida útil do compressor.",
+      "categoria": "compressor",
+      "unidade": "s",
+      "min": 0.0,
+      "max": 9999.0,
+      "padrao": 0.0
+    },
+    {
+      "codigo": "F23",
+      "nome": "Tempo de compressor ligado em caso de erro no ambiente (sensor S1)",
+      "descricao": "Se o sensor ambiente (sensor S1) estiver desconectado ou fora da faixa de medição, o compressor ligará e desligará de acordo com os parâmetros configurados nestas funções.",
+      "categoria": "compressor",
+      "unidade": "min",
+      "min": 0.0,
+      "max": 999.0,
+      "padrao": 20.0
+    },
+    {
+      "codigo": "F24",
+      "nome": "Tempo de compressor desligado em caso de erro no ambiente (sensor S1)",
+      "descricao": "Se o sensor ambiente (sensor S1) estiver desconectado ou fora da faixa de medição, o compressor ligará e desligará de acordo com os parâmetros configurados nestas funções.",
+      "categoria": "compressor",
+      "unidade": "min",
+      "min": 0.0,
+      "max": 999.0,
+      "padrao": 10.0
+    },
+    {
+      "codigo": "F25",
+      "nome": "Ação do controle em caso de erro nos sensores de superaquecimento / transdutor de pressão",
+      "descricao": "Ação do controle em caso de erro nos sensores de superaquecimento / transdutor de pressão.",
+      "categoria": "compressor",
+      "unidade": "código",
+      "min": 0.0,
+      "max": 1.0,
+      "padrao": 1.0,
+      "opcoes": [
+        {
+          "valor": 0,
+          "visor": "OFF",
+          "rotulo": "Controle desligado. Mantém a válvula eletrônica fechada e todas as saídas de controle desligadas, exceto a saída AUX se ela estiver configurada como saída de alarme"
+        },
+        {
+          "valor": 1,
+          "visor": "Man",
+          "rotulo": "Mantém a válvula fixa na posição configurada em (c19 - Abertura inicial da válvula) e todas as saídas de controle operando normalmente"
+        }
+      ]
+    },
+    {
+      "codigo": "F26",
+      "nome": "Tempo de retardo ao energizar o controlador",
+      "descricao": "Quando o instrumento é ligado, este pode permanecer um tempo com seu controle desabilitado, retardando o início do processo. Durante este tempo ele funciona apenas como indicador de temperatura / pressão. Serve para evitar picos de demanda de energia elétrica, em caso de falta e retorno de energia, quando existirem vários equipamentos conectados na mesma linha. Para isto, basta ajustar tempos diferentes para cada equipamento. Este retardo pode ser do compressor ou do degelo (quando existir degelo na partida). Nota: Habilitado apenas se c01=0.",
+      "categoria": "compressor",
+      "unidade": "min",
+      "min": 0.0,
+      "max": 999.0,
+      "padrao": 0.0
+    },
+    {
+      "codigo": "F27",
+      "nome": "Tipo de degelo (0=resistência / 1=gás quente / 2=natural)",
+      "descricao": "Tipo de degelo (0=resistência / 1=gás quente / 2=natural).",
+      "categoria": "degelo",
+      "unidade": "código",
+      "min": 0.0,
+      "max": 2.0,
+      "padrao": 0.0,
+      "opcoes": [
+        {
+          "valor": 0,
+          "visor": "0",
+          "rotulo": "Degelo elétrico (por resistências), onde é acionada somente a saída de degelo"
+        },
+        {
+          "valor": 1,
+          "visor": "1",
+          "rotulo": "Degelo por gás quente, onde são acionadas as saídas do compressor e degelo"
+        },
+        {
+          "valor": 2,
+          "visor": "2",
+          "rotulo": "Degelo natural, onde somente a saída do ventilador é acionada"
+        }
+      ]
+    },
+    {
+      "codigo": "F28",
+      "nome": "Condição para início de degelo",
+      "descricao": "Condição para início de degelo.",
+      "categoria": "degelo",
+      "unidade": "código",
+      "min": 0.0,
+      "max": 5.0,
+      "padrao": 1.0,
+      "opcoes": [
+        {
+          "valor": 0,
+          "visor": "Off",
+          "rotulo": "Não realiza degelo automático, somente degelo manual"
+        },
+        {
+          "valor": 1,
+          "visor": "1",
+          "rotulo": "Degelo iniciado por tempo"
+        },
+        {
+          "valor": 2,
+          "visor": "2",
+          "rotulo": "Degelo iniciado por temperatura"
+        },
+        {
+          "valor": 3,
+          "visor": "3",
+          "rotulo": "Degelo iniciado por diferença de temperatura S1-S2"
+        },
+        {
+          "valor": 4,
+          "visor": "4",
+          "rotulo": "Degelo iniciado por temperatura e diferença de temperatura S1-S2"
+        },
+        {
+          "valor": 5,
+          "visor": "5",
+          "rotulo": "Agenda de degelos"
+        }
+      ]
+    },
+    {
+      "codigo": "F29",
+      "nome": "Intervalo entre degelos se F28=1 ou Tempo máximo sem degelos se F28=2,3 ou 4",
+      "descricao": "Determina de quanto em quanto tempo será realizado degelo, sendo o tempo contado a partir do fim do degelo anterior. Caso o controlador esteja configurado para realizar degelo por temperatura (F28= 2, 3 ou 4), este tempo atua como segurança em situações em que a temperatura do evaporador (sensor S2) não atinja os valores programados em F31 ou F32. Esta função determina o tempo máximo que o controlador permanecerá sem realizar degelo.",
+      "categoria": "degelo",
+      "unidade": "min",
+      "min": 1.0,
+      "max": 9999.0,
+      "padrao": 240.0
+    },
+    {
+      "codigo": "F30",
+      "nome": "Tempo adicional ao final do primeiro ciclo de refrigeração se F28=1",
+      "descricao": "Serve para aumentar o tempo de refrigeração apenas no primeiro ciclo de refrigeração. Em instalações com vários equipamentos é possível evitar picos de demanda, fazendo com que os degelos sejam realizados em tempos diferentes ao atribuir valores diferentes nesta função.",
+      "categoria": "degelo",
+      "unidade": "min",
+      "min": 0.0,
+      "max": 999.0,
+      "padrao": 0.0
+    },
+    {
+      "codigo": "F31",
+      "nome": "Temperatura no evaporador (sensor S2) para início do degelo se F28=2,3 ou 4",
+      "descricao": "Quando a temperatura do evaporador (sensor S2) atingir o valor configurado nesta função, o controlador iniciará a contagem do tempo de confirmação para iniciar o degelo.",
+      "categoria": "degelo",
+      "unidade": "°C",
+      "min": -50.0,
+      "max": 105.0,
+      "padrao": -20.0
+    },
+    {
+      "codigo": "F32",
+      "nome": "Diferença de temperatura para início do degelo (S1-S2) se F28=3 ou 4",
+      "descricao": "Quando a diferença entre a temperatura do ambiente (sensor S1) e a temperatura do evaporador (sensor S2) atingir o valor configurado nesta função, o controlador iniciará a contagem do tempo de confirmação para iniciar o degelo.",
+      "categoria": "degelo",
+      "unidade": "°C",
+      "min": -50.0,
+      "max": 105.0,
+      "padrao": 15.0
+    },
+    {
+      "codigo": "F33",
+      "nome": "Tempo de confirmação para iniciar degelo se F25=2,3 ou 4",
+      "descricao": "Caso o controlador esteja configurado para realizar o degelo por temperatura, no momento que a temperatura atingir o valor configurado, inicia a contagem do tempo de confirmação para inicar o pré- degelo. Durante esta etapa, se a temperatura permanecer baixa o pré-degelo é iniciado. Caso contrário, se esta temperatura sofrer uma elevação em relação ao valor configurado, o sistema volta para a etapa de refrigeração.",
+      "categoria": "degelo",
+      "unidade": "min",
+      "min": 0.0,
+      "max": 999.0,
+      "padrao": 10.0
+    },
+    {
+      "codigo": "F34",
+      "nome": "Degelo ao energizar o controlador",
+      "descricao": "Possibilita a realização de um degelo quando o controlador for energizado, como por exemplo, no retorno da energia elétrica (em caso de falta de energia).",
+      "categoria": "degelo",
+      "unidade": "código",
+      "min": 0.0,
+      "max": 1.0,
+      "padrao": 1.0
+    },
+    {
+      "codigo": "F35",
+      "nome": "Smooth Defrost se F27=0",
+      "descricao": "O modo de Smooth Defrost permite um degelo mais suave, economizando energia e evitando que a temperatura no ambiente suba tanto como em um degelo padrão. Nesse modo, a saída de degelo permanece ligada enquanto a temperatura do evaporador (sensor S2) for menor que 2°C (35,6°F) e, ao passar essa temperatura, a saída permanece ligada pela porcentagem de tempo configurada nessa função dentro de um período de 2 minutos.",
+      "categoria": "degelo",
+      "unidade": "%",
+      "min": 10.0,
+      "max": 100.0,
+      "padrao": 100.0
+    },
+    {
+      "codigo": "F36",
+      "nome": "Habilita descongelamento da bandeja",
+      "descricao": "A saída escolhida passa a operar como uma segunda saída para degelo. Essa saída é acionada durante a realização do pré-degelo, degelo e drenagem. As funcionalidades referentes ao controle desta saída (FAN ou AUX) serão desconsideradas.",
+      "categoria": "degelo",
+      "unidade": "código",
+      "min": 0.0,
+      "max": 2.0,
+      "padrao": 0.0,
+      "opcoes": [
+        {
+          "valor": 0,
+          "visor": "OFF",
+          "rotulo": "Descongelamento da bandeja desativado"
+        },
+        {
+          "valor": 1,
+          "visor": "1",
+          "rotulo": "Descongelamento da bandeja utilizando a saída FAN"
+        },
+        {
+          "valor": 2,
+          "visor": "2",
+          "rotulo": "Descongelamento da bandeja utilizando a saída AUX"
+        }
+      ]
+    },
+    {
+      "codigo": "F37",
+      "nome": "Número de degelos por dia (Segunda a Sexta-Feira) se F28=5",
+      "descricao": "Os degelos são distribuídos em intervalos iguais de acordo com a programação do número de degelos por dia, considerando sempre o horário preferencial, podendo ajustar os valores em 1, 2, 3, 4, 6, 8 ou 12. Esta função serve para programação de Segunda a Sexta-Feira.",
+      "categoria": "degelo",
+      "unidade": "código",
+      "min": 1.0,
+      "max": 12.0,
+      "padrao": 4.0
+    },
+    {
+      "codigo": "F38",
+      "nome": "Horário para iniciar degelo (Segunda a Sexta-Feira) se F28=5",
+      "descricao": "Deve ser ajustado um horário preferencial (de referência) para que seja efetuado um dos degelos do dia. Esta função serve para programação de Segunda a Sexta-Feira.",
+      "categoria": "degelo",
+      "unidade": "h.min",
+      "min": 0.0,
+      "max": 23.59,
+      "padrao": 6.0
+    },
+    {
+      "codigo": "F39",
+      "nome": "Número de degelos por dia (Sábado) se F28=5",
+      "descricao": "Os degelos são distribuídos em intervalos iguais de acordo com a programação do número de degelos por dia, considerando sempre o horário preferencial, podendo ajustar os valores em 1, 2, 3, 4, 6, 8 ou 12. Esta função serve para programação de Sábado.",
+      "categoria": "degelo",
+      "unidade": "código",
+      "min": 1.0,
+      "max": 12.0,
+      "padrao": 4.0
+    },
+    {
+      "codigo": "F40",
+      "nome": "Horário para iniciar degelo (Sábado) se F28=5",
+      "descricao": "Deve ser ajustado um horário preferencial (de referência) para que seja efetuado um dos degelos do dia. Esta função serve para programação de Sábado.",
+      "categoria": "degelo",
+      "unidade": "h.min",
+      "min": 0.0,
+      "max": 23.59,
+      "padrao": 6.0
+    },
+    {
+      "codigo": "F41",
+      "nome": "Número de degelos por dia (Domingo) se F28=5",
+      "descricao": "Os degelos são distribuídos em intervalos iguais de acordo com a programação do número de degelos por dia, considerando sempre o horário preferencial, podendo ajustar os valores em 1, 2, 3, 4, 6, 8 ou 12. Esta função serve para programação de Domingo.",
+      "categoria": "degelo",
+      "unidade": "código",
+      "min": 1.0,
+      "max": 12.0,
+      "padrao": 4.0
+    },
+    {
+      "codigo": "F42",
+      "nome": "Horário para iniciar degelo (Domingo) se F28=5",
+      "descricao": "Deve ser ajustado um horário preferencial (de referência) para que seja efetuado um dos degelos do dia. Esta função serve para programação de Domingo.",
+      "categoria": "degelo",
+      "unidade": "h.min",
+      "min": 0.0,
+      "max": 23.59,
+      "padrao": 6.0
+    },
+    {
+      "codigo": "F43",
+      "nome": "Tempo de pré-degelo (recolhimento de gás)",
+      "descricao": "Ao iniciar o degelo, o controlador acionará durante este tempo somente o ventilador, de modo a aproveitar a energia residual do gás.",
+      "categoria": "degelo",
+      "unidade": "min",
+      "min": 0.0,
+      "max": 999.0,
+      "padrao": 0.0
+    },
+    {
+      "codigo": "F44",
+      "nome": "Temperatura do evaporador (sensor S2) para finalizar degelo",
+      "descricao": "Se a temperatura no evaporador (sensor S2) atingir o valor ajustado o fim de degelo acontecerá da forma desejável, ou seja, por temperatura. Desta forma, otimiza-se o processo de degelo.",
+      "categoria": "degelo",
+      "unidade": "°C",
+      "min": -50.0,
+      "max": 105.0,
+      "padrao": 30.0
+    },
+    {
+      "codigo": "F45",
+      "nome": "Temperatura do ambiente (sensor S1) para finalizar degelo",
+      "descricao": "Se a temperatura ambiente (sensor S1) atingir o valor ajustado, o fim do degelo acontecerá por temperatura.",
+      "categoria": "degelo",
+      "unidade": "°C",
+      "min": -50.0,
+      "max": 105.0,
+      "padrao": 20.0
+    },
+    {
+      "codigo": "F46",
+      "nome": "Tempo máximo de degelo (por segurança)",
+      "descricao": "Esta função ajusta o tempo máximo de duração de um degelo. Se, dentro deste período, o degelo não for finalizado por temperatura, um ponto ficará piscando no canto inferior direito no visor (se habilitado em F67), indicando que o término do degelo ocorreu por tempo e não por temperatura. Isto pode acontecer quando a temperatura ajustada for muito alta, o tempo limite for insuficiente, o sensor S2 estiver desconectado ou então não esteja em contato com o evaporador.",
+      "categoria": "degelo",
+      "unidade": "min",
+      "min": 1.0,
+      "max": 999.0,
+      "padrao": 30.0
+    },
+    {
+      "codigo": "F47",
+      "nome": "Tempo de dreno (gotejamento da água do degelo)",
+      "descricao": "Tempo necessário para gotejamento, ou seja, para escorrerem as últimas gotas de água do evaporador. Neste período todas as saídas permanecem desligadas. Esta função pode ser desligada ajustando-a no valor mínimo Off.",
+      "categoria": "degelo",
+      "unidade": "min",
+      "min": 0.0,
+      "max": 999.0,
+      "padrao": 1.0
+    },
+    {
+      "codigo": "F48",
+      "nome": "Modo de operação do ventilador",
+      "descricao": "Define como o ventilador do evaporador trabalha. Os modos 0 e 1 só ligam o ventilador se a temperatura do sensor S2 for menor que a do S1; o modo 1 só se S2 também estiver abaixo do setpoint.",
+      "categoria": "ventilador",
+      "unidade": "código",
+      "min": 0.0,
+      "max": 4.0,
+      "padrao": 4.0,
+      "opcoes": [
+        {
+          "valor": 0,
+          "visor": "0",
+          "rotulo": "Automático por tempo: liga com o compressor; com o compressor desligado oscila pelos tempos F49 (ligado) e F50 (desligado)"
+        },
+        {
+          "valor": 1,
+          "visor": "1",
+          "rotulo": "Automático por temperatura: Com o compressor ligado, o ventilador fica ligado. Com o compressor desligado, o ventilador liga quando a temperatura é maior que setpoint +60% da histerese e desliga quando a temperatura é menor que setpoint +20% da histerese"
+        },
+        {
+          "valor": 2,
+          "visor": "2",
+          "rotulo": "Contínuo: o ventilador ficará sempre acionado"
+        },
+        {
+          "valor": 3,
+          "visor": "3",
+          "rotulo": "Dependente: o ventilador será acionado juntamente com o compressor"
+        },
+        {
+          "valor": 4,
+          "visor": "4",
+          "rotulo": "Tempo após desligar o compressor: o ventilador continua ligado pelo tempo F49"
+        }
+      ]
+    },
+    {
+      "codigo": "F49",
+      "nome": "Tempo de ventilador ligado se F48= 0 ou 4",
+      "descricao": "É o tempo que o ventilador permanecerá LIGADO.",
+      "categoria": "ventilador",
+      "unidade": "min",
+      "min": 1.0,
+      "max": 999.0,
+      "padrao": 2.0
+    },
+    {
+      "codigo": "F50",
+      "nome": "Tempo de ventilador desligado se F48=0 (modo automático por tempo)",
+      "descricao": "É o tempo que o ventilador permanecerá DESLIGADO.",
+      "categoria": "ventilador",
+      "unidade": "min",
+      "min": 1.0,
+      "max": 999.0,
+      "padrao": 8.0
+    },
+    {
+      "codigo": "F51",
+      "nome": "Tempo de porta aberta para desligar ventilador F55=1 ou 2",
+      "descricao": "É o tempo que o ventilador aguardará para desligar depois de aberta a porta. Configurando este tempo com o valor mínimo Off, o ventilador não irá desligar ao abrir a porta. Configurando este tempo com o valor 0, o ventilador irá desligar imediatamente ao abrir a porta.",
+      "categoria": "ventilador",
+      "unidade": "s",
+      "min": -1.0,
+      "max": 9999.0,
+      "padrao": 0.0
+    },
+    {
+      "codigo": "F52",
+      "nome": "Parada do ventilador por temperatura alta no evaporador (sensor S2)",
+      "descricao": "Tem por finalidade desligar o ventilador do evaporador até que a temperatura ambiente se aproxime daquela prevista no projeto da instalação frigorífica, evitando altas temperaturas e pressões de sucção que possam danificar o compressor. Se a temperatura do evaporador ultrapassar o valor ajustado, o ventilador é desligado e será religado com uma histerese fixa de 2°C (3,6°F). Esta é uma ótima função quando, por exemplo, se coloca em operação um equipamento frigorífico que esteve parado por dias ou quando se reabastece câmaras ou balcões com mercadoria.",
+      "categoria": "ventilador",
+      "unidade": "°C",
+      "min": -50.0,
+      "max": 105.0,
+      "padrao": 50.0
+    },
+    {
+      "codigo": "F53",
+      "nome": "Temperatura do evaporador para retorno do ventilador após drenagem",
+      "descricao": "Após a drenagem, inicia o ciclo de fan-delay. O compressor é acionado imediatamente, pois a temperatura no evaporador está alta, mas o ventilador será acionado somente após a temperatura no evaporador baixar do valor ajustado. Esta função é utilizada para remover o calor que ainda existe no evaporador por causa do degelo, evitando jogá-lo no ambiente.",
+      "categoria": "ventilador",
+      "unidade": "°C",
+      "min": -50.0,
+      "max": 105.0,
+      "padrao": 2.0
+    },
+    {
+      "codigo": "F54",
+      "nome": "Tempo máximo para retorno do ventilador após drenagem (fan-delay)",
+      "descricao": "Por segurança, caso a temperatura no evaporador não atinja o valor ajustado na função F53 ou o sensor S2 esteja desconectado, o retorno do ventilador acontecerá após transcorrer o tempo ajustado nesta função.",
+      "categoria": "ventilador",
+      "unidade": "min",
+      "min": 0.0,
+      "max": 999.0,
+      "padrao": 1.0
+    },
+    {
+      "codigo": "F55",
+      "nome": "Modo de funcionamento da entrada digital",
+      "descricao": "Nota: Com o instrumento operando em qualquer modo driver (C01 ≠ 0), a entrada digital será automaticamente configurada, como entrada de sinal externo para habilitar a modulação da válvula de expansão eletrônica. Obs: Nas opções 5 e 6, o sistema supervisório Sitrad possui prioridade sobre a entrada digital. Assim, caso o Sitrad envie um comando para ligar/desligar as funções de controle, a entrada digital é temporariamente desabilitada e será necessário uma transição em seu estado para habilitá-la novamente.",
+      "categoria": "sistema",
+      "unidade": "código",
+      "min": 0.0,
+      "max": 12.0,
+      "padrao": 2.0,
+      "opcoes": [
+        {
+          "valor": 0,
+          "visor": "Off",
+          "rotulo": "Entrada digital desabilitada"
+        },
+        {
+          "valor": 1,
+          "visor": "1",
+          "rotulo": "Contato NO : Sensor de porta"
+        },
+        {
+          "valor": 2,
+          "visor": "2",
+          "rotulo": "Contato NC : Sensor de porta"
+        },
+        {
+          "valor": 3,
+          "visor": "3",
+          "rotulo": "Contato NO : Alarme externo"
+        },
+        {
+          "valor": 4,
+          "visor": "4",
+          "rotulo": "Contato NC : Alarme externo"
+        },
+        {
+          "valor": 5,
+          "visor": "5",
+          "rotulo": "Contato NO : Desligamento do controle"
+        },
+        {
+          "valor": 6,
+          "visor": "6",
+          "rotulo": "Contato NC : Desligamento do controle"
+        },
+        {
+          "valor": 7,
+          "visor": "7",
+          "rotulo": "Pulsador NO : Modo econômico"
+        },
+        {
+          "valor": 8,
+          "visor": "8",
+          "rotulo": "Pulsador NC : Modo econômico"
+        },
+        {
+          "valor": 9,
+          "visor": "9",
+          "rotulo": "Pulsador NO : Fast Freezing"
+        },
+        {
+          "valor": 10,
+          "visor": "10",
+          "rotulo": "Pulsador NC : Fast Freezing"
+        },
+        {
+          "valor": 11,
+          "visor": "11",
+          "rotulo": "Pulsador NO : Degelo"
+        },
+        {
+          "valor": 12,
+          "visor": "12",
+          "rotulo": "Pulsador NC : Degelo"
+        }
+      ]
+    },
+    {
+      "codigo": "F56",
+      "nome": "Tempo de porta aberta para degelo instantâneo se F55=1 ou 2",
+      "descricao": "Se a porta for mantida aberta por um período maior do que o definido nesta função ocorrerá o degelo instantâneo, desde que a temperatura no evaporador (sensor S2) seja menor que F44 e a temperatura ambiente (sensor S1) seja menor que F45.",
+      "categoria": "sistema",
+      "unidade": "min",
+      "min": 0.0,
+      "max": 999.0,
+      "padrao": 30.0
+    },
+    {
+      "codigo": "F57",
+      "nome": "Tempo de porta aberta para desligar compressor e ventilador se F55=1 ou 2",
+      "descricao": "Por segurança, caso o tempo de porta aberta seja maior que o tempo configurado nesta função, tanto compressor quanto ventilador serão desligados.",
+      "categoria": "sistema",
+      "unidade": "min",
+      "min": 0.0,
+      "max": 999.0,
+      "padrao": 5.0
+    },
+    {
+      "codigo": "F58",
+      "nome": "Tempo de porta fechada para ativar modo econômico se F55=1 ou 2",
+      "descricao": "Com a porta fechada, este parâmetro define em quanto tempo o modo econômico será ativado. O setpoint de operação passará a controlar pelo setpoint econômico.",
+      "categoria": "sistema",
+      "unidade": "min",
+      "min": 0.0,
+      "max": 999.0,
+      "padrao": 0.0
+    },
+    {
+      "codigo": "F59",
+      "nome": "Tempo de porta fechada para desligar a lâmpada se F55=1 ou 2 e F60=1",
+      "descricao": "Com a porta fechada, este parâmetro define em quanto tempo a lâmpada será desligada. Contribui para a economia de energia. Com esta função configurada com o valor mínimo Off, as funções relativas ao acionamento da lâmpada são ignoradas e a saída se mantém desligada.",
+      "categoria": "sistema",
+      "unidade": "min",
+      "min": 0.0,
+      "max": 999.0,
+      "padrao": 2.0
+    },
+    {
+      "codigo": "F60",
+      "nome": "Modo da saída AUX",
+      "descricao": "Nota: Caso configurada como lógica de alarme, a saída AUX será acionada se ocorrerem alarmes de porta aberta, temperatura alta / baixa no ambiente, compressor ligado sem atingir o setpoint, alarme externo (entrada digital), superaquecimento baixo, MOP, LOP, erro Internal Energy Backup ou erro no acionamento da válvula de expansão eletrônica.",
+      "categoria": "sistema",
+      "unidade": "código",
+      "min": 0.0,
+      "max": 2.0,
+      "padrao": 1.0,
+      "opcoes": [
+        {
+          "valor": 0,
+          "visor": "0",
+          "rotulo": "Saída desligada"
+        },
+        {
+          "valor": 1,
+          "visor": "1",
+          "rotulo": "Lógica lâmpada"
+        },
+        {
+          "valor": 2,
+          "visor": "2",
+          "rotulo": "Lógica de alarme"
+        }
+      ]
+    },
+    {
+      "codigo": "F61",
+      "nome": "Alarme de temperatura ambiente baixa (sensor S1)",
+      "descricao": "É a temperatura ambiente (S1) abaixo da qual o instrumento indicará alarme de temperatura baixa. O diferencial para desligamento do alarme é fixo em 0,1°C / 0,1°F. Durante a operação em Fast Freezing o alarme de temperatura baixa é desativado, ao sair desse processo ele é reativado quando a temperatura sair da condição de alarme.",
+      "categoria": "alarme",
+      "unidade": "°C",
+      "min": -50.0,
+      "max": 105.0,
+      "padrao": -50.0
+    },
+    {
+      "codigo": "F62",
+      "nome": "Alarme de temperatura ambiente alta (sensor S1)",
+      "descricao": "É a temperatura ambiente (S1) acima da qual o instrumento indicará alarme de temperatura. O diferencial para desligamento do alarme é fixo em 0,1°C / 0,1°F. Esse alarme considera a temperatura exibida no display, sendo influenciado assim, pela indicação de temperatura travada durante o degelo F76.",
+      "categoria": "alarme",
+      "unidade": "°C",
+      "min": -50.0,
+      "max": 105.0,
+      "padrao": 105.0
+    },
+    {
+      "codigo": "F63",
+      "nome": "Tempo para validação do alarme por temperatura ambiente (sensor S1)",
+      "descricao": "É o tempo em que um alarme por temperatura ambiente (baixa ou alta) permanecerá desabilitado mesmo que em condições de alarme.",
+      "categoria": "alarme",
+      "unidade": "min",
+      "min": 0.0,
+      "max": 999.0,
+      "padrao": 0.0
+    },
+    {
+      "codigo": "F64",
+      "nome": "Tempo de inibição do alarme por temperatura ambiente (sensor S1) na energização",
+      "descricao": "Durante este tempo, a alarme permanece desligado aguardando que o sistema entre em regime de trabalho. Os alarmes por temperatura ambiente (baixa ou alta) são habilitados depois de transcorrido este tempo ou a temperatura de setpoint seja atingida.",
+      "categoria": "alarme",
+      "unidade": "min",
+      "min": 0.0,
+      "max": 999.0,
+      "padrao": 10.0
+    },
+    {
+      "codigo": "F65",
+      "nome": "Tempo de porta aberta para alarme",
+      "descricao": "Quando a porta for aberta, a mensagem [OPen] aparecerá no display e temporização de porta aberta será iniciada. Se este tempo for maior que o tempo configurado nesta função, o alarme será acionado.",
+      "categoria": "alarme",
+      "unidade": "min",
+      "min": 0.0,
+      "max": 999.0,
+      "padrao": 5.0
+    },
+    {
+      "codigo": "F66",
+      "nome": "Tempo máximo de compressor ligado sem atingir o setpoint",
+      "descricao": "É o alarme que indica quando o compressor permanece ligado por um tempo maior que o configurado nesta função, sem atingir o setpoint.",
+      "categoria": "alarme",
+      "unidade": "h",
+      "min": 0.0,
+      "max": 999.0,
+      "padrao": 0.0
+    },
+    {
+      "codigo": "F67",
+      "nome": "Indicação para alarme de degelo finalizado por tempo",
+      "descricao": "Quando o degelo for finalizado por tempo e não por temperatura, o usuário pode ser avisado através de um ponto piscante no canto inferior direito do display ([,,,,.]).",
+      "categoria": "alarme",
+      "unidade": "código",
+      "min": 0.0,
+      "max": 1.0,
+      "padrao": 1.0
+    },
+    {
+      "codigo": "F68",
+      "nome": "Habilita buzzer",
+      "descricao": "Permite habilitar e desabilitar o buzzer interno para sinalização de alarmes.",
+      "categoria": "alarme",
+      "unidade": "código",
+      "min": 0.0,
+      "max": 1.0,
+      "padrao": 0.0
+    },
+    {
+      "codigo": "F69",
+      "nome": "Intensidade do filtro digital aplicado ao sensor ambiente (sensor S1) (Subida)",
+      "descricao": "O valor ajustado nestas funções representa o tempo (em segundos) para que a temperatura varie 0,1ºC / 0,1°F na subida ou descida da temperatura. Nota: Uma aplicação típica para este tipo de filtro são os freezers para sorvetes e congelados já que, ao abrir a porta, uma massa de ar quente atinge diretamente o sensor, provocando rápida elevação na indicação de temperatura medida e, muitas vezes, acionando desnecessariamente o compressor.",
+      "categoria": "calibracao",
+      "unidade": "s",
+      "min": 0.0,
+      "max": 20.0,
+      "padrao": 0.0
+    },
+    {
+      "codigo": "F70",
+      "nome": "Intensidade do filtro digital aplicado ao sensor ambiente (sensor S1) (Descida)",
+      "descricao": "O valor ajustado nestas funções representa o tempo (em segundos) para que a temperatura varie 0,1ºC / 0,1°F na subida ou descida da temperatura. Nota: Uma aplicação típica para este tipo de filtro são os freezers para sorvetes e congelados já que, ao abrir a porta, uma massa de ar quente atinge diretamente o sensor, provocando rápida elevação na indicação de temperatura medida e, muitas vezes, acionando desnecessariamente o compressor.",
+      "categoria": "calibracao",
+      "unidade": "s",
+      "min": 0.0,
+      "max": 20.0,
+      "padrao": 0.0
+    },
+    {
+      "codigo": "F71",
+      "nome": "Deslocamento da indicação do sensor do ambiente (sensor S1)",
+      "descricao": "Permite compensar eventuais desvios na leitura do sensor/transdutor, proveniente da troca de sensor ou da alteração do comprimento do cabo. Nota: O sensor S2 pode ser desligado ajustando função F72 no valor mínimo até aparecer a mensagem [,OFF]. Nesta condição todas as funções dependentes da leitura do sensor S2 deixam de operar.",
+      "categoria": "calibracao",
+      "unidade": "°C",
+      "min": -20.0,
+      "max": 20.0,
+      "padrao": 0.0
+    },
+    {
+      "codigo": "F72",
+      "nome": "Deslocamento da indicação do sensor do evaporador (sensor S2)",
+      "descricao": "Permite compensar eventuais desvios na leitura do sensor/transdutor, proveniente da troca de sensor ou da alteração do comprimento do cabo. Nota: O sensor S2 pode ser desligado ajustando função F72 no valor mínimo até aparecer a mensagem [,OFF]. Nesta condição todas as funções dependentes da leitura do sensor S2 deixam de operar.",
+      "categoria": "calibracao",
+      "unidade": "°C",
+      "min": -20.1,
+      "max": 20.0,
+      "padrao": 0.0
+    },
+    {
+      "codigo": "F73",
+      "nome": "Deslocamento da indicação do sensor da linha de sucção (sensor S3)",
+      "descricao": "Permite compensar eventuais desvios na leitura do sensor/transdutor, proveniente da troca de sensor ou da alteração do comprimento do cabo. Nota: O sensor S2 pode ser desligado ajustando função F72 no valor mínimo até aparecer a mensagem [,OFF]. Nesta condição todas as funções dependentes da leitura do sensor S2 deixam de operar.",
+      "categoria": "calibracao",
+      "unidade": "°C",
+      "min": -20.0,
+      "max": 20.0,
+      "padrao": 0.0
+    },
+    {
+      "codigo": "F74",
+      "nome": "Deslocamento de indicação (Offset) de pressão do transdutor P1",
+      "descricao": "Permite compensar eventuais desvios na leitura do sensor/transdutor, proveniente da troca de sensor ou da alteração do comprimento do cabo. Nota: O sensor S2 pode ser desligado ajustando função F72 no valor mínimo até aparecer a mensagem [,OFF]. Nesta condição todas as funções dependentes da leitura do sensor S2 deixam de operar.",
+      "categoria": "calibracao",
+      "unidade": "PSI",
+      "min": -50.0,
+      "max": 50.0,
+      "padrao": 0.0
+    },
+    {
+      "codigo": "F75",
+      "nome": "Indicação preferencial",
+      "descricao": "Define-se a preferência de exibição no display: Nota: Com o instrumento operando em modo driver, caso escolhida uma indicação não disponível, será exibida a mensagem [info] no display.",
+      "categoria": "sistema",
+      "unidade": "código",
+      "min": 1.0,
+      "max": 7.0,
+      "padrao": 1.0,
+      "opcoes": [
+        {
+          "valor": 1,
+          "visor": "1",
+          "rotulo": "Temperatura do sensor do ambiente S1"
+        },
+        {
+          "valor": 2,
+          "visor": "2",
+          "rotulo": "Temperatura do sensor do evaporador S2"
+        },
+        {
+          "valor": 3,
+          "visor": "3",
+          "rotulo": "Temperatura do sensor da linha de sucção S3"
+        },
+        {
+          "valor": 4,
+          "visor": "4",
+          "rotulo": "Pressão"
+        },
+        {
+          "valor": 5,
+          "visor": "5",
+          "rotulo": "Temperatura de superaquecimento"
+        },
+        {
+          "valor": 6,
+          "visor": "6",
+          "rotulo": "Percentual de abertura da válvula de expansão eletrônica"
+        },
+        {
+          "valor": 7,
+          "visor": "7",
+          "rotulo": "Valor do setpoint atual (normal ou econômico)"
+        }
+      ]
+    },
+    {
+      "codigo": "F76",
+      "nome": "Indicação de temperatura ambiente (sensor S1) travada durante o degelo",
+      "descricao": "Esta função tem por finalidade evitar que seja visualizada a elevação de temperatura ambiente devido ao degelo.",
+      "categoria": "sistema",
+      "unidade": "código",
+      "min": 0.0,
+      "max": 2.0,
+      "padrao": 1.0,
+      "opcoes": [
+        {
+          "valor": 0,
+          "visor": "0",
+          "rotulo": "Indicação temperatura do sensor do ambiente S1"
+        },
+        {
+          "valor": 1,
+          "visor": "1",
+          "rotulo": "Indicação travada - última temperatura antes do degelo"
+        },
+        {
+          "valor": 2,
+          "visor": "2",
+          "rotulo": "Indicação “[deFr]''"
+        }
+      ]
+    },
+    {
+      "codigo": "F77",
+      "nome": "Tempo máximo de indicação de temperatura travada no processo de degelo",
+      "descricao": "Durante o processo de degelo, a última temperatura medida no ciclo de refrigeração ou a mensagem [deFr] ficará congelada no display. A indicação será descongelada quando esta temperatura for novamente atingida ou ultrapassar o tempo configurado nesta função, após o início do próximo ciclo de refrigeração (o que ocorrer primeiro). Se configurado com o valor Off, a indicação de temperatura será congelada somente no estágio de degelo.",
+      "categoria": "sistema",
+      "unidade": "min",
+      "min": 0.0,
+      "max": 999.0,
+      "padrao": 15.0
+    },
+    {
+      "codigo": "F78",
+      "nome": "Modo de bloqueio de funções",
+      "descricao": "Permite e configura o bloqueio de funções (ver item 9.3.10).",
+      "categoria": "sistema",
+      "unidade": "código",
+      "min": 0.0,
+      "max": 2.0,
+      "padrao": 0.0,
+      "opcoes": [
+        {
+          "valor": 0,
+          "visor": "0",
+          "rotulo": "Não possibilita bloqueio de funções"
+        },
+        {
+          "valor": 1,
+          "visor": "1",
+          "rotulo": "Permite o bloqueio parcial, onde as funções de controle serão bloqueadas mas o ajuste do setpoint permanece liberado"
+        },
+        {
+          "valor": 2,
+          "visor": "2",
+          "rotulo": "Permite o bloqueio total"
+        }
+      ]
+    },
+    {
+      "codigo": "F79",
+      "nome": "Tempo para bloqueio de funções",
+      "descricao": "Configura o tempo em segundos do comando para ativar o bloqueio de funções. Opções: ,,15 = 60 Tempo em segundos do comando para ativar o bloqueio.",
+      "categoria": "sistema",
+      "unidade": "s",
+      "min": 15.0,
+      "max": 60.0,
+      "padrao": 15.0
+    },
+    {
+      "codigo": "F80",
+      "nome": "Desligamento das funções de controle",
+      "descricao": "Autoriza o desligamento das funções de controle (ver item 9.3.11).",
+      "categoria": "sistema",
+      "unidade": "código",
+      "min": 0.0,
+      "max": 2.0,
+      "padrao": 0.0,
+      "opcoes": [
+        {
+          "valor": 0,
+          "visor": "Off",
+          "rotulo": "Não permite o desligamento das funções de controle"
+        },
+        {
+          "valor": 1,
+          "visor": "1",
+          "rotulo": "Permite ligar e desligar as funções de controle somente se as funções estiverem desbloqueadas"
+        },
+        {
+          "valor": 2,
+          "visor": "2",
+          "rotulo": "Permite ligar e desligar as funções de controle mesmo se as funções estiverem bloqueadas"
+        }
+      ]
+    },
+    {
+      "codigo": "F81",
+      "nome": "Endereço do instrumento na rede RS-485",
+      "descricao": "Endereço do instrumento na rede para comunicação com o software Sitrad. Nota: Em uma rede não pode haver mais de um instrumento com o mesmo endereço. Funções de configuração da válvula de expansão eletrônica c01 a c23 (exibidas se F01= 717)",
+      "categoria": "sistema",
+      "unidade": "código",
+      "min": 1.0,
+      "max": 247.0,
+      "padrao": 1.0
+    },
+    {
+      "codigo": "c01",
+      "nome": "Modo de Operação",
+      "descricao": "Define o modo de operação do instrumento. Nos modos driver (1 a 6) ele desliga as funções de controlador de temperatura (degelo, lâmpada, etc.) e só controla o superaquecimento ou a pressão e os alarmes. Um sinal externo na entrada digital habilita a modulação da válvula. Com c01 = 2 a válvula abre quando a pressão no transdutor P1 sobe (EPR); com 4 a atuação é invertida e a referência de pressão é F13; com 5 ou 6 controla a temperatura do reservatório de água (F07, sensor S1).",
+      "categoria": "valvula",
+      "unidade": "código",
+      "min": 0.0,
+      "max": 6.0,
+      "padrao": 0.0,
+      "opcoes": [
+        {
+          "valor": 0,
+          "visor": "0",
+          "rotulo": "Instrumento operando como controlador de temperatura, alarmes e superaquecimento"
+        },
+        {
+          "valor": 1,
+          "visor": "1",
+          "rotulo": "Driver para válvula de expansão eletrônica (VEE) controlando superaquecimento e alarmes"
+        },
+        {
+          "valor": 2,
+          "visor": "2",
+          "rotulo": "Driver para válvula eletrônica de controle de pressão do evaporador (EPR)"
+        },
+        {
+          "valor": 3,
+          "visor": "3",
+          "rotulo": "Driver para válvula eletrônica tipo esfera para controle de pressão"
+        },
+        {
+          "valor": 4,
+          "visor": "4",
+          "rotulo": "Driver para controle de pressão para degelo de gás quente"
+        },
+        {
+          "valor": 5,
+          "visor": "5",
+          "rotulo": "Driver para controle de temperatura via regulação da válvula - lógica direta"
+        },
+        {
+          "valor": 6,
+          "visor": "6",
+          "rotulo": "Driver para controle de temperatura via regulação da válvula - lógica reversa"
+        }
+      ]
+    },
+    {
+      "codigo": "c02",
+      "nome": "Habilita Internal Energy Backup (IEB)",
+      "descricao": "Nota: Quando habilitado (c02=1), ao energizar o controlador, será acrescido na etapa de inicialização [init] o tempo de carga do sistema IEB (±10min). Após transcorrido esse tempo, o instrumento realizará o controle.",
+      "categoria": "valvula",
+      "unidade": "código",
+      "min": 0.0,
+      "max": 1.0,
+      "padrao": 1.0,
+      "opcoes": [
+        {
+          "valor": 0,
+          "visor": "Off",
+          "rotulo": "Não utiliza o sistema interno de backup de energia (IEB). Torna-se obrigatório a utilização de uma válvula solenoide para garantir o fechamento da linha do fluído em casos de falta de energia"
+        },
+        {
+          "valor": 1,
+          "visor": "On",
+          "rotulo": "Utiliza o sistema interno de backup de energia (IEB), que auxilia no fechamento da válvula de expansão eletrônica em casos de falta de energia"
+        }
+      ]
+    },
+    {
+      "codigo": "c03",
+      "nome": "Ganho proporcional (Kp)",
+      "descricao": "Determina o ganho proporcional do algoritmo de controle PID.",
+      "categoria": "valvula",
+      "unidade": "código",
+      "min": 1.0,
+      "max": 100.0,
+      "padrao": 10.0
+    },
+    {
+      "codigo": "c04",
+      "nome": "Tempo de integral (Ti)",
+      "descricao": "Determina o tempo de integral do algoritmo de controle PID.",
+      "categoria": "valvula",
+      "unidade": "s",
+      "min": 0.0,
+      "max": 500.0,
+      "padrao": 200.0
+    },
+    {
+      "codigo": "c05",
+      "nome": "Tempo derivativo (Td)",
+      "descricao": "Determina o tempo derivativo do algoritmo de controle PID.",
+      "categoria": "valvula",
+      "unidade": "s",
+      "min": 0.0,
+      "max": 500.0,
+      "padrao": 0.0
+    },
+    {
+      "codigo": "c06",
+      "nome": "Setpoint - Proteção LoSH (superaquecimento baixo)",
+      "descricao": "Quando a temperatura de superaquecimento estiver abaixo deste valor, o alarme de superaquecimento baixo irá atuar fechando a válvula de expansão eletrônica (VEE) gradualmente. Obs.: O parâmetro possui histerese fixa de 1°C (1,8°F).",
+      "categoria": "valvula",
+      "unidade": "°C",
+      "min": 0.0,
+      "max": 50.0,
+      "padrao": 4.0
+    },
+    {
+      "codigo": "c07",
+      "nome": "Tempo de integral (Ti) - Proteção superaquecimento baixo",
+      "descricao": "Tempo de atuação para a correção da diferença entre o superaquecimento lido e seu valor de setpoint, quando temperatura de superaquecimento estabilizada e abaixo do setpoint de proteção LoSH (valor definido em c06.",
+      "categoria": "valvula",
+      "unidade": "s",
+      "min": 1.0,
+      "max": 500.0,
+      "padrao": 20.0
+    },
+    {
+      "codigo": "c08",
+      "nome": "Setpoint - Proteção LOP (temperatura de evaporação baixa)",
+      "descricao": "Quando a temperatura de evaporação estiver abaixo deste valor, a válvula de expansão eletrônica (VEE) abrirá gradualmente para aumentar a temperatura de evaporação do sistema. Este processo irá ocorrer até que a temperatura de evaporação atinja o valor estabelecido nesta função.",
+      "categoria": "valvula",
+      "unidade": "°C",
+      "min": -50.0,
+      "max": 105.0,
+      "padrao": -50.0
+    },
+    {
+      "codigo": "c09",
+      "nome": "Tempo de integral (Ti) - Proteção LOP (temperatura de evaporação baixa)",
+      "descricao": "Tempo de atuação para a correção da diferença entre o superaquecimento lido e seu setpoint está em valor constante quando temperatura de evaporação estiver abaixo do setpoint de proteção LOP.",
+      "categoria": "valvula",
+      "unidade": "s",
+      "min": 1.0,
+      "max": 500.0,
+      "padrao": 20.0
+    },
+    {
+      "codigo": "c10",
+      "nome": "Setpoint - Proteção MOP (temperatura de evaporação alta)",
+      "descricao": "Quando a temperatura de evaporação estiver acima do valor configurado nesta função, o controlador atua fechando a válvula de expansão eletrônica (VEE) gradualmente para manter a temperatura de evaporação abaixo do valor estabelecido. Esta proteção serve para não deixar o superaquecimento com valor extremamente baixo ocasionando retorno de líquido no compressor. Obs.: Os parâmetrosc08 e c10 possuem histerese fixa de 2°C (3,6°F).",
+      "categoria": "valvula",
+      "unidade": "°C",
+      "min": -50.0,
+      "max": 105.0,
+      "padrao": 105.0
+    },
+    {
+      "codigo": "c11",
+      "nome": "Tempo de integral (Ti) - Proteção MOP (temperatura de evaporação alta)",
+      "descricao": "Tempo de atuação para a correção da diferença entre o superaquecimento lido e seu setpoint está em valor constante quando temperatura de evaporação estiver acima do setpoint de proteção MOP.",
+      "categoria": "valvula",
+      "unidade": "s",
+      "min": 1.0,
+      "max": 500.0,
+      "padrao": 20.0
+    },
+    {
+      "codigo": "c12",
+      "nome": "Tempo de validação para alarme das proteções (LoSH, LOP, MOP)",
+      "descricao": "É o tempo em que um alarme de proteção (LoSH, LOP ou MOP) permanecerá desabilitado mesmo que em condições de alarme.",
+      "categoria": "valvula",
+      "unidade": "s",
+      "min": 0.0,
+      "max": 9999.0,
+      "padrao": 60.0
+    },
+    {
+      "codigo": "c13",
+      "nome": "Estado do compressor em caso de alarme das proteções ([ASHL],[ALOP],[AMOP])",
+      "descricao": "Estado do compressor em caso de alarme das proteções ([ASHL],[ALOP],[AMOP]).",
+      "categoria": "valvula",
+      "unidade": "código",
+      "min": 0.0,
+      "max": 7.0,
+      "padrao": 0.0,
+      "opcoes": [
+        {
+          "valor": 0,
+          "visor": "0",
+          "rotulo": "Compressor não desliga em caso de alarmes [ASHL],[ALOP] ou[AMOP]"
+        },
+        {
+          "valor": 1,
+          "visor": "1",
+          "rotulo": "Compressor desliga em caso de alarme [ASHL]"
+        },
+        {
+          "valor": 2,
+          "visor": "2",
+          "rotulo": "Compressor desliga em caso de alarmes [ASHL] ou [ALOP]"
+        },
+        {
+          "valor": 3,
+          "visor": "3",
+          "rotulo": "Compressor desliga em caso de alarmes [ASHL] ou[AMOP]"
+        },
+        {
+          "valor": 4,
+          "visor": "4",
+          "rotulo": "Compressor desliga em caso de alarme [ALOP]"
+        },
+        {
+          "valor": 5,
+          "visor": "5",
+          "rotulo": "Compressor desliga em caso de alarmes [ALOP] ou[AMOP]"
+        },
+        {
+          "valor": 6,
+          "visor": "6",
+          "rotulo": "Compressor desliga em caso de alarme [AMOP]"
+        },
+        {
+          "valor": 7,
+          "visor": "7",
+          "rotulo": "Compressor desliga em caso de qualquer alarme [ASHL], [ALOP] ou [AMOP]"
+        }
+      ]
+    },
+    {
+      "codigo": "c14",
+      "nome": "Tempo para retorno do compressor após alarme das proteções ([ASHL],[ALOP],[AMOP])",
+      "descricao": "É o tempo em que o compressor permanece desligado após a atuação de um alarme conforme opção definida em c13.",
+      "categoria": "valvula",
+      "unidade": "min",
+      "min": 0.0,
+      "max": 999.0,
+      "padrao": 3.0
+    },
+    {
+      "codigo": "c15",
+      "nome": "Número de passos total da válvula",
+      "descricao": "Nesta função é definido o número de passos especificados para a válvula de expansão eletrônica (VEE).",
+      "categoria": "valvula",
+      "unidade": "código",
+      "min": 20.0,
+      "max": 550.0,
+      "padrao": 500.0
+    },
+    {
+      "codigo": "c16",
+      "nome": "Velocidade de operação (passos por segundo)",
+      "descricao": "Nesta função é definido a velocidade de operação conforme as especificações da válvula de expansão eletrônica (VEE).",
+      "categoria": "valvula",
+      "unidade": "passos/s",
+      "min": 25.0,
+      "max": 90.0,
+      "padrao": 30.0
+    },
+    {
+      "codigo": "c17",
+      "nome": "Abertura mínima da válvula",
+      "descricao": "É o menor valor percentual de abertura que a válvula de expansão eletrônica irá atingir.",
+      "categoria": "valvula",
+      "unidade": "%",
+      "min": 0.0,
+      "max": 100.0,
+      "padrao": 0.0
+    },
+    {
+      "codigo": "c18",
+      "nome": "Abertura máxima da válvula",
+      "descricao": "É o maior valor percentual de abertura que a válvula de expansão eletrônica irá atingir.",
+      "categoria": "valvula",
+      "unidade": "%",
+      "min": 0.0,
+      "max": 100.0,
+      "padrao": 100.0
+    },
+    {
+      "codigo": "c19",
+      "nome": "Abertura inicial da válvula",
+      "descricao": "Nesta função é definido o valor percentual de abertura da válvula de expansão eletrônica ao iniciar o controle.",
+      "categoria": "valvula",
+      "unidade": "%",
+      "min": 0.0,
+      "max": 100.0,
+      "padrao": 50.0
+    },
+    {
+      "codigo": "c20",
+      "nome": "Tempo da válvula em abertura inicial",
+      "descricao": "É o tempo máximo que a válvula de expansão eletrônica permanecerá com a abertura definida na função c19.",
+      "categoria": "valvula",
+      "unidade": "s",
+      "min": 0.0,
+      "max": 300.0,
+      "padrao": 20.0
+    },
+    {
+      "codigo": "c21",
+      "nome": "Tempo da válvula em abertura inicial após degelo",
+      "descricao": "É o tempo máximo que a válvula de expansão eletrônica permanecerá com a abertura definida na função c19 após a etapa de degelo.",
+      "categoria": "valvula",
+      "unidade": "s",
+      "min": 0.0,
+      "max": 3000.0,
+      "padrao": 0.0
+    },
+    {
+      "codigo": "c22",
+      "nome": "Abertura da válvula durante degelo por gás quente",
+      "descricao": "Nesta função é definido o valor percentual de abertura da válvula de expansão eletrônica durante o processo de degelo por gás quente.",
+      "categoria": "valvula",
+      "unidade": "%",
+      "min": 0.0,
+      "max": 100.0,
+      "padrao": 0.0
+    },
+    {
+      "codigo": "c23",
+      "nome": "Banda do Superaquecimento Flutuante",
+      "descricao": "Caso habilitado, define o incremento máximo que o SetPoint do superaquecimento (F03) irá possuir na região definida por (F07 - F11). Exemplo: caso F03 = 8,0º, F07= -15,0ºC, F11=2,0ºC, c23=4,0º. O superaquecimento será ajustado em 8º enquanto a temperatura ambiente estiver abaixo de -13 ºC (F07 - F11), entre -13 ºC e -15 ºC irá subir linearmente até o máximo de 12º (F03 + c23), quando a temperatura ambiente estiver próxima de -15 ºC. 10.",
+      "categoria": "valvula",
+      "unidade": "°C",
+      "min": 0.0,
+      "max": 20.0,
+      "padrao": 0.0
+    }
+  ],
+  "ligacao": {
+    "bornes": [
+      {
+        "numero": 1,
+        "funcao": "alimentacao",
+        "rotulo": "Alimentação 12 Vdc: GND (−)",
+        "detalhe": "Terminal de aterramento/GND da fonte de 12 Vdc"
+      },
+      {
+        "numero": 2,
+        "funcao": "alimentacao",
+        "rotulo": "Alimentação 12 Vdc: +12 Vdc"
+      },
+      {
+        "numero": 3,
+        "funcao": "sensor_p1",
+        "rotulo": "Transdutor P1: alimentação (VCC 12 Vdc)",
+        "detalhe": "SB68: fio vermelho; SB69: fio marrom"
+      },
+      {
+        "numero": 4,
+        "funcao": "sensor_p1",
+        "rotulo": "Transdutor P1: saída 4-20 mA (OUT)",
+        "detalhe": "SB68: fio preto; SB69: fio verde ou branco"
+      },
+      {
+        "numero": 6,
+        "funcao": "valvula",
+        "rotulo": "Válvula VEE: comum (COM)",
+        "detalhe": "Fio cinza ou azul"
+      },
+      {
+        "numero": 7,
+        "funcao": "valvula",
+        "rotulo": "Válvula VEE: bobina A",
+        "detalhe": "Fio laranja"
+      },
+      {
+        "numero": 8,
+        "funcao": "valvula",
+        "rotulo": "Válvula VEE: bobina B",
+        "detalhe": "Fio vermelho"
+      },
+      {
+        "numero": 9,
+        "funcao": "valvula",
+        "rotulo": "Válvula VEE: bobina A barrado (Ā)",
+        "detalhe": "Fio amarelo"
+      },
+      {
+        "numero": 10,
+        "funcao": "valvula",
+        "rotulo": "Válvula VEE: bobina B barrado (B̄)",
+        "detalhe": "Fio preto"
+      },
+      {
+        "numero": 11,
+        "funcao": "sensor_s1",
+        "rotulo": "Sensor S1 (ambiente)",
+        "detalhe": "Sem polaridade"
+      },
+      {
+        "numero": 12,
+        "funcao": "sensor_s1",
+        "rotulo": "Sensor S1 (ambiente)",
+        "detalhe": "Sem polaridade"
+      },
+      {
+        "numero": 13,
+        "funcao": "sensor_s2",
+        "rotulo": "Sensor S2 (evaporador)",
+        "detalhe": "Sem polaridade"
+      },
+      {
+        "numero": 14,
+        "funcao": "sensor_s2",
+        "rotulo": "Sensor S2 (evaporador)",
+        "detalhe": "Sem polaridade"
+      },
+      {
+        "numero": 15,
+        "funcao": "sensor_s3",
+        "rotulo": "Sensor S3 (linha de sucção)",
+        "detalhe": "Sem polaridade"
+      },
+      {
+        "numero": 16,
+        "funcao": "sensor_s3",
+        "rotulo": "Sensor S3 (linha de sucção)",
+        "detalhe": "Sem polaridade"
+      },
+      {
+        "numero": 17,
+        "funcao": "entrada",
+        "rotulo": "Entrada digital D1",
+        "detalhe": "Contato seco, configurado em F55"
+      },
+      {
+        "numero": 18,
+        "funcao": "entrada",
+        "rotulo": "Entrada digital D1"
+      },
+      {
+        "numero": 19,
+        "funcao": "serial",
+        "rotulo": "Sitrad A (RS-485)"
+      },
+      {
+        "numero": 20,
+        "funcao": "serial",
+        "rotulo": "Sitrad B (RS-485)"
+      },
+      {
+        "numero": 21,
+        "funcao": "rele_aux",
+        "rotulo": "Saída AUX (lâmpada ou alarme, F60)"
+      },
+      {
+        "numero": 22,
+        "funcao": "rele_degelo",
+        "rotulo": "Saída DEFR (degelo)"
+      },
+      {
+        "numero": 23,
+        "funcao": "rele_ventilador",
+        "rotulo": "Saída FAN (ventilador)"
+      },
+      {
+        "numero": 24,
+        "funcao": "rele_compressor",
+        "rotulo": "Saída COMP (compressor)"
+      },
+      {
+        "numero": 25,
+        "funcao": "comum",
+        "rotulo": "Comum das saídas 21 a 24",
+        "detalhe": "Recebe a fase da rede elétrica"
+      }
+    ],
+    "reles": [
+      {
+        "funcao": "rele_compressor",
+        "bornes": [
+          25,
+          24
+        ],
+        "correnteMax_A": 12,
+        "tensaoMax_V": 240,
+        "potenciaMax": "1 HP (8 A em uso geral; 1/2 HP em 120 Vac)",
+        "contato": "NA"
+      },
+      {
+        "funcao": "rele_degelo",
+        "bornes": [
+          25,
+          22
+        ],
+        "correnteMax_A": 5,
+        "tensaoMax_V": 240,
+        "contato": "NA"
+      },
+      {
+        "funcao": "rele_ventilador",
+        "bornes": [
+          25,
+          23
+        ],
+        "tensaoMax_V": 240,
+        "potenciaMax": "1/8 HP (1/10 HP em 120 Vac)",
+        "contato": "NA"
+      },
+      {
+        "funcao": "rele_aux",
+        "bornes": [
+          25,
+          21
+        ],
+        "tensaoMax_V": 240,
+        "potenciaMax": "1/8 HP (1/10 HP em 120 Vac); 5 W em uso geral",
+        "contato": "NA"
+      }
+    ],
+    "avisos": [
+      "Confira os números dos bornes no desenho do manual e na etiqueta do aparelho antes de ligar. A conexão é do tipo push-in: segure o fio perto da ponta e empurre, e use o botão para soltar.",
+      "O manual não dá a corrente máxima da saída do ventilador nem da AUX, só a potência (1/8 HP) e, na AUX, 5 W em uso geral. Compressor: 12 A resistivo, 8 A uso geral, 1 HP. Carga maior: use contatora.",
+      "O controlador é alimentado por fonte externa de 12 Vdc (borne 1 = GND, borne 2 = +12 Vdc). A mesma fonte alimenta o transdutor de pressão.",
+      "Sem solenoide: com o sistema de energia interno (c02 ligado) a válvula fecha na falta de energia; com c02 desligado é obrigatório usar uma válvula solenoide.",
+      "O manual manda instalar supressores de transientes (filtro RC) em paralelo com as cargas ou a bobina da contatora, e protetores contra sobretensão na alimentação.",
+      "Desligue o disjuntor antes de mexer na ligação."
+    ]
+  }
+}
