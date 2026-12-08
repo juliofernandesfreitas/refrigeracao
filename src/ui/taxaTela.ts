@@ -75,7 +75,9 @@ interface PonteTaxaTela {
 async function ponte(): Promise<PonteTaxaTela | null> {
   const { Capacitor, registerPlugin } = await import('@capacitor/core');
   if (!Capacitor.isNativePlatform() || !Capacitor.isPluginAvailable('TaxaTela')) return null;
-  return registerPlugin<PonteTaxaTela>('TaxaTela');
+  // Embrulhado: o Proxy do plugin responde a `then` e travaria o await (ver relogio/ponte.ts).
+  const p = registerPlugin<PonteTaxaTela>('TaxaTela');
+  return { info: () => p.info(), definir: (o) => p.definir(o) };
 }
 
 /** Frase curta sobre o que ficou valendo. */

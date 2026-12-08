@@ -16,6 +16,8 @@ export interface EstadoRelogio {
   /** Google Play Services com a Data Layer respondeu. */
   servicos: boolean;
   relogios: RelogioVisto[];
+  /** Relógios ligados ao celular, com ou sem o app (versões antigas do APK não mandam). */
+  ligados?: RelogioVisto[];
   versaoCodigo?: number;
   versaoNome?: string;
   erro?: string;
@@ -43,7 +45,19 @@ export function ponteRelogio(): Promise<PonteRelogio | null> {
     try {
       const { Capacitor, registerPlugin } = await import('@capacitor/core');
       if (!Capacitor.isNativePlatform() || !Capacitor.isPluginAvailable('Relogio')) return null;
-      return registerPlugin<PonteRelogio>('Relogio');
+      // O plugin do Capacitor é um Proxy que responde a QUALQUER nome, até `then`: devolvido direto de uma
+      // função async, o JavaScript acha que é uma promessa e espera para sempre. Por isso vai embrulhado.
+      const p = registerPlugin<PonteRelogio>('Relogio');
+      const ponte: PonteRelogio = {
+        estado: () => p.estado(),
+        enviarLeituras: (o) => p.enviarLeituras(o),
+        atualizar: (o) => p.atualizar(o),
+        parear: (o) => p.parear(o),
+        instalarPorWifi: (o) => p.instalarPorWifi(o),
+        desconectarWifi: () => p.desconectarWifi(),
+        addListener: (evento, f) => p.addListener(evento, f),
+      };
+      return ponte;
     } catch {
       return null;
     }

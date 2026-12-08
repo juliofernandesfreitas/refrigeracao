@@ -15,6 +15,17 @@ export interface Novidade {
 
 export const NOVIDADES: readonly Novidade[] = [
   {
+    id: '2026-12-08 09:30',
+    versao: '0.1.86',
+    titulo: 'Correção: tela do relógio parada em "Procurando o relógio…"',
+    itens: [
+      'Aparelhos › Relógio ficava para sempre em "Procurando o relógio…" e o cartão de parear não aparecia. Corrigido; as leituras também não estavam indo para o relógio por causa disso.',
+      'O cartão "Depuração sem fio" aparece logo, mesmo enquanto o celular procura o relógio.',
+      'A escolha da taxa da tela (120 Hz) em Aparência tinha o mesmo defeito e também foi corrigida.',
+      'Com o próximo APK do celular, o relógio ligado aparece mesmo antes de ter o app, com a indicação "(sem o app)".',
+    ],
+  },
+  {
     id: '2026-12-08 09:00',
     versao: '0.1.84',
     titulo: 'Parâmetros e ligação de controladores',
