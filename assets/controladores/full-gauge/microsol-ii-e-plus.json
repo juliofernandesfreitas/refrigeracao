@@ -1,0 +1,913 @@
+{
+  "$schema": "../controlador.schema.json",
+  "id": "fullgauge_microsol2e_plus",
+  "marca": "Full Gauge",
+  "modelo": "Microsol II E Plus",
+  "resumo": "Controlador diferencial de temperatura para aquecimento solar: liga a bomba de circulação pela diferença entre as placas e o reservatório ou a piscina, com proteção contra congelamento e superaquecimento e duas saídas de apoio (backup).",
+  "alimentacao": "Microsol II E Plus: 115 ou 230 Vac ±10%, 50/60 Hz. Microsol II EL Plus: 12 ou 24 Vac/dc.",
+  "sensores": [
+    "S1: placas (coletor solar), cabo branco de silicone, −50 a 200 °C",
+    "S2: reservatório ou piscina, cabo preto de PVC, −50 a 105 °C",
+    "S3: acionamento dos backups (opcional, vendido à parte), −50 a 105 °C",
+    "Entrada digital D1 (contato seco)"
+  ],
+  "acesso": "Aperte as teclas < e > juntas (toque rápido) até aparecer [Code], aperte SET e digite o código 123 com < ou >, confirmando com SET. Depois escolha a função com < ou >, aperte SET para ver o valor, mude com < ou > e confirme com SET. Para sair, segure SET até aparecer [----]. Segure SET por 2 s para os setpoints (Sp1, Sp2, Ht2).",
+  "conferencia": {
+    "status": "conferido",
+    "fonte": "Manual oficial Full Gauge Microsol II E Plus (inglês), tabela de funções e esquema de ligação.",
+    "versaoManual": "Microsol II E Plus Ver.08 (MCSOLIIEPLV08-03T-17784)",
+    "observacao": "Faixas e padrões em °C. A agenda de eventos (horários dos backups) e o ajuste de data e hora ficam nos menus [Prog] e [Clo] do aparelho e não estão nesta lista. Unidade °C/°F: código 231."
+  },
+  "parametros": [
+    {
+      "codigo": "F01",
+      "nome": "Indicação preferencial",
+      "descricao": "Escolhe o que o visor mostra normalmente. O valor numérico é só a ordem da lista; no aparelho a escolha aparece em texto (t-1, t-2, t-3, dif, Hour).",
+      "categoria": "sistema",
+      "unidade": "código",
+      "min": 0,
+      "max": 4,
+      "padrao": 1,
+      "opcoes": [
+        {
+          "valor": 0,
+          "visor": "t-1",
+          "rotulo": "Temperatura do sensor 1 (placas)"
+        },
+        {
+          "valor": 1,
+          "visor": "t-2",
+          "rotulo": "Temperatura do sensor 2 (reservatório ou piscina)"
+        },
+        {
+          "valor": 2,
+          "visor": "t-3",
+          "rotulo": "Temperatura do sensor 3"
+        },
+        {
+          "valor": 3,
+          "visor": "dif",
+          "rotulo": "Diferencial de temperatura (T1−T2)"
+        },
+        {
+          "valor": 4,
+          "visor": "Hour",
+          "rotulo": "Hora"
+        }
+      ]
+    },
+    {
+      "codigo": "F02",
+      "nome": "Diferencial (T1−T2) para ligar a bomba de circulação",
+      "descricao": "Quando as placas esquentam e a diferença entre o sensor 1 (placas) e o sensor 2 (reservatório) passa deste valor, a bomba liga e leva a água quente para o reservatório. Tem que ser maior que F03: ao mudar os dois, ajuste primeiro o que está no sentido seguro (o aparelho não aceita F02 menor ou igual a F03).",
+      "categoria": "temperatura",
+      "unidade": "°C",
+      "min": 1,
+      "max": 40,
+      "padrao": 8,
+      "passo": 0.1
+    },
+    {
+      "codigo": "F03",
+      "nome": "Diferencial (T1−T2) para desligar a bomba de circulação",
+      "descricao": "Quando a diferença entre sensor 1 e sensor 2 cai a este valor, a bomba desliga. Tem que ser menor que F02.",
+      "categoria": "temperatura",
+      "unidade": "°C",
+      "min": 1,
+      "max": 40,
+      "padrao": 4,
+      "passo": 0.1
+    },
+    {
+      "codigo": "F04",
+      "nome": "Temperatura mínima em S1 para ativar a bomba",
+      "descricao": "Impede a bomba de ligar se a temperatura das placas estiver abaixo desta, para não circular água morna ou fria e gastar energia. Tem prioridade sobre as outras funções de acionamento da bomba, menos o acionamento manual. No mínimo (−50) aparece Off e a função fica desligada.",
+      "categoria": "temperatura",
+      "unidade": "°C",
+      "min": -50,
+      "max": 200,
+      "padrao": -50,
+      "passo": 0.1
+    },
+    {
+      "codigo": "F05",
+      "nome": "Atraso na energização do instrumento",
+      "descricao": "Ao ligar, o controle fica desativado por este tempo e o aparelho só indica temperatura, com todas as saídas desligadas. Em vários aparelhos na mesma instalação, use tempos diferentes para não ter pico de demanda. 0 desliga.",
+      "categoria": "sistema",
+      "unidade": "s",
+      "min": 0,
+      "max": 999,
+      "padrao": 0
+    },
+    {
+      "codigo": "F06",
+      "nome": "Diferencial negativo (T1−T2) para ligar a bomba e dissipar calor",
+      "descricao": "Se a água do reservatório ou da piscina estiver quente demais, liga a bomba (mesmo com a água das placas mais fria) para gastar o consumo de água quente. No máximo (0,0) aparece Off e a função fica desligada.",
+      "categoria": "temperatura",
+      "unidade": "°C",
+      "min": -40,
+      "max": 0,
+      "padrao": 0,
+      "passo": 0.1
+    },
+    {
+      "codigo": "F07",
+      "nome": "Temperatura mínima em S2 para permitir a dissipação de calor",
+      "descricao": "Segurança para a dissipação de calor: só permite ligar a bomba (e/ou o backup 2, se F21 = 6) para dissipar se o sensor 2 estiver acima deste valor. No máximo (200,1) aparece Off e a função fica desligada.",
+      "categoria": "temperatura",
+      "unidade": "°C",
+      "min": 0,
+      "max": 200.1,
+      "padrao": 200.1,
+      "passo": 0.1
+    },
+    {
+      "codigo": "F08",
+      "nome": "Temperatura anticongelamento (S1) para ligar a bomba",
+      "descricao": "Quando as placas (sensor 1) ficam frias demais, por exemplo de noite no inverno, a bomba liga em intervalos para a água não congelar e estourar os tubos. Aparece [ICE] alternando com a temperatura. No mínimo (−18) aparece Off e a função fica desligada.",
+      "categoria": "alarme",
+      "unidade": "°C",
+      "min": -18,
+      "max": 10,
+      "padrao": 8,
+      "passo": 0.1
+    },
+    {
+      "codigo": "F09",
+      "nome": "Histerese do anticongelamento",
+      "descricao": "Diferença de temperatura no sensor 1 para a bomba do anticongelamento desligar. Exemplo: F08 = 5,0 e F09 = 1,0: liga a 5 °C e desliga ao subir a 6 °C.",
+      "categoria": "alarme",
+      "unidade": "°C",
+      "min": 0.1,
+      "max": 20,
+      "padrao": 2,
+      "passo": 0.1
+    },
+    {
+      "codigo": "F10",
+      "nome": "Tempo mínimo do anticongelamento",
+      "descricao": "Tempo mínimo em que a bomba fica ligada no anticongelamento, para a água circular por todas as placas (importante em instalações grandes).",
+      "categoria": "alarme",
+      "unidade": "s",
+      "min": 0,
+      "max": 999,
+      "padrao": 180
+    },
+    {
+      "codigo": "F11",
+      "nome": "Temperatura de superaquecimento (S1) para desligar a bomba (Ht1)",
+      "descricao": "Se as placas passam desta temperatura, a bomba desliga para não circular água superaquecida pelos tubos (PVC, por exemplo). Aparece [Ht1] alternando com a temperatura.",
+      "categoria": "alarme",
+      "unidade": "°C",
+      "min": 0,
+      "max": 200,
+      "padrao": 90,
+      "passo": 0.1
+    },
+    {
+      "codigo": "F12",
+      "nome": "Histerese do superaquecimento (S1) para religar a bomba",
+      "descricao": "Diferença de temperatura para religar a bomba. Exemplo: F11 = 80,0 e F12 = 10,0: desliga a 80 °C e volta a 70 °C.",
+      "categoria": "alarme",
+      "unidade": "°C",
+      "min": 0.1,
+      "max": 20,
+      "padrao": 1,
+      "passo": 0.1
+    },
+    {
+      "codigo": "F13",
+      "nome": "Temperatura de superaquecimento (S2) para desligar a bomba (Ht2)",
+      "descricao": "Temperatura máxima desejada no reservatório ou piscina; acima dela a bomba não funciona. Protege a instalação hidráulica. Usada em piscinas sem o terceiro sensor. Aparece [Ht2] alternando com a temperatura.",
+      "categoria": "alarme",
+      "unidade": "°C",
+      "min": 0,
+      "max": 200,
+      "padrao": 70,
+      "passo": 0.1
+    },
+    {
+      "codigo": "F14",
+      "nome": "Histerese do superaquecimento (S2) para religar a bomba",
+      "descricao": "Faixa de temperatura em que a bomba fica desligada. Exemplo: F13 = 28,0 e F14 = 1,0: a piscina esquenta até 28 °C, a bomba desliga e volta a 27 °C.",
+      "categoria": "alarme",
+      "unidade": "°C",
+      "min": 0.1,
+      "max": 20,
+      "padrao": 1,
+      "passo": 0.1
+    },
+    {
+      "codigo": "F15",
+      "nome": "Modo de operação do backup 1",
+      "descricao": "Define se o backup 1 trabalha junto ou se fica desligado quando o backup 2 está ativo. Com 1, se os dois estiverem prontos para ligar, o backup 1 desliga e aparece [AA2], exceto no acionamento manual ou no anticongelamento (F31).",
+      "categoria": "temperatura",
+      "unidade": "código",
+      "min": 0,
+      "max": 1,
+      "padrao": 0,
+      "opcoes": [
+        {
+          "valor": 0,
+          "visor": "0",
+          "rotulo": "Independente do backup 2"
+        },
+        {
+          "valor": 1,
+          "visor": "1",
+          "rotulo": "Desligado quando o backup 2 está ativo"
+        }
+      ]
+    },
+    {
+      "codigo": "F16",
+      "nome": "Setpoint do backup 1",
+      "descricao": "Temperatura para desligar o backup 1. O backup 1 segue uma agenda de eventos (até oito eventos por dia): os horários precisam ser programados, senão ele não funciona. Sem relógio acertado ([ECLO]) o aparelho considera o backup desligado.",
+      "categoria": "temperatura",
+      "unidade": "°C",
+      "min": -50,
+      "max": 200,
+      "padrao": 35,
+      "passo": 0.1
+    },
+    {
+      "codigo": "F17",
+      "nome": "Histerese do backup 1",
+      "descricao": "Diferença para religar o backup 1. Exemplo: F16 = 30,0 e F17 = 1,0: desliga a 30 °C e liga de novo a 29 °C.",
+      "categoria": "temperatura",
+      "unidade": "°C",
+      "min": 0.1,
+      "max": 20,
+      "padrao": 1,
+      "passo": 0.1
+    },
+    {
+      "codigo": "F18",
+      "nome": "Setpoint mínimo permitido ao usuário (backup 1)",
+      "descricao": "Evita ajustar por engano um setpoint baixo demais.",
+      "categoria": "temperatura",
+      "unidade": "°C",
+      "min": -50,
+      "max": 200,
+      "padrao": -50,
+      "passo": 0.1
+    },
+    {
+      "codigo": "F19",
+      "nome": "Setpoint máximo permitido ao usuário (backup 1)",
+      "descricao": "Evita ajustar por engano um setpoint alto demais.",
+      "categoria": "temperatura",
+      "unidade": "°C",
+      "min": -50,
+      "max": 200,
+      "padrao": 200,
+      "passo": 0.1
+    },
+    {
+      "codigo": "F20",
+      "nome": "Tempo de acionamento manual do backup 1",
+      "descricao": "Tempo em que o aparelho fica independente da agenda de eventos quando o backup 1 é acionado à mão. Depois disso volta ao automático.",
+      "categoria": "sistema",
+      "unidade": "min",
+      "min": 120,
+      "max": 999,
+      "padrao": 120
+    },
+    {
+      "codigo": "F21",
+      "nome": "Modo de operação do backup 2",
+      "descricao": "Define o que o backup 2 (saída AUX 2) faz: termostato de frio ou calor, timer cíclico (filtragem da piscina), dissipação de calor, aquecimento do barrilete com recirculação ou saída de eventos. Nos modos de barrilete o backup 2 é controlado pelo sensor 3 (habilite em F34). Sem relógio acertado ([ECLO]) os modos ligados à agenda ficam desligados.",
+      "categoria": "temperatura",
+      "unidade": "código",
+      "min": 0,
+      "max": 9,
+      "padrao": 1,
+      "opcoes": [
+        {
+          "valor": 0,
+          "visor": "0",
+          "rotulo": "Termostato de refrigeração"
+        },
+        {
+          "valor": 1,
+          "visor": "1",
+          "rotulo": "Termostato de aquecimento"
+        },
+        {
+          "valor": 2,
+          "visor": "2",
+          "rotulo": "Termostato de refrigeração ligado à agenda de eventos"
+        },
+        {
+          "valor": 3,
+          "visor": "3",
+          "rotulo": "Termostato de aquecimento ligado à agenda de eventos"
+        },
+        {
+          "valor": 4,
+          "visor": "4",
+          "rotulo": "Timer cíclico com estado inicial ligado"
+        },
+        {
+          "valor": 5,
+          "visor": "5",
+          "rotulo": "Timer cíclico com estado inicial ligado e ligado à agenda de eventos"
+        },
+        {
+          "valor": 6,
+          "visor": "6",
+          "rotulo": "Termostato de refrigeração para dissipar excesso de temperatura do reservatório"
+        },
+        {
+          "valor": 7,
+          "visor": "7",
+          "rotulo": "Termostato de aquecimento do barrilete com recirculação"
+        },
+        {
+          "valor": 8,
+          "visor": "8",
+          "rotulo": "Termostato de aquecimento do barrilete com recirculação, ligado à agenda de eventos"
+        },
+        {
+          "valor": 9,
+          "visor": "9",
+          "rotulo": "Saída de eventos independente dos termostatos"
+        }
+      ]
+    },
+    {
+      "codigo": "F22",
+      "nome": "Setpoint do backup 2",
+      "descricao": "Temperatura de controle do backup 2. É também a temperatura máxima desejada na piscina ou no reservatório.",
+      "categoria": "temperatura",
+      "unidade": "°C",
+      "min": -50,
+      "max": 200,
+      "padrao": 30,
+      "passo": 0.1
+    },
+    {
+      "codigo": "F23",
+      "nome": "Histerese do backup 2",
+      "descricao": "Diferença entre ligar e desligar o backup 2. Exemplo em refrigeração: setpoint 4,0 e histerese 1,0: desliga a 4,0 e liga a 5,0 °C; em aquecimento desliga a 4 e liga a 3 °C.",
+      "categoria": "temperatura",
+      "unidade": "°C",
+      "min": 0.1,
+      "max": 20,
+      "padrao": 1,
+      "passo": 0.1
+    },
+    {
+      "codigo": "F24",
+      "nome": "Setpoint mínimo permitido ao usuário (backup 2)",
+      "descricao": "Evita ajustar por engano um setpoint baixo demais.",
+      "categoria": "temperatura",
+      "unidade": "°C",
+      "min": -50,
+      "max": 200,
+      "padrao": -50,
+      "passo": 0.1
+    },
+    {
+      "codigo": "F25",
+      "nome": "Setpoint máximo permitido ao usuário (backup 2)",
+      "descricao": "Evita ajustar por engano um setpoint alto demais.",
+      "categoria": "temperatura",
+      "unidade": "°C",
+      "min": -50,
+      "max": 200,
+      "padrao": 200,
+      "passo": 0.1
+    },
+    {
+      "codigo": "F26",
+      "nome": "Tempo de acionamento manual do backup 2",
+      "descricao": "Tempo em que o aparelho fica independente da agenda quando o backup 2 é acionado à mão. Depois volta ao automático.",
+      "categoria": "sistema",
+      "unidade": "min",
+      "min": 120,
+      "max": 999,
+      "padrao": 120
+    },
+    {
+      "codigo": "F27",
+      "nome": "Timer cíclico: tempo ligado / varredura (recirculação)",
+      "descricao": "Com F21 = 4 ou 5, tempo em que a saída AUX 2 fica ligada (mínimo de 1 min). Com F21 = 7 ou 8, tempo em que a circulação fica ativa para igualar a temperatura da água do barrilete. 0 desliga a recirculação.",
+      "categoria": "sistema",
+      "unidade": "min",
+      "min": 0,
+      "max": 999,
+      "padrao": 1
+    },
+    {
+      "codigo": "F28",
+      "nome": "Timer cíclico: tempo desligado / intervalo entre varreduras",
+      "descricao": "Com F21 = 4 ou 5, tempo em que a AUX 2 fica desligada (mínimo de 1 min). F27 e F28 servem para filtrar a piscina. Com F21 = 7 ou 8, é o intervalo entre a última e a próxima varredura de temperatura; se a temperatura de ligar for atingida, o ciclo recomeça. 0 desliga.",
+      "categoria": "sistema",
+      "unidade": "min",
+      "min": 0,
+      "max": 999,
+      "padrao": 1
+    },
+    {
+      "codigo": "F29",
+      "nome": "Modo de ligação à agenda de eventos",
+      "descricao": "Com o backup 2 ligado à agenda (F21 = 2, 3, 5 ou 8), define quais eventos ativam cada backup. O valor 0 liga os dois backups a todos os eventos 1 a 8. De 1 a 7, o backup 1 (AUX 1) fica ligado aos eventos 1 até o valor escolhido, e o backup 2 (AUX 2) aos eventos seguintes até o 8.",
+      "categoria": "sistema",
+      "unidade": "código",
+      "min": 0,
+      "max": 7,
+      "padrao": 0,
+      "opcoes": [
+        {
+          "valor": 0,
+          "visor": "0",
+          "rotulo": "AUX 1 e AUX 2 nos eventos 1 a 8"
+        },
+        {
+          "valor": 1,
+          "visor": "1",
+          "rotulo": "AUX 1 no evento 1; AUX 2 nos eventos 2 a 8"
+        },
+        {
+          "valor": 2,
+          "visor": "2",
+          "rotulo": "AUX 1 nos eventos 1 e 2; AUX 2 nos eventos 3 a 8"
+        },
+        {
+          "valor": 3,
+          "visor": "3",
+          "rotulo": "AUX 1 nos eventos 1 a 3; AUX 2 nos eventos 4 a 8"
+        },
+        {
+          "valor": 4,
+          "visor": "4",
+          "rotulo": "AUX 1 nos eventos 1 a 4; AUX 2 nos eventos 5 a 8"
+        },
+        {
+          "valor": 5,
+          "visor": "5",
+          "rotulo": "AUX 1 nos eventos 1 a 5; AUX 2 nos eventos 6 a 8"
+        },
+        {
+          "valor": 6,
+          "visor": "6",
+          "rotulo": "AUX 1 nos eventos 1 a 6; AUX 2 nos eventos 7 e 8"
+        },
+        {
+          "valor": 7,
+          "visor": "7",
+          "rotulo": "AUX 1 nos eventos 1 a 7; AUX 2 no evento 8"
+        }
+      ]
+    },
+    {
+      "codigo": "F30",
+      "nome": "Temperatura para desligar o resfriamento no modo férias (S3)",
+      "descricao": "No modo férias, a bomba resfria o reservatório à noite usando a placa como radiador, enquanto o sensor 3 estiver acima desta temperatura e a diferença placas−reservatório chegar a −4,0 °C (fixo). Desliga quando a diferença sobe a −2,0 °C (fixo) ou o sensor 3 cai abaixo deste valor. Histerese fixa de 2,0 °C.",
+      "categoria": "temperatura",
+      "unidade": "°C",
+      "min": -50,
+      "max": 200,
+      "padrao": 50,
+      "passo": 0.1
+    },
+    {
+      "codigo": "F31",
+      "nome": "Saída do backup 1 associada ao anticongelamento (S1)",
+      "descricao": "Com ligado, garante uma temperatura mínima no reservatório quando o anticongelamento (F08) é necessário: o backup 1 liga sempre que a temperatura estiver abaixo de F08 + F09 (histerese fixa de 2,0 °C). Funciona independente do modo do backup 1, do modo férias e da agenda.",
+      "categoria": "alarme",
+      "unidade": "código",
+      "min": 0,
+      "max": 1,
+      "padrao": 0,
+      "opcoes": [
+        {
+          "valor": 0,
+          "visor": "off",
+          "rotulo": "Desligado"
+        },
+        {
+          "valor": 1,
+          "visor": "on",
+          "rotulo": "Ligado"
+        }
+      ]
+    },
+    {
+      "codigo": "F32",
+      "nome": "Deslocamento (offset) da indicação do sensor 1",
+      "descricao": "Compensa desvio de leitura causado por troca do sensor ou mudança do comprimento do cabo.",
+      "categoria": "calibracao",
+      "unidade": "°C",
+      "min": -5,
+      "max": 5,
+      "padrao": 0,
+      "passo": 0.1
+    },
+    {
+      "codigo": "F33",
+      "nome": "Deslocamento (offset) da indicação do sensor 2",
+      "descricao": "Compensa desvio de leitura causado por troca do sensor ou do cabo.",
+      "categoria": "calibracao",
+      "unidade": "°C",
+      "min": -5,
+      "max": 5,
+      "padrao": 0,
+      "passo": 0.1
+    },
+    {
+      "codigo": "F34",
+      "nome": "Deslocamento (offset) da indicação do sensor 3",
+      "descricao": "Compensa desvio de leitura do sensor 3. No máximo (5,1) aparece Off e o sensor 3 fica desabilitado; nesse caso os backups 1 e 2 são controlados pelo sensor 2.",
+      "categoria": "calibracao",
+      "unidade": "°C",
+      "min": -5,
+      "max": 5.1,
+      "padrao": 0,
+      "passo": 0.1
+    },
+    {
+      "codigo": "F35",
+      "nome": "Vincular o sensor S3 ao modo automático da bomba",
+      "descricao": "Com sim (e sensor 3 habilitado), a bomba também só liga quando o sensor 1 está mais quente que o sensor 3, além do diferencial S1−S2. Volta para não se o sensor 3 for desabilitado.",
+      "categoria": "temperatura",
+      "unidade": "código",
+      "min": 0,
+      "max": 1,
+      "padrao": 0,
+      "opcoes": [
+        {
+          "valor": 0,
+          "visor": "no",
+          "rotulo": "Não"
+        },
+        {
+          "valor": 1,
+          "visor": "yes",
+          "rotulo": "Sim"
+        }
+      ]
+    },
+    {
+      "codigo": "F36",
+      "nome": "Tempo máximo do backup 1 ligado sem atingir o setpoint",
+      "descricao": "Proteção do backup a gás: passado esse tempo sem chegar ao setpoint, dispara o alarme visual [gAs] e a saída fica desligada pelo tempo de F37 (se a chama apagar, por exemplo, a circulação é interrompida e o aquecedor desligado). 0 desliga.",
+      "categoria": "alarme",
+      "unidade": "min",
+      "min": 0,
+      "max": 999,
+      "padrao": 0
+    },
+    {
+      "codigo": "F37",
+      "nome": "Tempo da saída do backup 1 desligada em alarme por não atingir o setpoint",
+      "descricao": "Tempo em que o backup 1 fica desligado em alarme. Se o setpoint for atingido nesse tempo, o alarme apaga; senão, nova verificação pelo tempo de F36.",
+      "categoria": "alarme",
+      "unidade": "min",
+      "min": 1,
+      "max": 999,
+      "padrao": 1
+    },
+    {
+      "codigo": "F38",
+      "nome": "Modo de operação da entrada digital",
+      "descricao": "Define o que a entrada digital (D1) faz.",
+      "categoria": "sistema",
+      "unidade": "código",
+      "min": 0,
+      "max": 8,
+      "padrao": 0,
+      "opcoes": [
+        {
+          "valor": 0,
+          "visor": "Off",
+          "rotulo": "Desligada"
+        },
+        {
+          "valor": 1,
+          "visor": "1",
+          "rotulo": "Liga/desliga a bomba manualmente (chave NA)"
+        },
+        {
+          "valor": 2,
+          "visor": "2",
+          "rotulo": "Liga/desliga a bomba manualmente (chave NF)"
+        },
+        {
+          "valor": 3,
+          "visor": "3",
+          "rotulo": "Liga/desliga o backup 1 manualmente (chave NA)"
+        },
+        {
+          "valor": 4,
+          "visor": "4",
+          "rotulo": "Liga/desliga o backup 1 manualmente (chave NF)"
+        },
+        {
+          "valor": 5,
+          "visor": "5",
+          "rotulo": "Liga/desliga o backup 2 manualmente (chave NA)"
+        },
+        {
+          "valor": 6,
+          "visor": "6",
+          "rotulo": "Liga/desliga o backup 2 manualmente (chave NF)"
+        },
+        {
+          "valor": 7,
+          "visor": "7",
+          "rotulo": "Liga/desliga o modo férias (chave NA)"
+        },
+        {
+          "valor": 8,
+          "visor": "8",
+          "rotulo": "Liga/desliga o modo férias (chave NF)"
+        }
+      ]
+    },
+    {
+      "codigo": "F39",
+      "nome": "Habilitar a saída da bomba",
+      "descricao": "Liga ou desliga o controle da bomba de circulação. Com Off, só os backups funcionam e o controlador ignora as funções da bomba.",
+      "categoria": "sistema",
+      "unidade": "código",
+      "min": 0,
+      "max": 1,
+      "padrao": 1,
+      "opcoes": [
+        {
+          "valor": 0,
+          "visor": "off",
+          "rotulo": "Desligado"
+        },
+        {
+          "valor": 1,
+          "visor": "on",
+          "rotulo": "Ligado"
+        }
+      ]
+    },
+    {
+      "codigo": "F40",
+      "nome": "Backup ligado só quando a bomba está desligada",
+      "descricao": "Escolhe quais backups só ligam com a bomba desligada, priorizando a bomba (e a eficiência solar). O acionamento manual tem prioridade. Com a bomba desligada, o backup só liga se a temperatura das placas (sensor 1) estiver abaixo do setpoint do backup.",
+      "categoria": "sistema",
+      "unidade": "código",
+      "min": 0,
+      "max": 3,
+      "padrao": 0,
+      "opcoes": [
+        {
+          "valor": 0,
+          "visor": "no",
+          "rotulo": "Nenhum backup"
+        },
+        {
+          "valor": 1,
+          "visor": "1",
+          "rotulo": "Backup 1"
+        },
+        {
+          "valor": 2,
+          "visor": "2",
+          "rotulo": "Backup 2"
+        },
+        {
+          "valor": 3,
+          "visor": "3",
+          "rotulo": "Backup 1 e backup 2"
+        }
+      ]
+    },
+    {
+      "codigo": "F41",
+      "nome": "Modo de bloqueio de funções",
+      "descricao": "Protege contra alterações indevidas.",
+      "categoria": "sistema",
+      "unidade": "código",
+      "min": 0,
+      "max": 2,
+      "padrao": 0,
+      "opcoes": [
+        {
+          "valor": 0,
+          "visor": "0",
+          "rotulo": "Não permite o bloqueio"
+        },
+        {
+          "valor": 1,
+          "visor": "1",
+          "rotulo": "Bloqueio parcial: bloqueia as funções de controle, mas libera o setpoint, as datas e os registros de máxima e mínima"
+        },
+        {
+          "valor": 2,
+          "visor": "2",
+          "rotulo": "Bloqueio total: libera só datas e registros de máxima e mínima"
+        }
+      ]
+    },
+    {
+      "codigo": "F42",
+      "nome": "Tempo para bloquear as funções",
+      "descricao": "Tempo, em segundos, que a tecla fica apertada para ativar o bloqueio.",
+      "categoria": "sistema",
+      "unidade": "s",
+      "min": 15,
+      "max": 60,
+      "padrao": 15
+    },
+    {
+      "codigo": "F43",
+      "nome": "Desligamento das funções de controle",
+      "descricao": "Permite desligar o controle e deixar o aparelho só como indicador de temperatura. Nas opções 3 e 4 o visor apaga quando nenhuma tecla é apertada.",
+      "categoria": "sistema",
+      "unidade": "código",
+      "min": 0,
+      "max": 4,
+      "padrao": 0,
+      "opcoes": [
+        {
+          "valor": 0,
+          "visor": "no",
+          "rotulo": "Não permite desligar"
+        },
+        {
+          "valor": 1,
+          "visor": "1",
+          "rotulo": "Permite ligar e desligar só com as funções desbloqueadas"
+        },
+        {
+          "valor": 2,
+          "visor": "2",
+          "rotulo": "Permite mesmo com as funções bloqueadas"
+        },
+        {
+          "valor": 3,
+          "visor": "3",
+          "rotulo": "Como a 1, apagando o visor"
+        },
+        {
+          "valor": 4,
+          "visor": "4",
+          "rotulo": "Como a 2, apagando o visor"
+        }
+      ]
+    },
+    {
+      "codigo": "F44",
+      "nome": "Endereço do instrumento na rede RS-485",
+      "descricao": "Endereço do aparelho para o Sitrad. Dois aparelhos na mesma rede não podem ter o mesmo endereço.",
+      "categoria": "sistema",
+      "unidade": "código",
+      "min": 1,
+      "max": 247,
+      "padrao": 1
+    }
+  ],
+  "ligacao": {
+    "bornes": [
+      {
+        "numero": 1,
+        "funcao": "sensor_s2",
+        "rotulo": "Sensor S2 (reservatório/piscina) e comum do S3",
+        "detalhe": "Um fio do S2 e um do S3 dividem o borne 1"
+      },
+      {
+        "numero": 2,
+        "funcao": "sensor_s2",
+        "rotulo": "Sensor S2 (reservatório/piscina)",
+        "detalhe": "Sem polaridade"
+      },
+      {
+        "numero": 3,
+        "funcao": "sensor_s3",
+        "rotulo": "Sensor S3 (opcional)",
+        "detalhe": "Liga nos bornes 1 e 3"
+      },
+      {
+        "numero": 4,
+        "funcao": "entrada",
+        "rotulo": "Entrada digital D1",
+        "detalhe": "Contato seco entre os bornes 1 e 4"
+      },
+      {
+        "numero": 5,
+        "funcao": "serial",
+        "rotulo": "Sitrad A (RS-485)"
+      },
+      {
+        "numero": 6,
+        "funcao": "serial",
+        "rotulo": "Sitrad B (RS-485)"
+      },
+      {
+        "numero": 7,
+        "funcao": "sensor_s1",
+        "rotulo": "Sensor S1 (placas)",
+        "detalhe": "Sem polaridade"
+      },
+      {
+        "numero": 8,
+        "funcao": "sensor_s1",
+        "rotulo": "Sensor S1 (placas)",
+        "detalhe": "Sem polaridade"
+      },
+      {
+        "numero": 9,
+        "funcao": "alimentacao",
+        "rotulo": "Alimentação (um dos fios)",
+        "detalhe": "Vale para qualquer tensão; o outro fio vai no 10 (115 Vac ou 12 Vac/dc) ou no 11 (230 Vac ou 24 Vac/dc)"
+      },
+      {
+        "numero": 10,
+        "funcao": "alimentacao",
+        "rotulo": "Alimentação 115 Vac / 12 Vac/dc"
+      },
+      {
+        "numero": 11,
+        "funcao": "alimentacao",
+        "rotulo": "Alimentação 230 Vac / 24 Vac/dc"
+      },
+      {
+        "numero": 12,
+        "funcao": "comum",
+        "rotulo": "Comum da saída AUX 1",
+        "detalhe": "Recebe a fase"
+      },
+      {
+        "numero": 13,
+        "funcao": "rele_aux",
+        "rotulo": "Saída AUX 1 (NF)"
+      },
+      {
+        "numero": 14,
+        "funcao": "rele_aux",
+        "rotulo": "Saída AUX 1 (NA)",
+        "detalhe": "Aciona o backup 1"
+      },
+      {
+        "numero": 15,
+        "funcao": "rele_bomba",
+        "rotulo": "Saída da bomba (NA)",
+        "detalhe": "Aciona a bomba de circulação"
+      },
+      {
+        "numero": 16,
+        "funcao": "comum",
+        "rotulo": "Comum da bomba e da saída AUX 2",
+        "detalhe": "Recebe a fase"
+      },
+      {
+        "numero": 17,
+        "funcao": "rele_aux3",
+        "rotulo": "Saída AUX 2 (NA)",
+        "detalhe": "Aciona o backup 2 (ou a filtragem da piscina)"
+      }
+    ],
+    "reles": [
+      {
+        "funcao": "rele_bomba",
+        "bornes": [
+          16,
+          15
+        ],
+        "correnteMax_A": 12,
+        "tensaoMax_V": 240,
+        "potenciaMax": "1 HP",
+        "contato": "NA"
+      },
+      {
+        "funcao": "rele_aux",
+        "bornes": [
+          12,
+          13,
+          14
+        ],
+        "correnteMax_A": 10,
+        "tensaoMax_V": 240,
+        "potenciaMax": "1/4 HP (2400 W)",
+        "contato": "reversível"
+      },
+      {
+        "funcao": "rele_aux3",
+        "bornes": [
+          16,
+          17
+        ],
+        "correnteMax_A": 5,
+        "tensaoMax_V": 240,
+        "potenciaMax": "1/8 HP",
+        "contato": "NA"
+      }
+    ],
+    "avisos": [
+      "Confira os números dos bornes no desenho do manual e na etiqueta do aparelho antes de ligar.",
+      "Bomba: 12 A (8 A em carga indutiva) e 1 HP; AUX 1: 10 A e 1/4 HP; AUX 2: só 5 A (3 A em carga indutiva) e 1/8 HP. Carga maior: use contatora.",
+      "O manual manda ligar um filtro supressor RC em paralelo com a bobina da contatora ou com a carga direta, para proteger o relé.",
+      "Desligue o disjuntor antes de mexer na ligação e confira a tensão da etiqueta.",
+      "Só os sensores S1 e S2 vêm com o produto; o S3 é vendido à parte. Para imersão em água use poço (bulbo) de proteção.",
+      "Cabo dos sensores pode ser prolongado até 200 m com cabo PP 2x24 AWG, sem passar pelo mesmo eletroduto da força."
+    ]
+  }
+}

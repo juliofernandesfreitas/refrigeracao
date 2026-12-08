@@ -3,7 +3,7 @@
 export type Categoria = 'temperatura' | 'degelo' | 'ventilador' | 'compressor' | 'alarme' | 'calibracao' | 'sistema' | 'umidade';
 export type UnidadeParametro = '°C' | 'min' | 's' | 'h' | 'h.min' | 'Hz×10' | '%UR' | 'V' | '×10 V' | 'código';
 export type FuncaoBorne =
-  | 'alimentacao' | 'sensor_s1' | 'sensor_s2' | 'rele_compressor' | 'rele_degelo' | 'rele_ventilador' | 'rele_alarme' | 'rele_aux' | 'rele_aux3' | 'rele_aux4' | 'rele_luz' | 'rele_termostato' | 'rele_umidade' | 'rele_bomba' | 'entrada' | 'serial' | 'comum';
+  | 'alimentacao' | 'sensor_s1' | 'sensor_s2' | 'sensor_s3' | 'rele_compressor' | 'rele_degelo' | 'rele_ventilador' | 'rele_alarme' | 'rele_aux' | 'rele_aux3' | 'rele_aux4' | 'rele_luz' | 'rele_termostato' | 'rele_umidade' | 'rele_bomba' | 'entrada' | 'serial' | 'comum';
 export type FuncaoRele = Extract<FuncaoBorne, `rele_${string}`>;
 
 export interface OpcaoParametro { valor: number; visor?: string; rotulo: string }
@@ -63,6 +63,7 @@ export const FUNCOES_BORNE: Record<FuncaoBorne, string> = {
   alimentacao: 'Alimentação',
   sensor_s1: 'Sensor S1',
   sensor_s2: 'Sensor S2',
+  sensor_s3: 'Sensor S3',
   rele_compressor: 'Relé compressor',
   rele_degelo: 'Relé degelo',
   rele_ventilador: 'Relé ventilador',
