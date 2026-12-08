@@ -38,3 +38,8 @@
 
 .ctrl-cabeca .vitrine { margin-bottom: var(--e3); padding: var(--e3) var(--e4); }
 .ctrl-cabeca .vitrine .ilu { max-width: 340px; }
+
+/* Foto real no lugar do desenho: cabe inteira na vitrine, sem cortar o produto. */
+.ilu-foto { object-fit: contain; max-height: 200px; }
+.ctrl-item .ilu-foto { max-height: 110px; }
+.comp-vitrine .ilu-foto { max-height: 96px; }

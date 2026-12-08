@@ -5,7 +5,7 @@ import {
 } from '../core/compressores';
 import { Expansivel } from './comp/Expansivel';
 import { Icone } from './comp/Icone';
-import { IlustraCompressor, NOME_FORMA, formaDoCompressor } from './comp/Ilustracoes';
+import { FotoOuDesenho, IlustraCompressor, NOME_FORMA, fotoDoCatalogo, formaDoCompressor } from './comp/Ilustracoes';
 
 /** Copia o texto; devolve o aviso que o técnico vê (o app roda sem internet, então só a área de transferência local). */
 async function copiar(texto: string): Promise<string> {
@@ -52,7 +52,8 @@ function CartaoCompressor({ c, aviso, aoCopiar }: { c: Compressor; aviso: boolea
     <article class="cartao comp-cartao" aria-label={`${NOME_FABRICANTE[c.fabricante]} ${c.modelo}`}>
       <header class="comp-topo">
         <div class="vitrine comp-vitrine">
-          <IlustraCompressor forma={forma} capacitor={c.partida === 'CSIR' || c.partida === 'CSR' || c.partida === 'PSC'} />
+          <FotoOuDesenho foto={fotoDoCatalogo(c.id, forma)} alt={`Foto do compressor ${c.modelo}`}
+            desenho={<IlustraCompressor forma={forma} capacitor={c.partida === 'CSIR' || c.partida === 'CSR' || c.partida === 'PSC'} />} />
         </div>
         <div class="comp-nome">
           <span class="comp-fabricante">{NOME_FABRICANTE[c.fabricante]}</span>

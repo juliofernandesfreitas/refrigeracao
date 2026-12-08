@@ -1,7 +1,7 @@
 import { useEffect, useMemo, useState } from 'preact/hooks';
 import { Cartao } from './campos';
 import { Icone } from './comp/Icone';
-import { FrenteControlador, resumoControlador } from './comp/Ilustracoes';
+import { FotoOuDesenho, FrenteControlador, fotoDoCatalogo, resumoControlador } from './comp/Ilustracoes';
 import { CONTROLADORES, acharControlador, marcas, modelosDaMarca } from '../core/controladores/catalogo';
 import { buscarEm } from '../core/controladores/busca';
 import {
@@ -63,7 +63,7 @@ export function Controladores() {
         <div class="ctrl-catalogo" role="group" aria-labelledby="ctrl-modelo">
           {modelosDaMarca(marca).map((m) => (
             <button type="button" class={`ctrl-item${id === m.id ? ' ativo' : ''}`} aria-pressed={id === m.id} onClick={() => escolherModelo(m)}>
-              <span class="vitrine"><FrenteControlador c={m} /></span>
+              <span class="vitrine"><FotoOuDesenho foto={fotoDoCatalogo(m.id)} alt={`Foto do ${m.marca} ${m.modelo}`} desenho={<FrenteControlador c={m} />} /></span>
               <span class="ctrl-item-nome">{m.modelo}</span>
               <span class="ctrl-item-sub">{resumoControlador(m)}</span>
             </button>
@@ -77,7 +77,7 @@ export function Controladores() {
       {c && (
         <>
           <section class="ctrl-cabeca" aria-label="Modelo escolhido">
-            <div class="vitrine"><FrenteControlador c={c} /></div>
+            <div class="vitrine"><FotoOuDesenho foto={fotoDoCatalogo(c.id)} alt={`Foto do ${c.marca} ${c.modelo}`} desenho={<FrenteControlador c={c} />} /></div>
             <p class="ctrl-marca">{c.marca}</p>
             <h2 class="ctrl-modelo">{c.modelo}</h2>
             <p class="ctrl-resumo">{c.resumo}</p>

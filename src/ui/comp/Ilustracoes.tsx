@@ -292,3 +292,23 @@ export function FrenteControlador({ c, classe = '' }: { c: Controlador; classe?:
     </svg>
   );
 }
+
+/* ───────────────────────── Fotos (opcionais) ───────────────────────── */
+
+/** Fotos em assets/catalogo-fotos: nome do arquivo = id do modelo, ou forma-<tipo> para um tipo de compressor. */
+const FOTOS = import.meta.glob('../../../assets/catalogo-fotos/*.{jpg,jpeg,png,webp}', { eager: true, query: '?url', import: 'default' }) as Record<string, string>;
+
+const FOTO_POR_NOME: Record<string, string> = Object.fromEntries(
+  Object.entries(FOTOS).map(([caminho, url]) => [(caminho.split('/').pop() ?? '').replace(/\.[a-z]+$/i, '').toLowerCase(), url]),
+);
+
+/** Foto do modelo, ou do tipo de compressor, ou nada (aí vale o desenho). */
+export function fotoDoCatalogo(id: string, forma?: FormaCompressor): string | undefined {
+  return FOTO_POR_NOME[id.toLowerCase()] ?? (forma ? FOTO_POR_NOME[`forma-${forma}`] : undefined);
+}
+
+/** Foto real quando existir; senão o desenho recebido. */
+export function FotoOuDesenho({ foto, alt, desenho }: { foto?: string; alt: string; desenho: preact.ComponentChildren }) {
+  if (!foto) return <>{desenho}</>;
+  return <img class="ilu ilu-foto" src={foto} alt={alt} loading="lazy" decoding="async" />;
+}
