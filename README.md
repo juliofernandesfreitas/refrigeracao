@@ -9,6 +9,7 @@ App de campo para diagnóstico de sistemas de refrigeração e ar-condicionado, 
 - **Pressão estática:** teste de não condensáveis.
 - **Equalizar:** casamento entre compressor, condensador, evaporador e expansão (ficha dentro de Diagnóstico). Usa as leituras do Diagnóstico mais o ar de retorno e o do condensador, e, se informadas, as capacidades de catálogo. Aponta evaporador pequeno ou grande, condensador com rejeição insuficiente ou excessiva, expansão subalimentada ou inundada, razão de compressão e envelope do compressor, com os ajustes sugeridos. Regras em `src/core/equalizacao.ts`; limiares a confirmar em `LIMITES`.
 - **Faixas:** todas as faixas de referência podem ser editadas no celular.
+- **Controladores (Consulta):** funções, faixas, padrões de fábrica e ligação dos bornes por marca e modelo. Um JSON por modelo em `assets/controladores/<marca>/<modelo>.json`, conferido por `assets/controladores/controlador.schema.json` e por `validarControlador()` (`src/core/controladores/catalogo.ts`) nos testes. Para incluir um modelo, basta criar o arquivo. Os modelos marcados `"status": "a_conferir"` mostram um aviso no app até serem conferidos com o manual (aí passam a `"conferido"`, com `versaoManual`).
 
 A base técnica é a especificação aprovada pelo Júlio, apoiada no material "Termodinâmica e Diagnóstico em Refrigeração".
 

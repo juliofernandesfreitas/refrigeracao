@@ -1,0 +1,70 @@
+/** Ficha de um controlador digital de refrigeração (schema em assets/controladores/controlador.schema.json). */
+
+export type Categoria = 'temperatura' | 'degelo' | 'ventilador' | 'compressor' | 'alarme' | 'calibracao' | 'sistema';
+export type UnidadeParametro = '°C' | 'min' | 's' | 'h' | 'código';
+export type FuncaoBorne =
+  | 'alimentacao' | 'sensor_s1' | 'sensor_s2' | 'rele_compressor' | 'rele_degelo' | 'rele_ventilador' | 'rele_alarme' | 'comum';
+export type FuncaoRele = Extract<FuncaoBorne, `rele_${string}`>;
+
+export interface OpcaoParametro { valor: number; visor?: string; rotulo: string }
+
+export interface Parametro {
+  codigo: string;
+  nome: string;
+  descricao: string;
+  categoria: Categoria;
+  unidade: UnidadeParametro;
+  min: number;
+  max: number;
+  padrao: number;
+  passo?: number;
+  opcoes?: OpcaoParametro[];
+}
+
+export interface Borne { numero: number; funcao: FuncaoBorne; rotulo: string; detalhe?: string }
+
+export interface Rele {
+  funcao: FuncaoRele;
+  bornes: number[];
+  correnteMax_A: number;
+  tensaoMax_V: number;
+  potenciaMax?: string;
+  contato?: 'NA' | 'NF' | 'reversível';
+}
+
+export interface Controlador {
+  id: string;
+  marca: string;
+  modelo: string;
+  resumo: string;
+  alimentacao: string;
+  sensores?: string[];
+  acesso: string;
+  conferencia: { status: 'conferido' | 'a_conferir'; fonte: string; versaoManual?: string; observacao?: string };
+  parametros: Parametro[];
+  ligacao: { bornes: Borne[]; reles: Rele[]; avisos: string[] };
+}
+
+export const CATEGORIAS: readonly { id: Categoria; nome: string }[] = [
+  { id: 'temperatura', nome: 'Temperatura' },
+  { id: 'degelo', nome: 'Degelo' },
+  { id: 'ventilador', nome: 'Ventilador' },
+  { id: 'compressor', nome: 'Proteção/Compressor' },
+  { id: 'alarme', nome: 'Alarme' },
+  { id: 'calibracao', nome: 'Calibração' },
+  { id: 'sistema', nome: 'Sistema' },
+];
+
+export const nomeCategoria = (c: Categoria) => CATEGORIAS.find((x) => x.id === c)!.nome;
+
+/** Nome de cada função de borne, como aparece na tabela de ligação. */
+export const FUNCOES_BORNE: Record<FuncaoBorne, string> = {
+  alimentacao: 'Alimentação',
+  sensor_s1: 'Sensor S1',
+  sensor_s2: 'Sensor S2',
+  rele_compressor: 'Relé compressor',
+  rele_degelo: 'Relé degelo',
+  rele_ventilador: 'Relé ventilador',
+  rele_alarme: 'Relé alarme',
+  comum: 'Comum',
+};

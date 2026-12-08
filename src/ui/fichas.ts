@@ -5,7 +5,7 @@
 import type { Ficha } from './comp/SubAbas';
 
 export type FichaDiag = 'leituras' | 'estatica' | 'equalizar';
-export type FichaConsulta = 'pt' | 'linha' | 'vet' | 'faixas' | 'vinhos' | 'simulador' | 'compressores';
+export type FichaConsulta = 'pt' | 'linha' | 'vet' | 'faixas' | 'vinhos' | 'simulador' | 'compressores' | 'controladores';
 export type FichaAparelhos = 'vivo' | 'vacuometro' | 'relogio' | 'foto' | 'bluetooth';
 export type FichaServico = 'agenda' | 'atendimentos' | 'equipamentos';
 
@@ -23,6 +23,7 @@ export const FICHAS_CONSULTA: readonly Ficha<FichaConsulta>[] = [
   { id: 'vinhos', nome: 'Vinhos' },
   { id: 'simulador', nome: 'Simulador' },
   { id: 'compressores', nome: 'Compressores' },
+  { id: 'controladores', nome: 'Controladores' },
 ];
 
 export const FICHAS_APARELHOS: readonly Ficha<FichaAparelhos>[] = [
