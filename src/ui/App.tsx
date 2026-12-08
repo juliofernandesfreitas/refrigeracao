@@ -38,6 +38,7 @@ import { Equalizar } from './Equalizar';
 import { Controladores } from './Controladores';
 import { AjudaVet } from './mais/AjudaVet';
 import { Vinhos } from './mais/Vinhos';
+import { Compressores } from './Compressores';
 import { EscolhaBarra, itensDaBarra } from './mais/EscolhaBarra';
 import { CapturaBluetooth } from './mais/CapturaBluetooth';
 import { RelogioTela } from './RelogioTela';
@@ -437,6 +438,7 @@ export function App() {
         {aba === 'consulta' && fichaConsulta === 'vet' && <AjudaVet />}
         {aba === 'consulta' && fichaConsulta === 'faixas' && <Faixas cfg={cfg} set={set} />}
         {aba === 'consulta' && fichaConsulta === 'vinhos' && <Vinhos cfg={cfg} set={set} />}
+        {aba === 'consulta' && fichaConsulta === 'compressores' && <Compressores />}
         {aba === 'consulta' && fichaConsulta === 'simulador' && <SimuladorExploradorAdiado cfg={cfg} leituras={leituras} />}
         {aba === 'consulta' && fichaConsulta === 'controladores' && <Controladores />}
 
