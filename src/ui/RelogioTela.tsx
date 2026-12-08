@@ -80,10 +80,20 @@ export function RelogioTela() {
     );
   }
   if (temPonte === null || !estado) {
+    // Procurar pode demorar (até 20 s sem relógio): o cartão de parear já aparece, porque
+    // na primeira instalação o celular ainda não acha o relógio.
     return (
-      <section class="cartao">
-        <p class="foto-estado" role="status"><span class="girando" aria-hidden="true" />Procurando o relógio…</p>
-      </section>
+      <>
+        <section class="cartao">
+          <p class="foto-estado" role="status"><span class="girando" aria-hidden="true" />Procurando o relógio…</p>
+        </section>
+        {temPonte && (
+          <DepuracaoSemFio nova={nova} ocupado={andamento?.etapa === 'baixando' || andamento?.etapa === 'conectando' || andamento?.etapa === 'instalando'}
+            andamento={via === 'wifi' ? andamento : null}
+            aoComecar={() => { setVia('wifi'); setAndamento({ etapa: 'baixando', fracao: 0, mensagem: 'Baixando a versão nova…' }); }}
+            aoErro={(m) => setAndamento({ etapa: 'erro', fracao: 0, mensagem: m })} />
+        )}
+      </>
     );
   }
 
