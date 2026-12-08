@@ -3,7 +3,8 @@
  * e aponta os possíveis problemas do sistema (pelo manifold e pelo vacuômetro) e dos próprios instrumentos.
  * São sinais para o técnico conferir, não um laudo.
  */
-import { diagnosticar, type Leituras } from './diagnostico';
+import type { Leituras } from './diagnostico';
+import { diagnosticarContestado, type Contestacao, type DiagnosticoContestado } from './contestacao';
 import type { Perfil, TipoCompressor } from './perfis';
 import { fluido as dadosFluido, FLUIDOS } from './saturacao';
 import type { Gravacao, PontoManifold, PontoVacuometro } from './gravacao';
@@ -32,6 +33,8 @@ export interface ContextoVerificacao {
   perfil: Perfil;
   compressor: TipoCompressor;
   altitude: number;
+  /** O que o técnico contestou no Diagnóstico: as falhas descartadas não voltam nos avisos. */
+  contestacao?: Contestacao | null;
 }
 
 /** Diferença mínima entre alta e baixa (psi) para considerar o sistema funcionando. Abaixo disso: equalizado/parado. */
@@ -121,15 +124,18 @@ function verificarManifold(pts: PontoManifold[], g: Gravacao, ctx: ContextoVerif
     fluido: gasManifold ?? ctx.fluido, unidade: 'psig', altitude: ctx.altitude, compressor: ctx.compressor,
     pBaixa: pb, pAlta: pa, tSuccao: media(tb), tLiquido: media(ta),
   };
-  let d: ReturnType<typeof diagnosticar>;
-  try { d = diagnosticar(ctx.perfil, l); } catch { return itens; }
+  let d: DiagnosticoContestado;
+  try { d = diagnosticarContestado(ctx.perfil, l, ctx.contestacao); } catch { return itens; }
   const c = d.calculos;
   const numeros = `SA ${def(c.saTotal) ? `${n1(c.saTotal)} K` : '—'}, SR ${def(c.sr) ? `${n1(c.sr)} K` : '—'}`;
-  if (d.normal) add('ok', `${numeros}: dentro das faixas do tipo de sistema escolhido.`);
+  // O que o técnico descartou no Diagnóstico não volta a ser sugerido; só é lembrado no fim.
+  const descartadas = d.descartadas.length ? ` Descartada por você: ${d.descartadas.map((x) => x.falha.nome.split(' (')[0].toLowerCase()).join('; ')}.` : '';
+  if (d.normal && d.hipoteses.length === 0) add('ok', `${numeros}: dentro das faixas do tipo de sistema escolhido.${descartadas}`);
   else if (d.hipoteses.length > 0) {
     const [h, ...outras] = d.hipoteses;
-    add('problema', `${numeros}. Possível: ${h.falha.nome.charAt(0).toLowerCase()}${h.falha.nome.slice(1)}.${outras.length ? ` Também pode ser: ${outras.map((o) => o.falha.nome.split(' (')[0].toLowerCase()).join('; ')}.` : ''} ${h.falha.confirmar}`.trim());
-  } else add('atencao', `${numeros}: fora das faixas, sem uma falha clara. Confira as leituras no Diagnóstico.`);
+    const rotulo = h.confirmada ? 'Confirmado em campo' : 'Possível';
+    add('problema', `${numeros}. ${rotulo}: ${h.falha.nome.charAt(0).toLowerCase()}${h.falha.nome.slice(1)}.${outras.length ? ` Também pode ser: ${outras.map((o) => o.falha.nome.split(' (')[0].toLowerCase()).join('; ')}.` : ''} ${h.falha.confirmar}${descartadas}`.trim());
+  } else add('atencao', `${numeros}: fora das faixas, sem uma falha clara. Confira as leituras no Diagnóstico.${descartadas}`);
   // Alertas de segurança (golpe de líquido, compressor quente). Os que dependem só do tipo de sistema ficam de fora.
   for (const a of d.alertas) {
     if (/^(Inverter|Sistema com reservatório|SA alvo)/.test(a.texto)) continue;

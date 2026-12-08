@@ -433,3 +433,39 @@ details.captura summary { cursor: pointer; min-height: var(--toque); display: fl
 .carga-premissa .nota + .nota { margin-top: var(--e1); }
 .carga-partes { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); margin: var(--e3) 0; }
 .carga-partes .chip { min-height: var(--toque); justify-content: center; }
+
+/* Contestar as hipóteses do Diagnóstico (src/ui/Contestar.tsx) */
+.hipotese-contestar { margin: var(--e2) 0 0 36px; min-height: var(--toque); padding: 0 18px; }
+.hipotese-motivo { color: var(--cor-tinta-suave); }
+.descartada { display: flex; align-items: flex-start; justify-content: space-between; gap: var(--e3); }
+.descartada + .descartada { border-top: 1px solid var(--cor-divisoria); margin-top: var(--e3); padding-top: var(--e3); }
+.descartada strong { text-decoration: line-through; text-decoration-thickness: 1.5px; color: var(--cor-tinta-suave); }
+.descartada .botao-texto { flex: none; min-height: var(--toque); font-size: var(--fs-rotulo); }
+.grandeza.fora-da-conta dd { text-decoration: line-through; color: var(--cor-tinta-suave); }
+.contestar { display: flex; flex-direction: column; gap: var(--e2); padding-bottom: var(--e4); }
+.contestar-falha { font-size: var(--fs-corpo); font-weight: var(--fw-forte); line-height: 1.35; }
+.contestar-agora { font-size: var(--fs-rotulo); color: var(--cor-tinta-suave); }
+.contestar-agora strong { color: var(--cor-tinta); }
+.contestar-titulo { font-size: var(--fs-rotulo); font-weight: var(--fw-forte); text-transform: uppercase; letter-spacing: 0.04em; color: var(--cor-tinta-suave); margin-top: var(--e3); }
+.contestar-porque { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 4px; font-size: var(--fs-rotulo); line-height: 1.4; }
+.contestar-porque .combina { color: var(--cor-tinta); }
+.contestar-porque .contraria { color: var(--cor-tinta-suave); }
+.contestar-item {
+  display: flex; align-items: flex-start; gap: 12px; min-height: var(--toque); padding: 10px 12px; border-radius: var(--raio-campo);
+  background: var(--cor-campo); box-shadow: inset 0 0 0 1.5px var(--cor-divisoria); font-size: var(--fs-rotulo); line-height: 1.4;
+}
+.contestar-item.marcado { background: var(--cor-selecao); box-shadow: inset 0 0 0 1.5px var(--cor-tinta); }
+.contestar-item input { flex: none; width: 24px; height: 24px; margin: 0; accent-color: var(--cor-tinta); }
+.contestar-item > span { display: flex; flex-direction: column; gap: 4px; min-width: 0; }
+.contestar-efeito { align-self: flex-start; font-size: 13px; font-weight: var(--fw-forte); padding: 1px 8px; border-radius: var(--raio-pilula); }
+.efeito-descarta { background: var(--cor-critico-fundo); color: var(--cor-critico); }
+.efeito-enfraquece { background: var(--cor-atencao-fundo); color: var(--cor-atencao); }
+.efeito-reforca { background: var(--cor-selecao); color: var(--cor-baixa); }
+.efeito-confirma { background: var(--cor-ok-fundo); color: var(--cor-ok-forte); }
+.contestar-nota { font-size: 13px; color: var(--cor-tinta-suave); line-height: 1.4; }
+.contestar-duvida { display: flex; flex-direction: column; gap: 6px; padding: 8px 0; }
+.contestar-duvida + .contestar-duvida { border-top: 1px solid var(--cor-divisoria); }
+.contestar-duvida-nome { font-size: var(--fs-rotulo); font-weight: var(--fw-medio); }
+.contestar-duvida.marcado .contestar-duvida-nome { color: var(--cor-critico); }
+.contestar-outro { margin: var(--e2) 0 0; }
+.contestar-outro > span { font-size: var(--fs-rotulo); font-weight: var(--fw-medio); }

@@ -59,6 +59,7 @@ import {
   useListaAtendimentos, type Atendimento,
 } from './atendimentos';
 import { calcularResultado, resumoDoResultado, type Campos } from './leituras';
+import { contestacaoVazia } from '../core/contestacao';
 import { AvisoAparelho, AvisoContinuando, CartaoSalvar, FolhaSalvar, type DadosSalvar } from './SalvarAtendimento';
 import { Equipamentos } from './mais/Equipamentos';
 import { FichaEquipamento } from './FichaEquipamento';
@@ -102,6 +103,9 @@ export function App() {
   const [cab, setCab] = useCabecalho();
   // Leituras do Diagnóstico e da Estática: ficam guardadas no celular mesmo se o app fechar.
   const [andamento, setAndamento] = useAndamento();
+  // Os avisos de 5 em 5 minutos da gravação respeitam o que o técnico contestou no Diagnóstico.
+  const contestacaoAtual = useRef(andamento.contestacao);
+  contestacaoAtual.current = andamento.contestacao;
   const [atendimentos, setAtendimentos] = useListaAtendimentos();
   const [cadastro, setCadastro] = useCadastro();
   const [equipAberto, setEquipAberto] = useState<string | null>(null);
@@ -132,7 +136,10 @@ export function App() {
   useEffect(() => {
     iniciarGravacaoAutomatica(() => {
       const c = cfgRelogio.current;
-      return { fluido: c.fluido, perfil: c.perfis.find((p) => p.id === c.perfil) ?? c.perfis[0], compressor: c.compressor, altitude: lerNumero(c.altitude) ?? 0 };
+      return {
+        fluido: c.fluido, perfil: c.perfis.find((p) => p.id === c.perfil) ?? c.perfis[0], compressor: c.compressor, altitude: lerNumero(c.altitude) ?? 0,
+        contestacao: contestacaoAtual.current,
+      };
     });
   }, []);
 
@@ -285,7 +292,7 @@ export function App() {
     const local = eq ? etiquetaEquipamento(cad, eq) : localDigitado;
     // O ar externo da previsão do tempo entra no resultado; fica guardado como leitura para a conta bater ao reabrir.
     const auto: Campos = arExterno && !leituras.tArCondensador ? { tArCondensador: fmt(arExterno.valor) } : {};
-    const r = calcularResultado(cfg, perfil, leituras, auto);
+    const r = calcularResultado(cfg, perfil, leituras, auto, andamento.contestacao);
     const pe = lerNumero(andamento.estatica.pressao), te = lerNumero(andamento.estatica.temperatura);
     const base = novo ? undefined : atual;
     const a: Atendimento = {
@@ -301,6 +308,7 @@ export function App() {
         ? testePressaoEstatica(cfg.fluido, pe, cfg.unidade, lerNumero(cfg.altitude) ?? 0, te) : null,
       ...(andamento.sintoma ? { sintoma: andamento.sintoma } : {}),
       ...(eq ? { equipamentoId: eq.id } : {}),
+      ...(andamento.contestacao ? { contestacao: andamento.contestacao } : {}),
     };
     setAtendimentos((l) => guardar(l, a));
     setAndamento((x) => {
@@ -315,6 +323,7 @@ export function App() {
     setAndamento(() => ({
       leituras: a.leituras, estatica: a.estatica, atendimentoId: a.id,
       ...(a.sintoma ? { sintoma: a.sintoma } : {}), ...(a.equipamentoId ? { equipamentoId: a.equipamentoId } : {}),
+      ...(a.contestacao ? { contestacao: a.contestacao } : {}),
     }));
     const m: Partial<typeof cfg> = { fluido: a.contexto.fluido, unidade: a.contexto.unidade, altitude: a.contexto.altitude };
     if (cfg.perfis.some((p) => p.id === a.contexto.perfil)) m.perfil = a.contexto.perfil;
@@ -363,7 +372,7 @@ export function App() {
   const comparaAtual = (() => {
     if (!eqAndamento) return null;
     const auto: Campos = arExterno && !leituras.tArCondensador ? { tArCondensador: fmt(arExterno.valor) } : {};
-    const r = calcularResultado(cfg, perfil, leituras, auto);
+    const r = calcularResultado(cfg, perfil, leituras, auto, andamento.contestacao);
     const anteriores = atendimentosDoEquipamento(atendimentos, eqAndamento.id).filter((v) => v.id !== andamento.atendimentoId);
     const retrato = retratoDaVisita(new Date().toISOString(), cfg, { ...leituras, ...auto }, r ? resumoDoResultado(perfil, r) : null);
     return <CartaoComparaAtual anteriores={anteriores} atual={retrato} nomeAparelho={nomeEquipamento(eqAndamento)} />;
@@ -401,7 +410,7 @@ export function App() {
           <div class="painel-acoes">
             {aba === 'diag' && fichaDiag === 'leituras' && (temLeitura || atual || andamento.sintoma) && (
               <button type="button" class="botao-painel" onClick={() => setAndamento((a) => {
-                const { sintoma: _, ...resto } = a;
+                const { sintoma: _, contestacao: __, ...resto } = a;
                 return { ...resto, leituras: {}, atendimentoId: temEstatica ? a.atendimentoId : null };
               })}>Limpar</button>
             )}
@@ -439,6 +448,10 @@ export function App() {
           sintoma={andamento.sintoma} setSintoma={(id) => setAndamento((a) => {
             const { sintoma: _, ...resto } = a;
             return id ? { ...resto, sintoma: id } : resto;
+          })}
+          contestacao={andamento.contestacao} setContestacao={(c) => setAndamento((a) => {
+            const { contestacao: _, ...resto } = a;
+            return contestacaoVazia(c) ? resto : { ...resto, contestacao: c };
           })} />}
         {aba === 'diag' && fichaDiag === 'estatica' && <PressaoEstatica cfg={cfg} valor={andamento.estatica} onValor={(estatica) => setAndamento((a) => ({ ...a, estatica }))}
           topo={aviso} fim={cartaoSalvar} />}

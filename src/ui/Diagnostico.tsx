@@ -23,6 +23,7 @@ import { camposDoSintoma, falhasDoSintoma, sintoma as acharSintoma } from '../co
 
 import { linhaSat } from './satLinha';
 import { EXTRAS, OBRIGATORIOS, calcularResultado, type Campos } from './leituras';
+import type { Contestacao } from '../core/contestacao';
 
 const PASSOS = [
   'Inspeção do ar e limpeza: filtros, serpentinas, ventiladores, recirculação de ar quente. Antes de ligar o manômetro.',
@@ -62,9 +63,12 @@ interface Props {
   /** O que o cliente relatou (id do sintoma). */
   sintoma?: string;
   setSintoma: (id: string | undefined) => void;
+  /** O que o técnico contestou nas hipóteses (vale até limpar as leituras). */
+  contestacao?: Contestacao;
+  setContestacao: (c: Contestacao) => void;
 }
 
-export function Diagnostico({ cfg, leituras: c, setLeituras: setC, arExterno, aoTrocarFluido, resultadoAberto, abrirResultado, fecharResultado, topo, fimResultado, sintoma, setSintoma }: Props) {
+export function Diagnostico({ cfg, leituras: c, setLeituras: setC, arExterno, aoTrocarFluido, resultadoAberto, abrirResultado, fecharResultado, topo, fimResultado, sintoma, setSintoma, contestacao, setContestacao }: Props) {
   const [foto, setFoto] = useState<File | null>(null);
   const [folhaSintoma, setFolhaSintoma] = useState(false);
   const [folhaRelato, setFolhaRelato] = useState(false);
@@ -88,7 +92,7 @@ export function Diagnostico({ cfg, leituras: c, setLeituras: setC, arExterno, ao
   const mudar = (k: string) => (v: string) => setC((x) => ({ ...x, [k]: v }));
 
   const num = (k: string) => lerNumero(campo(k));
-  const resultado = calcularResultado(cfg, perfil, c, auto);
+  const resultado = calcularResultado(cfg, perfil, c, auto, contestacao);
 
   const faltam = OBRIGATORIOS.filter((o) => num(o.k) === undefined).length;
   const arEstimado = !c.tArCondensador && auto.tArCondensador !== undefined;
@@ -148,7 +152,8 @@ export function Diagnostico({ cfg, leituras: c, setLeituras: setC, arExterno, ao
     return (
       <>
         <ResultadoDiagnostico {...resultado} perfilId={perfil.id} cfg={cfg} arEstimado={arEstimado ? arExterno : null} continuo
-          relato={relato ? { rotulo: relato.rotulo, falhas: falhasDoSintoma(relato, perfil), aoVer: () => setFolhaSintoma(true) } : undefined} />
+          relato={relato ? { rotulo: relato.rotulo, falhas: falhasDoSintoma(relato, perfil), aoVer: () => setFolhaSintoma(true) } : undefined}
+          contestacao={contestacao} aoContestar={setContestacao} />
         <section class="cartao fechar-servico">
           <h2 class="cartao-titulo">Antes de fechar o serviço</h2>
           <p class="nota ajuda">Faltou alguma leitura ou quer conferir de novo? Volte às leituras: tudo que você digitou continua lá.</p>

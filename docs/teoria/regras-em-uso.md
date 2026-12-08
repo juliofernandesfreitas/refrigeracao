@@ -80,6 +80,21 @@ Código: `src/core/diagnostico.ts`. Fonte: [T]. B = baixo, N = normal, A = alto,
 | Compressor ineficiente | A | B | NA | — | B | B |
 | Carga térmica alta | A | A | A | N | A | — |
 
+### 5.1 Contestar uma falha (aprovado pelo Júlio em 2026-12-08)
+
+Código: `src/core/contestacao.ts`. Lista completa das 22 conferências e das leituras duvidosas no documento [Contestar hipóteses do diagnóstico](https://claude.ai/artifact/HYemJ9f1BygqngMk3tfwob).
+
+| Regra | Valor |
+|---|---|
+| Descarta | A falha sai da lista e vai para "Descartadas por você" |
+| Enfraquece / Reforça | −30 / +30 pontos de 100 na nota da falha |
+| Confirma | A falha vai para o topo, mesmo com as leituras normais |
+| Confirma e descarta juntos | Não descarta; avisa para conferir as duas |
+| Visor (cheio ou com bolhas) | Não mexe em sistema com reservatório |
+| Teste do bulbo que responde | Só enfraquece a VET fechada (equalização entupida e orifício sujo dão o mesmo sintoma) |
+| Leitura duvidosa | Sai da conta; pressões duvidosas tiram também SA e SR |
+| Validade | Até limpar as leituras; vale também para os avisos de 5 minutos da gravação |
+
 ## 6. Alertas
 
 | Alerta | Limite | Fonte |
