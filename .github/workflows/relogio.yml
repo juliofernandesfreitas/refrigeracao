@@ -1,0 +1,62 @@
+name: APK do relógio
+
+# Monta o app do relógio (pasta relogio/) e publica em "Releases" com a tag relogio-N.
+# Build separado do app do celular (apk.yml), para um nunca quebrar o outro.
+on:
+  push:
+    branches: [main, claude/project-thread-etb1q4]
+    paths:
+      - 'relogio/**'
+      - '.github/workflows/relogio.yml'
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  relogio:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v5
+
+      - uses: actions/setup-java@v5
+        with:
+          distribution: temurin
+          java-version: 21
+          cache: gradle
+          cache-dependency-path: |
+            relogio/**/*.gradle
+            relogio/gradle/wrapper/gradle-wrapper.properties
+
+      - name: Testes e APK
+        working-directory: relogio
+        env:
+          VERSAO_CODIGO: ${{ github.run_number }}
+          VERSAO_NOME: relogio-0.1.${{ github.run_number }}
+          # Mesma chave do app do celular (obrigatório para a Data Layer e para a atualização).
+          ANDROID_CHAVE_ARQUIVO: ${{ github.workspace }}/android/app/chave-app.keystore
+          ANDROID_CHAVE_APELIDO: refrigeracao
+          ANDROID_CHAVE_SENHA: refrigeracao-campo
+        run: |
+          chmod +x gradlew
+          set -o pipefail
+          ./gradlew testReleaseUnitTest assembleRelease --no-daemon 2>&1 | tee -a "$RUNNER_TEMP/montagem.log"
+          cp app/build/outputs/apk/release/app-release.apk "../Refrigeracao-Relogio-0.1.${{ github.run_number }}.apk"
+
+      - name: Publica em Releases
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          gh release create "relogio-${{ github.run_number }}" "Refrigeracao-Relogio-0.1.${{ github.run_number }}.apk" \
+            --target "${{ github.sha }}" \
+            --title "Relógio 0.1.${{ github.run_number }}" \
+            --notes "APK do relógio gerado do commit ${{ github.sha }} (ramo ${{ github.ref_name }})." \
+            ${{ github.ref_name != 'main' && '--prerelease' || '' }}
+
+      - name: Resumo do erro
+        if: failure()
+        run: |
+          touch "$RUNNER_TEMP/montagem.log"
+          msg=$(grep -E 'e: |error:|FAILURE|What went wrong|Could not|> ' "$RUNNER_TEMP/montagem.log" | head -n 50 | sed 's/%/%25/g' | sed ':a;N;$!ba;s/\n/%0A/g')
+          [ -z "$msg" ] && msg=$(grep -v '^\s*$' "$RUNNER_TEMP/montagem.log" | tail -n 60 | sed 's/%/%25/g' | sed ':a;N;$!ba;s/\n/%0A/g')
+          echo "::error title=Falha na montagem do relógio::${msg}"
