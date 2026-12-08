@@ -70,7 +70,7 @@
         <!--
           Leituras como complicações: aparecem no editor de qualquer mostrador (Samsung, Facer, o
           nosso "Refrigeração"). Atualizam quando o celular manda número novo; a cada 5 min o
-          sistema pergunta de novo (para virar "--" se o celular parou de mandar).
+          sistema pergunta de novo (para mostrar traços se o celular parou de mandar).
           SAFE_WATCH_FACES: o nosso mostrador pode usar sem pedir permissão.
         -->
         <service
