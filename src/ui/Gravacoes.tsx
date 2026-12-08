@@ -10,7 +10,10 @@ import { UNIDADES, type UnidadePressao } from '../core/unidades';
 import { fmt } from './campos';
 import { Folha } from './comp/Folha';
 import { Icone } from './comp/Icone';
-import { anotarGravacao, apagarGravacao, ligarGravacaoAutomatica, salvarGravacaoAgora, useGravacoes } from './gravacoes';
+import {
+  anotarGravacao, apagarGravacao, dispensarAviso, encerrarGravacao, gravarDeNovo, ligarGravacaoAutomatica, salvarGravacaoAgora, useGravacoes, verificarAgora,
+} from './gravacoes';
+import { INTERVALO_VERIFICACAO_S, problemasDe, type ItemAviso, type Verificacao } from '../core/avisosGravacao';
 
 const NOME: Record<string, string> = { manifold: 'Manifold', vacuometro: 'Vacuômetro' };
 
@@ -126,6 +129,39 @@ function Graficos({ g, u }: { g: Gravacao; u: UnidadePressao }) {
   );
 }
 
+const MARCA: Record<ItemAviso['nivel'], string> = { problema: '!', atencao: '!', ok: '✓' };
+
+/** Os itens de uma verificação: ! vermelho = possível problema, ! amarelo = atenção, ✓ = tudo certo. */
+export function ItensAviso({ itens }: { itens: readonly ItemAviso[] }) {
+  return (
+    <ul class="grav-avisos">
+      {itens.map((i) => (
+        <li class={`grav-aviso-item nivel-${i.nivel}`}>
+          <span class="grav-marca" aria-label={i.nivel === 'ok' ? 'Tudo certo' : i.nivel === 'problema' ? 'Possível problema' : 'Atenção'}>{MARCA[i.nivel]}</span>
+          <span><small>{NOME[i.instrumento]}</small>{i.texto}</span>
+        </li>
+      ))}
+    </ul>
+  );
+}
+
+/** Todas as verificações da gravação, da mais nova para a mais antiga. */
+function HistoricoAvisos({ g }: { g: Gravacao }) {
+  const lista = g.avisos.filter((v) => v.itens.length > 0).slice().reverse();
+  if (lista.length === 0) return null;
+  return (
+    <details class="grav-historico" open={problemasDe(lista[0]) > 0}>
+      <summary>Verificações a cada 5 minutos ({lista.length})</summary>
+      {lista.map((v) => (
+        <div class="grav-verificacao">
+          <strong>{new Date(g.inicio + v.t * 1000).toLocaleTimeString('pt-BR', { timeStyle: 'short' })} · {fmtDuracao(v.t)} de gravação</strong>
+          <ItensAviso itens={v.itens} />
+        </div>
+      ))}
+    </details>
+  );
+}
+
 async function copiar(texto: string, ok: string): Promise<string> {
   try { await navigator.clipboard.writeText(texto); return ok; } catch { return 'Não deu para copiar neste celular.'; }
 }
@@ -142,7 +178,7 @@ function useAgora(ativo: boolean): number {
 }
 
 export function Gravacoes({ unidade }: { unidade: UnidadePressao }) {
-  const { lista, atual, automatica } = useGravacoes();
+  const { lista, atual, automatica, pausado } = useGravacoes();
   const [abertaId, setAbertaId] = useState<string | null>(null);
   const [confirmarApagar, setConfirmarApagar] = useState(false);
   const [msg, setMsg] = useState('');
@@ -174,10 +210,23 @@ export function Gravacoes({ unidade }: { unidade: UnidadePressao }) {
             {' '}· um ponto a cada {atual.passo} s
           </p>
           <Graficos g={atual} u={unidade} />
-          <button type="button" class="botao botao-secundario largura-toda" onClick={salvarGravacaoAgora}>
-            <Icone nome="ok" />Salvar agora e começar outra
+          <p class="nota ajuda">A cada 5 minutos o app olha as leituras e mostra na tela os possíveis problemas. Próxima verificação em {fmtDuracao(Math.max(0, (atual.avisos.at(-1)?.t ?? 0) + INTERVALO_VERIFICACAO_S - (Date.now() - atual.inicio) / 1000))}.</p>
+          <button type="button" class="botao botao-texto" onClick={verificarAgora}>Verificar agora</button>
+          <HistoricoAvisos g={atual} />
+          <button type="button" class="botao botao-principal largura-toda" onClick={encerrarGravacao}>
+            <Icone nome="ok" />Encerrar e salvar
           </button>
-          <p class="nota ajuda">Útil para separar um serviço do outro sem desconectar os instrumentos.</p>
+          <p class="nota ajuda">Para de gravar e salva. Os instrumentos continuam conectados; a próxima gravação começa quando você conectar de novo ou tocar em Gravar de novo.</p>
+          <button type="button" class="botao botao-secundario largura-toda" onClick={salvarGravacaoAgora}>Salvar e começar outra</button>
+          <p class="nota ajuda">Separa um serviço do outro sem parar de gravar.</p>
+        </section>
+      )}
+
+      {!atual && pausado && (
+        <section class="cartao">
+          <h2 class="cartao-titulo">Gravação encerrada</h2>
+          <p class="nota">Salva na lista abaixo. Os instrumentos continuam conectados, mas o app não está gravando.</p>
+          <button type="button" class="botao botao-secundario largura-toda" onClick={gravarDeNovo}><span class="grav-ponto" aria-hidden="true" />Gravar de novo</button>
         </section>
       )}
 
@@ -210,6 +259,9 @@ export function Gravacoes({ unidade }: { unidade: UnidadePressao }) {
                       Baixa {b ? `${fmt(psiPara(b.ultimo, unidade), c)}` : '—'} · Alta {a ? `${fmt(psiPara(a.ultimo, unidade), c)}` : '—'} {UNIDADES.find((x) => x.id === unidade)?.rotulo} (no fim)
                     </span>
                   )}
+                  {g.avisos.some((v) => problemasDe(v) > 0) && (
+                    <span class="atendimento-resultado falha">! {g.avisos.reduce((n, v) => n + problemasDe(v), 0)} avisos nas verificações</span>
+                  )}
                   {g.vacuometro.length > 0 && (
                     <span class="atendimento-resultado">{v ? `Vácuo: menor ${Math.round(v.menor).toLocaleString('pt-BR')} µ` : 'Vácuo acima de 20.000 µ'}</span>
                   )}
@@ -229,6 +281,7 @@ export function Gravacoes({ unidade }: { unidade: UnidadePressao }) {
               {aberta.fluido ? ` · gás no manifold: ${aberta.fluido}` : ''}
             </p>
             <Graficos g={aberta} u={unidade} />
+            <HistoricoAvisos g={aberta} />
             <label class="campo-livre">
               <span>Local ou observação</span>
               <input type="text" value={obs} placeholder="Ex.: Padaria Central, câmara de congelados"
@@ -267,12 +320,79 @@ export function Gravacoes({ unidade }: { unidade: UnidadePressao }) {
   );
 }
 
-/** Aviso curto embaixo das luzes dos instrumentos: "Gravando · 12 min". */
+/** Aviso curto embaixo das luzes dos instrumentos: "Gravando · 12 min", com o ! da última verificação. */
 export function AvisoGravando() {
-  const { atual } = useGravacoes();
+  const { atual, pausado } = useGravacoes();
+  const [aberto, setAberto] = useState(false);
   useAgora(!!atual);
+  if (!atual && pausado) {
+    return (
+      <p class="grav-aviso" role="status">
+        Gravação encerrada e salva.
+        <button type="button" class="grav-encerrar" onClick={gravarDeNovo}>Gravar de novo</button>
+      </p>
+    );
+  }
   if (!atual) return null;
+  const ultima = [...atual.avisos].reverse().find((v) => v.itens.length > 0) ?? null;
+  const n = problemasDe(ultima);
   return (
-    <p class="grav-aviso" role="status"><span class="grav-ponto" aria-hidden="true" />Gravando · {fmtDuracao(Math.max(0, (Date.now() - atual.inicio) / 1000))}</p>
+    <>
+      <p class="grav-aviso" role="status">
+        <span class="grav-ponto" aria-hidden="true" />Gravando · {fmtDuracao(Math.max(0, (Date.now() - atual.inicio) / 1000))}
+        {ultima && (
+          <button type="button" class={`grav-selo ${n > 0 ? 'com-problema' : 'tudo-certo'}`} onClick={() => setAberto(true)}>
+            {n > 0 ? `! ${n === 1 ? '1 aviso' : `${n} avisos`}` : '✓ tudo certo'}
+          </button>
+        )}
+        <button type="button" class="grav-encerrar" onClick={encerrarGravacao}>Encerrar e salvar</button>
+      </p>
+      <Folha aberta={aberto && !!ultima} titulo="Última verificação" aoFechar={() => setAberto(false)} rotuloFechar="Fechar">
+        {ultima && <>
+          <p class="nota">{new Date(atual.inicio + ultima.t * 1000).toLocaleTimeString('pt-BR', { timeStyle: 'short' })}, olhando os 5 minutos anteriores.</p>
+          <ItensAviso itens={ultima.itens} />
+          <p class="nota ajuda">São sinais para conferir, não um laudo. Confirme no Diagnóstico antes de mexer no sistema.</p>
+        </>}
+      </Folha>
+    </>
+  );
+}
+
+/**
+ * Aviso ao vivo, em qualquer tela: a cada 5 minutos com um instrumento conectado, sobe um cartão com os possíveis problemas.
+ * Com algo a conferir, fica até tocar em Entendi; com tudo certo, some sozinho depois de alguns segundos.
+ */
+export function AlertaAoVivo() {
+  const { avisoNovo } = useGravacoes();
+  const [detalhe, setDetalhe] = useState(false);
+  const n = problemasDe(avisoNovo);
+  useEffect(() => {
+    if (!avisoNovo || n > 0) return;
+    const id = setTimeout(dispensarAviso, 8000);
+    return () => clearTimeout(id);
+  }, [avisoNovo]);
+  useEffect(() => {
+    if (avisoNovo && n > 0) try { navigator.vibrate?.([200, 100, 200]); } catch { /* sem vibração */ }
+  }, [avisoNovo]);
+  if (!avisoNovo) return null;
+  const graves = avisoNovo.itens.filter((i) => i.nivel === 'problema').length;
+  // O mais grave primeiro: possível problema, depois atenção, depois o que está certo.
+  const ordem = { problema: 0, atencao: 1, ok: 2 } as const;
+  const itens = [...avisoNovo.itens].sort((a, b) => ordem[a.nivel] - ordem[b.nivel]);
+  const mostrar = detalhe ? itens : itens.filter((i) => i.nivel !== 'ok').slice(0, 1);
+  return (
+    <div class={`grav-alerta ${graves > 0 ? 'nivel-problema' : n > 0 ? 'nivel-atencao' : 'nivel-ok'}`} role="alert">
+      <div class="grav-alerta-topo">
+        <span class="grav-alerta-icone" aria-hidden="true">{n > 0 ? '!' : '✓'}</span>
+        <strong>{n > 0 ? `${n === 1 ? 'Possível problema' : `${n} possíveis problemas`} nos últimos 5 min` : 'Verificação de 5 min: tudo certo'}</strong>
+      </div>
+      {(n > 0 || detalhe) && <ItensAviso itens={mostrar} />}
+      <div class="grav-alerta-acoes">
+        {!detalhe && avisoNovo.itens.length > mostrar.length && (
+          <button type="button" class="botao botao-secundario" onClick={() => setDetalhe(true)}>Ver tudo ({avisoNovo.itens.length})</button>
+        )}
+        <button type="button" class="botao botao-principal" onClick={() => { setDetalhe(false); dispensarAviso(); }}>Entendi</button>
+      </div>
+    </div>
   );
 }

@@ -5,6 +5,7 @@
  * Não depende de tela nem de armazenamento: recebe as situações dos instrumentos e a hora, para testar sem celular.
  */
 import { UNIDADES, type UnidadePressao } from './unidades';
+import type { ItemAviso, Verificacao } from './avisosGravacao';
 
 export type InstrumentoGravado = 'manifold' | 'vacuometro';
 
@@ -27,6 +28,8 @@ export interface Gravacao {
   obs: string;
   manifold: PontoManifold[];
   vacuometro: PontoVacuometro[];
+  /** Verificações a cada 5 minutos (possíveis problemas apontados pelas leituras). */
+  avisos: Verificacao[];
 }
 
 /** O que o app sabe de cada instrumento a cada mudança (o mesmo formato das telas ao vivo). */
@@ -89,11 +92,13 @@ export class Gravador {
   /** Desde quando nenhum instrumento está ligado (ms); null = algum está. */
   private semNinguemDesde: number | null = null;
   private ultimoPonto: Record<InstrumentoGravado, number> = { manifold: -Infinity, vacuometro: -Infinity };
+  /** O técnico encerrou a gravação com o instrumento ainda ligado: só volta a gravar numa conexão nova (ou em Gravar de novo). */
+  private emPausa = false;
 
   /** `aberta`: a gravação que estava em andamento quando o app fechou; continua se um instrumento voltar a tempo. */
   constructor(private op: Opcoes = {}, aberta: Gravacao | null = null) {
     if (aberta && aberta.fim === null) {
-      this.g = { ...aberta, manifold: [...aberta.manifold], vacuometro: [...aberta.vacuometro] };
+      this.g = { ...aberta, manifold: [...aberta.manifold], vacuometro: [...aberta.vacuometro], avisos: [...aberta.avisos] };
       this.ultimoPonto = { manifold: aberta.manifold.at(-1)?.[0] ?? -Infinity, vacuometro: aberta.vacuometro.at(-1)?.[0] ?? -Infinity };
       this.semNinguemDesde = ultimaLeitura(aberta);
     }
@@ -103,12 +108,15 @@ export class Gravador {
 
   atual(): Gravacao | null { return this.g; }
 
+  /** Encerrada à mão e ainda com instrumento ligado: não está gravando. */
+  pausado(): boolean { return this.emPausa; }
+
   private avisar() { this.op.aoMudar?.(this.g); }
 
   private comecar(agora: number) {
     this.g = {
       id: this.op.novoId?.() ?? `${agora.toString(36)}-${Math.random().toString(36).slice(2, 8)}`,
-      inicio: agora, fim: null, passo: PASSO_INICIAL_S, fluido: null, obs: '', manifold: [], vacuometro: [],
+      inicio: agora, fim: null, passo: PASSO_INICIAL_S, fluido: null, obs: '', manifold: [], vacuometro: [], avisos: [],
     };
     this.ultimoPonto = { manifold: -Infinity, vacuometro: -Infinity };
   }
@@ -142,6 +150,11 @@ export class Gravador {
     const agora = this.agora();
     const estava = this.ligado[qual];
     this.ligado[qual] = vivo(s);
+    if (this.emPausa) {
+      // Desligou tudo: a próxima conexão grava de novo.
+      if (!this.ligado.manifold && !this.ligado.vacuometro) { this.emPausa = false; this.avisar(); }
+      return;
+    }
     if (s.estado === 'lendo' && s.leitura) {
       const nova = !this.g;
       if (nova) this.comecar(agora);
@@ -173,6 +186,27 @@ export class Gravador {
     this.avisar();
   }
 
+  /** Botão "Encerrar e salvar": salva agora e para de gravar até o instrumento ser desconectado e conectado de novo. */
+  encerrar() {
+    if (!this.g) return;
+    this.emPausa = true;
+    this.fechar();
+  }
+
+  /** Volta a gravar com o instrumento ainda ligado (depois de Encerrar): a próxima leitura começa outra gravação. */
+  retomar() {
+    if (!this.emPausa) return;
+    this.emPausa = false;
+    this.avisar();
+  }
+
+  /** Guarda a verificação de 5 minutos na gravação em andamento. */
+  anotarVerificacao(v: Verificacao) {
+    if (!this.g) return;
+    this.g.avisos.push(v);
+    this.avisar();
+  }
+
   /** Para de gravar sem guardar nada do que está em andamento (gravação automática desligada). */
   descartar() {
     this.g = null;
@@ -192,6 +226,17 @@ function pontos<P extends (number | null)[]>(x: unknown, tamanho: number): P[] {
     .map((p) => p.map((v, i) => (i === 0 ? (v as number) : numOuNulo(v))) as unknown as P);
 }
 
+const NIVEIS = ['problema', 'atencao', 'ok'];
+function verificacoes(x: unknown): Verificacao[] {
+  if (!Array.isArray(x)) return [];
+  return x.filter((v): v is { t: number; itens: unknown[] } => objeto(v) && typeof v.t === 'number' && Array.isArray(v.itens))
+    .map((v) => ({
+      t: v.t,
+      itens: v.itens.filter((i): i is ItemAviso => objeto(i) && NIVEIS.includes(i.nivel as string)
+        && (i.instrumento === 'manifold' || i.instrumento === 'vacuometro') && typeof i.texto === 'string'),
+    }));
+}
+
 export function lerGravacao(x: unknown): Gravacao | null {
   if (!objeto(x) || typeof x.id !== 'string' || !x.id || typeof x.inicio !== 'number') return null;
   return {
@@ -203,6 +248,7 @@ export function lerGravacao(x: unknown): Gravacao | null {
     obs: typeof x.obs === 'string' ? x.obs : '',
     manifold: pontos<PontoManifold>(x.manifold, 5),
     vacuometro: pontos<PontoVacuometro>(x.vacuometro, 4),
+    avisos: verificacoes(x.avisos),
   };
 }
 
@@ -278,6 +324,14 @@ export function textoDaGravacao(g: Gravacao, u: UnidadePressao): string {
     linhas.push(v ? `Vácuo: menor ${n(v.menor, 0)} µ, último ${n(v.ultimo, 0)} µ` : 'Vácuo: acima de 20.000 µ o tempo todo');
     const ar = faixa(g.vacuometro.map((p) => p[3]));
     if (ar) linhas.push(`Ar: ${tp(ar)}`);
+  }
+  const comAviso = g.avisos.filter((v) => v.itens.some((i) => i.nivel !== 'ok'));
+  if (comAviso.length > 0) {
+    linhas.push('', '*Possíveis problemas (verificação a cada 5 min)*');
+    for (const v of comAviso) {
+      const hora = new Date(g.inicio + v.t * 1000).toLocaleTimeString('pt-BR', { timeStyle: 'short' });
+      for (const i of v.itens) if (i.nivel !== 'ok') linhas.push(`${hora} ${i.nivel === 'problema' ? '❗' : '⚠️'} ${i.texto}`);
+    }
   }
   return linhas.join('\n');
 }
