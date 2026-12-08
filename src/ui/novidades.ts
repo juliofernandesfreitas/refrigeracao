@@ -22,6 +22,7 @@ export const NOVIDADES: readonly Novidade[] = [
       'Nova tela Aparelhos › Relógio: mostra o relógio pareado, se as leituras estão indo para ele e a versão do app do relógio.',
       'Com o manifold ou o vacuômetro ligados, o celular manda ao relógio a cada segundo as pressões, as pinças, a saturação, o SA, o SR e o vácuo.',
       'Botão "Atualizar relógio": o celular baixa a versão nova do app do relógio e manda pelo Bluetooth; no relógio é só tocar em Atualizar.',
+      'Depuração sem fio: pareie uma vez com o código do relógio e o celular instala ou atualiza o app do relógio pelo Wi-Fi, sem PC e sem tocar no relógio (serve para a primeira instalação).',
       'Precisa do APK novo do celular (a ligação com o relógio é uma parte nativa).',
     ],
   },
