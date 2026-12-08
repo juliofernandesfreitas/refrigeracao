@@ -81,6 +81,8 @@
 .ctrl-f-rele_d3 { --cf: #A3560F; }
 .ctrl-f-rele_d4 { --cf: #0F6B6B; }
 .ctrl-f-rele_d5 { --cf: #7A4B1E; }
+.ctrl-f-rele_d6 { --cf: #4B5E8A; }
+.ctrl-f-sensor_s4, .ctrl-f-sensor_s5, .ctrl-f-sensor_s6 { --cf: #5F7A8A; }
 .ctrl-f-saida_analogica { --cf: #5B6B1F; }
 .ctrl-f-entrada { --cf: #0F6B6B; }
 .ctrl-f-serial { --cf: #7A4B1E; }

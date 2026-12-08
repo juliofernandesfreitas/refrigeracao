@@ -82,6 +82,13 @@ describe('checagens que o schema não faz', () => {
     expect(validarControlador(c).join()).toMatch(/padrão não está entre as opções/);
   });
 
+  it('ligação sem esquema no manual não pode trazer bornes inventados', () => {
+    const c = tc900(); c.ligacao.semEsquema = true;
+    expect(validarControlador(c).join()).toMatch(/sem esquema não pode trazer bornes/);
+    const d = tc900(); d.ligacao.semEsquema = true; d.ligacao.bornes = []; d.ligacao.reles = d.ligacao.reles.map((r) => ({ ...r, bornes: [] }));
+    expect(validarControlador(d)).toEqual([]);
+  });
+
   it('relé precisa apontar para bornes que existem', () => {
     const c = tc900(); c.ligacao.reles[0].bornes = [6, 30];
     expect(validarControlador(c).join()).toMatch(/borne 30, que não existe/);
@@ -95,7 +102,7 @@ describe('navegação por marca e modelo', () => {
     expect(marcas()).toEqual(['Coel', 'Full Gauge']);
     const fg = modelosDaMarca('Full Gauge').map((c) => c.modelo);
     expect(fg).toEqual([...fg].sort((a, b) => a.localeCompare(b, 'pt-BR')));
-    expect(fg).toEqual(expect.arrayContaining(['MT-512E 2HP', 'MT-516E', 'TC-900E Log', 'TC-900E Power']));
+    expect(fg).toEqual(expect.arrayContaining(['MT-512E 2HP', 'MT-516E', 'TC-900E Log', 'TC-900E Power', 'PCT-410E Plus', 'RCK-862 Plus', 'VX-1025E Plus', 'D-Core']));
   });
   it('todas as categorias usadas existem', () => {
     const ids = CATEGORIAS.map((c) => c.id);

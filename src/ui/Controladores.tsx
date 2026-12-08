@@ -194,7 +194,7 @@ function Parametros({ c, texto, setTexto, todos, marcarTodos, setTodos, categori
 }
 
 /** Cor de identificação de cada função no desenho (a fiação de verdade segue a NBR 5410). */
-const ORDEM_FUNCOES: FuncaoBorne[] = ['alimentacao', 'sensor_s1', 'sensor_s2', 'sensor_s3', 'sensor_p1', 'valvula', 'comum', 'rele_compressor', 'rele_degelo', 'rele_ventilador', 'rele_alarme', 'rele_aux', 'rele_aux3', 'rele_aux4', 'rele_luz', 'rele_termostato', 'rele_umidade', 'rele_bomba', 'rele_d1', 'rele_d2', 'rele_d3', 'rele_d4', 'rele_d5', 'saida_analogica', 'entrada', 'serial'];
+const ORDEM_FUNCOES: FuncaoBorne[] = ['alimentacao', 'sensor_s1', 'sensor_s2', 'sensor_s3', 'sensor_s4', 'sensor_s5', 'sensor_s6', 'sensor_p1', 'valvula', 'comum', 'rele_compressor', 'rele_degelo', 'rele_ventilador', 'rele_alarme', 'rele_aux', 'rele_aux3', 'rele_aux4', 'rele_luz', 'rele_termostato', 'rele_umidade', 'rele_bomba', 'rele_d1', 'rele_d2', 'rele_d3', 'rele_d4', 'rele_d5', 'rele_d6', 'saida_analogica', 'entrada', 'serial'];
 
 function Ligacao({ c }: { c: Controlador }) {
   const bornes = [...c.ligacao.bornes].sort((a, b) => a.numero - b.numero);

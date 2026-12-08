@@ -1,0 +1,1441 @@
+{
+  "$schema": "../controlador.schema.json",
+  "id": "fullgauge_rck862_plus",
+  "marca": "Full Gauge",
+  "modelo": "RCK-862 Plus",
+  "resumo": "Controlador de central de compressores (rack) em trilho DIN: até 3 linhas de sucção e 3 de descarga, com compressores liga/desliga, de capacidade variável e ventiladores, saídas analógicas, 6 sensores configuráveis e módulos de expansão.",
+  "alimentacao": "24 Vac (50/60 Hz) ou 24 Vdc ±10%, consumo máximo de 500 mA (bornes 47 e 48).",
+  "sensores": [
+    "S1 a S6: configuráveis entre transdutor de pressão 4-20 mA (SB69) ou sensor de temperatura (SB19, SB41, SB59, SB70)",
+    "I1 a I5: entradas digitais de contato seco",
+    "Hi1 a Hi3: entradas digitais isoladas (até a tensão da alimentação, 24 V)"
+  ],
+  "acesso": "Tela gráfica e seis teclas (menu, SET, setas, voltar e alarme). O nível Visualização não pede código. O código 123 libera o nível Técnico (alguns parâmetros) e o 717 libera o nível Administrador (todos os parâmetros, usado na configuração inicial). Com código errado ou 15 minutos parado, volta a Visualização. Os parâmetros 1.x.x ficam em Menu principal › Configuração de funções.",
+  "conferencia": {
+    "status": "conferido",
+    "fonte": "Manual oficial Full Gauge RCK-862 plus (inglês, 103 páginas): especificações técnicas, esquema de ligação (item 9) e tabela de parâmetros (item 20).",
+    "versaoManual": "RCK-862 plus (manual em inglês)",
+    "observacao": "FICHA PARCIAL. Este controlador tem centenas de parâmetros em menus por linha (x = linha 1 a 3). Aqui estão só os principais: grupos e fluidos (1.1), controle da sucção (1.2.x, até a temperatura e os tempos de compressor) e da descarga (1.3.x). Ficam de fora a configuração de cada compressor (capacidade, modulação, saídas, VCC), ventiladores, degelo, antigelo, economizador, alarmes, comunicação e expansões: consulte o manual. Faixas em psi e °C. No manual o limite máximo de pressão aparece como 31910 psi, mas o equivalente em bar é 220 (3191 psi): foi usado 3191."
+  },
+  "parametros": [
+    {
+      "codigo": "1.1.1",
+      "nome": "Retardo inicial",
+      "descricao": "Tempo que o controlador espera antes de habilitar os pressostatos ao ligar o controle. Os pressostatos de descarga são habilitados após esse tempo; os de sucção entram um de cada vez, a cada novo período de retardo, começando pelo de menor índice que possa ser acionado.",
+      "categoria": "sistema",
+      "unidade": "s",
+      "min": 5,
+      "max": 999,
+      "padrao": 6
+    },
+    {
+      "codigo": "1.1.2",
+      "nome": "Número de pressostatos de sucção",
+      "descricao": "Quantidade de linhas de sucção controladas pelo RCK-862 Plus.",
+      "categoria": "sistema",
+      "unidade": "código",
+      "min": 0,
+      "max": 3,
+      "padrao": 1
+    },
+    {
+      "codigo": "1.1.3",
+      "nome": "Número de pressostatos de descarga",
+      "descricao": "Quantidade de linhas de descarga controladas pelo RCK-862 Plus.",
+      "categoria": "sistema",
+      "unidade": "código",
+      "min": 0,
+      "max": 3,
+      "padrao": 1
+    },
+    {
+      "codigo": "1.1.4",
+      "nome": "Tempo geral entre partidas de compressores",
+      "descricao": "Tempo entre partidas de compressores para evitar acionamentos simultâneos. Vale para todos os compressores, em qualquer linha de sucção.",
+      "categoria": "compressor",
+      "unidade": "s",
+      "min": 0,
+      "max": 60,
+      "padrao": 0
+    },
+    {
+      "codigo": "1.1.5",
+      "nome": "Grupo da sucção 1",
+      "descricao": "Liga a linha de sucção 1 a um grupo de controle (1 a 3). Grupo é o conjunto de linhas de sucção e descarga do mesmo circuito frigorífico.",
+      "categoria": "sistema",
+      "unidade": "código",
+      "min": 1,
+      "max": 3,
+      "padrao": 1
+    },
+    {
+      "codigo": "1.1.6",
+      "nome": "Grupo da sucção 2",
+      "descricao": "Liga a linha de sucção 2 a um grupo de controle (1 a 3). Grupo é o conjunto de linhas de sucção e descarga do mesmo circuito frigorífico.",
+      "categoria": "sistema",
+      "unidade": "código",
+      "min": 1,
+      "max": 3,
+      "padrao": 1
+    },
+    {
+      "codigo": "1.1.7",
+      "nome": "Grupo da sucção 3",
+      "descricao": "Liga a linha de sucção 3 a um grupo de controle (1 a 3). Grupo é o conjunto de linhas de sucção e descarga do mesmo circuito frigorífico.",
+      "categoria": "sistema",
+      "unidade": "código",
+      "min": 1,
+      "max": 3,
+      "padrao": 1
+    },
+    {
+      "codigo": "1.1.8",
+      "nome": "Grupo 1: fluido refrigerante",
+      "descricao": "Fluido refrigerante usado no grupo 1.",
+      "categoria": "sistema",
+      "unidade": "código",
+      "min": 0,
+      "max": 36,
+      "padrao": 0,
+      "opcoes": [
+        {
+          "valor": 0,
+          "visor": "0",
+          "rotulo": "Personalizado (Custom)"
+        },
+        {
+          "valor": 1,
+          "visor": "1",
+          "rotulo": "R12"
+        },
+        {
+          "valor": 2,
+          "visor": "2",
+          "rotulo": "R22"
+        },
+        {
+          "valor": 3,
+          "visor": "3",
+          "rotulo": "R32"
+        },
+        {
+          "valor": 4,
+          "visor": "4",
+          "rotulo": "R134A"
+        },
+        {
+          "valor": 5,
+          "visor": "5",
+          "rotulo": "R290"
+        },
+        {
+          "valor": 6,
+          "visor": "6",
+          "rotulo": "R404A"
+        },
+        {
+          "valor": 7,
+          "visor": "7",
+          "rotulo": "R407A"
+        },
+        {
+          "valor": 8,
+          "visor": "8",
+          "rotulo": "R407C"
+        },
+        {
+          "valor": 9,
+          "visor": "9",
+          "rotulo": "R407F"
+        },
+        {
+          "valor": 10,
+          "visor": "10",
+          "rotulo": "R410A"
+        },
+        {
+          "valor": 11,
+          "visor": "11",
+          "rotulo": "R422A"
+        },
+        {
+          "valor": 12,
+          "visor": "12",
+          "rotulo": "R422D"
+        },
+        {
+          "valor": 13,
+          "visor": "13",
+          "rotulo": "R427A"
+        },
+        {
+          "valor": 14,
+          "visor": "14",
+          "rotulo": "R441A"
+        },
+        {
+          "valor": 15,
+          "visor": "15",
+          "rotulo": "R448A"
+        },
+        {
+          "valor": 16,
+          "visor": "16",
+          "rotulo": "R449A"
+        },
+        {
+          "valor": 17,
+          "visor": "17",
+          "rotulo": "R450A"
+        },
+        {
+          "valor": 18,
+          "visor": "18",
+          "rotulo": "R507A"
+        },
+        {
+          "valor": 19,
+          "visor": "19",
+          "rotulo": "R513A"
+        },
+        {
+          "valor": 20,
+          "visor": "20",
+          "rotulo": "R600A"
+        },
+        {
+          "valor": 21,
+          "visor": "21",
+          "rotulo": "R717"
+        },
+        {
+          "valor": 22,
+          "visor": "22",
+          "rotulo": "R744"
+        },
+        {
+          "valor": 23,
+          "visor": "23",
+          "rotulo": "R1234YF"
+        },
+        {
+          "valor": 24,
+          "visor": "24",
+          "rotulo": "R1234ze(E)"
+        },
+        {
+          "valor": 25,
+          "visor": "25",
+          "rotulo": "R23"
+        },
+        {
+          "valor": 26,
+          "visor": "26",
+          "rotulo": "R452A"
+        },
+        {
+          "valor": 27,
+          "visor": "27",
+          "rotulo": "R452B"
+        },
+        {
+          "valor": 28,
+          "visor": "28",
+          "rotulo": "R454A"
+        },
+        {
+          "valor": 29,
+          "visor": "29",
+          "rotulo": "R454B"
+        },
+        {
+          "valor": 30,
+          "visor": "30",
+          "rotulo": "R454C"
+        },
+        {
+          "valor": 31,
+          "visor": "31",
+          "rotulo": "R455A"
+        },
+        {
+          "valor": 32,
+          "visor": "32",
+          "rotulo": "R457A"
+        },
+        {
+          "valor": 33,
+          "visor": "33",
+          "rotulo": "R508B"
+        },
+        {
+          "valor": 34,
+          "visor": "34",
+          "rotulo": "R515B"
+        },
+        {
+          "valor": 35,
+          "visor": "35",
+          "rotulo": "R516A"
+        },
+        {
+          "valor": 36,
+          "visor": "36",
+          "rotulo": "R1270"
+        }
+      ]
+    },
+    {
+      "codigo": "1.1.9",
+      "nome": "Grupo 2: fluido refrigerante",
+      "descricao": "Fluido refrigerante usado no grupo 2.",
+      "categoria": "sistema",
+      "unidade": "código",
+      "min": 0,
+      "max": 36,
+      "padrao": 0,
+      "opcoes": [
+        {
+          "valor": 0,
+          "visor": "0",
+          "rotulo": "Personalizado (Custom)"
+        },
+        {
+          "valor": 1,
+          "visor": "1",
+          "rotulo": "R12"
+        },
+        {
+          "valor": 2,
+          "visor": "2",
+          "rotulo": "R22"
+        },
+        {
+          "valor": 3,
+          "visor": "3",
+          "rotulo": "R32"
+        },
+        {
+          "valor": 4,
+          "visor": "4",
+          "rotulo": "R134A"
+        },
+        {
+          "valor": 5,
+          "visor": "5",
+          "rotulo": "R290"
+        },
+        {
+          "valor": 6,
+          "visor": "6",
+          "rotulo": "R404A"
+        },
+        {
+          "valor": 7,
+          "visor": "7",
+          "rotulo": "R407A"
+        },
+        {
+          "valor": 8,
+          "visor": "8",
+          "rotulo": "R407C"
+        },
+        {
+          "valor": 9,
+          "visor": "9",
+          "rotulo": "R407F"
+        },
+        {
+          "valor": 10,
+          "visor": "10",
+          "rotulo": "R410A"
+        },
+        {
+          "valor": 11,
+          "visor": "11",
+          "rotulo": "R422A"
+        },
+        {
+          "valor": 12,
+          "visor": "12",
+          "rotulo": "R422D"
+        },
+        {
+          "valor": 13,
+          "visor": "13",
+          "rotulo": "R427A"
+        },
+        {
+          "valor": 14,
+          "visor": "14",
+          "rotulo": "R441A"
+        },
+        {
+          "valor": 15,
+          "visor": "15",
+          "rotulo": "R448A"
+        },
+        {
+          "valor": 16,
+          "visor": "16",
+          "rotulo": "R449A"
+        },
+        {
+          "valor": 17,
+          "visor": "17",
+          "rotulo": "R450A"
+        },
+        {
+          "valor": 18,
+          "visor": "18",
+          "rotulo": "R507A"
+        },
+        {
+          "valor": 19,
+          "visor": "19",
+          "rotulo": "R513A"
+        },
+        {
+          "valor": 20,
+          "visor": "20",
+          "rotulo": "R600A"
+        },
+        {
+          "valor": 21,
+          "visor": "21",
+          "rotulo": "R717"
+        },
+        {
+          "valor": 22,
+          "visor": "22",
+          "rotulo": "R744"
+        },
+        {
+          "valor": 23,
+          "visor": "23",
+          "rotulo": "R1234YF"
+        },
+        {
+          "valor": 24,
+          "visor": "24",
+          "rotulo": "R1234ze(E)"
+        },
+        {
+          "valor": 25,
+          "visor": "25",
+          "rotulo": "R23"
+        },
+        {
+          "valor": 26,
+          "visor": "26",
+          "rotulo": "R452A"
+        },
+        {
+          "valor": 27,
+          "visor": "27",
+          "rotulo": "R452B"
+        },
+        {
+          "valor": 28,
+          "visor": "28",
+          "rotulo": "R454A"
+        },
+        {
+          "valor": 29,
+          "visor": "29",
+          "rotulo": "R454B"
+        },
+        {
+          "valor": 30,
+          "visor": "30",
+          "rotulo": "R454C"
+        },
+        {
+          "valor": 31,
+          "visor": "31",
+          "rotulo": "R455A"
+        },
+        {
+          "valor": 32,
+          "visor": "32",
+          "rotulo": "R457A"
+        },
+        {
+          "valor": 33,
+          "visor": "33",
+          "rotulo": "R508B"
+        },
+        {
+          "valor": 34,
+          "visor": "34",
+          "rotulo": "R515B"
+        },
+        {
+          "valor": 35,
+          "visor": "35",
+          "rotulo": "R516A"
+        },
+        {
+          "valor": 36,
+          "visor": "36",
+          "rotulo": "R1270"
+        }
+      ]
+    },
+    {
+      "codigo": "1.1.10",
+      "nome": "Grupo 3: fluido refrigerante",
+      "descricao": "Fluido refrigerante usado no grupo 3.",
+      "categoria": "sistema",
+      "unidade": "código",
+      "min": 0,
+      "max": 36,
+      "padrao": 0,
+      "opcoes": [
+        {
+          "valor": 0,
+          "visor": "0",
+          "rotulo": "Personalizado (Custom)"
+        },
+        {
+          "valor": 1,
+          "visor": "1",
+          "rotulo": "R12"
+        },
+        {
+          "valor": 2,
+          "visor": "2",
+          "rotulo": "R22"
+        },
+        {
+          "valor": 3,
+          "visor": "3",
+          "rotulo": "R32"
+        },
+        {
+          "valor": 4,
+          "visor": "4",
+          "rotulo": "R134A"
+        },
+        {
+          "valor": 5,
+          "visor": "5",
+          "rotulo": "R290"
+        },
+        {
+          "valor": 6,
+          "visor": "6",
+          "rotulo": "R404A"
+        },
+        {
+          "valor": 7,
+          "visor": "7",
+          "rotulo": "R407A"
+        },
+        {
+          "valor": 8,
+          "visor": "8",
+          "rotulo": "R407C"
+        },
+        {
+          "valor": 9,
+          "visor": "9",
+          "rotulo": "R407F"
+        },
+        {
+          "valor": 10,
+          "visor": "10",
+          "rotulo": "R410A"
+        },
+        {
+          "valor": 11,
+          "visor": "11",
+          "rotulo": "R422A"
+        },
+        {
+          "valor": 12,
+          "visor": "12",
+          "rotulo": "R422D"
+        },
+        {
+          "valor": 13,
+          "visor": "13",
+          "rotulo": "R427A"
+        },
+        {
+          "valor": 14,
+          "visor": "14",
+          "rotulo": "R441A"
+        },
+        {
+          "valor": 15,
+          "visor": "15",
+          "rotulo": "R448A"
+        },
+        {
+          "valor": 16,
+          "visor": "16",
+          "rotulo": "R449A"
+        },
+        {
+          "valor": 17,
+          "visor": "17",
+          "rotulo": "R450A"
+        },
+        {
+          "valor": 18,
+          "visor": "18",
+          "rotulo": "R507A"
+        },
+        {
+          "valor": 19,
+          "visor": "19",
+          "rotulo": "R513A"
+        },
+        {
+          "valor": 20,
+          "visor": "20",
+          "rotulo": "R600A"
+        },
+        {
+          "valor": 21,
+          "visor": "21",
+          "rotulo": "R717"
+        },
+        {
+          "valor": 22,
+          "visor": "22",
+          "rotulo": "R744"
+        },
+        {
+          "valor": 23,
+          "visor": "23",
+          "rotulo": "R1234YF"
+        },
+        {
+          "valor": 24,
+          "visor": "24",
+          "rotulo": "R1234ze(E)"
+        },
+        {
+          "valor": 25,
+          "visor": "25",
+          "rotulo": "R23"
+        },
+        {
+          "valor": 26,
+          "visor": "26",
+          "rotulo": "R452A"
+        },
+        {
+          "valor": 27,
+          "visor": "27",
+          "rotulo": "R452B"
+        },
+        {
+          "valor": 28,
+          "visor": "28",
+          "rotulo": "R454A"
+        },
+        {
+          "valor": 29,
+          "visor": "29",
+          "rotulo": "R454B"
+        },
+        {
+          "valor": 30,
+          "visor": "30",
+          "rotulo": "R454C"
+        },
+        {
+          "valor": 31,
+          "visor": "31",
+          "rotulo": "R455A"
+        },
+        {
+          "valor": 32,
+          "visor": "32",
+          "rotulo": "R457A"
+        },
+        {
+          "valor": 33,
+          "visor": "33",
+          "rotulo": "R508B"
+        },
+        {
+          "valor": 34,
+          "visor": "34",
+          "rotulo": "R515B"
+        },
+        {
+          "valor": 35,
+          "visor": "35",
+          "rotulo": "R516A"
+        },
+        {
+          "valor": 36,
+          "visor": "36",
+          "rotulo": "R1270"
+        }
+      ]
+    },
+    {
+      "codigo": "1.1.19",
+      "nome": "Grupo 1: limite noturno dos ventiladores",
+      "descricao": "Percentual máximo dos ventiladores durante o modo noturno do grupo 1.",
+      "categoria": "sistema",
+      "unidade": "%",
+      "min": 30,
+      "max": 100,
+      "padrao": 100
+    },
+    {
+      "codigo": "1.1.22",
+      "nome": "Grupo 2: limite noturno dos ventiladores",
+      "descricao": "Percentual máximo dos ventiladores durante o modo noturno do grupo 2.",
+      "categoria": "sistema",
+      "unidade": "%",
+      "min": 30,
+      "max": 100,
+      "padrao": 100
+    },
+    {
+      "codigo": "1.1.25",
+      "nome": "Grupo 3: limite noturno dos ventiladores",
+      "descricao": "Percentual máximo dos ventiladores durante o modo noturno do grupo 3.",
+      "categoria": "sistema",
+      "unidade": "%",
+      "min": 30,
+      "max": 100,
+      "padrao": 100
+    },
+    {
+      "codigo": "1.2.x.1",
+      "nome": "Sucção x: modo de controle",
+      "descricao": "Modo de controle dos compressores da sucção x (x = 1 a 3). Veja o item 15.4 do manual.",
+      "categoria": "pressao",
+      "unidade": "código",
+      "min": 0,
+      "max": 4,
+      "padrao": 0,
+      "opcoes": [
+        {
+          "valor": 0,
+          "visor": "0",
+          "rotulo": "Linear"
+        },
+        {
+          "valor": 1,
+          "visor": "1",
+          "rotulo": "Rodízio"
+        },
+        {
+          "valor": 2,
+          "visor": "2",
+          "rotulo": "Zona morta"
+        },
+        {
+          "valor": 3,
+          "visor": "3",
+          "rotulo": "Zona morta com rodízio"
+        },
+        {
+          "valor": 4,
+          "visor": "4",
+          "rotulo": "Algoritmo progressivo (compressores de capacidades diferentes)"
+        }
+      ]
+    },
+    {
+      "codigo": "1.2.x.2",
+      "nome": "Sucção x: tipo de controle",
+      "descricao": "Controle por pressão, por temperatura de saturação (pressão convertida pelo fluido) ou por temperatura de fluido secundário. Nos controles por temperatura valem o setpoint e a histerese de temperatura.",
+      "categoria": "pressao",
+      "unidade": "código",
+      "min": 0,
+      "max": 3,
+      "padrao": 0,
+      "opcoes": [
+        {
+          "valor": 0,
+          "visor": "0",
+          "rotulo": "Pressão"
+        },
+        {
+          "valor": 1,
+          "visor": "1",
+          "rotulo": "Temperatura de saturação"
+        },
+        {
+          "valor": 2,
+          "visor": "2",
+          "rotulo": "Temperatura de entrada do fluido secundário"
+        },
+        {
+          "valor": 3,
+          "visor": "3",
+          "rotulo": "Temperatura de saída do fluido secundário"
+        }
+      ]
+    },
+    {
+      "codigo": "1.2.x.3",
+      "nome": "Sucção x: setpoint de pressão",
+      "descricao": "Pressão de controle da sucção: nesse valor o sistema desliga todos os compressores. Com a histerese forma o intervalo de acionamento (setpoint + histerese).",
+      "categoria": "pressao",
+      "unidade": "PSI",
+      "min": -14.7,
+      "max": 3191,
+      "padrao": 20,
+      "passo": 0.1
+    },
+    {
+      "codigo": "1.2.x.4",
+      "nome": "Sucção x: setpoint de pressão econômico",
+      "descricao": "Setpoint alternativo, normalmente maior que o setpoint normal (1.2.x.3).",
+      "categoria": "pressao",
+      "unidade": "PSI",
+      "min": -14.7,
+      "max": 3191,
+      "padrao": 30,
+      "passo": 0.1
+    },
+    {
+      "codigo": "1.2.x.5",
+      "nome": "Sucção x: histerese (diferencial) de pressão dos compressores liga/desliga",
+      "descricao": "Faixa de pressão de controle dos compressores liga/desliga, com ou sem descarregadores, em relação ao setpoint (intervalo de acionamento = setpoint + histerese). Não vale no algoritmo progressivo.",
+      "categoria": "pressao",
+      "unidade": "PSI",
+      "min": 0,
+      "max": 1600,
+      "padrao": 6,
+      "passo": 0.1
+    },
+    {
+      "codigo": "1.2.x.6",
+      "nome": "Sucção x: histerese de pressão dos compressores de capacidade variável (VCC)",
+      "descricao": "Faixa de pressão em que os compressores de capacidade variável modulam em relação ao setpoint. Vale só nos modos Linear e Rodízio.",
+      "categoria": "pressao",
+      "unidade": "PSI",
+      "min": 0,
+      "max": 1600,
+      "padrao": 10,
+      "passo": 0.1
+    },
+    {
+      "codigo": "1.2.x.7",
+      "nome": "Sucção x: histerese de pressão do algoritmo progressivo",
+      "descricao": "Faixa de pressão correspondente a todos os compressores acionados (liga/desliga e VCC). Usada no algoritmo progressivo.",
+      "categoria": "pressao",
+      "unidade": "PSI",
+      "min": 0,
+      "max": 1600,
+      "padrao": 10,
+      "passo": 0.1
+    },
+    {
+      "codigo": "1.2.x.8",
+      "nome": "Sucção x: zona morta inferior (pressão)",
+      "descricao": "Diferencial de pressão abaixo do setpoint que permite desligar compressores. Usado nos modos Zona morta e Zona morta com rodízio.",
+      "categoria": "pressao",
+      "unidade": "PSI",
+      "min": 0,
+      "max": 1600,
+      "padrao": 0,
+      "passo": 0.1
+    },
+    {
+      "codigo": "1.2.x.9",
+      "nome": "Sucção x: zona morta superior (pressão)",
+      "descricao": "Diferencial de pressão acima do setpoint que permite acionar compressores. Usado nos modos Zona morta e Zona morta com rodízio.",
+      "categoria": "pressao",
+      "unidade": "PSI",
+      "min": 0,
+      "max": 1600,
+      "padrao": 0,
+      "passo": 0.1
+    },
+    {
+      "codigo": "1.2.x.10",
+      "nome": "Sucção x: setpoint de pressão mínimo",
+      "descricao": "Menor valor ajustável de setpoint, para evitar pressões exageradamente baixas (normal e econômico).",
+      "categoria": "pressao",
+      "unidade": "PSI",
+      "min": -14.7,
+      "max": 3191,
+      "padrao": 0,
+      "passo": 0.1
+    },
+    {
+      "codigo": "1.2.x.11",
+      "nome": "Sucção x: setpoint de pressão máximo",
+      "descricao": "Maior valor ajustável de setpoint, para evitar pressões exageradamente altas (normal e econômico).",
+      "categoria": "pressao",
+      "unidade": "PSI",
+      "min": -14.7,
+      "max": 3191,
+      "padrao": 3191,
+      "passo": 0.1
+    },
+    {
+      "codigo": "1.2.x.12",
+      "nome": "Sucção x: setpoint de temperatura",
+      "descricao": "Temperatura de controle da sucção em que o sistema desliga todos os compressores (controle por temperatura).",
+      "categoria": "pressao",
+      "unidade": "°C",
+      "min": -200,
+      "max": 200,
+      "padrao": 0,
+      "passo": 0.1
+    },
+    {
+      "codigo": "1.2.x.13",
+      "nome": "Sucção x: setpoint de temperatura econômico",
+      "descricao": "Setpoint de temperatura alternativo, normalmente maior que o normal (1.2.x.12).",
+      "categoria": "pressao",
+      "unidade": "°C",
+      "min": -200,
+      "max": 200,
+      "padrao": 0,
+      "passo": 0.1
+    },
+    {
+      "codigo": "1.2.x.14",
+      "nome": "Sucção x: histerese (diferencial) de temperatura dos compressores liga/desliga",
+      "descricao": "Faixa de temperatura de controle dos compressores liga/desliga (controle por temperatura).",
+      "categoria": "pressao",
+      "unidade": "°C",
+      "min": 0,
+      "max": 200,
+      "padrao": 10,
+      "passo": 0.1
+    },
+    {
+      "codigo": "1.2.x.22",
+      "nome": "Sucção x: pressão crítica para desligamento",
+      "descricao": "Pressão limite de operação: abaixo dela todos os compressores desligam (recomendado como segurança no controle por temperatura). Só vale se 1.2.x.22 e 1.2.x.23 estiverem ligadas. O valor mínimo (−14,8) desliga a função.",
+      "categoria": "pressao",
+      "unidade": "PSI",
+      "min": -14.8,
+      "max": 3191,
+      "padrao": -14.8,
+      "passo": 0.1
+    },
+    {
+      "codigo": "1.2.x.23",
+      "nome": "Sucção x: pressão baixa para desligamento",
+      "descricao": "Abaixo deste valor a capacidade acionada da linha é limitada proporcionalmente à queda de pressão, até desligar tudo ao chegar em 1.2.x.22. Só vale se 1.2.x.22 e 1.2.x.23 estiverem ligadas. O valor mínimo (−14,8) desliga a função.",
+      "categoria": "pressao",
+      "unidade": "PSI",
+      "min": -14.8,
+      "max": 3191,
+      "padrao": -14.8,
+      "passo": 0.1
+    },
+    {
+      "codigo": "1.2.x.31",
+      "nome": "Sucção x: número de compressores",
+      "descricao": "Quantidade de compressores usados no controle da sucção x.",
+      "categoria": "compressor",
+      "unidade": "código",
+      "min": 1,
+      "max": 6,
+      "padrao": 1
+    },
+    {
+      "codigo": "1.2.x.78",
+      "nome": "Sucção x: tempo entre acionamentos de compressores",
+      "descricao": "Tempo mínimo entre dois acionamentos das saídas principais dos compressores da sucção. Evita partidas simultâneas e oscilações de pressão. O valor mínimo (1) desliga a função.",
+      "categoria": "compressor",
+      "unidade": "s",
+      "min": 1,
+      "max": 9999,
+      "padrao": 5
+    },
+    {
+      "codigo": "1.2.x.79",
+      "nome": "Sucção x: tempo entre desligamentos de compressores",
+      "descricao": "Tempo mínimo entre dois desligamentos das saídas principais dos compressores da sucção. O valor mínimo (1) desliga a função.",
+      "categoria": "compressor",
+      "unidade": "s",
+      "min": 1,
+      "max": 9999,
+      "padrao": 5
+    },
+    {
+      "codigo": "1.2.x.80",
+      "nome": "Sucção x: tempo mínimo de compressor ligado",
+      "descricao": "Tempo mínimo que o compressor fica ligado (entre a última partida e a próxima parada). O valor mínimo (1) desliga a função.",
+      "categoria": "compressor",
+      "unidade": "s",
+      "min": 1,
+      "max": 9999,
+      "padrao": 120
+    },
+    {
+      "codigo": "1.2.x.81",
+      "nome": "Sucção x: tempo mínimo de compressor desligado",
+      "descricao": "Tempo mínimo que o compressor fica desligado (entre a última parada e a próxima partida). O valor mínimo (1) desliga a função.",
+      "categoria": "compressor",
+      "unidade": "s",
+      "min": 1,
+      "max": 9999,
+      "padrao": 120
+    },
+    {
+      "codigo": "1.3.x.1",
+      "nome": "Descarga x: modo de controle",
+      "descricao": "Modo de controle dos ventiladores da descarga x.",
+      "categoria": "pressao",
+      "unidade": "código",
+      "min": 0,
+      "max": 3,
+      "padrao": 0,
+      "opcoes": [
+        {
+          "valor": 0,
+          "visor": "0",
+          "rotulo": "Linear"
+        },
+        {
+          "valor": 1,
+          "visor": "1",
+          "rotulo": "Rodízio"
+        },
+        {
+          "valor": 2,
+          "visor": "2",
+          "rotulo": "Zona morta"
+        },
+        {
+          "valor": 3,
+          "visor": "3",
+          "rotulo": "Zona morta com rodízio"
+        }
+      ]
+    },
+    {
+      "codigo": "1.3.x.2",
+      "nome": "Descarga x: tipo de controle",
+      "descricao": "Controle da descarga por pressão ou por temperatura (saturação ou linha de líquido).",
+      "categoria": "pressao",
+      "unidade": "código",
+      "min": 0,
+      "max": 2,
+      "padrao": 0,
+      "opcoes": [
+        {
+          "valor": 0,
+          "visor": "0",
+          "rotulo": "Pressão"
+        },
+        {
+          "valor": 1,
+          "visor": "1",
+          "rotulo": "Temperatura de saturação"
+        },
+        {
+          "valor": 2,
+          "visor": "2",
+          "rotulo": "Temperatura da linha de líquido"
+        }
+      ]
+    },
+    {
+      "codigo": "1.3.x.3",
+      "nome": "Descarga x: setpoint de pressão",
+      "descricao": "Pressão de controle da descarga: nesse valor o sistema desliga todos os ventiladores.",
+      "categoria": "pressao",
+      "unidade": "PSI",
+      "min": 0,
+      "max": 3191,
+      "padrao": 100,
+      "passo": 0.1
+    },
+    {
+      "codigo": "1.3.x.4",
+      "nome": "Descarga x: setpoint de pressão econômico",
+      "descricao": "Setpoint alternativo, normalmente menor que o setpoint normal (1.3.x.3).",
+      "categoria": "pressao",
+      "unidade": "PSI",
+      "min": 0,
+      "max": 3191,
+      "padrao": 80,
+      "passo": 0.1
+    },
+    {
+      "codigo": "1.3.x.5",
+      "nome": "Descarga x: histerese (diferencial) das saídas digitais",
+      "descricao": "Faixa de pressão de controle dos ventiladores ligados às saídas digitais, em relação ao setpoint (intervalo de acionamento = setpoint + histerese).",
+      "categoria": "pressao",
+      "unidade": "PSI",
+      "min": 0,
+      "max": 1600,
+      "padrao": 10,
+      "passo": 0.1
+    },
+    {
+      "codigo": "1.3.x.6",
+      "nome": "Descarga x: histerese da saída analógica",
+      "descricao": "Faixa de pressão em que a saída analógica modula o ventilador, em relação ao setpoint. Vale só nos modos Linear e Rodízio.",
+      "categoria": "pressao",
+      "unidade": "PSI",
+      "min": 0,
+      "max": 1600,
+      "padrao": 10,
+      "passo": 0.1
+    },
+    {
+      "codigo": "1.3.x.7",
+      "nome": "Descarga x: zona morta inferior",
+      "descricao": "Diferencial de pressão abaixo do setpoint que permite desligar ventiladores. Usado nos modos Zona morta e Zona morta com rodízio.",
+      "categoria": "pressao",
+      "unidade": "PSI",
+      "min": 0,
+      "max": 1600,
+      "padrao": 0,
+      "passo": 0.1
+    },
+    {
+      "codigo": "1.3.x.8",
+      "nome": "Descarga x: zona morta superior",
+      "descricao": "Diferencial de pressão acima do setpoint que permite acionar ventiladores. Usado nos modos Zona morta e Zona morta com rodízio.",
+      "categoria": "pressao",
+      "unidade": "PSI",
+      "min": 0,
+      "max": 1600,
+      "padrao": 0,
+      "passo": 0.1
+    }
+  ],
+  "ligacao": {
+    "bornes": [
+      {
+        "numero": 1,
+        "funcao": "rele_d1",
+        "rotulo": "Saída O1 (relé NA): terminal A"
+      },
+      {
+        "numero": 2,
+        "funcao": "rele_d1",
+        "rotulo": "Saída O1: terminal B"
+      },
+      {
+        "numero": 3,
+        "funcao": "rele_d2",
+        "rotulo": "Saída O2 (SSR (estado sólido, só carga em corrente alternada)): terminal A"
+      },
+      {
+        "numero": 4,
+        "funcao": "rele_d2",
+        "rotulo": "Saída O2: terminal B"
+      },
+      {
+        "numero": 5,
+        "funcao": "rele_d3",
+        "rotulo": "Saída O3 (SSR (estado sólido, só carga em corrente alternada)): terminal A"
+      },
+      {
+        "numero": 6,
+        "funcao": "rele_d3",
+        "rotulo": "Saída O3: terminal B"
+      },
+      {
+        "numero": 7,
+        "funcao": "rele_d4",
+        "rotulo": "Saída O4 (SSR (estado sólido, só carga em corrente alternada)): terminal A"
+      },
+      {
+        "numero": 8,
+        "funcao": "rele_d4",
+        "rotulo": "Saída O4: terminal B"
+      },
+      {
+        "numero": 9,
+        "funcao": "rele_d5",
+        "rotulo": "Saída O5 (relé NA): terminal A"
+      },
+      {
+        "numero": 10,
+        "funcao": "rele_d5",
+        "rotulo": "Saída O5: terminal B"
+      },
+      {
+        "numero": 11,
+        "funcao": "rele_d6",
+        "rotulo": "Saída O6 (relé NA): terminal A"
+      },
+      {
+        "numero": 12,
+        "funcao": "rele_d6",
+        "rotulo": "Saída O6: terminal B"
+      },
+      {
+        "numero": 13,
+        "funcao": "comum",
+        "rotulo": "HC: comum das entradas Hi1 a Hi3",
+        "detalhe": "Entradas isoladas, ligadas à fonte 24 Vac/dc"
+      },
+      {
+        "numero": 14,
+        "funcao": "entrada",
+        "rotulo": "Entrada digital Hi1 (isolada)"
+      },
+      {
+        "numero": 15,
+        "funcao": "entrada",
+        "rotulo": "Entrada digital Hi2 (isolada)"
+      },
+      {
+        "numero": 16,
+        "funcao": "entrada",
+        "rotulo": "Entrada digital Hi3 (isolada)"
+      },
+      {
+        "numero": 17,
+        "funcao": "comum",
+        "rotulo": "C: comum das entradas I1 e I2"
+      },
+      {
+        "numero": 18,
+        "funcao": "entrada",
+        "rotulo": "Entrada digital I1 (contato seco)"
+      },
+      {
+        "numero": 19,
+        "funcao": "entrada",
+        "rotulo": "Entrada digital I2 (contato seco)"
+      },
+      {
+        "numero": 20,
+        "funcao": "comum",
+        "rotulo": "C: comum das entradas I3 e I4"
+      },
+      {
+        "numero": 21,
+        "funcao": "entrada",
+        "rotulo": "Entrada digital I3 (contato seco)"
+      },
+      {
+        "numero": 22,
+        "funcao": "entrada",
+        "rotulo": "Entrada digital I4 (contato seco)"
+      },
+      {
+        "numero": 23,
+        "funcao": "comum",
+        "rotulo": "C: comum da entrada I5"
+      },
+      {
+        "numero": 24,
+        "funcao": "entrada",
+        "rotulo": "Entrada digital I5 (contato seco)"
+      },
+      {
+        "numero": 25,
+        "funcao": "saida_analogica",
+        "rotulo": "Saída analógica A1 (0-10 Vdc)",
+        "detalhe": "Máx. 10 mA; retorno no GND (borne 26)"
+      },
+      {
+        "numero": 26,
+        "funcao": "comum",
+        "rotulo": "GND das saídas analógicas",
+        "detalhe": "Ligado internamente ao C e ao GND das portas RS-485 (exceto a RS-485-2 isolada)"
+      },
+      {
+        "numero": 27,
+        "funcao": "saida_analogica",
+        "rotulo": "Saída analógica A2 (0-10 Vdc)",
+        "detalhe": "Máx. 10 mA; retorno no GND (borne 26)"
+      },
+      {
+        "numero": 28,
+        "funcao": "serial",
+        "rotulo": "RS-485-1: A",
+        "detalhe": "Porta não isolada"
+      },
+      {
+        "numero": 29,
+        "funcao": "serial",
+        "rotulo": "RS-485-1: B"
+      },
+      {
+        "numero": 30,
+        "funcao": "comum",
+        "rotulo": "RS-485-1: GND"
+      },
+      {
+        "numero": 31,
+        "funcao": "serial",
+        "rotulo": "RS-485-2: A",
+        "detalhe": "Porta isolada"
+      },
+      {
+        "numero": 32,
+        "funcao": "serial",
+        "rotulo": "RS-485-2: B"
+      },
+      {
+        "numero": 33,
+        "funcao": "comum",
+        "rotulo": "RS-485-2: GND (isolado)"
+      },
+      {
+        "numero": 34,
+        "funcao": "serial",
+        "rotulo": "EXP: A",
+        "detalhe": "Comunicação com módulos de expansão"
+      },
+      {
+        "numero": 35,
+        "funcao": "serial",
+        "rotulo": "EXP: B"
+      },
+      {
+        "numero": 36,
+        "funcao": "comum",
+        "rotulo": "EXP: GND"
+      },
+      {
+        "numero": 37,
+        "funcao": "alimentacao",
+        "rotulo": "+12 Vdc para sensores (S1 a S3)",
+        "detalhe": "Saída de 12 Vdc, máx. 120 mA, para os transdutores de pressão"
+      },
+      {
+        "numero": 38,
+        "funcao": "comum",
+        "rotulo": "GND dos sensores S1 a S3"
+      },
+      {
+        "numero": 39,
+        "funcao": "sensor_s1",
+        "rotulo": "Sensor S1 (temperatura ou pressão 4-20 mA)"
+      },
+      {
+        "numero": 40,
+        "funcao": "sensor_s2",
+        "rotulo": "Sensor S2 (temperatura ou pressão 4-20 mA)"
+      },
+      {
+        "numero": 41,
+        "funcao": "sensor_s3",
+        "rotulo": "Sensor S3 (temperatura ou pressão 4-20 mA)"
+      },
+      {
+        "numero": 42,
+        "funcao": "alimentacao",
+        "rotulo": "+12 Vdc para sensores (S4 a S6)",
+        "detalhe": "Saída de 12 Vdc, máx. 120 mA, para os transdutores de pressão"
+      },
+      {
+        "numero": 43,
+        "funcao": "comum",
+        "rotulo": "GND dos sensores S4 a S6"
+      },
+      {
+        "numero": 44,
+        "funcao": "sensor_s4",
+        "rotulo": "Sensor S4 (temperatura ou pressão 4-20 mA)"
+      },
+      {
+        "numero": 45,
+        "funcao": "sensor_s5",
+        "rotulo": "Sensor S5 (temperatura ou pressão 4-20 mA)"
+      },
+      {
+        "numero": 46,
+        "funcao": "sensor_s6",
+        "rotulo": "Sensor S6 (temperatura ou pressão 4-20 mA)"
+      },
+      {
+        "numero": 47,
+        "funcao": "alimentacao",
+        "rotulo": "Alimentação 24 Vac/dc",
+        "detalhe": "Terminal 47 da fonte"
+      },
+      {
+        "numero": 48,
+        "funcao": "alimentacao",
+        "rotulo": "Alimentação 24 Vac/dc",
+        "detalhe": "Terminal 48 da fonte"
+      }
+    ],
+    "reles": [
+      {
+        "funcao": "rele_d1",
+        "bornes": [
+          1,
+          2
+        ],
+        "correnteMax_A": 5,
+        "tensaoMax_V": 250,
+        "potenciaMax": "5(3) A em 250 Vac",
+        "contato": "NA"
+      },
+      {
+        "funcao": "rele_d2",
+        "bornes": [
+          3,
+          4
+        ],
+        "correnteMax_A": 1,
+        "tensaoMax_V": 240,
+        "potenciaMax": "SSR 1 A em 24 a 240 Vac",
+        "contato": "NA"
+      },
+      {
+        "funcao": "rele_d3",
+        "bornes": [
+          5,
+          6
+        ],
+        "correnteMax_A": 1,
+        "tensaoMax_V": 240,
+        "potenciaMax": "SSR 1 A em 24 a 240 Vac",
+        "contato": "NA"
+      },
+      {
+        "funcao": "rele_d4",
+        "bornes": [
+          7,
+          8
+        ],
+        "correnteMax_A": 1,
+        "tensaoMax_V": 240,
+        "potenciaMax": "SSR 1 A em 24 a 240 Vac",
+        "contato": "NA"
+      },
+      {
+        "funcao": "rele_d5",
+        "bornes": [
+          9,
+          10
+        ],
+        "correnteMax_A": 5,
+        "tensaoMax_V": 250,
+        "potenciaMax": "5(3) A em 250 Vac",
+        "contato": "NA"
+      },
+      {
+        "funcao": "rele_d6",
+        "bornes": [
+          11,
+          12
+        ],
+        "correnteMax_A": 5,
+        "tensaoMax_V": 250,
+        "potenciaMax": "5(3) A em 250 Vac",
+        "contato": "NA"
+      }
+    ],
+    "avisos": [
+      "Confira os números dos bornes no desenho do manual e na etiqueta do aparelho antes de ligar.",
+      "Saídas O1, O5 e O6 são relés NA de 5(3) A / 250 Vac. Saídas O2, O3 e O4 são SSR (estado sólido) de 1 A / 24 a 240 Vac: só cargas em corrente alternada, carga mínima de 10 mA e fuga de até 1,5 mA (220 Vac). Para compressor e ventilador use contatora comandada pela saída, nunca a carga direto.",
+      "Os sensores S1 a S6 podem ser temperatura (2 fios) ou pressão 4-20 mA, que usa os 12 Vdc dos bornes 37 ou 42 (máx. 120 mA). Os bornes C e GND são ligados internamente, exceto na RS-485-2, que é isolada.",
+      "Bornes de sinal (tipo 2, 3,5 mm): chave Philips nº 0 ou fenda de 2,4 mm, torque máximo de 2,0 Nm. Bornes tipo 1 (5,0 mm): Philips nº 1 ou fenda de 3,0 mm, torque máximo de 5,0 Nm.",
+      "Instale o controlador longe de motores, contatoras e relés (interferência). Desligue a alimentação antes de mexer na ligação."
+    ]
+  }
+}

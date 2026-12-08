@@ -3,7 +3,7 @@
 export type Categoria = 'temperatura' | 'degelo' | 'ventilador' | 'compressor' | 'alarme' | 'calibracao' | 'sistema' | 'umidade' | 'valvula' | 'pressao';
 export type UnidadeParametro = '°C' | 'min' | 's' | 'h' | 'h.min' | 'PSI' | '%' | 'passos/s' | '×10 h' | 'Hz×10' | '%UR' | 'V' | '×10 V' | 'código';
 export type FuncaoBorne =
-  | 'alimentacao' | 'sensor_s1' | 'sensor_s2' | 'sensor_s3' | 'sensor_p1' | 'valvula' | 'rele_compressor' | 'rele_degelo' | 'rele_ventilador' | 'rele_alarme' | 'rele_aux' | 'rele_aux3' | 'rele_aux4' | 'rele_luz' | 'rele_termostato' | 'rele_umidade' | 'rele_bomba' | 'rele_d1' | 'rele_d2' | 'rele_d3' | 'rele_d4' | 'rele_d5' | 'saida_analogica' | 'entrada' | 'serial' | 'comum';
+  | 'alimentacao' | 'sensor_s1' | 'sensor_s2' | 'sensor_s3' | 'sensor_s4' | 'sensor_s5' | 'sensor_s6' | 'sensor_p1' | 'valvula' | 'rele_compressor' | 'rele_degelo' | 'rele_ventilador' | 'rele_alarme' | 'rele_aux' | 'rele_aux3' | 'rele_aux4' | 'rele_luz' | 'rele_termostato' | 'rele_umidade' | 'rele_bomba' | 'rele_d1' | 'rele_d2' | 'rele_d3' | 'rele_d4' | 'rele_d5' | 'rele_d6' | 'saida_analogica' | 'entrada' | 'serial' | 'comum';
 export type FuncaoRele = Extract<FuncaoBorne, `rele_${string}`>;
 
 export interface OpcaoParametro { valor: number; visor?: string; rotulo: string }
@@ -66,6 +66,9 @@ export const FUNCOES_BORNE: Record<FuncaoBorne, string> = {
   sensor_s1: 'Sensor S1',
   sensor_s2: 'Sensor S2',
   sensor_s3: 'Sensor S3',
+  sensor_s4: 'Sensor S4',
+  sensor_s5: 'Sensor S5',
+  sensor_s6: 'Sensor S6',
   sensor_p1: 'Transdutor de pressão P1',
   valvula: 'Válvula de expansão (VEE)',
   rele_compressor: 'Relé compressor',
@@ -84,6 +87,7 @@ export const FUNCOES_BORNE: Record<FuncaoBorne, string> = {
   rele_d3: 'Saída digital 3 (DIGOUT3)',
   rele_d4: 'Saída digital 4 (DIGOUT4)',
   rele_d5: 'Saída digital 5 (DIGOUT5)',
+  rele_d6: 'Saída digital 6 (O6)',
   saida_analogica: 'Saída analógica 0-10 V (ANOUT)',
   entrada: 'Entrada digital',
   serial: 'Comunicação serial',
