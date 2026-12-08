@@ -16,7 +16,7 @@ export interface Novidade {
 export const NOVIDADES: readonly Novidade[] = [
   {
     id: '2026-12-08 15:30',
-    versao: '0.1.95',
+    versao: '0.1.96',
     titulo: 'Catálogo de controladores Full Gauge completo, com desenhos',
     itens: [
       'Entraram os modelos do catálogo Full Gauge: MT-516E, MT-530E Super, MT-543E Plus, RT-607E Plus, TIC-17RGTi, Microsol II E Plus, D-Core, VX-1025E Plus, PCT-410E Plus e RCK-862 Plus, cada um com parâmetros e ligação lidos do manual oficial. O TC-900E Log agora também vem do manual dele, com as funções e a ligação do próprio modelo.',
