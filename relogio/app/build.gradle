@@ -15,7 +15,7 @@ android {
         minSdk = 30
         targetSdk = 36
         versionCode = Integer.parseInt(System.getenv('VERSAO_CODIGO') ?: '1')
-        versionName = System.getenv('VERSAO_NOME') ?: 'relogio-0.1'
+        versionName = System.getenv('VERSAO_NOME') ?: '0.1'
     }
 
     signingConfigs {

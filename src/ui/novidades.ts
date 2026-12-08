@@ -15,6 +15,17 @@ export interface Novidade {
 
 export const NOVIDADES: readonly Novidade[] = [
   {
+    id: '2026-12-08 00:00',
+    versao: '0.1.82',
+    titulo: 'Leituras no relógio (Galaxy Watch)',
+    itens: [
+      'Nova tela Aparelhos › Relógio: mostra o relógio pareado, se as leituras estão indo para ele e a versão do app do relógio.',
+      'Com o manifold ou o vacuômetro ligados, o celular manda ao relógio a cada segundo as pressões, as pinças, a saturação, o SA, o SR e o vácuo.',
+      'Botão "Atualizar relógio": o celular baixa a versão nova do app do relógio e manda pelo Bluetooth; no relógio é só tocar em Atualizar.',
+      'Precisa do APK novo do celular (a ligação com o relógio é uma parte nativa).',
+    ],
+  },
+  {
     id: '2026-12-07 20:00',
     versao: '0.1.71',
     titulo: 'Dicas de uso em cada tela',

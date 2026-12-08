@@ -7,6 +7,8 @@ on:
     branches: [main, claude/project-thread-etb1q4]
     paths:
       - 'relogio/**'
+      - 'android/**'
+      - 'src/relogio/**'
       - '.github/workflows/relogio.yml'
   workflow_dispatch:
 
@@ -32,7 +34,7 @@ jobs:
         working-directory: relogio
         env:
           VERSAO_CODIGO: ${{ github.run_number }}
-          VERSAO_NOME: relogio-0.1.${{ github.run_number }}
+          VERSAO_NOME: 0.1.${{ github.run_number }}
           # Mesma chave do app do celular (obrigatório para a Data Layer e para a atualização).
           ANDROID_CHAVE_ARQUIVO: ${{ github.workspace }}/android/app/chave-app.keystore
           ANDROID_CHAVE_APELIDO: refrigeracao
@@ -70,3 +72,29 @@ jobs:
           msg=$(grep -E '^e: |Error:|error:|What went wrong|Could not|FAILED' "$RUNNER_TEMP/montagem.log" | head -n 50 | sed 's/%/%25/g' | sed ':a;N;$!ba;s/\n/%0A/g')
           [ -z "$msg" ] && msg=$(grep -v '^\s*$' "$RUNNER_TEMP/montagem.log" | tail -n 60 | sed 's/%/%25/g' | sed ':a;N;$!ba;s/\n/%0A/g')
           echo "::error title=Falha na montagem do relógio::${msg}"
+
+  # Nos ramos de trabalho: confere se a parte nativa do celular (ponte com o relógio) compila.
+  # Não publica nada; o APK do celular de verdade continua saindo do apk.yml na main.
+  celular:
+    if: github.ref_name != 'main'
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v5
+      - uses: actions/setup-node@v5
+        with:
+          node-version: 22
+          cache: npm
+      - uses: actions/setup-java@v5
+        with:
+          distribution: temurin
+          java-version: 21
+      - name: Compila o app do celular
+        run: |
+          set -o pipefail
+          { npm ci && npm test && npm run android && cd android && chmod +x gradlew && ./gradlew assembleDebug --no-daemon; } 2>&1 | tee -a "$RUNNER_TEMP/celular.log"
+      - name: Resumo do erro
+        if: failure()
+        run: |
+          touch "$RUNNER_TEMP/celular.log"
+          msg=$(grep -E 'error:|Error:|What went wrong|FAILED|FAIL ' "$RUNNER_TEMP/celular.log" | head -n 50 | sed 's/%/%25/g' | sed ':a;N;$!ba;s/\n/%0A/g')
+          echo "::error title=Falha no app do celular::${msg}"

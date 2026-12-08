@@ -49,3 +49,10 @@ adb shell appops set app.refrigeracao.campo REQUEST_INSTALL_PACKAGES allow
 
 Feita só pelo app do celular (ADB por Wi-Fi, pareado uma vez com o código do relógio).
 Não depende de nada no relógio e serve também para a primeira instalação.
+
+## Onde fica no app do celular
+
+- Ponte nativa: `android/app/src/main/java/app/refrigeracao/campo/RelogioPlugin.java` (plugin "Relogio").
+- Pacote de leituras: `src/relogio/pacote.ts`; envio a cada segundo: `src/relogio/ponte.ts`.
+- Versões publicadas (GitHub Releases `relogio-N`): `src/relogio/versoes.ts`.
+- Tela: Aparelhos › Relógio (`src/ui/RelogioTela.tsx`).
