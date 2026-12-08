@@ -1,0 +1,25 @@
+<?xml version="1.0" encoding="utf-8"?>
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:width="108dp"
+    android:height="108dp"
+    android:viewportWidth="108"
+    android:viewportHeight="108">
+    <!-- arco da baixa (esquerda) -->
+    <path
+        android:pathData="M54,28 A26,26 0 0,0 54,80"
+        android:strokeWidth="4"
+        android:strokeColor="#00D0FC"
+        android:strokeLineCap="round" />
+    <!-- arco da alta (direita) -->
+    <path
+        android:pathData="M54,28 A26,26 0 0,1 54,80"
+        android:strokeWidth="4"
+        android:strokeColor="#FF7062"
+        android:strokeLineCap="round" />
+    <!-- floco simples -->
+    <path
+        android:pathData="M54,40 L54,68 M42,47 L66,61 M42,61 L66,47"
+        android:strokeWidth="3"
+        android:strokeColor="#ECF3F5"
+        android:strokeLineCap="round" />
+</vector>

@@ -39,6 +39,8 @@ import { AjudaVet } from './mais/AjudaVet';
 import { Vinhos } from './mais/Vinhos';
 import { EscolhaBarra, itensDaBarra } from './mais/EscolhaBarra';
 import { CapturaBluetooth } from './mais/CapturaBluetooth';
+import { RelogioTela } from './RelogioTela';
+import { iniciarPonteRelogio } from '../relogio/ponte';
 import { PainelManifold } from './PainelManifold';
 import { VacuometroTesto } from './VacuometroTesto';
 import { BarraInstrumentos, LuzesTopo } from './BarraInstrumentos';
@@ -119,6 +121,13 @@ export function App() {
     arExterno: prefs.arExternoAutomatico,
     aoAchar: (m) => set({ altitude: String(m) }),
   });
+
+  // Leituras ao vivo para o app do relógio (Galaxy Watch), quando o APK tem a ponte.
+  const cfgRelogio = useRef(cfg);
+  cfgRelogio.current = cfg;
+  useEffect(() => {
+    iniciarPonteRelogio(() => ({ fluido: cfgRelogio.current.fluido, altitude: lerNumero(cfgRelogio.current.altitude) ?? 0 }));
+  }, []);
 
   // Resultado e telas de Ajustes entram no histórico para o botão Voltar do celular fechar só elas.
   useEffect(() => {
@@ -432,6 +441,7 @@ export function App() {
         {aba === 'aparelhos' && (fichaAparelhos === 'vivo' || fichaAparelhos === 'vacuometro') && <BarraInstrumentos />}
         {aba === 'aparelhos' && fichaAparelhos === 'vivo' && <PainelManifold cfg={cfg} comConectar />}
         {aba === 'aparelhos' && fichaAparelhos === 'vacuometro' && <VacuometroTesto />}
+        {aba === 'aparelhos' && fichaAparelhos === 'relogio' && <RelogioTela />}
         {aba === 'aparelhos' && fichaAparelhos === 'foto' && <FotoIa />}
         {aba === 'aparelhos' && fichaAparelhos === 'bluetooth' && <CapturaBluetooth />}
 
