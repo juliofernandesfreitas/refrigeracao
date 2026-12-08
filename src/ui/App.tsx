@@ -46,6 +46,8 @@ import { RelogioTela } from './RelogioTela';
 import { iniciarPonteRelogio } from '../relogio/ponte';
 import { PainelManifold } from './PainelManifold';
 import { VacuometroTesto } from './VacuometroTesto';
+import { Gravacoes } from './Gravacoes';
+import { iniciarGravacaoAutomatica } from './gravacoes';
 import { BarraInstrumentos, LuzesTopo } from './BarraInstrumentos';
 import { SimuladorExploradorAdiado } from './simulador/adiado';
 import { useCabecalho } from './cabecalho';
@@ -124,6 +126,9 @@ export function App() {
     arExterno: prefs.arExternoAutomatico,
     aoAchar: (m) => set({ altitude: String(m) }),
   });
+
+  // Grava sozinho as leituras do manifold e do vacuômetro enquanto estiverem conectados (de qualquer tela).
+  useEffect(() => { iniciarGravacaoAutomatica(); }, []);
 
   // Leituras ao vivo para o app do relógio (Galaxy Watch), quando o APK tem a ponte.
   const cfgRelogio = useRef(cfg);
@@ -447,6 +452,7 @@ export function App() {
         {aba === 'aparelhos' && (fichaAparelhos === 'vivo' || fichaAparelhos === 'vacuometro') && <BarraInstrumentos />}
         {aba === 'aparelhos' && fichaAparelhos === 'vivo' && <PainelManifold cfg={cfg} comConectar />}
         {aba === 'aparelhos' && fichaAparelhos === 'vacuometro' && <VacuometroTesto />}
+        {aba === 'aparelhos' && fichaAparelhos === 'gravacoes' && <Gravacoes unidade={cfg.unidade} />}
         {aba === 'aparelhos' && fichaAparelhos === 'relogio' && <RelogioTela />}
         {aba === 'aparelhos' && fichaAparelhos === 'foto' && <FotoIa />}
         {aba === 'aparelhos' && fichaAparelhos === 'bluetooth' && <CapturaBluetooth />}

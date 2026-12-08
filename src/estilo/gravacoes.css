@@ -1,0 +1,33 @@
+/* ---------- Gravações dos instrumentos (Aparelhos › Gravações) ---------- */
+.grav-chave { display: flex; align-items: flex-start; gap: var(--e3); font-size: var(--fs-rotulo); }
+.grav-chave input { flex: none; width: 22px; height: 22px; margin-top: 2px; }
+.grav-chave span { display: flex; flex-direction: column; gap: 4px; }
+.grav-chave small { color: var(--cor-tinta-suave); font-size: var(--fs-legenda); line-height: 1.4; }
+.grav-atual .cartao-titulo { display: flex; align-items: center; gap: 8px; }
+.grav-ponto {
+  display: inline-block; flex: none; width: 10px; height: 10px; border-radius: 50%; background: var(--cor-critico);
+  animation: grav-pisca 1.6s ease-in-out infinite;
+}
+@keyframes grav-pisca { 50% { opacity: 0.35; } }
+@media (prefers-reduced-motion: reduce) { .grav-ponto { animation: none; } }
+.grav-aviso {
+  display: flex; align-items: center; gap: 8px; margin: var(--e2) 0 0; font-size: var(--fs-legenda);
+  font-weight: var(--fw-forte); color: var(--cor-tinta-suave); font-variant-numeric: tabular-nums;
+}
+.grav-grafico { margin: var(--e3) 0 0; }
+.grav-grafico svg { display: block; width: 100%; height: auto; }
+.grav-grafico figcaption { margin-top: 4px; font-size: var(--fs-legenda); color: var(--cor-tinta-suave); }
+.grav-linha { fill: none; stroke-width: 2; stroke-linejoin: round; stroke-linecap: round; }
+.grav-linha-alta { stroke: var(--cor-alta); }
+.grav-linha-baixa { stroke: var(--cor-baixa); }
+.grav-linha-vacuo { stroke: var(--cor-ok); }
+.grav-texto { font-size: 10px; fill: var(--cor-tinta-suave); font-variant-numeric: tabular-nums; }
+.grav-legenda { font-weight: var(--fw-forte); }
+.grav-legenda-alta { color: var(--cor-alta); }
+.grav-legenda-baixa { color: var(--cor-baixa); }
+.grav-tabela { width: 100%; margin: var(--e3) 0; border-collapse: collapse; font-size: var(--fs-legenda); font-variant-numeric: tabular-nums; }
+.grav-tabela :is(th, td) { padding: 6px 4px; text-align: right; border-bottom: 1px solid var(--cor-divisoria); }
+.grav-tabela thead th { color: var(--cor-tinta-suave); font-weight: var(--fw-forte); }
+.grav-tabela tbody th { text-align: left; font-weight: var(--fw-forte); white-space: nowrap; }
+.grav-tabela small { color: var(--cor-tinta-suave); font-weight: normal; }
+.instr .grav-aviso { flex-basis: 100%; margin-top: 0; }

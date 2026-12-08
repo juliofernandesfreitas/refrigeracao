@@ -8,6 +8,7 @@ import type { EstadoAoVivo } from '../bluetooth/manifoldAoVivo';
 import { conectarManifold, conectarManifoldAoAbrir, useManifoldAoVivo } from './ManifoldBluetooth';
 import { conectarVacuometro, conectarVacuometroAoAbrir, useVacuometro } from './VacuometroTesto';
 import { Icone } from './comp/Icone';
+import { AvisoGravando } from './Gravacoes';
 
 type Luz = 'verde' | 'amarela' | 'vermelha' | 'cinza';
 
@@ -60,6 +61,7 @@ export function BarraInstrumentos({ aoAbrir = true }: Props) {
           <Icone nome="bluetooth" />{ocupado ? 'Conectando…' : 'Conectar instrumentos'}
         </button>
       )}
+      <AvisoGravando />
     </div>
   );
 }

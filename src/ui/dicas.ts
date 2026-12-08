@@ -10,7 +10,7 @@ import type { NomeIcone } from './comp/Icone';
 export type TelaDica =
   | 'diag.leituras' | 'diag.resultado' | 'diag.estatica' | 'diag.equalizar'
   | 'consulta.pt' | 'consulta.linha' | 'consulta.vet' | 'consulta.faixas' | 'consulta.vinhos' | 'consulta.simulador' | 'consulta.compressores' | 'consulta.controladores' | 'consulta.carga'
-  | 'aparelhos.vivo' | 'aparelhos.vacuometro' | 'aparelhos.relogio' | 'aparelhos.foto' | 'aparelhos.bluetooth'
+  | 'aparelhos.vivo' | 'aparelhos.vacuometro' | 'aparelhos.gravacoes' | 'aparelhos.relogio' | 'aparelhos.foto' | 'aparelhos.bluetooth'
   | 'servico.agenda' | 'servico.atendimentos' | 'servico.equipamentos' | 'servico.ficha';
 
 export interface Dica {
@@ -59,6 +59,8 @@ export const DICAS: readonly Dica[] = [
     texto: 'Ligue o manifold digital e toque em Conectar. O app mostra pressões, saturação, SA e SR a cada segundo, sem digitar.' },
   { id: 'aparelhos-vacuometro-tempo', tela: 'aparelhos.vacuometro', icone: 'estatica', titulo: 'Acompanhe o vácuo',
     texto: 'Veja a pressão de vácuo e a temperatura de evaporação da água. Feche a válvula e confira se o vácuo se mantém antes de liberar o gás.' },
+  { id: 'aparelhos-gravacoes-sozinho', tela: 'aparelhos.gravacoes', icone: 'historico', titulo: 'Gravação automática',
+    texto: 'Conectou o manifold ou o vacuômetro, o app já grava. Ao desconectar, a gravação fica aqui com o gráfico, para abrir, anotar o local e enviar.' },
   { id: 'aparelhos-relogio-pulso', tela: 'aparelhos.relogio', icone: 'bluetooth', titulo: 'Leituras no pulso',
     texto: 'Com o app aberto no Galaxy Watch, as pressões, o SA, o SR e o vácuo aparecem no relógio sozinhos. Atualize o relógio por aqui.' },
   { id: 'aparelhos-foto-visor', tela: 'aparelhos.foto', icone: 'camera', titulo: 'Foto do manifold',
@@ -87,6 +89,7 @@ export const ABAS_DICAS: { id: string; nome: string; telas: { tela: TelaDica; no
     { tela: 'consulta.controladores', nome: 'Controladores' }, { tela: 'consulta.carga', nome: 'Carga térmica' } ] },
   { id: 'aparelhos', nome: 'Aparelhos', telas: [
     { tela: 'aparelhos.vivo', nome: 'Ao vivo' }, { tela: 'aparelhos.vacuometro', nome: 'Vacuômetro' },
+    { tela: 'aparelhos.gravacoes', nome: 'Gravações' },
     { tela: 'aparelhos.relogio', nome: 'Relógio' }, { tela: 'aparelhos.foto', nome: 'Foto (IA)' }, { tela: 'aparelhos.bluetooth', nome: 'Captura Bluetooth' } ] },
   { id: 'servico', nome: 'Serviço', telas: [
     { tela: 'servico.agenda', nome: 'Agenda' }, { tela: 'servico.atendimentos', nome: 'Atendimentos' },
