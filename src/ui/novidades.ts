@@ -15,6 +15,14 @@ export interface Novidade {
 
 export const NOVIDADES: readonly Novidade[] = [
   {
+    id: '2026-12-08 19:45',
+    versao: '0.1.102',
+    titulo: 'Correção: orifício da VET voltava para 02',
+    itens: [
+      'O orifício e a equalização escolhidos no simulador do Diagnóstico não ficavam guardados: ao trocar de tela e voltar, voltava para 02. Agora ficam.',
+    ],
+  },
+  {
     id: '2026-12-08 19:30',
     versao: '0.1.101',
     titulo: 'Orifício da VET no simulador do Diagnóstico',

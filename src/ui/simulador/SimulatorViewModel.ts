@@ -252,8 +252,11 @@ function lerGuardado(): string | null {
 /** Hook do simulador: estado + despachar, guardado no celular. */
 export function useSimulatorViewModel(): [EstadoSimulador, (a: AcaoSimulador) => void] {
   const [s, despachar] = useReducer(reduzirSimulador, null, () => restaurarSimulador(lerGuardado()));
+  // Grava sempre que muda algo que vai para o armazenamento (o texto inteiro é a dependência:
+  // um campo novo em guardarSimulador entra sozinho, sem lista de campos para esquecer).
+  const texto = guardarSimulador(s);
   useEffect(() => {
-    try { localStorage.setItem(CHAVE_SIMULADOR, guardarSimulador(s)); } catch { /* sem armazenamento: segue sem salvar */ }
-  }, [s.presetId, s.compressor, s.expansao, s.fluido, s.cenario, s.explicarCliente, s.orificioVet, s.equalizacaoVet]);
+    try { localStorage.setItem(CHAVE_SIMULADOR, texto); } catch { /* sem armazenamento: segue sem salvar */ }
+  }, [texto]);
   return [s, despachar];
 }
