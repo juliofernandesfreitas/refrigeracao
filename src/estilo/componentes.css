@@ -27,15 +27,22 @@
 }
 .contexto-linha:active { background: var(--cor-painel-borda); }
 .contexto-linha-texto { flex: 1; min-width: 0; font-weight: var(--fw-display); overflow-wrap: anywhere; }
-/* Fichas no topo de cada aba: todas visíveis, a ativa em destaque. */
-.sub-abas { display: grid; grid-template-columns: repeat(var(--colunas, 2), minmax(0, 1fr)); gap: var(--e2); }
+/* Fichas no topo de cada aba: todas visíveis, a ativa em destaque.
+   Cada ficha tem pelo menos a largura do próprio nome (em negrito, para não pular ao ser escolhida);
+   quando não cabem --colunas numa linha (fonte grande, nome comprido), a ficha desce e as da linha se esticam. */
+.sub-abas { display: flex; flex-wrap: wrap; gap: var(--e2); }
 .sub-aba {
-  min-height: 44px; border: 0; border-radius: var(--raio-campo); padding: 0 8px;
+  flex: 1 1 calc((100% - (var(--colunas, 2) - 1) * var(--e2)) / var(--colunas, 2));
+  min-width: max-content; min-height: 44px; border: 0; border-radius: var(--raio-campo); padding: 0 6px;
+  display: inline-flex; flex-direction: column; align-items: center; justify-content: center; white-space: nowrap;
   background: var(--cor-painel-chip); color: var(--cor-painel-texto);
   font: inherit; font-size: var(--fs-rotulo); font-weight: var(--fw-medio);
 }
+/* Reserva a largura do nome em negrito sem aparecer. */
+.sub-aba::after { content: attr(data-nome); font-weight: var(--fw-display); height: 0; overflow: hidden; visibility: hidden; }
+.sub-aba-texto { display: inline-flex; align-items: center; }
 .sub-aba.ativa { background: var(--cor-painel-texto); color: var(--cor-painel); font-weight: var(--fw-display); }
-.sub-aba.larga { grid-column: 1 / -1; }
+.sub-aba.larga { flex-basis: 100%; }
 .sub-aba-conta { margin-left: 6px; padding: 1px 7px; border-radius: 999px; font-size: 12px; background: rgba(127, 127, 127, 0.32); }
 /* Luzes dos instrumentos no topo de Aparelhos. */
 .luzes-topo { display: inline-flex; align-items: center; gap: var(--e3); font-size: 12px; color: var(--cor-painel-suave); }
