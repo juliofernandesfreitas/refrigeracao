@@ -1,0 +1,344 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://bcct.invalid/esquemas/comum.schema.json",
+  "title": "BCCT · definições comuns",
+  "description": "Etapa J do BCCT-12 (§16). IDs (§4.2), natureza (BCCT-06 §3.6), revisão (BCCT-06 §3.7), estados e autorização (BCCT-12 §4.6; BCCT-06 §3.8), relações (§4.3) e o cabeçalho comum das entradas de conhecimento (§5.2). O domínio .invalid é reservado (RFC 2606): o $id é só um identificador, nunca um endereço.",
+  "$defs": {
+    "texto": { "type": "string", "minLength": 1 },
+    "textoReal": {
+      "description": "Texto que já é conteúdo: nem vazio, nem o marcador “a pesquisar”.",
+      "type": "string",
+      "minLength": 1,
+      "not": { "const": "a pesquisar" }
+    },
+    "aConfirmar": { "const": "a confirmar" },
+    "data": { "type": "string", "pattern": "^\\d{4}-(0[1-9]|1[0-2])-(0[1-9]|[12]\\d|3[01])$" },
+    "nomeCurto": {
+      "description": "Nome em minúsculas com hífens, para falhas, sintomas, motores e contextos que ainda não têm ID no registro.",
+      "type": "string",
+      "pattern": "^[a-z0-9]+(-[a-z0-9]+)*$"
+    },
+    "caminho": {
+      "description": "Caminho relativo dentro do repositório.",
+      "type": "string",
+      "pattern": "^[A-Za-z0-9_][A-Za-z0-9_./-]*$"
+    },
+    "sha256": { "type": "string", "pattern": "^[0-9a-f]{64}$" },
+
+    "idTX": {
+      "description": "Nó da taxonomia: disciplina com no mínimo dois dígitos; subníveis sem limite de número nem de profundidade (BCCT-12 §4.2, regra 5).",
+      "type": "string",
+      "pattern": "^TX-(\\d{2}|[1-9]\\d{2,})(\\.[1-9]\\d*)*$"
+    },
+    "idDisciplina": { "type": "string", "pattern": "^TX-(\\d{2}|[1-9]\\d{2,})$" },
+    "idCPT": { "type": "string", "pattern": "^CPT-(\\d{4}|[1-9]\\d{4,})$" },
+    "idEQ": { "type": "string", "pattern": "^EQ-(\\d{4}|[1-9]\\d{4,})$" },
+    "idMOD": { "type": "string", "pattern": "^MOD-(\\d{4}|[1-9]\\d{4,})$" },
+    "idPRP": { "type": "string", "pattern": "^PRP-(\\d{4}|[1-9]\\d{4,})$" },
+    "idGRZ": { "type": "string", "pattern": "^GRZ-(\\d{4}|[1-9]\\d{4,})$" },
+    "idCST": { "type": "string", "pattern": "^CST-(\\d{4}|[1-9]\\d{4,})$" },
+    "idRIN": { "type": "string", "pattern": "^RIN-(\\d{4}|[1-9]\\d{4,})$" },
+    "idCAU": { "type": "string", "pattern": "^CAU-(\\d{4}|[1-9]\\d{4,})$" },
+    "idCV": { "type": "string", "pattern": "^CV-(\\d{4}|[1-9]\\d{4,})$" },
+    "idEXP": { "type": "string", "pattern": "^EXP-(\\d{4}|[1-9]\\d{4,})$" },
+    "idFUN": { "type": "string", "pattern": "^FUN-(\\d{4}|[1-9]\\d{4,})$" },
+    "idOPO": { "type": "string", "pattern": "^OPO-(\\d{4}|[1-9]\\d{4,})$" },
+    "idEntrada": {
+      "description": "Tipos novos do BCCT-12 §4.1: no mínimo quatro dígitos; acima disso, sem zero à esquerda (EQ-9999, EQ-10000).",
+      "type": "string",
+      "pattern": "^(CPT|EQ|MOD|PRP|GRZ|CST|RIN|CAU|CV|EXP|FUN|OPO)-(\\d{4}|[1-9]\\d{4,})$"
+    },
+    "idItem": {
+      "description": "Item de aplicação (BCCT-04 §1.1): três dígitos no mínimo.",
+      "type": "string",
+      "pattern": "^(TER|FLU|MET|CIC|DIA|EQU|SIM|PSI|CTE|ADG|SEL|CMP|CTL|VAC|ELE|IA|NOR|CLI|CON|TUB|SEG)-(\\d{3}|[1-9]\\d{3,})$"
+    },
+    "idPendencia": {
+      "description": "Achado, lacuna ou pergunta de pesquisa (BCCT-04 §1, regra 6): dois dígitos no mínimo.",
+      "type": "string",
+      "pattern": "^(ACH|LAC|PQ)-(\\d{2}|[1-9]\\d{2,})$"
+    },
+    "idApoio": {
+      "type": "string",
+      "pattern": "^((ACH|LAC|PQ|VAL|FB)-(\\d{2}|[1-9]\\d{2,})|(F|PB)-(\\d{3}|[1-9]\\d{3,}))$"
+    },
+    "idFicha": { "type": "string", "pattern": "^F-(\\d{3}|[1-9]\\d{3,})$" },
+    "idPB": { "type": "string", "pattern": "^PB-(\\d{3}|[1-9]\\d{3,})$" },
+    "idQualquer": {
+      "anyOf": [{ "$ref": "#/$defs/idTX" }, { "$ref": "#/$defs/idEntrada" }, { "$ref": "#/$defs/idItem" }, { "$ref": "#/$defs/idApoio" }]
+    },
+    "formaDeId": {
+      "description": "Qualquer texto com cara de ID (prefixo reservado, hífen e algarismo), com a largura certa ou não. Usado para impedir chave de fonte com forma de ID.",
+      "type": "string",
+      "pattern": "^(TX|CPT|EQ|MOD|PRP|GRZ|CST|RIN|CAU|CV|EXP|FUN|OPO|TER|FLU|MET|CIC|DIA|EQU|SIM|PSI|CTE|ADG|SEL|CMP|CTL|VAC|ELE|IA|NOR|CLI|CON|TUB|SEG|ACH|LAC|PQ|VAL|F|PB|FB)-\\d"
+    },
+    "chaveFonte": {
+      "description": "Chave mnemônica de fonte (BCCT-12 §4.1 e §4.2, regra 6): GOSNEY-OLAMA-1975; na colisão, sufixo -B.",
+      "type": "string",
+      "pattern": "^[A-Z][A-Z0-9]*(-[A-Z0-9]+)*$",
+      "not": { "$ref": "#/$defs/formaDeId" }
+    },
+    "idOuNome": { "anyOf": [{ "$ref": "#/$defs/idQualquer" }, { "$ref": "#/$defs/nomeCurto" }] },
+    "refEvidencia": {
+      "anyOf": [{ "$ref": "#/$defs/chaveFonte" }, { "$ref": "#/$defs/idCV" }, { "$ref": "#/$defs/idEXP" }, { "$ref": "#/$defs/aConfirmar" }]
+    },
+
+    "natureza": {
+      "description": "As oito categorias do BCCT-06 §3.6, sem acento e com hífen.",
+      "enum": ["consolidado", "modelo-aproximado", "correlacao-empirica", "heuristica-de-campo", "hipotese", "controverso", "pesquisa-emergente", "nao-validado"]
+    },
+    "revisao": { "enum": ["R0", "R1", "R2", "R3"] },
+    "situacaoEntrada": {
+      "description": "Etapas de trabalho do BCCT-05 §5, no feminino (entrada). Não substituem os eixos de estado.",
+      "enum": ["Proposta", "Em pesquisa", "Analisada", "Aprovada", "Aplicada", "Validada", "Revisada", "Retirada"]
+    },
+    "forca": {
+      "description": "Ordinal; nunca uma probabilidade (BCCT-12 §4.5).",
+      "enum": ["forte", "moderada", "fraca", "contestada"]
+    },
+    "independencia": {
+      "description": "Graus de independência do BCCT-12 §7.9.",
+      "enum": ["implementacao", "dados", "modelo", "experimento", "campo", "revisor"]
+    },
+    "classe": { "description": "Classe de uso para a autorização (BCCT-12 §4.6).", "enum": ["S", "C", "I"] },
+    "condicoes": {
+      "description": "Onde a relação ou a regra vale. Chaves usuais: expansao, fluido, carga, regime, equipamento.",
+      "type": "object",
+      "propertyNames": { "pattern": "^[a-z][a-z0-9_]*$" },
+      "additionalProperties": {
+        "anyOf": [{ "$ref": "#/$defs/texto" }, { "type": "array", "minItems": 1, "items": { "$ref": "#/$defs/texto" } }]
+      }
+    },
+
+    "refFonte": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["ref", "local"],
+      "properties": {
+        "ref": { "$ref": "#/$defs/chaveFonte" },
+        "local": { "description": "Capítulo, tabela, equação e página; “a confirmar” enquanto não conferido.", "$ref": "#/$defs/texto" },
+        "nota": { "$ref": "#/$defs/texto" }
+      }
+    },
+    "tipoDeRelacao": {
+      "description": "Relações que o autor escreve, na entrada de origem (BCCT-12 §4.3). As inversas e as geradas (implementado_em, testado_por) são do compilador. Lista fechada: relação nova exige mudar este esquema, o relacoes.json e o BCCT-12.",
+      "enum": [
+        "e_um",
+        "parte_de",
+        "depende_de",
+        "deriva_de",
+        "caso_particular_de",
+        "aproxima",
+        "alternativa_a",
+        "substitui",
+        "contradiz",
+        "confirma",
+        "usa_grandeza",
+        "valida",
+        "verifica",
+        "usado_por",
+        "cita",
+        "mede",
+        "causa",
+        "indica"
+      ]
+    },
+    "relacao": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["tipo", "alvo"],
+      "properties": {
+        "tipo": { "$ref": "#/$defs/tipoDeRelacao" },
+        "alvo": { "anyOf": [{ "$ref": "#/$defs/idQualquer" }, { "$ref": "#/$defs/chaveFonte" }] },
+        "dominio": { "$ref": "#/$defs/texto" },
+        "nota": { "$ref": "#/$defs/texto" }
+      }
+    },
+    "historico": {
+      "type": "array",
+      "minItems": 1,
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": ["versao", "data", "por"],
+        "anyOf": [{ "required": ["nota"] }, { "required": ["decisao"] }],
+        "properties": {
+          "versao": { "type": "integer", "minimum": 1 },
+          "data": { "$ref": "#/$defs/data" },
+          "por": { "$ref": "#/$defs/texto" },
+          "nota": { "$ref": "#/$defs/texto" },
+          "decisao": { "$ref": "#/$defs/texto" }
+        }
+      }
+    },
+    "decisaoDoJulio": {
+      "description": "Só o Júlio autoriza (regra de ouro). limites_de_aplicacao é obrigatório para heurística com VC0 (P-07).",
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["data", "por"],
+      "properties": {
+        "data": { "$ref": "#/$defs/data" },
+        "por": { "const": "Júlio" },
+        "ficha": { "$ref": "#/$defs/idFicha" },
+        "limites_de_aplicacao": { "$ref": "#/$defs/texto" },
+        "motivo": { "$ref": "#/$defs/texto" },
+        "nota": { "$ref": "#/$defs/texto" }
+      }
+    },
+    "estado": {
+      "description": "Eixos escritos à mão (BCCT-12 §4.6). execucao (X) e uso (U) são gerados pelo compilador e não entram no arquivo.",
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["conteudo", "validacao", "autorizacao"],
+      "properties": {
+        "conteudo": { "enum": ["E0", "E1", "E2", "E3"] },
+        "validacao": { "enum": ["VC0", "VC1", "VC2", "VC3"] },
+        "autorizacao": { "enum": ["A0", "A1", "AL"] },
+        "classe": { "$ref": "#/$defs/classe" },
+        "decisao": { "$ref": "#/$defs/decisaoDoJulio" },
+        "pendencias": {
+          "description": "Só em AL: achados, lacunas e perguntas que apontam inconsistência conhecida. Com pendência, a entrada fica em VC0 (ajuste de 2026-12-09). Ausente ou vazia: nenhuma pendência registrada, não “conferido”.",
+          "type": "array",
+          "uniqueItems": true,
+          "items": { "$ref": "#/$defs/idPendencia" }
+        }
+      },
+      "allOf": [
+        {
+          "if": { "required": ["autorizacao"], "properties": { "autorizacao": { "const": "A1" } } },
+          "then": { "required": ["classe", "decisao"] },
+          "else": { "properties": { "classe": false, "decisao": false } }
+        },
+        {
+          "if": { "required": ["autorizacao"], "properties": { "autorizacao": { "const": "AL" } } },
+          "then": {
+            "if": { "required": ["pendencias"], "properties": { "pendencias": { "minItems": 1 } } },
+            "then": { "properties": { "validacao": { "const": "VC0" } } }
+          },
+          "else": { "properties": { "pendencias": false } }
+        }
+      ]
+    },
+
+    "emA1": {
+      "required": ["estado"],
+      "properties": { "estado": { "required": ["autorizacao"], "properties": { "autorizacao": { "const": "A1" } } } }
+    },
+    "emClasse": {
+      "$comment": "Use com allOf e um const em estado.classe.",
+      "required": ["estado"],
+      "properties": { "estado": { "required": ["autorizacao", "classe"], "properties": { "autorizacao": { "const": "A1" } } } }
+    },
+    "emE2ouE3": {
+      "required": ["estado"],
+      "properties": { "estado": { "required": ["conteudo"], "properties": { "conteudo": { "enum": ["E2", "E3"] } } } }
+    },
+    "emE3": {
+      "required": ["estado"],
+      "properties": { "estado": { "required": ["conteudo"], "properties": { "conteudo": { "const": "E3" } } } }
+    },
+    "comValidacao": {
+      "properties": { "estado": { "properties": { "validacao": { "enum": ["VC1", "VC2", "VC3"] } } } }
+    },
+
+    "base": {
+      "description": "Campos de todo arquivo de entrada.",
+      "type": "object",
+      "required": ["id", "titulo", "versao", "historico"],
+      "properties": {
+        "id": { "type": "string" },
+        "titulo": { "$ref": "#/$defs/texto" },
+        "versao": { "type": "integer", "minimum": 1 },
+        "historico": { "$ref": "#/$defs/historico" },
+        "relacoes": { "type": "array", "items": { "$ref": "#/$defs/relacao" } },
+        "notas": { "$ref": "#/$defs/texto" }
+      }
+    },
+    "camposBase": {
+      "description": "Só os nomes dos campos de base, sem regra, para que nunca falhe. O esquema de tipo aplica esta lista (em allOf) ao lado do $ref para base: o Ajv descarta as anotações de um $ref que falhou, e sem ela um campo faltante do cabeçalho viraria também “propriedade não avaliada” nos outros campos. Igual a base.properties (teste em tests/bcct/esquemas.test.ts).",
+      "type": "object",
+      "properties": { "id": true, "titulo": true, "versao": true, "historico": true, "relacoes": true, "notas": true }
+    },
+    "camposConhecimento": {
+      "description": "Como camposBase, para o cabeçalho das entradas de conhecimento. Igual a cabecalhoConhecimento.properties.",
+      "type": "object",
+      "$ref": "#/$defs/camposBase",
+      "properties": {
+        "tipo": true,
+        "situacao": true,
+        "natureza": true,
+        "revisao": true,
+        "estado": true,
+        "no_principal": true,
+        "nos_secundarios": true,
+        "fontes": true,
+        "apelido_de": true
+      }
+    },
+    "cabecalhoConhecimento": {
+      "description": "Cabeçalho das entradas de conhecimento (CPT, EQ, MOD, PRP, GRZ, CST, RIN, CAU, CV, EXP): BCCT-12 §5.2 e as portas de autorização do §4.6.",
+      "type": "object",
+      "$ref": "#/$defs/base",
+      "required": ["situacao", "natureza", "revisao", "estado"],
+      "properties": {
+        "tipo": { "type": "string" },
+        "situacao": { "$ref": "#/$defs/situacaoEntrada" },
+        "natureza": { "$ref": "#/$defs/natureza" },
+        "revisao": { "$ref": "#/$defs/revisao" },
+        "estado": { "$ref": "#/$defs/estado" },
+        "no_principal": { "$ref": "#/$defs/idTX" },
+        "nos_secundarios": { "type": "array", "uniqueItems": true, "items": { "$ref": "#/$defs/idTX" } },
+        "fontes": { "type": "array", "items": { "$ref": "#/$defs/refFonte" } },
+        "apelido_de": { "description": "Entrada duplicada fundida (BCCT-12 §4.2, regra 8).", "$ref": "#/$defs/idEntrada" }
+      },
+      "allOf": [
+        {
+          "$comment": "Toda autorização A1 exige revisão R2 ou R3 (classes S, C e I).",
+          "if": { "$ref": "#/$defs/emA1" },
+          "then": { "properties": { "revisao": { "enum": ["R2", "R3"] } } }
+        },
+        {
+          "$comment": "Classe S: E3 e VC1, ou conhecimento consolidado (a norma é conferida pelo compilador).",
+          "if": { "$ref": "#/$defs/emClasse", "properties": { "estado": { "properties": { "classe": { "const": "S" } } } } },
+          "then": {
+            "properties": { "estado": { "properties": { "conteudo": { "const": "E3" } } } },
+            "anyOf": [{ "$ref": "#/$defs/comValidacao" }, { "properties": { "natureza": { "const": "consolidado" } } }]
+          }
+        },
+        {
+          "$comment": "Classe C: E3, ficha e VC1. Heurística com VC0 só com natureza explícita e limites de aplicação na decisão (P-07).",
+          "if": { "$ref": "#/$defs/emClasse", "properties": { "estado": { "properties": { "classe": { "const": "C" } } } } },
+          "then": {
+            "properties": { "estado": { "properties": { "conteudo": { "const": "E3" }, "decisao": { "required": ["ficha"] } } } },
+            "anyOf": [
+              { "$ref": "#/$defs/comValidacao" },
+              {
+                "properties": {
+                  "natureza": { "const": "heuristica-de-campo" },
+                  "estado": { "properties": { "decisao": { "required": ["limites_de_aplicacao"] } } }
+                }
+              }
+            ]
+          }
+        },
+        {
+          "$comment": "Conteúdo não conferido contra fonte, ou hipótese não testada, não tem validação científica.",
+          "if": { "required": ["natureza"], "properties": { "natureza": { "enum": ["nao-validado", "hipotese"] } } },
+          "then": { "properties": { "estado": { "properties": { "validacao": { "const": "VC0" } } } } }
+        },
+        {
+          "if": { "required": ["situacao"], "properties": { "situacao": { "const": "Aprovada" } } },
+          "then": { "properties": { "estado": { "properties": { "autorizacao": { "const": "A1" } } } } }
+        },
+        {
+          "if": { "required": ["situacao"], "properties": { "situacao": { "const": "Validada" } } },
+          "then": { "$ref": "#/$defs/comValidacao" }
+        },
+        {
+          "if": { "required": ["apelido_de"] },
+          "then": { "properties": { "situacao": { "const": "Retirada" } } }
+        }
+      ]
+    }
+  }
+}

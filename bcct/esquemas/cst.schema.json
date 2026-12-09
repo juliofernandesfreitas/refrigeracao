@@ -1,0 +1,26 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://bcct.invalid/esquemas/cst.schema.json",
+  "title": "BCCT · CST · constante",
+  "description": "Valor com fonte e incerteza (BCCT-12 §4.1). A incerteza é padrão (desvio-padrão), um número não negativo, ou “exata” quando a constante é definida.",
+  "type": "object",
+  "$ref": "comum.schema.json#/$defs/cabecalhoConhecimento",
+  "required": ["no_principal"],
+  "properties": {
+    "id": { "$ref": "comum.schema.json#/$defs/idCST" },
+    "tipo": { "const": "constante" },
+    "simbolo": { "$ref": "comum.schema.json#/$defs/texto" },
+    "valor": { "type": "number" },
+    "unidade": { "$ref": "comum.schema.json#/$defs/texto" },
+    "grandeza": { "$ref": "comum.schema.json#/$defs/idGRZ" },
+    "incerteza_padrao": { "anyOf": [{ "type": "number", "minimum": 0 }, { "const": "exata" }] }
+  },
+  "allOf": [
+    { "$ref": "comum.schema.json#/$defs/camposConhecimento" },
+    {
+      "if": { "$ref": "comum.schema.json#/$defs/emE2ouE3" },
+      "then": { "required": ["simbolo", "valor", "unidade", "incerteza_padrao"] }
+    }
+  ],
+  "unevaluatedProperties": false
+}

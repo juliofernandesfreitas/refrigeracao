@@ -1,0 +1,57 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://bcct.invalid/esquemas/eq.schema.json",
+  "title": "BCCT · EQ · equação",
+  "description": "Expressão com variáveis, unidades, dedução e domínio (BCCT-12 §4.1 e §5.3). A expressão em texto documenta, confere dimensões e é exibida; o cálculo no app é sempre uma função TypeScript ligada pelo marcador // BCCT: EQ-nnnn.",
+  "type": "object",
+  "$ref": "comum.schema.json#/$defs/cabecalhoConhecimento",
+  "required": ["no_principal"],
+  "properties": {
+    "id": { "$ref": "comum.schema.json#/$defs/idEQ" },
+    "tipo": { "const": "equacao" },
+    "formas": {
+      "type": "array",
+      "minItems": 1,
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": ["nome", "expressao"],
+        "properties": {
+          "nome": { "$ref": "comum.schema.json#/$defs/texto" },
+          "expressao": { "$ref": "comum.schema.json#/$defs/texto" },
+          "natureza": { "$ref": "comum.schema.json#/$defs/natureza" },
+          "hipoteses": { "type": "array", "items": { "$ref": "comum.schema.json#/$defs/texto" } },
+          "validade": { "$ref": "comum.schema.json#/$defs/texto" }
+        }
+      }
+    },
+    "variaveis": {
+      "type": "object",
+      "minProperties": 1,
+      "propertyNames": { "pattern": "^[A-Za-z][A-Za-z0-9_]*$" },
+      "additionalProperties": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": ["grandeza", "unidade"],
+        "properties": {
+          "grandeza": { "$ref": "comum.schema.json#/$defs/idGRZ" },
+          "unidade": { "$ref": "comum.schema.json#/$defs/texto" },
+          "descricao": { "$ref": "comum.schema.json#/$defs/texto" }
+        }
+      }
+    },
+    "validade": { "$ref": "comum.schema.json#/$defs/texto" },
+    "deducao": { "description": "Texto longo ao lado, em Markdown.", "type": "string", "pattern": "^deducoes/[A-Za-z0-9_.-]+\\.md$" },
+    "incerteza_de_modelo": { "$ref": "comum.schema.json#/$defs/texto" },
+    "casos": { "type": "array", "uniqueItems": true, "items": { "$ref": "comum.schema.json#/$defs/idCV" } }
+  },
+  "allOf": [
+    { "$ref": "comum.schema.json#/$defs/camposConhecimento" },
+    {
+      "$comment": "Formalizada (E3): formas, variáveis com grandeza e unidade, e domínio de validade.",
+      "if": { "$ref": "comum.schema.json#/$defs/emE3" },
+      "then": { "required": ["formas", "variaveis", "validade"] }
+    }
+  ],
+  "unevaluatedProperties": false
+}

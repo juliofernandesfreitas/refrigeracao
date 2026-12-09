@@ -1,0 +1,19 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://bcct.invalid/esquemas/fun.schema.json",
+  "title": "BCCT · FUN · funcionalidade do app",
+  "description": "Tela ou função que consome entradas (BCCT-12 §4.1). Não é conhecimento, por isso não tem natureza, revisão nem eixos de estado; o uso (U0/U1) das entradas é gerado a partir de usado_por. Funcionalidade que ainda não existe é oportunidade (OPO), não FUN.",
+  "type": "object",
+  "$ref": "comum.schema.json#/$defs/base",
+  "allOf": [{ "$ref": "comum.schema.json#/$defs/camposBase" }],
+  "required": ["situacao", "descricao"],
+  "properties": {
+    "id": { "$ref": "comum.schema.json#/$defs/idFUN" },
+    "tipo": { "const": "funcionalidade" },
+    "situacao": { "enum": ["Em uso", "Retirada"] },
+    "descricao": { "$ref": "comum.schema.json#/$defs/texto" },
+    "caminhos": { "description": "Arquivos do código da funcionalidade.", "type": "array", "items": { "$ref": "comum.schema.json#/$defs/caminho" } },
+    "itens": { "description": "Itens de aplicação que a funcionalidade usa (a ponte do BCCT-12 §4.1).", "type": "array", "uniqueItems": true, "items": { "$ref": "comum.schema.json#/$defs/idItem" } }
+  },
+  "unevaluatedProperties": false
+}

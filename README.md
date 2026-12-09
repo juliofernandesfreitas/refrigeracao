@@ -14,6 +14,10 @@ App de campo para diagnóstico de sistemas de refrigeração e ar-condicionado, 
 
 A base técnica é a especificação aprovada pelo Júlio, apoiada no material "Termodinâmica e Diagnóstico em Refrigeração".
 
+## Base científica
+
+O conhecimento técnico do app é organizado na **Base de Conhecimento Científico e Técnico (BCCT)**, em [`docs/bcct/`](docs/bcct/README.md): diretriz (versões 1 e 2, e a aprovação da segunda revisão), auditoria, taxonomia científica (58 disciplinas, sem limite), estados do conhecimento, planos de pesquisa (Programa A e Programa B), arquitetura e o relatório da segunda revisão. Nesta etapa, a BCCT está em revisão científica e arquitetural, com a Fase 1 de execução autorizada (registro científico, piloto, taxonomia e bancada de validação, uma etapa por vez): nenhuma funcionalidade nova e nenhuma mudança de cálculo. O registro legível por máquina fica em [`bcct/`](bcct/README.md). As fichas de teoria e as regras em uso estão em [`docs/teoria/`](docs/teoria/README.md). Orientação permanente para quem trabalha no repositório: [`CLAUDE.md`](CLAUDE.md).
+
 ## Como funciona por dentro
 
 - `tools/gerar_tabelas.py` gera `src/data/saturacao.json` com o CoolProp (pressão absoluta em kPa de −50 a 70 °C, bolha e orvalho). Rodar com `npm run tabelas` (precisa de `pip install CoolProp`).
