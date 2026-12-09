@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import {
-  CARENCIA_MS, Gravador, MAX_PONTOS, PASSO_INICIAL_S, guardarGravacao, lerListaGravacoes, psiPara, rarear, tabelaDaGravacao, textoDaGravacao,
+  CARENCIA_MS, Gravador, PASSO_INICIAL_S, datalogDaGravacao, fmtRelogio, guardarGravacao, lerListaGravacoes, psiPara, tabelaDaGravacao, textoDaGravacao,
   type Gravacao, type LeituraManifoldGravada, type LeituraVacuometroGravada, type SituacaoInstrumento,
 } from '../src/core/gravacao';
 
@@ -28,13 +28,14 @@ function lerPor(t: ReturnType<typeof montar>, s: number, qual: 'manifold' | 'vac
 }
 
 describe('gravação automática', () => {
-  it('começa na primeira leitura e anota um ponto a cada 5 s', () => {
+  it('começa na primeira leitura e anota uma leitura por segundo, sem pular nenhuma', () => {
     const t = montar();
     expect(t.g.atual()).toBeNull();
     lerPor(t, 30);
     const g = t.g.atual()!;
     expect(g).not.toBeNull();
-    expect(g.manifold.map((p) => p[0])).toEqual([0, 5, 10, 15, 20, 25]);
+    expect(PASSO_INICIAL_S).toBe(1);
+    expect(g.manifold.map((p) => p[0])).toEqual(Array.from({ length: 30 }, (_, i) => i));
     expect(g.manifold[0]).toEqual([0, 60, 250, 8, 40]);
     expect(g.fluido).toBe('R410A');
     expect(t.atual()).not.toBeNull();
@@ -46,7 +47,7 @@ describe('gravação automática', () => {
     t.g.manifold(parado);
     expect(t.g.atual()).toBeNull();
     expect(t.salvas).toHaveLength(1);
-    expect(t.salvas[0].fim).toBe(t.salvas[0].inicio + 25_000);
+    expect(t.salvas[0].fim).toBe(t.salvas[0].inicio + 29_000);
   });
 
   it('queda com reconexão sozinha continua na mesma gravação', () => {
@@ -86,8 +87,8 @@ describe('gravação automática', () => {
     lerPor(t, 10, 'vacuometro');
     t.g.vacuometro(parado);
     expect(t.salvas).toHaveLength(1);
-    expect(t.salvas[0].manifold.length).toBe(4);
-    expect(t.salvas[0].vacuometro.length).toBe(6);
+    expect(t.salvas[0].manifold.length).toBe(20);
+    expect(t.salvas[0].vacuometro.length).toBe(30);
     expect(t.salvas[0].vacuometro[0]).toEqual([0, 800, -20, 28]);
   });
 
@@ -134,13 +135,56 @@ describe('gravação automática', () => {
     expect(t.g.atual()!.id).not.toBe(t.salvas[0].id);
   });
 
-  it('gravação longa: rareia os pontos e dobra o passo', () => {
+  it('gravação longa: guarda todos os segundos, sem rarear', () => {
     const t = montar();
-    lerPor(t, (MAX_PONTOS + 1) * PASSO_INICIAL_S);
+    lerPor(t, 2 * 3600 + 1);
     const g = t.g.atual()!;
-    expect(g.passo).toBe(PASSO_INICIAL_S * 2);
-    expect(g.manifold.length).toBeLessThanOrEqual(MAX_PONTOS / 2 + 2);
-    expect(rarear([1, 2, 3, 4, 5, 6])).toEqual([1, 3, 5, 6]);
+    expect(g.passo).toBe(1);
+    expect(g.manifold).toHaveLength(2 * 3600 + 1);
+    expect(g.manifold.at(-1)![0]).toBe(2 * 3600);
+  });
+
+  it('temperatura da câmara anotada à mão entra no datalog, no segundo em que foi anotada', () => {
+    const t = montar();
+    expect(t.g.anotarCamara(3)).toBe(false);
+    lerPor(t, 12);
+    expect(t.g.anotarCamara(-2.46)).toBe(true);
+    lerPor(t, 8);
+    expect(t.g.anotarCamara(-3)).toBe(true);
+    const g = t.g.atual()!;
+    expect(g.camara).toEqual([[12, -2.5], [20, -3]]);
+    const linhas = datalogDaGravacao(g);
+    expect(linhas.find((l) => l.s === 12)!.camara).toBe(-2.5);
+    expect(linhas.filter((l) => l.camara !== null)).toHaveLength(2);
+    expect(lerListaGravacoes(JSON.stringify([g]))[0].camara).toEqual(g.camara);
+  });
+
+  it('o datalog junta manifold, vacuômetro e câmara, uma linha por segundo, do segundo 0 ao fim', () => {
+    const g: Gravacao = {
+      id: 'x', inicio: 0, fim: 5000, passo: 1, fluido: null, obs: '',
+      manifold: [[0, 60, 250, 8, 40], [1, 61, 251, 8.1, 40.1], [3, 62, 252, null, null]],
+      vacuometro: [[0.4, 900, -20, 28], [1.4, 880, -20.5, 28], [5, null, null, 28]],
+      avisos: [], camara: [[2, -1]],
+    };
+    const l = datalogDaGravacao(g);
+    expect(l.map((x) => x.s)).toEqual([0, 1, 2, 3, 5]);
+    expect(l[0]).toMatchObject({ baixa: 60, alta: 250, microns: 900, camara: null });
+    expect(l[1]).toMatchObject({ baixa: 61, microns: 880 });
+    expect(l[2]).toMatchObject({ baixa: null, camara: -1 });
+    expect(l[4]).toMatchObject({ baixa: null, microns: null, arVac: 28 });
+    const tab = tabelaDaGravacao(g, 'psig').split('\n');
+    expect(tab).toHaveLength(6);
+    expect(tab[0]).toBe('Tempo;Hora;Baixa (psig);Alta (psig);Pinça baixa (°C);Pinça alta (°C);Vácuo (µ);Evap. água (°C);Ar vacuômetro (°C);Câmara (°C)');
+    expect(tab[1].startsWith('00:00;')).toBe(true);
+    expect(tab[3]).toContain(';-1,0');
+    expect(fmtRelogio(75)).toBe('01:15');
+    expect(fmtRelogio(3725)).toBe('1:02:05');
+  });
+
+  it('uma gravação de 2 horas gera 7.200 linhas de datalog', () => {
+    const t = montar();
+    lerPor(t, 7200);
+    expect(datalogDaGravacao(t.g.atual()!)).toHaveLength(7200);
   });
 
   it('a gravação que estava aberta quando o app fechou continua se o instrumento voltar a tempo', () => {
@@ -152,20 +196,24 @@ describe('gravação automática', () => {
     b.g.manifold(parado);
     expect(b.salvas).toHaveLength(1);
     expect(b.salvas[0].id).toBe(aberta.id);
-    expect(b.salvas[0].manifold.at(-1)![0]).toBeGreaterThan(50);
+    expect(b.salvas[0].manifold.at(-1)![0]).toBeGreaterThan(45);
     // Sem instrumento: depois da carência, salva o que tinha.
     const c = montar(aberta, a.agora());
     c.passar(CARENCIA_MS - 10_000); c.g.tick();
     expect(c.salvas).toHaveLength(0);
     c.passar(10_000); c.g.tick();
     expect(c.salvas).toHaveLength(1);
-    expect(c.salvas[0].fim).toBe(aberta.inicio + 15_000);
+    expect(c.salvas[0].fim).toBe(aberta.inicio + 19_000);
+    // O app ficou fechado muito tempo: salva como estava assim que abre, sem esperar.
+    const d = montar(aberta, a.agora() + 10 * 60_000);
+    expect(d.salvas).toHaveLength(1);
+    expect(d.g.atual()).toBeNull();
   });
 });
 
 describe('guardar e ler', () => {
   const g = (id: string, inicio: number): Gravacao => ({
-    id, inicio, fim: inicio + 10_000, passo: 5, fluido: null, obs: '', manifold: [[0, 60, 250, null, null], [5, 61, 251, 8, 40]], vacuometro: [], avisos: [],
+    id, inicio, fim: inicio + 10_000, passo: 1, fluido: null, obs: '', manifold: [[0, 60, 250, null, null], [1, 61, 251, 8, 40]], vacuometro: [], avisos: [], camara: [],
   });
 
   it('lê só o que é gravação, da mais nova para a mais antiga', () => {
@@ -175,11 +223,14 @@ describe('guardar e ler', () => {
     expect(lerListaGravacoes(null)).toEqual([]);
   });
 
-  it('corta as mais antigas quando passa do limite', () => {
+  it('guarda sem cortar nenhuma e troca a de mesmo id', () => {
     let l: Gravacao[] = [];
-    for (let i = 0; i < 10; i++) l = guardarGravacao(l, g(`g${i}`, i), 1000);
-    expect(l.length).toBeLessThan(10);
+    for (let i = 0; i < 10; i++) l = guardarGravacao(l, g(`g${i}`, i));
+    expect(l).toHaveLength(10);
     expect(l[0].id).toBe('g9');
+    l = guardarGravacao(l, { ...g('g3', 3), obs: 'padaria' });
+    expect(l).toHaveLength(10);
+    expect(l.find((x) => x.id === 'g3')!.obs).toBe('padaria');
   });
 
   it('converte a pressão para a unidade do app e monta o texto e a tabela', () => {
@@ -189,7 +240,7 @@ describe('guardar e ler', () => {
     expect(t).toContain('Baixa: 60,0 a 61,0 psig');
     expect(t).toContain('Pinça de alta: 40,0 a 40,0 °C');
     const tab = tabelaDaGravacao(g('a', 0), 'psig').split('\n');
-    expect(tab[0]).toBe('Hora;Baixa (psig);Alta (psig);Pinça baixa (°C);Pinça alta (°C)');
+    expect(tab[0]).toBe('Tempo;Hora;Baixa (psig);Alta (psig);Pinça baixa (°C);Pinça alta (°C)');
     expect(tab[1].endsWith(';60,0;250,0;;')).toBe(true);
   });
 });

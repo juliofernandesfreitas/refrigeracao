@@ -1,40 +1,36 @@
 /**
- * Liga a gravação automática aos instrumentos e guarda as gravações no celular.
- * Chaves novas: 'refrigeracao.gravacoes.v1' (lista), 'refrigeracao.gravacao.atual.v1' (a que está gravando,
- * para não perder nada se o app fechar) e 'refrigeracao.gravacao.ajustes.v1' (ligada ou não). Entram na cópia de dados.
+ * Liga a gravação automática aos instrumentos e guarda as gravações no celular (IndexedDB, ver gravacoesBanco.ts).
+ * 'refrigeracao.gravacao.ajustes.v1' (ligada ou não) fica no localStorage e entra na cópia de dados.
+ * As gravações em si são grandes (uma leitura por segundo) e não entram na cópia de dados.
  */
-import { useEffect, useState } from 'preact/hooks';
-import { Gravador, guardarGravacao, lerGravacao, lerListaGravacoes, type Gravacao } from '../core/gravacao';
+import { useEffect, useRef, useState } from 'preact/hooks';
+import { Gravador, guardarGravacao, type Gravacao, type LeituraManifoldGravada, type LeituraVacuometroGravada, type SituacaoInstrumento } from '../core/gravacao';
 import { INTERVALO_VERIFICACAO_S, verificarGravacao, type ContextoVerificacao, type Verificacao } from '../core/avisosGravacao';
 import { ouvirManifold } from './ManifoldBluetooth';
 import { ouvirVacuometro } from './VacuometroTesto';
+import { abrirBanco, type Banco } from './gravacoesBanco';
 
-export const CHAVE_GRAVACOES = 'refrigeracao.gravacoes.v1';
-export const CHAVE_GRAVACAO_ATUAL = 'refrigeracao.gravacao.atual.v1';
 export const CHAVE_AJUSTES_GRAVACAO = 'refrigeracao.gravacao.ajustes.v1';
 
-/** De quanto em quanto tempo a gravação em andamento é copiada para o armazenamento. */
-const SALVAR_ATUAL_MS = 15_000;
-
-function ler(chave: string): string | null {
-  try { return localStorage.getItem(chave); } catch { return null; }
-}
-function gravar(chave: string, valor: string): boolean {
-  try { localStorage.setItem(chave, valor); return true; } catch { return false; }
-}
-function tirar(chave: string) {
-  try { localStorage.removeItem(chave); } catch { /* sem armazenamento */ }
-}
+/** De quanto em quanto tempo a gravação em andamento é copiada para o banco (para não perder nada se o app fechar). */
+const SALVAR_ATUAL_MS = 10_000;
 
 export function gravacaoAutomaticaLigada(): boolean {
-  try { return (JSON.parse(ler(CHAVE_AJUSTES_GRAVACAO) ?? '{}') as { automatica?: boolean }).automatica !== false; } catch { return true; }
+  try { return (JSON.parse(localStorage.getItem(CHAVE_AJUSTES_GRAVACAO) ?? '{}') as { automatica?: boolean }).automatica !== false; } catch { return true; }
 }
 
-let lista: Gravacao[] = lerListaGravacoes(ler(CHAVE_GRAVACOES));
+let lista: Gravacao[] = [];
+/** Carregou a lista do banco (a tela mostra "carregando" antes). */
+let carregada = false;
 let atual: Gravacao | null = null;
 let gravador: Gravador | null = null;
+let banco: Banco | null = null;
 let salvouAtualEm = 0;
+/** Fila: as escritas no banco saem uma depois da outra, na ordem em que foram pedidas. */
+let fila: Promise<unknown> = Promise.resolve();
+const noBanco = (f: (b: Banco) => Promise<unknown>) => { fila = fila.then(() => (banco ? f(banco) : undefined)).catch(() => undefined); };
 const ouvintes = new Set<() => void>();
+const avisar = () => ouvintes.forEach((f) => f());
 /** Última bateria do vacuômetro (%), para o aviso de bateria fraca. */
 let bateriaVacuometro: number | null = null;
 /** Verificação de 5 minutos que acabou de sair e ainda não foi fechada na tela. */
@@ -53,41 +49,33 @@ function verificarSeHora(agora = Date.now()) {
   gravador!.anotarVerificacao(v);
   if (v.itens.length > 0) { avisoNovo = v; avisar(); }
 }
-const avisar = () => ouvintes.forEach((f) => f());
-
-function salvarLista(nova: Gravacao[]) {
-  lista = nova;
-  // Se o armazenamento encher, as gravações mais antigas saem até caber.
-  let l = nova;
-  while (!gravar(CHAVE_GRAVACOES, JSON.stringify(l)) && l.length > 1) l = l.slice(0, -1);
-  lista = l;
-  avisar();
-}
 
 function salvarAtual(g: Gravacao | null, ja = false) {
-  if (!g) { tirar(CHAVE_GRAVACAO_ATUAL); salvouAtualEm = 0; return; }
+  if (!g) { salvouAtualEm = 0; noBanco((b) => b.gravarAtual(null)); return; }
   const agora = Date.now();
   if (!ja && agora - salvouAtualEm < SALVAR_ATUAL_MS) return;
   salvouAtualEm = agora;
-  gravar(CHAVE_GRAVACAO_ATUAL, JSON.stringify(g));
+  noBanco((b) => b.gravarAtual(g));
 }
 
 /** Começa a ouvir os instrumentos (uma vez, ao abrir o app). Funciona com qualquer tela aberta. */
-export function iniciarGravacaoAutomatica(ctx: () => ContextoVerificacao): void {
+export function iniciarGravacaoAutomatica(ctx: () => ContextoVerificacao, bancoPronto: Promise<Banco> = abrirBanco()): void {
   contexto = ctx;
   if (gravador) return;
-  let aberta: Gravacao | null = null;
-  try { aberta = lerGravacao(JSON.parse(ler(CHAVE_GRAVACAO_ATUAL) ?? 'null')); } catch { aberta = null; }
   gravador = new Gravador({
     aoMudar: (g) => {
       const comecou = !atual && !!g;
-      atual = g ? { ...g, manifold: [...g.manifold], vacuometro: [...g.vacuometro] } : null;
+      // Cópia rasa das séries: a tela compara pela identidade para saber se mudou.
+      atual = g ? { ...g, manifold: [...g.manifold], vacuometro: [...g.vacuometro], avisos: [...g.avisos], camara: [...g.camara] } : null;
       salvarAtual(atual, comecou);
       avisar();
     },
-    aoFechar: (g) => salvarLista(guardarGravacao(lista, g)),
-  }, aberta);
-  atual = gravador.atual();
+    aoFechar: (g) => {
+      lista = guardarGravacao(lista, g);
+      noBanco((b) => b.gravar(g));
+      avisar();
+    },
+  });
   ouvirManifold((s) => { if (gravacaoAutomaticaLigada()) gravador!.manifold(s); });
   ouvirVacuometro((s) => {
     if (s.leitura?.bateria != null) bateriaVacuometro = s.leitura.bateria;
@@ -98,6 +86,20 @@ export function iniciarGravacaoAutomatica(ctx: () => ContextoVerificacao): void 
   const guardarJa = () => salvarAtual(atual, true);
   window.addEventListener('pagehide', guardarJa);
   document.addEventListener('visibilitychange', () => { if (document.visibilityState === 'hidden') guardarJa(); });
+  // Abre o banco e traz a lista e a gravação que ficou aberta quando o app fechou.
+  void bancoPronto.then(async (b) => {
+    banco = b;
+    try {
+      const guardadas = await b.listar();
+      // O que fechou enquanto o banco abria já está em `lista`.
+      lista = guardadas.reduce((l, g) => (l.some((x) => x.id === g.id) ? l : [...l, g]), lista).sort((x, y) => y.inicio - x.inicio);
+      for (const g of lista) if (!guardadas.some((x) => x.id === g.id)) noBanco((bb) => bb.gravar(g));
+      const aberta = await b.lerAtual();
+      if (aberta && !gravador!.atual()) { gravador!.retomarAberta(aberta); atual = gravador!.atual(); }
+    } catch { /* sem o que estava guardado */ }
+    carregada = true;
+    avisar();
+  }).catch(() => { carregada = true; avisar(); });
 }
 
 /** Salva agora a gravação em andamento (se o instrumento continuar ligado, começa outra na próxima leitura). */
@@ -110,17 +112,32 @@ export function encerrarGravacao(): void { gravador?.encerrar(); }
 export function gravarDeNovo(): void { gravador?.retomar(); }
 
 export function ligarGravacaoAutomatica(ligada: boolean): void {
-  gravar(CHAVE_AJUSTES_GRAVACAO, JSON.stringify({ automatica: ligada }));
+  try { localStorage.setItem(CHAVE_AJUSTES_GRAVACAO, JSON.stringify({ automatica: ligada })); } catch { /* sem espaço */ }
   // Desligar no meio: guarda o que já foi gravado.
   if (!ligada) gravador?.fechar();
   avisar();
 }
 
-export function apagarGravacao(id: string): void { salvarLista(lista.filter((g) => g.id !== id)); }
+export function apagarGravacao(id: string): void {
+  lista = lista.filter((g) => g.id !== id);
+  noBanco((b) => b.apagar(id));
+  avisar();
+}
 
 export function anotarGravacao(id: string, obs: string): void {
   const g = lista.find((x) => x.id === id);
-  if (g) salvarLista(guardarGravacao(lista, { ...g, obs }, Infinity));
+  if (!g) return;
+  const nova = { ...g, obs };
+  lista = guardarGravacao(lista, nova);
+  noBanco((b) => b.gravar(nova));
+  avisar();
+}
+
+/** Anota a temperatura de dentro da câmara (°C) na gravação em andamento. Devolve false se não está gravando. */
+export function anotarTemperaturaCamara(graus: number): boolean {
+  const ok = gravador?.anotarCamara(graus) ?? false;
+  if (ok) salvarAtual(atual, true);
+  return ok;
 }
 
 /** Fecha o aviso que apareceu na tela (ele continua guardado na gravação). */
@@ -137,10 +154,10 @@ export function verificarAgora(): void {
   avisar();
 }
 
-export interface EstadoGravacoes { lista: Gravacao[]; atual: Gravacao | null; automatica: boolean; avisoNovo: Verificacao | null; pausado: boolean }
+export interface EstadoGravacoes { lista: Gravacao[]; atual: Gravacao | null; automatica: boolean; avisoNovo: Verificacao | null; carregada: boolean; pausado: boolean }
 
 export function useGravacoes(): EstadoGravacoes {
-  const pegar = (): EstadoGravacoes => ({ lista, atual, automatica: gravacaoAutomaticaLigada(), avisoNovo, pausado: gravador?.pausado() ?? false });
+  const pegar = (): EstadoGravacoes => ({ lista, atual, automatica: gravacaoAutomaticaLigada(), avisoNovo, carregada, pausado: gravador?.pausado() ?? false });
   const [e, setE] = useState(pegar);
   useEffect(() => {
     const f = () => setE(pegar());

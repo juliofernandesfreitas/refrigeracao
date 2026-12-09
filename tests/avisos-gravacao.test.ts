@@ -14,12 +14,12 @@ const ctx = (perfil = 'ref_media', fluido = 'R404A'): ContextoVerificacao => ({
 function manifold(f: (t: number) => [number | null, number | null, number | null, number | null], fluido: string | null = 'R404A'): Gravacao {
   const pts: PontoManifold[] = [];
   for (let t = 5; t <= 300; t += 5) pts.push([t, ...f(t)]);
-  return { id: 'g', inicio: 0, fim: null, passo: 5, fluido, obs: '', manifold: pts, vacuometro: [], avisos: [] };
+  return { id: 'g', inicio: 0, fim: null, passo: 5, fluido, obs: '', manifold: pts, vacuometro: [], avisos: [], camara: [] };
 }
 function vacuo(f: (t: number) => number | null, agua = -10, ar = 28): Gravacao {
   const pts: PontoVacuometro[] = [];
   for (let t = 5; t <= 300; t += 5) pts.push([t, f(t), agua, ar]);
-  return { id: 'g', inicio: 0, fim: null, passo: 5, fluido: null, obs: '', manifold: [], vacuometro: pts, avisos: [] };
+  return { id: 'g', inicio: 0, fim: null, passo: 5, fluido: null, obs: '', manifold: [], vacuometro: pts, avisos: [], camara: [] };
 }
 const textos = (g: Gravacao, c = ctx()) => verificarGravacao(g, 300, c).itens;
 
