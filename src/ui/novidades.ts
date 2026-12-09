@@ -15,14 +15,27 @@ export interface Novidade {
 
 export const NOVIDADES: readonly Novidade[] = [
   {
-    id: '2026-12-08 21:00',
-    versao: '0.1.106',
-    titulo: 'Mostrador "Refrigeração" para o relógio',
+    id: '2026-12-09 03:00',
+    versao: '0.1.107',
+    titulo: 'Mostradores para o relógio com as leituras do app',
     itens: [
-      'Mostrador novo para o Galaxy Watch, no visual da tela Manifold do app do relógio: pressão de baixa (azul) e de alta (vermelha) grandes, gráfico das pressões dos últimos 10 minutos, SA, SR e vácuo embaixo com a barra até a meta de 500 mícrons e a hora pequena no topo. Tocar num número abre o app do relógio.',
-      'Instala pelo celular: Aparelhos › Relógio › Depuração sem fio › Instalar o mostrador pelo Wi-Fi. Depois, no relógio, toque e segure o mostrador, passe até o fim, toque em Adicionar e escolha Refrigeração.',
-      'O app do relógio agora oferece as leituras como complicações (baixa, alta, SA, SR, vácuo, fluido e o gráfico): dá para pôr em outros mostradores que aceitam complicações, como os da Samsung.',
-      'Os números mudam sozinhos enquanto o celular manda as leituras; o gráfico, a cada 30 segundos. Sem leitura, aparece "--". No modo sempre ligado ficam só os números, para poupar bateria.',
+      'Seis mostradores novos para o Galaxy Watch, cada um com as leituras do app: Gelo e ouro, Aço e Corrida (de ponteiro, com a baixa e a alta em sub-mostradores de agulha e a hora digital embaixo), Cronógrafo (claro com grade, baixa e alta com anel colorido, SA, SR e a data), Manômetros (dois manômetros com EV, CO, SA, SR e o vácuo) e HUD Manifold (números grandes e o gráfico dos últimos 10 minutos).',
+      'Nos de ponteiro, o ponteiro dos segundos desliza liso, como num relógio mecânico. As agulhas e os anéis da baixa e da alta se mexem conforme a pressão. Tocar numa leitura abre o app do relógio.',
+      'Instala pelo celular: Aparelhos › Relógio › Depuração sem fio, um botão para cada mostrador. Depois, no relógio, toque e segure o mostrador, passe até o fim, toque em Adicionar e escolha o que tiver "Refrigeração" no nome.',
+      'O app do relógio agora oferece as leituras como complicações (baixa, alta, EV, CO, SA, SR, vácuo, fluido e o gráfico): dá para pôr em outros mostradores que aceitam complicações, como os da Samsung.',
+      'Sem leitura, aparece "--". No modo sempre ligado somem o fundo e o ponteiro dos segundos, para poupar bateria.',
+    ],
+  },
+  {
+    id: '2026-12-09 00:30',
+    versao: '0.1.106',
+    titulo: 'Datalog completo, gráficos e temperatura da câmara na gravação',
+    itens: [
+      'A gravação agora guarda uma leitura por segundo, do segundo 0 até o Encerrar, sem pular nada. Antes era uma a cada 5 segundos e rareava nas gravações longas.',
+      'Na gravação salva (Aparelhos › Gravações) há o datalog completo em tabela: tempo, hora, baixa, alta, as duas pinças, vácuo, evaporação da água, ar do vacuômetro e a câmara, uma linha por segundo, de 60 em 60 linhas. Copiar datalog e Mandar datalog levam todas as linhas para uma planilha.',
+      'Gráficos no mesmo eixo de tempo: um das pressões de alta e de baixa, um das temperaturas (pinça de alta, pinça de baixa e a câmara) e o do vácuo. Tudo isso também aparece ao vivo, em Gravando agora.',
+      'Campo para anotar à mão a temperatura de dentro da câmara: toque em "Gravando" na barra de baixo (em qualquer tela) ou use o campo em Gravações. Cada anotação entra no datalog, na tabela e no gráfico de temperaturas.',
+      'As gravações ficam guardadas num banco do celular sem o limite pequeno de antes, e as antigas passam para lá sozinhas. Elas não entram na cópia de dados porque são grandes: mande a tabela ou o resumo.',
     ],
   },
   {
