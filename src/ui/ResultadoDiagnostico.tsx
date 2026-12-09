@@ -172,7 +172,7 @@ export function ResultadoDiagnostico({ d, l, perfilId, cfg, arEstimado, continuo
 
       {aoContestar && (
         <FolhaContestar falha={contestando} aoFechar={() => setContestando(null)} perfil={perfil} original={original} atual={d}
-          contestacao={contestacao ?? CONTESTACAO_VAZIA} aoMudar={aoContestar} />
+          contestacao={contestacao ?? CONTESTACAO_VAZIA} aoMudar={aoContestar} l={l} relato={relato?.rotulo} arEstimado={!!arEstimado} />
       )}
 
       {relato && (

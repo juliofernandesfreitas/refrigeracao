@@ -138,3 +138,55 @@ export async function lerComIa(jpeg: string, fluidoApp: string, ia: Ia): Promise
   if (!leitura) throw new ErroIa('A IA respondeu num formato inesperado.');
   return leitura;
 }
+
+// ---------- Debate de uma hipótese do Diagnóstico ----------
+
+/**
+ * Onde fica a função do debate. A produção da Netlify está parada sem créditos (só tem a leitura da foto),
+ * então no APK vai primeiro à prévia fixa do PR 23, que publica a main sem gastar créditos, e depois à produção.
+ */
+const PREVIA_FIXA = 'https://deploy-preview-23--refrigeracao-y7jo.netlify.app/';
+const CAMINHO_DEBATE = '.netlify/functions/debater';
+const enderecosDebate = () => (Capacitor.isNativePlatform()
+  ? [`${PREVIA_FIXA}${CAMINHO_DEBATE}`, `${ENDERECO_ATUALIZACAO}${CAMINHO_DEBATE}`]
+  : [`/${CAMINHO_DEBATE}`]);
+
+export interface RespostaDebate { resposta: string; conferencias: string[]; medir: string | null }
+
+/** Manda o contexto e a conversa (começando e terminando no técnico) e recebe a resposta da IA. */
+export async function debaterComIa(ia: Ia, contexto: string, mensagens: { papel: 'tecnico' | 'ia'; texto: string }[]): Promise<RespostaDebate> {
+  if (!navigator.onLine) throw new ErroIa('Sem internet. O debate com IA precisa de conexão; as conferências do Contestar funcionam sem ela.');
+  let ultimoErro = 'Não deu para falar com o site do app. Confira a internet e tente de novo.';
+  for (const url of enderecosDebate()) {
+    const ctrl = new AbortController();
+    const limite = setTimeout(() => ctrl.abort(), 90_000);
+    let r: Response;
+    try {
+      r = await fetch(url, {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json', 'X-App': CHAVE_DO_APP },
+        body: JSON.stringify({ ia, contexto, mensagens }),
+        signal: ctrl.signal,
+      });
+    } catch {
+      continue;
+    } finally {
+      clearTimeout(limite);
+    }
+    // Endereço sem a função (produção antiga): tenta o próximo.
+    if (r.status === 404) { ultimoErro = 'O debate ainda não chegou ao site do app. Tente mais tarde.'; continue; }
+    const corpo: unknown = await r.json().catch(() => null);
+    if (!r.ok) {
+      const msg = corpo && typeof corpo === 'object' && 'erro' in corpo ? String((corpo as { erro: unknown }).erro) : '';
+      throw new ErroIa(msg || `O site respondeu com erro ${r.status}.`);
+    }
+    const j = corpo as Partial<RespostaDebate> | null;
+    if (!j || typeof j.resposta !== 'string') throw new ErroIa('A IA respondeu num formato inesperado.');
+    return {
+      resposta: j.resposta,
+      conferencias: Array.isArray(j.conferencias) ? j.conferencias.filter((x): x is string => typeof x === 'string') : [],
+      medir: typeof j.medir === 'string' ? j.medir : null,
+    };
+  }
+  throw new ErroIa(ultimoErro);
+}

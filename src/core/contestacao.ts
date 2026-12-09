@@ -83,6 +83,12 @@ export const LEITURAS_DUVIDOSAS: readonly LeituraDuvidosa[] = [
   { id: 'dtAr', nome: 'Queda de temperatura do ar', tira: ['dtAr'], motivos: ['Sensor no lugar errado', 'Ar ainda estabilizando'] },
 ];
 
+/** Uma fala do debate com a IA (core/debate.ts). */
+export interface MensagemDebate { papel: 'tecnico' | 'ia'; texto: string; conferencias?: string[]; medir?: string | null }
+
+/** Limites iguais aos do site (netlify/ia/debate.ts). */
+export const LIMITES_DEBATE = { mensagem: 2_000, mensagens: 20 } as const;
+
 export interface Contestacao {
   /** Ids de CONFERENCIAS marcadas. */
   conferencias: string[];
@@ -90,8 +96,10 @@ export interface Contestacao {
   duvidosas: Partial<Record<IdDuvidosa, string>>;
   /** O sistema ligou há menos de 15 minutos ou o ambiente ainda está baixando. */
   estabilizando?: boolean;
-  /** Outro motivo, em texto livre (guardado para o debate com IA). */
+  /** Outro motivo, em texto livre (vai junto no debate com a IA). */
   outro?: string;
+  /** Conversa com a IA sobre cada falha (id da falha → falas). */
+  debates?: Record<string, MensagemDebate[]>;
 }
 
 export const CONTESTACAO_VAZIA: Contestacao = { conferencias: [], duvidosas: {} };
@@ -100,7 +108,32 @@ export const conferencia = (id: string) => CONFERENCIAS.find((c) => c.id === id)
 export const leituraDuvidosa = (id: string) => LEITURAS_DUVIDOSAS.find((d) => d.id === id);
 
 export function contestacaoVazia(c: Contestacao | undefined | null): boolean {
-  return !c || (c.conferencias.length === 0 && Object.keys(c.duvidosas).length === 0 && !c.estabilizando && !c.outro?.trim());
+  return !c || (c.conferencias.length === 0 && Object.keys(c.duvidosas).length === 0 && !c.estabilizando && !c.outro?.trim()
+    && !Object.values(c.debates ?? {}).some((m) => m.length > 0));
+}
+
+/** Lê uma conversa guardada; ignora o que não reconhece e corta no limite. */
+export function lerConversa(x: unknown): MensagemDebate[] {
+  if (!Array.isArray(x)) return [];
+  const r: MensagemDebate[] = [];
+  for (const m of x) {
+    if (typeof m !== 'object' || m === null) continue;
+    const { papel, texto, conferencias, medir } = m as Record<string, unknown>;
+    if ((papel !== 'tecnico' && papel !== 'ia') || typeof texto !== 'string' || !texto.trim()) continue;
+    const msg: MensagemDebate = { papel, texto: texto.slice(0, LIMITES_DEBATE.mensagem) };
+    if (Array.isArray(conferencias)) msg.conferencias = conferencias.filter((c): c is string => typeof c === 'string' && !!conferencia(c));
+    if (typeof medir === 'string' && medir.trim()) msg.medir = medir;
+    r.push(msg);
+  }
+  return r.slice(-LIMITES_DEBATE.mensagens);
+}
+
+/** Troca a conversa de uma falha (lista vazia apaga). */
+export function comDebate(c: Contestacao, falhaId: string, conversa: MensagemDebate[]): Contestacao {
+  const debates = { ...(c.debates ?? {}) };
+  if (conversa.length) debates[falhaId] = conversa.slice(-LIMITES_DEBATE.mensagens); else delete debates[falhaId];
+  const { debates: _, ...resto } = c;
+  return Object.keys(debates).length ? { ...resto, debates } : resto;
 }
 
 /** Lê uma contestação guardada; ignora o que não reconhece. */
@@ -115,6 +148,14 @@ export function lerContestacao(x: unknown): Contestacao | undefined {
   const c: Contestacao = { conferencias: [...new Set(conferencias)], duvidosas };
   if (o.estabilizando === true) c.estabilizando = true;
   if (typeof o.outro === 'string' && o.outro.trim()) c.outro = o.outro;
+  if (typeof o.debates === 'object' && o.debates !== null && !Array.isArray(o.debates)) {
+    const debates: Record<string, MensagemDebate[]> = {};
+    for (const [f, conversa] of Object.entries(o.debates)) {
+      const m = lerConversa(conversa);
+      if (FALHAS.some((x) => x.id === f) && m.length) debates[f] = m;
+    }
+    if (Object.keys(debates).length) c.debates = debates;
+  }
   return contestacaoVazia(c) ? undefined : c;
 }
 

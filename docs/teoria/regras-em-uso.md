@@ -94,6 +94,7 @@ Código: `src/core/contestacao.ts`. Lista completa das 22 conferências e das le
 | Teste do bulbo que responde | Só enfraquece a VET fechada (equalização entupida e orifício sujo dão o mesmo sintoma) |
 | Leitura duvidosa | Sai da conta; pressões duvidosas tiram também SA e SR |
 | Validade | Até limpar as leituras; vale também para os avisos de 5 minutos da gravação |
+| Debater com IA | A IA escolhida recebe leituras, contas, faixas, hipóteses e o que foi conferido (`src/core/debate.ts`); responde, diz o que medir e sugere conferências. A lista só muda quando o técnico toca em Marcar. Instruções da IA em `netlify/ia/debate.ts` |
 
 ## 6. Alertas
 

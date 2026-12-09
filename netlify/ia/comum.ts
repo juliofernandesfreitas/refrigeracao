@@ -80,7 +80,7 @@ export function dadosDoTexto(texto: string | undefined): Resultado {
 }
 
 /** Erros comuns às APIs HTTP (ChatGPT e Gemini), pelo código de resposta. */
-export function erroHttp(ia: Ia, status: number, corpo: string): Resultado {
+export function erroHttp(ia: Ia, status: number, corpo: string): { erro: string; status: number } {
   const nome = NOME[ia];
   if (status === 401 || status === 403) return { erro: `A chave do ${nome} no site não funciona. Confira ${VARIAVEL[ia]}.`, status: 502 };
   if (status === 429) {

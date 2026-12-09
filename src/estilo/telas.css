@@ -469,3 +469,18 @@ details.captura summary { cursor: pointer; min-height: var(--toque); display: fl
 .contestar-duvida.marcado .contestar-duvida-nome { color: var(--cor-critico); }
 .contestar-outro { margin: var(--e2) 0 0; }
 .contestar-outro > span { font-size: var(--fs-rotulo); font-weight: var(--fw-medio); }
+
+/* Debate com IA (src/ui/DebateIa.tsx) */
+.debate { display: flex; flex-direction: column; gap: var(--e2); padding-bottom: var(--e4); }
+.debate-conversa { display: flex; flex-direction: column; gap: var(--e2); margin: var(--e2) 0; }
+.debate-fala { display: flex; flex-direction: column; gap: 6px; padding: 10px 14px; border-radius: 16px; font-size: var(--fs-rotulo); line-height: 1.45; max-width: 92%; }
+.debate-fala p { white-space: pre-wrap; overflow-wrap: anywhere; }
+.debate-fala.tecnico { align-self: flex-end; background: var(--cor-selecao); border-bottom-right-radius: 4px; }
+.debate-fala.ia { align-self: flex-start; background: var(--cor-campo); box-shadow: inset 0 0 0 1.5px var(--cor-divisoria); border-bottom-left-radius: 4px; }
+.debate-quem { font-size: 13px; font-weight: var(--fw-forte); color: var(--cor-tinta-suave); }
+.debate-medir { color: var(--cor-tinta); }
+.debate-sugestao { align-self: flex-start; text-align: left; white-space: normal; height: auto; min-height: var(--toque); }
+.debate-esperando { font-size: var(--fs-rotulo); color: var(--cor-tinta-suave); }
+.debate-escrever { margin: 0; }
+.debate-escrever > span { font-size: var(--fs-rotulo); font-weight: var(--fw-medio); }
+.debate-limpar { align-self: center; min-height: var(--toque); font-size: var(--fs-rotulo); }

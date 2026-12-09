@@ -2,7 +2,8 @@
  * Folha "Contestar" de uma hipótese do Diagnóstico: por que o app sugeriu, o que o técnico conferiu em campo
  * e as leituras que ele acha duvidosas. Cada toque refaz a lista na hora (core/contestacao.ts).
  */
-import type { Calculos, Falha, Indicadores } from '../core/diagnostico';
+import { useState } from 'preact/hooks';
+import type { Calculos, Falha, Indicadores, Leituras } from '../core/diagnostico';
 import type { Perfil } from '../core/perfis';
 import {
   LEITURAS_DUVIDOSAS, NOTA_EFEITO, alternarConferencia, conferenciasDaFalha, marcarDuvidosa,
@@ -10,6 +11,8 @@ import {
 } from '../core/contestacao';
 import { Folha } from './comp/Folha';
 import { fmt } from './campos';
+import { FolhaDebate } from './DebateIa';
+import { NOME_IA, iaEmUso, useEscolhaIa } from '../foto/ia';
 
 export const NOMES_INDICADOR: Record<keyof Indicadores, string> = {
   pBaixa: 'Pressão de baixa', pAlta: 'Pressão de alta', sa: 'Superaquecimento', sr: 'Sub-resfriamento',
@@ -48,10 +51,18 @@ interface Props {
   atual: DiagnosticoContestado;
   contestacao: Contestacao;
   aoMudar: (c: Contestacao) => void;
+  /** Leituras do atendimento (vão para o debate com a IA). */
+  l: Leituras;
+  relato?: string;
+  arEstimado?: boolean;
 }
 
-export function FolhaContestar({ falha, aoFechar, perfil, original, atual, contestacao: ct, aoMudar }: Props) {
+export function FolhaContestar({ falha, aoFechar, perfil, original, atual, contestacao: ct, aoMudar, l, relato, arEstimado }: Props) {
+  const [debatendo, setDebatendo] = useState(false);
+  const escolha = useEscolhaIa(false);
+  const ia = iaEmUso(escolha);
   if (!falha) return <Folha aberta={false} titulo="" aoFechar={aoFechar}>{null}</Folha>;
+  const falas = ct.debates?.[falha.id]?.length ?? 0;
   const h0 = original.hipoteses.find((h) => h.falha.id === falha.id);
   const k = original.calculos;
   const agora = atual.descartadas.some((d) => d.falha.id === falha.id) ? 'Descartada por você'
@@ -133,8 +144,16 @@ export function FolhaContestar({ falha, aoFechar, perfil, original, atual, conte
               aoMudar(v ? { ...resto, outro: v } : resto);
             }} />
         </label>
-        <p class="nota ajuda">O outro motivo fica guardado no atendimento; o app ainda não lê o texto.</p>
+        <p class="nota ajuda">O outro motivo fica guardado no atendimento e vai junto quando você debate com a IA.</p>
+
+        <h3 class="contestar-titulo">Debater com IA</h3>
+        <p class="nota ajuda">Para o que a lista não cobre: escreva seu argumento e a IA responde com base nas leituras. Precisa de internet.</p>
+        <button type="button" class="botao botao-secundario largura-toda" onClick={() => setDebatendo(true)}>
+          {falas ? `Continuar o debate (${falas} ${falas === 1 ? 'fala' : 'falas'})` : `Debater com ${ia ? NOME_IA[ia] : 'IA'}`}
+        </button>
       </div>
+      <FolhaDebate falha={debatendo ? falha : null} aoFechar={() => setDebatendo(false)} perfil={perfil} l={l} d={atual}
+        contestacao={ct} aoMudar={aoMudar} relato={relato} arEstimado={arEstimado} />
     </Folha>
   );
 }
