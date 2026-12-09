@@ -175,7 +175,7 @@ Colunas:
 - **D**: grau de desdobramento da taxonomia ([BCCT-09](BCCT-09-TAXONOMIA-CIENTIFICA-ENCICLOPEDICA.md), §1.5).
 - **Itens**: quantidade de itens do inventário com nó principal na disciplina.
 - **C**: nível de cobertura (seção 1).
-- **Validados (V3+)**: itens conferidos contra referência independente. O nome da coluna vem da versão 1; pela seção 1.5, V3 é **verificação**, não validação científica.
+- **Verificados (V3+)**: itens conferidos contra referência independente. Na versão 1 a coluna se chamava “Validados (V3+)”; o critério não mudou, mas V3 é **verificação**, não validação científica (seção 1.5).
 - **Dívida**: itens com confiabilidade D ou E; entre parênteses, quantos itens têm fundamentação F0 a F2.
 - **LAC, ACH, PQ**: lacunas, achados e perguntas de pesquisa cujo assunto principal está na disciplina.
 
@@ -183,7 +183,7 @@ A frente de pesquisa do Programa B de cada disciplina é `FB-nn`, com o mesmo n�
 
 ### 4.1 Área I · Fundamentos formais
 
-| TX | D | Itens | C | Validados (V3+) | Dívida | LAC | ACH | PQ |
+| TX | D | Itens | C | Verificados (V3+) | Dívida | LAC | ACH | PQ |
 |---|---|---|---|---|---|---|---|---|
 | TX-01 Matemática | D4 | 0 | C2 | — | — | — | — | — |
 | TX-02 Probabilidade e estatística | D4 | 0 | C2 | — | — | — | — | — |
@@ -192,7 +192,7 @@ A frente de pesquisa do Programa B de cada disciplina é `FB-nn`, com o mesmo n�
 
 ### 4.2 Área II · Ciências físicas e químicas
 
-| TX | D | Itens | C | Validados (V3+) | Dívida | LAC | ACH | PQ |
+| TX | D | Itens | C | Verificados (V3+) | Dívida | LAC | ACH | PQ |
 |---|---|---|---|---|---|---|---|---|
 | TX-05 Física clássica | D3 | 0 | C2 | — | — | — | — | — |
 | TX-06 Física moderna | D3 | 0 | C2 | — | — | — | — | — |
@@ -204,7 +204,7 @@ A frente de pesquisa do Programa B de cada disciplina é `FB-nn`, com o mesmo n�
 
 ### 4.3 Área III · Ciências térmicas e dos fluidos
 
-| TX | D | Itens | C | Validados (V3+) | Dívida | LAC | ACH | PQ |
+| TX | D | Itens | C | Verificados (V3+) | Dívida | LAC | ACH | PQ |
 |---|---|---|---|---|---|---|---|---|
 | TX-12 Mecânica dos fluidos | D4 | 5 | C6 | EQU-006, CTE-009 | — (0) | LAC-10, LAC-16 | — | — |
 | TX-13 Escoamento multifásico | D4 | 0 | C2 | — | — | — | — | — |
@@ -217,7 +217,7 @@ A frente de pesquisa do Programa B de cada disciplina é `FB-nn`, com o mesmo n�
 
 ### 4.4 Área IV · Materiais e mecânica
 
-| TX | D | Itens | C | Validados (V3+) | Dívida | LAC | ACH | PQ |
+| TX | D | Itens | C | Verificados (V3+) | Dívida | LAC | ACH | PQ |
 |---|---|---|---|---|---|---|---|---|
 | TX-19 Materiais | D4 | 1 | C5 | — | — (0) | — | — | — |
 | TX-20 Tribologia | D4 | 1 | C5 | — | — (1) | LAC-28 | — | — |
@@ -225,7 +225,7 @@ A frente de pesquisa do Programa B de cada disciplina é `FB-nn`, com o mesmo n�
 
 ### 4.5 Área V · Eletricidade, eletrônica, controle e medição
 
-| TX | D | Itens | C | Validados (V3+) | Dívida | LAC | ACH | PQ |
+| TX | D | Itens | C | Verificados (V3+) | Dívida | LAC | ACH | PQ |
 |---|---|---|---|---|---|---|---|---|
 | TX-22 Engenharia elétrica | D4 | 3 | C5 | — | — (2) | LAC-13 | ACH-11 | PQ-08, PQ-22 |
 | TX-23 Eletrônica | D4 | 0 | C2 | — | — | — | — | — |
@@ -237,7 +237,7 @@ A frente de pesquisa do Programa B de cada disciplina é `FB-nn`, com o mesmo n�
 
 ### 4.6 Área VI · Energia, refrigeração e climatização
 
-| TX | D | Itens | C | Validados (V3+) | Dívida | LAC | ACH | PQ |
+| TX | D | Itens | C | Verificados (V3+) | Dívida | LAC | ACH | PQ |
 |---|---|---|---|---|---|---|---|---|
 | TX-29 Engenharia térmica | D3 | 0 | C2 | — | — | — | — | — |
 | TX-30 Engenharia frigorífica | D4 | 50 | C5 | — | CIC-004, CIC-006, SEL-003, SEL-004, SEL-005, SEL-008, SEL-009, CMP-001, CTE-018 (19) | LAC-04, LAC-09, LAC-14, LAC-22, LAC-23 | ACH-05, ACH-06, ACH-07, ACH-12, ACH-16, ACH-18, ACH-22, ACH-25 | PQ-06, PQ-07, PQ-09, PQ-16, PQ-21, PQ-30 |
@@ -255,7 +255,7 @@ A frente de pesquisa do Programa B de cada disciplina é `FB-nn`, com o mesmo n�
 
 ### 4.7 Área VII · Conservação, ambiente e energia
 
-| TX | D | Itens | C | Validados (V3+) | Dívida | LAC | ACH | PQ |
+| TX | D | Itens | C | Verificados (V3+) | Dívida | LAC | ACH | PQ |
 |---|---|---|---|---|---|---|---|---|
 | TX-39 Alimentos | D4 | 3 | C5 | — | CTE-016 (0) | LAC-17, LAC-18 | ACH-14 | PQ-10, PQ-11 |
 | TX-40 Outros perecíveis | D3 | 4 | C5 | — | — (3) | — | ACH-08 | PQ-12 |
@@ -265,7 +265,7 @@ A frente de pesquisa do Programa B de cada disciplina é `FB-nn`, com o mesmo n�
 
 ### 4.8 Área VIII · Sistemas, confiabilidade, segurança e conhecimento
 
-| TX | D | Itens | C | Validados (V3+) | Dívida | LAC | ACH | PQ |
+| TX | D | Itens | C | Verificados (V3+) | Dívida | LAC | ACH | PQ |
 |---|---|---|---|---|---|---|---|---|
 | TX-44 Confiabilidade | D3 | 0 | C2 | — | — | — | — | — |
 | TX-45 Segurança | D3 | 0 | C2 | — | — | LAC-01 | — | PQ-17 |
@@ -277,7 +277,7 @@ A frente de pesquisa do Programa B de cada disciplina é `FB-nn`, com o mesmo n�
 
 ### 4.9 Área IX · Ciências da vida, humanas e históricas *(nova na revisão 2)*
 
-| TX | D | Itens | C | Validados (V3+) | Dívida | LAC | ACH | PQ |
+| TX | D | Itens | C | Verificados (V3+) | Dívida | LAC | ACH | PQ |
 |---|---|---|---|---|---|---|---|---|
 | TX-53 Microbiologia aplicada | D3 | 0 | C2 | — | — | — | — | — |
 | TX-54 Fisiologia térmica humana | D3 | 0 | C2 | — | — | — | — | — |
@@ -516,4 +516,4 @@ Enquanto estiver na fase 1:
 | Versão | Data | Alteração |
 |---|---|---|
 | 1 | 2026-12-09 | Primeira versão: escala C0–C6; os 130 itens na taxonomia; matriz das 50 disciplinas; conhecimento parado e oportunidades; contradições; plano do Observatório |
-| 2 | 2026-12-09 | Segunda diretriz. **Seção 1 reescrita**: seis eixos (D, E, VC, X, A, U), os nove estados da diretriz, escala VC0–VC3, regras entre eixos; a escala C virou resumo (seções 1.5 e 1.6). **C6 renomeado**: era “Validado”, com o mesmo critério V3; passou a “Verificado contra referência independente”, porque V3 é verificação. Disciplinas novas TX-51 a TX-58 e área IX na matriz; 15 disciplinas em D4; D5 piloto. Oportunidades com ID `OPO-0001` a `OPO-0018` (as 13 da versão 1 na mesma ordem, mais 5). Dependências novas na seção 6.2. Alertas: o de confiabilidade D/E passou a distinguir entrada nova de legado; três alertas novos. **Seção 7.7** nova, com 21 indicadores em famílias que não se somam, contados por script |
+| 2 | 2026-12-09 | Segunda diretriz. **Seção 1 reescrita**: seis eixos (D, E, VC, X, A, U), os nove estados da diretriz, escala VC0–VC3, regras entre eixos; a escala C virou resumo (seções 1.5 e 1.6). **C6 renomeado**: era “Validado”, com o mesmo critério V3; passou a “Verificado contra referência independente”, porque V3 é verificação. Coluna “Validados (V3+)” da seção 4 renomeada “Verificados (V3+)”, pelo mesmo motivo. Disciplinas novas TX-51 a TX-58 e área IX na matriz; 15 disciplinas em D4; D5 piloto. Oportunidades com ID `OPO-0001` a `OPO-0018` (as 13 da versão 1 na mesma ordem, mais 5). Dependências novas na seção 6.2. Alertas: o de confiabilidade D/E passou a distinguir entrada nova de legado; três alertas novos. **Seção 7.7** nova, com 21 indicadores em famílias que não se somam, contados por script |
