@@ -1,10 +1,10 @@
 # BCCT-13 · Relatório da segunda revisão científica e arquitetural
 
-**Base de Conhecimento Científico e Técnico (BCCT)** · versão 1 · 2026-12-09
+**Base de Conhecimento Científico e Técnico (BCCT)** · versão 1.1 · 2026-12-09
 
 | Campo | Valor |
 |---|---|
-| Situação | Relatório para avaliação do Júlio e do ChatGPT |
+| Situação | Avaliado pelo Júlio em 2026-12-09: decisões na seção 4.1; Fase 1 autorizada (seção 6.8) |
 | Origem | Segunda diretriz ([BCCT-00](BCCT-00-DIRETRIZ-CIENTIFICA-ESTRATEGICA.md), §4), item 13, entregáveis 7 a 10 |
 | Código alterado | Nenhum |
 
@@ -258,18 +258,20 @@ Tudo nesta seção depende de decisão do Júlio, ou de pesquisa, antes de virar
 
 ### 4.1 Dependem de aprovação do Júlio
 
-| # | Questão | Proposta | Onde |
-|---|---|---|---|
-| P-01 | Aprovar as disciplinas TX-51 a TX-58, a área IX e as subdisciplinas novas da versão 2 | Aprovar; se alguma for recusada, o código fica “Retirado” | BCCT-09 §2.1 |
-| P-02 | **Canal de atualização remota do app.** O `versao.json` traz o SHA-256 do pacote, mas vem da mesma origem que o pacote, e há três origens (o site, um ramo do GitHub e uma prévia de deploy). A chave de acesso que o app envia ao site controla quem baixa; não prova a origem do pacote. Isso protege contra corrupção, não contra pacote adulterado numa origem. O canal atualiza também os cálculos. **Nada foi alterado** | Decidir se o canal ganha assinatura do manifesto (chave privada fora do repositório) e se a prévia de deploy continua como origem. Conferir na documentação do atualizador se ele oferece assinatura (a confirmar) | BCCT-12 §12.1; D-21 |
-| P-03 | Decisões D-15 a D-27 | As propostas da tabela do BCCT-12 §17 | BCCT-12 §17 |
-| P-04 | Decisões antigas ainda abertas: D-10 (forma da enciclopédia), D-11 (licença da BCCT), D-12 (fixtures do REFPROP), D-13 (proporção entre Programa A e B) | — | BCCT-12 §17 |
-| P-05 | Aparelho de entrada que serve de piso para o desempenho | Escolher um modelo real que o Júlio ou técnicos usem | D-27 |
-| P-06 | Ordem dos ciclos B1 a B5 e o primeiro lote | Seção 6.4 | BCCT-11 §4.2 e §7 |
-| P-07 | Autorizar heurística em classe C com VC0 | Só caso a caso, com o rótulo “heurística” na tela | BCCT-12 §4.6 |
-| P-08 | Metas para itens com validação V4/V5 | Definir depois do protocolo de campo (PB-071) | BCCT-08 §7 |
-| P-09 | Cardinalidade k = 2 para falhas simultâneas | Aceitar como ponto de partida, revisável com dados | D-19 |
-| P-10 | Lógica difusa fora do núcleo | Aceitar | D-26 |
+*Decididas em 2026-12-09* ([BCCT-00](BCCT-00-DIRETRIZ-CIENTIFICA-ESTRATEGICA.md), §7 e §8). A coluna da direita guarda a decisão; as colunas de proposta ficam como estavam.
+
+| # | Questão | Proposta | Onde | Decisão do Júlio (2026-12-09) |
+|---|---|---|---|---|
+| P-01 | Aprovar as disciplinas TX-51 a TX-58, a área IX e as subdisciplinas novas da versão 2 | Aprovar; se alguma for recusada, o código fica “Retirado” | BCCT-09 §2.1 | **Aprovada.** TX-51 a TX-58, a área IX e as subdisciplinas novas |
+| P-02 | **Canal de atualização remota do app.** O `versao.json` traz o SHA-256 do pacote, mas vem da mesma origem que o pacote, e há três origens (o site, um ramo do GitHub e uma prévia de deploy). A chave de acesso que o app envia ao site controla quem baixa; não prova a origem do pacote. Isso protege contra corrupção, não contra pacote adulterado numa origem. O canal atualiza também os cálculos. **Nada foi alterado** | Decidir se o canal ganha assinatura do manifesto (chave privada fora do repositório) e se a prévia de deploy continua como origem. Conferir na documentação do atualizador se ele oferece assinatura (a confirmar) | BCCT-12 §12.1; D-21 | **Estudo aprovado** da autenticação criptográfica das atualizações remotas; distribuição remota de pacotes científicos sempre com autenticidade e integridade. Estudo não iniciado; canal atual sem alteração |
+| P-03 | Decisões D-15 a D-27 | As propostas da tabela do BCCT-12 §17 | BCCT-12 §17 | **Aprovadas**, com as condições da mensagem (D-18, D-19, D-21 e D-27 ajustadas; BCCT-12 §17) |
+| P-04 | Decisões antigas ainda abertas: D-10 (forma da enciclopédia), D-11 (licença da BCCT), D-12 (fixtures do REFPROP), D-13 (proporção entre Programa A e B) | — | BCCT-12 §17 | D-10: enciclopédia **dentro do app**. D-11: direitos sobre o conteúdo original da BCCT preservados; licenças externas respeitadas. D-12: nada derivado do REFPROP publicado antes de conferir a licença. D-13: sem decisão |
+| P-05 | Aparelho de entrada que serve de piso para o desempenho | Escolher um modelo real que o Júlio ou técnicos usem | D-27 | S25 Ultra continua referência de **alto desempenho**; o aparelho **intermediário** de referência será definido depois |
+| P-06 | Ordem dos ciclos B1 a B5 e o primeiro lote | Seção 6.4 | BCCT-11 §4.2 e §7 | **Aprovada** a ordem inicial dos ciclos e das investigações |
+| P-07 | Autorizar heurística em classe C com VC0 | Só caso a caso, com o rótulo “heurística” na tela | BCCT-12 §4.6 | Heurística não validada só orienta decisão operacional com **autorização específica, identificação explícita e limites de aplicação** |
+| P-08 | Metas para itens com validação V4/V5 | Definir depois do protocolo de campo (PB-071) | BCCT-08 §7 | Metas de validação **com fundamentação científica**; as atuais ficam provisórias (BCCT-08 §5.4 e §7) |
+| P-09 | Cardinalidade k = 2 para falhas simultâneas | Aceitar como ponto de partida, revisável com dados | D-19 | **Aprovada** como limite computacional do piloto, não científico nem definitivo; o motor deve poder evoluir para k > 2 (BCCT-12 §7.8) |
+| P-10 | Lógica difusa fora do núcleo | Aceitar | D-26 | **Aprovada**: fora do núcleo inicial, com implementação futura possível |
 
 ### 4.2 Dependem de pesquisa (não de decisão)
 
@@ -381,6 +383,22 @@ Depois disso: O (IA com verificação), P (base de campo), Q (enciclopédia) e a
 - Implementar oportunidades `OPO`.
 - Retomar o Ecossistema de Adegas antes de J, K, M e N.
 
+### 6.8 Autorização da Fase 1 (2026-12-09)
+
+O Júlio autorizou a Fase 1 da seção 6.3, nesta ordem: **J**, **K**, **L**, **R** ([BCCT-00](BCCT-00-DIRETRIZ-CIENTIFICA-ESTRATEGICA.md), §7). Condições:
+
+1. Uma etapa por vez. Ao fim de cada uma, apresentar os arquivos criados, os testes executados, os resultados, as limitações e os critérios de aceitação atendidos, e **só então** passar à seguinte.
+2. Infraestrutura mínima, escalável e extensível, sem alterar as funcionalidades operacionais e sem recriar componentes que já existem (por exemplo, o `ajv` e os testes de esquema que o projeto já usa).
+3. O Ecossistema de Adegas continua pausado.
+4. Nenhuma nova reformulação geral do planejamento, salvo impedimento arquitetural real.
+
+| Etapa | Situação em 2026-12-09 |
+|---|---|
+| J · Esquemas e infraestrutura do registro | **Executada.** Resultado descrito em [`bcct/README.md`](../../bcct/README.md); nenhum impedimento arquitetural encontrado |
+| K · Piloto | Não iniciada; espera a apresentação dos resultados da J |
+| L · Taxonomia e Observatório | Não iniciada |
+| R · Bancada de validação | Não iniciada |
+
 ---
 
 ## 7. Arquivos modificados nesta revisão
@@ -410,3 +428,4 @@ Não mudaram: BCCT-01, BCCT-02, BCCT-03, BCCT-07, `docs/teoria/`, e nenhum arqui
 | Versão | Data | Alteração |
 |---|---|---|
 | 1 | 2026-12-09 | Primeira versão: relatório da segunda revisão, com as recomendações avaliadas, o registro de inconsistências, as pendências, as decisões e a proposta da próxima etapa |
+| 1.1 | 2026-12-09 | Decisões do Júlio ([BCCT-00](BCCT-00-DIRETRIZ-CIENTIFICA-ESTRATEGICA.md), §7): coluna nova na tabela da seção 4.1; seção 6.8 nova (autorização da Fase 1 e situação das etapas). Cabeçalho atualizado. O resto do relatório não mudou |

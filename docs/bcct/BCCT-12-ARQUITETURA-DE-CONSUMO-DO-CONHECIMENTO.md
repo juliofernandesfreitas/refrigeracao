@@ -1,13 +1,13 @@
 # BCCT-12 · Arquitetura de consumo do conhecimento
 
-**Base de Conhecimento Científico e Técnico (BCCT)** · versão 2 · 2026-12-09
+**Base de Conhecimento Científico e Técnico (BCCT)** · versão 2.1 · 2026-12-09
 
 | Campo | Valor |
 |---|---|
-| Situação | Proposta para avaliação do Júlio e do ChatGPT. **Nada foi implementado** |
+| Situação | Aprovada pelo Júlio em 2026-12-09 (D-15 a D-27, com as condições do [BCCT-00](BCCT-00-DIRETRIZ-CIENTIFICA-ESTRATEGICA.md), §7). Fase 1 autorizada; **etapa J executada** (esquemas e infraestrutura do registro, seção 16). Nenhuma funcionalidade do app foi alterada |
 | Origem | [BCCT-00](BCCT-00-DIRETRIZ-CIENTIFICA-ESTRATEGICA.md), §6 da diretriz (v1); seções 7 a 10 da segunda diretriz (v2, [BCCT-00](BCCT-00-DIRETRIZ-CIENTIFICA-ESTRATEGICA.md), §4) |
 | Relação | Amplia o [BCCT-05](BCCT-05-ARQUITETURA-DO-CONHECIMENTO.md). Os princípios, a governança, o ciclo de vida e o protocolo de revisão do BCCT-05 continuam valendo; as pastas e o formato do registro são substituídos pelos daqui (seção 5) |
-| Código alterado | Nenhum |
+| Código alterado | Nenhum código do app. Etapa J: esquemas em `bcct/esquemas/`, validador em `tools/bcct/`, testes em `tests/bcct/` |
 
 ---
 
@@ -250,6 +250,8 @@ natureza: modelo-aproximado
 forca_da_evidencia: forte
 ```
 
+O exemplo é um **trecho**: mostra só os campos próprios de `CAU`. Os campos comuns a toda entrada (seção 5.2: `versao`, `situacao`, `no_principal`, `revisao`, `estado`, `historico`) ficam omitidos, e o esquema `bcct/esquemas/cau.schema.json` exige os dois grupos. Enquanto não existir um vocabulário de falhas e sintomas no registro (a criar no piloto, etapa K), `causa`, `efeito` e `interacoes[].com` aceitam um ID do registro ou um nome curto em minúsculas com hífens (`falta-de-fluido`). Sem `mecanismo`, a relação é empírica, e o esquema recusa as naturezas “consolidado” e “modelo aproximado”.
+
 ### 4.6 Estados do conhecimento e autorização
 
 A versão 1 tinha um ciclo de vida linear (Proposto → … → Aplicado → Validado, [BCCT-05](BCCT-05-ARQUITETURA-DO-CONHECIMENTO.md), §5) que misturava três perguntas diferentes: *o conhecimento é verdadeiro?*, *o código o implementa certo?* e *o Júlio permitiu usá-lo?*. A revisão 2 separa as perguntas em **eixos independentes**, cada um com seu campo em toda entrada. As definições e a forma de contar estão no [BCCT-10](BCCT-10-MATRIZ-DE-COBERTURA-CIENTIFICA.md), §1; aqui fica o que o registro e o compilador fazem com eles.
@@ -270,10 +272,14 @@ A versão 1 tinha um ciclo de vida linear (Proposto → … → Aplicado → Val
 | Classe | Exemplo | Mínimo para A1 |
 |---|---|---|
 | **S** · segurança | Carga máxima de A2L, aviso de toxicidade | Requisitos de segurança que já existem: fonte F4 conferida com página e revisão R2 ([BCCT-05](BCCT-05-ARQUITETURA-DO-CONHECIMENTO.md), §6, regra 1; [BCCT-06](BCCT-06-PADRAO-DE-DOCUMENTACAO.md), §3.7, regra 3); mais E3, X1 e VC1 ou natureza “consolidado” com norma |
-| **C** · cálculo ou diagnóstico exibido ao técnico | DTD, SA, carga térmica, regra de falha | E3, X1, R2, ficha `F-nnn` e VC1. Uma heurística de campo pode ser autorizada com VC0 **só** com decisão explícita do Júlio e com a natureza “heurística” visível na tela |
+| **C** · cálculo ou diagnóstico exibido ao técnico | DTD, SA, carga térmica, regra de falha | E3, X1, R2, ficha `F-nnn` e VC1. Uma heurística de campo pode ser autorizada com VC0 **só** com autorização específica do Júlio, com a natureza “heurística de campo” explícita na tela e com os limites de aplicação registrados na decisão (P-07). O esquema recusa A1 com VC0 sem esses três |
 | **I** · informativo | Texto da enciclopédia, explicação | R2 para aparecer ao usuário ([BCCT-11](BCCT-11-PLANO-DE-EXPANSAO-ENCICLOPEDICA.md), §12); natureza sempre visível. Não muda cálculo, então não precisa de X1 |
 
 **Legado (AL).** Os itens do inventário que já rodam no app ([BCCT-02](BCCT-02-INVENTARIO-DE-CONHECIMENTO.md); há itens só em PR, como VAC-006) não passaram por esta porta. Eles recebem AL: continuam em uso, aparecem como dívida no Observatório e, **na próxima mudança** de cada um, só passam a A1 se cumprirem o mínimo da classe. AL não é uma aprovação retroativa e não pode ser dado a nada novo.
+
+**Legado com inconsistência conhecida** *(ajuste de 2026-12-09, [BCCT-00](BCCT-00-DIRETRIZ-CIENTIFICA-ESTRATEGICA.md), §7)*. Um item AL com achado, lacuna ou pergunta aberta que aponte inconsistência (`ACH`, `LAC`, `PQ`) **não é tratado como cientificamente confiável**. A entrada lista essas pendências em `estado.pendencias` e fica em VC0 enquanto houver pendência; a revisão vai para o Programa A. Onde houver risco operacional, o Programa A propõe ao Júlio uma medida proporcional ao risco (por exemplo, aviso visível, como na regra 2 do [BCCT-05](BCCT-05-ARQUITETURA-DO-CONHECIMENTO.md), §6, ou prioridade maior para a pergunta); nenhuma medida muda o código sem a regra de ouro. Lista ausente ou vazia quer dizer “nenhuma pendência registrada”, não “conferido e sem pendências”.
+
+**O acúmulo documental não depende de autorização** *(ajuste de 2026-12-09)*. Os eixos são independentes de verdade: uma entrada pode chegar a E3, R3 e VC3 com A0. A autorização só é exigida para o **uso** por uma funcionalidade. Nenhuma regra do esquema ou do compilador impede pesquisar, documentar, revisar ou formalizar por falta de A1.
 
 **O compilador falha** se uma entrada com A1 não tiver o mínimo da classe, se uma funcionalidade usar entrada A0, ou se alguém marcar AL numa entrada criada depois desta revisão.
 
@@ -286,10 +292,10 @@ A versão 1 tinha um ciclo de vida linear (Proposto → … → Aplicado → Val
 Dados legíveis por máquina numa pasta própria na raiz; documentos de governança onde já estão.
 
 ```text
-bcct/                              ← dados da base (proposto)
+bcct/                              ← dados da base (criada na etapa J)
   esquemas/                        ← JSON Schema de cada tipo de entrada
   fontes/                          ← uma fonte por arquivo: ASHRAE-R-2022.yaml
-  taxonomia/                       ← TX-01.yaml … TX-50.yaml (nós e capítulos)
+  taxonomia/                       ← TX-01.yaml … TX-58.yaml (um arquivo por disciplina, com os nós)
   grandezas/                       ← GRZ e CST
   disciplinas/
     TX-07/
@@ -306,7 +312,7 @@ bcct/                              ← dados da base (proposto)
   campo/                           ← EXP curados e anonimizados
   itens/                           ← os itens de aplicação (TER-001.yaml …)
   funcionalidades/                 ← FUN
-docs/bcct/                         ← governança: BCCT-00 a BCCT-12, observatório/
+docs/bcct/                         ← governança: BCCT-00 a BCCT-13, observatório/
 tools/bcct/                        ← compilador, verificador, gerador de relatórios
 src/bcct/                          ← runtime (carregador, índices, motores)
 ```
@@ -323,6 +329,7 @@ Por que mudar a proposta do BCCT-05 (um `registro.yaml` único em `docs/bcct/`):
 - Campos de texto longo aceitam Markdown. Deduções e textos enciclopédicos longos podem ficar num `.md` ao lado, ligado pelo ID.
 - O perfil de profundidade dos 28 aspectos ([BCCT-06](BCCT-06-PADRAO-DE-DOCUMENTACAO.md), §11) vira campos opcionais do tipo `CPT`, agrupados nas 10 facetas do [BCCT-09](BCCT-09-TAXONOMIA-CIENTIFICA-ENCICLOPEDICA.md), §1.6. Faceta vazia é permitida; faceta inventada, não.
 - Todo arquivo tem `versao`, `situacao`, `natureza` (as 8 categorias), `revisao` (R0 a R3), `estado` (os eixos da seção 4.6) e `historico`.
+- *(Etapa J.)* O formato exato está nos esquemas de `bcct/esquemas/`. Em `estado`, escrevem-se à mão `conteudo`, `validacao` e `autorizacao`; com A1, também `classe` (S, C ou I) e `decisao` (data, ficha, limites de aplicação); com AL, `pendencias` (opcional: ausente ou vazia quer dizer “nenhuma pendência registrada”; com pendência, a validação fica em VC0). `execucao` e `uso` são gerados pelo compilador, e o esquema os recusa no arquivo. Os valores de `natureza` são escritos sem acento e com hífen (`modelo-aproximado`, `correlacao-empirica`, `heuristica-de-campo`, `nao-validado`).
 
 ### 5.3 Registro de equações
 
@@ -396,6 +403,8 @@ avaliacao:                                          # BCCT-06 §4.4
 situacao: vigente                                   # vigente | substituida | cancelada
 substituida_por: null
 ```
+
+Também é um trecho: soma-se aos campos do [BCCT-05](BCCT-05-ARQUITETURA-DO-CONHECIMENTO.md), §4.2. No esquema (`bcct/esquemas/fonte.schema.json`), `acesso` passa a ter valores fechados (`direto`, `transcricao`, `citacao`, `alvo`), com o detalhe em `acesso_nota`. `alvo` marca a fonte **ainda não consultada**: ela é alvo de pesquisa, e uma entrada que dependa só dela continua com natureza “não validado” ([BCCT-06](BCCT-06-PADRAO-DE-DOCUMENTACAO.md), §3.6, regra 1). O tipo `tese` foi acrescentado à lista do BCCT-05.
 
 ---
 
@@ -564,15 +573,16 @@ A incerteza atravessa quatro camadas, e cada uma tem um tratamento:
 | Propriedades | Incerteza declarada da equação de estado e da tabela gerada | Campo `incerteza` do `PRP` (§6), tratado como avaliação tipo B |
 | Cálculo | Propagação até as grandezas derivadas (SA, SR, DTD, CTOA, carga térmica) | Primeira ordem do GUM no aparelho, com coeficientes de sensibilidade por diferenças finitas nas funções TypeScript, e covariância entre grandezas que compartilham a mesma leitura |
 | Modelo | Desvio da correlação ou do modelo em relação aos dados que o geraram | Campo `incerteza_de_modelo` de `EQ` e `MOD`, somado à parte e mostrado separado |
-| Simulação | Parâmetros incertos do modelo | Sensibilidade local no aparelho; Monte Carlo e sensibilidade global **no build** |
+| Simulação | Parâmetros incertos do modelo | Sensibilidade local no aparelho; Monte Carlo e sensibilidade global no build **nesta fase**, com a arquitetura preparada para execução sob demanda (regra 5) |
 | Diagnóstico | Evidência perto do limiar | Classificação tri-valorada: o valor só é “alto” ou “baixo” se o intervalo inteiro estiver do mesmo lado do limiar; senão, **inconclusivo** |
 
 Regras:
 
 1. **Monte Carlo no build confere a primeira ordem.** Para cada grandeza derivada, um teste do build compara a incerteza de primeira ordem com Monte Carlo (JCGM 101) em pontos de teste. Onde a diferença passar de uma tolerância a definir, a grandeza fica marcada como “linearização insuficiente” e o aparelho mostra a incerteza com essa ressalva.
-2. **Correlações não são esquecidas.** SA e SR usam a mesma leitura de pressão e a mesma tabela; tratá-las como independentes subestima ou superestima a incerteza da evidência combinada. O núcleo guarda de que leituras cada grandeza depende (§7.2.1).
+2. **Correlações vêm da montagem real de medição** *(revisada em 2026-12-09)*. O SA usa a pressão do lado de baixa e a temperatura da linha de sucção; o SR usa a pressão do lado de alta (no ponto de líquido ou de descarga, conforme a montagem) e a temperatura da linha de líquido. Na montagem comum, são leituras diferentes. O que elas podem compartilhar, e de onde sai a correlação, depende de cada sistema e de cada atendimento: a mesma tabela ou equação de estado (erro sistemático de propriedade), o mesmo instrumento ou manifold (erro de calibração comum), a mesma pressão atmosférica de referência na conversão de pressão relativa para absoluta, o mesmo termômetro levado de um ponto a outro, ou o mesmo transitório. Por isso o núcleo **não presume** nem correlação nem independência: cada grandeza declara as leituras, os instrumentos e as propriedades de que depende, a partir da montagem de medição registrada (§7.2.1), e a covariância é calculada dessas dependências declaradas. Tratar como independentes grandezas que compartilham um efeito sistemático subestima ou superestima a incerteza da evidência combinada (JCGM 100, grandezas de entrada correlacionadas; seção a confirmar).
 3. **Incerteza não avaliada não é zero.** Se o instrumento não tem incerteza registrada, a grandeza mostra “incerteza não avaliada” e a evidência que dela depende não pode ser classificada como forte.
 4. **Limiares com fonte.** O limiar de diagnóstico é uma entrada do registro, com fonte; a incerteza decide a zona inconclusiva ao redor dele. Mudar qualquer limiar segue a regra de ouro.
+5. **Monte Carlo sob demanda, quando justificado** *(ajuste de 2026-12-09)*. Monte Carlo e a propagação avançada não ficam presos ao build para sempre. A arquitetura se prepara assim: a propagação recebe a função, as entradas com a sua distribuição, o número de amostras e a semente, e devolve o resumo da distribuição de saída; o mesmo código roda no build e pode rodar num Worker no aparelho; a semente e o número de amostras entram no registro de reprodução (§10.1). A execução no aparelho só é ligada para uma grandeza quando houver justificativa técnica (por exemplo, a marca “linearização insuficiente” da regra 1) e o custo medido couber no orçamento (§13), com decisão do Júlio pela regra de ouro.
 
 Custo: a primeira ordem precisa de uma avaliação da função por entrada incerta (diferenças finitas) a mais. Para as grandezas do ciclo, isso é da ordem de dezenas de avaliações por rodada: **estimativa a medir**, não medição.
 
@@ -580,13 +590,22 @@ Custo: a primeira ordem precisa de uma avaliação da função por entrada incer
 
 | Problema | Tratamento proposto |
 |---|---|
-| **Falhas simultâneas** | Hipóteses são conjuntos de falhas. O motor gera primeiro os conjuntos mínimos que explicam as evidências (cobertura parcimoniosa) e para numa cardinalidade máxima **k**. Proposta inicial: k = 2, revisável. Justificativa: com n falhas no catálogo, há n + n(n−1)/2 conjuntos de até duas falhas (13 falhas dão 91 conjuntos), o que cabe numa rodada; três falhas simultâneas sem nenhuma evidência a mais são raras (a confirmar com dados de campo) e explodem a lista |
+| **Falhas simultâneas** | Hipóteses são conjuntos de falhas. O motor gera primeiro os conjuntos mínimos que explicam as evidências (cobertura parcimoniosa) e para numa cardinalidade máxima **k**. Valor inicial: k = 2, como **limite computacional do piloto** (P-09), não como limite científico ou definitivo. Justificativa: com n falhas no catálogo, há n + n(n−1)/2 conjuntos de até duas falhas (13 falhas dão 91 conjuntos), o que cabe numa rodada; três falhas simultâneas sem nenhuma evidência a mais são raras (a confirmar com dados de campo) e explodem a lista |
 | **Interações** | Quando duas falhas mascaram, somam ou invertem um sintoma, isso vem do campo `interacoes` das `CAU`. Sem dado de interação, o motor supõe efeitos independentes **e diz que supôs** |
 | **Hipóteses concorrentes** | Candidatos que as evidências não separam ficam juntos, marcados como “não separados”, e o próximo teste é escolhido para separá-los |
 | **Evidências correlacionadas** | Evidências que dependem da mesma leitura formam uma **família**. Dentro da família, a força não se soma como se fossem independentes (o erro clássico do classificador ingênuo); a família conta como uma evidência, com a força da mais informativa, até haver modelo conjunto |
 | **Informação incompleta** | “Não observado” é um estado, diferente de “normal”. Uma hipótese que depende de uma leitura não feita fica “não avaliada” nesse ponto, e não “descartada” |
 | **Evidência contraditória** | Duas evidências fortes em sentidos opostos não se anulam em silêncio: o motor mostra a contradição e sugere conferir as leituras (instrumento, regime) |
 | **Fora do domínio** | Se as condições saem do domínio das `CAU` e dos `MOD` (fluido, tipo de expansão, regime transiente), o motor não conclui e diz por quê |
+
+**Caminho para mais de duas falhas** *(ajuste de 2026-12-09)*. A hipótese é um conjunto de qualquer tamanho; k é parâmetro da rodada, não do formato. Para investigar k > 2 sem explodir a lista (com 13 falhas, os conjuntos de até três já são 377):
+
+1. **Evidência primeiro.** Só entram na geração as falhas com ao menos uma `CAU` que explique alguma evidência observada.
+2. **Conjuntos mínimos, não combinações.** Gerar apenas os conjuntos mínimos que explicam as evidências anormais, pelos métodos de conflitos e de cobertura (alvos de pesquisa listados abaixo), em vez de enumerar todas as combinações.
+3. **Aprofundamento progressivo.** k + 1 só é tentado quando nenhum conjunto de até k falhas explica as evidências, ou quando sobra evidência sem explicação.
+4. **Interações próprias.** Conjuntos em que uma falha mascara, inverte ou cancela o efeito de outra (campo `interacoes` das `CAU`) são avaliados como caso próprio, e não como soma.
+5. **Orçamento medido.** A busca para no limite de tempo da rodada (§13), e o resultado diz até que cardinalidade foi examinada (“busca interrompida em k = n”); nunca omite isso.
+6. **Dados.** O k padrão é revisto com casos de laboratório e de campo (PB-014, PB-069) e com a medição de desempenho da etapa N.
 
 Fundamentos a pesquisar: Reiter (1987); de Kleer e Williams (1987); Peng e Reggia (1990); Li e Braun (residuais desacoplados); estudos de falhas múltiplas em equipamentos de refrigeração (PB-014). Nada disso foi conferido nesta revisão.
 
@@ -734,7 +753,7 @@ Duas vias, as duas só **registram** oportunidades; nenhuma implementa nada.
 1. **Registro manual `OPO`.** Toda investigação do Programa B e toda pergunta do Programa A terminam com a pergunta “isto abre alguma aplicação?”. A resposta vira uma entrada `OPO` com os 11 campos da diretriz ([BCCT-11](BCCT-11-PLANO-DE-EXPANSAO-ENCICLOPEDICA.md), §15).
 2. **Busca automática no build.** O compilador cruza as grandezas que o técnico já mede (relação `mede`, instrumentos de TX-28.2) com as `EQ` e os `MOD` do registro. Todo modelo cujas entradas são todas mensuráveis em campo, e cujo resultado nenhuma funcionalidade usa, aparece no Observatório como **candidato**. Exemplo esperado: com pressões, temperaturas e o polinômio do compressor, a vazão de refrigerante e a capacidade viram calculáveis (sensor virtual, TX-28.4).
 
-O Observatório lista as `OPO` por estado (registrada, analisada, priorizada, proposta ao Júlio, aprovada para desenvolvimento, arquivada) e por benefício para o técnico. Só a aprovação do Júlio transforma uma `OPO` em trabalho de desenvolvimento, e só nas etapas que ele liberar.
+O Observatório lista as `OPO` pelos estados do [BCCT-11](BCCT-11-PLANO-DE-EXPANSAO-ENCICLOPEDICA.md), §15.3 (registrada, analisada, priorizada, descartada, em desenvolvimento, entregue) e por benefício para o técnico. Só a aprovação do Júlio transforma uma `OPO` em trabalho de desenvolvimento, e só nas etapas que ele liberar.
 
 ---
 
@@ -769,11 +788,13 @@ Regras:
 
 **Achado no código existente.** O app já tem atualização remota do próprio código web (`src/atualizacao/`, com `@capgo/capacitor-updater`). O `versao.json` traz o SHA-256 do pacote, mas o `versao.json` e o pacote vêm da mesma origem, e há várias origens possíveis (o site, um ramo do GitHub e uma prévia de deploy). Isso protege contra corrupção, não contra um pacote adulterado numa dessas origens. Como esse canal atualiza também os cálculos, o risco não é só da BCCT. **Nenhuma mudança foi feita.** Registrado para decisão do Júlio no [BCCT-13](BCCT-13-RELATORIO-DA-SEGUNDA-REVISAO.md), §4. Se o atualizador oferece assinatura ou criptografia de pacote, isso está **a confirmar** na documentação dele.
 
+**Decisão de 2026-12-09 (P-02).** O estudo da autenticação criptográfica das atualizações remotas está aprovado e ainda não começou. Toda distribuição remota de pacotes científicos terá mecanismos de autenticidade e de integridade (assinatura do manifesto e hash de cada pacote); pacote que chega por fora do APK sem assinatura válida é recusado. O canal atual de atualização do app não foi alterado.
+
 ---
 
 ## 13. Orçamento de desempenho
 
-Referência: **Samsung Galaxy S25 Ultra**, com tela de até 120 Hz (processador e memória a confirmar na especificação do fabricante; na versão 1 vieram de conhecimento geral, sem consulta). A 120 Hz, cada quadro tem **8,33 ms** (1000 ms ÷ 120). O app também precisa rodar bem em aparelhos mais simples, que serão o limite real.
+Referência: **Samsung Galaxy S25 Ultra**, com tela de até 120 Hz (processador e memória a confirmar na especificação do fabricante; na versão 1 vieram de conhecimento geral, sem consulta). A 120 Hz, cada quadro tem **8,33 ms** (1000 ms ÷ 120). O app também precisa rodar bem em aparelhos mais simples, que serão o limite real. *(P-05, 2026-12-09: o S25 Ultra continua como referência de alto desempenho; o aparelho intermediário de referência será definido depois.)*
 
 | Regra | Limite proposto |
 |---|---|
@@ -786,12 +807,12 @@ Referência: **Samsung Galaxy S25 Ultra**, com tela de até 120 Hz (processador 
 | Memória | Pacotes descarregados quando a tela fecha, exceto o núcleo |
 | Inicialização *(revisão 2)* | Nenhum pacote da BCCT carregado na abertura do app; nenhum trabalho da BCCT antes da primeira tela |
 | Bateria *(revisão 2)* | Nenhum trabalho da BCCT em segundo plano; Workers só enquanto a tela precisa; a consulta a manifestos remotos aproveita a verificação de atualização que o app já faz, sem criar outra periódica |
-| Incerteza *(revisão 2)* | Primeira ordem dentro do orçamento da rodada de diagnóstico; Monte Carlo só no build (§7.7) |
-| Falhas simultâneas *(revisão 2)* | Cardinalidade k = 2 (§7.8). Ordem de grandeza **estimada**: algumas centenas de candidatos, cada um comparado com dezenas de evidências, dentro dos 16 ms da rodada. A medir na etapa N |
+| Incerteza *(revisão 2)* | Primeira ordem dentro do orçamento da rodada de diagnóstico; Monte Carlo no build nesta fase; sob demanda no aparelho só com justificativa técnica e custo medido (§7.7, regra 5) |
+| Falhas simultâneas *(revisão 2)* | Cardinalidade k = 2 no piloto, como limite computacional; k maior pelo caminho do §7.8, dentro do orçamento medido. Ordem de grandeza **estimada**: algumas centenas de candidatos, cada um comparado com dezenas de evidências, dentro dos 16 ms da rodada. A medir na etapa N |
 
 Como medir: o projeto já tem `tools/medir-simulador/` (Chromium com limitação de CPU). A etapa de runtime deve criar uma medição equivalente para carga de pacote, busca e inferência, e repetir a medição no S25 Ultra real antes de qualquer mudança visível ao usuário.
 
-**Medido × estimado.** Os únicos números medidos deste documento estão na seção 2 (build de produção de 2026-12-09, versão 1). A revisão 2 não fez medição nova. Todo o resto desta seção é **meta** (o limite proposto) ou **estimativa** (conta para dimensionar), e cada um está escrito como tal. Para aparelhos mais simples, a referência continua sendo a medição com CPU limitada (`tools/medir-simulador/`); qual aparelho de entrada vale como piso é decisão do Júlio (D-27).
+**Medido × estimado.** Os únicos números medidos deste documento estão na seção 2 (build de produção de 2026-12-09, versão 1). A revisão 2 não fez medição nova. Todo o resto desta seção é **meta** (o limite proposto) ou **estimativa** (conta para dimensionar), e cada um está escrito como tal. Para aparelhos mais simples, a referência continua sendo a medição com CPU limitada (`tools/medir-simulador/`); o aparelho intermediário de referência será definido pelo Júlio (D-27, P-05).
 
 Estimativa de tamanho, para dimensionar (não é medição): uma entrada de conceito com cerca de 2 a 4 kB de YAML vira 1,5 a 3 kB de JSON e cerca de 1 kB comprimida. Dez mil entradas dariam de 15 a 30 MB sem compressão. Por isso a enciclopédia **precisa** ser dividida em pacotes por área.
 
@@ -853,41 +874,43 @@ As etapas A a I do [BCCT-05](BCCT-05-ARQUITETURA-DO-CONHECIMENTO.md), §9, conti
 | **S** *(revisão 2)* | Registro de reprodução nos resultados salvos e reavaliação no build (§10.1) | Sim | M, N |
 | — | Retomada do Ecossistema de Adegas | Sim | J, K, M, N |
 
-Nenhuma etapa foi iniciada, inclusive R e S. Cada uma precisa de aprovação, e as que tocam cálculo seguem a regra de ouro. A ordem proposta para a próxima etapa está no [BCCT-13](BCCT-13-RELATORIO-DA-SEGUNDA-REVISAO.md), §6.
+**Autorização de 2026-12-09.** A Fase 1 do [BCCT-13](BCCT-13-RELATORIO-DA-SEGUNDA-REVISAO.md), §6.3, foi autorizada na ordem J, K, L, R, uma etapa por vez, com os resultados de cada uma apresentados antes da seguinte. A etapa **J** foi executada em 2026-12-09 (o que ela entrega está em [`bcct/README.md`](../../bcct/README.md)); K, L e R ainda não começaram. As demais etapas (M, N, O, P, Q, S) continuam sem aprovação, e as que tocam cálculo seguem a regra de ouro.
 
 ---
 
 ## 17. Decisões para o Júlio e o ChatGPT
 
-| # | Decisão | Proposta |
-|---|---|---|
-| D-01 | Aceitar a taxonomia em dois eixos (ciência `TX` × aplicação) | Sim |
-| D-02 | Aceitar a escala de cobertura C0–C6, sem percentuais | Sim |
-| D-03 | Pasta `bcct/` na raiz para dados; `docs/bcct/` para governança | Sim |
-| D-04 | YAML com um arquivo por entrada, validado por JSON Schema | Sim |
-| D-05 | Novos tipos com quatro dígitos (`EQ-0001`); fontes com chave mnemônica | Sim |
-| D-06 | Grafo só no build; nenhum banco de grafos | Sim |
-| D-07 | Motor universal de inferência, migrado em modo sombra | Sim, como etapa futura |
-| D-08 | Pacotes de texto atualizáveis sem nova versão do app; nada que mude cálculo | Sim |
-| D-09 | Escopo do piloto (etapa K) | As cerca de 10 entradas da seção 16 |
-| D-10 | Enciclopédia: seção dentro do app ou aplicativo separado | A decidir |
-| D-11 | Licença do conteúdo da própria BCCT | A decidir |
-| D-12 | Uso de valores calculados no REFPROP como fixture publicada no repositório | Conferir os termos da licença antes |
-| D-13 | Proporção de tempo entre Programa A e Programa B em cada ciclo | A decidir pelo Júlio |
-| D-14 | Ordem dos ciclos B1 a B4 do [BCCT-11](BCCT-11-PLANO-DE-EXPANSAO-ENCICLOPEDICA.md), §4 | Revista na versão 2 do BCCT-11 pelas prioridades da segunda diretriz |
-| D-15 | IDs com largura mínima, identidade pelo valor numérico, colisão resolvida no CI (ARQ-01, §4.2) | Sim |
-| D-16 | Relação causal como entrada `CAU`, com evidência a favor e contra (ARQ-02, §4.5) | Sim |
-| D-17 | Seis eixos de estado; verificação separada de validação; autorização por classe S, C e I; estado legado AL (ARQ-03, §4.6) | Sim |
-| D-18 | Incerteza: primeira ordem no aparelho, Monte Carlo no build, resultado inconclusivo (ARQ-04, §7.7) | Sim |
-| D-19 | Cardinalidade inicial k = 2 para falhas simultâneas (ARQ-05, §7.8) | Sim, revisável com dados |
-| D-20 | Arranjo de validação independente com conjunto reservado (ARQ-06, §7.9; etapa R) | Sim |
-| D-21 | Assinatura de pacotes só na fase 2; decidir sobre o canal de atualização atual do app (ARQ-07, §12.1) | Fase 2 sim; canal atual: a decidir |
-| D-22 | IA redige, motor calcula; verificação em sete passos (ARQ-08, §8.1) | Sim |
-| D-23 | Registro de reprodução em cada resultado salvo (ARQ-09, §10.1; etapa S) | Sim |
-| D-24 | Registro `OPO` e busca de candidatos no build (ARQ-10, §11.4) | Sim |
-| D-25 | Núcleo do motor com as abordagens marcadas “núcleo” na seção 7.2.4; as outras como módulos futuros | Sim |
-| D-26 | Não adotar lógica difusa no núcleo | Sim, reavaliável |
-| D-27 | Aparelho de entrada que serve de piso para o orçamento de desempenho | A decidir pelo Júlio |
+| # | Decisão | Proposta | Decisão do Júlio (2026-12-09) |
+|---|---|---|---|
+| D-01 | Aceitar a taxonomia em dois eixos (ciência `TX` × aplicação) | Sim | — |
+| D-02 | Aceitar a escala de cobertura C0–C6, sem percentuais | Sim | — |
+| D-03 | Pasta `bcct/` na raiz para dados; `docs/bcct/` para governança | Sim | Sem decisão específica; a etapa J, autorizada ([BCCT-13](BCCT-13-RELATORIO-DA-SEGUNDA-REVISAO.md), §6.3), usa esta proposta |
+| D-04 | YAML com um arquivo por entrada, validado por JSON Schema | Sim | Sem decisão específica; a etapa J, autorizada ([BCCT-13](BCCT-13-RELATORIO-DA-SEGUNDA-REVISAO.md), §6.3), usa esta proposta |
+| D-05 | Novos tipos com quatro dígitos (`EQ-0001`); fontes com chave mnemônica | Sim | Sem decisão específica; a etapa J, autorizada ([BCCT-13](BCCT-13-RELATORIO-DA-SEGUNDA-REVISAO.md), §6.3), usa esta proposta |
+| D-06 | Grafo só no build; nenhum banco de grafos | Sim | — |
+| D-07 | Motor universal de inferência, migrado em modo sombra | Sim, como etapa futura | — |
+| D-08 | Pacotes de texto atualizáveis sem nova versão do app; nada que mude cálculo | Sim | — |
+| D-09 | Escopo do piloto (etapa K) | As cerca de 10 entradas da seção 16 | — |
+| D-10 | Enciclopédia: seção dentro do app ou aplicativo separado | A decidir | Dentro do próprio app (P-04) |
+| D-11 | Licença do conteúdo da própria BCCT | A decidir | Direitos sobre o conteúdo original da BCCT preservados; licenças das fontes externas respeitadas (P-04) |
+| D-12 | Uso de valores calculados no REFPROP como fixture publicada no repositório | Conferir os termos da licença antes | Nenhum dado derivado do REFPROP publicado antes da conferência das condições de licença (P-04) |
+| D-13 | Proporção de tempo entre Programa A e Programa B em cada ciclo | A decidir pelo Júlio | — |
+| D-14 | Ordem dos ciclos B1 a B4 do [BCCT-11](BCCT-11-PLANO-DE-EXPANSAO-ENCICLOPEDICA.md), §4 | Revista na versão 2 do BCCT-11 pelas prioridades da segunda diretriz | Aprovada (P-06) |
+| D-15 | IDs com largura mínima, identidade pelo valor numérico, colisão resolvida no CI (ARQ-01, §4.2) | Sim | Aprovada (P-03) |
+| D-16 | Relação causal como entrada `CAU`, com evidência a favor e contra (ARQ-02, §4.5) | Sim | Aprovada (P-03) |
+| D-17 | Seis eixos de estado; verificação separada de validação; autorização por classe S, C e I; estado legado AL (ARQ-03, §4.6) | Sim | Aprovada (P-03), com os ajustes do §4.6 (legado com pendências; acúmulo documental sem depender de A1) |
+| D-18 | Incerteza: primeira ordem no aparelho, Monte Carlo no build, resultado inconclusivo (ARQ-04, §7.7) | Sim | Aprovada com ajuste: Monte Carlo no build nesta fase, arquitetura preparada para execução sob demanda (§7.7, regra 5) |
+| D-19 | Cardinalidade inicial k = 2 para falhas simultâneas (ARQ-05, §7.8) | Sim, revisável com dados | Aprovada como limite computacional do piloto, não científico (P-09); caminho para k > 2 no §7.8 |
+| D-20 | Arranjo de validação independente com conjunto reservado (ARQ-06, §7.9; etapa R) | Sim | Aprovada (P-03) |
+| D-21 | Assinatura de pacotes só na fase 2; decidir sobre o canal de atualização atual do app (ARQ-07, §12.1) | Fase 2 sim; canal atual: a decidir | Aprovada (P-03). Estudo da autenticação criptográfica das atualizações remotas aprovado (P-02); distribuição remota de pacotes científicos sempre com autenticidade e integridade (§12.1) |
+| D-22 | IA redige, motor calcula; verificação em sete passos (ARQ-08, §8.1) | Sim | Aprovada (P-03) |
+| D-23 | Registro de reprodução em cada resultado salvo (ARQ-09, §10.1; etapa S) | Sim | Aprovada (P-03) |
+| D-24 | Registro `OPO` e busca de candidatos no build (ARQ-10, §11.4) | Sim | Aprovada (P-03) |
+| D-25 | Núcleo do motor com as abordagens marcadas “núcleo” na seção 7.2.4; as outras como módulos futuros | Sim | Aprovada (P-03) |
+| D-26 | Não adotar lógica difusa no núcleo | Sim, reavaliável | Aprovada: fora do núcleo inicial, com implementação futura possível (P-10) |
+| D-27 | Aparelho de entrada que serve de piso para o orçamento de desempenho | A decidir pelo Júlio | S25 Ultra como referência de alto desempenho; aparelho intermediário de referência a definir (P-05) |
+
+“—”: sem decisão específica na mensagem de 2026-12-09. Nessa mensagem o Júlio aprovou a direção geral da BCCT e da arquitetura ([BCCT-00](BCCT-00-DIRETRIZ-CIENTIFICA-ESTRATEGICA.md), §7); D-13 (proporção entre os Programas A e B) continua a decidir.
 
 ---
 
@@ -897,3 +920,4 @@ Nenhuma etapa foi iniciada, inclusive R e S. Cada uma precisa de aprovação, e 
 |---|---|---|
 | 1 | 2026-12-09 | Primeira versão: camadas de autoria a consumo; tipos de entrada e relações; grafo só no build; pastas e formatos; registro de equações; propriedades; motores; IA; busca; versões; pacotes; orçamento de desempenho; compatibilidade com as adegas; etapas J a Q; decisões |
 | 2 | 2026-12-09 | Segunda diretriz ([BCCT-00](BCCT-00-DIRETRIZ-CIENTIFICA-ESTRATEGICA.md), §4). Respostas ARQ-01 a ARQ-10 (seção 0.1). **§4.2** reescrita: largura mínima, identidade numérica, colisão no CI; texto anterior: “Os novos tipos usam quatro dígitos (`EQ-0001`), para comportar milhares de entradas sem mudar de formato. Os itens de aplicação mantêm três dígitos.” **Tipos novos** `CAU` (§4.5) e `OPO` (§11.4); relação nova `verifica`; `valida` redefinida como validação contra a realidade. **§4.6** estados e autorização. **§7.2** reescrita: núcleo e módulos, rodada, avaliação das 21 abordagens, rótulos de saída; o passo 4 do modo sombra dizia “Só depois de concordância completa, e com a aprovação do Júlio, a tela passa a usar o motor novo”, e agora o modo sombra é declarado teste de regressão, com a validade avaliada à parte (§7.2.6, §7.9). **§7.7 a §7.9, §8.1, §10.1, §11.4, §12.1** novas. **§13**: especificação do S25 Ultra marcada a confirmar (vinha de conhecimento geral); metas de inicialização, bateria, incerteza e falhas simultâneas; separação entre medido e estimado. **§14** novas linhas; **§16** etapas R e S; **§17** decisões D-15 a D-27. Exemplo `EQ-0001`: nó secundário TX-11.12 acrescentado. Nada foi implementado |
+| 2.1 | 2026-12-09 | Terceira mensagem do Júlio ([BCCT-00](BCCT-00-DIRETRIZ-CIENTIFICA-ESTRATEGICA.md), §7): decisões e ajustes pontuais, sem reformulação geral. **§7.7 regra 2** reescrita; texto anterior: “**Correlações não são esquecidas.** SA e SR usam a mesma leitura de pressão e a mesma tabela; tratá-las como independentes subestima ou superestima a incerteza da evidência combinada. O núcleo guarda de que leituras cada grandeza depende (§7.2.1).” **§7.7** linha Simulação (era “Sensibilidade local no aparelho; Monte Carlo e sensibilidade global **no build**”) e regra 5 nova. **§7.8**: “Proposta inicial: k = 2, revisável” passou a limite computacional do piloto; caminho para k > 2. **§4.6**: classe C com P-07; legado com pendências; acúmulo documental independente de A1. **§4.5 e §5.5**: notas de que os exemplos são trechos. **§5.2**: formato dos campos de estado. **§11.4**: estados das `OPO` alinhados ao BCCT-11, §15.3; texto anterior: “(registrada, analisada, priorizada, proposta ao Júlio, aprovada para desenvolvimento, arquivada)”. **§12.1**: decisão P-02. **§13**: P-05; linha Incerteza (era “Primeira ordem dentro do orçamento da rodada de diagnóstico; Monte Carlo só no build (§7.7)”) e linha Falhas simultâneas. **§16**: autorização da Fase 1 e etapa J executada; texto anterior: “Nenhuma etapa foi iniciada, inclusive R e S. Cada uma precisa de aprovação, e as que tocam cálculo seguem a regra de ouro. A ordem proposta para a próxima etapa está no BCCT-13, §6.” **§17**: coluna com as decisões do Júlio. **§5.1**, no desenho das pastas: `bcct/` deixou de ser “(proposto)”; taxonomia “TX-01.yaml … TX-50.yaml (nós e capítulos)” passou a TX-58, um arquivo por disciplina; governança “BCCT-00 a BCCT-12” passou a BCCT-13. Cabeçalho: situação e código alterado |

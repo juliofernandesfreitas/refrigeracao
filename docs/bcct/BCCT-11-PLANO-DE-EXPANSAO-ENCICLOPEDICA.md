@@ -1,10 +1,10 @@
 # BCCT-11 · Plano de expansão enciclopédica (Programa B)
 
-**Base de Conhecimento Científico e Técnico (BCCT)** · versão 2 · 2026-12-09
+**Base de Conhecimento Científico e Técnico (BCCT)** · versão 2.1 · 2026-12-09
 
 | Campo | Valor |
 |---|---|
-| Situação | Proposta para avaliação do Júlio e do ChatGPT |
+| Situação | Aprovado pelo Júlio em 2026-12-09: ordem dos ciclos e das investigações (P-06); frentes FB-51 a FB-58 (P-01) |
 | Origem | [BCCT-00](BCCT-00-DIRETRIZ-CIENTIFICA-ESTRATEGICA.md), §2, §3 e §7 da diretriz; seção 6 da segunda diretriz ([BCCT-00](BCCT-00-DIRETRIZ-CIENTIFICA-ESTRATEGICA.md), §4) |
 | Relação | O Programa A continua no [BCCT-07](BCCT-07-PLANO-DE-PESQUISA.md). Este documento cria o Programa B |
 | Código alterado | Nenhum |
@@ -238,7 +238,7 @@ As 30 perguntas e o texto do BCCT-07 continuam valendo como estão. O BCCT-07 ga
 
 Cada disciplina da taxonomia tem uma frente permanente com o mesmo número: `FB-07` é a frente de `TX-07`. A frente reúne as investigações, as fontes e o histórico da disciplina.
 
-Na revisão 2, a coluna “Ciclo de entrada” segue a seção 4.2, e a coluna “v1” guarda o ciclo da versão 1. As frentes FB-51 a FB-58 acompanham as disciplinas novas e ficam com a mesma situação delas: propostas até a aprovação do Júlio ([BCCT-09](BCCT-09-TAXONOMIA-CIENTIFICA-ENCICLOPEDICA.md), §2.1).
+Na revisão 2, a coluna “Ciclo de entrada” segue a seção 4.2, e a coluna “v1” guarda o ciclo da versão 1. As frentes FB-51 a FB-58 acompanham as disciplinas novas e têm a mesma situação delas: aprovadas pelo Júlio em 2026-12-09 (P-01; [BCCT-09](BCCT-09-TAXONOMIA-CIENTIFICA-ENCICLOPEDICA.md), §2.1).
 
 | Frente | Disciplina | Ciclo de entrada | v1 | Primeiro foco |
 |---|---|---|---|---|
@@ -690,3 +690,4 @@ Nenhuma oportunidade passa de **priorizada** para **em desenvolvimento** sem apr
 |---|---|---|
 | 1 | 2026-12-09 | Primeira versão: dois programas e um registro; método; fontes, natureza epistêmica, IA, direitos autorais; ciclos B1 a B5; 50 frentes; 64 investigações iniciais; semente de equações; papéis; texto para o ChatGPT; enciclopédia ao usuário; riscos |
 | 2 | 2026-12-09 | Segunda diretriz. **Critérios de prioridade** (4.1): a segurança deixou de ser o primeiro critério do Programa B e virou precedência do Programa A; entraram as prioridades da segunda diretriz. **Ciclos** (4.2) reordenados: B1 fundação científica, B2 termodinâmica avançada e ciências térmicas, B3 computação e conhecimento, B4 engenharias, B5 aplicações, disciplinas novas e fronteira; a meta “TX-45 sobe para D4” saiu do B1. **Tipos de pesquisa** (4.3). Frentes com ciclo novo e coluna v1; FB-51 a FB-58. Seção 7 renomeada (“Primeiro lote” → “Lote de investigações”), reorganizada por ciclo, com colunas Tipo e v1; PB-012 passou para o B5; PB-011 ficou no B1 (PQ-17); 40 investigações novas (PB-065 a PB-104). Semente de equações ampliada. Texto para o ChatGPT com regras 12 e 13. **Seção 15 nova**, descoberta permanente de aplicações, com os 11 campos; histórico passou a seção 16. O Programa A não mudou |
+| 2.1 | 2026-12-09 | Terceira mensagem do Júlio ([BCCT-00](BCCT-00-DIRETRIZ-CIENTIFICA-ESTRATEGICA.md), §7): ordem dos ciclos e das investigações aprovada (P-06); FB-51 a FB-58 aprovadas (P-01). Seção 6, texto anterior: “ficam com a mesma situação delas: propostas até a aprovação do Júlio”. Cabeçalho atualizado. Nenhuma investigação mudou |

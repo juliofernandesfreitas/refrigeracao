@@ -6,20 +6,24 @@
 
 | Doc | Título | O que responde | Situação |
 |---|---|---|---|
-| [00](BCCT-00-DIRETRIZ-CIENTIFICA-ESTRATEGICA.md) | Diretriz científica estratégica | O que o Júlio determinou, e onde cada ponto virou regra. Versão 1 (seção 1) e segunda diretriz (seção 4) | Diretriz em vigor (versões 1 e 2) |
+| [00](BCCT-00-DIRETRIZ-CIENTIFICA-ESTRATEGICA.md) | Diretriz científica estratégica | O que o Júlio determinou, e onde cada ponto virou regra. Versão 1 (seção 1), segunda diretriz (seção 4) e aprovação com autorização da Fase 1 (seção 7) | Diretriz em vigor (versões 1, 2 e 3) |
 | [01](BCCT-01-AUDITORIA-CIENTIFICA.md) | Auditoria científica | O que está certo, errado ou frágil no app hoje (26 achados) | Aprovada como diagnóstico inicial |
 | [02](BCCT-02-INVENTARIO-DE-CONHECIMENTO.md) | Inventário do conhecimento | Os 130 itens que o código usa, com fonte, código, teste e classificação | Revisado (1.1) |
 | [03](BCCT-03-MAPA-DE-LACUNAS.md) | Mapa de lacunas | O que o app ainda não sabe (34 lacunas) | Revisado (1.1) |
-| [04](BCCT-04-INDICE-MESTRE-CIENTIFICO.md) | Índice mestre | Regras de ID (sem limite de quantidade) e índices cruzados | Revisado (2) |
+| [04](BCCT-04-INDICE-MESTRE-CIENTIFICO.md) | Índice mestre | Regras de ID (sem limite de quantidade) e índices cruzados | Revisado (2.1) |
 | [05](BCCT-05-ARQUITETURA-DO-CONHECIMENTO.md) | Arquitetura do conhecimento | Rastreabilidade, governança, ciclo de vida, revisão externa | Revisado (2) |
 | [06](BCCT-06-PADRAO-DE-DOCUMENTACAO.md) | Padrão de documentação | Como escrever, classificar e citar; perfil de 28 aspectos; estados e relação causal | Revisado (2) |
 | [07](BCCT-07-PLANO-DE-PESQUISA.md) | Plano de pesquisa · **Programa A** | As 30 perguntas para consolidar o que o app usa | Revisado (1.1); sem mudança na revisão 2 |
-| [08](BCCT-08-MATRIZ-DE-VALIDACAO.md) | Matriz de validação | Como cada item é e deve ser validado; verificação × validação | Revisado (2) |
-| [09](BCCT-09-TAXONOMIA-CIENTIFICA-ENCICLOPEDICA.md) | Taxonomia científica enciclopédica | O mapa das 58 disciplinas (8 novas propostas), desdobradas sem grau máximo | Proposta (versão 2) |
+| [08](BCCT-08-MATRIZ-DE-VALIDACAO.md) | Matriz de validação | Como cada item é e deve ser validado; verificação × validação | Revisado (2.1); metas provisórias (P-08) |
+| [09](BCCT-09-TAXONOMIA-CIENTIFICA-ENCICLOPEDICA.md) | Taxonomia científica enciclopédica | O mapa das 58 disciplinas e 542 subdisciplinas, desdobradas sem grau máximo | Aprovada (versão 2.1) |
 | [10](BCCT-10-MATRIZ-DE-COBERTURA-CIENTIFICA.md) | Matriz de cobertura e Observatório | Estados do conhecimento, cobertura por disciplina, oportunidades e indicadores, sem percentuais | Proposta (versão 2) |
-| [11](BCCT-11-PLANO-DE-EXPANSAO-ENCICLOPEDICA.md) | Plano de expansão · **Programa B** | Como pesquisar todas as disciplinas, com rigor e sem limite; ciclos pelas prioridades; descoberta de aplicações | Proposta (versão 2) |
-| [12](BCCT-12-ARQUITETURA-DE-CONSUMO-DO-CONHECIMENTO.md) | Arquitetura de consumo | Como a base cresce e chega ao celular sem pesar; respostas ARQ-01 a ARQ-10; motor universal de inferência | Proposta (versão 2) |
-| [13](BCCT-13-RELATORIO-DA-SEGUNDA-REVISAO.md) | Relatório da segunda revisão | O que foi aceito, recusado ou modificado da revisão do ChatGPT; inconsistências; pendências; próxima etapa | Relatório para avaliação |
+| [11](BCCT-11-PLANO-DE-EXPANSAO-ENCICLOPEDICA.md) | Plano de expansão · **Programa B** | Como pesquisar todas as disciplinas, com rigor e sem limite; ciclos pelas prioridades; descoberta de aplicações | Aprovado (versão 2.1) |
+| [12](BCCT-12-ARQUITETURA-DE-CONSUMO-DO-CONHECIMENTO.md) | Arquitetura de consumo | Como a base cresce e chega ao celular sem pesar; respostas ARQ-01 a ARQ-10; motor universal de inferência | Aprovada (versão 2.1); etapa J executada |
+| [13](BCCT-13-RELATORIO-DA-SEGUNDA-REVISAO.md) | Relatório da segunda revisão | O que foi aceito, recusado ou modificado da revisão do ChatGPT; inconsistências; pendências; próxima etapa | Avaliado (1.1): decisões e autorização da Fase 1 |
+
+## Registro legível por máquina
+
+Os dados da base ficam em [`bcct/`](../../bcct/README.md), na raiz do repositório: esquemas JSON (etapa J) e, a partir da etapa K, as entradas. Os documentos desta pasta são a governança; o registro é o que o compilador lê ([BCCT-12](BCCT-12-ARQUITETURA-DE-CONSUMO-DO-CONHECIMENTO.md), §5).
 
 ## Ordem de leitura sugerida
 

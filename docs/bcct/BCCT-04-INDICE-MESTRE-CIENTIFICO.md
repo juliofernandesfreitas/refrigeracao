@@ -83,7 +83,7 @@ O conteúdo de cada item (fórmula, valor e classificação) está no [BCCT-02](
 Regras que valem junto com as da seção 1:
 
 1. Cada item deste índice tem um nó `TX` principal, listado no [BCCT-10](BCCT-10-MATRIZ-DE-COBERTURA-CIENTIFICA.md), §3.
-2. Os IDs novos nascem quando a entrada é criada. Não se reservam faixas. *Exceção (revisão 2):* os códigos das disciplinas e subdisciplinas propostas (TX-51 a TX-58 e as subdisciplinas novas da versão 2 do [BCCT-09](BCCT-09-TAXONOMIA-CIENTIFICA-ENCICLOPEDICA.md)) já constam no BCCT-09 com a situação “proposta”, para que a revisão possa citá-los. Se uma proposta for recusada, o código fica como “Retirado” e não é reaproveitado.
+2. Os IDs novos nascem quando a entrada é criada. Não se reservam faixas. *Exceção (revisão 2):* os códigos das disciplinas e subdisciplinas propostas (TX-51 a TX-58 e as subdisciplinas novas da versão 2 do [BCCT-09](BCCT-09-TAXONOMIA-CIENTIFICA-ENCICLOPEDICA.md)) já constam no BCCT-09 com a situação “proposta”, para que a revisão possa citá-los. Se uma proposta for recusada, o código fica como “Retirado” e não é reaproveitado. *(2026-12-09: aprovados pelo Júlio, P-01; deixaram de ser propostas.)*
 3. Fontes têm chave mnemônica (`ASHRAE-R-2022`), não número. Se duas coincidirem, a segunda ganha sufixo (`-B`).
 4. *(Revisão 2.)* Códigos `TX`: o número da disciplina tem no mínimo dois dígitos (`TX-100` é válido); subdisciplinas e capítulos não têm limite de número nem de profundidade. A taxonomia tem 58 disciplinas na versão 2, e esse número não é teto.
 5. *(Revisão 2.)* Se dois trabalhos paralelos criarem o mesmo número, o ID só é definitivo quando chega à `main`; o CI recusa o segundo, que renumera antes de entrar.
@@ -489,3 +489,4 @@ Regras que valem junto com as da seção 1:
 | 1 | 2026-12-09 | Versão da auditoria inicial |
 | 1.1 | 2026-12-09 | Revisão pela diretriz científica estratégica ([BCCT-00](BCCT-00-DIRETRIZ-CIENTIFICA-ESTRATEGICA.md)): “Projeto 3 PhDs” retirado do cabeçalho; nova seção 1.3 com os novos tipos de ID e o eixo científico. Nenhum ID existente foi alterado |
 | 2 | 2026-12-09 | Segunda diretriz ([BCCT-00](BCCT-00-DIRETRIZ-CIENTIFICA-ESTRATEGICA.md), §4), ARQ-01: regra 1 da seção 1 com largura mínima e ordenação numérica; seção 1.3 com `CAU`, `OPO`, contagens de `PB` e `FB`, exceção dos códigos `TX` propostos e regras 4 e 5. Texto anterior da linha dos tipos novos: “Quatro dígitos (`EQ-0001`)”. Nenhum ID existente foi alterado |
+| 2.1 | 2026-12-09 | Terceira mensagem do Júlio ([BCCT-00](BCCT-00-DIRETRIZ-CIENTIFICA-ESTRATEGICA.md), §7): nota na regra 2 da seção 1.3 (TX-51 a TX-58 e subdisciplinas novas aprovadas, P-01). Nenhum ID mudou |

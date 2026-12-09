@@ -1,10 +1,10 @@
 # BCCT-09 · Taxonomia científica enciclopédica
 
-**Base de Conhecimento Científico e Técnico (BCCT)** · versão 2 da taxonomia · 2026-12-09
+**Base de Conhecimento Científico e Técnico (BCCT)** · versão 2.1 da taxonomia · 2026-12-09
 
 | Campo | Valor |
 |---|---|
-| Situação | Proposta para avaliação do Júlio e do ChatGPT |
+| Situação | Aprovada pelo Júlio em 2026-12-09 (direção geral, 58 disciplinas, 542 subdisciplinas; P-01). Os números não são limites |
 | Origem | [BCCT-00](BCCT-00-DIRETRIZ-CIENTIFICA-ESTRATEGICA.md), §2 e §4 da diretriz (v1); seção 3 da segunda diretriz (v2, [BCCT-00](BCCT-00-DIRETRIZ-CIENTIFICA-ESTRATEGICA.md), §4) |
 | Código alterado | Nenhum |
 | Usado por | [BCCT-10](BCCT-10-MATRIZ-DE-COBERTURA-CIENTIFICA.md) (cobertura por nó), [BCCT-11](BCCT-11-PLANO-DE-EXPANSAO-ENCICLOPEDICA.md) (frentes de pesquisa), [BCCT-12](BCCT-12-ARQUITETURA-DE-CONSUMO-DO-CONHECIMENTO.md) (organização dos registros e dos pacotes) |
@@ -205,7 +205,7 @@ Todas as 35 áreas da lista da primeira diretriz (§4) estão cobertas. Na vers�
 
 Cada frente foi decidida pelo critério da seção 1.8. Resultado: **8 disciplinas novas** (que absorvem 10 frentes) e **5 frentes incorporadas** a disciplinas existentes, todas com relações transversais. Nenhuma frente foi descartada.
 
-**Situação: proposta.** Pela seção 13 (regra 4), o Júlio aprova nós de disciplina e de subdisciplina, e proposta feita por IA entra como proposta. As disciplinas TX-51 a TX-58, a área IX e as subdisciplinas novas da versão 2 ficam registradas com essa situação até a aprovação. Os códigos já estão reservados neste documento para que a revisão do ChatGPT e do Júlio possa citá-los; se uma proposta for recusada, o código fica como “Retirado”, com o motivo, e não é reaproveitado (seção 1.2).
+**Situação: aprovada (2026-12-09, P-01).** O Júlio aprovou as disciplinas TX-51 a TX-58, a área IX e as subdisciplinas novas da versão 2 ([BCCT-00](BCCT-00-DIRETRIZ-CIENTIFICA-ESTRATEGICA.md), §7). Com isso, a taxonomia tem 58 disciplinas e 542 subdisciplinas com código, números que descrevem o estado atual do mapa e não são limites. Texto anterior desta nota no histórico (seção 14).
 
 | Frente | Decisão | Onde | Justificativa |
 |---|---|---|---|
@@ -1531,3 +1531,4 @@ Como as camadas orientam a ordem da pesquisa, em espiral e não camada por camad
 |---|---|---|
 | 1 | 2026-12-09 | Primeira versão: 8 grandes áreas, 50 disciplinas, todas em D3 e 16 em D4; correspondência com os domínios do app; camadas de dependência; regras de crescimento. Escrita sem consulta às fontes: autores, anos e normas citados são alvos de pesquisa. |
 | 2 | 2026-12-09 | Segunda diretriz ([BCCT-00](BCCT-00-DIRETRIZ-CIENTIFICA-ESTRATEGICA.md), §4). **Escala D aberta** (seção 1.5): D5 passa a ser “subcapítulos com âncoras” e não há grau máximo; texto anterior: “D5: Há entradas criadas no registro para parte dos capítulos”, agora medido pelos estados do [BCCT-10](BCCT-10-MATRIZ-DE-COBERTURA-CIENTIFICA.md), §1. **15 disciplinas de D3 para D4** (TX-04, 08, 09, 17, 19, 20, 21, 22, 23, 24, 26, 28, 47, 48, 50), com âncoras e subdisciplinas novas no fim de cada uma. **D5 piloto** em TX-07.5, TX-27.2 e TX-46.2. **Grande área IX** (seção 10-A) e **8 disciplinas novas** (TX-51 a TX-58); **5 frentes incorporadas** (TX-02.11, TX-02.12, TX-03.12 a 03.14, TX-04.8, TX-04.9, TX-21.10, TX-46.12 a 46.14, TX-48.9, TX-48.10); decisão das 15 frentes na seção 2.1; critério na seção 1.8. Coluna de prioridade na seção 2. **Referências cruzadas corrigidas** (registro completo no [BCCT-13](BCCT-13-RELATORIO-DA-SEGUNDA-REVISAO.md), §3): TX-06.3, 06.4 e 06.8 → TX-37.5 (era TX-37.4); TX-18.6 → TX-37.9 (era TX-37.5); TX-29.1 → TX-07.4 (era TX-07.6); TX-12.10 → TX-35.3 (era TX-35.5); TX-12.12 → TX-35.3, TX-35.5, TX-33.8, TX-17.6 (era TX-35.5, TX-40.2); e mais: TX-01.8, 01.9, 02.8, 03.5, 05.5, 06.3 (TX-32.5 → TX-32.1), 07.4, 08.6, 10.1, 10.3, 10.6, 11.10, 15.7, 18.4, 30.8, 35.5, 39.3, 45.8, 46.5, 47.3, seção 1.3 e seções 11 e 12. **Duplicações resolvidas por escopo e ligação**, sem fundir nós: TX-04.5 × TX-50.3; TX-26.4 × TX-50.5; TX-04.7 × TX-03.10, TX-17.7, TX-50.8; TX-19.6 × TX-21.7 × TX-21.10; TX-04.4 × TX-17.9. Nenhum código existente mudou de significado. Continua escrita sem consulta às fontes: tudo o que é nome, ano ou norma é alvo de pesquisa |
+| 2.1 | 2026-12-09 | Terceira mensagem do Júlio ([BCCT-00](BCCT-00-DIRETRIZ-CIENTIFICA-ESTRATEGICA.md), §7): P-01 aprovou TX-51 a TX-58, a área IX e as subdisciplinas novas. Nota da seção 2.1 reescrita; texto anterior: “**Situação: proposta.** Pela seção 13 (regra 4), o Júlio aprova nós de disciplina e de subdisciplina, e proposta feita por IA entra como proposta. As disciplinas TX-51 a TX-58, a área IX e as subdisciplinas novas da versão 2 ficam registradas com essa situação até a aprovação. Os códigos já estão reservados neste documento para que a revisão do ChatGPT e do Júlio possa citá-los; se uma proposta for recusada, o código fica como “Retirado”, com o motivo, e não é reaproveitado (seção 1.2).” Cabeçalho atualizado. Nenhum nó mudou |

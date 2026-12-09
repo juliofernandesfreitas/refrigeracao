@@ -7,6 +7,7 @@ Esta é a diretriz permanente do Júlio para a BCCT e para todo o desenvolviment
 - A seção 1 guarda o **texto integral, como foi recebido**. Não se edita: se a diretriz mudar, entra uma nova versão abaixo, com data, e a anterior continua aqui.
 - A seção 2 diz **onde cada ponto virou regra** nos documentos e no repositório.
 - A seção 4 guarda o texto integral da **segunda diretriz** (versão 2, 2026-12-09); a seção 5 diz onde cada ponto dela virou regra, e a seção 6, o que mudou de direcionamento entre as versões. As seções 1 a 3 não mudaram de número nem de texto.
+- A seção 7 guarda o texto integral da **terceira mensagem** (aprovação da segunda revisão e autorização de execução, 2026-12-09), e a seção 8 diz onde cada ponto dela virou regra. As seções 1 a 6 não mudaram de texto, exceto a linha nova do histórico (seção 3).
 - O resumo para as sessões de desenvolvimento está no [`CLAUDE.md`](../../CLAUDE.md), na raiz do repositório.
 
 ---
@@ -225,6 +226,7 @@ A expansão enciclopédica (Programa B) pode, portanto, crescer sem limite **na 
 |---|---|---|
 | 1 | 2026-12-09 | Diretriz recebida e registrada |
 | 2 | 2026-12-09 | Segunda diretriz recebida e registrada nas seções 4 a 6, depois da revisão do ChatGPT. A seção 1 (versão 1) ficou intacta. Mudanças de direcionamento na seção 6 |
+| 3 | 2026-12-09 | Terceira mensagem (aprovação da segunda revisão e autorização da Fase 1) registrada nas seções 7 e 8. As seções 1 a 6 ficaram intactas |
 
 ---
 
@@ -646,3 +648,102 @@ Recebida na mesma data, depois da revisão dos documentos pelo ChatGPT. **Não s
 | Modo sombra do motor | Etapa de migração | Teste de regressão, não validação | [BCCT-12](BCCT-12-ARQUITETURA-DE-CONSUMO-DO-CONHECIMENTO.md) §7.2.6 e §18 |
 
 Tudo o mais da versão 1 continua valendo como está na seção 1, inclusive a regra de ouro (seção 2.1) e a pausa do Ecossistema de Adegas.
+
+---
+
+## 7. Texto da terceira mensagem: aprovação da segunda revisão e autorização de execução (2026-12-09)
+
+Recebida na mesma data, depois do envio da segunda revisão ao ChatGPT. **Não substitui as versões 1 e 2**: registra as decisões do Júlio sobre as questões P-01 a P-10 do [BCCT-13](BCCT-13-RELATORIO-DA-SEGUNDA-REVISAO.md), §4.1, os ajustes pontuais e a autorização da Fase 1. A seção 8 diz onde cada ponto virou regra.
+
+> **BCCT — APROVAÇÃO DA SEGUNDA REVISÃO E AUTORIZAÇÃO DE EXECUÇÃO**
+>
+> A segunda revisão científica e arquitetural foi encaminhada ao ChatGPT para avaliação.
+>
+> Aprovo a direção geral da BCCT, a taxonomia científica, as 58 disciplinas iniciais, as 542 subdisciplinas catalogadas, os dois programas permanentes de pesquisa e a arquitetura de expansão contínua.
+>
+> Esses números representam somente o estado atual do planejamento e não constituem limites científicos.
+>
+> **1. Decisões**
+>
+> - P-01: aprovo as novas disciplinas e subdisciplinas.
+> - P-02: aprovo o estudo da autenticação criptográfica das atualizações remotas. A distribuição remota de pacotes científicos deverá possuir mecanismos de autenticidade e integridade.
+> - P-03: aprovo as decisões arquiteturais D-15 a D-27, observadas as condições desta autorização.
+> - P-04: a enciclopédia deverá integrar o próprio aplicativo. Preserve os direitos sobre o conteúdo original da BCCT e respeite as licenças das fontes externas. Não publique dados derivados do REFPROP antes da conferência das condições de licença.
+> - P-05: manter o Samsung Galaxy S25 Ultra como referência de alto desempenho. O aparelho intermediário de referência será definido posteriormente.
+> - P-06: aprovo a ordem inicial dos ciclos científicos e das investigações.
+> - P-07: heurísticas não validadas somente poderão orientar decisões operacionais mediante autorização específica, identificação explícita e limites de aplicação.
+> - P-08: definir as metas de validação com fundamentação científica.
+> - P-09: aprovo a cardinalidade inicial de duas falhas simultâneas como limitação computacional do piloto, não como limite científico ou definitivo.
+> - P-10: mantenha a lógica difusa fora do núcleo inicial, preservando a possibilidade de implementação futura.
+>
+> **2. Ajustes pontuais**
+>
+> Não limite permanentemente a propagação avançada de incertezas e os métodos de Monte Carlo ao ambiente de desenvolvimento. Prepare a arquitetura para futura execução sob demanda, quando tecnicamente justificada.
+>
+> Permita que o motor universal evolua para investigar mais de duas falhas simultâneas, considerando evidências, métodos de redução do espaço de hipóteses e desempenho.
+>
+> Revise a afirmação da seção 7.7 do BCCT-12 sobre superaquecimento e sub-resfriamento utilizarem a mesma pressão. As dependências e correlações deverão representar as medições reais de cada sistema.
+>
+> Não trate informações legadas com inconsistências conhecidas como cientificamente confiáveis. Registre as pendências e encaminhe sua revisão ao Programa A, adotando medidas proporcionais quando houver risco operacional.
+>
+> A aprovação para uso operacional não deverá impedir a expansão do conhecimento científico documental. Permita acumular conhecimento pesquisado e formalizado, mantendo separadamente seu estado de revisão, validação e autorização.
+>
+> **3. Prioridade científica permanente**
+>
+> Minha prioridade continua sendo alcançar a máxima profundidade, abrangência, precisão e sofisticação científica e técnica possíveis.
+>
+> Não transforme a pesquisa em uma atividade exclusivamente destinada a corrigir ou desenvolver funcionalidades existentes.
+>
+> Priorize também a investigação de fundamentos físicos, matemáticos, científicos e interdisciplinares que ainda não possuem aplicação no aplicativo.
+>
+> Não estabeleça limites artificiais para a expansão científica.
+>
+> **4. Autorização de execução**
+>
+> Autorizo iniciar a Fase 1 do BCCT-13, seguindo esta ordem:
+>
+> - Etapa J: esquemas e infraestrutura do registro científico.
+> - Etapa K: piloto com conhecimento real, fontes verificáveis e testes.
+> - Etapa L: taxonomia estruturada e Observatório de Conhecimento.
+> - Etapa R: bancada independente de validação.
+>
+> Comece exclusivamente pela Etapa J.
+>
+> Implemente a infraestrutura mínima necessária, escalável e extensível, sem alterar as funcionalidades operacionais existentes.
+>
+> Não recrie componentes desnecessariamente.
+>
+> Ao concluir a Etapa J, apresente os arquivos criados, os testes executados, os resultados, as limitações identificadas e os critérios de aceitação atendidos.
+>
+> Não avance automaticamente para a Etapa K sem apresentar os resultados da Etapa J.
+>
+> Mantenha o Ecossistema de Adegas temporariamente pausado.
+>
+> Não produza uma nova reformulação geral do planejamento, salvo se encontrar um impedimento arquitetural real.
+>
+> Chegou o momento de transformar o planejamento científico em infraestrutura funcional.
+
+---
+
+## 8. Onde cada ponto da terceira mensagem virou regra
+
+| Ponto | Onde está a regra | O que fica valendo |
+|---|---|---|
+| Aprovação geral; 58 disciplinas e 542 subdisciplinas | [BCCT-09](BCCT-09-TAXONOMIA-CIENTIFICA-ENCICLOPEDICA.md) §2.1; [`CLAUDE.md`](../../CLAUDE.md) | Os números são o estado do planejamento, não limites. A contagem de 542 confere com os códigos `TX-nn.m` distintos do BCCT-09 |
+| P-01 | [BCCT-09](BCCT-09-TAXONOMIA-CIENTIFICA-ENCICLOPEDICA.md) §2.1; [BCCT-04](BCCT-04-INDICE-MESTRE-CIENTIFICO.md) §1.3; [BCCT-11](BCCT-11-PLANO-DE-EXPANSAO-ENCICLOPEDICA.md) §6 | TX-51 a TX-58, a área IX, as subdisciplinas novas e as frentes FB-51 a FB-58 passam de “proposta” a “aprovada” |
+| P-02 | [BCCT-12](BCCT-12-ARQUITETURA-DE-CONSUMO-DO-CONHECIMENTO.md) §12.1 e §17 (D-21); [BCCT-13](BCCT-13-RELATORIO-DA-SEGUNDA-REVISAO.md) §4.1 | Estudo aprovado, ainda não iniciado. Pacote científico distribuído por fora do APK só com autenticidade e integridade verificadas. O canal de atualização atual (`src/atualizacao/`) não foi alterado |
+| P-03 | [BCCT-12](BCCT-12-ARQUITETURA-DE-CONSUMO-DO-CONHECIMENTO.md) §17 | D-15 a D-27 aprovadas, com as condições desta mensagem (D-18, D-19, D-21 e D-27 ajustadas) |
+| P-04 | [BCCT-12](BCCT-12-ARQUITETURA-DE-CONSUMO-DO-CONHECIMENTO.md) §17 (D-10, D-11, D-12); esquema `prp` em `bcct/esquemas/` | Enciclopédia dentro do app; direitos sobre o conteúdo original da BCCT preservados; licenças externas respeitadas; o esquema de propriedades recusa arquivo de dados derivado do REFPROP sem licença conferida |
+| P-05 | [BCCT-12](BCCT-12-ARQUITETURA-DE-CONSUMO-DO-CONHECIMENTO.md) §13 e §17 (D-27) | S25 Ultra continua referência de alto desempenho; o aparelho intermediário será definido depois |
+| P-06 | [BCCT-11](BCCT-11-PLANO-DE-EXPANSAO-ENCICLOPEDICA.md) §4.2 e §7 | Ordem dos ciclos B1 a B5 e das investigações aprovada |
+| P-07 | [BCCT-12](BCCT-12-ARQUITETURA-DE-CONSUMO-DO-CONHECIMENTO.md) §4.6; esquema `comum` | Heurística com VC0 só orienta decisão operacional com autorização específica do Júlio, natureza “heurística de campo” explícita e limites de aplicação registrados; o esquema recusa A1 de classe C (cálculo ou diagnóstico) com VC0 sem esses três |
+| P-08 | [BCCT-08](BCCT-08-MATRIZ-DE-VALIDACAO.md) §5.4 e §7 | As metas de validação passam a exigir fundamentação científica registrada; as metas atuais ficam como provisórias |
+| P-09 | [BCCT-12](BCCT-12-ARQUITETURA-DE-CONSUMO-DO-CONHECIMENTO.md) §7.8 e §17 (D-19) | k = 2 é limite computacional do piloto, não limite científico |
+| P-10 | [BCCT-12](BCCT-12-ARQUITETURA-DE-CONSUMO-DO-CONHECIMENTO.md) §17 (D-26) | Lógica difusa fora do núcleo inicial, com implementação futura possível |
+| Monte Carlo sob demanda | [BCCT-12](BCCT-12-ARQUITETURA-DE-CONSUMO-DO-CONHECIMENTO.md) §7.7 (regra 5) e §13 | No build nesta fase; a arquitetura fica preparada para execução sob demanda quando houver justificativa técnica e medição |
+| Mais de duas falhas simultâneas | [BCCT-12](BCCT-12-ARQUITETURA-DE-CONSUMO-DO-CONHECIMENTO.md) §7.8 | Caminho para k > 2: evidência, redução do espaço de hipóteses e orçamento medido |
+| SA e SR “com a mesma pressão” | [BCCT-12](BCCT-12-ARQUITETURA-DE-CONSUMO-DO-CONHECIMENTO.md) §7.7 (regra 2) | Afirmação corrigida: cada grandeza declara as leituras, instrumentos e propriedades de que depende na montagem real; a correlação sai dessas dependências |
+| Legado com inconsistências conhecidas | [BCCT-12](BCCT-12-ARQUITETURA-DE-CONSUMO-DO-CONHECIMENTO.md) §4.6; esquema `comum` | Entrada AL declara as pendências (`ACH`, `LAC`, `PQ`); com pendência, fica em VC0; revisão no Programa A; medidas proporcionais propostas ao Júlio |
+| Acúmulo documental separado da autorização | [BCCT-12](BCCT-12-ARQUITETURA-DE-CONSUMO-DO-CONHECIMENTO.md) §4.6; esquema `comum` | A0 nunca impede E1 a E3, revisão ou validação; só o uso por funcionalidade exige A1 |
+| Prioridade científica permanente | [`CLAUDE.md`](../../CLAUDE.md); [BCCT-11](BCCT-11-PLANO-DE-EXPANSAO-ENCICLOPEDICA.md) §15.4 | Fundamentos sem aplicação no app continuam com o mesmo valor; nenhum limite artificial |
+| Autorização da Fase 1 | [BCCT-12](BCCT-12-ARQUITETURA-DE-CONSUMO-DO-CONHECIMENTO.md) §16; [BCCT-13](BCCT-13-RELATORIO-DA-SEGUNDA-REVISAO.md) §6.8; [`CLAUDE.md`](../../CLAUDE.md) | J, K, L e R, nessa ordem; uma etapa por vez, com os resultados apresentados antes da seguinte. Adegas continua pausado |

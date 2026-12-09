@@ -333,6 +333,8 @@ Pelas métricas de Yuill & Braun e da ASHRAE 207:
 
 *Revisão 2:* a linha “Calibração” mede se a pontuação do motor pode ser lida como probabilidade. Enquanto a calibração não for medida, a pontuação é heurística e não pode ser apresentada como probabilidade ([BCCT-12](BCCT-12-ARQUITETURA-DE-CONSUMO-DO-CONHECIMENTO.md), §7.2.5). As metas desta tabela são propostas, não resultados.
 
+*Decisão de 2026-12-09 (P-08):* as metas de validação passam a ser definidas **com fundamentação científica registrada**: a fonte ou o método que justifica cada valor, o cálculo do tamanho de amostra e o intervalo de confiança esperado. As metas desta tabela não têm essa fundamentação e ficam como **provisórias** até serem refeitas no Programa A (PQ-05) e no protocolo de campo (PB-071). Nenhuma meta foi alterada.
+
 **Tamanho de amostra:** para estimar uma acurácia perto de 70% com ±10 pontos (95%), são cerca de 80 casos **por falha**. Para o conjunto, começar com 100 a 200 casos dá uma primeira leitura, ainda sem precisão por falha. Com 10 falhas e frequências desiguais, as falhas raras vão demorar a ter amostra: por isso a camada 2 (literatura) é necessária.
 
 ---
@@ -357,6 +359,8 @@ Pelas métricas de Yuill & Braun e da ASHRAE 207:
 Valores de hoje calculados sobre o [BCCT-02](BCCT-02-INVENTARIO-DE-CONHECIMENTO.md).
 
 > **Como ler os percentuais desta tabela** *(nota da revisão 1.1)*. Cada percentual é uma razão sobre um conjunto **finito e explícito do próprio app**: os 130 itens do inventário, os 26 fluidos da tabela, os 42 compressores do catálogo. Eles medem a qualidade do que o app usa. **Não medem quanto da ciência a base cobre**, e não podem ser lidos assim. A diretriz proíbe percentuais de completude científica (§8); a cobertura das disciplinas é descrita por níveis e listas no [BCCT-10](BCCT-10-MATRIZ-DE-COBERTURA-CIENTIFICA.md).
+
+*Decisão de 2026-12-09 (P-08):* as colunas de meta abaixo ficam como provisórias até terem fundamentação científica registrada (ver a nota da seção 5.4).
 
 | Indicador | Hoje | Meta 1 (próximo ciclo) | Meta 2 |
 |---|---|---|---|
@@ -431,3 +435,4 @@ Um item pode ser V3 e VC0 ao mesmo tempo: código fiel a uma fonte que nunca foi
 | 1 | 2026-12-09 | Versão da auditoria inicial |
 | 1.1 | 2026-12-09 | Revisão pela diretriz científica estratégica ([BCCT-00](BCCT-00-DIRETRIZ-CIENTIFICA-ESTRATEGICA.md)): “Projeto 3 PhDs” retirado do cabeçalho; nota sobre os percentuais da seção 7; nova seção 8. Nenhum nível, meta ou teste da matriz foi alterado |
 | 2 | 2026-12-09 | Segunda diretriz ([BCCT-00](BCCT-00-DIRETRIZ-CIENTIFICA-ESTRATEGICA.md), §4): nota na seção 5.1 (camadas 1 e 2 são verificação; modo sombra é regressão); três campos novos no banco de campo (5.3); nota sobre calibração (5.4); na seção 7, o indicador “Itens com validação V3 ou superior” passou a “verificação V3 ou superior”, com uma linha nova para V4/V5; nota sobre `CAU` na seção 8; nova seção 9. Nenhum nível, meta ou teste existente foi alterado |
+| 2.1 | 2026-12-09 | Terceira mensagem do Júlio ([BCCT-00](BCCT-00-DIRETRIZ-CIENTIFICA-ESTRATEGICA.md), §7): notas da decisão P-08 nas seções 5.4 e 7 (metas provisórias até terem fundamentação científica). Nenhum valor, meta ou teste foi alterado |
