@@ -6,24 +6,25 @@
 
 | Doc | Título | O que responde | Situação |
 |---|---|---|---|
-| [00](BCCT-00-DIRETRIZ-CIENTIFICA-ESTRATEGICA.md) | Diretriz científica estratégica | O que o Júlio determinou, e onde cada ponto virou regra | Diretriz em vigor |
+| [00](BCCT-00-DIRETRIZ-CIENTIFICA-ESTRATEGICA.md) | Diretriz científica estratégica | O que o Júlio determinou, e onde cada ponto virou regra. Versão 1 (seção 1) e segunda diretriz (seção 4) | Diretriz em vigor (versões 1 e 2) |
 | [01](BCCT-01-AUDITORIA-CIENTIFICA.md) | Auditoria científica | O que está certo, errado ou frágil no app hoje (26 achados) | Aprovada como diagnóstico inicial |
 | [02](BCCT-02-INVENTARIO-DE-CONHECIMENTO.md) | Inventário do conhecimento | Os 130 itens que o código usa, com fonte, código, teste e classificação | Revisado (1.1) |
 | [03](BCCT-03-MAPA-DE-LACUNAS.md) | Mapa de lacunas | O que o app ainda não sabe (34 lacunas) | Revisado (1.1) |
-| [04](BCCT-04-INDICE-MESTRE-CIENTIFICO.md) | Índice mestre | Regras de ID e índices cruzados | Revisado (1.1) |
-| [05](BCCT-05-ARQUITETURA-DO-CONHECIMENTO.md) | Arquitetura do conhecimento | Rastreabilidade, governança, ciclo de vida, revisão externa | Revisado (1.1) |
-| [06](BCCT-06-PADRAO-DE-DOCUMENTACAO.md) | Padrão de documentação | Como escrever, classificar e citar; perfil de 28 aspectos | Revisado (1.1) |
-| [07](BCCT-07-PLANO-DE-PESQUISA.md) | Plano de pesquisa · **Programa A** | As 30 perguntas para consolidar o que o app usa | Revisado (1.1) |
-| [08](BCCT-08-MATRIZ-DE-VALIDACAO.md) | Matriz de validação | Como cada item é e deve ser validado | Revisado (1.1) |
-| [09](BCCT-09-TAXONOMIA-CIENTIFICA-ENCICLOPEDICA.md) | Taxonomia científica enciclopédica | O mapa das 50 disciplinas, desdobradas | Proposta |
-| [10](BCCT-10-MATRIZ-DE-COBERTURA-CIENTIFICA.md) | Matriz de cobertura e Observatório | O que a base tem de cada disciplina, sem percentuais | Proposta |
-| [11](BCCT-11-PLANO-DE-EXPANSAO-ENCICLOPEDICA.md) | Plano de expansão · **Programa B** | Como pesquisar todas as disciplinas, com rigor e sem limite | Proposta |
-| [12](BCCT-12-ARQUITETURA-DE-CONSUMO-DO-CONHECIMENTO.md) | Arquitetura de consumo | Como a base cresce e chega ao celular sem pesar | Proposta |
+| [04](BCCT-04-INDICE-MESTRE-CIENTIFICO.md) | Índice mestre | Regras de ID (sem limite de quantidade) e índices cruzados | Revisado (2) |
+| [05](BCCT-05-ARQUITETURA-DO-CONHECIMENTO.md) | Arquitetura do conhecimento | Rastreabilidade, governança, ciclo de vida, revisão externa | Revisado (2) |
+| [06](BCCT-06-PADRAO-DE-DOCUMENTACAO.md) | Padrão de documentação | Como escrever, classificar e citar; perfil de 28 aspectos; estados e relação causal | Revisado (2) |
+| [07](BCCT-07-PLANO-DE-PESQUISA.md) | Plano de pesquisa · **Programa A** | As 30 perguntas para consolidar o que o app usa | Revisado (1.1); sem mudança na revisão 2 |
+| [08](BCCT-08-MATRIZ-DE-VALIDACAO.md) | Matriz de validação | Como cada item é e deve ser validado; verificação × validação | Revisado (2) |
+| [09](BCCT-09-TAXONOMIA-CIENTIFICA-ENCICLOPEDICA.md) | Taxonomia científica enciclopédica | O mapa das 58 disciplinas (8 novas propostas), desdobradas sem grau máximo | Proposta (versão 2) |
+| [10](BCCT-10-MATRIZ-DE-COBERTURA-CIENTIFICA.md) | Matriz de cobertura e Observatório | Estados do conhecimento, cobertura por disciplina, oportunidades e indicadores, sem percentuais | Proposta (versão 2) |
+| [11](BCCT-11-PLANO-DE-EXPANSAO-ENCICLOPEDICA.md) | Plano de expansão · **Programa B** | Como pesquisar todas as disciplinas, com rigor e sem limite; ciclos pelas prioridades; descoberta de aplicações | Proposta (versão 2) |
+| [12](BCCT-12-ARQUITETURA-DE-CONSUMO-DO-CONHECIMENTO.md) | Arquitetura de consumo | Como a base cresce e chega ao celular sem pesar; respostas ARQ-01 a ARQ-10; motor universal de inferência | Proposta (versão 2) |
+| [13](BCCT-13-RELATORIO-DA-SEGUNDA-REVISAO.md) | Relatório da segunda revisão | O que foi aceito, recusado ou modificado da revisão do ChatGPT; inconsistências; pendências; próxima etapa | Relatório para avaliação |
 
 ## Ordem de leitura sugerida
 
 1. **00** (a diretriz) e **01** (o diagnóstico de partida).
-2. **09**, **10**, **11** e **12**: a expansão proposta nesta etapa.
+2. **13** (o relatório da segunda revisão), depois **09**, **10**, **11** e **12**: a expansão proposta.
 3. **06** (o padrão), quando for escrever ou revisar uma entrada.
 4. Os demais como referência.
 
@@ -43,10 +44,11 @@
           um só registro e um só padrão
           IDs (04) · padrão (06)
           arquitetura (05 rastreabilidade, 12 consumo)
+          relatório da 2.ª revisão (13)
                       │
         regra de ouro → código e testes do app
 ```
 
 ## Nesta etapa
 
-Nenhum arquivo de código, dado, fórmula ou regra de diagnóstico foi alterado. O registro legível por máquina e os motores propostos no BCCT-12 ainda não existem. A implementação do Ecossistema de Adegas está pausada, com o plano do PR #92 preservado.
+Nenhum arquivo de código, dado, fórmula, regra de diagnóstico ou interface foi alterado, nem na primeira nem na segunda revisão. O registro legível por máquina e os motores propostos no BCCT-12 ainda não existem. A implementação do Ecossistema de Adegas está pausada, com o plano do PR #92 preservado.

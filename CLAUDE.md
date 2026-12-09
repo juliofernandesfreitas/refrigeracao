@@ -15,7 +15,7 @@ App de campo para técnicos de refrigeração e ar-condicionado: diagnóstico, t
 | `tests/` | Testes (vitest) e fixtures |
 | `tools/` | Geradores de tabelas e medições |
 | `docs/teoria/` | Fichas de teoria, regras em uso, fontes, pendências |
-| `docs/bcct/` | Base de Conhecimento Científico e Técnico (BCCT): diretriz, auditoria, taxonomia, planos, arquitetura. Índice em [`docs/bcct/README.md`](docs/bcct/README.md) |
+| `docs/bcct/` | Base de Conhecimento Científico e Técnico (BCCT): diretriz, auditoria, taxonomia, planos, arquitetura, relatório da segunda revisão (BCCT-13). Índice em [`docs/bcct/README.md`](docs/bcct/README.md) |
 
 ## Comandos
 
@@ -29,18 +29,21 @@ npm run tabelas     # regenera a tabela de saturação (precisa do CoolProp)
 
 ## Diretriz científica estratégica (permanente)
 
-Texto completo e onde cada ponto virou regra: [`docs/bcct/BCCT-00-DIRETRIZ-CIENTIFICA-ESTRATEGICA.md`](docs/bcct/BCCT-00-DIRETRIZ-CIENTIFICA-ESTRATEGICA.md). Resumo do que vale sempre:
+Texto completo e onde cada ponto virou regra: [`docs/bcct/BCCT-00-DIRETRIZ-CIENTIFICA-ESTRATEGICA.md`](docs/bcct/BCCT-00-DIRETRIZ-CIENTIFICA-ESTRATEGICA.md) (versão 1 na seção 1; segunda diretriz, de 2026-12-09, na seção 4). Resumo do que vale sempre:
 
 1. **Objetivo:** máxima profundidade científica, máxima abrangência multidisciplinar, máximo rigor técnico e expansão permanente do conhecimento. “Projeto 3 PhDs” foi só uma metáfora e **nunca** é um limite. Nenhuma disciplina é “suficiente” ou “esgotada”.
 2. **Conhecimento antes da funcionalidade.** A base cresce também onde o app ainda não tem função. A enciclopédia para o usuário está aprovada como conceito, para depois.
 3. **Dois programas, um registro.** Programa A, consolidação do que o app já usa ([BCCT-07](docs/bcct/BCCT-07-PLANO-DE-PESQUISA.md), 30 perguntas). Programa B, expansão enciclopédica ([BCCT-11](docs/bcct/BCCT-11-PLANO-DE-EXPANSAO-ENCICLOPEDICA.md)). Os dois usam os mesmos IDs e o mesmo padrão ([BCCT-06](docs/bcct/BCCT-06-PADRAO-DE-DOCUMENTACAO.md)).
-4. **Taxonomia** em 50 disciplinas ([BCCT-09](docs/bcct/BCCT-09-TAXONOMIA-CIENTIFICA-ENCICLOPEDICA.md)); cada conceito segue o perfil de 28 aspectos ([BCCT-06](docs/bcct/BCCT-06-PADRAO-DE-DOCUMENTACAO.md), §11).
+4. **Taxonomia** em 58 disciplinas, número que é ponto de partida e não teto, com profundidade aberta (D4, D5, D6… sem último grau) ([BCCT-09](docs/bcct/BCCT-09-TAXONOMIA-CIENTIFICA-ENCICLOPEDICA.md)). As disciplinas TX-51 a TX-58 são propostas até o Júlio aprovar. Cada conceito segue o perfil de 28 aspectos ([BCCT-06](docs/bcct/BCCT-06-PADRAO-DE-DOCUMENTACAO.md), §11).
 5. **Fontes:** priorizar literatura acadêmica, livros, teses, artigos revisados por pares, normas, bases científicas, resultados experimentais e manuais de fabricante. Avaliar metodologia, evidência, domínio de validade, condições experimentais e aplicabilidade. **A fonte mais recente não é automaticamente a melhor.**
 6. **IA nunca é fonte.** Nenhuma resposta de IA (inclusive desta sessão) é fonte científica. Valor, página, norma ou DOI vindo de IA só entra depois de conferido na fonte. **Concordância entre IAs não é validação.** Nunca inventar referência, página ou valor: escreva “a confirmar”.
 7. **Natureza do conhecimento:** classificar como consolidado, modelo aproximado, correlação empírica, heurística de campo, hipótese, controverso, pesquisa emergente ou não validado ([BCCT-06](docs/bcct/BCCT-06-PADRAO-DE-DOCUMENTACAO.md), §3.6).
 8. **Direitos autorais:** citar e parafrasear; não reproduzir tabelas e textos de normas, handbooks e livros ([BCCT-11](docs/bcct/BCCT-11-PLANO-DE-EXPANSAO-ENCICLOPEDICA.md), §3.7).
-9. **Sem percentual fictício.** Cobertura científica é descrita por níveis e listas ([BCCT-10](docs/bcct/BCCT-10-MATRIZ-DE-COBERTURA-CIENTIFICA.md)), nunca por “% da disciplina”. Razões sobre conjuntos finitos do próprio app só com o denominador escrito.
-10. **Arquitetura** ([BCCT-12](docs/bcct/BCCT-12-ARQUITETURA-DE-CONSUMO-DO-CONHECIMENTO.md)): a complexidade fica no build; o celular recebe pacotes compactos sob demanda. Nada da base entra no bundle principal. Referência de desempenho: Galaxy S25 Ultra a 120 Hz (8,33 ms por quadro), sem esquecer aparelhos mais simples. Evitar complexidade desnecessária.
+9. **Sem percentual fictício.** Cobertura científica é descrita por níveis e listas ([BCCT-10](docs/bcct/BCCT-10-MATRIZ-DE-COBERTURA-CIENTIFICA.md)), nunca por “% da disciplina”. Razões sobre conjuntos finitos do próprio app só com o denominador escrito. Os estados do conhecimento são seis eixos que não se somam (mapa, conteúdo, validação científica, execução, autorização, uso): **maturidade documental não é conhecimento validado**.
+10. **Arquitetura** ([BCCT-12](docs/bcct/BCCT-12-ARQUITETURA-DE-CONSUMO-DO-CONHECIMENTO.md)): a complexidade fica no build; o celular recebe pacotes compactos sob demanda. Nada da base entra no bundle principal. Referência de desempenho: Galaxy S25 Ultra a 120 Hz (8,33 ms por quadro), sem esquecer aparelhos mais simples. Evitar complexidade desnecessária. Estimativa de desempenho nunca é apresentada como medição.
+11. **Prioridades científicas (segunda diretriz).** O Programa B concentra esforço em 22 áreas, que correspondem a 30 disciplinas marcadas no [BCCT-09](docs/bcct/BCCT-09-TAXONOMIA-CIENTIFICA-ENCICLOPEDICA.md), §2: termodinâmica (clássica, estatística e avançada), engenharia frigorífica, propriedades e equações de estado, fluidos refrigerantes, calor e massa, mecânica dos fluidos, multifásico, matemática, modelagem, diagnóstico de falhas, psicrometria, engenharia do conhecimento, IA aplicada, probabilidade e estatística, métodos numéricos, simulação, metrologia e instrumentação, elétrica e eletrônica, controle e automação, tribologia, materiais e engenharia mecânica. A expansão de TX-45 (segurança) não é prioridade, mas **os requisitos de segurança e as falhas críticas do Programa A continuam com precedência** (LAC-01, PQ-17).
+12. **Verificação não é validação.** V1 a V3 verificam (o código faz o que a fonte diz); V4, V5 e o eixo VC validam (o resultado corresponde à realidade). Comparar um motor novo com o diagnóstico atual em modo sombra é **teste de regressão**. Pontuação heurística nunca é apresentada como probabilidade calibrada.
+13. **Descoberta de aplicações.** Toda investigação termina com “isto abre alguma aplicação?”; a resposta vira oportunidade `OPO` ([BCCT-11](docs/bcct/BCCT-11-PLANO-DE-EXPANSAO-ENCICLOPEDICA.md), §15), que nunca é implementada sem aprovação.
 
 ## Regra de ouro
 
@@ -48,10 +51,12 @@ Nenhuma fórmula, faixa ou limite do código muda só porque entrou teoria nova.
 
 ## Etapa atual (desde 2026-12-09)
 
-Etapa de **revisão arquitetural e documentação científica**. Até o Júlio liberar a próxima etapa:
+Etapa de **revisão arquitetural e documentação científica**. A segunda revisão (segunda diretriz, relatório no [BCCT-13](docs/bcct/BCCT-13-RELATORIO-DA-SEGUNDA-REVISAO.md)) faz parte desta etapa, que não é uma conclusão da expansão científica. Até o Júlio liberar a próxima etapa:
 
 - não implementar funcionalidades novas;
 - não alterar algoritmos, fórmulas ou regras de diagnóstico;
+- não alterar interfaces;
+- não iniciar as etapas de implementação J a S do [BCCT-12](docs/bcct/BCCT-12-ARQUITETURA-DE-CONSUMO-DO-CONHECIMENTO.md), §16;
 - trabalhar nos documentos da BCCT e na arquitetura proposta.
 
 ## Ecossistema de Adegas: pausado
@@ -61,6 +66,6 @@ A implementação do Ecossistema de Adegas está **pausada**. O plano do [PR #92
 ## Convenções
 
 - Textos, documentos e interface em português do Brasil. Unidades SI, vírgula decimal, pressão absoluta em kPa nos cálculos, K para diferenças de temperatura.
-- IDs da BCCT: domínios do app (`TER-001`, `CTE-009`…), apoio (`ACH`, `LAC`, `PQ`, `VAL`, `F-nnn`), taxonomia (`TX-nn.m`) e os tipos novos (`CPT`, `EQ`, `MOD`, `PRP`, `RIN`, `CV`…). Um ID nunca é reaproveitado. Regras no [BCCT-04](docs/bcct/BCCT-04-INDICE-MESTRE-CIENTIFICO.md) e no [BCCT-12](docs/bcct/BCCT-12-ARQUITETURA-DE-CONSUMO-DO-CONHECIMENTO.md), §4.
+- IDs da BCCT: domínios do app (`TER-001`, `CTE-009`…), apoio (`ACH`, `LAC`, `PQ`, `VAL`, `F-nnn`), taxonomia (`TX-nn.m`) e os tipos novos (`CPT`, `EQ`, `MOD`, `PRP`, `RIN`, `CAU`, `CV`, `OPO`…). Um ID nunca é reaproveitado. A largura do número é mínima, não máxima (`EQ-9999` → `EQ-10000`), e a ordenação é numérica. Regras no [BCCT-04](docs/bcct/BCCT-04-INDICE-MESTRE-CIENTIFICO.md) e no [BCCT-12](docs/bcct/BCCT-12-ARQUITETURA-DE-CONSUMO-DO-CONHECIMENTO.md), §4.
 - Documento da BCCT revisado ganha uma linha no “Histórico de revisões”; o texto anterior importante fica citado ali.
 - Antes de dizer que algo está pronto: `npm test` passando, e `npm run build` quando o código mudar.

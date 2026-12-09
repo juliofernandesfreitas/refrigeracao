@@ -1,11 +1,11 @@
 # BCCT-10 · Matriz de cobertura científica
 
-**Base de Conhecimento Científico e Técnico (BCCT)** · versão 1 · 2026-12-09
+**Base de Conhecimento Científico e Técnico (BCCT)** · versão 2 · 2026-12-09
 
 | Campo | Valor |
 |---|---|
 | Situação | Proposta para avaliação do Júlio e do ChatGPT |
-| Origem | [BCCT-00](BCCT-00-DIRETRIZ-CIENTIFICA-ESTRATEGICA.md), §8 da diretriz (Observatório de Conhecimento) |
+| Origem | [BCCT-00](BCCT-00-DIRETRIZ-CIENTIFICA-ESTRATEGICA.md), §8 da diretriz (Observatório de Conhecimento); seção 5 da segunda diretriz ([BCCT-00](BCCT-00-DIRETRIZ-CIENTIFICA-ESTRATEGICA.md), §4) |
 | Base | Taxonomia do [BCCT-09](BCCT-09-TAXONOMIA-CIENTIFICA-ENCICLOPEDICA.md); inventário do [BCCT-02](BCCT-02-INVENTARIO-DE-CONHECIMENTO.md); lacunas do [BCCT-03](BCCT-03-MAPA-DE-LACUNAS.md); achados do [BCCT-01](BCCT-01-AUDITORIA-CIENTIFICA.md); perguntas do [BCCT-07](BCCT-07-PLANO-DE-PESQUISA.md); validação do [BCCT-08](BCCT-08-MATRIZ-DE-VALIDACAO.md) |
 | Código alterado | Nenhum |
 
@@ -19,7 +19,8 @@ A matriz cruza **o que a ciência tem** (os nós da taxonomia) com **o que a BCC
 - o que falta, com o ID da lacuna ou da pergunta;
 - que funcionalidade do app usa cada conhecimento;
 - que conhecimento já foi pesquisado e ainda não é usado;
-- onde há contradição registrada.
+- onde há contradição registrada;
+- em que **estado** está cada conhecimento: mapeado, pesquisado, documentado, formalizado, validado, executável, autorizado, usado ou ainda sem aplicação (seção 1, revisão 2).
 
 O BCCT-08 olha para cada **item do app** e pergunta “está provado?”. Esta matriz olha para cada **disciplina** e pergunta “o que a base tem dela?”. As duas se complementam.
 
@@ -27,33 +28,89 @@ A seção 7 traz o plano do **Observatório de Conhecimento**, que vai gerar est
 
 ---
 
-## 1. Escala de cobertura (C)
+## 1. Estados do conhecimento e escala de cobertura
 
-A cobertura de um nó é descrita pelo **estágio mais avançado** que alguma entrada dele alcançou, e pela **lista** das entradas em cada estágio. Não existe estágio “completo”.
+Na versão 1, um só número (o nível C) tentava dizer tudo sobre um conhecimento: se estava mapeado, escrito, formalizado, em uso e validado. A segunda diretriz pediu para separar nove estados ([BCCT-00](BCCT-00-DIRETRIZ-CIENTIFICA-ESTRATEGICA.md), §4, item 5). A revisão 2 faz isso com **seis eixos independentes**, e o nível C passa a ser só um resumo por disciplina (seção 1.5).
+
+### 1.1 Os seis eixos
+
+| Eixo | Pergunta | Valores | Medido em |
+|---|---|---|---|
+| **Mapa (D)** | Até onde a taxonomia desdobrou o assunto? | D1, D2, D3… sem máximo ([BCCT-09](BCCT-09-TAXONOMIA-CIENTIFICA-ENCICLOPEDICA.md), §1.5) | Nó `TX` |
+| **Conteúdo (E)** | O que já foi pesquisado e escrito? | **E0** alvo: só a âncora existe · **E1** pesquisado: fonte primária localizada e lida, conclusão anotada · **E2** documentado: entrada no perfil do [BCCT-06](BCCT-06-PADRAO-DE-DOCUMENTACAO.md), §11, com fonte e local · **E3** formalizado: variáveis, unidades, domínio de validade e forma legível por máquina, com checagem dimensional | Entrada |
+| **Validação científica (VC)** | Há evidência de que o conhecimento descreve a realidade no seu domínio? | VC0 a VC3 (seção 1.3) | Entrada |
+| **Execução (X)** | O app implementa e o teste confirma que implementa certo? | **X0** sem código · **X1** implementado, com verificação V1 a V3 ([BCCT-08](BCCT-08-MATRIZ-DE-VALIDACAO.md)) | Entrada e item do app |
+| **Autorização (A)** | O Júlio autorizou o uso no app? | **A0** não · **A1** sim, com ficha e o mínimo da classe · **AL** legado: em uso antes desta governança ([BCCT-12](BCCT-12-ARQUITETURA-DE-CONSUMO-DO-CONHECIMENTO.md), §4.6) | Entrada e item do app |
+| **Uso (U)** | Alguma funcionalidade usa? | **U0** sem uso · **U1** usado por funcionalidade | Entrada |
+
+### 1.2 Os nove estados pedidos pela diretriz
+
+| Estado da diretriz | Definição na BCCT | Condição nos eixos | Como se conta |
+|---|---|---|---|
+| Profundidade do mapeamento | Quanto a taxonomia desdobrou o assunto | Grau D do nó | Nós por grau, por disciplina |
+| Conhecimento pesquisado | Fonte primária localizada e lida | E ≥ E1 | Entradas e investigações (`PB`, `PQ`) por estado |
+| Conhecimento documentado | Escrito no padrão, com fonte e local | E ≥ E2 | Entradas por tipo e por nó |
+| Conhecimento formalizado | Legível por máquina, com unidades e domínio, dimensões conferidas | E = E3 | Entradas `EQ`, `MOD`, `RIN`, `CAU` em E3 |
+| Conhecimento cientificamente validado | Evidência independente de que descreve a realidade | VC ≥ VC1 | Entradas por nível VC e por grau de independência da evidência |
+| Conhecimento executável | Implementado e verificado | X = X1 | Entradas e itens com X1, por nível V |
+| Conhecimento autorizado para utilização | Aprovado pelo Júlio para o app | A = A1 (ou AL, contado à parte como dívida) | Entradas e itens por A1 e AL |
+| Conhecimento utilizado pelas funcionalidades | Lido por alguma tela ou cálculo | U = U1 | Entradas por funcionalidade (`FUN`) |
+| Conhecimento ainda sem aplicação prática | Documentado, sem uso | E ≥ E2 e U = U0 | Lista; cada um é candidato a oportunidade (`OPO`) |
+
+**Exemplos que mostram por que os eixos são independentes:**
+
+- a primeira lei da termodinâmica pode estar em E3 e VC3 e não ter nenhum uso direto (U0);
+- o limiar de oscilação da VET do simulador está em uso (U1) e é legado (AL), mas tem confiabilidade baixa e duas versões em conflito (ACH-19): executável não quer dizer validado;
+- a tabela de saturação está verificada contra o REFPROP (V3), mas isso é **verificação** da implementação; a validação da equação de estado (VC) vem dos dados experimentais dos autores dela ([BCCT-12](BCCT-12-ARQUITETURA-DE-CONSUMO-DO-CONHECIMENTO.md), §4.6).
+
+### 1.3 Escala de validação científica (VC)
+
+| Nível | Critério | Exemplo |
+|---|---|---|
+| **VC0** | Nenhuma evidência de validação registrada (pode estar correto; não foi mostrado) | Heurística de campo sem estudo |
+| **VC1** | A fonte publica a comparação com dados experimentais, e a BCCT conferiu essa comparação e o domínio em que ela vale | Correlação com o desvio declarado contra o banco de dados que a gerou |
+| **VC2** | Confirmação **independente**: outro grupo, outros dados ou outra formulação concordam dentro do domínio | Correlação testada por terceiros contra dados novos |
+| **VC3** | Confirmação **nas condições de uso do app**: fluidos, faixas e equipamentos do campo, com dados experimentais ou casos de campo com causa confirmada | Regra de diagnóstico conferida em casos reais com o reparo confirmado |
+
+Regras: VC só sobe com evidência de grau “experimento” ou “campo” ([BCCT-12](BCCT-12-ARQUITETURA-DE-CONSUMO-DO-CONHECIMENTO.md), §7.9); revisão só por IA nunca muda VC; concordância entre IAs não conta como evidência; uma lei física consolidada pode ser registrada direto em VC2 com a fonte que documenta a confirmação experimental, e não “por ser óbvia”.
+
+### 1.4 Regras entre os eixos
+
+1. **X1 pede E3**, exceto no legado. Código em uso sem entrada formalizada é **dívida** (era a regra “C5 sem C4” da versão 1) e aparece no Observatório.
+2. **A1 pede o mínimo da classe** S, C ou I ([BCCT-12](BCCT-12-ARQUITETURA-DE-CONSUMO-DO-CONHECIMENTO.md), §4.6). AL não é aprovação retroativa e não vale para nada criado depois da revisão 2.
+3. **U1 pede A1 ou AL.** Uma funcionalidade que use entrada A0 faz o compilador falhar.
+4. **Maturidade documental não é conhecimento validado.** Indicadores do eixo E (quanto foi escrito) e do eixo VC (quanto foi mostrado contra a realidade) aparecem lado a lado e **nunca** são somados num índice único.
+5. Nenhum eixo vira percentual de disciplina (seção 2).
+
+### 1.5 Escala de cobertura (C): resumo por disciplina
+
+A escala C continua, como **resumo** do estágio mais avançado que alguma entrada da disciplina alcançou, para comparar com a versão 1. Quando o registro existir, ela é calculada a partir dos eixos.
 
 | Nível | Nome | Critério | Exemplo de hoje |
 |---|---|---|---|
 | **C0** | Não mapeado | O assunto ainda não tem nó na taxonomia | Um assunto que alguém descobrir amanhã |
-| **C1** | Mapeado | O nó existe com nome e pai | Capítulos que só aparecem como nome numa lista |
-| **C2** | Desdobrado | O nó tem capítulos e âncoras de pesquisa (grau D3 ou D4 no BCCT-09) | `TX-08` Termodinâmica estatística |
-| **C3** | Documentado | Há texto no repositório que explica o conhecimento e cita a fonte, mesmo fora do código (ficha, especificação, pesquisa de um PR) | Acústica de adegas na especificação do Bloco 6 (`TX-18`) |
-| **C4** | Formalizado | Há equação, modelo ou regra escrita com variáveis, unidades, domínio de validade e fonte | Uma entrada no modelo do [BCCT-06](BCCT-06-PADRAO-DE-DOCUMENTACAO.md), §11 |
-| **C5** | Executável | O conhecimento é usado pelo app: um cálculo, uma regra, um dado exibido | Densidade do líquido saturado (`TER-006`) |
-| **C6** | Validado | Além de executável, foi conferido contra referência independente (validação V3 ou mais no [BCCT-08](BCCT-08-MATRIZ-DE-VALIDACAO.md)) | Psicrometria (`PSI-001` a `PSI-006`) |
+| **C1** | Mapeado | O nó existe com nome e pai (D1 ou D2) | Capítulos que só aparecem como nome numa lista |
+| **C2** | Desdobrado | O nó tem capítulos e âncoras de pesquisa (D3 ou mais) | `TX-08` Termodinâmica estatística |
+| **C3** | Documentado | Há texto no repositório que explica o conhecimento e cita a fonte, mesmo fora do código (E2, ou documento equivalente fora do registro) | Acústica de adegas na especificação do Bloco 6 (`TX-18`) |
+| **C4** | Formalizado | Há equação, modelo ou regra com variáveis, unidades, domínio de validade e fonte (E3) | Uma entrada no modelo do [BCCT-06](BCCT-06-PADRAO-DE-DOCUMENTACAO.md), §11 |
+| **C5** | Executável | O conhecimento é usado pelo app (X1 e U1) | Densidade do líquido saturado (`TER-006`) |
+| **C6** | Verificado contra referência independente | Além de executável, conferido contra referência independente (V3 no [BCCT-08](BCCT-08-MATRIZ-DE-VALIDACAO.md)) | Psicrometria (`PSI-001` a `PSI-006`) |
 
-### 1.1 Regras da escala
+**Correção da revisão 2.** Na versão 1, C6 se chamava “Validado”. O critério sempre foi V3, que é **verificação** (o código concorda com outra referência), não validação científica. O nome mudou para não sugerir o que o nível não mede; o critério e o código C6 continuam os mesmos. A validação científica agora tem eixo próprio (VC).
+
+### 1.6 Regras da escala C
 
 1. **O nível de uma disciplina é o nível mais alto entre as entradas cujo nó principal está nela.** As entradas que só usam a disciplina como nó secundário aparecem na seção 5, não no nível.
-2. **C5 sem C4 é dívida, não mérito.** Hoje muitos itens do app são executáveis sem ter a ficha formal completa: a fórmula está no código, mas o domínio de validade e a fonte com página não estão registrados. Nesta versão, esses itens contam como C5, porque o conhecimento está em uso. A dívida aparece em duas colunas da seção 4: itens com confiabilidade **D** ou **E** e itens com fundamentação **F0 a F2** (escalas do [BCCT-06](BCCT-06-PADRAO-DE-DOCUMENTACAO.md), §3).
-3. **O nível nunca vira percentual.** Uma disciplina em C6 tem *pelo menos uma* entrada validada. Isso não diz nada sobre quanto da disciplina a base conhece.
-4. **Nenhuma disciplina é “esgotada”.** Mesmo com todas as entradas atuais em C6, o nó continua aberto a capítulos novos (BCCT-09, §13).
-5. **Quando o registro existir**, a cobertura passa a ser medida por entrada (conceito, equação, modelo, propriedade, regra), e não só pelos 130 itens do app.
+2. **C5 sem C4 é dívida, não mérito.** Hoje muitos itens do app são executáveis sem ter a ficha formal completa: a fórmula está no código, mas o domínio de validade e a fonte com página não estão registrados. Esses itens contam como C5 porque o conhecimento está em uso, com autorização AL. A dívida aparece em duas colunas da seção 4: itens com confiabilidade **D** ou **E** e itens com fundamentação **F0 a F2** (escalas do [BCCT-06](BCCT-06-PADRAO-DE-DOCUMENTACAO.md), §3).
+3. **O nível nunca vira percentual.** Uma disciplina em C6 tem *pelo menos uma* entrada verificada. Isso não diz nada sobre quanto da disciplina a base conhece.
+4. **Nenhuma disciplina é “esgotada”.** Mesmo com todas as entradas atuais em C6, o nó continua aberto a capítulos novos ([BCCT-09](BCCT-09-TAXONOMIA-CIENTIFICA-ENCICLOPEDICA.md), §13).
+5. **Quando o registro existir**, a cobertura passa a ser medida por entrada e pelos eixos da seção 1.1, e não só pelos 130 itens do app.
 
 ---
 
 ## 2. Por que não há percentual de completude
 
-O universo do conhecimento científico de uma disciplina não é enumerável: não existe um denominador honesto para “quanto da termodinâmica a base já tem”. Qualquer percentual desse tipo seria inventado, e a diretriz o proíbe (§8).
+O universo do conhecimento científico de uma disciplina não é enumerável: não existe um denominador honesto para “quanto da termodinâmica a base já tem”. Qualquer percentual desse tipo seria inventado, e a diretriz o proíbe (§8). A segunda diretriz repete a proibição e acrescenta outra: não confundir **maturidade documental** (quanto está escrito) com **conhecimento científico adquirido** (quanto foi mostrado contra a realidade). Por isso os indicadores da seção 7.7 vêm em famílias separadas que nunca se somam.
 
 O que se pode contar com honestidade:
 
@@ -105,7 +162,7 @@ Os 50 itens de `TX-30`, por subdisciplina:
 | `TX-30.12` | Modelagem de sistemas | EQU-003, SIM-004 | 2 |
 | `TX-30.14` | Carga térmica de refrigeração | CTE-012 a CTE-014, CTE-017 a CTE-027, ADG-006, ADG-009, ADG-011 | 17 |
 
-**Leitura.** 19 das 50 disciplinas são nó principal de algum item. As outras 31 não têm nenhum item principal: o app não usa diretamente nada delas, ou usa só como apoio (seção 5). Isso não é falha do app. Mostra onde o Programa B tem campo aberto ([BCCT-11](BCCT-11-PLANO-DE-EXPANSAO-ENCICLOPEDICA.md)).
+**Leitura.** 19 das 58 disciplinas são nó principal de algum item. As outras 39 não têm nenhum item principal: o app não usa diretamente nada delas, ou usa só como apoio (seção 5). Isso não é falha do app. Mostra onde o Programa B tem campo aberto ([BCCT-11](BCCT-11-PLANO-DE-EXPANSAO-ENCICLOPEDICA.md)).
 
 `TX-30` concentra 50 dos 130 itens, e `TX-46`, outros 15. Os achados mais graves do [BCCT-01](BCCT-01-AUDITORIA-CIENTIFICA.md) estão justamente nessas duas disciplinas.
 
@@ -118,7 +175,7 @@ Colunas:
 - **D**: grau de desdobramento da taxonomia ([BCCT-09](BCCT-09-TAXONOMIA-CIENTIFICA-ENCICLOPEDICA.md), §1.5).
 - **Itens**: quantidade de itens do inventário com nó principal na disciplina.
 - **C**: nível de cobertura (seção 1).
-- **Validados (V3+)**: itens conferidos contra referência independente.
+- **Validados (V3+)**: itens conferidos contra referência independente. O nome da coluna vem da versão 1; pela seção 1.5, V3 é **verificação**, não validação científica.
 - **Dívida**: itens com confiabilidade D ou E; entre parênteses, quantos itens têm fundamentação F0 a F2.
 - **LAC, ACH, PQ**: lacunas, achados e perguntas de pesquisa cujo assunto principal está na disciplina.
 
@@ -131,7 +188,7 @@ A frente de pesquisa do Programa B de cada disciplina é `FB-nn`, com o mesmo n�
 | TX-01 Matemática | D4 | 0 | C2 | — | — | — | — | — |
 | TX-02 Probabilidade e estatística | D4 | 0 | C2 | — | — | — | — | — |
 | TX-03 Métodos numéricos | D4 | 0 | C2 | — | — | — | — | — |
-| TX-04 Modelagem | D3 | 0 | C2 | — | — | — | — | — |
+| TX-04 Modelagem | D4 | 0 | C2 | — | — | — | — | — |
 
 ### 4.2 Área II · Ciências físicas e químicas
 
@@ -139,9 +196,9 @@ A frente de pesquisa do Programa B de cada disciplina é `FB-nn`, com o mesmo n�
 |---|---|---|---|---|---|---|---|---|
 | TX-05 Física clássica | D3 | 0 | C2 | — | — | — | — | — |
 | TX-06 Física moderna | D3 | 0 | C2 | — | — | — | — | — |
-| TX-07 Termodinâmica clássica | D4 | 4 | C5 | — | TER-005 (2) | — | — | — |
-| TX-08 Termodinâmica estatística | D3 | 0 | C2 | — | — | — | — | — |
-| TX-09 Não equilíbrio | D3 | 0 | C2 | — | — | — | — | — |
+| TX-07 Termodinâmica clássica | D4 (D5 em TX-07.5) | 4 | C5 | — | TER-005 (2) | — | — | — |
+| TX-08 Termodinâmica estatística | D4 | 0 | C2 | — | — | — | — | — |
+| TX-09 Não equilíbrio | D4 | 0 | C2 | — | — | — | — | — |
 | TX-10 Química física | D3 | 0 | C2 | — | — | — | — | — |
 | TX-11 Propriedades termofísicas | D4 | 7 | C6 | TER-001, TER-002, TER-006 | — (2) | LAC-29 | ACH-15 | PQ-14 |
 
@@ -154,28 +211,29 @@ A frente de pesquisa do Programa B de cada disciplina é `FB-nn`, com o mesmo n�
 | TX-14 Transferência de calor | D4 | 7 | C5 | — | — (1) | LAC-11, LAC-15 | ACH-13 | PQ-13, PQ-23 |
 | TX-15 Transferência de massa | D4 | 1 | C5 | — | — (0) | LAC-19 | — | PQ-24 |
 | TX-16 Psicrometria | D4 | 8 | C6 | PSI-001 a PSI-006 | — (0) | LAC-20 | — | PQ-25 |
-| TX-17 CFD | D3 | 0 | C2 | — | — | — | — | — |
+| TX-17 CFD | D4 | 0 | C2 | — | — | — | — | — |
 | TX-18 Acústica e vibrações | D3 | 0 | C3 | — | — | LAC-32 | — | — |
+| TX-51 Física das edificações *(nova)* | D3 | 0 | C2 | — | — | — | — | — |
 
 ### 4.4 Área IV · Materiais e mecânica
 
 | TX | D | Itens | C | Validados (V3+) | Dívida | LAC | ACH | PQ |
 |---|---|---|---|---|---|---|---|---|
-| TX-19 Materiais | D3 | 1 | C5 | — | — (0) | — | — | — |
-| TX-20 Tribologia | D3 | 1 | C5 | — | — (1) | LAC-28 | — | — |
-| TX-21 Engenharia mecânica | D3 | 0 | C2 | — | — | — | — | — |
+| TX-19 Materiais | D4 | 1 | C5 | — | — (0) | — | — | — |
+| TX-20 Tribologia | D4 | 1 | C5 | — | — (1) | LAC-28 | — | — |
+| TX-21 Engenharia mecânica | D4 | 0 | C2 | — | — | — | — | — |
 
 ### 4.5 Área V · Eletricidade, eletrônica, controle e medição
 
 | TX | D | Itens | C | Validados (V3+) | Dívida | LAC | ACH | PQ |
 |---|---|---|---|---|---|---|---|---|
-| TX-22 Engenharia elétrica | D3 | 3 | C5 | — | — (2) | LAC-13 | ACH-11 | PQ-08, PQ-22 |
-| TX-23 Eletrônica | D3 | 0 | C2 | — | — | — | — | — |
-| TX-24 Eletrônica de potência | D3 | 0 | C2 | — | — | — | — | — |
+| TX-22 Engenharia elétrica | D4 | 3 | C5 | — | — (2) | LAC-13 | ACH-11 | PQ-08, PQ-22 |
+| TX-23 Eletrônica | D4 | 0 | C2 | — | — | — | — | — |
+| TX-24 Eletrônica de potência | D4 | 0 | C2 | — | — | — | — | — |
 | TX-25 Teoria de controle | D4 | 3 | C5 | — | — (1) | LAC-26 | ACH-19 | PQ-15 |
-| TX-26 Automação | D3 | 0 | C2 | — | — | — | — | — |
-| TX-27 Metrologia | D4 | 8 | C6 | MET-001, MET-002, MET-008 | MET-004 (3) | LAC-03, LAC-12 | ACH-03, ACH-10 | PQ-01 |
-| TX-28 Instrumentação | D3 | 0 | C2 | — | — | — | — | — |
+| TX-26 Automação | D4 | 0 | C2 | — | — | — | — | — |
+| TX-27 Metrologia | D4 (D5 em TX-27.2) | 8 | C6 | MET-001, MET-002, MET-008 | MET-004 (3) | LAC-03, LAC-12 | ACH-03, ACH-10 | PQ-01 |
+| TX-28 Instrumentação | D4 | 0 | C2 | — | — | — | — | — |
 
 ### 4.6 Área VI · Energia, refrigeração e climatização
 
@@ -191,6 +249,9 @@ A frente de pesquisa do Programa B de cada disciplina é `FB-nn`, com o mesmo n�
 | TX-36 Criogenia | D3 | 0 | C2 | — | — | — | — | — |
 | TX-37 Tecnologias emergentes | D3 | 0 | C2 | — | — | — | — | — |
 | TX-38 Bombas de calor | D3 | 0 | C2 | — | — | — | — | — |
+| TX-52 Hidráulica e fluidos secundários *(nova)* | D3 | 0 | C2 | — | — | — | — | — |
+| TX-56 Refrigeração para transporte *(nova)* | D3 | 0 | C2 | — | — | — | — | — |
+| TX-57 Gerenciamento térmico de sistemas *(nova)* | D3 | 0 | C2 | — | — | — | — | — |
 
 ### 4.7 Área VII · Conservação, ambiente e energia
 
@@ -208,11 +269,20 @@ A frente de pesquisa do Programa B de cada disciplina é `FB-nn`, com o mesmo n�
 |---|---|---|---|---|---|---|---|---|
 | TX-44 Confiabilidade | D3 | 0 | C2 | — | — | — | — | — |
 | TX-45 Segurança | D3 | 0 | C2 | — | — | LAC-01 | — | PQ-17 |
-| TX-46 Diagnóstico de falhas | D4 | 15 | C5 | — | DIA-003, DIA-004, DIA-006, SIM-001, SIM-002 (14) | LAC-02, LAC-30, LAC-31 | ACH-01, ACH-02, ACH-09, ACH-17 | PQ-03, PQ-04, PQ-05, PQ-29 |
-| TX-47 IA aplicada | D3 | 4 | C5 | — | — (4) | LAC-27 | ACH-20 | PQ-28 |
-| TX-48 Engenharia do conhecimento | D3 | 0 | C3 | — | — | LAC-34 | ACH-23, ACH-26 | — |
+| TX-46 Diagnóstico de falhas | D4 (D5 em TX-46.2) | 15 | C5 | — | DIA-003, DIA-004, DIA-006, SIM-001, SIM-002 (14) | LAC-02, LAC-30, LAC-31 | ACH-01, ACH-02, ACH-09, ACH-17 | PQ-03, PQ-04, PQ-05, PQ-29 |
+| TX-47 IA aplicada | D4 | 4 | C5 | — | — (4) | LAC-27 | ACH-20 | PQ-28 |
+| TX-48 Engenharia do conhecimento | D4 | 0 | C3 | — | — | LAC-34 | ACH-23, ACH-26 | — |
 | TX-49 Normalização | D3 | 0 | C3 | — | — | LAC-24 | — | PQ-27 |
-| TX-50 Simulação de sistemas | D3 | 0 | C3 | — | — | — | — | — |
+| TX-50 Simulação de sistemas | D4 | 0 | C3 | — | — | — | — | — |
+
+### 4.9 Área IX · Ciências da vida, humanas e históricas *(nova na revisão 2)*
+
+| TX | D | Itens | C | Validados (V3+) | Dívida | LAC | ACH | PQ |
+|---|---|---|---|---|---|---|---|---|
+| TX-53 Microbiologia aplicada | D3 | 0 | C2 | — | — | — | — | — |
+| TX-54 Fisiologia térmica humana | D3 | 0 | C2 | — | — | — | — | — |
+| TX-55 Fatores humanos e ergonomia | D3 | 0 | C2 | — | — | — | — | — |
+| TX-58 História da ciência e da tecnologia do frio | D3 | 0 | C2 | — | — | — | — | — |
 
 **Conferência das atribuições:** as 34 lacunas, os 26 achados e as 30 perguntas aparecem cada um uma única vez nas tabelas acima, na disciplina do seu assunto principal. Muitos tocam outras disciplinas também; as ligações secundárias estão no BCCT-09, na linha *No app* de cada subdisciplina.
 
@@ -254,25 +324,30 @@ Não têm item principal, mas o app depende delas:
 | PR #92, plano do Ecossistema de Adegas | Plano completo | TX-40.1, TX-33.8 | **Pausado** pela diretriz (§10); preservado intacto |
 | BCCT-01 a 08 e esta série | Arquitetura e padrão da própria base | TX-48 | Proposta |
 
-### 5.3 Oportunidades registradas
+### 5.3 Oportunidades registradas (`OPO`)
 
-Ideias que a cobertura atual sugere. Cada uma depende de pesquisa (Programa A ou B) e de aprovação antes de virar funcionalidade.
+Ideias que a cobertura atual sugere. Cada uma depende de pesquisa (Programa A ou B) e de aprovação antes de virar funcionalidade. Na revisão 2 elas ganharam ID `OPO` ([BCCT-12](BCCT-12-ARQUITETURA-DE-CONSUMO-DO-CONHECIMENTO.md), §11.4), na mesma ordem da versão 1, e o processo de descoberta ficou no [BCCT-11](BCCT-11-PLANO-DE-EXPANSAO-ENCICLOPEDICA.md), §15, com os 11 campos que a diretriz pede. Todas estão no estado **registrada**: os 11 campos são preenchidos quando cada uma for analisada.
 
-| Disciplina | Oportunidade | Depende de |
-|---|---|---|
-| TX-27 | Mostrar a faixa de incerteza junto de SA, SR, DTD e CTOA | PQ-01 |
-| TX-46 | Diagnóstico calibrado com casos de campo e acurácia medida | LAC-02, PQ-05 |
-| TX-30.3 | Corrente, capacidade e potência esperadas pelo polinômio do compressor | PQ-06, PQ-08 |
-| TX-45 | Orientação de carga máxima e de ventilação para A2L e A3 | PQ-17 |
-| TX-34 | Diagnóstico de CO₂ transcrítico | PQ-19 |
-| TX-35 | Carga térmica de climatização | PQ-20 |
-| TX-23, TX-24 | Guia de códigos de erro e de diagnóstico de inverter | PQ-18 |
-| TX-39 | Catálogo ampliado de produtos com propriedades por composição | PQ-10 |
-| TX-18 | Verificação acústica da condensadora em adegas e residências | LAC-32 |
-| TX-42 | Comparação de eficiência sazonal entre equipamentos | LAC-33 |
-| TX-44 | Plano de manutenção preventiva com periodicidades com fonte | FB-44 |
-| TX-47, TX-48 | IA que consulta a base e cita a entrada | PQ-28, [BCCT-12](BCCT-12-ARQUITETURA-DE-CONSUMO-DO-CONHECIMENTO.md) §8 |
-| Todas | Enciclopédia ao usuário (aprovada como conceito) | [BCCT-11](BCCT-11-PLANO-DE-EXPANSAO-ENCICLOPEDICA.md) §12 |
+| ID | Disciplina | Oportunidade | Depende de | Estado |
+|---|---|---|---|---|
+| OPO-0001 | TX-27 | Mostrar a faixa de incerteza junto de SA, SR, DTD e CTOA | PQ-01 | registrada |
+| OPO-0002 | TX-46 | Diagnóstico calibrado com casos de campo e acurácia medida | LAC-02, PQ-05 | registrada |
+| OPO-0003 | TX-30.3 | Corrente, capacidade e potência esperadas pelo polinômio do compressor | PQ-06, PQ-08 | registrada |
+| OPO-0004 | TX-45 | Orientação de carga máxima e de ventilação para A2L e A3 (segurança do Programa A, mantida) | PQ-17 | registrada |
+| OPO-0005 | TX-34 | Diagnóstico de CO₂ transcrítico | PQ-19 | registrada |
+| OPO-0006 | TX-35 | Carga térmica de climatização | PQ-20 | registrada |
+| OPO-0007 | TX-23, TX-24 | Guia de códigos de erro e de diagnóstico de inverter | PQ-18 | registrada |
+| OPO-0008 | TX-39 | Catálogo ampliado de produtos com propriedades por composição | PQ-10 | registrada |
+| OPO-0009 | TX-18 | Verificação acústica da condensadora em adegas e residências | LAC-32 | registrada |
+| OPO-0010 | TX-42 | Comparação de eficiência sazonal entre equipamentos | LAC-33 | registrada |
+| OPO-0011 | TX-44 | Plano de manutenção preventiva com periodicidades com fonte | FB-44 | registrada |
+| OPO-0012 | TX-47, TX-48 | IA que consulta a base e cita a entrada | PQ-28, [BCCT-12](BCCT-12-ARQUITETURA-DE-CONSUMO-DO-CONHECIMENTO.md) §8 | registrada |
+| OPO-0013 | Todas | Enciclopédia ao usuário (aprovada como conceito) | [BCCT-11](BCCT-11-PLANO-DE-EXPANSAO-ENCICLOPEDICA.md) §12 | registrada |
+| OPO-0014 | TX-28.4, TX-22.10 | *(revisão 2)* Vazão de refrigerante e capacidade por sensor virtual, a partir de pressões, temperaturas e do mapa do compressor | PQ-06, PQ-08, PB-017, PB-094 | registrada |
+| OPO-0015 | TX-46.2, TX-27.7 | *(revisão 2)* Detector de regime permanente antes de registrar as leituras do diagnóstico | PB-017, PB-065 | registrada |
+| OPO-0016 | TX-51.1, TX-51.2 | *(revisão 2)* Risco de condensação e de gelo na envoltória de câmaras (barreira de vapor, pontes térmicas) | LAC-15, PB-095 | registrada |
+| OPO-0017 | TX-56.3, TX-56.4 | *(revisão 2)* Carga térmica de transporte e coeficiente K de carrocerias isotérmicas | PB-100 | registrada |
+| OPO-0018 | TX-15.4, TX-46.8 | *(revisão 2)* Prognóstico do crescimento de geada e do momento de degelo | PQ-24, PB-031 | registrada |
 
 ---
 
@@ -304,6 +379,8 @@ Dependências em que uma lacuna numa disciplina de base bloqueia outra disciplin
 | TX-30.14 (carga de produto) | TX-39.1, TX-39.2 (PQ-10) | Propriedades e fração de água não congelada |
 | TX-47 (IA ancorada) | TX-48 e o registro ([BCCT-12](BCCT-12-ARQUITETURA-DE-CONSUMO-DO-CONHECIMENTO.md)) | Sem registro não há o que citar |
 | Ecossistema de Adegas | Núcleo da arquitetura e motor universal ([BCCT-12](BCCT-12-ARQUITETURA-DE-CONSUMO-DO-CONHECIMENTO.md), §15) | Condição da diretriz para retomar |
+| TX-46 (falhas simultâneas) *(revisão 2)* | TX-46.13 e TX-02.12 (diagnóstico por consistência; inferência causal), PB-014, PB-067, PB-069 | Sem estudo de interações, o motor só pode supor efeitos independentes ([BCCT-12](BCCT-12-ARQUITETURA-DE-CONSUMO-DO-CONHECIMENTO.md), §7.8) |
+| Validação científica de qualquer regra (VC ≥ VC1) *(revisão 2)* | Casos experimentais e de campo com causa confirmada (BCCT-08, §5.3) | Sem eles, o motor só pode ser verificado, não validado |
 
 ---
 
@@ -315,7 +392,7 @@ Dar ao Júlio, aos revisores e às IAs uma visão sempre atual do estado da base
 
 ### 7.2 O que ele acompanha
 
-Os 17 pontos do §8 da diretriz, com a forma honesta de medir cada um:
+Os 17 pontos do §8 da diretriz e os da seção 5 da segunda diretriz, com a forma honesta de medir cada um:
 
 | Ponto da diretriz | Como se mede | Forma |
 |---|---|---|
@@ -335,7 +412,11 @@ Os 17 pontos do §8 da diretriz, com a forma honesta de medir cada um:
 | Histórico de alterações | Versões das entradas e do registro (Git) | Linha do tempo |
 | Funcionalidades que usam cada conhecimento | Relações `usado_por` e `implementado_em` | Lista por entrada e por funcionalidade |
 | Conhecimento pesquisado ainda não usado | Entradas C3 ou C4 sem `usado_por` | Lista (seção 5.2) |
-| Oportunidades de novas funcionalidades | Registro manual de oportunidades ligadas a entradas | Lista (seção 5.3) |
+| Oportunidades de novas funcionalidades | Registro `OPO` e busca de candidatos no build ([BCCT-12](BCCT-12-ARQUITETURA-DE-CONSUMO-DO-CONHECIMENTO.md), §11.4) | Lista por estado (seção 5.3) |
+| *Revisão 2:* estados do conhecimento | Eixos D, E, VC, X, A e U (seção 1) | Contagem por eixo, nunca somada |
+| *Revisão 2:* maturidade e confiabilidade | Estado E e confiabilidade A a E por entrada | Distribuição por nível |
+| *Revisão 2:* validações | Casos por grau de independência; VC por entrada | Lista + contagem |
+| *Revisão 2:* referências verificadas | Fontes com local conferido × fontes-alvo | Contagem com o universo |
 
 Os tipos de entrada (`CPT`, `EQ`, `MOD`, `PRP`, `RIN`, `CV`) e as relações (`contradiz`, `usado_por`…) estão definidos no [BCCT-12](BCCT-12-ARQUITETURA-DE-CONSUMO-DO-CONHECIMENTO.md), §4.
 
@@ -356,7 +437,10 @@ O gerador falha ou avisa quando encontrar:
 
 | Alerta | Gravidade |
 |---|---|
-| Entrada usada por um cálculo do app com confiabilidade D ou E | Erro (aparece no relatório e no CI) |
+| Entrada usada por um cálculo do app com confiabilidade D ou E | Erro para entrada nova; aviso para item legado (AL), que já é dívida conhecida. *Revisão 2: na versão 1 era erro para todos, o que faria o CI falhar desde o primeiro dia com os 19 itens D ou E já existentes* |
+| Entrada A1 sem o mínimo da sua classe; funcionalidade usando entrada A0 *(revisão 2)* | Erro |
+| Pontuação heurística exibida como probabilidade *(revisão 2)* | Erro ([BCCT-12](BCCT-12-ARQUITETURA-DE-CONSUMO-DO-CONHECIMENTO.md), §7.2.5) |
+| Relação causal sem o campo de evidências contrárias *(revisão 2)* | Aviso |
 | Regra de diagnóstico sem caso de validação | Aviso |
 | Entrada cuja única fonte é uma resposta de IA | Erro (a diretriz proíbe, §7) |
 | Fonte sem licença registrada, ou com trecho reproduzido além do permitido | Erro |
@@ -382,6 +466,36 @@ O gerador falha ou avisa quando encontrar:
 | 2 | Relatórios gerados do registro em `docs/bcct/observatorio/` | Depois do piloto do registro ([BCCT-12](BCCT-12-ARQUITETURA-DE-CONSUMO-DO-CONHECIMENTO.md), §16) |
 | 3 | Tela de consulta para o Júlio (modo avançado do app ou página separada) | Depois da fase 2, se o Júlio aprovar |
 
+### 7.7 Indicadores objetivos (revisão 2)
+
+Os indicadores se dividem em **três famílias que nunca se somam**: o **mapa** (o que se planeja conhecer), o **documental** (o que está escrito) e o **científico** (o que foi mostrado contra a realidade). Toda contagem traz o universo. Os valores abaixo foram contados por script nos documentos em 2026-12-09; os que dependem do registro ficam “não computável” até a etapa L ([BCCT-12](BCCT-12-ARQUITETURA-DE-CONSUMO-DO-CONHECIMENTO.md), §16).
+
+| # | Família | Indicador | Universo | Valor em 2026-12-09 | Fonte da contagem |
+|---|---|---|---|---|---|
+| I-01 | Mapa | Disciplinas por grau D | 58 disciplinas | 31 em D4, 27 em D3 | [BCCT-09](BCCT-09-TAXONOMIA-CIENTIFICA-ENCICLOPEDICA.md), §2 |
+| I-02 | Mapa | Subdisciplinas com código | Nós `TX-nn.m` | 542 | BCCT-09 |
+| I-03 | Mapa | Subdisciplinas em D5 ou mais | 542 subdisciplinas | 3 (TX-07.5, TX-27.2, TX-46.2) | BCCT-09 |
+| I-04 | Mapa | Lacunas da taxonomia: âncoras sem entrada | Âncoras do BCCT-09 | Não computável (o registro não existe) | — |
+| I-05 | Documental | Entradas por tipo (`CPT`, `EQ`, `MOD`, `PRP`, `GRZ`, `CST`, `RIN`, `CAU`, `CV`, `EXP`) e por estado E | Registro | 0 (o registro não existe) | — |
+| I-06 | Documental | Equações registradas com checagem dimensional aprovada | Entradas `EQ` | 0 | — |
+| I-07 | Documental | Modelos catalogados com domínio de validade | Entradas `MOD` | 0 | — |
+| I-08 | Documental | Fichas de teoria | `docs/teoria/fichas/` | 3 (F-001, F-002, F-007) | Pasta |
+| I-09 | Documental | Itens do app por fundamentação F | 130 itens | F0: 3 · F1: 26 · F2: 25 · F3: 17 · F4: 51 · F5: 8 | [BCCT-02](BCCT-02-INVENTARIO-DE-CONHECIMENTO.md) |
+| I-10 | Documental | Referências verificadas no registro de fontes | Fontes registradas | Não computável (o registro de fontes não existe; nesta revisão nenhuma fonte nova foi aberta) | — |
+| I-11 | Científico | Itens do app por nível de verificação V | 130 itens | V0: 14 · V1: 68 · V2: 34 · V3: 14 | BCCT-02 |
+| I-12 | Científico | Itens do app com validação V4 ou V5 | 130 itens | 0 | BCCT-02 |
+| I-13 | Científico | Itens do app por confiabilidade | 130 itens | A: 30 · B: 40 · C: 41 · D: 17 · E: 2 | BCCT-02 |
+| I-14 | Científico | Entradas por nível VC e casos de validação por grau de independência | Registro | 0 | — |
+| I-15 | Governança | Itens do app com autorização AL e com A1 | Itens em uso | AL: todos os que estão no app · A1: 0 (a porta ainda não existe) | [BCCT-12](BCCT-12-ARQUITETURA-DE-CONSUMO-DO-CONHECIMENTO.md), §4.6 |
+| I-16 | Pesquisa | Lacunas, achados e perguntas do Programa A | — | 34 `LAC` · 26 `ACH` · 30 `PQ`; nenhuma `PQ` registrada como respondida | BCCT-01, 03, 07 |
+| I-17 | Pesquisa | Investigações do Programa B por situação | `PB` registradas | 104 propostas (64 da versão 1 e 40 novas: PB-065 a PB-104), em 5 ciclos; concluídas: 0 | [BCCT-11](BCCT-11-PLANO-DE-EXPANSAO-ENCICLOPEDICA.md), §7 |
+| I-18 | Pesquisa | Contradições abertas | Seção 6.1 | 7 | Esta matriz |
+| I-19 | Aplicação | Oportunidades por estado | `OPO` registradas | 18 registradas; 0 analisadas, priorizadas ou descartadas ([BCCT-11](BCCT-11-PLANO-DE-EXPANSAO-ENCICLOPEDICA.md), §15.3) | Seção 5.3 |
+| I-20 | Aplicação | Conhecimento sem aplicação prática | Entradas com E ≥ E2 | Não computável até o registro; hoje, lista manual na seção 5.2 | — |
+| I-21 | Evolução | Diferença entre versões: entradas criadas, retiradas, que mudaram de estado | Versões do registro | Não computável; hoje, os históricos de cada documento | Git |
+
+**Como ler.** I-09 e I-11 a I-13 medem a qualidade do que o app usa, com o universo dos 130 itens. Eles não dizem nada sobre quanto da ciência a base cobre. I-01 a I-03 medem o tamanho do mapa, que pode crescer sem que nada tenha sido pesquisado. Um avanço real de conhecimento aparece em I-05, I-06, I-07, I-10 e I-14, que hoje estão em zero porque o registro ainda não existe: isso é o retrato honesto desta etapa, não uma falha.
+
 ---
 
 ## 8. Como esta matriz é atualizada
@@ -390,7 +504,9 @@ Enquanto estiver na fase 1:
 
 - quando um item entrar no inventário, recebe nó principal na seção 3;
 - quando uma lacuna, achado ou pergunta for criado, entra na linha da disciplina do seu assunto principal;
-- quando a validação de um item chegar a V3, a disciplina pode subir para C6;
+- quando a verificação de um item chegar a V3, a disciplina pode subir para C6;
+- quando uma oportunidade for registrada, ela ganha o próximo `OPO` na seção 5.3;
+- os indicadores da seção 7.7 são recontados por script a cada versão, com a data;
 - toda mudança entra no histórico abaixo.
 
 ---
@@ -400,3 +516,4 @@ Enquanto estiver na fase 1:
 | Versão | Data | Alteração |
 |---|---|---|
 | 1 | 2026-12-09 | Primeira versão: escala C0–C6; os 130 itens na taxonomia; matriz das 50 disciplinas; conhecimento parado e oportunidades; contradições; plano do Observatório |
+| 2 | 2026-12-09 | Segunda diretriz. **Seção 1 reescrita**: seis eixos (D, E, VC, X, A, U), os nove estados da diretriz, escala VC0–VC3, regras entre eixos; a escala C virou resumo (seções 1.5 e 1.6). **C6 renomeado**: era “Validado”, com o mesmo critério V3; passou a “Verificado contra referência independente”, porque V3 é verificação. Disciplinas novas TX-51 a TX-58 e área IX na matriz; 15 disciplinas em D4; D5 piloto. Oportunidades com ID `OPO-0001` a `OPO-0018` (as 13 da versão 1 na mesma ordem, mais 5). Dependências novas na seção 6.2. Alertas: o de confiabilidade D/E passou a distinguir entrada nova de legado; três alertas novos. **Seção 7.7** nova, com 21 indicadores em famílias que não se somam, contados por script |

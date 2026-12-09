@@ -2,7 +2,7 @@
 
 **Base de Conhecimento Científico e Técnico (BCCT)** · 2026-12-09 · `main` em `93b4f69` · revisado em 2026-12-09
 
-> Revisado pela [diretriz científica estratégica](BCCT-00-DIRETRIZ-CIENTIFICA-ESTRATEGICA.md): os percentuais da seção 7 foram explicados (medem os itens do app, não a ciência) e a nova seção 8 trata da validação das entradas enciclopédicas. Histórico no fim.
+> Revisado pela [diretriz científica estratégica](BCCT-00-DIRETRIZ-CIENTIFICA-ESTRATEGICA.md): os percentuais da seção 7 foram explicados (medem os itens do app, não a ciência) e a nova seção 8 trata da validação das entradas enciclopédicas. Revisão 2 (segunda diretriz): verificação separada de validação, graus de independência, conjunto reservado e modo sombra como regressão (seção 9). Histórico no fim.
 
 Para cada item de conhecimento, este documento registra:
 
@@ -290,6 +290,8 @@ O diagnóstico é a parte do app com mais heurística e menos validação (DIA-0
 | 2 · Física | A tabela de sentidos bate com a literatura de falhas induzidas? | PQ-03, VAL-03 | V3 |
 | 3 · Campo | O motor acerta nos casos reais? | Banco de campo (5.3) e métricas (5.4) | V4/V5 |
 
+*Revisão 2.* As camadas 1 e 2 são **verificação**: mostram que o motor é coerente com a tabela que declara e que a tabela concorda com a literatura. Só a camada 3, e os dados experimentais publicados usados como caso de validação, são **validação** (seção 9). A comparação do motor novo com o `diagnostico.ts` em modo sombra fica na camada 1: é teste de regressão, não validação ([BCCT-12](BCCT-12-ARQUITETURA-DE-CONSUMO-DO-CONHECIMENTO.md), §7.2.6).
+
 ### 5.2 Banco sintético
 
 - **Dimensões:**
@@ -312,6 +314,9 @@ O diagnóstico é a parte do app com mais heurística e menos validação (DIA-0
 | Como foi confirmada | Visual, teste, troca de peça, melhora depois da correção |
 | Leituras depois da correção | Opcional (E11 do PR #33) |
 | Sem dado pessoal | Sem cliente, endereço nem fotos com pessoas |
+| Registro de reprodução *(revisão 2)* | Versões do app, do registro, do motor e das regras ([BCCT-12](BCCT-12-ARQUITETURA-DE-CONSUMO-DO-CONHECIMENTO.md), §10.1) |
+| Conjunto *(revisão 2)* | **Desenvolvimento** ou **reservado** (seção 9, regra 2), sorteado na entrada do caso |
+| Grau de independência *(revisão 2)* | “Campo”, com o grau de confirmação da causa |
 
 ### 5.4 Métricas e metas iniciais (propostas)
 
@@ -325,6 +330,8 @@ Pelas métricas de Yuill & Braun e da ASHRAE 207:
 | Falha não detectada | Falha confirmada sem nenhuma hipótese | ≤ 10% |
 | Calibração | Para casos com pontuação p, fração de acerto ≈ p | Gráfico de confiabilidade |
 | Por falha | As métricas acima por falha, com intervalo de confiança (Wilson) | Relatório |
+
+*Revisão 2:* a linha “Calibração” mede se a pontuação do motor pode ser lida como probabilidade. Enquanto a calibração não for medida, a pontuação é heurística e não pode ser apresentada como probabilidade ([BCCT-12](BCCT-12-ARQUITETURA-DE-CONSUMO-DO-CONHECIMENTO.md), §7.2.5). As metas desta tabela são propostas, não resultados.
 
 **Tamanho de amostra:** para estimar uma acurácia perto de 70% com ±10 pontos (95%), são cerca de 80 casos **por falha**. Para o conjunto, começar com 100 a 200 casos dá uma primeira leitura, ainda sem precisão por falha. Com 10 falhas e frequências desiguais, as falhas raras vão demorar a ter amostra: por isso a camada 2 (literatura) é necessária.
 
@@ -353,7 +360,8 @@ Valores de hoje calculados sobre o [BCCT-02](BCCT-02-INVENTARIO-DE-CONHECIMENTO.
 
 | Indicador | Hoje | Meta 1 (próximo ciclo) | Meta 2 |
 |---|---|---|---|
-| Itens com validação V3 ou superior | 14 / 130 (11%) | 35% | 60% |
+| Itens com verificação V3 ou superior *(revisão 2: o nome era “validação V3 ou superior”)* | 14 / 130 (11%) | 35% | 60% |
+| Itens com validação V4 ou V5 *(revisão 2)* | 0 / 130 | A definir pelo Júlio | — |
 | Itens com fundamentação F4 ou superior | 59 / 130 (45%) | 60% | 75% |
 | Itens com confiabilidade A ou B | 70 / 130 (54%) | 70% | 85% |
 | Itens com confiabilidade D ou E | 19 / 130 (15%) | ≤ 8% | ≤ 3% |
@@ -387,6 +395,33 @@ Regras:
 3. Quando uma entrada enciclopédica passa a ser usada pelo app, ela entra na matriz da seção 2 como qualquer item, e a regra de ouro se aplica.
 4. Validação por concordância entre IAs não existe nesta matriz.
 
+*Revisão 2:* a relação causal `CAU` ([BCCT-12](BCCT-12-ARQUITETURA-DE-CONSUMO-DO-CONHECIMENTO.md), §4.5) segue a linha da `RIN`, com uma exigência a mais: as evidências contrárias registradas. A validação científica de qualquer entrada é o eixo VC do [BCCT-10](BCCT-10-MATRIZ-DE-COBERTURA-CIENTIFICA.md), §1.3, e só sobe com evidência de experimento ou de campo.
+
+---
+
+## 9. Verificação, validação e independência (revisão 2)
+
+A segunda diretriz pediu validação científica independente dos motores (ARQ-06) e que o modo sombra seja tratado como regressão. Esta seção fixa os termos e as regras; o arranjo completo está no [BCCT-12](BCCT-12-ARQUITETURA-DE-CONSUMO-DO-CONHECIMENTO.md), §7.9.
+
+### 9.1 Termos
+
+| Termo | Pergunta | Níveis |
+|---|---|---|
+| **Regressão** | O código continua dando o que dava? | V1 |
+| **Verificação** | O código faz o que a fonte diz? A fonte concorda com outra referência? | V2, V3 |
+| **Validação** | O resultado corresponde à realidade, no domínio de uso? | V4, V5; VC1 a VC3 nas entradas |
+
+Um item pode ser V3 e VC0 ao mesmo tempo: código fiel a uma fonte que nunca foi confrontada com a realidade nas condições do app.
+
+### 9.2 Regras
+
+1. **Grau de independência declarado.** Todo caso de validação diz o que é independente: implementação, dados, modelo, experimento, campo ou revisor ([BCCT-12](BCCT-12-ARQUITETURA-DE-CONSUMO-DO-CONHECIMENTO.md), §7.9). CoolProp contra REFPROP é independência de implementação e, em parte, de dados; se as duas usam a mesma equação de estado, não é independência de modelo.
+2. **Conjunto reservado.** Uma parte dos casos experimentais e de campo fica separada, sem ser consultada por quem escreve as regras. As métricas finais da seção 5.4 saem só dela.
+3. **Oráculos congelados.** As saídas esperadas são geradas fora do motor, com origem e versão, e não mudam quando o motor muda.
+4. **Modo sombra é regressão.** Concordância com o `diagnostico.ts` prova só que o motor novo reproduz o antigo, inclusive os erros conhecidos (ACH-01, ACH-02, ACH-09).
+5. **IA não é oráculo.** Resposta de IA nunca é saída esperada de caso, e concordância entre IAs nunca conta como validação.
+6. **Denominador e intervalo.** Toda métrica traz o número de casos e o intervalo de confiança.
+
 ---
 
 ## Histórico de revisões
@@ -395,3 +430,4 @@ Regras:
 |---|---|---|
 | 1 | 2026-12-09 | Versão da auditoria inicial |
 | 1.1 | 2026-12-09 | Revisão pela diretriz científica estratégica ([BCCT-00](BCCT-00-DIRETRIZ-CIENTIFICA-ESTRATEGICA.md)): “Projeto 3 PhDs” retirado do cabeçalho; nota sobre os percentuais da seção 7; nova seção 8. Nenhum nível, meta ou teste da matriz foi alterado |
+| 2 | 2026-12-09 | Segunda diretriz ([BCCT-00](BCCT-00-DIRETRIZ-CIENTIFICA-ESTRATEGICA.md), §4): nota na seção 5.1 (camadas 1 e 2 são verificação; modo sombra é regressão); três campos novos no banco de campo (5.3); nota sobre calibração (5.4); na seção 7, o indicador “Itens com validação V3 ou superior” passou a “verificação V3 ou superior”, com uma linha nova para V4/V5; nota sobre `CAU` na seção 8; nova seção 9. Nenhum nível, meta ou teste existente foi alterado |

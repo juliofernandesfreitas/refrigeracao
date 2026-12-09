@@ -1,11 +1,11 @@
 # BCCT-12 · Arquitetura de consumo do conhecimento
 
-**Base de Conhecimento Científico e Técnico (BCCT)** · versão 1 · 2026-12-09
+**Base de Conhecimento Científico e Técnico (BCCT)** · versão 2 · 2026-12-09
 
 | Campo | Valor |
 |---|---|
 | Situação | Proposta para avaliação do Júlio e do ChatGPT. **Nada foi implementado** |
-| Origem | [BCCT-00](BCCT-00-DIRETRIZ-CIENTIFICA-ESTRATEGICA.md), §6 da diretriz |
+| Origem | [BCCT-00](BCCT-00-DIRETRIZ-CIENTIFICA-ESTRATEGICA.md), §6 da diretriz (v1); seções 7 a 10 da segunda diretriz (v2, [BCCT-00](BCCT-00-DIRETRIZ-CIENTIFICA-ESTRATEGICA.md), §4) |
 | Relação | Amplia o [BCCT-05](BCCT-05-ARQUITETURA-DO-CONHECIMENTO.md). Os princípios, a governança, o ciclo de vida e o protocolo de revisão do BCCT-05 continuam valendo; as pastas e o formato do registro são substituídos pelos daqui (seção 5) |
 | Código alterado | Nenhum |
 
@@ -16,6 +16,25 @@
 O BCCT-05 desenhou como o conhecimento é **registrado e rastreado** (fonte → item → ficha → código → teste). Este documento desenha como ele **cresce sem limite e é consumido** pelo app, pela IA e por uma futura enciclopédia, sem pesar no celular.
 
 A ideia central: **a complexidade fica no build, não no aparelho.** O registro pode ter dezenas de milhares de entradas e relações. O que chega ao celular são pacotes compactos, já validados e indexados, carregados só quando alguma tela precisa deles.
+
+### 0.1 Respostas às recomendações da auditoria (ARQ-01 a ARQ-10)
+
+A segunda diretriz ([BCCT-00](BCCT-00-DIRETRIZ-CIENTIFICA-ESTRATEGICA.md), §4) pediu resposta individual a dez recomendações da revisão do ChatGPT. Cada uma foi avaliada, não só aceita. A justificativa completa e as alternativas descartadas estão no [BCCT-13](BCCT-13-RELATORIO-DA-SEGUNDA-REVISAO.md), §2.
+
+| ID | Recomendação | Decisão | O que muda em relação ao pedido | Onde |
+|---|---|---|---|---|
+| ARQ-01 | Identificadores escaláveis | **Aceita, com correção do diagnóstico** | O limite existia de fato: o BCCT-04 fixava o formato `PREFIXO-nnn` e este documento fixava quatro dígitos. Mas a solução não é aumentar dígitos nem usar UUID: a largura passa a ser **mínima**, a identidade é o **valor numérico** e a colisão entre ramos paralelos é resolvida no CI | §4.2 |
+| ARQ-02 | Relações causais contextualizadas | **Aceita, modificada** | Contexto, condições e evidência a favor e contra **só nas relações causais**, que passam a ser entradas próprias (`CAU`). Pôr esses campos em toda relação incharia o esquema sem ganho | §4.5 |
+| ARQ-03 | Separar documentado, validado e autorizado | **Aceita, ampliada** | Seis eixos independentes em vez de três estados; separação explícita entre **verificação** (o código faz o que a fonte diz) e **validação** (a fonte descreve a realidade); autorização por **classe de uso**, com o estado **legado** para o que já roda no app sem ter passado pela porta | §4.6; [BCCT-10](BCCT-10-MATRIZ-DE-COBERTURA-CIENTIFICA.md), §1 |
+| ARQ-04 | Propagação de incertezas | **Aceita, com divisão de onde roda** | Primeira ordem (GUM) no aparelho, Monte Carlo no build para conferir a linearização; incerteza de modelo separada da de medição; resultado **inconclusivo** quando o intervalo cruza o limiar | §7.7 |
+| ARQ-05 | Complexidade diagnóstica | **Aceita, com limites explícitos** | Falhas simultâneas com cardinalidade limitada e justificada; evidências da mesma medição agrupadas; “não observado” distinto de “normal” | §7.8 |
+| ARQ-06 | Validação independente | **Aceita, ampliada** | Graus de independência (implementação, dados, modelo, revisor, experimento); **conjunto reservado** de casos que quem escreve regras não vê; CoolProp × REFPROP é verificação de implementação, não validação do modelo | §7.9 |
+| ARQ-07 | Integridade dos pacotes | **Aceita, em duas fases** | Hash e versões já na primeira fase; **assinatura** quando houver atualização remota de pacotes. Achado no código: o canal de atualização atual do app usa um *checksum* publicado no mesmo servidor do pacote, o que protege contra corrupção mas não prova autenticidade | §12.1 |
+| ARQ-08 | Verificação científica da IA | **Aceita, com mudança de papel** | Além de conferir IDs: afirmações estruturadas, número recalculado pelo motor, checagem de unidade, de domínio e de contradição com o motor. A alternativa que se propõe é a IA **redigir, não calcular nem concluir**; o texto livre que sobra fica marcado como não verificado | §8.1 |
+| ARQ-09 | Reprodutibilidade | **Aceita, com limite declarado** | Registro de versões e hashes em cada resultado; reprodução no ambiente de build a partir do Git; reprodução **dentro de tolerância**, porque funções matemáticas do JavaScript não são garantidamente iguais entre motores; a resposta da IA é declarada não reproduzível | §10.1 |
+| ARQ-10 | Descoberta de aplicações | **Aceita, com mecanismo computável** | Registro `OPO` com os 11 campos da diretriz e, além do registro manual, uma **busca automática no build**: modelos cujas entradas o técnico já mede viram candidatas a funcionalidade | §11.4; [BCCT-11](BCCT-11-PLANO-DE-EXPANSAO-ENCICLOPEDICA.md), §15 |
+
+Nenhuma resposta implementa nada. Todas são proposta para a revisão do Júlio e do ChatGPT.
 
 ---
 
@@ -41,6 +60,8 @@ A ideia central: **a complexidade fica no build, não no aparelho.** O registro 
 | 16 | Pacotes offline e carga sob demanda | Seção 12 |
 | 17 | Escalar sem prejudicar o desempenho, em especial no Galaxy S25 Ultra | Seção 13 |
 | 18 | Evitar complexidade desnecessária | Seção 14 |
+
+Os pedidos da segunda diretriz (ARQ-01 a ARQ-10, motor universal, descoberta de aplicações e desempenho) estão mapeados na seção 0.1.
 
 ---
 
@@ -119,22 +140,30 @@ As camadas L0 a L5 do BCCT-05 (fontes, itens, decisões, implementação, valida
 | `GRZ` | Grandeza | Grandeza física com dimensão no SI e unidades aceitas | Pressão absoluta |
 | `CST` | Constante | Valor com fonte e incerteza | Constante universal dos gases |
 | `RIN` | Regra de inferência | Relação entre evidência e hipótese, com força e condições | “SA alto e SR baixo indicam falta de fluido” |
+| `CAU` | Relação causal contextualizada *(revisão 2)* | Causa, efeito, mecanismo, condições, contexto, evidências a favor e contra, interações (seção 4.5) | “Falta de fluido aumenta o SA com orifício fixo” |
 | `CV` | Caso de validação | Entrada, saída esperada, fonte e tolerância | Exemplo do ASHRAE para Gosney-Olama |
 | `EXP` | Experiência de campo | Caso real anonimizado, com causa confirmada | Atendimento com diagnóstico conferido no reparo |
 | `FUN` | Funcionalidade do app | Tela ou função que consome entradas | Diagnóstico; carga térmica |
+| `OPO` | Oportunidade de aplicação *(revisão 2)* | Aplicação possível revelada pelo conhecimento, com os 11 campos da diretriz (seção 11.4) | Capacidade pelo sensor virtual de vazão |
 | `PB`, `FB` | Pesquisa | Investigação e frente do Programa B ([BCCT-11](BCCT-11-PLANO-DE-EXPANSAO-ENCICLOPEDICA.md)) | `PB-021` |
 
 Continuam valendo os IDs do [BCCT-04](BCCT-04-INDICE-MESTRE-CIENTIFICO.md): os itens de aplicação (`TER-001`, `CTE-009`…), `ACH`, `LAC`, `PQ`, `VAL`, `F-nnn`. Um item de aplicação passa a ser a **ponte** entre uma funcionalidade e as entradas científicas que ela usa: `CTE-009` usa `EQ` de Gosney-Olama, que deriva de conceitos de `TX-12.7`.
 
 As fontes têm **chave mnemônica**, não número: `ASHRAE-R-2022`, `GOSNEY-OLAMA-1975`. A chave diz o que é, e não há risco de confundir com uma entrada.
 
-### 4.2 Regras de ID
+### 4.2 Regras de ID (revisão 2: sem limite de quantidade)
 
-1. O ID nasce **quando a entrada é criada**, nunca antes. Não se reservam faixas, e não existem IDs fantasmas.
-2. Os novos tipos usam quatro dígitos (`EQ-0001`), para comportar milhares de entradas sem mudar de formato. Os itens de aplicação mantêm três dígitos.
-3. Um ID nunca é reaproveitado. Entrada retirada continua no registro com a situação “Retirada”.
-4. Entradas duplicadas descobertas depois são fundidas: uma fica, a outra vira apelido.
-5. O compilador falha se encontrar ID repetido, ID citado que não existe ou apelido em ciclo.
+1. O ID nasce **quando a entrada é criada**, nunca antes. Não se reservam faixas, e não existem IDs fantasmas. Exceção registrada: códigos `TX` de nós propostos podem constar no BCCT-09 com a situação “proposta” (BCCT-09, seção 2.1).
+2. **A largura é mínima, não máxima.** Os itens de aplicação e os IDs de apoio mantêm a largura que já têm (`TER-001`, `ACH-01`, `PB-001`); os tipos novos usam no mínimo quatro dígitos (`EQ-0001`). Depois de `EQ-9999` vem `EQ-10000`, e depois de `ACH-99` vem `ACH-100`. Nada é renumerado nem preenchido de novo com zeros.
+3. **A identidade é o prefixo mais o valor numérico.** `ACH-1`, `ACH-01` e `ACH-001` seriam o mesmo ID; o compilador aceita só a grafia registrada e recusa as outras. A ordenação é numérica (`EQ-10000` vem depois de `EQ-9999`), nunca alfabética.
+4. **Colisão entre trabalhos paralelos.** O ID só é definitivo quando a entrada chega à `main`. Se dois ramos criarem o mesmo número, o CI falha no segundo, e o segundo renumera antes de entrar. Até lá, referências a ele ficam só no próprio ramo.
+5. Códigos `TX`: o número da disciplina tem no mínimo dois dígitos (`TX-100` é válido); subdisciplinas, capítulos e subcapítulos não têm limite de número nem de profundidade ([BCCT-09](BCCT-09-TAXONOMIA-CIENTIFICA-ENCICLOPEDICA.md), §1.1).
+6. Chaves de fonte são mnemônicas (`GOSNEY-OLAMA-1975`); se duas coincidirem, a segunda ganha sufixo (`-B`), como na citação autor-ano.
+7. Um ID nunca é reaproveitado. Entrada retirada continua no registro com a situação “Retirada”.
+8. Entradas duplicadas descobertas depois são fundidas: uma fica, a outra vira apelido.
+9. O compilador falha se encontrar ID repetido (pelo valor numérico), ID citado que não existe, grafia diferente da registrada ou apelido em ciclo.
+
+**Alternativas descartadas.** UUID ou ULID: sem limite, mas ilegíveis em texto, comentários `// BCCT:` e nomes de teste, onde os IDs aparecem o tempo todo. Prefixo por disciplina (`TX07-EQ-0001`): amarra o ID à classificação, e uma entrada que mudasse de nó principal teria de mudar de ID. Alocação central por servidor: exige rede e infraestrutura que o projeto não tem. Texto anterior desta seção no histórico (seção 18).
 
 ### 4.3 Relações
 
@@ -153,13 +182,14 @@ Toda ligação entre entradas é uma relação tipada, guardada na entrada de or
 | `contradiz` | Discorda; fica aberta até haver decisão | simétrica |
 | `confirma` | Evidência independente a favor | `confirmada_por` |
 | `usa_grandeza` | A equação ou modelo usa a grandeza | `usada_em` |
-| `valida` | O caso valida a entrada | `validada_por` |
+| `valida` | O caso mostra que a entrada descreve a realidade (dado experimental ou de campo) | `validada_por` |
+| `verifica` *(revisão 2)* | O caso mostra que o código implementa a entrada corretamente | `verificada_por` |
 | `implementado_em` | Caminho do código que implementa | gerada pelo marcador `BCCT:` |
 | `testado_por` | Teste que cobre a entrada | gerada pelo ID no nome do teste |
 | `usado_por` | Funcionalidade ou item de aplicação que usa | `usa` |
 | `cita` | Fonte que fundamenta a entrada | `citada_por` |
 | `mede` | Instrumento ou método que mede a grandeza | `medida_por` |
-| `causa` | Relação causal física (falha → efeito) | `causada_por` |
+| `causa` | Relação causal física (falha → efeito); **na revisão 2, toda relação causal usada em inferência é uma entrada `CAU`** (seção 4.5), e `causa` fica só como ligação de navegação | `causada_por` |
 | `indica` | Evidência que aponta para uma hipótese | `indicada_por` |
 
 A lista é fechada: uma relação nova exige mudança no esquema e decisão registrada. Isso evita que cada autor invente o seu vocabulário.
@@ -179,6 +209,73 @@ A base **é** um grafo: entradas ligadas por relações tipadas. A pergunta da d
 **Decisão proposta:** o grafo vive como listas de adjacência nos arquivos YAML e é percorrido **no build**. No aparelho, só chegam índices já calculados. Sem banco de grafos, sem RDF ou SPARQL em execução, sem servidor. Se um dia surgir uma consulta que os índices não respondam, reavalia-se.
 
 Vocabulários existentes (SKOS para tesauro, QUDT para grandezas e unidades) servem de **referência de modelagem** e podem ser exportados, mas não são dependência de execução ([BCCT-11](BCCT-11-PLANO-DE-EXPANSAO-ENCICLOPEDICA.md), PB-056).
+
+### 4.5 Relações causais contextualizadas (`CAU`)
+
+Na versão 1, `causa` era uma relação simples entre duas entradas. Isso não basta para o diagnóstico: o mesmo efeito físico depende do tipo de expansão, do fluido, da carga térmica e de outras falhas presentes, e cada relação precisa de fontes e de evidência contra. Por isso a relação causal passa a ser uma **entrada própria**, com ID, fontes, casos e histórico.
+
+| Campo | O que registra |
+|---|---|
+| `causa`, `efeito` | Entradas ligadas: uma falha, condição ou intervenção, e a grandeza ou o sintoma afetado |
+| `mecanismo` | O `MOD` ou o `CPT` que explica o caminho físico; sem mecanismo, a relação é marcada como empírica |
+| `sentido` | Aumenta, diminui ou sem efeito; e, quando houver, a magnitude esperada com incerteza (por modelo ou por dados) |
+| `condicoes` | Onde vale: tipo de expansão, fluido, faixa de carga, regime permanente ou transiente, tipo de equipamento |
+| `contexto_operacional` | Em que situação de campo a relação foi observada ou deduzida (laboratório com falha implantada, campo, simulação) |
+| `evidencias_a_favor` | Fontes, `CV` e `EXP` que sustentam, cada uma com o grau de independência (§7.9) |
+| `evidencias_contra` | Fontes, casos e condições em que a relação **não** se observou; campo obrigatório, mesmo que vazio |
+| `interacoes` | Como a relação muda com outras falhas: soma, mascara, inverte ou cancela; com a fonte |
+| `natureza` | Uma das oito categorias ([BCCT-06](BCCT-06-PADRAO-DE-DOCUMENTACAO.md), §3.6) |
+| `forca_da_evidencia` | Ordinal (forte, moderada, fraca, contestada), **não uma probabilidade** |
+
+Regras:
+
+1. A regra de diagnóstico (`RIN`) é a leitura **inversa** da relação causal (do efeito para a causa) e passa a declarar de que `CAU` deriva (`deriva_de`). O simulador usa as mesmas `CAU` no sentido direto. Assim, simulador e diagnóstico não podem divergir sem que o compilador perceba (ACH-02).
+2. `evidencias_contra` vazio não quer dizer “não há”: quer dizer “não procurado ainda”, e o Observatório mostra a diferença.
+3. As outras relações da seção 4.3 continuam simples. Só as causais ganham esse peso, porque só elas alimentam inferência.
+
+```yaml
+id: CAU-0001                         # ilustrativo; fontes a conferir
+causa: falta-de-fluido
+efeito: superaquecimento
+mecanismo: MOD-0003                  # menos massa no evaporador → zona de vapor maior
+sentido: aumenta
+condicoes: {expansao: [orificio-fixo, capilar, VET-fora-de-controle]}
+contexto_operacional: laboratorio-falha-implantada
+evidencias_a_favor: [{ref: BREUKER-BRAUN-1998, local: "a confirmar", independencia: dados}]
+evidencias_contra:
+  - {nota: "com VET em controle, o SA tende a ser mantido até a válvula abrir toda", ref: "a confirmar"}
+interacoes:
+  - {com: excesso-de-oleo-no-evaporador, efeito: "a confirmar"}
+natureza: modelo-aproximado
+forca_da_evidencia: forte
+```
+
+### 4.6 Estados do conhecimento e autorização
+
+A versão 1 tinha um ciclo de vida linear (Proposto → … → Aplicado → Validado, [BCCT-05](BCCT-05-ARQUITETURA-DO-CONHECIMENTO.md), §5) que misturava três perguntas diferentes: *o conhecimento é verdadeiro?*, *o código o implementa certo?* e *o Júlio permitiu usá-lo?*. A revisão 2 separa as perguntas em **eixos independentes**, cada um com seu campo em toda entrada. As definições e a forma de contar estão no [BCCT-10](BCCT-10-MATRIZ-DE-COBERTURA-CIENTIFICA.md), §1; aqui fica o que o registro e o compilador fazem com eles.
+
+| Eixo | Campo | Valores | Quem muda |
+|---|---|---|---|
+| Mapa | (no nó `TX`) | D1, D2, D3… sem máximo | Quem desdobra a taxonomia |
+| Conteúdo | `estado.conteudo` | E0 alvo · E1 pesquisado · E2 documentado · E3 formalizado | Autor, com revisão |
+| Validação científica | `estado.validacao` | VC0 a VC3 | Autor propõe; revisor R2 confirma |
+| Execução | `estado.execucao` | X0 sem código · X1 implementado e verificado (V1 a V3 do [BCCT-08](BCCT-08-MATRIZ-DE-VALIDACAO.md)) | Gerado pelo compilador a partir dos marcadores `BCCT:` e dos testes |
+| Autorização | `estado.autorizacao` | A0 não autorizado · A1 autorizado (com ficha e decisão) · AL legado | **Só o Júlio** (regra de ouro) |
+| Uso | (gerado) | U0 sem uso · U1 usado por funcionalidade | Gerado pelo compilador a partir de `usado_por` |
+
+**Verificação não é validação.** Verificar é mostrar que o código calcula o que a fonte diz (o teste compara a função TypeScript com a fonte ou com outra implementação da mesma fonte). Validar é mostrar que a fonte descreve a realidade dentro do domínio (comparação com dados experimentais, casos de campo, fonte independente). A tabela de saturação conferida contra o REFPROP é **verificação**: as duas implementam, em geral, a mesma equação de estado. A validação dessa equação está nos dados experimentais que os autores dela usaram, e é isso que `estado.validacao` registra.
+
+**Porta de autorização por classe de uso.** A autorização exige um mínimo que depende do que a entrada faz no app:
+
+| Classe | Exemplo | Mínimo para A1 |
+|---|---|---|
+| **S** · segurança | Carga máxima de A2L, aviso de toxicidade | Requisitos de segurança que já existem: fonte F4 conferida com página e revisão R2 ([BCCT-05](BCCT-05-ARQUITETURA-DO-CONHECIMENTO.md), §6, regra 1; [BCCT-06](BCCT-06-PADRAO-DE-DOCUMENTACAO.md), §3.7, regra 3); mais E3, X1 e VC1 ou natureza “consolidado” com norma |
+| **C** · cálculo ou diagnóstico exibido ao técnico | DTD, SA, carga térmica, regra de falha | E3, X1, R2, ficha `F-nnn` e VC1. Uma heurística de campo pode ser autorizada com VC0 **só** com decisão explícita do Júlio e com a natureza “heurística” visível na tela |
+| **I** · informativo | Texto da enciclopédia, explicação | R2 para aparecer ao usuário ([BCCT-11](BCCT-11-PLANO-DE-EXPANSAO-ENCICLOPEDICA.md), §12); natureza sempre visível. Não muda cálculo, então não precisa de X1 |
+
+**Legado (AL).** Os itens do inventário que já rodam no app ([BCCT-02](BCCT-02-INVENTARIO-DE-CONHECIMENTO.md); há itens só em PR, como VAC-006) não passaram por esta porta. Eles recebem AL: continuam em uso, aparecem como dívida no Observatório e, **na próxima mudança** de cada um, só passam a A1 se cumprirem o mínimo da classe. AL não é uma aprovação retroativa e não pode ser dado a nada novo.
+
+**O compilador falha** se uma entrada com A1 não tiver o mínimo da classe, se uma funcionalidade usar entrada A0, ou se alguém marcar AL numa entrada criada depois desta revisão.
 
 ---
 
@@ -203,6 +300,8 @@ bcct/                              ← dados da base (proposto)
     TX-14/ …
   propriedades/                    ← metadados das tabelas (os números são gerados)
   regras/                          ← RIN por motor: diagnostico/, adega/ …
+  causais/                         ← CAU (revisão 2)
+  oportunidades/                   ← OPO (revisão 2)
   validacao/casos/                 ← CV
   campo/                           ← EXP curados e anonimizados
   itens/                           ← os itens de aplicação (TER-001.yaml …)
@@ -223,7 +322,7 @@ Por que mudar a proposta do BCCT-05 (um `registro.yaml` único em `docs/bcct/`):
 - **YAML**, um arquivo por entrada, validado por **JSON Schema** no compilador.
 - Campos de texto longo aceitam Markdown. Deduções e textos enciclopédicos longos podem ficar num `.md` ao lado, ligado pelo ID.
 - O perfil de profundidade dos 28 aspectos ([BCCT-06](BCCT-06-PADRAO-DE-DOCUMENTACAO.md), §11) vira campos opcionais do tipo `CPT`, agrupados nas 10 facetas do [BCCT-09](BCCT-09-TAXONOMIA-CIENTIFICA-ENCICLOPEDICA.md), §1.6. Faceta vazia é permitida; faceta inventada, não.
-- Todo arquivo tem `versao`, `situacao`, `natureza` (as 8 categorias), `revisao` (R0 a R3) e `historico`.
+- Todo arquivo tem `versao`, `situacao`, `natureza` (as 8 categorias), `revisao` (R0 a R3), `estado` (os eixos da seção 4.6) e `historico`.
 
 ### 5.3 Registro de equações
 
@@ -236,9 +335,11 @@ titulo: Equação de Clausius-Clapeyron
 versao: 1
 situacao: Proposta
 no_principal: TX-07.5
-nos_secundarios: [TX-11.1, TX-16.2, TX-31.5]
+nos_secundarios: [TX-11.1, TX-11.12, TX-16.2, TX-31.5]
 natureza: consolidado            # a forma diferencial; a integrada é modelo aproximado
 revisao: R0
+estado: {conteudo: E3, validacao: VC0, autorizacao: AL}   # execucao e uso são gerados
+incerteza_de_modelo: "forma integrada: a declarar por faixa"
 formas:
   - nome: diferencial
     expressao: "dP/dT = h_lv / (T * (v_v - v_l))"
@@ -321,43 +422,109 @@ As tabelas de saturação atuais (48 kB) podem continuar no núcleo. Só passam 
 
 Funções TypeScript puras, como hoje em `src/core/`. Muda só a rastreabilidade: cada função relevante ganha o marcador `BCCT:` e casos de validação. Nenhuma fórmula muda nesta etapa.
 
-### 7.2 Motor universal de inferência
+### 7.2 Motor universal de inferência (revisão 2)
 
-Um único motor de raciocínio sob incerteza, usado pelo diagnóstico, pelo simulador, pela recomendação e, no futuro, pelas adegas.
+Um único **núcleo de representação** e um conjunto de **módulos de raciocínio** que se encaixam nele. Não é um motor por abordagem: é um formato comum de dados e uma sequência de etapas, em que cada abordagem entra como módulo quando tiver fundamento, dados e necessidade.
 
-| Elemento | Proposta |
-|---|---|
-| Hipóteses | Estados do equipamento (falhas, condições normais), definidos no registro |
-| Evidências | Leituras com incerteza (vindas da metrologia, PQ-01), sintomas relatados, resultados de testes |
-| Regras (`RIN`) | Dados, não código: para cada par hipótese-evidência, o sentido esperado, a força e as condições de aplicação, com fonte e casos |
-| Prioris | Por tipo de equipamento e aplicação; começam uniformes e só mudam com dados de campo (seção 7.6) |
-| Saída | Hipóteses ordenadas, estado de cada uma (suspeita, provável, confirmada, descartada) e o próximo teste que mais separa as hipóteses |
-| Explicação | Cada conclusão lista as evidências e as regras que pesaram, com os IDs |
+#### 7.2.1 Núcleo de representação
 
-Exemplo de regra como dado (ilustrativo):
+| Elemento | O que é | De onde vem |
+|---|---|---|
+| Grandeza observada | Valor, unidade, incerteza padrão, instrumento, instante, estado (observada, não observada, inválida) | Medição ou entrada do técnico; incerteza pelo §7.7 |
+| Grandeza derivada | Valor com incerteza propagada e a lista das grandezas de que depende | Motor de cálculo (§7.1) |
+| Evidência | Comparação de uma grandeza com uma referência: acima, abaixo, dentro ou **inconclusiva** | Limiar com zona de indeterminação (§7.7) |
+| Hipótese | Um **conjunto** de falhas ou condições (vazio = sistema normal) | Geração de candidatos (§7.8) |
+| Relação causal | Entrada `CAU` (§4.5) | Registro |
+| Regra | Entrada `RIN`, derivada de `CAU` | Registro |
+| Modelo | Entrada `MOD`, usada para prever valores esperados | Registro + função TypeScript |
+| Traço | Tudo o que cada etapa usou e produziu, com IDs | Gerado a cada rodada; base da explicação (§7.2.5) e da reprodutibilidade (§10.1) |
 
-```yaml
-id: RIN-0001
-motor: diagnostico
-hipotese: falta-de-fluido
-evidencias:
-  - {grandeza: superaquecimento, sentido: alto, forca: forte}
-  - {grandeza: subresfriamento, sentido: baixo, forca: forte}
-condicoes: {expansao: [VET, VEE]}
-fontes: [{ref: BREUKER-BRAUN-1998, local: "a confirmar"}]
-casos: [CV-0101, CV-0102]
-equivale_a: "DIA-007, linha 'falta'"      # para a migração em modo sombra
-```
+#### 7.2.2 Módulos
 
-**Por que um motor só.** Hoje há dois raciocínios diferentes, o da matriz de falhas e o do simulador, e eles podem dar respostas diferentes (ACH-02). Com regras como dado, o simulador gera os sintomas a partir das mesmas relações que o diagnóstico usa para inferir as causas.
+Cada módulo declara, num cabeçalho que o compilador confere:
 
-**Migração em modo sombra** (etapa futura, com ficha e aprovação):
+- **entradas** que exige e **pré-condições** (por exemplo, “prioris calibradas com casos de campo”);
+- **tipo epistêmico da saída**: dedução lógica, valor calculado com incerteza, ordenação heurística, probabilidade calibrada, intervalo, recomendação;
+- **custo** estimado e **onde roda**: build, Worker ou thread principal;
+- **situação**: núcleo, futuro, só no build, adiado ou não adotado.
+
+Um módulo cuja pré-condição não está satisfeita **não roda**, e a tela não mostra o tipo de saída que ele daria. É assim que a arquitetura impede, por construção, que uma pontuação heurística apareça como probabilidade.
+
+#### 7.2.3 Uma rodada
+
+1. **Conferir as entradas:** unidades, faixas físicas, domínio de validade dos modelos que serão usados.
+2. **Calcular** as grandezas derivadas com incerteza.
+3. **Classificar as evidências** em acima, abaixo, dentro ou inconclusiva.
+4. **Gerar candidatos**: hipóteses consistentes com as evidências, com cardinalidade limitada (§7.8).
+5. **Ordenar** os candidatos com o melhor módulo disponível, com o rótulo do tipo de saída.
+6. **Propor o próximo teste** que mais separa os candidatos, ponderado pelo custo e com a segurança primeiro (§7.4).
+7. **Explicar**: evidências a favor e contra de cada candidato, regras e relações usadas, o que mudaria a conclusão.
+
+#### 7.2.4 As 21 abordagens pedidas pela diretriz
+
+Avaliação de cada abordagem pedida na seção 8 da segunda diretriz. As fontes são **alvos de pesquisa** (nenhuma foi aberta nesta revisão). “Núcleo” quer dizer: entra na primeira versão do motor (etapa N), quando aprovada.
+
+| # | Abordagem | Para que serve na BCCT | Fundamentação (alvos) | Limitações | Depende de | Custo e onde roda | Decisão |
+|---|---|---|---|---|---|---|---|
+| 1 | Raciocínio lógico | Regras, consistência, restrições | Lógica proposicional e de predicados (TX-01.9) | Não lida sozinho com incerteza | `RIN` | Baixo; aparelho | **Núcleo** |
+| 2 | Raciocínio matemático | Calcular grandezas e resolver equações | Funções do motor de cálculo; álgebra simbólica só no build (TX-03.14) | Sem álgebra simbólica no aparelho | `EQ`, `MOD` | Baixo; aparelho | **Núcleo** (numérico) · simbólico **só no build** |
+| 3 | Raciocínio físico | Prever o valor esperado sem falha; gerar residuais | FDD por modelos (TX-46.2) | Qualidade do modelo; domínio de treino | `MOD`, propriedades | Médio; aparelho ou Worker | **Núcleo** |
+| 4 | Raciocínio causal | Ligar falha, mecanismo e sintoma; testes como intervenção; explicação contrafactual | Pearl (2009); grafos com sinal na FDD de processos (Venkatasubramanian et al., 2003) | Estrutura causal vem dos modelos físicos; descoberta causal só por dados exige hipóteses fortes | `CAU` | Baixo; aparelho | **Núcleo** (estrutura e explicação) · descoberta causal por dados **adiada** |
+| 5 | Raciocínio probabilístico | Graus de crença que se possa interpretar como frequência | Teoria da probabilidade (TX-02.1) | Sem dados calibrados, os números são opinião | Casos `EXP` com causa confirmada | Baixo a médio | **Futuro**: só com calibração (§7.2.6) |
+| 6 | Raciocínio temporal | Tendências, regime permanente, transientes (vácuo, oscilação, geada) | Detecção de regime (TX-46.2); séries temporais (TX-02.7); detecção de mudança (CUSUM, Page, 1954, a confirmar) | Precisa de séries com carimbo de tempo | Gravações do app | Baixo a médio; Worker para séries longas | **Núcleo** para regime permanente · resto **futuro** |
+| 7 | Inferência dedutiva | Do modelo e da lei para a consequência | Lógica + física (1 e 3) | Só tão boa quanto as premissas | 1, 3 | — | **Núcleo** (é o uso de 1 e 3) |
+| 8 | Inferência indutiva | Generalizar de casos para regras ou parâmetros | Aprendizado estatístico (TX-47.3) | Exige volume de dados; risco de sobreajuste | Base de campo | Alto; **só no build** | **Futuro**, e o resultado entra como hipótese no Programa A, nunca direto no app |
+| 9 | Inferência abdutiva | Achar as melhores explicações para os sintomas: é o próprio diagnóstico | Peng e Reggia (1990); Reiter (1987); de Kleer e Williams (1987) | Explosão combinatória com falhas múltiplas | `CAU`, `RIN` | Controlado pela cardinalidade (§7.8) | **Núcleo** |
+| 10 | Inferência bayesiana | Atualizar crença com evidência; prioris por equipamento | Gelman et al.; Pearl (1988) | Prioris e verossimilhanças precisam de dados; inferência exata em redes bayesianas gerais é NP-difícil (Cooper, 1990), mas redes pequenas são tratáveis | Casos de campo calibrados | Baixo para redes pequenas | **Futuro**, condicionada à base de campo (PQ-05) |
+| 11 | Lógica difusa | Pertinência gradual a “alto” e “baixo” | Zadeh (1965) | Funções de pertinência sem fonte são arbitrárias; resolve com parâmetros o que a metrologia resolve com incerteza | — | Baixo | **Não adotar agora.** A zona limítrofe vem da incerteza de medição (§7.7), que tem fundamento metrológico. Reavaliar se surgir fonte para funções de pertinência |
+| 12 | Análise multivariável | Padrões em várias grandezas ao mesmo tempo (PCA, projeções) | Estatística multivariada (TX-02) | Exige dados de referência sem falha; difícil de explicar | Base de campo | Médio; build | **Futuro** |
+| 13 | Análise de sensibilidade | Quanto cada entrada pesa no resultado; quais leituras importam | Local (derivadas) e global (Sobol; Saltelli et al., a confirmar) | Global é cara | `MOD`, `EQ` | Local barata no aparelho; global **só no build** | **Núcleo** (local) · global no build |
+| 14 | Propagação de incertezas | Intervalo de cada grandeza e de cada conclusão | JCGM 100 e 101 | Correlações precisam ser modeladas | Incerteza dos instrumentos (PQ-01) | Baixo (primeira ordem) | **Núcleo** (§7.7) |
+| 15 | Hipóteses concorrentes | Manter várias explicações abertas e dizer o que as separa | Diagnóstico diferencial; cobertura parcimoniosa | Pode mostrar candidatos demais | 9 | Baixo | **Núcleo** |
+| 16 | Falhas simultâneas | Duas ou mais falhas ao mesmo tempo | de Kleer e Williams (1987); estudos de falhas múltiplas (PB-014) | Interações pouco estudadas; combinatória | `CAU` com `interacoes` | Controlado (§7.8) | **Núcleo** com limite de cardinalidade |
+| 17 | Seleção de testes pelo ganho de informação | Qual teste fazer agora | Entropia (Shannon); seleção de medições no GDE (de Kleer e Williams, 1987) | Ganho de informação exige probabilidades | 10 | Baixo | **Núcleo** em versão não probabilística (poder de separação ÷ custo, rotulada como tal) · ganho de informação **futuro** |
+| 18 | Prognóstico | Quando uma degradação vira falha | Modelos de degradação (TX-46.8); vida remanescente | Poucos dados de degradação de campo | Séries longas, modelos físicos | Médio | **Futuro**; primeiro caso candidato: crescimento de geada até o degelo (TX-15.4) |
+| 19 | Otimização | Escolher equipamento, ajuste ou sequência de testes | TX-01.8, TX-03.8 | Objetivos conflitantes; modelo precisa valer na região ótima | `MOD` | Problemas pequenos no aparelho; grandes no build | **Módulo** para usos específicos (seleção já existe) |
+| 20 | Explicabilidade científica | Dizer por que, com qual evidência e qual fonte; contrastar hipóteses | Explicações contrastivas e contrafactuais | Explicação boa depende de regras com fonte | Traço | Baixo | **Núcleo** |
+| 21 | Integração neuro-simbólica | Modelo de linguagem conversando com o motor simbólico | TX-47.8 | Modelo de linguagem não é verificável por dentro; custo e rede | §8 | Servidor; nunca no laço do motor | **Acoplamento fraco já adotado** (§8): o motor conclui, a IA redige e é verificada (§8.1). Modelo neural no aparelho: **adiado** |
+
+**Leitura.** Treze entram no núcleo, várias em versão restrita (2, 4, 6, 13, 16 e 17); cinco ficam como módulos futuros com pré-condição clara (5, 8, 10, 12 e 18); uma vira módulo para usos específicos (19); uma é adotada só como acoplamento fraco (21); e uma não é adotada agora (11). Na prática o núcleo é pequeno: 1, 7, 9, 15 e 16 são o mesmo mecanismo (gerar candidatos consistentes com as evidências); 13 e 14 são a mesma conta de derivadas; 2 e 3 são o motor de cálculo que já existe. Nenhuma abordagem virou motor separado nem dependência externa nova.
+
+#### 7.2.5 Saídas e rótulos
+
+| Tipo de saída | Como aparece | Quando pode aparecer |
+|---|---|---|
+| Valor calculado | Valor ± incerteza expandida, com k | Sempre que a incerteza das entradas for conhecida; senão, valor com “incerteza não avaliada” |
+| Estado da hipótese | Suspeita, provável, confirmada, descartada | Confirmada **só** por teste físico; descartada só por evidência contrária forte |
+| Ordenação heurística | Posição e “compatibilidade” em palavras (alta, média, baixa) | Sempre; **nunca** em porcentagem |
+| Probabilidade | Número entre 0 e 1 ou porcentagem | **Só** com módulo calibrado, diagrama de confiabilidade publicado e o tamanho da amostra ([BCCT-08](BCCT-08-MATRIZ-DE-VALIDACAO.md), §5.4) |
+| Inconclusivo | “Não dá para concluir com estas leituras” e o que medir | Quando o intervalo cruza o limiar ou faltam leituras |
+
+#### 7.2.6 Migração em modo sombra: teste de regressão, não validação
 
 1. O motor novo roda **ao lado** do `diagnostico.ts`, sem aparecer na tela.
 2. As regras são escritas para reproduzir a matriz atual (`equivale_a`).
 3. Um teste compara as duas saídas no banco sintético ([BCCT-08](BCCT-08-MATRIZ-DE-VALIDACAO.md), §5.2). Diferença é investigada e explicada.
-4. Só depois de concordância completa, e com a aprovação do Júlio, a tela passa a usar o motor novo.
-5. A calibração (pesos e prioris com dados reais, PQ-05) é um passo posterior e separado.
+4. A concordância completa prova **só** que o motor novo reproduz o antigo: é um **teste de regressão**. Ela não diz nada sobre o motor antigo estar certo. Os erros do diagnóstico atual (ACH-01, ACH-02, ACH-09) seriam reproduzidos com fidelidade.
+5. A troca na tela, com aprovação do Júlio, é uma **refatoração**: a mesma resposta, com rastreabilidade melhor.
+6. A **validade** do diagnóstico é avaliada à parte, pelo arranjo de validação independente (§7.9): fontes independentes, dados experimentais publicados e casos de campo com causa confirmada, com as métricas do [BCCT-08](BCCT-08-MATRIZ-DE-VALIDACAO.md), §5.4. As correções que essa avaliação apontar seguem a regra de ouro, uma a uma.
+7. A calibração (pesos e prioris com dados reais, PQ-05) é um passo posterior e separado.
+
+**Por que um motor só.** Hoje há dois raciocínios diferentes, o da matriz de falhas e o do simulador, e eles podem dar respostas diferentes (ACH-02). Com relações causais (`CAU`) como dado, o simulador gera os sintomas a partir das mesmas relações que o diagnóstico usa para inferir as causas.
+
+#### 7.2.7 Infraestrutura para os usos futuros
+
+| Uso | O que usa do núcleo | Módulos a mais |
+|---|---|---|
+| Diagnóstico | Tudo | — |
+| Prognóstico | Grandezas no tempo, `MOD` de degradação | Prognóstico (18) |
+| Recomendação | Hipóteses, custo dos testes, regras de segurança | §7.4 |
+| Simulação | `CAU` e `MOD` no sentido direto | §7.5 |
+| Otimização | `MOD`, restrições | Otimização (19) |
+| Análise de desempenho | Grandezas derivadas e modelo de referência (residuais) | — |
+| Explicação científica | Traço, entradas e fontes | — |
+| Engenharia assistida | `MOD`, `EQ`, propriedades | Otimização, sensibilidade global (build) |
+| Descoberta de aplicações | Grafo de grandezas e modelos | Busca no build (§11.4) |
 
 ### 7.3 Motor de diagnóstico
 
@@ -387,6 +554,64 @@ A renderização continua na thread principal com o canvas, como medido em [`doc
 | Uso | Validação do diagnóstico ([BCCT-08](BCCT-08-MATRIZ-DE-VALIDACAO.md), §5.3) e, com volume suficiente, calibração das prioris |
 | O que nunca faz | Mudar regra ou faixa automaticamente. Dado de campo vira evidência para o Programa A, que segue a regra de ouro |
 
+### 7.7 Propagação de incertezas (ARQ-04)
+
+A incerteza atravessa quatro camadas, e cada uma tem um tratamento:
+
+| Camada | Fonte da incerteza | Tratamento |
+|---|---|---|
+| Medição | Classe e resolução do instrumento, instalação, regime | Avaliação tipo B pelas especificações (PB-002), tipo A quando houver repetição ([BCCT-09](BCCT-09-TAXONOMIA-CIENTIFICA-ENCICLOPEDICA.md), TX-27.2) |
+| Propriedades | Incerteza declarada da equação de estado e da tabela gerada | Campo `incerteza` do `PRP` (§6), tratado como avaliação tipo B |
+| Cálculo | Propagação até as grandezas derivadas (SA, SR, DTD, CTOA, carga térmica) | Primeira ordem do GUM no aparelho, com coeficientes de sensibilidade por diferenças finitas nas funções TypeScript, e covariância entre grandezas que compartilham a mesma leitura |
+| Modelo | Desvio da correlação ou do modelo em relação aos dados que o geraram | Campo `incerteza_de_modelo` de `EQ` e `MOD`, somado à parte e mostrado separado |
+| Simulação | Parâmetros incertos do modelo | Sensibilidade local no aparelho; Monte Carlo e sensibilidade global **no build** |
+| Diagnóstico | Evidência perto do limiar | Classificação tri-valorada: o valor só é “alto” ou “baixo” se o intervalo inteiro estiver do mesmo lado do limiar; senão, **inconclusivo** |
+
+Regras:
+
+1. **Monte Carlo no build confere a primeira ordem.** Para cada grandeza derivada, um teste do build compara a incerteza de primeira ordem com Monte Carlo (JCGM 101) em pontos de teste. Onde a diferença passar de uma tolerância a definir, a grandeza fica marcada como “linearização insuficiente” e o aparelho mostra a incerteza com essa ressalva.
+2. **Correlações não são esquecidas.** SA e SR usam a mesma leitura de pressão e a mesma tabela; tratá-las como independentes subestima ou superestima a incerteza da evidência combinada. O núcleo guarda de que leituras cada grandeza depende (§7.2.1).
+3. **Incerteza não avaliada não é zero.** Se o instrumento não tem incerteza registrada, a grandeza mostra “incerteza não avaliada” e a evidência que dela depende não pode ser classificada como forte.
+4. **Limiares com fonte.** O limiar de diagnóstico é uma entrada do registro, com fonte; a incerteza decide a zona inconclusiva ao redor dele. Mudar qualquer limiar segue a regra de ouro.
+
+Custo: a primeira ordem precisa de uma avaliação da função por entrada incerta (diferenças finitas) a mais. Para as grandezas do ciclo, isso é da ordem de dezenas de avaliações por rodada: **estimativa a medir**, não medição.
+
+### 7.8 Complexidade diagnóstica (ARQ-05)
+
+| Problema | Tratamento proposto |
+|---|---|
+| **Falhas simultâneas** | Hipóteses são conjuntos de falhas. O motor gera primeiro os conjuntos mínimos que explicam as evidências (cobertura parcimoniosa) e para numa cardinalidade máxima **k**. Proposta inicial: k = 2, revisável. Justificativa: com n falhas no catálogo, há n + n(n−1)/2 conjuntos de até duas falhas (13 falhas dão 91 conjuntos), o que cabe numa rodada; três falhas simultâneas sem nenhuma evidência a mais são raras (a confirmar com dados de campo) e explodem a lista |
+| **Interações** | Quando duas falhas mascaram, somam ou invertem um sintoma, isso vem do campo `interacoes` das `CAU`. Sem dado de interação, o motor supõe efeitos independentes **e diz que supôs** |
+| **Hipóteses concorrentes** | Candidatos que as evidências não separam ficam juntos, marcados como “não separados”, e o próximo teste é escolhido para separá-los |
+| **Evidências correlacionadas** | Evidências que dependem da mesma leitura formam uma **família**. Dentro da família, a força não se soma como se fossem independentes (o erro clássico do classificador ingênuo); a família conta como uma evidência, com a força da mais informativa, até haver modelo conjunto |
+| **Informação incompleta** | “Não observado” é um estado, diferente de “normal”. Uma hipótese que depende de uma leitura não feita fica “não avaliada” nesse ponto, e não “descartada” |
+| **Evidência contraditória** | Duas evidências fortes em sentidos opostos não se anulam em silêncio: o motor mostra a contradição e sugere conferir as leituras (instrumento, regime) |
+| **Fora do domínio** | Se as condições saem do domínio das `CAU` e dos `MOD` (fluido, tipo de expansão, regime transiente), o motor não conclui e diz por quê |
+
+Fundamentos a pesquisar: Reiter (1987); de Kleer e Williams (1987); Peng e Reggia (1990); Li e Braun (residuais desacoplados); estudos de falhas múltiplas em equipamentos de refrigeração (PB-014). Nada disso foi conferido nesta revisão.
+
+### 7.9 Validação independente (ARQ-06)
+
+Validar o motor com o próprio motor é circular. O arranjo de validação usa **oráculos** que não dependem do código que está sendo testado.
+
+| Grau de independência | O que é diferente | Exemplo | Mostra |
+|---|---|---|---|
+| **Implementação** | Outro código, mesma fonte | CoolProp em Python no build × função TypeScript no app | Que o app implementa certo a fonte (verificação) |
+| **Dados** | Outra base de referência | REFPROP × CoolProp; tabelas do ASHRAE | Pouco além da implementação, se as duas usam a mesma equação de estado. Registrar isso |
+| **Modelo** | Outra formulação física | Duas correlações independentes para o mesmo fenômeno | Sensibilidade à escolha do modelo |
+| **Experimento** | Dados medidos publicados | Ensaios de falha implantada; dados de propriedades medidas | Validação dentro do domínio do ensaio |
+| **Campo** | Casos reais com causa confirmada no reparo | `EXP` curados ([BCCT-08](BCCT-08-MATRIZ-DE-VALIDACAO.md), §5.3) | Validação no uso real |
+| **Revisor** | Pessoa competente que não escreveu a entrada | Revisão R2 ou R3 | Erros de leitura da fonte e de raciocínio |
+
+Regras:
+
+1. **Conjunto reservado.** Parte dos casos de validação (sintéticos, experimentais e de campo) fica num conjunto que quem escreve as regras não consulta. As métricas finais saem só dele. Sem isso, as regras se ajustam aos casos e a métrica perde o sentido.
+2. **Oráculos congelados.** As saídas esperadas são geradas fora do motor, guardadas com a origem e a versão, e não mudam quando o motor muda. Uma diferença é investigada, nunca “corrigida” no oráculo para o teste passar.
+3. **Cada caso declara o grau de independência.** O Observatório conta os casos por grau, e a validação científica (VC, §4.6) só sobe com graus “experimento” ou “campo”.
+4. **Modo sombra fica fora daqui.** Comparar com o `diagnostico.ts` é regressão (§7.2.6), não oráculo.
+5. **Concordância entre IAs não é oráculo.** Uma resposta de IA nunca é saída esperada de caso de validação.
+6. Métricas com o denominador sempre escrito e com intervalo de confiança ([BCCT-08](BCCT-08-MATRIZ-DE-VALIDACAO.md), §5.4).
+
 ---
 
 ## 8. Integração da IA com a BCCT
@@ -403,6 +628,26 @@ A renderização continua na thread principal com o canvas, como medido em [`doc
 Quando a IA discordar da base, a tela continua mostrando a conclusão do motor, e a discordância aparece como tal. A IA nunca altera o registro.
 
 Funciona sem internet? A escolha e o contexto, sim; a resposta da IA, não. Sem rede, o app mostra as entradas selecionadas no passo 1, que já são uma explicação com fonte.
+
+### 8.1 Verificação científica das respostas da IA (ARQ-08)
+
+Conferir que os IDs citados existem (passo 4 da tabela acima) é necessário, mas não basta: a IA pode citar um ID real para sustentar uma afirmação que ele não sustenta. A revisão 2 propõe mudar o **papel** da IA e verificar o que sobra.
+
+**Papel.** O motor calcula, conclui e escolhe as entradas. A IA **redige** a explicação a partir do que recebeu e responde a perguntas abertas do técnico. Números, conclusões de diagnóstico e avisos de segurança vêm do motor, não da IA.
+
+**Verificações sobre a resposta**, em ordem:
+
+| # | Verificação | Como | Se falhar |
+|---|---|---|---|
+| 1 | Formato | A IA devolve afirmações estruturadas (texto, IDs citados, números com unidade) além do texto corrido | Resposta recusada e refeita uma vez; depois, só as entradas do passo 1 |
+| 2 | Existência e contexto | Cada ID existe e estava no contexto enviado | Afirmação marcada “fonte inválida” |
+| 3 | Número | Todo número com unidade é recalculado ou procurado no contexto; deve coincidir dentro da tolerância | Número marcado “não verificado” |
+| 4 | Unidade e dimensão | A unidade é compatível com a grandeza citada | Marcado “unidade incompatível” |
+| 5 | Domínio | A entrada citada vale nas condições do caso (fluido, expansão, faixa) | Marcado “fora do domínio da fonte” |
+| 6 | Contradição com o motor | A causa ou ação afirmada não contraria hipóteses descartadas nem a ordem de segurança | A tela mostra a conclusão do motor e a discordância |
+| 7 | Segurança | Nenhuma ação contraria uma entrada de classe S | Trecho bloqueado; aviso da entrada S no lugar |
+
+**O que continua sem verificação.** Se a fonte citada *sustenta* a afirmação em linguagem natural (implicação textual) não é verificável por regra com segurança. Esse texto aparece marcado como **não verificado**, e o Observatório acompanha a fração de afirmações que chegam a esse estado, sempre com o denominador. Pedir a outra IA para julgar a implicação pode servir de **triagem**, nunca de validação (diretriz §7).
 
 ---
 
@@ -432,6 +677,28 @@ Funciona sem internet? A escolha e o contexto, sim; a resposta da IA, não. Sem 
 
 Um resultado salvo no histórico do técnico guarda a versão do registro que o produziu. Assim dá para saber, depois, se uma correção mudaria aquele diagnóstico.
 
+### 10.1 Reprodutibilidade (ARQ-09)
+
+Cada resultado salvo (cálculo, diagnóstico, carga térmica) guarda um **registro de reprodução**:
+
+| Campo | Exemplo |
+|---|---|
+| Versão do app e commit do build | `0.1.N`, hash do commit |
+| Versão do registro e hash de cada pacote usado | `registro 1.4.0`; `nucleo-sha256:…` |
+| Versão do motor e do conjunto de regras | `motor 1`; `regras/diagnostico 7` |
+| Entradas brutas | Leituras com unidade, instrumento, instante; escolhas do técnico |
+| Traço do motor | IDs das entradas, regras e relações usadas (§7.2.1) |
+| Saída | Valores, hipóteses e estados |
+
+Regras:
+
+1. **Onde se reproduz.** No ambiente de build, a partir do Git (o commit e as versões do registro), e não no aparelho, que não guarda versões antigas dos pacotes.
+2. **Reproduzir dentro de tolerância.** Operações básicas de ponto flutuante são determinísticas (IEEE 754), mas `Math.exp`, `Math.log` e `Math.pow` são aproximadas pela implementação de cada motor JavaScript ([BCCT-09](BCCT-09-TAXONOMIA-CIENTIFICA-ENCICLOPEDICA.md), TX-03.12). A reprodução é declarada igual dentro de uma tolerância registrada, não bit a bit.
+3. **Reavaliação.** O mesmo registro permite rodar entradas antigas com regras novas e listar os resultados que uma correção mudaria. Isso responde “essa correção teria mudado aquele diagnóstico?” sem mexer no histórico do técnico.
+4. **A IA não é reproduzível.** A resposta da IA é guardada como texto, com o modelo usado e os IDs do contexto, e declarada não reproduzível.
+5. Tamanho: o registro de reprodução é pequeno (entradas e IDs, sem os pacotes). **Estimativa a medir.**
+6. Privacidade: o registro segue as regras da base de campo (§7.6) e da LGPD.
+
 ---
 
 ## 11. Registros modulares, índices e atualização
@@ -460,6 +727,15 @@ Ninguém edita um índice gerado.
 
 Essa separação impede que uma atualização de “texto” mude, sem aprovação, o que o app calcula.
 
+### 11.4 Descoberta de aplicações (ARQ-10)
+
+Duas vias, as duas só **registram** oportunidades; nenhuma implementa nada.
+
+1. **Registro manual `OPO`.** Toda investigação do Programa B e toda pergunta do Programa A terminam com a pergunta “isto abre alguma aplicação?”. A resposta vira uma entrada `OPO` com os 11 campos da diretriz ([BCCT-11](BCCT-11-PLANO-DE-EXPANSAO-ENCICLOPEDICA.md), §15).
+2. **Busca automática no build.** O compilador cruza as grandezas que o técnico já mede (relação `mede`, instrumentos de TX-28.2) com as `EQ` e os `MOD` do registro. Todo modelo cujas entradas são todas mensuráveis em campo, e cujo resultado nenhuma funcionalidade usa, aparece no Observatório como **candidato**. Exemplo esperado: com pressões, temperaturas e o polinômio do compressor, a vazão de refrigerante e a capacidade viram calculáveis (sensor virtual, TX-28.4).
+
+O Observatório lista as `OPO` por estado (registrada, analisada, priorizada, proposta ao Júlio, aprovada para desenvolvimento, arquivada) e por benefício para o técnico. Só a aprovação do Júlio transforma uma `OPO` em trabalho de desenvolvimento, e só nas etapas que ele liberar.
+
 ---
 
 ## 12. Pacotes offline e carga sob demanda
@@ -479,11 +755,25 @@ Regras:
 4. O usuário vê o espaço ocupado e pode remover pacotes (tela futura).
 5. Os dados JSON que hoje são importados de forma estática podem migrar para o núcleo sob demanda, um de cada vez, com medição antes e depois. Isso é otimização opcional, não requisito desta etapa.
 
+### 12.1 Integridade, autenticidade e compatibilidade dos pacotes (ARQ-07)
+
+| Proteção | Contra o quê | Como | Fase |
+|---|---|---|---|
+| Hash SHA-256 por pacote no manifesto | Corrupção no download ou no armazenamento | O carregador recalcula e recusa se não bater | 1 (com o runtime, etapa M) |
+| Versão do esquema, do conteúdo e do runtime mínimo | Pacote novo em app velho, ou o contrário | `esquema`, `versao` e `motor_minimo` no manifesto; o carregador recusa o que não sabe ler | 1 |
+| Recusa de regressão de versão | Servidor ou espelho servindo um pacote mais antigo | O carregador não troca um pacote por versão menor, salvo pedido explícito | 1 |
+| Troca atômica | Pacote pela metade quando a rede cai | O novo só substitui o antigo depois de verificado | 1 |
+| **Assinatura digital** do manifesto | Pacote adulterado num servidor ou espelho | Chave privada fora do repositório; chave pública dentro do app; verificação com WebCrypto (ECDSA P-256 ou Ed25519, conforme o suporte confirmado no WebView das versões mínimas do app) | 2: quando existir atualização remota de pacotes (seção 11.3) |
+
+**Por que assinatura só na fase 2.** Pacotes que vão dentro do app herdam a autenticidade da assinatura do próprio APK. A assinatura de pacote só acrescenta proteção quando o pacote chega por fora do APK.
+
+**Achado no código existente.** O app já tem atualização remota do próprio código web (`src/atualizacao/`, com `@capgo/capacitor-updater`). O `versao.json` traz o SHA-256 do pacote, mas o `versao.json` e o pacote vêm da mesma origem, e há várias origens possíveis (o site, um ramo do GitHub e uma prévia de deploy). Isso protege contra corrupção, não contra um pacote adulterado numa dessas origens. Como esse canal atualiza também os cálculos, o risco não é só da BCCT. **Nenhuma mudança foi feita.** Registrado para decisão do Júlio no [BCCT-13](BCCT-13-RELATORIO-DA-SEGUNDA-REVISAO.md), §4. Se o atualizador oferece assinatura ou criptografia de pacote, isso está **a confirmar** na documentação dele.
+
 ---
 
 ## 13. Orçamento de desempenho
 
-Referência: **Samsung Galaxy S25 Ultra** (Snapdragon 8 Elite for Galaxy, 12 GB de RAM, tela até 120 Hz). A 120 Hz, cada quadro tem **8,33 ms**. O app também precisa rodar bem em aparelhos mais simples, que serão o limite real.
+Referência: **Samsung Galaxy S25 Ultra**, com tela de até 120 Hz (processador e memória a confirmar na especificação do fabricante; na versão 1 vieram de conhecimento geral, sem consulta). A 120 Hz, cada quadro tem **8,33 ms** (1000 ms ÷ 120). O app também precisa rodar bem em aparelhos mais simples, que serão o limite real.
 
 | Regra | Limite proposto |
 |---|---|
@@ -494,8 +784,14 @@ Referência: **Samsung Galaxy S25 Ultra** (Snapdragon 8 Elite for Galaxy, 12 GB 
 | Motor de inferência | Uma rodada de diagnóstico em até 16 ms na thread principal; se passar, vai para Worker |
 | Simulador | Nenhum acesso à BCCT dentro do laço de quadro; constantes lidas uma vez na abertura |
 | Memória | Pacotes descarregados quando a tela fecha, exceto o núcleo |
+| Inicialização *(revisão 2)* | Nenhum pacote da BCCT carregado na abertura do app; nenhum trabalho da BCCT antes da primeira tela |
+| Bateria *(revisão 2)* | Nenhum trabalho da BCCT em segundo plano; Workers só enquanto a tela precisa; a consulta a manifestos remotos aproveita a verificação de atualização que o app já faz, sem criar outra periódica |
+| Incerteza *(revisão 2)* | Primeira ordem dentro do orçamento da rodada de diagnóstico; Monte Carlo só no build (§7.7) |
+| Falhas simultâneas *(revisão 2)* | Cardinalidade k = 2 (§7.8). Ordem de grandeza **estimada**: algumas centenas de candidatos, cada um comparado com dezenas de evidências, dentro dos 16 ms da rodada. A medir na etapa N |
 
 Como medir: o projeto já tem `tools/medir-simulador/` (Chromium com limitação de CPU). A etapa de runtime deve criar uma medição equivalente para carga de pacote, busca e inferência, e repetir a medição no S25 Ultra real antes de qualquer mudança visível ao usuário.
+
+**Medido × estimado.** Os únicos números medidos deste documento estão na seção 2 (build de produção de 2026-12-09, versão 1). A revisão 2 não fez medição nova. Todo o resto desta seção é **meta** (o limite proposto) ou **estimativa** (conta para dimensionar), e cada um está escrito como tal. Para aparelhos mais simples, a referência continua sendo a medição com CPU limitada (`tools/medir-simulador/`); qual aparelho de entrada vale como piso é decisão do Júlio (D-27).
 
 Estimativa de tamanho, para dimensionar (não é medição): uma entrada de conceito com cerca de 2 a 4 kB de YAML vira 1,5 a 3 kB de JSON e cerca de 1 kB comprimida. Dez mil entradas dariam de 15 a 30 MB sem compressão. Por isso a enciclopédia **precisa** ser dividida em pacotes por área.
 
@@ -512,7 +808,12 @@ Estimativa de tamanho, para dimensionar (não é medição): uma entrada de conc
 | Formato binário para tudo | Ilegível e desnecessário para texto | Binário só em tabelas grandes de propriedades |
 | Microsserviços, ORM, banco remoto | Não há problema que eles resolvam aqui | YAML + JSON Schema + um compilador |
 | Generalizar antes de ter casos | Abstrações erradas | Piloto com cerca de 10 entradas (seção 16) |
-| Migrar o diagnóstico de uma vez | Risco de mudar resultados sem perceber | Modo sombra (seção 7.2) |
+| Migrar o diagnóstico de uma vez | Risco de mudar resultados sem perceber | Modo sombra (seção 7.2.6) |
+| Um motor ou uma dependência por abordagem de raciocínio *(revisão 2)* | As 21 abordagens se sobrepõem; muitos motores divergiriam entre si, como já divergem dois hoje (ACH-02) | Núcleo comum + módulos com pré-condição (seção 7.2) |
+| Mostrar probabilidade sem calibração | O técnico leria confiança que não existe | Rótulos de saída (seção 7.2.5) |
+| Lógica difusa para a zona limítrofe | Funções de pertinência sem fonte | Incerteza de medição (seção 7.7) |
+| Monte Carlo no aparelho | Custo de processamento e de bateria sem ganho no campo | Primeira ordem no aparelho; Monte Carlo no build |
+| Assinatura de pacotes antes de haver atualização remota de pacotes | Infraestrutura de chaves sem nada a proteger | Fase 2 (seção 12.1) |
 
 Dependências novas, quando a implementação chegar, devem ser só de build (por exemplo um validador de JSON Schema e um leitor de YAML em `devDependencies`). O runtime em `src/bcct/` não deve trazer biblioteca pesada.
 
@@ -544,13 +845,15 @@ As etapas A a I do [BCCT-05](BCCT-05-ARQUITETURA-DO-CONHECIMENTO.md), §9, conti
 | **K** | **Piloto**: cerca de 10 entradas reais (uma equação, um conceito, um modelo, uma propriedade, duas grandezas, uma constante, uma regra de diagnóstico, um caso, as fontes), o compilador e os testes de conformidade | Só ferramentas e testes | J |
 | **L** | Taxonomia no registro (`bcct/taxonomia/`) e relatórios do Observatório gerados (fase 2 do [BCCT-10](BCCT-10-MATRIZ-DE-COBERTURA-CIENTIFICA.md)) | Não | K |
 | **M** | Runtime: carregador de pacotes, verificação de hash, índices, busca em Worker, com medição de desempenho; sem tela nova | Sim (código novo isolado) | K |
-| **N** | Motor universal de inferência em modo sombra, comparado com o `diagnostico.ts` no banco sintético | Sim (código novo isolado) | K, banco sintético do BCCT-08 |
+| **N** | Motor universal de inferência em modo sombra, comparado com o `diagnostico.ts` no banco sintético. **Teste de regressão, não validação** (§7.2.6) | Sim (código novo isolado) | K, banco sintético do BCCT-08 |
 | **O** | IA com recuperação por ID e verificação de citação (refina a etapa H) | Sim | M, N |
 | **P** | Base de experiência de campo (refina a etapa I) | Sim | M |
 | **Q** | Enciclopédia ao usuário ([BCCT-11](BCCT-11-PLANO-DE-EXPANSAO-ENCICLOPEDICA.md), §12) | Sim | L, M e decisão do Júlio |
+| **R** *(revisão 2)* | Arranjo de validação independente: oráculos congelados, conjunto reservado, graus de independência, métricas com denominador (§7.9) | Só testes e ferramentas | K; casos experimentais e de campo |
+| **S** *(revisão 2)* | Registro de reprodução nos resultados salvos e reavaliação no build (§10.1) | Sim | M, N |
 | — | Retomada do Ecossistema de Adegas | Sim | J, K, M, N |
 
-Nenhuma etapa foi iniciada. Cada uma precisa de aprovação, e as que tocam cálculo seguem a regra de ouro.
+Nenhuma etapa foi iniciada, inclusive R e S. Cada uma precisa de aprovação, e as que tocam cálculo seguem a regra de ouro. A ordem proposta para a próxima etapa está no [BCCT-13](BCCT-13-RELATORIO-DA-SEGUNDA-REVISAO.md), §6.
 
 ---
 
@@ -571,7 +874,20 @@ Nenhuma etapa foi iniciada. Cada uma precisa de aprovação, e as que tocam cál
 | D-11 | Licença do conteúdo da própria BCCT | A decidir |
 | D-12 | Uso de valores calculados no REFPROP como fixture publicada no repositório | Conferir os termos da licença antes |
 | D-13 | Proporção de tempo entre Programa A e Programa B em cada ciclo | A decidir pelo Júlio |
-| D-14 | Ordem dos ciclos B1 a B4 do [BCCT-11](BCCT-11-PLANO-DE-EXPANSAO-ENCICLOPEDICA.md), §4 | Como proposta |
+| D-14 | Ordem dos ciclos B1 a B4 do [BCCT-11](BCCT-11-PLANO-DE-EXPANSAO-ENCICLOPEDICA.md), §4 | Revista na versão 2 do BCCT-11 pelas prioridades da segunda diretriz |
+| D-15 | IDs com largura mínima, identidade pelo valor numérico, colisão resolvida no CI (ARQ-01, §4.2) | Sim |
+| D-16 | Relação causal como entrada `CAU`, com evidência a favor e contra (ARQ-02, §4.5) | Sim |
+| D-17 | Seis eixos de estado; verificação separada de validação; autorização por classe S, C e I; estado legado AL (ARQ-03, §4.6) | Sim |
+| D-18 | Incerteza: primeira ordem no aparelho, Monte Carlo no build, resultado inconclusivo (ARQ-04, §7.7) | Sim |
+| D-19 | Cardinalidade inicial k = 2 para falhas simultâneas (ARQ-05, §7.8) | Sim, revisável com dados |
+| D-20 | Arranjo de validação independente com conjunto reservado (ARQ-06, §7.9; etapa R) | Sim |
+| D-21 | Assinatura de pacotes só na fase 2; decidir sobre o canal de atualização atual do app (ARQ-07, §12.1) | Fase 2 sim; canal atual: a decidir |
+| D-22 | IA redige, motor calcula; verificação em sete passos (ARQ-08, §8.1) | Sim |
+| D-23 | Registro de reprodução em cada resultado salvo (ARQ-09, §10.1; etapa S) | Sim |
+| D-24 | Registro `OPO` e busca de candidatos no build (ARQ-10, §11.4) | Sim |
+| D-25 | Núcleo do motor com as abordagens marcadas “núcleo” na seção 7.2.4; as outras como módulos futuros | Sim |
+| D-26 | Não adotar lógica difusa no núcleo | Sim, reavaliável |
+| D-27 | Aparelho de entrada que serve de piso para o orçamento de desempenho | A decidir pelo Júlio |
 
 ---
 
@@ -580,3 +896,4 @@ Nenhuma etapa foi iniciada. Cada uma precisa de aprovação, e as que tocam cál
 | Versão | Data | Alteração |
 |---|---|---|
 | 1 | 2026-12-09 | Primeira versão: camadas de autoria a consumo; tipos de entrada e relações; grafo só no build; pastas e formatos; registro de equações; propriedades; motores; IA; busca; versões; pacotes; orçamento de desempenho; compatibilidade com as adegas; etapas J a Q; decisões |
+| 2 | 2026-12-09 | Segunda diretriz ([BCCT-00](BCCT-00-DIRETRIZ-CIENTIFICA-ESTRATEGICA.md), §4). Respostas ARQ-01 a ARQ-10 (seção 0.1). **§4.2** reescrita: largura mínima, identidade numérica, colisão no CI; texto anterior: “Os novos tipos usam quatro dígitos (`EQ-0001`), para comportar milhares de entradas sem mudar de formato. Os itens de aplicação mantêm três dígitos.” **Tipos novos** `CAU` (§4.5) e `OPO` (§11.4); relação nova `verifica`; `valida` redefinida como validação contra a realidade. **§4.6** estados e autorização. **§7.2** reescrita: núcleo e módulos, rodada, avaliação das 21 abordagens, rótulos de saída; o passo 4 do modo sombra dizia “Só depois de concordância completa, e com a aprovação do Júlio, a tela passa a usar o motor novo”, e agora o modo sombra é declarado teste de regressão, com a validade avaliada à parte (§7.2.6, §7.9). **§7.7 a §7.9, §8.1, §10.1, §11.4, §12.1** novas. **§13**: especificação do S25 Ultra marcada a confirmar (vinha de conhecimento geral); metas de inicialização, bateria, incerteza e falhas simultâneas; separação entre medido e estimado. **§14** novas linhas; **§16** etapas R e S; **§17** decisões D-15 a D-27. Exemplo `EQ-0001`: nó secundário TX-11.12 acrescentado. Nada foi implementado |

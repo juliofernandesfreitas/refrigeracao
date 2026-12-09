@@ -2,7 +2,7 @@
 
 **Base de Conhecimento Científico e Técnico (BCCT)** · 2026-12-09 · `main` em `93b4f69` · revisado em 2026-12-09
 
-> Revisado pela [diretriz científica estratégica](BCCT-00-DIRETRIZ-CIENTIFICA-ESTRATEGICA.md). Novos tipos de ID e o eixo científico da taxonomia foram acrescentados na seção 1.3. Histórico no fim.
+> Revisado pela [diretriz científica estratégica](BCCT-00-DIRETRIZ-CIENTIFICA-ESTRATEGICA.md). Novos tipos de ID e o eixo científico da taxonomia foram acrescentados na seção 1.3. Revisão 2 (segunda diretriz): IDs sem limite de quantidade, tipos `CAU` e `OPO`, disciplinas TX-51 a TX-58 (seção 1.3). Histórico no fim.
 
 Este é o sumário da BCCT. Cada item de conhecimento tem um **ID único**, e este índice liga o ID a:
 
@@ -19,7 +19,7 @@ O conteúdo de cada item (fórmula, valor e classificação) está no [BCCT-02](
 
 ## 1. Regras dos IDs
 
-1. **Formato:** `PREFIXO-nnn`, por exemplo `CTE-009`. O prefixo é o domínio (tabela 1.1); o número é sequencial dentro do domínio.
+1. **Formato:** `PREFIXO-nnn`, por exemplo `CTE-009`. O prefixo é o domínio (tabela 1.1); o número é sequencial dentro do domínio. *Revisão 2:* a largura é **mínima**, não máxima. Depois de `CTE-999` vem `CTE-1000`; nada é renumerado. A identidade é o prefixo mais o valor numérico, e a ordenação é numérica ([BCCT-12](BCCT-12-ARQUITETURA-DE-CONSUMO-DO-CONHECIMENTO.md), §4.2).
 2. **Estável:** um ID nunca muda de significado nem é reaproveitado. Um item retirado fica no índice com a situação **Retirado** e a data.
 3. **Versão:** mudar um valor ou fórmula de um item **não** cria ID novo. A mudança vira uma nova versão do item (`CTE-009 v2`), registrada na ficha, com data e decisão do Júlio.
 4. **Granularidade:** um ID por afirmação verificável de forma independente. Uma tabela inteira (por exemplo os fatores THR) é um item; cada constante solta com fonte própria é outro.
@@ -75,14 +75,18 @@ O conteúdo de cada item (fórmula, valor e classificação) está no [BCCT-02](
 | Prefixo | O que é | Definição |
 |---|---|---|
 | `TX-nn.m` | Nó da taxonomia científica (disciplina, subdisciplina, capítulo) | [BCCT-09](BCCT-09-TAXONOMIA-CIENTIFICA-ENCICLOPEDICA.md), §1 |
-| `CPT`, `EQ`, `MOD`, `PRP`, `GRZ`, `CST`, `RIN`, `CV`, `EXP`, `FUN` | Conceito, equação, modelo, propriedade, grandeza, constante, regra de inferência, caso de validação, experiência de campo, funcionalidade. Quatro dígitos (`EQ-0001`) | [BCCT-12](BCCT-12-ARQUITETURA-DE-CONSUMO-DO-CONHECIMENTO.md), §4 |
-| `PB-nnn`, `FB-nn` | Investigação e frente do Programa B | [BCCT-11](BCCT-11-PLANO-DE-EXPANSAO-ENCICLOPEDICA.md), §6 e §7 |
+| `CPT`, `EQ`, `MOD`, `PRP`, `GRZ`, `CST`, `RIN`, `CV`, `EXP`, `FUN` | Conceito, equação, modelo, propriedade, grandeza, constante, regra de inferência, caso de validação, experiência de campo, funcionalidade. No mínimo quatro dígitos (`EQ-0001`; depois de `EQ-9999` vem `EQ-10000`) | [BCCT-12](BCCT-12-ARQUITETURA-DE-CONSUMO-DO-CONHECIMENTO.md), §4 |
+| `CAU` *(revisão 2)* | Relação causal contextualizada: causa, efeito, mecanismo, condições de validade, contexto, evidências a favor e contra | [BCCT-12](BCCT-12-ARQUITETURA-DE-CONSUMO-DO-CONHECIMENTO.md), §4.5 |
+| `OPO` *(revisão 2)* | Oportunidade de aplicação, com os 11 campos da segunda diretriz. Registro atual: `OPO-0001` a `OPO-0018` | [BCCT-10](BCCT-10-MATRIZ-DE-COBERTURA-CIENTIFICA.md), §5.3; [BCCT-11](BCCT-11-PLANO-DE-EXPANSAO-ENCICLOPEDICA.md), §15 |
+| `PB-nnn`, `FB-nn` | Investigação e frente do Programa B. Na revisão 2: `PB-001` a `PB-104`, `FB-01` a `FB-58` | [BCCT-11](BCCT-11-PLANO-DE-EXPANSAO-ENCICLOPEDICA.md), §6 e §7 |
 
 Regras que valem junto com as da seção 1:
 
 1. Cada item deste índice tem um nó `TX` principal, listado no [BCCT-10](BCCT-10-MATRIZ-DE-COBERTURA-CIENTIFICA.md), §3.
-2. Os IDs novos nascem quando a entrada é criada. Não se reservam faixas.
-3. Fontes têm chave mnemônica (`ASHRAE-R-2022`), não número.
+2. Os IDs novos nascem quando a entrada é criada. Não se reservam faixas. *Exceção (revisão 2):* os códigos das disciplinas e subdisciplinas propostas (TX-51 a TX-58 e as subdisciplinas novas da versão 2 do [BCCT-09](BCCT-09-TAXONOMIA-CIENTIFICA-ENCICLOPEDICA.md)) já constam no BCCT-09 com a situação “proposta”, para que a revisão possa citá-los. Se uma proposta for recusada, o código fica como “Retirado” e não é reaproveitado.
+3. Fontes têm chave mnemônica (`ASHRAE-R-2022`), não número. Se duas coincidirem, a segunda ganha sufixo (`-B`).
+4. *(Revisão 2.)* Códigos `TX`: o número da disciplina tem no mínimo dois dígitos (`TX-100` é válido); subdisciplinas e capítulos não têm limite de número nem de profundidade. A taxonomia tem 58 disciplinas na versão 2, e esse número não é teto.
+5. *(Revisão 2.)* Se dois trabalhos paralelos criarem o mesmo número, o ID só é definitivo quando chega à `main`; o CI recusa o segundo, que renumera antes de entrar.
 
 ---
 
@@ -484,3 +488,4 @@ Regras que valem junto com as da seção 1:
 |---|---|---|
 | 1 | 2026-12-09 | Versão da auditoria inicial |
 | 1.1 | 2026-12-09 | Revisão pela diretriz científica estratégica ([BCCT-00](BCCT-00-DIRETRIZ-CIENTIFICA-ESTRATEGICA.md)): “Projeto 3 PhDs” retirado do cabeçalho; nova seção 1.3 com os novos tipos de ID e o eixo científico. Nenhum ID existente foi alterado |
+| 2 | 2026-12-09 | Segunda diretriz ([BCCT-00](BCCT-00-DIRETRIZ-CIENTIFICA-ESTRATEGICA.md), §4), ARQ-01: regra 1 da seção 1 com largura mínima e ordenação numérica; seção 1.3 com `CAU`, `OPO`, contagens de `PB` e `FB`, exceção dos códigos `TX` propostos e regras 4 e 5. Texto anterior da linha dos tipos novos: “Quatro dígitos (`EQ-0001`)”. Nenhum ID existente foi alterado |

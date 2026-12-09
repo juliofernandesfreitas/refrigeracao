@@ -2,7 +2,7 @@
 
 **Base de Conhecimento Científico e Técnico (BCCT)** · 2026-12-09 · revisado em 2026-12-09
 
-> Revisado pela [diretriz científica estratégica](BCCT-00-DIRETRIZ-CIENTIFICA-ESTRATEGICA.md). Os princípios, o ciclo de vida, a governança e o protocolo de revisão continuam valendo. As pastas e o formato do registro (seções 3.2 e 4) foram substituídos pela proposta do [BCCT-12](BCCT-12-ARQUITETURA-DE-CONSUMO-DO-CONHECIMENTO.md), que também acrescenta a camada de consumo, os motores, os pacotes offline e as etapas J a Q. Resumo na seção 10; histórico no fim.
+> Revisado pela [diretriz científica estratégica](BCCT-00-DIRETRIZ-CIENTIFICA-ESTRATEGICA.md). Os princípios, o ciclo de vida, a governança e o protocolo de revisão continuam valendo. As pastas e o formato do registro (seções 3.2 e 4) foram substituídos pela proposta do [BCCT-12](BCCT-12-ARQUITETURA-DE-CONSUMO-DO-CONHECIMENTO.md), que também acrescenta a camada de consumo, os motores, os pacotes offline e as etapas J a Q. Resumo na seção 10. Revisão 2 (segunda diretriz): o ciclo de vida da seção 5 passa a ser lido pelos eixos de estado do [BCCT-10](BCCT-10-MATRIZ-DE-COBERTURA-CIENTIFICA.md), §1, e “Validado” deixa de incluir V3; resumo na seção 11. Histórico no fim.
 
 Como a BCCT se organiza, como o conhecimento entra, é decidido, implementado, validado e revisado, e como o app (incluindo a IA) o consome.
 
@@ -218,6 +218,19 @@ Testes que **leem o registro** e falham quando a BCCT e o código se separam:
 | Revisado | — | Nova revisão externa ou achado tratado; pode gerar nova versão |
 | Retirado | — | Motivo e data; o ID nunca é reaproveitado |
 
+**Revisão 2.** Este ciclo de vida misturava numa linha só coisas independentes: o que foi pesquisado, o que foi escrito, o que está no código, o que foi autorizado e o que foi mostrado contra a realidade. A segunda diretriz pediu para separá-las, e o [BCCT-10](BCCT-10-MATRIZ-DE-COBERTURA-CIENTIFICA.md), §1, passou a usar seis eixos (D, E, VC, X, A, U). As situações acima continuam valendo como **etapas do trabalho** num item de aplicação, e correspondem assim aos eixos:
+
+| Situação | Eixos |
+|---|---|
+| Proposto | E0 |
+| Em pesquisa | E1 |
+| Analisado | E2 (ficha escrita) ou E3 (formalizado) |
+| Aprovado | A1, pela decisão do Júlio, com o mínimo da classe S, C ou I ([BCCT-12](BCCT-12-ARQUITETURA-DE-CONSUMO-DO-CONHECIMENTO.md), §4.6) |
+| Aplicado | X1 (código e teste) e U1 (em uso) |
+| Validado | **Correção:** na versão 1, “teste V3 ou superior” contava como validado. V3 é **verificação** contra referência independente; validação é V4 e V5 ([BCCT-08](BCCT-08-MATRIZ-DE-VALIDACAO.md)) e, no registro, VC1 ou mais. A linha passa a ler: “Validado: caso de campo ou de laboratório registrado (V4/V5), ou VC ≥ VC1” |
+
+Os itens que já estão no app sem passar por essa porta ficam com autorização **AL** (legado): continuam funcionando e aparecem como dívida no Observatório.
+
 ---
 
 ## 6. Governança
@@ -231,7 +244,7 @@ Testes que **leem o registro** e falham quando a BCCT e o código se separam:
 
 Regras:
 
-1. Nenhum item de segurança (domínio SEG ou classe A2L/A3/B2L) é aplicado sem fonte F4 conferida com página.
+1. Nenhum item de segurança (domínio SEG ou classe A2L/A3/B2L) é aplicado sem fonte F4 conferida com página. *Revisão 2:* a regra continua igual e passa a ser o mínimo da classe **S** de autorização ([BCCT-12](BCCT-12-ARQUITETURA-DE-CONSUMO-DO-CONHECIMENTO.md), §4.6), que acrescenta E3, X1, revisão R2 e VC1 ou conhecimento consolidado com norma. A segunda diretriz tirou a expansão de TX-45 das prioridades do Programa B, mas manteve os requisitos de segurança e o tratamento das falhas críticas do Programa A.
 2. Itens com confiabilidade E não ficam em produção sem aviso visível ao técnico.
 3. Toda auditoria (como esta) é refeita a cada ciclo de 6 blocos de teoria ou a cada 6 meses, o que vier primeiro.
 4. A versão da BCCT segue `MAIOR.MENOR.CORREÇÃO`:
@@ -355,9 +368,24 @@ O exemplo de `registro.yaml` da seção 4.1 continua útil como ilustração dos
 
 ---
 
+## 11. Revisão 2: o que muda com a segunda diretriz
+
+| Ponto | Antes | Agora |
+|---|---|---|
+| Estado de um item | Uma situação no ciclo de vida (seção 5) | Seis eixos independentes ([BCCT-10](BCCT-10-MATRIZ-DE-COBERTURA-CIENTIFICA.md), §1); a situação fica como etapa de trabalho |
+| “Validado” | V3 ou superior | V4, V5 ou VC ≥ VC1; V1 a V3 são verificação |
+| Autorização | Implícita na aprovação da ficha | Eixo A explícito, com classes S, C e I e legado AL ([BCCT-12](BCCT-12-ARQUITETURA-DE-CONSUMO-DO-CONHECIMENTO.md), §4.6) |
+| Relações causais | Regras de inferência (`RIN`) | Mais `CAU`, com condições, contexto e evidências a favor e contra ([BCCT-12](BCCT-12-ARQUITETURA-DE-CONSUMO-DO-CONHECIMENTO.md), §4.5) |
+| Oportunidades | Lista no BCCT-10 | Registro `OPO` com 11 campos ([BCCT-11](BCCT-11-PLANO-DE-EXPANSAO-ENCICLOPEDICA.md), §15) |
+| Prioridade da pesquisa | Segurança primeiro, nos dois programas | Segurança primeiro no Programa A; o Programa B segue as prioridades científicas da segunda diretriz ([BCCT-11](BCCT-11-PLANO-DE-EXPANSAO-ENCICLOPEDICA.md), §4.1) |
+| Etapas de implementação | J a Q | J a Q, mais R (bancada de validação) e S (registro de reprodução); nenhuma começou ([BCCT-12](BCCT-12-ARQUITETURA-DE-CONSUMO-DO-CONHECIMENTO.md), §16) |
+
+---
+
 ## Histórico de revisões
 
 | Versão | Data | Alteração |
 |---|---|---|
 | 1 | 2026-12-09 | Versão da auditoria inicial |
 | 1.1 | 2026-12-09 | Revisão pela diretriz científica estratégica ([BCCT-00](BCCT-00-DIRETRIZ-CIENTIFICA-ESTRATEGICA.md)): “Projeto 3 PhDs” retirado do cabeçalho; princípios 8 e 9; §8.4 regra 4 alterada (F2 → F0) e regra 5 nova; nota sobre as etapas J a Q; nova seção 10 |
+| 2 | 2026-12-09 | Segunda diretriz ([BCCT-00](BCCT-00-DIRETRIZ-CIENTIFICA-ESTRATEGICA.md), §4): seção 5 com a correspondência entre situações e eixos e a correção de “Validado” (texto anterior: “Validado — Teste V3 ou superior, ou caso de campo registrado”); regra 1 da seção 6 ligada à classe S; nova seção 11 |

@@ -2,7 +2,7 @@
 
 **Base de Conhecimento Científico e Técnico (BCCT)** · 2026-12-09 · revisado em 2026-12-09
 
-> Revisado pela [diretriz científica estratégica](BCCT-00-DIRETRIZ-CIENTIFICA-ESTRATEGICA.md): regra de conflito entre fontes corrigida (§3.2), natureza epistêmica (§3.6), níveis de revisão (§3.7), avaliação de fontes (§4.4), IA não é fonte (§4.5) e perfil de profundidade (§11). O que mudou está no histórico de revisões, no fim.
+> Revisado pela [diretriz científica estratégica](BCCT-00-DIRETRIZ-CIENTIFICA-ESTRATEGICA.md): regra de conflito entre fontes corrigida (§3.2), natureza epistêmica (§3.6), níveis de revisão (§3.7), avaliação de fontes (§4.4), IA não é fonte (§4.5) e perfil de profundidade (§11). Revisão 2 (segunda diretriz): verificação separada de validação (§3.5), campos de estado (§3.8), relação causal contextualizada (§12) e níveis do perfil ligados aos estados E2 e E3 (§11). O que mudou está no histórico de revisões, no fim.
 
 Regras para escrever um item de conhecimento, classificá-lo, citar fontes e ligá-lo a fichas, código, dados e testes. Valem para:
 
@@ -157,6 +157,8 @@ Mudança de nível:
 
 V2 prova que o código implementa a fonte; V3 prova que a fonte (e o código) concordam com outra referência; V4 e V5 provam que funciona no mundo real.
 
+**Verificação e validação (revisão 2).** V1, V2 e V3 são **verificação**: mostram que o código faz o que a fonte diz, ou que duas referências concordam. V4 e V5 são **validação**: mostram que o resultado corresponde à realidade. Na escrita da BCCT, “validado” fica reservado para V4, V5 e para o eixo VC das entradas ([BCCT-10](BCCT-10-MATRIZ-DE-COBERTURA-CIENTIFICA.md), §1.3). Comparar CoolProp com REFPROP é V3, verificação; comparar um motor novo com o diagnóstico atual em modo sombra é V1, regressão ([BCCT-12](BCCT-12-ARQUITETURA-DE-CONSUMO-DO-CONHECIMENTO.md), §7.2.6).
+
 ### 3.6 Natureza epistêmica: que tipo de conhecimento é
 
 Exigida pela diretriz (§7). É independente das escalas anteriores: diz **o que** a entrada é, não quanto ela é confiável no app. Toda entrada tem exatamente uma natureza; uma entrada com partes de naturezas diferentes (por exemplo uma equação exata com uma forma aproximada) declara a natureza de cada parte.
@@ -194,6 +196,20 @@ Regras:
 1. **Revisão só por IA não passa de R1**, quantas IAs concordem. Concordância entre IAs não é validação independente (diretriz §7).
 2. Revisão (R) e validação (V) são coisas diferentes: R diz quem leu e conferiu a fonte; V diz que teste numérico existe.
 3. Item de segurança aplicado no app exige R2 ou mais, além da fonte F4 conferida (BCCT-05, §6).
+
+### 3.8 Campos de estado de uma entrada (revisão 2)
+
+Toda entrada do registro declara o seu estado em seis eixos independentes, definidos no [BCCT-10](BCCT-10-MATRIZ-DE-COBERTURA-CIENTIFICA.md), §1:
+
+| Campo | Valores | Quem muda |
+|---|---|---|
+| `estado.conteudo` | E0 alvo · E1 pesquisado · E2 documentado · E3 formalizado | Autor, com a checagem do compilador para E3 (unidades, dimensões, domínio) |
+| `estado.validacao` | VC0 a VC3 | Só com evidência de experimento ou de campo registrada; revisão por IA nunca muda |
+| `estado.execucao` | X0 · X1 (com o nível V do teste) | O compilador, pelo vínculo com código e teste |
+| `estado.autorizacao` | A0 · A1 (com a classe S, C ou I e a data da decisão) · AL (legado) | Só o Júlio |
+| `estado.uso` | U0 · U1 (com as funcionalidades) | O compilador, pelos vínculos `FUN` |
+
+O eixo D (mapa) é do nó `TX`, não da entrada ([BCCT-09](BCCT-09-TAXONOMIA-CIENTIFICA-ENCICLOPEDICA.md), §1.5). Os eixos são independentes das escalas P, F, C, Ab, V, R e da natureza epistêmica: uma entrada pode estar em E3 e VC0 (bem escrita, sem evidência), ou em U1 e AL com confiabilidade D (em uso, com dívida). O formato exato dos campos está no [BCCT-12](BCCT-12-ARQUITETURA-DE-CONSUMO-DO-CONHECIMENTO.md), §5.2.
 
 ---
 
@@ -434,10 +450,49 @@ Nó principal: TX-nn.m · Nós secundários: … · Natureza: … · Revisão: R
 Regras:
 
 1. **Aspecto não aplicável** é marcado “não se aplica”, com o motivo em uma linha. **Aspecto ainda não pesquisado** é marcado “a pesquisar”. Os dois são diferentes, e o Observatório conta só os pesquisados ([BCCT-10](BCCT-10-MATRIZ-DE-COBERTURA-CIENTIFICA.md), §7.2).
-2. **Mínimo para registrar (nível C3):** definição, natureza epistêmica, ao menos uma referência com local e o nó TX.
-3. **Mínimo para formalizar (nível C4):** além do C3, equações ou regra com variáveis e unidades, condições de validade, limitações e um caso de validação proposto.
+2. **Mínimo para registrar (estado E2; nível C3 no resumo por disciplina):** definição, natureza epistêmica, ao menos uma referência com local e o nó TX.
+3. **Mínimo para formalizar (estado E3; nível C4):** além do E2, equações ou regra com variáveis e unidades, condições de validade, limitações e um caso de validação proposto.
 4. Resumo superficial não substitui o perfil. Um aspecto curto e com fonte vale mais que um longo e sem fonte.
 5. As equações, os modelos e os casos são entradas próprias, ligadas ao conceito pelo ID. O conceito não repete o conteúdo delas.
+
+---
+
+## 12. Relação causal contextualizada (`CAU`) (revisão 2)
+
+A segunda diretriz (ARQ-02) pediu relações causais com condições de validade, contexto operacional e evidências a favor e contra. O formato de máquina está no [BCCT-12](BCCT-12-ARQUITETURA-DE-CONSUMO-DO-CONHECIMENTO.md), §4.5. Em texto, uma entrada `CAU` segue este modelo:
+
+```markdown
+# CAU-nnnn · <causa> → <efeito>
+
+Nó principal: TX-nn.m · Natureza: … · Revisão: R0–R3 · Estado: E…, VC…
+
+## Relação
+Causa · efeito · sentido (aumenta, diminui) · mecanismo físico (ligado a CPT/EQ/MOD)
+
+## Condições de validade
+Faixas, tipos de equipamento e de dispositivo de expansão, regime (permanente, transiente)
+
+## Contexto operacional
+Carga, condições externas, estado de outros componentes
+
+## Evidências a favor
+Cada uma com fonte e local, ou caso (CV, EXP), e o grau de independência
+
+## Evidências contrárias e exceções
+Casos em que a relação não aparece ou se inverte; obrigatório, mesmo que seja “nenhuma encontrada até <data>”
+
+## Interações
+Outras causas que somam, mascaram ou cancelam o efeito (falhas simultâneas)
+
+## Força
+Qualitativa (forte, moderada, fraca), com a justificativa. Probabilidade só quando calibrada em casos reais
+```
+
+Regras:
+
+1. Sem o campo de evidências contrárias, o Observatório dá aviso ([BCCT-10](BCCT-10-MATRIZ-DE-COBERTURA-CIENTIFICA.md), §7.4).
+2. Correlação observada não vira `CAU` sem mecanismo físico ou sem estudo que identifique a causa ([BCCT-09](BCCT-09-TAXONOMIA-CIENTIFICA-ENCICLOPEDICA.md), TX-02.12).
+3. Uma `RIN` de diagnóstico pode citar uma ou mais `CAU` como fundamento; a `CAU` descreve o mundo, a `RIN` diz como concluir a partir das evidências.
 
 ---
 
@@ -447,3 +502,4 @@ Regras:
 |---|---|---|
 | 1 | 2026-12-09 | Versão da auditoria inicial |
 | 1.1 | 2026-12-09 | Revisão pela diretriz científica estratégica ([BCCT-00](BCCT-00-DIRETRIZ-CIENTIFICA-ESTRATEGICA.md)). Retirado “Projeto 3 PhDs” do cabeçalho. §3.2: a regra “vale a mais alta e mais recente” foi substituída pela avaliação do §4.4. Novos: §3.6 natureza epistêmica, §3.7 níveis de revisão, §4.4 avaliação de fontes, §4.5 IA não é fonte, §11 perfil de profundidade; dois itens no checklist do §10 |
+| 2 | 2026-12-09 | Segunda diretriz ([BCCT-00](BCCT-00-DIRETRIZ-CIENTIFICA-ESTRATEGICA.md), §4): parágrafo sobre verificação e validação no §3.5; novo §3.8 com os campos de estado; §11 regras 2 e 3 ligadas a E2 e E3 (texto anterior: “Mínimo para registrar (nível C3)” e “Mínimo para formalizar (nível C4)”); novo §12, modelo da relação causal `CAU` |
