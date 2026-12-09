@@ -67,7 +67,11 @@ object BuscaInternet {
             val assets = r.optJSONArray("assets") ?: continue
             for (j in 0 until assets.length()) {
                 val a = assets.getJSONObject(j)
-                if (a.optString("name").endsWith(".apk")) { melhor = Versao(codigo, a.optString("browser_download_url")); break }
+                val nome = a.optString("name")
+                // O mostrador vem na mesma Release, em outro APK: não é o app.
+                if (nome.endsWith(".apk") && !nome.contains("Mostrador", ignoreCase = true)) {
+                    melhor = Versao(codigo, a.optString("browser_download_url")); break
+                }
             }
         }
         return melhor

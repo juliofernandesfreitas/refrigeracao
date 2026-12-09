@@ -1,6 +1,7 @@
 package app.refrigeracao.campo.relogio.dados
 
 import app.refrigeracao.campo.relogio.atualizacao.Atualizador
+import app.refrigeracao.campo.relogio.complicacoes.Complicacoes
 import com.google.android.gms.wearable.ChannelClient
 import com.google.android.gms.wearable.MessageEvent
 import com.google.android.gms.wearable.WearableListenerService
@@ -14,7 +15,11 @@ class OuvinteCelular : WearableListenerService() {
 
     override fun onMessageReceived(evento: MessageEvent) {
         when (evento.path) {
-            CAMINHO_LEITURAS -> Celular.receber(evento.data.decodeToString())
+            CAMINHO_LEITURAS -> {
+                Celular.receber(evento.data.decodeToString())
+                // Mostradores com as leituras do app (complicações) redesenham quando o número muda.
+                Complicacoes.avisar(applicationContext)
+            }
         }
     }
 

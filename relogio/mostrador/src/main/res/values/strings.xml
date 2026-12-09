@@ -1,0 +1,8 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="slot_baixa">Pressão de baixa</string>
+    <string name="slot_alta">Pressão de alta</string>
+    <string name="slot_sa">Superaquecimento</string>
+    <string name="slot_sr">Subresfriamento</string>
+    <string name="slot_vacuo">Vácuo</string>
+</resources>

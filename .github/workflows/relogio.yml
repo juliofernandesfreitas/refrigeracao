@@ -44,6 +44,25 @@ jobs:
           set -o pipefail
           ./gradlew testDebugUnitTest assembleRelease --no-daemon 2>&1 | tee -a "$RUNNER_TEMP/montagem.log"
           cp app/build/outputs/apk/release/app-release.apk "../Refrigeracao-Relogio-0.1.${{ github.run_number }}.apk"
+          # Um APK para cada mostrador: Relogio-Mostrador-<nome>-0.1.N.apk (o celular lê o <nome>).
+          for apk in mostrador/build/outputs/apk/*/release/mostrador-*-release.apk; do
+            nome=$(basename "$apk" | sed -E 's/^mostrador-(.+)-release\.apk$/\1/')
+            cp "$apk" "../Relogio-Mostrador-${nome}-0.1.${{ github.run_number }}.apk"
+          done
+
+      # O mostrador (Watch Face Format) não passa por compilador: um erro no XML só apareceria
+      # no relógio. O validador oficial do Google confere o watchface.xml antes de publicar.
+      - name: Confere o mostrador (validador do Watch Face Format)
+        run: |
+          set -o pipefail
+          git clone --depth 1 https://github.com/google/watchface.git "$RUNNER_TEMP/watchface"
+          cd "$RUNNER_TEMP/watchface/third_party/wff"
+          ./gradlew :specification:validator:executable-jar --no-daemon -q
+          for xml in "$GITHUB_WORKSPACE"/relogio/mostrador/src/*/res/raw/watchface.xml; do
+            echo "== $xml" | tee -a "$RUNNER_TEMP/montagem.log"
+            java -jar specification/validator/build/libs/wff-validator.jar 2 --stop-on-fail "$xml" 2>&1 | tee "$RUNNER_TEMP/validador.log" | tee -a "$RUNNER_TEMP/montagem.log"
+            grep -q "PASSED" "$RUNNER_TEMP/validador.log" || { echo "Error: mostrador inválido: $xml" | tee -a "$RUNNER_TEMP/montagem.log"; exit 1; }
+          done
 
       - name: Guarda as capturas de tela
         if: always()
@@ -61,7 +80,9 @@ jobs:
           # Uma foto do Painel de cada tema (as 99 ficam no artefato capturas-relogio).
           shopt -s nullglob
           for f in relogio/app/build/capturas/*/01-painel.png; do cp "$f" "captura-$(basename "$(dirname "$f")").png"; done
-          gh release create "relogio-${{ github.run_number }}" "Refrigeracao-Relogio-0.1.${{ github.run_number }}.apk" captura-*.png \
+          # O GitHub lista os arquivos em ordem alfabética e o relógio até a 0.1.20 pega o primeiro .apk:
+          # o nome "Relogio-Mostrador" fica depois de "Refrigeracao-Relogio" de propósito.
+          gh release create "relogio-${{ github.run_number }}" "Refrigeracao-Relogio-0.1.${{ github.run_number }}.apk" Relogio-Mostrador-*.apk captura-*.png \
             --target "${{ github.sha }}" \
             --title "Relógio 0.1.${{ github.run_number }}" \
             --notes "APK do relógio gerado do commit ${{ github.sha }} (ramo ${{ github.ref_name }})." \

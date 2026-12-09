@@ -52,3 +52,33 @@ Alertas, Sistema, Tile e Mostrador.
 (10 temas × 11 páginas) em 44 mm (`app/build/capturas/`), em 40 mm (`app/build/capturas-40mm/`) e em 44 mm com
 o texto Máximo (`app/build/capturas-maximo/`). As fotos
 são do Robolectric no computador; não substituem o teste no relógio.
+
+## Mostrador e complicações
+
+- `app/.../complicacoes/`: o app oferece nove complicações: Pressão de baixa, Pressão de alta, EV
+  (evaporação), CO (condensação), Superaquecimento, Subresfriamento e Vácuo (texto curto, texto longo e
+  "valor na faixa", para arcos, anéis e agulhas), Fluido (texto) e Gráfico das pressões (imagem dos
+  últimos 10 min, `Tendencia.kt`, um ponto a cada 5 s guardado mesmo com o app fechado).
+  `Complicacoes.avisar` (a cada mensagem do celular) pede redesenho só do número que mudou, no máximo a
+  cada 3 s; o gráfico, a cada 30 s. A cada 5 min o sistema pergunta de novo (vira "--" se o celular parou
+  de mandar). Escalas: baixa 0–250 psi, alta 0–600 psi, EV −40–40 °C, CO 0–80 °C, SA/SR 0–20 K, vácuo
+  0–100 % do caminho 25.000 → 500 µ em escala logarítmica.
+- `mostrador/`: os mostradores no Watch Face Format 2, um APK sem código para cada (um "sabor" do Gradle
+  por mostrador, `src/<sabor>/res`): `hud` (pacote `app.refrigeracao.campo.mostrador`), `manometros`,
+  `cronografo`, `gelo`, `aco` e `corrida` (`app.refrigeracao.campo.mostrador.<sabor>`), todos com a mesma
+  chave. Os quadros já vêm com as complicações do app (`primaryProvider`); o app lista os pacotes em
+  `SAFE_WATCH_FACES`, então não pede permissão (mostrador novo = sabor novo + pacote nessa lista).
+  - `colecao.py` desenha os cinco novos uma vez só: o que fica parado (aro, números, grade, rótulos) vira
+    `fundo.png`; os ponteiros viram PNG; o que mexe (agulhas e anéis girando pela leitura, números, hora
+    digital, data) vai para o `watchface.xml`; a prévia junta tudo. Depois `node mostrador/render.cjs
+    [pasta]` faz os PNG (e a folha com todas as prévias). Não editar XML nem PNG à mão.
+  - `gerar.py` faz o HUD (a prévia dele sai de `opcoes/`, `faces.py` + `node previa.cjs`).
+  - Ponteiro dos segundos: `Sweep` 10 vezes por segundo (liso, como mecânico); some no modo sempre ligado.
+    Som de tique-taque não existe para mostrador de terceiros (só nos da própria Samsung).
+  - Desenhos próprios, sem nome ou logo de marca de relógio.
+- O `relogio.yml` confere cada `watchface.xml` com o validador oficial (github.com/google/watchface)
+  e publica `Relogio-Mostrador-<sabor>-0.1.N.apk` na mesma Release `relogio-N` (o nome fica depois do APK
+  do app na ordem alfabética do GitHub: o relógio até a 0.1.20 pega o primeiro .apk). O celular faz um
+  botão por mostrador (`src/relogio/versoes.ts`, nomes em `NOMES_MOSTRADOR`).
+- Instalar: Aparelhos › Relógio › Depuração sem fio › "Instalar <mostrador> pelo Wi-Fi", ou pelo PC
+  com `adb install Relogio-Mostrador-<sabor>-0.1.N.apk`.

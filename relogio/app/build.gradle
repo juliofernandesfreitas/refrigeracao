@@ -76,6 +76,8 @@ dependencies {
     // Pedido de permissão (avisos) precisa do Fragment 1.3+; uma dependência antiga trazia o 1.x velho.
     implementation 'androidx.fragment:fragment:1.8.9'
     implementation 'com.google.android.gms:play-services-wearable:19.0.0'
+    // Leituras como "complicações" (o dado que qualquer mostrador mostra).
+    implementation 'androidx.wear.watchface:watchface-complications-data-source-ktx:1.3.0'
     implementation 'org.jetbrains.kotlinx:kotlinx-coroutines-android:1.10.2'
     implementation 'org.jetbrains.kotlinx:kotlinx-coroutines-play-services:1.10.2'
 

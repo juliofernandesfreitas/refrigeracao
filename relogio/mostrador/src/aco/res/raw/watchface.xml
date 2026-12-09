@@ -1,0 +1,32 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!--
+  Mostrador "Aço" (Watch Face Format 2). GERADO por relogio/mostrador/colecao.py: mude lá.
+  Como a foto 4 do Júlio, sem marca: aro de aço polido com escala taquimétrica, mostrador preto, baixa e alta em sub-mostradores de agulha e a hora digital embaixo.
+  O fundo (aro, números, rótulos) é a imagem fundo.png; aqui ficam só as camadas que mexem.
+  No modo sempre ligado some o fundo e o ponteiro dos segundos; ficam as horas e as leituras.
+-->
+<WatchFace width="450" height="450">
+    <Metadata key="CLOCK_TYPE" value="ANALOG" />
+    <Metadata key="PREVIEW_TIME" value="10:10:31" />
+    <Scene backgroundColor="#FF000000">
+        <PartImage x="0" y="0" width="450" height="450"><Variant mode="AMBIENT" target="alpha" value="0" /><Image resource="fundo" /></PartImage>
+
+        <!-- Baixa -->
+        <ComplicationSlot slotId="1" name="Baixa" x="93" y="171" width="94" height="94" supportedTypes="RANGED_VALUE EMPTY">
+            <DefaultProviderPolicy defaultSystemProvider="EMPTY" defaultSystemProviderType="EMPTY"
+                primaryProvider="app.refrigeracao.campo/app.refrigeracao.campo.relogio.complicacoes.FonteBaixa" primaryProviderType="RANGED_VALUE" />
+            <BoundingBox x="0" y="0" width="94" height="94" />
+            <Complication type="RANGED_VALUE"><PartText x="7" y="52" width="80" height="14"><Text align="CENTER" maxLines="1"><Font family="inter_semibold" size="9.5" color="#FFFFFF"><Template>%s PSI<Parameter expression="[COMPLICATION.TEXT]" /></Template></Font></Text></PartText><PartDraw x="0" y="0" width="94" height="94" pivotX="0.5" pivotY="0.5" angle="-135"><Transform target="angle" value="-135 + 270 * (([COMPLICATION.RANGED_VALUE_VALUE] - [COMPLICATION.RANGED_VALUE_MIN]) / ([COMPLICATION.RANGED_VALUE_MAX] - [COMPLICATION.RANGED_VALUE_MIN]))" /><Line startX="47.0" startY="55.0" endX="47.0" endY="12.0"><Stroke color="#F2F4F5" thickness="2" cap="ROUND" /></Line><Ellipse x="43.4" y="43.4" width="7.2" height="7.2"><Fill color="#F2F4F5" /></Ellipse><Ellipse x="45.4" y="45.4" width="3.2" height="3.2"><Fill color="#2A2F34" /></Ellipse></PartDraw></Complication><Complication type="EMPTY"><PartText x="0" y="0" width="94" height="94"><Text align="CENTER" maxLines="1"><Font family="space_grotesk_medium" size="12" color="#88989E">--</Font></Text></PartText></Complication>
+        </ComplicationSlot>
+
+        <!-- Alta -->
+        <ComplicationSlot slotId="2" name="Alta" x="263" y="171" width="94" height="94" supportedTypes="RANGED_VALUE EMPTY">
+            <DefaultProviderPolicy defaultSystemProvider="EMPTY" defaultSystemProviderType="EMPTY"
+                primaryProvider="app.refrigeracao.campo/app.refrigeracao.campo.relogio.complicacoes.FonteAlta" primaryProviderType="RANGED_VALUE" />
+            <BoundingBox x="0" y="0" width="94" height="94" />
+            <Complication type="RANGED_VALUE"><PartText x="7" y="52" width="80" height="14"><Text align="CENTER" maxLines="1"><Font family="inter_semibold" size="9.5" color="#FFFFFF"><Template>%s PSI<Parameter expression="[COMPLICATION.TEXT]" /></Template></Font></Text></PartText><PartDraw x="0" y="0" width="94" height="94" pivotX="0.5" pivotY="0.5" angle="-135"><Transform target="angle" value="-135 + 270 * (([COMPLICATION.RANGED_VALUE_VALUE] - [COMPLICATION.RANGED_VALUE_MIN]) / ([COMPLICATION.RANGED_VALUE_MAX] - [COMPLICATION.RANGED_VALUE_MIN]))" /><Line startX="47.0" startY="55.0" endX="47.0" endY="12.0"><Stroke color="#F2F4F5" thickness="2" cap="ROUND" /></Line><Ellipse x="43.4" y="43.4" width="7.2" height="7.2"><Fill color="#F2F4F5" /></Ellipse><Ellipse x="45.4" y="45.4" width="3.2" height="3.2"><Fill color="#2A2F34" /></Ellipse></PartDraw></Complication><Complication type="EMPTY"><PartText x="0" y="0" width="94" height="94"><Text align="CENTER" maxLines="1"><Font family="space_grotesk_medium" size="12" color="#88989E">--</Font></Text></PartText></Complication>
+        </ComplicationSlot>
+<DigitalClock x="185" y="304" width="80" height="26"><TimeText format="hh:mm" hourFormat="SYNC_TO_DEVICE" align="CENTER" x="0" y="0" width="80" height="26"><Font family="inter_semibold" size="19" color="#FFFFFF" /></TimeText></DigitalClock>
+        <AnalogClock x="0" y="0" width="450" height="450"><HourHand resource="ponteiro_hora" x="216" y="115" width="18" height="126" pivotX="0.5" pivotY="0.8730" /><MinuteHand resource="ponteiro_minuto" x="217" y="53" width="16" height="190" pivotX="0.5" pivotY="0.9053" /><SecondHand resource="ponteiro_segundo" x="219" y="27" width="12" height="240" pivotX="0.5" pivotY="0.8250"><Variant mode="AMBIENT" target="alpha" value="0" /><Sweep frequency="10" /></SecondHand></AnalogClock><PartDraw x="0" y="0" width="450" height="450"><Ellipse x="218.5" y="218.5" width="13.0" height="13.0"><Fill color="#E9ECEE" /><Stroke color="#2A2F34" thickness="1" /></Ellipse><Ellipse x="222.8" y="222.8" width="4.4" height="4.4"><Fill color="#2A2F34" /></Ellipse></PartDraw>
+    </Scene>
+</WatchFace>

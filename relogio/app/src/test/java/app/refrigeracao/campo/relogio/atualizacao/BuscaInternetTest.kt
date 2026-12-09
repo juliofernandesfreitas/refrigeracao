@@ -23,6 +23,15 @@ class BuscaInternetTest {
         assertEquals("https://x/11.apk", v?.url)
     }
 
+    @Test fun ignoraOApkDoMostrador() {
+        val comMostrador = """
+            [{"tag_name":"relogio-30","prerelease":false,"assets":[
+              {"name":"Relogio-Mostrador-0.1.30.apk","browser_download_url":"https://x/m.apk"},
+              {"name":"Refrigeracao-Relogio-0.1.30.apk","browser_download_url":"https://x/r.apk"}]}]
+        """.trimIndent()
+        assertEquals("https://x/r.apk", BuscaInternet.escolher(comMostrador, 20)?.url)
+    }
+
     @Test fun nadaQuandoJaEstaEmDia() {
         assertNull(BuscaInternet.escolher(json, 11))
     }

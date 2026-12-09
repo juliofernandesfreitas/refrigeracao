@@ -2,3 +2,5 @@ node_modules
 dist
 __pycache__
 dist-offline
+relogio/mostrador/opcoes/face-*.svg
+relogio/mostrador/gerado/

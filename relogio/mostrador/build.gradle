@@ -1,0 +1,51 @@
+plugins {
+    id 'com.android.application'
+}
+
+// Mostradores "Refrigeração" (Watch Face Format): só recursos, sem código.
+// Cada mostrador é um APK separado (o Wear OS pede um pacote por mostrador neste formato): um
+// "sabor" (flavor) para cada, com o watchface.xml e as imagens em src/<sabor>/res. Os desenhos
+// saem de colecao.py (e o HUD de gerar.py). As leituras vêm do app do relógio
+// (app.refrigeracao.campo) como complicações; a lista de pacotes também está em
+// SAFE_WATCH_FACES no manifesto do app.
+android {
+    namespace = 'app.refrigeracao.campo.mostrador'
+    compileSdk = 36
+
+    defaultConfig {
+        // Watch Face Format versão 2 = Wear OS 5 (API 34); o Galaxy Watch 7 já vem com ele.
+        minSdk = 34
+        targetSdk = 36
+        versionCode = Integer.parseInt(System.getenv('VERSAO_CODIGO') ?: '1')
+        versionName = System.getenv('VERSAO_NOME') ?: '0.1'
+    }
+
+    flavorDimensions = ['mostrador']
+    productFlavors {
+        hud { dimension = 'mostrador'; applicationId = 'app.refrigeracao.campo.mostrador' }
+        manometros { dimension = 'mostrador'; applicationId = 'app.refrigeracao.campo.mostrador.manometros' }
+        cronografo { dimension = 'mostrador'; applicationId = 'app.refrigeracao.campo.mostrador.cronografo' }
+        gelo { dimension = 'mostrador'; applicationId = 'app.refrigeracao.campo.mostrador.gelo' }
+        aco { dimension = 'mostrador'; applicationId = 'app.refrigeracao.campo.mostrador.aco' }
+        corrida { dimension = 'mostrador'; applicationId = 'app.refrigeracao.campo.mostrador.corrida' }
+    }
+
+    signingConfigs {
+        release {
+            def chave = System.getenv('ANDROID_CHAVE_ARQUIVO')
+            if (chave) {
+                storeFile = file(chave)
+                storePassword = System.getenv('ANDROID_CHAVE_SENHA')
+                keyAlias = System.getenv('ANDROID_CHAVE_APELIDO')
+                keyPassword = System.getenv('ANDROID_CHAVE_SENHA')
+            }
+        }
+    }
+
+    buildTypes {
+        release {
+            signingConfig = System.getenv('ANDROID_CHAVE_ARQUIVO') ? signingConfigs.release : signingConfigs.debug
+            minifyEnabled = false
+        }
+    }
+}

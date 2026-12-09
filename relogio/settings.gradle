@@ -16,3 +16,5 @@ dependencyResolutionManagement {
 }
 rootProject.name = 'refrigeracao-relogio'
 include ':app'
+// Mostrador "Refrigeração" (Watch Face Format, APK separado, sem código).
+include ':mostrador'

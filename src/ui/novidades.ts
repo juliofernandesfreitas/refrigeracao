@@ -15,6 +15,18 @@ export interface Novidade {
 
 export const NOVIDADES: readonly Novidade[] = [
   {
+    id: '2026-12-09 03:00',
+    versao: '0.1.107',
+    titulo: 'Mostradores para o relógio com as leituras do app',
+    itens: [
+      'Seis mostradores novos para o Galaxy Watch, cada um com as leituras do app: Gelo e ouro, Aço e Corrida (de ponteiro, com a baixa e a alta em sub-mostradores de agulha e a hora digital embaixo), Cronógrafo (claro com grade, baixa e alta com anel colorido, SA, SR e a data), Manômetros (dois manômetros com EV, CO, SA, SR e o vácuo) e HUD Manifold (números grandes e o gráfico dos últimos 10 minutos).',
+      'Nos de ponteiro, o ponteiro dos segundos desliza liso, como num relógio mecânico. As agulhas e os anéis da baixa e da alta se mexem conforme a pressão. Tocar numa leitura abre o app do relógio.',
+      'Instala pelo celular: Aparelhos › Relógio › Depuração sem fio, um botão para cada mostrador. Depois, no relógio, toque e segure o mostrador, passe até o fim, toque em Adicionar e escolha o que tiver "Refrigeração" no nome.',
+      'O app do relógio agora oferece as leituras como complicações (baixa, alta, EV, CO, SA, SR, vácuo, fluido e o gráfico): dá para pôr em outros mostradores que aceitam complicações, como os da Samsung.',
+      'Sem leitura, aparece "--". No modo sempre ligado somem o fundo e o ponteiro dos segundos, para poupar bateria.',
+    ],
+  },
+  {
     id: '2026-12-09 00:30',
     versao: '0.1.106',
     titulo: 'Datalog completo, gráficos e temperatura da câmara na gravação',
