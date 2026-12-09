@@ -249,7 +249,7 @@ class Girando:
                 f'{"".join(f.xml() for f in self.formas)}</PartDraw>')
 
 
-def agulha(R, comp, cauda, cor, esp=2.2, cubo=4.0, cor_cubo="#111"):
+def agulha(R, comp, cauda, cor, esp=2.2, cubo=4.0, cor_cubo="#111111"):
     return [Linha(R, R + cauda, R, R - comp, cor, esp), Circulo(R, R, cubo, cor), Circulo(R, R, cubo * .45, cor_cubo)]
 
 
@@ -705,7 +705,7 @@ def corrida():
         f.append(t_svg(x, y + 3, sx, 7, "#E6E6E6", "Inter", 600))
     # direita: nome, escudo, data e "AUTOMÁTICO" no lugar da marca
     f.append(t_svg(300, 205, "REFRIGERAÇÃO", 8.4, "#F0F0F0", "Inter", 700, esp=.5))
-    f.append(escudo(300, 225, 17, "#F0F0F0", "#F0F0F0", "#111"))
+    f.append(escudo(300, 225, 17, "#F0F0F0", "#F0F0F0", "#111111"))
     f.append(t_svg(300, 248, "AUTOMÁTICO", 7.4, "#E6E6E6", "Inter", 600, esp=.6))
     f.append('<rect x="320" y="215" width="20" height="20" rx="1.5" fill="#F4F4F4" stroke="#2B2B2B"/>')
     # embaixo: hora num anel de faixas verde, amarelo e azul
@@ -715,19 +715,19 @@ def corrida():
     for i, (y0, h, cor) in enumerate(((274, 20, "#13A14B"), (296, 5, "#1E56C8"), (332, 6, "#1E56C8"), (340, 30, "#13A14B"))):
         f.append(f'<rect x="180" y="{y0}" width="90" height="{h}" fill="{cor}"/>')
     f.append('</g>')
-    f.append(f'<circle cx="{cx}" cy="{cy}" r="43" fill="none" stroke="#111" stroke-width="1.5"/>')
+    f.append(f'<circle cx="{cx}" cy="{cy}" r="43" fill="none" stroke="#111111" stroke-width="1.5"/>')
     f.append(f'<rect x="{cx - 32}" y="{cy - 22}" width="64" height="44" rx="10" fill="#0A0A0B" stroke="#F0F0F0" stroke-width="1.4"/>')
     f.append(t_svg(cx, cy - 9, "HORA", 9, "#F0F0F0", "Inter", 700, esp=.4))
     f.append('<circle cx="225" cy="225" r="184" fill="url(#vidro)"/>')
     camadas = [
         Slot(1, "Baixa", "FonteBaixa", "RANGED_VALUE", 96, 181, 88, 88, [
             Texto(4, 48, 80, 12, 8, "#FFFFFF", "118", depois=" PSI", fam="IN"),
-            Girando(44, 44, 44, -135, 270, AMOSTRA["FonteBaixa"][1], agulha(44, 31, 7, AM, 2, 3.4, "#111"))]),
+            Girando(44, 44, 44, -135, 270, AMOSTRA["FonteBaixa"][1], agulha(44, 31, 7, AM, 2, 3.4, "#111111"))]),
         Slot(2, "Alta", "FonteAlta", "RANGED_VALUE", 185, 92, 80, 80, [
-            Girando(40, 40, 40, 0, 360, AMOSTRA["FonteAlta"][1], agulha(40, 32, 7, AM, 2.2, 3.6, "#111"))]),
+            Girando(40, 40, 40, 0, 360, AMOSTRA["FonteAlta"][1], agulha(40, 32, 7, AM, 2.2, 3.6, "#111111"))]),
         Data(320, 215, 20, 20, 12, "#111111", "8", fam="IN"),
         HoraDigital(193, 314, 64, 22, 16, "#FFFFFF", fam="IN"),
-        Fixo([Circulo(225, 225, 7, AM, "#5E4E00", 1), Circulo(225, 225, 2.4, "#111")]),
+        Fixo([Circulo(225, 225, 7, AM, "#5E4E00", 1), Circulo(225, 225, 2.4, "#111111")]),
     ]
     hora = Ponteiro("ponteiro_hora", 20, 128, 112,
                     ponteiro_faceta(20, 128, 112, 4, 112, "#5A5D61", "#2A2C2F", "#0C0C0D", AM, 18, 98, 8, "#3A3C40"))
