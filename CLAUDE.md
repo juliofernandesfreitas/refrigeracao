@@ -16,7 +16,7 @@ App de campo para técnicos de refrigeração e ar-condicionado: diagnóstico, t
 | `tools/` | Geradores de tabelas e medições |
 | `docs/teoria/` | Fichas de teoria, regras em uso, fontes, pendências |
 | `bcct/` | Registro científico da BCCT, legível por máquina: esquemas JSON em `bcct/esquemas/` (etapa J); entradas a partir da etapa K. Validador em `tools/bcct/`, testes em `tests/bcct/`. Guia em [`bcct/README.md`](bcct/README.md) |
-| `docs/bcct/` | Base de Conhecimento Científico e Técnico (BCCT): diretriz, auditoria, taxonomia, planos, arquitetura, relatório da segunda revisão (BCCT-13). Índice em [`docs/bcct/README.md`](docs/bcct/README.md) |
+| `docs/bcct/` | Base de Conhecimento Científico e Técnico (BCCT): diretriz, auditoria, taxonomia, planos, arquitetura, relatório da segunda revisão (BCCT-13), relatório da Fase 1 (BCCT-14). Índice em [`docs/bcct/README.md`](docs/bcct/README.md) |
 
 ## Comandos
 
@@ -53,7 +53,7 @@ Nenhuma fórmula, faixa ou limite do código muda só porque entrou teoria nova.
 
 ## Etapa atual (desde 2026-12-09)
 
-Etapa de **revisão arquitetural e documentação científica**, agora com a **Fase 1 de execução autorizada** (terceira mensagem, [BCCT-00](docs/bcct/BCCT-00-DIRETRIZ-CIENTIFICA-ESTRATEGICA.md) §7; [BCCT-13](docs/bcct/BCCT-13-RELATORIO-DA-SEGUNDA-REVISAO.md) §6.8): etapas **J, K, L e R, nessa ordem, uma por vez**. Ao fim de cada uma, apresentar ao Júlio os arquivos criados, os testes executados, os resultados, as limitações e os critérios de aceitação atendidos, e **não começar a seguinte sem essa apresentação**. Situação: **J executada; K não iniciada.**
+Etapa de **revisão arquitetural e documentação científica**, agora com a **Fase 1 de execução autorizada** (terceira mensagem, [BCCT-00](docs/bcct/BCCT-00-DIRETRIZ-CIENTIFICA-ESTRATEGICA.md) §7; [BCCT-13](docs/bcct/BCCT-13-RELATORIO-DA-SEGUNDA-REVISAO.md) §6.8): etapas **J, K, L e R, nessa ordem, uma por vez**. Ao fim de cada uma, apresentar ao Júlio os arquivos criados, os testes executados, os resultados, as limitações e os critérios de aceitação atendidos, e **não começar a seguinte sem essa apresentação**. Situação: **J executada e apresentada ([BCCT-14](docs/bcct/BCCT-14-RELATORIO-DA-FASE-1.md)); K não iniciada.**
 
 Até o Júlio liberar outras etapas:
 

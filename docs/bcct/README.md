@@ -20,6 +20,7 @@
 | [11](BCCT-11-PLANO-DE-EXPANSAO-ENCICLOPEDICA.md) | Plano de expansão · **Programa B** | Como pesquisar todas as disciplinas, com rigor e sem limite; ciclos pelas prioridades; descoberta de aplicações | Aprovado (versão 2.1) |
 | [12](BCCT-12-ARQUITETURA-DE-CONSUMO-DO-CONHECIMENTO.md) | Arquitetura de consumo | Como a base cresce e chega ao celular sem pesar; respostas ARQ-01 a ARQ-10; motor universal de inferência | Aprovada (versão 2.1); etapa J executada |
 | [13](BCCT-13-RELATORIO-DA-SEGUNDA-REVISAO.md) | Relatório da segunda revisão | O que foi aceito, recusado ou modificado da revisão do ChatGPT; inconsistências; pendências; próxima etapa | Avaliado (1.1): decisões e autorização da Fase 1 |
+| [14](BCCT-14-RELATORIO-DA-FASE-1.md) | Relatório da Fase 1 | O que cada etapa da Fase 1 (J, K, L, R) entregou: arquivos, testes, resultados, limitações e critérios de aceitação | Etapa J apresentada; K, L e R não iniciadas |
 
 ## Registro legível por máquina
 
@@ -29,8 +30,9 @@ Os dados da base ficam em [`bcct/`](../../bcct/README.md), na raiz do repositór
 
 1. **00** (a diretriz) e **01** (o diagnóstico de partida).
 2. **13** (o relatório da segunda revisão), depois **09**, **10**, **11** e **12**: a expansão proposta.
-3. **06** (o padrão), quando for escrever ou revisar uma entrada.
-4. Os demais como referência.
+3. **14** (o relatório da Fase 1), para ver o que já virou infraestrutura.
+4. **06** (o padrão) e [`bcct/README.md`](../../bcct/README.md), quando for escrever ou revisar uma entrada.
+5. Os demais como referência.
 
 ## Como os documentos se ligam
 
@@ -48,11 +50,11 @@ Os dados da base ficam em [`bcct/`](../../bcct/README.md), na raiz do repositór
           um só registro e um só padrão
           IDs (04) · padrão (06)
           arquitetura (05 rastreabilidade, 12 consumo)
-          relatório da 2.ª revisão (13)
+          relatório da 2.ª revisão (13) · Fase 1 (14)
                       │
         regra de ouro → código e testes do app
 ```
 
 ## Nesta etapa
 
-Nenhum arquivo de código, dado, fórmula, regra de diagnóstico ou interface foi alterado, nem na primeira nem na segunda revisão. O registro legível por máquina e os motores propostos no BCCT-12 ainda não existem. A implementação do Ecossistema de Adegas está pausada, com o plano do PR #92 preservado.
+Nenhum arquivo de código, dado, fórmula, regra de diagnóstico ou interface do app foi alterado. A etapa J da Fase 1 criou a infraestrutura do registro legível por máquina ([`bcct/`](../../bcct/README.md): esquemas e validador, ainda sem entradas reais; relatório no [BCCT-14](BCCT-14-RELATORIO-DA-FASE-1.md)). Os motores propostos no BCCT-12 ainda não existem. A implementação do Ecossistema de Adegas está pausada, com o plano do PR #92 preservado.

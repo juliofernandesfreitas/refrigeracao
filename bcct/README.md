@@ -101,4 +101,4 @@ O validador vê um arquivo por vez. As checagens que precisam do registro inteir
 
 | Versão | Data | Mudança |
 |---|---|---|
-| 1 | 2026-12-09 | Etapa J: esquemas, vocabulário de relações, validador, testes e árvore sintética de exemplo |
+| 1 | 2026-12-09 | Etapa J: esquemas, vocabulário de relações, validador, testes e árvore sintética de exemplo. Relatório da etapa no [BCCT-14](../docs/bcct/BCCT-14-RELATORIO-DA-FASE-1.md), §2 |

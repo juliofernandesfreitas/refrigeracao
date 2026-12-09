@@ -202,12 +202,15 @@ describe('Relações (BCCT-12 §4.3: lista fechada)', () => {
 });
 
 describe('Conceito: perfil de 28 aspectos em 10 facetas (BCCT-06 §11)', () => {
-  it('o esquema tem 10 facetas e 27 aspectos; o 28º (referências) é o campo comum fontes', () => {
+  it('o esquema tem 10 facetas e 27 aspectos; o 27º (referências científicas) é o campo comum fontes', () => {
     const cpt = JSON.parse(readFileSync(`${PASTA_ESQUEMAS}/cpt.schema.json`, 'utf8'));
     const facetas = cpt.$defs.perfil.properties;
     expect(Object.keys(facetas).length).toBe(10);
     const aspectos = Object.values(facetas).flatMap((f: any) => Object.keys(f.properties));
     expect(aspectos.length).toBe(27);
+    // A faceta “Fontes e fronteira” guarda só o 28º aspecto; as referências ficam no campo comum `fontes`.
+    expect(Object.keys(facetas.fontes_e_fronteira.properties)).toEqual(['pesquisas_emergentes']);
+    expect(aspectos.some((a) => a.startsWith('referencias'))).toBe(false);
   });
   it('faceta ou aspecto inventado é recusado; aspecto “não se aplica” exige motivo', () => {
     recusa('cpt', com('cpt', (o) => (o.perfil = { curiosidades: {} })), /curiosidades/);

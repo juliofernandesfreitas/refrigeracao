@@ -394,7 +394,7 @@ O Júlio autorizou a Fase 1 da seção 6.3, nesta ordem: **J**, **K**, **L**, **
 
 | Etapa | Situação em 2026-12-09 |
 |---|---|
-| J · Esquemas e infraestrutura do registro | **Executada.** Resultado descrito em [`bcct/README.md`](../../bcct/README.md); nenhum impedimento arquitetural encontrado |
+| J · Esquemas e infraestrutura do registro | **Executada.** Relatório no [BCCT-14](BCCT-14-RELATORIO-DA-FASE-1.md), §2; guia em [`bcct/README.md`](../../bcct/README.md); nenhum impedimento arquitetural encontrado |
 | K · Piloto | Não iniciada; espera a apresentação dos resultados da J |
 | L · Taxonomia e Observatório | Não iniciada |
 | R · Bancada de validação | Não iniciada |
@@ -428,4 +428,4 @@ Não mudaram: BCCT-01, BCCT-02, BCCT-03, BCCT-07, `docs/teoria/`, e nenhum arqui
 | Versão | Data | Alteração |
 |---|---|---|
 | 1 | 2026-12-09 | Primeira versão: relatório da segunda revisão, com as recomendações avaliadas, o registro de inconsistências, as pendências, as decisões e a proposta da próxima etapa |
-| 1.1 | 2026-12-09 | Decisões do Júlio ([BCCT-00](BCCT-00-DIRETRIZ-CIENTIFICA-ESTRATEGICA.md), §7): coluna nova na tabela da seção 4.1; seção 6.8 nova (autorização da Fase 1 e situação das etapas). Cabeçalho atualizado. O resto do relatório não mudou |
+| 1.1 | 2026-12-09 | Decisões do Júlio ([BCCT-00](BCCT-00-DIRETRIZ-CIENTIFICA-ESTRATEGICA.md), §7): coluna nova na tabela da seção 4.1; seção 6.8 nova (autorização da Fase 1 e situação das etapas, com o relatório da etapa J no BCCT-14). Cabeçalho atualizado. O resto do relatório não mudou |
