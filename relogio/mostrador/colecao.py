@@ -20,7 +20,7 @@ from xml.sax.saxutils import escape
 AQUI = Path(__file__).parent
 GERADO = AQUI / "gerado"
 APP = "app.refrigeracao.campo/app.refrigeracao.campo.relogio.complicacoes."
-SGF, JBF = "space_grotesk_medium", "jetbrains_mono_medium"   # res/font do mostrador
+SGF, JBF, INF = "space_grotesk_medium", "jetbrains_mono_medium", "inter_semibold"   # res/font do mostrador
 RAZAO = ("(([COMPLICATION.RANGED_VALUE_VALUE] - [COMPLICATION.RANGED_VALUE_MIN]) / "
          "([COMPLICATION.RANGED_VALUE_MAX] - [COMPLICATION.RANGED_VALUE_MIN]))")
 SOME = '<Variant mode="AMBIENT" target="alpha" value="0" />'
@@ -53,8 +53,8 @@ def t_svg(x, y, s, tam, cor, fam="SG", peso=500, ancora="middle", esp=0, op=1, e
 _curvas = [0, "c"]
 
 
-def curvo(cx, cy, r, s, tam, cor, esp=1.0, baixo=False, fam="SG", peso=600):
-    """Texto em arco (em cima, lendo da esquerda para a direita; ou embaixo)."""
+def curvo(cx, cy, r, s, tam, cor, esp=1.0, baixo=False, fam="SG", peso=600, centro=0):
+    """Texto em arco (em cima, lendo da esquerda para a direita; ou embaixo), centrado no ângulo `centro`."""
     _curvas[0] += 1
     i = f"{_curvas[1]}{_curvas[0]}"
     if baixo:
@@ -62,7 +62,7 @@ def curvo(cx, cy, r, s, tam, cor, esp=1.0, baixo=False, fam="SG", peso=600):
         x1, y1 = pt(r, 110, cx, cy)
         d = f"M{x0:.2f} {y0:.2f} A{r} {r} 0 0 0 {x1:.2f} {y1:.2f}"
     else:
-        d = arco_d(r, -110, 110, cx, cy)
+        d = arco_d(r, centro - 110, centro + 110, cx, cy)
     return (f'<path id="{i}" d="{d}" fill="none"/>'
             f'<text font-family="{fam}" font-size="{tam}" font-weight="{peso}" fill="{cor}" letter-spacing="{esp}">'
             f'<textPath href="#{i}" startOffset="50%" text-anchor="middle">{s}</textPath></text>')
@@ -190,15 +190,15 @@ class Texto:
         anc = {"CENTER": "middle", "START": "start", "END": "end"}[self.alinhar]
         x = ox + self.x + {"CENTER": self.w / 2, "START": 0, "END": self.w}[self.alinhar]
         y = oy + self.y + self.h / 2 + self.tam * 0.36
-        fam = "JB" if self.fam == "JB" else "SG"
+        fam = {"JB": "JB", "IN": "Inter"}.get(self.fam, "SG")
         s = escape(f"{self.antes}{self.amostra}{self.depois}")
         if self.unidade:
             u, ut, uc = self.unidade
             s += f'<tspan font-size="{ut}" fill="{uc}">{escape(u)}</tspan>'
-        return t_svg(x, y, s, self.tam, self.cor, fam, ancora=anc, esp=self.esp * self.tam)
+        return t_svg(x, y, s, self.tam, self.cor, fam, peso=600 if fam == "Inter" else 500, ancora=anc, esp=self.esp * self.tam)
 
     def xml(self, w=None, h=None):
-        fam = JBF if self.fam == "JB" else SGF
+        fam = {"JB": JBF, "IN": INF}.get(self.fam, SGF)
         esp = f' letterSpacing="{self.esp}"' if self.esp else ""
         molde = (f'<Template>{escape(self.antes)}%s{escape(self.depois)}<Parameter expression="{self.expr}" /></Template>')
         fontes = f'<Font family="{fam}" size="{self.tam}" color="{self.cor}"{esp}>{molde}</Font>'
@@ -284,11 +284,12 @@ class HoraDigital:
         self.__dict__.update(locals())
 
     def svg(self):
+        fam = {"JB": "JB", "IN": "Inter"}.get(self.fam, "SG")
         return t_svg(self.x + self.w / 2, self.y + self.h / 2 + self.tam * .36, self.amostra, self.tam, self.cor,
-                     "JB" if self.fam == "JB" else "SG")
+                     fam, peso=600 if fam == "Inter" else 500)
 
     def xml(self):
-        fam = JBF if self.fam == "JB" else SGF
+        fam = {"JB": JBF, "IN": INF}.get(self.fam, SGF)
         return (f'<DigitalClock x="{self.x}" y="{self.y}" width="{self.w}" height="{self.h}">{SOME if self.some else ""}'
                 f'<TimeText format="hh:mm" hourFormat="SYNC_TO_DEVICE" align="CENTER" x="0" y="0" width="{self.w}" height="{self.h}">'
                 f'<Font family="{fam}" size="{self.tam}" color="{self.cor}" /></TimeText></DigitalClock>')
@@ -299,11 +300,12 @@ class Data:
         self.__dict__.update(locals())
 
     def svg(self):
+        fam = {"JB": "JB", "IN": "Inter"}.get(self.fam, "SG")
         return t_svg(self.x + self.w / 2, self.y + self.h / 2 + self.tam * .36, self.amostra, self.tam, self.cor,
-                     "JB" if self.fam == "JB" else "SG")
+                     fam, peso=600 if fam == "Inter" else 500)
 
     def xml(self):
-        fam = JBF if self.fam == "JB" else SGF
+        fam = {"JB": JBF, "IN": INF}.get(self.fam, SGF)
         return (f'<PartText x="{self.x}" y="{self.y}" width="{self.w}" height="{self.h}">{SOME}'
                 f'<Text align="CENTER" maxLines="1"><Font family="{fam}" size="{self.tam}" color="{self.cor}">'
                 f'<Template>%s<Parameter expression="[DAY]" /></Template></Font></Text></PartText>')
@@ -435,248 +437,306 @@ def sub_agulha(sid, nome, prov, cx, cy, r, cor_agulha, cor_num, tam_num=13, num_
     ])
 
 
-# ---------------------------------------------------------------- 1) Gelo: azul-gelo, ouro e aro preto
+# ---------------------------------------------------------------- peças dos cronógrafos (iguais às fotos do Júlio)
+TAQUI = (400, 300, 240, 200, 180, 160, 140, 130, 120, 110, 100, 90, 85, 80, 75, 70, 65, 60)
+
+
+def ang_taqui(v):
+    """Escala taquimétrica de verdade: v unidades por hora = 3600/v segundos no ponteiro."""
+    return (21600 / v) % 360
+
+
+def taquimetro(r, tam, cor, valores=TAQUI, fam="Inter", peso=600, esp=0, pular=()):
+    return numeros_aro(r, [(ang_taqui(v), str(v)) for v in valores if v not in pular], tam, cor, fam, peso, esp)
+
+
+def raios_sol(r, cor="#FFFFFF", forca=.06, n=360, cx=225, cy=225):
+    """Acabamento "sunburst": fatias finas com brilho alternado."""
+    out = []
+    for i in range(n):
+        a0, a1 = i * 360 / n, (i + 1) * 360 / n
+        op = forca * (.35 + .65 * abs(math.sin(math.radians(i * 360 / n * 2 + 20))))
+        x0, y0 = pt(r, a0, cx, cy)
+        x1, y1 = pt(r, a1, cx, cy)
+        out.append(f'<path d="M{cx} {cy} L{x0:.2f} {y0:.2f} L{x1:.2f} {y1:.2f} Z" fill="{cor}" opacity="{op:.3f}"/>')
+    return f'<g>{"".join(out)}</g>'
+
+
+def azurage(cx, cy, r, passo=2.2, op=.07, cor="#FFFFFF"):
+    """Anéis finos dos sub-mostradores."""
+    out = []
+    k = r - passo
+    while k > 4:
+        out.append(f'<circle cx="{cx}" cy="{cy}" r="{k:.1f}" fill="none" stroke="{cor}" stroke-width=".45" opacity="{op}"/>')
+        k -= passo
+    return "".join(out)
+
+
+def tri(r, a, tam, cor, para_dentro=True):
+    x, y = pt(r, a)
+    d = tam if para_dentro else -tam
+    return (f'<g transform="translate({x:.2f} {y:.2f}) rotate({a:.2f})">'
+            f'<path d="M{-tam * .6:.2f} {-d / 2:.2f} L{tam * .6:.2f} {-d / 2:.2f} L0 {d / 2:.2f} Z" fill="{cor}"/></g>')
+
+
+def escudo(cx, cy, w, cor_fundo, cor_borda, cor_floco):
+    """Escudinho com o floco de neve (no lugar do logo)."""
+    h = w * 1.05
+    x0, y0 = cx - w / 2, cy - h / 2
+    d = f"M{x0:.1f} {y0:.1f} H{x0 + w:.1f} V{y0 + h * .68:.1f} L{cx:.1f} {y0 + h:.1f} L{x0:.1f} {y0 + h * .68:.1f} Z"
+    return f'<path d="{d}" fill="{cor_fundo}" stroke="{cor_borda}" stroke-width="1"/>' + floco(cx, cy - h * .06, w * .3, cor_floco, 1.1)
+
+
+def ponteiro_faceta(w, h, py, ponta, base, cor_claro, cor_escuro, borda, lume=None, lume_ini=None, lume_fim=None, cubo=None, cor_cubo=None):
+    """Ponteiro em bastão com duas facetas (metade clara, metade escura) e luz no meio."""
+    c = w / 2
+    lado = w * .5
+    s = [f'<g filter="url(#sombra_forte)">',
+         f'<path d="M{c} {ponta} L{c + lado} {ponta + w} L{c + lado * .85} {base} L{c} {base} Z" fill="{cor_escuro}"/>',
+         f'<path d="M{c} {ponta} L{c - lado} {ponta + w} L{c - lado * .85} {base} L{c} {base} Z" fill="{cor_claro}"/>',
+         f'<path d="M{c} {ponta} L{c + lado} {ponta + w} L{c + lado * .85} {base} L{c - lado * .85} {base} L{c - lado} {ponta + w} Z" fill="none" stroke="{borda}" stroke-width=".7"/>']
+    if lume:
+        li, lf = lume_ini, lume_fim
+        s.append(f'<path d="M{c} {li} L{c + lado * .5} {li + w * .6} L{c + lado * .45} {lf} L{c - lado * .45} {lf} L{c - lado * .5} {li + w * .6} Z" fill="{lume}"/>')
+    r = cubo or w * .55
+    s.append(f'<circle cx="{c}" cy="{py}" r="{r}" fill="{cor_cubo or cor_claro}" stroke="{borda}" stroke-width=".7"/>')
+    s.append('</g>')
+    return "".join(s)
+
+
+# ---------------------------------------------------------------- 1) Gelo e ouro (como a foto 1, sem marca)
 def gelo():
     defs = """
-<radialGradient id="g_dial" cx="50%" cy="42%" r="62%"><stop offset="0" stop-color="#E4F4F8"/><stop offset=".6" stop-color="#B9DDE7"/><stop offset="1" stop-color="#86BBCB"/></radialGradient>
-<radialGradient id="g_sub" cx="50%" cy="40%" r="60%"><stop offset="0" stop-color="#2A2B2D"/><stop offset="1" stop-color="#0C0C0D"/></radialGradient>
-<radialGradient id="g_aro" cx="50%" cy="30%" r="75%"><stop offset="0" stop-color="#26272A"/><stop offset="1" stop-color="#050506"/></radialGradient>
-<linearGradient id="g_anel" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#F6E2A2"/><stop offset=".5" stop-color="#B8893A"/><stop offset="1" stop-color="#F1D58C"/></linearGradient>
+<radialGradient id="g_dial" cx="50%" cy="38%" r="65%"><stop offset="0" stop-color="#D8F1F7"/><stop offset=".55" stop-color="#AEDCE8"/><stop offset="1" stop-color="#7DB7C8"/></radialGradient>
+<radialGradient id="g_sub" cx="50%" cy="35%" r="65%"><stop offset="0" stop-color="#2B2C2E"/><stop offset="1" stop-color="#060607"/></radialGradient>
+<linearGradient id="g_aro" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#2A2B2E"/><stop offset=".45" stop-color="#0A0A0B"/><stop offset=".7" stop-color="#18191B"/><stop offset="1" stop-color="#030303"/></linearGradient>
+<linearGradient id="g_caixa" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#FBE7AA"/><stop offset=".3" stop-color="#B98A35"/><stop offset=".55" stop-color="#F4D78F"/><stop offset=".8" stop-color="#8E6522"/><stop offset="1" stop-color="#E9C878"/></linearGradient>
+<linearGradient id="g_prata" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#F2F4F5"/><stop offset=".5" stop-color="#8E959A"/><stop offset="1" stop-color="#DADFE2"/></linearGradient>
 """
-    OURO, OURO_T = "#D8B56A", "#E9CF8D"
-    f = []
-    f.append('<rect width="450" height="450" fill="#000"/>')
-    # aro preto com a escala de pressão gravada em ouro
-    f.append('<circle cx="225" cy="225" r="225" fill="url(#g_aro)"/>')
-    escala = [(i * 360 / 18, str(v)) for i, v in enumerate((0, 25, 50, 75, 100, 125, 150, 175, 200, 250, 300, 350, 400, 450, 500, 550, 600, 650))]
-    escala = [(a, s) for a, s in escala if 30 < a < 330]
-    f.append(numeros_aro(205, escala, 13.5, OURO_T, peso=600))
-    f.append(curvo(225, 225, 200, "PRESSÃO · PSI", 12, OURO_T, 2.4, peso=600))
-    for i in range(72):
-        a = i * 5
-        if any(abs(((a - b + 180) % 360) - 180) < 9 for b, _ in escala) or -26 < ((a + 180) % 360) - 180 < 26:
-            continue
-        x0, y0 = pt(220, a); x1, y1 = pt(214, a)
-        f.append(f'<line x1="{x0:.1f}" y1="{y0:.1f}" x2="{x1:.1f}" y2="{y1:.1f}" stroke="{OURO}" stroke-width="1" opacity=".7"/>')
-    # anel de ouro entre o aro e o mostrador
-    f.append('<circle cx="225" cy="225" r="186" fill="none" stroke="url(#g_anel)" stroke-width="6"/>')
-    # mostrador azul-gelo com raios (sunburst)
-    f.append('<circle cx="225" cy="225" r="183" fill="url(#g_dial)"/>')
-    raios = "".join(f'<line x1="225" y1="225" x2="{pt(183, a / 2)[0]:.1f}" y2="{pt(183, a / 2)[1]:.1f}" stroke="#FFFFFF" stroke-width=".6" opacity="{.05 + .05 * (a % 3)}"/>' for a in range(0, 720, 3))
-    f.append(f'<g>{raios}</g>')
+    OURO_T = "#E7C579"
+    f = ['<rect width="450" height="450" fill="#000"/>']
+    # caixa de ouro e aro preto com a escala taquimétrica em ouro
+    f.append('<circle cx="225" cy="225" r="225" fill="url(#g_caixa)"/>')
+    f.append('<circle cx="225" cy="225" r="219" fill="url(#g_aro)"/>')
+    f.append('<circle cx="225" cy="225" r="218.5" fill="none" stroke="#FFFFFF" stroke-width=".8" opacity=".18"/>')
+    f.append(taquimetro(203, 15.5, OURO_T, fam="Inter", peso=700, pular=(60,)))
+    f.append(t_svg(*pt(203, 0), "60", 15.5, OURO_T, "Inter", 700, extra='dy="5.5"'))
+    f.append(curvo(225, 225, 199, "UNIDADES POR HORA", 11.5, OURO_T, 1.6, fam="Inter", peso=700, centro=27))
+    for v in TAQUI:
+        f.append(tri(189, ang_taqui(v), 5, OURO_T))
+    for i in range(0, 55, 2):   # escadinha fina do 60 ao 400
+        x0, y0 = pt(189, i); x1, y1 = pt(185.5, i)
+        f.append(f'<line x1="{x0:.1f}" y1="{y0:.1f}" x2="{x1:.1f}" y2="{y1:.1f}" stroke="{OURO_T}" stroke-width=".7" opacity=".8"/>')
+    # anel de ouro e mostrador azul-gelo com raios de sol
+    f.append('<circle cx="225" cy="225" r="184" fill="url(#g_caixa)"/>')
+    f.append('<circle cx="225" cy="225" r="179" fill="url(#g_dial)"/>')
+    f.append(raios_sol(179, "#FFFFFF", .10))
     # trilho dos minutos
-    f.append('<circle cx="225" cy="225" r="178" fill="none" stroke="#1B2A30" stroke-width=".7" opacity=".7"/>')
-    f.append('<circle cx="225" cy="225" r="171" fill="none" stroke="#1B2A30" stroke-width=".7" opacity=".7"/>')
-    f.append(tracos(178, 240, 4, "#1B2A30", .55, op=.6))
-    f.append(tracos(178, 60, 7, "#1B2A30", 1.1, op=.85))
-    # índices de ouro com luz (não nas 3, 6 e 9: sub-mostradores)
-    for h in range(12):
-        if h in (3, 6, 9):
-            continue
-        a = h * 30
-        if h == 0:
-            for d in (-3.2, 3.2):
-                f.append(indice(a + d, 136, 166, 7, "url(#ouro)", "#6A4D18", "#F4F7F2"))
+    f.append(tracos(178, 300, 4, "#24353B", .5, op=.55))
+    f.append(tracos(178, 60, 7, "#24353B", 1.1, op=.85))
+    # índices de ouro com luz
+    for h in range(1, 12):
+        f.append(indice(h * 30, 138, 168, 7, "url(#ouro)", "#6A4D18", "#F7FAF6"))
+    f.append(indice(0, 152, 168, 9, "url(#ouro)", "#6A4D18", "#F7FAF6"))
+    # nome no lugar da marca
+    f.append(floco(225, 86, 10, "#B8893A", 2))
+    f.append(t_svg(225, 116, "REFRIGERAÇÃO", 15, "#1A2226", "Caladea", 700, esp=.6))
+    for i, linha in enumerate(("MANIFOLD DIGITAL", "PRESSÕES AO VIVO", "CRONÓGRAFO DE CAMPO")):
+        f.append(t_svg(225, 129 + i * 9, linha, 6.6, "#1A2226", "Inter", 600, esp=.6))
+    # sub-mostradores: baixa, alta e hora
+    for cx, cy, rot, esc, anel in ((137, 220, "PRESSÃO DE BAIXA", ("0", "250"), "url(#g_prata)"),
+                                   (313, 220, "PRESSÃO DE ALTA", ("0", "600"), "#5A1E22"),
+                                   (225, 314, None, None, "url(#g_caixa)")):
+        f.append(f'<circle cx="{cx}" cy="{cy}" r="49" fill="#0D0D0E" opacity=".35"/>')
+        f.append(f'<circle cx="{cx}" cy="{cy}" r="47" fill="url(#g_sub)" stroke="{anel}" stroke-width="3"/>')
+        f.append(azurage(cx, cy, 44, 2.0, .06))
+        if rot:
+            f.append(escala_sub(cx, cy, 44, -135, 270, 24, 6, 3, "#F2F2F2", .8, cada=6))
+            f.append(curvo(cx, cy, 31, rot, 6.6, "#F2F2F2", .4, fam="Inter", peso=700))
+            for a, sx in ((-135, esc[0]), (135, esc[1])):
+                x, y = pt(32, a, cx, cy)
+                f.append(t_svg(x, y + 3, sx, 7.5, "#E9E9E9", "Inter", 600))
         else:
-            f.append(indice(a, 140, 166, 7.5, "url(#ouro)", "#6A4D18", "#F4F7F2"))
-    # textos (sem marca): emblema + nome do app
-    f.append(floco(225, 104, 9, "#B8893A", 1.7))
-    f.append(t_svg(225, 134, "REFRIGERAÇÃO", 13, "#17262C", peso=700, esp=1.6))
-    f.append(t_svg(225, 148, "MANIFOLD · CRONÓGRAFO", 7.5, "#2A3B42", peso=600, esp=1.2))
-    f.append(t_svg(225, 158, "PRESSÕES AO VIVO", 7.5, "#2A3B42", peso=600, esp=1.2))
-    # sub-mostradores pretos com anel de ouro
-    subs = ((140, 228, "PRESSÃO DE BAIXA", ("0", "125", "250")), (310, 228, "PRESSÃO DE ALTA", ("0", "300", "600")), (225, 312, "HORA", None))
-    for cx, cy, rot, esc in subs:
-        f.append(f'<circle cx="{cx}" cy="{cy}" r="50" fill="url(#g_sub)" stroke="url(#g_anel)" stroke-width="3" filter="url(#sombra)"/>')
-        for k in range(1, 4):
-            f.append(f'<circle cx="{cx}" cy="{cy}" r="{46 - k * 9}" fill="none" stroke="#FFFFFF" stroke-width=".5" opacity=".07"/>')
-        if esc:
-            f.append(escala_sub(cx, cy, 45, -135, 270, 20, 6, 3.5, "#EDEDED", .8, cada=5))
-            for i, s in ((0, esc[0]), (2, esc[2])):
-                x, y = pt(31, -135 + 135 * i, cx, cy)
-                f.append(t_svg(x, y + 3, s, 7.5, "#D9D9D9", peso=500))
-            f.append(curvo(cx, cy, 30, rot, 5.8, OURO_T, .6))
-            f.append(t_svg(cx, cy + 18, "PSI", 7, OURO_T, peso=700, esp=1))
-        else:
-            f.append(t_svg(cx, cy - 15, rot, 8, OURO_T, peso=700, esp=1.6))
-            f.append(escala_sub(cx, cy, 45, 0, 360, 60, 5, 2.5, "#EDEDED", .7, cada=5))
-    f.append('<circle cx="225" cy="225" r="183" fill="url(#vidro)"/>')
-
-    num_cor = "#F4F4F4"
+            f.append(escala_sub(cx, cy, 44, 0, 360, 60, 5, 2.5, "#F2F2F2", .7, cada=5))
+            for a, sx in ((0, "60"), (120, "20"), (240, "40")):
+                x, y = pt(33, a, cx, cy)
+                f.append(t_svg(x, y + 3, sx, 7.5, "#E9E9E9", "Inter", 600))
+            f.append(t_svg(cx, cy - 8, "HORA", 10, "#F2F2F2", "Inter", 700, esp=.5))
+    f.append('<circle cx="225" cy="225" r="179" fill="url(#vidro)"/>')
+    agulha_ouro = lambda R: agulha(R, 38, 9, "#EBC679", 2.2, 3.8, "#6A4D18")
     camadas = [
-        Slot(1, "Baixa", "FonteBaixa", "RANGED_VALUE", 90, 178, 100, 100, [
-            Texto(20, 69, 60, 14, 10.5, num_cor, "118"),
-            Girando(50, 50, 50, -135, 270, AMOSTRA["FonteBaixa"][1], agulha(50, 40, 9, "#F2D58F", 2.2, 3.8, "#6A4D18"))]),
-        Slot(2, "Alta", "FonteAlta", "RANGED_VALUE", 260, 178, 100, 100, [
-            Texto(20, 69, 60, 14, 10.5, num_cor, "336"),
-            Girando(50, 50, 50, -135, 270, AMOSTRA["FonteAlta"][1], agulha(50, 40, 9, "#F2D58F", 2.2, 3.8, "#6A4D18"))]),
-        HoraDigital(190, 300, 70, 26, 17, "#F4F4F4"),
-        Slot(3, "Fluido", "FonteFluido", "SHORT_TEXT", 175, 162, 100, 14, [Texto(0, 0, 100, 14, 8, "#9A7531", "R410A", esp=.15)]),
-        Fixo([Circulo(225, 225, 6.5, "#D8B56A", "#6A4D18", 1), Circulo(225, 225, 2.2, "#6A4D18")]),
+        Slot(1, "Baixa", "FonteBaixa", "RANGED_VALUE", 87, 170, 100, 100, [
+            Texto(10, 55, 80, 14, 9.5, "#FFFFFF", "118", depois=" PSI", fam="IN"),
+            Girando(50, 50, 50, -135, 270, AMOSTRA["FonteBaixa"][1], agulha_ouro(50))]),
+        Slot(2, "Alta", "FonteAlta", "RANGED_VALUE", 263, 170, 100, 100, [
+            Texto(10, 55, 80, 14, 9.5, "#FFFFFF", "336", depois=" PSI", fam="IN"),
+            Girando(50, 50, 50, -135, 270, AMOSTRA["FonteAlta"][1], agulha_ouro(50))]),
+        HoraDigital(185, 310, 80, 26, 19, "#FFFFFF", fam="IN"),
+        Fixo([Circulo(225, 225, 7, "#E2BE6E", "#6A4D18", 1), Circulo(225, 225, 2.4, "#6A4D18")]),
     ]
-    hora = Ponteiro("ponteiro_hora", 18, 128, 112, """
-<path d="M9 2 L15 16 L14 104 L4 104 L3 16 Z" fill="url(#ouro)" stroke="#6A4D18" stroke-width=".8" filter="url(#sombra_forte)"/>
-<path d="M9 9 L12 18 L11.4 96 L6.6 96 L6 18 Z" fill="#F4F7F2"/>
-<circle cx="9" cy="112" r="8" fill="url(#ouro)" stroke="#6A4D18" stroke-width=".8"/>""")
-    minuto = Ponteiro("ponteiro_minuto", 16, 186, 168, """
-<path d="M8 2 L13 16 L12.4 158 L3.6 158 L3 16 Z" fill="url(#ouro)" stroke="#6A4D18" stroke-width=".8" filter="url(#sombra_forte)"/>
-<path d="M8 9 L10.6 18 L10.2 150 L5.8 150 L5.4 18 Z" fill="#F4F7F2"/>
-<circle cx="8" cy="168" r="7.5" fill="url(#ouro)" stroke="#6A4D18" stroke-width=".8"/>""")
-    segundo = Ponteiro("ponteiro_segundo", 14, 232, 192, """
-<g filter="url(#sombra)"><rect x="6" y="4" width="2" height="226" rx="1" fill="#E2C077"/>
-<circle cx="7" cy="34" r="5" fill="#E2C077"/><circle cx="7" cy="34" r="3" fill="#F4F7F2"/>
-<circle cx="7" cy="192" r="4.5" fill="#E2C077"/></g>""")
-    return Mostrador("gelo", "Gelo e ouro", "Mostrador azul-gelo com aro preto e detalhes de ouro: baixa e alta em sub-mostradores de agulha e a hora digital embaixo.",
+    hora = Ponteiro("ponteiro_hora", 20, 128, 112,
+                    ponteiro_faceta(20, 128, 112, 4, 112, "#F6DE9C", "#B88A36", "#6A4D18", "#F7FAF6", 16, 98, 8, "#D8B56A"))
+    minuto = Ponteiro("ponteiro_minuto", 18, 186, 168,
+                      ponteiro_faceta(18, 186, 168, 2, 168, "#F6DE9C", "#B88A36", "#6A4D18", "#F7FAF6", 14, 152, 7, "#D8B56A"))
+    segundo = Ponteiro("ponteiro_segundo", 14, 240, 196, """
+<g filter="url(#sombra)"><rect x="6.1" y="4" width="1.8" height="232" rx=".9" fill="#E2BE6E"/>
+<circle cx="7" cy="40" r="4.6" fill="#E2BE6E"/><circle cx="7" cy="40" r="2.8" fill="#F7FAF6"/>
+<circle cx="7" cy="196" r="4.5" fill="#E2BE6E"/></g>""")
+    return Mostrador("gelo", "Gelo e ouro", "Como a foto 1 do Júlio, sem marca: mostrador azul-gelo, aro preto com escala taquimétrica em ouro, baixa e alta em sub-mostradores de agulha e a hora digital embaixo.",
                      defs, "".join(f), camadas, Relogio(hora, minuto, segundo, 10))
 
 
-# ---------------------------------------------------------------- 2) Aço: aro prateado e mostrador preto
+# ---------------------------------------------------------------- 2) Aço (como a foto 4, sem marca)
 def aco():
     defs = """
-<radialGradient id="a_dial" cx="50%" cy="40%" r="65%"><stop offset="0" stop-color="#23272B"/><stop offset="1" stop-color="#07090A"/></radialGradient>
-<radialGradient id="a_sub" cx="50%" cy="45%" r="60%"><stop offset="0" stop-color="#1D2125"/><stop offset="1" stop-color="#0A0C0E"/></radialGradient>
-<linearGradient id="a_aro" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#F5F6F7"/><stop offset=".35" stop-color="#B7BCC1"/><stop offset=".6" stop-color="#E9EBED"/><stop offset="1" stop-color="#8E959B"/></linearGradient>
+<radialGradient id="a_dial" cx="50%" cy="40%" r="65%"><stop offset="0" stop-color="#1E2124"/><stop offset="1" stop-color="#050607"/></radialGradient>
+<radialGradient id="a_sub" cx="50%" cy="40%" r="60%"><stop offset="0" stop-color="#2A2E32"/><stop offset="1" stop-color="#0B0D0F"/></radialGradient>
+<linearGradient id="a_aro" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#FAFBFB"/><stop offset=".3" stop-color="#C3C8CC"/><stop offset=".5" stop-color="#EEF0F1"/><stop offset=".75" stop-color="#9AA1A6"/><stop offset="1" stop-color="#E4E7E9"/></linearGradient>
+<linearGradient id="a_caixa" x1="1" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#E9ECEE"/><stop offset=".5" stop-color="#7E868C"/><stop offset="1" stop-color="#D4D8DB"/></linearGradient>
 """
     f = ['<rect width="450" height="450" fill="#000"/>']
-    f.append('<circle cx="225" cy="225" r="225" fill="url(#a_aro)"/>')
-    f.append('<circle cx="225" cy="225" r="224" fill="none" stroke="#FFFFFF" stroke-width="1.5" opacity=".6"/>')
-    nums = [(i * 30, str(v)) for i, v in enumerate((60, 65, 70, 80, 90, 100, 120, 150, 200, 250, 300, 400))]
-    f.append(numeros_aro(206, [(a, s) for a, s in nums], 11.5, "#5E666D", peso=500))
-    f.append(tracos(219, 120, 4, "#6E767D", .7, op=.8))
-    f.append('<circle cx="225" cy="225" r="189" fill="none" stroke="#5B6168" stroke-width="2"/>')
-    f.append('<circle cx="225" cy="225" r="188" fill="url(#a_dial)"/>')
-    f.append(tracos(186, 300, 4, "#8A939B", .5, op=.6))
-    f.append(tracos(186, 60, 8, "#C8CED3", 1, op=.9))
-    for h in range(12):
-        if h in (3, 6, 9):
-            continue
-        a = h * 30
-        if h == 0:
-            continue
-        f.append(indice(a, 136, 172, 6.5, "url(#aco)", "#1A1D20"))
-    # emblema quadrado no lugar do logo
-    f.append('<rect x="214" y="58" width="22" height="22" rx="2" fill="#16191C" stroke="#9AA2A9" stroke-width="1.2"/>')
-    f.append(floco(225, 69, 7, "#E9EDF0", 1.4))
-    f.append(t_svg(225, 122, "REFRIGERAÇÃO", 14, "#F1F3F5", peso=600, esp=2.2))
-    f.append(t_svg(225, 138, "MANIFOLD DIGITAL", 7.5, "#9AA2A9", peso=600, esp=2))
-    subs = ((148, 232, "PRESSÃO DE BAIXA", ("0", "125", "250"), AZUL), (302, 232, "PRESSÃO DE ALTA", ("0", "300", "600"), "#D2543F"), (225, 314, "HORA", None, None))
-    for cx, cy, rot, esc, cor in subs:
-        f.append(f'<circle cx="{cx}" cy="{cy}" r="48" fill="url(#a_sub)" stroke="#3B4248" stroke-width="1.2"/>')
-        for k in range(1, 6):
-            f.append(f'<circle cx="{cx}" cy="{cy}" r="{48 - k * 7}" fill="none" stroke="#FFFFFF" stroke-width=".5" opacity=".06"/>')
-        if esc:
-            f.append(f'<path d="{arco_d(43, 60, 135, cx, cy)}" fill="none" stroke="{cor}" stroke-width="3" opacity=".9"/>')
-            f.append(escala_sub(cx, cy, 44, -135, 270, 20, 6, 3, "#D5DADE", .8, cada=5))
-            for i, s in ((0, esc[0]), (2, esc[2])):
-                x, y = pt(31, -135 + 135 * i, cx, cy)
-                f.append(t_svg(x, y + 3, s, 7.5, "#C5CBD0"))
-            f.append(curvo(cx, cy, 30, rot, 5.6, "#C5CBD0", .5))
-            f.append(t_svg(cx, cy + 19, "PSI", 7.5, "#E6EAED", peso=600, esp=1))
-        else:
-            f.append(t_svg(cx, cy - 15, rot, 8, "#C5CBD0", peso=600, esp=1.6))
-    f.append('<circle cx="225" cy="225" r="188" fill="url(#vidro)"/>')
+    f.append('<circle cx="225" cy="225" r="225" fill="url(#a_caixa)"/>')
+    f.append('<circle cx="225" cy="225" r="221" fill="url(#a_aro)"/>')
+    f.append(taquimetro(204, 13, "#7E868D", fam="Inter", peso=500, pular=(60,)))
+    f.append(t_svg(*pt(204, 0), "60", 13, "#7E868D", "Inter", 500, extra='dy="4.7"'))
+    f.append(tracos(219, 240, 3, "#8B9399", .5, op=.7))
+    f.append(tracos(219, 48, 5, "#8B9399", .9, op=.9))
+    f.append('<circle cx="225" cy="225" r="187" fill="#3A3F44"/>')
+    f.append('<circle cx="225" cy="225" r="185" fill="url(#a_dial)"/>')
+    f.append(raios_sol(185, "#FFFFFF", .05))
+    f.append(tracos(184, 300, 4, "#C9CED2", .5, op=.55))
+    f.append(tracos(184, 60, 7, "#E9ECEE", 1, op=.9))
+    for h in range(1, 12):
+        f.append(indice(h * 30, 152, 172, 5.5, "url(#aco)", "#15181A"))
+    # emblema quadrado e nome no lugar da marca
+    f.append('<rect x="213" y="64" width="24" height="24" rx="2" fill="#121518" stroke="#AEB5BA" stroke-width="1.3"/>')
+    f.append(floco(225, 76, 7.5, "#E9EDF0", 1.4))
+    f.append(t_svg(225, 121, "REFRIGERAÇÃO", 14.5, "#F2F4F5", "Inter", 600, esp=1.4))
+    f.append(escudo(225, 140, 19, "#F2F4F5", "#F2F4F5", "#121518"))
+    for cx, cy, rot, esc, cor, a0, a1 in ((140, 218, "PRESSÃO DE BAIXA", ("0", "250"), "#3F8FD8", 200, 310),
+                                          (310, 218, "PRESSÃO DE ALTA", ("0", "600"), "#B5533A", 50, 160)):
+        f.append(f'<circle cx="{cx}" cy="{cy}" r="47" fill="url(#a_sub)" stroke="#5A6168" stroke-width="1.2"/>')
+        f.append(raios_sol(46, "#FFFFFF", .05, 180, cx, cy))
+        f.append(f'<path d="{arco_d(44, a0, a1, cx, cy)}" fill="none" stroke="{cor}" stroke-width="3.2"/>')
+        f.append(escala_sub(cx, cy, 41, -135, 270, 24, 6, 3, "#E6E9EB", .8, cada=6))
+        f.append(curvo(cx, cy, 28, rot, 6.2, "#E6E9EB", .3, fam="Inter", peso=600))
+        for a, sx in ((-135, esc[0]), (135, esc[1])):
+            x, y = pt(30, a, cx, cy)
+            f.append(t_svg(x, y + 3, sx, 7.5, "#D7DBDE", "Inter", 500))
+    cx, cy = 225, 306
+    f.append(f'<circle cx="{cx}" cy="{cy}" r="45" fill="#050607" stroke="#3C4248" stroke-width="1.2"/>')
+    f.append(escala_sub(cx, cy, 42, 0, 360, 12, 5, 5, "#D7DBDE", .8, cada=1))
+    f.append(t_svg(cx, cy - 11, "HORA", 10, "#E6E9EB", "Inter", 600, esp=.4))
+    f.append('<circle cx="225" cy="225" r="185" fill="url(#vidro)"/>')
+    agulha_aco = lambda R: agulha(R, 35, 8, "#F2F4F5", 2, 3.6, "#2A2F34")
     camadas = [
-        Slot(1, "Baixa", "FonteBaixa", "RANGED_VALUE", 100, 184, 96, 96, [
-            Texto(18, 68, 60, 14, 10.5, "#F1F3F5", "118"),
-            Girando(48, 48, 48, -135, 270, AMOSTRA["FonteBaixa"][1], agulha(48, 38, 9, "#F1F3F5", 2, 3.6, "#2A2F34"))]),
-        Slot(2, "Alta", "FonteAlta", "RANGED_VALUE", 254, 184, 96, 96, [
-            Texto(18, 68, 60, 14, 10.5, "#F1F3F5", "336"),
-            Girando(48, 48, 48, -135, 270, AMOSTRA["FonteAlta"][1], agulha(48, 38, 9, "#F1F3F5", 2, 3.6, "#2A2F34"))]),
-        HoraDigital(190, 302, 70, 26, 17, "#F1F3F5"),
-        Slot(3, "Fluido", "FonteFluido", "SHORT_TEXT", 175, 146, 100, 14, [Texto(0, 0, 100, 14, 8, "#7FB9E6", "R410A", esp=.15)]),
-        Fixo([Circulo(225, 225, 6, "#D5DADE", "#2A2F34", 1), Circulo(225, 225, 2, "#2A2F34")]),
+        Slot(1, "Baixa", "FonteBaixa", "RANGED_VALUE", 93, 171, 94, 94, [
+            Texto(7, 52, 80, 14, 9.5, "#FFFFFF", "118", depois=" PSI", fam="IN"),
+            Girando(47, 47, 47, -135, 270, AMOSTRA["FonteBaixa"][1], agulha_aco(47))]),
+        Slot(2, "Alta", "FonteAlta", "RANGED_VALUE", 263, 171, 94, 94, [
+            Texto(7, 52, 80, 14, 9.5, "#FFFFFF", "336", depois=" PSI", fam="IN"),
+            Girando(47, 47, 47, -135, 270, AMOSTRA["FonteAlta"][1], agulha_aco(47))]),
+        HoraDigital(185, 304, 80, 26, 19, "#FFFFFF", fam="IN"),
+        Fixo([Circulo(225, 225, 6.5, "#E9ECEE", "#2A2F34", 1), Circulo(225, 225, 2.2, "#2A2F34")]),
     ]
-    hora = Ponteiro("ponteiro_hora", 16, 126, 110, """
-<g filter="url(#sombra_forte)"><path d="M8 4 L13 14 L12 102 L4 102 L3 14 Z" fill="url(#aco)" stroke="#1A1D20" stroke-width=".7"/>
-<rect x="6.6" y="18" width="2.8" height="76" fill="#1A1D20"/><circle cx="8" cy="110" r="7" fill="url(#aco)" stroke="#1A1D20" stroke-width=".7"/></g>""")
-    minuto = Ponteiro("ponteiro_minuto", 14, 186, 168, """
-<g filter="url(#sombra_forte)"><path d="M7 2 L12 14 L11 160 L3 160 L2 14 Z" fill="url(#aco)" stroke="#1A1D20" stroke-width=".7"/>
-<rect x="5.8" y="18" width="2.4" height="134" fill="#1A1D20"/><circle cx="7" cy="168" r="6.5" fill="url(#aco)" stroke="#1A1D20" stroke-width=".7"/></g>""")
-    segundo = Ponteiro("ponteiro_segundo", 12, 232, 192, """
-<g filter="url(#sombra)"><rect x="5" y="4" width="2" height="226" rx="1" fill="#E6EAED"/>
-<rect x="4" y="200" width="4" height="28" rx="2" fill="#E6EAED"/><circle cx="6" cy="192" r="4" fill="#E6EAED"/></g>""")
-    return Mostrador("aco", "Aço", "Aro prateado e mostrador preto: baixa e alta em sub-mostradores de agulha e a hora digital embaixo.",
+    hora = Ponteiro("ponteiro_hora", 18, 126, 110,
+                    ponteiro_faceta(18, 126, 110, 4, 110, "#FFFFFF", "#9AA2A9", "#2A2F34", None, cubo=7.5))
+    minuto = Ponteiro("ponteiro_minuto", 16, 190, 172,
+                      ponteiro_faceta(16, 190, 172, 2, 172, "#FFFFFF", "#9AA2A9", "#2A2F34", None, cubo=7))
+    segundo = Ponteiro("ponteiro_segundo", 12, 240, 198, """
+<g filter="url(#sombra)"><rect x="5.2" y="4" width="1.6" height="234" rx=".8" fill="#ECEFF1"/>
+<rect x="4" y="206" width="4" height="30" rx="2" fill="#ECEFF1"/><circle cx="6" cy="198" r="4" fill="#ECEFF1"/></g>""")
+    return Mostrador("aco", "Aço", "Como a foto 4 do Júlio, sem marca: aro de aço polido com escala taquimétrica, mostrador preto, baixa e alta em sub-mostradores de agulha e a hora digital embaixo.",
                      defs, "".join(f), camadas, Relogio(hora, minuto, segundo, 10))
 
 
-# ---------------------------------------------------------------- 3) Corrida: preto e amarelo
+# ---------------------------------------------------------------- 3) Corrida preto e amarelo (como a foto 6, sem marca)
 def corrida():
     AM = "#FFD21A"
     defs = """
-<radialGradient id="c_dial" cx="50%" cy="45%" r="65%"><stop offset="0" stop-color="#1E1F21"/><stop offset="1" stop-color="#060607"/></radialGradient>
-<radialGradient id="c_sub" cx="50%" cy="45%" r="60%"><stop offset="0" stop-color="#18191B"/><stop offset="1" stop-color="#050506"/></radialGradient>
-<radialGradient id="c_aro" cx="50%" cy="30%" r="75%"><stop offset="0" stop-color="#2B2C2F"/><stop offset="1" stop-color="#08080A"/></radialGradient>
+<radialGradient id="c_dial" cx="50%" cy="40%" r="65%"><stop offset="0" stop-color="#1B1C1E"/><stop offset="1" stop-color="#050506"/></radialGradient>
+<radialGradient id="c_sub" cx="50%" cy="40%" r="60%"><stop offset="0" stop-color="#1A1B1D"/><stop offset="1" stop-color="#040405"/></radialGradient>
+<linearGradient id="c_aro" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#2E2F32"/><stop offset=".5" stop-color="#0D0D0F"/><stop offset="1" stop-color="#1C1D1F"/></linearGradient>
+<linearGradient id="c_caixa" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#4A4C50"/><stop offset=".5" stop-color="#141416"/><stop offset="1" stop-color="#3A3C40"/></linearGradient>
+<clipPath id="c_capacete"><circle cx="225" cy="318" r="43"/></clipPath>
 """
-    f = ['<rect width="450" height="450" fill="#000"/>', '<circle cx="225" cy="225" r="225" fill="url(#c_aro)"/>']
-    nums = [(i * 360 / 16, str(v)) for i, v in enumerate((0, 400, 300, 240, 200, 170, 150, 135, 120, 110, 100, 90, 80, 75, 70, 65))]
-    f.append(numeros_aro(206, [(a, s) for a, s in nums if a > 30 and a < 330], 13, "#EDEDED", peso=600))
-    f.append(curvo(225, 225, 200, "REFRIGERAÇÃO", 14, AM, 3, peso=700))
-    f.append('<path d="M219 4 L231 4 L225 14 Z" fill="' + AM + '"/>')
-    f.append('<circle cx="225" cy="225" r="188" fill="none" stroke="#3A3B3E" stroke-width="2"/>')
-    f.append('<circle cx="225" cy="225" r="187" fill="url(#c_dial)"/>')
-    # textura de fibra
-    linhas = "".join(f'<line x1="0" y1="{y}" x2="450" y2="{y - 450}" stroke="#FFFFFF" stroke-width=".6" opacity=".025"/>' for y in range(0, 900, 6))
-    f.append(f'<g clip-path="url(#redondo)">{linhas}</g>')
-    f.append(tracos(185, 300, 4, "#BDBDBD", .5, op=.55))
-    f.append(tracos(185, 60, 9, AM, 1.3))
-    for h in range(12):
-        a = h * 30
-        if h in (0, 3, 6, 9):
+    f = ['<rect width="450" height="450" fill="#000"/>']
+    f.append('<circle cx="225" cy="225" r="225" fill="url(#c_caixa)"/>')
+    f.append('<circle cx="225" cy="225" r="220" fill="url(#c_aro)"/>')
+    f.append(taquimetro(203, 15, "#F0F0F0", valores=(400, 300, 240, 200, 170, 150, 135, 120, 110, 100, 90, 85, 80, 75, 70, 65), fam="Inter", peso=700))
+    for i in range(0, 360, 3):
+        if any(abs(((i - ang_taqui(v) + 180) % 360) - 180) < 6 for v in (400, 300, 240, 200, 170, 150, 135, 120, 110, 100, 90, 85, 80, 75, 70, 65)) or i < 54:
             continue
-        f.append(indice(a, 140, 172, 7, AM, "#5E4E00"))
-    f.append(indice(0, 176, 186, 10, AM, "#5E4E00"))
-    # sub-mostradores
-    f.append(f'<circle cx="225" cy="138" r="38" fill="url(#c_sub)" stroke="#3A3B3E" stroke-width="1.2"/>')
-    f.append(escala_sub(225, 138, 35, -135, 270, 20, 6, 3, "#E6E6E6", .8, cada=5))
-    for i, s in enumerate(("0", "10", "20")):
-        x, y = pt(23, -135 + 135 * i, 225, 138)
-        f.append(t_svg(x, y + 3, s, 7.5, "#E6E6E6"))
-    f.append(t_svg(225, 168, "SA · K", 7, AM, peso=700, esp=1.2))
-    for cx, cy, rot, esc, cor in ((140, 232, "PRESSÃO DE BAIXA", ("0", "125", "250"), AZUL), (310, 232, "PRESSÃO DE ALTA", ("0", "300", "600"), VERMELHO)):
-        f.append(f'<circle cx="{cx}" cy="{cy}" r="48" fill="url(#c_sub)" stroke="#3A3B3E" stroke-width="1.2"/>')
-        f.append(f'<path d="{arco_d(44, -135, 135, cx, cy)}" fill="none" stroke="{cor}" stroke-width="5" opacity=".25"/>')
-        f.append(escala_sub(cx, cy, 40, -135, 270, 20, 6, 3, "#E6E6E6", .8, cada=5))
-        for i, s in ((0, esc[0]), (2, esc[2])):
-            x, y = pt(28, -135 + 135 * i, cx, cy)
-            f.append(t_svg(x, y + 3, s, 7.5, "#E6E6E6"))
-        f.append(curvo(cx, cy, 27, rot, 5.4, "#E6E6E6", .4))
-        f.append(t_svg(cx, cy + 18, "PSI", 7.5, cor, peso=700, esp=1))
-    # hora com anel verde e amarelo
+        x0, y0 = pt(190, i); x1, y1 = pt(186, i)
+        f.append(f'<line x1="{x0:.1f}" y1="{y0:.1f}" x2="{x1:.1f}" y2="{y1:.1f}" stroke="#F0F0F0" stroke-width=".8" opacity=".8"/>')
+    f.append(curvo(225, 225, 199, "REFRIGERAÇÃO", 17, AM, 1.5, fam="Inter", peso=800, centro=26))
+    f.append(floco(*pt(203, 356), 6, AM, 1.6))
+    f.append('<circle cx="225" cy="225" r="185" fill="#2A2B2E"/>')
+    f.append('<circle cx="225" cy="225" r="184" fill="url(#c_dial)"/>')
+    # trilho de fora com os números dos minutos
+    f.append(tracos(184, 300, 5, "#E6E6E6", .55, op=.7))
+    f.append(tracos(184, 60, 8, AM, 1.5))
+    for m in range(5, 60, 5):
+        x, y = pt(170, m * 6)
+        f.append(t_svg(x, y + 2.6, f"{m:02d}", 7, "#DADADA", "Inter", 600))
+    # índices amarelos com moldura
+    for h in (1, 2, 4, 5, 7, 8, 10, 11):
+        f.append(indice(h * 30, 130, 160, 8, AM, "#2B2B2B"))
+    f.append(indice(0, 152, 162, 8, AM, "#2B2B2B"))
+    f.append(indice(90, 145, 160, 8, AM, "#2B2B2B"))
+    # alto: alta (girando a volta toda, como o contador de 30 minutos)
+    cx, cy = 225, 132
+    f.append(f'<circle cx="{cx}" cy="{cy}" r="40" fill="url(#c_sub)" stroke="#3A3B3E" stroke-width="1.2"/>')
+    f.append(azurage(cx, cy, 38, 2.0, .05))
+    f.append(escala_sub(cx, cy, 37, 0, 360, 60, 5, 2.5, "#E6E6E6", .8, cada=10))
+    for i, sx in enumerate(("0", "100", "200", "300", "400", "500")):
+        x, y = pt(25, i * 60, cx, cy)
+        f.append(t_svg(x, y + 3.5, sx, 8.5 if i else 10, "#F0F0F0", "Inter", 700))
+    f.append(t_svg(cx, cy + 14, "PSI", 6, AM, "Inter", 700, esp=.4))
+    # esquerda: baixa com anel azul
+    cx, cy = 140, 225
+    f.append(f'<circle cx="{cx}" cy="{cy}" r="44" fill="#1F6FE0"/>')
+    f.append(f'<circle cx="{cx}" cy="{cy}" r="44" fill="none" stroke="#7FB6FF" stroke-width="1" opacity=".6"/>')
+    f.append(f'<circle cx="{cx}" cy="{cy}" r="36" fill="url(#c_sub)"/>')
+    f.append(escala_sub(cx, cy, 35, -135, 270, 20, 5, 2.5, "#E6E6E6", .8, cada=5))
+    f.append(curvo(cx, cy, 25, "PRESSÃO DE BAIXA", 6, "#F0F0F0", .2, fam="Inter", peso=700))
+    for a, sx in ((-135, "0"), (135, "250")):
+        x, y = pt(26, a, cx, cy)
+        f.append(t_svg(x, y + 3, sx, 7, "#E6E6E6", "Inter", 600))
+    # direita: nome, escudo, data e "AUTOMÁTICO" no lugar da marca
+    f.append(t_svg(300, 205, "REFRIGERAÇÃO", 8.4, "#F0F0F0", "Inter", 700, esp=.5))
+    f.append(escudo(300, 225, 17, "#F0F0F0", "#F0F0F0", "#111"))
+    f.append(t_svg(300, 248, "AUTOMÁTICO", 7.4, "#E6E6E6", "Inter", 600, esp=.6))
+    f.append('<rect x="320" y="215" width="20" height="20" rx="1.5" fill="#F4F4F4" stroke="#2B2B2B"/>')
+    # embaixo: hora num anel de faixas verde, amarelo e azul
     cx, cy = 225, 318
-    f.append(f'<circle cx="{cx}" cy="{cy}" r="44" fill="url(#c_sub)" stroke="#3A3B3E" stroke-width="1.2"/>')
-    for k in range(24):
-        a0 = k * 15
-        cor = "#14A44D" if k % 2 == 0 else AM
-        f.append(f'<path d="{arco_d(39, a0, a0 + 15, cx, cy)}" fill="none" stroke="{cor}" stroke-width="6"/>')
-    f.append(f'<circle cx="{cx}" cy="{cy}" r="35" fill="none" stroke="#1E5BD8" stroke-width="2"/>')
-    f.append(t_svg(cx, cy - 13, "HORA", 8, "#E6E6E6", peso=700, esp=1.4))
-    f.append('<circle cx="225" cy="225" r="187" fill="url(#vidro)"/>')
+    faixas = [AM] + ["#13A14B", AM, "#1E56C8", AM, "#13A14B"]
+    f.append(f'<g clip-path="url(#c_capacete)"><rect x="180" y="274" width="90" height="90" fill="{AM}"/>')
+    for i, (y0, h, cor) in enumerate(((274, 20, "#13A14B"), (296, 5, "#1E56C8"), (332, 6, "#1E56C8"), (340, 30, "#13A14B"))):
+        f.append(f'<rect x="180" y="{y0}" width="90" height="{h}" fill="{cor}"/>')
+    f.append('</g>')
+    f.append(f'<circle cx="{cx}" cy="{cy}" r="43" fill="none" stroke="#111" stroke-width="1.5"/>')
+    f.append(f'<rect x="{cx - 32}" y="{cy - 22}" width="64" height="44" rx="10" fill="#0A0A0B" stroke="#F0F0F0" stroke-width="1.4"/>')
+    f.append(t_svg(cx, cy - 9, "HORA", 9, "#F0F0F0", "Inter", 700, esp=.4))
+    f.append('<circle cx="225" cy="225" r="184" fill="url(#vidro)"/>')
     camadas = [
-        Slot(1, "Baixa", "FonteBaixa", "RANGED_VALUE", 92, 184, 96, 96, [
-            Arco(48, 48, 44, -135, 270, 5, AZUL, AMOSTRA["FonteBaixa"][1]),
-            Texto(18, 69, 60, 14, 10.5, "#FFFFFF", "118"),
-            Girando(48, 48, 48, -135, 270, AMOSTRA["FonteBaixa"][1], agulha(48, 36, 8, AM, 2, 3.6, "#111"))]),
-        Slot(2, "Alta", "FonteAlta", "RANGED_VALUE", 262, 184, 96, 96, [
-            Arco(48, 48, 44, -135, 270, 5, VERMELHO, AMOSTRA["FonteAlta"][1]),
-            Texto(18, 69, 60, 14, 10.5, "#FFFFFF", "336"),
-            Girando(48, 48, 48, -135, 270, AMOSTRA["FonteAlta"][1], agulha(48, 36, 8, AM, 2, 3.6, "#111"))]),
-        Slot(3, "SA", "FonteSa", "RANGED_VALUE", 187, 100, 76, 76, [
-            Girando(38, 38, 38, -135, 270, AMOSTRA["FonteSa"][1], agulha(38, 30, 7, AM, 2, 3.2, "#111"))]),
-        HoraDigital(190, 308, 70, 24, 16, "#FFFFFF"),
-        Fixo([Circulo(225, 225, 6.5, AM, "#5E4E00", 1), Circulo(225, 225, 2.2, "#111")]),
+        Slot(1, "Baixa", "FonteBaixa", "RANGED_VALUE", 96, 181, 88, 88, [
+            Texto(4, 48, 80, 12, 8, "#FFFFFF", "118", depois=" PSI", fam="IN"),
+            Girando(44, 44, 44, -135, 270, AMOSTRA["FonteBaixa"][1], agulha(44, 31, 7, AM, 2, 3.4, "#111"))]),
+        Slot(2, "Alta", "FonteAlta", "RANGED_VALUE", 185, 92, 80, 80, [
+            Girando(40, 40, 40, 0, 360, AMOSTRA["FonteAlta"][1], agulha(40, 32, 7, AM, 2.2, 3.6, "#111"))]),
+        Data(320, 215, 20, 20, 12, "#111111", "8", fam="IN"),
+        HoraDigital(193, 314, 64, 22, 16, "#FFFFFF", fam="IN"),
+        Fixo([Circulo(225, 225, 7, AM, "#5E4E00", 1), Circulo(225, 225, 2.4, "#111")]),
     ]
-    hora = Ponteiro("ponteiro_hora", 18, 126, 110, """
-<g filter="url(#sombra_forte)"><path d="M9 4 L15 16 L14 102 L4 102 L3 16 Z" fill="url(#aco)" stroke="#111" stroke-width=".8"/>
-<path d="M9 8 L12.6 16 L12.4 40 L5.6 40 L5.4 16 Z" fill="#FFD21A"/><rect x="6" y="44" width="6" height="52" fill="#F2F2F2"/>
-<circle cx="9" cy="110" r="7.5" fill="url(#aco)" stroke="#111" stroke-width=".8"/></g>""")
-    minuto = Ponteiro("ponteiro_minuto", 16, 186, 168, """
-<g filter="url(#sombra_forte)"><path d="M8 2 L13 14 L12.4 160 L3.6 160 L3 14 Z" fill="url(#aco)" stroke="#111" stroke-width=".8"/>
-<path d="M8 6 L11 14 L10.8 46 L5.2 46 L5 14 Z" fill="#FFD21A"/><rect x="5.5" y="50" width="5" height="102" fill="#F2F2F2"/>
-<circle cx="8" cy="168" r="7" fill="url(#aco)" stroke="#111" stroke-width=".8"/></g>""")
-    segundo = Ponteiro("ponteiro_segundo", 12, 236, 194, """
-<g filter="url(#sombra)"><rect x="5" y="4" width="2" height="228" rx="1" fill="#FFD21A"/>
-<rect x="3.5" y="202" width="5" height="30" rx="2.5" fill="#FFD21A"/><circle cx="6" cy="194" r="4.5" fill="#FFD21A"/></g>""")
-    return Mostrador("corrida", "Corrida", "Preto e amarelo de corrida: baixa (azul) e alta (vermelha) com agulha e arco, SA no alto e a hora num anel verde e amarelo.",
+    hora = Ponteiro("ponteiro_hora", 20, 128, 112,
+                    ponteiro_faceta(20, 128, 112, 4, 112, "#5A5D61", "#2A2C2F", "#0C0C0D", AM, 18, 98, 8, "#3A3C40"))
+    minuto = Ponteiro("ponteiro_minuto", 18, 190, 172,
+                      ponteiro_faceta(18, 190, 172, 2, 172, "#5A5D61", "#2A2C2F", "#0C0C0D", AM, 14, 156, 7, "#3A3C40"))
+    segundo = Ponteiro("ponteiro_segundo", 12, 240, 198, f"""
+<g filter="url(#sombra)"><rect x="5.1" y="4" width="1.8" height="234" rx=".9" fill="{AM}"/>
+<rect x="3.6" y="206" width="4.8" height="30" rx="2.4" fill="{AM}"/><circle cx="6" cy="198" r="4.5" fill="{AM}"/></g>""")
+    return Mostrador("corrida", "Corrida", "Como a foto 6 do Júlio, sem marca: preto e amarelo, aro taquimétrico, baixa no anel azul, alta no contador de cima, hora no anel de faixas e a data.",
                      defs, "".join(f), camadas, Relogio(hora, minuto, segundo, 10))
 
 
