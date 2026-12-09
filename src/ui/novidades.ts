@@ -15,6 +15,18 @@ export interface Novidade {
 
 export const NOVIDADES: readonly Novidade[] = [
   {
+    id: '2026-12-09 00:30',
+    versao: '0.1.106',
+    titulo: 'Datalog completo, gráficos e temperatura da câmara na gravação',
+    itens: [
+      'A gravação agora guarda uma leitura por segundo, do segundo 0 até o Encerrar, sem pular nada. Antes era uma a cada 5 segundos e rareava nas gravações longas.',
+      'Na gravação salva (Aparelhos › Gravações) há o datalog completo em tabela: tempo, hora, baixa, alta, as duas pinças, vácuo, evaporação da água, ar do vacuômetro e a câmara, uma linha por segundo, de 60 em 60 linhas. Copiar datalog e Mandar datalog levam todas as linhas para uma planilha.',
+      'Gráficos no mesmo eixo de tempo: um das pressões de alta e de baixa, um das temperaturas (pinça de alta, pinça de baixa e a câmara) e o do vácuo. Tudo isso também aparece ao vivo, em Gravando agora.',
+      'Campo para anotar à mão a temperatura de dentro da câmara: toque em "Gravando" na barra de baixo (em qualquer tela) ou use o campo em Gravações. Cada anotação entra no datalog, na tabela e no gráfico de temperaturas.',
+      'As gravações ficam guardadas num banco do celular sem o limite pequeno de antes, e as antigas passam para lá sozinhas. Elas não entram na cópia de dados porque são grandes: mande a tabela ou o resumo.',
+    ],
+  },
+  {
     id: '2026-12-08 20:50',
     versao: '0.1.105',
     titulo: 'Fotos reais nos controladores Full Gauge',
