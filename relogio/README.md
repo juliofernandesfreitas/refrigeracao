@@ -63,10 +63,11 @@ são do Robolectric no computador; não substituem o teste no relógio.
   pergunta de novo (vira "--" se o celular parou de mandar). Escalas: baixa 0–250 psi, alta 0–600 psi,
   SA/SR 0–20 K, vácuo 0–100 % do caminho 25.000 → 500 µ em escala logarítmica.
 - `mostrador/`: mostrador "Refrigeração" no Watch Face Format 2 (APK separado, sem código,
-  pacote `app.refrigeracao.campo.mostrador`, mesma chave). Painel de instrumento: arcos de manômetro
-  que enchem com a pressão, gráfico, anéis de SA/SR, barra do vácuo, hora pequena. Os quadros já vêm com
+  pacote `app.refrigeracao.campo.mostrador`, mesma chave). Desenho "HUD Manifold" (igual à tela Manifold
+  do protótipo Refri Watch Pro): baixa e alta grandes, gráfico de 10 min, SA, SR e vácuo, hora pequena. Os quadros já vêm com
   as complicações do app (`primaryProvider`); o app lista o mostrador em `SAFE_WATCH_FACES`, então não
-  pede permissão. `res/raw/watchface.xml` e a prévia saem de `mostrador/gerar.py` (não editar o XML à mão).
+  pede permissão. `res/raw/watchface.xml` sai de `mostrador/gerar.py` (não editar o XML à mão); a prévia e
+  as 3 opções de desenho mostradas ao Júlio saem de `mostrador/opcoes/` (`faces.py` + `node previa.cjs`).
 - O `relogio.yml` confere o `watchface.xml` com o validador oficial (github.com/google/watchface)
   e publica `Relogio-Mostrador-0.1.N.apk` na mesma Release `relogio-N` (o nome fica depois do APK do app
   na ordem alfabética do GitHub: o relógio até a 0.1.20 pega o primeiro .apk).

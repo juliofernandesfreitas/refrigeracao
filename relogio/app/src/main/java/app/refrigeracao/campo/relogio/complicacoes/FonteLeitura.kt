@@ -14,6 +14,7 @@ import androidx.wear.watchface.complications.data.ShortTextComplicationData
 import androidx.wear.watchface.complications.datasource.ComplicationRequest
 import androidx.wear.watchface.complications.datasource.SuspendingComplicationDataSourceService
 import app.refrigeracao.campo.relogio.MainActivity
+import app.refrigeracao.campo.relogio.R
 import app.refrigeracao.campo.relogio.dados.Celular
 import app.refrigeracao.campo.relogio.dados.LeiturasDemo
 
@@ -99,7 +100,8 @@ class FonteGrafico : SuspendingComplicationDataSourceService() {
                 Tendencia.Modo.VAZIO -> "Gráfico: sem leituras"
             },
         ).build()
-        return PhotoImageComplicationData.Builder(Icon.createWithBitmap(Tendencia.desenhar(pontos, agora)), descricao)
+        val fonte = runCatching { resources.getFont(R.font.jetbrains_mono_medium) }.getOrNull()
+        return PhotoImageComplicationData.Builder(Icon.createWithBitmap(Tendencia.desenhar(pontos, agora, fonte)), descricao)
             .setTapAction(abrirApp(this))
             .build()
     }

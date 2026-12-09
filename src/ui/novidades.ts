@@ -19,7 +19,7 @@ export const NOVIDADES: readonly Novidade[] = [
     versao: '0.1.106',
     titulo: 'Mostrador "Refrigeração" para o relógio',
     itens: [
-      'Mostrador novo para o Galaxy Watch, com cara de painel de instrumento: arcos de manômetro em volta da tela (azul = baixa, vermelho = alta) que enchem com a pressão, gráfico das pressões dos últimos 10 minutos, anéis de SA e SR, barra do vácuo até a meta de 500 mícrons e a hora pequena no topo. Tocar num número abre o app do relógio.',
+      'Mostrador novo para o Galaxy Watch, no visual da tela Manifold do app do relógio: pressão de baixa (azul) e de alta (vermelha) grandes, gráfico das pressões dos últimos 10 minutos, SA, SR e vácuo embaixo com a barra até a meta de 500 mícrons e a hora pequena no topo. Tocar num número abre o app do relógio.',
       'Instala pelo celular: Aparelhos › Relógio › Depuração sem fio › Instalar o mostrador pelo Wi-Fi. Depois, no relógio, toque e segure o mostrador, passe até o fim, toque em Adicionar e escolha Refrigeração.',
       'O app do relógio agora oferece as leituras como complicações (baixa, alta, SA, SR, vácuo, fluido e o gráfico): dá para pôr em outros mostradores que aceitam complicações, como os da Samsung.',
       'Os números mudam sozinhos enquanto o celular manda as leituras; o gráfico, a cada 30 segundos. Sem leitura, aparece "--". No modo sempre ligado ficam só os números, para poupar bateria.',

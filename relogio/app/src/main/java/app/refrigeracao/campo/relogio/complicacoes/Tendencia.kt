@@ -7,6 +7,7 @@ import android.graphics.LinearGradient
 import android.graphics.Paint
 import android.graphics.Path
 import android.graphics.Shader
+import android.graphics.Typeface
 import app.refrigeracao.campo.relogio.dados.Leituras
 import kotlin.math.log10
 import kotlin.math.max
@@ -70,37 +71,76 @@ object Tendencia {
     private const val BAIXA = 0xFF00D0FC.toInt()
     private const val ALTA = 0xFFFF7062.toInt()
     private const val VACUO = 0xFF46DA89.toInt()
-    private const val GRADE = 0x3394A9B0
+    private const val TEXTO = 0xFFECF3F5.toInt()
+    private const val APAGADO = 0xFF88989E.toInt()
+    private const val LINHA = 0x3894A9B0
 
-    /** Desenha o gráfico (fundo transparente) para a complicação de imagem. */
-    fun desenhar(p: List<Ponto>, agora: Long, largura: Int = 540, altura: Int = 148): Bitmap {
-        val bmp = Bitmap.createBitmap(largura, altura, Bitmap.Config.ARGB_8888)
+    /** Tamanho da imagem (o dobro do quadro de 300×96 do mostrador) e a área do gráfico dentro dela. */
+    const val LARGURA = 600
+    const val ALTURA = 192
+    private const val ESQ = 52f
+    private const val TOPO = 12f
+    private const val DIR = 576f
+    private const val BASE = 160f
+
+    /**
+     * Desenha o gráfico como na tela Manifold do protótipo: eixos finos, grade pontilhada, linhas com
+     * brilho leve, área em degradê, ponto aceso no último valor e as legendas (máximo, mínimo, −10 min, AGORA).
+     * Fundo transparente.
+     */
+    fun desenhar(p: List<Ponto>, agora: Long, fonte: Typeface? = null): Bitmap {
+        val bmp = Bitmap.createBitmap(LARGURA, ALTURA, Bitmap.Config.ARGB_8888)
         val c = Canvas(bmp)
-        val w = largura.toFloat(); val h = altura.toFloat()
-        val grade = Paint(Paint.ANTI_ALIAS_FLAG).apply {
-            color = GRADE; strokeWidth = 2f; style = Paint.Style.STROKE
-            pathEffect = DashPathEffect(floatArrayOf(4f, 8f), 0f)
+        val w = DIR - ESQ; val h = BASE - TOPO
+        val eixo = Paint(Paint.ANTI_ALIAS_FLAG).apply { color = LINHA; strokeWidth = 2f; style = Paint.Style.STROKE }
+        c.drawLine(ESQ, TOPO, ESQ, BASE, eixo)
+        c.drawLine(ESQ, BASE, DIR, BASE, eixo)
+        val grade = Paint(eixo).apply { pathEffect = DashPathEffect(floatArrayOf(4f, 8f), 0f); alpha = 0x28 }
+        for (i in 1..3) { val y = TOPO + h * i / 4f; c.drawLine(ESQ, y, DIR, y, grade) }
+        for (i in 1..4) { val x = ESQ + w * i / 5f; c.drawLine(x, TOPO, x, BASE, grade) }
+
+        val legenda = Paint(Paint.ANTI_ALIAS_FLAG).apply {
+            color = APAGADO; textSize = 17f; typeface = fonte ?: Typeface.MONOSPACE
         }
-        for (i in 0..2) { val y = h * (0.1f + 0.4f * i); c.drawLine(0f, y, w, y, grade) }
-        for (i in 1..4) { val x = w * i / 5f; c.drawLine(x, 0f, x, h, grade) }
+        legenda.textAlign = Paint.Align.CENTER
+        c.drawText("−10 min", ESQ + w / 2, BASE + 24f, legenda)
+        legenda.textAlign = Paint.Align.RIGHT
+        c.drawText("AGORA", DIR, BASE + 24f, legenda)
 
         val inicio = agora - JANELA_MS
-        val xs = p.map { ((it.t - inicio).toFloat() / JANELA_MS * w).coerceIn(0f, w) }
+        val xs = p.map { ESQ + ((it.t - inicio).toFloat() / JANELA_MS * w).coerceIn(0f, w) }
+        val faixa = { a: Float, b: Float -> TOPO + h * a to TOPO + h * b }
+        var maximo: String? = null; var minimo: String? = null
         when (modo(p)) {
             Modo.PRESSOES -> {
-                curva(c, xs, escala(p.map { it.alta }, h * 0.08f, h * 0.46f, 10f), ALTA, h * 0.5f)
-                curva(c, xs, escala(p.map { it.baixa }, h * 0.56f, h * 0.94f, 6f), BAIXA, h)
+                val (t1, b1) = faixa(0.08f, 0.45f); val (t2, b2) = faixa(0.55f, 0.92f)
+                curva(c, xs, escala(p.map { it.alta }, t1, b1, 10f), ALTA, BASE)
+                curva(c, xs, escala(p.map { it.baixa }, t2, b2, 6f), BAIXA, BASE)
+                maximo = p.map { it.alta }.filter { !it.isNaN() }.maxOrNull()?.let { Math.round(it).toString() }
+                minimo = p.map { it.baixa }.filter { !it.isNaN() }.minOrNull()?.let { Math.round(it).toString() }
             }
             Modo.VACUO -> {
                 val logs = p.map { if (it.micron.isNaN()) Float.NaN else log10(max(it.micron, 1f)) }
-                curva(c, xs, escala(logs, h * 0.08f, h * 0.94f, 0.3f), VACUO, h)
+                val (t1, b1) = faixa(0.08f, 0.92f)
+                curva(c, xs, escala(logs, t1, b1, 0.3f), VACUO, BASE)
+                val bons = p.map { it.micron }.filter { !it.isNaN() }
+                maximo = bons.maxOrNull()?.let { milhar(it) }
+                minimo = bons.minOrNull()?.let { milhar(it) }
             }
-            Modo.VAZIO -> Unit
+            Modo.VAZIO -> {
+                legenda.textAlign = Paint.Align.CENTER
+                c.drawText("sem leituras", ESQ + w / 2, TOPO + h / 2 + 6f, legenda)
+            }
         }
+        legenda.textAlign = Paint.Align.RIGHT
+        maximo?.let { c.drawText(it, ESQ - 8f, TOPO + 12f, legenda) }
+        minimo?.let { c.drawText(it, ESQ - 8f, BASE, legenda) }
         return bmp
     }
 
-    /** Linha com brilho, área preenchida em degradê até [chao] e ponto aceso no último valor. */
+    private fun milhar(x: Float): String = String.format(java.util.Locale.forLanguageTag("pt-BR"), "%,d", Math.round(x))
+
+    /** Linha com brilho leve, área em degradê até [chao] e ponto aceso (com borda clara) no último valor. */
     private fun curva(c: Canvas, xs: List<Float>, ys: List<Float>, cor: Int, chao: Float) {
         val linha = Path(); val area = Path()
         var aberta = false; var x0 = 0f; var ultimoX = Float.NaN; var ultimoY = Float.NaN
@@ -116,19 +156,20 @@ object Tendencia {
         }
         fecharArea()
         if (ultimoX.isNaN()) return
-        val transparente = cor and 0x00FFFFFF
+        val rgb = cor and 0x00FFFFFF
         c.drawPath(area, Paint(Paint.ANTI_ALIAS_FLAG).apply {
             style = Paint.Style.FILL
-            shader = LinearGradient(0f, topo, 0f, chao, (cor and 0x00FFFFFF) or 0x55000000, transparente, Shader.TileMode.CLAMP)
+            shader = LinearGradient(0f, topo, 0f, chao, rgb or 0x30000000, rgb, Shader.TileMode.CLAMP)
         })
         val traco = Paint(Paint.ANTI_ALIAS_FLAG).apply {
             style = Paint.Style.STROKE; strokeCap = Paint.Cap.ROUND; strokeJoin = Paint.Join.ROUND
         }
-        c.drawPath(linha, traco.apply { color = (cor and 0x00FFFFFF) or 0x40000000; strokeWidth = 12f })
+        c.drawPath(linha, traco.apply { color = rgb or 0x38000000; strokeWidth = 10f })
         c.drawPath(linha, traco.apply { color = cor; strokeWidth = 4f })
-        val ponto = Paint(Paint.ANTI_ALIAS_FLAG).apply { style = Paint.Style.FILL }
-        c.drawCircle(ultimoX, ultimoY, 14f, ponto.apply { color = (cor and 0x00FFFFFF) or 0x40000000 })
+        val ponto = Paint(Paint.ANTI_ALIAS_FLAG)
+        c.drawCircle(ultimoX, ultimoY, 13f, ponto.apply { style = Paint.Style.FILL; color = rgb or 0x40000000 })
         c.drawCircle(ultimoX, ultimoY, 7f, ponto.apply { color = cor })
+        c.drawCircle(ultimoX, ultimoY, 7f, ponto.apply { style = Paint.Style.STROKE; strokeWidth = 2.8f; color = TEXTO })
     }
 
     /** Curvas de exemplo para o editor do mostrador. */

@@ -63,7 +63,7 @@ class ComplicacoesTest {
         assertEquals(121, Tendencia.pontos().size)
         assertEquals(Tendencia.Modo.PRESSOES, Tendencia.modo(Tendencia.pontos()))
         val bmp = Tendencia.desenhar(Tendencia.pontos(), t)
-        assertEquals(540, bmp.width)
+        assertEquals(600, bmp.width)
     }
 
     @Test
