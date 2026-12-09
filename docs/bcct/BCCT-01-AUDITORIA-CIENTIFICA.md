@@ -1,6 +1,8 @@
 # BCCT-01 · Auditoria científica do repositório
 
-**Projeto 3 PhDs · Base de Conhecimento Científico e Técnico (BCCT)**
+**Base de Conhecimento Científico e Técnico (BCCT)** · revisado em 2026-12-09
+
+> Revisado pela [diretriz científica estratégica](BCCT-00-DIRETRIZ-CIENTIFICA-ESTRATEGICA.md). O Júlio aprovou esta auditoria como **diagnóstico inicial** da base. Ela continua valendo como está e é a origem do Programa A ([BCCT-07](BCCT-07-PLANO-DE-PESQUISA.md)). A expansão para todas as disciplinas está nos documentos BCCT-09 a BCCT-12; o índice de todos os documentos está em [`README.md`](README.md). Histórico no fim.
 
 | Campo | Valor |
 |---|---|
@@ -9,7 +11,7 @@
 | Também lido (sem fazer parte da `main`) | PRs abertos de teoria [#32](https://github.com/juliofernandesfreitas/refrigeracao/pull/32), [#33](https://github.com/juliofernandesfreitas/refrigeracao/pull/33) e [#37](https://github.com/juliofernandesfreitas/refrigeracao/pull/37); PR de vácuo [#52](https://github.com/juliofernandesfreitas/refrigeracao/pull/52); só os títulos dos arquivos do PR [#92](https://github.com/juliofernandesfreitas/refrigeracao/pull/92) |
 | Testes na data | 70 arquivos e 838 testes, todos passando (`vitest`) |
 | Código alterado | Nenhum. Esta etapa só acrescenta documentos em `docs/bcct/` |
-| Documentos irmãos | [02 Inventário](BCCT-02-INVENTARIO-DE-CONHECIMENTO.md) · [03 Lacunas](BCCT-03-MAPA-DE-LACUNAS.md) · [04 Índice mestre](BCCT-04-INDICE-MESTRE-CIENTIFICO.md) · [05 Arquitetura](BCCT-05-ARQUITETURA-DO-CONHECIMENTO.md) · [06 Padrão](BCCT-06-PADRAO-DE-DOCUMENTACAO.md) · [07 Plano de pesquisa](BCCT-07-PLANO-DE-PESQUISA.md) · [08 Matriz de validação](BCCT-08-MATRIZ-DE-VALIDACAO.md) |
+| Documentos irmãos | [00 Diretriz](BCCT-00-DIRETRIZ-CIENTIFICA-ESTRATEGICA.md) · [02 Inventário](BCCT-02-INVENTARIO-DE-CONHECIMENTO.md) · [03 Lacunas](BCCT-03-MAPA-DE-LACUNAS.md) · [04 Índice mestre](BCCT-04-INDICE-MESTRE-CIENTIFICO.md) · [05 Arquitetura](BCCT-05-ARQUITETURA-DO-CONHECIMENTO.md) · [06 Padrão](BCCT-06-PADRAO-DE-DOCUMENTACAO.md) · [07 Plano de pesquisa](BCCT-07-PLANO-DE-PESQUISA.md) · [08 Matriz de validação](BCCT-08-MATRIZ-DE-VALIDACAO.md) · [09 Taxonomia](BCCT-09-TAXONOMIA-CIENTIFICA-ENCICLOPEDICA.md) · [10 Cobertura](BCCT-10-MATRIZ-DE-COBERTURA-CIENTIFICA.md) · [11 Expansão](BCCT-11-PLANO-DE-EXPANSAO-ENCICLOPEDICA.md) · [12 Consumo](BCCT-12-ARQUITETURA-DE-CONSUMO-DO-CONHECIMENTO.md) |
 
 ---
 
@@ -527,3 +529,12 @@ Nenhum achado S1 foi encontrado **no que o app calcula**. O tema de segurança a
 10. **Ligar a IA à BCCT**, com citação de IDs e um conjunto de avaliação (ACH-20).
 
 A ordem de pesquisa correspondente está no [BCCT-07](BCCT-07-PLANO-DE-PESQUISA.md).
+
+---
+
+## Histórico de revisões
+
+| Versão | Data | Alteração |
+|---|---|---|
+| 1 | 2026-12-09 | Versão da auditoria inicial |
+| 1.1 | 2026-12-09 | Revisão pela diretriz científica estratégica ([BCCT-00](BCCT-00-DIRETRIZ-CIENTIFICA-ESTRATEGICA.md)): nota de aprovação como diagnóstico inicial; “Projeto 3 PhDs” retirado do cabeçalho; documentos 00 e 09 a 12 na lista de irmãos. Nenhum achado foi alterado |

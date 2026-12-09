@@ -1,6 +1,8 @@
-# BCCT-07 · Plano de pesquisa
+# BCCT-07 · Plano de pesquisa (Programa A · Consolidação)
 
-**Projeto 3 PhDs · Base de Conhecimento Científico e Técnico (BCCT)** · 2026-12-09
+**Base de Conhecimento Científico e Técnico (BCCT)** · 2026-12-09 · revisado em 2026-12-09
+
+> Revisado pela [diretriz científica estratégica](BCCT-00-DIRETRIZ-CIENTIFICA-ESTRATEGICA.md). Este plano passa a ser o **Programa A** (consolidação do que o app já usa). As 30 perguntas e o texto da seção 6 continuam como estavam. A expansão enciclopédica, independente das funcionalidades, é o **Programa B**, no [BCCT-11](BCCT-11-PLANO-DE-EXPANSAO-ENCICLOPEDICA.md). Os dois escrevem no mesmo registro. O que mudou aqui está no histórico de revisões, no fim.
 
 Perguntas de pesquisa (`PQ-nn`) priorizadas para fechar os achados do [BCCT-01](BCCT-01-AUDITORIA-CIENTIFICA.md) e as lacunas do [BCCT-03](BCCT-03-MAPA-DE-LACUNAS.md). Cada pergunta diz:
 
@@ -17,7 +19,7 @@ Perguntas de pesquisa (`PQ-nn`) priorizadas para fechar os achados do [BCCT-01](
 - nunca invente página, número de norma ou valor de tabela;
 - devolva cada resposta no formato da seção 8.3 daquele documento.
 
-Há um texto pronto para colar na seção 6 deste documento.
+Há um texto pronto para colar na seção 6 deste documento, com as regras complementares da seção 6.1.
 
 ---
 
@@ -451,9 +453,37 @@ Regras obrigatórias:
 
 ---
 
+### 6.1 Regras complementares (diretriz científica estratégica)
+
+O texto acima é a versão 1 e fica preservado. Ao usá-lo:
+
+1. Troque “Projeto 3 PhDs” por “Base de Conhecimento Científico e Técnico (BCCT)”. O nome antigo era só uma metáfora e não limita a pesquisa.
+2. Anexe também o [BCCT-00](BCCT-00-DIRETRIZ-CIENTIFICA-ESTRATEGICA.md) e o [BCCT-06](BCCT-06-PADRAO-DE-DOCUMENTACAO.md) revisado.
+3. Acrescente estas regras depois da regra 7:
+
+```text
+8. Você não é fonte. Resposta de IA, inclusive a sua, nunca é fonte primária nem
+   secundária. Toda afirmação técnica precisa de fonte identificada e conferível.
+9. Não escolha uma fonte só por ser a mais recente. Justifique pela metodologia,
+   pela qualidade da evidência, pelo domínio de validade, pelas condições
+   experimentais e pela aplicabilidade.
+10. Classifique cada resposta numa destas categorias: consolidado, modelo
+    aproximado, correlação empírica, heurística de campo, hipótese, controverso,
+    pesquisa emergente, não validado. Acrescente a linha "Categoria epistêmica:"
+    ao formato de retorno.
+11. Não reproduza tabelas inteiras nem trechos longos de normas, handbooks ou
+    livros. Parafraseie, cite o local e traga só os valores necessários.
+12. Concordância com outra IA não é validação. Se revisar texto de outra IA,
+    confira as fontes, não só o raciocínio.
+```
+
+Para a pesquisa enciclopédica (Programa B), use o texto do [BCCT-11](BCCT-11-PLANO-DE-EXPANSAO-ENCICLOPEDICA.md), §10.
+
+---
+
 ## 7. Bibliografia-alvo consolidada
 
-Fontes a obter, por prioridade. Quando houver mais de uma edição, preferir a mais recente e **registrar qual foi usada**. Os números de capítulo valem para as edições citadas e mudam entre edições: conferir sempre pelo título do capítulo.
+Fontes a obter, por prioridade. Quando houver mais de uma edição, **registre qual foi usada** e escolha pela avaliação do [BCCT-06](BCCT-06-PADRAO-DE-DOCUMENTACAO.md), §4.4: a edição mais recente não é automaticamente a mais adequada. Em geral a edição vigente é o ponto de partida, mas uma edição anterior pode ser a certa quando foi ela a usada na origem de um item, ou quando descreve melhor o fenômeno. *(Antes da revisão 1.1, este parágrafo dizia “preferir a mais recente”.)* Os números de capítulo valem para as edições citadas e mudam entre edições: conferir sempre pelo título do capítulo.
 
 | Grupo | Fonte | PQ |
 |---|---|---|
@@ -474,3 +504,12 @@ Fontes a obter, por prioridade. Quando houver mais de uma edição, preferir a m
 | Infiltração | Gosney & Olama (1975); Downing & Meffert (1993); Foster et al. | 13 |
 | Clima | ASHRAE Climatic Design Conditions; INMET | 26 |
 | Elétrica | IEC 60252-1/-2; NEMA MG 1; IEC 60034-26; NR-10 | 22 |
+
+---
+
+## Histórico de revisões
+
+| Versão | Data | Alteração |
+|---|---|---|
+| 1 | 2026-12-09 | Versão da auditoria inicial: 30 perguntas em 4 ondas, texto para o ChatGPT, bibliografia-alvo |
+| 1.1 | 2026-12-09 | Revisão pela diretriz científica estratégica ([BCCT-00](BCCT-00-DIRETRIZ-CIENTIFICA-ESTRATEGICA.md)). Título marcado como Programa A; “Projeto 3 PhDs” retirado do cabeçalho; nova seção 6.1 com regras complementares (o texto da seção 6 ficou intacto); §7 deixou de recomendar a edição mais recente por padrão. Nenhuma pergunta foi alterada |

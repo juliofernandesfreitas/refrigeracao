@@ -1,6 +1,8 @@
 # BCCT-08 · Matriz de validação
 
-**Projeto 3 PhDs · Base de Conhecimento Científico e Técnico (BCCT)** · 2026-12-09 · `main` em `93b4f69`
+**Base de Conhecimento Científico e Técnico (BCCT)** · 2026-12-09 · `main` em `93b4f69` · revisado em 2026-12-09
+
+> Revisado pela [diretriz científica estratégica](BCCT-00-DIRETRIZ-CIENTIFICA-ESTRATEGICA.md): os percentuais da seção 7 foram explicados (medem os itens do app, não a ciência) e a nova seção 8 trata da validação das entradas enciclopédicas. Histórico no fim.
 
 Para cada item de conhecimento, este documento registra:
 
@@ -347,6 +349,8 @@ Pelas métricas de Yuill & Braun e da ASHRAE 207:
 
 Valores de hoje calculados sobre o [BCCT-02](BCCT-02-INVENTARIO-DE-CONHECIMENTO.md).
 
+> **Como ler os percentuais desta tabela** *(nota da revisão 1.1)*. Cada percentual é uma razão sobre um conjunto **finito e explícito do próprio app**: os 130 itens do inventário, os 26 fluidos da tabela, os 42 compressores do catálogo. Eles medem a qualidade do que o app usa. **Não medem quanto da ciência a base cobre**, e não podem ser lidos assim. A diretriz proíbe percentuais de completude científica (§8); a cobertura das disciplinas é descrita por níveis e listas no [BCCT-10](BCCT-10-MATRIZ-DE-COBERTURA-CIENTIFICA.md).
+
 | Indicador | Hoje | Meta 1 (próximo ciclo) | Meta 2 |
 |---|---|---|---|
 | Itens com validação V3 ou superior | 14 / 130 (11%) | 35% | 60% |
@@ -360,3 +364,34 @@ Valores de hoje calculados sobre o [BCCT-02](BCCT-02-INVENTARIO-DE-CONHECIMENTO.
 | Casos de campo do diagnóstico | 0 | 100 | 500 |
 | Acurácia do diagnóstico medida | Não | 3 primeiras com intervalo de confiança | Por falha |
 | IA com conjunto de avaliação | Não | Sim | Rodando a cada mudança |
+
+---
+
+## 8. Validação das entradas enciclopédicas
+
+*(Seção acrescentada na revisão 1.1.)* As entradas do Programa B ([BCCT-11](BCCT-11-PLANO-DE-EXPANSAO-ENCICLOPEDICA.md)) nem sempre têm código, e por isso nem sempre têm teste. A validação delas usa os mesmos métodos da seção 1, adaptados:
+
+| Tipo de entrada | Validação mínima para registrar | Validação desejada |
+|---|---|---|
+| Conceito (`CPT`) | Fonte primária aberta e conferida; natureza epistêmica atribuída | Revisão R2 ou R3 |
+| Equação (`EQ`) | VAL-01 (dimensões, limites, sinais) automático no compilador | VAL-02 (exemplo da fonte) e VAL-03 ou VAL-04 (referência independente) por um caso `CV` |
+| Modelo (`MOD`) | Hipóteses e domínio escritos; VAL-01 | VAL-04 ou VAL-07 com dados publicados |
+| Propriedade (`PRP`) | Fonte, faixa, versão e hash do gerador | VAL-03 ou VAL-04 contra referência independente, na tolerância da seção 1.1 |
+| Regra de inferência (`RIN`) | Fonte da relação causal; caso sintético | VAL-08 e VAL-09 com casos de campo |
+| Caso de validação (`CV`) | Fonte da saída esperada com local exato | Segunda fonte independente |
+
+Regras:
+
+1. Uma entrada sem código ainda pode ter nível V: os casos `CV` rodam contra uma implementação de referência no compilador quando a entrada for uma equação ou modelo calculável.
+2. Revisão (R) não substitui validação (V), e o contrário também vale ([BCCT-06](BCCT-06-PADRAO-DE-DOCUMENTACAO.md), §3.7).
+3. Quando uma entrada enciclopédica passa a ser usada pelo app, ela entra na matriz da seção 2 como qualquer item, e a regra de ouro se aplica.
+4. Validação por concordância entre IAs não existe nesta matriz.
+
+---
+
+## Histórico de revisões
+
+| Versão | Data | Alteração |
+|---|---|---|
+| 1 | 2026-12-09 | Versão da auditoria inicial |
+| 1.1 | 2026-12-09 | Revisão pela diretriz científica estratégica ([BCCT-00](BCCT-00-DIRETRIZ-CIENTIFICA-ESTRATEGICA.md)): “Projeto 3 PhDs” retirado do cabeçalho; nota sobre os percentuais da seção 7; nova seção 8. Nenhum nível, meta ou teste da matriz foi alterado |

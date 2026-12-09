@@ -1,6 +1,8 @@
 # BCCT-04 · Índice mestre científico
 
-**Projeto 3 PhDs · Base de Conhecimento Científico e Técnico (BCCT)** · 2026-12-09 · `main` em `93b4f69`
+**Base de Conhecimento Científico e Técnico (BCCT)** · 2026-12-09 · `main` em `93b4f69` · revisado em 2026-12-09
+
+> Revisado pela [diretriz científica estratégica](BCCT-00-DIRETRIZ-CIENTIFICA-ESTRATEGICA.md). Novos tipos de ID e o eixo científico da taxonomia foram acrescentados na seção 1.3. Histórico no fim.
 
 Este é o sumário da BCCT. Cada item de conhecimento tem um **ID único**, e este índice liga o ID a:
 
@@ -65,6 +67,22 @@ O conteúdo de cada item (fórmula, valor e classificação) está no [BCCT-02](
 | **Ficha em PR** | Código na `main`, ficha ou especificação só num PR aberto |
 | **Só em PR** | Nem o código está na `main` |
 | **Analisada** | Ficha analisada, ainda não aplicada |
+
+### 1.3 Novos tipos de ID e o eixo científico
+
+*(Seção acrescentada na revisão 1.1.)* Os prefixos da seção 1.1 classificam o conhecimento pela **função do app** que o usa. A diretriz acrescentou um segundo eixo, pela **ciência** a que ele pertence, e novos tipos de entrada:
+
+| Prefixo | O que é | Definição |
+|---|---|---|
+| `TX-nn.m` | Nó da taxonomia científica (disciplina, subdisciplina, capítulo) | [BCCT-09](BCCT-09-TAXONOMIA-CIENTIFICA-ENCICLOPEDICA.md), §1 |
+| `CPT`, `EQ`, `MOD`, `PRP`, `GRZ`, `CST`, `RIN`, `CV`, `EXP`, `FUN` | Conceito, equação, modelo, propriedade, grandeza, constante, regra de inferência, caso de validação, experiência de campo, funcionalidade. Quatro dígitos (`EQ-0001`) | [BCCT-12](BCCT-12-ARQUITETURA-DE-CONSUMO-DO-CONHECIMENTO.md), §4 |
+| `PB-nnn`, `FB-nn` | Investigação e frente do Programa B | [BCCT-11](BCCT-11-PLANO-DE-EXPANSAO-ENCICLOPEDICA.md), §6 e §7 |
+
+Regras que valem junto com as da seção 1:
+
+1. Cada item deste índice tem um nó `TX` principal, listado no [BCCT-10](BCCT-10-MATRIZ-DE-COBERTURA-CIENTIFICA.md), §3.
+2. Os IDs novos nascem quando a entrada é criada. Não se reservam faixas.
+3. Fontes têm chave mnemônica (`ASHRAE-R-2022`), não número.
 
 ---
 
@@ -457,3 +475,12 @@ O conteúdo de cada item (fórmula, valor e classificação) está no [BCCT-02](
 | COP | Coeficiente de desempenho | — |
 | RLA, LRA | Corrente nominal e de rotor bloqueado | A |
 | µ (mícron) | Mícron de mercúrio (mTorr) | 0,1333224 Pa |
+
+---
+
+## Histórico de revisões
+
+| Versão | Data | Alteração |
+|---|---|---|
+| 1 | 2026-12-09 | Versão da auditoria inicial |
+| 1.1 | 2026-12-09 | Revisão pela diretriz científica estratégica ([BCCT-00](BCCT-00-DIRETRIZ-CIENTIFICA-ESTRATEGICA.md)): “Projeto 3 PhDs” retirado do cabeçalho; nova seção 1.3 com os novos tipos de ID e o eixo científico. Nenhum ID existente foi alterado |

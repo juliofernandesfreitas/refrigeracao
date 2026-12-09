@@ -1,6 +1,8 @@
 # BCCT-03 · Mapa de lacunas científicas
 
-**Projeto 3 PhDs · Base de Conhecimento Científico e Técnico (BCCT)** · 2026-12-09 · `main` em `93b4f69`
+**Base de Conhecimento Científico e Técnico (BCCT)** · 2026-12-09 · `main` em `93b4f69` · revisado em 2026-12-09
+
+> Revisado pela [diretriz científica estratégica](BCCT-00-DIRETRIZ-CIENTIFICA-ESTRATEGICA.md). As 34 lacunas continuam sendo a fila do Programa A. As lacunas de cobertura das disciplinas que o app ainda não usa (Programa B) não viram `LAC` uma a uma: elas aparecem como âncoras sem entrada no [BCCT-09](BCCT-09-TAXONOMIA-CIENTIFICA-ENCICLOPEDICA.md) e como níveis C2 e C3 no [BCCT-10](BCCT-10-MATRIZ-DE-COBERTURA-CIENTIFICA.md), onde cada lacuna desta lista também ganhou a sua disciplina. Histórico no fim.
 
 Este documento lista **o que o app ainda não sabe**:
 
@@ -504,3 +506,12 @@ Leitura: há só duas lacunas de validação, mas são as de maior peso. A LAC-0
 | “Falta teoria”: NBR 16401 | LAC-08 |
 | “Falta teoria”: equalização | LAC-09, LAC-11, LAC-14 |
 | “Falta teoria”: R-438A e CO₂ transcrítico | LAC-29, LAC-07 |
+
+---
+
+## Histórico de revisões
+
+| Versão | Data | Alteração |
+|---|---|---|
+| 1 | 2026-12-09 | Versão da auditoria inicial |
+| 1.1 | 2026-12-09 | Revisão pela diretriz científica estratégica ([BCCT-00](BCCT-00-DIRETRIZ-CIENTIFICA-ESTRATEGICA.md)): “Projeto 3 PhDs” retirado do cabeçalho; nota sobre onde ficam as lacunas do Programa B. Nenhuma lacuna foi alterada |

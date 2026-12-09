@@ -1,6 +1,8 @@
 # BCCT-05 · Arquitetura do conhecimento
 
-**Projeto 3 PhDs · Base de Conhecimento Científico e Técnico (BCCT)** · 2026-12-09
+**Base de Conhecimento Científico e Técnico (BCCT)** · 2026-12-09 · revisado em 2026-12-09
+
+> Revisado pela [diretriz científica estratégica](BCCT-00-DIRETRIZ-CIENTIFICA-ESTRATEGICA.md). Os princípios, o ciclo de vida, a governança e o protocolo de revisão continuam valendo. As pastas e o formato do registro (seções 3.2 e 4) foram substituídos pela proposta do [BCCT-12](BCCT-12-ARQUITETURA-DE-CONSUMO-DO-CONHECIMENTO.md), que também acrescenta a camada de consumo, os motores, os pacotes offline e as etapas J a Q. Resumo na seção 10; histórico no fim.
 
 Como a BCCT se organiza, como o conhecimento entra, é decidido, implementado, validado e revisado, e como o app (incluindo a IA) o consome.
 
@@ -17,6 +19,8 @@ Este documento é uma **proposta**. A implementação das partes que tocam o có
 5. **Dizer o quanto se sabe.** O app e a IA mostram, quando importa, o nível de confiança e a incerteza. Uma heurística de campo não é apresentada como lei física.
 6. **Versionar.** Toda mudança de valor tem data, versão, motivo e decisão. A BCCT tem número de versão próprio.
 7. **Revisão externa como rotina.** A revisão por outro modelo de IA (ChatGPT) ou por especialista humano é uma etapa registrada, com entrada e saída arquivadas, e nunca substitui a decisão do Júlio.
+8. **IA não é fonte, e concordância entre IAs não é validação.** *(Acrescentado na revisão 1.1.)* Revisão feita só por IA chega no máximo ao nível R1 ([BCCT-06](BCCT-06-PADRAO-DE-DOCUMENTACAO.md), §3.7).
+9. **Conhecimento antes da funcionalidade.** *(Acrescentado na revisão 1.1.)* A base cresce também onde o app ainda não tem função (Programa B, [BCCT-11](BCCT-11-PLANO-DE-EXPANSAO-ENCICLOPEDICA.md)), sem alterar o que o app calcula.
 
 ---
 
@@ -310,7 +314,8 @@ Para cada rodada:
    - a coerência física e a consistência com o resto da BCCT;
    - se a citação é verificável.
 3. Se a proposta mudar algo, nasce uma ficha (`F-nnn`), e segue a regra de ouro.
-4. Uma afirmação sem fonte verificável recebe fundamentação F2 no máximo, por mais plausível que pareça.
+4. Uma afirmação sem fonte verificável recebe fundamentação **F0** e natureza “não validado” até a fonte ser conferida, por mais plausível que pareça. *(Na versão 1 dizia “F2 no máximo”; mudou na revisão 1.1 para seguir o [BCCT-06](BCCT-06-PADRAO-DE-DOCUMENTACAO.md), §4.5.)*
+5. A concordância do revisor com o autor, quando os dois são IAs, não conta como validação e não eleva a revisão acima de R1.
 
 ---
 
@@ -329,3 +334,30 @@ Todas exigem aprovação. Nenhuma foi feita nesta etapa.
 | G | Confiança e ID na memória de cálculo das telas | Sim | E |
 | H | IA com recuperação por ID e conjunto de avaliação | Sim | C, F |
 | I | Campo “causa real” no atendimento e relatório de acerto | Sim | — (pode andar em paralelo) |
+
+As etapas J a Q, que complementam estas, estão no [BCCT-12](BCCT-12-ARQUITETURA-DE-CONSUMO-DO-CONHECIMENTO.md), §16. As etapas B e C passam a gravar em `bcct/fontes/` e `bcct/itens/`, um arquivo por entrada, em vez de `fontes.yaml` e `registro.yaml` únicos.
+
+---
+
+## 10. Revisão 1.1: o que muda com a diretriz científica estratégica
+
+| Ponto | Antes | Agora |
+|---|---|---|
+| Programas | Um plano de pesquisa ([BCCT-07](BCCT-07-PLANO-DE-PESQUISA.md)) | **Programa A** (consolidação, BCCT-07) e **Programa B** (expansão enciclopédica, [BCCT-11](BCCT-11-PLANO-DE-EXPANSAO-ENCICLOPEDICA.md)), com um registro só |
+| Organização do conhecimento | Por domínio do app (`TER`, `CIC`, `DIA`…) | Dois eixos: ciência (`TX`, [BCCT-09](BCCT-09-TAXONOMIA-CIENTIFICA-ENCICLOPEDICA.md)) e aplicação (domínios do app) |
+| Registro | `docs/bcct/registro.yaml` e `fontes.yaml` únicos (seções 3.2 e 4) | Pasta `bcct/` na raiz, um arquivo por entrada, separada por disciplina ([BCCT-12](BCCT-12-ARQUITETURA-DE-CONSUMO-DO-CONHECIMENTO.md), §5) |
+| Tipos de entrada | Item de aplicação | Mais conceito, equação, modelo, propriedade, grandeza, constante, regra, caso, experiência de campo e funcionalidade ([BCCT-12](BCCT-12-ARQUITETURA-DE-CONSUMO-DO-CONHECIMENTO.md), §4) |
+| Consumo | Telas e IA (camada L5) | Pacotes offline, carga sob demanda, busca, motores e enciclopédia futura, com orçamento de desempenho |
+| Cobertura | Indicadores sobre os 130 itens (BCCT-08, §7) | Mais a escala C0–C6 por disciplina, sem percentual de ciência ([BCCT-10](BCCT-10-MATRIZ-DE-COBERTURA-CIENTIFICA.md)) |
+| IA no protocolo | Afirmação sem fonte: F2 no máximo | F0 e “não validado”; concordância entre IAs não valida (seção 8.4) |
+
+O exemplo de `registro.yaml` da seção 4.1 continua útil como ilustração dos campos de um item de aplicação. A regra de ouro não muda.
+
+---
+
+## Histórico de revisões
+
+| Versão | Data | Alteração |
+|---|---|---|
+| 1 | 2026-12-09 | Versão da auditoria inicial |
+| 1.1 | 2026-12-09 | Revisão pela diretriz científica estratégica ([BCCT-00](BCCT-00-DIRETRIZ-CIENTIFICA-ESTRATEGICA.md)): “Projeto 3 PhDs” retirado do cabeçalho; princípios 8 e 9; §8.4 regra 4 alterada (F2 → F0) e regra 5 nova; nota sobre as etapas J a Q; nova seção 10 |

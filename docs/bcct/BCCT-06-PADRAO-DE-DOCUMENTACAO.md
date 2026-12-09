@@ -1,6 +1,8 @@
 # BCCT-06 · Padrão de documentação científica
 
-**Projeto 3 PhDs · Base de Conhecimento Científico e Técnico (BCCT)** · 2026-12-09
+**Base de Conhecimento Científico e Técnico (BCCT)** · 2026-12-09 · revisado em 2026-12-09
+
+> Revisado pela [diretriz científica estratégica](BCCT-00-DIRETRIZ-CIENTIFICA-ESTRATEGICA.md): regra de conflito entre fontes corrigida (§3.2), natureza epistêmica (§3.6), níveis de revisão (§3.7), avaliação de fontes (§4.4), IA não é fonte (§4.5) e perfil de profundidade (§11). O que mudou está no histórico de revisões, no fim.
 
 Regras para escrever um item de conhecimento, classificá-lo, citar fontes e ligá-lo a fichas, código, dados e testes. Valem para:
 
@@ -115,7 +117,7 @@ A profundidade não é nota de qualidade: um limiar P1 bem calibrado pode ser me
 Regras:
 
 - **Acesso por transcrição** (o valor veio de um texto que cita a fonte, e a fonte não foi aberta) **reduz um nível** até a conferência direta. Por exemplo, ASHRAE via Bloco 5 = F3 efetivo até conferir a página. Nos documentos 01 a 04 desta primeira auditoria, a classificação registra a **fonte declarada**; a redução por transcrição será aplicada quando o registro for criado (etapa C do BCCT-05).
-- Quando há conflito entre fontes, vale a mais alta e mais recente, e o conflito é registrado no item.
+- Quando há conflito entre fontes, a escolha segue a avaliação da seção 4.4: metodologia, qualidade da evidência, domínio de validade, condições experimentais e aplicabilidade. O nível F mais alto e a data mais recente **não decidem sozinhos**. O conflito, a escolha e o motivo são registrados no item. *(Regra corrigida na revisão 1.1; ver o histórico.)*
 - Norma substituída ou cancelada vale como F3, a não ser que a ficha justifique.
 
 ### 3.3 Confiabilidade (C): confiança de que o valor implementado está certo para o uso que o app faz
@@ -154,6 +156,44 @@ Mudança de nível:
 | **V5** | Desempenho estatístico medido (por exemplo acurácia do diagnóstico em N casos reais, com intervalo de confiança) |
 
 V2 prova que o código implementa a fonte; V3 prova que a fonte (e o código) concordam com outra referência; V4 e V5 provam que funciona no mundo real.
+
+### 3.6 Natureza epistêmica: que tipo de conhecimento é
+
+Exigida pela diretriz (§7). É independente das escalas anteriores: diz **o que** a entrada é, não quanto ela é confiável no app. Toda entrada tem exatamente uma natureza; uma entrada com partes de naturezas diferentes (por exemplo uma equação exata com uma forma aproximada) declara a natureza de cada parte.
+
+| Natureza | Critério | Exemplo |
+|---|---|---|
+| **Consolidado** | Lei, definição ou resultado com ampla confirmação experimental independente e aceito nos livros-texto de referência | Primeira lei da termodinâmica; definição de superaquecimento |
+| **Modelo aproximado** | Modelo físico derivado de princípios, com simplificações declaradas | Ciclo padrão de compressão de vapor; forma integrada de Clausius-Clapeyron |
+| **Correlação empírica** | Ajuste a dados experimentais; vale só no domínio dos dados | Correlação de ebulição de Shah; polinômio do AHRI 540 |
+| **Heurística de campo** | Regra prática de técnicos ou fabricantes, sem dedução nem ensaio sistemático publicado | “Subresfriamento de 5 a 7 K com VET” |
+| **Hipótese** | Explicação ou relação proposta e ainda não testada | Uma assinatura de falha deduzida, sem ensaio |
+| **Controverso** | Fontes qualificadas discordam, e a discordância não foi resolvida | Classificação de certos HFO como PFAS |
+| **Pesquisa emergente** | Resultado recente, com pouca replicação independente | Refrigeração elastocalórica |
+| **Não validado** | O conteúdo ainda não foi conferido contra fonte | Âncoras do BCCT-09 antes da pesquisa |
+
+Regras:
+
+1. **Não validado** é a natureza padrão de toda entrada criada sem a fonte aberta e conferida.
+2. **Controverso** exige registrar as posições, as fontes de cada uma e o que decidiria a questão.
+3. **Pesquisa emergente** exige a data da avaliação e uma nova revisão quando houver replicação.
+4. Uma heurística de campo não é rebaixada por ser heurística. O erro é apresentá-la como lei, na tela, na IA ou num documento.
+5. Telas e IA exibem a natureza quando mostram a entrada a alguém (BCCT-11, §12).
+
+### 3.7 Revisão (R): quem conferiu
+
+| Nível | Critério |
+|---|---|
+| **R0** | Sem revisão além do autor |
+| **R1** | Revisão por IA, ou autorrevisão com a fonte aberta e conferida |
+| **R2** | Revisão por pessoa identificada com competência técnica no assunto (por exemplo o Júlio, em assuntos de campo), conferindo a fonte |
+| **R3** | Revisão independente por especialista da área (engenheiro, professor, pesquisador), ou o conteúdo específico publicado com revisão por pares |
+
+Regras:
+
+1. **Revisão só por IA não passa de R1**, quantas IAs concordem. Concordância entre IAs não é validação independente (diretriz §7).
+2. Revisão (R) e validação (V) são coisas diferentes: R diz quem leu e conferiu a fonte; V diz que teste numérico existe.
+3. Item de segurança aplicado no app exige R2 ou mais, além da fonte F4 conferida (BCCT-05, §6).
 
 ---
 
@@ -195,6 +235,34 @@ Referência completa uma vez em `fontes.yaml` (ou na tabela de fontes), e no ite
 4. **Fonte em outra língua:** citar a original e, se houver, a tradução usada.
 5. **Conversão de unidades** feita pelo projeto (por exemplo °F → °C) é registrada no item, com a conta.
 6. **Nunca inventar** página, tabela ou número de norma. Escreva “local a confirmar” e mantenha o nível baixo até conferir.
+
+### 4.4 Avaliação de fontes e conflitos
+
+A hierarquia da seção 4.1 ordena **tipos** de fonte para itens aplicados, em que a norma vigente define o requisito (por exemplo um limite de segurança ou uma condição de ensaio). Para o conhecimento científico em geral, a ordem de busca é a da diretriz ([BCCT-11](BCCT-11-PLANO-DE-EXPANSAO-ENCICLOPEDICA.md), §3.2), e a escolha entre fontes concretas segue esta avaliação:
+
+| Critério | Pergunta |
+|---|---|
+| Metodologia | Como o resultado foi obtido (experimento, simulação, dedução, compilação)? |
+| Qualidade da evidência | Quantidade de dados, incerteza, repetição independente |
+| Domínio de validade | Fluidos, faixas, geometrias e regimes cobertos |
+| Condições experimentais | O ensaio representa o uso em campo? |
+| Aplicabilidade | Responde à pergunta que o app ou o técnico faz? |
+| Atualidade | Foi substituída, corrigida ou contestada? |
+| Independência | Depende de outra fonte já usada? Duas fontes que copiam a mesma não somam evidência |
+
+Regras:
+
+1. **A fonte mais recente não é automaticamente a mais adequada.** Data só decide entre fontes equivalentes nos outros critérios, ou quando a mais nova corrige explicitamente a mais antiga.
+2. Norma vigente prevalece sobre a substituída **como requisito**. Como conhecimento científico, a edição antiga pode continuar sendo a melhor descrição de um fenômeno, e isso se registra.
+3. A avaliação fica registrada na fonte (campo `avaliacao`, [BCCT-12](BCCT-12-ARQUITETURA-DE-CONSUMO-DO-CONHECIMENTO.md), §5.5) e, quando houver conflito, no item.
+
+### 4.5 Inteligência artificial não é fonte
+
+1. Resposta de IA (ChatGPT, Claude, Gemini ou outra) **nunca** é fonte, primária ou secundária, de nenhuma entrada.
+2. A IA pode sugerir onde procurar, resumir uma fonte que foi aberta e redigir a entrada. O que vale é a fonte citada, conferida por quem registra.
+3. Valor numérico, página, número de norma ou DOI vindo de IA só entra depois de conferido na fonte. Até lá, a entrada fica “não validado” e com fundamentação F0.
+4. Texto redigido com auxílio de IA é marcado no histórico da entrada.
+5. Concordância entre duas ou mais IAs não muda F, C, V nem eleva a revisão acima de R1.
 
 ---
 
@@ -300,3 +368,82 @@ PQ-nn respondidas que embasam a ficha; o que foi conferido na fonte primária.
 - [ ] Código e teste identificados (para “Aplicado”).
 - [ ] Para itens de segurança: fonte F4 conferida diretamente.
 - [ ] Decisão do Júlio com data (regra de ouro).
+- [ ] Natureza epistêmica atribuída (seção 3.6) e nível de revisão (seção 3.7).
+- [ ] Nenhuma informação apoiada só em resposta de IA (seção 4.5).
+
+---
+
+## 11. Perfil de profundidade de uma entrada de conceito
+
+A diretriz (§5) exige que cada conceito contemple, **quando aplicável**, 28 aspectos. Eles formam o modelo da entrada `CPT` e estão agrupados nas 10 facetas do [BCCT-09](BCCT-09-TAXONOMIA-CIENTIFICA-ENCICLOPEDICA.md), §1.6. No registro, cada aspecto é um campo ([BCCT-12](BCCT-12-ARQUITETURA-DE-CONSUMO-DO-CONHECIMENTO.md), §5.2).
+
+```markdown
+# <ID> · <Nome do conceito>
+
+Nó principal: TX-nn.m · Nós secundários: … · Natureza: … · Revisão: R0–R3 · Versão: n
+
+## Definição e fundamentos
+1. Definição
+2. Fundamentação científica
+3. Princípios físicos
+
+## História
+4. Desenvolvimento histórico
+
+## Formalização
+5. Equações fundamentais            (lista de EQ-nnnn)
+6. Deduções matemáticas
+7. Variáveis e constantes           (GRZ e CST)
+8. Análise dimensional
+
+## Alternativas
+9. Modelos alternativos             (MOD-nnnn, com quando usar cada um)
+
+## Validade
+10. Hipóteses
+11. Condições de validade
+12. Limitações
+13. Exceções
+14. Casos particulares
+
+## Regimes
+15. Condições de equilíbrio
+16. Condições transitórias
+
+## Relações
+17. Fenômenos associados
+18. Interações multidisciplinares   (nós TX de outras disciplinas)
+
+## Evidência
+19. Métodos experimentais
+20. Métodos de medição
+21. Incertezas
+22. Resultados experimentais publicados
+23. Casos de validação              (CV-nnnn)
+
+## Aplicação
+24. Aplicações de engenharia
+25. Aplicações computacionais       (FUN, itens de aplicação, código)
+26. Implicações diagnósticas        (RIN)
+
+## Fontes e fronteira
+27. Referências científicas         (chaves de fonte, com local exato)
+28. Pesquisas emergentes
+```
+
+Regras:
+
+1. **Aspecto não aplicável** é marcado “não se aplica”, com o motivo em uma linha. **Aspecto ainda não pesquisado** é marcado “a pesquisar”. Os dois são diferentes, e o Observatório conta só os pesquisados ([BCCT-10](BCCT-10-MATRIZ-DE-COBERTURA-CIENTIFICA.md), §7.2).
+2. **Mínimo para registrar (nível C3):** definição, natureza epistêmica, ao menos uma referência com local e o nó TX.
+3. **Mínimo para formalizar (nível C4):** além do C3, equações ou regra com variáveis e unidades, condições de validade, limitações e um caso de validação proposto.
+4. Resumo superficial não substitui o perfil. Um aspecto curto e com fonte vale mais que um longo e sem fonte.
+5. As equações, os modelos e os casos são entradas próprias, ligadas ao conceito pelo ID. O conceito não repete o conteúdo delas.
+
+---
+
+## Histórico de revisões
+
+| Versão | Data | Alteração |
+|---|---|---|
+| 1 | 2026-12-09 | Versão da auditoria inicial |
+| 1.1 | 2026-12-09 | Revisão pela diretriz científica estratégica ([BCCT-00](BCCT-00-DIRETRIZ-CIENTIFICA-ESTRATEGICA.md)). Retirado “Projeto 3 PhDs” do cabeçalho. §3.2: a regra “vale a mais alta e mais recente” foi substituída pela avaliação do §4.4. Novos: §3.6 natureza epistêmica, §3.7 níveis de revisão, §4.4 avaliação de fontes, §4.5 IA não é fonte, §11 perfil de profundidade; dois itens no checklist do §10 |

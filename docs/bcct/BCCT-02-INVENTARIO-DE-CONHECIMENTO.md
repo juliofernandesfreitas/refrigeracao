@@ -1,6 +1,8 @@
 # BCCT-02 · Inventário do conhecimento
 
-**Projeto 3 PhDs · Base de Conhecimento Científico e Técnico (BCCT)** · 2026-12-09 · `main` em `93b4f69`
+**Base de Conhecimento Científico e Técnico (BCCT)** · 2026-12-09 · `main` em `93b4f69` · revisado em 2026-12-09
+
+> Revisado pela [diretriz científica estratégica](BCCT-00-DIRETRIZ-CIENTIFICA-ESTRATEGICA.md). Cada um dos 130 itens agora tem um nó principal na taxonomia científica, listado no [BCCT-10](BCCT-10-MATRIZ-DE-COBERTURA-CIENTIFICA.md), §3. Este inventário cobre só o que o app usa; o conhecimento que o app não usa é mapeado no [BCCT-09](BCCT-09-TAXONOMIA-CIENTIFICA-ENCICLOPEDICA.md). Histórico no fim.
 
 Este documento lista **todo o conhecimento científico e técnico que o código usa hoje**: teoria, fórmulas, propriedades físicas, tabelas, algoritmos e regras de diagnóstico. Para cada item, diz onde ele está no código, de onde veio, quais testes o cobrem e como foi classificado.
 
@@ -336,3 +338,12 @@ Não está no código; fica registrado aqui para o revisor saber que **já foi a
 | PR #37, `01-clima-envoltoria-infiltracao.md` | Clima ASHRAE 2009, envoltória, piso, infiltração; dá origem às fixtures que já estão na `main` | Analisada |
 | PR #52, `src/core/vacuo.ts` | Critérios de vácuo e de N₂ (VAC-006) | Código em PR |
 | PR #92, `docs/adega/PLANO-ecossistema-adega.md` | Plano do ecossistema de adega | Proposta (não lido em detalhe) |
+
+---
+
+## Histórico de revisões
+
+| Versão | Data | Alteração |
+|---|---|---|
+| 1 | 2026-12-09 | Versão da auditoria inicial |
+| 1.1 | 2026-12-09 | Revisão pela diretriz científica estratégica ([BCCT-00](BCCT-00-DIRETRIZ-CIENTIFICA-ESTRATEGICA.md)): “Projeto 3 PhDs” retirado do cabeçalho; nota sobre o nó principal de cada item. Nenhum item, valor ou classificação foi alterado |
