@@ -4,6 +4,7 @@ import app.refrigeracao.campo.relogio.dados.Celular
 import app.refrigeracao.campo.relogio.dados.LeiturasDemo
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertNull
+import org.junit.Assert.assertTrue
 import org.junit.Before
 import org.junit.Test
 import org.junit.runner.RunWith
@@ -23,6 +24,58 @@ class ComplicacoesTest {
         assertEquals("5,3", Medida.SR.valor(LeiturasDemo, true))
         assertEquals("1.250", Medida.VACUO.valor(LeiturasDemo, true))
         assertEquals("119 psi", Medida.BAIXA.longo("119"))
+        assertEquals("R410A", Medida.FLUIDO.valor(LeiturasDemo, true))
+        assertEquals("R410A", Medida.FLUIDO.longo("R410A"))
+    }
+
+    @Test
+    fun nivelDosArcosEAneis() {
+        assertEquals(119f, Medida.BAIXA.nivel(LeiturasDemo, true), 0.01f)
+        assertEquals(336f, Medida.ALTA.nivel(LeiturasDemo, true), 0.01f)
+        // Sem leitura: no começo da escala.
+        assertEquals(0f, Medida.BAIXA.nivel(null, true), 0f)
+        assertEquals(0f, Medida.SA.nivel(LeiturasDemo, false), 0f)
+        // Fora da escala: preso nas pontas.
+        val alto = LeiturasDemo.copy(manifold = LeiturasDemo.manifold!!.copy(pAlta = 900.0, superaquecimento = -3.0))
+        assertEquals(600f, Medida.ALTA.nivel(alto, true), 0f)
+        assertEquals(0f, Medida.SA.nivel(alto, true), 0f)
+    }
+
+    @Test
+    fun progressoDoVacuoAteAMeta() {
+        assertEquals(0.0, Medida.progressoVacuo(25_000.0), 0.01)
+        assertEquals(0.0, Medida.progressoVacuo(80_000.0), 0.01)
+        assertEquals(100.0, Medida.progressoVacuo(500.0), 0.01)
+        assertEquals(100.0, Medida.progressoVacuo(300.0), 0.01)
+        // 1.250 µ: escala logarítmica, ~77 % do caminho.
+        assertEquals(76.6, Medida.progressoVacuo(1_250.0), 0.5)
+        assertEquals(76.6f, Medida.VACUO.nivel(LeiturasDemo, true), 0.5f)
+    }
+
+    @Test
+    fun tendenciaGuardaUmPontoA5sPor10Min() {
+        Tendencia.zerar()
+        var t = 0L
+        repeat(200) { Tendencia.anotar(LeiturasDemo, t); t += 1_000L }
+        assertEquals(40, Tendencia.pontos().size)
+        repeat(1_000) { Tendencia.anotar(LeiturasDemo, t); t += 1_000L }
+        // Só os últimos 10 minutos.
+        assertEquals(121, Tendencia.pontos().size)
+        assertEquals(Tendencia.Modo.PRESSOES, Tendencia.modo(Tendencia.pontos()))
+        val bmp = Tendencia.desenhar(Tendencia.pontos(), t)
+        assertEquals(540, bmp.width)
+    }
+
+    @Test
+    fun escalaDoGraficoComFolgaENaN() {
+        val ys = Tendencia.escala(listOf(100f, Float.NaN, 110f), 0f, 1f, 6f)
+        assertEquals(1f, ys[0], 0.001f)
+        assertTrue(ys[1].isNaN())
+        assertEquals(0f, ys[2], 0.001f)
+        // Variação menor que a folga: fica no meio, sem exagerar o ruído.
+        val quase = Tendencia.escala(listOf(100f, 101f), 0f, 1f, 6f)
+        assertEquals(0.5833f, quase[0], 0.001f)
+        assertEquals(0.4167f, quase[1], 0.001f)
     }
 
     @Test

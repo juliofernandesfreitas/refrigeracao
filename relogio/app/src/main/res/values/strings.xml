@@ -6,4 +6,6 @@
     <string name="comp_sa">Superaquecimento (SA)</string>
     <string name="comp_sr">Subresfriamento (SR)</string>
     <string name="comp_vacuo">Vácuo (mícron)</string>
+    <string name="comp_fluido">Fluido do manifold</string>
+    <string name="comp_grafico">Gráfico das pressões (10 min)</string>
 </resources>

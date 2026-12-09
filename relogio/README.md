@@ -55,15 +55,20 @@ são do Robolectric no computador; não substituem o teste no relógio.
 
 ## Mostrador e complicações
 
-- `app/.../complicacoes/`: o app oferece cinco complicações (Pressão de baixa, Pressão de alta,
-  Superaquecimento, Subresfriamento, Vácuo), tipos SHORT_TEXT e LONG_TEXT. Quando o celular manda
-  número novo, `Complicacoes.avisar` pede ao mostrador para redesenhar só o que mudou, no máximo a
-  cada 3 s. A cada 5 min o sistema pergunta de novo (vira "--" se o celular parou de mandar).
+- `app/.../complicacoes/`: o app oferece sete complicações: Pressão de baixa, Pressão de alta,
+  Superaquecimento, Subresfriamento e Vácuo (texto curto, texto longo e "valor na faixa", para arcos e
+  anéis), Fluido (texto) e Gráfico das pressões (imagem dos últimos 10 min, `Tendencia.kt`, um ponto a
+  cada 5 s guardado mesmo com o app fechado). `Complicacoes.avisar` (a cada mensagem do celular) pede
+  redesenho só do número que mudou, no máximo a cada 3 s; o gráfico, a cada 30 s. A cada 5 min o sistema
+  pergunta de novo (vira "--" se o celular parou de mandar). Escalas: baixa 0–250 psi, alta 0–600 psi,
+  SA/SR 0–20 K, vácuo 0–100 % do caminho 25.000 → 500 µ em escala logarítmica.
 - `mostrador/`: mostrador "Refrigeração" no Watch Face Format 2 (APK separado, sem código,
-  pacote `app.refrigeracao.campo.mostrador`, mesma chave). `res/raw/watchface.xml` tem cinco
-  quadros que já vêm com as complicações do app (`primaryProvider`); o app lista o mostrador em
-  `SAFE_WATCH_FACES`, então não pede permissão. A prévia sai de `mostrador/gerar_previa.py`.
+  pacote `app.refrigeracao.campo.mostrador`, mesma chave). Painel de instrumento: arcos de manômetro
+  que enchem com a pressão, gráfico, anéis de SA/SR, barra do vácuo, hora pequena. Os quadros já vêm com
+  as complicações do app (`primaryProvider`); o app lista o mostrador em `SAFE_WATCH_FACES`, então não
+  pede permissão. `res/raw/watchface.xml` e a prévia saem de `mostrador/gerar.py` (não editar o XML à mão).
 - O `relogio.yml` confere o `watchface.xml` com o validador oficial (github.com/google/watchface)
-  e publica `Relogio-Mostrador-0.1.N.apk` na mesma Release `relogio-N` (o nome fica depois do APK do app na ordem alfabética do GitHub: o relógio até a 0.1.20 pega o primeiro .apk).
+  e publica `Relogio-Mostrador-0.1.N.apk` na mesma Release `relogio-N` (o nome fica depois do APK do app
+  na ordem alfabética do GitHub: o relógio até a 0.1.20 pega o primeiro .apk).
 - Instalar: Aparelhos › Relógio › Depuração sem fio › "Instalar o mostrador pelo Wi-Fi", ou pelo PC
   com `adb install Relogio-Mostrador-0.1.N.apk`.
