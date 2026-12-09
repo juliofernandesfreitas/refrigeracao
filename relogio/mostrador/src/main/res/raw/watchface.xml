@@ -146,7 +146,7 @@
         </PartDraw>
 
         <!-- SA -->
-        <ComplicationSlot slotId="5" name="SA" x="110.0" y="326" width="80" height="44" supportedTypes="SHORT_TEXT EMPTY">
+        <ComplicationSlot slotId="5" name="SA" x="110" y="326" width="80" height="44" supportedTypes="SHORT_TEXT EMPTY">
             <DefaultProviderPolicy defaultSystemProvider="EMPTY" defaultSystemProviderType="EMPTY"
                 primaryProvider="app.refrigeracao.campo/app.refrigeracao.campo.relogio.complicacoes.FonteSa" primaryProviderType="SHORT_TEXT" />
             <BoundingBox x="0" y="0" width="80" height="44" />
@@ -154,7 +154,7 @@
         </ComplicationSlot>
 
         <!-- SR -->
-        <ComplicationSlot slotId="6" name="SR" x="185.0" y="326" width="80" height="44" supportedTypes="SHORT_TEXT EMPTY">
+        <ComplicationSlot slotId="6" name="SR" x="185" y="326" width="80" height="44" supportedTypes="SHORT_TEXT EMPTY">
             <DefaultProviderPolicy defaultSystemProvider="EMPTY" defaultSystemProviderType="EMPTY"
                 primaryProvider="app.refrigeracao.campo/app.refrigeracao.campo.relogio.complicacoes.FonteSr" primaryProviderType="SHORT_TEXT" />
             <BoundingBox x="0" y="0" width="80" height="44" />
@@ -162,7 +162,7 @@
         </ComplicationSlot>
 
         <!-- Vacuo -->
-        <ComplicationSlot slotId="7" name="Vacuo" x="260.0" y="326" width="80" height="44" supportedTypes="SHORT_TEXT EMPTY">
+        <ComplicationSlot slotId="7" name="Vacuo" x="260" y="326" width="80" height="44" supportedTypes="SHORT_TEXT EMPTY">
             <DefaultProviderPolicy defaultSystemProvider="EMPTY" defaultSystemProviderType="EMPTY"
                 primaryProvider="app.refrigeracao.campo/app.refrigeracao.campo.relogio.complicacoes.FonteVacuo" primaryProviderType="SHORT_TEXT" />
             <BoundingBox x="0" y="0" width="80" height="44" />

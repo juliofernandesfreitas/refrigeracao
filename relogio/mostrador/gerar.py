@@ -90,7 +90,7 @@ def coluna(sid, nome, cx, provedor, cor, rotulo, unidade, tam=21):
     w = 80
     c = (texto(0, 0, w, 14, fonte(10, cor, rotulo, espaco="0.16"))
          + texto(0, 16, w, 28, fonte(tam, T, molde("[COMPLICATION.TEXT]")), fonte(10, M, f" {unidade}")))
-    return slot(sid, nome, (cx - w / 2, 326, w, 44), "SHORT_TEXT", provedor, c)
+    return slot(sid, nome, (cx - w // 2, 326, w, 44), "SHORT_TEXT", provedor, c)
 
 
 def barra_vacuo(sid):
