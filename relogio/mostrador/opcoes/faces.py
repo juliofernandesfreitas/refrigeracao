@@ -108,7 +108,7 @@ def face_b():
     o=[HEAD, ticks(sides=True)]
     o.append(txt(225, 56, "10:08", 26, T, "g", 500))
     o.append(txt(225, 76, "R410A · AO VIVO", 10, M, "g", 500, ls=2))
-    o.append(f'<circle cx="161" cy="72.5" r="2.6" fill="{V}" filter="url(#glow)"/>')
+    o.append(f'<circle cx="155" cy="72.5" r="2.6" fill="{V}" filter="url(#glow)"/>')
     o.append(gauge_arc(140, 168, 74, 118, 250, B, "LP · BAIXA", "118", scale=["0","","","250"]))
     o.append(gauge_arc(310, 168, 74, 336, 600, R_, "HP · ALTA", "336", scale=["0","","","600"]))
     rows = (("EV", "4,1 °C", B), ("CO", "43,3 °C", R_), ("SA", "5,4 K", A), ("SR", "5,3 K", "#B58CFF"))
@@ -156,5 +156,131 @@ def face_c():
         o.append(txt(cx, 375, f'{v}<tspan font-size="10" fill="{M}"> {u}</tspan>', 20, T, "g", 500))
     o.append(TAIL); return "".join(o)
 
-for nome, f in (("a", face_a), ("b", face_b), ("c", face_c)):
+# ---------------- D: Anel lateral (arcos na borda) ----------------
+def face_d():
+    o=[HEAD]
+    # Baixa na borda esquerda (sobe de baixo para cima), alta na direita.
+    r = 204
+    for a0, a1, col, frac, esc, lado in ((200, 340, B, 118/250, ("0","125","250"), -1), (20, 160, R_, 336/600, ("600","300","0"), 1)):
+        o.append(f'<path d="{arc(r, a0, a1)}" fill="none" stroke="#16242A" stroke-width="10" stroke-linecap="round"/>')
+        if lado < 0: d = arc(r, a0, a0 + (a1-a0)*frac)
+        else: d = arc(r, a1 - (a1-a0)*frac, a1)
+        o.append(f'<path d="{d}" fill="none" stroke="{col}" stroke-width="10" stroke-linecap="round" filter="url(#glow)"/>')
+        for i in range(29):
+            a = a0 + (a1-a0)*i/28; major = i % 7 == 0
+            x0,y0 = pt(r-9,a); x1,y1 = pt(r-(17 if major else 12),a)
+            o.append(f'<line x1="{x0:.1f}" y1="{y0:.1f}" x2="{x1:.1f}" y2="{y1:.1f}" stroke="{T if major else M}" stroke-width="{1.3 if major else .8}" opacity="{.9 if major else .45}"/>')
+        for i, e in enumerate(esc):
+            a = a0 + (a1-a0)*i/2; x,y = pt(r-30,a)
+            o.append(txt(f"{x:.1f}", f"{y+3:.1f}", e, 8.5, M, "m", 500))
+        # ponta luminosa no valor
+        aa = a0 + (a1-a0)*frac if lado < 0 else a1 - (a1-a0)*frac
+        x,y = pt(r, aa); o.append(f'<circle cx="{x:.1f}" cy="{y:.1f}" r="7" fill="#000" stroke="{T}" stroke-width="2.2"/>')
+    o.append(txt(225, 64, "10:08", 20, T, "m", 500))
+    o.append(txt(225, 84, "R410A · AO VIVO", 9.5, M, "g", 500, ls=2))
+    o.append(f'<circle cx="156" cy="80.5" r="2.6" fill="{V}" filter="url(#glow)"/>')
+    for y, col, k, v in ((116, B, "LP · BAIXA  ·  EV 4,1 °C", "118"), (216, R_, "HP · ALTA  ·  CO 43,3 °C", "336")):
+        o.append(txt(225, y, k, 10, col, "g", 600, ls=1.4))
+        o.append(f'<g filter="url(#glow)">{txt(218, y+70, v, 74, col, "g", 500, ls=-2)}</g>')
+        o.append(txt(290, y+70, "psi", 12, M, "g", 500, "start"))
+    o.append(f'<line x1="150" y1="{203}" x2="300" y2="{203}" stroke="{LINE}"/>')
+    o.append(f'<line x1="150" y1="{303}" x2="300" y2="{303}" stroke="{LINE}"/>')
+    for cx, k, v, u, col in ((160, "SA", "5,4", "K", A), (225, "SR", "5,3", "K", "#B58CFF"), (290, "VÁCUO", "1.250", "µ", V)):
+        o.append(txt(cx, 330, k, 9.5, col, "g", 600, ls=1.6))
+        o.append(txt(cx, 354, f'{v}<tspan font-size="9.5" fill="{M}"> {u}</tspan>', 19, T, "g", 500))
+    o.append(f'<rect x="185" y="376" width="80" height="3" rx="1.5" fill="{V}" opacity=".18"/><rect x="185" y="376" width="62" height="3" rx="1.5" fill="{V}" filter="url(#glow)"/>')
+    o.append(TAIL); return "".join(o)
+
+# ---------------- E: Anéis (SA, SR e vácuo em volta) ----------------
+def face_e():
+    o=[HEAD, ticks(sides=False, r1=221)]
+    aneis = ((194, A, 5.4/10, "SA"), (174, "#B58CFF", 5.3/10, "SR"), (154, V, .77, "VÁCUO"))
+    for r, col, frac, k in aneis:
+        o.append(f'<circle cx="225" cy="225" r="{r}" fill="none" stroke="{col}" stroke-width="13" opacity=".14"/>')
+        o.append(f'<path d="{arc(r, 0.01, 360*frac)}" fill="none" stroke="{col}" stroke-width="13" stroke-linecap="round" filter="url(#glow)"/>')
+        x,y = pt(r, 360*frac); o.append(f'<circle cx="{x:.1f}" cy="{y:.1f}" r="3" fill="#000" opacity=".55"/>')
+    o.append(txt(225, 116, "10:08", 18, T, "m", 500))
+    o.append(txt(225, 134, "R410A", 9.5, M, "g", 600, ls=2.4))
+    for cx, col, k, v in ((178, B, "LP", "118"), (272, R_, "HP", "336")):
+        o.append(txt(cx, 176, k + " · psi", 10, col, "g", 600, ls=1.6))
+        o.append(f'<g filter="url(#glow)">{txt(cx, 222, v, 46, col, "g", 500, ls=-1)}</g>')
+    o.append(f'<line x1="225" y1="166" x2="225" y2="226" stroke="{LINE}"/>')
+    o.append(f'<line x1="120" y1="244" x2="330" y2="244" stroke="{LINE}"/>')
+    for i, (r, col, frac, k) in enumerate(aneis):
+        v = ("5,4 K", "5,3 K", "1.250 µ")[i]; y = 270 + i*24
+        o.append(f'<circle cx="160" cy="{y-4}" r="4" fill="{col}" filter="url(#glow)"/>')
+        o.append(txt(172, y, k, 11, col, "g", 600, "start", 1.4))
+        o.append(txt(292, y, v, 15, T, "g", 500, "end"))
+    o.append(TAIL); return "".join(o)
+
+# ---------------- F: Gráfico grande ----------------
+def face_f():
+    o=[HEAD]
+    o.append(txt(225, 46, "10:08", 18, T, "m", 500))
+    o.append(txt(225, 64, "MANIFOLD · R410A", 9.5, M, "g", 500, ls=2))
+    for cx, col, k, v, s in ((150, B, "LP · BAIXA", "118", "EV 4,1 °C"), (300, R_, "HP · ALTA", "336", "CO 43,3 °C")):
+        o.append(txt(cx, 92, k, 10, col, "g", 600, ls=1.6))
+        o.append(f'<g filter="url(#glow)">{txt(cx, 140, v, 50, col, "g", 500, ls=-1.5)}</g>')
+        o.append(txt(cx, 156, s, 9.5, M, "m", 500))
+    o.append(f'<line x1="225" y1="84" x2="225" y2="156" stroke="{LINE}"/>')
+    x, y, w, h = 22, 172, 406, 128
+    for k in range(1,4):
+        yy = y + h*k/4; o.append(f'<line x1="{x}" y1="{yy}" x2="{x+w}" y2="{yy}" stroke="{LINE}" stroke-dasharray="2 4" opacity=".8"/>')
+    for k in range(1,10):
+        xx = x + w*k/10; o.append(f'<line x1="{xx}" y1="{y}" x2="{xx}" y2="{y+h}" stroke="{LINE}" stroke-dasharray="2 4" opacity=".45"/>')
+    o.append(f'<line x1="{x}" y1="{y+h}" x2="{x+w}" y2="{y+h}" stroke="{LINE}"/>')
+    for vals, col, top, bot, gid in ((serie(80,336,7,1), R_, .06, .46, "fr"), (serie(80,118,3,2), B, .54, .94, "fb")):
+        lo, hi = min(vals)-1, max(vals)+1
+        pts = [(x + w*i/(len(vals)-1), y + h*(bot - (v-lo)/(hi-lo)*(bot-top))) for i,v in enumerate(vals)]
+        d = "M" + " L".join(f"{a:.1f} {b:.1f}" for a,b in pts)
+        o.append(f'<path d="{d} L{x+w} {y+h} L{x} {y+h} Z" fill="url(#{gid})" opacity=".8"/>')
+        o.append(f'<path d="{d}" fill="none" stroke="{col}" stroke-width="2.4" stroke-linejoin="round" filter="url(#glow)"/>')
+    o.append(f'<line x1="{x+w*.72}" y1="{y}" x2="{x+w*.72}" y2="{y+h}" stroke="{T}" opacity=".35"/>')
+    o.append(txt(x+w*.72+4, y+10, "−3 min", 8, M, "m", 500, "start"))
+    o.append(txt(225, y+h+14, "ÚLTIMOS 10 MIN", 8, M, "m", 500, ls=1.4))
+    for cx, k, v, u, col in ((150, "SA", "5,4", "K", A), (225, "SR", "5,3", "K", "#B58CFF"), (300, "VÁCUO", "1.250", "µ", V)):
+        o.append(txt(cx, 342, k, 9.5, col, "g", 600, ls=1.6))
+        o.append(txt(cx, 366, f'{v}<tspan font-size="9.5" fill="{M}"> {u}</tspan>', 20, T, "g", 500))
+    o.append(f'<rect x="185" y="388" width="80" height="3" rx="1.5" fill="{V}" opacity=".18"/><rect x="185" y="388" width="62" height="3" rx="1.5" fill="{V}" filter="url(#glow)"/>')
+    o.append(TAIL); return "".join(o)
+
+# ---------------- G: Blocos (cartões com mini gráfico) ----------------
+def spark(x, y, w, h, vals, col):
+    lo, hi = min(vals), max(vals)
+    pts = [(x + w*i/(len(vals)-1), y + h - (v-lo)/(hi-lo or 1)*h) for i,v in enumerate(vals)]
+    d = "M" + " L".join(f"{a:.1f} {b:.1f}" for a,b in pts)
+    return (f'<path d="{d} L{x+w} {y+h} L{x} {y+h} Z" fill="{col}" opacity=".12"/>'
+            f'<path d="{d}" fill="none" stroke="{col}" stroke-width="1.8" stroke-linejoin="round" filter="url(#glow)"/>'
+            f'<circle cx="{pts[-1][0]:.1f}" cy="{pts[-1][1]:.1f}" r="2.6" fill="{col}"/>')
+
+def bloco(x, y, w, h, col):
+    return (f'<rect x="{x}" y="{y}" width="{w}" height="{h}" rx="14" fill="#0B1518" stroke="{col}" stroke-opacity=".28"/>'
+            f'<rect x="{x+14}" y="{y}" width="26" height="2" fill="{col}"/>')
+
+def face_g():
+    o=[HEAD]
+    o.append(txt(225, 54, "10:08", 18, T, "m", 500))
+    o.append(txt(225, 72, "R410A · AO VIVO", 9.5, M, "g", 500, ls=2))
+    o.append(f'<circle cx="156" cy="68.5" r="2.6" fill="{V}" filter="url(#glow)"/>')
+    for x, col, k, v, s, sd, base, amp in ((82, B, "LP · BAIXA", "118", "EV 4,1°", 2, 118, 3), (230, R_, "HP · ALTA", "336", "CO 43,3°", 1, 336, 7)):
+        o.append(bloco(x, 86, 138, 132, col))
+        o.append(txt(x+14, 110, k, 9.5, col, "g", 600, "start", 1.4))
+        o.append(f'<g filter="url(#glow)">{txt(x+12, 160, v, 46, col, "g", 500, "start", -1)}</g>')
+        o.append(txt(x+124, 160, "psi", 10, M, "g", 500, "end"))
+        o.append(txt(x+124, 110, s, 9, M, "m", 500, "end"))
+        o.append(spark(x+14, 174, 110, 30, serie(40, base, amp, sd), col))
+    for x, col, k, v, frac in ((82, A, "SA", "5,4", .54), (230, "#B58CFF", "SR", "5,3", .53)):
+        o.append(bloco(x, 224, 138, 70, col))
+        o.append(txt(x+14, 248, k, 9.5, col, "g", 600, "start", 1.4))
+        o.append(txt(x+124, 276, f'{v}<tspan font-size="10" fill="{M}"> K</tspan>', 26, T, "g", 500, "end"))
+        o.append(f'<rect x="{x+14}" y="260" width="44" height="3" rx="1.5" fill="{col}" opacity=".2"/><rect x="{x+14}" y="260" width="{44*frac:.0f}" height="3" rx="1.5" fill="{col}"/>')
+        o.append(txt(x+14, 280, "0  ·  10", 7.5, M, "m", 500, "start"))
+    o.append(bloco(112, 300, 226, 72, V))
+    o.append(txt(126, 324, "VÁCUO", 9.5, V, "g", 600, "start", 1.4))
+    o.append(txt(324, 324, "META 500 µ", 8, M, "m", 500, "end"))
+    o.append(txt(126, 358, f'1.250<tspan font-size="11" fill="{M}"> µ</tspan>', 26, T, "g", 500, "start"))
+    o.append(f'<rect x="240" y="350" width="84" height="4" rx="2" fill="{V}" opacity=".18"/><rect x="240" y="350" width="65" height="4" rx="2" fill="{V}" filter="url(#glow)"/>')
+    o.append(TAIL); return "".join(o)
+
+for nome, f in (("a", face_a), ("b", face_b), ("c", face_c), ("d", face_d), ("e", face_e), ("f", face_f), ("g", face_g)):
     (Path(__file__).parent / f"face-{nome}.svg").write_text(f(), encoding="utf-8")
