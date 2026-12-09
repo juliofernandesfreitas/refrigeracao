@@ -15,6 +15,16 @@ export interface Novidade {
 
 export const NOVIDADES: readonly Novidade[] = [
   {
+    id: '2026-12-09 03:30',
+    versao: '0.1.107',
+    titulo: 'Debater com IA as falhas sugeridas no Diagnóstico',
+    itens: [
+      'No Contestar de cada falha há o botão Debater com IA: você escreve seu argumento (ex.: "não é falta de gás, a carga foi pesada") e a IA escolhida em Configurações (Claude, ChatGPT ou Gemini) responde com base nas leituras, nas contas, nas hipóteses e no que você já conferiu.',
+      'A IA diz o que medir para decidir e, quando o que você falou bate com uma conferência da lista, mostra o botão "Marcar". Ela só sugere: a lista só muda quando você toca.',
+      'A conversa fica guardada no atendimento em andamento, até limpar as leituras. O "outro motivo" que você escreveu vai junto. Precisa de internet; sem ela, as conferências do Contestar continuam funcionando.',
+    ],
+  },
+  {
     id: '2026-12-09 00:30',
     versao: '0.1.106',
     titulo: 'Datalog completo, gráficos e temperatura da câmara na gravação',
