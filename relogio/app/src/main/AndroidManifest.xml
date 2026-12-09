@@ -71,7 +71,7 @@
           Leituras como complicações: aparecem no editor de qualquer mostrador (Samsung, Facer, o
           nosso "Refrigeração"). Atualizam quando o celular manda número novo; a cada 5 min o
           sistema pergunta de novo (para mostrar traços se o celular parou de mandar).
-          SAFE_WATCH_FACES: o nosso mostrador pode usar sem pedir permissão.
+          SAFE_WATCH_FACES: os nossos mostradores (um pacote para cada) usam sem pedir permissão.
         -->
         <service
             android:name=".complicacoes.FonteBaixa"
@@ -90,7 +90,7 @@
                 android:value="300" />
             <meta-data
                 android:name="android.support.wearable.complications.SAFE_WATCH_FACES"
-                android:value="app.refrigeracao.campo.mostrador" />
+                android:value="app.refrigeracao.campo.mostrador,app.refrigeracao.campo.mostrador.manometros,app.refrigeracao.campo.mostrador.cronografo,app.refrigeracao.campo.mostrador.gelo,app.refrigeracao.campo.mostrador.aco,app.refrigeracao.campo.mostrador.corrida" />
         </service>
         <service
             android:name=".complicacoes.FonteAlta"
@@ -109,7 +109,7 @@
                 android:value="300" />
             <meta-data
                 android:name="android.support.wearable.complications.SAFE_WATCH_FACES"
-                android:value="app.refrigeracao.campo.mostrador" />
+                android:value="app.refrigeracao.campo.mostrador,app.refrigeracao.campo.mostrador.manometros,app.refrigeracao.campo.mostrador.cronografo,app.refrigeracao.campo.mostrador.gelo,app.refrigeracao.campo.mostrador.aco,app.refrigeracao.campo.mostrador.corrida" />
         </service>
         <service
             android:name=".complicacoes.FonteSa"
@@ -128,7 +128,7 @@
                 android:value="300" />
             <meta-data
                 android:name="android.support.wearable.complications.SAFE_WATCH_FACES"
-                android:value="app.refrigeracao.campo.mostrador" />
+                android:value="app.refrigeracao.campo.mostrador,app.refrigeracao.campo.mostrador.manometros,app.refrigeracao.campo.mostrador.cronografo,app.refrigeracao.campo.mostrador.gelo,app.refrigeracao.campo.mostrador.aco,app.refrigeracao.campo.mostrador.corrida" />
         </service>
         <service
             android:name=".complicacoes.FonteSr"
@@ -147,7 +147,45 @@
                 android:value="300" />
             <meta-data
                 android:name="android.support.wearable.complications.SAFE_WATCH_FACES"
-                android:value="app.refrigeracao.campo.mostrador" />
+                android:value="app.refrigeracao.campo.mostrador,app.refrigeracao.campo.mostrador.manometros,app.refrigeracao.campo.mostrador.cronografo,app.refrigeracao.campo.mostrador.gelo,app.refrigeracao.campo.mostrador.aco,app.refrigeracao.campo.mostrador.corrida" />
+        </service>
+        <service
+            android:name=".complicacoes.FonteEv"
+            android:exported="true"
+            android:icon="@drawable/ic_frente"
+            android:label="@string/comp_ev"
+            android:permission="com.google.android.wearable.permission.BIND_COMPLICATION_PROVIDER">
+            <intent-filter>
+                <action android:name="android.support.wearable.complications.ACTION_COMPLICATION_UPDATE_REQUEST" />
+            </intent-filter>
+            <meta-data
+                android:name="android.support.wearable.complications.SUPPORTED_TYPES"
+                android:value="SHORT_TEXT,LONG_TEXT,RANGED_VALUE" />
+            <meta-data
+                android:name="android.support.wearable.complications.UPDATE_PERIOD_SECONDS"
+                android:value="300" />
+            <meta-data
+                android:name="android.support.wearable.complications.SAFE_WATCH_FACES"
+                android:value="app.refrigeracao.campo.mostrador,app.refrigeracao.campo.mostrador.manometros,app.refrigeracao.campo.mostrador.cronografo,app.refrigeracao.campo.mostrador.gelo,app.refrigeracao.campo.mostrador.aco,app.refrigeracao.campo.mostrador.corrida" />
+        </service>
+        <service
+            android:name=".complicacoes.FonteCo"
+            android:exported="true"
+            android:icon="@drawable/ic_frente"
+            android:label="@string/comp_co"
+            android:permission="com.google.android.wearable.permission.BIND_COMPLICATION_PROVIDER">
+            <intent-filter>
+                <action android:name="android.support.wearable.complications.ACTION_COMPLICATION_UPDATE_REQUEST" />
+            </intent-filter>
+            <meta-data
+                android:name="android.support.wearable.complications.SUPPORTED_TYPES"
+                android:value="SHORT_TEXT,LONG_TEXT,RANGED_VALUE" />
+            <meta-data
+                android:name="android.support.wearable.complications.UPDATE_PERIOD_SECONDS"
+                android:value="300" />
+            <meta-data
+                android:name="android.support.wearable.complications.SAFE_WATCH_FACES"
+                android:value="app.refrigeracao.campo.mostrador,app.refrigeracao.campo.mostrador.manometros,app.refrigeracao.campo.mostrador.cronografo,app.refrigeracao.campo.mostrador.gelo,app.refrigeracao.campo.mostrador.aco,app.refrigeracao.campo.mostrador.corrida" />
         </service>
         <service
             android:name=".complicacoes.FonteVacuo"
@@ -166,7 +204,7 @@
                 android:value="300" />
             <meta-data
                 android:name="android.support.wearable.complications.SAFE_WATCH_FACES"
-                android:value="app.refrigeracao.campo.mostrador" />
+                android:value="app.refrigeracao.campo.mostrador,app.refrigeracao.campo.mostrador.manometros,app.refrigeracao.campo.mostrador.cronografo,app.refrigeracao.campo.mostrador.gelo,app.refrigeracao.campo.mostrador.aco,app.refrigeracao.campo.mostrador.corrida" />
         </service>
         <service
             android:name=".complicacoes.FonteFluido"
@@ -185,7 +223,7 @@
                 android:value="300" />
             <meta-data
                 android:name="android.support.wearable.complications.SAFE_WATCH_FACES"
-                android:value="app.refrigeracao.campo.mostrador" />
+                android:value="app.refrigeracao.campo.mostrador,app.refrigeracao.campo.mostrador.manometros,app.refrigeracao.campo.mostrador.cronografo,app.refrigeracao.campo.mostrador.gelo,app.refrigeracao.campo.mostrador.aco,app.refrigeracao.campo.mostrador.corrida" />
         </service>
         <service
             android:name=".complicacoes.FonteGrafico"
@@ -204,7 +242,7 @@
                 android:value="300" />
             <meta-data
                 android:name="android.support.wearable.complications.SAFE_WATCH_FACES"
-                android:value="app.refrigeracao.campo.mostrador" />
+                android:value="app.refrigeracao.campo.mostrador,app.refrigeracao.campo.mostrador.manometros,app.refrigeracao.campo.mostrador.cronografo,app.refrigeracao.campo.mostrador.gelo,app.refrigeracao.campo.mostrador.aco,app.refrigeracao.campo.mostrador.corrida" />
         </service>
     </application>
 </manifest>

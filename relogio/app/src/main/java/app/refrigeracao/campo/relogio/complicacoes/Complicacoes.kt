@@ -20,6 +20,8 @@ object Complicacoes {
         Medida.ALTA to FonteAlta::class.java,
         Medida.SA to FonteSa::class.java,
         Medida.SR to FonteSr::class.java,
+        Medida.EV to FonteEv::class.java,
+        Medida.CO to FonteCo::class.java,
         Medida.VACUO to FonteVacuo::class.java,
         Medida.FLUIDO to FonteFluido::class.java,
     )

@@ -174,5 +174,5 @@ def watchface():
 
 
 if __name__ == "__main__":
-    (AQUI / "src/main/res/raw/watchface.xml").write_text(watchface(), encoding="utf-8")
+    (AQUI / "src/hud/res/raw/watchface.xml").write_text(watchface(), encoding="utf-8")
     print("watchface.xml gerado; a prévia sai de: node relogio/mostrador/opcoes/previa.cjs")

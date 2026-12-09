@@ -17,7 +17,7 @@ const css = `@font-face{font-family:SG;src:${f64('space_grotesk_medium.ttf')};fo
   const p1 = await b.newPage({ viewport: { width: 450, height: 450 }, deviceScaleFactor: 1 });
   await p1.setContent(`<html><head><style>${css} body{margin:0;background:#000}</style></head><body>${svgs[0]}</body></html>`);
   await p1.evaluate(() => document.fonts.ready); await p1.waitForTimeout(300);
-  await p1.screenshot({ path: path.resolve(aqui, '../src/main/res/drawable-nodpi/preview.png') });
+  await p1.screenshot({ path: path.resolve(aqui, '../src/hud/res/drawable-nodpi/preview.png') });
   // Folha das opções (para mostrar ao Júlio).
   const saida = process.argv[2];
   if (saida) {

@@ -1,0 +1,79 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!--
+  Mostrador "Manômetros" (Watch Face Format 2). GERADO por relogio/mostrador/colecao.py: mude lá.
+  Dois manômetros (baixa e alta) com arco e escala, EV, CO, SA e SR em linhas e o vácuo embaixo; hora digital no alto.
+  O fundo (aro, números, rótulos) é a imagem fundo.png; aqui ficam só as camadas que mexem.
+  No modo sempre ligado some o fundo e o ponteiro dos segundos; ficam as horas e as leituras.
+-->
+<WatchFace width="450" height="450">
+    <Metadata key="CLOCK_TYPE" value="DIGITAL" />
+    <Metadata key="PREVIEW_TIME" value="10:10:31" />
+    <Scene backgroundColor="#FF000000">
+        <PartImage x="0" y="0" width="450" height="450"><Variant mode="AMBIENT" target="alpha" value="0" /><Image resource="fundo" /></PartImage>
+<DigitalClock x="165" y="34" width="120" height="30"><TimeText format="hh:mm" hourFormat="SYNC_TO_DEVICE" align="CENTER" x="0" y="0" width="120" height="30"><Font family="space_grotesk_medium" size="26" color="#ECF3F5" /></TimeText></DigitalClock>
+
+        <!-- Fluido -->
+        <ComplicationSlot slotId="1" name="Fluido" x="163" y="68" width="140" height="14" supportedTypes="SHORT_TEXT EMPTY">
+            <DefaultProviderPolicy defaultSystemProvider="EMPTY" defaultSystemProviderType="EMPTY"
+                primaryProvider="app.refrigeracao.campo/app.refrigeracao.campo.relogio.complicacoes.FonteFluido" primaryProviderType="SHORT_TEXT" />
+            <BoundingBox x="0" y="0" width="140" height="14" />
+            <Complication type="SHORT_TEXT"><PartText x="0" y="0" width="140" height="14"><Text align="START" maxLines="1"><Font family="space_grotesk_medium" size="10" color="#88989E" letterSpacing="0.2"><Template>%s · AO VIVO<Parameter expression="[COMPLICATION.TEXT]" /></Template></Font></Text></PartText></Complication><Complication type="EMPTY"><PartText x="0" y="0" width="140" height="14"><Text align="CENTER" maxLines="1"><Font family="space_grotesk_medium" size="12" color="#88989E">--</Font></Text></PartText></Complication>
+        </ComplicationSlot>
+
+        <!-- Baixa -->
+        <ComplicationSlot slotId="2" name="Baixa" x="60" y="88" width="160" height="160" supportedTypes="RANGED_VALUE EMPTY">
+            <DefaultProviderPolicy defaultSystemProvider="EMPTY" defaultSystemProviderType="EMPTY"
+                primaryProvider="app.refrigeracao.campo/app.refrigeracao.campo.relogio.complicacoes.FonteBaixa" primaryProviderType="RANGED_VALUE" />
+            <BoundingBox x="0" y="0" width="160" height="160" />
+            <Complication type="RANGED_VALUE"><PartDraw x="0" y="0" width="160" height="160"><Variant mode="AMBIENT" target="alpha" value="0" /><Arc centerX="80" centerY="80" width="148" height="148" startAngle="-135" endAngle="-135"><Transform target="endAngle" value="-135 + 270 * (([COMPLICATION.RANGED_VALUE_VALUE] - [COMPLICATION.RANGED_VALUE_MIN]) / ([COMPLICATION.RANGED_VALUE_MAX] - [COMPLICATION.RANGED_VALUE_MIN]))" /><Stroke color="#00D0FC" thickness="7" cap="ROUND" /></Arc></PartDraw><PartText x="20" y="64" width="120" height="40"><Text align="CENTER" maxLines="1"><Font family="space_grotesk_medium" size="34" color="#ECF3F5"><Template>%s<Parameter expression="[COMPLICATION.TEXT]" /></Template></Font></Text></PartText></Complication><Complication type="EMPTY"><PartText x="0" y="0" width="160" height="160"><Text align="CENTER" maxLines="1"><Font family="space_grotesk_medium" size="12" color="#88989E">--</Font></Text></PartText></Complication>
+        </ComplicationSlot>
+
+        <!-- Alta -->
+        <ComplicationSlot slotId="3" name="Alta" x="230" y="88" width="160" height="160" supportedTypes="RANGED_VALUE EMPTY">
+            <DefaultProviderPolicy defaultSystemProvider="EMPTY" defaultSystemProviderType="EMPTY"
+                primaryProvider="app.refrigeracao.campo/app.refrigeracao.campo.relogio.complicacoes.FonteAlta" primaryProviderType="RANGED_VALUE" />
+            <BoundingBox x="0" y="0" width="160" height="160" />
+            <Complication type="RANGED_VALUE"><PartDraw x="0" y="0" width="160" height="160"><Variant mode="AMBIENT" target="alpha" value="0" /><Arc centerX="80" centerY="80" width="148" height="148" startAngle="-135" endAngle="-135"><Transform target="endAngle" value="-135 + 270 * (([COMPLICATION.RANGED_VALUE_VALUE] - [COMPLICATION.RANGED_VALUE_MIN]) / ([COMPLICATION.RANGED_VALUE_MAX] - [COMPLICATION.RANGED_VALUE_MIN]))" /><Stroke color="#FF7062" thickness="7" cap="ROUND" /></Arc></PartDraw><PartText x="20" y="64" width="120" height="40"><Text align="CENTER" maxLines="1"><Font family="space_grotesk_medium" size="34" color="#ECF3F5"><Template>%s<Parameter expression="[COMPLICATION.TEXT]" /></Template></Font></Text></PartText></Complication><Complication type="EMPTY"><PartText x="0" y="0" width="160" height="160"><Text align="CENTER" maxLines="1"><Font family="space_grotesk_medium" size="12" color="#88989E">--</Font></Text></PartText></Complication>
+        </ComplicationSlot>
+
+        <!-- EV -->
+        <ComplicationSlot slotId="4" name="EV" x="142" y="272" width="70" height="22" supportedTypes="SHORT_TEXT EMPTY">
+            <DefaultProviderPolicy defaultSystemProvider="EMPTY" defaultSystemProviderType="EMPTY"
+                primaryProvider="app.refrigeracao.campo/app.refrigeracao.campo.relogio.complicacoes.FonteEv" primaryProviderType="SHORT_TEXT" />
+            <BoundingBox x="0" y="0" width="70" height="22" />
+            <Complication type="SHORT_TEXT"><PartText x="0" y="0" width="70" height="22"><Text align="END" maxLines="1"><Font family="space_grotesk_medium" size="17" color="#ECF3F5"><Template>%s °C<Parameter expression="[COMPLICATION.TEXT]" /></Template></Font></Text></PartText></Complication><Complication type="EMPTY"><PartText x="0" y="0" width="70" height="22"><Text align="CENTER" maxLines="1"><Font family="space_grotesk_medium" size="12" color="#88989E">--</Font></Text></PartText></Complication>
+        </ComplicationSlot>
+
+        <!-- CO -->
+        <ComplicationSlot slotId="5" name="CO" x="268" y="272" width="70" height="22" supportedTypes="SHORT_TEXT EMPTY">
+            <DefaultProviderPolicy defaultSystemProvider="EMPTY" defaultSystemProviderType="EMPTY"
+                primaryProvider="app.refrigeracao.campo/app.refrigeracao.campo.relogio.complicacoes.FonteCo" primaryProviderType="SHORT_TEXT" />
+            <BoundingBox x="0" y="0" width="70" height="22" />
+            <Complication type="SHORT_TEXT"><PartText x="0" y="0" width="70" height="22"><Text align="END" maxLines="1"><Font family="space_grotesk_medium" size="17" color="#ECF3F5"><Template>%s °C<Parameter expression="[COMPLICATION.TEXT]" /></Template></Font></Text></PartText></Complication><Complication type="EMPTY"><PartText x="0" y="0" width="70" height="22"><Text align="CENTER" maxLines="1"><Font family="space_grotesk_medium" size="12" color="#88989E">--</Font></Text></PartText></Complication>
+        </ComplicationSlot>
+
+        <!-- SA -->
+        <ComplicationSlot slotId="6" name="SA" x="142" y="306" width="70" height="22" supportedTypes="SHORT_TEXT EMPTY">
+            <DefaultProviderPolicy defaultSystemProvider="EMPTY" defaultSystemProviderType="EMPTY"
+                primaryProvider="app.refrigeracao.campo/app.refrigeracao.campo.relogio.complicacoes.FonteSa" primaryProviderType="SHORT_TEXT" />
+            <BoundingBox x="0" y="0" width="70" height="22" />
+            <Complication type="SHORT_TEXT"><PartText x="0" y="0" width="70" height="22"><Text align="END" maxLines="1"><Font family="space_grotesk_medium" size="17" color="#ECF3F5"><Template>%s K<Parameter expression="[COMPLICATION.TEXT]" /></Template></Font></Text></PartText></Complication><Complication type="EMPTY"><PartText x="0" y="0" width="70" height="22"><Text align="CENTER" maxLines="1"><Font family="space_grotesk_medium" size="12" color="#88989E">--</Font></Text></PartText></Complication>
+        </ComplicationSlot>
+
+        <!-- SR -->
+        <ComplicationSlot slotId="7" name="SR" x="268" y="306" width="70" height="22" supportedTypes="SHORT_TEXT EMPTY">
+            <DefaultProviderPolicy defaultSystemProvider="EMPTY" defaultSystemProviderType="EMPTY"
+                primaryProvider="app.refrigeracao.campo/app.refrigeracao.campo.relogio.complicacoes.FonteSr" primaryProviderType="SHORT_TEXT" />
+            <BoundingBox x="0" y="0" width="70" height="22" />
+            <Complication type="SHORT_TEXT"><PartText x="0" y="0" width="70" height="22"><Text align="END" maxLines="1"><Font family="space_grotesk_medium" size="17" color="#ECF3F5"><Template>%s K<Parameter expression="[COMPLICATION.TEXT]" /></Template></Font></Text></PartText></Complication><Complication type="EMPTY"><PartText x="0" y="0" width="70" height="22"><Text align="CENTER" maxLines="1"><Font family="space_grotesk_medium" size="12" color="#88989E">--</Font></Text></PartText></Complication>
+        </ComplicationSlot>
+
+        <!-- Vacuo -->
+        <ComplicationSlot slotId="8" name="Vacuo" x="165" y="352" width="120" height="44" supportedTypes="RANGED_VALUE EMPTY">
+            <DefaultProviderPolicy defaultSystemProvider="EMPTY" defaultSystemProviderType="EMPTY"
+                primaryProvider="app.refrigeracao.campo/app.refrigeracao.campo.relogio.complicacoes.FonteVacuo" primaryProviderType="RANGED_VALUE" />
+            <BoundingBox x="0" y="0" width="120" height="44" />
+            <Complication type="RANGED_VALUE"><PartText x="0" y="0" width="120" height="30"><Text align="CENTER" maxLines="1"><Font family="space_grotesk_medium" size="24" color="#46DA89"><Template>%s<Parameter expression="[COMPLICATION.TEXT]" /></Template></Font><Font family="space_grotesk_medium" size="11" color="#88989E"> µ</Font></Text></PartText><PartDraw x="0" y="0" width="120" height="44"><Variant mode="AMBIENT" target="alpha" value="0" /><RoundRectangle x="10" y="38" width="3" height="3" cornerRadiusX="1.5" cornerRadiusY="1.5"><Transform target="width" value="3 + 97 * (([COMPLICATION.RANGED_VALUE_VALUE] - [COMPLICATION.RANGED_VALUE_MIN]) / ([COMPLICATION.RANGED_VALUE_MAX] - [COMPLICATION.RANGED_VALUE_MIN]))" /><Fill color="#46DA89" /></RoundRectangle></PartDraw></Complication><Complication type="EMPTY"><PartText x="0" y="0" width="120" height="44"><Text align="CENTER" maxLines="1"><Font family="space_grotesk_medium" size="12" color="#88989E">--</Font></Text></PartText></Complication>
+        </ComplicationSlot>
+    </Scene>
+</WatchFace>

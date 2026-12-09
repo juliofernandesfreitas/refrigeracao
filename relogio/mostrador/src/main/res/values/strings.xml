@@ -1,6 +1,5 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
-    <string name="nome">Refrigeração</string>
     <string name="slot_baixa">Pressão de baixa</string>
     <string name="slot_alta">Pressão de alta</string>
     <string name="slot_sa">Superaquecimento</string>

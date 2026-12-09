@@ -75,6 +75,8 @@ class FonteBaixa : FonteLeitura(Medida.BAIXA)
 class FonteAlta : FonteLeitura(Medida.ALTA)
 class FonteSa : FonteLeitura(Medida.SA)
 class FonteSr : FonteLeitura(Medida.SR)
+class FonteEv : FonteLeitura(Medida.EV)
+class FonteCo : FonteLeitura(Medida.CO)
 class FonteVacuo : FonteLeitura(Medida.VACUO)
 class FonteFluido : FonteLeitura(Medida.FLUIDO)
 

@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import { pacoteRelogio, temInstrumento } from '../src/relogio/pacote';
-import { escolherVersao } from '../src/relogio/versoes';
+import { escolherVersao, lerMostrador } from '../src/relogio/versoes';
 import type { SituacaoAoVivo } from '../src/bluetooth/manifoldAoVivo';
 import type { SituacaoVacuometro } from '../src/bluetooth/vacuometroAoVivo';
 
@@ -73,9 +73,24 @@ describe('versão nova do relógio no GitHub', () => {
     const r = { tag_name: 'relogio-30', prerelease: false, assets: [
       { name: 'Relogio-Mostrador-0.1.30.apk', browser_download_url: 'https://x/m.apk' },
       { name: 'Refrigeracao-Relogio-0.1.30.apk', browser_download_url: 'https://x/r.apk' }] };
-    expect(escolherVersao([r], false)).toEqual({ codigo: 30, nome: '0.1.30', url: 'https://x/r.apk', teste: false, mostrador: 'https://x/m.apk' });
+    expect(escolherVersao([r], false)).toEqual({ codigo: 30, nome: '0.1.30', url: 'https://x/r.apk', teste: false,
+      mostradores: [{ chave: '', nome: 'Refrigeração', url: 'https://x/m.apk' }] });
     // Só o mostrador, sem o app: não serve como versão do app.
     expect(escolherVersao([{ ...r, assets: [r.assets[0]] }], false)).toBeNull();
+  });
+
+  it('lista um botão por mostrador, na ordem dos desenhos', () => {
+    const r = { tag_name: 'relogio-31', prerelease: false, assets: [
+      { name: 'Refrigeracao-Relogio-0.1.31.apk', browser_download_url: 'https://x/r.apk' },
+      { name: 'Relogio-Mostrador-aco-0.1.31.apk', browser_download_url: 'https://x/aco.apk' },
+      { name: 'Relogio-Mostrador-hud-0.1.31.apk', browser_download_url: 'https://x/hud.apk' },
+      { name: 'Relogio-Mostrador-gelo-0.1.31.apk', browser_download_url: 'https://x/gelo.apk' },
+      { name: 'Relogio-Mostrador-novo-0.1.31.apk', browser_download_url: 'https://x/novo.apk' }] };
+    const v = escolherVersao([r], false)!;
+    expect(v.url).toBe('https://x/r.apk');
+    expect(v.mostradores!.map((m) => m.nome)).toEqual(['Gelo e ouro', 'Aço', 'HUD Manifold', 'novo']);
+    expect(lerMostrador('Relogio-Mostrador-cronografo-0.1.31.apk', 'u')).toEqual({ chave: 'cronografo', nome: 'Cronógrafo', url: 'u' });
+    expect(lerMostrador('captura.png', 'u')).toBeNull();
   });
 
   it('sem APK ou resposta estranha: nada', () => {

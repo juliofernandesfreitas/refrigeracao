@@ -190,7 +190,7 @@ function DepuracaoSemFio({ nova, ocupado, andamento, aoComecar, aoErro }: {
     }
   };
 
-  /** Instala o app do relógio ou, com `url`, outro APK da mesma versão (o mostrador). */
+  /** Instala o app do relógio ou, com `url`, outro APK da mesma versão (um mostrador). */
   const instalar = async (url = nova?.url) => {
     const p = await ponteRelogio();
     if (!p || !url) return;
@@ -234,13 +234,15 @@ function DepuracaoSemFio({ nova, ocupado, andamento, aoComecar, aoErro }: {
           <button type="button" class="botao botao-principal" disabled={!nova || ocupado} onClick={() => void instalar()}>
             <Icone nome="atualizar" />{nova ? `Instalar ${nova.nome} pelo Wi-Fi` : 'Nenhuma versão publicada'}
           </button>
-          {nova?.mostrador && (
+          {!!nova?.mostradores?.length && (
             <>
-              <h3 class="relogio-subtitulo">Mostrador "Refrigeração"</h3>
-              <p class="nota">Mostrador com baixa, alta, SA, SR e vácuo grandes e a hora pequena. Instale o app do relógio antes. Depois, no relógio, toque e segure o mostrador, passe até o fim, toque em Adicionar e escolha Refrigeração.</p>
-              <button type="button" class="botao botao-pilula" disabled={ocupado} onClick={() => void instalar(nova.mostrador)}>
-                <Icone nome="atualizar" />Instalar o mostrador pelo Wi-Fi
-              </button>
+              <h3 class="relogio-subtitulo">Mostradores</h3>
+              <p class="nota">Cada mostrador mostra as leituras do app (baixa, alta, SA, SR...). Instale o app do relógio antes. Depois, no relógio, toque e segure o mostrador, passe até o fim, toque em Adicionar e escolha o que tiver "Refrigeração" no nome.</p>
+              {nova.mostradores.map((m) => (
+                <button key={m.chave} type="button" class="botao botao-pilula" disabled={ocupado} onClick={() => void instalar(m.url)}>
+                  <Icone nome="atualizar" />Instalar {m.nome} pelo Wi-Fi
+                </button>
+              ))}
             </>
           )}
           <label class="campo-livre">

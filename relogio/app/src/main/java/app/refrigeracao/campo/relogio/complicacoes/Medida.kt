@@ -15,6 +15,10 @@ enum class Medida(val titulo: String, val nome: String, val unidade: String, val
     ALTA("ALTA", "Pressão de alta", "psi", 0f, 600f),
     SA("SA", "Superaquecimento", "K", 0f, 20f),
     SR("SR", "Subresfriamento", "K", 0f, 20f),
+    /** Saturação do lado de baixa (temperatura de evaporação). */
+    EV("EV", "Temperatura de evaporação", "°C", -40f, 40f),
+    /** Saturação do lado de alta (temperatura de condensação). */
+    CO("CO", "Temperatura de condensação", "°C", 0f, 80f),
     /** Escala do vácuo: 0 a 100 % do caminho até a meta, em escala logarítmica (25.000 → 500 µ). */
     VACUO("MÍCRON", "Vácuo", "µ", 0f, 100f),
     FLUIDO("FLUIDO", "Fluido do manifold", "", null, null);
@@ -29,6 +33,8 @@ enum class Medida(val titulo: String, val nome: String, val unidade: String, val
             ALTA -> Formato.pressao(m?.pAlta)
             SA -> Formato.temperatura(m?.superaquecimento)
             SR -> Formato.temperatura(m?.subresfriamento)
+            EV -> Formato.temperatura(m?.satBaixa)
+            CO -> Formato.temperatura(m?.satAlta)
             VACUO -> Formato.micron(v?.micron)
             FLUIDO -> m?.fluido ?: SEM_DADO
         }
@@ -45,6 +51,8 @@ enum class Medida(val titulo: String, val nome: String, val unidade: String, val
             ALTA -> m?.pAlta
             SA -> m?.superaquecimento
             SR -> m?.subresfriamento
+            EV -> m?.satBaixa
+            CO -> m?.satAlta
             VACUO -> l.vacuometro?.takeIf { it.conectado }?.micron?.let { progressoVacuo(it) }
             FLUIDO -> null
         }
