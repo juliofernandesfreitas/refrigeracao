@@ -1,0 +1,610 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://bcct.invalid/esquemas/cpt.schema.json",
+  "title": "BCCT · CPT · conceito",
+  "description": "Definição, fenômeno ou princípio com o perfil de profundidade (BCCT-12 §4.1 e §5.2; BCCT-06 §11). Mínimos de E2 e E3 pelas regras 2 e 3 do BCCT-06 §11.",
+  "type": "object",
+  "$ref": "comum.schema.json#/$defs/cabecalhoConhecimento",
+  "required": [
+    "no_principal"
+  ],
+  "properties": {
+    "id": {
+      "$ref": "comum.schema.json#/$defs/idCPT"
+    },
+    "tipo": {
+      "const": "conceito"
+    },
+    "perfil": {
+      "$ref": "#/$defs/perfil"
+    }
+  },
+  "allOf": [
+    { "$ref": "comum.schema.json#/$defs/camposConhecimento" },
+    {
+      "$comment": "E2 (registrado): definição, natureza, nó TX e ao menos uma fonte com local conferido.",
+      "if": {
+        "$ref": "comum.schema.json#/$defs/emE2ouE3"
+      },
+      "then": {
+        "required": [
+          "perfil",
+          "fontes"
+        ],
+        "properties": {
+          "perfil": {
+            "required": [
+              "definicao_e_fundamentos"
+            ],
+            "properties": {
+              "definicao_e_fundamentos": {
+                "required": [
+                  "definicao"
+                ],
+                "properties": {
+                  "definicao": {
+                    "$ref": "comum.schema.json#/$defs/textoReal"
+                  }
+                }
+              }
+            }
+          },
+          "fontes": {
+            "contains": {
+              "type": "object",
+              "required": [
+                "local"
+              ],
+              "properties": {
+                "local": {
+                  "not": {
+                    "$ref": "comum.schema.json#/$defs/aConfirmar"
+                  }
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    {
+      "$comment": "E3 (formalizado): equações ou regra, condições de validade, limitações e um caso de validação proposto.",
+      "if": {
+        "$ref": "comum.schema.json#/$defs/emE3"
+      },
+      "then": {
+        "required": [
+          "perfil"
+        ],
+        "properties": {
+          "perfil": {
+            "required": [
+              "validade",
+              "evidencia"
+            ],
+            "properties": {
+              "validade": {
+                "required": [
+                  "condicoes_de_validade",
+                  "limitacoes"
+                ],
+                "properties": {
+                  "condicoes_de_validade": {
+                    "$ref": "comum.schema.json#/$defs/textoReal"
+                  },
+                  "limitacoes": {
+                    "$ref": "comum.schema.json#/$defs/textoReal"
+                  }
+                }
+              },
+              "evidencia": {
+                "required": [
+                  "casos_de_validacao"
+                ],
+                "properties": {
+                  "casos_de_validacao": {
+                    "type": "array",
+                    "minItems": 1
+                  }
+                }
+              }
+            },
+            "anyOf": [
+              {
+                "required": [
+                  "formalizacao"
+                ],
+                "properties": {
+                  "formalizacao": {
+                    "required": [
+                      "equacoes_fundamentais"
+                    ],
+                    "properties": {
+                      "equacoes_fundamentais": {
+                        "type": "array",
+                        "minItems": 1
+                      }
+                    }
+                  }
+                }
+              },
+              {
+                "required": [
+                  "aplicacao"
+                ],
+                "properties": {
+                  "aplicacao": {
+                    "required": [
+                      "implicacoes_diagnosticas"
+                    ],
+                    "properties": {
+                      "implicacoes_diagnosticas": {
+                        "type": "array",
+                        "minItems": 1
+                      }
+                    }
+                  }
+                }
+              }
+            ]
+          }
+        }
+      }
+    }
+  ],
+  "unevaluatedProperties": false,
+  "$defs": {
+    "naoSeAplica": {
+      "description": "Aspecto que não se aplica a este conceito, com o motivo em uma linha (BCCT-06 §11, regra 1).",
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "nao_se_aplica"
+      ],
+      "properties": {
+        "nao_se_aplica": {
+          "$ref": "comum.schema.json#/$defs/texto"
+        }
+      }
+    },
+    "aspectoTexto": {
+      "description": "Texto (Markdown), “a pesquisar”, ou {nao_se_aplica: motivo}.",
+      "anyOf": [
+        {
+          "$ref": "comum.schema.json#/$defs/texto"
+        },
+        {
+          "$ref": "#/$defs/naoSeAplica"
+        }
+      ]
+    },
+    "listaEQ": {
+      "anyOf": [
+        {
+          "type": "array",
+          "minItems": 1,
+          "items": {
+            "anyOf": [
+              {
+                "$ref": "comum.schema.json#/$defs/idEQ"
+              },
+              {
+                "type": "object",
+                "additionalProperties": false,
+                "required": [
+                  "id"
+                ],
+                "properties": {
+                  "id": {
+                    "$ref": "comum.schema.json#/$defs/idEQ"
+                  },
+                  "nota": {
+                    "$ref": "comum.schema.json#/$defs/texto"
+                  }
+                }
+              }
+            ]
+          }
+        },
+        {
+          "const": "a pesquisar"
+        },
+        {
+          "$ref": "#/$defs/naoSeAplica"
+        }
+      ]
+    },
+    "listaGRZCST": {
+      "anyOf": [
+        {
+          "type": "array",
+          "minItems": 1,
+          "items": {
+            "anyOf": [
+              {
+                "anyOf": [
+                  {
+                    "$ref": "comum.schema.json#/$defs/idGRZ"
+                  },
+                  {
+                    "$ref": "comum.schema.json#/$defs/idCST"
+                  }
+                ]
+              },
+              {
+                "type": "object",
+                "additionalProperties": false,
+                "required": [
+                  "id"
+                ],
+                "properties": {
+                  "id": {
+                    "anyOf": [
+                      {
+                        "$ref": "comum.schema.json#/$defs/idGRZ"
+                      },
+                      {
+                        "$ref": "comum.schema.json#/$defs/idCST"
+                      }
+                    ]
+                  },
+                  "nota": {
+                    "$ref": "comum.schema.json#/$defs/texto"
+                  }
+                }
+              }
+            ]
+          }
+        },
+        {
+          "const": "a pesquisar"
+        },
+        {
+          "$ref": "#/$defs/naoSeAplica"
+        }
+      ]
+    },
+    "listaMOD": {
+      "anyOf": [
+        {
+          "type": "array",
+          "minItems": 1,
+          "items": {
+            "anyOf": [
+              {
+                "$ref": "comum.schema.json#/$defs/idMOD"
+              },
+              {
+                "type": "object",
+                "additionalProperties": false,
+                "required": [
+                  "id"
+                ],
+                "properties": {
+                  "id": {
+                    "$ref": "comum.schema.json#/$defs/idMOD"
+                  },
+                  "nota": {
+                    "$ref": "comum.schema.json#/$defs/texto"
+                  }
+                }
+              }
+            ]
+          }
+        },
+        {
+          "const": "a pesquisar"
+        },
+        {
+          "$ref": "#/$defs/naoSeAplica"
+        }
+      ]
+    },
+    "listaTX": {
+      "anyOf": [
+        {
+          "type": "array",
+          "minItems": 1,
+          "items": {
+            "anyOf": [
+              {
+                "$ref": "comum.schema.json#/$defs/idTX"
+              },
+              {
+                "type": "object",
+                "additionalProperties": false,
+                "required": [
+                  "id"
+                ],
+                "properties": {
+                  "id": {
+                    "$ref": "comum.schema.json#/$defs/idTX"
+                  },
+                  "nota": {
+                    "$ref": "comum.schema.json#/$defs/texto"
+                  }
+                }
+              }
+            ]
+          }
+        },
+        {
+          "const": "a pesquisar"
+        },
+        {
+          "$ref": "#/$defs/naoSeAplica"
+        }
+      ]
+    },
+    "listaCV": {
+      "anyOf": [
+        {
+          "type": "array",
+          "minItems": 1,
+          "items": {
+            "anyOf": [
+              {
+                "$ref": "comum.schema.json#/$defs/idCV"
+              },
+              {
+                "type": "object",
+                "additionalProperties": false,
+                "required": [
+                  "id"
+                ],
+                "properties": {
+                  "id": {
+                    "$ref": "comum.schema.json#/$defs/idCV"
+                  },
+                  "nota": {
+                    "$ref": "comum.schema.json#/$defs/texto"
+                  }
+                }
+              }
+            ]
+          }
+        },
+        {
+          "const": "a pesquisar"
+        },
+        {
+          "$ref": "#/$defs/naoSeAplica"
+        }
+      ]
+    },
+    "listaFUNItem": {
+      "anyOf": [
+        {
+          "type": "array",
+          "minItems": 1,
+          "items": {
+            "anyOf": [
+              {
+                "anyOf": [
+                  {
+                    "$ref": "comum.schema.json#/$defs/idFUN"
+                  },
+                  {
+                    "$ref": "comum.schema.json#/$defs/idItem"
+                  }
+                ]
+              },
+              {
+                "type": "object",
+                "additionalProperties": false,
+                "required": [
+                  "id"
+                ],
+                "properties": {
+                  "id": {
+                    "anyOf": [
+                      {
+                        "$ref": "comum.schema.json#/$defs/idFUN"
+                      },
+                      {
+                        "$ref": "comum.schema.json#/$defs/idItem"
+                      }
+                    ]
+                  },
+                  "nota": {
+                    "$ref": "comum.schema.json#/$defs/texto"
+                  }
+                }
+              }
+            ]
+          }
+        },
+        {
+          "const": "a pesquisar"
+        },
+        {
+          "$ref": "#/$defs/naoSeAplica"
+        }
+      ]
+    },
+    "listaRIN": {
+      "anyOf": [
+        {
+          "type": "array",
+          "minItems": 1,
+          "items": {
+            "anyOf": [
+              {
+                "$ref": "comum.schema.json#/$defs/idRIN"
+              },
+              {
+                "type": "object",
+                "additionalProperties": false,
+                "required": [
+                  "id"
+                ],
+                "properties": {
+                  "id": {
+                    "$ref": "comum.schema.json#/$defs/idRIN"
+                  },
+                  "nota": {
+                    "$ref": "comum.schema.json#/$defs/texto"
+                  }
+                }
+              }
+            ]
+          }
+        },
+        {
+          "const": "a pesquisar"
+        },
+        {
+          "$ref": "#/$defs/naoSeAplica"
+        }
+      ]
+    },
+    "perfil": {
+      "description": "Perfil de profundidade: 27 dos 28 aspectos do BCCT-06 §11, nas 10 facetas do BCCT-09 §1.6. O aspecto 27 (referências científicas) é o campo comum fontes. Faceta vazia é permitida; faceta ou aspecto inventado, não.",
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "definicao_e_fundamentos": {
+          "type": "object",
+          "additionalProperties": false,
+          "properties": {
+            "definicao": {
+              "$ref": "#/$defs/aspectoTexto"
+            },
+            "fundamentacao_cientifica": {
+              "$ref": "#/$defs/aspectoTexto"
+            },
+            "principios_fisicos": {
+              "$ref": "#/$defs/aspectoTexto"
+            }
+          }
+        },
+        "historia": {
+          "type": "object",
+          "additionalProperties": false,
+          "properties": {
+            "desenvolvimento_historico": {
+              "$ref": "#/$defs/aspectoTexto"
+            }
+          }
+        },
+        "formalizacao": {
+          "type": "object",
+          "additionalProperties": false,
+          "properties": {
+            "equacoes_fundamentais": {
+              "$ref": "#/$defs/listaEQ"
+            },
+            "deducoes_matematicas": {
+              "$ref": "#/$defs/aspectoTexto"
+            },
+            "variaveis_e_constantes": {
+              "$ref": "#/$defs/listaGRZCST"
+            },
+            "analise_dimensional": {
+              "$ref": "#/$defs/aspectoTexto"
+            }
+          }
+        },
+        "alternativas": {
+          "type": "object",
+          "additionalProperties": false,
+          "properties": {
+            "modelos_alternativos": {
+              "$ref": "#/$defs/listaMOD"
+            }
+          }
+        },
+        "validade": {
+          "type": "object",
+          "additionalProperties": false,
+          "properties": {
+            "hipoteses": {
+              "$ref": "#/$defs/aspectoTexto"
+            },
+            "condicoes_de_validade": {
+              "$ref": "#/$defs/aspectoTexto"
+            },
+            "limitacoes": {
+              "$ref": "#/$defs/aspectoTexto"
+            },
+            "excecoes": {
+              "$ref": "#/$defs/aspectoTexto"
+            },
+            "casos_particulares": {
+              "$ref": "#/$defs/aspectoTexto"
+            }
+          }
+        },
+        "regimes": {
+          "type": "object",
+          "additionalProperties": false,
+          "properties": {
+            "condicoes_de_equilibrio": {
+              "$ref": "#/$defs/aspectoTexto"
+            },
+            "condicoes_transitorias": {
+              "$ref": "#/$defs/aspectoTexto"
+            }
+          }
+        },
+        "relacoes": {
+          "type": "object",
+          "additionalProperties": false,
+          "properties": {
+            "fenomenos_associados": {
+              "$ref": "#/$defs/aspectoTexto"
+            },
+            "interacoes_multidisciplinares": {
+              "$ref": "#/$defs/listaTX"
+            }
+          }
+        },
+        "evidencia": {
+          "type": "object",
+          "additionalProperties": false,
+          "properties": {
+            "metodos_experimentais": {
+              "$ref": "#/$defs/aspectoTexto"
+            },
+            "metodos_de_medicao": {
+              "$ref": "#/$defs/aspectoTexto"
+            },
+            "incertezas": {
+              "$ref": "#/$defs/aspectoTexto"
+            },
+            "resultados_experimentais_publicados": {
+              "$ref": "#/$defs/aspectoTexto"
+            },
+            "casos_de_validacao": {
+              "$ref": "#/$defs/listaCV"
+            }
+          }
+        },
+        "aplicacao": {
+          "type": "object",
+          "additionalProperties": false,
+          "properties": {
+            "aplicacoes_de_engenharia": {
+              "$ref": "#/$defs/aspectoTexto"
+            },
+            "aplicacoes_computacionais": {
+              "$ref": "#/$defs/listaFUNItem"
+            },
+            "implicacoes_diagnosticas": {
+              "$ref": "#/$defs/listaRIN"
+            }
+          }
+        },
+        "fontes_e_fronteira": {
+          "type": "object",
+          "additionalProperties": false,
+          "properties": {
+            "pesquisas_emergentes": {
+              "$ref": "#/$defs/aspectoTexto"
+            }
+          }
+        }
+      }
+    }
+  }
+}

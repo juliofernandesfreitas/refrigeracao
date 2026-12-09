@@ -1,0 +1,11 @@
+# Entrada SINTÉTICA de teste do validador (etapa J). Não é conhecimento: ID, título e valores inventados.
+id: FUN-9001
+titulo: Funcionalidade sintética
+versao: 1
+situacao: Em uso
+descricao: Funcionalidade inventada para teste.
+historico:
+  - versao: 1
+    data: "2026-12-09"
+    por: Claude Code
+    nota: amostra sintética de teste

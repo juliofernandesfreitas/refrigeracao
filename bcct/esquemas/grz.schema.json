@@ -1,0 +1,50 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://bcct.invalid/esquemas/grz.schema.json",
+  "title": "BCCT · GRZ · grandeza",
+  "description": "Grandeza física com dimensão em expoentes das sete grandezas de base do SI e unidades aceitas (BCCT-12 §4.1 e §5.3, checagem dimensional na etapa K). Grandeza de base ausente = expoente zero.",
+  "type": "object",
+  "$ref": "comum.schema.json#/$defs/cabecalhoConhecimento",
+  "required": ["no_principal"],
+  "properties": {
+    "id": { "$ref": "comum.schema.json#/$defs/idGRZ" },
+    "tipo": { "const": "grandeza" },
+    "simbolo": { "$ref": "comum.schema.json#/$defs/texto" },
+    "dimensao": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "comprimento": { "type": "number" },
+        "massa": { "type": "number" },
+        "tempo": { "type": "number" },
+        "corrente_eletrica": { "type": "number" },
+        "temperatura_termodinamica": { "type": "number" },
+        "quantidade_de_materia": { "type": "number" },
+        "intensidade_luminosa": { "type": "number" }
+      }
+    },
+    "unidade_si": { "$ref": "comum.schema.json#/$defs/texto" },
+    "unidades_aceitas": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": ["unidade", "fator"],
+        "properties": {
+          "unidade": { "$ref": "comum.schema.json#/$defs/texto" },
+          "fator": { "description": "Valor na unidade SI = fator × valor + deslocamento.", "type": "number", "exclusiveMinimum": 0 },
+          "deslocamento": { "type": "number" },
+          "nota": { "$ref": "comum.schema.json#/$defs/texto" }
+        }
+      }
+    }
+  },
+  "allOf": [
+    { "$ref": "comum.schema.json#/$defs/camposConhecimento" },
+    {
+      "if": { "$ref": "comum.schema.json#/$defs/emE2ouE3" },
+      "then": { "required": ["simbolo", "dimensao", "unidade_si"] }
+    }
+  ],
+  "unevaluatedProperties": false
+}

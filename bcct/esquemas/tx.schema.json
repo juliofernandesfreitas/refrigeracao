@@ -1,0 +1,39 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://bcct.invalid/esquemas/tx.schema.json",
+  "title": "BCCT · TX · disciplina da taxonomia e os seus nós",
+  "description": "Um arquivo por disciplina (taxonomia/TX-nn.yaml), com subdisciplinas, capítulos e subcapítulos aninhados, sem limite de profundidade (BCCT-09 §1; BCCT-12 §5.1). O eixo D (mapa) é do nó; o grau é aberto (D1, D2, … sem máximo). O validador confere que o código de cada filho estende o do pai.",
+  "type": "object",
+  "$ref": "comum.schema.json#/$defs/base",
+  "allOf": [{ "$ref": "comum.schema.json#/$defs/camposBase" }],
+  "required": ["situacao"],
+  "properties": {
+    "id": { "$ref": "comum.schema.json#/$defs/idDisciplina" },
+    "situacao": { "$ref": "#/$defs/situacao" },
+    "area": { "description": "Grande área (BCCT-09 §2), em algarismos romanos.", "type": "string", "pattern": "^[IVXLC]+$" },
+    "prioridade": { "description": "Prioridade científica da segunda diretriz (BCCT-09 §2).", "type": "boolean" },
+    "grau": { "$ref": "#/$defs/grau" },
+    "ancoras": { "type": "array", "items": { "$ref": "comum.schema.json#/$defs/texto" } },
+    "liga_com": { "type": "array", "uniqueItems": true, "items": { "$ref": "comum.schema.json#/$defs/idTX" } },
+    "nos": { "type": "array", "items": { "$ref": "#/$defs/no" } }
+  },
+  "$defs": {
+    "situacao": { "enum": ["proposta", "aprovada", "retirada"] },
+    "grau": { "type": "string", "pattern": "^D(0|[1-9]\\d*)$" },
+    "no": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["id", "titulo"],
+      "properties": {
+        "id": { "$ref": "comum.schema.json#/$defs/idTX" },
+        "titulo": { "$ref": "comum.schema.json#/$defs/texto" },
+        "situacao": { "$ref": "#/$defs/situacao" },
+        "grau": { "$ref": "#/$defs/grau" },
+        "ancoras": { "type": "array", "items": { "$ref": "comum.schema.json#/$defs/texto" } },
+        "liga_com": { "type": "array", "uniqueItems": true, "items": { "$ref": "comum.schema.json#/$defs/idTX" } },
+        "nos": { "type": "array", "items": { "$ref": "#/$defs/no" } }
+      }
+    }
+  },
+  "unevaluatedProperties": false
+}

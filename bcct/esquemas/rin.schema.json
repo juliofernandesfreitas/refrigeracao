@@ -1,0 +1,40 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://bcct.invalid/esquemas/rin.schema.json",
+  "title": "BCCT · RIN · regra de inferência",
+  "description": "Relação entre evidência e hipótese, com força e condições (BCCT-12 §4.1). É a leitura inversa de uma CAU: formalizada (E3), declara deriva_de para a CAU (§4.5, regra 1; conferido pelo validador). Limiar é entrada do registro, com fonte (§7.7, regra 4).",
+  "type": "object",
+  "$ref": "comum.schema.json#/$defs/cabecalhoConhecimento",
+  "required": ["no_principal", "motor"],
+  "properties": {
+    "id": { "$ref": "comum.schema.json#/$defs/idRIN" },
+    "tipo": { "const": "regra" },
+    "motor": { "description": "Motor que usa a regra; é também a subpasta de regras/.", "$ref": "comum.schema.json#/$defs/nomeCurto" },
+    "hipotese": { "$ref": "comum.schema.json#/$defs/idOuNome" },
+    "evidencias": {
+      "type": "array",
+      "minItems": 1,
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": ["sobre", "condicao"],
+        "properties": {
+          "sobre": { "$ref": "comum.schema.json#/$defs/idOuNome" },
+          "condicao": { "enum": ["acima", "abaixo", "dentro"] },
+          "limiar": { "$ref": "comum.schema.json#/$defs/idQualquer" },
+          "nota": { "$ref": "comum.schema.json#/$defs/texto" }
+        }
+      }
+    },
+    "forca": { "$ref": "comum.schema.json#/$defs/forca" },
+    "condicoes": { "$ref": "comum.schema.json#/$defs/condicoes" }
+  },
+  "allOf": [
+    { "$ref": "comum.schema.json#/$defs/camposConhecimento" },
+    {
+      "if": { "$ref": "comum.schema.json#/$defs/emE2ouE3" },
+      "then": { "required": ["hipotese", "evidencias", "forca"] }
+    }
+  ],
+  "unevaluatedProperties": false
+}

@@ -1,0 +1,12 @@
+# Entrada SINTÉTICA de teste do validador (etapa J). Não é conhecimento: ID, título e valores inventados.
+id: OPO-9001
+titulo: Oportunidade sintética
+versao: 1
+situacao: registrada
+origem:
+  - EQ-9001
+historico:
+  - versao: 1
+    data: "2026-12-09"
+    por: Claude Code
+    nota: amostra sintética de teste
