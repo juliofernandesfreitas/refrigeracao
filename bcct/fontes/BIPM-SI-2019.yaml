@@ -1,0 +1,27 @@
+id: BIPM-SI-2019
+tipo: norma
+titulo: The International System of Units (SI)
+edicao: "9.ª edição, 2019; versão V4.01, junho de 2026"
+autor_ou_editor: Bureau International des Poids et Mesures (BIPM)
+ano: 2019
+identificadores:
+  doi: 10.59161/AUEZ1291
+  isbn: 978-92-822-2272-0
+  url: https://www.bipm.org/en/publications/si-brochure
+acesso: direto
+acesso_nota: "PDF baixado em 2026-12-10. Conferidos: §2.2 e Tabela 1, constantes definidoras sem incerteza (pp. 123–124 do texto em inglês); §2.3.3, dimensões das grandezas (pp. 132–133)."
+hash_original: 5442eea2c680caf77a9d96879205a97f57c7c270b98a0bd0126c18fefe47e02c
+nivel_F: F4
+licenca: "CC BY 4.0 (indicada no documento)."
+avaliacao:
+  metodologia: "Definição oficial do SI pela CGPM."
+  qualidade_da_evidencia: "Referência normativa primária para unidades e dimensões."
+  dominio: "Unidades, constantes definidoras e dimensões."
+  independencia: "Independente do app."
+situacao: vigente
+versao: 1
+historico:
+  - versao: 1
+    data: "2026-12-10"
+    por: Claude Code
+    nota: "Registrada no piloto da etapa K."

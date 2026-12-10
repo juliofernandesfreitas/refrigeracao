@@ -1,12 +1,12 @@
 # BCCT-14 · Relatório de execução da Fase 1
 
-**Base de Conhecimento Científico e Técnico (BCCT)** · versão 1 · 2026-12-09
+**Base de Conhecimento Científico e Técnico (BCCT)** · versão 2 · 2026-12-10
 
 | Campo | Valor |
 |---|---|
-| Situação | Etapa J executada e apresentada ao Júlio; etapas K, L e R não iniciadas |
+| Situação | Etapas J e K executadas e apresentadas ao Júlio; etapas L e R não iniciadas |
 | Origem | Terceira mensagem do Júlio ([BCCT-00](BCCT-00-DIRETRIZ-CIENTIFICA-ESTRATEGICA.md), §7): autorização da Fase 1 do [BCCT-13](BCCT-13-RELATORIO-DA-SEGUNDA-REVISAO.md), §6.3 |
-| Código alterado | Nenhum código do app. Etapa J: `bcct/`, `tools/bcct/`, `tests/bcct/`, `tests/fixtures/bcct/`; `yaml` nas devDependencies; script `npm run bcct` |
+| Código alterado | Nenhum código do app. Etapa J: `bcct/`, `tools/bcct/`, `tests/bcct/`, `tests/fixtures/bcct/`; `yaml` nas devDependencies; script `npm run bcct`. Etapa K: entradas em `bcct/`, compilador e implementações de referência em `tools/bcct/`, testes em `tests/bcct/` |
 
 ---
 
@@ -19,9 +19,9 @@ A Fase 1 tem quatro etapas, executadas uma por vez: **J** (esquemas e infraestru
 - as limitações;
 - os critérios de aceitação atendidos.
 
-A etapa seguinte só começa depois dessa apresentação ([BCCT-13](BCCT-13-RELATORIO-DA-SEGUNDA-REVISAO.md), §6.8). Este documento guarda essas apresentações, uma seção por etapa. Nesta versão só a seção 2 (etapa J) está preenchida.
+A etapa seguinte só começa depois dessa apresentação ([BCCT-13](BCCT-13-RELATORIO-DA-SEGUNDA-REVISAO.md), §6.8). Este documento guarda essas apresentações, uma seção por etapa: seção 2 (etapa J) e seção 3 (etapa K).
 
-Este relatório foi escrito por IA (Claude Code), revisão R0, e não é fonte científica. A etapa J não registrou conhecimento: criou a estrutura que vai recebê-lo. Um arquivo aceito pelo validador está **bem formado**, o que não quer dizer **conhecimento validado** (diretriz, item 9; [BCCT-10](BCCT-10-MATRIZ-DE-COBERTURA-CIENTIFICA.md), §1).
+Este relatório foi escrito por IA (Claude Code), revisão R0, e não é fonte científica. A etapa J não registrou conhecimento: criou a estrutura que vai recebê-lo. A etapa K registrou as primeiras entradas reais, todas em R0 e A0. Um arquivo aceito pelo validador está **bem formado**, o que não quer dizer **conhecimento validado** (diretriz, item 9; [BCCT-10](BCCT-10-MATRIZ-DE-COBERTURA-CIENTIFICA.md), §1).
 
 ---
 
@@ -210,18 +210,276 @@ Conferir, não concordar ([BCCT-00](BCCT-00-DIRETRIZ-CIENTIFICA-ESTRATEGICA.md),
 
 ---
 
-## 3. Etapas K, L e R
+## 3. Etapa K · Piloto científico
 
-| Etapa | Situação em 2026-12-09 |
+### 3.1 O que a etapa pedia
+
+Autorização do Júlio de 2026-12-10, “BCCT — Autorização da Etapa K: Piloto Científico”. Pedidos:
+
+1. Conferir a etapa J (esquemas, validador, IDs, relações, estados, autorização, testes, compatibilidade com a arquitetura) e reexecutar os testes, sem refazer a auditoria.
+2. Criar o primeiro núcleo de conhecimento real, rastreável e legível por máquina:
+   - Clausius-Clapeyron (`EQ-0001`), um conceito, um modelo físico e uma propriedade termofísica;
+   - duas grandezas e uma constante;
+   - uma `RIN`, uma `CAU`, um `CV` e uma `OPO`;
+   - as fontes, priorizando PB-006, PB-066 e PB-001.
+3. Ir ao nível de profundidade do BCCT-06, separando com rigor a forma geral de Clapeyron das aproximações de Clausius-Clapeyron.
+4. Consultar as fontes de fato. O que não foi consultado fica como alvo de pesquisa.
+5. Fazer um compilador que reaproveita a J, com testes de conformidade em cinco níveis separados: estrutural, matemático, computacional, científico e autorização.
+6. Representar causa, efeito, evidência a favor e contra e hipóteses concorrentes, sem motor de inferência e sem peso apresentado como probabilidade.
+7. Analisar uma `OPO` sem implementá-la.
+8. Relatório aqui, documentos de governança atualizados e o pacote `BCCT-ETAPA-K.zip` para auditoria externa.
+
+Restrições: só a etapa K; nada de L ou R; nenhuma funcionalidade, interface, algoritmo, fórmula ou regra do app alterada; nenhum motor de inferência; Adegas pausado e PR #92 intacto; nada autorizado automaticamente.
+
+### 3.2 Conferência da etapa J
+
+| Item | Como foi conferido | Resultado |
+|---|---|---|
+| Testes da J | `npm install` (faltava o pacote `yaml` no contêiner) e `npm run bcct` antes de qualquer mudança | 4 arquivos, 65 testes passando. `npm test` de linha de base: 74 arquivos, 903 testes passando |
+| Esquemas JSON e `relacoes.json` | As 40 entradas reais passam pelo validador da J sem mudança nos esquemas | Nenhum erro. Nenhum esquema foi alterado |
+| Validador | É chamado sem mudança como primeira passada do compilador (`criarValidador().validarRegistro`) | `tools/bcct/validador.ts` não foi alterado |
+| IDs | Largura mínima e forma normal | O esquema já recusa a mesma identidade com outra largura (`GRZ-00012`); o compilador confirma com `id-colisao` (teste) |
+| Relações semânticas | As 20 do vocabulário, com inversas e simétricas | O compilador gera as inversas; nenhuma relação nova foi necessária |
+| Estados e autorização | Portas do `comum.schema.json` (A1 exige R2 ou R3, classe e decisão do Júlio; AL; P-07) | Preservadas. Todo o piloto ficou em A0 |
+| Compatibilidade com a arquitetura | BCCT-12 §5 (pastas, formato, marcadores), §7.9 (independência) | Tudo coube no layout do §5.1. Nada da base entra no bundle (conferido no `dist/`) |
+
+Dois testes da J mudaram, porque descreviam um estado que deixou de valer:
+
+- `tests/bcct/registro.test.ts`: esperava zero entradas em `bcct/`. Agora espera ao menos uma; a contagem por tipo está no teste do compilador.
+- `tests/bcct/exemplos.test.ts`: três títulos citavam `EQ-0001` e `CAU-0001` dos exemplos ilustrativos do BCCT-12. Com o compilador, um ID no título gera `testado_por`, e o `CAU-0001` real é outra relação (não condensáveis → pressão de condensação, não falta de fluido → superaquecimento). Os títulos passaram a dizer “exemplo ilustrativo”; o corpo dos testes não mudou.
+
+**Impedimento técnico:** nenhum. Nenhum componente da J foi recriado.
+
+### 3.3 Entradas reais criadas
+
+Todas foram escritas com a fonte aberta, salvo onde a própria entrada diz “a confirmar”. Revisão R0 (autor IA, sem revisão humana) e autorização A0 em todas.
+
+| ID | O que é | Natureza | E | VC | Papel no piloto |
+|---|---|---|---|---|---|
+| `EQ-0001` | Equação de Clapeyron e aproximações de Clausius-Clapeyron, quatro formas, dedução em `deducoes/EQ-0001.md` | consolidado (forma geral); modelo aproximado (formas de Clausius-Clapeyron) | E3 | VC0 | Equação pedida |
+| `CPT-0001` | Equilíbrio líquido-vapor de substância pura, com as 10 facetas do perfil | consolidado | E3 | VC0 | Conceito |
+| `MOD-0001` | Pressão de vapor de Clausius-Clapeyron com h_lv constante (ln P linear em 1/T) | modelo aproximado | E3 | VC0 | Modelo físico; `usado_por TER-002` |
+| `PRP-0001` | Saturação da água pela IAPWS SR1-86(1992), com implementação de referência | correlação empírica | E3 | **VC1** | Propriedade termofísica |
+| `GRZ-0001`, `GRZ-0002` | Pressão absoluta, temperatura termodinâmica | consolidado | E2 | VC0 | As duas grandezas pedidas |
+| `CST-0001` | Constante molar dos gases, exata no SI de 2019 | consolidado | E2 | VC0 | Constante |
+| `RIN-0001` | Subresfriamento e pressão de condensação acima do esperado sugerem não condensáveis; força **fraca** | correlação empírica | E3 | VC0 | Regra |
+| `CAU-0001` | Não condensáveis aumentam a pressão de condensação | modelo aproximado | E3 | VC0 | Relação causal |
+| `CV-0001` a `CV-0004` | Três verificações e uma validação (seção 3.7) | consolidado | E3 | VC0 | Casos |
+| `OPO-0001` | Faixa de incerteza junto de SA, SR, DTD e CTOA, **analisada** com os 11 campos | — | — | — | Oportunidade |
+
+Entradas auxiliares, cada uma necessária a uma entrada pedida:
+
+| ID | Por que é necessária |
 |---|---|
-| K · Piloto | Não iniciada; espera a liberação do Júlio |
-| L · Taxonomia e Observatório | Não iniciada |
+| `EQ-0002` (gás ideal, R_esp = R/M) | É a hipótese que separa Clausius-Clapeyron de Clapeyron; o `CV-0002` a verifica pelo fator Z'' |
+| `GRZ-0003`, `GRZ-0004`, `GRZ-0005`, `GRZ-0010`, `GRZ-0011`, `GRZ-0012` | Grandezas das variáveis das equações (massa molar, grandeza molar por temperatura, massa específica, entalpia específica, volume específico, constante específica). Sem elas a checagem dimensional não roda. A numeração segue o exemplo do BCCT-12 §5.3 |
+| `CAU-0002` a `CAU-0005` | Representam a evidência discriminante e as hipóteses concorrentes da `RIN-0001` (sobrecarga de fluido, baixa vazão de ar no condensador). `CAU-0003` a `CAU-0005` ficam em E1, só para isso |
+
+Ao todo, 25 entradas de conhecimento e 15 fontes: mais que as “cerca de 10” do BCCT-13 §6.3, pelas auxiliares acima.
+
+### 3.4 Clapeyron × Clausius-Clapeyron
+
+Resumo do que está na `EQ-0001` e na dedução (`bcct/disciplinas/TX-07/deducoes/EQ-0001.md`):
+
+| Forma | Hipóteses | Validade | Consequência computacional | Erro medido na água (`CV-0002`) |
+|---|---|---|---|---|
+| Clapeyron, geral: dP/dT = h_lv / (T·(v_v − v_l)) | Equilíbrio de fases de substância pura (critério de Maxwell), deslocamento ao longo da coexistência | Do ponto triplo ao crítico; no crítico, 0/0 com dP/dT finita | Precisa de h_lv, v_v e v_l; a forma resolvida para h_lv vale até no ponto crítico (h_lv = 0) | Nenhum erro de modelo; o `CV-0001` confere a implementação dentro do arredondamento da tabela |
+| Clausius-Clapeyron, diferencial | + v_l ≪ v_v e vapor ideal (`EQ-0002`) | Longe do ponto crítico | Só P, T e h_lv. A razão exata para a forma geral é Z''·(1 − v_l/v_v) | −0,054 % (273,16 K) e −1,59 % (373,1243 K), por falta |
+| Clausius-Clapeyron, integrada (`MOD-0001`) | + h_lv constante | Intervalos curtos | Duas constantes por intervalo e uma exponencial: boa para interpolar entre nós próximos, ruim para extrapolar | De 273,16 K a 373,1243 K: +22,6 % (h_lv em T1), −27,0 % (h_lv em T2), −5,4 % (média) |
+
+A interpolação ln P × 1/T do app (`TER-002`, em `src/core/saturacao.ts`) usa a forma funcional da integrada entre nós de 1 K. O piloto só registra essa ligação (`MOD-0001 usado_por TER-002`); nenhum código foi alterado, e o erro dessa interpolação por fluido é pendência do Programa A (seção 3.11).
+
+### 3.5 Registro das fontes
+
+| Chave | Tipo | Ano | Acesso | F | DOI ou ISBN | Hash do arquivo |
+|---|---|---|---|---|---|---|
+| `IAPWS-SR1-86-1992` | norma | 1992 | direto | F4 | — | sim |
+| `IAPWS-R6-95-2018` | norma | 2018 | direto | F4 | — | sim |
+| `IAPWS-G5-01-2026` | norma | 2026 | direto | F4 | — | sim |
+| `SAUL-WAGNER-1987` | artigo | 1987 | direto | F5 | 10.1063/1.555787 | sim |
+| `WAGNER-PRUSS-1993` | artigo | 1993 | direto | F5 | 10.1063/1.555926 | sim |
+| `OSBORNE-STIMSON-GINNINGS-1939` | artigo | 1939 | direto | F5 | 10.6028/jres.023.008 | sim |
+| `OSBORNE-STIMSON-GINNINGS-1939-B` | artigo | 1939 | direto | F5 | — | sim |
+| `NIST-IR-7350-2006` | relatório técnico (tipo `artigo` no esquema) | 2006 | direto | F5 | 10.6028/NIST.IR.7350 | sim |
+| `BIPM-SI-2019` | norma | 2019 | direto | F4 | 10.59161/AUEZ1291; ISBN 978-92-822-2272-0 | sim |
+| `CODATA-2022` | base de dados | 2022 | direto | F5 | — | sim |
+| `JCGM-100-2008` | norma | 2008 | direto | F4 | — | sim |
+| `GUILDNER-JOHNSON-JONES-1976` | artigo | 1976 | por citação (IAPWS G5, ref. [17]) | F4 | — | não |
+| `CALLEN-1985` | livro | 1985 | **alvo** | — | — | não |
+| `ASHRAE-SE-2004` | handbook | 2004 | **alvo** | — | — | não |
+| `JCGM-101` | norma | a confirmar | **alvo** | — | — | não |
+
+Cada arquivo em `bcct/fontes/` registra autor, título, edição, URL, local das citações, metodologia, domínio, evidência, independência e licença. As páginas citadas nas entradas foram conferidas no PDF. Um local que não foi conferido aparece como “a confirmar”, e o compilador recusa entrada além de E0 apoiada só nesses (`sem-fonte-conferida`).
+
+Prioridades pedidas:
+
+- **PB-006** (Clausius-Clapeyron com dedução completa): atendido com fontes primárias (IAPWS, Saul e Wagner, Osborne e colegas). Callen, Moran e Shapiro e Çengel e Boles, que o BCCT-11 lista, não foram consultados; Callen ficou como alvo.
+- **PB-066** (estrutura matemática): premissas da dedução (critério de Maxwell, dg = −s dT + v dP, transformada de Legendre) citadas da IAPWS-95, pp. 12 e 15. O tratamento de livro-texto (Callen) fica como alvo.
+- **PB-001** (propagação de incerteza): GUM consultado (JCGM 100, eq. 10, usada na `OPO-0001`). JCGM 101 (Monte Carlo, PB-068) ficou como alvo, sem ano conferido.
+
+Nenhuma resposta de IA foi usada como fonte nem como validação.
+
+### 3.6 Compilador
+
+| Arquivo | Função |
+|---|---|
+| `tools/bcct/compilador.ts` | Compila o registro inteiro e gera o relatório em Markdown |
+| `tools/bcct/unidades.ts` | Leitor de unidades (SI, prefixos, °C afim, expoentes) e conversão em decimal exato |
+| `tools/bcct/dimensoes.ts` | Checagem dimensional das expressões por um analisador recursivo, sem `eval` |
+| `tools/bcct/catalogo.ts` | Catálogo dos IDs definidos nos documentos de governança: nós TX do BCCT-09, itens `TER`… do BCCT-04, `PQ`, `LAC`, `ACH`, `PB`, `FB`, `OPO` e fichas `F-nnn` |
+| `tools/bcct/referencia/executores.ts` | Registro explícito das funções que os casos `CV` podem chamar, com unidades das entradas e das saídas |
+| `tools/bcct/referencia/clapeyron.ts` | Implementação de referência da `EQ-0001` e do `MOD-0001` |
+| `tools/bcct/referencia/iapws-sr1-86.ts` | Implementação de referência da `PRP-0001`; recusa T fora de 273,16 K a 647,096 K |
+| `tools/bcct/oraculos/clapeyron_iapws.py` | Gerador independente dos valores esperados (Python, `decimal` com 40 dígitos), que não importa nada de `referencia/` |
+
+O que o compilador confere, por camada:
+
+| Camada | Checagens |
+|---|---|
+| 1. Estrutural | Validador da J; ID duplicado e colisão de forma; referência inexistente (relação, fonte, campo, texto); inversas e simétricas; relação repetida; ciclos proibidos em `depende_de`, `deriva_de`, `caso_particular_de`, `e_um`, `parte_de`, `substitui`, `aproxima` e na família de dependência; arquivo de dedução, script gerador e hash; `RIN` coerente com as `CAU` de que deriva; título da `OPO` igual ao do BCCT-10 |
+| 2. Matemática | Unidade SI e fatores das grandezas; unidade das variáveis, da constante e dos casos contra a grandeza; homogeneidade das formas (soma, `ln` e `exp` de argumento adimensional, expoente numérico). Toda mensagem diz que consistência dimensional não prova validade física |
+| 3. Computacional | Execução dos casos `CV` com tolerância declarada; recusa fora do domínio; independência do oráculo (circular ou dependente do módulo testado); marcadores `// BCCT:` (`implementado_em`) e IDs nos títulos de teste (`testado_por`); casos listados × relações dos `CV` |
+| 4. Científica | `VC1` ou mais exige um `CV` de validação, de independência experimento ou campo, que passe; `VC3` exige campo; R2 ou mais exige revisor humano no histórico; fonte conferida; `CAU` sem evidência contrária (erro em E2 ou mais, aviso em E0 e E1); índice estático de hipóteses concorrentes; ciclos causais informados como realimentação possível, não como erro |
+| 5. Autorização | X e U gerados; código do app marcado com entrada em A0 é erro; `usado_por` com A0 é aviso para o Júlio; AL sem uso é erro; A1 que depende de A0 é aviso; X1 exige E3 |
+
+Segurança: nenhuma expressão é avaliada; os casos chamam só funções do registro de executores, e nomes de executor, entrada e saída só alcançam chaves próprias (nunca `constructor` ou `__proto__`); nenhum caminho lido de YAML é importado ou executado, e caminho de oráculo com `..` é recusado; os valores dos casos são literais decimais conferidos por expressão regular antes da conversão.
+
+### 3.7 Testes executados e resultados
+
+| Comando | Resultado |
+|---|---|
+| `npm run bcct` | 6 arquivos, **112 testes passando** (65 da J e 47 novos) |
+| `npm test` | 76 arquivos, **950 testes passando** (903 da linha de base e 47 novos) |
+| `npm run build` | Passa. O aviso de bloco maior que 500 kB é do bundle do app, que não mudou. Nenhuma referência à BCCT no `dist/` |
+| Compilador sobre `bcct/` | 40 entradas, **0 erros, 5 avisos** (seção 3.10); 179 arestas (15 explícitas, 68 implícitas, 83 inversas, 13 geradas) |
+| `python3 -I tools/bcct/oraculos/clapeyron_iapws.py` | Reproduz as diferenças, os limites e as faixas gravados nos `CV-0001` e `CV-0002` |
+
+Casos `CV`, todos executados pelo compilador:
+
+| Caso | Propósito e independência | O que compara | Resultado |
+|---|---|---|---|
+| `CV-0001` | verificação · implementação | h_lv = T·dP/dT·(v'' − v') contra h'' − h' da Tabela 1 do SR1-86 | 3 de 3 passam: +40 J/kg (limite 53), −278 J/kg (limite 369), 0 no ponto crítico |
+| `CV-0002` | verificação · modelo | Formas de Clausius-Clapeyron contra a Tabela 1; a faixa da diferencial vem da identidade Z''·(1 − ρ''/ρ'), calculada com dados que o executor não usa | 5 de 5 passam, com os erros da seção 3.4 |
+| `CV-0003` | verificação · implementação | Implementação de referência contra os 30 valores da Tabela 1, dentro de meio algarismo do último dígito; 273,15 K e 647,1 K recusados | 5 de 5 passam |
+| `CV-0004` | **validação · experimento** | p(273,16 K) contra a medição de Guildner, Johnson e Jones, (611,657 ± 0,010) Pa | Passa. Sustenta a VC1 da `PRP-0001`, só para a pressão de vapor |
+
+O que os 47 testes novos cobrem:
+
+| Grupo | Testes | Pedido da etapa que atendem |
+|---|---|---|
+| Unidades e dimensões (`dimensoes.test.ts`) | 12 | Unidades compostas, °C afim, conversão exata, recusa de unidade inválida; homogeneidade das quatro formas; equação inconsistente; soma incompatível; `ln` de grandeza; variável não declarada; texto de código recusado sem execução |
+| Registro real (`compilador.test.ts`) | 10 | Compila sem erro; avisos esperados; `CV` executados (comparação numérica com referência independente, contorno no ponto crítico, recusa fora do domínio); cinco níveis separados; relações geradas; inversas; hipóteses concorrentes; relatório determinístico |
+| Utilidades | 2 | Forma normal de ID; meio algarismo |
+| Casos inválidos, numa cópia alterada do registro | 23 | Controle sem mudança; ID duplicado; colisão; referência inexistente; dimensão errada; grandeza incompatível (variável, constante, caso); fator errado; `CAU` sem evidência contrária; conhecimento sem autorização; implementado sem verificação; marcador e teste com ID inexistente; fora do domínio; caso particular em °C; saída alterada; oráculo dependente e circular; VC sem evidência e com caso falhando; tolerância em prosa; executor inexistente e nomes de propriedade herdada (`constructor`, `toString`); R2 sem revisor; ciclo inválido × ciclo causal; regra incoerente; fonte só alvo |
+
+### 3.8 Decisões técnicas
+
+| # | Decisão | Por quê |
+|---|---|---|
+| K-1 | Numeração das grandezas pelo exemplo do BCCT-12 §5.3 (`GRZ-0001`, `0002`, `0010`, `0011`, `0012`); auxiliares em `0003` a `0005` | Mantém o exemplo aprovado legível contra o registro real |
+| K-2 | O `EQ-0001` real substitui o exemplo do §5.3, que continua lá como ilustração. O `CAU-0001` real é outra relação; nota no BCCT-12 §4.5 | O exemplo da §4.5 era ilustrativo; a primeira relação causal com fonte conferida foi a de não condensáveis (NISTIR) |
+| K-3 | Natureza por forma na `EQ-0001` | A forma geral é consolidada; as formas de Clausius-Clapeyron são modelo aproximado. Uma só natureza esconderia a diferença pedida |
+| K-4 | Implementações de referência ficam em `tools/bcct/referencia/`; seu `implementado_em` tem âmbito “referência” e **não** gera X1. X1 exige marcador em `src/` ou `netlify/` e verificação | X mede execução no app (BCCT-12 §4.6). Código de teste não é execução operacional |
+| K-5 | Os casos `CV` chamam funções de um registro explícito de executores; valores como literal decimal com unidade, convertidos em decimal exato | Proibição de avaliar expressões. A conversão exata resolve o contorno de 0,01 °C (seção 3.11, item 6) |
+| K-6 | Vocabulário de tolerância: `meio_ultimo_algarismo`, `absoluta` com unidade, `relativa`, `desvio_relativo_entre`; `por_caso` e `padrao`. Tolerância em prosa não executa e é avisada | O esquema da J aceita texto; a K precisa de tolerância legível por máquina sem mudar o esquema |
+| K-7 | Independência do oráculo conferida por leitura das linhas de import, require e subprocesso do script citado | O BCCT-12 §7.9 exige oráculo independente; a checagem é sintática e está declarada como tal |
+| K-8 | IDs externos ao registro (`TX`, `TER`, `PQ`, `PB`, `LAC`, `OPO`, `F-nnn`) resolvidos pelo catálogo dos documentos, sem criar `bcct/taxonomia/` | A taxonomia no registro é da etapa L |
+| K-9 | `usado_por` com A0 é **aviso**, não erro; marcador no app com A0 é **erro** | O primeiro descreve um uso legado que o Júlio precisa decidir (A1 ou AL); o segundo seria código novo sem autorização |
+| K-10 | VC1 ou mais exige caso de validação com independência experimento ou campo que passe; VC2 não é mecanizado | Decidir se a confirmação é independente dos dados de ajuste é julgamento científico (seção 3.10) |
+| K-11 | Ciclos proibidos por tipo de relação e na família `depende_de` + `deriva_de`; ciclos causais só informados | Realimentação física é fenômeno legítimo; dependência circular é erro de registro |
+| K-12 | Índice estático de hipóteses concorrentes: compatível, contrária ou sem relação registrada, por evidência; sem pesos | Representa a inferência sem implementar o motor; força continua ordinal |
+| K-13 | Relatório do compilador gravado quando `BCCT_RELATORIO` está definido no teste; nenhum script novo no `package.json` | Evita dependência e comando novos |
+| K-14 | `EQ-0001` sem `usado_por TER-002`; só o `MOD-0001` declara o uso | O app usa a forma integrada, não a equação geral |
+| K-15 | `JCGM-101` sem ano na chave | O ano não foi conferido no documento |
+| K-16 | `PRP-0001` em VC1, e não mais | Saul e Wagner publicam a comparação com dados experimentais; o `CV-0004` confere um ponto, mas esse dado entrou no ajuste |
+| K-17 | Autor de histórico reconhecido como IA não conta como revisor para R2 | IA nunca é fonte nem validação (diretriz, item 6) |
+
+### 3.9 Critérios de aceitação
+
+| Critério | Situação | Evidência |
+|---|---|---|
+| Entradas reais pedidas, com fontes abertas e conferidas | **Atendido, com ressalva** | Todas as entradas pedidas existem (seção 3.3). 11 fontes consultadas diretamente, 1 por citação, 3 alvos. As ressalvas estão na seção 3.10 |
+| Forma geral × Clausius-Clapeyron com hipóteses, validade, limitações e consequências | **Atendido** | `EQ-0001`, dedução e `CV-0002` (seção 3.4) |
+| Profundidade do BCCT-06 | **Atendido em parte** | O `CPT-0001` tem as 10 facetas; história, condições transitórias e pesquisas emergentes estão como “a pesquisar” |
+| O compilador recusa ID repetido, citação inexistente, dimensão errada e `CAU` sem evidência contrária | **Atendido** | Testes da seção 3.7. `CAU` sem evidência contrária é recusada a partir de E2; em E0 e E1 é aviso |
+| Os casos `CV` rodam | **Atendido** | 14 execuções, todas passando |
+| Cinco níveis separados; validação e revisão não elevadas | **Atendido** | Camadas no compilador e no relatório. R0 e A0 em tudo; VC1 só na `PRP-0001`, com caso de validação |
+| `OPO` analisada, sem implementação | **Atendido** | `OPO-0001` com os 11 campos; nenhum código |
+| Hipóteses concorrentes sem probabilidade | **Atendido** | `RIN-0001` força “fraca”; índice estático; nenhum peso numérico |
+| Nada operacional alterado | **Atendido** | `git diff` limitado a `bcct/`, `tools/bcct/`, `tests/bcct/` e documentos |
+| Revisão independente (R2) das entradas | **Não atendido** | Nenhuma revisão humana ainda; tudo em R0 |
+| Validação científica da forma geral de Clapeyron | **Não atendido** | Falta conjunto com h_lv, dP/dT, ρ' e ρ'' medidos de forma independente (seção 3.11, item 1) |
+
+### 3.10 Limitações
+
+1. **Revisão R0.** Tudo foi escrito por IA, com a fonte aberta, sem revisão humana. Concordância entre IAs não valida nada.
+2. **Fontes não consultadas.** Callen, ASHRAE SE 2004 (§35.6, citado pela NISTIR) e JCGM 101 são alvos. O artigo de Guildner, Johnson e Jones foi usado por citação, e a natureza da incerteza ±0,010 Pa (padrão ou expandida) não foi conferida.
+3. **Água, não refrigerante.** Os números de erro do Clausius-Clapeyron são da água. Nenhum se transfere a refrigerantes sem caso próprio.
+4. **Validação científica mínima.** Uma única VC1, num ponto da pressão de vapor, com dado que participou do ajuste. VC2 não é mecanizado (K-10).
+5. **Causalidade de um só ensaio.** As `CAU` vêm de um equipamento de laboratório (R410A, válvula termostática), com variação entre níveis de falha e sem a referência sem falha extraída.
+6. **Checagens sintáticas.** A independência do oráculo é conferida pelas linhas de import do script, não por análise de fluxo. O catálogo lê tabelas Markdown pela primeira coluna.
+7. **Consistência dimensional não é prova física.** A forma integrada é homogênea e erra até 27 % no intervalo testado.
+8. **Avisos que ficam abertos:**
+   - `CAU-0003` a `CAU-0005` sem busca de evidência contrária (E1);
+   - `RIN-0001` não separa não condensáveis de sobrecarga;
+   - `MOD-0001` usado pelo app (`TER-002`) em A0.
+
+### 3.11 Pendências científicas
+
+Candidatos a achado (`ACH`) ou lacuna (`LAC`) do Programa A ou a investigação do Programa B. Os IDs são atribuídos quando o Júlio aprovar.
+
+1. **Circularidade dos dados da água.** Os dados de referência (SR1-86, eqs. 6 e 7; Saul e Wagner, §3; Osborne e colegas, p. 255) foram reduzidos com a própria relação de Clapeyron e não servem para validá-la. Alvo: conjunto com ρ'' medido diretamente (Kell, 1985; Hanafusa, 1984, a confirmar).
+2. **IAPS Skeleton Tables 1985.** É a origem das incertezas do SR1-86 (§7); não foram consultadas.
+3. **NISTIR, p. 47.** O mesmo parágrafo diz que a sobrecarga afeta minimamente a temperatura de saturação na entrada do condensador e a inclui entre os resíduos positivos.
+4. **NISTIR, p. 157.** O ponto da condição 08 a 10 % de não condensáveis é inconsistente com os vizinhos (provável erro de rótulo).
+5. **`RIN-0001` não discrimina sobrecarga.** Teste discriminante proposto na regra (pressão parada e equalizada contra a saturação à temperatura ambiente), que é hipótese: falta fonte e caso.
+6. **Conversão °C → K no limite do domínio.** Em ponto flutuante, 0,01 °C + 273,15 dá 273,159 999 999 999 97 K, abaixo do ponto triplo. O compilador converte em decimal exato. Fica para o Programa A conferir se as conversões do app nos limites das tabelas têm o mesmo efeito; o app não foi examinado nem alterado.
+7. **Erro da interpolação do `TER-002` por fluido.** Medir o erro da forma integrada entre nós de 1 K contra a referência de cada fluido.
+8. **Autorização do `MOD-0001`.** Decisão do Júlio: A1 ou AL para a forma usada pelo `TER-002`. Nenhum marcador `BCCT:` foi posto no app.
+9. **Incertezas típicas dos instrumentos de campo.** Entrada da `OPO-0001` (PQ-01).
+10. **Referência sem falha da NISTIR.** Não extraída; sem ela a magnitude das `CAU` é variação entre níveis, não efeito total.
+11. **R da IAPWS-95.** Difere em 1,1 × 10⁻⁵ do valor com CODATA 2022 e a massa molar do G5. Para usar a formulação, vale o valor da formulação.
+
+### 3.12 Parecer técnico sobre a preparação para a etapa L
+
+A infraestrutura está pronta para a etapa L, sem impedimento:
+
+- O compilador já resolve nós TX pelo catálogo do BCCT-09. Quando a taxonomia for para `bcct/taxonomia/` (J-9, um arquivo por disciplina), basta o registro passar a ter precedência sobre o catálogo.
+- Os 22 nós TX usados no piloto (além da pasta da disciplina TX-07) precisam sobreviver à migração com os mesmos códigos. Um teste da L pode conferir isso.
+- Os relatórios do Observatório podem sair do `ResultadoCompilacao` (estados por eixo, arestas, casos), sem novo motor.
+
+Antes da L, recomenda-se:
+
+1. decisão do Júlio sobre a autorização do `MOD-0001` (pendência 8);
+2. decisão sobre os candidatos a `ACH` e `LAC` da seção 3.11;
+3. revisão humana de ao menos uma entrada (`EQ-0001`), para exercitar o caminho R1 → R2 antes de a base crescer.
+
+A etapa L **não foi iniciada**.
+
+### 3.13 O que pedir a um revisor
+
+Conferir, não concordar:
+
+1. A dedução de `deducoes/EQ-0001.md`, em especial a identidade Z''·(1 − v'/v'') e o limite no ponto crítico.
+2. Os números citados contra os PDFs: Tabela 1 do SR1-86, p. 7; G5 §4.2, p. 5; NISTIR, Tabela D.8 e pp. 154 a 158.
+3. Se a VC1 da `PRP-0001` se sustenta (K-16) ou se deveria ser VC0.
+4. Se a força “fraca” da `RIN-0001` e a “moderada” da `CAU-0001` refletem a evidência.
+5. Se o compilador deixa passar algo que o BCCT-12 manda recusar.
+
+---
+
+## 4. Etapas L e R
+
+| Etapa | Situação em 2026-12-10 |
+|---|---|
+| L · Taxonomia e Observatório | Não iniciada; espera a aprovação da etapa K pelo Júlio |
 | R · Bancada de validação | Não iniciada |
 
 ---
 
-## 4. Histórico
+## 5. Histórico
 
 | Versão | Data | Alteração |
 |---|---|---|
 | 1 | 2026-12-09 | Primeira versão: relatório da etapa J |
+| 2 | 2026-12-10 | Seção 3 nova: relatório da etapa K (piloto científico). A antiga seção 3, “Etapas K, L e R” (tabela de situação das três etapas, todas não iniciadas), virou a seção 4, só com L e R; o histórico passou a ser a seção 5. Cabeçalho e seção 0 atualizados |

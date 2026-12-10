@@ -1,0 +1,16 @@
+id: ASHRAE-SE-2004
+tipo: handbook
+titulo: ASHRAE Handbook — HVAC Systems and Equipment
+edicao: "Edição de 2004, segundo a lista de referências de NIST-IR-7350-2006"
+autor_ou_editor: American Society of Heating, Refrigerating and Air-Conditioning Engineers (ASHRAE)
+ano: 2004
+acesso: alvo
+acesso_nota: "Não consultado. NIST-IR-7350-2006 (p. 44) cita “ASHRAE Handbook – HVAC Systems and Equipment 35.6” para o mecanismo da pressão parcial dos não condensáveis. Alvo: conferir capítulo, seção e texto na edição citada e na vigente."
+licenca: "Obra protegida; citar e parafrasear."
+situacao: vigente
+versao: 1
+historico:
+  - versao: 1
+    data: "2026-12-10"
+    por: Claude Code
+    nota: "Registrada como alvo no piloto da etapa K."

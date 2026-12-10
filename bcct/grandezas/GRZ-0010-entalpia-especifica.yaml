@@ -1,0 +1,32 @@
+id: GRZ-0010
+tipo: grandeza
+titulo: "Entalpia específica (inclui a entalpia de vaporização h_lv = h'' − h')"
+versao: 1
+situacao: Analisada
+natureza: consolidado
+revisao: R0
+estado:
+  conteudo: E2
+  validacao: VC0
+  autorizacao: A0
+no_principal: TX-27.1
+nos_secundarios: [TX-01.7]
+simbolo: h
+dimensao:
+  comprimento: 2
+  tempo: -2
+unidade_si: "J/kg"
+unidades_aceitas:
+  - unidade: "kJ/kg"
+    fator: 1000
+fontes:
+  - ref: IAPWS-SR1-86-1992
+    local: "h' e h'' em J/kg, eqs. (6) e (7), pp. 4–5"
+  - ref: BIPM-SI-2019
+    local: "Tabela 4 (joule, p. 133)"
+notas: "Entalpia por unidade de massa. A diferença entre a entalpia do vapor saturado e a do líquido saturado à mesma temperatura é a entalpia (ou calor latente) de vaporização, com a mesma dimensão."
+historico:
+  - versao: 1
+    data: "2026-12-10"
+    por: Claude Code
+    nota: "Criada no piloto da etapa K, com as fontes abertas."

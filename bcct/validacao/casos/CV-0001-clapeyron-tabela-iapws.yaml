@@ -1,0 +1,65 @@
+# Caso real do piloto da etapa K. Oráculo congelado: valores impressos da Tabela 1 do IAPWS SR1-86(1992).
+id: CV-0001
+tipo: caso
+titulo: "Clapeyron, forma resolvida para h_lv, contra h'' − h' da Tabela 1 do IAPWS SR1-86 (inclui o ponto crítico)"
+versao: 1
+situacao: Analisada
+no_principal: TX-07.5
+natureza: consolidado
+revisao: R0
+estado:
+  conteudo: E3
+  validacao: VC0
+  autorizacao: A0
+proposito: verificacao
+independencia: implementacao
+conjunto: aberto
+entrada:
+  executor: clapeyron/entalpia-de-vaporizacao
+  casos:
+    - rotulo: ponto-triplo
+      T: {valor: "273.16", unidade: K}
+      dpdT: {valor: "44.436693", unidade: Pa/K}
+      rho_l: {valor: "999.789", unidade: kg/m3}
+      rho_v: {valor: "0.00485426", unidade: kg/m3}
+    - rotulo: ebulicao-normal
+      T: {valor: "373.1243", unidade: K}
+      dpdT: {valor: "3.616e3", unidade: Pa/K}
+      rho_l: {valor: "958.365", unidade: kg/m3}
+      rho_v: {valor: "0.597586", unidade: kg/m3}
+    - rotulo: ponto-critico
+      T: {valor: "647.096", unidade: K}
+      dpdT: {valor: "268e3", unidade: Pa/K}
+      rho_l: {valor: "322", unidade: kg/m3}
+      rho_v: {valor: "322", unidade: kg/m3}
+saida_esperada:
+  casos:
+    - rotulo: ponto-triplo
+      h_lv: {valor: "2500499.388214", unidade: J/kg}
+    - rotulo: ebulicao-normal
+      h_lv: {valor: "2256650", unidade: J/kg}
+    - rotulo: ponto-critico
+      h_lv: {valor: "0", unidade: J/kg}
+tolerancia:
+  por_caso:
+    ponto-triplo: {absoluta: 53, unidade: J/kg}
+    ebulicao-normal: {absoluta: 369, unidade: J/kg}
+    ponto-critico: {absoluta: 0.000001, unidade: J/kg}
+  justificativa: "Limite de arredondamento dos valores impressos: soma das derivadas parciais vezes o meio algarismo do último dígito de dp/dT, ρ' e ρ'', mais os meios algarismos de h'' e h' (52,604 J/kg e 368,888 J/kg, calculados por tools/bcct/oraculos/clapeyron_iapws.py), arredondada para cima. No ponto crítico ρ' = ρ'' = ρc por definição e a diferença esperada é exatamente zero; a tolerância cobre só o ponto flutuante."
+oraculo:
+  origem: "IAPWS-SR1-86-1992, Tabela 1, p. 7 (h'' − h' dos valores impressos)"
+  versao: "SR1-86(1992); diferenças e limites por tools/bcct/oraculos/clapeyron_iapws.py, versão 1"
+  data: "2026-12-10"
+  nota: "A tabela foi calculada pela IAPWS com 14 algarismos significativos (§8, p. 6) e impressa arredondada. Verificação de consistência: as eqs. (6) e (7) do SR1-86 são a própria relação de Clapeyron, então o caso confere a implementação da forma geral, não valida a física."
+relacoes:
+  - tipo: verifica
+    alvo: EQ-0001
+    nota: "formas “Clapeyron, forma geral” e “resolvida para a entalpia de vaporização”"
+fontes:
+  - ref: IAPWS-SR1-86-1992
+    local: "Tabela 1, p. 7; §8, p. 6"
+historico:
+  - versao: 1
+    data: "2026-12-10"
+    por: Claude Code
+    nota: "Criado no piloto da etapa K."

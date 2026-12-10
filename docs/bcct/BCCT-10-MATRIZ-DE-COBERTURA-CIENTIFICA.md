@@ -1,6 +1,6 @@
 # BCCT-10 · Matriz de cobertura científica
 
-**Base de Conhecimento Científico e Técnico (BCCT)** · versão 2 · 2026-12-09
+**Base de Conhecimento Científico e Técnico (BCCT)** · versão 2.1 · 2026-12-10
 
 | Campo | Valor |
 |---|---|
@@ -330,7 +330,7 @@ Ideias que a cobertura atual sugere. Cada uma depende de pesquisa (Programa A ou
 
 | ID | Disciplina | Oportunidade | Depende de | Estado |
 |---|---|---|---|---|
-| OPO-0001 | TX-27 | Mostrar a faixa de incerteza junto de SA, SR, DTD e CTOA | PQ-01 | registrada |
+| OPO-0001 | TX-27 | Mostrar a faixa de incerteza junto de SA, SR, DTD e CTOA | PQ-01 | analisada (etapa K; `bcct/oportunidades/`, com os 11 campos; não implementada) |
 | OPO-0002 | TX-46 | Diagnóstico calibrado com casos de campo e acurácia medida | LAC-02, PQ-05 | registrada |
 | OPO-0003 | TX-30.3 | Corrente, capacidade e potência esperadas pelo polinômio do compressor | PQ-06, PQ-08 | registrada |
 | OPO-0004 | TX-45 | Orientação de carga máxima e de ventilação para A2L e A3 (segurança do Programa A, mantida) | PQ-17 | registrada |
@@ -517,3 +517,4 @@ Enquanto estiver na fase 1:
 |---|---|---|
 | 1 | 2026-12-09 | Primeira versão: escala C0–C6; os 130 itens na taxonomia; matriz das 50 disciplinas; conhecimento parado e oportunidades; contradições; plano do Observatório |
 | 2 | 2026-12-09 | Segunda diretriz. **Seção 1 reescrita**: seis eixos (D, E, VC, X, A, U), os nove estados da diretriz, escala VC0–VC3, regras entre eixos; a escala C virou resumo (seções 1.5 e 1.6). **C6 renomeado**: era “Validado”, com o mesmo critério V3; passou a “Verificado contra referência independente”, porque V3 é verificação. Coluna “Validados (V3+)” da seção 4 renomeada “Verificados (V3+)”, pelo mesmo motivo. Disciplinas novas TX-51 a TX-58 e área IX na matriz; 15 disciplinas em D4; D5 piloto. Oportunidades com ID `OPO-0001` a `OPO-0018` (as 13 da versão 1 na mesma ordem, mais 5). Dependências novas na seção 6.2. Alertas: o de confiabilidade D/E passou a distinguir entrada nova de legado; três alertas novos. **Seção 7.7** nova, com 21 indicadores em famílias que não se somam, contados por script |
+| 2.1 | 2026-12-10 | Seção 5.3: `OPO-0001` passou de “registrada” a “analisada”, com o registro legível por máquina criado na etapa K ([BCCT-14](BCCT-14-RELATORIO-DA-FASE-1.md), §3). Nada implementado |

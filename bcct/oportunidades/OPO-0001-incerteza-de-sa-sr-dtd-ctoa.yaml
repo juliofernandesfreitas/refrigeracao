@@ -1,0 +1,27 @@
+# Oportunidade do BCCT-10 §5.3 (mesmo ID e título), analisada no piloto da etapa K. Não implementada.
+id: OPO-0001
+tipo: oportunidade
+titulo: Mostrar a faixa de incerteza junto de SA, SR, DTD e CTOA
+versao: 1
+situacao: analisada
+origem: [EQ-0001, PRP-0001, CPT-0001, JCGM-100-2008, PB-001, PB-006, PQ-01, TX-27.2]
+fenomenos: "Toda leitura de manômetro e de termômetro tem incerteza. O superaquecimento (SA) e o subresfriamento (SR) são diferenças entre uma temperatura medida no tubo e a temperatura de saturação inferida da pressão medida; a incerteza da pressão chega à temperatura de saturação multiplicada pela sensibilidade dT_sat/dP, que é o inverso da inclinação da curva de pressão de vapor e vem da relação de Clapeyron: dT_sat/dP = T·(v'' − v')/h_lv (EQ-0001). Quando duas grandezas usam a mesma leitura (por exemplo DTD e CTOA a partir da mesma pressão), os erros são correlacionados."
+equacoes_e_modelos: [EQ-0001, PB-001, PB-068]
+dados_de_entrada: "Pressão medida (manômetro analógico ou digital, ou transdutor), com a incerteza declarada pelo fabricante ou pela calibração; temperatura de tubo (termopar, termistor), com a sua incerteza; pressão atmosférica local quando a leitura é manométrica; o fluido. Valores típicos de incerteza de instrumento de campo não foram levantados no piloto (pendência)."
+resultados_esperados: "Incerteza padrão u e incerteza expandida U = k·u (com k declarado) de T_sat, SA, SR, DTD e CTOA, em K. Ordem de grandeza na água a 373,1243 K, só como ilustração: dP/dT = 3,616 kPa/K (IAPWS-SR1-86-1992, Tabela 1), então u(P) = 1 kPa dá u(T_sat) ≈ 0,28 K. Para refrigerantes, os números dependem do fluido e da temperatura e não foram calculados. A faixa é uma incerteza metrológica, nunca uma probabilidade de diagnóstico."
+funcionalidades_possiveis: "Exibir “SR = 5,2 ± 0,8 K (k = 2)”; avisar quando a diferença entre o valor medido e a faixa recomendada é menor que a incerteza; indicar qual leitura domina a incerteza (coeficientes de sensibilidade do GUM)."
+dependencias: "Científicas: lei de propagação de primeira ordem do GUM, JCGM-100-2008 5.1.2 eq. (10) e 5.1.3 eqs. (11a) e (11b), p. 19; entradas correlacionadas, 5.2.2 eq. (13), p. 21; distribuição retangular para especificação de fabricante, 4.3.7 eqs. (6) e (7), p. 13; Monte Carlo para não linearidade forte (JCGM-101, alvo; PB-068); PB-001 e PQ-01. Computacionais: dP/dT por fluido e temperatura, que pode sair por diferença finita da tabela P×T existente (TER-001) sem dado novo, ou pela forma geral de Clapeyron se houver h_lv e volumes (não estão no pacote do app hoje). Custo de cálculo desprezível no celular (algumas multiplicações por leitura). Nenhum código do app foi tocado."
+limitacoes: "(1) Propagação de primeira ordem: perde exatidão com não linearidade forte (nota de 5.1.2 do GUM), por exemplo perto do ponto crítico. (2) Clapeyron vale para substância pura: em misturas zeotrópicas, a sensibilidade ao longo das linhas de bolha e de orvalho tem de sair da própria tabela, não da EQ-0001. (3) Não inclui a incerteza do modelo da tabela de saturação (TER-001) nem a não representatividade da medição (sensor mal acoplado ao tubo, regime não permanente), que pode ser maior que a do instrumento. (4) Depende de o técnico informar a incerteza do instrumento; sem isso, a faixa seria uma suposição. (5) A faixa não diz se o diagnóstico está certo."
+viabilidade:
+  nivel: alta
+  justificativa: "As fórmulas são de primeira ordem, a inclinação dP/dT pode ser tirada da tabela que o app já tem, e o cálculo é barato. O que falta é científico e de produto: valores de incerteza dos instrumentos usados no campo e a decisão de como mostrar a faixa."
+requisitos_de_validacao:
+  casos: "Verificação: exemplo resolvido do GUM reproduzido; comparação da primeira ordem com Monte Carlo (JCGM-101) num caso não linear; dP/dT por diferença finita da tabela contra a forma geral de Clapeyron num fluido com dados completos. Validação: medições repetidas com instrumentos de campo contra um padrão calibrado, para conferir que a faixa calculada cobre a dispersão observada."
+  independencia: [implementacao, experimento]
+  classe: C
+beneficios: "O técnico passa a saber se uma diferença de 1 K no SR ou no SA é real ou está dentro do erro do instrumento, o que reduz trocas de carga e de componente feitas por leitura incerta."
+historico:
+  - versao: 1
+    data: "2026-12-10"
+    por: Claude Code
+    nota: "Analisada no piloto da etapa K (os 11 campos do BCCT-11 §15). Registrada desde a versão 2 do BCCT-10; nenhuma implementação."

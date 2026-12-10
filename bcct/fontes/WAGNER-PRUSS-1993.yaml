@@ -1,0 +1,21 @@
+id: WAGNER-PRUSS-1993
+tipo: artigo
+titulo: "International Equations for the Saturation Properties of Ordinary Water Substance. Revised According to the International Temperature Scale of 1990. Addendum to J. Phys. Chem. Ref. Data 16, 893 (1987)"
+autor_ou_editor: "W. Wagner e A. Pruss"
+ano: 1993
+edicao: "J. Phys. Chem. Ref. Data 22, 783 (1993)"
+identificadores:
+  doi: 10.1063/1.555926
+  url: https://srd.nist.gov/jpcrdreprint/1.555926.pdf
+acesso: direto
+acesso_nota: "Reimpressão baixada do NIST em 2026-12-10. Adendo da conversão para a ITS-90; reproduz as equações do release revisado. Usado só para confirmar que o SR1-86(1992) é a versão ITS-90."
+hash_original: d3ad8ba765c1ef9bd1e70f798ca63a0af23b1223d6f4204a70ed24c7fde07a93
+nivel_F: F5
+licenca: "© 1993 AIP para o NIST. Citar e parafrasear."
+situacao: vigente
+versao: 1
+historico:
+  - versao: 1
+    data: "2026-12-10"
+    por: Claude Code
+    nota: "Registrada no piloto da etapa K."

@@ -1,0 +1,32 @@
+id: GRZ-0005
+tipo: grandeza
+titulo: "Massa específica"
+versao: 1
+situacao: Analisada
+natureza: consolidado
+revisao: R0
+estado:
+  conteudo: E2
+  validacao: VC0
+  autorizacao: A0
+no_principal: TX-27.1
+nos_secundarios: [TX-01.7]
+simbolo: rho
+dimensao:
+  massa: 1
+  comprimento: -3
+unidade_si: "kg/m3"
+unidades_aceitas:
+  - unidade: "g/cm3"
+    fator: 1000
+fontes:
+  - ref: BIPM-SI-2019
+    local: "§2.3.3 (pp. 132–133)"
+  - ref: IAPWS-SR1-86-1992
+    local: "ρ' e ρ'' em kg/m³, eqs. (2) e (3), pp. 3–4"
+notas: "Massa por unidade de volume; inverso do volume específico (GRZ-0011)."
+historico:
+  - versao: 1
+    data: "2026-12-10"
+    por: Claude Code
+    nota: "Criada no piloto da etapa K, com as fontes abertas."

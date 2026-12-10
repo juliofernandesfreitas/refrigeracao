@@ -18,13 +18,13 @@
 | [09](BCCT-09-TAXONOMIA-CIENTIFICA-ENCICLOPEDICA.md) | Taxonomia científica enciclopédica | O mapa das 58 disciplinas e 542 subdisciplinas, desdobradas sem grau máximo | Aprovada (versão 2.1) |
 | [10](BCCT-10-MATRIZ-DE-COBERTURA-CIENTIFICA.md) | Matriz de cobertura e Observatório | Estados do conhecimento, cobertura por disciplina, oportunidades e indicadores, sem percentuais | Proposta (versão 2) |
 | [11](BCCT-11-PLANO-DE-EXPANSAO-ENCICLOPEDICA.md) | Plano de expansão · **Programa B** | Como pesquisar todas as disciplinas, com rigor e sem limite; ciclos pelas prioridades; descoberta de aplicações | Aprovado (versão 2.1) |
-| [12](BCCT-12-ARQUITETURA-DE-CONSUMO-DO-CONHECIMENTO.md) | Arquitetura de consumo | Como a base cresce e chega ao celular sem pesar; respostas ARQ-01 a ARQ-10; motor universal de inferência | Aprovada (versão 2.1); etapa J executada |
+| [12](BCCT-12-ARQUITETURA-DE-CONSUMO-DO-CONHECIMENTO.md) | Arquitetura de consumo | Como a base cresce e chega ao celular sem pesar; respostas ARQ-01 a ARQ-10; motor universal de inferência | Aprovada (versão 2.2); etapas J e K executadas |
 | [13](BCCT-13-RELATORIO-DA-SEGUNDA-REVISAO.md) | Relatório da segunda revisão | O que foi aceito, recusado ou modificado da revisão do ChatGPT; inconsistências; pendências; próxima etapa | Avaliado (1.1): decisões e autorização da Fase 1 |
-| [14](BCCT-14-RELATORIO-DA-FASE-1.md) | Relatório da Fase 1 | O que cada etapa da Fase 1 (J, K, L, R) entregou: arquivos, testes, resultados, limitações e critérios de aceitação | Etapa J apresentada; K, L e R não iniciadas |
+| [14](BCCT-14-RELATORIO-DA-FASE-1.md) | Relatório da Fase 1 | O que cada etapa da Fase 1 (J, K, L, R) entregou: arquivos, testes, resultados, limitações e critérios de aceitação | Etapas J e K apresentadas; L e R não iniciadas |
 
 ## Registro legível por máquina
 
-Os dados da base ficam em [`bcct/`](../../bcct/README.md), na raiz do repositório: esquemas JSON (etapa J) e, a partir da etapa K, as entradas. Os documentos desta pasta são a governança; o registro é o que o compilador lê ([BCCT-12](BCCT-12-ARQUITETURA-DE-CONSUMO-DO-CONHECIMENTO.md), §5).
+Os dados da base ficam em [`bcct/`](../../bcct/README.md), na raiz do repositório: esquemas JSON (etapa J) e as entradas reais do piloto (etapa K). Os documentos desta pasta são a governança; o registro é o que o compilador lê ([BCCT-12](BCCT-12-ARQUITETURA-DE-CONSUMO-DO-CONHECIMENTO.md), §5).
 
 ## Ordem de leitura sugerida
 
@@ -57,4 +57,4 @@ Os dados da base ficam em [`bcct/`](../../bcct/README.md), na raiz do repositór
 
 ## Nesta etapa
 
-Nenhum arquivo de código, dado, fórmula, regra de diagnóstico ou interface do app foi alterado. A etapa J da Fase 1 criou a infraestrutura do registro legível por máquina ([`bcct/`](../../bcct/README.md): esquemas e validador, ainda sem entradas reais; relatório no [BCCT-14](BCCT-14-RELATORIO-DA-FASE-1.md)). Os motores propostos no BCCT-12 ainda não existem. A implementação do Ecossistema de Adegas está pausada, com o plano do PR #92 preservado.
+Nenhum arquivo de código, dado, fórmula, regra de diagnóstico ou interface do app foi alterado. A etapa J da Fase 1 criou a infraestrutura do registro legível por máquina ([`bcct/`](../../bcct/README.md): esquemas e validador), e a etapa K, o piloto com as primeiras entradas reais e o compilador (relatório no [BCCT-14](BCCT-14-RELATORIO-DA-FASE-1.md)). Todas as entradas estão em A0: nenhuma foi autorizada para uso operacional. Os motores propostos no BCCT-12 ainda não existem. A implementação do Ecossistema de Adegas está pausada, com o plano do PR #92 preservado.

@@ -1,0 +1,47 @@
+# Entrada real do piloto da etapa K. Sem arquivo de dados: os números saem da implementação de referência.
+id: PRP-0001
+tipo: propriedade
+titulo: Propriedades de saturação da água ordinária pela IAPWS SR1-86(1992)
+versao: 1
+situacao: Analisada
+no_principal: TX-11.8
+nos_secundarios: [TX-07.6, TX-16.2]
+natureza: correlacao-empirica
+revisao: R0
+estado:
+  conteudo: E3
+  validacao: VC1
+  autorizacao: A0
+fluido: água ordinária (VSMOW)
+grandezas: [GRZ-0001, GRZ-0002, GRZ-0005, GRZ-0010]
+faixa: "273,16 K ≤ T ≤ 647,096 K (eq. (10), p. 6)"
+passo: "não tabelado: cálculo pontual pelas eqs. (1) a (9)"
+gerador:
+  script: tools/bcct/referencia/iapws-sr1-86.ts
+  ferramenta: TypeScript (só build e testes)
+  versao: "1"
+equacao_de_estado: "Não é equação de estado: correlações de saturação do IAPWS-SR1-86-1992, eqs. (1) a (9); h e s saem da relação de Clapeyron aplicada às funções auxiliares α e φ"
+incerteza: "As incertezas das correlações são as da Tabela 3 das IAPS Skeleton Tables 1985 (SR1-86, §7, p. 6), documento não consultado (alvo). A comparação publicada com os dados experimentais está em SAUL-WAGNER-1987, Figs. 1 e 2 (pp. 894–895): pressão de vapor dentro de cerca de ±0,1 %, ρ'' até cerca de ±0,5 % perto do crítico (leitura das figuras)."
+origem_dos_dados: [publicacao]
+licenca_dos_dados:
+  situacao: conferida
+  data: "2026-12-10"
+  ref: IAPWS-SR1-86-1992
+  nota: "“Unrestricted publication allowed in all countries.” (p. 1)"
+fontes:
+  - ref: IAPWS-SR1-86-1992
+    local: "eqs. (1) a (9), pp. 3–5; domínio, eq. (10), p. 6; Tabela 1, p. 7"
+  - ref: SAUL-WAGNER-1987
+    local: "Figs. 1 e 2 e texto, pp. 894–895: comparação com os dados experimentais selecionados"
+  - ref: WAGNER-PRUSS-1993
+    local: "adendo da conversão para a ITS-90 (o SR1-86(1992) é a versão ITS-90)"
+relacoes:
+  - tipo: depende_de
+    alvo: EQ-0001
+    nota: "h', h'', s' e s'' saem da forma resolvida de Clapeyron aplicada a α e φ (eqs. 6 a 9)"
+notas: "VC1, e não mais: a fonte publica a comparação com dados experimentais (Saul e Wagner, Figs. 1 e 2), conferida aqui por leitura das figuras e por um ponto recalculado (CV-0004, pressão do ponto triplo contra a medição de Guildner et al.). Os dados medidos participaram do ajuste das correlações; falta confirmação por dados novos ou por outro grupo para VC2. A VC1 vale para a pressão de vapor, que é o que o CV-0004 confere; para ρ'' e h a comparação é só a publicada. Não é dado de refrigerante: serve de sistema de referência bem caracterizado para os casos de EQ-0001 e MOD-0001."
+historico:
+  - versao: 1
+    data: "2026-12-10"
+    por: Claude Code
+    nota: "Criada no piloto da etapa K."

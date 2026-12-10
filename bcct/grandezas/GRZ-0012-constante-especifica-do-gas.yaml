@@ -1,0 +1,33 @@
+id: GRZ-0012
+tipo: grandeza
+titulo: "Constante específica de um gás (R/M)"
+versao: 1
+situacao: Analisada
+natureza: consolidado
+revisao: R0
+estado:
+  conteudo: E2
+  validacao: VC0
+  autorizacao: A0
+no_principal: TX-27.1
+nos_secundarios: [TX-01.7]
+simbolo: R_esp
+dimensao:
+  comprimento: 2
+  tempo: -2
+  temperatura_termodinamica: -1
+unidade_si: "J/(kg*K)"
+unidades_aceitas:
+  - unidade: "kJ/(kg*K)"
+    fator: 1000
+fontes:
+  - ref: IAPWS-R6-95-2018
+    local: "eq. (3), R = 0,461 518 05 kJ kg⁻¹ K⁻¹ para a água, p. 3"
+  - ref: CODATA-2022
+    local: "R molar"
+notas: "Constante molar dos gases dividida pela massa molar da substância. Tem a dimensão da entropia específica e da capacidade térmica específica, que são outras grandezas."
+historico:
+  - versao: 1
+    data: "2026-12-10"
+    por: Claude Code
+    nota: "Criada no piloto da etapa K, com as fontes abertas."

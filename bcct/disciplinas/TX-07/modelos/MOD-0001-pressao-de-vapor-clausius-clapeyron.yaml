@@ -1,0 +1,46 @@
+# Entrada real do piloto da etapa K.
+id: MOD-0001
+tipo: modelo
+titulo: Modelo de pressão de vapor de Clausius-Clapeyron com entalpia de vaporização constante (ln P linear em 1/T)
+versao: 1
+situacao: Analisada
+no_principal: TX-07.5
+nos_secundarios: [TX-07.6, TX-11.12, TX-01.10]
+natureza: modelo-aproximado
+revisao: R0
+estado:
+  conteudo: E3
+  validacao: VC0
+  autorizacao: A0
+equacoes: [EQ-0001, EQ-0002]
+hipoteses:
+  - "H1: volume do líquido desprezível diante do volume do vapor"
+  - "H2: vapor saturado como gás ideal (EQ-0002)"
+  - "H3: entalpia de vaporização constante entre T1 e T2"
+  - "substância pura, fora de estados metaestáveis"
+entradas: [GRZ-0001, GRZ-0002, GRZ-0010, GRZ-0012]
+saidas: [GRZ-0001]
+validade: "Intervalos curtos de temperatura, longe do ponto crítico, em substância pura. Para a água, os erros medidos contra a Tabela 1 do IAPWS SR1-86 estão no CV-0002; para outros fluidos não há caso."
+deducao: deducoes/EQ-0001.md
+incerteza_de_modelo: "Água, do ponto triplo (273,16 K, 611,657 Pa) a 373,1243 K: P2 calculado erra +22,6 % com h_lv tomado em T1, −27,0 % com h_lv em T2 e −5,4 % com a média (CV-0002). O erro cresce com o intervalo e com a variação de h_lv; o erro de primeira ordem em P2 por um erro relativo ε em h_lv é ε·(h_lv/R_esp)·|1/T2 − 1/T1|. Nenhum número aqui se transfere a refrigerantes sem caso próprio."
+fontes:
+  - ref: IAPWS-SR1-86-1992
+    local: "Tabela 1, p. 7: pontos de referência usados para quantificar o erro (T, p, h', h'')"
+  - ref: IAPWS-R6-95-2018
+    local: "eq. (4), p. 3, e Tabela 3, p. 11: separação em gás ideal e parte residual, base da hipótese H2"
+relacoes:
+  - tipo: aproxima
+    alvo: EQ-0001
+    nota: "é a forma integrada de Clausius-Clapeyron da EQ-0001 com as hipóteses H1, H2 e H3"
+  - tipo: depende_de
+    alvo: EQ-0002
+  - tipo: usado_por
+    alvo: TER-002
+    nota: "a interpolação ln P × 1/T de src/core/saturacao.ts usa a forma funcional deste modelo entre nós de 1 K, com a inclinação tirada dos próprios nós (não de h_lv/R_esp). Por isso H1 e H2 não limitam a interpolação e H3 vale só sobre 1 K. Nenhum código foi alterado; o marcador BCCT no app fica para quando o Júlio liberar a ligação."
+casos: [CV-0002]
+notas: "Consequência computacional: duas constantes por intervalo (ln P1 e h_lv/R_esp) e uma exponencial. Bom para interpolar entre nós próximos de uma tabela confiável; ruim para extrapolar além dela. Equações de pressão de vapor com mais termos (a eq. (1) do SR1-86, por exemplo) corrigem a hipótese H3."
+historico:
+  - versao: 1
+    data: "2026-12-10"
+    por: Claude Code
+    nota: "Criada no piloto da etapa K."

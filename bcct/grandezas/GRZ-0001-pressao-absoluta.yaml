@@ -1,0 +1,37 @@
+id: GRZ-0001
+tipo: grandeza
+titulo: "Pressão absoluta"
+versao: 1
+situacao: Analisada
+natureza: consolidado
+revisao: R0
+estado:
+  conteudo: E2
+  validacao: VC0
+  autorizacao: A0
+no_principal: TX-27.1
+nos_secundarios: [TX-01.7]
+simbolo: P
+dimensao:
+  massa: 1
+  comprimento: -1
+  tempo: -2
+unidade_si: "Pa"
+unidades_aceitas:
+  - unidade: "kPa"
+    fator: 1000
+    nota: "usual nos cálculos do app (pressão absoluta em kPa)"
+  - unidade: "MPa"
+    fator: 1000000
+  - unidade: "bar"
+    fator: 100000
+    nota: "1 bar = 0,1 MPa = 10⁵ Pa (BIPM-SI-2019, Tabela 8, p. 140); unidade fora do SI"
+fontes:
+  - ref: BIPM-SI-2019
+    local: "Tabela 4 (pascal, Pa = kg m⁻¹ s⁻², p. 133) e Tabela 8 (bar, p. 140)"
+notas: "Força normal por unidade de área, medida a partir do vácuo absoluto. Distinta da pressão manométrica, que é diferença em relação à pressão atmosférica local; a conversão entre as duas exige a pressão atmosférica e não é um fator fixo, por isso não aparece em unidades_aceitas."
+historico:
+  - versao: 1
+    data: "2026-12-10"
+    por: Claude Code
+    nota: "Criada no piloto da etapa K, com as fontes abertas."

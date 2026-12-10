@@ -1,0 +1,33 @@
+id: GRZ-0011
+tipo: grandeza
+titulo: "Volume específico"
+versao: 1
+situacao: Analisada
+natureza: consolidado
+revisao: R0
+estado:
+  conteudo: E2
+  validacao: VC0
+  autorizacao: A0
+no_principal: TX-27.1
+nos_secundarios: [TX-01.7]
+simbolo: v
+dimensao:
+  comprimento: 3
+  massa: -1
+unidade_si: "m3/kg"
+unidades_aceitas:
+  - unidade: "dm3/kg"
+    fator: 0.001
+  - unidade: "cm3/g"
+    fator: 0.001
+    nota: "unidade usada por OSBORNE-STIMSON-GINNINGS-1939, Tabela 13"
+fontes:
+  - ref: BIPM-SI-2019
+    local: "§2.3.3 (pp. 132–133)"
+notas: "Volume por unidade de massa; inverso da massa específica (GRZ-0005)."
+historico:
+  - versao: 1
+    data: "2026-12-10"
+    por: Claude Code
+    nota: "Criada no piloto da etapa K, com as fontes abertas."

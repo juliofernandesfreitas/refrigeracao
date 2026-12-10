@@ -1,0 +1,31 @@
+id: GRZ-0002
+tipo: grandeza
+titulo: "Temperatura termodinâmica"
+versao: 1
+situacao: Analisada
+natureza: consolidado
+revisao: R0
+estado:
+  conteudo: E2
+  validacao: VC0
+  autorizacao: A0
+no_principal: TX-27.1
+nos_secundarios: [TX-01.7]
+simbolo: T
+dimensao:
+  temperatura_termodinamica: 1
+unidade_si: "K"
+unidades_aceitas:
+  - unidade: "°C"
+    fator: 1
+    deslocamento: 273.15
+    nota: "t/°C = T/K − 273,15 (BIPM-SI-2019, p. 129). Só para valores de temperatura: diferenças de temperatura se escrevem em K (convenção do repositório)."
+fontes:
+  - ref: BIPM-SI-2019
+    local: "§2.2 e Tabela 1 (constantes definidoras, pp. 123–124); temperatura Celsius, p. 129"
+notas: "Grandeza de base do SI; o kelvin é definido fixando o valor numérico da constante de Boltzmann (SI de 2019)."
+historico:
+  - versao: 1
+    data: "2026-12-10"
+    por: Claude Code
+    nota: "Criada no piloto da etapa K, com as fontes abertas."

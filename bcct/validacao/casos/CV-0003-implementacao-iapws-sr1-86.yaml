@@ -1,0 +1,86 @@
+# Caso real do piloto da etapa K: verificação da implementação de referência e do seu domínio.
+id: CV-0003
+tipo: caso
+titulo: Implementação de referência do IAPWS SR1-86 contra a Tabela 1 e recusa fora do domínio
+versao: 1
+situacao: Analisada
+no_principal: TX-11.8
+natureza: consolidado
+revisao: R0
+estado:
+  conteudo: E3
+  validacao: VC0
+  autorizacao: A0
+proposito: verificacao
+independencia: implementacao
+conjunto: aberto
+entrada:
+  executor: iapws-sr1-86/saturacao
+  casos:
+    - rotulo: ponto-triplo
+      T: {valor: "273.16", unidade: K}
+    - rotulo: ebulicao-normal
+      T: {valor: "373.1243", unidade: K}
+    - rotulo: ponto-critico
+      T: {valor: "647.096", unidade: K}
+    - rotulo: abaixo-do-ponto-triplo
+      T: {valor: "273.15", unidade: K}
+    - rotulo: acima-do-ponto-critico
+      T: {valor: "647.1", unidade: K}
+saida_esperada:
+  casos:
+    - rotulo: ponto-triplo
+      p: {valor: "611.657", unidade: Pa}
+      dpdT: {valor: "44.436693", unidade: Pa/K}
+      rho_l: {valor: "999.789", unidade: kg/m3}
+      rho_v: {valor: "0.00485426", unidade: kg/m3}
+      alfa: {valor: "-11.529101", unidade: J/kg}
+      h_l: {valor: "0.611786", unidade: J/kg}
+      h_v: {valor: "2500.5e3", unidade: J/kg}
+      fi: {valor: "-0.04", unidade: J/(kg*K)}
+      s_l: {valor: "0", unidade: J/(kg*K)}
+      s_v: {valor: "9.154e3", unidade: J/(kg*K)}
+    - rotulo: ebulicao-normal
+      p: {valor: "0.101325e6", unidade: Pa}
+      dpdT: {valor: "3.616e3", unidade: Pa/K}
+      rho_l: {valor: "958.365", unidade: kg/m3}
+      rho_v: {valor: "0.597586", unidade: kg/m3}
+      alfa: {valor: "417.65e3", unidade: J/kg}
+      h_l: {valor: "419.05e3", unidade: J/kg}
+      h_v: {valor: "2675.7e3", unidade: J/kg}
+      fi: {valor: "1.303e3", unidade: J/(kg*K)}
+      s_l: {valor: "1.307e3", unidade: J/(kg*K)}
+      s_v: {valor: "7.355e3", unidade: J/(kg*K)}
+    - rotulo: ponto-critico
+      p: {valor: "22.064e6", unidade: Pa}
+      dpdT: {valor: "268e3", unidade: Pa/K}
+      rho_l: {valor: "322", unidade: kg/m3}
+      rho_v: {valor: "322", unidade: kg/m3}
+      alfa: {valor: "1548e3", unidade: J/kg}
+      h_l: {valor: "2086.6e3", unidade: J/kg}
+      h_v: {valor: "2086.6e3", unidade: J/kg}
+      fi: {valor: "3.578e3", unidade: J/(kg*K)}
+      s_l: {valor: "4.410e3", unidade: J/(kg*K)}
+      s_v: {valor: "4.410e3", unidade: J/(kg*K)}
+    - rotulo: abaixo-do-ponto-triplo
+      recusa: true
+    - rotulo: acima-do-ponto-critico
+      recusa: true
+tolerancia:
+  padrao: {meio_ultimo_algarismo: true}
+  justificativa: "A Tabela 1 foi calculada com 14 algarismos significativos e impressa arredondada (§8, p. 6): a implementação certa reproduz cada valor impresso dentro de meio algarismo do último dígito. As temperaturas fora de 273,16 K a 647,096 K (eq. (10)) devem ser recusadas."
+oraculo:
+  origem: "IAPWS-SR1-86-1992, Tabela 1, p. 7, e eq. (10), p. 6"
+  versao: "SR1-86(1992)"
+  data: "2026-12-10"
+relacoes:
+  - tipo: verifica
+    alvo: PRP-0001
+fontes:
+  - ref: IAPWS-SR1-86-1992
+    local: "Tabela 1, p. 7; eq. (10), p. 6; §8, p. 6"
+historico:
+  - versao: 1
+    data: "2026-12-10"
+    por: Claude Code
+    nota: "Criado no piloto da etapa K."

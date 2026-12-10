@@ -1,0 +1,51 @@
+# Caso real do piloto da etapa K: validação (experimento) da pressão de vapor no ponto triplo.
+id: CV-0004
+tipo: caso
+titulo: Pressão do ponto triplo pela eq. (1) do IAPWS SR1-86 contra a medição de Guildner, Johnson e Jones (1976)
+versao: 1
+situacao: Analisada
+no_principal: TX-11.8
+nos_secundarios: [TX-11.1]
+natureza: consolidado
+revisao: R0
+estado:
+  conteudo: E3
+  validacao: VC0
+  autorizacao: A0
+proposito: validacao
+independencia: experimento
+conjunto: aberto
+entrada:
+  executor: iapws-sr1-86/pressao
+  casos:
+    - rotulo: ponto-triplo
+      T: {valor: "273.16", unidade: K}
+saida_esperada:
+  casos:
+    - rotulo: ponto-triplo
+      p: {valor: "611.657", unidade: Pa}
+tolerancia:
+  padrao: {absoluta: 0.010, unidade: Pa}
+  justificativa: "Incerteza declarada para a medição, (611,657 ± 0,010) Pa (IAPWS-G5-01-2026, §4.2, p. 5). O G5 não diz se é incerteza padrão ou expandida nem o fator de abrangência: a tolerância usa o número como está, e isso fica como pendência até abrir o original."
+oraculo:
+  origem: "GUILDNER-JOHNSON-JONES-1976, valor recomendado por IAPWS-G5-01-2026, §4.2, p. 5"
+  versao: "G5-01(2026)"
+  data: "2026-12-10"
+  nota: "Valor medido, obtido por citação (o artigo original não foi aberto). A medição está entre os dados usados no ajuste das equações de saturação (SAUL-WAGNER-1987, legenda da Fig. 1): a concordância mostra a correlação reproduzindo o dado que a gerou, o exemplo de VC1 do BCCT-10 §1.3, e não confirmação independente (VC2)."
+relacoes:
+  - tipo: valida
+    alvo: PRP-0001
+    nota: "só a pressão de vapor, num ponto"
+fontes:
+  - ref: IAPWS-G5-01-2026
+    local: "§4.2, p. 5"
+  - ref: GUILDNER-JOHNSON-JONES-1976
+    local: "a confirmar"
+    nota: "original não aberto"
+  - ref: SAUL-WAGNER-1987
+    local: "Fig. 1, p. 894 (legenda: Guildner et al. 1976 entre os dados selecionados)"
+historico:
+  - versao: 1
+    data: "2026-12-10"
+    por: Claude Code
+    nota: "Criado no piloto da etapa K."
