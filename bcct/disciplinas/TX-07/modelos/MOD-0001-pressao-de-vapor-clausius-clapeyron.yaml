@@ -2,7 +2,7 @@
 id: MOD-0001
 tipo: modelo
 titulo: Modelo de pressão de vapor de Clausius-Clapeyron com entalpia de vaporização constante (ln P linear em 1/T)
-versao: 1
+versao: 2
 situacao: Analisada
 no_principal: TX-07.5
 nos_secundarios: [TX-07.6, TX-11.12, TX-01.10]
@@ -34,13 +34,14 @@ relacoes:
     nota: "é a forma integrada de Clausius-Clapeyron da EQ-0001 com as hipóteses H1, H2 e H3"
   - tipo: depende_de
     alvo: EQ-0002
-  - tipo: usado_por
-    alvo: TER-002
-    nota: "a interpolação ln P × 1/T de src/core/saturacao.ts usa a forma funcional deste modelo entre nós de 1 K, com a inclinação tirada dos próprios nós (não de h_lv/R_esp). Por isso H1 e H2 não limitam a interpolação e H3 vale só sobre 1 K. Nenhum código foi alterado; o marcador BCCT no app fica para quando o Júlio liberar a ligação."
 casos: [CV-0002]
-notas: "Consequência computacional: duas constantes por intervalo (ln P1 e h_lv/R_esp) e uma exponencial. Bom para interpolar entre nós próximos de uma tabela confiável; ruim para extrapolar além dela. Equações de pressão de vapor com mais termos (a eq. (1) do SR1-86, por exemplo) corrigem a hipótese H3."
+notas: "Não é o que o app executa: a interpolação de src/core/saturacao.ts (TER-002) tem a mesma forma funcional (ln P linear em 1/T), mas é um método numérico de interpolação numa tabela de propriedades gerada por equação de estado (TER-001, CoolProp), com os dois coeficientes tirados dos nós a 1 K, e não este modelo físico: não usa h_lv nem R_esp, não depende das hipóteses H1, H2 e H3 e vale também para as tabelas de bolha e de orvalho das misturas zeotrópicas, onde a forma de substância pura de Clapeyron e de Clausius-Clapeyron não se aplica (as fases coexistentes têm composições diferentes). Na água (SR1-86), a 600 K, a inclinação tirada dos nós é 1,85 vez −h_lv/R_esp, e mesmo assim a interpolação reproduz a pressão entre os nós com erro relativo menor que 1e-6 (tests/bcct/adversariais.test.ts, K-AUD-10). Consequência computacional: duas constantes por intervalo (ln P1 e h_lv/R_esp) e uma exponencial. Bom para interpolar entre nós próximos de uma tabela confiável; ruim para extrapolar além dela. Equações de pressão de vapor com mais termos (a eq. (1) do SR1-86, por exemplo) corrigem a hipótese H3."
 historico:
   - versao: 1
     data: "2026-12-10"
     por: Claude Code
     nota: "Criada no piloto da etapa K."
+  - versao: 2
+    data: "2026-12-10"
+    por: Claude Code
+    nota: "Etapa K+ (K-AUD-10): retirada a relação usado_por TER-002. Texto anterior da nota da relação: “a interpolação ln P × 1/T de src/core/saturacao.ts usa a forma funcional deste modelo entre nós de 1 K, com a inclinação tirada dos próprios nós (não de h_lv/R_esp). Por isso H1 e H2 não limitam a interpolação e H3 vale só sobre 1 K. Nenhum código foi alterado; o marcador BCCT no app fica para quando o Júlio liberar a ligação.” A interpolação do app compartilha só a forma funcional; não representa este modelo (notas). Nenhum código do app foi alterado."

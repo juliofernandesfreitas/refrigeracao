@@ -19,6 +19,12 @@
  * seguinte: consistência dimensional não é prova física, caso de verificação que passa não é validação, e
  * validação não é autorização.
  *
+ * Etapa K+ (BCCT-14 §4): casos e comparações com identificador próprio (CV/rótulo/saída), estrutura conferida antes de
+ * executar, exceções classificadas (só violação de domínio declarada conta como recusa), tolerâncias tipadas,
+ * evidência estruturada de verificação (entrada, versão, caso, módulo com hash, marcador, oráculo, comparações),
+ * escopo da validação, VC1 × VC2 × VC3 pelos critérios do BCCT-10 §1.3, registros de revisão e dependências
+ * computacionais transitivas na autorização.
+ *
  * Nenhuma expressão é avaliada: as fórmulas textuais só servem para a checagem dimensional (dimensoes.ts), e os
  * casos chamam funções TypeScript declaradas no registro de executores. Nenhum caminho lido de YAML é importado.
  * Roda só no build e nos testes; nada daqui entra no bundle do app.
@@ -31,6 +37,7 @@ import { lerCatalogo, type EntradaCatalogo } from './catalogo';
 import { type Dimensao, dimensaoDeObjeto, iguais, lerUnidade, paraSIExato, textoDimensao, type Unidade } from './unidades';
 import { conferirExpressao } from './dimensoes';
 import { EXECUTORES, type Executor } from './referencia/executores';
+import { ErroDeDominio, ErroDeEntrada } from './referencia/erros';
 
 // ---------------------------------------------------------------------------------------------- tipos públicos
 
@@ -57,24 +64,79 @@ export interface Aresta {
   nota?: string;
 }
 
+export type TipoTolerancia = 'computacional' | 'erro-de-modelo' | 'incerteza-experimental';
 export interface ComparacaoSaida {
+  /** Identificador da verificação: CV/rótulo/saída (K-AUD-02). */
+  id: string;
   saida: string;
   esperado: number;
   obtido: number;
-  /** Tolerância usada, em SI, ou a faixa de desvio relativo. */
+  /** Critério de aceitação, legível. */
   criterio: string;
+  /** Limite de |obtido − esperado| em SI; null quando o critério é uma faixa de desvio relativo. */
+  limite: number | null;
+  tipoTolerancia: TipoTolerancia;
   desvioRelativo: number | null;
   passou: boolean;
 }
+/**
+ * Classe de uma falha (K-AUD-04). Só “dominio” (ErroDeDominio lançado pela implementação) conta como recusa correta.
+ * configuracao: o caso não pôde ser montado (executor, entrada, unidade, tolerância); entrada-invalida: ErroDeEntrada;
+ * implementacao: erro de programação ou resultado com forma errada; computacional: resultado não finito ou RangeError
+ * comum; inesperada: qualquer outra exceção.
+ */
+export type ClasseFalha = 'dominio' | 'entrada-invalida' | 'implementacao' | 'computacional' | 'configuracao' | 'inesperada';
 export interface ResultadoCaso {
+  /** Identificador do caso: CV/rótulo (K-AUD-02). */
+  id: string;
   cv: string;
   rotulo: string;
   executor: string;
   proposito: string;
   independencia: string;
   situacao: 'passou' | 'falhou' | 'nao-executado';
+  classe?: ClasseFalha;
   motivo?: string;
   comparacoes: ComparacaoSaida[];
+}
+
+/** Faixa de uma entrada nos casos executados (SI). */
+export interface Faixa {
+  min: number;
+  max: number;
+  unidade: string;
+}
+/** Escopo da validação de uma entrada, compilado dos casos de validação que passam (K-AUD-09). */
+export interface EscopoValidacao {
+  abrangencia: 'pontual' | 'regional' | 'abrangente';
+  grandezas: string[];
+  cvs: string[];
+  /** Envoltória das entradas executadas: com abrangência pontual, os extremos são pontos isolados, não uma faixa. */
+  faixas: Record<string, Faixa>;
+}
+
+/** Evidência estruturada de verificação ou validação (K-AUD-05): uma por par (entrada, caso). */
+export interface EvidenciaDeVerificacao {
+  entrada: string;
+  versaoEntrada: number;
+  cv: string;
+  versaoCV: number;
+  proposito: string;
+  independencia: string;
+  relacao: 'verifica' | 'valida';
+  /** CV/rótulo. */
+  caso: string;
+  executor: string;
+  /** Implementação executada e a sua versão: SHA-256 do arquivo do módulo. */
+  modulo: string;
+  sha256: string;
+  /** Marcador BCCT da entrada no módulo (arquivo:linha); null se o módulo não declara a entrada. */
+  marcador: string | null;
+  ambito: 'app' | 'referencia';
+  oraculo: { origem: string; versao: string };
+  comparacoes: ComparacaoSaida[];
+  classe?: ClasseFalha;
+  situacao: ResultadoCaso['situacao'];
 }
 
 export interface EstadoCompilado {
@@ -85,9 +147,14 @@ export interface EstadoCompilado {
   validacao?: string;
   autorizacao?: string;
   revisao?: string;
-  /** Gerados aqui (BCCT-12 §4.6): X1 só com marcador no código do app e verificação; U1 com usado_por. */
+  /**
+   * Gerados aqui (BCCT-12 §4.6): X1 só com marcador no código do app e caso de verificação que passe executando esse
+   * código (K-AUD-05); U1 com usado_por.
+   */
   execucao: 'X0' | 'X1';
   uso: 'U0' | 'U1';
+  /** Onde a VC vale, pelos casos de validação que passam; ausente sem caso de validação aprovado. */
+  escopoValidacao?: EscopoValidacao;
 }
 
 export interface HipoteseConcorrente {
@@ -129,7 +196,9 @@ export interface ResultadoCompilacao {
   casos: ResultadoCaso[];
   hipoteses: IndiceHipoteses[];
   marcadores: Marcador[];
+  /** Títulos de teste com IDs: rastreabilidade (testado_por), não evidência de verificação. */
   testes: TituloDeTeste[];
+  evidencias: EvidenciaDeVerificacao[];
   erros: number;
   avisos: number;
 }
@@ -178,11 +247,22 @@ export function formaNormal(id: string): string {
 const ORDEM_E = ['E0', 'E1', 'E2', 'E3'];
 const ORDEM_VC = ['VC0', 'VC1', 'VC2', 'VC3'];
 const ORDEM_R = ['R0', 'R1', 'R2', 'R3'];
+const ORDEM_ABRANGENCIA = ['pontual', 'regional', 'abrangente'] as const;
+/**
+ * Rótulo de caso: parte do identificador CV/rótulo. Letras sem acento, algarismos e hífens, sem barra nem espaço.
+ * Maiúscula é aceita (T1, T2), mas dois rótulos que só diferem nela contam como repetidos.
+ */
+const RE_ROTULO = /^[A-Za-z0-9]+(-[A-Za-z0-9]+)*$/;
 const nivelDe = (ordem: string[], v: unknown) => ordem.indexOf(texto(v));
 
 /** Relações em que ciclo é erro: dependência e hierarquia não podem fechar sobre si. */
 const RELACOES_ACICLICAS = ['depende_de', 'deriva_de', 'caso_particular_de', 'e_um', 'parte_de', 'substitui', 'aproxima'];
-/** Família “dependência”: um ciclo que misture estas duas também é erro. */
+/**
+ * Família “dependência”: um ciclo que misture estas duas também é erro. É também a dependência computacional da
+ * autorização (K-AUD-06): só ela propaga a exigência de autorização. As demais relações são conceituais
+ * (e_um, parte_de, caso_particular_de, aproxima, alternativa_a, substitui, contradiz, confirma, usa_grandeza, mede,
+ * causa, indica), bibliográficas (cita), de evidência (verifica, valida) ou de uso (usado_por), e não bloqueiam nada.
+ */
 const FAMILIA_DEPENDENCIA = ['depende_de', 'deriva_de'];
 
 /** Autor de histórico que não conta como revisor humano (R2 exige revisão humana com a fonte aberta). */
@@ -466,11 +546,58 @@ export function compilar(op: OpcoesCompilador): ResultadoCompilacao {
   // 6. Execução dos casos CV.
   const casos: ResultadoCaso[] = [];
   const cvs = registro.filter((e) => e.tipo === 'cv');
-  for (const cv of cvs) casos.push(...executarCV(cv, executores, repo, marcadores, diag));
+  const execucoes = new Map<string, ExecucaoCV>();
+  for (const cv of cvs) {
+    const x = executarCV(cv, executores, repo, marcadores, diag);
+    execucoes.set(cv.id, x);
+    casos.push(...x.resultados);
+  }
+  /** Um caso CV só conta se teve casos e todos passaram (cada um com comparação executada ou recusa por domínio). */
   const passouCV = (id: string) => {
     const rs = casos.filter((c) => c.cv === id);
-    return rs.length > 0 && rs.every((c) => c.situacao === 'passou');
+    return rs.length > 0 && rs.every((c) => c.situacao === 'passou' && (c.comparacoes.length > 0 ? c.comparacoes.every((x) => x.passou) : c.classe === 'dominio'));
   };
+
+  // Evidências estruturadas (K-AUD-05): entrada × caso, com o módulo executado, o hash, o marcador e o oráculo.
+  const pastasApp = op.pastasApp ?? ['src', 'netlify'];
+  const ambitoDe = (mod: string): 'app' | 'referencia' => marcadores.find((m) => m.arquivo === mod)?.ambito ?? (pastasApp.some((p) => mod === p || mod.startsWith(`${p}/`)) ? 'app' : 'referencia');
+  const hashes = new Map<string, string>();
+  const hashDe = (mod: string) => {
+    if (!hashes.has(mod)) hashes.set(mod, existsSync(join(repo, mod)) ? sha256(join(repo, mod)) : '');
+    return hashes.get(mod)!;
+  };
+  const evidencias: EvidenciaDeVerificacao[] = [];
+  for (const cv of cvs) {
+    const oraculo = ehObj(cv.d.oraculo) ? { origem: texto(cv.d.oraculo.origem), versao: texto(cv.d.oraculo.versao) } : { origem: '', versao: '' };
+    for (const r of lista(cv.d.relacoes).filter(ehObj).filter((x) => x.tipo === 'verifica' || x.tipo === 'valida')) {
+      const alvo = porId.get(texto(r.alvo));
+      if (!alvo) continue;
+      for (const c of casos.filter((x) => x.cv === cv.id)) {
+        const ex = tem(executores, c.executor) ? executores[c.executor] : undefined;
+        if (!ex) continue;
+        const m = marcadores.find((mk) => mk.arquivo === ex.modulo && mk.ids.includes(alvo.id));
+        evidencias.push({
+          entrada: alvo.id,
+          versaoEntrada: typeof alvo.d.versao === 'number' ? alvo.d.versao : 0,
+          cv: cv.id,
+          versaoCV: typeof cv.d.versao === 'number' ? cv.d.versao : 0,
+          proposito: texto(cv.d.proposito),
+          independencia: texto(cv.d.independencia),
+          relacao: r.tipo as 'verifica' | 'valida',
+          caso: c.id,
+          executor: c.executor,
+          modulo: ex.modulo,
+          sha256: hashDe(ex.modulo),
+          marcador: m ? `${m.arquivo}:${m.linha}` : null,
+          ambito: ambitoDe(ex.modulo),
+          oraculo,
+          comparacoes: c.comparacoes,
+          ...(c.classe ? { classe: c.classe } : {}),
+          situacao: c.situacao,
+        });
+      }
+    }
+  }
 
   // Casos listados × relações dos CV.
   const alvosDoCV = (cv: Entrada) => lista(cv.d.relacoes).filter(ehObj).filter((r) => r.tipo === 'verifica' || r.tipo === 'valida').map((r) => texto(r.alvo));
@@ -511,21 +638,98 @@ export function compilar(op: OpcoesCompilador): ResultadoCompilacao {
     }
   }
 
+  // Escopo declarado nos casos de validação × o que foi executado (K-AUD-09).
+  const escopoDoCV = (cv: Entrada): Obj => (ehObj(cv.d.escopo) ? cv.d.escopo : {});
+  for (const cv of cvs.filter((x) => x.d.proposito === 'validacao' && ehObj(x.d.escopo))) {
+    const esc = escopoDoCV(cv);
+    const x = execucoes.get(cv.id)!;
+    for (const g of lista(esc.grandezas).map(texto)) {
+      const dg = dimGrz.get(g);
+      if (dg && !x.dimsComparadas.some((dc) => iguais(dc, dg))) diag('erro', 'cientifica', 'escopo-grandeza-nao-comparada', cv, `escopo.grandezas: ${g} (${textoDimensao(dg)}) não corresponde a nenhuma saída que o caso compara`);
+    }
+    const faixas = Object.entries(x.faixas);
+    if (!faixas.length) continue; // nada executado: os erros de execução já foram dados
+    const variam = faixas.filter(([, f]) => f.max > f.min).map(([n, f]) => `${n} de ${fmtSI(f.min)} a ${fmtSI(f.max)} ${f.unidade}`);
+    const ab = texto(esc.abrangencia);
+    if (ab === 'pontual' && variam.length) diag('erro', 'cientifica', 'escopo-abrangencia-incoerente', cv, `escopo pontual, mas os casos executados variam (${variam.join('; ')})`);
+    if (ab === 'regional' && !variam.length) diag('erro', 'cientifica', 'escopo-abrangencia-incoerente', cv, 'escopo regional com um único estado executado: um ponto não cobre uma faixa');
+    if (ab === 'abrangente') diag('erro', 'cientifica', 'escopo-abrangencia-incoerente', cv, 'escopo abrangente exige conferir a cobertura de todo o domínio da entrada validada, e o registro ainda não tem domínio estruturado para isso; declare pontual ou regional');
+  }
+  const validaA = (cv: Entrada, id: string) => lista(cv.d.relacoes).some((r) => ehObj(r) && r.tipo === 'valida' && r.alvo === id);
+  /** Casos de validação aprovados de uma entrada: propósito validação, grau experimento ou campo, todos os casos passam. */
+  const validacoesAprovadas = (id: string) => cvs.filter((cv) => cv.d.proposito === 'validacao' && validaA(cv, id) && (cv.d.independencia === 'experimento' || cv.d.independencia === 'campo') && passouCV(cv.id));
+  const escopoValidacaoDe = (id: string): EscopoValidacao | undefined => {
+    const ok = validacoesAprovadas(id).filter((cv) => ehObj(cv.d.escopo));
+    if (!ok.length) return undefined;
+    const faixas: Record<string, Faixa> = {};
+    for (const cv of ok) {
+      for (const [n, f] of Object.entries(execucoes.get(cv.id)!.faixas)) {
+        const k = faixas[n] && faixas[n].unidade !== f.unidade ? `${n} (${f.unidade})` : n;
+        faixas[k] = faixas[k] ? { min: Math.min(faixas[k].min, f.min), max: Math.max(faixas[k].max, f.max), unidade: f.unidade } : { ...f };
+      }
+    }
+    const nivel = Math.max(...ok.map((cv) => ORDEM_ABRANGENCIA.indexOf(texto(escopoDoCV(cv).abrangencia) as (typeof ORDEM_ABRANGENCIA)[number])));
+    return {
+      abrangencia: ORDEM_ABRANGENCIA[Math.max(0, nivel)],
+      grandezas: [...new Set(ok.flatMap((cv) => lista(escopoDoCV(cv).grandezas).map(texto)))].sort(),
+      cvs: ok.map((cv) => cv.id).sort(),
+      faixas,
+    };
+  };
+
   for (const e of registro) {
     if (!ehObj(e.d.estado)) continue;
     const st = e.d.estado;
     const nR = nivelDe(ORDEM_R, e.d.revisao);
+    const versao = typeof e.d.versao === 'number' ? e.d.versao : 0;
+
+    // Revisão (K-AUD-07): R2 e R3 pedem registro estruturado da versão atual, por pessoa identificada. A identificação
+    // é documental: o compilador não autentica ninguém e não aceita IA como revisor acima de R1.
+    const regs = lista(e.d.revisoes).filter(ehObj);
+    const nomeDe = (rg: Obj) => (ehObj(rg.revisor) ? texto(rg.revisor.nome) : '');
+    regs.forEach((rg, i) => {
+      if (nivelDe(ORDEM_R, rg.nivel) >= 2 && RE_AUTOR_IA.test(nomeDe(rg))) diag('erro', 'cientifica', 'revisao-por-ia', e, `/revisoes/${i}: ${texto(rg.nivel)} registrado para “${nomeDe(rg)}”; revisão por IA não passa de R1 (BCCT-06 §3.7, regra 1)`);
+      if (typeof rg.versao_revisada === 'number' && rg.versao_revisada > versao) diag('erro', 'cientifica', 'revisao-versao-inexistente', e, `/revisoes/${i}: revisa a versão ${rg.versao_revisada}, mas a entrada está na versão ${versao}`);
+    });
     if (nR >= 2) {
-      const humano = lista(e.d.historico).filter(ehObj).some((h) => texto(h.por) && !RE_AUTOR_IA.test(texto(h.por)));
-      if (!humano) diag('erro', 'cientifica', 'revisao-sem-revisor', e, `${e.d.revisao} exige revisão humana registrada no histórico; IA não conta como revisor (BCCT-06 §3.7)`);
+      const autores = new Set(lista(e.d.historico).filter(ehObj).map((h) => texto(h.por).trim().toLowerCase()));
+      const daVersao = regs.filter((rg) => rg.versao_revisada === versao);
+      const ultimo = daVersao[daVersao.length - 1];
+      let motivo = '';
+      if (!regs.length) motivo = 'nenhum registro em /revisoes (um nome no histórico não é registro de revisão)';
+      else if (!ultimo) motivo = `os registros cobrem só versões anteriores (${[...new Set(regs.map((rg) => `v${String(rg.versao_revisada)}`))].join(', ')}); a versão atual v${versao} não foi revisada`;
+      else if (ultimo.decisao === 'rejeitada') motivo = `o último registro da versão ${versao} rejeitou a entrada`;
+      else if (RE_AUTOR_IA.test(nomeDe(ultimo))) motivo = `o último registro da versão ${versao} é de IA (“${nomeDe(ultimo)}”)`;
+      else if (nivelDe(ORDEM_R, ultimo.nivel) < nR) motivo = `o último registro da versão ${versao} é ${texto(ultimo.nivel)}, abaixo de ${texto(e.d.revisao)}`;
+      else if (nR >= 3 && autores.has(nomeDe(ultimo).trim().toLowerCase())) motivo = `R3 exige revisor independente, e “${nomeDe(ultimo)}” é autor da entrada (histórico)`;
+      else if (nR >= 3 && ultimo.independente !== true) motivo = 'R3 exige revisor independente (independente: true no registro)';
+      if (motivo) diag('erro', 'cientifica', 'revisao-sem-registro', e, `${texto(e.d.revisao)} exige registro de revisão humana da versão atual (BCCT-06 §3.7): ${motivo}`);
     }
+
+    // Validação científica (K-AUD-03), pelos critérios do BCCT-10 §1.3, cumulativos: VC1 caso de validação que passa;
+    // VC2 com dados independentes do ajuste; VC3 também nas condições de uso do app.
     const nVC = nivelDe(ORDEM_VC, st.validacao);
     if (nVC >= 1) {
-      const validacoes = cvs.filter((cv) => cv.d.proposito === 'validacao' && lista(cv.d.relacoes).some((r) => ehObj(r) && r.tipo === 'valida' && r.alvo === e.id));
+      const validacoes = cvs.filter((cv) => cv.d.proposito === 'validacao' && validaA(cv, e.id));
       const independentes = validacoes.filter((cv) => cv.d.independencia === 'experimento' || cv.d.independencia === 'campo');
+      const aprovados = validacoesAprovadas(e.id);
       if (!independentes.length) diag('erro', 'cientifica', 'vc-sem-evidencia', e, `${st.validacao} exige um caso CV de validação (independência experimento ou campo) que declare “valida ${e.id}”`);
-      else if (!independentes.some((cv) => passouCV(cv.id))) diag('erro', 'cientifica', 'vc-caso-falhou', e, `${st.validacao}: nenhum caso de validação de ${e.id} passou (${independentes.map((c) => c.id).join(', ')})`);
-      if (nVC >= 3 && !independentes.some((cv) => cv.d.independencia === 'campo' && passouCV(cv.id))) diag('erro', 'cientifica', 'vc-sem-evidencia', e, 'VC3 exige caso de validação com dados de campo que passe');
+      else if (!aprovados.length) diag('erro', 'cientifica', 'vc-caso-falhou', e, `${st.validacao}: nenhum caso de validação de ${e.id} passou (${independentes.map((c) => c.id).join(', ')})`);
+      const relAjuste = aprovados.map((cv) => `${cv.id}: ${texto(escopoDoCV(cv).relacao_com_o_ajuste) || 'sem escopo'}`).join(', ');
+      if (nVC >= 2 && aprovados.length && !aprovados.some((cv) => escopoDoCV(cv).relacao_com_o_ajuste === 'independente-do-ajuste')) {
+        diag('erro', 'cientifica', 'vc2-sem-evidencia-independente', e, `${st.validacao} exige confirmação independente (BCCT-10 §1.3): caso de validação aprovado com dados que não participaram do ajuste (escopo.relacao_com_o_ajuste: independente-do-ajuste); há ${relAjuste}`);
+      }
+      if (nVC >= 3 && aprovados.length && !aprovados.some((cv) => escopoDoCV(cv).condicoes_de_uso_do_app === true)) {
+        diag('erro', 'cientifica', 'vc3-sem-condicoes-de-uso', e, `VC3 exige confirmação nas condições de uso do app (fluidos, faixas e equipamentos do campo; BCCT-10 §1.3): nenhum caso aprovado declara escopo.condicoes_de_uso_do_app: true`);
+      }
+      if (nR < 2) diag('aviso', 'cientifica', 'vc-nao-confirmada', e, `${st.validacao} proposta pelo autor e ainda não confirmada por revisor R2 (BCCT-12 §4.6: “autor propõe; revisor R2 confirma”); revisão atual ${texto(e.d.revisao) || '?'}`);
+      const esc = escopoValidacaoDe(e.id);
+      const declaradas = [...lista(e.d.grandezas), ...lista(e.d.saidas)].map(texto).filter(Boolean);
+      const faltam = declaradas.filter((g) => !esc?.grandezas.includes(g));
+      if (esc && faltam.length) {
+        const fx = Object.entries(esc.faixas).map(([n, f]) => (f.min === f.max ? `${n} = ${fmtSI(f.min)} ${f.unidade}` : `${n} de ${fmtSI(f.min)} a ${fmtSI(f.max)} ${f.unidade}`)).join('; ');
+        diag('info', 'cientifica', 'vc-parcial', e, `${st.validacao} vale só para ${esc.grandezas.join(', ')}, com escopo ${esc.abrangencia} (${fx}; ${esc.cvs.join(', ')}); sem caso de validação: ${faltam.join(', ')}`);
+      }
     }
   }
 
@@ -585,13 +789,41 @@ export function compilar(op: OpcoesCompilador): ResultadoCompilacao {
   }
 
   // Estados gerados e autorização.
+  // Dependências computacionais (K-AUD-06): só depende_de e deriva_de, explícitas ou implícitas, propagam autorização.
+  const depsComputacionais = new Map<string, string[]>();
+  for (const a of arestas) if (FAMILIA_DEPENDENCIA.includes(a.tipo) && (a.origem === 'explicita' || a.origem === 'implicita')) depsComputacionais.set(a.de, [...(depsComputacionais.get(a.de) ?? []), a.para]);
+  const autorizacaoDe = (id: string) => {
+    const x = porId.get(id);
+    return x && ehObj(x.d.estado) ? texto(x.d.estado.autorizacao) : undefined;
+  };
+  /** Caminho mais curto até cada entrada em A0 alcançável por dependência computacional, direta ou transitiva. */
+  const caminhosAteA0 = (id: string): string[][] => {
+    const achados: string[][] = [];
+    const vistos = new Set([id]);
+    const fila: string[][] = [[id]];
+    while (fila.length) {
+      const cam = fila.shift()!;
+      for (const prox of [...(depsComputacionais.get(cam[cam.length - 1]) ?? [])].sort()) {
+        if (vistos.has(prox)) continue;
+        vistos.add(prox);
+        const novo = [...cam, prox];
+        if (autorizacaoDe(prox) === 'A0') achados.push(novo);
+        fila.push(novo);
+      }
+    }
+    return achados;
+  };
+
   const estados: EstadoCompilado[] = [];
   for (const e of registro) {
     if (e.tipo === 'fonte') continue;
     const st = ehObj(e.d.estado) ? e.d.estado : {};
     const noApp = marcadores.some((m) => m.ambito === 'app' && m.ids.includes(e.id));
-    const verificado = arestas.some((a) => a.de === e.id && a.tipo === 'testado_por') || cvs.some((cv) => cv.d.proposito === 'verificacao' && alvosDoCV(cv).includes(e.id) && passouCV(cv.id));
+    // X1 (K-AUD-05): caso de verificação que passa executando um módulo do app que tem o marcador desta entrada. Título
+    // de teste com o ID e caso que executa só a implementação de referência não bastam.
+    const verificado = cvs.some((cv) => cv.d.proposito === 'verificacao' && passouCV(cv.id) && evidencias.some((ev) => ev.cv === cv.id && ev.entrada === e.id && ev.ambito === 'app' && ev.marcador !== null));
     const usado = arestas.some((a) => a.de === e.id && a.tipo === 'usado_por' && a.origem === 'explicita');
+    const escopoValidacao = ehObj(e.d.estado) && nivelDe(ORDEM_VC, st.validacao) >= 1 ? escopoValidacaoDe(e.id) : undefined;
     const est: EstadoCompilado = {
       id: e.id,
       tipo: e.tipo,
@@ -602,18 +834,23 @@ export function compilar(op: OpcoesCompilador): ResultadoCompilacao {
       revisao: texto(e.d.revisao) || undefined,
       execucao: noApp && verificado ? 'X1' : 'X0',
       uso: usado ? 'U1' : 'U0',
+      ...(escopoValidacao ? { escopoValidacao } : {}),
     };
     estados.push(est);
     const A = est.autorizacao;
-    if (noApp && !verificado) diag('erro', 'computacional', 'implementado-sem-verificacao', e, 'há marcador BCCT no código do app, mas nenhum teste com o ID no título nem caso de verificação que passe');
+    if (noApp && !verificado) diag('erro', 'computacional', 'implementado-sem-verificacao', e, 'há marcador BCCT no código do app, mas nenhum caso de verificação que passe executa esse código (título de teste com o ID é rastreabilidade, não evidência; caso que executa só a implementação de referência não verifica o app)');
     if (noApp && A === 'A0') diag('erro', 'autorizacao', 'execucao-sem-autorizacao', e, 'código do app marcado com esta entrada, que está em A0: só o Júlio autoriza uso operacional (regra de ouro)');
     if (est.execucao === 'X1' && est.conteudo !== 'E3') diag('erro', 'autorizacao', 'x1-sem-e3', e, `implementada no app com conteúdo ${est.conteudo ?? '?'}; implementar exige E3`);
     if (usado && A === 'A0') diag('aviso', 'autorizacao', 'uso-sem-autorizacao', e, 'usado_por declara uso no app, mas a entrada está em A0: pendência para o Júlio (A1 ou AL), nada é autorizado automaticamente');
+    if (usado && !noApp) diag('aviso', 'computacional', 'uso-sem-marcador', e, 'usado_por declara uso no app, mas nenhum código do app tem o marcador BCCT desta entrada: a associação entre a funcionalidade e este conhecimento não foi conferida no código');
     if (A === 'AL' && !usado && !noApp) diag('erro', 'autorizacao', 'al-sem-uso', e, 'AL (legado autorizado) só cabe em conhecimento que o app já usa: declare usado_por ou marque o código');
-    if (A === 'A1') {
-      for (const a of arestas.filter((x) => x.de === e.id && FAMILIA_DEPENDENCIA.includes(x.tipo) && x.origem !== 'inversa')) {
-        const alvo = estados.find((s) => s.id === a.para) ?? (porId.get(a.para) && ehObj(porId.get(a.para)!.d.estado) ? { autorizacao: texto((porId.get(a.para)!.d.estado as Obj).autorizacao) } : null);
-        if (alvo && alvo.autorizacao === 'A0') diag('aviso', 'autorizacao', 'autorizacao-dependencia', e, `autorizada (A1), mas ${a.tipo} ${a.para}, que está em A0`);
+    if (A === 'A1' || A === 'AL' || (noApp && A !== 'A0')) {
+      const caminhos = caminhosAteA0(e.id);
+      const texto_ = caminhos.map((c) => c.join(' → ')).join('; ');
+      if (caminhos.length) {
+        if (noApp) diag('erro', 'autorizacao', 'execucao-dependencia-sem-autorizacao', e, `o código do app executa esta entrada, que depende computacionalmente de conhecimento não autorizado (A0): ${texto_}`);
+        if (A === 'A1') diag('erro', 'autorizacao', 'autorizacao-dependencia', e, `autorizada (A1), mas depende computacionalmente, direta ou transitivamente, de entradas em A0: ${texto_}. Referência conceitual (grandeza, aproximação, hierarquia) e bibliográfica (fonte) não contam`);
+        if (A === 'AL') diag('aviso', 'autorizacao', 'autorizacao-dependencia-legado', e, `legado em uso (AL) que depende computacionalmente de entradas em A0: ${texto_}. Pendência para o Júlio; a documentação continua`);
       }
     }
   }
@@ -630,6 +867,7 @@ export function compilar(op: OpcoesCompilador): ResultadoCompilacao {
     hipoteses,
     marcadores,
     testes: testes.filter((t) => t.ids.length),
+    evidencias,
     erros: diags.filter((d) => d.nivel === 'erro').length,
     avisos: diags.filter((d) => d.nivel === 'aviso').length,
   };
@@ -646,6 +884,9 @@ interface ValorLido {
   unidadeTexto: string;
 }
 
+/** Literal decimal: nada de expressão, NaN ou Infinity. */
+const RE_LITERAL = /^[+-]?(\d+\.?\d*|\.\d+)([eE][+-]?\d+)?$/;
+
 function lerValor(v: unknown, unidadePadrao: string): ValorLido | string {
   let bruto: string;
   let ut: string;
@@ -657,7 +898,7 @@ function lerValor(v: unknown, unidadePadrao: string): ValorLido | string {
     ut = texto(v.unidade) || unidadePadrao;
   } else return 'valor sem a forma {valor, unidade}';
   // Só literal numérico: nada de expressão.
-  if (!/^[+-]?(\d+\.?\d*|\.\d+)([eE][+-]?\d+)?$/.test(bruto.trim())) return `“${bruto}” não é literal numérico`;
+  if (!RE_LITERAL.test(bruto.trim())) return `“${bruto}” não é literal numérico`;
   let unidade: Unidade;
   try {
     unidade = lerUnidade(ut);
@@ -677,137 +918,375 @@ export function meioUltimoAlgarismo(literal: string): number {
   return 0.5 * 10 ** (exp - decimais);
 }
 
-function executarCV(cv: Entrada, executores: Readonly<Record<string, Executor>>, repo: string, marcadores: Marcador[], diag: Diag): ResultadoCaso[] {
+/** Classe de uma exceção lançada pelo executor (K-AUD-04). */
+function classificarExcecao(e: unknown): { classe: ClasseFalha; mensagem: string } {
+  if (e instanceof ErroDeDominio) return { classe: 'dominio', mensagem: e.message };
+  if (e instanceof ErroDeEntrada) return { classe: 'entrada-invalida', mensagem: e.message };
+  if (e instanceof TypeError || e instanceof ReferenceError || e instanceof SyntaxError) return { classe: 'implementacao', mensagem: `${e.name}: ${e.message}` };
+  if (e instanceof RangeError) return { classe: 'computacional', mensagem: `${e.name}: ${e.message}` };
+  if (e instanceof Error) return { classe: 'inesperada', mensagem: `${e.name}: ${e.message}` };
+  return { classe: 'inesperada', mensagem: `valor lançado que não é Error: ${String(e)}` };
+}
+
+// ------------------------------------------------------------------------------------------- tolerâncias (K-AUD-08)
+
+interface Criterio {
+  tipo: TipoTolerancia;
+  texto: string;
+  limite: number | null;
+  passa(obtido: number): boolean;
+  aviso?: { codigo: string; mensagem: string };
+}
+interface ProblemaCriterio {
+  codigo: string;
+  mensagem: string;
+}
+/** Chaves aceitas em cada tipo de tolerância. */
+const CHAVES_CRITERIO: Record<TipoTolerancia, readonly string[]> = {
+  computacional: ['tipo', 'absoluta', 'unidade', 'relativa', 'meio_ultimo_algarismo'],
+  'erro-de-modelo': ['tipo', 'absoluta', 'unidade', 'relativa', 'desvio_relativo_entre'],
+  'incerteza-experimental': ['tipo', 'incerteza_da_referencia'],
+};
+const finitoNaoNegativo = (x: unknown): x is number => typeof x === 'number' && Number.isFinite(x) && x >= 0;
+const fmtSI = (x: number) => Number(x.toPrecision(10)).toString();
+
+/** Valor de uma diferença (tolerância ou incerteza): só o fator da unidade, sem o deslocamento de escala (°C × K). */
+function lerDiferenca(valor: unknown, unidadeTexto: string, dimSaida: Dimensao): number | string {
+  const bruto = typeof valor === 'number' ? String(valor) : texto(valor);
+  if (!RE_LITERAL.test(bruto.trim())) return `“${bruto}” não é número finito`;
+  if (!unidadeTexto) return 'valor sem unidade: a tolerância absoluta e a incerteza declaram a unidade';
+  let u: Unidade;
+  try {
+    u = lerUnidade(unidadeTexto);
+  } catch (e) {
+    return (e as Error).message;
+  }
+  if (!iguais(u.dim, dimSaida)) return `a unidade ${unidadeTexto} (${textoDimensao(u.dim)}) não é da grandeza da saída (${textoDimensao(dimSaida)})`;
+  const x = Number(bruto) * u.fator;
+  if (!finitoNaoNegativo(x)) return `“${bruto}” deve ser finito e não negativo`;
+  return x;
+}
+
+/**
+ * Lê o critério de aceitação de uma saída. Sem tolerância universal: cada caso declara o tipo (computacional, erro de
+ * modelo ou incerteza experimental) e o critério; validação compara com a incerteza da referência.
+ */
+function lerCriterio(tol: unknown, esperado: ValorLido, proposito: string): Criterio | ProblemaCriterio {
+  const invalida = (m: string): ProblemaCriterio => ({ codigo: 'tolerancia-invalida', mensagem: m });
+  if (tol === undefined) return { codigo: 'tolerancia-ausente', mensagem: 'sem tolerância para o caso (nem padrao nem por_caso)' };
+  if (typeof tol === 'number') return { codigo: 'tolerancia-sem-tipo', mensagem: `a tolerância ${tol} é um número solto: declare o tipo e o critério` };
+  if (!ehObj(tol)) return invalida(`tolerância “${texto(tol) || String(tol)}” não é legível por máquina`);
+  const tipo = texto(tol.tipo);
+  if (!tipo) return { codigo: 'tolerancia-sem-tipo', mensagem: 'a tolerância não declara o tipo (computacional, erro-de-modelo ou incerteza-experimental)' };
+  if (!tem(CHAVES_CRITERIO, tipo)) return invalida(`tipo de tolerância “${tipo}” desconhecido`);
+  const t = tipo as TipoTolerancia;
+  const coerentes: TipoTolerancia[] = proposito === 'validacao' ? ['incerteza-experimental'] : ['computacional', 'erro-de-modelo'];
+  if (!coerentes.includes(t)) {
+    return {
+      codigo: 'tolerancia-incoerente',
+      mensagem: proposito === 'validacao' ? `validação compara com a incerteza da medição, não com tolerância “${t}”` : `verificação compara implementações ou formulações, não medições: tolerância “${t}” não cabe`,
+    };
+  }
+  const extras = Object.keys(tol).filter((k) => !CHAVES_CRITERIO[t].includes(k));
+  if (extras.length) return invalida(`chave desconhecida para o tipo ${t}: ${extras.join(', ')}`);
+  const esp = esperado.si;
+  const dim = esperado.unidade.dim;
+  const absoluto = (limite: number, descricao: string, folga = 1): Criterio | ProblemaCriterio => {
+    if (limite < Number.EPSILON * Math.abs(esp)) {
+      return { codigo: 'tolerancia-abaixo-da-precisao', mensagem: `limite ${fmtSI(limite)} menor que a resolução do ponto flutuante em ${fmtSI(esp)} (${fmtSI(Number.EPSILON * Math.abs(esp))}): o resultado dependeria do arredondamento` };
+    }
+    return { tipo: t, texto: descricao, limite, passa: (ob) => Math.abs(ob - esp) <= limite * folga };
+  };
+
+  if (t === 'incerteza-experimental') {
+    const u = tol.incerteza_da_referencia;
+    if (!ehObj(u)) return invalida('validação exige incerteza_da_referencia: {valor, unidade, natureza}');
+    const extrasU = Object.keys(u).filter((k) => !['valor', 'unidade', 'natureza', 'k'].includes(k));
+    if (extrasU.length) return invalida(`incerteza_da_referencia: chave desconhecida ${extrasU.join(', ')}`);
+    const valor = lerDiferenca(u.valor, texto(u.unidade), dim);
+    if (typeof valor === 'string') return invalida(`incerteza_da_referencia: ${valor}`);
+    const natureza = texto(u.natureza);
+    if (!['padrao', 'expandida', 'a-confirmar'].includes(natureza)) return invalida('incerteza_da_referencia.natureza: padrao, expandida ou a-confirmar');
+    let U = valor;
+    let descricao = `|Δ| ≤ U = ${fmtSI(U)} (incerteza ${natureza} da referência)`;
+    if (natureza === 'padrao') {
+      if (typeof u.k !== 'number' || !Number.isFinite(u.k) || u.k <= 0) return invalida('incerteza padrão sem fator de abrangência k (número positivo)');
+      U = u.k * valor;
+      descricao = `|Δ| ≤ k·u = ${u.k}·${fmtSI(valor)} = ${fmtSI(U)}`;
+    } else if (u.k !== undefined) return invalida('fator de abrangência k só com incerteza padrão');
+    const r = absoluto(U, descricao);
+    if ('passa' in r && natureza === 'a-confirmar') {
+      r.aviso = { codigo: 'incerteza-da-referencia-a-confirmar', mensagem: `a incerteza da referência (${texto(u.valor)} ${texto(u.unidade)}) é usada como está: a fonte consultada não diz se é padrão ou expandida, nem o fator de abrangência` };
+    }
+    return r;
+  }
+
+  if (tol.desvio_relativo_entre !== undefined) {
+    const f = tol.desvio_relativo_entre;
+    if (Object.keys(tol).some((k) => k !== 'tipo' && k !== 'desvio_relativo_entre')) return invalida('desvio_relativo_entre não se combina com outro critério');
+    if (!Array.isArray(f) || f.length !== 2 || !f.every((x) => typeof x === 'number' && Number.isFinite(x)) || (f[0] as number) > (f[1] as number)) {
+      return invalida('desvio_relativo_entre: dois números finitos [mínimo, máximo], com mínimo ≤ máximo');
+    }
+    if (esp === 0) return { codigo: 'tolerancia-indefinida-em-zero', mensagem: 'desvio relativo indefinido com valor esperado zero' };
+    const [a, b] = f as number[];
+    return { tipo: t, texto: `desvio relativo em [${a}, ${b}]`, limite: null, passa: (ob) => (ob - esp) / Math.abs(esp) >= a && (ob - esp) / Math.abs(esp) <= b };
+  }
+
+  if (tol.meio_ultimo_algarismo !== undefined) {
+    if (tol.meio_ultimo_algarismo !== true || Object.keys(tol).some((k) => k !== 'tipo' && k !== 'meio_ultimo_algarismo')) return invalida('meio_ultimo_algarismo: true, sozinho');
+    const m = meioUltimoAlgarismo(esperado.texto) * esperado.unidade.fator;
+    // Folga de 1e-12 para o caso em que o desvio é exatamente meio algarismo e o ponto flutuante arredonda para cima.
+    return absoluto(m, `|Δ| ≤ ${fmtSI(m)} (meio algarismo de “${esperado.texto}”)`, 1 + 1e-12);
+  }
+
+  const temA = tol.absoluta !== undefined;
+  const temR = tol.relativa !== undefined;
+  if (!temA && !temR) return invalida('sem critério: absoluta (com unidade), relativa, absoluta + relativa, meio_ultimo_algarismo ou desvio_relativo_entre');
+  let a = 0;
+  if (temA) {
+    if (typeof tol.absoluta !== 'number') return invalida('absoluta deve ser número');
+    const x = lerDiferenca(tol.absoluta, texto(tol.unidade), dim);
+    if (typeof x === 'string') return invalida(`absoluta: ${x}`);
+    a = x;
+  } else if (tol.unidade !== undefined) return invalida('unidade sem absoluta');
+  if (temR && !finitoNaoNegativo(tol.relativa)) return invalida('relativa deve ser número finito e não negativo');
+  const r = temR ? (tol.relativa as number) : 0;
+  if (!temA && esp === 0) return { codigo: 'tolerancia-indefinida-em-zero', mensagem: 'só tolerância relativa com valor esperado zero: o limite seria zero; declare também uma tolerância absoluta' };
+  const limite = a + r * Math.abs(esp);
+  const descricao = temA && temR ? `|Δ| ≤ ${fmtSI(a)} + ${r}·|esperado| = ${fmtSI(limite)}` : temA ? `|Δ| ≤ ${fmtSI(a)}` : `|Δ| ≤ ${r}·|esperado| = ${fmtSI(limite)}`;
+  return absoluto(limite, descricao);
+}
+
+// ------------------------------------------------------------------------------------------- execução
+
+interface ExecucaoCV {
+  resultados: ResultadoCaso[];
+  /** Envoltória das entradas dos casos executados que esperam valor (não as recusas), em SI. */
+  faixas: Record<string, Faixa>;
+  /** Dimensões das saídas efetivamente comparadas. */
+  dimsComparadas: Dimensao[];
+  modulos: string[];
+}
+
+function executarCV(cv: Entrada, executores: Readonly<Record<string, Executor>>, repo: string, marcadores: Marcador[], diag: Diag): ExecucaoCV {
   const d = cv.d;
+  const out: ExecucaoCV = { resultados: [], faixas: {}, dimsComparadas: [], modulos: [] };
   const entrada = ehObj(d.entrada) ? d.entrada : null;
   const saida = ehObj(d.saida_esperada) ? d.saida_esperada : null;
   const nE = nivelDe(ORDEM_E, ehObj(d.estado) ? d.estado.conteudo : undefined);
-  if (!entrada || !saida) {
+  if (!entrada || !saida || (nE < 2 && !Array.isArray(entrada.casos))) {
+    // Rascunho (E0, E1) pode ter entrada em prosa; formalizado (E2, E3) não.
     if (nE >= 2) diag('erro', 'computacional', 'caso-nao-executavel', cv, 'caso em E2 ou E3 sem entrada e saída legíveis por máquina');
-    return [];
+    return out;
   }
   const proposito = texto(d.proposito);
   const independencia = texto(d.independencia);
-  const tol = d.tolerancia;
-  const porCaso = ehObj(tol) && ehObj(tol.por_caso) ? tol.por_caso : {};
-  const padrao = ehObj(tol) ? (tol.padrao ?? (tol.por_caso === undefined ? tol : undefined)) : tol;
-  const saidas = new Map(lista(saida.casos).filter(ehObj).map((c) => [texto(c.rotulo), c]));
-  const modulosUsados = new Set<string>();
-  const resultados: ResultadoCaso[] = [];
 
-  for (const c of lista(entrada.casos).filter(ehObj)) {
+  // 0. Estrutura e identidade, antes de executar qualquer coisa (K-AUD-01, K-AUD-02).
+  let estruturaOk = true;
+  const erroCV = (codigo: string, mensagem: string) => {
+    diag('erro', 'computacional', codigo, cv, mensagem);
+    estruturaOk = false;
+  };
+  const casosEntrada = lista(entrada.casos);
+  const casosSaida = lista(saida.casos);
+  if (casosEntrada.length === 0) erroCV('cv-sem-casos', 'nenhum caso em entrada.casos: um caso CV sem caso executável não verifica nem valida nada');
+  const rotulos = (xs: unknown[], onde: string) => {
+    const vistos = new Set<string>();
+    const minusculos = new Set<string>();
+    xs.forEach((c, i) => {
+      const r = ehObj(c) ? c.rotulo : undefined;
+      if (typeof r !== 'string' || !RE_ROTULO.test(r)) {
+        erroCV('rotulo-invalido', `${onde}/${i}: rótulo ${JSON.stringify(r ?? null)} fora do formato (letras sem acento, algarismos e hífens): ele forma o identificador ${cv.id}/<rótulo>`);
+        return;
+      }
+      if (minusculos.has(r.toLowerCase())) erroCV('rotulo-duplicado', `${onde}: o rótulo “${r}” aparece mais de uma vez (sem distinguir maiúscula); o identificador ${cv.id}/${r} seria ambíguo`);
+      minusculos.add(r.toLowerCase());
+      vistos.add(r);
+    });
+    return vistos;
+  };
+  const rotEntrada = rotulos(casosEntrada, 'entrada.casos');
+  const rotSaida = rotulos(casosSaida, 'saida_esperada.casos');
+  for (const r of rotSaida) if (!rotEntrada.has(r)) erroCV('saida-sem-caso', `a saída esperada “${r}” não tem caso de entrada com o mesmo rótulo`);
+  const tol = d.tolerancia;
+  if (ehObj(tol)) {
+    const extras = Object.keys(tol).filter((k) => !['padrao', 'por_caso', 'justificativa'].includes(k));
+    if (extras.length) erroCV('tolerancia-invalida', `a tolerância do caso CV tem só padrao, por_caso e justificativa (chave a mais: ${extras.join(', ')})`);
+  }
+  const porCaso = ehObj(tol) && ehObj(tol.por_caso) ? tol.por_caso : {};
+  for (const k of Object.keys(porCaso)) if (!rotEntrada.has(k)) erroCV('tolerancia-sem-caso', `tolerancia.por_caso.${k} não corresponde a nenhum caso de entrada`);
+  const padrao = ehObj(tol) ? tol.padrao : tol;
+  if (!estruturaOk) {
+    for (const c of casosEntrada) {
+      const rotulo = ehObj(c) ? texto(c.rotulo) : '';
+      out.resultados.push({ id: `${cv.id}/${rotulo}`, cv: cv.id, rotulo, executor: texto(ehObj(c) ? c.executor : '') || texto(entrada.executor), proposito, independencia, situacao: 'nao-executado', classe: 'configuracao', motivo: 'o caso CV tem erro de estrutura ou de identidade; nenhum caso foi executado', comparacoes: [] });
+    }
+    return out;
+  }
+  const saidas = new Map(casosSaida.map((c) => [texto((c as Obj).rotulo), c as Obj]));
+  const modulosUsados = new Set<string>();
+  const avisos = new Map<string, string>();
+
+  for (const c of casosEntrada as Obj[]) {
     const rotulo = texto(c.rotulo);
+    const id = `${cv.id}/${rotulo}`;
     const nomeEx = texto(c.executor) || texto(entrada.executor);
-    const base: ResultadoCaso = { cv: cv.id, rotulo, executor: nomeEx, proposito, independencia, situacao: 'nao-executado', comparacoes: [] };
-    const falhar = (codigo: string, motivo: string, nivel: Nivel = 'erro') => {
-      diag(nivel, 'computacional', codigo, cv, `caso “${rotulo}”: ${motivo}`);
-      resultados.push({ ...base, situacao: nivel === 'erro' ? 'falhou' : 'nao-executado', motivo });
+    const base: ResultadoCaso = { id, cv: cv.id, rotulo, executor: nomeEx, proposito, independencia, situacao: 'nao-executado', comparacoes: [] };
+    const falhar = (codigo: string, classe: ClasseFalha | undefined, motivo: string, comparacoes: ComparacaoSaida[] = []) => {
+      diag('erro', 'computacional', codigo, cv, `caso “${rotulo}”: ${motivo}`);
+      out.resultados.push({ ...base, situacao: 'falhou', ...(classe ? { classe } : {}), motivo, comparacoes });
     };
     const ex = tem(executores, nomeEx) ? executores[nomeEx] : undefined;
     if (!ex) {
-      falhar('executor-inexistente', `o executor “${nomeEx}” não está registrado em tools/bcct/referencia/executores.ts`);
+      falhar('executor-inexistente', 'configuracao', `o executor “${nomeEx}” não está registrado em tools/bcct/referencia/executores.ts`);
+      continue;
+    }
+    if (!existsSync(join(repo, ex.modulo))) {
+      falhar('executor-modulo-inexistente', 'configuracao', `o módulo ${ex.modulo} do executor ${nomeEx} não existe`);
       continue;
     }
     modulosUsados.add(ex.modulo);
     const esperado = saidas.get(rotulo);
     if (!esperado) {
-      falhar('caso-sem-saida', 'sem saída esperada com o mesmo rótulo');
+      falhar('caso-sem-saida', 'configuracao', 'sem saída esperada com o mesmo rótulo');
+      continue;
+    }
+    const nomesSaida = Object.keys(esperado).filter((k) => k !== 'rotulo' && k !== 'recusa');
+    if (esperado.recusa !== undefined && esperado.recusa !== true) {
+      falhar('valor-invalido', 'configuracao', '“recusa” só aceita true');
+      continue;
+    }
+    const recusa = esperado.recusa === true;
+    if (recusa && nomesSaida.length) {
+      falhar('recusa-com-saida', 'configuracao', 'o caso espera recusa e também declara saídas: é um ou outro');
+      continue;
+    }
+    if (!recusa && nomesSaida.length === 0) {
+      falhar('caso-sem-comparacao', 'configuracao', 'o caso não declara nenhuma saída esperada nem recusa: não há o que comparar');
       continue;
     }
     // Entradas: nomes e grandezas iguais às do executor.
     const args: Record<string, number> = {};
-    let ok = true;
-    for (const nome of Object.keys(c).filter((k) => k !== 'rotulo' && k !== 'executor')) {
-      if (!tem(ex.entradas, nome)) {
-        falhar('entrada-desconhecida', `a entrada “${nome}” não é do executor ${nomeEx} (${Object.keys(ex.entradas).join(', ')})`);
-        ok = false;
-        break;
-      }
+    const desconhecida = Object.keys(c).find((k) => k !== 'rotulo' && k !== 'executor' && !tem(ex.entradas, k));
+    if (desconhecida) {
+      falhar('entrada-desconhecida', 'configuracao', `a entrada “${desconhecida}” não é do executor ${nomeEx} (${Object.keys(ex.entradas).join(', ')})`);
+      continue;
     }
-    if (!ok) continue;
+    let problema: [string, string] | null = null;
     for (const [nome, uEx] of Object.entries(ex.entradas)) {
       if (!tem(c, nome)) {
-        falhar('entrada-faltante', `falta a entrada “${nome}”`);
-        ok = false;
+        problema = ['entrada-faltante', `falta a entrada “${nome}”`];
         break;
       }
       const v = lerValor(c[nome], uEx);
       if (typeof v === 'string') {
-        falhar('valor-invalido', `entrada “${nome}”: ${v}`);
-        ok = false;
+        problema = ['valor-invalido', `entrada “${nome}”: ${v}`];
         break;
       }
       const ue = lerUnidade(uEx);
       if (!iguais(v.unidade.dim, ue.dim)) {
-        falhar('grandeza-incompativel', `entrada “${nome}” em ${v.unidadeTexto} (${textoDimensao(v.unidade.dim)}), o executor espera ${uEx} (${textoDimensao(ue.dim)})`);
-        ok = false;
+        problema = ['grandeza-incompativel', `entrada “${nome}” em ${v.unidadeTexto} (${textoDimensao(v.unidade.dim)}), o executor espera ${uEx} (${textoDimensao(ue.dim)})`];
         break;
       }
       args[nome] = (v.si - ue.deslocamento) / ue.fator;
     }
-    if (!ok) continue;
+    if (problema) {
+      falhar(problema[0], 'configuracao', problema[1]);
+      continue;
+    }
+    if (!recusa) {
+      for (const [nome, x] of Object.entries(args)) {
+        const f = out.faixas[nome];
+        out.faixas[nome] = f ? { min: Math.min(f.min, x), max: Math.max(f.max, x), unidade: f.unidade } : { min: x, max: x, unidade: ex.entradas[nome] };
+      }
+    }
 
     // Execução.
-    let obtido: Record<string, number> | null = null;
-    let excecao: string | null = null;
+    let obtido: unknown = null;
+    let falha: { classe: ClasseFalha; mensagem: string } | null = null;
     try {
       obtido = ex.executar(args);
     } catch (e) {
-      excecao = (e as Error).message;
+      falha = classificarExcecao(e);
     }
-    if (esperado.recusa === true) {
-      if (excecao !== null) resultados.push({ ...base, situacao: 'passou', motivo: `recusado, como esperado: ${excecao}` });
-      else falhar('caso-falhou', 'esperava recusa (fora do domínio), mas o executor devolveu valor');
+    if (recusa) {
+      if (falha?.classe === 'dominio') out.resultados.push({ ...base, situacao: 'passou', classe: 'dominio', motivo: `recusado por violação de domínio, como esperado: ${falha.mensagem}` });
+      else if (falha) falhar('caso-falhou', falha.classe, `esperava recusa por violação de domínio; a implementação falhou de outro jeito (${falha.classe}): ${falha.mensagem}`);
+      else falhar('caso-falhou', undefined, 'esperava recusa (fora do domínio), mas o executor devolveu valor');
       continue;
     }
-    if (excecao !== null || !obtido) {
-      falhar('caso-falhou', `o executor lançou erro: ${excecao}`);
+    if (falha) {
+      falhar('caso-falhou', falha.classe, falha.classe === 'dominio' ? `recusado por violação de domínio, mas o caso esperava valor: ${falha.mensagem}` : `o executor falhou (${falha.classe}): ${falha.mensagem}`);
+      continue;
+    }
+    // Forma do resultado: objeto com um número finito para cada saída declarada pelo executor (K-AUD-01).
+    if (!ehObj(obtido)) {
+      falhar('executor-saida-invalida', 'implementacao', 'o executor não devolveu um objeto de saídas');
+      continue;
+    }
+    const resultado = obtido;
+    const formaRuim = Object.keys(ex.saidas).filter((n) => !tem(resultado, n) || typeof resultado[n] !== 'number');
+    const naoFinitas = Object.keys(ex.saidas).filter((n) => typeof resultado[n] === 'number' && !Number.isFinite(resultado[n]));
+    if (formaRuim.length) {
+      falhar('executor-saida-invalida', 'implementacao', `saída ausente ou não numérica: ${formaRuim.map((n) => `${n} (${tem(resultado, n) ? typeof resultado[n] : 'ausente'})`).join(', ')}`);
+      continue;
+    }
+    if (naoFinitas.length) {
+      falhar('executor-saida-invalida', 'computacional', `saída não finita: ${naoFinitas.map((n) => `${n} = ${String(resultado[n])}`).join(', ')}`);
       continue;
     }
 
+    // Comparações.
     const tolCaso = tem(porCaso, rotulo) ? porCaso[rotulo] : padrao;
     const comparacoes: ComparacaoSaida[] = [];
-    let falhou = false;
-    let naoExecutavel: string | null = null;
-    for (const nome of Object.keys(esperado).filter((k) => k !== 'rotulo' && k !== 'recusa')) {
+    let erro: [string, string] | null = null;
+    for (const nome of nomesSaida) {
       if (!tem(ex.saidas, nome)) {
-        naoExecutavel = `a saída “${nome}” não é do executor ${nomeEx}`;
-        diag('erro', 'computacional', 'saida-desconhecida', cv, `caso “${rotulo}”: ${naoExecutavel}`);
-        falhou = true;
-        continue;
+        erro = ['saida-desconhecida', `a saída “${nome}” não é do executor ${nomeEx}`];
+        break;
       }
       const v = lerValor(esperado[nome], ex.saidas[nome]);
       if (typeof v === 'string') {
-        diag('erro', 'computacional', 'valor-invalido', cv, `caso “${rotulo}”, saída “${nome}”: ${v}`);
-        falhou = true;
-        continue;
+        erro = ['valor-invalido', `saída “${nome}”: ${v}`];
+        break;
       }
       const us = lerUnidade(ex.saidas[nome]);
       if (!iguais(v.unidade.dim, us.dim)) {
-        diag('erro', 'computacional', 'grandeza-incompativel', cv, `caso “${rotulo}”, saída “${nome}” em ${v.unidadeTexto}; o executor devolve ${ex.saidas[nome]}`);
-        falhou = true;
-        continue;
+        erro = ['grandeza-incompativel', `saída “${nome}” em ${v.unidadeTexto}; o executor devolve ${ex.saidas[nome]}`];
+        break;
       }
-      const ob = us.fator * obtido[nome] + us.deslocamento;
-      const cmp = comparar(nome, v, ob, tolCaso);
-      if (typeof cmp === 'string') {
-        naoExecutavel = cmp;
-        continue;
+      const crit = lerCriterio(tolCaso, v, proposito);
+      if (!('passa' in crit)) {
+        erro = [crit.codigo, `saída “${nome}”: ${crit.mensagem}`];
+        break;
       }
-      comparacoes.push(cmp);
-      if (!cmp.passou) falhou = true;
+      if (crit.aviso) avisos.set(crit.aviso.codigo, crit.aviso.mensagem);
+      const ob = us.fator * (resultado[nome] as number) + us.deslocamento;
+      comparacoes.push({
+        id: `${id}/${nome}`,
+        saida: nome,
+        esperado: v.si,
+        obtido: ob,
+        criterio: crit.texto,
+        limite: crit.limite,
+        tipoTolerancia: crit.tipo,
+        desvioRelativo: v.si !== 0 ? (ob - v.si) / Math.abs(v.si) : null,
+        passou: Number.isFinite(ob) && crit.passa(ob),
+      });
+      out.dimsComparadas.push(us.dim);
     }
-    if (naoExecutavel && !falhou) {
-      diag('aviso', 'computacional', 'tolerancia-nao-executavel', cv, `caso “${rotulo}”: ${naoExecutavel}`);
-      resultados.push({ ...base, situacao: 'nao-executado', motivo: naoExecutavel, comparacoes });
+    if (erro) {
+      falhar(erro[0], 'configuracao', erro[1], comparacoes);
       continue;
     }
-    if (falhou) {
+    if (comparacoes.some((x) => !x.passou)) {
       const ruins = comparacoes.filter((x) => !x.passou).map((x) => `${x.saida}: esperado ${x.esperado}, obtido ${x.obtido} (${x.criterio})`);
-      diag('erro', 'computacional', 'caso-falhou', cv, `caso “${rotulo}”: ${ruins.join('; ') || 'saída inválida'}`);
-      resultados.push({ ...base, situacao: 'falhou', comparacoes });
-    } else resultados.push({ ...base, situacao: 'passou', comparacoes });
+      diag('erro', 'computacional', 'caso-falhou', cv, `caso “${rotulo}”: ${ruins.join('; ')}`);
+      out.resultados.push({ ...base, situacao: 'falhou', comparacoes });
+    } else out.resultados.push({ ...base, situacao: 'passou', comparacoes });
   }
+  for (const [codigo, mensagem] of avisos) diag('aviso', codigo === 'incerteza-da-referencia-a-confirmar' ? 'cientifica' : 'computacional', codigo, cv, mensagem);
 
   // Independência do oráculo: o script que gerou o esperado não pode usar o módulo testado.
   const textoOraculo = [ehObj(d.oraculo) ? Object.values(d.oraculo).map(texto).join(' ') : '', ehObj(tol) ? texto(tol.justificativa) : ''].join(' ');
@@ -826,42 +1305,16 @@ function executarCV(cv: Entrada, executores: Readonly<Record<string, Executor>>,
       else if (importa(abs, mod)) diag('erro', 'computacional', 'oraculo-dependente', cv, `o oráculo ${script} importa ou executa ${mod}, o módulo testado: o esperado não é independente`);
     }
   }
-  // O módulo do executor carrega o marcador da entrada que o caso verifica ou valida.
-  const alvos = lista(d.relacoes).filter(ehObj).map((r) => texto(r.alvo));
-  for (const mod of modulosUsados) {
-    const ids = marcadores.filter((m) => m.arquivo === mod).flatMap((m) => m.ids);
-    if (!alvos.some((a) => ids.includes(a))) diag('aviso', 'computacional', 'executor-sem-marcador', cv, `${mod} não tem marcador BCCT para ${alvos.join(', ')}`);
-  }
-  return resultados;
-}
-
-function comparar(nome: string, esperado: ValorLido, obtido: number, tol: unknown): ComparacaoSaida | string {
-  const esp = esperado.si;
-  const desvio = esp !== 0 ? (obtido - esp) / Math.abs(esp) : null;
-  const r = (criterio: string, passou: boolean): ComparacaoSaida => ({ saida: nome, esperado: esp, obtido, criterio, desvioRelativo: desvio, passou: passou && Number.isFinite(obtido) });
-  if (typeof tol === 'number') return r(`|desvio relativo| ≤ ${tol}`, desvio !== null ? Math.abs(desvio) <= tol : obtido === 0);
-  if (!ehObj(tol)) return `tolerância “${texto(tol) || String(tol)}” não é legível por máquina`;
-  if (tol.meio_ultimo_algarismo === true) {
-    const t = meioUltimoAlgarismo(esperado.texto) * esperado.unidade.fator;
-    return r(`|Δ| ≤ ${t} (meio algarismo de “${esperado.texto}”)`, Math.abs(obtido - esp) <= t * (1 + 1e-12));
-  }
-  if (typeof tol.absoluta === 'number') {
-    let fator = esperado.unidade.fator;
-    if (texto(tol.unidade)) {
-      const u = lerUnidade(texto(tol.unidade));
-      if (!iguais(u.dim, esperado.unidade.dim)) return `a unidade da tolerância (${texto(tol.unidade)}) não é da grandeza da saída`;
-      fator = u.fator;
+  // Cada entrada verificada ou validada precisa de marcador num módulo executado (K-AUD-05, K-AUD-10).
+  for (const r of lista(d.relacoes).filter(ehObj).filter((x) => x.tipo === 'verifica' || x.tipo === 'valida')) {
+    const alvo = texto(r.alvo);
+    const marcado = [...modulosUsados].some((mod) => marcadores.some((m) => m.arquivo === mod && m.ids.includes(alvo)));
+    if (modulosUsados.size && !marcado) {
+      diag('erro', 'computacional', 'evidencia-sem-implementacao', cv, `declara “${texto(r.tipo)} ${alvo}”, mas nenhum módulo executado (${[...modulosUsados].join(', ')}) tem marcador BCCT de ${alvo}: o caso não mostra nada sobre essa entrada`);
     }
-    const t = tol.absoluta * fator;
-    return r(`|Δ| ≤ ${t}`, Math.abs(obtido - esp) <= t);
   }
-  if (typeof tol.relativa === 'number') return r(`|desvio relativo| ≤ ${tol.relativa}`, desvio !== null ? Math.abs(desvio) <= tol.relativa : obtido === 0);
-  if (Array.isArray(tol.desvio_relativo_entre) && tol.desvio_relativo_entre.length === 2) {
-    const [a, b] = tol.desvio_relativo_entre.map(Number);
-    if (desvio === null) return 'desvio relativo indefinido com esperado zero';
-    return r(`desvio relativo em [${a}, ${b}]`, desvio >= a && desvio <= b);
-  }
-  return 'tolerância sem critério conhecido (meio_ultimo_algarismo, absoluta, relativa, desvio_relativo_entre)';
+  out.modulos = [...modulosUsados].sort();
+  return out;
 }
 
 /** O script importa (ou chama) o módulo? Checagem sintática das linhas de import, require e subprocesso. */
@@ -987,6 +1440,7 @@ export function relatorioMarkdown(r: ResultadoCompilacao): string {
   const fmt = (x: number) => (Number.isFinite(x) ? Number(x.toPrecision(10)).toString() : String(x));
   l.push('# Relatório do compilador da BCCT', '');
   l.push('Gerado por `tools/bcct/compilador.ts`. Cada camada é independente: passar numa não diz nada sobre a seguinte. Consistência dimensional não prova validade física; caso de verificação que passa não é validação; validação não é autorização.', '');
+  l.push('Regras da etapa K+: só violação de domínio declarada pela implementação conta como recusa; cada tolerância declara o tipo (computacional, erro de modelo, incerteza experimental); X1 exige caso de verificação que passe executando o código do app marcado; VC2 exige dados independentes do ajuste e VC3 as condições de uso do app; R2 e R3 exigem registro de revisão da versão atual; só dependência computacional (depende_de, deriva_de) propaga a exigência de autorização.', '');
   l.push(`Entradas: ${r.entradas} (${Object.entries(r.porTipo).map(([t, n]) => `${t} ${n}`).join(', ')}). Erros: ${r.erros}. Avisos: ${r.avisos}.`, '');
   for (const c of CAMADAS) {
     const ds = r.diagnosticos.filter((d) => d.camada === c);
@@ -998,14 +1452,21 @@ export function relatorioMarkdown(r: ResultadoCompilacao): string {
       l.push('');
     }
   }
-  l.push('## Casos CV executados', '', '| CV | Caso | Executor | Propósito | Independência | Resultado | Detalhe |', '|---|---|---|---|---|---|---|');
+  l.push('## Casos CV executados', '', '| Caso | Executor | Propósito | Independência | Resultado | Classe | Comparações | Detalhe |', '|---|---|---|---|---|---|---|---|');
   for (const c of r.casos) {
-    const det = c.motivo ?? c.comparacoes.map((x) => `${x.saida}: ${fmt(x.obtido)} × ${fmt(x.esperado)}${x.desvioRelativo !== null ? `, desvio ${x.desvioRelativo.toExponential(3)}` : ''}`).join('; ');
-    l.push(`| ${c.cv} | ${c.rotulo} | ${c.executor} | ${c.proposito} | ${c.independencia} | ${c.situacao} | ${det.replace(/\|/g, '\\|')} |`);
+    const det = c.motivo ?? c.comparacoes.map((x) => `${x.saida}: ${fmt(x.obtido)} × ${fmt(x.esperado)}${x.desvioRelativo !== null ? `, desvio ${x.desvioRelativo.toExponential(3)}` : ''}; ${x.tipoTolerancia}: ${x.criterio}`).join('; ');
+    l.push(`| ${c.id} | ${c.executor} | ${c.proposito} | ${c.independencia} | ${c.situacao} | ${c.classe ?? ''} | ${c.comparacoes.filter((x) => x.passou).length}/${c.comparacoes.length} | ${det.replace(/\|/g, '\\|')} |`);
   }
-  l.push('', '## Estados', '', '| ID | Tipo | Natureza | E | VC | A | R | X | U |', '|---|---|---|---|---|---|---|---|---|');
+  l.push('', '## Evidências de verificação e validação', '', 'Uma linha por par (entrada, caso). A versão da implementação é o SHA-256 do módulo executado (12 primeiros algarismos aqui; completo no resultado do compilador).', '');
+  l.push('| Entrada (versão) | Relação | Caso (versão do CV) | Módulo | SHA-256 | Marcador | Âmbito | Oráculo | Resultado |', '|---|---|---|---|---|---|---|---|---|');
+  for (const e of r.evidencias) {
+    l.push(`| ${e.entrada} (v${e.versaoEntrada}) | ${e.relacao} | ${e.caso} (v${e.versaoCV}) | ${e.modulo} | ${e.sha256.slice(0, 12)} | ${e.marcador ?? '—'} | ${e.ambito} | ${`${e.oraculo.origem}; ${e.oraculo.versao}`.replace(/\|/g, '\\|')} | ${e.situacao}${e.classe ? ` (${e.classe})` : ''}, ${e.comparacoes.filter((x) => x.passou).length}/${e.comparacoes.length} |`);
+  }
+  l.push('', '## Estados', '', '| ID | Tipo | Natureza | E | VC | Escopo da VC | A | R | X | U |', '|---|---|---|---|---|---|---|---|---|---|');
   for (const s of [...r.estados].sort((a, b) => a.id.localeCompare(b.id, 'pt', { numeric: true }))) {
-    l.push(`| ${s.id} | ${s.tipo} | ${s.natureza ?? ''} | ${s.conteudo ?? ''} | ${s.validacao ?? ''} | ${s.autorizacao ?? ''} | ${s.revisao ?? ''} | ${s.execucao} | ${s.uso} |`);
+    const e = s.escopoValidacao;
+    const esc = e ? `${e.abrangencia}: ${e.grandezas.join(', ')}; ${Object.entries(e.faixas).map(([n, f]) => (f.min === f.max ? `${n} = ${fmt(f.min)} ${f.unidade}` : `${n} de ${fmt(f.min)} a ${fmt(f.max)} ${f.unidade}`)).join('; ')} (${e.cvs.join(', ')})` : '';
+    l.push(`| ${s.id} | ${s.tipo} | ${s.natureza ?? ''} | ${s.conteudo ?? ''} | ${s.validacao ?? ''} | ${esc} | ${s.autorizacao ?? ''} | ${s.revisao ?? ''} | ${s.execucao} | ${s.uso} |`);
   }
   l.push('', '## Hipóteses concorrentes (índice estático, sem pesos)', '');
   l.push('Força ordinal da regra, nunca probabilidade calibrada. “Discriminada” quer dizer que ao menos uma evidência da regra tem sentido oposto numa relação causal registrada da hipótese concorrente.', '');
@@ -1014,7 +1475,7 @@ export function relatorioMarkdown(r: ResultadoCompilacao): string {
     for (const c of h.concorrentes) l.push(`| ${c.causa} | ${c.compativeis.join('; ') || '—'} | ${c.contrarias.join('; ') || '—'} | ${c.desconhecidas.join('; ') || '—'} | ${c.discriminada ? 'sim' : 'não'} |`);
     l.push('');
   }
-  l.push('## Relações geradas (implementado_em, testado_por)', '', '| De | Relação | Para | Âmbito ou título |', '|---|---|---|---|');
+  l.push('## Relações geradas (implementado_em, testado_por)', '', '`testado_por` vem de um ID no título de um teste: é rastreabilidade, não evidência de verificação (a evidência está na seção de evidências).', '', '| De | Relação | Para | Âmbito ou título |', '|---|---|---|---|');
   for (const a of r.arestas.filter((x) => x.origem === 'gerada')) l.push(`| ${a.de} | ${a.tipo} | ${a.para} | ${(a.nota ?? '').replace(/\|/g, '\\|')} |`);
   l.push('', `## Grafo`, '', `Arestas: ${r.arestas.length} (explícitas ${r.arestas.filter((a) => a.origem === 'explicita').length}, implícitas ${r.arestas.filter((a) => a.origem === 'implicita').length}, inversas ${r.arestas.filter((a) => a.origem === 'inversa').length}, geradas ${r.arestas.filter((a) => a.origem === 'gerada').length}).`, '');
   return l.join('\n');

@@ -4,7 +4,7 @@ Dados legíveis por máquina da Base de Conhecimento Científico e Técnico. A g
 
 Nada desta pasta entra no app. O validador e o compilador rodam só nos testes e no build.
 
-## O que existe hoje (etapas J e K)
+## O que existe hoje (etapas J, K e K+)
 
 | Caminho | Conteúdo |
 |---|---|
@@ -12,7 +12,7 @@ Nada desta pasta entra no app. O validador e o compilador rodam só nos testes e
 | `esquemas/relacoes.json` | Vocabulário fechado das 20 relações do BCCT-12 §4.3, com as inversas, as simétricas, as geradas pelo compilador e as restrições de origem e alvo |
 | `esquemas/<tipo>.schema.json` | Um esquema por tipo: `cpt`, `eq`, `mod`, `prp`, `grz`, `cst`, `rin`, `cau`, `cv`, `exp`, `fun`, `opo`, `tx`, `fonte` |
 
-**Entradas reais (etapa K, piloto).** 25 entradas de conhecimento e 15 fontes, todas em revisão R0 e autorização A0. Relatório no [BCCT-14](../docs/bcct/BCCT-14-RELATORIO-DA-FASE-1.md), §3.
+**Entradas reais (etapa K, piloto).** 25 entradas de conhecimento e 15 fontes, todas em revisão R0 e autorização A0. Relatório no [BCCT-14](../docs/bcct/BCCT-14-RELATORIO-DA-FASE-1.md), §3. Na etapa K+ ([BCCT-14](../docs/bcct/BCCT-14-RELATORIO-DA-FASE-1.md), §4), `CV-0001` a `CV-0004` e `MOD-0001` passaram à versão 2 (tolerâncias com tipo, escopo da validação, `MOD-0001` sem `usado_por TER-002`).
 
 | Pasta | Entradas |
 |---|---|
@@ -99,15 +99,15 @@ Cada erro traz o arquivo, o ID, o ponteiro JSON do campo e uma mensagem em portu
   - **experiência de campo** `EXP`: não tem campos pessoais e exige consentimento.
   - **oportunidade** `OPO`: segue os estados do BCCT-11 §15.3 e exige os 11 campos a partir de “analisada”.
 
-## Compilador (etapa K)
+## Compilador (etapas K e K+)
 
 O validador vê um arquivo por vez. O compilador, em [`tools/bcct/compilador.ts`](../tools/bcct/compilador.ts), usa o validador como primeira passada e confere o registro inteiro. Cada diagnóstico tem nível (erro, aviso, informação) e camada:
 
 1. **estrutural:** ID repetido ou com a mesma identidade numérica; referência inexistente; inversas geradas; ciclos proibidos;
 2. **matemática:** unidades e homogeneidade das expressões;
-3. **computacional:** casos `CV` executados; independência do oráculo; marcadores `// BCCT:` e IDs nos títulos de teste;
-4. **científica:** evidência para VC; revisor humano para R2; fonte conferida; evidência contrária das `CAU`; hipóteses concorrentes;
-5. **autorização:** execução e uso gerados; uso sem autorização.
+3. **computacional:** casos `CV` executados, com identificador `CV-nnnn/<rótulo>` por caso e `CV-nnnn/<rótulo>/<saída>` por comparação; falhas classificadas (domínio, entrada inválida, implementação, computacional, configuração, inesperada); tolerâncias com tipo; independência do oráculo; evidências estruturadas (entrada, caso, módulo com SHA-256, marcador, âmbito, oráculo, comparações); marcadores `// BCCT:` e IDs nos títulos de teste (estes, só rastreabilidade);
+4. **científica:** VC1, VC2 e VC3 pelos critérios cumulativos do BCCT-10 §1.3, com o escopo da evidência; registro de revisão para R2 e R3; fonte conferida; evidência contrária das `CAU`; hipóteses concorrentes;
+5. **autorização:** execução e uso gerados; uso sem autorização; dependência computacional (`depende_de`, `deriva_de`) direta ou transitiva até entrada A0.
 
 Passar numa camada não diz nada sobre a seguinte. Os IDs que não estão no registro (nós `TX`, itens `TER`…, `PQ`, `LAC`, `ACH`, `PB`, `FB`, `OPO`, fichas `F-nnn`) são resolvidos pelos documentos de governança ([`tools/bcct/catalogo.ts`](../tools/bcct/catalogo.ts)).
 
@@ -121,16 +121,21 @@ BCCT_RELATORIO=relatorio.md npx vitest run tests/bcct/compilador.test.ts
 
 - `entrada.executor` (ou `executor` em cada caso) é o nome de uma função registrada em [`tools/bcct/referencia/executores.ts`](../tools/bcct/referencia/executores.ts). Nenhuma expressão é avaliada.
 - Cada valor é `{valor: "<literal decimal>", unidade: <unidade>}`. O compilador confere a grandeza contra a do executor e converte para SI em decimal exato.
-- `saida_esperada.casos[]` tem o mesmo `rotulo`; `recusa: true` espera que o executor recuse a entrada (fora do domínio).
-- `tolerancia` pode ser `{padrao: …, por_caso: {<rotulo>: …}, justificativa}`, e cada critério é um destes:
-  - `{meio_ultimo_algarismo: true}`;
-  - `{absoluta: n, unidade: u}`;
-  - `{relativa: r}` ou um número;
-  - `{desvio_relativo_entre: [a, b]}`.
+- `rotulo`: letras sem acento, algarismos e hífens (`[A-Za-z0-9]+(-[A-Za-z0-9]+)*`), único no CV sem distinguir maiúscula. Rótulo repetido ou fora do formato impede a execução do CV inteiro.
+- `saida_esperada.casos[]` tem o mesmo `rotulo`, e cada caso declara ao menos uma saída ou `recusa: true` (nunca os dois). A recusa só passa se o executor lançar `ErroDeDominio` ([`tools/bcct/referencia/erros.ts`](../tools/bcct/referencia/erros.ts)); outra exceção é falha, com a classe registrada.
+- `tolerancia` tem só `padrao`, `por_caso: {<rotulo>: …}` e `justificativa`. Cada critério declara o `tipo`:
+  - `computacional` (verificação): `{absoluta: n, unidade: u}`, `{relativa: r}`, os dois juntos (limite a + r·|esperado|) ou `{meio_ultimo_algarismo: true}`;
+  - `erro-de-modelo` (verificação de aproximação): os mesmos, ou `{desvio_relativo_entre: [mín, máx]}`;
+  - `incerteza-experimental` (validação): `{incerteza_da_referencia: {valor, unidade, natureza: padrao | expandida | a-confirmar, k}}`, com `k` obrigatório se a natureza for padrão.
 
-  Tolerância em prosa não roda: é avisada e o caso fica “não executado”.
+  Valores finitos e não negativos; unidade da mesma grandeza da saída; com valor esperado zero, critério só relativo é recusado. Tolerância sem tipo, em prosa ou com chave desconhecida é erro.
+- Caso de validação em E2 ou E3 declara `escopo` (abrangência pontual ou regional, grandezas, fluido, composição, estado físico, hipóteses, condições experimentais, versão do modelo, relação com o ajuste, condições de uso do app). Caso de verificação não tem escopo.
 - O oráculo cita o script que gerou o esperado; o compilador confere que ele não importa o módulo testado.
-- `// BCCT: <ID>` em `tools/bcct/referencia/` gera `implementado_em` de âmbito referência, que não conta como execução no app (X1).
+- `// BCCT: <ID>` em `tools/bcct/referencia/` gera `implementado_em` de âmbito referência, que não conta como execução no app (X1). Cada entrada que o caso declara verificar ou validar precisa de marcador num módulo que ele executa.
+
+### Como registrar uma revisão
+
+R2 e R3 exigem um item em `revisoes` para a versão atual da entrada, com nível, revisor (nome, qualificação, vínculo), data, escopo, `versao_revisada`, evidências (fontes ou casos CV), decisão e, se houver, limitações e `independente`. O último registro da versão decide. Registro de IA não passa de R1. A identificação é documental, sem autenticação ([BCCT-06](../docs/bcct/BCCT-06-PADRAO-DE-DOCUMENTACAO.md), §3.7).
 
 ## Histórico de revisões
 
@@ -138,3 +143,4 @@ BCCT_RELATORIO=relatorio.md npx vitest run tests/bcct/compilador.test.ts
 |---|---|---|
 | 1 | 2026-12-09 | Etapa J: esquemas, vocabulário de relações, validador, testes e árvore sintética de exemplo. Relatório da etapa no [BCCT-14](../docs/bcct/BCCT-14-RELATORIO-DA-FASE-1.md), §2 |
 | 2 | 2026-12-10 | Etapa K: entradas reais do piloto e seção do compilador, que substituiu “O que fica para a etapa K” (lista: ID repetido; ID citado que não existe; inversas; checagem dimensional; casos `CV`; relações geradas, tudo feito agora). Relatório no [BCCT-14](../docs/bcct/BCCT-14-RELATORIO-DA-FASE-1.md), §3 |
+| 3 | 2026-12-10 | Etapa K+: títulos das seções passaram a citar a K+; camadas 3 a 5 do compilador reescritas (texto anterior: “3. computacional: casos `CV` executados; independência do oráculo; marcadores `// BCCT:` e IDs nos títulos de teste; 4. científica: evidência para VC; revisor humano para R2; fonte conferida; evidência contrária das `CAU`; hipóteses concorrentes; 5. autorização: execução e uso gerados; uso sem autorização”). Em “Como escrever um caso `CV`”, o vocabulário de tolerância sem tipo (`meio_ultimo_algarismo`, `absoluta`, `relativa` ou um número, `desvio_relativo_entre`; prosa avisada) foi substituído pelos tipos e regras da K+; rótulo, recusa e escopo novos. Seção nova “Como registrar uma revisão”. Relatório no [BCCT-14](../docs/bcct/BCCT-14-RELATORIO-DA-FASE-1.md), §4 |

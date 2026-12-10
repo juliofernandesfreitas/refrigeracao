@@ -12,53 +12,14 @@
  * Com BCCT_RELATORIO=<arquivo>, o relatório do registro real é gravado nesse arquivo (para o pacote da etapa).
  */
 import { describe, it, expect, beforeAll } from 'vitest';
-import { cpSync, mkdirSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
-import { tmpdir } from 'node:os';
-import { dirname, join } from 'node:path';
-import { compilar, formaNormal, meioUltimoAlgarismo, relatorioMarkdown, type Camada, type ResultadoCompilacao } from '../../tools/bcct/compilador';
-import { lerCatalogo } from '../../tools/bcct/catalogo';
+import { cpSync, readFileSync, writeFileSync } from 'node:fs';
+import { join } from 'node:path';
+import { compilar, formaNormal, meioUltimoAlgarismo, relatorioMarkdown, type ResultadoCompilacao } from '../../tools/bcct/compilador';
 import { lerUnidade, paraSIExato } from '../../tools/bcct/unidades';
 import { PASTA_REGISTRO, RAIZ } from './amostras';
+import { ARQ, camadaDe, com, compilarCopia, errosDe, escrever, trocar, trocarTolerancia } from './ajudantes';
 
-const CATALOGO = lerCatalogo(RAIZ);
-const EQ1 = 'bcct/disciplinas/TX-07/equacoes/EQ-0001-clausius-clapeyron.yaml';
-const CPT1 = 'bcct/disciplinas/TX-07/conceitos/CPT-0001-equilibrio-liquido-vapor.yaml';
-const CV1 = 'bcct/validacao/casos/CV-0001-clapeyron-tabela-iapws.yaml';
-const CV3 = 'bcct/validacao/casos/CV-0003-implementacao-iapws-sr1-86.yaml';
-const CV4 = 'bcct/validacao/casos/CV-0004-ponto-triplo-medido.yaml';
-const CAU2 = 'bcct/causais/CAU-0002-nao-condensaveis-subresfriamento.yaml';
-const CAU5 = 'bcct/causais/CAU-0005-baixa-vazao-de-ar-subresfriamento.yaml';
-const GRZ1 = 'bcct/grandezas/GRZ-0001-pressao-absoluta.yaml';
-const GRZ12 = 'bcct/grandezas/GRZ-0012-constante-especifica-do-gas.yaml';
-const CST1 = 'bcct/grandezas/CST-0001-constante-molar-dos-gases.yaml';
-const ORACULO = 'tools/bcct/oraculos/clapeyron_iapws.py';
-
-/** Copia o registro e as ferramentas para uma raiz temporária, aplica a mudança e compila. */
-function compilarCopia(mudar: (raiz: string) => void): ResultadoCompilacao {
-  const raiz = mkdtempSync(join(tmpdir(), 'bcct-k-'));
-  try {
-    cpSync(PASTA_REGISTRO, join(raiz, 'bcct'), { recursive: true });
-    cpSync(join(RAIZ, 'tools/bcct'), join(raiz, 'tools/bcct'), { recursive: true });
-    mudar(raiz);
-    return compilar({ raizRegistro: join(raiz, 'bcct'), raizRepositorio: raiz, catalogo: CATALOGO, pastasApp: ['src'], pastasTestes: ['tests'] });
-  } finally {
-    rmSync(raiz, { recursive: true, force: true });
-  }
-}
-function trocar(raiz: string, rel: string, de: string | RegExp, para: string) {
-  const c = join(raiz, rel);
-  const antes = readFileSync(c, 'utf8');
-  const depois = antes.replace(de, para);
-  if (depois === antes) throw new Error(`trecho não encontrado em ${rel}: ${String(de)}`);
-  writeFileSync(c, depois);
-}
-function escrever(raiz: string, rel: string, texto: string) {
-  mkdirSync(dirname(join(raiz, rel)), { recursive: true });
-  writeFileSync(join(raiz, rel), texto);
-}
-const com = (r: ResultadoCompilacao, codigo: string, id?: string) => r.diagnosticos.filter((d) => d.codigo === codigo && (id === undefined || d.id === id));
-const camadaDe = (r: ResultadoCompilacao, codigo: string): Camada | undefined => r.diagnosticos.find((d) => d.codigo === codigo)?.camada;
-const errosDe = (r: ResultadoCompilacao) => r.diagnosticos.filter((d) => d.nivel === 'erro').map((d) => `${d.codigo} ${d.id ?? d.arquivo ?? ''}: ${d.mensagem}`);
+const { EQ1, CPT1, CV1, CV3, CV4, CAU2, CAU5, GRZ1, GRZ12, CST1, ORACULO } = ARQ;
 
 // ------------------------------------------------------------------------------------------- registro real
 
@@ -76,12 +37,15 @@ describe('BCCT · compilador · registro real do piloto', () => {
 
   it('os avisos são exatamente as pendências conhecidas do piloto', () => {
     const avisos = r.diagnosticos.filter((d) => d.nivel === 'aviso').map((d) => `${d.codigo} ${d.id}`).sort();
+    // Etapa K+: saiu “uso-sem-autorizacao MOD-0001” (o vínculo com TER-002 era incorreto, K-AUD-10); entraram a VC1
+    // proposta e não confirmada por revisor R2 (K-AUD-03) e a incerteza de natureza desconhecida do CV-0004 (K-AUD-08).
     expect(avisos).toEqual([
       'cau-sem-evidencia-contra CAU-0003',
       'cau-sem-evidencia-contra CAU-0004',
       'cau-sem-evidencia-contra CAU-0005',
+      'incerteza-da-referencia-a-confirmar CV-0004',
       'rin-nao-discrimina RIN-0001',
-      'uso-sem-autorizacao MOD-0001',
+      'vc-nao-confirmada PRP-0001',
     ]);
   });
 
@@ -116,7 +80,8 @@ describe('BCCT · compilador · registro real do piloto', () => {
   it('os cinco níveis ficam separados: E3 não implica validação, verificação não sobe VC, nada é autorizado', () => {
     const est = new Map(r.estados.map((s) => [s.id, s]));
     expect(est.get('EQ-0001')).toMatchObject({ conteudo: 'E3', validacao: 'VC0', autorizacao: 'A0', execucao: 'X0', uso: 'U0' });
-    expect(est.get('MOD-0001')).toMatchObject({ conteudo: 'E3', validacao: 'VC0', autorizacao: 'A0', execucao: 'X0', uso: 'U1' });
+    // U0 desde a etapa K+: a interpolação do app (TER-002) não é este modelo (K-AUD-10).
+    expect(est.get('MOD-0001')).toMatchObject({ conteudo: 'E3', validacao: 'VC0', autorizacao: 'A0', execucao: 'X0', uso: 'U0' });
     expect(est.get('PRP-0001')).toMatchObject({ validacao: 'VC1', autorizacao: 'A0', execucao: 'X0' });
     // A oportunidade não tem os eixos de estado (o esquema de OPO usa a situação própria do BCCT-11 §15).
     const conhecimento = r.estados.filter((s) => s.tipo !== 'opo');
@@ -130,7 +95,8 @@ describe('BCCT · compilador · registro real do piloto', () => {
   it('gera implementado_em só no código de referência (nenhum marcador no app) e testado_por pelos títulos', () => {
     const geradas = r.arestas.filter((a) => a.origem === 'gerada');
     const impl = geradas.filter((a) => a.tipo === 'implementado_em');
-    expect(new Set(impl.map((a) => a.de))).toEqual(new Set(['EQ-0001', 'MOD-0001', 'PRP-0001']));
+    // EQ-0002 desde a etapa K+: a forma diferencial de Clausius-Clapeyron usa p·v = R_esp·T (marcador junto da função).
+    expect(new Set(impl.map((a) => a.de))).toEqual(new Set(['EQ-0001', 'MOD-0001', 'EQ-0002', 'PRP-0001']));
     expect(impl.every((a) => a.nota === 'referencia' && a.para.startsWith('tools/bcct/referencia/'))).toBe(true);
     expect(r.marcadores.filter((m) => m.ambito === 'app')).toEqual([]);
     const testados = new Set(geradas.filter((a) => a.tipo === 'testado_por').map((a) => a.de));
@@ -146,7 +112,8 @@ describe('BCCT · compilador · registro real do piloto', () => {
     expect(tem('GRZ-0010', 'usada_em', 'EQ-0001')).toBe(true);
     expect(tem('MOD-0001', 'depende_de', 'EQ-0002')).toBe(true);
     expect(tem('EQ-0001', 'cita', 'IAPWS-SR1-86-1992')).toBe(true);
-    expect(tem('TER-002', 'usa', 'MOD-0001')).toBe(true);
+    // Etapa K+ (K-AUD-10): sem usado_por TER-002, não há a inversa “TER-002 usa MOD-0001”.
+    expect(tem('TER-002', 'usa', 'MOD-0001')).toBe(false);
   });
 
   it('o índice de hipóteses concorrentes da regra de não condensáveis separa a baixa vazão de ar e não a sobrecarga, sem pesos', () => {
@@ -255,7 +222,9 @@ describe('BCCT · compilador · casos inválidos (cópias alteradas do registro)
       trocar(raiz, CST1, 'autorizacao: A0', 'autorizacao: AL');
     });
     expect(com(r, 'execucao-sem-autorizacao', 'EQ-0002')).toMatchObject([{ nivel: 'erro', camada: 'autorizacao' }]);
-    expect(r.estados.find((s) => s.id === 'EQ-0002')!.execucao).toBe('X1');
+    // Etapa K+ (K-AUD-05): o CV-0002 executa a implementação de referência, não o código do app; antes, isso dava X1.
+    expect(r.estados.find((s) => s.id === 'EQ-0002')!.execucao).toBe('X0');
+    expect(com(r, 'implementado-sem-verificacao', 'EQ-0002')).toHaveLength(1);
     expect(com(r, 'al-sem-uso', 'CST-0001')).toHaveLength(1);
   });
 
@@ -317,10 +286,11 @@ describe('BCCT · compilador · casos inválidos (cópias alteradas do registro)
     expect(com(r2, 'vc-caso-falhou', 'PRP-0001')).toHaveLength(1);
   });
 
-  it('tolerância em prosa: o caso não é executado e não sustenta a validação', () => {
-    const r = compilarCopia((raiz) => trocar(raiz, CV4, 'padrao: {absoluta: 0.010, unidade: Pa}', 'padrao: "o mesmo valor, com folga razoável"'));
-    expect(com(r, 'tolerancia-nao-executavel', 'CV-0004')).toHaveLength(1);
-    expect(r.casos.find((c) => c.cv === 'CV-0004')!.situacao).toBe('nao-executado');
+  it('tolerância em prosa: o caso não decide nada e não sustenta a validação', () => {
+    const r = compilarCopia((raiz) => trocarTolerancia(raiz, CV4, 'tolerancia:\n  padrao: "o mesmo valor, com folga razoável"\n  justificativa: "prosa"'));
+    // Etapa K+ (K-AUD-08): era aviso com o caso “não executado”; agora é erro de configuração.
+    expect(com(r, 'tolerancia-invalida', 'CV-0004')).toMatchObject([{ nivel: 'erro' }]);
+    expect(r.casos.find((c) => c.cv === 'CV-0004')).toMatchObject({ situacao: 'falhou', classe: 'configuracao' });
     expect(com(r, 'vc-caso-falhou', 'PRP-0001')).toHaveLength(1);
   });
 
@@ -336,9 +306,10 @@ describe('BCCT · compilador · casos inválidos (cópias alteradas do registro)
     expect(com(r, 'entrada-desconhecida', 'CV-0004')).toHaveLength(1);
   });
 
-  it('revisão R2 sem revisor humano no histórico', () => {
+  it('revisão R2 sem registro de revisão', () => {
     const r = compilarCopia((raiz) => trocar(raiz, GRZ1, 'revisao: R0', 'revisao: R2'));
-    expect(com(r, 'revisao-sem-revisor', 'GRZ-0001')).toHaveLength(1);
+    // Etapa K+ (K-AUD-07): o código era revisao-sem-revisor e bastava um nome humano no histórico.
+    expect(com(r, 'revisao-sem-registro', 'GRZ-0001')).toHaveLength(1);
   });
 
   it('ciclo de dependência é erro; ciclo causal (realimentação) é só informado', () => {

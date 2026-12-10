@@ -171,6 +171,38 @@
         }
       }
     },
+    "registroDeRevisao": {
+      "description": "Etapa K+ (K-AUD-07). Um registro por revisão, em ordem cronológica; a lista é o histórico das revisões e não se apaga. Identificação documental do revisor, não autenticação criptográfica. Uma IA pode registrar R1, nunca R2 ou R3 (BCCT-06 §3.7).",
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["nivel", "revisor", "data", "escopo", "versao_revisada", "evidencias", "decisao"],
+      "properties": {
+        "nivel": { "enum": ["R1", "R2", "R3"] },
+        "revisor": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": ["nome", "qualificacao"],
+          "properties": {
+            "nome": { "$ref": "#/$defs/texto" },
+            "qualificacao": { "description": "Formação ou experiência que dá competência no assunto revisado.", "$ref": "#/$defs/texto" },
+            "vinculo": { "$ref": "#/$defs/texto" }
+          }
+        },
+        "data": { "$ref": "#/$defs/data" },
+        "escopo": { "description": "O que foi revisado: formas, campos, casos, fontes abertas.", "$ref": "#/$defs/texto" },
+        "versao_revisada": { "description": "Versão da entrada que o revisor leu; uma revisão não cobre versão posterior.", "type": "integer", "minimum": 1 },
+        "evidencias": {
+          "description": "Fontes abertas na revisão (com o local) e casos CV conferidos.",
+          "type": "array",
+          "minItems": 1,
+          "items": { "anyOf": [{ "$ref": "#/$defs/refFonte" }, { "$ref": "#/$defs/idCV" }] }
+        },
+        "decisao": { "enum": ["aprovada", "aprovada-com-ressalvas", "rejeitada"] },
+        "limitacoes": { "$ref": "#/$defs/texto" },
+        "independente": { "description": "R3: o revisor não escreveu a entrada.", "type": "boolean" },
+        "nota": { "$ref": "#/$defs/texto" }
+      }
+    },
     "decisaoDoJulio": {
       "description": "Só o Júlio autoriza (regra de ouro). limites_de_aplicacao é obrigatório para heurística com VC0 (P-07).",
       "type": "object",
@@ -272,7 +304,8 @@
         "no_principal": true,
         "nos_secundarios": true,
         "fontes": true,
-        "apelido_de": true
+        "apelido_de": true,
+        "revisoes": true
       }
     },
     "cabecalhoConhecimento": {
@@ -289,7 +322,8 @@
         "no_principal": { "$ref": "#/$defs/idTX" },
         "nos_secundarios": { "type": "array", "uniqueItems": true, "items": { "$ref": "#/$defs/idTX" } },
         "fontes": { "type": "array", "items": { "$ref": "#/$defs/refFonte" } },
-        "apelido_de": { "description": "Entrada duplicada fundida (BCCT-12 §4.2, regra 8).", "$ref": "#/$defs/idEntrada" }
+        "apelido_de": { "description": "Entrada duplicada fundida (BCCT-12 §4.2, regra 8).", "$ref": "#/$defs/idEntrada" },
+        "revisoes": { "description": "Registros de revisão (K-AUD-07). R2 e R3 exigem registro da versão atual, conferido pelo compilador.", "type": "array", "items": { "$ref": "#/$defs/registroDeRevisao" } }
       },
       "allOf": [
         {

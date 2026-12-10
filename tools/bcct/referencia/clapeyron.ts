@@ -7,9 +7,10 @@
  * Unidades SI: T em K, p em Pa, v em m³/kg, h em J/kg, R_esp em J/(kg·K).
  */
 // BCCT: EQ-0001, MOD-0001
+import { ErroDeDominio, ErroDeEntrada } from './erros';
 
 function positivo(nome: string, x: number): void {
-  if (!Number.isFinite(x) || x <= 0) throw new RangeError(`${nome} deve ser finito e positivo (recebido ${x})`);
+  if (!Number.isFinite(x) || x <= 0) throw new ErroDeEntrada(`${nome} deve ser finito e positivo (recebido ${x})`);
 }
 
 /**
@@ -20,8 +21,8 @@ export function entalpiaDeVaporizacao(T: number, dpdT: number, v_v: number, v_l:
   positivo('T', T);
   positivo('v_v', v_v);
   positivo('v_l', v_l);
-  if (!Number.isFinite(dpdT)) throw new RangeError(`dp/dT não finito: ${dpdT}`);
-  if (v_v < v_l) throw new RangeError('v_v < v_l: os volumes não são do vapor e do líquido saturados');
+  if (!Number.isFinite(dpdT)) throw new ErroDeEntrada(`dp/dT não finito: ${dpdT}`);
+  if (v_v < v_l) throw new ErroDeEntrada('v_v < v_l: os volumes não são do vapor e do líquido saturados');
   return T * dpdT * (v_v - v_l);
 }
 
@@ -30,11 +31,12 @@ export function inclinacaoClapeyron(T: number, h_lv: number, v_v: number, v_l: n
   positivo('T', T);
   positivo('v_v', v_v);
   positivo('v_l', v_l);
-  if (!Number.isFinite(h_lv)) throw new RangeError(`h_lv não finito: ${h_lv}`);
-  if (!(v_v > v_l)) throw new RangeError('v_v − v_l deve ser positivo (no ponto crítico a forma resolvida para dp/dT é indefinida)');
+  if (!Number.isFinite(h_lv)) throw new ErroDeEntrada(`h_lv não finito: ${h_lv}`);
+  if (!(v_v > v_l)) throw new ErroDeDominio('v_v − v_l deve ser positivo (no ponto crítico a forma resolvida para dp/dT é indefinida)');
   return h_lv / (T * (v_v - v_l));
 }
 
+// BCCT: EQ-0002
 /**
  * Clausius-Clapeyron, forma diferencial: dp/dT = p·h_lv/(R_esp·T²).
  * Hipóteses: v_l desprezível diante de v_v; vapor como gás ideal (p·v_v = R_esp·T).
@@ -44,7 +46,7 @@ export function inclinacaoClausiusClapeyron(T: number, p: number, h_lv: number, 
   positivo('T', T);
   positivo('p', p);
   positivo('R_esp', R_esp);
-  if (!Number.isFinite(h_lv)) throw new RangeError(`h_lv não finito: ${h_lv}`);
+  if (!Number.isFinite(h_lv)) throw new ErroDeEntrada(`h_lv não finito: ${h_lv}`);
   return (p * h_lv) / (R_esp * T * T);
 }
 
@@ -57,6 +59,6 @@ export function pressaoIntegrada(p1: number, T1: number, T2: number, h_lv: numbe
   positivo('T1', T1);
   positivo('T2', T2);
   positivo('R_esp', R_esp);
-  if (!Number.isFinite(h_lv)) throw new RangeError(`h_lv não finito: ${h_lv}`);
+  if (!Number.isFinite(h_lv)) throw new ErroDeEntrada(`h_lv não finito: ${h_lv}`);
   return p1 * Math.exp(-(h_lv / R_esp) * (1 / T2 - 1 / T1));
 }

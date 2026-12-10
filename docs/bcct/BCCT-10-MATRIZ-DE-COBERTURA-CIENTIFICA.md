@@ -1,6 +1,6 @@
 # BCCT-10 · Matriz de cobertura científica
 
-**Base de Conhecimento Científico e Técnico (BCCT)** · versão 2.1 · 2026-12-10
+**Base de Conhecimento Científico e Técnico (BCCT)** · versão 2.2 · 2026-12-10
 
 | Campo | Valor |
 |---|---|
@@ -73,6 +73,19 @@ Na versão 1, um só número (o nível C) tentava dizer tudo sobre um conhecimen
 | **VC3** | Confirmação **nas condições de uso do app**: fluidos, faixas e equipamentos do campo, com dados experimentais ou casos de campo com causa confirmada | Regra de diagnóstico conferida em casos reais com o reparo confirmado |
 
 Regras: VC só sobe com evidência de grau “experimento” ou “campo” ([BCCT-12](BCCT-12-ARQUITETURA-DE-CONSUMO-DO-CONHECIMENTO.md), §7.9); revisão só por IA nunca muda VC; concordância entre IAs não conta como evidência; uma lei física consolidada pode ser registrada direto em VC2 com a fonte que documenta a confirmação experimental, e não “por ser óbvia”.
+
+*Como o compilador aplica a escala* *(etapa K+, 2026-12-10; [BCCT-14](BCCT-14-RELATORIO-DA-FASE-1.md), §4.3, K-AUD-03 e K-AUD-09)*. Os critérios são cumulativos:
+
+- **VC1:** caso CV de validação, de grau experimento ou campo, que passe.
+- **VC2:** VC1 e um caso aprovado que declara dados independentes do ajuste da entrada.
+- **VC3:** VC2 e um caso aprovado nas condições de uso do app.
+
+Regras de aplicação:
+
+- **Declarações.** A independência e as condições de uso são declaradas no escopo do caso; o compilador exige a declaração, e o revisor R2 a confere.
+- **Escopo.** A VC aparece com o escopo da evidência: abrangência, grandezas e faixa dos pontos executados. Uma medição num ponto não valida a faixa inteira.
+- **Lei consolidada.** A regra acima sobre lei consolidada em VC2 exige, no compilador, um caso que reproduza a comparação publicada.
+- **Divergência para o Júlio.** O exemplo “outra formulação” da linha VC2 diverge da regra 3 do [BCCT-12](BCCT-12-ARQUITETURA-DE-CONSUMO-DO-CONHECIMENTO.md), §7.9, segundo a qual VC só sobe com experimento ou campo. O compilador segue a regra 3 até a decisão do Júlio.
 
 ### 1.4 Regras entre os eixos
 
@@ -518,3 +531,4 @@ Enquanto estiver na fase 1:
 | 1 | 2026-12-09 | Primeira versão: escala C0–C6; os 130 itens na taxonomia; matriz das 50 disciplinas; conhecimento parado e oportunidades; contradições; plano do Observatório |
 | 2 | 2026-12-09 | Segunda diretriz. **Seção 1 reescrita**: seis eixos (D, E, VC, X, A, U), os nove estados da diretriz, escala VC0–VC3, regras entre eixos; a escala C virou resumo (seções 1.5 e 1.6). **C6 renomeado**: era “Validado”, com o mesmo critério V3; passou a “Verificado contra referência independente”, porque V3 é verificação. Coluna “Validados (V3+)” da seção 4 renomeada “Verificados (V3+)”, pelo mesmo motivo. Disciplinas novas TX-51 a TX-58 e área IX na matriz; 15 disciplinas em D4; D5 piloto. Oportunidades com ID `OPO-0001` a `OPO-0018` (as 13 da versão 1 na mesma ordem, mais 5). Dependências novas na seção 6.2. Alertas: o de confiabilidade D/E passou a distinguir entrada nova de legado; três alertas novos. **Seção 7.7** nova, com 21 indicadores em famílias que não se somam, contados por script |
 | 2.1 | 2026-12-10 | Seção 5.3: `OPO-0001` passou de “registrada” a “analisada”, com o registro legível por máquina criado na etapa K ([BCCT-14](BCCT-14-RELATORIO-DA-FASE-1.md), §3). Nada implementado |
+| 2.2 | 2026-12-10 | Etapa K+ ([BCCT-14](BCCT-14-RELATORIO-DA-FASE-1.md), §4): nota na seção 1.3 sobre como o compilador aplica a escala VC (critérios cumulativos, escopo da evidência, lei consolidada) e a divergência entre o exemplo “outra formulação” e a regra 3 do BCCT-12 §7.9, deixada para o Júlio. Nenhum nível ou critério foi redefinido |

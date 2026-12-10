@@ -2,7 +2,7 @@
 id: CV-0003
 tipo: caso
 titulo: Implementação de referência do IAPWS SR1-86 contra a Tabela 1 e recusa fora do domínio
-versao: 1
+versao: 2
 situacao: Analisada
 no_principal: TX-11.8
 natureza: consolidado
@@ -67,7 +67,7 @@ saida_esperada:
     - rotulo: acima-do-ponto-critico
       recusa: true
 tolerancia:
-  padrao: {meio_ultimo_algarismo: true}
+  padrao: {tipo: computacional, meio_ultimo_algarismo: true}
   justificativa: "A Tabela 1 foi calculada com 14 algarismos significativos e impressa arredondada (§8, p. 6): a implementação certa reproduz cada valor impresso dentro de meio algarismo do último dígito. As temperaturas fora de 273,16 K a 647,096 K (eq. (10)) devem ser recusadas."
 oraculo:
   origem: "IAPWS-SR1-86-1992, Tabela 1, p. 7, e eq. (10), p. 6"
@@ -84,3 +84,7 @@ historico:
     data: "2026-12-10"
     por: Claude Code
     nota: "Criado no piloto da etapa K."
+  - versao: 2
+    data: "2026-12-10"
+    por: Claude Code
+    nota: "Etapa K+ (K-AUD-08): a tolerância declara o tipo (computacional: meio algarismo do último dígito impresso). Sem outra mudança."

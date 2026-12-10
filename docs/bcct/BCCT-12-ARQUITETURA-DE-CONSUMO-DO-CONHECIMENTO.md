@@ -1,13 +1,13 @@
 # BCCT-12 · Arquitetura de consumo do conhecimento
 
-**Base de Conhecimento Científico e Técnico (BCCT)** · versão 2.2 · 2026-12-10
+**Base de Conhecimento Científico e Técnico (BCCT)** · versão 2.3 · 2026-12-10
 
 | Campo | Valor |
 |---|---|
-| Situação | Aprovada pelo Júlio em 2026-12-09 (D-15 a D-27, com as condições do [BCCT-00](BCCT-00-DIRETRIZ-CIENTIFICA-ESTRATEGICA.md), §7). Fase 1 autorizada; **etapas J e K executadas** (esquemas e infraestrutura do registro; piloto com entradas reais e compilador, seção 16). Nenhuma funcionalidade do app foi alterada |
+| Situação | Aprovada pelo Júlio em 2026-12-09 (D-15 a D-27, com as condições do [BCCT-00](BCCT-00-DIRETRIZ-CIENTIFICA-ESTRATEGICA.md), §7). Fase 1 autorizada; **etapas J, K e K+ executadas** (esquemas e infraestrutura do registro; piloto com entradas reais e compilador; consolidação do compilador depois de auditoria externa, seção 16). Nenhuma funcionalidade do app foi alterada |
 | Origem | [BCCT-00](BCCT-00-DIRETRIZ-CIENTIFICA-ESTRATEGICA.md), §6 da diretriz (v1); seções 7 a 10 da segunda diretriz (v2, [BCCT-00](BCCT-00-DIRETRIZ-CIENTIFICA-ESTRATEGICA.md), §4) |
 | Relação | Amplia o [BCCT-05](BCCT-05-ARQUITETURA-DO-CONHECIMENTO.md). Os princípios, a governança, o ciclo de vida e o protocolo de revisão do BCCT-05 continuam valendo; as pastas e o formato do registro são substituídos pelos daqui (seção 5) |
-| Código alterado | Nenhum código do app. Etapa J: esquemas em `bcct/esquemas/`, validador em `tools/bcct/`, testes em `tests/bcct/`. Etapa K: entradas em `bcct/`, compilador e implementações de referência em `tools/bcct/`, testes em `tests/bcct/` |
+| Código alterado | Nenhum código do app. Etapa J: esquemas em `bcct/esquemas/`, validador em `tools/bcct/`, testes em `tests/bcct/`. Etapa K: entradas em `bcct/`, compilador e implementações de referência em `tools/bcct/`, testes em `tests/bcct/`. Etapa K+: os mesmos lugares |
 
 ---
 
@@ -285,6 +285,12 @@ A versão 1 tinha um ciclo de vida linear (Proposto → … → Aplicado → Val
 
 **O compilador falha** se uma entrada com A1 não tiver o mínimo da classe, se uma funcionalidade usar entrada A0, ou se alguém marcar AL numa entrada criada depois desta revisão.
 
+**Como o compilador aplica esta seção** *(etapa K+, 2026-12-10; [BCCT-14](BCCT-14-RELATORIO-DA-FASE-1.md), §4.3)*:
+
+- **Validação.** “Autor propõe; revisor R2 confirma”: VC 1 ou mais com revisão abaixo de R2 fica visível como proposta (aviso `vc-nao-confirmada`), sem rebaixar nem promover.
+- **Execução.** X1 exige caso de verificação que passe executando um módulo **do app** com o marcador da entrada. Título de teste e implementação de referência não bastam.
+- **Autorização e dependência.** A autorização se propaga só pelas dependências computacionais (`depende_de`, `deriva_de`), diretas ou transitivas. A1 com caminho até A0 é erro, e código do app que executa entrada com caminho até A0 também. AL com caminho até A0 é aviso. Referência conceitual (`usa_grandeza`, `aproxima`, `caso_particular_de`, `e_um`, `parte_de`) e bibliográfica não propagam, e nada disso impede a expansão documental.
+
 ---
 
 ## 5. Autoria: pastas e formatos
@@ -385,6 +391,8 @@ O que o compilador faz com ela:
 
 **Etapa K (2026-12-10).** A entrada real `EQ-0001` está em `bcct/disciplinas/TX-07/equacoes/`, com a natureza separada por forma (Clapeyron geral, consolidada; Clausius-Clapeyron, modelo aproximado) e a dedução em `deducoes/EQ-0001.md`. O exemplo acima continua ilustrativo. O compilador (`tools/bcct/compilador.ts`) faz os itens 1 a 3: confere as expressões com um analisador recursivo, sem avaliação, e roda os casos chamando só funções de um registro explícito de executores (`tools/bcct/referencia/executores.ts`). As implementações de referência ficam em `tools/bcct/referencia/`, fora do app, e não geram execução X1 ([BCCT-14](BCCT-14-RELATORIO-DA-FASE-1.md), §3.8, K-4).
 
+**Etapa K+ (2026-12-10).** A linha `{tipo: usado_por, alvo: TER-002}` do exemplo acima associa uma interpolação a um modelo físico que ela não representa. O TER-002 interpola ln P linear em 1/T entre nós de uma tabela gerada por equação de estado, com a inclinação tirada dos nós. Ele compartilha só a forma funcional da integrada de Clausius-Clapeyron e não depende das hipóteses dela. Por isso o `MOD-0001` real não declara esse uso ([BCCT-14](BCCT-14-RELATORIO-DA-FASE-1.md), §4.3, K-AUD-10). O exemplo fica como estava, por ser ilustrativo, e não deve ser copiado nesse ponto. O item 3 acima funciona assim desde a K+: cada caso tem identificador `CV-nnnn/<rótulo>`, a tolerância declara o tipo (computacional, erro de modelo ou incerteza experimental), e cada exceção recebe uma classe (domínio, entrada inválida, implementação, computacional, configuração ou inesperada). Só a violação de domínio conta como recusa correta.
+
 ### 5.4 Ligação com o código
 
 Continua a proposta do BCCT-05 (§4.3), estendida aos tipos novos:
@@ -392,6 +400,16 @@ Continua a proposta do BCCT-05 (§4.3), estendida aos tipos novos:
 - comentário `// BCCT: <ID>` junto da função ou da constante;
 - o ID no nome do teste;
 - o compilador gera `implementado_em` e `testado_por` a partir desses marcadores, e falha se um marcador apontar para ID inexistente.
+
+*Etapa K+ (2026-12-10).* `testado_por`, gerado do ID no título do teste, é **rastreabilidade, não evidência**. A evidência de verificação é estruturada: uma por par (entrada, caso), com:
+
+- versão da entrada e do caso;
+- módulo executado e SHA-256 do arquivo;
+- marcador (arquivo e linha) e âmbito (app ou referência);
+- oráculo;
+- comparações e resultado.
+
+Cada entrada que um caso declara verificar ou validar precisa de marcador num módulo que o caso executa ([BCCT-14](BCCT-14-RELATORIO-DA-FASE-1.md), §4.3, K-AUD-05).
 
 ### 5.5 Fontes
 
@@ -634,6 +652,13 @@ Regras:
 4. **Modo sombra fica fora daqui.** Comparar com o `diagnostico.ts` é regressão (§7.2.6), não oráculo.
 5. **Concordância entre IAs não é oráculo.** Uma resposta de IA nunca é saída esperada de caso de validação.
 6. Métricas com o denominador sempre escrito e com intervalo de confiança ([BCCT-08](BCCT-08-MATRIZ-DE-VALIDACAO.md), §5.4).
+
+*Etapa K+ (2026-12-10).* Regras que o compilador já aplica ([BCCT-14](BCCT-14-RELATORIO-DA-FASE-1.md), §4.3):
+
+- **Escopo.** O caso de validação declara um `escopo`: abrangência pontual, regional ou abrangente; grandezas; fluido; composição; estado físico; hipóteses; condições experimentais; versão do modelo; relação com o ajuste; condições de uso do app. O estado compilado mostra a VC com esse escopo e com a faixa dos pontos executados.
+- **Critérios de VC.** VC2 exige caso aprovado com dados independentes do ajuste, e VC3, também nas condições de uso do app.
+- **Abrangência.** “Abrangente” ainda é recusado: as entradas não têm domínio estruturado contra o qual conferir a cobertura.
+- **Divergência para o Júlio.** A regra 3 desta seção não aceita VC2 só por “outra formulação”, que o [BCCT-10](BCCT-10-MATRIZ-DE-COBERTURA-CIENTIFICA.md), §1.3, cita. A divergência ficou registrada para decisão do Júlio.
 
 ---
 
@@ -878,7 +903,7 @@ As etapas A a I do [BCCT-05](BCCT-05-ARQUITETURA-DO-CONHECIMENTO.md), §9, conti
 | **S** *(revisão 2)* | Registro de reprodução nos resultados salvos e reavaliação no build (§10.1) | Sim | M, N |
 | — | Retomada do Ecossistema de Adegas | Sim | J, K, M, N |
 
-**Autorização de 2026-12-09.** A Fase 1 do [BCCT-13](BCCT-13-RELATORIO-DA-SEGUNDA-REVISAO.md), §6.3, foi autorizada na ordem J, K, L, R, uma etapa por vez, com os resultados de cada uma apresentados antes da seguinte. A etapa **J** foi executada em 2026-12-09 (relatório no [BCCT-14](BCCT-14-RELATORIO-DA-FASE-1.md), §2; guia do registro em [`bcct/README.md`](../../bcct/README.md)). A etapa **K** foi executada em 2026-12-10 (relatório no [BCCT-14](BCCT-14-RELATORIO-DA-FASE-1.md), §3). L e R ainda não começaram. As demais etapas (M, N, O, P, Q, S) continuam sem aprovação, e as que tocam cálculo seguem a regra de ouro.
+**Autorização de 2026-12-09.** A Fase 1 do [BCCT-13](BCCT-13-RELATORIO-DA-SEGUNDA-REVISAO.md), §6.3, foi autorizada na ordem J, K, L, R, uma etapa por vez, com os resultados de cada uma apresentados antes da seguinte. A etapa **J** foi executada em 2026-12-09 (relatório no [BCCT-14](BCCT-14-RELATORIO-DA-FASE-1.md), §2; guia do registro em [`bcct/README.md`](../../bcct/README.md)). A etapa **K** foi executada em 2026-12-10 (relatório no [BCCT-14](BCCT-14-RELATORIO-DA-FASE-1.md), §3), e a consolidação **K+**, pedida pelo Júlio depois de uma auditoria externa da K, no mesmo dia (relatório no [BCCT-14](BCCT-14-RELATORIO-DA-FASE-1.md), §4). L e R ainda não começaram. As demais etapas (M, N, O, P, Q, S) continuam sem aprovação, e as que tocam cálculo seguem a regra de ouro.
 
 ---
 
@@ -926,3 +951,4 @@ As etapas A a I do [BCCT-05](BCCT-05-ARQUITETURA-DO-CONHECIMENTO.md), §9, conti
 | 2 | 2026-12-09 | Segunda diretriz ([BCCT-00](BCCT-00-DIRETRIZ-CIENTIFICA-ESTRATEGICA.md), §4). Respostas ARQ-01 a ARQ-10 (seção 0.1). **§4.2** reescrita: largura mínima, identidade numérica, colisão no CI; texto anterior: “Os novos tipos usam quatro dígitos (`EQ-0001`), para comportar milhares de entradas sem mudar de formato. Os itens de aplicação mantêm três dígitos.” **Tipos novos** `CAU` (§4.5) e `OPO` (§11.4); relação nova `verifica`; `valida` redefinida como validação contra a realidade. **§4.6** estados e autorização. **§7.2** reescrita: núcleo e módulos, rodada, avaliação das 21 abordagens, rótulos de saída; o passo 4 do modo sombra dizia “Só depois de concordância completa, e com a aprovação do Júlio, a tela passa a usar o motor novo”, e agora o modo sombra é declarado teste de regressão, com a validade avaliada à parte (§7.2.6, §7.9). **§7.7 a §7.9, §8.1, §10.1, §11.4, §12.1** novas. **§13**: especificação do S25 Ultra marcada a confirmar (vinha de conhecimento geral); metas de inicialização, bateria, incerteza e falhas simultâneas; separação entre medido e estimado. **§14** novas linhas; **§16** etapas R e S; **§17** decisões D-15 a D-27. Exemplo `EQ-0001`: nó secundário TX-11.12 acrescentado. Nada foi implementado |
 | 2.1 | 2026-12-09 | Terceira mensagem do Júlio ([BCCT-00](BCCT-00-DIRETRIZ-CIENTIFICA-ESTRATEGICA.md), §7): decisões e ajustes pontuais, sem reformulação geral. **§7.7 regra 2** reescrita; texto anterior: “**Correlações não são esquecidas.** SA e SR usam a mesma leitura de pressão e a mesma tabela; tratá-las como independentes subestima ou superestima a incerteza da evidência combinada. O núcleo guarda de que leituras cada grandeza depende (§7.2.1).” **§7.7** linha Simulação (era “Sensibilidade local no aparelho; Monte Carlo e sensibilidade global **no build**”) e regra 5 nova. **§7.8**: “Proposta inicial: k = 2, revisável” passou a limite computacional do piloto; caminho para k > 2. **§4.6**: classe C com P-07; legado com pendências; acúmulo documental independente de A1. **§4.5 e §5.5**: notas de que os exemplos são trechos. **§5.2**: formato dos campos de estado. **§11.4**: estados das `OPO` alinhados ao BCCT-11, §15.3; texto anterior: “(registrada, analisada, priorizada, proposta ao Júlio, aprovada para desenvolvimento, arquivada)”. **§12.1**: decisão P-02. **§13**: P-05; linha Incerteza (era “Primeira ordem dentro do orçamento da rodada de diagnóstico; Monte Carlo só no build (§7.7)”) e linha Falhas simultâneas. **§16**: autorização da Fase 1 e etapa J executada; texto anterior: “Nenhuma etapa foi iniciada, inclusive R e S. Cada uma precisa de aprovação, e as que tocam cálculo seguem a regra de ouro. A ordem proposta para a próxima etapa está no BCCT-13, §6.” **§17**: coluna com as decisões do Júlio. **§5.1**, no desenho das pastas: `bcct/` deixou de ser “(proposto)”; taxonomia “TX-01.yaml … TX-50.yaml (nós e capítulos)” passou a TX-58, um arquivo por disciplina; governança “BCCT-00 a BCCT-12” passou a BCCT-14. Cabeçalho: situação e código alterado |
 | 2.2 | 2026-12-10 | Etapa K executada. Nota na §4.5 (o `CAU-0001` real é outra relação; o exemplo segue ilustrativo) e na §5.3 (entrada real `EQ-0001`, compilador e executores). §16: “K, L e R ainda não começaram” passou a “A etapa K foi executada em 2026-12-10 … L e R ainda não começaram”. Cabeçalho atualizado |
+| 2.3 | 2026-12-10 | Etapa K+ (consolidação e robustez; [BCCT-14](BCCT-14-RELATORIO-DA-FASE-1.md), §4). Notas novas, sem mudar o texto anterior: §4.6 (como o compilador aplica validação, execução e dependência de autorização), §5.3 (o `usado_por TER-002` do exemplo associa interpolação a modelo; identificadores, tipos de tolerância e classes de exceção dos casos), §5.4 (`testado_por` é rastreabilidade; evidência estruturada), §7.9 (escopo da validação, critérios de VC2 e VC3, divergência com o BCCT-10 §1.3). §16: “A etapa K foi executada em 2026-12-10 (relatório no BCCT-14, §3). L e R ainda não começaram.” passou a citar também a K+. Cabeçalho atualizado |

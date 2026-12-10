@@ -1,6 +1,6 @@
 # BCCT-06 · Padrão de documentação científica
 
-**Base de Conhecimento Científico e Técnico (BCCT)** · 2026-12-09 · revisado em 2026-12-09
+**Base de Conhecimento Científico e Técnico (BCCT)** · 2026-12-09 · revisado em 2026-12-10
 
 > Revisado pela [diretriz científica estratégica](BCCT-00-DIRETRIZ-CIENTIFICA-ESTRATEGICA.md): regra de conflito entre fontes corrigida (§3.2), natureza epistêmica (§3.6), níveis de revisão (§3.7), avaliação de fontes (§4.4), IA não é fonte (§4.5) e perfil de profundidade (§11). Revisão 2 (segunda diretriz): verificação separada de validação (§3.5), campos de estado (§3.8), relação causal contextualizada (§12) e níveis do perfil ligados aos estados E2 e E3 (§11). O que mudou está no histórico de revisões, no fim.
 
@@ -196,6 +196,17 @@ Regras:
 1. **Revisão só por IA não passa de R1**, quantas IAs concordem. Concordância entre IAs não é validação independente (diretriz §7).
 2. Revisão (R) e validação (V) são coisas diferentes: R diz quem leu e conferiu a fonte; V diz que teste numérico existe.
 3. Item de segurança aplicado no app exige R2 ou mais, além da fonte F4 conferida (BCCT-05, §6).
+
+**Registro de revisão** *(etapa K+, 2026-12-10; [BCCT-14](BCCT-14-RELATORIO-DA-FASE-1.md), §4.3, K-AUD-07)*. No registro legível por máquina, cada revisão é um item da lista `revisoes` da entrada, com:
+
+- nível (R1 a R3);
+- revisor: nome, qualificação e vínculo;
+- data, escopo e versão revisada;
+- evidências conferidas (fontes ou casos CV), ao menos uma;
+- decisão: aprovada, aprovada com ressalvas ou rejeitada;
+- limitações e independência.
+
+O compilador exige, para R2 e R3, registro da versão atual cujo último item não seja rejeição nem de IA; para R3, também revisor independente, que não seja autor da entrada. Um nome no histórico não é registro de revisão. A lista é o histórico das revisões: nada é apagado. A identificação é documental: o compilador não autentica o revisor.
 
 ### 3.8 Campos de estado de uma entrada (revisão 2)
 
@@ -503,3 +514,4 @@ Regras:
 | 1 | 2026-12-09 | Versão da auditoria inicial |
 | 1.1 | 2026-12-09 | Revisão pela diretriz científica estratégica ([BCCT-00](BCCT-00-DIRETRIZ-CIENTIFICA-ESTRATEGICA.md)). Retirado “Projeto 3 PhDs” do cabeçalho. §3.2: a regra “vale a mais alta e mais recente” foi substituída pela avaliação do §4.4. Novos: §3.6 natureza epistêmica, §3.7 níveis de revisão, §4.4 avaliação de fontes, §4.5 IA não é fonte, §11 perfil de profundidade; dois itens no checklist do §10 |
 | 2 | 2026-12-09 | Segunda diretriz ([BCCT-00](BCCT-00-DIRETRIZ-CIENTIFICA-ESTRATEGICA.md), §4): parágrafo sobre verificação e validação no §3.5; novo §3.8 com os campos de estado; §11 regras 2 e 3 ligadas a E2 e E3 (texto anterior: “Mínimo para registrar (nível C3)” e “Mínimo para formalizar (nível C4)”); novo §12, modelo da relação causal `CAU` |
+| 2.1 | 2026-12-10 | Etapa K+ ([BCCT-14](BCCT-14-RELATORIO-DA-FASE-1.md), §4): no §3.7, parágrafo novo sobre o registro estruturado de revisão (`revisoes`) e o que o compilador exige para R2 e R3. Níveis e regras anteriores sem mudança |

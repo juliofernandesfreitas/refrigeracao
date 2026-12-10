@@ -2,7 +2,7 @@
 id: CV-0004
 tipo: caso
 titulo: Pressão do ponto triplo pela eq. (1) do IAPWS SR1-86 contra a medição de Guildner, Johnson e Jones (1976)
-versao: 1
+versao: 2
 situacao: Analisada
 no_principal: TX-11.8
 nos_secundarios: [TX-11.1]
@@ -25,13 +25,29 @@ saida_esperada:
     - rotulo: ponto-triplo
       p: {valor: "611.657", unidade: Pa}
 tolerancia:
-  padrao: {absoluta: 0.010, unidade: Pa}
+  padrao:
+    tipo: incerteza-experimental
+    incerteza_da_referencia: {valor: "0.010", unidade: Pa, natureza: a-confirmar}
   justificativa: "Incerteza declarada para a medição, (611,657 ± 0,010) Pa (IAPWS-G5-01-2026, §4.2, p. 5). O G5 não diz se é incerteza padrão ou expandida nem o fator de abrangência: a tolerância usa o número como está, e isso fica como pendência até abrir o original."
 oraculo:
   origem: "GUILDNER-JOHNSON-JONES-1976, valor recomendado por IAPWS-G5-01-2026, §4.2, p. 5"
   versao: "G5-01(2026)"
   data: "2026-12-10"
   nota: "Valor medido, obtido por citação (o artigo original não foi aberto). A medição está entre os dados usados no ajuste das equações de saturação (SAUL-WAGNER-1987, legenda da Fig. 1): a concordância mostra a correlação reproduzindo o dado que a gerou, o exemplo de VC1 do BCCT-10 §1.3, e não confirmação independente (VC2)."
+escopo:
+  abrangencia: pontual
+  grandezas: [GRZ-0001]
+  fluido: "água ordinária"
+  composicao: "substância pura; composição isotópica da amostra medida a confirmar (artigo original não aberto)"
+  estado_fisico: "ponto triplo: a eq. (1) do SR1-86 dá a pressão de vapor do líquido, que em 273,16 K é a pressão do ponto triplo"
+  hipoteses:
+    - "o valor recomendado pelo IAPWS-G5-01-2026 (§4.2, p. 5) é tomado como a medição de Guildner, Johnson e Jones (1976), sem reabrir o artigo"
+    - "a incerteza declarada (0,010 Pa) é usada como está, sem saber se é padrão ou expandida (pendência)"
+  condicoes_experimentais: "a confirmar: artigo original não aberto; acesso por citação no IAPWS-G5-01-2026, §4.2, p. 5"
+  versao_do_modelo: "IAPWS SR1-86(1992), eq. (1); implementação tools/bcct/referencia/iapws-sr1-86.ts (hash do módulo na evidência do relatório do compilador)"
+  relacao_com_o_ajuste: participou-do-ajuste
+  condicoes_de_uso_do_app: false
+  nota: "Água, não refrigerante, num ponto só: não diz nada sobre ρ', ρ'', h ou s, nem sobre outras temperaturas. A medição está entre os dados do ajuste (SAUL-WAGNER-1987, legenda da Fig. 1): por isso não sustenta VC2."
 relacoes:
   - tipo: valida
     alvo: PRP-0001
@@ -49,3 +65,7 @@ historico:
     data: "2026-12-10"
     por: Claude Code
     nota: "Criado no piloto da etapa K."
+  - versao: 2
+    data: "2026-12-10"
+    por: Claude Code
+    nota: "Etapa K+: escopo estruturado da validação (K-AUD-09; pontual, só a pressão, dados que participaram do ajuste, K-AUD-03) e tolerância pela incerteza da referência, com a natureza a confirmar (K-AUD-08). Valores, oráculo e fontes sem mudança."

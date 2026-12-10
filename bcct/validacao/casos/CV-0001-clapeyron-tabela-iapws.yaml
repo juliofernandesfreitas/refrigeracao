@@ -2,7 +2,7 @@
 id: CV-0001
 tipo: caso
 titulo: "Clapeyron, forma resolvida para h_lv, contra h'' − h' da Tabela 1 do IAPWS SR1-86 (inclui o ponto crítico)"
-versao: 1
+versao: 2
 situacao: Analisada
 no_principal: TX-07.5
 natureza: consolidado
@@ -42,9 +42,9 @@ saida_esperada:
       h_lv: {valor: "0", unidade: J/kg}
 tolerancia:
   por_caso:
-    ponto-triplo: {absoluta: 53, unidade: J/kg}
-    ebulicao-normal: {absoluta: 369, unidade: J/kg}
-    ponto-critico: {absoluta: 0.000001, unidade: J/kg}
+    ponto-triplo: {tipo: computacional, absoluta: 53, unidade: J/kg}
+    ebulicao-normal: {tipo: computacional, absoluta: 369, unidade: J/kg}
+    ponto-critico: {tipo: computacional, absoluta: 0.000001, unidade: J/kg}
   justificativa: "Limite de arredondamento dos valores impressos: soma das derivadas parciais vezes o meio algarismo do último dígito de dp/dT, ρ' e ρ'', mais os meios algarismos de h'' e h' (52,604 J/kg e 368,888 J/kg, calculados por tools/bcct/oraculos/clapeyron_iapws.py), arredondada para cima. No ponto crítico ρ' = ρ'' = ρc por definição e a diferença esperada é exatamente zero; a tolerância cobre só o ponto flutuante."
 oraculo:
   origem: "IAPWS-SR1-86-1992, Tabela 1, p. 7 (h'' − h' dos valores impressos)"
@@ -63,3 +63,7 @@ historico:
     data: "2026-12-10"
     por: Claude Code
     nota: "Criado no piloto da etapa K."
+  - versao: 2
+    data: "2026-12-10"
+    por: Claude Code
+    nota: "Etapa K+ (K-AUD-08): cada tolerância declara o tipo (computacional: arredondamento dos valores impressos). Valores e justificativa sem mudança."

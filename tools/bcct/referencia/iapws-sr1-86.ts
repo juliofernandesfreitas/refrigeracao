@@ -9,6 +9,7 @@
  * Unidades SI em toda a interface: T em K, p em Pa, ρ em kg/m³, h e α em J/kg, s e φ em J/(kg·K).
  */
 // BCCT: PRP-0001
+import { ErroDeDominio, ErroDeEntrada } from './erros';
 
 export const TC = 647.096; // K
 export const PC = 22.064e6; // Pa
@@ -34,8 +35,8 @@ const D_FI = 2319.5246;
 
 /** Recusa temperatura fora de 273,16 K ≤ T ≤ 647,096 K (eq. 10) ou não finita. */
 export function conferirDominio(T: number): void {
-  if (!Number.isFinite(T)) throw new RangeError(`temperatura não finita: ${T}`);
-  if (T < T_MIN || T > TC) throw new RangeError(`T = ${T} K fora do domínio da IAPWS SR1-86 (273,16 K a 647,096 K)`);
+  if (!Number.isFinite(T)) throw new ErroDeEntrada(`temperatura não finita: ${T}`);
+  if (T < T_MIN || T > TC) throw new ErroDeDominio(`T = ${T} K fora do domínio da IAPWS SR1-86 (273,16 K a 647,096 K)`);
 }
 
 const tau = (T: number) => 1 - T / TC;

@@ -2,7 +2,7 @@
 id: CV-0002
 tipo: caso
 titulo: Erro das formas diferencial e integrada de Clausius-Clapeyron contra a Tabela 1 do IAPWS SR1-86
-versao: 1
+versao: 2
 situacao: Analisada
 no_principal: TX-07.5
 natureza: consolidado
@@ -63,11 +63,11 @@ saida_esperada:
       p2: {valor: "0.101325e6", unidade: Pa}
 tolerancia:
   por_caso:
-    diferencial-ponto-triplo: {desvio_relativo_entre: [-5.469581e-4, -5.016137e-4]}
-    diferencial-ebulicao-normal: {desvio_relativo_entre: [-1.616606e-2, -1.581935e-2]}
-    integrada-hlv-em-T1: {desvio_relativo_entre: [0.2260534, 0.2263280]}
-    integrada-hlv-em-T2: {desvio_relativo_entre: [-0.2697773, -0.2696137]}
-    integrada-hlv-medio: {desvio_relativo_entre: [-0.0537013, -0.0536893]}
+    diferencial-ponto-triplo: {tipo: erro-de-modelo, desvio_relativo_entre: [-5.469581e-4, -5.016137e-4]}
+    diferencial-ebulicao-normal: {tipo: erro-de-modelo, desvio_relativo_entre: [-1.616606e-2, -1.581935e-2]}
+    integrada-hlv-em-T1: {tipo: erro-de-modelo, desvio_relativo_entre: [0.2260534, 0.2263280]}
+    integrada-hlv-em-T2: {tipo: erro-de-modelo, desvio_relativo_entre: [-0.2697773, -0.2696137]}
+    integrada-hlv-medio: {tipo: erro-de-modelo, desvio_relativo_entre: [-0.0537013, -0.0536893]}
   justificativa: "O caso não espera acerto: espera o erro de modelo com o sinal certo. Forma diferencial: a faixa é o desvio previsto pela identidade exata Z''·(1 − ρ''/ρ') − 1 (dedução §4), calculado com p, ρ', ρ'' e T da tabela (dados diferentes dos usados pelo executor, que usa h_lv), mais e menos o limite de arredondamento. Assim o caso confere a dedução, não só o número. Forma integrada: a faixa é o desvio calculado pelo gerador Python, independente do executor TypeScript, mais e menos o arredondamento de h_lv e das pressões. h_lv = h'' − h' da Tabela 1; h_lv médio é a média das duas extremidades. R_esp = R/M com R exata (CODATA 2022) e M da água VSMOW (IAPWS G5-01)."
 oraculo:
   origem: "IAPWS-SR1-86-1992, Tabela 1, p. 7; faixas por tools/bcct/oraculos/clapeyron_iapws.py"
@@ -95,3 +95,7 @@ historico:
     data: "2026-12-10"
     por: Claude Code
     nota: "Criado no piloto da etapa K."
+  - versao: 2
+    data: "2026-12-10"
+    por: Claude Code
+    nota: "Etapa K+ (K-AUD-08): cada tolerância declara o tipo (erro de modelo: a faixa é o erro esperado da aproximação, não incerteza experimental). Faixas e justificativa sem mudança."
