@@ -1,0 +1,32 @@
+id: CST-0001
+tipo: constante
+titulo: Constante molar dos gases
+versao: 1
+situacao: Analisada
+natureza: consolidado
+revisao: R0
+estado:
+  conteudo: E2
+  validacao: VC0
+  autorizacao: A0
+no_principal: TX-27.1
+nos_secundarios: [TX-07.6, TX-11.1]
+simbolo: R
+# Produto exato N_A × k = 6,022 140 76e23 mol⁻¹ × 1,380 649e-23 J/K = 8,314 462 618 153 24 J/(mol·K).
+valor: 8.31446261815324
+unidade: "J/(mol*K)"
+grandeza: GRZ-0004
+incerteza_padrao: exata
+fontes:
+  - ref: CODATA-2022
+    local: "página da constante molar dos gases (Value?r): 8,314 462 618… J mol⁻¹ K⁻¹, “(exact)”; equação R = N_A k na página da equação"
+  - ref: BIPM-SI-2019
+    local: "§2.2 e Tabela 1, pp. 123–124: N_A = 6,022 140 76 × 10²³ mol⁻¹ e k = 1,380 649 × 10⁻²³ J/K, constantes definidoras sem incerteza"
+  - ref: IAPWS-G5-01-2026
+    local: "§2.1: usar o ajuste CODATA mais recente (2022)"
+notas: "No SI de 2019, R deixou de ser medida: é o produto de duas constantes definidoras, por isso exata. O valor registrado é o produto escrito por extenso (15 algarismos significativos, o que um número de ponto flutuante de 64 bits representa). Atenção: o R específico da IAPWS-95 (eq. 3) foi calculado com valores antigos de R e de M e é menor que o valor obtido com dados recentes “by about 1 part in 60 000”, segundo o próprio release (IAPWS-R6-95-2018, p. 3); com o CODATA 2022 e a massa molar do IAPWS-G5-01-2026, a diferença calculada é 1,1 × 10⁻⁵; para usar a formulação, vale o valor da formulação."
+historico:
+  - versao: 1
+    data: "2026-12-10"
+    por: Claude Code
+    nota: "Criada no piloto da etapa K, com as fontes abertas."

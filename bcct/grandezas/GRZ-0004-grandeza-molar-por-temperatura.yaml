@@ -1,0 +1,32 @@
+id: GRZ-0004
+tipo: grandeza
+titulo: "Energia molar por unidade de temperatura (constante molar dos gases, entropia molar, capacidade térmica molar)"
+versao: 1
+situacao: Analisada
+natureza: consolidado
+revisao: R0
+estado:
+  conteudo: E2
+  validacao: VC0
+  autorizacao: A0
+no_principal: TX-27.1
+nos_secundarios: [TX-01.7]
+simbolo: R_m
+dimensao:
+  massa: 1
+  comprimento: 2
+  tempo: -2
+  temperatura_termodinamica: -1
+  quantidade_de_materia: -1
+unidade_si: "J/(mol*K)"
+fontes:
+  - ref: BIPM-SI-2019
+    local: "§2.3.3 (pp. 132–133)"
+  - ref: CODATA-2022
+    local: "unidade de R: J mol⁻¹ K⁻¹"
+notas: "Classe dimensional comum à constante molar dos gases, à entropia molar e à capacidade térmica molar. Grandezas de mesma dimensão não são, por isso, da mesma natureza (BIPM-SI-2019, §2.3.3): o compilador só confere dimensão."
+historico:
+  - versao: 1
+    data: "2026-12-10"
+    por: Claude Code
+    nota: "Criada no piloto da etapa K, com as fontes abertas."

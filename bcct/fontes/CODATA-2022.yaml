@@ -1,0 +1,24 @@
+id: CODATA-2022
+tipo: base-de-dados
+titulo: "CODATA Recommended Values of the Fundamental Physical Constants: 2022 (página da constante molar dos gases no NIST)"
+autor_ou_editor: "CODATA Task Group on Fundamental Physical Constants; publicação na web pelo NIST Physical Measurement Laboratory"
+ano: 2022
+identificadores:
+  url: https://physics.nist.gov/cgi-bin/cuu/Value?r
+acesso: direto
+acesso_nota: "Página consultada em 2026-12-10: R = 8,314 462 618… J mol⁻¹ K⁻¹, incerteza padrão “(exact)”, “Source: 2022 CODATA recommended values”; a página da equação mostra R = N_A k. O hash é do HTML baixado."
+hash_original: 09983f85b81e18d256cb767fcb90a5babf0e910868b04b8bc6e2f9194b62ce6b
+nivel_F: F5
+licenca: "Dados do NIST (governo dos EUA); citar a fonte."
+avaliacao:
+  metodologia: "Ajuste por mínimos quadrados das constantes; no SI de 2019, R decorre de duas constantes definidoras e é exata."
+  qualidade_da_evidencia: "Base de referência metrológica."
+  dominio: "Constantes físicas fundamentais."
+  independencia: "Independente do app."
+situacao: vigente
+versao: 1
+historico:
+  - versao: 1
+    data: "2026-12-10"
+    por: Claude Code
+    nota: "Registrada no piloto da etapa K."

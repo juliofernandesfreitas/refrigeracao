@@ -1,12 +1,12 @@
 # BCCT-14 · Relatório de execução da Fase 1
 
-**Base de Conhecimento Científico e Técnico (BCCT)** · versão 1 · 2026-12-09
+**Base de Conhecimento Científico e Técnico (BCCT)** · versão 3 · 2026-12-10
 
 | Campo | Valor |
 |---|---|
-| Situação | Etapa J executada e apresentada ao Júlio; etapas K, L e R não iniciadas |
+| Situação | Etapas J, K e K+ executadas e apresentadas ao Júlio; etapas L e R não iniciadas |
 | Origem | Terceira mensagem do Júlio ([BCCT-00](BCCT-00-DIRETRIZ-CIENTIFICA-ESTRATEGICA.md), §7): autorização da Fase 1 do [BCCT-13](BCCT-13-RELATORIO-DA-SEGUNDA-REVISAO.md), §6.3 |
-| Código alterado | Nenhum código do app. Etapa J: `bcct/`, `tools/bcct/`, `tests/bcct/`, `tests/fixtures/bcct/`; `yaml` nas devDependencies; script `npm run bcct` |
+| Código alterado | Nenhum código do app. Etapa J: `bcct/`, `tools/bcct/`, `tests/bcct/`, `tests/fixtures/bcct/`; `yaml` nas devDependencies; script `npm run bcct`. Etapa K: entradas em `bcct/`, compilador e implementações de referência em `tools/bcct/`, testes em `tests/bcct/`. Etapa K+: compilador, implementações de referência e classes de erro em `tools/bcct/`; esquemas `cv` e `comum`, `CV-0001` a `CV-0004` e `MOD-0001` em `bcct/`; testes adversariais em `tests/bcct/` |
 
 ---
 
@@ -19,9 +19,9 @@ A Fase 1 tem quatro etapas, executadas uma por vez: **J** (esquemas e infraestru
 - as limitações;
 - os critérios de aceitação atendidos.
 
-A etapa seguinte só começa depois dessa apresentação ([BCCT-13](BCCT-13-RELATORIO-DA-SEGUNDA-REVISAO.md), §6.8). Este documento guarda essas apresentações, uma seção por etapa. Nesta versão só a seção 2 (etapa J) está preenchida.
+A etapa seguinte só começa depois dessa apresentação ([BCCT-13](BCCT-13-RELATORIO-DA-SEGUNDA-REVISAO.md), §6.8). Este documento guarda essas apresentações, uma seção por etapa: seção 2 (etapa J), seção 3 (etapa K) e seção 4 (etapa K+, consolidação da K pedida pelo Júlio depois de uma auditoria externa; não é uma das quatro etapas da Fase 1).
 
-Este relatório foi escrito por IA (Claude Code), revisão R0, e não é fonte científica. A etapa J não registrou conhecimento: criou a estrutura que vai recebê-lo. Um arquivo aceito pelo validador está **bem formado**, o que não quer dizer **conhecimento validado** (diretriz, item 9; [BCCT-10](BCCT-10-MATRIZ-DE-COBERTURA-CIENTIFICA.md), §1).
+Este relatório foi escrito por IA (Claude Code), revisão R0, e não é fonte científica. A etapa J não registrou conhecimento: criou a estrutura que vai recebê-lo. A etapa K registrou as primeiras entradas reais, todas em R0 e A0. Um arquivo aceito pelo validador está **bem formado**, o que não quer dizer **conhecimento validado** (diretriz, item 9; [BCCT-10](BCCT-10-MATRIZ-DE-COBERTURA-CIENTIFICA.md), §1).
 
 ---
 
@@ -210,18 +210,798 @@ Conferir, não concordar ([BCCT-00](BCCT-00-DIRETRIZ-CIENTIFICA-ESTRATEGICA.md),
 
 ---
 
-## 3. Etapas K, L e R
+## 3. Etapa K · Piloto científico
 
-| Etapa | Situação em 2026-12-09 |
+> Seção mantida como foi apresentada em 2026-12-10. A etapa K+ corrigiu parte do que está aqui; a lista do que foi superado está na seção 4.7.
+
+### 3.1 O que a etapa pedia
+
+Autorização do Júlio de 2026-12-10, “BCCT — Autorização da Etapa K: Piloto Científico”. Pedidos:
+
+1. Conferir a etapa J (esquemas, validador, IDs, relações, estados, autorização, testes, compatibilidade com a arquitetura) e reexecutar os testes, sem refazer a auditoria.
+2. Criar o primeiro núcleo de conhecimento real, rastreável e legível por máquina:
+   - Clausius-Clapeyron (`EQ-0001`), um conceito, um modelo físico e uma propriedade termofísica;
+   - duas grandezas e uma constante;
+   - uma `RIN`, uma `CAU`, um `CV` e uma `OPO`;
+   - as fontes, priorizando PB-006, PB-066 e PB-001.
+3. Ir ao nível de profundidade do BCCT-06, separando com rigor a forma geral de Clapeyron das aproximações de Clausius-Clapeyron.
+4. Consultar as fontes de fato. O que não foi consultado fica como alvo de pesquisa.
+5. Fazer um compilador que reaproveita a J, com testes de conformidade em cinco níveis separados: estrutural, matemático, computacional, científico e autorização.
+6. Representar causa, efeito, evidência a favor e contra e hipóteses concorrentes, sem motor de inferência e sem peso apresentado como probabilidade.
+7. Analisar uma `OPO` sem implementá-la.
+8. Relatório aqui, documentos de governança atualizados e o pacote `BCCT-ETAPA-K.zip` para auditoria externa.
+
+Restrições: só a etapa K; nada de L ou R; nenhuma funcionalidade, interface, algoritmo, fórmula ou regra do app alterada; nenhum motor de inferência; Adegas pausado e PR #92 intacto; nada autorizado automaticamente.
+
+### 3.2 Conferência da etapa J
+
+| Item | Como foi conferido | Resultado |
+|---|---|---|
+| Testes da J | `npm install` (faltava o pacote `yaml` no contêiner) e `npm run bcct` antes de qualquer mudança | 4 arquivos, 65 testes passando. `npm test` de linha de base: 74 arquivos, 903 testes passando |
+| Esquemas JSON e `relacoes.json` | As 40 entradas reais passam pelo validador da J sem mudança nos esquemas | Nenhum erro. Nenhum esquema foi alterado |
+| Validador | É chamado sem mudança como primeira passada do compilador (`criarValidador().validarRegistro`) | `tools/bcct/validador.ts` não foi alterado |
+| IDs | Largura mínima e forma normal | O esquema já recusa a mesma identidade com outra largura (`GRZ-00012`); o compilador confirma com `id-colisao` (teste) |
+| Relações semânticas | As 20 do vocabulário, com inversas e simétricas | O compilador gera as inversas; nenhuma relação nova foi necessária |
+| Estados e autorização | Portas do `comum.schema.json` (A1 exige R2 ou R3, classe e decisão do Júlio; AL; P-07) | Preservadas. Todo o piloto ficou em A0 |
+| Compatibilidade com a arquitetura | BCCT-12 §5 (pastas, formato, marcadores), §7.9 (independência) | Tudo coube no layout do §5.1. Nada da base entra no bundle (conferido no `dist/`) |
+
+Dois testes da J mudaram, porque descreviam um estado que deixou de valer:
+
+- `tests/bcct/registro.test.ts`: esperava zero entradas em `bcct/`. Agora espera ao menos uma; a contagem por tipo está no teste do compilador.
+- `tests/bcct/exemplos.test.ts`: três títulos citavam `EQ-0001` e `CAU-0001` dos exemplos ilustrativos do BCCT-12. Com o compilador, um ID no título gera `testado_por`, e o `CAU-0001` real é outra relação (não condensáveis → pressão de condensação, não falta de fluido → superaquecimento). Os títulos passaram a dizer “exemplo ilustrativo”; o corpo dos testes não mudou.
+
+**Impedimento técnico:** nenhum. Nenhum componente da J foi recriado.
+
+### 3.3 Entradas reais criadas
+
+Todas foram escritas com a fonte aberta, salvo onde a própria entrada diz “a confirmar”. Revisão R0 (autor IA, sem revisão humana) e autorização A0 em todas.
+
+| ID | O que é | Natureza | E | VC | Papel no piloto |
+|---|---|---|---|---|---|
+| `EQ-0001` | Equação de Clapeyron e aproximações de Clausius-Clapeyron, quatro formas, dedução em `deducoes/EQ-0001.md` | consolidado (forma geral); modelo aproximado (formas de Clausius-Clapeyron) | E3 | VC0 | Equação pedida |
+| `CPT-0001` | Equilíbrio líquido-vapor de substância pura, com as 10 facetas do perfil | consolidado | E3 | VC0 | Conceito |
+| `MOD-0001` | Pressão de vapor de Clausius-Clapeyron com h_lv constante (ln P linear em 1/T) | modelo aproximado | E3 | VC0 | Modelo físico; `usado_por TER-002` |
+| `PRP-0001` | Saturação da água pela IAPWS SR1-86(1992), com implementação de referência | correlação empírica | E3 | **VC1** | Propriedade termofísica |
+| `GRZ-0001`, `GRZ-0002` | Pressão absoluta, temperatura termodinâmica | consolidado | E2 | VC0 | As duas grandezas pedidas |
+| `CST-0001` | Constante molar dos gases, exata no SI de 2019 | consolidado | E2 | VC0 | Constante |
+| `RIN-0001` | Subresfriamento e pressão de condensação acima do esperado sugerem não condensáveis; força **fraca** | correlação empírica | E3 | VC0 | Regra |
+| `CAU-0001` | Não condensáveis aumentam a pressão de condensação | modelo aproximado | E3 | VC0 | Relação causal |
+| `CV-0001` a `CV-0004` | Três verificações e uma validação (seção 3.7) | consolidado | E3 | VC0 | Casos |
+| `OPO-0001` | Faixa de incerteza junto de SA, SR, DTD e CTOA, **analisada** com os 11 campos | — | — | — | Oportunidade |
+
+Entradas auxiliares, cada uma necessária a uma entrada pedida:
+
+| ID | Por que é necessária |
 |---|---|
-| K · Piloto | Não iniciada; espera a liberação do Júlio |
-| L · Taxonomia e Observatório | Não iniciada |
+| `EQ-0002` (gás ideal, R_esp = R/M) | É a hipótese que separa Clausius-Clapeyron de Clapeyron; o `CV-0002` a verifica pelo fator Z'' |
+| `GRZ-0003`, `GRZ-0004`, `GRZ-0005`, `GRZ-0010`, `GRZ-0011`, `GRZ-0012` | Grandezas das variáveis das equações (massa molar, grandeza molar por temperatura, massa específica, entalpia específica, volume específico, constante específica). Sem elas a checagem dimensional não roda. A numeração segue o exemplo do BCCT-12 §5.3 |
+| `CAU-0002` a `CAU-0005` | Representam a evidência discriminante e as hipóteses concorrentes da `RIN-0001` (sobrecarga de fluido, baixa vazão de ar no condensador). `CAU-0003` a `CAU-0005` ficam em E1, só para isso |
+
+Ao todo, 25 entradas de conhecimento e 15 fontes: mais que as “cerca de 10” do BCCT-13 §6.3, pelas auxiliares acima.
+
+### 3.4 Clapeyron × Clausius-Clapeyron
+
+Resumo do que está na `EQ-0001` e na dedução (`bcct/disciplinas/TX-07/deducoes/EQ-0001.md`):
+
+| Forma | Hipóteses | Validade | Consequência computacional | Erro medido na água (`CV-0002`) |
+|---|---|---|---|---|
+| Clapeyron, geral: dP/dT = h_lv / (T·(v_v − v_l)) | Equilíbrio de fases de substância pura (critério de Maxwell), deslocamento ao longo da coexistência | Do ponto triplo ao crítico; no crítico, 0/0 com dP/dT finita | Precisa de h_lv, v_v e v_l; a forma resolvida para h_lv vale até no ponto crítico (h_lv = 0) | Nenhum erro de modelo; o `CV-0001` confere a implementação dentro do arredondamento da tabela |
+| Clausius-Clapeyron, diferencial | + v_l ≪ v_v e vapor ideal (`EQ-0002`) | Longe do ponto crítico | Só P, T e h_lv. A razão exata para a forma geral é Z''·(1 − v_l/v_v) | −0,054 % (273,16 K) e −1,59 % (373,1243 K), por falta |
+| Clausius-Clapeyron, integrada (`MOD-0001`) | + h_lv constante | Intervalos curtos | Duas constantes por intervalo e uma exponencial: boa para interpolar entre nós próximos, ruim para extrapolar | De 273,16 K a 373,1243 K: +22,6 % (h_lv em T1), −27,0 % (h_lv em T2), −5,4 % (média) |
+
+A interpolação ln P × 1/T do app (`TER-002`, em `src/core/saturacao.ts`) usa a forma funcional da integrada entre nós de 1 K. O piloto só registra essa ligação (`MOD-0001 usado_por TER-002`); nenhum código foi alterado, e o erro dessa interpolação por fluido é pendência do Programa A (seção 3.11).
+
+### 3.5 Registro das fontes
+
+| Chave | Tipo | Ano | Acesso | F | DOI ou ISBN | Hash do arquivo |
+|---|---|---|---|---|---|---|
+| `IAPWS-SR1-86-1992` | norma | 1992 | direto | F4 | — | sim |
+| `IAPWS-R6-95-2018` | norma | 2018 | direto | F4 | — | sim |
+| `IAPWS-G5-01-2026` | norma | 2026 | direto | F4 | — | sim |
+| `SAUL-WAGNER-1987` | artigo | 1987 | direto | F5 | 10.1063/1.555787 | sim |
+| `WAGNER-PRUSS-1993` | artigo | 1993 | direto | F5 | 10.1063/1.555926 | sim |
+| `OSBORNE-STIMSON-GINNINGS-1939` | artigo | 1939 | direto | F5 | 10.6028/jres.023.008 | sim |
+| `OSBORNE-STIMSON-GINNINGS-1939-B` | artigo | 1939 | direto | F5 | — | sim |
+| `NIST-IR-7350-2006` | relatório técnico (tipo `artigo` no esquema) | 2006 | direto | F5 | 10.6028/NIST.IR.7350 | sim |
+| `BIPM-SI-2019` | norma | 2019 | direto | F4 | 10.59161/AUEZ1291; ISBN 978-92-822-2272-0 | sim |
+| `CODATA-2022` | base de dados | 2022 | direto | F5 | — | sim |
+| `JCGM-100-2008` | norma | 2008 | direto | F4 | — | sim |
+| `GUILDNER-JOHNSON-JONES-1976` | artigo | 1976 | por citação (IAPWS G5, ref. [17]) | F4 | — | não |
+| `CALLEN-1985` | livro | 1985 | **alvo** | — | — | não |
+| `ASHRAE-SE-2004` | handbook | 2004 | **alvo** | — | — | não |
+| `JCGM-101` | norma | a confirmar | **alvo** | — | — | não |
+
+Cada arquivo em `bcct/fontes/` registra autor, título, edição, URL, local das citações, metodologia, domínio, evidência, independência e licença. As páginas citadas nas entradas foram conferidas no PDF. Um local que não foi conferido aparece como “a confirmar”, e o compilador recusa entrada além de E0 apoiada só nesses (`sem-fonte-conferida`).
+
+Prioridades pedidas:
+
+- **PB-006** (Clausius-Clapeyron com dedução completa): atendido com fontes primárias (IAPWS, Saul e Wagner, Osborne e colegas). Callen, Moran e Shapiro e Çengel e Boles, que o BCCT-11 lista, não foram consultados; Callen ficou como alvo.
+- **PB-066** (estrutura matemática): premissas da dedução (critério de Maxwell, dg = −s dT + v dP, transformada de Legendre) citadas da IAPWS-95, pp. 12 e 15. O tratamento de livro-texto (Callen) fica como alvo.
+- **PB-001** (propagação de incerteza): GUM consultado (JCGM 100, eq. 10, usada na `OPO-0001`). JCGM 101 (Monte Carlo, PB-068) ficou como alvo, sem ano conferido.
+
+Nenhuma resposta de IA foi usada como fonte nem como validação.
+
+### 3.6 Compilador
+
+| Arquivo | Função |
+|---|---|
+| `tools/bcct/compilador.ts` | Compila o registro inteiro e gera o relatório em Markdown |
+| `tools/bcct/unidades.ts` | Leitor de unidades (SI, prefixos, °C afim, expoentes) e conversão em decimal exato |
+| `tools/bcct/dimensoes.ts` | Checagem dimensional das expressões por um analisador recursivo, sem `eval` |
+| `tools/bcct/catalogo.ts` | Catálogo dos IDs definidos nos documentos de governança: nós TX do BCCT-09, itens `TER`… do BCCT-04, `PQ`, `LAC`, `ACH`, `PB`, `FB`, `OPO` e fichas `F-nnn` |
+| `tools/bcct/referencia/executores.ts` | Registro explícito das funções que os casos `CV` podem chamar, com unidades das entradas e das saídas |
+| `tools/bcct/referencia/clapeyron.ts` | Implementação de referência da `EQ-0001` e do `MOD-0001` |
+| `tools/bcct/referencia/iapws-sr1-86.ts` | Implementação de referência da `PRP-0001`; recusa T fora de 273,16 K a 647,096 K |
+| `tools/bcct/oraculos/clapeyron_iapws.py` | Gerador independente dos valores esperados (Python, `decimal` com 40 dígitos), que não importa nada de `referencia/` |
+
+O que o compilador confere, por camada:
+
+| Camada | Checagens |
+|---|---|
+| 1. Estrutural | Validador da J; ID duplicado e colisão de forma; referência inexistente (relação, fonte, campo, texto); inversas e simétricas; relação repetida; ciclos proibidos em `depende_de`, `deriva_de`, `caso_particular_de`, `e_um`, `parte_de`, `substitui`, `aproxima` e na família de dependência; arquivo de dedução, script gerador e hash; `RIN` coerente com as `CAU` de que deriva; título da `OPO` igual ao do BCCT-10 |
+| 2. Matemática | Unidade SI e fatores das grandezas; unidade das variáveis, da constante e dos casos contra a grandeza; homogeneidade das formas (soma, `ln` e `exp` de argumento adimensional, expoente numérico). Toda mensagem diz que consistência dimensional não prova validade física |
+| 3. Computacional | Execução dos casos `CV` com tolerância declarada; recusa fora do domínio; independência do oráculo (circular ou dependente do módulo testado); marcadores `// BCCT:` (`implementado_em`) e IDs nos títulos de teste (`testado_por`); casos listados × relações dos `CV` |
+| 4. Científica | `VC1` ou mais exige um `CV` de validação, de independência experimento ou campo, que passe; `VC3` exige campo; R2 ou mais exige revisor humano no histórico; fonte conferida; `CAU` sem evidência contrária (erro em E2 ou mais, aviso em E0 e E1); índice estático de hipóteses concorrentes; ciclos causais informados como realimentação possível, não como erro |
+| 5. Autorização | X e U gerados; código do app marcado com entrada em A0 é erro; `usado_por` com A0 é aviso para o Júlio; AL sem uso é erro; A1 que depende de A0 é aviso; X1 exige E3 |
+
+Segurança: nenhuma expressão é avaliada; os casos chamam só funções do registro de executores, e nomes de executor, entrada e saída só alcançam chaves próprias (nunca `constructor` ou `__proto__`); nenhum caminho lido de YAML é importado ou executado, e caminho de oráculo com `..` é recusado; os valores dos casos são literais decimais conferidos por expressão regular antes da conversão.
+
+### 3.7 Testes executados e resultados
+
+| Comando | Resultado |
+|---|---|
+| `npm run bcct` | 6 arquivos, **112 testes passando** (65 da J e 47 novos) |
+| `npm test` | 76 arquivos, **950 testes passando** (903 da linha de base e 47 novos) |
+| `npm run build` | Passa. O aviso de bloco maior que 500 kB é do bundle do app, que não mudou. Nenhuma referência à BCCT no `dist/` |
+| Compilador sobre `bcct/` | 40 entradas, **0 erros, 5 avisos** (seção 3.10); 179 arestas (15 explícitas, 68 implícitas, 83 inversas, 13 geradas) |
+| `python3 -I tools/bcct/oraculos/clapeyron_iapws.py` | Reproduz as diferenças, os limites e as faixas gravados nos `CV-0001` e `CV-0002` |
+
+Casos `CV`, todos executados pelo compilador:
+
+| Caso | Propósito e independência | O que compara | Resultado |
+|---|---|---|---|
+| `CV-0001` | verificação · implementação | h_lv = T·dP/dT·(v'' − v') contra h'' − h' da Tabela 1 do SR1-86 | 3 de 3 passam: +40 J/kg (limite 53), −278 J/kg (limite 369), 0 no ponto crítico |
+| `CV-0002` | verificação · modelo | Formas de Clausius-Clapeyron contra a Tabela 1; a faixa da diferencial vem da identidade Z''·(1 − ρ''/ρ'), calculada com dados que o executor não usa | 5 de 5 passam, com os erros da seção 3.4 |
+| `CV-0003` | verificação · implementação | Implementação de referência contra os 30 valores da Tabela 1, dentro de meio algarismo do último dígito; 273,15 K e 647,1 K recusados | 5 de 5 passam |
+| `CV-0004` | **validação · experimento** | p(273,16 K) contra a medição de Guildner, Johnson e Jones, (611,657 ± 0,010) Pa | Passa. Sustenta a VC1 da `PRP-0001`, só para a pressão de vapor |
+
+O que os 47 testes novos cobrem:
+
+| Grupo | Testes | Pedido da etapa que atendem |
+|---|---|---|
+| Unidades e dimensões (`dimensoes.test.ts`) | 12 | Unidades compostas, °C afim, conversão exata, recusa de unidade inválida; homogeneidade das quatro formas; equação inconsistente; soma incompatível; `ln` de grandeza; variável não declarada; texto de código recusado sem execução |
+| Registro real (`compilador.test.ts`) | 10 | Compila sem erro; avisos esperados; `CV` executados (comparação numérica com referência independente, contorno no ponto crítico, recusa fora do domínio); cinco níveis separados; relações geradas; inversas; hipóteses concorrentes; relatório determinístico |
+| Utilidades | 2 | Forma normal de ID; meio algarismo |
+| Casos inválidos, numa cópia alterada do registro | 23 | Controle sem mudança; ID duplicado; colisão; referência inexistente; dimensão errada; grandeza incompatível (variável, constante, caso); fator errado; `CAU` sem evidência contrária; conhecimento sem autorização; implementado sem verificação; marcador e teste com ID inexistente; fora do domínio; caso particular em °C; saída alterada; oráculo dependente e circular; VC sem evidência e com caso falhando; tolerância em prosa; executor inexistente e nomes de propriedade herdada (`constructor`, `toString`); R2 sem revisor; ciclo inválido × ciclo causal; regra incoerente; fonte só alvo |
+
+### 3.8 Decisões técnicas
+
+| # | Decisão | Por quê |
+|---|---|---|
+| K-1 | Numeração das grandezas pelo exemplo do BCCT-12 §5.3 (`GRZ-0001`, `0002`, `0010`, `0011`, `0012`); auxiliares em `0003` a `0005` | Mantém o exemplo aprovado legível contra o registro real |
+| K-2 | O `EQ-0001` real substitui o exemplo do §5.3, que continua lá como ilustração. O `CAU-0001` real é outra relação; nota no BCCT-12 §4.5 | O exemplo da §4.5 era ilustrativo; a primeira relação causal com fonte conferida foi a de não condensáveis (NISTIR) |
+| K-3 | Natureza por forma na `EQ-0001` | A forma geral é consolidada; as formas de Clausius-Clapeyron são modelo aproximado. Uma só natureza esconderia a diferença pedida |
+| K-4 | Implementações de referência ficam em `tools/bcct/referencia/`; seu `implementado_em` tem âmbito “referência” e **não** gera X1. X1 exige marcador em `src/` ou `netlify/` e verificação | X mede execução no app (BCCT-12 §4.6). Código de teste não é execução operacional |
+| K-5 | Os casos `CV` chamam funções de um registro explícito de executores; valores como literal decimal com unidade, convertidos em decimal exato | Proibição de avaliar expressões. A conversão exata resolve o contorno de 0,01 °C (seção 3.11, item 6) |
+| K-6 | Vocabulário de tolerância: `meio_ultimo_algarismo`, `absoluta` com unidade, `relativa`, `desvio_relativo_entre`; `por_caso` e `padrao`. Tolerância em prosa não executa e é avisada | O esquema da J aceita texto; a K precisa de tolerância legível por máquina sem mudar o esquema |
+| K-7 | Independência do oráculo conferida por leitura das linhas de import, require e subprocesso do script citado | O BCCT-12 §7.9 exige oráculo independente; a checagem é sintática e está declarada como tal |
+| K-8 | IDs externos ao registro (`TX`, `TER`, `PQ`, `PB`, `LAC`, `OPO`, `F-nnn`) resolvidos pelo catálogo dos documentos, sem criar `bcct/taxonomia/` | A taxonomia no registro é da etapa L |
+| K-9 | `usado_por` com A0 é **aviso**, não erro; marcador no app com A0 é **erro** | O primeiro descreve um uso legado que o Júlio precisa decidir (A1 ou AL); o segundo seria código novo sem autorização |
+| K-10 | VC1 ou mais exige caso de validação com independência experimento ou campo que passe; VC2 não é mecanizado | Decidir se a confirmação é independente dos dados de ajuste é julgamento científico (seção 3.10) |
+| K-11 | Ciclos proibidos por tipo de relação e na família `depende_de` + `deriva_de`; ciclos causais só informados | Realimentação física é fenômeno legítimo; dependência circular é erro de registro |
+| K-12 | Índice estático de hipóteses concorrentes: compatível, contrária ou sem relação registrada, por evidência; sem pesos | Representa a inferência sem implementar o motor; força continua ordinal |
+| K-13 | Relatório do compilador gravado quando `BCCT_RELATORIO` está definido no teste; nenhum script novo no `package.json` | Evita dependência e comando novos |
+| K-14 | `EQ-0001` sem `usado_por TER-002`; só o `MOD-0001` declara o uso | O app usa a forma integrada, não a equação geral |
+| K-15 | `JCGM-101` sem ano na chave | O ano não foi conferido no documento |
+| K-16 | `PRP-0001` em VC1, e não mais | Saul e Wagner publicam a comparação com dados experimentais; o `CV-0004` confere um ponto, mas esse dado entrou no ajuste |
+| K-17 | Autor de histórico reconhecido como IA não conta como revisor para R2 | IA nunca é fonte nem validação (diretriz, item 6) |
+
+### 3.9 Critérios de aceitação
+
+| Critério | Situação | Evidência |
+|---|---|---|
+| Entradas reais pedidas, com fontes abertas e conferidas | **Atendido, com ressalva** | Todas as entradas pedidas existem (seção 3.3). 11 fontes consultadas diretamente, 1 por citação, 3 alvos. As ressalvas estão na seção 3.10 |
+| Forma geral × Clausius-Clapeyron com hipóteses, validade, limitações e consequências | **Atendido** | `EQ-0001`, dedução e `CV-0002` (seção 3.4) |
+| Profundidade do BCCT-06 | **Atendido em parte** | O `CPT-0001` tem as 10 facetas; história, condições transitórias e pesquisas emergentes estão como “a pesquisar” |
+| O compilador recusa ID repetido, citação inexistente, dimensão errada e `CAU` sem evidência contrária | **Atendido** | Testes da seção 3.7. `CAU` sem evidência contrária é recusada a partir de E2; em E0 e E1 é aviso |
+| Os casos `CV` rodam | **Atendido** | 14 execuções, todas passando |
+| Cinco níveis separados; validação e revisão não elevadas | **Atendido** | Camadas no compilador e no relatório. R0 e A0 em tudo; VC1 só na `PRP-0001`, com caso de validação |
+| `OPO` analisada, sem implementação | **Atendido** | `OPO-0001` com os 11 campos; nenhum código |
+| Hipóteses concorrentes sem probabilidade | **Atendido** | `RIN-0001` força “fraca”; índice estático; nenhum peso numérico |
+| Nada operacional alterado | **Atendido** | `git diff` limitado a `bcct/`, `tools/bcct/`, `tests/bcct/` e documentos |
+| Revisão independente (R2) das entradas | **Não atendido** | Nenhuma revisão humana ainda; tudo em R0 |
+| Validação científica da forma geral de Clapeyron | **Não atendido** | Falta conjunto com h_lv, dP/dT, ρ' e ρ'' medidos de forma independente (seção 3.11, item 1) |
+
+### 3.10 Limitações
+
+1. **Revisão R0.** Tudo foi escrito por IA, com a fonte aberta, sem revisão humana. Concordância entre IAs não valida nada.
+2. **Fontes não consultadas.** Callen, ASHRAE SE 2004 (§35.6, citado pela NISTIR) e JCGM 101 são alvos. O artigo de Guildner, Johnson e Jones foi usado por citação, e a natureza da incerteza ±0,010 Pa (padrão ou expandida) não foi conferida.
+3. **Água, não refrigerante.** Os números de erro do Clausius-Clapeyron são da água. Nenhum se transfere a refrigerantes sem caso próprio.
+4. **Validação científica mínima.** Uma única VC1, num ponto da pressão de vapor, com dado que participou do ajuste. VC2 não é mecanizado (K-10).
+5. **Causalidade de um só ensaio.** As `CAU` vêm de um equipamento de laboratório (R410A, válvula termostática), com variação entre níveis de falha e sem a referência sem falha extraída.
+6. **Checagens sintáticas.** A independência do oráculo é conferida pelas linhas de import do script, não por análise de fluxo. O catálogo lê tabelas Markdown pela primeira coluna.
+7. **Consistência dimensional não é prova física.** A forma integrada é homogênea e erra até 27 % no intervalo testado.
+8. **Avisos que ficam abertos:**
+   - `CAU-0003` a `CAU-0005` sem busca de evidência contrária (E1);
+   - `RIN-0001` não separa não condensáveis de sobrecarga;
+   - `MOD-0001` usado pelo app (`TER-002`) em A0.
+
+### 3.11 Pendências científicas
+
+Candidatos a achado (`ACH`) ou lacuna (`LAC`) do Programa A ou a investigação do Programa B. Os IDs são atribuídos quando o Júlio aprovar.
+
+1. **Circularidade dos dados da água.** Os dados de referência (SR1-86, eqs. 6 e 7; Saul e Wagner, §3; Osborne e colegas, p. 255) foram reduzidos com a própria relação de Clapeyron e não servem para validá-la. Alvo: conjunto com ρ'' medido diretamente (Kell, 1985; Hanafusa, 1984, a confirmar).
+2. **IAPS Skeleton Tables 1985.** É a origem das incertezas do SR1-86 (§7); não foram consultadas.
+3. **NISTIR, p. 47.** O mesmo parágrafo diz que a sobrecarga afeta minimamente a temperatura de saturação na entrada do condensador e a inclui entre os resíduos positivos.
+4. **NISTIR, p. 157.** O ponto da condição 08 a 10 % de não condensáveis é inconsistente com os vizinhos (provável erro de rótulo).
+5. **`RIN-0001` não discrimina sobrecarga.** Teste discriminante proposto na regra (pressão parada e equalizada contra a saturação à temperatura ambiente), que é hipótese: falta fonte e caso.
+6. **Conversão °C → K no limite do domínio.** Em ponto flutuante, 0,01 °C + 273,15 dá 273,159 999 999 999 97 K, abaixo do ponto triplo. O compilador converte em decimal exato. Fica para o Programa A conferir se as conversões do app nos limites das tabelas têm o mesmo efeito; o app não foi examinado nem alterado.
+7. **Erro da interpolação do `TER-002` por fluido.** Medir o erro da forma integrada entre nós de 1 K contra a referência de cada fluido.
+8. **Autorização do `MOD-0001`.** Decisão do Júlio: A1 ou AL para a forma usada pelo `TER-002`. Nenhum marcador `BCCT:` foi posto no app.
+9. **Incertezas típicas dos instrumentos de campo.** Entrada da `OPO-0001` (PQ-01).
+10. **Referência sem falha da NISTIR.** Não extraída; sem ela a magnitude das `CAU` é variação entre níveis, não efeito total.
+11. **R da IAPWS-95.** Difere em 1,1 × 10⁻⁵ do valor com CODATA 2022 e a massa molar do G5. Para usar a formulação, vale o valor da formulação.
+
+### 3.12 Parecer técnico sobre a preparação para a etapa L
+
+A infraestrutura está pronta para a etapa L, sem impedimento:
+
+- O compilador já resolve nós TX pelo catálogo do BCCT-09. Quando a taxonomia for para `bcct/taxonomia/` (J-9, um arquivo por disciplina), basta o registro passar a ter precedência sobre o catálogo.
+- Os 22 nós TX usados no piloto (além da pasta da disciplina TX-07) precisam sobreviver à migração com os mesmos códigos. Um teste da L pode conferir isso.
+- Os relatórios do Observatório podem sair do `ResultadoCompilacao` (estados por eixo, arestas, casos), sem novo motor.
+
+Antes da L, recomenda-se:
+
+1. decisão do Júlio sobre a autorização do `MOD-0001` (pendência 8);
+2. decisão sobre os candidatos a `ACH` e `LAC` da seção 3.11;
+3. revisão humana de ao menos uma entrada (`EQ-0001`), para exercitar o caminho R1 → R2 antes de a base crescer.
+
+A etapa L **não foi iniciada**.
+
+### 3.13 O que pedir a um revisor
+
+Conferir, não concordar:
+
+1. A dedução de `deducoes/EQ-0001.md`, em especial a identidade Z''·(1 − v'/v'') e o limite no ponto crítico.
+2. Os números citados contra os PDFs: Tabela 1 do SR1-86, p. 7; G5 §4.2, p. 5; NISTIR, Tabela D.8 e pp. 154 a 158.
+3. Se a VC1 da `PRP-0001` se sustenta (K-16) ou se deveria ser VC0.
+4. Se a força “fraca” da `RIN-0001` e a “moderada” da `CAU-0001` refletem a evidência.
+5. Se o compilador deixa passar algo que o BCCT-12 manda recusar.
+
+---
+
+## 4. Etapa K+ · Consolidação e robustez
+
+### 4.1 O que a etapa pedia
+
+Autorização do Júlio de 2026-12-10, “BCCT — Etapa K+: Consolidação e Robustez Científica e Computacional”. Uma auditoria externa da etapa K, feita pelo ChatGPT, apontou dez possíveis fragilidades, de K-AUD-01 a K-AUD-10. O pedido foi tratar cada uma em oito passos:
+
+1. investigar;
+2. confirmar ou refutar, com evidência técnica;
+3. reproduzir com teste automatizado;
+4. achar a causa raiz;
+5. corrigir;
+6. mostrar o teste passando;
+7. verificar regressões;
+8. documentar a solução e as limitações.
+
+A auditoria não devia ser aceita automaticamente, nem refeita como auditoria geral do projeto.
+
+Restrições:
+
+- nada de L, R, motor de inferência, funcionalidade, interface, fórmula ou algoritmo do app;
+- taxonomia sem nova expansão e sem repetir pesquisa;
+- Adegas pausado e PR #92 intacto;
+- nenhuma promoção automática de validação, revisão ou autorização;
+- mudanças limitadas à infraestrutura científica e aos documentos diretamente afetados.
+
+A auditoria é de IA. Ela foi usada como lista de hipóteses a testar, não como fonte nem como validação (diretriz, item 6).
+
+### 4.2 Método
+
+1. **Reprodução antes da correção.** O arquivo `tests/bcct/adversariais.test.ts` foi escrito primeiro. Cada teste age de um destes dois jeitos:
+   - altera uma cópia do registro e das ferramentas numa pasta temporária (`compilarCopia`, em `tests/bcct/ajudantes.ts`);
+   - troca um executor só naquela compilação.
+
+   Os testes nunca alteram o registro real.
+2. **Resultado antes das correções:** 67 testes, 54 falhando e 13 passando. O log está no pacote (`resultados/adversariais-antes.txt`).
+3. **Dois tipos de falha, separados abaixo.**
+   - Uma parte das 54 reproduz um defeito: o compilador da K dava um resultado errado (caso aprovado, X1, aviso no lugar de erro).
+   - A outra falha só porque a estrutura pedida ainda não existia (campo de escopo, registro de revisão, tipo de tolerância).
+
+   Só a primeira parte confirma um achado.
+4. **Os 13 que já passavam:**
+   - 6 controles: o compilador aceita o que está bem estruturado;
+   - 7 testes que mostram partes da auditoria já atendidas na K. Eles são a evidência das partes refutadas (seção 4.3).
+5. **Ordem:** primeiro a correção, depois a suíte inteira, e só então os documentos. Um teste foi acrescentado durante a correção (rótulos que só diferem em maiúscula), e o arquivo ficou com 68.
+
+### 4.3 Resultado por achado
+
+| Achado | Veredito | Situação |
+|---|---|---|
+| K-AUD-01 · aprovação sem comparação | Confirmado em parte | Corrigido |
+| K-AUD-02 · rótulos duplicados | Confirmado em parte | Corrigido |
+| K-AUD-03 · VC1 × VC2 | Confirmado | Corrigido, com uma divergência entre documentos para o Júlio decidir (seção 4.10) |
+| K-AUD-04 · exceções | Confirmado | Corrigido |
+| K-AUD-05 · evidência de verificação | Confirmado | Corrigido |
+| K-AUD-06 · autorização e dependências | Confirmado em parte | Corrigido |
+| K-AUD-07 · revisores | Confirmado | Corrigido, com identificação documental, sem autenticação |
+| K-AUD-08 · tolerâncias | Confirmado | Corrigido |
+| K-AUD-09 · escopo da validação | Confirmado | Parcialmente corrigido: “abrangente” ainda não pode ser conferido |
+| K-AUD-10 · MOD-0001 × TER-002 | Confirmado | Corrigido no registro; a entrada própria do método de interpolação fica pendente |
+
+Nenhum achado foi refutado por inteiro. Partes de três deles (01, 02 e 06) já estavam atendidas na K, com teste que passava antes das correções.
+
+#### K-AUD-01 · Aprovação sem comparação efetiva
+
+**Evidência do defeito.** **Caso sem saída esperada:** saía “passou” (`expected 'passou' not to be 'passou'`). **Executor que devolvia texto** (`"611.657"`): também passava, porque a subtração do JavaScript converte texto em número. **Caso CV sem nenhum caso:** não dava erro (já não sustentava VC, porque `passouCV` exigia ao menos um caso).
+
+**Parte refutada.** Três pontos já estavam certos na K, e os testes deles passavam antes das correções. **Saída ausente e saída NaN ou Infinity:** já reprovavam o caso; faltava classificar a falha. **Valor esperado não finito** (`NaN`, `Infinity`, `.nan`, `.inf`): já era recusado na leitura pela regra do literal decimal. **Resultado parcialmente certo** (uma saída errada entre dez): já derrubava o caso.
+
+**Causa raiz.** A K aprovava o caso em que nenhuma comparação falhasse, sem exigir que houvesse comparação. A forma do resultado (objeto, número, finito) não era conferida antes da conta.
+
+**Correção.** **Aprovação:** só com ao menos uma comparação executada e aprovada, ou com recusa por violação de domínio (`caso-sem-comparacao`, `cv-sem-casos`). **Forma do resultado:** um objeto com um número finito para cada saída que o executor declara (`executor-saida-invalida`, classe implementação ou computacional). **Recusa e saída no mesmo caso:** erro (`recusa-com-saida`).
+
+**Arquivos.** `tools/bcct/compilador.ts` (`executarCV`, `passouCV`).
+
+**Testes.** 8, no bloco K-AUD-01 de `adversariais.test.ts`.
+
+**Resultado.** 8 de 8 passam. No registro real, os 14 casos somam 39 comparações aprovadas e 2 recusas por domínio.
+
+**Limitações.** O compilador confere que o número existe e é finito, não que foi calculado: um executor que devolva uma constante dentro da tolerância passa. Essa defesa cabe ao oráculo independente e à revisão do código.
+
+**Situação.** Corrigido.
+
+#### K-AUD-02 · Identificadores inequívocos
+
+**Evidência do defeito.** **Saída esperada repetida com o mesmo rótulo:** a última sobrescrevia a primeira, e o caso era julgado contra o valor que sobrava. **Ignorados em silêncio:** caso de entrada repetido, saída sem caso de entrada e tolerância de caso inexistente. **Rótulo com barra, espaço ou vazio:** aceito, e o identificador `CV/rótulo` ficava ambíguo.
+
+**Parte refutada.** A mesma saída escrita duas vezes no mesmo caso já era recusada pelo leitor YAML (`uniqueKeys`), e o teste passava antes das correções.
+
+**Causa raiz.** Os casos eram ligados por rótulo num mapa, sem conferir unicidade nem formato antes de executar.
+
+**Correção.** **Conferências antes de executar qualquer caso:**.
+
+- rótulo no formato `[A-Za-z0-9]+(-[A-Za-z0-9]+)*`;
+- unicidade sem distinguir maiúscula;
+- toda saída e toda tolerância `por_caso` com caso de entrada;
+- na tolerância, só `padrao`, `por_caso` e `justificativa`.
+
+**Com qualquer erro:** nenhum caso do CV roda (“não executado”, classe configuração). **Identificadores:** cada caso é `CV-nnnn/<rótulo>` e cada comparação, `CV-nnnn/<rótulo>/<saída>`.
+
+**Arquivos.** `tools/bcct/compilador.ts`.
+
+**Testes.** 7.
+
+**Resultado.** 7 de 7 passam. No registro real, 14 identificadores de caso e 39 de comparação, todos únicos.
+
+**Limitações.** O rótulo é um identificador local do CV: renomeá-lo muda o identificador do caso, e a mudança fica no histórico do CV.
+
+**Situação.** Corrigido.
+
+#### K-AUD-03 · VC1, VC2 e VC3
+
+**Evidência do defeito.** **VC2:** aceito com a mesma evidência de VC1; o teste com dados que participaram do ajuste não gerou erro. **VC3:** exigia caso de campo, critério mais restrito que o do BCCT-10 §1.3 (dados experimentais **ou** casos de campo, nas condições de uso do app). As duas regras redefiniam os níveis. A K declarava a VC2 não mecanizada (K-10), mas o estado compilado não mostrava que a VC2 não fora conferida.
+
+**Causa raiz.** Uma só regra para todos os níveis acima de VC0 (caso de validação, grau experimento ou campo, que passe) e um atalho para VC3.
+
+**Correção.** Critérios cumulativos, pelo texto do BCCT-10 §1.3:
+
+- **VC1:** caso de validação, grau experimento ou campo, que passe (como na K);
+- **VC2:** VC1 e ao menos um caso aprovado com dados que não participaram do ajuste da entrada (`escopo.relacao_com_o_ajuste: independente-do-ajuste`); senão, `vc2-sem-evidencia-independente`;
+- **VC3:** VC2 e ao menos um caso aprovado nas condições de uso do app (`escopo.condicoes_de_uso_do_app: true`); senão, `vc3-sem-condicoes-de-uso`.
+
+VC 1 ou mais com revisão abaixo de R2 gera o aviso `vc-nao-confirmada` (BCCT-12 §4.6: “autor propõe; revisor R2 confirma”). A VC continua proposta, e o aviso a deixa visível.
+
+**Arquivos.** `tools/bcct/compilador.ts`; `bcct/esquemas/cv.schema.json` (escopo).
+
+**Testes.** 4.
+
+**Resultado.** 4 de 4 passam. A `PRP-0001` continua em VC1, sem promoção nem rebaixamento: o `CV-0004` declara `participou-do-ajuste` e não sustenta VC2.
+
+**Limitações.** **(a) Declarações:** a independência dos dados e as condições de uso são declaradas pelo autor. O compilador exige a declaração, mas não a julga; quem confirma é o revisor R2. **(b) Divergência entre documentos:** o BCCT-10 §1.3 cita “outra formulação” como confirmação independente, e o BCCT-12 §7.9, regra 3, diz que a VC só sobe com grau experimento ou campo. Formulação diferente sem dado medido é grau “modelo”. O compilador segue a regra 3 e não aceita VC2 só por concordância entre formulações. A divergência fica para o Júlio (seção 4.10) e não foi resolvida por redefinição. **(c) Lei consolidada:** o BCCT-10 admite lei consolidada em VC2 com a fonte que documenta a confirmação. O compilador exige um CV que reproduza a comparação publicada, como já era na K.
+
+**Situação.** Corrigido.
+
+#### K-AUD-04 · Exceção não é recusa correta
+
+**Evidência do defeito.** Num caso que esperava recusa, qualquer exceção contava como recusa correta. Um `TypeError`, que é erro de programação, passava como “recusado fora do domínio” (`situacao: 'passou'`). Uma entrada não finita também passava.
+
+**Causa raiz.** O `try/catch` não distinguia o tipo da exceção.
+
+**Correção.** **Classes de erro:** `tools/bcct/referencia/erros.ts` (novo) define `ErroDeDominio` e `ErroDeEntrada`, subclasses de `RangeError`. As implementações de referência usam:
+
+- `ErroDeDominio` só fora do domínio declarado (SR1-86 fora de 273,16 K a 647,096 K; ponto crítico em `inclinacaoClapeyron`);
+- `ErroDeEntrada` para entrada não finita ou fisicamente impossível.
+
+**Classificação pelo compilador:**.
+
+- `dominio`;
+- `entrada-invalida`;
+- `implementacao` (`TypeError`, `ReferenceError`, `SyntaxError`, saída mal formada);
+- `computacional` (outro `RangeError`, saída não finita);
+- `configuracao` (executor ou módulo inexistente, entrada ou saída desconhecida, tolerância inválida, estrutura do CV);
+- `inesperada` (outro `Error`, ou valor lançado que não é `Error`).
+
+**Efeito:** só `dominio` aprova um caso que espera recusa. Um caso que espera valor e recebe recusa falha, com a classe registrada. Divergência numérica é falha sem classe de exceção.
+
+**Arquivos.** `tools/bcct/referencia/erros.ts`, `clapeyron.ts`, `iapws-sr1-86.ts`; `tools/bcct/compilador.ts`.
+
+**Testes.** 6.
+
+**Resultado.** 6 de 6 passam. No registro real, as duas recusas aceitas (`CV-0003`, 273,15 K e 647,1 K) são `ErroDeDominio`.
+
+**Limitações.** A classe depende de a implementação lançar a exceção certa. Um executor que lance `ErroDeDominio` dentro do domínio seria aceito como recusa. O compilador não confere a recusa contra o domínio da entrada, que ainda não é estruturado (K-AUD-09).
+
+**Situação.** Corrigido.
+
+#### K-AUD-05 · Evidência de verificação estruturada
+
+**Evidência do defeito.** **Título de teste:** um ID no título dava X1 (`expected 'X1' to be 'X0'`). **Implementação de referência:** um CV de verificação que executava só a implementação de referência dava X1 a uma entrada marcada no app. **Marcador parcial:** um CV que verificava várias entradas, com marcador de só uma delas no módulo executado, gerava no máximo o aviso `executor-sem-marcador`.
+
+**Causa raiz.** X1 vinha de `testado_por` **ou** de um CV de verificação do alvo que passasse, sem ligar o caso ao código executado.
+
+**Correção.** **Evidência estruturada:** uma `EvidenciaDeVerificacao` por par (entrada, caso), com:
+
+- entrada e versão; CV e versão;
+- propósito e grau de independência; relação (`verifica` ou `valida`);
+- caso e executor;
+- módulo executado, com o SHA-256 do arquivo;
+- marcador `BCCT:` (arquivo e linha) e âmbito (app ou referência);
+- oráculo (origem e versão);
+- comparações, classe e situação.
+
+**X1:** exige CV de verificação aprovado, com evidência de âmbito app e marcador da entrada. **Marcador obrigatório:** cada alvo de `verifica` ou `valida` precisa de marcador num módulo executado pelo caso. Sem ele, erro `evidencia-sem-implementacao`, que substitui o aviso antigo. **`testado_por`:** continua gerado, como rastreabilidade, e o relatório diz que não é evidência. **Marcador novo:** `// BCCT: EQ-0002` em `clapeyron.ts`, na forma diferencial, que usa p·v = R_esp·T. O `CV-0002` verifica a `EQ-0002`, e a falta do marcador era real.
+
+**Arquivos.** `tools/bcct/compilador.ts` (evidências, X1, relatório); `tools/bcct/referencia/clapeyron.ts` (marcador).
+
+**Testes.** 5.
+
+**Resultado.** 5 de 5 passam. No registro real, 24 evidências, todas de âmbito referência, e nenhuma entrada em X1, como na K.
+
+**Limitações.** **(a)** O campo `modulo` de cada executor é declarado em `executores.ts`. O compilador confere que o arquivo existe e calcula o hash, mas não prova que a função executada está nele. **(b)** O hash identifica a versão do arquivo, não a da função. **(c)** Hash é integridade, não autenticação.
+
+**Situação.** Corrigido.
+
+#### K-AUD-06 · Autorização e dependências
+
+**Evidência do defeito.** **Dependência direta:** entrada A1 que dependia de entrada A0 dava aviso, não erro. **Dependência transitiva:** não dava nada. **Código do app:** executar entrada autorizada com dependência em A0 também não dava nada.
+
+**Parte refutada.** A K já separava dependência computacional de referência conceitual ou bibliográfica: só `depende_de` e `deriva_de` eram considerados (linha 614 do compilador da K). Faltava documentar e testar.
+
+**Causa raiz.** A checagem era direta, de um passo, com nível aviso.
+
+**Correção.** **Grafo:** dependências computacionais (`depende_de` e `deriva_de`, explícitas ou implícitas). **Busca:** em largura, até toda entrada A0 alcançável, com o caminho mais curto (“X → Y → Z”). **Resultados:**.
+
+- A1 com caminho até A0: erro `autorizacao-dependencia`;
+- código do app que executa entrada com caminho até A0: erro `execucao-dependencia-sem-autorizacao`;
+- AL com caminho até A0: aviso `autorizacao-dependencia-legado` (pendência do Júlio; o legado continua em uso).
+
+**O que não propaga:** referência conceitual (`usa_grandeza`, `aproxima`, `caso_particular_de`, `e_um`, `parte_de`) e bibliográfica (fontes). **Expansão documental:** pesquisar, documentar, revisar e formalizar continuam sem depender de autorização (BCCT-12 §4.6). **Aviso novo:** `uso-sem-marcador`, para `usado_por` sem marcador no app.
+
+**Arquivos.** `tools/bcct/compilador.ts`.
+
+**Testes.** 6.
+
+**Resultado.** 6 de 6 passam. No registro real (tudo em A0), nenhum erro de autorização.
+
+**Limitações.** Só dependências declaradas são vistas. Uma que exista no código e não esteja no registro escapa; as defesas são o marcador no app e a revisão.
+
+**Situação.** Corrigido.
+
+#### K-AUD-07 · Registro de revisão
+
+**Evidência do defeito.** R2 era aceito com qualquer nome no histórico que não parecesse de IA. Não havia lugar para qualificação, escopo, versão revisada, evidências nem decisão.
+
+**Causa raiz.** O esquema não tinha registro de revisão; o compilador deduzia o revisor do campo `por` do histórico.
+
+**Correção.** **Esquema:** `registroDeRevisao` novo no `comum.schema.json` e campo `revisoes` em toda entrada de conhecimento. O registro tem nível (R1 a R3), revisor (nome, qualificação, vínculo), data, escopo, versão revisada, evidências (fonte ou CV, ao menos uma), decisão (aprovada, aprovada com ressalvas, rejeitada), limitações, independência e nota. **R2 e R3:** exigem registro da versão atual cujo último item não seja rejeição, não seja de IA e tenha nível suficiente. **R3:** exige também revisor independente (`independente: true`), fora dos autores do histórico. **Erros:** registro R2 ou R3 de IA (`revisao-por-ia`); registro de versão posterior à atual. **Histórico:** a própria lista, de que nada é apagado.
+
+**Arquivos.** `bcct/esquemas/comum.schema.json`; `tools/bcct/compilador.ts`.
+
+**Testes.** 8.
+
+**Resultado.** 8 de 8 passam. Nenhuma entrada real tem revisão humana: todas continuam em R0, sem registro inventado. Os testes que aceitam R2 usam uma pessoa sintética, só dentro da cópia temporária.
+
+**Limitações.** **Identificação documental:** o compilador não autentica revisor nem data; nome e qualificação são o que o registro diz. **Detecção de IA:** por lista de nomes (`claude`, `chatgpt`, `gpt`, `gemini`, `copilot`, IA, AI, LLM); um nome fora da lista passaria. **Autenticidade:** fica com o histórico do git e com o Júlio.
+
+**Situação.** Corrigido.
+
+#### K-AUD-08 · Tolerâncias
+
+**Evidência do defeito.** **Tolerância infinita** (`absoluta: .inf`): aprovava qualquer valor; o teste com h_lv errado passou. **Combinada:** `absoluta` + `relativa` aplicava só a absoluta e ignorava a relativa em silêncio (achado pelo teste da tolerância combinada). **Inválida** (NaN, negativa, faixa invertida): reprovava sem dizer que a tolerância era inválida. **Só relativa com esperado zero:** exigia igualdade exata em silêncio. **Tipo e incerteza:** não havia tipo (computacional, erro de modelo, incerteza experimental) nem incerteza da referência, e a tolerância de uma validação podia ser computacional.
+
+**Causa raiz.** A função `comparar` aceitava qualquer número e usava o primeiro critério que encontrasse.
+
+**Correção.** **Tipos:** `lerCriterio` exige que cada tolerância declare o `tipo`:
+
+- `computacional` (verificação: arredondamento, precisão): `absoluta` com unidade, `relativa`, as duas (limite a + r·|esperado|) ou `meio_ultimo_algarismo`;
+- `erro-de-modelo` (verificação de aproximação contra referência): os mesmos critérios, ou `desvio_relativo_entre: [mín, máx]`, para erro de sinal e tamanho conhecidos;
+- `incerteza-experimental` (validação): `incerteza_da_referencia: {valor, unidade, natureza, k}`, com natureza padrão (k > 0, limite k·u), expandida ou a confirmar (aviso).
+
+**Regras:**.
+
+- tipo coerente com o propósito (validação só com incerteza experimental);
+- valor finito e não negativo;
+- unidade obrigatória, da mesma dimensão da saída (só o fator, sem o deslocamento do °C);
+- chave desconhecida é erro.
+
+**Perto de zero:** relativa sem absoluta com esperado zero, e desvio relativo com esperado zero, dão erro `tolerancia-indefinida-em-zero`. **Abaixo da precisão:** limite menor que ε·|esperado| dá erro `tolerancia-abaixo-da-precisao`. **Número solto:** `tolerancia-sem-tipo`. Toda tolerância inválida é erro de configuração, não “não executado”.
+
+**Arquivos.** `tools/bcct/compilador.ts`; `CV-0001` a `CV-0004` (versão 2).
+
+**Testes.** 10.
+
+**Resultado.** 10 de 10 passam. No registro real: `CV-0001` e `CV-0003` computacionais, `CV-0002` erro de modelo, `CV-0004` incerteza experimental de natureza a confirmar.
+
+**Limitações.** **Sem incerteza combinada:** cada comparação usa um critério; o compilador não soma tolerância computacional, erro de modelo e incerteza da referência num orçamento do GUM. **CV-0004:** a natureza da incerteza continua a confirmar, porque o artigo original não foi aberto. **Sem tolerância universal:** cada caso justifica a sua, e o compilador não julga se o valor é razoável.
+
+**Situação.** Corrigido.
+
+#### K-AUD-09 · Escopo da validação
+
+**Evidência do defeito.** O estado compilado da `PRP-0001` dizia VC1 sem dizer de quê. Uma medição de pressão num ponto (273,16 K) parecia validar a saturação inteira (pressão, temperatura, massas específicas, entalpias) de 273,16 K a 647,096 K.
+
+**Causa raiz.** A VC era um rótulo por entrada, sem escopo.
+
+**Correção.** **Campo `escopo`:** obrigatório no CV de validação em E2 e E3, proibido nos de verificação. Campos: abrangência (pontual, regional, abrangente), grandezas validadas, fluido, composição, estado físico, hipóteses, condições experimentais, versão do modelo, relação com o ajuste, condições de uso do app e nota. **Conferências do compilador:**.
+
+- grandeza declarada × saída comparada (`escopo-grandeza-nao-comparada`);
+- pontual com casos que variam, regional com um ponto só, e abrangente (`escopo-abrangencia-incoerente`).
+
+**Estado compilado:** ganha `escopoValidacao` (abrangência, grandezas, CVs e faixas das entradas executadas), e o relatório, a coluna “Escopo da VC”. **Validação parcial:** se não cobre todas as grandezas da entrada, gera a informação `vc-parcial`.
+
+**Arquivos.** `bcct/esquemas/cv.schema.json`; `tools/bcct/compilador.ts`; `CV-0004` (versão 2).
+
+**Testes.** 5.
+
+**Resultado.** 5 de 5 passam. `PRP-0001`: “VC1 · pontual: GRZ-0001; T = 273,16 K (CV-0004)”. As outras grandezas declaradas (`GRZ-0002`, `GRZ-0005`, `GRZ-0010`) ficam sem caso de validação.
+
+**Limitações.** **(a) Abrangente:** recusado enquanto as entradas não tiverem domínio estruturado contra o qual conferir a cobertura. **(b) Campos em texto:** fluido, composição, estado físico, hipóteses e condições; o compilador confere que existem, não o conteúdo. **(c) Grandeza pela dimensão:** a grandeza do escopo é ligada à saída pela dimensão, então duas grandezas de mesma dimensão não se distinguem. **(d) Faixa executada:** a faixa vem só dos pontos executados. Uma validação publicada mais ampla (Saul e Wagner comparam com muitos conjuntos de dados) só conta quando um CV a reproduzir. A regra é estrita de propósito e pode subcontar validação.
+
+**Situação.** Parcialmente corrigido.
+
+#### K-AUD-10 · Modelo científico × implementação
+
+**Evidência do defeito.** **A associação:** o `MOD-0001` declarava `usado_por TER-002`, o que dava U1 ao modelo e gerava o aviso `uso-sem-autorizacao`. **O que o TER-002 faz:** interpola ln P linear em 1/T entre nós de 1 K da tabela `TER-001`. A tabela é gerada pelo CoolProp 8.1.0, com equação de estado de Helmholtz, para bolha e orvalho, inclusive de misturas zeotrópicas. A inclinação vem dos nós, não de h_lv/R_esp. **O teste:** replica a conta do app sobre a água, com a SR1-86 como referência, no meio do intervalo de 1 K (tabela abaixo). A razão entre as inclinações coincide com 1/(Z''·(1 − ρ''/ρ')). A interpolação acerta onde o modelo erra, e o erro não depende das hipóteses do modelo. Ela compartilha só a forma funcional.
+
+**Causa raiz.** A forma funcional comum (ln P linear em 1/T) foi tomada como identidade de modelo. A mesma leitura está no BCCT-02 (“Clausius-Clapeyron local”), no exemplo do BCCT-12 §5.3 e no BCCT-13 (B-23). O BCCT-09 (TX-07.5) diz que a interpolação “vem de Clausius-Clapeyron”, o que é certo quanto à origem da forma funcional; ele não foi alterado.
+
+**Correção.** **`MOD-0001` versão 2:** sem a relação, com o texto anterior citado no histórico. As notas separam o modelo da interpolação, da tabela e da equação de estado que gera a tabela. O modelo fica em U0. A distinção entre os seis conceitos pedidos está na segunda tabela abaixo. Notas no BCCT-02 e no BCCT-12 §5.3; o BCCT-13 é relatório fechado e só é citado aqui. Nenhum código do app foi alterado.
+
+**Arquivos.** `MOD-0001-pressao-de-vapor-clausius-clapeyron.yaml`; `docs/bcct/BCCT-02` e `BCCT-12` (notas).
+
+**Testes.** 3.
+
+**Resultado.** 3 de 3 passam. O aviso `uso-sem-autorizacao MOD-0001` deixou de existir porque a associação era falsa, não porque foi escondido.
+
+**Limitações.** O TER-002 continua sem entrada própria. O método numérico de interpolação, com o erro por fluido e por faixa, inclusive nas misturas, fica como candidato a pendência do Programa A (seção 4.11), em vez de entrada nova criada aqui, porque criá-la seria pesquisa e expansão.
+
+**Situação.** Corrigido.
+
+Medição do teste K-AUD-10 (água, SR1-86 como referência, meio do intervalo de 1 K):
+
+| T (K) | Razão das inclinações | Erro da interpolação | Erro do modelo (h_lv físico, gás ideal) |
+|---|---|---|---|
+| 300 | 1,0018 | −6,6 × 10⁻⁶ | −6,0 × 10⁻⁵ |
+| 600 | 1,849 | 9,3 × 10⁻⁷ | −3,0 × 10⁻³ |
+
+Os seis conceitos que o pedido da K+ manda separar (K-AUD-10):
+
+| Conceito | O que é | Onde está | Do que depende o resultado |
+|---|---|---|---|
+| Clapeyron | Relação exata dP/dT = h_lv / (T·(v_v − v_l)) ao longo da coexistência de uma substância pura | `EQ-0001`, forma geral (consolidado); `CV-0001` | Só do equilíbrio de fases; vale até o ponto crítico |
+| Clausius-Clapeyron | Aproximação da anterior: v_l desprezível e vapor ideal (forma diferencial); mais h_lv constante (forma integrada) | `EQ-0001`, formas aproximadas; `MOD-0001` (integrada); `EQ-0002` (gás ideal) | Das hipóteses H1 a H3; erra perto do ponto crítico e em intervalos longos (`CV-0002`) |
+| Equação de estado | Função termodinâmica fundamental, ajustada a dados medidos, da qual saem todas as propriedades | CoolProp 8.1.0 (equações explícitas na energia de Helmholtz), que gera a tabela do `TER-001` | Da formulação de cada fluido e do domínio do ajuste |
+| Correlação empírica | Equação ajustada a dados para uma propriedade, por exemplo a pressão de vapor | `PRP-0001` (IAPWS SR1-86, eq. 1) | Dos dados e da faixa do ajuste (273,16 K a 647,096 K) |
+| Tabela de propriedades | Valores calculados por uma das anteriores em nós discretos | `TER-001`: nós de 1 K, bolha e orvalho | Da formulação que a gerou; herda a natureza dela |
+| Interpolação | Método numérico para obter valores entre os nós | `TER-002`: ln P linear em 1/T entre nós vizinhos | Do espaçamento dos nós e da curvatura de ln P em 1/T, não das hipóteses de Clausius-Clapeyron |
+
+### 4.4 Mudanças nos registros
+
+Nenhuma entrada foi apagada ou renumerada, e nenhum estado foi promovido. Cinco entradas passaram à versão 2, cada uma com linha no histórico:
+
+| Entrada | Mudança | Motivo |
+|---|---|---|
+| `CV-0001` | `tipo: computacional` nas três tolerâncias | K-AUD-08 |
+| `CV-0002` | `tipo: erro-de-modelo` nas cinco faixas | K-AUD-08 |
+| `CV-0003` | Tolerância padrão `{tipo: computacional, meio_ultimo_algarismo: true}` | K-AUD-08 |
+| `CV-0004` | Tolerância `incerteza-experimental` com `incerteza_da_referencia: {valor: "0.010", unidade: Pa, natureza: a-confirmar}`. Escopo pontual: GRZ-0001, água ordinária, ponto triplo, `participou-do-ajuste`, fora das condições de uso do app | K-AUD-08 e K-AUD-09 |
+| `MOD-0001` | Retirada de `usado_por TER-002` (texto anterior no histórico); notas sobre a diferença entre modelo e interpolação | K-AUD-10 |
+
+Estados: tudo continua em R0 e A0. A `PRP-0001` continua em VC1. A única mudança de estado gerado é o `MOD-0001`, que passou de U1 a U0, por correção.
+
+### 4.5 Verificação final, comparada com a etapa K
+
+| Verificação | Etapa K | Etapa K+ |
+|---|---|---|
+| `npm run bcct` | 6 arquivos, 112 testes | 7 arquivos, **180 testes** (112 + 68 adversariais) |
+| Testes adversariais | — | Antes das correções: 67 testes, 54 falhando. Depois: **68 de 68** |
+| `npm test` | 76 arquivos, 950 testes | 77 arquivos, **1018 testes** |
+| `tsc --noEmit` | Passa | Passa |
+| `npm run build` | Passa | Passa (EXIT 0). Os avisos de importação dinâmica do Capacitor e de bloco maior que 500 kB são do bundle do app, que não mudou. Nada da BCCT no `dist/` |
+| Compilador sobre `bcct/` | 40 entradas, 0 erros, 5 avisos; 179 arestas (15 explícitas, 68 implícitas, 83 inversas, 13 geradas) | 40 entradas, **0 erros, 6 avisos, 1 informação**; 182 arestas (14 explícitas, 68 implícitas, 82 inversas, 18 geradas) |
+| Casos CV | 14 execuções passando | 14 casos: 39 comparações aprovadas e 2 recusas por domínio; 24 evidências |
+| Código do app | Inalterado | Inalterado (`git diff` vazio em `src/`, `netlify/`, `public/` e `android/` desde a K) |
+
+Diferença nas arestas:
+
+- −1 explícita e −1 inversa: o `usado_por TER-002` retirado e a inversa dele;
+- +5 geradas: o `implementado_em` da `EQ-0002` e quatro `testado_por` dos títulos dos testes adversariais, que são rastreabilidade e não evidência.
+
+Os 68 testes novos estão todos em `adversariais.test.ts`. Os testes da K em `compilador.test.ts` foram ajustados, sem mudar o número deles:
+
+- avisos esperados;
+- `MOD-0001` em U0;
+- marcador da `EQ-0002`;
+- códigos novos de tolerância e de revisão.
+
+Cada ajuste tem comentário no teste.
+
+### 4.6 Os avisos do compilador
+
+A K terminou com 5 avisos. Cada um foi investigado; nenhum foi suprimido, e nenhuma checagem foi rebaixada para esconder pendência. Duas foram endurecidas: `executor-sem-marcador` (aviso) virou `evidencia-sem-implementacao` (erro), e tolerância em prosa passou de aviso a erro.
+
+| Aviso | Investigação | Classificação | Situação |
+|---|---|---|---|
+| `uso-sem-autorizacao` `MOD-0001` (K) | A relação `usado_por TER-002` era falsa (K-AUD-10) | Real: apontava uma associação incorreta, não uma autorização faltante | Corrigido; o aviso não aparece mais |
+| `cau-sem-evidencia-contra` `CAU-0003`, `CAU-0004`, `CAU-0005` (K) | As três estão em E1 e existem só como hipóteses concorrentes da `RIN-0001`. Lista vazia quer dizer “não procurado” (BCCT-12 §4.5). Em E2 vira erro | Legítimos: pendência de pesquisa | Mantidos. Procurar evidência contrária seria pesquisa nova, fora da K+ |
+| `rin-nao-discrimina` `RIN-0001` (K) | As evidências da regra (subresfriamento e pressão de condensação acima) não separam não condensáveis de sobrecarga: há relação causal de sobrecarga com o subresfriamento, e nenhuma registrada com a pressão de condensação | Legítimo: limitação científica real da regra, de força fraca (seção 3.11, item 5) | Mantido |
+| `incerteza-da-referencia-a-confirmar` `CV-0004` (novo) | A fonte consultada (IAPWS G5) dá ±0,010 Pa sem dizer se é padrão ou expandida; o artigo original não foi aberto | Legítimo. A K já registrava a limitação em prosa (seção 3.10, item 2); agora é aviso | Mantido |
+| `vc-nao-confirmada` `PRP-0001` (novo) | VC1 proposta por IA, em R0, sem revisor R2 (BCCT-12 §4.6) | Legítimo: estado permitido, com pendência visível | Mantido, sem rebaixar nem promover |
+
+A informação `vc-parcial` da `PRP-0001` não é aviso: descreve o escopo da VC1 (K-AUD-09).
+
+### 4.7 O que da seção 3 foi superado
+
+A seção 3 fica como foi apresentada. O que a K+ mudou:
+
+| Onde | O que dizia | O que vale agora |
+|---|---|---|
+| §3.3, linha do `MOD-0001` | Papel: “Modelo físico; `usado_por TER-002`” | Sem `usado_por`; U0 (K-AUD-10) |
+| §3.4, último parágrafo | “A interpolação ln P × 1/T do app (`TER-002`…) usa a forma funcional da integrada entre nós de 1 K. O piloto só registra essa ligação (`MOD-0001 usado_por TER-002`)” | A interpolação compartilha só a forma funcional e não representa o modelo; a ligação foi retirada |
+| §3.6, camada 3 | IDs nos títulos de teste (`testado_por`) entre as checagens | `testado_por` é rastreabilidade; a evidência é a estruturada (K-AUD-05) |
+| §3.6, camada 4 | “`VC3` exige campo; R2 ou mais exige revisor humano no histórico” | VC2 e VC3 pelo BCCT-10 §1.3 (K-AUD-03); R2 e R3 por registro de revisão (K-AUD-07) |
+| §3.6, camada 5 | “A1 que depende de A0 é aviso” | Erro, direto ou transitivo; AL é aviso (K-AUD-06) |
+| §3.8, K-6 | Vocabulário de tolerância sem tipo; “Tolerância em prosa não executa e é avisada” | Tipo obrigatório; prosa é erro (K-AUD-08) |
+| §3.8, K-10 e §3.10, item 4 | “VC2 não é mecanizado” | A exigência de VC2 é mecanizada como declaração conferida pelo revisor (K-AUD-03) |
+| §3.8, K-14 | “só o `MOD-0001` declara o uso” | Nenhuma entrada declara uso do TER-002 |
+| §3.8, K-17 | Autor de histórico reconhecido como IA não conta como revisor | O histórico não é registro de revisão; R2 exige `revisoes` (K-AUD-07) |
+| §3.10, item 8 | Aviso “`MOD-0001` usado pelo app (`TER-002`) em A0” | Corrigido (seção 4.6) |
+| §3.11, item 7 | Erro da interpolação do TER-002 “da forma integrada” | Continua, agora como erro de um método numérico em tabela (seção 4.11, item 1) |
+| §3.11, item 8, e §3.12, recomendação 1 | Decisão do Júlio sobre a autorização do `MOD-0001` para o TER-002 | Deixa de valer: o app não usa o `MOD-0001`. A decisão futura é sobre a entrada do método de interpolação, que ainda não existe |
+
+Fora deste documento:
+
+- BCCT-02 (linha do TER-002) e BCCT-12 (§5.3) ganharam nota;
+- o BCCT-09 (TX-07.5) não foi alterado: “vem de Clausius-Clapeyron” é certo quanto à origem da forma funcional, e a K+ não mexe na taxonomia;
+- o BCCT-13 (B-23) não foi alterado, por ser relatório fechado.
+
+### 4.8 Decisões técnicas
+
+| # | Decisão | Por quê |
+|---|---|---|
+| KP-1 | Classes `ErroDeDominio` e `ErroDeEntrada` como subclasses de `RangeError` | O código que já captura `RangeError` continua funcionando; o compilador distingue as classes |
+| KP-2 | Rótulo aceita maiúscula; a duplicidade é conferida sem distinguir maiúscula | Os rótulos reais `integrada-hlv-em-T1` e `-T2` seguem válidos, e `T1` e `t1` não convivem |
+| KP-3 | O escopo fica no CV de validação, não na entrada | O escopo é da evidência; a entrada recebe a soma no estado compilado |
+| KP-4 | `relacao_com_o_ajuste` e `condicoes_de_uso_do_app` são declarações exigidas, confirmadas por R2 | Decidir se dados são independentes do ajuste é julgamento científico; o compilador mecaniza a exigência, não o julgamento |
+| KP-5 | “Abrangente” recusado até existir domínio estruturado | Sem domínio, o compilador não tem contra o que conferir a cobertura |
+| KP-6 | Tipo de tolerância amarrado ao propósito do CV | Validação compara com a incerteza da medição; verificação compara implementações ou formulações |
+| KP-7 | `vc-nao-confirmada` é aviso, não erro | VC proposta pelo autor é estado previsto no BCCT-12 §4.6; errar aqui obrigaria a rebaixar a PRP-0001 sem evidência nova |
+| KP-8 | Só `depende_de` e `deriva_de` propagam autorização | São as relações de uso computacional; as outras são conceituais ou bibliográficas |
+| KP-9 | Retirar a relação do `MOD-0001` em vez de criar entrada para a interpolação | Criar a entrada é pesquisa e expansão; a K+ só corrige a associação |
+| KP-10 | `testado_por` continua gerado | Rastreabilidade útil para o Observatório; o relatório diz que não é evidência |
+| KP-11 | `revisoes` é opcional no esquema e exigido pelo compilador só para R2 e R3; `escopo` é exigido só no CV de validação em E2 e E3 | As entradas em R0 e os CV de verificação continuam válidos, sem campo vazio inventado |
+
+### 4.9 Critérios de aceitação
+
+| Critério | Situação | Evidência |
+|---|---|---|
+| Os dez achados investigados nos oito passos pedidos | **Atendido** | Seção 4.3 |
+| Cada achado reproduzido por teste que falhava antes e passa depois | **Atendido** | 54 falhas antes (log no pacote); 68 de 68 depois. As partes refutadas têm teste que já passava |
+| Testes adversariais da lista pedida | **Atendido** | Ver a lista abaixo da tabela |
+| Aceitar o que está bem estruturado | **Atendido** | Controles positivos (lista abaixo da tabela) |
+| Preservar os 24 registros científicos, as fontes e a `OPO-0001` | **Atendido** | Nenhuma entrada apagada. Cinco mudaram de versão, com histórico; fontes e `OPO-0001` sem mudança |
+| Separação dos eixos; nenhuma promoção automática | **Atendido** | Nenhum nível subiu. A única mudança de estado gerado (`MOD-0001`, U1 → U0) é correção |
+| Nada operacional alterado | **Atendido** | `git diff` restrito a `bcct/`, `tools/bcct/`, `tests/bcct/` e documentos |
+| Avisos investigados, nenhum suprimido | **Atendido** | Seção 4.6 |
+| Funcionamento offline, modularidade, nenhuma dependência nova | **Atendido** | Nada novo no bundle; nenhum pacote novo no `package.json` |
+| Revisão humana dos resultados | **Não atendido** | Tudo em R0, inclusive este relatório |
+
+Testes adversariais da lista pedida:
+
+| Pedido | Testes |
+|---|---|
+| Registros incompletos | CV sem escopo, sem saída, sem casos |
+| Referências inexistentes | CV que valida entrada inexistente |
+| IDs duplicados | CV duplicado; rótulos repetidos |
+| Dependências transitivas | A1 → A0 por cadeia |
+| Saídas ausentes, NaN e Infinity | Saída ausente; NaN e Infinity no resultado e no esperado |
+| Exceções | `TypeError`, `Error`, valor lançado, `RangeError` |
+| Tolerâncias inadequadas | Infinita, NaN, negativa, invertida, zero, sem tipo, abaixo da precisão |
+| Unidades incompatíveis | Unidade de outra grandeza |
+| Resultados parciais | Uma saída errada entre dez |
+| Evidência insuficiente | Título de teste; implementação de referência no lugar do app |
+| Promoções indevidas | VC2, VC3, R2, R3; estado gerado escrito à mão |
+| Associações incorretas | `MOD-0001` × TER-002; uso sem marcador |
+
+Controles positivos (o que está bem estruturado é aceito):
+
+- cópia sem mudança;
+- VC2 com dados independentes;
+- R2 com registro completo;
+- tolerância combinada;
+- incerteza padrão com k;
+- validação regional sintética;
+- X1 com módulo do app marcado;
+- referência conceitual que não bloqueia.
+
+### 4.10 Limitações e questões para o Júlio
+
+1. **Revisão R0.** A K+ foi feita por IA, sem revisão humana. A auditoria que a motivou também é de IA, e concordância entre IAs não valida nada.
+2. **Divergência entre o BCCT-10 §1.3 e o BCCT-12 §7.9, regra 3.** O primeiro admite VC2 por “outra formulação”; o segundo só deixa a VC subir com experimento ou campo. O compilador segue a regra 3. **Decisão do Júlio:** manter a regra 3 e ajustar o exemplo do BCCT-10, ou admitir VC2 por formulação independente com critério próprio.
+3. **Declarações não julgadas.** Relação com o ajuste, condições de uso e independência do revisor são declaradas; o compilador exige, o revisor confere.
+4. **Identificação documental do revisor**, sem autenticação criptográfica (K-AUD-07).
+5. **Escopo.** “Abrangente” é inviável até existir domínio estruturado; a regra estrita pode subcontar validação publicada (K-AUD-09).
+6. **Incerteza.** Não há orçamento combinado; a natureza da incerteza do `CV-0004` está a confirmar (K-AUD-08).
+7. **Declarações do registro de executores.** O campo `modulo` é declarado, e o hash é por arquivo (K-AUD-05).
+8. **Checagens sintáticas da K continuam:** independência do oráculo por leitura de imports; IA reconhecida por lista de nomes.
+
+### 4.11 Pendências
+
+Candidatas a `ACH`, `LAC` ou `PQ` do Programa A. Os IDs só são atribuídos quando o Júlio aprovar.
+
+1. **Entrada própria do método de interpolação do TER-002.** Natureza de método numérico em tabela de propriedades, com o erro por fluido e por faixa, inclusive nas tabelas de bolha e de orvalho das misturas. Substitui os itens 7 e 8 da seção 3.11. O TER-003 usa a mesma forma para extrapolar até 6 K perto do ponto crítico (BCCT-02), onde a inclinação local cresce depressa (na água, 1,85 vez −h_lv/R_esp a 600 K e 4,2 vezes a 640 K, pela mesma conta do teste do K-AUD-10; o script auxiliar e a saída estão no pacote da etapa, em `resultados/`). O erro dessa extrapolação não foi medido e entra na mesma pendência.
+2. **Divergência sobre VC2** (seção 4.10, item 2).
+3. **Domínio estruturado nas entradas.** Habilita “abrangente” e permite conferir a recusa por domínio contra a entrada.
+4. **Natureza da incerteza de Guildner, Johnson e Jones**, no artigo original.
+5. **Orçamento de incerteza combinada** para comparações de validação (GUM; PB-001).
+
+### 4.12 Parecer técnico sobre a etapa L
+
+Não há impedimento técnico. A K+ reforçou o que a L vai consumir:
+
+- estados por eixo, com o escopo da validação;
+- evidências estruturadas, com hash do módulo;
+- casos e comparações com identificadores únicos;
+- falhas classificadas;
+- grafo de dependência computacional.
+
+O Observatório pode contar evidências por grau de independência e por âmbito, e mostrar a VC com o escopo, sem motor novo. A migração da taxonomia para `bcct/taxonomia/` não toca nada do que a K+ mudou, e os 22 nós TX usados no piloto continuam valendo.
+
+Antes da L, recomenda-se ao Júlio:
+
+1. decidir a divergência sobre VC2 (seção 4.10, item 2), porque ela muda o que o Observatório conta como VC2;
+2. decidir os candidatos das seções 3.11 e 4.11;
+3. fazer a revisão humana de ao menos uma entrada (`EQ-0001`), agora com o registro estruturado, para exercitar o caminho de R0 a R2 antes de a base crescer.
+
+A etapa L **não foi iniciada**.
+
+### 4.13 O que pedir a um revisor
+
+Conferir, não concordar:
+
+1. Se as seis classes de falha cobrem o que importa e se a fronteira entre domínio e entrada inválida nas implementações de referência está certa.
+2. Se a leitura dos critérios de VC do BCCT-10 está fiel (K-AUD-03), inclusive na divergência sobre “outra formulação”.
+3. Se os tipos de tolerância e o tratamento perto de zero têm sentido metrológico (GUM).
+4. A conta do K-AUD-10: a razão das inclinações igual a 1/(Z''·(1 − ρ''/ρ')).
+5. Se algo que deveria ser recusado ainda passa. O pacote traz os testes adversariais para novas tentativas.
+
+---
+
+## 5. Etapas L e R
+
+| Etapa | Situação em 2026-12-10 |
+|---|---|
+| L · Taxonomia e Observatório | Não iniciada; espera a aprovação das etapas K e K+ pelo Júlio |
 | R · Bancada de validação | Não iniciada |
 
 ---
 
-## 4. Histórico
+## 6. Histórico
 
 | Versão | Data | Alteração |
 |---|---|---|
 | 1 | 2026-12-09 | Primeira versão: relatório da etapa J |
+| 2 | 2026-12-10 | Seção 3 nova: relatório da etapa K (piloto científico). A antiga seção 3, “Etapas K, L e R” (tabela de situação das três etapas, todas não iniciadas), virou a seção 4, só com L e R; o histórico passou a ser a seção 5. Cabeçalho e seção 0 atualizados |
+| 3 | 2026-12-10 | Seção 4 nova: relatório da etapa K+ (consolidação e robustez, achados K-AUD-01 a K-AUD-10). A antiga seção 4, “Etapas L e R”, virou a seção 5; na linha da etapa L, “espera a aprovação da etapa K pelo Júlio” passou a “espera a aprovação das etapas K e K+ pelo Júlio”. O histórico passou a ser a seção 6. Seção 3 sem mudança de texto, com nota que remete à 4.7 (o que foi superado). Cabeçalho e seção 0 atualizados |

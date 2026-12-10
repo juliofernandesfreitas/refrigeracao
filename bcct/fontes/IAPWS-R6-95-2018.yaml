@@ -1,0 +1,27 @@
+id: IAPWS-R6-95-2018
+tipo: norma
+titulo: Revised Release on the IAPWS Formulation 1995 for the Thermodynamic Properties of Ordinary Water Substance for General and Scientific Use
+edicao: "IAPWS R6-95(2018); 19 páginas"
+autor_ou_editor: International Association for the Properties of Water and Steam (IAPWS)
+ano: 2018
+identificadores:
+  url: https://iapws.org/documents/release/IAPWS-95.download
+acesso: direto
+acesso_nota: "PDF baixado em 2026-12-10. Conferidos: constantes críticas e R específico (eqs. 1 a 3, p. 3), pressão do ponto triplo calculada (p. 4) e o critério de equilíbrio de fases de Maxwell (pp. 12 e 15)."
+hash_original: 512879217b94f4d0741c88cab743d41098268914d538d73e680a736cb1c3aad7
+nivel_F: F4
+licenca: "“Publication in whole or in part is allowed in all countries provided that attribution is given to the International Association for the Properties of Water and Steam.” Citar e parafrasear."
+avaliacao:
+  metodologia: "Equação de estado fundamental na energia de Helmholtz, ajustada a dados experimentais selecionados."
+  qualidade_da_evidencia: "Formulação científica de referência da água."
+  dominio: "Ver o release; não usado aqui além das constantes e do critério de Maxwell."
+  aplicabilidade: "Usada só para as constantes (Tc, ρc, R específico da formulação) e para o critério de igualdade de potenciais no equilíbrio de fases."
+  independencia: "Independente do app."
+situacao: vigente
+observacoes: "p. 3: o R específico da eq. (3), 0,461 518 05 kJ kg⁻¹ K⁻¹, vem de valores antigos da constante molar e da massa molar; com os valores atuais o R específico é maior em cerca de 1 parte em 60 000, mas a formulação deve ser usada com o valor da eq. (3)."
+versao: 1
+historico:
+  - versao: 1
+    data: "2026-12-10"
+    por: Claude Code
+    nota: "Registrada no piloto da etapa K."

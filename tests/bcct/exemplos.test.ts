@@ -20,12 +20,12 @@ function exemplo(id: string): Objeto {
 const v = criarValidador(PASTA_ESQUEMAS);
 
 describe('BCCT · exemplos do BCCT-12', () => {
-  it('§5.3: o exemplo EQ-0001 (Clausius-Clapeyron) é aceito como está no documento', () => {
+  it('§5.3: o exemplo ilustrativo de equação (Clausius-Clapeyron) é aceito como está no documento', () => {
     const eq = exemplo('EQ-0001');
     expect(v.validarEntrada(eq)).toEqual([]);
   });
 
-  it('§4.5: o exemplo CAU-0001 é um trecho; sem o cabeçalho comum, faltam só os campos comuns', () => {
+  it('§4.5: o exemplo ilustrativo de relação causal é um trecho; sem o cabeçalho comum, faltam só os campos comuns', () => {
     const cau = exemplo('CAU-0001');
     const faltando = v
       .validarEntrada(cau)
@@ -36,7 +36,7 @@ describe('BCCT · exemplos do BCCT-12', () => {
     expect(v.validarEntrada(cau).every((e) => e.palavra === 'required')).toBe(true);
   });
 
-  it('§4.5: o exemplo CAU-0001, com o cabeçalho comum da §5.2, é aceito', () => {
+  it('§4.5: o exemplo ilustrativo de relação causal, com o cabeçalho comum da §5.2, é aceito', () => {
     const cau = {
       ...exemplo('CAU-0001'),
       titulo: 'Falta de fluido aumenta o superaquecimento (exemplo do BCCT-12)',

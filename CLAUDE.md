@@ -15,7 +15,7 @@ App de campo para técnicos de refrigeração e ar-condicionado: diagnóstico, t
 | `tests/` | Testes (vitest) e fixtures |
 | `tools/` | Geradores de tabelas e medições |
 | `docs/teoria/` | Fichas de teoria, regras em uso, fontes, pendências |
-| `bcct/` | Registro científico da BCCT, legível por máquina: esquemas JSON em `bcct/esquemas/` (etapa J); entradas a partir da etapa K. Validador em `tools/bcct/`, testes em `tests/bcct/`. Guia em [`bcct/README.md`](bcct/README.md) |
+| `bcct/` | Registro científico da BCCT, legível por máquina: esquemas JSON em `bcct/esquemas/` (etapa J); entradas reais do piloto (etapa K), consolidadas na etapa K+ (escopo de validação, registro de revisão, tolerâncias com tipo, evidências estruturadas). Validador, compilador e implementações de referência em `tools/bcct/`, testes em `tests/bcct/`. Guia em [`bcct/README.md`](bcct/README.md) |
 | `docs/bcct/` | Base de Conhecimento Científico e Técnico (BCCT): diretriz, auditoria, taxonomia, planos, arquitetura, relatório da segunda revisão (BCCT-13), relatório da Fase 1 (BCCT-14). Índice em [`docs/bcct/README.md`](docs/bcct/README.md) |
 
 ## Comandos
@@ -26,7 +26,7 @@ npm test            # vitest
 npm run dev         # servidor local
 npm run build       # tsc + build de produção
 npm run tabelas     # regenera a tabela de saturação (precisa do CoolProp)
-npm run bcct        # valida os esquemas e o registro científico (bcct/); também roda no npm test
+npm run bcct        # valida e compila o registro científico (bcct/) e roda os casos CV; também roda no npm test
 ```
 
 ## Diretriz científica estratégica (permanente)
@@ -53,7 +53,7 @@ Nenhuma fórmula, faixa ou limite do código muda só porque entrou teoria nova.
 
 ## Etapa atual (desde 2026-12-09)
 
-Etapa de **revisão arquitetural e documentação científica**, agora com a **Fase 1 de execução autorizada** (terceira mensagem, [BCCT-00](docs/bcct/BCCT-00-DIRETRIZ-CIENTIFICA-ESTRATEGICA.md) §7; [BCCT-13](docs/bcct/BCCT-13-RELATORIO-DA-SEGUNDA-REVISAO.md) §6.8): etapas **J, K, L e R, nessa ordem, uma por vez**. Ao fim de cada uma, apresentar ao Júlio os arquivos criados, os testes executados, os resultados, as limitações e os critérios de aceitação atendidos, e **não começar a seguinte sem essa apresentação**. Situação: **J executada e apresentada ([BCCT-14](docs/bcct/BCCT-14-RELATORIO-DA-FASE-1.md)); K não iniciada.**
+Etapa de **revisão arquitetural e documentação científica**, agora com a **Fase 1 de execução autorizada** (terceira mensagem, [BCCT-00](docs/bcct/BCCT-00-DIRETRIZ-CIENTIFICA-ESTRATEGICA.md) §7; [BCCT-13](docs/bcct/BCCT-13-RELATORIO-DA-SEGUNDA-REVISAO.md) §6.8): etapas **J, K, L e R, nessa ordem, uma por vez**. Ao fim de cada uma, apresentar ao Júlio os arquivos criados, os testes executados, os resultados, as limitações e os critérios de aceitação atendidos, e **não começar a seguinte sem essa apresentação**. Situação: **J, K e K+ (consolidação da K depois de auditoria externa) executadas e apresentadas ([BCCT-14](docs/bcct/BCCT-14-RELATORIO-DA-FASE-1.md), §2, §3 e §4); L não iniciada, à espera da aprovação da K e da K+ pelo Júlio.**
 
 Até o Júlio liberar outras etapas:
 

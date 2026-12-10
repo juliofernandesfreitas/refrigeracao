@@ -1,0 +1,32 @@
+id: GRZ-0003
+tipo: grandeza
+titulo: "Massa molar"
+versao: 1
+situacao: Analisada
+natureza: consolidado
+revisao: R0
+estado:
+  conteudo: E2
+  validacao: VC0
+  autorizacao: A0
+no_principal: TX-27.1
+nos_secundarios: [TX-01.7]
+simbolo: M
+dimensao:
+  massa: 1
+  quantidade_de_materia: -1
+unidade_si: "kg/mol"
+unidades_aceitas:
+  - unidade: "g/mol"
+    fator: 0.001
+fontes:
+  - ref: BIPM-SI-2019
+    local: "§2.3.3, dimensões das grandezas derivadas (pp. 132–133)"
+  - ref: IAPWS-G5-01-2026
+    local: "§3.2, massa molar relativa da água VSMOW, p. 4"
+notas: "Massa de uma substância dividida pela quantidade de matéria. A massa molar relativa (adimensional) multiplicada pela constante de massa molar dá a massa molar."
+historico:
+  - versao: 1
+    data: "2026-12-10"
+    por: Claude Code
+    nota: "Criada no piloto da etapa K, com as fontes abertas."
