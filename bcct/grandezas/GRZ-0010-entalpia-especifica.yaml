@@ -1,7 +1,7 @@
 id: GRZ-0010
 tipo: grandeza
 titulo: "Entalpia específica (inclui a entalpia de vaporização h_lv = h'' − h')"
-versao: 1
+versao: 2
 situacao: Analisada
 natureza: consolidado
 revisao: R0
@@ -12,6 +12,7 @@ estado:
 no_principal: TX-27.1
 nos_secundarios: [TX-01.7]
 simbolo: h
+especie: entalpia-especifica
 dimensao:
   comprimento: 2
   tempo: -2
@@ -30,3 +31,7 @@ historico:
     data: "2026-12-10"
     por: Claude Code
     nota: "Criada no piloto da etapa K, com as fontes abertas."
+  - versao: 2
+    data: "2026-12-13"
+    por: Claude Code
+    nota: "Complementação final da K+ (KP-02): espécie declarada (entalpia-especifica), identidade semântica além da dimensão. Dimensão, unidades, fontes, estado e revisão sem mudança."

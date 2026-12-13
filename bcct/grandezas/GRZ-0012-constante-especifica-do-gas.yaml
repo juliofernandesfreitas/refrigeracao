@@ -1,7 +1,7 @@
 id: GRZ-0012
 tipo: grandeza
 titulo: "Constante específica de um gás (R/M)"
-versao: 1
+versao: 2
 situacao: Analisada
 natureza: consolidado
 revisao: R0
@@ -12,6 +12,7 @@ estado:
 no_principal: TX-27.1
 nos_secundarios: [TX-01.7]
 simbolo: R_esp
+especie: constante-especifica-do-gas
 dimensao:
   comprimento: 2
   tempo: -2
@@ -31,3 +32,7 @@ historico:
     data: "2026-12-10"
     por: Claude Code
     nota: "Criada no piloto da etapa K, com as fontes abertas."
+  - versao: 2
+    data: "2026-12-13"
+    por: Claude Code
+    nota: "Complementação final da K+ (KP-02): espécie declarada (constante-especifica-do-gas), identidade semântica além da dimensão. Dimensão, unidades, fontes, estado e revisão sem mudança."

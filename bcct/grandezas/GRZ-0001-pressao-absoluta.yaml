@@ -1,7 +1,7 @@
 id: GRZ-0001
 tipo: grandeza
 titulo: "Pressão absoluta"
-versao: 1
+versao: 2
 situacao: Analisada
 natureza: consolidado
 revisao: R0
@@ -12,6 +12,7 @@ estado:
 no_principal: TX-27.1
 nos_secundarios: [TX-01.7]
 simbolo: P
+especie: pressao
 dimensao:
   massa: 1
   comprimento: -1
@@ -35,3 +36,7 @@ historico:
     data: "2026-12-10"
     por: Claude Code
     nota: "Criada no piloto da etapa K, com as fontes abertas."
+  - versao: 2
+    data: "2026-12-13"
+    por: Claude Code
+    nota: "Complementação final da K+ (KP-02): espécie declarada (pressao), identidade semântica além da dimensão. Dimensão, unidades, fontes, estado e revisão sem mudança."

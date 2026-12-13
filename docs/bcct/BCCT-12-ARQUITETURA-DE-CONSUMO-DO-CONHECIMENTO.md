@@ -1,13 +1,13 @@
 # BCCT-12 · Arquitetura de consumo do conhecimento
 
-**Base de Conhecimento Científico e Técnico (BCCT)** · versão 2.3 · 2026-12-10
+**Base de Conhecimento Científico e Técnico (BCCT)** · versão 2.4 · 2026-12-13
 
 | Campo | Valor |
 |---|---|
-| Situação | Aprovada pelo Júlio em 2026-12-09 (D-15 a D-27, com as condições do [BCCT-00](BCCT-00-DIRETRIZ-CIENTIFICA-ESTRATEGICA.md), §7). Fase 1 autorizada; **etapas J, K e K+ executadas** (esquemas e infraestrutura do registro; piloto com entradas reais e compilador; consolidação do compilador depois de auditoria externa, seção 16). Nenhuma funcionalidade do app foi alterada |
+| Situação | Aprovada pelo Júlio em 2026-12-09 (D-15 a D-27, com as condições do [BCCT-00](BCCT-00-DIRETRIZ-CIENTIFICA-ESTRATEGICA.md), §7). Fase 1 autorizada; **etapas J, K e K+ executadas** (esquemas e infraestrutura do registro; piloto com entradas reais e compilador; consolidação do compilador depois de auditoria externa, e a complementação final dela, seção 16). Nenhuma funcionalidade do app foi alterada |
 | Origem | [BCCT-00](BCCT-00-DIRETRIZ-CIENTIFICA-ESTRATEGICA.md), §6 da diretriz (v1); seções 7 a 10 da segunda diretriz (v2, [BCCT-00](BCCT-00-DIRETRIZ-CIENTIFICA-ESTRATEGICA.md), §4) |
 | Relação | Amplia o [BCCT-05](BCCT-05-ARQUITETURA-DO-CONHECIMENTO.md). Os princípios, a governança, o ciclo de vida e o protocolo de revisão do BCCT-05 continuam valendo; as pastas e o formato do registro são substituídos pelos daqui (seção 5) |
-| Código alterado | Nenhum código do app. Etapa J: esquemas em `bcct/esquemas/`, validador em `tools/bcct/`, testes em `tests/bcct/`. Etapa K: entradas em `bcct/`, compilador e implementações de referência em `tools/bcct/`, testes em `tests/bcct/`. Etapa K+: os mesmos lugares |
+| Código alterado | Nenhum código do app. Etapa J: esquemas em `bcct/esquemas/`, validador em `tools/bcct/`, testes em `tests/bcct/`. Etapa K: entradas em `bcct/`, compilador e implementações de referência em `tools/bcct/`, testes em `tests/bcct/`. Etapa K+ e a complementação final: os mesmos lugares |
 
 ---
 
@@ -411,6 +411,8 @@ Continua a proposta do BCCT-05 (§4.3), estendida aos tipos novos:
 
 Cada entrada que um caso declara verificar ou validar precisa de marcador num módulo que o caso executa ([BCCT-14](BCCT-14-RELATORIO-DA-FASE-1.md), §4.3, K-AUD-05).
 
+*Complementação final da K+ (2026-12-13; [BCCT-14](BCCT-14-RELATORIO-DA-FASE-1.md), §5.3, KP-01).* A evidência registra também a função executada, o módulo em que o motor JavaScript diz que ela foi definida (que precisa ser igual ao módulo declarado no executor), a linha da declaração e a classe de comparação. O marcador que conta é o do bloco de comentário da declaração da função executada, não um marcador em qualquer lugar do módulo. O SHA-256 do arquivo executado é a versão da implementação e não cobre as dependências importadas.
+
 ### 5.5 Fontes
 
 Um arquivo por fonte, com os campos do BCCT-05 (§4.2) e mais:
@@ -637,6 +639,7 @@ Validar o motor com o próprio motor é circular. O arranjo de validação usa *
 
 | Grau de independência | O que é diferente | Exemplo | Mostra |
 |---|---|---|---|
+| **Matemática** *(complementação da K+)* | Resultado matemático, não outra implementação | Solução analítica, identidade, limite conhecido | Que a forma matemática está certa (verificação matemática) |
 | **Implementação** | Outro código, mesma fonte | CoolProp em Python no build × função TypeScript no app | Que o app implementa certo a fonte (verificação) |
 | **Dados** | Outra base de referência | REFPROP × CoolProp; tabelas do ASHRAE | Pouco além da implementação, se as duas usam a mesma equação de estado. Registrar isso |
 | **Modelo** | Outra formulação física | Duas correlações independentes para o mesmo fenômeno | Sensibilidade à escolha do modelo |
@@ -655,10 +658,15 @@ Regras:
 
 *Etapa K+ (2026-12-10).* Regras que o compilador já aplica ([BCCT-14](BCCT-14-RELATORIO-DA-FASE-1.md), §4.3):
 
-- **Escopo.** O caso de validação declara um `escopo`: abrangência pontual, regional ou abrangente; grandezas; fluido; composição; estado físico; hipóteses; condições experimentais; versão do modelo; relação com o ajuste; condições de uso do app. O estado compilado mostra a VC com esse escopo e com a faixa dos pontos executados.
+- **Escopo.** O caso de validação declara um `escopo`: abrangência pontual, regional ou abrangente; grandezas; fluido; composição; estado físico; hipóteses; condições experimentais; versão do modelo; relação com o ajuste; condições de uso do app. O estado compilado mostra a VC com esse escopo e com a cobertura demonstrada (pontos testados e regiões de interpolação declarada; a “faixa dos pontos executados” da K+ saiu na complementação, ver abaixo).
 - **Critérios de VC.** VC2 exige caso aprovado com dados independentes do ajuste, e VC3, também nas condições de uso do app.
-- **Abrangência.** “Abrangente” ainda é recusado: as entradas não têm domínio estruturado contra o qual conferir a cobertura.
-- **Divergência para o Júlio.** A regra 3 desta seção não aceita VC2 só por “outra formulação”, que o [BCCT-10](BCCT-10-MATRIZ-DE-COBERTURA-CIENTIFICA.md), §1.3, cita. A divergência ficou registrada para decisão do Júlio.
+
+*Complementação final da K+ (2026-12-13; [BCCT-14](BCCT-14-RELATORIO-DA-FASE-1.md), §5):*
+
+- **Classes de comparação (harmonização com o [BCCT-10](BCCT-10-MATRIZ-DE-COBERTURA-CIENTIFICA.md), §1.3).** Matemática: verificação matemática. Implementação: verificação computacional. Dados e modelo: verificação cruzada. Experimento e campo: validação científica empírica, a única que sobe a VC (regra 3). Concordância entre modelos, sozinha, não promove nenhum nível. Revisor não é comparação de caso CV: a revisão fica nos registros de revisão (§4.6). A divergência que a versão 2.3 deixava para o Júlio foi resolvida assim.
+- **Domínios e cobertura.** Domínio de validade declarado (campo `dominio` da entrada), investigado (`dominio_investigado` do caso), verificado e validado ficam separados. A cobertura demonstrada sai só dos pontos testados; uma região entre pontos só conta com espaçamento máximo declarado e justificado (`cobertura.espacamento_maximo`), entre pontos vizinhos testados, e extrapolação nunca conta. O compilador calcula a abrangência (nenhuma, pontual, regional, abrangente) e recusa a declarada que passe dela. “Abrangente” passou a ser representável, quando a cobertura contém todo o domínio declarado; nenhum registro tem essa classificação.
+- **Procedência da evidência.** A evidência liga a função que rodou ao arquivo em que o motor JavaScript diz que ela foi definida e ao marcador BCCT da declaração dela; trocar só o caminho declarado do executor não produz evidência (X1).
+- **Identidade das grandezas.** Portas de executor, eixos de domínio e escopo usam a identidade da grandeza (GRZ, `e_um`, unidades aceitas, reservadas e proibidas), não só a dimensão.
 
 ---
 
@@ -903,7 +911,7 @@ As etapas A a I do [BCCT-05](BCCT-05-ARQUITETURA-DO-CONHECIMENTO.md), §9, conti
 | **S** *(revisão 2)* | Registro de reprodução nos resultados salvos e reavaliação no build (§10.1) | Sim | M, N |
 | — | Retomada do Ecossistema de Adegas | Sim | J, K, M, N |
 
-**Autorização de 2026-12-09.** A Fase 1 do [BCCT-13](BCCT-13-RELATORIO-DA-SEGUNDA-REVISAO.md), §6.3, foi autorizada na ordem J, K, L, R, uma etapa por vez, com os resultados de cada uma apresentados antes da seguinte. A etapa **J** foi executada em 2026-12-09 (relatório no [BCCT-14](BCCT-14-RELATORIO-DA-FASE-1.md), §2; guia do registro em [`bcct/README.md`](../../bcct/README.md)). A etapa **K** foi executada em 2026-12-10 (relatório no [BCCT-14](BCCT-14-RELATORIO-DA-FASE-1.md), §3), e a consolidação **K+**, pedida pelo Júlio depois de uma auditoria externa da K, no mesmo dia (relatório no [BCCT-14](BCCT-14-RELATORIO-DA-FASE-1.md), §4). L e R ainda não começaram. As demais etapas (M, N, O, P, Q, S) continuam sem aprovação, e as que tocam cálculo seguem a regra de ouro.
+**Autorização de 2026-12-09.** A Fase 1 do [BCCT-13](BCCT-13-RELATORIO-DA-SEGUNDA-REVISAO.md), §6.3, foi autorizada na ordem J, K, L, R, uma etapa por vez, com os resultados de cada uma apresentados antes da seguinte. A etapa **J** foi executada em 2026-12-09 (relatório no [BCCT-14](BCCT-14-RELATORIO-DA-FASE-1.md), §2; guia do registro em [`bcct/README.md`](../../bcct/README.md)). A etapa **K** foi executada em 2026-12-10 (relatório no [BCCT-14](BCCT-14-RELATORIO-DA-FASE-1.md), §3), e a consolidação **K+**, pedida pelo Júlio depois de uma auditoria externa da K, no mesmo dia (relatório no [BCCT-14](BCCT-14-RELATORIO-DA-FASE-1.md), §4), com a complementação final autorizada pelo Júlio antes da L e executada em 2026-12-13 (relatório no [BCCT-14](BCCT-14-RELATORIO-DA-FASE-1.md), §5). L e R ainda não começaram. As demais etapas (M, N, O, P, Q, S) continuam sem aprovação, e as que tocam cálculo seguem a regra de ouro.
 
 ---
 
@@ -952,3 +960,4 @@ As etapas A a I do [BCCT-05](BCCT-05-ARQUITETURA-DO-CONHECIMENTO.md), §9, conti
 | 2.1 | 2026-12-09 | Terceira mensagem do Júlio ([BCCT-00](BCCT-00-DIRETRIZ-CIENTIFICA-ESTRATEGICA.md), §7): decisões e ajustes pontuais, sem reformulação geral. **§7.7 regra 2** reescrita; texto anterior: “**Correlações não são esquecidas.** SA e SR usam a mesma leitura de pressão e a mesma tabela; tratá-las como independentes subestima ou superestima a incerteza da evidência combinada. O núcleo guarda de que leituras cada grandeza depende (§7.2.1).” **§7.7** linha Simulação (era “Sensibilidade local no aparelho; Monte Carlo e sensibilidade global **no build**”) e regra 5 nova. **§7.8**: “Proposta inicial: k = 2, revisável” passou a limite computacional do piloto; caminho para k > 2. **§4.6**: classe C com P-07; legado com pendências; acúmulo documental independente de A1. **§4.5 e §5.5**: notas de que os exemplos são trechos. **§5.2**: formato dos campos de estado. **§11.4**: estados das `OPO` alinhados ao BCCT-11, §15.3; texto anterior: “(registrada, analisada, priorizada, proposta ao Júlio, aprovada para desenvolvimento, arquivada)”. **§12.1**: decisão P-02. **§13**: P-05; linha Incerteza (era “Primeira ordem dentro do orçamento da rodada de diagnóstico; Monte Carlo só no build (§7.7)”) e linha Falhas simultâneas. **§16**: autorização da Fase 1 e etapa J executada; texto anterior: “Nenhuma etapa foi iniciada, inclusive R e S. Cada uma precisa de aprovação, e as que tocam cálculo seguem a regra de ouro. A ordem proposta para a próxima etapa está no BCCT-13, §6.” **§17**: coluna com as decisões do Júlio. **§5.1**, no desenho das pastas: `bcct/` deixou de ser “(proposto)”; taxonomia “TX-01.yaml … TX-50.yaml (nós e capítulos)” passou a TX-58, um arquivo por disciplina; governança “BCCT-00 a BCCT-12” passou a BCCT-14. Cabeçalho: situação e código alterado |
 | 2.2 | 2026-12-10 | Etapa K executada. Nota na §4.5 (o `CAU-0001` real é outra relação; o exemplo segue ilustrativo) e na §5.3 (entrada real `EQ-0001`, compilador e executores). §16: “K, L e R ainda não começaram” passou a “A etapa K foi executada em 2026-12-10 … L e R ainda não começaram”. Cabeçalho atualizado |
 | 2.3 | 2026-12-10 | Etapa K+ (consolidação e robustez; [BCCT-14](BCCT-14-RELATORIO-DA-FASE-1.md), §4). Notas novas, sem mudar o texto anterior: §4.6 (como o compilador aplica validação, execução e dependência de autorização), §5.3 (o `usado_por TER-002` do exemplo associa interpolação a modelo; identificadores, tipos de tolerância e classes de exceção dos casos), §5.4 (`testado_por` é rastreabilidade; evidência estruturada), §7.9 (escopo da validação, critérios de VC2 e VC3, divergência com o BCCT-10 §1.3). §16: “A etapa K foi executada em 2026-12-10 (relatório no BCCT-14, §3). L e R ainda não começaram.” passou a citar também a K+. Cabeçalho atualizado |
+| 2.4 | 2026-12-13 | Complementação final da K+ ([BCCT-14](BCCT-14-RELATORIO-DA-FASE-1.md), §5). §5.4: nota nova sobre o conteúdo da evidência e o marcador da declaração (o texto da K+ ficou como estava). §7.9: linha **Matemática** na tabela dos graus de independência; notas novas sobre classes de comparação, domínios e cobertura, procedência da evidência e identidade das grandezas. §16: “e a consolidação K+ … no mesmo dia (relatório no BCCT-14, §4). L e R ainda não começaram.” passou a citar também a complementação final (§5). Na nota da K+ da §7.9, o item “Escopo” terminava em “O estado compilado mostra a VC com esse escopo e com a faixa dos pontos executados.”; os itens “Abrangência” (“‘Abrangente’ ainda é recusado: as entradas não têm domínio estruturado contra o qual conferir a cobertura.”) e “Divergência para o Júlio” (“A regra 3 desta seção não aceita VC2 só por ‘outra formulação’, que o BCCT-10, §1.3, cita. A divergência ficou registrada para decisão do Júlio.”) foram substituídos pela nota da complementação. §16 e cabeçalho atualizados. Nenhuma regra da §7.9 mudou |

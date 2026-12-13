@@ -1,12 +1,12 @@
 # BCCT-14 · Relatório de execução da Fase 1
 
-**Base de Conhecimento Científico e Técnico (BCCT)** · versão 3 · 2026-12-10
+**Base de Conhecimento Científico e Técnico (BCCT)** · versão 4 · 2026-12-13
 
 | Campo | Valor |
 |---|---|
-| Situação | Etapas J, K e K+ executadas e apresentadas ao Júlio; etapas L e R não iniciadas |
+| Situação | Etapas J, K e K+ (com a complementação final) executadas e apresentadas ao Júlio; etapas L e R não iniciadas |
 | Origem | Terceira mensagem do Júlio ([BCCT-00](BCCT-00-DIRETRIZ-CIENTIFICA-ESTRATEGICA.md), §7): autorização da Fase 1 do [BCCT-13](BCCT-13-RELATORIO-DA-SEGUNDA-REVISAO.md), §6.3 |
-| Código alterado | Nenhum código do app. Etapa J: `bcct/`, `tools/bcct/`, `tests/bcct/`, `tests/fixtures/bcct/`; `yaml` nas devDependencies; script `npm run bcct`. Etapa K: entradas em `bcct/`, compilador e implementações de referência em `tools/bcct/`, testes em `tests/bcct/`. Etapa K+: compilador, implementações de referência e classes de erro em `tools/bcct/`; esquemas `cv` e `comum`, `CV-0001` a `CV-0004` e `MOD-0001` em `bcct/`; testes adversariais em `tests/bcct/` |
+| Código alterado | Nenhum código do app. Etapa J: `bcct/`, `tools/bcct/`, `tests/bcct/`, `tests/fixtures/bcct/`; `yaml` nas devDependencies; script `npm run bcct`. Etapa K: entradas em `bcct/`, compilador e implementações de referência em `tools/bcct/`, testes em `tests/bcct/`. Etapa K+: compilador, implementações de referência e classes de erro em `tools/bcct/`; esquemas `cv` e `comum`, `CV-0001` a `CV-0004` e `MOD-0001` em `bcct/`; testes adversariais em `tests/bcct/`. Complementação final da K+: compilador, procedência, grandezas e domínios em `tools/bcct/`; esquemas `comum`, `grz`, `cv`, `prp`, `eq` e `mod`; as oito GRZ, `PRP-0001` e `CV-0004` em `bcct/`; testes em `tests/bcct/` |
 
 ---
 
@@ -19,7 +19,7 @@ A Fase 1 tem quatro etapas, executadas uma por vez: **J** (esquemas e infraestru
 - as limitações;
 - os critérios de aceitação atendidos.
 
-A etapa seguinte só começa depois dessa apresentação ([BCCT-13](BCCT-13-RELATORIO-DA-SEGUNDA-REVISAO.md), §6.8). Este documento guarda essas apresentações, uma seção por etapa: seção 2 (etapa J), seção 3 (etapa K) e seção 4 (etapa K+, consolidação da K pedida pelo Júlio depois de uma auditoria externa; não é uma das quatro etapas da Fase 1).
+A etapa seguinte só começa depois dessa apresentação ([BCCT-13](BCCT-13-RELATORIO-DA-SEGUNDA-REVISAO.md), §6.8). Este documento guarda essas apresentações, uma seção por etapa: seção 2 (etapa J), seção 3 (etapa K) e seção 4 (etapa K+, consolidação da K pedida pelo Júlio depois de uma auditoria externa; não é uma das quatro etapas da Fase 1) e seção 5 (complementação final da K+, intervenção corretiva pontual pedida pelo Júlio antes da L).
 
 Este relatório foi escrito por IA (Claude Code), revisão R0, e não é fonte científica. A etapa J não registrou conhecimento: criou a estrutura que vai recebê-lo. A etapa K registrou as primeiras entradas reais, todas em R0 e A0. Um arquivo aceito pelo validador está **bem formado**, o que não quer dizer **conhecimento validado** (diretriz, item 9; [BCCT-10](BCCT-10-MATRIZ-DE-COBERTURA-CIENTIFICA.md), §1).
 
@@ -471,6 +471,8 @@ Conferir, não concordar:
 ---
 
 ## 4. Etapa K+ · Consolidação e robustez
+
+> Seção mantida como foi apresentada em 2026-12-10. A complementação final da K+ corrigiu parte do que está aqui; a lista do que foi superado está na seção 5.10.
 
 ### 4.1 O que a etapa pedia
 
@@ -989,19 +991,435 @@ Conferir, não concordar:
 
 ---
 
-## 5. Etapas L e R
+## 5. Complementação final da K+
 
-| Etapa | Situação em 2026-12-10 |
+Pedido do Júlio em 2026-12-13, antes da etapa L: uma “intervenção corretiva pontual para solucionar integralmente as limitações de infraestrutura remanescentes”. Compreende quatro correções (K-AUD-09, KP-01, KP-02 e KP-03) e a harmonização entre o BCCT-10 e o BCCT-12 sobre os níveis de validação. Não é uma das quatro etapas da Fase 1, e a etapa L não foi iniciada.
+
+KP-01, KP-02 e KP-03 são os nomes do pedido e não têm relação com as decisões KP-1 a KP-11 da seção 4.8. As decisões desta seção levam o prefixo KF.
+
+### 5.1 O pedido
+
+| Item | Pedido (resumo) |
 |---|---|
-| L · Taxonomia e Observatório | Não iniciada; espera a aprovação das etapas K e K+ pelo Júlio |
+| K-AUD-09 | Concluir a estrutura de domínios de validação, com estes aspectos: domínios uni e multidimensionais; intervalos contínuos e discretos; limites abertos e fechados; temperatura e pressão; fluido e composição; estados físicos e regiões de fase; condições operacionais; hipóteses; unidades e grandezas; restrições matemáticas; condições de contorno; regiões excluídas; incertezas experimentais; evidências independentes; cobertura demonstrada. Distinguir domínio declarado, investigado, verificado e validado. Pontos experimentais não validam sozinhos a região entre eles. Suportar validação pontual, regional e abrangente sem classificar acima da evidência |
+| KP-01 | Correspondência inequívoca entre função executada, módulo declarado, código-fonte, ID científico, versão, hash, caso de teste e evidência. Trocar só o caminho declarado do módulo não pode produzir X1 |
+| KP-02 | Compatibilidade entre grandezas por identidade semântica, e não só por igualdade dimensional: energia × torque; frequência × atividade; pressão × densidade volumétrica de energia; calor específico × entropia específica; temperatura absoluta × diferença de temperatura |
+| KP-03 | Distinguir pontos testados, conjuntos discretos, intervalos investigados, regiões com cobertura demonstrada, regiões sem evidência, interpolação e extrapolação. O mínimo e o máximo dos pontos testados não bastam para declarar validada uma região contínua |
+| Harmonização | Comparação matemática é verificação matemática. Comparação entre algoritmos é verificação computacional. Comparação entre formulações é verificação cruzada. Comparação com evidência experimental ou de campo é validação científica empírica. Concordância entre modelos não promove a VC sozinha |
+
+Condições do pedido:
+
+- confirmar ou refutar cada fragilidade antes de corrigir;
+- testes adversariais e nenhuma regressão;
+- nenhuma promoção: R0 e A0 ficam onde estão;
+- não iniciar a L;
+- não reformular a arquitetura, não repetir pesquisa e não alterar app, fórmulas ou taxonomia;
+- Adegas pausado e PR #92 intacto.
+
+### 5.2 Método: confirmar ou refutar antes de corrigir
+
+Antes de qualquer correção foram escritos 20 testes adversariais, a primeira versão de `tests/bcct/complementacao.test.ts`, e rodados contra o código da K+ (commit `be76973`). **19 falharam e 1 passou.** Uma sonda guardou o estado compilado de cada cenário. O teste inicial, o log e a sonda estão no pacote da etapa, em `resultados/antes/`.
+
+| Fragilidade | O que a K+ fazia (sonda) | Veredito |
+|---|---|---|
+| KP-01: trocar só o `modulo` do executor por `src/core/exemplo.ts`, arquivo do app com o marcador `PRP-0001`, mantendo a função de referência | `PRP-0001` ia para **X1**, com evidências atribuídas a `src/core/exemplo.ts:1`, arquivo que não rodou | Confirmada |
+| KP-01: no lugar da implementação, uma função constante que devolve 611,657 Pa sem calcular | Caso aprovado; a `PRP-0001` mantinha a VC1 com essa “evidência” | Confirmada |
+| KP-01: marcador de arquivo | O marcador `EQ-0001, MOD-0001` no topo de `clapeyron.ts` ligava ao `MOD-0001` os dois casos da forma diferencial do `CV-0002`, que não implementa o modelo | Confirmada |
+| KP-02: pressão esperada em J/m³; saída do executor em J/m³ | Aceitas, com o caso aprovado | Confirmada |
+| KP-02: escopo que declara densidade volumétrica de energia; entropia específica no lugar de calor específico e de constante específica do gás | Aceitos, por terem a mesma dimensão | Confirmada |
+| KP-02: J para torque, Hz para atividade, °C para diferença de temperatura | Aceitos: o registro não tinha como distinguir | Confirmada |
+| KP-03: dois pontos, 273,16 K e 300 K | Escopo **“regional” de 273,16 K a 300 K**: a envoltória mínimo–máximo virava região validada | Confirmada |
+| K-AUD-09: escopo “abrangente” | Sempre recusado, por falta de domínio estruturado: não era representável | Confirmada (limitação) |
+| Harmonização: caso de verificação com independência `experimento` | Aceito | Confirmada |
+| Harmonização: comparação matemática | `matematica` recusado pelo esquema: a classe não existia | Confirmada |
+| Harmonização: concordância entre formulações sustentando VC1 | Já recusada (`vc-sem-evidencia`), pela regra 3 do BCCT-12 §7.9 | **Refutada.** Era o teste que passou; ficou como teste de regressão |
+
+Depois das correções, o arquivo tem **44 testes, todos passando**. Os 24 testes novos são controles positivos, testes de unidade de `tools/bcct/dominios.ts` e variantes das fragilidades:
+
+| Grupo | Testes |
+|---|---|
+| KP-01 | 8 |
+| KP-02 | 11 |
+| KP-03 | 7 |
+| K-AUD-09 | 4 |
+| Domínios e cobertura (unidade) | 7 |
+| Harmonização | 7 |
+
+### 5.3 Resultado individual das correções
+
+#### KP-01 · Integridade da implementação verificada
+
+**Correção.** Cada executor de `tools/bcct/referencia/executores.ts` declara agora a função (`funcao`), o `modulo` e as portas tipadas (grandeza e unidade). Para cada executor, o compilador faz cinco passos:
+
+1. **Arquivo real.** Lê do motor JavaScript em que arquivo a função executada foi definida (inspetor do V8, `[[FunctionLocation]]`; `tools/bcct/procedencia.ts`).
+2. **Comparação com o declarado.** Confere esse arquivo com o `modulo` declarado:
+   - se diferem: `executor-modulo-divergente`;
+   - sem localização (função nativa ou ligada por `bind`): `executor-sem-procedencia`;
+   - definida fora do repositório: `executor-fora-do-repositorio`.
+3. **Declaração e marcador.** Acha a declaração da função pelo nome, nesse arquivo, e lê os marcadores `// BCCT:` só no bloco de comentário contíguo acima dela. Se não achar a declaração: `executor-sem-declaracao`. Os quatro diagnósticos são erros. O caso roda, mas não produz evidência.
+4. **Condição da evidência.** A evidência só nasce de executor íntegro cujo marcador, na declaração, cite o ID do alvo. Caso que declara `verifica` ou `valida` sem isso dá `evidencia-sem-implementacao`, também erro.
+5. **Conteúdo da evidência.** Cada evidência registra:
+   - entrada e versão;
+   - CV e versão;
+   - caso (CV/rótulo) e classe de comparação;
+   - função executada;
+   - módulo real e módulo declarado;
+   - declaração e marcador (arquivo:linha);
+   - SHA-256 do arquivo executado, que serve de versão da implementação.
+
+Em `clapeyron.ts` e `iapws-sr1-86.ts`, o marcador de arquivo virou marcador por função (KF-2).
+
+**Teste adversarial → resultado:**
+
+| Teste | Resultado |
+|---|---|
+| Módulo trocado para um arquivo do app com marcador | X0, `executor-modulo-divergente` |
+| Arquivo do app que só reexporta a função de referência | X0 e `executor-modulo-divergente`: o motor aponta o arquivo de referência |
+| Função constante no lugar da implementação | Sem evidência e sem VC |
+| Função ligada por `bind` | `executor-sem-procedencia` |
+| Marcador no topo do arquivo, separado da declaração | `evidencia-sem-implementacao` |
+
+**Controle positivo.** Numa cópia temporária do repositório, uma função do app declarada com o marcador e de fato executada dá X1. A falta de autorização continua erro.
+
+**No registro real:**
+
+- todos os casos têm executor íntegro;
+- evidências: **22**, contra 24 na K+. Saíram as duas do `MOD-0001` vindas da forma diferencial do `CV-0002`; as do `MOD-0001` vêm agora só de `pressaoIntegrada`;
+- nenhum estado mudou.
+
+**Limitação.** O hash cobre o arquivo em que a função foi definida, e não as dependências que ela importa (seção 5.7).
+
+#### KP-02 · Identidade semântica das grandezas
+
+**Correção.** A GRZ ganhou o campo `especie`, obrigatório em E2 e E3. As regras ficam em `tools/bcct/grandezas.ts`, todas explícitas e com fonte no BIPM-SI-2019, já registrado:
+
+| Regra | Conteúdo | Fonte |
+|---|---|---|
+| Identidade | Duas grandezas são compatíveis só quando são a mesma GRZ ou quando uma é caso da outra por `e_um` declarado. A direção importa: a específica demonstra a geral, nunca o contrário | — |
+| Unidade aceita | Comparada pela forma simbólica com `unidade_si` e `unidades_aceitas` da GRZ. J/m³ tem a dimensão do Pa e não é unidade de pressão | — |
+| Unidades reservadas | Hz só para frequência; Bq só para atividade; Gy só para dose absorvida e kerma; Sv só para equivalente de dose | Tabela 4, nota (d), p. 134; §2.3.4, p. 136 |
+| Unidade proibida | J nunca para torque | §2.3.4, p. 136 |
+| Escala afim | °C com deslocamento só em temperatura; nunca em diferença de temperatura | §2.3.4, p. 136; Tabela 4, nota (f), p. 134 |
+| Classe dimensional | Uma GRZ que reúne grandezas diferentes de mesma dimensão é marcada `classe-dimensional`. Serve à checagem dimensional e não dá identidade a porta de executor, eixo de domínio nem escopo | — |
+
+Essas regras valem em todos os pontos de comparação:
+
+- portas do executor (`executor-porta-invalida`, `grandeza-incompativel`, `unidade-nao-aceita`);
+- valores esperados e tolerâncias (`unidade-nao-aceita`);
+- eixos de domínio (`dominio-grandeza-sem-identidade`, `dominio-eixo-incompativel`);
+- escopo de validação (`escopo-grandeza-sem-identidade`, `escopo-grandeza-nao-comparada`).
+
+**Teste adversarial → resultado:**
+
+| Teste | Resultado |
+|---|---|
+| Pressão esperada em J/m³ | Recusada |
+| Saída do executor em J/m³ | Recusada |
+| Tolerância em J/m³ | Recusada |
+| Escopo que declara densidade volumétrica de energia | Recusado |
+| Entropia específica comparada como calor específico ou constante do gás | Recusada |
+| `e_um` na direção contrária | Recusado |
+| J em torque | Recusado |
+| Hz em atividade e Bq em frequência | Recusados |
+| °C em diferença de temperatura | Recusado |
+| Porta de executor com grandeza de classe dimensional | Recusada |
+
+**No registro real:**
+
+- as oito GRZ passaram à versão 2, com espécie;
+- `GRZ-0004` (energia molar por unidade de temperatura) é classe dimensional: reúne a constante molar dos gases, a entropia molar e a capacidade térmica molar. As notas foram reescritas, com o texto anterior no histórico;
+- o uso dela aparece como aviso `grandeza-classe-dimensional` em `CST-0001` e `EQ-0002`, em vez de ser escondido (KF-5).
+
+#### KP-03 · Cobertura efetiva da validação
+
+**Correção.** A cobertura demonstrada sai só dos pontos executados com evidência aprovada (`tools/bcct/dominios.ts`).
+
+Pontos testados não formam região. Uma região só conta com três condições:
+
+- o caso declara `cobertura.espacamento_maximo` num eixo, com valor, unidade e justificativa;
+- dois pontos vizinhos **do mesmo caso** ficam a uma distância que não passa desse espaçamento;
+- em mais de um eixo, todos os cantos da célula foram testados.
+
+O que fica fora:
+
+- extrapolação nunca conta;
+- ponto fora do domínio declarado vai para `foraDoDeclarado` (aviso `cobertura-fora-do-dominio-declarado`) e não cobre nada;
+- ponto fora do domínio que o próprio caso diz ter investigado é erro (`ponto-fora-do-dominio-investigado`);
+- entrada do caso que não é eixo do domínio dá erro (`dominio-entrada-sem-eixo`): projetar o ponto ignorando a variável cobriria valores dela que não foram testados.
+
+O escopo de validação compilado deixou de ter “faixa” (mínimo e máximo). Agora traz a abrangência calculada, as grandezas, os pontos e as regiões de interpolação declarada.
+
+| Categoria pedida | Como aparece |
+|---|---|
+| Pontos testados | `pontos`: coordenadas, caso e categorias de cada ponto aprovado |
+| Conjuntos discretos | Eixo com `valores`: coberto ponto a ponto pelos valores testados |
+| Intervalos investigados | `dominio_investigado` do caso |
+| Regiões com cobertura demonstrada | `regioes`: só a interpolação declarada, entre pontos vizinhos testados |
+| Regiões sem evidência | Tudo o que o domínio declarado tem fora de pontos e regiões. A abrangência fica abaixo de “abrangente” e o relatório mostra o que foi coberto |
+| Interpolação | Só com espaçamento máximo justificado |
+| Extrapolação | Nunca conta |
+
+**Teste adversarial → resultado:**
+
+| Teste | Resultado |
+|---|---|
+| Dois pontos distantes | Pontual, não regional |
+| Com espaçamento de 20 K | Só a região entre vizinhos |
+| Lacuna maior que o espaçamento | Fica sem cobertura |
+| Ponto fora do investigado | Erro |
+| Ponto de outro fluido (`agua-pesada`) | Fora do declarado; `vc-fora-do-dominio-declarado` se for o único |
+| Extrapolação | Não conta |
+| Entrada sem eixo | Erro |
+
+**No registro real:** a VC1 da `PRP-0001` continua **pontual**, só em T = 273,16 K (`CV-0004`).
+
+#### K-AUD-09 · Validação científica abrangente
+
+**Correção.** A entrada pode declarar `dominio`, que é o domínio de validade declarado. Valem para PRP, EQ e MOD, sempre com fonte. O caso CV declara `dominio_investigado`, exigido no CV de validação em E2 e E3. O estado compilado guarda os quatro domínios separados:
+
+| Domínio | O que é |
+|---|---|
+| Declarado | Onde a entrada diz valer |
+| Investigado | O que cada caso examinou |
+| Verificado | Cobertura dos casos de verificação aprovados com evidência |
+| Validado | Cobertura dos casos de validação empírica aprovados. A VC1 usa todos esses casos; a VC2, só os de dados independentes do ajuste |
+
+| Aspecto pedido | Representação | Conferido pelo compilador? |
+|---|---|---|
+| Uni e multidimensional | `variaveis`: um ou mais eixos (produto cartesiano) | Sim. Em mais de um eixo, a célula exige todos os cantos testados |
+| Contínuo e discreto | Eixo com `intervalos` (união) ou `valores` | Sim |
+| Limites abertos e fechados | `min_incluso`, `max_incluso` | Sim, por comparação exata |
+| Temperatura e pressão | Eixos com GRZ e unidade aceita | Sim |
+| Fluido e composição | `categorias.fluido`, `categorias.composicao` | Sim. Cada combinação de categorias precisa da própria cobertura |
+| Estados físicos e regiões de fase | `categorias.estado_fisico`, `categorias.regiao_de_fase` | Sim |
+| Condições operacionais | `categorias.condicao_operacional` | Sim |
+| Hipóteses científicas | `hipoteses` | Não: texto (KF-9) |
+| Unidades e grandezas | Eixo com GRZ de identidade e unidade aceita (KP-02) | Sim |
+| Restrições matemáticas | `restricoes` | Não: texto (KF-9) |
+| Condições de contorno | `condicoes_de_contorno` | Não: texto (KF-9) |
+| Regiões excluídas | `excluidas`, com motivo | Sim. Saem do que precisa ser coberto, e ponto nelas fica fora do domínio |
+| Incertezas experimentais | `incerteza` do eixo (valor, unidade, natureza, k) | Registrada. Não amplia nem reduz a cobertura (KF-12) |
+| Evidências independentes | O domínio validado da VC2 usa só casos `independente-do-ajuste` | Sim |
+| Cobertura demonstrada | `dominios.verificado`, `dominios.validado.vc1`, `dominios.validado.vc2` | Sim |
+
+A abrangência é calculada por contenção exata e segue a ordem nenhuma < pontual < regional < abrangente. “Abrangente” exige que a cobertura contenha todo o domínio declarado, descontadas as regiões excluídas.
+
+Quando o escopo declarado no caso difere da abrangência calculada:
+
+- declarado acima do calculado: erro `escopo-abrangencia-incoerente`;
+- declarado abaixo: aviso `escopo-abrangencia-subdeclarada`, e vale o declarado.
+
+Grade acima de `LIMITE_GRADE` (200 000 células): a cobertura não é calculada e o relatório diz “não conferida”. Nunca é concedida (KF-10).
+
+**Teste adversarial → resultado:**
+
+| Teste | Resultado |
+|---|---|
+| Domínio declarado e quatro domínios no estado | Separados |
+| “Abrangente” com cobertura completa (cenário sintético) | Representável e aceito |
+| “Abrangente” com lacuna, ou sem chegar ao limite superior | Recusado |
+| Capacidade de representar “abrangente” | Nada é promovido: tudo em R0 e A0, VC1 pontual |
+
+**No registro real:**
+
+- só a `PRP-0001` ganhou domínio declarado, com fonte: IAPWS-SR1-86-1992, eq. (10), p. 6. O conteúdo: T ∈ [273,16; 647,096] K, fechado; fluido água ordinária; região de saturação líquido–vapor;
+- o `CV-0004` ganhou domínio investigado: T = 273,16 K, mesmas categorias. A composição isotópica da amostra medida ficou “a confirmar” na nota;
+- nenhuma outra entrada ganhou domínio, porque declarar um domínio sem pesquisa seria inventar (KF-6).
+
+Resultado compilado da `PRP-0001`:
+
+| Domínio | Conteúdo |
+|---|---|
+| Verificado | Pontual: 273,16 K; 373,1243 K; 647,096 K (`CV-0003`) |
+| Validado VC1 | Pontual: 273,16 K (`CV-0004`) |
+| Validado VC2 | Nenhuma |
+
+#### Harmonização · Níveis de validação (BCCT-10 × BCCT-12)
+
+**Correção.** A classe de comparação de cada caso sai do grau de independência declarado:
+
+| Grau (`independencia`) | Classe de comparação | Sobe a VC? |
+|---|---|---|
+| `matematica` (novo) | Verificação matemática | Não |
+| `implementacao` | Verificação computacional | Não |
+| `modelo`, `dados` | Verificação cruzada | Não |
+| `experimento`, `campo` | Validação científica empírica | Sim, pelos critérios do BCCT-10 §1.3 |
+| `revisor` | Não é comparação | Não |
+
+O erro `classe-de-comparacao-incoerente` cobre três situações:
+
+- caso de verificação com grau experimento ou campo, porque comparar com medição é validação e precisa de escopo e domínio investigado;
+- caso de validação com outro grau;
+- caso com grau `revisor`, que não é comparação: a revisão humana fica em `revisoes` (K-AUD-07).
+
+A evidência e o relatório mostram a classe.
+
+**Documentos:**
+
+- BCCT-10, versão 2.3:
+  - a linha VC2 da §1.3 exige evidência experimental ou de campo que não participou do ajuste. A concordância com outra formulação passou a ser verificação cruzada;
+  - tabela nova das classes de comparação;
+  - o item “Divergência” virou “Harmonização”;
+  - texto anterior no histórico.
+- BCCT-12, versão 2.4: linha **Matemática** na tabela dos graus de independência da §7.9 e nota da complementação.
+- A regra 3 do BCCT-12 §7.9, que só deixa a VC subir com experimento ou campo, já estava certa e não mudou.
+
+**Teste adversarial → resultado:**
+
+| Teste | Resultado |
+|---|---|
+| Verificação com experimento | Recusada |
+| Validação com modelo | Recusada e não sobe a VC |
+| `matematica` | Aceita como verificação matemática |
+| `MOD-0001` declarado em VC1 só com verificação cruzada | `vc-sem-evidencia` |
+
+**No registro real:**
+
+- `CV-0001` e `CV-0003`: verificação computacional;
+- `CV-0002`: verificação cruzada;
+- `CV-0004`: validação empírica.
+
+Nada mudou de nível.
+
+### 5.4 Registros alterados
+
+Nenhuma entrada foi apagada nem promovida. Cada mudança de versão tem linha de histórico datada de 2026-12-13.
+
+| Registro | Versão | Mudança |
+|---|---|---|
+| `GRZ-0001`, `0002`, `0003`, `0005`, `0010`, `0011`, `0012` | 1 → 2 | `especie` (pressão, temperatura termodinâmica, massa molar, massa específica, entalpia específica, volume específico, constante específica do gás) |
+| `GRZ-0004` | 1 → 2 | `especie: classe-dimensional`; notas reescritas, com o texto anterior no histórico |
+| `PRP-0001` | 1 → 2 | `dominio` declarado, com fonte |
+| `CV-0004` | 2 → 3 | `dominio_investigado` |
+| Esquemas `comum`, `grz`, `cv`, `prp`, `eq`, `mod` | — | Independência `matematica`; `especie`; `dominio`, `dominio_investigado` e `cobertura` |
+
+Fontes, `OPO-0001`, CAU, RIN, CPT, CST, EQ e MOD não mudaram de conteúdo. A procedência das evidências mudou nos marcadores de `tools/bcct/referencia/`, sem mudar nenhum cálculo: as funções de referência são as mesmas.
+
+### 5.5 Verificação final, comparada com a K+
+
+| Verificação | Etapa K+ | Complementação final |
+|---|---|---|
+| `npm run bcct` | 7 arquivos, 180 testes | 8 arquivos, **225 testes**: 180 + 44 da complementação + 1 de esquema em `regras.test.ts` |
+| Testes da complementação | — | Antes das correções: 20 testes, 19 falhando. Depois: **44 de 44** |
+| `npm test` | 77 arquivos, 1018 testes | **78 arquivos, 1063 testes, todos passando** |
+| `tsc --noEmit` | Passa | Passa (EXIT 0) |
+| `npm run build` | Passa | Passa (EXIT 0). Os avisos de importação dinâmica do Capacitor e de bloco maior que 500 kB são do bundle do app, que não mudou. Nada da BCCT no `dist/` |
+| Compilador sobre `bcct/` | 40 entradas, 0 erros, 6 avisos, 1 informação; 182 arestas (14 explícitas, 68 implícitas, 82 inversas, 18 geradas) | 40 entradas, **0 erros, 8 avisos, 1 informação**; 187 arestas (14 explícitas, 68 implícitas, 82 inversas, 23 geradas) |
+| Casos CV | 14 casos; 24 evidências | 14 casos, todos com executor íntegro; 39 comparações aprovadas e 2 recusas por domínio; **22 evidências** |
+| Código do app | Inalterado | Inalterado: `git diff` vazio em `src/`, `netlify/`, `public/` e `android/` desde a K+ |
+
+Diferenças:
+
+- **Arestas:** +5 geradas, todas `implementado_em`. O marcador por função dá 9 dessas relações, onde o marcador de arquivo dava 4.
+- **Evidências:** −2, as do `MOD-0001` vindas da forma diferencial (KP-01).
+
+Testes da K+ ajustados, cada um com comentário:
+
+- `adversariais.test.ts`: o teste do módulo trocado esperava X1 e agora espera X0 e `executor-modulo-divergente`. O texto anterior foi citado no comentário. O teste “regional” sintético virou “dois pontos distantes não validam a região”;
+- `compilador.test.ts`: dois avisos novos na lista esperada;
+- `regras.test.ts`: espécie na amostra de GRZ e um teste novo de espécie obrigatória.
+
+### 5.6 Os avisos do compilador
+
+Os seis avisos da K+ continuam, pelas razões da seção 4.6. Nenhum foi suprimido. Entraram dois:
+
+| Aviso | Investigação | Classificação | Situação |
+|---|---|---|---|
+| `grandeza-classe-dimensional` `CST-0001` | A constante molar dos gases usa a `GRZ-0004`, que reúne grandezas de mesma dimensão (KP-02) | Legítimo: falta uma GRZ específica. Criá-la seria expansão do registro | Mantido |
+| `grandeza-classe-dimensional` `EQ-0002` | A variável R da equação do gás ideal usa a `GRZ-0004` | Legítimo, pelo mesmo motivo | Mantido |
+
+A informação `vc-parcial` da `PRP-0001` agora descreve a cobertura pelos pontos: “pontos T = 273.16 K; nenhuma região de interpolação”.
+
+### 5.7 Decisões técnicas
+
+| # | Decisão | Por quê |
+|---|---|---|
+| KF-1 | A procedência vem do motor JavaScript, não do registro | O `modulo` do registro é declaração; só o motor sabe onde a função foi definida. Um hash do módulo declarado continuaria aceitando a troca de caminho |
+| KF-2 | Marcador por declaração, não por arquivo | Um arquivo implementa várias entradas. O marcador de arquivo ligava a forma diferencial ao `MOD-0001` |
+| KF-3 | A versão da implementação é o SHA-256 do arquivo da função | É determinístico e simples. Cobrir o grafo de imports traria complexidade que o piloto não pede. A limitação está registrada |
+| KF-4 | Identidade por `especie`, `e_um` dirigido e unidades aceitas; regras de unidade em tabelas explícitas com fonte | São regras auditáveis, sem inferência |
+| KF-5 | `GRZ-0004` marcada como classe dimensional, com aviso, em vez de criar GRZ novas | Criar grandezas seria expansão do registro. O aviso deixa a pendência visível |
+| KF-6 | Domínio declarado opcional na entrada; domínio investigado exigido só no CV de validação em E2 e E3 | Não inventar domínio para entradas cujo domínio não foi pesquisado |
+| KF-7 | Região só por espaçamento máximo justificado, entre vizinhos do mesmo caso, com todos os cantos testados | Atende ao KP-03 sem inventar evidência. A justificativa é declaração conferida pelo revisor |
+| KF-8 | Abrangência calculada; declarar acima é erro, abaixo é aviso | Nunca classificar acima da evidência; declarar abaixo é conservador |
+| KF-9 | Hipóteses, restrições matemáticas e condições de contorno ficam em texto | Mecanizá-las exigiria avaliar expressões, o que a etapa K proíbe |
+| KF-10 | Grade acima de 200 000 células não é calculada e aparece como não conferida | Limita o custo no build sem conceder nada |
+| KF-11 | A classe de comparação deriva de `independencia`, sem campo novo | Duas declarações poderiam divergir |
+| KF-12 | A incerteza da coordenada é registrada e não muda a cobertura | Sem orçamento de incerteza (GUM), ampliar a cobertura pela incerteza seria inventar |
+
+### 5.8 Critérios de aceitação
+
+| Critério | Situação | Evidência |
+|---|---|---|
+| Cada fragilidade confirmada ou refutada antes da correção | **Atendido** | Seção 5.2; log e sonda em `resultados/antes/` |
+| Testes adversariais; verificações existentes rodadas; nenhuma regressão | **Atendido** | 1063 de 1063; os ajustes de teste da K+ estão comentados (seção 5.5) |
+| Trocar só o caminho do módulo não dá X1 | **Atendido** | `executor-modulo-divergente`; X0 |
+| Identidade semântica nos cinco pares pedidos | **Atendido** | Seção 5.3, KP-02 |
+| Mínimo e máximo não declaram região validada | **Atendido** | Escopo sem faixa; dois pontos ficam pontuais |
+| Quatro domínios distintos; validação pontual, regional e abrangente representáveis | **Atendido** | Seção 5.3, K-AUD-09 |
+| Nenhuma classificação acima da evidência | **Atendido** | `escopo-abrangencia-incoerente`; testes de abrangente com lacuna |
+| Harmonização BCCT-10 × BCCT-12 | **Atendido** | BCCT-10 2.3; BCCT-12 2.4 |
+| Representar abrangente não promove registros; R0 e A0 preservados | **Atendido** | Todos os estados iguais aos da K+; VC1 da `PRP-0001` pontual |
+| Nada operacional alterado; taxonomia e fórmulas intactas | **Atendido** | `git diff` vazio no app; nenhum nó TX mudou; as funções de referência calculam o mesmo |
+| Revisão humana | **Não atendido** | Tudo em R0, inclusive este relatório |
+
+### 5.9 Limitações
+
+1. **Revisão R0.** A complementação foi feita por IA, sem revisão humana.
+2. **Hash por arquivo.** O SHA-256 cobre o arquivo da função, não as dependências importadas. Uma mudança só numa dependência não muda o hash registrado; o caso, porém, roda de novo a cada compilação.
+3. **Inspetor do V8.** A procedência depende do inspetor do Node. Isso só acontece no build e nos testes, nunca no celular; sem inspetor, não há evidência (`executor-sem-procedencia`).
+4. **Declaração pelo nome.** A declaração é achada pelo nome da função no arquivo real. Duas declarações com o mesmo nome no mesmo arquivo dão erro (“declaração ambígua”); o compilador não escolhe uma.
+5. **Restrições, condições de contorno e hipóteses em texto** (KF-9).
+6. **Interpolação declarada.** O espaçamento máximo e a justificativa são declarações. O compilador confere a geometria; a física da interpolação fica com o revisor.
+7. **`LIMITE_GRADE`.** Domínios com muitas células ficam como não conferidos (KF-10).
+8. **Classe dimensional.** Faltam as GRZ específicas para constante molar, entropia molar e capacidade térmica molar.
+9. **Composição isotópica** da amostra do `CV-0004`: a confirmar.
+10. **Incerteza.** Não há orçamento combinado (seção 4.10, item 6, que continua valendo).
+
+### 5.10 O que da seção 4 foi superado
+
+A seção 4 fica como foi apresentada. A complementação mudou isto:
+
+| Onde | O que dizia | O que vale agora |
+|---|---|---|
+| §4.10, item 2, e §4.11, item 2 | Divergência sobre VC2 à espera de decisão | Resolvida pelo Júlio com as classes de comparação (seção 5.3, harmonização) |
+| §4.10, item 5 | “Abrangente” inviável sem domínio estruturado | Representável; nenhum registro tem essa classificação |
+| §4.10, item 7 | Campo `modulo` declarado; hash por arquivo | O módulo é conferido contra o motor; o hash continua por arquivo (seção 5.9, item 2) |
+| §4.11, item 3 | Domínio estruturado pendente | Implementado. Só a `PRP-0001` declara domínio |
+| §4.12, recomendação 1 | Decidir a divergência sobre VC2 antes da L | Atendida |
+| §4.5 e §4.9 | Escopo com “faixa” mínimo–máximo; controle positivo “validação regional sintética” | Escopo com pontos e regiões; o controle regional agora exige espaçamento justificado |
+
+### 5.11 Parecer sobre a etapa L
+
+Não há impedimento técnico. O Observatório pode mostrar o que a complementação acrescentou sem motor novo:
+
+- os quatro domínios por entrada;
+- a classe de comparação de cada evidência;
+- a procedência (função, módulo, declaração, hash).
+
+Antes da L, recomenda-se ao Júlio:
+
+1. decidir os candidatos das seções 3.11 e 4.11;
+2. fazer a revisão humana de ao menos uma entrada, para exercitar o caminho de R0 a R2.
+
+A etapa L **não foi iniciada** e espera a autorização do Júlio.
+
+---
+
+## 6. Etapas L e R
+
+| Etapa | Situação em 2026-12-13 |
+|---|---|
+| L · Taxonomia e Observatório | Não iniciada; espera a aprovação das etapas K e K+, com a complementação final, pelo Júlio |
 | R · Bancada de validação | Não iniciada |
 
 ---
 
-## 6. Histórico
+## 7. Histórico
 
 | Versão | Data | Alteração |
 |---|---|---|
 | 1 | 2026-12-09 | Primeira versão: relatório da etapa J |
 | 2 | 2026-12-10 | Seção 3 nova: relatório da etapa K (piloto científico). A antiga seção 3, “Etapas K, L e R” (tabela de situação das três etapas, todas não iniciadas), virou a seção 4, só com L e R; o histórico passou a ser a seção 5. Cabeçalho e seção 0 atualizados |
 | 3 | 2026-12-10 | Seção 4 nova: relatório da etapa K+ (consolidação e robustez, achados K-AUD-01 a K-AUD-10). A antiga seção 4, “Etapas L e R”, virou a seção 5; na linha da etapa L, “espera a aprovação da etapa K pelo Júlio” passou a “espera a aprovação das etapas K e K+ pelo Júlio”. O histórico passou a ser a seção 6. Seção 3 sem mudança de texto, com nota que remete à 4.7 (o que foi superado). Cabeçalho e seção 0 atualizados |
+| 4 | 2026-12-13 | Seção 5 nova: complementação final da K+ (K-AUD-09, KP-01, KP-02, KP-03 e harmonização dos níveis de validação entre o BCCT-10 e o BCCT-12; decisões KF-1 a KF-12). A antiga seção 5, “Etapas L e R”, virou a seção 6; na tabela, “Situação em 2026-12-10” passou a “Situação em 2026-12-13”, e na linha da etapa L, “espera a aprovação das etapas K e K+ pelo Júlio” passou a “espera a aprovação das etapas K e K+, com a complementação final, pelo Júlio”. O histórico passou a ser a seção 7. Seção 4 sem mudança de texto, com nota que remete à 5.10 (o que foi superado). Cabeçalho, linha “Código alterado” e seção 0 atualizados; situação anterior: “Etapas J, K e K+ executadas e apresentadas ao Júlio; etapas L e R não iniciadas” |

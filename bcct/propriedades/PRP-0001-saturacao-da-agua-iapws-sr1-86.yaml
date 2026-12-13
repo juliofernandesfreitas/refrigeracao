@@ -2,7 +2,7 @@
 id: PRP-0001
 tipo: propriedade
 titulo: Propriedades de saturação da água ordinária pela IAPWS SR1-86(1992)
-versao: 1
+versao: 2
 situacao: Analisada
 no_principal: TX-11.8
 nos_secundarios: [TX-07.6, TX-16.2]
@@ -15,6 +15,20 @@ estado:
 fluido: água ordinária (VSMOW)
 grandezas: [GRZ-0001, GRZ-0002, GRZ-0005, GRZ-0010]
 faixa: "273,16 K ≤ T ≤ 647,096 K (eq. (10), p. 6)"
+dominio:
+  variaveis:
+    - nome: T
+      grandeza: GRZ-0002
+      unidade: K
+      intervalos:
+        - {min: "273.16", min_incluso: true, max: "647.096", max_incluso: true}
+  categorias:
+    fluido: [agua-ordinaria]
+    regiao_de_fase: [saturacao-liquido-vapor]
+  fontes:
+    - ref: IAPWS-SR1-86-1992
+      local: "eq. (10), p. 6"
+  nota: "Domínio de validade declarado pela fonte (o mesmo do campo faixa), na forma estruturada da complementação da K+ (K-AUD-09). Declarar o domínio não demonstra cobertura: a validação (VC1) cobre só o ponto testado pelo CV-0004, e a região entre 273,16 K e 647,096 K continua sem caso de validação no registro."
 passo: "não tabelado: cálculo pontual pelas eqs. (1) a (9)"
 gerador:
   script: tools/bcct/referencia/iapws-sr1-86.ts
@@ -45,3 +59,7 @@ historico:
     data: "2026-12-10"
     por: Claude Code
     nota: "Criada no piloto da etapa K."
+  - versao: 2
+    data: "2026-12-13"
+    por: Claude Code
+    nota: "Complementação final da K+ (K-AUD-09): domínio de validade estruturado (T de 273,16 K a 647,096 K, limites fechados; água ordinária; saturação líquido–vapor), da eq. (10), p. 6, já citada no campo faixa. Valores, estado (E3, VC1, A0), revisão (R0) e fontes sem mudança."

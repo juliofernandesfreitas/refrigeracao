@@ -2,7 +2,7 @@
 id: CV-0004
 tipo: caso
 titulo: Pressão do ponto triplo pela eq. (1) do IAPWS SR1-86 contra a medição de Guildner, Johnson e Jones (1976)
-versao: 2
+versao: 3
 situacao: Analisada
 no_principal: TX-11.8
 nos_secundarios: [TX-11.1]
@@ -15,6 +15,16 @@ estado:
 proposito: validacao
 independencia: experimento
 conjunto: aberto
+dominio_investigado:
+  variaveis:
+    - nome: T
+      grandeza: GRZ-0002
+      unidade: K
+      valores: ["273.16"]
+  categorias:
+    fluido: [agua-ordinaria]
+    regiao_de_fase: [saturacao-liquido-vapor]
+  nota: "Um único ponto, o ponto triplo (extremo inferior da linha de saturação líquido–vapor). A composição isotópica da amostra medida está a confirmar (artigo original não aberto) e por isso não entra nas categorias."
 entrada:
   executor: iapws-sr1-86/pressao
   casos:
@@ -69,3 +79,7 @@ historico:
     data: "2026-12-10"
     por: Claude Code
     nota: "Etapa K+: escopo estruturado da validação (K-AUD-09; pontual, só a pressão, dados que participaram do ajuste, K-AUD-03) e tolerância pela incerteza da referência, com a natureza a confirmar (K-AUD-08). Valores, oráculo e fontes sem mudança."
+  - versao: 3
+    data: "2026-12-13"
+    por: Claude Code
+    nota: "Complementação final da K+ (K-AUD-09): domínio investigado estruturado (T = 273,16 K, um valor; água ordinária; saturação líquido–vapor). Valores, tolerância, oráculo, escopo (pontual) e fontes sem mudança."

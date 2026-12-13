@@ -39,10 +39,14 @@ describe('BCCT · compilador · registro real do piloto', () => {
     const avisos = r.diagnosticos.filter((d) => d.nivel === 'aviso').map((d) => `${d.codigo} ${d.id}`).sort();
     // Etapa K+: saiu “uso-sem-autorizacao MOD-0001” (o vínculo com TER-002 era incorreto, K-AUD-10); entraram a VC1
     // proposta e não confirmada por revisor R2 (K-AUD-03) e a incerteza de natureza desconhecida do CV-0004 (K-AUD-08).
+    // Complementação final da K+ (KP-02): entraram os dois usos da grandeza de classe dimensional GRZ-0004 (constante
+    // molar dos gases), que não dá identidade semântica; a checagem ali continua só dimensional, e o aviso fica visível.
     expect(avisos).toEqual([
       'cau-sem-evidencia-contra CAU-0003',
       'cau-sem-evidencia-contra CAU-0004',
       'cau-sem-evidencia-contra CAU-0005',
+      'grandeza-classe-dimensional CST-0001',
+      'grandeza-classe-dimensional EQ-0002',
       'incerteza-da-referencia-a-confirmar CV-0004',
       'rin-nao-discrimina RIN-0001',
       'vc-nao-confirmada PRP-0001',

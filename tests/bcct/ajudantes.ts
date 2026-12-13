@@ -1,5 +1,5 @@
 /**
- * BCCT · etapas K e K+ · ajudantes dos testes do compilador.
+ * BCCT · etapas K e K+ (e complementação final da K+) · ajudantes dos testes do compilador.
  *
  * Cada caso inválido roda numa cópia temporária do registro (bcct/) e das ferramentas (tools/bcct/), com uma única
  * mudança. O registro real nunca é alterado pelos testes.
@@ -32,14 +32,37 @@ export const ARQ = {
   ORACULO: 'tools/bcct/oraculos/clapeyron_iapws.py',
 } as const;
 
+/**
+ * Opções de compilação de uma cópia. As funções executadas são as do repositório real (importadas pelo registro de
+ * executores), por isso a procedência (KP-01) aceita as duas raízes: a cópia e o repositório.
+ */
+const opcoesDaCopia = (raiz: string): OpcoesCompilador => ({ raizRegistro: join(raiz, 'bcct'), raizRepositorio: raiz, catalogo: CATALOGO, pastasApp: ['src'], pastasTestes: ['tests'], raizesDoCodigo: [raiz, RAIZ] });
+const novaCopia = (): string => {
+  const raiz = mkdtempSync(join(tmpdir(), 'bcct-k-'));
+  cpSync(PASTA_REGISTRO, join(raiz, 'bcct'), { recursive: true });
+  cpSync(join(RAIZ, 'tools/bcct'), join(raiz, 'tools/bcct'), { recursive: true });
+  return raiz;
+};
+
 /** Copia o registro e as ferramentas para uma raiz temporária, aplica a mudança e compila. */
 export function compilarCopia(mudar: (raiz: string) => void, opcoes: Partial<OpcoesCompilador> = {}): ResultadoCompilacao {
-  const raiz = mkdtempSync(join(tmpdir(), 'bcct-k-'));
+  const raiz = novaCopia();
   try {
-    cpSync(PASTA_REGISTRO, join(raiz, 'bcct'), { recursive: true });
-    cpSync(join(RAIZ, 'tools/bcct'), join(raiz, 'tools/bcct'), { recursive: true });
     mudar(raiz);
-    return compilar({ raizRegistro: join(raiz, 'bcct'), raizRepositorio: raiz, catalogo: CATALOGO, pastasApp: ['src'], pastasTestes: ['tests'], ...opcoes });
+    return compilar({ ...opcoesDaCopia(raiz), ...opcoes });
+  } finally {
+    rmSync(raiz, { recursive: true, force: true });
+  }
+}
+/**
+ * Como compilarCopia, mas a mudança pode ser assíncrona e devolver opções (por exemplo, executores com uma função de um
+ * módulo escrito na cópia e importado dinamicamente: controle positivo da procedência, KP-01).
+ */
+export async function compilarCopiaAssincrona(mudar: (raiz: string) => Promise<Partial<OpcoesCompilador> | void>): Promise<ResultadoCompilacao> {
+  const raiz = novaCopia();
+  try {
+    const extra = (await mudar(raiz)) ?? {};
+    return compilar({ ...opcoesDaCopia(raiz), ...extra });
   } finally {
     rmSync(raiz, { recursive: true, force: true });
   }

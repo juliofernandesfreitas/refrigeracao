@@ -64,21 +64,21 @@ describe('K-AUD-01 · aprovação sem comparação efetiva', () => {
   });
 
   it('executor que devolve texto no lugar de número não passa (a coerção numérica do JavaScript não vale como resultado)', () => {
-    const ex = comExecutor('iapws-sr1-86/pressao', { executar: () => ({ p: '611.657' as unknown as number }) });
+    const ex = comExecutor('iapws-sr1-86/pressao', { funcao: () => ({ p: '611.657' }) });
     const r = compilarCopia(() => {}, { executores: ex });
     expect(caso(r, 'CV-0004', 'ponto-triplo')).toMatchObject({ situacao: 'falhou', classe: 'implementacao' });
     expect(com(r, 'executor-saida-invalida', 'CV-0004')).toHaveLength(1);
   });
 
   it('executor que omite uma saída declarada falha como erro de implementação', () => {
-    const r = compilarCopia(() => {}, { executores: comExecutor('iapws-sr1-86/pressao', { executar: () => ({}) }) });
+    const r = compilarCopia(() => {}, { executores: comExecutor('iapws-sr1-86/pressao', { funcao: () => ({}) }) });
     expect(caso(r, 'CV-0004', 'ponto-triplo')).toMatchObject({ situacao: 'falhou', classe: 'implementacao' });
     expect(com(r, 'executor-saida-invalida', 'CV-0004')).toHaveLength(1);
   });
 
   it('executor que devolve NaN ou Infinity falha como falha computacional', () => {
     for (const v of [Number.NaN, Number.POSITIVE_INFINITY]) {
-      const r = compilarCopia(() => {}, { executores: comExecutor('iapws-sr1-86/pressao', { executar: () => ({ p: v }) }) });
+      const r = compilarCopia(() => {}, { executores: comExecutor('iapws-sr1-86/pressao', { funcao: () => v }) });
       expect(caso(r, 'CV-0004', 'ponto-triplo')).toMatchObject({ situacao: 'falhou', classe: 'computacional' });
       expect(com(r, 'executor-saida-invalida', 'CV-0004')).toHaveLength(1);
     }
@@ -216,7 +216,7 @@ describe('K-AUD-03 · VC1, VC2 e VC3 pelos critérios do BCCT-10 §1.3', () => {
 describe('K-AUD-04 · exceção não é recusa correta', () => {
   it('erro de programação (TypeError) num caso que esperava recusa não passa (antes, passava como “recusado”)', () => {
     const ex = comExecutor('iapws-sr1-86/saturacao', {
-      executar: () => {
+      funcao: () => {
         throw new TypeError("Cannot read properties of undefined (reading 'p')");
       },
     });
@@ -225,7 +225,7 @@ describe('K-AUD-04 · exceção não é recusa correta', () => {
   });
 
   it('erro genérico, valor lançado que não é Error e RangeError comum também não são recusa de domínio', () => {
-    const lancar = (e: unknown) => comExecutor('iapws-sr1-86/saturacao', { executar: () => { throw e; } });
+    const lancar = (e: unknown) => comExecutor('iapws-sr1-86/saturacao', { funcao: () => { throw e; } });
     const esperado: [unknown, string][] = [
       [new Error('falha qualquer'), 'inesperada'],
       ['texto lançado', 'inesperada'],
@@ -238,7 +238,7 @@ describe('K-AUD-04 · exceção não é recusa correta', () => {
   });
 
   it('entrada inválida (não finita) é classificada à parte e não conta como recusa de domínio', () => {
-    const ex = comExecutor('iapws-sr1-86/saturacao', { executar: (e) => ({ ...saturacao(e.T < 273.16 ? Number.NaN : e.T) }) });
+    const ex = comExecutor('iapws-sr1-86/saturacao', { funcao: (T: number) => saturacao(T < 273.16 ? Number.NaN : T) });
     const r = compilarCopia(() => {}, { executores: ex });
     expect(caso(r, 'CV-0003', 'abaixo-do-ponto-triplo')).toMatchObject({ situacao: 'falhou', classe: 'entrada-invalida' });
     expect(caso(r, 'CV-0003', 'acima-do-ponto-critico')).toMatchObject({ situacao: 'passou', classe: 'dominio' });
@@ -281,12 +281,16 @@ describe('K-AUD-05 · evidência de verificação estruturada', () => {
     expect(com(r, 'implementado-sem-verificacao', 'EQ-0002')).toHaveLength(1);
   });
 
-  it('caso de verificação que executa o módulo do app com o marcador dá X1 (e a falta de autorização continua erro à parte)', () => {
+  // Complementação final da K+ (KP-01): este teste afirmava X1 quando só o caminho declarado do executor apontava para o
+  // arquivo do app, com a função de referência rodando (“caso de verificação que executa o módulo do app com o marcador
+  // dá X1”). Era a fragilidade: a evidência ficava atribuída a um código que não rodou. Agora a procedência vem do motor
+  // JavaScript; o controle positivo, com a função do app de fato executada, está em complementacao.test.ts.
+  it('trocar só o caminho declarado do executor para o módulo do app não dá X1 (antes da complementação, dava)', () => {
     const ex = comExecutor('iapws-sr1-86/saturacao', { modulo: 'src/core/exemplo.ts' });
     const r = compilarCopia((raiz) => escrever(raiz, 'src/core/exemplo.ts', '// BCCT: PRP-0001\nexport const x = 1;\n'), { executores: ex });
-    expect(r.estados.find((s) => s.id === 'PRP-0001')!.execucao).toBe('X1');
-    expect(com(r, 'implementado-sem-verificacao')).toEqual([]);
-    expect(codigosDeErro(r)).toEqual(['execucao-sem-autorizacao']);
+    expect(r.estados.find((s) => s.id === 'PRP-0001')!.execucao).toBe('X0');
+    expect(com(r, 'executor-modulo-divergente', 'CV-0003')).toHaveLength(1);
+    expect(com(r, 'implementado-sem-verificacao', 'PRP-0001')).toHaveLength(1);
   });
 
   it('caso que verifica uma entrada sem marcador no módulo executado é erro (antes, bastava outra entrada estar marcada)', () => {
@@ -367,6 +371,9 @@ describe('K-AUD-06 · autorização e dependências', () => {
 // ------------------------------------------------------------------------------------------------ K-AUD-07
 
 describe('K-AUD-07 · registro estruturado de revisão', () => {
+  // Versão atual da grandeza usada nos casos sintéticos (lida do registro real: a complementação da K+ levou-a de 1 a 2).
+  const V = Number(/^versao: (\d+)$/m.exec(readFileSync(join(RAIZ, ARQ.GRZ1), 'utf8'))![1]);
+
   it('R2 com um nome qualquer no histórico, sem registro de revisão, é erro (antes, aceito)', () => {
     const r = compilarCopia((raiz) => {
       trocar(raiz, ARQ.GRZ1, 'revisao: R0', 'revisao: R2');
@@ -378,7 +385,7 @@ describe('K-AUD-07 · registro estruturado de revisão', () => {
   it('registro de revisão R2 feito por IA é erro', () => {
     const r = compilarCopia((raiz) => {
       trocar(raiz, ARQ.GRZ1, 'revisao: R0', 'revisao: R2');
-      revisarSintetico(raiz, ARQ.GRZ1, { versao: 1, nome: 'Claude Code' });
+      revisarSintetico(raiz, ARQ.GRZ1, { versao: V, nome: 'Claude Code' });
     });
     expect(com(r, 'revisao-por-ia', 'GRZ-0001')).toHaveLength(1);
     expect(com(r, 'revisao-sem-registro', 'GRZ-0001')).toHaveLength(1);
@@ -387,17 +394,17 @@ describe('K-AUD-07 · registro estruturado de revisão', () => {
   it('registro de revisão de uma versão anterior não cobre a versão atual', () => {
     const r = compilarCopia((raiz) => {
       trocar(raiz, ARQ.GRZ1, 'revisao: R0', 'revisao: R2');
-      trocar(raiz, ARQ.GRZ1, /^versao: 1$/m, 'versao: 2');
-      trocar(raiz, ARQ.GRZ1, /(\nhistorico:\n(?:[ ]+.*\n)+)/, '$1  - versao: 2\n    data: "2026-12-10"\n    por: Claude Code\n    nota: "mudança sintética de teste"\n');
-      revisarSintetico(raiz, ARQ.GRZ1, { versao: 1 });
+      trocar(raiz, ARQ.GRZ1, new RegExp(`^versao: ${V}$`, 'm'), `versao: ${V + 1}`);
+      trocar(raiz, ARQ.GRZ1, /(\nhistorico:\n(?:[ ]+.*\n)+)/, `$1  - versao: ${V + 1}\n    data: "2026-12-13"\n    por: Claude Code\n    nota: "mudança sintética de teste"\n`);
+      revisarSintetico(raiz, ARQ.GRZ1, { versao: V });
     });
-    expect(com(r, 'revisao-sem-registro', 'GRZ-0001')[0]?.mensagem).toMatch(/versão anterior|v1/);
+    expect(com(r, 'revisao-sem-registro', 'GRZ-0001')[0]?.mensagem).toMatch(new RegExp(`versões anteriores \\(v${V}\\); a versão atual v${V + 1}`));
   });
 
   it('registro completo da versão atual, por pessoa identificada, é aceito', () => {
     const r = compilarCopia((raiz) => {
       trocar(raiz, ARQ.GRZ1, 'revisao: R0', 'revisao: R2');
-      revisarSintetico(raiz, ARQ.GRZ1, { versao: 1, extra: '    limitacoes: "nenhuma (sintético)"' });
+      revisarSintetico(raiz, ARQ.GRZ1, { versao: V, extra: '    limitacoes: "nenhuma (sintético)"' });
     });
     expect(errosDe(r)).toEqual([]);
   });
@@ -405,7 +412,7 @@ describe('K-AUD-07 · registro estruturado de revisão', () => {
   it('registro sem qualificação do revisor é recusado pelo esquema', () => {
     const r = compilarCopia((raiz) => {
       trocar(raiz, ARQ.GRZ1, 'revisao: R0', 'revisao: R2');
-      revisarSintetico(raiz, ARQ.GRZ1, { versao: 1 });
+      revisarSintetico(raiz, ARQ.GRZ1, { versao: V });
       trocar(raiz, ARQ.GRZ1, ', qualificacao: "qualificação sintética de teste"', '');
     });
     expect(errosDe(r).some((e) => /qualificacao/.test(e))).toBe(true);
@@ -415,7 +422,7 @@ describe('K-AUD-07 · registro estruturado de revisão', () => {
     const r = compilarCopia((raiz) => {
       trocar(raiz, ARQ.GRZ1, 'revisao: R0', 'revisao: R3');
       trocar(raiz, ARQ.GRZ1, 'por: Claude Code', 'por: Pessoa Sintética de Teste');
-      revisarSintetico(raiz, ARQ.GRZ1, { versao: 1, nivel: 'R3', extra: '    independente: true' });
+      revisarSintetico(raiz, ARQ.GRZ1, { versao: V, nivel: 'R3', extra: '    independente: true' });
     });
     expect(com(r, 'revisao-sem-registro', 'GRZ-0001')[0]?.mensagem).toMatch(/autor/);
   });
@@ -423,8 +430,8 @@ describe('K-AUD-07 · registro estruturado de revisão', () => {
   it('o último registro da versão atual decide: revisão rejeitada derruba o R2', () => {
     const r = compilarCopia((raiz) => {
       trocar(raiz, ARQ.GRZ1, 'revisao: R0', 'revisao: R2');
-      revisarSintetico(raiz, ARQ.GRZ1, { versao: 1 });
-      escrever(raiz, ARQ.GRZ1, `${ler(raiz, ARQ.GRZ1).trimEnd()}\n  - nivel: R2\n    revisor: {nome: "Outra Pessoa Sintética", qualificacao: "qualificação sintética"}\n    data: "2026-12-11"\n    escopo: "sintético"\n    versao_revisada: 1\n    evidencias: [{ref: IAPWS-SR1-86-1992, local: "sintético"}]\n    decisao: rejeitada\n`);
+      revisarSintetico(raiz, ARQ.GRZ1, { versao: V });
+      escrever(raiz, ARQ.GRZ1, `${ler(raiz, ARQ.GRZ1).trimEnd()}\n  - nivel: R2\n    revisor: {nome: "Outra Pessoa Sintética", qualificacao: "qualificação sintética"}\n    data: "2026-12-11"\n    escopo: "sintético"\n    versao_revisada: ${V}\n    evidencias: [{ref: IAPWS-SR1-86-1992, local: "sintético"}]\n    decisao: rejeitada\n`);
     });
     expect(com(r, 'revisao-sem-registro', 'GRZ-0001')).toHaveLength(1);
   });
@@ -519,7 +526,7 @@ describe('K-AUD-09 · escopo da validação', () => {
     expect(errosDe(r).some((e) => /escopo/.test(e))).toBe(true);
   });
 
-  it('“regional” com um único ponto e “abrangente” sem domínio estruturado são recusados', () => {
+  it('“regional” com um único ponto e “abrangente” sem cobertura de todo o domínio declarado são recusados', () => {
     const r = compilarCopia((raiz) => trocar(raiz, ARQ.CV4, 'abrangencia: pontual', 'abrangencia: regional'));
     expect(com(r, 'escopo-abrangencia-incoerente', 'CV-0004')).toHaveLength(1);
     const r2 = compilarCopia((raiz) => trocar(raiz, ARQ.CV4, 'abrangencia: pontual', 'abrangencia: abrangente'));
@@ -533,26 +540,35 @@ describe('K-AUD-09 · escopo da validação', () => {
 
   it('PRP-0001: o estado compilado mostra a validação pontual, só da pressão, no ponto triplo (não o domínio inteiro)', () => {
     const s = real.estados.find((x) => x.id === 'PRP-0001')!;
+    // Complementação (KP-03): o escopo traz os pontos testados e as regiões de interpolação declarada; o campo “faixas”
+    // (envoltória mínimo–máximo, aqui T de 273,16 K a 273,16 K) saiu.
     expect(s.escopoValidacao).toEqual({
       abrangencia: 'pontual',
       grandezas: ['GRZ-0001'],
       cvs: ['CV-0004'],
-      faixas: { T: { min: 273.16, max: 273.16, unidade: 'K' } },
+      pontos: [{ coordenadas: { T: 273.16 }, categorias: { fluido: 'agua-ordinaria', regiao_de_fase: 'saturacao-liquido-vapor' }, cv: 'CV-0004', caso: 'CV-0004/ponto-triplo' }],
+      regioes: [],
     });
     const parcial = com(real, 'vc-parcial', 'PRP-0001');
     expect(parcial).toMatchObject([{ nivel: 'info' }]);
     expect(parcial[0].mensagem).toContain('GRZ-0010');
   });
 
-  it('validação regional (sintética) com dois pontos: a faixa compilada é a dos pontos executados, sem extrapolar', () => {
+  // Complementação (KP-03): este teste afirmava que dois pontos (273,16 K e 300 K) davam escopo regional com a faixa de
+  // 273,16 K a 300 K (“validação regional (sintética) com dois pontos: a faixa compilada é a dos pontos executados, sem
+  // extrapolar”). Era a fragilidade: a envoltória dos pontos virava região validada. Agora os dois pontos são só pontos.
+  it('validação (sintética) com dois pontos distantes: dois pontos, nenhuma região, e “regional” é recusado (antes, aceito)', () => {
     const p300 = pressaoSaturacao(300).toPrecision(12);
     const r = compilarCopia((raiz) => {
       trocar(raiz, ARQ.CV4, 'abrangencia: pontual', 'abrangencia: regional');
+      trocar(raiz, ARQ.CV4, 'valores: ["273.16"]', 'valores: ["273.16", "300"]');
       trocar(raiz, ARQ.CV4, '      T: {valor: "273.16", unidade: K}\n', `      T: {valor: "273.16", unidade: K}\n    - rotulo: sintetico-300-k\n      T: {valor: "300", unidade: K}\n`);
       trocar(raiz, ARQ.CV4, '      p: {valor: "611.657", unidade: Pa}\n', `      p: {valor: "611.657", unidade: Pa}\n    - rotulo: sintetico-300-k\n      p: {valor: "${p300}", unidade: Pa}\n`);
     });
-    expect(errosDe(r)).toEqual([]);
-    expect(r.estados.find((x) => x.id === 'PRP-0001')!.escopoValidacao).toMatchObject({ abrangencia: 'regional', faixas: { T: { min: 273.16, max: 300, unidade: 'K' } } });
+    expect(codigosDeErro(r)).toEqual(['escopo-abrangencia-incoerente']);
+    const esc = r.estados.find((x) => x.id === 'PRP-0001')!.escopoValidacao!;
+    expect(esc).toMatchObject({ abrangencia: 'pontual', regioes: [] });
+    expect(esc.pontos.map((p) => p.coordenadas.T)).toEqual([273.16, 300]);
   });
 });
 

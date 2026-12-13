@@ -7,8 +7,10 @@
  * da eq. (1), escrita aqui; a fonte não a imprime (SAUL-WAGNER-1987 a dá como eq. 2.4, não conferida termo a termo).
  *
  * Unidades SI em toda a interface: T em K, p em Pa, ρ em kg/m³, h e α em J/kg, s e φ em J/(kg·K).
+ *
+ * Complementação da K+ (KP-01): o marcador BCCT fica no bloco de comentário das funções executadas pelos casos CV
+ * (pressaoSaturacao e saturacao), e não no arquivo inteiro.
  */
-// BCCT: PRP-0001
 import { ErroDeDominio, ErroDeEntrada } from './erros';
 
 export const TC = 647.096; // K
@@ -53,6 +55,7 @@ function f(t: number): { f: number; df: number } {
   return { f: s, df: d };
 }
 
+// BCCT: PRP-0001
 /** Pressão de saturação, eq. (1). */
 export function pressaoSaturacao(T: number): number {
   conferirDominio(T);
@@ -114,6 +117,7 @@ export interface Saturacao {
   s_v: number;
 }
 
+// BCCT: PRP-0001
 /** Todas as propriedades da Tabela 1 numa temperatura: eqs. (1) a (9). */
 export function saturacao(T: number): Saturacao {
   const p = pressaoSaturacao(T);

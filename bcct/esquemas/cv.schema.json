@@ -26,13 +26,42 @@
       }
     },
     "conjunto": { "description": "aberto ou reservado (quem escreve regras não consulta o reservado; etapa R).", "enum": ["aberto", "reservado"] },
+    "dominio_investigado": {
+      "description": "Complementação da K+ (K-AUD-09). O que o caso examinou: eixos (com o nome das entradas do executor) e categorias, um valor por chave. Todo ponto executado precisa caber aqui. Obrigatório em validação formalizada; na verificação, opcional (sem ele, as categorias vêm do domínio declarado da entrada quando têm valor único).",
+      "$ref": "comum.schema.json#/$defs/dominio"
+    },
+    "cobertura": {
+      "description": "Complementação da K+ (KP-03). Sem este campo, a cobertura demonstrada são só os pontos testados. Com espacamento_maximo num eixo, a região entre pontos testados vizinhos do mesmo caso conta como coberta quando a distância entre eles não passa do espaçamento e todos os cantos da célula foram testados (interpolação declarada e justificada). Extrapolação nunca conta.",
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["espacamento_maximo"],
+      "properties": {
+        "espacamento_maximo": {
+          "type": "object",
+          "minProperties": 1,
+          "propertyNames": { "pattern": "^[A-Za-z][A-Za-z0-9_]*$" },
+          "additionalProperties": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": ["valor", "unidade", "justificativa"],
+            "properties": {
+              "valor": { "$ref": "comum.schema.json#/$defs/literalDecimal" },
+              "unidade": { "$ref": "comum.schema.json#/$defs/texto" },
+              "justificativa": { "description": "Por que a grandeza não pode variar de forma relevante entre pontos a essa distância (suavidade, incerteza, fonte).", "$ref": "comum.schema.json#/$defs/textoReal" },
+              "fontes": { "type": "array", "items": { "$ref": "comum.schema.json#/$defs/refFonte" } }
+            }
+          }
+        },
+        "nota": { "$ref": "comum.schema.json#/$defs/texto" }
+      }
+    },
     "escopo": {
       "description": "Etapa K+ (K-AUD-03 e K-AUD-09). Onde a validação vale, declarado pelo autor e conferido pelo compilador contra os casos executados: a faixa de cada entrada não se escreve aqui, sai dos pontos executados. Só em caso de validação.",
       "type": "object",
       "additionalProperties": false,
       "required": ["abrangencia", "grandezas", "fluido", "composicao", "estado_fisico", "hipoteses", "condicoes_experimentais", "versao_do_modelo", "relacao_com_o_ajuste", "condicoes_de_uso_do_app"],
       "properties": {
-        "abrangencia": { "description": "pontual: um único estado; regional: uma faixa coberta pelos pontos executados; abrangente: todo o domínio estruturado da entrada validada.", "enum": ["pontual", "regional", "abrangente"] },
+        "abrangencia": { "description": "Abrangência declarada pelo autor; o compilador calcula a demonstrada (tools/bcct/dominios.ts) e recusa a declarada que passa dela. pontual: só pontos testados; regional: ao menos uma região coberta por interpolação declarada (cobertura.espacamento_maximo); abrangente: a cobertura contém todo o domínio declarado da entrada validada.", "enum": ["pontual", "regional", "abrangente"] },
         "grandezas": { "description": "Grandezas (GRZ) que o caso valida; cada uma precisa ser comparada pelo caso.", "type": "array", "minItems": 1, "uniqueItems": true, "items": { "$ref": "comum.schema.json#/$defs/idGRZ" } },
         "fluido": { "$ref": "comum.schema.json#/$defs/texto" },
         "composicao": { "$ref": "comum.schema.json#/$defs/texto" },
@@ -60,9 +89,9 @@
       "then": { "required": ["entrada", "saida_esperada", "tolerancia", "oraculo"] }
     },
     {
-      "$comment": "Etapa K+ (K-AUD-09): validação formalizada declara o escopo; verificação não tem escopo de validação.",
+      "$comment": "Etapa K+ (K-AUD-09): validação formalizada declara o escopo e (complementação) o domínio investigado; verificação não tem escopo de validação.",
       "if": { "required": ["proposito"], "properties": { "proposito": { "const": "validacao" } } },
-      "then": { "if": { "$ref": "comum.schema.json#/$defs/emE2ouE3" }, "then": { "required": ["escopo"] } },
+      "then": { "if": { "$ref": "comum.schema.json#/$defs/emE2ouE3" }, "then": { "required": ["escopo", "dominio_investigado"] } },
       "else": { "properties": { "escopo": false } }
     }
   ],

@@ -8,6 +8,7 @@
   "required": ["no_principal"],
   "properties": {
     "id": { "$ref": "comum.schema.json#/$defs/idEQ" },
+    "dominio": { "description": "Complementação da K+ (K-AUD-09): domínio de validade declarado, estruturado (a forma textual continua em validade/faixa). Declarado não é validado: a cobertura demonstrada sai dos casos CV.", "$ref": "comum.schema.json#/$defs/dominio" },
     "tipo": { "const": "equacao" },
     "formas": {
       "type": "array",

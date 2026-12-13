@@ -25,19 +25,45 @@
  * escopo da validação, VC1 × VC2 × VC3 pelos critérios do BCCT-10 §1.3, registros de revisão e dependências
  * computacionais transitivas na autorização.
  *
+ * Complementação final da K+ (BCCT-14 §5): a evidência liga a função que de fato rodou ao arquivo em que ela foi
+ * definida, lido do motor JavaScript, e ao marcador BCCT da declaração dessa função (KP-01, procedencia.ts); grandezas
+ * são comparadas pela identidade (GRZ, e_um, unidades aceitas e reservadas), não só pela dimensão (KP-02, grandezas.ts);
+ * domínio declarado, investigado, verificado e validado ficam separados, e a cobertura demonstrada sai só dos pontos
+ * testados e da interpolação declarada, nunca da envoltória mínimo–máximo (K-AUD-09 e KP-03, dominios.ts); cada caso
+ * tem uma classe de comparação (verificação matemática, computacional ou cruzada; validação empírica), e só a validação
+ * empírica sobe a VC (harmonização do BCCT-10 §1.3 com o BCCT-12 §7.9).
+ *
  * Nenhuma expressão é avaliada: as fórmulas textuais só servem para a checagem dimensional (dimensoes.ts), e os
  * casos chamam funções TypeScript declaradas no registro de executores. Nenhum caminho lido de YAML é importado.
  * Roda só no build e nos testes; nada daqui entra no bundle do app.
  */
 import { existsSync, readFileSync, readdirSync, statSync } from 'node:fs';
 import { createHash } from 'node:crypto';
-import { basename, dirname, extname, join, relative, sep } from 'node:path';
+import { basename, dirname, extname, isAbsolute, join, relative, resolve, sep } from 'node:path';
 import { PREFIXOS_RESERVADOS, criarValidador, lerYaml, tipoDoId, vocabularioDeRelacoes, type Relacao, type Tipo } from './validador';
 import { lerCatalogo, type EntradaCatalogo } from './catalogo';
-import { type Dimensao, dimensaoDeObjeto, iguais, lerUnidade, paraSIExato, textoDimensao, type Unidade } from './unidades';
+import { type Dimensao, dimensaoDeObjeto, formaSimbolica, iguais, lerUnidade, paraSIExato, textoDimensao, type Unidade } from './unidades';
 import { conferirExpressao } from './dimensoes';
-import { EXECUTORES, type Executor } from './referencia/executores';
+import { EXECUTORES, type Executor, type Porta } from './referencia/executores';
 import { ErroDeDominio, ErroDeEntrada } from './referencia/erros';
+import { CLASSE_DIMENSIONAL, ehDaGrandeza, problemasDaUnidade, unidadeAceita, type GrandezaSemantica } from './grandezas';
+import { declaracaoNaFonte, idsDoMarcador, localDaFuncao, RE_MARCADOR } from './procedencia';
+import {
+  abrangenciaDe,
+  noDominio,
+  rankAbrangencia,
+  regioesCobertas,
+  textoConjunto,
+  textoIntervalo,
+  vazio,
+  type Abrangencia,
+  type Cobertura,
+  type Dominio,
+  type EixoDominio,
+  type Intervalo,
+  type Ponto,
+  type Regiao,
+} from './dominios';
 
 // ---------------------------------------------------------------------------------------------- tipos públicos
 
@@ -86,6 +112,24 @@ export interface ComparacaoSaida {
  * comum; inesperada: qualquer outra exceção.
  */
 export type ClasseFalha = 'dominio' | 'entrada-invalida' | 'implementacao' | 'computacional' | 'configuracao' | 'inesperada';
+
+/**
+ * Classe de comparação de um caso (harmonização do BCCT-10 §1.3 com o BCCT-12 §7.9): comparação matemática é verificação
+ * matemática; entre algoritmos, verificação computacional; entre formulações ou bases de referência, verificação
+ * cruzada; com evidência experimental ou de campo, validação científica empírica. Só esta sobe a VC; concordância entre
+ * modelos, sozinha, nunca.
+ */
+export type ClasseDeComparacao = 'verificacao-matematica' | 'verificacao-computacional' | 'verificacao-cruzada' | 'validacao-empirica';
+export const CLASSE_DE_COMPARACAO: Readonly<Record<string, ClasseDeComparacao | null>> = {
+  matematica: 'verificacao-matematica',
+  implementacao: 'verificacao-computacional',
+  dados: 'verificacao-cruzada',
+  modelo: 'verificacao-cruzada',
+  experimento: 'validacao-empirica',
+  campo: 'validacao-empirica',
+  revisor: null,
+};
+
 export interface ResultadoCaso {
   /** Identificador do caso: CV/rótulo (K-AUD-02). */
   id: string;
@@ -94,25 +138,37 @@ export interface ResultadoCaso {
   executor: string;
   proposito: string;
   independencia: string;
+  /** Classe de comparação do caso; null quando o grau não é comparação (revisor). */
+  comparacao: ClasseDeComparacao | null;
   situacao: 'passou' | 'falhou' | 'nao-executado';
   classe?: ClasseFalha;
   motivo?: string;
   comparacoes: ComparacaoSaida[];
+  /** Nome da função executada (KP-01). */
+  funcao: string | null;
+  /** A função executada é a do módulo declarado, com declaração encontrada no código-fonte (KP-01). */
+  integro: boolean;
 }
 
-/** Faixa de uma entrada nos casos executados (SI). */
-export interface Faixa {
-  min: number;
-  max: number;
-  unidade: string;
-}
-/** Escopo da validação de uma entrada, compilado dos casos de validação que passam (K-AUD-09). */
+/**
+ * Escopo da validação de uma entrada, compilado dos casos de validação aprovados (K-AUD-09 e KP-03): a abrangência é a
+ * calculada; os pontos são os testados; as regiões, só as de interpolação declarada. Não há faixa mínimo–máximo.
+ */
 export interface EscopoValidacao {
-  abrangencia: 'pontual' | 'regional' | 'abrangente';
+  abrangencia: Abrangencia;
   grandezas: string[];
   cvs: string[];
-  /** Envoltória das entradas executadas: com abrangência pontual, os extremos são pontos isolados, não uma faixa. */
-  faixas: Record<string, Faixa>;
+  pontos: Ponto[];
+  regioes: Regiao[];
+}
+
+/** Os quatro domínios de uma entrada (K-AUD-09). Declarado não é investigado, verificado nem validado. */
+export interface Dominios {
+  declarado: Dominio | null;
+  investigado: { cv: string; dominio: Dominio }[];
+  verificado: Cobertura;
+  /** vc1: casos de validação empírica aprovados; vc2: só os de dados independentes do ajuste. */
+  validado: { vc1: Cobertura; vc2: Cobertura };
 }
 
 /** Evidência estruturada de verificação ou validação (K-AUD-05): uma por par (entrada, caso). */
@@ -123,15 +179,22 @@ export interface EvidenciaDeVerificacao {
   versaoCV: number;
   proposito: string;
   independencia: string;
+  comparacao: ClasseDeComparacao | null;
   relacao: 'verifica' | 'valida';
   /** CV/rótulo. */
   caso: string;
   executor: string;
-  /** Implementação executada e a sua versão: SHA-256 do arquivo do módulo. */
+  /** Função executada (nome) e o módulo em que ela foi definida, lido do motor JavaScript (KP-01). */
+  funcao: string;
   modulo: string;
+  /** O módulo escrito no registro de executores; igual a modulo, ou não haveria evidência. */
+  moduloDeclarado: string;
+  /** Declaração da função no código-fonte (arquivo:linha). */
+  declaracao: string;
+  /** Versão da implementação: SHA-256 do arquivo do módulo executado. */
   sha256: string;
-  /** Marcador BCCT da entrada no módulo (arquivo:linha); null se o módulo não declara a entrada. */
-  marcador: string | null;
+  /** Marcador BCCT com esta entrada no bloco de comentário da declaração (arquivo:linha). */
+  marcador: string;
   ambito: 'app' | 'referencia';
   oraculo: { origem: string; versao: string };
   comparacoes: ComparacaoSaida[];
@@ -155,6 +218,8 @@ export interface EstadoCompilado {
   uso: 'U0' | 'U1';
   /** Onde a VC vale, pelos casos de validação que passam; ausente sem caso de validação aprovado. */
   escopoValidacao?: EscopoValidacao;
+  /** Domínios declarado, investigado, verificado e validado; ausente quando a entrada não tem nenhum. */
+  dominios?: Dominios;
 }
 
 export interface HipoteseConcorrente {
@@ -218,6 +283,12 @@ export interface OpcoesCompilador {
   pastasReferencia?: string[];
   /** Testes (testado_por). Padrão: tests, netlify. */
   pastasTestes?: string[];
+  /**
+   * Raízes em que a função executada pode estar (KP-01); o caminho do módulo é relativo à primeira que contém o
+   * arquivo. Padrão: [raizRepositorio]. Os testes que compilam uma cópia do registro executam o código do repositório
+   * real e passam as duas raízes.
+   */
+  raizesDoCodigo?: string[];
 }
 
 // ---------------------------------------------------------------------------------------------- utilidades
@@ -247,7 +318,6 @@ export function formaNormal(id: string): string {
 const ORDEM_E = ['E0', 'E1', 'E2', 'E3'];
 const ORDEM_VC = ['VC0', 'VC1', 'VC2', 'VC3'];
 const ORDEM_R = ['R0', 'R1', 'R2', 'R3'];
-const ORDEM_ABRANGENCIA = ['pontual', 'regional', 'abrangente'] as const;
 /**
  * Rótulo de caso: parte do identificador CV/rótulo. Letras sem acento, algarismos e hífens, sem barra nem espaço.
  * Maiúscula é aceita (T1, T2), mas dois rótulos que só diferem nela contam como repetidos.
@@ -437,22 +507,30 @@ export function compilar(op: OpcoesCompilador): ResultadoCompilacao {
     diag('info', 'cientifica', 'ciclo-causal', undefined, `realimentação causal registrada: ${[...ciclo, ciclo[0]].join(' → ')}; ciclo causal é fenômeno físico possível, não erro de registro`);
   }
 
-  // 5. Dimensões.
+  // 5. Dimensões e identidade semântica das grandezas (KP-02).
   const dimGrz = new Map<string, Dimensao>();
+  /** GRZ com identidade semântica: espécie e unidades aceitas na forma simbólica. */
+  const semantica = new Map<string, GrandezaSemantica & { titulo: string; dim: Dimensao; unidadeSi: string }>();
   for (const e of registro.filter((x) => x.tipo === 'grz')) {
     if (!ehObj(e.d.dimensao)) continue;
     const dim = dimensaoDeObjeto(e.d.dimensao as Record<string, number>);
     dimGrz.set(e.id, dim);
+    const especie = texto(e.d.especie);
+    const aceitas = new Map<string, string>();
     const si = unidadeOuDiag(texto(e.d.unidade_si), e, '/unidade_si');
     if (si) {
       if (!iguais(si.dim, dim)) diag('erro', 'matematica', 'unidade-incompativel', e, `/unidade_si: ${e.d.unidade_si} tem dimensão ${textoDimensao(si.dim)}, a grandeza declara ${textoDimensao(dim)}`);
       if (Math.abs(si.fator - 1) > 1e-12 || si.deslocamento !== 0) diag('erro', 'matematica', 'unidade-si-incoerente', e, `/unidade_si: ${e.d.unidade_si} não é a unidade SI coerente (fator ${si.fator})`);
+      aceitas.set(formaSimbolica(si), texto(e.d.unidade_si));
+      if (especie) for (const p of problemasDaUnidade(especie, `/unidade_si: ${texto(e.d.unidade_si)}`, si)) diag('erro', 'matematica', p.codigo, e, p.mensagem);
     }
     for (const [i, u] of lista(e.d.unidades_aceitas).entries()) {
       if (!ehObj(u)) continue;
       const c = `/unidades_aceitas/${i}`;
       const lida = unidadeOuDiag(texto(u.unidade), e, c);
       if (!lida) continue;
+      aceitas.set(formaSimbolica(lida), texto(u.unidade));
+      if (especie) for (const p of problemasDaUnidade(especie, `${c}: ${texto(u.unidade)}`, lida)) diag('erro', 'matematica', p.codigo, e, p.mensagem);
       if (!iguais(lida.dim, dim)) diag('erro', 'matematica', 'unidade-incompativel', e, `${c}: ${u.unidade} tem dimensão ${textoDimensao(lida.dim)}, a grandeza declara ${textoDimensao(dim)}`);
       const fator = typeof u.fator === 'number' ? u.fator : null;
       if (fator !== null && Math.abs(fator - lida.fator) > 1e-12 * Math.max(1, Math.abs(lida.fator))) {
@@ -461,7 +539,34 @@ export function compilar(op: OpcoesCompilador): ResultadoCompilacao {
       const desl = typeof u.deslocamento === 'number' ? u.deslocamento : 0;
       if (Math.abs(desl - lida.deslocamento) > 1e-12) diag('erro', 'matematica', 'fator-incoerente', e, `${c}: o deslocamento declarado ${desl} difere do da unidade ${u.unidade} (${lida.deslocamento})`);
     }
+    semantica.set(e.id, { id: e.id, especie, aceitas, titulo: texto(e.d.titulo), dim, unidadeSi: texto(e.d.unidade_si) });
   }
+  // Relações e_um entre grandezas (identidade por herança declarada, KP-02).
+  const eUmGrz = new Map<string, string[]>();
+  for (const a of arestas) if (a.tipo === 'e_um' && a.origem === 'explicita' && semantica.has(a.de) && semantica.has(a.para)) eUmGrz.set(a.de, [...(eUmGrz.get(a.de) ?? []), a.para]);
+  /** Problema de identidade de uma grandeza usada como porta, eixo ou escopo; null se ela tem identidade semântica. */
+  const semIdentidade = (g: string): string | null => {
+    const x = semantica.get(g);
+    if (!x) return porId.has(g) ? `${g} não é grandeza com dimensão declarada` : `${g} não existe no registro`;
+    if (!x.especie) return `${g} não declara a espécie: sem identidade semântica`;
+    if (x.especie === CLASSE_DIMENSIONAL) return `${g} é classe dimensional (${x.titulo}): reúne grandezas diferentes de mesma dimensão e não dá identidade semântica`;
+    return null;
+  };
+  /** A unidade serve a um valor da grandeza (ou da porta sem grandeza)? Mensagem do problema, ou null. */
+  const unidadeNaoAceita = (grandeza: string | null, unidadePorta: string, u: Unidade, textoU: string): string | null => {
+    if (grandeza === null) {
+      let up: Unidade;
+      try {
+        up = lerUnidade(unidadePorta);
+      } catch {
+        return `a unidade da porta (${unidadePorta}) não é legível`;
+      }
+      return formaSimbolica(u) === formaSimbolica(up) ? null : `porta sem grandeza registrada: só aceita a própria unidade (${unidadePorta}), não ${textoU}`;
+    }
+    const g = semantica.get(grandeza);
+    if (!g) return `${grandeza} não é grandeza com dimensão declarada`;
+    return unidadeAceita(g, u) ? null : `${textoU} não é unidade declarada de ${grandeza} (${g.titulo}); aceitas: ${[...g.aceitas.values()].join(', ')} (BIPM-SI-2019, §2.3.4, p. 136: a unidade sozinha não identifica a grandeza)`;
+  };
   function unidadeOuDiag(t: string, e: Entrada, caminho: string): Unidade | null {
     try {
       return lerUnidade(t);
@@ -472,11 +577,26 @@ export function compilar(op: OpcoesCompilador): ResultadoCompilacao {
   }
   const NAO_DIMENSIONAL = ' (consistência dimensional não prova validade física)';
 
+  /** Unidade de variável ou constante: dimensão (erro grandeza-incompativel), depois identidade (KP-02). */
+  const conferirUnidadeDaGrandeza = (e: Entrada, caminho: string, g: string, u: Unidade, textoU: string) => {
+    const x = semantica.get(g);
+    if (!x) return;
+    if (!iguais(u.dim, x.dim)) {
+      diag('erro', 'matematica', 'grandeza-incompativel', e, `${caminho}: a unidade ${textoU} (${textoDimensao(u.dim)}) não é da grandeza ${g} (${textoDimensao(x.dim)})`);
+      return;
+    }
+    if (x.especie === CLASSE_DIMENSIONAL) {
+      diag('aviso', 'matematica', 'grandeza-classe-dimensional', e, `${caminho}: ${g} é classe dimensional (${x.titulo}); a checagem é só dimensional até existir a grandeza específica (KP-02)`);
+      return;
+    }
+    const nao = unidadeNaoAceita(g, x.unidadeSi, u, textoU);
+    if (nao) diag('erro', 'matematica', 'unidade-nao-aceita', e, `${caminho}: ${nao}`);
+  };
+
   for (const e of registro.filter((x) => x.tipo === 'cst')) {
     const g = texto(e.d.grandeza);
-    const dim = dimGrz.get(g);
     const u = texto(e.d.unidade) ? unidadeOuDiag(texto(e.d.unidade), e, '/unidade') : null;
-    if (u && dim && !iguais(u.dim, dim)) diag('erro', 'matematica', 'grandeza-incompativel', e, `/unidade: ${e.d.unidade} (${textoDimensao(u.dim)}) não é unidade da grandeza ${g} (${textoDimensao(dim)})`);
+    if (u) conferirUnidadeDaGrandeza(e, '/unidade', g, u, texto(e.d.unidade));
   }
 
   for (const e of registro.filter((x) => x.tipo === 'eq')) {
@@ -493,7 +613,7 @@ export function compilar(op: OpcoesCompilador): ResultadoCompilacao {
         dims.set(nome, dg);
         if (texto(v.unidade)) {
           const u = unidadeOuDiag(texto(v.unidade), e, `/variaveis/${nome}/unidade`);
-          if (u && !iguais(u.dim, dg)) diag('erro', 'matematica', 'grandeza-incompativel', e, `/variaveis/${nome}: a unidade ${v.unidade} (${textoDimensao(u.dim)}) não é da grandeza ${g} (${textoDimensao(dg)})`);
+          if (u) conferirUnidadeDaGrandeza(e, `/variaveis/${nome}`, g, u, texto(v.unidade));
         }
       }
     }
@@ -544,38 +664,148 @@ export function compilar(op: OpcoesCompilador): ResultadoCompilacao {
   }
 
   // 6. Execução dos casos CV.
+  // Procedência e configuração de cada executor (KP-01, KP-02), conferidas uma vez por compilação.
+  const raizesDoCodigo = (op.raizesDoCodigo ?? [repo]).map((r) => resolve(r));
+  const relativoAoCodigo = (abs: string): string | null => {
+    for (const r of raizesDoCodigo) {
+      const rel = relative(r, abs);
+      if (rel && !rel.startsWith('..') && !isAbsolute(rel)) return barra(rel);
+    }
+    return null;
+  };
+  const pastasApp = op.pastasApp ?? ['src', 'netlify'];
+  const ambitoDe = (mod: string): 'app' | 'referencia' => (pastasApp.some((p) => mod === p || mod.startsWith(`${p}/`)) ? 'app' : 'referencia');
+  const procedencias = new Map<string, ProcedenciaExecutor>();
+  const procedenciaDe = (nome: string): ProcedenciaExecutor => {
+    const salvo = procedencias.get(nome);
+    if (salvo) return salvo;
+    const ex = executores[nome];
+    const pe: ProcedenciaExecutor = { configuracao: [], integridade: [], funcao: null, modulo: null, declaracao: null, marcadores: [], sha256: '' };
+    procedencias.set(nome, pe);
+    const cfg = (codigo: string, mensagem: string) => pe.configuracao.push({ codigo, mensagem });
+    const integ = (codigo: string, mensagem: string) => pe.integridade.push({ codigo, mensagem });
+    // Portas: grandeza com identidade semântica (ou null) e unidade aceita por ela.
+    for (const [lado, portas] of [['entradas', ex.entradas], ['saidas', ex.saidas]] as const) {
+      if (!ehObj(portas)) {
+        cfg('executor-porta-invalida', `${lado}: o executor declara as portas como {nome: {grandeza, unidade}}`);
+        continue;
+      }
+      for (const [n, p] of Object.entries(portas as Record<string, unknown>)) {
+        if (!ehObj(p) || typeof p.unidade !== 'string' || !(p.grandeza === null || typeof p.grandeza === 'string')) {
+          cfg('executor-porta-invalida', `${lado}.${n}: a porta declara {grandeza: GRZ ou null, unidade}`);
+          continue;
+        }
+        let u: Unidade;
+        try {
+          u = lerUnidade(p.unidade);
+        } catch (err) {
+          cfg('executor-porta-invalida', `${lado}.${n}: ${(err as Error).message}`);
+          continue;
+        }
+        if (p.grandeza === null) continue;
+        const sem = semIdentidade(p.grandeza);
+        if (sem) {
+          cfg('executor-porta-invalida', `${lado}.${n}: ${sem}`);
+          continue;
+        }
+        const g = semantica.get(p.grandeza)!;
+        if (!iguais(u.dim, g.dim)) cfg('grandeza-incompativel', `${lado}.${n}: ${p.unidade} (${textoDimensao(u.dim)}) não é da grandeza ${p.grandeza} (${textoDimensao(g.dim)})`);
+        else {
+          const nao = unidadeNaoAceita(p.grandeza, p.unidade, u, p.unidade);
+          if (nao) cfg('unidade-nao-aceita', `${lado}.${n}: ${nao}`);
+        }
+      }
+    }
+    // Argumentos posicionais: cada um é uma entrada (ou o inverso dela), e toda entrada é usada.
+    const usados = new Set<string>();
+    if (!Array.isArray(ex.argumentos)) cfg('executor-argumentos-invalidos', 'argumentos: lista com os nomes das entradas, na ordem da função');
+    else {
+      ex.argumentos.forEach((a: unknown, i: number) => {
+        const n = typeof a === 'string' ? a : ehObj(a) && Object.keys(a).length === 1 && typeof a.inverso === 'string' ? a.inverso : null;
+        if (n === null || !ehObj(ex.entradas) || !tem(ex.entradas, n)) cfg('executor-argumentos-invalidos', `argumentos[${i}]: ${JSON.stringify(a)} não é entrada do executor`);
+        else usados.add(n);
+      });
+      const sobra = ehObj(ex.entradas) ? Object.keys(ex.entradas).filter((n) => !usados.has(n)) : [];
+      if (sobra.length) cfg('executor-argumentos-invalidos', `entrada declarada e não passada à função: ${sobra.join(', ')} (o resultado não dependeria dela)`);
+    }
+    // Procedência: o arquivo em que a função foi definida, lido do motor JavaScript, e a declaração com o marcador.
+    if (typeof ex.funcao !== 'function') {
+      cfg('executor-sem-funcao', 'o executor não tem a função de implementação (funcao)');
+      return pe;
+    }
+    pe.funcao = ex.funcao.name || null;
+    const abs = localDaFuncao(ex.funcao);
+    if (!abs) {
+      integ('executor-sem-procedencia', `não foi possível localizar o arquivo em que a função “${ex.funcao.name}” foi definida (função nativa, ligada por bind ou inspetor indisponível): sem procedência não há evidência`);
+      return pe;
+    }
+    const rel = relativoAoCodigo(abs);
+    if (rel === null) {
+      integ('executor-fora-do-repositorio', `a função “${ex.funcao.name}” foi definida em ${abs}, fora do repositório`);
+      return pe;
+    }
+    pe.modulo = rel;
+    pe.sha256 = sha256(abs);
+    if (rel !== ex.modulo) {
+      integ('executor-modulo-divergente', `o registro declara o módulo ${ex.modulo}, mas a função executada (“${ex.funcao.name}”) foi definida em ${rel}: a evidência ficaria atribuída a um código que não rodou`);
+      return pe;
+    }
+    const dcl = declaracaoNaFonte(readFileSync(abs, 'utf8'), ex.funcao.name);
+    if ('erro' in dcl) {
+      integ('executor-sem-declaracao', `${rel}: ${dcl.erro}`);
+      return pe;
+    }
+    pe.declaracao = dcl.linha;
+    pe.marcadores = dcl.marcadores.map((m) => ({ linha: m.linha, ids: idsDoMarcador(m.texto) }));
+    return pe;
+  };
+
   const casos: ResultadoCaso[] = [];
   const cvs = registro.filter((e) => e.tipo === 'cv');
   const execucoes = new Map<string, ExecucaoCV>();
   for (const cv of cvs) {
-    const x = executarCV(cv, executores, repo, marcadores, diag);
+    const x = executarCV(cv, executores, { repo, procedenciaDe, unidadeNaoAceita, diag });
     execucoes.set(cv.id, x);
     casos.push(...x.resultados);
   }
-  /** Um caso CV só conta se teve casos e todos passaram (cada um com comparação executada ou recusa por domínio). */
+  /**
+   * Um caso CV só conta se teve casos, todos passaram (cada um com comparação executada ou recusa por domínio) e todos
+   * executaram a função do módulo declarado (KP-01).
+   */
   const passouCV = (id: string) => {
     const rs = casos.filter((c) => c.cv === id);
-    return rs.length > 0 && rs.every((c) => c.situacao === 'passou' && (c.comparacoes.length > 0 ? c.comparacoes.every((x) => x.passou) : c.classe === 'dominio'));
+    return rs.length > 0 && rs.every((c) => c.integro && c.situacao === 'passou' && (c.comparacoes.length > 0 ? c.comparacoes.every((x) => x.passou) : c.classe === 'dominio'));
   };
 
-  // Evidências estruturadas (K-AUD-05): entrada × caso, com o módulo executado, o hash, o marcador e o oráculo.
-  const pastasApp = op.pastasApp ?? ['src', 'netlify'];
-  const ambitoDe = (mod: string): 'app' | 'referencia' => marcadores.find((m) => m.arquivo === mod)?.ambito ?? (pastasApp.some((p) => mod === p || mod.startsWith(`${p}/`)) ? 'app' : 'referencia');
-  const hashes = new Map<string, string>();
-  const hashDe = (mod: string) => {
-    if (!hashes.has(mod)) hashes.set(mod, existsSync(join(repo, mod)) ? sha256(join(repo, mod)) : '');
-    return hashes.get(mod)!;
-  };
+  // Classe de comparação (harmonização BCCT-10 §1.3 × BCCT-12 §7.9).
+  for (const cv of cvs) {
+    const ind = texto(cv.d.independencia);
+    if (!tem(CLASSE_DE_COMPARACAO, ind)) continue; // o esquema já recusou
+    const cl = CLASSE_DE_COMPARACAO[ind];
+    const prop = texto(cv.d.proposito);
+    if (cl === null) diag('erro', 'cientifica', 'classe-de-comparacao-incoerente', cv, 'independência “revisor” não é comparação de caso CV: a revisão humana fica em /revisoes (K-AUD-07) e não sobe a VC');
+    else if (prop === 'verificacao' && cl === 'validacao-empirica') diag('erro', 'cientifica', 'classe-de-comparacao-incoerente', cv, `comparação com evidência ${ind === 'campo' ? 'de campo' : 'experimental'} é validação científica empírica: declare propósito “validacao”, a relação “valida”, o escopo e o domínio investigado`);
+    else if (prop === 'validacao' && cl !== 'validacao-empirica') diag('erro', 'cientifica', 'classe-de-comparacao-incoerente', cv, `${cl}: só a comparação com evidência experimental ou de campo é validação científica; concordância entre algoritmos ou formulações não sobe a VC`);
+  }
+
+  // Evidências estruturadas (K-AUD-05, KP-01): uma por (entrada, caso) em que a função executada, íntegra, tem na
+  // declaração o marcador BCCT da entrada.
   const evidencias: EvidenciaDeVerificacao[] = [];
   for (const cv of cvs) {
     const oraculo = ehObj(cv.d.oraculo) ? { origem: texto(cv.d.oraculo.origem), versao: texto(cv.d.oraculo.versao) } : { origem: '', versao: '' };
     for (const r of lista(cv.d.relacoes).filter(ehObj).filter((x) => x.tipo === 'verifica' || x.tipo === 'valida')) {
       const alvo = porId.get(texto(r.alvo));
       if (!alvo) continue;
+      const funcoes = new Set<string>();
+      let ligados = 0;
       for (const c of casos.filter((x) => x.cv === cv.id)) {
-        const ex = tem(executores, c.executor) ? executores[c.executor] : undefined;
-        if (!ex) continue;
-        const m = marcadores.find((mk) => mk.arquivo === ex.modulo && mk.ids.includes(alvo.id));
+        if (!tem(executores, c.executor) || !c.integro) continue;
+        const pe = procedenciaDe(c.executor);
+        if (!pe.modulo || pe.declaracao === null || !pe.funcao) continue;
+        funcoes.add(`${pe.funcao} (${pe.modulo}:${pe.declaracao})`);
+        const mk = pe.marcadores.find((m) => m.ids.includes(alvo.id));
+        if (!mk) continue;
+        ligados++;
         evidencias.push({
           entrada: alvo.id,
           versaoEntrada: typeof alvo.d.versao === 'number' ? alvo.d.versao : 0,
@@ -583,19 +813,240 @@ export function compilar(op: OpcoesCompilador): ResultadoCompilacao {
           versaoCV: typeof cv.d.versao === 'number' ? cv.d.versao : 0,
           proposito: texto(cv.d.proposito),
           independencia: texto(cv.d.independencia),
+          comparacao: c.comparacao,
           relacao: r.tipo as 'verifica' | 'valida',
           caso: c.id,
           executor: c.executor,
-          modulo: ex.modulo,
-          sha256: hashDe(ex.modulo),
-          marcador: m ? `${m.arquivo}:${m.linha}` : null,
-          ambito: ambitoDe(ex.modulo),
+          funcao: pe.funcao,
+          modulo: pe.modulo,
+          moduloDeclarado: executores[c.executor].modulo,
+          declaracao: `${pe.modulo}:${pe.declaracao}`,
+          sha256: pe.sha256,
+          marcador: `${pe.modulo}:${mk.linha}`,
+          ambito: ambitoDe(pe.modulo),
           oraculo,
           comparacoes: c.comparacoes,
           ...(c.classe ? { classe: c.classe } : {}),
           situacao: c.situacao,
         });
       }
+      if (funcoes.size && !ligados) {
+        diag('erro', 'computacional', 'evidencia-sem-implementacao', cv, `declara “${texto(r.tipo)} ${alvo.id}”, mas nenhuma função executada (${[...funcoes].join(', ')}) tem o marcador BCCT de ${alvo.id} no bloco de comentário da declaração: o caso não mostra nada sobre essa entrada`);
+      }
+    }
+  }
+
+  // Domínios declarados (entradas) e investigados (casos CV) (K-AUD-09).
+  const lerLimite = (v: unknown, u: Unidade): number | null => {
+    const b = (typeof v === 'number' ? String(v) : texto(v)).trim();
+    return RE_LITERAL.test(b) ? paraSIExato(b, u) : null;
+  };
+  const lerIntervalo = (it: unknown, u: Unidade): Intervalo | string => {
+    if (!ehObj(it)) return 'intervalo sem a forma {min, max, min_incluso, max_incluso}';
+    const min = it.min === undefined ? -Infinity : lerLimite(it.min, u);
+    const max = it.max === undefined ? Infinity : lerLimite(it.max, u);
+    if (min === null || max === null) return 'limite que não é literal decimal';
+    const iv: Intervalo = { min, max, minIncluso: it.min !== undefined && it.min_incluso === true, maxIncluso: it.max !== undefined && it.max_incluso === true };
+    return vazio(iv) ? `intervalo vazio ${textoIntervalo(iv)}` : iv;
+  };
+  const lerDominio = (e: Entrada, obj: unknown, caminho: string): Dominio | null => {
+    if (!ehObj(obj)) return null;
+    let ok = true;
+    const erro = (codigo: string, m: string) => {
+      diag('erro', 'cientifica', codigo, e, `${caminho}${m}`);
+      ok = false;
+    };
+    const eixos: EixoDominio[] = [];
+    const unidades = new Map<string, Unidade>();
+    for (const [i, v] of lista(obj.variaveis).entries()) {
+      if (!ehObj(v)) continue;
+      const c = `/variaveis/${i}`;
+      const nome = texto(v.nome);
+      const g = texto(v.grandeza);
+      const ut = texto(v.unidade);
+      if (unidades.has(nome) || eixos.some((x) => x.nome === nome)) {
+        erro('dominio-invalido', `${c}: o eixo ${nome} aparece mais de uma vez`);
+        continue;
+      }
+      const sem = semIdentidade(g);
+      if (sem) {
+        erro('dominio-grandeza-sem-identidade', `${c}: ${sem}`);
+        continue;
+      }
+      let u: Unidade;
+      try {
+        u = lerUnidade(ut);
+      } catch (err) {
+        erro('unidade-invalida', `${c}/unidade: ${(err as Error).message}`);
+        continue;
+      }
+      const gx = semantica.get(g)!;
+      if (!iguais(u.dim, gx.dim)) {
+        erro('grandeza-incompativel', `${c}: ${ut} (${textoDimensao(u.dim)}) não é da grandeza ${g} (${textoDimensao(gx.dim)})`);
+        continue;
+      }
+      const nao = unidadeNaoAceita(g, gx.unidadeSi, u, ut);
+      if (nao) {
+        erro('unidade-nao-aceita', `${c}: ${nao}`);
+        continue;
+      }
+      unidades.set(nome, u);
+      const conjunto: Intervalo[] = [];
+      for (const x of lista(v.valores)) {
+        const n = lerLimite(x, u);
+        if (n === null) erro('dominio-invalido', `${c}/valores: ${JSON.stringify(x)} não é literal decimal`);
+        else conjunto.push({ min: n, max: n, minIncluso: true, maxIncluso: true });
+      }
+      lista(v.intervalos).forEach((it, k) => {
+        const iv = lerIntervalo(it, u);
+        if (typeof iv === 'string') erro('dominio-invalido', `${c}/intervalos/${k}: ${iv}`);
+        else conjunto.push(iv);
+      });
+      let incerteza: EixoDominio['incerteza'];
+      if (ehObj(v.incerteza)) {
+        const ui = (() => {
+          try {
+            return lerUnidade(texto(v.incerteza.unidade));
+          } catch {
+            return null;
+          }
+        })();
+        const b = (typeof v.incerteza.valor === 'number' ? String(v.incerteza.valor) : texto(v.incerteza.valor)).trim();
+        if (!ui || !iguais(ui.dim, gx.dim) || !RE_LITERAL.test(b)) erro('dominio-invalido', `${c}/incerteza: valor e unidade da grandeza ${g}`);
+        else incerteza = { valor: Number(b) * ui.fator, natureza: texto(v.incerteza.natureza) };
+      }
+      eixos.push({ nome, grandeza: g, unidade: gx.unidadeSi, conjunto, discreto: Array.isArray(v.valores), ...(incerteza ? { incerteza } : {}) });
+    }
+    const excluidas: Dominio['excluidas'] = [];
+    lista(obj.excluidas).forEach((r, i) => {
+      if (!ehObj(r) || !ehObj(r.variaveis)) return;
+      const ivs: Record<string, Intervalo[]> = {};
+      for (const [n, lst] of Object.entries(r.variaveis)) {
+        const u = unidades.get(n);
+        if (!u) {
+          erro('dominio-invalido', `/excluidas/${i}: ${n} não é eixo do domínio`);
+          continue;
+        }
+        ivs[n] = [];
+        lista(lst).forEach((it, k) => {
+          const iv = lerIntervalo(it, u);
+          if (typeof iv === 'string') erro('dominio-invalido', `/excluidas/${i}/${n}/${k}: ${iv}`);
+          else ivs[n].push(iv);
+        });
+      }
+      excluidas.push({ eixos: ivs, motivo: texto(r.motivo) });
+    });
+    const categorias: Record<string, string[]> = ehObj(obj.categorias) ? Object.fromEntries(Object.entries(obj.categorias).map(([k, vs]) => [k, lista(vs).map(texto)])) : {};
+    if (!ok) return null;
+    return { eixos, categorias, excluidas, restricoes: lista(obj.restricoes).map(texto), condicoesDeContorno: lista(obj.condicoes_de_contorno).map(texto), hipoteses: lista(obj.hipoteses).map(texto) };
+  };
+  const declarados = new Map<string, Dominio>();
+  for (const e of registro.filter((x) => x.tipo !== 'cv' && x.d.dominio !== undefined)) {
+    const d = lerDominio(e, e.d.dominio, '/dominio');
+    if (d) declarados.set(e.id, d);
+  }
+  const investigados = new Map<string, Dominio>();
+  for (const cv of cvs.filter((x) => x.d.dominio_investigado !== undefined)) {
+    const d = lerDominio(cv, cv.d.dominio_investigado, '/dominio_investigado');
+    if (!d) continue;
+    const varias = Object.entries(d.categorias).filter(([, vs]) => vs.length !== 1);
+    if (varias.length) diag('erro', 'cientifica', 'dominio-categoria-ambigua', cv, `/dominio_investigado/categorias: o caso informa um valor por categoria (os pontos executados não dizem a qual pertencem): ${varias.map(([k, vs]) => `${k} = {${vs.join(', ')}}`).join('; ')}`);
+    else investigados.set(cv.id, d);
+  }
+  // Espaçamento máximo declarado para a cobertura por interpolação (KP-03), em SI, pela porta da entrada de mesmo nome.
+  const espacamentos = new Map<string, Record<string, number>>();
+  for (const cv of cvs.filter((x) => ehObj(x.d.cobertura) && ehObj((x.d.cobertura as Obj).espacamento_maximo))) {
+    const portas = execucoes.get(cv.id)!.portasEntrada;
+    const esp: Record<string, number> = {};
+    for (const [eixo, v] of Object.entries((cv.d.cobertura as Obj).espacamento_maximo as Obj)) {
+      const c = `/cobertura/espacamento_maximo/${eixo}`;
+      const porta = portas[eixo];
+      if (!porta || !ehObj(v)) {
+        diag('erro', 'cientifica', 'cobertura-espacamento-invalido', cv, `${c}: ${eixo} não é entrada dos executores do caso (${Object.keys(portas).join(', ') || 'nenhuma'})`);
+        continue;
+      }
+      let u: Unidade;
+      try {
+        u = lerUnidade(texto(v.unidade));
+      } catch (err) {
+        diag('erro', 'cientifica', 'cobertura-espacamento-invalido', cv, `${c}: ${(err as Error).message}`);
+        continue;
+      }
+      const nao = unidadeNaoAceita(porta.grandeza, porta.unidade, u, texto(v.unidade));
+      const b = (typeof v.valor === 'number' ? String(v.valor) : texto(v.valor)).trim();
+      const x = RE_LITERAL.test(b) ? Number(b) * u.fator : NaN; // diferença: só o fator, sem deslocamento
+      if (nao) diag('erro', 'cientifica', 'cobertura-espacamento-invalido', cv, `${c}: ${nao}`);
+      else if (!(x > 0) || !Number.isFinite(x)) diag('erro', 'cientifica', 'cobertura-espacamento-invalido', cv, `${c}: o espaçamento é número finito e positivo`);
+      else esp[eixo] = x;
+    }
+    espacamentos.set(cv.id, esp);
+  }
+
+  /** Pontos e regiões que um caso CV demonstra para uma entrada (KP-03), nos eixos do domínio declarado ou investigado. */
+  const contribuicao = (cv: Entrada, alvo: Entrada, modo: 'evidencia' | 'executados'): Contribuicao => {
+    const declarado = declarados.get(alvo.id) ?? null;
+    const invest = investigados.get(cv.id) ?? null;
+    const eixos = declarado?.eixos ?? invest?.eixos;
+    const vazia: Contribuicao = { cv: cv.id, eixos: [], pontos: [], fora: [], regioes: [] };
+    if (!eixos) return vazia;
+    const ct: Contribuicao = { ...vazia, eixos };
+    const x = execucoes.get(cv.id)!;
+    const considerados =
+      modo === 'evidencia'
+        ? new Set(evidencias.filter((ev) => ev.cv === cv.id && ev.entrada === alvo.id && ev.situacao === 'passou' && ev.comparacoes.length > 0).map((ev) => ev.caso))
+        : new Set(x.pontos.map((p) => p.caso));
+    const cats: Record<string, string> = {};
+    for (const [k, vs] of Object.entries(invest?.categorias ?? {})) cats[k] = vs[0];
+    for (const [k, vs] of Object.entries(declarado?.categorias ?? {})) if (!(k in cats) && vs.length === 1) cats[k] = vs[0];
+    const faltam = Object.keys(declarado?.categorias ?? {}).filter((k) => !(k in cats));
+    if (faltam.length) return { ...ct, problema: { codigo: 'dominio-categoria-ambigua', mensagem: `o domínio declarado de ${alvo.id} admite mais de um valor em ${faltam.join(', ')}, e o caso não diz qual investigou (dominio_investigado.categorias): os pontos não podem ser atribuídos` } };
+    for (const p of x.pontos.filter((q) => considerados.has(q.caso))) {
+      // Toda entrada do caso é eixo do domínio: projetar o ponto ignorando uma variável cobriria valores dela não testados.
+      const solta = Object.keys(p.coordenadas).find((n) => !eixos.some((ei) => ei.nome === n));
+      if (solta) return { ...ct, pontos: [], problema: { codigo: 'dominio-entrada-sem-eixo', mensagem: `a entrada ${solta} do caso ${p.caso} não é eixo do domínio ${declarado ? `declarado de ${alvo.id}` : `investigado de ${cv.id}`} (${eixos.map((e) => e.nome).join(', ') || 'nenhum eixo'}): a cobertura ignoraria essa variável` } };
+      const coord: Record<string, number> = {};
+      for (const ei of eixos) {
+        const gp = p.grandezas[ei.nome];
+        if (!(ei.nome in p.coordenadas)) return { ...ct, pontos: [], problema: { codigo: 'dominio-eixo-sem-entrada', mensagem: `o eixo ${ei.nome} (${ei.grandeza}) do domínio de ${alvo.id} não é entrada do caso ${p.caso}` } };
+        if (gp === null || gp === undefined || !ehDaGrandeza(gp, ei.grandeza, eUmGrz)) return { ...ct, pontos: [], problema: { codigo: 'dominio-eixo-incompativel', mensagem: `a entrada ${ei.nome} do caso ${p.caso} é ${gp ?? 'sem grandeza registrada'}, e o eixo do domínio é ${ei.grandeza} (identidade, não só dimensão)` } };
+        coord[ei.nome] = p.coordenadas[ei.nome];
+      }
+      const pt: Ponto = { coordenadas: coord, categorias: cats, cv: cv.id, caso: p.caso };
+      if (declarado && !noDominio(declarado, coord, cats).dentro) ct.fora.push(pt);
+      else ct.pontos.push(pt);
+    }
+    const rc = regioesCobertas(
+      ct.pontos.map((p) => p.coordenadas),
+      eixos.map((e) => e.nome),
+      espacamentos.get(cv.id) ?? {},
+    );
+    ct.regioes = rc.regioes.map((iv) => ({ intervalos: iv, categorias: cats, cv: cv.id }));
+    if (rc.naoCalculada) ct.naoCalculada = rc.naoCalculada;
+    return ct;
+  };
+
+  // Pontos executados × domínio investigado do próprio caso (K-AUD-09): todo ponto cabe no que o caso diz ter examinado.
+  for (const cv of cvs.filter((x) => investigados.has(x.id))) {
+    const inv = investigados.get(cv.id)!;
+    const cats = Object.fromEntries(Object.entries(inv.categorias).map(([k, vs]) => [k, vs[0]]));
+    for (const p of execucoes.get(cv.id)!.pontos) {
+      const solta = Object.keys(p.coordenadas).find((n) => !inv.eixos.some((ei) => ei.nome === n));
+      if (solta) {
+        diag('erro', 'cientifica', 'dominio-entrada-sem-eixo', cv, `/dominio_investigado: a entrada ${solta} do caso ${p.caso} não é eixo do domínio investigado`);
+        break;
+      }
+      const falta = inv.eixos.find((ei) => !(ei.nome in p.coordenadas));
+      if (falta) {
+        diag('erro', 'cientifica', 'dominio-eixo-sem-entrada', cv, `/dominio_investigado: o eixo ${falta.nome} não é entrada do caso ${p.caso}`);
+        break;
+      }
+      const ruim = inv.eixos.find((ei) => p.grandezas[ei.nome] === null || !ehDaGrandeza(p.grandezas[ei.nome] ?? '', ei.grandeza, eUmGrz));
+      if (ruim) {
+        diag('erro', 'cientifica', 'dominio-eixo-incompativel', cv, `/dominio_investigado: a entrada ${ruim.nome} do caso ${p.caso} é ${p.grandezas[ruim.nome] ?? 'sem grandeza registrada'}, e o eixo é ${ruim.grandeza}`);
+        break;
+      }
+      const dentro = noDominio(inv, p.coordenadas, cats);
+      if (!dentro.dentro) diag('erro', 'cientifica', 'ponto-fora-do-dominio-investigado', cv, `o caso ${p.caso} executa um ponto fora do domínio que o caso declara ter investigado: ${dentro.motivo}`);
     }
   }
 
@@ -638,42 +1089,120 @@ export function compilar(op: OpcoesCompilador): ResultadoCompilacao {
     }
   }
 
-  // Escopo declarado nos casos de validação × o que foi executado (K-AUD-09).
+  // Escopo, domínios e cobertura demonstrada (K-AUD-09, KP-03).
   const escopoDoCV = (cv: Entrada): Obj => (ehObj(cv.d.escopo) ? cv.d.escopo : {});
+  const relacionaA = (cv: Entrada, tipo: 'verifica' | 'valida', id: string) => lista(cv.d.relacoes).some((r) => ehObj(r) && r.tipo === tipo && r.alvo === id);
+  const validaA = (cv: Entrada, id: string) => relacionaA(cv, 'valida', id);
+  /** Validação científica empírica: comparação com evidência experimental ou de campo (harmonização). */
+  const empirico = (cv: Entrada) => tem(CLASSE_DE_COMPARACAO, texto(cv.d.independencia)) && CLASSE_DE_COMPARACAO[texto(cv.d.independencia)] === 'validacao-empirica';
+  /** Casos de validação aprovados de uma entrada: propósito validação, comparação empírica, todos os casos passam íntegros. */
+  const validacoesAprovadas = (id: string) => cvs.filter((cv) => cv.d.proposito === 'validacao' && validaA(cv, id) && empirico(cv) && passouCV(cv.id));
+  const contribuicoes = new Map<string, Contribuicao>();
+  const avisados = new Set<string>();
+  /** Contribuição de um caso para uma entrada; problemas e pontos fora do declarado são apontados uma vez por par. */
+  const contribuicaoDe = (cv: Entrada, alvo: Entrada, modo: 'evidencia' | 'executados'): Contribuicao => {
+    const k = `${cv.id}|${alvo.id}|${modo}`;
+    const salvo = contribuicoes.get(k);
+    if (salvo) return salvo;
+    const ct = contribuicao(cv, alvo, modo);
+    contribuicoes.set(k, ct);
+    const par = `${cv.id}|${alvo.id}`;
+    if (ct.problema && !avisados.has(`${par}|problema`)) {
+      avisados.add(`${par}|problema`);
+      diag('erro', 'cientifica', ct.problema.codigo, cv, `cobertura de ${alvo.id}: ${ct.problema.mensagem}`);
+    }
+    if (ct.fora.length && !avisados.has(`${par}|fora`)) {
+      avisados.add(`${par}|fora`);
+      const fora = ct.fora.map((p) => `${p.caso} (${Object.entries(p.coordenadas).map(([n, x]) => `${n} = ${fmtSI(x)}`).join(', ')})`);
+      diag('aviso', 'cientifica', 'cobertura-fora-do-dominio-declarado', cv, `${fora.length} ponto(s) fora do domínio declarado de ${alvo.id}: ${fora.join('; ')}; extrapolação não conta como cobertura`);
+    }
+    return ct;
+  };
+  /** Cobertura demonstrada para uma entrada pelos casos dados, só com os pontos que têm evidência aprovada (KP-03). */
+  const coberturaDe = (alvo: Entrada, lst: Entrada[]): Cobertura => {
+    const declarado = declarados.get(alvo.id) ?? null;
+    const cts = lst.map((cv) => contribuicaoDe(cv, alvo, 'evidencia')).filter((ct) => !ct.problema);
+    const pontos = cts.flatMap((c) => c.pontos);
+    const regioes = cts.flatMap((c) => c.regioes);
+    const ab = abrangenciaDe(pontos, regioes, declarado);
+    const naoConferida = [...cts.map((c) => c.naoCalculada), ab.naoConferida].filter(Boolean).join('; ');
+    const eixos = (declarado?.eixos ?? cts.find((c) => c.eixos.length)?.eixos ?? []).map((e) => ({ nome: e.nome, grandeza: e.grandeza, unidade: e.unidade }));
+    return {
+      abrangencia: ab.abrangencia,
+      eixos,
+      pontos,
+      regioes,
+      foraDoDeclarado: cts.flatMap((c) => c.fora),
+      cvs: cts.filter((c) => c.pontos.length || c.fora.length).map((c) => c.cv).sort(),
+      ...(naoConferida ? { naoConferida } : {}),
+    };
+  };
+
+  // Escopo declarado nos casos de validação × o que foi executado: grandezas por identidade, abrangência calculada.
   for (const cv of cvs.filter((x) => x.d.proposito === 'validacao' && ehObj(x.d.escopo))) {
     const esc = escopoDoCV(cv);
     const x = execucoes.get(cv.id)!;
+    const comparadas = [...new Set(x.grandezasComparadas.map((g) => g ?? 'sem grandeza registrada'))].join(', ') || 'nenhuma';
     for (const g of lista(esc.grandezas).map(texto)) {
-      const dg = dimGrz.get(g);
-      if (dg && !x.dimsComparadas.some((dc) => iguais(dc, dg))) diag('erro', 'cientifica', 'escopo-grandeza-nao-comparada', cv, `escopo.grandezas: ${g} (${textoDimensao(dg)}) não corresponde a nenhuma saída que o caso compara`);
-    }
-    const faixas = Object.entries(x.faixas);
-    if (!faixas.length) continue; // nada executado: os erros de execução já foram dados
-    const variam = faixas.filter(([, f]) => f.max > f.min).map(([n, f]) => `${n} de ${fmtSI(f.min)} a ${fmtSI(f.max)} ${f.unidade}`);
-    const ab = texto(esc.abrangencia);
-    if (ab === 'pontual' && variam.length) diag('erro', 'cientifica', 'escopo-abrangencia-incoerente', cv, `escopo pontual, mas os casos executados variam (${variam.join('; ')})`);
-    if (ab === 'regional' && !variam.length) diag('erro', 'cientifica', 'escopo-abrangencia-incoerente', cv, 'escopo regional com um único estado executado: um ponto não cobre uma faixa');
-    if (ab === 'abrangente') diag('erro', 'cientifica', 'escopo-abrangencia-incoerente', cv, 'escopo abrangente exige conferir a cobertura de todo o domínio da entrada validada, e o registro ainda não tem domínio estruturado para isso; declare pontual ou regional');
-  }
-  const validaA = (cv: Entrada, id: string) => lista(cv.d.relacoes).some((r) => ehObj(r) && r.tipo === 'valida' && r.alvo === id);
-  /** Casos de validação aprovados de uma entrada: propósito validação, grau experimento ou campo, todos os casos passam. */
-  const validacoesAprovadas = (id: string) => cvs.filter((cv) => cv.d.proposito === 'validacao' && validaA(cv, id) && (cv.d.independencia === 'experimento' || cv.d.independencia === 'campo') && passouCV(cv.id));
-  const escopoValidacaoDe = (id: string): EscopoValidacao | undefined => {
-    const ok = validacoesAprovadas(id).filter((cv) => ehObj(cv.d.escopo));
-    if (!ok.length) return undefined;
-    const faixas: Record<string, Faixa> = {};
-    for (const cv of ok) {
-      for (const [n, f] of Object.entries(execucoes.get(cv.id)!.faixas)) {
-        const k = faixas[n] && faixas[n].unidade !== f.unidade ? `${n} (${f.unidade})` : n;
-        faixas[k] = faixas[k] ? { min: Math.min(faixas[k].min, f.min), max: Math.max(faixas[k].max, f.max), unidade: f.unidade } : { ...f };
+      if (!porId.has(g)) continue; // referência inexistente já apontada
+      const sem = semIdentidade(g);
+      if (sem) {
+        diag('erro', 'cientifica', 'escopo-grandeza-sem-identidade', cv, `escopo.grandezas: ${sem}`);
+        continue;
+      }
+      if (!x.grandezasComparadas.some((gc) => gc !== null && ehDaGrandeza(gc, g, eUmGrz))) {
+        diag('erro', 'cientifica', 'escopo-grandeza-nao-comparada', cv, `escopo.grandezas: ${g} (${semantica.get(g)!.titulo}) não é a grandeza de nenhuma saída que o caso compara (${comparadas}); mesma dimensão não basta (KP-02)`);
       }
     }
-    const nivel = Math.max(...ok.map((cv) => ORDEM_ABRANGENCIA.indexOf(texto(escopoDoCV(cv).abrangencia) as (typeof ORDEM_ABRANGENCIA)[number])));
+    const ab = texto(esc.abrangencia);
+    if (!ab || !x.pontos.length) continue; // nada executado: os erros de execução já foram dados
+    for (const alvo of lista(cv.d.relacoes).filter(ehObj).filter((r) => r.tipo === 'valida').map((r) => porId.get(texto(r.alvo))).filter((a): a is Entrada => !!a)) {
+      const ct = contribuicaoDe(cv, alvo, 'executados');
+      if (ct.problema) continue;
+      const declarado = declarados.get(alvo.id) ?? null;
+      const calc = abrangenciaDe(ct.pontos, ct.regioes, declarado);
+      const onde = `${textoCobertura(ct, ct.eixos)}${ct.fora.length ? `; ${ct.fora.length} ponto(s) fora do domínio declarado, que não contam` : ''}`;
+      if (rankAbrangencia(ab) > rankAbrangencia(calc.abrangencia)) {
+        const porque =
+          ab === 'abrangente' && !declarado
+            ? `${alvo.id} não declara domínio de validade estruturado: sem ele, abrangente não se confere`
+            : ab === 'abrangente'
+              ? `a cobertura demonstrada não contém todo o domínio declarado de ${alvo.id}${calc.naoConferida ? ` (${calc.naoConferida})` : ''}`
+              : 'pontos testados não formam região: só a interpolação declarada (cobertura.espacamento_maximo, com justificativa) entre pontos vizinhos testados conta, nunca a envoltória mínimo–máximo';
+        diag('erro', 'cientifica', 'escopo-abrangencia-incoerente', cv, `escopo ${ab}, mas a cobertura demonstrada para ${alvo.id} é ${calc.abrangencia} (${onde}): ${porque}`);
+      } else if (rankAbrangencia(ab) < rankAbrangencia(calc.abrangencia)) {
+        diag('aviso', 'cientifica', 'escopo-abrangencia-subdeclarada', cv, `escopo ${ab}, abaixo da cobertura demonstrada para ${alvo.id} (${calc.abrangencia}: ${onde}); vale o declarado`);
+      }
+    }
+  }
+
+  /** Os quatro domínios de uma entrada; ausente quando ela não tem domínio declarado nem caso com domínio investigado. */
+  const dominiosDe = (e: Entrada): Dominios | undefined => {
+    const declarado = declarados.get(e.id) ?? null;
+    const relacionados = cvs.filter((cv) => relacionaA(cv, 'verifica', e.id) || relacionaA(cv, 'valida', e.id));
+    const investigado = relacionados.filter((cv) => investigados.has(cv.id)).map((cv) => ({ cv: cv.id, dominio: investigados.get(cv.id)! }));
+    if (!declarado && !investigado.length) return undefined;
+    const verificacoes = cvs.filter((cv) => cv.d.proposito === 'verificacao' && relacionaA(cv, 'verifica', e.id) && passouCV(cv.id));
+    const vc1 = validacoesAprovadas(e.id);
+    const vc2 = vc1.filter((cv) => escopoDoCV(cv).relacao_com_o_ajuste === 'independente-do-ajuste');
+    return { declarado, investigado, verificado: coberturaDe(e, verificacoes), validado: { vc1: coberturaDe(e, vc1), vc2: coberturaDe(e, vc2) } };
+  };
+  const dominiosPorId = new Map<string, Dominios>();
+  for (const e of registro) {
+    const d = dominiosDe(e);
+    if (d) dominiosPorId.set(e.id, d);
+  }
+  /** Escopo da validação: a cobertura dos casos de validação aprovados (VC1), com a abrangência calculada. */
+  const escopoValidacaoDe = (e: Entrada): EscopoValidacao | undefined => {
+    const ok = validacoesAprovadas(e.id).filter((cv) => ehObj(cv.d.escopo));
+    if (!ok.length) return undefined;
+    const cob = coberturaDe(e, ok);
     return {
-      abrangencia: ORDEM_ABRANGENCIA[Math.max(0, nivel)],
+      abrangencia: cob.abrangencia,
       grandezas: [...new Set(ok.flatMap((cv) => lista(escopoDoCV(cv).grandezas).map(texto)))].sort(),
       cvs: ok.map((cv) => cv.id).sort(),
-      faixas,
+      pontos: cob.pontos,
+      regioes: cob.regioes,
     };
   };
 
@@ -711,9 +1240,9 @@ export function compilar(op: OpcoesCompilador): ResultadoCompilacao {
     const nVC = nivelDe(ORDEM_VC, st.validacao);
     if (nVC >= 1) {
       const validacoes = cvs.filter((cv) => cv.d.proposito === 'validacao' && validaA(cv, e.id));
-      const independentes = validacoes.filter((cv) => cv.d.independencia === 'experimento' || cv.d.independencia === 'campo');
+      const independentes = validacoes.filter(empirico);
       const aprovados = validacoesAprovadas(e.id);
-      if (!independentes.length) diag('erro', 'cientifica', 'vc-sem-evidencia', e, `${st.validacao} exige um caso CV de validação (independência experimento ou campo) que declare “valida ${e.id}”`);
+      if (!independentes.length) diag('erro', 'cientifica', 'vc-sem-evidencia', e, `${st.validacao} exige um caso CV de validação científica empírica (independência experimento ou campo) que declare “valida ${e.id}”; concordância entre algoritmos ou formulações é verificação e não sobe a VC`);
       else if (!aprovados.length) diag('erro', 'cientifica', 'vc-caso-falhou', e, `${st.validacao}: nenhum caso de validação de ${e.id} passou (${independentes.map((c) => c.id).join(', ')})`);
       const relAjuste = aprovados.map((cv) => `${cv.id}: ${texto(escopoDoCV(cv).relacao_com_o_ajuste) || 'sem escopo'}`).join(', ');
       if (nVC >= 2 && aprovados.length && !aprovados.some((cv) => escopoDoCV(cv).relacao_com_o_ajuste === 'independente-do-ajuste')) {
@@ -723,12 +1252,19 @@ export function compilar(op: OpcoesCompilador): ResultadoCompilacao {
         diag('erro', 'cientifica', 'vc3-sem-condicoes-de-uso', e, `VC3 exige confirmação nas condições de uso do app (fluidos, faixas e equipamentos do campo; BCCT-10 §1.3): nenhum caso aprovado declara escopo.condicoes_de_uso_do_app: true`);
       }
       if (nR < 2) diag('aviso', 'cientifica', 'vc-nao-confirmada', e, `${st.validacao} proposta pelo autor e ainda não confirmada por revisor R2 (BCCT-12 §4.6: “autor propõe; revisor R2 confirma”); revisão atual ${texto(e.d.revisao) || '?'}`);
-      const esc = escopoValidacaoDe(e.id);
+      // Cobertura dentro do domínio declarado (K-AUD-09): ponto aprovado só fora dele não valida a entrada.
+      const dom = dominiosPorId.get(e.id);
+      if (dom?.declarado && aprovados.length && !dom.validado.vc1.pontos.length) {
+        diag('erro', 'cientifica', 'vc-fora-do-dominio-declarado', e, `${st.validacao}: nenhum ponto aprovado dos casos de validação (${aprovados.map((cv) => cv.id).join(', ')}) cai no domínio declarado da entrada`);
+      } else if (nVC >= 2 && dom?.declarado && aprovados.some((cv) => escopoDoCV(cv).relacao_com_o_ajuste === 'independente-do-ajuste') && !dom.validado.vc2.pontos.length) {
+        diag('erro', 'cientifica', 'vc-fora-do-dominio-declarado', e, `${st.validacao}: nenhum ponto aprovado dos dados independentes do ajuste cai no domínio declarado da entrada`);
+      }
+      const esc = escopoValidacaoDe(e);
       const declaradas = [...lista(e.d.grandezas), ...lista(e.d.saidas)].map(texto).filter(Boolean);
       const faltam = declaradas.filter((g) => !esc?.grandezas.includes(g));
       if (esc && faltam.length) {
-        const fx = Object.entries(esc.faixas).map(([n, f]) => (f.min === f.max ? `${n} = ${fmtSI(f.min)} ${f.unidade}` : `${n} de ${fmtSI(f.min)} a ${fmtSI(f.max)} ${f.unidade}`)).join('; ');
-        diag('info', 'cientifica', 'vc-parcial', e, `${st.validacao} vale só para ${esc.grandezas.join(', ')}, com escopo ${esc.abrangencia} (${fx}; ${esc.cvs.join(', ')}); sem caso de validação: ${faltam.join(', ')}`);
+        const eixos = dom?.validado.vc1.eixos ?? [];
+        diag('info', 'cientifica', 'vc-parcial', e, `${st.validacao} vale só para ${esc.grandezas.join(', ')}, com cobertura ${esc.abrangencia} (${textoCobertura(esc, eixos)}; ${esc.cvs.join(', ')}); sem caso de validação: ${faltam.join(', ')}`);
       }
     }
   }
@@ -821,9 +1357,10 @@ export function compilar(op: OpcoesCompilador): ResultadoCompilacao {
     const noApp = marcadores.some((m) => m.ambito === 'app' && m.ids.includes(e.id));
     // X1 (K-AUD-05): caso de verificação que passa executando um módulo do app que tem o marcador desta entrada. Título
     // de teste com o ID e caso que executa só a implementação de referência não bastam.
-    const verificado = cvs.some((cv) => cv.d.proposito === 'verificacao' && passouCV(cv.id) && evidencias.some((ev) => ev.cv === cv.id && ev.entrada === e.id && ev.ambito === 'app' && ev.marcador !== null));
+    const verificado = cvs.some((cv) => cv.d.proposito === 'verificacao' && passouCV(cv.id) && evidencias.some((ev) => ev.cv === cv.id && ev.entrada === e.id && ev.ambito === 'app'));
     const usado = arestas.some((a) => a.de === e.id && a.tipo === 'usado_por' && a.origem === 'explicita');
-    const escopoValidacao = ehObj(e.d.estado) && nivelDe(ORDEM_VC, st.validacao) >= 1 ? escopoValidacaoDe(e.id) : undefined;
+    const escopoValidacao = ehObj(e.d.estado) && nivelDe(ORDEM_VC, st.validacao) >= 1 ? escopoValidacaoDe(e) : undefined;
+    const dominios = dominiosPorId.get(e.id);
     const est: EstadoCompilado = {
       id: e.id,
       tipo: e.tipo,
@@ -835,6 +1372,7 @@ export function compilar(op: OpcoesCompilador): ResultadoCompilacao {
       execucao: noApp && verificado ? 'X1' : 'X0',
       uso: usado ? 'U1' : 'U0',
       ...(escopoValidacao ? { escopoValidacao } : {}),
+      ...(dominios ? { dominios } : {}),
     };
     estados.push(est);
     const A = est.autorizacao;
@@ -950,8 +1488,14 @@ const CHAVES_CRITERIO: Record<TipoTolerancia, readonly string[]> = {
 const finitoNaoNegativo = (x: unknown): x is number => typeof x === 'number' && Number.isFinite(x) && x >= 0;
 const fmtSI = (x: number) => Number(x.toPrecision(10)).toString();
 
-/** Valor de uma diferença (tolerância ou incerteza): só o fator da unidade, sem o deslocamento de escala (°C × K). */
-function lerDiferenca(valor: unknown, unidadeTexto: string, dimSaida: Dimensao): number | string {
+/** A unidade serve a um valor da grandeza da saída (KP-02)? Mensagem do problema, ou null. */
+type AceitaUnidade = (u: Unidade, texto: string) => string | null;
+
+/**
+ * Valor de uma diferença (tolerância ou incerteza): só o fator da unidade, sem o deslocamento de escala (°C × K). A
+ * unidade tem a dimensão da saída e é aceita pela grandeza dela (KP-02): J/m³ não é tolerância de pressão.
+ */
+function lerDiferenca(valor: unknown, unidadeTexto: string, dimSaida: Dimensao, aceita: AceitaUnidade): number | string | ProblemaCriterio {
   const bruto = typeof valor === 'number' ? String(valor) : texto(valor);
   if (!RE_LITERAL.test(bruto.trim())) return `“${bruto}” não é número finito`;
   if (!unidadeTexto) return 'valor sem unidade: a tolerância absoluta e a incerteza declaram a unidade';
@@ -962,6 +1506,8 @@ function lerDiferenca(valor: unknown, unidadeTexto: string, dimSaida: Dimensao):
     return (e as Error).message;
   }
   if (!iguais(u.dim, dimSaida)) return `a unidade ${unidadeTexto} (${textoDimensao(u.dim)}) não é da grandeza da saída (${textoDimensao(dimSaida)})`;
+  const nao = aceita(u, unidadeTexto);
+  if (nao) return { codigo: 'unidade-nao-aceita', mensagem: nao };
   const x = Number(bruto) * u.fator;
   if (!finitoNaoNegativo(x)) return `“${bruto}” deve ser finito e não negativo`;
   return x;
@@ -971,7 +1517,7 @@ function lerDiferenca(valor: unknown, unidadeTexto: string, dimSaida: Dimensao):
  * Lê o critério de aceitação de uma saída. Sem tolerância universal: cada caso declara o tipo (computacional, erro de
  * modelo ou incerteza experimental) e o critério; validação compara com a incerteza da referência.
  */
-function lerCriterio(tol: unknown, esperado: ValorLido, proposito: string): Criterio | ProblemaCriterio {
+function lerCriterio(tol: unknown, esperado: ValorLido, proposito: string, aceita: AceitaUnidade): Criterio | ProblemaCriterio {
   const invalida = (m: string): ProblemaCriterio => ({ codigo: 'tolerancia-invalida', mensagem: m });
   if (tol === undefined) return { codigo: 'tolerancia-ausente', mensagem: 'sem tolerância para o caso (nem padrao nem por_caso)' };
   if (typeof tol === 'number') return { codigo: 'tolerancia-sem-tipo', mensagem: `a tolerância ${tol} é um número solto: declare o tipo e o critério` };
@@ -1003,7 +1549,8 @@ function lerCriterio(tol: unknown, esperado: ValorLido, proposito: string): Crit
     if (!ehObj(u)) return invalida('validação exige incerteza_da_referencia: {valor, unidade, natureza}');
     const extrasU = Object.keys(u).filter((k) => !['valor', 'unidade', 'natureza', 'k'].includes(k));
     if (extrasU.length) return invalida(`incerteza_da_referencia: chave desconhecida ${extrasU.join(', ')}`);
-    const valor = lerDiferenca(u.valor, texto(u.unidade), dim);
+    const valor = lerDiferenca(u.valor, texto(u.unidade), dim, aceita);
+    if (typeof valor === 'object') return { codigo: valor.codigo, mensagem: `incerteza_da_referencia: ${valor.mensagem}` };
     if (typeof valor === 'string') return invalida(`incerteza_da_referencia: ${valor}`);
     const natureza = texto(u.natureza);
     if (!['padrao', 'expandida', 'a-confirmar'].includes(natureza)) return invalida('incerteza_da_referencia.natureza: padrao, expandida ou a-confirmar');
@@ -1045,7 +1592,8 @@ function lerCriterio(tol: unknown, esperado: ValorLido, proposito: string): Crit
   let a = 0;
   if (temA) {
     if (typeof tol.absoluta !== 'number') return invalida('absoluta deve ser número');
-    const x = lerDiferenca(tol.absoluta, texto(tol.unidade), dim);
+    const x = lerDiferenca(tol.absoluta, texto(tol.unidade), dim, aceita);
+    if (typeof x === 'object') return { codigo: x.codigo, mensagem: `absoluta: ${x.mensagem}` };
     if (typeof x === 'string') return invalida(`absoluta: ${x}`);
     a = x;
   } else if (tol.unidade !== undefined) return invalida('unidade sem absoluta');
@@ -1059,18 +1607,67 @@ function lerCriterio(tol: unknown, esperado: ValorLido, proposito: string): Crit
 
 // ------------------------------------------------------------------------------------------- execução
 
+/** Procedência e configuração de um executor (KP-01, KP-02), conferidas uma vez por compilação. */
+interface ProcedenciaExecutor {
+  /** Portas e argumentos mal declarados: nenhum caso com este executor roda. */
+  configuracao: { codigo: string; mensagem: string }[];
+  /** Procedência não conferida: os casos rodam, mas não produzem evidência (KP-01). */
+  integridade: { codigo: string; mensagem: string }[];
+  /** Nome da função executada. */
+  funcao: string | null;
+  /** Módulo em que a função foi definida, lido do motor JavaScript (relativo à raiz do código que o contém). */
+  modulo: string | null;
+  /** Linha da declaração da função no código-fonte. */
+  declaracao: number | null;
+  /** Marcadores BCCT do bloco de comentário da declaração. */
+  marcadores: { linha: number; ids: string[] }[];
+  /** Versão da implementação: SHA-256 do arquivo em que a função foi definida. */
+  sha256: string;
+}
+
+/** Ponto executado por um caso que espera valor (não as recusas): coordenadas em SI e grandeza da porta de cada entrada. */
+interface PontoExecutado {
+  caso: string;
+  coordenadas: Record<string, number>;
+  grandezas: Record<string, string | null>;
+}
+
+/** Pontos e regiões que um caso CV demonstra para uma entrada (KP-03). */
+interface Contribuicao {
+  cv: string;
+  eixos: EixoDominio[];
+  /** Pontos dentro do domínio declarado (ou do investigado, quando a entrada não declara domínio). */
+  pontos: Ponto[];
+  /** Pontos fora do domínio declarado: extrapolação, que nunca conta como cobertura. */
+  fora: Ponto[];
+  regioes: Regiao[];
+  naoCalculada?: string;
+  problema?: { codigo: string; mensagem: string };
+}
+
+interface ContextoExecucao {
+  repo: string;
+  procedenciaDe: (nome: string) => ProcedenciaExecutor;
+  unidadeNaoAceita: (grandeza: string | null, unidadePorta: string, u: Unidade, textoU: string) => string | null;
+  diag: Diag;
+}
+
 interface ExecucaoCV {
   resultados: ResultadoCaso[];
-  /** Envoltória das entradas dos casos executados que esperam valor (não as recusas), em SI. */
-  faixas: Record<string, Faixa>;
-  /** Dimensões das saídas efetivamente comparadas. */
-  dimsComparadas: Dimensao[];
+  /** Pontos executados pelos casos que esperam valor, em SI (KP-03: sem envoltória mínimo–máximo). */
+  pontos: PontoExecutado[];
+  /** Grandezas das saídas efetivamente comparadas; null para porta sem grandeza registrada. */
+  grandezasComparadas: (string | null)[];
+  /** Portas de entrada dos executores usados, por nome. */
+  portasEntrada: Record<string, Porta>;
+  /** Módulos executados (reais) e declarados: a independência do oráculo é conferida contra todos. */
   modulos: string[];
 }
 
-function executarCV(cv: Entrada, executores: Readonly<Record<string, Executor>>, repo: string, marcadores: Marcador[], diag: Diag): ExecucaoCV {
+function executarCV(cv: Entrada, executores: Readonly<Record<string, Executor>>, ctx: ContextoExecucao): ExecucaoCV {
+  const { repo, procedenciaDe, unidadeNaoAceita, diag } = ctx;
   const d = cv.d;
-  const out: ExecucaoCV = { resultados: [], faixas: {}, dimsComparadas: [], modulos: [] };
+  const out: ExecucaoCV = { resultados: [], pontos: [], grandezasComparadas: [], portasEntrada: {}, modulos: [] };
   const entrada = ehObj(d.entrada) ? d.entrada : null;
   const saida = ehObj(d.saida_esperada) ? d.saida_esperada : null;
   const nE = nivelDe(ORDEM_E, ehObj(d.estado) ? d.estado.conteudo : undefined);
@@ -1081,6 +1678,7 @@ function executarCV(cv: Entrada, executores: Readonly<Record<string, Executor>>,
   }
   const proposito = texto(d.proposito);
   const independencia = texto(d.independencia);
+  const comparacao = tem(CLASSE_DE_COMPARACAO, independencia) ? CLASSE_DE_COMPARACAO[independencia] : null;
 
   // 0. Estrutura e identidade, antes de executar qualquer coisa (K-AUD-01, K-AUD-02).
   let estruturaOk = true;
@@ -1120,33 +1718,69 @@ function executarCV(cv: Entrada, executores: Readonly<Record<string, Executor>>,
   if (!estruturaOk) {
     for (const c of casosEntrada) {
       const rotulo = ehObj(c) ? texto(c.rotulo) : '';
-      out.resultados.push({ id: `${cv.id}/${rotulo}`, cv: cv.id, rotulo, executor: texto(ehObj(c) ? c.executor : '') || texto(entrada.executor), proposito, independencia, situacao: 'nao-executado', classe: 'configuracao', motivo: 'o caso CV tem erro de estrutura ou de identidade; nenhum caso foi executado', comparacoes: [] });
+      out.resultados.push({
+        id: `${cv.id}/${rotulo}`,
+        cv: cv.id,
+        rotulo,
+        executor: texto(ehObj(c) ? c.executor : '') || texto(entrada.executor),
+        proposito,
+        independencia,
+        comparacao,
+        situacao: 'nao-executado',
+        classe: 'configuracao',
+        motivo: 'o caso CV tem erro de estrutura ou de identidade; nenhum caso foi executado',
+        comparacoes: [],
+        funcao: null,
+        integro: false,
+      });
     }
     return out;
   }
   const saidas = new Map(casosSaida.map((c) => [texto((c as Obj).rotulo), c as Obj]));
   const modulosUsados = new Set<string>();
   const avisos = new Map<string, string>();
+  const executoresVistos = new Set<string>();
 
   for (const c of casosEntrada as Obj[]) {
     const rotulo = texto(c.rotulo);
     const id = `${cv.id}/${rotulo}`;
     const nomeEx = texto(c.executor) || texto(entrada.executor);
-    const base: ResultadoCaso = { id, cv: cv.id, rotulo, executor: nomeEx, proposito, independencia, situacao: 'nao-executado', comparacoes: [] };
+    const ex = tem(executores, nomeEx) ? executores[nomeEx] : undefined;
+    const pe = ex ? procedenciaDe(nomeEx) : null;
+    const base: ResultadoCaso = {
+      id,
+      cv: cv.id,
+      rotulo,
+      executor: nomeEx,
+      proposito,
+      independencia,
+      comparacao,
+      situacao: 'nao-executado',
+      comparacoes: [],
+      funcao: pe?.funcao ?? null,
+      integro: !!pe && pe.configuracao.length === 0 && pe.integridade.length === 0,
+    };
     const falhar = (codigo: string, classe: ClasseFalha | undefined, motivo: string, comparacoes: ComparacaoSaida[] = []) => {
       diag('erro', 'computacional', codigo, cv, `caso “${rotulo}”: ${motivo}`);
       out.resultados.push({ ...base, situacao: 'falhou', ...(classe ? { classe } : {}), motivo, comparacoes });
     };
-    const ex = tem(executores, nomeEx) ? executores[nomeEx] : undefined;
-    if (!ex) {
+    if (!ex || !pe) {
       falhar('executor-inexistente', 'configuracao', `o executor “${nomeEx}” não está registrado em tools/bcct/referencia/executores.ts`);
       continue;
     }
-    if (!existsSync(join(repo, ex.modulo))) {
-      falhar('executor-modulo-inexistente', 'configuracao', `o módulo ${ex.modulo} do executor ${nomeEx} não existe`);
+    // Procedência e configuração do executor: diagnósticos uma vez por caso CV (KP-01, KP-02).
+    if (!executoresVistos.has(nomeEx)) {
+      executoresVistos.add(nomeEx);
+      for (const p of pe.configuracao) diag('erro', p.codigo === 'unidade-nao-aceita' || p.codigo === 'grandeza-incompativel' ? 'matematica' : 'computacional', p.codigo, cv, `executor ${nomeEx}: ${p.mensagem}`);
+      for (const p of pe.integridade) diag('erro', 'computacional', p.codigo, cv, `executor ${nomeEx}: ${p.mensagem}`);
+      if (pe.modulo) modulosUsados.add(pe.modulo);
+      if (typeof ex.modulo === 'string' && ex.modulo) modulosUsados.add(ex.modulo);
+      if (ehObj(ex.entradas)) for (const [n, p] of Object.entries(ex.entradas)) if (!tem(out.portasEntrada, n)) out.portasEntrada[n] = p;
+    }
+    if (pe.configuracao.length) {
+      out.resultados.push({ ...base, situacao: 'nao-executado', classe: 'configuracao', motivo: `o executor ${nomeEx} está mal declarado: ${pe.configuracao.map((p) => p.mensagem).join('; ')}` });
       continue;
     }
-    modulosUsados.add(ex.modulo);
     const esperado = saidas.get(rotulo);
     if (!esperado) {
       falhar('caso-sem-saida', 'configuracao', 'sem saída esperada com o mesmo rótulo');
@@ -1166,47 +1800,50 @@ function executarCV(cv: Entrada, executores: Readonly<Record<string, Executor>>,
       falhar('caso-sem-comparacao', 'configuracao', 'o caso não declara nenhuma saída esperada nem recusa: não há o que comparar');
       continue;
     }
-    // Entradas: nomes e grandezas iguais às do executor.
+    // Entradas: nomes iguais às portas do executor; unidade da mesma dimensão e aceita pela grandeza da porta (KP-02).
     const args: Record<string, number> = {};
+    const coordenadas: Record<string, number> = {};
     const desconhecida = Object.keys(c).find((k) => k !== 'rotulo' && k !== 'executor' && !tem(ex.entradas, k));
     if (desconhecida) {
       falhar('entrada-desconhecida', 'configuracao', `a entrada “${desconhecida}” não é do executor ${nomeEx} (${Object.keys(ex.entradas).join(', ')})`);
       continue;
     }
     let problema: [string, string] | null = null;
-    for (const [nome, uEx] of Object.entries(ex.entradas)) {
+    for (const [nome, porta] of Object.entries(ex.entradas)) {
       if (!tem(c, nome)) {
         problema = ['entrada-faltante', `falta a entrada “${nome}”`];
         break;
       }
-      const v = lerValor(c[nome], uEx);
+      const v = lerValor(c[nome], porta.unidade);
       if (typeof v === 'string') {
         problema = ['valor-invalido', `entrada “${nome}”: ${v}`];
         break;
       }
-      const ue = lerUnidade(uEx);
+      const ue = lerUnidade(porta.unidade);
       if (!iguais(v.unidade.dim, ue.dim)) {
-        problema = ['grandeza-incompativel', `entrada “${nome}” em ${v.unidadeTexto} (${textoDimensao(v.unidade.dim)}), o executor espera ${uEx} (${textoDimensao(ue.dim)})`];
+        problema = ['grandeza-incompativel', `entrada “${nome}” em ${v.unidadeTexto} (${textoDimensao(v.unidade.dim)}), o executor espera ${porta.unidade} (${textoDimensao(ue.dim)})`];
+        break;
+      }
+      const nao = unidadeNaoAceita(porta.grandeza, porta.unidade, v.unidade, v.unidadeTexto);
+      if (nao) {
+        problema = ['unidade-nao-aceita', `entrada “${nome}”: ${nao}`];
         break;
       }
       args[nome] = (v.si - ue.deslocamento) / ue.fator;
+      coordenadas[nome] = v.si;
     }
     if (problema) {
       falhar(problema[0], 'configuracao', problema[1]);
       continue;
     }
-    if (!recusa) {
-      for (const [nome, x] of Object.entries(args)) {
-        const f = out.faixas[nome];
-        out.faixas[nome] = f ? { min: Math.min(f.min, x), max: Math.max(f.max, x), unidade: f.unidade } : { min: x, max: x, unidade: ex.entradas[nome] };
-      }
-    }
+    if (!recusa) out.pontos.push({ caso: id, coordenadas, grandezas: Object.fromEntries(Object.entries(ex.entradas).map(([n, p]) => [n, p.grandeza])) });
 
-    // Execução.
+    // Execução: a função de implementação, com os argumentos na ordem declarada; {inverso: x} passa 1/x.
     let obtido: unknown = null;
     let falha: { classe: ClasseFalha; mensagem: string } | null = null;
     try {
-      obtido = ex.executar(args);
+      const posicionais = ex.argumentos.map((a) => (typeof a === 'string' ? args[a] : 1 / args[a.inverso]));
+      obtido = ex.funcao(...posicionais);
     } catch (e) {
       falha = classificarExcecao(e);
     }
@@ -1220,14 +1857,16 @@ function executarCV(cv: Entrada, executores: Readonly<Record<string, Executor>>,
       falhar('caso-falhou', falha.classe, falha.classe === 'dominio' ? `recusado por violação de domínio, mas o caso esperava valor: ${falha.mensagem}` : `o executor falhou (${falha.classe}): ${falha.mensagem}`);
       continue;
     }
-    // Forma do resultado: objeto com um número finito para cada saída declarada pelo executor (K-AUD-01).
+    // Forma do resultado: número (executor de uma saída) ou objeto com um número finito para cada saída (K-AUD-01).
+    const nomesPortasSaida = Object.keys(ex.saidas);
+    if (typeof obtido === 'number' && nomesPortasSaida.length === 1) obtido = { [nomesPortasSaida[0]]: obtido };
     if (!ehObj(obtido)) {
-      falhar('executor-saida-invalida', 'implementacao', 'o executor não devolveu um objeto de saídas');
+      falhar('executor-saida-invalida', 'implementacao', `a função devolveu ${obtido === null ? 'null' : typeof obtido}, e o executor declara as saídas ${nomesPortasSaida.join(', ')}`);
       continue;
     }
     const resultado = obtido;
-    const formaRuim = Object.keys(ex.saidas).filter((n) => !tem(resultado, n) || typeof resultado[n] !== 'number');
-    const naoFinitas = Object.keys(ex.saidas).filter((n) => typeof resultado[n] === 'number' && !Number.isFinite(resultado[n]));
+    const formaRuim = nomesPortasSaida.filter((n) => !tem(resultado, n) || typeof resultado[n] !== 'number');
+    const naoFinitas = nomesPortasSaida.filter((n) => typeof resultado[n] === 'number' && !Number.isFinite(resultado[n]));
     if (formaRuim.length) {
       falhar('executor-saida-invalida', 'implementacao', `saída ausente ou não numérica: ${formaRuim.map((n) => `${n} (${tem(resultado, n) ? typeof resultado[n] : 'ausente'})`).join(', ')}`);
       continue;
@@ -1246,17 +1885,23 @@ function executarCV(cv: Entrada, executores: Readonly<Record<string, Executor>>,
         erro = ['saida-desconhecida', `a saída “${nome}” não é do executor ${nomeEx}`];
         break;
       }
-      const v = lerValor(esperado[nome], ex.saidas[nome]);
+      const porta = ex.saidas[nome];
+      const v = lerValor(esperado[nome], porta.unidade);
       if (typeof v === 'string') {
         erro = ['valor-invalido', `saída “${nome}”: ${v}`];
         break;
       }
-      const us = lerUnidade(ex.saidas[nome]);
+      const us = lerUnidade(porta.unidade);
       if (!iguais(v.unidade.dim, us.dim)) {
-        erro = ['grandeza-incompativel', `saída “${nome}” em ${v.unidadeTexto}; o executor devolve ${ex.saidas[nome]}`];
+        erro = ['grandeza-incompativel', `saída “${nome}” em ${v.unidadeTexto}; o executor devolve ${porta.unidade}`];
         break;
       }
-      const crit = lerCriterio(tolCaso, v, proposito);
+      const nao = unidadeNaoAceita(porta.grandeza, porta.unidade, v.unidade, v.unidadeTexto);
+      if (nao) {
+        erro = ['unidade-nao-aceita', `saída “${nome}”: ${nao}`];
+        break;
+      }
+      const crit = lerCriterio(tolCaso, v, proposito, (u, t) => unidadeNaoAceita(porta.grandeza, porta.unidade, u, t));
       if (!('passa' in crit)) {
         erro = [crit.codigo, `saída “${nome}”: ${crit.mensagem}`];
         break;
@@ -1274,7 +1919,7 @@ function executarCV(cv: Entrada, executores: Readonly<Record<string, Executor>>,
         desvioRelativo: v.si !== 0 ? (ob - v.si) / Math.abs(v.si) : null,
         passou: Number.isFinite(ob) && crit.passa(ob),
       });
-      out.dimsComparadas.push(us.dim);
+      out.grandezasComparadas.push(porta.grandeza);
     }
     if (erro) {
       falhar(erro[0], 'configuracao', erro[1], comparacoes);
@@ -1288,7 +1933,7 @@ function executarCV(cv: Entrada, executores: Readonly<Record<string, Executor>>,
   }
   for (const [codigo, mensagem] of avisos) diag('aviso', codigo === 'incerteza-da-referencia-a-confirmar' ? 'cientifica' : 'computacional', codigo, cv, mensagem);
 
-  // Independência do oráculo: o script que gerou o esperado não pode usar o módulo testado.
+  // Independência do oráculo: o script que gerou o esperado não pode usar o módulo testado (o real nem o declarado).
   const textoOraculo = [ehObj(d.oraculo) ? Object.values(d.oraculo).map(texto).join(' ') : '', ehObj(tol) ? texto(tol.justificativa) : ''].join(' ');
   for (const script of new Set(textoOraculo.match(/tools\/[\w./-]+\.(?:py|ts|js|mjs)/g) ?? [])) {
     if (script.split('/').includes('..')) {
@@ -1303,14 +1948,6 @@ function executarCV(cv: Entrada, executores: Readonly<Record<string, Executor>>,
     for (const mod of modulosUsados) {
       if (script === mod) diag('erro', 'computacional', 'oraculo-circular', cv, `o oráculo ${script} é o próprio módulo testado`);
       else if (importa(abs, mod)) diag('erro', 'computacional', 'oraculo-dependente', cv, `o oráculo ${script} importa ou executa ${mod}, o módulo testado: o esperado não é independente`);
-    }
-  }
-  // Cada entrada verificada ou validada precisa de marcador num módulo executado (K-AUD-05, K-AUD-10).
-  for (const r of lista(d.relacoes).filter(ehObj).filter((x) => x.tipo === 'verifica' || x.tipo === 'valida')) {
-    const alvo = texto(r.alvo);
-    const marcado = [...modulosUsados].some((mod) => marcadores.some((m) => m.arquivo === mod && m.ids.includes(alvo)));
-    if (modulosUsados.size && !marcado) {
-      diag('erro', 'computacional', 'evidencia-sem-implementacao', cv, `declara “${texto(r.tipo)} ${alvo}”, mas nenhum módulo executado (${[...modulosUsados].join(', ')}) tem marcador BCCT de ${alvo}: o caso não mostra nada sobre essa entrada`);
     }
   }
   out.modulos = [...modulosUsados].sort();
@@ -1380,8 +2017,6 @@ function arquivosDeCodigo(pasta: string): string[] {
 }
 
 /** Marcador: linha que é só um comentário `// BCCT: ID, ID` ou `# BCCT: ID` (BCCT-12 §5.4). */
-const RE_MARCADOR = /^\s*(?:\/\/|#)\s*BCCT:\s*(.+?)\s*$/;
-
 function lerMarcadores(repo: string, pastas: string[], ambito: Marcador['ambito']): Marcador[] {
   const out: Marcador[] = [];
   for (const p of pastas) {
@@ -1390,7 +2025,7 @@ function lerMarcadores(repo: string, pastas: string[], ambito: Marcador['ambito'
         .split('\n')
         .forEach((l, i) => {
           const m = RE_MARCADOR.exec(l);
-          if (m) out.push({ arquivo: barra(relative(repo, f)), linha: i + 1, ids: m[1].split(/[\s,;]+/).filter(Boolean), ambito });
+          if (m) out.push({ arquivo: barra(relative(repo, f)), linha: i + 1, ids: idsDoMarcador(m[1]), ambito });
         });
     }
   }
@@ -1424,6 +2059,22 @@ function sha256(abs: string): string {
   return createHash('sha256').update(readFileSync(abs)).digest('hex');
 }
 
+/** Pontos testados e regiões de interpolação declarada, legíveis (sem envoltória mínimo–máximo). */
+function textoCobertura(c: Pick<Cobertura, 'pontos' | 'regioes'>, eixos: readonly { nome: string; unidade: string }[]): string {
+  const u = (n: string) => eixos.find((e) => e.nome === n)?.unidade ?? '';
+  const pts = c.pontos.map((p) => Object.entries(p.coordenadas).map(([n, x]) => `${n} = ${fmtSI(x)} ${u(n)}`.trim()).join(', '));
+  const rgs = c.regioes.map((r) => Object.entries(r.intervalos).map(([n, i]) => `${n} ∈ ${textoIntervalo(i)} ${u(n)}`.trim()).join(' × '));
+  return [pts.length ? `pontos ${pts.join('; ')}` : 'nenhum ponto', rgs.length ? `regiões ${rgs.join('; ')}` : 'nenhuma região de interpolação'].join('; ');
+}
+
+/** Domínio legível: eixos com o conjunto, categorias e regiões excluídas. */
+function textoDominio(d: Dominio): string {
+  const eixos = d.eixos.map((e) => `${e.nome} (${e.grandeza}) ∈ ${textoConjunto(e.conjunto)} ${e.unidade}${e.incerteza ? `, incerteza ${fmtSI(e.incerteza.valor)} ${e.unidade} (${e.incerteza.natureza})` : ''}`);
+  const cats = Object.entries(d.categorias).map(([k, vs]) => `${k} ∈ {${vs.join(', ')}}`);
+  const exc = d.excluidas.map((r) => `exceto ${Object.entries(r.eixos).map(([n, u]) => `${n} ∈ ${textoConjunto(u)}`).join(' × ')} (${r.motivo})`);
+  return [...eixos, ...cats, ...exc].join('; ') || 'sem eixos nem categorias';
+}
+
 // ---------------------------------------------------------------------------------------------- relatório
 
 const NOME_CAMADA: Record<Camada, string> = {
@@ -1441,6 +2092,7 @@ export function relatorioMarkdown(r: ResultadoCompilacao): string {
   l.push('# Relatório do compilador da BCCT', '');
   l.push('Gerado por `tools/bcct/compilador.ts`. Cada camada é independente: passar numa não diz nada sobre a seguinte. Consistência dimensional não prova validade física; caso de verificação que passa não é validação; validação não é autorização.', '');
   l.push('Regras da etapa K+: só violação de domínio declarada pela implementação conta como recusa; cada tolerância declara o tipo (computacional, erro de modelo, incerteza experimental); X1 exige caso de verificação que passe executando o código do app marcado; VC2 exige dados independentes do ajuste e VC3 as condições de uso do app; R2 e R3 exigem registro de revisão da versão atual; só dependência computacional (depende_de, deriva_de) propaga a exigência de autorização.', '');
+  l.push('Regras da complementação final da K+: a evidência vem da função que de fato rodou, do arquivo em que o motor JavaScript diz que ela foi definida e do marcador BCCT da declaração dela; grandezas se comparam pela identidade (GRZ, e_um, unidades aceitas e reservadas), não só pela dimensão; a cobertura demonstrada é a dos pontos testados e da interpolação declarada, nunca a envoltória mínimo–máximo; só a comparação com evidência experimental ou de campo (validação empírica) sobe a VC.', '');
   l.push(`Entradas: ${r.entradas} (${Object.entries(r.porTipo).map(([t, n]) => `${t} ${n}`).join(', ')}). Erros: ${r.erros}. Avisos: ${r.avisos}.`, '');
   for (const c of CAMADAS) {
     const ds = r.diagnosticos.filter((d) => d.camada === c);
@@ -1452,23 +2104,38 @@ export function relatorioMarkdown(r: ResultadoCompilacao): string {
       l.push('');
     }
   }
-  l.push('## Casos CV executados', '', '| Caso | Executor | Propósito | Independência | Resultado | Classe | Comparações | Detalhe |', '|---|---|---|---|---|---|---|---|');
+  l.push('## Casos CV executados', '', '| Caso | Executor | Função | Íntegro | Propósito | Comparação | Resultado | Classe | Comparações | Detalhe |', '|---|---|---|---|---|---|---|---|---|---|');
   for (const c of r.casos) {
     const det = c.motivo ?? c.comparacoes.map((x) => `${x.saida}: ${fmt(x.obtido)} × ${fmt(x.esperado)}${x.desvioRelativo !== null ? `, desvio ${x.desvioRelativo.toExponential(3)}` : ''}; ${x.tipoTolerancia}: ${x.criterio}`).join('; ');
-    l.push(`| ${c.id} | ${c.executor} | ${c.proposito} | ${c.independencia} | ${c.situacao} | ${c.classe ?? ''} | ${c.comparacoes.filter((x) => x.passou).length}/${c.comparacoes.length} | ${det.replace(/\|/g, '\\|')} |`);
+    l.push(`| ${c.id} | ${c.executor} | ${c.funcao ?? '—'} | ${c.integro ? 'sim' : 'não'} | ${c.proposito} | ${c.comparacao ?? c.independencia} | ${c.situacao} | ${c.classe ?? ''} | ${c.comparacoes.filter((x) => x.passou).length}/${c.comparacoes.length} | ${det.replace(/\|/g, '\\|')} |`);
   }
-  l.push('', '## Evidências de verificação e validação', '', 'Uma linha por par (entrada, caso). A versão da implementação é o SHA-256 do módulo executado (12 primeiros algarismos aqui; completo no resultado do compilador).', '');
-  l.push('| Entrada (versão) | Relação | Caso (versão do CV) | Módulo | SHA-256 | Marcador | Âmbito | Oráculo | Resultado |', '|---|---|---|---|---|---|---|---|---|');
+  l.push('', '## Evidências de verificação e validação', '', 'Uma linha por par (entrada, caso). A função é a que rodou; o módulo, o arquivo em que o motor JavaScript diz que ela foi definida (igual ao declarado, ou não haveria evidência); a declaração e o marcador BCCT estão nesse arquivo. A versão da implementação é o SHA-256 do módulo executado (12 primeiros algarismos aqui; completo no resultado do compilador).', '');
+  l.push('| Entrada (versão) | Relação | Caso (versão do CV) | Comparação | Função | Declaração | Marcador | SHA-256 | Âmbito | Oráculo | Resultado |', '|---|---|---|---|---|---|---|---|---|---|---|');
   for (const e of r.evidencias) {
-    l.push(`| ${e.entrada} (v${e.versaoEntrada}) | ${e.relacao} | ${e.caso} (v${e.versaoCV}) | ${e.modulo} | ${e.sha256.slice(0, 12)} | ${e.marcador ?? '—'} | ${e.ambito} | ${`${e.oraculo.origem}; ${e.oraculo.versao}`.replace(/\|/g, '\\|')} | ${e.situacao}${e.classe ? ` (${e.classe})` : ''}, ${e.comparacoes.filter((x) => x.passou).length}/${e.comparacoes.length} |`);
+    l.push(`| ${e.entrada} (v${e.versaoEntrada}) | ${e.relacao} | ${e.caso} (v${e.versaoCV}) | ${e.comparacao ?? e.independencia} | ${e.funcao} | ${e.declaracao} | ${e.marcador} | ${e.sha256.slice(0, 12)} | ${e.ambito} | ${`${e.oraculo.origem}; ${e.oraculo.versao}`.replace(/\|/g, '\\|')} | ${e.situacao}${e.classe ? ` (${e.classe})` : ''}, ${e.comparacoes.filter((x) => x.passou).length}/${e.comparacoes.length} |`);
   }
   l.push('', '## Estados', '', '| ID | Tipo | Natureza | E | VC | Escopo da VC | A | R | X | U |', '|---|---|---|---|---|---|---|---|---|---|');
   for (const s of [...r.estados].sort((a, b) => a.id.localeCompare(b.id, 'pt', { numeric: true }))) {
     const e = s.escopoValidacao;
-    const esc = e ? `${e.abrangencia}: ${e.grandezas.join(', ')}; ${Object.entries(e.faixas).map(([n, f]) => (f.min === f.max ? `${n} = ${fmt(f.min)} ${f.unidade}` : `${n} de ${fmt(f.min)} a ${fmt(f.max)} ${f.unidade}`)).join('; ')} (${e.cvs.join(', ')})` : '';
+    const esc = e ? `${e.abrangencia}: ${e.grandezas.join(', ')}; ${textoCobertura(e, s.dominios?.validado.vc1.eixos ?? [])} (${e.cvs.join(', ')})` : '';
     l.push(`| ${s.id} | ${s.tipo} | ${s.natureza ?? ''} | ${s.conteudo ?? ''} | ${s.validacao ?? ''} | ${esc} | ${s.autorizacao ?? ''} | ${s.revisao ?? ''} | ${s.execucao} | ${s.uso} |`);
   }
-  l.push('', '## Hipóteses concorrentes (índice estático, sem pesos)', '');
+  l.push('', '## Domínios e cobertura demonstrada', '');
+  l.push('Declarado: onde a entrada diz valer. Investigado: o que cada caso CV examinou. Verificado: a cobertura dos casos de verificação que passam com evidência. Validado: a dos casos de validação empírica aprovados (VC1; VC2 só com dados independentes do ajuste). Abrangência calculada: nenhuma, pontual, regional ou abrangente (contém todo o domínio declarado). A capacidade de representar “abrangente” não concede essa classificação a nenhum registro.', '');
+  const comDominios = [...r.estados].filter((s) => s.dominios).sort((a, b) => a.id.localeCompare(b.id, 'pt', { numeric: true }));
+  if (!comDominios.length) l.push('Nenhuma entrada com domínio declarado ou investigado.', '');
+  for (const s of comDominios) {
+    const d = s.dominios!;
+    const cob = (c: Cobertura) => `${c.abrangencia}; ${textoCobertura(c, c.eixos)}${c.cvs.length ? ` (${c.cvs.join(', ')})` : ''}${c.foraDoDeclarado.length ? `; ${c.foraDoDeclarado.length} ponto(s) fora do declarado, que não contam` : ''}${c.naoConferida ? `; não conferida: ${c.naoConferida}` : ''}`;
+    l.push(`### ${s.id}`, '', '| Domínio | Conteúdo |', '|---|---|');
+    l.push(`| Declarado | ${(d.declarado ? textoDominio(d.declarado) : 'não declarado').replace(/\|/g, '\\|')} |`);
+    for (const i of d.investigado) l.push(`| Investigado (${i.cv}) | ${textoDominio(i.dominio).replace(/\|/g, '\\|')} |`);
+    if (!d.investigado.length) l.push('| Investigado | nenhum caso declara domínio investigado |');
+    l.push(`| Verificado | ${cob(d.verificado).replace(/\|/g, '\\|')} |`);
+    l.push(`| Validado (VC1) | ${cob(d.validado.vc1).replace(/\|/g, '\\|')} |`);
+    l.push(`| Validado (VC2) | ${cob(d.validado.vc2).replace(/\|/g, '\\|')} |`, '');
+  }
+  l.push('## Hipóteses concorrentes (índice estático, sem pesos)', '');
   l.push('Força ordinal da regra, nunca probabilidade calibrada. “Discriminada” quer dizer que ao menos uma evidência da regra tem sentido oposto numa relação causal registrada da hipótese concorrente.', '');
   for (const h of r.hipoteses) {
     l.push(`### ${h.regra} · ${h.hipotese}${h.forca ? ` (força ${h.forca})` : ''}`, '', '| Concorrente | Compatíveis | Contrárias | Sem relação registrada | Discriminada |', '|---|---|---|---|---|');
