@@ -1,11 +1,13 @@
-import { useState } from 'preact/hooks';
+import { useRef, useState } from 'preact/hooks';
 import { fluido, pressaoSaturacao, temperaturaSaturacaoDetalhada, faixaTabela, FONTE_TABELAS } from '../core/saturacao';
 import { UNIDADES, manometricaParaAbsoluta, pressaoAtmosferica } from '../core/unidades';
 import type { Config } from './config';
 import { CampoNumero, Cartao, fmt, lerNumero } from './campos';
 import { BotaoFichaFluido } from './FichaFluido';
+import { ReguaPT } from './new/Regua';
 
-export function TabelaPT({ cfg }: { cfg: Config; set: (m: Partial<Config>) => void }) {
+export function TabelaPT({ cfg, novo = false }: { cfg: Config; set: (m: Partial<Config>) => void; novo?: boolean }) {
+  const tabela = useRef<HTMLDivElement>(null);
   const [p, setP] = useState('');
   const [t, setT] = useState('');
   const f = fluido(cfg.fluido);
@@ -32,6 +34,7 @@ export function TabelaPT({ cfg }: { cfg: Config; set: (m: Partial<Config>) => vo
 
   return (
     <>
+      {novo && <ReguaPT cfg={cfg} aoTabela={() => tabela.current?.scrollIntoView({ behavior: 'smooth', block: 'start' })} />}
       <Cartao titulo="Converter">
         <CampoNumero formato="linha" rotulo="Pressão lida no manômetro" unidade={u.rotulo} valor={p} onValor={setP} />
         {pAbs !== null && (
@@ -51,6 +54,7 @@ export function TabelaPT({ cfg }: { cfg: Config; set: (m: Partial<Config>) => vo
         )}
         {mistura && <p class="nota">Mistura: use orvalho para superaquecimento e bolha para sub-resfriamento. Carregue sempre em fase líquida.</p>}
       </Cartao>
+      <div ref={tabela} class="ancora-tabela" />
       <Cartao titulo={<span class="titulo-com-info">{`${f.rotulo} em ${u.rotulo}, a ${alt} m`}<BotaoFichaFluido id={f.id} rotulo={f.rotulo} /></span>} classe="cartao-tabela">
         <table class="tabela">
           <thead><tr><th>°C</th>{mistura ? <><th>Bolha</th><th>Orvalho</th></> : <th>Pressão</th>}</tr></thead>

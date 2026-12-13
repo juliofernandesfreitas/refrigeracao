@@ -15,6 +15,18 @@ export interface Novidade {
 
 export const NOVIDADES: readonly Novidade[] = [
   {
+    id: '2026-12-13 15:30',
+    versao: '0.1.108',
+    titulo: 'Novo tema New: modo campo com manômetros em arco',
+    itens: [
+      'Em Mais › Aparência há o tema New: fundo quase preto (economiza bateria na tela OLED), manômetros de baixa e alta em arco, as seis leituras (evaporação, condensação, pinças, SA e SR) em cartões e a tendência dos últimos 15 minutos, tudo com os instrumentos reais.',
+      'Aparelhos ganha as fichas Ao vivo, Gráfico e Vácuo. No Gráfico: pressões ou SA e SR de 3, 6 ou 15 minutos, cursor para ler qualquer instante, últimas leituras e exportação CSV. No Vácuo: arco do testo 552, meta editável, variação em 1 minuto e curva de vácuo com a linha da meta.',
+      'Pausar congela a tela para anotar (a gravação continua); Salvar leva as leituras do manifold para o Diagnóstico. Sem sinal, a curva para e aparece a hora da última leitura, sem inventar valores.',
+      'Consulta › P×T ganha a régua de saturação com bolha e orvalho, e a Estática mostra a comparação com orvalho e bolha do gás escolhido. Mais ganha "Trabalho": atalhos para os instrumentos, sensores e medições salvas.',
+      'Os outros temas continuam iguais; o New é só mais uma opção.',
+    ],
+  },
+  {
     id: '2026-12-09 03:30',
     versao: '0.1.107',
     titulo: 'Debater com IA as falhas sugeridas no Diagnóstico',

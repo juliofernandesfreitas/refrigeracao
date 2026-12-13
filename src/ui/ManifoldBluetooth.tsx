@@ -68,6 +68,9 @@ export function conectarManifoldAoAbrir(): Promise<void> {
   });
 }
 
+/** Situação agora (sem assinar as mudanças). */
+export function situacaoManifold(): SituacaoAoVivo { return manifold().situacao(); }
+
 /** Mínimo e máximo das pressões (psi) desde que conectou. */
 export function extremosDoManifold(): Extremos { return extremos; }
 
