@@ -90,7 +90,8 @@ export default defineConfig({
         ],
       },
       workbox: {
-        globPatterns: ['**/*.{js,css,html,svg,png,json,woff2}'],
+        globPatterns: ['**/*.{js,css,html,svg,png,json,woff2}', 'assets/{manifold,vacuometro,relogio}-*.webp'],
+        // As fotos dos aparelhos do tema New (Dispositivos) também ficam offline: são poucos KB.
         // versao.json e o pacote do APK ficam fora do cache offline.
         globIgnores: ['versao.json', 'atualizacao/**'],
       },
