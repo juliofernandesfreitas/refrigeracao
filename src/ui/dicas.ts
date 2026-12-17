@@ -51,7 +51,7 @@ export const DICAS: readonly Dica[] = [
   { id: 'consulta-compressores-busca', tela: 'consulta.compressores', icone: 'lupa', titulo: 'Ficha do compressor',
     texto: 'Digite o modelo da etiqueta, inteiro ou só um pedaço, sem se preocupar com espaço ou hífen. Toque em Copiar para levar a ficha ao orçamento ou à conversa.' },
   { id: 'consulta-controladores-busca', tela: 'consulta.controladores', icone: 'circuito', titulo: 'Funções do controlador',
-    texto: 'Escolha marca e modelo e busque pelo código (F01, r.d) ou por palavra (degelo, retardo). Em Ligação elétrica estão os bornes e o limite de cada relé.' },
+    texto: 'Busque a controladora pelo nome ou modelo. Em Parâmetros busque pelo código (F01, r.d) ou palavra (degelo). Em Diagrama elétrico estão os bornes e o limite de cada relé.' },
   { id: 'consulta-carga-adega', tela: 'consulta.carga', icone: 'taca', titulo: 'Carga térmica da adega',
     texto: 'Preencha medidas, paredes e o ar em volta. Em Resultado vem a carga com a conta de cada parcela; em Equipamentos, o evaporador, o compressor e o condensador.' },
   // Aparelhos

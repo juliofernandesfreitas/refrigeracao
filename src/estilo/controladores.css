@@ -9,7 +9,7 @@
 .ctrl-modelo { font-size: var(--fs-tela); font-weight: var(--fw-display); line-height: 1.15; }
 .ctrl-resumo { font-size: var(--fs-corpo); margin-top: var(--e1); }
 
-.ctrl-abas { display: grid; grid-template-columns: repeat(3, 1fr); gap: 4px; padding: 4px; border-radius: 16px; background: var(--cor-superficie); border: 1.5px solid var(--cor-borda-campo); }
+.ctrl-abas { display: grid; grid-auto-flow: column; grid-auto-columns: 1fr; gap: 4px; padding: 4px; border-radius: 16px; background: var(--cor-superficie); border: 1.5px solid var(--cor-borda-campo); }
 .ctrl-abas button {
   min-height: var(--toque-grande); border: 0; border-radius: 12px; background: transparent; color: var(--cor-tinta);
   font-size: var(--fs-corpo); font-weight: var(--fw-medio);

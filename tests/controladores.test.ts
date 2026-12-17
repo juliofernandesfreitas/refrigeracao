@@ -4,7 +4,7 @@ import { join } from 'node:path';
 import Ajv2020 from 'ajv/dist/2020';
 import schema from '../assets/controladores/controlador.schema.json';
 import { CONTROLADORES, acharControlador, marcas, modelosDaMarca, validarControlador } from '../src/core/controladores/catalogo';
-import { buscarEm, buscarParametros, chaveCodigo } from '../src/core/controladores/busca';
+import { buscarEm, buscarModelos, buscarParametros, chaveCodigo } from '../src/core/controladores/busca';
 import { CATEGORIAS, type Controlador } from '../src/core/controladores/tipos';
 
 const PASTA = join(__dirname, '../assets/controladores');
@@ -161,5 +161,24 @@ describe('busca de parâmetros', () => {
     const a = buscarEm(CONTROLADORES, 'diferencial');
     expect(new Set(a.map((x) => x.controlador.id)).size).toBe(CONTROLADORES.length);
     expect(buscarEm(CONTROLADORES, 'F02').every((x) => x.porCodigo)).toBe(true);
+  });
+});
+
+describe('busca de modelos na lista', () => {
+  const ids = (t: string) => buscarModelos(CONTROLADORES, t).map((c) => c.id);
+  it('texto vazio devolve todos', () => expect(ids('  ')).toHaveLength(CONTROLADORES.length));
+  it('acha por fabricante, sem maiúsculas', () => {
+    expect(ids('FULL gauge')).toHaveLength(modelosDaMarca('Full Gauge').length);
+    expect(ids('coel')).toEqual(['coel_tlz11']);
+  });
+  it('acha por modelo ou parte, ignorando hífen e espaço', () => {
+    expect(ids('tc900e')).toContain('fullgauge_tc900e_power');
+    expect(ids('TC-900 E')).toContain('fullgauge_tc900e_log');
+    expect(ids('mt 512')).toContain('fullgauge_mt512e_2hp');
+  });
+  it('acha pelo código de identificação', () => expect(ids('fullgauge_tc900e_power')).toEqual(['fullgauge_tc900e_power']));
+  it('várias palavras: todas precisam aparecer', () => {
+    expect(ids('full 900')).toContain('fullgauge_tc900e_power');
+    expect(ids('coel 900')).toEqual([]);
   });
 });
