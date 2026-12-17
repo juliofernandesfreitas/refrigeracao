@@ -1,0 +1,16 @@
+id: CALLEN-1985
+tipo: livro
+titulo: Thermodynamics and an Introduction to Thermostatistics
+edicao: "2.ª edição (segundo o BCCT-11, PB-066)"
+autor_ou_editor: H. B. Callen
+ano: 1985
+acesso: alvo
+acesso_nota: "Alvo de pesquisa do PB-006 e do PB-066: não consultado no piloto. Editora, ISBN, capítulos e páginas a confirmar no livro aberto. Nenhuma entrada se apoia só nele."
+licenca: "Obra protegida (presumido); citar e parafrasear."
+situacao: vigente
+versao: 1
+historico:
+  - versao: 1
+    data: "2026-12-10"
+    por: Claude Code
+    nota: "Registrada como alvo no piloto da etapa K."

@@ -1,0 +1,155 @@
+# Gerado por tools/bcct/taxonomia.ts a partir do BCCT-09. Não editar à mão: mude o documento e regenere (npm run bcct:gerar).
+id: TX-13
+titulo: Escoamento multifásico
+versao: 1
+situacao: aprovada
+area: III
+nucleo: true
+prioridade: true
+grau: D4
+nos:
+  - id: TX-13.1
+    titulo: Fundamentos
+    situacao: aprovada
+    grau: D4
+    capitulos:
+      - Título
+      - fração de vazio
+      - velocidades superficiais
+      - fluxo mássico
+      - deslizamento entre fases
+    ancoras:
+      - modelo homogêneo
+      - correlações de fração de vazio de Zivi, Lockhart-Martinelli e Rouhani-Axelsson (forma de Steiner)
+      - modelo de deriva de Zuber-Findlay
+    liga_com:
+      - TX-30.9
+    notas: "Liga com: TX-30.9 (inventário de carga de fluido depende da fração de vazio)."
+  - id: TX-13.2
+    titulo: Padrões de escoamento
+    situacao: aprovada
+    grau: D4
+    capitulos:
+      - Estratificado, ondulado, intermitente, anular, névoa
+      - transições
+      - escoamento em microcanais
+    ancoras:
+      - mapas de Baker, Taitel-Dukler, Kattan-Thome-Favrat, Wojtan-Ursenbacher-Thome e Barnea (vertical)
+  - id: TX-13.3
+    titulo: Queda de pressão bifásica
+    situacao: aprovada
+    grau: D4
+    capitulos:
+      - Componentes de atrito, gravitacional e de aceleração
+      - perdas em curvas e acessórios
+    ancoras:
+      - Lockhart-Martinelli
+      - Chisholm
+      - Friedel
+      - Müller-Steinhagen e Heck
+      - Grönnerud
+    liga_com:
+      - TX-30.8
+    notas: "Liga com: TX-30.8 (dimensionamento de linhas em K equivalentes)."
+  - id: TX-13.4
+    titulo: Ebulição em escoamento
+    situacao: aprovada
+    grau: D4
+    capitulos:
+      - Regimes nucleado e convectivo
+      - secagem da parede (*dryout*)
+      - fluxo crítico. (Correlações em TX-14.6.)
+  - id: TX-13.5
+    titulo: Condensação em escoamento
+    situacao: aprovada
+    grau: D4
+    capitulos:
+      - Regimes
+      - efeito do padrão de escoamento. (Correlações em TX-14.7.)
+  - id: TX-13.6
+    titulo: Vaporização súbita e escoamento metaestável
+    situacao: aprovada
+    grau: D4
+    capitulos:
+      - Expansão em capilares, orifícios e válvulas
+      - atraso de vaporização
+      - gás de vaporização súbita na linha de líquido
+      - escoamento crítico bifásico
+    ancoras:
+      - modelo homogêneo em equilíbrio (HEM)
+      - modelos de Henry-Fauske e de Moody
+    no_app:
+      - EQU-006
+      - LAC-10
+      - LAC-14
+    notas: "No app: EQU-006 (risco de vaporização súbita), LAC-10, LAC-14."
+  - id: TX-13.7
+    titulo: Distribuição bifásica
+    situacao: aprovada
+    grau: D4
+    capitulos:
+      - Distribuidores de evaporador
+      - má distribuição em coletores de microcanal
+      - efeitos na capacidade e no superaquecimento
+    no_app:
+      - LAC-31
+    notas: "No app: LAC-31 (distribuidor entupido)."
+  - id: TX-13.8
+    titulo: Arraste e retorno de óleo
+    situacao: aprovada
+    grau: D4
+    capitulos:
+      - Filme de óleo em subidas de sucção
+      - velocidade mínima de arraste
+      - acúmulo de óleo em evaporadores
+      - escoamento refrigerante-óleo
+    ancoras:
+      - critérios de velocidade mínima de arraste usados no ASHRAE Refrigeration (trabalhos de Jacobs e colaboradores, a confirmar)
+      - número de Froude modificado (Wallis)
+    no_app:
+      - LAC-09
+      - PQ-21
+  - id: TX-13.9
+    titulo: Escoamentos com sólidos
+    situacao: aprovada
+    grau: D4
+    capitulos:
+      - Pasta de gelo
+      - partículas e contaminantes
+  - id: TX-13.10
+    titulo: Instabilidades bifásicas
+    situacao: aprovada
+    grau: D4
+    capitulos:
+      - Instabilidade de Ledinegg
+      - ondas de densidade
+      - escoamento em golfadas
+      - interação com o controle da VET
+    liga_com:
+      - TX-25.3
+    no_app:
+      - LAC-26
+  - id: TX-13.11
+    titulo: Escoamento supercrítico e perto do ponto crítico
+    situacao: aprovada
+    grau: D4
+    capitulos:
+      - Pseudoebulição
+      - propriedades muito variáveis
+      - resfriador de gás de CO₂
+    no_app:
+      - LAC-07
+      - PQ-19
+  - id: TX-13.12
+    titulo: Medição em escoamento bifásico
+    situacao: aprovada
+    grau: D4
+    capitulos:
+      - Visor de líquido e sua interpretação
+      - sensores capacitivos de título
+      - métodos ópticos e tomográficos
+historico:
+  - versao: 1
+    data: 2026-12-17
+    por: Claude Code (gerado por tools/bcct/taxonomia.ts)
+    nota: "Gerado do docs/bcct/BCCT-09-TAXONOMIA-CIENTIFICA-ENCICLOPEDICA.md (versão 2.1). Situação “aprovada”: decisão P-01 do Júlio, 2026-12-09 (BCCT-00 §7), que aprovou as 58 disciplinas e as 542 subdisciplinas. O documento é a fonte do mapa; este arquivo é gerado, não editado à mão."

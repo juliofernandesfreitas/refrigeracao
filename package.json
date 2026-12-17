@@ -9,6 +9,7 @@
     "preview": "vite preview",
     "test": "vitest run",
     "bcct": "vitest run tests/bcct",
+    "bcct:gerar": "node tools/bcct/gerar.mjs",
     "tabelas": "python3 tools/gerar_tabelas.py",
     "android": "npm run build && cap sync android"
   },

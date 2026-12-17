@@ -1,0 +1,170 @@
+# Gerado por tools/bcct/taxonomia.ts a partir do BCCT-09. Não editar à mão: mude o documento e regenere (npm run bcct:gerar).
+id: TX-04
+titulo: Modelagem matemática e teoria de sistemas
+versao: 1
+situacao: aprovada
+area: I
+nucleo: false
+prioridade: true
+grau: D4
+nos:
+  - id: TX-04.1
+    titulo: Princípios de modelagem
+    situacao: aprovada
+    grau: D4
+    capitulos:
+      - Hipóteses e escalas
+      - análise de ordem de grandeza
+      - parcimônia
+      - modelos de primeiros princípios, empíricos e de caixa cinza
+      - domínio de validade
+    ancoras:
+      - navalha de Occam como critério de escolha, não como lei
+      - adimensionalização antes de simplificar
+      - separação de escalas de tempo (rápida, lenta)
+      - modelo de caixa cinza = estrutura física + parâmetros ajustados
+      - registro explícito do domínio de validade de cada modelo (campo obrigatório do tipo `MOD`, [BCCT-12](BCCT-12-ARQUITETURA-DE-CONSUMO-DO-CONHECIMENTO.md), §4.1)
+    liga_com:
+      - TX-01.7
+  - id: TX-04.2
+    titulo: Parâmetros concentrados e distribuídos
+    situacao: aprovada
+    grau: D4
+    capitulos:
+      - Modelos zero-dimensionais
+      - discretização espacial
+      - modelos de fronteira móvel (*moving boundary*) e de volumes finitos para trocadores com mudança de fase
+    ancoras:
+      - modelo de fronteira móvel com zonas de líquido, bifásico e vapor
+      - troca de modelo quando uma zona desaparece (*switched moving boundary*; McKinley e Alleyne, a confirmar)
+      - comparação de custo e precisão entre fronteira móvel e volumes finitos (literatura de modelagem dinâmica de ciclos, a confirmar)
+    liga_com:
+      - TX-30.12
+      - TX-50.1
+  - id: TX-04.3
+    titulo: Identificação de sistemas
+    situacao: aprovada
+    grau: D4
+    capitulos:
+      - Modelos ARX e ARMAX
+      - espaço de estados
+      - identificação a partir de dados de campo e de gravações
+    ancoras:
+      - Ljung, *System Identification*
+      - Box e Jenkins (séries temporais)
+      - excitação persistente
+      - validação cruzada do modelo identificado
+      - identificação de constantes de tempo de câmaras a partir de gravações de temperatura
+    liga_com:
+      - TX-02.7
+      - TX-25.1
+  - id: TX-04.4
+    titulo: Redução de ordem e modelos substitutos
+    situacao: aprovada
+    grau: D4
+    capitulos:
+      - Decomposição ortogonal própria (POD)
+      - metamodelos (polinomiais, krigagem, redes neurais)
+      - emuladores de modelos caros
+    ancoras:
+      - POD (Lumley; Holmes, Lumley e Berkooz)
+      - krigagem e processos gaussianos (Rasmussen e Williams)
+      - amostragem por hipercubo latino
+      - erro de extrapolação do substituto fora do conjunto de treino
+    liga_com:
+      - TX-17.9
+      - TX-03.13
+    notas: "Liga com: TX-17.9 (aplicação a CFD), TX-03.13."
+  - id: TX-04.5
+    titulo: Modelagem orientada a equações
+    situacao: aprovada
+    grau: D4
+    capitulos:
+      - Modelagem acausal (Modelica)
+      - grafos de ligação (*bond graphs*)
+      - modelagem de redes termofluidas
+    ancoras:
+      - sistemas de equações diferenciais-algébricas (DAE) e índice diferencial
+      - grafos de ligação (Karnopp, Margolis e Rosenberg)
+      - conservação de massa e energia em redes
+    escopo: este nó trata do formalismo; as ferramentas e bibliotecas estão em TX-50.3
+    liga_com:
+      - TX-50.3
+      - TX-03.5
+  - id: TX-04.6
+    titulo: Sistemas híbridos e de eventos discretos
+    situacao: aprovada
+    grau: D4
+    capitulos:
+      - Máquinas de estado
+      - autômatos híbridos
+      - ciclos liga-desliga
+      - degelo como evento
+    ancoras:
+      - autômatos híbridos (Henzinger, a confirmar)
+      - detecção de eventos na integração numérica
+      - fenômeno de Zeno
+      - ciclagem do termostato como sistema híbrido
+    liga_com:
+      - TX-25.10
+  - id: TX-04.7
+    titulo: Validação de modelos
+    situacao: aprovada
+    grau: D4
+    capitulos:
+      - Comparação com experimento
+      - métricas de concordância
+      - extrapolação e seus riscos
+    ancoras:
+      - distinção entre verificação (resolver certo as equações) e validação (resolver as equações certas) (Oberkampf e Roy, *Verification and Validation in Scientific Computing*; AIAA G-077, a confirmar)
+      - incerteza de forma do modelo
+      - calibração bayesiana de modelos (Kennedy e O'Hagan, 2001)
+      - métricas de validação
+    escopo: nó geral; as especializações estão em TX-03.10 (software), TX-17.7 (CFD) e TX-50.8 (simuladores)
+    liga_com:
+      - TX-03.10
+      - TX-02.5
+      - TX-17.7
+      - TX-50.8
+  - id: TX-04.8
+    titulo: Sistemas complexos e emergência
+    situacao: aprovada
+    grau: D4
+    capitulos:
+      - Sistemas não lineares acoplados
+      - redes
+      - emergência
+      - sistemas de sistemas
+      - cascatas de falhas
+      - criticalidade
+    ancoras:
+      - Simon, “The architecture of complexity” (1962)
+      - dinâmica não linear (Strogatz)
+      - ciência de redes (Barabási)
+      - propagação de falhas em redes acopladas (centrais frigoríficas com vários evaporadores e compressores)
+    liga_com:
+      - TX-01.11
+      - TX-44.2
+      - TX-46.1
+  - id: TX-04.9
+    titulo: Engenharia de sistemas
+    situacao: aprovada
+    grau: D4
+    capitulos:
+      - Requisitos
+      - arquitetura
+      - interfaces
+      - rastreabilidade de requisitos
+      - verificação e validação de sistemas
+      - ciclo de vida
+    ancoras:
+      - ISO/IEC/IEEE 15288 (processos do ciclo de vida de sistemas)
+      - manual de engenharia de sistemas do INCOSE
+      - matriz de rastreabilidade requisito → verificação (a mesma lógica do [BCCT-08](BCCT-08-MATRIZ-DE-VALIDACAO.md))
+    liga_com:
+      - TX-48.3
+historico:
+  - versao: 1
+    data: 2026-12-17
+    por: Claude Code (gerado por tools/bcct/taxonomia.ts)
+    nota: "Gerado do docs/bcct/BCCT-09-TAXONOMIA-CIENTIFICA-ENCICLOPEDICA.md (versão 2.1). Situação “aprovada”: decisão P-01 do Júlio, 2026-12-09 (BCCT-00 §7), que aprovou as 58 disciplinas e as 542 subdisciplinas. O documento é a fonte do mapa; este arquivo é gerado, não editado à mão."

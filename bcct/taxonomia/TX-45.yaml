@@ -1,0 +1,103 @@
+# Gerado por tools/bcct/taxonomia.ts a partir do BCCT-09. Não editar à mão: mude o documento e regenere (npm run bcct:gerar).
+id: TX-45
+titulo: Engenharia de segurança
+versao: 1
+situacao: aprovada
+area: VIII
+nucleo: true
+prioridade: false
+grau: D3
+nos:
+  - id: TX-45.1
+    titulo: Segurança dos fluidos
+    situacao: aprovada
+    grau: D3
+    capitulos:
+      - Limites de carga por classe e por ambiente
+      - ventilação
+      - detecção
+      - zonas classificadas
+      - LFL e fontes de ignição
+      - amônia (toxicidade, IDLH)
+      - CO₂ (asfixia; limites de exposição)
+    ancoras:
+      - ISO 5149
+      - EN 378
+      - ASHRAE 15 e 34
+      - IEC 60335-2-24, -2-40 e -2-89
+      - ABNT NBR 16069 (a confirmar a edição vigente)
+      - ABNT NBR IEC 60079 para atmosferas explosivas
+    no_app:
+      - FLU-004
+      - LAC-01
+      - PQ-17
+  - id: TX-45.2
+    titulo: Segurança de pressão
+    situacao: aprovada
+    grau: D3
+    capitulos:
+      - Pressões de projeto
+      - dispositivos de alívio
+      - ensaios
+      - NR-13 (vasos de pressão)
+    liga_com:
+      - TX-21.3
+  - id: TX-45.3
+    titulo: Segurança elétrica
+    situacao: aprovada
+    grau: D3
+    capitulos:
+      - NR-10
+    liga_com:
+      - TX-22.8
+  - id: TX-45.4
+    titulo: Segurança no trabalho do técnico
+    situacao: aprovada
+    grau: D3
+    capitulos:
+      - Trabalho em altura (NR-35)
+      - espaços confinados (NR-33)
+      - queimaduras por frio e por brasagem
+      - cilindros
+      - manuseio de nitrogênio
+      - recolhimento de fluidos inflamáveis
+      - EPI
+  - id: TX-45.5
+    titulo: Segurança funcional
+    situacao: aprovada
+    grau: D3
+    capitulos:
+      - IEC 61508 e 61511
+      - níveis de integridade de segurança (SIL)
+      - intertravamentos
+  - id: TX-45.6
+    titulo: Gerenciamento de risco
+    situacao: aprovada
+    grau: D3
+    capitulos:
+      - Matrizes de risco
+      - HAZOP
+      - análise de consequências de vazamento (dispersão de gases pesados e inflamáveis)
+  - id: TX-45.7
+    titulo: Fogo
+    situacao: aprovada
+    grau: D3
+    capitulos:
+      - Comportamento ao fogo de isolantes
+      - painéis PIR e EPS
+      - compartimentação
+  - id: TX-45.8
+    titulo: Segurança das orientações do app
+    situacao: aprovada
+    grau: D3
+    capitulos:
+      - O que o app pode e não pode orientar
+      - avisos obrigatórios
+      - responsabilidade técnica (ART)
+      - limites de uma ferramenta de apoio
+    notas: "Liga com: BCCT-05 §6 (regras 1 e 2); BCCT-06 §3.7 (regra 3) e §6."
+historico:
+  - versao: 1
+    data: 2026-12-17
+    por: Claude Code (gerado por tools/bcct/taxonomia.ts)
+    nota: "Gerado do docs/bcct/BCCT-09-TAXONOMIA-CIENTIFICA-ENCICLOPEDICA.md (versão 2.1). Situação “aprovada”: decisão P-01 do Júlio, 2026-12-09 (BCCT-00 §7), que aprovou as 58 disciplinas e as 542 subdisciplinas. O documento é a fonte do mapa; este arquivo é gerado, não editado à mão."

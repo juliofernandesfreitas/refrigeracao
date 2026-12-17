@@ -1,6 +1,6 @@
 # BCCT-10 · Matriz de cobertura científica
 
-**Base de Conhecimento Científico e Técnico (BCCT)** · versão 2 · 2026-12-09
+**Base de Conhecimento Científico e Técnico (BCCT)** · versão 2.4 · 2026-12-17
 
 | Campo | Valor |
 |---|---|
@@ -69,10 +69,35 @@ Na versão 1, um só número (o nível C) tentava dizer tudo sobre um conhecimen
 |---|---|---|
 | **VC0** | Nenhuma evidência de validação registrada (pode estar correto; não foi mostrado) | Heurística de campo sem estudo |
 | **VC1** | A fonte publica a comparação com dados experimentais, e a BCCT conferiu essa comparação e o domínio em que ela vale | Correlação com o desvio declarado contra o banco de dados que a gerou |
-| **VC2** | Confirmação **independente**: outro grupo, outros dados ou outra formulação concordam dentro do domínio | Correlação testada por terceiros contra dados novos |
+| **VC2** | Confirmação **independente** por evidência experimental ou de campo que não participou do ajuste (outro grupo, outra medição, dados novos), dentro do domínio. Concordância com outra formulação ou outra base de referência é verificação cruzada e, sozinha, não sobe a VC | Correlação testada por terceiros contra dados novos |
 | **VC3** | Confirmação **nas condições de uso do app**: fluidos, faixas e equipamentos do campo, com dados experimentais ou casos de campo com causa confirmada | Regra de diagnóstico conferida em casos reais com o reparo confirmado |
 
 Regras: VC só sobe com evidência de grau “experimento” ou “campo” ([BCCT-12](BCCT-12-ARQUITETURA-DE-CONSUMO-DO-CONHECIMENTO.md), §7.9); revisão só por IA nunca muda VC; concordância entre IAs não conta como evidência; uma lei física consolidada pode ser registrada direto em VC2 com a fonte que documenta a confirmação experimental, e não “por ser óbvia”.
+
+*Classes de comparação* *(complementação final da K+, 2026-12-13; [BCCT-14](BCCT-14-RELATORIO-DA-FASE-1.md), §5)*. Toda comparação de um caso CV tem uma classe, pelo grau de independência declarado:
+
+| Comparação | Classe | Grau (`independencia`) | Sobe a VC? |
+|---|---|---|---|
+| Com o resultado matemático (solução analítica, identidade, limite) | Verificação matemática | `matematica` | Não |
+| Entre algoritmos ou implementações da mesma fonte | Verificação computacional | `implementacao` | Não |
+| Entre formulações científicas ou bases de referência | Verificação cruzada | `modelo`, `dados` | Não |
+| Com evidência experimental ou de campo | Validação científica empírica | `experimento`, `campo` | Sim, pelos critérios acima |
+
+Concordância entre modelos, por mais estreita, é verificação cruzada: não promove nenhum nível de VC sozinha. O compilador recusa caso de verificação com grau experimento ou campo (é validação, e precisa de escopo e domínio investigado) e caso de validação com outro grau.
+
+*Como o compilador aplica a escala* *(etapa K+, 2026-12-10; [BCCT-14](BCCT-14-RELATORIO-DA-FASE-1.md), §4.3, K-AUD-03 e K-AUD-09)*. Os critérios são cumulativos:
+
+- **VC1:** caso CV de validação, de grau experimento ou campo, que passe.
+- **VC2:** VC1 e um caso aprovado que declara dados independentes do ajuste da entrada.
+- **VC3:** VC2 e um caso aprovado nas condições de uso do app.
+
+Regras de aplicação:
+
+- **Declarações.** A independência e as condições de uso são declaradas no escopo do caso; o compilador exige a declaração, e o revisor R2 a confere.
+- **Escopo.** A VC aparece com o escopo da evidência: abrangência calculada, grandezas, pontos testados e regiões de interpolação declarada. Uma medição num ponto não valida a faixa inteira, e dois pontos testados não validam a região entre eles: a região só conta com espaçamento máximo declarado e justificado, entre pontos vizinhos testados, sem extrapolação (complementação da K+, KP-03).
+- **Domínios.** Domínio de validade declarado (onde a entrada diz valer), investigado (o que cada caso examinou), verificado (cobertura dos casos de verificação aprovados) e validado (cobertura dos casos de validação empírica aprovados) são quatro coisas diferentes e aparecem separadas no estado compilado (K-AUD-09). “Abrangente” só quando a cobertura validada contém todo o domínio declarado.
+- **Lei consolidada.** A regra acima sobre lei consolidada em VC2 exige, no compilador, um caso que reproduza a comparação publicada.
+- **Harmonização com o BCCT-12 §7.9** *(complementação final da K+)*. A divergência registrada na versão 2.2 (o exemplo “outra formulação” da linha VC2 contra a regra 3 do [BCCT-12](BCCT-12-ARQUITETURA-DE-CONSUMO-DO-CONHECIMENTO.md), §7.9) foi resolvida pelo Júlio pela distinção das classes de comparação acima: a linha VC2 passou a exigir evidência experimental ou de campo independente do ajuste, como a regra 3 já dizia. Texto anterior no histórico.
 
 ### 1.4 Regras entre os eixos
 
@@ -330,7 +355,7 @@ Ideias que a cobertura atual sugere. Cada uma depende de pesquisa (Programa A ou
 
 | ID | Disciplina | Oportunidade | Depende de | Estado |
 |---|---|---|---|---|
-| OPO-0001 | TX-27 | Mostrar a faixa de incerteza junto de SA, SR, DTD e CTOA | PQ-01 | registrada |
+| OPO-0001 | TX-27 | Mostrar a faixa de incerteza junto de SA, SR, DTD e CTOA | PQ-01 | analisada (etapa K; `bcct/oportunidades/`, com os 11 campos; não implementada) |
 | OPO-0002 | TX-46 | Diagnóstico calibrado com casos de campo e acurácia medida | LAC-02, PQ-05 | registrada |
 | OPO-0003 | TX-30.3 | Corrente, capacidade e potência esperadas pelo polinômio do compressor | PQ-06, PQ-08 | registrada |
 | OPO-0004 | TX-45 | Orientação de carga máxima e de ventilação para A2L e A3 (segurança do Programa A, mantida) | PQ-17 | registrada |
@@ -431,6 +456,8 @@ Quando o registro existir, um script do build (`tools/bcct/observatorio`, propos
 
 Os relatórios saem em Markdown, em `docs/bcct/observatorio/`, e em JSON para uma futura tela no app.
 
+*Etapa L (2026-12-17; [BCCT-14](BCCT-14-RELATORIO-DA-FASE-1.md), §6.5).* Implementado em `tools/bcct/observatorio.ts`, com o painel HTML em `tools/bcct/painel.ts`; tudo se regenera com `npm run bcct:gerar`, e um teste confere que o que está no repositório é o que o gerador produz. Os quatro relatórios existem ([`resumo.md`](observatorio/resumo.md), [`disciplinas/`](observatorio/disciplinas/), [`diferencas.md`](observatorio/diferencas.md) e [`fila-de-pesquisa.md`](observatorio/fila-de-pesquisa.md)), mais o [`observatorio.json`](observatorio/observatorio.json) e o [`painel.html`](observatorio/painel.html). Os 12 alertas da seção 7.4 estão implementados; o que não dá para conferir automaticamente (pontuação exibida como probabilidade, trecho reproduzido além do permitido) aparece como “não verificável automaticamente” ou, no primeiro caso, com uma varredura textual de apoio.
+
 ### 7.4 Alertas
 
 O gerador falha ou avisa quando encontrar:
@@ -463,8 +490,8 @@ O gerador falha ou avisa quando encontrar:
 | Fase | O que existe | Quando |
 |---|---|---|
 | 1 | Esta matriz, escrita à mão | Agora |
-| 2 | Relatórios gerados do registro em `docs/bcct/observatorio/` | Depois do piloto do registro ([BCCT-12](BCCT-12-ARQUITETURA-DE-CONSUMO-DO-CONHECIMENTO.md), §16) |
-| 3 | Tela de consulta para o Júlio (modo avançado do app ou página separada) | Depois da fase 2, se o Júlio aprovar |
+| 2 | Relatórios gerados do registro em `docs/bcct/observatorio/` | **Feita na etapa L** (2026-12-17; [BCCT-14](BCCT-14-RELATORIO-DA-FASE-1.md), §6.5) |
+| 3 | Tela de consulta para o Júlio (modo avançado do app ou página separada) | Depois da fase 2, se o Júlio aprovar. O `painel.html` da fase 2 é um arquivo gerado no repositório, não uma tela do app |
 
 ### 7.7 Indicadores objetivos (revisão 2)
 
@@ -496,6 +523,8 @@ Os indicadores se dividem em **três famílias que nunca se somam**: o **mapa** 
 
 **Como ler.** I-09 e I-11 a I-13 medem a qualidade do que o app usa, com o universo dos 130 itens. Eles não dizem nada sobre quanto da ciência a base cobre. I-01 a I-03 medem o tamanho do mapa, que pode crescer sem que nada tenha sido pesquisado. Um avanço real de conhecimento aparece em I-05, I-06, I-07, I-10 e I-14, que hoje estão em zero porque o registro ainda não existe: isso é o retrato honesto desta etapa, não uma falha.
 
+*Etapa L (2026-12-17; [BCCT-14](BCCT-14-RELATORIO-DA-FASE-1.md), §6.5).* Os 21 indicadores são calculados pelo Observatório a partir do registro, do compilador e destas tabelas, e ficam em [`observatorio/resumo.md`](observatorio/resumo.md), com o valor desta coluna ao lado. A coluna “Valor em 2026-12-09” desta tabela não muda: é o registro da contagem à mão, e o Observatório a lê para a comparação. Onde a fonte é documento, o cálculo bate com ela; I-04, I-10, I-20 e I-21 deixaram de ser “não computável”. A escala C calculada (seção 1.6) diverge da matriz da seção 4 em 5 de 58 disciplinas (TX-18, TX-34, TX-48, TX-49 e TX-50: C3 escrito, C2 calculado), porque o C3 dessas linhas vem de documento fora do registro, que o Observatório não enxerga.
+
 ---
 
 ## 8. Como esta matriz é atualizada
@@ -517,3 +546,7 @@ Enquanto estiver na fase 1:
 |---|---|---|
 | 1 | 2026-12-09 | Primeira versão: escala C0–C6; os 130 itens na taxonomia; matriz das 50 disciplinas; conhecimento parado e oportunidades; contradições; plano do Observatório |
 | 2 | 2026-12-09 | Segunda diretriz. **Seção 1 reescrita**: seis eixos (D, E, VC, X, A, U), os nove estados da diretriz, escala VC0–VC3, regras entre eixos; a escala C virou resumo (seções 1.5 e 1.6). **C6 renomeado**: era “Validado”, com o mesmo critério V3; passou a “Verificado contra referência independente”, porque V3 é verificação. Coluna “Validados (V3+)” da seção 4 renomeada “Verificados (V3+)”, pelo mesmo motivo. Disciplinas novas TX-51 a TX-58 e área IX na matriz; 15 disciplinas em D4; D5 piloto. Oportunidades com ID `OPO-0001` a `OPO-0018` (as 13 da versão 1 na mesma ordem, mais 5). Dependências novas na seção 6.2. Alertas: o de confiabilidade D/E passou a distinguir entrada nova de legado; três alertas novos. **Seção 7.7** nova, com 21 indicadores em famílias que não se somam, contados por script |
+| 2.1 | 2026-12-10 | Seção 5.3: `OPO-0001` passou de “registrada” a “analisada”, com o registro legível por máquina criado na etapa K ([BCCT-14](BCCT-14-RELATORIO-DA-FASE-1.md), §3). Nada implementado |
+| 2.2 | 2026-12-10 | Etapa K+ ([BCCT-14](BCCT-14-RELATORIO-DA-FASE-1.md), §4): nota na seção 1.3 sobre como o compilador aplica a escala VC (critérios cumulativos, escopo da evidência, lei consolidada) e a divergência entre o exemplo “outra formulação” e a regra 3 do BCCT-12 §7.9, deixada para o Júlio. Nenhum nível ou critério foi redefinido |
+| 2.3 | 2026-12-13 | Complementação final da K+ ([BCCT-14](BCCT-14-RELATORIO-DA-FASE-1.md), §5), harmonização pedida pelo Júlio. **Linha VC2 da §1.3 reescrita**; texto anterior: “Confirmação **independente**: outro grupo, outros dados ou outra formulação concordam dentro do domínio”. Tabela nova das classes de comparação (verificação matemática, computacional e cruzada; validação científica empírica). Item “Escopo” ampliado (texto anterior: “A VC aparece com o escopo da evidência: abrangência, grandezas e faixa dos pontos executados. Uma medição num ponto não valida a faixa inteira.”) e item “Domínios” novo. O item “Divergência para o Júlio” (texto anterior: “O exemplo “outra formulação” da linha VC2 diverge da regra 3 do BCCT-12, §7.9, segundo a qual VC só sobe com experimento ou campo. O compilador segue a regra 3 até a decisão do Júlio.”) virou “Harmonização com o BCCT-12 §7.9”. Nenhuma entrada mudou de nível |
+| 2.4 | 2026-12-17 | Etapa L ([BCCT-14](BCCT-14-RELATORIO-DA-FASE-1.md), §6.5): nota da seção 7.3 sobre o Observatório implementado; seção 7.6, fase 2 marcada como feita (texto anterior da coluna “Quando”: “Depois do piloto do registro (BCCT-12, §16)”) e nota na fase 3 sobre o painel; nota na seção 7.7 sobre os valores calculados e as divergências da escala C. Nenhum valor das tabelas mudou |

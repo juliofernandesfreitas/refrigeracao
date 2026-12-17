@@ -31,10 +31,11 @@ function escrever(raiz: string, rel: string, texto: string) {
 const EQ = 'disciplinas/TX-07/equacoes/EQ-9001-equacao-sintetica.yaml';
 
 describe('BCCT · registro', () => {
-  it('a pasta bcct/ do repositório passa no validador (nesta etapa: esquemas, sem entradas)', () => {
+  it('a pasta bcct/ do repositório passa no validador (desde a etapa K, com as entradas reais do piloto)', () => {
     const r = v.validarRegistro(PASTA_REGISTRO);
     expect(r.erros.map(fmt)).toEqual([]);
-    expect(r.entradas).toBe(0);
+    // Etapa J: zero entradas. Etapa K: entradas reais; a contagem por tipo está em compilador.test.ts.
+    expect(r.entradas).toBeGreaterThan(0);
   });
 
   it('a árvore de exemplo, com uma entrada de cada tipo na pasta do BCCT-12 §5.1, passa', () => {

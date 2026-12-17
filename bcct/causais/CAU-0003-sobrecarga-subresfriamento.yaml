@@ -1,0 +1,37 @@
+# Entrada auxiliar do piloto da etapa K: hipótese concorrente da RIN-0001 (mesma evidência de subresfriamento).
+id: CAU-0003
+tipo: causal
+titulo: Sobrecarga de fluido aumenta o subresfriamento na saída do condensador
+versao: 1
+situacao: Em pesquisa
+no_principal: TX-30.13
+nos_secundarios: [TX-30.9, TX-46.12]
+natureza: correlacao-empirica
+revisao: R0
+estado:
+  conteudo: E1
+  validacao: VC0
+  autorizacao: A0
+causa: sobrecarga-de-fluido
+efeito: subresfriamento
+sentido: aumenta
+condicoes:
+  fluido: R410A
+  expansao: valvula-termostatica
+  equipamento: bomba de calor split residencial
+contexto_operacional: laboratorio-falha-implantada
+evidencias_a_favor:
+  - ref: NIST-IR-7350-2006
+    local: "p. 47: os resíduos de ΔTsc são grandes o bastante para detecção e diagnóstico com não condensáveis e com sobrecarga (positivos)"
+    independencia: experimento
+evidencias_contra: []
+forca_da_evidencia: moderada
+fontes:
+  - ref: NIST-IR-7350-2006
+    local: "p. 47"
+notas: "Registrada só para representar a hipótese concorrente; E1. A lista de evidências contrárias está vazia porque não foi feita busca (BCCT-12 §4.5, regra 2: vazio quer dizer “não procurado ainda”). O mesmo parágrafo da p. 47 diz que a temperatura de saturação na entrada do condensador é minimamente afetada pela sobrecarga e, na frase seguinte, inclui a sobrecarga entre os resíduos positivos: por isso não se registrou aqui uma relação sobrecarga → pressão de condensação."
+historico:
+  - versao: 1
+    data: "2026-12-10"
+    por: Claude Code
+    nota: "Criada no piloto da etapa K, como hipótese concorrente."

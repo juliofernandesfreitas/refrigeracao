@@ -1,0 +1,97 @@
+# Gerado por tools/bcct/taxonomia.ts a partir do BCCT-09. Não editar à mão: mude o documento e regenere (npm run bcct:gerar).
+id: TX-05
+titulo: Física clássica
+versao: 1
+situacao: aprovada
+area: II
+nucleo: false
+prioridade: false
+grau: D3
+nos:
+  - id: TX-05.1
+    titulo: Mecânica newtoniana e analítica
+    situacao: aprovada
+    grau: D3
+    capitulos:
+      - Cinemática
+      - dinâmica
+      - trabalho, energia e potência
+      - quantidade de movimento
+      - formulações de Lagrange e de Hamilton
+  - id: TX-05.2
+    titulo: Mecânica do contínuo
+    situacao: aprovada
+    grau: D3
+    capitulos:
+      - Hipótese do contínuo
+      - tensão e deformação
+      - equações constitutivas
+    liga_com:
+      - TX-12
+      - TX-21
+  - id: TX-05.3
+    titulo: Oscilações e ondas
+    situacao: aprovada
+    grau: D3
+    capitulos:
+      - Oscilador livre, amortecido e forçado
+      - ressonância
+      - ondas mecânicas
+      - pulsação de pressão
+    liga_com:
+      - TX-18
+  - id: TX-05.4
+    titulo: Eletromagnetismo
+    situacao: aprovada
+    grau: D3
+    capitulos:
+      - Eletrostática
+      - corrente e resistência
+      - magnetostática
+      - indução (Faraday)
+      - equações de Maxwell
+      - circuitos magnéticos
+      - perdas por histerese e por correntes parasitas
+    liga_com:
+      - TX-22.2
+      - TX-06.4
+  - id: TX-05.5
+    titulo: Óptica e radiação eletromagnética
+    situacao: aprovada
+    grau: D3
+    capitulos:
+      - Espectro
+      - lei de Planck
+      - Stefan-Boltzmann
+      - deslocamento de Wien
+      - emissividade e absorção
+      - janela atmosférica de 8 a 13 µm
+      - termografia infravermelha
+    liga_com:
+      - TX-14.9
+      - TX-37.7
+  - id: TX-05.6
+    titulo: Hidrostática e gravitação
+    situacao: aprovada
+    grau: D3
+    capitulos:
+      - Pressão hidrostática
+      - empuxo
+      - estratificação por densidade
+    no_app:
+      - EQU-006
+  - id: TX-05.7
+    titulo: Física dos gases
+    situacao: aprovada
+    grau: D3
+    capitulos:
+      - Leis empíricas dos gases
+      - gás ideal
+      - mistura de gases
+    liga_com:
+      - TX-08
+historico:
+  - versao: 1
+    data: 2026-12-17
+    por: Claude Code (gerado por tools/bcct/taxonomia.ts)
+    nota: "Gerado do docs/bcct/BCCT-09-TAXONOMIA-CIENTIFICA-ENCICLOPEDICA.md (versão 2.1). Situação “aprovada”: decisão P-01 do Júlio, 2026-12-09 (BCCT-00 §7), que aprovou as 58 disciplinas e as 542 subdisciplinas. O documento é a fonte do mapa; este arquivo é gerado, não editado à mão."

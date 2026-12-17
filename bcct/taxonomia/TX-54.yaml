@@ -1,0 +1,74 @@
+# Gerado por tools/bcct/taxonomia.ts a partir do BCCT-09. Não editar à mão: mude o documento e regenere (npm run bcct:gerar).
+id: TX-54
+titulo: Fisiologia térmica humana
+versao: 1
+situacao: aprovada
+area: IX
+nucleo: false
+prioridade: false
+grau: D3
+nos:
+  - id: TX-54.1
+    titulo: Termorregulação
+    situacao: aprovada
+    grau: D3
+    capitulos:
+      - Balanço térmico do corpo
+      - vasoconstrição e vasodilatação
+      - sudorese
+      - tremor
+      - temperaturas central e da pele
+    ancoras:
+      - modelo de dois nós de Gagge (a confirmar o ano)
+      - modelos multissegmento (Stolwijk; Fiala, a confirmar)
+    liga_com:
+      - TX-35.5
+  - id: TX-54.2
+    titulo: Bases fisiológicas do conforto
+    situacao: aprovada
+    grau: D3
+    capitulos:
+      - Origem do PMV de Fanger
+      - adaptação
+    liga_com:
+      - TX-35.5
+  - id: TX-54.3
+    titulo: Estresse por frio
+    situacao: aprovada
+    grau: D3
+    capitulos:
+      - Trabalho em câmaras frigoríficas
+      - isolamento de vestimenta requerido (ISO 11079)
+      - tempos de exposição e pausas de recuperação térmica (legislação trabalhista brasileira, a confirmar o dispositivo)
+    liga_com:
+      - TX-45.4
+      - TX-45
+    notas: "Liga com: TX-45.4 (relação mantida; a expansão de TX-45 não é prioridade nesta etapa)."
+  - id: TX-54.4
+    titulo: Estresse por calor
+    situacao: aprovada
+    grau: D3
+    capitulos:
+      - Índice IBUTG (ISO 7243; NR-15, a confirmar o anexo)
+      - trabalho em coberturas junto de condensadoras
+  - id: TX-54.5
+    titulo: Qualidade do ar e saúde
+    situacao: aprovada
+    grau: D3
+    capitulos:
+      - CO₂ como indicador de ventilação
+      - efeitos de umidade muito baixa
+    liga_com:
+      - TX-35
+  - id: TX-54.6
+    titulo: Vestimenta e isolamento térmico
+    situacao: aprovada
+    grau: D3
+    capitulos:
+      - Unidade clo
+      - ISO 9920
+historico:
+  - versao: 1
+    data: 2026-12-17
+    por: Claude Code (gerado por tools/bcct/taxonomia.ts)
+    nota: "Gerado do docs/bcct/BCCT-09-TAXONOMIA-CIENTIFICA-ENCICLOPEDICA.md (versão 2.1). Situação “aprovada”: decisão P-01 do Júlio, 2026-12-09 (BCCT-00 §7), que aprovou as 58 disciplinas e as 542 subdisciplinas. O documento é a fonte do mapa; este arquivo é gerado, não editado à mão."
