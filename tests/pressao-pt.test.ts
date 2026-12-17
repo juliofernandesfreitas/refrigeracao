@@ -98,3 +98,53 @@ describe('P×T: pressão manométrica e absoluta', () => {
     expect(pressaoNaRegua('R32', 10, 'bolha', 'kPa', 760, ref)!).toBeCloseTo(abs - 95.2, 9);
   });
 });
+
+import { entradaPressao, entradaTemperatura, limitesRegua } from '../src/ui/new/Regua';
+
+describe('P×T: cartões editáveis (conversão nos dois sentidos)', () => {
+  const lim = limitesRegua('R410A');
+  it('aceita vírgula, ponto, negativo e decimal na temperatura; recusa fora da faixa e texto', () => {
+    expect(entradaTemperatura('-12,5', lim)).toEqual({ ok: true, t: -12.5 });
+    expect(entradaTemperatura('7.25', lim)).toEqual({ ok: true, t: 7.25 });
+    expect(entradaTemperatura('500', lim).ok).toBe(false);
+    expect(entradaTemperatura('-200', lim).ok).toBe(false);
+    expect(entradaTemperatura('', lim).ok).toBe(false);
+  });
+
+  it('pressão → temperatura → pressão fecha o ciclo em todas as unidades, tipos e lados', () => {
+    for (const id of ['R410A', 'R407C', 'R22', 'R600a']) {
+      const l = limitesRegua(id);
+      for (const un of ['psig', 'bar', 'kPa', 'kgfcm2'] as UnidadePressao[]) {
+        for (const tipo of ['manometrica', 'absoluta'] as TipoPressao[]) {
+          for (const medida of [null, 94.3]) {
+            const ref = referenciaPressao({ tipo, patmMedidaKPa: medida }, 760);
+            for (const lado of ['bolha', 'orvalho'] as const) {
+              const t0 = (l[0] + l[1]) / 2 + 1.3;
+              const p = pressaoNaRegua(id, t0, lado, un, 760, ref)!;
+              const r = entradaPressao(id, String(p).replace('.', ','), lado, un, ref, l);
+              expect(r.ok).toBe(true);
+              if (r.ok) expect(r.t).toBeCloseTo(t0, 1);
+            }
+          }
+        }
+      }
+    }
+  });
+
+  it('pressão absurda ou vácuo impossível é recusada, sem extrapolar', () => {
+    const ref = referenciaPressao({ tipo: 'manometrica', patmMedidaKPa: null }, 0);
+    expect(entradaPressao('R410A', '5000', 'bolha', 'psig', ref, lim).ok).toBe(false);
+    expect(entradaPressao('R410A', '-30', 'bolha', 'psig', ref, lim).ok).toBe(false);
+    const abs = referenciaPressao({ tipo: 'absoluta', patmMedidaKPa: null }, 0);
+    expect(entradaPressao('R410A', '0', 'bolha', 'psig', abs, lim).ok).toBe(false);
+  });
+
+  it('mistura: a mesma pressão dá temperaturas diferentes em bolha e orvalho (orvalho mais quente)', () => {
+    const l = limitesRegua('R407C');
+    const ref = referenciaPressao({ tipo: 'manometrica', patmMedidaKPa: null }, 0);
+    const b = entradaPressao('R407C', '100', 'bolha', 'psig', ref, l);
+    const o = entradaPressao('R407C', '100', 'orvalho', 'psig', ref, l);
+    expect(b.ok && o.ok).toBe(true);
+    if (b.ok && o.ok) expect(o.t).toBeGreaterThan(b.t);
+  });
+});

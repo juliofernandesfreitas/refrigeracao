@@ -15,6 +15,15 @@ export interface Novidade {
 
 export const NOVIDADES: readonly Novidade[] = [
   {
+    id: '2026-12-17 02:30',
+    versao: '0.1.113',
+    titulo: 'Digitar pressão ou temperatura direto na régua P×T',
+    itens: [
+      'Na régua P×T, toque no cartão de Pressão ou de Temperatura (tem um lápis no canto) e digite o valor, com vírgula ou ponto e sinal de menos pelo botão ±. Ao confirmar, o outro cartão, a régua e o controle deslizante acompanham.',
+      'A conversão respeita a unidade, manométrica ou absoluta, a atmosfera local e bolha ou orvalho. Valores fora da faixa do fluido não são aceitos: aparece a faixa válida.',
+    ],
+  },
+  {
     id: '2026-12-17 02:00',
     versao: '0.1.112',
     titulo: 'Pressão manométrica ou absoluta na tela P×T',

@@ -503,3 +503,11 @@
 /* Seletor Manométrica | Absoluta da tela P×T */
 .seletor-pressao { display: flex; flex-direction: column; gap: 8px; }
 .seletor-pressao .nota { margin: 0; }
+
+/* Cartões editáveis da Régua P×T */
+.nw-cartao-edit { cursor: pointer; }
+.nw-cartao-edit-titulo { display: flex; align-items: center; justify-content: space-between; }
+.nw-cartao-edit .nw-edit-ic { opacity: .65; }
+.nw-ptval-edit input { flex: 1; min-width: 0; width: 100%; font: inherit; color: inherit; background: none; border: 0; border-bottom: 2px solid var(--nw-azul); padding: 0; outline: none; }
+.nw-ptval-edit .nw-sinal { min-width: 36px; min-height: 36px; border-radius: 10px; border: 1px solid var(--nw-linha); background: none; color: inherit; font-size: 18px; }
+.nw-edit-erro { color: #FF8A8F; font-size: 13px; }
