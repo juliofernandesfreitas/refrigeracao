@@ -11,10 +11,162 @@
   "acesso": "Setpoint: segure SET por 2 s até [Set]. Funções: toque ▲ e ▼ juntas (ou use o menu facilitado) até [F01], toque SET, digite o código 123 com ▲ e ▼ e confirme com SET; escolha a função com ▲ e ▼, toque SET para ver o valor, altere com ▲ e ▼ e grave com SET. Segure SET para sair. Sem tocar nas teclas por 15 s, volta à operação e pede o código de novo.",
   "conferencia": {
     "status": "conferido",
-    "fonte": "Manual da MT-512E 2HP (Full Gauge Controls), enviado em 2026-12-17: tabela de parâmetros, descrição das funções e esquema de ligação (Imagens I a IV).",
+    "fonte": "Manual da MT-512E 2HP (Full Gauge Controls), o mesmo do ZIP enviado em 2026-12-17: tabela de parâmetros (p. 2), descrição das funções (p. 2–3) e esquema de ligação (Imagens I a IV, p. 1).",
     "versaoManual": "Ver.13 (MT512E2HP13-05T-15381-2501)",
     "observacao": "Parâmetros em °C (o manual traz também a tabela em °F, não incluída). Valores \"no\" do visor são o mínimo da faixa (função desligada). Esta ficha substitui a anterior, que vinha de tabela de campo com numeração diferente (F07 e F08 eram o degelo): conferida agora contra o manual oficial. Bornes 3 a 8 e 12 a 14 e 17 existem na carcaça, mas o manual não indica função: não aparecem aqui."
   },
+  "especificacoes": [
+    {
+      "item": "Alimentação",
+      "valor": "MT-512E 2HP: 115 ou 230 Vac ±10 % (50/60 Hz). MT-512EL 2HP: 12 ou 24 Vdc ou Vac +10 %."
+    },
+    {
+      "item": "Temperatura de controle",
+      "valor": "−50 a 105 °C (−58 a 221 °F). Até 200 °C (392 °F) com o cabo sensor de silicone SB59, vendido à parte."
+    },
+    {
+      "item": "Temperatura de operação",
+      "valor": "0 a 50 °C (32 a 122 °F)"
+    },
+    {
+      "item": "Umidade de operação",
+      "valor": "10 a 90 % UR, sem condensação"
+    },
+    {
+      "item": "Resolução",
+      "valor": "0,1 °C"
+    },
+    {
+      "item": "Corrente máxima da carga",
+      "valor": "16 A para cargas resistivas e 12 A para cargas indutivas. Para cargas maiores, usar contatora."
+    },
+    {
+      "item": "Potência máxima da carga",
+      "valor": "2 HP"
+    },
+    {
+      "item": "Grau de proteção",
+      "valor": "IP 65 (frontal)"
+    },
+    {
+      "item": "Dimensões",
+      "valor": "76 × 34 × 77 mm (largura × altura × profundidade)"
+    },
+    {
+      "item": "Recorte no painel",
+      "valor": "71 ± 0,5 × 29 ± 0,5 mm (no máximo 70,5 × 29 mm onde precisar de vedação contra líquidos)"
+    },
+    {
+      "item": "Ferramentas dos bornes",
+      "valor": "Chave de fenda 3/32\" (2,4 mm) nos bornes de sinal; chave Phillips nº 1 nos bornes de potência"
+    }
+  ],
+  "sinalizacoes": [
+    {
+      "codigo": "Er 1",
+      "significado": "Erro no sensor: desconectado ou danificado.",
+      "acao": "Conferir o cabo e a ligação do sensor nos bornes 1 e 2. A saída segue o que está em F16."
+    },
+    {
+      "codigo": "OFF",
+      "significado": "Funções de controle desligadas (o controlador só indica a temperatura)."
+    },
+    {
+      "codigo": "dEFr On",
+      "significado": "Degelo ligado manualmente."
+    },
+    {
+      "codigo": "dEFr OFF",
+      "significado": "Degelo manual desligado: volta a refrigeração."
+    },
+    {
+      "codigo": "LOC On",
+      "significado": "Funções bloqueadas (setpoint e parâmetros só para leitura). Ao tentar alterar, aparece [LOC]."
+    },
+    {
+      "codigo": "LOC OFF",
+      "significado": "Funções desbloqueadas."
+    },
+    {
+      "codigo": "PPPP",
+      "significado": "Reconfigurar os valores das funções (os parâmetros foram para o padrão, por exemplo após trocar a unidade)."
+    },
+    {
+      "codigo": "----",
+      "significado": "Processo: controle desligado."
+    },
+    {
+      "codigo": "DEL",
+      "significado": "Processo: retardo inicial (F14)."
+    },
+    {
+      "codigo": "REFR",
+      "significado": "Processo: refrigeração."
+    },
+    {
+      "codigo": "HOT",
+      "significado": "Processo: aquecimento."
+    },
+    {
+      "codigo": "DEFR",
+      "significado": "Processo: degelo."
+    }
+  ],
+  "procedimentos": [
+    {
+      "titulo": "Ajustar o setpoint",
+      "passos": [
+        "Segure SET por 2 s até aparecer [Set].",
+        "Solte: aparece o setpoint atual.",
+        "Mude com ▲ e ▼ e grave com SET. (Também dá pelo menu facilitado ou pela função F02.)"
+      ]
+    },
+    {
+      "titulo": "Entrar nos parâmetros",
+      "passos": [
+        "Toque ▲ e ▼ juntas (ou use o menu facilitado) até aparecer [F01].",
+        "Toque SET. Digite 123 com ▲ e ▼ e confirme com SET.",
+        "Escolha a função com ▲ e ▼; SET mostra o valor; ▲ e ▼ alteram; SET grava e volta ao menu.",
+        "Para sair, segure SET até aparecer [----]. Depois de 15 s sem tocar, volta sozinho e pede o código de novo."
+      ]
+    },
+    {
+      "titulo": "Trocar a unidade °C ou °F",
+      "passos": [
+        "Entre em [F01] e digite o código 231 (em vez de 123).",
+        "Escolha [°C] ou [°F] com ▲ e ▼ e confirme com SET.",
+        "Atenção: ao mudar a unidade todos os parâmetros assumem o padrão da tabela e precisam ser reconfigurados."
+      ]
+    },
+    {
+      "titulo": "Degelo manual",
+      "passos": [
+        "Menu facilitado: toque a tecla de menu até [defr] e confirme com SET; aparece [defr On]. Para desligar repita e aparece [defr OFF].",
+        "Atalho: segure ▲ por 4 s."
+      ]
+    },
+    {
+      "titulo": "Bloquear e desbloquear as funções",
+      "passos": [
+        "Bloquear (F20 maior que 14): no menu facilitado escolha o cadeado, confirme com SET e mantenha ▼ pressionada até aparecer [LOC]; ao soltar mostra [On].",
+        "Desbloquear: desligue o controlador e volte a ligar com ▼ pressionada; segure até [LOC] e solte: aparece [OFF]."
+      ]
+    },
+    {
+      "titulo": "Desligar as funções de controle (F21 diferente de no)",
+      "passos": [
+        "Segure a tecla de menu por 5 s, ou escolha o ícone de desligar no menu facilitado e confirme com SET.",
+        "Aparece [Ctrl][Off]; a temperatura alterna com [Off]. Repita o procedimento para religar ([Ctrl][On])."
+      ]
+    },
+    {
+      "titulo": "Ver mínima e máxima registradas",
+      "passos": [
+        "Toque ▲ (ou menu facilitado): aparece [rEg] e depois a mínima e a máxima.",
+        "Para apagar, vá no menu facilitado até [CrEg] e confirme com SET."
+      ]
+    }
+  ],
   "parametros": [
     {
       "codigo": "F01",
@@ -24,7 +176,8 @@
       "unidade": "código",
       "min": 0,
       "max": 999,
-      "padrao": 0
+      "faixaManual": "123 (parâmetros) ou 231 (unidade °C/°F)",
+      "padraoManual": "Não informado pelo fabricante"
     },
     {
       "codigo": "F02",
@@ -342,158 +495,6 @@
       ]
     }
   ],
-  "especificacoes": [
-    {
-      "item": "Alimentação",
-      "valor": "MT-512E 2HP: 115 ou 230 Vac ±10 % (50/60 Hz). MT-512EL 2HP: 12 ou 24 Vdc ou Vac +10 %."
-    },
-    {
-      "item": "Temperatura de controle",
-      "valor": "−50 a 105 °C (−58 a 221 °F). Até 200 °C (392 °F) com o cabo sensor de silicone SB59, vendido à parte."
-    },
-    {
-      "item": "Temperatura de operação",
-      "valor": "0 a 50 °C (32 a 122 °F)"
-    },
-    {
-      "item": "Umidade de operação",
-      "valor": "10 a 90 % UR, sem condensação"
-    },
-    {
-      "item": "Resolução",
-      "valor": "0,1 °C"
-    },
-    {
-      "item": "Corrente máxima da carga",
-      "valor": "16 A para cargas resistivas e 12 A para cargas indutivas. Para cargas maiores, usar contatora."
-    },
-    {
-      "item": "Potência máxima da carga",
-      "valor": "2 HP"
-    },
-    {
-      "item": "Grau de proteção",
-      "valor": "IP 65 (frontal)"
-    },
-    {
-      "item": "Dimensões",
-      "valor": "76 × 34 × 77 mm (largura × altura × profundidade)"
-    },
-    {
-      "item": "Recorte no painel",
-      "valor": "71 ± 0,5 × 29 ± 0,5 mm (no máximo 70,5 × 29 mm onde precisar de vedação contra líquidos)"
-    },
-    {
-      "item": "Ferramentas dos bornes",
-      "valor": "Chave de fenda 3/32\" (2,4 mm) nos bornes de sinal; chave Phillips nº 1 nos bornes de potência"
-    }
-  ],
-  "sinalizacoes": [
-    {
-      "codigo": "Er 1",
-      "significado": "Erro no sensor: desconectado ou danificado.",
-      "acao": "Conferir o cabo e a ligação do sensor nos bornes 1 e 2. A saída segue o que está em F16."
-    },
-    {
-      "codigo": "OFF",
-      "significado": "Funções de controle desligadas (o controlador só indica a temperatura)."
-    },
-    {
-      "codigo": "dEFr On",
-      "significado": "Degelo ligado manualmente."
-    },
-    {
-      "codigo": "dEFr OFF",
-      "significado": "Degelo manual desligado: volta a refrigeração."
-    },
-    {
-      "codigo": "LOC On",
-      "significado": "Funções bloqueadas (setpoint e parâmetros só para leitura). Ao tentar alterar, aparece [LOC]."
-    },
-    {
-      "codigo": "LOC OFF",
-      "significado": "Funções desbloqueadas."
-    },
-    {
-      "codigo": "PPPP",
-      "significado": "Reconfigurar os valores das funções (os parâmetros foram para o padrão, por exemplo após trocar a unidade)."
-    },
-    {
-      "codigo": "----",
-      "significado": "Processo: controle desligado."
-    },
-    {
-      "codigo": "DEL",
-      "significado": "Processo: retardo inicial (F14)."
-    },
-    {
-      "codigo": "REFR",
-      "significado": "Processo: refrigeração."
-    },
-    {
-      "codigo": "HOT",
-      "significado": "Processo: aquecimento."
-    },
-    {
-      "codigo": "DEFR",
-      "significado": "Processo: degelo."
-    }
-  ],
-  "procedimentos": [
-    {
-      "titulo": "Ajustar o setpoint",
-      "passos": [
-        "Segure SET por 2 s até aparecer [Set].",
-        "Solte: aparece o setpoint atual.",
-        "Mude com ▲ e ▼ e grave com SET. (Também dá pelo menu facilitado ou pela função F02.)"
-      ]
-    },
-    {
-      "titulo": "Entrar nos parâmetros",
-      "passos": [
-        "Toque ▲ e ▼ juntas (ou use o menu facilitado) até aparecer [F01].",
-        "Toque SET. Digite 123 com ▲ e ▼ e confirme com SET.",
-        "Escolha a função com ▲ e ▼; SET mostra o valor; ▲ e ▼ alteram; SET grava e volta ao menu.",
-        "Para sair, segure SET até aparecer [----]. Depois de 15 s sem tocar, volta sozinho e pede o código de novo."
-      ]
-    },
-    {
-      "titulo": "Trocar a unidade °C ou °F",
-      "passos": [
-        "Entre em [F01] e digite o código 231 (em vez de 123).",
-        "Escolha [°C] ou [°F] com ▲ e ▼ e confirme com SET.",
-        "Atenção: ao mudar a unidade todos os parâmetros assumem o padrão da tabela e precisam ser reconfigurados."
-      ]
-    },
-    {
-      "titulo": "Degelo manual",
-      "passos": [
-        "Menu facilitado: toque a tecla de menu até [defr] e confirme com SET; aparece [defr On]. Para desligar repita e aparece [defr OFF].",
-        "Atalho: segure ▲ por 4 s."
-      ]
-    },
-    {
-      "titulo": "Bloquear e desbloquear as funções",
-      "passos": [
-        "Bloquear (F20 maior que 14): no menu facilitado escolha o cadeado, confirme com SET e mantenha ▼ pressionada até aparecer [LOC]; ao soltar mostra [On].",
-        "Desbloquear: desligue o controlador e volte a ligar com ▼ pressionada; segure até [LOC] e solte: aparece [OFF]."
-      ]
-    },
-    {
-      "titulo": "Desligar as funções de controle (F21 diferente de no)",
-      "passos": [
-        "Segure a tecla de menu por 5 s, ou escolha o ícone de desligar no menu facilitado e confirme com SET.",
-        "Aparece [Ctrl][Off]; a temperatura alterna com [Off]. Repita o procedimento para religar ([Ctrl][On])."
-      ]
-    },
-    {
-      "titulo": "Ver mínima e máxima registradas",
-      "passos": [
-        "Toque ▲ (ou menu facilitado): aparece [rEg] e depois a mínima e a máxima.",
-        "Para apagar, vá no menu facilitado até [CrEg] e confirme com SET."
-      ]
-    }
-  ],
   "ligacao": {
     "bornes": [
       {
@@ -557,6 +558,28 @@
       "Instale filtro supressor (tipo RC, vendido à parte) em paralelo com a carga ou a bobina da contatora para prolongar a vida do relé, e protetor contra sobretensão na alimentação (NBR 5410 e IEC 60364).",
       "Os cabos do sensor podem andar juntos, mas não no mesmo eletroduto da alimentação do controlador nem das cargas.",
       "Desligue o disjuntor antes de mexer na ligação e use as ferramentas indicadas no manual para não danificar os bornes."
+    ],
+    "desenhos": [
+      {
+        "arquivo": "fullgauge_mt512e_2hp-1.webp",
+        "titulo": "Imagem I: MT-512E 2HP, 115 Vac",
+        "pagina": 1
+      },
+      {
+        "arquivo": "fullgauge_mt512e_2hp-2.webp",
+        "titulo": "Imagem II: MT-512E 2HP, 230 Vac",
+        "pagina": 1
+      },
+      {
+        "arquivo": "fullgauge_mt512e_2hp-3.webp",
+        "titulo": "Imagem III: MT-512EL 2HP, 12 Vac/dc",
+        "pagina": 1
+      },
+      {
+        "arquivo": "fullgauge_mt512e_2hp-4.webp",
+        "titulo": "Imagem IV: MT-512EL 2HP, 24 Vac/dc",
+        "pagina": 1
+      }
     ]
   }
 }

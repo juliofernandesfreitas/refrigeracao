@@ -16,11 +16,13 @@ export function validarControlador(c: Controlador): string[] {
     if (codigos.has(chave)) erros.push(onde(`código repetido ${p.codigo}`));
     codigos.add(chave);
     if (p.min > p.max) erros.push(onde(`${p.codigo}: mínimo maior que o máximo`));
-    if (p.padrao < p.min || p.padrao > p.max) erros.push(onde(`${p.codigo}: padrão ${p.padrao} fora da faixa ${p.min} a ${p.max}`));
+    if (p.padrao === undefined) {
+      if (!p.padraoManual) erros.push(onde(`${p.codigo}: sem padrão e sem padraoManual`));
+    } else if (p.padrao < p.min || p.padrao > p.max) erros.push(onde(`${p.codigo}: padrão ${p.padrao} fora da faixa ${p.min} a ${p.max}`));
     if (p.opcoes) {
       const valores = p.opcoes.map((o) => o.valor);
       if (new Set(valores).size !== valores.length) erros.push(onde(`${p.codigo}: opção repetida`));
-      if (!valores.includes(p.padrao)) erros.push(onde(`${p.codigo}: padrão não está entre as opções`));
+      if (p.padrao !== undefined && !valores.includes(p.padrao)) erros.push(onde(`${p.codigo}: padrão não está entre as opções`));
       if (valores.some((v) => v < p.min || v > p.max)) erros.push(onde(`${p.codigo}: opção fora da faixa`));
       if (p.unidade !== 'código') erros.push(onde(`${p.codigo}: parâmetro com opções deve ter unidade "código"`));
     }
@@ -41,10 +43,15 @@ export function validarControlador(c: Controlador): string[] {
       }
     } else {
       if (p.opcoes) erros.push(onde(`${p.codigo}: papel ${p.papel} não leva opções`));
-      const unidadeOk = g.tipo === 'temperatura' ? p.unidade === '°C' : ['min', 's', 'h'].includes(p.unidade);
+      const unidadeOk = g.tipo === 'temperatura' ? p.unidade === '°C' : ['min', 's', 'h', '×10 min', '×10 s'].includes(p.unidade);
       if (!unidadeOk) erros.push(onde(`${p.codigo}: unidade ${p.unidade} não combina com ${p.papel}`));
     }
   }
+
+  const desenhos = c.ligacao.desenhos ?? [];
+  const arquivos = desenhos.map((d) => d.arquivo);
+  if (new Set(arquivos).size !== arquivos.length) erros.push(onde('desenho repetido'));
+  for (const a of arquivos) if (!a.startsWith(`${c.id}-`)) erros.push(onde(`desenho ${a} não leva o id do modelo`));
 
   const numeros = c.ligacao.bornes.map((b) => b.numero);
   if (new Set(numeros).size !== numeros.length) erros.push(onde('borne repetido'));
@@ -100,4 +107,14 @@ export function modelosDaMarca(marca: string, lista: readonly Controlador[] = CO
 
 export function acharControlador(id: string | null | undefined, lista: readonly Controlador[] = CONTROLADORES): Controlador | undefined {
   return id ? lista.find((c) => c.id === id) : undefined;
+}
+
+/**
+ * O que a aba Diagrama elétrico mostra: o desenho fixo do manual quando a ficha traz desenhos (nunca o
+ * diagrama interativo nesses modelos), o diagrama interativo quando só existe o circuito cadastrado, ou a régua simples.
+ */
+export function vistaDaLigacao(c: Controlador, temCircuito: boolean): 'sem_esquema' | 'desenho_fixo' | 'interativo' | 'regua' {
+  if (c.ligacao.semEsquema) return 'sem_esquema';
+  if ((c.ligacao.desenhos?.length ?? 0) > 0) return 'desenho_fixo';
+  return temCircuito ? 'interativo' : 'regua';
 }

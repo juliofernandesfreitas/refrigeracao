@@ -10,12 +10,12 @@
     "S2: sensor de temperatura NTC (SB41 ou SB59), borne 3",
     "DIGIN: entrada digital de contato seco, borne 2"
   ],
-  "acesso": "Aperte < e > ao mesmo tempo (ou use [func] no menu facilitado) e entre em [Code]. Digite o código 123 com < ou > e confirme com SET. Depois escolha [Func] (parâmetros F), [CtrL] (parâmetros C) ou [GAS] (curva de gás P). O setpoint do dia (C05) é ajustado pelo atalho: segure SET quando a pressão está no visor.",
+  "acesso": "Aperte < e > ao mesmo tempo (ou use [func] no menu facilitado) e entre em [Code]. Digite o código 123 com < ou > e confirme com SET. Depois escolha [Func] (parâmetros F), [CtrL] (parâmetros C) ou [GAS] (curva de gás G). O setpoint do dia (C05) é ajustado pelo atalho: segure SET quando a pressão está no visor.",
   "conferencia": {
     "status": "conferido",
-    "fonte": "Manual oficial Full Gauge PCT-410E Plus (português), tabelas de parâmetros, descrições e esquema de ligação.",
-    "versaoManual": "PCT-410E Plus Ver.04 (PCT410E-05T-14662)",
-    "observacao": "Faixas e padrões em psi e °C (o aparelho também aceita bar e °F via F45/F46; as faixas em bar/°F estão no manual). Textos das descrições resumidos do manual. Os parâmetros de estágio C20 a C59 seguem a mesma ordem para cada saída digital. O modo de funcionamento das saídas (linear, rodízio, capacidades e individual) é explicado nos capítulos 7 e 8 do manual."
+    "fonte": "Manual do PCT-410E Plus do ZIP Full Gauge enviado pelo Júlio em 2026-12-17: tabelas 6.5.1 (p. 4), 6.5.2 (p. 5) e 6.5.3 (p. 6), descrições das funções e esquema \"Conexão 12 Vdc\" (p. 1).",
+    "versaoManual": "Ver.05 (PCT410EV05-04T-16695)",
+    "observacao": "Faixas e padrões em psi e °C (o aparelho também aceita bar e °F via F45/F46; as faixas em bar/°F estão no manual). Os parâmetros de estágio C20 a C59 seguem a mesma ordem para cada uma das 5 saídas digitais. Revisão de 2026-12-17 contra o Ver.05 (a ficha anterior citava o Ver.04): a curva de gás passou a usar os códigos G01 a G21 do visor (antes P01 a P21); F08 tem padrão 10 psi (antes 1); F11 e F12 vão de 0 a 50 °C e −0,1 desliga. Na coluna bar o manual traz 18 como padrão de F08, valor que não bate com os 10 psi; a ficha usa a coluna psi. O texto do manual ainda cita \"P08 e P09\" e \"P30\" em C08/C09, que parecem sobras da versão anterior (no Ver.05 a zona morta é C08 e C09)."
   },
   "parametros": [
     {
@@ -108,7 +108,7 @@
       "unidade": "PSI",
       "min": 1.0,
       "max": 20.0,
-      "padrao": 1.0
+      "padrao": 10
     },
     {
       "codigo": "F09",
@@ -141,7 +141,8 @@
       "min": -0.1,
       "max": 50.0,
       "padrao": -0.1,
-      "passo": 0.1
+      "passo": 0.1,
+      "faixaManual": "0 a 50 °C; −0,1 = desligado (padrão)"
     },
     {
       "codigo": "F12",
@@ -152,7 +153,8 @@
       "min": -0.1,
       "max": 50.0,
       "padrao": -0.1,
-      "passo": 0.1
+      "passo": 0.1,
+      "faixaManual": "0 a 50 °C; −0,1 = desligado (padrão)"
     },
     {
       "codigo": "F13",
@@ -484,7 +486,8 @@
       "unidade": "s",
       "min": 1.0,
       "max": 999.0,
-      "padrao": 1.0
+      "padrao": 1.0,
+      "faixaManual": "1 a 999 s ou min (conforme F40)"
     },
     {
       "codigo": "F39",
@@ -494,7 +497,8 @@
       "unidade": "s",
       "min": 1.0,
       "max": 999.0,
-      "padrao": 1.0
+      "padrao": 1.0,
+      "faixaManual": "1 a 999 s ou min (conforme F40)"
     },
     {
       "codigo": "F40",
@@ -1582,9 +1586,9 @@
       "padrao": 100.0
     },
     {
-      "codigo": "P01",
+      "codigo": "G01",
       "nome": "Seleção da curva de gás",
-      "descricao": "Curva de gás saturado do fluido do sistema, usada no cálculo do superaquecimento (sucção) ou sub-resfriamento (descarga). As curvas pré-programadas seguem o ponto de orvalho (dew point). Com Personalizada, os 10 pontos P02 a P21 são ajustados à mão.",
+      "descricao": "Curva de gás saturado do fluido do sistema, usada no cálculo do superaquecimento (sucção) ou sub-resfriamento (descarga). As curvas pré-programadas seguem o ponto de orvalho (dew point). Com Personalizada, os 10 pontos G02 a G21 são ajustados à mão.",
       "categoria": "pressao",
       "unidade": "código",
       "min": 0,
@@ -1674,9 +1678,9 @@
       ]
     },
     {
-      "codigo": "P02",
+      "codigo": "G02",
       "nome": "Ponto 1 - Pressão da curva mapeada",
-      "descricao": "Pressão do ponto 1 da curva de gás saturado personalizada (P01 = 15). O valor −1 deixa o ponto sem uso.",
+      "descricao": "Pressão do ponto 1 da curva de gás saturado personalizada (G01 = 15). O valor −1 deixa o ponto sem uso.",
       "categoria": "pressao",
       "unidade": "PSI",
       "min": -1,
@@ -1684,9 +1688,9 @@
       "padrao": -1
     },
     {
-      "codigo": "P03",
+      "codigo": "G03",
       "nome": "Ponto 1 - Temperatura da curva mapeada",
-      "descricao": "Temperatura do ponto 1 da curva de gás saturado personalizada (P01 = 15). O valor −50,1 °C deixa o ponto sem uso.",
+      "descricao": "Temperatura do ponto 1 da curva de gás saturado personalizada (G01 = 15). O valor −50,1 °C deixa o ponto sem uso.",
       "categoria": "pressao",
       "unidade": "°C",
       "min": -50.1,
@@ -1695,9 +1699,9 @@
       "passo": 0.1
     },
     {
-      "codigo": "P04",
+      "codigo": "G04",
       "nome": "Ponto 2 - Pressão da curva mapeada",
-      "descricao": "Pressão do ponto 2 da curva de gás saturado personalizada (P01 = 15). O valor −1 deixa o ponto sem uso.",
+      "descricao": "Pressão do ponto 2 da curva de gás saturado personalizada (G01 = 15). O valor −1 deixa o ponto sem uso.",
       "categoria": "pressao",
       "unidade": "PSI",
       "min": -1,
@@ -1705,9 +1709,9 @@
       "padrao": -1
     },
     {
-      "codigo": "P05",
+      "codigo": "G05",
       "nome": "Ponto 2 - Temperatura da curva mapeada",
-      "descricao": "Temperatura do ponto 2 da curva de gás saturado personalizada (P01 = 15). O valor −50,1 °C deixa o ponto sem uso.",
+      "descricao": "Temperatura do ponto 2 da curva de gás saturado personalizada (G01 = 15). O valor −50,1 °C deixa o ponto sem uso.",
       "categoria": "pressao",
       "unidade": "°C",
       "min": -50.1,
@@ -1716,9 +1720,9 @@
       "passo": 0.1
     },
     {
-      "codigo": "P06",
+      "codigo": "G06",
       "nome": "Ponto 3 - Pressão da curva mapeada",
-      "descricao": "Pressão do ponto 3 da curva de gás saturado personalizada (P01 = 15). O valor −1 deixa o ponto sem uso.",
+      "descricao": "Pressão do ponto 3 da curva de gás saturado personalizada (G01 = 15). O valor −1 deixa o ponto sem uso.",
       "categoria": "pressao",
       "unidade": "PSI",
       "min": -1,
@@ -1726,9 +1730,9 @@
       "padrao": -1
     },
     {
-      "codigo": "P07",
+      "codigo": "G07",
       "nome": "Ponto 3 - Temperatura da curva mapeada",
-      "descricao": "Temperatura do ponto 3 da curva de gás saturado personalizada (P01 = 15). O valor −50,1 °C deixa o ponto sem uso.",
+      "descricao": "Temperatura do ponto 3 da curva de gás saturado personalizada (G01 = 15). O valor −50,1 °C deixa o ponto sem uso.",
       "categoria": "pressao",
       "unidade": "°C",
       "min": -50.1,
@@ -1737,9 +1741,9 @@
       "passo": 0.1
     },
     {
-      "codigo": "P08",
+      "codigo": "G08",
       "nome": "Ponto 4 - Pressão da curva mapeada",
-      "descricao": "Pressão do ponto 4 da curva de gás saturado personalizada (P01 = 15). O valor −1 deixa o ponto sem uso.",
+      "descricao": "Pressão do ponto 4 da curva de gás saturado personalizada (G01 = 15). O valor −1 deixa o ponto sem uso.",
       "categoria": "pressao",
       "unidade": "PSI",
       "min": -1,
@@ -1747,9 +1751,9 @@
       "padrao": -1
     },
     {
-      "codigo": "P09",
+      "codigo": "G09",
       "nome": "Ponto 4 - Temperatura da curva mapeada",
-      "descricao": "Temperatura do ponto 4 da curva de gás saturado personalizada (P01 = 15). O valor −50,1 °C deixa o ponto sem uso.",
+      "descricao": "Temperatura do ponto 4 da curva de gás saturado personalizada (G01 = 15). O valor −50,1 °C deixa o ponto sem uso.",
       "categoria": "pressao",
       "unidade": "°C",
       "min": -50.1,
@@ -1758,9 +1762,9 @@
       "passo": 0.1
     },
     {
-      "codigo": "P10",
+      "codigo": "G10",
       "nome": "Ponto 5 - Pressão da curva mapeada",
-      "descricao": "Pressão do ponto 5 da curva de gás saturado personalizada (P01 = 15). O valor −1 deixa o ponto sem uso.",
+      "descricao": "Pressão do ponto 5 da curva de gás saturado personalizada (G01 = 15). O valor −1 deixa o ponto sem uso.",
       "categoria": "pressao",
       "unidade": "PSI",
       "min": -1,
@@ -1768,9 +1772,9 @@
       "padrao": -1
     },
     {
-      "codigo": "P11",
+      "codigo": "G11",
       "nome": "Ponto 5 - Temperatura da curva mapeada",
-      "descricao": "Temperatura do ponto 5 da curva de gás saturado personalizada (P01 = 15). O valor −50,1 °C deixa o ponto sem uso.",
+      "descricao": "Temperatura do ponto 5 da curva de gás saturado personalizada (G01 = 15). O valor −50,1 °C deixa o ponto sem uso.",
       "categoria": "pressao",
       "unidade": "°C",
       "min": -50.1,
@@ -1779,9 +1783,9 @@
       "passo": 0.1
     },
     {
-      "codigo": "P12",
+      "codigo": "G12",
       "nome": "Ponto 6 - Pressão da curva mapeada",
-      "descricao": "Pressão do ponto 6 da curva de gás saturado personalizada (P01 = 15). O valor −1 deixa o ponto sem uso.",
+      "descricao": "Pressão do ponto 6 da curva de gás saturado personalizada (G01 = 15). O valor −1 deixa o ponto sem uso.",
       "categoria": "pressao",
       "unidade": "PSI",
       "min": -1,
@@ -1789,9 +1793,9 @@
       "padrao": -1
     },
     {
-      "codigo": "P13",
+      "codigo": "G13",
       "nome": "Ponto 6 - Temperatura da curva mapeada",
-      "descricao": "Temperatura do ponto 6 da curva de gás saturado personalizada (P01 = 15). O valor −50,1 °C deixa o ponto sem uso.",
+      "descricao": "Temperatura do ponto 6 da curva de gás saturado personalizada (G01 = 15). O valor −50,1 °C deixa o ponto sem uso.",
       "categoria": "pressao",
       "unidade": "°C",
       "min": -50.1,
@@ -1800,9 +1804,9 @@
       "passo": 0.1
     },
     {
-      "codigo": "P14",
+      "codigo": "G14",
       "nome": "Ponto 7 - Pressão da curva mapeada",
-      "descricao": "Pressão do ponto 7 da curva de gás saturado personalizada (P01 = 15). O valor −1 deixa o ponto sem uso.",
+      "descricao": "Pressão do ponto 7 da curva de gás saturado personalizada (G01 = 15). O valor −1 deixa o ponto sem uso.",
       "categoria": "pressao",
       "unidade": "PSI",
       "min": -1,
@@ -1810,9 +1814,9 @@
       "padrao": -1
     },
     {
-      "codigo": "P15",
+      "codigo": "G15",
       "nome": "Ponto 7 - Temperatura da curva mapeada",
-      "descricao": "Temperatura do ponto 7 da curva de gás saturado personalizada (P01 = 15). O valor −50,1 °C deixa o ponto sem uso.",
+      "descricao": "Temperatura do ponto 7 da curva de gás saturado personalizada (G01 = 15). O valor −50,1 °C deixa o ponto sem uso.",
       "categoria": "pressao",
       "unidade": "°C",
       "min": -50.1,
@@ -1821,9 +1825,9 @@
       "passo": 0.1
     },
     {
-      "codigo": "P16",
+      "codigo": "G16",
       "nome": "Ponto 8 - Pressão da curva mapeada",
-      "descricao": "Pressão do ponto 8 da curva de gás saturado personalizada (P01 = 15). O valor −1 deixa o ponto sem uso.",
+      "descricao": "Pressão do ponto 8 da curva de gás saturado personalizada (G01 = 15). O valor −1 deixa o ponto sem uso.",
       "categoria": "pressao",
       "unidade": "PSI",
       "min": -1,
@@ -1831,9 +1835,9 @@
       "padrao": -1
     },
     {
-      "codigo": "P17",
+      "codigo": "G17",
       "nome": "Ponto 8 - Temperatura da curva mapeada",
-      "descricao": "Temperatura do ponto 8 da curva de gás saturado personalizada (P01 = 15). O valor −50,1 °C deixa o ponto sem uso.",
+      "descricao": "Temperatura do ponto 8 da curva de gás saturado personalizada (G01 = 15). O valor −50,1 °C deixa o ponto sem uso.",
       "categoria": "pressao",
       "unidade": "°C",
       "min": -50.1,
@@ -1842,9 +1846,9 @@
       "passo": 0.1
     },
     {
-      "codigo": "P18",
+      "codigo": "G18",
       "nome": "Ponto 9 - Pressão da curva mapeada",
-      "descricao": "Pressão do ponto 9 da curva de gás saturado personalizada (P01 = 15). O valor −1 deixa o ponto sem uso.",
+      "descricao": "Pressão do ponto 9 da curva de gás saturado personalizada (G01 = 15). O valor −1 deixa o ponto sem uso.",
       "categoria": "pressao",
       "unidade": "PSI",
       "min": -1,
@@ -1852,9 +1856,9 @@
       "padrao": -1
     },
     {
-      "codigo": "P19",
+      "codigo": "G19",
       "nome": "Ponto 9 - Temperatura da curva mapeada",
-      "descricao": "Temperatura do ponto 9 da curva de gás saturado personalizada (P01 = 15). O valor −50,1 °C deixa o ponto sem uso.",
+      "descricao": "Temperatura do ponto 9 da curva de gás saturado personalizada (G01 = 15). O valor −50,1 °C deixa o ponto sem uso.",
       "categoria": "pressao",
       "unidade": "°C",
       "min": -50.1,
@@ -1863,9 +1867,9 @@
       "passo": 0.1
     },
     {
-      "codigo": "P20",
+      "codigo": "G20",
       "nome": "Ponto 10 - Pressão da curva mapeada",
-      "descricao": "Pressão do ponto 10 da curva de gás saturado personalizada (P01 = 15). O valor −1 deixa o ponto sem uso.",
+      "descricao": "Pressão do ponto 10 da curva de gás saturado personalizada (G01 = 15). O valor −1 deixa o ponto sem uso.",
       "categoria": "pressao",
       "unidade": "PSI",
       "min": -1,
@@ -1873,9 +1877,9 @@
       "padrao": -1
     },
     {
-      "codigo": "P21",
+      "codigo": "G21",
       "nome": "Ponto 10 - Temperatura da curva mapeada",
-      "descricao": "Temperatura do ponto 10 da curva de gás saturado personalizada (P01 = 15). O valor −50,1 °C deixa o ponto sem uso.",
+      "descricao": "Temperatura do ponto 10 da curva de gás saturado personalizada (G01 = 15). O valor −50,1 °C deixa o ponto sem uso.",
       "categoria": "pressao",
       "unidade": "°C",
       "min": -50.1,
@@ -2052,6 +2056,13 @@
       "A saída analógica entrega 0 a 10 Vdc e no máximo 10 mA, só para o sinal do inversor de frequência. Use o GND como retorno.",
       "O manual manda usar chave de fenda 3/32\" (2,4 mm) nos bornes de sinal e Phillips nº 1 nos bornes de potência, e instalar o controlador longe de motores, contatoras e relés (interferência).",
       "Desligue a alimentação antes de mexer na ligação."
+    ],
+    "desenhos": [
+      {
+        "arquivo": "fullgauge_pct410e_plus-1.webp",
+        "titulo": "Conexão 12 Vdc (bornes 1 a 17)",
+        "pagina": 1
+      }
     ]
   }
 }

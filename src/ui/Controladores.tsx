@@ -2,10 +2,11 @@ import { useEffect, useMemo, useRef, useState } from 'preact/hooks';
 import { Cartao } from './campos';
 import { Icone } from './comp/Icone';
 import { FotoOuDesenho, FrenteControlador, fotoDoCatalogo, resumoControlador } from './comp/Ilustracoes';
-import { CONTROLADORES, acharControlador, marcas, modelosDaMarca } from '../core/controladores/catalogo';
+import { CONTROLADORES, acharControlador, marcas, modelosDaMarca, vistaDaLigacao } from '../core/controladores/catalogo';
 import { buscarEm, buscarModelos } from '../core/controladores/busca';
 import { GeradorParametros } from './GeradorParametros';
 import { DiagramaEletrico } from './DiagramaEletrico';
+import { DesenhosLigacao } from './DesenhosLigacao';
 import { acharCircuito } from '../core/diagramas/catalogo';
 import type { Cadastro } from './cadastro';
 import {
@@ -29,7 +30,8 @@ export function numero(n: number): string {
 const comUnidade = (n: number, u: Parametro['unidade']) => (u === 'código' ? numero(n) : `${numero(n)} ${u}`);
 
 /** Valor padrão por extenso: nas escolhas, o que o número quer dizer. */
-function padraoTexto(p: Parametro): string {
+export function padraoTexto(p: Parametro): string {
+  if (p.padrao === undefined) return p.padraoManual ?? 'Não informado pelo fabricante';
   const o = p.opcoes?.find((x) => x.valor === p.padrao);
   return o ? `${o.visor ?? numero(o.valor)} · ${o.rotulo}` : comUnidade(p.padrao, p.unidade);
 }
@@ -289,10 +291,14 @@ const ORDEM_FUNCOES: FuncaoBorne[] = ['alimentacao', 'sensor_s1', 'sensor_s2', '
 function Ligacao({ c }: { c: Controlador }) {
   const bornes = [...c.ligacao.bornes].sort((a, b) => a.numero - b.numero);
   const usadas = ORDEM_FUNCOES.filter((f) => bornes.some((b) => b.funcao === f));
-  // Modelos com circuito cadastrado (assets/diagramas) ganham o diagrama elétrico interativo no lugar da régua simples.
-  const circuito = acharCircuito(c.id);
+  // Modelo com desenho do manual: só a figura fixa do fabricante (sem diagrama interativo nem régua redesenhada).
+  // Sem desenho, modelos com circuito cadastrado (assets/diagramas) ganham o diagrama interativo no lugar da régua simples.
+  const vista = vistaDaLigacao(c, !!acharCircuito(c.id));
+  const fixo = vista === 'desenho_fixo';
+  const circuito = vista === 'interativo' ? acharCircuito(c.id) : undefined;
   return (
     <>
+      {fixo && <DesenhosLigacao c={c} />}
       <div class="alerta critico" role="note">
         <Icone nome="alerta" />
         <div>
@@ -306,7 +312,7 @@ function Ligacao({ c }: { c: Controlador }) {
         </Cartao>
       ) : (
         <>
-      {circuito ? <DiagramaEletrico c={c} circuito={circuito} /> : (
+      {fixo ? null : circuito ? <DiagramaEletrico c={c} circuito={circuito} /> : (
       <Cartao titulo="Régua de bornes" classe="ctrl-desenho-cartao">
         <Bornes bornes={bornes} />
         <ul class="ctrl-legenda" aria-label="Legenda das cores">
