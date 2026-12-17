@@ -1,0 +1,272 @@
+import { describe, it, expect } from 'vitest';
+import { CONTROLADORES, acharControlador } from '../src/core/controladores/catalogo';
+import { CIRCUITOS, COMPONENTES, acharCircuito } from '../src/core/diagramas/catalogo';
+import { validarCircuito } from '../src/core/diagramas/validar';
+import { mapaDeBornes, montarEsquema, normalizarOpcoes, opcoesPadrao } from '../src/core/diagramas/montagem';
+import { desenhar, quebrar } from '../src/core/diagramas/desenho';
+import { montarPdfComJpeg, nomeDoArquivoDiagrama } from '../src/core/diagramas/exportar';
+import { MONTAGENS, type CircuitoControlador, type Potencia } from '../src/core/diagramas/tipos';
+import type { Controlador } from '../src/core/controladores/tipos';
+
+const IDS = ['fullgauge_tc900e_power', 'fullgauge_mt512e_2hp', 'coel_e34b_wifi'];
+const clone = <T,>(x: T) => JSON.parse(JSON.stringify(x)) as T;
+const circ = (id: string) => clone(acharCircuito(id)!);
+const ficha = (id: string) => clone(acharControlador(id)!);
+
+describe('fichas atualizadas pelos manuais', () => {
+  it('TC-900E Power: degelo é relé reversível (12 comum, 13 NF, 14 NA), compressor 16-15, ventilador 16-17', () => {
+    const f = ficha('fullgauge_tc900e_power');
+    const porNumero = (n: number) => f.ligacao.bornes.find((b) => b.numero === n)!;
+    expect(porNumero(12).funcao).toBe('comum');
+    expect(porNumero(13).funcao).toBe('rele_degelo');
+    expect(porNumero(14).funcao).toBe('rele_degelo');
+    expect(porNumero(15).funcao).toBe('rele_compressor');
+    expect(porNumero(16).funcao).toBe('comum');
+    expect(porNumero(17).funcao).toBe('rele_ventilador');
+    const deg = f.ligacao.reles.find((r) => r.funcao === 'rele_degelo')!;
+    expect(deg.contato).toBe('reversível');
+    expect(deg.bornes).toEqual(expect.arrayContaining([12, 13, 14]));
+    expect(f.parametros).toHaveLength(58);
+    expect(f.conferencia.status).toBe('conferido');
+  });
+
+  it('COEL E34B: 1 é o comum das quatro saídas, 2 a 5 são as saídas e 6 e 7 a alimentação (não L1/N em 1 e 2)', () => {
+    const f = ficha('coel_e34b_wifi');
+    const fun = (n: number) => f.ligacao.bornes.find((b) => b.numero === n)!.funcao;
+    expect(fun(1)).toBe('comum');
+    expect([2, 3, 4, 5].map(fun)).toEqual(['rele_compressor', 'rele_degelo', 'rele_ventilador', 'rele_luz']);
+    expect([6, 7].map(fun)).toEqual(['alimentacao', 'alimentacao']);
+    expect(fun(9)).toBe('comum');
+    expect(f.parametros).toHaveLength(85);
+    expect(f.marca).toBe('Coel');
+  });
+
+  it('MT-512E 2HP: alimentação 9, 10 e 11; saída 15 com comum 16; sensor 1-2', () => {
+    const f = ficha('fullgauge_mt512e_2hp');
+    const fun = (n: number) => f.ligacao.bornes.find((b) => b.numero === n)!.funcao;
+    expect([9, 10, 11].map(fun)).toEqual(['alimentacao', 'alimentacao', 'alimentacao']);
+    expect(fun(15)).toBe('rele_compressor');
+    expect(fun(16)).toBe('comum');
+    expect(f.parametros).toHaveLength(21);
+  });
+
+  it('as três trazem especificações, alarmes e procedimentos do manual, e tempos codificados guardam o texto do manual', () => {
+    for (const id of IDS) {
+      const f = ficha(id);
+      expect(f.especificacoes!.length, id).toBeGreaterThan(5);
+      expect(f.sinalizacoes!.length, id).toBeGreaterThan(5);
+      expect(f.procedimentos!.length, id).toBeGreaterThan(3);
+    }
+    const e = ficha('coel_e34b_wifi');
+    expect(e.parametros.some((p) => p.faixaManual && p.padraoManual)).toBe(true);
+  });
+
+  it('não há duplicata: um registro por modelo nas três marcas/modelos pedidos', () => {
+    for (const id of IDS) expect(CONTROLADORES.filter((c) => c.id === id)).toHaveLength(1);
+    expect(CONTROLADORES.filter((c) => c.marca === 'Coel' && /E34B/.test(c.modelo))).toHaveLength(1);
+  });
+});
+
+describe('circuitos e validação contra a ficha', () => {
+  it('os três circuitos estão no catálogo e batem com a ficha conferida', () => {
+    for (const id of IDS) {
+      const c = acharCircuito(id)!;
+      expect(c, id).toBeDefined();
+      expect(validarCircuito(c, acharControlador(id)), id).toEqual({ validado: true, erros: [] });
+    }
+    expect(CIRCUITOS).toHaveLength(3);
+  });
+
+  it('todo componente usado nos esquemas existe no catálogo de componentes', () => {
+    for (const id of IDS) {
+      const c = acharCircuito(id)!; const f = acharControlador(id)!;
+      for (const m of MONTAGENS) for (const p of ['mono', 'tri'] as Potencia[]) {
+        const e = montarEsquema(c, f, { tensao: c.tensoes[0].id, potencia: p, montagem: m.id });
+        const tipos = [...e.ramos.flatMap((r) => [r.carga, ...r.serie]), ...e.forca.flatMap((x) => [x.disjuntor, x.contatos, x.carga, ...(x.termico ? [x.termico] : [])])].map((i) => i.tipo);
+        for (const t of tipos) expect(COMPONENTES[t], `${id} ${t}`).toBeDefined();
+      }
+    }
+  });
+
+  it('recusa a ligação errada do HTML de referência: degelo do TC-900E com 12 como NF e 13 como comum', () => {
+    const c = circ('fullgauge_tc900e_power');
+    const deg = c.saidas.find((s) => s.id === 'degelo')!;
+    deg.comum = 13; deg.nf = 12;
+    const v = validarCircuito(c, acharControlador(c.controlador));
+    expect(v.validado).toBe(false);
+    expect(v.erros.join('\n')).toMatch(/borne 13 não é comum/);
+  });
+
+  it('recusa a ligação errada do HTML de referência: E34B com alimentação em 1 e 2 e comum em 3', () => {
+    const c = circ('coel_e34b_wifi');
+    c.tensoes = c.tensoes.map((t) => ({ ...t, linha: 1, retorno: 2 }));
+    c.comuns = [{ borne: 3, para: 'tudo' }];
+    const v = validarCircuito(c, acharControlador(c.controlador));
+    expect(v.validado).toBe(false);
+    expect(v.erros.join('\n')).toMatch(/não é de alimentação/);
+    expect(v.erros.join('\n')).toMatch(/não o marca como comum|não é comum/);
+  });
+
+  it('recusa saída num borne de outra função, borne inexistente e ficha ainda a conferir', () => {
+    const a = circ('fullgauge_mt512e_2hp'); a.saidas[0].borne = 1;
+    expect(validarCircuito(a, acharControlador(a.controlador)).validado).toBe(false);
+    const b = circ('fullgauge_mt512e_2hp'); b.sensores[0].bornes = [1, 99];
+    expect(validarCircuito(b, acharControlador(b.controlador)).erros.join()).toMatch(/borne 99 não existe/);
+    const f = ficha('fullgauge_mt512e_2hp'); f.conferencia = { status: 'a_conferir', fonte: 'rascunho de teste sem manual' };
+    expect(validarCircuito(acharCircuito(f.id)!, f).erros.join()).toMatch(/a conferir/);
+    expect(validarCircuito(acharCircuito(f.id)!, undefined).validado).toBe(false);
+  });
+
+  it('borne que a ficha tem e o desenho esqueceu (ou o contrário) reprova', () => {
+    const c = circ('fullgauge_tc900e_power');
+    c.caixa.linhas[0].bornes = c.caixa.linhas[0].bornes.filter((b) => b.n !== 17);
+    expect(validarCircuito(c, acharControlador(c.controlador)).erros.join()).toMatch(/borne 17 da ficha não está no desenho/);
+    const d = circ('fullgauge_tc900e_power') as CircuitoControlador;
+    d.caixa.linhas[0].bornes.push({ n: 40, rotulo: '40' });
+    expect(validarCircuito(d, acharControlador(d.controlador)).erros.join()).toMatch(/borne 40 desenhado, mas ausente da ficha/);
+  });
+});
+
+describe('montagem do circuito', () => {
+  const tc = () => acharCircuito('fullgauge_tc900e_power')!;
+  const mt = () => acharCircuito('fullgauge_mt512e_2hp')!;
+
+  it('padrão é pump down (solenoide) com a primeira tensão', () => {
+    expect(opcoesPadrao(tc())).toMatchObject({ montagem: 'pump_down', tensao: '115' });
+  });
+
+  it('pump down: a saída do controlador comanda só a solenoide e a contatora vem da linha pelos pressostatos', () => {
+    const e = montarEsquema(tc(), acharControlador('fullgauge_tc900e_power')!, { tensao: '115', potencia: 'tri', montagem: 'pump_down' });
+    const y1 = e.ramos.find((r) => r.id === 'y1')!, k1 = e.ramos.find((r) => r.id === 'k1')!;
+    expect(y1.origem).toEqual({ tipo: 'borne', borne: 15 });
+    expect(k1.origem).toEqual({ tipo: 'linha' });
+    expect(k1.serie.map((s) => s.rotulo)).toEqual(['PA', 'PB', 'F1']);
+    expect(e.forca[0].polos).toBe(3);
+  });
+
+  it('solenoide sem pump down: contatora no borne e solenoide em paralelo', () => {
+    const e = montarEsquema(tc(), acharControlador('fullgauge_tc900e_power')!, { tensao: '230', potencia: 'mono', montagem: 'solenoide' });
+    expect(e.ramos.find((r) => r.id === 'k1')!.origem).toEqual({ tipo: 'borne', borne: 15 });
+    expect(e.ramos.find((r) => r.id === 'y1')!.origem).toEqual({ tipo: 'derivado', de: 'k1' });
+    expect(e.forca[0].polos).toBe(2);
+    expect(e.linha).toBe(11);
+    expect(e.retorno).toBe(9);
+  });
+
+  it('ligação direta: sem solenoide; direta simples também sem pressostatos', () => {
+    const f = acharControlador('fullgauge_tc900e_power')!;
+    const a = montarEsquema(tc(), f, { tensao: '115', potencia: 'tri', montagem: 'direto_pressostatos' });
+    expect(a.ramos.some((r) => r.id === 'y1')).toBe(false);
+    expect(a.ramos.find((r) => r.id === 'k1')!.serie.map((s) => s.rotulo)).toEqual(['PA', 'PB', 'F1']);
+    const b = montarEsquema(tc(), f, { tensao: '115', potencia: 'tri', montagem: 'direto' });
+    expect(b.ramos.find((r) => r.id === 'k1')!.serie.map((s) => s.rotulo)).toEqual(['F1']);
+    expect(b.avisos.join()).toMatch(/sem proteção de pressão/);
+  });
+
+  it('modelo sem degelo (MT-512E) não tem contatora nem resistência de degelo', () => {
+    const e = montarEsquema(mt(), acharControlador('fullgauge_mt512e_2hp')!, opcoesPadrao(mt()));
+    expect(e.semDegelo).toBe(true);
+    expect(e.ramos.some((r) => r.id === 'k2')).toBe(false);
+    expect(e.forca.map((x) => x.id)).toEqual(['compressor']);
+  });
+
+  it('opções inválidas voltam para valores que o circuito aceita', () => {
+    const o = normalizarOpcoes(tc(), { tensao: '999', potencia: 'x' as Potencia, montagem: 'nenhuma' as never });
+    expect(o).toEqual({ tensao: '115', potencia: 'tri', montagem: 'pump_down' });
+  });
+
+  it('o mapa de bornes diz para onde cada borne da ficha vai', () => {
+    const f = acharControlador('fullgauge_tc900e_power')!;
+    const e = montarEsquema(tc(), f, { tensao: '115', potencia: 'tri', montagem: 'pump_down' });
+    const m = mapaDeBornes(tc(), e, f);
+    expect(m.map((x) => x.n)).toEqual(f.ligacao.bornes.map((b) => b.numero).sort((a, b) => a - b));
+    expect(m.find((x) => x.n === 15)!.destino).toMatch(/Y1/);
+    expect(m.find((x) => x.n === 14)!.destino).toMatch(/K2/);
+    expect(m.find((x) => x.n === 11)!.destino).toMatch(/outra tensão/);
+    expect(m.find((x) => x.n === 13)!.destino).toMatch(/NF/);
+  });
+});
+
+describe('desenho SVG', () => {
+  const todas = () => IDS.flatMap((id) => {
+    const c = acharCircuito(id)!; const f = acharControlador(id)!;
+    return c.tensoes.flatMap((t) => MONTAGENS.flatMap((m) => (['mono', 'tri'] as Potencia[]).map((p) => ({ c, f, o: { tensao: t.id, potencia: p, montagem: m.id } }))));
+  });
+
+  it('gera SVG bem formado (sem atributo repetido) para todas as combinações', () => {
+    for (const { c, f, o } of todas()) {
+      const d = desenhar(c, montarEsquema(c, f, o), validarCircuito(c, f), f.conferencia.versaoManual);
+      expect(d.svg.startsWith('<svg')).toBe(true);
+      expect(d.svg.endsWith('</svg>')).toBe(true);
+      for (const tag of d.svg.match(/<[a-zA-Z][^>]*>/g) ?? []) {
+        const nomes = [...tag.matchAll(/\s([a-zA-Z:-]+)=/g)].map((x) => x[1]);
+        expect(new Set(nomes).size, tag).toBe(nomes.length);
+      }
+      expect(d.altura).toBeGreaterThan(900);
+      expect(d.regioes.potencia.w).toBeGreaterThan(0);
+    }
+  });
+
+  it('cada borne da ficha é um alvo tocável com data-borne', () => {
+    for (const id of IDS) {
+      const c = acharCircuito(id)!; const f = acharControlador(id)!;
+      const d = desenhar(c, montarEsquema(c, f, opcoesPadrao(c)), validarCircuito(c, f));
+      for (const b of f.ligacao.bornes) expect(d.svg, `${id} ${b.numero}`).toContain(`data-borne="${b.numero}"`);
+    }
+  });
+
+  it('selo: conferido quando a ficha bate; NÃO VALIDADO com os erros quando não', () => {
+    const c = acharCircuito('fullgauge_tc900e_power')!; const f = acharControlador('fullgauge_tc900e_power')!;
+    const ok = desenhar(c, montarEsquema(c, f, opcoesPadrao(c)), validarCircuito(c, f), f.conferencia.versaoManual);
+    expect(ok.svg).toContain('BORNES CONFERIDOS NO MANUAL');
+    expect(ok.svg).not.toContain('NÃO VALIDADO');
+    const ruim = circ('fullgauge_tc900e_power'); ruim.saidas[1].comum = 13;
+    const v = validarCircuito(ruim, f);
+    const nok = desenhar(ruim, montarEsquema(ruim, f, opcoesPadrao(ruim)), v);
+    expect(nok.svg).toContain('NÃO VALIDADO');
+    expect(nok.svg).not.toContain('BORNES CONFERIDOS');
+  });
+
+  it('as pendências da ficha aparecem no desenho exportado', () => {
+    const c = acharCircuito('coel_e34b_wifi')!; const f = acharControlador('coel_e34b_wifi')!;
+    const d = desenhar(c, montarEsquema(c, f, opcoesPadrao(c)), validarCircuito(c, f));
+    expect(d.svg).toContain('A confirmar');
+    expect(d.svg).toContain('montagem típica sugerida');
+  });
+
+  it('o texto escapa caracteres especiais e quebra linhas', () => {
+    expect(quebrar('um dois três quatro cinco', 10)).toEqual(['um dois', 'três', 'quatro', 'cinco']);
+    const c = circ('fullgauge_mt512e_2hp'); c.pendencias = ['a < b & "c"'];
+    const f = acharControlador(c.controlador) as Controlador;
+    const d = desenhar(c, montarEsquema(c, f, opcoesPadrao(c)), validarCircuito(c, f));
+    expect(d.svg).toContain('a &lt; b &amp; &quot;c&quot;');
+  });
+});
+
+describe('exportação', () => {
+  it('nome do arquivo sem acento nem espaço', () => {
+    expect(nomeDoArquivoDiagrama(['Full Gauge', 'TC-900E Power', 'Pump down ', '115 Vac', 'trifásico'], 'pdf')).toBe('diagrama-full-gauge-tc-900e-power-pump-down-115-vac-trifasico.pdf');
+  });
+
+  it('PDF de uma página com a imagem JPEG e tabela de referências coerente', () => {
+    const jpeg = new Uint8Array([0xff, 0xd8, 0xff, 0xe0, 1, 2, 3, 0xff, 0xd9]);
+    const pdf = montarPdfComJpeg(jpeg, 3200, 3368, 'Diagrama elétrico — teste');
+    const txt = new TextDecoder('latin1').decode(pdf);
+    expect(txt.startsWith('%PDF-1.4')).toBe(true);
+    expect(txt.trimEnd().endsWith('%%EOF')).toBe(true);
+    expect(txt).toContain('/Filter /DCTDecode');
+    expect(txt).toContain('/Width 3200 /Height 3368');
+    expect(txt).toContain('/MediaBox [0 0 595 842]');
+    const inicio = Number(/startxref\n(\d+)/.exec(txt)![1]);
+    expect(txt.slice(inicio, inicio + 4)).toBe('xref');
+    // cada entrada da tabela aponta para "N 0 obj"
+    const entradas = [...txt.slice(inicio).matchAll(/(\d{10}) 00000 n/g)].map((m) => Number(m[1]));
+    expect(entradas).toHaveLength(6);
+    entradas.forEach((off, i) => expect(txt.slice(off, off + 7)).toBe(`${i + 1} 0 obj`));
+    // o JPEG entra inteiro
+    const alvo = Array.from(jpeg).join(',');
+    expect(Array.from(pdf).join(',')).toContain(alvo);
+    const paisagem = new TextDecoder('latin1').decode(montarPdfComJpeg(jpeg, 2000, 900));
+    expect(paisagem).toContain('/MediaBox [0 0 842 595]');
+  });
+});

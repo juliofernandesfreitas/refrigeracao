@@ -10,7 +10,7 @@
   "conferencia": {
     "status": "a_conferir",
     "fonte": "Guia visual \"Controladores Digitais Full Gauge Controls\" (Brasil), que só traz o nome e a descrição do modelo. Funções, faixas e ligação copiadas da ficha do MT-512E 2HP deste catálogo (mesma família, mesmo frontal).",
-    "observacao": "Variante cadastrada sem o manual próprio: o guia só cita o nome do MT-512G, sem dizer o que muda em relação ao MT-512E; trate todos os valores como de referência. Confira cada função e os bornes no manual que acompanha o aparelho antes de programar ou ligar."
+    "observacao": "Variante cadastrada sem o manual próprio: o guia só cita o nome do MT-512G, sem dizer o que muda em relação ao MT-512E; trate todos os valores como de referência. Confira cada função e os bornes no manual que acompanha o aparelho antes de programar ou ligar. Atenção: a ficha do MT-512E 2HP foi refeita a partir do manual oficial (a numeração F01–F21 do manual Ver.13) e os códigos e faixas desta variante ainda seguem a tabela antiga, que NÃO foi conferida: não use os códigos daqui para programar."
   },
   "parametros": [
     { "codigo": "SP", "papel": "setpoint", "nome": "Setpoint", "descricao": "Temperatura de controle. A saída desliga ao chegar no setpoint e religa quando sobe o diferencial (F02).", "categoria": "temperatura", "unidade": "°C", "min": -50, "max": 75, "padrao": 3, "passo": 0.1 },

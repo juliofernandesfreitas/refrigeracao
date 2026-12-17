@@ -20,11 +20,11 @@ class Mem {
 
 describe('presets de parâmetros', () => {
   it('guarda códigos, valores já formatados, origem e o pedido para gerar de novo', () => {
-    const p = novo('a', 'eq1', '2026-12-08T10:00:00Z', ['SP', 'XYZ']);
+    const p = novo('a', 'eq1', '2026-12-08T10:00:00Z', ['F26', 'XYZ']);
     expect(p.controlador).toBe('Full Gauge TC-900E Power');
     expect(p.aplicacao).toBe('Congelados');
-    expect(p.linhas.find((l) => l.codigo === 'SP')).toMatchObject({ valor: -18, texto: '−18 °C', origem: 'informado' });
-    expect(p.marcados).toEqual(['SP']);
+    expect(p.linhas.find((l) => l.codigo === 'F26')).toMatchObject({ valor: -18, texto: '−18 °C', origem: 'informado' });
+    expect(p.marcados).toEqual(['F26']);
     expect(p.atalhos).toEqual({ sensores: 2 });
   });
 
@@ -33,7 +33,7 @@ describe('presets de parâmetros', () => {
     expect(lerPresets(JSON.stringify([p]))).toEqual([p]);
     expect(lerPresets('{quebrado')).toEqual([]);
     expect(lerPresets(JSON.stringify({ a: 1 }))).toEqual([]);
-    const sujo = [{ id: '' }, { id: 'x' }, { ...p, linhas: [{ codigo: 'SP', valor: 'abc' }, ...p.linhas], origem: 1 }];
+    const sujo = [{ id: '' }, { id: 'x' }, { ...p, linhas: [{ codigo: 'F26', valor: 'abc' }, ...p.linhas], origem: 1 }];
     const lido = lerPresets(JSON.stringify(sujo));
     expect(lido).toHaveLength(1);
     expect(lido[0].linhas).toHaveLength(p.linhas.length);
@@ -50,7 +50,7 @@ describe('presets de parâmetros', () => {
 
   it('a cópia de dados junta os presets dos dois celulares (fica o mais novo)', () => {
     const a = novo('a', 'eq1', '2026-12-08T10:00:00Z');
-    const aNovo = alternarMarcado(a, 'SP', '2026-12-09T10:00:00Z');
+    const aNovo = alternarMarcado(a, 'F26', '2026-12-09T10:00:00Z');
     const b = novo('b', null, '2026-12-08T11:00:00Z');
     expect(mesclarPresets([a], [aNovo, b]).map((p) => [p.id, p.marcados.length])).toEqual([['b', 0], ['a', 1]]);
 
@@ -59,6 +59,6 @@ describe('presets de parâmetros', () => {
     restaurarBackup(destino, montarBackup(origem));
     const final = lerPresets(destino.getItem(CHAVE_PRESETS));
     expect(final.map((p) => p.id).sort()).toEqual(['a', 'b', 'c']);
-    expect(final.find((p) => p.id === 'a')!.marcados).toEqual(['SP']);
+    expect(final.find((p) => p.id === 'a')!.marcados).toEqual(['F26']);
   });
 });

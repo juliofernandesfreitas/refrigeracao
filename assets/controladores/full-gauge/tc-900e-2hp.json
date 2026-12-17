@@ -10,7 +10,7 @@
   "conferencia": {
     "status": "a_conferir",
     "fonte": "Guia visual \"Controladores Digitais Full Gauge Controls\" (Brasil), que só traz o nome e a descrição do modelo. Funções, faixas e ligação copiadas da ficha do TC-900E Power deste catálogo (mesma família, mesmo frontal).",
-    "observacao": "Variante cadastrada sem o manual próprio: segundo o guia, a diferença para o TC-900E Power é o relé do compressor, para até 2 HP; a corrente máxima dos relés não foi conferida. Confira cada função e os bornes no manual que acompanha o aparelho antes de programar ou ligar."
+    "observacao": "Variante cadastrada sem o manual próprio: segundo o guia, a diferença para o TC-900E Power é o relé do compressor, para até 2 HP; a corrente máxima dos relés não foi conferida. Confira cada função e os bornes no manual que acompanha o aparelho antes de programar ou ligar. Atenção: a ficha do TC-900E Power foi refeita a partir do manual oficial (a numeração F01–F58 do manual Ver.07) e os códigos e faixas desta variante ainda seguem a tabela antiga, que NÃO foi conferida: não use os códigos daqui para programar."
   },
   "parametros": [
     { "codigo": "SP", "papel": "setpoint", "nome": "Setpoint", "descricao": "Temperatura de controle do ambiente. O compressor desliga ao chegar no setpoint e religa quando sobe o diferencial (F02).", "categoria": "temperatura", "unidade": "°C", "min": -50, "max": 105, "padrao": -15, "passo": 0.1 },

@@ -15,6 +15,16 @@ export interface Novidade {
 
 export const NOVIDADES: readonly Novidade[] = [
   {
+    id: '2026-12-17 03:50',
+    versao: '0.1.119',
+    titulo: 'Três controladoras refeitas pelos manuais, com diagrama elétrico interativo',
+    itens: [
+      'COEL E34B Wi-Fi (novo), Full Gauge MT-512E 2HP e TC-900E Power agora vêm direto dos manuais oficiais: todos os parâmetros com código, faixa, padrão e unidade, mais especificações técnicas, alarmes e códigos de erro e os procedimentos de configuração, na nova aba Manual. Com isso, os códigos do TC-900E Power e do MT-512E 2HP mudaram (por exemplo, o setpoint do TC-900E Power é o F26); as variantes sem manual próprio continuam marcadas a conferir.',
+      'O diagrama elétrico dessas três tem desenho em vetor com toque no borne para destacar o circuito, zoom com dois dedos ou duplo toque, giro de 90°, tela cheia e atalhos para comando, bornes, sensores e potência. Você escolhe a tensão de comando, monofásico ou trifásico e a montagem: pump down (sugerida), solenoide, direto com pressostatos ou direto simples. Exporta em PNG, PDF e SVG.',
+      'Bornes corrigidos pelos manuais: no TC-900E Power o degelo é um relé reversível (12 comum, 13 NF, 14 NA), e na COEL E34B o 1 é o comum das saídas e os bornes 6 e 7 são a alimentação. O diagrama só mostra "bornes conferidos" quando bate com a ficha do manual; senão aparece "NÃO VALIDADO". Os componentes externos são uma montagem típica sugerida, e as pendências ficam listadas.',
+    ],
+  },
+  {
     id: '2026-12-17 03:30',
     versao: '0.1.118',
     titulo: 'Campos de pressão e temperatura da régua P×T sem corte',

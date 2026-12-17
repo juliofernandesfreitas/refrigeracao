@@ -26,6 +26,21 @@
       "if": { "properties": { "status": { "const": "conferido" } } },
       "then": { "required": ["versaoManual"] }
     },
+    "especificacoes": {
+      "description": "Especificações técnicas do manual (item e valor).",
+      "type": "array",
+      "items": { "type": "object", "additionalProperties": false, "required": ["item", "valor"], "properties": { "item": { "type": "string", "minLength": 2 }, "valor": { "type": "string", "minLength": 1 } } }
+    },
+    "sinalizacoes": {
+      "description": "Alarmes, mensagens e códigos de erro do visor, como no manual.",
+      "type": "array",
+      "items": { "type": "object", "additionalProperties": false, "required": ["codigo", "significado"], "properties": { "codigo": { "type": "string", "minLength": 1 }, "significado": { "type": "string", "minLength": 2 }, "acao": { "type": "string", "minLength": 2 } } }
+    },
+    "procedimentos": {
+      "description": "Procedimentos de configuração e operação, passo a passo.",
+      "type": "array",
+      "items": { "type": "object", "additionalProperties": false, "required": ["titulo", "passos"], "properties": { "titulo": { "type": "string", "minLength": 3 }, "passos": { "type": "array", "minItems": 1, "items": { "type": "string", "minLength": 2 } } } }
+    },
     "parametros": { "type": "array", "minItems": 3, "items": { "$ref": "#/$defs/parametro" } },
     "ligacao": {
       "type": "object", "additionalProperties": false, "required": ["bornes", "reles", "avisos"],
@@ -58,6 +73,8 @@
         "max": { "type": "number" },
         "padrao": { "type": "number" },
         "passo": { "type": "number", "exclusiveMinimum": 0 },
+        "faixaManual": { "type": "string", "minLength": 1, "description": "Faixa como o manual escreve (ex.: oF, −59 a 99), quando min/max sozinhos não contam tudo, como nos tempos codificados." },
+        "padraoManual": { "type": "string", "minLength": 1, "description": "Padrão de fábrica como o manual escreve (ex.: 6 h, oF)." },
         "opcoes": {
           "description": "Para parâmetros de escolha: valor gravado no controlador e o que ele significa.",
           "type": "array", "minItems": 2,

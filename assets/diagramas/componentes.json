@@ -1,0 +1,18 @@
+{
+  "disjuntor_comando": { "nome": "Disjuntor de comando", "sigla": "Q1", "simbolo": "disjuntor", "descricao": "Disjuntor bipolar que protege e seccionaliza o circuito de comando (controlador, bobinas, solenoide)." },
+  "pressostato_alta": { "nome": "Pressostato de alta", "sigla": "PA", "simbolo": "pressostato_alta", "descricao": "Contato normalmente fechado que abre com alta pressão de descarga e desliga o comando do compressor." },
+  "pressostato_baixa": { "nome": "Pressostato de baixa", "sigla": "PB", "simbolo": "pressostato_baixa", "descricao": "Contato que fecha acima da pressão de ligação e abre abaixo da de corte. No pump down é ele que para o compressor depois que a solenoide fecha." },
+  "rele_termico_comando": { "nome": "Contato do relé térmico", "sigla": "F1 95-96", "simbolo": "termico_comando", "descricao": "Contato NF do relé térmico (ou disjuntor-motor) em série com a bobina da contatora do compressor." },
+  "bobina_contatora": { "nome": "Bobina de contatora", "sigla": "K", "simbolo": "bobina", "descricao": "Bobina da contatora (A1 e A2), na tensão de comando." },
+  "solenoide_liquido": { "nome": "Válvula solenoide da linha de líquido", "sigla": "Y1", "simbolo": "solenoide", "descricao": "Fecha quando o controlador desliga a saída e provoca o recolhimento (pump down)." },
+  "ventilador_evaporador": { "nome": "Ventilador do evaporador", "sigla": "M2", "simbolo": "ventilador", "descricao": "Motor do ventilador do evaporador, ligado direto no relé de ventilador." },
+  "luz_auxiliar": { "nome": "Luz ou alarme (auxiliar)", "sigla": "H1", "simbolo": "lampada", "descricao": "Carga leve ligada na saída auxiliar." },
+  "filtro_rc": { "nome": "Filtro supressor RC", "sigla": "RC", "simbolo": "filtro_rc", "descricao": "Filtro em paralelo com bobinas e solenoides para reduzir faíscas no relé (recomendado pelos manuais)." },
+  "sonda_ntc": { "nome": "Sonda NTC", "sigla": "S", "simbolo": "sonda", "descricao": "Sensor de temperatura (resistor NTC). Sinal de baixa tensão." },
+  "contato_seco": { "nome": "Contato seco (porta ou chave)", "sigla": "DI", "simbolo": "contato_seco", "descricao": "Contato livre de tensão ligado a uma entrada digital." },
+  "disjuntor_forca": { "nome": "Disjuntor de força", "sigla": "Q", "simbolo": "disjuntor_forca", "descricao": "Proteção contra curto-circuito do circuito de força de cada carga." },
+  "contatos_contatora": { "nome": "Contatos de potência da contatora", "sigla": "K", "simbolo": "contatos", "descricao": "Contatos principais da contatora no circuito de força." },
+  "rele_termico_forca": { "nome": "Relé térmico", "sigla": "F1", "simbolo": "termico_forca", "descricao": "Proteção de sobrecarga do motor do compressor." },
+  "compressor": { "nome": "Compressor", "sigla": "M1", "simbolo": "compressor", "descricao": "Motor do compressor, monofásico ou trifásico." },
+  "resistencia_degelo": { "nome": "Resistência de degelo", "sigla": "R", "simbolo": "resistencia", "descricao": "Resistência elétrica de degelo do evaporador." }
+}

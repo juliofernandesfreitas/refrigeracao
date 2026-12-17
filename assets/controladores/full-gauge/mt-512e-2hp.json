@@ -3,46 +3,560 @@
   "id": "fullgauge_mt512e_2hp",
   "marca": "Full Gauge",
   "modelo": "MT-512E 2HP",
-  "resumo": "Termostato de refrigeração com um relé de 2 HP (compressor) e degelo natural por parada do compressor, com um sensor.",
-  "alimentacao": "115 ou 230 Vac conforme a versão (veja na etiqueta), 50/60 Hz",
-  "sensores": ["S1: ambiente"],
-  "acesso": "Toque SET por 2 s para o setpoint. Para as funções, segure ▲ por 2 s até aparecer F01, entre com o código 123 e navegue com ▲ e ▼; SET mostra e grava o valor.",
+  "resumo": "Controlador e indicador digital para refrigeração ou aquecimento, com degelo natural por parada do compressor: um relé de 16 A (até 2 HP) e um sensor.",
+  "alimentacao": "115 ou 230 Vac ±10 %, 50/60 Hz (bornes 9–10 para 115 Vac; 9–11 para 230 Vac). A versão MT-512EL 2HP é de 12 ou 24 Vdc/Vac (bornes 9–10 e 9–11).",
+  "sensores": [
+    "S1: temperatura ambiente, bornes 1 e 2 (polaridade indiferente; cabo de até 200 m com PP 2×24 AWG)"
+  ],
+  "acesso": "Setpoint: segure SET por 2 s até [Set]. Funções: toque ▲ e ▼ juntas (ou use o menu facilitado) até [F01], toque SET, digite o código 123 com ▲ e ▼ e confirme com SET; escolha a função com ▲ e ▼, toque SET para ver o valor, altere com ▲ e ▼ e grave com SET. Segure SET para sair. Sem tocar nas teclas por 15 s, volta à operação e pede o código de novo.",
   "conferencia": {
-    "status": "a_conferir",
-    "fonte": "Tabela de referência de campo da versão com F07 = intervalo e F08 = duração do degelo. O manual oficial não pôde ser aberto na montagem desta ficha.",
-    "observacao": "A numeração das funções do MT-512E mudou entre versões (em algumas, F09 é o tempo de refrigeração). Confira a versão no manual que acompanha o aparelho."
+    "status": "conferido",
+    "fonte": "Manual da MT-512E 2HP (Full Gauge Controls), enviado em 2026-12-17: tabela de parâmetros, descrição das funções e esquema de ligação (Imagens I a IV).",
+    "versaoManual": "Ver.13 (MT512E2HP13-05T-15381-2501)",
+    "observacao": "Parâmetros em °C (o manual traz também a tabela em °F, não incluída). Valores \"no\" do visor são o mínimo da faixa (função desligada). Esta ficha substitui a anterior, que vinha de tabela de campo com numeração diferente (F07 e F08 eram o degelo): conferida agora contra o manual oficial. Bornes 3 a 8 e 12 a 14 e 17 existem na carcaça, mas o manual não indica função: não aparecem aqui."
   },
   "parametros": [
-    { "codigo": "SP", "papel": "setpoint", "nome": "Setpoint", "descricao": "Temperatura de controle. A saída desliga ao chegar no setpoint e religa quando sobe o diferencial (F02).", "categoria": "temperatura", "unidade": "°C", "min": -50, "max": 75, "padrao": 3, "passo": 0.1 },
-    { "codigo": "F01", "nome": "Código de acesso", "descricao": "Digite 123 para liberar a alteração das funções.", "categoria": "sistema", "unidade": "código", "min": 0, "max": 999, "padrao": 0 },
-    { "codigo": "F02", "papel": "diferencial", "nome": "Diferencial de controle (histerese)", "descricao": "Quantos graus a temperatura sobe acima do setpoint antes de o compressor religar.", "categoria": "temperatura", "unidade": "°C", "min": 0.1, "max": 20, "padrao": 2, "passo": 0.1 },
-    { "codigo": "F03", "papel": "setpoint_min", "nome": "Setpoint mínimo permitido", "descricao": "Trava inferior do setpoint para o usuário final.", "categoria": "temperatura", "unidade": "°C", "min": -50, "max": 75, "padrao": -50, "passo": 0.1 },
-    { "codigo": "F04", "papel": "setpoint_max", "nome": "Setpoint máximo permitido", "descricao": "Trava superior do setpoint para o usuário final.", "categoria": "temperatura", "unidade": "°C", "min": -50, "max": 75, "padrao": 75, "passo": 0.1 },
-    { "codigo": "F05", "nome": "Deslocamento da indicação", "descricao": "Corrige a leitura do sensor (offset) quando ela difere de um termômetro de referência.", "categoria": "calibracao", "unidade": "°C", "min": -5, "max": 5, "padrao": 0, "passo": 0.1 },
-    { "codigo": "F06", "papel": "retardo_partida", "nome": "Retardo na partida", "descricao": "Tempo que a saída espera depois que o controlador é energizado (evita partidas simultâneas na volta da energia).", "categoria": "compressor", "unidade": "min", "min": 0, "max": 30, "padrao": 0 },
-    { "codigo": "F07", "papel": "degelo_intervalo", "nome": "Tempo de refrigeração (intervalo entre degelos)", "descricao": "Tempo de refrigeração entre um degelo e o próximo. O degelo é feito parando o compressor.", "categoria": "degelo", "unidade": "min", "min": 1, "max": 999, "padrao": 240 },
-    { "codigo": "F08", "papel": "degelo_duracao", "nome": "Duração do degelo", "descricao": "Tempo em que o compressor fica parado para o evaporador degelar naturalmente. Zero desliga o degelo.", "categoria": "degelo", "unidade": "min", "min": 0, "max": 99, "padrao": 20 },
-    { "codigo": "F09", "papel": "compressor_desligado_min", "nome": "Tempo mínimo de saída desligada", "descricao": "Proteção do compressor: espera mínima entre desligar e religar, para equalizar as pressões.", "categoria": "compressor", "unidade": "min", "min": 0, "max": 30, "padrao": 3 },
-    { "codigo": "F10", "papel": "degelo_na_partida", "nome": "Estado inicial ao energizar", "descricao": "Começa em refrigeração ou já faz um degelo quando o controlador é ligado.", "categoria": "degelo", "unidade": "código", "min": 0, "max": 1, "padrao": 0, "opcoes": [ { "valor": 0, "significado": "nao", "rotulo": "Refrigeração" }, { "valor": 1, "significado": "sim", "rotulo": "Degelo" } ] },
-    { "codigo": "F11", "papel": "degelo_visor", "nome": "Indicação travada durante o degelo", "descricao": "Mantém no visor a última temperatura antes do degelo.", "categoria": "degelo", "unidade": "código", "min": 0, "max": 1, "padrao": 0, "opcoes": [ { "valor": 0, "significado": "real", "rotulo": "Não (mostra a temperatura real)" }, { "valor": 1, "significado": "travado", "rotulo": "Sim" } ] }
+    {
+      "codigo": "F01",
+      "nome": "Código de acesso",
+      "descricao": "Código que libera a alteração dos parâmetros: 123 permite alterar os parâmetros avançados; 231 permite escolher a unidade de temperatura (°C ou °F). Quando a unidade muda, todos os parâmetros voltam ao padrão da tabela.",
+      "categoria": "sistema",
+      "unidade": "código",
+      "min": 0,
+      "max": 999,
+      "padrao": 0
+    },
+    {
+      "codigo": "F02",
+      "papel": "setpoint",
+      "nome": "Temperatura desejada (setpoint)",
+      "descricao": "Temperatura de referência do controle: em refrigeração é a temperatura que se quer no ambiente (a saída desliga ao chegar nela). Fica entre os limites de F04 e F05. Acima de 105 °C só com o cabo sensor de silicone SB59 (vendido à parte), até 200 °C.",
+      "categoria": "temperatura",
+      "unidade": "°C",
+      "min": -50,
+      "max": 200,
+      "padrao": 4,
+      "passo": 0.1
+    },
+    {
+      "codigo": "F03",
+      "nome": "Deslocamento de indicação (offset)",
+      "descricao": "Compensa desvios da temperatura mostrada quando se troca o sensor ou se muda o comprimento do cabo.",
+      "categoria": "calibracao",
+      "unidade": "°C",
+      "min": -5,
+      "max": 5,
+      "padrao": 0,
+      "passo": 0.1
+    },
+    {
+      "codigo": "F04",
+      "papel": "setpoint_min",
+      "nome": "Mínimo setpoint permitido ao usuário final",
+      "descricao": "Trava inferior do setpoint, para ninguém regular uma temperatura baixa demais por engano.",
+      "categoria": "temperatura",
+      "unidade": "°C",
+      "min": -50,
+      "max": 200,
+      "padrao": -50,
+      "passo": 0.1
+    },
+    {
+      "codigo": "F05",
+      "papel": "setpoint_max",
+      "nome": "Máximo setpoint permitido ao usuário final",
+      "descricao": "Trava superior do setpoint, para ninguém regular uma temperatura alta demais por engano.",
+      "categoria": "temperatura",
+      "unidade": "°C",
+      "min": -50,
+      "max": 200,
+      "padrao": 75,
+      "passo": 0.1
+    },
+    {
+      "codigo": "F06",
+      "papel": "diferencial",
+      "nome": "Diferencial de controle (histerese)",
+      "descricao": "Diferença de temperatura entre ligar e desligar a saída. Exemplo do manual: refrigeração com setpoint 4,0 °C e diferencial 1,0 °C desliga em 4,0 °C e religa em 5,0 °C (4,0 + 1,0). Valores muito baixos aumentam a frequência de liga/desliga do relé e reduzem a vida útil dele.",
+      "categoria": "temperatura",
+      "unidade": "°C",
+      "min": 0.1,
+      "max": 20,
+      "padrao": 1,
+      "passo": 0.1
+    },
+    {
+      "codigo": "F07",
+      "nome": "Modo de operação",
+      "descricao": "Escolhe se o controlador trabalha em refrigeração ou em aquecimento.",
+      "categoria": "sistema",
+      "unidade": "código",
+      "min": 0,
+      "max": 1,
+      "padrao": 0,
+      "opcoes": [
+        {
+          "valor": 0,
+          "visor": "0",
+          "rotulo": "Refrigeração"
+        },
+        {
+          "valor": 1,
+          "visor": "1",
+          "rotulo": "Aquecimento"
+        }
+      ]
+    },
+    {
+      "codigo": "F08",
+      "nome": "Tempo mínimo de saída ligada",
+      "descricao": "Tempo mínimo em que a carga fica ligada: o intervalo entre a última partida e a próxima parada.",
+      "categoria": "compressor",
+      "unidade": "s",
+      "min": 0,
+      "max": 999,
+      "padrao": 20,
+      "faixaManual": "no a 999 s",
+      "padraoManual": "20 s"
+    },
+    {
+      "codigo": "F09",
+      "papel": "compressor_desligado_min",
+      "nome": "Tempo mínimo de saída desligada",
+      "descricao": "Tempo mínimo em que a carga fica desligada: o intervalo entre a última parada e a próxima partida. Na refrigeração alivia a pressão de descarga e aumenta a vida útil do compressor.",
+      "categoria": "compressor",
+      "unidade": "s",
+      "min": 0,
+      "max": 999,
+      "padrao": 20,
+      "faixaManual": "no a 999 s",
+      "padraoManual": "20 s"
+    },
+    {
+      "codigo": "F10",
+      "papel": "degelo_intervalo",
+      "nome": "Tempo de refrigeração (intervalo entre degelos)",
+      "descricao": "Tempo em que o controlador trabalha em refrigeração. Passado esse tempo, entra no processo de degelo (por parada do compressor).",
+      "categoria": "degelo",
+      "unidade": "min",
+      "min": 1,
+      "max": 999,
+      "padrao": 240
+    },
+    {
+      "codigo": "F11",
+      "papel": "degelo_duracao",
+      "nome": "Tempo de degelo",
+      "descricao": "Duração do degelo. Nesse período o relé fica desligado; depois o controlador volta ao estado de refrigeração.",
+      "categoria": "degelo",
+      "unidade": "min",
+      "min": 0,
+      "max": 999,
+      "padrao": 30,
+      "faixaManual": "no a 999 min",
+      "padraoManual": "30 min"
+    },
+    {
+      "codigo": "F12",
+      "papel": "degelo_na_partida",
+      "nome": "Estado inicial ao energizar o instrumento",
+      "descricao": "Define como o controlador começa ao ser energizado: em refrigeração (0) ou já fazendo um degelo (1). A duração do degelo segue F11.",
+      "categoria": "degelo",
+      "unidade": "código",
+      "min": 0,
+      "max": 1,
+      "padrao": 0,
+      "opcoes": [
+        {
+          "valor": 0,
+          "visor": "0",
+          "rotulo": "Refrigeração",
+          "significado": "nao"
+        },
+        {
+          "valor": 1,
+          "visor": "1",
+          "rotulo": "Degelo",
+          "significado": "sim"
+        }
+      ]
+    },
+    {
+      "codigo": "F13",
+      "papel": "degelo_visor",
+      "nome": "Indicação de temperatura travada durante o degelo",
+      "descricao": "Com YES, o visor mantém a última temperatura medida em refrigeração durante o degelo. A indicação é liberada só no próximo ciclo de refrigeração, quando a temperatura voltar a esse valor ou após 15 minutos em refrigeração (segurança).",
+      "categoria": "degelo",
+      "unidade": "código",
+      "min": 0,
+      "max": 1,
+      "padrao": 0,
+      "opcoes": [
+        {
+          "valor": 0,
+          "visor": "no",
+          "rotulo": "Não: mostra a temperatura real",
+          "significado": "real"
+        },
+        {
+          "valor": 1,
+          "visor": "YES",
+          "rotulo": "Sim: trava a indicação",
+          "significado": "travado"
+        }
+      ]
+    },
+    {
+      "codigo": "F14",
+      "papel": "retardo_partida",
+      "nome": "Retardo na energização do instrumento (delay)",
+      "descricao": "Ao ligar, o controlador só indica a temperatura, com o controle desligado, pelo tempo definido (o compressor e o degelo esperam). Serve para evitar pico de demanda quando várias cargas voltam juntas após uma falta de energia: use valores diferentes em cada equipamento. Ao fim, a contagem de F09 ainda vale, se estiver configurada.",
+      "categoria": "compressor",
+      "unidade": "min",
+      "min": 0,
+      "max": 240,
+      "padrao": 0,
+      "faixaManual": "no a 240 min",
+      "padraoManual": "no"
+    },
+    {
+      "codigo": "F15",
+      "nome": "Tempo adicional ao final do primeiro ciclo",
+      "descricao": "Aumenta o tempo de funcionamento do primeiro ciclo de refrigeração, o que aumenta a eficiência.",
+      "categoria": "degelo",
+      "unidade": "min",
+      "min": 0,
+      "max": 240,
+      "padrao": 0,
+      "faixaManual": "no a 240 min",
+      "padraoManual": "no"
+    },
+    {
+      "codigo": "F16",
+      "nome": "Situação do compressor com o sensor danificado",
+      "descricao": "Se o sensor estiver em curto, desconectado ou fora da faixa de medição, a saída assume o estado configurado aqui. Em aquecimento e com algum erro, a saída fica desligada.",
+      "categoria": "compressor",
+      "unidade": "código",
+      "min": 0,
+      "max": 2,
+      "padrao": 0,
+      "opcoes": [
+        {
+          "valor": 0,
+          "visor": "0",
+          "rotulo": "Compressor desligado"
+        },
+        {
+          "valor": 1,
+          "visor": "1",
+          "rotulo": "Compressor ligado"
+        },
+        {
+          "valor": 2,
+          "visor": "2",
+          "rotulo": "Ciclando, conforme F17 e F18"
+        }
+      ]
+    },
+    {
+      "codigo": "F17",
+      "nome": "Tempo de compressor ligado em caso de erro",
+      "descricao": "Tempo mínimo em que o compressor fica ligado quando o sensor estiver desconectado ou fora da faixa (vale com F16 = 2).",
+      "categoria": "compressor",
+      "unidade": "min",
+      "min": 1,
+      "max": 999,
+      "padrao": 15
+    },
+    {
+      "codigo": "F18",
+      "nome": "Tempo de compressor desligado em caso de erro",
+      "descricao": "Tempo mínimo em que o compressor fica desligado quando o sensor estiver desconectado ou fora da faixa (vale com F16 = 2).",
+      "categoria": "compressor",
+      "unidade": "min",
+      "min": 1,
+      "max": 999,
+      "padrao": 15
+    },
+    {
+      "codigo": "F19",
+      "nome": "Intensidade do filtro digital",
+      "descricao": "Simula um aumento de massa térmica no sensor, deixando a resposta mais lenta (inércia térmica). Quanto maior o valor, maior o retardo de resposta do sensor.",
+      "categoria": "calibracao",
+      "unidade": "código",
+      "min": 0,
+      "max": 9,
+      "padrao": 0,
+      "faixaManual": "no a 9",
+      "padraoManual": "no"
+    },
+    {
+      "codigo": "F20",
+      "nome": "Tempo para bloqueio das funções",
+      "descricao": "Com o recurso ativo, o setpoint e os demais parâmetros ficam protegidos contra alteração; só dá para visualizá-los. Para bloquear é preciso um valor acima de 14 segundos; se for menor que 15, aparece [No] e o bloqueio fica impedido.",
+      "categoria": "sistema",
+      "unidade": "s",
+      "min": 0,
+      "max": 60,
+      "padrao": 0,
+      "faixaManual": "no a 60 s",
+      "padraoManual": "no"
+    },
+    {
+      "codigo": "F21",
+      "nome": "Desligamento das funções de controle",
+      "descricao": "Permite desligar as funções de controle: o controlador passa a ser só um indicador de temperatura e o relé fica desligado.",
+      "categoria": "sistema",
+      "unidade": "código",
+      "min": 0,
+      "max": 4,
+      "padrao": 0,
+      "faixaManual": "no a 4",
+      "padraoManual": "no",
+      "opcoes": [
+        {
+          "valor": 0,
+          "visor": "no",
+          "rotulo": "Não permite desligar as funções de controle"
+        },
+        {
+          "valor": 1,
+          "visor": "1",
+          "rotulo": "Permite ligar/desligar só com as funções desbloqueadas"
+        },
+        {
+          "valor": 2,
+          "visor": "2",
+          "rotulo": "Permite ligar/desligar mesmo com as funções bloqueadas"
+        },
+        {
+          "valor": 3,
+          "visor": "3",
+          "rotulo": "Como 1, e ao desligar apaga o visor (só o ícone de desligado fica aceso; qualquer tecla religa o visor por 5 s)"
+        },
+        {
+          "valor": 4,
+          "visor": "4",
+          "rotulo": "Como 2, e ao desligar apaga o visor (só o ícone de desligado fica aceso; qualquer tecla religa o visor por 5 s)"
+        }
+      ]
+    }
+  ],
+  "especificacoes": [
+    {
+      "item": "Alimentação",
+      "valor": "MT-512E 2HP: 115 ou 230 Vac ±10 % (50/60 Hz). MT-512EL 2HP: 12 ou 24 Vdc ou Vac +10 %."
+    },
+    {
+      "item": "Temperatura de controle",
+      "valor": "−50 a 105 °C (−58 a 221 °F). Até 200 °C (392 °F) com o cabo sensor de silicone SB59, vendido à parte."
+    },
+    {
+      "item": "Temperatura de operação",
+      "valor": "0 a 50 °C (32 a 122 °F)"
+    },
+    {
+      "item": "Umidade de operação",
+      "valor": "10 a 90 % UR, sem condensação"
+    },
+    {
+      "item": "Resolução",
+      "valor": "0,1 °C"
+    },
+    {
+      "item": "Corrente máxima da carga",
+      "valor": "16 A para cargas resistivas e 12 A para cargas indutivas. Para cargas maiores, usar contatora."
+    },
+    {
+      "item": "Potência máxima da carga",
+      "valor": "2 HP"
+    },
+    {
+      "item": "Grau de proteção",
+      "valor": "IP 65 (frontal)"
+    },
+    {
+      "item": "Dimensões",
+      "valor": "76 × 34 × 77 mm (largura × altura × profundidade)"
+    },
+    {
+      "item": "Recorte no painel",
+      "valor": "71 ± 0,5 × 29 ± 0,5 mm (no máximo 70,5 × 29 mm onde precisar de vedação contra líquidos)"
+    },
+    {
+      "item": "Ferramentas dos bornes",
+      "valor": "Chave de fenda 3/32\" (2,4 mm) nos bornes de sinal; chave Phillips nº 1 nos bornes de potência"
+    }
+  ],
+  "sinalizacoes": [
+    {
+      "codigo": "Er 1",
+      "significado": "Erro no sensor: desconectado ou danificado.",
+      "acao": "Conferir o cabo e a ligação do sensor nos bornes 1 e 2. A saída segue o que está em F16."
+    },
+    {
+      "codigo": "OFF",
+      "significado": "Funções de controle desligadas (o controlador só indica a temperatura)."
+    },
+    {
+      "codigo": "dEFr On",
+      "significado": "Degelo ligado manualmente."
+    },
+    {
+      "codigo": "dEFr OFF",
+      "significado": "Degelo manual desligado: volta a refrigeração."
+    },
+    {
+      "codigo": "LOC On",
+      "significado": "Funções bloqueadas (setpoint e parâmetros só para leitura). Ao tentar alterar, aparece [LOC]."
+    },
+    {
+      "codigo": "LOC OFF",
+      "significado": "Funções desbloqueadas."
+    },
+    {
+      "codigo": "PPPP",
+      "significado": "Reconfigurar os valores das funções (os parâmetros foram para o padrão, por exemplo após trocar a unidade)."
+    },
+    {
+      "codigo": "----",
+      "significado": "Processo: controle desligado."
+    },
+    {
+      "codigo": "DEL",
+      "significado": "Processo: retardo inicial (F14)."
+    },
+    {
+      "codigo": "REFR",
+      "significado": "Processo: refrigeração."
+    },
+    {
+      "codigo": "HOT",
+      "significado": "Processo: aquecimento."
+    },
+    {
+      "codigo": "DEFR",
+      "significado": "Processo: degelo."
+    }
+  ],
+  "procedimentos": [
+    {
+      "titulo": "Ajustar o setpoint",
+      "passos": [
+        "Segure SET por 2 s até aparecer [Set].",
+        "Solte: aparece o setpoint atual.",
+        "Mude com ▲ e ▼ e grave com SET. (Também dá pelo menu facilitado ou pela função F02.)"
+      ]
+    },
+    {
+      "titulo": "Entrar nos parâmetros",
+      "passos": [
+        "Toque ▲ e ▼ juntas (ou use o menu facilitado) até aparecer [F01].",
+        "Toque SET. Digite 123 com ▲ e ▼ e confirme com SET.",
+        "Escolha a função com ▲ e ▼; SET mostra o valor; ▲ e ▼ alteram; SET grava e volta ao menu.",
+        "Para sair, segure SET até aparecer [----]. Depois de 15 s sem tocar, volta sozinho e pede o código de novo."
+      ]
+    },
+    {
+      "titulo": "Trocar a unidade °C ou °F",
+      "passos": [
+        "Entre em [F01] e digite o código 231 (em vez de 123).",
+        "Escolha [°C] ou [°F] com ▲ e ▼ e confirme com SET.",
+        "Atenção: ao mudar a unidade todos os parâmetros assumem o padrão da tabela e precisam ser reconfigurados."
+      ]
+    },
+    {
+      "titulo": "Degelo manual",
+      "passos": [
+        "Menu facilitado: toque a tecla de menu até [defr] e confirme com SET; aparece [defr On]. Para desligar repita e aparece [defr OFF].",
+        "Atalho: segure ▲ por 4 s."
+      ]
+    },
+    {
+      "titulo": "Bloquear e desbloquear as funções",
+      "passos": [
+        "Bloquear (F20 maior que 14): no menu facilitado escolha o cadeado, confirme com SET e mantenha ▼ pressionada até aparecer [LOC]; ao soltar mostra [On].",
+        "Desbloquear: desligue o controlador e volte a ligar com ▼ pressionada; segure até [LOC] e solte: aparece [OFF]."
+      ]
+    },
+    {
+      "titulo": "Desligar as funções de controle (F21 diferente de no)",
+      "passos": [
+        "Segure a tecla de menu por 5 s, ou escolha o ícone de desligar no menu facilitado e confirme com SET.",
+        "Aparece [Ctrl][Off]; a temperatura alterna com [Off]. Repita o procedimento para religar ([Ctrl][On])."
+      ]
+    },
+    {
+      "titulo": "Ver mínima e máxima registradas",
+      "passos": [
+        "Toque ▲ (ou menu facilitado): aparece [rEg] e depois a mínima e a máxima.",
+        "Para apagar, vá no menu facilitado até [CrEg] e confirme com SET."
+      ]
+    }
   ],
   "ligacao": {
     "bornes": [
-      { "numero": 1, "funcao": "alimentacao", "rotulo": "Alimentação (fase)", "detalhe": "115 ou 230 Vac, conforme a etiqueta" },
-      { "numero": 2, "funcao": "alimentacao", "rotulo": "Alimentação (neutro ou fase 2)" },
-      { "numero": 3, "funcao": "sensor_s1", "rotulo": "Sensor S1" },
-      { "numero": 4, "funcao": "sensor_s1", "rotulo": "Sensor S1" },
-      { "numero": 5, "funcao": "comum", "rotulo": "Comum do relé" },
-      { "numero": 6, "funcao": "rele_compressor", "rotulo": "Saída compressor (NA)" }
+      {
+        "numero": 1,
+        "funcao": "sensor_s1",
+        "rotulo": "Sensor S1 (ambiente)",
+        "detalhe": "Polaridade indiferente. Tensão de sinal: nunca ligar na rede."
+      },
+      {
+        "numero": 2,
+        "funcao": "sensor_s1",
+        "rotulo": "Sensor S1 (ambiente)",
+        "detalhe": "Polaridade indiferente. Tensão de sinal: nunca ligar na rede."
+      },
+      {
+        "numero": 9,
+        "funcao": "alimentacao",
+        "rotulo": "Alimentação, fase (+)",
+        "detalhe": "No desenho do manual, o borne 9 vai à fase da rede."
+      },
+      {
+        "numero": 10,
+        "funcao": "alimentacao",
+        "rotulo": "Alimentação 115 Vac, neutro (N)",
+        "detalhe": "Use o 10 só na versão 115 Vac (com o 9)."
+      },
+      {
+        "numero": 11,
+        "funcao": "alimentacao",
+        "rotulo": "Alimentação 230 Vac, neutro (N)",
+        "detalhe": "Use o 11 só na versão 230 Vac (com o 9)."
+      },
+      {
+        "numero": 15,
+        "funcao": "rele_compressor",
+        "rotulo": "Saída do relé (para a carga)",
+        "detalhe": "No desenho do manual vai ao terminal da carga (fase da carga)."
+      },
+      {
+        "numero": 16,
+        "funcao": "comum",
+        "rotulo": "Comum do relé",
+        "detalhe": "No desenho do manual recebe a fase da rede."
+      }
     ],
     "reles": [
-      { "funcao": "rele_compressor", "bornes": [5, 6], "correnteMax_A": 16, "tensaoMax_V": 250, "potenciaMax": "2 HP", "contato": "NA" }
+      {
+        "funcao": "rele_compressor",
+        "bornes": [
+          16,
+          15
+        ],
+        "correnteMax_A": 16,
+        "tensaoMax_V": 250,
+        "potenciaMax": "2 HP (12 A em carga indutiva)"
+      }
     ],
     "avisos": [
-      "Confira os números dos bornes no desenho da etiqueta do próprio controlador antes de ligar: eles mudam entre versões.",
-      "O relé aguenta até 2 HP. Compressor maior ou trifásico: use contatora, com a bobina ligada na saída do controlador.",
-      "Desligue o disjuntor antes de mexer na ligação e confira a tensão da etiqueta (115 ou 230 Vac).",
-      "Passe o cabo do sensor longe dos cabos de força para não dar leitura errada."
+      "O relé aguenta 16 A em carga resistiva e 12 A em carga indutiva, até 2 HP. Acima disso (ou compressor trifásico), use contatora com a bobina ligada nos bornes 15 e 16.",
+      "Use a alimentação certa pela versão: 115 Vac nos bornes 9 e 10, 230 Vac nos bornes 9 e 11. Confira a tensão na etiqueta antes de energizar.",
+      "Instale filtro supressor (tipo RC, vendido à parte) em paralelo com a carga ou a bobina da contatora para prolongar a vida do relé, e protetor contra sobretensão na alimentação (NBR 5410 e IEC 60364).",
+      "Os cabos do sensor podem andar juntos, mas não no mesmo eletroduto da alimentação do controlador nem das cargas.",
+      "Desligue o disjuntor antes de mexer na ligação e use as ferramentas indicadas no manual para não danificar os bornes."
     ]
   }
 }

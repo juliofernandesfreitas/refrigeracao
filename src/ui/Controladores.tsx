@@ -5,6 +5,8 @@ import { FotoOuDesenho, FrenteControlador, fotoDoCatalogo, resumoControlador } f
 import { CONTROLADORES, acharControlador, marcas, modelosDaMarca } from '../core/controladores/catalogo';
 import { buscarEm, buscarModelos } from '../core/controladores/busca';
 import { GeradorParametros } from './GeradorParametros';
+import { DiagramaEletrico } from './DiagramaEletrico';
+import { acharCircuito } from '../core/diagramas/catalogo';
 import type { Cadastro } from './cadastro';
 import {
   CATEGORIAS, FUNCOES_BORNE, nomeCategoria,
@@ -32,7 +34,7 @@ function padraoTexto(p: Parametro): string {
   return o ? `${o.visor ?? numero(o.valor)} · ${o.rotulo}` : comUnidade(p.padrao, p.unidade);
 }
 
-type Aba = 'parametros' | 'ligacao' | 'gerar';
+type Aba = 'parametros' | 'ligacao' | 'manual' | 'gerar';
 
 /**
  * Consulta › Controladores: funções, faixas e padrões de fábrica e a ligação dos bornes, por marca e modelo.
@@ -45,7 +47,9 @@ export function Controladores({ cadastro }: { cadastro?: Cadastro } = {}) {
   const [abaEscolhida, setAba] = useState<Aba>('parametros');
   // O Gerador só aparece nos modelos que dizem o papel de cada função (setpoint, degelo…); nos outros fica de fora.
   const temGerador = !!c?.parametros.some((p) => p.papel);
-  const aba: Aba = abaEscolhida === 'gerar' && !temGerador ? 'parametros' : abaEscolhida;
+  // A aba Manual só existe nos modelos cuja ficha traz especificações, alarmes ou procedimentos do manual.
+  const temManual = !!c && !!(c.especificacoes?.length || c.sinalizacoes?.length || c.procedimentos?.length);
+  const aba: Aba = (abaEscolhida === 'gerar' && !temGerador) || (abaEscolhida === 'manual' && !temManual) ? 'parametros' : abaEscolhida;
   const [texto, setTexto] = useState('');
   const [todos, setTodos] = useState(false);
   const [categoria, setCategoria] = useState<Categoria | null>(null);
@@ -131,6 +135,7 @@ export function Controladores({ cadastro }: { cadastro?: Cadastro } = {}) {
           <div class="ctrl-abas" role="tablist" aria-label="Conteúdo do modelo">
             <button type="button" role="tab" aria-selected={aba === 'parametros'} class={aba === 'parametros' ? 'ativa' : ''} onClick={() => setAba('parametros')}>Parâmetros</button>
             <button type="button" role="tab" aria-selected={aba === 'ligacao'} class={aba === 'ligacao' ? 'ativa' : ''} onClick={() => setAba('ligacao')}>Diagrama elétrico</button>
+            {temManual && <button type="button" role="tab" aria-selected={aba === 'manual'} class={aba === 'manual' ? 'ativa' : ''} onClick={() => setAba('manual')}>Manual</button>}
             {temGerador && <button type="button" role="tab" aria-selected={aba === 'gerar'} class={aba === 'gerar' ? 'ativa' : ''} onClick={() => setAba('gerar')}>Gerar</button>}
           </div>
 
@@ -139,6 +144,7 @@ export function Controladores({ cadastro }: { cadastro?: Cadastro } = {}) {
               categoria={categoria} setCategoria={setCategoria} abrirModelo={(m) => { setMarca(m.marca); escolherModelo(m); setTodos(false); }} />
           )}
           {aba === 'ligacao' && <Ligacao c={c} />}
+          {aba === 'manual' && temManual && <ManualDoModelo c={c} />}
           {aba === 'gerar' && temGerador && <GeradorParametros c={c} cadastro={cadastro} abrirModelo={(m) => { setMarca(m.marca); escolherModelo(m); }} />}
         </>
       )}
@@ -215,8 +221,8 @@ function Parametros({ c, texto, setTexto, todos, marcarTodos, setTodos, categori
             )}
             <p class="ctrl-descricao">{p.descricao}</p>
             <dl class="ctrl-valores">
-              <div><dt>Faixa</dt><dd>{p.opcoes ? `${numero(p.min)} a ${numero(p.max)}` : `${numero(p.min)} a ${comUnidade(p.max, p.unidade)}`}</dd></div>
-              <div><dt>Padrão de fábrica</dt><dd>{padraoTexto(p)}</dd></div>
+              <div><dt>Faixa</dt><dd>{p.faixaManual ?? (p.opcoes ? `${numero(p.min)} a ${numero(p.max)}` : `${numero(p.min)} a ${comUnidade(p.max, p.unidade)}`)}</dd></div>
+              <div><dt>Padrão de fábrica</dt><dd>{p.padraoManual && !p.opcoes ? p.padraoManual : padraoTexto(p)}</dd></div>
             </dl>
             {p.opcoes && (
               <ul class="ctrl-opcoes">
@@ -230,12 +236,57 @@ function Parametros({ c, texto, setTexto, todos, marcarTodos, setTodos, categori
   );
 }
 
+/** O que o manual traz além dos parâmetros: procedimentos, alarmes e códigos de erro, especificações técnicas. */
+function ManualDoModelo({ c }: { c: Controlador }) {
+  return (
+    <>
+      {c.procedimentos && c.procedimentos.length > 0 && (
+        <Cartao titulo="Procedimentos de configuração">
+          <div class="ctrl-proc">
+            {c.procedimentos.map((p, i) => (
+              <details key={p.titulo} open={i === 0}>
+                <summary>{p.titulo}</summary>
+                <ol>{p.passos.map((s) => <li>{s}</li>)}</ol>
+              </details>
+            ))}
+          </div>
+        </Cartao>
+      )}
+      {c.sinalizacoes && c.sinalizacoes.length > 0 && (
+        <Cartao titulo="Alarmes e códigos de erro" classe="cartao-tabela">
+          <table class="tabela ctrl-tabela">
+            <thead><tr><th>Visor</th><th>O que significa</th></tr></thead>
+            <tbody>
+              {c.sinalizacoes.map((s) => (
+                <tr>
+                  <td class="num"><strong>{s.codigo}</strong></td>
+                  <td>{s.significado}{s.acao && <><br /><span class="nota">{s.acao}</span></>}</td>
+                </tr>
+              ))}
+            </tbody>
+          </table>
+        </Cartao>
+      )}
+      {c.especificacoes && c.especificacoes.length > 0 && (
+        <Cartao titulo="Especificações técnicas">
+          <dl class="ctrl-valores ctrl-espec">
+            {c.especificacoes.map((e) => <div><dt>{e.item}</dt><dd>{e.valor}</dd></div>)}
+          </dl>
+        </Cartao>
+      )}
+      <p class="nota">Fonte: {c.conferencia.fonte}{c.conferencia.versaoManual ? ` (${c.conferencia.versaoManual})` : ''}.</p>
+    </>
+  );
+}
+
 /** Cor de identificação de cada função no desenho (a fiação de verdade segue a NBR 5410). */
 const ORDEM_FUNCOES: FuncaoBorne[] = ['alimentacao', 'sensor_s1', 'sensor_s2', 'sensor_s3', 'sensor_s4', 'sensor_s5', 'sensor_s6', 'sensor_p1', 'valvula', 'comum', 'rele_compressor', 'rele_degelo', 'rele_ventilador', 'rele_alarme', 'rele_aux', 'rele_aux3', 'rele_aux4', 'rele_luz', 'rele_termostato', 'rele_umidade', 'rele_bomba', 'rele_d1', 'rele_d2', 'rele_d3', 'rele_d4', 'rele_d5', 'rele_d6', 'saida_analogica', 'entrada', 'serial'];
 
 function Ligacao({ c }: { c: Controlador }) {
   const bornes = [...c.ligacao.bornes].sort((a, b) => a.numero - b.numero);
   const usadas = ORDEM_FUNCOES.filter((f) => bornes.some((b) => b.funcao === f));
+  // Modelos com circuito cadastrado (assets/diagramas) ganham o diagrama elétrico interativo no lugar da régua simples.
+  const circuito = acharCircuito(c.id);
   return (
     <>
       <div class="alerta critico" role="note">
@@ -251,6 +302,7 @@ function Ligacao({ c }: { c: Controlador }) {
         </Cartao>
       ) : (
         <>
+      {circuito ? <DiagramaEletrico c={c} circuito={circuito} /> : (
       <Cartao titulo="Régua de bornes" classe="ctrl-desenho-cartao">
         <Bornes bornes={bornes} />
         <ul class="ctrl-legenda" aria-label="Legenda das cores">
@@ -258,6 +310,7 @@ function Ligacao({ c }: { c: Controlador }) {
         </ul>
         <p class="nota">Cores só para identificar no app. Na fiação: neutro azul-claro e terra verde-amarelo (NBR 5410).</p>
       </Cartao>
+      )}
 
       <Cartao titulo="Tabela de ligação" classe="cartao-tabela">
         <table class="tabela ctrl-tabela">

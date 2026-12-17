@@ -75,6 +75,9 @@ export interface Parametro {
   padrao: number;
   passo?: number;
   opcoes?: OpcaoParametro[];
+  /** Faixa e padrão como o manual escreve, quando o número sozinho não conta tudo (tempos codificados, oF). */
+  faixaManual?: string;
+  padraoManual?: string;
 }
 
 export interface Borne { numero: number; funcao: FuncaoBorne; rotulo: string; detalhe?: string }
@@ -99,6 +102,9 @@ export interface Controlador {
   conferencia: { status: 'conferido' | 'a_conferir'; fonte: string; versaoManual?: string; observacao?: string };
   parametros: Parametro[];
   ligacao: { semEsquema?: boolean; bornes: Borne[]; reles: Rele[]; avisos: string[] };
+  especificacoes?: { item: string; valor: string }[];
+  sinalizacoes?: { codigo: string; significado: string; acao?: string }[];
+  procedimentos?: { titulo: string; passos: string[] }[];
 }
 
 export const CATEGORIAS: readonly { id: Categoria; nome: string }[] = [
