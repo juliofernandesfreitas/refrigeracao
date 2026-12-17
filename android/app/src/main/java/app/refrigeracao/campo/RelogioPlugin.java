@@ -138,7 +138,16 @@ public class RelogioPlugin extends Plugin {
             int enviados = 0;
             int perto = 0;
             try {
-                for (Node n : relogios(false)) {
+                List<Node> alvo = relogios(false);
+                // Sem o app achado pela capacidade (a lista dela pode demorar a voltar quando o relógio só está pela
+                // internet): manda para os relógios ligados mesmo assim. Quem não tem o app só ignora a mensagem.
+                if (alvo.isEmpty()) {
+                    try {
+                        alvo = new ArrayList<>(Tasks.await(Wearable.getNodeClient(getContext()).getConnectedNodes(), 5, TimeUnit.SECONDS));
+                    } catch (Exception ignorado) { /* segue sem relógio */ }
+                    nosEm = 0; // a próxima vez procura a capacidade de novo
+                }
+                for (Node n : alvo) {
                     try {
                         Tasks.await(Wearable.getMessageClient(getContext()).sendMessage(n.getId(), CAMINHO_LEITURAS, dados), 5, TimeUnit.SECONDS);
                         enviados++;

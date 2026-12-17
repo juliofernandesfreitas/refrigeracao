@@ -30,6 +30,9 @@ Mensagem (`MessageClient`) no caminho `/refrigeracao/leituras`, cerca de 1 por s
   "Conexão remota" ligada no Galaxy Wearable). O celular sabe pelo `isNearby()` do nó, manda `"internet": true`
   e passa a enviar a cada 2 s (parado, a cada 6 s). Com `internet`, o relógio espera 15 s antes de "sem sinal"
   e mostra "Pela internet".
+- **Nunca dado velho como ao vivo:** o celular só manda leitura com menos de 5 s (senão vai só `conectado`, sem números),
+  um envio de cada vez (sem fila). O relógio descarta mensagem com `t` mais de 15 s atrás ou mais velho que a última
+  recebida (a internet pode atrasar ou trocar a ordem).
 
 ## Versão do relógio (relógio → celular)
 

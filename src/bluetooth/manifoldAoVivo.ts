@@ -20,6 +20,9 @@ export interface SituacaoAoVivo {
   reconectando: boolean;
 }
 
+/** Sem leitura nova por tanto tempo (ms) com a conexão "viva": o Bluetooth travou sem avisar; derruba e reconecta. */
+export const SEM_LEITURA_MS = 6000;
+
 const espera = (ms: number) => new Promise<void>((r) => setTimeout(r, ms));
 const mesmoMac = (a: string, b: string) => a.replace(/[^0-9a-f]/gi, '').toUpperCase() === b.replace(/[^0-9a-f]/gi, '').toUpperCase();
 
@@ -32,6 +35,8 @@ export class ManifoldAoVivo {
   private parouManual = false;
   /** Já chegou leitura nesta conexão (só reconecta sozinho depois de ter funcionado). */
   private funcionou = false;
+  /** Confere a cada 2 s se as leituras continuam chegando (a conexão pode travar sem avisar). */
+  private vigia: ReturnType<typeof setInterval> | null = null;
   private montador = new Montador();
 
   constructor(
@@ -106,6 +111,7 @@ export class ManifoldAoVivo {
       this.id = achado.id;
       this.op.memoria?.gravar(achado.id);
       if (vez !== this.vez) { await this.desligarId(); return; }
+      this.vigiar(vez);
       this.mudar({ estado: 'iniciando' });
       await this.ble.startNotifications(achado.id, SERVICO, CARAC_LEITURAS, (v) => this.chegou(vez, v));
       await this.pausa(1000);
@@ -140,9 +146,10 @@ export class ManifoldAoVivo {
 
   private caiu(vez: number) {
     if (vez !== this.vez) return;
+    this.pararVigia();
     this.id = null;
     this.vez++;
-    const limite = this.op.tempoReconectar ?? 60000;
+    const limite = this.op.tempoReconectar ?? 600000;
     if (this.funcionou && !this.parouManual && limite > 0) {
       this.mudar({ estado: 'erro', erro: 'A conexão caiu. Reconectando…', reconectando: true });
       void this.reconectar(limite);
@@ -151,18 +158,47 @@ export class ManifoldAoVivo {
     this.mudar({ estado: 'erro', erro: 'O manifold desconectou. Toque em Conectar de novo.' });
   }
 
-  /** Tenta voltar sozinho a cada ~3 s até o limite; para se o técnico desconectar ou conectar à mão. */
+  /**
+   * Tenta voltar sozinho a cada ~3 s até o limite (conta também o tempo gasto em cada tentativa);
+   * para se o técnico desconectar ou conectar à mão.
+   */
   private async reconectar(limite: number) {
     for (let t = 0; t < limite; t += 3000) {
       await this.pausa(3000);
       if (this.parouManual || !this.s.reconectando) return;
-      if (this.s.estado === 'erro') await this.conectar(true);
+      if (this.s.estado === 'erro') {
+        const inicio = Date.now();
+        await this.conectar(true);
+        t += Date.now() - inicio;
+      }
       if (this.lendo()) { this.mudar({ reconectando: false }); return; }
     }
     if (this.parouManual || this.lendo()) return;
     this.vez++;
     await this.desligarId();
-    this.mudar({ estado: 'erro', reconectando: false, erro: 'O manifold desconectou e não voltou em 1 minuto. Confira se está ligado e perto, e toque em Conectar.' });
+    this.mudar({ estado: 'erro', reconectando: false, erro: 'O manifold desconectou e não voltou depois de várias tentativas. Confira se está ligado e perto, e toque em Conectar.' });
+  }
+
+  /** Confere a cada 2 s se as leituras continuam chegando; se pararem, derruba a conexão e reconecta. */
+  private vigiar(vez: number) {
+    this.pararVigia();
+    this.vigia = setInterval(() => {
+      if (vez !== this.vez) { this.pararVigia(); return; }
+      if (this.lendo() && this.s.quando !== null && Date.now() - this.s.quando > SEM_LEITURA_MS) void this.perdeu(vez);
+    }, 2000);
+  }
+
+  private pararVigia() {
+    if (this.vigia) clearInterval(this.vigia);
+    this.vigia = null;
+  }
+
+  /** A conexão ficou "viva" mas muda: trata como queda (reconecta sozinho) e solta o GATT antigo. */
+  private async perdeu(vez: number) {
+    if (vez !== this.vez) return;
+    const id = this.id;
+    this.caiu(vez);
+    if (id) { try { await this.ble.disconnect(id); } catch { /* já caiu */ } }
   }
 
   private async desligarId() {
@@ -173,6 +209,7 @@ export class ManifoldAoVivo {
 
   async desconectar(): Promise<void> {
     this.parouManual = true;
+    this.pararVigia();
     this.vez++;
     try { await this.ble.stopLEScan(); } catch { /* não estava procurando */ }
     await this.desligarId();

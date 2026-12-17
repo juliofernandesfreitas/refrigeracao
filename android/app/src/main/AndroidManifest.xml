@@ -34,6 +34,12 @@
             </intent-filter>
         </activity>
 
+        <!-- Mantém o app vivo (tela bloqueada, outro app, câmera) enquanto o manifold ou o vacuômetro estão conectados. -->
+        <service
+            android:name=".InstrumentosService"
+            android:exported="false"
+            android:foregroundServiceType="connectedDevice" />
+
         <provider
             android:name="androidx.core.content.FileProvider"
             android:authorities="${applicationId}.fileprovider"
@@ -56,6 +62,10 @@
     <!-- Permissions -->
 
     <uses-permission android:name="android.permission.INTERNET" />
+    <!-- Serviço em primeiro plano dos instrumentos Bluetooth (leituras com a tela bloqueada) -->
+    <uses-permission android:name="android.permission.FOREGROUND_SERVICE" />
+    <uses-permission android:name="android.permission.FOREGROUND_SERVICE_CONNECTED_DEVICE" />
+    <uses-permission android:name="android.permission.WAKE_LOCK" />
     <!-- Microfone: só para ditar a visita (Agenda › Por voz) -->
     <uses-permission android:name="android.permission.RECORD_AUDIO" />
     <!-- GPS: altitude do local (e, nas próximas etapas, posição do sol na carga térmica) -->

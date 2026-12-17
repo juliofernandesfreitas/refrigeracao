@@ -46,6 +46,19 @@ describe('pacote de leituras para o relógio', () => {
     expect(temInstrumento(null, v)).toBe(false);
   });
 
+  it('leitura velha (conexão muda) não vai ao relógio como se fosse ao vivo', () => {
+    const m: SituacaoAoVivo = { ...base, quando: 1000, estado: 'lendo', aparelho: 'LMG-10W',
+      leitura: { pBaixa: 118, pAlta: 336, tBaixa: 9, tAlta: 38, fluido: 'R410A' } };
+    const v: SituacaoVacuometro = { ...base, quando: 1000, estado: 'lendo', aparelho: 'T552',
+      leitura: { microns: 900, tAr: 30, tAgua: -16, deltaT: -46, bateria: 60 } };
+    const fresco = pacoteRelogio(m, v, { fluido: 'R410A', altitude: 0 }, 5000);
+    expect(fresco.manifold?.pBaixa).toBe(118);
+    expect(fresco.vacuometro?.micron).toBe(900);
+    const velho = pacoteRelogio(m, v, { fluido: 'R410A', altitude: 0 }, 6001);
+    expect(velho.manifold).toEqual({ conectado: true, nome: 'LMG-10W' });
+    expect(velho.vacuometro).toEqual({ conectado: true });
+  });
+
   it('vácuo em mícron inteiro', () => {
     const v: SituacaoVacuometro = { ...base, estado: 'lendo', aparelho: 'T552',
       leitura: { microns: 1249.6, tAr: 30, tAgua: -16, deltaT: -46, bateria: 63.7 } };
