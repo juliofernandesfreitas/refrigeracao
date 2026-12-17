@@ -200,9 +200,12 @@
 
 /* Na Consulta, as margens da página e do cartão somavam duas molduras ao circuito. */
 @media (max-width: 680px) {
-  .tela .simulador-explorador > .cartao.simulador-cartao {
+  .tela .simulador-explorador > .cartao:is(.simulador-cartao, .simulador-montagem) {
     margin-left: calc(max(1px, env(safe-area-inset-left)) - var(--margem-tela));
     margin-right: calc(max(1px, env(safe-area-inset-right)) - var(--margem-tela));
+  }
+
+  .tela .simulador-explorador > .cartao.simulador-cartao {
     padding-inline: 1px;
   }
 }

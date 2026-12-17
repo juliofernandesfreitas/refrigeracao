@@ -15,6 +15,22 @@ export interface Novidade {
 
 export const NOVIDADES: readonly Novidade[] = [
   {
+    id: '2026-12-17 08:06',
+    versao: '0.1.125',
+    titulo: 'Cartão Montagem alinhado ao simulador no celular',
+    itens: [
+      'Em Consulta › Simulador › Laboratório, as duas bordas laterais do cartão Montagem acompanham as do cartão do circuito logo acima. Os dois têm a mesma largura e o mesmo arredondamento nos cantos.',
+    ],
+  },
+  {
+    id: '2026-12-17 08:01',
+    versao: '0.1.124',
+    titulo: 'Histórico atualizado com as melhorias do simulador',
+    itens: [
+      'Em Mais › Histórico de versões, você pode consultar o que mudou no tamanho do circuito nas versões 0.1.122 e 0.1.123.',
+    ],
+  },
+  {
     id: '2026-12-17 07:58',
     versao: '0.1.123',
     titulo: 'Simulador com bordas mais finas e circuito mais alto',
