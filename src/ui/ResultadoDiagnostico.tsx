@@ -30,9 +30,20 @@ interface Props {
   /** O que o técnico contestou; com aoContestar, cada hipótese ganha o botão Contestar. */
   contestacao?: Contestacao;
   aoContestar?: (c: Contestacao) => void;
+  /**
+   * Quanto do diagnóstico aparece. 'completo' (padrão): hipóteses, contestar, simulador, tudo.
+   * 'pedir': modo manual, ainda sem diagnóstico pedido (só medições e o botão Diagnosticar).
+   * 'desligado': modo Instrumentação (só medições e alarmes).
+   */
+  motor?: 'completo' | 'pedir' | 'desligado';
+  /** Modo manual: roda (ou atualiza) o diagnóstico com as leituras de agora. */
+  aoDiagnosticar?: () => void;
+  /** Modo manual: as leituras mudaram desde o diagnóstico que o técnico pediu. */
+  desatualizado?: boolean;
 }
 
-export function ResultadoDiagnostico({ d, l, perfilId, cfg, arEstimado, continuo = false, relato, contestacao, aoContestar }: Props) {
+export function ResultadoDiagnostico({ d, l, perfilId, cfg, arEstimado, continuo = false, relato, contestacao, aoContestar, motor = 'completo', aoDiagnosticar, desatualizado = false }: Props) {
+  const comMotor = motor === 'completo';
   const k = d.calculos;
   const perfil = cfg.perfis.find((p) => p.id === perfilId)!;
   const [contestando, setContestando] = useState<Falha | null>(null);
@@ -69,7 +80,7 @@ export function ResultadoDiagnostico({ d, l, perfilId, cfg, arEstimado, continuo
 
   const rotuloSA = fsa.origem === 'SA do evaporador' ? 'SA do evaporador' : 'Superaquecimento';
   const outros = conhecidos.filter((x) => x !== 'sa' && x !== 'sr');
-  const principal = !d.normal && d.hipoteses.length > 0 ? d.hipoteses[0] : null;
+  const principal = comMotor && !d.normal && d.hipoteses.length > 0 ? d.hipoteses[0] : null;
   const ciclo = principal ? componentesDaFalha(principal.falha.id) : { partes: [], onde: '' };
 
   return (
@@ -102,7 +113,7 @@ export function ResultadoDiagnostico({ d, l, perfilId, cfg, arEstimado, continuo
         </div>
       ))}
 
-      {d.normal && (
+      {comMotor && d.normal && (
         <div class="veredito ok">
           <span class="veredito-icone"><Icone nome="ok" espessura={3} /></span>
           <div>
@@ -112,21 +123,40 @@ export function ResultadoDiagnostico({ d, l, perfilId, cfg, arEstimado, continuo
         </div>
       )}
 
-      {d.estabilizando && (
+      {comMotor && d.estabilizando && (
         <div class="alerta atencao" role="status">
           <Icone nome="alerta" />
           <p>O sistema ainda está estabilizando: espere firmar e confira as leituras de novo antes de mexer na carga.</p>
         </div>
       )}
 
-      {d.rebates.length > 0 && (
+      {comMotor && d.rebates.length > 0 && (
         <div class="alerta atencao rebate" role="status">
           <Icone nome="alerta" />
           <div>{d.rebates.map((r) => <p>{r}</p>)}</div>
         </div>
       )}
 
-      {(!d.normal || d.hipoteses.length > 0) && (
+      {motor === 'pedir' && aoDiagnosticar && (
+        <Cartao titulo="Diagnóstico">
+          <div class="diag-sob-demanda">
+            <p class="nota">Modo manual: o diagnóstico só roda quando você pedir. As medições e os alarmes acima já estão calculados.</p>
+            <button type="button" class="botao botao-principal" onClick={aoDiagnosticar}>Diagnosticar</button>
+          </div>
+        </Cartao>
+      )}
+
+      {motor === 'completo' && aoDiagnosticar && desatualizado && (
+        <div class="alerta atencao" role="status">
+          <Icone nome="alerta" />
+          <div class="diag-sob-demanda">
+            <p>As leituras mudaram desde que você pediu o diagnóstico. O que está abaixo é do momento do pedido.</p>
+            <button type="button" class="botao botao-secundario" onClick={aoDiagnosticar}>Atualizar diagnóstico</button>
+          </div>
+        </div>
+      )}
+
+      {comMotor && (!d.normal || d.hipoteses.length > 0) && (
         <Cartao titulo={d.normal ? 'Confirmado em campo' : 'Diagnóstico provável'}>
           {d.hipoteses.length === 0 && <p>{d.descartadas.length > 0 ? 'Nenhuma outra falha da tabela explica as leituras. Confira as leituras; a causa pode estar fora do ciclo.' : 'O padrão não bate com nenhuma falha da tabela. Confira as leituras e complete as extras.'}</p>}
           {d.hipoteses.map((h, i) => (
@@ -156,7 +186,7 @@ export function ResultadoDiagnostico({ d, l, perfilId, cfg, arEstimado, continuo
         </Cartao>
       )}
 
-      {d.descartadas.length > 0 && (
+      {comMotor && d.descartadas.length > 0 && (
         <Cartao titulo="Descartadas por você">
           {d.descartadas.map((x) => (
             <div class="descartada">
@@ -170,12 +200,12 @@ export function ResultadoDiagnostico({ d, l, perfilId, cfg, arEstimado, continuo
         </Cartao>
       )}
 
-      {aoContestar && (
+      {comMotor && aoContestar && (
         <FolhaContestar falha={contestando} aoFechar={() => setContestando(null)} perfil={perfil} original={original} atual={d}
           contestacao={contestacao ?? CONTESTACAO_VAZIA} aoMudar={aoContestar} l={l} relato={relato?.rotulo} arEstimado={!!arEstimado} />
       )}
 
-      {relato && (
+      {comMotor && relato && (
         <section class="cartao sintoma-cartao escolhido">
           <span class="sintoma-rotulo">Relato do cliente</span>
           <strong class="sintoma-nome">{relato.rotulo}</strong>
@@ -192,7 +222,7 @@ export function ResultadoDiagnostico({ d, l, perfilId, cfg, arEstimado, continuo
         </section>
       )}
 
-      <SimuladorDiagnosticoAdiado perfil={perfil} leituras={l} cfg={cfg} />
+      {comMotor && <SimuladorDiagnosticoAdiado perfil={perfil} leituras={l} cfg={cfg} />}
 
       <Cartao titulo={principal ? 'Onde olhar no sistema' : 'Ciclo do sistema'}>
         <CicloFrigorifico expansao={perfil.expansao} suspeitos={ciclo.partes}
@@ -221,7 +251,9 @@ export function ResultadoDiagnostico({ d, l, perfilId, cfg, arEstimado, continuo
         </dl>
       </section>
 
-      <p class="nota centro">Resultado provável. A decisão final é do técnico.</p>
+      {comMotor
+        ? <p class="nota centro">Resultado provável. A decisão final é do técnico.</p>
+        : <p class="nota centro">{motor === 'desligado' ? 'Modo Instrumentação: só medições e alarmes, sem sugestão de falha.' : 'Medições e alarmes calculados das leituras.'}</p>}
     </div>
   );
 }

@@ -24,7 +24,8 @@ export function SimuladorAoVivo({ cfg, leituras }: { cfg: Config; leituras: Camp
   const perfil = cfg.perfis.find((p) => p.id === cfg.perfil) ?? cfg.perfis[0];
   const aoVivo = bt.estado === 'lendo' && bt.leitura ? camposDoManifold(bt.leitura, cfg) : null;
   const campos: Campos = aoVivo ? { ...leituras, ...aoVivo } : leituras;
-  const r = aoVivo ? calcularResultado(cfg, perfil, campos) : null;
+  // Só precisa das leituras (o cenário do circuito sai delas); o motor de hipóteses de falha não é chamado aqui.
+  const r = aoVivo ? calcularResultado(cfg, perfil, campos, {}, null, false) : null;
   const chave = JSON.stringify(r?.l ?? null);
   const circuito = useMemo(() => (r ? circuitoDoDiagnostico(perfil, r.l, cfg.compressor, vm.vetDiagnostico) : null),
     [chave, perfil.id, perfil.expansao, perfil.comReservatorio, cfg.compressor, vm.vetDiagnostico]);

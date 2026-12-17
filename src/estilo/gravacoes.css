@@ -148,3 +148,19 @@ body.gravando .barra-resultado { bottom: calc(var(--altura-nav) + env(safe-area-
 .grav-camara-lista { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; font-size: var(--fs-rotulo); font-variant-numeric: tabular-nums; }
 .grav-camara-lista li { display: flex; justify-content: space-between; padding: 6px 2px; border-bottom: 1px solid var(--cor-divisoria); }
 .grav-camara-lista span { color: var(--cor-tinta-suave); }
+
+/* Sugestão do motor de diagnóstico: bloco à parte dos alarmes e limites (marca azul, não vermelha). */
+.grav-sugestao { margin-top: var(--e2); padding: var(--e2) var(--e3); border-radius: 14px; border: 1.5px dashed var(--cor-borda-campo); }
+.grav-sugestao-titulo { font-size: var(--fs-legenda); font-weight: var(--fw-forte); color: var(--cor-tinta-suave); text-transform: uppercase; letter-spacing: 0.04em; }
+.grav-sugestao .grav-avisos { margin: var(--e1, 4px) 0 0; }
+.grav-sugestao .grav-aviso-item .grav-marca { background: var(--cor-baixa); }
+
+/* Seletor do modo do diagnóstico (Instrumentação, manual, automático). */
+.modo-diag { display: flex; flex-direction: column; gap: var(--e2); }
+.modo-diag-chips { display: flex; gap: var(--e2); flex-wrap: wrap; }
+.modo-diag-chips .chip { flex: 1 1 0; justify-content: center; min-width: 0; padding: 0 10px; }
+.modo-diag-nota { margin: 0; font-size: var(--fs-legenda); color: var(--cor-tinta-suave); }
+.modo-diag.compacto { padding: var(--e2) var(--e3); border-radius: var(--raio-cartao); background: var(--cor-superficie); }
+.modo-diag.compacto .modo-diag-topo { font-size: var(--fs-legenda); font-weight: var(--fw-forte); color: var(--cor-tinta-suave); }
+.modo-diag.compacto .chip { min-height: 40px; font-size: var(--fs-legenda); }
+.diag-sob-demanda { display: flex; flex-direction: column; gap: var(--e2); }

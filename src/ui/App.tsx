@@ -62,6 +62,9 @@ import {
 } from './atendimentos';
 import { calcularResultado, resumoDoResultado, type Campos } from './leituras';
 import { contestacaoVazia } from '../core/contestacao';
+import type { Leituras } from '../core/diagnostico';
+import { modoDiagnostico, useModoDiagnostico } from './modoDiagnostico';
+import { SeletorModoDiagnostico } from './comp/SeletorModoDiagnostico';
 import { AvisoAparelho, AvisoContinuando, CartaoSalvar, FolhaSalvar, type DadosSalvar } from './SalvarAtendimento';
 import { Equipamentos } from './mais/Equipamentos';
 import { FichaEquipamento } from './FichaEquipamento';
@@ -119,6 +122,11 @@ export function App() {
   // Os avisos de 5 em 5 minutos da gravação respeitam o que o técnico contestou no Diagnóstico.
   const contestacaoAtual = useRef(andamento.contestacao);
   contestacaoAtual.current = andamento.contestacao;
+  // Modo do diagnóstico: instrumentação, manual ou automático. No manual, `pedidoDiag` guarda as leituras do momento em que o técnico pediu.
+  const [modoDiag] = useModoDiagnostico();
+  const [pedidoDiag, setPedidoDiag] = useState<Leituras | null>(null);
+  /** O motor de hipóteses entra na conta (ao salvar e ao comparar visitas) só no automático, ou no manual depois do pedido. */
+  const comDiagnostico = modoDiag === 'automatico' || (modoDiag === 'manual' && pedidoDiag !== null);
   const [atendimentos, setAtendimentos] = useListaAtendimentos();
   const [cadastro, setCadastro] = useCadastro();
   const [equipAberto, setEquipAberto] = useState<string | null>(null);
@@ -156,6 +164,8 @@ export function App() {
       return {
         fluido: c.fluido, perfil: c.perfis.find((p) => p.id === c.perfil) ?? c.perfis[0], compressor: c.compressor, altitude: lerNumero(c.altitude) ?? 0,
         contestacao: contestacaoAtual.current,
+        // Lido na hora da verificação: trocar o modo vale já na próxima, sem reiniciar a gravação.
+        diagnostico: modoDiagnostico() === 'automatico',
       };
     });
   }, []);
@@ -292,6 +302,8 @@ export function App() {
   const uni = UNIDADES.find((u) => u.id === cfg.unidade)!.rotulo;
   const temLeitura = Object.values(leituras).some((v) => v !== '');
   const temEstatica = !!(andamento.estatica.pressao || andamento.estatica.temperatura);
+  // O pedido do modo manual vale para as leituras daquele serviço: sai quando o modo muda ou as leituras são limpas.
+  useEffect(() => { if (modoDiag !== 'manual' || !temLeitura) setPedidoDiag(null); }, [modoDiag, temLeitura]);
 
   /** Guarda o que está na tela como atendimento (novo, ou por cima do que está sendo continuado). */
   const salvarAtendimento = ({ local: localDigitado, obs, novo, equipamentoId, novoEquipamento }: DadosSalvar) => {
@@ -309,7 +321,7 @@ export function App() {
     const local = eq ? etiquetaEquipamento(cad, eq) : localDigitado;
     // O ar externo da previsão do tempo entra no resultado; fica guardado como leitura para a conta bater ao reabrir.
     const auto: Campos = arExterno && !leituras.tArCondensador ? { tArCondensador: fmt(arExterno.valor) } : {};
-    const r = calcularResultado(cfg, perfil, leituras, auto, andamento.contestacao);
+    const r = calcularResultado(cfg, perfil, leituras, auto, andamento.contestacao, comDiagnostico);
     const pe = lerNumero(andamento.estatica.pressao), te = lerNumero(andamento.estatica.temperatura);
     const base = novo ? undefined : atual;
     const a: Atendimento = {
@@ -345,6 +357,7 @@ export function App() {
 
   /** Abre um atendimento salvo para continuar: leituras de volta e o mesmo equipamento. */
   const continuarAtendimento = (a: Atendimento) => {
+    setPedidoDiag(null);
     setAndamento(() => ({
       leituras: a.leituras, estatica: a.estatica, atendimentoId: a.id,
       ...(a.sintoma ? { sintoma: a.sintoma } : {}), ...(a.equipamentoId ? { equipamentoId: a.equipamentoId } : {}),
@@ -367,6 +380,7 @@ export function App() {
   };
   /** Abre o Diagnóstico para uma leitura nova daquele aparelho, já com o fluido e o tipo de sistema dele. */
   const novaLeituraDoAparelho = (e: Equipamento) => {
+    setPedidoDiag(null);
     setAndamento(() => ({ ...ANDAMENTO_VAZIO, equipamentoId: e.id }));
     const m: Partial<typeof cfg> = {};
     if (e.fluido) m.fluido = e.fluido;
@@ -397,7 +411,7 @@ export function App() {
   const comparaAtual = (() => {
     if (!eqAndamento) return null;
     const auto: Campos = arExterno && !leituras.tArCondensador ? { tArCondensador: fmt(arExterno.valor) } : {};
-    const r = calcularResultado(cfg, perfil, leituras, auto, andamento.contestacao);
+    const r = calcularResultado(cfg, perfil, leituras, auto, andamento.contestacao, comDiagnostico);
     const anteriores = atendimentosDoEquipamento(atendimentos, eqAndamento.id).filter((v) => v.id !== andamento.atendimentoId);
     const retrato = retratoDaVisita(new Date().toISOString(), cfg, { ...leituras, ...auto }, r ? resumoDoResultado(perfil, r) : null);
     return <CartaoComparaAtual anteriores={anteriores} atual={retrato} nomeAparelho={nomeEquipamento(eqAndamento)} />;
@@ -480,7 +494,8 @@ export function App() {
           contestacao={andamento.contestacao} setContestacao={(c) => setAndamento((a) => {
             const { contestacao: _, ...resto } = a;
             return contestacaoVazia(c) ? resto : { ...resto, contestacao: c };
-          })} />}
+          })}
+          pedido={pedidoDiag} setPedido={setPedidoDiag} />}
         {aba === 'diag' && fichaDiag === 'estatica' && <PressaoEstatica cfg={cfg} novo={novo} valor={andamento.estatica} onValor={(estatica) => setAndamento((a) => ({ ...a, estatica }))}
           topo={aviso} fim={cartaoSalvar} />}
 
@@ -496,6 +511,7 @@ export function App() {
         {aba === 'consulta' && fichaConsulta === 'controladores' && <Controladores cadastro={cadastro} />}
         {aba === 'consulta' && fichaConsulta === 'carga' && <CargaTermica cfg={cfg} />}
 
+        {aba === 'aparelhos' && (fichaAparelhosVista === 'vivo' || fichaAparelhosVista === 'grafico' || fichaAparelhosVista === 'vacuometro') && <SeletorModoDiagnostico compacto />}
         {aba === 'aparelhos' && !novo && (fichaAparelhosVista === 'vivo' || fichaAparelhosVista === 'vacuometro') && <BarraInstrumentos />}
         {aba === 'aparelhos' && !novo && fichaAparelhosVista === 'vivo' && <PainelManifold cfg={cfg} comConectar />}
         {aba === 'aparelhos' && !novo && fichaAparelhosVista === 'vacuometro' && <VacuometroTesto />}
