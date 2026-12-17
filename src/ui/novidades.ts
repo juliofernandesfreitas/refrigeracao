@@ -15,6 +15,15 @@ export interface Novidade {
 
 export const NOVIDADES: readonly Novidade[] = [
   {
+    id: '2026-12-17 03:30',
+    versao: '0.1.118',
+    titulo: 'Campos de pressão e temperatura da régua P×T sem corte',
+    itens: [
+      'Ao editar o cartão de Pressão ou de Temperatura da régua, o número ganha a largura toda do cartão e o ± e a unidade ficam numa linha abaixo, sem sobrepor nem cortar, também com fonte grande.',
+      'O valor atual continua ali ao abrir a edição (o cursor vai para o fim, nada é apagado), a borda amarela saiu e o foco usa o azul do tema. O cartão rola para ficar visível com o teclado aberto.',
+    ],
+  },
+  {
     id: '2026-12-17 03:10',
     versao: '0.1.117',
     titulo: 'Escolha do modo do diagnóstico em lista, sem texto cortado',

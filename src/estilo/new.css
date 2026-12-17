@@ -508,6 +508,11 @@
 .nw-cartao-edit { cursor: pointer; }
 .nw-cartao-edit-titulo { display: flex; align-items: center; justify-content: space-between; }
 .nw-cartao-edit .nw-edit-ic { opacity: .65; }
-.nw-ptval-edit input { flex: 1; min-width: 0; width: 100%; font: inherit; color: inherit; background: none; border: 0; border-bottom: 2px solid var(--nw-azul); padding: 0; outline: none; }
-.nw-ptval-edit .nw-sinal { min-width: 36px; min-height: 36px; border-radius: 10px; border: 1px solid var(--nw-linha); background: none; color: inherit; font-size: 18px; }
+.nw-cartao-edit.editando { border-color: var(--cor-baixa); box-shadow: 0 0 0 1px var(--cor-baixa); min-width: 0; }
+.nw-ptval-edit { display: flex; flex-direction: column; gap: 6px; min-width: 0; scroll-margin: 90px 0 140px; }
+.nw-ptval-edit input { width: 100%; min-width: 0; box-sizing: border-box; font: inherit; font-size: 26px; font-weight: 700; line-height: 1.2; letter-spacing: -0.5px; color: inherit; background: none; border: 0; border-bottom: 2px solid var(--cor-baixa); border-radius: 0; padding: 2px 0; margin: 0; outline: none; }
+:root .nw-ptval-edit input, :root .nw-ptval-edit input:focus, :root .nw-ptval-edit input:focus-visible { outline: none; box-shadow: none; background: transparent; border: 0; border-bottom: 2px solid var(--cor-baixa); border-radius: 0; color: inherit; }
+.nw-edit-linha { display: flex; align-items: center; justify-content: space-between; gap: 8px; }
+.nw-edit-linha small { font-size: 16px; color: var(--cor-tinta-suave); }
+.nw-ptval-edit .nw-sinal { min-width: 44px; min-height: 40px; border-radius: 10px; border: 1px solid var(--nw-linha); background: none; color: inherit; font-size: 20px; padding: 0 8px; }
 .nw-edit-erro { color: #FF8A8F; font-size: 13px; }
