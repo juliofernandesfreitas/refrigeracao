@@ -1,9 +1,9 @@
-import { useEffect, useMemo, useState } from 'preact/hooks';
+import { useEffect, useMemo, useRef, useState } from 'preact/hooks';
 import { Cartao } from './campos';
 import { Icone } from './comp/Icone';
 import { FotoOuDesenho, FrenteControlador, fotoDoCatalogo, resumoControlador } from './comp/Ilustracoes';
 import { CONTROLADORES, acharControlador, marcas, modelosDaMarca } from '../core/controladores/catalogo';
-import { buscarEm } from '../core/controladores/busca';
+import { buscarEm, buscarModelos } from '../core/controladores/busca';
 import { GeradorParametros } from './GeradorParametros';
 import type { Cadastro } from './cadastro';
 import {
@@ -52,55 +52,85 @@ export function Controladores({ cadastro }: { cadastro?: Cadastro } = {}) {
 
   useEffect(() => { try { localStorage.setItem(CHAVE, JSON.stringify({ id })); } catch { /* sem armazenamento */ } }, [id]);
 
+  const [busca, setBusca] = useState('');
+  const achadosModelos = useMemo(() => buscarModelos(CONTROLADORES, busca), [busca]);
+  const buscandoModelo = busca.trim() !== '';
+  const cabecaRef = useRef<HTMLElement>(null);
   const escolherModelo = (m: Controlador) => { setId(m.id); setCategoria(null); };
+  // Escolhido na lista, o modelo aparece logo abaixo: leva a tela até a ficha para não precisar rolar.
+  const escolherDaLista = (m: Controlador) => {
+    escolherModelo(m);
+    setTimeout(() => {
+      const el = cabecaRef.current;
+      if (!el) return;
+      // O topo do app é fixo: desconta a altura dele para a ficha não ficar escondida embaixo.
+      const topo = document.querySelector('.painel-topo')?.getBoundingClientRect().bottom ?? 0;
+      window.scrollBy?.({ top: el.getBoundingClientRect().top - topo - 8 });
+    }, 0);
+  };
   const buscandoTodos = todos && texto.trim() !== '';
 
   return (
     <>
       <Cartao titulo="Marca e modelo">
-        <p class="ctrl-rotulo" id="ctrl-marca">Marca</p>
-        <div class="chips" role="group" aria-labelledby="ctrl-marca">
-          {marcas().map((m) => (
-            <button type="button" class={`chip chip-grande${marca === m ? ' ativo' : ''}`} aria-pressed={marca === m} onClick={() => setMarca(m)}>{m}</button>
-          ))}
+        <div class="busca-fluido ctrl-busca-modelo">
+          <label class="busca-fluido-campo">
+            <span class="ctrl-rotulo">Buscar controladora</span>
+            <span class="busca-fluido-caixa">
+              <Icone nome="lupa" />
+              <input type="search" value={busca} placeholder="Fabricante, modelo ou código. Ex.: full gauge, tc900, mt-512"
+                autocomplete="off" autocorrect="off" spellcheck={false} enterKeyHint="search"
+                onInput={(e) => setBusca((e.target as HTMLInputElement).value)} />
+              {busca && (
+                <button type="button" class="busca-fluido-limpar" aria-label="Limpar busca" onClick={() => setBusca('')}>
+                  <Icone nome="fechar" />
+                </button>
+              )}
+            </span>
+          </label>
         </div>
+        {!buscandoModelo && (
+          <>
+            <p class="ctrl-rotulo" id="ctrl-marca">Marca</p>
+            <div class="chips" role="group" aria-labelledby="ctrl-marca">
+              {marcas().map((m) => (
+                <button type="button" class={`chip chip-grande${marca === m ? ' ativo' : ''}`} aria-pressed={marca === m} onClick={() => setMarca(m)}>{m}</button>
+              ))}
+            </div>
+          </>
+        )}
         <p class="ctrl-rotulo" id="ctrl-modelo">Modelo</p>
         <div class="ctrl-catalogo" role="group" aria-labelledby="ctrl-modelo">
-          {modelosDaMarca(marca).map((m) => (
-            <button type="button" class={`ctrl-item${id === m.id ? ' ativo' : ''}`} aria-pressed={id === m.id} onClick={() => escolherModelo(m)}>
+          {(buscandoModelo ? achadosModelos : modelosDaMarca(marca)).map((m) => (
+            <button type="button" class={`ctrl-item${id === m.id ? ' ativo' : ''}`} aria-pressed={id === m.id}
+              onClick={() => { setMarca(m.marca); (buscandoModelo ? escolherDaLista : escolherModelo)(m); }}>
               <span class="vitrine"><FotoOuDesenho foto={fotoDoCatalogo(m.id)} alt={`Foto do ${m.marca} ${m.modelo}`} desenho={<FrenteControlador c={m} />} /></span>
               <span class="ctrl-item-nome">{m.modelo}</span>
-              <span class="ctrl-item-sub">{resumoControlador(m)}</span>
+              <span class="ctrl-item-sub">{buscandoModelo ? `${m.marca} · ${resumoControlador(m)}` : resumoControlador(m)}</span>
             </button>
           ))}
         </div>
-        <p class="nota">{CONTROLADORES.length} modelos no catálogo. Outras marcas (Ageon, Carel, Danfoss…) entram como novos arquivos, sem mudar o app.</p>
+        <p class="nota" aria-live="polite">
+          {buscandoModelo
+            ? (achadosModelos.length === 0 ? 'Nenhuma controladora encontrada. Confira o nome ou apague parte do texto.' : `${achadosModelos.length} ${achadosModelos.length === 1 ? 'controladora encontrada' : 'controladoras encontradas'}.`)
+            : `${CONTROLADORES.length} modelos no catálogo. Outras marcas (Ageon, Carel, Danfoss…) entram como novos arquivos, sem mudar o app.`}
+        </p>
       </Cartao>
 
       {!c && <p class="nota ctrl-vazio">Escolha a marca e o modelo para ver as funções e a ligação.</p>}
 
       {c && (
         <>
-          <section class="ctrl-cabeca" aria-label="Modelo escolhido">
+          <section class="ctrl-cabeca" aria-label="Modelo escolhido" ref={cabecaRef}>
             <div class="vitrine"><FotoOuDesenho foto={fotoDoCatalogo(c.id)} alt={`Foto do ${c.marca} ${c.modelo}`} desenho={<FrenteControlador c={c} />} /></div>
             <p class="ctrl-marca">{c.marca}</p>
             <h2 class="ctrl-modelo">{c.modelo}</h2>
             <p class="ctrl-resumo">{c.resumo}</p>
           </section>
 
-          {c.conferencia.status === 'a_conferir' && aba !== 'gerar' && (
-            <div class="alerta atencao" role="note">
-              <Icone nome="alerta" />
-              <div>
-                <p><strong>Valores a conferir com o manual.</strong> {c.conferencia.observacao}</p>
-                <p>Fonte: {c.conferencia.fonte}</p>
-              </div>
-            </div>
-          )}
-
           <div class="ctrl-abas" role="tablist" aria-label="Conteúdo do modelo">
             <button type="button" role="tab" aria-selected={aba === 'parametros'} class={aba === 'parametros' ? 'ativa' : ''} onClick={() => setAba('parametros')}>Parâmetros</button>
-            <button type="button" role="tab" aria-selected={aba === 'ligacao'} class={aba === 'ligacao' ? 'ativa' : ''} onClick={() => setAba('ligacao')}>Ligação</button>
+            <button type="button" role="tab" aria-selected={aba === 'ligacao'} class={aba === 'ligacao' ? 'ativa' : ''} onClick={() => setAba('ligacao')}>Diagrama elétrico</button>
             {temGerador && <button type="button" role="tab" aria-selected={aba === 'gerar'} class={aba === 'gerar' ? 'ativa' : ''} onClick={() => setAba('gerar')}>Gerar</button>}
           </div>
 

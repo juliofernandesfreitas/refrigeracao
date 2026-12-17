@@ -44,3 +44,20 @@ export function buscarEm(lista: readonly Controlador[], texto: string): Achado[]
   // Quem digita um código quer aquela função: com código encontrado, as menções no texto (ex.: "(F02)") ficam de fora.
   return porCodigo.length ? porCodigo : porTexto;
 }
+
+/** Só letras e números, sem acento: "TC-900E" e "tc 900e" viram "tc900e". */
+const compacto = (s: string) => semAcento(s).replace(/[^a-z0-9]/g, '');
+
+/**
+ * Busca de modelos pela lista: fabricante, modelo, código de identificação (o id do catálogo) ou parte de qualquer um.
+ * Sem maiúsculas, sem acento e sem ligar para hífen ou espaço; com várias palavras, todas precisam aparecer.
+ * Texto vazio devolve a lista inteira.
+ */
+export function buscarModelos(lista: readonly Controlador[], texto: string): Controlador[] {
+  const palavras = semAcento(texto).split(/\s+/).map(compacto).filter(Boolean);
+  if (palavras.length === 0) return [...lista];
+  return lista.filter((c) => {
+    const alvo = compacto(`${c.marca} ${c.modelo} ${c.id}`);
+    return palavras.every((w) => alvo.includes(w));
+  });
+}

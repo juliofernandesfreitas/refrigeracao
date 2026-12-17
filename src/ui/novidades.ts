@@ -15,6 +15,15 @@ export interface Novidade {
 
 export const NOVIDADES: readonly Novidade[] = [
   {
+    id: '2026-12-17 01:30',
+    versao: '0.1.111',
+    titulo: 'Busca na lista de controladoras e abas logo abaixo do modelo',
+    itens: [
+      'Em Consulta › Controladores há um campo "Buscar controladora": digite parte do fabricante, do modelo ou do código (full gauge, tc900, mt-512) e a lista se refina enquanto você digita, sem diferenciar maiúsculas de minúsculas.',
+      'Ao tocar numa controladora, a ficha com nome, imagem e dados aparece com as abas Parâmetros e Diagrama elétrico logo abaixo, na mesma tela. Trocar de controladora atualiza as duas abas.',
+    ],
+  },
+  {
     id: '2026-12-17 01:20',
     versao: '0.1.110',
     titulo: 'Bluetooth mais firme e relógio sem dados velhos',
