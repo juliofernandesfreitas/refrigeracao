@@ -3,12 +3,12 @@
  * Usa a tabela de saturação do app (CoolProp, 26 fluidos) com a pressão manométrica corrigida pela altitude,
  * não a interpolação simplificada do protótipo.
  */
-import { useState } from 'preact/hooks';
+import { useEffect, useRef, useState } from 'preact/hooks';
 import type { ComponentChildren } from 'preact';
-import { fluido, pressaoSaturacao, faixaTabela } from '../../core/saturacao';
-import { UNIDADES, absolutaParaLeitura, atmosferaLocal, rotuloPressao, type TipoPressao, type UnidadePressao } from '../../core/unidades';
+import { fluido, pressaoSaturacao, faixaTabela, temperaturaSaturacaoDetalhada } from '../../core/saturacao';
+import { UNIDADES, absolutaParaLeitura, atmosferaLocal, leituraParaAbsoluta, rotuloPressao, type TipoPressao, type UnidadePressao } from '../../core/unidades';
 import type { Config } from '../config';
-import { lerNumero } from '../campos';
+import { fmt, lerNumero } from '../campos';
 import { COR, Ic } from './base';
 import { fmtN } from './AoVivo';
 
@@ -37,6 +37,71 @@ export function limitesRegua(id: string): [number, number] {
   return [tmin, fim - 1];
 }
 
+export type Entrada = { ok: true; t: number } | { ok: false; erro: string };
+
+/** Temperatura digitada → temperatura válida (dentro dos limites da tabela do fluido), sem extrapolar. */
+export function entradaTemperatura(texto: string, [tmin, tmax]: [number, number]): Entrada {
+  const n = lerNumero(texto);
+  if (n === undefined) return { ok: false, erro: 'Digite um número.' };
+  if (n < tmin || n > tmax) return { ok: false, erro: `Fora da faixa do fluido: ${fmt(tmin)} a ${fmt(tmax)} °C.` };
+  return { ok: true, t: n };
+}
+
+/**
+ * Pressão digitada (na unidade e referência da tela) → temperatura de saturação do lado escolhido.
+ * Usa a pressão absoluta como base; recusa o que cai fora da tabela ou dos limites da régua.
+ */
+export function entradaPressao(id: string, texto: string, lado: 'bolha' | 'orvalho', unidade: UnidadePressao, pressao: RefPressao, [tmin, tmax]: [number, number]): Entrada {
+  const n = lerNumero(texto);
+  if (n === undefined) return { ok: false, erro: 'Digite um número.' };
+  const r = temperaturaSaturacaoDetalhada(id, leituraParaAbsoluta(n, unidade, pressao.tipo, pressao.patmKPa), lado);
+  if (r.t === null || r.t < tmin || r.t > tmax) {
+    const a = pressaoNaRegua(id, tmin, lado, unidade, 0, pressao), b = pressaoNaRegua(id, tmax, lado, unidade, 0, pressao);
+    return { ok: false, erro: `Fora da faixa do fluido${a !== null && b !== null ? `: ${fmtN(a, CASAS_REGUA[unidade])} a ${fmtN(b, CASAS_REGUA[unidade])} ${rotuloPressao(unidade, pressao.tipo)}` : ''}.` };
+  }
+  return { ok: true, t: r.t };
+}
+
+/** Cartão de valor que vira campo ao tocar (teclado numérico, vírgula ou ponto, sinal de menos pelo ±). */
+function CartaoEditavel({ titulo, unidade, cor, texto, rotuloEdicao, validar, aoConfirmar }: {
+  titulo: string; unidade: string; cor?: string; texto: string; rotuloEdicao: string;
+  validar: (digitado: string) => Entrada; aoConfirmar: (t: number) => void;
+}) {
+  const [edit, setEdit] = useState(false);
+  const [v, setV] = useState('');
+  const [erro, setErro] = useState('');
+  const campo = useRef<HTMLInputElement | null>(null);
+  useEffect(() => { if (edit && document.activeElement !== campo.current) campo.current?.focus(); }, [edit]);
+  const abrir = () => { setV(texto === '—' ? '' : texto.replace('−', '-')); setErro(''); setEdit(true); };
+  const confirmar = () => {
+    const r = validar(v);
+    if (r.ok) { aoConfirmar(r.t); setEdit(false); setErro(''); } else setErro(r.erro);
+  };
+  const cancelar = () => { setEdit(false); setErro(''); };
+  const sinal = () => setV((x) => (x.startsWith('-') ? x.slice(1) : '-' + x));
+  return (
+    <div class={`nw-cartao nw-cartao-edit${edit ? ' editando' : ''}`} onClick={edit ? undefined : abrir}
+      role={edit ? undefined : 'button'} tabIndex={edit ? undefined : 0} aria-label={edit ? undefined : `${titulo}: ${texto} ${unidade}. Tocar para digitar ${rotuloEdicao}`}
+      onKeyDown={edit ? undefined : (e) => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); abrir(); } }}>
+      <small class="nw-suave nw-cartao-edit-titulo">{titulo}<Ic n="Pencil" t={13} classe="nw-edit-ic" /></small>
+      {edit ? (
+        <div class="nw-ptval nw-ptval-edit">
+          <input ref={campo} type="text" inputMode="decimal" value={v} aria-label={`${titulo} (${unidade})`} aria-invalid={erro !== ''}
+            onFocus={(e) => (e.target as HTMLInputElement).select()}
+            onInput={(e) => { const x = (e.target as HTMLInputElement).value; if (/^-?\d*[.,]?\d*$/.test(x)) { setV(x); setErro(''); } }}
+            onKeyDown={(e) => { if (e.key === 'Enter') { e.preventDefault(); confirmar(); } else if (e.key === 'Escape') cancelar(); }}
+            onBlur={() => { if (erro === '' && lerNumero(v) !== undefined) confirmar(); else cancelar(); }} />
+          <button type="button" class="nw-sinal" aria-label="Trocar sinal" onPointerDown={(e) => e.preventDefault()} onClick={sinal}>±</button>
+          <small>{unidade}</small>
+        </div>
+      ) : (
+        <div class="nw-ptval" style={cor ? `color:${cor}` : undefined} aria-live="polite">{texto} <small>{unidade}</small></div>
+      )}
+      {erro !== '' && <small class="nw-edit-erro" role="alert">{erro}</small>}
+    </div>
+  );
+}
+
 let tGuardada = -10;
 let ladoGuardado: 'bolha' | 'orvalho' = 'orvalho';
 
@@ -51,6 +116,8 @@ export function ReguaPT({ cfg, pressao, topo, aoTabela }: { cfg: Config; pressao
   const [tmin, tmax] = limitesRegua(f.id);
   const tc = Math.min(tmax, Math.max(tmin, t));
   const setT = (v: number) => { const n = Math.round(Math.min(tmax, Math.max(tmin, v)) * 2) / 2; tGuardada = n; setTState(n); };
+  /** Valor digitado: guarda a temperatura exata (sem arredondar para 0,5), já validada. */
+  const setTExato = (v: number) => { const n = Math.min(tmax, Math.max(tmin, v)); tGuardada = n; setTState(n); };
   const setLado = (l: 'bolha' | 'orvalho') => { ladoGuardado = l; setLadoState(l); };
   const casas = CASAS_REGUA[cfg.unidade];
   const p = pressaoNaRegua(f.id, tc, ladoUsado, cfg.unidade, alt, pressao);
@@ -64,8 +131,10 @@ export function ReguaPT({ cfg, pressao, topo, aoTabela }: { cfg: Config; pressao
         </div>
       ) : <h3 class="nw-h3">Saturação · {f.rotulo} (fluido puro)</h3>}
       <div class="nw-grade2">
-        <div class="nw-cartao"><small class="nw-suave">Pressão</small><div class="nw-ptval" style={`color:${COR.baixa}`} aria-live="polite">{fmtN(p, casas)} <small>{rot}</small></div></div>
-        <div class="nw-cartao"><small class="nw-suave">Temperatura</small><div class="nw-ptval">{fmtN(tc, 1)} <small>°C</small></div></div>
+        <CartaoEditavel titulo="Pressão" unidade={rot} cor={COR.baixa} texto={fmtN(p, casas)} rotuloEdicao="a pressão"
+          validar={(d) => entradaPressao(f.id, d, ladoUsado, cfg.unidade, pressao, [tmin, tmax])} aoConfirmar={setTExato} />
+        <CartaoEditavel titulo="Temperatura" unidade="°C" texto={fmtN(tc, Math.abs(tc * 10 - Math.round(tc * 10)) > 1e-6 ? 2 : 1)} rotuloEdicao="a temperatura"
+          validar={(d) => entradaTemperatura(d, [tmin, tmax])} aoConfirmar={setTExato} />
       </div>
       <div class="nw-regua nw-cartao" aria-label="Régua de pressão e temperatura">
         <div class="nw-regua-cab"><small>{rot}</small><span /><small>°C</small></div>
