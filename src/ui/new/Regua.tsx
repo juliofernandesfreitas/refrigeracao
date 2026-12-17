@@ -71,7 +71,12 @@ function CartaoEditavel({ titulo, unidade, cor, texto, rotuloEdicao, validar, ao
   const [v, setV] = useState('');
   const [erro, setErro] = useState('');
   const campo = useRef<HTMLInputElement | null>(null);
-  useEffect(() => { if (edit && document.activeElement !== campo.current) campo.current?.focus(); }, [edit]);
+  useEffect(() => { if (!edit) return;
+    if (document.activeElement !== campo.current) campo.current?.focus();
+    // Com o teclado aberto, mantém o cartão à vista (fora da barra de status e acima do teclado).
+    const id = setTimeout(() => campo.current?.scrollIntoView({ block: 'center', behavior: 'smooth' }), 300);
+    return () => clearTimeout(id);
+  }, [edit]);
   const abrir = () => { setV(texto === '—' ? '' : texto.replace('−', '-')); setErro(''); setEdit(true); };
   const confirmar = () => {
     const r = validar(v);
@@ -85,14 +90,16 @@ function CartaoEditavel({ titulo, unidade, cor, texto, rotuloEdicao, validar, ao
       onKeyDown={edit ? undefined : (e) => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); abrir(); } }}>
       <small class="nw-suave nw-cartao-edit-titulo">{titulo}<Ic n="Pencil" t={13} classe="nw-edit-ic" /></small>
       {edit ? (
-        <div class="nw-ptval nw-ptval-edit">
+        <div class="nw-ptval-edit">
           <input ref={campo} type="text" inputMode="decimal" value={v} aria-label={`${titulo} (${unidade})`} aria-invalid={erro !== ''}
-            onFocus={(e) => (e.target as HTMLInputElement).select()}
+            onFocus={(e) => { const i = e.target as HTMLInputElement; const n = i.value.length; i.setSelectionRange(n, n); }}
             onInput={(e) => { const x = (e.target as HTMLInputElement).value; if (/^-?\d*[.,]?\d*$/.test(x)) { setV(x); setErro(''); } }}
             onKeyDown={(e) => { if (e.key === 'Enter') { e.preventDefault(); confirmar(); } else if (e.key === 'Escape') cancelar(); }}
             onBlur={() => { if (erro === '' && lerNumero(v) !== undefined) confirmar(); else cancelar(); }} />
-          <button type="button" class="nw-sinal" aria-label="Trocar sinal" onPointerDown={(e) => e.preventDefault()} onClick={sinal}>±</button>
-          <small>{unidade}</small>
+          <div class="nw-edit-linha">
+            <button type="button" class="nw-sinal" aria-label="Trocar sinal" onPointerDown={(e) => e.preventDefault()} onClick={sinal}>±</button>
+            <small>{unidade}</small>
+          </div>
         </div>
       ) : (
         <div class="nw-ptval" style={cor ? `color:${cor}` : undefined} aria-live="polite">{texto} <small>{unidade}</small></div>
