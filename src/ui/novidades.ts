@@ -16,7 +16,7 @@ export interface Novidade {
 export const NOVIDADES: readonly Novidade[] = [
   {
     id: '2026-12-17 02:30',
-    versao: '0.1.114',
+    versao: '0.1.116',
     titulo: 'Digitar pressão ou temperatura direto na régua P×T',
     itens: [
       'Na régua P×T, toque no cartão de Pressão ou de Temperatura (tem um lápis no canto) e digite o valor, com vírgula ou ponto e sinal de menos pelo botão ±. Ao confirmar, o outro cartão, a régua e o controle deslizante acompanham.',
