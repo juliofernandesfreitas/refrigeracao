@@ -4,7 +4,7 @@ Dados legíveis por máquina da Base de Conhecimento Científico e Técnico. A g
 
 Nada desta pasta entra no app. O validador e o compilador rodam só nos testes e no build.
 
-## O que existe hoje (etapas J, K e K+, com a complementação final da K+)
+## O que existe hoje (etapas J, K e K+, com a complementação final da K+, e L)
 
 | Caminho | Conteúdo |
 |---|---|
@@ -24,6 +24,8 @@ Nada desta pasta entra no app. O validador e o compilador rodam só nos testes e
 | `regras/diagnostico/` | `RIN-0001` (não condensáveis; força fraca, sem peso numérico) |
 | `validacao/casos/` | `CV-0001` a `CV-0003` (verificação) e `CV-0004` (validação, experimento) |
 | `oportunidades/` | `OPO-0001` (analisada, não implementada) |
+
+**Etapa L** ([BCCT-14](../docs/bcct/BCCT-14-RELATORIO-DA-FASE-1.md), §6). A taxonomia do [BCCT-09](../docs/bcct/BCCT-09-TAXONOMIA-CIENTIFICA-ENCICLOPEDICA.md) entrou no registro como dado gerado: `taxonomia/TX-01.yaml` a `TX-58.yaml`, com 58 disciplinas e 542 nós, gerados por [`tools/bcct/taxonomia.ts`](../tools/bcct/taxonomia.ts) a partir do documento (nunca editar à mão; `npm run bcct:gerar` regenera, e o teste falha se o gerado e o commitado divergirem). O Observatório ([`tools/bcct/observatorio.ts`](../tools/bcct/observatorio.ts) e [`tools/bcct/painel.ts`](../tools/bcct/painel.ts)) lê o registro compilado e os documentos de governança e gera os 21 indicadores do BCCT-10 §7.7, os 12 alertas, as 58 páginas de disciplina, a fila de pesquisa, o histórico J → L e o painel HTML em [`docs/bcct/observatorio/`](../docs/bcct/observatorio/resumo.md). `fontes/WAGNER-PRUSS-1993.yaml` passou à versão 2, com a avaliação completa. Nenhum estado de revisão, validação ou autorização mudou: tudo continua em R0 e A0.
 
 Para testar o validador há também uma árvore **sintética** em [`tests/fixtures/bcct/registro-exemplo/`](../tests/fixtures/bcct/registro-exemplo/README.md), com uma entrada de cada tipo e IDs da faixa 9000. Ela não é conhecimento.
 
@@ -135,6 +137,14 @@ BCCT_RELATORIO=relatorio.md npx vitest run tests/bcct/compilador.test.ts
 - O oráculo cita o script que gerou o esperado; o compilador confere que ele não importa o módulo testado.
 - `// BCCT: <ID>` em `tools/bcct/referencia/` gera `implementado_em` de âmbito referência, que não conta como execução no app (X1). Cada entrada que o caso declara verificar ou validar precisa do marcador no bloco de comentário imediatamente acima da declaração da função executada; marcador em outro lugar do arquivo não liga a função à entrada. O módulo declarado no executor precisa ser o arquivo em que a função foi de fato definida (lido do motor JavaScript); se não for, o caso roda, mas não produz evidência.
 
+### Regras acrescentadas na etapa L (correções da auditoria final da K+)
+
+- **Cobertura com interpolação (AF-06):** a região entre pontos testados só conta como demonstrada se o caso `CV` estiver em revisão R1 ou acima; em R0 o compilador avisa (`cobertura-interpolacao-nao-revisada`) e conta só os pontos. Espaçamento máximo maior ou igual à largura do domínio declarado é erro (`cobertura-espacamento-sem-resolucao`); célula de interpolação mais larga que metade do domínio no eixo gera aviso (`cobertura-celula-ampla`).
+- **`e_um` (AF-04 e AF-05):** a especialização entre grandezas exige a mesma dimensão (`e_um-dimensao-incompativel`) e espécies compatíveis (`e_um-especie-incompativel`).
+- **Vocabulário de espécies (AF-03):** `especie` de `GRZ` é conferida contra o vocabulário de [`tools/bcct/grandezas.ts`](../tools/bcct/grandezas.ts), com sinônimos normalizados; espécie fora dele gera aviso (`especie-fora-do-vocabulario`).
+- **Procedência (AF-01 e AF-02):** a função que rodou precisa ser a da declaração, conferida pela posição no código executado e não só pelo nome; declaração que diverge do executor é erro (`executor-declaracao-divergente`). A versão registrada da implementação cobre o fecho transitivo das importações locais (`fecho`), não só o arquivo da função.
+- **Abrangência (AF-07 e AF-09):** a abrangência pontual, regional ou abrangente é calculada pelo compilador a partir das regiões cobertas e não só declarada; as regiões são enumeradas a partir dos pontos testados.
+
 ### Como declarar o domínio de validade de uma entrada
 
 `dominio` (em `EQ`, `MOD` e `PRP`) é o domínio declarado: `variaveis` (eixos com nome, grandeza, unidade aceita e `intervalos` com limites abertos ou fechados, ou `valores` discretos; incerteza opcional), `categorias` (fluido, composição, região de fase, estado físico, condição operacional), `excluidas` (regiões onde a entrada não vale, com o motivo), `restricoes`, `condicoes_de_contorno` e `hipoteses` (texto, não mecanizado) e `fontes`. Declarar um domínio não demonstra nada: o estado compilado mostra à parte o domínio investigado pelos casos, o verificado e o validado ([`dominios.ts`](../tools/bcct/dominios.ts)).
@@ -151,3 +161,4 @@ R2 e R3 exigem um item em `revisoes` para a versão atual da entrada, com nível
 | 2 | 2026-12-10 | Etapa K: entradas reais do piloto e seção do compilador, que substituiu “O que fica para a etapa K” (lista: ID repetido; ID citado que não existe; inversas; checagem dimensional; casos `CV`; relações geradas, tudo feito agora). Relatório no [BCCT-14](../docs/bcct/BCCT-14-RELATORIO-DA-FASE-1.md), §3 |
 | 3 | 2026-12-10 | Etapa K+: títulos das seções passaram a citar a K+; camadas 3 a 5 do compilador reescritas (texto anterior: “3. computacional: casos `CV` executados; independência do oráculo; marcadores `// BCCT:` e IDs nos títulos de teste; 4. científica: evidência para VC; revisor humano para R2; fonte conferida; evidência contrária das `CAU`; hipóteses concorrentes; 5. autorização: execução e uso gerados; uso sem autorização”). Em “Como escrever um caso `CV`”, o vocabulário de tolerância sem tipo (`meio_ultimo_algarismo`, `absoluta`, `relativa` ou um número, `desvio_relativo_entre`; prosa avisada) foi substituído pelos tipos e regras da K+; rótulo, recusa e escopo novos. Seção nova “Como registrar uma revisão”. Relatório no [BCCT-14](../docs/bcct/BCCT-14-RELATORIO-DA-FASE-1.md), §4 |
 | 4 | 2026-12-13 | Complementação final da K+ ([BCCT-14](../docs/bcct/BCCT-14-RELATORIO-DA-FASE-1.md), §5): títulos das seções citam a complementação; versões novas das `GRZ`, `PRP-0001` e `CV-0004`. Camadas 2 a 4 do compilador ampliadas (identidade das grandezas, procedência da evidência, classe de comparação, domínios e cobertura). Em “Como escrever um caso `CV`”: o executor passou a ter função, argumentos e portas com grandeza (texto anterior: “é o nome de uma função registrada em tools/bcct/referencia/executores.ts”; “O compilador confere a grandeza contra a do executor e converte para SI em decimal exato.”); o escopo admite “abrangente” calculado (texto anterior: “abrangência pontual ou regional”); itens novos sobre classe de comparação e cobertura; o marcador passou a ser o da declaração da função (texto anterior: “Cada entrada que o caso declara verificar ou validar precisa de marcador num módulo que ele executa.”). Seção nova “Como declarar o domínio de validade de uma entrada” |
+| 5 | 2026-12-17 | Etapa L ([BCCT-14](../docs/bcct/BCCT-14-RELATORIO-DA-FASE-1.md), §6): título de “O que existe hoje” passou a citar a L (antes: “etapas J, K e K+, com a complementação final da K+”); parágrafo da etapa L (taxonomia gerada, Observatório, `WAGNER-PRUSS-1993` v2); nova seção “Regras acrescentadas na etapa L” com as correções AF-01 a AF-07 e AF-09 |

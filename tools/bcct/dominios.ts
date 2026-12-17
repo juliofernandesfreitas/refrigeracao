@@ -74,6 +74,13 @@ export interface Regiao {
   categorias: Record<string, string>;
   cv: string;
 }
+export interface Interpolacao {
+  cv: string;
+  revisao: string;
+  /** As regiões contam só com revisão R1 ou acima (etapa L, AF-06). */
+  conta: boolean;
+  espacamento: Record<string, number>;
+}
 export interface Cobertura {
   abrangencia: Abrangencia;
   /** Eixos em que a cobertura foi calculada, com a unidade SI. */
@@ -84,6 +91,8 @@ export interface Cobertura {
   /** Pontos aprovados fora do domínio declarado: não contam. */
   foraDoDeclarado: Ponto[];
   cvs: string[];
+  /** Interpolação declarada por caso: espaçamento em SI por eixo, revisão do caso e se as regiões contaram (AF-06). */
+  interpolacao: Interpolacao[];
   /** Por que a abrangência não pôde ser conferida por inteiro (grade grande demais); ausente quando conferida. */
   naoConferida?: string;
 }
@@ -121,7 +130,10 @@ const fmt = (x: number) => Number(x.toPrecision(12)).toString();
 
 // ------------------------------------------------------------------------------------------------ cobertura
 
-/** Limite de células enumeradas por grupo de pontos; acima dele a região não é calculada (e nada é concedido). */
+/**
+ * Limite de células candidatas por grupo de pontos (pontos testados × combinações de eixos com espaçamento); acima dele a
+ * região não é calculada (e nada é concedido).
+ */
 export const LIMITE_GRADE = 200_000;
 
 /**
@@ -129,38 +141,49 @@ export const LIMITE_GRADE = 200_000;
  * Sem espaçamento declarado num eixo, nenhuma célula se estende nele. Cada célula é o produto, eixo a eixo, de um valor
  * testado ou de um par de valores testados vizinhos com distância ≤ espaçamento; conta só se todos os cantos foram
  * testados. Células adjacentes ao longo de um único eixo variável são fundidas (caso unidimensional).
+ *
+ * Etapa L (AF-09): as células são enumeradas a partir dos pontos testados, cada um como canto inferior, e não pela grade
+ * cheia dos valores (que contava ~(2n−1)^k combinações, quase todas degeneradas). O conjunto de células é o mesmo: toda
+ * célula válida tem o canto inferior testado. O custo passa a ser pontos × (2^k − 1).
  */
 export function regioesCobertas(
   pontos: readonly Readonly<Record<string, number>>[],
   eixos: readonly string[],
   espacamento: Readonly<Record<string, number>>,
 ): { regioes: Record<string, Intervalo>[]; naoCalculada?: string } {
-  if (pontos.length < 2 || !eixos.some((e) => espacamento[e] !== undefined)) return { regioes: [] };
+  const comEsp = eixos.map((e, i) => (espacamento[e] !== undefined ? i : -1)).filter((i) => i >= 0);
+  if (pontos.length < 2 || !comEsp.length) return { regioes: [] };
   const chave = (c: readonly number[]) => c.map((x) => String(x)).join('|');
-  const testados = new Set(pontos.map((p) => chave(eixos.map((e) => p[e]))));
-  const valores = eixos.map((e) => [...new Set(pontos.map((p) => p[e]))].sort((a, b) => a - b));
-  const opcoes = eixos.map((e, i) => {
-    const vs = valores[i];
-    const op: [number, number][] = vs.map((v) => [v, v]);
+  const coords = pontos.map((p) => eixos.map((e) => p[e]));
+  const testados = new Set(coords.map(chave));
+  const unicos = [...new Map(coords.map((c) => [chave(c), c])).values()];
+  // Próximo valor testado em cada eixo com espaçamento, se a distância não passa do espaçamento.
+  const proximo = eixos.map((e, i) => {
     const d = espacamento[e];
-    if (d !== undefined) for (let k = 0; k + 1 < vs.length; k++) if (vs[k + 1] - vs[k] <= d) op.push([vs[k], vs[k + 1]]);
-    return op;
+    const m = new Map<number, number>();
+    if (d === undefined) return m;
+    const vs = [...new Set(coords.map((c) => c[i]))].sort((a, b) => a - b);
+    for (let k = 0; k + 1 < vs.length; k++) if (vs[k + 1] - vs[k] <= d) m.set(vs[k], vs[k + 1]);
+    return m;
   });
-  const total = opcoes.reduce((n, o) => n * o.length, 1);
-  if (total > LIMITE_GRADE) return { regioes: [], naoCalculada: `grade de ${total} células acima do limite de ${LIMITE_GRADE}` };
+  const subconjuntos = (1 << comEsp.length) - 1;
+  const total = unicos.length * subconjuntos;
+  if (total > LIMITE_GRADE) return { regioes: [], naoCalculada: `${total} células candidatas (${unicos.length} pontos × ${subconjuntos} combinações de eixos) acima do limite de ${LIMITE_GRADE}` };
   const celulas: [number, number][][] = [];
-  const idx = eixos.map(() => 0);
-  for (let n = 0; n < total; n++) {
-    const cel = idx.map((k, i) => opcoes[i][k]);
-    if (cel.some(([a, b]) => a !== b)) {
+  for (const c of unicos) {
+    for (let m = 1; m <= subconjuntos; m++) {
+      const cel: [number, number][] = c.map((x) => [x, x]);
+      let ok = true;
+      comEsp.forEach((i, b) => {
+        if (!ok || !(m & (1 << b))) return;
+        const nx = proximo[i].get(c[i]);
+        if (nx === undefined) ok = false;
+        else cel[i] = [c[i], nx];
+      });
+      if (!ok) continue;
       let cantos: number[][] = [[]];
-      for (const [a, b] of cel) cantos = cantos.flatMap((c) => (a === b ? [[...c, a]] : [[...c, a], [...c, b]]));
-      if (cantos.every((c) => testados.has(chave(c)))) celulas.push(cel);
-    }
-    for (let i = 0; i < idx.length; i++) {
-      idx[i]++;
-      if (idx[i] < opcoes[i].length) break;
-      idx[i] = 0;
+      for (const [a, b] of cel) cantos = cantos.flatMap((q) => (a === b ? [[...q, a]] : [[...q, a], [...q, b]]));
+      if (cantos.every((q) => testados.has(chave(q)))) celulas.push(cel);
     }
   }
   // Fusão de células que variam num só eixo e encostam nele (mesmos valores nos outros eixos): só para a leitura.
@@ -173,11 +196,26 @@ export function regioesCobertas(
     return 0;
   };
   const fundidas: [number, number][][] = [];
+  /** Célula fundida aberta por (eixo variável, valores dos outros eixos, fim atual no eixo variável). */
+  const abertas = new Map<string, [number, number][]>();
+  const chaveAberta = (c: [number, number][], v: number, fim: number) => `${v}|${c.map(([a, b], i) => (i === v ? '*' : `${a},${b}`)).join(';')}|${fim}`;
   for (const c of [...celulas].sort(comparar)) {
     const v = variavel(c);
-    const ult = fundidas.find((u) => v >= 0 && variavel(u) === v && u[v][1] === c[v][0] && u.every(([a, b], i) => i === v || (a === c[i][0] && b === c[i][1])));
-    if (ult) ult[v] = [ult[v][0], c[v][1]];
-    else fundidas.push(c.map(([a, b]) => [a, b] as [number, number]));
+    if (v < 0) {
+      fundidas.push(c.map(([a, b]) => [a, b] as [number, number]));
+      continue;
+    }
+    const k = chaveAberta(c, v, c[v][0]);
+    const ult = abertas.get(k);
+    if (ult) {
+      abertas.delete(k);
+      ult[v] = [ult[v][0], c[v][1]];
+      abertas.set(chaveAberta(ult, v, ult[v][1]), ult);
+    } else {
+      const nova = c.map(([a, b]) => [a, b] as [number, number]);
+      fundidas.push(nova);
+      abertas.set(chaveAberta(nova, v, nova[v][1]), nova);
+    }
   }
   return { regioes: fundidas.map((c) => Object.fromEntries(eixos.map((e, i) => [e, { min: c[i][0], max: c[i][1], minIncluso: true, maxIncluso: true }]))) };
 }

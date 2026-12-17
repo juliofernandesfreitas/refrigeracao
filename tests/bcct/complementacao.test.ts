@@ -199,7 +199,7 @@ describe('KP-02 · identidade semântica das grandezas', () => {
   it('identidade por e_um tem direção: a grandeza geral é demonstrada pela específica, não o contrário', () => {
     const dim = '{massa: 1, comprimento: -1, tempo: -2}';
     const geral = compilarCopia((raiz) => {
-      grz(raiz, 'GRZ-0905', 'Pressão em geral', dim, 'Pa', 'pressao-em-geral');
+      grz(raiz, 'GRZ-0905', 'Pressão em geral', dim, 'Pa', 'pressao');
       trocar(raiz, ARQ.GRZ1, '\nfontes:\n', '\nrelacoes:\n  - {tipo: e_um, alvo: GRZ-0905}\nfontes:\n');
       trocar(raiz, ARQ.CV4, 'grandezas: [GRZ-0001]', 'grandezas: [GRZ-0905]');
     });
@@ -250,7 +250,14 @@ function cv4ComPontos(raiz: string, temperaturas: string[], abrangencia = 'regio
   trocar(raiz, ARQ.CV4, '      T: {valor: "273.16", unidade: K}\n', `      T: {valor: "273.16", unidade: K}\n${ent}`);
   trocar(raiz, ARQ.CV4, '      p: {valor: "611.657", unidade: Pa}\n', `      p: {valor: "611.657", unidade: Pa}\n${sai}`);
 }
-const espacamento = (raiz: string, k: string) => trocar(raiz, ARQ.CV4, 'escopo:\n', `cobertura:\n  espacamento_maximo:\n    T: {valor: "${k}", unidade: K, justificativa: "sintética, só na cópia de teste"}\nescopo:\n`);
+/**
+ * Espaçamento máximo justificado e autorrevisão (R1) do caso, só na cópia: desde a etapa L (AF-06) a interpolação só
+ * conta com revisão R1 ou acima (BCCT-06 §3.7; R1 não pede registro).
+ */
+const espacamento = (raiz: string, k: string) => {
+  trocar(raiz, ARQ.CV4, 'escopo:\n', `cobertura:\n  espacamento_maximo:\n    T: {valor: "${k}", unidade: K, justificativa: "sintética, só na cópia de teste"}\nescopo:\n`);
+  trocar(raiz, ARQ.CV4, 'revisao: R0', 'revisao: R1');
+};
 
 describe('KP-03 · cobertura efetiva da validação', () => {
   it('dois pontos distantes não validam a região entre eles (antes: “regional” de 273,16 K a 300 K)', () => {
@@ -262,7 +269,7 @@ describe('KP-03 · cobertura efetiva da validação', () => {
     expect(esc.pontos.map((p) => p.coordenadas.T)).toEqual([273.16, 300]);
   });
 
-  it('com espaçamento máximo justificado, conta só a região entre pontos vizinhos testados, sem extrapolar', () => {
+  it('controle positivo: com espaçamento máximo justificado, conta só a região entre pontos vizinhos testados, sem extrapolar', () => {
     const r = compilarCopia((raiz) => {
       cv4ComPontos(raiz, ['290', '300']);
       espacamento(raiz, '20');
@@ -328,7 +335,7 @@ describe('K-AUD-09 · domínios declarado, investigado, verificado e validado', 
     expect(d.validado.vc2).toMatchObject({ abrangencia: 'nenhuma', pontos: [] });
   });
 
-  it('“abrangente” é representável quando a cobertura demonstrada contém todo o domínio declarado', () => {
+  it('controle positivo: “abrangente” é representável quando a cobertura demonstrada contém todo o domínio declarado', () => {
     const ts = ['300', '330', '360', '390', '420', '450', '480', '510', '540', '570', '600', '630', '647.096'];
     const r = compilarCopia((raiz) => {
       cv4ComPontos(raiz, ts, 'abrangente');
@@ -482,7 +489,7 @@ describe('Harmonização · classes de comparação e níveis de validação', (
     expect(com(r, 'vc-sem-evidencia', 'PRP-0001')).toHaveLength(1);
   });
 
-  it('independência “matematica” é aceita e classificada como verificação matemática', () => {
+  it('controle positivo: independência “matematica” é aceita e classificada como verificação matemática', () => {
     const r = compilarCopia((raiz) => trocar(raiz, ARQ.CV1, 'independencia: implementacao', 'independencia: matematica'));
     expect(errosDe(r)).toEqual([]);
     expect(r.casos.find((c) => c.cv === 'CV-0001')!.comparacao).toBe('verificacao-matematica');

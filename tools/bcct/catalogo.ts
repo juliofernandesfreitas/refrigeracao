@@ -6,8 +6,8 @@
  * teoria (docs/teoria/fichas). O compilador usa o catálogo para saber se um ID citado existe. Só leitura de texto:
  * a primeira coluna de cada linha de tabela Markdown, os nós em negrito do BCCT-09 e os nomes das fichas.
  *
- * A taxonomia continua nos documentos até a etapa L (taxonomia no registro); quando ela existir em
- * bcct/taxonomia/, os nós do registro têm precedência.
+ * Desde a etapa L a taxonomia está no registro (bcct/taxonomia/, gerada do BCCT-09 por tools/bcct/taxonomia.ts) e os
+ * nós do registro têm precedência: com ela presente, o compilador não aceita um TX só porque aparece num documento.
  */
 import { readdirSync, readFileSync, statSync } from 'node:fs';
 import { join, relative, sep } from 'node:path';

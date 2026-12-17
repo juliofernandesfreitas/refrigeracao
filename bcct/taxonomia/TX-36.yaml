@@ -1,0 +1,72 @@
+# Gerado por tools/bcct/taxonomia.ts a partir do BCCT-09. Não editar à mão: mude o documento e regenere (npm run bcct:gerar).
+id: TX-36
+titulo: Criogenia
+versao: 1
+situacao: aprovada
+area: VI
+nucleo: false
+prioridade: false
+grau: D3
+nos:
+  - id: TX-36.1
+    titulo: Ciclos de liquefação
+    situacao: aprovada
+    grau: D3
+    capitulos:
+      - Linde-Hampson
+      - Claude
+      - Collins
+      - cascata de misturas
+  - id: TX-36.2
+    titulo: Criorrefrigeradores
+    situacao: aprovada
+    grau: D3
+    capitulos:
+      - Stirling
+      - Gifford-McMahon
+      - tubo de pulsação
+  - id: TX-36.3
+    titulo: Gases industriais
+    situacao: aprovada
+    grau: D3
+    capitulos:
+      - Separação de ar
+      - nitrogênio, oxigênio, argônio, hélio, hidrogênio (orto e para), GNL
+  - id: TX-36.4
+    titulo: Armazenamento criogênico
+    situacao: aprovada
+    grau: D3
+    capitulos:
+      - Dewars
+      - isolamento multicamadas
+      - "*boil-off*"
+  - id: TX-36.5
+    titulo: Materiais e segurança em criogenia
+    situacao: aprovada
+    grau: D3
+    capitulos:
+      - Fragilização
+      - asfixia
+      - sobrepressão
+  - id: TX-36.6
+    titulo: Aplicações
+    situacao: aprovada
+    grau: D3
+    liga_com:
+      - TX-39.4
+    capitulos:
+      - Congelamento criogênico de alimentos (liga com TX-39.4)
+      - medicina
+      - supercondutividade
+  - id: TX-36.7
+    titulo: Refrigeração a temperaturas ultra-baixas
+    situacao: aprovada
+    grau: D3
+    capitulos:
+      - Diluição ³He-⁴He
+      - desmagnetização adiabática
+historico:
+  - versao: 1
+    data: 2026-12-17
+    por: Claude Code (gerado por tools/bcct/taxonomia.ts)
+    nota: "Gerado do docs/bcct/BCCT-09-TAXONOMIA-CIENTIFICA-ENCICLOPEDICA.md (versão 2.1). Situação “aprovada”: decisão P-01 do Júlio, 2026-12-09 (BCCT-00 §7), que aprovou as 58 disciplinas e as 542 subdisciplinas. O documento é a fonte do mapa; este arquivo é gerado, não editado à mão."

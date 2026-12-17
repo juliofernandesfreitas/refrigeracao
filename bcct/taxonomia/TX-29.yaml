@@ -1,0 +1,80 @@
+# Gerado por tools/bcct/taxonomia.ts a partir do BCCT-09. Não editar à mão: mude o documento e regenere (npm run bcct:gerar).
+id: TX-29
+titulo: Engenharia térmica e de energia
+versao: 1
+situacao: aprovada
+area: VI
+nucleo: false
+prioridade: false
+grau: D3
+nos:
+  - id: TX-29.1
+    titulo: Análise energética e exergética de sistemas
+    situacao: aprovada
+    grau: D3
+    capitulos:
+      - Balanços
+      - destruição de exergia por componente
+      - eficiência de segunda lei
+    liga_com:
+      - TX-07.4
+  - id: TX-29.2
+    titulo: Termoeconomia
+    situacao: aprovada
+    grau: D3
+    capitulos:
+      - Custo exergético
+      - otimização de custo e desempenho
+  - id: TX-29.3
+    titulo: Ciclos de potência
+    situacao: aprovada
+    grau: D3
+    capitulos:
+      - Rankine, Brayton, ciclo orgânico de Rankine (ORC)
+      - a base comum com os ciclos frigoríficos reversos
+  - id: TX-29.4
+    titulo: Cogeração e trigeração
+    situacao: aprovada
+    grau: D3
+    capitulos:
+      - Calor rejeitado acionando chillers de absorção
+  - id: TX-29.5
+    titulo: Recuperação de calor
+    situacao: aprovada
+    grau: D3
+    capitulos:
+      - Dessuperaquecedores para água quente
+      - recuperação em centrais de supermercado
+  - id: TX-29.6
+    titulo: Armazenamento térmico
+    situacao: aprovada
+    grau: D3
+    capitulos:
+      - Banco de gelo
+      - água gelada
+      - materiais de mudança de fase
+      - gestão da demanda
+    liga_com:
+      - TX-19.9
+  - id: TX-29.7
+    titulo: Redes de distrito
+    situacao: aprovada
+    grau: D3
+    capitulos:
+      - Resfriamento e aquecimento distrital
+      - redes de baixa temperatura (*5ª geração*)
+  - id: TX-29.8
+    titulo: Integração de processos
+    situacao: aprovada
+    grau: D3
+    capitulos:
+      - Análise *pinch*
+  - id: TX-29.9
+    titulo: Solar térmico e resfriamento solar
+    situacao: aprovada
+    grau: D3
+historico:
+  - versao: 1
+    data: 2026-12-17
+    por: Claude Code (gerado por tools/bcct/taxonomia.ts)
+    nota: "Gerado do docs/bcct/BCCT-09-TAXONOMIA-CIENTIFICA-ENCICLOPEDICA.md (versão 2.1). Situação “aprovada”: decisão P-01 do Júlio, 2026-12-09 (BCCT-00 §7), que aprovou as 58 disciplinas e as 542 subdisciplinas. O documento é a fonte do mapa; este arquivo é gerado, não editado à mão."

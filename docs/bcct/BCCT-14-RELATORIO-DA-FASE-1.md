@@ -1,12 +1,12 @@
 # BCCT-14 · Relatório de execução da Fase 1
 
-**Base de Conhecimento Científico e Técnico (BCCT)** · versão 4 · 2026-12-13
+**Base de Conhecimento Científico e Técnico (BCCT)** · versão 5 · 2026-12-17
 
 | Campo | Valor |
 |---|---|
-| Situação | Etapas J, K e K+ (com a complementação final) executadas e apresentadas ao Júlio; etapas L e R não iniciadas |
+| Situação | Etapas J, K, K+ (com a complementação final) e L executadas e apresentadas ao Júlio; etapa R não iniciada |
 | Origem | Terceira mensagem do Júlio ([BCCT-00](BCCT-00-DIRETRIZ-CIENTIFICA-ESTRATEGICA.md), §7): autorização da Fase 1 do [BCCT-13](BCCT-13-RELATORIO-DA-SEGUNDA-REVISAO.md), §6.3 |
-| Código alterado | Nenhum código do app. Etapa J: `bcct/`, `tools/bcct/`, `tests/bcct/`, `tests/fixtures/bcct/`; `yaml` nas devDependencies; script `npm run bcct`. Etapa K: entradas em `bcct/`, compilador e implementações de referência em `tools/bcct/`, testes em `tests/bcct/`. Etapa K+: compilador, implementações de referência e classes de erro em `tools/bcct/`; esquemas `cv` e `comum`, `CV-0001` a `CV-0004` e `MOD-0001` em `bcct/`; testes adversariais em `tests/bcct/`. Complementação final da K+: compilador, procedência, grandezas e domínios em `tools/bcct/`; esquemas `comum`, `grz`, `cv`, `prp`, `eq` e `mod`; as oito GRZ, `PRP-0001` e `CV-0004` em `bcct/`; testes em `tests/bcct/` |
+| Código alterado | Nenhum código do app. Etapa J: `bcct/`, `tools/bcct/`, `tests/bcct/`, `tests/fixtures/bcct/`; `yaml` nas devDependencies; script `npm run bcct`. Etapa K: entradas em `bcct/`, compilador e implementações de referência em `tools/bcct/`, testes em `tests/bcct/`. Etapa K+: compilador, implementações de referência e classes de erro em `tools/bcct/`; esquemas `cv` e `comum`, `CV-0001` a `CV-0004` e `MOD-0001` em `bcct/`; testes adversariais em `tests/bcct/`. Complementação final da K+: compilador, procedência, grandezas e domínios em `tools/bcct/`; esquemas `comum`, `grz`, `cv`, `prp`, `eq` e `mod`; as oito GRZ, `PRP-0001` e `CV-0004` em `bcct/`; testes em `tests/bcct/`. Etapa L: compilador, grandezas, domínios e procedência (correções AF), taxonomia, Observatório, painel e `gerar.mjs` em `tools/bcct/`; `bcct/taxonomia/`, esquema `tx` e `WAGNER-PRUSS-1993` em `bcct/`; `docs/bcct/observatorio/`; testes em `tests/bcct/`; script `bcct:gerar` |
 
 ---
 
@@ -1406,16 +1406,283 @@ A etapa L **não foi iniciada** e espera a autorização do Júlio.
 
 ---
 
-## 6. Etapas L e R
+## 6. Etapa L · Correções da auditoria final, taxonomia no registro e Observatório
 
-| Etapa | Situação em 2026-12-13 |
+### 6.1 O pedido
+
+Depois da revisão independente da auditoria final da K+ (a revisão foi feita com outra IA, o que não conta como validação científica), o Júlio aprovou a direção arquitetural e autorizou:
+
+1. corrigir primeiro o AF-06 e o AF-05, e reverificar os achados originais da etapa J;
+2. tratar os demais achados mecanicamente corrigíveis, sem reformulação arquitetural desnecessária;
+3. executar a etapa L inteira: os 21 indicadores do [BCCT-10](BCCT-10-MATRIZ-DE-COBERTURA-CIENTIFICA.md), §7.7, e o painel HTML do Observatório, com dados extraídos automaticamente do registro.
+
+Restrições do pedido:
+
+- não repetir a auditoria geral da K+;
+- não reconstruir a arquitetura;
+- não avançar para a etapa R;
+- manter pausados o Ecossistema de Adegas e o novo simulador científico.
+
+O app não mudou. Arquivos tocados:
+
+- `tools/bcct/`
+- `tests/bcct/`
+- `bcct/`
+- `docs/`
+- o script `bcct:gerar` no `package.json`.
+
+### 6.2 Correções da auditoria (AF-01 a AF-10)
+
+**Método:** a mesma regra da K+. Cada achado ganhou primeiro um teste que reproduz o defeito e falha contra o compilador de `1530c7c` (`tests/bcct/correcoes-l.test.ts`, 20 testes). Só depois veio a correção. Os controles positivos mostram que o que era válido continua aceito.
+
+| Medição | Falharam | Passaram |
+|---|---|---|
+| Antes, contra o compilador de `1530c7c` | 15 testes | os 5 controles positivos |
+| Depois das correções | 0 | os 20 |
+
+As sondas da auditoria foram rodadas de novo depois das correções. Os dois resultados estão no pacote da etapa.
+
+| Achado | Antes | Correção | Depois |
+|---|---|---|---|
+| **AF-06** · espaçamento que reproduz a envoltória (prioritário) | S20: dois pontos nos extremos e `espacamento_maximo` de 1000 K davam VC1 “abrangente”, sem erro | **Erro** `cobertura-espacamento-sem-resolucao` quando o espaçamento é maior ou igual à menor largura do domínio (investigado ou declarado) naquele eixo; o eixo é descartado. Região por interpolação só conta com o caso em **R1 ou mais**; em R0 fica listada em `regioesNaoContadas`, com o aviso `cobertura-interpolacao-nao-revisada`. Célula com mais da metade da largura vira o aviso `cobertura-celula-ampla`, medido par a par. O espaçamento, a revisão e a conta aparecem no estado (`interpolacao`) e no relatório | S20 e S21: erro e cobertura pontual. S22 e S26 (R0): aviso e cobertura pontual |
+| **AF-05** · `e_um` entre dimensões diferentes (prioritário) | S13: pressão `e_um` frequência, aceito | **Erro** `e_um-dimensao-incompativel`; a aresta recusada não entra na herança | S13: erro |
+| AF-04 · `e_um` sem checagem de espécie | S12: pressão `e_um` densidade volumétrica de energia, aceito; o escopo herdava a GRZ | **Erro** `e_um-especie-incompativel`, salvo quando o alvo é classe dimensional; a herança não vale | S12: erro |
+| AF-03 · vocabulário de espécie aberto | S10: “torque” com joule, aceito | Vocabulário fechado de 20 espécies com sinônimos (`grandezas.ts`): “torque” vira “momento-de-forca”, e a proibição do joule vale para os dois. Espécie fora do vocabulário dá o aviso `especie-fora-do-vocabulario` (o vocabulário cresce por decisão explícita, não por erro) | S10: `unidade-reservada` |
+| AF-07 · “vale o declarado” × estado | S21: o aviso dizia “vale o declarado”, e o estado mostrava “abrangente” | O estado mostra o declarado quando ele fica abaixo do demonstrado e guarda o demonstrado em `abrangenciaDemonstrada`; o relatório mostra os dois | coerente |
+| AF-09 · limite de grade | Grade 400 × 400 ficava “não calculada”: contavam-se cerca de (2n − 1)^k células | `regioesCobertas` enumera a partir dos pontos testados: o custo é pontos × (2^k − 1); fusão com mapa | 250 × 250 calculada; mesmo resultado numa grade pequena com lacunas |
+| AF-01 · procedência por (arquivo, nome) | S01: um método homônimo recebia a declaração. S02: uma função renomeada chegava a X1 | O inspetor do V8 dá a linha e a coluna da função executada. A declaração tem de estar **nessa posição** (`declaradaNoPontoExecutado`); senão, erro de integridade `executor-declaracao-divergente` | S01 e S02: erro; S02 cai de X1 para X0; S04 (delegação legítima) continua X1 |
+| AF-02 · hash só do arquivo da função | A dependência mudava, e o hash da evidência não | A evidência guarda também o **fecho de importações locais** (`fecho.arquivos` e `fecho.sha256`) | mudar a dependência muda o hash do fecho |
+| AF-08 · classe e independência declaradas | — | Sem correção no compilador, por desenho: só um revisor humano confere de onde vem o número (R2, aviso `vc-nao-confirmada`) | continua (limitação) |
+| AF-10 · “participou do ajuste” inferido da legenda | — | Documental. A direção é conservadora: tratar como dependente nunca infla a VC | continua: confirmar na ref. 30 de Saul e Wagner |
+
+Pendências documentais da auditoria, resolvidas:
+
+- `WAGNER-PRUSS-1993` ganhou o campo `avaliacao` completo, tirado do texto do PDF (§1 e §2, pp. 783–784), em `versao: 2`;
+- os testes de controle positivo agora dizem isso no título.
+
+**Interpolação exige R1.** R1 é autorrevisão documental, um portão fraco: ele impede que um caso recém-escrito sustente “regional” ou “abrangente” sem nenhuma releitura, mas não substitui o revisor humano. Nenhum caso real do registro usa interpolação, e nenhum estado real mudou com as correções: os mesmos 0 erros, 8 avisos e 1 informação.
+
+### 6.3 Reverificação da etapa J
+
+Feita em `tests/bcct/reverificacao-j.test.ts` (12 testes), contra as limitações do §2.7 e as correções do §2.8.
+
+**Limitações do §2.7**
+
+| # | Limitação | Situação |
+|---|---|---|
+| 1 | Checagens entre arquivos | Resolvida na K: o compilador as faz, e elas disparam |
+| 2 | Registro sem entradas reais | Resolvida na K: toda entrada tem fonte verificável ou é fonte registrada |
+| 3 | Itens de aplicação sem esquema (J-12) | Continua, até a etapa C do BCCT-05 |
+| 4 | CAU com nomes curtos (J-10) | Continua, até existir vocabulário de falhas e sintomas |
+| 5 e 6 | Regras fora do JSON Schema; forma não é conteúdo | Por desenho |
+| 7 | Conjunto reservado de casos CV | Continua: decisão da etapa R |
+| 8 | Nada da BCCT no celular | Continua, e conferido |
+
+**Correções do §2.8:** as cinco continuam valendo.
+
+**ACH-J01 a ACH-J07:** continuam sem lista no repositório. Para reverificar esses achados, o Júlio precisa enviar a lista. Nenhum foi inventado.
+
+### 6.4 Taxonomia no registro
+
+`tools/bcct/taxonomia.ts` lê o [BCCT-09](BCCT-09-TAXONOMIA-CIENTIFICA-ENCICLOPEDICA.md) e gera `bcct/taxonomia/TX-01.yaml` a `TX-58.yaml`. O teste confere que o gerado é igual ao que está no repositório. Nada foi decidido aqui: o conteúdo é o aprovado pelo Júlio em 2026-12-09 (P-01).
+
+**Números da taxonomia gerada:**
+
+- 58 disciplinas: 31 em D4 e 27 em D3;
+- 542 subdisciplinas, três delas em D5 (TX-07.5, TX-27.2 e TX-46.2);
+- 486 âncoras de pesquisa;
+- 422 referências `liga_com`, todas resolvidas;
+- nenhuma divergência entre os cabeçalhos e a tabela do §2.
+
+**Mudanças no compilador e no esquema:**
+
+- Com a taxonomia no registro, um TX citado só existe se for disciplina ou nó dela; o catálogo dos documentos deixa de valer para TX. Um nó repetido é `id-duplicado`.
+- O esquema `tx` ganhou os campos que o BCCT-09 já usava: `nucleo`, `capitulos`, `no_app`, `escopo`, `subcapitulos` e `notas`.
+
+### 6.5 Observatório
+
+**Arquivos**
+
+| Arquivo | Conteúdo |
 |---|---|
-| L · Taxonomia e Observatório | Não iniciada; espera a aprovação das etapas K e K+, com a complementação final, pelo Júlio |
-| R · Bancada de validação | Não iniciada |
+| `tools/bcct/observatorio.ts` | Leitores das tabelas, 21 indicadores, alertas, escala C, fila de pesquisa e relatórios Markdown |
+| `tools/bcct/painel.ts` | Painel HTML |
+| `tools/bcct/gerar.mjs` | Script `npm run bcct:gerar` |
+| `tests/bcct/observatorio.test.ts` | 31 testes |
+| `docs/bcct/observatorio/` | Saídas geradas |
+
+Saídas em `docs/bcct/observatorio/`, todas geradas e nunca editadas à mão:
+
+- `resumo.md`;
+- 58 páginas em `disciplinas/`;
+- `diferencas.md`;
+- `fila-de-pesquisa.md`;
+- `observatorio.json`;
+- `painel.html`.
+
+**Dados de entrada**
+
+- `historico.json`: medições de J, K, K+ e K+ final. O compilador de cada commit rodou no worktree daquele commit; os documentos do commit foram lidos pelos leitores de hoje; os testes foram medidos na auditoria.
+- `medicao-testes.json`: a medição atual, gravada por `gerar.mjs`.
+
+**Indicadores.** Os 21 são calculados; os que o plano marcava “não computável” (I-04, I-10, I-20, I-21) agora têm valor. Cada um traz o universo e, ao lado, o valor contado à mão em 2026-12-09.
+
+Onde há documento comum, o cálculo bate com o plano:
+
+- I-01: 31 em D4 e 27 em D3;
+- I-02: 542 subdisciplinas;
+- I-03: 3 subdisciplinas em D5;
+- I-08: 3 fichas;
+- I-09: F0 3, F1 26, F2 25, F3 17, F4 51, F5 8;
+- I-11: V0 14, V1 68, V2 34, V3 14;
+- I-12: nenhum item em V4 ou V5;
+- I-13: A 30, B 40, C 41, D 17, E 2;
+- I-16: 34 LAC, 26 ACH, 30 PQ;
+- I-17: 104 investigações;
+- I-18: 7 contradições;
+- I-19: 18 oportunidades.
+
+Os documentos do commit da J, lidos pelos mesmos leitores, dão esses mesmos valores.
+
+Quando o leitor de tabela falhou, o defeito foi achado assim:
+
+- a barra escapada `\|` no VAC-003 deslocava as colunas de uma linha;
+- I-09, I-11 e I-13 saíam com uma categoria espúria;
+- o teste que compara com o plano pegou a diferença.
+
+**O registro, pelos indicadores:**
+
+| Medida | Valor |
+|---|---|
+| Entradas de conhecimento | 24: E3 12, E2 9, E1 3 |
+| Validação científica | VC1 1 (PRP-0001), VC0 23 |
+| Autorização | A1 0 |
+| Revisão | R0 nas 24 |
+| Fontes | 15: 11 de acesso direto, 1 por citação, 3 alvo |
+| Fontes com avaliação nos sete critérios | 2 |
+| Casos CV | 14, todos passaram: 8 de verificação computacional, 5 de verificação cruzada, 1 de validação empírica |
+| Âncoras sem entrada | 464 de 486 |
+| Documentadas sem uso | as 21 entradas com E ≥ E2 estão em U0 |
+
+**Escala C.** É calculada por disciplina pelas regras do BCCT-10 §1.6. Ela diverge do nível escrito à mão no BCCT-10 §4 em 5 de 58 disciplinas: TX-18, TX-34, TX-48, TX-49 e TX-50, que dão C2 no cálculo e C3 no documento.
+
+A causa é a mesma nas cinco. O BCCT-10 conta texto fora do registro (especificações, fichas, documentos de bloco) como “documento equivalente”, e o Observatório só enxerga o registro. As divergências ficam visíveis até essas fontes virarem entradas.
+
+**Alertas do §7.4.** São 12, cada um com gravidade, situação e o modo de conferir. O que não dá para conferir automaticamente vem marcado assim, e nunca como zero.
+
+| Alerta | Situação |
+|---|---|
+| AL-01 · confiabilidade D ou E | 19 itens, como aviso de legado, um por um |
+| AL-03 · pontuação exibida como probabilidade | 3 ocorrências legadas |
+| AL-04 · CAU sem evidência contrária | 3 |
+| AL-05 · RIN sem caso CV | 1 |
+| Os demais | Sem ocorrência |
+
+**Achado novo: AL-03.** A varredura textual de apoio encontrou a pontuação heurística do diagnóstico escrita com o sinal de porcentagem na interface, em três lugares:
+
+- `src/ui/ResultadoDiagnostico.tsx:137`
+- `src/ui/Contestar.tsx:72`
+- `src/core/debate.ts:79`
+
+O [BCCT-08](BCCT-08-MATRIZ-DE-VALIDACAO.md), §5 (revisão 2), diz que a pontuação não calibrada não pode ser apresentada como probabilidade. O plano trata isso como erro.
+
+O que foi feito:
+
+- **Interface intacta.** Corrigir mexe na tela e depende da aprovação do Júlio.
+- **Alerta visível.** Ele aparece como erro de legado, com as três linhas, na mesma lógica que o §7.4 aplica aos itens D e E.
+- **Ocorrência nova falha o teste.** Fora da lista `LEGADO_PONTUACAO_PERCENTUAL`, ela faz o teste do Observatório falhar.
+
+Essa classificação como legado é escolha minha, não decisão do Júlio. Também cabe a ele decidir se o achado ganha ID ACH.
+
+**Fila de pesquisa.** Segue os critérios 1 a 4 do BCCT-11 §4.1:
+
+1. segurança do Programa A: LAC-01, PQ-17, achados S2 e as PQ ligadas a eles;
+2. disciplina prioritária;
+3. onda da PQ;
+4. camada do BCCT-09 §12.
+
+Os critérios 5 (uso no campo) e 6 (fontes acessíveis) não são computáveis e ficam para o Júlio.
+
+| Programa | Abre com |
+|---|---|
+| A | PQ-01, PQ-02, PQ-03, PQ-05, PQ-17, PQ-06 e PQ-07 |
+| B | PB-004, PB-001, PB-013 e PB-011 |
+
+**Painel.** Arquivo autocontido, sem nenhum recurso externo. Tem:
+
+- 16 cartões, um por indicador de cada família, sem soma entre famílias;
+- linha do tempo J → K → K+ → K+ final → L;
+- 8 gráficos históricos em pequenos múltiplos;
+- comparação com o app original: escalas F, V e confiabilidade dos 130 itens ao lado de E, VC e R das 24 entradas, e itens × entradas por disciplina;
+- mapa das 58 disciplinas pelo nível C;
+- alertas com ícone e texto;
+- as dez primeiras da fila de cada programa;
+- tabela dos 21 indicadores com filtro por família;
+- modo claro e escuro e dicas no mouse e no teclado.
+
+Foi renderizado no Chromium nos dois modos, sem erro de console.
+
+As cores seguem a paleta de referência de visualização. A rampa ordinal de seis passos foi conferida pelo validador da paleta. No modo claro, foi preciso um passo mais escuro que o 700: com só os passos da paleta, dois vizinhos ficavam perto demais.
+
+### 6.6 Verificação
+
+| Verificação | Resultado |
+|---|---|
+| `npm run bcct` | 298 testes, todos passando (eram 225 no fim da K+) |
+| `npm test` | 1136 testes em 82 arquivos, todos passando (eram 1063) |
+| Adversariais (adversariais, complementação e correções da L) | 132 (eram 112) |
+| `tsc --noEmit` | sem erro |
+| `npm run build` | sem erro |
+| Compilador no registro real | 0 erros, 8 avisos e 1 informação, os mesmos da K+ final |
+| Código do app (`src/`, `netlify/`, `public/`, `android/`) | sem mudança; nenhum arquivo de `src/` importa `tools/bcct`; nada da BCCT no `dist/` |
+
+A duração medida dos testes é a deste contêiner de nuvem, com dois relatórios do vitest ao mesmo tempo. Ela não descreve o celular e não é comparável à das medições anteriores.
+
+### 6.7 Limitações
+
+- **Declarações sem conferência automática (AF-08).** Classe de comparação e independência são declaradas; só o revisor humano confere.
+- **“Participou do ajuste” (AF-10).** É inferência pela legenda da Fig. 1 de Saul e Wagner; falta conferir na ref. 30.
+- **R1 é portão fraco.** É autorrevisão documental; interpolação com R1 ainda não é revisão independente.
+- **Espaçamento no limite.** Um espaçamento logo abaixo da largura do domínio ainda passa; fica visível pelo aviso de célula ampla e pela exigência de R1.
+- **Fecho de importações (AF-02).** Inclui `import type` e não inclui pacotes de `node_modules`.
+- **Posição da função (AF-01).** Depende do inspetor do V8: é procedência documental, não autenticação criptográfica.
+- **Situação de PQ, PB, LAC e ACH.** Os documentos não têm o campo. “Respondida” e “concluída” não são computáveis, e o Observatório não as infere da citação.
+- **Varredura do AL-03.** É só textual. Uma probabilidade exibida sem o padrão “pontuação × 100 com %” escapa dela.
+- **Escala C.** C3 por “documento equivalente” fora do registro não é computável.
+- **Âncoras (I-04).** O valor é limite superior: uma âncora num nó com entrada pode não ter sido pesquisada.
+- **ACH-J01 a ACH-J07.** Continuam sem lista no repositório.
+
+### 6.8 Critérios de aceitação
+
+| Pedido | Atendido |
+|---|---|
+| AF-06 e AF-05 primeiro, com teste que falha antes | Sim (§6.2) |
+| Reverificar a etapa J | Sim, menos os ACH-J, que precisam da lista (§6.3) |
+| Demais achados mecanicamente corrigíveis | AF-01, AF-02, AF-03, AF-04, AF-07 e AF-09 corrigidos; AF-08 e AF-10 não são mecânicos (§6.2) |
+| 21 indicadores, com dados extraídos do registro | Sim, todos computáveis e com o universo (§6.5) |
+| Painel com cartões, gráficos, linha do tempo, indicadores históricos e comparação com o app original | Sim (§6.5) |
+| Não repetir a auditoria, não reconstruir a arquitetura, não avançar para a R | Sim |
+| Adegas e simulador pausados | Sim; o PR #92 está intacto |
+
+### 6.9 O que pedir a um revisor
+
+- Abrir o `painel.html` e conferir três números contra o registro: o I-05, o I-14 e o I-10.
+- Conferir as três linhas do AL-03 na interface e decidir o encaminhamento.
+- Conferir uma página de disciplina com entrada (TX-07 ou TX-27) e uma sem entrada.
+- Fazer a revisão humana de uma entrada, para exercitar o caminho de R0 a R2.
 
 ---
 
-## 7. Histórico
+## 7. Etapa R
+
+| Etapa | Situação em 2026-12-17 |
+|---|---|
+| L · Taxonomia e Observatório | Executada e apresentada (seção 6); espera a aprovação do Júlio |
+| R · Bancada de validação | Não iniciada; não começa sem a aprovação da L |
+
+---
+
+## 8. Histórico
 
 | Versão | Data | Alteração |
 |---|---|---|
@@ -1423,3 +1690,4 @@ A etapa L **não foi iniciada** e espera a autorização do Júlio.
 | 2 | 2026-12-10 | Seção 3 nova: relatório da etapa K (piloto científico). A antiga seção 3, “Etapas K, L e R” (tabela de situação das três etapas, todas não iniciadas), virou a seção 4, só com L e R; o histórico passou a ser a seção 5. Cabeçalho e seção 0 atualizados |
 | 3 | 2026-12-10 | Seção 4 nova: relatório da etapa K+ (consolidação e robustez, achados K-AUD-01 a K-AUD-10). A antiga seção 4, “Etapas L e R”, virou a seção 5; na linha da etapa L, “espera a aprovação da etapa K pelo Júlio” passou a “espera a aprovação das etapas K e K+ pelo Júlio”. O histórico passou a ser a seção 6. Seção 3 sem mudança de texto, com nota que remete à 4.7 (o que foi superado). Cabeçalho e seção 0 atualizados |
 | 4 | 2026-12-13 | Seção 5 nova: complementação final da K+ (K-AUD-09, KP-01, KP-02, KP-03 e harmonização dos níveis de validação entre o BCCT-10 e o BCCT-12; decisões KF-1 a KF-12). A antiga seção 5, “Etapas L e R”, virou a seção 6; na tabela, “Situação em 2026-12-10” passou a “Situação em 2026-12-13”, e na linha da etapa L, “espera a aprovação das etapas K e K+ pelo Júlio” passou a “espera a aprovação das etapas K e K+, com a complementação final, pelo Júlio”. O histórico passou a ser a seção 7. Seção 4 sem mudança de texto, com nota que remete à 5.10 (o que foi superado). Cabeçalho, linha “Código alterado” e seção 0 atualizados; situação anterior: “Etapas J, K e K+ executadas e apresentadas ao Júlio; etapas L e R não iniciadas” |
+| 5 | 2026-12-17 | Seção 6 nova: etapa L (correções AF-01 a AF-10 da auditoria final da K+, reverificação da etapa J, taxonomia no registro, Observatório com os 21 indicadores e o painel). A antiga seção 6, “Etapas L e R”, virou a seção 7, “Etapa R”; texto anterior da tabela: “L · Taxonomia e Observatório: Não iniciada; espera a aprovação das etapas K e K+, com a complementação final, pelo Júlio” e “R · Bancada de validação: Não iniciada”. O histórico passou a ser a seção 8. Cabeçalho atualizado |

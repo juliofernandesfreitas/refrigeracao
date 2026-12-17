@@ -178,7 +178,7 @@ describe('K-AUD-03 · VC1, VC2 e VC3 pelos critérios do BCCT-10 §1.3', () => {
     expect(com(r, 'vc2-sem-evidencia-independente', 'PRP-0001')).toMatchObject([{ nivel: 'erro', camada: 'cientifica' }]);
   });
 
-  it('VC2 é aceito com caso de validação que passa e declara dados independentes do ajuste', () => {
+  it('controle positivo: VC2 é aceito com caso de validação que passa e declara dados independentes do ajuste', () => {
     const r = compilarCopia((raiz) => {
       trocar(raiz, ARQ.PRP1, 'validacao: VC1', 'validacao: VC2');
       trocar(raiz, ARQ.CV4, 'relacao_com_o_ajuste: participou-do-ajuste', 'relacao_com_o_ajuste: independente-do-ajuste');
@@ -401,7 +401,7 @@ describe('K-AUD-07 · registro estruturado de revisão', () => {
     expect(com(r, 'revisao-sem-registro', 'GRZ-0001')[0]?.mensagem).toMatch(new RegExp(`versões anteriores \\(v${V}\\); a versão atual v${V + 1}`));
   });
 
-  it('registro completo da versão atual, por pessoa identificada, é aceito', () => {
+  it('controle positivo: registro completo da versão atual, por pessoa identificada, é aceito', () => {
     const r = compilarCopia((raiz) => {
       trocar(raiz, ARQ.GRZ1, 'revisao: R0', 'revisao: R2');
       revisarSintetico(raiz, ARQ.GRZ1, { versao: V, extra: '    limitacoes: "nenhuma (sintético)"' });
@@ -467,7 +467,7 @@ describe('K-AUD-08 · tolerâncias estruturadas', () => {
     expect(caso(r, 'CV-0001', 'ponto-critico')?.situacao).not.toBe('passou');
   });
 
-  it('tolerância combinada (absoluta + relativa·|esperado|) é aceita e calculada', () => {
+  it('controle positivo: tolerância combinada (absoluta + relativa·|esperado|) é aceita e calculada', () => {
     const r = compilarCopia((raiz) => trocar(raiz, ARQ.CV1, /ponto-triplo: \{[^}]*\}/, 'ponto-triplo: {tipo: computacional, absoluta: 1, unidade: J/kg, relativa: 2.1e-5}'));
     expect(errosDe(r)).toEqual([]);
     const c = caso(r, 'CV-0001', 'ponto-triplo')!;
@@ -544,6 +544,7 @@ describe('K-AUD-09 · escopo da validação', () => {
     // (envoltória mínimo–máximo, aqui T de 273,16 K a 273,16 K) saiu.
     expect(s.escopoValidacao).toEqual({
       abrangencia: 'pontual',
+      abrangenciaDemonstrada: 'pontual',
       grandezas: ['GRZ-0001'],
       cvs: ['CV-0004'],
       pontos: [{ coordenadas: { T: 273.16 }, categorias: { fluido: 'agua-ordinaria', regiao_de_fase: 'saturacao-liquido-vapor' }, cv: 'CV-0004', caso: 'CV-0004/ponto-triplo' }],

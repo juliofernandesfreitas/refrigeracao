@@ -46,8 +46,8 @@ import { type Dimensao, dimensaoDeObjeto, formaSimbolica, iguais, lerUnidade, pa
 import { conferirExpressao } from './dimensoes';
 import { EXECUTORES, type Executor, type Porta } from './referencia/executores';
 import { ErroDeDominio, ErroDeEntrada } from './referencia/erros';
-import { CLASSE_DIMENSIONAL, ehDaGrandeza, problemasDaUnidade, unidadeAceita, type GrandezaSemantica } from './grandezas';
-import { declaracaoNaFonte, idsDoMarcador, localDaFuncao, RE_MARCADOR } from './procedencia';
+import { CLASSE_DIMENSIONAL, ehDaGrandeza, especieConhecida, normalizarEspecie, problemasDaUnidade, unidadeAceita, type GrandezaSemantica } from './grandezas';
+import { declaracaoNaFonte, declaradaNoPontoExecutado, fechoDeImportacoes, idsDoMarcador, localDaFuncao, RE_MARCADOR } from './procedencia';
 import {
   abrangenciaDe,
   noDominio,
@@ -63,6 +63,7 @@ import {
   type Intervalo,
   type Ponto,
   type Regiao,
+  type Interpolacao,
 } from './dominios';
 
 // ---------------------------------------------------------------------------------------------- tipos públicos
@@ -155,7 +156,10 @@ export interface ResultadoCaso {
  * calculada; os pontos são os testados; as regiões, só as de interpolação declarada. Não há faixa mínimo–máximo.
  */
 export interface EscopoValidacao {
+  /** A que vale: a demonstrada, ou a declarada pelos casos quando fica abaixo dela (AF-07). */
   abrangencia: Abrangencia;
+  /** A calculada a partir dos pontos e das regiões aprovados. */
+  abrangenciaDemonstrada: Abrangencia;
   grandezas: string[];
   cvs: string[];
   pontos: Ponto[];
@@ -193,6 +197,8 @@ export interface EvidenciaDeVerificacao {
   declaracao: string;
   /** Versão da implementação: SHA-256 do arquivo do módulo executado. */
   sha256: string;
+  /** Fecho de importações locais do módulo executado (ele incluído) e o hash conjunto, em ordem de caminho (AF-02). */
+  fecho: { arquivos: string[]; sha256: string };
   /** Marcador BCCT com esta entrada no bloco de comentário da declaração (arquivo:linha). */
   marcador: string;
   ambito: 'app' | 'referencia';
@@ -409,7 +415,20 @@ export function compilar(op: OpcoesCompilador): ResultadoCompilacao {
   }
   const registro = [...porId.values()];
   const fontes = new Map(registro.filter((e) => e.tipo === 'fonte').map((e) => [e.id, e]));
-  const existe = (id: string) => porId.has(id) || catalogo.has(id);
+  // Taxonomia no registro (etapa L): os nós de bcct/taxonomia/ têm precedência sobre os do BCCT-09 lidos pelo
+  // catálogo. Com a taxonomia no registro, um TX citado só existe se for disciplina ou nó dela (código nunca duplicado).
+  const nosTX = new Map<string, Entrada>();
+  const andarNos = (e: Entrada, nos: unknown) => {
+    for (const n of lista(nos).filter(ehObj)) {
+      const id = texto(n.id);
+      if (nosTX.has(id) || porId.has(id)) diag('erro', 'estrutural', 'id-duplicado', e, `o nó ${id} já está em ${(nosTX.get(id) ?? porId.get(id))!.arquivo}`);
+      else nosTX.set(id, e);
+      andarNos(e, n.nos);
+    }
+  };
+  for (const e of registro.filter((x) => x.tipo === 'tx')) andarNos(e, e.d.nos);
+  const comTaxonomia = registro.some((e) => e.tipo === 'tx');
+  const existe = (id: string) => porId.has(id) || nosTX.has(id) || (!(comTaxonomia && /^TX-\d/.test(id)) && catalogo.has(id));
 
   // 2 e 3. Referências e arestas.
   const arestas: Aresta[] = [];
@@ -515,7 +534,11 @@ export function compilar(op: OpcoesCompilador): ResultadoCompilacao {
     if (!ehObj(e.d.dimensao)) continue;
     const dim = dimensaoDeObjeto(e.d.dimensao as Record<string, number>);
     dimGrz.set(e.id, dim);
-    const especie = texto(e.d.especie);
+    const especieDeclarada = texto(e.d.especie);
+    const especie = especieDeclarada ? normalizarEspecie(especieDeclarada) : '';
+    if (especieDeclarada && !especieConhecida(especieDeclarada)) {
+      diag('aviso', 'matematica', 'especie-fora-do-vocabulario', e, `/especie: “${especieDeclarada}” não está no vocabulário de espécies (tools/bcct/grandezas.ts, VOCABULARIO_ESPECIES e SINONIMOS_ESPECIE); as regras de unidade reservada e proibida só reconhecem espécies do vocabulário (AF-03)`);
+    }
     const aceitas = new Map<string, string>();
     const si = unidadeOuDiag(texto(e.d.unidade_si), e, '/unidade_si');
     if (si) {
@@ -542,8 +565,23 @@ export function compilar(op: OpcoesCompilador): ResultadoCompilacao {
     semantica.set(e.id, { id: e.id, especie, aceitas, titulo: texto(e.d.titulo), dim, unidadeSi: texto(e.d.unidade_si) });
   }
   // Relações e_um entre grandezas (identidade por herança declarada, KP-02).
+  // Só liga grandezas de mesma dimensão (AF-05) e de mesma espécie, ou uma classe dimensional de mesma dimensão (AF-04):
+  // a relação recusada não entra na herança de identidade.
   const eUmGrz = new Map<string, string[]>();
-  for (const a of arestas) if (a.tipo === 'e_um' && a.origem === 'explicita' && semantica.has(a.de) && semantica.has(a.para)) eUmGrz.set(a.de, [...(eUmGrz.get(a.de) ?? []), a.para]);
+  for (const a of arestas) {
+    if (a.tipo !== 'e_um' || a.origem !== 'explicita' || !semantica.has(a.de) || !semantica.has(a.para)) continue;
+    const de = semantica.get(a.de)!;
+    const para = semantica.get(a.para)!;
+    if (!iguais(de.dim, para.dim)) {
+      diag('erro', 'matematica', 'e_um-dimensao-incompativel', porId.get(a.de), `${a.de} e_um ${a.para}: ${a.de} tem dimensão ${textoDimensao(de.dim)} e ${a.para} tem ${textoDimensao(para.dim)}; caso particular de uma grandeza tem a dimensão dela (AF-05)`);
+      continue;
+    }
+    if (para.especie !== CLASSE_DIMENSIONAL && (!de.especie || !para.especie || de.especie !== para.especie)) {
+      diag('erro', 'matematica', 'e_um-especie-incompativel', porId.get(a.de), `${a.de} e_um ${a.para}: espécies ${de.especie ? `“${de.especie}”` : 'não declarada'} e ${para.especie ? `“${para.especie}”` : 'não declarada'}; caso particular de uma grandeza é da mesma espécie (mesma dimensão não basta: BIPM-SI-2019, §2.3.4, p. 136) (AF-04)`);
+      continue;
+    }
+    eUmGrz.set(a.de, [...(eUmGrz.get(a.de) ?? []), a.para]);
+  }
   /** Problema de identidade de uma grandeza usada como porta, eixo ou escopo; null se ela tem identidade semântica. */
   const semIdentidade = (g: string): string | null => {
     const x = semantica.get(g);
@@ -680,7 +718,7 @@ export function compilar(op: OpcoesCompilador): ResultadoCompilacao {
     const salvo = procedencias.get(nome);
     if (salvo) return salvo;
     const ex = executores[nome];
-    const pe: ProcedenciaExecutor = { configuracao: [], integridade: [], funcao: null, modulo: null, declaracao: null, marcadores: [], sha256: '' };
+    const pe: ProcedenciaExecutor = { configuracao: [], integridade: [], funcao: null, modulo: null, declaracao: null, marcadores: [], sha256: '', fecho: { arquivos: [], sha256: '' } };
     procedencias.set(nome, pe);
     const cfg = (codigo: string, mensagem: string) => pe.configuracao.push({ codigo, mensagem });
     const integ = (codigo: string, mensagem: string) => pe.integridade.push({ codigo, mensagem });
@@ -750,9 +788,20 @@ export function compilar(op: OpcoesCompilador): ResultadoCompilacao {
       integ('executor-modulo-divergente', `o registro declara o módulo ${ex.modulo}, mas a função executada (“${ex.funcao.name}”) foi definida em ${rel}: a evidência ficaria atribuída a um código que não rodou`);
       return pe;
     }
+    // AF-02: a versão cobre também as dependências locais (fecho de importações dentro do repositório).
+    const fecho = fechoDeImportacoes(abs, (a) => relativoAoCodigo(a) !== null)
+      .map((a) => ({ rel: relativoAoCodigo(a)!, sha: sha256(a) }))
+      .sort((a, b) => a.rel.localeCompare(b.rel));
+    pe.fecho = { arquivos: fecho.map((f) => f.rel), sha256: createHash('sha256').update(fecho.map((f) => `${f.rel}\0${f.sha}\n`).join('')).digest('hex') };
     const dcl = declaracaoNaFonte(readFileSync(abs, 'utf8'), ex.funcao.name);
     if ('erro' in dcl) {
       integ('executor-sem-declaracao', `${rel}: ${dcl.erro}`);
+      return pe;
+    }
+    // AF-01: a função que rodou é a da declaração (posição no código executado), não outra com o mesmo nome.
+    const divergente = declaradaNoPontoExecutado(ex.funcao, ex.funcao.name);
+    if (divergente) {
+      integ('executor-declaracao-divergente', `${rel}: ${divergente}`);
       return pe;
     }
     pe.declaracao = dcl.linha;
@@ -822,6 +871,7 @@ export function compilar(op: OpcoesCompilador): ResultadoCompilacao {
           moduloDeclarado: executores[c.executor].modulo,
           declaracao: `${pe.modulo}:${pe.declaracao}`,
           sha256: pe.sha256,
+          fecho: pe.fecho,
           marcador: `${pe.modulo}:${mk.linha}`,
           ambito: ambitoDe(pe.modulo),
           oraculo,
@@ -953,6 +1003,24 @@ export function compilar(op: OpcoesCompilador): ResultadoCompilacao {
     if (varias.length) diag('erro', 'cientifica', 'dominio-categoria-ambigua', cv, `/dominio_investigado/categorias: o caso informa um valor por categoria (os pontos executados não dizem a qual pertencem): ${varias.map(([k, vs]) => `${k} = {${vs.join(', ')}}`).join('; ')}`);
     else investigados.set(cv.id, d);
   }
+  /** Domínios a que um caso responde: o investigado por ele e os declarados das entradas que ele verifica ou valida. */
+  const dominiosDoCaso = (cv: Entrada): { onde: string; d: Dominio }[] => {
+    const out: { onde: string; d: Dominio }[] = [];
+    const inv = investigados.get(cv.id);
+    if (inv) out.push({ onde: `domínio investigado de ${cv.id}`, d: inv });
+    for (const r of lista(cv.d.relacoes).filter(ehObj)) {
+      if (r.tipo !== 'valida' && r.tipo !== 'verifica') continue;
+      const d = declarados.get(texto(r.alvo));
+      if (d) out.push({ onde: `domínio declarado de ${texto(r.alvo)}`, d });
+    }
+    return out;
+  };
+  /** Largura (máx − mín) do conjunto de um eixo do domínio, em SI; null quando o domínio não tem o eixo. */
+  const larguraNoEixo = (d: Dominio, eixo: string): number | null => {
+    const e = d.eixos.find((x) => x.nome === eixo);
+    if (!e || !e.conjunto.length) return null;
+    return Math.max(...e.conjunto.map((i) => i.max)) - Math.min(...e.conjunto.map((i) => i.min));
+  };
   // Espaçamento máximo declarado para a cobertura por interpolação (KP-03), em SI, pela porta da entrada de mesmo nome.
   const espacamentos = new Map<string, Record<string, number>>();
   for (const cv of cvs.filter((x) => ehObj(x.d.cobertura) && ehObj((x.d.cobertura as Obj).espacamento_maximo))) {
@@ -977,7 +1045,18 @@ export function compilar(op: OpcoesCompilador): ResultadoCompilacao {
       const x = RE_LITERAL.test(b) ? Number(b) * u.fator : NaN; // diferença: só o fator, sem deslocamento
       if (nao) diag('erro', 'cientifica', 'cobertura-espacamento-invalido', cv, `${c}: ${nao}`);
       else if (!(x > 0) || !Number.isFinite(x)) diag('erro', 'cientifica', 'cobertura-espacamento-invalido', cv, `${c}: o espaçamento é número finito e positivo`);
-      else esp[eixo] = x;
+      else {
+        // AF-06: espaçamento que alcança a largura do domínio no eixo transforma dois pontos nos extremos na envoltória
+        // mínimo–máximo inteira; não é interpolação entre vizinhos. Vale a menor largura entre o domínio investigado do
+        // caso e os domínios declarados das entradas que ele verifica ou valida.
+        const larguras = dominiosDoCaso(cv)
+          .map(({ onde, d }) => ({ onde, l: larguraNoEixo(d, eixo) }))
+          .filter((w) => w.l !== null && Number.isFinite(w.l)) as { onde: string; l: number }[];
+        const estreito = larguras.sort((a, b) => a.l - b.l)[0];
+        if (estreito && x >= estreito.l) {
+          diag('erro', 'cientifica', 'cobertura-espacamento-sem-resolucao', cv, `${c}: espaçamento ${fmtSI(x)} ${porta.unidade === texto(v.unidade) ? '' : '(em SI) '}≥ largura ${fmtSI(estreito.l)} do ${estreito.onde} no eixo ${eixo}: dois pontos nos extremos reproduziriam a envoltória mínimo–máximo, que nunca conta como cobertura (AF-06)`);
+        } else esp[eixo] = x;
+      }
     }
     espacamentos.set(cv.id, esp);
   }
@@ -1020,8 +1099,30 @@ export function compilar(op: OpcoesCompilador): ResultadoCompilacao {
       eixos.map((e) => e.nome),
       espacamentos.get(cv.id) ?? {},
     );
-    ct.regioes = rc.regioes.map((iv) => ({ intervalos: iv, categorias: cats, cv: cv.id }));
+    const regioes = rc.regioes.map((iv) => ({ intervalos: iv, categorias: cats, cv: cv.id }));
     if (rc.naoCalculada) ct.naoCalculada = rc.naoCalculada;
+    // AF-06: a interpolação é juízo do autor (a justificativa do espaçamento); só sustenta regional ou abrangente depois
+    // de ao menos autorrevisão (R1, BCCT-06 §3.7). Em R0 as regiões ficam listadas e não contam.
+    const esp = espacamentos.get(cv.id) ?? {};
+    if (Object.keys(esp).length) {
+      const revisao = texto(cv.d.revisao) || 'R0';
+      const conta = nivelDe(ORDEM_R, revisao) >= 1;
+      ct.interpolacao = { cv: cv.id, revisao, conta, espacamento: esp };
+      if (conta) ct.regioes = regioes;
+      else ct.regioesNaoContadas = regioes;
+      // Célula ampla: par de valores testados vizinhos (o que forma cada célula, antes da fusão) mais distantes que
+      // metade da largura do domínio no eixo.
+      const dom = declarado ?? invest;
+      for (const [n, d] of Object.entries(esp)) {
+        const l = dom ? larguraNoEixo(dom, n) : null;
+        if (l === null || !Number.isFinite(l) || !(l > 0)) continue;
+        const vs = [...new Set(ct.pontos.map((p) => p.coordenadas[n]))].sort((a, b) => a - b);
+        for (let k = 0; k + 1 < vs.length; k++) {
+          const gap = vs[k + 1] - vs[k];
+          if (gap <= d && gap > l / 2) ct.celulasAmplas = [...(ct.celulasAmplas ?? []), `${n} de ${fmtSI(vs[k])} a ${fmtSI(vs[k + 1])} (largura do domínio ${fmtSI(l)})`];
+        }
+      }
+    }
     return ct;
   };
 
@@ -1111,6 +1212,14 @@ export function compilar(op: OpcoesCompilador): ResultadoCompilacao {
       avisados.add(`${par}|problema`);
       diag('erro', 'cientifica', ct.problema.codigo, cv, `cobertura de ${alvo.id}: ${ct.problema.mensagem}`);
     }
+    if (ct.regioesNaoContadas?.length && !avisados.has(`${cv.id}|nao-revisada`)) {
+      avisados.add(`${cv.id}|nao-revisada`);
+      diag('aviso', 'cientifica', 'cobertura-interpolacao-nao-revisada', cv, `cobertura de ${alvo.id}: ${ct.regioesNaoContadas.length} região(ões) de interpolação calculada(s) com o espaçamento declarado, mas o caso está em ${ct.interpolacao!.revisao}: a interpolação só conta como cobertura com revisão R1 ou acima (AF-06); valem só os pontos testados`);
+    }
+    if (ct.celulasAmplas?.length && !avisados.has(`${cv.id}|ampla`)) {
+      avisados.add(`${cv.id}|ampla`);
+      diag('aviso', 'cientifica', 'cobertura-celula-ampla', cv, `cobertura de ${alvo.id}: célula de interpolação mais larga que metade do domínio no eixo (${ct.celulasAmplas.join('; ')}): a interpolação declarada cobre boa parte do domínio entre dois pontos; confira a justificativa do espaçamento (AF-06)`);
+    }
     if (ct.fora.length && !avisados.has(`${par}|fora`)) {
       avisados.add(`${par}|fora`);
       const fora = ct.fora.map((p) => `${p.caso} (${Object.entries(p.coordenadas).map(([n, x]) => `${n} = ${fmtSI(x)}`).join(', ')})`);
@@ -1134,6 +1243,7 @@ export function compilar(op: OpcoesCompilador): ResultadoCompilacao {
       regioes,
       foraDoDeclarado: cts.flatMap((c) => c.fora),
       cvs: cts.filter((c) => c.pontos.length || c.fora.length).map((c) => c.cv).sort(),
+      interpolacao: cts.filter((c) => c.interpolacao).map((c) => c.interpolacao!).sort((a, b) => a.cv.localeCompare(b.cv)),
       ...(naoConferida ? { naoConferida } : {}),
     };
   };
@@ -1171,7 +1281,7 @@ export function compilar(op: OpcoesCompilador): ResultadoCompilacao {
               : 'pontos testados não formam região: só a interpolação declarada (cobertura.espacamento_maximo, com justificativa) entre pontos vizinhos testados conta, nunca a envoltória mínimo–máximo';
         diag('erro', 'cientifica', 'escopo-abrangencia-incoerente', cv, `escopo ${ab}, mas a cobertura demonstrada para ${alvo.id} é ${calc.abrangencia} (${onde}): ${porque}`);
       } else if (rankAbrangencia(ab) < rankAbrangencia(calc.abrangencia)) {
-        diag('aviso', 'cientifica', 'escopo-abrangencia-subdeclarada', cv, `escopo ${ab}, abaixo da cobertura demonstrada para ${alvo.id} (${calc.abrangencia}: ${onde}); vale o declarado`);
+        diag('aviso', 'cientifica', 'escopo-abrangencia-subdeclarada', cv, `escopo ${ab}, abaixo da cobertura demonstrada para ${alvo.id} (${calc.abrangencia}: ${onde}); vale o declarado: o estado compilado mostra ${ab} em escopoValidacao.abrangencia e guarda ${calc.abrangencia} em abrangenciaDemonstrada (AF-07)`);
       }
     }
   }
@@ -1197,8 +1307,14 @@ export function compilar(op: OpcoesCompilador): ResultadoCompilacao {
     const ok = validacoesAprovadas(e.id).filter((cv) => ehObj(cv.d.escopo));
     if (!ok.length) return undefined;
     const cob = coberturaDe(e, ok);
+    // AF-07: vale o declarado quando ele fica abaixo do demonstrado (o mais alto entre os casos aprovados); o
+    // demonstrado fica à parte, para o autor corrigir o escopo.
+    const declarada = ok.map((cv) => texto(escopoDoCV(cv).abrangencia)).filter((a) => rankAbrangencia(a) >= 0);
+    const teto = declarada.length ? declarada.reduce((m, a) => (rankAbrangencia(a) > rankAbrangencia(m) ? a : m)) : cob.abrangencia;
+    const vale = rankAbrangencia(teto) < rankAbrangencia(cob.abrangencia) ? (teto as Abrangencia) : cob.abrangencia;
     return {
-      abrangencia: cob.abrangencia,
+      abrangencia: vale,
+      abrangenciaDemonstrada: cob.abrangencia,
       grandezas: [...new Set(ok.flatMap((cv) => lista(escopoDoCV(cv).grandezas).map(texto)))].sort(),
       cvs: ok.map((cv) => cv.id).sort(),
       pontos: cob.pontos,
@@ -1352,7 +1468,8 @@ export function compilar(op: OpcoesCompilador): ResultadoCompilacao {
 
   const estados: EstadoCompilado[] = [];
   for (const e of registro) {
-    if (e.tipo === 'fonte') continue;
+    // Fontes e a taxonomia (o mapa, eixo D) não têm os eixos de estado do conhecimento.
+    if (e.tipo === 'fonte' || e.tipo === 'tx') continue;
     const st = ehObj(e.d.estado) ? e.d.estado : {};
     const noApp = marcadores.some((m) => m.ambito === 'app' && m.ids.includes(e.id));
     // X1 (K-AUD-05): caso de verificação que passa executando um módulo do app que tem o marcador desta entrada. Título
@@ -1623,6 +1740,8 @@ interface ProcedenciaExecutor {
   marcadores: { linha: number; ids: string[] }[];
   /** Versão da implementação: SHA-256 do arquivo em que a função foi definida. */
   sha256: string;
+  /** Fecho de importações locais do módulo (ele incluído) e o SHA-256 dos pares (arquivo, hash) em ordem (AF-02). */
+  fecho: { arquivos: string[]; sha256: string };
 }
 
 /** Ponto executado por um caso que espera valor (não as recusas): coordenadas em SI e grandeza da porta de cada entrada. */
@@ -1641,6 +1760,11 @@ interface Contribuicao {
   /** Pontos fora do domínio declarado: extrapolação, que nunca conta como cobertura. */
   fora: Ponto[];
   regioes: Regiao[];
+  /** Regiões calculadas que não contam (caso em R0, AF-06). */
+  regioesNaoContadas?: Regiao[];
+  /** Células de interpolação mais largas que metade do domínio no eixo (AF-06), em texto. */
+  celulasAmplas?: string[];
+  interpolacao?: Interpolacao;
   naoCalculada?: string;
   problema?: { codigo: string; mensagem: string };
 }
@@ -2117,7 +2241,7 @@ export function relatorioMarkdown(r: ResultadoCompilacao): string {
   l.push('', '## Estados', '', '| ID | Tipo | Natureza | E | VC | Escopo da VC | A | R | X | U |', '|---|---|---|---|---|---|---|---|---|---|');
   for (const s of [...r.estados].sort((a, b) => a.id.localeCompare(b.id, 'pt', { numeric: true }))) {
     const e = s.escopoValidacao;
-    const esc = e ? `${e.abrangencia}: ${e.grandezas.join(', ')}; ${textoCobertura(e, s.dominios?.validado.vc1.eixos ?? [])} (${e.cvs.join(', ')})` : '';
+    const esc = e ? `${e.abrangencia}${e.abrangenciaDemonstrada !== e.abrangencia ? ` (demonstrada ${e.abrangenciaDemonstrada})` : ''}: ${e.grandezas.join(', ')}; ${textoCobertura(e, s.dominios?.validado.vc1.eixos ?? [])} (${e.cvs.join(', ')})` : '';
     l.push(`| ${s.id} | ${s.tipo} | ${s.natureza ?? ''} | ${s.conteudo ?? ''} | ${s.validacao ?? ''} | ${esc} | ${s.autorizacao ?? ''} | ${s.revisao ?? ''} | ${s.execucao} | ${s.uso} |`);
   }
   l.push('', '## Domínios e cobertura demonstrada', '');
@@ -2126,7 +2250,7 @@ export function relatorioMarkdown(r: ResultadoCompilacao): string {
   if (!comDominios.length) l.push('Nenhuma entrada com domínio declarado ou investigado.', '');
   for (const s of comDominios) {
     const d = s.dominios!;
-    const cob = (c: Cobertura) => `${c.abrangencia}; ${textoCobertura(c, c.eixos)}${c.cvs.length ? ` (${c.cvs.join(', ')})` : ''}${c.foraDoDeclarado.length ? `; ${c.foraDoDeclarado.length} ponto(s) fora do declarado, que não contam` : ''}${c.naoConferida ? `; não conferida: ${c.naoConferida}` : ''}`;
+    const cob = (c: Cobertura) => `${c.abrangencia}; ${textoCobertura(c, c.eixos)}${c.cvs.length ? ` (${c.cvs.join(', ')})` : ''}${c.interpolacao.map((i) => `; ${i.cv}: espaçamento máximo ${Object.entries(i.espacamento).map(([n, x]) => `${n} = ${fmtSI(x)} ${c.eixos.find((e) => e.nome === n)?.unidade ?? ''}`.trim()).join(', ')} (${i.revisao}, ${i.conta ? 'conta' : 'não conta: exige R1'})`).join('')}${c.foraDoDeclarado.length ? `; ${c.foraDoDeclarado.length} ponto(s) fora do declarado, que não contam` : ''}${c.naoConferida ? `; não conferida: ${c.naoConferida}` : ''}`;
     l.push(`### ${s.id}`, '', '| Domínio | Conteúdo |', '|---|---|');
     l.push(`| Declarado | ${(d.declarado ? textoDominio(d.declarado) : 'não declarado').replace(/\|/g, '\\|')} |`);
     for (const i of d.investigado) l.push(`| Investigado (${i.cv}) | ${textoDominio(i.dominio).replace(/\|/g, '\\|')} |`);

@@ -15,8 +15,8 @@ App de campo para técnicos de refrigeração e ar-condicionado: diagnóstico, t
 | `tests/` | Testes (vitest) e fixtures |
 | `tools/` | Geradores de tabelas e medições |
 | `docs/teoria/` | Fichas de teoria, regras em uso, fontes, pendências |
-| `bcct/` | Registro científico da BCCT, legível por máquina: esquemas JSON em `bcct/esquemas/` (etapa J); entradas reais do piloto (etapa K), consolidadas na etapa K+ (escopo de validação, registro de revisão, tolerâncias com tipo, evidências estruturadas) e na complementação final da K+ (domínios de validade, procedência das implementações, identidade semântica das grandezas, cobertura demonstrada, classes de comparação). Validador, compilador e implementações de referência em `tools/bcct/`, testes em `tests/bcct/`. Guia em [`bcct/README.md`](bcct/README.md) |
-| `docs/bcct/` | Base de Conhecimento Científico e Técnico (BCCT): diretriz, auditoria, taxonomia, planos, arquitetura, relatório da segunda revisão (BCCT-13), relatório da Fase 1 (BCCT-14). Índice em [`docs/bcct/README.md`](docs/bcct/README.md) |
+| `bcct/` | Registro científico da BCCT, legível por máquina: esquemas JSON em `bcct/esquemas/` (etapa J); entradas reais do piloto (etapa K), consolidadas na etapa K+ (escopo de validação, registro de revisão, tolerâncias com tipo, evidências estruturadas) e na complementação final da K+ (domínios de validade, procedência das implementações, identidade semântica das grandezas, cobertura demonstrada, classes de comparação). Taxonomia gerada do BCCT-09 em `bcct/taxonomia/` (etapa L). Validador, compilador, implementações de referência e Observatório em `tools/bcct/`, testes em `tests/bcct/`. Guia em [`bcct/README.md`](bcct/README.md) |
+| `docs/bcct/` | Base de Conhecimento Científico e Técnico (BCCT): diretriz, auditoria, taxonomia, planos, arquitetura, relatório da segunda revisão (BCCT-13), relatório da Fase 1 (BCCT-14) e o Observatório gerado (`docs/bcct/observatorio/`, com o `painel.html`). Índice em [`docs/bcct/README.md`](docs/bcct/README.md) |
 
 ## Comandos
 
@@ -27,6 +27,7 @@ npm run dev         # servidor local
 npm run build       # tsc + build de produção
 npm run tabelas     # regenera a tabela de saturação (precisa do CoolProp)
 npm run bcct        # valida e compila o registro científico (bcct/) e roda os casos CV; também roda no npm test
+npm run bcct:gerar  # regenera a taxonomia (bcct/taxonomia/) e o Observatório (docs/bcct/observatorio/), medindo os testes
 ```
 
 ## Diretriz científica estratégica (permanente)
@@ -53,7 +54,7 @@ Nenhuma fórmula, faixa ou limite do código muda só porque entrou teoria nova.
 
 ## Etapa atual (desde 2026-12-09)
 
-Etapa de **revisão arquitetural e documentação científica**, agora com a **Fase 1 de execução autorizada** (terceira mensagem, [BCCT-00](docs/bcct/BCCT-00-DIRETRIZ-CIENTIFICA-ESTRATEGICA.md) §7; [BCCT-13](docs/bcct/BCCT-13-RELATORIO-DA-SEGUNDA-REVISAO.md) §6.8): etapas **J, K, L e R, nessa ordem, uma por vez**. Ao fim de cada uma, apresentar ao Júlio os arquivos criados, os testes executados, os resultados, as limitações e os critérios de aceitação atendidos, e **não começar a seguinte sem essa apresentação**. Situação: **J, K e K+ (consolidação da K depois de auditoria externa, com a complementação final) executadas e apresentadas ([BCCT-14](docs/bcct/BCCT-14-RELATORIO-DA-FASE-1.md), §2 a §5); L não iniciada, à espera da aprovação da K e da K+ pelo Júlio.**
+Etapa de **revisão arquitetural e documentação científica**, agora com a **Fase 1 de execução autorizada** (terceira mensagem, [BCCT-00](docs/bcct/BCCT-00-DIRETRIZ-CIENTIFICA-ESTRATEGICA.md) §7; [BCCT-13](docs/bcct/BCCT-13-RELATORIO-DA-SEGUNDA-REVISAO.md) §6.8): etapas **J, K, L e R, nessa ordem, uma por vez**. Ao fim de cada uma, apresentar ao Júlio os arquivos criados, os testes executados, os resultados, as limitações e os critérios de aceitação atendidos, e **não começar a seguinte sem essa apresentação**. Situação: **J, K e K+ (consolidação da K depois de auditoria externa, com a complementação final) executadas e apresentadas ([BCCT-14](docs/bcct/BCCT-14-RELATORIO-DA-FASE-1.md), §2 a §5); L (correções da auditoria final da K+, taxonomia no registro e Observatório em [`docs/bcct/observatorio/`](docs/bcct/observatorio/resumo.md)) executada e apresentada (§6); R não iniciada, à espera da aprovação da L pelo Júlio.** Os relatórios do Observatório e a taxonomia em `bcct/taxonomia/` são gerados: regenere com `npm run bcct:gerar`, nunca edite à mão.
 
 Até o Júlio liberar outras etapas:
 

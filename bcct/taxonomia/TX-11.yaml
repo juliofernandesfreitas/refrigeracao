@@ -1,0 +1,169 @@
+# Gerado por tools/bcct/taxonomia.ts a partir do BCCT-09. Não editar à mão: mude o documento e regenere (npm run bcct:gerar).
+id: TX-11
+titulo: Propriedades termofísicas e equações de estado
+versao: 1
+situacao: aprovada
+area: II
+nucleo: true
+prioridade: true
+grau: D4
+nos:
+  - id: TX-11.1
+    titulo: Medição de propriedades
+    situacao: aprovada
+    grau: D4
+    capitulos:
+      - Medidas P-v-T
+      - pressão de vapor
+      - densímetros de tubo vibrante
+      - calorimetria
+      - velocidade do som
+      - condutividade pelo fio quente
+      - viscosimetria
+  - id: TX-11.2
+    titulo: Equações de estado cúbicas
+    situacao: aprovada
+    grau: D4
+    capitulos:
+      - Van der Waals
+      - Redlich-Kwong
+      - Soave
+      - Peng-Robinson
+      - translação de volume
+      - regras de mistura
+      - parâmetros de interação binária
+  - id: TX-11.3
+    titulo: Equações de estado de referência
+    situacao: aprovada
+    grau: D4
+    capitulos:
+      - Formulações em energia livre de Helmholtz
+    ancoras:
+      - Span-Wagner (CO₂, 1996)
+      - IAPWS-95 (água)
+      - Tillner-Roth e Baehr (R-134a)
+      - equações de referência para R-32, R-125, R-1234yf, R-1234ze(E), amônia, propano e isobutano (autores e anos a confirmar por fluido)
+      - modelos de mistura de Lemmon-Jacobsen e de Kunz-Wagner (GERG)
+    no_app:
+      - TER-001
+    notas: "No app: TER-001 (CoolProp HEOS usa formulações desse tipo)."
+  - id: TX-11.4
+    titulo: Modelos de mistura e parâmetros de interação
+    situacao: aprovada
+    grau: D4
+    capitulos:
+      - Ajuste de parâmetros a dados experimentais
+      - estimativa de parâmetros quando não há dados
+      - efeito no glide e na pressão de bolha
+    ancoras:
+      - parâmetros publicados por Bell e colaboradores para misturas de refrigerantes (a confirmar a referência exata)
+    no_app:
+      - ACH-15
+      - PQ-14
+  - id: TX-11.5
+    titulo: Propriedades de transporte
+    situacao: aprovada
+    grau: D4
+    capitulos:
+      - Viscosidade e condutividade térmica (estados correspondentes estendidos, Chapman-Enskog, esfera rígida)
+      - tensão superficial (Macleod-Sugden, estados correspondentes)
+      - difusividade
+  - id: TX-11.6
+    titulo: Misturas refrigerante-óleo
+    situacao: aprovada
+    grau: D4
+    capitulos:
+      - Solubilidade
+      - densidade e viscosidade da mistura
+      - efeito na ebulição e na queda de pressão
+    liga_com:
+      - TX-20.3
+  - id: TX-11.7
+    titulo: Bases de dados e programas
+    situacao: aprovada
+    grau: D4
+    capitulos:
+      - NIST REFPROP
+      - CoolProp
+      - TREND
+      - NIST ThermoData Engine
+      - DIPPR
+      - NIST Chemistry WebBook
+      - tabelas do ASHRAE Fundamentals
+      - licenças e termos de uso de cada um ([BCCT-11](BCCT-11-PLANO-DE-EXPANSAO-ENCICLOPEDICA.md), §3.7)
+  - id: TX-11.8
+    titulo: Água, gelo e ar úmido
+    situacao: aprovada
+    grau: D4
+    capitulos:
+      - IAPWS-95 e IAPWS-IF97
+      - gelo Ih (IAPWS, Feistel e Wagner)
+      - propriedades do ar úmido real (projeto de pesquisa ASHRAE RP-1485, a confirmar)
+      - Hyland-Wexler
+    liga_com:
+      - TX-16.2
+    no_app:
+      - PSI-001
+      - VAC-005
+  - id: TX-11.9
+    titulo: Propriedades de sólidos
+    situacao: aprovada
+    grau: D4
+    capitulos:
+      - Condutividade, calor específico, densidade, difusividade térmica e emissividade de metais, isolantes, vidros e materiais de construção
+    liga_com:
+      - TX-19
+    no_app:
+      - CTE-002
+  - id: TX-11.10
+    titulo: Propriedades de alimentos
+    situacao: aprovada
+    grau: D4
+    capitulos:
+      - Modelos de composição (Choi-Okos)
+      - fração de gelo
+      - entalpia e condutividade de alimentos congelados
+    liga_com:
+      - TX-39.1
+      - TX-39.4
+    no_app:
+      - CTE-011
+  - id: TX-11.11
+    titulo: Fluidos secundários e materiais de mudança de fase
+    situacao: aprovada
+    grau: D4
+    capitulos:
+      - Glicóis, salmouras, CO₂ volátil, pasta de gelo, PCM
+      - propriedades em função da concentração e da temperatura
+  - id: TX-11.12
+    titulo: Representação computacional de propriedades
+    situacao: aprovada
+    grau: D4
+    capitulos:
+      - Tabelas e nós
+      - interpolação
+      - splines bicúbicas
+      - SBTL
+      - aproximações racionais
+      - erro máximo, memória e tempo de cálculo no celular
+      - pontos estimados e marcação
+    no_app:
+      - TER-002
+      - TER-003
+      - TER-006
+      - TER-007
+    notas: "No app: TER-002, TER-003, TER-006, TER-007; [BCCT-12](BCCT-12-ARQUITETURA-DE-CONSUMO-DO-CONHECIMENTO.md) §6."
+  - id: TX-11.13
+    titulo: Incerteza de propriedades
+    situacao: aprovada
+    grau: D4
+    capitulos:
+      - Incerteza declarada das equações de referência
+      - diferenças entre programas
+      - propagação até as grandezas de campo
+    notas: "No app: tolerâncias do [BCCT-08](BCCT-08-MATRIZ-DE-VALIDACAO.md) §1.1."
+historico:
+  - versao: 1
+    data: 2026-12-17
+    por: Claude Code (gerado por tools/bcct/taxonomia.ts)
+    nota: "Gerado do docs/bcct/BCCT-09-TAXONOMIA-CIENTIFICA-ENCICLOPEDICA.md (versão 2.1). Situação “aprovada”: decisão P-01 do Júlio, 2026-12-09 (BCCT-00 §7), que aprovou as 58 disciplinas e as 542 subdisciplinas. O documento é a fonte do mapa; este arquivo é gerado, não editado à mão."
