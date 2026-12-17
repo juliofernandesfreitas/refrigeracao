@@ -22,6 +22,10 @@ A base técnica é a especificação aprovada pelo Júlio, apoiada no material "
 - `src/ui/` tem as telas (Preact).
 - `tests/` confere as tabelas contra a tabela do material de referência (diferença menor que 0,35 K) e os cenários de falha.
 
+## Histórico de atualizações
+
+Em cada publicação do aplicativo no GitHub, registre a versão do APK, a data e o que mudou em português. Inclua a nota no mesmo pull request da alteração, em `src/ui/novidades.ts`, para que ela apareça em **Mais › Histórico de versões**. Use o mesmo resumo na descrição da publicação no GitHub e confira o número da montagem em APK Android.
+
 ## Comandos
 
 ```bash
