@@ -15,6 +15,17 @@ export interface Novidade {
 
 export const NOVIDADES: readonly Novidade[] = [
   {
+    id: '2026-12-17 07:50',
+    versao: '0.1.121',
+    titulo: 'As 17 controladoras Full Gauge conferidas pelos manuais, com o desenho de ligação do fabricante',
+    itens: [
+      'Fotos novas das 17 Full Gauge, escolhidas pelo Júlio. TC-900E 2HP, TC-900EL Power, MT-512E Faston, MT-512G, PCT-410E Plus, TIC-17RGTi e VX-1025E Plus ganharam foto.',
+      'Parâmetros conferidos com o manual de cada modelo. Quando o fabricante não informa o padrão, a ficha diz isso, em vez de mostrar um valor inventado. O RCK-862 Plus passou de 42 para 121 funções (a ficha avisa o que ainda falta).',
+      'A aba Diagrama elétrico dessas 17 mostra o desenho dos bornes tirado do próprio manual, com revisão e página. Toque no desenho para abrir em tela cheia e ampliar com dois dedos.',
+      'Bornes corrigidos no TC-900E 2HP, TC-900EL Power, MT-512E Faston, MT-512E Log, MT-512G, RT-607E Plus e MT-543E Plus.',
+    ],
+  },
+  {
     id: '2026-12-17 04:10',
     versao: '0.1.120',
     titulo: 'Controladoras: ao escolher, só a escolhida aparece',
