@@ -15,6 +15,17 @@ export interface Novidade {
 
 export const NOVIDADES: readonly Novidade[] = [
   {
+    id: '2026-12-17 01:20',
+    versao: '0.1.110',
+    titulo: 'Bluetooth mais firme e relógio sem dados velhos',
+    itens: [
+      'Com o manifold ou o vacuômetro conectados, o app agora segue vivo com a tela bloqueada, em outro app ou na câmera: aparece o aviso "Instrumentos conectados" e as leituras não congelam mais. Precisa deste APK instalado uma vez.',
+      'Se a conexão ficar "viva" mas parar de mandar leituras, o app percebe em poucos segundos, solta a conexão travada e reconecta sozinho. A reconexão automática agora insiste por até 10 minutos (antes desistia em cerca de 1) e conta o tempo de verdade.',
+      'Relógio: o celular só manda o que acabou de chegar do aparelho, um envio de cada vez (sem fila de leituras atrasadas), e o relógio ignora mensagem atrasada ou fora de ordem. Número velho nunca aparece como ao vivo.',
+      'Pela internet, o celular também tenta os relógios ligados quando a lista do app do relógio demora a voltar, e cada leitura nova dispara o envio na hora (o temporizador do app é adiado com a tela apagada).',
+    ],
+  },
+  {
     id: '2026-12-17 00:50',
     versao: '0.1.109',
     titulo: 'Ligar e desligar o diagnóstico: Instrumentação, manual ou automático',

@@ -1,4 +1,4 @@
-import { describe, expect, it } from 'vitest';
+import { describe, expect, it, vi } from 'vitest';
 import {
   MontadorTesto, PA_POR_MICRON, comandoFimTesto, comandosIniciaisTesto, emPedacos, lerMedidaTesto,
   LEITURA_TESTO_VAZIA, somarMedida, nomeDeVacuometro, type LeituraTesto,
@@ -187,6 +187,23 @@ describe('conexão ao vivo com o testo 552', () => {
     f.cair();
     for (let i = 0; i < 50 && v.situacao().reconectando; i++) await new Promise((r) => setTimeout(r, 0));
     expect(v.situacao().reconectando).toBe(false);
-    expect(v.situacao().erro).toMatch(/não voltou em 1 minuto/);
+    expect(v.situacao().erro).toMatch(/não voltou depois de várias tentativas/);
+  });
+
+  it('sem leitura nova por alguns segundos derruba a conexão e reconecta sozinho', async () => {
+    vi.useFakeTimers({ toFake: ['setInterval', 'clearInterval', 'Date'] });
+    try {
+      const f = testoFalso();
+      const soltos: string[] = [];
+      f.ble.disconnect = async (id) => { soltos.push(id); };
+      const v = new VacuometroAoVivo(f.ble, () => {}, { pausa: async () => {} });
+      await v.conectar();
+      expect(v.situacao().estado).toBe('lendo');
+      await vi.advanceTimersByTimeAsync(8000);
+      expect(soltos).toEqual(['60:E8:5B:C3:B4:E6']);
+      await vi.advanceTimersByTimeAsync(100);
+      expect(v.situacao().estado).toBe('lendo');
+      expect(v.situacao().reconectando).toBe(false);
+    } finally { vi.useRealTimers(); }
   });
 });
