@@ -4,8 +4,9 @@
  * não a interpolação simplificada do protótipo.
  */
 import { useState } from 'preact/hooks';
+import type { ComponentChildren } from 'preact';
 import { fluido, pressaoSaturacao, faixaTabela } from '../../core/saturacao';
-import { UNIDADES, pressaoAtmosferica, type UnidadePressao } from '../../core/unidades';
+import { UNIDADES, absolutaParaLeitura, atmosferaLocal, rotuloPressao, type TipoPressao, type UnidadePressao } from '../../core/unidades';
 import type { Config } from '../config';
 import { lerNumero } from '../campos';
 import { COR, Ic } from './base';
@@ -14,11 +15,18 @@ import { fmtN } from './AoVivo';
 /** Casas da pressão na régua em cada unidade. */
 export const CASAS_REGUA: Record<UnidadePressao, number> = { psig: 1, bar: 2, kPa: 0, kgfcm2: 2 };
 
-/** Pressão manométrica (na unidade) de saturação a t °C; null fora da tabela. */
-export function pressaoNaRegua(id: string, t: number, lado: 'bolha' | 'orvalho', unidade: UnidadePressao, altitude: number): number | null {
+/** Referência escolhida na tela P×T: tipo de pressão e atmosfera local (medida ou estimada pela altitude). */
+export interface RefPressao { tipo: TipoPressao; patmKPa: number; origem: 'medida' | 'estimada'; }
+
+/**
+ * Pressão de saturação a t °C na unidade e na referência pedidas (padrão: manométrica pela altitude);
+ * null fora da tabela. A base é sempre a pressão absoluta da tabela.
+ */
+export function pressaoNaRegua(id: string, t: number, lado: 'bolha' | 'orvalho', unidade: UnidadePressao, altitude: number, ref?: RefPressao): number | null {
   const abs = pressaoSaturacao(id, t, lado);
   if (abs === null) return null;
-  return (abs - pressaoAtmosferica(altitude)) / UNIDADES.find((u) => u.id === unidade)!.kPaPorUnidade;
+  const r = ref ?? { tipo: 'manometrica' as TipoPressao, patmKPa: atmosferaLocal(altitude).kPa };
+  return absolutaParaLeitura(abs, unidade, r.tipo, r.patmKPa);
 }
 
 /** Limites do controle de temperatura: a tabela do fluido, sem passar do ponto crítico. */
@@ -32,22 +40,23 @@ export function limitesRegua(id: string): [number, number] {
 let tGuardada = -10;
 let ladoGuardado: 'bolha' | 'orvalho' = 'orvalho';
 
-export function ReguaPT({ cfg, aoTabela }: { cfg: Config; aoTabela: () => void }) {
+export function ReguaPT({ cfg, pressao, topo, aoTabela }: { cfg: Config; pressao: RefPressao; topo?: ComponentChildren; aoTabela: () => void }) {
   const [t, setTState] = useState(tGuardada);
   const [lado, setLadoState] = useState(ladoGuardado);
   const f = fluido(cfg.fluido);
   const mistura = f.tipo === 'mistura';
   const ladoUsado = mistura ? lado : 'bolha';
-  const u = UNIDADES.find((x) => x.id === cfg.unidade)!;
+  const rot = rotuloPressao(cfg.unidade, pressao.tipo);
   const alt = lerNumero(cfg.altitude) ?? 0;
   const [tmin, tmax] = limitesRegua(f.id);
   const tc = Math.min(tmax, Math.max(tmin, t));
   const setT = (v: number) => { const n = Math.round(Math.min(tmax, Math.max(tmin, v)) * 2) / 2; tGuardada = n; setTState(n); };
   const setLado = (l: 'bolha' | 'orvalho') => { ladoGuardado = l; setLadoState(l); };
   const casas = CASAS_REGUA[cfg.unidade];
-  const p = pressaoNaRegua(f.id, tc, ladoUsado, cfg.unidade, alt);
+  const p = pressaoNaRegua(f.id, tc, ladoUsado, cfg.unidade, alt, pressao);
   return (
     <div class="nw-tela nw-regua-tela">
+      {topo}
       {mistura ? (
         <div class="nw-seg" role="group" aria-label="Ponto de saturação">
           <button type="button" aria-pressed={lado === 'bolha'} onClick={() => setLado('bolha')}>Bolha</button>
@@ -55,16 +64,16 @@ export function ReguaPT({ cfg, aoTabela }: { cfg: Config; aoTabela: () => void }
         </div>
       ) : <h3 class="nw-h3">Saturação · {f.rotulo} (fluido puro)</h3>}
       <div class="nw-grade2">
-        <div class="nw-cartao"><small class="nw-suave">Pressão</small><div class="nw-ptval" style={`color:${COR.baixa}`} aria-live="polite">{fmtN(p, casas)} <small>{u.rotulo}</small></div></div>
+        <div class="nw-cartao"><small class="nw-suave">Pressão</small><div class="nw-ptval" style={`color:${COR.baixa}`} aria-live="polite">{fmtN(p, casas)} <small>{rot}</small></div></div>
         <div class="nw-cartao"><small class="nw-suave">Temperatura</small><div class="nw-ptval">{fmtN(tc, 1)} <small>°C</small></div></div>
       </div>
       <div class="nw-regua nw-cartao" aria-label="Régua de pressão e temperatura">
-        <div class="nw-regua-cab"><small>{u.rotulo}</small><span /><small>°C</small></div>
+        <div class="nw-regua-cab"><small>{rot}</small><span /><small>°C</small></div>
         {[-10, -5, 0, 5, 10].map((d) => {
           const tt = tc + d;
-          const pp = tt < tmin || tt > tmax ? null : pressaoNaRegua(f.id, tt, ladoUsado, cfg.unidade, alt);
+          const pp = tt < tmin || tt > tmax ? null : pressaoNaRegua(f.id, tt, ladoUsado, cfg.unidade, alt, pressao);
           return (
-            <button type="button" class={d === 0 ? 'meio' : ''} onClick={() => setT(tt)} disabled={pp === null} aria-label={pp === null ? 'Fora da tabela' : `${fmtN(pp, casas)} ${u.rotulo} a ${fmtN(tt, 1)} °C`}>
+            <button type="button" class={d === 0 ? 'meio' : ''} onClick={() => setT(tt)} disabled={pp === null} aria-label={pp === null ? 'Fora da tabela' : `${fmtN(pp, casas)} ${rot} a ${fmtN(tt, 1)} °C`}>
               <span>{pp === null ? '—' : fmtN(pp, casas)}</span><i aria-hidden="true" /><span>{pp === null ? '—' : fmtN(tt, 1)}</span>
             </button>
           );
@@ -80,7 +89,7 @@ export function ReguaPT({ cfg, aoTabela }: { cfg: Config; aoTabela: () => void }
       </div>
       <button type="button" class="nw-item nw-item-solto" onClick={aoTabela}>
         <span class="nw-iconbox"><Ic n="Table2" /></span>
-        <span class="nw-item-texto"><b>Tabela de referência</b><small>Pressão manométrica · {fmtN(pressaoAtmosferica(alt), 3)} kPa atm. ({alt} m)</small></span>
+        <span class="nw-item-texto"><b>Tabela de referência</b><small>Pressão {pressao.tipo === 'absoluta' ? 'absoluta' : 'manométrica'} · {fmtN(pressao.patmKPa, 3)} kPa atm. ({pressao.origem === 'medida' ? 'medida' : `estimada, ${alt} m`})</small></span>
         <Ic n="ChevronRight" t={19} cor="#AEBDCC" />
       </button>
     </div>

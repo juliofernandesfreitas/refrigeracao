@@ -499,3 +499,7 @@
 :root[data-visual="new"] .chave { background: #303843; box-shadow: inset 0 0 0 1px #46596C; }
 :root[data-visual="new"] .chave[aria-checked="true"] { background: var(--nw-azul); box-shadow: inset 0 1px 0 #428EFF; }
 :root[data-visual="new"] .chave[aria-checked="true"] .chave-bola { background: #FFFFFF; }
+
+/* Seletor Manométrica | Absoluta da tela P×T */
+.seletor-pressao { display: flex; flex-direction: column; gap: 8px; }
+.seletor-pressao .nota { margin: 0; }

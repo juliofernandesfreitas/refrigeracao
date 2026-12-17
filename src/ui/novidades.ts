@@ -15,6 +15,16 @@ export interface Novidade {
 
 export const NOVIDADES: readonly Novidade[] = [
   {
+    id: '2026-12-17 02:00',
+    versao: '0.1.112',
+    titulo: 'Pressão manométrica ou absoluta na tela P×T',
+    itens: [
+      'Em Consulta › P×T há um seletor Manométrica | Absoluta. Ao trocar, os cartões de pressão, a régua, o conversor e a tabela mudam de unidade na hora (psig/psia, barg/bara, kPa(g)/kPa(a)) e a temperatura de saturação continua a mesma, inclusive bolha e orvalho dos fluidos zeotrópicos.',
+      'A pressão manométrica usa a atmosfera local: estimada pela altitude (como já era) ou, se você tiver barômetro, a pressão atmosférica medida que digitar ali. A medida substitui a estimada, nunca se somam.',
+      'A escolha fica salva no celular e vale para todos os fluidos.',
+    ],
+  },
+  {
     id: '2026-12-17 01:30',
     versao: '0.1.111',
     titulo: 'Busca na lista de controladoras e abas logo abaixo do modelo',
