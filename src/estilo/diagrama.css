@@ -1,0 +1,38 @@
+/* Diagrama elétrico interativo (Consulta › Controladores). O papel do desenho é sempre branco: é um desenho técnico. */
+.diag-selo { display: flex; gap: var(--e3); align-items: flex-start; padding: var(--e3) var(--e4); border-radius: var(--raio-cartao); border: 2px solid var(--cor-ok); }
+.diag-selo > div { display: flex; flex-direction: column; gap: 2px; }
+.diag-selo strong { color: var(--cor-ok); font-size: var(--fs-corpo); }
+.diag-selo span { font-size: var(--fs-rotulo); line-height: 1.4; }
+.diag-selo .icone { color: var(--cor-ok); flex: none; margin-top: 2px; }
+
+.diag-quadro { display: flex; flex-direction: column; gap: var(--e2); }
+.diag-ferramentas, .diag-atalhos { display: flex; flex-wrap: wrap; gap: var(--e2); }
+.diag-atalhos { overflow-x: auto; flex-wrap: nowrap; padding-bottom: 2px; }
+.diag-atalhos .chip { flex: none; }
+.diag-palco {
+  position: relative; overflow: hidden; touch-action: none; user-select: none; -webkit-user-select: none;
+  background: #fff; border: 1.5px solid var(--cor-borda-campo); border-radius: var(--raio-cartao); cursor: grab;
+}
+.diag-palco:active { cursor: grabbing; }
+.diag-folha { position: absolute; left: 0; top: 0; transform-origin: 0 0; will-change: transform; }
+.diag-folha svg { display: block; }
+.diag-folha .e { transition: opacity 0.12s linear; }
+.diag-folha .e.dim { opacity: 0.16; }
+.diag-folha .t { cursor: pointer; }
+.diag-vazio { padding: var(--e4); text-align: center; color: var(--cor-tinta-suave); border: 1.5px dashed var(--cor-borda-campo); border-radius: var(--raio-cartao); }
+.diag-info { min-height: 2.8em; margin: 0; font-size: var(--fs-rotulo); line-height: 1.4; color: var(--cor-tinta); }
+
+.diag-tela { position: fixed; inset: 0; z-index: 90; display: flex; flex-direction: column; gap: var(--e2); padding: var(--e3); background: var(--cor-fundo); }
+.diag-tela .diag-palco { flex: 1; min-height: 0; }
+.diag-tela-topo { display: flex; justify-content: space-between; align-items: center; gap: var(--e3); }
+
+.diag-mapa { list-style: none; margin: var(--e2) 0 0; padding: 0; display: flex; flex-direction: column; gap: var(--e2); }
+.diag-borne {
+  width: 100%; display: flex; gap: var(--e3); align-items: flex-start; text-align: left; min-height: var(--toque);
+  padding: var(--e2) var(--e3); border-radius: 12px; border: 1.5px solid var(--cor-divisoria); background: var(--cor-superficie); color: var(--cor-tinta);
+}
+.diag-borne.ativo { border-color: var(--cor-tinta); box-shadow: inset 0 0 0 1.5px var(--cor-tinta); }
+.diag-borne-txt { display: flex; flex-direction: column; gap: 2px; font-size: var(--fs-rotulo); line-height: 1.4; }
+.diag-pend { margin: 0; padding-left: 1.2em; display: flex; flex-direction: column; gap: var(--e2); font-size: var(--fs-rotulo); line-height: 1.45; }
+.diag-export { display: flex; gap: var(--e2); flex-wrap: wrap; }
+.diag-export .botao { min-width: 96px; }

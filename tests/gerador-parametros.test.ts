@@ -209,16 +209,16 @@ describe('mapeamento para os códigos do controlador', () => {
 
   it('TC-900E Power: códigos F e tempos em minutos', () => {
     const g = gerarParametros(exemplo, {}, tc900());
-    expect(linha(g, 'SP')).toMatchObject({ valor: -18, origem: 'informado' });
+    expect(linha(g, 'F26')).toMatchObject({ valor: -18, origem: 'informado' });
     expect(linha(g, 'F08')).toMatchObject({ valor: 360, origem: 'calculado' });
-    expect(linha(g, 'F10')?.opcao?.rotulo).toBe('Resistência elétrica');
-    expect(linha(g, 'F17')).toMatchObject({ valor: 3, origem: 'informado' });
-    expect(linha(g, 'F22')?.valor).toBe(1);
-    expect(linha(g, 'F16')?.valor).toBe(0);
+    expect(linha(g, 'F16')?.opcao?.rotulo).toBe('Elétrico (resistências)');
+    expect(linha(g, 'F10')).toMatchObject({ valor: 180, unidade: 's', origem: 'informado' }); // 3 min = 180 s (o manual conta em segundos)
+    expect(linha(g, 'F15')?.valor).toBe(0);
     expect(linha(g, 'F01')).toBeUndefined();
-    expect(textoValor(linha(g, 'SP')!)).toBe('−18 °C');
+    expect(textoValor(linha(g, 'F26')!)).toBe('−18 °C');
     expect(textoValor(linha(g, 'F08')!)).toBe('360 min');
-    expect(textoValor(linha(g, 'F10')!)).toBe('0 · Resistência elétrica');
+    expect(textoValor(linha(g, 'F10')!)).toBe('180 s');
+    expect(textoValor(linha(g, 'F16')!)).toBe('0 · Elétrico (resistências)');
     expect(g.manterPadrao.map((p) => p.codigo)).toEqual(expect.arrayContaining(['F01', 'F03', 'F21']));
     expect(g.foraDaFaixa).toEqual([]);
   });
@@ -244,25 +244,26 @@ describe('mapeamento para os códigos do controlador', () => {
     const g = gerarParametros(exemplo, {}, mt512());
     expect(g.avisos.some((a) => a.nivel === 'critico' && /não tem saída de degelo/.test(a.texto))).toBe(true);
     expect(g.avisos.some((a) => /sensor do evaporador/.test(a.texto))).toBe(true);
-    expect(linha(g, 'F07')?.valor).toBe(360);
+    expect(linha(g, 'F10')?.valor).toBe(360);
+    expect(linha(g, 'F09')).toMatchObject({ valor: 180, unidade: 's' });
     expect(g.foraDaFaixa).toEqual([]);
   });
 
   it('degelo natural num modelo sem essa opção usa resistência sem carga e explica', () => {
     const g = gerarParametros('resfriados 2 °C degelo natural', {}, tc900());
-    expect(linha(g, 'F10')?.opcao?.significado).toBe('eletrico');
-    expect(linha(g, 'F10')?.ajuste).toMatch(/sem carga/);
+    expect(linha(g, 'F16')?.opcao?.significado).toBe('eletrico');
+    expect(linha(g, 'F16')?.ajuste).toMatch(/sem carga/);
   });
 
   it('valor fora da faixa do controlador fica no limite da ficha, com aviso', () => {
     const c = clone(tc900());
-    c.parametros.find((p) => p.codigo === 'F17')!.max = 2; // controlador fictício que só aceita até 2 min
-    c.parametros.find((p) => p.codigo === 'SP')!.min = -10;
+    c.parametros.find((p) => p.codigo === 'F10')!.max = 2; // controlador fictício que só aceita até 2 s
+    c.parametros.find((p) => p.codigo === 'F26')!.min = -10;
     const g = gerarParametros(exemplo, {}, c);
-    expect(linha(g, 'F17')?.valor).toBe(2);
-    expect(linha(g, 'F17')?.ajuste).toMatch(/limite do controlador/);
-    expect(linha(g, 'SP')?.valor).toBe(-10);
-    expect(linha(g, 'F04')!.valor).toBeLessThanOrEqual(linha(g, 'SP')!.valor);
+    expect(linha(g, 'F10')?.valor).toBe(2);
+    expect(linha(g, 'F10')?.ajuste).toMatch(/limite do controlador/);
+    expect(linha(g, 'F26')?.valor).toBe(-10);
+    expect(linha(g, 'F04')!.valor).toBeLessThanOrEqual(linha(g, 'F26')!.valor);
     expect(g.foraDaFaixa).toEqual([]);
   });
 
@@ -303,11 +304,11 @@ describe('validação de faixas (nenhum valor fora do limite do controlador)', (
   it('conferirFaixas aponta valor fora da faixa, fora das opções, fora do passo e código inexistente', () => {
     const c = tc900();
     expect(conferirFaixas([{ codigo: 'F02', valor: 25 }], c).join()).toMatch(/fora da faixa/);
-    expect(conferirFaixas([{ codigo: 'F10', valor: 1 }, { codigo: 'F10', valor: 0.5 }], c).join()).toMatch(/não é uma das opções/);
+    expect(conferirFaixas([{ codigo: 'F16', valor: 1 }, { codigo: 'F16', valor: 0.5 }], c).join()).toMatch(/não é uma das opções/);
     expect(conferirFaixas([{ codigo: 'F08', valor: 12.5 }], c).join()).toMatch(/fora do passo/);
     expect(conferirFaixas([{ codigo: 'Z99', valor: 1 }], c).join()).toMatch(/não existe/);
-    expect(conferirFaixas([{ codigo: 'SP', valor: Number.NaN }], c).join()).toMatch(/inválido/);
-    expect(conferirFaixas([{ codigo: 'SP', valor: -18 }, { codigo: 'F02', valor: 2.5 }], c)).toEqual([]);
+    expect(conferirFaixas([{ codigo: 'F26', valor: Number.NaN }], c).join()).toMatch(/inválido/);
+    expect(conferirFaixas([{ codigo: 'F26', valor: -18 }, { codigo: 'F02', valor: 2.5 }], c)).toEqual([]);
   });
 
   it('pedidos extremos em todos os modelos: tudo sai dentro da faixa e entre as opções', () => {
@@ -348,11 +349,11 @@ describe('papéis no catálogo', () => {
   it('validarControlador recusa papel repetido, escolha sem significado e unidade errada', () => {
     const a = clone(tc900()); a.parametros.find((p) => p.codigo === 'F03')!.papel = 'setpoint';
     expect(validarControlador(a).join()).toMatch(/papel repetido setpoint/);
-    const b = clone(tc900()); delete b.parametros.find((p) => p.codigo === 'F10')!.opcoes![0].significado;
+    const b = clone(tc900()); delete b.parametros.find((p) => p.codigo === 'F16')!.opcoes![0].significado;
     expect(validarControlador(b).join()).toMatch(/sem significado/);
-    const c = clone(tc900()); c.parametros.find((p) => p.codigo === 'F10')!.opcoes![1].significado = 'vapor';
+    const c = clone(tc900()); c.parametros.find((p) => p.codigo === 'F16')!.opcoes![1].significado = 'vapor';
     expect(validarControlador(c).join()).toMatch(/não vale para degelo_tipo/);
-    const d = clone(tc900()); d.parametros.find((p) => p.codigo === 'F08')!.papel = 'degelo_fim_temp'; d.parametros.find((p) => p.codigo === 'F07')!.papel = undefined;
+    const d = clone(tc900()); d.parametros.find((p) => p.codigo === 'F08')!.papel = 'degelo_fim_temp'; d.parametros.find((p) => p.codigo === 'F13')!.papel = undefined;
     expect(validarControlador(d).join()).toMatch(/unidade min não combina/);
   });
 });

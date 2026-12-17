@@ -144,3 +144,10 @@
 .gp-salvo-titulo { font-size: var(--fs-rotulo); font-weight: var(--fw-forte); }
 .gp-ficha-tabela td { vertical-align: top; }
 .gp-ficha-tabela .feito { color: var(--cor-ok); font-weight: var(--fw-forte); }
+
+/* Aba Manual: procedimentos recolhíveis e especificações */
+.ctrl-proc { display: flex; flex-direction: column; gap: var(--e2); }
+.ctrl-proc details { border: 1.5px solid var(--cor-divisoria); border-radius: var(--raio-cartao); padding: var(--e2) var(--e3); }
+.ctrl-proc summary { cursor: pointer; font-weight: 600; min-height: var(--toque); display: flex; align-items: center; }
+.ctrl-proc ol { margin: var(--e2) 0 0; padding-left: 1.4em; display: flex; flex-direction: column; gap: 6px; line-height: 1.45; }
+.ctrl-espec dd { text-align: right; }

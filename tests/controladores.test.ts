@@ -39,7 +39,7 @@ describe('schema dos controladores', () => {
 
   it('todo modelo tem setpoint, diferencial e aviso de contatora', () => {
     for (const c of CONTROLADORES) {
-      expect(c.parametros.some((p) => p.codigo === 'SP' || /setpoint/i.test(p.nome)), c.id).toBe(true);
+      expect(c.parametros.some((p) => p.codigo === 'SP' || /set ?point/i.test(p.nome)), c.id).toBe(true);
       expect(buscarParametros(c, 'diferencial').length, c.id).toBeGreaterThan(0);
       expect(c.ligacao.avisos.some((a) => /contatora/i.test(a)), c.id).toBe(true);
     }
@@ -115,7 +115,10 @@ describe('navegação por marca e modelo', () => {
       for (const id of variantes) {
         const v = acharControlador(id)!;
         expect(v, id).toBeDefined();
-        expect(v.parametros, id).toEqual(b.parametros);
+        // A ficha-base foi refeita do manual oficial; a variante sem manual guarda a tabela antiga e avisa.
+        expect(v.conferencia.observacao, id).toMatch(/NÃO foi conferida/);
+        expect(v.parametros.length, id).toBeGreaterThan(0);
+        expect(b.conferencia.status, base).toBe('conferido');
         expect(v.conferencia.status, id).toBe('a_conferir');
         expect(v.conferencia.observacao, id).toMatch(/sem o manual próprio/);
       }
@@ -139,7 +142,7 @@ describe('busca de parâmetros', () => {
     expect(buscarParametros(tc, 'f2')[0].codigo).toBe('F02');
     expect(buscarParametros(tlz, 'rd')[0].codigo).toBe('r.d');
     expect(buscarParametros(tlz, 'R.D')[0].codigo).toBe('r.d');
-    expect(buscarParametros(tc, 'sp')[0].codigo).toBe('SP');
+    expect(buscarParametros(tc, 'f26')[0].codigo).toBe('F26');
   });
 
   it('F1 não traz F10 a F19', () => {
@@ -149,10 +152,10 @@ describe('busca de parâmetros', () => {
   it('palavra na descrição, sem acento, todas as palavras', () => {
     const degelo = buscarParametros(tc, 'degelo');
     expect(degelo.length).toBeGreaterThan(3);
-    expect(degelo.every((p) => /degelo/i.test(`${p.nome} ${p.descricao} ${p.categoria}`))).toBe(true);
+    expect(degelo.every((p) => /degelo/i.test(`${p.nome} ${p.descricao} ${p.categoria} ${(p.opcoes ?? []).map((o) => o.rotulo).join(' ')}`))).toBe(true);
     expect(buscarParametros(tc, 'calibracao').length).toBeGreaterThan(0);
     expect(buscarParametros(tc, 'retardo').map((p) => p.codigo)).toContain('F06');
-    expect(buscarParametros(tc, 'sensor evaporador').map((p) => p.codigo)).toContain('F21');
+    expect(buscarParametros(tc, 'sensor evaporador').map((p) => p.codigo)).toContain('F13');
     expect(buscarParametros(tc, 'xyzxyz')).toEqual([]);
   });
 
@@ -169,7 +172,7 @@ describe('busca de modelos na lista', () => {
   it('texto vazio devolve todos', () => expect(ids('  ')).toHaveLength(CONTROLADORES.length));
   it('acha por fabricante, sem maiúsculas', () => {
     expect(ids('FULL gauge')).toHaveLength(modelosDaMarca('Full Gauge').length);
-    expect(ids('coel')).toEqual(['coel_tlz11']);
+    expect(ids('coel')).toEqual(['coel_e34b_wifi', 'coel_tlz11']);
   });
   it('acha por modelo ou parte, ignorando hífen e espaço', () => {
     expect(ids('tc900e')).toContain('fullgauge_tc900e_power');
