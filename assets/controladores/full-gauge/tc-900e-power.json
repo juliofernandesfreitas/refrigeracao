@@ -13,10 +13,196 @@
   "acesso": "Setpoint: segure SET por 2 s ([SP] e depois [SP-E]). Funções: toque ▲ e ▼ juntas (ou \"Func\" no menu facilitado) até [F01], toque SET, digite 123 com ▲ e ▼ e confirme com SET; navegue com ▲ e ▼, SET mostra e grava o valor. Para sair, segure SET até [----]. Sem o código dá só para ver os valores. O código 231 em F01 troca °C/°F.",
   "conferencia": {
     "status": "conferido",
-    "fonte": "Manual do TC-900E Power (Full Gauge Controls), enviado em 2026-12-17: tabela de parâmetros 6.5, descrição das funções 6.5.1, sinalizações e esquemas de ligação 5.1.",
+    "fonte": "Manual do TC-900E Power (Full Gauge Controls), o mesmo do ZIP enviado em 2026-12-17: tabela de parâmetros 6.5 (p. 2–3), descrição das funções 6.5.1, sinalizações e esquemas de ligação 5.1 (Conexão 115 e 230 Vac, p. 1).",
     "versaoManual": "Ver.07 (TC900EPWR07-07T-15838-2609)",
     "observacao": "Parâmetros em °C (o manual traz também °F, não incluídos). Esta ficha substitui a anterior, de uma versão clássica com numeração diferente (F02 diferencial, SP no lugar de F26): agora segue o manual oficial. O 0 (NO)/(OFF) do manual é o valor mínimo da faixa. O manual não marca fase e neutro nos bornes de alimentação: veja a nota do diagrama."
   },
+  "especificacoes": [
+    {
+      "item": "Alimentação",
+      "valor": "TC-900E Power: 115 ou 230 Vac ±10 % (50/60 Hz). TC-900EL Power: 12 ou 24 Vac/dc +10 %."
+    },
+    {
+      "item": "Temperatura de controle",
+      "valor": "−50 a 105 °C (−58 a 221 °F)"
+    },
+    {
+      "item": "Temperatura de operação",
+      "valor": "0 a 50 °C (32 a 122 °F)"
+    },
+    {
+      "item": "Corrente máxima por saída",
+      "valor": "COMP: 12(8) A / 240 Vac, 1 HP. DEFR: 10 A / 240 Vac, 2400 W. FANS: 5(3) A / 240 Vac."
+    },
+    {
+      "item": "Umidade de operação",
+      "valor": "10 a 85 % UR, sem condensação"
+    },
+    {
+      "item": "Dimensões",
+      "valor": "76 × 34 × 77 mm (L × A × P)"
+    },
+    {
+      "item": "Recorte no painel",
+      "valor": "71 ± 0,5 × 29 ± 0,5 mm (no máximo 70,5 × 29 mm onde precisar de vedação contra líquidos)"
+    },
+    {
+      "item": "Grau de proteção",
+      "valor": "IP 65 (frontal)"
+    },
+    {
+      "item": "Ferramentas dos bornes",
+      "valor": "Chave de fenda 3/32\" (2,4 mm) nos bornes de sinal; chave Phillips nº 1 nos bornes de potência"
+    },
+    {
+      "item": "Carga de motores indutivos de até 2 HP",
+      "valor": "Usar o modelo TC-900E 2HP (este modelo comanda compressor de até 1 HP direto no relé)."
+    }
+  ],
+  "sinalizacoes": [
+    {
+      "codigo": "Err1",
+      "significado": "Sensor ambiente (S1) desconectado ou fora da faixa.",
+      "acao": "Conferir o cabo e a ligação nos bornes 1 e 2. O compressor segue F11."
+    },
+    {
+      "codigo": "Err2",
+      "significado": "Sensor do evaporador (S2) desconectado ou fora da faixa.",
+      "acao": "Conferir os bornes 3 e 4. O degelo termina só por tempo."
+    },
+    {
+      "codigo": "Err3",
+      "significado": "Sensor 3 desconectado ou fora da faixa.",
+      "acao": "Conferir os bornes 5 e 6."
+    },
+    {
+      "codigo": "ALrE",
+      "significado": "Alarme externo (entrada digital)."
+    },
+    {
+      "codigo": "eCO",
+      "significado": "Operando com setpoint econômico."
+    },
+    {
+      "codigo": "Opn",
+      "significado": "Indicação de porta aberta."
+    },
+    {
+      "codigo": "AOPn",
+      "significado": "Alarme de porta aberta (F50)."
+    },
+    {
+      "codigo": "Athi",
+      "significado": "Alarme de temperatura ambiente alta (sensor 1, F07)."
+    },
+    {
+      "codigo": "Atlo",
+      "significado": "Alarme de temperatura ambiente baixa (sensor 1, F47)."
+    },
+    {
+      "codigo": "AC1",
+      "significado": "Alarme de temperatura alta no condensador, nível 1 (F49)."
+    },
+    {
+      "codigo": "AC2",
+      "significado": "Alarme de temperatura alta no condensador, nível 2: as saídas são desligadas (F44)."
+    },
+    {
+      "codigo": "ALrC",
+      "significado": "O compressor atingiu o tempo máximo ligado sem atingir o setpoint (F46): saídas desligadas."
+    },
+    {
+      "codigo": "OFF",
+      "significado": "Rotinas de controle desligadas."
+    },
+    {
+      "codigo": "ponto piscando",
+      "significado": "A temperatura de fim de degelo (F13) não foi atingida e o degelo acabou pelo tempo máximo (F14)."
+    },
+    {
+      "codigo": "PPPP",
+      "significado": "Reconfigurar os valores das funções."
+    },
+    {
+      "codigo": "eCAL",
+      "significado": "Entre em contato com a Full Gauge Controls."
+    },
+    {
+      "codigo": "dEL / FAn / rEFr / PrE / dEFr / drAi",
+      "significado": "Estágios do processo (tecla ▼): atraso inicial, fan-delay, refrigeração, pré-degelo, degelo e drenagem."
+    }
+  ],
+  "procedimentos": [
+    {
+      "titulo": "Ajustar os setpoints",
+      "passos": [
+        "Segure SET por 2 s: aparece [SP] e o setpoint normal.",
+        "Ajuste com ▲ e ▼ e confirme com SET: aparece [SP-E] e o setpoint econômico.",
+        "Ajuste e confirme de novo: [----] indica o fim. Os dois também podem ser ajustados um a um no menu facilitado."
+      ]
+    },
+    {
+      "titulo": "Entrar nos parâmetros",
+      "passos": [
+        "Toque ▲ e ▼ juntas (ou escolha [Func] no menu facilitado) até [F01].",
+        "Toque SET e digite 123 com ▲ e ▼; confirme com SET.",
+        "Navegue com ▲ e ▼, toque SET para ver/alterar o valor e SET de novo para gravar.",
+        "Segure SET até [----] para sair. Só para ver os valores não precisa do código."
+      ]
+    },
+    {
+      "titulo": "Trocar a unidade °C ou °F",
+      "passos": [
+        "Entre em [F01] e digite 231.",
+        "Escolha [°C] ou [°F] com ▲ e ▼ e confirme com SET.",
+        "Sempre que a unidade muda, todas as funções voltam ao valor de fábrica e precisam ser reconfiguradas."
+      ]
+    },
+    {
+      "titulo": "Degelo manual",
+      "passos": [
+        "Menu facilitado: tecla de menu até [defr] e confirme com SET ([defr On] / [defr OFF]).",
+        "Atalho: segure ▲ por 4 s. Também por chave externa na entrada digital (F52/F53)."
+      ]
+    },
+    {
+      "titulo": "Fast Freezing (congelamento rápido)",
+      "passos": [
+        "Menu facilitado, opção [FASt], ou chave externa em F52/F53.",
+        "A saída de refrigeração fica sempre ligada; o degelo continua acontecendo. Termina por F33 (temperatura) ou F34 (tempo)."
+      ]
+    },
+    {
+      "titulo": "Determinar o fim do degelo por temperatura",
+      "passos": [
+        "Ajuste F08 = 999 min, F13 = 105 °C e F14 = 90 min.",
+        "Espere formar gelo, faça um degelo manual e acompanhe até derreter todo o gelo.",
+        "Veja a temperatura do evaporador (S2) com ▼ e use esse valor em F13.",
+        "Reajuste F14 pelo tipo de degelo (elétrico 45 min, gás quente 20 min, exemplos do manual) e F08 com o intervalo desejado."
+      ]
+    },
+    {
+      "titulo": "Bloquear e desbloquear as funções",
+      "passos": [
+        "Com F57 em 1 ou 2, vá ao menu facilitado até [LoC], aparece [no]; segure ▼ pelo tempo de F58 e aparece [On].",
+        "Para desbloquear, desligue o controlador e ligue de novo com ▼ pressionada até [LoC OFF] (cerca de 10 s)."
+      ]
+    },
+    {
+      "titulo": "Desligar as funções de controle",
+      "passos": [
+        "Com F56 diferente de 0: segure a tecla de menu por 5 s ou use [CtrL] no menu facilitado.",
+        "O visor alterna a temperatura com [OFF]."
+      ]
+    },
+    {
+      "titulo": "Ver mínima e máxima",
+      "passos": [
+        "Toque ▲ (ou [rEg] no menu): aparecem as mínimas e máximas de S1, S2 e S3.",
+        "Para apagar, segure ▲ por 2 s durante a exibição, ou use [CrEg] no menu; aparece [rSEt]."
+      ]
+    }
+  ],
   "parametros": [
     {
       "codigo": "F01",
@@ -966,192 +1152,6 @@
       "padrao": 15
     }
   ],
-  "especificacoes": [
-    {
-      "item": "Alimentação",
-      "valor": "TC-900E Power: 115 ou 230 Vac ±10 % (50/60 Hz). TC-900EL Power: 12 ou 24 Vac/dc +10 %."
-    },
-    {
-      "item": "Temperatura de controle",
-      "valor": "−50 a 105 °C (−58 a 221 °F)"
-    },
-    {
-      "item": "Temperatura de operação",
-      "valor": "0 a 50 °C (32 a 122 °F)"
-    },
-    {
-      "item": "Corrente máxima por saída",
-      "valor": "COMP: 12(8) A / 240 Vac, 1 HP. DEFR: 10 A / 240 Vac, 2400 W. FANS: 5(3) A / 240 Vac."
-    },
-    {
-      "item": "Umidade de operação",
-      "valor": "10 a 85 % UR, sem condensação"
-    },
-    {
-      "item": "Dimensões",
-      "valor": "76 × 34 × 77 mm (L × A × P)"
-    },
-    {
-      "item": "Recorte no painel",
-      "valor": "71 ± 0,5 × 29 ± 0,5 mm (no máximo 70,5 × 29 mm onde precisar de vedação contra líquidos)"
-    },
-    {
-      "item": "Grau de proteção",
-      "valor": "IP 65 (frontal)"
-    },
-    {
-      "item": "Ferramentas dos bornes",
-      "valor": "Chave de fenda 3/32\" (2,4 mm) nos bornes de sinal; chave Phillips nº 1 nos bornes de potência"
-    },
-    {
-      "item": "Carga de motores indutivos de até 2 HP",
-      "valor": "Usar o modelo TC-900E 2HP (este modelo comanda compressor de até 1 HP direto no relé)."
-    }
-  ],
-  "sinalizacoes": [
-    {
-      "codigo": "Err1",
-      "significado": "Sensor ambiente (S1) desconectado ou fora da faixa.",
-      "acao": "Conferir o cabo e a ligação nos bornes 1 e 2. O compressor segue F11."
-    },
-    {
-      "codigo": "Err2",
-      "significado": "Sensor do evaporador (S2) desconectado ou fora da faixa.",
-      "acao": "Conferir os bornes 3 e 4. O degelo termina só por tempo."
-    },
-    {
-      "codigo": "Err3",
-      "significado": "Sensor 3 desconectado ou fora da faixa.",
-      "acao": "Conferir os bornes 5 e 6."
-    },
-    {
-      "codigo": "ALrE",
-      "significado": "Alarme externo (entrada digital)."
-    },
-    {
-      "codigo": "eCO",
-      "significado": "Operando com setpoint econômico."
-    },
-    {
-      "codigo": "Opn",
-      "significado": "Indicação de porta aberta."
-    },
-    {
-      "codigo": "AOPn",
-      "significado": "Alarme de porta aberta (F50)."
-    },
-    {
-      "codigo": "Athi",
-      "significado": "Alarme de temperatura ambiente alta (sensor 1, F07)."
-    },
-    {
-      "codigo": "Atlo",
-      "significado": "Alarme de temperatura ambiente baixa (sensor 1, F47)."
-    },
-    {
-      "codigo": "AC1",
-      "significado": "Alarme de temperatura alta no condensador, nível 1 (F49)."
-    },
-    {
-      "codigo": "AC2",
-      "significado": "Alarme de temperatura alta no condensador, nível 2: as saídas são desligadas (F44)."
-    },
-    {
-      "codigo": "ALrC",
-      "significado": "O compressor atingiu o tempo máximo ligado sem atingir o setpoint (F46): saídas desligadas."
-    },
-    {
-      "codigo": "OFF",
-      "significado": "Rotinas de controle desligadas."
-    },
-    {
-      "codigo": "ponto piscando",
-      "significado": "A temperatura de fim de degelo (F13) não foi atingida e o degelo acabou pelo tempo máximo (F14)."
-    },
-    {
-      "codigo": "PPPP",
-      "significado": "Reconfigurar os valores das funções."
-    },
-    {
-      "codigo": "eCAL",
-      "significado": "Entre em contato com a Full Gauge Controls."
-    },
-    {
-      "codigo": "dEL / FAn / rEFr / PrE / dEFr / drAi",
-      "significado": "Estágios do processo (tecla ▼): atraso inicial, fan-delay, refrigeração, pré-degelo, degelo e drenagem."
-    }
-  ],
-  "procedimentos": [
-    {
-      "titulo": "Ajustar os setpoints",
-      "passos": [
-        "Segure SET por 2 s: aparece [SP] e o setpoint normal.",
-        "Ajuste com ▲ e ▼ e confirme com SET: aparece [SP-E] e o setpoint econômico.",
-        "Ajuste e confirme de novo: [----] indica o fim. Os dois também podem ser ajustados um a um no menu facilitado."
-      ]
-    },
-    {
-      "titulo": "Entrar nos parâmetros",
-      "passos": [
-        "Toque ▲ e ▼ juntas (ou escolha [Func] no menu facilitado) até [F01].",
-        "Toque SET e digite 123 com ▲ e ▼; confirme com SET.",
-        "Navegue com ▲ e ▼, toque SET para ver/alterar o valor e SET de novo para gravar.",
-        "Segure SET até [----] para sair. Só para ver os valores não precisa do código."
-      ]
-    },
-    {
-      "titulo": "Trocar a unidade °C ou °F",
-      "passos": [
-        "Entre em [F01] e digite 231.",
-        "Escolha [°C] ou [°F] com ▲ e ▼ e confirme com SET.",
-        "Sempre que a unidade muda, todas as funções voltam ao valor de fábrica e precisam ser reconfiguradas."
-      ]
-    },
-    {
-      "titulo": "Degelo manual",
-      "passos": [
-        "Menu facilitado: tecla de menu até [defr] e confirme com SET ([defr On] / [defr OFF]).",
-        "Atalho: segure ▲ por 4 s. Também por chave externa na entrada digital (F52/F53)."
-      ]
-    },
-    {
-      "titulo": "Fast Freezing (congelamento rápido)",
-      "passos": [
-        "Menu facilitado, opção [FASt], ou chave externa em F52/F53.",
-        "A saída de refrigeração fica sempre ligada; o degelo continua acontecendo. Termina por F33 (temperatura) ou F34 (tempo)."
-      ]
-    },
-    {
-      "titulo": "Determinar o fim do degelo por temperatura",
-      "passos": [
-        "Ajuste F08 = 999 min, F13 = 105 °C e F14 = 90 min.",
-        "Espere formar gelo, faça um degelo manual e acompanhe até derreter todo o gelo.",
-        "Veja a temperatura do evaporador (S2) com ▼ e use esse valor em F13.",
-        "Reajuste F14 pelo tipo de degelo (elétrico 45 min, gás quente 20 min, exemplos do manual) e F08 com o intervalo desejado."
-      ]
-    },
-    {
-      "titulo": "Bloquear e desbloquear as funções",
-      "passos": [
-        "Com F57 em 1 ou 2, vá ao menu facilitado até [LoC], aparece [no]; segure ▼ pelo tempo de F58 e aparece [On].",
-        "Para desbloquear, desligue o controlador e ligue de novo com ▼ pressionada até [LoC OFF] (cerca de 10 s)."
-      ]
-    },
-    {
-      "titulo": "Desligar as funções de controle",
-      "passos": [
-        "Com F56 diferente de 0: segure a tecla de menu por 5 s ou use [CtrL] no menu facilitado.",
-        "O visor alterna a temperatura com [OFF]."
-      ]
-    },
-    {
-      "titulo": "Ver mínima e máxima",
-      "passos": [
-        "Toque ▲ (ou [rEg] no menu): aparecem as mínimas e máximas de S1, S2 e S3.",
-        "Para apagar, segure ▲ por 2 s durante a exibição, ou use [CrEg] no menu; aparece [rSEt]."
-      ]
-    }
-  ],
   "ligacao": {
     "bornes": [
       {
@@ -1295,6 +1295,18 @@
       "Na versão de 115 Vac a alimentação entra nos bornes 9 e 10; na de 230 Vac, nos bornes 9 e 11. O manual não marca fase e neutro: a linha que alimenta 10/11 é a mesma dos comuns 12 e 16.",
       "Os bornes 1 a 8 são de baixa tensão: nunca ligar na rede. Passe os cabos dos sensores longe dos cabos de força.",
       "Desligue o disjuntor antes de mexer na ligação e use as ferramentas indicadas no manual para não danificar os bornes."
+    ],
+    "desenhos": [
+      {
+        "arquivo": "fullgauge_tc900e_power-1.webp",
+        "titulo": "Conexão 115 Vac",
+        "pagina": 1
+      },
+      {
+        "arquivo": "fullgauge_tc900e_power-2.webp",
+        "titulo": "Conexão 230 Vac",
+        "pagina": 1
+      }
     ]
   }
 }

@@ -15,11 +15,22 @@
   "acesso": "Aperte < e > juntas durante a indicação de pressão (ou use [Func] no menu facilitado). Entre em F01 com a tecla SET, digite o código 123 com < ou > e confirme. O código 231 libera a escolha das unidades (°C/°F e PSI/bar) e o 717 libera os parâmetros da válvula (c01 a c23). Setpoints: segure SET por 2 s. Para sair, segure SET até aparecer [----].",
   "conferencia": {
     "status": "conferido",
-    "fonte": "Manual oficial Full Gauge VX-1025E Plus (português), tabela de parâmetros, descrições e esquema de ligação.",
-    "versaoManual": "VX-1025E Plus Ver.03 UL (VX1025EPLV03(UL)-06T-19782)",
-    "observacao": "Faixas e padrões em °C e PSI. Os textos das descrições foram resumidos do manual; veja o manual para os exemplos completos. Os parâmetros c01 a c23 (válvula) exigem o código 717. A agenda de degelos e o ajuste de data e hora ficam nos menus do aparelho."
+    "fonte": "Manual do VX-1025E Plus do ZIP Full Gauge enviado pelo Júlio em 2026-12-17: tabela de parâmetros 9.5 (p. 3–4), descrição das funções (p. 4–7) e esquema de ligação 7 (p. 1).",
+    "versaoManual": "Ver.04 UL (VX1025EPLV04(UL)-05T-20041)",
+    "observacao": "Faixas e padrões em °C e PSI (o manual também traz °F e bar). Revisão de 2026-12-17 contra o Ver.04 (a ficha anterior seguia o Ver.03 UL): incluído F01 (código de acesso), F04 passou a ter 34 fluidos (novos 24 a 34: R23, R452B, R454A, R454B, R454C, R455A, R457A, R508B, R515B, R516A, R1270), F27 ganhou 3 e 4 (degelo com ventilação) e F75 ganhou 8 e 9 (exibição alternada). Os parâmetros c01 a c23 (válvula) exigem o código 717."
   },
   "parametros": [
+    {
+      "codigo": "F01",
+      "nome": "Código de acesso",
+      "descricao": "Código que libera a alteração: 123 libera as funções da tabela, 231 escolhe as unidades de temperatura e pressão e 717 libera as funções c01 a c23 da válvula de expansão eletrônica. Só para ver os valores não precisa de código.",
+      "categoria": "sistema",
+      "unidade": "código",
+      "min": 0,
+      "max": 999,
+      "padrao": 0,
+      "faixaManual": "0 a 999 (123, 231 ou 717)"
+    },
     {
       "codigo": "F02",
       "nome": "Tipo de Sistema",
@@ -69,7 +80,7 @@
       "categoria": "valvula",
       "unidade": "código",
       "min": 1.0,
-      "max": 23.0,
+      "max": 34,
       "padrao": 5.0,
       "opcoes": [
         {
@@ -186,6 +197,61 @@
           "valor": 23,
           "visor": "23",
           "rotulo": "R1234ZE (E)"
+        },
+        {
+          "valor": 24,
+          "visor": "24",
+          "rotulo": "R23"
+        },
+        {
+          "valor": 25,
+          "visor": "25",
+          "rotulo": "R452B"
+        },
+        {
+          "valor": 26,
+          "visor": "26",
+          "rotulo": "R454A"
+        },
+        {
+          "valor": 27,
+          "visor": "27",
+          "rotulo": "R454B"
+        },
+        {
+          "valor": 28,
+          "visor": "28",
+          "rotulo": "R454C"
+        },
+        {
+          "valor": 29,
+          "visor": "29",
+          "rotulo": "R455A"
+        },
+        {
+          "valor": 30,
+          "visor": "30",
+          "rotulo": "R457A"
+        },
+        {
+          "valor": 31,
+          "visor": "31",
+          "rotulo": "R508B"
+        },
+        {
+          "valor": 32,
+          "visor": "32",
+          "rotulo": "R515B"
+        },
+        {
+          "valor": 33,
+          "visor": "33",
+          "rotulo": "R516A"
+        },
+        {
+          "valor": 34,
+          "visor": "34",
+          "rotulo": "R1270"
         }
       ]
     },
@@ -298,7 +364,9 @@
       "unidade": "h.min",
       "min": 0.0,
       "max": 24.0,
-      "padrao": 24.0
+      "padrao": 24.0,
+      "faixaManual": "00:00 a 24:00 (24:00 = desligado)",
+      "padraoManual": "24:00 (desligado)"
     },
     {
       "codigo": "F16",
@@ -308,7 +376,9 @@
       "unidade": "h.min",
       "min": 0.0,
       "max": 24.0,
-      "padrao": 24.0
+      "padrao": 24.0,
+      "faixaManual": "00:00 a 24:00 (24:00 = desligado)",
+      "padraoManual": "24:00 (desligado)"
     },
     {
       "codigo": "F17",
@@ -318,7 +388,9 @@
       "unidade": "h.min",
       "min": 0.0,
       "max": 24.0,
-      "padrao": 24.0
+      "padrao": 24.0,
+      "faixaManual": "00:00 a 24:00 (24:00 = desligado)",
+      "padraoManual": "24:00 (desligado)"
     },
     {
       "codigo": "F18",
@@ -424,12 +496,12 @@
     },
     {
       "codigo": "F27",
-      "nome": "Tipo de degelo (0=resistência / 1=gás quente / 2=natural)",
-      "descricao": "Tipo de degelo (0=resistência / 1=gás quente / 2=natural).",
+      "nome": "Tipo de degelo",
+      "descricao": "Escolhe como o degelo é feito: 0 resistência, 1 gás quente, 2 natural, 3 resistência com ventilação, 4 gás quente com ventilação.",
       "categoria": "degelo",
       "unidade": "código",
       "min": 0.0,
-      "max": 2.0,
+      "max": 4,
       "padrao": 0.0,
       "opcoes": [
         {
@@ -446,6 +518,16 @@
           "valor": 2,
           "visor": "2",
           "rotulo": "Degelo natural, onde somente a saída do ventilador é acionada"
+        },
+        {
+          "valor": 3,
+          "visor": "3",
+          "rotulo": "Degelo elétrico com ventilação: aciona as saídas do ventilador e de degelo"
+        },
+        {
+          "valor": 4,
+          "visor": "4",
+          "rotulo": "Degelo por gás quente com ventilação: aciona as saídas do compressor, do ventilador e de degelo"
         }
       ]
     },
@@ -606,7 +688,9 @@
       "unidade": "h.min",
       "min": 0.0,
       "max": 23.59,
-      "padrao": 6.0
+      "padrao": 6.0,
+      "faixaManual": "00:00 a 23:59",
+      "padraoManual": "06:00"
     },
     {
       "codigo": "F39",
@@ -626,7 +710,9 @@
       "unidade": "h.min",
       "min": 0.0,
       "max": 23.59,
-      "padrao": 6.0
+      "padrao": 6.0,
+      "faixaManual": "00:00 a 23:59",
+      "padraoManual": "06:00"
     },
     {
       "codigo": "F41",
@@ -646,7 +732,9 @@
       "unidade": "h.min",
       "min": 0.0,
       "max": 23.59,
-      "padrao": 6.0
+      "padrao": 6.0,
+      "faixaManual": "00:00 a 23:59",
+      "padraoManual": "06:00"
     },
     {
       "codigo": "F43",
@@ -1082,11 +1170,11 @@
     {
       "codigo": "F75",
       "nome": "Indicação preferencial",
-      "descricao": "Define-se a preferência de exibição no display: Nota: Com o instrumento operando em modo driver, caso escolhida uma indicação não disponível, será exibida a mensagem [info] no display.",
+      "descricao": "O que o visor mostra de preferência. Em modo driver, se a indicação escolhida não existir, o visor mostra [info].",
       "categoria": "sistema",
       "unidade": "código",
       "min": 1.0,
-      "max": 7.0,
+      "max": 9,
       "padrao": 1.0,
       "opcoes": [
         {
@@ -1123,6 +1211,16 @@
           "valor": 7,
           "visor": "7",
           "rotulo": "Valor do setpoint atual (normal ou econômico)"
+        },
+        {
+          "valor": 8,
+          "visor": "8",
+          "rotulo": "Alterna temperatura do ambiente S1, pressão, superaquecimento e abertura da válvula"
+        },
+        {
+          "valor": 9,
+          "visor": "9",
+          "rotulo": "Alterna pressão, superaquecimento e abertura da válvula"
         }
       ]
     },
@@ -1748,6 +1846,13 @@
       "Sem solenoide: com o sistema de energia interno (c02 ligado) a válvula fecha na falta de energia; com c02 desligado é obrigatório usar uma válvula solenoide.",
       "O manual manda instalar supressores de transientes (filtro RC) em paralelo com as cargas ou a bobina da contatora, e protetores contra sobretensão na alimentação.",
       "Desligue o disjuntor antes de mexer na ligação."
+    ],
+    "desenhos": [
+      {
+        "arquivo": "fullgauge_vx1025e_plus-1.webp",
+        "titulo": "Esquema de ligação (bornes 1 a 25)",
+        "pagina": 1
+      }
     ]
   }
 }

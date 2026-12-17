@@ -4,28 +4,29 @@
   "marca": "Full Gauge",
   "modelo": "TIC-17RGTi",
   "resumo": "Termostato digital de uma tecla (SET) e uma saída, para frio ou calor, de −50 a 105 °C. Serve para balcões, freezers, estufas, fornos e aquecedores.",
-  "alimentacao": "TIC-17RGTi: 115 ou 230 Vac, 50/60 Hz. TIC-17RGTiL: 12 ou 24 Vac/dc.",
+  "alimentacao": "TIC-17RGTi: 115 ou 230 Vac, 50/60 Hz. TIC-17RGTiL: 12 ou 24 V (a tabela do manual marca 12 V~ e 24 V~; o texto fala em 12 Vdc e 24 Vdc).",
   "sensores": [
     "S1: ambiente (terminais 1 e 2, sem polaridade, cabo de 2 m)"
   ],
   "acesso": "Segure SET por 2 s para o setpoint. Para os parâmetros: segure SET por 10 s até aparecer o código, solte, espere 2 s e aperte SET até chegar em 023. Depois (em até 15 s entre um passo e outro) aperte SET para escolher OP, dF, dL, OF, Lo ou Hi; espere 2 s para ver o valor, aperte SET para mudar e espere 4 s para gravar.",
   "conferencia": {
     "status": "conferido",
-    "fonte": "Manual oficial Full Gauge TIC-17RGTi (inglês), tabela de parâmetros e diagrama de ligação.",
-    "versaoManual": "TIC-17RGTi Ver.09 (TIC17RIV09-09T-1848)",
-    "observacao": "O manual não dá o número do terminal 12 nem o setpoint de fábrica. Confira os bornes com a etiqueta do aparelho."
+    "fonte": "Manual do TIC-17RGTi do ZIP Full Gauge enviado pelo Júlio em 2026-12-17 (português): tabela de parâmetros 7.2.1 (p. 2), descrição 7.2.2, alimentação 5.3 e esquema de ligação (Imagens I, II e III, p. 1).",
+    "versaoManual": "Ver.09 (TIC17RIV09-09T-11848)",
+    "observacao": "As 6 funções (OP, dF, dL, OF, Lo, Hi) conferem com a tabela do manual. O manual não informa setpoint de fábrica (a ficha anterior mostrava o mínimo −50 °C no lugar). Os terminais 3 a 6 e 12 aparecem na régua, mas o manual não lhes dá função. Revisão de 2026-12-17: corrigida a posição do bloqueio (H) nos terminais 8 e 9."
   },
   "parametros": [
     {
       "codigo": "SP",
       "nome": "Setpoint (temperatura de controle)",
-      "descricao": "Temperatura em que a saída desliga (em refrigeração). Ajustada segurando SET por 2 s. O manual não traz setpoint de fábrica: o valor mostrado é só o mínimo permitido de fábrica (Lo).",
+      "descricao": "Temperatura em que a saída desliga. Segure SET por 2 s, solte, espere 2 s e toque SET para subir 0,1 °C por toque; ao passar de Hi volta para Lo. Espere 4 s para gravar. O manual não traz valor de fábrica.",
       "categoria": "temperatura",
       "unidade": "°C",
       "min": -50,
       "max": 105,
-      "padrao": -50,
-      "passo": 0.1
+      "passo": 0.1,
+      "padraoManual": "Não informado pelo fabricante",
+      "faixaManual": "Entre Lo e Hi (escala −50 a 105 °C)"
     },
     {
       "codigo": "OP",
@@ -122,31 +123,31 @@
         "numero": 7,
         "funcao": "alimentacao",
         "rotulo": "Alimentação: neutro (comum)",
-        "detalhe": "O neutro (ou o outro fio) vai sempre no 7"
+        "detalhe": "O neutro vai sempre no 7"
       },
       {
         "numero": 8,
         "funcao": "alimentacao",
-        "rotulo": "Alimentação 115 Vac",
-        "detalhe": "Para 115 Vac e 12 V use 7 e 8. A trava de fábrica fica no 8 e deve ir para o 9 nesse caso"
+        "rotulo": "Alimentação 115 Vac (TIC-17RGTiL: 12 V)",
+        "detalhe": "Fase no 8. De fábrica o bloqueio (H) vem no 8: para ligar em 115 Vac ou 12 V, passe o bloqueio para o 9"
       },
       {
         "numero": 9,
         "funcao": "alimentacao",
-        "rotulo": "Alimentação 230 Vac",
-        "detalhe": "Para 230 Vac e 24 V use 7 e 9. Mantenha a trava (jumper) no 9"
+        "rotulo": "Alimentação 230 Vac (TIC-17RGTiL: 24 V)",
+        "detalhe": "Fase no 9. Para 230 Vac ou 24 V, mantenha o bloqueio (H) no 8, como vem de fábrica"
       },
       {
         "numero": 10,
         "funcao": "comum",
         "rotulo": "Comum do relé",
-        "detalhe": "Recebe a fase da rede"
+        "detalhe": "Recebe a fase da rede (F)"
       },
       {
         "numero": 11,
         "funcao": "rele_compressor",
         "rotulo": "Saída do relé (NA)",
-        "detalhe": "A carga vai aqui. O LED Relay acende quando este contato fecha"
+        "detalhe": "A carga (ou a bobina da contatora, acima de 16(8) A) vai aqui. O LED Relay acende quando este contato fecha"
       }
     ],
     "reles": [
@@ -168,6 +169,23 @@
       "O manual manda ligar um filtro RC (supressor) em paralelo com a carga, ou com a bobina da contatora, para proteger o relé.",
       "Desligue o disjuntor antes de mexer na ligação e confira a tensão da etiqueta.",
       "Passe o cabo do sensor longe dos cabos de força, e não no mesmo eletroduto. Pode alongar até 200 m com cabo PP 2x24 AWG."
+    ],
+    "desenhos": [
+      {
+        "arquivo": "fullgauge_tic17rgti-1.webp",
+        "titulo": "Imagem III: régua de terminais 1 a 12",
+        "pagina": 1
+      },
+      {
+        "arquivo": "fullgauge_tic17rgti-2.webp",
+        "titulo": "Imagem I: carga até 16(8) A, sem contatora (127 V ou 220 V)",
+        "pagina": 1
+      },
+      {
+        "arquivo": "fullgauge_tic17rgti-3.webp",
+        "titulo": "Imagem II: carga acima de 16(8) A, com contatora",
+        "pagina": 1
+      }
     ]
   }
 }

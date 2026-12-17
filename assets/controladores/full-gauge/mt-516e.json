@@ -11,21 +11,34 @@
   "acesso": "Toque curto em ; (menu facilitado) ou aperte < e > juntas e vá até F01. Digite o código 123 para alterar as funções; o setpoint se ajusta pela tecla SET.",
   "conferencia": {
     "status": "conferido",
-    "fonte": "Manual oficial Full Gauge MT-516e (pt-BR), tabela de parâmetros e esquema de ligação.",
-    "versaoManual": "MT-516e Ver.13",
-    "observacao": "Os números dos bornes foram lidos no desenho do manual: confira com a etiqueta do aparelho antes de ligar."
+    "fonte": "Manual do MT-516E do ZIP Full Gauge enviado pelo Júlio em 2026-12-17: tabela de parâmetros (p. 3), descrição das funções (p. 3–4), ajuste dos setpoints 8.3.1 e esquema de ligação (Imagens I a IV, p. 1).",
+    "versaoManual": "Ver.13 (MT516EV13-01T-18803)",
+    "observacao": "Tabela conferida linha a linha com o manual. O manual não informa setpoint de fábrica para SP1 e SP2: a ficha anterior mostrava o mínimo permitido no lugar, o que foi corrigido. Os códigos do visor são [SP1] e [SP2]. Bornes conferidos no desenho do manual (vista traseira: sinal 1–4 embaixo e 5–8 em cima à esquerda, potência 9–17 à direita); confira também a etiqueta do aparelho."
   },
   "parametros": [
     {
-      "codigo": "SP",
+      "codigo": "SP1",
       "nome": "Setpoint do 1º estágio",
-      "descricao": "Temperatura de controle da saída 1, ajustada pela tecla SET. O manual não traz setpoint de fábrica: o valor mostrado é o mínimo permitido de fábrica (F04). Fica entre F04 e F05.",
+      "descricao": "Temperatura de controle da saída OUT1. Ajuste: segure SET por 2 s até [SP1], mude com ▲ e ▼ e confirme com SET. Fica entre F04 e F05.",
       "categoria": "temperatura",
       "unidade": "°C",
       "min": -50,
       "max": 200,
-      "padrao": 2,
-      "passo": 0.1
+      "passo": 0.1,
+      "faixaManual": "Entre F04 e F05 (−50 a 200 °C)",
+      "padraoManual": "Não informado pelo fabricante"
+    },
+    {
+      "codigo": "SP2",
+      "nome": "Setpoint do 2º estágio",
+      "descricao": "Temperatura de controle da saída OUT2 quando ela está em refrigeração ou aquecimento (F08 = 0 ou 1). Aparece logo depois do SP1 no mesmo ajuste. Fica entre F15 e F16.",
+      "categoria": "temperatura",
+      "unidade": "°C",
+      "min": -50,
+      "max": 200,
+      "passo": 0.1,
+      "faixaManual": "Entre F15 e F16 (−50 a 200 °C)",
+      "padraoManual": "Não informado pelo fabricante"
     },
     {
       "codigo": "F01",
@@ -457,6 +470,18 @@
   "ligacao": {
     "bornes": [
       {
+        "numero": 1,
+        "funcao": "sensor_s1",
+        "rotulo": "Sensor S1",
+        "detalhe": "Sem polaridade"
+      },
+      {
+        "numero": 2,
+        "funcao": "sensor_s1",
+        "rotulo": "Sensor S1",
+        "detalhe": "Sem polaridade"
+      },
+      {
         "numero": 9,
         "funcao": "alimentacao",
         "rotulo": "Alimentação (um dos fios)",
@@ -473,18 +498,6 @@
         "funcao": "alimentacao",
         "rotulo": "Alimentação (230 Vac ou 24 Vac/dc)",
         "detalhe": "Para 230 Vac e 24 Vac/dc, use 9 e 11"
-      },
-      {
-        "numero": 1,
-        "funcao": "sensor_s1",
-        "rotulo": "Sensor S1",
-        "detalhe": "Sem polaridade"
-      },
-      {
-        "numero": 2,
-        "funcao": "sensor_s1",
-        "rotulo": "Sensor S1",
-        "detalhe": "Sem polaridade"
       },
       {
         "numero": 12,
@@ -542,6 +555,28 @@
       "Desligue o disjuntor antes de mexer na ligação e confira a tensão da etiqueta.",
       "Use filtro supressor (RC) em cargas indutivas para dar mais vida ao relé.",
       "Passe o cabo do sensor longe dos cabos de força, e não no mesmo eletroduto."
+    ],
+    "desenhos": [
+      {
+        "arquivo": "fullgauge_mt516e-1.webp",
+        "titulo": "Imagem I: MT-516E, 115 Vac",
+        "pagina": 1
+      },
+      {
+        "arquivo": "fullgauge_mt516e-2.webp",
+        "titulo": "Imagem II: MT-516E, 230 Vac",
+        "pagina": 1
+      },
+      {
+        "arquivo": "fullgauge_mt516e-3.webp",
+        "titulo": "Imagem III: MT-516EL, 12 Vac/dc",
+        "pagina": 1
+      },
+      {
+        "arquivo": "fullgauge_mt516e-4.webp",
+        "titulo": "Imagem IV: MT-516EL, 24 Vac/dc",
+        "pagina": 1
+      }
     ]
   }
 }

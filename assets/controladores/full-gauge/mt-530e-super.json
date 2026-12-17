@@ -11,43 +11,54 @@
   "acesso": "Aperte os botões superior e inferior juntos por 2 s até aparecer [Func] (ou pelo menu facilitado). Aparece F01: aperte SET, use as setas para digitar o código 123 e confirme com SET. Depois escolha a função com as setas e aperte SET para ver e mudar o valor. Para sair, segure SET até aparecer [----]. Setpoints: segure o botão superior ou inferior por 2 s (SP1, SP2 e, se houver, SP3).",
   "conferencia": {
     "status": "conferido",
-    "fonte": "Manual oficial Full Gauge MT-530E Super (inglês), tabela de parâmetros e esquema de ligação.",
+    "fonte": "Manual do MT-530E Super do ZIP Full Gauge enviado pelo Júlio em 2026-12-17: tabela de parâmetros (p. 3), descrição das funções e esquema de ligação (p. 1–2).",
     "versaoManual": "MT-530E Super Ver.06 (MT530ES06-05T-19461)",
-    "observacao": "Faixas e padrões em °C. O manual dá os valores em °F à parte; a função F01 (unidade °C/°F, código 231) não está na lista. Os setpoints não têm padrão de fábrica no manual."
+    "observacao": "Faixas e padrões em °C (o manual também traz °F). Revisão de 2026-12-17: incluído F01 (código de acesso), que faltava; SP1, SP2 e SP3 não têm valor de fábrica no manual (antes a ficha mostrava o mínimo permitido); F16 e F17 com a faixa em °C ou %UR conforme F15."
   },
   "parametros": [
     {
       "codigo": "SP1",
       "nome": "Setpoint do termostato (saída THERM)",
-      "descricao": "Temperatura de controle da saída THERM. Aperte e segure o botão superior ou inferior por 2 s. O manual não traz setpoint de fábrica: o valor mostrado é só o mínimo permitido (F04).",
+      "descricao": "Temperatura de controle da saída THERM. Aperte e segure o botão superior ou inferior por 2 s. Fica entre F04 e F05.",
       "categoria": "temperatura",
       "unidade": "°C",
       "min": -10,
       "max": 70,
-      "padrao": -10,
-      "passo": 0.1
+      "passo": 0.1,
+      "padraoManual": "Não informado pelo fabricante"
     },
     {
       "codigo": "SP2",
       "nome": "Setpoint do umidostato (saída HUMID)",
-      "descricao": "Umidade de controle da saída HUMID. O manual não traz setpoint de fábrica: o valor mostrado é o mínimo permitido (F09).",
+      "descricao": "Umidade de controle da saída HUMID. Fica entre F09 e F10.",
       "categoria": "umidade",
       "unidade": "%UR",
       "min": 0,
       "max": 100,
-      "padrao": 0,
-      "passo": 0.1
+      "passo": 0.1,
+      "padraoManual": "Não informado pelo fabricante"
     },
     {
       "codigo": "SP3",
       "nome": "Setpoint da saída AUX",
-      "descricao": "Só aparece quando o modo da saída AUX (F15) pede setpoint. Em °C nos modos de temperatura e em %UR nos modos de umidade. O manual não traz setpoint de fábrica.",
+      "descricao": "Só aparece quando o modo da saída AUX (F15) pede setpoint. Em °C nos modos de temperatura e em %UR nos modos de umidade. Fica entre F16 e F17.",
       "categoria": "temperatura",
       "unidade": "°C",
       "min": -10,
       "max": 100,
-      "padrao": -10,
-      "passo": 0.1
+      "passo": 0.1,
+      "padraoManual": "Não informado pelo fabricante"
+    },
+    {
+      "codigo": "F01",
+      "nome": "Código de acesso",
+      "descricao": "Código que libera a alteração das funções: 123. O código 231 troca a unidade (°C/°F).",
+      "categoria": "sistema",
+      "unidade": "código",
+      "min": -99,
+      "max": 999,
+      "faixaManual": "−99 a 999 (123 libera as funções)",
+      "padraoManual": "Não informado pelo fabricante"
     },
     {
       "codigo": "F02",
@@ -300,7 +311,9 @@
       "min": -10,
       "max": 70,
       "padrao": -10,
-      "passo": 0.1
+      "passo": 0.1,
+      "faixaManual": "−10,0 a 70,0 °C ou 0 a 100 %UR (conforme F15)",
+      "padraoManual": "−10,0 °C ou 0 %UR"
     },
     {
       "codigo": "F17",
@@ -309,9 +322,11 @@
       "categoria": "temperatura",
       "unidade": "°C",
       "min": -10,
-      "max": 100,
+      "max": 70,
       "padrao": 70,
-      "passo": 0.1
+      "passo": 0.1,
+      "faixaManual": "−10,0 a 70,0 °C ou 0 a 100 %UR (conforme F15)",
+      "padraoManual": "70,0 °C ou 100 %UR"
     },
     {
       "codigo": "F18",
@@ -895,6 +910,28 @@
       "O manual manda instalar um filtro RC (supressor) em paralelo com as cargas ou com a bobina da contatora, para proteger os relés.",
       "Desligue o disjuntor antes de mexer na ligação e confira a tensão da etiqueta.",
       "Cabo do sensor pode ser prolongado até 200 m com cabo 5x22 AWG, longe dos cabos de força."
+    ],
+    "desenhos": [
+      {
+        "arquivo": "fullgauge_mt530e_super-1.webp",
+        "titulo": "Conexão 115 Vac",
+        "pagina": 1
+      },
+      {
+        "arquivo": "fullgauge_mt530e_super-2.webp",
+        "titulo": "Conexão 230 Vac",
+        "pagina": 1
+      },
+      {
+        "arquivo": "fullgauge_mt530e_super-3.webp",
+        "titulo": "Conexão 24 Vac/dc (MT-530EL Super)",
+        "pagina": 1
+      },
+      {
+        "arquivo": "fullgauge_mt530e_super-4.webp",
+        "titulo": "Conexão 12 Vac/dc (MT-530EL Super)",
+        "pagina": 1
+      }
     ]
   }
 }

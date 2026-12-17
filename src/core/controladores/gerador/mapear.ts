@@ -63,10 +63,11 @@ export function ajustarNaFaixa(p: Parametro, v: number): number {
 
 /** Minutos para a unidade do parâmetro. */
 function deMinutos(min: number, u: UnidadeParametro): number {
-  return u === 'h' ? min / 60 : u === 's' ? min * 60 : min;
+  // Tempos em dezenas (MT-512G: r1 em ×10 min, t2 em ×10 s) também viram o número que vai no painel.
+  return u === 'h' ? min / 60 : u === 's' ? min * 60 : u === '×10 min' ? min / 10 : u === '×10 s' ? min * 6 : min;
 }
 
-const ABREV: Record<UnidadeParametro, string> = { '°C': '°C', min: 'min', s: 's', h: 'h', 'h.min': 'h.min', PSI: 'psi', '%': '%', 'passos/s': 'passos/s', '×10 h': '×10 h', 'Hz×10': 'Hz×10', '%UR': '%UR', V: 'V', '×10 V': '×10 V', código: '' };
+const ABREV: Record<UnidadeParametro, string> = { '°C': '°C', min: 'min', s: 's', h: 'h', 'h.min': 'h.min', PSI: 'psi', '%': '%', 'passos/s': 'passos/s', '×10 h': '×10 h', 'Hz×10': 'Hz×10', '%UR': '%UR', V: 'V', '×10 V': '×10 V', '×10 min': '×10 min', '×10 s': '×10 s', código: '' };
 const txt = (v: number, u: UnidadeParametro) => `${String(v).replace('.', ',').replace(/^-/, '−')}${ABREV[u] ? ` ${ABREV[u]}` : ''}`;
 
 /** Valor como o técnico lê no painel: "−18 °C", "360 min", "0 · Resistência elétrica". */

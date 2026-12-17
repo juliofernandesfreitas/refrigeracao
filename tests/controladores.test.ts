@@ -3,7 +3,7 @@ import { readdirSync, readFileSync } from 'node:fs';
 import { join } from 'node:path';
 import Ajv2020 from 'ajv/dist/2020';
 import schema from '../assets/controladores/controlador.schema.json';
-import { CONTROLADORES, acharControlador, marcas, modelosDaMarca, validarControlador } from '../src/core/controladores/catalogo';
+import { CONTROLADORES, acharControlador, marcas, modelosDaMarca, validarControlador, vistaDaLigacao } from '../src/core/controladores/catalogo';
 import { buscarEm, buscarModelos, buscarParametros, chaveCodigo } from '../src/core/controladores/busca';
 import { CATEGORIAS, type Controlador } from '../src/core/controladores/tipos';
 
@@ -105,26 +105,31 @@ describe('navegação por marca e modelo', () => {
     expect(fg).toEqual(expect.arrayContaining(['MT-512E 2HP', 'MT-512E Faston', 'MT-512E Log', 'MT-512G', 'TC-900E 2HP', 'TC-900EL Power', 'TC-900E Power', 'MT-516E', 'TC-900E Log', 'PCT-410E Plus', 'RCK-862 Plus', 'VX-1025E Plus', 'D-Core']));
   });
 
-  it('variantes sem manual próprio: mesmas funções do modelo-base, marcadas a conferir', () => {
-    const familias: [string, string[]][] = [
-      ['fullgauge_tc900e_power', ['fullgauge_tc900e_2hp', 'fullgauge_tc900el_power']],
-      ['fullgauge_mt512e_2hp', ['fullgauge_mt512e_log', 'fullgauge_mt512e_faston', 'fullgauge_mt512g']],
-    ];
-    for (const [base, variantes] of familias) {
-      const b = acharControlador(base)!;
-      for (const id of variantes) {
-        const v = acharControlador(id)!;
-        expect(v, id).toBeDefined();
-        // A ficha-base foi refeita do manual oficial; a variante sem manual guarda a tabela antiga e avisa.
-        expect(v.conferencia.observacao, id).toMatch(/NÃO foi conferida/);
-        expect(v.parametros.length, id).toBeGreaterThan(0);
-        expect(b.conferencia.status, base).toBe('conferido');
-        expect(v.conferencia.status, id).toBe('a_conferir');
-        expect(v.conferencia.observacao, id).toMatch(/sem o manual próprio/);
-      }
-    }
-    expect(acharControlador('fullgauge_tc900e_2hp')!.ligacao.reles[0].potenciaMax).toBe('2 HP');
+  it('variantes com manual próprio: ids separados, mesma tabela só onde o manual confirma', () => {
+    const power = acharControlador('fullgauge_tc900e_power')!;
+    const codigos = (id: string) => acharControlador(id)!.parametros.map((p) => p.codigo);
+    // TC-900E 2HP e TC-900EL Power: tabelas lidas nos manuais deles e iguais à do Power Ver.07.
+    expect(codigos('fullgauge_tc900e_2hp')).toEqual(codigos('fullgauge_tc900e_power'));
+    expect(codigos('fullgauge_tc900el_power')).toEqual(codigos('fullgauge_tc900e_power'));
+    expect(power.parametros).toHaveLength(58);
+    expect(acharControlador('fullgauge_tc900e_2hp')!.ligacao.reles[0].potenciaMax).toMatch(/2 HP/);
     expect(acharControlador('fullgauge_tc900el_power')!.alimentacao).toMatch(/12 ou 24 V/);
+    // MT-512E Faston: mesma tabela do 2HP (Ver.13), bornes próprios (alimentação 7-8/7-9, saída 13-14).
+    expect(codigos('fullgauge_mt512e_faston')).toEqual(codigos('fullgauge_mt512e_2hp'));
+    const faston = acharControlador('fullgauge_mt512e_faston')!;
+    expect(faston.ligacao.reles[0].bornes.sort()).toEqual([13, 14]);
+    // MT-512E Log Ver.10: F01 setpoint, F02 offset, F05 histerese.
+    const log = acharControlador('fullgauge_mt512e_log')!;
+    const f = (cod: string) => log.parametros.find((p) => p.codigo === cod)!;
+    expect(f('F01').papel).toBe('setpoint');
+    expect(f('F02').categoria).toBe('calibracao');
+    expect(f('F05').papel).toBe('diferencial');
+    expect(log.parametros).toHaveLength(30);
+    // MT-512G: tabela própria do manual Ver.02, sem copiar a do MT-512E.
+    expect(codigos('fullgauge_mt512g')).toEqual(expect.arrayContaining(['Cd', 'F1', 'r1', 't6']));
+    for (const id of ['fullgauge_tc900e_2hp', 'fullgauge_tc900el_power', 'fullgauge_mt512e_log', 'fullgauge_mt512e_faston', 'fullgauge_mt512g']) {
+      expect(acharControlador(id)!.conferencia.status, id).toBe('conferido');
+    }
   });
   it('todas as categorias usadas existem', () => {
     const ids = CATEGORIAS.map((c) => c.id);
@@ -183,5 +188,81 @@ describe('busca de modelos na lista', () => {
   it('várias palavras: todas precisam aparecer', () => {
     expect(ids('full 900')).toContain('fullgauge_tc900e_power');
     expect(ids('coel 900')).toEqual([]);
+  });
+});
+
+const FULL_GAUGE_17 = [
+  'fullgauge_vx1025e_plus', 'fullgauge_microsol2e_plus', 'fullgauge_mt512e_2hp', 'fullgauge_mt512e_faston', 'fullgauge_mt512e_log',
+  'fullgauge_mt512g', 'fullgauge_mt516e', 'fullgauge_mt530e_super', 'fullgauge_mt543e_plus', 'fullgauge_pct410e_plus',
+  'fullgauge_rck862_plus', 'fullgauge_rt607e_plus', 'fullgauge_tc900e_2hp', 'fullgauge_tc900e_log', 'fullgauge_tc900e_power',
+  'fullgauge_tc900el_power', 'fullgauge_tic17rgti',
+];
+
+describe('as 17 controladoras Full Gauge do pacote do Júlio', () => {
+  const BORNES = join(PASTA, 'full-gauge/bornes');
+  const FOTOS = join(__dirname, '../assets/catalogo-fotos');
+  const desenhosNoDisco = readdirSync(BORNES);
+  const fotos = readdirSync(FOTOS);
+
+  it('cada uma tem foto, revisão do manual e desenho fixo da ligação com página', () => {
+    for (const id of FULL_GAUGE_17) {
+      const c = acharControlador(id)!;
+      expect(c, id).toBeDefined();
+      expect(c.conferencia.status, id).toBe('conferido');
+      expect(c.conferencia.versaoManual, id).toMatch(/Ver\.\d+/);
+      expect(fotos, id).toContain(`${id}.webp`);
+      const ds = c.ligacao.desenhos ?? [];
+      expect(ds.length, id).toBeGreaterThan(0);
+      for (const d of ds) {
+        expect(desenhosNoDisco, `${id}: ${d.arquivo}`).toContain(d.arquivo);
+        expect(d.pagina, id).toBeGreaterThanOrEqual(1);
+      }
+    }
+    // Nenhum desenho solto na pasta sem ficha que o use.
+    const usados = new Set(CONTROLADORES.flatMap((c) => (c.ligacao.desenhos ?? []).map((d) => d.arquivo)));
+    for (const a of desenhosNoDisco) expect(usados.has(a), a).toBe(true);
+  });
+
+  it('a aba Diagrama elétrico mostra o desenho fixo, nunca o diagrama interativo, nas 17', () => {
+    for (const id of FULL_GAUGE_17) expect(vistaDaLigacao(acharControlador(id)!, true), id).toBe('desenho_fixo');
+    // Os outros modelos seguem como estavam: COEL E34B com o diagrama interativo.
+    expect(vistaDaLigacao(acharControlador('coel_e34b_wifi')!, true)).toBe('interativo');
+    expect(vistaDaLigacao(acharControlador('fullgauge_dcore_eco')!, false)).not.toBe('desenho_fixo');
+  });
+
+  it('sem padrão de fábrica no manual, a ficha diz isso e não usa o mínimo no lugar', () => {
+    const semPadrao = (id: string, cod: string) => acharControlador(id)!.parametros.find((p) => p.codigo === cod)!;
+    for (const [id, cod] of [['fullgauge_tic17rgti', 'SP'], ['fullgauge_mt516e', 'SP1'], ['fullgauge_mt516e', 'SP2'], ['fullgauge_mt530e_super', 'SP1'],
+      ['fullgauge_mt543e_plus', 'SP1'], ['fullgauge_rt607e_plus', 'SP'], ['fullgauge_mt512e_2hp', 'F01']] as const) {
+      const p = semPadrao(id, cod);
+      expect(p, `${id} ${cod}`).toBeDefined();
+      expect(p.padrao, `${id} ${cod}`).toBeUndefined();
+      expect(p.padraoManual, `${id} ${cod}`).toBe('Não informado pelo fabricante');
+    }
+    const d = tc900(); delete d.parametros[0].padrao; delete d.parametros[0].padraoManual;
+    expect(validarControlador(d).join()).toMatch(/sem padrão e sem padraoManual/);
+  });
+
+  it('PCT-410E Plus Ver.05: curva de gás com os códigos G01 a G21 do visor', () => {
+    const pct = acharControlador('fullgauge_pct410e_plus')!;
+    const g = pct.parametros.filter((p) => /^G\d\d$/.test(p.codigo)).map((p) => p.codigo);
+    expect(g).toHaveLength(21);
+    expect(pct.parametros.some((p) => /^P\d\d$/.test(p.codigo))).toBe(false);
+    expect(pct.parametros.find((p) => p.codigo === 'F08')!.padrao).toBe(10);
+  });
+
+  it('RCK-862 Plus: ficha parcial dita na conferência, com o que ficou de fora', () => {
+    const r = acharControlador('fullgauge_rck862_plus')!;
+    expect(r.conferencia.observacao).toMatch(/FICHA PARCIAL/);
+    expect(r.conferencia.observacao).toMatch(/FORA DA FICHA/);
+    expect(r.ligacao.bornes).toHaveLength(48);
+    expect(r.parametros.filter((p) => p.codigo.startsWith('1.1.'))).toHaveLength(28);
+  });
+
+  it('TIC-17RGTi: bloqueio de fábrica no 8, passa para o 9 em 115 Vac', () => {
+    const t = acharControlador('fullgauge_tic17rgti')!;
+    const b = (n: number) => t.ligacao.bornes.find((x) => x.numero === n)!.detalhe ?? '';
+    expect(b(8)).toMatch(/bloqueio \(H\) vem no 8/);
+    expect(b(9)).toMatch(/mantenha o bloqueio \(H\) no 8/);
   });
 });

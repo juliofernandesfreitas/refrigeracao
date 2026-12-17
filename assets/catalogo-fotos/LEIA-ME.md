@@ -8,4 +8,10 @@ Coloque aqui as fotos dos modelos (jpg, png ou webp, de preferência até ~800 p
 
 ## Fotos já incluídas
 
-Vêm do catálogo de produtos Full Gauge (CAT-24P-01946) que o Júlio enviou: TC-900E Log, MT-512E Log, MT-543E Plus, MT-516E, MT-530E Super, Microsol II E Plus, RT-607E Plus e RCK-862 Plus. Os demais modelos continuam com o desenho até haver foto.
+- As 17 controladoras Full Gauge (`fullgauge_*.webp`, menos o D-Core) vêm do pacote "Full Gauge.zip" que o Júlio montou em dezembro de 2026: a imagem frontal que ele escolheu para cada modelo, só convertida para webp. MT-512E 2HP e MT-512E Faston usam a mesma foto; TC-900E Power e TC-900EL Power também.
+- `coel_e34b_wifi.webp` veio do pacote "Etapa 1" (PR 108).
+- O D-Core, as outras marcas e os compressores continuam com o desenho até haver foto.
+
+## Desenhos de ligação
+
+Os desenhos de bornes da aba Diagrama elétrico ficam em `assets/controladores/<marca>/bornes/<id>-<n>.webp`, recortados do manual de cada modelo (revisão e página anotadas na ficha, em `ligacao.desenhos`).
