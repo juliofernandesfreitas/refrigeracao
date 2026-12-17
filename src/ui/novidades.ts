@@ -15,6 +15,22 @@ export interface Novidade {
 
 export const NOVIDADES: readonly Novidade[] = [
   {
+    id: '2026-12-17 07:58',
+    versao: '0.1.123',
+    titulo: 'Simulador com bordas mais finas e circuito mais alto',
+    itens: [
+      'Em Consulta › Simulador › Laboratório, as bordas laterais ficaram mais finas. Com o celular em pé, o circuito aparece inteiro, 8% mais alto que largo.',
+    ],
+  },
+  {
+    id: '2026-12-17 07:55',
+    versao: '0.1.122',
+    titulo: 'Circuito do simulador mais largo no celular',
+    itens: [
+      'Em Consulta › Simulador › Laboratório, o desenho aproveita melhor a largura da tela. Dá para ver o circuito maior logo ao abrir e usar dois dedos para aproximar uma peça.',
+    ],
+  },
+  {
     id: '2026-12-17 07:50',
     versao: '0.1.121',
     titulo: 'As 17 controladoras Full Gauge conferidas pelos manuais, com o desenho de ligação do fabricante',
