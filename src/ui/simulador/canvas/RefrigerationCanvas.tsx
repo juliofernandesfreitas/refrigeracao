@@ -1649,7 +1649,7 @@ export function RefrigerationCanvas({
 
   const descricao = `Circuito frigorífico, ${estado.cenario.nome}. ${estado.cenario.descricao} ${nomeDoCompressor(motor.planoCompressor)}.`;
   return (
-    <div ref={caixa} class={`rc-caixa${classe ? ` ${classe}` : ''}`} style={{ width: '100%', aspectRatio: '1 / 1', position: 'relative', overflow: 'hidden' }}>
+    <div ref={caixa} class={`rc-caixa${classe ? ` ${classe}` : ''}`} style={{ width: '100%', aspectRatio: 'var(--proporcao-circuito, 1 / 1)', position: 'relative', overflow: 'hidden' }}>
       <canvas ref={tela} role="img" aria-label={descricao}
         style={{ display: 'block', width: '100%', height: '100%', touchAction: zoomAtivo ? 'none' : 'pan-y' }}
         onPointerDown={aoApertar} onPointerMove={aoMover} onPointerUp={aoSoltar} onPointerCancel={aoSoltar} onWheel={aoRolar} />
