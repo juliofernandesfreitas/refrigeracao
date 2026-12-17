@@ -158,9 +158,26 @@ body.gravando .barra-resultado { bottom: calc(var(--altura-nav) + env(safe-area-
 /* Seletor do modo do diagnóstico (Instrumentação, manual, automático). */
 .modo-diag { display: flex; flex-direction: column; gap: var(--e2); }
 .modo-diag-chips { display: flex; gap: var(--e2); flex-wrap: wrap; }
-.modo-diag-chips .chip { flex: 1 1 0; justify-content: center; min-width: 0; padding: 0 10px; }
-.modo-diag-nota { margin: 0; font-size: var(--fs-legenda); color: var(--cor-tinta-suave); }
+.modo-diag-chips .chip { flex: 1 1 auto; justify-content: center; padding: 6px 12px; height: auto; text-align: center; line-height: 1.2; }
 .modo-diag.compacto { padding: var(--e2) var(--e3); border-radius: var(--raio-cartao); background: var(--cor-superficie); }
 .modo-diag.compacto .modo-diag-topo { font-size: var(--fs-legenda); font-weight: var(--fw-forte); color: var(--cor-tinta-suave); }
 .modo-diag.compacto .chip { min-height: 40px; font-size: var(--fs-legenda); }
 .diag-sob-demanda { display: flex; flex-direction: column; gap: var(--e2); }
+
+/* Escolha do modo em Mais: uma opção por linha, largura toda, texto que quebra em vez de vazar (fonte grande). */
+.modo-lista { display: flex; flex-direction: column; }
+.modo-opcao {
+  display: flex; align-items: center; gap: var(--e3); width: 100%; min-height: 68px; padding: 12px var(--e4);
+  border: 0; background: none; color: var(--cor-tinta); text-align: left;
+}
+.modo-opcao + .modo-opcao { border-top: 1px solid var(--cor-divisoria); }
+.modo-opcao.ativo { background: var(--cor-selecao); }
+.modo-opcao .menu-item-titulo, .modo-opcao .menu-item-sub { overflow-wrap: anywhere; }
+.modo-opcao.ativo .tema-marca { border-color: var(--cor-tinta); }
+.modo-opcao.ativo .tema-marca::after { content: ''; width: 12px; height: 12px; border-radius: 50%; background: var(--cor-tinta); }
+.modo-lista-nota { margin: 0; padding: 10px var(--e4) 14px; border-top: 1px solid var(--cor-divisoria); font-size: var(--fs-legenda); color: var(--cor-tinta-suave); line-height: 1.3; }
+:root[data-visual="clean"] .modo-opcao { min-height: 56px; }
+:root[data-visual="futuro"] .modo-opcao.ativo { box-shadow: inset 0 0 0 2px var(--neon-ciano), 0 0 18px rgba(38, 217, 255, 0.3); }
+:root[data-visual="new"] .modo-opcao { padding-left: 0; padding-right: 0; }
+:root[data-visual="new"] .modo-opcao.ativo { background: #16304A; }
+:root[data-visual="new"] .modo-lista-nota { padding-left: 0; padding-right: 0; }

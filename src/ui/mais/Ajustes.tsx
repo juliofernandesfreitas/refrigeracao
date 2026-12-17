@@ -51,9 +51,8 @@ export function Ajustes({ tema, estiloBarra, avisoAtualizacao, equipamento, unid
       </SecaoMenu>
 
       <SecaoMenu titulo="Diagnóstico" id="ajustes-diagnostico">
-        <LinhaMenu icone="ajustes" titulo="Modo do diagnóstico" sub="Medição, leituras, gráficos, SA, SR e alarmes funcionam nos três modos" empilhar>
-          <SeletorModoDiagnostico />
-        </LinhaMenu>
+        <SeletorModoDiagnostico />
+        <p class="modo-lista-nota">Medição, leituras, gráficos, SA, SR e alarmes funcionam nos três modos.</p>
       </SecaoMenu>
 
       <SecaoMenu titulo="Aparência" id="ajustes-aparencia">

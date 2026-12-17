@@ -15,6 +15,15 @@ export interface Novidade {
 
 export const NOVIDADES: readonly Novidade[] = [
   {
+    id: '2026-12-17 03:10',
+    versao: '0.1.117',
+    titulo: 'Escolha do modo do diagnóstico em lista, sem texto cortado',
+    itens: [
+      'Em Mais › Diagnóstico, os três modos (Instrumentação, Diagnóstico manual e Diagnóstico automático) agora aparecem um embaixo do outro, na largura toda, cada um com ícone, nome, explicação curta e a marca de qual está escolhido. Os textos quebram de linha em vez de vazar, também com fonte grande.',
+      'O funcionamento dos modos não mudou.',
+    ],
+  },
+  {
     id: '2026-12-17 02:30',
     versao: '0.1.116',
     titulo: 'Digitar pressão ou temperatura direto na régua P×T',
