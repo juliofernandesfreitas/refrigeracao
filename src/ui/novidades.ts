@@ -15,6 +15,17 @@ export interface Novidade {
 
 export const NOVIDADES: readonly Novidade[] = [
   {
+    id: '2026-12-17 00:50',
+    versao: '0.1.109',
+    titulo: 'Ligar e desligar o diagnóstico: Instrumentação, manual ou automático',
+    itens: [
+      'Em Mais › Diagnóstico (e num seletor no topo das leituras e em Aparelhos) você escolhe como o app trabalha: Instrumentação (só medir, sem sugestão de falha), Diagnóstico manual (só roda quando você toca em Diagnosticar no Resultado) ou Diagnóstico automático (como era antes, e continua sendo o padrão).',
+      'Fora do automático o diagnóstico não é só escondido: ele nem roda. Isso vale para as leituras, para o simulador ao vivo e para as verificações de 5 minutos da gravação, o que poupa processamento e bateria.',
+      'Medição, Bluetooth, gravação, gráficos, SA, SR, saturação, faixas e alarmes (golpe de líquido, descarga quente, vácuo, conexão) funcionam igual nos três modos. Trocar o modo não desconecta nada nem apaga leituras, e a escolha fica guardada ao fechar o app.',
+      'Nos avisos de 5 minutos, o que o diagnóstico sugere aparece num bloco à parte ("Sugestão do diagnóstico"), separado dos alarmes e limites, e só os alarmes fazem o celular vibrar. Atendimentos e diagnósticos já salvos ficam como estavam.',
+    ],
+  },
+  {
     id: '2026-12-13 15:30',
     versao: '0.1.108',
     titulo: 'Novo tema New: modo campo com manômetros em arco',

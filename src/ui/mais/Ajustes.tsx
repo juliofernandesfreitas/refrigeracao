@@ -3,6 +3,7 @@ import { TEMAS } from '../tema';
 import { useState } from 'preact/hooks';
 import { SecaoMenu, ItemMenu, LinhaMenu } from '../comp/Menu';
 import { Chave } from '../comp/Chave';
+import { SeletorModoDiagnostico } from '../comp/SeletorModoDiagnostico';
 import { useDicas } from '../dicas';
 import { useAtualizacao } from '../../atualizacao/atualizador';
 import { useModoTeste } from '../../bluetooth/teste';
@@ -47,6 +48,12 @@ export function Ajustes({ tema, estiloBarra, avisoAtualizacao, equipamento, unid
       <SecaoMenu titulo="Equipamento e medição" id="ajustes-medicao">
         <ItemMenu icone="local" titulo="Equipamento e local" sub={equipamento} aoTocar={abrirEquipamento} />
         <ItemMenu icone="ajustes" titulo="Unidade do manômetro" sub="Pressões em todas as telas" valor={unidade} aoTocar={abrirEquipamento} />
+      </SecaoMenu>
+
+      <SecaoMenu titulo="Diagnóstico" id="ajustes-diagnostico">
+        <LinhaMenu icone="ajustes" titulo="Modo do diagnóstico" sub="Medição, leituras, gráficos, SA, SR e alarmes funcionam nos três modos" empilhar>
+          <SeletorModoDiagnostico />
+        </LinhaMenu>
       </SecaoMenu>
 
       <SecaoMenu titulo="Aparência" id="ajustes-aparencia">

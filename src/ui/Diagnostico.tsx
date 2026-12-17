@@ -9,7 +9,7 @@ import { Mostrador } from './comp/Mostrador';
 import { Icone } from './comp/Icone';
 import { ResultadoDiagnostico } from './ResultadoDiagnostico';
 import type { ArExterno } from './automatico';
-import { useEffect, useState } from 'preact/hooks';
+import { useEffect, useMemo, useState } from 'preact/hooks';
 import type { ComponentChildren } from 'preact';
 import { FotoManifold } from './FotoManifold';
 import { ComoMedirFolha } from './ComoMedirFolha';
@@ -23,7 +23,10 @@ import { camposDoSintoma, falhasDoSintoma, sintoma as acharSintoma } from '../co
 
 import { linhaSat } from './satLinha';
 import { EXTRAS, OBRIGATORIOS, calcularResultado, type Campos } from './leituras';
-import type { Contestacao } from '../core/contestacao';
+import { comMedicaoAtual, diagnosticarContestado, type Contestacao } from '../core/contestacao';
+import type { Leituras } from '../core/diagnostico';
+import { useModoDiagnostico } from './modoDiagnostico';
+import { SeletorModoDiagnostico } from './comp/SeletorModoDiagnostico';
 
 const PASSOS = [
   'Inspeção do ar e limpeza: filtros, serpentinas, ventiladores, recirculação de ar quente. Antes de ligar o manômetro.',
@@ -66,9 +69,13 @@ interface Props {
   /** O que o técnico contestou nas hipóteses (vale até limpar as leituras). */
   contestacao?: Contestacao;
   setContestacao: (c: Contestacao) => void;
+  /** Modo manual: as leituras do momento em que o técnico pediu o diagnóstico (null = ainda não pediu). */
+  pedido: Leituras | null;
+  setPedido: (l: Leituras | null) => void;
 }
 
-export function Diagnostico({ cfg, leituras: c, setLeituras: setC, arExterno, aoTrocarFluido, resultadoAberto, abrirResultado, fecharResultado, topo, fimResultado, sintoma, setSintoma, contestacao, setContestacao }: Props) {
+export function Diagnostico({ cfg, leituras: c, setLeituras: setC, arExterno, aoTrocarFluido, resultadoAberto, abrirResultado, fecharResultado, topo, fimResultado, sintoma, setSintoma, contestacao, setContestacao, pedido, setPedido }: Props) {
+  const [modo] = useModoDiagnostico();
   const [foto, setFoto] = useState<File | null>(null);
   const [folhaSintoma, setFolhaSintoma] = useState(false);
   const [folhaRelato, setFolhaRelato] = useState(false);
@@ -83,7 +90,8 @@ export function Diagnostico({ cfg, leituras: c, setLeituras: setC, arExterno, ao
   useEffect(() => {
     if (camposBt && Object.entries(camposBt).some(([k, v]) => c[k] !== v)) setC((x) => ({ ...x, ...camposBt }));
   }, [bt.quando, cfg.unidade]);
-  const relato = acharSintoma(sintoma);
+  // Instrumentação: nada do diagnóstico aparece nem é calculado (o relato do cliente continua guardado no atendimento).
+  const relato = modo === 'instrumentacao' ? undefined : acharSintoma(sintoma);
   const perfil = cfg.perfis.find((p) => p.id === cfg.perfil) ?? cfg.perfis[0];
   const uni = UNIDADES.find((u) => u.id === cfg.unidade)!.rotulo;
   // Valores automáticos entram só quando o campo está vazio; o que o técnico digita sempre vale.
@@ -92,7 +100,11 @@ export function Diagnostico({ cfg, leituras: c, setLeituras: setC, arExterno, ao
   const mudar = (k: string) => (v: string) => setC((x) => ({ ...x, [k]: v }));
 
   const num = (k: string) => lerNumero(campo(k));
-  const resultado = calcularResultado(cfg, perfil, c, auto, contestacao);
+  // Só no modo automático o motor de hipóteses roda a cada leitura; nos outros, a conta é só de medição (SA, SR, faixas, alarmes).
+  const resultado = calcularResultado(cfg, perfil, c, auto, contestacao, modo === 'automatico');
+  // Modo manual: o diagnóstico do momento do pedido; só é refeito quando o técnico pede de novo ou contesta.
+  const diagPedido = useMemo(() => (modo === 'manual' && pedido ? diagnosticarContestado(perfil, pedido, contestacao) : null),
+    [modo, pedido, contestacao, perfil]);
 
   const faltam = OBRIGATORIOS.filter((o) => num(o.k) === undefined).length;
   const arEstimado = !c.tArCondensador && auto.tArCondensador !== undefined;
@@ -149,18 +161,22 @@ export function Diagnostico({ cfg, leituras: c, setLeituras: setC, arExterno, ao
   useEffect(() => { if (resultadoAberto && !resultado) fecharResultado(); }, [resultadoAberto, resultado === null]);
 
   if (resultadoAberto && resultado) {
+    const motor = modo === 'automatico' ? 'completo' : modo === 'instrumentacao' ? 'desligado' : diagPedido ? 'completo' : 'pedir';
+    const mostrado = diagPedido && pedido ? { d: comMedicaoAtual(diagPedido, resultado.d), l: pedido } : resultado;
+    const desatualizado = modo === 'manual' && !!pedido && JSON.stringify(pedido) !== JSON.stringify(resultado.l);
     return (
       <>
-        <ResultadoDiagnostico {...resultado} perfilId={perfil.id} cfg={cfg} arEstimado={arEstimado ? arExterno : null} continuo
+        <ResultadoDiagnostico {...mostrado} perfilId={perfil.id} cfg={cfg} arEstimado={arEstimado ? arExterno : null} continuo
           relato={relato ? { rotulo: relato.rotulo, falhas: falhasDoSintoma(relato, perfil), aoVer: () => setFolhaSintoma(true) } : undefined}
-          contestacao={contestacao} aoContestar={setContestacao} />
+          contestacao={contestacao} aoContestar={setContestacao}
+          motor={motor} desatualizado={desatualizado} aoDiagnosticar={modo === 'manual' ? () => setPedido(resultado.l) : undefined} />
         <section class="cartao fechar-servico">
           <h2 class="cartao-titulo">Antes de fechar o serviço</h2>
           <p class="nota ajuda">Faltou alguma leitura ou quer conferir de novo? Volte às leituras: tudo que você digitou continua lá.</p>
           <button type="button" class="botao botao-principal" onClick={fecharResultado}>Medir mais</button>
         </section>
         {fimResultado}
-        <FolhaSintoma aberta={folhaSintoma} sintoma={relato} perfil={perfil} aoFechar={() => setFolhaSintoma(false)} />
+        {relato && <FolhaSintoma aberta={folhaSintoma} sintoma={relato} perfil={perfil} aoFechar={() => setFolhaSintoma(false)} />}
       </>
     );
   }
@@ -168,6 +184,7 @@ export function Diagnostico({ cfg, leituras: c, setLeituras: setC, arExterno, ao
   return (
     <>
       {topo}
+      <SeletorModoDiagnostico compacto />
       {/* Recolhido por padrão; o conteúdo continua montado (o <details> só esconde), então a conexão automática dos instrumentos segue igual. */}
       <Expansivel classe="cartao foto-entrada" titulo="Ler do manifold digital" resumo={bt.estado === 'lendo' ? 'Ao vivo' : undefined}>
         <p class="nota ajuda">Tire uma foto do visor, escolha na galeria o print da tela do app do manifold ou leia direto pelo Bluetooth, e o app preenche pressões e temperaturas.</p>
@@ -200,11 +217,15 @@ export function Diagnostico({ cfg, leituras: c, setLeituras: setC, arExterno, ao
       {lado('Baixa pressão', 'lado-baixa', `${OBRIGATORIOS[0].ajuda}; temperatura ${OBRIGATORIOS[1].ajuda.toLowerCase()}.`, ['pBaixa', 'tSuccao'], { termo: 'linha de sucção', aoAbrir: () => setFolhaBaixa(true) })}
       {lado('Alta pressão', 'lado-alta', `${OBRIGATORIOS[2].ajuda}; temperatura na ${OBRIGATORIOS[3].ajuda.toLowerCase()}.`, ['pAlta', 'tLiquido'], { termo: 'linha de líquido', aoAbrir: () => setFolhaAlta(true) })}
 
-      <CartaoSintoma atual={relato} aoAbrirLista={() => setFolhaRelato(true)}
-        aoVer={() => setFolhaSintoma(true)} aoLimpar={() => setSintoma(undefined)} />
-      <FolhaEscolhaRelato aberta={folhaRelato} aoFechar={() => setFolhaRelato(false)}
-        aoEscolher={(s) => { setSintoma(s.id); setFolhaRelato(false); setFolhaSintoma(true); }} />
-      <FolhaSintoma aberta={folhaSintoma} sintoma={relato} perfil={perfil} aoFechar={() => setFolhaSintoma(false)} />
+      {modo !== 'instrumentacao' && (
+        <>
+          <CartaoSintoma atual={relato} aoAbrirLista={() => setFolhaRelato(true)}
+            aoVer={() => setFolhaSintoma(true)} aoLimpar={() => setSintoma(undefined)} />
+          <FolhaEscolhaRelato aberta={folhaRelato} aoFechar={() => setFolhaRelato(false)}
+            aoEscolher={(s) => { setSintoma(s.id); setFolhaRelato(false); setFolhaSintoma(true); }} />
+          <FolhaSintoma aberta={folhaSintoma} sintoma={relato} perfil={perfil} aoFechar={() => setFolhaSintoma(false)} />
+        </>
+      )}
 
       <section class="cartao cartao-lista">
         <h2 class="cartao-titulo">{relato ? 'Leituras que ajudam neste relato' : 'Leituras que ajudam neste sistema'}</h2>

@@ -5,6 +5,7 @@ App de campo para diagnóstico de sistemas de refrigeração e ar-condicionado, 
 ## Versão 0.1: diagnóstico
 
 - **Diagnóstico:** superaquecimento (total, do evaporador e da linha), sub-resfriamento, CTOA, approach, DTD, queda de temperatura do ar, superaquecimento de descarga e corrente. Classifica cada leitura pela faixa do tipo de sistema e aponta até três causas prováveis pela matriz de falhas, com o que conferir em cada uma.
+- **Modos do diagnóstico:** Instrumentação (só medir), diagnóstico manual (roda ao tocar em Diagnosticar) e automático (padrão). Fora do automático o motor de hipóteses nem roda; medições, Bluetooth, gravação e alarmes não mudam. Ver [docs/modos-do-diagnostico.md](docs/modos-do-diagnostico.md).
 - **Tabela P×T:** conversão pressão ↔ temperatura para 26 fluidos, com bolha e orvalho nas misturas e correção de altitude.
 - **Pressão estática:** teste de não condensáveis.
 - **Equalizar:** casamento entre compressor, condensador, evaporador e expansão (ficha dentro de Diagnóstico). Usa as leituras do Diagnóstico mais o ar de retorno e o do condensador, e, se informadas, as capacidades de catálogo. Aponta evaporador pequeno ou grande, condensador com rejeição insuficiente ou excessiva, expansão subalimentada ou inundada, razão de compressão e envelope do compressor, com os ajustes sugeridos. Regras em `src/core/equalizacao.ts`; limiares a confirmar em `LIMITES`.
