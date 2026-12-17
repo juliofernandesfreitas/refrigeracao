@@ -15,6 +15,15 @@ export interface Novidade {
 
 export const NOVIDADES: readonly Novidade[] = [
   {
+    id: '2026-12-17 04:10',
+    versao: '0.1.120',
+    titulo: 'Controladoras: ao escolher, só a escolhida aparece',
+    itens: [
+      'Em Consulta › Controladores, ao tocar numa controladora a biblioteca some e a tela mostra só ela, com imagem, identificação e as abas (Parâmetros, Diagrama elétrico, Manual…) logo abaixo, já no começo do conteúdo, sem rolar.',
+      'O botão "Trocar controladora" no topo da ficha volta à biblioteca com a busca como estava. Ao escolher outro modelo, tudo é atualizado do zero.',
+    ],
+  },
+  {
     id: '2026-12-17 03:50',
     versao: '0.1.119',
     titulo: 'Três controladoras refeitas pelos manuais, com diagrama elétrico interativo',

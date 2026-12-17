@@ -151,3 +151,9 @@
 .ctrl-proc summary { cursor: pointer; font-weight: 600; min-height: var(--toque); display: flex; align-items: center; }
 .ctrl-proc ol { margin: var(--e2) 0 0; padding-left: 1.4em; display: flex; flex-direction: column; gap: 6px; line-height: 1.45; }
 .ctrl-espec dd { text-align: right; }
+
+.ctrl-trocar {
+  display: inline-flex; align-items: center; gap: 4px; min-height: var(--toque-grande); padding: 0 var(--e3) 0 var(--e2); margin-bottom: var(--e2);
+  border: 1.5px solid var(--cor-borda-campo); border-radius: 999px; background: transparent; color: var(--cor-tinta-suave);
+  font-size: var(--fs-corpo); font-weight: var(--fw-medio);
+}

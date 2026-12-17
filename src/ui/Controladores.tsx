@@ -59,23 +59,53 @@ export function Controladores({ cadastro }: { cadastro?: Cadastro } = {}) {
   const [busca, setBusca] = useState('');
   const achadosModelos = useMemo(() => buscarModelos(CONTROLADORES, busca), [busca]);
   const buscandoModelo = busca.trim() !== '';
-  const cabecaRef = useRef<HTMLElement>(null);
-  const escolherModelo = (m: Controlador) => { setId(m.id); setCategoria(null); };
-  // Escolhido na lista, o modelo aparece logo abaixo: leva a tela até a ficha para não precisar rolar.
-  const escolherDaLista = (m: Controlador) => {
-    escolherModelo(m);
-    setTimeout(() => {
-      const el = cabecaRef.current;
-      if (!el) return;
-      // O topo do app é fixo: desconta a altura dele para a ficha não ficar escondida embaixo.
-      const topo = document.querySelector('.painel-topo')?.getBoundingClientRect().bottom ?? 0;
-      window.scrollBy?.({ top: el.getBoundingClientRect().top - topo - 8 });
-    }, 0);
-  };
+  const cabecaRef = useRef<HTMLDivElement>(null);
+  const topoRef = useRef<HTMLDivElement>(null);
+  // Modelo novo: a ficha começa do zero (aba, busca de função e categoria da anterior não ficam).
+  const escolherModelo = (m: Controlador) => { setId(m.id); setMarca(m.marca); setCategoria(null); setAba('parametros'); setTexto(''); setTodos(false); };
+  const trocarControladora = () => { setId(null); setCategoria(null); setAba('parametros'); setTexto(''); setTodos(false); };
+  // A cada troca de tela (biblioteca ↔ ficha) leva a rolagem ao começo do conteúdo, descontando o topo fixo do app.
+  const primeira = useRef(true);
+  useEffect(() => {
+    if (primeira.current) { primeira.current = false; return; }
+    const el = (id ? cabecaRef : topoRef).current;
+    if (!el) return;
+    const topo = document.querySelector('.painel-topo')?.getBoundingClientRect().bottom ?? 0;
+    window.scrollBy?.({ top: el.getBoundingClientRect().top - topo - 8 });
+  }, [id]);
   const buscandoTodos = todos && texto.trim() !== '';
 
+  if (c) {
+    return (
+      <div ref={cabecaRef} key={c.id}>
+        <section class="ctrl-cabeca" aria-label="Modelo escolhido">
+          <button type="button" class="ctrl-trocar" onClick={trocarControladora}><Icone nome="esquerda" tamanho={16} />Trocar controladora</button>
+          <div class="vitrine"><FotoOuDesenho foto={fotoDoCatalogo(c.id)} alt={`Foto do ${c.marca} ${c.modelo}`} desenho={<FrenteControlador c={c} />} /></div>
+          <p class="ctrl-marca">{c.marca}</p>
+          <h2 class="ctrl-modelo">{c.modelo}</h2>
+          <p class="ctrl-resumo">{c.resumo}</p>
+        </section>
+
+        <div class="ctrl-abas" role="tablist" aria-label="Conteúdo do modelo">
+          <button type="button" role="tab" aria-selected={aba === 'parametros'} class={aba === 'parametros' ? 'ativa' : ''} onClick={() => setAba('parametros')}>Parâmetros</button>
+          <button type="button" role="tab" aria-selected={aba === 'ligacao'} class={aba === 'ligacao' ? 'ativa' : ''} onClick={() => setAba('ligacao')}>Diagrama elétrico</button>
+          {temManual && <button type="button" role="tab" aria-selected={aba === 'manual'} class={aba === 'manual' ? 'ativa' : ''} onClick={() => setAba('manual')}>Manual</button>}
+          {temGerador && <button type="button" role="tab" aria-selected={aba === 'gerar'} class={aba === 'gerar' ? 'ativa' : ''} onClick={() => setAba('gerar')}>Gerar</button>}
+        </div>
+
+        {aba === 'parametros' && (
+          <Parametros c={c} texto={texto} setTexto={setTexto} todos={buscandoTodos} setTodos={setTodos} marcarTodos={todos}
+            categoria={categoria} setCategoria={setCategoria} abrirModelo={escolherModelo} />
+        )}
+        {aba === 'ligacao' && <Ligacao c={c} />}
+        {aba === 'manual' && temManual && <ManualDoModelo c={c} />}
+        {aba === 'gerar' && temGerador && <GeradorParametros c={c} cadastro={cadastro} abrirModelo={escolherModelo} />}
+      </div>
+    );
+  }
+
   return (
-    <>
+    <div ref={topoRef}>
       <Cartao titulo="Marca e modelo">
         <div class="busca-fluido ctrl-busca-modelo">
           <label class="busca-fluido-campo">
@@ -107,7 +137,7 @@ export function Controladores({ cadastro }: { cadastro?: Cadastro } = {}) {
         <div class="ctrl-catalogo" role="group" aria-labelledby="ctrl-modelo">
           {(buscandoModelo ? achadosModelos : modelosDaMarca(marca)).map((m) => (
             <button type="button" class={`ctrl-item${id === m.id ? ' ativo' : ''}`} aria-pressed={id === m.id}
-              onClick={() => { setMarca(m.marca); (buscandoModelo ? escolherDaLista : escolherModelo)(m); }}>
+              onClick={() => escolherModelo(m)}>
               <span class="vitrine"><FotoOuDesenho foto={fotoDoCatalogo(m.id)} alt={`Foto do ${m.marca} ${m.modelo}`} desenho={<FrenteControlador c={m} />} /></span>
               <span class="ctrl-item-nome">{m.modelo}</span>
               <span class="ctrl-item-sub">{buscandoModelo ? `${m.marca} · ${resumoControlador(m)}` : resumoControlador(m)}</span>
@@ -121,34 +151,8 @@ export function Controladores({ cadastro }: { cadastro?: Cadastro } = {}) {
         </p>
       </Cartao>
 
-      {!c && <p class="nota ctrl-vazio">Escolha a marca e o modelo para ver as funções e a ligação.</p>}
-
-      {c && (
-        <>
-          <section class="ctrl-cabeca" aria-label="Modelo escolhido" ref={cabecaRef}>
-            <div class="vitrine"><FotoOuDesenho foto={fotoDoCatalogo(c.id)} alt={`Foto do ${c.marca} ${c.modelo}`} desenho={<FrenteControlador c={c} />} /></div>
-            <p class="ctrl-marca">{c.marca}</p>
-            <h2 class="ctrl-modelo">{c.modelo}</h2>
-            <p class="ctrl-resumo">{c.resumo}</p>
-          </section>
-
-          <div class="ctrl-abas" role="tablist" aria-label="Conteúdo do modelo">
-            <button type="button" role="tab" aria-selected={aba === 'parametros'} class={aba === 'parametros' ? 'ativa' : ''} onClick={() => setAba('parametros')}>Parâmetros</button>
-            <button type="button" role="tab" aria-selected={aba === 'ligacao'} class={aba === 'ligacao' ? 'ativa' : ''} onClick={() => setAba('ligacao')}>Diagrama elétrico</button>
-            {temManual && <button type="button" role="tab" aria-selected={aba === 'manual'} class={aba === 'manual' ? 'ativa' : ''} onClick={() => setAba('manual')}>Manual</button>}
-            {temGerador && <button type="button" role="tab" aria-selected={aba === 'gerar'} class={aba === 'gerar' ? 'ativa' : ''} onClick={() => setAba('gerar')}>Gerar</button>}
-          </div>
-
-          {aba === 'parametros' && (
-            <Parametros c={c} texto={texto} setTexto={setTexto} todos={buscandoTodos} setTodos={setTodos} marcarTodos={todos}
-              categoria={categoria} setCategoria={setCategoria} abrirModelo={(m) => { setMarca(m.marca); escolherModelo(m); setTodos(false); }} />
-          )}
-          {aba === 'ligacao' && <Ligacao c={c} />}
-          {aba === 'manual' && temManual && <ManualDoModelo c={c} />}
-          {aba === 'gerar' && temGerador && <GeradorParametros c={c} cadastro={cadastro} abrirModelo={(m) => { setMarca(m.marca); escolherModelo(m); }} />}
-        </>
-      )}
-    </>
+      <p class="nota ctrl-vazio">Escolha a marca e o modelo para ver as funções, o diagrama elétrico e o manual.</p>
+    </div>
   );
 }
 
