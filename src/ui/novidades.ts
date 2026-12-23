@@ -15,6 +15,16 @@ export interface Novidade {
 
 export const NOVIDADES: readonly Novidade[] = [
   {
+    id: '2026-12-23 20:10',
+    versao: '0.1.128',
+    titulo: 'Diagrama elétrico gráfico de volta na MT-512E 2HP e na TC-900E Power',
+    itens: [
+      'Em Consulta › Controladores, a aba Diagrama elétrico dessas duas volta a mostrar o desenho gerado pelo app, com bornes e fios: toque no borne para destacar o circuito, zoom, girar, tela cheia e exportar em PNG, PDF ou SVG. A figura do manual continua logo abaixo, para conferir.',
+      'Na MT-512E 2HP, escolha 115 Vac (bornes 9 e 10) ou 230 Vac (bornes 9 e 11). Nova montagem "Carga direta no relé (como no manual)": o compressor ligado direto nos bornes 15 e 16, como no desenho do fabricante.',
+      'As outras controladoras Full Gauge seguem com a figura do manual.',
+    ],
+  },
+  {
     id: '2026-12-23 19:35',
     versao: '0.1.126',
     titulo: 'Tabela de ligação das controladoras cabe na tela do celular',

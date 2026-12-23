@@ -3,6 +3,7 @@ import { readdirSync, readFileSync } from 'node:fs';
 import { join } from 'node:path';
 import Ajv2020 from 'ajv/dist/2020';
 import schema from '../assets/controladores/controlador.schema.json';
+import { acharCircuito } from '../src/core/diagramas/catalogo';
 import { CONTROLADORES, acharControlador, marcas, modelosDaMarca, validarControlador, vistaDaLigacao } from '../src/core/controladores/catalogo';
 import { buscarEm, buscarModelos, buscarParametros, chaveCodigo } from '../src/core/controladores/busca';
 import { CATEGORIAS, type Controlador } from '../src/core/controladores/tipos';
@@ -223,8 +224,12 @@ describe('as 17 controladoras Full Gauge do pacote do Júlio', () => {
     for (const a of desenhosNoDisco) expect(usados.has(a), a).toBe(true);
   });
 
-  it('a aba Diagrama elétrico mostra o desenho fixo, nunca o diagrama interativo, nas 17', () => {
-    for (const id of FULL_GAUGE_17) expect(vistaDaLigacao(acharControlador(id)!, true), id).toBe('desenho_fixo');
+  it('a aba Diagrama elétrico mostra o diagrama gráfico onde há circuito (MT-512E 2HP, TC-900E Power) e o desenho do manual nas demais Full Gauge', () => {
+    for (const id of FULL_GAUGE_17) {
+      const comCircuito = !!acharCircuito(id);
+      expect(vistaDaLigacao(acharControlador(id)!, comCircuito), id).toBe(comCircuito ? 'interativo' : 'desenho_fixo');
+    }
+    expect(['fullgauge_mt512e_2hp', 'fullgauge_tc900e_power'].every((id) => !!acharCircuito(id))).toBe(true);
     // Os outros modelos seguem como estavam: COEL E34B com o diagrama interativo.
     expect(vistaDaLigacao(acharControlador('coel_e34b_wifi')!, true)).toBe('interativo');
     expect(vistaDaLigacao(acharControlador('fullgauge_dcore_eco')!, false)).not.toBe('desenho_fixo');

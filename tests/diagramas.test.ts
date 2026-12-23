@@ -163,6 +163,32 @@ describe('montagem do circuito', () => {
     expect(b.avisos.join()).toMatch(/sem proteção de pressão/);
   });
 
+  it('carga direta no relé (como no manual da MT-512E): só o motor entre a saída e o neutro, monofásico, sem contatora de compressor', () => {
+    const f = acharControlador('fullgauge_mt512e_2hp')!;
+    const e = montarEsquema(mt(), f, { tensao: '230', potencia: 'tri', montagem: 'carga_direta' });
+    expect(e.opcoes.potencia).toBe('mono');
+    expect(e.ramos.map((r) => r.id)).toEqual(['m1']);
+    expect(e.ramos[0].origem).toEqual({ tipo: 'borne', borne: 15 });
+    expect(e.ramos[0].serie).toEqual([]);
+    expect(e.forca).toEqual([]);
+    expect(e.linha).toBe(9);
+    expect(e.retorno).toBe(11);
+    expect(e.avisos.join()).toMatch(/caber no relé/);
+    const c = mt();
+    const d = desenhar(c, e, validarCircuito(c, f));
+    expect(d.svg).toContain('Compressor ligado direto no relé');
+    expect(d.svg).toContain('data-g="m1');
+    expect(mapaDeBornes(c, e, f).find((x) => x.n === 15)!.destino).toMatch(/M1/);
+  });
+
+  it('MT-512E 2HP: 115 Vac usa 9 e 10; 230 Vac usa 9 e 11', () => {
+    const f = acharControlador('fullgauge_mt512e_2hp')!;
+    const a = montarEsquema(mt(), f, { tensao: '115', potencia: 'mono', montagem: 'carga_direta' });
+    const b = montarEsquema(mt(), f, { tensao: '230', potencia: 'mono', montagem: 'carga_direta' });
+    expect([a.linha, a.retorno]).toEqual([9, 10]);
+    expect([b.linha, b.retorno]).toEqual([9, 11]);
+  });
+
   it('modelo sem degelo (MT-512E) não tem contatora nem resistência de degelo', () => {
     const e = montarEsquema(mt(), acharControlador('fullgauge_mt512e_2hp')!, opcoesPadrao(mt()));
     expect(e.semDegelo).toBe(true);
