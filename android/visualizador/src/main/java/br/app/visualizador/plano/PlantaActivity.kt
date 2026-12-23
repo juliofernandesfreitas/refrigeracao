@@ -75,7 +75,7 @@ class PlantaActivity : BaseActivity(), PlantaView.Ouvinte {
         projeto = p
         val arquivo = File(p.arquivosDir, caminho)
         anot = Anotacoes(File(p.anotacoesDir, caminho.replace('/', '_') + ".json")).apply { carregar() }
-        monitor = MonitorDesempenho(this, "2D", taxa).apply { arquivo = caminho }
+        monitor = MonitorDesempenho(this, "2D", taxa).also { it.arquivo = caminho }
         fotos = FotoVinculada(this, p.anotacoesDir)
 
         planta = PlantaView(this).also { it.ouvinte = this; it.anotacoes = anot }

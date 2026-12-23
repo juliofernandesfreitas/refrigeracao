@@ -5,7 +5,8 @@ apply plugin: 'org.jetbrains.kotlin.android'
 
 android {
     namespace = "br.app.visualizador"
-    compileSdk = rootProject.ext.compileSdkVersion
+    // O Filament 1.81 exige compilar contra o Android 17 (API 37).
+    compileSdk = 37
 
     defaultConfig {
         // As telas do visualizador usam APIs do Android 11 (janela, insets, taxa da superfície).

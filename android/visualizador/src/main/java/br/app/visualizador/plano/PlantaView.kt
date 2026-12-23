@@ -11,7 +11,7 @@ import android.graphics.Path
 import android.graphics.RectF
 import android.os.Build
 import android.view.GestureDetector
-import android.view.Magnifier
+import android.widget.Magnifier
 import android.view.MotionEvent
 import android.view.ScaleGestureDetector
 import android.view.View

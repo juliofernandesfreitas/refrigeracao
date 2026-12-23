@@ -2,7 +2,9 @@ apply plugin: 'com.android.application'
 
 android {
     namespace = "app.refrigeracao.campo"
-    compileSdk = rootProject.ext.compileSdkVersion
+    // 37 (e não o 36 do resto do projeto) porque o Filament do visualizador exige compilar contra o Android 17.
+    // Só muda a compilação: targetSdk continua 36 e o comportamento do app não muda.
+    compileSdk = 37
     defaultConfig {
         applicationId "app.refrigeracao.campo"
         minSdkVersion rootProject.ext.minSdkVersion
