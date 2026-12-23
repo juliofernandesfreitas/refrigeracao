@@ -46,6 +46,8 @@ export interface SaidaCircuito {
   rotulo: string;
   /** Função do borne na ficha (rele_compressor, rele_degelo…): é conferida contra a ficha. */
   funcao: string;
+  /** Carga desenhada nesta saída, quando o manual não diz qual é (saída programável): vale só para a saída auxiliar. */
+  carga?: { titulo: string; rotulo: string; sub: string };
 }
 
 export interface CircuitoControlador {

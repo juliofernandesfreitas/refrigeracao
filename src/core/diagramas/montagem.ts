@@ -64,7 +64,9 @@ export function montarEsquema(c: CircuitoControlador, ficha: Controlador, opcoes
   const vent = saida(c, 'ventilador');
   if (vent) ramos.push({ id: 'fan', titulo: 'Ventilador do evaporador', grupo: 'fan', origem: { tipo: 'borne', borne: vent.borne }, serie: [], carga: { tipo: 'ventilador_evaporador', rotulo: 'M2', sub: 'EVAPORADOR' } });
   const aux = saida(c, 'auxiliar');
-  if (aux) ramos.push({ id: 'aux', titulo: 'Luz ou alarme', grupo: 'aux', origem: { tipo: 'borne', borne: aux.borne }, serie: [], carga: { tipo: 'luz_auxiliar', rotulo: 'H1', sub: 'LUZ / ALARME' } });
+  if (aux) ramos.push(aux.carga
+    ? { id: 'aux', titulo: aux.carga.titulo, grupo: 'aux', origem: { tipo: 'borne', borne: aux.borne }, serie: [], carga: { tipo: 'carga_generica', rotulo: aux.carga.rotulo, sub: aux.carga.sub } }
+    : { id: 'aux', titulo: 'Luz ou alarme', grupo: 'aux', origem: { tipo: 'borne', borne: aux.borne }, serie: [], carga: { tipo: 'luz_auxiliar', rotulo: 'H1', sub: 'LUZ / ALARME' } });
 
   const polos = o.potencia === 'tri' ? 3 : 2;
   const forca: RamoForca[] = direta ? [] : [{
@@ -130,7 +132,7 @@ export function mapaDeBornes(c: CircuitoControlador, e: Esquema, ficha: Controla
     else if (saidaDoBorne) {
       destino = ramoDaSaida.length ? `${saidaDoBorne.rotulo} → ${ramoDaSaida.map((r) => `${r.carga.rotulo} (${r.titulo.toLowerCase()})`).join(' e ')}.` : `${saidaDoBorne.rotulo}: sem carga própria nesta montagem.`;
       if (ramoDaSaida.length) grupo = `b${n}`;
-    } else if (c.saidas.some((s) => s.nf === n)) destino = 'Contato NF do relé de degelo: sem ligação neste desenho.';
+    } else if (c.saidas.some((s) => s.nf === n)) destino = `Contato NF do relé (${c.saidas.find((s) => s.nf === n)!.rotulo}): sem ligação neste desenho.`;
     else if (sensor) destino = `${sensor.rotulo} (${sensor.sub.toLowerCase()})${sensor.opcional ? ', opcional' : ''}.`;
     else if (c.caixa.linhas.some((l) => l.bornes.some((x) => x.n === n && x.livre))) destino = 'Livre neste desenho.';
     return { n, funcao: b.funcao, rotulo: b.rotulo, destino, grupo };

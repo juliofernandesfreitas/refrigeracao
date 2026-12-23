@@ -224,12 +224,12 @@ describe('as 17 controladoras Full Gauge do pacote do Júlio', () => {
     for (const a of desenhosNoDisco) expect(usados.has(a), a).toBe(true);
   });
 
-  it('a aba Diagrama elétrico mostra o diagrama gráfico onde há circuito (MT-512E 2HP, TC-900E Power) e o desenho do manual nas demais Full Gauge', () => {
+  it('a aba Diagrama elétrico mostra o diagrama gráfico onde há circuito e o desenho do manual nas demais Full Gauge', () => {
     for (const id of FULL_GAUGE_17) {
       const comCircuito = !!acharCircuito(id);
       expect(vistaDaLigacao(acharControlador(id)!, comCircuito), id).toBe(comCircuito ? 'interativo' : 'desenho_fixo');
     }
-    expect(['fullgauge_mt512e_2hp', 'fullgauge_tc900e_power'].every((id) => !!acharCircuito(id))).toBe(true);
+    expect(['fullgauge_mt512e_2hp', 'fullgauge_tc900e_power', 'fullgauge_tc900e_2hp', 'fullgauge_tc900e_log', 'fullgauge_mt512e_faston', 'fullgauge_mt512e_log', 'fullgauge_mt516e'].every((id) => !!acharCircuito(id))).toBe(true);
     // Os outros modelos seguem como estavam: COEL E34B com o diagrama interativo.
     expect(vistaDaLigacao(acharControlador('coel_e34b_wifi')!, true)).toBe('interativo');
     expect(vistaDaLigacao(acharControlador('fullgauge_dcore_eco')!, false)).not.toBe('desenho_fixo');

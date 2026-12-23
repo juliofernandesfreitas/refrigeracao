@@ -17,10 +17,11 @@ export const NOVIDADES: readonly Novidade[] = [
   {
     id: '2026-12-23 20:10',
     versao: '0.1.128',
-    titulo: 'Diagrama elétrico gráfico de volta na MT-512E 2HP e na TC-900E Power',
+    titulo: 'Diagrama elétrico gráfico de volta em 7 controladoras Full Gauge',
     itens: [
-      'Em Consulta › Controladores, a aba Diagrama elétrico dessas duas volta a mostrar o desenho gerado pelo app, com bornes e fios: toque no borne para destacar o circuito, zoom, girar, tela cheia e exportar em PNG, PDF ou SVG. A figura do manual continua logo abaixo, para conferir.',
-      'Na MT-512E 2HP, escolha 115 Vac (bornes 9 e 10) ou 230 Vac (bornes 9 e 11). Nova montagem "Carga direta no relé (como no manual)": o compressor ligado direto nos bornes 15 e 16, como no desenho do fabricante.',
+      'Em Consulta › Controladores, a aba Diagrama elétrico da MT-512E 2HP, MT-512E Faston, MT-512E Log, MT-516E, TC-900E Power, TC-900E 2HP e TC-900E Log volta a mostrar o desenho gerado pelo app, com bornes e fios: toque no borne para destacar o circuito, zoom, girar, tela cheia e exportar em PNG, PDF ou SVG. A figura do manual continua logo abaixo, para conferir.',
+      'Cada circuito foi lido no desenho do manual do próprio modelo. Onde o manual não diz (qual fio é fase e qual é neutro, qual carga a saída 2 da MT-516E comanda), o desenho avisa "a confirmar" em vez de supor.',
+      'Escolha 115 ou 230 Vac conforme o modelo (MT-512E 2HP e Log: bornes 9 e 10 ou 11; Faston: 7 e 8 ou 9; TC-900E: 9 e 10 ou 11). Nova montagem "Carga direta no relé (como no manual)": o compressor ligado direto no relé do controlador, como no desenho do fabricante.',
       'As outras controladoras Full Gauge seguem com a figura do manual.',
     ],
   },

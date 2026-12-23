@@ -53,6 +53,7 @@ function glifo(simbolo: string, x: number, y: number): string {
     case 'solenoide': return `<rect x="${x + 10}" y="${cy - 9}" width="28" height="18" fill="none" stroke="${c}" stroke-width="2.4"/><path d="M${x + 18} ${cy - 9} V${cy - 16} H${x + 30} V${cy - 9}" fill="none" stroke="${c}" stroke-width="2.4"/>`;
     case 'ventilador': return `<circle cx="${cx}" cy="${cy}" r="15" fill="none" stroke="${c}" stroke-width="2.4"/><text x="${cx}" y="${cy + 6}" font-size="17" font-weight="700" text-anchor="middle" fill="${c}">M</text>`;
     case 'compressor': return `<circle cx="${cx}" cy="${cy}" r="15" fill="none" stroke="${c}" stroke-width="2.4"/><text x="${cx}" y="${cy + 1}" font-size="15" font-weight="700" text-anchor="middle" fill="${c}">M</text><text x="${cx}" y="${cy + 12}" font-size="10" text-anchor="middle" fill="${c}">~</text>`;
+    case 'carga': return `<rect x="${cx - 16}" y="${cy - 12}" width="32" height="24" rx="3" fill="none" stroke="${c}" stroke-width="2.4"/><text x="${cx}" y="${cy + 5}" font-size="13" font-weight="700" text-anchor="middle" fill="${c}">X</text>`;
     case 'lampada': return `<circle cx="${cx}" cy="${cy}" r="14" fill="none" stroke="${c}" stroke-width="2.4"/><path d="M${cx - 9} ${cy - 9} L${cx + 9} ${cy + 9} M${cx + 9} ${cy - 9} L${cx - 9} ${cy + 9}" stroke="${c}" stroke-width="2.2"/>`;
     case 'pressostato_alta':
     case 'pressostato_baixa':
