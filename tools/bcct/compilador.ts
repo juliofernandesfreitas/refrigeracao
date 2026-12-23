@@ -449,6 +449,10 @@ export function compilar(op: OpcoesCompilador): ResultadoCompilacao {
       const tipo = texto(r.tipo);
       const alvo = texto(r.alvo);
       if (!vocab.has(tipo) || vocab.get(tipo)!.gerada) continue; // já recusado pelo validador
+      if (/^RSV-\d+$/.test(alvo)) {
+        diag('erro', 'estrutural', 'relacao-com-ressalva', e, `/relacoes/${i}: “${tipo} ${alvo}”: o registro científico não cria relação com cartão do quadro; cite-o em texto`);
+        continue;
+      }
       if (!existe(alvo)) diag('erro', 'estrutural', 'referencia-inexistente', e, `/relacoes/${i}: o alvo ${alvo} de “${tipo}” não existe no registro nem nos documentos`);
       if (!addAresta({ de: e.id, tipo, para: alvo, origem: 'explicita', nota: texto(r.nota) || undefined })) {
         diag('aviso', 'estrutural', 'relacao-repetida', e, `/relacoes/${i}: “${tipo} ${alvo}” aparece mais de uma vez`);

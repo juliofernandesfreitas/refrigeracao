@@ -94,6 +94,14 @@ describe('BCCT · esquemas (etapa J)', () => {
     expect(doEsquema).toEqual([...PREFIXOS_RESERVADOS].sort());
   });
 
+  // RSV-0073, critérios CA-1 e CA-2 (o CA-3 é o teste acima).
+  it('chave de fonte com a forma de um ID de cartão do quadro é recusada, e as parecidas continuam aceitas', () => {
+    const v = criarValidador(PASTA_ESQUEMAS);
+    const fonte = amostras().fonte as Record<string, unknown>;
+    for (const id of ['RSV-0001', 'RSV-10000']) expect(v.validarEntrada({ ...fonte, id }, 'fonte'), id).not.toEqual([]);
+    for (const id of ['CALLEN-1985', 'RSV-CAMPO-2020']) expect(v.validarEntrada({ ...fonte, id }, 'fonte'), id).toEqual([]);
+  });
+
   it('o esquema comum só deixa o autor escrever relações diretas e não geradas', () => {
     const comum = JSON.parse(readFileSync(`${PASTA_ESQUEMAS}/comum.schema.json`, 'utf8'));
     const doEsquema: string[] = comum.$defs.tipoDeRelacao.enum;

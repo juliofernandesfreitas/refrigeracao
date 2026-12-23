@@ -3,8 +3,10 @@
  *
  * Itens de aplicação (BCCT-04), achados, lacunas e perguntas (BCCT-01, 03, 04, 07), investigações e frentes do
  * Programa B (BCCT-11), oportunidades ainda não migradas (BCCT-10 §5.3), nós da taxonomia (BCCT-09) e fichas de
- * teoria (docs/teoria/fichas). O compilador usa o catálogo para saber se um ID citado existe. Só leitura de texto:
- * a primeira coluna de cada linha de tabela Markdown, os nós em negrito do BCCT-09 e os nomes das fichas.
+ * teoria (docs/teoria/fichas) e os cartões do Quadro de Ressalvas (docs/bcct/ressalvas/cartoes). O compilador usa o
+ * catálogo para saber se um ID citado existe. Só leitura de texto: a primeira coluna de cada linha de tabela Markdown,
+ * os nós em negrito do BCCT-09 e os nomes das fichas e dos cartões. Do cartão só se sabe que o ID existe: ele não é
+ * entrada do registro e não ganha validação, revisão nem autorização.
  *
  * Desde a etapa L a taxonomia está no registro (bcct/taxonomia/, gerada do BCCT-09 por tools/bcct/taxonomia.ts) e os
  * nós do registro têm precedência: com ela presente, o compilador não aceita um TX só porque aparece num documento.
@@ -25,6 +27,7 @@ const RE_LINHA = new RegExp(`^\\|\\s*\\**((?:${PREFIXOS_TABELA.join('|')})-\\d+)
 const RE_TX_NEGRITO = /\*\*(TX-\d{2,}(?:\.\d+)*)[ .*]/g;
 const RE_TX_TITULO = /^#{2,6}\s+(TX-\d{2,})\b/;
 const RE_FICHA = /^(F-\d{3,})-.*\.md$/;
+const RE_CARTAO = /^(RSV-\d{4,})-.*\.yaml$/;
 
 function arquivosMd(pasta: string): string[] {
   const out: string[] = [];
@@ -76,6 +79,16 @@ export function lerCatalogo(raizRepositorio: string): Map<string, EntradaCatalog
     }
   } catch {
     /* sem fichas */
+  }
+
+  const pastaCartoes = join(pastaBcct, 'ressalvas', 'cartoes');
+  try {
+    for (const nome of readdirSync(pastaCartoes).sort()) {
+      const m = RE_CARTAO.exec(nome);
+      if (m) incluir({ id: m[1], origem: rel(join(pastaCartoes, nome)) });
+    }
+  } catch {
+    /* sem quadro */
   }
   return cat;
 }

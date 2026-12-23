@@ -57,8 +57,12 @@ const ITENS = ['TER', 'FLU', 'MET', 'CIC', 'DIA', 'EQU', 'SIM', 'PSI', 'CTE', 'A
 const BASE_ID = 'https://bcct.invalid/esquemas/';
 const RE_CHAVE_FONTE = /^[A-Z][A-Z0-9]*(-[A-Z0-9]+)*$/;
 const RE_PREFIXO = /^([A-Z]+)-\d/;
-/** Prefixos de apoio do BCCT-04 (achados, lacunas, perguntas, validações, fontes F-nnn, Programa B). */
-const APOIO = ['ACH', 'LAC', 'PQ', 'VAL', 'F', 'PB', 'FB'];
+/**
+ * Prefixos de apoio do BCCT-04 (achados, lacunas, perguntas, validações, fontes F-nnn, Programa B) e RSV, os cartões
+ * do Quadro de Ressalvas: reservado para nenhuma fonte usar a forma, mas fora de idApoio, porque o registro não se
+ * relaciona com cartões (RSV-0073).
+ */
+const APOIO = ['ACH', 'LAC', 'PQ', 'VAL', 'F', 'PB', 'FB', 'RSV'];
 /** Prefixos reservados a IDs: o resto com a mesma forma (ex.: CALLEN-1985) é chave de fonte. */
 export const PREFIXOS_RESERVADOS: ReadonlySet<string> = new Set<string>([...Object.values(TIPOS).flatMap((d) => d.prefixos as readonly string[]), ...ITENS, ...APOIO]);
 
