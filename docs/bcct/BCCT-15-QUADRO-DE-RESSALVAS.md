@@ -1,6 +1,6 @@
 # BCCT-15 · Quadro de Ressalvas Científicas e Técnicas
 
-**Base de Conhecimento Científico e Técnico (BCCT)** · versão 1.1 · 2026-12-23
+**Base de Conhecimento Científico e Técnico (BCCT)** · versão 1.2 · 2026-12-23
 
 | Campo | Valor |
 |---|---|
@@ -183,7 +183,7 @@ As correções históricas K-AUD, KP e AF ficaram com cartões próprios, porque
 - **Prioridades propostas.** Vieram do documento só as de OBS-L01, OBS-L02, ACH-17/PQ-05 e a da duplicação de trecho; as outras foram propostas na criação e aprovadas pelo Júlio com o quadro (versão 1.1).
 - **IDs que não correspondiam.** Dois IDs foram descartados na montagem por não tratarem do mesmo assunto: `MET-001` (conversões de pressão, não de temperatura) para as conversões nos limites, e `I-08` (fichas de teoria) para a situação das PQ. Os cartões ficaram sem ID histórico nesses pontos.
 - **AF-06 e OBS-L02.** O teste recusou o cartão do AF-06, que dizia ter vindo do repositório e citava o OBS-L02, que só existe na conversa. O vínculo ficou na limitação residual, e o ID saiu da lista. É a regra 7 da seção 4 funcionando.
-- **Prefixo `RSV`.** Foi registrado no BCCT-04 §1, item 6. Ele **não** entrou na lista de prefixos reservados do validador do registro: para isso, seria preciso mudar o esquema comum das entradas científicas (`formaDeId`), o que sai do que foi autorizado. Fica como pendência de governança, no cartão RSV-0073.
+- **Prefixo `RSV`.** Foi registrado no BCCT-04 §1, item 6. Ele **não** entrou na lista de prefixos reservados do validador do registro: para isso, seria preciso mudar o esquema comum das entradas científicas (`formaDeId`), o que sai do que foi autorizado. Fica como pendência de governança, no cartão RSV-0073, com a [proposta técnica](BCCT-15-PROPOSTA-RSV-0073.md) ainda não implementada.
 
 ### 6.5 O que ficou a confirmar
 
@@ -205,3 +205,4 @@ As correções históricas K-AUD, KP e AF ficaram com cartões próprios, porque
 |---|---|---|
 | 1 | 2026-12-23 | Criação do quadro: esquema, 73 cartões, gerador (Markdown, JSON e painel), testes e conciliação com o documento “BCCT — Quadro de Ressalvas Científicas e Técnicas”, rev. 01 |
 | 1.1 | 2026-12-23 | Quadro aprovado pelo Júlio, com as prioridades propostas. 69 cartões passam de “proposta na criação do quadro” para “decisão do Júlio”, com o evento no histórico; nenhum estado mudou. Antes, a situação dizia “Quadro criado, estruturado e preenchido” e a §3.2 dizia que “O Júlio pode confirmá-las ou trocá-las” |
+| 1.2 | 2026-12-23 | §6.4: ligação para a [proposta técnica da RSV-0073](BCCT-15-PROPOSTA-RSV-0073.md), escrita para a auditoria externa. Nenhum estado mudou |

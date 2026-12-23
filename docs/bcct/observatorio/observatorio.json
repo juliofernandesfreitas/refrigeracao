@@ -9859,7 +9859,7 @@
     "bcct": 327,
     "adversariais": 132,
     "arquivos": 84,
-    "duracao_s": 30.58,
+    "duracao_s": 46.06,
     "procedencia": "npm test (vitest com o relatório JSON) medido por tools/bcct/gerar.mjs em 2026-12-23, neste computador; adversariais = tests/bcct/adversariais.test.ts, tests/bcct/complementacao.test.ts, tests/bcct/correcoes-l.test.ts; a duração é a do vitest e não descreve o celular"
    }
   }

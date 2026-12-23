@@ -26,8 +26,11 @@ evidencias:
 - tipo: documento
   local: docs/bcct/BCCT-04-INDICE-MESTRE-CIENTIFICO.md §1
   nota: item 6, RSV-nnnn
+- tipo: documento
+  local: docs/bcct/BCCT-15-PROPOSTA-RSV-0073.md
+  nota: proposta técnica com justificativa, impactos medidos e critérios de aceitação; não implementada
 criterio_de_encerramento: Decisão do Júlio. Reservar RSV no validador e no esquema comum, com teste, ou aceitar a limitação.
-proxima_acao: Aguardar decisão; não alterar o esquema do registro sem autorização.
+proxima_acao: Aguardar a auditoria externa do pacote e a decisão do Júlio sobre a proposta; não alterar o esquema do registro sem autorização.
 etapa_prevista: a definir pelo Júlio
 responsavel: Júlio (decisão)
 dependencias: []
@@ -44,5 +47,8 @@ historico:
   estado: Aberta
 - data: '2026-12-23'
   evento: Prioridade proposta na criação do quadro aprovada pelo Júlio, junto com o quadro. O estado não mudou.
+  estado: Aberta
+- data: '2026-12-23'
+  evento: Proposta técnica escrita para a auditoria externa (BCCT-15-PROPOSTA-RSV-0073.md). Impactos medidos em cópia isolada. Nada implementado; o estado não mudou.
   estado: Aberta
 atualizado: '2026-12-23'

@@ -1,6 +1,6 @@
 # BCCT-14 · Relatório de execução da Fase 1
 
-**Base de Conhecimento Científico e Técnico (BCCT)** · versão 5.4 · 2026-12-23
+**Base de Conhecimento Científico e Técnico (BCCT)** · versão 5.5 · 2026-12-23
 
 | Campo | Valor |
 |---|---|
@@ -1763,6 +1763,14 @@ O pedido autorizou só criar, estruturar e preencher o quadro. Nenhuma correçã
 
 O Júlio aprovou o quadro e as prioridades propostas em 2026-12-23 (BCCT-15, versão 1.1). Nenhum estado de cartão mudou, e nada foi corrigido.
 
+### 6.12 Pacote para a auditoria externa e proposta da RSV-0073 (2026-12-23)
+
+O Júlio pediu o pacote `BCCT-QUADRO-DE-RESSALVAS.zip`, com a [proposta técnica da RSV-0073](BCCT-15-PROPOSTA-RSV-0073.md), e determinou que a etapa R não comece antes da auditoria externa do pacote.
+
+A proposta mediu o efeito de reservar o prefixo `RSV` numa cópia isolada. Reservar só no validador e no esquema passa nos testes atuais, mas faz o compilador tratar como inexistente um cartão citado em título de teste (erro) ou em texto do registro (aviso). A opção recomendada também ensina o catálogo a ler os cartões. **Nada foi implementado**: o validador, o esquema e o catálogo continuam como no `e63e020`, e a RSV-0073 continua Aberta.
+
+**Aguarda:** a auditoria externa do pacote. A conferência por IA não conta como reverificação nem como revisão humana (BCCT-15 §3.3).
+
 ---
 
 ## 7. Etapa R
@@ -1787,3 +1795,4 @@ O Júlio aprovou o quadro e as prioridades propostas em 2026-12-23 (BCCT-15, ver
 | 5.2 | 2026-12-23 | §6.10 nova: correção do ACH-27, aprovada pelo Júlio. Mudaram também o campo “Código alterado” (antes começava com “Nenhum código do app.”), a linha do AL-03 na tabela de alertas, a limitação da varredura (antes: “Uma probabilidade exibida sem o padrão “pontuação × 100 com %” escapa dela.”) e o §6.9 |
 | 5.3 | 2026-12-23 | §6.11 nova: Quadro de Ressalvas ([BCCT-15](BCCT-15-QUADRO-DE-RESSALVAS.md)) |
 | 5.4 | 2026-12-23 | §6.11: aprovação do Quadro de Ressalvas pelo Júlio |
+| 5.5 | 2026-12-23 | §6.12 nova: pacote para a auditoria externa e proposta da RSV-0073, não implementada |

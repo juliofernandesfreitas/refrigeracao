@@ -125,7 +125,7 @@ IDs históricos distintos vinculados aos cartões ativos: 82.
 | [RSV-0065](#rsv-0065) | baixa | Aberta | Restrições e hipóteses em texto livre | KF-9 | Depende de autorização. |
 | [RSV-0068](#rsv-0068) | baixa | Planejada | Itens de aplicação sem esquema | J-12 | Não antecipar sem autorização. |
 | [RSV-0069](#rsv-0069) | baixa | Aberta | CAU com nomes curtos de sintomas e falhas | J-10 | Depende de autorização. |
-| [RSV-0073](#rsv-0073) | baixa | Aberta | Prefixo RSV registrado no BCCT-04, mas fora dos prefixos reservados do validador | — | Aguardar decisão; não alterar o esquema do registro sem autorização. |
+| [RSV-0073](#rsv-0073) | baixa | Aberta | Prefixo RSV registrado no BCCT-04, mas fora dos prefixos reservados do validador | — | Aguardar a auditoria externa do pacote e a decisão do Júlio sobre a proposta; não alterar o esquema do registro sem autorização. |
 
 ## Corrigidas, aguardando reverificação (24)
 
@@ -2385,9 +2385,9 @@ Nenhum cartão.
 | Descrição | O prefixo RSV-nnnn foi registrado no BCCT-04 §1, item 6, mas não entrou em PREFIXOS_RESERVADOS do validador do registro, porque isso exigiria mudar o esquema comum das entradas científicas (formaDeId). Uma chave de fonte com a forma RSV-nnnn seria aceita como fonte. |
 | Impacto | Risco baixo de colisão entre uma chave de fonte e um ID de ressalva; nenhuma entrada do registro cita RSV hoje. |
 | Condições de ocorrência | Só se alguém criar uma fonte com chave no formato RSV-nnnn. |
-| Evidências | codigo: tools/bcct/validador.ts (lista APOIO e PREFIXOS_RESERVADOS sem RSV); documento: bcct/esquemas/comum.schema.json (formaDeId; o teste tests/bcct/esquemas.test.ts exige que o esquema e o validador tenham os mesmos prefixos); documento: docs/bcct/BCCT-04-INDICE-MESTRE-CIENTIFICO.md §1 (item 6, RSV-nnnn) |
+| Evidências | codigo: tools/bcct/validador.ts (lista APOIO e PREFIXOS_RESERVADOS sem RSV); documento: bcct/esquemas/comum.schema.json (formaDeId; o teste tests/bcct/esquemas.test.ts exige que o esquema e o validador tenham os mesmos prefixos); documento: docs/bcct/BCCT-04-INDICE-MESTRE-CIENTIFICO.md §1 (item 6, RSV-nnnn); documento: docs/bcct/BCCT-15-PROPOSTA-RSV-0073.md (proposta técnica com justificativa, impactos medidos e critérios de aceitação; não implementada) |
 | Critério de encerramento | Decisão do Júlio. Reservar RSV no validador e no esquema comum, com teste, ou aceitar a limitação. |
-| Próxima ação | Aguardar decisão; não alterar o esquema do registro sem autorização. |
+| Próxima ação | Aguardar a auditoria externa do pacote e a decisão do Júlio sobre a proposta; não alterar o esquema do registro sem autorização. |
 | Etapa prevista | a definir pelo Júlio |
 | Responsável | Júlio (decisão) |
 | Dependências | — |
@@ -2397,5 +2397,5 @@ Nenhum cartão.
 | Autorização de uso | não se aplica |
 | Reverificação | nenhuma registrada |
 | Limitações residuais | — |
-| Histórico | 2026-12-23: Aberto na criação do quadro. O prefixo foi acrescentado ao validador e retirado, porque o teste dos esquemas exige a mesma lista no esquema comum, que não foi autorizado mudar. [Aberta] · 2026-12-23: Prioridade proposta na criação do quadro aprovada pelo Júlio, junto com o quadro. O estado não mudou. [Aberta] |
+| Histórico | 2026-12-23: Aberto na criação do quadro. O prefixo foi acrescentado ao validador e retirado, porque o teste dos esquemas exige a mesma lista no esquema comum, que não foi autorizado mudar. [Aberta] · 2026-12-23: Prioridade proposta na criação do quadro aprovada pelo Júlio, junto com o quadro. O estado não mudou. [Aberta] · 2026-12-23: Proposta técnica escrita para a auditoria externa (BCCT-15-PROPOSTA-RSV-0073.md). Impactos medidos em cópia isolada. Nada implementado; o estado não mudou. [Aberta] |
 | Atualizado | 2026-12-23 |
