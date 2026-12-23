@@ -7,7 +7,7 @@
 | Doc | Título | O que responde | Situação |
 |---|---|---|---|
 | [00](BCCT-00-DIRETRIZ-CIENTIFICA-ESTRATEGICA.md) | Diretriz científica estratégica | O que o Júlio determinou, e onde cada ponto virou regra. Versão 1 (seção 1), segunda diretriz (seção 4) e aprovação com autorização da Fase 1 (seção 7) | Diretriz em vigor (versões 1, 2 e 3) |
-| [01](BCCT-01-AUDITORIA-CIENTIFICA.md) | Auditoria científica | O que está certo, errado ou frágil no app hoje (26 achados) | Aprovada como diagnóstico inicial |
+| [01](BCCT-01-AUDITORIA-CIENTIFICA.md) | Auditoria científica | O que está certo, errado ou frágil no app hoje (26 achados na auditoria inicial e o ACH-27, de 2026-12-23) | Aprovada como diagnóstico inicial |
 | [02](BCCT-02-INVENTARIO-DE-CONHECIMENTO.md) | Inventário do conhecimento | Os 130 itens que o código usa, com fonte, código, teste e classificação | Revisado (1.2) |
 | [03](BCCT-03-MAPA-DE-LACUNAS.md) | Mapa de lacunas | O que o app ainda não sabe (34 lacunas) | Revisado (1.1) |
 | [04](BCCT-04-INDICE-MESTRE-CIENTIFICO.md) | Índice mestre | Regras de ID (sem limite de quantidade) e índices cruzados | Revisado (2.1) |

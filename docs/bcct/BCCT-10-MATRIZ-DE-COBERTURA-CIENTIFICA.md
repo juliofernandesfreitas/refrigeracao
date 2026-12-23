@@ -294,7 +294,7 @@ A frente de pesquisa do Programa B de cada disciplina é `FB-nn`, com o mesmo n�
 |---|---|---|---|---|---|---|---|---|
 | TX-44 Confiabilidade | D3 | 0 | C2 | — | — | — | — | — |
 | TX-45 Segurança | D3 | 0 | C2 | — | — | LAC-01 | — | PQ-17 |
-| TX-46 Diagnóstico de falhas | D4 (D5 em TX-46.2) | 15 | C5 | — | DIA-003, DIA-004, DIA-006, SIM-001, SIM-002 (14) | LAC-02, LAC-30, LAC-31 | ACH-01, ACH-02, ACH-09, ACH-17 | PQ-03, PQ-04, PQ-05, PQ-29 |
+| TX-46 Diagnóstico de falhas | D4 (D5 em TX-46.2) | 15 | C5 | — | DIA-003, DIA-004, DIA-006, SIM-001, SIM-002 (14) | LAC-02, LAC-30, LAC-31 | ACH-01, ACH-02, ACH-09, ACH-17, ACH-27 | PQ-03, PQ-04, PQ-05, PQ-29 |
 | TX-47 IA aplicada | D4 | 4 | C5 | — | — (4) | LAC-27 | ACH-20 | PQ-28 |
 | TX-48 Engenharia do conhecimento | D4 | 0 | C3 | — | — | LAC-34 | ACH-23, ACH-26 | — |
 | TX-49 Normalização | D3 | 0 | C3 | — | — | LAC-24 | — | PQ-27 |
@@ -309,7 +309,7 @@ A frente de pesquisa do Programa B de cada disciplina é `FB-nn`, com o mesmo n�
 | TX-55 Fatores humanos e ergonomia | D3 | 0 | C2 | — | — | — | — | — |
 | TX-58 História da ciência e da tecnologia do frio | D3 | 0 | C2 | — | — | — | — | — |
 
-**Conferência das atribuições:** as 34 lacunas, os 26 achados e as 30 perguntas aparecem cada um uma única vez nas tabelas acima, na disciplina do seu assunto principal. Muitos tocam outras disciplinas também; as ligações secundárias estão no BCCT-09, na linha *No app* de cada subdisciplina.
+**Conferência das atribuições:** as 34 lacunas, os 27 achados (26 da auditoria inicial e o ACH-27, de 2026-12-23) e as 30 perguntas aparecem cada um uma única vez nas tabelas acima, na disciplina do seu assunto principal. Muitos tocam outras disciplinas também; as ligações secundárias estão no BCCT-09, na linha *No app* de cada subdisciplina.
 
 **Totais conferidos com o BCCT-08:** 14 itens validados (V3+) e 19 itens com confiabilidade D ou E, os mesmos números do [BCCT-08](BCCT-08-MATRIZ-DE-VALIDACAO.md), §7.
 
@@ -550,3 +550,4 @@ Enquanto estiver na fase 1:
 | 2.2 | 2026-12-10 | Etapa K+ ([BCCT-14](BCCT-14-RELATORIO-DA-FASE-1.md), §4): nota na seção 1.3 sobre como o compilador aplica a escala VC (critérios cumulativos, escopo da evidência, lei consolidada) e a divergência entre o exemplo “outra formulação” e a regra 3 do BCCT-12 §7.9, deixada para o Júlio. Nenhum nível ou critério foi redefinido |
 | 2.3 | 2026-12-13 | Complementação final da K+ ([BCCT-14](BCCT-14-RELATORIO-DA-FASE-1.md), §5), harmonização pedida pelo Júlio. **Linha VC2 da §1.3 reescrita**; texto anterior: “Confirmação **independente**: outro grupo, outros dados ou outra formulação concordam dentro do domínio”. Tabela nova das classes de comparação (verificação matemática, computacional e cruzada; validação científica empírica). Item “Escopo” ampliado (texto anterior: “A VC aparece com o escopo da evidência: abrangência, grandezas e faixa dos pontos executados. Uma medição num ponto não valida a faixa inteira.”) e item “Domínios” novo. O item “Divergência para o Júlio” (texto anterior: “O exemplo “outra formulação” da linha VC2 diverge da regra 3 do BCCT-12, §7.9, segundo a qual VC só sobe com experimento ou campo. O compilador segue a regra 3 até a decisão do Júlio.”) virou “Harmonização com o BCCT-12 §7.9”. Nenhuma entrada mudou de nível |
 | 2.4 | 2026-12-17 | Etapa L ([BCCT-14](BCCT-14-RELATORIO-DA-FASE-1.md), §6.5): nota da seção 7.3 sobre o Observatório implementado; seção 7.6, fase 2 marcada como feita (texto anterior da coluna “Quando”: “Depois do piloto do registro (BCCT-12, §16)”) e nota na fase 3 sobre o painel; nota na seção 7.7 sobre os valores calculados e as divergências da escala C. Nenhum valor das tabelas mudou |
+| 2.5 | 2026-12-23 | §4, linha da TX-46: ACH-27 acrescentado (era “ACH-01, ACH-02, ACH-09, ACH-17”); conferência das atribuições com 27 achados (era “os 26 achados”). A tabela do §7.7 continua com os valores de 2026-12-09: o I-16 conta 26 achados naquela data e 27 a partir de 2026-12-23 |

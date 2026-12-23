@@ -1,6 +1,6 @@
 {
  "versao": 1,
- "dataDeReferencia": "2026-12-17",
+ "dataDeReferencia": "2026-12-23",
  "regras": [
   "Sem percentual: os valores são contagens, sempre com o universo escrito (BCCT-10 §7.5, regras 1 e 2).",
   "As famílias de indicadores nunca se somam: maturidade documental não é conhecimento validado (BCCT-10 §1.4, regra 4).",
@@ -409,11 +409,11 @@
    "tamanhoDoUniverso": null,
    "valores": {
     "LAC": 34,
-    "ACH": 26,
+    "ACH": 27,
     "PQ": 30,
     "citadas por entradas do registro": 1
    },
-   "texto": "34 LAC (P1: 2 · P2: 9 · P3: 17 · P4: 6); 26 ACH (S2: 6 · S3: 15 · S4: 5); 30 PQ (onda 1: 5 · onda 2: 8 · onda 3: 9 · onda 4: 8); 1 delas citadas por entradas do registro",
+   "texto": "34 LAC (P1: 2 · P2: 9 · P3: 17 · P4: 6); 27 ACH (S2: 6 · S3: 16 · S4: 5); 30 PQ (onda 1: 5 · onda 2: 8 · onda 3: 9 · onda 4: 8); 1 delas citadas por entradas do registro",
    "fonte": "tabelas dos documentos; registro (textos que citam os IDs)",
    "computavel": true,
    "nota": "Os documentos não têm campo de situação para LAC, ACH e PQ: “respondida” ou “fechada” não é computável. Citação pelo registro não quer dizer que a pendência foi resolvida.",
@@ -5231,7 +5231,8 @@
     "ACH-01",
     "ACH-02",
     "ACH-09",
-    "ACH-17"
+    "ACH-17",
+    "ACH-27"
    ],
    "pq": [
     "PQ-03",
@@ -6284,7 +6285,7 @@
     "src/ui/Contestar.tsx:72",
     "src/ui/ResultadoDiagnostico.tsx:137"
    ],
-   "como": "não verificável automaticamente por inteiro. Varredura textual de apoio em src/ e netlify/: linhas que multiplicam uma pontuação por 100 e escrevem o sinal de porcentagem (fora largura de barra em CSS). As ocorrências de código legado (lista LEGADO_PONTUACAO_PERCENTUAL) ficam como erro de legado à espera de decisão do Júlio; uma ocorrência nova faz o teste falhar. Exibição como probabilidade sem esse padrão textual escapa da varredura."
+   "como": "não verificável automaticamente por inteiro. Varredura textual de apoio em src/ e netlify/: linhas que multiplicam uma pontuação por 100 e escrevem o sinal de porcentagem (fora largura de barra em CSS). As ocorrências de código legado (lista LEGADO_PONTUACAO_PERCENTUAL) ficam como erro de legado, registrado como ACH-27 por decisão do Júlio em 2026-12-23 (BCCT-01, §4.3); a correção da interface depende de aprovação, e uma ocorrência nova faz o teste falhar. Exibição como probabilidade sem esse padrão textual escapa da varredura."
   },
   {
    "situacao": "com-ocorrencia",
@@ -6338,7 +6339,7 @@
    "alerta": "Contradição aberta há mais de 90 dias",
    "gravidade": "aviso",
    "ocorrencias": [],
-   "como": "as contradições do §6.1 estão na matriz desde 2026-12-09 (primeira versão do BCCT-10); na data de referência (2026-12-17) são 8 dias, limite inferior da idade de cada uma"
+   "como": "as contradições do §6.1 estão na matriz desde 2026-12-09 (primeira versão do BCCT-10); na data de referência (2026-12-23) são 14 dias, limite inferior da idade de cada uma"
   },
   {
    "situacao": "sem-ocorrencia",
@@ -9518,8 +9519,8 @@
    "rotulo": "L",
    "descricao": "Etapa L: correções AF, taxonomia no registro e Observatório",
    "commit": "árvore de trabalho na geração",
-   "data": "2026-12-17",
-   "procedencia": "registro compilado e documentos lidos na geração; testes: medição de 2026-12-17 (docs/bcct/observatorio/medicao-testes.json)",
+   "data": "2026-12-23",
+   "procedencia": "registro compilado e documentos lidos na geração; testes: medição de 2026-12-23 (docs/bcct/observatorio/medicao-testes.json)",
    "registro": {
     "compilador": true,
     "entradas": 98,
@@ -9844,7 +9845,7 @@
      "D": 17,
      "E": 2
     },
-    "achados": 26,
+    "achados": 27,
     "lacunas": 34,
     "perguntas": 30,
     "investigacoes": 104,
@@ -9856,14 +9857,14 @@
     "fichas": 3
    },
    "testes": {
-    "total": 1136,
-    "passaram": 1136,
+    "total": 1137,
+    "passaram": 1137,
     "falharam": 0,
-    "bcct": 298,
+    "bcct": 299,
     "adversariais": 132,
     "arquivos": 82,
-    "duracao_s": 39.12,
-    "procedencia": "npm test (vitest com o relatório JSON) medido por tools/bcct/gerar.mjs em 2026-12-17, neste computador; adversariais = tests/bcct/adversariais.test.ts, tests/bcct/complementacao.test.ts, tests/bcct/correcoes-l.test.ts; a duração é a do vitest e não descreve o celular"
+    "duracao_s": 29.83,
+    "procedencia": "npm test (vitest com o relatório JSON) medido por tools/bcct/gerar.mjs em 2026-12-23, neste computador; adversariais = tests/bcct/adversariais.test.ts, tests/bcct/complementacao.test.ts, tests/bcct/correcoes-l.test.ts; a duração é a do vitest e não descreve o celular"
    }
   }
  ],
@@ -10002,17 +10003,23 @@
    ],
    "retiradas": [],
    "mudaram": [],
-   "documentos": [],
+   "documentos": [
+    {
+     "campo": "achados",
+     "antes": "26",
+     "depois": "27"
+    }
+   ],
    "testes": [
     {
      "campo": "total",
      "antes": 1063,
-     "depois": 1136
+     "depois": 1137
     },
     {
      "campo": "bcct",
      "antes": 225,
-     "depois": 298
+     "depois": 299
     },
     {
      "campo": "adversariais",

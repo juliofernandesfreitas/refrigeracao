@@ -18,6 +18,7 @@ import {
   PASTA_OBSERVATORIO,
   celulas,
   idsCitados,
+  lerAchados,
   observar,
   pontuacaoComoPercentual,
   relatorios,
@@ -89,7 +90,8 @@ describe('Observatório · os 21 indicadores (BCCT-10 §7.7)', () => {
     expect(ind('I-11').valores).toEqual({ V0: 14, V1: 68, V2: 34, V3: 14, V4: 0, V5: 0 });
     expect(ind('I-12').valores).toEqual({ 'V4 ou V5': 0 });
     expect(ind('I-13').valores).toEqual({ A: 30, B: 40, C: 41, D: 17, E: 2 });
-    expect(ind('I-16').valores).toMatchObject({ LAC: 34, ACH: 26, PQ: 30 });
+    // I-16: o plano de 2026-12-09 tinha 26 ACH; o ACH-27 entrou em 2026-12-23 (BCCT-01, §4.3), por decisão do Júlio.
+    expect(ind('I-16').valores).toMatchObject({ LAC: 34, ACH: 27, PQ: 30 });
     expect(ind('I-17').tamanhoDoUniverso).toBe(104);
     expect(ind('I-18').valores).toMatchObject({ 'BCCT-10 §6.1': 7 });
     expect(ind('I-19').tamanhoDoUniverso).toBe(18);
@@ -153,6 +155,16 @@ describe('Observatório · alertas (BCCT-10 §7.4)', () => {
     expect(a.situacao).toBe('legado');
     expect(a.ocorrencias.length).toBeGreaterThan(0);
     for (const oc of a.ocorrencias) expect(LEGADO_PONTUACAO_PERCENTUAL).toContain(oc.slice(0, oc.lastIndexOf(':')));
+  });
+
+  it('AL-03 registrado como ACH-27: o achado existe no BCCT-01, cita as três linhas legadas e o alerta o menciona', () => {
+    const md = readFileSync(join(RAIZ, 'docs/bcct/BCCT-01-AUDITORIA-CIENTIFICA.md'), 'utf8');
+    const ach = lerAchados(md).find((x) => x.id === 'ACH-27')!;
+    expect(ach).toBeDefined();
+    expect(ach.classe).toBe('S3');
+    const detalhe = md.slice(md.indexOf('#### ACH-27'));
+    for (const f of LEGADO_PONTUACAO_PERCENTUAL) expect(detalhe).toContain(f);
+    expect(o.alertas.find((x) => x.id === 'AL-03')!.como).toContain('ACH-27');
   });
 
   it('controle positivo do AL-03: uma ocorrência nova num arquivo fora da lista de legado é encontrada', () => {

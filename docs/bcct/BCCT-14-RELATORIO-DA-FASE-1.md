@@ -1537,7 +1537,7 @@ Onde há documento comum, o cálculo bate com o plano:
 - I-11: V0 14, V1 68, V2 34, V3 14;
 - I-12: nenhum item em V4 ou V5;
 - I-13: A 30, B 40, C 41, D 17, E 2;
-- I-16: 34 LAC, 26 ACH, 30 PQ;
+- I-16: 34 LAC, 26 ACH, 30 PQ (27 ACH desde 2026-12-23, com o ACH-27; ver o achado AL-03 abaixo);
 - I-17: 104 investigações;
 - I-18: 7 contradições;
 - I-19: 18 oportunidades.
@@ -1573,7 +1573,7 @@ A causa é a mesma nas cinco. O BCCT-10 conta texto fora do registro (especifica
 | Alerta | Situação |
 |---|---|
 | AL-01 · confiabilidade D ou E | 19 itens, como aviso de legado, um por um |
-| AL-03 · pontuação exibida como probabilidade | 3 ocorrências legadas |
+| AL-03 · pontuação exibida como probabilidade | 3 ocorrências legadas (ACH-27) |
 | AL-04 · CAU sem evidência contrária | 3 |
 | AL-05 · RIN sem caso CV | 1 |
 | Os demais | Sem ocorrência |
@@ -1592,7 +1592,13 @@ O que foi feito:
 - **Alerta visível.** Ele aparece como erro de legado, com as três linhas, na mesma lógica que o §7.4 aplica aos itens D e E.
 - **Ocorrência nova falha o teste.** Fora da lista `LEGADO_PONTUACAO_PERCENTUAL`, ela faz o teste do Observatório falhar.
 
-Essa classificação como legado é escolha minha, não decisão do Júlio. Também cabe a ele decidir se o achado ganha ID ACH.
+**Decisão do Júlio (2026-12-23): registrar como achado.** O achado é o **ACH-27** (S3), no [BCCT-01](BCCT-01-AUDITORIA-CIENTIFICA.md), §4.2 e §4.3. Ele também foi ligado ao BCCT-04 (§3.6: DIA-008, DIA-011 e IA-003), à PQ-05 no BCCT-07 e à linha da TX-46 no BCCT-10.
+
+O que continua igual:
+
+- o alerta segue como erro de legado e agora cita o ACH-27;
+- a correção da tela e do contexto enviado à IA continua sem implementar: depende de aprovação, pela regra de ouro;
+- o código já era assim no commit da auditoria inicial (`93b4f69`), e a auditoria não o tinha apontado.
 
 **Fila de pesquisa.** Segue os critérios 1 a 4 do BCCT-11 §4.1:
 
@@ -1667,7 +1673,7 @@ A duração medida dos testes é a deste contêiner de nuvem, com dois relatóri
 ### 6.9 O que pedir a um revisor
 
 - Abrir o `painel.html` e conferir três números contra o registro: o I-05, o I-14 e o I-10.
-- Conferir as três linhas do AL-03 na interface e decidir o encaminhamento.
+- Conferir as três linhas do ACH-27 (AL-03) e decidir se aprova a correção da interface e do contexto enviado à IA.
 - Conferir uma página de disciplina com entrada (TX-07 ou TX-27) e uma sem entrada.
 - Fazer a revisão humana de uma entrada, para exercitar o caminho de R0 a R2.
 
@@ -1691,3 +1697,4 @@ A duração medida dos testes é a deste contêiner de nuvem, com dois relatóri
 | 3 | 2026-12-10 | Seção 4 nova: relatório da etapa K+ (consolidação e robustez, achados K-AUD-01 a K-AUD-10). A antiga seção 4, “Etapas L e R”, virou a seção 5; na linha da etapa L, “espera a aprovação da etapa K pelo Júlio” passou a “espera a aprovação das etapas K e K+ pelo Júlio”. O histórico passou a ser a seção 6. Seção 3 sem mudança de texto, com nota que remete à 4.7 (o que foi superado). Cabeçalho e seção 0 atualizados |
 | 4 | 2026-12-13 | Seção 5 nova: complementação final da K+ (K-AUD-09, KP-01, KP-02, KP-03 e harmonização dos níveis de validação entre o BCCT-10 e o BCCT-12; decisões KF-1 a KF-12). A antiga seção 5, “Etapas L e R”, virou a seção 6; na tabela, “Situação em 2026-12-10” passou a “Situação em 2026-12-13”, e na linha da etapa L, “espera a aprovação das etapas K e K+ pelo Júlio” passou a “espera a aprovação das etapas K e K+, com a complementação final, pelo Júlio”. O histórico passou a ser a seção 7. Seção 4 sem mudança de texto, com nota que remete à 5.10 (o que foi superado). Cabeçalho, linha “Código alterado” e seção 0 atualizados; situação anterior: “Etapas J, K e K+ executadas e apresentadas ao Júlio; etapas L e R não iniciadas” |
 | 5 | 2026-12-17 | Seção 6 nova: etapa L (correções AF-01 a AF-10 da auditoria final da K+, reverificação da etapa J, taxonomia no registro, Observatório com os 21 indicadores e o painel). A antiga seção 6, “Etapas L e R”, virou a seção 7, “Etapa R”; texto anterior da tabela: “L · Taxonomia e Observatório: Não iniciada; espera a aprovação das etapas K e K+, com a complementação final, pelo Júlio” e “R · Bancada de validação: Não iniciada”. O histórico passou a ser a seção 8. Cabeçalho atualizado |
+| 5.1 | 2026-12-23 | §6.5: decisão do Júlio sobre o AL-03, registrado como ACH-27. O texto anterior era “Essa classificação como legado é escolha minha, não decisão do Júlio. Também cabe a ele decidir se o achado ganha ID ACH.” Também mudaram: a linha do I-16 (27 ACH desde 2026-12-23), a tabela de alertas e o §6.9 |

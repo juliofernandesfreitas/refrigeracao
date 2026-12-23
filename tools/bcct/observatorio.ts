@@ -809,8 +809,8 @@ export function pontuacaoComoPercentual(raiz: string, pastas = ['src', 'netlify'
 /**
  * Ocorrências do alerta de pontuação em percentual que já existiam no código legado quando o Observatório nasceu
  * (2026-12-17), conferidas por leitura. Ficam visíveis como erro de legado (a mesma lógica que o BCCT-10 §7.4 aplica aos
- * itens D e E); uma ocorrência nova, fora desta lista, é erro e faz o teste falhar. A correção mexe na interface e
- * depende da aprovação do Júlio.
+ * itens D e E); uma ocorrência nova, fora desta lista, é erro e faz o teste falhar. Registradas como ACH-27
+ * (BCCT-01, §4.3) por decisão do Júlio em 2026-12-23. A correção mexe na interface e depende da aprovação do Júlio.
  */
 export const LEGADO_PONTUACAO_PERCENTUAL = ['src/core/debate.ts', 'src/ui/Contestar.tsx', 'src/ui/ResultadoDiagnostico.tsx'];
 
@@ -1290,7 +1290,7 @@ export function observar(op: OpcoesObservatorio): Observatorio {
     gravidade: 'erro',
     situacao: pontuacaoNova.length ? 'com-ocorrencia' : pontuacao.length ? 'legado' : 'nao-verificavel',
     ocorrencias: pontuacao,
-    como: 'não verificável automaticamente por inteiro. Varredura textual de apoio em src/ e netlify/: linhas que multiplicam uma pontuação por 100 e escrevem o sinal de porcentagem (fora largura de barra em CSS). As ocorrências de código legado (lista LEGADO_PONTUACAO_PERCENTUAL) ficam como erro de legado à espera de decisão do Júlio; uma ocorrência nova faz o teste falhar. Exibição como probabilidade sem esse padrão textual escapa da varredura.',
+    como: 'não verificável automaticamente por inteiro. Varredura textual de apoio em src/ e netlify/: linhas que multiplicam uma pontuação por 100 e escrevem o sinal de porcentagem (fora largura de barra em CSS). As ocorrências de código legado (lista LEGADO_PONTUACAO_PERCENTUAL) ficam como erro de legado, registrado como ACH-27 por decisão do Júlio em 2026-12-23 (BCCT-01, §4.3); a correção da interface depende de aprovação, e uma ocorrência nova faz o teste falhar. Exibição como probabilidade sem esse padrão textual escapa da varredura.',
   });
   alerta({ id: 'AL-04', alerta: 'Relação causal sem evidência contrária', gravidade: 'aviso', ocorrencias: diagsDe(['cau-sem-evidencia-contra']), como: 'diagnóstico cau-sem-evidencia-contra do compilador' });
   alerta({ id: 'AL-05', alerta: 'Regra de diagnóstico sem caso de validação', gravidade: 'aviso', ocorrencias: rinSemCV.map((e) => e.id), como: `entradas RIN sem caso CV que as verifique ou valide (${rins.length} RIN no registro)` });

@@ -1,6 +1,6 @@
 # Observatório de Conhecimento Científico e Técnico · resumo geral
 
-> Gerado por `tools/bcct/observatorio.ts` (`npm run bcct:gerar`) a partir do registro científico (`bcct/`), do compilador e das tabelas dos documentos de governança. **Não editar à mão** (BCCT-10 §7.5). Data de referência: 2026-12-17.
+> Gerado por `tools/bcct/observatorio.ts` (`npm run bcct:gerar`) a partir do registro científico (`bcct/`), do compilador e das tabelas dos documentos de governança. **Não editar à mão** (BCCT-10 §7.5). Data de referência: 2026-12-23.
 
 O Observatório lê o registro e mostra; ele não produz conhecimento nem promove nenhuma entrada (BCCT-10 §7.1). Painel interativo: [`painel.html`](painel.html). Dados: [`observatorio.json`](observatorio.json).
 
@@ -34,7 +34,7 @@ As famílias não se somam. “No plano” é o valor contado à mão em 2026-12
 | I-13 | Científico | Itens do app por confiabilidade | 130 itens do inventário | A: 30 · B: 40 · C: 41 · D: 17 · E: 2, de 130 itens | A: 30 · B: 40 · C: 41 · D: 17 · E: 2 |
 | I-14 | Científico | Entradas por nível VC e casos de validação por grau de independência | 24 entradas de conhecimento; 14 casos CV executados | entradas: VC0: 23 · VC1: 1 · VC2: 0 · VC3: 0; casos por independência: experimento: 1 · implementacao: 8 · modelo: 5; casos por classe de comparação: validacao-empirica: 1 · verificacao-computacional: 8 · verificacao-cruzada: 5; 14 de 14 casos passaram | 0 |
 | I-15 | Governança | Itens do app com autorização AL e entradas com A1 | 130 itens em uso no app; 24 entradas do registro | itens: AL 130 de 130 (por definição, BCCT-12 §4.6: tudo o que o app usava antes da governança é legado); entradas: A0: 24 · A1: 0 · AL: 0 | AL: todos os que estão no app · A1: 0 (a porta ainda não existe) |
-| I-16 | Pesquisa | Lacunas, achados e perguntas do Programa A | BCCT-01, BCCT-03 e BCCT-07 | 34 LAC (P1: 2 · P2: 9 · P3: 17 · P4: 6); 26 ACH (S2: 6 · S3: 15 · S4: 5); 30 PQ (onda 1: 5 · onda 2: 8 · onda 3: 9 · onda 4: 8); 1 delas citadas por entradas do registro | 34 LAC · 26 ACH · 30 PQ; nenhuma PQ registrada como respondida |
+| I-16 | Pesquisa | Lacunas, achados e perguntas do Programa A | BCCT-01, BCCT-03 e BCCT-07 | 34 LAC (P1: 2 · P2: 9 · P3: 17 · P4: 6); 27 ACH (S2: 6 · S3: 16 · S4: 5); 30 PQ (onda 1: 5 · onda 2: 8 · onda 3: 9 · onda 4: 8); 1 delas citadas por entradas do registro | 34 LAC · 26 ACH · 30 PQ; nenhuma PQ registrada como respondida |
 | I-17 | Pesquisa | Investigações do Programa B por situação | 104 investigações PB registradas (BCCT-11 §7) | 104 propostas, por ciclo: B1: 25 · B2: 26 · B3: 11 · B4: 15 · B5: 27; 4 citadas por entradas do registro | 104 propostas (64 da versão 1 e 40 novas: PB-065 a PB-104), em 5 ciclos; concluídas: 0 |
 | I-18 | Pesquisa | Contradições abertas | BCCT-10 §6.1 e relações contradiz do registro | 7 na matriz (§6.1) e 0 relações contradiz no registro | 7 |
 | I-19 | Aplicação | Oportunidades por estado | 18 OPO registradas (BCCT-10 §5.3); 1 com entrada no registro | registrada: 17 · analisada: 1 · priorizada: 0 · aprovada: 0 · implementada: 0 · descartada: 0, de 18 oportunidades; o estado do registro tem precedência sobre o da tabela | 18 registradas; 0 analisadas, priorizadas ou descartadas (BCCT-11, §15.3) |
@@ -61,13 +61,13 @@ As famílias não se somam. “No plano” é o valor contado à mão em 2026-12
 |---|---|---|---|---|---|
 | AL-01 | Item ou entrada usada por cálculo do app com confiabilidade D ou E | aviso | ocorrência de legado | TER-005 (D, AL); MET-004 (D, AL); MET-006 (D, AL); CIC-004 (D, AL); CIC-006 (D, AL); DIA-003 (D, AL); DIA-004 (D, AL); DIA-006 (D, AL); SIM-001 (D, AL); SIM-002 (D, AL); CTE-016 (D, AL); CTE-018 (D, AL); ADG-010 (D, AL); SEL-003 (D, AL); SEL-004 (E, AL); SEL-005 (D, AL); SEL-008 (E, AL); SEL-009 (D, AL); CMP-001 (D, AL) | itens do BCCT-02 com C = D ou E (19 de 130): aviso de legado, dívida conhecida; entrada nova em uso (U1) com natureza heurística, hipótese ou não validada seria erro (0) |
 | AL-02 | Entrada A1 sem o mínimo da classe; funcionalidade usando entrada A0 | erro | sem ocorrência | — | diagnósticos de autorização do compilador (camada autorização) |
-| AL-03 | Pontuação heurística exibida como probabilidade | erro | ocorrência de legado | src/core/debate.ts:79; src/ui/Contestar.tsx:72; src/ui/ResultadoDiagnostico.tsx:137 | não verificável automaticamente por inteiro. Varredura textual de apoio em src/ e netlify/: linhas que multiplicam uma pontuação por 100 e escrevem o sinal de porcentagem (fora largura de barra em CSS). As ocorrências de código legado (lista LEGADO_PONTUACAO_PERCENTUAL) ficam como erro de legado à espera de decisão do Júlio; uma ocorrência nova faz o teste falhar. Exibição como probabilidade sem esse padrão textual escapa da varredura. |
+| AL-03 | Pontuação heurística exibida como probabilidade | erro | ocorrência de legado | src/core/debate.ts:79; src/ui/Contestar.tsx:72; src/ui/ResultadoDiagnostico.tsx:137 | não verificável automaticamente por inteiro. Varredura textual de apoio em src/ e netlify/: linhas que multiplicam uma pontuação por 100 e escrevem o sinal de porcentagem (fora largura de barra em CSS). As ocorrências de código legado (lista LEGADO_PONTUACAO_PERCENTUAL) ficam como erro de legado, registrado como ACH-27 por decisão do Júlio em 2026-12-23 (BCCT-01, §4.3); a correção da interface depende de aprovação, e uma ocorrência nova faz o teste falhar. Exibição como probabilidade sem esse padrão textual escapa da varredura. |
 | AL-04 | Relação causal sem evidência contrária | aviso | com ocorrência | CAU-0003: cau-sem-evidencia-contra; CAU-0004: cau-sem-evidencia-contra; CAU-0005: cau-sem-evidencia-contra | diagnóstico cau-sem-evidencia-contra do compilador |
 | AL-05 | Regra de diagnóstico sem caso de validação | aviso | com ocorrência | RIN-0001 | entradas RIN sem caso CV que as verifique ou valide (1 RIN no registro) |
 | AL-06 | Entrada cuja única fonte é uma resposta de IA | erro | sem ocorrência | — | fontes de cada entrada × tipo e autor da fonte; o esquema de fontes não tem tipo para resposta de IA, e revisão R2/R3 por IA é recusada pelo compilador |
 | AL-07 | Fonte sem licença registrada | erro | sem ocorrência | — | campo licenca das 15 fontes. Trecho reproduzido além do permitido não é verificável automaticamente. |
 | AL-08 | Norma citada cancelada ou substituída | aviso | sem ocorrência | — | campo situacao das fontes e diagnóstico fonte-substituida |
-| AL-09 | Contradição aberta há mais de 90 dias | aviso | sem ocorrência | — | as contradições do §6.1 estão na matriz desde 2026-12-09 (primeira versão do BCCT-10); na data de referência (2026-12-17) são 8 dias, limite inferior da idade de cada uma |
+| AL-09 | Contradição aberta há mais de 90 dias | aviso | sem ocorrência | — | as contradições do §6.1 estão na matriz desde 2026-12-09 (primeira versão do BCCT-10); na data de referência (2026-12-23) são 14 dias, limite inferior da idade de cada uma |
 | AL-10 | ID citado que não existe; ID duplicado | erro | sem ocorrência | — | diagnósticos estruturais do compilador |
 | AL-11 | Comentário BCCT: no código apontando para entrada inexistente | erro | sem ocorrência | — | diagnósticos marcador-inexistente e teste-id-inexistente do compilador |
 | AL-12 | Texto de relatório com percentual de disciplina ou rótulo de fim aplicado à ciência | erro | sem ocorrência | — | termosProibidos() em cada relatório gerado (os termos estão listados no BCCT-10 §7.4); com termo encontrado, o teste do Observatório falha e nada é aceito |
@@ -175,7 +175,7 @@ C3 escrito com C2 calculado: o BCCT-10 conta texto fora do registro (especifica�
 | K | 2026-12-10 | `5ab7803` | 40 | 0 | 5 | 179 | 14 (14) | — | 950 | 112 | 0 |
 | K+ | 2026-12-10 | `be76973` | 40 | 0 | 6 | 182 | 14 (14) | 24 | 1018 | 180 | 68 |
 | K+ final | 2026-12-13 | `1530c7c` | 40 | 0 | 8 | 187 | 14 (14) | 22 | 1063 | 225 | 112 |
-| L | 2026-12-17 | árvore de trabalho na geração | 98 | 0 | 8 | 189 | 14 (14) | 22 | 1136 | 298 | 132 |
+| L | 2026-12-23 | árvore de trabalho na geração | 98 | 0 | 8 | 189 | 14 (14) | 22 | 1137 | 299 | 132 |
 
 Testes medidos num contêiner de nuvem: as durações não descrevem o desempenho no celular. Procedência de cada linha em [`historico.json`](historico.json) e em [`diferencas.md`](diferencas.md).
 
