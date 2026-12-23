@@ -122,7 +122,7 @@ O quadro é atualizado **a cada auditoria, revisão e etapa**:
 
 1. **Ressalva nova:** procure antes um cartão para o mesmo problema. Se houver, acrescente o ID e o evento no histórico. Se não houver, crie `RSV-<próximo número>`.
 2. **Mudança de estado:** acrescente uma linha no `historico`, com data e evento, e mude `estado` e `atualizado`. Nunca apague linha de histórico.
-3. **Correção:** só com aprovação do Júlio. Registre commits, PR, testes e resultado, e passe o estado para “Corrigida — aguardando reverificação”.
+3. **Correção:** só com aprovação do Júlio. Registre commits (o hash entre aspas: um como `6858e60`, sem aspas, é lido como número e o teste recusa), PR, testes e resultado, e passe o estado para “Corrigida — aguardando reverificação”.
 4. **Reverificação:** só sobe para “Corrigida e reverificada” com reverificação humana ou procedimento independente aprovado, com data.
 5. **Agrupamento:** quando dois cartões tratam do mesmo problema, um vira o principal e o outro passa a “Superada/agrupada”, com `agrupada_em`. O agrupado continua no quadro, mas fora da soma.
 6. Rode `npm run bcct:gerar`, que regenera o quadro, e `npm test`.
