@@ -1,12 +1,12 @@
 # BCCT-14 · Relatório de execução da Fase 1
 
-**Base de Conhecimento Científico e Técnico (BCCT)** · versão 5 · 2026-12-17
+**Base de Conhecimento Científico e Técnico (BCCT)** · versão 5.2 · 2026-12-23
 
 | Campo | Valor |
 |---|---|
 | Situação | Etapas J, K, K+ (com a complementação final) e L executadas e apresentadas ao Júlio; etapa R não iniciada |
 | Origem | Terceira mensagem do Júlio ([BCCT-00](BCCT-00-DIRETRIZ-CIENTIFICA-ESTRATEGICA.md), §7): autorização da Fase 1 do [BCCT-13](BCCT-13-RELATORIO-DA-SEGUNDA-REVISAO.md), §6.3 |
-| Código alterado | Nenhum código do app. Etapa J: `bcct/`, `tools/bcct/`, `tests/bcct/`, `tests/fixtures/bcct/`; `yaml` nas devDependencies; script `npm run bcct`. Etapa K: entradas em `bcct/`, compilador e implementações de referência em `tools/bcct/`, testes em `tests/bcct/`. Etapa K+: compilador, implementações de referência e classes de erro em `tools/bcct/`; esquemas `cv` e `comum`, `CV-0001` a `CV-0004` e `MOD-0001` em `bcct/`; testes adversariais em `tests/bcct/`. Complementação final da K+: compilador, procedência, grandezas e domínios em `tools/bcct/`; esquemas `comum`, `grz`, `cv`, `prp`, `eq` e `mod`; as oito GRZ, `PRP-0001` e `CV-0004` em `bcct/`; testes em `tests/bcct/`. Etapa L: compilador, grandezas, domínios e procedência (correções AF), taxonomia, Observatório, painel e `gerar.mjs` em `tools/bcct/`; `bcct/taxonomia/`, esquema `tx` e `WAGNER-PRUSS-1993` em `bcct/`; `docs/bcct/observatorio/`; testes em `tests/bcct/`; script `bcct:gerar` |
+| Código alterado | Na Fase 1, o código do app só mudou na correção do ACH-27, aprovada pelo Júlio em 2026-12-23 (§6.10): `src/core/indiceHeuristico.ts` (novo), `src/core/debate.ts`, `src/ui/ResultadoDiagnostico.tsx`, `src/ui/Contestar.tsx`, `src/estilo/telas.css` e `netlify/ia/debate.ts`, só a apresentação, sem mudar o motor. Etapa J: `bcct/`, `tools/bcct/`, `tests/bcct/`, `tests/fixtures/bcct/`; `yaml` nas devDependencies; script `npm run bcct`. Etapa K: entradas em `bcct/`, compilador e implementações de referência em `tools/bcct/`, testes em `tests/bcct/`. Etapa K+: compilador, implementações de referência e classes de erro em `tools/bcct/`; esquemas `cv` e `comum`, `CV-0001` a `CV-0004` e `MOD-0001` em `bcct/`; testes adversariais em `tests/bcct/`. Complementação final da K+: compilador, procedência, grandezas e domínios em `tools/bcct/`; esquemas `comum`, `grz`, `cv`, `prp`, `eq` e `mod`; as oito GRZ, `PRP-0001` e `CV-0004` em `bcct/`; testes em `tests/bcct/`. Etapa L: compilador, grandezas, domínios e procedência (correções AF), taxonomia, Observatório, painel e `gerar.mjs` em `tools/bcct/`; `bcct/taxonomia/`, esquema `tx` e `WAGNER-PRUSS-1993` em `bcct/`; `docs/bcct/observatorio/`; testes em `tests/bcct/`; script `bcct:gerar` |
 
 ---
 
@@ -1573,7 +1573,7 @@ A causa é a mesma nas cinco. O BCCT-10 conta texto fora do registro (especifica
 | Alerta | Situação |
 |---|---|
 | AL-01 · confiabilidade D ou E | 19 itens, como aviso de legado, um por um |
-| AL-03 · pontuação exibida como probabilidade | 3 ocorrências legadas (ACH-27) |
+| AL-03 · pontuação exibida como probabilidade | 3 ocorrências legadas (ACH-27), corrigidas em 2026-12-23 (§6.10); hoje sem ocorrência |
 | AL-04 · CAU sem evidência contrária | 3 |
 | AL-05 · RIN sem caso CV | 1 |
 | Os demais | Sem ocorrência |
@@ -1653,7 +1653,7 @@ A duração medida dos testes é a deste contêiner de nuvem, com dois relatóri
 - **Fecho de importações (AF-02).** Inclui `import type` e não inclui pacotes de `node_modules`.
 - **Posição da função (AF-01).** Depende do inspetor do V8: é procedência documental, não autenticação criptográfica.
 - **Situação de PQ, PB, LAC e ACH.** Os documentos não têm o campo. “Respondida” e “concluída” não são computáveis, e o Observatório não as infere da citação.
-- **Varredura do AL-03.** É só textual. Uma probabilidade exibida sem o padrão “pontuação × 100 com %” escapa dela.
+- **Varredura do AL-03.** É só textual, mesmo com os três padrões do §6.10. Uma probabilidade exibida sem esses padrões escapa dela; a conferência completa é a revisão humana da tela.
 - **Escala C.** C3 por “documento equivalente” fora do registro não é computável.
 - **Âncoras (I-04).** O valor é limite superior: uma âncora num nó com entrada pode não ter sido pesquisada.
 - **ACH-J01 a ACH-J07.** Continuam sem lista no repositório.
@@ -1673,9 +1673,81 @@ A duração medida dos testes é a deste contêiner de nuvem, com dois relatóri
 ### 6.9 O que pedir a um revisor
 
 - Abrir o `painel.html` e conferir três números contra o registro: o I-05, o I-14 e o I-10.
-- Conferir as três linhas do ACH-27 (AL-03) e decidir se aprova a correção da interface e do contexto enviado à IA.
+- Conferir na tela a correção do ACH-27 (§6.10): o índice, a barra e a explicação, também com uma falha confirmada de índice negativo.
 - Conferir uma página de disciplina com entrada (TX-07 ou TX-27) e uma sem entrada.
 - Fazer a revisão humana de uma entrada, para exercitar o caminho de R0 a R2.
+
+### 6.10 Correção do ACH-27 (aprovada pelo Júlio em 2026-12-23)
+
+O Júlio aprovou a correção da apresentação da pontuação heurística, com oito requisitos. É a única mudança no código do app em toda a Fase 1, e ela fica só na apresentação. Antes de mexer nas telas, os testes de apresentação foram escritos e rodados contra o código antigo, onde falharam.
+
+**Domínio efetivo da pontuação (requisito 4), conferido antes de escolher a representação.** A conferência foi por enumeração exaustiva, em `tests/indice-heuristico.test.ts`: as 4⁶ combinações de indicadores (nulo, baixo, normal, alto), nos dois tipos de expansão e com queda no filtro nula, de 1 K e de 3 K, num total de 24.576 combinações.
+
+- O motor dá **64 valores distintos, de −1 a +1, com os dois extremos atingidos**.
+- O corte de 0,40 é atingido exatamente. Os vizinhos são 0,3846 e 0,4286, e há 22 valores maiores ou iguais ao corte.
+- Na contestação, ±0,3 por conferência, limitado a [−1, +1]. Uma falha confirmada em campo aparece **com qualquer valor, inclusive negativo**. Antes, ela aparecia como “−56%”, com a barra vazia.
+- Duas casas decimais distinguem os 64 valores.
+- Nenhuma soma de ajustes cruza o corte por arredondamento de ponto flutuante com as 22 conferências atuais. O teste também confere isso.
+
+Conclusão: a pontuação é um índice em [−1, +1], não uma fração de 0 a 1. A porcentagem também estava errada como escala, e não só como nome.
+
+**O que mudou na apresentação (requisitos 1 e 2)**
+
+| Lugar | Antes | Depois |
+|---|---|---|
+| Lista do diagnóstico (`ResultadoDiagnostico.tsx`) | “100%”, “64%”, “−56%” | “índice 1,00”, “índice 0,64”, “índice −0,56” |
+| Barra da hipótese | de 0 a 100%; índice negativo dava barra vazia | divergente sobre [−1, +1], com o zero no meio |
+| Cartão do diagnóstico | sem explicação | nota: índice heurístico não calibrado, de −1 a +1, que serve só para ordenar; não é probabilidade, taxa de acerto nem nível de confiança |
+| Folha Contestar (`Contestar.tsx`) | “1ª da lista, 100%”; “Saiu da lista (nota abaixo de 40%)” | “1ª da lista, índice 1,00”; “Saiu da lista (índice abaixo de 0,40 ou fora das primeiras)”, mais a explicação curta |
+| Contexto da IA (`debate.ts`) | “Hipóteses do app agora (nota de 0 a 100%)”, “Falta de fluido: 100%” | cabeçalho com a explicação; “Falta de fluido: índice heurístico 1,00” |
+| Instruções da IA (`netlify/ia/debate.ts`) | nada sobre o número | regra nova: não tratar nem apresentar o índice como probabilidade, porcentagem, chance, taxa de acerto ou nível de confiança |
+
+A formatação fica num módulo só, `src/core/indiceHeuristico.ts`, que formata e não calcula nada.
+
+O texto antigo “nota abaixo de 40%” estava incompleto: uma falha também sai da lista quando não cabe entre as primeiras. O texto novo diz os dois motivos.
+
+**Motor preservado (requisito 3)**
+- `diagnostico.ts` e `contestacao.ts` não mudaram.
+- O teste calcula uma impressão digital SHA-256 das saídas do motor. Ela cobre:
+  - as 221.078 hipóteses das 24.576 combinações, com falha, pontuação exata e indicadores;
+  - 1.566 contestações de três casos em dois perfis (nenhuma conferência, cada uma sozinha, cada par e cada leitura duvidosa), com ordem, pontuação, confirmação, descartes e rebates.
+- O valor é igual nos commits `64f27f2` e depois da correção: `8e3789c4…f83bf5c1`.
+
+**Varredura do AL-03 (requisito 5)**
+- *Antes:* a lista `LEGADO_PONTUACAO_PERCENTUAL` aceitava o arquivo inteiro, e uma ocorrência nova num desses arquivos passava por legado.
+- *Agora:* `EXCECOES_PONTUACAO_PERCENTUAL` vale por **linha exata**, com arquivo, trecho e motivo. Mudar a linha, ou repetir o trecho em outro arquivo, volta a dar erro. A lista está vazia.
+- A varredura ganhou dois padrões:
+  - a pontuação multiplicada por 100, também em largura de barra;
+  - uma linha que fala da pontuação e tem o sinal de porcentagem;
+  - texto de nota, índice ou hipótese com número seguido do sinal de porcentagem.
+- *Em `64f27f2`:* a varredura nova acha 5 linhas, enquanto a antiga achava 3. As duas a mais são a largura da barra e o cabeçalho do contexto da IA.
+- *Depois da correção:* 0 linhas. O AL-03 está sem ocorrência.
+
+**Testes (requisito 6)**
+
+| Teste | Antes da correção | Depois |
+|---|---|---|
+| `tests/indice-heuristico.test.ts`: domínio, motor e formatação (9 testes) | passam | passam |
+| `tests/indice-heuristico.test.ts`: tela do diagnóstico, folha Contestar, contexto da IA, índice negativo no contexto e instruções da IA (5 testes) | **falham** | passam |
+| `tests/bcct/observatorio.test.ts`: AL-03 sem ocorrência; código de `64f27f2` achado; exceção por linha; variações e controles negativos (corrente em porcentagem da placa) | não existiam | passam |
+
+As telas também foram abertas no Chromium, num HTML temporário com os componentes reais e o CSS do app, nos três casos: lista, falha confirmada com índice negativo e folha Contestar. Não houve erro de console. As fotos de antes e depois estão no pacote da etapa.
+
+**Verificação**
+- `npm test`: 1153 testes em 83 arquivos, todos passando; 301 deles da BCCT.
+- `tsc --noEmit` e `npm run build` passam, e nada da BCCT vai para o `dist/`.
+- `git diff` não mostra mudança em `diagnostico.ts`, `contestacao.ts` nem `perfis.ts`.
+- O compilador do registro continua com 0 erros, 8 avisos e 1 informação.
+
+**O que não muda (requisito 7)**
+- A calibração continua sendo a PQ-05.
+- O índice segue heurístico, sem validade estatística demonstrada.
+- O ACH-17 (pesos sem calibração) continua aberto.
+- O título do cartão, “Diagnóstico provável”, ficou como estava: ele não traz número, e mudá-lo sai do escopo aprovado. Fica como observação para o Júlio.
+
+**Limitações**
+- A varredura continua textual (§6.7).
+- O projeto não tem biblioteca de renderização em teste. A interface é conferida pelas funções de apresentação, pelo código-fonte das telas e pela renderização no Chromium, que não roda no `npm test`.
 
 ---
 
@@ -1698,3 +1770,4 @@ A duração medida dos testes é a deste contêiner de nuvem, com dois relatóri
 | 4 | 2026-12-13 | Seção 5 nova: complementação final da K+ (K-AUD-09, KP-01, KP-02, KP-03 e harmonização dos níveis de validação entre o BCCT-10 e o BCCT-12; decisões KF-1 a KF-12). A antiga seção 5, “Etapas L e R”, virou a seção 6; na tabela, “Situação em 2026-12-10” passou a “Situação em 2026-12-13”, e na linha da etapa L, “espera a aprovação das etapas K e K+ pelo Júlio” passou a “espera a aprovação das etapas K e K+, com a complementação final, pelo Júlio”. O histórico passou a ser a seção 7. Seção 4 sem mudança de texto, com nota que remete à 5.10 (o que foi superado). Cabeçalho, linha “Código alterado” e seção 0 atualizados; situação anterior: “Etapas J, K e K+ executadas e apresentadas ao Júlio; etapas L e R não iniciadas” |
 | 5 | 2026-12-17 | Seção 6 nova: etapa L (correções AF-01 a AF-10 da auditoria final da K+, reverificação da etapa J, taxonomia no registro, Observatório com os 21 indicadores e o painel). A antiga seção 6, “Etapas L e R”, virou a seção 7, “Etapa R”; texto anterior da tabela: “L · Taxonomia e Observatório: Não iniciada; espera a aprovação das etapas K e K+, com a complementação final, pelo Júlio” e “R · Bancada de validação: Não iniciada”. O histórico passou a ser a seção 8. Cabeçalho atualizado |
 | 5.1 | 2026-12-23 | §6.5: decisão do Júlio sobre o AL-03, registrado como ACH-27. O texto anterior era “Essa classificação como legado é escolha minha, não decisão do Júlio. Também cabe a ele decidir se o achado ganha ID ACH.” Também mudaram: a linha do I-16 (27 ACH desde 2026-12-23), a tabela de alertas e o §6.9 |
+| 5.2 | 2026-12-23 | §6.10 nova: correção do ACH-27, aprovada pelo Júlio. Mudaram também o campo “Código alterado” (antes começava com “Nenhum código do app.”), a linha do AL-03 na tabela de alertas, a limitação da varredura (antes: “Uma probabilidade exibida sem o padrão “pontuação × 100 com %” escapa dela.”) e o §6.9 |

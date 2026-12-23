@@ -61,7 +61,7 @@ Até o Júlio liberar outras etapas:
 - não implementar funcionalidades novas;
 - não alterar algoritmos, fórmulas ou regras de diagnóstico;
 - não alterar interfaces;
-- a Fase 1 não toca o app: só `bcct/`, `tools/bcct/`, `tests/bcct/` e os documentos. As etapas M, N, O, P, Q e S do [BCCT-12](docs/bcct/BCCT-12-ARQUITETURA-DE-CONSUMO-DO-CONHECIMENTO.md), §16, continuam sem aprovação;
+- a Fase 1 não toca o app: só `bcct/`, `tools/bcct/`, `tests/bcct/` e os documentos. A única exceção aprovada é a correção do ACH-27 (2026-12-23; [BCCT-14](docs/bcct/BCCT-14-RELATORIO-DA-FASE-1.md), §6.10). Ela mudou só a apresentação da pontuação do diagnóstico: o índice heurístico de −1 a +1, em `src/core/indiceHeuristico.ts`. O motor não mudou. As etapas M, N, O, P, Q e S do [BCCT-12](docs/bcct/BCCT-12-ARQUITETURA-DE-CONSUMO-DO-CONHECIMENTO.md), §16, continuam sem aprovação;
 - não recriar componentes que já existem e não reformular o planejamento em geral, salvo impedimento arquitetural real.
 
 ## Ecossistema de Adegas: pausado

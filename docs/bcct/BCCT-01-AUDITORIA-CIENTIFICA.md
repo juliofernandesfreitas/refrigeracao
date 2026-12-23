@@ -194,7 +194,7 @@ Nenhum achado S1 foi encontrado **no que o app calcula**. O tema de segurança a
 | ACH-24 | S4 | FLU | GWP pelo AR4 sem que a versão apareça na tela | `src/data/fluidos-info.json`, `tools/gerar_info_fluidos.py` |
 | ACH-25 | S4 | VAC | Meta de 500 mícrons e leitura do decaimento sem critério numérico nem fonte na `main` | `src/core/avisosGravacao.ts:43`, `:165-168` |
 | ACH-26 | S4 | Fontes | A fonte [T] (PDF de 30 páginas) não tem autoria, edição nem data registradas, e muitas regras dependem dela | `docs/teoria/fontes.md` |
-| ACH-27 | S3 | DIA/IA | A pontuação heurística do diagnóstico aparece como porcentagem, na tela e no contexto enviado à IA, como se fosse probabilidade *(registrado na etapa L, 2026-12-23)* | `ResultadoDiagnostico.tsx:137`, `Contestar.tsx:72`, `debate.ts:79` |
+| ACH-27 | S3 | DIA/IA | A pontuação heurística do diagnóstico aparece como porcentagem, na tela e no contexto enviado à IA, como se fosse probabilidade *(registrado na etapa L e corrigido na apresentação em 2026-12-23)* | `ResultadoDiagnostico.tsx:137`, `Contestar.tsx:72`, `debate.ts:79` |
 
 ### 4.3 Detalhe dos achados
 
@@ -473,8 +473,17 @@ Nenhum achado S1 foi encontrado **no que o app calcula**. O tema de segurança a
   - Até existir a calibração da PQ-05, mostrar a pontuação sem o sinal de porcentagem e com o nome de pontuação heurística. Isso vale para a tela, para o texto do limiar e para o contexto enviado à IA.
   - Acrescentar um teste que impeça o “%” de voltar.
   - A correção mexe na interface e no contexto da IA: pela regra de ouro, só com aprovação do Júlio.
-  - Enquanto isso, o Observatório mostra as três linhas como erro de legado, e uma ocorrência nova faz o teste falhar.
   - Pesquisa: **PQ-05**.
+- **Situação (2026-12-23): apresentação corrigida, com aprovação do Júlio.** Detalhes no [BCCT-14](BCCT-14-RELATORIO-DA-FASE-1.md), §6.10.
+  - O domínio foi conferido antes de escolher a forma: 64 valores distintos de −1 a +1, com os dois extremos atingidos.
+  - O que mudou:
+    - a tela, a folha Contestar e o contexto da IA mostram “índice 0,72” (duas casas, sinal de menos nos negativos);
+    - a barra passou a ser divergente sobre [−1, +1], com o zero no meio;
+    - a tela e a folha Contestar explicam o que o número é e o que não é;
+    - as instruções da IA proíbem tratar o índice como probabilidade, porcentagem, chance, taxa de acerto ou confiança.
+  - O motor não mudou: cálculos, pesos, limiar de 0,4, ajuste de ±0,3 e ordem das hipóteses são os mesmos. A impressão digital das saídas do motor, sobre 221.078 hipóteses e 1.566 contestações, é igual à do commit `64f27f2`.
+  - A lista de exceções do AL-03 passou a valer por linha exata, e não mais pelo arquivo inteiro. Hoje ela está vazia.
+  - A **calibração continua sem fazer**: ela é a PQ-05. O índice segue heurístico, sem validade estatística demonstrada. O ACH-17 continua aberto.
 
 ---
 
@@ -559,3 +568,4 @@ A ordem de pesquisa correspondente está no [BCCT-07](BCCT-07-PLANO-DE-PESQUISA.
 | 1 | 2026-12-09 | Versão da auditoria inicial |
 | 1.1 | 2026-12-09 | Revisão pela diretriz científica estratégica ([BCCT-00](BCCT-00-DIRETRIZ-CIENTIFICA-ESTRATEGICA.md)): nota de aprovação como diagnóstico inicial; “Projeto 3 PhDs” retirado do cabeçalho; documentos 00 e 09 a 12 na lista de irmãos. Nenhum achado foi alterado |
 | 1.2 | 2026-12-23 | ACH-27 acrescentado ao resumo (§4.2) e ao detalhe (§4.3), por decisão do Júlio sobre o alerta AL-03 do Observatório ([BCCT-14](BCCT-14-RELATORIO-DA-FASE-1.md), §6.5). Os achados ACH-01 a ACH-26 não mudaram |
+| 1.3 | 2026-12-23 | ACH-27: correção da apresentação aprovada e feita. Item “Situação” acrescentado ao detalhe. Saiu da recomendação a linha “Enquanto isso, o Observatório mostra as três linhas como erro de legado, e uma ocorrência nova faz o teste falhar.” O título no resumo agora diz que a apresentação foi corrigida. ACH-17 e PQ-05 continuam abertos |

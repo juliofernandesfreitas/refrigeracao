@@ -14,7 +14,9 @@ import { dirname, join } from 'node:path';
 import {
   ARQUIVO_HISTORICO,
   ARQUIVO_MEDICAO,
-  LEGADO_PONTUACAO_PERCENTUAL,
+  EXCECOES_PONTUACAO_PERCENTUAL,
+  classificarPontuacao,
+  ocorrenciasDePontuacao,
   PASTA_OBSERVATORIO,
   celulas,
   idsCitados,
@@ -149,34 +151,95 @@ describe('Observatório · alertas (BCCT-10 §7.4)', () => {
     expect(a.ocorrencias).toHaveLength(19);
   });
 
-  it('AL-03: a pontuação heurística aparece como “%” no código legado; fica visível como erro de legado, não some', () => {
+  // As três ocorrências que o AL-03 achou na etapa L (commit 64f27f2), corrigidas no ACH-27.
+  const CORRIGIDAS_NO_ACH27 = ['src/core/debate.ts', 'src/ui/Contestar.tsx', 'src/ui/ResultadoDiagnostico.tsx'];
+  const comArquivos = (arquivos: Record<string, string>, f: (raiz: string) => void) => {
+    const tmp = mkdtempSync(join(tmpdir(), 'bcct-obs-'));
+    try {
+      for (const [rel, t] of Object.entries(arquivos)) {
+        mkdirSync(dirname(join(tmp, rel)), { recursive: true });
+        writeFileSync(join(tmp, rel), t);
+      }
+      f(tmp);
+    } finally {
+      rmSync(tmp, { recursive: true, force: true });
+    }
+  };
+
+  it('AL-03 depois do ACH-27: nenhuma ocorrência em src/ nem netlify/, e nenhuma exceção aprovada', () => {
     const a = o.alertas.find((x) => x.id === 'AL-03')!;
     expect(a.gravidade).toBe('erro');
-    expect(a.situacao).toBe('legado');
-    expect(a.ocorrencias.length).toBeGreaterThan(0);
-    for (const oc of a.ocorrencias) expect(LEGADO_PONTUACAO_PERCENTUAL).toContain(oc.slice(0, oc.lastIndexOf(':')));
+    expect(a.situacao).toBe('sem-ocorrencia');
+    expect(a.ocorrencias).toEqual([]);
+    expect(ocorrenciasDePontuacao(RAIZ)).toEqual([]);
+    expect(EXCECOES_PONTUACAO_PERCENTUAL).toEqual([]);
+    expect(a.como).toContain('ACH-27');
   });
 
-  it('AL-03 registrado como ACH-27: o achado existe no BCCT-01, cita as três linhas legadas e o alerta o menciona', () => {
+  it('ACH-27 no BCCT-01: S3, com as três linhas que a varredura achou', () => {
     const md = readFileSync(join(RAIZ, 'docs/bcct/BCCT-01-AUDITORIA-CIENTIFICA.md'), 'utf8');
     const ach = lerAchados(md).find((x) => x.id === 'ACH-27')!;
     expect(ach).toBeDefined();
     expect(ach.classe).toBe('S3');
     const detalhe = md.slice(md.indexOf('#### ACH-27'));
-    for (const f of LEGADO_PONTUACAO_PERCENTUAL) expect(detalhe).toContain(f);
-    expect(o.alertas.find((x) => x.id === 'AL-03')!.como).toContain('ACH-27');
+    for (const f of CORRIGIDAS_NO_ACH27) expect(detalhe).toContain(f);
   });
 
-  it('controle positivo do AL-03: uma ocorrência nova num arquivo fora da lista de legado é encontrada', () => {
-    const tmp = mkdtempSync(join(tmpdir(), 'bcct-obs-'));
-    try {
-      mkdirSync(join(tmp, 'src/ui'), { recursive: true });
-      writeFileSync(join(tmp, 'src/ui/Nova.tsx'), 'export const t = (h: { pontuacao: number }) => `${h.pontuacao * 100}%`;\n');
-      writeFileSync(join(tmp, 'src/ui/Barra.tsx'), 'export const s = (h: { pontuacao: number }) => ({ width: `${h.pontuacao * 100}%` });\n');
-      expect(pontuacaoComoPercentual(tmp)).toEqual(['src/ui/Nova.tsx:1']);
-    } finally {
-      rmSync(tmp, { recursive: true, force: true });
-    }
+  it('a varredura nova acha o código de antes da correção, inclusive o que a antiga deixava passar (barra e cabeçalho da IA)', () => {
+    // Linhas copiadas literalmente do commit 64f27f2.
+    comArquivos({
+      'src/ui/ResultadoDiagnostico.tsx': [
+        '                <span class="hipotese-pontos">{fmt(h.pontuacao * 100, 0)}%</span>',
+        '              <span class="hipotese-barra" aria-hidden="true"><span style={{ width: `${Math.max(0, Math.min(100, h.pontuacao * 100))}%` }} /></span>',
+      ].join('\n'),
+      'src/ui/Contestar.tsx': "        return i >= 0 ? `${i + 1}ª da lista, ${fmt(atual.hipoteses[i].pontuacao * 100, 0)}%` : 'Saiu da lista (nota abaixo de 40%)';\n",
+      'src/core/debate.ts': [
+        "  linhas.push('', 'Hipóteses do app agora (nota de 0 a 100%):');",
+        "    const partes = [`${i + 1}. ${h.falha.nome}: ${Math.round(h.pontuacao * 100)}%${h.confirmada ? ' (confirmada em campo)' : ''}`];",
+      ].join('\n'),
+    }, (raiz) => {
+      const oc = ocorrenciasDePontuacao(raiz);
+      expect(oc.map((x) => `${x.arquivo}:${x.linha}`)).toEqual([
+        'src/core/debate.ts:1', 'src/core/debate.ts:2', 'src/ui/Contestar.tsx:1', 'src/ui/ResultadoDiagnostico.tsx:1', 'src/ui/ResultadoDiagnostico.tsx:2',
+      ]);
+      expect(oc.find((x) => x.arquivo === 'src/core/debate.ts' && x.linha === 1)!.regra).toBe('texto-com-porcentagem');
+      expect(classificarPontuacao(oc).novas).toHaveLength(5);
+    });
+  });
+
+  it('exceção vale por linha exata, não pelo arquivo: outra ocorrência no mesmo arquivo continua nova', () => {
+    const velha = '<span>{fmt(h.pontuacao * 100, 0)}%</span>';
+    comArquivos({ 'src/ui/Contestar.tsx': `${velha}\nconst nova = \`\${Math.round(h.pontuacao * 100)}%\`;\n` }, (raiz) => {
+      const oc = ocorrenciasDePontuacao(raiz);
+      expect(oc).toHaveLength(2);
+      const excecao = [{ arquivo: 'src/ui/Contestar.tsx', trecho: velha, motivo: 'teste' }];
+      const c = classificarPontuacao(oc, excecao);
+      expect(c.excecoes.map((x) => x.linha)).toEqual([1]);
+      expect(c.novas.map((x) => x.linha)).toEqual([2]);
+      // A mesma linha em outro arquivo não herda a exceção.
+      expect(classificarPontuacao([{ ...oc[0], arquivo: 'src/ui/Outro.tsx' }], excecao).novas).toHaveLength(1);
+      // A linha mudou: a exceção deixa de valer.
+      expect(classificarPontuacao([{ ...oc[0], trecho: `${velha} ` + 'x' }], excecao).novas).toHaveLength(1);
+    });
+  });
+
+  it('variações de escrita são encontradas; corrente em porcentagem da placa e a barra do índice não são', () => {
+    comArquivos({
+      'src/ui/Variacoes.tsx': [
+        'const a = `${(h.pontuacao * 100).toFixed(0)} %`;',
+        'const b = Math.round(x.pontuacaoOriginal * 100);',
+        "const c = 'chance: ' + h.pontuacao + '%';",
+        "const d = 'índice acima de 70 %';",
+        "const e = 'Hipóteses (pontuação até 100%)';",
+      ].join('\n'),
+      'src/ui/Legitimas.tsx': [
+        "case 'corrente': return `${fmt(c.correnteRel * 100, 0)}\\u00a0% da placa`;",
+        'const css = (f: number) => `${Number((f * 100).toFixed(2))}%`;',
+        "if (c.correnteRel !== null) linhas.push(`Corrente: ${Math.round(c.correnteRel * 100)}% da placa.`);",
+      ].join('\n'),
+    }, (raiz) => {
+      expect(pontuacaoComoPercentual(raiz)).toEqual(['src/ui/Variacoes.tsx:1', 'src/ui/Variacoes.tsx:2', 'src/ui/Variacoes.tsx:3', 'src/ui/Variacoes.tsx:4', 'src/ui/Variacoes.tsx:5']);
+    });
   });
 });
 

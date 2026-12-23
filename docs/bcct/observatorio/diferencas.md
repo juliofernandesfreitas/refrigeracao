@@ -62,5 +62,5 @@ Contagens dos documentos que mudaram:
 
 - achados: 26 → 27
 
-Testes: total 1063 → 1137; bcct 225 → 299; adversariais 112 → 132; arquivos 78 → 82.
+Testes: total 1063 → 1153; bcct 225 → 301; adversariais 112 → 132; arquivos 78 → 83.
 

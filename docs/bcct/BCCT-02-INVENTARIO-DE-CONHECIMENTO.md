@@ -149,7 +149,7 @@ Leitura:
 | DIA-005 | Pressão de alta substituta | Classe do CTOA | [T] | `diagnostico.ts:137` | `diagnostico.test.ts` | P2 | F2 | C | Am | V1 | |
 | DIA-006 | Corrente | < 0,6 → baixa; > 1,0 → alta | [J] | `diagnostico.ts:139` | `diagnostico.test.ts` | P1 | F1 | D | Am | V1 | Não depende da condição (ACH-11) |
 | DIA-007 | Matriz de falhas | 10 falhas × 6 indicadores com estados esperados (tabela 7.2) | [T], F-001, [J] | `diagnostico.ts:163-185` | `diagnostico.test.ts` (5 casos sintéticos) | P2 | F2 | C | Am | V2 | A1 decidida e não aplicada (PR #33); carga térmica marcada “a confirmar” |
-| DIA-008 | Pontuação | Σ(±w)/Σw, com w = 2 se o indicador está anormal e 1 se normal; restrição +3 se a queda no filtro passa de 2 K; mostra até 3 falhas com ≥ 0,4 | [J] | `diagnostico.ts:195-255` | `diagnostico.test.ts` | P2 | F1 | C | Am | V1 | Sem calibração (ACH-17) |
+| DIA-008 | Pontuação | Σ(±w)/Σw, com w = 2 se o indicador está anormal e 1 se normal; restrição +3 se a queda no filtro passa de 2 K; mostra até 3 falhas com ≥ 0,4 | [J] | `diagnostico.ts:195-255` | `diagnostico.test.ts` | P2 | F1 | C | Am | V1 | Sem calibração (ACH-17); exibida como índice heurístico de −1 a +1, não como porcentagem (ACH-27, `indiceHeuristico.ts`) |
 | DIA-009 | Alertas | CTOA > 19 K crítico; SA alvo < 2,8 K; sistema com reservatório; DTD < 5 K na adega; descarga; SA < 3 K | [T], [J] | `diagnostico.ts:215-245` | `diagnostico.test.ts` | P1 | F2 | C | Am | V1 | |
 | DIA-010 | Teste de pressão estática para GNC | Máquina parada e equalizada: diferença = T_bolha(P) − T_ambiente; suspeita acima de 1,7 K | Prática dos EUA (3 °F), [T] | `diagnostico.ts:262-267` | `diagnostico.test.ts` | P4 | F2 | B | Am | V1 | Método físico certo; limiar de campo |
 | DIA-011 | Contestação | 22 conferências de campo; efeitos descarta / enfraquece (−0,3) / reforça (+0,3) / confirma; leituras duvidosas saem da pontuação | [J], F-004 | `contestacao.ts:16-300` | `contestacao.test.ts` (21) | P2 | F1 | C | Am | V1 | Pesos sem calibração |
@@ -321,7 +321,7 @@ B = baixo, N = normal, A = alto; “BN” = baixo ou normal. Entre parênteses, 
 |---|---|---|---|---|---|---|---|---|---|---|---|
 | IA-001 | Debate com IA | Tom de colega, até 120 palavras, regras de segurança, saída em JSON pelo esquema; Claude, ChatGPT ou Gemini | [J] | `netlify/ia/debate.ts` | `debate.test.ts` (5) | — | F1 | C | Am | V1 | Não consulta a BCCT (ACH-20) |
 | IA-002 | Leitura de foto do visor | Instruções do layout | [J] | `netlify/ia/comum.ts` | `escolha-ia.test.ts` | — | F1 | C | Re | V0 | Sem medida de acerto |
-| IA-003 | Contexto enviado à IA | Leituras, cálculos, hipóteses, contestação; ar do condensador pela previsão | [J] | `src/core/debate.ts` | `debate.test.ts` | — | F1 | B | Am | V1 | |
+| IA-003 | Contexto enviado à IA | Leituras, cálculos, hipóteses, contestação; ar do condensador pela previsão | [J] | `src/core/debate.ts` | `debate.test.ts`, `indice-heuristico.test.ts` | — | F1 | B | Am | V1 | Hipóteses com índice heurístico, não porcentagem (ACH-27) |
 
 ---
 
@@ -348,3 +348,4 @@ Não está no código; fica registrado aqui para o revisor saber que **já foi a
 | 1 | 2026-12-09 | Versão da auditoria inicial |
 | 1.1 | 2026-12-09 | Revisão pela diretriz científica estratégica ([BCCT-00](BCCT-00-DIRETRIZ-CIENTIFICA-ESTRATEGICA.md)): “Projeto 3 PhDs” retirado do cabeçalho; nota sobre o nó principal de cada item. Nenhum item, valor ou classificação foi alterado |
 | 1.2 | 2026-12-10 | Etapa K+ (K-AUD-10; [BCCT-14](BCCT-14-RELATORIO-DA-FASE-1.md), §4.3): na linha do TER-002, a expressão dizia “ln P linear em 1/T entre pontos vizinhos (Clausius-Clapeyron local)”; passou a dizer que é a mesma forma funcional da integrada, sem as hipóteses do modelo, e a coluna de notas diz que o item é método numérico, não o `MOD-0001`. Nenhum valor, classificação ou código foi alterado |
+| 1.3 | 2026-12-23 | ACH-27: as observações de DIA-008 e IA-003 dizem como a pontuação é exibida. Antes: DIA-008 “Sem calibração (ACH-17)”; IA-003 sem observação e só com `debate.test.ts`. Nenhum valor, fórmula ou classificação mudou |

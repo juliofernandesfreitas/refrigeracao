@@ -6276,16 +6276,12 @@
    "como": "diagnósticos de autorização do compilador (camada autorização)"
   },
   {
-   "situacao": "legado",
+   "situacao": "sem-ocorrencia",
    "id": "AL-03",
    "alerta": "Pontuação heurística exibida como probabilidade",
    "gravidade": "erro",
-   "ocorrencias": [
-    "src/core/debate.ts:79",
-    "src/ui/Contestar.tsx:72",
-    "src/ui/ResultadoDiagnostico.tsx:137"
-   ],
-   "como": "não verificável automaticamente por inteiro. Varredura textual de apoio em src/ e netlify/: linhas que multiplicam uma pontuação por 100 e escrevem o sinal de porcentagem (fora largura de barra em CSS). As ocorrências de código legado (lista LEGADO_PONTUACAO_PERCENTUAL) ficam como erro de legado, registrado como ACH-27 por decisão do Júlio em 2026-12-23 (BCCT-01, §4.3); a correção da interface depende de aprovação, e uma ocorrência nova faz o teste falhar. Exibição como probabilidade sem esse padrão textual escapa da varredura."
+   "ocorrencias": [],
+   "como": "varredura textual de apoio em src/ e netlify/, linha a linha: pontuação multiplicada por 100 (também em largura de barra), linha que fala da pontuação e tem o sinal de porcentagem, e texto de nota, índice ou hipótese com número seguido do sinal de porcentagem. Exceção só por linha exata (EXCECOES_PONTUACAO_PERCENTUAL, hoje vazia): as três ocorrências de legado foram corrigidas no ACH-27 com aprovação do Júlio (2026-12-23). Probabilidade apresentada sem esses padrões textuais escapa da varredura; a verificação completa é a revisão humana da tela."
   },
   {
    "situacao": "com-ocorrencia",
@@ -9857,13 +9853,13 @@
     "fichas": 3
    },
    "testes": {
-    "total": 1137,
-    "passaram": 1137,
+    "total": 1153,
+    "passaram": 1153,
     "falharam": 0,
-    "bcct": 299,
+    "bcct": 301,
     "adversariais": 132,
-    "arquivos": 82,
-    "duracao_s": 29.83,
+    "arquivos": 83,
+    "duracao_s": 25.54,
     "procedencia": "npm test (vitest com o relatório JSON) medido por tools/bcct/gerar.mjs em 2026-12-23, neste computador; adversariais = tests/bcct/adversariais.test.ts, tests/bcct/complementacao.test.ts, tests/bcct/correcoes-l.test.ts; a duração é a do vitest e não descreve o celular"
    }
   }
@@ -10014,12 +10010,12 @@
     {
      "campo": "total",
      "antes": 1063,
-     "depois": 1137
+     "depois": 1153
     },
     {
      "campo": "bcct",
      "antes": 225,
-     "depois": 299
+     "depois": 301
     },
     {
      "campo": "adversariais",
@@ -10029,7 +10025,7 @@
     {
      "campo": "arquivos",
      "antes": 78,
-     "depois": 82
+     "depois": 83
     }
    ]
   }

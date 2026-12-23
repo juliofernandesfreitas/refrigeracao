@@ -780,12 +780,34 @@ const textoContagem = (m: Record<string, number>) =>
     .map(([k, v]) => `${k}: ${v}`)
     .join(' · ');
 
+/** Uma linha de código que apresenta a pontuação heurística como porcentagem (alerta AL-03, ACH-27). */
+export interface OcorrenciaPontuacao {
+  /** Caminho a partir da raiz, com barras normais. */
+  arquivo: string;
+  linha: number;
+  /** A linha sem os espaços das pontas: é ela, e não o número da linha, que identifica a ocorrência. */
+  trecho: string;
+  /** Qual padrão casou. */
+  regra: 'pontuacao-vezes-100' | 'pontuacao-com-porcentagem' | 'texto-com-porcentagem';
+}
+
 /**
- * Varredura textual de apoio para o alerta “pontuação heurística exibida como probabilidade” (BCCT-10 §7.4): linhas
- * do código do app que multiplicam uma pontuação por 100 e escrevem “%”. Não decide nada: quem confirma é uma pessoa.
+ * Padrões da varredura textual do AL-03 (ACH-27):
+ * - a pontuação multiplicada por 100, em qualquer contexto (também largura de barra: uma barra de 0 a 100 é lida
+ *   como porcentagem);
+ * - uma linha que fala da pontuação e tem o sinal de porcentagem;
+ * - texto que escreve nota, índice, pontuação ou hipótese com um número seguido do sinal de porcentagem
+ *   (“nota abaixo de 40%”, “nota de 0 a 100%”).
  */
-export function pontuacaoComoPercentual(raiz: string, pastas = ['src', 'netlify']): string[] {
-  const out: string[] = [];
+const REGRAS_PONTUACAO: [OcorrenciaPontuacao['regra'], RegExp][] = [
+  ['pontuacao-vezes-100', /pontuac[aã]o\w*\s*\)?\s*\*\s*100\b/i],
+  ['pontuacao-com-porcentagem', /pontuac[aã]o[^\n]*%|%[^\n]*pontuac[aã]o/i],
+  ['texto-com-porcentagem', /(?:^|[^\p{L}\d_])(nota|[ií]ndice|pontua[cç][aã]o|hip[oó]tese)s?(?![\p{L}])[^'"`\n]{0,40}\d+\s*%/iu],
+];
+
+/** Varre src/ e netlify/ e devolve cada linha que casa com um padrão do AL-03, com o primeiro padrão que casou. */
+export function ocorrenciasDePontuacao(raiz: string, pastas = ['src', 'netlify']): OcorrenciaPontuacao[] {
+  const out: OcorrenciaPontuacao[] = [];
   const andar = (p: string) => {
     if (!existsSync(p)) return;
     for (const e of readdirSync(p, { withFileTypes: true }).sort((a, b) => a.name.localeCompare(b.name))) {
@@ -794,11 +816,12 @@ export function pontuacaoComoPercentual(raiz: string, pastas = ['src', 'netlify'
         if (e.name !== 'node_modules') andar(c);
         continue;
       }
-      if (!/\.(ts|tsx|js|mjs)$/.test(e.name)) continue;
+      if (!/\.(ts|tsx|js|mjs|jsx)$/.test(e.name)) continue;
       readFileSync(c, 'utf8')
         .split('\n')
         .forEach((l, i) => {
-          if (/pontuac[aã]o\s*\*\s*100/i.test(l) && l.includes('%') && !/width\s*:/.test(l)) out.push(`${barra(relative(raiz, c))}:${i + 1}`);
+          const regra = REGRAS_PONTUACAO.find(([, re]) => re.test(l));
+          if (regra) out.push({ arquivo: barra(relative(raiz, c)), linha: i + 1, trecho: l.trim(), regra: regra[0] });
         });
     }
   };
@@ -806,13 +829,36 @@ export function pontuacaoComoPercentual(raiz: string, pastas = ['src', 'netlify'
   return out;
 }
 
+/** As ocorrências como “arquivo:linha”. */
+export function pontuacaoComoPercentual(raiz: string, pastas = ['src', 'netlify']): string[] {
+  return ocorrenciasDePontuacao(raiz, pastas).map((o) => `${o.arquivo}:${o.linha}`);
+}
+
+/** Exceção aprovada do AL-03: vale para uma linha exata de um arquivo, nunca para o arquivo inteiro. */
+export interface ExcecaoPontuacao {
+  arquivo: string;
+  /** A linha inteira, sem os espaços das pontas, como ocorrenciasDePontuacao a devolve. */
+  trecho: string;
+  /** Por que a linha pode ficar, e quem aprovou. */
+  motivo: string;
+}
+
 /**
- * Ocorrências do alerta de pontuação em percentual que já existiam no código legado quando o Observatório nasceu
- * (2026-12-17), conferidas por leitura. Ficam visíveis como erro de legado (a mesma lógica que o BCCT-10 §7.4 aplica aos
- * itens D e E); uma ocorrência nova, fora desta lista, é erro e faz o teste falhar. Registradas como ACH-27
- * (BCCT-01, §4.3) por decisão do Júlio em 2026-12-23. A correção mexe na interface e depende da aprovação do Júlio.
+ * Exceções do AL-03, por ocorrência. Até o ACH-27 a lista era de arquivos inteiros (LEGADO_PONTUACAO_PERCENTUAL), e uma
+ * ocorrência nova num desses arquivos passava por legado. As três ocorrências daquela lista foram corrigidas com a
+ * aprovação do Júlio (2026-12-23), e a lista ficou vazia. Uma exceção nova precisa de aprovação e vale só para a linha
+ * exata: mudar a linha, ou escrever outra igual em outro arquivo, volta a dar erro.
  */
-export const LEGADO_PONTUACAO_PERCENTUAL = ['src/core/debate.ts', 'src/ui/Contestar.tsx', 'src/ui/ResultadoDiagnostico.tsx'];
+export const EXCECOES_PONTUACAO_PERCENTUAL: readonly ExcecaoPontuacao[] = [];
+
+/** Separa as ocorrências em exceções aprovadas (linha exata) e novas. */
+export function classificarPontuacao(
+  ocorrencias: readonly OcorrenciaPontuacao[],
+  excecoes: readonly ExcecaoPontuacao[] = EXCECOES_PONTUACAO_PERCENTUAL,
+): { excecoes: OcorrenciaPontuacao[]; novas: OcorrenciaPontuacao[] } {
+  const aprovada = (o: OcorrenciaPontuacao) => excecoes.some((x) => x.arquivo === o.arquivo && x.trecho === o.trecho);
+  return { excecoes: ocorrencias.filter(aprovada), novas: ocorrencias.filter((o) => !aprovada(o)) };
+}
 
 const diasEntre = (a: string, b: string) => Math.round((Date.parse(`${b}T00:00:00Z`) - Date.parse(`${a}T00:00:00Z`)) / 86400000);
 
@@ -1264,8 +1310,8 @@ export function observar(op: OpcoesObservatorio): Observatorio {
     return fs.length > 0 && fs.every((f) => f && /\b(ia|ai|chatgpt|gpt|claude|gemini|llm)\b/i.test(`${texto(f.d.tipo)} ${texto(f.d.autor_ou_editor)}`));
   });
   const semLicenca = fontes.filter((f) => !texto(f.d.licenca));
-  const pontuacao = pontuacaoComoPercentual(raiz);
-  const pontuacaoNova = pontuacao.filter((l) => !LEGADO_PONTUACAO_PERCENTUAL.includes(l.slice(0, l.lastIndexOf(':'))));
+  const pontuacao = classificarPontuacao(ocorrenciasDePontuacao(raiz));
+  const onde = (o: OcorrenciaPontuacao) => `${o.arquivo}:${o.linha}`;
   const contradicoesVelhas = dataContradicoes && diasEntre(dataContradicoes, dataRef) > 90 ? contradicoesDoc.map((c) => c.id) : [];
   const alertas: Alerta[] = [];
   const alerta = (a: Omit<Alerta, 'situacao'> & { situacao?: SituacaoAlerta }) => alertas.push({ situacao: a.ocorrencias.length ? 'com-ocorrencia' : 'sem-ocorrencia', ...a });
@@ -1288,9 +1334,9 @@ export function observar(op: OpcoesObservatorio): Observatorio {
     id: 'AL-03',
     alerta: 'Pontuação heurística exibida como probabilidade',
     gravidade: 'erro',
-    situacao: pontuacaoNova.length ? 'com-ocorrencia' : pontuacao.length ? 'legado' : 'nao-verificavel',
-    ocorrencias: pontuacao,
-    como: 'não verificável automaticamente por inteiro. Varredura textual de apoio em src/ e netlify/: linhas que multiplicam uma pontuação por 100 e escrevem o sinal de porcentagem (fora largura de barra em CSS). As ocorrências de código legado (lista LEGADO_PONTUACAO_PERCENTUAL) ficam como erro de legado, registrado como ACH-27 por decisão do Júlio em 2026-12-23 (BCCT-01, §4.3); a correção da interface depende de aprovação, e uma ocorrência nova faz o teste falhar. Exibição como probabilidade sem esse padrão textual escapa da varredura.',
+    situacao: pontuacao.novas.length ? 'com-ocorrencia' : pontuacao.excecoes.length ? 'legado' : 'sem-ocorrencia',
+    ocorrencias: [...pontuacao.novas.map(onde), ...pontuacao.excecoes.map((o) => `${onde(o)} (exceção aprovada)`)],
+    como: 'varredura textual de apoio em src/ e netlify/, linha a linha: pontuação multiplicada por 100 (também em largura de barra), linha que fala da pontuação e tem o sinal de porcentagem, e texto de nota, índice ou hipótese com número seguido do sinal de porcentagem. Exceção só por linha exata (EXCECOES_PONTUACAO_PERCENTUAL, hoje vazia): as três ocorrências de legado foram corrigidas no ACH-27 com aprovação do Júlio (2026-12-23). Probabilidade apresentada sem esses padrões textuais escapa da varredura; a verificação completa é a revisão humana da tela.',
   });
   alerta({ id: 'AL-04', alerta: 'Relação causal sem evidência contrária', gravidade: 'aviso', ocorrencias: diagsDe(['cau-sem-evidencia-contra']), como: 'diagnóstico cau-sem-evidencia-contra do compilador' });
   alerta({ id: 'AL-05', alerta: 'Regra de diagnóstico sem caso de validação', gravidade: 'aviso', ocorrencias: rinSemCV.map((e) => e.id), como: `entradas RIN sem caso CV que as verifique ou valide (${rins.length} RIN no registro)` });
