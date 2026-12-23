@@ -769,9 +769,9 @@
     "bornes": [
       {
         "numero": 1,
-        "funcao": "sensor_s2",
-        "rotulo": "Sensor S2 (reservatório/piscina) e comum do S3",
-        "detalhe": "Um fio do S2 e um do S3 dividem o borne 1"
+        "funcao": "comum",
+        "rotulo": "Comum dos sensores S2 e S3 e da entrada D1",
+        "detalhe": "Um fio do S2 e um do S3 dividem o borne 1; o contato de D1 liga entre o 1 e o 4."
       },
       {
         "numero": 2,

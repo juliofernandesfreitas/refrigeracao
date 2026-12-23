@@ -73,7 +73,7 @@ export function DiagramaEletrico({ c, circuito }: { c: Controlador; circuito: Ci
     setGerando(f); setMsg('');
     try {
       const blob = await gerarArquivo(desenho.svg, desenho.largura, desenho.altura, f, esquema.titulo);
-      const nome = nomeDoArquivoDiagrama([c.marca, c.modelo, montagem.nome.replace(/\(.*\)/, ''), esquema.tensaoRotulo, efetivas.potencia === 'tri' ? 'trifasico' : 'monofasico'], f);
+      const nome = nomeDoArquivoDiagrama(circuito.semCompressor ? [c.marca, c.modelo, 'cargas diretas', esquema.tensaoRotulo] : [c.marca, c.modelo, montagem.nome.replace(/\(.*\)/, ''), esquema.tensaoRotulo, efetivas.potencia === 'tri' ? 'trifasico' : 'monofasico'], f);
       setMsg(await entregarArquivo(blob, nome, esquema.titulo));
     } catch (e) { setMsg((e as Error).message || 'Não foi possível gerar o arquivo.'); }
     setGerando(null);
@@ -116,7 +116,7 @@ export function DiagramaEletrico({ c, circuito }: { c: Controlador; circuito: Ci
       )}
 
       <Cartao titulo="Montagem">
-        <p class="ctrl-rotulo" id="dg-tensao">Tensão de comando</p>
+        <p class="ctrl-rotulo" id="dg-tensao">{circuito.alimentacaoCargas ? 'Alimentação do controlador' : 'Tensão de comando'}</p>
         <div class="chips" role="group" aria-labelledby="dg-tensao">
           {circuito.tensoes.map((t) => (
             <button type="button" class={`chip chip-grande${opcoes.tensao === t.id ? ' ativo' : ''}`} aria-pressed={opcoes.tensao === t.id} onClick={() => escolher({ tensao: t.id })}>{t.rotulo}</button>
@@ -124,22 +124,28 @@ export function DiagramaEletrico({ c, circuito }: { c: Controlador; circuito: Ci
         </div>
         {circuito.tensoes.find((t) => t.id === opcoes.tensao)?.nota && <p class="nota">{circuito.tensoes.find((t) => t.id === opcoes.tensao)!.nota}</p>}
 
-        <p class="ctrl-rotulo" id="dg-pot">Circuito de potência do compressor</p>
-        <div class="chips" role="group" aria-labelledby="dg-pot">
-          {(['mono', 'tri'] as Potencia[]).map((p) => (
-            <button type="button" class={`chip chip-grande${efetivas.potencia === p ? ' ativo' : ''}`} aria-pressed={efetivas.potencia === p} disabled={p === 'tri' && opcoes.montagem === 'carga_direta'} onClick={() => escolher({ potencia: p })}>{p === 'mono' ? 'Monofásico' : 'Trifásico'}</button>
-          ))}
-        </div>
+        {circuito.semCompressor ? (
+          <p class="nota">Este controlador não tem saída de compressor definida no manual: cada saída liga a sua carga direto no relé. Não há escolha de montagem nem de circuito de potência.</p>
+        ) : (
+          <>
+          <p class="ctrl-rotulo" id="dg-pot">Circuito de potência do compressor</p>
+          <div class="chips" role="group" aria-labelledby="dg-pot">
+            {(['mono', 'tri'] as Potencia[]).map((p) => (
+              <button type="button" class={`chip chip-grande${efetivas.potencia === p ? ' ativo' : ''}`} aria-pressed={efetivas.potencia === p} disabled={p === 'tri' && opcoes.montagem === 'carga_direta'} onClick={() => escolher({ potencia: p })}>{p === 'mono' ? 'Monofásico' : 'Trifásico'}</button>
+            ))}
+          </div>
 
-        {opcoes.montagem === 'carga_direta' && <p class="nota">Na carga direta o compressor é monofásico: o relé do controlador não comanda motor trifásico.</p>}
+          {opcoes.montagem === 'carga_direta' && <p class="nota">Na carga direta o compressor é monofásico: o relé do controlador não comanda motor trifásico.</p>}
 
-        <p class="ctrl-rotulo" id="dg-mont">Como o compressor é comandado</p>
-        <div class="chips" role="group" aria-labelledby="dg-mont">
-          {MONTAGENS.map((m) => (
-            <button type="button" class={`chip chip-grande${opcoes.montagem === m.id ? ' ativo' : ''}`} aria-pressed={opcoes.montagem === m.id} onClick={() => escolher({ montagem: m.id as Montagem })}>{m.nome}</button>
-          ))}
-        </div>
-        <p class="nota">{montagem.resumo}</p>
+          <p class="ctrl-rotulo" id="dg-mont">Como o compressor é comandado</p>
+          <div class="chips" role="group" aria-labelledby="dg-mont">
+            {MONTAGENS.map((m) => (
+              <button type="button" class={`chip chip-grande${opcoes.montagem === m.id ? ' ativo' : ''}`} aria-pressed={opcoes.montagem === m.id} onClick={() => escolher({ montagem: m.id as Montagem })}>{m.nome}</button>
+            ))}
+          </div>
+          <p class="nota">{montagem.resumo}</p>
+          </>
+        )}
       </Cartao>
 
       <section class="diag-quadro" aria-label="Diagrama elétrico">
@@ -181,7 +187,7 @@ export function DiagramaEletrico({ c, circuito }: { c: Controlador; circuito: Ci
       <Cartao titulo="Pendências de validação elétrica">
         <ul class="diag-pend">
           {circuito.pendencias.map((p) => <li>{p}</li>)}
-          <li>Componentes externos (disjuntores, contatoras, pressostatos, relé térmico, solenoide): montagem típica sugerida, que não vem do manual do controlador. Dimensione conforme o compressor e a instalação.</li>
+          <li>Componentes externos (disjuntores, contatoras, proteções): montagem típica sugerida, que não vem do manual do controlador. Dimensione conforme a carga e a instalação.</li>
           {esquema.avisos.map((a) => <li>{a}</li>)}
         </ul>
       </Cartao>

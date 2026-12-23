@@ -491,7 +491,8 @@
         "funcao": "rele_aux",
         "bornes": [
           12,
-          14
+          14,
+          13
         ],
         "correnteMax_A": 10,
         "tensaoMax_V": 240,
