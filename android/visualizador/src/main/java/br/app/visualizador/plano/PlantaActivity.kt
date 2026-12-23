@@ -150,7 +150,10 @@ class PlantaActivity : BaseActivity(), PlantaView.Ouvinte {
         itens += botaoFerramenta("Ajustar") { planta.ajustar() }
         botaoDedo = botaoFerramenta(rotuloDedo()) { planta.dedoUsaFerramenta = !planta.dedoUsaFerramenta; botaoDedo?.text = rotuloDedo(); atualizarDica() }
         itens += botaoDedo!!
-        itens += botaoFerramenta("FPS") { hud.visibility = if (hud.visibility == View.VISIBLE) View.GONE else View.VISIBLE }
+        itens += botaoFerramenta("FPS") {
+            hud.visibility = if (hud.visibility == View.VISIBLE) View.GONE else View.VISIBLE
+            planta.medindo = hud.visibility == View.VISIBLE || monitor.testando
+        }
         botaoTeste = botaoFerramenta("Teste 120 Hz") { alternarTeste() }
         itens += botaoTeste!!
         itens += botaoFerramenta("Ocultar ▾") { mostrarBarras(false) }
@@ -331,7 +334,9 @@ class PlantaActivity : BaseActivity(), PlantaView.Ouvinte {
 
     /** Mede cada quadro realmente desenhado pela interface (FrameMetrics do Android). */
     private fun registrarMetricas() {
-        window.addOnFrameMetricsAvailableListener(Window.OnFrameMetricsAvailableListener { _, m, _ ->
+        window.addOnFrameMetricsAvailableListener(Window.OnFrameMetricsAvailableListener { _, m, perdidos ->
+            // relatórios perdidos pelo Android não são quadros atrasados: recomeça a contagem do intervalo
+            if (perdidos > 0) ultimoVsync = 0L
             val vsync = m.getMetric(FrameMetrics.INTENDED_VSYNC_TIMESTAMP)
             val total = m.getMetric(FrameMetrics.TOTAL_DURATION)
             if (interagindo && ultimoVsync != 0L) monitor.quadro(vsync - ultimoVsync, total)
@@ -357,6 +362,7 @@ class PlantaActivity : BaseActivity(), PlantaView.Ouvinte {
             monitor.iniciarTeste()
             botaoTeste?.marcar(true)
             hud.visibility = View.VISIBLE
+            planta.medindo = true
             alerta("Teste de desempenho", "Durante 20 s de interação, faça zoom e arraste a folha continuamente.\n" +
                 "O teste termina sozinho. Repita depois de alguns minutos de uso para ver o aquecimento.")
         } else {

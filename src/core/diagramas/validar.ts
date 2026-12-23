@@ -42,6 +42,9 @@ export function validarCircuito(c: CircuitoControlador, ficha: Controlador | und
       else if (f !== 'comum') falha(`sensor ${s.id}: borne ${n} tem função ${f} na ficha`);
     }
     if (!temSinal) falha(`sensor ${s.id}: nenhum borne de sensor ou entrada na ficha`);
+    // Os bornes de sinal de um mesmo sensor têm a mesma função na ficha (S2 não pode pegar um borne de S1 ou de D1).
+    const sinais = new Set(s.bornes.filter((n) => bornes.has(n) && bornes.get(n)!.funcao !== 'comum').map((n) => bornes.get(n)!.funcao));
+    if (sinais.size > 1) falha(`sensor ${s.id}: os bornes ${s.bornes.join(' e ')} têm funções diferentes na ficha (${[...sinais].join(', ')})`);
   }
 
   for (const o of c.saidas) {

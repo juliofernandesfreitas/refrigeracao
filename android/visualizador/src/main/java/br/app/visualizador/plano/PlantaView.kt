@@ -113,6 +113,11 @@ class PlantaView(ctx: Context) : View(ctx) {
 
     private val rolador = OverScroller(ctx)
     private var interagindo = false
+    /**
+     * Com o indicador de FPS ou o teste ligados, redesenha a cada atualização da tela enquanto durar a interação.
+     * Sem isso, o dedo parado por um instante deixa de gerar quadros e a pausa seria contada como engasgo.
+     */
+    var medindo = false
     private val fimInteracao = Runnable { interagindo = false; ouvinte?.aoInteragir(false) }
 
     private fun dp(v: Float) = v * resources.displayMetrics.density
@@ -279,6 +284,7 @@ class PlantaView(ctx: Context) : View(ctx) {
             c.drawLine(cp[0] - r, cp[1], cp[0] + r, cp[1], pintaCursor)
             c.drawLine(cp[0], cp[1] - r, cp[0], cp[1] + r, pintaCursor)
         }
+        if (medindo && interagindo) postInvalidateOnAnimation()
     }
 
     private fun larguraTracoPagina(): Float {

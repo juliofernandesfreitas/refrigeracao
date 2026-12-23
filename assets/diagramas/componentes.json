@@ -7,6 +7,7 @@
   "solenoide_liquido": { "nome": "Válvula solenoide da linha de líquido", "sigla": "Y1", "simbolo": "solenoide", "descricao": "Fecha quando o controlador desliga a saída e provoca o recolhimento (pump down)." },
   "ventilador_evaporador": { "nome": "Ventilador do evaporador", "sigla": "M2", "simbolo": "ventilador", "descricao": "Motor do ventilador do evaporador, ligado direto no relé de ventilador." },
   "luz_auxiliar": { "nome": "Luz ou alarme (auxiliar)", "sigla": "H1", "simbolo": "lampada", "descricao": "Carga leve ligada na saída auxiliar." },
+  "carga_generica": { "nome": "Carga da saída programável", "sigla": "X", "simbolo": "carga", "descricao": "Carga ligada numa saída cuja função o instalador programa (o manual não diz qual é a carga)." },
   "filtro_rc": { "nome": "Filtro supressor RC", "sigla": "RC", "simbolo": "filtro_rc", "descricao": "Filtro em paralelo com bobinas e solenoides para reduzir faíscas no relé (recomendado pelos manuais)." },
   "sonda_ntc": { "nome": "Sonda NTC", "sigla": "S", "simbolo": "sonda", "descricao": "Sensor de temperatura (resistor NTC). Sinal de baixa tensão." },
   "contato_seco": { "nome": "Contato seco (porta ou chave)", "sigla": "DI", "simbolo": "contato_seco", "descricao": "Contato livre de tensão ligado a uma entrada digital." },

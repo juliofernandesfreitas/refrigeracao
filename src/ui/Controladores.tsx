@@ -80,7 +80,7 @@ export function Controladores({ cadastro }: { cadastro?: Cadastro } = {}) {
 
   if (c) {
     return (
-      <div ref={cabecaRef} key={c.id}>
+      <div ref={cabecaRef} key={c.id} class="ctrl-tela">
         <section class="ctrl-cabeca" aria-label="Modelo escolhido">
           <button type="button" class="ctrl-trocar" onClick={trocarControladora}><Icone nome="esquerda" tamanho={16} />Trocar controladora</button>
           <div class="vitrine"><FotoOuDesenho foto={fotoDoCatalogo(c.id)} alt={`Foto do ${c.marca} ${c.modelo}`} desenho={<FrenteControlador c={c} />} /></div>
@@ -90,10 +90,10 @@ export function Controladores({ cadastro }: { cadastro?: Cadastro } = {}) {
         </section>
 
         <div class="ctrl-abas" role="tablist" aria-label="Conteúdo do modelo">
-          <button type="button" role="tab" aria-selected={aba === 'parametros'} class={aba === 'parametros' ? 'ativa' : ''} onClick={() => setAba('parametros')}>Parâmetros</button>
-          <button type="button" role="tab" aria-selected={aba === 'ligacao'} class={aba === 'ligacao' ? 'ativa' : ''} onClick={() => setAba('ligacao')}>Diagrama elétrico</button>
-          {temManual && <button type="button" role="tab" aria-selected={aba === 'manual'} class={aba === 'manual' ? 'ativa' : ''} onClick={() => setAba('manual')}>Manual</button>}
-          {temGerador && <button type="button" role="tab" aria-selected={aba === 'gerar'} class={aba === 'gerar' ? 'ativa' : ''} onClick={() => setAba('gerar')}>Gerar</button>}
+          <button type="button" role="tab" aria-selected={aba === 'parametros'} class={aba === 'parametros' ? 'ativa' : ''} onClick={() => setAba('parametros')}><Icone nome="ajustes" tamanho={22} espessura={2} />Parâmetros</button>
+          <button type="button" role="tab" aria-selected={aba === 'ligacao'} class={aba === 'ligacao' ? 'ativa' : ''} onClick={() => setAba('ligacao')} aria-label="Diagrama elétrico"><Icone nome="raio" tamanho={22} espessura={2} />Diagrama</button>
+          {temManual && <button type="button" role="tab" aria-selected={aba === 'manual'} class={aba === 'manual' ? 'ativa' : ''} onClick={() => setAba('manual')}><Icone nome="livro" tamanho={22} espessura={2} />Manual</button>}
+          {temGerador && <button type="button" role="tab" aria-selected={aba === 'gerar'} class={aba === 'gerar' ? 'ativa' : ''} onClick={() => setAba('gerar')}><Icone nome="ia" tamanho={22} espessura={2} />Gerar</button>}
         </div>
 
         {aba === 'parametros' && (
@@ -108,7 +108,7 @@ export function Controladores({ cadastro }: { cadastro?: Cadastro } = {}) {
   }
 
   return (
-    <div ref={topoRef}>
+    <div ref={topoRef} class="ctrl-tela">
       <Cartao titulo="Marca e modelo">
         <div class="busca-fluido ctrl-busca-modelo">
           <label class="busca-fluido-campo">
@@ -292,8 +292,8 @@ const ORDEM_FUNCOES: FuncaoBorne[] = ['alimentacao', 'sensor_s1', 'sensor_s2', '
 function Ligacao({ c }: { c: Controlador }) {
   const bornes = [...c.ligacao.bornes].sort((a, b) => a.numero - b.numero);
   const usadas = ORDEM_FUNCOES.filter((f) => bornes.some((b) => b.funcao === f));
-  // Modelo com desenho do manual: só a figura fixa do fabricante (sem diagrama interativo nem régua redesenhada).
-  // Sem desenho, modelos com circuito cadastrado (assets/diagramas) ganham o diagrama interativo no lugar da régua simples.
+  // Modelo com circuito cadastrado (assets/diagramas): diagrama gráfico interativo, com a figura do manual logo abaixo
+  // para conferir. Sem circuito, vale a figura fixa do manual ou, sem ela, a régua simples.
   const vista = vistaDaLigacao(c, !!acharCircuito(c.id));
   const fixo = vista === 'desenho_fixo';
   const circuito = vista === 'interativo' ? acharCircuito(c.id) : undefined;
@@ -313,7 +313,7 @@ function Ligacao({ c }: { c: Controlador }) {
         </Cartao>
       ) : (
         <>
-      {fixo ? null : circuito ? <DiagramaEletrico c={c} circuito={circuito} /> : (
+      {fixo ? null : circuito ? <><DiagramaEletrico c={c} circuito={circuito} />{(c.ligacao.desenhos?.length ?? 0) > 0 && <DesenhosLigacao c={c} />}</> : (
       <Cartao titulo="Régua de bornes" classe="ctrl-desenho-cartao">
         <Bornes bornes={bornes} />
         <ul class="ctrl-legenda" aria-label="Legenda das cores">

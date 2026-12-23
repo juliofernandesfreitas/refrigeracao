@@ -9,6 +9,9 @@ import { MONTAGENS, type CircuitoControlador, type Potencia } from '../src/core/
 import type { Controlador } from '../src/core/controladores/tipos';
 
 const IDS = ['fullgauge_tc900e_power', 'fullgauge_mt512e_2hp', 'coel_e34b_wifi'];
+/** Full Gauge que ganharam o diagrama gráfico depois, cada um lido no desenho do próprio manual. */
+const NOVOS = ['fullgauge_tc900e_2hp', 'fullgauge_tc900e_log', 'fullgauge_mt512e_faston', 'fullgauge_mt512e_log', 'fullgauge_mt516e'];
+const TODOS = [...IDS, ...NOVOS];
 const clone = <T,>(x: T) => JSON.parse(JSON.stringify(x)) as T;
 const circ = (id: string) => clone(acharCircuito(id)!);
 const ficha = (id: string) => clone(acharControlador(id)!);
@@ -68,17 +71,17 @@ describe('fichas atualizadas pelos manuais', () => {
 });
 
 describe('circuitos e validação contra a ficha', () => {
-  it('os três circuitos estão no catálogo e batem com a ficha conferida', () => {
-    for (const id of IDS) {
+  it('todos os circuitos estão no catálogo e batem com a ficha conferida', () => {
+    for (const id of TODOS) {
       const c = acharCircuito(id)!;
       expect(c, id).toBeDefined();
       expect(validarCircuito(c, acharControlador(id)), id).toEqual({ validado: true, erros: [] });
     }
-    expect(CIRCUITOS).toHaveLength(3);
+    expect(CIRCUITOS).toHaveLength(TODOS.length);
   });
 
   it('todo componente usado nos esquemas existe no catálogo de componentes', () => {
-    for (const id of IDS) {
+    for (const id of TODOS) {
       const c = acharCircuito(id)!; const f = acharControlador(id)!;
       for (const m of MONTAGENS) for (const p of ['mono', 'tri'] as Potencia[]) {
         const e = montarEsquema(c, f, { tensao: c.tensoes[0].id, potencia: p, montagem: m.id });
@@ -163,6 +166,32 @@ describe('montagem do circuito', () => {
     expect(b.avisos.join()).toMatch(/sem proteção de pressão/);
   });
 
+  it('carga direta no relé (como no manual da MT-512E): só o motor entre a saída e o neutro, monofásico, sem contatora de compressor', () => {
+    const f = acharControlador('fullgauge_mt512e_2hp')!;
+    const e = montarEsquema(mt(), f, { tensao: '230', potencia: 'tri', montagem: 'carga_direta' });
+    expect(e.opcoes.potencia).toBe('mono');
+    expect(e.ramos.map((r) => r.id)).toEqual(['m1']);
+    expect(e.ramos[0].origem).toEqual({ tipo: 'borne', borne: 15 });
+    expect(e.ramos[0].serie).toEqual([]);
+    expect(e.forca).toEqual([]);
+    expect(e.linha).toBe(9);
+    expect(e.retorno).toBe(11);
+    expect(e.avisos.join()).toMatch(/caber no relé/);
+    const c = mt();
+    const d = desenhar(c, e, validarCircuito(c, f));
+    expect(d.svg).toContain('Compressor ligado direto no relé');
+    expect(d.svg).toContain('data-g="m1');
+    expect(mapaDeBornes(c, e, f).find((x) => x.n === 15)!.destino).toMatch(/M1/);
+  });
+
+  it('MT-512E 2HP: 115 Vac usa 9 e 10; 230 Vac usa 9 e 11', () => {
+    const f = acharControlador('fullgauge_mt512e_2hp')!;
+    const a = montarEsquema(mt(), f, { tensao: '115', potencia: 'mono', montagem: 'carga_direta' });
+    const b = montarEsquema(mt(), f, { tensao: '230', potencia: 'mono', montagem: 'carga_direta' });
+    expect([a.linha, a.retorno]).toEqual([9, 10]);
+    expect([b.linha, b.retorno]).toEqual([9, 11]);
+  });
+
   it('modelo sem degelo (MT-512E) não tem contatora nem resistência de degelo', () => {
     const e = montarEsquema(mt(), acharControlador('fullgauge_mt512e_2hp')!, opcoesPadrao(mt()));
     expect(e.semDegelo).toBe(true);
@@ -187,8 +216,76 @@ describe('montagem do circuito', () => {
   });
 });
 
+describe('Full Gauge com diagrama gráfico, lidos no desenho de cada manual', () => {
+  const tens = (id: string, t: string) => acharCircuito(id)!.tensoes.find((x) => x.id === t)!;
+
+  it('MT-512E Faston: alimentação em 7 (retorno) e 8 (115 V) ou 9 (230 V); o comum 14 fica na linha do 8/9 e a carga vai no 13', () => {
+    const c = acharCircuito('fullgauge_mt512e_faston')!;
+    expect(tens(c.controlador, '115')).toMatchObject({ linha: 8, retorno: 7 });
+    expect(tens(c.controlador, '230')).toMatchObject({ linha: 9, retorno: 7 });
+    expect(c.saidas).toHaveLength(1);
+    expect(c.saidas[0]).toMatchObject({ id: 'compressor', borne: 13, comum: 14 });
+    expect(c.semDegelo).toBe(true);
+  });
+
+  it('MT-512E Log: igual ao 2HP (9 fase, 10/11 neutro), carga no NA 15 com o comum 16; o NF 14, a rede RS-485 e a D1 não viram carga', () => {
+    const c = acharCircuito('fullgauge_mt512e_log')!;
+    expect(tens(c.controlador, '115')).toMatchObject({ linha: 9, retorno: 10 });
+    expect(tens(c.controlador, '230')).toMatchObject({ linha: 9, retorno: 11 });
+    expect(c.saidas[0]).toMatchObject({ borne: 15, comum: 16, nf: 14 });
+    const e = montarEsquema(c, acharControlador(c.controlador)!, opcoesPadrao(c));
+    expect(e.ramos.every((r) => r.origem.tipo !== 'borne' || r.origem.borne !== 14)).toBe(true);
+    const m = mapaDeBornes(c, e, acharControlador(c.controlador)!);
+    expect(m.find((x) => x.n === 14)!.destino).toMatch(/NF/);
+    expect(m.find((x) => x.n === 5)!.destino).toBe('Livre neste desenho.');
+  });
+
+  it('MT-516E: duas saídas, compressor em 15 (comum 16) e saída 2 em 14 (comum 12, NF 13), com os comuns na linha do 9', () => {
+    const c = acharCircuito('fullgauge_mt516e')!;
+    expect(c.comuns.map((x) => x.borne).sort()).toEqual([12, 16]);
+    expect(c.saidas.find((s) => s.id === 'compressor')).toMatchObject({ borne: 15, comum: 16 });
+    expect(c.saidas.find((s) => s.id === 'auxiliar')).toMatchObject({ borne: 14, comum: 12, nf: 13 });
+    const e = montarEsquema(c, acharControlador(c.controlador)!, opcoesPadrao(c));
+    const aux = e.ramos.find((r) => r.id === 'aux')!;
+    // O manual não diz que carga a saída 2 comanda: carga genérica, nunca lâmpada nem alarme inventados.
+    expect(aux.carga.tipo).toBe('carga_generica');
+    expect(c.pendencias.join(' ')).toMatch(/F08/);
+  });
+
+  it('TC-900E 2HP e Log: mesma lógica do Power (comuns 12 e 16 na linha do 10/11, 9 é o retorno); o Log tem o borne 1 comum aos sensores', () => {
+    for (const id of ['fullgauge_tc900e_2hp', 'fullgauge_tc900e_log']) {
+      const c = acharCircuito(id)!;
+      expect(tens(id, '115')).toMatchObject({ linha: 10, retorno: 9 });
+      expect(tens(id, '230')).toMatchObject({ linha: 11, retorno: 9 });
+      expect(c.saidas.map((s) => [s.id, s.borne, s.comum])).toEqual([['compressor', 15, 16], ['degelo', 14, 12], ['ventilador', 17, 16]]);
+    }
+    const log = acharCircuito('fullgauge_tc900e_log')!;
+    expect(log.sensores.find((s) => s.id === 's1')!.bornes).toEqual([1, 2]);
+    expect(log.sensores.find((s) => s.id === 's2')!.bornes).toEqual([1, 3]);
+    expect(log.sensores.find((s) => s.id === 's3')!.bornes).toEqual([1, 4]);
+  });
+
+  it('recusa o TC-900E Log desenhado com o sensor S2 nos bornes 3 e 4 (régua do Power)', () => {
+    const c = circ('fullgauge_tc900e_log');
+    c.sensores.find((s) => s.id === 's2')!.bornes = [3, 4];
+    const v = validarCircuito(c, acharControlador(c.controlador));
+    expect(v.validado).toBe(false);
+  });
+
+  it('recusa a saída 2 do MT-516E ligada no comum 16 (o comum dela é o 12)', () => {
+    const c = circ('fullgauge_mt516e');
+    c.saidas.find((s) => s.id === 'auxiliar')!.comum = 16;
+    expect(validarCircuito(c, acharControlador(c.controlador)).validado).toBe(false);
+  });
+
+  it('os modelos sem circuito continuam sem diagrama gráfico (D-Core não traz esquema no manual)', () => {
+    expect(acharCircuito('fullgauge_dcore_eco')).toBeUndefined();
+    expect(acharControlador('fullgauge_dcore_eco')!.ligacao.semEsquema).toBe(true);
+  });
+});
+
 describe('desenho SVG', () => {
-  const todas = () => IDS.flatMap((id) => {
+  const todas = () => TODOS.flatMap((id) => {
     const c = acharCircuito(id)!; const f = acharControlador(id)!;
     return c.tensoes.flatMap((t) => MONTAGENS.flatMap((m) => (['mono', 'tri'] as Potencia[]).map((p) => ({ c, f, o: { tensao: t.id, potencia: p, montagem: m.id } }))));
   });
@@ -208,7 +305,7 @@ describe('desenho SVG', () => {
   });
 
   it('cada borne da ficha é um alvo tocável com data-borne', () => {
-    for (const id of IDS) {
+    for (const id of TODOS) {
       const c = acharCircuito(id)!; const f = acharControlador(id)!;
       const d = desenhar(c, montarEsquema(c, f, opcoesPadrao(c)), validarCircuito(c, f));
       for (const b of f.ligacao.bornes) expect(d.svg, `${id} ${b.numero}`).toContain(`data-borne="${b.numero}"`);

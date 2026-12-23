@@ -52,6 +52,8 @@ function glifo(simbolo: string, x: number, y: number): string {
     case 'bobina': return `<rect x="${x + 10}" y="${cy - 9}" width="28" height="18" fill="none" stroke="${c}" stroke-width="2.4"/><line x1="${x + 6}" y1="${cy}" x2="${x + 10}" y2="${cy}" stroke="${c}" stroke-width="2.4"/><line x1="${x + 38}" y1="${cy}" x2="${x + 42}" y2="${cy}" stroke="${c}" stroke-width="2.4"/>`;
     case 'solenoide': return `<rect x="${x + 10}" y="${cy - 9}" width="28" height="18" fill="none" stroke="${c}" stroke-width="2.4"/><path d="M${x + 18} ${cy - 9} V${cy - 16} H${x + 30} V${cy - 9}" fill="none" stroke="${c}" stroke-width="2.4"/>`;
     case 'ventilador': return `<circle cx="${cx}" cy="${cy}" r="15" fill="none" stroke="${c}" stroke-width="2.4"/><text x="${cx}" y="${cy + 6}" font-size="17" font-weight="700" text-anchor="middle" fill="${c}">M</text>`;
+    case 'compressor': return `<circle cx="${cx}" cy="${cy}" r="15" fill="none" stroke="${c}" stroke-width="2.4"/><text x="${cx}" y="${cy + 1}" font-size="15" font-weight="700" text-anchor="middle" fill="${c}">M</text><text x="${cx}" y="${cy + 12}" font-size="10" text-anchor="middle" fill="${c}">~</text>`;
+    case 'carga': return `<rect x="${cx - 16}" y="${cy - 12}" width="32" height="24" rx="3" fill="none" stroke="${c}" stroke-width="2.4"/><text x="${cx}" y="${cy + 5}" font-size="13" font-weight="700" text-anchor="middle" fill="${c}">X</text>`;
     case 'lampada': return `<circle cx="${cx}" cy="${cy}" r="14" fill="none" stroke="${c}" stroke-width="2.4"/><path d="M${cx - 9} ${cy - 9} L${cx + 9} ${cy + 9} M${cx + 9} ${cy - 9} L${cx - 9} ${cy + 9}" stroke="${c}" stroke-width="2.2"/>`;
     case 'pressostato_alta':
     case 'pressostato_baixa':
@@ -297,6 +299,10 @@ export function desenhar(c: CircuitoControlador, e: Esquema, v: Validacao, versa
   const cond2 = ['L', 'N'];
   let yAtual = yF0;
   let yFimForca = yF0;
+  if (e.opcoes.montagem === 'carga_direta') {
+    partes.push(`<g class="e" data-g="m1"><rect x="${xF}" y="${yAtual - 30}" width="610" height="76" rx="10" fill="none" stroke="${COR.suave}" stroke-width="2" stroke-dasharray="8 6"/>${texto(xF + 305, yAtual + 2, 'Compressor ligado direto no relé do controlador', { tam: 16, peso: 600, cor: COR.suave, ancora: 'middle' })}${texto(xF + 305, yAtual + 24, 'sem contatora nem circuito de potência separado (monofásico)', { tam: 13, cor: COR.suave, ancora: 'middle' })}</g>`);
+    yAtual += 150;
+  }
   const grupoForca = e.forca.map((f) => {
     const r = potenciaRamo(f, xF, yAtual, f.id === 'compressor' ? `Potência do compressor (${f.polos === 3 ? 'trifásico' : 'monofásico'})` : 'Potência do degelo (resistência)', f.polos === 3 ? cond3 : cond2);
     yAtual += r.altura + 70;
@@ -321,7 +327,9 @@ export function desenhar(c: CircuitoControlador, e: Esquema, v: Validacao, versa
   const yNotas = Math.max(yFimSens, yFimForca) + 50;
   const itensNota: { t: string; cor: string }[] = [];
   if (!ok) for (const er of v.erros) itensNota.push({ t: `NÃO VALIDADO: ${er}`, cor: COR.erro });
-  itensNota.push({ t: 'Montagem externa (disjuntores, contatoras, pressostatos, relé térmico e solenoide): montagem típica sugerida, não vem do manual do controlador. Dimensione e valide para a instalação.', cor: COR.aviso });
+  itensNota.push({ t: e.opcoes.montagem === 'carga_direta'
+    ? 'Montagem externa (disjuntor de comando e proteção do compressor): montagem típica sugerida, não vem do manual do controlador. Dimensione e valide para a instalação.'
+    : 'Montagem externa (disjuntores, contatoras, pressostatos, relé térmico e solenoide): montagem típica sugerida, não vem do manual do controlador. Dimensione e valide para a instalação.', cor: COR.aviso });
   for (const p of c.pendencias) itensNota.push({ t: `A confirmar: ${p}`, cor: COR.aviso });
   for (const a of e.avisos) itensNota.push({ t: a, cor: COR.tinta });
   const nota: string[] = [texto(40, yNotas, 'Observações e pendências', { tam: 18, peso: 700 })];

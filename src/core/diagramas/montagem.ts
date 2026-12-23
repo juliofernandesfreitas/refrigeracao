@@ -18,6 +18,12 @@ export function normalizarOpcoes(c: CircuitoControlador, o: Partial<OpcoesDiagra
   };
 }
 
+/** Normaliza as opções e, na carga direta, força monofásico: o relé do controlador não comanda motor trifásico. */
+export function opcoesEfetivas(c: CircuitoControlador, o: Partial<OpcoesDiagrama>): OpcoesDiagrama {
+  const n = normalizarOpcoes(c, o);
+  return n.montagem === 'carga_direta' ? { ...n, potencia: 'mono' } : n;
+}
+
 const saida = (c: CircuitoControlador, id: SaidaCircuito['id']) => c.saidas.find((s) => s.id === id);
 
 /**
@@ -25,7 +31,7 @@ const saida = (c: CircuitoControlador, id: SaidaCircuito['id']) => c.saidas.find
  * Solenoide e pump down são a montagem preferida e sempre compatíveis com estes controladores (degelo elétrico ou natural).
  */
 export function montarEsquema(c: CircuitoControlador, ficha: Controlador, opcoes: OpcoesDiagrama): Esquema {
-  const o = normalizarOpcoes(c, opcoes);
+  const o = opcoesEfetivas(c, opcoes);
   const tensao = c.tensoes.find((t) => t.id === o.tensao)!;
   const m = montagemInfo(o.montagem);
   const comp = saida(c, 'compressor')!;
@@ -46,17 +52,24 @@ export function montarEsquema(c: CircuitoControlador, ficha: Controlador, opcoes
     origem: o.montagem === 'pump_down' ? { tipo: 'borne', borne: comp.borne } : { tipo: 'derivado', de: 'k1' },
     serie: [], carga: { tipo: 'solenoide_liquido', rotulo: 'Y1', sub: 'SOLENOIDE' },
   };
-  if (m.solenoide) ramos.push(k1, y1); else ramos.push(k1);
+  const direta = o.montagem === 'carga_direta';
+  const m1: Ramo = {
+    id: 'm1', titulo: 'Compressor ligado direto', grupo: 'm1',
+    origem: { tipo: 'borne', borne: comp.borne }, serie: [], carga: { tipo: 'compressor', rotulo: 'M1', sub: 'COMPRESSOR' },
+  };
+  if (direta) ramos.push(m1); else if (m.solenoide) ramos.push(k1, y1); else ramos.push(k1);
 
   const deg = saida(c, 'degelo');
   if (deg) ramos.push({ id: 'k2', titulo: 'Contatora do degelo', grupo: 'k2', origem: { tipo: 'borne', borne: deg.borne }, serie: [], carga: { tipo: 'bobina_contatora', rotulo: 'K2', sub: 'CONTATORA DEGELO' } });
   const vent = saida(c, 'ventilador');
   if (vent) ramos.push({ id: 'fan', titulo: 'Ventilador do evaporador', grupo: 'fan', origem: { tipo: 'borne', borne: vent.borne }, serie: [], carga: { tipo: 'ventilador_evaporador', rotulo: 'M2', sub: 'EVAPORADOR' } });
   const aux = saida(c, 'auxiliar');
-  if (aux) ramos.push({ id: 'aux', titulo: 'Luz ou alarme', grupo: 'aux', origem: { tipo: 'borne', borne: aux.borne }, serie: [], carga: { tipo: 'luz_auxiliar', rotulo: 'H1', sub: 'LUZ / ALARME' } });
+  if (aux) ramos.push(aux.carga
+    ? { id: 'aux', titulo: aux.carga.titulo, grupo: 'aux', origem: { tipo: 'borne', borne: aux.borne }, serie: [], carga: { tipo: 'carga_generica', rotulo: aux.carga.rotulo, sub: aux.carga.sub } }
+    : { id: 'aux', titulo: 'Luz ou alarme', grupo: 'aux', origem: { tipo: 'borne', borne: aux.borne }, serie: [], carga: { tipo: 'luz_auxiliar', rotulo: 'H1', sub: 'LUZ / ALARME' } });
 
   const polos = o.potencia === 'tri' ? 3 : 2;
-  const forca: RamoForca[] = [{
+  const forca: RamoForca[] = direta ? [] : [{
     id: 'compressor', polos,
     disjuntor: { tipo: 'disjuntor_forca', rotulo: 'Q2', sub: polos === 3 ? 'Tripolar' : 'Bipolar' },
     contatos: { tipo: 'contatos_contatora', rotulo: 'K1', sub: polos === 3 ? '1/L1 · 3/L2 · 5/L3' : '1/L1 · 3/L2' },
@@ -70,18 +83,22 @@ export function montarEsquema(c: CircuitoControlador, ficha: Controlador, opcoes
     carga: { tipo: 'resistencia_degelo', rotulo: 'R1', sub: 'Resistência' },
   });
 
-  avisos.push(`Relé de saída do compressor: ${relatorioRele(ficha, comp.funcao)}. A solenoide e as bobinas devem consumir menos que isso.`);
+  if (!direta) avisos.push(`Relé de saída do compressor: ${relatorioRele(ficha, comp.funcao)}. A solenoide e as bobinas devem consumir menos que isso.`);
   if (o.montagem === 'pump_down') {
     avisos.push('Pump down: a saída do controlador só comanda a solenoide. O compressor liga pelo pressostato de baixa (PB) e para quando o recolhimento termina. Ajuste de corte e diferencial do PB: pela instalação (fluido, pressão de operação), não pelo manual do controlador.');
     avisos.push('O pump down serve para degelo elétrico ou natural. Com degelo a gás quente o compressor precisa trabalhar durante o degelo: não use esta montagem.');
   } else if (o.montagem === 'solenoide') {
     avisos.push('Solenoide sem pump down: o compressor liga e para junto com a solenoide. Os pressostatos só protegem; sem recolhimento, o compressor parte com líquido na linha de sucção em algumas instalações. Avalie antes de usar.');
+  } else if (direta) {
+    avisos.push(`Carga ligada direto no relé, como no desenho do manual: a corrente e a potência do compressor precisam caber no relé (${relatorioRele(ficha, comp.funcao)}). Compressor trifásico, ou maior que isso, pede contatora.`);
   } else if (o.montagem === 'direto') {
     avisos.push('Ligação direta simples, sem pressostatos: o compressor fica sem proteção de pressão. Prefira montagem com pressostatos.');
   }
   if (deg) avisos.push(`Relé de degelo: ${relatorioRele(ficha, deg.funcao)}. O desenho usa contatora K2; resistência que caiba no relé pode ser ligada direto, conforme a ficha.`);
   if (c.semDegelo) avisos.push('Este controlador não tem saída de degelo: o degelo é natural, por parada do compressor.');
-  avisos.push('Os componentes de força e de comando externos (disjuntores, contatoras, pressostatos, relé térmico, solenoide) são uma montagem típica de sugestão e precisam ser dimensionados para a instalação.');
+  avisos.push(direta
+    ? 'Os componentes externos (disjuntores, contatora do degelo, proteção do compressor) são uma montagem típica de sugestão e precisam ser dimensionados para a instalação.'
+    : 'Os componentes de força e de comando externos (disjuntores, contatoras, pressostatos, relé térmico, solenoide) são uma montagem típica de sugestão e precisam ser dimensionados para a instalação.');
 
   return {
     controlador: c.controlador,
@@ -115,7 +132,7 @@ export function mapaDeBornes(c: CircuitoControlador, e: Esquema, ficha: Controla
     else if (saidaDoBorne) {
       destino = ramoDaSaida.length ? `${saidaDoBorne.rotulo} → ${ramoDaSaida.map((r) => `${r.carga.rotulo} (${r.titulo.toLowerCase()})`).join(' e ')}.` : `${saidaDoBorne.rotulo}: sem carga própria nesta montagem.`;
       if (ramoDaSaida.length) grupo = `b${n}`;
-    } else if (c.saidas.some((s) => s.nf === n)) destino = 'Contato NF do relé de degelo: sem ligação neste desenho.';
+    } else if (c.saidas.some((s) => s.nf === n)) destino = `Contato NF do relé (${c.saidas.find((s) => s.nf === n)!.rotulo}): sem ligação neste desenho.`;
     else if (sensor) destino = `${sensor.rotulo} (${sensor.sub.toLowerCase()})${sensor.opcional ? ', opcional' : ''}.`;
     else if (c.caixa.linhas.some((l) => l.bornes.some((x) => x.n === n && x.livre))) destino = 'Livre neste desenho.';
     return { n, funcao: b.funcao, rotulo: b.rotulo, destino, grupo };

@@ -3,6 +3,7 @@ package br.app.visualizador.ui
 import android.app.AlertDialog
 import android.content.Intent
 import android.net.Uri
+import android.os.Build
 import android.os.Bundle
 import android.text.format.DateFormat
 import android.view.Gravity
@@ -187,8 +188,8 @@ class MainActivity : BaseActivity() {
         val uris = mutableListOf<Uri>()
         when (i.action) {
             Intent.ACTION_VIEW -> i.data?.let(uris::add)
-            Intent.ACTION_SEND -> i.getParcelableExtra(Intent.EXTRA_STREAM, Uri::class.java)?.let(uris::add)
-            Intent.ACTION_SEND_MULTIPLE -> i.getParcelableArrayListExtra(Intent.EXTRA_STREAM, Uri::class.java)?.let(uris::addAll)
+            Intent.ACTION_SEND -> anexo(i)?.let(uris::add)
+            Intent.ACTION_SEND_MULTIPLE -> anexos(i)?.let(uris::addAll)
         }
         if (uris.isNotEmpty()) {
             // evita reimportar ao girar a tela ou voltar
@@ -196,6 +197,17 @@ class MainActivity : BaseActivity() {
             importar(uris, i.`package` ?: referrer?.host ?: "abrir com")
         }
     }
+
+    // A leitura com o tipo só existe no Android 13+; o módulo aceita a partir do 11.
+    @Suppress("DEPRECATION")
+    private fun anexo(i: Intent): Uri? =
+        if (Build.VERSION.SDK_INT >= 33) i.getParcelableExtra(Intent.EXTRA_STREAM, Uri::class.java)
+        else i.getParcelableExtra(Intent.EXTRA_STREAM)
+
+    @Suppress("DEPRECATION")
+    private fun anexos(i: Intent): ArrayList<Uri>? =
+        if (Build.VERSION.SDK_INT >= 33) i.getParcelableArrayListExtra(Intent.EXTRA_STREAM, Uri::class.java)
+        else i.getParcelableArrayListExtra(Intent.EXTRA_STREAM)
 
     private fun importar(uris: List<Uri>, origem: String) {
         tarefa("Abrindo projeto", { repo.importarUris(uris, origem, it) }) { depoisDeImportar(it) }

@@ -5,7 +5,7 @@ import { Icone } from './comp/Icone';
 import { useCamada } from './comp/camadas';
 import { FUNCOES_BORNE, type Controlador } from '../core/controladores/tipos';
 import { MONTAGENS, type CircuitoControlador, type Montagem, type OpcoesDiagrama, type Potencia } from '../core/diagramas/tipos';
-import { mapaDeBornes, montagemInfo, montarEsquema, normalizarOpcoes, opcoesPadrao } from '../core/diagramas/montagem';
+import { mapaDeBornes, montagemInfo, montarEsquema, normalizarOpcoes, opcoesEfetivas, opcoesPadrao } from '../core/diagramas/montagem';
 import { validarCircuito } from '../core/diagramas/validar';
 import { desenhar, type Desenho, type Regiao } from '../core/diagramas/desenho';
 import { entregarArquivo, gerarArquivo, nomeDoArquivoDiagrama, type FormatoExportacao } from '../core/diagramas/exportar';
@@ -35,11 +35,14 @@ export function DiagramaEletrico({ c, circuito }: { c: Controlador; circuito: Ci
   useEffect(() => { setOpcoes((o) => normalizarOpcoes(circuito, o)); }, [circuito]);
   const escolher = (p: Partial<OpcoesDiagrama>) => setOpcoes((o) => {
     const n = normalizarOpcoes(circuito, { ...o, ...p });
-    try { localStorage.setItem(CHAVE, JSON.stringify({ potencia: n.potencia, montagem: n.montagem })); } catch { /* sem armazenamento */ }
+    // Guarda só o que o técnico escolheu agora (a carga direta força monofásico, sem apagar a escolha de potência).
+    const antes = lerEscolhas();
+    try { localStorage.setItem(CHAVE, JSON.stringify({ potencia: p.potencia ?? antes.potencia ?? n.potencia, montagem: p.montagem ?? n.montagem })); } catch { /* sem armazenamento */ }
     return n;
   });
 
   const validacao = useMemo(() => validarCircuito(circuito, c), [circuito, c]);
+  const efetivas = opcoesEfetivas(circuito, opcoes);
   const esquema = useMemo(() => montarEsquema(circuito, c, opcoes), [circuito, c, opcoes]);
   const desenho = useMemo(() => desenhar(circuito, esquema, validacao, c.conferencia.versaoManual), [circuito, esquema, validacao, c]);
   const mapa = useMemo(() => mapaDeBornes(circuito, esquema, c), [circuito, esquema, c]);
@@ -70,7 +73,7 @@ export function DiagramaEletrico({ c, circuito }: { c: Controlador; circuito: Ci
     setGerando(f); setMsg('');
     try {
       const blob = await gerarArquivo(desenho.svg, desenho.largura, desenho.altura, f, esquema.titulo);
-      const nome = nomeDoArquivoDiagrama([c.marca, c.modelo, montagem.nome.replace(/\(.*\)/, ''), esquema.tensaoRotulo, opcoes.potencia === 'tri' ? 'trifasico' : 'monofasico'], f);
+      const nome = nomeDoArquivoDiagrama([c.marca, c.modelo, montagem.nome.replace(/\(.*\)/, ''), esquema.tensaoRotulo, efetivas.potencia === 'tri' ? 'trifasico' : 'monofasico'], f);
       setMsg(await entregarArquivo(blob, nome, esquema.titulo));
     } catch (e) { setMsg((e as Error).message || 'Não foi possível gerar o arquivo.'); }
     setGerando(null);
@@ -124,9 +127,11 @@ export function DiagramaEletrico({ c, circuito }: { c: Controlador; circuito: Ci
         <p class="ctrl-rotulo" id="dg-pot">Circuito de potência do compressor</p>
         <div class="chips" role="group" aria-labelledby="dg-pot">
           {(['mono', 'tri'] as Potencia[]).map((p) => (
-            <button type="button" class={`chip chip-grande${opcoes.potencia === p ? ' ativo' : ''}`} aria-pressed={opcoes.potencia === p} onClick={() => escolher({ potencia: p })}>{p === 'mono' ? 'Monofásico' : 'Trifásico'}</button>
+            <button type="button" class={`chip chip-grande${efetivas.potencia === p ? ' ativo' : ''}`} aria-pressed={efetivas.potencia === p} disabled={p === 'tri' && opcoes.montagem === 'carga_direta'} onClick={() => escolher({ potencia: p })}>{p === 'mono' ? 'Monofásico' : 'Trifásico'}</button>
           ))}
         </div>
+
+        {opcoes.montagem === 'carga_direta' && <p class="nota">Na carga direta o compressor é monofásico: o relé do controlador não comanda motor trifásico.</p>}
 
         <p class="ctrl-rotulo" id="dg-mont">Como o compressor é comandado</p>
         <div class="chips" role="group" aria-labelledby="dg-mont">

@@ -1,0 +1,137 @@
+{
+  "controlador": "fullgauge_mt516e",
+  "titulo": "MT-516E",
+  "caixa": {
+    "linhas": [
+      {
+        "id": "potencia",
+        "rotulo": "Alimentação e saídas",
+        "bornes": [
+          {
+            "n": 9,
+            "rotulo": "9",
+            "sub": "Alim. +"
+          },
+          {
+            "n": 10,
+            "rotulo": "10",
+            "sub": "115 V N"
+          },
+          {
+            "n": 11,
+            "rotulo": "11",
+            "sub": "230 V N"
+          },
+          {
+            "n": 12,
+            "rotulo": "12",
+            "sub": "Comum 2"
+          },
+          {
+            "n": 13,
+            "rotulo": "13",
+            "sub": "NF 2",
+            "livre": true
+          },
+          {
+            "n": 14,
+            "rotulo": "14",
+            "sub": "NA 2"
+          },
+          {
+            "n": 15,
+            "rotulo": "15",
+            "sub": "NA 1 COMP"
+          },
+          {
+            "n": 16,
+            "rotulo": "16",
+            "sub": "Comum 1"
+          }
+        ]
+      },
+      {
+        "id": "sinais",
+        "rotulo": "Sensor (baixa tensão)",
+        "bornes": [
+          {
+            "n": 1,
+            "rotulo": "1",
+            "sub": "S1"
+          },
+          {
+            "n": 2,
+            "rotulo": "2",
+            "sub": "S1"
+          }
+        ]
+      }
+    ]
+  },
+  "tensoes": [
+    {
+      "id": "115",
+      "rotulo": "115 Vac",
+      "linha": 9,
+      "retorno": 10,
+      "nota": "Versão 115 Vac: bornes 9 e 10."
+    },
+    {
+      "id": "230",
+      "rotulo": "230 Vac",
+      "linha": 9,
+      "retorno": 11,
+      "nota": "Versão 230 Vac: bornes 9 e 11."
+    }
+  ],
+  "comuns": [
+    {
+      "borne": 12,
+      "para": "saída 2"
+    },
+    {
+      "borne": 16,
+      "para": "compressor"
+    }
+  ],
+  "sensores": [
+    {
+      "id": "s1",
+      "bornes": [
+        1,
+        2
+      ],
+      "rotulo": "S1",
+      "sub": "Ambiente"
+    }
+  ],
+  "saidas": [
+    {
+      "id": "compressor",
+      "borne": 15,
+      "comum": 16,
+      "rotulo": "Saída 1 (compressor)",
+      "funcao": "rele_compressor"
+    },
+    {
+      "id": "auxiliar",
+      "borne": 14,
+      "comum": 12,
+      "nf": 13,
+      "rotulo": "Saída 2",
+      "funcao": "rele_aux",
+      "carga": {
+        "titulo": "Carga da saída 2",
+        "rotulo": "X1",
+        "sub": "SAÍDA 2"
+      }
+    }
+  ],
+  "semDegelo": true,
+  "pendencias": [
+    "O manual desenha a alimentação com fase (+) no borne 9 e neutro no 10 (115 V) ou 11 (230 V), com os comuns 12 e 16 na mesma linha do 9, mas não escreve fase e neutro. Confirme na etiqueta do aparelho.",
+    "A saída 2 (relé reversível: a carga vai no NA 14 e o NF 13 fica sem ligação) é programável em F08: 2º estágio de frio ou calor, timer cíclico ou alarme. O manual não diz qual carga ligar, por isso ela aparece como carga genérica (X1).",
+    "A saída 1 também pode aquecer (F03). O desenho e as montagens valem para refrigeração com o compressor na saída 1.",
+    "Não há saída de degelo: o degelo é natural, por parada do compressor."
+  ]
+}
