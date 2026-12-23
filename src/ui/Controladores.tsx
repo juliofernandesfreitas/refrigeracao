@@ -292,8 +292,8 @@ const ORDEM_FUNCOES: FuncaoBorne[] = ['alimentacao', 'sensor_s1', 'sensor_s2', '
 function Ligacao({ c }: { c: Controlador }) {
   const bornes = [...c.ligacao.bornes].sort((a, b) => a.numero - b.numero);
   const usadas = ORDEM_FUNCOES.filter((f) => bornes.some((b) => b.funcao === f));
-  // Modelo com desenho do manual: só a figura fixa do fabricante (sem diagrama interativo nem régua redesenhada).
-  // Sem desenho, modelos com circuito cadastrado (assets/diagramas) ganham o diagrama interativo no lugar da régua simples.
+  // Modelo com circuito cadastrado (assets/diagramas): diagrama gráfico interativo, com a figura do manual logo abaixo
+  // para conferir. Sem circuito, vale a figura fixa do manual ou, sem ela, a régua simples.
   const vista = vistaDaLigacao(c, !!acharCircuito(c.id));
   const fixo = vista === 'desenho_fixo';
   const circuito = vista === 'interativo' ? acharCircuito(c.id) : undefined;
@@ -313,7 +313,7 @@ function Ligacao({ c }: { c: Controlador }) {
         </Cartao>
       ) : (
         <>
-      {fixo ? null : circuito ? <DiagramaEletrico c={c} circuito={circuito} /> : (
+      {fixo ? null : circuito ? <><DiagramaEletrico c={c} circuito={circuito} />{(c.ligacao.desenhos?.length ?? 0) > 0 && <DesenhosLigacao c={c} />}</> : (
       <Cartao titulo="Régua de bornes" classe="ctrl-desenho-cartao">
         <Bornes bornes={bornes} />
         <ul class="ctrl-legenda" aria-label="Legenda das cores">

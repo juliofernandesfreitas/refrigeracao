@@ -110,11 +110,12 @@ export function acharControlador(id: string | null | undefined, lista: readonly 
 }
 
 /**
- * O que a aba Diagrama elétrico mostra: o desenho fixo do manual quando a ficha traz desenhos (nunca o
- * diagrama interativo nesses modelos), o diagrama interativo quando só existe o circuito cadastrado, ou a régua simples.
+ * O que a aba Diagrama elétrico mostra: o diagrama gráfico interativo quando o modelo tem circuito cadastrado
+ * (a figura do manual, se houver, fica logo abaixo para conferir), senão o desenho fixo recortado do manual,
+ * ou a régua simples.
  */
 export function vistaDaLigacao(c: Controlador, temCircuito: boolean): 'sem_esquema' | 'desenho_fixo' | 'interativo' | 'regua' {
   if (c.ligacao.semEsquema) return 'sem_esquema';
-  if ((c.ligacao.desenhos?.length ?? 0) > 0) return 'desenho_fixo';
-  return temCircuito ? 'interativo' : 'regua';
+  if (temCircuito) return 'interativo';
+  return (c.ligacao.desenhos?.length ?? 0) > 0 ? 'desenho_fixo' : 'regua';
 }

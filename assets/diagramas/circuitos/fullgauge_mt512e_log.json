@@ -1,0 +1,142 @@
+{
+  "controlador": "fullgauge_mt512e_log",
+  "titulo": "MT-512E Log",
+  "caixa": {
+    "linhas": [
+      {
+        "id": "potencia",
+        "rotulo": "Alimentação e saída",
+        "bornes": [
+          {
+            "n": 9,
+            "rotulo": "9",
+            "sub": "Alim. +"
+          },
+          {
+            "n": 10,
+            "rotulo": "10",
+            "sub": "115 V N"
+          },
+          {
+            "n": 11,
+            "rotulo": "11",
+            "sub": "230 V N"
+          },
+          {
+            "n": 14,
+            "rotulo": "14",
+            "sub": "NF",
+            "livre": true
+          },
+          {
+            "n": 15,
+            "rotulo": "15",
+            "sub": "Saída NA"
+          },
+          {
+            "n": 16,
+            "rotulo": "16",
+            "sub": "Comum"
+          }
+        ]
+      },
+      {
+        "id": "sinais",
+        "rotulo": "Sensor e entradas (baixa tensão)",
+        "bornes": [
+          {
+            "n": 1,
+            "rotulo": "1",
+            "sub": "S1"
+          },
+          {
+            "n": 2,
+            "rotulo": "2",
+            "sub": "S1"
+          },
+          {
+            "n": 5,
+            "rotulo": "5",
+            "sub": "RS-485 A",
+            "livre": true
+          },
+          {
+            "n": 6,
+            "rotulo": "6",
+            "sub": "RS-485 B",
+            "livre": true
+          },
+          {
+            "n": 7,
+            "rotulo": "7",
+            "sub": "D1"
+          },
+          {
+            "n": 8,
+            "rotulo": "8",
+            "sub": "D1"
+          }
+        ]
+      }
+    ]
+  },
+  "tensoes": [
+    {
+      "id": "115",
+      "rotulo": "115 Vac",
+      "linha": 9,
+      "retorno": 10,
+      "nota": "Versão 115 Vac: bornes 9 e 10."
+    },
+    {
+      "id": "230",
+      "rotulo": "230 Vac",
+      "linha": 9,
+      "retorno": 11,
+      "nota": "Versão 230 Vac: bornes 9 e 11."
+    }
+  ],
+  "comuns": [
+    {
+      "borne": 16,
+      "para": "compressor"
+    }
+  ],
+  "sensores": [
+    {
+      "id": "s1",
+      "bornes": [
+        1,
+        2
+      ],
+      "rotulo": "S1",
+      "sub": "Ambiente"
+    },
+    {
+      "id": "d1",
+      "bornes": [
+        7,
+        8
+      ],
+      "rotulo": "D1",
+      "sub": "Entrada digital",
+      "opcional": true
+    }
+  ],
+  "saidas": [
+    {
+      "id": "compressor",
+      "borne": 15,
+      "comum": 16,
+      "rotulo": "Saída (carga, NA)",
+      "funcao": "rele_compressor",
+      "nf": 14
+    }
+  ],
+  "semDegelo": true,
+  "pendencias": [
+    "O manual desenha a alimentação com fase (+) no borne 9 e neutro no 10 (115 V) ou 11 (230 V), mas não escreve fase e neutro. Confirme na etiqueta do aparelho.",
+    "Relé reversível: a carga vai no NA (15) e o NF (14) fica sem ligação, como no desenho do manual. A rede RS-485 (5 e 6) não está desenhada.",
+    "Só há uma saída, e o degelo é natural, por parada do compressor: não existe saída para resistência de degelo nem para ventilador."
+  ]
+}

@@ -9,7 +9,7 @@
  */
 
 /** Como o compressor é comandado. */
-export type Montagem = 'pump_down' | 'solenoide' | 'direto_pressostatos' | 'direto';
+export type Montagem = 'pump_down' | 'solenoide' | 'direto_pressostatos' | 'direto' | 'carga_direta';
 export type Potencia = 'mono' | 'tri';
 
 export const MONTAGENS: readonly { id: Montagem; nome: string; resumo: string; solenoide: boolean; pressostatos: boolean }[] = [
@@ -17,6 +17,7 @@ export const MONTAGENS: readonly { id: Montagem; nome: string; resumo: string; s
   { id: 'solenoide', nome: 'Solenoide sem pump down', resumo: 'A saída do controlador liga a solenoide e a contatora do compressor juntas; os pressostatos só protegem.', solenoide: true, pressostatos: true },
   { id: 'direto_pressostatos', nome: 'Direto com pressostatos', resumo: 'Sem solenoide: a saída do controlador liga a contatora do compressor, protegida pelos pressostatos de alta e baixa.', solenoide: false, pressostatos: true },
   { id: 'direto', nome: 'Direto simples', resumo: 'Sem solenoide e sem pressostatos: a saída do controlador liga a contatora do compressor.', solenoide: false, pressostatos: false },
+  { id: 'carga_direta', nome: 'Carga direta no relé (como no manual)', resumo: 'O compressor liga direto no relé do controlador, sem contatora, solenoide nem pressostatos, como o desenho do manual. Só serve se a corrente e a potência do compressor couberem no relé; compressor trifásico não pode.', solenoide: false, pressostatos: false },
 ];
 
 /** Um borne na caixa do controlador, como desenhado (o número liga à ficha). */
@@ -45,6 +46,8 @@ export interface SaidaCircuito {
   rotulo: string;
   /** Função do borne na ficha (rele_compressor, rele_degelo…): é conferida contra a ficha. */
   funcao: string;
+  /** Carga desenhada nesta saída, quando o manual não diz qual é (saída programável): vale só para a saída auxiliar. */
+  carga?: { titulo: string; rotulo: string; sub: string };
 }
 
 export interface CircuitoControlador {
