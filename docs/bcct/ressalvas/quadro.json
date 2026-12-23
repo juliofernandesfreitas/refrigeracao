@@ -5087,22 +5087,128 @@
     }
    ],
    "atualizado": "2026-12-23"
+  },
+  {
+   "id": "RSV-0074",
+   "titulo": "Testes do quadro congelam os estados iniciais e exigem que problemas conhecidos continuem no código",
+   "ids_relacionados": [],
+   "origem": {
+    "fonte": "Auditoria externa do Quadro de Ressalvas, informada pelo Júlio",
+    "data": "2026-12-23",
+    "etapa": "L",
+    "procedencia": "repositório e conversa"
+   },
+   "categoria": "metodologia de validação",
+   "prioridade": "média",
+   "prioridade_origem": "proposta na abertura do cartão",
+   "estado": "Aberta",
+   "programa": "Fase 1 (registro e ferramentas)",
+   "descricao": "tests/bcct/ressalvas.test.ts fixa a situação do dia da abertura (estados, número de achados, eixos vazios, nenhuma reverificação) e exige que o título “Diagnóstico provável” continue em src/ui.",
+   "impacto": "Corrigir um problema, reverificar uma correção, agrupar um cartão ou abrir um achado novo faz o npm test falhar, o que empurra para não atualizar o quadro ou para afrouxar o teste.",
+   "condicoes": "Qualquer mudança legítima de estado, ressalva nova ou correção autorizada.",
+   "evidencias": [
+    {
+     "tipo": "teste",
+     "local": "tests/bcct/ressalvas.test.ts",
+     "nota": "blocos “cartões reais”, “contagem” e “regras” do commit e63e020"
+    },
+    {
+     "tipo": "commit",
+     "local": "e63e020"
+    }
+   ],
+   "criterio_de_encerramento": "Evidências históricas separadas das regras permanentes de integridade, com teste mostrando que mudanças legítimas passam e que as indevidas continuam recusadas.",
+   "proxima_acao": "Corrigir os testes (autorizado pelo Júlio em 2026-12-23).",
+   "etapa_prevista": "ajustes da auditoria externa",
+   "responsavel": "Claude (execução); Júlio (decisão)",
+   "dependencias": [],
+   "verificacao": {
+    "computacional": "nenhuma específica",
+    "validacao_empirica": "nenhuma",
+    "revisao_humana": "nenhuma (R0)",
+    "autorizacao_uso": "não se aplica",
+    "reverificacao": "nenhuma registrada"
+   },
+   "limitacoes_residuais": [],
+   "historico": [
+    {
+     "data": "2026-12-23",
+     "evento": "Aberto a pedido do Júlio, depois da auditoria externa do quadro. Correção autorizada no mesmo pedido.",
+     "estado": "Aberta"
+    }
+   ],
+   "atualizado": "2026-12-23"
+  },
+  {
+   "id": "RSV-0075",
+   "titulo": "Teste do quadro falha em clone raso, como o da montagem do APK",
+   "ids_relacionados": [],
+   "origem": {
+    "fonte": "Verificação em clone raso feita ao preparar os ajustes da auditoria externa",
+    "data": "2026-12-23",
+    "etapa": "L",
+    "procedencia": "repositório"
+   },
+   "categoria": "software/compilador",
+   "prioridade": "média",
+   "prioridade_origem": "proposta na abertura do cartão",
+   "estado": "Aberta",
+   "programa": "Fase 1 (registro e ferramentas)",
+   "descricao": "O teste confere no git se cada commit de correção existe. Num clone raso o histórico não está lá, e a conferência acusa commit inexistente.",
+   "impacto": "Depois de mesclado na main, o npm test da montagem do APK (.github/workflows/apk.yml, checkout sem histórico) falharia e nenhum APK sairia.",
+   "condicoes": "Clone raso (fetch-depth 1), que é o padrão do actions/checkout.",
+   "evidencias": [
+    {
+     "tipo": "codigo",
+     "local": "tests/bcct/ressalvas.test.ts",
+     "nota": "commitExiste chamado sempre que existe a pasta .git"
+    },
+    {
+     "tipo": "conversa",
+     "local": "Reprodução de 2026-12-23 sobre o commit 7b10283, com 29 erros commit-inexistente"
+    }
+   ],
+   "criterio_de_encerramento": "A suíte passa em clone raso, dizendo que a conferência de commits não rodou, e continua recusando commit inexistente onde há histórico completo.",
+   "proxima_acao": "Corrigir junto com a RSV-0074.",
+   "etapa_prevista": "ajustes da auditoria externa",
+   "responsavel": "Claude (execução); Júlio (decisão)",
+   "dependencias": [],
+   "verificacao": {
+    "computacional": "falha reproduzida em clone raso",
+    "validacao_empirica": "nenhuma",
+    "revisao_humana": "nenhuma (R0)",
+    "autorizacao_uso": "não se aplica",
+    "reverificacao": "nenhuma registrada"
+   },
+   "limitacoes_residuais": [
+    {
+     "texto": "Se a cadeia de PRs for mesclada com squash, os commits citados nos cartões somem do histórico da main e a conferência volta a falhar. Mesclar com commit de mesclagem."
+    }
+   ],
+   "historico": [
+    {
+     "data": "2026-12-23",
+     "evento": "Aberto ao reproduzir a falha em clone raso, durante os ajustes da auditoria externa.",
+     "estado": "Aberta"
+    }
+   ],
+   "atualizado": "2026-12-23"
   }
  ],
  "totais": {
-  "cartoes": 73,
-  "ativos": 73,
+  "cartoes": 75,
+  "ativos": 75,
   "agrupados": 0,
   "idsHistoricos": 82,
   "porGrupo": {
-   "pendentes": 46,
+   "pendentes": 48,
    "reverificacao": 24,
    "limitacoes": 3,
    "resolvidas": 0
   },
   "porEstado": {
    "A confirmar": 8,
-   "Aberta": 36,
+   "Aberta": 38,
    "Em investigação": 0,
    "Planejada": 2,
    "Em correção": 0,
@@ -5126,12 +5232,12 @@
   {
    "rotulo": "média",
    "porGrupo": {
-    "pendentes": 23,
+    "pendentes": 25,
     "reverificacao": 8,
     "limitacoes": 1,
     "resolvidas": 0
    },
-   "total": 32
+   "total": 34
   },
   {
    "rotulo": "baixa",
@@ -5148,22 +5254,22 @@
   {
    "rotulo": "software/compilador",
    "porGrupo": {
-    "pendentes": 6,
+    "pendentes": 7,
     "reverificacao": 8,
     "limitacoes": 1,
     "resolvidas": 0
    },
-   "total": 15
+   "total": 16
   },
   {
    "rotulo": "metodologia de validação",
    "porGrupo": {
-    "pendentes": 6,
+    "pendentes": 7,
     "reverificacao": 6,
     "limitacoes": 1,
     "resolvidas": 0
    },
-   "total": 13
+   "total": 14
   },
   {
    "rotulo": "metrologia",
@@ -5250,12 +5356,12 @@
   {
    "rotulo": "Fase 1 (registro e ferramentas)",
    "porGrupo": {
-    "pendentes": 22,
+    "pendentes": 24,
     "reverificacao": 22,
     "limitacoes": 3,
     "resolvidas": 0
    },
-   "total": 47
+   "total": 49
   },
   {
    "rotulo": "Programa A",
@@ -5332,12 +5438,12 @@
   {
    "rotulo": "L",
    "porGrupo": {
-    "pendentes": 10,
+    "pendentes": 12,
     "reverificacao": 1,
     "limitacoes": 1,
     "resolvidas": 0
    },
-   "total": 12
+   "total": 14
   },
   {
    "rotulo": "ACH-27",
@@ -5354,22 +5460,22 @@
   {
    "rotulo": "repositório",
    "porGrupo": {
-    "pendentes": 28,
+    "pendentes": 29,
     "reverificacao": 14,
     "limitacoes": 2,
     "resolvidas": 0
    },
-   "total": 44
+   "total": 45
   },
   {
    "rotulo": "repositório e conversa",
    "porGrupo": {
-    "pendentes": 9,
+    "pendentes": 10,
     "reverificacao": 10,
     "limitacoes": 1,
     "resolvidas": 0
    },
-   "total": 20
+   "total": 21
   },
   {
    "rotulo": "conversa recuperada",

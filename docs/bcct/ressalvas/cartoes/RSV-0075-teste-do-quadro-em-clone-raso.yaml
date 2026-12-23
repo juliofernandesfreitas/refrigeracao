@@ -1,0 +1,42 @@
+# Quadro de Ressalvas Científicas e Técnicas (BCCT-15). Cartão permanente: edite à mão, mantenha o histórico e
+# regenere o quadro com npm run bcct:gerar. Esquema: docs/bcct/ressalvas/ressalva.schema.json
+id: RSV-0075
+titulo: Teste do quadro falha em clone raso, como o da montagem do APK
+ids_relacionados: []
+origem:
+  fonte: Verificação em clone raso feita ao preparar os ajustes da auditoria externa
+  data: '2026-12-23'
+  etapa: L
+  procedencia: repositório
+categoria: software/compilador
+prioridade: média
+prioridade_origem: proposta na abertura do cartão
+estado: Aberta
+programa: Fase 1 (registro e ferramentas)
+descricao: O teste confere no git se cada commit de correção existe. Num clone raso o histórico não está lá, e a conferência acusa commit inexistente.
+impacto: Depois de mesclado na main, o npm test da montagem do APK (.github/workflows/apk.yml, checkout sem histórico) falharia e nenhum APK sairia.
+condicoes: Clone raso (fetch-depth 1), que é o padrão do actions/checkout.
+evidencias:
+- tipo: codigo
+  local: tests/bcct/ressalvas.test.ts
+  nota: commitExiste chamado sempre que existe a pasta .git
+- tipo: conversa
+  local: Reprodução de 2026-12-23 sobre o commit 7b10283, com 29 erros commit-inexistente
+criterio_de_encerramento: A suíte passa em clone raso, dizendo que a conferência de commits não rodou, e continua recusando commit inexistente onde há histórico completo.
+proxima_acao: Corrigir junto com a RSV-0074.
+etapa_prevista: ajustes da auditoria externa
+responsavel: Claude (execução); Júlio (decisão)
+dependencias: []
+verificacao:
+  computacional: falha reproduzida em clone raso
+  validacao_empirica: nenhuma
+  revisao_humana: nenhuma (R0)
+  autorizacao_uso: não se aplica
+  reverificacao: nenhuma registrada
+limitacoes_residuais:
+- texto: Se a cadeia de PRs for mesclada com squash, os commits citados nos cartões somem do histórico da main e a conferência volta a falhar. Mesclar com commit de mesclagem.
+historico:
+- data: '2026-12-23'
+  evento: Aberto ao reproduzir a falha em clone raso, durante os ajustes da auditoria externa.
+  estado: Aberta
+atualizado: '2026-12-23'

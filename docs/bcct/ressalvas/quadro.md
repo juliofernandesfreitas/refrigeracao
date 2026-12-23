@@ -14,11 +14,11 @@
 
 | Grupo | Cartões |
 |---|---:|
-| Pendências abertas | 46 |
+| Pendências abertas | 48 |
 | Corrigidas, aguardando reverificação | 24 |
 | Limitações aceitas ou documentadas | 3 |
 | Histórico resolvido (corrigidas e reverificadas) | 0 |
-| **Cartões ativos** | **73** |
+| **Cartões ativos** | **75** |
 | Agrupados em outro cartão (fora da soma) | 0 |
 
 IDs históricos distintos vinculados aos cartões ativos: 82.
@@ -26,7 +26,7 @@ IDs históricos distintos vinculados aos cartões ativos: 82.
 | Estado | Cartões |
 |---|---:|
 | A confirmar | 8 |
-| Aberta | 36 |
+| Aberta | 38 |
 | Em investigação | 0 |
 | Planejada | 2 |
 | Em correção | 0 |
@@ -38,13 +38,13 @@ IDs históricos distintos vinculados aos cartões ativos: 82.
 | Prioridade | Pendências abertas | Aguardando reverificação | Limitações aceitas | Resolvidas | Total |
 |---|---:|---:|---:|---:|---:|
 | alta | 13 | 16 | 0 | 0 | 29 |
-| média | 23 | 8 | 1 | 0 | 32 |
+| média | 25 | 8 | 1 | 0 | 34 |
 | baixa | 10 | 0 | 2 | 0 | 12 |
 
 | Categoria | Pendências abertas | Aguardando reverificação | Limitações aceitas | Resolvidas | Total |
 |---|---:|---:|---:|---:|---:|
-| software/compilador | 6 | 8 | 1 | 0 | 15 |
-| metodologia de validação | 6 | 6 | 1 | 0 | 13 |
+| software/compilador | 7 | 8 | 1 | 0 | 16 |
+| metodologia de validação | 7 | 6 | 1 | 0 | 14 |
 | metrologia | 4 | 5 | 0 | 0 | 9 |
 | dados e fontes | 8 | 0 | 0 | 0 | 8 |
 | observatório | 6 | 1 | 1 | 0 | 8 |
@@ -56,7 +56,7 @@ IDs históricos distintos vinculados aos cartões ativos: 82.
 
 | Programa | Pendências abertas | Aguardando reverificação | Limitações aceitas | Resolvidas | Total |
 |---|---:|---:|---:|---:|---:|
-| Fase 1 (registro e ferramentas) | 22 | 22 | 3 | 0 | 47 |
+| Fase 1 (registro e ferramentas) | 24 | 22 | 3 | 0 | 49 |
 | Programa A | 19 | 0 | 0 | 0 | 19 |
 | App | 5 | 2 | 0 | 0 | 7 |
 
@@ -67,16 +67,16 @@ IDs históricos distintos vinculados aos cartões ativos: 82.
 | K | 17 | 10 | 0 | 0 | 27 |
 | K+ | 0 | 4 | 0 | 0 | 4 |
 | K+ final | 4 | 8 | 0 | 0 | 12 |
-| L | 10 | 1 | 1 | 0 | 12 |
+| L | 12 | 1 | 1 | 0 | 14 |
 | ACH-27 | 4 | 1 | 0 | 0 | 5 |
 
 | Procedência | Pendências abertas | Aguardando reverificação | Limitações aceitas | Resolvidas | Total |
 |---|---:|---:|---:|---:|---:|
-| repositório | 28 | 14 | 2 | 0 | 44 |
-| repositório e conversa | 9 | 10 | 1 | 0 | 20 |
+| repositório | 29 | 14 | 2 | 0 | 45 |
+| repositório e conversa | 10 | 10 | 1 | 0 | 21 |
 | conversa recuperada | 9 | 0 | 0 | 0 | 9 |
 
-## Pendências abertas (46)
+## Pendências abertas (48)
 
 | ID | Prioridade | Estado | Título | IDs históricos | Próxima ação |
 |---|---|---|---|---|---|
@@ -116,6 +116,8 @@ IDs históricos distintos vinculados aos cartões ativos: 82.
 | [RSV-0063](#rsv-0063) | média | Aberta | Generalização causal de um só equipamento de laboratório | CAU-0001, CAU-0002, CAU-0003, CAU-0004, CAU-0005 | Pesquisa; depende de autorização. |
 | [RSV-0064](#rsv-0064) | média | Aberta | Fontes citadas e ainda não consultadas diretamente | ASHRAE-SE-2004, CALLEN-1985, JCGM-101, GUILDNER-JOHNSON-JONES-1976, WAGNER-PRUSS-1993 | Pesquisa; depende de autorização. |
 | [RSV-0072](#rsv-0072) | média | Aberta | Escopo da auditoria externa por IA nos pacotes L e ACH-27 | — | Definir quem reproduz (decisão do Júlio). |
+| [RSV-0074](#rsv-0074) | média | Aberta | Testes do quadro congelam os estados iniciais e exigem que problemas conhecidos continuem no código | — | Corrigir os testes (autorizado pelo Júlio em 2026-12-23). |
+| [RSV-0075](#rsv-0075) | média | Aberta | Teste do quadro falha em clone raso, como o da montagem do APK | — | Corrigir junto com a RSV-0074. |
 | [RSV-0037](#rsv-0037) | baixa | Aberta | Tempo de execução medido em contêiner não descreve evolução nem o celular | — | Nenhuma até haver necessidade. |
 | [RSV-0045](#rsv-0045) | baixa | Aberta | Título “Diagnóstico provável” acima do índice | ACH-27 | Aguardar decisão do Júlio. |
 | [RSV-0054](#rsv-0054) | baixa | Aberta | CST-0001 e EQ-0002 · Classe dimensional genérica | CST-0001, EQ-0002, GRZ-0004 | Pesquisa; depende de autorização. |
@@ -2398,4 +2400,64 @@ Nenhum cartão.
 | Reverificação | nenhuma registrada |
 | Limitações residuais | — |
 | Histórico | 2026-12-23: Aberto na criação do quadro. O prefixo foi acrescentado ao validador e retirado, porque o teste dos esquemas exige a mesma lista no esquema comum, que não foi autorizado mudar. [Aberta] · 2026-12-23: Prioridade proposta na criação do quadro aprovada pelo Júlio, junto com o quadro. O estado não mudou. [Aberta] · 2026-12-23: Proposta técnica escrita para a auditoria externa (BCCT-15-PROPOSTA-RSV-0073.md). Impactos medidos em cópia isolada. Nada implementado; o estado não mudou. [Aberta] |
+| Atualizado | 2026-12-23 |
+
+### RSV-0074
+
+**Testes do quadro congelam os estados iniciais e exigem que problemas conhecidos continuem no código**
+
+| Campo | Valor |
+|---|---|
+| IDs históricos e relacionados | — |
+| Origem | Auditoria externa do Quadro de Ressalvas, informada pelo Júlio · 2026-12-23 · etapa L · procedência: repositório e conversa |
+| Categoria | metodologia de validação |
+| Prioridade | média (proposta na abertura do cartão) |
+| Estado | Aberta |
+| Programa | Fase 1 (registro e ferramentas) |
+| Descrição | tests/bcct/ressalvas.test.ts fixa a situação do dia da abertura (estados, número de achados, eixos vazios, nenhuma reverificação) e exige que o título “Diagnóstico provável” continue em src/ui. |
+| Impacto | Corrigir um problema, reverificar uma correção, agrupar um cartão ou abrir um achado novo faz o npm test falhar, o que empurra para não atualizar o quadro ou para afrouxar o teste. |
+| Condições de ocorrência | Qualquer mudança legítima de estado, ressalva nova ou correção autorizada. |
+| Evidências | teste: tests/bcct/ressalvas.test.ts (blocos “cartões reais”, “contagem” e “regras” do commit e63e020); commit: e63e020 |
+| Critério de encerramento | Evidências históricas separadas das regras permanentes de integridade, com teste mostrando que mudanças legítimas passam e que as indevidas continuam recusadas. |
+| Próxima ação | Corrigir os testes (autorizado pelo Júlio em 2026-12-23). |
+| Etapa prevista | ajustes da auditoria externa |
+| Responsável | Claude (execução); Júlio (decisão) |
+| Dependências | — |
+| Verificação computacional | nenhuma específica |
+| Validação empírica | nenhuma |
+| Revisão humana | nenhuma (R0) |
+| Autorização de uso | não se aplica |
+| Reverificação | nenhuma registrada |
+| Limitações residuais | — |
+| Histórico | 2026-12-23: Aberto a pedido do Júlio, depois da auditoria externa do quadro. Correção autorizada no mesmo pedido. [Aberta] |
+| Atualizado | 2026-12-23 |
+
+### RSV-0075
+
+**Teste do quadro falha em clone raso, como o da montagem do APK**
+
+| Campo | Valor |
+|---|---|
+| IDs históricos e relacionados | — |
+| Origem | Verificação em clone raso feita ao preparar os ajustes da auditoria externa · 2026-12-23 · etapa L · procedência: repositório |
+| Categoria | software/compilador |
+| Prioridade | média (proposta na abertura do cartão) |
+| Estado | Aberta |
+| Programa | Fase 1 (registro e ferramentas) |
+| Descrição | O teste confere no git se cada commit de correção existe. Num clone raso o histórico não está lá, e a conferência acusa commit inexistente. |
+| Impacto | Depois de mesclado na main, o npm test da montagem do APK (.github/workflows/apk.yml, checkout sem histórico) falharia e nenhum APK sairia. |
+| Condições de ocorrência | Clone raso (fetch-depth 1), que é o padrão do actions/checkout. |
+| Evidências | codigo: tests/bcct/ressalvas.test.ts (commitExiste chamado sempre que existe a pasta .git); conversa: Reprodução de 2026-12-23 sobre o commit 7b10283, com 29 erros commit-inexistente |
+| Critério de encerramento | A suíte passa em clone raso, dizendo que a conferência de commits não rodou, e continua recusando commit inexistente onde há histórico completo. |
+| Próxima ação | Corrigir junto com a RSV-0074. |
+| Etapa prevista | ajustes da auditoria externa |
+| Responsável | Claude (execução); Júlio (decisão) |
+| Dependências | — |
+| Verificação computacional | falha reproduzida em clone raso |
+| Validação empírica | nenhuma |
+| Revisão humana | nenhuma (R0) |
+| Autorização de uso | não se aplica |
+| Reverificação | nenhuma registrada |
+| Limitações residuais | Se a cadeia de PRs for mesclada com squash, os commits citados nos cartões somem do histórico da main e a conferência volta a falhar. Mesclar com commit de mesclagem. |
+| Histórico | 2026-12-23: Aberto ao reproduzir a falha em clone raso, durante os ajustes da auditoria externa. [Aberta] |
 | Atualizado | 2026-12-23 |

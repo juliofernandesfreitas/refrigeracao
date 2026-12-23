@@ -1,0 +1,41 @@
+# Quadro de Ressalvas Científicas e Técnicas (BCCT-15). Cartão permanente: edite à mão, mantenha o histórico e
+# regenere o quadro com npm run bcct:gerar. Esquema: docs/bcct/ressalvas/ressalva.schema.json
+id: RSV-0074
+titulo: Testes do quadro congelam os estados iniciais e exigem que problemas conhecidos continuem no código
+ids_relacionados: []
+origem:
+  fonte: Auditoria externa do Quadro de Ressalvas, informada pelo Júlio
+  data: '2026-12-23'
+  etapa: L
+  procedencia: repositório e conversa
+categoria: metodologia de validação
+prioridade: média
+prioridade_origem: proposta na abertura do cartão
+estado: Aberta
+programa: Fase 1 (registro e ferramentas)
+descricao: tests/bcct/ressalvas.test.ts fixa a situação do dia da abertura (estados, número de achados, eixos vazios, nenhuma reverificação) e exige que o título “Diagnóstico provável” continue em src/ui.
+impacto: Corrigir um problema, reverificar uma correção, agrupar um cartão ou abrir um achado novo faz o npm test falhar, o que empurra para não atualizar o quadro ou para afrouxar o teste.
+condicoes: Qualquer mudança legítima de estado, ressalva nova ou correção autorizada.
+evidencias:
+- tipo: teste
+  local: tests/bcct/ressalvas.test.ts
+  nota: blocos “cartões reais”, “contagem” e “regras” do commit e63e020
+- tipo: commit
+  local: e63e020
+criterio_de_encerramento: Evidências históricas separadas das regras permanentes de integridade, com teste mostrando que mudanças legítimas passam e que as indevidas continuam recusadas.
+proxima_acao: Corrigir os testes (autorizado pelo Júlio em 2026-12-23).
+etapa_prevista: ajustes da auditoria externa
+responsavel: Claude (execução); Júlio (decisão)
+dependencias: []
+verificacao:
+  computacional: nenhuma específica
+  validacao_empirica: nenhuma
+  revisao_humana: nenhuma (R0)
+  autorizacao_uso: não se aplica
+  reverificacao: nenhuma registrada
+limitacoes_residuais: []
+historico:
+- data: '2026-12-23'
+  evento: Aberto a pedido do Júlio, depois da auditoria externa do quadro. Correção autorizada no mesmo pedido.
+  estado: Aberta
+atualizado: '2026-12-23'
