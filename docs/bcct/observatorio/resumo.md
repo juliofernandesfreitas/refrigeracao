@@ -175,7 +175,7 @@ C3 escrito com C2 calculado: o BCCT-10 conta texto fora do registro (especifica�
 | K | 2026-12-10 | `5ab7803` | 40 | 0 | 5 | 179 | 14 (14) | — | 950 | 112 | 0 |
 | K+ | 2026-12-10 | `be76973` | 40 | 0 | 6 | 182 | 14 (14) | 24 | 1018 | 180 | 68 |
 | K+ final | 2026-12-13 | `1530c7c` | 40 | 0 | 8 | 187 | 14 (14) | 22 | 1063 | 225 | 112 |
-| L | 2026-12-23 | árvore de trabalho na geração | 98 | 0 | 8 | 189 | 14 (14) | 22 | 1179 | 327 | 132 |
+| L | 2026-12-23 | árvore de trabalho na geração | 98 | 0 | 8 | 189 | 14 (14) | 22 | 1192 | 338 | 132 |
 
 Testes medidos num contêiner de nuvem: as durações não descrevem o desempenho no celular. Procedência de cada linha em [`historico.json`](historico.json) e em [`diferencas.md`](diferencas.md).
 

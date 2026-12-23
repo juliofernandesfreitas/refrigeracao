@@ -1,11 +1,11 @@
 # BCCT-15 · Proposta técnica da RSV-0073: reservar o prefixo `RSV`
 
-**Base de Conhecimento Científico e Técnico (BCCT)** · versão 1 · 2026-12-23
+**Base de Conhecimento Científico e Técnico (BCCT)** · versão 2 · 2026-12-23
 
 | Campo | Valor |
 |---|---|
-| Situação | **Proposta. Não implementada.** Aguarda a auditoria externa do pacote e, depois, a decisão do Júlio |
-| Cartão | [RSV-0073](ressalvas/quadro.md) · prioridade baixa · estado **Aberta** (não muda com esta proposta) |
+| Situação | **Opção B aprovada pelo Júlio em 2026-12-23, depois da auditoria externa, e implementada** (§8). As seções 1 a 7 ficam como foram auditadas |
+| Cartão | [RSV-0073](ressalvas/quadro.md) · prioridade baixa · estado **Corrigida — aguardando reverificação** |
 | Base medida | commit `e63e020`; experimento em cópia isolada do repositório, que não entra em nenhum commit |
 | Etapa R | Não iniciada. Esta proposta não faz parte dela e não depende dela |
 
@@ -109,8 +109,31 @@ Para desfazer: reverter o commit. Não há migração de dados.
 1. Qual opção: A, B, C ou D.
 2. Se B: confirmar que o registro não pode ter **relação** apontando para um cartão (CA-6).
 
+## 8. Implementação (2026-12-23)
+
+**Decisão do Júlio:** opção B, com todos os critérios CA-1 a CA-9; os registros científicos não criam relações científicas apontando para cartões `RSV`.
+
+**O que mudou** (commit `4423f9f`): `tools/bcct/validador.ts` (`RSV` em `APOIO`), `bcct/esquemas/comum.schema.json` (`formaDeId`), `tools/bcct/catalogo.ts` (nomes dos cartões) e `tools/bcct/compilador.ts`.
+
+**Diferença em relação ao plano.** A §4.2 dizia que o `compilador.ts` não mudaria. Mudou em quatro linhas: a relação explícita com um cartão é recusada com o código `relacao-com-ressalva` e não entra no grafo. O esquema já a recusava, mas com uma mensagem genérica, e a aresta ainda entrava no grafo compilado. Os campos de ID continuam sem aceitar `RSV`, porque o prefixo **não** foi acrescentado aos padrões de ID (`idApoio`, `idEntrada`). Citação em texto livre continua permitida: não é relação.
+
+| Nº | Resultado | Prova |
+|---|---|---|
+| CA-1 | Atendido | `tests/bcct/esquemas.test.ts`; falhava antes |
+| CA-2 | Atendido | mesmo teste (controle positivo) |
+| CA-3 | Atendido | teste que já existia |
+| CA-4 | Atendido | `tests/bcct/prefixo-rsv.test.ts`; falha com a opção A, que foi aplicada antes da B para ver o efeito |
+| CA-5 | Atendido | mesmo arquivo; o texto gera aviso, o título gera erro |
+| CA-6 | Atendido | mesmo arquivo: relação explícita e campo de ID (`causa`). Acrescentando `RSV` aos IDs de entrada no esquema, o segundo teste falha |
+| CA-7 | Atendido | diagnósticos, estados e arestas do registro real iguais antes e depois |
+| CA-8 | Atendido | `npm test` (1.192 testes, 86 arquivos), `tsc` e `build`; nada da BCCT em `dist/` |
+| CA-9 | Atendido | cartão “Corrigida — aguardando reverificação”, com commit e testes |
+
+**Não é reverificação:** quem implementou também escreveu os testes.
+
 ## Histórico de revisões
 
 | Versão | Data | Alteração |
 |---|---|---|
 | 1 | 2026-12-23 | Proposta escrita a pedido do Júlio, para a auditoria externa. Nada implementado |
+| 2 | 2026-12-23 | Opção B aprovada e implementada: §8 nova e cabeçalho atualizado. Antes, a situação dizia “Proposta. Não implementada. Aguarda a auditoria externa do pacote e, depois, a decisão do Júlio” e o cartão “estado Aberta (não muda com esta proposta)” |

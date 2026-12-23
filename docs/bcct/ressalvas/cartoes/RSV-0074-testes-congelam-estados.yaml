@@ -11,7 +11,7 @@ origem:
 categoria: metodologia de validação
 prioridade: média
 prioridade_origem: proposta na abertura do cartão
-estado: Aberta
+estado: Corrigida — aguardando reverificação
 programa: Fase 1 (registro e ferramentas)
 descricao: tests/bcct/ressalvas.test.ts fixa a situação do dia da abertura (estados, número de achados, eixos vazios, nenhuma reverificação) e exige que o título “Diagnóstico provável” continue em src/ui.
 impacto: Corrigir um problema, reverificar uma correção, agrupar um cartão ou abrir um achado novo faz o npm test falhar, o que empurra para não atualizar o quadro ou para afrouxar o teste.
@@ -19,23 +19,38 @@ condicoes: Qualquer mudança legítima de estado, ressalva nova ou correção au
 evidencias:
 - tipo: teste
   local: tests/bcct/ressalvas.test.ts
-  nota: blocos “cartões reais”, “contagem” e “regras” do commit e63e020
+  nota: regras permanentes; os blocos que congelavam estados estão no commit e63e020
+- tipo: teste
+  local: tests/bcct/fixtures/ressalvas-entregues-a-auditoria.json
+  nota: retrato histórico dos 73 cartões entregues (commit 7b10283)
 - tipo: commit
   local: e63e020
+correcao:
+  commits:
+  - 3de1e9f
+  pr: 115
+  testes:
+  - tests/bcct/ressalvas.test.ts
+  resultado: 'Sete mudanças legítimas quebravam o teste antigo e passam no novo; asserções de estado trocadas por regras permanentes (eixos exigem pessoa e data, IA não conta, histórico só cresce).'
 criterio_de_encerramento: Evidências históricas separadas das regras permanentes de integridade, com teste mostrando que mudanças legítimas passam e que as indevidas continuam recusadas.
-proxima_acao: Corrigir os testes (autorizado pelo Júlio em 2026-12-23).
-etapa_prevista: ajustes da auditoria externa
-responsavel: Claude (execução); Júlio (decisão)
+proxima_acao: Reverificação independente.
+etapa_prevista: reverificação a definir
+responsavel: Júlio
 dependencias: []
 verificacao:
-  computacional: nenhuma específica
+  computacional: tests/bcct/ressalvas.test.ts passa na suíte de 2026-12-23
   validacao_empirica: nenhuma
   revisao_humana: nenhuma (R0)
   autorizacao_uso: não se aplica
   reverificacao: nenhuma registrada
-limitacoes_residuais: []
+limitacoes_residuais:
+- texto: 'O retrato histórico cobre os 73 cartões entregues; cartões abertos depois só entram num retrato posterior.'
+- texto: 'As regras novas conferem que há data e que não é IA; não conferem se a pessoa citada existe nem se ela fez o que o cartão diz.'
 historico:
 - data: '2026-12-23'
   evento: Aberto a pedido do Júlio, depois da auditoria externa do quadro. Correção autorizada no mesmo pedido.
   estado: Aberta
+- data: '2026-12-23'
+  evento: 'Corrigida (commit 3de1e9f, PR #115), com autorização do Júlio.'
+  estado: Corrigida — aguardando reverificação
 atualizado: '2026-12-23'

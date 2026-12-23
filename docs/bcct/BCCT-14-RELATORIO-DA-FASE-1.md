@@ -1,12 +1,12 @@
 # BCCT-14 · Relatório de execução da Fase 1
 
-**Base de Conhecimento Científico e Técnico (BCCT)** · versão 5.5 · 2026-12-23
+**Base de Conhecimento Científico e Técnico (BCCT)** · versão 5.6 · 2026-12-23
 
 | Campo | Valor |
 |---|---|
 | Situação | Etapas J, K, K+ (com a complementação final) e L executadas e apresentadas ao Júlio; etapa R não iniciada |
 | Origem | Terceira mensagem do Júlio ([BCCT-00](BCCT-00-DIRETRIZ-CIENTIFICA-ESTRATEGICA.md), §7): autorização da Fase 1 do [BCCT-13](BCCT-13-RELATORIO-DA-SEGUNDA-REVISAO.md), §6.3 |
-| Código alterado | Na Fase 1, o código do app só mudou na correção do ACH-27, aprovada pelo Júlio em 2026-12-23 (§6.10): `src/core/indiceHeuristico.ts` (novo), `src/core/debate.ts`, `src/ui/ResultadoDiagnostico.tsx`, `src/ui/Contestar.tsx`, `src/estilo/telas.css` e `netlify/ia/debate.ts`, só a apresentação, sem mudar o motor. Etapa J: `bcct/`, `tools/bcct/`, `tests/bcct/`, `tests/fixtures/bcct/`; `yaml` nas devDependencies; script `npm run bcct`. Etapa K: entradas em `bcct/`, compilador e implementações de referência em `tools/bcct/`, testes em `tests/bcct/`. Etapa K+: compilador, implementações de referência e classes de erro em `tools/bcct/`; esquemas `cv` e `comum`, `CV-0001` a `CV-0004` e `MOD-0001` em `bcct/`; testes adversariais em `tests/bcct/`. Complementação final da K+: compilador, procedência, grandezas e domínios em `tools/bcct/`; esquemas `comum`, `grz`, `cv`, `prp`, `eq` e `mod`; as oito GRZ, `PRP-0001` e `CV-0004` em `bcct/`; testes em `tests/bcct/`. Etapa L: compilador, grandezas, domínios e procedência (correções AF), taxonomia, Observatório, painel e `gerar.mjs` em `tools/bcct/`; `bcct/taxonomia/`, esquema `tx` e `WAGNER-PRUSS-1993` em `bcct/`; `docs/bcct/observatorio/`; testes em `tests/bcct/`; script `bcct:gerar` |
+| Código alterado | Na Fase 1, o código do app mudou na correção do ACH-27, aprovada pelo Júlio em 2026-12-23 (§6.10): `src/core/indiceHeuristico.ts` (novo), `src/core/debate.ts`, `src/ui/ResultadoDiagnostico.tsx`, `src/ui/Contestar.tsx`, `src/estilo/telas.css` e `netlify/ia/debate.ts`, só a apresentação, sem mudar o motor. Depois da auditoria externa do quadro, também mudou o título do cartão de resultado em `src/ui/ResultadoDiagnostico.tsx` (RSV-0045, §6.13). Etapa J: `bcct/`, `tools/bcct/`, `tests/bcct/`, `tests/fixtures/bcct/`; `yaml` nas devDependencies; script `npm run bcct`. Etapa K: entradas em `bcct/`, compilador e implementações de referência em `tools/bcct/`, testes em `tests/bcct/`. Etapa K+: compilador, implementações de referência e classes de erro em `tools/bcct/`; esquemas `cv` e `comum`, `CV-0001` a `CV-0004` e `MOD-0001` em `bcct/`; testes adversariais em `tests/bcct/`. Complementação final da K+: compilador, procedência, grandezas e domínios em `tools/bcct/`; esquemas `comum`, `grz`, `cv`, `prp`, `eq` e `mod`; as oito GRZ, `PRP-0001` e `CV-0004` em `bcct/`; testes em `tests/bcct/`. Etapa L: compilador, grandezas, domínios e procedência (correções AF), taxonomia, Observatório, painel e `gerar.mjs` em `tools/bcct/`; `bcct/taxonomia/`, esquema `tx` e `WAGNER-PRUSS-1993` em `bcct/`; `docs/bcct/observatorio/`; testes em `tests/bcct/`; script `bcct:gerar` |
 
 ---
 
@@ -1743,7 +1743,7 @@ As telas também foram abertas no Chromium, num HTML temporário com os componen
 - A calibração continua sendo a PQ-05.
 - O índice segue heurístico, sem validade estatística demonstrada.
 - O ACH-17 (pesos sem calibração) continua aberto.
-- O título do cartão, “Diagnóstico provável”, ficou como estava: ele não traz número, e mudá-lo sai do escopo aprovado. Fica como observação para o Júlio.
+- O título do cartão, “Diagnóstico provável”, ficou como estava: ele não traz número, e mudá-lo sai do escopo aprovado. Fica como observação para o Júlio. *(2026-12-23: o Júlio aprovou a troca para “Hipóteses de diagnóstico” na auditoria externa do quadro; RSV-0045, §6.13.)*
 
 **Limitações**
 - A varredura continua textual (§6.7).
@@ -1771,6 +1771,35 @@ A proposta mediu o efeito de reservar o prefixo `RSV` numa cópia isolada. Reser
 
 **Aguarda:** a auditoria externa do pacote. A conferência por IA não conta como reverificação nem como revisão humana (BCCT-15 §3.3).
 
+### 6.13 Ajustes aprovados depois da auditoria externa do quadro (2026-12-23)
+
+**O pedido.** A auditoria externa do quadro foi concluída, com aprovação condicionada: trocar o título “Diagnóstico provável” (RSV-0045) sem mudar o motor; aplicar a opção B da RSV-0073, com CA-1 a CA-9; registrar e corrigir a ressalva dos testes que congelam estados; preservar os critérios de revisão, validação, autorização, rastreabilidade e reverificação; testar, documentar e entregar as evidências. Sem iniciar a etapa R.
+
+**Feito:**
+
+| Item | Commit | Prova |
+|---|---|---|
+| RSV-0074 e RSV-0075 registradas | `91d3786` | cartões |
+| Testes do quadro: regras permanentes separadas da evidência histórica; clone raso | `3de1e9f` | 7 mudanças legítimas quebravam o teste antigo e passam no novo; 6 testes das regras novas falhavam antes |
+| Título “Hipóteses de diagnóstico” | `6858e60` | 2 testes falhavam antes; impressão digital do motor igual |
+| Prefixo `RSV` reservado (opção B) | `4423f9f` | [proposta](BCCT-15-PROPOSTA-RSV-0073.md), §8; registro real igual antes e depois |
+
+**Verificação:** `npm test` com 1.192 testes em 86 arquivos, `npx tsc --noEmit -p .` e `npm run build` passam; nada da BCCT em `dist/`.
+
+**Arquivos criados:** `tests/titulo-do-diagnostico.test.ts`, `tests/bcct/prefixo-rsv.test.ts`, `tests/bcct/fixtures/ressalvas-entregues-a-auditoria.json` e os cartões RSV-0074, RSV-0075 e RSV-0076.
+
+**Encontrado na conferência da tela (RSV-0076, ACH-02):** com leituras de exemplo, a lista de hipóteses começa em “Pouco ar no condensador” e o simulador, na mesma tela, mostra “Falta de gás”. Já estava no BCCT-01; não foi alterado.
+
+**Critérios de aceitação:** CA-1 a CA-9 (proposta, §8). Os quatro cartões estão em “Corrigida — aguardando reverificação”.
+
+**Limitações:**
+
+- ninguém independente refez os cenários;
+- a nota “Resultado provável” no fim da mesma tela, a dica “até três causas prováveis”, a ajuda, “Falha provável” no histórico de atendimentos e “Análise provável” na equalização ficaram como estavam, porque só o título foi aprovado;
+- falta a nota de versão em `src/ui/novidades.ts`: a versão é o número da montagem do APK, que ainda não existe;
+- na montagem do APK (clone raso), os commits dos cartões não são conferidos;
+- mesclar a cadeia de PRs com *squash* apagaria commits que os cartões citam.
+
 ---
 
 ## 7. Etapa R
@@ -1796,3 +1825,4 @@ A proposta mediu o efeito de reservar o prefixo `RSV` numa cópia isolada. Reser
 | 5.3 | 2026-12-23 | §6.11 nova: Quadro de Ressalvas ([BCCT-15](BCCT-15-QUADRO-DE-RESSALVAS.md)) |
 | 5.4 | 2026-12-23 | §6.11: aprovação do Quadro de Ressalvas pelo Júlio |
 | 5.5 | 2026-12-23 | §6.12 nova: pacote para a auditoria externa e proposta da RSV-0073, não implementada |
+| 5.6 | 2026-12-23 | §6.13 nova: ajustes aprovados depois da auditoria externa do quadro. Nota na §6.10 sobre o título, e o campo “Código alterado” passa a citar a RSV-0045 |
