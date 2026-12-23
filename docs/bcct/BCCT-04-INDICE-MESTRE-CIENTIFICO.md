@@ -30,7 +30,7 @@ O conteúdo de cada item (fórmula, valor e classificação) está no [BCCT-02](
    - `PQ-nn`, pergunta de pesquisa ([BCCT-07](BCCT-07-PLANO-DE-PESQUISA.md));
    - `VAL-nn`, método de validação ([BCCT-08](BCCT-08-MATRIZ-DE-VALIDACAO.md));
    - `F-nnn`, ficha, numeração de [`docs/teoria/fichas/`](../teoria/fichas/);
-   - `RSV-nnnn`, ressalva do Quadro de Ressalvas Científicas e Técnicas ([BCCT-15](BCCT-15-QUADRO-DE-RESSALVAS.md)). No mínimo quatro dígitos. O cartão guarda os IDs originais das auditorias (`ACH-J01`, `K-AUD-05`, `AF-06`, `OBS-L02`...) em `ids_relacionados`, sem renumerá-los. *(Acrescentado na revisão 2.3.)*
+   - `RSV-nnnn`, ressalva do Quadro de Ressalvas Científicas e Técnicas ([BCCT-15](BCCT-15-QUADRO-DE-RESSALVAS.md)). No mínimo quatro dígitos. O cartão guarda os IDs originais das auditorias (`ACH-J01`, `K-AUD-05`, `AF-06`, `OBS-L02`...) em `ids_relacionados`, sem renumerá-los. *(Acrescentado na revisão 2.3. Desde a revisão 2.4 o prefixo é reservado no validador, e o registro não cria relação com cartão.)*
 
 ### 1.1 Domínios
 
@@ -494,3 +494,4 @@ Regras que valem junto com as da seção 1:
 | 2.1 | 2026-12-09 | Terceira mensagem do Júlio ([BCCT-00](BCCT-00-DIRETRIZ-CIENTIFICA-ESTRATEGICA.md), §7): nota na regra 2 da seção 1.3 (TX-51 a TX-58 e subdisciplinas novas aprovadas, P-01). Nenhum ID mudou |
 | 2.2 | 2026-12-23 | §3.6: linha do ACH-27 (pontuação heurística exibida como porcentagem; [BCCT-01](BCCT-01-AUDITORIA-CIENTIFICA.md), §4.3) |
 | 2.3 | 2026-12-23 | §1, item 6: prefixo `RSV-nnnn`, das ressalvas do [BCCT-15](BCCT-15-QUADRO-DE-RESSALVAS.md). Antes, a lista terminava em “`F-nnn`, ficha, numeração de `docs/teoria/fichas/`.” |
+| 2.4 | 2026-12-23 | §1, item 6: o prefixo `RSV` passa a ser reservado no validador e no esquema do registro (RSV-0073, opção B). Antes, a nota do item dizia só “*(Acrescentado na revisão 2.3.)*” |

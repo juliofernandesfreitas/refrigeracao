@@ -14,51 +14,51 @@
 
 | Grupo | Cartões |
 |---|---:|
-| Pendências abertas | 46 |
-| Corrigidas, aguardando reverificação | 24 |
+| Pendências abertas | 45 |
+| Corrigidas, aguardando reverificação | 28 |
 | Limitações aceitas ou documentadas | 3 |
 | Histórico resolvido (corrigidas e reverificadas) | 0 |
-| **Cartões ativos** | **73** |
+| **Cartões ativos** | **76** |
 | Agrupados em outro cartão (fora da soma) | 0 |
 
-IDs históricos distintos vinculados aos cartões ativos: 82.
+IDs históricos distintos vinculados aos cartões ativos: 83.
 
 | Estado | Cartões |
 |---|---:|
 | A confirmar | 8 |
-| Aberta | 36 |
+| Aberta | 35 |
 | Em investigação | 0 |
 | Planejada | 2 |
 | Em correção | 0 |
-| Corrigida — aguardando reverificação | 24 |
+| Corrigida — aguardando reverificação | 28 |
 | Corrigida e reverificada | 0 |
 | Limitação aceita/documentada | 3 |
 | Superada/agrupada | 0 |
 
 | Prioridade | Pendências abertas | Aguardando reverificação | Limitações aceitas | Resolvidas | Total |
 |---|---:|---:|---:|---:|---:|
-| alta | 13 | 16 | 0 | 0 | 29 |
-| média | 23 | 8 | 1 | 0 | 32 |
-| baixa | 10 | 0 | 2 | 0 | 12 |
+| alta | 14 | 16 | 0 | 0 | 30 |
+| média | 23 | 10 | 1 | 0 | 34 |
+| baixa | 8 | 2 | 2 | 0 | 12 |
 
 | Categoria | Pendências abertas | Aguardando reverificação | Limitações aceitas | Resolvidas | Total |
 |---|---:|---:|---:|---:|---:|
-| software/compilador | 6 | 8 | 1 | 0 | 15 |
-| metodologia de validação | 6 | 6 | 1 | 0 | 13 |
+| software/compilador | 6 | 9 | 1 | 0 | 16 |
+| metodologia de validação | 6 | 7 | 1 | 0 | 14 |
 | metrologia | 4 | 5 | 0 | 0 | 9 |
 | dados e fontes | 8 | 0 | 0 | 0 | 8 |
 | observatório | 6 | 1 | 1 | 0 | 8 |
-| revisão/governança | 5 | 2 | 0 | 0 | 7 |
+| revisão/governança | 4 | 3 | 0 | 0 | 7 |
 | ciência | 5 | 1 | 0 | 0 | 6 |
-| diagnóstico | 3 | 0 | 0 | 0 | 3 |
-| interface | 2 | 1 | 0 | 0 | 3 |
+| diagnóstico | 4 | 0 | 0 | 0 | 4 |
+| interface | 1 | 2 | 0 | 0 | 3 |
 | documentação | 1 | 0 | 0 | 0 | 1 |
 
 | Programa | Pendências abertas | Aguardando reverificação | Limitações aceitas | Resolvidas | Total |
 |---|---:|---:|---:|---:|---:|
-| Fase 1 (registro e ferramentas) | 22 | 22 | 3 | 0 | 47 |
+| Fase 1 (registro e ferramentas) | 21 | 25 | 3 | 0 | 49 |
 | Programa A | 19 | 0 | 0 | 0 | 19 |
-| App | 5 | 2 | 0 | 0 | 7 |
+| App | 5 | 3 | 0 | 0 | 8 |
 
 | Etapa de origem | Pendências abertas | Aguardando reverificação | Limitações aceitas | Resolvidas | Total |
 |---|---:|---:|---:|---:|---:|
@@ -67,16 +67,16 @@ IDs históricos distintos vinculados aos cartões ativos: 82.
 | K | 17 | 10 | 0 | 0 | 27 |
 | K+ | 0 | 4 | 0 | 0 | 4 |
 | K+ final | 4 | 8 | 0 | 0 | 12 |
-| L | 10 | 1 | 1 | 0 | 12 |
-| ACH-27 | 4 | 1 | 0 | 0 | 5 |
+| L | 10 | 4 | 1 | 0 | 15 |
+| ACH-27 | 3 | 2 | 0 | 0 | 5 |
 
 | Procedência | Pendências abertas | Aguardando reverificação | Limitações aceitas | Resolvidas | Total |
 |---|---:|---:|---:|---:|---:|
-| repositório | 28 | 14 | 2 | 0 | 44 |
-| repositório e conversa | 9 | 10 | 1 | 0 | 20 |
+| repositório | 28 | 16 | 2 | 0 | 46 |
+| repositório e conversa | 8 | 12 | 1 | 0 | 21 |
 | conversa recuperada | 9 | 0 | 0 | 0 | 9 |
 
-## Pendências abertas (46)
+## Pendências abertas (45)
 
 | ID | Prioridade | Estado | Título | IDs históricos | Próxima ação |
 |---|---|---|---|---|---|
@@ -93,6 +93,7 @@ IDs históricos distintos vinculados aos cartões ativos: 82.
 | [RSV-0055](#rsv-0055) | alta | Aberta | TER-002 e TER-003 · Erro de interpolação e extrapolação não medido | TER-002, TER-003, MOD-0001, K-AUD-10 | Pesquisa; depende de autorização. |
 | [RSV-0066](#rsv-0066) | alta | Aberta | Revisão humana real e autorização: tudo em R0/A0 | K-AUD-07, AF-08, P-07 | Depende de revisores humanos. |
 | [RSV-0067](#rsv-0067) | alta | Planejada | Bancada reservada de casos CV | — | Aguardar a etapa R (não iniciada). |
+| [RSV-0076](#rsv-0076) | alta | Aberta | ACH-02 · Na mesma tela, a lista de hipóteses e o simulador podem apontar causas diferentes | ACH-02 | Aguardar decisão do Júlio; não alterar regras de diagnóstico sem aprovação. |
 | [RSV-0002](#rsv-0002) | média | A confirmar | ACH-J02 · Promoção a E2 sem os requisitos documentais | ACH-J02 | Obter as sondas originais da auditoria da J e reexecutá-las contra o compilador atual (depende de autorização). |
 | [RSV-0005](#rsv-0005) | média | A confirmar | ACH-J05 · Experiência de campo sem método de confirmação | ACH-J05 | Obter as sondas originais da auditoria da J e reexecutá-las contra o compilador atual (depende de autorização). |
 | [RSV-0006](#rsv-0006) | média | A confirmar | ACH-J06 · Versões repetidas no histórico das entradas | ACH-J06 | Obter as sondas originais da auditoria da J e reexecutá-las contra o compilador atual (depende de autorização). |
@@ -117,7 +118,6 @@ IDs históricos distintos vinculados aos cartões ativos: 82.
 | [RSV-0064](#rsv-0064) | média | Aberta | Fontes citadas e ainda não consultadas diretamente | ASHRAE-SE-2004, CALLEN-1985, JCGM-101, GUILDNER-JOHNSON-JONES-1976, WAGNER-PRUSS-1993 | Pesquisa; depende de autorização. |
 | [RSV-0072](#rsv-0072) | média | Aberta | Escopo da auditoria externa por IA nos pacotes L e ACH-27 | — | Definir quem reproduz (decisão do Júlio). |
 | [RSV-0037](#rsv-0037) | baixa | Aberta | Tempo de execução medido em contêiner não descreve evolução nem o celular | — | Nenhuma até haver necessidade. |
-| [RSV-0045](#rsv-0045) | baixa | Aberta | Título “Diagnóstico provável” acima do índice | ACH-27 | Aguardar decisão do Júlio. |
 | [RSV-0054](#rsv-0054) | baixa | Aberta | CST-0001 e EQ-0002 · Classe dimensional genérica | CST-0001, EQ-0002, GRZ-0004 | Pesquisa; depende de autorização. |
 | [RSV-0058](#rsv-0058) | baixa | Aberta | IAPS Skeleton Tables 1985 não consultadas | IAPWS-SR1-86-1992 | Pesquisa; depende de autorização. |
 | [RSV-0060](#rsv-0060) | baixa | Aberta | R específico da IAPWS-95 × CODATA | IAPWS-R6-95-2018, CODATA-2022, IAPWS-G5-01-2026 | Nenhuma até haver entrada que use a IAPWS-95. |
@@ -125,9 +125,8 @@ IDs históricos distintos vinculados aos cartões ativos: 82.
 | [RSV-0065](#rsv-0065) | baixa | Aberta | Restrições e hipóteses em texto livre | KF-9 | Depende de autorização. |
 | [RSV-0068](#rsv-0068) | baixa | Planejada | Itens de aplicação sem esquema | J-12 | Não antecipar sem autorização. |
 | [RSV-0069](#rsv-0069) | baixa | Aberta | CAU com nomes curtos de sintomas e falhas | J-10 | Depende de autorização. |
-| [RSV-0073](#rsv-0073) | baixa | Aberta | Prefixo RSV registrado no BCCT-04, mas fora dos prefixos reservados do validador | — | Aguardar decisão; não alterar o esquema do registro sem autorização. |
 
-## Corrigidas, aguardando reverificação (24)
+## Corrigidas, aguardando reverificação (28)
 
 | ID | Prioridade | Estado | Título | IDs históricos | Próxima ação |
 |---|---|---|---|---|---|
@@ -155,6 +154,10 @@ IDs históricos distintos vinculados aos cartões ativos: 82.
 | [RSV-0028](#rsv-0028) | média | Corrigida — aguardando reverificação | AF-07 · Estado compilado contradizia a abrangência declarada | AF-07, K-AUD-09 | Aguardar reverificação; manter o teste de regressão. |
 | [RSV-0030](#rsv-0030) | média | Corrigida — aguardando reverificação | AF-09 · Limites de grade e escala computacional | AF-09, K-AUD-09, KF-10 | Aguardar reverificação; manter o teste de regressão. |
 | [RSV-0041](#rsv-0041) | média | Corrigida — aguardando reverificação | ACH-27 · Exceções do AL-03 valiam para o arquivo inteiro | ACH-27, AL-03 | Aguardar reverificação. |
+| [RSV-0074](#rsv-0074) | média | Corrigida — aguardando reverificação | Testes do quadro congelam os estados iniciais e exigem que problemas conhecidos continuem no código | — | Reverificação independente. |
+| [RSV-0075](#rsv-0075) | média | Corrigida — aguardando reverificação | Teste do quadro falha em clone raso, como o da montagem do APK | — | Reverificação independente. Mesclar a cadeia de PRs com commit de mesclagem, sem squash. |
+| [RSV-0045](#rsv-0045) | baixa | Corrigida — aguardando reverificação | Título “Diagnóstico provável” acima do índice | ACH-27 | Reverificação humana da tela. Registrar a nota de versão em src/ui/novidades.ts quando houver o número do APK. |
+| [RSV-0073](#rsv-0073) | baixa | Corrigida — aguardando reverificação | Prefixo RSV registrado no BCCT-04, mas fora dos prefixos reservados do validador | — | Reverificação independente. |
 
 ## Limitações aceitas ou documentadas (3)
 
@@ -1404,8 +1407,8 @@ Nenhum cartão.
 | Autorização de uso | não se aplica |
 | Reverificação | nenhuma registrada |
 | Conferência externa (não conta como reverificação) | Auditoria por IA (ChatGPT) do pacote ACH-27: integridade, patches, telas e testes isolados. Não conta como reverificação (IA não valida). |
-| Limitações residuais | Calibração não feita → RSV-0046; Varredura textual → RSV-0043; Renderização fora do npm test → RSV-0044; Título “Diagnóstico provável” → RSV-0045 |
-| Histórico | 2026-12-23: Registrado como ACH-27 (commit 64f27f2). [Aberta] · 2026-12-23: Correção aprovada pelo Júlio e feita (commit 825387d, PR #95). [Corrigida — aguardando reverificação] · 2026-12-23: Cartão criado na abertura do Quadro de Ressalvas, a partir do BCCT-Quadro-de-Ressalvas.md, rev. 01 (23/12/2026), conferido no repositório. [Corrigida — aguardando reverificação] · 2026-12-23: Prioridade proposta na criação do quadro aprovada pelo Júlio, junto com o quadro. O estado não mudou. [Corrigida — aguardando reverificação] |
+| Limitações residuais | Calibração não feita → RSV-0046; Varredura textual → RSV-0043; Renderização fora do npm test → RSV-0044; Título “Diagnóstico provável” (trocado em 2026-12-23, à espera de reverificação) → RSV-0045 |
+| Histórico | 2026-12-23: Registrado como ACH-27 (commit 64f27f2). [Aberta] · 2026-12-23: Correção aprovada pelo Júlio e feita (commit 825387d, PR #95). [Corrigida — aguardando reverificação] · 2026-12-23: Cartão criado na abertura do Quadro de Ressalvas, a partir do BCCT-Quadro-de-Ressalvas.md, rev. 01 (23/12/2026), conferido no repositório. [Corrigida — aguardando reverificação] · 2026-12-23: Prioridade proposta na criação do quadro aprovada pelo Júlio, junto com o quadro. O estado não mudou. [Corrigida — aguardando reverificação] · 2026-12-23: O título citado nas limitações residuais foi trocado (RSV-0045). O estado deste cartão não mudou. [Corrigida — aguardando reverificação] |
 | Atualizado | 2026-12-23 |
 
 ### RSV-0041
@@ -1540,24 +1543,25 @@ Nenhum cartão.
 | Origem | Observação da correção do ACH-27 e proposta da auditoria externa · 2026-12-23 · etapa ACH-27 · procedência: repositório e conversa |
 | Categoria | interface |
 | Prioridade | baixa (decisão do Júlio) |
-| Estado | Aberta |
+| Estado | Corrigida — aguardando reverificação |
 | Programa | App |
-| Descrição | O título do cartão continua “Diagnóstico provável”; a proposta é “Hipóteses de diagnóstico”. |
+| Descrição | O título do cartão dizia “Diagnóstico provável”; passou a “Hipóteses de diagnóstico”, aprovado pelo Júlio na auditoria externa. |
 | Impacto | “Provável” sugere probabilidade ao lado de um índice não calibrado. |
 | Condições de ocorrência | Tela de resultado do diagnóstico. |
-| Evidências | codigo: src/ui/ResultadoDiagnostico.tsx (linha com 'Diagnóstico provável', conferida em 2026-12-23); documento: docs/bcct/BCCT-14-RELATORIO-DA-FASE-1.md §6.10 (O que não muda) |
-| Critério de encerramento | Decisão do Júlio; se aprovada, mudança pontual com teste, sem tocar no motor. |
-| Próxima ação | Aguardar decisão do Júlio. |
-| Etapa prevista | a definir pelo Júlio |
+| Evidências | codigo: src/ui/ResultadoDiagnostico.tsx (título do cartão; dizia “Diagnóstico provável” até o commit 7b10283); teste: tests/titulo-do-diagnostico.test.ts; documento: docs/bcct/BCCT-14-RELATORIO-DA-FASE-1.md §6.10 (O que não muda) |
+| Correção | commits 6858e60, PR #115; testes: tests/titulo-do-diagnostico.test.ts, tests/indice-heuristico.test.ts; Os 2 testes do título falhavam antes e passam depois; muda uma linha em src/ui; a impressão digital das saídas do motor continua igual. |
+| Critério de encerramento | Reverificação registrada por uma pessoa que veja a tela no app. |
+| Próxima ação | Reverificação humana da tela. Registrar a nota de versão em src/ui/novidades.ts quando houver o número do APK. |
+| Etapa prevista | reverificação a definir |
 | Responsável | Júlio |
 | Dependências | — |
-| Verificação computacional | nenhuma específica |
+| Verificação computacional | tests/titulo-do-diagnostico.test.ts passa na suíte de 2026-12-23 |
 | Validação empírica | nenhuma |
 | Revisão humana | nenhuma (R0) |
 | Autorização de uso | não se aplica |
 | Reverificação | nenhuma registrada |
-| Limitações residuais | — |
-| Histórico | 2026-12-23: Cartão criado na abertura do Quadro de Ressalvas, a partir do BCCT-Quadro-de-Ressalvas.md, rev. 01 (23/12/2026), conferido no repositório. [Aberta] · 2026-12-23: Prioridade proposta na criação do quadro aprovada pelo Júlio, junto com o quadro. O estado não mudou. [Aberta] |
+| Limitações residuais | Fora do aprovado e sem mudança: a nota “Resultado provável. A decisão final é do técnico.” no fim da mesma tela, a dica “até três causas prováveis” (src/ui/dicas.ts) e a ajuda (src/ui/faq.ts), o texto “Falha provável:” do histórico de atendimentos e “Análise provável” na tela de equalização.; Sem nota em src/ui/novidades.ts: a versão é o número da montagem do APK, que ainda não existe. A tela não é renderizada nos testes (RSV-0044). |
+| Histórico | 2026-12-23: Cartão criado na abertura do Quadro de Ressalvas, a partir do BCCT-Quadro-de-Ressalvas.md, rev. 01 (23/12/2026), conferido no repositório. [Aberta] · 2026-12-23: Prioridade proposta na criação do quadro aprovada pelo Júlio, junto com o quadro. O estado não mudou. [Aberta] · 2026-12-23: Aprovada pelo Júlio na auditoria externa e corrigida (commit 6858e60, PR #115), sem mudar o motor de diagnóstico. [Corrigida — aguardando reverificação] |
 | Atualizado | 2026-12-23 |
 
 ### RSV-0046
@@ -2380,22 +2384,115 @@ Nenhum cartão.
 | Origem | Criação do Quadro de Ressalvas (BCCT-15 §6.4) · 2026-12-23 · etapa L · procedência: repositório |
 | Categoria | revisão/governança |
 | Prioridade | baixa (decisão do Júlio) |
-| Estado | Aberta |
+| Estado | Corrigida — aguardando reverificação |
 | Programa | Fase 1 (registro e ferramentas) |
-| Descrição | O prefixo RSV-nnnn foi registrado no BCCT-04 §1, item 6, mas não entrou em PREFIXOS_RESERVADOS do validador do registro, porque isso exigiria mudar o esquema comum das entradas científicas (formaDeId). Uma chave de fonte com a forma RSV-nnnn seria aceita como fonte. |
+| Descrição | O prefixo RSV-nnnn estava registrado no BCCT-04 §1, item 6, mas não nos prefixos reservados do registro. Foi aplicada a opção B da proposta: reservado no validador e no esquema, com o compilador lendo os nomes dos cartões e sem relação do registro com cartão. |
 | Impacto | Risco baixo de colisão entre uma chave de fonte e um ID de ressalva; nenhuma entrada do registro cita RSV hoje. |
 | Condições de ocorrência | Só se alguém criar uma fonte com chave no formato RSV-nnnn. |
-| Evidências | codigo: tools/bcct/validador.ts (lista APOIO e PREFIXOS_RESERVADOS sem RSV); documento: bcct/esquemas/comum.schema.json (formaDeId; o teste tests/bcct/esquemas.test.ts exige que o esquema e o validador tenham os mesmos prefixos); documento: docs/bcct/BCCT-04-INDICE-MESTRE-CIENTIFICO.md §1 (item 6, RSV-nnnn) |
-| Critério de encerramento | Decisão do Júlio. Reservar RSV no validador e no esquema comum, com teste, ou aceitar a limitação. |
-| Próxima ação | Aguardar decisão; não alterar o esquema do registro sem autorização. |
+| Evidências | codigo: tools/bcct/validador.ts (RSV na lista APOIO); codigo: tools/bcct/catalogo.ts (IDs lidos dos nomes dos cartões); codigo: tools/bcct/compilador.ts (recusa relacao-com-ressalva); documento: bcct/esquemas/comum.schema.json (formaDeId com RSV; idApoio continua sem RSV); documento: docs/bcct/BCCT-04-INDICE-MESTRE-CIENTIFICO.md §1 (item 6, RSV-nnnn); documento: docs/bcct/BCCT-15-PROPOSTA-RSV-0073.md (justificativa, impactos, critérios CA-1 a CA-9 e o que foi implementado (§8)) |
+| Correção | commits 4423f9f, PR #115; testes: tests/bcct/prefixo-rsv.test.ts, tests/bcct/esquemas.test.ts; CA-1 a CA-6 com testes que falhavam antes; CA-7: diagnósticos, estados e arestas do registro real iguais antes e depois; CA-8: npm test, tsc e build passam, sem BCCT em dist. |
+| Critério de encerramento | Reverificação independente dos critérios CA-1 a CA-9 da proposta. |
+| Próxima ação | Reverificação independente. |
+| Etapa prevista | reverificação a definir |
+| Responsável | Júlio |
+| Dependências | — |
+| Verificação computacional | tests/bcct/prefixo-rsv.test.ts e tests/bcct/esquemas.test.ts passam na suíte de 2026-12-23 |
+| Validação empírica | nenhuma |
+| Revisão humana | nenhuma (R0) |
+| Autorização de uso | não se aplica |
+| Reverificação | nenhuma registrada |
+| Limitações residuais | A conferência diz que o cartão existe, não que ele trata do assunto citado. |
+| Histórico | 2026-12-23: Aberto na criação do quadro. O prefixo foi acrescentado ao validador e retirado, porque o teste dos esquemas exige a mesma lista no esquema comum, que não foi autorizado mudar. [Aberta] · 2026-12-23: Prioridade proposta na criação do quadro aprovada pelo Júlio, junto com o quadro. O estado não mudou. [Aberta] · 2026-12-23: Proposta técnica escrita para a auditoria externa (BCCT-15-PROPOSTA-RSV-0073.md). Impactos medidos em cópia isolada. Nada implementado; o estado não mudou. [Aberta] · 2026-12-23: Júlio aprovou a opção B, com os critérios CA-1 a CA-9, e confirmou que o registro não cria relação com cartões. Implementada (commit 4423f9f, PR #115). [Corrigida — aguardando reverificação] |
+| Atualizado | 2026-12-23 |
+
+### RSV-0074
+
+**Testes do quadro congelam os estados iniciais e exigem que problemas conhecidos continuem no código**
+
+| Campo | Valor |
+|---|---|
+| IDs históricos e relacionados | — |
+| Origem | Auditoria externa do Quadro de Ressalvas, informada pelo Júlio · 2026-12-23 · etapa L · procedência: repositório e conversa |
+| Categoria | metodologia de validação |
+| Prioridade | média (proposta na abertura do cartão) |
+| Estado | Corrigida — aguardando reverificação |
+| Programa | Fase 1 (registro e ferramentas) |
+| Descrição | tests/bcct/ressalvas.test.ts fixa a situação do dia da abertura (estados, número de achados, eixos vazios, nenhuma reverificação) e exige que o título “Diagnóstico provável” continue em src/ui. |
+| Impacto | Corrigir um problema, reverificar uma correção, agrupar um cartão ou abrir um achado novo faz o npm test falhar, o que empurra para não atualizar o quadro ou para afrouxar o teste. |
+| Condições de ocorrência | Qualquer mudança legítima de estado, ressalva nova ou correção autorizada. |
+| Evidências | teste: tests/bcct/ressalvas.test.ts (regras permanentes; os blocos que congelavam estados estão no commit e63e020); teste: tests/bcct/fixtures/ressalvas-entregues-a-auditoria.json (retrato histórico dos 73 cartões entregues (commit 7b10283)); commit: e63e020 |
+| Correção | commits 3de1e9f, PR #115; testes: tests/bcct/ressalvas.test.ts; Sete mudanças legítimas quebravam o teste antigo e passam no novo; asserções de estado trocadas por regras permanentes (eixos exigem pessoa e data, IA não conta, histórico só cresce). |
+| Critério de encerramento | Evidências históricas separadas das regras permanentes de integridade, com teste mostrando que mudanças legítimas passam e que as indevidas continuam recusadas. |
+| Próxima ação | Reverificação independente. |
+| Etapa prevista | reverificação a definir |
+| Responsável | Júlio |
+| Dependências | — |
+| Verificação computacional | tests/bcct/ressalvas.test.ts passa na suíte de 2026-12-23 |
+| Validação empírica | nenhuma |
+| Revisão humana | nenhuma (R0) |
+| Autorização de uso | não se aplica |
+| Reverificação | nenhuma registrada |
+| Limitações residuais | O retrato histórico cobre os 73 cartões entregues; cartões abertos depois só entram num retrato posterior.; As regras novas conferem que há data e que não é IA; não conferem se a pessoa citada existe nem se ela fez o que o cartão diz. |
+| Histórico | 2026-12-23: Aberto a pedido do Júlio, depois da auditoria externa do quadro. Correção autorizada no mesmo pedido. [Aberta] · 2026-12-23: Corrigida (commit 3de1e9f, PR #115), com autorização do Júlio. [Corrigida — aguardando reverificação] |
+| Atualizado | 2026-12-23 |
+
+### RSV-0075
+
+**Teste do quadro falha em clone raso, como o da montagem do APK**
+
+| Campo | Valor |
+|---|---|
+| IDs históricos e relacionados | — |
+| Origem | Verificação em clone raso feita ao preparar os ajustes da auditoria externa · 2026-12-23 · etapa L · procedência: repositório |
+| Categoria | software/compilador |
+| Prioridade | média (proposta na abertura do cartão) |
+| Estado | Corrigida — aguardando reverificação |
+| Programa | Fase 1 (registro e ferramentas) |
+| Descrição | O teste confere no git se cada commit de correção existe. Num clone raso o histórico não está lá, e a conferência acusa commit inexistente. |
+| Impacto | Depois de mesclado na main, o npm test da montagem do APK (.github/workflows/apk.yml, checkout sem histórico) falharia e nenhum APK sairia. |
+| Condições de ocorrência | Clone raso (fetch-depth 1), que é o padrão do actions/checkout. |
+| Evidências | codigo: tests/bcct/ressalvas.test.ts (conferência em commitsDoHistorico (tools/bcct/ressalvas.ts), com teste em repositório temporário); conversa: Reprodução de 2026-12-23 sobre o commit 7b10283, com 29 erros commit-inexistente |
+| Correção | commits 3de1e9f, PR #115; testes: tests/bcct/ressalvas.test.ts; Clone raso confirma os commits que tem e avisa os que não baixou; histórico completo continua recusando commit inexistente. |
+| Critério de encerramento | A suíte passa em clone raso, avisando os commits que não deu para conferir, e continua recusando commit inexistente onde há histórico completo. |
+| Próxima ação | Reverificação independente. Mesclar a cadeia de PRs com commit de mesclagem, sem squash. |
+| Etapa prevista | reverificação a definir |
+| Responsável | Júlio |
+| Dependências | — |
+| Verificação computacional | falha reproduzida em clone raso; tests/bcct/ressalvas.test.ts passa depois |
+| Validação empírica | nenhuma |
+| Revisão humana | nenhuma (R0) |
+| Autorização de uso | não se aplica |
+| Reverificação | nenhuma registrada |
+| Limitações residuais | Na montagem do APK (clone raso) os commits não são conferidos; a conferência vale onde há o histórico completo.; Se a cadeia de PRs for mesclada com squash, os commits citados nos cartões somem do histórico da main e a conferência volta a falhar. Mesclar com commit de mesclagem. |
+| Histórico | 2026-12-23: Aberto ao reproduzir a falha em clone raso, durante os ajustes da auditoria externa. [Aberta] · 2026-12-23: Corrigida junto com a RSV-0074 (commit 3de1e9f, PR #115). O critério passou a pedir o aviso dos commits não conferidos. [Corrigida — aguardando reverificação] |
+| Atualizado | 2026-12-23 |
+
+### RSV-0076
+
+**ACH-02 · Na mesma tela, a lista de hipóteses e o simulador podem apontar causas diferentes**
+
+| Campo | Valor |
+|---|---|
+| IDs históricos e relacionados | ACH-02 |
+| Origem | Conferência da tela do resultado, ao verificar a RSV-0045; o problema já estava no BCCT-01 como ACH-02 · 2026-12-23 · etapa L · procedência: repositório |
+| Categoria | diagnóstico |
+| Prioridade | alta (proposta na abertura do cartão) |
+| Estado | Aberta |
+| Programa | App |
+| Descrição | O simulador do resultado escolhe o cenário por uma árvore própria, sem receber a hipótese da matriz do diagnóstico. |
+| Impacto | O técnico vê duas causas diferentes para as mesmas leituras, o que pode reforçar a hipótese errada. |
+| Condições de ocorrência | Reproduzido com R-410A, AC capilar, baixa 90 psig e 25 °C, alta 380 psig e 40 °C: a lista começa em “Pouco ar no condensador” e o simulador mostra “Falta de gás”. São valores de exemplo, não um caso de campo. |
+| Evidências | codigo: src/core/simulador/mapper/DiagnosticToCircuitMapper.ts (escolherCenario); documento: docs/bcct/BCCT-01-AUDITORIA-CIENTIFICA.md (ACH-02); pacote: BCCT-QUADRO-DE-RESSALVAS.zip: evidencias/tela-do-resultado.png |
+| Critério de encerramento | Decisão do Júlio; o simulador recebe a hipótese do diagnóstico, ou a tela diz que o desenho é ilustração, com teste. |
+| Próxima ação | Aguardar decisão do Júlio; não alterar regras de diagnóstico sem aprovação. |
 | Etapa prevista | a definir pelo Júlio |
 | Responsável | Júlio (decisão) |
 | Dependências | — |
-| Verificação computacional | tests/bcct/esquemas.test.ts confirma que a lista de prefixos reservados não inclui RSV (o teste falhou quando o RSV foi acrescentado só ao validador) |
+| Verificação computacional | reproduzido no app construído em 2026-12-23 |
 | Validação empírica | nenhuma |
 | Revisão humana | nenhuma (R0) |
 | Autorização de uso | não se aplica |
 | Reverificação | nenhuma registrada |
 | Limitações residuais | — |
-| Histórico | 2026-12-23: Aberto na criação do quadro. O prefixo foi acrescentado ao validador e retirado, porque o teste dos esquemas exige a mesma lista no esquema comum, que não foi autorizado mudar. [Aberta] · 2026-12-23: Prioridade proposta na criação do quadro aprovada pelo Júlio, junto com o quadro. O estado não mudou. [Aberta] |
+| Histórico | 2026-12-23: Aberto ao conferir a tela do resultado durante os ajustes da auditoria externa. Nada foi alterado. [Aberta] |
 | Atualizado | 2026-12-23 |

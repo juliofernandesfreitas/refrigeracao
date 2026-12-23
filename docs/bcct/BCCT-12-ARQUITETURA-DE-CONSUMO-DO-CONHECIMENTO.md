@@ -1,6 +1,6 @@
 # BCCT-12 · Arquitetura de consumo do conhecimento
 
-**Base de Conhecimento Científico e Técnico (BCCT)** · versão 2.5 · 2026-12-17
+**Base de Conhecimento Científico e Técnico (BCCT)** · versão 2.6 · 2026-12-23
 
 | Campo | Valor |
 |---|---|
@@ -162,6 +162,7 @@ As fontes têm **chave mnemônica**, não número: `ASHRAE-R-2022`, `GOSNEY-OLAM
 7. Um ID nunca é reaproveitado. Entrada retirada continua no registro com a situação “Retirada”.
 8. Entradas duplicadas descobertas depois são fundidas: uma fica, a outra vira apelido.
 9. O compilador falha se encontrar ID repetido (pelo valor numérico), ID citado que não existe, grafia diferente da registrada ou apelido em ciclo.
+10. `RSV-nnnn`, cartão do Quadro de Ressalvas ([BCCT-15](BCCT-15-QUADRO-DE-RESSALVAS.md)), é reservado: nenhuma fonte usa a forma, o compilador confere que o cartão citado existe, e o registro **não cria relação** com cartão. O cartão não é entrada do registro e não tem eixo de validação, revisão ou autorização próprio do registro. *(Revisão 2.6, decisão do Júlio de 2026-12-23.)*
 
 **Alternativas descartadas.** UUID ou ULID: sem limite, mas ilegíveis em texto, comentários `// BCCT:` e nomes de teste, onde os IDs aparecem o tempo todo. Prefixo por disciplina (`TX07-EQ-0001`): amarra o ID à classificação, e uma entrada que mudasse de nó principal teria de mudar de ID. Alocação central por servidor: exige rede e infraestrutura que o projeto não tem. Texto anterior desta seção no histórico (seção 18).
 
@@ -962,3 +963,4 @@ As etapas A a I do [BCCT-05](BCCT-05-ARQUITETURA-DO-CONHECIMENTO.md), §9, conti
 | 2.3 | 2026-12-10 | Etapa K+ (consolidação e robustez; [BCCT-14](BCCT-14-RELATORIO-DA-FASE-1.md), §4). Notas novas, sem mudar o texto anterior: §4.6 (como o compilador aplica validação, execução e dependência de autorização), §5.3 (o `usado_por TER-002` do exemplo associa interpolação a modelo; identificadores, tipos de tolerância e classes de exceção dos casos), §5.4 (`testado_por` é rastreabilidade; evidência estruturada), §7.9 (escopo da validação, critérios de VC2 e VC3, divergência com o BCCT-10 §1.3). §16: “A etapa K foi executada em 2026-12-10 (relatório no BCCT-14, §3). L e R ainda não começaram.” passou a citar também a K+. Cabeçalho atualizado |
 | 2.4 | 2026-12-13 | Complementação final da K+ ([BCCT-14](BCCT-14-RELATORIO-DA-FASE-1.md), §5). §5.4: nota nova sobre o conteúdo da evidência e o marcador da declaração (o texto da K+ ficou como estava). §7.9: linha **Matemática** na tabela dos graus de independência; notas novas sobre classes de comparação, domínios e cobertura, procedência da evidência e identidade das grandezas. §16: “e a consolidação K+ … no mesmo dia (relatório no BCCT-14, §4). L e R ainda não começaram.” passou a citar também a complementação final (§5). Na nota da K+ da §7.9, o item “Escopo” terminava em “O estado compilado mostra a VC com esse escopo e com a faixa dos pontos executados.”; os itens “Abrangência” (“‘Abrangente’ ainda é recusado: as entradas não têm domínio estruturado contra o qual conferir a cobertura.”) e “Divergência para o Júlio” (“A regra 3 desta seção não aceita VC2 só por ‘outra formulação’, que o BCCT-10, §1.3, cita. A divergência ficou registrada para decisão do Júlio.”) foram substituídos pela nota da complementação. §16 e cabeçalho atualizados. Nenhuma regra da §7.9 mudou |
 | 2.5 | 2026-12-17 | Etapa L ([BCCT-14](BCCT-14-RELATORIO-DA-FASE-1.md), §6). §16, parágrafo da autorização: texto anterior “L e R ainda não começaram.” passou a registrar a execução da L e “R ainda não começou.” |
+| 2.6 | 2026-12-23 | §4.2: regra 10, o prefixo `RSV` dos cartões do Quadro de Ressalvas (RSV-0073, opção B) |

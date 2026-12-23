@@ -64,7 +64,7 @@ limitacoes_residuais:
   cartao: RSV-0043
 - texto: Renderização fora do npm test
   cartao: RSV-0044
-- texto: Título “Diagnóstico provável”
+- texto: Título “Diagnóstico provável” (trocado em 2026-12-23, à espera de reverificação)
   cartao: RSV-0045
 historico:
 - data: '2026-12-23'
@@ -78,5 +78,8 @@ historico:
   estado: Corrigida — aguardando reverificação
 - data: '2026-12-23'
   evento: Prioridade proposta na criação do quadro aprovada pelo Júlio, junto com o quadro. O estado não mudou.
+  estado: Corrigida — aguardando reverificação
+- data: '2026-12-23'
+  evento: 'O título citado nas limitações residuais foi trocado (RSV-0045). O estado deste cartão não mudou.'
   estado: Corrigida — aguardando reverificação
 atualizado: '2026-12-23'

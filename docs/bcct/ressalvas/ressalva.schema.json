@@ -23,7 +23,7 @@
     },
     "categoria": { "enum": ["ciência", "metrologia", "metodologia de validação", "software/compilador", "dados e fontes", "diagnóstico", "IA", "observatório", "documentação", "interface", "revisão/governança"] },
     "prioridade": { "enum": ["crítica", "alta", "média", "baixa"], "description": "Ordinal; não é probabilidade de ocorrência." },
-    "prioridade_origem": { "enum": ["documento de ressalvas", "proposta na criação do quadro", "decisão do Júlio"] },
+    "prioridade_origem": { "enum": ["documento de ressalvas", "proposta na criação do quadro", "proposta na abertura do cartão", "decisão do Júlio"] },
     "bloqueio": { "$ref": "#/$defs/texto", "description": "Obrigatório na prioridade crítica: o que fica bloqueado e por quê." },
     "estado": { "$ref": "#/$defs/estado" },
     "agrupada_em": { "type": "string", "pattern": "^RSV-[0-9]{4,}$", "description": "Obrigatório no estado Superada/agrupada: o cartão principal." },

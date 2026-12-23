@@ -1,13 +1,13 @@
 # BCCT-15 · Quadro de Ressalvas Científicas e Técnicas
 
-**Base de Conhecimento Científico e Técnico (BCCT)** · versão 1.1 · 2026-12-23
+**Base de Conhecimento Científico e Técnico (BCCT)** · versão 1.3 · 2026-12-23
 
 | Campo | Valor |
 |---|---|
-| Situação | **Aprovado pelo Júlio em 2026-12-23**, com as prioridades propostas. As correções listadas nele **não** foram autorizadas, e a etapa R não foi iniciada |
+| Situação | **Aprovado pelo Júlio em 2026-12-23**, com as prioridades propostas. Auditoria externa concluída no mesmo dia, com aprovação condicionada aos ajustes da seção 8. Correções autorizadas: só as da seção 8. A etapa R não foi iniciada |
 | Origem | Pedido do Júlio de 2026-12-23, com o documento “BCCT — Quadro de Ressalvas Científicas e Técnicas”, rev. 01 (consolidação das auditorias até a correção do ACH-27) |
-| Onde fica | Cartões em [`ressalvas/cartoes/`](ressalvas/cartoes/); quadro gerado em [`ressalvas/quadro.md`](ressalvas/quadro.md), [`ressalvas/quadro.json`](ressalvas/quadro.json) e [`ressalvas/painel.html`](ressalvas/painel.html); esquema em [`ressalvas/ressalva.schema.json`](ressalvas/ressalva.schema.json); código em `tools/bcct/ressalvas.ts`; testes em `tests/bcct/ressalvas.test.ts` |
-| Código do app alterado | Nenhum |
+| Onde fica | Cartões em [`ressalvas/cartoes/`](ressalvas/cartoes/); quadro gerado em [`ressalvas/quadro.md`](ressalvas/quadro.md), [`ressalvas/quadro.json`](ressalvas/quadro.json) e [`ressalvas/painel.html`](ressalvas/painel.html); esquema em [`ressalvas/ressalva.schema.json`](ressalvas/ressalva.schema.json); código em `tools/bcct/ressalvas.ts`; testes em `tests/bcct/ressalvas.test.ts`, com o retrato entregue à auditoria em `tests/bcct/fixtures/ressalvas-entregues-a-auditoria.json` |
+| Código do app alterado | O quadro não entra no app. Na auditoria externa, mudou um título na tela do diagnóstico (RSV-0045, seção 8) |
 
 ---
 
@@ -40,7 +40,7 @@ Um cartão é um arquivo YAML, `RSV-nnnn-<descrição>.yaml`, conferido pelo esq
 | `titulo`, `descricao`, `impacto`, `condicoes` | O problema, o impacto científico ou técnico e as condições de ocorrência |
 | `origem` | Fonte, data (ou “a confirmar”), etapa e procedência: repositório, conversa recuperada ou os dois |
 | `categoria` | Ciência, metrologia, metodologia de validação, software/compilador, dados e fontes, diagnóstico, IA, observatório, documentação, interface, revisão/governança |
-| `prioridade` e `prioridade_origem` | Crítica, alta, média ou baixa. Diz se veio do documento de ressalvas, se foi proposta na criação do quadro ou se foi decidida pelo Júlio |
+| `prioridade` e `prioridade_origem` | Crítica, alta, média ou baixa. Diz se veio do documento de ressalvas, se foi proposta na criação do quadro, se foi proposta na abertura de um cartão posterior ou se foi decidida pelo Júlio |
 | `estado` | Um dos nove estados da seção 3 |
 | `programa` | Programa A, Programa B, Fase 1 (registro e ferramentas) ou App |
 | `evidencias` | Documento, código, teste, commit, pacote de entrega ou conversa. Os de documento, código e teste apontam para um arquivo do repositório |
@@ -92,20 +92,29 @@ Teste passando não é validação, e compilação sem erro não é prova cient�
 
 ## 4. Regras conferidas automaticamente
 
-`tests/bcct/ressalvas.test.ts` roda no `npm test` e no `npm run bcct`. Ele recusa (erro):
+`tests/bcct/ressalvas.test.ts` roda no `npm test` e no `npm run bcct`. Desde a versão 1.3, ele separa duas coisas:
 
-1. cartão fora do esquema: estado, prioridade, categoria ou campo desconhecido; correção sem commit; prioridade crítica sem bloqueio; agrupado sem o cartão principal;
-2. ID repetido, ou arquivo cujo nome não começa com o ID;
+- **regras permanentes de integridade**, que valem para os cartões em qualquer estado. Mudar de estado, abrir ressalva nova ou fazer uma correção autorizada não quebra o teste;
+- **evidência histórica**: o quadro como foi entregue à auditoria externa (73 cartões, commit `7b10283`), num arquivo que não se edita. O teste confere o SHA-256 dele.
+
+As regras permanentes recusam (erro):
+
+1. cartão fora do esquema: estado, prioridade, categoria ou campo desconhecido; correção sem commit; estado corrigido sem correção; prioridade crítica sem bloqueio; agrupado sem o cartão principal;
+2. ID repetido, ou arquivo cujo nome não começa com o ID; achado de auditoria (`ACH-J`, `K-AUD`, `KP`, `AF`, `OBS-L`) como título de mais de um cartão;
 3. referência a cartão inexistente, ao próprio cartão ou a um cartão também agrupado;
 4. evidência de documento, código ou teste cujo arquivo não existe; teste de correção inexistente; commit de correção que não está no histórico do git;
-5. “Corrigida e reverificada” sem reverificação registrada, sem data ou feita por IA; IA no lugar de revisor humano;
-6. histórico fora de ordem, último estado do histórico diferente do estado do cartão, ou `atualizado` anterior ao último evento;
-7. ID relacionado que não aparece em `docs/`, `bcct/` nem `tools/bcct/`, quando o cartão diz que veio do repositório. Se o cartão diz que veio da conversa recuperada, isso vira **informação** e aparece no quadro, porque a ausência no repositório é justamente o que precisa ficar visível;
-8. arquivo gerado (`quadro.md`, `quadro.json`, `painel.html`) diferente do que o gerador produz.
+5. “Corrigida e reverificada” sem reverificação registrada; **reverificação, revisão humana ou validação empírica** sem data ou atribuída a IA; **autorização de uso** sem a decisão do Júlio e a data;
+6. “A confirmar” com correção declarada;
+7. histórico fora de ordem, último estado do histórico diferente do estado do cartão, ou `atualizado` anterior ao último evento;
+8. ID relacionado que não aparece em `docs/`, `bcct/` nem `tools/bcct/`, quando o cartão diz que veio do repositório. Se o cartão diz que veio da conversa recuperada, isso vira **informação** e aparece no quadro, porque a ausência no repositório é justamente o que precisa ficar visível;
+9. cartão do retrato histórico apagado, ID original retirado ou evento do histórico apagado ou reescrito; ID original do documento de ressalvas que sumiu;
+10. arquivo gerado (`quadro.md`, `quadro.json`, `painel.html`) diferente do que o gerador produz.
 
-Os controles adversariais do teste fazem cada uma dessas tentativas numa cópia temporária, e um controle positivo mostra que uma reverificação humana com data é aceita.
+**Commits e clone raso.** Onde há o histórico completo, um commit inexistente é erro. Num clone raso (como o da montagem do APK) ou fora do git, o teste confirma os que tem e avisa os que não deu para conferir.
 
-O que o teste **não** confere: se a descrição está certa, se a prioridade é a adequada e se a evidência diz o que o cartão afirma. Isso é revisão humana.
+Os controles adversariais partem de um cartão sintético, numa cópia temporária, e não do estado de um cartão real. Há controle positivo: mudanças legítimas e registros com pessoa e data são aceitos.
+
+O que o teste **não** confere: se a descrição está certa, se a prioridade é a adequada, se a evidência diz o que o cartão afirma e se a pessoa citada num eixo existe e fez o que o cartão diz. Isso é revisão humana.
 
 ## 5. Fluxo de atualização (permanente)
 
@@ -113,10 +122,11 @@ O quadro é atualizado **a cada auditoria, revisão e etapa**:
 
 1. **Ressalva nova:** procure antes um cartão para o mesmo problema. Se houver, acrescente o ID e o evento no histórico. Se não houver, crie `RSV-<próximo número>`.
 2. **Mudança de estado:** acrescente uma linha no `historico`, com data e evento, e mude `estado` e `atualizado`. Nunca apague linha de histórico.
-3. **Correção:** só com aprovação do Júlio. Registre commits, PR, testes e resultado, e passe o estado para “Corrigida — aguardando reverificação”.
+3. **Correção:** só com aprovação do Júlio. Registre commits (o hash entre aspas: um como `6858e60`, sem aspas, é lido como número e o teste recusa), PR, testes e resultado, e passe o estado para “Corrigida — aguardando reverificação”.
 4. **Reverificação:** só sobe para “Corrigida e reverificada” com reverificação humana ou procedimento independente aprovado, com data.
 5. **Agrupamento:** quando dois cartões tratam do mesmo problema, um vira o principal e o outro passa a “Superada/agrupada”, com `agrupada_em`. O agrupado continua no quadro, mas fora da soma.
 6. Rode `npm run bcct:gerar`, que regenera o quadro, e `npm test`.
+7. O retrato histórico não se atualiza junto com os cartões. Um retrato novo só quando o quadro for entregue a outra auditoria, em arquivo novo ou com o SHA-256 trocado no mesmo commit, e com o motivo.
 
 ## 6. Relatório de conciliação (abertura do quadro, 2026-12-23)
 
@@ -183,7 +193,7 @@ As correções históricas K-AUD, KP e AF ficaram com cartões próprios, porque
 - **Prioridades propostas.** Vieram do documento só as de OBS-L01, OBS-L02, ACH-17/PQ-05 e a da duplicação de trecho; as outras foram propostas na criação e aprovadas pelo Júlio com o quadro (versão 1.1).
 - **IDs que não correspondiam.** Dois IDs foram descartados na montagem por não tratarem do mesmo assunto: `MET-001` (conversões de pressão, não de temperatura) para as conversões nos limites, e `I-08` (fichas de teoria) para a situação das PQ. Os cartões ficaram sem ID histórico nesses pontos.
 - **AF-06 e OBS-L02.** O teste recusou o cartão do AF-06, que dizia ter vindo do repositório e citava o OBS-L02, que só existe na conversa. O vínculo ficou na limitação residual, e o ID saiu da lista. É a regra 7 da seção 4 funcionando.
-- **Prefixo `RSV`.** Foi registrado no BCCT-04 §1, item 6. Ele **não** entrou na lista de prefixos reservados do validador do registro: para isso, seria preciso mudar o esquema comum das entradas científicas (`formaDeId`), o que sai do que foi autorizado. Fica como pendência de governança, no cartão RSV-0073.
+- **Prefixo `RSV`.** Foi registrado no BCCT-04 §1, item 6. Ele **não** entrou na lista de prefixos reservados do validador do registro: para isso, seria preciso mudar o esquema comum das entradas científicas (`formaDeId`), o que sai do que foi autorizado. Fica como pendência de governança, no cartão RSV-0073, com a [proposta técnica](BCCT-15-PROPOSTA-RSV-0073.md). *(Versão 1.3: a auditoria externa aprovou a opção B, e o prefixo passou a ser reservado; seção 8.)*
 
 ### 6.5 O que ficou a confirmar
 
@@ -199,9 +209,31 @@ As correções históricas K-AUD, KP e AF ficaram com cartões próprios, porque
 - Os pacotes de entrega (`*.zip`) ficam fora do git. As evidências do tipo `pacote` não são conferidas automaticamente.
 - O quadro foi montado por IA a partir do documento do Júlio e dos relatórios. O Júlio aprovou o quadro e as prioridades em 2026-12-23. A aprovação não é revisão de conteúdo cartão por cartão: o eixo `revisao_humana` de cada cartão continua “nenhuma (R0)”. A aprovação também não muda a validação, a revisão ou a autorização de nenhuma entrada do registro.
 
+## 8. Auditoria externa e ajustes (2026-12-23)
+
+O Júlio informou que a auditoria externa do quadro foi concluída, com aprovação condicionada a ajustes. Ele autorizou:
+
+| Ajuste | Cartão | O que foi feito | Estado do cartão |
+|---|---|---|---|
+| “Diagnóstico provável” passa a “Hipóteses de diagnóstico”, sem mudar o motor | RSV-0045 | Uma linha em `src/ui/ResultadoDiagnostico.tsx`, com teste; a impressão digital das saídas do motor continua igual | Corrigida — aguardando reverificação |
+| Opção B da proposta, com os critérios CA-1 a CA-9; o registro não cria relação com cartão | RSV-0073 | Prefixo reservado, catálogo lendo os cartões e recusa da relação ([proposta](BCCT-15-PROPOSTA-RSV-0073.md), §8) | Corrigida — aguardando reverificação |
+| Registrar a ressalva dos testes que congelam estados e corrigi-los | RSV-0074 | Cartão aberto; testes separados em regras permanentes e evidência histórica (seção 4) | Corrigida — aguardando reverificação |
+
+**Achado durante os ajustes (RSV-0075).** O teste do quadro falhava em clone raso, como o da montagem do APK: depois de mesclado na `main`, nenhum APK sairia. Foi corrigido junto, porque é o mesmo tipo de falha artificial.
+
+**Achado na conferência da tela (RSV-0076).** A lista de hipóteses e o simulador podem apontar causas diferentes para as mesmas leituras. É o ACH-02 do BCCT-01, que não tinha cartão. Fica **Aberta**: corrigir não foi autorizado.
+
+**Prova das falhas artificiais.** Sete mudanças legítimas, cada uma numa cópia isolada, quebravam o teste antigo: título corrigido no código, cartão em correção, achado da J reproduzido, reverificação humana, revisão humana, cartão agrupado e achado novo. Com o teste novo, as sete passam.
+
+**O que a aprovação não é.** Ela autoriza as correções acima. Não é reverificação das correções feitas agora nem das antigas, não é revisão humana cartão por cartão e não muda validação, revisão ou autorização de nenhuma entrada do registro.
+
+**Nova decorrência para a mesclagem.** Os cartões citam commits pelo hash. Mesclar a cadeia de PRs com *squash* apagaria esses commits do histórico da `main`, e o teste passaria a acusá-los: mesclar com commit de mesclagem.
+
 ## Histórico de revisões
 
 | Versão | Data | Alteração |
 |---|---|---|
 | 1 | 2026-12-23 | Criação do quadro: esquema, 73 cartões, gerador (Markdown, JSON e painel), testes e conciliação com o documento “BCCT — Quadro de Ressalvas Científicas e Técnicas”, rev. 01 |
 | 1.1 | 2026-12-23 | Quadro aprovado pelo Júlio, com as prioridades propostas. 69 cartões passam de “proposta na criação do quadro” para “decisão do Júlio”, com o evento no histórico; nenhum estado mudou. Antes, a situação dizia “Quadro criado, estruturado e preenchido” e a §3.2 dizia que “O Júlio pode confirmá-las ou trocá-las” |
+| 1.2 | 2026-12-23 | §6.4: ligação para a [proposta técnica da RSV-0073](BCCT-15-PROPOSTA-RSV-0073.md), escrita para a auditoria externa. Nenhum estado mudou |
+| 1.3 | 2026-12-23 | Ajustes aprovados depois da auditoria externa: RSV-0045 e RSV-0073 corrigidas; RSV-0074 e RSV-0075 abertas e corrigidas; RSV-0076 (ACH-02) aberta; §4 reescrita (regras permanentes separadas da evidência histórica); §8 nova. A §4 anterior listava oito regras, a 5 era “‘Corrigida e reverificada’ sem reverificação registrada, sem data ou feita por IA; IA no lugar de revisor humano”, e o controle positivo era a reverificação humana com data. Cabeçalho: antes, “As correções listadas nele **não** foram autorizadas” e “Código do app alterado: Nenhum” |

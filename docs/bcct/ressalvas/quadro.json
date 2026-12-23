@@ -3082,7 +3082,7 @@
      "cartao": "RSV-0044"
     },
     {
-     "texto": "Título “Diagnóstico provável”",
+     "texto": "Título “Diagnóstico provável” (trocado em 2026-12-23, à espera de reverificação)",
      "cartao": "RSV-0045"
     }
    ],
@@ -3105,6 +3105,11 @@
     {
      "data": "2026-12-23",
      "evento": "Prioridade proposta na criação do quadro aprovada pelo Júlio, junto com o quadro. O estado não mudou.",
+     "estado": "Corrigida — aguardando reverificação"
+    },
+    {
+     "data": "2026-12-23",
+     "evento": "O título citado nas limitações residuais foi trocado (RSV-0045). O estado deste cartão não mudou.",
      "estado": "Corrigida — aguardando reverificação"
     }
    ],
@@ -3381,16 +3386,20 @@
    "categoria": "interface",
    "prioridade": "baixa",
    "prioridade_origem": "decisão do Júlio",
-   "estado": "Aberta",
+   "estado": "Corrigida — aguardando reverificação",
    "programa": "App",
-   "descricao": "O título do cartão continua “Diagnóstico provável”; a proposta é “Hipóteses de diagnóstico”.",
+   "descricao": "O título do cartão dizia “Diagnóstico provável”; passou a “Hipóteses de diagnóstico”, aprovado pelo Júlio na auditoria externa.",
    "impacto": "“Provável” sugere probabilidade ao lado de um índice não calibrado.",
    "condicoes": "Tela de resultado do diagnóstico.",
    "evidencias": [
     {
      "tipo": "codigo",
      "local": "src/ui/ResultadoDiagnostico.tsx",
-     "nota": "linha com 'Diagnóstico provável', conferida em 2026-12-23"
+     "nota": "título do cartão; dizia “Diagnóstico provável” até o commit 7b10283"
+    },
+    {
+     "tipo": "teste",
+     "local": "tests/titulo-do-diagnostico.test.ts"
     },
     {
      "tipo": "documento",
@@ -3398,19 +3407,37 @@
      "nota": "O que não muda"
     }
    ],
-   "criterio_de_encerramento": "Decisão do Júlio; se aprovada, mudança pontual com teste, sem tocar no motor.",
-   "proxima_acao": "Aguardar decisão do Júlio.",
-   "etapa_prevista": "a definir pelo Júlio",
+   "correcao": {
+    "commits": [
+     "6858e60"
+    ],
+    "pr": 115,
+    "testes": [
+     "tests/titulo-do-diagnostico.test.ts",
+     "tests/indice-heuristico.test.ts"
+    ],
+    "resultado": "Os 2 testes do título falhavam antes e passam depois; muda uma linha em src/ui; a impressão digital das saídas do motor continua igual."
+   },
+   "criterio_de_encerramento": "Reverificação registrada por uma pessoa que veja a tela no app.",
+   "proxima_acao": "Reverificação humana da tela. Registrar a nota de versão em src/ui/novidades.ts quando houver o número do APK.",
+   "etapa_prevista": "reverificação a definir",
    "responsavel": "Júlio",
    "dependencias": [],
    "verificacao": {
-    "computacional": "nenhuma específica",
+    "computacional": "tests/titulo-do-diagnostico.test.ts passa na suíte de 2026-12-23",
     "validacao_empirica": "nenhuma",
     "revisao_humana": "nenhuma (R0)",
     "autorizacao_uso": "não se aplica",
     "reverificacao": "nenhuma registrada"
    },
-   "limitacoes_residuais": [],
+   "limitacoes_residuais": [
+    {
+     "texto": "Fora do aprovado e sem mudança: a nota “Resultado provável. A decisão final é do técnico.” no fim da mesma tela, a dica “até três causas prováveis” (src/ui/dicas.ts) e a ajuda (src/ui/faq.ts), o texto “Falha provável:” do histórico de atendimentos e “Análise provável” na tela de equalização."
+    },
+    {
+     "texto": "Sem nota em src/ui/novidades.ts: a versão é o número da montagem do APK, que ainda não existe. A tela não é renderizada nos testes (RSV-0044)."
+    }
+   ],
    "historico": [
     {
      "data": "2026-12-23",
@@ -3421,6 +3448,11 @@
      "data": "2026-12-23",
      "evento": "Prioridade proposta na criação do quadro aprovada pelo Júlio, junto com o quadro. O estado não mudou.",
      "estado": "Aberta"
+    },
+    {
+     "data": "2026-12-23",
+     "evento": "Aprovada pelo Júlio na auditoria externa e corrigida (commit 6858e60, PR #115), sem mudar o motor de diagnóstico.",
+     "estado": "Corrigida — aguardando reverificação"
     }
    ],
    "atualizado": "2026-12-23"
@@ -5029,41 +5061,71 @@
    "categoria": "revisão/governança",
    "prioridade": "baixa",
    "prioridade_origem": "decisão do Júlio",
-   "estado": "Aberta",
+   "estado": "Corrigida — aguardando reverificação",
    "programa": "Fase 1 (registro e ferramentas)",
-   "descricao": "O prefixo RSV-nnnn foi registrado no BCCT-04 §1, item 6, mas não entrou em PREFIXOS_RESERVADOS do validador do registro, porque isso exigiria mudar o esquema comum das entradas científicas (formaDeId). Uma chave de fonte com a forma RSV-nnnn seria aceita como fonte.",
+   "descricao": "O prefixo RSV-nnnn estava registrado no BCCT-04 §1, item 6, mas não nos prefixos reservados do registro. Foi aplicada a opção B da proposta: reservado no validador e no esquema, com o compilador lendo os nomes dos cartões e sem relação do registro com cartão.",
    "impacto": "Risco baixo de colisão entre uma chave de fonte e um ID de ressalva; nenhuma entrada do registro cita RSV hoje.",
    "condicoes": "Só se alguém criar uma fonte com chave no formato RSV-nnnn.",
    "evidencias": [
     {
      "tipo": "codigo",
      "local": "tools/bcct/validador.ts",
-     "nota": "lista APOIO e PREFIXOS_RESERVADOS sem RSV"
+     "nota": "RSV na lista APOIO"
+    },
+    {
+     "tipo": "codigo",
+     "local": "tools/bcct/catalogo.ts",
+     "nota": "IDs lidos dos nomes dos cartões"
+    },
+    {
+     "tipo": "codigo",
+     "local": "tools/bcct/compilador.ts",
+     "nota": "recusa relacao-com-ressalva"
     },
     {
      "tipo": "documento",
      "local": "bcct/esquemas/comum.schema.json",
-     "nota": "formaDeId; o teste tests/bcct/esquemas.test.ts exige que o esquema e o validador tenham os mesmos prefixos"
+     "nota": "formaDeId com RSV; idApoio continua sem RSV"
     },
     {
      "tipo": "documento",
      "local": "docs/bcct/BCCT-04-INDICE-MESTRE-CIENTIFICO.md §1",
      "nota": "item 6, RSV-nnnn"
+    },
+    {
+     "tipo": "documento",
+     "local": "docs/bcct/BCCT-15-PROPOSTA-RSV-0073.md",
+     "nota": "justificativa, impactos, critérios CA-1 a CA-9 e o que foi implementado (§8)"
     }
    ],
-   "criterio_de_encerramento": "Decisão do Júlio. Reservar RSV no validador e no esquema comum, com teste, ou aceitar a limitação.",
-   "proxima_acao": "Aguardar decisão; não alterar o esquema do registro sem autorização.",
-   "etapa_prevista": "a definir pelo Júlio",
-   "responsavel": "Júlio (decisão)",
+   "correcao": {
+    "commits": [
+     "4423f9f"
+    ],
+    "pr": 115,
+    "testes": [
+     "tests/bcct/prefixo-rsv.test.ts",
+     "tests/bcct/esquemas.test.ts"
+    ],
+    "resultado": "CA-1 a CA-6 com testes que falhavam antes; CA-7: diagnósticos, estados e arestas do registro real iguais antes e depois; CA-8: npm test, tsc e build passam, sem BCCT em dist."
+   },
+   "criterio_de_encerramento": "Reverificação independente dos critérios CA-1 a CA-9 da proposta.",
+   "proxima_acao": "Reverificação independente.",
+   "etapa_prevista": "reverificação a definir",
+   "responsavel": "Júlio",
    "dependencias": [],
    "verificacao": {
-    "computacional": "tests/bcct/esquemas.test.ts confirma que a lista de prefixos reservados não inclui RSV (o teste falhou quando o RSV foi acrescentado só ao validador)",
+    "computacional": "tests/bcct/prefixo-rsv.test.ts e tests/bcct/esquemas.test.ts passam na suíte de 2026-12-23",
     "validacao_empirica": "nenhuma",
     "revisao_humana": "nenhuma (R0)",
     "autorizacao_uso": "não se aplica",
     "reverificacao": "nenhuma registrada"
    },
-   "limitacoes_residuais": [],
+   "limitacoes_residuais": [
+    {
+     "texto": "A conferência diz que o cartão existe, não que ele trata do assunto citado."
+    }
+   ],
    "historico": [
     {
      "data": "2026-12-23",
@@ -5074,29 +5136,248 @@
      "data": "2026-12-23",
      "evento": "Prioridade proposta na criação do quadro aprovada pelo Júlio, junto com o quadro. O estado não mudou.",
      "estado": "Aberta"
+    },
+    {
+     "data": "2026-12-23",
+     "evento": "Proposta técnica escrita para a auditoria externa (BCCT-15-PROPOSTA-RSV-0073.md). Impactos medidos em cópia isolada. Nada implementado; o estado não mudou.",
+     "estado": "Aberta"
+    },
+    {
+     "data": "2026-12-23",
+     "evento": "Júlio aprovou a opção B, com os critérios CA-1 a CA-9, e confirmou que o registro não cria relação com cartões. Implementada (commit 4423f9f, PR #115).",
+     "estado": "Corrigida — aguardando reverificação"
+    }
+   ],
+   "atualizado": "2026-12-23"
+  },
+  {
+   "id": "RSV-0074",
+   "titulo": "Testes do quadro congelam os estados iniciais e exigem que problemas conhecidos continuem no código",
+   "ids_relacionados": [],
+   "origem": {
+    "fonte": "Auditoria externa do Quadro de Ressalvas, informada pelo Júlio",
+    "data": "2026-12-23",
+    "etapa": "L",
+    "procedencia": "repositório e conversa"
+   },
+   "categoria": "metodologia de validação",
+   "prioridade": "média",
+   "prioridade_origem": "proposta na abertura do cartão",
+   "estado": "Corrigida — aguardando reverificação",
+   "programa": "Fase 1 (registro e ferramentas)",
+   "descricao": "tests/bcct/ressalvas.test.ts fixa a situação do dia da abertura (estados, número de achados, eixos vazios, nenhuma reverificação) e exige que o título “Diagnóstico provável” continue em src/ui.",
+   "impacto": "Corrigir um problema, reverificar uma correção, agrupar um cartão ou abrir um achado novo faz o npm test falhar, o que empurra para não atualizar o quadro ou para afrouxar o teste.",
+   "condicoes": "Qualquer mudança legítima de estado, ressalva nova ou correção autorizada.",
+   "evidencias": [
+    {
+     "tipo": "teste",
+     "local": "tests/bcct/ressalvas.test.ts",
+     "nota": "regras permanentes; os blocos que congelavam estados estão no commit e63e020"
+    },
+    {
+     "tipo": "teste",
+     "local": "tests/bcct/fixtures/ressalvas-entregues-a-auditoria.json",
+     "nota": "retrato histórico dos 73 cartões entregues (commit 7b10283)"
+    },
+    {
+     "tipo": "commit",
+     "local": "e63e020"
+    }
+   ],
+   "correcao": {
+    "commits": [
+     "3de1e9f"
+    ],
+    "pr": 115,
+    "testes": [
+     "tests/bcct/ressalvas.test.ts"
+    ],
+    "resultado": "Sete mudanças legítimas quebravam o teste antigo e passam no novo; asserções de estado trocadas por regras permanentes (eixos exigem pessoa e data, IA não conta, histórico só cresce)."
+   },
+   "criterio_de_encerramento": "Evidências históricas separadas das regras permanentes de integridade, com teste mostrando que mudanças legítimas passam e que as indevidas continuam recusadas.",
+   "proxima_acao": "Reverificação independente.",
+   "etapa_prevista": "reverificação a definir",
+   "responsavel": "Júlio",
+   "dependencias": [],
+   "verificacao": {
+    "computacional": "tests/bcct/ressalvas.test.ts passa na suíte de 2026-12-23",
+    "validacao_empirica": "nenhuma",
+    "revisao_humana": "nenhuma (R0)",
+    "autorizacao_uso": "não se aplica",
+    "reverificacao": "nenhuma registrada"
+   },
+   "limitacoes_residuais": [
+    {
+     "texto": "O retrato histórico cobre os 73 cartões entregues; cartões abertos depois só entram num retrato posterior."
+    },
+    {
+     "texto": "As regras novas conferem que há data e que não é IA; não conferem se a pessoa citada existe nem se ela fez o que o cartão diz."
+    }
+   ],
+   "historico": [
+    {
+     "data": "2026-12-23",
+     "evento": "Aberto a pedido do Júlio, depois da auditoria externa do quadro. Correção autorizada no mesmo pedido.",
+     "estado": "Aberta"
+    },
+    {
+     "data": "2026-12-23",
+     "evento": "Corrigida (commit 3de1e9f, PR #115), com autorização do Júlio.",
+     "estado": "Corrigida — aguardando reverificação"
+    }
+   ],
+   "atualizado": "2026-12-23"
+  },
+  {
+   "id": "RSV-0075",
+   "titulo": "Teste do quadro falha em clone raso, como o da montagem do APK",
+   "ids_relacionados": [],
+   "origem": {
+    "fonte": "Verificação em clone raso feita ao preparar os ajustes da auditoria externa",
+    "data": "2026-12-23",
+    "etapa": "L",
+    "procedencia": "repositório"
+   },
+   "categoria": "software/compilador",
+   "prioridade": "média",
+   "prioridade_origem": "proposta na abertura do cartão",
+   "estado": "Corrigida — aguardando reverificação",
+   "programa": "Fase 1 (registro e ferramentas)",
+   "descricao": "O teste confere no git se cada commit de correção existe. Num clone raso o histórico não está lá, e a conferência acusa commit inexistente.",
+   "impacto": "Depois de mesclado na main, o npm test da montagem do APK (.github/workflows/apk.yml, checkout sem histórico) falharia e nenhum APK sairia.",
+   "condicoes": "Clone raso (fetch-depth 1), que é o padrão do actions/checkout.",
+   "evidencias": [
+    {
+     "tipo": "codigo",
+     "local": "tests/bcct/ressalvas.test.ts",
+     "nota": "conferência em commitsDoHistorico (tools/bcct/ressalvas.ts), com teste em repositório temporário"
+    },
+    {
+     "tipo": "conversa",
+     "local": "Reprodução de 2026-12-23 sobre o commit 7b10283, com 29 erros commit-inexistente"
+    }
+   ],
+   "correcao": {
+    "commits": [
+     "3de1e9f"
+    ],
+    "pr": 115,
+    "testes": [
+     "tests/bcct/ressalvas.test.ts"
+    ],
+    "resultado": "Clone raso confirma os commits que tem e avisa os que não baixou; histórico completo continua recusando commit inexistente."
+   },
+   "criterio_de_encerramento": "A suíte passa em clone raso, avisando os commits que não deu para conferir, e continua recusando commit inexistente onde há histórico completo.",
+   "proxima_acao": "Reverificação independente. Mesclar a cadeia de PRs com commit de mesclagem, sem squash.",
+   "etapa_prevista": "reverificação a definir",
+   "responsavel": "Júlio",
+   "dependencias": [],
+   "verificacao": {
+    "computacional": "falha reproduzida em clone raso; tests/bcct/ressalvas.test.ts passa depois",
+    "validacao_empirica": "nenhuma",
+    "revisao_humana": "nenhuma (R0)",
+    "autorizacao_uso": "não se aplica",
+    "reverificacao": "nenhuma registrada"
+   },
+   "limitacoes_residuais": [
+    {
+     "texto": "Na montagem do APK (clone raso) os commits não são conferidos; a conferência vale onde há o histórico completo."
+    },
+    {
+     "texto": "Se a cadeia de PRs for mesclada com squash, os commits citados nos cartões somem do histórico da main e a conferência volta a falhar. Mesclar com commit de mesclagem."
+    }
+   ],
+   "historico": [
+    {
+     "data": "2026-12-23",
+     "evento": "Aberto ao reproduzir a falha em clone raso, durante os ajustes da auditoria externa.",
+     "estado": "Aberta"
+    },
+    {
+     "data": "2026-12-23",
+     "evento": "Corrigida junto com a RSV-0074 (commit 3de1e9f, PR #115). O critério passou a pedir o aviso dos commits não conferidos.",
+     "estado": "Corrigida — aguardando reverificação"
+    }
+   ],
+   "atualizado": "2026-12-23"
+  },
+  {
+   "id": "RSV-0076",
+   "titulo": "ACH-02 · Na mesma tela, a lista de hipóteses e o simulador podem apontar causas diferentes",
+   "ids_relacionados": [
+    "ACH-02"
+   ],
+   "origem": {
+    "fonte": "Conferência da tela do resultado, ao verificar a RSV-0045; o problema já estava no BCCT-01 como ACH-02",
+    "data": "2026-12-23",
+    "etapa": "L",
+    "procedencia": "repositório"
+   },
+   "categoria": "diagnóstico",
+   "prioridade": "alta",
+   "prioridade_origem": "proposta na abertura do cartão",
+   "estado": "Aberta",
+   "programa": "App",
+   "descricao": "O simulador do resultado escolhe o cenário por uma árvore própria, sem receber a hipótese da matriz do diagnóstico.",
+   "impacto": "O técnico vê duas causas diferentes para as mesmas leituras, o que pode reforçar a hipótese errada.",
+   "condicoes": "Reproduzido com R-410A, AC capilar, baixa 90 psig e 25 °C, alta 380 psig e 40 °C: a lista começa em “Pouco ar no condensador” e o simulador mostra “Falta de gás”. São valores de exemplo, não um caso de campo.",
+   "evidencias": [
+    {
+     "tipo": "codigo",
+     "local": "src/core/simulador/mapper/DiagnosticToCircuitMapper.ts",
+     "nota": "escolherCenario"
+    },
+    {
+     "tipo": "documento",
+     "local": "docs/bcct/BCCT-01-AUDITORIA-CIENTIFICA.md",
+     "nota": "ACH-02"
+    },
+    {
+     "tipo": "pacote",
+     "local": "BCCT-QUADRO-DE-RESSALVAS.zip: evidencias/tela-do-resultado.png"
+    }
+   ],
+   "criterio_de_encerramento": "Decisão do Júlio; o simulador recebe a hipótese do diagnóstico, ou a tela diz que o desenho é ilustração, com teste.",
+   "proxima_acao": "Aguardar decisão do Júlio; não alterar regras de diagnóstico sem aprovação.",
+   "etapa_prevista": "a definir pelo Júlio",
+   "responsavel": "Júlio (decisão)",
+   "dependencias": [],
+   "verificacao": {
+    "computacional": "reproduzido no app construído em 2026-12-23",
+    "validacao_empirica": "nenhuma",
+    "revisao_humana": "nenhuma (R0)",
+    "autorizacao_uso": "não se aplica",
+    "reverificacao": "nenhuma registrada"
+   },
+   "limitacoes_residuais": [],
+   "historico": [
+    {
+     "data": "2026-12-23",
+     "evento": "Aberto ao conferir a tela do resultado durante os ajustes da auditoria externa. Nada foi alterado.",
+     "estado": "Aberta"
     }
    ],
    "atualizado": "2026-12-23"
   }
  ],
  "totais": {
-  "cartoes": 73,
-  "ativos": 73,
+  "cartoes": 76,
+  "ativos": 76,
   "agrupados": 0,
-  "idsHistoricos": 82,
+  "idsHistoricos": 83,
   "porGrupo": {
-   "pendentes": 46,
-   "reverificacao": 24,
+   "pendentes": 45,
+   "reverificacao": 28,
    "limitacoes": 3,
    "resolvidas": 0
   },
   "porEstado": {
    "A confirmar": 8,
-   "Aberta": 36,
+   "Aberta": 35,
    "Em investigação": 0,
    "Planejada": 2,
    "Em correção": 0,
-   "Corrigida — aguardando reverificação": 24,
+   "Corrigida — aguardando reverificação": 28,
    "Corrigida e reverificada": 0,
    "Limitação aceita/documentada": 3,
    "Superada/agrupada": 0
@@ -5106,28 +5387,28 @@
   {
    "rotulo": "alta",
    "porGrupo": {
-    "pendentes": 13,
+    "pendentes": 14,
     "reverificacao": 16,
     "limitacoes": 0,
     "resolvidas": 0
    },
-   "total": 29
+   "total": 30
   },
   {
    "rotulo": "média",
    "porGrupo": {
     "pendentes": 23,
-    "reverificacao": 8,
+    "reverificacao": 10,
     "limitacoes": 1,
     "resolvidas": 0
    },
-   "total": 32
+   "total": 34
   },
   {
    "rotulo": "baixa",
    "porGrupo": {
-    "pendentes": 10,
-    "reverificacao": 0,
+    "pendentes": 8,
+    "reverificacao": 2,
     "limitacoes": 2,
     "resolvidas": 0
    },
@@ -5139,21 +5420,21 @@
    "rotulo": "software/compilador",
    "porGrupo": {
     "pendentes": 6,
-    "reverificacao": 8,
+    "reverificacao": 9,
     "limitacoes": 1,
     "resolvidas": 0
    },
-   "total": 15
+   "total": 16
   },
   {
    "rotulo": "metodologia de validação",
    "porGrupo": {
     "pendentes": 6,
-    "reverificacao": 6,
+    "reverificacao": 7,
     "limitacoes": 1,
     "resolvidas": 0
    },
-   "total": 13
+   "total": 14
   },
   {
    "rotulo": "metrologia",
@@ -5188,8 +5469,8 @@
   {
    "rotulo": "revisão/governança",
    "porGrupo": {
-    "pendentes": 5,
-    "reverificacao": 2,
+    "pendentes": 4,
+    "reverificacao": 3,
     "limitacoes": 0,
     "resolvidas": 0
    },
@@ -5208,18 +5489,18 @@
   {
    "rotulo": "diagnóstico",
    "porGrupo": {
-    "pendentes": 3,
+    "pendentes": 4,
     "reverificacao": 0,
     "limitacoes": 0,
     "resolvidas": 0
    },
-   "total": 3
+   "total": 4
   },
   {
    "rotulo": "interface",
    "porGrupo": {
-    "pendentes": 2,
-    "reverificacao": 1,
+    "pendentes": 1,
+    "reverificacao": 2,
     "limitacoes": 0,
     "resolvidas": 0
    },
@@ -5240,12 +5521,12 @@
   {
    "rotulo": "Fase 1 (registro e ferramentas)",
    "porGrupo": {
-    "pendentes": 22,
-    "reverificacao": 22,
+    "pendentes": 21,
+    "reverificacao": 25,
     "limitacoes": 3,
     "resolvidas": 0
    },
-   "total": 47
+   "total": 49
   },
   {
    "rotulo": "Programa A",
@@ -5261,11 +5542,11 @@
    "rotulo": "App",
    "porGrupo": {
     "pendentes": 5,
-    "reverificacao": 2,
+    "reverificacao": 3,
     "limitacoes": 0,
     "resolvidas": 0
    },
-   "total": 7
+   "total": 8
   }
  ],
  "porEtapa": [
@@ -5323,17 +5604,17 @@
    "rotulo": "L",
    "porGrupo": {
     "pendentes": 10,
-    "reverificacao": 1,
+    "reverificacao": 4,
     "limitacoes": 1,
     "resolvidas": 0
    },
-   "total": 12
+   "total": 15
   },
   {
    "rotulo": "ACH-27",
    "porGrupo": {
-    "pendentes": 4,
-    "reverificacao": 1,
+    "pendentes": 3,
+    "reverificacao": 2,
     "limitacoes": 0,
     "resolvidas": 0
    },
@@ -5345,21 +5626,21 @@
    "rotulo": "repositório",
    "porGrupo": {
     "pendentes": 28,
-    "reverificacao": 14,
+    "reverificacao": 16,
     "limitacoes": 2,
     "resolvidas": 0
    },
-   "total": 44
+   "total": 46
   },
   {
    "rotulo": "repositório e conversa",
    "porGrupo": {
-    "pendentes": 9,
-    "reverificacao": 10,
+    "pendentes": 8,
+    "reverificacao": 12,
     "limitacoes": 1,
     "resolvidas": 0
    },
-   "total": 20
+   "total": 21
   },
   {
    "rotulo": "conversa recuperada",

@@ -12,30 +12,42 @@ origem:
 categoria: interface
 prioridade: baixa
 prioridade_origem: decisão do Júlio
-estado: Aberta
+estado: Corrigida — aguardando reverificação
 programa: App
-descricao: O título do cartão continua “Diagnóstico provável”; a proposta é “Hipóteses de diagnóstico”.
+descricao: O título do cartão dizia “Diagnóstico provável”; passou a “Hipóteses de diagnóstico”, aprovado pelo Júlio na auditoria externa.
 impacto: “Provável” sugere probabilidade ao lado de um índice não calibrado.
 condicoes: Tela de resultado do diagnóstico.
 evidencias:
 - tipo: codigo
   local: src/ui/ResultadoDiagnostico.tsx
-  nota: linha com 'Diagnóstico provável', conferida em 2026-12-23
+  nota: título do cartão; dizia “Diagnóstico provável” até o commit 7b10283
+- tipo: teste
+  local: tests/titulo-do-diagnostico.test.ts
 - tipo: documento
   local: docs/bcct/BCCT-14-RELATORIO-DA-FASE-1.md §6.10
   nota: O que não muda
-criterio_de_encerramento: Decisão do Júlio; se aprovada, mudança pontual com teste, sem tocar no motor.
-proxima_acao: Aguardar decisão do Júlio.
-etapa_prevista: a definir pelo Júlio
+correcao:
+  commits:
+  - '6858e60'
+  pr: 115
+  testes:
+  - tests/titulo-do-diagnostico.test.ts
+  - tests/indice-heuristico.test.ts
+  resultado: 'Os 2 testes do título falhavam antes e passam depois; muda uma linha em src/ui; a impressão digital das saídas do motor continua igual.'
+criterio_de_encerramento: Reverificação registrada por uma pessoa que veja a tela no app.
+proxima_acao: Reverificação humana da tela. Registrar a nota de versão em src/ui/novidades.ts quando houver o número do APK.
+etapa_prevista: reverificação a definir
 responsavel: Júlio
 dependencias: []
 verificacao:
-  computacional: nenhuma específica
+  computacional: tests/titulo-do-diagnostico.test.ts passa na suíte de 2026-12-23
   validacao_empirica: nenhuma
   revisao_humana: nenhuma (R0)
   autorizacao_uso: não se aplica
   reverificacao: nenhuma registrada
-limitacoes_residuais: []
+limitacoes_residuais:
+- texto: 'Fora do aprovado e sem mudança: a nota “Resultado provável. A decisão final é do técnico.” no fim da mesma tela, a dica “até três causas prováveis” (src/ui/dicas.ts) e a ajuda (src/ui/faq.ts), o texto “Falha provável:” do histórico de atendimentos e “Análise provável” na tela de equalização.'
+- texto: 'Sem nota em src/ui/novidades.ts: a versão é o número da montagem do APK, que ainda não existe. A tela não é renderizada nos testes (RSV-0044).'
 historico:
 - data: '2026-12-23'
   evento: Cartão criado na abertura do Quadro de Ressalvas, a partir do BCCT-Quadro-de-Ressalvas.md, rev. 01 (23/12/2026), conferido no repositório.
@@ -43,4 +55,7 @@ historico:
 - data: '2026-12-23'
   evento: Prioridade proposta na criação do quadro aprovada pelo Júlio, junto com o quadro. O estado não mudou.
   estado: Aberta
+- data: '2026-12-23'
+  evento: 'Aprovada pelo Júlio na auditoria externa e corrigida (commit 6858e60, PR #115), sem mudar o motor de diagnóstico.'
+  estado: Corrigida — aguardando reverificação
 atualizado: '2026-12-23'

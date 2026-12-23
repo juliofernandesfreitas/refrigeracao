@@ -70,7 +70,7 @@
     "formaDeId": {
       "description": "Qualquer texto com cara de ID (prefixo reservado, hífen e algarismo), com a largura certa ou não. Usado para impedir chave de fonte com forma de ID.",
       "type": "string",
-      "pattern": "^(TX|CPT|EQ|MOD|PRP|GRZ|CST|RIN|CAU|CV|EXP|FUN|OPO|TER|FLU|MET|CIC|DIA|EQU|SIM|PSI|CTE|ADG|SEL|CMP|CTL|VAC|ELE|IA|NOR|CLI|CON|TUB|SEG|ACH|LAC|PQ|VAL|F|PB|FB)-\\d"
+      "pattern": "^(TX|CPT|EQ|MOD|PRP|GRZ|CST|RIN|CAU|CV|EXP|FUN|OPO|TER|FLU|MET|CIC|DIA|EQU|SIM|PSI|CTE|ADG|SEL|CMP|CTL|VAC|ELE|IA|NOR|CLI|CON|TUB|SEG|ACH|LAC|PQ|VAL|F|PB|FB|RSV)-\\d"
     },
     "chaveFonte": {
       "description": "Chave mnemônica de fonte (BCCT-12 §4.1 e §4.2, regra 6): GOSNEY-OLAMA-1975; na colisão, sufixo -B.",
