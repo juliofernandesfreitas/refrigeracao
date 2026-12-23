@@ -128,7 +128,7 @@ export function ResultadoDiagnostico({ d, l, perfilId, cfg, arEstimado, continuo
       )}
 
       {(!d.normal || d.hipoteses.length > 0) && (
-        <Cartao titulo={d.normal ? 'Confirmado em campo' : 'Diagnóstico provável'}>
+        <Cartao titulo={d.normal ? 'Confirmado em campo' : 'Hipóteses de diagnóstico'}>
           {d.hipoteses.length === 0 && <p>{d.descartadas.length > 0 ? 'Nenhuma outra falha da tabela explica as leituras. Confira as leituras; a causa pode estar fora do ciclo.' : 'O padrão não bate com nenhuma falha da tabela. Confira as leituras e complete as extras.'}</p>}
           {d.hipoteses.map((h, i) => (
             <div class="hipotese">
