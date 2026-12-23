@@ -1,0 +1,41 @@
+# Quadro de Ressalvas Científicas e Técnicas (BCCT-15). Cartão permanente: edite à mão, mantenha o histórico e
+# regenere o quadro com npm run bcct:gerar. Esquema: docs/bcct/ressalvas/ressalva.schema.json
+id: RSV-0052
+titulo: Regra de inferência sem caso CV
+ids_relacionados:
+- AL-05
+- RIN-0001
+origem:
+  fonte: Relatórios da Fase 1 e documento de ressalvas
+  data: '2026-12-10'
+  etapa: K
+  procedencia: repositório
+categoria: metodologia de validação
+prioridade: média
+prioridade_origem: proposta na criação do quadro
+estado: Aberta
+programa: Programa A
+descricao: A RIN não tem caso CV vinculado, e as medições de apoio podem vir do mesmo transdutor.
+impacto: Regra sem verificação nem validação explícita.
+condicoes: Alerta AL-05 do Observatório.
+evidencias:
+- tipo: documento
+  local: docs/bcct/observatorio/resumo.md
+  nota: AL-05
+criterio_de_encerramento: Caso CV explícito vinculado e evidências de transdutor revisadas.
+proxima_acao: Pesquisa; depende de autorização.
+etapa_prevista: Programa A
+responsavel: Júlio (decisão); execução a definir
+dependencias: []
+verificacao:
+  computacional: nenhuma específica
+  validacao_empirica: nenhuma
+  revisao_humana: nenhuma (R0)
+  autorizacao_uso: não se aplica
+  reverificacao: nenhuma registrada
+limitacoes_residuais: []
+historico:
+- data: '2026-12-23'
+  evento: Cartão criado na abertura do Quadro de Ressalvas, a partir do BCCT-Quadro-de-Ressalvas.md, rev. 01 (23/12/2026), conferido no repositório.
+  estado: Aberta
+atualizado: '2026-12-23'

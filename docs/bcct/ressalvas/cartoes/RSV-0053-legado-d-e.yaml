@@ -1,0 +1,40 @@
+# Quadro de Ressalvas Científicas e Técnicas (BCCT-15). Cartão permanente: edite à mão, mantenha o histórico e
+# regenere o quadro com npm run bcct:gerar. Esquema: docs/bcct/ressalvas/ressalva.schema.json
+id: RSV-0053
+titulo: 19 itens legados com confiabilidade D ou E usados pelo app
+ids_relacionados:
+- AL-01
+origem:
+  fonte: Observatório (etapa L)
+  data: '2026-12-17'
+  etapa: L
+  procedencia: repositório
+categoria: dados e fontes
+prioridade: alta
+prioridade_origem: proposta na criação do quadro
+estado: Aberta
+programa: Programa A
+descricao: O Observatório lista 19 itens do app com confiabilidade D ou E em uso (autorização AL).
+impacto: Cálculos e diagnóstico em uso apoiados em informação de baixa confiabilidade.
+condicoes: Alerta AL-01.
+evidencias:
+- tipo: documento
+  local: docs/bcct/observatorio/resumo.md
+  nota: 'AL-01: 19 itens, contados em 2026-12-23'
+criterio_de_encerramento: Inventário revisado, priorizando cálculos e diagnóstico; nenhum aviso mascarado.
+proxima_acao: Pesquisa; depende de autorização.
+etapa_prevista: Programa A
+responsavel: Júlio (decisão); execução a definir
+dependencias: []
+verificacao:
+  computacional: nenhuma específica
+  validacao_empirica: nenhuma
+  revisao_humana: nenhuma (R0)
+  autorizacao_uso: não se aplica
+  reverificacao: nenhuma registrada
+limitacoes_residuais: []
+historico:
+- data: '2026-12-23'
+  evento: Cartão criado na abertura do Quadro de Ressalvas, a partir do BCCT-Quadro-de-Ressalvas.md, rev. 01 (23/12/2026), conferido no repositório.
+  estado: Aberta
+atualizado: '2026-12-23'

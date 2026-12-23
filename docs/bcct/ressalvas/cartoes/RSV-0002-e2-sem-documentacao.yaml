@@ -1,0 +1,48 @@
+# Quadro de Ressalvas Científicas e Técnicas (BCCT-15). Cartão permanente: edite à mão, mantenha o histórico e
+# regenere o quadro com npm run bcct:gerar. Esquema: docs/bcct/ressalvas/ressalva.schema.json
+id: RSV-0002
+titulo: ACH-J02 · Promoção a E2 sem os requisitos documentais
+ids_relacionados:
+- ACH-J02
+origem:
+  fonte: Auditoria externa da etapa J (ChatGPT), recuperada da conversa; consolidação curta, não a reprodução das sondas originais
+  data: a confirmar
+  etapa: J
+  procedencia: conversa recuperada
+categoria: revisão/governança
+prioridade: média
+prioridade_origem: proposta na criação do quadro
+estado: A confirmar
+programa: Fase 1 (registro e ferramentas)
+descricao: Conteúdo pode ter sido promovido a E2 sem os requisitos documentais correspondentes.
+impacto: Maturidade documental (eixo E) inflada; maturidade documental não é conhecimento validado.
+condicoes: Entrada marcada E2 sem os campos exigidos pelo BCCT-06 para esse nível.
+evidencias:
+- tipo: conversa
+  local: BCCT-Quadro-de-Ressalvas.md, rev. 01 (23/12/2026) §2
+- tipo: documento
+  local: docs/bcct/BCCT-14-RELATORIO-DA-FASE-1.md §6.3
+  nota: os sete IDs não estavam no repositório até a etapa L
+- tipo: pacote
+  local: 'BCCT-AUDITORIA-FINAL-K-PLUS.zip: 01-RELATORIO-DA-AUDITORIA.md §0, item 3'
+  nota: a auditoria final da K+ não encontrou os IDs
+- tipo: documento
+  local: bcct/esquemas/comum.schema.json
+  nota: 'indício (não é reverificação): campos condicionais por nível nos esquemas (bcct/esquemas/comum.schema.json); exemplo: espécie obrigatória em E2 e E3 na GRZ (KP-02)'
+criterio_de_encerramento: Recusar promoção a E2 sem os requisitos; repetir o cenário original e registrar o resultado. Não atribuir solução sem repetir os cenários originais.
+proxima_acao: Obter as sondas originais da auditoria da J e reexecutá-las contra o compilador atual (depende de autorização).
+etapa_prevista: a definir pelo Júlio
+responsavel: Júlio (envio das sondas originais e autorização); execução a definir
+dependencias: []
+verificacao:
+  computacional: nenhuma específica
+  validacao_empirica: nenhuma
+  revisao_humana: nenhuma (R0)
+  autorizacao_uso: não se aplica
+  reverificacao: nenhuma registrada
+limitacoes_residuais: []
+historico:
+- data: '2026-12-23'
+  evento: Cartão criado na abertura do Quadro de Ressalvas, a partir do BCCT-Quadro-de-Ressalvas.md, rev. 01 (23/12/2026), conferido no repositório.
+  estado: A confirmar
+atualizado: '2026-12-23'

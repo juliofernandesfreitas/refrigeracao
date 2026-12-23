@@ -1,0 +1,46 @@
+# Quadro de Ressalvas Científicas e Técnicas (BCCT-15). Cartão permanente: edite à mão, mantenha o histórico e
+# regenere o quadro com npm run bcct:gerar. Esquema: docs/bcct/ressalvas/ressalva.schema.json
+id: RSV-0049
+titulo: PRP-0001 · VC1 pontual, sem revisão R2
+ids_relacionados:
+- PRP-0001
+- CV-0004
+origem:
+  fonte: Relatórios da Fase 1 e documento de ressalvas
+  data: '2026-12-10'
+  etapa: K
+  procedencia: repositório
+categoria: metodologia de validação
+prioridade: média
+prioridade_origem: proposta na criação do quadro
+estado: Aberta
+programa: Programa A
+descricao: A única validação empírica do registro é pontual (T = 273,16 K) e está em R0; precisa de revisor humano R2.
+impacto: Nenhum conhecimento do registro tem validação empírica confirmada.
+condicoes: PRP-0001.
+evidencias:
+- tipo: documento
+  local: bcct/propriedades/PRP-0001-saturacao-da-agua-iapws-sr1-86.yaml
+  nota: estado E3, VC1, A0, revisão R0; conferido em 2026-12-23
+- tipo: documento
+  local: docs/bcct/BCCT-14-RELATORIO-DA-FASE-1.md §5.3
+  nota: KP-03 no registro real
+criterio_de_encerramento: Revisão R2 por humano registrada; nada é dado como concluído antes.
+proxima_acao: Depende de revisor humano.
+etapa_prevista: Etapa R / revisão humana
+responsavel: Júlio (decisão); execução a definir
+dependencias:
+- RSV-0066
+- RSV-0031
+verificacao:
+  computacional: nenhuma específica
+  validacao_empirica: nenhuma
+  revisao_humana: nenhuma (R0)
+  autorizacao_uso: não se aplica
+  reverificacao: nenhuma registrada
+limitacoes_residuais: []
+historico:
+- data: '2026-12-23'
+  evento: Cartão criado na abertura do Quadro de Ressalvas, a partir do BCCT-Quadro-de-Ressalvas.md, rev. 01 (23/12/2026), conferido no repositório.
+  estado: Aberta
+atualizado: '2026-12-23'

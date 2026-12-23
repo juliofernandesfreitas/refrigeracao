@@ -1,0 +1,50 @@
+# Quadro de Ressalvas Científicas e Técnicas (BCCT-15). Cartão permanente: edite à mão, mantenha o histórico e
+# regenere o quadro com npm run bcct:gerar. Esquema: docs/bcct/ressalvas/ressalva.schema.json
+id: RSV-0031
+titulo: AF-10 · Dado possivelmente participante do ajuste
+ids_relacionados:
+- AF-10
+- CV-0004
+origem:
+  fonte: Auditoria final da K+ (autoverificação por IA, pacote BCCT-AUDITORIA-FINAL-K-PLUS.zip)
+  data: '2026-12-17'
+  etapa: K+ final
+  procedencia: repositório
+categoria: dados e fontes
+prioridade: alta
+prioridade_origem: proposta na criação do quadro
+estado: Aberta
+programa: Fase 1 (registro e ferramentas)
+descricao: “Participou do ajuste” é inferido da legenda da Fig. 1 de Saul e Wagner; falta conferir na referência 30 se Guildner et al. participou do ajuste.
+impacto: Se o dado participou do ajuste, a VC1 da PRP-0001 não é independente.
+condicoes: CV-0004 (ponto triplo, Guildner, Johnson e Jones).
+evidencias:
+- tipo: documento
+  local: docs/bcct/BCCT-14-RELATORIO-DA-FASE-1.md §6.2
+  nota: AF-10
+- tipo: pacote
+  local: 'BCCT-AUDITORIA-FINAL-K-PLUS.zip: 01-RELATORIO-DA-AUDITORIA.md'
+  nota: AF-10
+- tipo: documento
+  local: docs/bcct/BCCT-14-RELATORIO-DA-FASE-1.md §6.7
+  nota: limitação
+criterio_de_encerramento: Referência 30 de Saul e Wagner conferida e a participação no ajuste registrada; até lá, classificação conservadora (dependente).
+proxima_acao: 'Consultar a ref. 30 de Saul e Wagner (pesquisa: depende de autorização).'
+etapa_prevista: Programa A (consulta à fonte)
+responsavel: Júlio (decisão); execução a definir
+dependencias: []
+verificacao:
+  computacional: não se aplica
+  validacao_empirica: nenhuma
+  revisao_humana: nenhuma (R0)
+  autorizacao_uso: não se aplica
+  reverificacao: nenhuma registrada
+limitacoes_residuais: []
+historico:
+- data: '2026-12-17'
+  evento: Registrado na etapa L como limitação, sem correção no compilador (BCCT-14 §6.2).
+  estado: Aberta
+- data: '2026-12-23'
+  evento: Cartão criado na abertura do Quadro de Ressalvas, a partir do BCCT-Quadro-de-Ressalvas.md, rev. 01 (23/12/2026), conferido no repositório.
+  estado: Aberta
+atualizado: '2026-12-23'

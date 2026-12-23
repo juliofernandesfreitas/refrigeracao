@@ -1,0 +1,42 @@
+# Quadro de Ressalvas Científicas e Técnicas (BCCT-15). Cartão permanente: edite à mão, mantenha o histórico e
+# regenere o quadro com npm run bcct:gerar. Esquema: docs/bcct/ressalvas/ressalva.schema.json
+id: RSV-0071
+titulo: BCCT fora do bundle do app (consumo mobile futuro)
+ids_relacionados: []
+origem:
+  fonte: Arquitetura (BCCT-12) e etapa J
+  data: '2026-12-09'
+  etapa: J
+  procedencia: repositório
+categoria: software/compilador
+prioridade: baixa
+prioridade_origem: proposta na criação do quadro
+estado: Limitação aceita/documentada
+programa: Fase 1 (registro e ferramentas)
+descricao: A BCCT roda só no desenvolvimento e não entra no bundle; isso é decisão de arquitetura, não defeito.
+impacto: Métricas no dispositivo ainda inexistem.
+condicoes: Implantação futura (etapas M a S do BCCT-12).
+evidencias:
+- tipo: documento
+  local: docs/bcct/BCCT-12-ARQUITETURA-DE-CONSUMO-DO-CONHECIMENTO.md
+  nota: §16
+- tipo: documento
+  local: docs/bcct/BCCT-14-RELATORIO-DA-FASE-1.md §6.6
+  nota: nada da BCCT em dist/
+criterio_de_encerramento: Verificar implantação e métricas no dispositivo quando as etapas de consumo forem aprovadas.
+proxima_acao: Nenhuma até a aprovação das etapas de consumo.
+etapa_prevista: etapas M a S do BCCT-12 (sem aprovação)
+responsavel: Júlio (decisão); execução a definir
+dependencias: []
+verificacao:
+  computacional: nenhuma específica
+  validacao_empirica: nenhuma
+  revisao_humana: nenhuma (R0)
+  autorizacao_uso: não se aplica
+  reverificacao: nenhuma registrada
+limitacoes_residuais: []
+historico:
+- data: '2026-12-23'
+  evento: Cartão criado na abertura do Quadro de Ressalvas, a partir do BCCT-Quadro-de-Ressalvas.md, rev. 01 (23/12/2026), conferido no repositório.
+  estado: Limitação aceita/documentada
+atualizado: '2026-12-23'

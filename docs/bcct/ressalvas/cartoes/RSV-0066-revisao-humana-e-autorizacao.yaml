@@ -1,0 +1,46 @@
+# Quadro de Ressalvas Científicas e Técnicas (BCCT-15). Cartão permanente: edite à mão, mantenha o histórico e
+# regenere o quadro com npm run bcct:gerar. Esquema: docs/bcct/ressalvas/ressalva.schema.json
+id: RSV-0066
+titulo: 'Revisão humana real e autorização: tudo em R0/A0'
+ids_relacionados:
+- K-AUD-07
+- AF-08
+- P-07
+origem:
+  fonte: Relatórios da Fase 1 e documento de ressalvas
+  data: '2026-12-10'
+  etapa: K
+  procedencia: repositório
+categoria: revisão/governança
+prioridade: alta
+prioridade_origem: proposta na criação do quadro
+estado: Aberta
+programa: Fase 1 (registro e ferramentas)
+descricao: As entradas estão em R0/A0. Identificação documental do revisor não é autenticação; checagem de importações e identificação de revisores não provam independência causal ou experimental. Concordância
+  entre IAs, compilação ou contagem de testes não substituem evidência independente.
+impacto: Nenhum conhecimento do registro tem revisão humana nem autorização A1.
+condicoes: Todo o registro.
+evidencias:
+- tipo: documento
+  local: docs/bcct/BCCT-14-RELATORIO-DA-FASE-1.md §4.10
+  nota: itens 1, 3, 4 e 8
+- tipo: documento
+  local: docs/bcct/BCCT-14-RELATORIO-DA-FASE-1.md §3.10
+  nota: itens 1 e 6
+criterio_de_encerramento: Revisão humana real, trilha e critérios registrados antes de qualquer A1; nenhum revisor ou aprovação simulados.
+proxima_acao: Depende de revisores humanos.
+etapa_prevista: Etapa R / revisão humana
+responsavel: Júlio (decisão); execução a definir
+dependencias: []
+verificacao:
+  computacional: nenhuma específica
+  validacao_empirica: nenhuma
+  revisao_humana: nenhuma (R0)
+  autorizacao_uso: não se aplica
+  reverificacao: nenhuma registrada
+limitacoes_residuais: []
+historico:
+- data: '2026-12-23'
+  evento: Cartão criado na abertura do Quadro de Ressalvas, a partir do BCCT-Quadro-de-Ressalvas.md, rev. 01 (23/12/2026), conferido no repositório.
+  estado: Aberta
+atualizado: '2026-12-23'

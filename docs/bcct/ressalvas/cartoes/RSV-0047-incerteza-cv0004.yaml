@@ -1,0 +1,48 @@
+# Quadro de Ressalvas Científicas e Técnicas (BCCT-15). Cartão permanente: edite à mão, mantenha o histórico e
+# regenere o quadro com npm run bcct:gerar. Esquema: docs/bcct/ressalvas/ressalva.schema.json
+id: RSV-0047
+titulo: CV-0004 · Natureza da incerteza de referência (±0,010 Pa)
+ids_relacionados:
+- CV-0004
+- AF-10
+- GUILDNER-JOHNSON-JONES-1976
+origem:
+  fonte: Relatórios da Fase 1 e documento de ressalvas
+  data: '2026-12-10'
+  etapa: K
+  procedencia: repositório
+categoria: metrologia
+prioridade: média
+prioridade_origem: proposta na criação do quadro
+estado: Aberta
+programa: Programa A
+descricao: Falta confirmar no artigo de Guildner, Johnson e Jones se ±0,010 Pa é incerteza padrão ou expandida, o fator de abrangência e a composição isotópica da amostra.
+impacto: A tolerância do caso pode estar na natureza errada; independência não pode ser presumida.
+condicoes: CV-0004.
+evidencias:
+- tipo: documento
+  local: docs/bcct/BCCT-14-RELATORIO-DA-FASE-1.md §3.10
+  nota: item 2
+- tipo: documento
+  local: docs/bcct/BCCT-14-RELATORIO-DA-FASE-1.md §5.9
+  nota: item 9
+- tipo: documento
+  local: bcct/validacao/casos/CV-0004-ponto-triplo-medido.yaml
+criterio_de_encerramento: Artigo original consultado e as três informações registradas.
+proxima_acao: Pesquisa; depende de autorização.
+etapa_prevista: Programa A
+responsavel: Júlio (decisão); execução a definir
+dependencias:
+- RSV-0031
+verificacao:
+  computacional: nenhuma específica
+  validacao_empirica: nenhuma
+  revisao_humana: nenhuma (R0)
+  autorizacao_uso: não se aplica
+  reverificacao: nenhuma registrada
+limitacoes_residuais: []
+historico:
+- data: '2026-12-23'
+  evento: Cartão criado na abertura do Quadro de Ressalvas, a partir do BCCT-Quadro-de-Ressalvas.md, rev. 01 (23/12/2026), conferido no repositório.
+  estado: Aberta
+atualizado: '2026-12-23'

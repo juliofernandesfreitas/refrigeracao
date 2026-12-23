@@ -1,0 +1,68 @@
+# Quadro de Ressalvas Científicas e Técnicas (BCCT-15). Cartão permanente: edite à mão, mantenha o histórico e
+# regenere o quadro com npm run bcct:gerar. Esquema: docs/bcct/ressalvas/ressalva.schema.json
+id: RSV-0020
+titulo: KP-03 · Pontos isolados versus intervalo contínuo
+ids_relacionados:
+- KP-03
+- AF-06
+- K-AUD-09
+origem:
+  fonte: Pedido de complementação final da K+ (fragilidades KP)
+  data: '2026-12-13'
+  etapa: K+
+  procedencia: repositório
+categoria: metodologia de validação
+prioridade: alta
+prioridade_origem: proposta na criação do quadro
+estado: Corrigida — aguardando reverificação
+programa: Fase 1 (registro e ferramentas)
+descricao: Pontos isolados podiam ser lidos como validação de um intervalo contínuo.
+impacto: Cobertura de validação inflada.
+condicoes: Compilador anterior à complementação final da K+ (commit be76973).
+evidencias:
+- tipo: documento
+  local: docs/bcct/BCCT-14-RELATORIO-DA-FASE-1.md §5.3
+  nota: KP-03
+- tipo: teste
+  local: tests/bcct/complementacao.test.ts
+  nota: describe 'KP-03'
+- tipo: teste
+  local: tests/bcct/correcoes-l.test.ts
+  nota: AF-06
+- tipo: pacote
+  local: 'BCCT-AUDITORIA-FINAL-K-PLUS.zip: 01-RELATORIO-DA-AUDITORIA.md §1'
+  nota: veredito da auditoria final da K+ (autoverificação por IA, não independente)
+correcao:
+  commits:
+  - 1530c7c
+  - dc8cc5e
+  pr: 95
+  testes:
+  - tests/bcct/complementacao.test.ts
+  - tests/bcct/correcoes-l.test.ts
+  resultado: 'Corrigido progressivamente: complementação final da K+ (1530c7c) e correções AF da etapa L (dc8cc5e). Testes passam na suíte de 2026-12-23.'
+criterio_de_encerramento: Reverificação registrada por revisor humano ou procedimento independente aprovado pelo Júlio; resíduos acompanhados nos cartões vinculados.
+proxima_acao: Aguardar reverificação; acompanhar os resíduos.
+etapa_prevista: reverificação a definir
+responsavel: Júlio (decisão); execução a definir
+dependencias: []
+verificacao:
+  computacional: tests/bcct/complementacao.test.ts (describe KP-03) e correcoes-l passam na suíte de 2026-12-23
+  validacao_empirica: nenhuma
+  revisao_humana: nenhuma (R0)
+  autorizacao_uso: não se aplica
+  reverificacao: nenhuma registrada
+limitacoes_residuais:
+- texto: Validação física entre os pontos não está demonstrada
+  cartao: RSV-0033
+historico:
+- data: '2026-12-13'
+  evento: Corrigido na complementação final da K+ (commit 1530c7c).
+  estado: Corrigida — aguardando reverificação
+- data: '2026-12-17'
+  evento: A auditoria final da K+ (por IA) apontou resíduos (AF-06), corrigidos na etapa L (commit dc8cc5e).
+  estado: Corrigida — aguardando reverificação
+- data: '2026-12-23'
+  evento: Cartão criado na abertura do Quadro de Ressalvas, a partir do BCCT-Quadro-de-Ressalvas.md, rev. 01 (23/12/2026), conferido no repositório.
+  estado: Corrigida — aguardando reverificação
+atualizado: '2026-12-23'

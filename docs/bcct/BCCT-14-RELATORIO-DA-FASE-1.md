@@ -1,6 +1,6 @@
 # BCCT-14 · Relatório de execução da Fase 1
 
-**Base de Conhecimento Científico e Técnico (BCCT)** · versão 5.2 · 2026-12-23
+**Base de Conhecimento Científico e Técnico (BCCT)** · versão 5.3 · 2026-12-23
 
 | Campo | Valor |
 |---|---|
@@ -1749,6 +1749,18 @@ As telas também foram abertas no Chromium, num HTML temporário com os componen
 - A varredura continua textual (§6.7).
 - O projeto não tem biblioteca de renderização em teste. A interface é conferida pelas funções de apresentação, pelo código-fonte das telas e pela renderização no Chromium, que não roda no `npm test`.
 
+### 6.11 Quadro de Ressalvas (2026-12-23)
+
+O Júlio pediu um quadro permanente das ressalvas, separado do quadro de ideias. O pedido veio com o documento “BCCT — Quadro de Ressalvas Científicas e Técnicas”, rev. 01. O quadro está no [BCCT-15](BCCT-15-QUADRO-DE-RESSALVAS.md):
+
+- 73 cartões, `RSV-0001` a `RSV-0073`, com os IDs originais preservados;
+- esquema, regras entre cartões e testes adversariais em `tests/bcct/ressalvas.test.ts`;
+- quadro em Markdown, JSON e painel HTML com filtros, regenerados pelo `npm run bcct:gerar`.
+
+A conciliação com o documento está no BCCT-15 §6. Os ACH-J01 a ACH-J07 entraram como “A confirmar”, recuperados da conversa: a pendência do §6.3 continua até as sondas originais serem reexecutadas.
+
+O pedido autorizou só criar, estruturar e preencher o quadro. Nenhuma correção listada nele foi feita, e o código do app não mudou. Nas ferramentas, entraram um módulo novo (`tools/bcct/ressalvas.ts`) e um passo no `gerar.mjs`. O validador e o compilador do registro não mudaram.
+
 ---
 
 ## 7. Etapa R
@@ -1771,3 +1783,4 @@ As telas também foram abertas no Chromium, num HTML temporário com os componen
 | 5 | 2026-12-17 | Seção 6 nova: etapa L (correções AF-01 a AF-10 da auditoria final da K+, reverificação da etapa J, taxonomia no registro, Observatório com os 21 indicadores e o painel). A antiga seção 6, “Etapas L e R”, virou a seção 7, “Etapa R”; texto anterior da tabela: “L · Taxonomia e Observatório: Não iniciada; espera a aprovação das etapas K e K+, com a complementação final, pelo Júlio” e “R · Bancada de validação: Não iniciada”. O histórico passou a ser a seção 8. Cabeçalho atualizado |
 | 5.1 | 2026-12-23 | §6.5: decisão do Júlio sobre o AL-03, registrado como ACH-27. O texto anterior era “Essa classificação como legado é escolha minha, não decisão do Júlio. Também cabe a ele decidir se o achado ganha ID ACH.” Também mudaram: a linha do I-16 (27 ACH desde 2026-12-23), a tabela de alertas e o §6.9 |
 | 5.2 | 2026-12-23 | §6.10 nova: correção do ACH-27, aprovada pelo Júlio. Mudaram também o campo “Código alterado” (antes começava com “Nenhum código do app.”), a linha do AL-03 na tabela de alertas, a limitação da varredura (antes: “Uma probabilidade exibida sem o padrão “pontuação × 100 com %” escapa dela.”) e o §6.9 |
+| 5.3 | 2026-12-23 | §6.11 nova: Quadro de Ressalvas ([BCCT-15](BCCT-15-QUADRO-DE-RESSALVAS.md)) |

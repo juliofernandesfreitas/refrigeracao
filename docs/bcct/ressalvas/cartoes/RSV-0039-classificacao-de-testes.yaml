@@ -1,0 +1,44 @@
+# Quadro de Ressalvas Científicas e Técnicas (BCCT-15). Cartão permanente: edite à mão, mantenha o histórico e
+# regenere o quadro com npm run bcct:gerar. Esquema: docs/bcct/ressalvas/ressalva.schema.json
+id: RSV-0039
+titulo: Classificação de testes positivos, negativos e adversariais é aproximada
+ids_relacionados:
+- M02
+- M10
+origem:
+  fonte: Auditoria externa da etapa L (ChatGPT), recuperada no documento de ressalvas
+  data: '2026-12-23'
+  etapa: L
+  procedencia: repositório e conversa
+categoria: software/compilador
+prioridade: média
+prioridade_origem: proposta na criação do quadro
+estado: Aberta
+programa: Fase 1 (registro e ferramentas)
+descricao: A classificação dos testes por título ou palavra-chave é aproximada; as mutações M02 e M10 foram detectadas por um único teste cada na auditoria final da K+.
+impacto: Cobertura de regras superestimada; regra com um só teste é frágil.
+condicoes: Medição de testes do Observatório; regras com pouca redundância.
+evidencias:
+- tipo: pacote
+  local: 'BCCT-AUDITORIA-FINAL-K-PLUS.zip: 01-RELATORIO-DA-AUDITORIA.md §3 e §8'
+  nota: 'M02 (limite do bloco de marcador) e M10 (regiões excluídas): 1 teste cada'
+- tipo: codigo
+  local: tools/bcct/gerar.mjs
+  nota: adversariais por lista de arquivos
+criterio_de_encerramento: Metadados explícitos de classificação e cobertura ampliada das regras com um só teste; situação atual de M02 e M10 reverificada.
+proxima_acao: Reverificar M02 e M10 no compilador atual (a confirmar).
+etapa_prevista: a definir pelo Júlio
+responsavel: Júlio (decisão); execução a definir
+dependencias: []
+verificacao:
+  computacional: nenhuma específica
+  validacao_empirica: nenhuma
+  revisao_humana: nenhuma (R0)
+  autorizacao_uso: não se aplica
+  reverificacao: nenhuma registrada
+limitacoes_residuais: []
+historico:
+- data: '2026-12-23'
+  evento: Cartão criado na abertura do Quadro de Ressalvas, a partir do BCCT-Quadro-de-Ressalvas.md, rev. 01 (23/12/2026), conferido no repositório.
+  estado: Aberta
+atualizado: '2026-12-23'

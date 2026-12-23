@@ -1,0 +1,45 @@
+# Quadro de Ressalvas Científicas e Técnicas (BCCT-15). Cartão permanente: edite à mão, mantenha o histórico e
+# regenere o quadro com npm run bcct:gerar. Esquema: docs/bcct/ressalvas/ressalva.schema.json
+id: RSV-0073
+titulo: Prefixo RSV registrado no BCCT-04, mas fora dos prefixos reservados do validador
+ids_relacionados: []
+origem:
+  fonte: Criação do Quadro de Ressalvas (BCCT-15 §6.4)
+  data: '2026-12-23'
+  etapa: L
+  procedencia: repositório
+categoria: revisão/governança
+prioridade: baixa
+prioridade_origem: proposta na criação do quadro
+estado: Aberta
+programa: Fase 1 (registro e ferramentas)
+descricao: O prefixo RSV-nnnn foi registrado no BCCT-04 §1, item 6, mas não entrou em PREFIXOS_RESERVADOS do validador do registro, porque isso exigiria mudar o esquema comum das entradas científicas (formaDeId). Uma chave de fonte com a forma RSV-nnnn seria aceita como fonte.
+impacto: Risco baixo de colisão entre uma chave de fonte e um ID de ressalva; nenhuma entrada do registro cita RSV hoje.
+condicoes: Só se alguém criar uma fonte com chave no formato RSV-nnnn.
+evidencias:
+- tipo: codigo
+  local: tools/bcct/validador.ts
+  nota: lista APOIO e PREFIXOS_RESERVADOS sem RSV
+- tipo: documento
+  local: bcct/esquemas/comum.schema.json
+  nota: formaDeId; o teste tests/bcct/esquemas.test.ts exige que o esquema e o validador tenham os mesmos prefixos
+- tipo: documento
+  local: docs/bcct/BCCT-04-INDICE-MESTRE-CIENTIFICO.md §1
+  nota: item 6, RSV-nnnn
+criterio_de_encerramento: Decisão do Júlio. Reservar RSV no validador e no esquema comum, com teste, ou aceitar a limitação.
+proxima_acao: Aguardar decisão; não alterar o esquema do registro sem autorização.
+etapa_prevista: a definir pelo Júlio
+responsavel: Júlio (decisão)
+dependencias: []
+verificacao:
+  computacional: tests/bcct/esquemas.test.ts confirma que a lista de prefixos reservados não inclui RSV (o teste falhou quando o RSV foi acrescentado só ao validador)
+  validacao_empirica: nenhuma
+  revisao_humana: nenhuma (R0)
+  autorizacao_uso: não se aplica
+  reverificacao: nenhuma registrada
+limitacoes_residuais: []
+historico:
+- data: '2026-12-23'
+  evento: Aberto na criação do quadro. O prefixo foi acrescentado ao validador e retirado, porque o teste dos esquemas exige a mesma lista no esquema comum, que não foi autorizado mudar.
+  estado: Aberta
+atualizado: '2026-12-23'

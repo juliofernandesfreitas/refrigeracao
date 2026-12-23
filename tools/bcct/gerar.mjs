@@ -4,8 +4,8 @@
  *
  * Regenera tudo o que é gerado na BCCT, nesta ordem:
  *
- *   1. a taxonomia no registro (bcct/taxonomia/, do BCCT-09) e os relatórios do Observatório (docs/bcct/observatorio/),
- *      pelos próprios testes, com BCCT_GERAR=1;
+ *   1. a taxonomia no registro (bcct/taxonomia/, do BCCT-09), os relatórios do Observatório (docs/bcct/observatorio/) e o
+ *      Quadro de Ressalvas (docs/bcct/ressalvas/, BCCT-15), pelos próprios testes, com BCCT_GERAR=1;
  *   2. a medição dos testes: npm test inteiro, com o relatório JSON do vitest, gravada em
  *      docs/bcct/observatorio/medicao-testes.json (contagens e duração; a duração é deste computador, não do celular);
  *   3. os relatórios de novo, agora com a medição nova;
@@ -25,7 +25,7 @@ const rodar = (args, env = {}) => {
   return { codigo: r.status ?? 1, saida: `${r.stdout ?? ''}${r.stderr ?? ''}` };
 };
 const gerar = () => {
-  const r = rodar(['run', 'tests/bcct/taxonomia.test.ts', 'tests/bcct/observatorio.test.ts'], { BCCT_GERAR: '1' });
+  const r = rodar(['run', 'tests/bcct/taxonomia.test.ts', 'tests/bcct/observatorio.test.ts', 'tests/bcct/ressalvas.test.ts'], { BCCT_GERAR: '1' });
   // Os arquivos já foram gravados quando o módulo do teste carregou; uma conferência que falha aqui (por exemplo, a
   // medição ainda inexistente) é refeita no passo 4, que é o que decide.
   if (r.codigo !== 0) console.log('   (conferências pendentes; o passo 4 decide)');

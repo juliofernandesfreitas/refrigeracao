@@ -16,7 +16,7 @@ App de campo para técnicos de refrigeração e ar-condicionado: diagnóstico, t
 | `tools/` | Geradores de tabelas e medições |
 | `docs/teoria/` | Fichas de teoria, regras em uso, fontes, pendências |
 | `bcct/` | Registro científico da BCCT, legível por máquina: esquemas JSON em `bcct/esquemas/` (etapa J); entradas reais do piloto (etapa K), consolidadas na etapa K+ (escopo de validação, registro de revisão, tolerâncias com tipo, evidências estruturadas) e na complementação final da K+ (domínios de validade, procedência das implementações, identidade semântica das grandezas, cobertura demonstrada, classes de comparação). Taxonomia gerada do BCCT-09 em `bcct/taxonomia/` (etapa L). Validador, compilador, implementações de referência e Observatório em `tools/bcct/`, testes em `tests/bcct/`. Guia em [`bcct/README.md`](bcct/README.md) |
-| `docs/bcct/` | Base de Conhecimento Científico e Técnico (BCCT): diretriz, auditoria, taxonomia, planos, arquitetura, relatório da segunda revisão (BCCT-13), relatório da Fase 1 (BCCT-14) e o Observatório gerado (`docs/bcct/observatorio/`, com o `painel.html`). Índice em [`docs/bcct/README.md`](docs/bcct/README.md) |
+| `docs/bcct/` | Base de Conhecimento Científico e Técnico (BCCT): diretriz, auditoria, taxonomia, planos, arquitetura, relatório da segunda revisão (BCCT-13), relatório da Fase 1 (BCCT-14), o Observatório gerado (`docs/bcct/observatorio/`, com o `painel.html`) e o Quadro de Ressalvas (BCCT-15: cartões em `docs/bcct/ressalvas/cartoes/`, quadro e painel gerados em `docs/bcct/ressalvas/`). Índice em [`docs/bcct/README.md`](docs/bcct/README.md) |
 
 ## Comandos
 
@@ -27,7 +27,7 @@ npm run dev         # servidor local
 npm run build       # tsc + build de produção
 npm run tabelas     # regenera a tabela de saturação (precisa do CoolProp)
 npm run bcct        # valida e compila o registro científico (bcct/) e roda os casos CV; também roda no npm test
-npm run bcct:gerar  # regenera a taxonomia (bcct/taxonomia/) e o Observatório (docs/bcct/observatorio/), medindo os testes
+npm run bcct:gerar  # regenera a taxonomia (bcct/taxonomia/), o Observatório (docs/bcct/observatorio/) e o Quadro de Ressalvas (docs/bcct/ressalvas/), medindo os testes
 ```
 
 ## Diretriz científica estratégica (permanente)
@@ -63,6 +63,15 @@ Até o Júlio liberar outras etapas:
 - não alterar interfaces;
 - a Fase 1 não toca o app: só `bcct/`, `tools/bcct/`, `tests/bcct/` e os documentos. A única exceção aprovada é a correção do ACH-27 (2026-12-23; [BCCT-14](docs/bcct/BCCT-14-RELATORIO-DA-FASE-1.md), §6.10). Ela mudou só a apresentação da pontuação do diagnóstico: o índice heurístico de −1 a +1, em `src/core/indiceHeuristico.ts`. O motor não mudou. As etapas M, N, O, P, Q e S do [BCCT-12](docs/bcct/BCCT-12-ARQUITETURA-DE-CONSUMO-DO-CONHECIMENTO.md), §16, continuam sem aprovação;
 - não recriar componentes que já existem e não reformular o planejamento em geral, salvo impedimento arquitetural real.
+
+## Quadro de Ressalvas (permanente)
+
+O [Quadro de Ressalvas Científicas e Técnicas](docs/bcct/BCCT-15-QUADRO-DE-RESSALVAS.md) (BCCT-15) é o registro permanente das ressalvas de auditoria, revisão e etapa: achados, limitações, riscos, dívidas técnicas, lacunas, verificações pendentes e correções feitas. Ele é separado do quadro de ideias, que são os relatos do app enviados como chamados no GitHub.
+
+- **Atualize o quadro a cada auditoria, revisão e etapa** (BCCT-15 §5). Antes de criar um cartão `RSV-nnnn`, procure o mesmo problema. Preserve os IDs originais em `ids_relacionados` e acrescente o evento no histórico. Nunca apague um cartão resolvido. Depois, rode `npm run bcct:gerar` e `npm test`.
+- O quadro não autoriza correção: cartão aberto não vira funcionalidade sem aprovação do Júlio.
+- Correção feita vai para “Corrigida — aguardando reverificação”. Só sobe para “reverificada” com reverificação humana ou procedimento independente aprovado, com data. Conferência por IA nunca conta.
+- Mudar um cartão nunca altera validação, revisão ou autorização de uma entrada do registro.
 
 ## Ecossistema de Adegas: pausado
 

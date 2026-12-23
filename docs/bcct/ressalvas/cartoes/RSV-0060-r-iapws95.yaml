@@ -1,0 +1,42 @@
+# Quadro de Ressalvas Científicas e Técnicas (BCCT-15). Cartão permanente: edite à mão, mantenha o histórico e
+# regenere o quadro com npm run bcct:gerar. Esquema: docs/bcct/ressalvas/ressalva.schema.json
+id: RSV-0060
+titulo: R específico da IAPWS-95 × CODATA
+ids_relacionados:
+- IAPWS-R6-95-2018
+- CODATA-2022
+- IAPWS-G5-01-2026
+origem:
+  fonte: Relatórios da Fase 1 e documento de ressalvas
+  data: '2026-12-10'
+  etapa: K
+  procedencia: repositório
+categoria: metrologia
+prioridade: baixa
+prioridade_origem: proposta na criação do quadro
+estado: Aberta
+programa: Programa A
+descricao: O R da IAPWS-95 difere em 1,1 × 10⁻⁵ do valor com CODATA 2022 e a massa molar do G5; para usar a formulação, vale o valor da formulação.
+impacto: Mistura de constantes produz inconsistência.
+condicoes: Uso da IAPWS-95.
+evidencias:
+- tipo: documento
+  local: docs/bcct/BCCT-14-RELATORIO-DA-FASE-1.md §3.11
+  nota: item 11
+criterio_de_encerramento: Regra registrada na entrada que usar a formulação.
+proxima_acao: Nenhuma até haver entrada que use a IAPWS-95.
+etapa_prevista: Programa A
+responsavel: Júlio (decisão); execução a definir
+dependencias: []
+verificacao:
+  computacional: nenhuma específica
+  validacao_empirica: nenhuma
+  revisao_humana: nenhuma (R0)
+  autorizacao_uso: não se aplica
+  reverificacao: nenhuma registrada
+limitacoes_residuais: []
+historico:
+- data: '2026-12-23'
+  evento: Cartão criado na abertura do Quadro de Ressalvas, a partir do BCCT-Quadro-de-Ressalvas.md, rev. 01 (23/12/2026), conferido no repositório.
+  estado: Aberta
+atualizado: '2026-12-23'
