@@ -5,6 +5,7 @@ import { FolhaContestar, NOMES_INDICADOR } from './Contestar';
 import { fluido } from '../core/saturacao';
 import type { Config } from './config';
 import { Cartao, fmt } from './campos';
+import { EXPLICACAO_INDICE, estiloBarraIndice, rotuloIndice } from '../core/indiceHeuristico';
 import { Mostrador } from './comp/Mostrador';
 import { EtiquetaEstado } from './comp/EtiquetaEstado';
 import { Expansivel } from './comp/Expansivel';
@@ -134,11 +135,11 @@ export function ResultadoDiagnostico({ d, l, perfilId, cfg, arEstimado, continuo
               <div class="hipotese-topo">
                 <span class="hipotese-posicao">{i + 1}</span>
                 <h3>{h.falha.nome}</h3>
-                <span class="hipotese-pontos">{fmt(h.pontuacao * 100, 0)}%</span>
+                <span class="hipotese-pontos" title={EXPLICACAO_INDICE}>{rotuloIndice(h.pontuacao)}</span>
               </div>
               {h.confirmada && <span class="hipotese-relato"><Icone nome="ok" tamanho={14} espessura={3} />Confirmado em campo</span>}
               {relato?.falhas.has(h.falha.id) && <span class="hipotese-relato"><Icone nome="ok" tamanho={14} espessura={3} />Combina com o relato do cliente</span>}
-              <span class="hipotese-barra" aria-hidden="true"><span style={{ width: `${Math.max(0, Math.min(100, h.pontuacao * 100))}%` }} /></span>
+              <span class="hipotese-barra" aria-hidden="true"><span style={estiloBarraIndice(h.pontuacao)} /></span>
               {h.contrariam.length > 0 && <p class="nota">Não combina: {h.contrariam.map((x) => NOMES[x].toLowerCase()).join(', ')}.</p>}
               {h.motivos.filter((m) => m.efeito !== 'confirma').map((m) => (
                 <p class="nota hipotese-motivo">{m.efeito === 'reforca' ? 'Sobe' : 'Desce'}: {m.texto.charAt(0).toLowerCase()}{m.texto.slice(1)}.</p>
@@ -151,6 +152,7 @@ export function ResultadoDiagnostico({ d, l, perfilId, cfg, arEstimado, continuo
               )}
             </div>
           ))}
+          {d.hipoteses.length > 0 && <p class="nota hipotese-indice">{EXPLICACAO_INDICE}</p>}
           {d.foraDaConta.length > 0 && <p class="nota">Fora da conta (duvidosas): {d.foraDaConta.map((x) => NOMES[x].toLowerCase()).join(', ')}.</p>}
           {faltam.length > 0 && <p class="nota">Para um diagnóstico mais seguro, informe: {faltam.join('; ')}.</p>}
         </Cartao>

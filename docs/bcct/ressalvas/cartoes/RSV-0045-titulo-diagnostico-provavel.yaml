@@ -1,0 +1,46 @@
+# Quadro de Ressalvas Científicas e Técnicas (BCCT-15). Cartão permanente: edite à mão, mantenha o histórico e
+# regenere o quadro com npm run bcct:gerar. Esquema: docs/bcct/ressalvas/ressalva.schema.json
+id: RSV-0045
+titulo: Título “Diagnóstico provável” acima do índice
+ids_relacionados:
+- ACH-27
+origem:
+  fonte: Observação da correção do ACH-27 e proposta da auditoria externa
+  data: '2026-12-23'
+  etapa: ACH-27
+  procedencia: repositório e conversa
+categoria: interface
+prioridade: baixa
+prioridade_origem: decisão do Júlio
+estado: Aberta
+programa: App
+descricao: O título do cartão continua “Diagnóstico provável”; a proposta é “Hipóteses de diagnóstico”.
+impacto: “Provável” sugere probabilidade ao lado de um índice não calibrado.
+condicoes: Tela de resultado do diagnóstico.
+evidencias:
+- tipo: codigo
+  local: src/ui/ResultadoDiagnostico.tsx
+  nota: linha com 'Diagnóstico provável', conferida em 2026-12-23
+- tipo: documento
+  local: docs/bcct/BCCT-14-RELATORIO-DA-FASE-1.md §6.10
+  nota: O que não muda
+criterio_de_encerramento: Decisão do Júlio; se aprovada, mudança pontual com teste, sem tocar no motor.
+proxima_acao: Aguardar decisão do Júlio.
+etapa_prevista: a definir pelo Júlio
+responsavel: Júlio
+dependencias: []
+verificacao:
+  computacional: nenhuma específica
+  validacao_empirica: nenhuma
+  revisao_humana: nenhuma (R0)
+  autorizacao_uso: não se aplica
+  reverificacao: nenhuma registrada
+limitacoes_residuais: []
+historico:
+- data: '2026-12-23'
+  evento: Cartão criado na abertura do Quadro de Ressalvas, a partir do BCCT-Quadro-de-Ressalvas.md, rev. 01 (23/12/2026), conferido no repositório.
+  estado: Aberta
+- data: '2026-12-23'
+  evento: Prioridade proposta na criação do quadro aprovada pelo Júlio, junto com o quadro. O estado não mudou.
+  estado: Aberta
+atualizado: '2026-12-23'

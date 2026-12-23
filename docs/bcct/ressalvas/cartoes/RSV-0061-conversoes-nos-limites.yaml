@@ -1,0 +1,42 @@
+# Quadro de Ressalvas Científicas e Técnicas (BCCT-15). Cartão permanente: edite à mão, mantenha o histórico e
+# regenere o quadro com npm run bcct:gerar. Esquema: docs/bcct/ressalvas/ressalva.schema.json
+id: RSV-0061
+titulo: Conversões do app nos limites das tabelas
+ids_relacionados: []
+origem:
+  fonte: Relatórios da Fase 1 e documento de ressalvas
+  data: '2026-12-10'
+  etapa: K
+  procedencia: repositório
+categoria: software/compilador
+prioridade: média
+prioridade_origem: decisão do Júlio
+estado: Aberta
+programa: Programa A
+descricao: Em ponto flutuante, 0,01 °C + 273,15 dá um valor abaixo do ponto triplo. O compilador converte em decimal exato; as conversões do app nos limites das tabelas não foram examinadas.
+impacto: Um limite físico pode ser excluído por erro representacional.
+condicoes: Valores exatamente no limite das tabelas.
+evidencias:
+- tipo: documento
+  local: docs/bcct/BCCT-14-RELATORIO-DA-FASE-1.md §3.11
+  nota: item 6
+criterio_de_encerramento: Conversões do app conferidas nos extremos, sem presumir que a do compilador corrige a do app.
+proxima_acao: Pesquisa; depende de autorização.
+etapa_prevista: Programa A
+responsavel: Júlio (decisão); execução a definir
+dependencias: []
+verificacao:
+  computacional: nenhuma específica
+  validacao_empirica: nenhuma
+  revisao_humana: nenhuma (R0)
+  autorizacao_uso: não se aplica
+  reverificacao: nenhuma registrada
+limitacoes_residuais: []
+historico:
+- data: '2026-12-23'
+  evento: Cartão criado na abertura do Quadro de Ressalvas, a partir do BCCT-Quadro-de-Ressalvas.md, rev. 01 (23/12/2026), conferido no repositório.
+  estado: Aberta
+- data: '2026-12-23'
+  evento: Prioridade proposta na criação do quadro aprovada pelo Júlio, junto com o quadro. O estado não mudou.
+  estado: Aberta
+atualizado: '2026-12-23'

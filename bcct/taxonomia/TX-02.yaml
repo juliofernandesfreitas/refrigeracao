@@ -1,0 +1,186 @@
+# Gerado por tools/bcct/taxonomia.ts a partir do BCCT-09. Não editar à mão: mude o documento e regenere (npm run bcct:gerar).
+id: TX-02
+titulo: Probabilidade e estatística
+versao: 1
+situacao: aprovada
+area: I
+nucleo: false
+prioridade: true
+grau: D4
+nos:
+  - id: TX-02.1
+    titulo: Probabilidade
+    situacao: aprovada
+    grau: D4
+    capitulos:
+      - Axiomas
+      - probabilidade condicional
+      - teorema de Bayes
+      - variáveis aleatórias
+      - distribuições (normal, log-normal, uniforme, triangular, t de Student, Weibull, exponencial, beta, binomial, Poisson)
+      - teorema central do limite
+    liga_com:
+      - TX-46.5
+    no_app:
+      - PQ-05
+  - id: TX-02.2
+    titulo: Inferência estatística
+    situacao: aprovada
+    grau: D4
+    capitulos:
+      - Estimadores
+      - intervalos de confiança (incluindo o intervalo de Wilson para proporções)
+      - testes de hipótese
+      - poder estatístico e tamanho de amostra
+    notas: "No app: [BCCT-08](BCCT-08-MATRIZ-DE-VALIDACAO.md) §5.4."
+  - id: TX-02.3
+    titulo: Regressão e ajuste de modelos
+    situacao: aprovada
+    grau: D4
+    capitulos:
+      - Mínimos quadrados ordinários, ponderados e não lineares
+      - análise de resíduos
+      - validação cruzada
+      - sobreajuste
+      - seleção de modelos (critérios de Akaike e bayesiano)
+    ancoras:
+      - dispersão das correlações empíricas de transferência de calor (faixas de ±20 a ±30% são comuns e precisam ser registradas por correlação)
+  - id: TX-02.4
+    titulo: Estatística bayesiana
+    situacao: aprovada
+    grau: D4
+    capitulos:
+      - Distribuição a priori, verossimilhança e a posteriori
+      - modelos hierárquicos
+      - redes bayesianas
+      - Monte Carlo via cadeias de Markov
+      - calibração bayesiana de modelos físicos
+    no_app:
+      - LAC-02
+      - ACH-17
+  - id: TX-02.5
+    titulo: Análise de incerteza e de sensibilidade
+    situacao: aprovada
+    grau: D4
+    capitulos:
+      - Propagação de primeira ordem (GUM)
+      - método de Monte Carlo (JCGM 101)
+      - sensibilidade local e global (índices de Sobol)
+      - incerteza aleatória e epistêmica
+      - quantificação de incerteza de modelos
+    liga_com:
+      - TX-27.2
+    no_app:
+      - ACH-03
+      - LAC-03
+      - PQ-01
+  - id: TX-02.6
+    titulo: Planejamento de experimentos
+    situacao: aprovada
+    grau: D4
+    capitulos:
+      - Fatoriais completos e fracionários
+      - superfície de resposta
+      - métodos de Taguchi
+      - blocagem e aleatorização
+  - id: TX-02.7
+    titulo: Séries temporais
+    situacao: aprovada
+    grau: D4
+    capitulos:
+      - Autocorrelação
+      - filtragem e suavização
+      - detecção de mudança de regime (CUSUM, testes de estacionariedade)
+      - modelos ARIMA
+      - análise espectral
+    ancoras:
+      - critério de regime permanente para leituras de campo
+    no_app:
+      - LAC-12
+      - VAC-004
+    notas: "No app: gravação e datalog; LAC-12; VAC-004."
+  - id: TX-02.8
+    titulo: Confiabilidade e sobrevivência
+    situacao: aprovada
+    grau: D4
+    capitulos:
+      - Função de confiabilidade
+      - taxa de falha
+      - análise de Weibull
+      - dados censurados
+      - estimador de Kaplan-Meier
+    liga_com:
+      - TX-44.1
+      - TX-44.2
+      - TX-44.4
+  - id: TX-02.9
+    titulo: Métricas de classificação e de diagnóstico
+    situacao: aprovada
+    grau: D4
+    capitulos:
+      - Matriz de confusão
+      - sensibilidade e especificidade
+      - curva ROC
+      - calibração de probabilidades (escore de Brier, diagrama de confiabilidade)
+      - métricas de protocolos de diagnóstico
+    notas: "No app: [BCCT-08](BCCT-08-MATRIZ-DE-VALIDACAO.md) §5.4."
+  - id: TX-02.10
+    titulo: Estatística de extremos
+    situacao: aprovada
+    grau: D4
+    capitulos:
+      - Distribuições de Gumbel e generalizadas
+      - percentis de projeto (0,4%, 1%, 2%)
+      - períodos de retorno
+    liga_com:
+      - TX-43.1
+    no_app:
+      - LAC-21
+  - id: TX-02.11
+    titulo: Análise de dados experimentais
+    situacao: aprovada
+    grau: D4
+    capitulos:
+      - Redução de dados
+      - propagação de incerteza na redução
+      - valores atípicos
+      - reconciliação de dados
+      - qualidade e limpeza de dados
+      - dados de laboratório e de campo
+    ancoras:
+      - Coleman e Steele, *Experimentation, Validation, and Uncertainty Analysis for Engineers*
+      - Taylor, *An Introduction to Error Analysis*
+      - reconciliação por mínimos quadrados ponderados com restrições de balanço (Narasimhan e Jordache, a confirmar)
+      - critérios de rejeição de atípicos (Chauvenet, Grubbs) e a controvérsia sobre descartar dados
+    liga_com:
+      - TX-27.2
+      - TX-48.9
+      - TX-26.8
+  - id: TX-02.12
+    titulo: Inferência causal
+    situacao: aprovada
+    grau: D4
+    capitulos:
+      - Modelos causais estruturais
+      - grafos acíclicos dirigidos
+      - intervenção e contrafactual
+      - confundimento
+      - critério da porta dos fundos
+      - resultados potenciais
+      - causalidade de Granger em séries temporais
+      - descoberta causal a partir de dados e seus limites
+    ancoras:
+      - Pearl, *Causality* (2.ª ed., 2009)
+      - Spirtes, Glymour e Scheines, *Causation, Prediction, and Search* (algoritmo PC)
+      - Rubin (resultados potenciais)
+      - Granger (1969)
+      - "Hernán e Robins, *Causal Inference: What If*. *Natureza:* a descoberta causal só com dados observacionais exige hipóteses fortes (fidelidade, ausência de confundidores ocultos)"
+      - na engenharia frigorífica, a estrutura causal vem de preferência dos modelos físicos, e os dados servem para estimar e testar
+    liga_com:
+      - TX-46.12
+      - TX-04.8
+historico:
+  - versao: 1
+    data: 2026-12-17
+    por: Claude Code (gerado por tools/bcct/taxonomia.ts)
+    nota: "Gerado do docs/bcct/BCCT-09-TAXONOMIA-CIENTIFICA-ENCICLOPEDICA.md (versão 2.1). Situação “aprovada”: decisão P-01 do Júlio, 2026-12-09 (BCCT-00 §7), que aprovou as 58 disciplinas e as 542 subdisciplinas. O documento é a fonte do mapa; este arquivo é gerado, não editado à mão."

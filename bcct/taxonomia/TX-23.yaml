@@ -1,0 +1,144 @@
+# Gerado por tools/bcct/taxonomia.ts a partir do BCCT-09. Não editar à mão: mude o documento e regenere (npm run bcct:gerar).
+id: TX-23
+titulo: Eletrônica analógica e digital
+versao: 1
+situacao: aprovada
+area: V
+nucleo: false
+prioridade: true
+grau: D4
+nos:
+  - id: TX-23.1
+    titulo: Componentes
+    situacao: aprovada
+    grau: D4
+    capitulos:
+      - Resistores, capacitores, indutores, diodos, transistores, amplificadores operacionais
+    ancoras:
+      - Horowitz e Hill, *The Art of Electronics*
+      - Sedra e Smith
+      - deriva térmica e envelhecimento de componentes
+  - id: TX-23.2
+    titulo: Condicionamento de sinais de sensores
+    situacao: aprovada
+    grau: D4
+    capitulos:
+      - Ponte de Wheatstone
+      - amplificação
+      - filtros anti-aliasing
+      - linearização de NTC (Steinhart-Hart, modelo β)
+      - RTD (Callendar-Van Dusen)
+      - termopares e compensação de junta fria
+    ancoras:
+      - Steinhart e Hart (1968)
+      - IEC 60751 (Pt100 e Callendar-Van Dusen)
+      - IEC 60584-1 (termopares)
+      - autoaquecimento de termistores
+    liga_com:
+      - TX-27.4
+  - id: TX-23.3
+    titulo: Conversão analógico-digital
+    situacao: aprovada
+    grau: D4
+    capitulos:
+      - Resolução
+      - amostragem (Nyquist)
+      - ruído de quantização
+      - número efetivo de bits
+    ancoras:
+      - teorema de amostragem de Nyquist-Shannon
+      - ruído de quantização q²/12
+      - aliasing em leituras de corrente com inversor
+  - id: TX-23.4
+    titulo: Eletrônica digital e microcontroladores
+    situacao: aprovada
+    grau: D4
+    capitulos:
+      - Lógica
+      - firmware de controladores digitais
+      - memória
+      - cão de guarda (*watchdog*)
+    ancoras:
+      - máquinas de estado em firmware
+      - memória não volátil e perda de parâmetros
+      - reinicialização por *brown-out*
+    liga_com:
+      - TX-25.10
+  - id: TX-23.5
+    titulo: Comunicações
+    situacao: aprovada
+    grau: D4
+    capitulos:
+      - UART
+      - RS-485
+      - Modbus RTU
+      - CAN
+      - I²C e SPI
+      - Bluetooth Low Energy (GATT)
+      - Wi-Fi
+      - LoRa
+    notas: "No app: leitura de manifold e vacuômetro por BLE."
+    ancoras:
+      - especificação do Bluetooth Core (GATT, perfis)
+      - especificação Modbus
+      - integridade (CRC) e latência
+    liga_com:
+      - TX-26.2
+      - TX-26.7
+  - id: TX-23.6
+    titulo: Compatibilidade eletromagnética
+    situacao: aprovada
+    grau: D4
+    capitulos:
+      - Interferência de inversores em sensores
+      - blindagem e aterramento
+    ancoras:
+      - série IEC 61000 (imunidade e emissão)
+      - laços de terra
+      - cabos blindados de sensores
+    liga_com:
+      - TX-24.6
+  - id: TX-23.7
+    titulo: Falhas eletrônicas típicas
+    situacao: aprovada
+    grau: D4
+    capitulos:
+      - Sensor aberto ou em curto e os códigos de erro dos controladores
+      - deriva
+      - umidade em conectores
+    ancoras:
+      - modos de falha de componentes eletrônicos (capacitores eletrolíticos secos, trilhas corroídas)
+      - como o controlador distingue sensor aberto de temperatura extrema
+    liga_com:
+      - TX-46.9
+  - id: TX-23.8
+    titulo: Placas de controle de ar-condicionado inverter
+    situacao: aprovada
+    grau: D4
+    capitulos:
+      - Arquitetura
+      - termistores de descarga e de serpentina
+      - códigos de erro por fabricante
+    no_app:
+      - LAC-06
+      - PQ-18
+    ancoras:
+      - manuais de serviço de fabricantes (citar e parafrasear, [BCCT-11](BCCT-11-PLANO-DE-EXPANSAO-ENCICLOPEDICA.md), §3.7)
+    liga_com:
+      - TX-24.7
+  - id: TX-23.9
+    titulo: Sistemas embarcados e confiabilidade de firmware
+    situacao: aprovada
+    grau: D4
+    capitulos:
+      - Atualização de firmware
+      - tolerância a falhas
+      - registro de eventos em controladores
+    liga_com:
+      - TX-26.5
+      - TX-44
+historico:
+  - versao: 1
+    data: 2026-12-17
+    por: Claude Code (gerado por tools/bcct/taxonomia.ts)
+    nota: "Gerado do docs/bcct/BCCT-09-TAXONOMIA-CIENTIFICA-ENCICLOPEDICA.md (versão 2.1). Situação “aprovada”: decisão P-01 do Júlio, 2026-12-09 (BCCT-00 §7), que aprovou as 58 disciplinas e as 542 subdisciplinas. O documento é a fonte do mapa; este arquivo é gerado, não editado à mão."

@@ -51,7 +51,7 @@ Pontuação de 1 a 3 em cada critério; a ordem final também considera as depen
 | PQ-02 | Misturas zeotrópicas: convenção de SA, SR, DTD e CTOA | 1 | ACH-04, LAC-05 | TER-005, CIC-004, CIC-006 |
 | PQ-03 | Indicadores da matriz: evaporação absoluta × DTD | 1 | ACH-01 | DIA-004, DIA-007 |
 | PQ-04 | Faixas por aplicação com fonte primária | 2 | ACH-09, LAC-30 | DIA-001, CIC-007 |
-| PQ-05 | Método de diagnóstico, calibração e motor único | 1 | ACH-02, ACH-17, LAC-02 | DIA-007, DIA-008, DIA-011, SIM-001 |
+| PQ-05 | Método de diagnóstico, calibração e motor único | 1 | ACH-02, ACH-17, ACH-27, LAC-02 | DIA-007, DIA-008, DIA-011, SIM-001 |
 | PQ-06 | Modelos de compressor (AHRI 540 / EN 12900) e o catálogo | 2 | ACH-05, LAC-04 | CMP-001, CMP-002, SEL-008 |
 | PQ-07 | THR, derating ambiente, condensador e margem do compressor | 2 | ACH-06, ACH-07, ACH-18 | SEL-003, SEL-004, SEL-005, SEL-009 |
 | PQ-08 | Corrente esperada do compressor | 2 | ACH-11 | DIA-006, CIC-012 |
@@ -513,3 +513,4 @@ Fontes a obter, por prioridade. Quando houver mais de uma edição, **registre q
 |---|---|---|
 | 1 | 2026-12-09 | Versão da auditoria inicial: 30 perguntas em 4 ondas, texto para o ChatGPT, bibliografia-alvo |
 | 1.1 | 2026-12-09 | Revisão pela diretriz científica estratégica ([BCCT-00](BCCT-00-DIRETRIZ-CIENTIFICA-ESTRATEGICA.md)). Título marcado como Programa A; “Projeto 3 PhDs” retirado do cabeçalho; nova seção 6.1 com regras complementares (o texto da seção 6 ficou intacto); §7 deixou de recomendar a edição mais recente por padrão. Nenhuma pergunta foi alterada |
+| 1.2 | 2026-12-23 | PQ-05 passou a citar o ACH-27 (pontuação heurística exibida como porcentagem), que depende da mesma calibração. A lista anterior era “ACH-02, ACH-17, LAC-02” |

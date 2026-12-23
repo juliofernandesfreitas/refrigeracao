@@ -1,0 +1,43 @@
+# Entrada real do piloto da etapa K. Não é regra do app: o motor de diagnóstico atual não foi tocado.
+id: RIN-0001
+tipo: regra
+titulo: Subresfriamento e pressão de condensação acima do esperado sugerem gases não condensáveis
+versao: 1
+situacao: Analisada
+no_principal: TX-46.3
+nos_secundarios: [TX-46.12, TX-46.13, TX-30.13]
+natureza: correlacao-empirica
+revisao: R0
+estado:
+  conteudo: E3
+  validacao: VC0
+  autorizacao: A0
+motor: diagnostico
+hipotese: gases-nao-condensaveis
+evidencias:
+  - sobre: subresfriamento
+    condicao: acima
+    nota: "Acima do valor esperado para o mesmo equipamento sem falha nas mesmas condições de operação. No NISTIR, “esperado” é o modelo polinomial de referência sem falha (§4.3, p. 22); no campo, essa referência não existe pronta e é a primeira limitação da regra. Indicador mais forte e consistente para esta falha (p. 44)."
+  - sobre: pressao-de-condensacao
+    condicao: acima
+    nota: "Medida como temperatura de saturação na entrada do condensador; acima do esperado sem falha. Sensibilidade menor que a do subresfriamento (p. 44)."
+forca: fraca
+condicoes:
+  fluido: R410A
+  expansao: valvula-termostatica
+  equipamento: bomba de calor split residencial, sem reservatório de líquido grande
+  regime: permanente, modo resfriamento
+fontes:
+  - ref: NIST-IR-7350-2006
+    local: "§4.3, p. 22; §5.1.6, p. 44; p. 47; p. 51"
+relacoes:
+  - tipo: deriva_de
+    alvo: CAU-0001
+  - tipo: deriva_de
+    alvo: CAU-0002
+notas: "Leitura inversa (do efeito para a causa) de CAU-0001 e CAU-0002. Força fraca, que é ordinal e não probabilidade: as duas evidências são compartilhadas por hipóteses concorrentes no próprio registro (sobrecarga de fluido também sobe o subresfriamento, CAU-0003; baixa vazão de ar no condensador também sobe a pressão, CAU-0004, mas baixa o subresfriamento, CAU-0005). Com as evidências daqui, a regra separa os não condensáveis da baixa vazão de ar, mas não da sobrecarga. Limitações da inferência: (1) exige referência sem falha nas mesmas condições; (2) vale para o domínio das condições (um equipamento de laboratório); (3) um reservatório de líquido grande pode mascarar a falha (p. 51); (4) as duas evidências vêm do mesmo transdutor de pressão e não são independentes entre si quanto a erro de medição. Teste discriminante proposto (hipótese, não testado, não autorizado): com o sistema parado e equalizado à temperatura ambiente, a pressão lida no lado de alta acima da pressão de saturação do fluido a essa temperatura indica gás não condensável, o que a sobrecarga não produz. Dedução do mecanismo do CPT-0001; precisa de fonte e de caso antes de qualquer uso. Nenhum peso numérico foi atribuído e nenhum motor de inferência foi implementado."
+historico:
+  - versao: 1
+    data: "2026-12-10"
+    por: Claude Code
+    nota: "Criada no piloto da etapa K."

@@ -8,6 +8,7 @@
   "required": ["no_principal", "origem_dos_dados", "licenca_dos_dados"],
   "properties": {
     "id": { "$ref": "comum.schema.json#/$defs/idPRP" },
+    "dominio": { "description": "Complementação da K+ (K-AUD-09): domínio de validade declarado, estruturado (a forma textual continua em validade/faixa). Declarado não é validado: a cobertura demonstrada sai dos casos CV.", "$ref": "comum.schema.json#/$defs/dominio" },
     "tipo": { "const": "propriedade" },
     "fluido": { "$ref": "comum.schema.json#/$defs/texto" },
     "grandezas": { "type": "array", "uniqueItems": true, "items": { "$ref": "comum.schema.json#/$defs/idGRZ" } },

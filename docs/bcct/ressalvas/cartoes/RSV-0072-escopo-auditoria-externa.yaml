@@ -1,0 +1,42 @@
+# Quadro de Ressalvas Científicas e Técnicas (BCCT-15). Cartão permanente: edite à mão, mantenha o histórico e
+# regenere o quadro com npm run bcct:gerar. Esquema: docs/bcct/ressalvas/ressalva.schema.json
+id: RSV-0072
+titulo: Escopo da auditoria externa por IA nos pacotes L e ACH-27
+ids_relacionados: []
+origem:
+  fonte: Documento de ressalvas (§8)
+  data: '2026-12-23'
+  etapa: ACH-27
+  procedencia: conversa recuperada
+categoria: revisão/governança
+prioridade: média
+prioridade_origem: decisão do Júlio
+estado: Aberta
+programa: Fase 1 (registro e ferramentas)
+descricao: A auditoria externa (ChatGPT) conferiu integridade, documentos, patches, telas e testes isolados; não reexecutou a suíte completa nem fez validação experimental. O relatório do Claude é evidência
+  declarada de execução, não certificação.
+impacto: Correções contam como “corrigidas — aguardando reverificação”, nunca como reverificadas.
+condicoes: Pacotes L e ACH-27.
+evidencias:
+- tipo: conversa
+  local: BCCT-Quadro-de-Ressalvas.md, rev. 01 (23/12/2026) §8
+criterio_de_encerramento: Reprodução independente da suíte e dos cenários registrada, quando apropriado.
+proxima_acao: Definir quem reproduz (decisão do Júlio).
+etapa_prevista: a definir pelo Júlio
+responsavel: Júlio (decisão); execução a definir
+dependencias: []
+verificacao:
+  computacional: nenhuma específica
+  validacao_empirica: nenhuma
+  revisao_humana: nenhuma (R0)
+  autorizacao_uso: não se aplica
+  reverificacao: nenhuma registrada
+limitacoes_residuais: []
+historico:
+- data: '2026-12-23'
+  evento: Cartão criado na abertura do Quadro de Ressalvas, a partir do BCCT-Quadro-de-Ressalvas.md, rev. 01 (23/12/2026), conferido no repositório.
+  estado: Aberta
+- data: '2026-12-23'
+  evento: Prioridade proposta na criação do quadro aprovada pelo Júlio, junto com o quadro. O estado não mudou.
+  estado: Aberta
+atualizado: '2026-12-23'

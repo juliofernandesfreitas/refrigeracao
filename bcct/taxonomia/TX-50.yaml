@@ -1,0 +1,135 @@
+# Gerado por tools/bcct/taxonomia.ts a partir do BCCT-09. Não editar à mão: mude o documento e regenere (npm run bcct:gerar).
+id: TX-50
+titulo: Simulação computacional de sistemas
+versao: 1
+situacao: aprovada
+area: VIII
+nucleo: false
+prioridade: true
+grau: D4
+nos:
+  - id: TX-50.1
+    titulo: Simulação de componentes e ciclos
+    situacao: aprovada
+    grau: D4
+    liga_com:
+      - TX-30.12
+      - TX-04.2
+    ancoras:
+      - modelos de ciclo em regime permanente (balanço de componentes acoplados resolvido por Newton) e dinâmicos (fronteira móvel ou volumes finitos)
+      - bibliotecas de ciclos (a confirmar ferramentas abertas)
+  - id: TX-50.2
+    titulo: Simulação energética de edificações
+    situacao: aprovada
+    grau: D4
+    capitulos:
+      - EnergyPlus
+      - TRNSYS
+      - DOE-2 (histórico)
+      - validação (ASHRAE 140)
+    ancoras:
+      - EnergyPlus (Crawley et al., 2001)
+      - ANSI/ASHRAE 140 (teste de programas de simulação)
+      - ASHRAE Guideline 14 (calibração por CV(RMSE) e NMBE)
+    liga_com:
+      - TX-51
+  - id: TX-50.3
+    titulo: Modelagem orientada a equações
+    situacao: aprovada
+    grau: D4
+    capitulos:
+      - Modelica
+      - bibliotecas térmicas
+    escopo: ferramentas e bibliotecas; o formalismo está em TX-04.5
+    ancoras:
+      - Modelica Buildings Library (Wetter et al., a confirmar)
+      - bibliotecas de fluidos e de refrigeração
+    liga_com:
+      - TX-04.5
+  - id: TX-50.4
+    titulo: Co-simulação e FMI
+    situacao: aprovada
+    grau: D4
+    ancoras:
+      - padrão Functional Mock-up Interface (Blochwitz et al., 2011; Modelica Association)
+  - id: TX-50.5
+    titulo: Gêmeos digitais
+    situacao: aprovada
+    grau: D4
+    capitulos:
+      - Calibração com dados de campo
+      - atualização de parâmetros
+    ancoras:
+      - definições de gêmeo digital (Grieves; Kritzinger et al., 2018, a confirmar)
+      - estimação de estado (filtro de Kalman)
+      - identificabilidade dos parâmetros
+    escopo: o modelo calibrado; a infraestrutura de dados está em TX-26.4
+    liga_com:
+      - TX-26.4
+      - TX-04.3
+  - id: TX-50.6
+    titulo: Simulação de cenários de falha
+    situacao: aprovada
+    grau: D4
+    liga_com:
+      - TX-46.10
+    ancoras:
+      - falhas implantadas em modelo como gerador de sintomas
+      - o banco sintético do [BCCT-08](BCCT-08-MATRIZ-DE-VALIDACAO.md), §5.2, só verifica consistência, não valida a física
+  - id: TX-50.7
+    titulo: Simulação em tempo real e interativa
+    situacao: aprovada
+    grau: D4
+    capitulos:
+      - Passo de integração fixo
+      - estabilidade numérica
+      - orçamento de quadro de 8,33 ms a 120 Hz
+      - "*Worker* separado"
+    liga_com:
+      - TX-03.5
+      - TX-03.11
+    notas: "Liga com: TX-03.5, TX-03.11, BCCT-12 §13. No app: SIM-001 a SIM-004."
+    ancoras:
+      - estabilidade de integradores explícitos com passo fixo
+      - integração semi-implícita para sistemas rígidos
+      - desacoplar o passo físico do quadro de tela (acumulador de tempo)
+    no_app:
+      - SIM-001
+      - SIM-002
+      - SIM-003
+      - SIM-004
+  - id: TX-50.8
+    titulo: Validação de simuladores
+    situacao: aprovada
+    grau: D4
+    capitulos:
+      - Comparação com dados medidos
+      - ASME V&V 20 como referência
+    liga_com:
+      - TX-04.7
+  - id: TX-50.9
+    titulo: Simulação estocástica e de Monte Carlo de sistemas
+    situacao: aprovada
+    grau: D4
+    capitulos:
+      - Propagação de incerteza por amostragem
+      - cenários de operação
+      - simulação de eventos discretos (cadeia do frio, filas de manutenção)
+    liga_com:
+      - TX-03.9
+      - TX-02.5
+  - id: TX-50.10
+    titulo: Simulação para ensino e treinamento
+    situacao: aprovada
+    grau: D4
+    capitulos:
+      - Simuladores de bancada virtual
+      - fidelidade necessária para aprender
+      - avaliação do aprendizado
+    liga_com:
+      - TX-55
+historico:
+  - versao: 1
+    data: 2026-12-17
+    por: Claude Code (gerado por tools/bcct/taxonomia.ts)
+    nota: "Gerado do docs/bcct/BCCT-09-TAXONOMIA-CIENTIFICA-ENCICLOPEDICA.md (versão 2.1). Situação “aprovada”: decisão P-01 do Júlio, 2026-12-09 (BCCT-00 §7), que aprovou as 58 disciplinas e as 542 subdisciplinas. O documento é a fonte do mapa; este arquivo é gerado, não editado à mão."

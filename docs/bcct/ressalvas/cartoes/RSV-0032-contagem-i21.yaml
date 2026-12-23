@@ -1,0 +1,49 @@
+# Quadro de Ressalvas Científicas e Técnicas (BCCT-15). Cartão permanente: edite à mão, mantenha o histórico e
+# regenere o quadro com npm run bcct:gerar. Esquema: docs/bcct/ressalvas/ressalva.schema.json
+id: RSV-0032
+titulo: OBS-L01 · Contagem histórica do I-21 agrupa e duplica entradas
+ids_relacionados:
+- OBS-L01
+- I-21
+origem:
+  fonte: Auditoria externa da etapa L (ChatGPT), recuperada no documento de ressalvas
+  data: '2026-12-23'
+  etapa: L
+  procedencia: repositório e conversa
+categoria: observatório
+prioridade: alta
+prioridade_origem: documento de ressalvas
+estado: Aberta
+programa: Fase 1 (registro e ferramentas)
+descricao: 'A diferença J → K mostra “27 criadas”: 25 IDs, “+15 fonte” contado como um item e “+1 opo” além do OPO-0001 já listado (40 registros reais). De K+ final → L mostra “1 criada” para 58 nós de
+  taxonomia.'
+impacto: Indicador de evolução não confiável; cartões, gráficos e painel herdam a contagem.
+condicoes: Instantâneos com tipos agrupados (fontes, taxonomia, oportunidades).
+evidencias:
+- tipo: documento
+  local: docs/bcct/observatorio/diferencas.md
+  nota: 'linhas “Entradas criadas (27)” e “Entradas criadas (1): +58 tx.”, conferidas em 2026-12-23'
+- tipo: documento
+  local: docs/bcct/observatorio/resumo.md
+  nota: linha do I-21
+- tipo: codigo
+  local: tools/bcct/observatorio.ts
+  nota: cálculo das diferenças
+criterio_de_encerramento: Contagem por IDs reais ou por quantidades por classe, sem duplicação; entradas científicas, fontes, taxonomia e oportunidades separadas; instantâneos preservados; cartões, gráficos
+  e painel corrigidos; testes de J→K e final→L.
+proxima_acao: Correção depende de autorização.
+etapa_prevista: a definir pelo Júlio
+responsavel: Júlio (decisão); execução a definir
+dependencias: []
+verificacao:
+  computacional: inconsistência reproduzida pela leitura dos relatórios gerados
+  validacao_empirica: nenhuma
+  revisao_humana: nenhuma (R0)
+  autorizacao_uso: não se aplica
+  reverificacao: nenhuma registrada
+limitacoes_residuais: []
+historico:
+- data: '2026-12-23'
+  evento: Cartão criado na abertura do Quadro de Ressalvas, a partir do BCCT-Quadro-de-Ressalvas.md, rev. 01 (23/12/2026), conferido no repositório.
+  estado: Aberta
+atualizado: '2026-12-23'

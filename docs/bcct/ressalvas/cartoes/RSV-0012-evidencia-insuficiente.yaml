@@ -1,0 +1,65 @@
+# Quadro de Ressalvas Científicas e Técnicas (BCCT-15). Cartão permanente: edite à mão, mantenha o histórico e
+# regenere o quadro com npm run bcct:gerar. Esquema: docs/bcct/ressalvas/ressalva.schema.json
+id: RSV-0012
+titulo: K-AUD-05 · Evidência de verificação insuficiente
+ids_relacionados:
+- K-AUD-05
+origem:
+  fonte: Auditoria externa da etapa K; consolidação K+
+  data: '2026-12-10'
+  etapa: K
+  procedencia: repositório e conversa
+categoria: software/compilador
+prioridade: alta
+prioridade_origem: decisão do Júlio
+estado: Corrigida — aguardando reverificação
+programa: Fase 1 (registro e ferramentas)
+descricao: A evidência de verificação não era estruturada; título de teste com ID não prova execução.
+impacto: Verificação declarada sem execução comprovada.
+condicoes: Registro e compilador anteriores à K+ (commit 5ab7803).
+evidencias:
+- tipo: documento
+  local: docs/bcct/BCCT-14-RELATORIO-DA-FASE-1.md §4.3
+  nota: 'resultado por achado: K-AUD-05'
+- tipo: teste
+  local: tests/bcct/adversariais.test.ts
+  nota: describe 'K-AUD-05'
+- tipo: commit
+  local: be76973
+  nota: etapa K+
+correcao:
+  commits:
+  - be76973
+  pr: 95
+  testes:
+  - tests/bcct/adversariais.test.ts
+  resultado: Testes que reproduziam o defeito falhavam antes da correção e passam depois (BCCT-14 §4.3); continuam passando na suíte de 2026-12-23.
+criterio_de_encerramento: Reverificação registrada dos cenários originais por revisor humano ou procedimento independente aprovado pelo Júlio; o teste de regressão continua na suíte.
+proxima_acao: Aguardar reverificação; manter o teste de regressão.
+etapa_prevista: reverificação a definir
+responsavel: Júlio (decisão); execução a definir
+dependencias: []
+verificacao:
+  computacional: tests/bcct/adversariais.test.ts (describe K-AUD-05) passa na suíte de 2026-12-23
+  validacao_empirica: nenhuma
+  revisao_humana: nenhuma (R0)
+  autorizacao_uso: não se aplica
+  reverificacao: nenhuma registrada
+limitacoes_residuais:
+- texto: Identidade da função executada
+  cartao: RSV-0018
+- texto: Posição da função pelo V8
+  cartao: RSV-0022
+- texto: Fecho de importações
+  cartao: RSV-0023
+historico:
+- data: '2026-12-10'
+  evento: Corrigido na etapa K+ (commit be76973), com teste adversarial que falhava antes.
+  estado: Corrigida — aguardando reverificação
+- data: '2026-12-23'
+  evento: Cartão criado na abertura do Quadro de Ressalvas, a partir do BCCT-Quadro-de-Ressalvas.md, rev. 01 (23/12/2026), conferido no repositório.
+  estado: Corrigida — aguardando reverificação
+- data: '2026-12-23'
+  evento: Prioridade proposta na criação do quadro aprovada pelo Júlio, junto com o quadro. O estado não mudou.
+  estado: Corrigida — aguardando reverificação
+atualizado: '2026-12-23'

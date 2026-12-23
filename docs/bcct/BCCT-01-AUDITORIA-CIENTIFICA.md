@@ -194,6 +194,7 @@ Nenhum achado S1 foi encontrado **no que o app calcula**. O tema de segurança a
 | ACH-24 | S4 | FLU | GWP pelo AR4 sem que a versão apareça na tela | `src/data/fluidos-info.json`, `tools/gerar_info_fluidos.py` |
 | ACH-25 | S4 | VAC | Meta de 500 mícrons e leitura do decaimento sem critério numérico nem fonte na `main` | `src/core/avisosGravacao.ts:43`, `:165-168` |
 | ACH-26 | S4 | Fontes | A fonte [T] (PDF de 30 páginas) não tem autoria, edição nem data registradas, e muitas regras dependem dela | `docs/teoria/fontes.md` |
+| ACH-27 | S3 | DIA/IA | A pontuação heurística do diagnóstico aparece como porcentagem, na tela e no contexto enviado à IA, como se fosse probabilidade *(registrado na etapa L e corrigido na apresentação em 2026-12-23)* | `ResultadoDiagnostico.tsx:137`, `Contestar.tsx:72`, `debate.ts:79` |
 
 ### 4.3 Detalhe dos achados
 
@@ -456,6 +457,34 @@ Nenhum achado S1 foi encontrado **no que o app calcula**. O tema de segurança a
 - Os números conferidos ([T] contra o CoolProp e contra os catálogos na F-001) mostram uma fonte **boa em termodinâmica**, mas com erros em dados de fabricante: a condição nominal Danfoss aparece como +4/+38 °C em vez de +5/+32 °C, e as capacidades de orifício estavam erradas.
 - **Recomendação:** tratar [T] como fonte secundária. Cada regra que depende só dela fica com fundamentação F2 (ver o [BCCT-06](BCCT-06-PADRAO-DE-DOCUMENTACAO.md)) até achar a fonte primária.
 
+#### ACH-27 · Pontuação heurística exibida como porcentagem (S3)
+
+*Acrescentado em 2026-12-23, depois da auditoria inicial.* Origem: o alerta AL-03 do Observatório, na etapa L ([BCCT-14](BCCT-14-RELATORIO-DA-FASE-1.md), §6.5). O Júlio decidiu registrá-lo como achado. O código já era assim no commit auditado (`93b4f69`), e a auditoria inicial não o apontou.
+
+- **Onde:**
+  - `src/ui/ResultadoDiagnostico.tsx:137`: cada falha sugerida mostra a pontuação multiplicada por 100, com “%”;
+  - `src/ui/Contestar.tsx:72`: a posição da falha na lista vem com a pontuação em “%”, e o texto “nota abaixo de 40%” escreve o limiar de 0,4 como porcentagem;
+  - `src/core/debate.ts:79`: o contexto enviado à IA (IA-003) lista as falhas com a pontuação em “%”.
+- **Análise:**
+  - A pontuação (DIA-008) é Σ(±w)/Σw, com pesos sem calibração (ACH-17), e a contestação (DIA-011) a ajusta em ±0,3. Cada falha é pontuada em separado, e não há taxa de acerto medida. A pontuação é heurística, não probabilidade.
+  - Com o sinal de porcentagem, o técnico e a IA tendem a ler “70%” como “70% de chance”. O [BCCT-08](BCCT-08-MATRIZ-DE-VALIDACAO.md), §5 (revisão 2), diz que, enquanto a calibração não for medida, a pontuação não pode ser apresentada como probabilidade. O [BCCT-10](BCCT-10-MATRIZ-DE-COBERTURA-CIENTIFICA.md), §7.4, trata isso como erro (AL-03).
+  - **Por que S3:** o cálculo e a ordem das falhas não mudam. O que muda é a leitura do resultado, em todo diagnóstico. Por isso o achado fica acima de S4, que é rótulo.
+- **Recomendação (não implementada):**
+  - Até existir a calibração da PQ-05, mostrar a pontuação sem o sinal de porcentagem e com o nome de pontuação heurística. Isso vale para a tela, para o texto do limiar e para o contexto enviado à IA.
+  - Acrescentar um teste que impeça o “%” de voltar.
+  - A correção mexe na interface e no contexto da IA: pela regra de ouro, só com aprovação do Júlio.
+  - Pesquisa: **PQ-05**.
+- **Situação (2026-12-23): apresentação corrigida, com aprovação do Júlio.** Detalhes no [BCCT-14](BCCT-14-RELATORIO-DA-FASE-1.md), §6.10.
+  - O domínio foi conferido antes de escolher a forma: 64 valores distintos de −1 a +1, com os dois extremos atingidos.
+  - O que mudou:
+    - a tela, a folha Contestar e o contexto da IA mostram “índice 0,72” (duas casas, sinal de menos nos negativos);
+    - a barra passou a ser divergente sobre [−1, +1], com o zero no meio;
+    - a tela e a folha Contestar explicam o que o número é e o que não é;
+    - as instruções da IA proíbem tratar o índice como probabilidade, porcentagem, chance, taxa de acerto ou confiança.
+  - O motor não mudou: cálculos, pesos, limiar de 0,4, ajuste de ±0,3 e ordem das hipóteses são os mesmos. A impressão digital das saídas do motor, sobre 221.078 hipóteses e 1.566 contestações, é igual à do commit `64f27f2`.
+  - A lista de exceções do AL-03 passou a valer por linha exata, e não mais pelo arquivo inteiro. Hoje ela está vazia.
+  - A **calibração continua sem fazer**: ela é a PQ-05. O índice segue heurístico, sem validade estatística demonstrada. O ACH-17 continua aberto.
+
 ---
 
 ## 5. Pontos fortes verificados
@@ -538,3 +567,5 @@ A ordem de pesquisa correspondente está no [BCCT-07](BCCT-07-PLANO-DE-PESQUISA.
 |---|---|---|
 | 1 | 2026-12-09 | Versão da auditoria inicial |
 | 1.1 | 2026-12-09 | Revisão pela diretriz científica estratégica ([BCCT-00](BCCT-00-DIRETRIZ-CIENTIFICA-ESTRATEGICA.md)): nota de aprovação como diagnóstico inicial; “Projeto 3 PhDs” retirado do cabeçalho; documentos 00 e 09 a 12 na lista de irmãos. Nenhum achado foi alterado |
+| 1.2 | 2026-12-23 | ACH-27 acrescentado ao resumo (§4.2) e ao detalhe (§4.3), por decisão do Júlio sobre o alerta AL-03 do Observatório ([BCCT-14](BCCT-14-RELATORIO-DA-FASE-1.md), §6.5). Os achados ACH-01 a ACH-26 não mudaram |
+| 1.3 | 2026-12-23 | ACH-27: correção da apresentação aprovada e feita. Item “Situação” acrescentado ao detalhe. Saiu da recomendação a linha “Enquanto isso, o Observatório mostra as três linhas como erro de legado, e uma ocorrência nova faz o teste falhar.” O título no resumo agora diz que a apresentação foi corrigida. ACH-17 e PQ-05 continuam abertos |

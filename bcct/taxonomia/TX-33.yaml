@@ -1,0 +1,101 @@
+# Gerado por tools/bcct/taxonomia.ts a partir do BCCT-09. Não editar à mão: mude o documento e regenere (npm run bcct:gerar).
+id: TX-33
+titulo: Refrigeração comercial
+versao: 1
+situacao: aprovada
+area: VI
+nucleo: true
+prioridade: false
+grau: D3
+nos:
+  - id: TX-33.1
+    titulo: Expositores
+    situacao: aprovada
+    grau: D3
+    capitulos:
+      - Plug-in e remotos
+      - abertos e fechados
+      - cortinas de ar
+      - condições de ensaio (ISO 23953)
+  - id: TX-33.2
+    titulo: Câmaras frigoríficas
+    situacao: aprovada
+    grau: D3
+    capitulos:
+      - Resfriados e congelados
+      - painéis
+      - portas
+      - antecâmaras
+      - pressão negativa e válvulas de alívio de pressão do painel
+  - id: TX-33.3
+    titulo: Centrais de supermercado
+    situacao: aprovada
+    grau: D3
+    capitulos:
+      - Racks
+      - distribuição
+      - recuperação de calor
+      - CO₂ transcrítico
+      - cascata
+  - id: TX-33.4
+    titulo: Unidades condensadoras
+    situacao: aprovada
+    grau: D3
+    capitulos:
+      - Seleção casada com evaporador
+  - id: TX-33.5
+    titulo: Máquinas de gelo e de sorvete; chopeiras; vending
+    situacao: aprovada
+    grau: D3
+  - id: TX-33.6
+    titulo: Controle e monitoramento comercial
+    situacao: aprovada
+    grau: D3
+    capitulos:
+      - Controladores digitais
+      - registradores
+      - alarmes
+    no_app:
+      - CTL-001
+      - CTL-002
+      - CTL-003
+    notas: "No app: CTL-001 a CTL-003."
+  - id: TX-33.7
+    titulo: Manutenção comercial
+    situacao: aprovada
+    grau: D3
+    capitulos:
+      - Rotinas
+      - limpeza
+      - inspeção de degelo
+  - id: TX-33.8
+    titulo: Adegas climatizadas
+    situacao: aprovada
+    grau: D3
+    capitulos:
+      - Necessidades do vinho
+      - umidade
+      - vibração
+      - luz
+    liga_com:
+      - TX-40.1
+    no_app:
+      - ADG-001
+      - ADG-002
+      - ADG-003
+      - ADG-004
+      - ADG-005
+      - ADG-006
+      - ADG-007
+      - ADG-008
+      - ADG-009
+      - ADG-010
+      - ADG-011
+      - ACH-08
+      - PQ-12
+    notas: "No app: ADG-001 a ADG-011, ACH-08, PQ-12 (implementação do ecossistema pausada, ver CLAUDE.md)."
+historico:
+  - versao: 1
+    data: 2026-12-17
+    por: Claude Code (gerado por tools/bcct/taxonomia.ts)
+    nota: "Gerado do docs/bcct/BCCT-09-TAXONOMIA-CIENTIFICA-ENCICLOPEDICA.md (versão 2.1). Situação “aprovada”: decisão P-01 do Júlio, 2026-12-09 (BCCT-00 §7), que aprovou as 58 disciplinas e as 542 subdisciplinas. O documento é a fonte do mapa; este arquivo é gerado, não editado à mão."

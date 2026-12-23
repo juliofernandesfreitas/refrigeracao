@@ -1,0 +1,22 @@
+id: GUILDNER-JOHNSON-JONES-1976
+tipo: artigo
+titulo: Vapor Pressure of Water at its Triple Point
+autor_ou_editor: "L. A. Guildner, D. P. Johnson e F. E. Jones"
+ano: 1976
+edicao: "J. Res. Natl. Bur. Stand. 80A, 505–521 (1976)"
+acesso: citacao
+acesso_nota: "O artigo não foi aberto. Título, periódico e páginas vêm da referência [17] de IAPWS-G5-01-2026 (e da ref. 12 de SAUL-WAGNER-1987); o valor (611,657 ± 0,010) Pa vem do §4.2 do G5, p. 5. Tentativa de baixar o PDF do NIST em 2026-12-10 deu 404 no endereço testado. Alvo de pesquisa: abrir o original e conferir valor, incerteza e método."
+nivel_F: F4
+licenca: "Publicação do NBS (governo dos EUA); situação de direitos a confirmar no original."
+avaliacao:
+  metodologia: "Medição da pressão de vapor no ponto triplo (segundo o G5); o método detalhado está a confirmar no original."
+  qualidade_da_evidencia: "Medição metrológica recomendada pela IAPWS (G5 §4.2)."
+  independencia: "Experimento: medição independente das correlações e do código."
+situacao: vigente
+observacoes: "Acesso por citação reduz um nível F até a conferência direta (BCCT-06 §3.2): F5 nominal, F4 efetivo."
+versao: 1
+historico:
+  - versao: 1
+    data: "2026-12-10"
+    por: Claude Code
+    nota: "Registrada no piloto da etapa K, por citação."

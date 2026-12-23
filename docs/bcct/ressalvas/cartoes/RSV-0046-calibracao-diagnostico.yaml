@@ -1,0 +1,53 @@
+# Quadro de Ressalvas Científicas e Técnicas (BCCT-15). Cartão permanente: edite à mão, mantenha o histórico e
+# regenere o quadro com npm run bcct:gerar. Esquema: docs/bcct/ressalvas/ressalva.schema.json
+id: RSV-0046
+titulo: ACH-17 / PQ-05 · Índices do diagnóstico sem calibração nem dado de acerto
+ids_relacionados:
+- ACH-17
+- PQ-05
+- LAC-02
+- DIA-008
+origem:
+  fonte: Auditoria científica inicial (BCCT-01) e documento de ressalvas
+  data: '2026-12-09'
+  etapa: anterior à Fase 1
+  procedencia: repositório
+categoria: diagnóstico
+prioridade: alta
+prioridade_origem: documento de ressalvas
+estado: Aberta
+programa: App
+descricao: Pesos, limiar de 0,4 e ajuste de ±0,3 não foram calibrados em campo; não há dado de acerto. A impressão digital do motor demonstra preservação do comportamento, não acurácia.
+impacto: Nenhuma afirmação de desempenho do diagnóstico pode ser feita; o índice não pode ser apresentado como probabilidade.
+condicoes: Todo uso do diagnóstico.
+evidencias:
+- tipo: documento
+  local: docs/bcct/BCCT-01-AUDITORIA-CIENTIFICA.md
+  nota: ACH-17
+- tipo: documento
+  local: docs/bcct/BCCT-07-PLANO-DE-PESQUISA.md
+  nota: PQ-05
+- tipo: documento
+  local: docs/bcct/BCCT-03-MAPA-DE-LACUNAS.md
+  nota: LAC-02
+- tipo: teste
+  local: tests/indice-heuristico.test.ts
+  nota: impressão digital do motor
+criterio_de_encerramento: Calibração demonstrada (dados rotulados, métricas por falha, falsos alarmes, incerteza, avaliação fora da amostra, revisão humana).
+proxima_acao: Pesquisa PQ-05; depende de autorização.
+etapa_prevista: Programa A (PQ-05)
+responsavel: Júlio (decisão); execução a definir
+dependencias:
+- RSV-0066
+verificacao:
+  computacional: nenhuma específica
+  validacao_empirica: nenhuma
+  revisao_humana: nenhuma (R0)
+  autorizacao_uso: não se aplica
+  reverificacao: nenhuma registrada
+limitacoes_residuais: []
+historico:
+- data: '2026-12-23'
+  evento: Cartão criado na abertura do Quadro de Ressalvas, a partir do BCCT-Quadro-de-Ressalvas.md, rev. 01 (23/12/2026), conferido no repositório.
+  estado: Aberta
+atualizado: '2026-12-23'

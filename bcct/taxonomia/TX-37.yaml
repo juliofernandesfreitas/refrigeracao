@@ -1,0 +1,81 @@
+# Gerado por tools/bcct/taxonomia.ts a partir do BCCT-09. Não editar à mão: mude o documento e regenere (npm run bcct:gerar).
+id: TX-37
+titulo: Tecnologias emergentes e alternativas de refrigeração
+versao: 1
+situacao: aprovada
+area: VI
+nucleo: false
+prioridade: false
+grau: D3
+nos:
+  - id: TX-37.1
+    titulo: Absorção
+    situacao: aprovada
+    grau: D3
+    capitulos:
+      - Pares brometo de lítio-água e água-amônia
+      - simples, duplo e triplo efeito
+      - cristalização
+    liga_com:
+      - TX-10.3
+  - id: TX-37.2
+    titulo: Adsorção
+    situacao: aprovada
+    grau: D3
+    capitulos:
+      - Sílica gel e zeólitas com água
+      - carvão ativado com metanol ou amônia
+  - id: TX-37.3
+    titulo: Ejetores
+    situacao: aprovada
+    grau: D3
+    capitulos:
+      - Ciclos ejetores
+      - ejetores em CO₂ transcrítico
+  - id: TX-37.4
+    titulo: Ciclos a gás
+    situacao: aprovada
+    grau: D3
+    capitulos:
+      - Brayton reverso
+      - ciclo de ar de aeronaves
+  - id: TX-37.5
+    titulo: Estado sólido
+    situacao: aprovada
+    grau: D3
+    capitulos:
+      - Termoelétrico (Peltier; figura de mérito ZT)
+      - magnetocalórico
+      - elastocalórico
+      - barocalórico
+      - eletrocalórico
+  - id: TX-37.6
+    titulo: Evaporativo direto e indireto
+    situacao: aprovada
+    grau: D3
+    capitulos:
+      - Resfriamento evaporativo
+      - ciclo Maisotsenko
+  - id: TX-37.7
+    titulo: Resfriamento radiativo diurno
+    situacao: aprovada
+    grau: D3
+  - id: TX-37.8
+    titulo: Tubo de vórtice
+    situacao: aprovada
+    grau: D3
+  - id: TX-37.9
+    titulo: Refrigeração termoacústica
+    situacao: aprovada
+    grau: D3
+    liga_com:
+      - TX-18.6
+  - id: TX-37.10
+    titulo: Dessecantes sólidos e líquidos
+    situacao: aprovada
+    grau: D3
+historico:
+  - versao: 1
+    data: 2026-12-17
+    por: Claude Code (gerado por tools/bcct/taxonomia.ts)
+    nota: "Gerado do docs/bcct/BCCT-09-TAXONOMIA-CIENTIFICA-ENCICLOPEDICA.md (versão 2.1). Situação “aprovada”: decisão P-01 do Júlio, 2026-12-09 (BCCT-00 §7), que aprovou as 58 disciplinas e as 542 subdisciplinas. O documento é a fonte do mapa; este arquivo é gerado, não editado à mão."

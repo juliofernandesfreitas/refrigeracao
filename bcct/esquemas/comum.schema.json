@@ -97,8 +97,93 @@
       "enum": ["forte", "moderada", "fraca", "contestada"]
     },
     "independencia": {
-      "description": "Graus de independência do BCCT-12 §7.9.",
-      "enum": ["implementacao", "dados", "modelo", "experimento", "campo", "revisor"]
+      "description": "Graus de independência do BCCT-12 §7.9. Complementação da K+ (harmonização): cada grau dá uma classe de comparação. matematica: verificação matemática (resultado exato: identidade, solução analítica, caso-limite); implementacao: verificação computacional (outro algoritmo ou código, mesma fonte); dados e modelo: verificação cruzada (outra base de referência, outra formulação); experimento e campo: validação científica empírica. revisor não é comparação de caso CV (a revisão fica em /revisoes). Só a validação empírica sobe a VC.",
+      "enum": ["matematica", "implementacao", "dados", "modelo", "experimento", "campo", "revisor"]
+    },
+    "literalDecimal": {
+      "description": "Número escrito como literal decimal (texto, para não passar por ponto flutuante na leitura) ou número.",
+      "anyOf": [{ "type": "string", "pattern": "^[+-]?(\\d+\\.?\\d*|\\.\\d+)([eE][+-]?\\d+)?$" }, { "type": "number" }]
+    },
+    "intervaloDominio": {
+      "description": "Intervalo de um eixo, na unidade do eixo. Limite ausente = sem limite naquele lado. Cada limite presente declara se é fechado (incluso) ou aberto.",
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "min": { "$ref": "#/$defs/literalDecimal" },
+        "max": { "$ref": "#/$defs/literalDecimal" },
+        "min_incluso": { "type": "boolean" },
+        "max_incluso": { "type": "boolean" }
+      },
+      "dependentRequired": { "min": ["min_incluso"], "max": ["max_incluso"], "min_incluso": ["min"], "max_incluso": ["max"] }
+    },
+    "eixoDominio": {
+      "description": "Uma variável do domínio: grandeza (GRZ, com identidade semântica), unidade aceita por ela e o conjunto, contínuo (união de intervalos) ou discreto (valores).",
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["nome", "grandeza", "unidade"],
+      "oneOf": [{ "required": ["intervalos"] }, { "required": ["valores"] }],
+      "properties": {
+        "nome": { "description": "Nome da entrada do executor ou da variável (T, p, x).", "type": "string", "pattern": "^[A-Za-z][A-Za-z0-9_]*$" },
+        "grandeza": { "$ref": "#/$defs/idGRZ" },
+        "unidade": { "$ref": "#/$defs/texto" },
+        "intervalos": { "type": "array", "minItems": 1, "items": { "$ref": "#/$defs/intervaloDominio" } },
+        "valores": { "type": "array", "minItems": 1, "uniqueItems": true, "items": { "$ref": "#/$defs/literalDecimal" } },
+        "incerteza": {
+          "description": "Incerteza da coordenada (experimental): registrada, não amplia nem reduz a cobertura.",
+          "type": "object",
+          "additionalProperties": false,
+          "required": ["valor", "unidade", "natureza"],
+          "properties": {
+            "valor": { "$ref": "#/$defs/literalDecimal" },
+            "unidade": { "$ref": "#/$defs/texto" },
+            "natureza": { "enum": ["padrao", "expandida", "a-confirmar"] },
+            "k": { "type": "number", "exclusiveMinimum": 0 }
+          }
+        },
+        "nota": { "$ref": "#/$defs/texto" }
+      }
+    },
+    "dominio": {
+      "description": "Complementação da K+ (K-AUD-09). Domínio estruturado: unidimensional (um eixo) ou multidimensional (vários eixos, produto cartesiano), contínuo ou discreto, com limites abertos ou fechados; categorias (fluido, composição, região de fase, estado físico, condição operacional); regiões excluídas; restrições matemáticas, condições de contorno e hipóteses em texto. Na entrada (campo dominio) é o domínio de validade declarado; no caso CV (dominio_investigado), o que o caso examinou. Declarar um domínio não demonstra cobertura: a cobertura sai dos pontos executados (tools/bcct/dominios.ts).",
+      "type": "object",
+      "additionalProperties": false,
+      "anyOf": [{ "required": ["variaveis"] }, { "required": ["categorias"] }],
+      "properties": {
+        "variaveis": {
+          "type": "array",
+          "minItems": 1,
+          "items": { "$ref": "#/$defs/eixoDominio" }
+        },
+        "categorias": {
+          "description": "Chaves usuais: fluido, composicao, regiao_de_fase, estado_fisico, condicao_operacional. Na entrada, os valores admitidos; no caso CV, o valor investigado (um por chave).",
+          "type": "object",
+          "propertyNames": { "pattern": "^[a-z][a-z0-9_]*$" },
+          "additionalProperties": { "type": "array", "minItems": 1, "uniqueItems": true, "items": { "$ref": "#/$defs/nomeCurto" } }
+        },
+        "excluidas": {
+          "description": "Regiões onde a entrada declaradamente não vale (produto dos intervalos dos eixos listados; eixo não listado = todo o eixo).",
+          "type": "array",
+          "items": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": ["variaveis", "motivo"],
+            "properties": {
+              "variaveis": {
+                "type": "object",
+                "minProperties": 1,
+                "propertyNames": { "pattern": "^[A-Za-z][A-Za-z0-9_]*$" },
+                "additionalProperties": { "type": "array", "minItems": 1, "items": { "$ref": "#/$defs/intervaloDominio" } }
+              },
+              "motivo": { "$ref": "#/$defs/texto" }
+            }
+          }
+        },
+        "restricoes": { "description": "Restrições matemáticas, em texto (não mecanizadas).", "type": "array", "items": { "$ref": "#/$defs/texto" } },
+        "condicoes_de_contorno": { "type": "array", "items": { "$ref": "#/$defs/texto" } },
+        "hipoteses": { "type": "array", "items": { "$ref": "#/$defs/texto" } },
+        "fontes": { "type": "array", "items": { "$ref": "#/$defs/refFonte" } },
+        "nota": { "$ref": "#/$defs/texto" }
+      }
     },
     "classe": { "description": "Classe de uso para a autorização (BCCT-12 §4.6).", "enum": ["S", "C", "I"] },
     "condicoes": {
@@ -169,6 +254,38 @@
           "nota": { "$ref": "#/$defs/texto" },
           "decisao": { "$ref": "#/$defs/texto" }
         }
+      }
+    },
+    "registroDeRevisao": {
+      "description": "Etapa K+ (K-AUD-07). Um registro por revisão, em ordem cronológica; a lista é o histórico das revisões e não se apaga. Identificação documental do revisor, não autenticação criptográfica. Uma IA pode registrar R1, nunca R2 ou R3 (BCCT-06 §3.7).",
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["nivel", "revisor", "data", "escopo", "versao_revisada", "evidencias", "decisao"],
+      "properties": {
+        "nivel": { "enum": ["R1", "R2", "R3"] },
+        "revisor": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": ["nome", "qualificacao"],
+          "properties": {
+            "nome": { "$ref": "#/$defs/texto" },
+            "qualificacao": { "description": "Formação ou experiência que dá competência no assunto revisado.", "$ref": "#/$defs/texto" },
+            "vinculo": { "$ref": "#/$defs/texto" }
+          }
+        },
+        "data": { "$ref": "#/$defs/data" },
+        "escopo": { "description": "O que foi revisado: formas, campos, casos, fontes abertas.", "$ref": "#/$defs/texto" },
+        "versao_revisada": { "description": "Versão da entrada que o revisor leu; uma revisão não cobre versão posterior.", "type": "integer", "minimum": 1 },
+        "evidencias": {
+          "description": "Fontes abertas na revisão (com o local) e casos CV conferidos.",
+          "type": "array",
+          "minItems": 1,
+          "items": { "anyOf": [{ "$ref": "#/$defs/refFonte" }, { "$ref": "#/$defs/idCV" }] }
+        },
+        "decisao": { "enum": ["aprovada", "aprovada-com-ressalvas", "rejeitada"] },
+        "limitacoes": { "$ref": "#/$defs/texto" },
+        "independente": { "description": "R3: o revisor não escreveu a entrada.", "type": "boolean" },
+        "nota": { "$ref": "#/$defs/texto" }
       }
     },
     "decisaoDoJulio": {
@@ -272,7 +389,8 @@
         "no_principal": true,
         "nos_secundarios": true,
         "fontes": true,
-        "apelido_de": true
+        "apelido_de": true,
+        "revisoes": true
       }
     },
     "cabecalhoConhecimento": {
@@ -289,7 +407,8 @@
         "no_principal": { "$ref": "#/$defs/idTX" },
         "nos_secundarios": { "type": "array", "uniqueItems": true, "items": { "$ref": "#/$defs/idTX" } },
         "fontes": { "type": "array", "items": { "$ref": "#/$defs/refFonte" } },
-        "apelido_de": { "description": "Entrada duplicada fundida (BCCT-12 §4.2, regra 8).", "$ref": "#/$defs/idEntrada" }
+        "apelido_de": { "description": "Entrada duplicada fundida (BCCT-12 §4.2, regra 8).", "$ref": "#/$defs/idEntrada" },
+        "revisoes": { "description": "Registros de revisão (K-AUD-07). R2 e R3 exigem registro da versão atual, conferido pelo compilador.", "type": "array", "items": { "$ref": "#/$defs/registroDeRevisao" } }
       },
       "allOf": [
         {

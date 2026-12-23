@@ -1,0 +1,76 @@
+# Gerado por tools/bcct/taxonomia.ts a partir do BCCT-09. Não editar à mão: mude o documento e regenere (npm run bcct:gerar).
+id: TX-38
+titulo: Bombas de calor e recuperação de calor
+versao: 1
+situacao: aprovada
+area: VI
+nucleo: false
+prioridade: false
+grau: D3
+nos:
+  - id: TX-38.1
+    titulo: Princípios
+    situacao: aprovada
+    grau: D3
+    capitulos:
+      - COP de aquecimento
+      - fonte e sumidouro
+      - temperatura de equilíbrio
+  - id: TX-38.2
+    titulo: Fontes
+    situacao: aprovada
+    grau: D3
+    capitulos:
+      - Ar
+      - água
+      - "solo (geotérmica: trocadores verticais e horizontais)"
+      - águas residuais
+  - id: TX-38.3
+    titulo: Aquecimento de água
+    situacao: aprovada
+    grau: D3
+    capitulos:
+      - Bombas de calor de CO₂ para água sanitária
+      - piscinas
+  - id: TX-38.4
+    titulo: Climas frios
+    situacao: aprovada
+    grau: D3
+    capitulos:
+      - Injeção de vapor
+      - degelo
+      - capacidade a baixa temperatura
+  - id: TX-38.5
+    titulo: Bombas de calor industriais de alta temperatura
+    situacao: aprovada
+    grau: D3
+    capitulos:
+      - Fluidos como R-1233zd(E) e R-1336mzz(Z)
+      - recompressão mecânica de vapor
+  - id: TX-38.6
+    titulo: Desempenho sazonal
+    situacao: aprovada
+    grau: D3
+    capitulos:
+      - SCOP
+      - normas de ensaio
+  - id: TX-38.7
+    titulo: Integração com fotovoltaica e armazenamento
+    situacao: aprovada
+    grau: D3
+  - id: TX-38.8
+    titulo: Recuperação de calor de sistemas frigoríficos
+    situacao: aprovada
+    grau: D3
+    capitulos:
+      - Dessuperaquecimento para água quente
+      - calor de condensação para aquecimento ambiente
+      - bombas de calor acopladas a centrais
+    liga_com:
+      - TX-29.5
+      - TX-33.3
+historico:
+  - versao: 1
+    data: 2026-12-17
+    por: Claude Code (gerado por tools/bcct/taxonomia.ts)
+    nota: "Gerado do docs/bcct/BCCT-09-TAXONOMIA-CIENTIFICA-ENCICLOPEDICA.md (versão 2.1). Situação “aprovada”: decisão P-01 do Júlio, 2026-12-09 (BCCT-00 §7), que aprovou as 58 disciplinas e as 542 subdisciplinas. O documento é a fonte do mapa; este arquivo é gerado, não editado à mão."

@@ -1,0 +1,96 @@
+# Gerado por tools/bcct/taxonomia.ts a partir do BCCT-09. Não editar à mão: mude o documento e regenere (npm run bcct:gerar).
+id: TX-57
+titulo: Gerenciamento térmico de sistemas
+versao: 1
+situacao: aprovada
+area: VI
+nucleo: false
+prioridade: false
+grau: D3
+notas: Nova disciplina na revisão 2. Reúne o gerenciamento térmico de eletrônica e a engenharia térmica aeroespacial (seção 2.1).
+nos:
+  - id: TX-57.1
+    titulo: Resfriamento de eletrônica
+    situacao: aprovada
+    grau: D3
+    capitulos:
+      - Resistência térmica
+      - dissipadores
+      - materiais de interface
+      - espalhadores
+      - ventilação forçada
+    liga_com:
+      - TX-24.5
+      - TX-14
+  - id: TX-57.2
+    titulo: Resfriamento bifásico compacto
+    situacao: aprovada
+    grau: D3
+    capitulos:
+      - Tubos de calor
+      - câmaras de vapor
+      - termossifões
+      - ebulição em microcanais
+    ancoras:
+      - Faghri, *Heat Pipe Science and Technology*
+      - limites de operação de tubos de calor (capilar, sônico, de arraste, de ebulição)
+    liga_com:
+      - TX-13
+      - TX-14.6
+  - id: TX-57.3
+    titulo: Centros de processamento de dados
+    situacao: aprovada
+    grau: D3
+    capitulos:
+      - Faixas de ambiente recomendadas (ASHRAE TC 9.9, a confirmar)
+      - contenção de corredores
+      - resfriamento líquido e por imersão
+      - resfriamento livre
+      - métricas como o PUE (a confirmar a definição de referência)
+    liga_com:
+      - TX-35
+      - TX-42
+  - id: TX-57.4
+    titulo: Baterias e veículos elétricos
+    situacao: aprovada
+    grau: D3
+    capitulos:
+      - Faixas de temperatura de baterias de íons de lítio
+      - fuga térmica
+      - bombas de calor veiculares
+      - placas frias
+    liga_com:
+      - TX-38
+      - TX-56
+  - id: TX-57.5
+    titulo: Sistemas térmicos aeroespaciais
+    situacao: aprovada
+    grau: D3
+    capitulos:
+      - Ciclos de ar de aeronaves
+      - controle térmico de satélites (radiadores, revestimentos, aquecedores, tubos de calor)
+      - criorrefrigeradores espaciais (Stirling, pulso-tubo)
+    ancoras:
+      - Gilmore, *Spacecraft Thermal Control Handbook* (a confirmar a edição)
+    liga_com:
+      - TX-37.4
+      - TX-36
+      - TX-14.9
+  - id: TX-57.6
+    titulo: Materiais de mudança de fase em gerenciamento térmico
+    situacao: aprovada
+    grau: D3
+    liga_com:
+      - TX-19.9
+  - id: TX-57.7
+    titulo: Termoelétricos em gerenciamento térmico
+    situacao: aprovada
+    grau: D3
+    liga_com:
+      - TX-06.3
+      - TX-37.5
+historico:
+  - versao: 1
+    data: 2026-12-17
+    por: Claude Code (gerado por tools/bcct/taxonomia.ts)
+    nota: "Gerado do docs/bcct/BCCT-09-TAXONOMIA-CIENTIFICA-ENCICLOPEDICA.md (versão 2.1). Situação “aprovada”: decisão P-01 do Júlio, 2026-12-09 (BCCT-00 §7), que aprovou as 58 disciplinas e as 542 subdisciplinas. O documento é a fonte do mapa; este arquivo é gerado, não editado à mão."

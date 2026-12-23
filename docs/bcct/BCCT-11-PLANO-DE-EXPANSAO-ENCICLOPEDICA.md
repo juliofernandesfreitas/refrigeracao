@@ -1,6 +1,6 @@
 # BCCT-11 · Plano de expansão enciclopédica (Programa B)
 
-**Base de Conhecimento Científico e Técnico (BCCT)** · versão 2.1 · 2026-12-09
+**Base de Conhecimento Científico e Técnico (BCCT)** · versão 2.2 · 2026-12-10
 
 | Campo | Valor |
 |---|---|
@@ -674,7 +674,7 @@ A diretriz quer que a expansão científica revele aplicações que ainda não f
 | **em desenvolvimento** | Só depois de aprovada e quando a etapa permitir código |
 | **entregue** | Funcionalidade no app, com as entradas em U1 ([BCCT-10](BCCT-10-MATRIZ-DE-COBERTURA-CIENTIFICA.md), §1) |
 
-Nenhuma oportunidade passa de **priorizada** para **em desenvolvimento** sem aprovação do Júlio e sem a regra de ouro. O registro das oportunidades está no [BCCT-10](BCCT-10-MATRIZ-DE-COBERTURA-CIENTIFICA.md), §5.3 (OPO-0001 a OPO-0018, todas registradas).
+Nenhuma oportunidade passa de **priorizada** para **em desenvolvimento** sem aprovação do Júlio e sem a regra de ouro. O registro das oportunidades está no [BCCT-10](BCCT-10-MATRIZ-DE-COBERTURA-CIENTIFICA.md), §5.3 (OPO-0001 a OPO-0018: a OPO-0001 foi analisada na etapa K, em `bcct/oportunidades/`; as demais continuam registradas).
 
 ### 15.4 O que este processo não faz
 
@@ -691,3 +691,4 @@ Nenhuma oportunidade passa de **priorizada** para **em desenvolvimento** sem apr
 | 1 | 2026-12-09 | Primeira versão: dois programas e um registro; método; fontes, natureza epistêmica, IA, direitos autorais; ciclos B1 a B5; 50 frentes; 64 investigações iniciais; semente de equações; papéis; texto para o ChatGPT; enciclopédia ao usuário; riscos |
 | 2 | 2026-12-09 | Segunda diretriz. **Critérios de prioridade** (4.1): a segurança deixou de ser o primeiro critério do Programa B e virou precedência do Programa A; entraram as prioridades da segunda diretriz. **Ciclos** (4.2) reordenados: B1 fundação científica, B2 termodinâmica avançada e ciências térmicas, B3 computação e conhecimento, B4 engenharias, B5 aplicações, disciplinas novas e fronteira; a meta “TX-45 sobe para D4” saiu do B1. **Tipos de pesquisa** (4.3). Frentes com ciclo novo e coluna v1; FB-51 a FB-58. Seção 7 renomeada (“Primeiro lote” → “Lote de investigações”), reorganizada por ciclo, com colunas Tipo e v1; PB-012 passou para o B5; PB-011 ficou no B1 (PQ-17); 40 investigações novas (PB-065 a PB-104). Semente de equações ampliada. Texto para o ChatGPT com regras 12 e 13. **Seção 15 nova**, descoberta permanente de aplicações, com os 11 campos; histórico passou a seção 16. O Programa A não mudou |
 | 2.1 | 2026-12-09 | Terceira mensagem do Júlio ([BCCT-00](BCCT-00-DIRETRIZ-CIENTIFICA-ESTRATEGICA.md), §7): ordem dos ciclos e das investigações aprovada (P-06); FB-51 a FB-58 aprovadas (P-01). Seção 6, texto anterior: “ficam com a mesma situação delas: propostas até a aprovação do Júlio”. Cabeçalho atualizado. Nenhuma investigação mudou |
+| 2.2 | 2026-12-10 | Seção 15: a OPO-0001 foi analisada na etapa K; texto anterior: “(OPO-0001 a OPO-0018, todas registradas)”. Fontes consultadas no piloto para PB-001, PB-006 e PB-066 listadas no [BCCT-14](BCCT-14-RELATORIO-DA-FASE-1.md), §3.5 |

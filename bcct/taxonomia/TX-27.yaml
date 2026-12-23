@@ -1,0 +1,140 @@
+# Gerado por tools/bcct/taxonomia.ts a partir do BCCT-09. Não editar à mão: mude o documento e regenere (npm run bcct:gerar).
+id: TX-27
+titulo: Metrologia
+versao: 1
+situacao: aprovada
+area: V
+nucleo: true
+prioridade: true
+grau: D4
+nos:
+  - id: TX-27.1
+    titulo: Vocabulário e fundamentos
+    situacao: aprovada
+    grau: D4
+    capitulos:
+      - VIM (JCGM 200)
+      - mensurando
+      - exatidão, precisão e resolução
+      - repetibilidade e reprodutibilidade
+      - rastreabilidade
+      - o SI revisado em 2019
+    no_app:
+      - MET-001
+  - id: TX-27.2
+    titulo: Incerteza de medição
+    situacao: aprovada
+    grau: D5
+    capitulos:
+      - "GUM (JCGM 100): avaliação tipo A e tipo B, incerteza combinada e expandida, fator de abrangência"
+      - Monte Carlo (JCGM 101)
+      - incerteza de grandezas calculadas (SA, SR, CTOA, DTD)
+    no_app:
+      - ACH-03
+      - LAC-03
+      - PQ-01
+    subcapitulos:
+      - titulo: Modelo de medição
+        texto: Mensurando; função de medição Y = f(X₁, …, X_N); grandezas de influência (temperatura ambiente, altitude, gás no vacuômetro).
+      - titulo: Avaliações tipo A e tipo B
+        texto: Desvio padrão da média; distribuições retangular, triangular e normal para especificações de instrumentos (classe do manômetro, resolução do mostrador).
+      - titulo: Propagação de primeira ordem e correlação
+        texto: Lei de propagação com covariâncias; coeficientes de sensibilidade; correlação entre grandezas que usam a mesma leitura ou a mesma tabela P-T (o SA e o SR compartilham a pressão e a tabela). *Liga com:* TX-03.14.
+      - titulo: Método de Monte Carlo
+        texto: JCGM 101; quando a linearização falha (não linearidade forte, distribuições assimétricas, perto do ponto crítico); número adaptativo de tentativas.
+      - titulo: Incerteza expandida e decisão de conformidade
+        texto: "Fator de abrangência; regras de decisão, zona de guarda e risco de falsa aceitação e falsa rejeição (JCGM 106, a confirmar); consequência para os limiares do diagnóstico: um valor cujo intervalo cruza o limiar é inconclusivo, não “normal” nem “anormal”."
+      - titulo: Incerteza das grandezas do ciclo
+        texto: SA, SR, DTD e CTOA; parcela da medição somada à das propriedades (TX-11.13); dominância de cada parcela a demonstrar por cálculo, não a supor.
+      - titulo: Incerteza de modelo × incerteza de medição
+        texto: O desvio de uma correlação em relação aos dados que a geraram é incerteza de modelo; ela entra separada e é declarada no `MOD` ou na `EQ`.
+    liga_com:
+      - TX-03.14
+  - id: TX-27.3
+    titulo: Calibração
+    situacao: aprovada
+    grau: D4
+    capitulos:
+      - Cadeia de rastreabilidade
+      - laboratórios acreditados (Rede Brasileira de Calibração, ISO/IEC 17025)
+      - intervalos de calibração
+      - verificação de campo (ponto de gelo, comparação entre pinças)
+  - id: TX-27.4
+    titulo: Temperatura
+    situacao: aprovada
+    grau: D4
+    capitulos:
+      - ITS-90
+      - termopares
+      - RTD
+      - termistores NTC
+      - infravermelho e emissividade
+      - erros de instalação (contato com o tubo, condução pela haste, radiação, tempo de resposta)
+    no_app:
+      - MET-005
+      - LAC-12
+  - id: TX-27.5
+    titulo: Pressão e vácuo
+    situacao: aprovada
+    grau: D4
+    capitulos:
+      - Manômetros de Bourdon e suas classes (EN 837-1)
+      - transdutores piezorresistivos e capacitivos
+      - pressão absoluta pela altitude e pelo tempo
+      - vacuômetros Pirani, de termistor e capacitivos
+      - dependência do gás na leitura do Pirani
+    no_app:
+      - MET-002
+      - MET-003
+      - MET-004
+      - MET-008
+      - ACH-10
+  - id: TX-27.6
+    titulo: Outras grandezas
+    situacao: aprovada
+    grau: D4
+    capitulos:
+      - Vazão
+      - velocidade do ar
+      - umidade
+      - energia elétrica
+      - massa (balança de carga de fluido)
+  - id: TX-27.7
+    titulo: Regime e estabilidade da medição
+    situacao: aprovada
+    grau: D4
+    capitulos:
+      - Critérios de regime
+      - tempo de resposta
+      - amostragem e média
+    no_app:
+      - MET-005
+      - MET-007
+      - VAC-004
+      - LAC-12
+  - id: TX-27.8
+    titulo: Ensaios normalizados de equipamentos
+    situacao: aprovada
+    grau: D4
+    capitulos:
+      - ASHRAE 37
+      - ASHRAE 41.x
+      - ISO 5151
+      - ISO 13253
+      - EN 14511
+      - ISO 16358
+      - AHRI 210/240
+      - AHRI 540 e EN 13771 (compressores)
+      - ASHRAE 72 e ISO 23953 (expositores)
+      - IEC 62552 (refrigeradores domésticos)
+  - id: TX-27.9
+    titulo: Metrologia legal no Brasil
+    situacao: aprovada
+    grau: D4
+    capitulos:
+      - Inmetro e regulamentos de instrumentos
+historico:
+  - versao: 1
+    data: 2026-12-17
+    por: Claude Code (gerado por tools/bcct/taxonomia.ts)
+    nota: "Gerado do docs/bcct/BCCT-09-TAXONOMIA-CIENTIFICA-ENCICLOPEDICA.md (versão 2.1). Situação “aprovada”: decisão P-01 do Júlio, 2026-12-09 (BCCT-00 §7), que aprovou as 58 disciplinas e as 542 subdisciplinas. O documento é a fonte do mapa; este arquivo é gerado, não editado à mão."

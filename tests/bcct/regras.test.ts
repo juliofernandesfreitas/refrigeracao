@@ -343,10 +343,24 @@ describe('Grandeza e constante', () => {
     aceita('grz', com('grz', (o) => {
       o.estado.conteudo = 'E2';
       o.simbolo = 'G';
+      o.especie = 'pressao';
       o.unidade_si = 'kg/(m*s2)';
       o.dimensao = { massa: 1, comprimento: -1, tempo: -2 };
     }));
     recusa('grz', com('grz', (o) => (o.dimensao = { energia: 1 })), /energia/);
+  });
+  it('GRZ documentada declara a espécie: identidade semântica além da dimensão (complementação da K+, KP-02)', () => {
+    const documentada = (especie?: string) =>
+      com('grz', (o) => {
+        o.estado.conteudo = 'E2';
+        o.simbolo = 'G';
+        if (especie !== undefined) o.especie = especie;
+        o.unidade_si = 'kg/(m*s2)';
+        o.dimensao = { massa: 1, comprimento: -1, tempo: -2 };
+      });
+    recusa('grz', documentada(), /especie/);
+    recusa('grz', documentada('Pressão'), /especie/);
+    aceita('grz', documentada('classe-dimensional'));
   });
   it('CST: incerteza padrão é número não negativo ou “exata”', () => {
     const cst = (u: unknown) => com('cst', (o) => { o.valor = 1; o.unidade = '1'; o.simbolo = 'k'; o.incerteza_padrao = u; });

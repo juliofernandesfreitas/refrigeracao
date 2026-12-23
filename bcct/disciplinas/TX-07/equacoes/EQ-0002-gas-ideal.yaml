@@ -1,0 +1,55 @@
+# Entrada auxiliar do piloto da etapa K: hipótese da forma de Clausius-Clapeyron e ponte entre a constante R (CST-0001) e R_esp.
+id: EQ-0002
+tipo: equacao
+titulo: Equação de estado do gás ideal e constante específica
+versao: 1
+situacao: Analisada
+no_principal: TX-07.6
+nos_secundarios: [TX-11.3]
+natureza: modelo-aproximado
+revisao: R0
+estado:
+  conteudo: E3
+  validacao: VC0
+  autorizacao: A0
+formas:
+  - nome: gás ideal, por unidade de massa
+    expressao: "P * v = R_esp * T"
+    natureza: modelo-aproximado
+    hipoteses:
+      - "interações entre moléculas desprezíveis: a parte residual da energia de Helmholtz e as suas derivadas se anulam"
+    validade: "Limite de massa específica baixa (P → 0 à temperatura dada). Em formulações de referência, P/(ρ·R·T) = 1 + δ·φ^r_δ (IAPWS-R6-95-2018, Tabela 3, p. 11); o gás ideal é o caso δ·φ^r_δ = 0. Para o vapor de água saturado, o fator Z_v = P/(ρ''·R_esp·T) calculado com a Tabela 1 do SR1-86 é 0,9995 a 273,16 K e 0,985 a 373,1243 K (dedução em deducoes/EQ-0001.md, §4)."
+  - nome: constante específica a partir da constante molar
+    expressao: "R_esp = R / M"
+    natureza: consolidado
+    hipoteses:
+      - "M é a massa molar da substância (para a água VSMOW, massa molar relativa 18,015 268 vezes a constante de massa molar, IAPWS-G5-01-2026, §3.2)"
+    validade: "Definição; exata dado M."
+variaveis:
+  P:     {grandeza: GRZ-0001, unidade: Pa}
+  v:     {grandeza: GRZ-0011, unidade: m3/kg}
+  T:     {grandeza: GRZ-0002, unidade: K}
+  R_esp: {grandeza: GRZ-0012, unidade: J/(kg*K)}
+  R:     {grandeza: GRZ-0004, unidade: J/(mol*K), descricao: "constante molar dos gases, CST-0001"}
+  M:     {grandeza: GRZ-0003, unidade: kg/mol}
+validade: "Forma P·v = R_esp·T: gases e vapores a massa específica baixa; erro crescente com a pressão reduzida. Forma R_esp = R/M: definição."
+incerteza_de_modelo: "Medida pelo desvio de Z em relação a 1, que depende do fluido e do estado; para o vapor de água saturado, −0,05 % a 273,16 K e −1,5 % a 373,1243 K (calculado com a Tabela 1 do SR1-86)."
+fontes:
+  - ref: IAPWS-R6-95-2018
+    local: "eq. (4), p. 3 (separação em parte de gás ideal e parte residual) e Tabela 3, p. 11 (P/(ρRT) = 1 + δφ^r_δ)"
+  - ref: CODATA-2022
+    local: "R = N_A·k, exata"
+  - ref: IAPWS-G5-01-2026
+    local: "§3.2, p. 4: massa molar relativa da água VSMOW 18,015 268, incerteza não maior que 2 no último algarismo"
+  - ref: BIPM-SI-2019
+    local: "definição do mol, p. 130: M(X) = Ar(X)·Mu e M(¹²C) = 0,012 kg/mol com incerteza relativa padrão de 4,5 × 10⁻¹⁰"
+relacoes:
+  - tipo: depende_de
+    alvo: CST-0001
+casos: [CV-0002]
+notas: "Com R de CST-0001 e M da água VSMOW (18,015 268 × 10⁻³ kg/mol; M = Ar·Mu, com Mu = M(¹²C)/12 = 1 × 10⁻³ kg/mol a menos de uma incerteza relativa padrão de 4,5 × 10⁻¹⁰, BIPM-SI-2019, p. 130), R_esp = 461,5231 J/(kg·K). O R específico da IAPWS-95, 461,518 05 J/(kg·K), foi obtido de valores antigos de R e de M; o release diz que valores mais recentes dariam um R maior “by about 1 part in 60 000” (IAPWS-R6-95-2018, p. 3). Com o CODATA 2022 a diferença calculada aqui é 1,1 × 10⁻⁵ (cerca de 1 parte em 91 000); a frase do release não diz com que valores foi feita a conta. A diferença é irrelevante para os erros de modelo do CV-0002 (10⁻⁴ a 10⁻¹), mas a IAPWS-95 deve ser usada com o seu próprio R."
+historico:
+  - versao: 1
+    data: "2026-12-10"
+    por: Claude Code
+    nota: "Criada no piloto da etapa K, como entrada auxiliar estritamente necessária."
