@@ -16,7 +16,7 @@ export interface Novidade {
 export const NOVIDADES: readonly Novidade[] = [
   {
     id: '2026-12-23 19:50',
-    versao: '0.1.127',
+    versao: '0.1.128',
     titulo: 'Botões novos na ficha das controladoras',
     itens: [
       'Em Consulta › Controladores, Parâmetros, Diagrama, Manual e Gerar viraram botões separados, com ícone e do mesmo tamanho, em uma linha só. Gerar não sai mais da tela, mesmo com letra grande.',
