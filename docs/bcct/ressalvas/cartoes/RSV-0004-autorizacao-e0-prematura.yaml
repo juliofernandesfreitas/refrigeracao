@@ -11,7 +11,7 @@ origem:
   procedencia: conversa recuperada
 categoria: revisão/governança
 prioridade: alta
-prioridade_origem: proposta na criação do quadro
+prioridade_origem: decisão do Júlio
 estado: A confirmar
 programa: Fase 1 (registro e ferramentas)
 descricao: Conhecimento ainda em E0 pode receber autorização de uso incompatível com a classe e os requisitos de uso.
@@ -44,5 +44,8 @@ limitacoes_residuais: []
 historico:
 - data: '2026-12-23'
   evento: Cartão criado na abertura do Quadro de Ressalvas, a partir do BCCT-Quadro-de-Ressalvas.md, rev. 01 (23/12/2026), conferido no repositório.
+  estado: A confirmar
+- data: '2026-12-23'
+  evento: Prioridade proposta na criação do quadro aprovada pelo Júlio, junto com o quadro. O estado não mudou.
   estado: A confirmar
 atualizado: '2026-12-23'

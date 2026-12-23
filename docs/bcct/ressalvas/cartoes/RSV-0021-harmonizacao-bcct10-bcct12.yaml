@@ -12,7 +12,7 @@ origem:
   procedencia: repositório
 categoria: metodologia de validação
 prioridade: alta
-prioridade_origem: proposta na criação do quadro
+prioridade_origem: decisão do Júlio
 estado: Corrigida — aguardando reverificação
 programa: Fase 1 (registro e ferramentas)
 descricao: O BCCT-10 §1.3 admitia VC2 por outra formulação; o BCCT-12 §7.9, regra 3, só deixava a VC subir com experimento ou campo.
@@ -55,5 +55,8 @@ historico:
   estado: Corrigida — aguardando reverificação
 - data: '2026-12-23'
   evento: Cartão criado na abertura do Quadro de Ressalvas, a partir do BCCT-Quadro-de-Ressalvas.md, rev. 01 (23/12/2026), conferido no repositório.
+  estado: Corrigida — aguardando reverificação
+- data: '2026-12-23'
+  evento: Prioridade proposta na criação do quadro aprovada pelo Júlio, junto com o quadro. O estado não mudou.
   estado: Corrigida — aguardando reverificação
 atualizado: '2026-12-23'

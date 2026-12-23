@@ -13,7 +13,7 @@ origem:
   procedencia: repositório
 categoria: software/compilador
 prioridade: média
-prioridade_origem: proposta na criação do quadro
+prioridade_origem: decisão do Júlio
 estado: Corrigida — aguardando reverificação
 programa: Fase 1 (registro e ferramentas)
 descricao: 'Grade 400 × 400 ficava “não calculada”: contavam-se cerca de (2n − 1)^k células.'
@@ -55,5 +55,8 @@ historico:
   estado: Corrigida — aguardando reverificação
 - data: '2026-12-23'
   evento: Cartão criado na abertura do Quadro de Ressalvas, a partir do BCCT-Quadro-de-Ressalvas.md, rev. 01 (23/12/2026), conferido no repositório.
+  estado: Corrigida — aguardando reverificação
+- data: '2026-12-23'
+  evento: Prioridade proposta na criação do quadro aprovada pelo Júlio, junto com o quadro. O estado não mudou.
   estado: Corrigida — aguardando reverificação
 atualizado: '2026-12-23'

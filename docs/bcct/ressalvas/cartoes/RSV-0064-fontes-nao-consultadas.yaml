@@ -15,7 +15,7 @@ origem:
   procedencia: repositório
 categoria: dados e fontes
 prioridade: média
-prioridade_origem: proposta na criação do quadro
+prioridade_origem: decisão do Júlio
 estado: Aberta
 programa: Programa A
 descricao: ASHRAE SE 2004, Callen e JCGM 101 são alvos; Guildner et al. é usado por citação. WAGNER-PRUSS-1993 ganhou avaliação completa na L (versão 2).
@@ -45,5 +45,8 @@ limitacoes_residuais: []
 historico:
 - data: '2026-12-23'
   evento: Cartão criado na abertura do Quadro de Ressalvas, a partir do BCCT-Quadro-de-Ressalvas.md, rev. 01 (23/12/2026), conferido no repositório.
+  estado: Aberta
+- data: '2026-12-23'
+  evento: Prioridade proposta na criação do quadro aprovada pelo Júlio, junto com o quadro. O estado não mudou.
   estado: Aberta
 atualizado: '2026-12-23'

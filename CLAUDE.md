@@ -66,7 +66,7 @@ Até o Júlio liberar outras etapas:
 
 ## Quadro de Ressalvas (permanente)
 
-O [Quadro de Ressalvas Científicas e Técnicas](docs/bcct/BCCT-15-QUADRO-DE-RESSALVAS.md) (BCCT-15) é o registro permanente das ressalvas de auditoria, revisão e etapa: achados, limitações, riscos, dívidas técnicas, lacunas, verificações pendentes e correções feitas. Ele é separado do quadro de ideias, que são os relatos do app enviados como chamados no GitHub.
+O [Quadro de Ressalvas Científicas e Técnicas](docs/bcct/BCCT-15-QUADRO-DE-RESSALVAS.md) (BCCT-15), aprovado pelo Júlio em 2026-12-23, é o registro permanente das ressalvas de auditoria, revisão e etapa: achados, limitações, riscos, dívidas técnicas, lacunas, verificações pendentes e correções feitas. Ele é separado do quadro de ideias, que são os relatos do app enviados como chamados no GitHub.
 
 - **Atualize o quadro a cada auditoria, revisão e etapa** (BCCT-15 §5). Antes de criar um cartão `RSV-nnnn`, procure o mesmo problema. Preserve os IDs originais em `ids_relacionados` e acrescente o evento no histórico. Nunca apague um cartão resolvido. Depois, rode `npm run bcct:gerar` e `npm test`.
 - O quadro não autoriza correção: cartão aberto não vira funcionalidade sem aprovação do Júlio.

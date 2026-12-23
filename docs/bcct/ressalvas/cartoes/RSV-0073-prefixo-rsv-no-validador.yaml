@@ -10,7 +10,7 @@ origem:
   procedencia: repositório
 categoria: revisão/governança
 prioridade: baixa
-prioridade_origem: proposta na criação do quadro
+prioridade_origem: decisão do Júlio
 estado: Aberta
 programa: Fase 1 (registro e ferramentas)
 descricao: O prefixo RSV-nnnn foi registrado no BCCT-04 §1, item 6, mas não entrou em PREFIXOS_RESERVADOS do validador do registro, porque isso exigiria mudar o esquema comum das entradas científicas (formaDeId). Uma chave de fonte com a forma RSV-nnnn seria aceita como fonte.
@@ -41,5 +41,8 @@ limitacoes_residuais: []
 historico:
 - data: '2026-12-23'
   evento: Aberto na criação do quadro. O prefixo foi acrescentado ao validador e retirado, porque o teste dos esquemas exige a mesma lista no esquema comum, que não foi autorizado mudar.
+  estado: Aberta
+- data: '2026-12-23'
+  evento: Prioridade proposta na criação do quadro aprovada pelo Júlio, junto com o quadro. O estado não mudou.
   estado: Aberta
 atualizado: '2026-12-23'

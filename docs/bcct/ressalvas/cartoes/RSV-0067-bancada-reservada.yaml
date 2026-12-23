@@ -10,7 +10,7 @@ origem:
   procedencia: repositório
 categoria: metodologia de validação
 prioridade: alta
-prioridade_origem: proposta na criação do quadro
+prioridade_origem: decisão do Júlio
 estado: Planejada
 programa: Fase 1 (registro e ferramentas)
 descricao: Onde ficam os casos CV reservados, para que quem escreve as regras não os veja, é decisão da etapa R.
@@ -38,5 +38,8 @@ limitacoes_residuais: []
 historico:
 - data: '2026-12-23'
   evento: Cartão criado na abertura do Quadro de Ressalvas, a partir do BCCT-Quadro-de-Ressalvas.md, rev. 01 (23/12/2026), conferido no repositório.
+  estado: Planejada
+- data: '2026-12-23'
+  evento: Prioridade proposta na criação do quadro aprovada pelo Júlio, junto com o quadro. O estado não mudou.
   estado: Planejada
 atualizado: '2026-12-23'

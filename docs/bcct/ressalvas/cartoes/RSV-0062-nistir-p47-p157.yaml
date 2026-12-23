@@ -14,7 +14,7 @@ origem:
   procedencia: repositório
 categoria: dados e fontes
 prioridade: baixa
-prioridade_origem: proposta na criação do quadro
+prioridade_origem: decisão do Júlio
 estado: Aberta
 programa: Programa A
 descricao: Tensão textual na p. 47 sobre a sobrecarga; ponto inconsistente da condição 08 na p. 157 (provável erro de rótulo); referência sem falha não extraída.
@@ -39,5 +39,8 @@ limitacoes_residuais: []
 historico:
 - data: '2026-12-23'
   evento: Cartão criado na abertura do Quadro de Ressalvas, a partir do BCCT-Quadro-de-Ressalvas.md, rev. 01 (23/12/2026), conferido no repositório.
+  estado: Aberta
+- data: '2026-12-23'
+  evento: Prioridade proposta na criação do quadro aprovada pelo Júlio, junto com o quadro. O estado não mudou.
   estado: Aberta
 atualizado: '2026-12-23'

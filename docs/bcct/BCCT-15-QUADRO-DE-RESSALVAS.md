@@ -1,10 +1,10 @@
 # BCCT-15 · Quadro de Ressalvas Científicas e Técnicas
 
-**Base de Conhecimento Científico e Técnico (BCCT)** · versão 1 · 2026-12-23
+**Base de Conhecimento Científico e Técnico (BCCT)** · versão 1.1 · 2026-12-23
 
 | Campo | Valor |
 |---|---|
-| Situação | Quadro criado, estruturado e preenchido. As correções listadas nele **não** foram autorizadas, e a etapa R não foi iniciada |
+| Situação | **Aprovado pelo Júlio em 2026-12-23**, com as prioridades propostas. As correções listadas nele **não** foram autorizadas, e a etapa R não foi iniciada |
 | Origem | Pedido do Júlio de 2026-12-23, com o documento “BCCT — Quadro de Ressalvas Científicas e Técnicas”, rev. 01 (consolidação das auditorias até a correção do ACH-27) |
 | Onde fica | Cartões em [`ressalvas/cartoes/`](ressalvas/cartoes/); quadro gerado em [`ressalvas/quadro.md`](ressalvas/quadro.md), [`ressalvas/quadro.json`](ressalvas/quadro.json) e [`ressalvas/painel.html`](ressalvas/painel.html); esquema em [`ressalvas/ressalva.schema.json`](ressalvas/ressalva.schema.json); código em `tools/bcct/ressalvas.ts`; testes em `tests/bcct/ressalvas.test.ts` |
 | Código do app alterado | Nenhum |
@@ -75,7 +75,7 @@ Um cartão resolvido **não sai do quadro**: vai para o histórico resolvido, co
 - **Média:** robustez, rastreabilidade ou cobertura.
 - **Baixa:** documentação ou usabilidade.
 
-A prioridade é ordinal. **Não é probabilidade de ocorrência.** Na criação do quadro, a maioria das prioridades foi proposta por quem montou os cartões e está marcada assim em `prioridade_origem`. O Júlio pode confirmá-las ou trocá-las.
+A prioridade é ordinal. **Não é probabilidade de ocorrência.** Na criação do quadro, a maioria das prioridades foi proposta por quem montou os cartões. O Júlio as aprovou com o quadro, em 2026-12-23, e `prioridade_origem` passou a “decisão do Júlio”, com o evento no histórico de cada cartão. Quatro continuam “documento de ressalvas”. Uma prioridade só muda por decisão do Júlio.
 
 ### 3.3 Eixos que não se somam
 
@@ -180,7 +180,7 @@ As correções históricas K-AUD, KP e AF ficaram com cartões próprios, porque
 
 - **Nenhuma correção aparece como reverificada.** Os relatórios informam as correções com teste de regressão, e os testes continuam passando. Mas ninguém independente refez os cenários: as auditorias finais da K+ e da L e a do ACH-27 foram feitas por IA. Por isso as 24 correções estão em “Corrigida — aguardando reverificação”. As conferências por IA ficam em `conferencia_externa`.
 - **Limitação aceita** só onde a limitação foi documentada como desenho numa etapa apresentada ao Júlio: forma não é conteúdo, a BCCT fora do bundle e a regra das métricas ausentes.
-- **Prioridades propostas.** Vieram do documento só as de OBS-L01, OBS-L02, ACH-17/PQ-05 e a da duplicação de trecho; as outras foram propostas na criação.
+- **Prioridades propostas.** Vieram do documento só as de OBS-L01, OBS-L02, ACH-17/PQ-05 e a da duplicação de trecho; as outras foram propostas na criação e aprovadas pelo Júlio com o quadro (versão 1.1).
 - **IDs que não correspondiam.** Dois IDs foram descartados na montagem por não tratarem do mesmo assunto: `MET-001` (conversões de pressão, não de temperatura) para as conversões nos limites, e `I-08` (fichas de teoria) para a situação das PQ. Os cartões ficaram sem ID histórico nesses pontos.
 - **AF-06 e OBS-L02.** O teste recusou o cartão do AF-06, que dizia ter vindo do repositório e citava o OBS-L02, que só existe na conversa. O vínculo ficou na limitação residual, e o ID saiu da lista. É a regra 7 da seção 4 funcionando.
 - **Prefixo `RSV`.** Foi registrado no BCCT-04 §1, item 6. Ele **não** entrou na lista de prefixos reservados do validador do registro: para isso, seria preciso mudar o esquema comum das entradas científicas (`formaDeId`), o que sai do que foi autorizado. Fica como pendência de governança, no cartão RSV-0073.
@@ -190,17 +190,18 @@ As correções históricas K-AUD, KP e AF ficaram com cartões próprios, porque
 - As sondas originais da auditoria da J (ACH-J01 a ACH-J07) e a data dessa auditoria.
 - A situação atual das mutações M02 e M10.
 - A consistência SR1-86 × IAPWS-95 publicada.
-- A prioridade proposta de cada cartão (`prioridade_origem: proposta na criação do quadro`).
+- ~~A prioridade proposta de cada cartão~~: aprovada pelo Júlio em 2026-12-23 (versão 1.1).
 
 ## 7. Limitações do próprio quadro
 
 - O teste confere a forma e as referências, não o conteúdo dos cartões. Um cartão bem formado pode descrever mal o problema.
 - A conferência dos IDs relacionados é textual: o ID tem de aparecer nos documentos, no registro ou nas ferramentas. Ela não confere se ele trata do mesmo assunto, como mostraram os dois casos da seção 6.4.
 - Os pacotes de entrega (`*.zip`) ficam fora do git. As evidências do tipo `pacote` não são conferidas automaticamente.
-- O quadro foi montado por IA a partir do documento do Júlio e dos relatórios. Ele é R0: precisa de revisão humana como qualquer outro documento da BCCT.
+- O quadro foi montado por IA a partir do documento do Júlio e dos relatórios. O Júlio aprovou o quadro e as prioridades em 2026-12-23. A aprovação não é revisão de conteúdo cartão por cartão: o eixo `revisao_humana` de cada cartão continua “nenhuma (R0)”. A aprovação também não muda a validação, a revisão ou a autorização de nenhuma entrada do registro.
 
 ## Histórico de revisões
 
 | Versão | Data | Alteração |
 |---|---|---|
 | 1 | 2026-12-23 | Criação do quadro: esquema, 73 cartões, gerador (Markdown, JSON e painel), testes e conciliação com o documento “BCCT — Quadro de Ressalvas Científicas e Técnicas”, rev. 01 |
+| 1.1 | 2026-12-23 | Quadro aprovado pelo Júlio, com as prioridades propostas. 69 cartões passam de “proposta na criação do quadro” para “decisão do Júlio”, com o evento no histórico; nenhum estado mudou. Antes, a situação dizia “Quadro criado, estruturado e preenchido” e a §3.2 dizia que “O Júlio pode confirmá-las ou trocá-las” |

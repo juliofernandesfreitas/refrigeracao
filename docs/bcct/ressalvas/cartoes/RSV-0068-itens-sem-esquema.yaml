@@ -11,7 +11,7 @@ origem:
   procedencia: repositório
 categoria: software/compilador
 prioridade: baixa
-prioridade_origem: proposta na criação do quadro
+prioridade_origem: decisão do Júlio
 estado: Planejada
 programa: Fase 1 (registro e ferramentas)
 descricao: Os itens de aplicação (TER, DIA, ...) ainda não têm esquema no registro.
@@ -39,5 +39,8 @@ limitacoes_residuais: []
 historico:
 - data: '2026-12-23'
   evento: Cartão criado na abertura do Quadro de Ressalvas, a partir do BCCT-Quadro-de-Ressalvas.md, rev. 01 (23/12/2026), conferido no repositório.
+  estado: Planejada
+- data: '2026-12-23'
+  evento: Prioridade proposta na criação do quadro aprovada pelo Júlio, junto com o quadro. O estado não mudou.
   estado: Planejada
 atualizado: '2026-12-23'

@@ -16,7 +16,7 @@
    },
    "categoria": "metodologia de validação",
    "prioridade": "alta",
-   "prioridade_origem": "proposta na criação do quadro",
+   "prioridade_origem": "decisão do Júlio",
    "estado": "A confirmar",
    "programa": "Fase 1 (registro e ferramentas)",
    "descricao": "Uma declaração de validação pode ter sido aceita sem evidência correspondente, independente e suficiente.",
@@ -61,6 +61,11 @@
      "data": "2026-12-23",
      "evento": "Cartão criado na abertura do Quadro de Ressalvas, a partir do BCCT-Quadro-de-Ressalvas.md, rev. 01 (23/12/2026), conferido no repositório.",
      "estado": "A confirmar"
+    },
+    {
+     "data": "2026-12-23",
+     "evento": "Prioridade proposta na criação do quadro aprovada pelo Júlio, junto com o quadro. O estado não mudou.",
+     "estado": "A confirmar"
     }
    ],
    "atualizado": "2026-12-23"
@@ -79,7 +84,7 @@
    },
    "categoria": "revisão/governança",
    "prioridade": "média",
-   "prioridade_origem": "proposta na criação do quadro",
+   "prioridade_origem": "decisão do Júlio",
    "estado": "A confirmar",
    "programa": "Fase 1 (registro e ferramentas)",
    "descricao": "Conteúdo pode ter sido promovido a E2 sem os requisitos documentais correspondentes.",
@@ -124,6 +129,11 @@
      "data": "2026-12-23",
      "evento": "Cartão criado na abertura do Quadro de Ressalvas, a partir do BCCT-Quadro-de-Ressalvas.md, rev. 01 (23/12/2026), conferido no repositório.",
      "estado": "A confirmar"
+    },
+    {
+     "data": "2026-12-23",
+     "evento": "Prioridade proposta na criação do quadro aprovada pelo Júlio, junto com o quadro. O estado não mudou.",
+     "estado": "A confirmar"
     }
    ],
    "atualizado": "2026-12-23"
@@ -142,7 +152,7 @@
    },
    "categoria": "ciência",
    "prioridade": "alta",
-   "prioridade_origem": "proposta na criação do quadro",
+   "prioridade_origem": "decisão do Júlio",
    "estado": "A confirmar",
    "programa": "Fase 1 (registro e ferramentas)",
    "descricao": "Relação causal (CAU) pode chegar a E3 sem fundamentação, fontes, evidências, limites e condições de causalidade.",
@@ -187,6 +197,11 @@
      "data": "2026-12-23",
      "evento": "Cartão criado na abertura do Quadro de Ressalvas, a partir do BCCT-Quadro-de-Ressalvas.md, rev. 01 (23/12/2026), conferido no repositório.",
      "estado": "A confirmar"
+    },
+    {
+     "data": "2026-12-23",
+     "evento": "Prioridade proposta na criação do quadro aprovada pelo Júlio, junto com o quadro. O estado não mudou.",
+     "estado": "A confirmar"
     }
    ],
    "atualizado": "2026-12-23"
@@ -205,7 +220,7 @@
    },
    "categoria": "revisão/governança",
    "prioridade": "alta",
-   "prioridade_origem": "proposta na criação do quadro",
+   "prioridade_origem": "decisão do Júlio",
    "estado": "A confirmar",
    "programa": "Fase 1 (registro e ferramentas)",
    "descricao": "Conhecimento ainda em E0 pode receber autorização de uso incompatível com a classe e os requisitos de uso.",
@@ -250,6 +265,11 @@
      "data": "2026-12-23",
      "evento": "Cartão criado na abertura do Quadro de Ressalvas, a partir do BCCT-Quadro-de-Ressalvas.md, rev. 01 (23/12/2026), conferido no repositório.",
      "estado": "A confirmar"
+    },
+    {
+     "data": "2026-12-23",
+     "evento": "Prioridade proposta na criação do quadro aprovada pelo Júlio, junto com o quadro. O estado não mudou.",
+     "estado": "A confirmar"
     }
    ],
    "atualizado": "2026-12-23"
@@ -268,7 +288,7 @@
    },
    "categoria": "dados e fontes",
    "prioridade": "média",
-   "prioridade_origem": "proposta na criação do quadro",
+   "prioridade_origem": "decisão do Júlio",
    "estado": "A confirmar",
    "programa": "Fase 1 (registro e ferramentas)",
    "descricao": "Relato de experiência (EXP) pode ser tratado como evidência confirmada sem método e rastreabilidade.",
@@ -313,6 +333,11 @@
      "data": "2026-12-23",
      "evento": "Cartão criado na abertura do Quadro de Ressalvas, a partir do BCCT-Quadro-de-Ressalvas.md, rev. 01 (23/12/2026), conferido no repositório.",
      "estado": "A confirmar"
+    },
+    {
+     "data": "2026-12-23",
+     "evento": "Prioridade proposta na criação do quadro aprovada pelo Júlio, junto com o quadro. O estado não mudou.",
+     "estado": "A confirmar"
     }
    ],
    "atualizado": "2026-12-23"
@@ -331,7 +356,7 @@
    },
    "categoria": "software/compilador",
    "prioridade": "média",
-   "prioridade_origem": "proposta na criação do quadro",
+   "prioridade_origem": "decisão do Júlio",
    "estado": "A confirmar",
    "programa": "Fase 1 (registro e ferramentas)",
    "descricao": "O histórico de uma entrada pode aceitar versões duplicadas ou incoerentes.",
@@ -376,6 +401,11 @@
      "data": "2026-12-23",
      "evento": "Cartão criado na abertura do Quadro de Ressalvas, a partir do BCCT-Quadro-de-Ressalvas.md, rev. 01 (23/12/2026), conferido no repositório.",
      "estado": "A confirmar"
+    },
+    {
+     "data": "2026-12-23",
+     "evento": "Prioridade proposta na criação do quadro aprovada pelo Júlio, junto com o quadro. O estado não mudou.",
+     "estado": "A confirmar"
     }
    ],
    "atualizado": "2026-12-23"
@@ -394,7 +424,7 @@
    },
    "categoria": "software/compilador",
    "prioridade": "média",
-   "prioridade_origem": "proposta na criação do quadro",
+   "prioridade_origem": "decisão do Júlio",
    "estado": "A confirmar",
    "programa": "Fase 1 (registro e ferramentas)",
    "descricao": "Referências a caminhos fora das raízes autorizadas podem passar, inclusive por normalização e travessia de diretórios.",
@@ -439,6 +469,11 @@
      "data": "2026-12-23",
      "evento": "Cartão criado na abertura do Quadro de Ressalvas, a partir do BCCT-Quadro-de-Ressalvas.md, rev. 01 (23/12/2026), conferido no repositório.",
      "estado": "A confirmar"
+    },
+    {
+     "data": "2026-12-23",
+     "evento": "Prioridade proposta na criação do quadro aprovada pelo Júlio, junto com o quadro. O estado não mudou.",
+     "estado": "A confirmar"
     }
    ],
    "atualizado": "2026-12-23"
@@ -457,7 +492,7 @@
    },
    "categoria": "metodologia de validação",
    "prioridade": "alta",
-   "prioridade_origem": "proposta na criação do quadro",
+   "prioridade_origem": "decisão do Júlio",
    "estado": "Corrigida — aguardando reverificação",
    "programa": "Fase 1 (registro e ferramentas)",
    "descricao": "Um caso CV podia ser dado como aprovado sem comparação real entre o resultado e o oráculo.",
@@ -513,6 +548,11 @@
      "data": "2026-12-23",
      "evento": "Cartão criado na abertura do Quadro de Ressalvas, a partir do BCCT-Quadro-de-Ressalvas.md, rev. 01 (23/12/2026), conferido no repositório.",
      "estado": "Corrigida — aguardando reverificação"
+    },
+    {
+     "data": "2026-12-23",
+     "evento": "Prioridade proposta na criação do quadro aprovada pelo Júlio, junto com o quadro. O estado não mudou.",
+     "estado": "Corrigida — aguardando reverificação"
     }
    ],
    "atualizado": "2026-12-23"
@@ -531,7 +571,7 @@
    },
    "categoria": "software/compilador",
    "prioridade": "média",
-   "prioridade_origem": "proposta na criação do quadro",
+   "prioridade_origem": "decisão do Júlio",
    "estado": "Corrigida — aguardando reverificação",
    "programa": "Fase 1 (registro e ferramentas)",
    "descricao": "Casos e verificações podiam ter rótulos duplicados ou ambíguos.",
@@ -587,6 +627,11 @@
      "data": "2026-12-23",
      "evento": "Cartão criado na abertura do Quadro de Ressalvas, a partir do BCCT-Quadro-de-Ressalvas.md, rev. 01 (23/12/2026), conferido no repositório.",
      "estado": "Corrigida — aguardando reverificação"
+    },
+    {
+     "data": "2026-12-23",
+     "evento": "Prioridade proposta na criação do quadro aprovada pelo Júlio, junto com o quadro. O estado não mudou.",
+     "estado": "Corrigida — aguardando reverificação"
     }
    ],
    "atualizado": "2026-12-23"
@@ -605,7 +650,7 @@
    },
    "categoria": "metodologia de validação",
    "prioridade": "alta",
-   "prioridade_origem": "proposta na criação do quadro",
+   "prioridade_origem": "decisão do Júlio",
    "estado": "Corrigida — aguardando reverificação",
    "programa": "Fase 1 (registro e ferramentas)",
    "descricao": "Os níveis de validação científica eram atribuídos sem os critérios do BCCT-10 §1.3; comparação entre modelos podia subir a VC.",
@@ -666,6 +711,11 @@
      "data": "2026-12-23",
      "evento": "Cartão criado na abertura do Quadro de Ressalvas, a partir do BCCT-Quadro-de-Ressalvas.md, rev. 01 (23/12/2026), conferido no repositório.",
      "estado": "Corrigida — aguardando reverificação"
+    },
+    {
+     "data": "2026-12-23",
+     "evento": "Prioridade proposta na criação do quadro aprovada pelo Júlio, junto com o quadro. O estado não mudou.",
+     "estado": "Corrigida — aguardando reverificação"
     }
    ],
    "atualizado": "2026-12-23"
@@ -684,7 +734,7 @@
    },
    "categoria": "software/compilador",
    "prioridade": "média",
-   "prioridade_origem": "proposta na criação do quadro",
+   "prioridade_origem": "decisão do Júlio",
    "estado": "Corrigida — aguardando reverificação",
    "programa": "Fase 1 (registro e ferramentas)",
    "descricao": "Uma exceção qualquer do executor era contada como recusa correta fora do domínio.",
@@ -744,6 +794,11 @@
      "data": "2026-12-23",
      "evento": "Cartão criado na abertura do Quadro de Ressalvas, a partir do BCCT-Quadro-de-Ressalvas.md, rev. 01 (23/12/2026), conferido no repositório.",
      "estado": "Corrigida — aguardando reverificação"
+    },
+    {
+     "data": "2026-12-23",
+     "evento": "Prioridade proposta na criação do quadro aprovada pelo Júlio, junto com o quadro. O estado não mudou.",
+     "estado": "Corrigida — aguardando reverificação"
     }
    ],
    "atualizado": "2026-12-23"
@@ -762,7 +817,7 @@
    },
    "categoria": "software/compilador",
    "prioridade": "alta",
-   "prioridade_origem": "proposta na criação do quadro",
+   "prioridade_origem": "decisão do Júlio",
    "estado": "Corrigida — aguardando reverificação",
    "programa": "Fase 1 (registro e ferramentas)",
    "descricao": "A evidência de verificação não era estruturada; título de teste com ID não prova execução.",
@@ -831,6 +886,11 @@
      "data": "2026-12-23",
      "evento": "Cartão criado na abertura do Quadro de Ressalvas, a partir do BCCT-Quadro-de-Ressalvas.md, rev. 01 (23/12/2026), conferido no repositório.",
      "estado": "Corrigida — aguardando reverificação"
+    },
+    {
+     "data": "2026-12-23",
+     "evento": "Prioridade proposta na criação do quadro aprovada pelo Júlio, junto com o quadro. O estado não mudou.",
+     "estado": "Corrigida — aguardando reverificação"
     }
    ],
    "atualizado": "2026-12-23"
@@ -849,7 +909,7 @@
    },
    "categoria": "revisão/governança",
    "prioridade": "alta",
-   "prioridade_origem": "proposta na criação do quadro",
+   "prioridade_origem": "decisão do Júlio",
    "estado": "Corrigida — aguardando reverificação",
    "programa": "Fase 1 (registro e ferramentas)",
    "descricao": "Autorização de uso não considerava as dependências diretas e transitivas.",
@@ -905,6 +965,11 @@
      "data": "2026-12-23",
      "evento": "Cartão criado na abertura do Quadro de Ressalvas, a partir do BCCT-Quadro-de-Ressalvas.md, rev. 01 (23/12/2026), conferido no repositório.",
      "estado": "Corrigida — aguardando reverificação"
+    },
+    {
+     "data": "2026-12-23",
+     "evento": "Prioridade proposta na criação do quadro aprovada pelo Júlio, junto com o quadro. O estado não mudou.",
+     "estado": "Corrigida — aguardando reverificação"
     }
    ],
    "atualizado": "2026-12-23"
@@ -923,7 +988,7 @@
    },
    "categoria": "revisão/governança",
    "prioridade": "alta",
-   "prioridade_origem": "proposta na criação do quadro",
+   "prioridade_origem": "decisão do Júlio",
    "estado": "Corrigida — aguardando reverificação",
    "programa": "Fase 1 (registro e ferramentas)",
    "descricao": "O registro de revisão não identificava o revisor de forma estruturada; IA podia figurar como revisor.",
@@ -984,6 +1049,11 @@
      "data": "2026-12-23",
      "evento": "Cartão criado na abertura do Quadro de Ressalvas, a partir do BCCT-Quadro-de-Ressalvas.md, rev. 01 (23/12/2026), conferido no repositório.",
      "estado": "Corrigida — aguardando reverificação"
+    },
+    {
+     "data": "2026-12-23",
+     "evento": "Prioridade proposta na criação do quadro aprovada pelo Júlio, junto com o quadro. O estado não mudou.",
+     "estado": "Corrigida — aguardando reverificação"
     }
    ],
    "atualizado": "2026-12-23"
@@ -1002,7 +1072,7 @@
    },
    "categoria": "metrologia",
    "prioridade": "alta",
-   "prioridade_origem": "proposta na criação do quadro",
+   "prioridade_origem": "decisão do Júlio",
    "estado": "Corrigida — aguardando reverificação",
    "programa": "Fase 1 (registro e ferramentas)",
    "descricao": "Tolerâncias não distinguiam erro computacional, erro de modelo e incerteza experimental.",
@@ -1063,6 +1133,11 @@
      "data": "2026-12-23",
      "evento": "Cartão criado na abertura do Quadro de Ressalvas, a partir do BCCT-Quadro-de-Ressalvas.md, rev. 01 (23/12/2026), conferido no repositório.",
      "estado": "Corrigida — aguardando reverificação"
+    },
+    {
+     "data": "2026-12-23",
+     "evento": "Prioridade proposta na criação do quadro aprovada pelo Júlio, junto com o quadro. O estado não mudou.",
+     "estado": "Corrigida — aguardando reverificação"
     }
    ],
    "atualizado": "2026-12-23"
@@ -1085,7 +1160,7 @@
    },
    "categoria": "metodologia de validação",
    "prioridade": "alta",
-   "prioridade_origem": "proposta na criação do quadro",
+   "prioridade_origem": "decisão do Júlio",
    "estado": "Corrigida — aguardando reverificação",
    "programa": "Fase 1 (registro e ferramentas)",
    "descricao": "A validação não declarava escopo; pontos isolados podiam sugerir validação abrangente.",
@@ -1170,6 +1245,11 @@
      "data": "2026-12-23",
      "evento": "Cartão criado na abertura do Quadro de Ressalvas, a partir do BCCT-Quadro-de-Ressalvas.md, rev. 01 (23/12/2026), conferido no repositório.",
      "estado": "Corrigida — aguardando reverificação"
+    },
+    {
+     "data": "2026-12-23",
+     "evento": "Prioridade proposta na criação do quadro aprovada pelo Júlio, junto com o quadro. O estado não mudou.",
+     "estado": "Corrigida — aguardando reverificação"
     }
    ],
    "atualizado": "2026-12-23"
@@ -1190,7 +1270,7 @@
    },
    "categoria": "ciência",
    "prioridade": "alta",
-   "prioridade_origem": "proposta na criação do quadro",
+   "prioridade_origem": "decisão do Júlio",
    "estado": "Corrigida — aguardando reverificação",
    "programa": "Fase 1 (registro e ferramentas)",
    "descricao": "O registro associava o MOD-0001 (Clausius-Clapeyron) à implementação TER-002 como se fossem a mesma coisa.",
@@ -1251,6 +1331,11 @@
      "data": "2026-12-23",
      "evento": "Cartão criado na abertura do Quadro de Ressalvas, a partir do BCCT-Quadro-de-Ressalvas.md, rev. 01 (23/12/2026), conferido no repositório.",
      "estado": "Corrigida — aguardando reverificação"
+    },
+    {
+     "data": "2026-12-23",
+     "evento": "Prioridade proposta na criação do quadro aprovada pelo Júlio, junto com o quadro. O estado não mudou.",
+     "estado": "Corrigida — aguardando reverificação"
     }
    ],
    "atualizado": "2026-12-23"
@@ -1272,7 +1357,7 @@
    },
    "categoria": "software/compilador",
    "prioridade": "alta",
-   "prioridade_origem": "proposta na criação do quadro",
+   "prioridade_origem": "decisão do Júlio",
    "estado": "Corrigida — aguardando reverificação",
    "programa": "Fase 1 (registro e ferramentas)",
    "descricao": "O registro de executores declarava a função do app usada num caso, mas nada conferia que era essa a função executada.",
@@ -1349,6 +1434,11 @@
      "data": "2026-12-23",
      "evento": "Cartão criado na abertura do Quadro de Ressalvas, a partir do BCCT-Quadro-de-Ressalvas.md, rev. 01 (23/12/2026), conferido no repositório.",
      "estado": "Corrigida — aguardando reverificação"
+    },
+    {
+     "data": "2026-12-23",
+     "evento": "Prioridade proposta na criação do quadro aprovada pelo Júlio, junto com o quadro. O estado não mudou.",
+     "estado": "Corrigida — aguardando reverificação"
     }
    ],
    "atualizado": "2026-12-23"
@@ -1370,7 +1460,7 @@
    },
    "categoria": "metrologia",
    "prioridade": "alta",
-   "prioridade_origem": "proposta na criação do quadro",
+   "prioridade_origem": "decisão do Júlio",
    "estado": "Corrigida — aguardando reverificação",
    "programa": "Fase 1 (registro e ferramentas)",
    "descricao": "Grandezas de espécies diferentes e mesma dimensão (pressão e densidade de energia, por exemplo) podiam ser trocadas.",
@@ -1443,6 +1533,11 @@
      "data": "2026-12-23",
      "evento": "Cartão criado na abertura do Quadro de Ressalvas, a partir do BCCT-Quadro-de-Ressalvas.md, rev. 01 (23/12/2026), conferido no repositório.",
      "estado": "Corrigida — aguardando reverificação"
+    },
+    {
+     "data": "2026-12-23",
+     "evento": "Prioridade proposta na criação do quadro aprovada pelo Júlio, junto com o quadro. O estado não mudou.",
+     "estado": "Corrigida — aguardando reverificação"
     }
    ],
    "atualizado": "2026-12-23"
@@ -1463,7 +1558,7 @@
    },
    "categoria": "metodologia de validação",
    "prioridade": "alta",
-   "prioridade_origem": "proposta na criação do quadro",
+   "prioridade_origem": "decisão do Júlio",
    "estado": "Corrigida — aguardando reverificação",
    "programa": "Fase 1 (registro e ferramentas)",
    "descricao": "Pontos isolados podiam ser lidos como validação de um intervalo contínuo.",
@@ -1536,6 +1631,11 @@
      "data": "2026-12-23",
      "evento": "Cartão criado na abertura do Quadro de Ressalvas, a partir do BCCT-Quadro-de-Ressalvas.md, rev. 01 (23/12/2026), conferido no repositório.",
      "estado": "Corrigida — aguardando reverificação"
+    },
+    {
+     "data": "2026-12-23",
+     "evento": "Prioridade proposta na criação do quadro aprovada pelo Júlio, junto com o quadro. O estado não mudou.",
+     "estado": "Corrigida — aguardando reverificação"
     }
    ],
    "atualizado": "2026-12-23"
@@ -1555,7 +1655,7 @@
    },
    "categoria": "metodologia de validação",
    "prioridade": "alta",
-   "prioridade_origem": "proposta na criação do quadro",
+   "prioridade_origem": "decisão do Júlio",
    "estado": "Corrigida — aguardando reverificação",
    "programa": "Fase 1 (registro e ferramentas)",
    "descricao": "O BCCT-10 §1.3 admitia VC2 por outra formulação; o BCCT-12 §7.9, regra 3, só deixava a VC subir com experimento ou campo.",
@@ -1616,6 +1716,11 @@
      "data": "2026-12-23",
      "evento": "Cartão criado na abertura do Quadro de Ressalvas, a partir do BCCT-Quadro-de-Ressalvas.md, rev. 01 (23/12/2026), conferido no repositório.",
      "estado": "Corrigida — aguardando reverificação"
+    },
+    {
+     "data": "2026-12-23",
+     "evento": "Prioridade proposta na criação do quadro aprovada pelo Júlio, junto com o quadro. O estado não mudou.",
+     "estado": "Corrigida — aguardando reverificação"
     }
    ],
    "atualizado": "2026-12-23"
@@ -1636,7 +1741,7 @@
    },
    "categoria": "software/compilador",
    "prioridade": "alta",
-   "prioridade_origem": "proposta na criação do quadro",
+   "prioridade_origem": "decisão do Júlio",
    "estado": "Corrigida — aguardando reverificação",
    "programa": "Fase 1 (registro e ferramentas)",
    "descricao": "A procedência era o par (arquivo, nome): um método homônimo ou uma função renomeada recebia a declaração.",
@@ -1696,6 +1801,11 @@
      "data": "2026-12-23",
      "evento": "Cartão criado na abertura do Quadro de Ressalvas, a partir do BCCT-Quadro-de-Ressalvas.md, rev. 01 (23/12/2026), conferido no repositório.",
      "estado": "Corrigida — aguardando reverificação"
+    },
+    {
+     "data": "2026-12-23",
+     "evento": "Prioridade proposta na criação do quadro aprovada pelo Júlio, junto com o quadro. O estado não mudou.",
+     "estado": "Corrigida — aguardando reverificação"
     }
    ],
    "atualizado": "2026-12-23"
@@ -1716,7 +1826,7 @@
    },
    "categoria": "software/compilador",
    "prioridade": "média",
-   "prioridade_origem": "proposta na criação do quadro",
+   "prioridade_origem": "decisão do Júlio",
    "estado": "Corrigida — aguardando reverificação",
    "programa": "Fase 1 (registro e ferramentas)",
    "descricao": "O hash cobria só o arquivo da função; mudar uma dependência não mudava a evidência.",
@@ -1776,6 +1886,11 @@
      "data": "2026-12-23",
      "evento": "Cartão criado na abertura do Quadro de Ressalvas, a partir do BCCT-Quadro-de-Ressalvas.md, rev. 01 (23/12/2026), conferido no repositório.",
      "estado": "Corrigida — aguardando reverificação"
+    },
+    {
+     "data": "2026-12-23",
+     "evento": "Prioridade proposta na criação do quadro aprovada pelo Júlio, junto com o quadro. O estado não mudou.",
+     "estado": "Corrigida — aguardando reverificação"
     }
    ],
    "atualizado": "2026-12-23"
@@ -1795,7 +1910,7 @@
    },
    "categoria": "metrologia",
    "prioridade": "média",
-   "prioridade_origem": "proposta na criação do quadro",
+   "prioridade_origem": "decisão do Júlio",
    "estado": "Corrigida — aguardando reverificação",
    "programa": "Fase 1 (registro e ferramentas)",
    "descricao": "Vocabulário de espécie aberto: “torque” com joule era aceito.",
@@ -1855,6 +1970,11 @@
      "data": "2026-12-23",
      "evento": "Cartão criado na abertura do Quadro de Ressalvas, a partir do BCCT-Quadro-de-Ressalvas.md, rev. 01 (23/12/2026), conferido no repositório.",
      "estado": "Corrigida — aguardando reverificação"
+    },
+    {
+     "data": "2026-12-23",
+     "evento": "Prioridade proposta na criação do quadro aprovada pelo Júlio, junto com o quadro. O estado não mudou.",
+     "estado": "Corrigida — aguardando reverificação"
     }
    ],
    "atualizado": "2026-12-23"
@@ -1874,7 +1994,7 @@
    },
    "categoria": "metrologia",
    "prioridade": "média",
-   "prioridade_origem": "proposta na criação do quadro",
+   "prioridade_origem": "decisão do Júlio",
    "estado": "Corrigida — aguardando reverificação",
    "programa": "Fase 1 (registro e ferramentas)",
    "descricao": "Pressão e_um densidade volumétrica de energia era aceito, e o escopo herdava a GRZ.",
@@ -1930,6 +2050,11 @@
      "data": "2026-12-23",
      "evento": "Cartão criado na abertura do Quadro de Ressalvas, a partir do BCCT-Quadro-de-Ressalvas.md, rev. 01 (23/12/2026), conferido no repositório.",
      "estado": "Corrigida — aguardando reverificação"
+    },
+    {
+     "data": "2026-12-23",
+     "evento": "Prioridade proposta na criação do quadro aprovada pelo Júlio, junto com o quadro. O estado não mudou.",
+     "estado": "Corrigida — aguardando reverificação"
     }
    ],
    "atualizado": "2026-12-23"
@@ -1949,7 +2074,7 @@
    },
    "categoria": "metrologia",
    "prioridade": "alta",
-   "prioridade_origem": "proposta na criação do quadro",
+   "prioridade_origem": "decisão do Júlio",
    "estado": "Corrigida — aguardando reverificação",
    "programa": "Fase 1 (registro e ferramentas)",
    "descricao": "Pressão e_um frequência era aceito.",
@@ -2005,6 +2130,11 @@
      "data": "2026-12-23",
      "evento": "Cartão criado na abertura do Quadro de Ressalvas, a partir do BCCT-Quadro-de-Ressalvas.md, rev. 01 (23/12/2026), conferido no repositório.",
      "estado": "Corrigida — aguardando reverificação"
+    },
+    {
+     "data": "2026-12-23",
+     "evento": "Prioridade proposta na criação do quadro aprovada pelo Júlio, junto com o quadro. O estado não mudou.",
+     "estado": "Corrigida — aguardando reverificação"
     }
    ],
    "atualizado": "2026-12-23"
@@ -2025,7 +2155,7 @@
    },
    "categoria": "metodologia de validação",
    "prioridade": "alta",
-   "prioridade_origem": "proposta na criação do quadro",
+   "prioridade_origem": "decisão do Júlio",
    "estado": "Corrigida — aguardando reverificação",
    "programa": "Fase 1 (registro e ferramentas)",
    "descricao": "Dois pontos nos extremos com espaçamento máximo de 1000 K davam VC1 “abrangente”, sem erro.",
@@ -2086,6 +2216,11 @@
      "data": "2026-12-23",
      "evento": "Cartão criado na abertura do Quadro de Ressalvas, a partir do BCCT-Quadro-de-Ressalvas.md, rev. 01 (23/12/2026), conferido no repositório.",
      "estado": "Corrigida — aguardando reverificação"
+    },
+    {
+     "data": "2026-12-23",
+     "evento": "Prioridade proposta na criação do quadro aprovada pelo Júlio, junto com o quadro. O estado não mudou.",
+     "estado": "Corrigida — aguardando reverificação"
     }
    ],
    "atualizado": "2026-12-23"
@@ -2105,7 +2240,7 @@
    },
    "categoria": "software/compilador",
    "prioridade": "média",
-   "prioridade_origem": "proposta na criação do quadro",
+   "prioridade_origem": "decisão do Júlio",
    "estado": "Corrigida — aguardando reverificação",
    "programa": "Fase 1 (registro e ferramentas)",
    "descricao": "O aviso dizia “vale o declarado” e o estado mostrava “abrangente”.",
@@ -2161,6 +2296,11 @@
      "data": "2026-12-23",
      "evento": "Cartão criado na abertura do Quadro de Ressalvas, a partir do BCCT-Quadro-de-Ressalvas.md, rev. 01 (23/12/2026), conferido no repositório.",
      "estado": "Corrigida — aguardando reverificação"
+    },
+    {
+     "data": "2026-12-23",
+     "evento": "Prioridade proposta na criação do quadro aprovada pelo Júlio, junto com o quadro. O estado não mudou.",
+     "estado": "Corrigida — aguardando reverificação"
     }
    ],
    "atualizado": "2026-12-23"
@@ -2180,7 +2320,7 @@
    },
    "categoria": "metodologia de validação",
    "prioridade": "alta",
-   "prioridade_origem": "proposta na criação do quadro",
+   "prioridade_origem": "decisão do Júlio",
    "estado": "Aberta",
    "programa": "Fase 1 (registro e ferramentas)",
    "descricao": "O compilador não comprova a origem do oráculo nem a independência experimental: classe de comparação e independência são declaradas pelo autor.",
@@ -2226,6 +2366,11 @@
      "data": "2026-12-23",
      "evento": "Cartão criado na abertura do Quadro de Ressalvas, a partir do BCCT-Quadro-de-Ressalvas.md, rev. 01 (23/12/2026), conferido no repositório.",
      "estado": "Aberta"
+    },
+    {
+     "data": "2026-12-23",
+     "evento": "Prioridade proposta na criação do quadro aprovada pelo Júlio, junto com o quadro. O estado não mudou.",
+     "estado": "Aberta"
     }
    ],
    "atualizado": "2026-12-23"
@@ -2246,7 +2391,7 @@
    },
    "categoria": "software/compilador",
    "prioridade": "média",
-   "prioridade_origem": "proposta na criação do quadro",
+   "prioridade_origem": "decisão do Júlio",
    "estado": "Corrigida — aguardando reverificação",
    "programa": "Fase 1 (registro e ferramentas)",
    "descricao": "Grade 400 × 400 ficava “não calculada”: contavam-se cerca de (2n − 1)^k células.",
@@ -2306,6 +2451,11 @@
      "data": "2026-12-23",
      "evento": "Cartão criado na abertura do Quadro de Ressalvas, a partir do BCCT-Quadro-de-Ressalvas.md, rev. 01 (23/12/2026), conferido no repositório.",
      "estado": "Corrigida — aguardando reverificação"
+    },
+    {
+     "data": "2026-12-23",
+     "evento": "Prioridade proposta na criação do quadro aprovada pelo Júlio, junto com o quadro. O estado não mudou.",
+     "estado": "Corrigida — aguardando reverificação"
     }
    ],
    "atualizado": "2026-12-23"
@@ -2325,7 +2475,7 @@
    },
    "categoria": "dados e fontes",
    "prioridade": "alta",
-   "prioridade_origem": "proposta na criação do quadro",
+   "prioridade_origem": "decisão do Júlio",
    "estado": "Aberta",
    "programa": "Fase 1 (registro e ferramentas)",
    "descricao": "“Participou do ajuste” é inferido da legenda da Fig. 1 de Saul e Wagner; falta conferir na referência 30 se Guildner et al. participou do ajuste.",
@@ -2370,6 +2520,11 @@
     {
      "data": "2026-12-23",
      "evento": "Cartão criado na abertura do Quadro de Ressalvas, a partir do BCCT-Quadro-de-Ressalvas.md, rev. 01 (23/12/2026), conferido no repositório.",
+     "estado": "Aberta"
+    },
+    {
+     "data": "2026-12-23",
+     "evento": "Prioridade proposta na criação do quadro aprovada pelo Júlio, junto com o quadro. O estado não mudou.",
      "estado": "Aberta"
     }
    ],
@@ -2511,7 +2666,7 @@
    },
    "categoria": "documentação",
    "prioridade": "média",
-   "prioridade_origem": "proposta na criação do quadro",
+   "prioridade_origem": "decisão do Júlio",
    "estado": "Aberta",
    "programa": "Fase 1 (registro e ferramentas)",
    "descricao": "Os documentos não têm campo de situação para PQ, PB, LAC e ACH; “respondida” e “concluída” não são computáveis.",
@@ -2542,6 +2697,11 @@
      "data": "2026-12-23",
      "evento": "Cartão criado na abertura do Quadro de Ressalvas, a partir do BCCT-Quadro-de-Ressalvas.md, rev. 01 (23/12/2026), conferido no repositório.",
      "estado": "Aberta"
+    },
+    {
+     "data": "2026-12-23",
+     "evento": "Prioridade proposta na criação do quadro aprovada pelo Júlio, junto com o quadro. O estado não mudou.",
+     "estado": "Aberta"
     }
    ],
    "atualizado": "2026-12-23"
@@ -2558,7 +2718,7 @@
    },
    "categoria": "observatório",
    "prioridade": "média",
-   "prioridade_origem": "proposta na criação do quadro",
+   "prioridade_origem": "decisão do Júlio",
    "estado": "Aberta",
    "programa": "Fase 1 (registro e ferramentas)",
    "descricao": "C3 por “documento equivalente” fora do registro não é computável pelo Observatório.",
@@ -2594,6 +2754,11 @@
      "data": "2026-12-23",
      "evento": "Cartão criado na abertura do Quadro de Ressalvas, a partir do BCCT-Quadro-de-Ressalvas.md, rev. 01 (23/12/2026), conferido no repositório.",
      "estado": "Aberta"
+    },
+    {
+     "data": "2026-12-23",
+     "evento": "Prioridade proposta na criação do quadro aprovada pelo Júlio, junto com o quadro. O estado não mudou.",
+     "estado": "Aberta"
     }
    ],
    "atualizado": "2026-12-23"
@@ -2612,7 +2777,7 @@
    },
    "categoria": "observatório",
    "prioridade": "média",
-   "prioridade_origem": "proposta na criação do quadro",
+   "prioridade_origem": "decisão do Júlio",
    "estado": "Aberta",
    "programa": "Fase 1 (registro e ferramentas)",
    "descricao": "Uma entrada numa disciplina não demonstra que todas as suas âncoras foram pesquisadas.",
@@ -2648,6 +2813,11 @@
      "data": "2026-12-23",
      "evento": "Cartão criado na abertura do Quadro de Ressalvas, a partir do BCCT-Quadro-de-Ressalvas.md, rev. 01 (23/12/2026), conferido no repositório.",
      "estado": "Aberta"
+    },
+    {
+     "data": "2026-12-23",
+     "evento": "Prioridade proposta na criação do quadro aprovada pelo Júlio, junto com o quadro. O estado não mudou.",
+     "estado": "Aberta"
     }
    ],
    "atualizado": "2026-12-23"
@@ -2664,7 +2834,7 @@
    },
    "categoria": "observatório",
    "prioridade": "baixa",
-   "prioridade_origem": "proposta na criação do quadro",
+   "prioridade_origem": "decisão do Júlio",
    "estado": "Aberta",
    "programa": "Fase 1 (registro e ferramentas)",
    "descricao": "Medidas isoladas, concorrência e ambiente variável não comprovam evolução de desempenho nem comportamento no celular.",
@@ -2700,6 +2870,11 @@
      "data": "2026-12-23",
      "evento": "Cartão criado na abertura do Quadro de Ressalvas, a partir do BCCT-Quadro-de-Ressalvas.md, rev. 01 (23/12/2026), conferido no repositório.",
      "estado": "Aberta"
+    },
+    {
+     "data": "2026-12-23",
+     "evento": "Prioridade proposta na criação do quadro aprovada pelo Júlio, junto com o quadro. O estado não mudou.",
+     "estado": "Aberta"
     }
    ],
    "atualizado": "2026-12-23"
@@ -2716,7 +2891,7 @@
    },
    "categoria": "observatório",
    "prioridade": "baixa",
-   "prioridade_origem": "proposta na criação do quadro",
+   "prioridade_origem": "decisão do Júlio",
    "estado": "Limitação aceita/documentada",
    "programa": "Fase 1 (registro e ferramentas)",
    "descricao": "Métricas que não existiam numa etapa (a J não tinha compilador) não podem virar zero.",
@@ -2747,6 +2922,11 @@
      "data": "2026-12-23",
      "evento": "Cartão criado na abertura do Quadro de Ressalvas, a partir do BCCT-Quadro-de-Ressalvas.md, rev. 01 (23/12/2026), conferido no repositório.",
      "estado": "Limitação aceita/documentada"
+    },
+    {
+     "data": "2026-12-23",
+     "evento": "Prioridade proposta na criação do quadro aprovada pelo Júlio, junto com o quadro. O estado não mudou.",
+     "estado": "Limitação aceita/documentada"
     }
    ],
    "atualizado": "2026-12-23"
@@ -2766,7 +2946,7 @@
    },
    "categoria": "software/compilador",
    "prioridade": "média",
-   "prioridade_origem": "proposta na criação do quadro",
+   "prioridade_origem": "decisão do Júlio",
    "estado": "Aberta",
    "programa": "Fase 1 (registro e ferramentas)",
    "descricao": "A classificação dos testes por título ou palavra-chave é aproximada; as mutações M02 e M10 foram detectadas por um único teste cada na auditoria final da K+.",
@@ -2802,6 +2982,11 @@
      "data": "2026-12-23",
      "evento": "Cartão criado na abertura do Quadro de Ressalvas, a partir do BCCT-Quadro-de-Ressalvas.md, rev. 01 (23/12/2026), conferido no repositório.",
      "estado": "Aberta"
+    },
+    {
+     "data": "2026-12-23",
+     "evento": "Prioridade proposta na criação do quadro aprovada pelo Júlio, junto com o quadro. O estado não mudou.",
+     "estado": "Aberta"
     }
    ],
    "atualizado": "2026-12-23"
@@ -2824,7 +3009,7 @@
    },
    "categoria": "interface",
    "prioridade": "alta",
-   "prioridade_origem": "proposta na criação do quadro",
+   "prioridade_origem": "decisão do Júlio",
    "estado": "Corrigida — aguardando reverificação",
    "programa": "App",
    "descricao": "A pontuação heurística aparecia como porcentagem na tela do diagnóstico, na folha Contestar e no contexto da IA; o domínio real é [−1, +1].",
@@ -2916,6 +3101,11 @@
      "data": "2026-12-23",
      "evento": "Cartão criado na abertura do Quadro de Ressalvas, a partir do BCCT-Quadro-de-Ressalvas.md, rev. 01 (23/12/2026), conferido no repositório.",
      "estado": "Corrigida — aguardando reverificação"
+    },
+    {
+     "data": "2026-12-23",
+     "evento": "Prioridade proposta na criação do quadro aprovada pelo Júlio, junto com o quadro. O estado não mudou.",
+     "estado": "Corrigida — aguardando reverificação"
     }
    ],
    "atualizado": "2026-12-23"
@@ -2935,7 +3125,7 @@
    },
    "categoria": "observatório",
    "prioridade": "média",
-   "prioridade_origem": "proposta na criação do quadro",
+   "prioridade_origem": "decisão do Júlio",
    "estado": "Corrigida — aguardando reverificação",
    "programa": "App",
    "descricao": "LEGADO_PONTUACAO_PERCENTUAL dispensava arquivos inteiros: uma ocorrência nova num desses arquivos passava por legado.",
@@ -2995,6 +3185,11 @@
     {
      "data": "2026-12-23",
      "evento": "Cartão criado na abertura do Quadro de Ressalvas, a partir do BCCT-Quadro-de-Ressalvas.md, rev. 01 (23/12/2026), conferido no repositório.",
+     "estado": "Corrigida — aguardando reverificação"
+    },
+    {
+     "data": "2026-12-23",
+     "evento": "Prioridade proposta na criação do quadro aprovada pelo Júlio, junto com o quadro. O estado não mudou.",
      "estado": "Corrigida — aguardando reverificação"
     }
    ],
@@ -3068,7 +3263,7 @@
    },
    "categoria": "observatório",
    "prioridade": "média",
-   "prioridade_origem": "proposta na criação do quadro",
+   "prioridade_origem": "decisão do Júlio",
    "estado": "Aberta",
    "programa": "App",
    "descricao": "Aliases, construção indireta ou outros padrões podem apresentar o índice como probabilidade sem casar com os três padrões textuais.",
@@ -3104,6 +3299,11 @@
      "data": "2026-12-23",
      "evento": "Cartão criado na abertura do Quadro de Ressalvas, a partir do BCCT-Quadro-de-Ressalvas.md, rev. 01 (23/12/2026), conferido no repositório.",
      "estado": "Aberta"
+    },
+    {
+     "data": "2026-12-23",
+     "evento": "Prioridade proposta na criação do quadro aprovada pelo Júlio, junto com o quadro. O estado não mudou.",
+     "estado": "Aberta"
     }
    ],
    "atualizado": "2026-12-23"
@@ -3122,7 +3322,7 @@
    },
    "categoria": "interface",
    "prioridade": "média",
-   "prioridade_origem": "proposta na criação do quadro",
+   "prioridade_origem": "decisão do Júlio",
    "estado": "Aberta",
    "programa": "App",
    "descricao": "A interface é conferida por funções de apresentação e leitura do fonte; a renderização no Chromium foi feita à parte e não roda na suíte.",
@@ -3157,6 +3357,11 @@
      "data": "2026-12-23",
      "evento": "Cartão criado na abertura do Quadro de Ressalvas, a partir do BCCT-Quadro-de-Ressalvas.md, rev. 01 (23/12/2026), conferido no repositório.",
      "estado": "Aberta"
+    },
+    {
+     "data": "2026-12-23",
+     "evento": "Prioridade proposta na criação do quadro aprovada pelo Júlio, junto com o quadro. O estado não mudou.",
+     "estado": "Aberta"
     }
    ],
    "atualizado": "2026-12-23"
@@ -3175,7 +3380,7 @@
    },
    "categoria": "interface",
    "prioridade": "baixa",
-   "prioridade_origem": "proposta na criação do quadro",
+   "prioridade_origem": "decisão do Júlio",
    "estado": "Aberta",
    "programa": "App",
    "descricao": "O título do cartão continua “Diagnóstico provável”; a proposta é “Hipóteses de diagnóstico”.",
@@ -3210,6 +3415,11 @@
     {
      "data": "2026-12-23",
      "evento": "Cartão criado na abertura do Quadro de Ressalvas, a partir do BCCT-Quadro-de-Ressalvas.md, rev. 01 (23/12/2026), conferido no repositório.",
+     "estado": "Aberta"
+    },
+    {
+     "data": "2026-12-23",
+     "evento": "Prioridade proposta na criação do quadro aprovada pelo Júlio, junto com o quadro. O estado não mudou.",
      "estado": "Aberta"
     }
    ],
@@ -3300,7 +3510,7 @@
    },
    "categoria": "metrologia",
    "prioridade": "média",
-   "prioridade_origem": "proposta na criação do quadro",
+   "prioridade_origem": "decisão do Júlio",
    "estado": "Aberta",
    "programa": "Programa A",
    "descricao": "Falta confirmar no artigo de Guildner, Johnson e Jones se ±0,010 Pa é incerteza padrão ou expandida, o fator de abrangência e a composição isotópica da amostra.",
@@ -3342,6 +3552,11 @@
      "data": "2026-12-23",
      "evento": "Cartão criado na abertura do Quadro de Ressalvas, a partir do BCCT-Quadro-de-Ressalvas.md, rev. 01 (23/12/2026), conferido no repositório.",
      "estado": "Aberta"
+    },
+    {
+     "data": "2026-12-23",
+     "evento": "Prioridade proposta na criação do quadro aprovada pelo Júlio, junto com o quadro. O estado não mudou.",
+     "estado": "Aberta"
     }
    ],
    "atualizado": "2026-12-23"
@@ -3364,7 +3579,7 @@
    },
    "categoria": "metrologia",
    "prioridade": "alta",
-   "prioridade_origem": "proposta na criação do quadro",
+   "prioridade_origem": "decisão do Júlio",
    "estado": "Aberta",
    "programa": "Programa A",
    "descricao": "Não há orçamento de incerteza combinada para as comparações de validação nem para as grandezas de campo (SA, SR, DTD, CTOA).",
@@ -3409,6 +3624,11 @@
      "data": "2026-12-23",
      "evento": "Cartão criado na abertura do Quadro de Ressalvas, a partir do BCCT-Quadro-de-Ressalvas.md, rev. 01 (23/12/2026), conferido no repositório.",
      "estado": "Aberta"
+    },
+    {
+     "data": "2026-12-23",
+     "evento": "Prioridade proposta na criação do quadro aprovada pelo Júlio, junto com o quadro. O estado não mudou.",
+     "estado": "Aberta"
     }
    ],
    "atualizado": "2026-12-23"
@@ -3428,7 +3648,7 @@
    },
    "categoria": "metodologia de validação",
    "prioridade": "média",
-   "prioridade_origem": "proposta na criação do quadro",
+   "prioridade_origem": "decisão do Júlio",
    "estado": "Aberta",
    "programa": "Programa A",
    "descricao": "A única validação empírica do registro é pontual (T = 273,16 K) e está em R0; precisa de revisor humano R2.",
@@ -3467,6 +3687,11 @@
      "data": "2026-12-23",
      "evento": "Cartão criado na abertura do Quadro de Ressalvas, a partir do BCCT-Quadro-de-Ressalvas.md, rev. 01 (23/12/2026), conferido no repositório.",
      "estado": "Aberta"
+    },
+    {
+     "data": "2026-12-23",
+     "evento": "Prioridade proposta na criação do quadro aprovada pelo Júlio, junto com o quadro. O estado não mudou.",
+     "estado": "Aberta"
     }
    ],
    "atualizado": "2026-12-23"
@@ -3487,7 +3712,7 @@
    },
    "categoria": "ciência",
    "prioridade": "média",
-   "prioridade_origem": "proposta na criação do quadro",
+   "prioridade_origem": "decisão do Júlio",
    "estado": "Aberta",
    "programa": "Programa A",
    "descricao": "As três relações causais não têm busca de evidência contrária, de fatores de confusão nem de limites de generalização.",
@@ -3523,6 +3748,11 @@
      "data": "2026-12-23",
      "evento": "Cartão criado na abertura do Quadro de Ressalvas, a partir do BCCT-Quadro-de-Ressalvas.md, rev. 01 (23/12/2026), conferido no repositório.",
      "estado": "Aberta"
+    },
+    {
+     "data": "2026-12-23",
+     "evento": "Prioridade proposta na criação do quadro aprovada pelo Júlio, junto com o quadro. O estado não mudou.",
+     "estado": "Aberta"
     }
    ],
    "atualizado": "2026-12-23"
@@ -3543,7 +3773,7 @@
    },
    "categoria": "diagnóstico",
    "prioridade": "média",
-   "prioridade_origem": "proposta na criação do quadro",
+   "prioridade_origem": "decisão do Júlio",
    "estado": "Aberta",
    "programa": "Programa A",
    "descricao": "A regra não separa não condensáveis de sobrecarga; o teste discriminante proposto (pressão parada e equalizada contra a saturação) é hipótese sem fonte nem caso.",
@@ -3578,6 +3808,11 @@
      "data": "2026-12-23",
      "evento": "Cartão criado na abertura do Quadro de Ressalvas, a partir do BCCT-Quadro-de-Ressalvas.md, rev. 01 (23/12/2026), conferido no repositório.",
      "estado": "Aberta"
+    },
+    {
+     "data": "2026-12-23",
+     "evento": "Prioridade proposta na criação do quadro aprovada pelo Júlio, junto com o quadro. O estado não mudou.",
+     "estado": "Aberta"
     }
    ],
    "atualizado": "2026-12-23"
@@ -3597,7 +3832,7 @@
    },
    "categoria": "metodologia de validação",
    "prioridade": "média",
-   "prioridade_origem": "proposta na criação do quadro",
+   "prioridade_origem": "decisão do Júlio",
    "estado": "Aberta",
    "programa": "Programa A",
    "descricao": "A RIN não tem caso CV vinculado, e as medições de apoio podem vir do mesmo transdutor.",
@@ -3628,6 +3863,11 @@
      "data": "2026-12-23",
      "evento": "Cartão criado na abertura do Quadro de Ressalvas, a partir do BCCT-Quadro-de-Ressalvas.md, rev. 01 (23/12/2026), conferido no repositório.",
      "estado": "Aberta"
+    },
+    {
+     "data": "2026-12-23",
+     "evento": "Prioridade proposta na criação do quadro aprovada pelo Júlio, junto com o quadro. O estado não mudou.",
+     "estado": "Aberta"
     }
    ],
    "atualizado": "2026-12-23"
@@ -3646,7 +3886,7 @@
    },
    "categoria": "dados e fontes",
    "prioridade": "alta",
-   "prioridade_origem": "proposta na criação do quadro",
+   "prioridade_origem": "decisão do Júlio",
    "estado": "Aberta",
    "programa": "Programa A",
    "descricao": "O Observatório lista 19 itens do app com confiabilidade D ou E em uso (autorização AL).",
@@ -3677,6 +3917,11 @@
      "data": "2026-12-23",
      "evento": "Cartão criado na abertura do Quadro de Ressalvas, a partir do BCCT-Quadro-de-Ressalvas.md, rev. 01 (23/12/2026), conferido no repositório.",
      "estado": "Aberta"
+    },
+    {
+     "data": "2026-12-23",
+     "evento": "Prioridade proposta na criação do quadro aprovada pelo Júlio, junto com o quadro. O estado não mudou.",
+     "estado": "Aberta"
     }
    ],
    "atualizado": "2026-12-23"
@@ -3697,7 +3942,7 @@
    },
    "categoria": "metrologia",
    "prioridade": "baixa",
-   "prioridade_origem": "proposta na criação do quadro",
+   "prioridade_origem": "decisão do Júlio",
    "estado": "Aberta",
    "programa": "Programa A",
    "descricao": "Faltam GRZ específicas para constante molar dos gases, entropia molar e capacidade térmica molar.",
@@ -3732,6 +3977,11 @@
      "data": "2026-12-23",
      "evento": "Cartão criado na abertura do Quadro de Ressalvas, a partir do BCCT-Quadro-de-Ressalvas.md, rev. 01 (23/12/2026), conferido no repositório.",
      "estado": "Aberta"
+    },
+    {
+     "data": "2026-12-23",
+     "evento": "Prioridade proposta na criação do quadro aprovada pelo Júlio, junto com o quadro. O estado não mudou.",
+     "estado": "Aberta"
     }
    ],
    "atualizado": "2026-12-23"
@@ -3753,7 +4003,7 @@
    },
    "categoria": "ciência",
    "prioridade": "alta",
-   "prioridade_origem": "proposta na criação do quadro",
+   "prioridade_origem": "decisão do Júlio",
    "estado": "Aberta",
    "programa": "Programa A",
    "descricao": "Falta entrada própria do método de interpolação tabular, com erro por fluido, faixa, bolha/orvalho e perto do ponto crítico (onde o TER-003 extrapola até 6 K). Inclui a decisão pendente de autorização do MOD-0001 (A1 ou AL).",
@@ -3789,6 +4039,11 @@
      "data": "2026-12-23",
      "evento": "Cartão criado na abertura do Quadro de Ressalvas, a partir do BCCT-Quadro-de-Ressalvas.md, rev. 01 (23/12/2026), conferido no repositório.",
      "estado": "Aberta"
+    },
+    {
+     "data": "2026-12-23",
+     "evento": "Prioridade proposta na criação do quadro aprovada pelo Júlio, junto com o quadro. O estado não mudou.",
+     "estado": "Aberta"
     }
    ],
    "atualizado": "2026-12-23"
@@ -3808,7 +4063,7 @@
    },
    "categoria": "ciência",
    "prioridade": "média",
-   "prioridade_origem": "proposta na criação do quadro",
+   "prioridade_origem": "decisão do Júlio",
    "estado": "Aberta",
    "programa": "Programa A",
    "descricao": "Os números de erro do Clausius-Clapeyron são da água.",
@@ -3839,6 +4094,11 @@
      "data": "2026-12-23",
      "evento": "Cartão criado na abertura do Quadro de Ressalvas, a partir do BCCT-Quadro-de-Ressalvas.md, rev. 01 (23/12/2026), conferido no repositório.",
      "estado": "Aberta"
+    },
+    {
+     "data": "2026-12-23",
+     "evento": "Prioridade proposta na criação do quadro aprovada pelo Júlio, junto com o quadro. O estado não mudou.",
+     "estado": "Aberta"
     }
    ],
    "atualizado": "2026-12-23"
@@ -3859,7 +4119,7 @@
    },
    "categoria": "dados e fontes",
    "prioridade": "média",
-   "prioridade_origem": "proposta na criação do quadro",
+   "prioridade_origem": "decisão do Júlio",
    "estado": "Aberta",
    "programa": "Programa A",
    "descricao": "Os dados de referência foram reduzidos com a própria relação de Clapeyron e não a validam.",
@@ -3890,6 +4150,11 @@
      "data": "2026-12-23",
      "evento": "Cartão criado na abertura do Quadro de Ressalvas, a partir do BCCT-Quadro-de-Ressalvas.md, rev. 01 (23/12/2026), conferido no repositório.",
      "estado": "Aberta"
+    },
+    {
+     "data": "2026-12-23",
+     "evento": "Prioridade proposta na criação do quadro aprovada pelo Júlio, junto com o quadro. O estado não mudou.",
+     "estado": "Aberta"
     }
    ],
    "atualizado": "2026-12-23"
@@ -3908,7 +4173,7 @@
    },
    "categoria": "dados e fontes",
    "prioridade": "baixa",
-   "prioridade_origem": "proposta na criação do quadro",
+   "prioridade_origem": "decisão do Júlio",
    "estado": "Aberta",
    "programa": "Programa A",
    "descricao": "É a origem das incertezas do SR1-86 (§7) e não foi consultada.",
@@ -3939,6 +4204,11 @@
      "data": "2026-12-23",
      "evento": "Cartão criado na abertura do Quadro de Ressalvas, a partir do BCCT-Quadro-de-Ressalvas.md, rev. 01 (23/12/2026), conferido no repositório.",
      "estado": "Aberta"
+    },
+    {
+     "data": "2026-12-23",
+     "evento": "Prioridade proposta na criação do quadro aprovada pelo Júlio, junto com o quadro. O estado não mudou.",
+     "estado": "Aberta"
     }
    ],
    "atualizado": "2026-12-23"
@@ -3958,7 +4228,7 @@
    },
    "categoria": "dados e fontes",
    "prioridade": "média",
-   "prioridade_origem": "proposta na criação do quadro",
+   "prioridade_origem": "decisão do Júlio",
    "estado": "A confirmar",
    "programa": "Programa A",
    "descricao": "Verificar a consistência publicada entre as formulações; concordância modelo × modelo ou com CoolProp é verificação cruzada, não validação nem orçamento de incerteza, e perto do ponto crítico exige tratamento próprio.",
@@ -3992,6 +4262,11 @@
      "data": "2026-12-23",
      "evento": "Cartão criado na abertura do Quadro de Ressalvas, a partir do BCCT-Quadro-de-Ressalvas.md, rev. 01 (23/12/2026), conferido no repositório.",
      "estado": "A confirmar"
+    },
+    {
+     "data": "2026-12-23",
+     "evento": "Prioridade proposta na criação do quadro aprovada pelo Júlio, junto com o quadro. O estado não mudou.",
+     "estado": "A confirmar"
     }
    ],
    "atualizado": "2026-12-23"
@@ -4012,7 +4287,7 @@
    },
    "categoria": "metrologia",
    "prioridade": "baixa",
-   "prioridade_origem": "proposta na criação do quadro",
+   "prioridade_origem": "decisão do Júlio",
    "estado": "Aberta",
    "programa": "Programa A",
    "descricao": "O R da IAPWS-95 difere em 1,1 × 10⁻⁵ do valor com CODATA 2022 e a massa molar do G5; para usar a formulação, vale o valor da formulação.",
@@ -4043,6 +4318,11 @@
      "data": "2026-12-23",
      "evento": "Cartão criado na abertura do Quadro de Ressalvas, a partir do BCCT-Quadro-de-Ressalvas.md, rev. 01 (23/12/2026), conferido no repositório.",
      "estado": "Aberta"
+    },
+    {
+     "data": "2026-12-23",
+     "evento": "Prioridade proposta na criação do quadro aprovada pelo Júlio, junto com o quadro. O estado não mudou.",
+     "estado": "Aberta"
     }
    ],
    "atualizado": "2026-12-23"
@@ -4059,7 +4339,7 @@
    },
    "categoria": "software/compilador",
    "prioridade": "média",
-   "prioridade_origem": "proposta na criação do quadro",
+   "prioridade_origem": "decisão do Júlio",
    "estado": "Aberta",
    "programa": "Programa A",
    "descricao": "Em ponto flutuante, 0,01 °C + 273,15 dá um valor abaixo do ponto triplo. O compilador converte em decimal exato; as conversões do app nos limites das tabelas não foram examinadas.",
@@ -4090,6 +4370,11 @@
      "data": "2026-12-23",
      "evento": "Cartão criado na abertura do Quadro de Ressalvas, a partir do BCCT-Quadro-de-Ressalvas.md, rev. 01 (23/12/2026), conferido no repositório.",
      "estado": "Aberta"
+    },
+    {
+     "data": "2026-12-23",
+     "evento": "Prioridade proposta na criação do quadro aprovada pelo Júlio, junto com o quadro. O estado não mudou.",
+     "estado": "Aberta"
     }
    ],
    "atualizado": "2026-12-23"
@@ -4111,7 +4396,7 @@
    },
    "categoria": "dados e fontes",
    "prioridade": "baixa",
-   "prioridade_origem": "proposta na criação do quadro",
+   "prioridade_origem": "decisão do Júlio",
    "estado": "Aberta",
    "programa": "Programa A",
    "descricao": "Tensão textual na p. 47 sobre a sobrecarga; ponto inconsistente da condição 08 na p. 157 (provável erro de rótulo); referência sem falha não extraída.",
@@ -4142,6 +4427,11 @@
      "data": "2026-12-23",
      "evento": "Cartão criado na abertura do Quadro de Ressalvas, a partir do BCCT-Quadro-de-Ressalvas.md, rev. 01 (23/12/2026), conferido no repositório.",
      "estado": "Aberta"
+    },
+    {
+     "data": "2026-12-23",
+     "evento": "Prioridade proposta na criação do quadro aprovada pelo Júlio, junto com o quadro. O estado não mudou.",
+     "estado": "Aberta"
     }
    ],
    "atualizado": "2026-12-23"
@@ -4164,7 +4454,7 @@
    },
    "categoria": "ciência",
    "prioridade": "média",
-   "prioridade_origem": "proposta na criação do quadro",
+   "prioridade_origem": "decisão do Júlio",
    "estado": "Aberta",
    "programa": "Programa A",
    "descricao": "As CAU vêm de um equipamento (R410A, válvula termostática).",
@@ -4195,6 +4485,11 @@
      "data": "2026-12-23",
      "evento": "Cartão criado na abertura do Quadro de Ressalvas, a partir do BCCT-Quadro-de-Ressalvas.md, rev. 01 (23/12/2026), conferido no repositório.",
      "estado": "Aberta"
+    },
+    {
+     "data": "2026-12-23",
+     "evento": "Prioridade proposta na criação do quadro aprovada pelo Júlio, junto com o quadro. O estado não mudou.",
+     "estado": "Aberta"
     }
    ],
    "atualizado": "2026-12-23"
@@ -4217,7 +4512,7 @@
    },
    "categoria": "dados e fontes",
    "prioridade": "média",
-   "prioridade_origem": "proposta na criação do quadro",
+   "prioridade_origem": "decisão do Júlio",
    "estado": "Aberta",
    "programa": "Programa A",
    "descricao": "ASHRAE SE 2004, Callen e JCGM 101 são alvos; Guildner et al. é usado por citação. WAGNER-PRUSS-1993 ganhou avaliação completa na L (versão 2).",
@@ -4257,6 +4552,11 @@
      "data": "2026-12-23",
      "evento": "Cartão criado na abertura do Quadro de Ressalvas, a partir do BCCT-Quadro-de-Ressalvas.md, rev. 01 (23/12/2026), conferido no repositório.",
      "estado": "Aberta"
+    },
+    {
+     "data": "2026-12-23",
+     "evento": "Prioridade proposta na criação do quadro aprovada pelo Júlio, junto com o quadro. O estado não mudou.",
+     "estado": "Aberta"
     }
    ],
    "atualizado": "2026-12-23"
@@ -4275,7 +4575,7 @@
    },
    "categoria": "software/compilador",
    "prioridade": "baixa",
-   "prioridade_origem": "proposta na criação do quadro",
+   "prioridade_origem": "decisão do Júlio",
    "estado": "Aberta",
    "programa": "Programa A",
    "descricao": "Hipóteses, condições de contorno, regiões excluídas, composição e restrições de aplicação ficam em texto.",
@@ -4306,6 +4606,11 @@
      "data": "2026-12-23",
      "evento": "Cartão criado na abertura do Quadro de Ressalvas, a partir do BCCT-Quadro-de-Ressalvas.md, rev. 01 (23/12/2026), conferido no repositório.",
      "estado": "Aberta"
+    },
+    {
+     "data": "2026-12-23",
+     "evento": "Prioridade proposta na criação do quadro aprovada pelo Júlio, junto com o quadro. O estado não mudou.",
+     "estado": "Aberta"
     }
    ],
    "atualizado": "2026-12-23"
@@ -4326,7 +4631,7 @@
    },
    "categoria": "revisão/governança",
    "prioridade": "alta",
-   "prioridade_origem": "proposta na criação do quadro",
+   "prioridade_origem": "decisão do Júlio",
    "estado": "Aberta",
    "programa": "Fase 1 (registro e ferramentas)",
    "descricao": "As entradas estão em R0/A0. Identificação documental do revisor não é autenticação; checagem de importações e identificação de revisores não provam independência causal ou experimental. Concordância entre IAs, compilação ou contagem de testes não substituem evidência independente.",
@@ -4362,6 +4667,11 @@
      "data": "2026-12-23",
      "evento": "Cartão criado na abertura do Quadro de Ressalvas, a partir do BCCT-Quadro-de-Ressalvas.md, rev. 01 (23/12/2026), conferido no repositório.",
      "estado": "Aberta"
+    },
+    {
+     "data": "2026-12-23",
+     "evento": "Prioridade proposta na criação do quadro aprovada pelo Júlio, junto com o quadro. O estado não mudou.",
+     "estado": "Aberta"
     }
    ],
    "atualizado": "2026-12-23"
@@ -4378,7 +4688,7 @@
    },
    "categoria": "metodologia de validação",
    "prioridade": "alta",
-   "prioridade_origem": "proposta na criação do quadro",
+   "prioridade_origem": "decisão do Júlio",
    "estado": "Planejada",
    "programa": "Fase 1 (registro e ferramentas)",
    "descricao": "Onde ficam os casos CV reservados, para que quem escreve as regras não os veja, é decisão da etapa R.",
@@ -4414,6 +4724,11 @@
      "data": "2026-12-23",
      "evento": "Cartão criado na abertura do Quadro de Ressalvas, a partir do BCCT-Quadro-de-Ressalvas.md, rev. 01 (23/12/2026), conferido no repositório.",
      "estado": "Planejada"
+    },
+    {
+     "data": "2026-12-23",
+     "evento": "Prioridade proposta na criação do quadro aprovada pelo Júlio, junto com o quadro. O estado não mudou.",
+     "estado": "Planejada"
     }
    ],
    "atualizado": "2026-12-23"
@@ -4432,7 +4747,7 @@
    },
    "categoria": "software/compilador",
    "prioridade": "baixa",
-   "prioridade_origem": "proposta na criação do quadro",
+   "prioridade_origem": "decisão do Júlio",
    "estado": "Planejada",
    "programa": "Fase 1 (registro e ferramentas)",
    "descricao": "Os itens de aplicação (TER, DIA, ...) ainda não têm esquema no registro.",
@@ -4468,6 +4783,11 @@
      "data": "2026-12-23",
      "evento": "Cartão criado na abertura do Quadro de Ressalvas, a partir do BCCT-Quadro-de-Ressalvas.md, rev. 01 (23/12/2026), conferido no repositório.",
      "estado": "Planejada"
+    },
+    {
+     "data": "2026-12-23",
+     "evento": "Prioridade proposta na criação do quadro aprovada pelo Júlio, junto com o quadro. O estado não mudou.",
+     "estado": "Planejada"
     }
    ],
    "atualizado": "2026-12-23"
@@ -4486,7 +4806,7 @@
    },
    "categoria": "diagnóstico",
    "prioridade": "baixa",
-   "prioridade_origem": "proposta na criação do quadro",
+   "prioridade_origem": "decisão do Júlio",
    "estado": "Aberta",
    "programa": "Fase 1 (registro e ferramentas)",
    "descricao": "Causa e efeito das CAU usam nomes curtos até existir vocabulário estruturado de falhas e sintomas (distinto do vocabulário de espécies do AF-03).",
@@ -4517,6 +4837,11 @@
      "data": "2026-12-23",
      "evento": "Cartão criado na abertura do Quadro de Ressalvas, a partir do BCCT-Quadro-de-Ressalvas.md, rev. 01 (23/12/2026), conferido no repositório.",
      "estado": "Aberta"
+    },
+    {
+     "data": "2026-12-23",
+     "evento": "Prioridade proposta na criação do quadro aprovada pelo Júlio, junto com o quadro. O estado não mudou.",
+     "estado": "Aberta"
     }
    ],
    "atualizado": "2026-12-23"
@@ -4533,7 +4858,7 @@
    },
    "categoria": "metodologia de validação",
    "prioridade": "média",
-   "prioridade_origem": "proposta na criação do quadro",
+   "prioridade_origem": "decisão do Júlio",
    "estado": "Limitação aceita/documentada",
    "programa": "Fase 1 (registro e ferramentas)",
    "descricao": "O JSON Schema e o compilador não conferem se uma equação está certa nem se a fonte diz o que a entrada afirma; regras fora do esquema só valem rodando o validador.",
@@ -4574,6 +4899,11 @@
      "data": "2026-12-23",
      "evento": "Cartão criado na abertura do Quadro de Ressalvas, a partir do BCCT-Quadro-de-Ressalvas.md, rev. 01 (23/12/2026), conferido no repositório.",
      "estado": "Limitação aceita/documentada"
+    },
+    {
+     "data": "2026-12-23",
+     "evento": "Prioridade proposta na criação do quadro aprovada pelo Júlio, junto com o quadro. O estado não mudou.",
+     "estado": "Limitação aceita/documentada"
     }
    ],
    "atualizado": "2026-12-23"
@@ -4590,7 +4920,7 @@
    },
    "categoria": "software/compilador",
    "prioridade": "baixa",
-   "prioridade_origem": "proposta na criação do quadro",
+   "prioridade_origem": "decisão do Júlio",
    "estado": "Limitação aceita/documentada",
    "programa": "Fase 1 (registro e ferramentas)",
    "descricao": "A BCCT roda só no desenvolvimento e não entra no bundle; isso é decisão de arquitetura, não defeito.",
@@ -4626,6 +4956,11 @@
      "data": "2026-12-23",
      "evento": "Cartão criado na abertura do Quadro de Ressalvas, a partir do BCCT-Quadro-de-Ressalvas.md, rev. 01 (23/12/2026), conferido no repositório.",
      "estado": "Limitação aceita/documentada"
+    },
+    {
+     "data": "2026-12-23",
+     "evento": "Prioridade proposta na criação do quadro aprovada pelo Júlio, junto com o quadro. O estado não mudou.",
+     "estado": "Limitação aceita/documentada"
     }
    ],
    "atualizado": "2026-12-23"
@@ -4642,7 +4977,7 @@
    },
    "categoria": "revisão/governança",
    "prioridade": "média",
-   "prioridade_origem": "proposta na criação do quadro",
+   "prioridade_origem": "decisão do Júlio",
    "estado": "Aberta",
    "programa": "Fase 1 (registro e ferramentas)",
    "descricao": "A auditoria externa (ChatGPT) conferiu integridade, documentos, patches, telas e testes isolados; não reexecutou a suíte completa nem fez validação experimental. O relatório do Claude é evidência declarada de execução, não certificação.",
@@ -4672,6 +5007,11 @@
      "data": "2026-12-23",
      "evento": "Cartão criado na abertura do Quadro de Ressalvas, a partir do BCCT-Quadro-de-Ressalvas.md, rev. 01 (23/12/2026), conferido no repositório.",
      "estado": "Aberta"
+    },
+    {
+     "data": "2026-12-23",
+     "evento": "Prioridade proposta na criação do quadro aprovada pelo Júlio, junto com o quadro. O estado não mudou.",
+     "estado": "Aberta"
     }
    ],
    "atualizado": "2026-12-23"
@@ -4688,7 +5028,7 @@
    },
    "categoria": "revisão/governança",
    "prioridade": "baixa",
-   "prioridade_origem": "proposta na criação do quadro",
+   "prioridade_origem": "decisão do Júlio",
    "estado": "Aberta",
    "programa": "Fase 1 (registro e ferramentas)",
    "descricao": "O prefixo RSV-nnnn foi registrado no BCCT-04 §1, item 6, mas não entrou em PREFIXOS_RESERVADOS do validador do registro, porque isso exigiria mudar o esquema comum das entradas científicas (formaDeId). Uma chave de fonte com a forma RSV-nnnn seria aceita como fonte.",
@@ -4728,6 +5068,11 @@
     {
      "data": "2026-12-23",
      "evento": "Aberto na criação do quadro. O prefixo foi acrescentado ao validador e retirado, porque o teste dos esquemas exige a mesma lista no esquema comum, que não foi autorizado mudar.",
+     "estado": "Aberta"
+    },
+    {
+     "data": "2026-12-23",
+     "evento": "Prioridade proposta na criação do quadro aprovada pelo Júlio, junto com o quadro. O estado não mudou.",
      "estado": "Aberta"
     }
    ],

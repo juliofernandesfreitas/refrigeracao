@@ -1,6 +1,6 @@
 # BCCT-14 · Relatório de execução da Fase 1
 
-**Base de Conhecimento Científico e Técnico (BCCT)** · versão 5.3 · 2026-12-23
+**Base de Conhecimento Científico e Técnico (BCCT)** · versão 5.4 · 2026-12-23
 
 | Campo | Valor |
 |---|---|
@@ -1761,6 +1761,8 @@ A conciliação com o documento está no BCCT-15 §6. Os ACH-J01 a ACH-J07 entra
 
 O pedido autorizou só criar, estruturar e preencher o quadro. Nenhuma correção listada nele foi feita, e o código do app não mudou. Nas ferramentas, entraram um módulo novo (`tools/bcct/ressalvas.ts`) e um passo no `gerar.mjs`. O validador e o compilador do registro não mudaram.
 
+O Júlio aprovou o quadro e as prioridades propostas em 2026-12-23 (BCCT-15, versão 1.1). Nenhum estado de cartão mudou, e nada foi corrigido.
+
 ---
 
 ## 7. Etapa R
@@ -1784,3 +1786,4 @@ O pedido autorizou só criar, estruturar e preencher o quadro. Nenhuma correçã
 | 5.1 | 2026-12-23 | §6.5: decisão do Júlio sobre o AL-03, registrado como ACH-27. O texto anterior era “Essa classificação como legado é escolha minha, não decisão do Júlio. Também cabe a ele decidir se o achado ganha ID ACH.” Também mudaram: a linha do I-16 (27 ACH desde 2026-12-23), a tabela de alertas e o §6.9 |
 | 5.2 | 2026-12-23 | §6.10 nova: correção do ACH-27, aprovada pelo Júlio. Mudaram também o campo “Código alterado” (antes começava com “Nenhum código do app.”), a linha do AL-03 na tabela de alertas, a limitação da varredura (antes: “Uma probabilidade exibida sem o padrão “pontuação × 100 com %” escapa dela.”) e o §6.9 |
 | 5.3 | 2026-12-23 | §6.11 nova: Quadro de Ressalvas ([BCCT-15](BCCT-15-QUADRO-DE-RESSALVAS.md)) |
+| 5.4 | 2026-12-23 | §6.11: aprovação do Quadro de Ressalvas pelo Júlio |

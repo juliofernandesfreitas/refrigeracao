@@ -21,7 +21,7 @@
 | [12](BCCT-12-ARQUITETURA-DE-CONSUMO-DO-CONHECIMENTO.md) | Arquitetura de consumo | Como a base cresce e chega ao celular sem pesar; respostas ARQ-01 a ARQ-10; motor universal de inferência | Aprovada (versão 2.4); etapas J, K e K+ (com a complementação final) executadas |
 | [13](BCCT-13-RELATORIO-DA-SEGUNDA-REVISAO.md) | Relatório da segunda revisão | O que foi aceito, recusado ou modificado da revisão do ChatGPT; inconsistências; pendências; próxima etapa | Avaliado (1.1): decisões e autorização da Fase 1 |
 | [14](BCCT-14-RELATORIO-DA-FASE-1.md) | Relatório da Fase 1 | O que cada etapa da Fase 1 (J, K, L, R) a consolidação K+ e a complementação final da K+ entregaram: arquivos, testes, resultados, limitações e critérios de aceitação | Etapas J, K, K+ (com a complementação final) e L apresentadas; R não iniciada, à espera da aprovação da L |
-| [15](BCCT-15-QUADRO-DE-RESSALVAS.md) | Quadro de Ressalvas Científicas e Técnicas | Registro permanente das ressalvas de auditoria, revisão e etapa (achados, limitações, riscos, lacunas, verificações pendentes e correções), com cartões, estados, evidências e histórico; [quadro](ressalvas/quadro.md) e [painel](ressalvas/painel.html) gerados | Criado em 2026-12-23 (73 cartões); atualizado a cada auditoria, revisão e etapa |
+| [15](BCCT-15-QUADRO-DE-RESSALVAS.md) | Quadro de Ressalvas Científicas e Técnicas | Registro permanente das ressalvas de auditoria, revisão e etapa (achados, limitações, riscos, lacunas, verificações pendentes e correções), com cartões, estados, evidências e histórico; [quadro](ressalvas/quadro.md) e [painel](ressalvas/painel.html) gerados | Aprovado em 2026-12-23 (73 cartões, versão 1.1); atualizado a cada auditoria, revisão e etapa |
 
 ## Registro legível por máquina
 

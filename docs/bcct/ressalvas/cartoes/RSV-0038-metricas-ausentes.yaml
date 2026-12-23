@@ -10,7 +10,7 @@ origem:
   procedencia: repositório e conversa
 categoria: observatório
 prioridade: baixa
-prioridade_origem: proposta na criação do quadro
+prioridade_origem: decisão do Júlio
 estado: Limitação aceita/documentada
 programa: Fase 1 (registro e ferramentas)
 descricao: Métricas que não existiam numa etapa (a J não tinha compilador) não podem virar zero.
@@ -35,5 +35,8 @@ limitacoes_residuais: []
 historico:
 - data: '2026-12-23'
   evento: Cartão criado na abertura do Quadro de Ressalvas, a partir do BCCT-Quadro-de-Ressalvas.md, rev. 01 (23/12/2026), conferido no repositório.
+  estado: Limitação aceita/documentada
+- data: '2026-12-23'
+  evento: Prioridade proposta na criação do quadro aprovada pelo Júlio, junto com o quadro. O estado não mudou.
   estado: Limitação aceita/documentada
 atualizado: '2026-12-23'

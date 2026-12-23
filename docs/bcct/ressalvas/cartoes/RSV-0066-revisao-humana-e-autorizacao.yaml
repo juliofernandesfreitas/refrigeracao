@@ -13,7 +13,7 @@ origem:
   procedencia: repositório
 categoria: revisão/governança
 prioridade: alta
-prioridade_origem: proposta na criação do quadro
+prioridade_origem: decisão do Júlio
 estado: Aberta
 programa: Fase 1 (registro e ferramentas)
 descricao: As entradas estão em R0/A0. Identificação documental do revisor não é autenticação; checagem de importações e identificação de revisores não provam independência causal ou experimental. Concordância
@@ -42,5 +42,8 @@ limitacoes_residuais: []
 historico:
 - data: '2026-12-23'
   evento: Cartão criado na abertura do Quadro de Ressalvas, a partir do BCCT-Quadro-de-Ressalvas.md, rev. 01 (23/12/2026), conferido no repositório.
+  estado: Aberta
+- data: '2026-12-23'
+  evento: Prioridade proposta na criação do quadro aprovada pelo Júlio, junto com o quadro. O estado não mudou.
   estado: Aberta
 atualizado: '2026-12-23'

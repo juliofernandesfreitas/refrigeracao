@@ -193,7 +193,7 @@ Nenhum cartão.
 | IDs históricos e relacionados | ACH-J01 |
 | Origem | Auditoria externa da etapa J (ChatGPT), recuperada da conversa; consolidação curta, não a reprodução das sondas originais · a confirmar · etapa J · procedência: conversa recuperada |
 | Categoria | metodologia de validação |
-| Prioridade | alta (proposta na criação do quadro) |
+| Prioridade | alta (decisão do Júlio) |
 | Estado | A confirmar |
 | Programa | Fase 1 (registro e ferramentas) |
 | Descrição | Uma declaração de validação pode ter sido aceita sem evidência correspondente, independente e suficiente. |
@@ -211,7 +211,7 @@ Nenhum cartão.
 | Autorização de uso | não se aplica |
 | Reverificação | nenhuma registrada |
 | Limitações residuais | — |
-| Histórico | 2026-12-23: Cartão criado na abertura do Quadro de Ressalvas, a partir do BCCT-Quadro-de-Ressalvas.md, rev. 01 (23/12/2026), conferido no repositório. [A confirmar] |
+| Histórico | 2026-12-23: Cartão criado na abertura do Quadro de Ressalvas, a partir do BCCT-Quadro-de-Ressalvas.md, rev. 01 (23/12/2026), conferido no repositório. [A confirmar] · 2026-12-23: Prioridade proposta na criação do quadro aprovada pelo Júlio, junto com o quadro. O estado não mudou. [A confirmar] |
 | Atualizado | 2026-12-23 |
 
 ### RSV-0002
@@ -223,7 +223,7 @@ Nenhum cartão.
 | IDs históricos e relacionados | ACH-J02 |
 | Origem | Auditoria externa da etapa J (ChatGPT), recuperada da conversa; consolidação curta, não a reprodução das sondas originais · a confirmar · etapa J · procedência: conversa recuperada |
 | Categoria | revisão/governança |
-| Prioridade | média (proposta na criação do quadro) |
+| Prioridade | média (decisão do Júlio) |
 | Estado | A confirmar |
 | Programa | Fase 1 (registro e ferramentas) |
 | Descrição | Conteúdo pode ter sido promovido a E2 sem os requisitos documentais correspondentes. |
@@ -241,7 +241,7 @@ Nenhum cartão.
 | Autorização de uso | não se aplica |
 | Reverificação | nenhuma registrada |
 | Limitações residuais | — |
-| Histórico | 2026-12-23: Cartão criado na abertura do Quadro de Ressalvas, a partir do BCCT-Quadro-de-Ressalvas.md, rev. 01 (23/12/2026), conferido no repositório. [A confirmar] |
+| Histórico | 2026-12-23: Cartão criado na abertura do Quadro de Ressalvas, a partir do BCCT-Quadro-de-Ressalvas.md, rev. 01 (23/12/2026), conferido no repositório. [A confirmar] · 2026-12-23: Prioridade proposta na criação do quadro aprovada pelo Júlio, junto com o quadro. O estado não mudou. [A confirmar] |
 | Atualizado | 2026-12-23 |
 
 ### RSV-0003
@@ -253,7 +253,7 @@ Nenhum cartão.
 | IDs históricos e relacionados | ACH-J03 |
 | Origem | Auditoria externa da etapa J (ChatGPT), recuperada da conversa; consolidação curta, não a reprodução das sondas originais · a confirmar · etapa J · procedência: conversa recuperada |
 | Categoria | ciência |
-| Prioridade | alta (proposta na criação do quadro) |
+| Prioridade | alta (decisão do Júlio) |
 | Estado | A confirmar |
 | Programa | Fase 1 (registro e ferramentas) |
 | Descrição | Relação causal (CAU) pode chegar a E3 sem fundamentação, fontes, evidências, limites e condições de causalidade. |
@@ -271,7 +271,7 @@ Nenhum cartão.
 | Autorização de uso | não se aplica |
 | Reverificação | nenhuma registrada |
 | Limitações residuais | — |
-| Histórico | 2026-12-23: Cartão criado na abertura do Quadro de Ressalvas, a partir do BCCT-Quadro-de-Ressalvas.md, rev. 01 (23/12/2026), conferido no repositório. [A confirmar] |
+| Histórico | 2026-12-23: Cartão criado na abertura do Quadro de Ressalvas, a partir do BCCT-Quadro-de-Ressalvas.md, rev. 01 (23/12/2026), conferido no repositório. [A confirmar] · 2026-12-23: Prioridade proposta na criação do quadro aprovada pelo Júlio, junto com o quadro. O estado não mudou. [A confirmar] |
 | Atualizado | 2026-12-23 |
 
 ### RSV-0004
@@ -283,7 +283,7 @@ Nenhum cartão.
 | IDs históricos e relacionados | ACH-J04 |
 | Origem | Auditoria externa da etapa J (ChatGPT), recuperada da conversa; consolidação curta, não a reprodução das sondas originais · a confirmar · etapa J · procedência: conversa recuperada |
 | Categoria | revisão/governança |
-| Prioridade | alta (proposta na criação do quadro) |
+| Prioridade | alta (decisão do Júlio) |
 | Estado | A confirmar |
 | Programa | Fase 1 (registro e ferramentas) |
 | Descrição | Conhecimento ainda em E0 pode receber autorização de uso incompatível com a classe e os requisitos de uso. |
@@ -301,7 +301,7 @@ Nenhum cartão.
 | Autorização de uso | não se aplica |
 | Reverificação | nenhuma registrada |
 | Limitações residuais | — |
-| Histórico | 2026-12-23: Cartão criado na abertura do Quadro de Ressalvas, a partir do BCCT-Quadro-de-Ressalvas.md, rev. 01 (23/12/2026), conferido no repositório. [A confirmar] |
+| Histórico | 2026-12-23: Cartão criado na abertura do Quadro de Ressalvas, a partir do BCCT-Quadro-de-Ressalvas.md, rev. 01 (23/12/2026), conferido no repositório. [A confirmar] · 2026-12-23: Prioridade proposta na criação do quadro aprovada pelo Júlio, junto com o quadro. O estado não mudou. [A confirmar] |
 | Atualizado | 2026-12-23 |
 
 ### RSV-0005
@@ -313,7 +313,7 @@ Nenhum cartão.
 | IDs históricos e relacionados | ACH-J05 |
 | Origem | Auditoria externa da etapa J (ChatGPT), recuperada da conversa; consolidação curta, não a reprodução das sondas originais · a confirmar · etapa J · procedência: conversa recuperada |
 | Categoria | dados e fontes |
-| Prioridade | média (proposta na criação do quadro) |
+| Prioridade | média (decisão do Júlio) |
 | Estado | A confirmar |
 | Programa | Fase 1 (registro e ferramentas) |
 | Descrição | Relato de experiência (EXP) pode ser tratado como evidência confirmada sem método e rastreabilidade. |
@@ -331,7 +331,7 @@ Nenhum cartão.
 | Autorização de uso | não se aplica |
 | Reverificação | nenhuma registrada |
 | Limitações residuais | — |
-| Histórico | 2026-12-23: Cartão criado na abertura do Quadro de Ressalvas, a partir do BCCT-Quadro-de-Ressalvas.md, rev. 01 (23/12/2026), conferido no repositório. [A confirmar] |
+| Histórico | 2026-12-23: Cartão criado na abertura do Quadro de Ressalvas, a partir do BCCT-Quadro-de-Ressalvas.md, rev. 01 (23/12/2026), conferido no repositório. [A confirmar] · 2026-12-23: Prioridade proposta na criação do quadro aprovada pelo Júlio, junto com o quadro. O estado não mudou. [A confirmar] |
 | Atualizado | 2026-12-23 |
 
 ### RSV-0006
@@ -343,7 +343,7 @@ Nenhum cartão.
 | IDs históricos e relacionados | ACH-J06 |
 | Origem | Auditoria externa da etapa J (ChatGPT), recuperada da conversa; consolidação curta, não a reprodução das sondas originais · a confirmar · etapa J · procedência: conversa recuperada |
 | Categoria | software/compilador |
-| Prioridade | média (proposta na criação do quadro) |
+| Prioridade | média (decisão do Júlio) |
 | Estado | A confirmar |
 | Programa | Fase 1 (registro e ferramentas) |
 | Descrição | O histórico de uma entrada pode aceitar versões duplicadas ou incoerentes. |
@@ -361,7 +361,7 @@ Nenhum cartão.
 | Autorização de uso | não se aplica |
 | Reverificação | nenhuma registrada |
 | Limitações residuais | — |
-| Histórico | 2026-12-23: Cartão criado na abertura do Quadro de Ressalvas, a partir do BCCT-Quadro-de-Ressalvas.md, rev. 01 (23/12/2026), conferido no repositório. [A confirmar] |
+| Histórico | 2026-12-23: Cartão criado na abertura do Quadro de Ressalvas, a partir do BCCT-Quadro-de-Ressalvas.md, rev. 01 (23/12/2026), conferido no repositório. [A confirmar] · 2026-12-23: Prioridade proposta na criação do quadro aprovada pelo Júlio, junto com o quadro. O estado não mudou. [A confirmar] |
 | Atualizado | 2026-12-23 |
 
 ### RSV-0007
@@ -373,7 +373,7 @@ Nenhum cartão.
 | IDs históricos e relacionados | ACH-J07 |
 | Origem | Auditoria externa da etapa J (ChatGPT), recuperada da conversa; consolidação curta, não a reprodução das sondas originais · a confirmar · etapa J · procedência: conversa recuperada |
 | Categoria | software/compilador |
-| Prioridade | média (proposta na criação do quadro) |
+| Prioridade | média (decisão do Júlio) |
 | Estado | A confirmar |
 | Programa | Fase 1 (registro e ferramentas) |
 | Descrição | Referências a caminhos fora das raízes autorizadas podem passar, inclusive por normalização e travessia de diretórios. |
@@ -391,7 +391,7 @@ Nenhum cartão.
 | Autorização de uso | não se aplica |
 | Reverificação | nenhuma registrada |
 | Limitações residuais | — |
-| Histórico | 2026-12-23: Cartão criado na abertura do Quadro de Ressalvas, a partir do BCCT-Quadro-de-Ressalvas.md, rev. 01 (23/12/2026), conferido no repositório. [A confirmar] |
+| Histórico | 2026-12-23: Cartão criado na abertura do Quadro de Ressalvas, a partir do BCCT-Quadro-de-Ressalvas.md, rev. 01 (23/12/2026), conferido no repositório. [A confirmar] · 2026-12-23: Prioridade proposta na criação do quadro aprovada pelo Júlio, junto com o quadro. O estado não mudou. [A confirmar] |
 | Atualizado | 2026-12-23 |
 
 ### RSV-0008
@@ -403,7 +403,7 @@ Nenhum cartão.
 | IDs históricos e relacionados | K-AUD-01 |
 | Origem | Auditoria externa da etapa K; consolidação K+ · 2026-12-10 · etapa K · procedência: repositório e conversa |
 | Categoria | metodologia de validação |
-| Prioridade | alta (proposta na criação do quadro) |
+| Prioridade | alta (decisão do Júlio) |
 | Estado | Corrigida — aguardando reverificação |
 | Programa | Fase 1 (registro e ferramentas) |
 | Descrição | Um caso CV podia ser dado como aprovado sem comparação real entre o resultado e o oráculo. |
@@ -422,7 +422,7 @@ Nenhum cartão.
 | Autorização de uso | não se aplica |
 | Reverificação | nenhuma registrada |
 | Limitações residuais | — |
-| Histórico | 2026-12-10: Corrigido na etapa K+ (commit be76973), com teste adversarial que falhava antes. [Corrigida — aguardando reverificação] · 2026-12-23: Cartão criado na abertura do Quadro de Ressalvas, a partir do BCCT-Quadro-de-Ressalvas.md, rev. 01 (23/12/2026), conferido no repositório. [Corrigida — aguardando reverificação] |
+| Histórico | 2026-12-10: Corrigido na etapa K+ (commit be76973), com teste adversarial que falhava antes. [Corrigida — aguardando reverificação] · 2026-12-23: Cartão criado na abertura do Quadro de Ressalvas, a partir do BCCT-Quadro-de-Ressalvas.md, rev. 01 (23/12/2026), conferido no repositório. [Corrigida — aguardando reverificação] · 2026-12-23: Prioridade proposta na criação do quadro aprovada pelo Júlio, junto com o quadro. O estado não mudou. [Corrigida — aguardando reverificação] |
 | Atualizado | 2026-12-23 |
 
 ### RSV-0009
@@ -434,7 +434,7 @@ Nenhum cartão.
 | IDs históricos e relacionados | K-AUD-02 |
 | Origem | Auditoria externa da etapa K; consolidação K+ · 2026-12-10 · etapa K · procedência: repositório e conversa |
 | Categoria | software/compilador |
-| Prioridade | média (proposta na criação do quadro) |
+| Prioridade | média (decisão do Júlio) |
 | Estado | Corrigida — aguardando reverificação |
 | Programa | Fase 1 (registro e ferramentas) |
 | Descrição | Casos e verificações podiam ter rótulos duplicados ou ambíguos. |
@@ -453,7 +453,7 @@ Nenhum cartão.
 | Autorização de uso | não se aplica |
 | Reverificação | nenhuma registrada |
 | Limitações residuais | — |
-| Histórico | 2026-12-10: Corrigido na etapa K+ (commit be76973), com teste adversarial que falhava antes. [Corrigida — aguardando reverificação] · 2026-12-23: Cartão criado na abertura do Quadro de Ressalvas, a partir do BCCT-Quadro-de-Ressalvas.md, rev. 01 (23/12/2026), conferido no repositório. [Corrigida — aguardando reverificação] |
+| Histórico | 2026-12-10: Corrigido na etapa K+ (commit be76973), com teste adversarial que falhava antes. [Corrigida — aguardando reverificação] · 2026-12-23: Cartão criado na abertura do Quadro de Ressalvas, a partir do BCCT-Quadro-de-Ressalvas.md, rev. 01 (23/12/2026), conferido no repositório. [Corrigida — aguardando reverificação] · 2026-12-23: Prioridade proposta na criação do quadro aprovada pelo Júlio, junto com o quadro. O estado não mudou. [Corrigida — aguardando reverificação] |
 | Atualizado | 2026-12-23 |
 
 ### RSV-0010
@@ -465,7 +465,7 @@ Nenhum cartão.
 | IDs históricos e relacionados | K-AUD-03 |
 | Origem | Auditoria externa da etapa K; consolidação K+ · 2026-12-10 · etapa K · procedência: repositório e conversa |
 | Categoria | metodologia de validação |
-| Prioridade | alta (proposta na criação do quadro) |
+| Prioridade | alta (decisão do Júlio) |
 | Estado | Corrigida — aguardando reverificação |
 | Programa | Fase 1 (registro e ferramentas) |
 | Descrição | Os níveis de validação científica eram atribuídos sem os critérios do BCCT-10 §1.3; comparação entre modelos podia subir a VC. |
@@ -484,7 +484,7 @@ Nenhum cartão.
 | Autorização de uso | não se aplica |
 | Reverificação | nenhuma registrada |
 | Limitações residuais | Classe e independência das comparações continuam declaradas pelo autor → RSV-0029 |
-| Histórico | 2026-12-10: Corrigido na etapa K+ (commit be76973), com teste adversarial que falhava antes. [Corrigida — aguardando reverificação] · 2026-12-23: Cartão criado na abertura do Quadro de Ressalvas, a partir do BCCT-Quadro-de-Ressalvas.md, rev. 01 (23/12/2026), conferido no repositório. [Corrigida — aguardando reverificação] |
+| Histórico | 2026-12-10: Corrigido na etapa K+ (commit be76973), com teste adversarial que falhava antes. [Corrigida — aguardando reverificação] · 2026-12-23: Cartão criado na abertura do Quadro de Ressalvas, a partir do BCCT-Quadro-de-Ressalvas.md, rev. 01 (23/12/2026), conferido no repositório. [Corrigida — aguardando reverificação] · 2026-12-23: Prioridade proposta na criação do quadro aprovada pelo Júlio, junto com o quadro. O estado não mudou. [Corrigida — aguardando reverificação] |
 | Atualizado | 2026-12-23 |
 
 ### RSV-0011
@@ -496,7 +496,7 @@ Nenhum cartão.
 | IDs históricos e relacionados | K-AUD-04 |
 | Origem | Auditoria externa da etapa K; consolidação K+ · 2026-12-10 · etapa K · procedência: repositório e conversa |
 | Categoria | software/compilador |
-| Prioridade | média (proposta na criação do quadro) |
+| Prioridade | média (decisão do Júlio) |
 | Estado | Corrigida — aguardando reverificação |
 | Programa | Fase 1 (registro e ferramentas) |
 | Descrição | Uma exceção qualquer do executor era contada como recusa correta fora do domínio. |
@@ -515,7 +515,7 @@ Nenhum cartão.
 | Autorização de uso | não se aplica |
 | Reverificação | nenhuma registrada |
 | Limitações residuais | Acompanhamento: conferir também a recusa indevida dentro do domínio físico declarado. Não declarado como erro atual (a confirmar). |
-| Histórico | 2026-12-10: Corrigido na etapa K+ (commit be76973), com teste adversarial que falhava antes. [Corrigida — aguardando reverificação] · 2026-12-23: Cartão criado na abertura do Quadro de Ressalvas, a partir do BCCT-Quadro-de-Ressalvas.md, rev. 01 (23/12/2026), conferido no repositório. [Corrigida — aguardando reverificação] |
+| Histórico | 2026-12-10: Corrigido na etapa K+ (commit be76973), com teste adversarial que falhava antes. [Corrigida — aguardando reverificação] · 2026-12-23: Cartão criado na abertura do Quadro de Ressalvas, a partir do BCCT-Quadro-de-Ressalvas.md, rev. 01 (23/12/2026), conferido no repositório. [Corrigida — aguardando reverificação] · 2026-12-23: Prioridade proposta na criação do quadro aprovada pelo Júlio, junto com o quadro. O estado não mudou. [Corrigida — aguardando reverificação] |
 | Atualizado | 2026-12-23 |
 
 ### RSV-0012
@@ -527,7 +527,7 @@ Nenhum cartão.
 | IDs históricos e relacionados | K-AUD-05 |
 | Origem | Auditoria externa da etapa K; consolidação K+ · 2026-12-10 · etapa K · procedência: repositório e conversa |
 | Categoria | software/compilador |
-| Prioridade | alta (proposta na criação do quadro) |
+| Prioridade | alta (decisão do Júlio) |
 | Estado | Corrigida — aguardando reverificação |
 | Programa | Fase 1 (registro e ferramentas) |
 | Descrição | A evidência de verificação não era estruturada; título de teste com ID não prova execução. |
@@ -546,7 +546,7 @@ Nenhum cartão.
 | Autorização de uso | não se aplica |
 | Reverificação | nenhuma registrada |
 | Limitações residuais | Identidade da função executada → RSV-0018; Posição da função pelo V8 → RSV-0022; Fecho de importações → RSV-0023 |
-| Histórico | 2026-12-10: Corrigido na etapa K+ (commit be76973), com teste adversarial que falhava antes. [Corrigida — aguardando reverificação] · 2026-12-23: Cartão criado na abertura do Quadro de Ressalvas, a partir do BCCT-Quadro-de-Ressalvas.md, rev. 01 (23/12/2026), conferido no repositório. [Corrigida — aguardando reverificação] |
+| Histórico | 2026-12-10: Corrigido na etapa K+ (commit be76973), com teste adversarial que falhava antes. [Corrigida — aguardando reverificação] · 2026-12-23: Cartão criado na abertura do Quadro de Ressalvas, a partir do BCCT-Quadro-de-Ressalvas.md, rev. 01 (23/12/2026), conferido no repositório. [Corrigida — aguardando reverificação] · 2026-12-23: Prioridade proposta na criação do quadro aprovada pelo Júlio, junto com o quadro. O estado não mudou. [Corrigida — aguardando reverificação] |
 | Atualizado | 2026-12-23 |
 
 ### RSV-0013
@@ -558,7 +558,7 @@ Nenhum cartão.
 | IDs históricos e relacionados | K-AUD-06 |
 | Origem | Auditoria externa da etapa K; consolidação K+ · 2026-12-10 · etapa K · procedência: repositório e conversa |
 | Categoria | revisão/governança |
-| Prioridade | alta (proposta na criação do quadro) |
+| Prioridade | alta (decisão do Júlio) |
 | Estado | Corrigida — aguardando reverificação |
 | Programa | Fase 1 (registro e ferramentas) |
 | Descrição | Autorização de uso não considerava as dependências diretas e transitivas. |
@@ -577,7 +577,7 @@ Nenhum cartão.
 | Autorização de uso | não se aplica |
 | Reverificação | nenhuma registrada |
 | Limitações residuais | — |
-| Histórico | 2026-12-10: Corrigido na etapa K+ (commit be76973), com teste adversarial que falhava antes. [Corrigida — aguardando reverificação] · 2026-12-23: Cartão criado na abertura do Quadro de Ressalvas, a partir do BCCT-Quadro-de-Ressalvas.md, rev. 01 (23/12/2026), conferido no repositório. [Corrigida — aguardando reverificação] |
+| Histórico | 2026-12-10: Corrigido na etapa K+ (commit be76973), com teste adversarial que falhava antes. [Corrigida — aguardando reverificação] · 2026-12-23: Cartão criado na abertura do Quadro de Ressalvas, a partir do BCCT-Quadro-de-Ressalvas.md, rev. 01 (23/12/2026), conferido no repositório. [Corrigida — aguardando reverificação] · 2026-12-23: Prioridade proposta na criação do quadro aprovada pelo Júlio, junto com o quadro. O estado não mudou. [Corrigida — aguardando reverificação] |
 | Atualizado | 2026-12-23 |
 
 ### RSV-0014
@@ -589,7 +589,7 @@ Nenhum cartão.
 | IDs históricos e relacionados | K-AUD-07 |
 | Origem | Auditoria externa da etapa K; consolidação K+ · 2026-12-10 · etapa K · procedência: repositório e conversa |
 | Categoria | revisão/governança |
-| Prioridade | alta (proposta na criação do quadro) |
+| Prioridade | alta (decisão do Júlio) |
 | Estado | Corrigida — aguardando reverificação |
 | Programa | Fase 1 (registro e ferramentas) |
 | Descrição | O registro de revisão não identificava o revisor de forma estruturada; IA podia figurar como revisor. |
@@ -608,7 +608,7 @@ Nenhum cartão.
 | Autorização de uso | não se aplica |
 | Reverificação | nenhuma registrada |
 | Limitações residuais | Identificação documental sem autenticação criptográfica; revisão humana real ainda inexistente → RSV-0066 |
-| Histórico | 2026-12-10: Corrigido na etapa K+ (commit be76973), com teste adversarial que falhava antes. [Corrigida — aguardando reverificação] · 2026-12-23: Cartão criado na abertura do Quadro de Ressalvas, a partir do BCCT-Quadro-de-Ressalvas.md, rev. 01 (23/12/2026), conferido no repositório. [Corrigida — aguardando reverificação] |
+| Histórico | 2026-12-10: Corrigido na etapa K+ (commit be76973), com teste adversarial que falhava antes. [Corrigida — aguardando reverificação] · 2026-12-23: Cartão criado na abertura do Quadro de Ressalvas, a partir do BCCT-Quadro-de-Ressalvas.md, rev. 01 (23/12/2026), conferido no repositório. [Corrigida — aguardando reverificação] · 2026-12-23: Prioridade proposta na criação do quadro aprovada pelo Júlio, junto com o quadro. O estado não mudou. [Corrigida — aguardando reverificação] |
 | Atualizado | 2026-12-23 |
 
 ### RSV-0015
@@ -620,7 +620,7 @@ Nenhum cartão.
 | IDs históricos e relacionados | K-AUD-08 |
 | Origem | Auditoria externa da etapa K; consolidação K+ · 2026-12-10 · etapa K · procedência: repositório e conversa |
 | Categoria | metrologia |
-| Prioridade | alta (proposta na criação do quadro) |
+| Prioridade | alta (decisão do Júlio) |
 | Estado | Corrigida — aguardando reverificação |
 | Programa | Fase 1 (registro e ferramentas) |
 | Descrição | Tolerâncias não distinguiam erro computacional, erro de modelo e incerteza experimental. |
@@ -639,7 +639,7 @@ Nenhum cartão.
 | Autorização de uso | não se aplica |
 | Reverificação | nenhuma registrada |
 | Limitações residuais | Orçamento de incerteza combinada continua pendente → RSV-0048 |
-| Histórico | 2026-12-10: Corrigido na etapa K+ (commit be76973), com teste adversarial que falhava antes. [Corrigida — aguardando reverificação] · 2026-12-23: Cartão criado na abertura do Quadro de Ressalvas, a partir do BCCT-Quadro-de-Ressalvas.md, rev. 01 (23/12/2026), conferido no repositório. [Corrigida — aguardando reverificação] |
+| Histórico | 2026-12-10: Corrigido na etapa K+ (commit be76973), com teste adversarial que falhava antes. [Corrigida — aguardando reverificação] · 2026-12-23: Cartão criado na abertura do Quadro de Ressalvas, a partir do BCCT-Quadro-de-Ressalvas.md, rev. 01 (23/12/2026), conferido no repositório. [Corrigida — aguardando reverificação] · 2026-12-23: Prioridade proposta na criação do quadro aprovada pelo Júlio, junto com o quadro. O estado não mudou. [Corrigida — aguardando reverificação] |
 | Atualizado | 2026-12-23 |
 
 ### RSV-0016
@@ -651,7 +651,7 @@ Nenhum cartão.
 | IDs históricos e relacionados | K-AUD-09, KP-03, AF-06, AF-07, AF-09 |
 | Origem | Auditoria externa da etapa K; consolidação K+ · 2026-12-10 · etapa K · procedência: repositório e conversa |
 | Categoria | metodologia de validação |
-| Prioridade | alta (proposta na criação do quadro) |
+| Prioridade | alta (decisão do Júlio) |
 | Estado | Corrigida — aguardando reverificação |
 | Programa | Fase 1 (registro e ferramentas) |
 | Descrição | A validação não declarava escopo; pontos isolados podiam sugerir validação abrangente. |
@@ -670,7 +670,7 @@ Nenhum cartão.
 | Autorização de uso | não se aplica |
 | Reverificação | nenhuma registrada |
 | Limitações residuais | Geometria da cobertura não prova validade física contínua → RSV-0033 |
-| Histórico | 2026-12-10: Corrigido na etapa K+ (commit be76973), com teste adversarial que falhava antes. [Corrigida — aguardando reverificação] · 2026-12-13: Domínios estruturados (commit 1530c7c). [Corrigida — aguardando reverificação] · 2026-12-17: AF-06, AF-07 e AF-09 (commit dc8cc5e). [Corrigida — aguardando reverificação] · 2026-12-23: Cartão criado na abertura do Quadro de Ressalvas, a partir do BCCT-Quadro-de-Ressalvas.md, rev. 01 (23/12/2026), conferido no repositório. [Corrigida — aguardando reverificação] |
+| Histórico | 2026-12-10: Corrigido na etapa K+ (commit be76973), com teste adversarial que falhava antes. [Corrigida — aguardando reverificação] · 2026-12-13: Domínios estruturados (commit 1530c7c). [Corrigida — aguardando reverificação] · 2026-12-17: AF-06, AF-07 e AF-09 (commit dc8cc5e). [Corrigida — aguardando reverificação] · 2026-12-23: Cartão criado na abertura do Quadro de Ressalvas, a partir do BCCT-Quadro-de-Ressalvas.md, rev. 01 (23/12/2026), conferido no repositório. [Corrigida — aguardando reverificação] · 2026-12-23: Prioridade proposta na criação do quadro aprovada pelo Júlio, junto com o quadro. O estado não mudou. [Corrigida — aguardando reverificação] |
 | Atualizado | 2026-12-23 |
 
 ### RSV-0017
@@ -682,7 +682,7 @@ Nenhum cartão.
 | IDs históricos e relacionados | K-AUD-10, MOD-0001, TER-002 |
 | Origem | Auditoria externa da etapa K; consolidação K+ · 2026-12-10 · etapa K · procedência: repositório e conversa |
 | Categoria | ciência |
-| Prioridade | alta (proposta na criação do quadro) |
+| Prioridade | alta (decisão do Júlio) |
 | Estado | Corrigida — aguardando reverificação |
 | Programa | Fase 1 (registro e ferramentas) |
 | Descrição | O registro associava o MOD-0001 (Clausius-Clapeyron) à implementação TER-002 como se fossem a mesma coisa. |
@@ -701,7 +701,7 @@ Nenhum cartão.
 | Autorização de uso | não se aplica |
 | Reverificação | nenhuma registrada |
 | Limitações residuais | Entrada própria do método de interpolação e erro por fluido e faixa → RSV-0055 |
-| Histórico | 2026-12-10: Corrigido na etapa K+ (commit be76973), com teste adversarial que falhava antes. [Corrigida — aguardando reverificação] · 2026-12-23: Cartão criado na abertura do Quadro de Ressalvas, a partir do BCCT-Quadro-de-Ressalvas.md, rev. 01 (23/12/2026), conferido no repositório. [Corrigida — aguardando reverificação] |
+| Histórico | 2026-12-10: Corrigido na etapa K+ (commit be76973), com teste adversarial que falhava antes. [Corrigida — aguardando reverificação] · 2026-12-23: Cartão criado na abertura do Quadro de Ressalvas, a partir do BCCT-Quadro-de-Ressalvas.md, rev. 01 (23/12/2026), conferido no repositório. [Corrigida — aguardando reverificação] · 2026-12-23: Prioridade proposta na criação do quadro aprovada pelo Júlio, junto com o quadro. O estado não mudou. [Corrigida — aguardando reverificação] |
 | Atualizado | 2026-12-23 |
 
 ### RSV-0018
@@ -713,7 +713,7 @@ Nenhum cartão.
 | IDs históricos e relacionados | KP-01, AF-01, AF-02, K-AUD-05 |
 | Origem | Pedido de complementação final da K+ (fragilidades KP) · 2026-12-13 · etapa K+ · procedência: repositório |
 | Categoria | software/compilador |
-| Prioridade | alta (proposta na criação do quadro) |
+| Prioridade | alta (decisão do Júlio) |
 | Estado | Corrigida — aguardando reverificação |
 | Programa | Fase 1 (registro e ferramentas) |
 | Descrição | O registro de executores declarava a função do app usada num caso, mas nada conferia que era essa a função executada. |
@@ -732,7 +732,7 @@ Nenhum cartão.
 | Autorização de uso | não se aplica |
 | Reverificação | nenhuma registrada |
 | Limitações residuais | Procedência depende do inspetor do V8; não é autenticação criptográfica → RSV-0022; Fecho de importações sem node_modules → RSV-0023 |
-| Histórico | 2026-12-13: Corrigido na complementação final da K+ (commit 1530c7c). [Corrigida — aguardando reverificação] · 2026-12-17: A auditoria final da K+ (por IA) apontou resíduos (AF-01, AF-02), corrigidos na etapa L (commit dc8cc5e). [Corrigida — aguardando reverificação] · 2026-12-23: Cartão criado na abertura do Quadro de Ressalvas, a partir do BCCT-Quadro-de-Ressalvas.md, rev. 01 (23/12/2026), conferido no repositório. [Corrigida — aguardando reverificação] |
+| Histórico | 2026-12-13: Corrigido na complementação final da K+ (commit 1530c7c). [Corrigida — aguardando reverificação] · 2026-12-17: A auditoria final da K+ (por IA) apontou resíduos (AF-01, AF-02), corrigidos na etapa L (commit dc8cc5e). [Corrigida — aguardando reverificação] · 2026-12-23: Cartão criado na abertura do Quadro de Ressalvas, a partir do BCCT-Quadro-de-Ressalvas.md, rev. 01 (23/12/2026), conferido no repositório. [Corrigida — aguardando reverificação] · 2026-12-23: Prioridade proposta na criação do quadro aprovada pelo Júlio, junto com o quadro. O estado não mudou. [Corrigida — aguardando reverificação] |
 | Atualizado | 2026-12-23 |
 
 ### RSV-0019
@@ -744,7 +744,7 @@ Nenhum cartão.
 | IDs históricos e relacionados | KP-02, AF-03, AF-04, AF-05 |
 | Origem | Pedido de complementação final da K+ (fragilidades KP) · 2026-12-13 · etapa K+ · procedência: repositório |
 | Categoria | metrologia |
-| Prioridade | alta (proposta na criação do quadro) |
+| Prioridade | alta (decisão do Júlio) |
 | Estado | Corrigida — aguardando reverificação |
 | Programa | Fase 1 (registro e ferramentas) |
 | Descrição | Grandezas de espécies diferentes e mesma dimensão (pressão e densidade de energia, por exemplo) podiam ser trocadas. |
@@ -763,7 +763,7 @@ Nenhum cartão.
 | Autorização de uso | não se aplica |
 | Reverificação | nenhuma registrada |
 | Limitações residuais | Vocabulário de espécies precisa de manutenção para espécies novas → RSV-0024 |
-| Histórico | 2026-12-13: Corrigido na complementação final da K+ (commit 1530c7c). [Corrigida — aguardando reverificação] · 2026-12-17: A auditoria final da K+ (por IA) apontou resíduos (AF-03, AF-04, AF-05), corrigidos na etapa L (commit dc8cc5e). [Corrigida — aguardando reverificação] · 2026-12-23: Cartão criado na abertura do Quadro de Ressalvas, a partir do BCCT-Quadro-de-Ressalvas.md, rev. 01 (23/12/2026), conferido no repositório. [Corrigida — aguardando reverificação] |
+| Histórico | 2026-12-13: Corrigido na complementação final da K+ (commit 1530c7c). [Corrigida — aguardando reverificação] · 2026-12-17: A auditoria final da K+ (por IA) apontou resíduos (AF-03, AF-04, AF-05), corrigidos na etapa L (commit dc8cc5e). [Corrigida — aguardando reverificação] · 2026-12-23: Cartão criado na abertura do Quadro de Ressalvas, a partir do BCCT-Quadro-de-Ressalvas.md, rev. 01 (23/12/2026), conferido no repositório. [Corrigida — aguardando reverificação] · 2026-12-23: Prioridade proposta na criação do quadro aprovada pelo Júlio, junto com o quadro. O estado não mudou. [Corrigida — aguardando reverificação] |
 | Atualizado | 2026-12-23 |
 
 ### RSV-0020
@@ -775,7 +775,7 @@ Nenhum cartão.
 | IDs históricos e relacionados | KP-03, AF-06, K-AUD-09 |
 | Origem | Pedido de complementação final da K+ (fragilidades KP) · 2026-12-13 · etapa K+ · procedência: repositório |
 | Categoria | metodologia de validação |
-| Prioridade | alta (proposta na criação do quadro) |
+| Prioridade | alta (decisão do Júlio) |
 | Estado | Corrigida — aguardando reverificação |
 | Programa | Fase 1 (registro e ferramentas) |
 | Descrição | Pontos isolados podiam ser lidos como validação de um intervalo contínuo. |
@@ -794,7 +794,7 @@ Nenhum cartão.
 | Autorização de uso | não se aplica |
 | Reverificação | nenhuma registrada |
 | Limitações residuais | Validação física entre os pontos não está demonstrada → RSV-0033 |
-| Histórico | 2026-12-13: Corrigido na complementação final da K+ (commit 1530c7c). [Corrigida — aguardando reverificação] · 2026-12-17: A auditoria final da K+ (por IA) apontou resíduos (AF-06), corrigidos na etapa L (commit dc8cc5e). [Corrigida — aguardando reverificação] · 2026-12-23: Cartão criado na abertura do Quadro de Ressalvas, a partir do BCCT-Quadro-de-Ressalvas.md, rev. 01 (23/12/2026), conferido no repositório. [Corrigida — aguardando reverificação] |
+| Histórico | 2026-12-13: Corrigido na complementação final da K+ (commit 1530c7c). [Corrigida — aguardando reverificação] · 2026-12-17: A auditoria final da K+ (por IA) apontou resíduos (AF-06), corrigidos na etapa L (commit dc8cc5e). [Corrigida — aguardando reverificação] · 2026-12-23: Cartão criado na abertura do Quadro de Ressalvas, a partir do BCCT-Quadro-de-Ressalvas.md, rev. 01 (23/12/2026), conferido no repositório. [Corrigida — aguardando reverificação] · 2026-12-23: Prioridade proposta na criação do quadro aprovada pelo Júlio, junto com o quadro. O estado não mudou. [Corrigida — aguardando reverificação] |
 | Atualizado | 2026-12-23 |
 
 ### RSV-0021
@@ -806,7 +806,7 @@ Nenhum cartão.
 | IDs históricos e relacionados | K-AUD-03, AF-08 |
 | Origem | Divergência registrada na K+ (BCCT-14 §4.10, item 2) e decidida pelo Júlio · 2026-12-13 · etapa K+ · procedência: repositório |
 | Categoria | metodologia de validação |
-| Prioridade | alta (proposta na criação do quadro) |
+| Prioridade | alta (decisão do Júlio) |
 | Estado | Corrigida — aguardando reverificação |
 | Programa | Fase 1 (registro e ferramentas) |
 | Descrição | O BCCT-10 §1.3 admitia VC2 por outra formulação; o BCCT-12 §7.9, regra 3, só deixava a VC subir com experimento ou campo. |
@@ -825,7 +825,7 @@ Nenhum cartão.
 | Autorização de uso | não se aplica |
 | Reverificação | nenhuma registrada |
 | Limitações residuais | Classe e independência da comparação continuam declaradas pelo autor → RSV-0029 |
-| Histórico | 2026-12-13: Decisão do Júlio aplicada na complementação final da K+ (commit 1530c7c). [Corrigida — aguardando reverificação] · 2026-12-23: Cartão criado na abertura do Quadro de Ressalvas, a partir do BCCT-Quadro-de-Ressalvas.md, rev. 01 (23/12/2026), conferido no repositório. [Corrigida — aguardando reverificação] |
+| Histórico | 2026-12-13: Decisão do Júlio aplicada na complementação final da K+ (commit 1530c7c). [Corrigida — aguardando reverificação] · 2026-12-23: Cartão criado na abertura do Quadro de Ressalvas, a partir do BCCT-Quadro-de-Ressalvas.md, rev. 01 (23/12/2026), conferido no repositório. [Corrigida — aguardando reverificação] · 2026-12-23: Prioridade proposta na criação do quadro aprovada pelo Júlio, junto com o quadro. O estado não mudou. [Corrigida — aguardando reverificação] |
 | Atualizado | 2026-12-23 |
 
 ### RSV-0022
@@ -837,7 +837,7 @@ Nenhum cartão.
 | IDs históricos e relacionados | AF-01, KP-01, K-AUD-05 |
 | Origem | Auditoria final da K+ (autoverificação por IA, pacote BCCT-AUDITORIA-FINAL-K-PLUS.zip) · 2026-12-17 · etapa K+ final · procedência: repositório |
 | Categoria | software/compilador |
-| Prioridade | alta (proposta na criação do quadro) |
+| Prioridade | alta (decisão do Júlio) |
 | Estado | Corrigida — aguardando reverificação |
 | Programa | Fase 1 (registro e ferramentas) |
 | Descrição | A procedência era o par (arquivo, nome): um método homônimo ou uma função renomeada recebia a declaração. |
@@ -856,7 +856,7 @@ Nenhum cartão.
 | Autorização de uso | não se aplica |
 | Reverificação | nenhuma registrada |
 | Limitações residuais | Mecanismo documental dependente do inspetor do V8; não autentica criptograficamente a identidade |
-| Histórico | 2026-12-17: Corrigido na etapa L (commit dc8cc5e), com teste que falhava antes. [Corrigida — aguardando reverificação] · 2026-12-23: Cartão criado na abertura do Quadro de Ressalvas, a partir do BCCT-Quadro-de-Ressalvas.md, rev. 01 (23/12/2026), conferido no repositório. [Corrigida — aguardando reverificação] |
+| Histórico | 2026-12-17: Corrigido na etapa L (commit dc8cc5e), com teste que falhava antes. [Corrigida — aguardando reverificação] · 2026-12-23: Cartão criado na abertura do Quadro de Ressalvas, a partir do BCCT-Quadro-de-Ressalvas.md, rev. 01 (23/12/2026), conferido no repositório. [Corrigida — aguardando reverificação] · 2026-12-23: Prioridade proposta na criação do quadro aprovada pelo Júlio, junto com o quadro. O estado não mudou. [Corrigida — aguardando reverificação] |
 | Atualizado | 2026-12-23 |
 
 ### RSV-0023
@@ -868,7 +868,7 @@ Nenhum cartão.
 | IDs históricos e relacionados | AF-02, KP-01, K-AUD-05 |
 | Origem | Auditoria final da K+ (autoverificação por IA, pacote BCCT-AUDITORIA-FINAL-K-PLUS.zip) · 2026-12-17 · etapa K+ final · procedência: repositório |
 | Categoria | software/compilador |
-| Prioridade | média (proposta na criação do quadro) |
+| Prioridade | média (decisão do Júlio) |
 | Estado | Corrigida — aguardando reverificação |
 | Programa | Fase 1 (registro e ferramentas) |
 | Descrição | O hash cobria só o arquivo da função; mudar uma dependência não mudava a evidência. |
@@ -887,7 +887,7 @@ Nenhum cartão.
 | Autorização de uso | não se aplica |
 | Reverificação | nenhuma registrada |
 | Limitações residuais | O fecho não inclui pacotes de node_modules e inclui import type; avaliar manifesto/lockfile e procedência transitiva quando pertinente |
-| Histórico | 2026-12-17: Corrigido na etapa L (commit dc8cc5e), com teste que falhava antes. [Corrigida — aguardando reverificação] · 2026-12-23: Cartão criado na abertura do Quadro de Ressalvas, a partir do BCCT-Quadro-de-Ressalvas.md, rev. 01 (23/12/2026), conferido no repositório. [Corrigida — aguardando reverificação] |
+| Histórico | 2026-12-17: Corrigido na etapa L (commit dc8cc5e), com teste que falhava antes. [Corrigida — aguardando reverificação] · 2026-12-23: Cartão criado na abertura do Quadro de Ressalvas, a partir do BCCT-Quadro-de-Ressalvas.md, rev. 01 (23/12/2026), conferido no repositório. [Corrigida — aguardando reverificação] · 2026-12-23: Prioridade proposta na criação do quadro aprovada pelo Júlio, junto com o quadro. O estado não mudou. [Corrigida — aguardando reverificação] |
 | Atualizado | 2026-12-23 |
 
 ### RSV-0024
@@ -899,7 +899,7 @@ Nenhum cartão.
 | IDs históricos e relacionados | AF-03, KP-02 |
 | Origem | Auditoria final da K+ (autoverificação por IA, pacote BCCT-AUDITORIA-FINAL-K-PLUS.zip) · 2026-12-17 · etapa K+ final · procedência: repositório |
 | Categoria | metrologia |
-| Prioridade | média (proposta na criação do quadro) |
+| Prioridade | média (decisão do Júlio) |
 | Estado | Corrigida — aguardando reverificação |
 | Programa | Fase 1 (registro e ferramentas) |
 | Descrição | Vocabulário de espécie aberto: “torque” com joule era aceito. |
@@ -918,7 +918,7 @@ Nenhum cartão.
 | Autorização de uso | não se aplica |
 | Reverificação | nenhuma registrada |
 | Limitações residuais | Espécies novas exigem manutenção do vocabulário |
-| Histórico | 2026-12-17: Corrigido na etapa L (commit dc8cc5e), com teste que falhava antes. [Corrigida — aguardando reverificação] · 2026-12-23: Cartão criado na abertura do Quadro de Ressalvas, a partir do BCCT-Quadro-de-Ressalvas.md, rev. 01 (23/12/2026), conferido no repositório. [Corrigida — aguardando reverificação] |
+| Histórico | 2026-12-17: Corrigido na etapa L (commit dc8cc5e), com teste que falhava antes. [Corrigida — aguardando reverificação] · 2026-12-23: Cartão criado na abertura do Quadro de Ressalvas, a partir do BCCT-Quadro-de-Ressalvas.md, rev. 01 (23/12/2026), conferido no repositório. [Corrigida — aguardando reverificação] · 2026-12-23: Prioridade proposta na criação do quadro aprovada pelo Júlio, junto com o quadro. O estado não mudou. [Corrigida — aguardando reverificação] |
 | Atualizado | 2026-12-23 |
 
 ### RSV-0025
@@ -930,7 +930,7 @@ Nenhum cartão.
 | IDs históricos e relacionados | AF-04, KP-02 |
 | Origem | Auditoria final da K+ (autoverificação por IA, pacote BCCT-AUDITORIA-FINAL-K-PLUS.zip) · 2026-12-17 · etapa K+ final · procedência: repositório |
 | Categoria | metrologia |
-| Prioridade | média (proposta na criação do quadro) |
+| Prioridade | média (decisão do Júlio) |
 | Estado | Corrigida — aguardando reverificação |
 | Programa | Fase 1 (registro e ferramentas) |
 | Descrição | Pressão e_um densidade volumétrica de energia era aceito, e o escopo herdava a GRZ. |
@@ -949,7 +949,7 @@ Nenhum cartão.
 | Autorização de uso | não se aplica |
 | Reverificação | nenhuma registrada |
 | Limitações residuais | — |
-| Histórico | 2026-12-17: Corrigido na etapa L (commit dc8cc5e), com teste que falhava antes. [Corrigida — aguardando reverificação] · 2026-12-23: Cartão criado na abertura do Quadro de Ressalvas, a partir do BCCT-Quadro-de-Ressalvas.md, rev. 01 (23/12/2026), conferido no repositório. [Corrigida — aguardando reverificação] |
+| Histórico | 2026-12-17: Corrigido na etapa L (commit dc8cc5e), com teste que falhava antes. [Corrigida — aguardando reverificação] · 2026-12-23: Cartão criado na abertura do Quadro de Ressalvas, a partir do BCCT-Quadro-de-Ressalvas.md, rev. 01 (23/12/2026), conferido no repositório. [Corrigida — aguardando reverificação] · 2026-12-23: Prioridade proposta na criação do quadro aprovada pelo Júlio, junto com o quadro. O estado não mudou. [Corrigida — aguardando reverificação] |
 | Atualizado | 2026-12-23 |
 
 ### RSV-0026
@@ -961,7 +961,7 @@ Nenhum cartão.
 | IDs históricos e relacionados | AF-05, KP-02 |
 | Origem | Auditoria final da K+ (autoverificação por IA, pacote BCCT-AUDITORIA-FINAL-K-PLUS.zip) · 2026-12-17 · etapa K+ final · procedência: repositório |
 | Categoria | metrologia |
-| Prioridade | alta (proposta na criação do quadro) |
+| Prioridade | alta (decisão do Júlio) |
 | Estado | Corrigida — aguardando reverificação |
 | Programa | Fase 1 (registro e ferramentas) |
 | Descrição | Pressão e_um frequência era aceito. |
@@ -980,7 +980,7 @@ Nenhum cartão.
 | Autorização de uso | não se aplica |
 | Reverificação | nenhuma registrada |
 | Limitações residuais | — |
-| Histórico | 2026-12-17: Corrigido na etapa L (commit dc8cc5e), com teste que falhava antes. [Corrigida — aguardando reverificação] · 2026-12-23: Cartão criado na abertura do Quadro de Ressalvas, a partir do BCCT-Quadro-de-Ressalvas.md, rev. 01 (23/12/2026), conferido no repositório. [Corrigida — aguardando reverificação] |
+| Histórico | 2026-12-17: Corrigido na etapa L (commit dc8cc5e), com teste que falhava antes. [Corrigida — aguardando reverificação] · 2026-12-23: Cartão criado na abertura do Quadro de Ressalvas, a partir do BCCT-Quadro-de-Ressalvas.md, rev. 01 (23/12/2026), conferido no repositório. [Corrigida — aguardando reverificação] · 2026-12-23: Prioridade proposta na criação do quadro aprovada pelo Júlio, junto com o quadro. O estado não mudou. [Corrigida — aguardando reverificação] |
 | Atualizado | 2026-12-23 |
 
 ### RSV-0027
@@ -992,7 +992,7 @@ Nenhum cartão.
 | IDs históricos e relacionados | AF-06, KP-03, K-AUD-09 |
 | Origem | Auditoria final da K+ (autoverificação por IA, pacote BCCT-AUDITORIA-FINAL-K-PLUS.zip) · 2026-12-17 · etapa K+ final · procedência: repositório |
 | Categoria | metodologia de validação |
-| Prioridade | alta (proposta na criação do quadro) |
+| Prioridade | alta (decisão do Júlio) |
 | Estado | Corrigida — aguardando reverificação |
 | Programa | Fase 1 (registro e ferramentas) |
 | Descrição | Dois pontos nos extremos com espaçamento máximo de 1000 K davam VC1 “abrangente”, sem erro. |
@@ -1011,7 +1011,7 @@ Nenhum cartão.
 | Autorização de uso | não se aplica |
 | Reverificação | nenhuma registrada |
 | Limitações residuais | Espaçamento logo abaixo do limite geométrico ainda pode passar; R1 é autorrevisão, não revisão científica independente → RSV-0033 |
-| Histórico | 2026-12-17: Corrigido na etapa L (commit dc8cc5e), com teste que falhava antes. [Corrigida — aguardando reverificação] · 2026-12-23: Cartão criado na abertura do Quadro de Ressalvas, a partir do BCCT-Quadro-de-Ressalvas.md, rev. 01 (23/12/2026), conferido no repositório. [Corrigida — aguardando reverificação] |
+| Histórico | 2026-12-17: Corrigido na etapa L (commit dc8cc5e), com teste que falhava antes. [Corrigida — aguardando reverificação] · 2026-12-23: Cartão criado na abertura do Quadro de Ressalvas, a partir do BCCT-Quadro-de-Ressalvas.md, rev. 01 (23/12/2026), conferido no repositório. [Corrigida — aguardando reverificação] · 2026-12-23: Prioridade proposta na criação do quadro aprovada pelo Júlio, junto com o quadro. O estado não mudou. [Corrigida — aguardando reverificação] |
 | Atualizado | 2026-12-23 |
 
 ### RSV-0028
@@ -1023,7 +1023,7 @@ Nenhum cartão.
 | IDs históricos e relacionados | AF-07, K-AUD-09 |
 | Origem | Auditoria final da K+ (autoverificação por IA, pacote BCCT-AUDITORIA-FINAL-K-PLUS.zip) · 2026-12-17 · etapa K+ final · procedência: repositório |
 | Categoria | software/compilador |
-| Prioridade | média (proposta na criação do quadro) |
+| Prioridade | média (decisão do Júlio) |
 | Estado | Corrigida — aguardando reverificação |
 | Programa | Fase 1 (registro e ferramentas) |
 | Descrição | O aviso dizia “vale o declarado” e o estado mostrava “abrangente”. |
@@ -1042,7 +1042,7 @@ Nenhum cartão.
 | Autorização de uso | não se aplica |
 | Reverificação | nenhuma registrada |
 | Limitações residuais | — |
-| Histórico | 2026-12-17: Corrigido na etapa L (commit dc8cc5e), com teste que falhava antes. [Corrigida — aguardando reverificação] · 2026-12-23: Cartão criado na abertura do Quadro de Ressalvas, a partir do BCCT-Quadro-de-Ressalvas.md, rev. 01 (23/12/2026), conferido no repositório. [Corrigida — aguardando reverificação] |
+| Histórico | 2026-12-17: Corrigido na etapa L (commit dc8cc5e), com teste que falhava antes. [Corrigida — aguardando reverificação] · 2026-12-23: Cartão criado na abertura do Quadro de Ressalvas, a partir do BCCT-Quadro-de-Ressalvas.md, rev. 01 (23/12/2026), conferido no repositório. [Corrigida — aguardando reverificação] · 2026-12-23: Prioridade proposta na criação do quadro aprovada pelo Júlio, junto com o quadro. O estado não mudou. [Corrigida — aguardando reverificação] |
 | Atualizado | 2026-12-23 |
 
 ### RSV-0029
@@ -1054,7 +1054,7 @@ Nenhum cartão.
 | IDs históricos e relacionados | AF-08, K-AUD-03 |
 | Origem | Auditoria final da K+ (autoverificação por IA, pacote BCCT-AUDITORIA-FINAL-K-PLUS.zip) · 2026-12-17 · etapa K+ final · procedência: repositório |
 | Categoria | metodologia de validação |
-| Prioridade | alta (proposta na criação do quadro) |
+| Prioridade | alta (decisão do Júlio) |
 | Estado | Aberta |
 | Programa | Fase 1 (registro e ferramentas) |
 | Descrição | O compilador não comprova a origem do oráculo nem a independência experimental: classe de comparação e independência são declaradas pelo autor. |
@@ -1072,7 +1072,7 @@ Nenhum cartão.
 | Autorização de uso | não se aplica |
 | Reverificação | nenhuma registrada |
 | Limitações residuais | — |
-| Histórico | 2026-12-17: Registrado na etapa L como limitação, sem correção no compilador (BCCT-14 §6.2). [Aberta] · 2026-12-23: Cartão criado na abertura do Quadro de Ressalvas, a partir do BCCT-Quadro-de-Ressalvas.md, rev. 01 (23/12/2026), conferido no repositório. [Aberta] |
+| Histórico | 2026-12-17: Registrado na etapa L como limitação, sem correção no compilador (BCCT-14 §6.2). [Aberta] · 2026-12-23: Cartão criado na abertura do Quadro de Ressalvas, a partir do BCCT-Quadro-de-Ressalvas.md, rev. 01 (23/12/2026), conferido no repositório. [Aberta] · 2026-12-23: Prioridade proposta na criação do quadro aprovada pelo Júlio, junto com o quadro. O estado não mudou. [Aberta] |
 | Atualizado | 2026-12-23 |
 
 ### RSV-0030
@@ -1084,7 +1084,7 @@ Nenhum cartão.
 | IDs históricos e relacionados | AF-09, K-AUD-09, KF-10 |
 | Origem | Auditoria final da K+ (autoverificação por IA, pacote BCCT-AUDITORIA-FINAL-K-PLUS.zip) · 2026-12-17 · etapa K+ final · procedência: repositório |
 | Categoria | software/compilador |
-| Prioridade | média (proposta na criação do quadro) |
+| Prioridade | média (decisão do Júlio) |
 | Estado | Corrigida — aguardando reverificação |
 | Programa | Fase 1 (registro e ferramentas) |
 | Descrição | Grade 400 × 400 ficava “não calculada”: contavam-se cerca de (2n − 1)^k células. |
@@ -1103,7 +1103,7 @@ Nenhum cartão.
 | Autorização de uso | não se aplica |
 | Reverificação | nenhuma registrada |
 | Limitações residuais | Manter testes de desempenho e limites dimensionais sem extrapolar garantias |
-| Histórico | 2026-12-17: Corrigido na etapa L (commit dc8cc5e), com teste que falhava antes. [Corrigida — aguardando reverificação] · 2026-12-23: Cartão criado na abertura do Quadro de Ressalvas, a partir do BCCT-Quadro-de-Ressalvas.md, rev. 01 (23/12/2026), conferido no repositório. [Corrigida — aguardando reverificação] |
+| Histórico | 2026-12-17: Corrigido na etapa L (commit dc8cc5e), com teste que falhava antes. [Corrigida — aguardando reverificação] · 2026-12-23: Cartão criado na abertura do Quadro de Ressalvas, a partir do BCCT-Quadro-de-Ressalvas.md, rev. 01 (23/12/2026), conferido no repositório. [Corrigida — aguardando reverificação] · 2026-12-23: Prioridade proposta na criação do quadro aprovada pelo Júlio, junto com o quadro. O estado não mudou. [Corrigida — aguardando reverificação] |
 | Atualizado | 2026-12-23 |
 
 ### RSV-0031
@@ -1115,7 +1115,7 @@ Nenhum cartão.
 | IDs históricos e relacionados | AF-10, CV-0004 |
 | Origem | Auditoria final da K+ (autoverificação por IA, pacote BCCT-AUDITORIA-FINAL-K-PLUS.zip) · 2026-12-17 · etapa K+ final · procedência: repositório |
 | Categoria | dados e fontes |
-| Prioridade | alta (proposta na criação do quadro) |
+| Prioridade | alta (decisão do Júlio) |
 | Estado | Aberta |
 | Programa | Fase 1 (registro e ferramentas) |
 | Descrição | “Participou do ajuste” é inferido da legenda da Fig. 1 de Saul e Wagner; falta conferir na referência 30 se Guildner et al. participou do ajuste. |
@@ -1133,7 +1133,7 @@ Nenhum cartão.
 | Autorização de uso | não se aplica |
 | Reverificação | nenhuma registrada |
 | Limitações residuais | — |
-| Histórico | 2026-12-17: Registrado na etapa L como limitação, sem correção no compilador (BCCT-14 §6.2). [Aberta] · 2026-12-23: Cartão criado na abertura do Quadro de Ressalvas, a partir do BCCT-Quadro-de-Ressalvas.md, rev. 01 (23/12/2026), conferido no repositório. [Aberta] |
+| Histórico | 2026-12-17: Registrado na etapa L como limitação, sem correção no compilador (BCCT-14 §6.2). [Aberta] · 2026-12-23: Cartão criado na abertura do Quadro de Ressalvas, a partir do BCCT-Quadro-de-Ressalvas.md, rev. 01 (23/12/2026), conferido no repositório. [Aberta] · 2026-12-23: Prioridade proposta na criação do quadro aprovada pelo Júlio, junto com o quadro. O estado não mudou. [Aberta] |
 | Atualizado | 2026-12-23 |
 
 ### RSV-0032
@@ -1205,7 +1205,7 @@ Nenhum cartão.
 | IDs históricos e relacionados | — |
 | Origem | Auditoria externa da etapa L (ChatGPT), recuperada no documento de ressalvas · 2026-12-23 · etapa L · procedência: repositório e conversa |
 | Categoria | documentação |
-| Prioridade | média (proposta na criação do quadro) |
+| Prioridade | média (decisão do Júlio) |
 | Estado | Aberta |
 | Programa | Fase 1 (registro e ferramentas) |
 | Descrição | Os documentos não têm campo de situação para PQ, PB, LAC e ACH; “respondida” e “concluída” não são computáveis. |
@@ -1223,7 +1223,7 @@ Nenhum cartão.
 | Autorização de uso | não se aplica |
 | Reverificação | nenhuma registrada |
 | Limitações residuais | — |
-| Histórico | 2026-12-23: Cartão criado na abertura do Quadro de Ressalvas, a partir do BCCT-Quadro-de-Ressalvas.md, rev. 01 (23/12/2026), conferido no repositório. [Aberta] |
+| Histórico | 2026-12-23: Cartão criado na abertura do Quadro de Ressalvas, a partir do BCCT-Quadro-de-Ressalvas.md, rev. 01 (23/12/2026), conferido no repositório. [Aberta] · 2026-12-23: Prioridade proposta na criação do quadro aprovada pelo Júlio, junto com o quadro. O estado não mudou. [Aberta] |
 | Atualizado | 2026-12-23 |
 
 ### RSV-0035
@@ -1235,7 +1235,7 @@ Nenhum cartão.
 | IDs históricos e relacionados | — |
 | Origem | Auditoria externa da etapa L (ChatGPT), recuperada no documento de ressalvas · 2026-12-23 · etapa L · procedência: repositório e conversa |
 | Categoria | observatório |
-| Prioridade | média (proposta na criação do quadro) |
+| Prioridade | média (decisão do Júlio) |
 | Estado | Aberta |
 | Programa | Fase 1 (registro e ferramentas) |
 | Descrição | C3 por “documento equivalente” fora do registro não é computável pelo Observatório. |
@@ -1253,7 +1253,7 @@ Nenhum cartão.
 | Autorização de uso | não se aplica |
 | Reverificação | nenhuma registrada |
 | Limitações residuais | — |
-| Histórico | 2026-12-23: Cartão criado na abertura do Quadro de Ressalvas, a partir do BCCT-Quadro-de-Ressalvas.md, rev. 01 (23/12/2026), conferido no repositório. [Aberta] |
+| Histórico | 2026-12-23: Cartão criado na abertura do Quadro de Ressalvas, a partir do BCCT-Quadro-de-Ressalvas.md, rev. 01 (23/12/2026), conferido no repositório. [Aberta] · 2026-12-23: Prioridade proposta na criação do quadro aprovada pelo Júlio, junto com o quadro. O estado não mudou. [Aberta] |
 | Atualizado | 2026-12-23 |
 
 ### RSV-0036
@@ -1265,7 +1265,7 @@ Nenhum cartão.
 | IDs históricos e relacionados | I-04 |
 | Origem | Auditoria externa da etapa L (ChatGPT), recuperada no documento de ressalvas · 2026-12-23 · etapa L · procedência: repositório e conversa |
 | Categoria | observatório |
-| Prioridade | média (proposta na criação do quadro) |
+| Prioridade | média (decisão do Júlio) |
 | Estado | Aberta |
 | Programa | Fase 1 (registro e ferramentas) |
 | Descrição | Uma entrada numa disciplina não demonstra que todas as suas âncoras foram pesquisadas. |
@@ -1283,7 +1283,7 @@ Nenhum cartão.
 | Autorização de uso | não se aplica |
 | Reverificação | nenhuma registrada |
 | Limitações residuais | — |
-| Histórico | 2026-12-23: Cartão criado na abertura do Quadro de Ressalvas, a partir do BCCT-Quadro-de-Ressalvas.md, rev. 01 (23/12/2026), conferido no repositório. [Aberta] |
+| Histórico | 2026-12-23: Cartão criado na abertura do Quadro de Ressalvas, a partir do BCCT-Quadro-de-Ressalvas.md, rev. 01 (23/12/2026), conferido no repositório. [Aberta] · 2026-12-23: Prioridade proposta na criação do quadro aprovada pelo Júlio, junto com o quadro. O estado não mudou. [Aberta] |
 | Atualizado | 2026-12-23 |
 
 ### RSV-0037
@@ -1295,7 +1295,7 @@ Nenhum cartão.
 | IDs históricos e relacionados | — |
 | Origem | Auditoria externa da etapa L (ChatGPT), recuperada no documento de ressalvas · 2026-12-23 · etapa L · procedência: repositório e conversa |
 | Categoria | observatório |
-| Prioridade | baixa (proposta na criação do quadro) |
+| Prioridade | baixa (decisão do Júlio) |
 | Estado | Aberta |
 | Programa | Fase 1 (registro e ferramentas) |
 | Descrição | Medidas isoladas, concorrência e ambiente variável não comprovam evolução de desempenho nem comportamento no celular. |
@@ -1313,7 +1313,7 @@ Nenhum cartão.
 | Autorização de uso | não se aplica |
 | Reverificação | nenhuma registrada |
 | Limitações residuais | — |
-| Histórico | 2026-12-23: Cartão criado na abertura do Quadro de Ressalvas, a partir do BCCT-Quadro-de-Ressalvas.md, rev. 01 (23/12/2026), conferido no repositório. [Aberta] |
+| Histórico | 2026-12-23: Cartão criado na abertura do Quadro de Ressalvas, a partir do BCCT-Quadro-de-Ressalvas.md, rev. 01 (23/12/2026), conferido no repositório. [Aberta] · 2026-12-23: Prioridade proposta na criação do quadro aprovada pelo Júlio, junto com o quadro. O estado não mudou. [Aberta] |
 | Atualizado | 2026-12-23 |
 
 ### RSV-0038
@@ -1325,7 +1325,7 @@ Nenhum cartão.
 | IDs históricos e relacionados | — |
 | Origem | Auditoria externa da etapa L (ChatGPT), recuperada no documento de ressalvas · 2026-12-23 · etapa L · procedência: repositório e conversa |
 | Categoria | observatório |
-| Prioridade | baixa (proposta na criação do quadro) |
+| Prioridade | baixa (decisão do Júlio) |
 | Estado | Limitação aceita/documentada |
 | Programa | Fase 1 (registro e ferramentas) |
 | Descrição | Métricas que não existiam numa etapa (a J não tinha compilador) não podem virar zero. |
@@ -1343,7 +1343,7 @@ Nenhum cartão.
 | Autorização de uso | não se aplica |
 | Reverificação | nenhuma registrada |
 | Limitações residuais | — |
-| Histórico | 2026-12-23: Cartão criado na abertura do Quadro de Ressalvas, a partir do BCCT-Quadro-de-Ressalvas.md, rev. 01 (23/12/2026), conferido no repositório. [Limitação aceita/documentada] |
+| Histórico | 2026-12-23: Cartão criado na abertura do Quadro de Ressalvas, a partir do BCCT-Quadro-de-Ressalvas.md, rev. 01 (23/12/2026), conferido no repositório. [Limitação aceita/documentada] · 2026-12-23: Prioridade proposta na criação do quadro aprovada pelo Júlio, junto com o quadro. O estado não mudou. [Limitação aceita/documentada] |
 | Atualizado | 2026-12-23 |
 
 ### RSV-0039
@@ -1355,7 +1355,7 @@ Nenhum cartão.
 | IDs históricos e relacionados | M02, M10 |
 | Origem | Auditoria externa da etapa L (ChatGPT), recuperada no documento de ressalvas · 2026-12-23 · etapa L · procedência: repositório e conversa |
 | Categoria | software/compilador |
-| Prioridade | média (proposta na criação do quadro) |
+| Prioridade | média (decisão do Júlio) |
 | Estado | Aberta |
 | Programa | Fase 1 (registro e ferramentas) |
 | Descrição | A classificação dos testes por título ou palavra-chave é aproximada; as mutações M02 e M10 foram detectadas por um único teste cada na auditoria final da K+. |
@@ -1373,7 +1373,7 @@ Nenhum cartão.
 | Autorização de uso | não se aplica |
 | Reverificação | nenhuma registrada |
 | Limitações residuais | — |
-| Histórico | 2026-12-23: Cartão criado na abertura do Quadro de Ressalvas, a partir do BCCT-Quadro-de-Ressalvas.md, rev. 01 (23/12/2026), conferido no repositório. [Aberta] |
+| Histórico | 2026-12-23: Cartão criado na abertura do Quadro de Ressalvas, a partir do BCCT-Quadro-de-Ressalvas.md, rev. 01 (23/12/2026), conferido no repositório. [Aberta] · 2026-12-23: Prioridade proposta na criação do quadro aprovada pelo Júlio, junto com o quadro. O estado não mudou. [Aberta] |
 | Atualizado | 2026-12-23 |
 
 ### RSV-0040
@@ -1385,7 +1385,7 @@ Nenhum cartão.
 | IDs históricos e relacionados | ACH-27, AL-03, DIA-008, DIA-011, IA-003 |
 | Origem | Alerta AL-03 do Observatório (etapa L), registrado como ACH-27 pelo Júlio · 2026-12-23 · etapa L · procedência: repositório |
 | Categoria | interface |
-| Prioridade | alta (proposta na criação do quadro) |
+| Prioridade | alta (decisão do Júlio) |
 | Estado | Corrigida — aguardando reverificação |
 | Programa | App |
 | Descrição | A pontuação heurística aparecia como porcentagem na tela do diagnóstico, na folha Contestar e no contexto da IA; o domínio real é [−1, +1]. |
@@ -1405,7 +1405,7 @@ Nenhum cartão.
 | Reverificação | nenhuma registrada |
 | Conferência externa (não conta como reverificação) | Auditoria por IA (ChatGPT) do pacote ACH-27: integridade, patches, telas e testes isolados. Não conta como reverificação (IA não valida). |
 | Limitações residuais | Calibração não feita → RSV-0046; Varredura textual → RSV-0043; Renderização fora do npm test → RSV-0044; Título “Diagnóstico provável” → RSV-0045 |
-| Histórico | 2026-12-23: Registrado como ACH-27 (commit 64f27f2). [Aberta] · 2026-12-23: Correção aprovada pelo Júlio e feita (commit 825387d, PR #95). [Corrigida — aguardando reverificação] · 2026-12-23: Cartão criado na abertura do Quadro de Ressalvas, a partir do BCCT-Quadro-de-Ressalvas.md, rev. 01 (23/12/2026), conferido no repositório. [Corrigida — aguardando reverificação] |
+| Histórico | 2026-12-23: Registrado como ACH-27 (commit 64f27f2). [Aberta] · 2026-12-23: Correção aprovada pelo Júlio e feita (commit 825387d, PR #95). [Corrigida — aguardando reverificação] · 2026-12-23: Cartão criado na abertura do Quadro de Ressalvas, a partir do BCCT-Quadro-de-Ressalvas.md, rev. 01 (23/12/2026), conferido no repositório. [Corrigida — aguardando reverificação] · 2026-12-23: Prioridade proposta na criação do quadro aprovada pelo Júlio, junto com o quadro. O estado não mudou. [Corrigida — aguardando reverificação] |
 | Atualizado | 2026-12-23 |
 
 ### RSV-0041
@@ -1417,7 +1417,7 @@ Nenhum cartão.
 | IDs históricos e relacionados | ACH-27, AL-03 |
 | Origem | Requisito 5 da aprovação do ACH-27 pelo Júlio · 2026-12-23 · etapa ACH-27 · procedência: repositório |
 | Categoria | observatório |
-| Prioridade | média (proposta na criação do quadro) |
+| Prioridade | média (decisão do Júlio) |
 | Estado | Corrigida — aguardando reverificação |
 | Programa | App |
 | Descrição | LEGADO_PONTUACAO_PERCENTUAL dispensava arquivos inteiros: uma ocorrência nova num desses arquivos passava por legado. |
@@ -1437,7 +1437,7 @@ Nenhum cartão.
 | Reverificação | nenhuma registrada |
 | Conferência externa (não conta como reverificação) | Teste isolado da auditoria por IA (ChatGPT) confirmou que outro trecho não é dispensado. Não conta como reverificação. |
 | Limitações residuais | Duas linhas idênticas no mesmo arquivo seriam ambas dispensadas por uma exceção futura → RSV-0042 |
-| Histórico | 2026-12-23: Corrigido no commit 825387d. [Corrigida — aguardando reverificação] · 2026-12-23: Cartão criado na abertura do Quadro de Ressalvas, a partir do BCCT-Quadro-de-Ressalvas.md, rev. 01 (23/12/2026), conferido no repositório. [Corrigida — aguardando reverificação] |
+| Histórico | 2026-12-23: Corrigido no commit 825387d. [Corrigida — aguardando reverificação] · 2026-12-23: Cartão criado na abertura do Quadro de Ressalvas, a partir do BCCT-Quadro-de-Ressalvas.md, rev. 01 (23/12/2026), conferido no repositório. [Corrigida — aguardando reverificação] · 2026-12-23: Prioridade proposta na criação do quadro aprovada pelo Júlio, junto com o quadro. O estado não mudou. [Corrigida — aguardando reverificação] |
 | Atualizado | 2026-12-23 |
 
 ### RSV-0042
@@ -1479,7 +1479,7 @@ Nenhum cartão.
 | IDs históricos e relacionados | AL-03 |
 | Origem | Limitação documentada na etapa L e no ACH-27 · 2026-12-17 · etapa L · procedência: repositório |
 | Categoria | observatório |
-| Prioridade | média (proposta na criação do quadro) |
+| Prioridade | média (decisão do Júlio) |
 | Estado | Aberta |
 | Programa | App |
 | Descrição | Aliases, construção indireta ou outros padrões podem apresentar o índice como probabilidade sem casar com os três padrões textuais. |
@@ -1497,7 +1497,7 @@ Nenhum cartão.
 | Autorização de uso | não se aplica |
 | Reverificação | nenhuma registrada |
 | Limitações residuais | — |
-| Histórico | 2026-12-23: Cartão criado na abertura do Quadro de Ressalvas, a partir do BCCT-Quadro-de-Ressalvas.md, rev. 01 (23/12/2026), conferido no repositório. [Aberta] |
+| Histórico | 2026-12-23: Cartão criado na abertura do Quadro de Ressalvas, a partir do BCCT-Quadro-de-Ressalvas.md, rev. 01 (23/12/2026), conferido no repositório. [Aberta] · 2026-12-23: Prioridade proposta na criação do quadro aprovada pelo Júlio, junto com o quadro. O estado não mudou. [Aberta] |
 | Atualizado | 2026-12-23 |
 
 ### RSV-0044
@@ -1509,7 +1509,7 @@ Nenhum cartão.
 | IDs históricos e relacionados | ACH-27 |
 | Origem | Limitação documentada no ACH-27 · 2026-12-23 · etapa ACH-27 · procedência: repositório |
 | Categoria | interface |
-| Prioridade | média (proposta na criação do quadro) |
+| Prioridade | média (decisão do Júlio) |
 | Estado | Aberta |
 | Programa | App |
 | Descrição | A interface é conferida por funções de apresentação e leitura do fonte; a renderização no Chromium foi feita à parte e não roda na suíte. |
@@ -1527,7 +1527,7 @@ Nenhum cartão.
 | Autorização de uso | não se aplica |
 | Reverificação | nenhuma registrada |
 | Limitações residuais | — |
-| Histórico | 2026-12-23: Cartão criado na abertura do Quadro de Ressalvas, a partir do BCCT-Quadro-de-Ressalvas.md, rev. 01 (23/12/2026), conferido no repositório. [Aberta] |
+| Histórico | 2026-12-23: Cartão criado na abertura do Quadro de Ressalvas, a partir do BCCT-Quadro-de-Ressalvas.md, rev. 01 (23/12/2026), conferido no repositório. [Aberta] · 2026-12-23: Prioridade proposta na criação do quadro aprovada pelo Júlio, junto com o quadro. O estado não mudou. [Aberta] |
 | Atualizado | 2026-12-23 |
 
 ### RSV-0045
@@ -1539,7 +1539,7 @@ Nenhum cartão.
 | IDs históricos e relacionados | ACH-27 |
 | Origem | Observação da correção do ACH-27 e proposta da auditoria externa · 2026-12-23 · etapa ACH-27 · procedência: repositório e conversa |
 | Categoria | interface |
-| Prioridade | baixa (proposta na criação do quadro) |
+| Prioridade | baixa (decisão do Júlio) |
 | Estado | Aberta |
 | Programa | App |
 | Descrição | O título do cartão continua “Diagnóstico provável”; a proposta é “Hipóteses de diagnóstico”. |
@@ -1557,7 +1557,7 @@ Nenhum cartão.
 | Autorização de uso | não se aplica |
 | Reverificação | nenhuma registrada |
 | Limitações residuais | — |
-| Histórico | 2026-12-23: Cartão criado na abertura do Quadro de Ressalvas, a partir do BCCT-Quadro-de-Ressalvas.md, rev. 01 (23/12/2026), conferido no repositório. [Aberta] |
+| Histórico | 2026-12-23: Cartão criado na abertura do Quadro de Ressalvas, a partir do BCCT-Quadro-de-Ressalvas.md, rev. 01 (23/12/2026), conferido no repositório. [Aberta] · 2026-12-23: Prioridade proposta na criação do quadro aprovada pelo Júlio, junto com o quadro. O estado não mudou. [Aberta] |
 | Atualizado | 2026-12-23 |
 
 ### RSV-0046
@@ -1599,7 +1599,7 @@ Nenhum cartão.
 | IDs históricos e relacionados | CV-0004, AF-10, GUILDNER-JOHNSON-JONES-1976 |
 | Origem | Relatórios da Fase 1 e documento de ressalvas · 2026-12-10 · etapa K · procedência: repositório |
 | Categoria | metrologia |
-| Prioridade | média (proposta na criação do quadro) |
+| Prioridade | média (decisão do Júlio) |
 | Estado | Aberta |
 | Programa | Programa A |
 | Descrição | Falta confirmar no artigo de Guildner, Johnson e Jones se ±0,010 Pa é incerteza padrão ou expandida, o fator de abrangência e a composição isotópica da amostra. |
@@ -1617,7 +1617,7 @@ Nenhum cartão.
 | Autorização de uso | não se aplica |
 | Reverificação | nenhuma registrada |
 | Limitações residuais | — |
-| Histórico | 2026-12-23: Cartão criado na abertura do Quadro de Ressalvas, a partir do BCCT-Quadro-de-Ressalvas.md, rev. 01 (23/12/2026), conferido no repositório. [Aberta] |
+| Histórico | 2026-12-23: Cartão criado na abertura do Quadro de Ressalvas, a partir do BCCT-Quadro-de-Ressalvas.md, rev. 01 (23/12/2026), conferido no repositório. [Aberta] · 2026-12-23: Prioridade proposta na criação do quadro aprovada pelo Júlio, junto com o quadro. O estado não mudou. [Aberta] |
 | Atualizado | 2026-12-23 |
 
 ### RSV-0048
@@ -1629,7 +1629,7 @@ Nenhum cartão.
 | IDs históricos e relacionados | PQ-01, PB-001, OPO-0001, LAC-03, K-AUD-08 |
 | Origem | Relatórios da Fase 1 e documento de ressalvas · 2026-12-10 · etapa K · procedência: repositório |
 | Categoria | metrologia |
-| Prioridade | alta (proposta na criação do quadro) |
+| Prioridade | alta (decisão do Júlio) |
 | Estado | Aberta |
 | Programa | Programa A |
 | Descrição | Não há orçamento de incerteza combinada para as comparações de validação nem para as grandezas de campo (SA, SR, DTD, CTOA). |
@@ -1647,7 +1647,7 @@ Nenhum cartão.
 | Autorização de uso | não se aplica |
 | Reverificação | nenhuma registrada |
 | Limitações residuais | — |
-| Histórico | 2026-12-23: Cartão criado na abertura do Quadro de Ressalvas, a partir do BCCT-Quadro-de-Ressalvas.md, rev. 01 (23/12/2026), conferido no repositório. [Aberta] |
+| Histórico | 2026-12-23: Cartão criado na abertura do Quadro de Ressalvas, a partir do BCCT-Quadro-de-Ressalvas.md, rev. 01 (23/12/2026), conferido no repositório. [Aberta] · 2026-12-23: Prioridade proposta na criação do quadro aprovada pelo Júlio, junto com o quadro. O estado não mudou. [Aberta] |
 | Atualizado | 2026-12-23 |
 
 ### RSV-0049
@@ -1659,7 +1659,7 @@ Nenhum cartão.
 | IDs históricos e relacionados | PRP-0001, CV-0004 |
 | Origem | Relatórios da Fase 1 e documento de ressalvas · 2026-12-10 · etapa K · procedência: repositório |
 | Categoria | metodologia de validação |
-| Prioridade | média (proposta na criação do quadro) |
+| Prioridade | média (decisão do Júlio) |
 | Estado | Aberta |
 | Programa | Programa A |
 | Descrição | A única validação empírica do registro é pontual (T = 273,16 K) e está em R0; precisa de revisor humano R2. |
@@ -1677,7 +1677,7 @@ Nenhum cartão.
 | Autorização de uso | não se aplica |
 | Reverificação | nenhuma registrada |
 | Limitações residuais | — |
-| Histórico | 2026-12-23: Cartão criado na abertura do Quadro de Ressalvas, a partir do BCCT-Quadro-de-Ressalvas.md, rev. 01 (23/12/2026), conferido no repositório. [Aberta] |
+| Histórico | 2026-12-23: Cartão criado na abertura do Quadro de Ressalvas, a partir do BCCT-Quadro-de-Ressalvas.md, rev. 01 (23/12/2026), conferido no repositório. [Aberta] · 2026-12-23: Prioridade proposta na criação do quadro aprovada pelo Júlio, junto com o quadro. O estado não mudou. [Aberta] |
 | Atualizado | 2026-12-23 |
 
 ### RSV-0050
@@ -1689,7 +1689,7 @@ Nenhum cartão.
 | IDs históricos e relacionados | CAU-0003, CAU-0004, CAU-0005 |
 | Origem | Relatórios da Fase 1 e documento de ressalvas · 2026-12-10 · etapa K · procedência: repositório |
 | Categoria | ciência |
-| Prioridade | média (proposta na criação do quadro) |
+| Prioridade | média (decisão do Júlio) |
 | Estado | Aberta |
 | Programa | Programa A |
 | Descrição | As três relações causais não têm busca de evidência contrária, de fatores de confusão nem de limites de generalização. |
@@ -1707,7 +1707,7 @@ Nenhum cartão.
 | Autorização de uso | não se aplica |
 | Reverificação | nenhuma registrada |
 | Limitações residuais | — |
-| Histórico | 2026-12-23: Cartão criado na abertura do Quadro de Ressalvas, a partir do BCCT-Quadro-de-Ressalvas.md, rev. 01 (23/12/2026), conferido no repositório. [Aberta] |
+| Histórico | 2026-12-23: Cartão criado na abertura do Quadro de Ressalvas, a partir do BCCT-Quadro-de-Ressalvas.md, rev. 01 (23/12/2026), conferido no repositório. [Aberta] · 2026-12-23: Prioridade proposta na criação do quadro aprovada pelo Júlio, junto com o quadro. O estado não mudou. [Aberta] |
 | Atualizado | 2026-12-23 |
 
 ### RSV-0051
@@ -1719,7 +1719,7 @@ Nenhum cartão.
 | IDs históricos e relacionados | RIN-0001, CAU-0001, CAU-0003 |
 | Origem | Relatórios da Fase 1 e documento de ressalvas · 2026-12-10 · etapa K · procedência: repositório |
 | Categoria | diagnóstico |
-| Prioridade | média (proposta na criação do quadro) |
+| Prioridade | média (decisão do Júlio) |
 | Estado | Aberta |
 | Programa | Programa A |
 | Descrição | A regra não separa não condensáveis de sobrecarga; o teste discriminante proposto (pressão parada e equalizada contra a saturação) é hipótese sem fonte nem caso. |
@@ -1737,7 +1737,7 @@ Nenhum cartão.
 | Autorização de uso | não se aplica |
 | Reverificação | nenhuma registrada |
 | Limitações residuais | — |
-| Histórico | 2026-12-23: Cartão criado na abertura do Quadro de Ressalvas, a partir do BCCT-Quadro-de-Ressalvas.md, rev. 01 (23/12/2026), conferido no repositório. [Aberta] |
+| Histórico | 2026-12-23: Cartão criado na abertura do Quadro de Ressalvas, a partir do BCCT-Quadro-de-Ressalvas.md, rev. 01 (23/12/2026), conferido no repositório. [Aberta] · 2026-12-23: Prioridade proposta na criação do quadro aprovada pelo Júlio, junto com o quadro. O estado não mudou. [Aberta] |
 | Atualizado | 2026-12-23 |
 
 ### RSV-0052
@@ -1749,7 +1749,7 @@ Nenhum cartão.
 | IDs históricos e relacionados | AL-05, RIN-0001 |
 | Origem | Relatórios da Fase 1 e documento de ressalvas · 2026-12-10 · etapa K · procedência: repositório |
 | Categoria | metodologia de validação |
-| Prioridade | média (proposta na criação do quadro) |
+| Prioridade | média (decisão do Júlio) |
 | Estado | Aberta |
 | Programa | Programa A |
 | Descrição | A RIN não tem caso CV vinculado, e as medições de apoio podem vir do mesmo transdutor. |
@@ -1767,7 +1767,7 @@ Nenhum cartão.
 | Autorização de uso | não se aplica |
 | Reverificação | nenhuma registrada |
 | Limitações residuais | — |
-| Histórico | 2026-12-23: Cartão criado na abertura do Quadro de Ressalvas, a partir do BCCT-Quadro-de-Ressalvas.md, rev. 01 (23/12/2026), conferido no repositório. [Aberta] |
+| Histórico | 2026-12-23: Cartão criado na abertura do Quadro de Ressalvas, a partir do BCCT-Quadro-de-Ressalvas.md, rev. 01 (23/12/2026), conferido no repositório. [Aberta] · 2026-12-23: Prioridade proposta na criação do quadro aprovada pelo Júlio, junto com o quadro. O estado não mudou. [Aberta] |
 | Atualizado | 2026-12-23 |
 
 ### RSV-0053
@@ -1779,7 +1779,7 @@ Nenhum cartão.
 | IDs históricos e relacionados | AL-01 |
 | Origem | Observatório (etapa L) · 2026-12-17 · etapa L · procedência: repositório |
 | Categoria | dados e fontes |
-| Prioridade | alta (proposta na criação do quadro) |
+| Prioridade | alta (decisão do Júlio) |
 | Estado | Aberta |
 | Programa | Programa A |
 | Descrição | O Observatório lista 19 itens do app com confiabilidade D ou E em uso (autorização AL). |
@@ -1797,7 +1797,7 @@ Nenhum cartão.
 | Autorização de uso | não se aplica |
 | Reverificação | nenhuma registrada |
 | Limitações residuais | — |
-| Histórico | 2026-12-23: Cartão criado na abertura do Quadro de Ressalvas, a partir do BCCT-Quadro-de-Ressalvas.md, rev. 01 (23/12/2026), conferido no repositório. [Aberta] |
+| Histórico | 2026-12-23: Cartão criado na abertura do Quadro de Ressalvas, a partir do BCCT-Quadro-de-Ressalvas.md, rev. 01 (23/12/2026), conferido no repositório. [Aberta] · 2026-12-23: Prioridade proposta na criação do quadro aprovada pelo Júlio, junto com o quadro. O estado não mudou. [Aberta] |
 | Atualizado | 2026-12-23 |
 
 ### RSV-0054
@@ -1809,7 +1809,7 @@ Nenhum cartão.
 | IDs históricos e relacionados | CST-0001, EQ-0002, GRZ-0004 |
 | Origem | Complementação final da K+ · 2026-12-13 · etapa K+ final · procedência: repositório |
 | Categoria | metrologia |
-| Prioridade | baixa (proposta na criação do quadro) |
+| Prioridade | baixa (decisão do Júlio) |
 | Estado | Aberta |
 | Programa | Programa A |
 | Descrição | Faltam GRZ específicas para constante molar dos gases, entropia molar e capacidade térmica molar. |
@@ -1827,7 +1827,7 @@ Nenhum cartão.
 | Autorização de uso | não se aplica |
 | Reverificação | nenhuma registrada |
 | Limitações residuais | — |
-| Histórico | 2026-12-23: Cartão criado na abertura do Quadro de Ressalvas, a partir do BCCT-Quadro-de-Ressalvas.md, rev. 01 (23/12/2026), conferido no repositório. [Aberta] |
+| Histórico | 2026-12-23: Cartão criado na abertura do Quadro de Ressalvas, a partir do BCCT-Quadro-de-Ressalvas.md, rev. 01 (23/12/2026), conferido no repositório. [Aberta] · 2026-12-23: Prioridade proposta na criação do quadro aprovada pelo Júlio, junto com o quadro. O estado não mudou. [Aberta] |
 | Atualizado | 2026-12-23 |
 
 ### RSV-0055
@@ -1839,7 +1839,7 @@ Nenhum cartão.
 | IDs históricos e relacionados | TER-002, TER-003, MOD-0001, K-AUD-10 |
 | Origem | Relatórios da Fase 1 e documento de ressalvas · 2026-12-10 · etapa K · procedência: repositório |
 | Categoria | ciência |
-| Prioridade | alta (proposta na criação do quadro) |
+| Prioridade | alta (decisão do Júlio) |
 | Estado | Aberta |
 | Programa | Programa A |
 | Descrição | Falta entrada própria do método de interpolação tabular, com erro por fluido, faixa, bolha/orvalho e perto do ponto crítico (onde o TER-003 extrapola até 6 K). Inclui a decisão pendente de autorização do MOD-0001 (A1 ou AL). |
@@ -1857,7 +1857,7 @@ Nenhum cartão.
 | Autorização de uso | não se aplica |
 | Reverificação | nenhuma registrada |
 | Limitações residuais | — |
-| Histórico | 2026-12-23: Cartão criado na abertura do Quadro de Ressalvas, a partir do BCCT-Quadro-de-Ressalvas.md, rev. 01 (23/12/2026), conferido no repositório. [Aberta] |
+| Histórico | 2026-12-23: Cartão criado na abertura do Quadro de Ressalvas, a partir do BCCT-Quadro-de-Ressalvas.md, rev. 01 (23/12/2026), conferido no repositório. [Aberta] · 2026-12-23: Prioridade proposta na criação do quadro aprovada pelo Júlio, junto com o quadro. O estado não mudou. [Aberta] |
 | Atualizado | 2026-12-23 |
 
 ### RSV-0056
@@ -1869,7 +1869,7 @@ Nenhum cartão.
 | IDs históricos e relacionados | CV-0002, MOD-0001 |
 | Origem | Relatórios da Fase 1 e documento de ressalvas · 2026-12-10 · etapa K · procedência: repositório |
 | Categoria | ciência |
-| Prioridade | média (proposta na criação do quadro) |
+| Prioridade | média (decisão do Júlio) |
 | Estado | Aberta |
 | Programa | Programa A |
 | Descrição | Os números de erro do Clausius-Clapeyron são da água. |
@@ -1887,7 +1887,7 @@ Nenhum cartão.
 | Autorização de uso | não se aplica |
 | Reverificação | nenhuma registrada |
 | Limitações residuais | — |
-| Histórico | 2026-12-23: Cartão criado na abertura do Quadro de Ressalvas, a partir do BCCT-Quadro-de-Ressalvas.md, rev. 01 (23/12/2026), conferido no repositório. [Aberta] |
+| Histórico | 2026-12-23: Cartão criado na abertura do Quadro de Ressalvas, a partir do BCCT-Quadro-de-Ressalvas.md, rev. 01 (23/12/2026), conferido no repositório. [Aberta] · 2026-12-23: Prioridade proposta na criação do quadro aprovada pelo Júlio, junto com o quadro. O estado não mudou. [Aberta] |
 | Atualizado | 2026-12-23 |
 
 ### RSV-0057
@@ -1899,7 +1899,7 @@ Nenhum cartão.
 | IDs históricos e relacionados | SAUL-WAGNER-1987, IAPWS-SR1-86-1992, OSBORNE-STIMSON-GINNINGS-1939 |
 | Origem | Relatórios da Fase 1 e documento de ressalvas · 2026-12-10 · etapa K · procedência: repositório |
 | Categoria | dados e fontes |
-| Prioridade | média (proposta na criação do quadro) |
+| Prioridade | média (decisão do Júlio) |
 | Estado | Aberta |
 | Programa | Programa A |
 | Descrição | Os dados de referência foram reduzidos com a própria relação de Clapeyron e não a validam. |
@@ -1917,7 +1917,7 @@ Nenhum cartão.
 | Autorização de uso | não se aplica |
 | Reverificação | nenhuma registrada |
 | Limitações residuais | — |
-| Histórico | 2026-12-23: Cartão criado na abertura do Quadro de Ressalvas, a partir do BCCT-Quadro-de-Ressalvas.md, rev. 01 (23/12/2026), conferido no repositório. [Aberta] |
+| Histórico | 2026-12-23: Cartão criado na abertura do Quadro de Ressalvas, a partir do BCCT-Quadro-de-Ressalvas.md, rev. 01 (23/12/2026), conferido no repositório. [Aberta] · 2026-12-23: Prioridade proposta na criação do quadro aprovada pelo Júlio, junto com o quadro. O estado não mudou. [Aberta] |
 | Atualizado | 2026-12-23 |
 
 ### RSV-0058
@@ -1929,7 +1929,7 @@ Nenhum cartão.
 | IDs históricos e relacionados | IAPWS-SR1-86-1992 |
 | Origem | Relatórios da Fase 1 e documento de ressalvas · 2026-12-10 · etapa K · procedência: repositório |
 | Categoria | dados e fontes |
-| Prioridade | baixa (proposta na criação do quadro) |
+| Prioridade | baixa (decisão do Júlio) |
 | Estado | Aberta |
 | Programa | Programa A |
 | Descrição | É a origem das incertezas do SR1-86 (§7) e não foi consultada. |
@@ -1947,7 +1947,7 @@ Nenhum cartão.
 | Autorização de uso | não se aplica |
 | Reverificação | nenhuma registrada |
 | Limitações residuais | — |
-| Histórico | 2026-12-23: Cartão criado na abertura do Quadro de Ressalvas, a partir do BCCT-Quadro-de-Ressalvas.md, rev. 01 (23/12/2026), conferido no repositório. [Aberta] |
+| Histórico | 2026-12-23: Cartão criado na abertura do Quadro de Ressalvas, a partir do BCCT-Quadro-de-Ressalvas.md, rev. 01 (23/12/2026), conferido no repositório. [Aberta] · 2026-12-23: Prioridade proposta na criação do quadro aprovada pelo Júlio, junto com o quadro. O estado não mudou. [Aberta] |
 | Atualizado | 2026-12-23 |
 
 ### RSV-0059
@@ -1959,7 +1959,7 @@ Nenhum cartão.
 | IDs históricos e relacionados | IAPWS-SR1-86-1992, IAPWS-R6-95-2018 |
 | Origem | Auditoria externa (ChatGPT), recuperada no documento de ressalvas · a confirmar · etapa K · procedência: conversa recuperada |
 | Categoria | dados e fontes |
-| Prioridade | média (proposta na criação do quadro) |
+| Prioridade | média (decisão do Júlio) |
 | Estado | A confirmar |
 | Programa | Programa A |
 | Descrição | Verificar a consistência publicada entre as formulações; concordância modelo × modelo ou com CoolProp é verificação cruzada, não validação nem orçamento de incerteza, e perto do ponto crítico exige tratamento próprio. |
@@ -1977,7 +1977,7 @@ Nenhum cartão.
 | Autorização de uso | não se aplica |
 | Reverificação | nenhuma registrada |
 | Limitações residuais | — |
-| Histórico | 2026-12-23: Cartão criado na abertura do Quadro de Ressalvas, a partir do BCCT-Quadro-de-Ressalvas.md, rev. 01 (23/12/2026), conferido no repositório. [A confirmar] |
+| Histórico | 2026-12-23: Cartão criado na abertura do Quadro de Ressalvas, a partir do BCCT-Quadro-de-Ressalvas.md, rev. 01 (23/12/2026), conferido no repositório. [A confirmar] · 2026-12-23: Prioridade proposta na criação do quadro aprovada pelo Júlio, junto com o quadro. O estado não mudou. [A confirmar] |
 | Atualizado | 2026-12-23 |
 
 ### RSV-0060
@@ -1989,7 +1989,7 @@ Nenhum cartão.
 | IDs históricos e relacionados | IAPWS-R6-95-2018, CODATA-2022, IAPWS-G5-01-2026 |
 | Origem | Relatórios da Fase 1 e documento de ressalvas · 2026-12-10 · etapa K · procedência: repositório |
 | Categoria | metrologia |
-| Prioridade | baixa (proposta na criação do quadro) |
+| Prioridade | baixa (decisão do Júlio) |
 | Estado | Aberta |
 | Programa | Programa A |
 | Descrição | O R da IAPWS-95 difere em 1,1 × 10⁻⁵ do valor com CODATA 2022 e a massa molar do G5; para usar a formulação, vale o valor da formulação. |
@@ -2007,7 +2007,7 @@ Nenhum cartão.
 | Autorização de uso | não se aplica |
 | Reverificação | nenhuma registrada |
 | Limitações residuais | — |
-| Histórico | 2026-12-23: Cartão criado na abertura do Quadro de Ressalvas, a partir do BCCT-Quadro-de-Ressalvas.md, rev. 01 (23/12/2026), conferido no repositório. [Aberta] |
+| Histórico | 2026-12-23: Cartão criado na abertura do Quadro de Ressalvas, a partir do BCCT-Quadro-de-Ressalvas.md, rev. 01 (23/12/2026), conferido no repositório. [Aberta] · 2026-12-23: Prioridade proposta na criação do quadro aprovada pelo Júlio, junto com o quadro. O estado não mudou. [Aberta] |
 | Atualizado | 2026-12-23 |
 
 ### RSV-0061
@@ -2019,7 +2019,7 @@ Nenhum cartão.
 | IDs históricos e relacionados | — |
 | Origem | Relatórios da Fase 1 e documento de ressalvas · 2026-12-10 · etapa K · procedência: repositório |
 | Categoria | software/compilador |
-| Prioridade | média (proposta na criação do quadro) |
+| Prioridade | média (decisão do Júlio) |
 | Estado | Aberta |
 | Programa | Programa A |
 | Descrição | Em ponto flutuante, 0,01 °C + 273,15 dá um valor abaixo do ponto triplo. O compilador converte em decimal exato; as conversões do app nos limites das tabelas não foram examinadas. |
@@ -2037,7 +2037,7 @@ Nenhum cartão.
 | Autorização de uso | não se aplica |
 | Reverificação | nenhuma registrada |
 | Limitações residuais | — |
-| Histórico | 2026-12-23: Cartão criado na abertura do Quadro de Ressalvas, a partir do BCCT-Quadro-de-Ressalvas.md, rev. 01 (23/12/2026), conferido no repositório. [Aberta] |
+| Histórico | 2026-12-23: Cartão criado na abertura do Quadro de Ressalvas, a partir do BCCT-Quadro-de-Ressalvas.md, rev. 01 (23/12/2026), conferido no repositório. [Aberta] · 2026-12-23: Prioridade proposta na criação do quadro aprovada pelo Júlio, junto com o quadro. O estado não mudou. [Aberta] |
 | Atualizado | 2026-12-23 |
 
 ### RSV-0062
@@ -2049,7 +2049,7 @@ Nenhum cartão.
 | IDs históricos e relacionados | NIST-IR-7350-2006, CAU-0001, CAU-0002, CAU-0003 |
 | Origem | Relatórios da Fase 1 e documento de ressalvas · 2026-12-10 · etapa K · procedência: repositório |
 | Categoria | dados e fontes |
-| Prioridade | baixa (proposta na criação do quadro) |
+| Prioridade | baixa (decisão do Júlio) |
 | Estado | Aberta |
 | Programa | Programa A |
 | Descrição | Tensão textual na p. 47 sobre a sobrecarga; ponto inconsistente da condição 08 na p. 157 (provável erro de rótulo); referência sem falha não extraída. |
@@ -2067,7 +2067,7 @@ Nenhum cartão.
 | Autorização de uso | não se aplica |
 | Reverificação | nenhuma registrada |
 | Limitações residuais | — |
-| Histórico | 2026-12-23: Cartão criado na abertura do Quadro de Ressalvas, a partir do BCCT-Quadro-de-Ressalvas.md, rev. 01 (23/12/2026), conferido no repositório. [Aberta] |
+| Histórico | 2026-12-23: Cartão criado na abertura do Quadro de Ressalvas, a partir do BCCT-Quadro-de-Ressalvas.md, rev. 01 (23/12/2026), conferido no repositório. [Aberta] · 2026-12-23: Prioridade proposta na criação do quadro aprovada pelo Júlio, junto com o quadro. O estado não mudou. [Aberta] |
 | Atualizado | 2026-12-23 |
 
 ### RSV-0063
@@ -2079,7 +2079,7 @@ Nenhum cartão.
 | IDs históricos e relacionados | CAU-0001, CAU-0002, CAU-0003, CAU-0004, CAU-0005 |
 | Origem | Relatórios da Fase 1 e documento de ressalvas · 2026-12-10 · etapa K · procedência: repositório |
 | Categoria | ciência |
-| Prioridade | média (proposta na criação do quadro) |
+| Prioridade | média (decisão do Júlio) |
 | Estado | Aberta |
 | Programa | Programa A |
 | Descrição | As CAU vêm de um equipamento (R410A, válvula termostática). |
@@ -2097,7 +2097,7 @@ Nenhum cartão.
 | Autorização de uso | não se aplica |
 | Reverificação | nenhuma registrada |
 | Limitações residuais | — |
-| Histórico | 2026-12-23: Cartão criado na abertura do Quadro de Ressalvas, a partir do BCCT-Quadro-de-Ressalvas.md, rev. 01 (23/12/2026), conferido no repositório. [Aberta] |
+| Histórico | 2026-12-23: Cartão criado na abertura do Quadro de Ressalvas, a partir do BCCT-Quadro-de-Ressalvas.md, rev. 01 (23/12/2026), conferido no repositório. [Aberta] · 2026-12-23: Prioridade proposta na criação do quadro aprovada pelo Júlio, junto com o quadro. O estado não mudou. [Aberta] |
 | Atualizado | 2026-12-23 |
 
 ### RSV-0064
@@ -2109,7 +2109,7 @@ Nenhum cartão.
 | IDs históricos e relacionados | ASHRAE-SE-2004, CALLEN-1985, JCGM-101, GUILDNER-JOHNSON-JONES-1976, WAGNER-PRUSS-1993 |
 | Origem | Relatórios da Fase 1 e documento de ressalvas · 2026-12-10 · etapa K · procedência: repositório |
 | Categoria | dados e fontes |
-| Prioridade | média (proposta na criação do quadro) |
+| Prioridade | média (decisão do Júlio) |
 | Estado | Aberta |
 | Programa | Programa A |
 | Descrição | ASHRAE SE 2004, Callen e JCGM 101 são alvos; Guildner et al. é usado por citação. WAGNER-PRUSS-1993 ganhou avaliação completa na L (versão 2). |
@@ -2127,7 +2127,7 @@ Nenhum cartão.
 | Autorização de uso | não se aplica |
 | Reverificação | nenhuma registrada |
 | Limitações residuais | — |
-| Histórico | 2026-12-23: Cartão criado na abertura do Quadro de Ressalvas, a partir do BCCT-Quadro-de-Ressalvas.md, rev. 01 (23/12/2026), conferido no repositório. [Aberta] |
+| Histórico | 2026-12-23: Cartão criado na abertura do Quadro de Ressalvas, a partir do BCCT-Quadro-de-Ressalvas.md, rev. 01 (23/12/2026), conferido no repositório. [Aberta] · 2026-12-23: Prioridade proposta na criação do quadro aprovada pelo Júlio, junto com o quadro. O estado não mudou. [Aberta] |
 | Atualizado | 2026-12-23 |
 
 ### RSV-0065
@@ -2139,7 +2139,7 @@ Nenhum cartão.
 | IDs históricos e relacionados | KF-9 |
 | Origem | Complementação final da K+ · 2026-12-13 · etapa K+ final · procedência: repositório |
 | Categoria | software/compilador |
-| Prioridade | baixa (proposta na criação do quadro) |
+| Prioridade | baixa (decisão do Júlio) |
 | Estado | Aberta |
 | Programa | Programa A |
 | Descrição | Hipóteses, condições de contorno, regiões excluídas, composição e restrições de aplicação ficam em texto. |
@@ -2157,7 +2157,7 @@ Nenhum cartão.
 | Autorização de uso | não se aplica |
 | Reverificação | nenhuma registrada |
 | Limitações residuais | — |
-| Histórico | 2026-12-23: Cartão criado na abertura do Quadro de Ressalvas, a partir do BCCT-Quadro-de-Ressalvas.md, rev. 01 (23/12/2026), conferido no repositório. [Aberta] |
+| Histórico | 2026-12-23: Cartão criado na abertura do Quadro de Ressalvas, a partir do BCCT-Quadro-de-Ressalvas.md, rev. 01 (23/12/2026), conferido no repositório. [Aberta] · 2026-12-23: Prioridade proposta na criação do quadro aprovada pelo Júlio, junto com o quadro. O estado não mudou. [Aberta] |
 | Atualizado | 2026-12-23 |
 
 ### RSV-0066
@@ -2169,7 +2169,7 @@ Nenhum cartão.
 | IDs históricos e relacionados | K-AUD-07, AF-08, P-07 |
 | Origem | Relatórios da Fase 1 e documento de ressalvas · 2026-12-10 · etapa K · procedência: repositório |
 | Categoria | revisão/governança |
-| Prioridade | alta (proposta na criação do quadro) |
+| Prioridade | alta (decisão do Júlio) |
 | Estado | Aberta |
 | Programa | Fase 1 (registro e ferramentas) |
 | Descrição | As entradas estão em R0/A0. Identificação documental do revisor não é autenticação; checagem de importações e identificação de revisores não provam independência causal ou experimental. Concordância entre IAs, compilação ou contagem de testes não substituem evidência independente. |
@@ -2187,7 +2187,7 @@ Nenhum cartão.
 | Autorização de uso | não se aplica |
 | Reverificação | nenhuma registrada |
 | Limitações residuais | — |
-| Histórico | 2026-12-23: Cartão criado na abertura do Quadro de Ressalvas, a partir do BCCT-Quadro-de-Ressalvas.md, rev. 01 (23/12/2026), conferido no repositório. [Aberta] |
+| Histórico | 2026-12-23: Cartão criado na abertura do Quadro de Ressalvas, a partir do BCCT-Quadro-de-Ressalvas.md, rev. 01 (23/12/2026), conferido no repositório. [Aberta] · 2026-12-23: Prioridade proposta na criação do quadro aprovada pelo Júlio, junto com o quadro. O estado não mudou. [Aberta] |
 | Atualizado | 2026-12-23 |
 
 ### RSV-0067
@@ -2199,7 +2199,7 @@ Nenhum cartão.
 | IDs históricos e relacionados | — |
 | Origem | Etapa J (BCCT-14 §2.7, item 7) · 2026-12-09 · etapa J · procedência: repositório |
 | Categoria | metodologia de validação |
-| Prioridade | alta (proposta na criação do quadro) |
+| Prioridade | alta (decisão do Júlio) |
 | Estado | Planejada |
 | Programa | Fase 1 (registro e ferramentas) |
 | Descrição | Onde ficam os casos CV reservados, para que quem escreve as regras não os veja, é decisão da etapa R. |
@@ -2217,7 +2217,7 @@ Nenhum cartão.
 | Autorização de uso | não se aplica |
 | Reverificação | nenhuma registrada |
 | Limitações residuais | — |
-| Histórico | 2026-12-23: Cartão criado na abertura do Quadro de Ressalvas, a partir do BCCT-Quadro-de-Ressalvas.md, rev. 01 (23/12/2026), conferido no repositório. [Planejada] |
+| Histórico | 2026-12-23: Cartão criado na abertura do Quadro de Ressalvas, a partir do BCCT-Quadro-de-Ressalvas.md, rev. 01 (23/12/2026), conferido no repositório. [Planejada] · 2026-12-23: Prioridade proposta na criação do quadro aprovada pelo Júlio, junto com o quadro. O estado não mudou. [Planejada] |
 | Atualizado | 2026-12-23 |
 
 ### RSV-0068
@@ -2229,7 +2229,7 @@ Nenhum cartão.
 | IDs históricos e relacionados | J-12 |
 | Origem | Etapa J · 2026-12-09 · etapa J · procedência: repositório |
 | Categoria | software/compilador |
-| Prioridade | baixa (proposta na criação do quadro) |
+| Prioridade | baixa (decisão do Júlio) |
 | Estado | Planejada |
 | Programa | Fase 1 (registro e ferramentas) |
 | Descrição | Os itens de aplicação (TER, DIA, ...) ainda não têm esquema no registro. |
@@ -2247,7 +2247,7 @@ Nenhum cartão.
 | Autorização de uso | não se aplica |
 | Reverificação | nenhuma registrada |
 | Limitações residuais | — |
-| Histórico | 2026-12-23: Cartão criado na abertura do Quadro de Ressalvas, a partir do BCCT-Quadro-de-Ressalvas.md, rev. 01 (23/12/2026), conferido no repositório. [Planejada] |
+| Histórico | 2026-12-23: Cartão criado na abertura do Quadro de Ressalvas, a partir do BCCT-Quadro-de-Ressalvas.md, rev. 01 (23/12/2026), conferido no repositório. [Planejada] · 2026-12-23: Prioridade proposta na criação do quadro aprovada pelo Júlio, junto com o quadro. O estado não mudou. [Planejada] |
 | Atualizado | 2026-12-23 |
 
 ### RSV-0069
@@ -2259,7 +2259,7 @@ Nenhum cartão.
 | IDs históricos e relacionados | J-10 |
 | Origem | Etapa J · 2026-12-09 · etapa J · procedência: repositório |
 | Categoria | diagnóstico |
-| Prioridade | baixa (proposta na criação do quadro) |
+| Prioridade | baixa (decisão do Júlio) |
 | Estado | Aberta |
 | Programa | Fase 1 (registro e ferramentas) |
 | Descrição | Causa e efeito das CAU usam nomes curtos até existir vocabulário estruturado de falhas e sintomas (distinto do vocabulário de espécies do AF-03). |
@@ -2277,7 +2277,7 @@ Nenhum cartão.
 | Autorização de uso | não se aplica |
 | Reverificação | nenhuma registrada |
 | Limitações residuais | — |
-| Histórico | 2026-12-23: Cartão criado na abertura do Quadro de Ressalvas, a partir do BCCT-Quadro-de-Ressalvas.md, rev. 01 (23/12/2026), conferido no repositório. [Aberta] |
+| Histórico | 2026-12-23: Cartão criado na abertura do Quadro de Ressalvas, a partir do BCCT-Quadro-de-Ressalvas.md, rev. 01 (23/12/2026), conferido no repositório. [Aberta] · 2026-12-23: Prioridade proposta na criação do quadro aprovada pelo Júlio, junto com o quadro. O estado não mudou. [Aberta] |
 | Atualizado | 2026-12-23 |
 
 ### RSV-0070
@@ -2289,7 +2289,7 @@ Nenhum cartão.
 | IDs históricos e relacionados | — |
 | Origem | Etapa J · 2026-12-09 · etapa J · procedência: repositório |
 | Categoria | metodologia de validação |
-| Prioridade | média (proposta na criação do quadro) |
+| Prioridade | média (decisão do Júlio) |
 | Estado | Limitação aceita/documentada |
 | Programa | Fase 1 (registro e ferramentas) |
 | Descrição | O JSON Schema e o compilador não conferem se uma equação está certa nem se a fonte diz o que a entrada afirma; regras fora do esquema só valem rodando o validador. |
@@ -2307,7 +2307,7 @@ Nenhum cartão.
 | Autorização de uso | não se aplica |
 | Reverificação | nenhuma registrada |
 | Limitações residuais | — |
-| Histórico | 2026-12-09: Documentado na etapa J, apresentada ao Júlio. [Limitação aceita/documentada] · 2026-12-23: Cartão criado na abertura do Quadro de Ressalvas, a partir do BCCT-Quadro-de-Ressalvas.md, rev. 01 (23/12/2026), conferido no repositório. [Limitação aceita/documentada] |
+| Histórico | 2026-12-09: Documentado na etapa J, apresentada ao Júlio. [Limitação aceita/documentada] · 2026-12-23: Cartão criado na abertura do Quadro de Ressalvas, a partir do BCCT-Quadro-de-Ressalvas.md, rev. 01 (23/12/2026), conferido no repositório. [Limitação aceita/documentada] · 2026-12-23: Prioridade proposta na criação do quadro aprovada pelo Júlio, junto com o quadro. O estado não mudou. [Limitação aceita/documentada] |
 | Atualizado | 2026-12-23 |
 
 ### RSV-0071
@@ -2319,7 +2319,7 @@ Nenhum cartão.
 | IDs históricos e relacionados | — |
 | Origem | Arquitetura (BCCT-12) e etapa J · 2026-12-09 · etapa J · procedência: repositório |
 | Categoria | software/compilador |
-| Prioridade | baixa (proposta na criação do quadro) |
+| Prioridade | baixa (decisão do Júlio) |
 | Estado | Limitação aceita/documentada |
 | Programa | Fase 1 (registro e ferramentas) |
 | Descrição | A BCCT roda só no desenvolvimento e não entra no bundle; isso é decisão de arquitetura, não defeito. |
@@ -2337,7 +2337,7 @@ Nenhum cartão.
 | Autorização de uso | não se aplica |
 | Reverificação | nenhuma registrada |
 | Limitações residuais | — |
-| Histórico | 2026-12-23: Cartão criado na abertura do Quadro de Ressalvas, a partir do BCCT-Quadro-de-Ressalvas.md, rev. 01 (23/12/2026), conferido no repositório. [Limitação aceita/documentada] |
+| Histórico | 2026-12-23: Cartão criado na abertura do Quadro de Ressalvas, a partir do BCCT-Quadro-de-Ressalvas.md, rev. 01 (23/12/2026), conferido no repositório. [Limitação aceita/documentada] · 2026-12-23: Prioridade proposta na criação do quadro aprovada pelo Júlio, junto com o quadro. O estado não mudou. [Limitação aceita/documentada] |
 | Atualizado | 2026-12-23 |
 
 ### RSV-0072
@@ -2349,7 +2349,7 @@ Nenhum cartão.
 | IDs históricos e relacionados | — |
 | Origem | Documento de ressalvas (§8) · 2026-12-23 · etapa ACH-27 · procedência: conversa recuperada |
 | Categoria | revisão/governança |
-| Prioridade | média (proposta na criação do quadro) |
+| Prioridade | média (decisão do Júlio) |
 | Estado | Aberta |
 | Programa | Fase 1 (registro e ferramentas) |
 | Descrição | A auditoria externa (ChatGPT) conferiu integridade, documentos, patches, telas e testes isolados; não reexecutou a suíte completa nem fez validação experimental. O relatório do Claude é evidência declarada de execução, não certificação. |
@@ -2367,7 +2367,7 @@ Nenhum cartão.
 | Autorização de uso | não se aplica |
 | Reverificação | nenhuma registrada |
 | Limitações residuais | — |
-| Histórico | 2026-12-23: Cartão criado na abertura do Quadro de Ressalvas, a partir do BCCT-Quadro-de-Ressalvas.md, rev. 01 (23/12/2026), conferido no repositório. [Aberta] |
+| Histórico | 2026-12-23: Cartão criado na abertura do Quadro de Ressalvas, a partir do BCCT-Quadro-de-Ressalvas.md, rev. 01 (23/12/2026), conferido no repositório. [Aberta] · 2026-12-23: Prioridade proposta na criação do quadro aprovada pelo Júlio, junto com o quadro. O estado não mudou. [Aberta] |
 | Atualizado | 2026-12-23 |
 
 ### RSV-0073
@@ -2379,7 +2379,7 @@ Nenhum cartão.
 | IDs históricos e relacionados | — |
 | Origem | Criação do Quadro de Ressalvas (BCCT-15 §6.4) · 2026-12-23 · etapa L · procedência: repositório |
 | Categoria | revisão/governança |
-| Prioridade | baixa (proposta na criação do quadro) |
+| Prioridade | baixa (decisão do Júlio) |
 | Estado | Aberta |
 | Programa | Fase 1 (registro e ferramentas) |
 | Descrição | O prefixo RSV-nnnn foi registrado no BCCT-04 §1, item 6, mas não entrou em PREFIXOS_RESERVADOS do validador do registro, porque isso exigiria mudar o esquema comum das entradas científicas (formaDeId). Uma chave de fonte com a forma RSV-nnnn seria aceita como fonte. |
@@ -2397,5 +2397,5 @@ Nenhum cartão.
 | Autorização de uso | não se aplica |
 | Reverificação | nenhuma registrada |
 | Limitações residuais | — |
-| Histórico | 2026-12-23: Aberto na criação do quadro. O prefixo foi acrescentado ao validador e retirado, porque o teste dos esquemas exige a mesma lista no esquema comum, que não foi autorizado mudar. [Aberta] |
+| Histórico | 2026-12-23: Aberto na criação do quadro. O prefixo foi acrescentado ao validador e retirado, porque o teste dos esquemas exige a mesma lista no esquema comum, que não foi autorizado mudar. [Aberta] · 2026-12-23: Prioridade proposta na criação do quadro aprovada pelo Júlio, junto com o quadro. O estado não mudou. [Aberta] |
 | Atualizado | 2026-12-23 |

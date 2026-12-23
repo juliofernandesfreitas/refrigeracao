@@ -13,7 +13,7 @@ origem:
   procedencia: repositório
 categoria: diagnóstico
 prioridade: média
-prioridade_origem: proposta na criação do quadro
+prioridade_origem: decisão do Júlio
 estado: Aberta
 programa: Programa A
 descricao: A regra não separa não condensáveis de sobrecarga; o teste discriminante proposto (pressão parada e equalizada contra a saturação) é hipótese sem fonte nem caso.
@@ -40,5 +40,8 @@ limitacoes_residuais: []
 historico:
 - data: '2026-12-23'
   evento: Cartão criado na abertura do Quadro de Ressalvas, a partir do BCCT-Quadro-de-Ressalvas.md, rev. 01 (23/12/2026), conferido no repositório.
+  estado: Aberta
+- data: '2026-12-23'
+  evento: Prioridade proposta na criação do quadro aprovada pelo Júlio, junto com o quadro. O estado não mudou.
   estado: Aberta
 atualizado: '2026-12-23'
