@@ -16,7 +16,7 @@ export interface Novidade {
 export const NOVIDADES: readonly Novidade[] = [
   {
     id: '2026-12-23 21:10',
-    versao: '0.1.131',
+    versao: '0.1.132',
     titulo: 'Diagrama elétrico gráfico em mais 7 controladoras Full Gauge',
     itens: [
       'MT-530E Super, MT-543E Plus, RT-607E Plus, MT-512G, TIC-17RGTi, TC-900EL Power e Microsol II E Plus ganharam o diagrama gerado pelo app, com bornes e fios, no mesmo estilo das outras Full Gauge. A figura do manual continua logo abaixo.',
