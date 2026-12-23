@@ -15,7 +15,7 @@ import java.util.Locale
 
 /**
  * Mede o desempenho durante a interação (zoom, deslocamento, rotação).
- * Grava cada teste em Android/data/app.refrigeracao.campo/files/desempenho/desempenho.csv e no logcat (tag VPerf),
+ * Grava cada teste em Android/data/<pacote>/files/desempenho/desempenho.csv e no logcat (tag VPerf),
  * identificando se foi no EMULADOR ou no APARELHO FÍSICO. Cada engasgo (quadro acima de 33 ms) também sai no
  * logcat com o momento do teste em que aconteceu. A taxa pedida e a taxa real da tela entram no resultado,
  * para separar "o app não acompanhou" de "o sistema deixou a tela em 60 Hz".
