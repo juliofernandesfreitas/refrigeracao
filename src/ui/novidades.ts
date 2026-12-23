@@ -15,6 +15,17 @@ export interface Novidade {
 
 export const NOVIDADES: readonly Novidade[] = [
   {
+    id: '2026-12-23 21:10',
+    versao: '0.1.133',
+    titulo: 'Diagrama elétrico gráfico em mais 7 controladoras Full Gauge',
+    itens: [
+      'MT-530E Super, MT-543E Plus, RT-607E Plus, MT-512G, TIC-17RGTi, TC-900EL Power e Microsol II E Plus ganharam o diagrama gerado pelo app, com bornes e fios, no mesmo estilo das outras Full Gauge. A figura do manual continua logo abaixo.',
+      'Nos modelos em que o manual não diz que equipamento cada saída comanda (MT-530E, MT-543E, Microsol), as cargas aparecem como genéricas e o app não oferece montagem de compressor. Onde o manual não desenha uma ligação (os comuns do MT-543E, por exemplo), o diagrama avisa "a confirmar".',
+      'No TC-900EL Power, a alimentação de 12 ou 24 Vac/dc do controlador aparece separada da alimentação das cargas, como no manual. A sonda de 4 fios do MT-530E Super também é desenhada.',
+      'PCT-410E Plus, VX-1025E Plus, RCK-862 Plus e D-Core seguem só com a figura do manual.',
+    ],
+  },
+  {
     id: '2026-12-23 20:10',
     versao: '0.1.130',
     titulo: 'Diagrama elétrico gráfico de volta em 7 controladoras Full Gauge',

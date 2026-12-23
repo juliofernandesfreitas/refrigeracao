@@ -1,0 +1,102 @@
+{
+  "controlador": "fullgauge_mt512g",
+  "titulo": "MT-512G",
+  "caixa": {
+    "linhas": [
+      {
+        "id": "potencia",
+        "rotulo": "Alimentação e saída",
+        "bornes": [
+          {
+            "n": 7,
+            "rotulo": "7",
+            "sub": "0 (N)"
+          },
+          {
+            "n": 8,
+            "rotulo": "8",
+            "sub": "115 V"
+          },
+          {
+            "n": 9,
+            "rotulo": "9",
+            "sub": "230 V"
+          },
+          {
+            "n": 10,
+            "rotulo": "10",
+            "sub": "Comum"
+          },
+          {
+            "n": 11,
+            "rotulo": "11",
+            "sub": "Saída NA"
+          }
+        ]
+      },
+      {
+        "id": "sinais",
+        "rotulo": "Sensor (baixa tensão)",
+        "bornes": [
+          {
+            "n": 1,
+            "rotulo": "1",
+            "sub": "S1"
+          },
+          {
+            "n": 2,
+            "rotulo": "2",
+            "sub": "S1"
+          }
+        ]
+      }
+    ]
+  },
+  "tensoes": [
+    {
+      "id": "115",
+      "rotulo": "115 Vac",
+      "linha": 8,
+      "retorno": 7,
+      "nota": "Versão 115 Vac: bornes 7 (0) e 8."
+    },
+    {
+      "id": "230",
+      "rotulo": "230 Vac",
+      "linha": 9,
+      "retorno": 7,
+      "nota": "Versão 230 Vac: bornes 7 (0) e 9."
+    }
+  ],
+  "comuns": [
+    {
+      "borne": 10,
+      "para": "compressor"
+    }
+  ],
+  "sensores": [
+    {
+      "id": "s1",
+      "bornes": [
+        1,
+        2
+      ],
+      "rotulo": "S1",
+      "sub": "Ambiente"
+    }
+  ],
+  "saidas": [
+    {
+      "id": "compressor",
+      "borne": 11,
+      "comum": 10,
+      "rotulo": "Saída (carga)",
+      "funcao": "rele_compressor"
+    }
+  ],
+  "semDegelo": true,
+  "pendencias": [
+    "O manual desenha o borne 7 como \"0\", o 8 como 115 V e o 9 como 230 V (alimentação elétrica) e o comum 10 ligado em \"alimentação da carga\", com a carga entre o 11 e o outro fio dessa alimentação. Aqui a alimentação da carga foi desenhada na mesma rede do controlador (comum 10 na linha L, carga no neutro). Se a carga tiver alimentação própria, ligue o comum 10 nela.",
+    "O manual chama a saída só de \"carga\" (16(8) A, 250 Vac, 1 HP). As montagens de compressor valem se a carga for um compressor. A função de refrigeração ou aquecimento é escolhida nos parâmetros; o desenho vale para refrigeração. Não há saída de degelo: o degelo é natural, por parada da saída."
+  ]
+}

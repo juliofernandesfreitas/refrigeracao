@@ -1,5 +1,5 @@
 import type { Controlador } from '../controladores/tipos';
-import type { CircuitoControlador, Validacao } from './tipos';
+import { PAPEIS_CONHECIDOS, type CircuitoControlador, type Validacao } from './tipos';
 
 /**
  * Confere o circuito contra a ficha do controlador. A ficha (conferida no manual) é a única fonte dos bornes:
@@ -33,7 +33,7 @@ export function validarCircuito(c: CircuitoControlador, ficha: Controlador | und
   for (const m of c.comuns) if (existe(m.borne, 'comum') && bornes.get(m.borne)!.funcao !== 'comum') falha(`comum ${m.borne}: a ficha não o marca como comum`);
 
   for (const s of c.sensores) {
-    if (s.bornes.length !== 2) falha(`sensor ${s.id}: precisa de dois bornes`);
+    if (s.bornes.length < 2) falha(`sensor ${s.id}: precisa de pelo menos dois bornes`);
     let temSinal = false;
     for (const n of s.bornes) {
       if (!existe(n, `sensor ${s.id}`)) continue;
@@ -56,8 +56,15 @@ export function validarCircuito(c: CircuitoControlador, ficha: Controlador | und
     else for (const n of [o.borne, o.comum, ...(o.nf !== undefined ? [o.nf] : [])]) if (!rele.bornes.includes(n)) falha(`saída ${o.id}: o relé da ficha não usa o borne ${n}`);
     if (!c.comuns.some((m) => m.borne === o.comum)) falha(`saída ${o.id}: comum ${o.comum} sem ligação à linha`);
   }
-  if (!c.saidas.some((o) => o.id === 'compressor')) falha('sem saída de compressor');
-  if (c.semDegelo && c.saidas.some((o) => o.id === 'degelo')) falha('modelo sem degelo não pode ter saída de degelo');
-  if (!c.semDegelo && !c.saidas.some((o) => o.id === 'degelo')) falha('falta a saída de degelo (ou marque semDegelo)');
+  if (new Set(c.saidas.map((o) => o.id)).size !== c.saidas.length) falha('saída repetida no circuito');
+  if (c.saidas.length === 0) falha('sem nenhuma saída');
+  if (c.semCompressor) {
+    for (const o of c.saidas) if (PAPEIS_CONHECIDOS.includes(o.id)) falha(`saída ${o.id}: circuito sem compressor só tem saídas genéricas`);
+  } else {
+    if (!c.saidas.some((o) => o.id === 'compressor')) falha('sem saída de compressor');
+    if (c.semDegelo && c.saidas.some((o) => o.id === 'degelo')) falha('modelo sem degelo não pode ter saída de degelo');
+    if (!c.semDegelo && !c.saidas.some((o) => o.id === 'degelo')) falha('falta a saída de degelo (ou marque semDegelo)');
+  }
+  for (const o of c.saidas) if (!PAPEIS_CONHECIDOS.includes(o.id) && o.id !== 'auxiliar' && !o.carga) falha(`saída ${o.id}: falta a carga genérica a desenhar`);
   return { validado: erros.length === 0, erros };
 }
