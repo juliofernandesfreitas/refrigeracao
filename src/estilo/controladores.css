@@ -13,18 +13,17 @@
 .ctrl-tela { display: flex; flex-direction: column; gap: var(--e3); }
 .ctrl-tela > * { min-width: 0; }
 
-/* Duas abas por linha no celular (cabe com letra grande); com número ímpar, a última ocupa a linha toda. Em tela larga, uma linha só. */
-.ctrl-abas { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 4px; padding: 4px; border-radius: 16px; background: var(--cor-superficie); border: 1.5px solid var(--cor-borda-campo); }
+/* Um botão por aba, lado a lado e do mesmo tamanho; com letra grande, a coluna do nome mais comprido cresce em vez de cortar. */
+.ctrl-abas { display: grid; grid-auto-flow: column; grid-auto-columns: minmax(min-content, 1fr); gap: 6px; }
 .ctrl-abas button {
-  min-width: 0; min-height: var(--toque); padding: 6px 4px; border: 0; border-radius: 12px; background: transparent; color: var(--cor-tinta);
-  font-size: var(--fs-corpo); font-weight: var(--fw-medio); line-height: 1.2;
+  display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 5px; min-height: var(--toque-grande); padding: 10px 2px 8px;
+  border: 1.5px solid var(--cor-divisoria); border-radius: 16px; background: var(--cor-superficie); color: var(--cor-tinta-suave);
+  font-size: 11.5px; font-weight: var(--fw-medio); line-height: 1.2; white-space: nowrap;
 }
-.ctrl-abas button:last-child:nth-child(odd) { grid-column: 1 / -1; }
-@media (min-width: 600px) {
-  .ctrl-abas { grid-template-columns: none; grid-auto-flow: column; grid-auto-columns: minmax(0, 1fr); }
-  .ctrl-abas button:last-child:nth-child(odd) { grid-column: auto; }
-}
-.ctrl-abas button.ativa { background: var(--cor-tinta); color: var(--cor-sobre-tinta); font-weight: var(--fw-forte); }
+.ctrl-abas button.ativa { border-color: var(--cor-baixa); background: var(--cor-selecao); color: var(--cor-tinta); font-weight: var(--fw-forte); }
+.ctrl-abas button.ativa .icone { color: var(--cor-baixa); }
+:root[data-visual="new"] .ctrl-abas button.ativa { border-color: #4C9BFF; background: #12325A; color: #FFFFFF; }
+:root[data-visual="new"] .ctrl-abas button.ativa .icone { color: #7CC0FF; }
 
 .ctrl-acesso { font-size: var(--fs-corpo); line-height: 1.45; }
 .ctrl-busca { margin-top: 0; }

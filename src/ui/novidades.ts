@@ -17,10 +17,10 @@ export const NOVIDADES: readonly Novidade[] = [
   {
     id: '2026-12-23 19:50',
     versao: '0.1.127',
-    titulo: 'Abas da ficha das controladoras cabem na tela',
+    titulo: 'Botões novos na ficha das controladoras',
     itens: [
-      'Em Consulta › Controladores, as abas Parâmetros, Diagrama elétrico, Manual e Gerar ficam duas por linha no celular. Gerar não sai mais da borda, mesmo com letra grande.',
-      'Os blocos da ficha ganharam espaço entre si: a barra de abas não fica mais colada no texto de cima nem no cartão de baixo.',
+      'Em Consulta › Controladores, Parâmetros, Diagrama, Manual e Gerar viraram botões separados, com ícone e do mesmo tamanho, em uma linha só. Gerar não sai mais da tela, mesmo com letra grande.',
+      'Os blocos da ficha ganharam espaço entre si: os botões não ficam mais colados no texto de cima nem no cartão de baixo.',
     ],
   },
   {

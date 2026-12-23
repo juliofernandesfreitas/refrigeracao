@@ -90,10 +90,10 @@ export function Controladores({ cadastro }: { cadastro?: Cadastro } = {}) {
         </section>
 
         <div class="ctrl-abas" role="tablist" aria-label="Conteúdo do modelo">
-          <button type="button" role="tab" aria-selected={aba === 'parametros'} class={aba === 'parametros' ? 'ativa' : ''} onClick={() => setAba('parametros')}>Parâmetros</button>
-          <button type="button" role="tab" aria-selected={aba === 'ligacao'} class={aba === 'ligacao' ? 'ativa' : ''} onClick={() => setAba('ligacao')}>Diagrama elétrico</button>
-          {temManual && <button type="button" role="tab" aria-selected={aba === 'manual'} class={aba === 'manual' ? 'ativa' : ''} onClick={() => setAba('manual')}>Manual</button>}
-          {temGerador && <button type="button" role="tab" aria-selected={aba === 'gerar'} class={aba === 'gerar' ? 'ativa' : ''} onClick={() => setAba('gerar')}>Gerar</button>}
+          <button type="button" role="tab" aria-selected={aba === 'parametros'} class={aba === 'parametros' ? 'ativa' : ''} onClick={() => setAba('parametros')}><Icone nome="ajustes" tamanho={22} espessura={2} />Parâmetros</button>
+          <button type="button" role="tab" aria-selected={aba === 'ligacao'} class={aba === 'ligacao' ? 'ativa' : ''} onClick={() => setAba('ligacao')} aria-label="Diagrama elétrico"><Icone nome="raio" tamanho={22} espessura={2} />Diagrama</button>
+          {temManual && <button type="button" role="tab" aria-selected={aba === 'manual'} class={aba === 'manual' ? 'ativa' : ''} onClick={() => setAba('manual')}><Icone nome="livro" tamanho={22} espessura={2} />Manual</button>}
+          {temGerador && <button type="button" role="tab" aria-selected={aba === 'gerar'} class={aba === 'gerar' ? 'ativa' : ''} onClick={() => setAba('gerar')}><Icone nome="ia" tamanho={22} espessura={2} />Gerar</button>}
         </div>
 
         {aba === 'parametros' && (
