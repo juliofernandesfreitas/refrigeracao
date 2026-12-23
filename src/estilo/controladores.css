@@ -101,7 +101,21 @@
 .ctrl-legenda { list-style: none; margin: var(--e3) 0 var(--e2); padding: 0; display: flex; flex-wrap: wrap; gap: var(--e2) var(--e4); font-size: var(--fs-rotulo); }
 .ctrl-legenda li { display: flex; align-items: center; gap: 6px; }
 
-.ctrl-tabela td { vertical-align: middle; }
+/* Bornes e alarmes: uma linha por item, número ou código à esquerda e o texto em toda a largura que sobra (cabe em tela estreita e fonte grande). */
+.ctrl-linhas { list-style: none; margin: 0; padding: 0; }
+.ctrl-linhas li { display: grid; column-gap: var(--e3); padding: 10px 0; font-size: var(--fs-rotulo); line-height: 1.4; }
+.ctrl-linhas li + li { border-top: 1px solid var(--cor-divisoria); }
+.ctrl-linhas li:first-child { padding-top: 4px; }
+.ctrl-linhas li:last-child { padding-bottom: 0; }
+.ctrl-linha-texto { min-width: 0; overflow-wrap: anywhere; }
+.ctrl-linha-titulo { font-size: var(--fs-corpo); font-weight: var(--fw-forte); line-height: 1.3; }
+.ctrl-linha-texto .nota { margin-top: 2px; }
+.ctrl-bornes li { grid-template-columns: auto minmax(0, 1fr); align-items: start; }
+.ctrl-bornes .ctrl-linha-texto { align-self: center; }
+.ctrl-alarmes li { grid-template-columns: 4.5em minmax(0, 1fr); }
+.ctrl-alarmes .ctrl-linha-texto { grid-column: 2; }
+.ctrl-alarme-cod { font-weight: var(--fw-forte); overflow-wrap: anywhere; }
+.ctrl-alarme-cod.longo, .ctrl-alarme-cod.longo + .ctrl-linha-texto { grid-column: 1 / -1; }
 .ctrl-reles { list-style: none; margin: 0 0 var(--e2); padding: 0; display: flex; flex-direction: column; gap: var(--e3); }
 .ctrl-reles li { display: flex; gap: var(--e3); align-items: flex-start; }
 .ctrl-reles .ctrl-cor { margin-top: 4px; }
