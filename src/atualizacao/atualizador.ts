@@ -150,7 +150,7 @@ async function procurarNoApk(baixarSozinho: boolean) {
     const info = await buscarInfo();
     if (!info) { mudar({ fase: 'sem-acesso' }); return; }
     const { native } = await atualizador.current();
-    const decisao = decidir(VERSAO, info, numeroApk(native));
+    const decisao = decidir(VERSAO, info, numeroApk(native), __APK_DE_TESTE__);
     if (decisao !== 'baixar') { mudar({ fase: decisao, nova: info }); return; }
     if (!baixarSozinho) { mudar({ fase: 'disponivel', nova: info }); return; }
     try {

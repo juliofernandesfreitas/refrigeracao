@@ -186,15 +186,26 @@ export function desenhar(c: CircuitoControlador, e: Esquema, v: Validacao, versa
   partes.push(fio(`M${xRede} ${yN} H${xNfim}`, COR.neutro, 'N', 4));
   partes.push(texto(xRede - 12, yL + 5, 'L', { tam: 20, peso: 700, cor: COR.linha, ancora: 'end', g: 'L' }));
   partes.push(texto(xRede - 12, yN + 5, 'N', { tam: 20, peso: 700, cor: COR.neutro, ancora: 'end', g: 'N' }));
-  partes.push(texto(xLfim + 14, yL + 5, `Comando ${e.tensaoRotulo}`, { tam: 14, peso: 700, cor: COR.linha, g: 'L' }));
+  partes.push(e.alimentacaoCargas
+    ? texto(150, yL - 14, `Cargas: ${e.alimentacaoCargas.rotulo}`, { tam: 14, peso: 700, cor: COR.linha, g: 'L', halo: true })
+    : texto(xLfim + 14, yL + 5, `Comando ${e.tensaoRotulo}`, { tam: 14, peso: 700, cor: COR.linha, g: 'L' }));
   partes.push(simboloDisjuntor(112, yL, 'Q1', 'Disjuntor 2P', 'L N'));
   partes.push(simboloDisjuntor(112, yN, 'Q1', '', 'L N'));
 
   // ---- alimentação do controlador ----
-  partes.push(fio(`M${xl} ${yTopoBorne} V${yL}`, COR.linha, `b${tensao.linha} L`));
-  partes.push(ponto(xl, yL, COR.linha, `b${tensao.linha} L`));
-  partes.push(fio(`M${xr} ${yTopoBorne} V${yN}`, COR.neutro, `b${tensao.retorno} N`));
-  partes.push(ponto(xr, yN, COR.neutro, `b${tensao.retorno} N`));
+  if (e.alimentacaoCargas) {
+    // Alimentação do controlador em baixa tensão, de fonte própria: não toca nas barras L e N das cargas.
+    const xa = Math.min(xl, xr) - 36, xb = Math.max(xl, xr) + 36, yF1 = yTopoBorne - 100, yF2 = yTopoBorne - 54;
+    const gF = `b${tensao.linha} b${tensao.retorno}`;
+    partes.push(fio(`M${xl} ${yTopoBorne} V${yF2}`, COR.sinal, gF));
+    partes.push(fio(`M${xr} ${yTopoBorne} V${yF2}`, COR.sinal, gF));
+    partes.push(`<g class="e" data-g="${gF}"><rect x="${xa}" y="${yF1}" width="${xb - xa}" height="${yF2 - yF1}" rx="8" fill="${COR.papel}" stroke="${COR.tinta}" stroke-width="2"/>${texto((xa + xb) / 2, yF1 + 20, tensao.rotulo, { tam: 14, peso: 700, ancora: 'middle' })}${texto((xa + xb) / 2, yF1 + 36, 'fonte do controlador', { tam: 11, cor: COR.suave, ancora: 'middle' })}</g>`);
+  } else {
+    partes.push(fio(`M${xl} ${yTopoBorne} V${yL}`, COR.linha, `b${tensao.linha} L`));
+    partes.push(ponto(xl, yL, COR.linha, `b${tensao.linha} L`));
+    partes.push(fio(`M${xr} ${yTopoBorne} V${yN}`, COR.neutro, `b${tensao.retorno} N`));
+    partes.push(ponto(xr, yN, COR.neutro, `b${tensao.retorno} N`));
+  }
   // comuns dos relés
   for (const m of c.comuns) {
     const x = xTerm.get(m.borne)!;
@@ -244,7 +255,11 @@ export function desenhar(c: CircuitoControlador, e: Esquema, v: Validacao, versa
   // faixas por borne de sinal usado
   const bornesSinal = [...new Set(posSens.flatMap((q) => q.s.bornes))];
   const itensS = bornesSinal.map((b) => {
-    const alvos = posSens.filter((q) => q.s.bornes.includes(b)).map((q) => q.cx + (b === q.s.bornes.slice().sort((a, z) => xTerm.get(a)! - xTerm.get(z)!)[0] ? -22 : 22));
+    const alvos = posSens.filter((q) => q.s.bornes.includes(b)).map((q) => {
+      const ord = q.s.bornes.slice().sort((a, z) => xTerm.get(a)! - xTerm.get(z)!);
+      const k = ord.indexOf(b);
+      return q.cx + (ord.length === 2 ? (k === 0 ? -22 : 22) : -30 + (60 * k) / (ord.length - 1));
+    });
     return { id: String(b), xa: xTerm.get(b)!, xb: alvos.reduce((a, z) => a + z, 0) / alvos.length, alvos };
   });
   // do mais perto da caixa ao mais longe: os da esquerda ficam nas faixas mais afastadas (embaixo)
@@ -280,7 +295,7 @@ export function desenhar(c: CircuitoControlador, e: Esquema, v: Validacao, versa
       const usado = !b.livre;
       const outraTensao = c.tensoes.some((t) => (t.linha === b.n || t.retorno === b.n) && t.id !== e.opcoes.tensao) && b.n !== tensao.linha && b.n !== tensao.retorno;
       const apagado = !usado || outraTensao;
-      const cor = b.n === tensao.linha || c.comuns.some((m) => m.borne === b.n) ? COR.linha : b.n === tensao.retorno ? COR.neutro : c.saidas.some((s) => s.borne === b.n) ? COR.saida : COR.sinal;
+      const cor = e.alimentacaoCargas && (b.n === tensao.linha || b.n === tensao.retorno) ? COR.sinal : b.n === tensao.linha || c.comuns.some((m) => m.borne === b.n) ? COR.linha : b.n === tensao.retorno ? COR.neutro : c.saidas.some((s) => s.borne === b.n) ? COR.saida : COR.sinal;
       caixaSvg.push(`<g class="e t" data-g="b${b.n}" data-borne="${b.n}" role="button" aria-label="Borne ${b.n}">` +
         `<rect x="${x - 22}" y="${y}" width="44" height="34" rx="6" fill="${apagado ? '#e3e8ee' : COR.papel}" stroke="${apagado ? '#9aa7b4' : cor}" stroke-width="${apagado ? 1.6 : 3}"${apagado ? ' stroke-dasharray="5 3"' : ''}/>` +
         texto(x, y + 24, b.rotulo, { tam: 19, peso: 700, ancora: 'middle', cor: apagado ? COR.suave : COR.tinta }) +
@@ -299,7 +314,11 @@ export function desenhar(c: CircuitoControlador, e: Esquema, v: Validacao, versa
   const cond2 = ['L', 'N'];
   let yAtual = yF0;
   let yFimForca = yF0;
-  if (e.opcoes.montagem === 'carga_direta') {
+  if (e.semCompressor) {
+    partes.push(`<g class="e" data-g="pgenerica"><rect x="${xF}" y="${yAtual - 30}" width="610" height="96" rx="10" fill="none" stroke="${COR.suave}" stroke-width="2" stroke-dasharray="8 6"/>${texto(xF + 305, yAtual + 4, 'Cargas ligadas direto nas saídas do controlador', { tam: 16, peso: 600, cor: COR.suave, ancora: 'middle' })}${texto(xF + 305, yAtual + 26, 'o manual não diz que equipamento cada saída comanda', { tam: 13, cor: COR.suave, ancora: 'middle' })}${texto(xF + 305, yAtual + 46, 'confira a corrente e a potência de cada relé nas observações', { tam: 13, cor: COR.suave, ancora: 'middle' })}</g>`);
+    yAtual += 150;
+    yFimForca = yAtual;
+  } else if (e.opcoes.montagem === 'carga_direta') {
     partes.push(`<g class="e" data-g="m1"><rect x="${xF}" y="${yAtual - 30}" width="610" height="76" rx="10" fill="none" stroke="${COR.suave}" stroke-width="2" stroke-dasharray="8 6"/>${texto(xF + 305, yAtual + 2, 'Compressor ligado direto no relé do controlador', { tam: 16, peso: 600, cor: COR.suave, ancora: 'middle' })}${texto(xF + 305, yAtual + 24, 'sem contatora nem circuito de potência separado (monofásico)', { tam: 13, cor: COR.suave, ancora: 'middle' })}</g>`);
     yAtual += 150;
   }
@@ -327,7 +346,9 @@ export function desenhar(c: CircuitoControlador, e: Esquema, v: Validacao, versa
   const yNotas = Math.max(yFimSens, yFimForca) + 50;
   const itensNota: { t: string; cor: string }[] = [];
   if (!ok) for (const er of v.erros) itensNota.push({ t: `NÃO VALIDADO: ${er}`, cor: COR.erro });
-  itensNota.push({ t: e.opcoes.montagem === 'carga_direta'
+  itensNota.push({ t: e.semCompressor
+    ? 'Montagem externa (disjuntor de comando e proteção de cada carga): montagem típica sugerida, não vem do manual do controlador. Dimensione e valide para a instalação.'
+    : e.opcoes.montagem === 'carga_direta'
     ? 'Montagem externa (disjuntor de comando e proteção do compressor): montagem típica sugerida, não vem do manual do controlador. Dimensione e valide para a instalação.'
     : 'Montagem externa (disjuntores, contatoras, pressostatos, relé térmico e solenoide): montagem típica sugerida, não vem do manual do controlador. Dimensione e valide para a instalação.', cor: COR.aviso });
   for (const p of c.pendencias) itensNota.push({ t: `A confirmar: ${p}`, cor: COR.aviso });

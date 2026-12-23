@@ -1,0 +1,168 @@
+{
+  "controlador": "fullgauge_rt607e_plus",
+  "titulo": "RT-607E Plus",
+  "caixa": {
+    "linhas": [
+      {
+        "id": "potencia",
+        "rotulo": "Alimentação e saídas",
+        "bornes": [
+          {
+            "n": 9,
+            "rotulo": "9",
+            "sub": "Alim. N"
+          },
+          {
+            "n": 10,
+            "rotulo": "10",
+            "sub": "115 V L"
+          },
+          {
+            "n": 11,
+            "rotulo": "11",
+            "sub": "230 V L"
+          },
+          {
+            "n": 12,
+            "rotulo": "12",
+            "sub": "COM EVENT"
+          },
+          {
+            "n": 13,
+            "rotulo": "13",
+            "sub": "NF EVENT",
+            "livre": true
+          },
+          {
+            "n": 14,
+            "rotulo": "14",
+            "sub": "NA EVENT"
+          },
+          {
+            "n": 15,
+            "rotulo": "15",
+            "sub": "NA THERM"
+          },
+          {
+            "n": 16,
+            "rotulo": "16",
+            "sub": "COM THERM"
+          }
+        ]
+      },
+      {
+        "id": "sinais",
+        "rotulo": "Sensor, entrada e Sitrad (baixa tensão)",
+        "bornes": [
+          {
+            "n": 1,
+            "rotulo": "1",
+            "sub": "S1"
+          },
+          {
+            "n": 2,
+            "rotulo": "2",
+            "sub": "S1"
+          },
+          {
+            "n": 5,
+            "rotulo": "5",
+            "sub": "Sitrad A",
+            "livre": true
+          },
+          {
+            "n": 6,
+            "rotulo": "6",
+            "sub": "Sitrad B",
+            "livre": true
+          },
+          {
+            "n": 7,
+            "rotulo": "7",
+            "sub": "D1"
+          },
+          {
+            "n": 8,
+            "rotulo": "8",
+            "sub": "D1"
+          }
+        ]
+      }
+    ]
+  },
+  "tensoes": [
+    {
+      "id": "115",
+      "rotulo": "115 Vac",
+      "linha": 10,
+      "retorno": 9,
+      "nota": "Versão 115 Vac: bornes 9 e 10."
+    },
+    {
+      "id": "230",
+      "rotulo": "230 Vac",
+      "linha": 11,
+      "retorno": 9,
+      "nota": "Versão 230 Vac: bornes 9 e 11."
+    }
+  ],
+  "comuns": [
+    {
+      "borne": 12,
+      "para": "EVENT"
+    },
+    {
+      "borne": 16,
+      "para": "THERM"
+    }
+  ],
+  "sensores": [
+    {
+      "id": "s1",
+      "bornes": [
+        1,
+        2
+      ],
+      "rotulo": "S1",
+      "sub": "Ambiente"
+    },
+    {
+      "id": "d1",
+      "bornes": [
+        7,
+        8
+      ],
+      "rotulo": "D1",
+      "sub": "Pulsador (f15)",
+      "opcional": true
+    }
+  ],
+  "saidas": [
+    {
+      "id": "compressor",
+      "borne": 15,
+      "comum": 16,
+      "rotulo": "THERM (termostato)",
+      "funcao": "rele_compressor"
+    },
+    {
+      "id": "evento",
+      "borne": 14,
+      "comum": 12,
+      "nf": 13,
+      "rotulo": "EVENT (agenda)",
+      "funcao": "rele_aux",
+      "carga": {
+        "titulo": "Carga da agenda de eventos (EVENT)",
+        "rotulo": "X1",
+        "sub": "EVENT"
+      }
+    }
+  ],
+  "semDegelo": true,
+  "pendencias": [
+    "O manual não escreve fase e neutro nos bornes de alimentação; aqui a linha dos comuns foi desenhada como fase (L). Confirme na etiqueta do aparelho. No desenho do manual os comuns 12 e 16 ficam na mesma linha do borne 10 (115 V) ou 11 (230 V), e as cargas voltam pelo 9.",
+    "A saída THERM comanda a carga controlada pelo termostato: o manual a desenha com o símbolo de compressor, mas a ficha só diz \"carga controlada pelo termostato\". As montagens de compressor valem se a carga for um compressor. Não há saída de degelo.",
+    "A saída EVENT (agenda de eventos) comanda uma carga que o manual não nomeia: aparece como carga genérica (X1). O NF (13), a rede Sitrad (5 e 6) e a entrada D1 (pulsador, opcional) não estão ligados na saída. A versão EL (12 ou 24 Vac/dc) tem outra ligação das cargas e não está desenhada."
+  ]
+}

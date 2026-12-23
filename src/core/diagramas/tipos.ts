@@ -34,9 +34,11 @@ export interface TensaoCircuito {
 
 export interface SensorCircuito { id: string; bornes: number[]; rotulo: string; sub: string; opcional?: boolean }
 
+/** Papéis que o desenho conhece (compressor, degelo, ventilador); qualquer outro id é uma saída auxiliar com carga genérica. */
 export type PapelSaida = 'compressor' | 'degelo' | 'ventilador' | 'auxiliar';
+export const PAPEIS_CONHECIDOS: readonly string[] = ['compressor', 'degelo', 'ventilador'];
 export interface SaidaCircuito {
-  id: PapelSaida;
+  id: string;
   /** Borne do contato que fecha (NA). */
   borne: number;
   /** Borne comum do relé. */
@@ -46,7 +48,7 @@ export interface SaidaCircuito {
   rotulo: string;
   /** Função do borne na ficha (rele_compressor, rele_degelo…): é conferida contra a ficha. */
   funcao: string;
-  /** Carga desenhada nesta saída, quando o manual não diz qual é (saída programável): vale só para a saída auxiliar. */
+  /** Carga desenhada nesta saída, quando o manual não diz qual é (saída programável): vale para as saídas auxiliares. */
   carga?: { titulo: string; rotulo: string; sub: string };
 }
 
@@ -59,6 +61,16 @@ export interface CircuitoControlador {
   sensores: SensorCircuito[];
   saidas: SaidaCircuito[];
   semDegelo?: boolean;
+  /**
+   * Nenhuma saída é "o compressor": o manual não diz que carga cada saída comanda (ou a saída é programável).
+   * Não há montagem (pump down, solenoide) nem circuito de potência: cada saída liga a sua carga genérica.
+   */
+  semCompressor?: boolean;
+  /**
+   * A alimentação do controlador (baixa tensão, por exemplo 12 ou 24 Vac/dc) é separada da alimentação das cargas,
+   * que entra nos comuns dos relés. As barras L e N do desenho passam a ser a alimentação das cargas.
+   */
+  alimentacaoCargas?: { rotulo: string; fonte: string };
   /** O que o manual não confirma ou o desenho não cobre: aparece na tela e nos arquivos exportados. */
   pendencias: string[];
 }
@@ -109,5 +121,7 @@ export interface Esquema {
   ramos: Ramo[];
   forca: RamoForca[];
   semDegelo: boolean;
+  semCompressor: boolean;
+  alimentacaoCargas?: { rotulo: string; fonte: string };
   avisos: string[];
 }

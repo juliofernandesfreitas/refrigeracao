@@ -1,0 +1,188 @@
+{
+  "controlador": "fullgauge_mt530e_super",
+  "titulo": "MT-530E Super",
+  "caixa": {
+    "linhas": [
+      {
+        "id": "potencia",
+        "rotulo": "Alimentação e saídas",
+        "bornes": [
+          {
+            "n": 9,
+            "rotulo": "9",
+            "sub": "Alim. N"
+          },
+          {
+            "n": 10,
+            "rotulo": "10",
+            "sub": "115 V L"
+          },
+          {
+            "n": 11,
+            "rotulo": "11",
+            "sub": "230 V L"
+          },
+          {
+            "n": 12,
+            "rotulo": "12",
+            "sub": "NA THERM"
+          },
+          {
+            "n": 13,
+            "rotulo": "13",
+            "sub": "COM THERM"
+          },
+          {
+            "n": 14,
+            "rotulo": "14",
+            "sub": "NF HUMID",
+            "livre": true
+          },
+          {
+            "n": 15,
+            "rotulo": "15",
+            "sub": "NA HUMID"
+          },
+          {
+            "n": 16,
+            "rotulo": "16",
+            "sub": "COM H/A"
+          },
+          {
+            "n": 17,
+            "rotulo": "17",
+            "sub": "NA AUX"
+          }
+        ]
+      },
+      {
+        "id": "sinais",
+        "rotulo": "Sonda e rede RS-485 (baixa tensão)",
+        "bornes": [
+          {
+            "n": 1,
+            "rotulo": "1",
+            "sub": "Amarelo"
+          },
+          {
+            "n": 2,
+            "rotulo": "2",
+            "sub": "Marrom"
+          },
+          {
+            "n": 3,
+            "rotulo": "3",
+            "sub": "Verde"
+          },
+          {
+            "n": 4,
+            "rotulo": "4",
+            "sub": "Vermelho"
+          },
+          {
+            "n": 6,
+            "rotulo": "6",
+            "sub": "Malha",
+            "livre": true
+          },
+          {
+            "n": 7,
+            "rotulo": "7",
+            "sub": "RS-485 A",
+            "livre": true
+          },
+          {
+            "n": 8,
+            "rotulo": "8",
+            "sub": "RS-485 B",
+            "livre": true
+          }
+        ]
+      }
+    ]
+  },
+  "tensoes": [
+    {
+      "id": "115",
+      "rotulo": "115 Vac",
+      "linha": 10,
+      "retorno": 9,
+      "nota": "Versão 115 Vac: bornes 9 e 10."
+    },
+    {
+      "id": "230",
+      "rotulo": "230 Vac",
+      "linha": 11,
+      "retorno": 9,
+      "nota": "Versão 230 Vac: bornes 9 e 11."
+    }
+  ],
+  "comuns": [
+    {
+      "borne": 13,
+      "para": "THERM"
+    },
+    {
+      "borne": 16,
+      "para": "HUMID e AUX"
+    }
+  ],
+  "sensores": [
+    {
+      "id": "s1",
+      "bornes": [
+        1,
+        2,
+        3,
+        4
+      ],
+      "rotulo": "Sonda T/UR",
+      "sub": "Temperatura e umidade (4 fios)"
+    }
+  ],
+  "saidas": [
+    {
+      "id": "therm",
+      "borne": 12,
+      "comum": 13,
+      "rotulo": "THERM (termostato)",
+      "funcao": "rele_termostato",
+      "carga": {
+        "titulo": "Carga do termostato (THERM)",
+        "rotulo": "X1",
+        "sub": "THERM"
+      }
+    },
+    {
+      "id": "humid",
+      "borne": 15,
+      "comum": 16,
+      "nf": 14,
+      "rotulo": "HUMID (umidostato)",
+      "funcao": "rele_umidade",
+      "carga": {
+        "titulo": "Carga do umidostato (HUMID)",
+        "rotulo": "X2",
+        "sub": "HUMID"
+      }
+    },
+    {
+      "id": "aux",
+      "borne": 17,
+      "comum": 16,
+      "rotulo": "AUX (auxiliar)",
+      "funcao": "rele_aux",
+      "carga": {
+        "titulo": "Carga da saída auxiliar (AUX)",
+        "rotulo": "X3",
+        "sub": "AUX"
+      }
+    }
+  ],
+  "semCompressor": true,
+  "pendencias": [
+    "O manual não escreve fase e neutro nos bornes de alimentação; aqui a linha dos comuns foi desenhada como fase (L). Confirme na etiqueta do aparelho. No desenho do manual os comuns 13 e 16 ficam na mesma linha do borne 10 (115 V) ou 11 (230 V), e as cargas voltam pelo 9.",
+    "O manual diz que THERM comanda a carga do termostato (compressor, resistência) e HUMID a do umidostato, sem dizer qual equipamento é cada um: por isso as cargas aparecem como genéricas (X1 a X3).",
+    "O contato NF da saída HUMID (14), a malha do cabo (6) e a rede RS-485 (7 e 8) não estão ligados neste desenho. A versão EL (12 ou 24 Vac/dc) tem outra ligação das cargas e não está desenhada."
+  ]
+}

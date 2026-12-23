@@ -11,7 +11,9 @@ import type { Controlador } from '../src/core/controladores/tipos';
 const IDS = ['fullgauge_tc900e_power', 'fullgauge_mt512e_2hp', 'coel_e34b_wifi'];
 /** Full Gauge que ganharam o diagrama gráfico depois, cada um lido no desenho do próprio manual. */
 const NOVOS = ['fullgauge_tc900e_2hp', 'fullgauge_tc900e_log', 'fullgauge_mt512e_faston', 'fullgauge_mt512e_log', 'fullgauge_mt516e'];
-const TODOS = [...IDS, ...NOVOS];
+/** Segundo lote: saídas genéricas, sensor de 4 fios, alimentação separada das cargas. */
+const NOVOS_B = ['fullgauge_mt530e_super', 'fullgauge_mt543e_plus', 'fullgauge_rt607e_plus', 'fullgauge_mt512g', 'fullgauge_tic17rgti', 'fullgauge_tc900el_power', 'fullgauge_microsol2e_plus'];
+const TODOS = [...IDS, ...NOVOS, ...NOVOS_B];
 const clone = <T,>(x: T) => JSON.parse(JSON.stringify(x)) as T;
 const circ = (id: string) => clone(acharCircuito(id)!);
 const ficha = (id: string) => clone(acharControlador(id)!);
@@ -246,7 +248,7 @@ describe('Full Gauge com diagrama gráfico, lidos no desenho de cada manual', ()
     expect(c.saidas.find((s) => s.id === 'compressor')).toMatchObject({ borne: 15, comum: 16 });
     expect(c.saidas.find((s) => s.id === 'auxiliar')).toMatchObject({ borne: 14, comum: 12, nf: 13 });
     const e = montarEsquema(c, acharControlador(c.controlador)!, opcoesPadrao(c));
-    const aux = e.ramos.find((r) => r.id === 'aux')!;
+    const aux = e.ramos.find((r) => r.id === 'auxiliar')!;
     // O manual não diz que carga a saída 2 comanda: carga genérica, nunca lâmpada nem alarme inventados.
     expect(aux.carga.tipo).toBe('carga_generica');
     expect(c.pendencias.join(' ')).toMatch(/F08/);
@@ -276,6 +278,84 @@ describe('Full Gauge com diagrama gráfico, lidos no desenho de cada manual', ()
     const c = circ('fullgauge_mt516e');
     c.saidas.find((s) => s.id === 'auxiliar')!.comum = 16;
     expect(validarCircuito(c, acharControlador(c.controlador)).validado).toBe(false);
+  });
+
+  it('MT-530E Super: sonda de 4 fios (bornes 1 a 4), comuns 13 e 16 na linha do 10/11, três saídas genéricas e nenhuma montagem de compressor', () => {
+    const c = acharCircuito('fullgauge_mt530e_super')!;
+    expect(c.semCompressor).toBe(true);
+    expect(c.sensores).toHaveLength(1);
+    expect(c.sensores[0].bornes).toEqual([1, 2, 3, 4]);
+    expect(tens(c.controlador, '115')).toMatchObject({ linha: 10, retorno: 9 });
+    expect(c.saidas.map((x) => [x.borne, x.comum, x.nf])).toEqual([[12, 13, undefined], [15, 16, 14], [17, 16, undefined]]);
+    const f = acharControlador(c.controlador)!;
+    const e = montarEsquema(c, f, opcoesPadrao(c));
+    expect(e.forca).toHaveLength(0);
+    expect(e.ramos.every((r) => r.carga.tipo === 'carga_generica')).toBe(true);
+    const d = desenhar(c, e, validarCircuito(c, f), f.conferencia.versaoManual);
+    for (const n of [1, 2, 3, 4]) expect(d.svg).toContain(`data-borne="${n}"`);
+    expect(d.svg).toContain('Cargas ligadas direto nas saídas');
+  });
+
+  it('MT-543E Plus: quatro saídas, comum 15 para as saídas 1 a 3 e comum 16 para a 4; o manual não desenha os comuns e isso fica como pendência', () => {
+    const c = acharCircuito('fullgauge_mt543e_plus')!;
+    expect(c.saidas.map((x) => [x.borne, x.comum])).toEqual([[12, 15], [13, 15], [14, 15], [17, 16]]);
+    expect(tens(c.controlador, '115')).toMatchObject({ linha: 10, retorno: 9 });
+    expect(c.pendencias.join(' ')).toMatch(/não desenha a ligação dos comuns/);
+  });
+
+  it('RT-607E Plus: THERM é o compressor (15, comum 16) e EVENT é genérica (14, comum 12, NF 13); a D1 é opcional', () => {
+    const c = acharCircuito('fullgauge_rt607e_plus')!;
+    expect(c.saidas.find((x) => x.id === 'compressor')).toMatchObject({ borne: 15, comum: 16 });
+    expect(c.saidas.find((x) => x.id === 'evento')).toMatchObject({ borne: 14, comum: 12, nf: 13 });
+    expect(c.sensores.find((x) => x.id === 'd1')).toMatchObject({ bornes: [7, 8], opcional: true });
+  });
+
+  it('MT-512G e TIC-17RGTi: neutro no 7, fase no 8 (115 V) ou 9 (230 V), comum 10 na mesma linha, carga no 11', () => {
+    for (const id of ['fullgauge_mt512g', 'fullgauge_tic17rgti']) {
+      const c = acharCircuito(id)!;
+      expect(tens(id, '115')).toMatchObject({ linha: 8, retorno: 7 });
+      expect(tens(id, '230')).toMatchObject({ linha: 9, retorno: 7 });
+      expect(c.saidas[0]).toMatchObject({ borne: 11, comum: 10 });
+    }
+    expect(tens('fullgauge_tic17rgti', '115').nota).toMatch(/bloqueio/);
+  });
+
+  it('TC-900EL Power: alimentação do controlador (12/24 Vac/dc) separada das cargas, que entram nos comuns 12 e 16', () => {
+    const c = acharCircuito('fullgauge_tc900el_power')!;
+    expect(c.alimentacaoCargas).toBeDefined();
+    expect(tens(c.controlador, '12')).toMatchObject({ linha: 10, retorno: 9 });
+    expect(tens(c.controlador, '24')).toMatchObject({ linha: 11, retorno: 9 });
+    const f = acharControlador(c.controlador)!;
+    const e = montarEsquema(c, f, opcoesPadrao(c));
+    expect(e.subtitulo).toMatch(/controlador 12 Vac\/dc/);
+    const d = desenhar(c, e, validarCircuito(c, f));
+    // a fonte do controlador não toca nas barras L e N das cargas
+    expect(d.svg).toContain('fonte do controlador');
+    expect(d.svg).not.toContain('data-g="b9 N"');
+    const m = mapaDeBornes(c, e, f);
+    expect(m.find((x) => x.n === 9)!.destino).toMatch(/fonte própria de baixa tensão/);
+    expect(m.find((x) => x.n === 12)!.destino).toMatch(/alimentação das cargas/);
+  });
+
+  it('Microsol II E Plus: bomba no 15 e apoios 1 e 2 nos bornes 14 e 17; S2, S3 e D1 dividem o borne 1', () => {
+    const c = acharCircuito('fullgauge_microsol2e_plus')!;
+    expect(c.saidas.map((x) => [x.id, x.borne, x.comum])).toEqual([['apoio1', 14, 12], ['bomba', 15, 16], ['apoio2', 17, 16]]);
+    expect(c.sensores.filter((x) => x.bornes.includes(1)).map((x) => x.id).sort()).toEqual(['d1', 's2', 's3']);
+    expect(acharControlador(c.controlador)!.ligacao.bornes.find((b) => b.numero === 1)!.funcao).toBe('comum');
+  });
+
+  it('circuito sem compressor com a saída de compressor, ou saída genérica sem carga, é recusado', () => {
+    const a = circ('fullgauge_mt530e_super'); a.saidas[0].id = 'compressor';
+    expect(validarCircuito(a, acharControlador(a.controlador)).validado).toBe(false);
+    const b = circ('fullgauge_mt543e_plus'); delete b.saidas[0].carga;
+    expect(validarCircuito(b, acharControlador(b.controlador)).erros.join(' ')).toMatch(/falta a carga genérica/);
+  });
+
+  it('o validador reprova um sensor com bornes de funções diferentes e um circuito que usa o comum errado do MT-543E', () => {
+    const a = circ('fullgauge_microsol2e_plus'); a.sensores.find((x) => x.id === 's3')!.bornes = [2, 3];
+    expect(validarCircuito(a, acharControlador(a.controlador)).validado).toBe(false);
+    const b = circ('fullgauge_mt543e_plus'); b.saidas[3].comum = 15;
+    expect(validarCircuito(b, acharControlador(b.controlador)).validado).toBe(false);
   });
 
   it('os modelos sem circuito continuam sem diagrama gráfico (D-Core não traz esquema no manual)', () => {

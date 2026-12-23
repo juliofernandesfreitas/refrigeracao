@@ -47,7 +47,8 @@ export function numeroApk(nomeNativo: string | undefined | null): number {
 }
 
 /** O que fazer com a versão publicada, dada a versão em uso e o APK instalado. */
-export function decidir(local: number, remoto: InfoVersao, apk: number): Decisao {
+export function decidir(local: number, remoto: InfoVersao, apk: number, apkDeTeste = false): Decisao {
+  if (apkDeTeste) return 'atual'; // APK de um ramo de teste: fica com a própria parte web até instalar outro APK
   if (remoto.versao <= local) return 'atual';
   if (remoto.apkMinimo > apk) return 'precisa-apk';
   return 'baixar';

@@ -1,0 +1,103 @@
+{
+  "controlador": "fullgauge_tic17rgti",
+  "titulo": "TIC-17RGTi",
+  "caixa": {
+    "linhas": [
+      {
+        "id": "potencia",
+        "rotulo": "Alimentação e saída",
+        "bornes": [
+          {
+            "n": 7,
+            "rotulo": "7",
+            "sub": "Neutro"
+          },
+          {
+            "n": 8,
+            "rotulo": "8",
+            "sub": "115 V fase"
+          },
+          {
+            "n": 9,
+            "rotulo": "9",
+            "sub": "230 V fase"
+          },
+          {
+            "n": 10,
+            "rotulo": "10",
+            "sub": "Comum"
+          },
+          {
+            "n": 11,
+            "rotulo": "11",
+            "sub": "Saída NA"
+          }
+        ]
+      },
+      {
+        "id": "sinais",
+        "rotulo": "Sensor (baixa tensão)",
+        "bornes": [
+          {
+            "n": 1,
+            "rotulo": "1",
+            "sub": "S1"
+          },
+          {
+            "n": 2,
+            "rotulo": "2",
+            "sub": "S1"
+          }
+        ]
+      }
+    ]
+  },
+  "tensoes": [
+    {
+      "id": "115",
+      "rotulo": "115 Vac",
+      "linha": 8,
+      "retorno": 7,
+      "nota": "Fase no borne 8 e neutro no 7. De fábrica o bloqueio (H) vem no 8: para 115 Vac passe o bloqueio para o 9."
+    },
+    {
+      "id": "230",
+      "rotulo": "230 Vac",
+      "linha": 9,
+      "retorno": 7,
+      "nota": "Fase no borne 9 e neutro no 7. Mantenha o bloqueio (H) no 8, como vem de fábrica."
+    }
+  ],
+  "comuns": [
+    {
+      "borne": 10,
+      "para": "compressor"
+    }
+  ],
+  "sensores": [
+    {
+      "id": "s1",
+      "bornes": [
+        1,
+        2
+      ],
+      "rotulo": "S1",
+      "sub": "Ambiente"
+    }
+  ],
+  "saidas": [
+    {
+      "id": "compressor",
+      "borne": 11,
+      "comum": 10,
+      "rotulo": "Saída (carga)",
+      "funcao": "rele_compressor"
+    }
+  ],
+  "semDegelo": true,
+  "pendencias": [
+    "No desenho do manual o neutro vai no borne 7, a fase da rede no 8 (127 V) ou no 9 (220 V), e o comum 10 recebe a mesma fase; a carga (ou a bobina da contatora) fica entre o 11 e o neutro, com filtro RC em paralelo. O texto do manual fala em 115 e 230 Vac e o desenho, em 127 e 220 V: confira a etiqueta do aparelho.",
+    "O bloqueio (H) do borne 8 ou 9 define a tensão: siga a nota da tensão escolhida e confirme na etiqueta antes de energizar.",
+    "O manual chama a saída de \"carga\" (16(8) A, 1 HP) e mostra um motor. As montagens de compressor valem se a carga for um compressor. Não há saída de degelo: o degelo é natural, por parada da saída."
+  ]
+}

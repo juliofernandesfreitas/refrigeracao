@@ -55,6 +55,11 @@ describe('atualização automática', () => {
     expect(decidir(100, remoto(100, 9), 5)).toBe('atual');
   });
 
+  it('APK de um ramo de teste não troca a própria parte web pela da main', () => {
+    expect(decidir(100, remoto(101), 5, true)).toBe('atual');
+    expect(decidir(100, remoto(101, 6), 5, true)).toBe('atual');
+  });
+
   it('formata a data da versão', () => {
     expect(dataDaVersao(0)).toMatch(/^\d{2}\/\d{2}\/19(69|70) \d{2}:\d{2}$/);
   });
