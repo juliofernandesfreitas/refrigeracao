@@ -3,6 +3,7 @@ import { Cartao } from './campos';
 import { Icone } from './comp/Icone';
 import { FotoOuDesenho, FrenteControlador, fotoDoCatalogo, resumoControlador } from './comp/Ilustracoes';
 import { CONTROLADORES, acharControlador, marcas, modelosDaMarca, vistaDaLigacao } from '../core/controladores/catalogo';
+import { textoDoBorne } from '../core/controladores/borne';
 import { buscarEm, buscarModelos } from '../core/controladores/busca';
 import { GeradorParametros } from './GeradorParametros';
 import { DiagramaEletrico } from './DiagramaEletrico';
@@ -259,18 +260,18 @@ function ManualDoModelo({ c }: { c: Controlador }) {
         </Cartao>
       )}
       {c.sinalizacoes && c.sinalizacoes.length > 0 && (
-        <Cartao titulo="Alarmes e códigos de erro" classe="cartao-tabela">
-          <table class="tabela ctrl-tabela">
-            <thead><tr><th>Visor</th><th>O que significa</th></tr></thead>
-            <tbody>
-              {c.sinalizacoes.map((s) => (
-                <tr>
-                  <td class="num"><strong>{s.codigo}</strong></td>
-                  <td>{s.significado}{s.acao && <><br /><span class="nota">{s.acao}</span></>}</td>
-                </tr>
-              ))}
-            </tbody>
-          </table>
+        <Cartao titulo="Alarmes e códigos de erro">
+          <ul class="ctrl-linhas ctrl-alarmes">
+            {c.sinalizacoes.map((s) => (
+              <li>
+                <strong class={`ctrl-alarme-cod${s.codigo.length > 6 ? ' longo' : ''}`}>{s.codigo}</strong>
+                <div class="ctrl-linha-texto">
+                  <p>{s.significado}</p>
+                  {s.acao && <p class="nota">{s.acao}</p>}
+                </div>
+              </li>
+            ))}
+          </ul>
         </Cartao>
       )}
       {c.especificacoes && c.especificacoes.length > 0 && (
@@ -322,19 +323,22 @@ function Ligacao({ c }: { c: Controlador }) {
       </Cartao>
       )}
 
-      <Cartao titulo="Tabela de ligação" classe="cartao-tabela">
-        <table class="tabela ctrl-tabela">
-          <thead><tr><th>Borne</th><th>Função</th><th>Ligação</th></tr></thead>
-          <tbody>
-            {bornes.map((b) => (
-              <tr>
-                <td class="num"><span class={`ctrl-num ctrl-f-${b.funcao}`}>{b.numero}</span></td>
-                <td><strong>{FUNCOES_BORNE[b.funcao]}</strong></td>
-                <td>{b.rotulo}{b.detalhe && <><br /><span class="nota">{b.detalhe}</span></>}</td>
-              </tr>
-            ))}
-          </tbody>
-        </table>
+      <Cartao titulo="Tabela de ligação">
+        <ul class="ctrl-linhas ctrl-bornes">
+          {bornes.map((b) => {
+            const t = textoDoBorne(b);
+            return (
+              <li>
+                <span class={`ctrl-num ctrl-f-${b.funcao}`}><span class="so-leitor">Borne </span>{b.numero}</span>
+                <div class="ctrl-linha-texto">
+                  <p class="ctrl-linha-titulo">{t.titulo}</p>
+                  {t.ligacao && <p>{t.ligacao}</p>}
+                  {b.detalhe && <p class="nota">{b.detalhe}</p>}
+                </div>
+              </li>
+            );
+          })}
+        </ul>
       </Cartao>
 
         </>

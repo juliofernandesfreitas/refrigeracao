@@ -15,6 +15,16 @@ export interface Novidade {
 
 export const NOVIDADES: readonly Novidade[] = [
   {
+    id: '2026-12-23 19:35',
+    versao: '0.1.126',
+    titulo: 'Tabela de ligação das controladoras cabe na tela do celular',
+    itens: [
+      'Em Consulta › Controladores › Diagrama elétrico, cada borne ocupa uma linha: o número colorido à esquerda e, ao lado, a função e a ligação em toda a largura. Nada mais fica cortado na borda, mesmo com letra grande.',
+      'Quando a função e a ligação diziam a mesma coisa, o texto aparece uma vez só.',
+      'Na aba Manual, a lista de alarmes e códigos de erro também cabe na tela.',
+    ],
+  },
+  {
     id: '2026-12-17 08:06',
     versao: '0.1.125',
     titulo: 'Cartão Montagem alinhado ao simulador no celular',
