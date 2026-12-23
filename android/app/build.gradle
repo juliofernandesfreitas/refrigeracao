@@ -50,6 +50,8 @@ dependencies {
     implementation "androidx.coordinatorlayout:coordinatorlayout:$androidxCoordinatorLayoutVersion"
     implementation "androidx.core:core-splashscreen:$coreSplashScreenVersion"
     implementation project(':capacitor-android')
+    // Visualizador de projetos 2D e 3D: telas nativas abertas pelo botão Projetos e pelo "Abrir com".
+    implementation project(':visualizador')
     // Ponte com o app do relógio (Wear OS): leituras ao vivo e atualização pelo Bluetooth.
     implementation 'com.google.android.gms:play-services-wearable:19.0.0'
     // Depuração sem fio: instalar e atualizar o app do relógio pelo Wi-Fi (ADB), com pareamento por código.

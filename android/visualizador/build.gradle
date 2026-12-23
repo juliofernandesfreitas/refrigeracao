@@ -1,0 +1,48 @@
+// Visualizador de projetos 2D (PDF, imagens) e 3D (GLB/glTF), em telas nativas próprias.
+// Entra no APK do Refrigeração como biblioteca; não usa o WebView.
+apply plugin: 'com.android.library'
+apply plugin: 'org.jetbrains.kotlin.android'
+
+android {
+    namespace = "br.app.visualizador"
+    compileSdk = rootProject.ext.compileSdkVersion
+
+    defaultConfig {
+        // As telas do visualizador usam APIs do Android 11 (janela, insets, taxa da superfície).
+        // Em aparelhos mais antigos o app instala, mas o visualizador fica desligado (values-v30/visualizador.xml).
+        minSdkVersion 30
+        targetSdkVersion rootProject.ext.targetSdkVersion
+    }
+
+    compileOptions {
+        sourceCompatibility JavaVersion.VERSION_17
+        targetCompatibility JavaVersion.VERSION_17
+    }
+
+    testOptions {
+        unitTests.returnDefaultValues = true
+    }
+}
+
+kotlin {
+    compilerOptions {
+        jvmTarget = org.jetbrains.kotlin.gradle.dsl.JvmTarget.JVM_17
+    }
+}
+
+dependencies {
+    // Filament 1.81 foi compilado com Kotlin 2.4: por isso o plugin Kotlin 2.4.x no build.gradle da raiz.
+    implementation 'com.google.android.filament:filament-android:1.81.1'
+    implementation 'com.google.android.filament:gltfio-android:1.81.1'
+    implementation 'com.google.android.filament:filament-utils-android:1.81.1'
+    implementation 'org.jetbrains.kotlinx:kotlinx-coroutines-android:1.11.0'
+
+    testImplementation "junit:junit:$junitVersion"
+    testImplementation 'org.json:json:20260814'
+}
+
+// A montagem do GitHub roda "gradlew assembleRelease" na raiz, que chama esta tarefa também:
+// assim os testes do visualizador rodam em toda montagem sem mudar o apk.yml.
+afterEvaluate {
+    tasks.named('assembleRelease') { dependsOn 'testReleaseUnitTest' }
+}

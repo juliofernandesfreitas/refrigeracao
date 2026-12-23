@@ -9,7 +9,7 @@ import type { NomeIcone } from './comp/Icone';
 /** Telas que têm dicas: "aba.ficha". */
 export type TelaDica =
   | 'diag.leituras' | 'diag.resultado' | 'diag.estatica' | 'diag.equalizar'
-  | 'consulta.pt' | 'consulta.linha' | 'consulta.vet' | 'consulta.faixas' | 'consulta.vinhos' | 'consulta.simulador' | 'consulta.compressores' | 'consulta.controladores' | 'consulta.carga'
+  | 'consulta.pt' | 'consulta.linha' | 'consulta.vet' | 'consulta.faixas' | 'consulta.vinhos' | 'consulta.simulador' | 'consulta.compressores' | 'consulta.controladores' | 'consulta.carga' | 'consulta.projetos'
   | 'aparelhos.vivo' | 'aparelhos.vacuometro' | 'aparelhos.gravacoes' | 'aparelhos.relogio' | 'aparelhos.foto' | 'aparelhos.bluetooth'
   | 'servico.agenda' | 'servico.atendimentos' | 'servico.equipamentos' | 'servico.ficha';
 
@@ -54,6 +54,8 @@ export const DICAS: readonly Dica[] = [
     texto: 'Busque a controladora pelo nome ou modelo. Em Parâmetros busque pelo código (F01, r.d) ou palavra (degelo). Em Diagrama elétrico estão os bornes e o limite de cada relé.' },
   { id: 'consulta-carga-adega', tela: 'consulta.carga', icone: 'taca', titulo: 'Carga térmica da adega',
     texto: 'Preencha medidas, paredes e o ar em volta. Em Resultado vem a carga com a conta de cada parcela; em Equipamentos, o evaporador, o compressor e o condensador.' },
+  { id: 'consulta-projetos', tela: 'consulta.projetos', icone: 'prancheta', titulo: 'Projetos da obra',
+    texto: 'Plantas em PDF e modelos 3D em GLB abrem no visualizador. Arquivo recebido em conversa ou e-mail: toque nele e escolha Abrir com › Visualizador de Projeto.' },
   // Aparelhos
   { id: 'aparelhos-vivo-conectar', tela: 'aparelhos.vivo', icone: 'bluetooth', titulo: 'Manifold ao vivo',
     texto: 'Ligue o manifold digital e toque em Conectar. O app mostra pressões, saturação, SA e SR a cada segundo, sem digitar.' },
@@ -86,7 +88,7 @@ export const ABAS_DICAS: { id: string; nome: string; telas: { tela: TelaDica; no
   { id: 'consulta', nome: 'Consulta', telas: [
     { tela: 'consulta.pt', nome: 'P×T' }, { tela: 'consulta.linha', nome: 'Linha' }, { tela: 'consulta.vet', nome: 'VET' },
     { tela: 'consulta.faixas', nome: 'Faixas' }, { tela: 'consulta.vinhos', nome: 'Vinhos' }, { tela: 'consulta.simulador', nome: 'Simulador' }, { tela: 'consulta.compressores', nome: 'Compressores' },
-    { tela: 'consulta.controladores', nome: 'Controladores' }, { tela: 'consulta.carga', nome: 'Carga térmica' } ] },
+    { tela: 'consulta.controladores', nome: 'Controladores' }, { tela: 'consulta.carga', nome: 'Carga térmica' }, { tela: 'consulta.projetos', nome: 'Projetos' } ] },
   { id: 'aparelhos', nome: 'Aparelhos', telas: [
     { tela: 'aparelhos.vivo', nome: 'Ao vivo' }, { tela: 'aparelhos.vacuometro', nome: 'Vacuômetro' },
     { tela: 'aparelhos.gravacoes', nome: 'Gravações' },

@@ -15,6 +15,17 @@ export interface Novidade {
 
 export const NOVIDADES: readonly Novidade[] = [
   {
+    id: '2026-12-23 19:55',
+    versao: '0.1.127',
+    titulo: 'Visualizador de projetos da obra',
+    itens: [
+      'Em Consulta › Projetos, abra plantas e pranchas em PDF ou imagem e modelos 3D em GLB ou glTF, também a partir de uma pasta ou de um ZIP da obra.',
+      'Arquivo recebido em conversa ou e-mail: toque nele e escolha Abrir com › Visualizador de Projeto.',
+      'Disponibilizar para a obra guarda o projeto no celular para consultar sem internet.',
+      'Ao arrastar, ampliar ou girar, o visualizador pede 120 Hz à tela. O botão Teste 120 Hz mede os quadros por segundo reais e os engasgos.',
+    ],
+  },
+  {
     id: '2026-12-23 19:35',
     versao: '0.1.126',
     titulo: 'Tabela de ligação das controladoras cabe na tela do celular',
