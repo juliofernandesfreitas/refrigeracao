@@ -1,5 +1,6 @@
 package br.app.visualizador.modelo
 
+import android.animation.ValueAnimator
 import android.app.AlertDialog
 import android.content.Context
 import android.content.Intent
@@ -27,10 +28,12 @@ import android.widget.LinearLayout
 import android.widget.ScrollView
 import android.widget.SeekBar
 import android.widget.TextView
+import br.app.visualizador.core.CameraOrbital
 import br.app.visualizador.core.Formatos
 import br.app.visualizador.core.Gltf
 import br.app.visualizador.core.Matriz4
 import br.app.visualizador.core.Medida
+import br.app.visualizador.core.Pinca
 import br.app.visualizador.dados.Projeto
 import br.app.visualizador.desempenho.MonitorDesempenho
 import br.app.visualizador.ui.BaseActivity
@@ -45,6 +48,7 @@ import br.app.visualizador.ui.fundoArredondado
 import br.app.visualizador.ui.linha
 import br.app.visualizador.ui.lp
 import br.app.visualizador.ui.marcar
+import br.app.visualizador.ui.passo
 import br.app.visualizador.ui.texto
 import com.google.android.filament.Box
 import com.google.android.filament.Engine
@@ -64,10 +68,12 @@ import java.io.RandomAccessFile
 import java.nio.ByteBuffer
 import java.nio.ByteOrder
 import kotlin.math.abs
+import kotlin.math.atan
 
 /**
  * Modelos 3D (GLB/glTF) com Google Filament na GPU Adreno.
- * Um dedo gira, dois dedos aproximam e deslocam. Toque (dedo ou S Pen) seleciona e mostra propriedades.
+ * Um dedo gira, dois dedos aproximam e deslocam ao mesmo tempo. Toque (dedo ou S Pen) seleciona e mostra
+ * propriedades; toque duplo passa a girar em torno do ponto tocado.
  */
 class ModeloActivity : BaseActivity(), Choreographer.FrameCallback {
 
@@ -122,6 +128,14 @@ class ModeloActivity : BaseActivity(), Choreographer.FrameCallback {
     private var toqueT = 0L
     private var moveu = false
     private var rotaFerramenta = false
+    private val camera = CameraOrbital(2 * atan(12.0 / 28.0)) // lente de 28 mm do ModelViewer
+    private val pinca = Pinca()
+    /** Houve dois dedos neste toque: ao soltar um deles, o outro não gira o modelo. */
+    private var girouComDois = false
+    private var toqueAnteriorT = 0L
+    private var toqueAnteriorX = 0f
+    private var toqueAnteriorY = 0f
+    private var transicao: ValueAnimator? = null
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
@@ -145,7 +159,11 @@ class ModeloActivity : BaseActivity(), Choreographer.FrameCallback {
         telaCheia(true)
 
         val motor = if (vulkan) Engine.Builder().backend(Engine.Backend.VULKAN).build() else Engine.create()
-        visor = ModelViewer(superficie, motor)
+        // sem o manipulador do Filament: os gestos e a câmera são os do visualizador
+        visor = ModelViewer(superficie, motor, manipulator = null)
+        // o ModelViewer vem limitado a 60 quadros por segundo; acompanha a taxa máxima da tela
+        val taxaMaxima = taxa.maxima()
+        visor.framePacer.configure(taxaMaxima, (2.5e9 / taxaMaxima).toLong())
         configurarCena(motor)
         superficie.holder.addCallback(object : SurfaceHolder.Callback {
             override fun surfaceCreated(h: SurfaceHolder) {
@@ -221,6 +239,7 @@ class ModeloActivity : BaseActivity(), Choreographer.FrameCallback {
                 } else visor.loadModelGlb(buf)
                 visor.transformToUnitCube()
                 depoisDeCarregar()
+                superficie.post { enquadrar() }
             } catch (e: Throwable) {
                 alerta("Não foi possível abrir o modelo", "${arquivo.name}: ${e.message ?: e.javaClass.simpleName}")
             }
@@ -253,6 +272,9 @@ class ModeloActivity : BaseActivity(), Choreographer.FrameCallback {
 
     override fun doFrame(frameTimeNanos: Long) {
         coreografo.postFrameCallback(this)
+        val olho = camera.posicao()
+        val c = camera.centro
+        visor.camera.lookAt(olho[0], olho[1], olho[2], c[0], c[1], c[2], 0.0, 1.0, 0.0)
         val t0 = System.nanoTime()
         val desenhou = visor.render(frameTimeNanos)
         val trabalho = System.nanoTime() - t0
@@ -272,7 +294,8 @@ class ModeloActivity : BaseActivity(), Choreographer.FrameCallback {
             visor.scene.skybox = null
             luz?.let { motor.destroyIndirectLight(it) }
             ceu?.let { motor.destroySkybox(it) }
-            visor.destroy()
+            // o motor é destruído pelo próprio ModelViewer quando a superfície sai da janela;
+            // destruir aqui também derrubava o app ao sair do modelo
         }
         super.onDestroy()
     }
@@ -283,9 +306,9 @@ class ModeloActivity : BaseActivity(), Choreographer.FrameCallback {
         if (e.actionMasked == MotionEvent.ACTION_DOWN) {
             val caneta = e.getToolType(0) == MotionEvent.TOOL_TYPE_STYLUS
             rotaFerramenta = ferramenta != Ferramenta.NAVEGAR && (caneta || dedoUsaFerramenta)
-            toqueX = e.x; toqueY = e.y; toqueT = e.eventTime; moveu = false
+            toqueX = e.x; toqueY = e.y; toqueT = e.eventTime; moveu = false; girouComDois = false
         }
-        if (e.pointerCount > 1) moveu = true
+        if (e.pointerCount > 1) { moveu = true; girouComDois = true }
         if (e.actionMasked == MotionEvent.ACTION_MOVE &&
             (abs(e.x - toqueX) > ViewConfiguration.get(this).scaledTouchSlop || abs(e.y - toqueY) > ViewConfiguration.get(this).scaledTouchSlop)) moveu = true
 
@@ -294,9 +317,16 @@ class ModeloActivity : BaseActivity(), Choreographer.FrameCallback {
         principal.removeCallbacks(fimInteracao)
         if (e.actionMasked == MotionEvent.ACTION_UP || e.actionMasked == MotionEvent.ACTION_CANCEL) principal.postDelayed(fimInteracao, 400)
 
-        if (!rotaFerramenta || moveu) visor.onTouchEvent(e)
+        navegar(e)
         val toqueCurto = e.actionMasked == MotionEvent.ACTION_UP && !moveu && e.eventTime - toqueT < 350
         if (!toqueCurto) return
+        val duplo = !rotaFerramenta && e.eventTime - toqueAnteriorT < ViewConfiguration.getDoubleTapTimeout() + 100 &&
+            abs(e.x - toqueAnteriorX) < dp(40) && abs(e.y - toqueAnteriorY) < dp(40)
+        toqueAnteriorT = if (duplo) 0L else e.eventTime; toqueAnteriorX = e.x; toqueAnteriorY = e.y
+        if (duplo) {
+            escolherNoPonto(e.x, e.y) { _, p -> p?.let { centralizar(it) } }
+            return
+        }
         when {
             !rotaFerramenta -> escolherNoPonto(e.x, e.y) { ent, _ -> selecionar(ent) }
             ferramenta == Ferramenta.MEDIR -> escolherNoPonto(e.x, e.y) { _, p -> p?.let { pontoMedida(it) } }
@@ -306,6 +336,55 @@ class ModeloActivity : BaseActivity(), Choreographer.FrameCallback {
                 fotos.pedir { nome -> fotos3d += m to nome; salvarAnotacoes() }
             }
         }
+    }
+
+    /** Um dedo gira; dois deslocam e aproximam no ponto entre eles. */
+    private fun navegar(e: MotionEvent) {
+        if (e.actionMasked == MotionEvent.ACTION_DOWN) transicao?.cancel()
+        val p = pinca.passo(e) ?: return
+        val w = superficie.width; val h = superficie.height
+        if (p.dedos >= 2) {
+            camera.deslocar(p.dx, p.dy, h)
+            camera.aproximar(p.fator, p.x, p.y, w, h)
+        } else if (moveu && !girouComDois) camera.girar(p.dx, p.dy, w, h)
+    }
+
+    private fun centralizar(ponto: DoubleArray) {
+        val de = camera.centro.copyOf()
+        transicao?.cancel()
+        transicao = ValueAnimator.ofFloat(0f, 1f).apply {
+            duration = 220
+            addUpdateListener {
+                val t = (it.animatedValue as Float).toDouble()
+                camera.centralizar(DoubleArray(3) { i -> de[i] + (ponto[i] - de[i]) * t })
+            }
+            start()
+        }
+    }
+
+    private fun enquadrar() {
+        transicao?.cancel()
+        camera.enquadrar(caixaMin, caixaMax, superficie.width.coerceAtLeast(1), superficie.height.coerceAtLeast(1))
+        corte.progress = 0
+    }
+
+    /** Voltar fecha o painel, o corte ou a ferramenta antes de sair do modelo. */
+    override fun fecharAlgo(): Boolean {
+        when {
+            painel.visibility == View.VISIBLE -> selecionar(0)
+            corte.visibility == View.VISIBLE -> alternarCorte()
+            ferramenta != Ferramenta.NAVEGAR -> escolher(ferramenta)
+            else -> return false
+        }
+        return true
+    }
+
+    private fun atualizarVoltar() = interceptarVoltar(
+        painel.visibility == View.VISIBLE || corte.visibility == View.VISIBLE || ferramenta != Ferramenta.NAVEGAR)
+
+    private fun alternarCorte() {
+        corte.visibility = if (corte.visibility == View.VISIBLE) View.GONE else View.VISIBLE
+        atualizarVoltar()
     }
 
     /** Seleção na GPU (View.pick) + posição 3D a partir da profundidade. */
@@ -406,13 +485,14 @@ class ModeloActivity : BaseActivity(), Choreographer.FrameCallback {
 
     private fun selecionar(ent: Int) {
         selecionado = ent
-        if (ent == 0) { painel.visibility = View.GONE; sobreposicao.invalidate(); return }
+        if (ent == 0) { painel.visibility = View.GONE; atualizarVoltar(); sobreposicao.invalidate(); return }
         painelTexto.text = buildString {
             append(nome(ent)).append('\n')
             hierarquia(ent).takeIf { it.isNotEmpty() }?.let { append(it).append("\n\n") }
             append(propriedades(ent))
         }
         painel.visibility = View.VISIBLE
+        atualizarVoltar()
         sobreposicao.invalidate()
     }
 
@@ -528,11 +608,11 @@ class ModeloActivity : BaseActivity(), Choreographer.FrameCallback {
         raiz.addView(barraTopo, FrameLayout.LayoutParams(-2, -2, Gravity.TOP or Gravity.START).apply { setMargins(dp(10), dp(10), 0, 0) })
 
         val itens = mutableListOf<View>()
-        itens += botaoFerramenta("Enquadrar") { visor.transformToUnitCube(); recalcularRaiz() }
+        itens += botaoFerramenta("Enquadrar") { enquadrar() }
         for (f in Ferramenta.values()) { val b = botaoFerramenta(f.rotulo) { escolher(f) }; botoes[f] = b; itens += b }
         itens += botaoFerramenta("Grupos") { mostrarGrupos() }
         itens += botaoFerramenta("Mostrar tudo") { definirVisivel(ocultos.toList(), true) }
-        itens += botaoFerramenta("Corte") { corte.visibility = if (corte.visibility == View.VISIBLE) View.GONE else View.VISIBLE }
+        itens += botaoFerramenta("Corte") { alternarCorte() }
         itens += botaoFerramenta("Limpar medidas") { medidas.clear(); pontoPendente = null; salvarAnotacoes() }
         itens += botaoFerramenta(if (dedoUsaFerramenta) "Dedo: ferramenta" else "Dedo: navegar") { b ->
             dedoUsaFerramenta = !dedoUsaFerramenta; (b as Button).text = if (dedoUsaFerramenta) "Dedo: ferramenta" else "Dedo: navegar"
@@ -607,13 +687,7 @@ class ModeloActivity : BaseActivity(), Choreographer.FrameCallback {
             setMargins(dp(10), 0, dp(10), if (paisagem()) dp(20) else dp(150))
         })
         for ((f, b) in botoes) b.marcar(f == ferramenta && f != Ferramenta.NAVEGAR)
-    }
-
-    private fun recalcularRaiz() {
-        val a = asset ?: return
-        val tm = visor.engine.transformManager
-        raizModelo = Matriz4.deFloat(tm.getWorldTransform(tm.getInstance(a.root), FloatArray(16)))
-        raizInversa = Matriz4.inverter(raizModelo) ?: raizInversa
+        atualizarVoltar()
     }
 
     /**
@@ -632,6 +706,7 @@ class ModeloActivity : BaseActivity(), Choreographer.FrameCallback {
         ferramenta = if (ferramenta == f) Ferramenta.NAVEGAR else f
         pontoPendente = null
         for ((k, b) in botoes) b.marcar(k == ferramenta && k != Ferramenta.NAVEGAR)
+        atualizarVoltar()
         val quem = if (dedoUsaFerramenta) "a S Pen ou o dedo" else "a S Pen"
         when (ferramenta) {
             Ferramenta.MEDIR -> dica("Medir: toque com $quem em dois pontos do modelo. Resultado aproximado (profundidade da tela).", 5000)

@@ -147,7 +147,7 @@ class PlantaActivity : BaseActivity(), PlantaView.Ouvinte {
             botoesFerramenta[f] = b; itens += b
         }
         itens += botaoFerramenta("Desfazer") { anot.pagina(planta.pagina).desfazer(); aoMudarAnotacoes() }
-        itens += botaoFerramenta("Ajustar") { planta.ajustar() }
+        itens += botaoFerramenta("Ajustar") { planta.ajustarSuave() }
         botaoDedo = botaoFerramenta(rotuloDedo()) { planta.dedoUsaFerramenta = !planta.dedoUsaFerramenta; botaoDedo?.text = rotuloDedo(); atualizarDica() }
         itens += botaoDedo!!
         itens += botaoFerramenta("FPS") {
@@ -193,8 +193,22 @@ class PlantaActivity : BaseActivity(), PlantaView.Ouvinte {
 
     private fun rotuloDedo() = if (planta.dedoUsaFerramenta) "Dedo: ferramenta" else "Dedo: navegar"
 
+    /** Voltar desfaz o que está aberto antes de sair da folha. */
+    override fun fecharAlgo(): Boolean {
+        when {
+            !barrasVisiveis -> mostrarBarras(true)
+            planta.ferramenta != PlantaView.Ferramenta.NAVEGAR -> escolher(planta.ferramenta)
+            else -> return false
+        }
+        return true
+    }
+
+    private fun atualizarVoltar() =
+        interceptarVoltar(!barrasVisiveis || planta.ferramenta != PlantaView.Ferramenta.NAVEGAR)
+
     private fun mostrarBarras(v: Boolean) {
         barrasVisiveis = v
+        atualizarVoltar()
         barraTopo.visibility = if (v) View.VISIBLE else View.GONE
         barraFerr.visibility = if (v) View.VISIBLE else View.GONE
         botaoMostrar.visibility = if (v) View.GONE else View.VISIBLE
@@ -207,6 +221,7 @@ class PlantaActivity : BaseActivity(), PlantaView.Ouvinte {
 
     private fun marcarFerramenta() {
         for ((f, b) in botoesFerramenta) b.marcar(f == planta.ferramenta && f != PlantaView.Ferramenta.NAVEGAR)
+        atualizarVoltar()
     }
 
     private fun atualizarDica() {

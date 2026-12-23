@@ -7,6 +7,8 @@ import android.view.View
 import android.view.WindowInsets
 import android.view.WindowInsetsController
 import android.view.WindowManager
+import android.window.OnBackInvokedCallback
+import android.window.OnBackInvokedDispatcher
 import br.app.visualizador.App
 import br.app.visualizador.dados.Repositorio
 import br.app.visualizador.desempenho.TaxaDeQuadros
@@ -35,6 +37,30 @@ abstract class BaseActivity : Activity() {
     override fun onResume() {
         super.onResume()
         taxa.aplicar()
+    }
+
+    /** A tela fecha o que estiver aberto (painel, ferramenta) e devolve true. */
+    protected open fun fecharAlgo(): Boolean = false
+
+    private var retorno: Any? = null
+
+    /** Android 13+ só entrega o Voltar a quem se registra; o registro existe só enquanto há algo aberto. */
+    protected fun interceptarVoltar(ativo: Boolean) {
+        if (Build.VERSION.SDK_INT < 33 || ativo == (retorno != null)) return
+        if (ativo) {
+            val c = OnBackInvokedCallback { fecharAlgo() }
+            onBackInvokedDispatcher.registerOnBackInvokedCallback(OnBackInvokedDispatcher.PRIORITY_DEFAULT, c)
+            retorno = c
+        } else {
+            onBackInvokedDispatcher.unregisterOnBackInvokedCallback(retorno as OnBackInvokedCallback)
+            retorno = null
+        }
+    }
+
+    @Deprecated("Android 12 e anteriores, e 13+ sem o Voltar preditivo")
+    @Suppress("DEPRECATION")
+    override fun onBackPressed() {
+        if (!fecharAlgo()) super.onBackPressed()
     }
 
     override fun onDestroy() {

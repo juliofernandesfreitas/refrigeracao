@@ -10,13 +10,15 @@ import android.graphics.Paint
 import android.graphics.Path
 import android.graphics.RectF
 import android.os.Build
+import android.animation.ValueAnimator
 import android.view.GestureDetector
 import android.widget.Magnifier
 import android.view.MotionEvent
-import android.view.ScaleGestureDetector
 import android.view.View
 import android.widget.OverScroller
 import br.app.visualizador.core.Medida
+import br.app.visualizador.core.Pinca
+import br.app.visualizador.ui.passo
 import java.util.concurrent.Executors
 import java.util.concurrent.atomic.AtomicInteger
 import kotlin.math.abs
@@ -137,6 +139,7 @@ class PlantaView(ctx: Context) : View(ctx) {
     fun irPara(p: Int) {
         val f = fonte ?: return
         if (p !in 0 until f.quantidade) return
+        parar()
         pagina = p
         geracao.incrementAndGet()
         base = null; detalhe = null
@@ -155,6 +158,39 @@ class PlantaView(ctx: Context) : View(ctx) {
         matriz.postTranslate((width - pw * escalaAjuste) / 2f, (height - ph * escalaAjuste) / 2f)
         detalhe = null
         invalidate()
+    }
+
+    /** Volta à folha inteira com uma transição curta, para não perder a referência. */
+    fun ajustarSuave() {
+        val atual = Matrix(matriz)
+        ajustar()
+        val destino = Matrix(matriz)
+        matriz.set(atual)
+        animarPara(destino)
+    }
+
+    private var animacao: ValueAnimator? = null
+    private fun animarPara(destino: Matrix) {
+        parar()
+        val de = FloatArray(9).also { matriz.getValues(it) }
+        val para = FloatArray(9).also { destino.getValues(it) }
+        val meio = FloatArray(9)
+        animacao = ValueAnimator.ofFloat(0f, 1f).apply {
+            duration = 220
+            addUpdateListener {
+                val t = it.animatedValue as Float
+                for (i in 0 until 9) meio[i] = de[i] + (para[i] - de[i]) * t
+                matriz.setValues(meio); mudou()
+            }
+            start()
+        }
+    }
+
+    /** Interrompe inércia e transição: o dedo na tela manda. */
+    private fun parar() {
+        animacao?.cancel(); animacao = null
+        rolador.forceFinished(true)
+        removeCallbacks(animarRolagem)
     }
 
     override fun onSizeChanged(w: Int, h: Int, oldw: Int, oldh: Int) {
@@ -319,38 +355,42 @@ class PlantaView(ctx: Context) : View(ctx) {
 
     // ================= Gestos =================
 
-    private val escalador = ScaleGestureDetector(ctx, object : ScaleGestureDetector.SimpleOnScaleGestureListener() {
-        private var fx = 0f; private var fy = 0f
-        override fun onScaleBegin(d: ScaleGestureDetector): Boolean { fx = d.focusX; fy = d.focusY; return true }
-        override fun onScale(d: ScaleGestureDetector): Boolean {
-            val alvo = (escala * d.scaleFactor).coerceIn(escalaAjuste * 0.5f, escalaAjuste * 80f)
-            val fator = alvo / escala
-            matriz.postScale(fator, fator, d.focusX, d.focusY)
-            matriz.postTranslate(d.focusX - fx, d.focusY - fy) // deslocamento com dois dedos
-            fx = d.focusX; fy = d.focusY
-            mudou()
-            return true
-        }
-    }).apply { isQuickScaleEnabled = true }
+    private val pinca = Pinca()
+    /** Houve dois dedos neste toque: soltar não lança a folha. */
+    private var houveDois = false
+
+    /** Dois dedos deslocam e ampliam juntos, desde o primeiro movimento. */
+    private fun doisDedos(e: MotionEvent) {
+        val p = pinca.passo(e) ?: return
+        if (p.dedos < 2) return
+        val alvo = (escala * p.fator).coerceIn(escalaAjuste * 0.5f, escalaAjuste * 80f)
+        val fator = alvo / escala
+        matriz.postTranslate(p.dx, p.dy)
+        matriz.postScale(fator, fator, p.x, p.y)
+        limitar(); mudou()
+    }
 
     private val gestos = GestureDetector(ctx, object : GestureDetector.SimpleOnGestureListener() {
-        override fun onDown(e: MotionEvent): Boolean { rolador.forceFinished(true); return true }
+        override fun onDown(e: MotionEvent): Boolean { parar(); return true }
         override fun onScroll(e1: MotionEvent?, e2: MotionEvent, dx: Float, dy: Float): Boolean {
-            if (escalador.isInProgress || e2.pointerCount > 1) return false
+            if (e2.pointerCount > 1) return false
             matriz.postTranslate(-dx, -dy); limitar(); mudou(); return true
         }
         override fun onFling(e1: MotionEvent?, e2: MotionEvent, vx: Float, vy: Float): Boolean {
-            if (e2.pointerCount > 1) return false
+            if (houveDois) return false
+            parar()
             ultimoX = 0; ultimoY = 0
             rolador.fling(0, 0, vx.toInt(), vy.toInt(), -100000, 100000, -100000, 100000)
             postOnAnimation(animarRolagem); return true
         }
-        override fun onDoubleTap(e: MotionEvent): Boolean {
-            val alvo = if (escala < escalaAjuste * 1.8f) escalaAjuste * 3f else escalaAjuste
-            if (alvo == escalaAjuste) ajustar() else {
-                matriz.postScale(alvo / escala, alvo / escala, e.x, e.y)
+        /** Age ao soltar, para o segundo toque de um arrasto não disparar o zoom. */
+        override fun onDoubleTapEvent(e: MotionEvent): Boolean {
+            if (e.actionMasked != MotionEvent.ACTION_UP || houveDois || e.eventTime - e.downTime > 250) return false
+            if (escala >= escalaAjuste * 1.8f) ajustarSuave() else {
+                val fator = escalaAjuste * 3f / escala
+                animarPara(Matrix(matriz).apply { postScale(fator, fator, e.x, e.y) })
             }
-            mudou(); return true
+            return true
         }
         override fun onSingleTapConfirmed(e: MotionEvent): Boolean {
             val pg = anotacoes?.paginas?.get(pagina) ?: return false
@@ -359,7 +399,7 @@ class PlantaView(ctx: Context) : View(ctx) {
             if (abs(t[0] - e.x) < dp(28f) && abs(t[1] - e.y) < dp(28f)) { ouvinte?.aoTocarFoto(toque); return true }
             return false
         }
-    })
+    }).apply { setIsLongpressEnabled(false) } // com toque longo ligado, segurar antes de arrastar travava a folha
 
     private var ultimoX = 0
     private var ultimoY = 0
@@ -414,10 +454,13 @@ class PlantaView(ctx: Context) : View(ctx) {
         }
         // segundo dedo durante uma ferramenta com o dedo: cancela e navega
         if (rotaFerramenta && e.pointerCount > 1 && e.getToolType(0) != MotionEvent.TOOL_TYPE_STYLUS) {
-            cancelarFerramenta(); rotaFerramenta = false; rotaNavegar = true
+            cancelarFerramenta(); rotaFerramenta = false; rotaNavegar = true; houveDois = true
+            pinca.reiniciar()
         }
         if (rotaFerramenta) return toqueFerramenta(e)
-        escalador.onTouchEvent(e)
+        if (e.actionMasked == MotionEvent.ACTION_DOWN) houveDois = false
+        if (e.pointerCount > 1) houveDois = true
+        doisDedos(e)
         gestos.onTouchEvent(e)
         return true
     }

@@ -1,5 +1,8 @@
 package app.refrigeracao.campo;
 
+import android.app.ActivityManager;
+import android.content.ComponentName;
+import android.content.Context;
 import android.content.Intent;
 import android.os.Build;
 import com.getcapacitor.JSObject;
@@ -19,6 +22,23 @@ public class VisualizadorPlugin extends Plugin {
         return Build.VERSION.SDK_INT >= 30;
     }
 
+    private boolean retomar() {
+        ActivityManager am = (ActivityManager) getContext().getSystemService(Context.ACTIVITY_SERVICE);
+        for (ActivityManager.AppTask tarefa : am.getAppTasks()) {
+            try {
+                ActivityManager.RecentTaskInfo info = tarefa.getTaskInfo();
+                ComponentName base = info.baseIntent.getComponent();
+                if (info.numActivities > 0 && base != null && "br.app.visualizador.ui.MainActivity".equals(base.getClassName())) {
+                    tarefa.moveToFront();
+                    return true;
+                }
+            } catch (IllegalArgumentException e) {
+                // a tarefa fechou entre a lista e a consulta
+            }
+        }
+        return false;
+    }
+
     @PluginMethod
     public void info(PluginCall call) {
         JSObject r = new JSObject();
@@ -30,6 +50,11 @@ public class VisualizadorPlugin extends Plugin {
     public void abrir(PluginCall call) {
         if (!disponivel()) {
             call.reject("O visualizador de projetos precisa do Android 11 ou mais novo.");
+            return;
+        }
+        // Visualizador já aberto: volta para onde estava. Um novo início fecharia a folha que estava na tela.
+        if (retomar()) {
+            call.resolve();
             return;
         }
         Intent i = new Intent();
