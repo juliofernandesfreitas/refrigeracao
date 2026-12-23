@@ -9,12 +9,21 @@
 .ctrl-modelo { font-size: var(--fs-tela); font-weight: var(--fw-display); line-height: 1.15; }
 .ctrl-resumo { font-size: var(--fs-corpo); margin-top: var(--e1); }
 
-.ctrl-abas { display: grid; grid-auto-flow: column; grid-auto-columns: 1fr; gap: 4px; padding: 4px; border-radius: 16px; background: var(--cor-superficie); border: 1.5px solid var(--cor-borda-campo); }
+/* A ficha e a lista ficam dentro de uma div própria, fora do espaçamento da .tela: repete aqui a mesma distância entre os blocos. */
+.ctrl-tela { display: flex; flex-direction: column; gap: var(--e3); }
+.ctrl-tela > * { min-width: 0; }
+
+/* Um botão por aba, lado a lado e do mesmo tamanho; com letra grande, a coluna do nome mais comprido cresce em vez de cortar. */
+.ctrl-abas { display: grid; grid-auto-flow: column; grid-auto-columns: minmax(min-content, 1fr); gap: 6px; }
 .ctrl-abas button {
-  min-height: var(--toque-grande); border: 0; border-radius: 12px; background: transparent; color: var(--cor-tinta);
-  font-size: var(--fs-corpo); font-weight: var(--fw-medio);
+  display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 5px; min-height: var(--toque-grande); padding: 10px 2px 8px;
+  border: 1.5px solid var(--cor-divisoria); border-radius: 16px; background: var(--cor-superficie); color: var(--cor-tinta-suave);
+  font-size: 11.5px; font-weight: var(--fw-medio); line-height: 1.2; white-space: nowrap;
 }
-.ctrl-abas button.ativa { background: var(--cor-tinta); color: var(--cor-sobre-tinta); font-weight: var(--fw-forte); }
+.ctrl-abas button.ativa { border-color: var(--cor-baixa); background: var(--cor-selecao); color: var(--cor-tinta); font-weight: var(--fw-forte); }
+.ctrl-abas button.ativa .icone { color: var(--cor-baixa); }
+:root[data-visual="new"] .ctrl-abas button.ativa { border-color: #4C9BFF; background: #12325A; color: #FFFFFF; }
+:root[data-visual="new"] .ctrl-abas button.ativa .icone { color: #7CC0FF; }
 
 .ctrl-acesso { font-size: var(--fs-corpo); line-height: 1.45; }
 .ctrl-busca { margin-top: 0; }
