@@ -80,7 +80,7 @@ export function Controladores({ cadastro }: { cadastro?: Cadastro } = {}) {
 
   if (c) {
     return (
-      <div ref={cabecaRef} key={c.id}>
+      <div ref={cabecaRef} key={c.id} class="ctrl-tela">
         <section class="ctrl-cabeca" aria-label="Modelo escolhido">
           <button type="button" class="ctrl-trocar" onClick={trocarControladora}><Icone nome="esquerda" tamanho={16} />Trocar controladora</button>
           <div class="vitrine"><FotoOuDesenho foto={fotoDoCatalogo(c.id)} alt={`Foto do ${c.marca} ${c.modelo}`} desenho={<FrenteControlador c={c} />} /></div>
@@ -108,7 +108,7 @@ export function Controladores({ cadastro }: { cadastro?: Cadastro } = {}) {
   }
 
   return (
-    <div ref={topoRef}>
+    <div ref={topoRef} class="ctrl-tela">
       <Cartao titulo="Marca e modelo">
         <div class="busca-fluido ctrl-busca-modelo">
           <label class="busca-fluido-campo">

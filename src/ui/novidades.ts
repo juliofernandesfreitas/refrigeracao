@@ -15,6 +15,15 @@ export interface Novidade {
 
 export const NOVIDADES: readonly Novidade[] = [
   {
+    id: '2026-12-23 19:50',
+    versao: '0.1.127',
+    titulo: 'Abas da ficha das controladoras cabem na tela',
+    itens: [
+      'Em Consulta › Controladores, as abas Parâmetros, Diagrama elétrico, Manual e Gerar ficam duas por linha no celular. Gerar não sai mais da borda, mesmo com letra grande.',
+      'Os blocos da ficha ganharam espaço entre si: a barra de abas não fica mais colada no texto de cima nem no cartão de baixo.',
+    ],
+  },
+  {
     id: '2026-12-23 19:35',
     versao: '0.1.126',
     titulo: 'Tabela de ligação das controladoras cabe na tela do celular',

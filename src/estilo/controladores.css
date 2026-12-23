@@ -9,10 +9,20 @@
 .ctrl-modelo { font-size: var(--fs-tela); font-weight: var(--fw-display); line-height: 1.15; }
 .ctrl-resumo { font-size: var(--fs-corpo); margin-top: var(--e1); }
 
-.ctrl-abas { display: grid; grid-auto-flow: column; grid-auto-columns: 1fr; gap: 4px; padding: 4px; border-radius: 16px; background: var(--cor-superficie); border: 1.5px solid var(--cor-borda-campo); }
+/* A ficha e a lista ficam dentro de uma div própria, fora do espaçamento da .tela: repete aqui a mesma distância entre os blocos. */
+.ctrl-tela { display: flex; flex-direction: column; gap: var(--e3); }
+.ctrl-tela > * { min-width: 0; }
+
+/* Duas abas por linha no celular (cabe com letra grande); com número ímpar, a última ocupa a linha toda. Em tela larga, uma linha só. */
+.ctrl-abas { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 4px; padding: 4px; border-radius: 16px; background: var(--cor-superficie); border: 1.5px solid var(--cor-borda-campo); }
 .ctrl-abas button {
-  min-height: var(--toque-grande); border: 0; border-radius: 12px; background: transparent; color: var(--cor-tinta);
-  font-size: var(--fs-corpo); font-weight: var(--fw-medio);
+  min-width: 0; min-height: var(--toque); padding: 6px 4px; border: 0; border-radius: 12px; background: transparent; color: var(--cor-tinta);
+  font-size: var(--fs-corpo); font-weight: var(--fw-medio); line-height: 1.2;
+}
+.ctrl-abas button:last-child:nth-child(odd) { grid-column: 1 / -1; }
+@media (min-width: 600px) {
+  .ctrl-abas { grid-template-columns: none; grid-auto-flow: column; grid-auto-columns: minmax(0, 1fr); }
+  .ctrl-abas button:last-child:nth-child(odd) { grid-column: auto; }
 }
 .ctrl-abas button.ativa { background: var(--cor-tinta); color: var(--cor-sobre-tinta); font-weight: var(--fw-forte); }
 
