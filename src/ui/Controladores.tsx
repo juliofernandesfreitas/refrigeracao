@@ -80,7 +80,7 @@ export function Controladores({ cadastro }: { cadastro?: Cadastro } = {}) {
 
   if (c) {
     return (
-      <div ref={cabecaRef} key={c.id}>
+      <div ref={cabecaRef} key={c.id} class="ctrl-tela">
         <section class="ctrl-cabeca" aria-label="Modelo escolhido">
           <button type="button" class="ctrl-trocar" onClick={trocarControladora}><Icone nome="esquerda" tamanho={16} />Trocar controladora</button>
           <div class="vitrine"><FotoOuDesenho foto={fotoDoCatalogo(c.id)} alt={`Foto do ${c.marca} ${c.modelo}`} desenho={<FrenteControlador c={c} />} /></div>
@@ -90,10 +90,10 @@ export function Controladores({ cadastro }: { cadastro?: Cadastro } = {}) {
         </section>
 
         <div class="ctrl-abas" role="tablist" aria-label="Conteúdo do modelo">
-          <button type="button" role="tab" aria-selected={aba === 'parametros'} class={aba === 'parametros' ? 'ativa' : ''} onClick={() => setAba('parametros')}>Parâmetros</button>
-          <button type="button" role="tab" aria-selected={aba === 'ligacao'} class={aba === 'ligacao' ? 'ativa' : ''} onClick={() => setAba('ligacao')}>Diagrama elétrico</button>
-          {temManual && <button type="button" role="tab" aria-selected={aba === 'manual'} class={aba === 'manual' ? 'ativa' : ''} onClick={() => setAba('manual')}>Manual</button>}
-          {temGerador && <button type="button" role="tab" aria-selected={aba === 'gerar'} class={aba === 'gerar' ? 'ativa' : ''} onClick={() => setAba('gerar')}>Gerar</button>}
+          <button type="button" role="tab" aria-selected={aba === 'parametros'} class={aba === 'parametros' ? 'ativa' : ''} onClick={() => setAba('parametros')}><Icone nome="ajustes" tamanho={22} espessura={2} />Parâmetros</button>
+          <button type="button" role="tab" aria-selected={aba === 'ligacao'} class={aba === 'ligacao' ? 'ativa' : ''} onClick={() => setAba('ligacao')} aria-label="Diagrama elétrico"><Icone nome="raio" tamanho={22} espessura={2} />Diagrama</button>
+          {temManual && <button type="button" role="tab" aria-selected={aba === 'manual'} class={aba === 'manual' ? 'ativa' : ''} onClick={() => setAba('manual')}><Icone nome="livro" tamanho={22} espessura={2} />Manual</button>}
+          {temGerador && <button type="button" role="tab" aria-selected={aba === 'gerar'} class={aba === 'gerar' ? 'ativa' : ''} onClick={() => setAba('gerar')}><Icone nome="ia" tamanho={22} espessura={2} />Gerar</button>}
         </div>
 
         {aba === 'parametros' && (
@@ -108,7 +108,7 @@ export function Controladores({ cadastro }: { cadastro?: Cadastro } = {}) {
   }
 
   return (
-    <div ref={topoRef}>
+    <div ref={topoRef} class="ctrl-tela">
       <Cartao titulo="Marca e modelo">
         <div class="busca-fluido ctrl-busca-modelo">
           <label class="busca-fluido-campo">
