@@ -13,6 +13,7 @@
  * O que o quadro não faz: não altera estado de validação, revisão ou autorização de nenhuma entrada, não conta
  * conferência por IA como reverificação e não publica porcentagem de completude.
  */
+import { spawnSync } from 'node:child_process';
 import { existsSync, readFileSync, readdirSync, statSync } from 'node:fs';
 import { join, relative, sep } from 'node:path';
 import Ajv2020 from 'ajv/dist/2020';
@@ -94,8 +95,11 @@ export interface DiagnosticoRessalva {
 
 const barra = (p: string) => p.split(sep).join('/');
 const numero = (id: string) => Number(id.slice(4));
-/** Quem não pode reverificar nem revisar: IA não é revisor (CLAUDE.md, diretriz 6). */
+/** Quem não pode reverificar, revisar nem validar: IA não é revisor nem fonte (CLAUDE.md, diretriz 6). */
 const RE_IA = /\b(chatgpt|gpt|claude|gemini|copilot|llm|ia|intelig[eê]ncia artificial)\b/i;
+const RE_DATA = /\d{4}-\d{2}-\d{2}/;
+/** Valor de um eixo que não registra nada: “nenhuma…”, “não se aplica”, “não autorizado”. */
+const semRegistro = (t: string) => /^(nenhum|não se aplica|não autoriz)/i.test(t);
 
 /** Lê os cartões, na ordem numérica dos IDs. Arquivo que não é YAML válido vira diagnóstico. */
 export function lerCartoes(raiz: string): { cartoes: Cartao[]; diagnosticos: DiagnosticoRessalva[] } {
@@ -143,7 +147,21 @@ export const caminhoDaEvidencia = (e: Evidencia) => e.local.split(/\s+/)[0].repl
 
 export interface OpcoesValidacao {
   /** Confere se cada commit existe (o teste passa uma função que pergunta ao git). */
-  commitExiste?: (hash: string) => boolean;
+  commitExiste?: ConferirCommit;
+}
+
+/** true: o commit existe; false: não existe no histórico completo; undefined: o clone não permite saber. */
+export type ConferirCommit = (hash: string) => boolean | undefined;
+
+/**
+ * Pergunta ao git. Num clone raso (a montagem do APK baixa só o último commit) o que não foi baixado não está
+ * desmentido. Fora do git não há o que perguntar.
+ */
+export function commitsDoHistorico(raiz: string): ConferirCommit | undefined {
+  if (!existsSync(join(raiz, '.git'))) return undefined;
+  const git = (...args: string[]) => spawnSync('git', args, { cwd: raiz, encoding: 'utf8' });
+  const raso = git('rev-parse', '--is-shallow-repository').stdout?.trim() !== 'false';
+  return (h) => (git('cat-file', '-e', `${h}^{commit}`).status === 0 ? true : raso ? undefined : false);
 }
 
 /** Esquema e regras entre cartões. Erro quebra o npm test; informação só aparece no quadro. */
@@ -190,20 +208,32 @@ export function validarCartoes(raiz: string, cartoes: Cartao[], op: OpcoesValida
     // Correção: commits e testes reais.
     if (c.correcao) {
       for (const t of c.correcao.testes) if (!existsSync(join(raiz, t))) erro(c.id, 'teste-inexistente', `${t} não existe`);
-      if (op.commitExiste) for (const h of c.correcao.commits) if (!op.commitExiste(h)) erro(c.id, 'commit-inexistente', `o commit ${h} não existe no histórico`);
+      if (op.commitExiste) for (const h of c.correcao.commits) if (op.commitExiste(h) === false) erro(c.id, 'commit-inexistente', `o commit ${h} não existe no histórico`);
       if (c.correcao.testes.length === 0 && (c.estado === 'Corrigida — aguardando reverificação' || c.estado === 'Corrigida e reverificada')) {
         erro(c.id, 'correcao-sem-teste', 'correção sem teste de regressão');
       }
     }
 
-    // Reverificação: só conta com registro, e IA não reverifica.
-    const rev = c.verificacao.reverificacao;
-    if (c.estado === 'Corrigida e reverificada') {
-      if (/^nenhuma/i.test(rev)) erro(c.id, 'reverificacao-ausente', 'Corrigida e reverificada exige a reverificação registrada (quem e quando)');
-      if (RE_IA.test(rev)) erro(c.id, 'reverificacao-por-ia', 'reverificação por IA não conta: registre-a em conferencia_externa');
-      if (!/\d{4}-\d{2}-\d{2}/.test(rev)) erro(c.id, 'reverificacao-sem-data', 'a reverificação precisa da data');
+    if (c.estado === 'A confirmar' && c.correcao) erro(c.id, 'a-confirmar-com-correcao', 'um problema ainda não confirmado não tem correção: mude o estado ou retire a correção');
+
+    // Os eixos: o que um cartão declara precisa de pessoa e data, e IA não reverifica, não revisa e não valida.
+    const v = c.verificacao;
+    if (c.estado === 'Corrigida e reverificada' && semRegistro(v.reverificacao)) {
+      erro(c.id, 'reverificacao-ausente', 'Corrigida e reverificada exige a reverificação registrada (quem e quando)');
     }
-    if (!/^nenhuma/i.test(c.verificacao.revisao_humana) && RE_IA.test(c.verificacao.revisao_humana)) erro(c.id, 'revisao-por-ia', 'IA não é revisor humano');
+    const eixos = [
+      { texto: v.reverificacao, porIa: 'reverificacao-por-ia', semData: 'reverificacao-sem-data', nome: 'a reverificação' },
+      { texto: v.revisao_humana, porIa: 'revisao-por-ia', semData: 'revisao-sem-data', nome: 'a revisão humana' },
+      { texto: v.validacao_empirica, porIa: 'validacao-por-ia', semData: 'validacao-sem-data', nome: 'a validação empírica' },
+    ];
+    for (const x of eixos) {
+      if (semRegistro(x.texto)) continue;
+      if (RE_IA.test(x.texto)) erro(c.id, x.porIa, `${x.nome} por IA não conta: registre-a em conferencia_externa`);
+      if (!RE_DATA.test(x.texto)) erro(c.id, x.semData, `${x.nome} precisa de quem fez e da data`);
+    }
+    if (!semRegistro(v.autorizacao_uso) && !(/júlio/i.test(v.autorizacao_uso) && RE_DATA.test(v.autorizacao_uso))) {
+      erro(c.id, 'autorizacao-sem-decisao', 'a autorização de uso é decisão do Júlio: registre quem e a data');
+    }
 
     // Histórico coerente com o estado.
     const h = c.historico;
