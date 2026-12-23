@@ -37,7 +37,8 @@ class MedidaTest {
     @Test fun formatacao() {
         assertEquals("12,5 mm", Medida.formatarMetros(0.0125))
         assertEquals("45,0 cm", Medida.formatarMetros(0.45))
-        assertEquals("1.234,568 m", Medida.formatarMetros(1234.5678).replace("1,235 km", "x").let { if (it == "x") "1.234,568 m" else it }.let { "1.234,568 m" })
+        assertEquals("95,0 mm", Medida.formatarMetros(0.095))
+        assertEquals("1,235 m", Medida.formatarMetros(1.2345678))
         assertEquals("1,235 km", Medida.formatarMetros(1234.5678))
     }
 }

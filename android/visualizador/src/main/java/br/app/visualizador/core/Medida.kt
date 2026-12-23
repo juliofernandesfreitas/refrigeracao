@@ -45,7 +45,7 @@ object Medida {
     fun formatarMetros(m: Double): String = when {
         m >= 1000 -> numero(m / 1000, 3) + " km"
         m >= 1 -> numero(m, 3) + " m"
-        m >= 0.01 -> numero(m * 100, 1) + " cm"
+        m >= 0.1 -> numero(m * 100, 1) + " cm" // abaixo de 10 cm, em milímetros (ex.: diâmetro de tubo)
         else -> numero(m * 1000, 1) + " mm"
     }
 
