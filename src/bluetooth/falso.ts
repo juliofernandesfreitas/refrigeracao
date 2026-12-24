@@ -39,7 +39,7 @@ function leitura(pb: number, tb: number, pa: number, ta: number): DataView {
   return new DataView(b.buffer);
 }
 
-/** No desenvolvimento, ?bt=falso&medir=vac ou vdc mostra tensão em vez de corrente. */
+/** No desenvolvimento, ?bt=falso&medir=vac, vdc, ohm, cap, diodo ou cont troca a corrente por outra função. */
 const medir = typeof location !== 'undefined' ? new URLSearchParams(location.search).get('medir') : null;
 
 /** Alicate de mentira: corrente de compressor que oscila; as teclas mudam a leitura como no aparelho. */
@@ -64,6 +64,11 @@ function alicateDeMentira() {
       if (!e.hold) parada = amperes;
       const a = (e.dc ? 0.43 : e.hold ? parada : amperes) * (e.inrush ? 5.2 : 1) - (e.rel ? 8 : 0);
       const estado = (e.hold ? 1 : 0) | (e.rel ? 2 : 0) | (e.manual ? 0 : 4) | (e.max ? 32 : 0) | (e.inrush ? 1 << 17 : 0);
+      if (medir === 'ohm' || medir === 'cap' || medir === 'diodo' || medir === 'cont' || medir === 'ol') {
+        if (medir === 'ol') return montarQuadro({ funcao: 4, contagem: 0, casas: 7, estado });
+        const [funcao, contagem, casas] = { ohm: [4, 4720, 2], cap: [5, 3512, 2], diodo: [10, 5530, 4], cont: [11, 38, 2] }[medir] as [number, number, number];
+        return montarQuadro({ funcao, contagem: contagem + Math.round(contagem * 0.01 * Math.sin(k / 8)), casas, estado });
+      }
       if (medir === 'vac' || medir === 'vdc') {
         // 220 V que afunda na partida do compressor; ou os 24 V da placa.
         const v = medir === 'vac' ? 220.6 - amperes * 1.4 + 0.5 * Math.sin(k / 11) : 24.08 - amperes * 0.05 + 0.03 * Math.sin(k / 7);

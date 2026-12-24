@@ -140,22 +140,40 @@ export function montarCorrente(): Dados {
   return d;
 }
 
-/** Tensão: a garra fica livre e as duas pontas de prova encostam nos dois fios. */
-export function montarTensao(continua: boolean): Dados {
-  const d = new Dados(), outro = continua ? COR_FIO.preto : COR_FIO.azul;
-  aparelho(d);
-  for (const [z, c, x] of [[0.75, COR_FIO.vermelho, -3.6], [-0.75, outro, -0.35]] as [number, V3, number][]) {
-    const f = (t: number) => (t + 9) / 10.4;
-    torno(d, [-9, -0.1, z], [1.4, -0.1, z], [[0, 0, c], [0, 0.2, c], [f(x - 0.55), 0.2, c], [f(x - 0.549), 0.11, COBRE], [f(x + 0.55), 0.11, COBRE], [f(x + 0.551), 0.2, c], [1, 0.2, c], [1, 0, c]]);
-  }
-  for (const [u, c, x, z, sai] of [[-0.12, COR_FIO.vermelho, -3.6, 0.75, 1], [0.27, COR_FIO.preto, -0.35, -0.75, -1]] as [number, V3, number, number, number][]) {
-    const ponta: V3 = [x, -0.2, z + 0.02], e = unir([-0.02 - 0.06 * sai, -1, 0.3]), em = (t: number): V3 => [ponta[0] + e[0] * t, ponta[1] + e[1] * t, ponta[2] + e[2] * t], fim = em(3.3);
+/** Pontas de prova: dos plugues embaixo do aparelho até os dois lugares medidos. */
+function pontas(d: Dados, vermelha: V3, preta: V3) {
+  for (const [u, c, ponta, lado] of [[-0.12, COR_FIO.vermelho, vermelha, 1], [0.27, COR_FIO.preto, preta, -1]] as [number, V3, V3, number][]) {
+    const e = unir([-0.02 - 0.06 * lado, -1, 0.3]), em = (t: number): V3 => [ponta[0] + e[0] * t, ponta[1] + e[1] * t, ponta[2] + e[2] * t], fim = em(3.3);
     torno(d, ponta, fim, [[0, 0.01, METAL], [0.05, 0.05, METAL], [0.2, 0.05, METAL], [0.2, 0.12, c], [0.27, 0.15, c], [0.3, 0.17, c], [0.3, 0.3, c], [0.335, 0.3, c], [0.335, 0.17, c], [0.55, 0.19, c], [0.9, 0.15, c], [0.97, 0.09, c], [1, 0.06, c]]);
-    // Plugue na entrada de baixo do aparelho e o cabo até a ponta de prova.
     const boca = lugar(u, -2.8, 0), plugue: V3 = [boca[0], boca[1] - 0.75, boca[2]];
     torno(d, boca, plugue, [[0, 0.2, c], [0.6, 0.2, c], [0.75, 0.13, c], [1, 0.075, c]]);
-    cabo(d, [plugue, [plugue[0], plugue[1] - 1.1, plugue[2]], [fim[0] - 0.4, fim[1] - 4, fim[2] + 1.2], em(3.28)], 0.075, c);
+    cabo(d, [plugue, [plugue[0] - 0.3, plugue[1] - 1, plugue[2]], [fim[0] - (lado > 0 ? 0.4 : 1.3), fim[1] - 4, fim[2] + 1.2], em(3.28)], 0.075, c);
   }
+}
+
+/** Tensão: a garra fica livre e as duas pontas de prova encostam nos dois fios. */
+export function montarTensao(continua: boolean): Dados {
+  const d = new Dados(), f = (t: number) => (t + 9) / 10.4;
+  aparelho(d);
+  for (const [z, c, x] of [[0.75, COR_FIO.vermelho, -3.6], [-0.75, continua ? COR_FIO.preto : COR_FIO.azul, -0.35]] as [number, V3, number][]) {
+    torno(d, [-9, -0.1, z], [1.4, -0.1, z], [[0, 0, c], [0, 0.2, c], [f(x - 0.55), 0.2, c], [f(x - 0.549), 0.11, COBRE], [f(x + 0.55), 0.11, COBRE], [f(x + 0.551), 0.2, c], [1, 0.2, c], [1, 0, c]]);
+  }
+  pontas(d, [-3.6, -0.2, 0.77], [-0.35, -0.2, -0.73]);
+  return d;
+}
+
+export type Peca = 'resistor' | 'capacitor' | 'diodo' | 'fio';
+/** Resistência, capacitor, diodo e continuidade: as pontas encostam nos dois terminais da peça. */
+export function montarPeca(peca: Peca): Dados {
+  const d = new Dados(), y = -0.62, a: V3 = [-4.3, y, 0], b: V3 = [0.3, y, 0], t = 0.055;
+  aparelho(d);
+  const bege: V3 = [0.82, 0.66, 0.42], faixas: V3[] = [[0.75, 0.1, 0.08], [0.08, 0.08, 0.1], [0.85, 0.35, 0.05]], branco: V3 = [0.85, 0.87, 0.9], preto: V3 = [0.1, 0.1, 0.12];
+  const ponta: [number, number, V3][] = [[0, 0, METAL], [0, t, METAL]], fim: [number, number, V3][] = [[1, t, METAL], [1, 0, METAL]];
+  if (peca === 'fio') torno(d, a, b, [[0, 0, COBRE], [0, 0.11, COBRE], [0.25, 0.11, COBRE], [0.25, 0.24, COR_FIO.vermelho], [0.75, 0.24, COR_FIO.vermelho], [0.75, 0.11, COBRE], [1, 0.11, COBRE], [1, 0, COBRE]]);
+  if (peca === 'resistor') torno(d, a, b, [...ponta, [0.27, t, bege], [0.275, 0.3, bege], [0.31, 0.38, bege], [0.36, 0.38, bege], [0.4, 0.31, faixas[0]], [0.435, 0.31, bege], [0.47, 0.31, faixas[1]], [0.505, 0.31, bege], [0.54, 0.31, faixas[2]], [0.575, 0.31, bege], [0.64, 0.38, bege], [0.69, 0.38, bege], [0.725, 0.3, bege], [0.73, t, METAL], ...fim]);
+  if (peca === 'diodo') torno(d, a, b, [...ponta, [0.33, t, preto], [0.335, 0.3, preto], [0.35, 0.34, preto], [0.56, 0.34, branco], [0.61, 0.34, preto], [0.655, 0.34, preto], [0.67, 0.3, preto], [0.675, t, METAL], ...fim]);
+  if (peca === 'capacitor') torno(d, a, b, [...ponta, [0.27, t, preto], [0.271, 0.42, preto], [0.3, 0.46, branco], [0.44, 0.46, COR_FIO.azul], [0.5, 0.46, branco], [0.7, 0.46, branco], [0.725, 0.42, METAL], [0.73, t, METAL], ...fim]);
+  pontas(d, [-3.7, y - 0.08, 0.02], [-0.25, y - 0.08, 0.02]);
   return d;
 }
 

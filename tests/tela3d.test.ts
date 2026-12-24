@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { CAMERAS, corDoRealce } from '../src/ui/alicate/cenas3d';
+import { CAMERAS, corDoRealce, ligacaoDe } from '../src/ui/alicate/cenas3d';
 import { CAMERA_DE_FRENTE, limitarCamera, matrizDaCamera, projetar } from '../src/ui/alicate/motor3d';
 
 const { camera: CAMERA_PADRAO, alvo } = CAMERAS['3d'];
@@ -24,5 +24,12 @@ describe('câmera da tela 3D', () => {
     expect(limitarCamera({ az: 200, el: -30, dist: 1 })).toEqual({ az: 62, el: 1.5, dist: 8 });
     expect(corDoRealce(0)).toEqual([1, 0.86, 0.02]);
     expect(corDoRealce(1)).toEqual([1, 0.13, 0.3]);
+  });
+});
+
+describe('o que o alicate desenhado está medindo', () => {
+  it('fio na garra só na corrente; nas outras, as pontas de prova', () => {
+    expect(['Corrente AC', 'Corrente DC', 'Tensão AC', 'Tensão DC', 'Frequência', 'Resistência', 'Continuidade', 'Diodo', 'Capacitância'].map(ligacaoDe))
+      .toEqual(['corrente', 'corrente', 'alternada', 'continua', 'alternada', 'resistor', 'fio', 'diodo', 'capacitor']);
   });
 });
