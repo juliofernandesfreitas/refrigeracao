@@ -49,14 +49,14 @@
   list-style: none; margin: 0; padding: 0;
   display: grid; grid-template-columns: repeat(auto-fill, minmax(112px, 1fr)); gap: var(--e2);
 }
-.fluido-catalogo li { display: flex; content-visibility: auto; contain-intrinsic-size: auto 210px; }
+.fluido-catalogo li { display: flex; content-visibility: auto; contain-intrinsic-size: auto 240px; }
 .fluido-item { flex: 1; min-width: 0; gap: 2px; padding: 6px 6px 10px; }
 .fluido-item .vitrine { padding: 8px 8px 4px; margin-bottom: 4px; aspect-ratio: auto; }
 .fluido-item .ctrl-item-nome, .fluido-item .ctrl-item-sub { overflow-wrap: anywhere; hyphens: auto; }
-.botija { display: block; width: 100%; max-width: 104px; height: auto; }
+.botija { display: block; width: 100%; max-width: 88px; height: auto; }
 .botija-contorno { fill: none; stroke: var(--botija-contorno); stroke-width: 1.2; }
 .botija-nome, .botija-classe { text-anchor: middle; font-family: var(--fonte); font-weight: 800; }
-.botija-classe { font-size: 15px; font-weight: 700; }
+.botija-classe { font-size: 16px; font-weight: 700; }
 
 /* Fluido escolhido, com a botija: tocar abre a biblioteca. */
 .fluido-atual {
@@ -64,7 +64,7 @@
   border-radius: 16px; border: 1.5px solid var(--cor-borda-campo); background: var(--cor-superficie); color: var(--cor-tinta);
 }
 .simulador-grupo ~ .fluido-atual { margin-top: var(--e3); }
-.fluido-atual .vitrine { flex: none; width: 104px; padding: 8px 10px 4px; }
+.fluido-atual .vitrine { flex: none; width: 92px; padding: 6px 8px 4px; }
 .fluido-atual-texto { flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 2px; overflow-wrap: anywhere; }
 .fluido-atual-trocar { display: inline-flex; align-items: center; gap: 4px; padding: 4px; color: var(--cor-baixa); font-size: var(--fs-rotulo); font-weight: var(--fw-medio); }
 /* A folha não encolhe quando a pesquisa deixa poucos resultados: o campo fica parado enquanto se digita. */

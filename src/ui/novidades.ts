@@ -15,6 +15,15 @@ export interface Novidade {
 
 export const NOVIDADES: readonly Novidade[] = [
   {
+    id: '2026-12-24 04:20',
+    versao: '0.1.152',
+    titulo: 'Botijas no formato de verdade',
+    itens: [
+      'O desenho das botijas na escolha de fluido agora segue a descartável de 13,6 kg: mais alta, com as duas alças abertas, válvula com borboleta, solda na cintura e fundo arredondado.',
+      'As cores da norma e a faixa vermelha dos inflamáveis continuam iguais.',
+    ],
+  },
+  {
     id: '2026-12-24 04:10',
     versao: '0.1.151',
     titulo: 'Fluidos com a botija na cor da norma',
