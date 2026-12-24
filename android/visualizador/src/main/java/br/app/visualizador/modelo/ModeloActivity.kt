@@ -146,7 +146,12 @@ class ModeloActivity : BaseActivity(), Choreographer.FrameCallback {
         if (p == null || caminho.isEmpty()) { finish(); return }
         projeto = p
         val prefs = getSharedPreferences("visor3d", Context.MODE_PRIVATE)
-        vulkan = prefs.getBoolean("vulkan", false)
+        // Vulkan por padrão. Se a última tentativa derrubou o app antes de desenhar, volta para o OpenGL ES.
+        vulkan = prefs.getBoolean("vulkan", true)
+        if (vulkan && prefs.getBoolean(VULKAN_EM_TESTE, false)) {
+            vulkan = false
+            prefs.edit().putBoolean("vulkan", false).remove(VULKAN_EM_TESTE).apply()
+        }
         resolucaoDinamica = prefs.getBoolean("resolucaoDinamica", false)
         monitor = MonitorDesempenho(this, "3D", taxa).apply { arquivo = caminho }
         fotos = FotoVinculada(this, p.anotacoesDir)
@@ -160,7 +165,7 @@ class ModeloActivity : BaseActivity(), Choreographer.FrameCallback {
         setContentView(raiz)
         telaCheia(true)
 
-        val motor = if (vulkan) Engine.Builder().backend(Engine.Backend.VULKAN).build() else Engine.create()
+        val motor = criarMotor()
         // sem o manipulador do Filament: os gestos e a câmera são os do visualizador
         visor = ModelViewer(superficie, motor, manipulator = null)
         // o ModelViewer vem limitado a 60 quadros por segundo; acompanha a taxa máxima da tela
@@ -179,6 +184,24 @@ class ModeloActivity : BaseActivity(), Choreographer.FrameCallback {
         montarBarras()
         carregar(File(p.arquivosDir, caminho))
     }
+
+    private fun criarMotor(): Engine {
+        if (!vulkan) return Engine.create()
+        val prefs = getSharedPreferences("visor3d", Context.MODE_PRIVATE)
+        // commit: a marca precisa estar gravada se o driver fechar o app
+        prefs.edit().putBoolean(VULKAN_EM_TESTE, true).commit()
+        return try {
+            Engine.Builder().backend(Engine.Backend.VULKAN).build()
+        } catch (e: RuntimeException) {
+            vulkan = false
+            prefs.edit().putBoolean("vulkan", false).remove(VULKAN_EM_TESTE).apply()
+            Engine.create()
+        }
+    }
+
+    private var quadrosDesenhados = 0
+    private fun confirmarVulkan() =
+        getSharedPreferences("visor3d", Context.MODE_PRIVATE).edit().remove(VULKAN_EM_TESTE).apply()
 
     private fun configurarCena(motor: Engine) {
         // iluminação ambiente simples (harmônicos esféricos), sem depender de arquivos de ambiente
@@ -279,6 +302,7 @@ class ModeloActivity : BaseActivity(), Choreographer.FrameCallback {
         visor.camera.lookAt(olho[0], olho[1], olho[2], c[0], c[1], c[2], 0.0, 1.0, 0.0)
         val t0 = System.nanoTime()
         val desenhou = visor.render(frameTimeNanos)
+        if (desenhou && vulkan && quadrosDesenhados < 30 && ++quadrosDesenhados == 30) confirmarVulkan()
         val trabalho = System.nanoTime() - t0
         if (desenhou && interagindo) {
             if (ultimoQuadro != 0L) monitor.quadro(frameTimeNanos - ultimoQuadro, trabalho)
@@ -291,6 +315,7 @@ class ModeloActivity : BaseActivity(), Choreographer.FrameCallback {
     override fun onDestroy() {
         coreografo.removeFrameCallback(this)
         if (::visor.isInitialized) {
+            if (vulkan) confirmarVulkan() // saiu normalmente: não foi queda
             val motor = visor.engine
             visor.scene.indirectLight = null
             visor.scene.skybox = null
@@ -829,4 +854,6 @@ class ModeloActivity : BaseActivity(), Choreographer.FrameCallback {
             }
         }
     }
+
+    private companion object { const val VULKAN_EM_TESTE = "vulkanEmTeste" }
 }
