@@ -78,6 +78,7 @@ diz(adb('install', '-r', APK))
 adb('logcat', '-c')
 abrir_app(); limpar_avisos()
 adb('shell', 'input', 'tap', '942', '2266'); time.sleep(6); limpar_avisos(); foto('ajustes')
+adb('shell', 'input', 'swipe', '540', '1700', '540', '700', '400'); time.sleep(3)
 tocar('Atualizações e versões') or tocar('Atualizações'); time.sleep(3); limpar_avisos(); foto('atualizacoes-apk-antigo')
 
 log = adb('logcat', '-d', '-v', 'time')
