@@ -6,6 +6,7 @@ import { fluido as dadosFluido } from '../core/saturacao';
 import { idDoFluido, nomeDoGas } from '../core/fluidoManifold';
 import { registrarFluido, type Preferencias } from './preferencias';
 import { useManifoldAoVivo } from './ManifoldBluetooth';
+import { reabrirAvisoFluido } from './avisoFluidoFechado';
 import { BuscaFluido } from './comp/BuscaFluido';
 import { Folha } from './comp/Folha';
 
@@ -47,6 +48,7 @@ export function FolhaFluido({ aberta, aoFechar, cfg, set, prefs, setPrefs }: Pro
       <p class="nota">Do manifold o app usa só as pressões e as pinças. A saturação, o SA e o SR são calculados aqui com o fluido escolhido.</p>
       <h3 class="cartao-titulo">Escolher à mão</h3>
       <BuscaFluido valor={cfg.fluido} recentes={prefs.fluidosRecentes} aoEscolher={(id) => {
+        reabrirAvisoFluido();
         set({ fluido: id, fluidoManual: true });
         setPrefs({ fluidosRecentes: registrarFluido(prefs.fluidosRecentes, id) });
         aoFechar();

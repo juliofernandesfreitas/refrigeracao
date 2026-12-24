@@ -6,6 +6,7 @@ import type { Config } from '../config';
 import { fluido as dadosFluido } from '../../core/saturacao';
 import { avisoDoFluido, idDoFluido, nomeDoGas } from '../../core/fluidoManifold';
 import { Icone } from './Icone';
+import { fecharAvisoFluido, useAvisoFechado } from '../avisoFluidoFechado';
 
 /** O que as telas ao vivo precisam para trocar o fluido das contas. */
 export interface AcoesFluido {
@@ -22,8 +23,10 @@ interface Props {
 }
 
 export function AvisoFluido({ cfg, gas, acoes }: Props) {
+  const fechado = useAvisoFechado();
   const aviso = avisoDoFluido(gas, cfg);
-  if (aviso === 'nada') return null;
+  const chave = `${aviso}|${idDoFluido(gas) ?? gas}|${cfg.fluido}`;
+  if (aviso === 'nada' || fechado === chave) return null;
   const id = idDoFluido(gas);
   const doApp = dadosFluido(cfg.fluido).rotulo;
   const doManifold = nomeDoGas(gas!);
@@ -42,6 +45,9 @@ export function AvisoFluido({ cfg, gas, acoes }: Props) {
           <button type="button" class="botao botao-secundario botao-pilula" onClick={acoes.aoEscolher}>Outro fluido</button>
         </div>
       </div>
+      <button type="button" class="aviso-fluido-fechar" aria-label="Fechar aviso" onClick={() => fecharAvisoFluido(chave)}>
+        <Icone nome="fechar" tamanho={20} />
+      </button>
     </div>
   );
 }

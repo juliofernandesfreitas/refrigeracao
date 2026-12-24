@@ -1,5 +1,6 @@
 /** Preferências do técnico, guardadas no próprio celular. */
 import { useEffect, useState } from 'preact/hooks';
+import { reabrirAvisoFluido } from './avisoFluidoFechado';
 import type { UnidadePressao } from '../core/unidades';
 import type { TipoCompressor, Perfil } from '../core/perfis';
 import { PERFIS_PADRAO, type Faixa } from '../core/perfis';
@@ -62,5 +63,9 @@ export function useConfig(): [Config, (m: Partial<Config>) => void] {
   useEffect(() => {
     try { localStorage.setItem(CHAVE, JSON.stringify(cfg)); } catch { /* sem armazenamento: segue sem salvar */ }
   }, [cfg]);
-  return [cfg, (m) => setCfg((c) => ({ ...c, ...m }))];
+  return [cfg, (m) => {
+    // Escolheu o fluido ou o modo de novo: o aviso fechado no X pode voltar.
+    if ((m.fluido !== undefined && m.fluido !== cfg.fluido) || (m.fluidoManual !== undefined && m.fluidoManual !== cfg.fluidoManual)) reabrirAvisoFluido();
+    setCfg((c) => ({ ...c, ...m }));
+  }];
 }
