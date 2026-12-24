@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import { lerQuadros, montarQuadro } from '../src/bluetooth/cms061';
-import { HistoricoAlicate, LIMITE_MS, csvDoAlicate, eixoDoValor, realce, referenciaDaCor, trechosDoGrafico } from '../src/core/historicoAlicate';
+import { HistoricoAlicate, HistoricoPressoes, LIMITE_MS, partidasDe, trechosDaPressao, valorEm, csvDoAlicate, eixoDoValor, realce, referenciaDaCor, trechosDoGrafico } from '../src/core/historicoAlicate';
 
 const corrente = (a: number, estado = 4, funcao = 3) => lerQuadros(montarQuadro({ funcao, contagem: Math.round(Math.abs(a) * 100), casas: 2, negativo: a < 0, estado }))[0];
 const T0 = new Date(2026, 11, 24, 20, 14, 8, 200).getTime();
@@ -83,5 +83,42 @@ describe('gráfico do alicate', () => {
     const h = new HistoricoAlicate();
     h.anotar(corrente(8.42), T0);
     expect(csvDoAlicate(h.pontos)).toBe('\uFEFFNº;Função;Valor;Unidade;Data;Hora\r\n1;Corrente AC;08,42;A;24/12/2026;20:14:08,200\r\n');
+  });
+});
+
+describe('partidas do compressor', () => {
+  const serie = (f: (s: number) => number, segundos: number, ini = T0, h = new HistoricoAlicate()) => { for (let i = 0; i < segundos * 5; i++) h.anotar(corrente(f(i / 5)), ini + i * 200); return h; };
+  const ciclo = (s: number) => (s % 40 < 5 || s % 40 >= 30 ? 0 : 8.4 + 12 * Math.exp(-(s % 40 - 5) * 1.3));
+  it('acha cada partida, a mais nova primeiro, com o pico e o tempo a partir dela', () => {
+    const p = partidasDe(serie(ciclo, 115).pontos);
+    expect(p.map((x) => (x.t0 - T0) / 1000)).toEqual([85, 45, 5]);
+    expect(p[0].pico).toBeCloseTo(20.4, 1);
+    expect(p[0].pontos[0].t).toBe(-2000);
+    expect(p[0].pontos.at(-1)!.t).toBe(14_000);
+  });
+  it('conectar com o compressor rodando, oscilar ou parar não é partida', () => {
+    expect(partidasDe(serie((s) => (s > 20 ? 0 : 8.4 + Math.sin(s)), 30).pontos)).toEqual([]);
+  });
+  it('partida depois de a conexão cair não é inventada', () => {
+    const h = serie(() => 0, 4);
+    expect(partidasDe(serie(() => 8, 4, T0 + 60_000, h).pontos)).toEqual([]);
+  });
+  it('só vale para corrente', () => {
+    const h = new HistoricoAlicate();
+    for (let i = 0; i < 40; i++) h.anotar(corrente(i < 20 ? 0 : 220, 4, 1), T0 + i * 200);
+    expect(partidasDe(h.pontos)).toEqual([]);
+  });
+});
+
+describe('pressões do manifold na mesma hora', () => {
+  it('uma por segundo, corta no silêncio e lê o valor numa hora', () => {
+    const h = new HistoricoPressoes();
+    for (const s of [0, 0.3, 1, 2, 20, 21]) h.anotar(100 + s, null, T0 + s * 1000);
+    expect(h.pontos).toHaveLength(5);
+    const t = trechosDaPressao(h.pontos, 'baixa', T0, T0 + 30_000, 100);
+    expect(t.map((x) => x.length)).toEqual([3, 2]);
+    expect(valorEm(t, T0 + 1500)).toBeCloseTo(101.5, 6);
+    expect(valorEm(t, T0 + 10_000)).toBeNull();
+    expect(trechosDaPressao(h.pontos, 'alta', T0, T0 + 30_000, 100)).toEqual([]);
   });
 });

@@ -158,3 +158,81 @@ export function csvDoAlicate(pontos: readonly PontoAlicate[]): string {
   });
   return `\uFEFF${['Nº;Função;Valor;Unidade;Data;Hora', ...linhas].join('\r\n')}\r\n`;
 }
+
+/* ---------- Partidas do compressor ---------- */
+export const ANTES_DA_PARTIDA_MS = 2000;
+export const DEPOIS_DA_PARTIDA_MS = 14_000;
+export const MAX_PARTIDAS = 18;
+
+/** Uma partida: do instante em que a corrente saltou (t0), com o tempo de cada amostra contado a partir dela (ms). */
+export interface Partida { t0: number; pontos: Amostra[]; pico: number }
+
+/**
+ * Partidas na corrente (AC ou DC) da função atual, da mais nova para a mais antiga.
+ * É partida quando a corrente salta para mais do dobro do que era nos 1,5 s anteriores; quem conecta com o
+ * compressor já rodando não gera partida falsa.
+ */
+export function partidasDe(pontos: readonly PontoAlicate[], max = MAX_PARTIDAS): Partida[] {
+  const chave = pontos.at(-1)?.chave;
+  if (chave !== 'aac' && chave !== 'adc') return [];
+  const saida: Partida[] = [];
+  let atual: Partida | null = null;
+  let antes: Amostra[] = [];
+  for (const p of pontos) {
+    if (p.chave !== chave || p.v === null || (antes.length && p.t - antes.at(-1)!.t > SALTO_MS)) { antes = []; atual = null; }
+    if (p.chave !== chave || p.v === null) continue;
+    const v = Math.abs(p.v);
+    const perto = antes.filter((a) => a.t >= p.t - 1500);
+    const base = perto.reduce((m, a) => Math.max(m, a.v), 0);
+    if (perto.length >= 3 && v >= base * 2 + 0.4 && (!atual || p.t - atual.t0 > 3000)) {
+      atual = { t0: p.t, pico: v, pontos: antes.filter((a) => a.t >= p.t - ANTES_DA_PARTIDA_MS).map((a) => ({ t: a.t - p.t, v: a.v })) };
+      saida.push(atual);
+    }
+    if (atual && p.t - atual.t0 <= DEPOIS_DA_PARTIDA_MS) { atual.pontos.push({ t: p.t - atual.t0, v }); atual.pico = Math.max(atual.pico, v); }
+    antes.push({ t: p.t, v });
+    while (antes[0].t < p.t - ANTES_DA_PARTIDA_MS) antes.shift();
+  }
+  return saida.slice(-max).reverse();
+}
+
+/* ---------- Pressões do manifold na mesma hora ---------- */
+export interface PontoPressao { t: number; baixa: number | null; alta: number | null }
+
+/** Baixa e alta (psig) da última hora, uma por segundo. */
+export class HistoricoPressoes {
+  private lista: PontoPressao[] = [];
+  get pontos(): readonly PontoPressao[] { return this.lista; }
+  anotar(baixa: number | null, alta: number | null, t: number): void {
+    if (this.lista.length && t - this.lista.at(-1)!.t < 900) return;
+    this.lista.push({ t, baixa, alta });
+    if (t - this.lista[0].t > LIMITE_MS + 60_000) this.lista = this.lista.filter((p) => t - p.t <= LIMITE_MS);
+  }
+}
+/** O manifold manda a leitura a cada 1 a 3 s: só um silêncio maior interrompe a linha. */
+const SALTO_PRESSAO_MS = 8000;
+
+/** Trechos contínuos de um lado do manifold, dentro da janela. */
+export function trechosDaPressao(pontos: readonly PontoPressao[], lado: 'baixa' | 'alta', de: number, ate: number, colunas: number): Amostra[][] {
+  const trechos: Amostra[][] = [];
+  let atual: Amostra[] = [];
+  const fechar = () => { const a = recortar(reduzir(atual, de, ate, colunas), de, ate); if (a.length) trechos.push(a); atual = []; };
+  for (const p of pontos) {
+    if (p.t < de - SALTO_PRESSAO_MS) continue;
+    const v = p[lado];
+    if (v === null || (atual.length && p.t - atual.at(-1)!.t > SALTO_PRESSAO_MS)) fechar();
+    if (v !== null) atual.push({ t: p.t, v });
+    if (p.t > ate) break;
+  }
+  fechar();
+  return trechos;
+}
+
+/** Valor da linha numa hora qualquer (entre duas leituras, em linha reta); null fora dos trechos. */
+export function valorEm(trechos: readonly Amostra[][], t: number): number | null {
+  for (const a of trechos) {
+    if (t < a[0].t || t > a.at(-1)!.t) continue;
+    const i = a.findIndex((p) => p.t >= t), q = a[i], p = a[i - 1];
+    return p && q.t > p.t ? p.v + ((q.v - p.v) * (t - p.t)) / (q.t - p.t) : q.v;
+  }
+  return null;
+}

@@ -523,7 +523,7 @@ export function App() {
         )}
         {aba === 'aparelhos' && novo && fichaAparelhosVista === 'grafico' && <GraficoNew cfg={cfg} aoSalvar={salvarDoManifold} />}
         {aba === 'aparelhos' && novo && fichaAparelhosVista === 'vacuometro' && <VacuoNew />}
-        {aba === 'aparelhos' && fichaAparelhosVista === 'alicate' && <>{!novo && <BarraInstrumentos aoAbrir={false} />}<AlicateBluetooth /></>}
+        {aba === 'aparelhos' && fichaAparelhosVista === 'alicate' && <>{!novo && <BarraInstrumentos aoAbrir={false} />}<AlicateBluetooth unidade={cfg.unidade} /></>}
         {aba === 'aparelhos' && fichaAparelhosVista === 'gravacoes' && <Gravacoes unidade={cfg.unidade} />}
         {aba === 'aparelhos' && fichaAparelhosVista === 'relogio' && <RelogioTela />}
         {aba === 'aparelhos' && fichaAparelhosVista === 'foto' && <FotoIa />}

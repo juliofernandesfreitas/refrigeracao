@@ -8,6 +8,7 @@ import {
   SEM_ESTATISTICA, TECLAS, correnteParaDiagnostico, enderecoBluetooth, escalaDe, marcasDaEscala, modoManual, textoDoVisor, somarEstatistica, type Estatistica, type LeituraAlicate, type TeclaAlicate,
 } from '../bluetooth/cms061';
 import { abrirLocalizacao, abrirPermissoes, ble, temBluetooth } from '../bluetooth/plugin';
+import type { UnidadePressao } from '../core/unidades';
 import { HistoricoAlicate } from '../core/historicoAlicate';
 import { GraficoAlicate } from './alicate/GraficoAlicate';
 import { fmt } from './campos';
@@ -123,7 +124,7 @@ function Numero({ texto }: { texto: string }) {
   return <b class={texto.length > 9 ? 'muito-longo' : texto.length > 7 ? 'longo' : ''}>{texto}</b>;
 }
 
-export function AlicateBluetooth() {
+export function AlicateBluetooth({ unidade }: { unidade: UnidadePressao }) {
   const s = useAlicate();
   const ligada = useCorrenteNoDiagnostico();
   const [falhou, setFalhou] = useState(false);
@@ -143,7 +144,7 @@ export function AlicateBluetooth() {
     );
   }
 
-  if (grafico) return <GraficoAlicate s={s} historico={historico} aoFechar={() => setGrafico(false)} />;
+  if (grafico) return <GraficoAlicate s={s} historico={historico} unidade={unidade} aoFechar={() => setGrafico(false)} />;
 
   const l = s.leitura;
   if (s.estado !== 'lendo' || !l) {
