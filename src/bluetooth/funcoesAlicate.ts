@@ -2,7 +2,7 @@
  * Blocos de função do CMS061, na ordem em que a tecla Função (Select) passa por eles, tirada do registro do Bluetooth do
  * aparelho. O alicate não tem comando para ir direto a uma função: o app aperta Função e confere a leitura a cada passo.
  */
-import type { LeituraAlicate } from './cms061';
+import { escalaDe, type LeituraAlicate } from './cms061';
 
 export type PosicaoFuncao = 'adc' | 'aac' | 'vdc' | 'vac' | 'mvdc' | 'mvac' | 'ohm' | 'continuidade' | 'diodo' | 'cap' | 'hz' | 'ncv';
 
@@ -133,5 +133,53 @@ export async function voltarAoAutomatico(o: MaosNoAlicate): Promise<FimDaTroca> 
     if (n.auto) return 'chegou';
     if (t >= ESPERA_FUNCAO_MS) return 'manual';
     await o.esperar(OLHAR_MS);
+  }
+}
+
+/* ---------- Escala direta ---------- */
+export interface EscalaAlicate { nome: string; /** Fundo de escala na unidade sem prefixo (V, A, Ω). */ fundo: number }
+const escala = (nome: string, fundo: number): EscalaAlicate => ({ nome, fundo });
+const DE_CORRENTE = [escala('20 A', 20), escala('200 A', 200), escala('600 A', 600)];
+const DE_TENSAO = [escala('2 V', 2), escala('20 V', 20), escala('200 V', 200), escala('1000 V', 1000)];
+/** Escalas vistas no aparelho. Capacitância e frequência ficam de fora: a lista delas não foi conferida. */
+const ESCALAS: Partial<Record<PosicaoFuncao, readonly EscalaAlicate[]>> = {
+  adc: DE_CORRENTE, aac: DE_CORRENTE, vdc: DE_TENSAO, vac: DE_TENSAO,
+  mvdc: [escala('20 mV', 0.02), escala('200 mV', 0.2)],
+  ohm: [escala('200 Ω', 200), escala('2 kΩ', 2e3), escala('20 kΩ', 2e4), escala('200 kΩ', 2e5), escala('2 MΩ', 2e6), escala('20 MΩ', 2e7), escala('100 MΩ', 1e8)],
+};
+export const escalasDe = (p: PosicaoFuncao | null): readonly EscalaAlicate[] => (p && ESCALAS[p]) ?? [];
+
+/** O alicate está nesta escala, travada ou no automático. */
+export function naEscala(l: LeituraAlicate, e: EscalaAlicate): boolean {
+  const atual = escalaDe(l);
+  return atual !== null && Math.abs((atual * l.fator) / e.fundo - 1) < 1e-6;
+}
+/** O valor de agora passa do fundo: travar aí só mostraria OL. */
+export const naoCabe = (l: LeituraAlicate, e: EscalaAlicate) => l.valor !== null && !l.rel && !l.hold && Math.abs(l.valor) > e.fundo;
+
+/** O primeiro toque em Faixa tira do AUTO e às vezes já muda a escala: espera firmar antes de conferir (ms). */
+export const FIRMAR_ESCALA_MS = 400;
+
+/** Aperta Faixa até a escala pedida ficar travada, conferindo a leitura a cada toque. `apertar` é a tecla Faixa. */
+export async function irParaEscala(alvo: EscalaAlicate, o: MaosNoAlicate): Promise<FimDaTroca> {
+  const marca = (l: LeituraAlicate) => `${l.auto} ${l.rel} ${escalaDe(l)} ${l.unidade}`;
+  let p: PosicaoFuncao | null = null;
+  for (let toques = 0; ; toques++) {
+    const l = o.ler();
+    if (!l) return 'caiu';
+    p ??= posicaoDe(l);
+    if (posicaoDe(l) !== p) return 'nao-mudou'; // mexeram no alicate
+    if (!l.auto && naEscala(l, alvo)) return 'chegou';
+    // A volta inteira, mais os toques que só tiram do AUTO ou do Zerar.
+    if (toques >= escalasDe(p).length + 2) return 'nao-mudou';
+    if (!(await o.apertar())) return 'nao-recebeu';
+    for (let t = 0; ; t += OLHAR_MS) {
+      const n = o.ler();
+      if (!n) return 'caiu';
+      if (marca(n) !== marca(l)) break;
+      if (t >= ESPERA_FUNCAO_MS) return 'nao-mudou';
+      await o.esperar(OLHAR_MS);
+    }
+    await o.esperar(FIRMAR_ESCALA_MS);
   }
 }

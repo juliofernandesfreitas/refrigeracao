@@ -45,9 +45,15 @@ const medir = typeof location !== 'undefined' ? new URLSearchParams(location.sea
 /** Funções do alicate de mentira, por bloco, na ordem da tecla Função (Select) do CMS061. */
 const BLOCOS_FALSOS = [['vdc', 'vac', 'mvdc', 'mvac'], ['ohm', 'cont', 'diodo'], ['cap', 'hz', 'ncv']];
 
+/** Escalas do alicate de mentira que a tecla Faixa percorre: casas e prefixo. */
+const FAIXAS_FALSAS: Record<string, readonly (readonly [number, number])[]> = {
+  vdc: [[4, 4], [3, 4], [2, 4], [1, 4]], vac: [[4, 4], [3, 4], [2, 4], [1, 4]],
+  ohm: [[2, 4], [4, 5], [3, 5], [2, 5], [4, 6], [3, 6], [2, 6]],
+};
+
 /** Alicate de mentira: corrente de compressor que oscila; as teclas mudam a leitura como no aparelho. */
 function alicateDeMentira() {
-  const base = { dc: false, casas: 2, manual: false, hold: false, rel: false, hz: 0, max: false, inrush: false };
+  const base = { dc: false, casas: 2, manual: false, hold: false, rel: false, hz: 0, max: false, inrush: false, faixa: -1 };
   let e = { ...base, hz: medir === 'hz' ? 1 : 0 };
   let modo = medir;
   let parada = 0;
@@ -59,10 +65,14 @@ function alicateDeMentira() {
   };
   return {
     tecla(codigo: number) {
+      if (codigo === 1 && e.hold) return; // em Segurar, não troca de função
       const bloco = BLOCOS_FALSOS.find((b) => b.includes(modo ?? ''));
       if (codigo === 1 && bloco) { modo = bloco[(bloco.indexOf(modo!) + 1) % bloco.length]; e = { ...base, hz: modo === 'hz' ? 1 : 0 }; }
       else if (codigo === 1) e = { ...base, dc: !e.dc };
-      else if (codigo === 2) e = { ...e, manual: true, casas: (e.casas + 2) % 3 };
+      else if (codigo === 2) {
+        const n = FAIXAS_FALSAS[modo ?? '']?.length;
+        e = { ...e, manual: true, casas: (e.casas + 2) % 3, faixa: n ? ((e.faixa < 0 ? { ohm: 0, vac: 2, vdc: 2 }[modo as 'ohm']! : e.faixa) + 1) % n : -1 };
+      }
       else if (codigo === 3) e = { ...e, hold: !e.hold };
       else if (codigo === 4) e = { ...e, rel: !e.rel };
       else if (codigo === 5) e = { ...e, hz: e.hz && 3 - e.hz };
@@ -80,6 +90,11 @@ function alicateDeMentira() {
       if (volta) return montarQuadro({ funcao: [3, 1, 4, 5][volta], contagem: 100 + (k % 5), casas: 2, estado });
       if (modo === 'ncv') return montarQuadro({ funcao: 13, contagem: 0, casas: 0, estado });
       if (modo === 'mvdc' || modo === 'mvac') return montarQuadro({ funcao: modo === 'mvac' ? 1 : 0, contagem: 12 + (k % 3), casas: 2, prefixo: 3, estado: modo === 'mvac' ? estado & ~4 : estado });
+      if (e.faixa >= 0 && FAIXAS_FALSAS[modo ?? '']) {
+        const [casas, prefixo] = FAIXAS_FALSAS[modo!][e.faixa];
+        const contagem = Math.round(({ ohm: 47.2, vac: 220.6, vdc: 24.08 }[modo as 'ohm'] / 10 ** ((prefixo - 4) * 3)) * 10 ** casas);
+        return montarQuadro({ funcao: { ohm: 4, vac: 1, vdc: 0 }[modo as 'ohm'], contagem: contagem > 19999 ? 0x100000 | 20000 : contagem, casas, prefixo, estado });
+      }
       if (modo === 'ohm' || modo === 'cap' || modo === 'diodo' || modo === 'cont' || modo === 'ol') {
         if (modo === 'ol') return montarQuadro({ funcao: 4, contagem: 0, casas: 7, estado });
         const [funcao, contagem, casas] = { ohm: [4, 4720, 2], cap: [5, 3512, 2], diodo: [10, 5530, 4], cont: [11, 38, 2] }[modo] as [number, number, number];

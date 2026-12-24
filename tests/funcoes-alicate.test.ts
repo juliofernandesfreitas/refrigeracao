@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
-import { lerQuadros } from '../src/bluetooth/cms061';
-import { blocoDe, irParaFuncao, pedePontasFora, posicaoDe, precisaTirarPontas, proximaFuncao, TECLAS_F, teclaFDe, temAutomatico, voltarAoAutomatico, type PosicaoFuncao } from '../src/bluetooth/funcoesAlicate';
+import { lerQuadros, montarQuadro } from '../src/bluetooth/cms061';
+import { blocoDe, escalasDe, irParaEscala, irParaFuncao, naEscala, naoCabe, pedePontasFora, posicaoDe, precisaTirarPontas, proximaFuncao, TECLAS_F, teclaFDe, temAutomatico, voltarAoAutomatico, type PosicaoFuncao } from '../src/bluetooth/funcoesAlicate';
 
 const ler = (hex: string) => lerQuadros(Uint8Array.from(hex.split(' ').map((x) => parseInt(x, 16))))[0];
 /** Quadros mandados pelo CMS061 de verdade em cada função. */
@@ -119,4 +119,61 @@ describe('troca de função dentro do bloco', () => {
     expect(await irParaFuncao('mvdc', b, true)).toBe('pontas');
     expect(b.toques()).toBe(0);
   });
+});
+
+describe('escala direta', () => {
+  type F = { funcao: number; faixas: [number, number][] };
+  const V: F = { funcao: 1, faixas: [[4, 4], [3, 4], [2, 4], [1, 4]] };
+  const OHM: F = { funcao: 4, faixas: [[2, 4], [4, 5], [3, 5], [2, 5], [4, 6], [3, 6], [2, 6]] };
+  /** `primeiroMuda`: tirar do AUTO já passa para a escala seguinte. A escala nova aparece 200 ms depois do MANUAL. */
+  const montar = (f: F, i: number, op: { auto?: boolean; primeiroMuda?: boolean; surdo?: boolean } = {}) => {
+    let atual = i, vista = i, auto = op.auto ?? true, toques = 0, relogio = 0, mudaEm = Infinity;
+    const ler = () => {
+      if (relogio >= mudaEm) vista = atual;
+      const [casas, prefixo] = f.faixas[vista];
+      return lerQuadros(montarQuadro({ funcao: f.funcao, contagem: 1, casas, prefixo, estado: auto ? 4 : 0 }))[0];
+    };
+    return {
+      ler, toques: () => toques,
+      esperar: async (ms: number) => { relogio += ms; },
+      apertar: async () => {
+        toques++;
+        if (op.surdo) return true;
+        if (!auto || op.primeiroMuda) { atual = (atual + 1) % f.faixas.length; mudaEm = relogio + 200; }
+        auto = false;
+        return true;
+      },
+    };
+  };
+  it('as escalas da lista são as que a leitura mostra', () => {
+    for (const [f, p] of [[V, 'vac'], [OHM, 'ohm']] as const) {
+      const lidas = f.faixas.map((_, i) => montar(f, i).ler());
+      expect(escalasDe(p).map((e) => lidas.map((l) => naEscala(l, e)).indexOf(true))).toEqual(f.faixas.map((_, i) => i));
+    }
+    expect(escalasDe('hz')).toEqual([]);
+    expect(escalasDe(null)).toEqual([]);
+  });
+  it('chega em qualquer escala e termina travado nela, com o primeiro toque mudando ou não', async () => {
+    for (const primeiroMuda of [false, true]) for (const [f, p] of [[V, 'vac'], [OHM, 'ohm']] as const) {
+      for (let de = 0; de < f.faixas.length; de++) for (const alvo of escalasDe(p)) {
+        const a = montar(f, de, { primeiroMuda });
+        expect(await irParaEscala(alvo, a)).toBe('chegou');
+        await a.esperar(1000);
+        expect([naEscala(a.ler(), alvo), a.ler().auto]).toEqual([true, false]);
+      }
+    }
+  });
+  it('já travada: não aperta; sem resposta: para no primeiro toque', async () => {
+    const [, , v200] = escalasDe('vac');
+    const a = montar(V, 2, { auto: false });
+    expect([await irParaEscala(v200, a), a.toques()]).toEqual(['chegou', 0]);
+    const b = montar(V, 0, { surdo: true });
+    expect([await irParaEscala(v200, b), b.toques()]).toEqual(['nao-mudou', 1]);
+  });
+  it('escala que não existe: dá uma volta e para', async () => {
+    const a = montar(V, 0);
+    expect(await irParaEscala({ nome: '5 V', fundo: 5 }, a)).toBe('nao-mudou');
+    expect(a.toques()).toBe(6);
+  });
+  it('220 V não cabe em 200 V', () => expect(escalasDe('vac').map((e) => naoCabe(ler(V220), e))).toEqual([true, true, true, false]));
 });
