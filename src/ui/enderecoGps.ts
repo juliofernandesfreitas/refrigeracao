@@ -64,7 +64,8 @@ export function montarEndereco(a: unknown): Endereco | null {
   const bairro = um('suburb', 'neighbourhood', 'quarter', 'city_district', 'hamlet');
   const cidade = um('city', 'town', 'village', 'municipality');
   const uf = um('ISO3166-2-lvl4').replace(/^BR-/, '') || um('state');
-  const cep = um('postcode');
+  // O mapa às vezes traz CEP mal cadastrado (ex.: 9 dígitos): melhor sem CEP do que errado.
+  const cep = /^(\d{5})-?(\d{3})$/.exec(um('postcode'))?.slice(1).join('-') ?? '';
   const inicio = [[rua, numero].filter(Boolean).join(', '), bairro].filter(Boolean).join(' - ');
   const texto = [inicio, [cidade, uf].filter(Boolean).join(' - '), cep].filter(Boolean).join(', ');
   return rua || bairro || cidade ? { texto, temRua: !!rua, temNumero: !!numero } : null;

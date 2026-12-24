@@ -22,6 +22,12 @@ describe('endereço pela localização', () => {
       .toEqual({ texto: 'Rua Principal, Moeda - MG', temRua: true, temNumero: false });
   });
 
+  it('CEP sem traço ganha o traço; CEP mal cadastrado fica de fora (resposta real de Moeda)', () => {
+    expect(montarEndereco({ road: 'Avenida do Comércio', house_number: '81', village: 'Moeda', 'ISO3166-2-lvl4': 'BR-MG', postcode: '354700000' })?.texto)
+      .toBe('Avenida do Comércio, 81, Moeda - MG');
+    expect(montarEndereco({ road: 'Rua A', postcode: '35470000' })?.texto).toBe('Rua A, 35470-000');
+  });
+
   it('número sem rua não entra; nada útil vira null', () => {
     expect(montarEndereco({ house_number: '10', village: 'Vila' })).toEqual({ texto: 'Vila', temRua: false, temNumero: false });
     expect(montarEndereco({ state: 'Minas Gerais', country: 'Brasil' })).toBeNull();
