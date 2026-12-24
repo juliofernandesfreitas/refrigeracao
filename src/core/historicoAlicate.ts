@@ -104,6 +104,44 @@ function reduzir(a: Amostra[], de: number, ate: number, colunas: number): Amostr
   return saida;
 }
 
+const PESOS = [1, 4, 8, 10, 8, 4, 1];
+/**
+ * Tira do desenho o tremor do último dígito, que na tela vira serrilhado. `menor` é o tamanho de ~1 pixel:
+ * só some o que é menor que isso; daí em diante a leitura volta a valer inteira (picos ficam intactos).
+ */
+export function semTremor(a: readonly Amostra[], menor: number): Amostra[] {
+  return a.map((p, i) => {
+    let soma = 0, peso = 0;
+    // Perto das pontas a média encolhe por igual dos dois lados, para a linha não entortar.
+    const lado = Math.min(3, i, a.length - 1 - i);
+    for (let k = -lado; k <= lado; k++) { soma += a[i + k].v * PESOS[k + 3]; peso += PESOS[k + 3]; }
+    const media = soma / peso, k = Math.max(0, Math.min(1, Math.abs(p.v - media) / menor - 1));
+    return { t: p.t, v: media + (p.v - media) * k };
+  });
+}
+
+/**
+ * Curva lisa entre leituras afastadas, só para o desenho: passa exatamente em cada leitura e nunca sai
+ * do valor entre as duas vizinhas (cúbica monótona), então não inventa pico nem vale.
+ */
+export function alisar(a: readonly Amostra[], passo: number): Amostra[] {
+  const n = a.length;
+  if (n < 3 || passo <= 0) return [...a];
+  const d = a.slice(1).map((p, i) => (p.v - a[i].v) / Math.max(1e-9, p.t - a[i].t));
+  const m = a.map((_, i) => (i === 0 ? d[0] : i === n - 1 ? d[n - 2] : d[i - 1] * d[i] <= 0 ? 0 : (2 * d[i - 1] * d[i]) / (d[i - 1] + d[i])));
+  const saida: Amostra[] = [a[0]];
+  for (let i = 1; i < n; i++) {
+    const p = a[i - 1], q = a[i], h = q.t - p.t, partes = Math.min(12, Math.ceil(h / passo));
+    for (let k = 1; k < partes; k++) {
+      const s = k / partes, s2 = s * s, s3 = s2 * s;
+      const v = (2 * s3 - 3 * s2 + 1) * p.v + (s3 - 2 * s2 + s) * h * m[i - 1] + (3 * s2 - 2 * s3) * q.v + (s3 - s2) * h * m[i];
+      saida.push({ t: p.t + h * s, v: Math.max(Math.min(p.v, q.v), Math.min(Math.max(p.v, q.v), v)) });
+    }
+    saida.push(q);
+  }
+  return saida;
+}
+
 /** Passo do eixo: 1, 2, 3 ou 5 × potência de 10. */
 function passoDoEixo(bruto: number): number {
   const p = 10 ** Math.floor(Math.log10(bruto));

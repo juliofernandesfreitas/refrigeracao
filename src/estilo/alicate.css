@@ -92,6 +92,7 @@
 .alg-palco { position: relative; height: clamp(280px, 92vw, 460px); overflow: hidden; user-select: none; -webkit-user-select: none; }
 .alg.cheia .alg-palco { flex: 1; height: auto; min-height: 0; }
 .alg-palco.tres { touch-action: none; }
+.alg-palco.travado { touch-action: pan-y; }
 .alg-palco.linha { touch-action: pan-y; background: #0D131B; margin-top: 10px; }
 .alg-palco canvas { position: absolute; inset: 0; width: 100%; height: 100%; }
 .alg-textos, .alg-balao { pointer-events: none; }

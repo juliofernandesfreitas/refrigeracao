@@ -43,12 +43,13 @@ export function projetar(m: Float32Array, [x, y, z]: V3, W: number, H: number): 
 }
 
 const CORTE = 'if(y<corte.x||y>corte.y) discard;';
+// O degradê da parede é calculado em cada ponto da tela, do topo (c) ao pé (c2): g traz a altura do pé e a do topo.
 const VS_FACE = `#version 300 es
-in vec3 p; in vec4 c; uniform mat4 m; uniform float esp; out vec4 cor; out float y;
-void main(){ gl_Position=m*vec4(p.x,p.y*esp,p.z,1.); cor=c; y=p.y; }`;
+in vec3 p; in vec4 c; in vec4 c2; in vec2 g; uniform mat4 m; uniform float esp; out vec4 cor; out vec4 pe; out vec2 v; out float y;
+void main(){ gl_Position=m*vec4(p.x,p.y*esp,p.z,1.); cor=c; pe=c2; v=g; y=p.y; }`;
 const FS_FACE = `#version 300 es
-precision mediump float; in vec4 cor; in float y; uniform float opac; uniform vec2 corte; out vec4 o;
-void main(){ ${CORTE} o=vec4(cor.rgb,cor.a*opac); }`;
+precision highp float; in vec4 cor; in vec4 pe; in vec2 v; in float y; uniform float opac; uniform vec2 corte; out vec4 o;
+void main(){ ${CORTE} vec4 c=mix(pe,cor,abs(v.x-v.y)<.0001?1.:clamp((y-v.x)/(v.y-v.x),0.,1.)); o=vec4(c.rgb,c.a*opac); }`;
 // Cada pedaço de linha é um retângulo virado para a tela; a distância até o traço dá o miolo e o brilho.
 const VS_LINHA = `#version 300 es
 in vec3 a; in vec3 b; in vec2 l; in vec3 c; uniform mat4 m; uniform vec2 tela; uniform float raio; uniform float nevoa;
@@ -100,10 +101,10 @@ interface FormaRelevo {
   /** A parede fica mais fraca onde o relevo é baixo. */
   desmaia?: boolean;
 }
-/** Pincéis de um relevo: faces, borda do fundo, miolo e brilho da linha da frente. */
-export interface Pincel { face: Dados; borda: Dados; miolo: Dados; halo: Dados }
-export const novoPincel = (): Pincel => ({ face: new Dados(), borda: new Dados(), miolo: new Dados(), halo: new Dados() });
-export const limpar = (p: Pincel) => { p.face.n = p.borda.n = p.miolo.n = p.halo.n = 0; };
+/** Pincéis de um relevo: tampa, parede da frente, borda do fundo, miolo e brilho da linha da frente. */
+export interface Pincel { tampa: Dados; face: Dados; borda: Dados; miolo: Dados; halo: Dados }
+export const novoPincel = (): Pincel => ({ tampa: new Dados(), face: new Dados(), borda: new Dados(), miolo: new Dados(), halo: new Dados() });
+export const limpar = (p: Pincel) => { p.tampa.n = p.face.n = p.borda.n = p.miolo.n = p.halo.n = 0; };
 
 /** Nitidez do desenho: começa na da tela (até 3 pontos por pixel) e cai para 2 se o celular não acompanhar. */
 export interface Ritmo { teto: number; ultimo: number; n: number; lentos: number }
@@ -151,7 +152,7 @@ export function criarMotor(canvas: HTMLCanvasElement) {
     for (const n of ['m', 'esp', 'opac', 'tela', 'raio', 'miolo', 'brilho', 'nevoa', 'corte', 'olho', 'luz', 'figura']) u[n] = gl.getUniformLocation(p, n);
     return { p, u, total, ligar, ...ligar() };
   };
-  const pFace = programa(VS_FACE, FS_FACE, [['p', 3], ['c', 4]]);
+  const pFace = programa(VS_FACE, FS_FACE, [['p', 3], ['c', 4], ['c2', 4], ['g', 2]]);
   const pLinha = programa(VS_LINHA, FS_LINHA, [['a', 3], ['b', 3], ['l', 2], ['c', 3]]);
   const pMalha = programa(VS_MALHA, FS_MALHA, [['p', 3], ['n', 3], ['c', 3], ['uv', 2]]);
   if (!pFace || !pLinha || !pMalha) return null;
@@ -226,18 +227,21 @@ export function criarMotor(canvas: HTMLCanvasElement) {
     relevo(k: Pincel, pts: PontoRelevo[], f: FormaRelevo) {
       // Câmera à esquerda: o lado direito é o mais longe e vai primeiro.
       const inverte = e.camera.az >= 0, n = pts.length;
-      const v = (p: PontoRelevo, z: number, o: number, luz: number) => k.face.por(p.x, p.y, z, p.c[0] * luz, p.c[1] * luz, p.c[2] * luz, o);
+      const v = (p: PontoRelevo, z: number, o: number, luz: number) => k.tampa.por(p.x, p.y, z, p.c[0] * luz, p.c[1] * luz, p.c[2] * luz, o, 0, 0, 0, 0, 0, 0);
+      // Luz pela inclinação em cada leitura, e não em cada pedaço: a tampa sai lisa, sem listras.
+      const luzes = pts.map((_, i) => { const a = pts[Math.max(0, i - 2)], b = pts[Math.min(n - 1, i + 2)]; return 0.82 + 0.18 * Math.min(1, Math.abs(b.x - a.x) / (Math.abs(b.y - a.y) + 1e-6)); });
       for (let j = 1; j < n; j++) {
         const i = inverte ? n - j : j, p = pts[i - 1], r = pts[i], [oa, ob] = f.tampa;
-        const luz = 0.82 + 0.18 * Math.min(1, Math.abs(r.x - p.x) / (Math.abs(r.y - p.y) + 1e-6)), lf = luz * f.luzFundo;
-        if (oa > 0) { v(p, f.frente, oa, luz); v(p, f.fundo, ob, lf); v(r, f.frente, oa, luz); v(r, f.frente, oa, luz); v(p, f.fundo, ob, lf); v(r, f.fundo, ob, lf); }
+        const lp = luzes[i - 1], lr = luzes[i], q = f.luzFundo;
+        if (oa > 0) { v(p, f.frente, oa, lp); v(p, f.fundo, ob, lp * q); v(r, f.frente, oa, lr); v(r, f.frente, oa, lr); v(p, f.fundo, ob, lp * q); v(r, f.fundo, ob, lr * q); }
         seg(k.borda, [p.x, p.y, f.fundo], [r.x, r.y, f.fundo], vezes(p.c, 0.8));
         seg(k.miolo, [p.x, p.y, f.frente], [r.x, r.y, f.frente], branco(p.c, 0.5), branco(r.c, 0.5));
       }
       const topo = (p: PontoRelevo) => (f.desmaia ? f.parede[0] * (0.25 + 0.75 * Math.min(1, Math.abs(p.y - f.base) / 1.1)) : f.parede[0]);
       for (let i = 1; i < n; i++) {
         const p = pts[i - 1], r = pts[i], z = f.frente;
-        const A = [p.x, p.y, z, ...p.c, topo(p)], B = [p.x, f.base, z, ...f.corBase, f.parede[1]], C = [r.x, r.y, z, ...r.c, topo(r)], D = [r.x, f.base, z, ...f.corBase, f.parede[1]];
+        const pe = [...f.corBase, f.parede[1], f.base], cp = [...p.c, topo(p), ...pe, p.y], cr = [...r.c, topo(r), ...pe, r.y];
+        const A = [p.x, p.y, z, ...cp], B = [p.x, f.base, z, ...cp], C = [r.x, r.y, z, ...cr], D = [r.x, f.base, z, ...cr];
         k.face.por(...A, ...B, ...C, ...C, ...B, ...D);
       }
       if (!n) return;
