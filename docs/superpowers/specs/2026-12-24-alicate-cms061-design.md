@@ -55,7 +55,8 @@ fatos do protocolo e escrever código próprio.
   técnico toca. Mostra a função antes e depois, aceita anotação e gera um texto para copiar. Avisa antes: alicate sem
   pontas e sem condutor, comandos não documentados podem mudar alguma configuração.
   **Resultado no aparelho:** de 07 a 14, só o 09 respondeu (brilho); toque demorado das teclas conhecidas não faz nada.
-  A tela virou "Procurar troca de função": busca automática de 15 a FF, em quatro partes, que para na primeira mudança.
+  A tela virou "Registro do Bluetooth": só escuta, e mostra o quadro que chega a cada tecla apertada no alicate. A busca
+  por outros códigos foi descartada: poderia mexer na calibração, sem volta conhecida.
 - **Modo de teste:** alicate de mentira, para ver as telas sem o aparelho.
 - **Histórico de versões:** nota em `src/ui/novidades.ts`.
 
