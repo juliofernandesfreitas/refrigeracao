@@ -193,6 +193,10 @@ class PlantaActivity : BaseActivity(), PlantaView.Ouvinte {
 
     private fun rotuloDedo() = if (planta.dedoUsaFerramenta) "Dedo: ferramenta" else "Dedo: navegar"
 
+    override fun aoBotaoCaneta() {
+        if (::planta.isInitialized) planta.desfazerPeloBotao()
+    }
+
     /** Voltar desfaz o que está aberto antes de sair da folha. */
     override fun fecharAlgo(): Boolean {
         when {
@@ -229,7 +233,7 @@ class PlantaActivity : BaseActivity(), PlantaView.Ouvinte {
         val cal = anot.paginas[planta.pagina]?.calibracao
         val texto = when (planta.ferramenta) {
             PlantaView.Ferramenta.NAVEGAR -> null
-            PlantaView.Ferramenta.MEDIR -> "Medir com $quem. " + (cal?.let { "Aproximado: ${it.descricao}." }
+            PlantaView.Ferramenta.MEDIR -> "Medir com $quem; o botão da S Pen desfaz a última. " + (cal?.let { "Aproximado: ${it.descricao}." }
                 ?: if (planta.unidade == "pt") "Sem calibração: mostra mm no papel. Use Calibrar para medidas reais." else "Calibre antes de medir.")
             PlantaView.Ferramenta.CALIBRAR -> "Trace com $quem sobre uma cota conhecida."
             PlantaView.Ferramenta.MARCAR -> "Marque com $quem. A pressão define a espessura."

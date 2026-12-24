@@ -3,6 +3,7 @@ package br.app.visualizador.ui
 import android.app.Activity
 import android.os.Build
 import android.os.Bundle
+import android.view.MotionEvent
 import android.view.View
 import android.view.WindowInsets
 import android.view.WindowInsetsController
@@ -10,6 +11,7 @@ import android.view.WindowManager
 import android.window.OnBackInvokedCallback
 import android.window.OnBackInvokedDispatcher
 import br.app.visualizador.App
+import br.app.visualizador.core.BotaoCaneta
 import br.app.visualizador.dados.Repositorio
 import br.app.visualizador.desempenho.TaxaDeQuadros
 import kotlinx.coroutines.CoroutineScope
@@ -41,6 +43,30 @@ abstract class BaseActivity : Activity() {
 
     /** A tela fecha o que estiver aberto (painel, ferramenta) e devolve true. */
     protected open fun fecharAlgo(): Boolean = false
+
+    private val botaoCaneta = BotaoCaneta()
+
+    /** Aperto do botão da S Pen, com a ponta encostada ou pairando perto da tela. */
+    protected open fun aoBotaoCaneta() {}
+
+    private fun observarCaneta(e: MotionEvent) {
+        if (e.getToolType(0) != MotionEvent.TOOL_TYPE_STYLUS) return
+        if (botaoCaneta.ler(botaoApertado(e), e.eventTime)) aoBotaoCaneta()
+    }
+
+    protected fun botaoApertado(e: MotionEvent): Boolean =
+        e.buttonState and (MotionEvent.BUTTON_STYLUS_PRIMARY or MotionEvent.BUTTON_SECONDARY) != 0
+
+    override fun dispatchTouchEvent(e: MotionEvent): Boolean {
+        observarCaneta(e)
+        return super.dispatchTouchEvent(e)
+    }
+
+    /** Com a caneta pairando, o botão chega por aqui. */
+    override fun dispatchGenericMotionEvent(e: MotionEvent): Boolean {
+        observarCaneta(e)
+        return super.dispatchGenericMotionEvent(e)
+    }
 
     private var retorno: Any? = null
 

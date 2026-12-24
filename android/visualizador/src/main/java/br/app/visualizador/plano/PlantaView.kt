@@ -32,7 +32,7 @@ import kotlin.math.roundToInt
  * mantendo textos e cotas nítidos em qualquer zoom.
  *
  * Dedos navegam. A S Pen usa a ferramenta ativa (medir, calibrar, marcar, foto).
- * Com o botão da S Pen pressionado, a caneta também navega.
+ * Ao medir ou calibrar, o botão da S Pen desfaz; nas outras ferramentas, segurando o botão a caneta navega.
  */
 class PlantaView(ctx: Context) : View(ctx) {
 
@@ -109,6 +109,9 @@ class PlantaView(ctx: Context) : View(ctx) {
     private var cursor: FloatArray? = null
     private var rotaFerramenta = false
     private var rotaNavegar = false
+    /** O botão foi apertado neste toque: ele não cria ponto nenhum. */
+    private var toqueAnulado = false
+    private val medindoComFerramenta get() = ferramenta == Ferramenta.MEDIR || ferramenta == Ferramenta.CALIBRAR
     private val lupa: Magnifier? = if (Build.VERSION.SDK_INT >= 29)
         runCatching { Magnifier.Builder(this).setInitialZoom(2.5f).setSize(dp(150f).toInt(), dp(110f).toInt()).setCornerRadius(dp(16f)).build() }.getOrNull()
     else null
@@ -448,7 +451,9 @@ class PlantaView(ctx: Context) : View(ctx) {
         if (e.actionMasked == MotionEvent.ACTION_DOWN) {
             val tipo = e.getToolType(0)
             val caneta = tipo == MotionEvent.TOOL_TYPE_STYLUS
-            val botaoCaneta = caneta && (e.buttonState and MotionEvent.BUTTON_STYLUS_PRIMARY) != 0
+            val apertado = caneta && e.buttonState and (MotionEvent.BUTTON_STYLUS_PRIMARY or MotionEvent.BUTTON_SECONDARY) != 0
+            toqueAnulado = apertado && medindoComFerramenta
+            val botaoCaneta = apertado && !medindoComFerramenta
             rotaFerramenta = ferramenta != Ferramenta.NAVEGAR && !botaoCaneta && (caneta || dedoUsaFerramenta)
             rotaNavegar = !rotaFerramenta
         }
@@ -457,12 +462,23 @@ class PlantaView(ctx: Context) : View(ctx) {
             cancelarFerramenta(); rotaFerramenta = false; rotaNavegar = true; houveDois = true
             pinca.reiniciar()
         }
-        if (rotaFerramenta) return toqueFerramenta(e)
+        if (rotaFerramenta) return toqueAnulado || toqueFerramenta(e)
         if (e.actionMasked == MotionEvent.ACTION_DOWN) houveDois = false
         if (e.pointerCount > 1) houveDois = true
         doisDedos(e)
         gestos.onTouchEvent(e)
         return true
+    }
+
+    /** Botão da S Pen: descarta a linha que está sendo traçada ou, sem traço em andamento, a última medida. */
+    fun desfazerPeloBotao() {
+        if (!medindoComFerramenta) return
+        if (pontoA != null) {
+            toqueAnulado = true
+            cancelarFerramenta()
+        } else if (ferramenta == Ferramenta.MEDIR && anotacoes?.paginas?.get(pagina)?.desfazerMedida() == true) {
+            ouvinte?.aoMudarAnotacoes()
+        }
     }
 
     private fun cancelarFerramenta() {

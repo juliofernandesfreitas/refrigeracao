@@ -128,6 +128,8 @@ class ModeloActivity : BaseActivity(), Choreographer.FrameCallback {
     private var toqueT = 0L
     private var moveu = false
     private var rotaFerramenta = false
+    /** O botão da S Pen foi apertado neste toque: ele não marca ponto. */
+    private var toqueAnulado = false
     private val camera = CameraOrbital(2 * atan(12.0 / 28.0)) // lente de 28 mm do ModelViewer
     private val pinca = Pinca()
     /** Houve dois dedos neste toque: ao soltar um deles, o outro não gira o modelo. */
@@ -306,6 +308,7 @@ class ModeloActivity : BaseActivity(), Choreographer.FrameCallback {
         if (e.actionMasked == MotionEvent.ACTION_DOWN) {
             val caneta = e.getToolType(0) == MotionEvent.TOOL_TYPE_STYLUS
             rotaFerramenta = ferramenta != Ferramenta.NAVEGAR && (caneta || dedoUsaFerramenta)
+            toqueAnulado = caneta && ferramenta == Ferramenta.MEDIR && botaoApertado(e)
             toqueX = e.x; toqueY = e.y; toqueT = e.eventTime; moveu = false; girouComDois = false
         }
         if (e.pointerCount > 1) { moveu = true; girouComDois = true }
@@ -318,7 +321,7 @@ class ModeloActivity : BaseActivity(), Choreographer.FrameCallback {
         if (e.actionMasked == MotionEvent.ACTION_UP || e.actionMasked == MotionEvent.ACTION_CANCEL) principal.postDelayed(fimInteracao, 400)
 
         navegar(e)
-        val toqueCurto = e.actionMasked == MotionEvent.ACTION_UP && !moveu && e.eventTime - toqueT < 350
+        val toqueCurto = e.actionMasked == MotionEvent.ACTION_UP && !moveu && !toqueAnulado && e.eventTime - toqueT < 350
         if (!toqueCurto) return
         val duplo = !rotaFerramenta && e.eventTime - toqueAnteriorT < ViewConfiguration.getDoubleTapTimeout() + 100 &&
             abs(e.x - toqueAnteriorX) < dp(40) && abs(e.y - toqueAnteriorY) < dp(40)
@@ -418,6 +421,22 @@ class ModeloActivity : BaseActivity(), Choreographer.FrameCallback {
 
     private fun paraModelo(mundo: DoubleArray): DoubleArray = Matriz4.transformar(raizInversa, mundo[0], mundo[1], mundo[2]).copyOf(3)
     private fun paraMundo(modelo: DoubleArray): DoubleArray = Matriz4.transformar(raizModelo, modelo[0], modelo[1], modelo[2]).copyOf(3)
+
+    /** Um aperto tira um ponto: primeiro o que está solto, depois o fim da última medida. */
+    override fun aoBotaoCaneta() {
+        if (ferramenta != Ferramenta.MEDIR) return
+        toqueAnulado = true
+        when {
+            pontoPendente != null -> { pontoPendente = null; dica("Ponto desfeito") }
+            medidas.isNotEmpty() -> {
+                pontoPendente = medidas.removeAt(medidas.lastIndex).first
+                salvarAnotacoes()
+                dica("Ponto desfeito. Toque no segundo ponto ou aperte de novo.")
+            }
+            else -> return
+        }
+        sobreposicao.invalidate()
+    }
 
     private fun pontoMedida(mundo: DoubleArray) {
         val m = paraModelo(mundo)
@@ -709,7 +728,7 @@ class ModeloActivity : BaseActivity(), Choreographer.FrameCallback {
         atualizarVoltar()
         val quem = if (dedoUsaFerramenta) "a S Pen ou o dedo" else "a S Pen"
         when (ferramenta) {
-            Ferramenta.MEDIR -> dica("Medir: toque com $quem em dois pontos do modelo. Resultado aproximado (profundidade da tela).", 5000)
+            Ferramenta.MEDIR -> dica("Medir: toque com $quem em dois pontos; o botão da S Pen desfaz. Resultado aproximado (profundidade da tela).", 5000)
             Ferramenta.FOTO -> dica("Foto: toque com $quem no ponto da instalação.", 4000)
             Ferramenta.NAVEGAR -> dica("Toque em um elemento para identificá-lo.", 2500)
         }

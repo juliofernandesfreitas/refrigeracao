@@ -34,6 +34,13 @@ class PaginaAnotada {
         return ultimo
     }
 
+    /** Tira a última linha de medida, sem mexer em marcações e fotos. */
+    fun desfazerMedida(): Boolean {
+        val ultima = medidas.removeLastOrNull() ?: return false
+        historico.remove(ultima)
+        return true
+    }
+
     val vazia get() = tracos.isEmpty() && medidas.isEmpty() && fotos.isEmpty() && calibracao == null
 }
 
