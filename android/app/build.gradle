@@ -1,14 +1,8 @@
 apply plugin: 'com.android.application'
 
-// APK montado no GitHub a partir de um ramo que não é a main: instala ao lado do Refrigeração, como
-// "Refri Teste", com dados próprios. Mesma regra do APK_DE_TESTE em vite.config.ts.
-def apkDeTeste = System.getenv("GITHUB_ACTIONS") == "true" && System.getenv("GITHUB_REF_NAME") != "main"
-
 android {
     namespace = "app.refrigeracao.campo"
-    // 37 (e não o 36 do resto do projeto) porque o Filament do visualizador exige compilar contra o Android 17.
-    // Só muda a compilação: targetSdk continua 36 e o comportamento do app não muda.
-    compileSdk = 37
+    compileSdk = rootProject.ext.compileSdkVersion
     defaultConfig {
         applicationId "app.refrigeracao.campo"
         minSdkVersion rootProject.ext.minSdkVersion
@@ -35,11 +29,8 @@ android {
             }
         }
     }
-    // Os textos do APK de teste (nome do app) ficam por cima dos de src/main.
-    if (apkDeTeste) sourceSets.release.res.srcDirs += 'src/teste/res'
     buildTypes {
         release {
-            if (apkDeTeste) applicationIdSuffix = ".teste"
             signingConfig = System.getenv("ANDROID_CHAVE_ARQUIVO") ? signingConfigs.release : signingConfigs.debug
             minifyEnabled false
             proguardFiles getDefaultProguardFile('proguard-android.txt'), 'proguard-rules.pro'
@@ -59,8 +50,6 @@ dependencies {
     implementation "androidx.coordinatorlayout:coordinatorlayout:$androidxCoordinatorLayoutVersion"
     implementation "androidx.core:core-splashscreen:$coreSplashScreenVersion"
     implementation project(':capacitor-android')
-    // Visualizador de projetos 2D e 3D: telas nativas abertas pelo botão Projetos e pelo "Abrir com".
-    implementation project(':visualizador')
     // Ponte com o app do relógio (Wear OS): leituras ao vivo e atualização pelo Bluetooth.
     implementation 'com.google.android.gms:play-services-wearable:19.0.0'
     // Depuração sem fio: instalar e atualizar o app do relógio pelo Wi-Fi (ADB), com pareamento por código.

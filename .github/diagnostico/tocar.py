@@ -66,18 +66,25 @@ def limpar_avisos():
         else:
             return
 
+def fechar_chrome_inicial():
+    for _ in range(5):
+        for r in ('Use without an account', 'Accept & continue', 'No thanks', 'No, thanks', 'Got it', 'Continue', 'Allow', 'Download anyway', 'Download'):
+            if any(t.lower() == r.lower() for t, _, _ in nos()):
+                tocar(r, rolar=False); break
+        else:
+            return
+
 diz(adb('install', '-r', APK))
 adb('logcat', '-c')
-abrir_app(); foto('abertura'); limpar_avisos(); foto('depois-dos-avisos')
-tocar('Consulta'); limpar_avisos(); foto('consulta')
-tocar('Projetos'); limpar_avisos(); foto('projetos')
-tocar('Abrir projetos'); foto('tocou-abrir-projetos')
-tocar('Abrir arquivo'); foto('tocou-abrir-arquivo')
-adb('shell', 'input', 'keyevent', 'BACK'); time.sleep(4); foto('voltar-1')
-adb('shell', 'input', 'keyevent', 'BACK'); time.sleep(4); foto('voltar-2')
-tocar('Abrir projetos'); foto('segunda-vez')
-adb('shell', 'input', 'keyevent', 'HOME'); time.sleep(3)
-abrir_app(); foto('voltou-ao-app'); tocar('Abrir projetos'); foto('terceira-vez')
+abrir_app(); limpar_avisos()
+tocar('Consulta'); limpar_avisos(); tocar('Projetos'); limpar_avisos(); foto('projetos-apk-antigo')
+tocar('Baixar o APK'); time.sleep(8); foto('tocou-baixar'); fechar_chrome_inicial(); time.sleep(20); foto('depois-do-chrome')
+diz('Download:', adb('shell', 'ls', '-l', '/sdcard/Download'))
+adb('shell', 'am', 'force-stop', 'com.android.chrome'); abrir_app(); limpar_avisos()
+tocar('Mais'); limpar_avisos()
+if not tocar('Atualizações e versões'):
+    tocar('Ajustes'); limpar_avisos(); tocar('Atualizações')
+limpar_avisos(); foto('atualizacoes-apk-antigo')
 
 log = adb('logcat', '-d', '-v', 'time')
 interesse = re.compile(r'AndroidRuntime|FATAL|Capacitor|refrigeracao|visualizador|ActivityTaskManager: START|Background activity|Abort|SIGSEGV', re.I)

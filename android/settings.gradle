@@ -1,6 +1,4 @@
 include ':app'
-// Visualizador de projetos 2D e 3D (telas nativas, Kotlin)
-include ':visualizador'
 include ':capacitor-cordova-android-plugins'
 project(':capacitor-cordova-android-plugins').projectDir = new File('./capacitor-cordova-android-plugins/')
 

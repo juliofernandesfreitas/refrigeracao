@@ -1,8 +1,0 @@
-<?xml version='1.0' encoding='utf-8'?>
-<!-- Só no APK montado de um ramo de teste (ver apkDeTeste em android/app/build.gradle). -->
-<resources>
-    <string name="app_name">Refri Teste</string>
-    <string name="title_activity_main">Refri Teste</string>
-    <string name="package_name">app.refrigeracao.campo.teste</string>
-    <string name="custom_url_scheme">app.refrigeracao.campo.teste</string>
-</resources>

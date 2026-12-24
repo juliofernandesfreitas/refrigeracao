@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { dataDaVersao, decidir, escolherMaisNova, lerInfoVersao, numeroApk, podeProcurar, type InfoVersao } from '../src/atualizacao/regras';
+import { apkQueFalta, linkDoApk, dataDaVersao, decidir, escolherMaisNova, lerInfoVersao, numeroApk, podeProcurar, type InfoVersao } from '../src/atualizacao/regras';
 
 const remoto = (versao: number, apkMinimo = 0): InfoVersao => ({ versao, data: '', pacote: `atualizacao/app-${versao}.zip`, checksum: 'a'.repeat(64), apkMinimo });
 
@@ -68,5 +68,19 @@ describe('atualização automática', () => {
     expect(podeProcurar(1000, null, 500)).toBe(true);
     expect(podeProcurar(1000, 600, 500)).toBe(false);
     expect(podeProcurar(1100, 600, 500)).toBe(true);
+  });
+});
+
+describe('APK antigo', () => {
+  it('pede o APK do visualizador a quem tem um mais velho, e o mínimo quando for maior', () => {
+    expect(apkQueFalta(133)).toBe(139);
+    expect(apkQueFalta(139)).toBe(0);
+    expect(apkQueFalta(140)).toBe(0);
+    expect(apkQueFalta(140, 150)).toBe(150);
+    expect(apkQueFalta(0, 150)).toBe(0); // navegador
+  });
+
+  it('o link é o arquivo publicado em Releases', () => {
+    expect(linkDoApk(139)).toBe('https://github.com/juliofernandesfreitas/refrigeracao/releases/download/apk-139/Refrigeracao-0.1.139.apk');
   });
 });

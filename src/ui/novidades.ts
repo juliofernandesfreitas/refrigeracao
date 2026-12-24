@@ -15,6 +15,14 @@ export interface Novidade {
 
 export const NOVIDADES: readonly Novidade[] = [
   {
+    id: '2026-12-24 00:40',
+    versao: '0.1.140',
+    titulo: 'Aviso e botão para baixar o APK novo',
+    itens: [
+      'Com um APK antigo, Consulta › Projetos e Atualizações e versões agora dizem que falta instalar o APK e trazem o botão "Baixar o APK". Antes o botão "Abrir projetos" só ficava apagado.',
+    ],
+  },
+  {
     id: '2026-12-24 00:05',
     versao: '0.1.139',
     titulo: 'Visualizador de projetos da obra',

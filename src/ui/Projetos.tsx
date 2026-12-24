@@ -1,4 +1,7 @@
 import { useEffect, useState } from 'preact/hooks';
+import { useAtualizacao } from '../atualizacao/atualizador';
+import { APK_COM_VISUALIZADOR } from '../atualizacao/regras';
+import { BaixarApk } from './BaixarApk';
 import { Cartao } from './campos';
 import { AVISO_SITUACAO, ponteVisualizador, situacaoVisualizador, type SituacaoVisualizador } from './visualizador';
 
@@ -24,21 +27,24 @@ export function Projetos() {
     return () => { vivo = false; };
   }, []);
 
+  const { apk } = useAtualizacao();
   const pronto = situacao === 'pronto' && abrir !== null;
 
   return (
     <>
       <Cartao titulo="Visualizador de projetos">
         <p>Plantas e pranchas em PDF ou imagem e modelos 3D em GLB ou glTF, com medição, marcações com a S Pen e uso offline na obra.</p>
-        {situacao && situacao !== 'pronto' && <p class="nota">{AVISO_SITUACAO[situacao]}</p>}
-        <button
-          type="button"
-          class="botao botao-principal"
-          disabled={!pronto}
-          onClick={() => { setErro(''); abrir?.().catch((e: unknown) => setErro(e instanceof Error ? e.message : String(e))); }}
-        >
-          Abrir projetos
-        </button>
+        {situacao && situacao !== 'pronto' && situacao !== 'apk-antigo' && <p class="nota">{AVISO_SITUACAO[situacao]}</p>}
+        {situacao === 'apk-antigo'
+          ? <BaixarApk instalado={apk} preciso={APK_COM_VISUALIZADOR} />
+          : <button
+              type="button"
+              class="botao botao-principal"
+              disabled={!pronto}
+              onClick={() => { setErro(''); abrir?.().catch((e: unknown) => setErro(e instanceof Error ? e.message : String(e))); }}
+            >
+              Abrir projetos
+            </button>}
         {erro && <p class="nota">{erro}</p>}
       </Cartao>
       <Cartao titulo="Como receber um projeto">
