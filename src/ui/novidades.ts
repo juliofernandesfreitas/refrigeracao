@@ -15,6 +15,18 @@ export interface Novidade {
 
 export const NOVIDADES: readonly Novidade[] = [
   {
+    id: '2026-12-24 05:40',
+    versao: '0.1.154',
+    titulo: 'Fluido escolhido à mão com o manifold conectado',
+    itens: [
+      'O sistema tem um gás que o manifold não tem na lista, como o R-402B? Toque no fluido do painel ao vivo e escolha o certo. Ele passa a valer no painel, no gráfico, no Diagnóstico, na gravação, nos avisos e no relógio.',
+      'A escolha à mão fica valendo mesmo se o manifold cair e reconectar, até você voltar para "Do manifold".',
+      'Se o manifold estiver em outro gás, um aviso amarelo mostra os dois e deixa trocar com um toque.',
+      'Do manifold o app usa só as pressões e as pinças: saturação, SA e SR são sempre calculados aqui.',
+      'A gravação guarda o gás usado nas contas e o resumo mostra quando ele foi escolhido à mão.',
+    ],
+  },
+  {
     id: '2026-12-24 05:30',
     versao: '0.1.153',
     titulo: 'Alicate: mais três gráficos 3D e a engrenagem',

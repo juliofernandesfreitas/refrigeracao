@@ -12,6 +12,8 @@ export const DUVIDAS: readonly Duvida[] = [
     resposta: 'O resultado só aparece com as quatro leituras do manifold preenchidas: baixa, alta e as duas pinças (sucção e líquido). Confira também se o fluido e o tipo de sistema estão certos em Equipamento e local.' },
   { id: 'trocar-fluido', pergunta: 'Como troco o fluido, o tipo de sistema ou a unidade de pressão?',
     resposta: 'Toque na linha de contexto no topo do Diagnóstico, ou abra Ajustes › Equipamento e local. A mudança vale para todas as telas.' },
+  { id: 'fluido-manifold', pergunta: 'E se o manifold não tiver o gás do sistema?',
+    resposta: 'Com o manifold conectado, toque no fluido do painel ao vivo e escolha o gás certo na lista. Ele fica como escolhido à mão e o app calcula a saturação, o SA e o SR com ele. Para voltar a seguir o aparelho, toque no fluido de novo e marque Do manifold.' },
   { id: 'altitude', pergunta: 'Como funciona a altitude?',
     resposta: 'O app pode buscar a altitude pelo GPS ao abrir, ou você digita em Equipamento e local. Ela corrige a pressão atmosférica nas contas, principalmente nas leituras em manômetro.' },
   { id: 'misturas', pergunta: 'O que uso em fluido misto: bolha ou orvalho?',

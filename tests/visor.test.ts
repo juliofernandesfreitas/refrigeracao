@@ -1,5 +1,6 @@
 import { describe, expect, it } from 'vitest';
-import { camposDaLeitura, conferir, idDoFluido, lerResposta, type LeituraVisor } from '../src/foto/visor';
+import { camposDaLeitura, conferir, lerResposta, type LeituraVisor } from '../src/foto/visor';
+import { idDoFluido } from '../src/core/fluidoManifold';
 
 // Leituras das fotos do HULTER enviadas pelo Júlio (lidas à mão).
 const foto = (p: Partial<LeituraVisor>): LeituraVisor => ({
