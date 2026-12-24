@@ -1,7 +1,7 @@
 import { describe, expect, it, vi } from 'vitest';
 import type { Ble } from '../src/bluetooth/captura';
 import { AlicateAoVivo } from '../src/bluetooth/alicateAoVivo';
-import { CARAC_APARELHO_ALICATE, CARAC_DADOS_ALICATE, CARAC_TECLAS_ALICATE, montarQuadro } from '../src/bluetooth/cms061';
+import { CARAC_APARELHO_ALICATE, CARAC_DADOS_ALICATE, CARAC_TECLAS_ALICATE, enderecoBluetooth, montarQuadro } from '../src/bluetooth/cms061';
 import { bleFalso } from '../src/bluetooth/falso';
 
 /** Anúncio cru do Bluetooth: marcas (tipo 1) e nome completo (tipo 9). */
@@ -111,6 +111,28 @@ describe('conexão ao vivo com o alicate', () => {
     await a.conectar();
     expect(a.situacao()).toMatchObject({ estado: 'erro', falta: 'permissao' });
     expect(a.situacao().erro).toMatch(/Dispositivos por perto/);
+  });
+  it('pelo endereço, conecta direto, sem procurar, e guarda', async () => {
+    const { f, novo } = alicateFalso();
+    f.ble.requestLEScan = async () => { throw new Error('não era para procurar'); };
+    const a = novo();
+    await a.escolher(enderecoBluetooth('02 00 00 aa bb cc')!);
+    expect(f.conectados).toEqual(['02:00:00:AA:BB:CC']);
+    expect(a.situacao().estado).toBe('lendo');
+    expect(f.memoria).toBe('02:00:00:AA:BB:CC');
+  });
+  it('endereço que não responde: explica e não guarda', async () => {
+    const { f, novo } = alicateFalso();
+    f.ble.connect = async () => { throw new Error('Connection timeout.'); };
+    const a = novo();
+    await a.escolher('02:00:00:AA:BB:CC');
+    expect(a.situacao().estado).toBe('erro');
+    expect(a.situacao().erro).toMatch(/não respondeu/);
+    expect(f.memoria).toBeNull();
+  });
+  it('endereço digitado: aceita com ou sem dois-pontos e recusa incompleto', () => {
+    expect(['020000aabbcc', '02-00-00-AA-BB-CC', ' 02:00:00:aa:bb:cc '].map(enderecoBluetooth)).toEqual(Array(3).fill('02:00:00:AA:BB:CC'));
+    expect(['', '02:00:00', '02:00:00:AA:BB:CG', '02:00:00:AA:BB:CC:DD'].map(enderecoBluetooth)).toEqual([null, null, null, null]);
   });
   it('nome trocado: mostra os aparelhos por perto e conecta no escolhido', async () => {
     const { f, novo } = alicateFalso({ nome: 'Meu alicate' });

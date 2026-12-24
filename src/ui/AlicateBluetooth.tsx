@@ -5,7 +5,7 @@
 import { useEffect, useRef, useState } from 'preact/hooks';
 import { AlicateAoVivo, type SituacaoAlicate } from '../bluetooth/alicateAoVivo';
 import {
-  SEM_ESTATISTICA, TECLAS, correnteParaDiagnostico, escalaDe, somarEstatistica, type Estatistica, type LeituraAlicate, type TeclaAlicate,
+  SEM_ESTATISTICA, TECLAS, correnteParaDiagnostico, enderecoBluetooth, escalaDe, somarEstatistica, type Estatistica, type LeituraAlicate, type TeclaAlicate,
 } from '../bluetooth/cms061';
 import { abrirLocalizacao, abrirPermissoes, ble, temBluetooth } from '../bluetooth/plugin';
 import { fmt } from './campos';
@@ -117,6 +117,7 @@ export function AlicateBluetooth() {
   const ligada = useCorrenteNoDiagnostico();
   const [falhou, setFalhou] = useState(false);
   const [descobrir, setDescobrir] = useState(false);
+  const [endereco, setEndereco] = useState('');
   useEffect(() => { if (temBluetooth()) void conectarAlicateAoAbrir(); }, []);
   const relogioFalha = useRef<ReturnType<typeof setTimeout>>();
   useEffect(() => () => clearTimeout(relogioFalha.current), []);
@@ -133,6 +134,7 @@ export function AlicateBluetooth() {
   const l = s.leitura;
   if (s.estado !== 'lendo' || !l) {
     const ocupado = s.reconectando || s.estado === 'procurando' || s.estado === 'conectando' || s.estado === 'iniciando';
+    const mac = enderecoBluetooth(endereco);
     const mostrarLista = !s.reconectando && (s.estado === 'procurando' || s.estado === 'erro') && s.aparelhos.length > 0;
     return (
       <>
@@ -166,6 +168,16 @@ export function AlicateBluetooth() {
             ))}
           </div>
         </section>
+      )}
+      {!ocupado && (
+        <form class="cartao ali-endereco" onSubmit={(e) => { e.preventDefault(); if (mac) void escolherAlicate(mac); }}>
+          <h2 class="cartao-titulo">Conectar pelo endereço (MAC)</h2>
+          <p class="nota">Se a procura não achar, digite o endereço que aparece no iMeter embaixo do nome do alicate. O app conecta direto e guarda para as próximas vezes.</p>
+          <input type="text" value={endereco} placeholder="00:00:00:00:00:00" aria-label="Endereço (MAC) do alicate" autocomplete="off" autocapitalize="characters" spellcheck={false}
+            onInput={(e) => setEndereco(e.currentTarget.value)} />
+          {endereco.trim() && !mac && <p class="nota">O endereço tem 12 letras e números, de 0 a 9 e de A a F.</p>}
+          <button type="submit" class="botao botao-secundario" disabled={!mac}>Conectar neste endereço</button>
+        </form>
       )}
       </>
     );

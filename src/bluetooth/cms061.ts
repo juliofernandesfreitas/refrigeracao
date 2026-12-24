@@ -35,6 +35,12 @@ export function nomeDoAnuncio(v: DataView | undefined): string {
   return '';
 }
 
+/** Endereço (MAC) digitado pelo técnico, no formato que o Android pede; null se estiver incompleto. */
+export function enderecoBluetooth(texto: string): string | null {
+  const so = texto.replace(/[\s:.-]/g, '').toUpperCase();
+  return /^[0-9A-F]{12}$/.test(so) ? so.match(/../g)!.join(':') : null;
+}
+
 const TAMANHO = 15;
 
 export type FuncaoAlicate =

@@ -54,3 +54,8 @@
   background: var(--cor-superficie-2); border: 1px solid var(--cor-borda-campo); color: var(--cor-tinta); font: inherit; cursor: pointer; }
 .ali-aparelho b, .ali-aparelho small { display: block; overflow-wrap: anywhere; }
 .ali-aparelho small { margin-top: 2px; color: var(--cor-tinta-suave); font-size: 13px; font-variant-numeric: tabular-nums; }
+.ali-endereco { display: flex; flex-direction: column; gap: var(--e3); }
+.ali-endereco .cartao-titulo, .ali-endereco .nota { margin: 0; }
+.ali-endereco input { min-height: 52px; padding: 0 14px; border-radius: 12px; border: 1px solid var(--cor-borda-campo); background: var(--cor-campo); color: var(--cor-tinta);
+  font: inherit; font-size: 20px; font-variant-numeric: tabular-nums; letter-spacing: 0.03em; text-transform: uppercase; }
+.ali-endereco input::placeholder { color: var(--cor-tinta-suave); opacity: 0.6; }

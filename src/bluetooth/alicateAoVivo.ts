@@ -120,7 +120,7 @@ export class AlicateAoVivo {
     this.mudar({ aparelhos });
   }
 
-  /** Conecta no aparelho que o técnico escolheu na lista, durante a procura ou depois dela. */
+  /** Conecta direto no endereço escolhido na lista ou digitado, sem depender da procura (que pode estar no meio). */
   async escolher(id: string): Promise<void> {
     if (this.s.estado === 'procurando') {
       this.vez++;
@@ -148,7 +148,12 @@ export class AlicateAoVivo {
       if (!(await this.ble.isEnabled())) await this.ble.requestEnable();
       let id: string | null = escolhido ?? (this.op.memoria?.ler() || null);
       if (escolhido) {
-        await this.ble.connect(escolhido, () => this.caiu(vez), { timeout: 15000 });
+        try { await this.ble.connect(escolhido, () => this.caiu(vez), { timeout: 15000 }); } catch {
+          if (vez !== this.vez) return;
+          this.id = escolhido; // para o falhar() soltar a tentativa
+          await this.falhar(`O aparelho ${escolhido} não respondeu. Confira o endereço, se o símbolo do Bluetooth está no visor do alicate (tecla Tab) e se o app iMeter está fechado. Chegue o celular perto e tente de novo.`);
+          return;
+        }
         if (vez !== this.vez) { await this.soltar(escolhido); return; }
       } else if (id) {
         try { await this.ble.connect(id, () => this.caiu(vez), { timeout: 8000 }); } catch { id = null; }
