@@ -5,13 +5,14 @@
 import { useEffect, useRef, useState } from 'preact/hooks';
 import { AlicateAoVivo, type SituacaoAlicate } from '../bluetooth/alicateAoVivo';
 import {
-  SEM_ESTATISTICA, TECLAS, correnteParaDiagnostico, enderecoBluetooth, escalaDe, somarEstatistica, type Estatistica, type LeituraAlicate, type TeclaAlicate,
+  SEM_ESTATISTICA, TECLAS, correnteParaDiagnostico, enderecoBluetooth, escalaDe, marcasDaEscala, modoManual, somarEstatistica, type Estatistica, type LeituraAlicate, type TeclaAlicate,
 } from '../bluetooth/cms061';
 import { abrirLocalizacao, abrirPermissoes, ble, temBluetooth } from '../bluetooth/plugin';
 import { fmt } from './campos';
 import { Chave } from './comp/Chave';
 import { Icone } from './comp/Icone';
 import { DescobrirTeclas } from './DescobrirTeclas';
+import { ReguaAlicate, SimboloFuncao } from './VisorAlicate';
 import { telaAcesa } from './telaAcesa';
 
 const CHAVE_ALICATE = 'refrigeracao.alicate.v1';
@@ -112,6 +113,11 @@ function motivoFora(l: LeituraAlicate): string {
   return 'Sem corrente na garra';
 }
 
+/** Mínimo, média ou máximo numa linha só: texto comprido usa letra menor. */
+function Numero({ texto }: { texto: string }) {
+  return <b class={texto.length > 10 ? 'muito-longo' : texto.length > 7 ? 'longo' : ''}>{texto}</b>;
+}
+
 export function AlicateBluetooth() {
   const s = useAlicate();
   const ligada = useCorrenteNoDiagnostico();
@@ -199,7 +205,7 @@ export function AlicateBluetooth() {
   return (
     <div class="ali" aria-label="Alicate CMS061 ao vivo">
       <div class="ali-topo">
-        <p class="bt-ao-vivo pm-status" role="status"><span class="bt-ponto" aria-hidden="true" />OWON CMS061 · Ao vivo</p>
+        <p class="bt-ao-vivo pm-status" role="status"><span class="bt-ponto" aria-hidden="true" />CMS061 · Ao vivo</p>
         <button type="button" class="botao botao-pilula botao-secundario" onClick={() => void desconectarAlicate()}>Desconectar</button>
       </div>
 
@@ -207,6 +213,7 @@ export function AlicateBluetooth() {
         <div class="ali-etiquetas">
           <span class="ali-etiqueta funcao">{l.nome}</span>
           {!semRotulo && l.auto && <span class="ali-etiqueta auto">AUTO</span>}
+          {!semRotulo && modoManual(l) && <span class="ali-etiqueta">MANUAL</span>}
           {l.hold && <span class="ali-etiqueta">SEGURANDO</span>}
           {l.rel && <span class="ali-etiqueta">REL</span>}
           {l.max && <span class="ali-etiqueta">MÁX</span>}
@@ -218,20 +225,20 @@ export function AlicateBluetooth() {
         {l.sub && <p class="ali-sub">{l.sub.nome} <b>{l.sub.texto} {l.sub.unidade}</b></p>}
         {semRotulo
           ? <p class="ali-osc">O alicate está no osciloscópio. A onda só aparece no visor dele. Toque de leve na tecla de ligar do alicate para voltar às medições.</p>
-          : <p class={`ali-valor${l.texto.length > 6 ? ' longo' : ''}`} aria-label={`${l.nome}: ${l.texto} ${l.unidade}`}>{l.texto}{l.unidade && <small>{l.unidade}</small>}</p>}
-        {escala !== null && (
-          <div class="ali-escala" aria-hidden="true">
-            <div class="ali-barra"><i style={`transform:scaleX(${cheio.toFixed(3)})`} /></div>
-            <div class="ali-numeros">{[0, 0.25, 0.5, 0.75, 1].map((f) => <span>{fmt(escala * f, escala < 10 && f % 0.5 !== 0 ? 1 : 0)}</span>)}</div>
-          </div>
-        )}
+          : (
+            <div role="img" aria-label={`${l.nome}: ${l.texto} ${l.unidade}`}>
+              <p class={`ali-valor${l.texto.length > 6 ? ' longo' : ''}`}>{l.texto}</p>
+              {l.unidade && <p class="ali-unidade"><SimboloFuncao funcao={l.funcao} />{l.unidade}</p>}
+            </div>
+          )}
+        {escala !== null && <ReguaAlicate marcas={marcasDaEscala(escala)} cheio={cheio} estourou={l.texto === 'OL'} />}
         {l.borneErrado && <p class="ali-alerta" role="alert"><Icone nome="alerta" />Ponta no borne errado: confira as pontas do alicate.</p>}
       </section>
 
       <div class="ali-grade">
-        <div class="ali-numero"><small>Mínimo</small><b>{est(e && e.min)}</b></div>
-        <div class="ali-numero"><small>Média</small><b>{est(e && e.soma / e.n)}</b></div>
-        <div class="ali-numero"><small>Máximo</small><b>{est(e && e.max)}</b></div>
+        <div class="ali-numero"><small>Mínimo</small><Numero texto={est(e && e.min)} /></div>
+        <div class="ali-numero"><small>Média</small><Numero texto={est(e && e.soma / e.n)} /></div>
+        <div class="ali-numero"><small>Máximo</small><Numero texto={est(e && e.max)} /></div>
       </div>
 
       <div class={`ali-diag${ligada && amperes !== null ? ' ativa' : ''}`}>

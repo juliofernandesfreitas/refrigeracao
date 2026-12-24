@@ -46,8 +46,8 @@ const TAMANHO = 15;
 export type FuncaoAlicate =
   | 'vdc' | 'vac' | 'adc' | 'aac' | 'ohm' | 'cap' | 'hz' | 'duty' | 'diodo' | 'continuidade' | 'ncv' | 'osciloscopio' | 'outra';
 
-/** digitos: algarismos do visor nessa função (define o fundo de escala); teto: limite do aparelho. */
-interface DadosFuncao { id: FuncaoAlicate; nome: string; unidade: string; digitos?: number; teto?: number }
+/** digitos: algarismos do visor nessa função (define o fundo de escala); teto: limite do aparelho; fixa: faixa única. */
+interface DadosFuncao { id: FuncaoAlicate; nome: string; unidade: string; digitos?: number; teto?: number; fixa?: number }
 const FUNCOES: Record<number, DadosFuncao> = {
   0: { id: 'vdc', nome: 'Tensão DC', unidade: 'V', digitos: 5, teto: 1000 },
   1: { id: 'vac', nome: 'Tensão AC', unidade: 'V', digitos: 5, teto: 1000 },
@@ -57,8 +57,8 @@ const FUNCOES: Record<number, DadosFuncao> = {
   5: { id: 'cap', nome: 'Capacitância', unidade: 'F', digitos: 4 },
   6: { id: 'hz', nome: 'Frequência', unidade: 'Hz', digitos: 5 },
   7: { id: 'duty', nome: 'Ciclo ativo', unidade: '%' },
-  10: { id: 'diodo', nome: 'Diodo', unidade: 'V' },
-  11: { id: 'continuidade', nome: 'Continuidade', unidade: 'Ω' },
+  10: { id: 'diodo', nome: 'Diodo', unidade: 'V', fixa: 3 },
+  11: { id: 'continuidade', nome: 'Continuidade', unidade: 'Ω', fixa: 200 },
   13: { id: 'ncv', nome: 'NCV (sem contato)', unidade: '' },
   14: { id: 'osciloscopio', nome: 'Osciloscópio', unidade: '' },
   15: { id: 'osciloscopio', nome: 'Osciloscópio', unidade: '' },
@@ -198,10 +198,25 @@ export function somarEstatistica(e: Estatistica, l: LeituraAlicate): Estatistica
     : { chave, min: Math.min(base.min, v), max: Math.max(base.max, v), soma: base.soma + v, n: base.n + 1 };
 }
 
+const dadosDe = (id: FuncaoAlicate) => Object.values(FUNCOES).find((x) => x.id === id);
+
 /** Fundo de escala na unidade mostrada (20 A, 200 mV…); null quando a função não tem escala. */
 export function escalaDe(l: VisorAlicate): number | null {
-  const f = Object.values(FUNCOES).find((x) => x.id === l.funcao);
+  const f = dadosDe(l.funcao);
+  if (f?.fixa) return f.fixa / l.fator;
   if (!f?.digitos || l.casas > 4) return null;
   const fundo = 2 * 10 ** (f.digitos - 1 - l.casas);
   return f.teto ? Math.min(fundo, f.teto / l.fator) : fundo;
+}
+
+/** Números da régua: 0 a 3 e 0 a 600 em três partes, as outras em quatro. */
+export function marcasDaEscala(escala: number): number[] {
+  const partes = /^[36]/.test(String(escala)) ? 3 : 4;
+  return Array.from({ length: partes + 1 }, (_, i) => (escala * i) / partes);
+}
+
+/** Faixa travada (Manu no visor), nas funções que têm faixa. */
+export function modoManual(l: LeituraAlicate): boolean {
+  const f = dadosDe(l.funcao);
+  return !l.auto && !!(f?.digitos || f?.fixa);
 }
