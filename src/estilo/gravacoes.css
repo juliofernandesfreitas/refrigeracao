@@ -178,6 +178,9 @@ body.gravando .barra-resultado { bottom: calc(var(--altura-nav) + env(safe-area-
 .modo-lista-nota { margin: 0; padding: 10px var(--e4) 14px; border-top: 1px solid var(--cor-divisoria); font-size: var(--fs-legenda); color: var(--cor-tinta-suave); line-height: 1.3; }
 :root[data-visual="clean"] .modo-opcao { min-height: 56px; }
 :root[data-visual="futuro"] .modo-opcao.ativo { box-shadow: inset 0 0 0 2px var(--neon-ciano), 0 0 18px rgba(38, 217, 255, 0.3); }
-:root[data-visual="new"] .modo-opcao { padding-left: 0; padding-right: 0; }
+/* O cartão do New tem 15px de margem interna: a lista sai dela para a cor da opção marcada chegar às bordas. */
+:root[data-visual="new"] .modo-lista { margin: 0 -15px; }
+:root[data-visual="new"] .modo-opcao { padding-left: 15px; padding-right: 15px; }
+:root[data-visual="new"] .modo-opcao.ativo .menu-item-icone { background: #24496B; }
 :root[data-visual="new"] .modo-opcao.ativo { background: #16304A; }
 :root[data-visual="new"] .modo-lista-nota { padding-left: 0; padding-right: 0; }

@@ -15,6 +15,15 @@ export interface Novidade {
 
 export const NOVIDADES: readonly Novidade[] = [
   {
+    id: '2026-12-24 13:46',
+    versao: '0.1.165',
+    titulo: 'Ajustes: cor da opção marcada',
+    itens: [
+      'No tema New, a cor da opção marcada em Preferências › Diagnóstico agora preenche a linha toda, até as bordas do cartão.',
+      'Em Estilo da barra de baixo, os quadrinhos não ficam mais colados nas bordas do cartão.',
+    ],
+  },
+  {
     id: '2026-12-24 13:36',
     versao: '0.1.164',
     titulo: 'Alicate: funções nas teclas F1 a F4',
