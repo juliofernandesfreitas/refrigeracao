@@ -15,6 +15,15 @@ export interface Novidade {
 
 export const NOVIDADES: readonly Novidade[] = [
   {
+    id: '2026-12-24 11:37',
+    versao: '0.1.157',
+    titulo: 'Alicate 3D mais nítido',
+    itens: [
+      'O desenho do alicate ficou com mais resolução: dá para ler o visor, a régua, as teclas e a marca.',
+      'Os outros gráficos 3D também ficaram mais nítidos. Se o celular não acompanhar, a nitidez baixa sozinha para não travar.',
+    ],
+  },
+  {
     id: '2026-12-24 06:30',
     versao: '0.1.156',
     titulo: 'Gráfico 3D com o desenho do alicate de verdade',
