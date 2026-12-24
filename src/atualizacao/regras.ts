@@ -46,6 +46,24 @@ export function numeroApk(nomeNativo: string | undefined | null): number {
   return m ? Number(m[1]) : 0;
 }
 
+/** Primeiro APK que traz a parte nativa do visualizador de projetos. Abaixo dele, só instalando o APK novo. */
+export const APK_COM_VISUALIZADOR = 139;
+
+/**
+ * APK que a pessoa precisa instalar (0 = nenhum). A atualização automática só troca a parte web,
+ * então um APK antigo fica "na versão mais nova" sem ter o que é nativo.
+ */
+export function apkQueFalta(apk: number, apkMinimo = 0): number {
+  if (apk <= 0) return 0; // navegador, ou número desconhecido
+  const preciso = Math.max(APK_COM_VISUALIZADOR, apkMinimo);
+  return apk < preciso ? preciso : 0;
+}
+
+/** Endereço do APK N publicado em Releases: o navegador do celular baixa direto. */
+export function linkDoApk(n: number): string {
+  return `https://github.com/juliofernandesfreitas/refrigeracao/releases/download/apk-${n}/Refrigeracao-0.1.${n}.apk`;
+}
+
 /** O que fazer com a versão publicada, dada a versão em uso e o APK instalado. */
 export function decidir(local: number, remoto: InfoVersao, apk: number, apkDeTeste = false): Decisao {
   if (apkDeTeste) return 'atual'; // APK de um ramo de teste: fica com a própria parte web até instalar outro APK
