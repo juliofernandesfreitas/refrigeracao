@@ -1,0 +1,55 @@
+# 05 — Registro de Decisões Técnicas (ADRs)
+
+Este documento é **cumulativo e imutável**. Decisões anteriores nunca são apagadas; se uma decisão for revista no futuro, registra-se uma nova ADR referenciando a anterior como *Substituída por ADR-XXX*.
+
+---
+
+## ADR-001 — Adoção da Alternativa C Refinada (Motor Vulkan Nativo C++20 / SPIR-V / Vulkan Compute via Plugin Capacitor)
+- **Data:** 2026-12-24
+- **Status:** Aprovada (especificação concluída; implementação pendente de autorização)
+- **Contexto:** Na auditoria da Etapa 01 ([`01-AUDITORIA-ARQUITETURAL.md`](./01-AUDITORIA-ARQUITETURAL.md)), foram avaliadas 4 alternativas (WebGPU/WebGL2, Google Filament/Vulkan, Vulkan Nativo C++20 e Híbrida). O responsável pelo projeto definiu que o objetivo transcende a aceleração do simulador atual, visando uma **plataforma gráfica, física, termodinâmica e computacional sofisticada de longo prazo especializada em engenharia de refrigeração**.
+- **Decisão:** Adotar a **Alternativa C refinada** ([`02-ARQUITETURA-VULKAN.md`](./02-ARQUITETURA-VULKAN.md)), composta por 7 motores especializados (`sci::thermo`, `sci::heat`, `sci::fluid`, `sci::numerics`, `sci::geom`, `gfx::render2d`, `gfx::render3d`) sobre Vulkan Graphics + Vulkan Compute em C++20/SPIR-V integrados ao aplicativo Capacitor 8 por plugin nativo dedicado.
+- **Alternativas descartadas como núcleo principal:** Motores de jogos monolíticos (Unity, Unreal, Godot — penalidade excessiva de tamanho de APK, boot e RAM); OpenGL ES puro (legado em transição para ANGLE); Filament como motor principal (foco exclusivo em 3D PBR com limitações em Compute arbitrário e 2D científico).
+- **Consequências:** Máximo controle de TBDR/GMEM na Adreno 830, Compute nativo e longevidade arquitetural; exige disciplina rigorosa de C++20/NDK/CMake, uso criterioso de bibliotecas consolidadas e manutenção do fallback Canvas 2D.
+
+## ADR-002 — Uso Criterioso de Bibliotecas Consolidadas de Infraestrutura
+- **Data:** 2026-12-24
+- **Status:** Aprovada na especificação
+- **Contexto:** Construir toda a infraestrutura de baixo nível do zero eleva o risco e o tempo de entrega da Alternativa C sem agregar valor ao domínio de refrigeração.
+- **Decisão:** Utilizar bibliotecas maduras de licença permissiva para infraestrutura: `volk` (MIT), `VulkanMemoryAllocator` / VMA (MIT), `AGDK SwappyVk` (Apache 2.0), `GLM` (MIT), `fastgltf` ou `cgltf` (MIT), `meshoptimizer` (MIT), `libktx` / KTX2+ASTC (Apache 2.0), `msdf-atlas-gen` em build-time (MIT), `SPIRV-Reflect` em build-time (Apache 2.0), `Catch2` para testes (BSL-1.0) e `Tracy` apenas em debug (BSD-3). Concentrar desenvolvimento próprio nos 5 motores científicos, no Render Graph TBDR e nos shaders de refrigeração.
+
+## ADR-003 — Preservação Integral da BCCT e Separação Epistemológica (N0, N1, N2, Extensibilidade N3)
+- **Data:** 2026-12-24
+- **Status:** Aprovada
+- **Decisão:**
+  1. A BCCT em [`src/core/`](../../src/core/), [`src/data/`](../../src/data/) e [`docs/teoria/`](../teoria/) permanece soberana e independente da renderização; nenhuma fórmula existente é alterada sem aprovação expressa do Júlio.
+  2. Os cálculos científicos N2 executam na **CPU em precisão dupla (`double`, IEEE-754)** sem `-ffast-math`, validados por testes de paridade cruzada ($\le 10^{-4}\text{ K}$) contra `saturacao.ts` e CoolProp.
+  3. A GPU (`Vulkan Compute` / `Graphics`) acelera renderização 2D/3D PBR, interpolação de mapas térmicos/pressão, partículas multifásicas (5k–50k) e visualização futura de volumes N3 pré-computados — nunca substituindo a aritmética `double` da BCCT.
+  4. A interface distinguirá explicitamente dados ilustrativos (**N0**), medidos (**N1**), simulados em tempo real (**N2**) e resultados CFD externos (**N3**).
+
+## ADR-004 — Núcleo Científico Portátil Compartilhado (`refrigeracao_sci_core`: C++20 Nativo + WASM)
+- **Data:** 2026-12-24
+- **Status:** Aprovada na especificação
+- **Decisão:** Isolar `native/sci_core/` sem qualquer dependência de Vulkan, JNI ou Android, compilando o mesmo código-fonte C++20 para três alvos: Android NDK (`arm64-v8a`), Emscripten WebAssembly (`wasm32` + SIMD128 em Web Worker) e Host Linux x86_64 (CI `ctest`). Isso garante a mesma física N2 tanto no APK Vulkan quanto no fallback Web/PWA/HTML offline.
+
+## ADR-005 — Preservação Integral do Simulador Canvas 2D Atual como Fallback Universal
+- **Data:** 2026-12-24
+- **Status:** Aprovada
+- **Decisão:** [`RefrigerationCanvas.tsx`](../../src/ui/simulador/canvas/RefrigerationCanvas.tsx) e seus renderizadores 2D permanecem intactos no repositório como fallback automático para Web/PWA, HTML offline único ([`tools/html-offline/montar.mjs`](../../tools/html-offline/montar.mjs)), dispositivos Android sem AVP 2022 ou em blocklist de driver, APKs antigos sem o plugin Vulkan e emergência térmica (`ATHERMAL_STATUS_SEVERE`).
+
+## ADR-006 — Política de ABI Android (`arm64-v8a`, Alinhamento ELF 16 KB) e Convivência APK + OTA Web
+- **Data:** 2026-12-24
+- **Status:** Aprovada na especificação
+- **Decisão:**
+  1. Compilar o motor Vulkan nativo para **`arm64-v8a`** com **Android NDK r28+ LTS** garantindo alinhamento ELF de **16 KB** (obrigatório em Android 15/16 e Google Play); dispositivos 32-bit legados usam automaticamente o fallback Canvas 2D.
+  2. Adotar negociação de versão de ABI (`REF_SIM_ABI_VERSION`) em `SimuladorVulkan.capabilities()` para que atualizações OTA web (`@capgo/capacitor-updater`) continuem funcionando sem bloquear usuários em APKs anteriores, enquanto ativos data-driven (`ciclo-props.bin`, presets, modelos `.glb`/`.ktx2`) podem evoluir via OTA quando compatíveis com a ABI vigente.
+
+## ADR-007 — Estratégia de Composição do `SurfaceView` no Capacitor 8
+- **Data:** 2026-12-24
+- **Status:** Aprovada na especificação
+- **Decisão:** Evitar *hole-punching* de `SurfaceView` sincronizado com scroll de `WebView` (fonte clássica de *jitter* visual e conflito de toques). Utilizar `SurfaceView` dedicado em **layout dividido fixo ou modo expandido/modal nativo**, com gestos de toque tratados diretamente em `SurfaceView.onTouchEvent()` e comunicação assíncrona via `DirectByteBuffer` JNI (sem JSON nem chamadas JNI por quadro para partículas).
+
+## ADR-008 — Protocolo Permanente de Documentação, Rastreabilidade e Continuidade Multi-Agente
+- **Data:** 2026-12-24
+- **Status:** Ativa e Obrigatória
+- **Decisão:** Todo o desenvolvimento do simulador Vulkan segue a estrutura `docs/simulador-vulkan/` (`00` a `09`), checkpoints obrigatórios, branch dedicada `feat/simulador-vulkan`, histórico em pt-BR, preservação integral de documentos históricos e manutenção contínua de [`09-HANDOFF.md`](./09-HANDOFF.md) para continuidade sem perdas entre Google Antigravity, Claude Code, OpenAI Codex e ChatGPT.
