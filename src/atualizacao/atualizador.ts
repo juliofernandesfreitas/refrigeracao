@@ -41,6 +41,8 @@ export type Fase =
 export interface EstadoAtualizacao {
   fase: Fase;
   nativo: boolean;
+  /** Número do APK instalado (0 no navegador ou enquanto não se sabe). */
+  apk: number;
   /** Atualizar sozinho (padrão) ou só quando o usuário tocar em "Atualizar". */
   automatica: boolean;
   nova: InfoVersao | null;
@@ -57,7 +59,7 @@ function lerAutomatica(): boolean {
 }
 
 let estado: EstadoAtualizacao = {
-  fase: 'parado', nativo: Capacitor.isNativePlatform(), automatica: lerAutomatica(), nova: null, ultimaProcura: null,
+  fase: 'parado', nativo: Capacitor.isNativePlatform(), apk: 0, automatica: lerAutomatica(), nova: null, ultimaProcura: null,
 };
 const ouvintes = new Set<(e: EstadoAtualizacao) => void>();
 function mudar(parcial: Partial<EstadoAtualizacao>) {
@@ -232,6 +234,8 @@ export async function iniciarAtualizacao(): Promise<void> {
       atualizador = m.CapacitorUpdater;
       // Avisa que esta versão abriu bem; se uma versão nova travar antes disso, o app volta para a anterior.
       await atualizador.notifyAppReady();
+      const { native } = await atualizador.current();
+      mudar({ apk: numeroApk(native) });
     } catch {
       return; // APK antigo, sem o atualizador
     }
