@@ -15,6 +15,17 @@ export interface Novidade {
 
 export const NOVIDADES: readonly Novidade[] = [
   {
+    id: '2026-12-24 02:40',
+    versao: '0.1.147',
+    titulo: 'Alicate: escalas iguais às do visor',
+    itens: [
+      'Réguas conferidas com o alicate: 2 V, 2 nF e 2 kHz marcam 0, 1 e 2; 600 A vai de 150 em 150; 1000 V vai de 200 em 200.',
+      'A faixa maior de resistência agora é 100 MΩ, e não mais 200 MΩ. As leituras não mudaram, só a escala.',
+      'Símbolo do capacitor ao lado da unidade, e a faixa na mesma linha das etiquetas.',
+      'O nome "Diagnóstico" não aparece mais cortado na barra de baixo quando a letra do celular está maior.',
+    ],
+  },
+  {
     id: '2026-12-24 02:20',
     versao: '0.1.146',
     titulo: 'Alicate: tela igual ao visor',

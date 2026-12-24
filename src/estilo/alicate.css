@@ -9,7 +9,7 @@
 .ali-etiqueta.funcao { background: #FFD23F; color: #1A1400; }
 .ali-etiqueta.auto { background: #0D3027; color: #70EFBA; }
 .ali-etiqueta.pico { background: #4A2412; color: #FFC58A; }
-.ali-faixa { margin-left: auto; color: #B1BECE; font-size: 14px; }
+.ali-faixa { margin-left: auto; color: #DCE8F5; font-size: 15px; font-weight: 700; white-space: nowrap; }
 .ali-sub { margin: 10px 0 0; text-align: right; color: #B1BECE; font-size: 16px; }
 .ali-sub b { color: #F6F9FF; }
 .ali-valor { margin: 10px 0 0; text-align: right; color: #FFD23F; font-size: clamp(54px, 19vw, 92px); font-weight: 700; line-height: 1.05; letter-spacing: 0.02em;

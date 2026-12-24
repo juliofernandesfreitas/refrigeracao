@@ -115,7 +115,7 @@ function motivoFora(l: LeituraAlicate): string {
 
 /** Mínimo, média ou máximo numa linha só: texto comprido usa letra menor. */
 function Numero({ texto }: { texto: string }) {
-  return <b class={texto.length > 10 ? 'muito-longo' : texto.length > 7 ? 'longo' : ''}>{texto}</b>;
+  return <b class={texto.length > 9 ? 'muito-longo' : texto.length > 7 ? 'longo' : ''}>{texto}</b>;
 }
 
 export function AlicateBluetooth() {
@@ -220,7 +220,7 @@ export function AlicateBluetooth() {
           {l.min && <span class="ali-etiqueta">MÍN</span>}
           {l.inrush && <span class="ali-etiqueta pico">PICO</span>}
           {l.bateriaFraca && <span class="ali-etiqueta pico">BATERIA FRACA</span>}
-          {escala !== null && <span class="ali-faixa">faixa {fmt(escala, 0)} {l.unidade}</span>}
+          {escala !== null && <span class="ali-faixa" aria-label={`Faixa ${fmt(escala, 0)} ${l.unidade}`}>{fmt(escala, 0)} {l.unidade}</span>}
         </div>
         {l.sub && <p class="ali-sub">{l.sub.nome} <b>{l.sub.texto} {l.sub.unidade}</b></p>}
         {semRotulo

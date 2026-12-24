@@ -10,6 +10,8 @@ export function SimboloFuncao({ funcao }: { funcao: FuncaoAlicate }) {
       return <svg class="ali-simbolo" viewBox="0 0 44 32" aria-hidden="true"><path {...traco} stroke-width={4} d="M4 19C9 8 16 8 22 16s13 8 18-3" /></svg>;
     case 'vdc': case 'adc':
       return <svg class="ali-simbolo" viewBox="0 0 44 32" aria-hidden="true"><path fill="currentColor" d="M3 10h38v4H3zM3 19h10v4H3zM17 19h10v4H17zM31 19h10v4H31z" /></svg>;
+    case 'cap':
+      return <svg class="ali-simbolo" viewBox="0 0 44 32" aria-hidden="true"><path {...traco} stroke-width={4} stroke-linecap="butt" d="M2 16h15M27 16h15M17 5v22M27 5v22" /></svg>;
     case 'continuidade':
       return (
         <svg class="ali-simbolo" viewBox="0 0 40 32" aria-hidden="true">
@@ -29,14 +31,13 @@ export function ReguaAlicate({ marcas, cheio, estourou }: { marcas: number[]; ch
   const x = (i: number) => ((i / (partes * 10)) * 100).toFixed(2);
   const riscos = Array.from({ length: partes * 10 + 1 }, (_, i) => i);
   const linhas = (grande: boolean) => riscos.filter((i) => (i % 10 === 0) === grande).map((i) => `M${x(i)} 0V${grande ? 14 : 8}`).join('');
-  const casas = marcas.some((m) => !Number.isInteger(m)) ? 1 : 0;
   return (
     <div class="ali-escala" aria-hidden="true">
       <span class="ali-seta" style={`left:${(cheio * 100).toFixed(1)}%`} />
       <div class="ali-barra"><i style={`transform:scaleX(${cheio.toFixed(3)})`} /></div>
       {estourou && <span class="ali-estouro" />}
       <svg class="ali-riscos" viewBox="0 0 100 14" preserveAspectRatio="none"><path stroke-width="1" d={linhas(false)} /><path stroke-width="2" d={linhas(true)} /></svg>
-      <div class="ali-numeros">{marcas.map((m, i) => <span style={`left:${(i / partes) * 100}%`}>{fmt(m, m === 0 ? 0 : casas)}</span>)}</div>
+      <div class="ali-numeros">{marcas.map((m, i) => <span style={`left:${(i / partes) * 100}%`}>{fmt(m, 0)}</span>)}</div>
     </div>
   );
 }
