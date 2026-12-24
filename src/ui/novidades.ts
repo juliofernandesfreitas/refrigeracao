@@ -16,13 +16,22 @@ export interface Novidade {
 export const NOVIDADES: readonly Novidade[] = [
   {
     id: '2026-12-24 05:30',
-    versao: '0.1.152',
+    versao: '0.1.153',
     titulo: 'Alicate: mais três gráficos 3D e a engrenagem',
     itens: [
       'Partidas: cada partida do compressor vira uma onda, a mais nova na frente, com o pico da última, a média e o pico mais alto. O app acha as partidas sozinho.',
       'Alicate: a corrente sai do desenho do alicate no fio, com o valor de agora no visor dele.',
       '3 canais: a corrente do alicate com a alta e a baixa do manifold na mesma hora. Toque na linha para ver os três valores juntos.',
       'As configurações do gráfico ficaram na engrenagem: modelo, tempo, zoom, posição, planilha e apagar. Na tela ficam só Tabela e Pausar.',
+    ],
+  },
+  {
+    id: '2026-12-24 04:20',
+    versao: '0.1.152',
+    titulo: 'Botijas no formato de verdade',
+    itens: [
+      'O desenho das botijas na escolha de fluido agora segue a descartável de 13,6 kg: mais alta, com as duas alças abertas, válvula com borboleta, solda na cintura e fundo arredondado.',
+      'As cores da norma e a faixa vermelha dos inflamáveis continuam iguais.',
     ],
   },
   {
