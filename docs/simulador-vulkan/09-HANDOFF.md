@@ -16,22 +16,24 @@ Evoluir o simulador existente no aplicativo **Refrigeração** (`juliofernandesf
 
 ---
 
-## 2. Arquitetura Aprovada e Sequência Revisada
+## 2. Arquitetura Aprovada e Estratégia de Entregas Incrementais
 
 - **Arquitetura aprovada:** **Alternativa C Refinada** ([`02-ARQUITETURA-VULKAN.md`](./02-ARQUITETURA-VULKAN.md)) — 7 motores especializados desacoplados (`sci::thermo`, `sci::heat`, `sci::fluid`, `sci::numerics`, `sci::geom`, `gfx::render2d`, `gfx::render3d`), núcleo científico portátil C++20/WASM, Vulkan Graphics + Compute otimizado para TBDR/GMEM (12 MB na Adreno 830), bibliotecas consolidadas (`volk`, VMA, AGDK `SwappyVk`, GLM, `fastgltf`, `meshoptimizer`, `libktx`, `msdf-atlas-gen`, `SPIRV-Reflect`, Catch2), plugin Capacitor em Kotlin `2.2.21` + JNI `DirectByteBuffer` + `SurfaceView`, suporte a N0/N1/N2 e extensibilidade N3.
-- **Sequência de implementação revisada (ADR-009):**
-  1. **Etapa 02A — Baseline Empírico** no Samsung Galaxy S25 Ultra físico (procedimento pronto em [`07-BENCHMARKS.md`](./07-BENCHMARKS.md));
-  2. **Etapa 02B — PoC Mínima Vulkan + Capacitor** (Plugin, Kotlin `2.2.21`, JNI, C++20, NDK r28+ 16 KB, CMake, `SurfaceView`, inicialização Vulkan, `capabilities()`, 2D + 3D mínimos TBDR/MSAA 4×, Compute 10k partículas, lifecycle, `SwappyVk`, ADPF via `dlsym`, `DEVICE_LOST`, fallback Canvas 2D, regressão zero BCCT/BLE/Wear OS — especificada em [`03-PLANO-IMPLEMENTACAO.md`](./03-PLANO-IMPLEMENTACAO.md));
-  3. **Etapa 03 — Núcleo Científico C++20/WASM (5 motores)** — somente após aprovação objetiva de 02A e 02B;
-  4. **Etapas 04 a 07** — Motor 2D MSDF + Gráficos $\log(P)\text{–}h$/$P\text{–}V$ → Motor 3D PBR (Alternativo + VET) → Parque 3D completo → Extensibilidade N3 / $\text{CO}_2$ transcrítico.
+- **Estratégia de entregas incrementais ([`10-COORDENACAO-CHATGPT.md`](./10-COORDENACAO-CHATGPT.md)):** **a primeira versão utilizável não dependerá da conclusão dos cinco motores científicos.**
+  1. **Etapa 02A — Baseline Empírico** no Samsung Galaxy S25 Ultra físico ([`07-BENCHMARKS.md`](./07-BENCHMARKS.md));
+  2. **V0.1 (Etapa 02B) — PoC Mínima Vulkan + Capacitor** (Plugin, Kotlin `2.2.21`, JNI, C++20, NDK r28+ 16 KB, CMake, `SurfaceView`, inicialização Vulkan, `capabilities()`, 2D + 3D mínimos TBDR/MSAA 4×, Compute 10k partículas, lifecycle, `SwappyVk`, ADPF via `dlsym`, `DEVICE_LOST`, fallback Canvas 2D, regressão zero BCCT/BLE/Wear OS — [`03-PLANO-IMPLEMENTACAO.md`](./03-PLANO-IMPLEMENTACAO.md));
+  3. **V0.2 — Simulador 2D Vulkan utilizando a BCCT existente** *(primeira versão utilizável, sem depender dos 5 motores científicos em C++20)*;
+  4. **V0.3 — Expansão gráfica 3D** (motor 3D PBR conectado inicialmente à BCCT existente);
+  5. **V0.4 — Integração progressiva dos motores científicos** (`sci::thermo`, `sci::heat`, `sci::fluid`, `sci::numerics`, `sci::geom` + `ciclo-props.bin`);
+  6. **V1.0 — Consolidação dos sete motores** (`sci::*` + `gfx::*`, parque 3D completo, gráficos $\log(P)\text{–}h$/$P\text{–}V$ e extensibilidade N3).
 
 ---
 
 ## 3. Etapa Atual e Última Atividade Concluída
 
-- **Etapa atual:** **Checkpoint 02 (Documentação das Etapas 02A e 02B + Revisão Arquitetural concluída).**
-- **Última atividade concluída:** Reordenação do plano de implementação (ADR-009 e ADR-010), redação do procedimento reproduzível de coleta de baseline da **Etapa 02A** em [`07-BENCHMARKS.md`](./07-BENCHMARKS.md), especificação técnica detalhada da **PoC Vulkan 02B** e registro da auto-revisão arquitetural (`REV-01` a `REV-07`) em [`03-PLANO-IMPLEMENTACAO.md`](./03-PLANO-IMPLEMENTACAO.md), com atualização sincronizada dos documentos do protocolo.
-- **Próxima etapa (aguardando execução/autorização):** Coleta do baseline físico da **Etapa 02A** no Galaxy S25 Ultra e confirmação da pendência `REV-07` antes de autorizar a codificação da **Etapa 02B**.
+- **Etapa atual:** **Documentação e Coordenação Incremental concluídas (aguardando Etapa 02A / autorização de V0.1).**
+- **Última atividade concluída:** Criação de [`10-COORDENACAO-CHATGPT.md`](./10-COORDENACAO-CHATGPT.md) e atualização de [`03-PLANO-IMPLEMENTACAO.md`](./03-PLANO-IMPLEMENTACAO.md) e deste `09-HANDOFF.md` para formalizar a estratégia de entregas incrementais (`V0.1` → `V0.2` → `V0.3` → `V0.4` → `V1.0`), deixando explícito que a primeira versão utilizável (`V0.2`) utilizará a BCCT existente sem aguardar os cinco motores científicos.
+- **Próxima etapa (aguardando execução/autorização):** Coleta do baseline físico da **Etapa 02A** no Galaxy S25 Ultra e confirmação da pendência `REV-07` antes de autorizar a codificação de **V0.1 (Etapa 02B)**.
 
 ---
 
@@ -39,24 +41,26 @@ Evoluir o simulador existente no aplicativo **Refrigeração** (`juliofernandesf
 
 - **Branch de trabalho:** `feat/simulador-vulkan`
 - **Commit base na `main` (intacta):** `3cd7f5e` (`Diagrama elétrico gráfico em mais 7 Full Gauge, 2º lote (#120)`)
-- **Commit anterior na branch (Checkpoint 01):** `f4e2b93`
-- **Commit deste Checkpoint 02:** consultar `git log -n 2 --oneline` em `feat/simulador-vulkan`.
+- **Checkpoints anteriores na branch:** `f4e2b93` (Checkpoint 01), `1ce3a5c` (Checkpoint 02)
+- **Último commit na branch:** consultar `git log -n 1 --oneline` em `feat/simulador-vulkan`.
 
 ---
 
 ## 5. Arquivos Criados, Modificados ou Removidos
 
-- **Preservados integralmente (não alterados desde Checkpoint 01):**
+- **Preservados integralmente:**
   - `docs/simulador-vulkan/00-CONTEXTO-PROJETO.md`
   - `docs/simulador-vulkan/01-AUDITORIA-ARQUITETURAL.md`
   - `docs/simulador-vulkan/02-ARQUITETURA-VULKAN.md`
-- **Atualizados no Checkpoint 02 (somente documentação):**
-  - `docs/simulador-vulkan/03-PLANO-IMPLEMENTACAO.md`
   - `docs/simulador-vulkan/04-ESTADO-ATUAL.md`
-  - `docs/simulador-vulkan/05-DECISOES-TECNICAS.md` (acréscimo cumulativo de ADR-009 e ADR-010)
+  - `docs/simulador-vulkan/05-DECISOES-TECNICAS.md`
   - `docs/simulador-vulkan/06-VALIDACAO-E-TESTES.md`
   - `docs/simulador-vulkan/07-BENCHMARKS.md`
-  - `docs/simulador-vulkan/08-HISTORICO-ALTERACOES.md` (acréscimo cumulativo de `[Checkpoint 02]`)
+  - `docs/simulador-vulkan/08-HISTORICO-ALTERACOES.md`
+- **Criado nesta atualização (somente documentação):**
+  - `docs/simulador-vulkan/10-COORDENACAO-CHATGPT.md`
+- **Atualizados nesta atualização (somente documentação):**
+  - `docs/simulador-vulkan/03-PLANO-IMPLEMENTACAO.md`
   - `docs/simulador-vulkan/09-HANDOFF.md`
 - **Modificados no código-fonte:** **NENHUM (0 arquivos).**
 - **Removidos:** **NENHUM (0 arquivos).**

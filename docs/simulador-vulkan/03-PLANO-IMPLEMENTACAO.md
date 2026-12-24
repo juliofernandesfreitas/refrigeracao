@@ -1,25 +1,28 @@
 # 03 — Plano de Implementação Incremental (Sequência Revisada: Validação Vulkan Primeiro)
 
 **Referência arquitetural:** [`02-ARQUITETURA-VULKAN.md`](./02-ARQUITETURA-VULKAN.md)  
+**Coordenação e marcos de entrega:** [`10-COORDENACAO-CHATGPT.md`](./10-COORDENACAO-CHATGPT.md)  
 **Branch de desenvolvimento:** `feat/simulador-vulkan` (nunca direto na `main`)  
-**Revisão de sequência:** **ADR-009 (2026-12-24)** — Inversão estratégica para validar primeiro o **baseline empírico (Etapa 02A)** e a **infraestrutura gráfica nativa Vulkan + Capacitor (Etapa 02B)** antes de construir os cinco motores científicos (agora Etapa 03).  
+**Revisão de sequência:** **ADR-009 (2026-12-24)** + estratégia incremental (`V0.1` → `V0.2` → `V0.3` → `V0.4` → `V1.0`) — validar primeiro o **baseline empírico (Etapa 02A)** e a **PoC Vulkan (`V0.1` / Etapa 02B)**, entregando a **primeira versão utilizável (`V0.2` — Simulador 2D Vulkan sobre a BCCT existente)** sem depender da conclusão dos cinco motores científicos.  
 **Status atual:** **Apenas planejamento documental. Nenhuma implementação de código-fonte, instalação de dependência ou merge na `main` foi autorizada até o momento.**
 
 ---
 
-## 1. Visão Geral da Nova Sequência (*Risk-First Validation*)
+## 1. Visão Geral da Sequência e Entregas Incrementais (*Risk-First* + Valor Antecipado)
 
-| Etapa | Nome | Objetivo Principal | Estado |
+> [!NOTE]
+> **Princípio de entrega:** A primeira versão utilizável (**V0.2**) não dependerá da conclusão dos cinco motores científicos (`sci::thermo`, `sci::heat`, `sci::fluid`, `sci::numerics`, `sci::geom`), pois utilizará diretamente a **BCCT existente** ([`src/core/`](../../src/core/)) enquanto os motores científicos são integrados progressivamente em **V0.4** até a consolidação dos sete motores em **V1.0**.
+
+| Versão / Etapa | Nome | Objetivo Principal | Estado |
 |---|---|---|---|
 | **Etapa 01** | Auditoria Arquitetural | Mapear código atual, gargalos e avaliar alternativas tecnológicas | **CONCLUÍDA E APROVADA** |
 | **Etapa 01.5** | Especificação Alternativa C + Protocolo Documental | Especificar plataforma Vulkan C++20/7 motores e versionar `docs/simulador-vulkan/` | **CONCLUÍDA E APROVADA** |
 | **Etapa 02A** | **Baseline Empírico (S25 Ultra físico)** | Medir o simulador Canvas 2D atual em QHD+ 120 Hz com BLE/Wear OS | **PROCEDIMENTO PRONTO · AGUARDANDO EXECUÇÃO/AUTORIZAÇÃO** |
-| **Etapa 02B** | **PoC Mínima Vulkan Nativo + Capacitor** | Validar toda a pilha nativa (Plugin/Kotlin/JNI/C++20/NDK/CMake/SurfaceView/Vulkan Graphics 2D+3D + Compute/SwappyVk/DeviceLost/Fallback) antes dos motores científicos | **ESPECIFICADA · AGUARDANDO AUTORIZAÇÃO** |
-| **Etapa 03** | **Núcleo Científico Portátil C++20/WASM (5 motores)** | Implementar `refrigeracao_sci_core` (`thermo`, `heat`, `fluid`, `numerics`, `geom`) + `ciclo-props.bin` (CoolProp) + paridade BCCT | **PENDENTE (DEPENDE DE 02A E 02B)** |
-| **Etapa 04** | **Motor 2D MSDF + Compute Multifásico + Gráficos Científicos** | Esquemático 2D completo em GPU, 15k–20k partículas multifásicas, mapas $T/P$ e diagramas $\log(P)\text{–}h$ e $P\text{–}V$ | **PENDENTE** |
-| **Etapa 05** | **Motor 3D PBR Completo + Protótipo Vertical** | PBR GGX+IBL+ASTC completo com Compressor Alternativo e VET em corte | **PENDENTE** |
-| **Etapa 06** | **Expansão Completa do Parque 3D** | Demais 6 princípios de compressor, 3 carcaças, 4 expansões, trocadores e acessórios | **PENDENTE** |
-| **Etapa 07** | **Extensibilidade N3 (CFD Viewer) e Ciclos Avançados** | Ingestão N3 pré-computada e expansão científica (ex.: $\text{CO}_2$ transcrítico após aprovação na BCCT) | **FUTURO** |
+| **V0.1 (Etapa 02B)** | **PoC Mínima Vulkan Nativo + Capacitor** | Validar toda a pilha nativa (Plugin/Kotlin/JNI/C++20/NDK/CMake/SurfaceView/Vulkan Graphics 2D+3D + Compute/SwappyVk/DeviceLost/Fallback) antes de evoluir para produto | **ESPECIFICADA · AGUARDANDO AUTORIZAÇÃO** |
+| **V0.2** | **Simulador 2D Vulkan sobre a BCCT existente** *(1ª versão utilizável)* | Motor 2D MSDF + Compute multifásico em QHD+ 120 Hz consumindo a **BCCT existente**, sem depender dos 5 motores científicos | **PLANEJADA (DEPENDE DE 02A E V0.1)** |
+| **V0.3** | **Expansão Gráfica 3D** | Motor 3D PBR (`gfx::render3d`: GGX+IBL+KTX2/ASTC) com corte seccional e termografia 3D conectado inicialmente à BCCT existente | **PLANEJADA** |
+| **V0.4** | **Integração Progressiva dos Motores Científicos** | Acoplar gradualmente `refrigeracao_sci_core` (`thermo`, `heat`, `fluid`, `numerics`, `geom`) + `ciclo-props.bin` (CoolProp) com paridade BCCT | **PLANEJADA** |
+| **V1.0** | **Consolidação dos Sete Motores** | Plataforma completa unificando os 7 motores (`sci::*` + `gfx::*`), parque 3D completo, gráficos $\log(P)\text{–}h$/$P\text{–}V$, C++20/WASM e extensibilidade N3 | **PLANEJADA** |
 
 ---
 
