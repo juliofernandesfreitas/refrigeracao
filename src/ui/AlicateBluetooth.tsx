@@ -57,7 +57,7 @@ let jaTentouAoAbrir = false;
 export function conectarAlicate(): Promise<void> { desconectouAMao = false; return alicate().conectar(); }
 export function escolherAlicate(id: string): Promise<void> { desconectouAMao = false; return alicate().escolher(id); }
 export function desconectarAlicate(): Promise<void> { desconectouAMao = true; return alicate().desconectar(); }
-export function apertarTecla(codigo: number): Promise<boolean> { return alicate().tecla(codigo); }
+export function apertarTecla(codigo: number, demorado = false): Promise<boolean> { return alicate().tecla(codigo, demorado); }
 export function situacaoAlicate(): SituacaoAlicate { return alicate().situacao(); }
 
 /** Ao abrir a tela: conecta sozinho no alicate que já funcionou antes; se não achar, volta quieto. */
@@ -259,7 +259,7 @@ export function AlicateBluetooth({ unidade }: { unidade: UnidadePressao }) {
 
       <div class="ali-grade" role="group" aria-label="Teclas do alicate">
         {TECLAS.map((t) => (
-          <button type="button" class={`ali-tecla${t.codigo === 0x0d ? ' pico' : ''}${acesa(t, l) ? ' acesa' : ''}`} aria-pressed={t.codigo === 1 ? undefined : acesa(t, l)}
+          <button type="button" class={`ali-tecla${t.codigo === 0x0d ? ' pico' : ''}${acesa(t, l) ? ' acesa' : ''}`} aria-pressed={t.codigo === 1 || t.codigo === 9 ? undefined : acesa(t, l)}
             onClick={() => void apertar(t.codigo)}>{t.nome}<small>{t.original}</small></button>
         ))}
       </div>

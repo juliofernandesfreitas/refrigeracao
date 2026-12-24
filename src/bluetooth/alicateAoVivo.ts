@@ -218,10 +218,10 @@ export class AlicateAoVivo {
   }
 
   /** Aperta uma tecla do alicate. O estado na tela só muda quando o próprio alicate responde com a leitura nova. */
-  async tecla(codigo: number): Promise<boolean> {
+  async tecla(codigo: number, demorado = false): Promise<boolean> {
     if (!this.id || !this.lendo()) return false;
     try {
-      await this.ble.write(this.id, SERVICO_ALICATE, CARAC_TECLAS_ALICATE, new DataView(comandoTecla(codigo).buffer));
+      await this.ble.write(this.id, SERVICO_ALICATE, CARAC_TECLAS_ALICATE, new DataView(comandoTecla(codigo, demorado).buffer));
       return true;
     } catch { return false; }
   }
