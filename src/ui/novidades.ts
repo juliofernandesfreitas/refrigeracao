@@ -17,9 +17,12 @@ export const NOVIDADES: readonly Novidade[] = [
   {
     id: '2026-12-24 02:40',
     versao: '0.1.147',
-    titulo: 'Alicate: régua de 600 A corrigida',
+    titulo: 'Alicate: escalas iguais às do visor',
     itens: [
-      'Na faixa de 600 A, a régua agora marca 0, 150, 300, 450 e 600, igual ao visor do alicate. A leitura já estava certa; só os números da régua mudaram.',
+      'Réguas conferidas com o alicate: 2 V, 2 nF e 2 kHz marcam 0, 1 e 2; 600 A vai de 150 em 150; 1000 V vai de 200 em 200.',
+      'A faixa maior de resistência agora é 100 MΩ, e não mais 200 MΩ. As leituras não mudaram, só a escala.',
+      'Símbolo do capacitor ao lado da unidade, e a faixa na mesma linha das etiquetas.',
+      'O nome "Diagnóstico" não aparece mais cortado na barra de baixo quando a letra do celular está maior.',
     ],
   },
   {

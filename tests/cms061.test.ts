@@ -99,8 +99,17 @@ describe('escala, teclas e nome', () => {
     expect([l(11, 7), l(11, 2), l(10, 7), l(10, 4)].map(escalaDe)).toEqual([200, 200, 3, 3]);
     expect(escalaDe(l(4, 7))).toBeNull(); // resistência em OL: o quadro não diz a faixa
   });
+  it('resistência para em 100 MΩ, como no visor; as faixas menores não mudam', () => {
+    const l = (casas: number, prefixo: number) => lerQuadros(montarQuadro({ funcao: 4, contagem: 1, casas, prefixo }))[0];
+    expect(escalaDe(l(2, 6))).toBeCloseTo(100, 9);
+    expect([l(3, 6), l(2, 5), l(4, 5), l(2, 4)].map(escalaDe)).toEqual([20, 200, 2, 200]);
+  });
+  it('faixas de capacitância e frequência do visor: 2 nF, 20 Hz, 200 Hz e 2 kHz', () => {
+    const f = (funcao: number, casas: number, prefixo: number) => escalaDe(lerQuadros(montarQuadro({ funcao, contagem: 0, casas, prefixo }))[0]);
+    expect([f(5, 3, 1), f(6, 3, 4), f(6, 2, 4), f(6, 4, 5)]).toEqual([2, 20, 200, 2]);
+  });
   it('números da régua como no visor', () => {
-    expect([200, 20, 2, 3, 600].map(marcasDaEscala)).toEqual([[0, 50, 100, 150, 200], [0, 5, 10, 15, 20], [0, 0.5, 1, 1.5, 2], [0, 1, 2, 3], [0, 150, 300, 450, 600]]);
+    expect([200, 20, 100, 2, 3, 600, 1000].map(marcasDaEscala)).toEqual([[0, 50, 100, 150, 200], [0, 5, 10, 15, 20], [0, 25, 50, 75, 100], [0, 1, 2], [0, 1, 2, 3], [0, 150, 300, 450, 600], [0, 200, 400, 600, 800, 1000]]);
   });
   it('MANUAL: função com faixa e sem AUTO; ciclo ativo e NCV não têm faixa', () => {
     const l = (funcao: number, estado: number) => lerQuadros(montarQuadro({ funcao, contagem: 1, casas: 1, estado }))[0];

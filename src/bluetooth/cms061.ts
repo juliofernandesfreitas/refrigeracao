@@ -53,7 +53,7 @@ const FUNCOES: Record<number, DadosFuncao> = {
   1: { id: 'vac', nome: 'Tensão AC', unidade: 'V', digitos: 5, teto: 1000 },
   2: { id: 'adc', nome: 'Corrente DC', unidade: 'A', digitos: 4, teto: 600 },
   3: { id: 'aac', nome: 'Corrente AC', unidade: 'A', digitos: 4, teto: 600 },
-  4: { id: 'ohm', nome: 'Resistência', unidade: 'Ω', digitos: 5 },
+  4: { id: 'ohm', nome: 'Resistência', unidade: 'Ω', digitos: 5, teto: 100e6 },
   5: { id: 'cap', nome: 'Capacitância', unidade: 'F', digitos: 4 },
   6: { id: 'hz', nome: 'Frequência', unidade: 'Hz', digitos: 5 },
   7: { id: 'duty', nome: 'Ciclo ativo', unidade: '%' },
@@ -209,9 +209,9 @@ export function escalaDe(l: VisorAlicate): number | null {
   return f.teto ? Math.min(fundo, f.teto / l.fator) : fundo;
 }
 
-/** Números da régua, conferidos no visor: 0 a 3 (diodo) em três partes, as outras em quatro (600 A: de 150 em 150). */
+/** Números da régua, conferidos no visor: 2 e 3 de 1 em 1, 1000 de 200 em 200, as outras em quatro partes. */
 export function marcasDaEscala(escala: number): number[] {
-  const partes = /^3/.test(String(escala)) ? 3 : 4;
+  const partes = escala === 2 || escala === 3 ? escala : escala === 1000 ? 5 : 4;
   return Array.from({ length: partes + 1 }, (_, i) => (escala * i) / partes);
 }
 
