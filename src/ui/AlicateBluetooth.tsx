@@ -1,0 +1,223 @@
+/**
+ * Alicate amperímetro OWON CMS061 ao vivo pelo Bluetooth (Aparelhos › Alicate), igual em todos os temas:
+ * visor grande com a escala, mínimo, média e máximo, a chave da corrente no Diagnóstico e as teclas do alicate.
+ */
+import { useEffect, useRef, useState } from 'preact/hooks';
+import { AlicateAoVivo, type SituacaoAlicate } from '../bluetooth/alicateAoVivo';
+import {
+  SEM_ESTATISTICA, TECLAS, correnteParaDiagnostico, escalaDe, somarEstatistica, type Estatistica, type LeituraAlicate, type TeclaAlicate,
+} from '../bluetooth/cms061';
+import { ble, temBluetooth } from '../bluetooth/plugin';
+import { fmt } from './campos';
+import { Chave } from './comp/Chave';
+import { Icone } from './comp/Icone';
+import { DescobrirTeclas } from './DescobrirTeclas';
+import { telaAcesa } from './telaAcesa';
+
+const CHAVE_ALICATE = 'refrigeracao.alicate.v1';
+
+let conexao: AlicateAoVivo | null = null;
+const ouvintes = new Set<(s: SituacaoAlicate) => void>();
+let estatistica: Estatistica = SEM_ESTATISTICA;
+let ultima: LeituraAlicate | null = null;
+let estadoAnterior: SituacaoAlicate['estado'] = 'parado';
+
+function aoMudar(s: SituacaoAlicate) {
+  // Mínimo, média e máximo zeram numa conexão nova, não quando o app reconecta sozinho.
+  if ((estadoAnterior === 'parado' || estadoAnterior === 'erro') && s.estado !== 'parado' && s.estado !== 'erro' && !s.reconectando) estatistica = SEM_ESTATISTICA;
+  estadoAnterior = s.estado;
+  telaAcesa('alicate', s.estado === 'lendo' || s.reconectando);
+  if (s.estado === 'lendo' && s.leitura && s.leitura !== ultima) {
+    ultima = s.leitura;
+    estatistica = somarEstatistica(estatistica, s.leitura);
+  }
+  ouvintes.forEach((f) => f(s));
+}
+
+function alicate(): AlicateAoVivo {
+  conexao ??= new AlicateAoVivo(ble, aoMudar, {
+    memoria: {
+      ler: () => { try { return localStorage.getItem(CHAVE_ALICATE); } catch { return null; } },
+      gravar: (id) => { try { if (id) localStorage.setItem(CHAVE_ALICATE, id); else localStorage.removeItem(CHAVE_ALICATE); } catch { /* sem espaço */ } },
+    },
+  });
+  return conexao;
+}
+
+let desconectouAMao = false;
+let jaTentouAoAbrir = false;
+
+export function conectarAlicate(): Promise<void> { desconectouAMao = false; return alicate().conectar(); }
+export function desconectarAlicate(): Promise<void> { desconectouAMao = true; return alicate().desconectar(); }
+export function apertarTecla(codigo: number): Promise<boolean> { return alicate().tecla(codigo); }
+export function situacaoAlicate(): SituacaoAlicate { return alicate().situacao(); }
+
+/** Ao abrir a tela: conecta sozinho no alicate que já funcionou antes; se não achar, volta quieto. */
+export function conectarAlicateAoAbrir(): Promise<void> {
+  const a = alicate();
+  let conhecido = false;
+  try { conhecido = !!localStorage.getItem(CHAVE_ALICATE); } catch { /* sem armazenamento */ }
+  if (jaTentouAoAbrir || desconectouAMao || !conhecido || a.situacao().estado !== 'parado') return Promise.resolve();
+  jaTentouAoAbrir = true;
+  return a.conectar().then(() => {
+    const s = a.situacao();
+    if (s.estado === 'erro' && !s.reconectando && !desconectouAMao) void a.desconectar();
+  });
+}
+
+export function useAlicate(): SituacaoAlicate {
+  const a = alicate();
+  const [s, setS] = useState(() => a.situacao());
+  useEffect(() => {
+    ouvintes.add(setS);
+    setS(a.situacao());
+    return () => { ouvintes.delete(setS); };
+  }, []);
+  return s;
+}
+
+/* ---------- Corrente no Diagnóstico ---------- */
+/** Ligada ao abrir o app; desligar (ou digitar a corrente à mão) vale até ligar de novo ou reabrir o app. */
+let correnteLigada = true;
+const ouvintesCorrente = new Set<(v: boolean) => void>();
+export function definirCorrenteNoDiagnostico(v: boolean): void { correnteLigada = v; ouvintesCorrente.forEach((f) => f(v)); }
+export function useCorrenteNoDiagnostico(): boolean {
+  const [v, setV] = useState(correnteLigada);
+  useEffect(() => { ouvintesCorrente.add(setV); setV(correnteLigada); return () => { ouvintesCorrente.delete(setV); }; }, []);
+  return v;
+}
+
+/* ---------- Tela ---------- */
+const TEXTO_ESTADO: Record<SituacaoAlicate['estado'], string> = {
+  parado: '', procurando: 'Procurando o alicate…', conectando: 'Conectando ao alicate…', iniciando: 'Esperando as leituras…', lendo: '', erro: '',
+};
+
+/** Tecla acesa enquanto o próprio alicate diz que a função está ligada. */
+function acesa(t: TeclaAlicate, l: LeituraAlicate): boolean {
+  switch (t.codigo) {
+    case 2: return !l.auto && l.casas <= 4 && ['vdc', 'vac', 'adc', 'aac', 'ohm', 'cap'].includes(l.funcao);
+    case 3: return l.hold;
+    case 4: return l.rel;
+    case 5: return l.funcao === 'hz' || l.funcao === 'duty';
+    case 6: return l.min || l.max;
+    case 0x0d: return l.inrush;
+    default: return false;
+  }
+}
+
+function motivoFora(l: LeituraAlicate): string {
+  if (l.funcao !== 'aac') return 'Só entra em corrente AC';
+  if (l.hold || l.rel || l.min || l.max || l.inrush) return 'Desligue Segurar, Zerar, Máx/Mín e Pico';
+  return 'Sem corrente na garra';
+}
+
+export function AlicateBluetooth() {
+  const s = useAlicate();
+  const ligada = useCorrenteNoDiagnostico();
+  const [falhou, setFalhou] = useState(false);
+  const [descobrir, setDescobrir] = useState(false);
+  useEffect(() => { if (temBluetooth()) void conectarAlicateAoAbrir(); }, []);
+  const relogioFalha = useRef<ReturnType<typeof setTimeout>>();
+  useEffect(() => () => clearTimeout(relogioFalha.current), []);
+
+  if (!temBluetooth()) {
+    return (
+      <section class="cartao">
+        <h2 class="cartao-titulo">O alicate precisa do app com Bluetooth</h2>
+        <p class="nota">Instale o APK 0.1.40 ou mais novo para ler o CMS061 pelo Bluetooth.</p>
+      </section>
+    );
+  }
+
+  const l = s.leitura;
+  if (s.estado !== 'lendo' || !l) {
+    const ocupado = s.reconectando || s.estado === 'procurando' || s.estado === 'conectando' || s.estado === 'iniciando';
+    return (
+      <section class="cartao pm-conectar">
+        {ocupado
+          ? (
+            <>
+              <p class="foto-estado" role="status"><span class="girando" aria-hidden="true" />{s.reconectando ? 'A conexão caiu. Reconectando ao alicate…' : TEXTO_ESTADO[s.estado]}</p>
+              <button type="button" class="botao botao-secundario" onClick={() => void desconectarAlicate()}>Cancelar</button>
+            </>
+          )
+          : (
+            <>
+              {s.erro && <p class="foto-aviso" role="alert"><Icone nome="alerta" />{s.erro}</p>}
+              <p class="nota">Ligue o alicate OWON CMS061, segure a tecla Tab até o símbolo do Bluetooth aparecer no visor e toque em Conectar. Feche o iMeter antes: o alicate conversa com um aplicativo por vez.</p>
+              <button type="button" class="botao botao-principal" onClick={() => void conectarAlicate()}><Icone nome="bluetooth" />Conectar ao alicate</button>
+            </>
+          )}
+      </section>
+    );
+  }
+
+  const apertar = async (codigo: number) => {
+    const ok = await apertarTecla(codigo);
+    clearTimeout(relogioFalha.current);
+    setFalhou(!ok);
+    if (!ok) relogioFalha.current = setTimeout(() => setFalhou(false), 4000);
+  };
+  const escala = escalaDe(l);
+  const mostrado = l.valor === null ? null : l.valor / l.fator;
+  const cheio = escala && mostrado !== null ? Math.min(1, Math.abs(mostrado) / escala) : l.texto === 'OL' ? 1 : 0;
+  const e = estatistica.n > 0 && l.unidade ? estatistica : null;
+  const est = (v: number | null) => (v === null || l.casas > 4 ? '—' : `${fmt(v / l.fator, l.casas)} ${l.unidade}`);
+  const amperes = correnteParaDiagnostico(l);
+  const semRotulo = l.osciloscopio;
+  return (
+    <div class="ali" aria-label="Alicate CMS061 ao vivo">
+      <div class="ali-topo">
+        <p class="bt-ao-vivo pm-status" role="status"><span class="bt-ponto" aria-hidden="true" />OWON CMS061 · Ao vivo</p>
+        <button type="button" class="botao botao-pilula botao-secundario" onClick={() => void desconectarAlicate()}>Desconectar</button>
+      </div>
+
+      <section class="ali-visor">
+        <div class="ali-etiquetas">
+          <span class="ali-etiqueta funcao">{l.nome}</span>
+          {!semRotulo && l.auto && <span class="ali-etiqueta auto">AUTO</span>}
+          {l.hold && <span class="ali-etiqueta">SEGURANDO</span>}
+          {l.rel && <span class="ali-etiqueta">REL</span>}
+          {l.max && <span class="ali-etiqueta">MÁX</span>}
+          {l.min && <span class="ali-etiqueta">MÍN</span>}
+          {l.inrush && <span class="ali-etiqueta pico">PICO</span>}
+          {l.bateriaFraca && <span class="ali-etiqueta pico">BATERIA FRACA</span>}
+          {escala !== null && <span class="ali-faixa">faixa {fmt(escala, 0)} {l.unidade}</span>}
+        </div>
+        {l.sub && <p class="ali-sub">{l.sub.nome} <b>{l.sub.texto} {l.sub.unidade}</b></p>}
+        {semRotulo
+          ? <p class="ali-osc">O alicate está no osciloscópio. A onda só aparece no visor dele. Toque de leve na tecla de ligar do alicate para voltar às medições.</p>
+          : <p class={`ali-valor${l.texto.length > 6 ? ' longo' : ''}`} aria-label={`${l.nome}: ${l.texto} ${l.unidade}`}>{l.texto}{l.unidade && <small>{l.unidade}</small>}</p>}
+        {escala !== null && (
+          <div class="ali-escala" aria-hidden="true">
+            <div class="ali-barra"><i style={`transform:scaleX(${cheio.toFixed(3)})`} /></div>
+            <div class="ali-numeros">{[0, 0.25, 0.5, 0.75, 1].map((f) => <span>{fmt(escala * f, escala < 10 && f % 0.5 !== 0 ? 1 : 0)}</span>)}</div>
+          </div>
+        )}
+        {l.borneErrado && <p class="ali-alerta" role="alert"><Icone nome="alerta" />Ponta no borne errado: confira as pontas do alicate.</p>}
+      </section>
+
+      <div class="ali-grade">
+        <div class="ali-numero"><small>Mínimo</small><b>{est(e && e.min)}</b></div>
+        <div class="ali-numero"><small>Média</small><b>{est(e && e.soma / e.n)}</b></div>
+        <div class="ali-numero"><small>Máximo</small><b>{est(e && e.max)}</b></div>
+      </div>
+
+      <div class={`ali-diag${ligada && amperes !== null ? ' ativa' : ''}`}>
+        <span><b>Corrente no Diagnóstico</b><small>{!ligada ? 'Desligada: vale o que você digitar' : amperes !== null ? `${fmt(amperes, 2)} A entrando sozinha` : motivoFora(l)}</small></span>
+        <Chave ligada={ligada} rotulo="Corrente no Diagnóstico" aoMudar={definirCorrenteNoDiagnostico} />
+      </div>
+
+      <div class="ali-grade" role="group" aria-label="Teclas do alicate">
+        {TECLAS.map((t) => (
+          <button type="button" class={`ali-tecla${t.codigo === 0x0d ? ' pico' : ''}${acesa(t, l) ? ' acesa' : ''}`} aria-pressed={t.codigo === 1 ? undefined : acesa(t, l)}
+            onClick={() => void apertar(t.codigo)}>{t.nome}<small>{t.original}</small></button>
+        ))}
+      </div>
+      {falhou && <p class="foto-aviso" role="alert"><Icone nome="alerta" />O alicate não recebeu a tecla. Tente de novo mais perto.</p>}
+      <p class="nota">Para ir de corrente a tensão, resistência ou capacitância, use as teclas F1 a F4 do alicate: a tela acompanha.</p>
+      <button type="button" class="botao botao-secundario" onClick={() => setDescobrir(true)}>Descobrir teclas F1 a F4</button>
+      <DescobrirTeclas aberta={descobrir} aoFechar={() => setDescobrir(false)} />
+    </div>
+  );
+}

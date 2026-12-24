@@ -1,0 +1,222 @@
+/**
+ * Conexão ao vivo com o alicate OWON CMS061: acha, conecta, confere o modelo, recebe as leituras (~5 por segundo)
+ * e manda as teclas. Não precisa de comando de início: as leituras vêm assim que o app assina FFF4.
+ * Não depende do plugin (recebe as funções do BLE), para testar sem celular.
+ */
+import type { ScanResult } from '@capacitor-community/bluetooth-le';
+import type { Ble } from './captura';
+import type { EstadoAoVivo } from './manifoldAoVivo';
+import {
+  CARAC_APARELHO_ALICATE, CARAC_DADOS_ALICATE, CARAC_TECLAS_ALICATE, MODELO_CMS061, SERVICO_ALICATE,
+  comandoTecla, lerQuadros, nomeDeAlicate, type LeituraAlicate,
+} from './cms061';
+
+export interface SituacaoAlicate {
+  estado: EstadoAoVivo;
+  leitura: LeituraAlicate | null;
+  /** Hora (ms) da última leitura. */
+  quando: number | null;
+  erro: string | null;
+  /** A conexão caiu e o app está tentando voltar sozinho. */
+  reconectando: boolean;
+}
+
+/** Sem leitura nova por tanto tempo (ms) com a conexão "viva": derruba e reconecta. */
+export const SEM_LEITURA_ALICATE_MS = 5000;
+/** A procura é refeita de tempos em tempos: a de outro instrumento, ao terminar, para a do alicate junto. */
+const REFAZER_PROCURA_MS = 5000;
+
+const espera = (ms: number) => new Promise<void>((r) => setTimeout(r, ms));
+
+export class AlicateAoVivo {
+  private s: SituacaoAlicate = { estado: 'parado', leitura: null, quando: null, erro: null, reconectando: false };
+  private iniciado = false;
+  private id: string | null = null;
+  /** Muda a cada conexão, queda ou desconexão: o que é de uma tentativa antiga é ignorado. */
+  private vez = 0;
+  private parouManual = false;
+  /** Já chegou leitura (só reconecta sozinho depois de ter funcionado). */
+  private funcionou = false;
+  private vigia: ReturnType<typeof setInterval> | null = null;
+
+  constructor(
+    private ble: Ble,
+    private aoMudar: (s: SituacaoAlicate) => void,
+    private op: {
+      pausa?: (ms: number) => Promise<void>;
+      tempoProcura?: number;
+      /** Quanto tempo tenta reconectar sozinho depois de cair (ms). */
+      tempoReconectar?: number;
+      memoria?: { ler(): string | null; gravar(id: string): void };
+    } = {},
+  ) {}
+
+  situacao(): SituacaoAlicate { return { ...this.s }; }
+
+  private lendo() { return this.s.estado === 'lendo'; }
+  private pausa(ms: number) { return (this.op.pausa ?? espera)(ms); }
+  private mudar(p: Partial<SituacaoAlicate>) {
+    this.s = { ...this.s, ...p };
+    this.aoMudar(this.situacao());
+  }
+
+  private async procurar(vez: number): Promise<string | null> {
+    let achado: string | null = null;
+    const limite = this.op.tempoProcura ?? 15000;
+    for (let t = 0; t < limite && !achado && vez === this.vez; t += 250) {
+      if (t % REFAZER_PROCURA_MS === 0) {
+        if (t > 0) { try { await this.ble.stopLEScan(); } catch { /* já parou */ } }
+        await this.ble.requestLEScan({ allowDuplicates: true }, (r: ScanResult) => {
+          if (!achado && nomeDeAlicate(r.localName || r.device.name || '')) achado = r.device.deviceId;
+        });
+      }
+      if (!achado) await this.pausa(250);
+    }
+    try { await this.ble.stopLEScan(); } catch { /* já parou */ }
+    return achado;
+  }
+
+  /** Código do modelo em FFF2; null se o aparelho não deixar ler. */
+  private async modelo(id: string): Promise<number | null> {
+    try {
+      const v = await this.ble.read(id, SERVICO_ALICATE, CARAC_APARELHO_ALICATE);
+      return v.byteLength > 0 ? v.getUint8(0) : null;
+    } catch { return null; }
+  }
+
+  async conectar(auto = false): Promise<void> {
+    if (this.s.estado !== 'parado' && this.s.estado !== 'erro') return;
+    if (!auto) { this.parouManual = false; this.funcionou = false; this.mudar({ reconectando: false }); }
+    const vez = ++this.vez;
+    this.mudar({ estado: 'conectando', erro: null, leitura: null, quando: null });
+    try {
+      if (!this.iniciado) { await this.ble.initialize(); this.iniciado = true; }
+      if (!(await this.ble.isEnabled())) await this.ble.requestEnable();
+      let id: string | null = this.op.memoria?.ler() || null;
+      if (id) {
+        try { await this.ble.connect(id, () => this.caiu(vez), { timeout: 8000 }); } catch { id = null; }
+        if (vez !== this.vez) { if (id) await this.soltar(id); return; }
+      }
+      if (!id) {
+        this.mudar({ estado: 'procurando' });
+        id = await this.procurar(vez);
+        if (vez !== this.vez) return;
+        if (!id) {
+          this.mudar({ estado: 'erro', erro: 'Alicate não encontrado. Ligue o CMS061, segure a tecla Tab até aparecer o Bluetooth no visor, feche o app iMeter e toque em Conectar de novo.' });
+          return;
+        }
+        this.mudar({ estado: 'conectando' });
+        await this.ble.connect(id, () => this.caiu(vez), { timeout: 15000 });
+        if (vez !== this.vez) { await this.soltar(id); return; }
+      }
+      this.id = id;
+      this.mudar({ estado: 'iniciando' });
+      const modelo = await this.modelo(id);
+      if (vez !== this.vez) return;
+      if (modelo !== null && modelo !== MODELO_CMS061) {
+        this.op.memoria?.gravar('');
+        await this.falhar('O aparelho encontrado não é o alicate CMS061. Desligue os outros medidores OWON por perto e toque em Conectar de novo.');
+        return;
+      }
+      this.op.memoria?.gravar(id);
+      this.vigiar(vez);
+      await this.ble.startNotifications(id, SERVICO_ALICATE, CARAC_DADOS_ALICATE, (v) => this.chegou(vez, v));
+      for (let t = 0; t < 5000 && vez === this.vez && !this.lendo(); t += 250) await this.pausa(250);
+      if (vez !== this.vez || this.lendo()) return;
+      await this.falhar('O alicate conectou mas não mandou as leituras. Feche o app iMeter de vez, desligue e ligue o alicate e toque em Conectar de novo.');
+    } catch (e) {
+      if (vez !== this.vez) return;
+      await this.falhar(`Não deu para conectar: ${e instanceof Error ? e.message : String(e)}`);
+    }
+  }
+
+  private async falhar(erro: string) {
+    this.vez++;
+    this.pararVigia();
+    await this.soltar(this.id);
+    this.id = null;
+    this.mudar({ estado: 'erro', erro });
+  }
+
+  private chegou(vez: number, v: DataView) {
+    if (vez !== this.vez) return;
+    const l = lerQuadros(new Uint8Array(v.buffer, v.byteOffset, v.byteLength)).at(-1);
+    if (!l) return;
+    this.funcionou = true;
+    this.mudar({ estado: 'lendo', reconectando: false, leitura: l, quando: Date.now() });
+  }
+
+  /** Aperta uma tecla do alicate. O estado na tela só muda quando o próprio alicate responde com a leitura nova. */
+  async tecla(codigo: number): Promise<boolean> {
+    if (!this.id || !this.lendo()) return false;
+    try {
+      await this.ble.write(this.id, SERVICO_ALICATE, CARAC_TECLAS_ALICATE, new DataView(comandoTecla(codigo).buffer));
+      return true;
+    } catch { return false; }
+  }
+
+  private caiu(vez: number) {
+    if (vez !== this.vez) return;
+    this.pararVigia();
+    this.id = null;
+    this.vez++;
+    if (this.funcionou && !this.parouManual) {
+      const jaTentando = this.s.reconectando;
+      this.mudar({ estado: 'erro', erro: 'A conexão caiu. Reconectando…', reconectando: true });
+      if (jaTentando) return; // caiu de novo no meio de uma tentativa: o laço que já roda continua
+      void this.reconectar(this.op.tempoReconectar ?? 600_000);
+      return;
+    }
+    this.mudar({ estado: 'erro', erro: 'O alicate desconectou. Toque em Conectar de novo.' });
+  }
+
+  /** Tenta voltar a cada ~3 s até o limite; para se o técnico conectar ou desconectar à mão. */
+  private async reconectar(limite: number) {
+    for (let t = 0; t < limite; t += 3000) {
+      await this.pausa(3000);
+      if (this.parouManual || !this.s.reconectando) return;
+      if (this.s.estado === 'erro') {
+        const inicio = Date.now();
+        await this.conectar(true);
+        t += Date.now() - inicio;
+      }
+      if (this.lendo()) return;
+    }
+    if (this.parouManual || this.lendo() || !this.s.reconectando) return;
+    this.mudar({ reconectando: false });
+    await this.falhar('O alicate desconectou e não voltou. Confira se está ligado e perto, e toque em Conectar.');
+  }
+
+  /** Confere a cada 2 s se as leituras continuam chegando; se pararem, solta a conexão e reconecta. */
+  private vigiar(vez: number) {
+    this.pararVigia();
+    this.vigia = setInterval(() => {
+      if (vez !== this.vez) { this.pararVigia(); return; }
+      if (this.lendo() && this.s.quando !== null && Date.now() - this.s.quando > SEM_LEITURA_ALICATE_MS) {
+        const id = this.id;
+        this.caiu(vez);
+        void this.soltar(id);
+      }
+    }, 2000);
+  }
+
+  private pararVigia() {
+    if (this.vigia) clearInterval(this.vigia);
+    this.vigia = null;
+  }
+
+  private async soltar(id: string | null) {
+    if (id) { try { await this.ble.disconnect(id); } catch { /* já caiu */ } }
+  }
+
+  async desconectar(): Promise<void> {
+    this.parouManual = true;
+    this.pararVigia();
+    this.vez++;
+    if (this.s.estado === 'procurando') { try { await this.ble.stopLEScan(); } catch { /* não estava procurando */ } }
+    const id = this.id;
+    this.id = null;
+    await this.soltar(id);
+    this.mudar({ estado: 'parado', erro: null, reconectando: false });
+  }
+}
