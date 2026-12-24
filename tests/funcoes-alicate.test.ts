@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import { lerQuadros } from '../src/bluetooth/cms061';
-import { blocoDe, irParaFuncao, posicaoDe, precisaTirarPontas, proximaFuncao, type PosicaoFuncao } from '../src/bluetooth/funcoesAlicate';
+import { blocoDe, irParaFuncao, posicaoDe, precisaTirarPontas, proximaFuncao, teclaFDe, type PosicaoFuncao } from '../src/bluetooth/funcoesAlicate';
 
 const ler = (hex: string) => lerQuadros(Uint8Array.from(hex.split(' ').map((x) => parseInt(x, 16))))[0];
 /** Quadros mandados pelo CMS061 de verdade em cada função. */
@@ -33,6 +33,9 @@ describe('troca de função dentro do bloco', () => {
     expect(['ohm', 'continuidade', 'diodo'].map((p) => proximaFuncao(p as PosicaoFuncao))).toEqual(['continuidade', 'diodo', 'ohm']);
     expect(proximaFuncao('mvac')).toBe('vdc');
     expect(blocoDe('hz')).toEqual(['cap', 'hz', 'ncv']);
+  });
+  it('indica a tecla F de cada bloco', () => {
+    expect((['aac', 'mvdc', 'diodo', 'hz'] as const).map(teclaFDe)).toEqual(['F1', 'F2', 'F3', 'F4']);
   });
   it('aperta só as vezes necessárias, esperando a leitura mudar', async () => {
     const a = alicate('ohm');

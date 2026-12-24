@@ -14,7 +14,7 @@ import { GraficoAlicate } from './alicate/GraficoAlicate';
 import { fmt } from './campos';
 import { Chave } from './comp/Chave';
 import { Icone } from './comp/Icone';
-import { NOME_POSICAO, blocoDe, irParaFuncao, posicaoDe, proximaFuncao, type FimDaTroca, type PosicaoFuncao } from '../bluetooth/funcoesAlicate';
+import { NOME_POSICAO, TECLAS_F, teclaFDe, blocoDe, irParaFuncao, posicaoDe, proximaFuncao, type FimDaTroca, type PosicaoFuncao } from '../bluetooth/funcoesAlicate';
 import type { DadoBruto } from '../bluetooth/registroAlicate';
 import { RegistroBluetooth, gravandoBluetooth } from './RegistroBluetooth';
 import { ReguaAlicate, SimboloFuncao } from './VisorAlicate';
@@ -300,6 +300,10 @@ export function AlicateBluetooth({ unidade }: { unidade: UnidadePressao }) {
         </div>
       )}
       {avisoTroca && <p class="foto-aviso" role="alert"><Icone nome="alerta" />{avisoTroca}</p>}
+      <div class="ali-teclas-f">
+        <span>Para mudar de bloco, aperte no alicate:</span>
+        <ul>{TECLAS_F.map((t) => <li key={t.tecla} class={posicao && teclaFDe(posicao) === t.tecla ? 'atual' : ''}><b>{t.tecla}</b> {t.bloco}</li>)}</ul>
+      </div>
 
       <div class="ali-grade" role="group" aria-label="Teclas do alicate">
         {TECLAS.map((t) => (
@@ -308,8 +312,7 @@ export function AlicateBluetooth({ unidade }: { unidade: UnidadePressao }) {
         ))}
       </div>
       {falhou && <p class="foto-aviso" role="alert"><Icone nome="alerta" />O alicate não recebeu a tecla. Tente de novo mais perto.</p>}
-      {semHz && l.funcao !== 'hz' && l.funcao !== 'duty' && <p class="foto-aviso" role="status"><Icone nome="alerta" />O alicate recebeu, mas não saiu de {l.nome}. O Hz / % só alterna com o alicate já em Frequência: aperte a tecla da capacitância no alicate e depois toque em Frequência aqui.</p>}
-      <p class="nota">Os botões de cima trocam a função dentro do bloco em que o alicate está. Para mudar de bloco (corrente, tensão, resistência ou capacitância), use as teclas F1 a F4 do alicate: os botões mudam junto.</p>
+      {semHz && l.funcao !== 'hz' && l.funcao !== 'duty' && <p class="foto-aviso" role="status"><Icone nome="alerta" />O alicate recebeu, mas não saiu de {l.nome}. O Hz / % só alterna com o alicate já em Frequência: aperte F4 no alicate e depois toque em Frequência aqui.</p>}
       <button type="button" class="botao botao-secundario" onClick={() => setRegistro(true)}>Registro do Bluetooth{gravandoBluetooth() ? ' (gravando)' : ''}</button>
       <RegistroBluetooth aberta={registro} aoFechar={() => setRegistro(false)} />
     </div>

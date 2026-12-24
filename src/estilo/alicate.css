@@ -152,3 +152,9 @@ body:has(.alg-config) .folha-fundo { z-index: 210; }
 .ali-bloco button.indo { color: var(--cor-tinta); box-shadow: inset 0 0 0 2px #FFD23F; animation: ali-indo 0.8s ease-in-out infinite alternate; }
 @keyframes ali-indo { to { opacity: 0.5; } }
 @media (prefers-reduced-motion: reduce) { .ali-bloco button.indo { animation: none; } }
+/* Só indicação, sem cara de botão: estas teclas ficam no alicate. */
+.ali-teclas-f { padding: 0 4px; color: var(--cor-tinta-suave); font-size: 14px; }
+.ali-teclas-f ul { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 4px 12px; margin: 6px 0 0; padding: 0; list-style: none; font-size: 15px; }
+.ali-teclas-f b { display: inline-block; min-width: 34px; margin-right: 4px; border-radius: 7px; text-align: center; color: var(--cor-tinta); }
+.ali-teclas-f .atual { color: var(--cor-tinta); font-weight: 700; }
+.ali-teclas-f .atual b { background: #FFD23F; color: #1A1400; }

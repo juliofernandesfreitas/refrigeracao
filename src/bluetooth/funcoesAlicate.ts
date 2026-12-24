@@ -27,6 +27,12 @@ export function posicaoDe(l: LeituraAlicate): PosicaoFuncao | null {
   return f === 'osciloscopio' || f === 'outra' ? null : f;
 }
 
+/** Tecla do alicate que abre cada bloco, na mesma ordem de BLOCOS. O app não tem comando para elas: só indica qual apertar. */
+export const TECLAS_F = [
+  { tecla: 'F1', bloco: 'Corrente' }, { tecla: 'F2', bloco: 'Tensão' }, { tecla: 'F3', bloco: 'Resistência' }, { tecla: 'F4', bloco: 'Capacitância' },
+] as const;
+export const teclaFDe = (p: PosicaoFuncao) => TECLAS_F[BLOCOS.findIndex((b) => b.includes(p))].tecla;
+
 export const blocoDe = (p: PosicaoFuncao): readonly PosicaoFuncao[] => BLOCOS.find((b) => b.includes(p))!;
 
 export function proximaFuncao(p: PosicaoFuncao): PosicaoFuncao {

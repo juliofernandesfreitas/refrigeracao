@@ -15,6 +15,14 @@ export interface Novidade {
 
 export const NOVIDADES: readonly Novidade[] = [
   {
+    id: '2026-12-24 13:05',
+    versao: '0.1.163',
+    titulo: 'Alicate: qual tecla F apertar',
+    itens: [
+      'A tela do alicate mostra a tecla de cada bloco no aparelho: F1 corrente, F2 tensão, F3 resistência e F4 capacitância. O bloco em uso fica destacado.',
+    ],
+  },
+  {
     id: '2026-12-24 12:51',
     versao: '0.1.162',
     titulo: 'Alicate: troca de função com um toque',
