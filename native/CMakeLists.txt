@@ -1,6 +1,6 @@
 cmake_minimum_required(VERSION 3.22.1)
 
-project(refrigeracao_native VERSION 0.1.0 LANGUAGES CXX)
+project(refrigeracao_native VERSION 0.1.0 LANGUAGES C CXX)
 
 set(CMAKE_CXX_STANDARD 20)
 set(CMAKE_CXX_STANDARD_REQUIRED ON)
@@ -49,6 +49,33 @@ if(NOT ANDROID AND REFSIM_VULKAN_INCLUDE_DIR)
 endif()
 
 set_target_properties(refrigeracao_vk_caps PROPERTIES POSITION_INDEPENDENT_CODE ON)
+
+# Motor 2D (V0.1 parte 2): o mesmo codigo roda no aparelho e nos testes do computador, sem jni.h nem android/*.
+add_subdirectory(third_party)
+include(cmake/CompileShaders.cmake)
+
+set(REFSIM_SHADER_OUTPUT_DIR "${CMAKE_CURRENT_BINARY_DIR}/shaders" CACHE PATH "Destino dos .spv")
+refsim_compile_shaders(refsim_shaders "${REFSIM_SHADER_OUTPUT_DIR}"
+    "${CMAKE_CURRENT_SOURCE_DIR}/shaders/tube.vert"
+    "${CMAKE_CURRENT_SOURCE_DIR}/shaders/tube.frag"
+)
+
+add_library(refsim_engine STATIC
+    "${CMAKE_CURRENT_SOURCE_DIR}/vk_engine/rhi/context.cpp"
+    "${CMAKE_CURRENT_SOURCE_DIR}/vk_engine/rhi/vma_impl.cpp"
+    "${CMAKE_CURRENT_SOURCE_DIR}/vk_engine/render2d/tube_renderer.cpp"
+)
+# Avisos das bibliotecas de terceiros nao sao do projeto.
+set_source_files_properties("${CMAKE_CURRENT_SOURCE_DIR}/vk_engine/rhi/vma_impl.cpp" PROPERTIES COMPILE_OPTIONS "-w")
+target_include_directories(refsim_engine PUBLIC "${CMAKE_CURRENT_SOURCE_DIR}/vk_engine")
+target_link_libraries(refsim_engine PUBLIC refsim_volk refsim_vma)
+set_target_properties(refsim_engine PROPERTIES POSITION_INDEPENDENT_CODE ON)
+add_dependencies(refsim_engine refsim_shaders)
+# `VkXxxInfo info{VK_STRUCTURE_TYPE_...}` zera o resto de proposito; o aviso so faz ruido aqui.
+target_compile_options(refsim_engine PUBLIC -Wno-missing-field-initializers)
+if(ANDROID)
+    target_link_libraries(refsim_engine PUBLIC log)
+endif()
 
 if(ANDROID)
     set(REFSIM_JNI_ENTRY
@@ -108,4 +135,13 @@ else()
     find_package(Threads REQUIRED)
     target_link_libraries(vk_engine_logic_test PRIVATE Threads::Threads)
     add_test(NAME vk_engine_logic_test COMMAND vk_engine_logic_test)
+
+    # Testes com GPU por software (lavapipe) e Validation Layers; exigem glslc e spirv-opt no computador.
+    function(refsim_gpu_test name)
+        add_executable(${name} "${CMAKE_CURRENT_SOURCE_DIR}/tests/${name}.cpp")
+        target_link_libraries(${name} PRIVATE refsim_engine Threads::Threads)
+        target_compile_definitions(${name} PRIVATE "REFSIM_SHADER_DIR=\"${REFSIM_SHADER_OUTPUT_DIR}\"")
+        add_test(NAME ${name} COMMAND ${name})
+    endfunction()
+    refsim_gpu_test(vk_render_test)
 endif()
