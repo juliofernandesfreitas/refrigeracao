@@ -5,23 +5,26 @@
  * Se o SR chega a zero, forma flash gas antes da válvula (perde capacidade, oscila e desgasta o orifício).
  */
 import dens from '../data/densidade-liquido.json';
-import { temperaturaSaturacao } from './saturacao';
+import { fluido, temperaturaSaturacao } from './saturacao';
 import { manometricaParaAbsoluta, UNIDADES, type UnidadePressao } from './unidades';
 
 const G = 9.80665;
-const TMIN: number = dens.tmin;
 const TABELA = dens.fluidos as Record<string, (number | null)[]>;
 
 /** Densidade do líquido saturado (kg/m³) na temperatura tC, interpolando a tabela do CoolProp. */
 export function densidadeLiquido(fluidoId: string, tC: number): number | null {
   const tab = TABELA[fluidoId];
   if (!tab) return null;
-  const i = Math.floor(tC - TMIN);
+  const { tmin } = fluido(fluidoId);
+  const i = Math.floor(tC - tmin);
   if (i < 0 || i + 1 >= tab.length) return null;
   const a = tab[i], b = tab[i + 1];
   if (a == null || b == null) return null;
-  return a + (b - a) * (tC - (TMIN + i));
+  return a + (b - a) * (tC - (tmin + i));
 }
+
+/** Alguns fluidos antigos só têm pressão de vapor publicada, sem densidade. */
+export const temDensidade = (fluidoId: string): boolean => TABELA[fluidoId] !== undefined;
 
 export interface EntradaLinha {
   fluido: string;

@@ -15,6 +15,18 @@ export interface Novidade {
 
 export const NOVIDADES: readonly Novidade[] = [
   {
+    id: '2026-12-24 03:40',
+    versao: '0.1.149',
+    titulo: 'Todos os fluidos, dos antigos aos mais novos',
+    itens: [
+      'A lista foi de 26 para 240 fluidos: antigos que não se fabricam mais (R-11, R-500, R-401A, R-409A), retrofits (R-417A, R-438A, R-453A), novos de baixo GWP (R-471A, R-515B, R-466A), naturais e de ultrabaixa temperatura.',
+      'Valem na P×T, no Diagnóstico, no simulador e na ficha do fluido. Os 26 de antes continuam na frente e com os mesmos valores.',
+      'A busca também acha pelo nome comercial: MP39, HP80, MO29, FX10.',
+      '"Ver todos" mostra os fluidos em grupos; toque no nome do grupo para abrir.',
+      'Quando não achei uma segunda tabela para conferir, ou ela difere do cálculo, a P×T avisa. Os que não têm dado confiável ficaram de fora, e a busca diz o motivo.',
+    ],
+  },
+  {
     id: '2026-12-24 03:00',
     versao: '0.1.148',
     titulo: 'Alicate: zeros iguais aos do visor',
