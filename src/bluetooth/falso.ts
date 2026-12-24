@@ -104,7 +104,7 @@ export function bleFalso(): Ble {
     disconnect: async (id) => { parar(id); },
     getServices: async () => [],
     read: async (_id, _s, c) => new DataView((c === CARAC_APARELHO_ALICATE ? Uint8Array.from([MODELO_CMS061, 0, 1, 4, 0, 0]) : new Uint8Array(0)).buffer),
-    write: async (_id, _s, c, v) => { if (c === CARAC_TECLAS_ALICATE) alicate.tecla(v.getUint8(0)); },
+    write: async (_id, _s, c, v) => { if (c === CARAC_TECLAS_ALICATE) { if (v.getUint8(1) === 1) alicate.tecla(v.getUint8(0)); } },
     writeWithoutResponse: async () => {},
     startNotifications: async (id, servico, c, cb) => {
       if (c === CARAC_DADOS_ALICATE) {

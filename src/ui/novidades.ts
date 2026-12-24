@@ -15,6 +15,15 @@ export interface Novidade {
 
 export const NOVIDADES: readonly Novidade[] = [
   {
+    id: '2026-12-24 12:10',
+    versao: '0.1.160',
+    titulo: 'Alicate: tecla Brilho pelo app',
+    itens: [
+      'Nova tecla Brilho junto das outras: muda o brilho da tela do alicate pelo celular.',
+      '"Descobrir teclas" agora testa o toque demorado, para procurar um jeito de trocar de função pelo app.',
+    ],
+  },
+  {
     id: '2026-12-24 12:02',
     versao: '0.1.159',
     titulo: 'Alicate 3D mais realista',

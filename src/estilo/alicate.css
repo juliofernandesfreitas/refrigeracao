@@ -45,7 +45,7 @@
 .ali-tecla small { color: var(--cor-tinta-suave); font-size: 12px; font-weight: 400; }
 .ali-tecla:active { transform: scale(0.97); }
 .ali-tecla.acesa { background: var(--cor-nav-ativa); border-color: var(--cor-baixa); box-shadow: inset 0 0 0 1px var(--cor-baixa); }
-.ali-tecla.pico { grid-column: 1 / -1; background: var(--cor-atencao-fundo); border-color: var(--cor-atencao); color: var(--cor-atencao); }
+.ali-tecla.pico { grid-column: span 2; background: var(--cor-atencao-fundo); border-color: var(--cor-atencao); color: var(--cor-atencao); }
 .ali-tecla.pico small { color: inherit; }
 .ali-tecla.pico.acesa { box-shadow: inset 0 0 0 2px var(--cor-atencao); }
 .ali .nota { margin: 0; }
