@@ -15,6 +15,16 @@ export interface Novidade {
 
 export const NOVIDADES: readonly Novidade[] = [
   {
+    id: '2026-12-24 12:51',
+    versao: '0.1.162',
+    titulo: 'Alicate: troca de função com um toque',
+    itens: [
+      'As funções do bloco em que o alicate está viraram botões: A DC e A AC; V e mV, DC e AC; Resistência, Continuidade e Diodo; Capacitância, Frequência e NCV.',
+      'O app aperta a tecla Função quantas vezes precisar e confere a leitura a cada passo. Com tensão nas pontas, ele não passa pelos mV: pede para tirar as pontas antes.',
+      'Para mudar de bloco, continue usando F1 a F4 no alicate: os botões mudam junto.',
+    ],
+  },
+  {
     id: '2026-12-24 12:28',
     versao: '0.1.161',
     titulo: 'Alicate: tecla Função e registro do Bluetooth',

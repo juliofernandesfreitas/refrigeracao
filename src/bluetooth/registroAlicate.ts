@@ -19,7 +19,8 @@ export const canalCurto = (uuid: string) => (/^0000[0-9a-f]{4}-0000-1000-8000-00
 /** Função e marcas do visor; o número fica fora, porque muda o tempo todo. */
 export function resumoDaLeitura(l: LeituraAlicate): string {
   const marcas = [l.auto && 'AUTO', l.hold && 'HOLD', l.rel && 'REL', l.min && 'MIN', l.max && 'MAX', l.inrush && 'INRUSH', l.osciloscopio && 'OSC'].filter(Boolean);
-  return [l.nome, ...marcas].join(' ');
+  // As funções de mV têm o mesmo nome das de V: a unidade separa.
+  return [l.nome, /^mV/.test(l.unidade) && (l.funcao === 'vdc' || l.funcao === 'vac') && 'mV', ...marcas].filter(Boolean).join(' ');
 }
 
 export class RegistroAlicate {
@@ -37,7 +38,7 @@ export class RegistroAlicate {
     // Fora do formato das leituras: é o que mais interessa, porque não se sabe o que é.
     if (!leitura) return this.por(d, 'Sinal diferente');
     const b = d.bytes.subarray(d.bytes.length - QUADRO);
-    const marca = `${((b[0] | (b[1] << 8)) >> 6) & 0x1f} ${b[12]} ${b[13]} ${b[14]}`;
+    const marca = `${resumoDaLeitura(leitura)} ${b[12]} ${b[13]} ${b[14]}`;
     if (marca === this.ultima) return false;
     this.ultima = marca;
     return this.por({ ...d, bytes: b }, resumoDaLeitura(leitura));

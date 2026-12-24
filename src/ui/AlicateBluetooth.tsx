@@ -14,6 +14,7 @@ import { GraficoAlicate } from './alicate/GraficoAlicate';
 import { fmt } from './campos';
 import { Chave } from './comp/Chave';
 import { Icone } from './comp/Icone';
+import { NOME_POSICAO, blocoDe, irParaFuncao, posicaoDe, proximaFuncao, type FimDaTroca, type PosicaoFuncao } from '../bluetooth/funcoesAlicate';
 import type { DadoBruto } from '../bluetooth/registroAlicate';
 import { RegistroBluetooth, gravandoBluetooth } from './RegistroBluetooth';
 import { ReguaAlicate, SimboloFuncao } from './VisorAlicate';
@@ -122,6 +123,13 @@ function motivoFora(l: LeituraAlicate): string {
   return 'Sem corrente na garra';
 }
 
+const AVISO_TROCA: Record<Exclude<FimDaTroca, 'chegou'>, string> = {
+  'nao-mudou': 'O alicate não chegou nessa função. Tente de novo ou use a tecla dele.',
+  'nao-recebeu': 'O alicate não recebeu a tecla. Tente de novo mais perto.',
+  pontas: 'Tire as pontas do circuito primeiro: tem tensão nelas e, para chegar lá, o alicate passa pelos mV.',
+  caiu: 'A conexão caiu no meio da troca. Confira a função no visor do alicate.',
+};
+
 /** Mínimo, média ou máximo numa linha só: texto comprido usa letra menor. */
 function Numero({ texto }: { texto: string }) {
   return <b class={texto.length > 9 ? 'muito-longo' : texto.length > 7 ? 'longo' : ''}>{texto}</b>;
@@ -132,6 +140,8 @@ export function AlicateBluetooth({ unidade }: { unidade: UnidadePressao }) {
   const ligada = useCorrenteNoDiagnostico();
   const [falhou, setFalhou] = useState(false);
   const [semHz, setSemHz] = useState(false);
+  const [indoPara, setIndoPara] = useState<PosicaoFuncao | null>(null);
+  const [avisoTroca, setAvisoTroca] = useState('');
   const [registro, setRegistro] = useState(false);
   const [grafico, setGrafico] = useState(false);
   const [endereco, setEndereco] = useState('');
@@ -217,6 +227,18 @@ export function AlicateBluetooth({ unidade }: { unidade: UnidadePressao }) {
       setSemHz(f !== undefined && f !== 'hz' && f !== 'duty');
     }, 1500);
   };
+  const posicao = posicaoDe(l);
+  const trocar = async (alvo: PosicaoFuncao) => {
+    setAvisoTroca('');
+    setSemHz(false);
+    setIndoPara(alvo);
+    const fim = await irParaFuncao(alvo, {
+      ler: () => { const x = situacaoAlicate(); return x.estado === 'lendo' ? x.leitura : null; },
+      apertar: () => apertarTecla(1), esperar: (ms) => new Promise((ok) => setTimeout(ok, ms)),
+    });
+    setIndoPara(null);
+    setAvisoTroca(fim === 'chegou' ? '' : AVISO_TROCA[fim]);
+  };
   const escala = escalaDe(l);
   const mostrado = l.valor === null ? null : l.valor / l.fator;
   const cheio = escala && mostrado !== null ? Math.min(1, Math.abs(mostrado) / escala) : l.texto === 'OL' ? 1 : 0;
@@ -269,15 +291,25 @@ export function AlicateBluetooth({ unidade }: { unidade: UnidadePressao }) {
         <Chave ligada={ligada} rotulo="Corrente no Diagnóstico" aoMudar={definirCorrenteNoDiagnostico} />
       </div>
 
+      {posicao && (
+        <div class="ali-bloco" role="group" aria-label="Funções deste bloco" style={{ gridTemplateColumns: `repeat(${blocoDe(posicao).length}, minmax(0, 1fr))` }}>
+          {blocoDe(posicao).map((f) => (
+            <button type="button" key={f} class={`${f === posicao ? 'ativa' : ''}${f === indoPara ? ' indo' : ''}`} aria-pressed={f === posicao} disabled={indoPara !== null}
+              onClick={() => { if (f !== posicao) void trocar(f); }}>{NOME_POSICAO[f]}</button>
+          ))}
+        </div>
+      )}
+      {avisoTroca && <p class="foto-aviso" role="alert"><Icone nome="alerta" />{avisoTroca}</p>}
+
       <div class="ali-grade" role="group" aria-label="Teclas do alicate">
         {TECLAS.map((t) => (
           <button type="button" class={`ali-tecla${t.codigo === 0x0d ? ' pico' : ''}${acesa(t, l) ? ' acesa' : ''}`} aria-pressed={t.codigo === 1 || t.codigo === 9 ? undefined : acesa(t, l)}
-            onClick={() => void apertar(t.codigo)}>{t.nome}<small>{t.codigo === 1 ? (['vdc', 'vac', 'adc', 'aac'].includes(l.funcao) ? 'AC / DC' : 'Próxima') : t.original}</small></button>
+            disabled={indoPara !== null} onClick={() => { setAvisoTroca(''); void apertar(t.codigo); }}>{t.nome}<small>{t.codigo === 1 && posicao ? `→ ${NOME_POSICAO[proximaFuncao(posicao)]}` : t.original}</small></button>
         ))}
       </div>
       {falhou && <p class="foto-aviso" role="alert"><Icone nome="alerta" />O alicate não recebeu a tecla. Tente de novo mais perto.</p>}
-      {semHz && l.funcao !== 'hz' && l.funcao !== 'duty' && <p class="foto-aviso" role="status"><Icone nome="alerta" />O alicate recebeu, mas não saiu de {l.nome}. O Hz / % só alterna com o alicate já em Frequência: aperte a tecla da capacitância no alicate e depois toque em Função aqui, até chegar em Frequência.</p>}
-      <p class="nota">A tecla <b>Função</b> passa para a próxima função do mesmo bloco, como de AC para DC ou de capacitância para frequência. Para mudar de bloco (corrente, tensão, resistência ou capacitância), use as teclas F1 a F4 do alicate: a tela acompanha.</p>
+      {semHz && l.funcao !== 'hz' && l.funcao !== 'duty' && <p class="foto-aviso" role="status"><Icone nome="alerta" />O alicate recebeu, mas não saiu de {l.nome}. O Hz / % só alterna com o alicate já em Frequência: aperte a tecla da capacitância no alicate e depois toque em Frequência aqui.</p>}
+      <p class="nota">Os botões de cima trocam a função dentro do bloco em que o alicate está. Para mudar de bloco (corrente, tensão, resistência ou capacitância), use as teclas F1 a F4 do alicate: os botões mudam junto.</p>
       <button type="button" class="botao botao-secundario" onClick={() => setRegistro(true)}>Registro do Bluetooth{gravandoBluetooth() ? ' (gravando)' : ''}</button>
       <RegistroBluetooth aberta={registro} aoFechar={() => setRegistro(false)} />
     </div>

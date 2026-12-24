@@ -36,6 +36,9 @@ fatos do protocolo e escrever código próprio.
 - Teclas `[código, 01]`: 1 Select, 2 Range, 3 Hold, 4 Rel, 5 Hz/Duty, 6 Max/Min, 0x0D Inrush. Luz: `[09, 01]`, não confirmada.
 - F1 a F4, setas, Tab e osciloscópio não têm código conhecido. Select passa para a próxima função do bloco atual:
   AC/DC em corrente; no bloco da capacitância chega à frequência (conferido no aparelho). Hz/Duty só age em Frequência.
+  Ordem no aparelho: A DC, A AC | V DC, V AC, mV DC, mV AC | Ω, continuidade, diodo | capacitância, Hz, NCV. O app aperta Select até
+  chegar na função tocada, conferindo cada leitura. FFF4 não traz sinal de tecla. Há também FFF5 (só leitura) e o serviço AE00
+  (escreve AE01, avisa AE02), que parece ser do fabricante do chip: não escrever nele.
 - Prefixo: 1 = n, 2 = µ, 3 = m, 4 = nenhum, 5 = k, 6 = M (0 e 7 não confirmados: sem leitura).
 
 ## Etapa 1
