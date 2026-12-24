@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import {
-  SEM_ESTATISTICA, TECLAS, codigosParaDescobrir, comandoTecla, correnteParaDiagnostico, escalaDe, lerQuadros, marcasDaEscala, modoManual, montarQuadro, nomeDeAlicate, somarEstatistica,
+  SEM_ESTATISTICA, TECLAS, codigosParaDescobrir, comandoTecla, correnteParaDiagnostico, escalaDe, lerQuadros, marcasDaEscala, modoManual, montarQuadro, nomeDeAlicate, somarEstatistica, textoDoVisor,
 } from '../src/bluetooth/cms061';
 
 const hex = (s: string) => Uint8Array.from(s.trim().split(/\s+/).map((x) => parseInt(x, 16)));
@@ -107,6 +107,15 @@ describe('escala, teclas e nome', () => {
   it('faixas de capacitância e frequência do visor: 2 nF, 20 Hz, 200 Hz e 2 kHz', () => {
     const f = (funcao: number, casas: number, prefixo: number) => escalaDe(lerQuadros(montarQuadro({ funcao, contagem: 0, casas, prefixo }))[0]);
     expect([f(5, 3, 1), f(6, 3, 4), f(6, 2, 4), f(6, 4, 5)]).toEqual([2, 20, 200, 2]);
+  });
+  it('zeros à esquerda, como nas fotos do visor', () => {
+    const v = (funcao: number, contagem: number, casas: number, prefixo = 4, negativo = false) =>
+      textoDoVisor(lerQuadros(montarQuadro({ funcao, contagem, casas, prefixo, negativo }))[0]);
+    expect([v(3, 0, 0), v(3, 0, 1), v(3, 0, 2), v(2, 4, 1), v(2, 44, 2)]).toEqual(['0000', '000,0', '00,00', '000,4', '00,44']);
+    expect([v(0, 1, 4), v(0, 0, 3), v(0, 0, 2), v(1, 0, 1)]).toEqual(['0,0001', '00,000', '000,00', '0000,0']);
+    expect([v(1, 145, 2, 3), v(0, 155, 3, 3), v(0, 20, 3, 3, true)]).toEqual(['001,45', '00,155', '-00,020']);
+    expect([v(5, 0, 3, 1), v(6, 0, 3), v(6, 0, 2), v(6, 0, 4, 5), v(7, 0, 1)]).toEqual(['0,000', '00,000', '000,00', '0,0000', '000,0']);
+    expect([v(3, 842, 2), v(1, 2203, 1), v(4, 0, 7)]).toEqual(['08,42', '0220,3', 'OL']);
   });
   it('números da régua como no visor', () => {
     expect([200, 20, 100, 2, 3, 600, 1000].map(marcasDaEscala)).toEqual([[0, 50, 100, 150, 200], [0, 5, 10, 15, 20], [0, 25, 50, 75, 100], [0, 1, 2], [0, 1, 2, 3], [0, 150, 300, 450, 600], [0, 200, 400, 600, 800, 1000]]);

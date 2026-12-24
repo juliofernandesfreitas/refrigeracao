@@ -15,6 +15,14 @@ export interface Novidade {
 
 export const NOVIDADES: readonly Novidade[] = [
   {
+    id: '2026-12-24 03:00',
+    versao: '0.1.148',
+    titulo: 'Alicate: zeros iguais aos do visor',
+    itens: [
+      'O número grande agora mostra os mesmos zeros do alicate em cada faixa: 0000 em 600 A, 000,0 em 200 A, 00,00 em 20 A, 0000,0 em 1000 V. Vale para todas as funções.',
+    ],
+  },
+  {
     id: '2026-12-24 02:40',
     versao: '0.1.147',
     titulo: 'Alicate: escalas iguais às do visor',
