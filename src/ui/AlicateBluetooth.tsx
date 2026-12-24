@@ -327,7 +327,7 @@ export function AlicateBluetooth({ unidade }: { unidade: UnidadePressao }) {
   const ocupado = indoPara !== null || indoAuto;
   /** O app está passando por outras funções; a volta do Auto conta, a troca de escala não. */
   const naFuncao = indoPara !== null && indoEscala === null;
-  const escalas = escalasDe(posicaoDe(l));
+  const escalas = l.funcao === 'duty' ? [] : escalasDe(posicaoDe(l));
   const comAuto = temAutomatico(l);
   const escala = escalaDe(l);
   const mostrado = l.valor === null ? null : l.valor / l.fator;
@@ -401,13 +401,13 @@ export function AlicateBluetooth({ unidade }: { unidade: UnidadePressao }) {
                 onClick={() => escolher(f)}><SimboloPosicao posicao={f} />{NOME_POSICAO[f]}</button>
             ))}
           </div>
-          <p>{indoEscala ? 'Trocando a faixa…' : indoPara !== null ? (daVolta ? 'Trocando… o alicate só anda para a frente' : 'Trocando…') : aba === emUso ? 'O alicate está aqui: toque e o app troca' : `Toque na função e aperte ${aba.tecla} no alicate`}</p>
+          {!(faixas && aba === emUso && (indoAuto || !naFuncao)) && <p>{indoPara !== null ? (daVolta ? 'Trocando… o alicate só anda para a frente' : 'Trocando…') : aba === emUso ? 'O alicate está aqui: toque e o app troca' : `Toque na função e aperte ${aba.tecla} no alicate`}</p>}
         </div>
       </div>
 
       {faixas ? (
-        <div class="ali-faixas" role="group" aria-label="Faixas">
-          <p><b>Faixa</b><button type="button" onClick={() => setFaixas(false)}>Fechar</button></p>
+        <div class={`ali-faixas${escalas.length > 7 ? ' cinco' : ''}`} role="group" aria-label="Faixas">
+          <p><b role="status">{indoEscala ? 'Trocando a faixa…' : indoAuto ? 'Voltando para Auto…' : 'Faixa'}</b><button type="button" onClick={() => setFaixas(false)}>Fechar</button></p>
           <button type="button" class={`${comAuto && l.auto && !ocupado ? 'ativa' : ''}${indoAuto ? ' indo' : ''}`} aria-pressed={comAuto && l.auto} disabled={ocupado || !comAuto}
             onClick={() => { if (!l.auto) void automatico(); }}>Auto</button>
           {escalas.map((x) => {
@@ -417,8 +417,7 @@ export function AlicateBluetooth({ unidade }: { unidade: UnidadePressao }) {
                 onClick={() => { if (!travada) void travarEscala(x); }}>{x.nome}</button>
             );
           })}
-          {!escalas.length && comAuto && <button type="button" class="larga" disabled={ocupado} onClick={() => { setAvisoTroca(''); void apertar(2); }}>Próxima faixa</button>}
-          {!comAuto && <span>{l.nome}: não tem faixa para escolher.</span>}
+          {!escalas.length && <span>{l.nome}: não tem faixa para escolher.</span>}
         </div>
       ) : (
       <div class="ali-grade quatro" role="group" aria-label="Teclas do alicate">

@@ -125,6 +125,9 @@ describe('escala direta', () => {
   type F = { funcao: number; faixas: [number, number][] };
   const V: F = { funcao: 1, faixas: [[4, 4], [3, 4], [2, 4], [1, 4]] };
   const OHM: F = { funcao: 4, faixas: [[2, 4], [4, 5], [3, 5], [2, 5], [4, 6], [3, 6], [2, 6]] };
+  const CAP: F = { funcao: 5, faixas: [[3, 1], [2, 1], [1, 1], [3, 2], [2, 2], [1, 2], [0, 2], [2, 3]] };
+  const HZ: F = { funcao: 6, faixas: [[2, 4], [4, 5], [3, 5], [2, 5], [4, 6], [3, 6]] };
+  const TODAS = [[V, 'vac'], [OHM, 'ohm'], [CAP, 'cap'], [HZ, 'hz']] as const;
   /** `primeiroMuda`: tirar do AUTO já passa para a escala seguinte. A escala nova aparece 200 ms depois do MANUAL. */
   const montar = (f: F, i: number, op: { auto?: boolean; primeiroMuda?: boolean; surdo?: boolean } = {}) => {
     let atual = i, vista = i, auto = op.auto ?? true, toques = 0, relogio = 0, mudaEm = Infinity;
@@ -146,15 +149,15 @@ describe('escala direta', () => {
     };
   };
   it('as escalas da lista são as que a leitura mostra', () => {
-    for (const [f, p] of [[V, 'vac'], [OHM, 'ohm']] as const) {
+    for (const [f, p] of TODAS) {
       const lidas = f.faixas.map((_, i) => montar(f, i).ler());
       expect(escalasDe(p).map((e) => lidas.map((l) => naEscala(l, e)).indexOf(true))).toEqual(f.faixas.map((_, i) => i));
     }
-    expect(escalasDe('hz')).toEqual([]);
+    expect(escalasDe('ncv')).toEqual([]);
     expect(escalasDe(null)).toEqual([]);
   });
   it('chega em qualquer escala e termina travado nela, com o primeiro toque mudando ou não', async () => {
-    for (const primeiroMuda of [false, true]) for (const [f, p] of [[V, 'vac'], [OHM, 'ohm']] as const) {
+    for (const primeiroMuda of [false, true]) for (const [f, p] of TODAS) {
       for (let de = 0; de < f.faixas.length; de++) for (const alvo of escalasDe(p)) {
         const a = montar(f, de, { primeiroMuda });
         expect(await irParaEscala(alvo, a)).toBe('chegou');
@@ -174,6 +177,10 @@ describe('escala direta', () => {
     const a = montar(V, 0);
     expect(await irParaEscala({ nome: '5 V', fundo: 5 }, a)).toBe('nao-mudou');
     expect(a.toques()).toBe(6);
+  });
+  it('2000 µF vale também quando o visor mostra 2,000 mF', () => {
+    const l = lerQuadros(montarQuadro({ funcao: 5, contagem: 1500, casas: 3, prefixo: 3 }))[0];
+    expect(escalasDe('cap').filter((e) => naEscala(l, e)).map((e) => e.nome)).toEqual(['2000 µF']);
   });
   it('220 V não cabe em 200 V', () => expect(escalasDe('vac').map((e) => naoCabe(ler(V220), e))).toEqual([true, true, true, false]));
 });

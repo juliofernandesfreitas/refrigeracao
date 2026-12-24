@@ -49,6 +49,12 @@ const BLOCOS_FALSOS = [['vdc', 'vac', 'mvdc', 'mvac'], ['ohm', 'cont', 'diodo'],
 const FAIXAS_FALSAS: Record<string, readonly (readonly [number, number])[]> = {
   vdc: [[4, 4], [3, 4], [2, 4], [1, 4]], vac: [[4, 4], [3, 4], [2, 4], [1, 4]],
   ohm: [[2, 4], [4, 5], [3, 5], [2, 5], [4, 6], [3, 6], [2, 6]],
+  cap: [[3, 1], [2, 1], [1, 1], [3, 2], [2, 2], [1, 2], [0, 2], [2, 3]],
+  hz: [[2, 4], [4, 5], [3, 5], [2, 5], [4, 6], [3, 6]],
+};
+/** Em cada função: código no quadro, escala em que o automático está, valor e maior contagem do visor. */
+const FALSAS: Record<string, readonly [number, number, number, number]> = {
+  vdc: [0, 1, 24.08, 19999], vac: [1, 2, 220.6, 19999], ohm: [4, 0, 47.2, 19999], cap: [5, 5, 35.1e-6, 1999], hz: [6, 0, 60, 19999],
 };
 
 /** Alicate de mentira: corrente de compressor que oscila; as teclas mudam a leitura como no aparelho. */
@@ -71,7 +77,7 @@ function alicateDeMentira() {
       else if (codigo === 1) e = { ...base, dc: !e.dc };
       else if (codigo === 2) {
         const n = FAIXAS_FALSAS[modo ?? '']?.length;
-        e = { ...e, manual: true, casas: (e.casas + 2) % 3, faixa: n ? ((e.faixa < 0 ? { ohm: 0, vac: 2, vdc: 2 }[modo as 'ohm']! : e.faixa) + 1) % n : -1 };
+        e = { ...e, manual: true, casas: (e.casas + 2) % 3, faixa: n ? ((e.faixa < 0 ? FALSAS[modo!][1] : e.faixa) + 1) % n : -1 };
       }
       else if (codigo === 3) e = { ...e, hold: !e.hold };
       else if (codigo === 4) e = { ...e, rel: !e.rel };
@@ -90,15 +96,16 @@ function alicateDeMentira() {
       if (volta) return montarQuadro({ funcao: [3, 1, 4, 5][volta], contagem: 100 + (k % 5), casas: 2, estado });
       if (modo === 'ncv') return montarQuadro({ funcao: 13, contagem: 0, casas: 0, estado });
       if (modo === 'mvdc' || modo === 'mvac') return montarQuadro({ funcao: modo === 'mvac' ? 1 : 0, contagem: 12 + (k % 3), casas: 2, prefixo: 3, estado: modo === 'mvac' ? estado & ~4 : estado });
-      if (e.faixa >= 0 && FAIXAS_FALSAS[modo ?? '']) {
+      if (e.faixa >= 0 && e.hz !== 2 && FAIXAS_FALSAS[modo ?? '']) {
+        const [funcao, , valor, maior] = FALSAS[modo!];
         const [casas, prefixo] = FAIXAS_FALSAS[modo!][e.faixa];
-        const contagem = Math.round(({ ohm: 47.2, vac: 220.6, vdc: 24.08 }[modo as 'ohm'] / 10 ** ((prefixo - 4) * 3)) * 10 ** casas);
-        return montarQuadro({ funcao: { ohm: 4, vac: 1, vdc: 0 }[modo as 'ohm'], contagem: contagem > 19999 ? 0x100000 | 20000 : contagem, casas, prefixo, estado });
+        const contagem = Math.round((valor / 10 ** ((prefixo - 4) * 3)) * 10 ** casas);
+        return montarQuadro({ funcao, contagem: contagem > maior ? 0x100000 | 20000 : contagem, casas, prefixo, estado });
       }
       if (modo === 'ohm' || modo === 'cap' || modo === 'diodo' || modo === 'cont' || modo === 'ol') {
         if (modo === 'ol') return montarQuadro({ funcao: 4, contagem: 0, casas: 7, estado });
-        const [funcao, contagem, casas] = { ohm: [4, 4720, 2], cap: [5, 3512, 2], diodo: [10, 5530, 4], cont: [11, 38, 2] }[modo] as [number, number, number];
-        return montarQuadro({ funcao, contagem: contagem + Math.round(contagem * 0.01 * Math.sin(k / 8)), casas, estado });
+        const [funcao, contagem, casas] = { ohm: [4, 4720, 2], cap: [5, 351, 1], diodo: [10, 5530, 4], cont: [11, 38, 2] }[modo] as [number, number, number];
+        return montarQuadro({ funcao, contagem: contagem + Math.round(contagem * 0.01 * Math.sin(k / 8)), casas, prefixo: modo === 'cap' ? 2 : 4, estado });
       }
       if (modo === 'vac' || modo === 'vdc') {
         // 220 V que afunda na partida do compressor; ou os 24 V da placa.
