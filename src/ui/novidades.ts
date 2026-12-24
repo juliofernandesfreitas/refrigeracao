@@ -15,6 +15,16 @@ export interface Novidade {
 
 export const NOVIDADES: readonly Novidade[] = [
   {
+    id: '2026-12-24 06:30',
+    versao: '0.1.156',
+    titulo: 'Gráfico 3D com o desenho do alicate de verdade',
+    itens: [
+      'O modelo Alicate agora tem o desenho do aparelho, com a marca JF Refrigera. O visor dele mostra o valor de agora, a faixa e a régua, e muda quando você troca a faixa.',
+      'Corrente: o fio passa na garra. Tensão: entram as pontas de prova nos dois fios e o gráfico fica azul.',
+      'Resistência, continuidade, diodo e capacitor: as pontas de prova encostam na peça e o gráfico fica verde.',
+    ],
+  },
+  {
     id: '2026-12-24 06:15',
     versao: '0.1.155',
     titulo: 'Fluido escolhido à mão com o manifold conectado',
