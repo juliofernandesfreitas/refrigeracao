@@ -1,24 +1,25 @@
 /* ---------- Alicate amperímetro (Aparelhos › Alicate) ----------
    O visor é escuro em todos os temas, como o do aparelho; o resto usa as cores do tema. */
-.ali { display: flex; flex-direction: column; gap: var(--e3); margin-top: var(--e3); }
+.ali { display: flex; flex-direction: column; gap: 8px; }
 .ali-topo { display: flex; align-items: center; justify-content: space-between; gap: var(--e2); }
 .ali-topo .pm-status { margin: 0; color: var(--cor-tinta); white-space: nowrap; }
-.ali-visor { background: #141B25; color: #F6F9FF; border: 1px solid #293340; border-radius: 20px; padding: var(--e4); }
+.ali-visor { background: #141B25; color: #F6F9FF; border: 1px solid #293340; border-radius: 18px; padding: 9px 13px 8px; }
 .ali-etiquetas { display: flex; flex-wrap: wrap; align-items: center; gap: 6px; }
-.ali-etiqueta { padding: 5px 11px; border-radius: 999px; font-size: 14px; font-weight: 700; background: #26384C; color: #DCE8F5; }
+.ali-etiqueta { padding: 3px 10px; border-radius: 999px; font-size: 14px; font-weight: 700; background: #26384C; color: #DCE8F5; }
 .ali-etiqueta.funcao { background: #FFD23F; color: #1A1400; }
 .ali-etiqueta.auto { background: #0D3027; color: #70EFBA; }
 .ali-etiqueta.pico { background: #4A2412; color: #FFC58A; }
 .ali-faixa { margin-left: auto; color: #DCE8F5; font-size: 15px; font-weight: 700; white-space: nowrap; }
-.ali-sub { margin: 10px 0 0; text-align: right; color: #B1BECE; font-size: 16px; }
+.ali-sub { margin: 1px 0 0; text-align: right; color: #B1BECE; font-size: 15px; line-height: 1.15; }
 .ali-sub b { color: #F6F9FF; }
-.ali-valor { margin: 10px 0 0; text-align: right; color: #FFD23F; font-size: clamp(54px, 19vw, 92px); font-weight: 700; line-height: 1.05; letter-spacing: 0.02em;
+.ali-valor { margin-left: auto; color: #FFD23F; font-size: clamp(44px, 15.5vw, 84px); font-weight: 700; line-height: 1.02; letter-spacing: 0.02em;
   font-variant-numeric: tabular-nums; white-space: nowrap; }
-.ali-valor.longo { font-size: clamp(42px, 15vw, 72px); }
-.ali-unidade { display: flex; align-items: center; justify-content: flex-end; gap: 12px; margin: 2px 0 0; color: #FFD23F; font-size: 32px; font-weight: 700; line-height: 1.15; }
-.ali-simbolo { height: 30px; width: auto; color: #F6F9FF; }
+.ali-valor.medio { font-size: clamp(40px, 13.6vw, 74px); }
+.ali-valor.longo { font-size: clamp(34px, 11.4vw, 64px); }
+.ali-unidade { display: flex; flex-direction: column; align-items: center; color: #FFD23F; font-size: 25px; font-weight: 700; line-height: 1.15; }
+.ali-simbolo { height: 22px; width: auto; color: #F6F9FF; }
 .ali-osc { margin: var(--e3) 0 0; font-size: 16px; line-height: 1.45; }
-.ali-escala { position: relative; margin: var(--e3) 10px 0; padding-top: 12px; }
+.ali-escala { position: relative; margin: 2px 10px 0; padding-top: 12px; }
 .ali-barra { height: 9px; background: #3A4756; overflow: hidden; }
 .ali-barra i { display: block; height: 100%; background: linear-gradient(90deg, #59E4A1, #FFD23F); transform-origin: left; transition: transform 180ms linear; }
 .ali-seta { position: absolute; top: 0; width: 0; height: 0; margin-left: -7px; border: 7px solid transparent; border-top: 10px solid #F6F9FF; border-bottom: 0; transition: left 180ms linear; }
@@ -29,17 +30,11 @@
 .ali-numeros span { position: absolute; transform: translateX(-50%); }
 .ali-alerta { display: flex; align-items: center; gap: 8px; margin: var(--e3) 0 0; color: #FFC266; font-weight: 700; }
 .ali-grade { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: var(--e2); }
-.ali-numero { padding: 10px 9px; border-radius: 15px; background: var(--cor-superficie); border: 1px solid var(--cor-divisoria); }
+.ali-numero { padding: 5px 9px; border-radius: 13px; background: var(--cor-superficie); border: 1px solid var(--cor-divisoria); }
 .ali-numero small { display: block; color: var(--cor-tinta-suave); font-size: 13px; }
 .ali-numero b { font-size: clamp(16px, 4.8vw, 20px); font-variant-numeric: tabular-nums; white-space: nowrap; }
 .ali-numero b.longo { font-size: clamp(13px, 4.1vw, 17px); }
 .ali-numero b.muito-longo { font-size: clamp(11px, 3.4vw, 14px); }
-.ali-diag { display: flex; align-items: center; justify-content: space-between; gap: var(--e3); padding: 11px 14px; border-radius: 16px;
-  background: var(--cor-superficie); border: 1px solid var(--cor-divisoria); }
-.ali-diag.ativa { background: var(--cor-ok-fundo); border-color: var(--cor-ok); }
-.ali-diag b, .ali-diag small { display: block; }
-.ali-diag small { margin-top: 2px; color: var(--cor-tinta-suave); font-size: 14px; }
-.ali-diag.ativa b { color: var(--cor-ok-forte); }
 .ali-tecla { display: flex; flex-direction: column; align-items: center; justify-content: center; min-height: 58px; padding: 6px 4px; border-radius: 15px;
   background: var(--cor-superficie-2); border: 1px solid var(--cor-borda-campo); color: var(--cor-tinta); font: inherit; font-weight: 700; font-size: 16px; line-height: 1.2; cursor: pointer; }
 .ali-tecla small { color: var(--cor-tinta-suave); font-size: 12px; font-weight: 400; }
@@ -72,9 +67,9 @@
   font: inherit; font-size: 20px; font-variant-numeric: tabular-nums; letter-spacing: 0.03em; text-transform: uppercase; }
 .ali-endereco input::placeholder { color: var(--cor-tinta-suave); opacity: 0.6; }
 /* O número grande é o botão que abre o gráfico. */
-.ali-abrir { display: block; width: 100%; padding: 0; border: 0; background: none; color: inherit; font: inherit; text-align: right; cursor: pointer; }
-.ali-abrir .ali-valor { display: block; }
-.ali-dica { display: block; margin-top: 8px; color: #8FC1FF; font-size: 15px; font-weight: 700; }
+.ali-abrir { display: flex; align-items: center; gap: 8px; width: 100%; min-height: 58px; padding: 0; border: 0; background: none; color: inherit; font: inherit; text-align: right; cursor: pointer; }
+.ali-dica { display: grid; justify-items: center; color: #8FC1FF; font-size: 12px; font-weight: 700; }
+.ali-dica svg { width: 24px; height: 24px; fill: none; stroke: currentColor; stroke-width: 2.4; stroke-linecap: round; stroke-linejoin: round; }
 /* Gráfico do alicate: escuro em todos os temas, como o visor. */
 .alg { display: flex; flex-direction: column; gap: 10px; margin-top: var(--e3); scroll-margin-top: 90px; }
 .alg.cheia { position: fixed; inset: 0; z-index: 200; margin: 0; padding: calc(10px + env(safe-area-inset-top)) 10px calc(10px + env(safe-area-inset-bottom)); background: #05080D; }
@@ -145,18 +140,41 @@ body:has(.alg-config) .folha-fundo { z-index: 210; }
   .alg.cheia .alg-legenda { inset: 0 14px auto auto; grid-template-columns: auto; gap: 14px; }
   .alg-modelos { grid-template-columns: repeat(5, minmax(0, 1fr)); }
 }
-/* Funções do bloco em que o alicate está: tocar numa leva até ela. */
-.ali-bloco { display: grid; gap: 4px; padding: 5px; border-radius: 16px; background: var(--cor-superficie); border: 1px solid var(--cor-divisoria); }
-.ali-bloco button { min-width: 0; min-height: 50px; padding: 4px 2px; border: 0; border-radius: 12px; background: none; color: var(--cor-tinta-suave); font: inherit; font-weight: 700; font-size: clamp(13px, 3.9vw, 16px); cursor: pointer; }
-.ali-bloco button.ativa { background: #FFD23F; color: #1A1400; }
-.ali-bloco button.indo, .ali-tecla.indo { color: var(--cor-tinta); box-shadow: inset 0 0 0 2px #FFD23F; animation: ali-indo 0.8s ease-in-out infinite alternate; }
+/* Tudo numa tela só: visor baixo, números recolhidos, funções e teclas até a barra de baixo. */
+.ali-dupla { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1.12fr); gap: 7px; }
+.ali-dupla button { display: flex; align-items: center; justify-content: space-between; gap: 6px; min-width: 0; min-height: 46px; padding: 3px 11px; border-radius: 14px; text-align: left;
+  background: var(--cor-superficie); border: 1px solid var(--cor-divisoria); color: var(--cor-tinta); font: inherit; font-size: 14px; font-weight: 700; line-height: 1.2; cursor: pointer; }
+.ali-dupla b, .ali-dupla small { display: block; white-space: nowrap; }
+.ali-dupla small { color: var(--cor-tinta-suave); font-size: 12px; font-weight: 400; }
+.ali-dupla .ativa { background: var(--cor-ok-fundo); border-color: var(--cor-ok); }
+.ali-dupla .ativa :is(b, small) { color: var(--cor-ok-forte); }
+.ali-dupla i { flex: none; width: 36px; height: 22px; border-radius: 11px; background: var(--cor-borda-campo); }
+.ali-dupla i::before { content: ''; display: block; width: 16px; height: 16px; margin: 3px; border-radius: 8px; background: #fff; transition: transform var(--movimento); }
+.ali-dupla [aria-checked="true"] i { background: #1769D2; }
+.ali-dupla [aria-checked="true"] i::before { transform: translateX(14px); }
+.ali-recolher .icone { flex: none; transition: transform var(--movimento); }
+.ali-recolher[aria-expanded="true"] .icone { transform: rotate(180deg); }
+/* Funções do alicate por tecla F: tocar numa leva até ela. */
+.ali-funcoes { display: grid; gap: 5px; }
+.ali-funcoes > div { display: flex; gap: 5px; }
+.ali-funcoes button { flex: 1 1 auto; min-width: 0; min-height: clamp(38px, 5.3vh, 56px); padding: 0 4px; border-radius: 11px; border: 1px solid var(--cor-divisoria); background: var(--cor-superficie-2);
+  color: var(--cor-tinta); font: inherit; font-weight: 700; font-size: clamp(12.5px, 3.8vw, 16px); white-space: nowrap; cursor: pointer; }
+.ali-funcoes .ali-f { flex: 0 0 40px; background: linear-gradient(#3B4048, #23272E); border-color: #5B636E; color: #F3F6FA; font-weight: 800; }
+.ali-funcoes .aqui .ali-f, .ali-funcoes button.ativa { background: #FFD23F; border-color: #FFD23F; color: #1A1400; }
+.ali-funcoes button.indo, .ali-tecla.indo { box-shadow: inset 0 0 0 2px #FFD23F; animation: ali-indo 0.8s ease-in-out infinite alternate; }
 @keyframes ali-indo { to { opacity: 0.5; } }
-@media (prefers-reduced-motion: reduce) { .ali-bloco button.indo, .ali-tecla.indo { animation: none; } }
-/* Só indicação, sem cara de botão: estas teclas ficam no alicate. */
-.ali-teclas-f { padding: 0 4px; color: var(--cor-tinta-suave); font-size: 14px; }
-.ali-teclas-f p { margin: 0; }
-.ali-teclas-f ul { display: grid; gap: 5px; margin: 6px 0 0; padding: 0; list-style: none; font-size: 15px; }
-.ali-teclas-f li { display: flex; align-items: baseline; gap: 8px; }
-.ali-teclas-f b { flex: none; min-width: 34px; border-radius: 7px; text-align: center; color: var(--cor-tinta); }
-.ali-teclas-f .atual { color: var(--cor-tinta); font-weight: 700; }
-.ali-teclas-f .atual b { background: #FFD23F; color: #1A1400; }
+@media (prefers-reduced-motion: reduce) { .ali-funcoes button.indo, .ali-tecla.indo { animation: none; } }
+.ali-grade.quatro { grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 6px; }
+.quatro .ali-tecla { min-height: clamp(42px, 5.8vh, 58px); padding: 2px; border-radius: 13px; font-size: 14px; white-space: nowrap; }
+.quatro .ali-tecla small { font-size: 11.5px; }
+/* Pedido para apertar uma tecla F no alicate: só o pedaço do aparelho que interessa. */
+.ali-aperte { display: flex; flex-direction: column; align-items: center; gap: var(--e3); text-align: center; }
+.ali-aperte p { margin: 0; font-size: 17px; }
+.ali-aperte .foto-aviso { width: 100%; text-align: left; }
+.ali-aperte-corpo { width: min(100%, 310px); height: clamp(210px, 36vh, 300px); overflow: hidden; background: linear-gradient(90deg, #1B2F70, #3F62C9 7%, #2F4FAE 14%, #2A479F 86%, #3F62C9 93%, #1B2F70);
+  -webkit-mask: linear-gradient(transparent, #000 12%, #000 90%, transparent); mask: linear-gradient(transparent, #000 12%, #000 90%, transparent); }
+.ali-aperte-corpo > div { position: relative; width: 82%; margin: 0 auto; aspect-ratio: 640 / 1823; box-shadow: 0 0 0 5px #15181D, 0 0 0 7px #555C66; top: 100%; transform: translateY(-60%); }
+.ali-aperte-corpo canvas { display: block; width: 100%; height: 100%; }
+.ali-aperte-corpo i { position: absolute; border-radius: 12px; animation: ali-acesa 0.9s ease-in-out infinite alternate; }
+@keyframes ali-acesa { from { box-shadow: 0 0 0 3px #FFD23F, 0 0 0 8px #FFD23F33; } to { box-shadow: 0 0 0 4px #FFD23F, 0 0 0 12px #FFD23F66, 0 0 36px 14px #FFD23F88; } }
+@media (prefers-reduced-motion: reduce) { .ali-aperte-corpo i { animation: none; box-shadow: 0 0 0 4px #FFD23F, 0 0 0 11px #FFD23F55; } }

@@ -51,6 +51,12 @@ function alicateDeMentira() {
   let e = { ...base, hz: medir === 'hz' ? 1 : 0 };
   let modo = medir;
   let parada = 0;
+  // No desenvolvimento, teclaF(1 a 4) no console aperta a tecla do alicate de mentira.
+  if (import.meta.env.DEV) (globalThis as { teclaF?: (n: number) => void }).teclaF = (n) => {
+    const bloco = n > 1 ? BLOCOS_FALSOS[n - 2] : null;
+    modo = bloco ? bloco[(bloco.indexOf(modo ?? '') + 1) % bloco.length] : null;
+    e = { ...base, hz: modo === 'hz' ? 1 : 0 };
+  };
   return {
     tecla(codigo: number) {
       const bloco = BLOCOS_FALSOS.find((b) => b.includes(modo ?? ''));

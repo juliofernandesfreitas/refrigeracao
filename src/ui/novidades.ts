@@ -15,6 +15,17 @@ export interface Novidade {
 
 export const NOVIDADES: readonly Novidade[] = [
   {
+    id: '2026-12-24 13:36',
+    versao: '0.1.164',
+    titulo: 'Alicate: todas as funções na mesma tela',
+    itens: [
+      'As teclas F1 a F4 e todas as funções do alicate viraram botões. Toque na função que você quer: se for da tecla em uso, o app troca direto. Se for de outra, ele mostra no desenho do alicate qual tecla apertar uma vez e depois vai sozinho até a função.',
+      'O número, as funções e as teclas do alicate cabem juntos na tela do tema New, sem rolar. Desconectar e Registro do Bluetooth ficam logo abaixo.',
+      'Mínimo, média e máximo ficam recolhidos: toque em Mín e máx para abrir ou fechar. O app lembra como você deixou.',
+      'Ao chegar na tensão, o app espera a leitura firmar antes de passar pelos mV. Com tensão nas pontas, ele para e pede para tirá-las.',
+    ],
+  },
+  {
     id: '2026-12-24 13:05',
     versao: '0.1.163',
     titulo: 'Alicate: botão Auto',
