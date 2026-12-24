@@ -67,6 +67,8 @@ modelos, trocados por miniatura: Linha com preenchimento, Tela 3D, Partidas sobr
 
 1. Linha e Tela 3D, com zoom, tela cheia, tabela, pausa, apagar e planilha.
 2. Os outros três modelos e a engrenagem: as configurações (modelo, tempo, zoom, posição, planilha, apagar) só aparecem ao tocar nela; na tela ficam Tabela e Pausar. Partidas e Três canais abrem sempre; sem partida ou sem manifold, dizem o que falta.
+   O modelo Alicate usa o desenho do aparelho com a marca JF Refrigera: fio na garra só na corrente; pontas de prova nos
+   dois fios (tensão, frequência) ou na peça (resistência, continuidade, diodo, capacitor). O visor desenhado segue a faixa.
 3. Salvar e reabrir junto com pressões e vácuo, e o alarme sonoro.
 
 O alicate não manda a onda pelo Bluetooth: os gráficos mostram o valor ao longo do tempo, nunca uma onda desenhada.

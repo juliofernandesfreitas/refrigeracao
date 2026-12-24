@@ -1,14 +1,14 @@
 /** As quatro cenas 3D do gráfico do alicate. Comprimento = tempo, altura = valor. */
 import { realce, valorEm, type Amostra } from '../../core/historicoAlicate';
 import { Dados, chao, corDaRampa, criarMotor, entre, limpar, novoPincel, seg, vezes, type Camera, type Motor, type PontoRelevo, type V3 } from './motor3d';
-import { X_GARRA, montarAlicate, pintarFrente } from './pecas';
+import { X_GARRA, montarCorrente, montarPeca, montarTensao, pintarFrente, type Peca } from './pecas';
 import type { Desenho, Modelo, PontoTela, QuadroGrafico, Rotulos } from './quadro';
 
 export type Modelo3D = Exclude<Modelo, 'linha'>;
 export const CAMERAS: Record<Modelo3D, { camera: Camera; alvo: V3; deitada: number }> = {
   '3d': { camera: { az: 31, el: 17, dist: 19 }, alvo: [-0.45, 1.35, 0], deitada: 0.8 },
   partidas: { camera: { az: 31, el: 31, dist: 18.5 }, alvo: [0, -0.1, -1.4], deitada: 0.92 },
-  alicate: { camera: { az: 43, el: 15, dist: 17 }, alvo: [-0.9, -0.7, 0], deitada: 0.98 },
+  alicate: { camera: { az: 40, el: 12, dist: 18.8 }, alvo: [-0.6, -2.3, 0], deitada: 1.05 },
   canais: { camera: { az: 31, el: 24, dist: 18.5 }, alvo: [-0.1, 0.25, -1.1], deitada: 0.8 },
 };
 export interface Cena3D extends Desenho { camera: Camera }
@@ -106,36 +106,47 @@ function partidas(e: Motor): Cena {
   };
 }
 
+type Ligacao = 'corrente' | 'alternada' | 'continua' | Peca;
+const PECAS: Record<string, Peca> = { Resistência: 'resistor', Continuidade: 'fio', Diodo: 'diodo', Capacitância: 'capacitor' };
+/** O que o alicate está medindo, pelo nome da função. Frequência e ciclo ativo são medidos na rede. */
+export const ligacaoDe = (nome: string): Ligacao => PECAS[nome] ?? (/tens/i.test(nome) ? (/DC/.test(nome) ? 'continua' : 'alternada') : /corrente/i.test(nome) || !nome ? 'corrente' : 'alternada');
+const ELETRICA = [[0, [0.05, 0.85, 1]], [0.45, [0.35, 0.45, 1]], [1, [1, 0.15, 0.75]]] as const satisfies [number, V3][];
+const VERDE = [[0, [0.1, 1, 0.5]], [0.45, [0.75, 1, 0.1]], [1, [1, 0.3, 0.2]]] as const satisfies [number, V3][];
+
 function saindoDoAlicate(e: Motor): Cena {
-  const X0 = -5.4, X1 = X_GARRA - 0.1, A = 3.3, Y0 = 0.15, k = novoPincel(), grade = new Dados(), piso = new Dados(), ondas = new Dados();
-  chao(piso, -8, 8, -6, 7.4, 0.96, [0.035, 0.12, 0.23], -5.5);
-  for (let i = 0; i < 5; i++) for (let j = 0; j < 48; j++) {
-    const r = 0.42 + i * 0.26, p = (a: number): V3 => [X_GARRA - 0.45, Math.cos((a * Math.PI) / 24) * r, Math.sin((a * Math.PI) / 24) * r];
-    seg(ondas, p(j), p(j + 1), vezes([0.25, 0.78, 1], 0.85 - i * 0.14));
+  const X0 = -5.4, A = 3.1, Y0 = 0.15, k = novoPincel(), grade = new Dados(), piso = new Dados(), ondas = new Dados();
+  chao(piso, -8, 8, -6, 7.4, 0.96, [0.035, 0.12, 0.23], -9);
+  for (let i = 0; i < 3; i++) for (let j = 0; j < 48; j++) {
+    const r = 0.36 + i * 0.2, p = (a: number): V3 => [X_GARRA - 0.95, Math.cos((a * Math.PI) / 24) * r, Math.sin((a * Math.PI) / 24) * r];
+    seg(ondas, p(j), p(j + 1), vezes([0.25, 0.78, 1], 0.8 - i * 0.22));
   }
-  const pecas = e.malha(montarAlicate()), cv = document.createElement('canvas');
+  // Corrente: o fio passa na garra. Tensão e o resto: as pontas de prova encostam nos dois fios.
+  const pecas: Partial<Record<Ligacao, ReturnType<Motor['malha']>>> = {}, cv = document.createElement('canvas');
   let pintado = '', onde = (_p: Amostra): V3 => [0, 0, 0];
   return {
     onde: (p) => onde(p),
     desenhar(q) {
+      const lig = ligacaoDe(q.visor.nome), corrente = lig === 'corrente', peca = lig !== 'alternada' && lig !== 'continua' && !corrente, X1 = corrente ? 2.45 : 1.2;
       const { lo, hi, marcas } = q.eixo, px = (t: number) => X0 + ((t - q.de) / (q.ate - q.de)) * (X1 - X0), py = (v: number) => Y0 + ((v - lo) / (hi - lo)) * A;
       onde = (p) => [px(p.t), py(p.v), 0];
-      const novo = `${q.visor.texto}|${q.visor.unidade}|${q.visor.nome}`;
-      if (novo !== pintado) { pintarFrente(cv, q.visor.texto, q.visor.unidade, q.visor.nome); e.figura(cv); pintado = novo; }
+      const novo = `${q.visor.texto}|${q.visor.unidade}|${q.visor.nome}|${q.visor.escala}|${q.visor.manual}`;
+      if (novo !== pintado) { pintarFrente(cv, q.visor); e.figura(cv); pintado = novo; }
       grade.n = 0; limpar(k);
-      for (const v of marcas) if (py(v) > Y0 + 0.01) seg(grade, [X0, py(v), -0.02], [X1 - 0.6, py(v), -0.02], [0.24, 0.36, 0.5]);
-      const cor = (p: Amostra): V3 => { const c = corDoRealce(realce(p.v, q.ref)); return [c[0], c[1] * 0.82, c[2]]; };
-      for (const a of q.trechos) e.relevo(k, a.map((p) => ({ x: px(p.t), y: py(p.v), c: cor(p) })), { frente: 0, fundo: 0, base: entre(py(0), Y0, Y0 + A), parede: [0.72, 0.12], corBase: [1, 0.36, 0], tampa: [0, 0], luzFundo: 1 });
+      if (q.trechos.length) for (const v of marcas) if (py(v) > Y0 + 0.01) seg(grade, [X0, py(v), -0.02], [X1, py(v), -0.02], [0.24, 0.36, 0.5]);
+      const cor = (p: Amostra): V3 => { const c = realce(p.v, q.ref); if (!corrente) return corDaRampa(peca ? VERDE : ELETRICA, c); const o = corDoRealce(c); return [o[0], o[1] * 0.82, o[2]]; };
+      for (const a of q.trechos) e.relevo(k, a.map((p) => ({ x: px(p.t), y: py(p.v), c: cor(p) })), { frente: 0, fundo: 0, base: entre(py(0), Y0, Y0 + A), parede: [0.72, 0.12], corBase: corrente ? [1, 0.36, 0] : peca ? [0, 0.35, 0.25] : [0.1, 0.25, 1], tampa: [0, 0], luzFundo: 1 });
       e.linhas(piso, 0.5, 1.5, 0, true);
-      e.solido(pecas);
+      e.solido(pecas[lig] ??= e.malha(corrente ? montarCorrente() : peca ? montarPeca(lig as Peca) : montarTensao(lig === 'continua')), corrente ? [1, 0.72, 0.25] : peca ? [0.3, 1, 0.5] : [0.25, 0.75, 1]);
       e.linhas(grade, 0.5, 1.5, 0);
-      e.linhas(ondas, 0.7, 3, 0.25);
+      if (corrente) e.linhas(ondas, 0.7, 3, 0.25);
       e.corte = [Y0 - 0.01, Y0 + A + 0.03];
       e.faces(k.face); e.linhas(k.halo, 0, 22, 0.6); e.linhas(k.miolo, 1.6, 3.2, 0);
-      const fim = q.trechos.at(-1)?.at(-1), b: [V3, V3][] = fim ? [[onde(fim), [1, 0.9, 0.6]]] : [];
+      const fim = q.trechos.at(-1)?.at(-1), b: [V3, V3][] = fim ? [[onde(fim), corrente ? [1, 0.9, 0.6] : [0.75, 0.97, 1]]] : [];
       if (q.marca) { const x = px(q.marca.t); risco(e, [[x, Y0, 0], [x, Y0 + A, 0]]); b.push([onde(q.marca), [1, 1, 1]]); }
       bolas(e, b);
-      return { valores: marcas.filter((v) => py(v) > Y0 + 0.01).map((v) => ({ v, ...e.em([X0 - 0.15, py(v), 0]) })), tempos: [0.04, 0.45, 0.8].map((t, i) => ({ f: i / 2, ...e.em([X0 + t * (X1 - X0), -0.62, 0.2]) })) };
+      // Só OL ou sem leitura: nada de escala inventada.
+      if (!fim) return { valores: [], tempos: [] };
+      return { valores: marcas.filter((v) => py(v) > Y0 + 0.01).map((v) => ({ v, ...e.em([X0 - 0.15, py(v), 0]) })), tempos: [0.05, 0.5, 1].map((t, i) => ({ f: i / 2, ...e.em(t < 1 ? [X0 + t * (X1 - X0), peca ? -1.35 : -0.72, 0.6] : [X1, py(fim.v) + 0.6, 0]) })) };
     },
   };
 }

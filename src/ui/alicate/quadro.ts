@@ -1,4 +1,5 @@
 /** O que os desenhos do gráfico do alicate (linha e cenas 3D) recebem a cada quadro. */
+import type { VisorDesenhado } from './pecas';
 import type { Amostra, EixoY, Partida } from '../../core/historicoAlicate';
 
 export type Modelo = 'linha' | '3d' | 'partidas' | 'alicate' | 'canais';
@@ -21,7 +22,7 @@ export interface QuadroGrafico {
   alta: Canal;
   baixa: Canal;
   /** O que aparece no visor do alicate desenhado. */
-  visor: { texto: string; unidade: string; nome: string };
+  visor: VisorDesenhado;
 }
 
 export interface PontoTela { x: number; y: number }
