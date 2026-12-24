@@ -1,0 +1,36 @@
+name: Diagnóstico no emulador
+on:
+  push:
+    branches: [claude/diagnostico-botao]
+permissions:
+  contents: write
+jobs:
+  emulador:
+    runs-on: ubuntu-latest
+    timeout-minutes: 25
+    steps:
+      - uses: actions/checkout@v5
+      - name: Liga o KVM
+        run: |
+          echo 'KERNEL=="kvm", GROUP="kvm", MODE="0666", OPTIONS+="static_node=kvm"' | sudo tee /etc/udev/rules.d/99-kvm4all.rules
+          sudo udevadm control --reload-rules
+          sudo udevadm trigger --name-match=kvm
+      - run: curl -fsSL -o app.apk "https://github.com/${{ github.repository }}/releases/download/apk-139/Refrigeracao-0.1.139.apk"
+      - uses: reactivecircus/android-emulator-runner@v2
+        continue-on-error: true
+        with:
+          api-level: 35
+          target: google_apis
+          arch: x86_64
+          profile: pixel_6
+          script: python3 .github/diagnostico/tocar.py app.apk "$RUNNER_TEMP/saida"
+      - name: Guarda as telas e o registro
+        if: always()
+        run: |
+          cd "$RUNNER_TEMP/saida"
+          git init -q -b resultado
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add -A
+          git commit -q -m "Telas do emulador"
+          git push -q --force "https://x-access-token:${{ github.token }}@github.com/${{ github.repository }}.git" resultado:claude/diagnostico-resultado
