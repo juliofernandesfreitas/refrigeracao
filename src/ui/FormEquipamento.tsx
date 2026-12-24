@@ -2,6 +2,7 @@ import { useLayoutEffect, useRef, useState } from 'preact/hooks';
 import { nomePerfil } from '../core/perfis';
 import type { Config } from './config';
 import { TrocaFluido } from './comp/BuscaFluido';
+import { CampoEndereco } from './comp/CampoEndereco';
 import { Folha } from './comp/Folha';
 import { Icone } from './comp/Icone';
 import { lerNumero } from './campos';
@@ -97,10 +98,8 @@ export function FolhaEquipamento({ aberta, aoFechar, cfg, cadastro, equipamento,
           <input type="text" value={f.local} autocomplete="off" placeholder="Ex.: câmara 2" onInput={campo('local')} />
         </label>
       </div>
-      <label class="campo-livre">
-        <span class="campo-rotulo">Endereço</span>
-        <input type="text" value={f.endereco} autocomplete="off" onInput={campo('endereco')} />
-      </label>
+      <CampoEndereco valor={f.endereco} onValor={(v) => setF((x) => ({ ...x, endereco: v }))} />
+      {f.endereco.trim() && !f.cliente.trim() && <p class="nota">O endereço fica guardado no cliente: preencha o nome do cliente.</p>}
 
       <h3 class="form-grupo">Identificação</h3>
       <div class="campos-duplos">
