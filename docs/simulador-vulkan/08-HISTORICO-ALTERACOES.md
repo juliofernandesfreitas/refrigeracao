@@ -14,3 +14,16 @@ Todas as alterações relevantes do projeto Simulador Vulkan são registradas aq
   2. Elaborada a **Especificação Arquitetural Refinada da Alternativa C** ([`02-ARQUITETURA-VULKAN.md`](./02-ARQUITETURA-VULKAN.md)), detalhando os 7 motores especializados, Vulkan Graphics + Compute (TBDR/GMEM Adreno 830), seleção de bibliotecas consolidadas, núcleo portátil C++20/WASM, integração Capacitor/JNI/SwappyVk/ADPF, alinhamento 16 KB, fallback Canvas 2D e preservação integral da BCCT.
   3. Implantada a estrutura permanente `docs/simulador-vulkan/` (`00` a `09`) com protocolo obrigatório de rastreabilidade, ADRs (`ADR-001` a `ADR-008`), plano incremental, matriz de testes, protocolo de benchmarks e documento de continuidade [`09-HANDOFF.md`](./09-HANDOFF.md).
 - **Situação:** Aguardando autorização expressa do responsável antes de iniciar a **Etapa 02**.
+
+## [Checkpoint 02] — 2026-12-24 — Reordenação do Plano (Etapas 02A e 02B), Protocolo de Baseline e Revisão Arquitetural
+
+- **Branch:** `feat/simulador-vulkan` (sobre commit `f4e2b93`)
+- **Agente:** Google Antigravity
+- **Escopo:** Alterações exclusivamente documentais em `docs/simulador-vulkan/` (zero alterações em código-fonte, zero dependências instaladas, sem merge na `main`).
+- **O que foi realizado:**
+  1. Registradas **ADR-009** (inversão *Risk-First*: validar baseline físico 02A e infraestrutura gráfica Vulkan/Capacitor 02B antes dos 5 motores científicos) e **ADR-010** (requisitos técnicos da PoC para `minSdk 24`, Kotlin `2.2.21`, `c++_shared`, ELF 16 KB, `WindowInsets` e *pre-rotation*).
+  2. Especificado em [`07-BENCHMARKS.md`](./07-BENCHMARKS.md) o procedimento completo e reproduzível da **Etapa 02A** no Samsung Galaxy S25 Ultra físico (ferramentas ADB, Perfetto, AGI, Snapdragon Profiler, GPUWatch, Chrome DevTools, cenários B0–B8 e separação manual vs. automatizável).
+  3. Especificada em [`03-PLANO-IMPLEMENTACAO.md`](./03-PLANO-IMPLEMENTACAO.md) a **Etapa 02B (PoC Mínima Vulkan)** com 15 requisitos técnicos detalhados, critérios objetivos Go/No-Go, testes de regressão e estratégia de rollback.
+  4. Registrada na seção de **Revisão Arquitetural** a auto-revisão pré-PoC (`REV-01` a `REV-06`) e a pendência explícita **`REV-07`** informando que eventual revisão técnica independente externa ainda não consta no repositório.
+  5. Atualizados [`04-ESTADO-ATUAL.md`](./04-ESTADO-ATUAL.md), [`06-VALIDACAO-E-TESTES.md`](./06-VALIDACAO-E-TESTES.md) e [`09-HANDOFF.md`](./09-HANDOFF.md), preservando integralmente [`01-AUDITORIA-ARQUITETURAL.md`](./01-AUDITORIA-ARQUITETURAL.md) e [`02-ARQUITETURA-VULKAN.md`](./02-ARQUITETURA-VULKAN.md).
+- **Situação:** Aguardando execução/coleta da **Etapa 02A** e autorização expressa do responsável antes de iniciar qualquer implementação (Etapa 02B).

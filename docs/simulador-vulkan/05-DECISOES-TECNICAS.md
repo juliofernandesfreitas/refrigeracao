@@ -53,3 +53,20 @@ Este documento é **cumulativo e imutável**. Decisões anteriores nunca são ap
 - **Data:** 2026-12-24
 - **Status:** Ativa e Obrigatória
 - **Decisão:** Todo o desenvolvimento do simulador Vulkan segue a estrutura `docs/simulador-vulkan/` (`00` a `09`), checkpoints obrigatórios, branch dedicada `feat/simulador-vulkan`, histórico em pt-BR, preservação integral de documentos históricos e manutenção contínua de [`09-HANDOFF.md`](./09-HANDOFF.md) para continuidade sem perdas entre Google Antigravity, Claude Code, OpenAI Codex e ChatGPT.
+
+## ADR-009 — Reordenação do Plano de Implementação (*Risk-First*: Baseline 02A e PoC Vulkan 02B Antes dos 5 Motores Científicos)
+- **Data:** 2026-12-24
+- **Status:** Aprovada pelo responsável
+- **Contexto:** O plano inicial previa implementar os 5 motores científicos (`refrigeracao_sci_core`) na Etapa 02 antes de testar a pilha nativa Vulkan/Capacitor no Android. O responsável determinou validar primeiro o risco técnico de infraestrutura gráfica nativa e o desempenho real no dispositivo físico.
+- **Decisão:** Dividir a Etapa 02 em **Etapa 02A (Baseline empírico no Galaxy S25 Ultra físico)** e **Etapa 02B (PoC mínima Vulkan + Capacitor + JNI + SurfaceView + 2D/3D/Compute + SwappyVk + Device Lost + Fallback Canvas 2D)**, movendo a implementação dos 5 motores científicos (`refrigeracao_sci_core` + WASM) para a **Etapa 03**, condicionada à aprovação objetiva de 02A e 02B.
+- **Justificativa:** Elimina precocemente o maior risco de integração (Capacitor 8 + NDK r28 16 KB + `SurfaceView` + Vulkan TBDR/GMEM + convivência BLE/Wear OS) antes de investir meses na camada científica avançada, mantendo 100% de reversibilidade.
+
+## ADR-010 — Restrições Técnicas Obrigatórias da PoC 02B (Compatibilidade `minSdk 24`, Kotlin `2.2.21` e STL `c++_shared`)
+- **Data:** 2026-12-24
+- **Status:** Aprovada na especificação da Etapa 02B (derivada da auto-revisão `REV-01` a `REV-06`)
+- **Contexto:** O app possui `minSdkVersion = 24`, `targetSdkVersion = 36`, AGP `8.13.0` e módulo Wear OS em Kotlin `2.2.21` ([`relogio/build.gradle`](../../relogio/build.gradle)).
+- **Decisão:**
+  1. Carregar funções ADPF NDK (`AThermal_*` API 30/31+, `APerformanceHint_*` API 33+) dinamicamente via `dlopen("libandroid.so")` + `dlsym` com guarda `android_get_device_api_level()`, prevenindo `UnsatisfiedLinkError` em Android 7–12;
+  2. Adotar **Kotlin `2.2.21`** no módulo `android/app` (paridade com `relogio/`) e **`ANDROID_STL=c++_shared`** consistente com AGDK `SwappyVk`;
+  3. Validar alinhamento ELF **16 KB** em **todas** as bibliotecas `.so` empacotadas (próprias e transitivas) já na PoC 02B;
+  4. Respeitar `WindowInsets` (*edge-to-edge* Android 15/16) no `SurfaceView` e manter espaço de picking desacoplado da matriz de *pre-rotation* Vulkan.

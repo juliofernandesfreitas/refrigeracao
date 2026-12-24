@@ -1,19 +1,21 @@
 # 06 — Estratégia de Validação e Registro de Testes
 
-**Referência:** [`02-ARQUITETURA-VULKAN.md`](./02-ARQUITETURA-VULKAN.md) e [`03-PLANO-IMPLEMENTACAO.md`](./03-PLANO-IMPLEMENTACAO.md)  
-**Status atual:** Matriz de validação definida; **nenhuma suíte nova foi executada ainda** pois nenhuma alteração de código-fonte foi autorizada.
+**Referência:** [`02-ARQUITETURA-VULKAN.md`](./02-ARQUITETURA-VULKAN.md), [`03-PLANO-IMPLEMENTACAO.md`](./03-PLANO-IMPLEMENTACAO.md) e [`07-BENCHMARKS.md`](./07-BENCHMARKS.md)  
+**Sequência atual:** Etapa 02A (Baseline) → Etapa 02B (PoC Vulkan) → Etapa 03 (5 Motores Científicos) → Etapas 04–07.  
+**Status atual:** Matriz atualizada para a nova sequência; **nenhuma suíte nova foi executada ainda** pois alterações no código-fonte ainda não foram autorizadas.
 
 ---
 
-## 1. Matriz Obrigatória de Validação (5 Camadas)
+## 1. Matriz Obrigatória de Validação (6 Camadas)
 
 | Camada | Ferramenta / Ambiente | Critério Objetivo de Aprovação | Etapa de Ativação |
 |---|---|---|---|
-| **1. Regressão Integral do App & BCCT** | `npm test` (Vitest) + `npm run build` | 100% dos testes existentes passando (incluindo os 13 arquivos `tests/simulador-*.test.ts`, `tests/saturacao.test.ts`, `tests/diagnostico.test.ts`, `tests/elitech.test.ts`, `tests/testo552.test.ts`) | Todas as etapas |
-| **2. Validação Científica & Numérica (`refrigeracao_sci_core`)** | `ctest` (Catch2 em Host Linux x86_64 com ASan/UBSan) + testes WASM | Paridade vs. [`saturacao.ts`](../../src/core/saturacao.ts) $\le 10^{-4}\text{ K}$ nos 26 fluidos; erro vs. CoolProp $< 0{,}3\%$ em $h, s$ e $< 0{,}005$ em $x_4$; conservação $|q_c - (q_e + w)|/q_c < 10^{-4}$; estabilidade do ODE de *hunting* por 10.000 passos; zero `NaN`/`Inf` e zero leaks sob ASan/UBSan | Etapa 02+ |
-| **3. Validação Gráfica & Conformidade Vulkan** | Vulkan Validation Layers (build debug) + `glslangValidator`/`spirv-val` + `llvm-objdump` / `zipalign -c -P 16` | **Zero erros e zero warnings** de sincronização/layout nas Validation Layers; shaders SPIR-V válidos; alinhamento ELF **16 KB** aprovado em todos os `.so` | Etapa 03+ |
-| **4. Validação Empírica em Hardware de Referência** | **Samsung Galaxy S25 Ultra físico** + Perfetto (`ATrace`) + Android GPU Inspector (AGI) + Snapdragon Profiler + `SwappyStats` | Metas de P95/P99 por etapa (ver [`03-PLANO-IMPLEMENTACAO.md`](./03-PLANO-IMPLEMENTACAO.md)), confirmação de 0 stores de MSAA/Depth em LPDDR5X, ensaio térmico de 15 min com ADPF e BLE simultâneo | Etapa 02 (baseline) e Etapas 03–06 |
-| **5. Compatibilidade, Fallback & Offline** | Dispositivo intermediário 60 Hz + legado (API 24–29) + Playwright HTML offline (`file://` rede bloqueada) | Fallback automático para Canvas 2D sem crash em dispositivos sem AVP 2022; 0 pedidos de rede e 0 erros no HTML offline ([`tools/html-offline/montar.mjs`](../../tools/html-offline/montar.mjs)); convivência limpa com `InstrumentosService` e Wear OS | Etapas 02–06 |
+| **1. Regressão Integral do App & BCCT** | `npm test` (Vitest) + `npm run build` + Playwright HTML offline (`file://`) | 100% dos testes existentes passando (13 arquivos `tests/simulador-*.test.ts`, `saturacao.test.ts`, `diagnostico.test.ts`, `elitech.test.ts`, `testo552.test.ts`); 0 erros e 0 pedidos de rede no HTML offline | Todas as etapas (a partir de 02B) |
+| **2. Validação da PoC Vulkan, Lifecycle & Resiliência** | Vulkan Validation Layers (debug) + `spirv-val` + `llvm-objdump` / `zipalign -c -P 16` + testes de estresse de lifecycle + `simulateDeviceLost()` | **0 erros/warnings** nas Validation Layers; alinhamento ELF **16 KB** aprovado em todas as `.so`; 20 ciclos abrir/fechar + 10 rotações + 5 bloqueios de tela com **0 crashes, 0 ANRs, delta PSS $\le 5\text{ MB}$**; `VK_ERROR_DEVICE_LOST` executando fallback limpo para Canvas 2D; `dlsym` ADPF sem falha em API 24–32 | **Etapa 02B** |
+| **3. Coexistência BLE + Wear OS + Fallback** | S25 Ultra físico + **Elitech LMG-10W** (+ **Testo 552**) + **Galaxy Watch** + dispositivo legado/Web | Zero desconexões BLE induzidas pelo motor Vulkan; `InstrumentosService` mantendo gravação em tela bloqueada com 0% de uso GPU Vulkan; `RelogioPlugin` entregando pacotes ao Wear OS sem interrupção; fallback Canvas 2D automático em Web/PWA, HTML offline e aparelho sem AVP 2022 | **Etapas 02A e 02B+** |
+| **4. Validação Empírica de Desempenho & Térmica (S25 Ultra)** | Perfetto (`ATrace` + *FrameTimeline*) + AGI + Snapdragon Profiler + `VkQueryPool` + `SwappyStats` + `dumpsys` | **02A:** Baseline real coletado (B0–B8). **02B:** $\ge 118\text{ FPS}$, P95 $\le 7{,}5\text{ ms}$, P99 $\le 8{,}33\text{ ms}$, 0 stores de MSAA/Depth em LPDDR5X, 0 pico de zoom $> 8{,}33\text{ ms}$, PSS PoC $\le +40\text{ MB}$ | **Etapas 02A, 02B, 04 e 05** |
+| **5. Validação Científica & Numérica (`refrigeracao_sci_core`)** | `ctest` (Catch2 Host Linux com ASan/UBSan) + testes WASM | Paridade vs. [`saturacao.ts`](../../src/core/saturacao.ts) $\le 10^{-4}\text{ K}$ nos 26 fluidos; erro vs. CoolProp $< 0{,}3\%$ em $h, s$ e $< 0{,}005$ em $x_4$; conservação $|q_c - (q_e + w)|/q_c < 10^{-4}$; ODE de *hunting* estável por 10.000 passos; zero `NaN`/`Inf` | **Etapa 03+** |
+| **6. Compatibilidade Multi-Dispositivo** | Dispositivo intermediário 60 Hz (AVP 2022) + dispositivo legado (API 24–29) | Execução estável em Tier 1–2 no intermediário e fallback Canvas 2D transparente no legado | **Etapas 02B, 04 e 05** |
 
 ---
 
@@ -21,6 +23,6 @@
 
 | Data | Branch / Commit | Comando Executado | Resultado | Observações |
 |---|---|---|---|---|
-| 2026-12-24 | `feat/simulador-vulkan` (base `3cd7f5e`) | *(Nenhuma execução de código — etapa exclusivamente documental)* | N/A | Referência anterior registrada pelo repositório em [`docs/simulador-120hz.md`](../simulador-120hz.md): `npm test` com 44 arquivos / 500 testes passando no commit anterior daquele marco. |
+| 2026-12-24 | `feat/simulador-vulkan` (`f4e2b93` / base `3cd7f5e`) | *(Nenhuma execução de código — etapas exclusivamente documentais)* | N/A | Referência anterior registrada em [`docs/simulador-120hz.md`](../simulador-120hz.md): `npm test` com 44 arquivos / 500 testes passando. |
 
-*(Atualizar esta tabela obrigatoriamente a cada execução de testes a partir da Etapa 02.)*
+*(Atualizar esta tabela obrigatoriamente a cada execução de testes a partir das Etapas 02A e 02B.)*
