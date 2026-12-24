@@ -15,6 +15,7 @@ import { temBluetooth } from '../../bluetooth/plugin';
 import type { EstadoAoVivo } from '../../bluetooth/manifoldAoVivo';
 import { conectarManifold, conectarManifoldAoAbrir, desconectarManifold, extremosDoManifold, useManifoldAoVivo, zerarExtremos } from '../ManifoldBluetooth';
 import { conectarVacuometro, conectarVacuometroAoAbrir, desconectarVacuometro, fmtMicrons, useVacuometro } from '../VacuometroTesto';
+import { conectarAlicate, conectarAlicateAoAbrir, desconectarAlicate, useAlicate } from '../AlicateBluetooth';
 import { salvarGravacaoAgora, useGravacaoAtual, useGravacoes } from '../gravacoes';
 import { AvisoGravando } from '../Gravacoes';
 import { ultimaLeitura } from '../../core/gravacao';
@@ -28,6 +29,7 @@ import { FUNDO_VACUO, csvDoHistorico, seriesManifold, serieVacuo } from './serie
 import { lerMetaVacuo, gravarMetaVacuo, useMetaVacuo } from './metaVacuo';
 import imgManifold from './img/manifold.webp';
 import imgVacuometro from './img/vacuometro.webp';
+import imgAlicate from './img/alicate.webp';
 import imgRelogio from './img/relogio.webp';
 import type { NomeGlifo } from './glifos';
 
@@ -45,7 +47,7 @@ const rotuloUni = (u: UnidadePressao) => UNIDADES.find((x) => x.id === u)!.rotul
 function useConectarAoAbrir() {
   useEffect(() => {
     if (!temBluetooth()) return;
-    void conectarManifoldAoAbrir().then(conectarVacuometroAoAbrir);
+    void conectarManifoldAoAbrir().then(conectarVacuometroAoAbrir).then(conectarAlicateAoAbrir);
   }, []);
 }
 
@@ -120,6 +122,7 @@ function Sinal({ barras, ativo }: { barras: number; ativo: boolean }) {
 export function Dispositivos() {
   const m = useManifoldAoVivo();
   const v = useVacuometro();
+  const a = useAlicate();
   const rel = useRelogio();
   const bt = temBluetooth();
   const ocupado = (e: EstadoAoVivo, r: boolean) => r || e === 'procurando' || e === 'conectando' || e === 'iniciando';
@@ -138,7 +141,7 @@ export function Dispositivos() {
       </button>
     );
   };
-  const conectados = (m.estado === 'lendo' ? 1 : 0) + (v.estado === 'lendo' ? 1 : 0) + (rel.conectado ? 1 : 0);
+  const conectados = (m.estado === 'lendo' ? 1 : 0) + (v.estado === 'lendo' ? 1 : 0) + (a.estado === 'lendo' ? 1 : 0) + (rel.conectado ? 1 : 0);
   return (
     <>
       <div class="nw-linha"><h2 class="nw-h2"><Ic n="Bluetooth" t={21} cor={COR.baixa} />Dispositivos</h2>
@@ -148,6 +151,7 @@ export function Dispositivos() {
           () => void conectarManifold(), () => void desconectarManifold())}
         {linha(imgVacuometro, 'Testo 552', 'Vacuômetro digital', v.estado, v.reconectando, v.estado === 'lendo' ? v.leitura?.bateria ?? null : null,
           () => void conectarVacuometro(), () => void desconectarVacuometro())}
+        {linha(imgAlicate, 'OWON CMS061', 'Alicate amperímetro', a.estado, a.reconectando, null, () => void conectarAlicate(), () => void desconectarAlicate())}
         <div class="nw-item nw-item-fixo">
           <img src={imgRelogio} alt="" width="52" height="58" />
           <span class="nw-item-texto"><b>Galaxy Watch</b><small>{rel.disponivel ? (rel.conectado ? `Espelhamento · ${rel.nome ?? 'relógio'}` : 'Espelhamento das leituras') : 'Precisa do APK com a ponte do relógio'}</small></span>
@@ -157,6 +161,7 @@ export function Dispositivos() {
       {!bt && <p class="nw-info">O Bluetooth dos instrumentos precisa do app instalado (APK 0.1.40 ou mais novo).</p>}
       {(m.erro && m.estado === 'erro' && !m.reconectando) && <p class="nw-info nw-erro" role="alert">{m.erro}</p>}
       {(v.erro && v.estado === 'erro' && !v.reconectando) && <p class="nw-info nw-erro" role="alert">{v.erro}</p>}
+      {(a.erro && a.estado === 'erro' && !a.reconectando) && <p class="nw-info nw-erro" role="alert">{a.erro}</p>}
     </>
   );
 }

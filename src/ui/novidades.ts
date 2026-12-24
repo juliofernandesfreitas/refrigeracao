@@ -15,11 +15,22 @@ export interface Novidade {
 
 export const NOVIDADES: readonly Novidade[] = [
   {
-    id: '2026-12-24 00:40',
-    versao: '0.1.140',
+    id: '2026-12-24 01:10',
+    versao: '0.1.141',
     titulo: 'Aviso e botão para baixar o APK novo',
     itens: [
       'Com um APK antigo, Consulta › Projetos e Atualizações e versões agora dizem que falta instalar o APK e trazem o botão "Baixar o APK". Antes o botão "Abrir projetos" só ficava apagado.',
+    ],
+  },
+  {
+    id: '2026-12-24 01:00',
+    versao: '0.1.140',
+    titulo: 'Alicate amperímetro pelo Bluetooth',
+    itens: [
+      'Em Aparelhos › Alicate, o app lê o OWON CMS061 ao vivo: função, valor grande, escala, mínimo, média e máximo. Trocou a função no alicate, a tela acompanha.',
+      'As sete teclas do iMeter funcionam pelo app: AC/DC, Faixa, Segurar, Zerar, Hz/%, Máx/Mín e Pico de partida.',
+      'Em corrente AC, o valor entra sozinho em "Corrente do compressor" no Diagnóstico. Não entra com Segurar, Zerar, Máx/Mín ou Pico ligados, nem com a garra vazia. Digitar o valor desliga a entrada automática.',
+      '"Descobrir teclas" procura os comandos das teclas F1 a F4, que o fabricante não documenta.',
     ],
   },
   {

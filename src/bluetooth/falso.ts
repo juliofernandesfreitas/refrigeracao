@@ -1,5 +1,6 @@
-/** Manifold Elitech e vacuômetro testo 552 de mentira, para ver as telas sem o aparelho (Ajustes › Modo de teste ou ?bt=falso no desenvolvimento). */
+/** Manifold Elitech, vacuômetro testo 552 e alicate CMS061 de mentira, para ver as telas sem o aparelho (Ajustes › Modo de teste ou ?bt=falso no desenvolvimento). */
 import type { Ble } from './captura';
+import { CARAC_APARELHO_ALICATE, CARAC_DADOS_ALICATE, CARAC_TECLAS_ALICATE, MODELO_CMS061, montarQuadro } from './cms061';
 import { crc16Modbus } from './elitech';
 import { SERVICO_TESTO, emPedacos, quadroTesto } from './testo552';
 
@@ -38,35 +39,70 @@ function leitura(pb: number, tb: number, pa: number, ta: number): DataView {
   return new DataView(b.buffer);
 }
 
+/** Alicate de mentira: corrente de compressor que oscila; as teclas mudam a leitura como no aparelho. */
+function alicateDeMentira() {
+  const base = { dc: false, casas: 2, manual: false, hold: false, rel: false, hz: 0, max: false, inrush: false };
+  let e = { ...base };
+  let parada = 0;
+  return {
+    tecla(codigo: number) {
+      if (codigo === 1) e = { ...base, dc: !e.dc };
+      else if (codigo === 2) e = { ...e, manual: true, casas: (e.casas + 2) % 3 };
+      else if (codigo === 3) e = { ...e, hold: !e.hold };
+      else if (codigo === 4) e = { ...e, rel: !e.rel };
+      else if (codigo === 5) e = { ...e, hz: (e.hz + 1) % 3 };
+      else if (codigo === 6) e = { ...e, max: !e.max };
+      else if (codigo === 0x0d) e = { ...e, inrush: !e.inrush };
+    },
+    quadro(k: number): Uint8Array {
+      const amperes = 8.4 + 0.35 * Math.sin(k / 9) + 0.06 * Math.sin(k * 2.3);
+      if (!e.hold) parada = amperes;
+      const a = (e.dc ? 0.43 : e.hold ? parada : amperes) * (e.inrush ? 5.2 : 1) - (e.rel ? 8 : 0);
+      const estado = (e.hold ? 1 : 0) | (e.rel ? 2 : 0) | (e.manual ? 0 : 4) | (e.max ? 32 : 0) | (e.inrush ? 1 << 17 : 0);
+      if (e.hz === 1) return montarQuadro({ funcao: 6, contagem: 5999 + (k % 3), casas: 2, estado, sub: { funcao: 7, contagem: 500, casas: 1 } });
+      if (e.hz === 2) return montarQuadro({ funcao: 7, contagem: 500, casas: 1, estado, sub: { funcao: 6, contagem: 5999, casas: 2 } });
+      const casas = e.inrush && e.casas === 2 ? 1 : e.casas;
+      const f = e.dc ? 2 : 3;
+      return montarQuadro({ funcao: f, contagem: Math.round(Math.abs(a) * 10 ** casas), casas, negativo: a < 0, estado,
+        sub: e.max ? { funcao: f, contagem: 875, casas: 2 } : undefined });
+    },
+  };
+}
+
 export function bleFalso(): Ble {
-  let relogio: ReturnType<typeof setInterval> | null = null;
-  let relogioTesto: ReturnType<typeof setInterval> | null = null;
+  const alicate = alicateDeMentira();
+  /** Relógio de cada aparelho: desligar um não para os outros. */
+  const relogios = new Map<string, ReturnType<typeof setInterval>>();
+  const parar = (id: string) => { clearInterval(relogios.get(id)); relogios.delete(id); };
+  const ligar = (id: string, ms: number, f: () => void) => { parar(id); relogios.set(id, setInterval(f, ms)); };
   let n = 0;
   return {
     initialize: async () => {},
     isEnabled: async () => true,
     requestEnable: async () => {},
-    requestLEScan: async (_o, cb) => { setTimeout(() => cb({ device: { deviceId: 'C7:EA:11:28:8D:29', name: 'LMG-10W' }, localName: 'LMG-10W' } as never), 300); },
+    requestLEScan: async (_o, cb) => {
+      setTimeout(() => cb({ device: { deviceId: 'C7:EA:11:28:8D:29', name: 'LMG-10W' }, localName: 'LMG-10W' } as never), 300);
+      setTimeout(() => cb({ device: { deviceId: 'A1:1C:A7:E0:00:61', name: 'BDM' }, localName: 'BDM' } as never), 400);
+    },
     stopLEScan: async () => {},
     connect: async () => {},
-    disconnect: async () => {
-      if (relogio) clearInterval(relogio);
-      if (relogioTesto) clearInterval(relogioTesto);
-      relogio = null; relogioTesto = null;
-    },
+    disconnect: async (id) => { parar(id); },
     getServices: async () => [],
-    read: async () => new DataView(new ArrayBuffer(0)),
-    write: async () => {},
+    read: async (_id, _s, c) => new DataView((c === CARAC_APARELHO_ALICATE ? Uint8Array.from([MODELO_CMS061, 0, 1, 4, 0, 0]) : new Uint8Array(0)).buffer),
+    write: async (_id, _s, c, v) => { if (c === CARAC_TECLAS_ALICATE) alicate.tecla(v.getUint8(0)); },
     writeWithoutResponse: async () => {},
-    startNotifications: async (_id, servico, _c, cb) => {
-      if (servico === SERVICO_TESTO) {
+    startNotifications: async (id, servico, c, cb) => {
+      if (c === CARAC_DADOS_ALICATE) {
         let k = 0;
-        if (relogioTesto) clearInterval(relogioTesto);
-        relogioTesto = setInterval(() => { k++; for (const p of cicloTesto(k)) cb(new DataView(p.buffer)); }, 500);
+        ligar(id, 200, () => { k++; cb(new DataView(alicate.quadro(k).buffer)); });
         return;
       }
-      if (relogio) clearInterval(relogio);
-      relogio = setInterval(() => { n++; cb(leitura(380 + (n % 5) * 10, 105 + n, 2480 + (n % 3) * 10, 352)); }, 1000);
+      if (servico === SERVICO_TESTO) {
+        let k = 0;
+        ligar(id, 500, () => { k++; for (const p of cicloTesto(k)) cb(new DataView(p.buffer)); });
+        return;
+      }
+      ligar(id, 1000, () => { n++; cb(leitura(380 + (n % 5) * 10, 105 + n, 2480 + (n % 3) * 10, 352)); });
     },
   };
 }

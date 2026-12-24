@@ -10,7 +10,7 @@ import type { NomeIcone } from './comp/Icone';
 export type TelaDica =
   | 'diag.leituras' | 'diag.resultado' | 'diag.estatica' | 'diag.equalizar'
   | 'consulta.pt' | 'consulta.linha' | 'consulta.vet' | 'consulta.faixas' | 'consulta.vinhos' | 'consulta.simulador' | 'consulta.compressores' | 'consulta.controladores' | 'consulta.carga' | 'consulta.projetos'
-  | 'aparelhos.vivo' | 'aparelhos.vacuometro' | 'aparelhos.gravacoes' | 'aparelhos.relogio' | 'aparelhos.foto' | 'aparelhos.bluetooth'
+  | 'aparelhos.vivo' | 'aparelhos.vacuometro' | 'aparelhos.alicate' | 'aparelhos.gravacoes' | 'aparelhos.relogio' | 'aparelhos.foto' | 'aparelhos.bluetooth'
   | 'servico.agenda' | 'servico.atendimentos' | 'servico.equipamentos' | 'servico.ficha';
 
 export interface Dica {
@@ -61,6 +61,8 @@ export const DICAS: readonly Dica[] = [
     texto: 'Ligue o manifold digital e toque em Conectar. O app mostra pressões, saturação, SA e SR a cada segundo, sem digitar.' },
   { id: 'aparelhos-vacuometro-tempo', tela: 'aparelhos.vacuometro', icone: 'estatica', titulo: 'Acompanhe o vácuo',
     texto: 'Veja a pressão de vácuo e a temperatura de evaporação da água. Feche a válvula e confira se o vácuo se mantém antes de liberar o gás.' },
+  { id: 'aparelhos-alicate-corrente', tela: 'aparelhos.alicate', icone: 'bluetooth', titulo: 'Alicate amperímetro',
+    texto: 'Abrace um só condutor do compressor. Em corrente AC, o valor entra sozinho no Diagnóstico. Trocou a função no alicate, a tela acompanha.' },
   { id: 'aparelhos-gravacoes-sozinho', tela: 'aparelhos.gravacoes', icone: 'historico', titulo: 'Gravação automática',
     texto: 'Conectou o manifold ou o vacuômetro, o app já grava. Ao desconectar, a gravação fica aqui com o gráfico, para abrir, anotar o local e enviar.' },
   { id: 'aparelhos-relogio-pulso', tela: 'aparelhos.relogio', icone: 'bluetooth', titulo: 'Leituras no pulso',
@@ -90,7 +92,7 @@ export const ABAS_DICAS: { id: string; nome: string; telas: { tela: TelaDica; no
     { tela: 'consulta.faixas', nome: 'Faixas' }, { tela: 'consulta.vinhos', nome: 'Vinhos' }, { tela: 'consulta.simulador', nome: 'Simulador' }, { tela: 'consulta.compressores', nome: 'Compressores' },
     { tela: 'consulta.controladores', nome: 'Controladores' }, { tela: 'consulta.carga', nome: 'Carga térmica' }, { tela: 'consulta.projetos', nome: 'Projetos' } ] },
   { id: 'aparelhos', nome: 'Aparelhos', telas: [
-    { tela: 'aparelhos.vivo', nome: 'Ao vivo' }, { tela: 'aparelhos.vacuometro', nome: 'Vacuômetro' },
+    { tela: 'aparelhos.vivo', nome: 'Ao vivo' }, { tela: 'aparelhos.vacuometro', nome: 'Vacuômetro' }, { tela: 'aparelhos.alicate', nome: 'Alicate' },
     { tela: 'aparelhos.gravacoes', nome: 'Gravações' },
     { tela: 'aparelhos.relogio', nome: 'Relógio' }, { tela: 'aparelhos.foto', nome: 'Foto (IA)' }, { tela: 'aparelhos.bluetooth', nome: 'Captura Bluetooth' } ] },
   { id: 'servico', nome: 'Serviço', telas: [
