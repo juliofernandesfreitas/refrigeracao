@@ -34,7 +34,8 @@ fatos do protocolo e escrever código próprio.
   - Quadro com o byte 14 = 0xFF é ignorado.
 - Funções: 0 V DC, 1 V AC, 2 A DC, 3 A AC, 4 Ω, 5 capacitância, 6 Hz, 7 duty, 10 diodo, 11 continuidade, 13 NCV, 14/15 osciloscópio.
 - Teclas `[código, 01]`: 1 Select, 2 Range, 3 Hold, 4 Rel, 5 Hz/Duty, 6 Max/Min, 0x0D Inrush. Luz: `[09, 01]`, não confirmada.
-- F1 a F4, setas, Tab e osciloscópio não têm código conhecido. O técnico confirmou no iMeter que Select só alterna AC/DC.
+- F1 a F4, setas, Tab e osciloscópio não têm código conhecido. Select passa para a próxima função do bloco atual:
+  AC/DC em corrente; no bloco da capacitância chega à frequência (conferido no aparelho). Hz/Duty só age em Frequência.
 - Prefixo: 1 = n, 2 = µ, 3 = m, 4 = nenhum, 5 = k, 6 = M (0 e 7 não confirmados: sem leitura).
 
 ## Etapa 1

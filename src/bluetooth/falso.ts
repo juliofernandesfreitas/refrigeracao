@@ -49,7 +49,8 @@ function alicateDeMentira() {
   let parada = 0;
   return {
     tecla(codigo: number) {
-      if (codigo === 1) e = { ...base, dc: !e.dc };
+      if (codigo === 1 && medir === 'cap') e = { ...base, hz: e.hz ? 0 : 1 };
+      else if (codigo === 1) e = { ...base, dc: !e.dc };
       else if (codigo === 2) e = { ...e, manual: true, casas: (e.casas + 2) % 3 };
       else if (codigo === 3) e = { ...e, hold: !e.hold };
       else if (codigo === 4) e = { ...e, rel: !e.rel };
@@ -65,7 +66,7 @@ function alicateDeMentira() {
       if (!e.hold) parada = amperes;
       const a = (e.dc ? 0.43 : e.hold ? parada : amperes) * (e.inrush ? 5.2 : 1) - (e.rel ? 8 : 0);
       const estado = (e.hold ? 1 : 0) | (e.rel ? 2 : 0) | (e.manual ? 0 : 4) | (e.max ? 32 : 0) | (e.inrush ? 1 << 17 : 0);
-      if (medir === 'ohm' || medir === 'cap' || medir === 'diodo' || medir === 'cont' || medir === 'ol') {
+      if (medir === 'ohm' || (medir === 'cap' && !e.hz) || medir === 'diodo' || medir === 'cont' || medir === 'ol') {
         if (medir === 'ol') return montarQuadro({ funcao: 4, contagem: 0, casas: 7, estado });
         const [funcao, contagem, casas] = { ohm: [4, 4720, 2], cap: [5, 3512, 2], diodo: [10, 5530, 4], cont: [11, 38, 2] }[medir] as [number, number, number];
         return montarQuadro({ funcao, contagem: contagem + Math.round(contagem * 0.01 * Math.sin(k / 8)), casas, estado });

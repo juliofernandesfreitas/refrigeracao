@@ -269,12 +269,12 @@ export function AlicateBluetooth({ unidade }: { unidade: UnidadePressao }) {
       <div class="ali-grade" role="group" aria-label="Teclas do alicate">
         {TECLAS.map((t) => (
           <button type="button" class={`ali-tecla${t.codigo === 0x0d ? ' pico' : ''}${acesa(t, l) ? ' acesa' : ''}`} aria-pressed={t.codigo === 1 || t.codigo === 9 ? undefined : acesa(t, l)}
-            onClick={() => void apertar(t.codigo)}>{t.nome}<small>{t.original}</small></button>
+            onClick={() => void apertar(t.codigo)}>{t.nome}<small>{t.codigo === 1 ? (['vdc', 'vac', 'adc', 'aac'].includes(l.funcao) ? 'AC / DC' : 'Próxima') : t.original}</small></button>
         ))}
       </div>
       {falhou && <p class="foto-aviso" role="alert"><Icone nome="alerta" />O alicate não recebeu a tecla. Tente de novo mais perto.</p>}
-      {semHz && l.funcao !== 'hz' && l.funcao !== 'duty' && <p class="foto-aviso" role="status"><Icone nome="alerta" />O alicate recebeu, mas não saiu de {l.nome}. O Hz / % só alterna entre Hz e % com o alicate já em Frequência: ponha em Frequência nele primeiro.</p>}
-      <p class="nota">Para ir de corrente a tensão, resistência ou capacitância, use as teclas F1 a F4 do alicate: a tela acompanha.</p>
+      {semHz && l.funcao !== 'hz' && l.funcao !== 'duty' && <p class="foto-aviso" role="status"><Icone nome="alerta" />O alicate recebeu, mas não saiu de {l.nome}. O Hz / % só alterna com o alicate já em Frequência: aperte a tecla da capacitância no alicate e depois toque em Função aqui, até chegar em Frequência.</p>}
+      <p class="nota">A tecla <b>Função</b> passa para a próxima função do mesmo bloco, como de AC para DC ou de capacitância para frequência. Para mudar de bloco (corrente, tensão, resistência ou capacitância), use as teclas F1 a F4 do alicate: a tela acompanha.</p>
       <button type="button" class="botao botao-secundario" onClick={() => setDescobrir(true)}>Procurar troca de função</button>
       <DescobrirTeclas aberta={descobrir} aoFechar={() => setDescobrir(false)} />
     </div>

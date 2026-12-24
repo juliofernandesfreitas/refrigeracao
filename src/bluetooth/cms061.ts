@@ -159,7 +159,8 @@ export function montarQuadro(q: {
 export interface TeclaAlicate { codigo: number; nome: string; original: string }
 /** As sete teclas que o app do fabricante oferece para o CMS061 e a do brilho, achada no aparelho (09). */
 export const TECLAS: readonly TeclaAlicate[] = [
-  { codigo: 1, nome: 'AC / DC', original: 'Select' },
+  // Conferido no aparelho: passa para a próxima função do bloco em que o alicate está (AC/DC; capacitância e frequência…).
+  { codigo: 1, nome: 'Função', original: 'Select' },
   { codigo: 2, nome: 'Faixa', original: 'Range' },
   { codigo: 3, nome: 'Segurar', original: 'Hold' },
   { codigo: 4, nome: 'Zerar', original: 'Rel' },
