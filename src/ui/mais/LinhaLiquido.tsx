@@ -1,5 +1,5 @@
 import { useState } from 'preact/hooks';
-import { srNaValvula } from '../../core/linhaLiquido';
+import { srNaValvula, temDensidade } from '../../core/linhaLiquido';
 import { fluido } from '../../core/saturacao';
 import { UNIDADES } from '../../core/unidades';
 import type { Config } from '../config';
@@ -42,7 +42,9 @@ export function LinhaLiquido({ cfg, leituras }: { cfg: Config; leituras: Record<
         </div>
       </Cartao>
       {pn !== undefined && tn !== undefined && dzn !== undefined && !r && (
-        <p class="alerta atencao"><Icone nome="alerta" />Pressão ou temperatura fora da tabela do fluido. Confira o fluido e a unidade.</p>
+        <p class="alerta atencao"><Icone nome="alerta" />{temDensidade(cfg.fluido)
+          ? 'Pressão ou temperatura fora da tabela do fluido. Confira o fluido e a unidade.'
+          : `O app não tem a densidade do líquido do ${fluido(cfg.fluido).rotulo}, e sem ela não dá para fazer esta conta.`}</p>
       )}
       {r && r.srMedido <= 0 && (
         <p class="alerta atencao"><Icone nome="alerta" />A linha de líquido está {fmt(-r.srMedido)} K acima da bolha ({fmt(r.tBolha)} °C): já não sai líquido puro do condensador. Confira o fluido, a unidade e as leituras.</p>

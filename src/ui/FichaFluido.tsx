@@ -1,5 +1,6 @@
 import { useState } from 'preact/hooks';
 import dados from '../data/fluidos-info.json';
+import { FLUIDOS } from '../core/saturacao';
 import { fmt } from './campos';
 import { Folha } from './comp/Folha';
 
@@ -21,6 +22,7 @@ export function FichaFluido({ id }: { id: string }) {
   const f = FICHAS.find((x) => x.id === id);
   if (!f) return <p class="nota">Sem ficha para este fluido.</p>;
   const mistura = f.tipo === 'mistura';
+  const aviso = FLUIDOS.find((x) => x.id === id)?.nota;
   const linhas: [string, string][] = [
     ['Família', f.familia],
     ['Massa molar', f.massaMolar !== null ? `${fmt(f.massaMolar, 2)} g/mol` : '—'],
@@ -29,7 +31,7 @@ export function FichaFluido({ id }: { id: string }) {
     ...(mistura && f.glide !== undefined ? [['Glide a 1 atm', `${fmt(f.glide)} K`] as [string, string]] : []),
     ['Temperatura crítica', f.tcrit !== null ? `${fmt(f.tcrit)} °C` : '—'],
     ['Pressão crítica', f.pcritBar !== null ? `${fmt(f.pcritBar)} bar abs.` : '—'],
-    ['Líquido a 25 °C', f.densidadeLiquido25 !== null ? `${fmt(f.densidadeLiquido25, 0)} kg/m³` : 'acima do ponto crítico'],
+    ['Líquido a 25 °C', f.densidadeLiquido25 !== null ? `${fmt(f.densidadeLiquido25, 0)} kg/m³` : f.tcrit !== null && f.tcrit <= 25 ? 'acima do ponto crítico' : '—'],
     ['GWP (100 anos)', f.gwp !== null ? f.gwp.toLocaleString('pt-BR') : '—'],
     ['ODP (camada de ozônio)', f.odp === 0 ? '0' : fmt(f.odp, 3)],
     ['Óleo usual', f.oleo],
@@ -42,8 +44,8 @@ export function FichaFluido({ id }: { id: string }) {
       <div class="ficha-topo">
         <div class="ficha-formula">{mistura ? f.composicao!.map((c) => c.componente).join(' + ') : f.formula}</div>
         <div class="ficha-nome">{mistura ? `Mistura ${f.serie}` : f.nomeQuimico}</div>
-        <div class={`ficha-classe classe-${f.classe.toLowerCase()}`}>
-          <strong>{f.classe}</strong> {f.classeTexto}
+        <div class={`ficha-classe classe-${f.classe.startsWith('sem') ? 'sem' : f.classe.toLowerCase()}`}>
+          {!f.classe.startsWith('sem') && <strong>{f.classe} </strong>}{f.classeTexto}
         </div>
       </div>
 
@@ -70,6 +72,7 @@ export function FichaFluido({ id }: { id: string }) {
         </dl>
       </section>
 
+      {aviso && <p class="nota-estimado">{aviso}</p>}
       {f.nota && <p class="nota-estimado">{f.nota}</p>}
       <p class="nota">Propriedades calculadas com {dados.fonte}. Óleo e aplicação são referência geral: confira com o fabricante do compressor.</p>
     </div>

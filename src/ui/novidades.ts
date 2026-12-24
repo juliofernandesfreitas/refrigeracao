@@ -16,13 +16,25 @@ export interface Novidade {
 export const NOVIDADES: readonly Novidade[] = [
   {
     id: '2026-12-24 04:00',
-    versao: '0.1.149',
+    versao: '0.1.150',
     titulo: 'Alicate: gráfico ao vivo, com tela 3D',
     itens: [
       'Toque no número grande do alicate para abrir o gráfico. A tecla Voltar (ou o voltar do celular) traz de volta só os números.',
       'Dois modelos, trocados pela miniatura: Linha, com preenchimento, e Tela 3D, que gira com o dedo e aproxima com dois dedos. "Ver de frente" endireita para ler.',
       'Toque na linha para ver o valor e a hora. Dá para mudar o tempo na tela (de 15 segundos a 1 hora), dar zoom, voltar ao normal em 1:1 e abrir em tela cheia, também com o celular deitado.',
       'Tabela com todas as leituras, Pausar, Apagar e Planilha (CSV). O app guarda a última hora de leituras enquanto estiver aberto.',
+    ],
+  },
+  {
+    id: '2026-12-24 03:40',
+    versao: '0.1.149',
+    titulo: 'Todos os fluidos, dos antigos aos mais novos',
+    itens: [
+      'A lista foi de 26 para 240 fluidos: antigos que não se fabricam mais (R-11, R-500, R-401A, R-409A), retrofits (R-417A, R-438A, R-453A), novos de baixo GWP (R-471A, R-515B, R-466A), naturais e de ultrabaixa temperatura.',
+      'Valem na P×T, no Diagnóstico, no simulador e na ficha do fluido. Os 26 de antes continuam na frente e com os mesmos valores.',
+      'A busca também acha pelo nome comercial: MP39, HP80, MO29, FX10.',
+      '"Ver todos" mostra os fluidos em grupos; toque no nome do grupo para abrir.',
+      'Quando não achei uma segunda tabela para conferir, ou ela difere do cálculo, a P×T avisa. Os que não têm dado confiável ficaram de fora, e a busca diz o motivo.',
     ],
   },
   {

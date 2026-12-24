@@ -1,6 +1,6 @@
 /**
  * Tema New: Régua P×T (Consulta › P×T) e comparação da Pressão estática.
- * Usa a tabela de saturação do app (CoolProp, 26 fluidos) com a pressão manométrica corrigida pela altitude,
+ * Usa a tabela de saturação do app (CoolProp) com a pressão manométrica corrigida pela altitude,
  * não a interpolação simplificada do protótipo.
  */
 import { useEffect, useRef, useState } from 'preact/hooks';

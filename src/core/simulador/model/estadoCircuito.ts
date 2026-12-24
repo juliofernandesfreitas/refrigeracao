@@ -108,8 +108,10 @@ export function componentesDoCircuito(e: ExpansionConfig): readonly ComponenteCi
   return Object.freeze(COMPLETO.filter((c) => !(enxuto && (c === 'tanque_liquido' || c === 'solenoide'))));
 }
 
-/** Inflamabilidade pela classe ASHRAE 34 (A2L, A3, B2L...). */
+/** Inflamabilidade pela classe ASHRAE 34 (A2L, A3, B2L...). Sem classe publicada, só avisa se o fluido queima. */
 export function inflamabilidade(classe: string): Inflamabilidade | null {
+  if (classe.startsWith('sem classe'))
+    return classe.includes('inflamável') ? Object.freeze({ classe: 'inflamável', texto: 'Inflamável: ventile o local e evite chama ou faísca.' }) : null;
   const n = classe.slice(1);
   if (n === '1') return null;
   const texto = n === '2L' ? 'Levemente inflamável (A2L): ventile o local e use ferramentas próprias para o fluido.'

@@ -186,8 +186,8 @@ body.digitando .tela { padding-bottom: 40vh; }
 .ficha-formula { font-size: var(--fs-tela); font-weight: var(--fw-display); letter-spacing: -0.01em; overflow-wrap: anywhere; }
 .ficha-nome { font-size: var(--fs-corpo); color: var(--cor-tinta-suave); }
 .ficha-classe { align-self: flex-start; margin-top: var(--e2); padding: 6px 12px; border-radius: var(--raio-pilula); font-size: var(--fs-legenda); background: var(--cor-ok-fundo); color: var(--cor-ok-forte); }
-.ficha-classe.classe-a2l, .ficha-classe.classe-a2 { background: var(--cor-atencao-fundo); color: var(--cor-atencao); }
-.ficha-classe.classe-a3, .ficha-classe.classe-b2l, .ficha-classe.classe-b1 { background: var(--cor-critico-fundo); color: var(--cor-critico); }
+.ficha-classe.classe-a2l, .ficha-classe.classe-a2, .ficha-classe.classe-sem { background: var(--cor-atencao-fundo); color: var(--cor-atencao); }
+.ficha-classe.classe-a3, .ficha-classe.classe-b2l, .ficha-classe.classe-b1, .ficha-classe.classe-b2 { background: var(--cor-critico-fundo); color: var(--cor-critico); }
 .ficha-sub { font-size: var(--fs-rotulo); font-weight: var(--fw-forte); margin-bottom: var(--e1); }
 .ficha-quimico { margin-left: 6px; color: var(--cor-tinta-suave); font-weight: var(--fw-normal); }
 .ficha-valor { text-align: right; max-width: 60%; }
