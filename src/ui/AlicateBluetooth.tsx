@@ -57,7 +57,7 @@ let jaTentouAoAbrir = false;
 export function conectarAlicate(): Promise<void> { desconectouAMao = false; return alicate().conectar(); }
 export function escolherAlicate(id: string): Promise<void> { desconectouAMao = false; return alicate().escolher(id); }
 export function desconectarAlicate(): Promise<void> { desconectouAMao = true; return alicate().desconectar(); }
-export function apertarTecla(codigo: number, demorado = false): Promise<boolean> { return alicate().tecla(codigo, demorado); }
+export function apertarTecla(codigo: number): Promise<boolean> { return alicate().tecla(codigo); }
 export function situacaoAlicate(): SituacaoAlicate { return alicate().situacao(); }
 
 /** Ao abrir a tela: conecta sozinho no alicate que já funcionou antes; se não achar, volta quieto. */
@@ -128,12 +128,14 @@ export function AlicateBluetooth({ unidade }: { unidade: UnidadePressao }) {
   const s = useAlicate();
   const ligada = useCorrenteNoDiagnostico();
   const [falhou, setFalhou] = useState(false);
+  const [semHz, setSemHz] = useState(false);
   const [descobrir, setDescobrir] = useState(false);
   const [grafico, setGrafico] = useState(false);
   const [endereco, setEndereco] = useState('');
   useEffect(() => { if (temBluetooth()) void conectarAlicateAoAbrir(); }, []);
   const relogioFalha = useRef<ReturnType<typeof setTimeout>>();
-  useEffect(() => () => clearTimeout(relogioFalha.current), []);
+  const relogioHz = useRef<ReturnType<typeof setTimeout>>();
+  useEffect(() => () => { clearTimeout(relogioFalha.current); clearTimeout(relogioHz.current); }, []);
 
   if (!temBluetooth()) {
     return (
@@ -204,6 +206,13 @@ export function AlicateBluetooth({ unidade }: { unidade: UnidadePressao }) {
     clearTimeout(relogioFalha.current);
     setFalhou(!ok);
     if (!ok) relogioFalha.current = setTimeout(() => setFalhou(false), 4000);
+    // Hz/% só alterna dentro da Frequência: se a função não mudou, explica em vez de parecer quebrado.
+    clearTimeout(relogioHz.current);
+    setSemHz(false);
+    if (ok && codigo === 5) relogioHz.current = setTimeout(() => {
+      const f = situacaoAlicate().leitura?.funcao;
+      setSemHz(f !== undefined && f !== 'hz' && f !== 'duty');
+    }, 1500);
   };
   const escala = escalaDe(l);
   const mostrado = l.valor === null ? null : l.valor / l.fator;
@@ -264,8 +273,9 @@ export function AlicateBluetooth({ unidade }: { unidade: UnidadePressao }) {
         ))}
       </div>
       {falhou && <p class="foto-aviso" role="alert"><Icone nome="alerta" />O alicate não recebeu a tecla. Tente de novo mais perto.</p>}
+      {semHz && l.funcao !== 'hz' && l.funcao !== 'duty' && <p class="foto-aviso" role="status"><Icone nome="alerta" />O alicate recebeu, mas não saiu de {l.nome}. O Hz / % só alterna entre Hz e % com o alicate já em Frequência: ponha em Frequência nele primeiro.</p>}
       <p class="nota">Para ir de corrente a tensão, resistência ou capacitância, use as teclas F1 a F4 do alicate: a tela acompanha.</p>
-      <button type="button" class="botao botao-secundario" onClick={() => setDescobrir(true)}>Descobrir teclas F1 a F4</button>
+      <button type="button" class="botao botao-secundario" onClick={() => setDescobrir(true)}>Procurar troca de função</button>
       <DescobrirTeclas aberta={descobrir} aoFechar={() => setDescobrir(false)} />
     </div>
   );

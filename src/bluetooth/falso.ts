@@ -39,13 +39,13 @@ function leitura(pb: number, tb: number, pa: number, ta: number): DataView {
   return new DataView(b.buffer);
 }
 
-/** No desenvolvimento, ?bt=falso&medir=vac, vdc, ohm, cap, diodo ou cont troca a corrente por outra função. */
+/** No desenvolvimento, ?bt=falso&medir=vac, vdc, ohm, cap, diodo ou cont troca a corrente por outra função; hz começa em Frequência; busca faz o código 18 trocar a função. */
 const medir = typeof location !== 'undefined' ? new URLSearchParams(location.search).get('medir') : null;
 
 /** Alicate de mentira: corrente de compressor que oscila; as teclas mudam a leitura como no aparelho. */
 function alicateDeMentira() {
   const base = { dc: false, casas: 2, manual: false, hold: false, rel: false, hz: 0, max: false, inrush: false };
-  let e = { ...base };
+  let e = { ...base, hz: medir === 'hz' ? 1 : 0 };
   let parada = 0;
   return {
     tecla(codigo: number) {
@@ -53,7 +53,8 @@ function alicateDeMentira() {
       else if (codigo === 2) e = { ...e, manual: true, casas: (e.casas + 2) % 3 };
       else if (codigo === 3) e = { ...e, hold: !e.hold };
       else if (codigo === 4) e = { ...e, rel: !e.rel };
-      else if (codigo === 5) e = { ...e, hz: (e.hz + 1) % 3 };
+      else if (codigo === 5) e = { ...e, hz: e.hz && 3 - e.hz };
+      else if (codigo === 0x18 && medir === 'busca') e = { ...base, hz: 1 };
       else if (codigo === 6) e = { ...e, max: !e.max };
       else if (codigo === 0x0d) e = { ...e, inrush: !e.inrush };
     },
@@ -104,7 +105,7 @@ export function bleFalso(): Ble {
     disconnect: async (id) => { parar(id); },
     getServices: async () => [],
     read: async (_id, _s, c) => new DataView((c === CARAC_APARELHO_ALICATE ? Uint8Array.from([MODELO_CMS061, 0, 1, 4, 0, 0]) : new Uint8Array(0)).buffer),
-    write: async (_id, _s, c, v) => { if (c === CARAC_TECLAS_ALICATE) { if (v.getUint8(1) === 1) alicate.tecla(v.getUint8(0)); } },
+    write: async (_id, _s, c, v) => { if (c === CARAC_TECLAS_ALICATE) alicate.tecla(v.getUint8(0)); },
     writeWithoutResponse: async () => {},
     startNotifications: async (id, servico, c, cb) => {
       if (c === CARAC_DADOS_ALICATE) {

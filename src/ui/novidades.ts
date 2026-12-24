@@ -15,6 +15,15 @@ export interface Novidade {
 
 export const NOVIDADES: readonly Novidade[] = [
   {
+    id: '2026-12-24 12:28',
+    versao: '0.1.161',
+    titulo: 'Alicate: aviso no Hz/% e busca da troca de função',
+    itens: [
+      'Hz / % só alterna com o alicate já em Frequência. Fora dela, o app agora avisa em vez de parecer que não funcionou.',
+      '"Procurar troca de função" manda sozinho códigos que o fabricante não explica e para no primeiro que mudar o alicate. Leia o aviso de risco antes de usar.',
+    ],
+  },
+  {
     id: '2026-12-24 12:10',
     versao: '0.1.160',
     titulo: 'Alicate: tecla Brilho pelo app',

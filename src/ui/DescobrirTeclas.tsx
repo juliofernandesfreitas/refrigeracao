@@ -1,79 +1,92 @@
 /**
- * Descobrir teclas: manda ao alicate o toque demorado de cada tecla, um por vez, para achar o que troca a função como F1 a F4.
- * O app compara a função antes e depois; o que só aparece no visor (luz, menu) o técnico anota.
+ * Procurar troca de função: o app manda sozinho códigos que o fabricante não documenta e para no primeiro que mudar o
+ * alicate, à procura do que F1 a F4 fazem. Vai em quatro partes, para o técnico acompanhar o visor.
  */
-import { useState } from 'preact/hooks';
-import { teclasParaDescobrir, type LeituraAlicate } from '../bluetooth/cms061';
+import { useEffect, useRef, useState } from 'preact/hooks';
+import { FAIXAS_DA_BUSCA, buscarFuncao, hexa, resumoDaLeitura } from '../bluetooth/buscaFuncao';
 import { apertarTecla, situacaoAlicate } from './AlicateBluetooth';
 import { Folha } from './comp/Folha';
 
-interface Teste { antes: string; depois: string; nota: string }
+/** proximo: código em que a parte recomeça; passa do fim quando ela terminou. */
+interface Parte { proximo: number; achados: string[]; nota: string }
 /** Fica na memória enquanto o app está aberto: fechar a folha não perde o que já foi testado. */
-let guardados: Record<number, Teste> = {};
-/** Tempo para o alicate trocar de função e mandar leitura nova. */
-const ESPERA_MS = 1500;
+let guardadas: Parte[] = FAIXAS_DA_BUSCA.map(([de]) => ({ proximo: de, achados: [], nota: '' }));
 
-const nomeDa = (c: number) => teclasParaDescobrir().find((t) => t.codigo === c)?.nome ?? String(c);
+const leituraAgora = () => { const s = situacaoAlicate(); return s.estado === 'lendo' ? s.leitura : null; };
 
-function resumo(l: LeituraAlicate | null): string {
-  if (!l) return 'sem leitura';
-  const marcas = [l.auto && 'AUTO', l.hold && 'HOLD', l.rel && 'REL', l.min && 'MIN', l.max && 'MAX', l.inrush && 'INRUSH'].filter(Boolean);
-  return [l.nome, l.unidade, ...marcas].filter(Boolean).join(' ');
-}
-
-export function textoDosTestes(t: Record<number, Teste>): string {
-  const linhas = Object.entries(t).map(([c, x]) => `${nomeDa(Number(c))}: ${x.antes === x.depois ? `não mudou (${x.antes})` : `${x.antes} → ${x.depois}`}${x.nota.trim() ? ` | ${x.nota.trim()}` : ''}`);
-  return ['Teclas do CMS061, toque demorado', ...linhas].join('\n');
+export function textoDaBusca(partes: readonly Parte[]): string {
+  const linhas = partes.flatMap((p, i) => {
+    const [de, ate] = FAIXAS_DA_BUSCA[i];
+    if (p.proximo === de && !p.nota.trim()) return [];
+    const ultimo = p.proximo > de ? `testado até ${hexa(p.proximo - 1)}` : 'não testado';
+    return [`${hexa(de)} a ${hexa(ate)}: ${ultimo}, ${p.achados.length ? p.achados.join('; ') : 'nada mudou'}${p.nota.trim() ? ` | ${p.nota.trim()}` : ''}`];
+  });
+  return ['Busca de função do CMS061', ...linhas].join('\n');
 }
 
 export function DescobrirTeclas({ aberta, aoFechar }: { aberta: boolean; aoFechar: () => void }) {
   const [comecou, setComecou] = useState(false);
-  const [testes, setTestes] = useState(guardados);
-  const [enviando, setEnviando] = useState<number | null>(null);
+  const [partes, setPartes] = useState(guardadas);
+  const [rodando, setRodando] = useState<number | null>(null);
+  const [codigo, setCodigo] = useState(0);
   const [msg, setMsg] = useState('');
-  const guardar = (c: number, p: Partial<Teste>) => {
-    guardados = { ...guardados, [c]: { ...(guardados[c] ?? { antes: '', depois: '', nota: '' }), ...p } };
-    setTestes(guardados);
+  const parar = useRef(false);
+  useEffect(() => () => { parar.current = true; }, []);
+  const guardar = (i: number, p: Partial<Parte>) => {
+    guardadas = guardadas.map((x, k) => (k === i ? { ...x, ...p } : x));
+    setPartes(guardadas);
   };
-  const enviar = async (c: number) => {
+  const procurar = async (i: number) => {
+    const ate = FAIXAS_DA_BUSCA[i][1];
+    parar.current = false;
     setMsg('');
-    setEnviando(c);
-    const antes = resumo(situacaoAlicate().leitura);
-    const ok = await apertarTecla(c, true);
-    if (ok) {
-      await new Promise((r) => setTimeout(r, ESPERA_MS));
-      const s = situacaoAlicate();
-      guardar(c, { antes, depois: s.estado === 'lendo' ? resumo(s.leitura) : 'desconectou' });
-    } else setMsg('O alicate não recebeu a tecla. Confira a conexão.');
-    setEnviando(null);
+    setRodando(i);
+    const r = await buscarFuncao({
+      de: guardadas[i].proximo, ate, ler: leituraAgora, enviar: (c) => apertarTecla(c),
+      esperar: (ms) => new Promise((ok) => setTimeout(ok, ms)), parar: () => parar.current,
+      aoTestar: (c) => { setCodigo(c); guardar(i, { proximo: c + 1 }); },
+    });
+    setRodando(null);
+    if (r.fim === 'mudou') {
+      guardar(i, { achados: [...guardadas[i].achados, `${hexa(r.codigo)}: ${r.antes} → ${r.depois}`] });
+      setMsg(`O código ${hexa(r.codigo)} mudou o alicate: ${r.antes} → ${r.depois}. Confira o visor e toque em Continuar.`);
+    } else if (r.fim === 'caiu') {
+      guardar(i, { achados: [...guardadas[i].achados, `conexão caiu perto do ${hexa(r.codigo)}`] });
+      setMsg(`A conexão caiu perto do código ${hexa(r.codigo)}. Veja se o alicate continua ligado antes de continuar.`);
+    } else if (r.fim === 'nada') setMsg('Parte terminada: nenhum outro código mudou a leitura.');
   };
+  const fechar = () => { parar.current = true; aoFechar(); };
   const copiar = async () => {
-    try { await navigator.clipboard.writeText(textoDosTestes(testes)); setMsg('Resultado copiado.'); } catch { setMsg('Não deu para copiar neste celular.'); }
+    try { await navigator.clipboard.writeText(textoDaBusca(partes)); setMsg('Resultado copiado.'); } catch { setMsg('Não deu para copiar neste celular.'); }
   };
   return (
-    <Folha aberta={aberta} titulo="Descobrir teclas" aoFechar={aoFechar} rotuloFechar="Fechar">
+    <Folha aberta={aberta} titulo="Procurar troca de função" aoFechar={fechar} rotuloFechar="Fechar">
       {!comecou ? (
         <div class="ali-descobrir">
-          <p><b>Antes de começar:</b> tire as pontas de prova e deixe a garra sem nenhum fio.</p>
-          <p>O app manda o toque demorado de cada tecla, como se você segurasse o botão, para ver se algum troca a função como F1 a F4. O fabricante não explica o que cada um faz: algum pode mudar uma configuração do alicate.</p>
-          <button type="button" class="botao botao-principal" onClick={() => setComecou(true)}>Alicate livre, começar</button>
+          <p><b>Antes de começar:</b> tire as pontas de prova, deixe a garra sem nenhum fio e o alicate em corrente AC.</p>
+          <p>O app manda sozinho códigos que o fabricante não explica e para se algum mudar o alicate.</p>
+          <p class="foto-aviso"><b>Risco:</b> algum código pode mudar uma configuração ou a calibração do alicate. Se aparecer algo estranho no visor, toque em Parar. Depois da busca, confira uma medida conhecida.</p>
+          <button type="button" class="botao botao-principal" onClick={() => setComecou(true)}>Entendi o risco, continuar</button>
         </div>
       ) : (
         <div class="ali-descobrir">
-          <p class="nota">Toque em uma tecla por vez e olhe o visor do alicate. Anote o que o app não vê, como luz ou menu.</p>
-          {teclasParaDescobrir().map(({ codigo: c, nome }) => {
-            const t = testes[c];
-            const mudou = t && t.antes !== t.depois;
+          <p class="nota">São quatro partes, de até um minuto cada. Fique olhando o visor do alicate e anote o que o app não vê, como menu ou apito.</p>
+          {FAIXAS_DA_BUSCA.map(([de, ate], i) => {
+            const p = partes[i];
+            const acabou = p.proximo > ate;
+            const ativa = rodando === i;
             return (
-              <div class={`ali-codigo${mudou ? ' mudou' : ''}`} key={c}>
-                <button type="button" class="botao botao-secundario" disabled={enviando !== null} onClick={() => void enviar(c)}>{enviando === c ? 'Enviando…' : nome}</button>
-                <span role="status">{!t ? 'Não testado' : mudou ? `${t.antes} → ${t.depois}` : 'Não mudou a leitura'}</span>
-                {t && <input type="text" value={t.nota} placeholder="O que mudou no visor?" aria-label={`Anotação da tecla ${nome}`} onInput={(e) => guardar(c, { nota: e.currentTarget.value })} />}
+              <div class={`ali-codigo${p.achados.length ? ' mudou' : ''}`} key={de}>
+                {ativa
+                  ? <button type="button" class="botao botao-perigo" onClick={() => { parar.current = true; }}>Parar</button>
+                  : <button type="button" class="botao botao-secundario" disabled={rodando !== null || acabou} onClick={() => void procurar(i)}>{acabou ? 'Pronta' : p.proximo > de ? 'Continuar' : `Parte ${i + 1}`}</button>}
+                <span role="status">{ativa ? `Testando ${hexa(codigo)}, até ${hexa(ate)}` : p.achados.length ? p.achados.join('; ') : acabou ? 'Nada mudou' : p.proximo > de ? `Parou no ${hexa(p.proximo - 1)}` : 'Não testada'}</span>
+                {p.proximo > de && !ativa && <input type="text" value={p.nota} placeholder="O que mudou no visor?" aria-label={`Anotação da parte ${i + 1}`} onInput={(e) => guardar(i, { nota: e.currentTarget.value })} />}
               </div>
             );
           })}
-          {msg && <p class="nota" role="status">{msg}</p>}
-          <button type="button" class="botao botao-principal" disabled={Object.keys(testes).length === 0} onClick={() => void copiar()}>Copiar resultado</button>
+          <p class="nota" role="status">{msg || `Alicate agora: ${resumoDaLeitura(leituraAgora())}`}</p>
+          <button type="button" class="botao botao-principal" disabled={rodando !== null || partes.every((p, i) => p.proximo === FAIXAS_DA_BUSCA[i][0])} onClick={() => void copiar()}>Copiar resultado</button>
         </div>
       )}
     </Folha>

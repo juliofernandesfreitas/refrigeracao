@@ -53,6 +53,8 @@ fatos do protocolo e escrever código próprio.
 - **Descobrir teclas:** tela que manda um código por vez (07 a 14 em hexadecimal, fora os já conhecidos), só quando o
   técnico toca. Mostra a função antes e depois, aceita anotação e gera um texto para copiar. Avisa antes: alicate sem
   pontas e sem condutor, comandos não documentados podem mudar alguma configuração.
+  **Resultado no aparelho:** de 07 a 14, só o 09 respondeu (brilho); toque demorado das teclas conhecidas não faz nada.
+  A tela virou "Procurar troca de função": busca automática de 15 a FF, em quatro partes, que para na primeira mudança.
 - **Modo de teste:** alicate de mentira, para ver as telas sem o aparelho.
 - **Histórico de versões:** nota em `src/ui/novidades.ts`.
 
