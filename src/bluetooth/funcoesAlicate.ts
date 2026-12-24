@@ -137,16 +137,15 @@ export async function voltarAoAutomatico(o: MaosNoAlicate): Promise<FimDaTroca> 
 }
 
 /* ---------- Escala direta ---------- */
-export interface EscalaAlicate { nome: string; /** Fundo de escala na unidade sem prefixo (V, A, Ω, F, Hz). */ fundo: number }
+export interface EscalaAlicate { nome: string; /** Fundo de escala na unidade sem prefixo (V, A, Ω, Hz). */ fundo: number }
 const escala = (nome: string, fundo: number): EscalaAlicate => ({ nome, fundo });
 const DE_CORRENTE = [escala('20 A', 20), escala('200 A', 200), escala('600 A', 600)];
 const DE_TENSAO = [escala('2 V', 2), escala('20 V', 20), escala('200 V', 200), escala('1000 V', 1000)];
-/** Escalas vistas no aparelho; as de capacitância e frequência vêm da tabela do manual do CMS061. */
+/** Escalas vistas no aparelho; as de frequência vêm da tabela do manual. Em capacitância o alicate não sai do automático. */
 const ESCALAS: Partial<Record<PosicaoFuncao, readonly EscalaAlicate[]>> = {
   adc: DE_CORRENTE, aac: DE_CORRENTE, vdc: DE_TENSAO, vac: DE_TENSAO,
   mvdc: [escala('20 mV', 0.02), escala('200 mV', 0.2)],
   ohm: [escala('200 Ω', 200), escala('2 kΩ', 2e3), escala('20 kΩ', 2e4), escala('200 kΩ', 2e5), escala('2 MΩ', 2e6), escala('20 MΩ', 2e7), escala('100 MΩ', 1e8)],
-  cap: [escala('2 nF', 2e-9), escala('20 nF', 2e-8), escala('200 nF', 2e-7), escala('2 µF', 2e-6), escala('20 µF', 2e-5), escala('200 µF', 2e-4), escala('2000 µF', 2e-3), escala('20 mF', 2e-2)],
   hz: [escala('200 Hz', 200), escala('2 kHz', 2e3), escala('20 kHz', 2e4), escala('200 kHz', 2e5), escala('2 MHz', 2e6), escala('20 MHz', 2e7)],
 };
 export const escalasDe = (p: PosicaoFuncao | null): readonly EscalaAlicate[] => (p && ESCALAS[p]) ?? [];

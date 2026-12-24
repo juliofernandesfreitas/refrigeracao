@@ -49,12 +49,11 @@ const BLOCOS_FALSOS = [['vdc', 'vac', 'mvdc', 'mvac'], ['ohm', 'cont', 'diodo'],
 const FAIXAS_FALSAS: Record<string, readonly (readonly [number, number])[]> = {
   vdc: [[4, 4], [3, 4], [2, 4], [1, 4]], vac: [[4, 4], [3, 4], [2, 4], [1, 4]],
   ohm: [[2, 4], [4, 5], [3, 5], [2, 5], [4, 6], [3, 6], [2, 6]],
-  cap: [[3, 1], [2, 1], [1, 1], [3, 2], [2, 2], [1, 2], [0, 2], [2, 3]],
   hz: [[2, 4], [4, 5], [3, 5], [2, 5], [4, 6], [3, 6]],
 };
 /** Em cada função: código no quadro, escala em que o automático está, valor e maior contagem do visor. */
 const FALSAS: Record<string, readonly [number, number, number, number]> = {
-  vdc: [0, 1, 24.08, 19999], vac: [1, 2, 220.6, 19999], ohm: [4, 0, 47.2, 19999], cap: [5, 5, 35.1e-6, 1999], hz: [6, 0, 60, 19999],
+  vdc: [0, 1, 24.08, 19999], vac: [1, 2, 220.6, 19999], ohm: [4, 0, 47.2, 19999], hz: [6, 0, 60, 19999],
 };
 
 /** Alicate de mentira: corrente de compressor que oscila; as teclas mudam a leitura como no aparelho. */
@@ -75,6 +74,7 @@ function alicateDeMentira() {
       const bloco = BLOCOS_FALSOS.find((b) => b.includes(modo ?? ''));
       if (codigo === 1 && bloco) { modo = bloco[(bloco.indexOf(modo!) + 1) % bloco.length]; e = { ...base, hz: modo === 'hz' ? 1 : 0 }; }
       else if (codigo === 1) e = { ...base, dc: !e.dc };
+      else if (codigo === 2 && modo === 'cap') return; // como no aparelho: só automático
       else if (codigo === 2) {
         const n = FAIXAS_FALSAS[modo ?? '']?.length;
         e = { ...e, manual: true, casas: (e.casas + 2) % 3, faixa: n ? ((e.faixa < 0 ? FALSAS[modo!][1] : e.faixa) + 1) % n : -1 };

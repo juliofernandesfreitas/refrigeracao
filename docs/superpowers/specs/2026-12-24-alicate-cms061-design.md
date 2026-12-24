@@ -56,8 +56,9 @@ fatos do protocolo e escrever código próprio.
   as sete teclas. O visual segue a opção de prévia aprovada pelo técnico.
 - **Escala direta:** Faixa abre as escalas no lugar das teclas. O app aperta Range até a escala pedida ficar travada, espera a
   leitura firmar a cada toque (o primeiro tira do AUTO e às vezes já muda a escala) e para depois de uma volta. Escala menor que
-  o valor lido fica apagada. As escalas de capacitância (2 nF a 20 mF) e frequência (200 Hz a 20 MHz)
-  vêm da tabela do manual e faltam conferir no aparelho; no ciclo ativo (duty) não há escala.
+  o valor lido fica apagada. As escalas de frequência (200 Hz a 20 MHz) vêm da tabela do manual e faltam
+  conferir no aparelho. Em capacitância o aparelho não aceitou trocar (só automático) e no ciclo ativo (duty) não há escala: a tecla
+  Faixa fica apagada.
 - **Durante a troca:** as leituras das funções do caminho não entram no gráfico, na tabela nem no mínimo e máximo. Sem
   mudança e com HOLD ligado, o aviso manda soltar o Segurar.
 - **Teclas:** o estado mostrado vem sempre do alicate, nunca do toque. Trocar a função nas teclas F1 a F4 atualiza a tela

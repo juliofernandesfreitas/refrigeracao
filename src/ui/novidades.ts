@@ -15,6 +15,12 @@ export interface Novidade {
 
 export const NOVIDADES: readonly Novidade[] = [
   {
+    id: '2026-12-24 15:10',
+    versao: '0.1.169',
+    titulo: 'Alicate: capacitância só no automático',
+    itens: ['Em capacitância o alicate escolhe a faixa sozinho e não aceita trocar pelo app. A tecla Faixa agora fica apagada ali, com o aviso "Só auto".'],
+  },
+  {
     id: '2026-12-24 14:58',
     versao: '0.1.168',
     titulo: 'Alicate: escala direta em capacitor e frequência',
