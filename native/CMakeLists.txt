@@ -97,4 +97,15 @@ else()
     target_link_libraries(vk_capabilities_test PRIVATE ${CMAKE_DL_LIBS})
 
     add_test(NAME vk_capabilities_test COMMAND vk_capabilities_test)
+
+    add_executable(vk_engine_logic_test
+        "${CMAKE_CURRENT_SOURCE_DIR}/tests/vk_engine_logic_test.cpp"
+    )
+    target_include_directories(vk_engine_logic_test PRIVATE "${CMAKE_CURRENT_SOURCE_DIR}/vk_engine")
+    if(REFSIM_VULKAN_INCLUDE_DIR)
+        target_include_directories(vk_engine_logic_test SYSTEM PRIVATE "${REFSIM_VULKAN_INCLUDE_DIR}")
+    endif()
+    find_package(Threads REQUIRED)
+    target_link_libraries(vk_engine_logic_test PRIVATE Threads::Threads)
+    add_test(NAME vk_engine_logic_test COMMAND vk_engine_logic_test)
 endif()
