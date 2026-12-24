@@ -406,7 +406,7 @@ export function AlicateBluetooth({ unidade }: { unidade: UnidadePressao }) {
       </div>
 
       {faixas ? (
-        <div class={`ali-faixas${escalas.length > 7 ? ' cinco' : ''}`} role="group" aria-label="Faixas">
+        <div class="ali-faixas" role="group" aria-label="Faixas">
           <p><b role="status">{indoEscala ? 'Trocando a faixa…' : indoAuto ? 'Voltando para Auto…' : 'Faixa'}</b><button type="button" onClick={() => setFaixas(false)}>Fechar</button></p>
           <button type="button" class={`${comAuto && l.auto && !ocupado ? 'ativa' : ''}${indoAuto ? ' indo' : ''}`} aria-pressed={comAuto && l.auto} disabled={ocupado || !comAuto}
             onClick={() => { if (!l.auto) void automatico(); }}>Auto</button>
@@ -424,7 +424,7 @@ export function AlicateBluetooth({ unidade }: { unidade: UnidadePressao }) {
         {TECLAS.filter((t) => t.codigo !== 1).map((t) => (
           <Fragment key={t.codigo}>
           <button type="button" class={`ali-tecla${t.codigo === 0x0d ? ' pico' : ''}${acesa(t, l) ? ' acesa' : ''}`} aria-label={t.nome} aria-pressed={t.codigo === 9 ? undefined : acesa(t, l)}
-            aria-expanded={t.codigo === 2 ? false : undefined} disabled={ocupado || (t.codigo === 2 && !comAuto)} onClick={() => { setAvisoTroca(''); if (t.codigo === 2) setFaixas(true); else void apertar(t.codigo); }}>{t.codigo === 0x0d ? 'Pico' : t.nome.replace('Máx / Mín', 'Máx/Mín')}<small>{t.codigo === 0x0d ? 'de partida' : t.original}</small></button>
+            aria-expanded={t.codigo === 2 ? false : undefined} disabled={ocupado || (t.codigo === 2 && !escalas.length)} onClick={() => { setAvisoTroca(''); if (t.codigo === 2) setFaixas(true); else void apertar(t.codigo); }}>{t.codigo === 0x0d ? 'Pico' : t.nome.replace('Máx / Mín', 'Máx/Mín')}<small>{t.codigo === 0x0d ? 'de partida' : t.codigo === 2 && comAuto && !escalas.length ? 'Só auto' : t.original}</small></button>
           {t.codigo === 2 && (
             <button type="button" class={`ali-tecla${comAuto && l.auto ? ' acesa' : ''}${indoAuto ? ' indo' : ''}`} aria-pressed={comAuto && l.auto} disabled={ocupado || !comAuto}
               onClick={() => { if (!l.auto) void automatico(); }}>Auto<small>{!comAuto ? 'Faixa única' : indoAuto ? 'Voltando…' : 'Automático'}</small></button>
