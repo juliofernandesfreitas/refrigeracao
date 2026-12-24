@@ -15,6 +15,15 @@ export interface Novidade {
 
 export const NOVIDADES: readonly Novidade[] = [
   {
+    id: '2026-12-24 13:05',
+    versao: '0.1.163',
+    titulo: 'Alicate: botão Auto',
+    itens: [
+      'Botão Auto, ao lado de Faixa: tira a escala do MANUAL e volta para a automática. O app dá a volta pelas funções do bloco e confere se o AUTO acendeu. Com tensão nas pontas, pede para tirá-las antes.',
+      'A tela do alicate mostra as funções de cada tecla do aparelho: F1 corrente; F2 tensão em V e mV; F3 resistência, continuidade e diodo; F4 capacitância, frequência e NCV. A tecla em uso fica destacada.',
+    ],
+  },
+  {
     id: '2026-12-24 12:51',
     versao: '0.1.162',
     titulo: 'Alicate: troca de função com um toque',
