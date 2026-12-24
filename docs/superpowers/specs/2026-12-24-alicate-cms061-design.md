@@ -35,7 +35,7 @@ fatos do protocolo e escrever código próprio.
 - Funções: 0 V DC, 1 V AC, 2 A DC, 3 A AC, 4 Ω, 5 capacitância, 6 Hz, 7 duty, 10 diodo, 11 continuidade, 13 NCV, 14/15 osciloscópio.
 - Teclas `[código, 01]`: 1 Select, 2 Range, 3 Hold, 4 Rel, 5 Hz/Duty, 6 Max/Min, 0x0D Inrush. Luz: `[09, 01]`, não confirmada.
 - F1 a F4, setas, Tab e osciloscópio não têm código conhecido. O técnico confirmou no iMeter que Select só alterna AC/DC.
-- A tabela de valores do prefixo (n, µ, m, k, M) ainda precisa ser lida na especificação antes de escrever o decodificador.
+- Prefixo: 1 = n, 2 = µ, 3 = m, 4 = nenhum, 5 = k, 6 = M (0 e 7 não confirmados: sem leitura).
 
 ## Etapa 1
 
@@ -48,7 +48,7 @@ fatos do protocolo e escrever código próprio.
 - **Teclas:** o estado mostrado vem sempre do alicate, nunca do toque. Trocar a função nas teclas F1 a F4 atualiza a tela
   sozinho. No modo osciloscópio, a tela avisa que a onda só aparece no alicate.
 - **Corrente no Diagnóstico:** chave liga/desliga, ligada de início. Preenche "Corrente do compressor" só com função A AC,
-  leitura numérica e sem HOLD, REL, MIN/MAX nem Inrush. Desligada, vale o que o técnico digitar. Ao desconectar, a última
+  leitura numérica de 0,1 A ou mais (abaixo disso não há condutor na garra) e sem HOLD, REL, MIN/MAX nem Inrush. Digitar no campo desliga a chave. Desligada, vale o que o técnico digitar. Ao desconectar, a última
   corrente fica no campo, como já acontece com o manifold.
 - **Descobrir teclas:** tela que manda um código por vez (07 a 14 em hexadecimal, fora os já conhecidos), só quando o
   técnico toca. Mostra a função antes e depois, aceita anotação e gera um texto para copiar. Avisa antes: alicate sem
