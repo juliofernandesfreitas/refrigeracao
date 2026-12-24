@@ -15,6 +15,15 @@ export interface Novidade {
 
 export const NOVIDADES: readonly Novidade[] = [
   {
+    id: '2026-12-24 01:30',
+    versao: '0.1.142',
+    titulo: 'Alicate com o nome trocado',
+    itens: [
+      'O app agora lê o nome que o alicate anuncia, e não só o que o celular guardou. Antes, quem trocou o nome podia receber "Alicate não encontrado" com ele ligado do lado.',
+      'Se mesmo assim não reconhecer, Aparelhos › Alicate mostra os aparelhos Bluetooth por perto, com nome e endereço. Toque no seu: o app confere se é o CMS061 e guarda para as próximas vezes.',
+    ],
+  },
+  {
     id: '2026-12-24 01:10',
     versao: '0.1.141',
     titulo: 'Aviso e botão para baixar o APK novo',

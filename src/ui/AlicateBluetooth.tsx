@@ -48,6 +48,7 @@ let desconectouAMao = false;
 let jaTentouAoAbrir = false;
 
 export function conectarAlicate(): Promise<void> { desconectouAMao = false; return alicate().conectar(); }
+export function escolherAlicate(id: string): Promise<void> { desconectouAMao = false; return alicate().escolher(id); }
 export function desconectarAlicate(): Promise<void> { desconectouAMao = true; return alicate().desconectar(); }
 export function apertarTecla(codigo: number): Promise<boolean> { return alicate().tecla(codigo); }
 export function situacaoAlicate(): SituacaoAlicate { return alicate().situacao(); }
@@ -132,7 +133,9 @@ export function AlicateBluetooth() {
   const l = s.leitura;
   if (s.estado !== 'lendo' || !l) {
     const ocupado = s.reconectando || s.estado === 'procurando' || s.estado === 'conectando' || s.estado === 'iniciando';
+    const mostrarLista = !s.reconectando && (s.estado === 'procurando' || s.estado === 'erro') && s.aparelhos.length > 0;
     return (
+      <>
       <section class="cartao pm-conectar">
         {ocupado
           ? (
@@ -149,6 +152,20 @@ export function AlicateBluetooth() {
             </>
           )}
       </section>
+      {mostrarLista && (
+        <section class="cartao">
+          <h2 class="cartao-titulo">Qual é o seu alicate?</h2>
+          <p class="nota">Trocou o nome dele? Toque no aparelho certo. O app confere se é o CMS061 e guarda para as próximas vezes. O número embaixo do nome é o endereço, o mesmo que aparece no iMeter.</p>
+          <div class="ali-lista">
+            {s.aparelhos.map((x) => (
+              <button type="button" key={x.id} class="ali-aparelho" onClick={() => void escolherAlicate(x.id)}>
+                <span><b>{x.nome || 'Sem nome'}</b><small>{x.id}</small></span><Icone nome="bluetooth" />
+              </button>
+            ))}
+          </div>
+        </section>
+      )}
+      </>
     );
   }
 
