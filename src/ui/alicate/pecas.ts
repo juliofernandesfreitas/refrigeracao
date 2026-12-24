@@ -5,15 +5,19 @@
 import { Dados, type V3 } from './motor3d';
 
 export const X_GARRA = 3.2;
-const W = 3.05, GIRO = 0.46, ALTURA_FIO = 0.2;
+export const GIRO_DO_APARELHO = 0.46;
+const W = 3.05, GIRO = GIRO_DO_APARELHO, ALTURA_FIO = 0.2;
 const cg = Math.cos(GIRO), sg = Math.sin(GIRO);
-const AZUL: V3 = [0.2, 0.34, 0.95], LARANJA: V3 = [1, 0.25, 0.02], CINZA: V3 = [0.17, 0.18, 0.2], TECLA: V3 = [0.3, 0.32, 0.35], ESCURO: V3 = [0.05, 0.055, 0.065];
+const AZUL: V3 = [0.13, 0.27, 0.95], LARANJA: V3 = [1, 0.25, 0.02], CINZA: V3 = [0.17, 0.18, 0.2], TECLA: V3 = [0.3, 0.32, 0.35], ESCURO: V3 = [0.05, 0.055, 0.065];
 const COBRE: V3 = [0.9, 0.45, 0.19], METAL: V3 = [0.75, 0.78, 0.82];
 export const COR_FIO = { vermelho: [0.85, 0.07, 0.09] as V3, preto: [0.15, 0.16, 0.19] as V3, azul: [0.05, 0.3, 0.85] as V3 };
 
+/** 0 fosco, 1 brilhante, 2 metal, 3 cobre trançado. */
+const material = (c: V3) => (c === COBRE ? 3 : c === METAL ? 2 : c === AZUL || c === CINZA ? 0 : 1);
+
 type P2 = [number, number];
 type Vert = { p: V3; n: V3; uv?: P2 };
-const tri = (d: Dados, c: V3, ...v: Vert[]) => v.forEach((x) => d.por(...x.p, ...x.n, ...c, ...(x.uv ?? [-1, -1])));
+const tri = (d: Dados, c: V3, ...v: Vert[]) => v.forEach((x) => d.por(...x.p, ...x.n, ...c, ...(x.uv ?? [-1, material(c)])));
 const quad = (d: Dados, c: V3, a: Vert, b: Vert, e: Vert, f: Vert) => { tri(d, c, a, b, e); tri(d, c, e, b, f); };
 const unir = (a: V3): V3 => { const l = Math.hypot(...a) || 1; return [a[0] / l, a[1] / l, a[2] / l]; };
 

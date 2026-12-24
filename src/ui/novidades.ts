@@ -15,6 +15,16 @@ export interface Novidade {
 
 export const NOVIDADES: readonly Novidade[] = [
   {
+    id: '2026-12-24 12:02',
+    versao: '0.1.159',
+    titulo: 'Alicate 3D mais realista',
+    itens: [
+      'O alicate ganhou luz de estúdio: brilho no plástico, vidro no visor, sombra e reflexo no chão, e o fio agora é cobre trançado.',
+      'Com corrente passando, uma luz corre pelo fio até a garra. É só enfeite: os valores e o gráfico não mudam.',
+      'Os outros gráficos 3D ganharam fundo e chão iluminados.',
+    ],
+  },
+  {
     id: '2026-12-24 11:53',
     versao: '0.1.158',
     titulo: 'Gráficos 3D: cadeado e desenho mais liso',

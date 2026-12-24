@@ -1,14 +1,14 @@
 /** As quatro cenas 3D do gráfico do alicate. Comprimento = tempo, altura = valor. */
 import { realce, valorEm, type Amostra } from '../../core/historicoAlicate';
 import { Dados, chao, corDaRampa, criarMotor, entre, limpar, novoPincel, seg, vezes, type Camera, type Motor, type PontoRelevo, type V3 } from './motor3d';
-import { X_GARRA, montarCorrente, montarPeca, montarTensao, pintarFrente, type Peca } from './pecas';
+import { GIRO_DO_APARELHO, X_GARRA, montarCorrente, montarPeca, montarTensao, pintarFrente, type Peca } from './pecas';
 import type { Desenho, Modelo, PontoTela, QuadroGrafico, Rotulos } from './quadro';
 
 export type Modelo3D = Exclude<Modelo, 'linha'>;
 export const CAMERAS: Record<Modelo3D, { camera: Camera; alvo: V3; deitada: number }> = {
   '3d': { camera: { az: 31, el: 17, dist: 19 }, alvo: [-0.45, 1.35, 0], deitada: 0.8 },
   partidas: { camera: { az: 31, el: 31, dist: 18.5 }, alvo: [0, -0.1, -1.4], deitada: 0.92 },
-  alicate: { camera: { az: 40, el: 12, dist: 18.8 }, alvo: [-0.6, -2.3, 0], deitada: 1.05 },
+  alicate: { camera: { az: 40, el: 14, dist: 19.8 }, alvo: [-0.6, -2.75, 0], deitada: 1.05 },
   canais: { camera: { az: 31, el: 24, dist: 18.5 }, alvo: [-0.1, 0.25, -1.1], deitada: 0.8 },
 };
 export interface Cena3D extends Desenho { camera: Camera }
@@ -58,6 +58,7 @@ function telaOsciloscopio(e: Motor): Cena {
         e.relevo(k, a.map((p) => ({ x: px(p.t), y: py(p.v), c: corDoRealce(realce(p.v, q.ref)) })),
           { frente: FR, fundo: FU, base: entre(py(0), 0, A), parede: [0.8, 0.1], corBase: [0.85, 0.5, 0], tampa: [0.86, 0.72], luzFundo: 0.62, desmaia: true });
       }
+      e.chaoPolido(0, 60, 0, 0, [0.16, 0.1, 0.01]);
       e.linhas(piso, 0.55, 1.6, 0, true); e.linhas(grade, 0.55, 1.6, 0, true);
       e.corte = [-0.01, A + 0.03];
       e.faces(k.tampa, -1, 0.16); e.faces(k.face, -1, 0.16); e.faces(k.tampa); e.linhas(k.borda, 0.7, 1.9, 0); e.faces(k.face);
@@ -86,6 +87,7 @@ function partidas(e: Motor): Cena {
       grade.n = 0;
       chao(grade, -X, X, fundo, 3.2, 0.92, [0.09, 0.09, 0.36]);
       const { z: zp, f } = parede(e, grade, q, X, fundo, Z0, py, A, 8);
+      e.chaoPolido(0, 60, 0, 0, [0.02, 0.09, 0.13]);
       e.linhas(grade, 0.55, 1.6, 0, true);
       e.corte = [-0.01, A + 0.03];
       for (let j = n - 1; j >= 0; j--) {
@@ -114,15 +116,15 @@ const ELETRICA = [[0, [0.05, 0.85, 1]], [0.45, [0.35, 0.45, 1]], [1, [1, 0.15, 0
 const VERDE = [[0, [0.1, 1, 0.5]], [0.45, [0.75, 1, 0.1]], [1, [1, 0.3, 0.2]]] as const satisfies [number, V3][];
 
 function saindoDoAlicate(e: Motor): Cena {
-  const X0 = -5.4, A = 3.1, Y0 = 0.15, k = novoPincel(), grade = new Dados(), piso = new Dados(), ondas = new Dados();
-  chao(piso, -8, 8, -6, 7.4, 0.96, [0.035, 0.12, 0.23], -9);
+  const X0 = -5.4, A = 3.1, Y0 = 0.15, k = novoPincel(), grade = new Dados(), piso = new Dados(), ondas = new Dados(), energia = new Dados();
+  chao(piso, -8, 8, -6, 7.4, 0.96, [0.03, 0.1, 0.2], 0);
   for (let i = 0; i < 3; i++) for (let j = 0; j < 48; j++) {
     const r = 0.36 + i * 0.2, p = (a: number): V3 => [X_GARRA - 0.95, Math.cos((a * Math.PI) / 24) * r, Math.sin((a * Math.PI) / 24) * r];
     seg(ondas, p(j), p(j + 1), vezes([0.25, 0.78, 1], 0.8 - i * 0.22));
   }
   // Corrente: o fio passa na garra. Tensão e o resto: as pontas de prova encostam nos dois fios.
   const pecas: Partial<Record<Ligacao, ReturnType<Motor['malha']>>> = {}, cv = document.createElement('canvas');
-  let pintado = '', onde = (_p: Amostra): V3 => [0, 0, 0];
+  let pintado = '', alturaPiso = 0, onde = (_p: Amostra): V3 => [0, 0, 0];
   return {
     onde: (p) => onde(p),
     desenhar(q) {
@@ -135,10 +137,25 @@ function saindoDoAlicate(e: Motor): Cena {
       if (q.trechos.length) for (const v of marcas) if (py(v) > Y0 + 0.01) seg(grade, [X0, py(v), -0.02], [X1, py(v), -0.02], [0.24, 0.36, 0.5]);
       const cor = (p: Amostra): V3 => { const c = realce(p.v, q.ref); if (!corrente) return corDaRampa(peca ? VERDE : ELETRICA, c); const o = corDoRealce(c); return [o[0], o[1] * 0.82, o[2]]; };
       for (const a of q.trechos) e.relevo(k, a.map((p) => ({ x: px(p.t), y: py(p.v), c: cor(p) })), { frente: 0, fundo: 0, base: entre(py(0), Y0, Y0 + A), parede: [0.72, 0.12], corBase: corrente ? [1, 0.36, 0] : peca ? [0, 0.35, 0.25] : [0.1, 0.25, 1], tampa: [0, 0], luzFundo: 1 });
-      e.linhas(piso, 0.5, 1.5, 0, true);
-      e.solido(pecas[lig] ??= e.malha(corrente ? montarCorrente() : peca ? montarPeca(lig as Peca) : montarTensao(lig === 'continua')), corrente ? [1, 0.72, 0.25] : peca ? [0.3, 1, 0.5] : [0.25, 0.75, 1]);
+      const luzPeca: V3 = corrente ? [1, 0.72, 0.25] : peca ? [0.3, 1, 0.5] : [0.25, 0.75, 1], CHAO_Y = corrente ? -9.25 : -10.7;
+      const malha = (pecas[lig] ??= e.malha(corrente ? montarCorrente() : peca ? montarPeca(lig as Peca) : montarTensao(lig === 'continua')));
+      e.solido(malha, luzPeca, CHAO_Y, true);
+      e.chaoPolido(CHAO_Y, X_GARRA, 0, GIRO_DO_APARELHO, vezes(luzPeca, 0.24));
+      if (alturaPiso !== CHAO_Y) { alturaPiso = CHAO_Y; piso.n = 0; chao(piso, -8, 8, -6, 7.4, 0.96, [0.03, 0.1, 0.2], CHAO_Y); }
+      e.linhas(piso, 0.4, 1.3, 0, true);
+      e.solido(malha, luzPeca, CHAO_Y);
       e.linhas(grade, 0.5, 1.5, 0);
       if (corrente) e.linhas(ondas, 0.7, 3, 0.25);
+      // Com corrente no fio, uma luz corre por ele até a garra. É enfeite: não representa a onda.
+      const ultima = q.trechos.at(-1)?.at(-1);
+      if (corrente && ultima && Math.abs(ultima.v) > q.ref * 0.05) {
+        energia.n = 0;
+        for (let i = 0; i < 4; i++) {
+          const f = (q.ate / 2600 + i / 4) % 1, x = -7 + f * 9.6, k = Math.sin(f * Math.PI);
+          for (let j = 0; j < 6; j++) seg(energia, [x - (j + 1) * 0.16, 0.05, 0.14], [x - j * 0.16, 0.05, 0.14], vezes([1, 0.62, 0.2], k * (1 - (j + 1) / 6)), vezes([1, 0.75, 0.35], k * (1 - j / 6)));
+        }
+        e.linhas(energia, 1.1, 9, 0.7);
+      }
       e.corte = [Y0 - 0.01, Y0 + A + 0.03];
       e.faces(k.face); e.linhas(k.halo, 0, 22, 0.6); e.linhas(k.miolo, 1.6, 3.2, 0);
       const fim = q.trechos.at(-1)?.at(-1), b: [V3, V3][] = fim ? [[onde(fim), corrente ? [1, 0.9, 0.6] : [0.75, 0.97, 1]]] : [];
@@ -166,6 +183,7 @@ function tresCanais(e: Motor): Cena {
         { id: 'corrente' as const, trechos: q.trechos, y: (v: number) => ((v - lo) / (hi - lo)) * A },
       ];
       onde = (p) => [px(p.t), canais[2].y(p.v), Z.corrente];
+      e.chaoPolido(0, 60, 0, 0, [0.04, 0.06, 0.14]);
       e.linhas(piso, 0.55, 1.6, 0, true);
       const b: [V3, V3][] = [];
       for (const { id, trechos, y } of canais) {
