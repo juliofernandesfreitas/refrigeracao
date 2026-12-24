@@ -4,7 +4,10 @@ import { AlicateAoVivo } from '../src/bluetooth/alicateAoVivo';
 import { CARAC_APARELHO_ALICATE, CARAC_DADOS_ALICATE, CARAC_TECLAS_ALICATE, montarQuadro } from '../src/bluetooth/cms061';
 import { bleFalso } from '../src/bluetooth/falso';
 
-function alicateFalso(op: { modelo?: number | null; mudo?: boolean; nome?: string; apareceNaProcura?: number } = {}) {
+/** Anúncio cru do Bluetooth: marcas (tipo 1) e nome completo (tipo 9). */
+const anuncio = (nome: string) => new DataView(Uint8Array.from([2, 1, 6, nome.length + 1, 9, ...[...nome].map((c) => c.charCodeAt(0)), 0, 0]).buffer);
+
+function alicateFalso(op: { cru?: string; modelo?: number | null; mudo?: boolean; nome?: string; apareceNaProcura?: number } = {}) {
   let notif: ((v: DataView) => void) | null = null;
   let caiu: (() => void) | null = null;
   const f = {
@@ -19,7 +22,7 @@ function alicateFalso(op: { modelo?: number | null; mudo?: boolean; nome?: strin
     requestLEScan: async (_o, cb) => {
       f.procuras++;
       cb({ device: { deviceId: 'M1', name: 'LMG-10W' } } as never);
-      if (f.procuras >= (op.apareceNaProcura ?? 1)) cb({ device: { deviceId: 'A1' }, localName: op.nome ?? 'BDM' } as never);
+      if (f.procuras >= (op.apareceNaProcura ?? 1)) cb({ device: { deviceId: 'A1' }, localName: op.nome ?? 'BDM', rssi: -50, rawAdvertisement: op.cru ? anuncio(op.cru) : undefined } as never);
     },
     stopLEScan: async () => {},
     connect: async (id, aoCair) => { f.conectados.push(id); caiu = () => aoCair?.(id); },
@@ -71,6 +74,52 @@ describe('conexão ao vivo com o alicate', () => {
     const a = alicateFalso({ modelo: null }).novo();
     await a.conectar();
     expect(a.situacao().estado).toBe('lendo');
+  });
+  it('acha pelo nome que o alicate anuncia, mesmo com outro nome guardado no celular', async () => {
+    const { f, novo } = alicateFalso({ nome: 'Nome antigo', cru: 'CMS061' });
+    const a = novo();
+    await a.conectar();
+    expect(f.conectados).toEqual(['A1']);
+    expect(a.situacao().estado).toBe('lendo');
+  });
+  it('nome trocado: mostra os aparelhos por perto e conecta no escolhido', async () => {
+    const { f, novo } = alicateFalso({ nome: 'Meu alicate' });
+    const a = novo();
+    await a.conectar();
+    expect(a.situacao().estado).toBe('erro');
+    expect(a.situacao().erro).toMatch(/lista/);
+    expect(f.conectados).toEqual([]);
+    expect(a.situacao().aparelhos.map((x) => [x.id, x.nome])).toEqual([['A1', 'Meu alicate'], ['M1', 'LMG-10W']]);
+    await a.escolher('A1');
+    expect(a.situacao().estado).toBe('lendo');
+    expect(f.memoria).toBe('A1');
+  });
+  it('dá para escolher no meio da procura', async () => {
+    const { f, novo } = alicateFalso({ nome: 'Meu alicate' });
+    const a = novo({ pausa: () => new Promise<void>((r) => { setTimeout(r, 0); }) });
+    const procura = a.conectar();
+    await girar(() => a.situacao().aparelhos.length === 2);
+    expect(a.situacao().estado).toBe('procurando');
+    await a.escolher('A1');
+    await procura;
+    expect(f.conectados).toEqual(['A1']);
+    expect(a.situacao().estado).toBe('lendo');
+  });
+  it('escolheu o aparelho errado: não guarda e a lista continua', async () => {
+    const { f, novo } = alicateFalso({ nome: 'Fone', modelo: null, mudo: true });
+    const a = novo();
+    await a.conectar();
+    await a.escolher('A1');
+    expect(a.situacao().estado).toBe('erro');
+    expect(f.memoria).toBeNull();
+    expect(a.situacao().aparelhos.length).toBe(2);
+  });
+  it('com a procura recebendo anúncios, não reinicia (o Android bloqueia mais de 5 inícios em 30 s)', async () => {
+    const { f, novo } = alicateFalso({ apareceNaProcura: 99 });
+    let cbs: ((r: never) => void)[] = [];
+    f.ble.requestLEScan = async (_o, cb) => { f.procuras++; cbs = [cb as never]; };
+    await novo({ pausa: async () => { cbs.forEach((c) => c({ device: { deviceId: 'M1', name: 'LMG-10W' } } as never)); } }).conectar();
+    expect(f.procuras).toBe(1);
   });
   it('refaz a procura a cada 5 s (outra procura do app pode ter parado a primeira)', async () => {
     const { f, novo } = alicateFalso({ apareceNaProcura: 3 });

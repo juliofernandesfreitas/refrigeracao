@@ -8,8 +8,11 @@ import type { Ble } from './captura';
 import type { EstadoAoVivo } from './manifoldAoVivo';
 import {
   CARAC_APARELHO_ALICATE, CARAC_DADOS_ALICATE, CARAC_TECLAS_ALICATE, MODELO_CMS061, SERVICO_ALICATE,
-  comandoTecla, lerQuadros, nomeDeAlicate, type LeituraAlicate,
+  comandoTecla, lerQuadros, limparNome, nomeDeAlicate, nomeDoAnuncio, type LeituraAlicate,
 } from './cms061';
+
+/** Aparelho Bluetooth visto na procura, para o técnico escolher quando o nome do alicate foi trocado. */
+export interface AparelhoPerto { id: string; nome: string; sinal: number }
 
 export interface SituacaoAlicate {
   estado: EstadoAoVivo;
@@ -19,17 +22,22 @@ export interface SituacaoAlicate {
   erro: string | null;
   /** A conexão caiu e o app está tentando voltar sozinho. */
   reconectando: boolean;
+  /** Aparelhos por perto na última procura: com nome primeiro, sinal mais forte antes. */
+  aparelhos: AparelhoPerto[];
 }
 
 /** Sem leitura nova por tanto tempo (ms) com a conexão "viva": derruba e reconecta. */
 export const SEM_LEITURA_ALICATE_MS = 5000;
-/** A procura é refeita de tempos em tempos: a de outro instrumento, ao terminar, para a do alicate junto. */
+/**
+ * Procura muda por tanto tempo (ms) é refeita: a de outro instrumento, ao terminar, para a do alicate junto.
+ * Só quando está muda, porque o Android ignora, sem avisar, quem começa mais de 5 procuras em 30 s.
+ */
 const REFAZER_PROCURA_MS = 5000;
 
 const espera = (ms: number) => new Promise<void>((r) => setTimeout(r, ms));
 
 export class AlicateAoVivo {
-  private s: SituacaoAlicate = { estado: 'parado', leitura: null, quando: null, erro: null, reconectando: false };
+  private s: SituacaoAlicate = { estado: 'parado', leitura: null, quando: null, erro: null, reconectando: false, aparelhos: [] };
   private iniciado = false;
   private id: string | null = null;
   /** Muda a cada conexão, queda ou desconexão: o que é de uma tentativa antiga é ignorado. */
@@ -62,18 +70,45 @@ export class AlicateAoVivo {
 
   private async procurar(vez: number): Promise<string | null> {
     let achado: string | null = null;
+    let muda = 0;
+    this.mudar({ aparelhos: [] });
     const limite = this.op.tempoProcura ?? 15000;
-    for (let t = 0; t < limite && !achado && vez === this.vez; t += 250) {
-      if (t % REFAZER_PROCURA_MS === 0) {
+    for (let t = 0; t < limite && !achado && vez === this.vez; t += 250, muda += 250) {
+      if (t === 0 || muda >= REFAZER_PROCURA_MS) {
+        muda = 0;
         if (t > 0) { try { await this.ble.stopLEScan(); } catch { /* já parou */ } }
         await this.ble.requestLEScan({ allowDuplicates: true }, (r: ScanResult) => {
-          if (!achado && nomeDeAlicate(r.localName || r.device.name || '')) achado = r.device.deviceId;
+          if (vez !== this.vez) return;
+          muda = 0;
+          const nomes = [nomeDoAnuncio(r.rawAdvertisement), limparNome(r.localName ?? ''), limparNome(r.device.name ?? '')];
+          this.anotar(r.device.deviceId, nomes.find((x) => x) ?? '', r.rssi ?? -127);
+          if (!achado && nomes.some(nomeDeAlicate)) achado = r.device.deviceId;
         });
       }
       if (!achado) await this.pausa(250);
     }
-    try { await this.ble.stopLEScan(); } catch { /* já parou */ }
+    // Se o técnico escolheu na lista, quem para a procura é o escolher().
+    if (vez === this.vez) { try { await this.ble.stopLEScan(); } catch { /* já parou */ } }
     return achado;
+  }
+
+  /** Guarda o aparelho visto; só avisa a tela quando aparece um novo ou quando chega o nome. */
+  private anotar(id: string, nome: string, sinal: number) {
+    const antes = this.s.aparelhos.find((x) => x.id === id);
+    if (antes && (antes.nome || !nome)) return;
+    const aparelhos = [...this.s.aparelhos.filter((x) => x.id !== id), { id, nome, sinal }]
+      .sort((a, b) => Number(!a.nome) - Number(!b.nome) || b.sinal - a.sinal);
+    this.mudar({ aparelhos });
+  }
+
+  /** Conecta no aparelho que o técnico escolheu na lista, durante a procura ou depois dela. */
+  async escolher(id: string): Promise<void> {
+    if (this.s.estado === 'procurando') {
+      this.vez++;
+      try { await this.ble.stopLEScan(); } catch { /* já parou */ }
+      this.mudar({ estado: 'parado' });
+    }
+    await this.conectar(false, id);
   }
 
   /** Código do modelo em FFF2; null se o aparelho não deixar ler. */
@@ -84,7 +119,7 @@ export class AlicateAoVivo {
     } catch { return null; }
   }
 
-  async conectar(auto = false): Promise<void> {
+  async conectar(auto = false, escolhido: string | null = null): Promise<void> {
     if (this.s.estado !== 'parado' && this.s.estado !== 'erro') return;
     if (!auto) { this.parouManual = false; this.funcionou = false; this.mudar({ reconectando: false }); }
     const vez = ++this.vez;
@@ -92,8 +127,11 @@ export class AlicateAoVivo {
     try {
       if (!this.iniciado) { await this.ble.initialize(); this.iniciado = true; }
       if (!(await this.ble.isEnabled())) await this.ble.requestEnable();
-      let id: string | null = this.op.memoria?.ler() || null;
-      if (id) {
+      let id: string | null = escolhido ?? (this.op.memoria?.ler() || null);
+      if (escolhido) {
+        await this.ble.connect(escolhido, () => this.caiu(vez), { timeout: 15000 });
+        if (vez !== this.vez) { await this.soltar(escolhido); return; }
+      } else if (id) {
         try { await this.ble.connect(id, () => this.caiu(vez), { timeout: 8000 }); } catch { id = null; }
         if (vez !== this.vez) { if (id) await this.soltar(id); return; }
       }
@@ -102,7 +140,9 @@ export class AlicateAoVivo {
         id = await this.procurar(vez);
         if (vez !== this.vez) return;
         if (!id) {
-          this.mudar({ estado: 'erro', erro: 'Alicate não encontrado. Ligue o CMS061, segure a tecla Tab até aparecer o Bluetooth no visor, feche o app iMeter e toque em Conectar de novo.' });
+          this.mudar({ estado: 'erro', erro: this.s.aparelhos.length > 0
+            ? 'Não reconheci o alicate pelo nome. Se o nome foi trocado, escolha o aparelho na lista em Aparelhos › Alicate. Se ele não estiver na lista, segure a tecla Tab até aparecer o Bluetooth no visor, feche o app iMeter e procure de novo.'
+            : 'Alicate não encontrado. Ligue o CMS061, segure a tecla Tab até aparecer o Bluetooth no visor, feche o app iMeter e toque em Conectar de novo.' });
           return;
         }
         this.mudar({ estado: 'conectando' });
@@ -115,14 +155,17 @@ export class AlicateAoVivo {
       if (vez !== this.vez) return;
       if (modelo !== null && modelo !== MODELO_CMS061) {
         this.op.memoria?.gravar('');
-        await this.falhar('O aparelho encontrado não é o alicate CMS061. Desligue os outros medidores OWON por perto e toque em Conectar de novo.');
+        await this.falhar(escolhido
+          ? 'O aparelho escolhido não é o alicate CMS061. Escolha outro na lista.'
+          : 'O aparelho encontrado não é o alicate CMS061. Desligue os outros medidores OWON por perto e toque em Conectar de novo.');
         return;
       }
-      this.op.memoria?.gravar(id);
       this.vigiar(vez);
       await this.ble.startNotifications(id, SERVICO_ALICATE, CARAC_DADOS_ALICATE, (v) => this.chegou(vez, v));
       for (let t = 0; t < 5000 && vez === this.vez && !this.lendo(); t += 250) await this.pausa(250);
-      if (vez !== this.vez || this.lendo()) return;
+      if (vez !== this.vez) return;
+      // Só guarda o endereço de quem mandou leitura de alicate.
+      if (this.lendo()) { this.op.memoria?.gravar(id); return; }
       await this.falhar('O alicate conectou mas não mandou as leituras. Feche o app iMeter de vez, desligue e ligue o alicate e toque em Conectar de novo.');
     } catch (e) {
       if (vez !== this.vez) return;
@@ -217,6 +260,6 @@ export class AlicateAoVivo {
     const id = this.id;
     this.id = null;
     await this.soltar(id);
-    this.mudar({ estado: 'parado', erro: null, reconectando: false });
+    this.mudar({ estado: 'parado', erro: null, reconectando: false, aparelhos: [] });
   }
 }

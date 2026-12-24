@@ -14,7 +14,26 @@ export const CARAC_DADOS_ALICATE = '0000fff4-0000-1000-8000-00805f9b34fb';
 /** Código do CMS061 no primeiro byte de FFF2. */
 export const MODELO_CMS061 = 61;
 /** De fábrica o alicate anuncia "BDM" (como outros medidores OWON: o modelo é conferido depois de conectar). */
-export const nomeDeAlicate = (nome: string) => /^(bdm|cms061)$/i.test(nome.trim());
+export const nomeDeAlicate = (nome: string) => /^(bdm|cms061)$/i.test(limparNome(nome));
+
+/** Tira os caracteres invisíveis que sobram no nome quando ele é trocado por um mais curto. */
+export const limparNome = (nome: string) => nome.replace(/[\u0000-\u001f\u007f]/g, '').trim();
+
+/**
+ * Nome dentro do anúncio cru do Bluetooth (tipos 8 e 9); '' se não vier.
+ * O plugin do Android só informa o nome que o celular guardou do aparelho, que pode ser antigo ou nenhum.
+ */
+export function nomeDoAnuncio(v: DataView | undefined): string {
+  if (!v) return '';
+  for (let i = 0; i + 1 < v.byteLength;) {
+    const n = v.getUint8(i);
+    if (n === 0 || i + 1 + n > v.byteLength) break;
+    const tipo = v.getUint8(i + 1);
+    if (tipo === 8 || tipo === 9) return limparNome(new TextDecoder().decode(new Uint8Array(v.buffer, v.byteOffset + i + 2, n - 1)));
+    i += n + 1;
+  }
+  return '';
+}
 
 const TAMANHO = 15;
 

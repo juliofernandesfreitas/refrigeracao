@@ -48,3 +48,9 @@
 .ali-codigo input { grid-column: 1 / -1; min-height: 44px; padding: 0 12px; border-radius: 10px; border: 1px solid var(--cor-borda-campo); background: var(--cor-campo); color: var(--cor-tinta); font: inherit; }
 /* Tema New: as cinco fichas de Aparelhos cabem na largura do celular sem rolar. */
 :root[data-visual="new"] .sub-abas[aria-label="Aparelhos"]:has(> :nth-child(5)) > .sub-aba { flex: 1 0 auto; padding: 0 6px; font-size: clamp(13px, 3.75vw, 16px); }
+/* Aparelhos por perto, quando o nome do alicate foi trocado. */
+.ali-lista { display: flex; flex-direction: column; gap: var(--e2); margin-top: var(--e3); }
+.ali-aparelho { display: flex; align-items: center; justify-content: space-between; gap: var(--e3); min-height: 60px; padding: 8px 14px; border-radius: 14px; text-align: left;
+  background: var(--cor-superficie-2); border: 1px solid var(--cor-borda-campo); color: var(--cor-tinta); font: inherit; cursor: pointer; }
+.ali-aparelho b, .ali-aparelho small { display: block; overflow-wrap: anywhere; }
+.ali-aparelho small { margin-top: 2px; color: var(--cor-tinta-suave); font-size: 13px; font-variant-numeric: tabular-nums; }

@@ -100,6 +100,7 @@ describe('escala, teclas e nome', () => {
   });
   it('reconhece o anúncio', () => {
     expect(['BDM', 'CMS061', ' bdm '].map(nomeDeAlicate)).toEqual([true, true, true]);
+    expect(nomeDeAlicate('CMS061\0\0')).toBe(true);
     expect(['LMG-10W', 'T552 SN:1', '', 'BDM-X9000 TV'].map(nomeDeAlicate)).toEqual([false, false, false, false]);
   });
 });
