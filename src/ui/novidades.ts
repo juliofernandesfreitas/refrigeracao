@@ -15,6 +15,15 @@ export interface Novidade {
 
 export const NOVIDADES: readonly Novidade[] = [
   {
+    id: '2026-12-24 11:53',
+    versao: '0.1.158',
+    titulo: 'Gráficos 3D: cadeado e desenho mais liso',
+    itens: [
+      'Cadeado ao lado da engrenagem: trava a posição do gráfico 3D. Travado, o dedo não gira nem aproxima, a página rola normal e o toque na linha continua mostrando o valor e a hora.',
+      'Curvas e bordas mais lisas em todos os gráficos do alicate, sem serrilhado nem listras. Os picos e os valores continuam os mesmos.',
+    ],
+  },
+  {
     id: '2026-12-24 11:37',
     versao: '0.1.157',
     titulo: 'Alicate 3D mais nítido',

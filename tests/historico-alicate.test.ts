@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import { lerQuadros, montarQuadro } from '../src/bluetooth/cms061';
-import { HistoricoAlicate, HistoricoPressoes, LIMITE_MS, partidasDe, trechosDaPressao, valorEm, csvDoAlicate, eixoDoValor, realce, referenciaDaCor, trechosDoGrafico } from '../src/core/historicoAlicate';
+import { alisar, semTremor, HistoricoAlicate, HistoricoPressoes, LIMITE_MS, partidasDe, trechosDaPressao, valorEm, csvDoAlicate, eixoDoValor, realce, referenciaDaCor, trechosDoGrafico } from '../src/core/historicoAlicate';
 
 const corrente = (a: number, estado = 4, funcao = 3) => lerQuadros(montarQuadro({ funcao, contagem: Math.round(Math.abs(a) * 100), casas: 2, negativo: a < 0, estado }))[0];
 const T0 = new Date(2026, 11, 24, 20, 14, 8, 200).getTime();
@@ -120,5 +120,26 @@ describe('pressões do manifold na mesma hora', () => {
     expect(valorEm(t, T0 + 1500)).toBeCloseTo(101.5, 6);
     expect(valorEm(t, T0 + 10_000)).toBeNull();
     expect(trechosDaPressao(h.pontos, 'alta', T0, T0 + 30_000, 100)).toEqual([]);
+  });
+});
+
+describe('curva lisa do desenho', () => {
+  const a = [0, 0, 21, 14, 9, 8, 8.4, 8.1].map((v, i) => ({ t: i * 200, v }));
+  it('passa em todas as leituras e não inventa pico nem vale', () => {
+    const b = alisar(a, 20);
+    expect(b.length).toBeGreaterThan(a.length * 5);
+    for (const p of a) expect(b).toContainEqual(p);
+    for (const q of b) {
+      const i = Math.min(a.length - 2, Math.floor(q.t / 200)), [x, y] = [a[i].v, a[i + 1].v];
+      expect(q.v).toBeGreaterThanOrEqual(Math.min(x, y)); expect(q.v).toBeLessThanOrEqual(Math.max(x, y));
+    }
+  });
+  it('leituras já juntas ficam como estão', () => expect(alisar(a, 500)).toEqual(a));
+  it('o tremor menor que um pixel some; o pico e o degrau ficam como lidos', () => {
+    const a = Array.from({ length: 60 }, (_, i) => ({ t: i * 200, v: i === 30 ? 21 : i < 30 ? 0 : 8 + (i % 2 ? 0.05 : -0.05) }));
+    const b = semTremor(a, 0.2);
+    expect(b[30].v).toBe(21); expect(b[29].v).toBe(0); expect(b[31].v).toBeCloseTo(7.95 + 0.1 * (31 % 2), 5);
+    for (let i = 36; i < 55; i++) expect(Math.abs(b[i].v - 8)).toBeLessThan(0.02);
+    b.forEach((p, i) => expect(Math.abs(p.v - a[i].v)).toBeLessThan(0.4));
   });
 });

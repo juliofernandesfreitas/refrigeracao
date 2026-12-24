@@ -60,7 +60,7 @@ function telaOsciloscopio(e: Motor): Cena {
       }
       e.linhas(piso, 0.55, 1.6, 0, true); e.linhas(grade, 0.55, 1.6, 0, true);
       e.corte = [-0.01, A + 0.03];
-      e.faces(k.face, -1, 0.16); e.linhas(k.borda, 0.6, 1.8, 0); e.faces(k.face);
+      e.faces(k.tampa, -1, 0.16); e.faces(k.face, -1, 0.16); e.faces(k.tampa); e.linhas(k.borda, 0.7, 1.9, 0); e.faces(k.face);
       e.linhas(k.halo, 0, 22, 0.62); e.linhas(k.miolo, 1.5, 3, 0);
       const fim = q.trechos.at(-1)?.at(-1), b: [V3, V3][] = fim ? [[onde(fim), [1, 0.95, 0.55]]] : [];
       if (q.marca) { const x = px(q.marca.t); risco(e, [[x, 0, FR], [x, A, FR], [x, A, z], [x, 0, z]]); b.push([onde(q.marca), [1, 1, 1]]); }
@@ -93,7 +93,7 @@ function partidas(e: Motor): Cena {
         limpar(k);
         const pts: PontoRelevo[] = q.partidas[j].pontos.map((p) => ({ x: px(p.t), y: py(p.v), c: vezes(corDaRampa(FRIA, (p.v / maior) * 0.95), o) }));
         e.relevo(k, pts, { frente: z(j), fundo: z(j) - prof, base: entre(py(0), 0, A), parede: [0.92, 0.96], corBase: [0.03, 0.02, 0.13], tampa: [0.85, 0.55], luzFundo: 0.5 });
-        e.linhas(k.borda, 0.5, 1.5, 0); e.faces(k.face);
+        e.linhas(k.borda, 0.6, 1.7, 0); e.faces(k.tampa); e.faces(k.face);
         if (j === 0) e.linhas(k.halo, 0, 20, 0.55);
         e.linhas(k.miolo, j ? 0.8 : 1.6, j ? 2 : 3.2, 0);
       }
@@ -176,8 +176,8 @@ function tresCanais(e: Motor): Cena {
         for (const a of trechos) e.relevo(k, a.map((p) => ({ x: px(p.t), y: y(p.v), c: cor })), { frente: z, fundo: z - VIDRO, base, parede: [0.62, 0.1], corBase: vezes(cor, 0.7), tampa: [0.85, 0.75], luzFundo: 0.6 });
         e.corte = [-1e6, 1e6]; e.linhas(quadro, 0.5, 1.5, 0);
         e.corte = [-0.01, A + 0.03];
-        if (id !== 'corrente') e.faces(k.face, -1, 0.12);
-        e.linhas(k.borda, 0.6, 1.8, 0); e.faces(k.face); e.linhas(k.halo, 0, 20, 0.55); e.linhas(k.miolo, 1.4, 3, 0);
+        if (id !== 'corrente') { e.faces(k.tampa, -1, 0.12); e.faces(k.face, -1, 0.12); }
+        e.faces(k.tampa); e.linhas(k.borda, 0.6, 1.8, 0); e.faces(k.face); e.linhas(k.halo, 0, 20, 0.55); e.linhas(k.miolo, 1.4, 3, 0);
         const fim = trechos.at(-1)?.at(-1);
         if (fim) b.push([[px(fim.t), y(fim.v), z], cor]);
       }

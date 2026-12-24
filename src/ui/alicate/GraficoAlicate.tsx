@@ -7,7 +7,7 @@ import { useEffect, useRef, useState } from 'preact/hooks';
 import { escalaDe, modoManual, textoDoVisor } from '../../bluetooth/cms061';
 import type { SituacaoAlicate } from '../../bluetooth/alicateAoVivo';
 import {
-  ANTES_DA_PARTIDA_MS, DEPOIS_DA_PARTIDA_MS, JANELAS_S, JANELA_PADRAO, csvDoAlicate, eixoDoValor, partidasDe, referenciaDaCor, textoDaJanela, trechosDaPressao, trechosDoGrafico, valorEm,
+  ANTES_DA_PARTIDA_MS, alisar, DEPOIS_DA_PARTIDA_MS, JANELAS_S, JANELA_PADRAO, csvDoAlicate, eixoDoValor, partidasDe, referenciaDaCor, semTremor, textoDaJanela, trechosDaPressao, trechosDoGrafico, valorEm,
   type Amostra, type HistoricoAlicate, type Partida, type PontoAlicate,
 } from '../../core/historicoAlicate';
 import { psiPara } from '../../bluetooth/painel';
@@ -28,7 +28,8 @@ import imgCanais from './img/grafico_canais.webp';
 import imgLinha from './img/grafico_linha.webp';
 import imgPartidas from './img/grafico_partidas.webp';
 
-const CHAVE_MODELO = 'refrigeracao.alicate-grafico.v1';
+const CHAVE_MODELO = 'refrigeracao.alicate-grafico.v1', CHAVE_TRAVA = 'refrigeracao.alicate-trava.v1';
+const lerTrava = () => { try { return localStorage.getItem(CHAVE_TRAVA) === '1'; } catch { return false; } };
 const lerModelo = (): Modelo => { try { return MODELOS.find((m) => m.id === localStorage.getItem(CHAVE_MODELO))?.id ?? '3d'; } catch { return '3d'; } };
 const cameraDe = (m: Modelo): Camera => ({ ...CAMERAS[m === 'linha' ? '3d' : m].camera });
 /** A borda direita fica um pouco atrás da hora certa: a linha desliza lisa entre uma leitura e outra. */
@@ -51,11 +52,13 @@ const MODELOS: { id: Modelo; nome: string; img: string }[] = [
 ];
 
 /** O desenho em si: um quadro novo a cada ~33 ms ao vivo, ou só quando algo muda na pausa. */
-function Palco({ modelo, historico, vista, visor, unidade: uniPressao, aoFalhar }: {
-  modelo: Modelo; historico: HistoricoAlicate; vista: { current: Vista }; visor: VisorDesenhado; unidade: UnidadePressao; aoFalhar: () => void;
+function Palco({ modelo, historico, vista, visor, travado, unidade: uniPressao, aoFalhar }: {
+  modelo: Modelo; /** Travado: o dedo não gira nem aproxima o 3D, e a página rola por cima dele. */ travado: boolean; historico: HistoricoAlicate; vista: { current: Vista }; visor: VisorDesenhado; unidade: UnidadePressao; aoFalhar: () => void;
 }) {
   const visorAgora = useRef(visor);
   visorAgora.current = visor;
+  const trava = useRef(travado);
+  trava.current = travado;
   const legenda = useRef<HTMLDivElement>(null);
   const tres = modelo !== 'linha';
   const caixa = useRef<HTMLDivElement>(null), canvas = useRef<HTMLCanvasElement>(null), textos = useRef<HTMLDivElement>(null), balao = useRef<HTMLDivElement>(null), vazio = useRef<HTMLParagraphElement>(null);
@@ -127,6 +130,8 @@ function Palco({ modelo, historico, vista, visor, unidade: uniPressao, aoFalhar 
         trechos = nova ? [nova.pontos.map((a) => ({ t: nova.t0 + a.t, v: a.v }))] : [];
       } else trechos = trechosDoGrafico(pts, de, ate, colunas).map((a) => a.map((p) => ({ t: p.t, v: p.v / fator })));
       amostras = trechos.flat();
+      // Um ponto a cada ~3 pixels: com poucas leituras na tela, a curva sai lisa em vez de quebrada em quinas.
+      const passo = ((ate - de) / Math.max(1, meia * 2)) * 3, liso = (a: Amostra[], altura: number) => alisar(semTremor(a, altura * 0.009), passo);
       const canal = (lado: 'alta' | 'baixa'): Canal => {
         if (modelo !== 'canais') return { trechos: [], topo: 1 };
         const t = trechosDaPressao(pressoes.pontos, lado, de, ate, colunas).map((a) => a.map((p) => ({ t: p.t, v: psiPara(p.v, uniPressao) })));
@@ -147,7 +152,7 @@ function Palco({ modelo, historico, vista, visor, unidade: uniPressao, aoFalhar 
       if (v.marca && (v.marca.t < de || v.marca.t > ate)) v.marca = null;
       const marcas = eixo.marcas.filter((x) => x >= v.lo - 1e-9 && x <= v.hi + 1e-9);
       if (tres) (d as Cena3D).camera = v.camera;
-      escrever(d.desenhar({ de, ate, trechos, eixo: { lo: v.lo, hi: v.hi, marcas }, ref: referenciaDaCor(valores), marca: v.marca, partidas, alta, baixa, visor: visorAgora.current }), de, ate,
+      escrever(d.desenhar({ de, ate, trechos: trechos.map((a) => liso(a, v.hi - v.lo)), eixo: { lo: v.lo, hi: v.hi, marcas }, ref: referenciaDaCor(valores), marca: v.marca, partidas: modelo === 'partidas' ? partidas.map((p) => ({ ...p, pontos: liso(p.pontos, v.hi - v.lo) })) : partidas, alta: { ...alta, trechos: alta.trechos.map((a) => liso(a, alta.topo * 0.4)) }, baixa: { ...baixa, trechos: baixa.trechos.map((a) => liso(a, baixa.topo * 0.4)) }, visor: visorAgora.current }), de, ate,
         { corrente: `${fmt(eixo.hi, casasDaMarca([eixo.hi]))} ${unidade}`, alta: `${fmt(alta.topo, 0)} ${rotuloPressao}`, baixa: `${fmt(baixa.topo, 0)} ${rotuloPressao}` });
       const cv2 = Math.min(casas, 4), ler = (n: number | null | undefined, c: number, u: string) => (n === null || n === undefined ? '—' : `${fmt(n, c)} ${u}`);
       const itens: [string, string, string][] = modelo === 'partidas' && partidas.length
@@ -181,6 +186,7 @@ function Palco({ modelo, historico, vista, visor, unidade: uniPressao, aoFalhar 
       if (!antes) return;
       const p = local(e), dx = p.x - antes.x, dy = p.y - antes.y, v = vista.current;
       dedos.set(e.pointerId, p); andou += Math.hypot(dx, dy);
+      if (tres && trava.current) { abertura = vao(); return; }
       if (dedos.size > 1) {
         const a = vao();
         if (abertura > 0 && a > 0) {
@@ -223,7 +229,7 @@ function Palco({ modelo, historico, vista, visor, unidade: uniPressao, aoFalhar 
   }, [modelo, tentativa, uniPressao]);
 
   return (
-    <div class={`alg-palco ${tres ? 'tres' : 'linha'}`} ref={caixa} role="img" aria-label={tres ? 'Gráfico em 3D das leituras do alicate' : 'Gráfico de linha das leituras do alicate'}>
+    <div class={`alg-palco ${tres ? 'tres' : 'linha'}${tres && travado ? ' travado' : ''}`} ref={caixa} role="img" aria-label={tres ? 'Gráfico em 3D das leituras do alicate' : 'Gráfico de linha das leituras do alicate'}>
       <canvas ref={canvas} key={modelo} />
       <div class="alg-textos" ref={textos} aria-hidden="true" />
       <p class="alg-vazio" ref={vazio} hidden />
@@ -238,6 +244,15 @@ function Engrenagem() {
   // Oito dentes em volta do anel.
   const dentes = Array.from({ length: 8 }, (_, i) => <rect key={i} x="10.2" y="1.6" width="3.6" height="5" rx="1.1" transform={`rotate(${i * 45} 12 12)`} />);
   return <svg viewBox="0 0 24 24" width="28" height="28" fill="currentColor" aria-hidden="true">{dentes}<circle cx="12" cy="12" r="5.6" fill="none" stroke="currentColor" stroke-width="3.4" /></svg>;
+}
+
+function Cadeado({ fechado }: { fechado: boolean }) {
+  return (
+    <svg viewBox="0 0 24 24" width="26" height="26" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" aria-hidden="true">
+      <rect x="4.5" y="10.8" width="15" height="10.4" rx="2.4" fill="currentColor" stroke="none" />
+      <path d={fechado ? 'M8 11V7.5a4 4 0 0 1 8 0V11' : 'M8 11V6.8a4 4 0 0 1 7.6-1.7'} />
+    </svg>
+  );
 }
 
 const PAGINA = 60;
@@ -264,6 +279,7 @@ export function GraficoAlicate({ s, historico, unidade, aoFechar }: { s: Situaca
   const [cheia, setCheia] = useState(false);
   const [deFrente, setDeFrente] = useState(false);
   const [sem3d, setSem3d] = useState(false);
+  const [travado, setTravado] = useState(lerTrava);
   const [confirmar, setConfirmar] = useState(false);
   const [msg, setMsg] = useState('');
   const [, redesenhar] = useState(0);
@@ -296,12 +312,14 @@ export function GraficoAlicate({ s, historico, unidade, aoFechar }: { s: Situaca
   };
   const virar = (frente: boolean) => { v.alvo = frente ? { ...CAMERA_DE_FRENTE } : cameraDe(modelo); setDeFrente(frente); };
   const tres = modelo !== 'linha';
+  const travar = () => { const t = !travado; setTravado(t); try { localStorage.setItem(CHAVE_TRAVA, t ? '1' : '0'); } catch { /* sem espaço */ } };
 
   const tela = (
     <div class={`alg${cheia ? ' cheia' : ''}`}>
       <div class="alg-topo">
         <button type="button" class="alg-botao azul" onClick={() => (cheia ? setCheia(false) : tabela ? setTabela(false) : aoFechar())}>‹ Voltar</button>
         {!tabela && !cheia && <button type="button" class="alg-botao" onClick={() => setCheia(true)}>Tela cheia</button>}
+        {!tabela && tres && <button type="button" class={`alg-botao alg-engrenagem${travado ? ' amarelo' : ''}`} aria-label="Travar o gráfico" aria-pressed={travado} onClick={travar}><Cadeado fechado={travado} /></button>}
         <button type="button" class="alg-botao alg-engrenagem" aria-label="Configurar o gráfico" aria-expanded={config} onClick={() => setConfig(true)}><Engrenagem /></button>
       </div>
       <div class="alg-visor">
@@ -310,7 +328,7 @@ export function GraficoAlicate({ s, historico, unidade, aoFechar }: { s: Situaca
           <p class="alg-funcao">{l ? l.nome : s.reconectando ? 'Reconectando ao alicate…' : 'Alicate desconectado'}{pausado && <b>Pausado</b>}</p>
         </div>
         {tabela ? <Tabela pontos={historico.pontos} /> : (
-          <Palco modelo={modelo} historico={historico} vista={vista} unidade={unidade} visor={visor} aoFalhar={() => { setSem3d(true); setModelo('linha'); }} />
+          <Palco modelo={modelo} historico={historico} vista={vista} unidade={unidade} visor={visor} travado={travado} aoFalhar={() => { setSem3d(true); setModelo('linha'); }} />
         )}
       </div>
       {!cheia && (
@@ -343,7 +361,7 @@ export function GraficoAlicate({ s, historico, unidade, aoFechar }: { s: Situaca
             <button type="button" class={`alg-botao${confirmar ? ' vermelho' : ''}`} disabled={!historico.pontos.length} onClick={apagar}>{confirmar ? 'Apagar tudo?' : 'Apagar leituras'}</button>
           </div>
           {msg && <p class="nota" role="status">{msg}</p>}
-          <p class="nota">{tres ? 'No gráfico, arraste para girar, abra dois dedos para aproximar e toque na linha para ver o valor e a hora.' : 'No gráfico, toque na linha para ver o valor e a hora. Na pausa, arraste para o lado para ver leituras mais antigas.'} O app guarda a última hora de leituras enquanto estiver aberto. Para o pico exato da partida, use a tecla Pico de partida.</p>
+          <p class="nota">{tres ? 'No gráfico, arraste para girar, abra dois dedos para aproximar e toque na linha para ver o valor e a hora. O cadeado trava a posição: o dedo não gira mais o gráfico, e o toque na linha continua valendo.' : 'No gráfico, toque na linha para ver o valor e a hora. Na pausa, arraste para o lado para ver leituras mais antigas.'} O app guarda a última hora de leituras enquanto estiver aberto. Para o pico exato da partida, use a tecla Pico de partida.</p>
         </div>
       </Folha>
     </div>
