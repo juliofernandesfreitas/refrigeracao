@@ -5,7 +5,7 @@
 import { useEffect, useRef, useState } from 'preact/hooks';
 import { AlicateAoVivo, type SituacaoAlicate } from '../bluetooth/alicateAoVivo';
 import {
-  SEM_ESTATISTICA, TECLAS, correnteParaDiagnostico, enderecoBluetooth, escalaDe, marcasDaEscala, modoManual, somarEstatistica, type Estatistica, type LeituraAlicate, type TeclaAlicate,
+  SEM_ESTATISTICA, TECLAS, correnteParaDiagnostico, enderecoBluetooth, escalaDe, marcasDaEscala, modoManual, textoDoVisor, somarEstatistica, type Estatistica, type LeituraAlicate, type TeclaAlicate,
 } from '../bluetooth/cms061';
 import { abrirLocalizacao, abrirPermissoes, ble, temBluetooth } from '../bluetooth/plugin';
 import { fmt } from './campos';
@@ -222,12 +222,12 @@ export function AlicateBluetooth() {
           {l.bateriaFraca && <span class="ali-etiqueta pico">BATERIA FRACA</span>}
           {escala !== null && <span class="ali-faixa" aria-label={`Faixa ${fmt(escala, 0)} ${l.unidade}`}>{fmt(escala, 0)} {l.unidade}</span>}
         </div>
-        {l.sub && <p class="ali-sub">{l.sub.nome} <b>{l.sub.texto} {l.sub.unidade}</b></p>}
+        {l.sub && <p class="ali-sub">{l.sub.nome} <b>{textoDoVisor(l.sub)} {l.sub.unidade}</b></p>}
         {semRotulo
           ? <p class="ali-osc">O alicate está no osciloscópio. A onda só aparece no visor dele. Toque de leve na tecla de ligar do alicate para voltar às medições.</p>
           : (
             <div role="img" aria-label={`${l.nome}: ${l.texto} ${l.unidade}`}>
-              <p class={`ali-valor${l.texto.length > 6 ? ' longo' : ''}`}>{l.texto}</p>
+              <p class={`ali-valor${textoDoVisor(l).length > 6 ? ' longo' : ''}`}>{textoDoVisor(l)}</p>
               {l.unidade && <p class="ali-unidade"><SimboloFuncao funcao={l.funcao} />{l.unidade}</p>}
             </div>
           )}

@@ -56,7 +56,7 @@ const FUNCOES: Record<number, DadosFuncao> = {
   4: { id: 'ohm', nome: 'Resistência', unidade: 'Ω', digitos: 5, teto: 100e6 },
   5: { id: 'cap', nome: 'Capacitância', unidade: 'F', digitos: 4 },
   6: { id: 'hz', nome: 'Frequência', unidade: 'Hz', digitos: 5 },
-  7: { id: 'duty', nome: 'Ciclo ativo', unidade: '%' },
+  7: { id: 'duty', nome: 'Ciclo ativo', unidade: '%', digitos: 4 },
   10: { id: 'diodo', nome: 'Diodo', unidade: 'V', fixa: 3 },
   11: { id: 'continuidade', nome: 'Continuidade', unidade: 'Ω', fixa: 200 },
   13: { id: 'ncv', nome: 'NCV (sem contato)', unidade: '' },
@@ -204,7 +204,7 @@ const dadosDe = (id: FuncaoAlicate) => Object.values(FUNCOES).find((x) => x.id =
 export function escalaDe(l: VisorAlicate): number | null {
   const f = dadosDe(l.funcao);
   if (f?.fixa) return f.fixa / l.fator;
-  if (!f?.digitos || l.casas > 4) return null;
+  if (!f?.digitos || f.id === 'duty' || l.casas > 4) return null;
   const fundo = 2 * 10 ** (f.digitos - 1 - l.casas);
   return f.teto ? Math.min(fundo, f.teto / l.fator) : fundo;
 }
@@ -218,5 +218,14 @@ export function marcasDaEscala(escala: number): number[] {
 /** Faixa travada (Manu no visor), nas funções que têm faixa. */
 export function modoManual(l: LeituraAlicate): boolean {
   const f = dadosDe(l.funcao);
-  return !l.auto && !!(f?.digitos || f?.fixa);
+  return !l.auto && l.funcao !== 'duty' && !!(f?.digitos || f?.fixa);
+}
+
+/** Número com os zeros à esquerda do visor (0000, 00,44, 001,45); OL, EF e "—" passam direto. */
+export function textoDoVisor(l: VisorAlicate): string {
+  const f = dadosDe(l.funcao);
+  if (l.valor === null || !f) return l.texto;
+  const inteiros = f.fixa ? String(f.fixa).length : (f.digitos ?? 0) - l.casas;
+  const [, sinal, inteiro, resto] = /^(-?)(\d+)(.*)$/.exec(l.texto)!;
+  return sinal + inteiro.padStart(inteiros, '0') + resto;
 }
