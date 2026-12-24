@@ -19,7 +19,7 @@ export const NOVIDADES: readonly Novidade[] = [
     versao: '0.1.163',
     titulo: 'Alicate: qual tecla F apertar',
     itens: [
-      'A tela do alicate mostra a tecla de cada bloco no aparelho: F1 corrente, F2 tensão, F3 resistência e F4 capacitância. O bloco em uso fica destacado.',
+      'A tela do alicate mostra as funções de cada tecla do aparelho: F1 corrente; F2 tensão em V e mV; F3 resistência, continuidade e diodo; F4 capacitância, frequência e NCV. A tecla em uso fica destacada.',
     ],
   },
   {

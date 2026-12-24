@@ -301,8 +301,8 @@ export function AlicateBluetooth({ unidade }: { unidade: UnidadePressao }) {
       )}
       {avisoTroca && <p class="foto-aviso" role="alert"><Icone nome="alerta" />{avisoTroca}</p>}
       <div class="ali-teclas-f">
-        <span>Para mudar de bloco, aperte no alicate:</span>
-        <ul>{TECLAS_F.map((t) => <li key={t.tecla} class={posicao && teclaFDe(posicao) === t.tecla ? 'atual' : ''}><b>{t.tecla}</b> {t.bloco}</li>)}</ul>
+        <p>Teclas do alicate:</p>
+        <ul>{TECLAS_F.map((t) => <li key={t.tecla} class={posicao && teclaFDe(posicao) === t.tecla ? 'atual' : ''}><b>{t.tecla}</b><span>{t.funcoes}</span></li>)}</ul>
       </div>
 
       <div class="ali-grade" role="group" aria-label="Teclas do alicate">
