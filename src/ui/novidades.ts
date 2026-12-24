@@ -15,6 +15,16 @@ export interface Novidade {
 
 export const NOVIDADES: readonly Novidade[] = [
   {
+    id: '2026-12-24 00:05',
+    versao: '0.1.139',
+    titulo: 'Visualizador de projetos da obra',
+    itens: [
+      'Em Consulta › Projetos, abra plantas em PDF ou imagem e modelos 3D em GLB ou glTF, também de uma pasta ou ZIP. Arquivo recebido em conversa ou e-mail: "Abrir com" › Visualizador de Projeto. Precisa instalar o APK novo e do Android 11 ou mais novo.',
+      'Na planta: zoom, medição calibrada, marcações com a S Pen e fotos; ao medir, o botão da S Pen desfaz a última linha. No 3D: girar, deslocar, medir, cortar e isolar elementos, desenhando com Vulkan.',
+      '"Disponibilizar para a obra" deixa o projeto para consultar sem internet. A tela pede 120 Hz e o "Teste 120 Hz" mostra os quadros por segundo e os engasgos.',
+    ],
+  },
+  {
     id: '2026-12-23 21:10',
     versao: '0.1.133',
     titulo: 'Diagrama elétrico gráfico em mais 7 controladoras Full Gauge',
