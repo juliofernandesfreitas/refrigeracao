@@ -1,0 +1,882 @@
+12-24 03:55:09.805 W/SearchServiceCore( 1494): Abort, client detached.
+12-24 03:55:09.805 W/SearchServiceCore( 1494): Abort, client detached.
+12-24 03:55:09.805 W/SearchServiceCore( 1494): Abort, client detached.
+12-24 03:55:09.805 W/SearchServiceCore( 1494): Abort, client detached.
+12-24 03:55:09.805 W/SearchServiceCore( 1494): Abort, client detached.
+12-24 03:55:09.805 W/SearchServiceCore( 1494): Abort, client detached.
+12-24 03:55:09.806 W/SearchServiceCore( 1494): Abort, client detached.
+12-24 03:55:09.806 W/SearchServiceCore( 1494): Abort, client detached.
+12-24 03:55:09.806 W/SearchServiceCore( 1494): Abort, client detached.
+12-24 03:55:09.806 W/SearchServiceCore( 1494): Abort, client detached.
+12-24 03:55:09.806 W/SearchServiceCore( 1494): Abort, client detached.
+12-24 03:55:09.806 W/SearchServiceCore( 1494): Abort, client detached.
+12-24 03:55:09.806 W/SearchServiceCore( 1494): Abort, client detached.
+12-24 03:55:09.806 W/SearchServiceCore( 1494): Abort, client detached.
+12-24 03:55:09.806 W/SearchServiceCore( 1494): Abort, client detached.
+12-24 03:55:09.806 W/SearchServiceCore( 1494): Abort, client detached.
+12-24 03:55:09.806 W/SearchServiceCore( 1494): Abort, client detached.
+12-24 03:55:09.806 W/SearchServiceCore( 1494): Abort, client detached.
+12-24 03:55:09.806 W/SearchServiceCore( 1494): Abort, client detached.
+12-24 03:55:09.806 W/SearchServiceCore( 1494): Abort, client detached.
+12-24 03:55:09.806 W/SearchServiceCore( 1494): Abort, client detached.
+12-24 03:55:09.814 W/SearchServiceCore( 1494): Abort, client detached.
+12-24 03:55:09.814 W/SearchServiceCore( 1494): Abort, client detached.
+12-24 03:55:09.814 W/SearchServiceCore( 1494): Abort, client detached.
+12-24 03:55:09.814 W/SearchServiceCore( 1494): Abort, client detached.
+12-24 03:55:09.969 I/ActivityTaskManager(  559): START u0 {flg=0x10000000 cmp=app.refrigeracao.campo/.MainActivity} with LAUNCH_SINGLE_TASK from uid 2000 (BAL_ALLOW_PERMISSION) result code=0
+12-24 03:55:09.988 D/CoreBackPreview(  559): Window{fad6ba3 u0 Splash Screen app.refrigeracao.campo}: Setting back callback OnBackInvokedCallbackInfo{mCallback=android.window.IOnBackInvokedCallback$Stub$Proxy@785eef7, mPriority=0, mIsAnimationCallback=false}
+12-24 03:55:10.045 I/ActivityManager(  559): Start proc 2366:app.refrigeracao.campo/u0a209 for next-top-activity {app.refrigeracao.campo/app.refrigeracao.campo.MainActivity}
+12-24 03:55:10.128 W/ziparchive( 2366): Unable to open '/data/app/~~ZuaHOFmHGS-lfb1A8J-3jA==/app.refrigeracao.campo-AojdxNKbvsYtZrewS6QhHg==/base.dm': No such file or directory
+12-24 03:55:10.128 W/ziparchive( 2366): Unable to open '/data/app/~~ZuaHOFmHGS-lfb1A8J-3jA==/app.refrigeracao.campo-AojdxNKbvsYtZrewS6QhHg==/base.dm': No such file or directory
+12-24 03:55:10.346 V/WindowManagerShell(  899): Transition animation finished (aborted=false), notifying core (#7) android.os.BinderProxy@6b6f677@0
+12-24 03:55:10.432 I/AppsFilter(  559): interaction: PackageSetting{2f25f0c com.android.microdroid.empty_payload/10202} -> PackageSetting{9705055 app.refrigeracao.campo/10209} BLOCKED
+12-24 03:55:10.468 I/TopTaskTracker( 1183): onTaskMovedToFront: (moved taskInfo to front) taskId=8, baseIntent=Intent { flg=0x10000000 cmp=app.refrigeracao.campo/.MainActivity }
+12-24 03:55:10.691 D/CarrierSvcBindHelper( 1055): onPackageAdded: app.refrigeracao.campo
+12-24 03:55:10.693 D/nativeloader( 2366): Configuring clns-7 for other apk /data/app/~~ZuaHOFmHGS-lfb1A8J-3jA==/app.refrigeracao.campo-AojdxNKbvsYtZrewS6QhHg==/base.apk. target_sdk_version=36, uses_libraries=, library_path=/data/app/~~ZuaHOFmHGS-lfb1A8J-3jA==/app.refrigeracao.campo-AojdxNKbvsYtZrewS6QhHg==/lib/x86_64:/data/app/~~ZuaHOFmHGS-lfb1A8J-3jA==/app.refrigeracao.campo-AojdxNKbvsYtZrewS6QhHg==/base.apk!/lib/x86_64, permitted_path=/data:/mnt/expand:/data/user/0/app.refrigeracao.campo
+12-24 03:55:10.778 V/WindowManagerShell(  899): Transition animation finished (aborted=false), notifying core (#8) android.os.BinderProxy@6150fab@1
+12-24 03:55:10.848 V/WindowManagerShell(  899): No transition roots in (#9) android.os.BinderProxy@e48a7bd@2 so abort
+12-24 03:55:10.848 V/WindowManagerShell(  899): Transition animation finished (aborted=true), notifying core (#9) android.os.BinderProxy@e48a7bd@2
+12-24 03:55:10.859 D/ImsResolver( 1055): maybeAddedImsService, packageName: app.refrigeracao.campo
+12-24 03:55:11.030 V/ActivityThread( 2366): getPackageInfo() caused update to cached ApplicationInfo for package app.refrigeracao.campo
+12-24 03:55:11.066 V/WindowManagerShell(  899): No transition roots in (#10) android.os.BinderProxy@d9bf0ac@3 so abort
+12-24 03:55:11.066 V/WindowManagerShell(  899): Transition animation finished (aborted=true), notifying core (#10) android.os.BinderProxy@d9bf0ac@3
+12-24 03:55:11.347 E/AppHibernationService(  559): Package app.refrigeracao.campo is not installed for user 0
+12-24 03:55:11.347 E/AppHibernationService(  559): Package app.refrigeracao.campo is not installed for any user
+12-24 03:55:11.347 E/AppHibernationService(  559): Package app.refrigeracao.campo is not installed for user 0
+12-24 03:55:11.347 E/AppHibernationService(  559): Package app.refrigeracao.campo is not installed for any user
+12-24 03:55:11.406 V/WindowManager(  559):         {WCT{RemoteToken{38244cd Task{771f06c #8 type=standard A=10209:app.refrigeracao.campo}}} m=TO_FRONT f=NONE leash=Surface(name=Task=8)/@0x207811c sb=Rect(0, 0 - 1080, 2400) eb=Rect(0, 0 - 1080, 2400) d=0 taskParent=-1},
+12-24 03:55:11.432 V/WindowManagerShell(  899): No transition roots in (#11) android.os.BinderProxy@fe90f2f@4 so abort
+12-24 03:55:11.432 V/WindowManagerShell(  899): Transition animation finished (aborted=true), notifying core (#11) android.os.BinderProxy@fe90f2f@4
+12-24 03:55:11.461 I/Launcher.IconCache( 1183): Database bulk icon loading failed, using fallback bulk icon loading for: ComponentInfo{app.refrigeracao.campo/app.refrigeracao.campo.MainActivity}
+12-24 03:55:11.493 I/AppsFilter(  559): interaction: PackageSetting{c58e8db app.refrigeracao.campo/10209} -> PackageSetting{d300f78 com.android.cts.priv.ctsshim/10191} BLOCKED
+12-24 03:55:11.493 I/AppsFilter(  559): interaction: PackageSetting{c58e8db app.refrigeracao.campo/10209} -> PackageSetting{fd5651 com.google.android.youtube/10167} BLOCKED
+12-24 03:55:11.493 I/AppsFilter(  559): interaction: PackageSetting{c58e8db app.refrigeracao.campo/10209} -> PackageSetting{fd09eb6 com.android.internal.display.cutout.emulation.corner/10000} BLOCKED
+12-24 03:55:11.493 I/AppsFilter(  559): interaction: PackageSetting{c58e8db app.refrigeracao.campo/10209} -> PackageSetting{2f337b7 com.android.internal.display.cutout.emulation.double/10079} BLOCKED
+12-24 03:55:11.493 I/AppsFilter(  559): interaction: PackageSetting{c58e8db app.refrigeracao.campo/10209} -> PackageSetting{b12ab24 com.google.android.onetimeinitializer/10128} BLOCKED
+12-24 03:55:11.493 I/AppsFilter(  559): interaction: PackageSetting{c58e8db app.refrigeracao.campo/10209} -> PackageSetting{8f0068d com.google.android.ext.shared/10117} BLOCKED
+12-24 03:55:11.493 I/AppsFilter(  559): interaction: PackageSetting{c58e8db app.refrigeracao.campo/10209} -> PackageSetting{e3ff042 com.android.virtualmachine.res/10201} BLOCKED
+12-24 03:55:11.493 I/AppsFilter(  559): interaction: PackageSetting{c58e8db app.refrigeracao.campo/10209} -> PackageSetting{1799853 com.android.managedprovisioning.auto_generated_rro_product__/10021} BLOCKED
+12-24 03:55:11.493 I/AppsFilter(  559): interaction: PackageSetting{c58e8db app.refrigeracao.campo/10209} -> PackageSetting{615590 com.android.carrierconfig.auto_generated_rro_vendor__/10086} BLOCKED
+12-24 03:55:11.493 I/AppsFilter(  559): interaction: PackageSetting{c58e8db app.refrigeracao.campo/10209} -> PackageSetting{ee37e89 com.google.android.server.deviceconfig.resources/10203} BLOCKED
+12-24 03:55:11.493 I/AppsFilter(  559): interaction: PackageSetting{c58e8db app.refrigeracao.campo/10209} -> PackageSetting{e60ce8e com.android.systemui.emulation.pixel_3_xl/10043} BLOCKED
+12-24 03:55:11.493 I/AppsFilter(  559): interaction: PackageSetting{c58e8db app.refrigeracao.campo/10209} -> PackageSetting{dfb66af com.android.systemui.emulation.pixel_4_xl/10069} BLOCKED
+12-24 03:55:11.493 I/AppsFilter(  559): interaction: PackageSetting{c58e8db app.refrigeracao.campo/10209} -> PackageSetting{7ae3abc com.android.systemui.emulation.pixel_fold/10019} BLOCKED
+12-24 03:55:11.493 I/AppsFilter(  559): interaction: PackageSetting{c58e8db app.refrigeracao.campo/10209} -> PackageSetting{47c7a45 com.android.providers.telephony.auto_generated_characteristics_rro/10017} BLOCKED
+12-24 03:55:11.493 I/AppsFilter(  559): interaction: PackageSetting{c58e8db app.refrigeracao.campo/10209} -> PackageSetting{c9f459a com.android.simappdialog.auto_generated_rro_product__/10009} BLOCKED
+12-24 03:55:11.493 I/AppsFilter(  559): interaction: PackageSetting{c58e8db app.refrigeracao.campo/10209} -> PackageSetting{621becb com.android.htmlviewer/10115} BLOCKED
+12-24 03:55:11.493 I/AppsFilter(  559): interaction: PackageSetting{c58e8db app.refrigeracao.campo/10209} -> PackageSetting{8246a8 com.google.android.health.connect.backuprestore/10197} BLOCKED
+12-24 03:55:11.493 I/AppsFilter(  559): interaction: PackageSetting{c58e8db app.refrigeracao.campo/10209} -> PackageSetting{6ef75c1 com.android.systemui.auto_generated_rro_product__/10040} BLOCKED
+12-24 03:55:11.493 I/AppsFilter(  559): interaction: PackageSetting{c58e8db app.refrigeracao.campo/10209} -> PackageSetting{e1c2166 com.google.android.apps.messaging/10134} BLOCKED
+12-24 03:55:11.493 I/AppsFilter(  559): interaction: PackageSetting{c58e8db app.refrigeracao.campo/10209} -> PackageSetting{f0b7ca7 com.google.android.soundpicker/10164} BLOCKED
+12-24 03:55:11.493 I/AppsFilter(  559): interaction: PackageSetting{c58e8db app.refrigeracao.campo/10209} -> PackageSetting{8092554 com.google.android.marvin.talkbackoverlay/10090} BLOCKED
+12-24 03:55:11.493 I/AppsFilter(  559): interaction: PackageSetting{c58e8db app.refrigeracao.campo/10209} -> PackageSetting{83cacfd com.google.android.configupdater/10135} BLOCKED
+12-24 03:55:11.493 I/AppsFilter(  559): interaction: PackageSetting{c58e8db app.refrigeracao.campo/10209} -> PackageSetting{738edf2 com.android.internal.emulation.pixel_3a_xl/10020} BLOCKED
+12-24 03:55:11.493 I/AppsFilter(  559): interaction: PackageSetting{c58e8db app.refrigeracao.campo/10209} -> PackageSetting{6e93c43 com.android.internal.emulation.pixel_6_pro/10064} BLOCKED
+12-24 03:55:11.493 I/AppsFilter(  559): interaction: PackageSetting{c58e8db app.refrigeracao.campo/10209} -> PackageSetting{7d42c0 com.android.internal.emulation.pixel_7_pro/10074} BLOCKED
+12-24 03:55:11.493 I/AppsFilter(  559): interaction: PackageSetting{c58e8db app.refrigeracao.campo/10209} -> PackageSetting{2c1bf9 com.android.internal.emulation.pixel_8_pro/10050} BLOCKED
+12-24 03:55:11.493 I/AppsFilter(  559): interaction: PackageSetting{c58e8db app.refrigeracao.campo/10209} -> PackageSetting{ee3f73e com.android.internal.emulation.pixel_9_pro/10011} BLOCKED
+12-24 03:55:11.493 I/AppsFilter(  559): interaction: PackageSetting{c58e8db app.refrigeracao.campo/10209} -> PackageSetting{459599f com.android.internal.emulation.pixel_3a/10006} BLOCKED
+12-24 03:55:11.493 I/AppsFilter(  559): interaction: PackageSetting{c58e8db app.refrigeracao.campo/10209} -> PackageSetting{353caec com.android.internal.emulation.pixel_4a/10041} BLOCKED
+12-24 03:55:11.493 I/AppsFilter(  559): interaction: PackageSetting{c58e8db app.refrigeracao.campo/10209} -> PackageSetting{1097eb5 com.android.internal.emulation.pixel_6a/10083} BLOCKED
+12-24 03:55:11.493 I/AppsFilter(  559): interaction: PackageSetting{c58e8db app.refrigeracao.campo/10209} -> PackageSetting{aa4494a com.android.internal.emulation.pixel_7a/10081} BLOCKED
+12-24 03:55:11.493 I/AppsFilter(  559): interaction: PackageSetting{c58e8db app.refrigeracao.campo/10209} -> PackageSetting{f83f0bb com.android.internal.emulation.pixel_8a/10005} BLOCKED
+12-24 03:55:11.493 I/AppsFilter(  559): interaction: PackageSetting{c58e8db app.refrigeracao.campo/10209} -> PackageSetting{a28a9d8 com.google.android.overlay.googlewebview/10049} BLOCKED
+12-24 03:55:11.493 I/AppsFilter(  559): interaction: PackageSetting{c58e8db app.refrigeracao.campo/10209} -> PackageSetting{c205131 com.google.android.apps.safetyhub/10129} BLOCKED
+12-24 03:55:11.493 I/AppsFilter(  559): interaction: PackageSetting{c58e8db app.refrigeracao.campo/10209} -> PackageSetting{f65b016 com.google.android.hotspot2.osulogin/10208} BLOCKED
+12-24 03:55:11.493 I/AppsFilter(  559): interaction: PackageSetting{c58e8db app.refrigeracao.campo/10209} -> PackageSetting{f6dd97 com.android.simappdialog/10118} BLOCKED
+12-24 03:55:11.493 I/AppsFilter(  559): interaction: PackageSetting{c58e8db app.refrigeracao.campo/10209} -> PackageSetting{a6a8b84 com.android.internal.display.cutout.emulation.hole/10055} BLOCKED
+12-24 03:55:11.493 I/AppsFilter(  559): interaction: PackageSetting{c58e8db app.refrigeracao.campo/10209} -> PackageSetting{1f7cf6d com.android.internal.display.cutout.emulation.tall/10003} BLOCKED
+12-24 03:55:11.493 I/AppsFilter(  559): interaction: PackageSetting{c58e8db app.refrigeracao.campo/10209} -> PackageSetting{304b7a2 com.android.internal.systemui.navbar.threebutton/10072} BLOCKED
+12-24 03:55:11.493 I/AppsFilter(  559): interaction: PackageSetting{c58e8db app.refrigeracao.campo/10209} -> PackageSetting{241bc33 com.android.camera2/10157} BLOCKED
+12-24 03:55:11.493 I/AppsFilter(  559): interaction: PackageSetting{c58e8db app.refrigeracao.campo/10209} -> PackageSetting{fc6dbf0 com.android.internal.ranchu.commonoverlay/10051} BLOCKED
+12-24 03:55:11.493 I/AppsFilter(  559): interaction: PackageSetting{c58e8db app.refrigeracao.campo/10209} -> PackageSetting{a4ef569 com.android.systemui.auto_generated_rro_vendor__/10087} BLOCKED
+12-24 03:55:11.493 I/AppsFilter(  559): interaction: PackageSetting{c58e8db app.refrigeracao.campo/10209} -> PackageSetting{a9aabee com.google.android.deskclock/10148} BLOCKED
+12-24 03:55:11.493 I/AppsFilter(  559): interaction: PackageSetting{c58e8db app.refrigeracao.campo/10209} -> PackageSetting{c51e88f com.android.internal.systemui.navbar.twobutton/10004} BLOCKED
+12-24 03:55:11.493 I/AppsFilter(  559): interaction: PackageSetting{c58e8db app.refrigeracao.campo/10209} -> PackageSetting{155c71c com.google.android.gm/10158} BLOCKED
+12-24 03:55:11.493 I/AppsFilter(  559): interaction: PackageSetting{c58e8db app.refrigeracao.campo/10209} -> PackageSetting{fd87f25 com.android.compos.payload/10194} BLOCKED
+12-24 03:55:11.493 I/AppsFilter(  559): interaction: PackageSetting{c58e8db app.refrigeracao.campo/10209} -> PackageSetting{18998fa com.android.systemui.emulation.pixel_3/10024} BLOCKED
+12-24 03:55:11.493 I/AppsFilter(  559): interaction: PackageSetting{c58e8db app.refrigeracao.campo/10209} -> PackageSetting{f8e7eab com.android.systemui.emulation.pixel_4/10031} BLOCKED
+12-24 03:55:11.493 I/AppsFilter(  559): interaction: PackageSetting{c58e8db app.refrigeracao.campo/10209} -> PackageSetting{d863908 com.android.systemui.emulation.pixel_5/10068} BLOCKED
+12-24 03:55:11.493 I/AppsFilter(  559): interaction: PackageSetting{c58e8db app.refrigeracao.campo/10209} -> PackageSetting{bb6e8a1 com.android.systemui.emulation.pixel_6/10038} BLOCKED
+12-24 03:55:11.493 I/AppsFilter(  559): interaction: PackageSetting{c58e8db app.refrigeracao.campo/10209} -> PackageSetting{5484ac6 com.android.systemui.emulation.pixel_7/10032} BLOCKED
+12-24 03:55:11.493 I/AppsFilter(  559): interaction: PackageSetting{c58e8db app.refrigeracao.campo/10209} -> PackageSetting{1b45a87 com.android.systemui.emulation.pixel_8/10052} BLOCKED
+12-24 03:55:11.493 I/AppsFilter(  559): interaction: PackageSetting{c58e8db app.refrigeracao.campo/10209} -> PackageSetting{8c9ddb4 com.android.systemui.emulation.pixel_9/10034} BLOCKED
+12-24 03:55:11.493 I/AppsFilter(  559): interaction: PackageSetting{c58e8db app.refrigeracao.campo/10209} -> PackageSetting{cb86ddd com.android.printspooler/10127} BLOCKED
+12-24 03:55:11.493 I/AppsFilter(  559): interaction: PackageSetting{c58e8db app.refrigeracao.campo/10209} -> PackageSetting{1ee4d52 com.google.android.connectivity.resources.goldfish.overlay/10085} BLOCKED
+12-24 03:55:11.493 I/AppsFilter(  559): interaction: PackageSetting{c58e8db app.refrigeracao.campo/10209} -> PackageSetting{d721823 com.android.dreams.basic/10114} BLOCKED
+12-24 03:55:11.493 I/AppsFilter(  559): interaction: PackageSetting{c58e8db app.refrigeracao.campo/10209} -> PackageSetting{b012120 com.google.android.networkstack.tethering.emulator/10029} BLOCKED
+12-24 03:55:11.493 I/AppsFilter(  559): interaction: PackageSetting{c58e8db app.refrigeracao.campo/10209} -> PackageSetting{6530ad9 com.android.providers.settings.auto_generated_rro_product__/10077} BLOCKED
+12-24 03:55:11.493 I/AppsFilter(  559): interaction: PackageSetting{c58e8db app.refrigeracao.campo/10209} -> PackageSetting{b7fec9e com.google.android.as.oss/10133} BLOCKED
+12-24 03:55:11.493 I/AppsFilter(  559): interaction: PackageSetting{c58e8db app.refrigeracao.campo/10209} -> PackageSetting{fc4137f com.android.traceur.auto_generated_rro_product__/10028} BLOCKED
+12-24 03:55:11.493 I/AppsFilter(  559): interaction: PackageSetting{c58e8db app.refrigeracao.campo/10209} -> PackageSetting{7a72f4c com.android.internal.emulation.pixel_9_pro_fold/10053} BLOCKED
+12-24 03:55:11.493 I/AppsFilter(  559): interaction: PackageSetting{c58e8db app.refrigeracao.campo/10209} -> PackageSetting{3607b95 com.google.android.devicelockcontroller/10189} BLOCKED
+12-24 03:55:11.493 I/AppsFilter(  559): interaction: PackageSetting{c58e8db app.refrigeracao.campo/10209} -> PackageSetting{ffa34aa com.google.android.dialer/10130} BLOCKED
+12-24 03:55:11.493 I/AppsFilter(  559): interaction: PackageSetting{c58e8db app.refrigeracao.campo/10209} -> PackageSetting{f10689b com.android.internal.emulation.pixel_3/10030} BLOCKED
+12-24 03:55:11.493 I/AppsFilter(  559): interaction: PackageSetting{c58e8db app.refrigeracao.campo/10209} -> PackageSetting{cbdf438 com.android.internal.emulation.pixel_4/10066} BLOCKED
+12-24 03:55:11.493 I/AppsFilter(  559): interaction: PackageSetting{c58e8db app.refrigeracao.campo/10209} -> PackageSetting{89a3c11 com.android.internal.emulation.pixel_5/10058} BLOCKED
+12-24 03:55:11.493 I/AppsFilter(  559): interaction: PackageSetting{c58e8db app.refrigeracao.campo/10209} -> PackageSetting{802f377 com.android.internal.emulation.pixel_6/10023} BLOCKED
+12-24 03:55:11.494 I/AppsFilter(  559): interaction: PackageSetting{c58e8db app.refrigeracao.campo/10209} -> PackageSetting{47a1be4 com.android.internal.emulation.pixel_7/10015} BLOCKED
+12-24 03:55:11.494 I/AppsFilter(  559): interaction: PackageSetting{c58e8db app.refrigeracao.campo/10209} -> PackageSetting{2d5884d com.android.internal.emulation.pixel_8/10046} BLOCKED
+12-24 03:55:11.494 I/AppsFilter(  559): interaction: PackageSetting{c58e8db app.refrigeracao.campo/10209} -> PackageSetting{d00af02 com.android.internal.emulation.pixel_9/10061} BLOCKED
+12-24 03:55:11.494 I/AppsFilter(  559): interaction: PackageSetting{c58e8db app.refrigeracao.campo/10209} -> PackageSetting{c295013 com.google.android.captiveportallogin/10121} BLOCKED
+12-24 03:55:11.494 I/AppsFilter(  559): interaction: PackageSetting{c58e8db app.refrigeracao.campo/10209} -> PackageSetting{5af1250 android.auto_generated_characteristics_rro/10065} BLOCKED
+12-24 03:55:11.494 I/AppsFilter(  559): interaction: PackageSetting{c58e8db app.refrigeracao.campo/10209} -> PackageSetting{cff5c49 com.google.android.appsearch.apk/10204} BLOCKED
+12-24 03:55:11.494 I/AppsFilter(  559): interaction: PackageSetting{c58e8db app.refrigeracao.campo/10209} -> PackageSetting{4eb94e com.android.musicfx/10093} BLOCKED
+12-24 03:55:11.494 I/AppsFilter(  559): interaction: PackageSetting{c58e8db app.refrigeracao.campo/10209} -> PackageSetting{e4eda6f com.google.android.apps.docs/10161} BLOCKED
+12-24 03:55:11.494 I/AppsFilter(  559): interaction: PackageSetting{c58e8db app.refrigeracao.campo/10209} -> PackageSetting{59a21e0 com.google.android.apps.maps/10150} BLOCKED
+12-24 03:55:11.494 I/AppsFilter(  559): interaction: PackageSetting{c58e8db app.refrigeracao.campo/10209} -> PackageSetting{efb037c com.google.android.markup/10151} BLOCKED
+12-24 03:55:11.494 I/AppsFilter(  559): interaction: PackageSetting{c58e8db app.refrigeracao.campo/10209} -> PackageSetting{9d87405 com.google.android.rkpdapp/10195} BLOCKED
+12-24 03:55:11.494 I/AppsFilter(  559): interaction: PackageSetting{c58e8db app.refrigeracao.campo/10209} -> PackageSetting{5611c5a com.google.android.contacts/10159} BLOCKED
+12-24 03:55:11.494 I/AppsFilter(  559): interaction: PackageSetting{c58e8db app.refrigeracao.campo/10209} -> PackageSetting{898ae8b com.android.server.telecom.auto_generated_rro_product__/10037} BLOCKED
+12-24 03:55:11.494 I/AppsFilter(  559): interaction: PackageSetting{c58e8db app.refrigeracao.campo/10209} -> PackageSetting{8b2db68 com.android.phone.auto_generated_characteristics_rro/10016} BLOCKED
+12-24 03:55:11.494 I/AppsFilter(  559): interaction: PackageSetting{c58e8db app.refrigeracao.campo/10209} -> PackageSetting{d714b81 com.google.android.overlay.googleconfig/10084} BLOCKED
+12-24 03:55:11.494 I/AppsFilter(  559): interaction: PackageSetting{c58e8db app.refrigeracao.campo/10209} -> PackageSetting{504a426 com.android.chrome/10145} BLOCKED
+12-24 03:55:11.494 I/AppsFilter(  559): interaction: PackageSetting{c58e8db app.refrigeracao.campo/10209} -> PackageSetting{861a867 com.android.bips.auto_generated_rro_product__/10045} BLOCKED
+12-24 03:55:11.494 I/AppsFilter(  559): interaction: PackageSetting{c58e8db app.refrigeracao.campo/10209} -> PackageSetting{98e4614 com.google.android.apps.customization.pixel/10149} BLOCKED
+12-24 03:55:11.494 I/AppsFilter(  559): interaction: PackageSetting{c58e8db app.refrigeracao.campo/10209} -> PackageSetting{2661ebd com.google.android.tag/10099} BLOCKED
+12-24 03:55:11.494 I/AppsFilter(  559): interaction: PackageSetting{c58e8db app.refrigeracao.campo/10209} -> PackageSetting{606dcb2 com.google.android.overlay.permissioncontroller/10057} BLOCKED
+12-24 03:55:11.494 I/AppsFilter(  559): interaction: PackageSetting{c58e8db app.refrigeracao.campo/10209} -> PackageSetting{bd66403 com.google.android.partnersetup/10131} BLOCKED
+12-24 03:55:11.494 I/AppsFilter(  559): interaction: PackageSetting{c58e8db app.refrigeracao.campo/10209} -> PackageSetting{a13af80 com.google.android.apps.wallpaper.nexus/10160} BLOCKED
+12-24 03:55:11.494 I/AppsFilter(  559): interaction: PackageSetting{c58e8db app.refrigeracao.campo/10209} -> PackageSetting{6dae9b9 com.google.android.apps.nexuslauncher/10179} BLOCKED
+12-24 03:55:11.494 I/AppsFilter(  559): interaction: PackageSetting{c58e8db app.refrigeracao.campo/10209} -> PackageSetting{c8211fe com.android.theme.font.notoserifsource/10044} BLOCKED
+12-24 03:55:11.494 I/AppsFilter(  559): interaction: PackageSetting{c58e8db app.refrigeracao.campo/10209} -> PackageSetting{d513d5f com.google.android.safetycenter.resources/10199} BLOCKED
+12-24 03:55:11.494 I/AppsFilter(  559): interaction: PackageSetting{c58e8db app.refrigeracao.campo/10209} -> PackageSetting{2c443ac com.android.internal.display.cutout.emulation.waterfall/10039} BLOCKED
+12-24 03:55:11.494 I/AppsFilter(  559): interaction: PackageSetting{c58e8db app.refrigeracao.campo/10209} -> PackageSetting{d376875 com.android.internal.systemui.navbar.transparent/10067} BLOCKED
+12-24 03:55:11.494 I/AppsFilter(  559): interaction: PackageSetting{c58e8db app.refrigeracao.campo/10209} -> PackageSetting{1e9500a com.google.android.connectivity.resources/10190} BLOCKED
+12-24 03:55:11.494 I/AppsFilter(  559): interaction: PackageSetting{c58e8db app.refrigeracao.campo/10209} -> PackageSetting{876507b com.android.providers.contacts.auto_generated_rro_product__/10007} BLOCKED
+12-24 03:55:11.494 I/AppsFilter(  559): interaction: PackageSetting{c58e8db app.refrigeracao.campo/10209} -> PackageSetting{107ee98 com.google.android.feedback/10172} BLOCKED
+12-24 03:55:11.494 I/AppsFilter(  559): interaction: PackageSetting{c58e8db app.refrigeracao.campo/10209} -> PackageSetting{ca316f1 com.google.android.printservice.recommendation/10119} BLOCKED
+12-24 03:55:11.494 I/AppsFilter(  559): interaction: PackageSetting{c58e8db app.refrigeracao.campo/10209} -> PackageSetting{1d462d6 com.google.android.apps.photos/10168} BLOCKED
+12-24 03:55:11.494 I/AppsFilter(  559): interaction: PackageSetting{c58e8db app.refrigeracao.campo/10209} -> PackageSetting{6905274 com.google.android.calendar/10162} BLOCKED
+12-24 03:55:11.494 I/AppsFilter(  559): interaction: PackageSetting{c58e8db app.refrigeracao.campo/10209} -> PackageSetting{50f7957 com.google.android.documentsui/10095} BLOCKED
+12-24 03:55:11.494 I/AppsFilter(  559): interaction: PackageSetting{c58e8db app.refrigeracao.campo/10209} -> PackageSetting{ed95c44 com.android.systemui.emulation.pixel_3a_xl/10078} BLOCKED
+12-24 03:55:11.494 I/AppsFilter(  559): interaction: PackageSetting{c58e8db app.refrigeracao.campo/10209} -> PackageSetting{d41312d com.android.systemui.emulation.pixel_6_pro/10035} BLOCKED
+12-24 03:55:11.494 I/AppsFilter(  559): interaction: PackageSetting{c58e8db app.refrigeracao.campo/10209} -> PackageSetting{78bd662 com.android.systemui.emulation.pixel_7_pro/10060} BLOCKED
+12-24 03:55:11.494 I/AppsFilter(  559): interaction: PackageSetting{c58e8db app.refrigeracao.campo/10209} -> PackageSetting{3a853f3 com.android.systemui.emulation.pixel_8_pro/10075} BLOCKED
+12-24 03:55:11.494 I/AppsFilter(  559): interaction: PackageSetting{c58e8db app.refrigeracao.campo/10209} -> PackageSetting{931f8b0 com.android.systemui.emulation.pixel_9_pro/10022} BLOCKED
+12-24 03:55:11.494 I/AppsFilter(  559): interaction: PackageSetting{c58e8db app.refrigeracao.campo/10209} -> PackageSetting{c2cb329 com.android.carrierconfig.auto_generated_rro_product__/10025} BLOCKED
+12-24 03:55:11.494 I/AppsFilter(  559): interaction: PackageSetting{c58e8db app.refrigeracao.campo/10209} -> PackageSetting{854f6ae com.android.devicediagnostics.auto_generated_rro_product__/10062} BLOCKED
+12-24 03:55:11.494 I/AppsFilter(  559): interaction: PackageSetting{c58e8db app.refrigeracao.campo/10209} -> PackageSetting{7ea3c4f com.android.providers.partnerbookmarks/10113} BLOCKED
+12-24 03:55:11.494 I/AppsFilter(  559): interaction: PackageSetting{c58e8db app.refrigeracao.campo/10209} -> PackageSetting{135efdc com.android.wallpaper.livepicker/10097} BLOCKED
+12-24 03:55:11.494 I/AppsFilter(  559): interaction: PackageSetting{c58e8db app.refrigeracao.campo/10209} -> PackageSetting{33458e5 com.android.providers.telephony.auto_generated_rro_product__/10033} BLOCKED
+12-24 03:55:11.494 I/AppsFilter(  559): interaction: PackageSetting{c58e8db app.refrigeracao.campo/10209} -> PackageSetting{67dcfba com.android.phone.auto_generated_rro_vendor__/10088} BLOCKED
+12-24 03:55:11.494 I/AppsFilter(  559): interaction: PackageSetting{c58e8db app.refrigeracao.campo/10209} -> PackageSetting{cb84e6b com.android.imsserviceentitlement/10138} BLOCKED
+12-24 03:55:11.494 I/AppsFilter(  559): interaction: PackageSetting{c58e8db app.refrigeracao.campo/10209} -> PackageSetting{4202dc8 com.android.internal.emulation.pixel_9_pro_xl/10010} BLOCKED
+12-24 03:55:11.494 I/AppsFilter(  559): interaction: PackageSetting{c58e8db app.refrigeracao.campo/10209} -> PackageSetting{569e61 com.google.android.healthconnect.controller/10196} BLOCKED
+12-24 03:55:11.494 I/AppsFilter(  559): interaction: PackageSetting{c58e8db app.refrigeracao.campo/10209} -> PackageSetting{9292d86 com.android.internal.emulation.pixel_2_xl/10047} BLOCKED
+12-24 03:55:11.494 I/AppsFilter(  559): interaction: PackageSetting{c58e8db app.refrigeracao.campo/10209} -> PackageSetting{e0b6647 com.android.internal.emulation.pixel_3_xl/10080} BLOCKED
+12-24 03:55:11.494 I/AppsFilter(  559): interaction: PackageSetting{c58e8db app.refrigeracao.campo/10209} -> PackageSetting{5ee5e74 com.android.internal.emulation.pixel_4_xl/10036} BLOCKED
+12-24 03:55:11.494 I/AppsFilter(  559): interaction: PackageSetting{c58e8db app.refrigeracao.campo/10209} -> PackageSetting{8fdbf9d com.android.internal.emulation.pixel_fold/10013} BLOCKED
+12-24 03:55:11.494 I/AppsFilter(  559): interaction: PackageSetting{c58e8db app.refrigeracao.campo/10209} -> PackageSetting{4da9c12 com.android.bookmarkprovider/10112} BLOCKED
+12-24 03:55:11.494 I/AppsFilter(  559): interaction: PackageSetting{c58e8db app.refrigeracao.campo/10209} -> PackageSetting{48e1fe3 com.google.android.overlay.pixelconfigcommon/10001} BLOCKED
+12-24 03:55:11.494 I/AppsFilter(  559): interaction: PackageSetting{c58e8db app.refrigeracao.campo/10209} -> PackageSetting{accede0 com.android.systemui.accessibility.accessibilitymenu.auto_generated_rro_product__/10048} BLOCKED
+12-24 03:55:11.494 I/AppsFilter(  559): interaction: PackageSetting{c58e8db app.refrigeracao.campo/10209} -> PackageSetting{4fbb899 com.android.systemui.emulation.pixel_3a/10076} BLOCKED
+12-24 03:55:11.494 I/AppsFilter(  559): interaction: PackageSetting{c58e8db app.refrigeracao.campo/10209} -> PackageSetting{c2675e com.android.systemui.emulation.pixel_4a/10042} BLOCKED
+12-24 03:55:11.494 I/AppsFilter(  559): interaction: PackageSetting{c58e8db app.refrigeracao.campo/10209} -> PackageSetting{ef8d73f com.android.systemui.emulation.pixel_6a/10073} BLOCKED
+12-24 03:55:11.494 I/AppsFilter(  559): interaction: PackageSetting{c58e8db app.refrigeracao.campo/10209} -> PackageSetting{b43080c com.android.systemui.emulation.pixel_7a/10082} BLOCKED
+12-24 03:55:11.494 I/AppsFilter(  559): interaction: PackageSetting{c58e8db app.refrigeracao.campo/10209} -> PackageSetting{d464555 com.android.systemui.emulation.pixel_8a/10071} BLOCKED
+12-24 03:55:11.494 I/AppsFilter(  559): interaction: PackageSetting{c58e8db app.refrigeracao.campo/10209} -> PackageSetting{4c99b6a com.google.android.settings.intelligence/10139} BLOCKED
+12-24 03:55:11.494 I/AppsFilter(  559): interaction: PackageSetting{c58e8db app.refrigeracao.campo/10209} -> PackageSetting{62e1ad4 com.google.android.projection.gearhead/10136} BLOCKED
+12-24 03:55:11.494 I/AppsFilter(  559): interaction: PackageSetting{c58e8db app.refrigeracao.campo/10209} -> PackageSetting{52da85b com.google.android.uwb.resources/10198} BLOCKED
+12-24 03:55:11.494 I/AppsFilter(  559): interaction: PackageSetting{c58e8db app.refrigeracao.campo/10209} -> PackageSetting{1c6347d com.android.cts.ctsshim/10192} BLOCKED
+12-24 03:55:11.494 I/AppsFilter(  559): interaction: PackageSetting{c58e8db app.refrigeracao.campo/10209} -> PackageSetting{f1e98f8 com.google.android.wifi.resources/10206} BLOCKED
+12-24 03:55:11.494 I/AppsFilter(  559): interaction: PackageSetting{c58e8db app.refrigeracao.campo/10209} -> PackageSetting{a72e1d1 com.google.android.wifi.dialog/10207} BLOCKED
+12-24 03:55:11.494 I/AppsFilter(  559): interaction: PackageSetting{c58e8db app.refrigeracao.campo/10209} -> PackageSetting{c5e0436 com.android.wallpaper/10177} BLOCKED
+12-24 03:55:11.494 I/AppsFilter(  559): interaction: PackageSetting{c58e8db app.refrigeracao.campo/10209} -> PackageSetting{2f25f0c com.android.microdroid.empty_payload/10202} BLOCKED
+12-24 03:55:11.494 I/AppsFilter(  559): interaction: PackageSetting{c58e8db app.refrigeracao.campo/10209} -> PackageSetting{1146f37 com.google.android.apps.wallpaper/10176} BLOCKED
+12-24 03:55:11.494 I/AppsFilter(  559): interaction: PackageSetting{c58e8db app.refrigeracao.campo/10209} -> PackageSetting{b204ca4 com.google.android.odad/10132} BLOCKED
+12-24 03:55:11.494 I/AppsFilter(  559): interaction: PackageSetting{c58e8db app.refrigeracao.campo/10209} -> PackageSetting{ef2ca0d com.android.settings.auto_generated_rro_product__/10059} BLOCKED
+12-24 03:55:11.494 I/AppsFilter(  559): interaction: PackageSetting{c58e8db app.refrigeracao.campo/10209} -> PackageSetting{9fe2dc2 com.android.systemui.emulation.pixel_9_pro_xl/10027} BLOCKED
+12-24 03:55:11.494 I/AppsFilter(  559): interaction: PackageSetting{c58e8db app.refrigeracao.campo/10209} -> PackageSetting{936c7d3 com.android.companiondevicemanager.auto_generated_characteristics_rro/10056} BLOCKED
+12-24 03:55:11.494 I/AppsFilter(  559): interaction: PackageSetting{c58e8db app.refrigeracao.campo/10209} -> PackageSetting{d678f10 com.android.internal.systemui.navbar.gestural/10012} BLOCKED
+12-24 03:55:11.494 I/AppsFilter(  559): interaction: PackageSetting{c58e8db app.refrigeracao.campo/10209} -> PackageSetting{90efa09 com.google.android.apps.youtube.music/10155} BLOCKED
+12-24 03:55:11.494 I/AppsFilter(  559): interaction: PackageSetting{c58e8db app.refrigeracao.campo/10209} -> PackageSetting{785640e com.android.bluetoothmidiservice/10116} BLOCKED
+12-24 03:55:11.494 I/AppsFilter(  559): interaction: PackageSetting{c58e8db app.refrigeracao.campo/10209} -> PackageSetting{91c0e2f com.android.storagemanager.auto_generated_rro_product__/10018} BLOCKED
+12-24 03:55:11.494 I/AppsFilter(  559): interaction: PackageSetting{c58e8db app.refrigeracao.campo/10209} -> PackageSetting{49e8c3c com.google.android.cellbroadcastreceiver/10193} BLOCKED
+12-24 03:55:11.494 I/AppsFilter(  559): interaction: PackageSetting{c58e8db app.refrigeracao.campo/10209} -> PackageSetting{8a42dc5 com.android.phone.auto_generated_rro_product__/10008} BLOCKED
+12-24 03:55:11.494 I/AppsFilter(  559): interaction: PackageSetting{c58e8db app.refrigeracao.campo/10209} -> PackageSetting{f37b31a com.android.systemui.emulation.pixel_9_pro_fold/10026} BLOCKED
+12-24 03:55:11.494 I/AppsFilter(  559): interaction: PackageSetting{c58e8db app.refrigeracao.campo/10209} -> PackageSetting{3655e4b android.auto_generated_rro_product__/10014} BLOCKED
+12-24 03:55:11.494 I/AppsFilter(  559): interaction: PackageSetting{c58e8db app.refrigeracao.campo/10209} -> PackageSetting{de63028 com.google.android.inputmethod.latin/10152} BLOCKED
+12-24 03:55:11.494 I/AppsFilter(  559): interaction: PackageSetting{c58e8db app.refrigeracao.campo/10209} -> PackageSetting{49ee141 android.auto_generated_rro_vendor__/10089} BLOCKED
+12-24 03:55:11.494 I/AppsFilter(  559): interaction: PackageSetting{c58e8db app.refrigeracao.campo/10209} -> PackageSetting{98de6e6 com.google.android.apps.restore/10140} BLOCKED
+12-24 03:55:11.500 E/TelephonyProvider( 1055): internal sim-specific settings backup data file does not exist. Aborting restore
+12-24 03:55:11.616 I/cr_VariationsUtils( 2366): Failed reading seed file "/data/user/0/app.refrigeracao.campo/app_webview/variations_seed_new"
+12-24 03:55:11.617 I/cr_VariationsUtils( 2366): Failed reading seed file "/data/user/0/app.refrigeracao.campo/app_webview/variations_seed"
+12-24 03:55:11.670 W/SearchServiceCore( 1494): Abort, client detached.
+12-24 03:55:11.670 W/SearchServiceCore( 1494): Abort, client detached.
+12-24 03:55:11.670 W/SearchServiceCore( 1494): Abort, client detached.
+12-24 03:55:11.822 I/SdkSandboxManager(  559): No SDKs used. Skipping SDK data reconcilation for CallingInfo{mUid=10209, mPackageName='app.refrigeracao.campo, mAppProcessToken='null'}
+12-24 03:55:11.830 I/AppWidgetServiceImpl(  559): Updating package stopped masked state for uid 10209 package app.refrigeracao.campo isStopped false
+12-24 03:55:11.830 I/ActivityManager(  559): Start proc 2478:com.google.android.webview:sandboxed_process0:org.chromium.content.app.SandboxedProcessService0:0/u0ai9000 for  {app.refrigeracao.campo/org.chromium.content.app.SandboxedProcessService0:0}
+12-24 03:55:12.094 D/ConnectivityService(  559): requestNetwork for uid/pid:10209/2366 activeRequest: null callbackRequest: 68 [NetworkRequest [ REQUEST id=69, [ Capabilities: INTERNET&NOT_RESTRICTED&TRUSTED&NOT_VCN_MANAGED&NOT_BANDWIDTH_CONSTRAINED Uid: 10209 RequestorUid: 10209 RequestorPkg: app.refrigeracao.campo UnderlyingNetworks: Null] ]] callback flags: 0 order: 2147483647 isUidTracked: false
+12-24 03:55:12.205 D/Capacitor( 2366): Starting BridgeActivity
+12-24 03:55:12.226 D/Capacitor( 2366): Registering plugin instance: CapacitorCookies
+12-24 03:55:12.228 I/AppsFilter(  559): interaction: PackageSetting{2f25f0c com.android.microdroid.empty_payload/10202} -> PackageSetting{c58e8db app.refrigeracao.campo/10209} BLOCKED
+12-24 03:55:12.230 D/Capacitor( 2366): Registering plugin instance: WebView
+12-24 03:55:12.232 D/Capacitor( 2366): Registering plugin instance: CapacitorHttp
+12-24 03:55:12.234 D/OemPaidWifiNetworkFactory(  559): got request NetworkRequest [ REQUEST id=69, [ Capabilities: INTERNET&NOT_RESTRICTED&TRUSTED&NOT_VCN_MANAGED&NOT_BANDWIDTH_CONSTRAINED Uid: 10209 RequestorUid: 10209 RequestorPkg: app.refrigeracao.campo UnderlyingNetworks: Null] ]
+12-24 03:55:12.234 D/MultiInternetWifiNetworkFactory(  559): got request NetworkRequest [ REQUEST id=69, [ Capabilities: INTERNET&NOT_RESTRICTED&TRUSTED&NOT_VCN_MANAGED&NOT_BANDWIDTH_CONSTRAINED Uid: 10209 RequestorUid: 10209 RequestorPkg: app.refrigeracao.campo UnderlyingNetworks: Null] ]
+12-24 03:55:12.234 D/WifiNetworkFactory(  559): got request NetworkRequest [ REQUEST id=69, [ Capabilities: INTERNET&NOT_RESTRICTED&TRUSTED&NOT_VCN_MANAGED&NOT_BANDWIDTH_CONSTRAINED Uid: 10209 RequestorUid: 10209 RequestorPkg: app.refrigeracao.campo UnderlyingNetworks: Null] ]
+12-24 03:55:12.234 D/UntrustedWifiNetworkFactory(  559): got request NetworkRequest [ REQUEST id=69, [ Capabilities: INTERNET&NOT_RESTRICTED&TRUSTED&NOT_VCN_MANAGED&NOT_BANDWIDTH_CONSTRAINED Uid: 10209 RequestorUid: 10209 RequestorPkg: app.refrigeracao.campo UnderlyingNetworks: Null] ]
+12-24 03:55:12.235 D/Capacitor( 2366): Registering plugin instance: SystemBars
+12-24 03:55:12.237 D/Capacitor( 2366): Registering plugin instance: TaxaTela
+12-24 03:55:12.239 D/Capacitor( 2366): Registering plugin instance: Ditado
+12-24 03:55:12.242 D/Capacitor( 2366): Registering plugin instance: Relogio
+12-24 03:55:12.243 D/Capacitor( 2366): Registering plugin instance: SegundoPlano
+12-24 03:55:12.244 D/Capacitor( 2366): Registering plugin instance: BluetoothLe
+12-24 03:55:12.295 W/SearchServiceCore( 1494): Abort, client detached.
+12-24 03:55:12.301 W/SearchServiceCore( 1494): Abort, client detached.
+12-24 03:55:12.307 D/Capacitor( 2366): Registering plugin instance: App
+12-24 03:55:12.310 D/Capacitor( 2366): Registering plugin instance: Share
+12-24 03:55:12.364 D/Capacitor( 2366): Registering plugin instance: CapacitorUpdater
+12-24 03:55:12.425 I/CapgoUpdater( 2366): 🟢 appId: app.refrigeracao.campo
+12-24 03:55:12.500 W/Capacitor( 2366): Unable to read file at path public/plugins
+12-24 03:55:12.502 D/Capacitor( 2366): Loading app at https://localhost
+12-24 03:55:12.565 I/CapgoUpdater( 2366): 🟢 handleOnStart: onActivityStarted app.refrigeracao.campo.MainActivity
+12-24 03:55:12.565 D/Capacitor( 2366): App started
+12-24 03:55:12.623 D/Capacitor/AppPlugin( 2366): Firing change: true
+12-24 03:55:12.623 V/Capacitor/AppPlugin( 2366): Notifying listeners for event appStateChange
+12-24 03:55:12.625 D/Capacitor/AppPlugin( 2366): No listeners found for event appStateChange
+12-24 03:55:12.625 D/Capacitor( 2366): App resumed
+12-24 03:55:12.767 D/Capacitor( 2366): Handling local request: https://localhost/
+12-24 03:55:12.886 I/AiAiEcho( 1404): AppFetcherImplV2 updateApps package:[app.refrigeracao.campo], userId:[0], reason:[package is added.].
+12-24 03:55:12.962 D/Capacitor( 2366): Handling local request: https://localhost/assets/index-g3DFMxGp.js
+12-24 03:55:12.965 D/CoreBackPreview(  559): Window{5684fce u0 app.refrigeracao.campo/app.refrigeracao.campo.MainActivity}: Setting back callback OnBackInvokedCallbackInfo{mCallback=android.window.IOnBackInvokedCallback$Stub$Proxy@ee35a89, mPriority=0, mIsAnimationCallback=false}
+12-24 03:55:12.971 D/Capacitor( 2366): Handling local request: https://localhost/assets/index-eh_3kEo6.css
+12-24 03:55:13.197 W/ziparchive(  559): Unable to open '/data/app/~~ZuaHOFmHGS-lfb1A8J-3jA==/app.refrigeracao.campo-AojdxNKbvsYtZrewS6QhHg==/base.dm': No such file or directory
+12-24 03:55:13.260 I/Capacitor/Console( 2366): File:  - Line 1 - Msg: [CapgoUpdater] 🟢 WebView set successfully for logging
+12-24 03:55:13.260 I/Capacitor/Console( 2366): File:  - Line 1 - Msg: [CapgoUpdater] 🟢 appId: app.refrigeracao.campo
+12-24 03:55:13.270 I/Capacitor/Console( 2366): File:  - Line 1 - Msg: [CapgoUpdater] 🟢 init for device 54ea568d-a5dc-4e4f-84b1-6fd0b40fd92b
+12-24 03:55:13.270 I/Capacitor/Console( 2366): File:  - Line 1 - Msg: [CapgoUpdater] 🟢 version native 0.1.133
+12-24 03:55:13.271 I/Capacitor/Console( 2366): File:  - Line 1 - Msg: [CapgoUpdater] 🟢 AppLifecycleObserver registered with ProcessLifecycleOwner
+12-24 03:55:13.271 I/Capacitor/Console( 2366): File:  - Line 1 - Msg: [CapgoUpdater] 🟢 Using ProcessLifecycleOwner for foreground/background detection (Android 14+)
+12-24 03:55:13.271 I/Capacitor/Console( 2366): File:  - Line 1 - Msg: [CapgoUpdater] 🟢 semaphoreUp
+12-24 03:55:13.271 I/Capacitor/Console( 2366): File:  - Line 1 - Msg: [CapgoUpdater] 🟢 Cleanup complete
+12-24 03:55:13.271 I/Capacitor/Console( 2366): File:  - Line 1 - Msg: [CapgoUpdater] 🟢 handleOnStart: onActivityStarted app.refrigeracao.campo.MainActivity
+12-24 03:55:13.271 I/Capacitor/Console( 2366): File:  - Line 1 - Msg: [CapgoUpdater] 🟢 ProcessLifecycleOwner: App moved to foreground
+12-24 03:55:13.272 I/Capacitor/Console( 2366): File:  - Line 1 - Msg: [CapgoUpdater] 🟢 Background timestamp unset
+12-24 03:55:13.276 I/Capacitor/Console( 2366): File:  - Line 1 - Msg: [CapgoUpdater] 🟢 Auto update is disabled
+12-24 03:55:13.276 I/Capacitor/Console( 2366): File:  - Line 1 - Msg: [CapgoUpdater] 🟢 sendReadyToJs: disabled
+12-24 03:55:13.277 I/Capacitor/Console( 2366): File:  - Line 1 - Msg: [CapgoUpdater] 🟢 Wait for 10000ms, then check for notifyAppReady
+12-24 03:55:13.286 I/ActivityTaskManager(  559): Displayed app.refrigeracao.campo/.MainActivity for user 0: +3s362ms
+12-24 03:55:13.289 D/CoreBackPreview(  559): Window{fad6ba3 u0 Splash Screen app.refrigeracao.campo EXITING}: Setting back callback null
+12-24 03:55:13.328 W/InputManager-JNI(  559): Input channel object 'fad6ba3 Splash Screen app.refrigeracao.campo (client)' was disposed without first being removed with the input manager!
+12-24 03:55:13.377 I/ImeTracker(  559): app.refrigeracao.campo:ddec2960: onRequestHide at ORIGIN_SERVER reason HIDE_UNSPECIFIED_WINDOW fromUser false
+12-24 03:55:13.387 I/ImeTracker(  559): app.refrigeracao.campo:ddec2960: onCancelled at PHASE_SERVER_SHOULD_HIDE
+12-24 03:55:13.455 I/GoogleInputMethodService( 1321): GoogleInputMethodService.onStartInput():1986 onStartInput(EditorInfo{EditorInfo{packageName=app.refrigeracao.campo, inputType=0, inputTypeString=NULL, enableLearning=false, autoCorrection=false, autoComplete=false, imeOptions=12000000, privateImeOptions=null, actionName=UNSPECIFIED, actionLabel=null, initialSelStart=-1, initialSelEnd=-1, initialCapsMode=0, label=null, fieldId=0, fieldName=null, extras=null, hintText=null, hintLocales=[]}}, false)
+12-24 03:55:13.527 W/PackageConfigPersister(  559): App-specific configuration not found for packageName: app.refrigeracao.campo and userId: 0
+12-24 03:55:13.785 D/Capacitor( 2366): Handling local request: https://localhost/assets/esm-Dy2Z71iH.js
+12-24 03:55:13.788 I/Capacitor/Console( 2366): File:  - Line 349 - Msg: [object Object]
+12-24 03:55:13.799 V/Capacitor/Plugin( 2366): To native (Capacitor plugin): callbackId: 77422275, pluginId: CapacitorUpdater, methodName: reportWebViewError
+12-24 03:55:13.800 V/Capacitor( 2366): callback: 77422275, pluginId: CapacitorUpdater, methodName: reportWebViewError, methodData: {"type":"webview_dom_content_loaded","message":"WebView DOM content loaded","duration_ms":"749","page_started_at":"1798084513035","href":"https:\/\/localhost\/","user_agent":"Mozilla\/5.0 (Linux; Android 15; sdk_gphone64_x86_64 Build\/AE3A.240806.043; wv) AppleWebKit\/537.36 (KHTML, like Gecko) Version\/4.0 Chrome\/124.0.6367.219 Mobile Safari\/537.36","session_id":"1798084513029-gnkctx195nv"}
+12-24 03:55:13.812 D/Capacitor( 2366): Handling local request: https://localhost/assets/atkinson-hyperlegible-next-latin-wght-normal-BcXVPD7q.woff2
+12-24 03:55:13.820 D/ShortcutService(  559): adding package: app.refrigeracao.campo userId0
+12-24 03:55:13.820 D/ShortcutService(  559): handlePackageAdded: app.refrigeracao.campo user=0
+12-24 03:55:13.820 D/ShortcutService(  559): rescanPackageIfNeeded 0@app.refrigeracao.campo, forceRescan=true , isNewApp=true
+12-24 03:55:13.820 D/ShortcutService(  559): Package app.refrigeracao.campo has 0 manifest shortcut(s), and 0 share target(s)
+12-24 03:55:13.830 D/ShortcutService(  559): changing package: app.refrigeracao.campo userId0
+12-24 03:55:13.830 D/ShortcutService(  559): handlePackageChanged: app.refrigeracao.campo user=0
+12-24 03:55:13.830 D/ShortcutService(  559): rescanPackageIfNeeded 0@app.refrigeracao.campo, forceRescan=true , isNewApp=true
+12-24 03:55:13.830 D/ShortcutService(  559): Package app.refrigeracao.campo has 0 manifest shortcut(s), and 0 share target(s)
+12-24 03:55:13.882 I/Capacitor/Console( 2366): File:  - Line 333 - Msg: undefined
+12-24 03:55:14.046 D/Capacitor( 2366): Handling local request: https://localhost/assets/esm-B5BikPTZ.js
+12-24 03:55:14.052 W/ogle.android.as( 1404): ApkAssets: Deleting an ApkAssets object '<empty> and /data/app/~~ZuaHOFmHGS-lfb1A8J-3jA==/app.refrigeracao.campo-AojdxNKbvsYtZrewS6QhHg==/base.apk' with 1 weak references
+12-24 03:55:14.174 D/Capacitor( 2366): Handling local request: https://localhost/icone.svg
+12-24 03:55:14.745 I/AppsFilter(  559): interaction: PackageSetting{c58e8db app.refrigeracao.campo/10209} -> PackageSetting{3401226 com.google.android.partnersetup/10131} BLOCKED
+12-24 03:55:14.745 I/AppsFilter(  559): interaction: PackageSetting{c58e8db app.refrigeracao.campo/10209} -> PackageSetting{49e8c3c com.google.android.cellbroadcastreceiver/10193} BLOCKED
+12-24 03:55:14.745 I/AppsFilter(  559): interaction: PackageSetting{c58e8db app.refrigeracao.campo/10209} -> PackageSetting{de63028 com.google.android.inputmethod.latin/10152} BLOCKED
+12-24 03:55:14.745 I/AppsFilter(  559): interaction: PackageSetting{2f25f0c com.android.microdroid.empty_payload/10202} -> PackageSetting{c58e8db app.refrigeracao.campo/10209} BLOCKED
+12-24 03:55:15.303 D/CarrierSvcBindHelper( 1055): onPackageModified: app.refrigeracao.campo
+12-24 03:55:15.346 D/ImsResolver( 1055): maybeAddedImsService, packageName: app.refrigeracao.campo
+12-24 03:55:15.766 I/SafetyLabelChangedBroadcastReceiver(  900): received broadcast packageName: app.refrigeracao.campo, current user: UserHandle{0}, packageChangeEvent: NEW_INSTALL, intent user: UserHandle{0}
+12-24 03:55:16.347 W/SearchServiceCore( 1494): Abort, client detached.
+12-24 03:55:16.347 W/SearchServiceCore( 1494): Abort, client detached.
+12-24 03:55:16.347 W/SearchServiceCore( 1494): Abort, client detached.
+12-24 03:55:16.347 W/SearchServiceCore( 1494): Abort, client detached.
+12-24 03:55:16.354 W/SearchServiceCore( 1494): Abort, client detached.
+12-24 03:55:16.354 W/SearchServiceCore( 1494): Abort, client detached.
+12-24 03:55:16.354 W/SearchServiceCore( 1494): Abort, client detached.
+12-24 03:55:16.354 W/SearchServiceCore( 1494): Abort, client detached.
+12-24 03:55:16.354 W/SearchServiceCore( 1494): Abort, client detached.
+12-24 03:55:17.180 I/Launcher.IconCache( 1183): Database bulk icon loading failed, using fallback bulk icon loading for: ComponentInfo{app.refrigeracao.campo/app.refrigeracao.campo.MainActivity}
+12-24 03:55:17.183 D/CarrierSvcBindHelper( 1055): onPackageModified: app.refrigeracao.campo
+12-24 03:55:17.270 D/ImsResolver( 1055): maybeAddedImsService, packageName: app.refrigeracao.campo
+12-24 03:55:17.358 I/AiAiEcho( 1404): AppFetcherImpl onPackageChanged app.refrigeracao.campo.
+12-24 03:55:17.358 I/AiAiEcho( 1404): AppIndexer Package:[app.refrigeracao.campo] UserProfile:[0] Enabled:[true].
+12-24 03:55:17.358 I/AiAiEcho( 1404): AppFetcherImplV2 updateApps package:[app.refrigeracao.campo], userId:[0], reason:[package is updated.].
+12-24 03:55:17.582 W/s.nexuslauncher( 1183): ApkAssets: Deleting an ApkAssets object '<empty> and /data/app/~~ZuaHOFmHGS-lfb1A8J-3jA==/app.refrigeracao.campo-AojdxNKbvsYtZrewS6QhHg==/base.apk' with 1 weak references
+12-24 03:55:17.816 I/Capacitor/Console( 2366): File:  - Line 349 - Msg: [object Object]
+12-24 03:55:17.818 I/Capacitor/Console( 2366): File:  - Line 349 - Msg: [object Object]
+12-24 03:55:17.822 D/Capacitor( 2366): onGeolocationPermissionsShowPrompt: DOING IT HERE FOR ORIGIN: https://localhost/
+12-24 03:55:17.900 V/WindowManagerShell(  899): Transition requested (#12): android.os.BinderProxy@99b2fa3 TransitionRequestInfo { type = OPEN, triggerTask = TaskInfo{userId=0 taskId=8 displayId=0 isRunning=true baseIntent=Intent { flg=0x10000000 cmp=app.refrigeracao.campo/.MainActivity } baseActivity=ComponentInfo{app.refrigeracao.campo/app.refrigeracao.campo.MainActivity} topActivity=ComponentInfo{com.google.android.permissioncontroller/com.android.permissioncontroller.permission.ui.GrantPermissionsActivity} origActivity=null realActivity=ComponentInfo{app.refrigeracao.campo/app.refrigeracao.campo.MainActivity} numActivities=2 lastActiveTime=39347 supportsMultiWindow=true resizeMode=1 isResizeable=true minWidth=-1 minHeight=-1 defaultMinSize=220 token=WCT{android.window.IWindowContainerToken$Stub$Proxy@aa922a0} topActivityType=1 pictureInPictureParams=null shouldDockBigOverlays=false launchIntoPipHostTaskId=-1 lastParentTaskIdBeforePip=-1 displayCutoutSafeInsets=null topActivityInfo=ActivityInfo{a50ae59 com.android.permissioncontroller.permission.ui.GrantPermissionsActivity} launchCookies=[] positionInParent=Point(0, 0) parentTaskId=-1 isFocused=true isVisible=true isVisibleRequested=true isSleeping=false locusId=null displayAreaFeatureId=1 isTopActivityTransparent=true appCompatTaskInfo=AppCompatTaskInfo { topActivityInSizeCompat=false topActivityEligibleForLetterboxEducation= falseisLetterboxEducationEnabled= true isLetterboxDoubleTapEnabled= false topActivityEligibleForUserAspectRatioButton= false topActivityBoundsLetterboxed= false isFromLetterboxDoubleTap= false topActivityLetterboxVerticalPosition= -1 topActivityLetterboxHorizontalPosition= -1 topActivityLetterboxWidth=1080 topActivityLetterboxHeight=2400 isUserFullscreenOverrideEnabled=false isSystemFullscreenOverrideEnabled=false cameraCompatTaskInfo=CameraCompatTaskInfo { cameraCompatControlState=hidden freeformCameraCompatMode=inactive}}}, pipTask = null, remoteTransition = null, displayChange = null, flags = 0, debugId = 12 }
+12-24 03:55:17.909 I/Capacitor/Console( 2366): File:  - Line 349 - Msg: [object Object]
+12-24 03:55:17.909 I/Capacitor/Console( 2366): File:  - Line 349 - Msg: [object Object]
+12-24 03:55:17.910 I/Capacitor/Console( 2366): File:  - Line 349 - Msg: [object Object]
+12-24 03:55:18.391 W/ActivityTaskManager(  559): Activity top resumed state loss timeout for ActivityRecord{a2aa51f u0 app.refrigeracao.campo/.MainActivity t8}
+12-24 03:55:18.395 W/ActivityTaskManager(  559): Activity pause timeout for ActivityRecord{a2aa51f u0 app.refrigeracao.campo/.MainActivity t8}
+12-24 03:55:18.413 V/Capacitor/Plugin( 2366): To native (Capacitor plugin): callbackId: 77422276, pluginId: CapacitorUpdater, methodName: notifyAppReady
+12-24 03:55:18.413 V/Capacitor( 2366): callback: 77422276, pluginId: CapacitorUpdater, methodName: notifyAppReady, methodData: {}
+12-24 03:55:18.414 V/Capacitor/Plugin( 2366): To native (Capacitor plugin): callbackId: 77422277, pluginId: Relogio, methodName: enviarLeituras
+12-24 03:55:18.414 V/Capacitor( 2366): callback: 77422277, pluginId: Relogio, methodName: enviarLeituras, methodData: {"json":"{\"v\":1,\"t\":1798084515097}"}
+12-24 03:55:18.414 V/Capacitor/Plugin( 2366): To native (Capacitor plugin): callbackId: 77422278, pluginId: App, methodName: addListener
+12-24 03:55:18.415 V/Capacitor( 2366): callback: 77422278, pluginId: App, methodName: addListener, methodData: {"eventName":"appUrlOpen"}
+12-24 03:55:18.415 V/Capacitor/Plugin( 2366): To native (Capacitor plugin): callbackId: 77422279, pluginId: App, methodName: getLaunchUrl
+12-24 03:55:18.415 V/Capacitor( 2366): callback: 77422279, pluginId: App, methodName: getLaunchUrl, methodData: {}
+12-24 03:55:18.416 V/Capacitor/Plugin( 2366): To native (Capacitor plugin): callbackId: 77422280, pluginId: App, methodName: addListener
+12-24 03:55:18.416 V/Capacitor( 2366): callback: 77422280, pluginId: App, methodName: addListener, methodData: {"eventName":"backButton"}
+12-24 03:55:18.456 V/Capacitor/AppPlugin( 2366): Notifying listeners for event pause
+12-24 03:55:18.456 D/Capacitor/AppPlugin( 2366): No listeners found for event pause
+12-24 03:55:18.456 D/Capacitor( 2366): App paused
+12-24 03:55:18.461 V/Capacitor/CapacitorUpdaterPlugin( 2366): Notifying listeners for event appReady
+12-24 03:55:18.461 D/Capacitor/CapacitorUpdaterPlugin( 2366): No listeners found for event appReady
+12-24 03:55:18.461 V/Capacitor/CapacitorUpdaterPlugin( 2366): Notifying listeners for event updaterEvent
+12-24 03:55:18.469 D/Capacitor/CapacitorUpdaterPlugin( 2366): No listeners found for event updaterEvent
+12-24 03:55:18.640 I/Capacitor/Console( 2366): File:  - Line 333 - Msg: {"bundle":{"checksum":"","id":"builtin","version":"0.1.133","downloaded":"1970-01-01T00:00:00.000Z","status":"success"}}
+12-24 03:55:18.642 I/Capacitor/Console( 2366): File:  - Line 349 - Msg: [object Object]
+12-24 03:55:18.666 I/Capacitor/Console( 2366): File:  - Line 333 - Msg: undefined
+12-24 03:55:18.700 I/Capacitor/Console( 2366): File:  - Line 1 - Msg: [CapgoUpdater] 🟢 Version successfully loaded: 0.1.133
+12-24 03:55:18.700 I/Capacitor/Console( 2366): File:  - Line 1 - Msg: [CapgoUpdater] 🟢 Current bundle loaded successfully. ['notifyAppReady()' was called] {"id":"builtin","version":"0.1.133","downloaded":"1970-01-01T00:00:00.000Z","checksum":"","status":"success"}
+12-24 03:55:18.703 I/Capacitor/Console( 2366): File:  - Line 1 - Msg: [CapgoUpdater] 🟢 semaphoreReady countDown
+12-24 03:55:18.703 I/Capacitor/Console( 2366): File:  - Line 1 - Msg: [CapgoUpdater] 🟢 semaphoreDown
+12-24 03:55:18.703 I/Capacitor/Console( 2366): File:  - Line 1 - Msg: [CapgoUpdater] 🟢 semaphoreDown count 0
+12-24 03:55:18.703 I/Capacitor/Console( 2366): File:  - Line 1 - Msg: [CapgoUpdater] 🟢 semaphoreReady countDown done
+12-24 03:55:18.703 I/Capacitor/Console( 2366): File:  - Line 1 - Msg: [CapgoUpdater] 🟢 semaphoreReady count 1
+12-24 03:55:18.709 V/Capacitor/Plugin( 2366): To native (Capacitor plugin): callbackId: 77422281, pluginId: CapacitorUpdater, methodName: current
+12-24 03:55:18.709 V/Capacitor( 2366): callback: 77422281, pluginId: CapacitorUpdater, methodName: current, methodData: {}
+12-24 03:55:18.847 I/Capacitor/Console( 2366): File:  - Line 333 - Msg: {"bundle":{"checksum":"","id":"builtin","version":"0.1.133","downloaded":"1970-01-01T00:00:00.000Z","status":"success"},"native":"0.1.133"}
+12-24 03:55:18.912 D/ProfileInstaller( 2366): Installing profile for app.refrigeracao.campo
+12-24 03:55:19.027 D/ShortcutService(  559): changing package: app.refrigeracao.campo userId0
+12-24 03:55:19.027 D/ShortcutService(  559): handlePackageChanged: app.refrigeracao.campo user=0
+12-24 03:55:19.027 D/ShortcutService(  559): rescanPackageIfNeeded 0@app.refrigeracao.campo, forceRescan=true , isNewApp=true
+12-24 03:55:19.027 D/ShortcutService(  559): Package app.refrigeracao.campo has 0 manifest shortcut(s), and 0 share target(s)
+12-24 03:55:19.310 V/WindowManagerShell(  899): Transition animation finished (aborted=false), notifying core (#12) android.os.BinderProxy@99b2fa3@0
+12-24 03:55:19.448 I/Capacitor/Console( 2366): File:  - Line 333 - Msg: {"enviados":0,"perto":0}
+12-24 03:55:19.469 V/WindowManager(  559): Sent Transition (#12) createdAt=12-24 03:55:17.861 via request=TransitionRequestInfo { type = OPEN, triggerTask = TaskInfo{userId=0 taskId=8 displayId=0 isRunning=true baseIntent=Intent { flg=0x10000000 cmp=app.refrigeracao.campo/.MainActivity } baseActivity=ComponentInfo{app.refrigeracao.campo/app.refrigeracao.campo.MainActivity} topActivity=ComponentInfo{com.google.android.permissioncontroller/com.android.permissioncontroller.permission.ui.GrantPermissionsActivity} origActivity=null realActivity=ComponentInfo{app.refrigeracao.campo/app.refrigeracao.campo.MainActivity} numActivities=2 lastActiveTime=39347 supportsMultiWindow=true resizeMode=1 isResizeable=true minWidth=-1 minHeight=-1 defaultMinSize=220 token=WCT{RemoteToken{38244cd Task{771f06c #8 type=standard A=10209:app.refrigeracao.campo}}} topActivityType=1 pictureInPictureParams=null shouldDockBigOverlays=false launchIntoPipHostTaskId=-1 lastParentTaskIdBeforePip=-1 displayCutoutSafeInsets=null topActivityInfo=ActivityInfo{7619b50 com.android.permissioncontroller.permission.ui.GrantPermissionsActivity} launchCookies=[] positionInParent=Point(0, 0) parentTaskId=-1 isFocused=true isVisible=true isVisibleRequested=true isSleeping=false locusId=null displayAreaFeatureId=1 isTopActivityTransparent=true appCompatTaskInfo=AppCompatTaskInfo { topActivityInSizeCompat=false topActivityEligibleForLetterboxEducation= falseisLetterboxEducationEnabled= true isLetterboxDoubleTapEnabled= false topActivityEligibleForUserAspectRatioButton= false topActivityBoundsLetterboxed= false isFromLetterboxDoubleTap= false topActivityLetterboxVerticalPosition= -1 topActivityLetterboxHorizontalPosition= -1 topActivityLetterboxWidth=1080 topActivityLetterboxHeight=2400 isUserFullscreenOverrideEnabled=false isSystemFullscreenOverrideEnabled=false cameraCompatTaskInfo=CameraCompatTaskInfo { cameraCompatControlState=hidden freeformCameraCompatMode=inactive}}}, pipTask = null, remoteTransition = null, displayChange = null, flags = 0, debugId = 12 }
+12-24 03:55:19.564 V/WindowManagerShell(  899): No transition roots in (#13) android.os.BinderProxy@d5af97f@1 so abort
+12-24 03:55:19.570 V/WindowManagerShell(  899): Transition animation finished (aborted=true), notifying core (#13) android.os.BinderProxy@d5af97f@1
+12-24 03:55:19.596 V/WindowManagerShell(  899): No transition roots in (#14) android.os.BinderProxy@8d09977@2 so abort
+12-24 03:55:19.598 V/WindowManagerShell(  899): Transition animation finished (aborted=true), notifying core (#14) android.os.BinderProxy@8d09977@2
+12-24 03:55:19.618 V/WindowManagerShell(  899): No transition roots in (#15) android.os.BinderProxy@90a9e4d@3 so abort
+12-24 03:55:19.618 V/WindowManagerShell(  899): Transition animation finished (aborted=true), notifying core (#15) android.os.BinderProxy@90a9e4d@3
+12-24 03:55:19.667 W/ndroid.systemui(  899): ApkAssets: Deleting an ApkAssets object '<empty> and /data/app/~~ZuaHOFmHGS-lfb1A8J-3jA==/app.refrigeracao.campo-AojdxNKbvsYtZrewS6QhHg==/base.apk' with 1 weak references
+12-24 03:55:19.904 I/AiAiEcho( 1404): AppFetcherImpl onPackageChanged app.refrigeracao.campo.
+12-24 03:55:19.904 I/AiAiEcho( 1404): AppIndexer Package:[app.refrigeracao.campo] UserProfile:[0] Enabled:[true].
+12-24 03:55:19.904 I/AiAiEcho( 1404): AppFetcherImplV2 updateApps package:[app.refrigeracao.campo], userId:[0], reason:[package is updated.].
+12-24 03:55:19.978 W/SearchServiceCore( 1494): Abort, client detached.
+12-24 03:55:19.978 W/SearchServiceCore( 1494): Abort, client detached.
+12-24 03:55:20.051 I/Capacitor/Console( 2366): File:  - Line 349 - Msg: [object Object]
+12-24 03:55:20.056 V/Capacitor/Plugin( 2366): To native (Capacitor plugin): callbackId: 77422282, pluginId: Relogio, methodName: enviarLeituras
+12-24 03:55:20.056 V/Capacitor( 2366): callback: 77422282, pluginId: Relogio, methodName: enviarLeituras, methodData: {"json":"{\"v\":1,\"t\":1798084520042}"}
+12-24 03:55:20.093 I/Capacitor/Console( 2366): File:  - Line 349 - Msg: [object Object]
+12-24 03:55:20.094 V/Capacitor/Plugin( 2366): To native (Capacitor plugin): callbackId: 77422283, pluginId: CapacitorUpdater, methodName: current
+12-24 03:55:20.094 V/Capacitor( 2366): callback: 77422283, pluginId: CapacitorUpdater, methodName: current, methodData: {}
+12-24 03:55:20.117 I/Capacitor/Console( 2366): File:  - Line 333 - Msg: {"bundle":{"checksum":"","id":"builtin","version":"0.1.133","downloaded":"1970-01-01T00:00:00.000Z","status":"success"},"native":"0.1.133"}
+12-24 03:55:21.113 W/gle.android.gms( 1380): ApkAssets: Deleting an ApkAssets object '<empty> and /data/app/~~ZuaHOFmHGS-lfb1A8J-3jA==/app.refrigeracao.campo-AojdxNKbvsYtZrewS6QhHg==/base.apk' with 1 weak references
+12-24 03:55:21.145 I/Capacitor/Console( 2366): File:  - Line 333 - Msg: {"enviados":0,"perto":0}
+12-24 03:55:22.645 I/Capacitor/Console( 2366): File:  - Line 1 - Msg: [CapgoUpdater] 🟢 Built-in bundle is active. We skip the check for notifyAppReady.
+12-24 03:55:22.905 D/SessionCommitReceiver( 1183): Removing PromiseIcon for package: app.refrigeracao.campo, install reason: 0, alreadyAddedPromiseIcon: false
+12-24 03:55:23.053 I/Capacitor/Console( 2366): File:  - Line 349 - Msg: [object Object]
+12-24 03:55:23.057 V/Capacitor/Plugin( 2366): To native (Capacitor plugin): callbackId: 77422284, pluginId: Relogio, methodName: enviarLeituras
+12-24 03:55:23.057 V/Capacitor( 2366): callback: 77422284, pluginId: Relogio, methodName: enviarLeituras, methodData: {"json":"{\"v\":1,\"t\":1798084523049}"}
+12-24 03:55:23.229 I/Capacitor/Console( 2366): File:  - Line 333 - Msg: {"enviados":0,"perto":0}
+12-24 03:55:23.337 W/SearchServiceCore( 1494): Abort, client detached.
+12-24 03:55:23.338 W/SearchServiceCore( 1494): Abort, client detached.
+12-24 03:55:23.388 W/SearchServiceCore( 1494): Abort, client detached.
+12-24 03:55:23.388 W/SearchServiceCore( 1494): Abort, client detached.
+12-24 03:55:23.553 I/AppsFilter(  559): interaction: PackageSetting{c58e8db app.refrigeracao.campo/10209} -> PackageSetting{c6ee2d com.google.android.documentsui/10095} BLOCKED
+12-24 03:55:23.939 I/Blockstore( 1380): [DataStoreImpl] Clearing Blockstore Data for package app.refrigeracao.campo [CONTEXT service_id=258 ]
+12-24 03:55:24.287 W/gle.android.gms( 1380): ApkAssets: Deleting an ApkAssets object '<empty> and /data/app/~~ZuaHOFmHGS-lfb1A8J-3jA==/app.refrigeracao.campo-AojdxNKbvsYtZrewS6QhHg==/base.apk' with 1 weak references
+12-24 03:55:24.989 D/PackageUpdatedTask( 1183): Package updated: mOp=UPDATE packages=[app.refrigeracao.campo]
+12-24 03:55:25.239 W/.apps.wellbeing( 1347): ApkAssets: Deleting an ApkAssets object '<empty> and /data/app/~~ZuaHOFmHGS-lfb1A8J-3jA==/app.refrigeracao.campo-AojdxNKbvsYtZrewS6QhHg==/base.apk' with 2 weak references
+12-24 03:55:25.394 I/AppsFilter(  559): interaction: PackageSetting{c58e8db app.refrigeracao.campo/10209} -> PackageSetting{d033094 com.android.camera2/10157} BLOCKED
+12-24 03:55:25.394 I/AppsFilter(  559): interaction: PackageSetting{c58e8db app.refrigeracao.campo/10209} -> PackageSetting{9a0f73d com.google.android.rkpdapp/10195} BLOCKED
+12-24 03:55:25.394 I/AppsFilter(  559): interaction: PackageSetting{c58e8db app.refrigeracao.campo/10209} -> PackageSetting{b0c0b32 com.google.android.settings.intelligence/10139} BLOCKED
+12-24 03:55:26.054 I/Capacitor/Console( 2366): File:  - Line 349 - Msg: [object Object]
+12-24 03:55:26.054 V/Capacitor/Plugin( 2366): To native (Capacitor plugin): callbackId: 77422285, pluginId: Relogio, methodName: enviarLeituras
+12-24 03:55:26.055 V/Capacitor( 2366): callback: 77422285, pluginId: Relogio, methodName: enviarLeituras, methodData: {"json":"{\"v\":1,\"t\":1798084526042}"}
+12-24 03:55:26.272 I/Capacitor/Console( 2366): File:  - Line 333 - Msg: {"enviados":0,"perto":0}
+12-24 03:55:26.323 D/PackageUpdatedTask( 1183): Package updated: mOp=UPDATE packages=[app.refrigeracao.campo]
+12-24 03:55:26.792 I/AppsFilter(  559): interaction: PackageSetting{c58e8db app.refrigeracao.campo/10209} -> PackageSetting{9c8d8b4 com.google.android.devicelockcontroller/10189} BLOCKED
+12-24 03:55:27.318 I/AppsFilter(  559): interaction: PackageSetting{c58e8db app.refrigeracao.campo/10209} -> PackageSetting{b9c720e com.google.android.healthconnect.controller/10196} BLOCKED
+12-24 03:55:27.483 W/gle.android.gms( 1380): ApkAssets: Deleting an ApkAssets object '<empty> and /data/app/~~ZuaHOFmHGS-lfb1A8J-3jA==/app.refrigeracao.campo-AojdxNKbvsYtZrewS6QhHg==/base.apk' with 1 weak references
+12-24 03:55:27.533 I/AppsFilter(  559): interaction: PackageSetting{c58e8db app.refrigeracao.campo/10209} -> PackageSetting{c60078e com.google.android.settings.intelligence/10139} BLOCKED
+12-24 03:55:27.534 I/AppsFilter(  559): interaction: PackageSetting{c58e8db app.refrigeracao.campo/10209} -> PackageSetting{d04abaf com.google.android.settings.intelligence/10139} BLOCKED
+12-24 03:55:28.019 W/SearchServiceCore( 1494): Abort, client detached.
+12-24 03:55:28.019 W/SearchServiceCore( 1494): Abort, client detached.
+12-24 03:55:28.019 W/SearchServiceCore( 1494): Abort, client detached.
+12-24 03:55:28.030 W/SearchServiceCore( 1494): Abort, client detached.
+12-24 03:55:28.030 W/SearchServiceCore( 1494): Abort, client detached.
+12-24 03:55:28.610 W/s.nexuslauncher( 1183): ApkAssets: Deleting an ApkAssets object '<empty> and /data/app/~~ZuaHOFmHGS-lfb1A8J-3jA==/app.refrigeracao.campo-AojdxNKbvsYtZrewS6QhHg==/base.apk' with 1 weak references
+12-24 03:55:28.671 V/WindowManagerShell(  899): No transition roots in (#16) android.os.BinderProxy@45acefc@0 so abort
+12-24 03:55:28.672 V/WindowManagerShell(  899): Transition animation finished (aborted=true), notifying core (#16) android.os.BinderProxy@45acefc@0
+12-24 03:55:28.699 V/WindowManagerShell(  899): No transition roots in (#17) android.os.BinderProxy@c45900b@1 so abort
+12-24 03:55:28.700 V/WindowManagerShell(  899): Transition animation finished (aborted=true), notifying core (#17) android.os.BinderProxy@c45900b@1
+12-24 03:55:28.703 V/WindowManagerShell(  899): No transition roots in (#18) android.os.BinderProxy@200c901@2 so abort
+12-24 03:55:28.703 V/WindowManagerShell(  899): Transition animation finished (aborted=true), notifying core (#18) android.os.BinderProxy@200c901@2
+12-24 03:55:29.128 W/ndroid.settings( 2946): ApkAssets: Deleting an ApkAssets object '<empty> and /data/app/~~ZuaHOFmHGS-lfb1A8J-3jA==/app.refrigeracao.campo-AojdxNKbvsYtZrewS6QhHg==/base.apk' with 1 weak references
+12-24 03:55:29.161 W/SearchServiceCore( 1494): Abort, client detached.
+12-24 03:55:29.161 W/SearchServiceCore( 1494): Abort, client detached.
+12-24 03:55:29.161 W/SearchServiceCore( 1494): Abort, client detached.
+12-24 03:55:29.358 W/.apps.wellbeing( 1347): ApkAssets: Deleting an ApkAssets object '<empty> and /data/app/~~ZuaHOFmHGS-lfb1A8J-3jA==/app.refrigeracao.campo-AojdxNKbvsYtZrewS6QhHg==/base.apk' with 1 weak references
+12-24 03:55:29.578 I/AppsFilter(  559): interaction: PackageSetting{c58e8db app.refrigeracao.campo/10209} -> PackageSetting{97740f5 com.google.android.apps.messaging/10134} BLOCKED
+12-24 03:55:29.589 I/AppsFilter(  559): interaction: PackageSetting{c58e8db app.refrigeracao.campo/10209} -> PackageSetting{2669ac7 com.google.android.apps.safetyhub/10129} BLOCKED
+12-24 03:55:30.456 D/AndroidRuntime( 3495): >>>>>> START com.android.internal.os.RuntimeInit uid 2000 <<<<<<
+12-24 03:55:30.471 I/AndroidRuntime( 3495): Using default boot image
+12-24 03:55:30.471 I/AndroidRuntime( 3495): Leaving lock profiling enabled
+12-24 03:55:30.539 W/SearchServiceCore( 1494): Abort, client detached.
+12-24 03:55:30.539 W/SearchServiceCore( 1494): Abort, client detached.
+12-24 03:55:30.589 W/SearchServiceCore( 1494): Abort, client detached.
+12-24 03:55:30.589 W/SearchServiceCore( 1494): Abort, client detached.
+12-24 03:55:30.798 D/AndroidRuntime( 3495): Calling main entry com.android.commands.uiautomator.Launcher
+12-24 03:55:31.122 I/GnpSdk  ( 3427): GrowthKit disabled by flag. Aborting GrowthKitBootCompletedBroadcastReceiver
+12-24 03:55:31.452 W/SearchServiceCore( 1494): Abort, client detached.
+12-24 03:55:31.452 W/SearchServiceCore( 1494): Abort, client detached.
+12-24 03:55:31.530 W/.apps.wellbeing( 1347): ApkAssets: Deleting an ApkAssets object '<empty> and /data/app/~~ZuaHOFmHGS-lfb1A8J-3jA==/app.refrigeracao.campo-AojdxNKbvsYtZrewS6QhHg==/base.apk' with 1 weak references
+12-24 03:55:32.103 D/AndroidRuntime( 3495): Shutting down VM
+12-24 03:55:32.404 W/SearchServiceCore( 1494): Abort, client detached.
+12-24 03:55:32.404 W/SearchServiceCore( 1494): Abort, client detached.
+12-24 03:55:32.404 W/SearchServiceCore( 1494): Abort, client detached.
+12-24 03:55:32.405 W/SearchServiceCore( 1494): Abort, client detached.
+12-24 03:55:32.405 W/SearchServiceCore( 1494): Abort, client detached.
+12-24 03:55:33.104 D/AndroidRuntime( 3734): >>>>>> START com.android.internal.os.RuntimeInit uid 2000 <<<<<<
+12-24 03:55:33.113 I/AndroidRuntime( 3734): Using default boot image
+12-24 03:55:33.113 I/AndroidRuntime( 3734): Leaving lock profiling enabled
+12-24 03:55:33.205 D/AndroidRuntime( 3734): Calling main entry com.android.commands.uiautomator.Launcher
+12-24 03:55:33.649 W/SearchServiceCore( 1494): Abort, client detached.
+12-24 03:55:33.650 W/SearchServiceCore( 1494): Abort, client detached.
+12-24 03:55:33.941 W/.apps.wellbeing( 1347): ApkAssets: Deleting an ApkAssets object '<empty> and /data/app/~~ZuaHOFmHGS-lfb1A8J-3jA==/app.refrigeracao.campo-AojdxNKbvsYtZrewS6QhHg==/base.apk' with 1 weak references
+12-24 03:55:34.241 D/AndroidRuntime( 3734): Shutting down VM
+12-24 03:55:34.425 W/SearchServiceCore( 1494): Abort, client detached.
+12-24 03:55:34.425 W/SearchServiceCore( 1494): Abort, client detached.
+12-24 03:55:34.425 W/SearchServiceCore( 1494): Abort, client detached.
+12-24 03:55:34.425 W/SearchServiceCore( 1494): Abort, client detached.
+12-24 03:55:34.425 W/SearchServiceCore( 1494): Abort, client detached.
+12-24 03:55:34.802 W/SearchServiceCore( 1494): Abort, client detached.
+12-24 03:55:34.803 W/SearchServiceCore( 1494): Abort, client detached.
+12-24 03:55:34.803 W/SearchServiceCore( 1494): Abort, client detached.
+12-24 03:55:34.803 W/SearchServiceCore( 1494): Abort, client detached.
+12-24 03:55:34.935 W/SearchServiceCore( 1494): Abort, client detached.
+12-24 03:55:34.935 W/SearchServiceCore( 1494): Abort, client detached.
+12-24 03:55:34.937 W/SearchServiceCore( 1494): Abort, client detached.
+12-24 03:55:34.937 W/SearchServiceCore( 1494): Abort, client detached.
+12-24 03:55:34.937 W/SearchServiceCore( 1494): Abort, client detached.
+12-24 03:55:34.937 W/SearchServiceCore( 1494): Abort, client detached.
+12-24 03:55:34.940 W/SearchServiceCore( 1494): Abort, client detached.
+12-24 03:55:34.940 W/SearchServiceCore( 1494): Abort, client detached.
+12-24 03:55:34.940 W/SearchServiceCore( 1494): Abort, client detached.
+12-24 03:55:34.940 W/SearchServiceCore( 1494): Abort, client detached.
+12-24 03:55:34.940 W/SearchServiceCore( 1494): Abort, client detached.
+12-24 03:55:35.088 W/SearchServiceCore( 1494): Abort, client detached.
+12-24 03:55:35.088 W/SearchServiceCore( 1494): Abort, client detached.
+12-24 03:55:35.088 W/SearchServiceCore( 1494): Abort, client detached.
+12-24 03:55:35.088 W/SearchServiceCore( 1494): Abort, client detached.
+12-24 03:55:35.172 I/GrantPermissionsViewModel(  900): Logged buttons presented and clicked permissionGroupName=android.permission-group.LOCATION uid=10209 selectedPrecision=3 package=app.refrigeracao.campo presentedButtons=44 clickedButton=4 isPermissionRationaleShown=false sessionId=-3074989219118453637 targetSdk=36
+12-24 03:55:35.277 D/Capacitor( 2366): Unable to find a Capacitor plugin to handle permission requestCode, trying Cordova plugins 1977570466
+12-24 03:55:35.301 V/WindowManagerShell(  899): Transition animation finished (aborted=false), notifying core (#19) android.os.BinderProxy@560d218@0
+12-24 03:55:35.378 D/Capacitor/AppPlugin( 2366): Firing change: true
+12-24 03:55:35.379 V/Capacitor/AppPlugin( 2366): Notifying listeners for event appStateChange
+12-24 03:55:35.379 D/Capacitor/AppPlugin( 2366): No listeners found for event appStateChange
+12-24 03:55:35.379 V/Capacitor/AppPlugin( 2366): Notifying listeners for event resume
+12-24 03:55:35.379 D/Capacitor/AppPlugin( 2366): No listeners found for event resume
+12-24 03:55:35.382 D/Capacitor( 2366): App resumed
+12-24 03:55:35.456 I/ImeTracker(  559): app.refrigeracao.campo:8246a354: onRequestHide at ORIGIN_SERVER reason HIDE_UNSPECIFIED_WINDOW fromUser false
+12-24 03:55:35.456 I/ImeTracker(  559): app.refrigeracao.campo:8246a354: onCancelled at PHASE_SERVER_SHOULD_HIDE
+12-24 03:55:35.462 I/GoogleInputMethodService( 1321): GoogleInputMethodService.onStartInput():1986 onStartInput(EditorInfo{EditorInfo{packageName=app.refrigeracao.campo, inputType=0, inputTypeString=NULL, enableLearning=false, autoCorrection=false, autoComplete=false, imeOptions=12000000, privateImeOptions=null, actionName=UNSPECIFIED, actionLabel=null, initialSelStart=-1, initialSelEnd=-1, initialCapsMode=0, label=null, fieldId=0, fieldName=null, extras=null, hintText=null, hintLocales=[]}}, false)
+12-24 03:55:35.468 W/PackageConfigPersister(  559): App-specific configuration not found for packageName: app.refrigeracao.campo and userId: 0
+12-24 03:55:35.576 W/SearchServiceCore( 1494): Abort, client detached.
+12-24 03:55:35.576 W/SearchServiceCore( 1494): Abort, client detached.
+12-24 03:55:35.576 W/SearchServiceCore( 1494): Abort, client detached.
+12-24 03:55:35.576 W/SearchServiceCore( 1494): Abort, client detached.
+12-24 03:55:35.577 W/SearchServiceCore( 1494): Abort, client detached.
+12-24 03:55:35.805 W/SearchServiceCore( 1494): Abort, client detached.
+12-24 03:55:35.806 W/SearchServiceCore( 1494): Abort, client detached.
+12-24 03:55:35.806 W/SearchServiceCore( 1494): Abort, client detached.
+12-24 03:55:35.811 W/SearchServiceCore( 1494): Abort, client detached.
+12-24 03:55:35.811 W/SearchServiceCore( 1494): Abort, client detached.
+12-24 03:55:35.811 W/SearchServiceCore( 1494): Abort, client detached.
+12-24 03:55:35.812 W/SearchServiceCore( 1494): Abort, client detached.
+12-24 03:55:35.812 W/SearchServiceCore( 1494): Abort, client detached.
+12-24 03:55:35.812 W/SearchServiceCore( 1494): Abort, client detached.
+12-24 03:55:35.871 W/SearchServiceCore( 1494): Abort, client detached.
+12-24 03:55:35.871 W/SearchServiceCore( 1494): Abort, client detached.
+12-24 03:55:35.871 W/SearchServiceCore( 1494): Abort, client detached.
+12-24 03:55:35.871 W/SearchServiceCore( 1494): Abort, client detached.
+12-24 03:55:35.951 W/SearchServiceCore( 1494): Abort, client detached.
+12-24 03:55:35.951 W/SearchServiceCore( 1494): Abort, client detached.
+12-24 03:55:35.951 W/SearchServiceCore( 1494): Abort, client detached.
+12-24 03:55:35.951 W/SearchServiceCore( 1494): Abort, client detached.
+12-24 03:55:35.972 W/.apps.wellbeing( 1347): ApkAssets: Deleting an ApkAssets object '<empty> and /data/app/~~ZuaHOFmHGS-lfb1A8J-3jA==/app.refrigeracao.campo-AojdxNKbvsYtZrewS6QhHg==/base.apk' with 1 weak references
+12-24 03:55:36.103 W/SearchServiceCore( 1494): Abort, client detached.
+12-24 03:55:36.103 W/SearchServiceCore( 1494): Abort, client detached.
+12-24 03:55:36.103 W/SearchServiceCore( 1494): Abort, client detached.
+12-24 03:55:36.103 W/SearchServiceCore( 1494): Abort, client detached.
+12-24 03:55:36.103 W/SearchServiceCore( 1494): Abort, client detached.
+12-24 03:55:36.119 W/SearchServiceCore( 1494): Abort, client detached.
+12-24 03:55:36.478 W/SearchServiceCore( 1494): Abort, client detached.
+12-24 03:55:36.580 I/AppsFilter(  559): interaction: PackageSetting{c58e8db app.refrigeracao.campo/10209} -> PackageSetting{d008417 com.google.android.youtube/10167} BLOCKED
+12-24 03:55:36.580 I/AppsFilter(  559): interaction: PackageSetting{c58e8db app.refrigeracao.campo/10209} -> PackageSetting{89d7022 com.google.android.apps.messaging/10134} BLOCKED
+12-24 03:55:36.580 I/AppsFilter(  559): interaction: PackageSetting{c58e8db app.refrigeracao.campo/10209} -> PackageSetting{f7f4ab3 com.google.android.apps.safetyhub/10129} BLOCKED
+12-24 03:55:36.580 I/AppsFilter(  559): interaction: PackageSetting{c58e8db app.refrigeracao.campo/10209} -> PackageSetting{9f53a48 com.google.android.apps.maps/10150} BLOCKED
+12-24 03:55:36.580 I/AppsFilter(  559): interaction: PackageSetting{c58e8db app.refrigeracao.campo/10209} -> PackageSetting{d4767e9 com.google.android.rkpdapp/10195} BLOCKED
+12-24 03:55:36.580 I/AppsFilter(  559): interaction: PackageSetting{c58e8db app.refrigeracao.campo/10209} -> PackageSetting{466c6e com.google.android.settings.intelligence/10139} BLOCKED
+12-24 03:55:36.615 I/AppsFilter(  559): interaction: PackageSetting{c58e8db app.refrigeracao.campo/10209} -> PackageSetting{b7b8d6 com.google.android.settings.intelligence/10139} BLOCKED
+12-24 03:55:36.736 W/ndroid.settings( 2946): ApkAssets: Deleting an ApkAssets object '<empty> and /data/app/~~ZuaHOFmHGS-lfb1A8J-3jA==/app.refrigeracao.campo-AojdxNKbvsYtZrewS6QhHg==/base.apk' with 1 weak references
+12-24 03:55:37.660 V/WindowManagerShell(  899): No transition roots in (#20) android.os.BinderProxy@b2a9ab4@0 so abort
+12-24 03:55:37.661 V/WindowManagerShell(  899): Transition animation finished (aborted=true), notifying core (#20) android.os.BinderProxy@b2a9ab4@0
+12-24 03:55:37.671 V/WindowManagerShell(  899): No transition roots in (#21) android.os.BinderProxy@fa3b923@1 so abort
+12-24 03:55:37.671 V/WindowManagerShell(  899): Transition animation finished (aborted=true), notifying core (#21) android.os.BinderProxy@fa3b923@1
+12-24 03:55:37.689 V/WindowManagerShell(  899): No transition roots in (#22) android.os.BinderProxy@98813d9@2 so abort
+12-24 03:55:37.690 V/WindowManagerShell(  899): Transition animation finished (aborted=true), notifying core (#22) android.os.BinderProxy@98813d9@2
+12-24 03:55:39.221 W/ndroid.settings( 2946): ApkAssets: Deleting an ApkAssets object '<empty> and /data/app/~~ZuaHOFmHGS-lfb1A8J-3jA==/app.refrigeracao.campo-AojdxNKbvsYtZrewS6QhHg==/base.apk' with 1 weak references
+12-24 03:55:40.595 D/AndroidRuntime( 3984): >>>>>> START com.android.internal.os.RuntimeInit uid 2000 <<<<<<
+12-24 03:55:40.609 I/AndroidRuntime( 3984): Using default boot image
+12-24 03:55:40.611 I/AndroidRuntime( 3984): Leaving lock profiling enabled
+12-24 03:55:40.886 D/AndroidRuntime( 3984): Calling main entry com.android.commands.uiautomator.Launcher
+12-24 03:55:41.050 I/Capacitor/Console( 2366): File:  - Line 349 - Msg: [object Object]
+12-24 03:55:41.050 V/Capacitor/Plugin( 2366): To native (Capacitor plugin): callbackId: 77422286, pluginId: Relogio, methodName: enviarLeituras
+12-24 03:55:41.051 V/Capacitor( 2366): callback: 77422286, pluginId: Relogio, methodName: enviarLeituras, methodData: {"json":"{\"v\":1,\"t\":1798084541042}"}
+12-24 03:55:41.101 I/Capacitor/Console( 2366): File:  - Line 333 - Msg: {"enviados":0,"perto":0}
+12-24 03:55:41.646 W/gle.android.gms( 1380): ApkAssets: Deleting an ApkAssets object '<empty> and /data/app/~~ZuaHOFmHGS-lfb1A8J-3jA==/app.refrigeracao.campo-AojdxNKbvsYtZrewS6QhHg==/base.apk' with 1 weak references
+12-24 03:55:42.018 D/AndroidRuntime( 3984): Shutting down VM
+12-24 03:55:42.424 W/SearchServiceCore( 1494): Abort, client detached.
+12-24 03:55:42.982 D/AndroidRuntime( 4045): >>>>>> START com.android.internal.os.RuntimeInit uid 2000 <<<<<<
+12-24 03:55:42.985 I/AndroidRuntime( 4045): Using default boot image
+12-24 03:55:42.985 I/AndroidRuntime( 4045): Leaving lock profiling enabled
+12-24 03:55:43.093 D/AndroidRuntime( 4045): Calling main entry com.android.commands.uiautomator.Launcher
+12-24 03:55:44.016 V/WindowManagerShell(  899): No transition roots in (#23) android.os.BinderProxy@4b2c477@0 so abort
+12-24 03:55:44.017 V/WindowManagerShell(  899): Transition animation finished (aborted=true), notifying core (#23) android.os.BinderProxy@4b2c477@0
+12-24 03:55:44.052 V/WindowManagerShell(  899): No transition roots in (#24) android.os.BinderProxy@d30293c@1 so abort
+12-24 03:55:44.052 V/WindowManagerShell(  899): Transition animation finished (aborted=true), notifying core (#24) android.os.BinderProxy@d30293c@1
+12-24 03:55:44.065 V/WindowManagerShell(  899): No transition roots in (#25) android.os.BinderProxy@563181a@2 so abort
+12-24 03:55:44.066 V/WindowManagerShell(  899): Transition animation finished (aborted=true), notifying core (#25) android.os.BinderProxy@563181a@2
+12-24 03:55:44.403 D/AndroidRuntime( 4045): Shutting down VM
+12-24 03:55:44.483 W/SearchServiceCore( 1494): Abort, client detached.
+12-24 03:55:45.460 D/AndroidRuntime( 4144): >>>>>> START com.android.internal.os.RuntimeInit uid 2000 <<<<<<
+12-24 03:55:45.478 I/AndroidRuntime( 4144): Using default boot image
+12-24 03:55:45.478 I/AndroidRuntime( 4144): Leaving lock profiling enabled
+12-24 03:55:45.714 D/AndroidRuntime( 4144): Calling main entry com.android.commands.uiautomator.Launcher
+12-24 03:55:45.811 W/SearchServiceCore( 1494): Abort, client detached.
+12-24 03:55:46.598 I/AppsFilter(  559): interaction: PackageSetting{c58e8db app.refrigeracao.campo/10209} -> PackageSetting{8fd2820 com.google.android.apps.messaging/10134} BLOCKED
+12-24 03:55:46.990 D/AndroidRuntime( 4144): Shutting down VM
+12-24 03:55:47.368 W/SearchServiceCore( 1494): Abort, client detached.
+12-24 03:55:48.075 D/AndroidRuntime( 4210): >>>>>> START com.android.internal.os.RuntimeInit uid 2000 <<<<<<
+12-24 03:55:48.079 I/AndroidRuntime( 4210): Using default boot image
+12-24 03:55:48.079 I/AndroidRuntime( 4210): Leaving lock profiling enabled
+12-24 03:55:48.179 D/AndroidRuntime( 4210): Calling main entry com.android.commands.uiautomator.Launcher
+12-24 03:55:49.350 D/AndroidRuntime( 4210): Shutting down VM
+12-24 03:55:49.545 W/SearchServiceCore( 1494): Abort, client detached.
+12-24 03:55:49.905 W/.apps.wellbeing( 1347): ApkAssets: Deleting an ApkAssets object '<empty> and /data/app/~~ZuaHOFmHGS-lfb1A8J-3jA==/app.refrigeracao.campo-AojdxNKbvsYtZrewS6QhHg==/base.apk' with 1 weak references
+12-24 03:55:50.315 D/AndroidRuntime( 4240): >>>>>> START com.android.internal.os.RuntimeInit uid 2000 <<<<<<
+12-24 03:55:50.318 I/AndroidRuntime( 4240): Using default boot image
+12-24 03:55:50.318 I/AndroidRuntime( 4240): Leaving lock profiling enabled
+12-24 03:55:50.469 D/AndroidRuntime( 4240): Calling main entry com.android.commands.uiautomator.Launcher
+12-24 03:55:51.221 V/WindowManagerShell(  899): No transition roots in (#26) android.os.BinderProxy@29da058@0 so abort
+12-24 03:55:51.223 V/WindowManagerShell(  899): Transition animation finished (aborted=true), notifying core (#26) android.os.BinderProxy@29da058@0
+12-24 03:55:51.291 V/WindowManagerShell(  899): No transition roots in (#27) android.os.BinderProxy@28dfa22@1 so abort
+12-24 03:55:51.291 V/WindowManagerShell(  899): Transition animation finished (aborted=true), notifying core (#27) android.os.BinderProxy@28dfa22@1
+12-24 03:55:51.303 V/WindowManagerShell(  899): No transition roots in (#28) android.os.BinderProxy@6142270@2 so abort
+12-24 03:55:51.303 V/WindowManagerShell(  899): Transition animation finished (aborted=true), notifying core (#28) android.os.BinderProxy@6142270@2
+12-24 03:55:51.542 D/AndroidRuntime( 4240): Shutting down VM
+12-24 03:55:51.628 W/SearchServiceCore( 1494): Abort, client detached.
+12-24 03:55:52.210 W/SearchServiceCore( 1494): Abort, client detached.
+12-24 03:55:56.043 I/Capacitor/Console( 2366): File:  - Line 349 - Msg: [object Object]
+12-24 03:55:56.043 V/Capacitor/Plugin( 2366): To native (Capacitor plugin): callbackId: 77422287, pluginId: Relogio, methodName: enviarLeituras
+12-24 03:55:56.043 V/Capacitor( 2366): callback: 77422287, pluginId: Relogio, methodName: enviarLeituras, methodData: {"json":"{\"v\":1,\"t\":1798084556042}"}
+12-24 03:55:56.061 I/Capacitor/Console( 2366): File:  - Line 333 - Msg: {"enviados":0,"perto":0}
+12-24 03:55:56.473 W/SearchServiceCore( 1494): Abort, client detached.
+12-24 03:55:56.771 W/ssioncontroller(  900): ApkAssets: Deleting an ApkAssets object '<empty> and /data/app/~~ZuaHOFmHGS-lfb1A8J-3jA==/app.refrigeracao.campo-AojdxNKbvsYtZrewS6QhHg==/base.apk' with 1 weak references
+12-24 03:55:57.489 D/AndroidRuntime( 4361): >>>>>> START com.android.internal.os.RuntimeInit uid 2000 <<<<<<
+12-24 03:55:57.492 I/AndroidRuntime( 4361): Using default boot image
+12-24 03:55:57.492 I/AndroidRuntime( 4361): Leaving lock profiling enabled
+12-24 03:55:57.603 D/AndroidRuntime( 4361): Calling main entry com.android.commands.uiautomator.Launcher
+12-24 03:55:58.637 D/AndroidRuntime( 4361): Shutting down VM
+12-24 03:55:58.670 W/SearchServiceCore( 1494): Abort, client detached.
+12-24 03:55:59.546 D/AndroidRuntime( 4380): >>>>>> START com.android.internal.os.RuntimeInit uid 2000 <<<<<<
+12-24 03:55:59.549 I/AndroidRuntime( 4380): Using default boot image
+12-24 03:55:59.549 I/AndroidRuntime( 4380): Leaving lock profiling enabled
+12-24 03:55:59.629 D/AndroidRuntime( 4380): Calling main entry com.android.commands.uiautomator.Launcher
+12-24 03:56:00.684 D/AndroidRuntime( 4380): Shutting down VM
+12-24 03:56:00.730 W/SearchServiceCore( 1494): Abort, client detached.
+12-24 03:56:01.618 D/AndroidRuntime( 4400): >>>>>> START com.android.internal.os.RuntimeInit uid 2000 <<<<<<
+12-24 03:56:01.622 I/AndroidRuntime( 4400): Using default boot image
+12-24 03:56:01.622 I/AndroidRuntime( 4400): Leaving lock profiling enabled
+12-24 03:56:01.703 D/AndroidRuntime( 4400): Calling main entry com.android.commands.uiautomator.Launcher
+12-24 03:56:02.740 D/AndroidRuntime( 4400): Shutting down VM
+12-24 03:56:02.764 W/SearchServiceCore( 1494): Abort, client detached.
+12-24 03:56:03.637 D/AndroidRuntime( 4426): >>>>>> START com.android.internal.os.RuntimeInit uid 2000 <<<<<<
+12-24 03:56:03.640 I/AndroidRuntime( 4426): Using default boot image
+12-24 03:56:03.640 I/AndroidRuntime( 4426): Leaving lock profiling enabled
+12-24 03:56:03.706 D/AndroidRuntime( 4426): Calling main entry com.android.commands.uiautomator.Launcher
+12-24 03:56:04.787 D/AndroidRuntime( 4426): Shutting down VM
+12-24 03:56:04.855 W/SearchServiceCore( 1494): Abort, client detached.
+12-24 03:56:05.682 D/AndroidRuntime( 4449): >>>>>> START com.android.internal.os.RuntimeInit uid 2000 <<<<<<
+12-24 03:56:05.684 I/AndroidRuntime( 4449): Using default boot image
+12-24 03:56:05.684 I/AndroidRuntime( 4449): Leaving lock profiling enabled
+12-24 03:56:05.753 D/AndroidRuntime( 4449): Calling main entry com.android.commands.uiautomator.Launcher
+12-24 03:56:06.810 D/AndroidRuntime( 4449): Shutting down VM
+12-24 03:56:06.865 W/SearchServiceCore( 1494): Abort, client detached.
+12-24 03:56:11.045 I/Capacitor/Console( 2366): File:  - Line 349 - Msg: [object Object]
+12-24 03:56:11.046 V/Capacitor/Plugin( 2366): To native (Capacitor plugin): callbackId: 77422288, pluginId: Relogio, methodName: enviarLeituras
+12-24 03:56:11.046 V/Capacitor( 2366): callback: 77422288, pluginId: Relogio, methodName: enviarLeituras, methodData: {"json":"{\"v\":1,\"t\":1798084571042}"}
+12-24 03:56:11.062 I/Capacitor/Console( 2366): File:  - Line 333 - Msg: {"enviados":0,"perto":0}
+12-24 03:56:12.752 D/AndroidRuntime( 4484): >>>>>> START com.android.internal.os.RuntimeInit uid 2000 <<<<<<
+12-24 03:56:12.754 I/AndroidRuntime( 4484): Using default boot image
+12-24 03:56:12.754 I/AndroidRuntime( 4484): Leaving lock profiling enabled
+12-24 03:56:12.820 D/AndroidRuntime( 4484): Calling main entry com.android.commands.uiautomator.Launcher
+12-24 03:56:13.852 D/AndroidRuntime( 4484): Shutting down VM
+12-24 03:56:13.888 W/SearchServiceCore( 1494): Abort, client detached.
+12-24 03:56:14.749 D/AndroidRuntime( 4510): >>>>>> START com.android.internal.os.RuntimeInit uid 2000 <<<<<<
+12-24 03:56:14.752 I/AndroidRuntime( 4510): Using default boot image
+12-24 03:56:14.752 I/AndroidRuntime( 4510): Leaving lock profiling enabled
+12-24 03:56:14.812 D/AndroidRuntime( 4510): Calling main entry com.android.commands.uiautomator.Launcher
+12-24 03:56:15.845 D/AndroidRuntime( 4510): Shutting down VM
+12-24 03:56:15.866 W/SearchServiceCore( 1494): Abort, client detached.
+12-24 03:56:16.734 D/AndroidRuntime( 4530): >>>>>> START com.android.internal.os.RuntimeInit uid 2000 <<<<<<
+12-24 03:56:16.736 I/AndroidRuntime( 4530): Using default boot image
+12-24 03:56:16.736 I/AndroidRuntime( 4530): Leaving lock profiling enabled
+12-24 03:56:16.796 D/AndroidRuntime( 4530): Calling main entry com.android.commands.uiautomator.Launcher
+12-24 03:56:17.831 D/AndroidRuntime( 4530): Shutting down VM
+12-24 03:56:17.853 W/SearchServiceCore( 1494): Abort, client detached.
+12-24 03:56:18.728 D/AndroidRuntime( 4549): >>>>>> START com.android.internal.os.RuntimeInit uid 2000 <<<<<<
+12-24 03:56:18.731 I/AndroidRuntime( 4549): Using default boot image
+12-24 03:56:18.731 I/AndroidRuntime( 4549): Leaving lock profiling enabled
+12-24 03:56:18.794 D/AndroidRuntime( 4549): Calling main entry com.android.commands.uiautomator.Launcher
+12-24 03:56:19.834 D/AndroidRuntime( 4549): Shutting down VM
+12-24 03:56:19.854 W/SearchServiceCore( 1494): Abort, client detached.
+12-24 03:56:20.748 D/AndroidRuntime( 4576): >>>>>> START com.android.internal.os.RuntimeInit uid 2000 <<<<<<
+12-24 03:56:20.752 I/AndroidRuntime( 4576): Using default boot image
+12-24 03:56:20.752 I/AndroidRuntime( 4576): Leaving lock profiling enabled
+12-24 03:56:20.816 D/AndroidRuntime( 4576): Calling main entry com.android.commands.uiautomator.Launcher
+12-24 03:56:21.871 D/AndroidRuntime( 4576): Shutting down VM
+12-24 03:56:21.906 W/SearchServiceCore( 1494): Abort, client detached.
+12-24 03:56:22.768 D/AndroidRuntime( 4595): >>>>>> START com.android.internal.os.RuntimeInit uid 2000 <<<<<<
+12-24 03:56:22.770 I/AndroidRuntime( 4595): Using default boot image
+12-24 03:56:22.770 I/AndroidRuntime( 4595): Leaving lock profiling enabled
+12-24 03:56:22.839 D/AndroidRuntime( 4595): Calling main entry com.android.commands.uiautomator.Launcher
+12-24 03:56:23.871 D/AndroidRuntime( 4595): Shutting down VM
+12-24 03:56:23.910 W/SearchServiceCore( 1494): Abort, client detached.
+12-24 03:56:24.770 D/AndroidRuntime( 4618): >>>>>> START com.android.internal.os.RuntimeInit uid 2000 <<<<<<
+12-24 03:56:24.773 I/AndroidRuntime( 4618): Using default boot image
+12-24 03:56:24.773 I/AndroidRuntime( 4618): Leaving lock profiling enabled
+12-24 03:56:24.834 D/AndroidRuntime( 4618): Calling main entry com.android.commands.uiautomator.Launcher
+12-24 03:56:25.891 D/AndroidRuntime( 4618): Shutting down VM
+12-24 03:56:25.918 W/SearchServiceCore( 1494): Abort, client detached.
+12-24 03:56:26.043 I/Capacitor/Console( 2366): File:  - Line 349 - Msg: [object Object]
+12-24 03:56:26.043 V/Capacitor/Plugin( 2366): To native (Capacitor plugin): callbackId: 77422289, pluginId: Relogio, methodName: enviarLeituras
+12-24 03:56:26.043 V/Capacitor( 2366): callback: 77422289, pluginId: Relogio, methodName: enviarLeituras, methodData: {"json":"{\"v\":1,\"t\":1798084586042}"}
+12-24 03:56:26.054 I/Capacitor/Console( 2366): File:  - Line 333 - Msg: {"enviados":0,"perto":0}
+12-24 03:56:26.782 D/AndroidRuntime( 4637): >>>>>> START com.android.internal.os.RuntimeInit uid 2000 <<<<<<
+12-24 03:56:26.784 I/AndroidRuntime( 4637): Using default boot image
+12-24 03:56:26.784 I/AndroidRuntime( 4637): Leaving lock profiling enabled
+12-24 03:56:26.858 D/AndroidRuntime( 4637): Calling main entry com.android.commands.uiautomator.Launcher
+12-24 03:56:27.885 D/AndroidRuntime( 4637): Shutting down VM
+12-24 03:56:27.925 W/SearchServiceCore( 1494): Abort, client detached.
+12-24 03:56:28.776 D/AndroidRuntime( 4659): >>>>>> START com.android.internal.os.RuntimeInit uid 2000 <<<<<<
+12-24 03:56:28.778 I/AndroidRuntime( 4659): Using default boot image
+12-24 03:56:28.778 I/AndroidRuntime( 4659): Leaving lock profiling enabled
+12-24 03:56:28.839 D/AndroidRuntime( 4659): Calling main entry com.android.commands.uiautomator.Launcher
+12-24 03:56:29.872 D/AndroidRuntime( 4659): Shutting down VM
+12-24 03:56:29.905 W/SearchServiceCore( 1494): Abort, client detached.
+12-24 03:56:34.851 W/SearchServiceCore( 1494): Abort, client detached.
+12-24 03:56:34.851 W/SearchServiceCore( 1494): Abort, client detached.
+12-24 03:56:34.868 W/SearchServiceCore( 1494): Abort, client detached.
+12-24 03:56:34.868 W/SearchServiceCore( 1494): Abort, client detached.
+12-24 03:56:34.868 W/SearchServiceCore( 1494): Abort, client detached.
+12-24 03:56:34.868 W/SearchServiceCore( 1494): Abort, client detached.
+12-24 03:56:34.869 W/SearchServiceCore( 1494): Abort, client detached.
+12-24 03:56:34.869 W/SearchServiceCore( 1494): Abort, client detached.
+12-24 03:56:34.869 W/SearchServiceCore( 1494): Abort, client detached.
+12-24 03:56:34.874 W/SearchServiceCore( 1494): Abort, client detached.
+12-24 03:56:34.874 W/SearchServiceCore( 1494): Abort, client detached.
+12-24 03:56:34.878 W/SearchServiceCore( 1494): Abort, client detached.
+12-24 03:56:34.882 W/SearchServiceCore( 1494): Abort, client detached.
+12-24 03:56:34.882 W/SearchServiceCore( 1494): Abort, client detached.
+12-24 03:56:34.882 W/SearchServiceCore( 1494): Abort, client detached.
+12-24 03:56:34.884 W/SearchServiceCore( 1494): Abort, client detached.
+12-24 03:56:34.884 W/SearchServiceCore( 1494): Abort, client detached.
+12-24 03:56:34.892 W/SearchServiceCore( 1494): Abort, client detached.
+12-24 03:56:34.893 W/SearchServiceCore( 1494): Abort, client detached.
+12-24 03:56:34.912 W/SearchServiceCore( 1494): Abort, client detached.
+12-24 03:56:34.912 W/SearchServiceCore( 1494): Abort, client detached.
+12-24 03:56:34.912 W/SearchServiceCore( 1494): Abort, client detached.
+12-24 03:56:34.912 W/SearchServiceCore( 1494): Abort, client detached.
+12-24 03:56:34.912 W/SearchServiceCore( 1494): Abort, client detached.
+12-24 03:56:34.912 W/SearchServiceCore( 1494): Abort, client detached.
+12-24 03:56:34.912 W/SearchServiceCore( 1494): Abort, client detached.
+12-24 03:56:34.912 W/SearchServiceCore( 1494): Abort, client detached.
+12-24 03:56:34.912 W/SearchServiceCore( 1494): Abort, client detached.
+12-24 03:56:34.921 W/SearchServiceCore( 1494): Abort, client detached.
+12-24 03:56:34.921 W/SearchServiceCore( 1494): Abort, client detached.
+12-24 03:56:34.921 W/SearchServiceCore( 1494): Abort, client detached.
+12-24 03:56:34.921 W/SearchServiceCore( 1494): Abort, client detached.
+12-24 03:56:34.926 W/SearchServiceCore( 1494): Abort, client detached.
+12-24 03:56:34.926 W/SearchServiceCore( 1494): Abort, client detached.
+12-24 03:56:34.926 W/SearchServiceCore( 1494): Abort, client detached.
+12-24 03:56:34.926 W/SearchServiceCore( 1494): Abort, client detached.
+12-24 03:56:34.928 W/SearchServiceCore( 1494): Abort, client detached.
+12-24 03:56:34.928 W/SearchServiceCore( 1494): Abort, client detached.
+12-24 03:56:34.928 W/SearchServiceCore( 1494): Abort, client detached.
+12-24 03:56:34.928 W/SearchServiceCore( 1494): Abort, client detached.
+12-24 03:56:34.934 W/SearchServiceCore( 1494): Abort, client detached.
+12-24 03:56:34.934 W/SearchServiceCore( 1494): Abort, client detached.
+12-24 03:56:34.934 W/SearchServiceCore( 1494): Abort, client detached.
+12-24 03:56:34.934 W/SearchServiceCore( 1494): Abort, client detached.
+12-24 03:56:34.934 W/SearchServiceCore( 1494): Abort, client detached.
+12-24 03:56:34.944 W/SearchServiceCore( 1494): Abort, client detached.
+12-24 03:56:34.944 W/SearchServiceCore( 1494): Abort, client detached.
+12-24 03:56:34.944 W/SearchServiceCore( 1494): Abort, client detached.
+12-24 03:56:34.944 W/SearchServiceCore( 1494): Abort, client detached.
+12-24 03:56:34.966 W/SearchServiceCore( 1494): Abort, client detached.
+12-24 03:56:34.966 W/SearchServiceCore( 1494): Abort, client detached.
+12-24 03:56:34.966 W/SearchServiceCore( 1494): Abort, client detached.
+12-24 03:56:34.966 W/SearchServiceCore( 1494): Abort, client detached.
+12-24 03:56:35.035 W/SearchServiceCore( 1494): Abort, client detached.
+12-24 03:56:35.035 W/SearchServiceCore( 1494): Abort, client detached.
+12-24 03:56:35.035 W/SearchServiceCore( 1494): Abort, client detached.
+12-24 03:56:36.135 W/SearchServiceCore( 1494): Abort, client detached.
+12-24 03:56:36.135 W/SearchServiceCore( 1494): Abort, client detached.
+12-24 03:56:36.774 D/AndroidRuntime( 4729): >>>>>> START com.android.internal.os.RuntimeInit uid 2000 <<<<<<
+12-24 03:56:36.776 I/AndroidRuntime( 4729): Using default boot image
+12-24 03:56:36.777 I/AndroidRuntime( 4729): Leaving lock profiling enabled
+12-24 03:56:36.832 D/AndroidRuntime( 4729): Calling main entry com.android.commands.uiautomator.Launcher
+12-24 03:56:37.242 W/SearchServiceCore( 1494): Abort, client detached.
+12-24 03:56:37.854 D/AndroidRuntime( 4729): Shutting down VM
+12-24 03:56:37.890 W/SearchServiceCore( 1494): Abort, client detached.
+12-24 03:56:38.742 D/AndroidRuntime( 4752): >>>>>> START com.android.internal.os.RuntimeInit uid 2000 <<<<<<
+12-24 03:56:38.744 I/AndroidRuntime( 4752): Using default boot image
+12-24 03:56:38.744 I/AndroidRuntime( 4752): Leaving lock profiling enabled
+12-24 03:56:38.801 D/AndroidRuntime( 4752): Calling main entry com.android.commands.uiautomator.Launcher
+12-24 03:56:39.826 D/AndroidRuntime( 4752): Shutting down VM
+12-24 03:56:39.847 W/SearchServiceCore( 1494): Abort, client detached.
+12-24 03:56:40.718 D/AndroidRuntime( 4771): >>>>>> START com.android.internal.os.RuntimeInit uid 2000 <<<<<<
+12-24 03:56:40.720 I/AndroidRuntime( 4771): Using default boot image
+12-24 03:56:40.720 I/AndroidRuntime( 4771): Leaving lock profiling enabled
+12-24 03:56:40.779 D/AndroidRuntime( 4771): Calling main entry com.android.commands.uiautomator.Launcher
+12-24 03:56:41.043 I/Capacitor/Console( 2366): File:  - Line 349 - Msg: [object Object]
+12-24 03:56:41.043 V/Capacitor/Plugin( 2366): To native (Capacitor plugin): callbackId: 77422290, pluginId: Relogio, methodName: enviarLeituras
+12-24 03:56:41.043 V/Capacitor( 2366): callback: 77422290, pluginId: Relogio, methodName: enviarLeituras, methodData: {"json":"{\"v\":1,\"t\":1798084601042}"}
+12-24 03:56:41.051 I/Capacitor/Console( 2366): File:  - Line 333 - Msg: {"enviados":0,"perto":0}
+12-24 03:56:41.797 D/AndroidRuntime( 4771): Shutting down VM
+12-24 03:56:41.818 W/SearchServiceCore( 1494): Abort, client detached.
+12-24 03:56:42.696 D/AndroidRuntime( 4789): >>>>>> START com.android.internal.os.RuntimeInit uid 2000 <<<<<<
+12-24 03:56:42.699 I/AndroidRuntime( 4789): Using default boot image
+12-24 03:56:42.699 I/AndroidRuntime( 4789): Leaving lock profiling enabled
+12-24 03:56:42.765 D/AndroidRuntime( 4789): Calling main entry com.android.commands.uiautomator.Launcher
+12-24 03:56:43.784 D/AndroidRuntime( 4789): Shutting down VM
+12-24 03:56:43.816 W/SearchServiceCore( 1494): Abort, client detached.
+12-24 03:56:44.675 D/AndroidRuntime( 4813): >>>>>> START com.android.internal.os.RuntimeInit uid 2000 <<<<<<
+12-24 03:56:44.677 I/AndroidRuntime( 4813): Using default boot image
+12-24 03:56:44.677 I/AndroidRuntime( 4813): Leaving lock profiling enabled
+12-24 03:56:44.735 D/AndroidRuntime( 4813): Calling main entry com.android.commands.uiautomator.Launcher
+12-24 03:56:45.768 D/AndroidRuntime( 4813): Shutting down VM
+12-24 03:56:45.790 W/SearchServiceCore( 1494): Abort, client detached.
+12-24 03:56:46.655 D/AndroidRuntime( 4833): >>>>>> START com.android.internal.os.RuntimeInit uid 2000 <<<<<<
+12-24 03:56:46.657 I/AndroidRuntime( 4833): Using default boot image
+12-24 03:56:46.657 I/AndroidRuntime( 4833): Leaving lock profiling enabled
+12-24 03:56:46.714 D/AndroidRuntime( 4833): Calling main entry com.android.commands.uiautomator.Launcher
+12-24 03:56:47.732 D/AndroidRuntime( 4833): Shutting down VM
+12-24 03:56:47.760 W/SearchServiceCore( 1494): Abort, client detached.
+12-24 03:56:48.628 D/AndroidRuntime( 4852): >>>>>> START com.android.internal.os.RuntimeInit uid 2000 <<<<<<
+12-24 03:56:48.630 I/AndroidRuntime( 4852): Using default boot image
+12-24 03:56:48.631 I/AndroidRuntime( 4852): Leaving lock profiling enabled
+12-24 03:56:48.690 D/AndroidRuntime( 4852): Calling main entry com.android.commands.uiautomator.Launcher
+12-24 03:56:49.709 D/AndroidRuntime( 4852): Shutting down VM
+12-24 03:56:49.736 W/SearchServiceCore( 1494): Abort, client detached.
+12-24 03:56:50.595 D/AndroidRuntime( 4870): >>>>>> START com.android.internal.os.RuntimeInit uid 2000 <<<<<<
+12-24 03:56:50.597 I/AndroidRuntime( 4870): Using default boot image
+12-24 03:56:50.597 I/AndroidRuntime( 4870): Leaving lock profiling enabled
+12-24 03:56:50.653 D/AndroidRuntime( 4870): Calling main entry com.android.commands.uiautomator.Launcher
+12-24 03:56:51.674 D/AndroidRuntime( 4870): Shutting down VM
+12-24 03:56:51.733 W/SearchServiceCore( 1494): Abort, client detached.
+12-24 03:56:52.570 D/AndroidRuntime( 4889): >>>>>> START com.android.internal.os.RuntimeInit uid 2000 <<<<<<
+12-24 03:56:52.573 I/AndroidRuntime( 4889): Using default boot image
+12-24 03:56:52.573 I/AndroidRuntime( 4889): Leaving lock profiling enabled
+12-24 03:56:52.632 D/AndroidRuntime( 4889): Calling main entry com.android.commands.uiautomator.Launcher
+12-24 03:56:53.657 D/AndroidRuntime( 4889): Shutting down VM
+12-24 03:56:53.676 W/SearchServiceCore( 1494): Abort, client detached.
+12-24 03:56:54.780 D/AndroidRuntime( 4915): >>>>>> START com.android.internal.os.RuntimeInit uid 2000 <<<<<<
+12-24 03:56:54.782 I/AndroidRuntime( 4915): Using default boot image
+12-24 03:56:54.782 I/AndroidRuntime( 4915): Leaving lock profiling enabled
+12-24 03:56:54.843 D/AndroidRuntime( 4915): Calling main entry com.android.commands.uiautomator.Launcher
+12-24 03:56:55.863 D/AndroidRuntime( 4915): Shutting down VM
+12-24 03:56:55.882 W/SearchServiceCore( 1494): Abort, client detached.
+12-24 03:56:56.042 I/Capacitor/Console( 2366): File:  - Line 349 - Msg: [object Object]
+12-24 03:56:56.043 V/Capacitor/Plugin( 2366): To native (Capacitor plugin): callbackId: 77422291, pluginId: Relogio, methodName: enviarLeituras
+12-24 03:56:56.043 V/Capacitor( 2366): callback: 77422291, pluginId: Relogio, methodName: enviarLeituras, methodData: {"json":"{\"v\":1,\"t\":1798084616042}"}
+12-24 03:56:56.051 I/Capacitor/Console( 2366): File:  - Line 333 - Msg: {"enviados":0,"perto":0}
+12-24 03:57:00.420 D/AndroidRuntime( 4944): >>>>>> START com.android.internal.os.RuntimeInit uid 2000 <<<<<<
+12-24 03:57:00.425 I/AndroidRuntime( 4944): Using default boot image
+12-24 03:57:00.425 I/AndroidRuntime( 4944): Leaving lock profiling enabled
+12-24 03:57:00.505 D/AndroidRuntime( 4944): Calling main entry com.android.commands.uiautomator.Launcher
+12-24 03:57:01.525 D/AndroidRuntime( 4944): Shutting down VM
+12-24 03:57:01.543 W/SearchServiceCore( 1494): Abort, client detached.
+12-24 03:57:04.845 D/AndroidRuntime( 4976): >>>>>> START com.android.internal.os.RuntimeInit uid 2000 <<<<<<
+12-24 03:57:04.847 I/AndroidRuntime( 4976): Using default boot image
+12-24 03:57:04.847 I/AndroidRuntime( 4976): Leaving lock profiling enabled
+12-24 03:57:04.904 D/AndroidRuntime( 4976): Calling main entry com.android.commands.uiautomator.Launcher
+12-24 03:57:05.923 D/AndroidRuntime( 4976): Shutting down VM
+12-24 03:57:05.961 W/SearchServiceCore( 1494): Abort, client detached.
+12-24 03:57:06.859 D/Capacitor( 2366): Handling local request: https://localhost/icone.svg
+12-24 03:57:11.043 I/Capacitor/Console( 2366): File:  - Line 349 - Msg: [object Object]
+12-24 03:57:11.043 V/Capacitor/Plugin( 2366): To native (Capacitor plugin): callbackId: 77422292, pluginId: Relogio, methodName: enviarLeituras
+12-24 03:57:11.043 V/Capacitor( 2366): callback: 77422292, pluginId: Relogio, methodName: enviarLeituras, methodData: {"json":"{\"v\":1,\"t\":1798084631042}"}
+12-24 03:57:11.050 I/Capacitor/Console( 2366): File:  - Line 333 - Msg: {"enviados":0,"perto":0}
+12-24 03:57:14.828 D/AndroidRuntime( 5002): >>>>>> START com.android.internal.os.RuntimeInit uid 2000 <<<<<<
+12-24 03:57:14.831 I/AndroidRuntime( 5002): Using default boot image
+12-24 03:57:14.831 I/AndroidRuntime( 5002): Leaving lock profiling enabled
+12-24 03:57:14.885 D/AndroidRuntime( 5002): Calling main entry com.android.commands.uiautomator.Launcher
+12-24 03:57:16.148 D/AndroidRuntime( 5002): Shutting down VM
+12-24 03:57:17.052 D/AndroidRuntime( 5022): >>>>>> START com.android.internal.os.RuntimeInit uid 2000 <<<<<<
+12-24 03:57:17.054 I/AndroidRuntime( 5022): Using default boot image
+12-24 03:57:17.054 I/AndroidRuntime( 5022): Leaving lock profiling enabled
+12-24 03:57:17.111 D/AndroidRuntime( 5022): Calling main entry com.android.commands.uiautomator.Launcher
+12-24 03:57:18.230 D/AndroidRuntime( 5022): Shutting down VM
+12-24 03:57:19.127 D/AndroidRuntime( 5042): >>>>>> START com.android.internal.os.RuntimeInit uid 2000 <<<<<<
+12-24 03:57:19.129 I/AndroidRuntime( 5042): Using default boot image
+12-24 03:57:19.129 I/AndroidRuntime( 5042): Leaving lock profiling enabled
+12-24 03:57:19.186 D/AndroidRuntime( 5042): Calling main entry com.android.commands.uiautomator.Launcher
+12-24 03:57:20.341 D/AndroidRuntime( 5042): Shutting down VM
+12-24 03:57:21.309 D/AndroidRuntime( 5085): >>>>>> START com.android.internal.os.RuntimeInit uid 2000 <<<<<<
+12-24 03:57:21.311 I/AndroidRuntime( 5085): Using default boot image
+12-24 03:57:21.311 I/AndroidRuntime( 5085): Leaving lock profiling enabled
+12-24 03:57:21.375 D/AndroidRuntime( 5085): Calling main entry com.android.commands.uiautomator.Launcher
+12-24 03:57:21.852 W/gle.android.gms( 1380): ApkAssets: Deleting an ApkAssets object '<empty> and /data/app/~~ZuaHOFmHGS-lfb1A8J-3jA==/app.refrigeracao.campo-AojdxNKbvsYtZrewS6QhHg==/base.apk' with 1 weak references
+12-24 03:57:22.477 D/AndroidRuntime( 5085): Shutting down VM
+12-24 03:57:23.378 D/AndroidRuntime( 5130): >>>>>> START com.android.internal.os.RuntimeInit uid 2000 <<<<<<
+12-24 03:57:23.380 I/AndroidRuntime( 5130): Using default boot image
+12-24 03:57:23.380 I/AndroidRuntime( 5130): Leaving lock profiling enabled
+12-24 03:57:23.439 D/AndroidRuntime( 5130): Calling main entry com.android.commands.uiautomator.Launcher
+12-24 03:57:24.565 D/AndroidRuntime( 5130): Shutting down VM
+12-24 03:57:25.462 D/AndroidRuntime( 5149): >>>>>> START com.android.internal.os.RuntimeInit uid 2000 <<<<<<
+12-24 03:57:25.464 I/AndroidRuntime( 5149): Using default boot image
+12-24 03:57:25.464 I/AndroidRuntime( 5149): Leaving lock profiling enabled
+12-24 03:57:25.518 D/AndroidRuntime( 5149): Calling main entry com.android.commands.uiautomator.Launcher
+12-24 03:57:26.042 I/Capacitor/Console( 2366): File:  - Line 349 - Msg: [object Object]
+12-24 03:57:26.043 V/Capacitor/Plugin( 2366): To native (Capacitor plugin): callbackId: 77422293, pluginId: Relogio, methodName: enviarLeituras
+12-24 03:57:26.043 V/Capacitor( 2366): callback: 77422293, pluginId: Relogio, methodName: enviarLeituras, methodData: {"json":"{\"v\":1,\"t\":1798084646042}"}
+12-24 03:57:26.050 I/Capacitor/Console( 2366): File:  - Line 333 - Msg: {"enviados":0,"perto":0}
+12-24 03:57:26.640 D/AndroidRuntime( 5149): Shutting down VM
+12-24 03:57:27.546 D/AndroidRuntime( 5170): >>>>>> START com.android.internal.os.RuntimeInit uid 2000 <<<<<<
+12-24 03:57:27.548 I/AndroidRuntime( 5170): Using default boot image
+12-24 03:57:27.548 I/AndroidRuntime( 5170): Leaving lock profiling enabled
+12-24 03:57:27.607 D/AndroidRuntime( 5170): Calling main entry com.android.commands.uiautomator.Launcher
+12-24 03:57:28.706 D/AndroidRuntime( 5170): Shutting down VM
+12-24 03:57:28.754 W/SearchServiceCore( 1494): Abort, client detached.
+12-24 03:57:29.604 D/AndroidRuntime( 5190): >>>>>> START com.android.internal.os.RuntimeInit uid 2000 <<<<<<
+12-24 03:57:29.607 I/AndroidRuntime( 5190): Using default boot image
+12-24 03:57:29.607 I/AndroidRuntime( 5190): Leaving lock profiling enabled
+12-24 03:57:29.667 D/AndroidRuntime( 5190): Calling main entry com.android.commands.uiautomator.Launcher
+12-24 03:57:30.769 D/AndroidRuntime( 5190): Shutting down VM
+12-24 03:57:30.802 W/SearchServiceCore( 1494): Abort, client detached.
+12-24 03:57:31.675 D/AndroidRuntime( 5225): >>>>>> START com.android.internal.os.RuntimeInit uid 2000 <<<<<<
+12-24 03:57:31.678 I/AndroidRuntime( 5225): Using default boot image
+12-24 03:57:31.678 I/AndroidRuntime( 5225): Leaving lock profiling enabled
+12-24 03:57:31.735 D/AndroidRuntime( 5225): Calling main entry com.android.commands.uiautomator.Launcher
+12-24 03:57:32.847 D/AndroidRuntime( 5225): Shutting down VM
+12-24 03:57:32.871 W/SearchServiceCore( 1494): Abort, client detached.
+12-24 03:57:33.965 D/AndroidRuntime( 5252): >>>>>> START com.android.internal.os.RuntimeInit uid 2000 <<<<<<
+12-24 03:57:33.968 I/AndroidRuntime( 5252): Using default boot image
+12-24 03:57:33.968 I/AndroidRuntime( 5252): Leaving lock profiling enabled
+12-24 03:57:34.029 D/AndroidRuntime( 5252): Calling main entry com.android.commands.uiautomator.Launcher
+12-24 03:57:35.141 D/AndroidRuntime( 5252): Shutting down VM
+12-24 03:57:35.162 W/SearchServiceCore( 1494): Abort, client detached.

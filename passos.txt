@@ -1,0 +1,98 @@
+Performing Streamed Install
+Success
+
+-> toca "While using the app" [133, 1398, 947, 1545] ligado=True
+-> toca "Entendi" [771, 947, 1010, 1067] ligado=True
+-> toca "Entendi" [771, 947, 1010, 1067] ligado=True
+== 01 ajustes
+   topResumedActivity=ActivityRecord{a2aa51f u0 app.refrigeracao.campo/.MainActivity t8}
+   * Hist  #0: ActivityRecord{a2aa51f u0 app.refrigeracao.campo/.MainActivity t8}
+   * Hist  #1: ActivityRecord{1ccf0ae u0 com.google.android.apps.nexuslauncher/.NexusLauncherActivity t7}
+   textos: ['Refrigeração', 'Ajustes', 'EQUIPAMENTO E MEDIÇÃO', 'EQUIPAMENTO E MEDIÇÃO', 'Equipamento e local R-410A · AC capilar · 257 m', 'Unidade do manômetro Pressões em todas as telas psig', 'DIAGNÓSTICO', 'DIAGNÓSTICO', 'Modo do diagnóstico', 'Instrumentação Só medição: o app mostra leituras, gráficos, SA, SR e alarmes, sem sugerir falhas.', 'Diagnóstico manual O diagnóstico só roda quando você toca em "Diagnosticar" no Resultado.', 'Diagnóstico automático O diagnóstico acompanha as leituras e as verificações de 5 minutos da gravação.', 'Medição, leituras, gráficos, SA, SR e alarmes funcionam nos três modos.', 'APARÊNCIA', 'APARÊNCIA', 'Aparência Tema, cabeçalho, contorno e taxa da tela Automático', 'Estilo da barra de baixo Como a barra de baixo anima Flutuante', 'AJUDA E DICAS', 'AJUDA E DICAS', 'Telas', 'Diagnóstico', 'Consulta', 'Aparelhos', 'Serviço', 'Novidade não vista Ajustes']
+-> toca "Atualizações e versões Novidade não vista Automáticas ativadas · o que mudou em cada versão" [42, 1637, 1042, 1847] ligado=True
+== 02 atualizacoes-apk-antigo
+   topResumedActivity=ActivityRecord{a2aa51f u0 app.refrigeracao.campo/.MainActivity t8}
+   * Hist  #0: ActivityRecord{a2aa51f u0 app.refrigeracao.campo/.MainActivity t8}
+   * Hist  #1: ActivityRecord{1ccf0ae u0 com.google.android.apps.nexuslauncher/.NexusLauncherActivity t7}
+   textos: ['Refrigeração', 'Voltar a Ajustes', 'Atualizações e versões', 'Ajustes', 'Atualizações', 'Versão 0.1.140', 'De 24/12/2026 03:51 · app Android', 'Ativar atualizações automáticas', 'Procura e instala ao abrir o app', 'Ativar atualizações automáticas', 'A parte que atualiza sozinha está em dia.', 'O APK instalado é o 0.1.133. Falta instalar o APK 0.1.139: baixe, abra o arquivo e toque em "Atualizar". Seus dados continuam.', 'Baixar o APK 0.1.139', 'Baixar o APK 0.1.', '139', 'Procurar atualização', 'O QUE MUDOU EM CADA VERSÃO', 'O QUE MUDOU EM CADA VERSÃO', '0.1.140', 'Esta versão', '24 de dezembro de 2026, 00:40', 'Aviso e botão para baixar o APK novo', '◦', 'Com um APK antigo, Consulta › Projetos e Atualizações e versões agora dizem que falta instalar o APK e trazem o botão "Baixar o APK". Antes o botão "Abrir projetos" só ficava apagado.', '0.1.139', '24 de dezembro de 2026, 00:05', 'Telas', 'Diagnóstico', 'Consulta', 'Aparelhos', 'Serviço', 'Ajustes']
+== erros
+12-24 03:55:30.456 D/AndroidRuntime( 3495): >>>>>> START com.android.internal.os.RuntimeInit uid 2000 <<<<<<
+12-24 03:55:30.471 I/AndroidRuntime( 3495): Using default boot image
+12-24 03:55:30.471 I/AndroidRuntime( 3495): Leaving lock profiling enabled
+12-24 03:55:30.798 D/AndroidRuntime( 3495): Calling main entry com.android.commands.uiautomator.Launcher
+12-24 03:55:32.103 D/AndroidRuntime( 3495): Shutting down VM
+12-24 03:55:33.104 D/AndroidRuntime( 3734): >>>>>> START com.android.internal.os.RuntimeInit uid 2000 <<<<<<
+12-24 03:55:33.113 I/AndroidRuntime( 3734): Using default boot image
+12-24 03:55:33.113 I/AndroidRuntime( 3734): Leaving lock profiling enabled
+12-24 03:55:33.205 D/AndroidRuntime( 3734): Calling main entry com.android.commands.uiautomator.Launcher
+12-24 03:55:34.241 D/AndroidRuntime( 3734): Shutting down VM
+12-24 03:55:40.595 D/AndroidRuntime( 3984): >>>>>> START com.android.internal.os.RuntimeInit uid 2000 <<<<<<
+12-24 03:55:40.609 I/AndroidRuntime( 3984): Using default boot image
+12-24 03:55:40.611 I/AndroidRuntime( 3984): Leaving lock profiling enabled
+12-24 03:55:40.886 D/AndroidRuntime( 3984): Calling main entry com.android.commands.uiautomator.Launcher
+12-24 03:55:42.018 D/AndroidRuntime( 3984): Shutting down VM
+12-24 03:55:42.982 D/AndroidRuntime( 4045): >>>>>> START com.android.internal.os.RuntimeInit uid 2000 <<<<<<
+12-24 03:55:42.985 I/AndroidRuntime( 4045): Using default boot image
+12-24 03:55:42.985 I/AndroidRuntime( 4045): Leaving lock profiling enabled
+12-24 03:55:43.093 D/AndroidRuntime( 4045): Calling main entry com.android.commands.uiautomator.Launcher
+12-24 03:55:44.403 D/AndroidRuntime( 4045): Shutting down VM
+12-24 03:55:45.460 D/AndroidRuntime( 4144): >>>>>> START com.android.internal.os.RuntimeInit uid 2000 <<<<<<
+12-24 03:55:45.478 I/AndroidRuntime( 4144): Using default boot image
+12-24 03:55:45.478 I/AndroidRuntime( 4144): Leaving lock profiling enabled
+12-24 03:55:45.714 D/AndroidRuntime( 4144): Calling main entry com.android.commands.uiautomator.Launcher
+12-24 03:55:46.990 D/AndroidRuntime( 4144): Shutting down VM
+12-24 03:55:48.075 D/AndroidRuntime( 4210): >>>>>> START com.android.internal.os.RuntimeInit uid 2000 <<<<<<
+12-24 03:55:48.079 I/AndroidRuntime( 4210): Using default boot image
+12-24 03:55:48.079 I/AndroidRuntime( 4210): Leaving lock profiling enabled
+12-24 03:55:48.179 D/AndroidRuntime( 4210): Calling main entry com.android.commands.uiautomator.Launcher
+12-24 03:55:49.350 D/AndroidRuntime( 4210): Shutting down VM
+12-24 03:55:50.315 D/AndroidRuntime( 4240): >>>>>> START com.android.internal.os.RuntimeInit uid 2000 <<<<<<
+12-24 03:55:50.318 I/AndroidRuntime( 4240): Using default boot image
+12-24 03:55:50.318 I/AndroidRuntime( 4240): Leaving lock profiling enabled
+12-24 03:55:50.469 D/AndroidRuntime( 4240): Calling main entry com.android.commands.uiautomator.Launcher
+12-24 03:55:51.542 D/AndroidRuntime( 4240): Shutting down VM
+12-24 03:55:57.489 D/AndroidRuntime( 4361): >>>>>> START com.android.internal.os.RuntimeInit uid 2000 <<<<<<
+12-24 03:55:57.492 I/AndroidRuntime( 4361): Using default boot image
+12-24 03:55:57.492 I/AndroidRuntime( 4361): Leaving lock profiling enabled
+12-24 03:55:57.603 D/AndroidRuntime( 4361): Calling main entry com.android.commands.uiautomator.Launcher
+12-24 03:55:58.637 D/AndroidRuntime( 4361): Shutting down VM
+12-24 03:55:59.546 D/AndroidRuntime( 4380): >>>>>> START com.android.internal.os.RuntimeInit uid 2000 <<<<<<
+12-24 03:55:59.549 I/AndroidRuntime( 4380): Using default boot image
+12-24 03:55:59.549 I/AndroidRuntime( 4380): Leaving lock profiling enabled
+12-24 03:55:59.629 D/AndroidRuntime( 4380): Calling main entry com.android.commands.uiautomator.Launcher
+12-24 03:56:00.684 D/AndroidRuntime( 4380): Shutting down VM
+12-24 03:56:01.618 D/AndroidRuntime( 4400): >>>>>> START com.android.internal.os.RuntimeInit uid 2000 <<<<<<
+12-24 03:56:01.622 I/AndroidRuntime( 4400): Using default boot image
+12-24 03:56:01.622 I/AndroidRuntime( 4400): Leaving lock profiling enabled
+12-24 03:56:01.703 D/AndroidRuntime( 4400): Calling main entry com.android.commands.uiautomator.Launcher
+12-24 03:56:02.740 D/AndroidRuntime( 4400): Shutting down VM
+12-24 03:56:03.637 D/AndroidRuntime( 4426): >>>>>> START com.android.internal.os.RuntimeInit uid 2000 <<<<<<
+12-24 03:56:03.640 I/AndroidRuntime( 4426): Using default boot image
+12-24 03:56:03.640 I/AndroidRuntime( 4426): Leaving lock profiling enabled
+12-24 03:56:03.706 D/AndroidRuntime( 4426): Calling main entry com.android.commands.uiautomator.Launcher
+12-24 03:56:04.787 D/AndroidRuntime( 4426): Shutting down VM
+12-24 03:56:05.682 D/AndroidRuntime( 4449): >>>>>> START com.android.internal.os.RuntimeInit uid 2000 <<<<<<
+12-24 03:56:05.684 I/AndroidRuntime( 4449): Using default boot image
+12-24 03:56:05.684 I/AndroidRuntime( 4449): Leaving lock profiling enabled
+12-24 03:56:05.753 D/AndroidRuntime( 4449): Calling main entry com.android.commands.uiautomator.Launcher
+12-24 03:56:06.810 D/AndroidRuntime( 4449): Shutting down VM
+12-24 03:56:12.752 D/AndroidRuntime( 4484): >>>>>> START com.android.internal.os.RuntimeInit uid 2000 <<<<<<
+12-24 03:56:12.754 I/AndroidRuntime( 4484): Using default boot image
+12-24 03:56:12.754 I/AndroidRuntime( 4484): Leaving lock profiling enabled
+12-24 03:56:12.820 D/AndroidRuntime( 4484): Calling main entry com.android.commands.uiautomator.Launcher
+12-24 03:56:13.852 D/AndroidRuntime( 4484): Shutting down VM
+12-24 03:56:14.749 D/AndroidRuntime( 4510): >>>>>> START com.android.internal.os.RuntimeInit uid 2000 <<<<<<
+12-24 03:56:14.752 I/AndroidRuntime( 4510): Using default boot image
+12-24 03:56:14.752 I/AndroidRuntime( 4510): Leaving lock profiling enabled
+12-24 03:56:14.812 D/AndroidRuntime( 4510): Calling main entry com.android.commands.uiautomator.Launcher
+12-24 03:56:15.845 D/AndroidRuntime( 4510): Shutting down VM
+12-24 03:56:16.734 D/AndroidRuntime( 4530): >>>>>> START com.android.internal.os.RuntimeInit uid 2000 <<<<<<
+12-24 03:56:16.736 I/AndroidRuntime( 4530): Using default boot image
+12-24 03:56:16.736 I/AndroidRuntime( 4530): Leaving lock profiling enabled
+12-24 03:56:16.796 D/AndroidRuntime( 4530): Calling main entry com.android.commands.uiautomator.Launcher
+12-24 03:56:17.831 D/AndroidRuntime( 4530): Shutting down VM
+12-24 03:56:18.728 D/AndroidRuntime( 4549): >>>>>> START com.android.internal.os.RuntimeInit uid 2000 <<<<<<
+12-24 03:56:18.731 I/AndroidRuntime( 4549): Using default boot image
+12-24 03:56:18.731 I/AndroidRuntime( 4549): Leaving lock profiling enabled
+12-24 03:56:18.794 D/AndroidRuntime( 4549): Calling main entry com.android.commands.uiautomator.Launcher
+12-24 03:56:19.834 D/AndroidRuntime( 4549): Shutting down VM
