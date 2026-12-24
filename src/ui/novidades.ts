@@ -15,6 +15,14 @@ export interface Novidade {
 
 export const NOVIDADES: readonly Novidade[] = [
   {
+    id: '2026-12-24 01:40',
+    versao: '0.1.143',
+    titulo: 'Baixar sempre o APK mais novo',
+    itens: [
+      'Para quem está com um APK antigo, o botão "Baixar o APK" agora traz o mais novo publicado, e não mais o 0.1.139.',
+    ],
+  },
+  {
     id: '2026-12-24 01:30',
     versao: '0.1.142',
     titulo: 'Alicate com o nome trocado',
