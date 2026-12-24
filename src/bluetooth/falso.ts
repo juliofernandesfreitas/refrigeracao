@@ -39,6 +39,9 @@ function leitura(pb: number, tb: number, pa: number, ta: number): DataView {
   return new DataView(b.buffer);
 }
 
+/** No desenvolvimento, ?bt=falso&medir=vac ou vdc mostra tensão em vez de corrente. */
+const medir = typeof location !== 'undefined' ? new URLSearchParams(location.search).get('medir') : null;
+
 /** Alicate de mentira: corrente de compressor que oscila; as teclas mudam a leitura como no aparelho. */
 function alicateDeMentira() {
   const base = { dc: false, casas: 2, manual: false, hold: false, rel: false, hz: 0, max: false, inrush: false };
@@ -61,6 +64,11 @@ function alicateDeMentira() {
       if (!e.hold) parada = amperes;
       const a = (e.dc ? 0.43 : e.hold ? parada : amperes) * (e.inrush ? 5.2 : 1) - (e.rel ? 8 : 0);
       const estado = (e.hold ? 1 : 0) | (e.rel ? 2 : 0) | (e.manual ? 0 : 4) | (e.max ? 32 : 0) | (e.inrush ? 1 << 17 : 0);
+      if (medir === 'vac' || medir === 'vdc') {
+        // 220 V que afunda na partida do compressor; ou os 24 V da placa.
+        const v = medir === 'vac' ? 220.6 - amperes * 1.4 + 0.5 * Math.sin(k / 11) : 24.08 - amperes * 0.05 + 0.03 * Math.sin(k / 7);
+        return montarQuadro({ funcao: medir === 'vac' ? 1 : 0, contagem: Math.round(v * (medir === 'vac' ? 100 : 1000)), casas: medir === 'vac' ? 2 : 3, estado });
+      }
       if (e.hz === 1) return montarQuadro({ funcao: 6, contagem: 5999 + (k % 3), casas: 2, estado, sub: { funcao: 7, contagem: 500, casas: 1 } });
       if (e.hz === 2) return montarQuadro({ funcao: 7, contagem: 500, casas: 1, estado, sub: { funcao: 6, contagem: 5999, casas: 2 } });
       const casas = e.inrush && e.casas === 2 ? 1 : e.casas;

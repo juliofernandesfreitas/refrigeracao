@@ -4,7 +4,7 @@
  */
 import { createPortal } from 'preact/compat';
 import { useEffect, useRef, useState } from 'preact/hooks';
-import { textoDoVisor } from '../../bluetooth/cms061';
+import { escalaDe, modoManual, textoDoVisor } from '../../bluetooth/cms061';
 import type { SituacaoAlicate } from '../../bluetooth/alicateAoVivo';
 import {
   ANTES_DA_PARTIDA_MS, DEPOIS_DA_PARTIDA_MS, JANELAS_S, JANELA_PADRAO, csvDoAlicate, eixoDoValor, partidasDe, referenciaDaCor, textoDaJanela, trechosDaPressao, trechosDoGrafico, valorEm,
@@ -20,6 +20,7 @@ import { criarLinha } from './linha';
 import { CAMERAS, criarCena3D, type Cena3D } from './cenas3d';
 import { CAMERA_DE_FRENTE, limitarCamera, type Camera } from './motor3d';
 import { pressoes } from './pressoes';
+import type { VisorDesenhado } from './pecas';
 import type { Canal, Desenho, Modelo, Rotulos } from './quadro';
 import img3d from './img/grafico_3d.webp';
 import imgAlicate from './img/grafico_alicate.webp';
@@ -51,7 +52,7 @@ const MODELOS: { id: Modelo; nome: string; img: string }[] = [
 
 /** O desenho em si: um quadro novo a cada ~33 ms ao vivo, ou só quando algo muda na pausa. */
 function Palco({ modelo, historico, vista, visor, unidade: uniPressao, aoFalhar }: {
-  modelo: Modelo; historico: HistoricoAlicate; vista: { current: Vista }; visor: { texto: string; unidade: string; nome: string }; unidade: UnidadePressao; aoFalhar: () => void;
+  modelo: Modelo; historico: HistoricoAlicate; vista: { current: Vista }; visor: VisorDesenhado; unidade: UnidadePressao; aoFalhar: () => void;
 }) {
   const visorAgora = useRef(visor);
   visorAgora.current = visor;
@@ -289,6 +290,10 @@ export function GraficoAlicate({ s, historico, unidade, aoFechar }: { s: Situaca
   };
   const planilha = async () => setMsg(await entregarCsv(csvDoAlicate(historico.pontos), `Alicate-${new Date().toISOString().slice(0, 16).replace(/[:T]/g, '-')}.csv`, 'Leituras do alicate'));
 
+  const escala = l ? escalaDe(l) : null;
+  const visor: VisorDesenhado = {
+    texto: l ? textoDoVisor(l) : '—', unidade: l?.unidade ?? '', nome: l?.nome ?? '', manual: !!l && modoManual(l), escala, parte: escala && l?.valor != null ? Math.min(1, Math.abs(l.valor / escala)) : 0,
+  };
   const virar = (frente: boolean) => { v.alvo = frente ? { ...CAMERA_DE_FRENTE } : cameraDe(modelo); setDeFrente(frente); };
   const tres = modelo !== 'linha';
 
@@ -305,7 +310,7 @@ export function GraficoAlicate({ s, historico, unidade, aoFechar }: { s: Situaca
           <p class="alg-funcao">{l ? l.nome : s.reconectando ? 'Reconectando ao alicate…' : 'Alicate desconectado'}{pausado && <b>Pausado</b>}</p>
         </div>
         {tabela ? <Tabela pontos={historico.pontos} /> : (
-          <Palco modelo={modelo} historico={historico} vista={vista} unidade={unidade} visor={{ texto: l ? textoDoVisor(l) : '—', unidade: l?.unidade ?? '', nome: l?.nome ?? '' }} aoFalhar={() => { setSem3d(true); setModelo('linha'); }} />
+          <Palco modelo={modelo} historico={historico} vista={vista} unidade={unidade} visor={visor} aoFalhar={() => { setSem3d(true); setModelo('linha'); }} />
         )}
       </div>
       {!cheia && (

@@ -65,11 +65,11 @@ in vec3 p; in vec3 n; in vec3 c; in vec2 uv; uniform mat4 m; out vec3 N; out vec
 void main(){ gl_Position=m*vec4(p,1.); N=n; P=p; cor=c; t=uv; }`;
 // Luz fria da esquerda, luz quente do gráfico e um contorno claro. uv negativo = sem figura.
 const FS_MALHA = `#version 300 es
-precision highp float; in vec3 N; in vec3 P; in vec3 cor; in vec2 t; uniform vec3 olho; uniform sampler2D figura; out vec4 o;
-void main(){ if(t.x>=0.){ o=vec4(texture(figura,t).rgb,1.); return; }
- vec3 n=normalize(N),v=normalize(olho-P),l=normalize(vec3(-.55,.75,.6)),q=vec3(1.6,1.2,1.2)-P; float dq=length(q); q/=dq;
+precision highp float; in vec3 N; in vec3 P; in vec3 cor; in vec2 t; uniform vec3 olho; uniform vec3 luz; uniform sampler2D figura; out vec4 o;
+void main(){ vec3 n=normalize(N),v=normalize(olho-P),l=normalize(vec3(-.55,.75,.6)),q=vec3(1.6,1.2,1.2)-P; float dq=length(q); q/=dq;
  float d=max(dot(n,l),0.),s=pow(max(dot(n,normalize(l+v)),0.),46.),g=max(dot(n,q),0.)*4./(4.+dq*dq),r=pow(1.-max(dot(n,v),0.),3.);
- o=vec4(cor*(.20+.85*d)+cor*vec3(1.,.72,.25)*g*1.3+vec3(.75,.85,1.)*s*.55+vec3(.35,.45,.6)*r*.35,1.); }`;
+ o=vec4(cor*(.20+.85*d)+cor*luz*g*1.3+vec3(.75,.85,1.)*s*.55+vec3(.35,.45,.6)*r*.35,1.);
+ if(t.x>=0.) o=vec4(texture(figura,t).rgb*(.9+.25*d)+vec3(.5,.6,.75)*(s*.35+r*.25),1.); }`;
 
 /** Lista de números que cresce sozinha e é reaproveitada a cada quadro. */
 export class Dados {
@@ -130,7 +130,7 @@ export function criarMotor(canvas: HTMLCanvasElement) {
       return { vao, buf };
     };
     const u: Record<string, WebGLUniformLocation | null> = {};
-    for (const n of ['m', 'esp', 'opac', 'tela', 'raio', 'miolo', 'brilho', 'nevoa', 'corte', 'olho', 'figura']) u[n] = gl.getUniformLocation(p, n);
+    for (const n of ['m', 'esp', 'opac', 'tela', 'raio', 'miolo', 'brilho', 'nevoa', 'corte', 'olho', 'luz', 'figura']) u[n] = gl.getUniformLocation(p, n);
     return { p, u, total, ligar, ...ligar() };
   };
   const pFace = programa(VS_FACE, FS_FACE, [['p', 3], ['c', 4]]);
@@ -190,11 +190,11 @@ export function criarMotor(canvas: HTMLCanvasElement) {
       gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_S, gl.CLAMP_TO_EDGE); gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_T, gl.CLAMP_TO_EDGE);
     },
     /** Desenha a peça sólida; depois dela, o que estiver atrás fica escondido. */
-    solido(x: Malha) {
+    solido(x: Malha, luz: V3 = [1, 0.72, 0.25]) {
       const c = e.camera, d = distancia(c, e.W / e.H, e.deitada), a = (c.az * Math.PI) / 180, b = (c.el * Math.PI) / 180;
       gl.enable(gl.DEPTH_TEST); gl.depthMask(true); gl.disable(gl.BLEND);
       gl.useProgram(pMalha.p); gl.bindVertexArray(x.vao); gl.bindTexture(gl.TEXTURE_2D, figura);
-      gl.uniformMatrix4fv(pMalha.u.m, false, e.m); gl.uniform1i(pMalha.u.figura, 0);
+      gl.uniformMatrix4fv(pMalha.u.m, false, e.m); gl.uniform1i(pMalha.u.figura, 0); gl.uniform3f(pMalha.u.luz, ...luz);
       gl.uniform3f(pMalha.u.olho, e.alvo[0] - Math.sin(a) * Math.cos(b) * d, e.alvo[1] + Math.sin(b) * d, e.alvo[2] + Math.cos(a) * Math.cos(b) * d);
       gl.drawArrays(gl.TRIANGLES, 0, x.n);
       gl.enable(gl.BLEND); gl.depthMask(false);
