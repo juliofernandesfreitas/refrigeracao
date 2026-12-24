@@ -15,6 +15,14 @@ export interface Novidade {
 
 export const NOVIDADES: readonly Novidade[] = [
   {
+    id: '2026-12-24 02:40',
+    versao: '0.1.147',
+    titulo: 'Alicate: régua de 600 A corrigida',
+    itens: [
+      'Na faixa de 600 A, a régua agora marca 0, 150, 300, 450 e 600, igual ao visor do alicate. A leitura já estava certa; só os números da régua mudaram.',
+    ],
+  },
+  {
     id: '2026-12-24 02:20',
     versao: '0.1.146',
     titulo: 'Alicate: tela igual ao visor',

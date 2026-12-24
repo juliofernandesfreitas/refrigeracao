@@ -100,7 +100,7 @@ describe('escala, teclas e nome', () => {
     expect(escalaDe(l(4, 7))).toBeNull(); // resistência em OL: o quadro não diz a faixa
   });
   it('números da régua como no visor', () => {
-    expect([200, 20, 2, 3, 600].map(marcasDaEscala)).toEqual([[0, 50, 100, 150, 200], [0, 5, 10, 15, 20], [0, 0.5, 1, 1.5, 2], [0, 1, 2, 3], [0, 200, 400, 600]]);
+    expect([200, 20, 2, 3, 600].map(marcasDaEscala)).toEqual([[0, 50, 100, 150, 200], [0, 5, 10, 15, 20], [0, 0.5, 1, 1.5, 2], [0, 1, 2, 3], [0, 150, 300, 450, 600]]);
   });
   it('MANUAL: função com faixa e sem AUTO; ciclo ativo e NCV não têm faixa', () => {
     const l = (funcao: number, estado: number) => lerQuadros(montarQuadro({ funcao, contagem: 1, casas: 1, estado }))[0];

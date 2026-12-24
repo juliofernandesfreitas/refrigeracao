@@ -209,9 +209,9 @@ export function escalaDe(l: VisorAlicate): number | null {
   return f.teto ? Math.min(fundo, f.teto / l.fator) : fundo;
 }
 
-/** Números da régua: 0 a 3 e 0 a 600 em três partes, as outras em quatro. */
+/** Números da régua, conferidos no visor: 0 a 3 (diodo) em três partes, as outras em quatro (600 A: de 150 em 150). */
 export function marcasDaEscala(escala: number): number[] {
-  const partes = /^[36]/.test(String(escala)) ? 3 : 4;
+  const partes = /^3/.test(String(escala)) ? 3 : 4;
   return Array.from({ length: partes + 1 }, (_, i) => (escala * i) / partes);
 }
 
