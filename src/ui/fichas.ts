@@ -6,7 +6,7 @@ import type { Ficha } from './comp/SubAbas';
 
 export type FichaDiag = 'leituras' | 'estatica' | 'equalizar';
 export type FichaConsulta = 'pt' | 'linha' | 'vet' | 'faixas' | 'vinhos' | 'simulador' | 'compressores' | 'controladores' | 'carga' | 'projetos';
-export type FichaAparelhos = 'vivo' | 'grafico' | 'vacuometro' | 'gravacoes' | 'relogio' | 'foto' | 'bluetooth';
+export type FichaAparelhos = 'vivo' | 'grafico' | 'vacuometro' | 'alicate' | 'gravacoes' | 'relogio' | 'foto' | 'bluetooth';
 export type FichaServico = 'agenda' | 'atendimentos' | 'equipamentos';
 
 export const FICHAS_DIAG: readonly Ficha<FichaDiag>[] = [
@@ -31,17 +31,19 @@ export const FICHAS_CONSULTA: readonly Ficha<FichaConsulta>[] = [
 export const FICHAS_APARELHOS: readonly Ficha<FichaAparelhos>[] = [
   { id: 'vivo', nome: 'Ao vivo' },
   { id: 'vacuometro', nome: 'Vacuômetro' },
+  { id: 'alicate', nome: 'Alicate' },
   { id: 'gravacoes', nome: 'Gravações' },
   { id: 'relogio', nome: 'Relógio' },
   { id: 'foto', nome: 'Foto (IA)' },
   { id: 'bluetooth', nome: 'Captura Bluetooth' },
 ];
 
-/** Tema New: Ao vivo, Gráfico e Vácuo na primeira linha (como no desenho do S25 Ultra), depois o resto. */
+/** Tema New: Ao vivo, Gráfico, Vácuo e Alicate na primeira linha (como no desenho do S25 Ultra), depois o resto. */
 export const FICHAS_APARELHOS_NEW: readonly Ficha<FichaAparelhos>[] = [
   { id: 'vivo', nome: 'Ao vivo' },
   { id: 'grafico', nome: 'Gráfico' },
   { id: 'vacuometro', nome: 'Vácuo' },
+  { id: 'alicate', nome: 'Alicate' },
   { id: 'gravacoes', nome: 'Gravações' },
   { id: 'relogio', nome: 'Relógio' },
   { id: 'foto', nome: 'Foto (IA)' },

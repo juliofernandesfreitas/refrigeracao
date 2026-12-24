@@ -32,9 +32,9 @@ e uma ficha única para todos os temas (`AlicateBluetooth.tsx`), com as cores vi
 **Interfaces, Produces:** `lerQuadros(p: Uint8Array): LeituraAlicate[]`, `montarQuadro(q): Uint8Array`, `TECLAS`, `comandoTecla(c)`,
 `correnteParaDiagnostico(l): number | null`, `somarEstatistica(e, l): Estatistica`, `escalaDe(l): number | null`, `nomeDeAlicate(nome)`.
 
-- [ ] Testes com quadros reais publicados da mesma família: −1,0054 V DC com HOLD e AUTO; 0,078 A AC; 0,2893 A DC; 57,1 mV AC;
+- [x] Testes com quadros reais publicados da mesma família: −1,0054 V DC com HOLD e AUTO; 0,078 A AC; 0,2893 A DC; 57,1 mV AC;
   OL; 50,003 Hz com 44,71 %. Mais OSC, NCV, byte 14 = FF, pedaço curto, corrente do Diagnóstico e estatística.
-- [ ] Ver falhar, implementar, ver passar, commit.
+- [x] Ver falhar, implementar, ver passar, commit.
 
 ### Task 2: Conexão e alicate de mentira
 
@@ -42,9 +42,9 @@ e uma ficha única para todos os temas (`AlicateBluetooth.tsx`), com as cores vi
 
 **Interfaces, Produces:** `class AlicateAoVivo { conectar(auto?); desconectar(); situacao(): SituacaoAlicate; tecla(codigo): Promise<boolean> }`
 
-- [ ] Testes: conecta pelo anúncio "BDM", lê o modelo, entrega leitura; modelo diferente de 61 é recusado e esquecido; tecla manda
+- [x] Testes: conecta pelo anúncio "BDM", lê o modelo, entrega leitura; modelo diferente de 61 é recusado e esquecido; tecla manda
   `[código, 01]` em FFF3; queda reconecta; Desconectar não reconecta; sem dados avisa; procura refeita a cada 5 s.
-- [ ] Ver falhar, implementar, ver passar, commit.
+- [x] Ver falhar, implementar, ver passar, commit.
 
 ### Task 3: Telas e Diagnóstico
 
@@ -52,5 +52,5 @@ e uma ficha única para todos os temas (`AlicateBluetooth.tsx`), com as cores vi
 Modify `src/ui/fichas.ts`, `App.tsx`, `BarraInstrumentos.tsx`, `Diagnostico.tsx`, `dicas.ts`, `new/AoVivo.tsx`, `new/FichasAparelhos.tsx`,
 `mais/Ajustes.tsx`, `novidades.ts`, `README.md`
 
-- [ ] Ficha "Alicate" (visual A), luz e conexão conjunta, chave da corrente, "Descobrir teclas" (07 a 14 em hexadecimal, sem 0D).
-- [ ] Conferir no navegador, com o alicate de mentira, nos temas claro e New e em tela estreita; testes e montagem completos; commit.
+- [x] Ficha "Alicate" (visual A), luz e conexão conjunta, chave da corrente, "Descobrir teclas" (07 a 14 em hexadecimal, sem 0D).
+- [x] Conferir no navegador, com o alicate de mentira, nos temas claro e New e em tela estreita; testes e montagem completos; commit.

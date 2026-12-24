@@ -1,0 +1,50 @@
+/* ---------- Alicate amperímetro (Aparelhos › Alicate) ----------
+   O visor é escuro em todos os temas, como o do aparelho; o resto usa as cores do tema. */
+.ali { display: flex; flex-direction: column; gap: var(--e3); margin-top: var(--e3); }
+.ali-topo { display: flex; align-items: center; justify-content: space-between; gap: var(--e2); }
+.ali-topo .pm-status { margin: 0; color: var(--cor-tinta); }
+.ali-visor { background: #141B25; color: #F6F9FF; border: 1px solid #293340; border-radius: 20px; padding: var(--e4); }
+.ali-etiquetas { display: flex; flex-wrap: wrap; align-items: center; gap: 6px; }
+.ali-etiqueta { padding: 5px 11px; border-radius: 999px; font-size: 14px; font-weight: 700; background: #26384C; color: #DCE8F5; }
+.ali-etiqueta.funcao { background: #FFD23F; color: #1A1400; }
+.ali-etiqueta.auto { background: #0D3027; color: #70EFBA; }
+.ali-etiqueta.pico { background: #4A2412; color: #FFC58A; }
+.ali-faixa { margin-left: auto; color: #B1BECE; font-size: 14px; }
+.ali-sub { margin: 10px 0 0; text-align: right; color: #B1BECE; font-size: 16px; }
+.ali-sub b { color: #F6F9FF; }
+.ali-valor { margin: 10px 0 0; text-align: right; color: #FFD23F; font-size: clamp(56px, 22vw, 92px); font-weight: 700; line-height: 1.05; letter-spacing: -0.03em;
+  font-variant-numeric: tabular-nums; white-space: nowrap; }
+.ali-valor.longo { font-size: clamp(42px, 16vw, 68px); }
+.ali-valor small { margin-left: 8px; color: #F6F9FF; font-size: 0.38em; letter-spacing: 0; }
+.ali-osc { margin: var(--e3) 0 0; font-size: 16px; line-height: 1.45; }
+.ali-escala { margin-top: var(--e3); }
+.ali-barra { height: 12px; border-radius: 999px; background: #0A111A; overflow: hidden; }
+.ali-barra i { display: block; height: 100%; background: linear-gradient(90deg, #59E4A1, #FFD23F); transform-origin: left; transition: transform 180ms linear; }
+.ali-numeros { display: flex; justify-content: space-between; margin-top: 5px; color: #B1BECE; font-size: 12px; }
+.ali-alerta { display: flex; align-items: center; gap: 8px; margin: var(--e3) 0 0; color: #FFC266; font-weight: 700; }
+.ali-grade { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: var(--e2); }
+.ali-numero { padding: 10px 12px; border-radius: 15px; background: var(--cor-superficie); border: 1px solid var(--cor-divisoria); }
+.ali-numero small { display: block; color: var(--cor-tinta-suave); font-size: 13px; }
+.ali-numero b { font-size: clamp(16px, 4.8vw, 20px); font-variant-numeric: tabular-nums; }
+.ali-diag { display: flex; align-items: center; justify-content: space-between; gap: var(--e3); padding: 11px 14px; border-radius: 16px;
+  background: var(--cor-superficie); border: 1px solid var(--cor-divisoria); }
+.ali-diag.ativa { background: var(--cor-ok-fundo); border-color: var(--cor-ok); }
+.ali-diag b, .ali-diag small { display: block; }
+.ali-diag small { margin-top: 2px; color: var(--cor-tinta-suave); font-size: 14px; }
+.ali-diag.ativa b { color: var(--cor-ok-forte); }
+.ali-tecla { display: flex; flex-direction: column; align-items: center; justify-content: center; min-height: 58px; padding: 6px 4px; border-radius: 15px;
+  background: var(--cor-superficie-2); border: 1px solid var(--cor-borda-campo); color: var(--cor-tinta); font: inherit; font-weight: 700; font-size: 16px; line-height: 1.2; cursor: pointer; }
+.ali-tecla small { color: var(--cor-tinta-suave); font-size: 12px; font-weight: 400; }
+.ali-tecla:active { transform: scale(0.97); }
+.ali-tecla.acesa { background: var(--cor-nav-ativa); border-color: var(--cor-baixa); box-shadow: inset 0 0 0 1px var(--cor-baixa); }
+.ali-tecla.pico { grid-column: 1 / -1; background: var(--cor-atencao-fundo); border-color: var(--cor-atencao); color: var(--cor-atencao); }
+.ali-tecla.pico small { color: inherit; }
+.ali-tecla.pico.acesa { box-shadow: inset 0 0 0 2px var(--cor-atencao); }
+.ali .nota { margin: 0; }
+.ali-descobrir { display: flex; flex-direction: column; gap: var(--e3); }
+.ali-descobrir p { margin: 0; line-height: 1.45; }
+.ali-codigo { display: grid; grid-template-columns: auto minmax(0, 1fr); align-items: center; gap: var(--e2) var(--e3); padding: 10px; border-radius: 14px; border: 1px solid var(--cor-divisoria); }
+.ali-codigo.mudou { border-color: var(--cor-ok); background: var(--cor-ok-fundo); }
+.ali-codigo input { grid-column: 1 / -1; min-height: 44px; padding: 0 12px; border-radius: 10px; border: 1px solid var(--cor-borda-campo); background: var(--cor-campo); color: var(--cor-tinta); font: inherit; }
+/* Tema New: as cinco fichas de Aparelhos cabem na largura do celular sem rolar. */
+:root[data-visual="new"] .sub-abas[aria-label="Aparelhos"]:has(> :nth-child(5)) > .sub-aba { flex: 1 0 auto; padding: 0 6px; font-size: clamp(13px, 3.75vw, 16px); }
