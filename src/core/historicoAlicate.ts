@@ -1,0 +1,160 @@
+/**
+ * Leituras do alicate guardadas na memória para o gráfico e a tabela (até 1 hora, ~5 por segundo).
+ * Não depende de tela: recebe a leitura e a hora, para testar sem celular.
+ */
+import { textoDoVisor, type LeituraAlicate } from '../bluetooth/cms061';
+
+export interface PontoAlicate {
+  /** Número da leitura, desde a última vez que apagou (1, 2, 3…). */
+  n: number;
+  /** Hora (ms). */
+  t: number;
+  /** Valor na unidade sem prefixo, para a linha; null onde a linha se interrompe (OL, Segurar, Pico, sem número). */
+  v: number | null;
+  /** Função, unidade e número como no visor, para a tabela. */
+  nome: string;
+  texto: string;
+  unidade: string;
+  /** Muda quando troca a função ou liga/desliga o Zerar: a linha recomeça. */
+  chave: string;
+  fator: number;
+  casas: number;
+}
+
+export const LIMITE_MS = 60 * 60_000;
+/** Sem leitura por mais tempo que isso, a linha se interrompe (a conexão caiu). */
+export const SALTO_MS = 2000;
+
+export class HistoricoAlicate {
+  private lista: PontoAlicate[] = [];
+  private n = 0;
+  private parado: number | null = null;
+
+  get pontos(): readonly PontoAlicate[] { return this.lista; }
+  /** Hora em que pausou; null = guardando. */
+  get pausadoEm(): number | null { return this.parado; }
+
+  anotar(l: LeituraAlicate, t: number): void {
+    if (this.parado !== null || l.osciloscopio) return;
+    this.lista.push({
+      n: ++this.n, t, v: l.hold || l.inrush ? null : l.valor, nome: l.nome, texto: textoDoVisor(l), unidade: l.unidade,
+      chave: `${l.funcao}${l.rel ? '-rel' : ''}`, fator: l.fator, casas: l.casas,
+    });
+    // Corta de tempos em tempos, não a cada leitura.
+    if (t - this.lista[0].t > LIMITE_MS + 60_000) this.lista = this.lista.filter((p) => t - p.t <= LIMITE_MS);
+  }
+
+  pausar(t: number): void { this.parado ??= t; }
+  retomar(): void { this.parado = null; }
+  apagar(): void { this.lista = []; this.n = 0; }
+}
+
+export interface Amostra { t: number; v: number }
+
+/**
+ * Trechos contínuos da função atual entre `de` e `ate`, com no máximo ~2 amostras por coluna:
+ * a menor e a maior de cada coluna ficam, para o pico não sumir quando a janela é longa.
+ */
+export function trechosDoGrafico(pontos: readonly PontoAlicate[], de: number, ate: number, colunas: number): Amostra[][] {
+  const chave = pontos.at(-1)?.chave;
+  let ini = pontos.length;
+  // Um ponto antes da janela entra também, para a linha começar na borda.
+  while (ini > 0 && pontos[ini - 1].chave === chave) { ini--; if (pontos[ini].t < de) break; }
+  const trechos: Amostra[][] = [];
+  let atual: Amostra[] = [];
+  let anterior = -Infinity;
+  const fechar = () => { const a = recortar(reduzir(atual, de, ate, colunas), de, ate); if (a.length) trechos.push(a); atual = []; };
+  for (let i = ini; i < pontos.length; i++) {
+    const p = pontos[i];
+    if (p.v === null || p.t - anterior > SALTO_MS) fechar();
+    if (p.v !== null) atual.push({ t: p.t, v: p.v });
+    anterior = p.t;
+    // Um ponto depois da janela também entra: a linha termina na borda, sem pular a cada leitura.
+    if (p.t > ate) break;
+  }
+  fechar();
+  return trechos;
+}
+
+/** Corta a linha nas bordas da janela, no ponto em que ela cruza cada uma. */
+function recortar(a: Amostra[], de: number, ate: number): Amostra[] {
+  const em = (t: number, p: Amostra, q: Amostra): Amostra => ({ t, v: p.v + ((q.v - p.v) * (t - p.t)) / (q.t - p.t) });
+  const saida: Amostra[] = [];
+  a.forEach((p, i) => {
+    const q = a[i - 1];
+    if (q && q.t < de && p.t > de) saida.push(em(de, q, p));
+    if (p.t >= de && p.t <= ate) saida.push(p);
+    if (q && q.t < ate && p.t > ate) saida.push(em(ate, q, p));
+  });
+  return saida;
+}
+
+function reduzir(a: Amostra[], de: number, ate: number, colunas: number): Amostra[] {
+  if (a.length <= colunas * 2) return a;
+  const passo = (ate - de) / colunas;
+  const saida: Amostra[] = [a[0]];
+  for (let i = 0; i < a.length;) {
+    const col = Math.floor(a[i].t / passo);
+    let min = a[i], max = a[i];
+    for (; i < a.length && Math.floor(a[i].t / passo) === col; i++) { if (a[i].v < min.v) min = a[i]; if (a[i].v > max.v) max = a[i]; }
+    for (const p of min.t < max.t ? [min, max] : min === max ? [min] : [max, min]) if (p.t > saida.at(-1)!.t) saida.push(p);
+  }
+  const fim = a.at(-1)!;
+  if (fim.t > saida.at(-1)!.t) saida.push(fim);
+  return saida;
+}
+
+/** Passo do eixo: 1, 2, 3 ou 5 × potência de 10. */
+function passoDoEixo(bruto: number): number {
+  const p = 10 ** Math.floor(Math.log10(bruto));
+  const f = bruto / p;
+  return (f <= 1.0001 ? 1 : f <= 2.0001 ? 2 : f <= 3.0001 ? 3 : f <= 5.0001 ? 5 : 10) * p;
+}
+
+export interface EixoY { lo: number; hi: number; marcas: number[] }
+
+/**
+ * Eixo do valor (na unidade mostrada). Zoom 1 mostra do zero ao maior valor;
+ * acima de 1, aproxima em volta do valor de agora.
+ */
+export function eixoDoValor(valores: readonly number[], agora: number | null, zoom: number, casas: number): EixoY {
+  const menor = 10 ** -Math.min(casas, 4);
+  let lo = 0, hi = 0;
+  for (const v of valores) { if (v < lo) lo = v; if (v > hi) hi = v; }
+  if (hi - lo < menor * 10) hi = lo + menor * 10;
+  if (zoom > 1) {
+    const vao = Math.max((hi - lo) / zoom, menor * 10), meio = agora ?? (hi + lo) / 2;
+    // Sem leitura negativa, o eixo não desce abaixo do zero.
+    lo = lo < 0 ? meio - vao / 2 : Math.max(0, meio - vao / 2); hi = lo + vao;
+  } else hi += (hi - lo) * 0.04;
+  const passo = passoDoEixo((hi - lo) / 5);
+  lo = Math.floor(lo / passo + 1e-6) * passo;
+  hi = Math.ceil(hi / passo - 1e-6) * passo;
+  const marcas = Array.from({ length: Math.round((hi - lo) / passo) + 1 }, (_, i) => Number((lo + i * passo).toPrecision(10)));
+  return { lo, hi, marcas };
+}
+
+/** Valor de referência para as cores: a mediana do que passa de 5% do maior (o tempo parado não conta). */
+export function referenciaDaCor(valores: readonly number[]): number {
+  const a = valores.map(Math.abs), maior = a.reduce((x, y) => Math.max(x, y), 0);
+  const b = a.filter((v) => v > maior * 0.05).sort((x, y) => x - y);
+  return b[Math.floor(b.length / 2)] ?? 0;
+}
+
+/** 0 = valor comum; 1 = pico de 2,5 vezes o comum ou mais (como na partida do compressor). */
+export const realce = (v: number, ref: number) => (ref > 0 ? Math.max(0, Math.min(1, (Math.abs(v) / ref - 1.25) / 1.25)) : 0);
+
+/** Janelas de tempo do gráfico (s). */
+export const JANELAS_S = [15, 30, 60, 120, 300, 600, 1800, 3600] as const;
+export const JANELA_PADRAO = 2;
+export const textoDaJanela = (s: number) => (s < 120 ? `${s} s` : `${s / 60} min`);
+
+/** Planilha com todas as leituras (";" e vírgula decimal, como as planilhas em português abrem). */
+export function csvDoAlicate(pontos: readonly PontoAlicate[]): string {
+  const linhas = pontos.map((p) => {
+    const d = new Date(p.t);
+    const hora = `${d.toLocaleTimeString('pt-BR', { hour12: false })},${String(d.getMilliseconds()).padStart(3, '0')}`;
+    return [p.n, p.nome, p.texto, p.unidade, d.toLocaleDateString('pt-BR'), hora].join(';');
+  });
+  return `\uFEFF${['Nº;Função;Valor;Unidade;Data;Hora', ...linhas].join('\r\n')}\r\n`;
+}

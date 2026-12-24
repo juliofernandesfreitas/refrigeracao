@@ -15,6 +15,17 @@ export interface Novidade {
 
 export const NOVIDADES: readonly Novidade[] = [
   {
+    id: '2026-12-24 04:00',
+    versao: '0.1.150',
+    titulo: 'Alicate: gráfico ao vivo, com tela 3D',
+    itens: [
+      'Toque no número grande do alicate para abrir o gráfico. A tecla Voltar (ou o voltar do celular) traz de volta só os números.',
+      'Dois modelos, trocados pela miniatura: Linha, com preenchimento, e Tela 3D, que gira com o dedo e aproxima com dois dedos. "Ver de frente" endireita para ler.',
+      'Toque na linha para ver o valor e a hora. Dá para mudar o tempo na tela (de 15 segundos a 1 hora), dar zoom, voltar ao normal em 1:1 e abrir em tela cheia, também com o celular deitado.',
+      'Tabela com todas as leituras, Pausar, Apagar e Planilha (CSV). O app guarda a última hora de leituras enquanto estiver aberto.',
+    ],
+  },
+  {
     id: '2026-12-24 03:40',
     versao: '0.1.149',
     titulo: 'Todos os fluidos, dos antigos aos mais novos',

@@ -25,6 +25,7 @@ import { TEXTO_ESTADO } from '../comp/EtiquetaEstado';
 import { useRelogio } from './relogio';
 import { COR, Cronometro, Grafico, Ic, Manometro, PontasMini, alternarPausa, useCongelado, usePausa, useSegundo, type SerieGrafico } from './base';
 import { horaLocal, topoEscala, variacaoMinuto } from './geometria';
+import { entregarCsv } from '../entregarCsv';
 import { FUNDO_VACUO, csvDoHistorico, seriesManifold, serieVacuo } from './series';
 import { lerMetaVacuo, gravarMetaVacuo, useMetaVacuo } from './metaVacuo';
 import imgManifold from './img/manifold.webp';
@@ -302,19 +303,6 @@ export function AoVivoNew({ cfg, aoTrocarFluido, aoGrafico, aoSalvar }: PropsAoV
 }
 
 /* ---------- Gráfico ---------- */
-async function entregarCsv(texto: string, nome: string): Promise<string> {
-  const arquivo = new File([texto], nome, { type: 'text/csv' });
-  try {
-    if (navigator.canShare?.({ files: [arquivo] })) { await navigator.share({ files: [arquivo], title: 'Leituras do manifold' }); return 'CSV pronto para enviar ou salvar.'; }
-  } catch (e) { if ((e as Error).name === 'AbortError') return ''; }
-  try {
-    const url = URL.createObjectURL(arquivo);
-    Object.assign(document.createElement('a'), { href: url, download: nome }).click();
-    setTimeout(() => URL.revokeObjectURL(url), 3000);
-    return `Arquivo ${nome} baixado.`;
-  } catch { /* sem download */ }
-  try { await navigator.clipboard.writeText(texto); return 'CSV copiado.'; } catch { return 'Não deu para exportar neste celular.'; }
-}
 
 const PERIODOS = [3, 6, 15] as const;
 
@@ -411,7 +399,7 @@ export function GraficoNew({ cfg, aoSalvar }: { cfg: Config; aoSalvar: () => voi
         <div class="nw-linha">
           <h3 class="nw-h3">Últimas leituras</h3>
           <button type="button" class="nw-texto-botao" disabled={!recentes.length}
-            onClick={async () => setMsg(await entregarCsv(csvDoHistorico(s.pontos, s.fluido, uni), `Leituras-${s.fluido}-${new Date(agora).toISOString().slice(0, 16).replace(/[:T]/g, '-')}.csv`))}>
+            onClick={async () => setMsg(await entregarCsv(csvDoHistorico(s.pontos, s.fluido, uni), `Leituras-${s.fluido}-${new Date(agora).toISOString().slice(0, 16).replace(/[:T]/g, '-')}.csv`, 'Leituras do manifold'))}>
             <Ic n="Download" t={17} />CSV
           </button>
         </div>
