@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import {
-  SEM_ESTATISTICA, TECLAS, teclasParaDescobrir, comandoTecla, correnteParaDiagnostico, escalaDe, lerQuadros, marcasDaEscala, modoManual, montarQuadro, nomeDeAlicate, somarEstatistica, textoDoVisor,
+  SEM_ESTATISTICA, TECLAS, comandoTecla, correnteParaDiagnostico, escalaDe, lerQuadros, marcasDaEscala, modoManual, montarQuadro, nomeDeAlicate, somarEstatistica, textoDoVisor,
 } from '../src/bluetooth/cms061';
 
 const hex = (s: string) => Uint8Array.from(s.trim().split(/\s+/).map((x) => parseInt(x, 16)));
@@ -124,11 +124,9 @@ describe('escala, teclas e nome', () => {
     const l = (funcao: number, estado: number) => lerQuadros(montarQuadro({ funcao, contagem: 1, casas: 1, estado }))[0];
     expect([l(1, 0), l(1, 4), l(11, 0), l(10, 0), l(7, 0), l(13, 0)].map(modoManual)).toEqual([true, false, true, true, false, false]);
   });
-  it('teclas do iMeter, brilho e toque demorado', () => {
+  it('teclas do iMeter e brilho', () => {
     expect(TECLAS.map((t) => t.codigo)).toEqual([1, 2, 3, 4, 5, 6, 0x0d, 9]);
     expect([...comandoTecla(0x0d)]).toEqual([0x0d, 1]);
-    expect([...comandoTecla(3, true)]).toEqual([3, 0]);
-    expect(teclasParaDescobrir().map((t) => t.codigo)).toEqual([1, 2, 3, 5, 6, 0x0d, 9]);
   });
   it('reconhece o anúncio', () => {
     expect(['BDM', 'CMS061', ' bdm '].map(nomeDeAlicate)).toEqual([true, true, true]);

@@ -15,6 +15,16 @@ export interface Novidade {
 
 export const NOVIDADES: readonly Novidade[] = [
   {
+    id: '2026-12-24 12:28',
+    versao: '0.1.161',
+    titulo: 'Alicate: tecla Função e registro do Bluetooth',
+    itens: [
+      'A tecla AC / DC agora se chama Função: ela passa para a próxima função do bloco em que o alicate está, como de AC para DC ou de capacitância para frequência.',
+      'Hz / % só alterna com o alicate já em Frequência. Fora dela, o app agora avisa em vez de parecer que não funcionou.',
+      '"Registro do Bluetooth" mostra o sinal que o alicate manda a cada tecla apertada nele. O app só escuta.',
+    ],
+  },
+  {
     id: '2026-12-24 12:10',
     versao: '0.1.160',
     titulo: 'Alicate: tecla Brilho pelo app',

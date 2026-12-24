@@ -51,9 +51,12 @@
 .ali .nota { margin: 0; }
 .ali-descobrir { display: flex; flex-direction: column; gap: var(--e3); }
 .ali-descobrir p { margin: 0; line-height: 1.45; }
-.ali-codigo { display: grid; grid-template-columns: auto minmax(0, 1fr); align-items: center; gap: var(--e2) var(--e3); padding: 10px; border-radius: 14px; border: 1px solid var(--cor-divisoria); }
-.ali-codigo.mudou { border-color: var(--cor-ok); background: var(--cor-ok-fundo); }
-.ali-codigo input { grid-column: 1 / -1; min-height: 44px; padding: 0 12px; border-radius: 10px; border: 1px solid var(--cor-borda-campo); background: var(--cor-campo); color: var(--cor-tinta); font: inherit; }
+.ali-registro-botoes { display: grid; grid-template-columns: 1fr 1fr; gap: var(--e3); }
+.ali-registro { display: flex; flex-direction: column; margin: 0; padding: 0; list-style: none; }
+.ali-registro li { display: grid; grid-template-columns: auto minmax(0, 1fr); gap: 2px var(--e3); padding: 10px 2px; border-top: 1px solid var(--cor-divisoria); }
+.ali-registro span { color: var(--cor-tinta-2); font-variant-numeric: tabular-nums; }
+.ali-registro .app b { color: var(--cor-tinta-2); }
+.ali-registro code { grid-column: 1 / -1; font-size: 12px; letter-spacing: -0.02em; overflow-wrap: anywhere; color: var(--cor-tinta-2); }
 /* Tema New: as cinco fichas de Aparelhos cabem na largura do celular sem rolar. */
 :root[data-visual="new"] .sub-abas[aria-label="Aparelhos"]:has(> :nth-child(5)) > .sub-aba { flex: 1 0 auto; padding: 0 6px; font-size: clamp(13px, 3.75vw, 16px); }
 /* Aparelhos por perto, quando o nome do alicate foi trocado. */

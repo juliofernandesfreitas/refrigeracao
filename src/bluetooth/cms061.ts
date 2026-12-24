@@ -159,7 +159,8 @@ export function montarQuadro(q: {
 export interface TeclaAlicate { codigo: number; nome: string; original: string }
 /** As sete teclas que o app do fabricante oferece para o CMS061 e a do brilho, achada no aparelho (09). */
 export const TECLAS: readonly TeclaAlicate[] = [
-  { codigo: 1, nome: 'AC / DC', original: 'Select' },
+  // Conferido no aparelho: passa para a próxima função do bloco em que o alicate está (AC/DC; capacitância e frequência…).
+  { codigo: 1, nome: 'Função', original: 'Select' },
   { codigo: 2, nome: 'Faixa', original: 'Range' },
   { codigo: 3, nome: 'Segurar', original: 'Hold' },
   { codigo: 4, nome: 'Zerar', original: 'Rel' },
@@ -168,14 +169,8 @@ export const TECLAS: readonly TeclaAlicate[] = [
   { codigo: 0x0d, nome: 'Pico de partida', original: 'Inrush' },
   { codigo: 9, nome: 'Brilho', original: 'Light' },
 ];
-/** Aperta uma tecla: segundo byte 1 = toque curto, 0 = toque demorado. */
-export const comandoTecla = (codigo: number, demorado = false) => Uint8Array.from([codigo, demorado ? 0 : 1]);
-/**
- * Teclas para testar com toque demorado (Descobrir teclas), à procura de F1 a F4. No CMS061 os códigos curtos 07 a 14 em
- * hexadecimal não trocaram a função; só o 09 respondeu (brilho). Rel fica fora: demorado, pode desligar o Bluetooth.
- */
-export const teclasParaDescobrir = () => TECLAS.filter((t) => t.codigo !== 4);
-
+/** Toque curto numa tecla. O demorado (segundo byte 0) foi testado no aparelho e não faz nada nas teclas conhecidas. */
+export const comandoTecla = (codigo: number) => Uint8Array.from([codigo, 1]);
 /* ---------- Contas ---------- */
 /** Abaixo disso a garra está vazia (ou é ruído): não vale como corrente do compressor. */
 export const CORRENTE_MINIMA_A = 0.1;

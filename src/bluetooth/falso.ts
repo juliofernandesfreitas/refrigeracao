@@ -1,6 +1,6 @@
 /** Manifold Elitech, vacuômetro testo 552 e alicate CMS061 de mentira, para ver as telas sem o aparelho (Ajustes › Modo de teste ou ?bt=falso no desenvolvimento). */
 import type { Ble } from './captura';
-import { CARAC_APARELHO_ALICATE, CARAC_DADOS_ALICATE, CARAC_TECLAS_ALICATE, MODELO_CMS061, montarQuadro } from './cms061';
+import { CARAC_APARELHO_ALICATE, CARAC_DADOS_ALICATE, CARAC_TECLAS_ALICATE, MODELO_CMS061, SERVICO_ALICATE, montarQuadro } from './cms061';
 import { crc16Modbus } from './elitech';
 import { SERVICO_TESTO, emPedacos, quadroTesto } from './testo552';
 
@@ -39,21 +39,22 @@ function leitura(pb: number, tb: number, pa: number, ta: number): DataView {
   return new DataView(b.buffer);
 }
 
-/** No desenvolvimento, ?bt=falso&medir=vac, vdc, ohm, cap, diodo ou cont troca a corrente por outra função. */
+/** No desenvolvimento, ?bt=falso&medir=vac, vdc, ohm, cap, diodo ou cont troca a corrente por outra função; hz começa em Frequência; teclas troca de função sozinho, como F1 a F4. */
 const medir = typeof location !== 'undefined' ? new URLSearchParams(location.search).get('medir') : null;
 
 /** Alicate de mentira: corrente de compressor que oscila; as teclas mudam a leitura como no aparelho. */
 function alicateDeMentira() {
   const base = { dc: false, casas: 2, manual: false, hold: false, rel: false, hz: 0, max: false, inrush: false };
-  let e = { ...base };
+  let e = { ...base, hz: medir === 'hz' ? 1 : 0 };
   let parada = 0;
   return {
     tecla(codigo: number) {
-      if (codigo === 1) e = { ...base, dc: !e.dc };
+      if (codigo === 1 && medir === 'cap') e = { ...base, hz: e.hz ? 0 : 1 };
+      else if (codigo === 1) e = { ...base, dc: !e.dc };
       else if (codigo === 2) e = { ...e, manual: true, casas: (e.casas + 2) % 3 };
       else if (codigo === 3) e = { ...e, hold: !e.hold };
       else if (codigo === 4) e = { ...e, rel: !e.rel };
-      else if (codigo === 5) e = { ...e, hz: (e.hz + 1) % 3 };
+      else if (codigo === 5) e = { ...e, hz: e.hz && 3 - e.hz };
       else if (codigo === 6) e = { ...e, max: !e.max };
       else if (codigo === 0x0d) e = { ...e, inrush: !e.inrush };
     },
@@ -64,7 +65,9 @@ function alicateDeMentira() {
       if (!e.hold) parada = amperes;
       const a = (e.dc ? 0.43 : e.hold ? parada : amperes) * (e.inrush ? 5.2 : 1) - (e.rel ? 8 : 0);
       const estado = (e.hold ? 1 : 0) | (e.rel ? 2 : 0) | (e.manual ? 0 : 4) | (e.max ? 32 : 0) | (e.inrush ? 1 << 17 : 0);
-      if (medir === 'ohm' || medir === 'cap' || medir === 'diodo' || medir === 'cont' || medir === 'ol') {
+      const volta = medir === 'teclas' ? Math.floor(k / 12) % 4 : 0;
+      if (volta) return montarQuadro({ funcao: [3, 1, 4, 5][volta], contagem: 100 + (k % 5), casas: 2, estado });
+      if (medir === 'ohm' || (medir === 'cap' && !e.hz) || medir === 'diodo' || medir === 'cont' || medir === 'ol') {
         if (medir === 'ol') return montarQuadro({ funcao: 4, contagem: 0, casas: 7, estado });
         const [funcao, contagem, casas] = { ohm: [4, 4720, 2], cap: [5, 3512, 2], diodo: [10, 5530, 4], cont: [11, 38, 2] }[medir] as [number, number, number];
         return montarQuadro({ funcao, contagem: contagem + Math.round(contagem * 0.01 * Math.sin(k / 8)), casas, estado });
@@ -102,9 +105,9 @@ export function bleFalso(): Ble {
     stopLEScan: async () => {},
     connect: async () => {},
     disconnect: async (id) => { parar(id); },
-    getServices: async () => [],
+    getServices: async () => [{ uuid: SERVICO_ALICATE, characteristics: [[CARAC_TECLAS_ALICATE, { write: true }], [CARAC_DADOS_ALICATE, { notify: true }]].map(([uuid, properties]) => ({ uuid, properties, descriptors: [] })) }] as never,
     read: async (_id, _s, c) => new DataView((c === CARAC_APARELHO_ALICATE ? Uint8Array.from([MODELO_CMS061, 0, 1, 4, 0, 0]) : new Uint8Array(0)).buffer),
-    write: async (_id, _s, c, v) => { if (c === CARAC_TECLAS_ALICATE) { if (v.getUint8(1) === 1) alicate.tecla(v.getUint8(0)); } },
+    write: async (_id, _s, c, v) => { if (c === CARAC_TECLAS_ALICATE) alicate.tecla(v.getUint8(0)); },
     writeWithoutResponse: async () => {},
     startNotifications: async (id, servico, c, cb) => {
       if (c === CARAC_DADOS_ALICATE) {

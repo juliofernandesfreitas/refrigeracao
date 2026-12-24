@@ -10,6 +10,7 @@ import {
   CARAC_APARELHO_ALICATE, CARAC_DADOS_ALICATE, CARAC_TECLAS_ALICATE, MODELO_CMS061, SERVICO_ALICATE,
   comandoTecla, lerQuadros, limparNome, nomeDeAlicate, nomeDoAnuncio, type LeituraAlicate,
 } from './cms061';
+import { canalCurto, textoDosCanais, type DadoBruto } from './registroAlicate';
 
 /** Aparelho Bluetooth visto na procura, para o técnico escolher quando o nome do alicate foi trocado. */
 export interface AparelhoPerto { id: string; nome: string; sinal: number }
@@ -50,6 +51,10 @@ export class AlicateAoVivo {
   /** Já chegou leitura (só reconecta sozinho depois de ter funcionado). */
   private funcionou = false;
   private vigia: ReturnType<typeof setInterval> | null = null;
+  /** Registro do Bluetooth: recebe tudo o que chega e o que o app manda. */
+  private ouvinte: ((d: DadoBruto) => void) | null = null;
+  /** Conexão em que os outros canais já foram assinados. */
+  private vezOuvida = -1;
 
   constructor(
     private ble: Ble,
@@ -211,20 +216,50 @@ export class AlicateAoVivo {
 
   private chegou(vez: number, v: DataView) {
     if (vez !== this.vez) return;
-    const l = lerQuadros(new Uint8Array(v.buffer, v.byteOffset, v.byteLength)).at(-1);
+    const bytes = new Uint8Array(v.buffer, v.byteOffset, v.byteLength);
+    this.ouvinte?.({ de: 'alicate', canal: canalCurto(CARAC_DADOS_ALICATE), bytes: bytes.slice() });
+    const l = lerQuadros(bytes).at(-1);
     if (!l) return;
     this.funcionou = true;
     this.mudar({ estado: 'lendo', reconectando: false, leitura: l, quando: Date.now() });
   }
 
   /** Aperta uma tecla do alicate. O estado na tela só muda quando o próprio alicate responde com a leitura nova. */
-  async tecla(codigo: number, demorado = false): Promise<boolean> {
+  async tecla(codigo: number): Promise<boolean> {
     if (!this.id || !this.lendo()) return false;
+    const bytes = comandoTecla(codigo);
     try {
-      await this.ble.write(this.id, SERVICO_ALICATE, CARAC_TECLAS_ALICATE, new DataView(comandoTecla(codigo, demorado).buffer));
+      await this.ble.write(this.id, SERVICO_ALICATE, CARAC_TECLAS_ALICATE, new DataView(bytes.buffer));
+      this.ouvinte?.({ de: 'app', canal: canalCurto(CARAC_TECLAS_ALICATE), bytes });
       return true;
     } catch { return false; }
   }
+
+  /**
+   * Liga o registro e devolve os canais do alicate. Além das leituras, assina os outros canais que avisam sozinhos,
+   * se houver: só escuta, não lê nem escreve em nenhum.
+   */
+  async ouvir(ouvinte: (d: DadoBruto) => void): Promise<string[]> {
+    this.ouvinte = ouvinte;
+    const id = this.id, vez = this.vez;
+    if (!id || !this.lendo()) return [];
+    let servicos: Awaited<ReturnType<Ble['getServices']>>;
+    try { servicos = await this.ble.getServices(id); } catch { return []; }
+    if (this.vezOuvida !== vez && vez === this.vez) {
+      this.vezOuvida = vez;
+      for (const s of servicos) for (const c of s.characteristics) {
+        if (!(c.properties.notify || c.properties.indicate) || c.uuid.toLowerCase() === CARAC_DADOS_ALICATE) continue;
+        try {
+          await this.ble.startNotifications(id, s.uuid, c.uuid, (v) => {
+            if (vez === this.vez) this.ouvinte?.({ de: 'alicate', canal: canalCurto(c.uuid), bytes: new Uint8Array(v.buffer, v.byteOffset, v.byteLength).slice() });
+          });
+        } catch { /* canal que não aceita: segue com os outros */ }
+      }
+    }
+    return textoDosCanais(servicos);
+  }
+
+  pararDeOuvir() { this.ouvinte = null; }
 
   private caiu(vez: number) {
     if (vez !== this.vez) return;

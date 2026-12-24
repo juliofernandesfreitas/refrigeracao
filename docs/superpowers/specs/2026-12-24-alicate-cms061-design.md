@@ -34,7 +34,8 @@ fatos do protocolo e escrever código próprio.
   - Quadro com o byte 14 = 0xFF é ignorado.
 - Funções: 0 V DC, 1 V AC, 2 A DC, 3 A AC, 4 Ω, 5 capacitância, 6 Hz, 7 duty, 10 diodo, 11 continuidade, 13 NCV, 14/15 osciloscópio.
 - Teclas `[código, 01]`: 1 Select, 2 Range, 3 Hold, 4 Rel, 5 Hz/Duty, 6 Max/Min, 0x0D Inrush. Luz: `[09, 01]`, não confirmada.
-- F1 a F4, setas, Tab e osciloscópio não têm código conhecido. O técnico confirmou no iMeter que Select só alterna AC/DC.
+- F1 a F4, setas, Tab e osciloscópio não têm código conhecido. Select passa para a próxima função do bloco atual:
+  AC/DC em corrente; no bloco da capacitância chega à frequência (conferido no aparelho). Hz/Duty só age em Frequência.
 - Prefixo: 1 = n, 2 = µ, 3 = m, 4 = nenhum, 5 = k, 6 = M (0 e 7 não confirmados: sem leitura).
 
 ## Etapa 1
@@ -53,6 +54,9 @@ fatos do protocolo e escrever código próprio.
 - **Descobrir teclas:** tela que manda um código por vez (07 a 14 em hexadecimal, fora os já conhecidos), só quando o
   técnico toca. Mostra a função antes e depois, aceita anotação e gera um texto para copiar. Avisa antes: alicate sem
   pontas e sem condutor, comandos não documentados podem mudar alguma configuração.
+  **Resultado no aparelho:** de 07 a 14, só o 09 respondeu (brilho); toque demorado das teclas conhecidas não faz nada.
+  A tela virou "Registro do Bluetooth": só escuta, e mostra o quadro que chega a cada tecla apertada no alicate. A busca
+  por outros códigos foi descartada: poderia mexer na calibração, sem volta conhecida.
 - **Modo de teste:** alicate de mentira, para ver as telas sem o aparelho.
 - **Histórico de versões:** nota em `src/ui/novidades.ts`.
 
