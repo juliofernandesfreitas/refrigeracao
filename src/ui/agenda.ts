@@ -4,6 +4,7 @@
  * Fica guardada no celular numa chave nova; nenhuma chave antiga muda de formato.
  */
 import { useEffect, useState } from 'preact/hooks';
+import { lerCoordenadas } from './enderecoGps';
 
 export const CHAVE_AGENDA = 'refrigeracao.agenda.v1';
 
@@ -203,7 +204,9 @@ export function linkMaps(endereco: string): string {
 
 /** Rota até o endereço no Waze (abre o app do Waze no celular). */
 export function linkWaze(endereco: string): string {
-  return `https://waze.com/ul?q=${encodeURIComponent(endereco.trim())}&navigate=yes`;
+  // Só coordenadas (guardadas sem internet): o Waze leva ao ponto com `ll`.
+  const p = lerCoordenadas(endereco);
+  return p ? `https://waze.com/ul?ll=${p.lat},${p.lon}&navigate=yes` : `https://waze.com/ul?q=${encodeURIComponent(endereco.trim())}&navigate=yes`;
 }
 
 /** Texto do dia para mandar por WhatsApp ou guardar numa nota (serve para cobrar e conferir as horas). */

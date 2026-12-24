@@ -1,4 +1,5 @@
 import { useEffect, useLayoutEffect, useRef, useState } from 'preact/hooks';
+import { CampoEndereco } from '../comp/CampoEndereco';
 import { Folha } from '../comp/Folha';
 import { Icone } from '../comp/Icone';
 import type { DadosLinkVisita } from '../linkProfundo';
@@ -270,10 +271,7 @@ function FolhaVisita({ visita, existe, ditarAoAbrir, aoFechar, aoSalvar, aoApaga
         <span class="campo-rotulo">Cliente</span>
         <input type="text" value={f.cliente} autocomplete="off" enterKeyHint="next" placeholder="Ex.: Padaria Central" onInput={campo('cliente')} />
       </label>
-      <label class="campo-livre">
-        <span class="campo-rotulo">Endereço</span>
-        <input type="text" value={f.endereco} autocomplete="off" enterKeyHint="next" placeholder="Rua, número, bairro, cidade" onInput={campo('endereco')} />
-      </label>
+      <CampoEndereco valor={f.endereco} placeholder="Rua, número, bairro, cidade" onValor={(v) => setF((x) => ({ ...x, endereco: v }))} />
       <label class="campo-livre">
         <span class="campo-rotulo">Serviço</span>
         <input type="text" value={f.servico} autocomplete="off" enterKeyHint="next" placeholder="Ex.: preventiva, split 12 mil" onInput={campo('servico')} />

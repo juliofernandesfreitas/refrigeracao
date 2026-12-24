@@ -15,6 +15,17 @@ export interface Novidade {
 
 export const NOVIDADES: readonly Novidade[] = [
   {
+    id: '2026-12-24 06:00',
+    versao: '0.1.154',
+    titulo: 'Endereço pela localização',
+    itens: [
+      'Em Nova visita e em Novo equipamento, o botão "Usar minha localização" preenche rua, número, bairro, cidade e CEP. Confira o número: o GPS e o mapa erram.',
+      'O que você já digitou não é trocado sem perguntar. Sem internet, o app guarda as coordenadas, que abrem no Maps e no Waze, para buscar o endereço depois.',
+      'A posição só é enviada quando você toca no botão, e vai para o OpenStreetMap (serviço Nominatim).',
+      'Correção: cadastrar outro aparelho do mesmo cliente com o endereço em branco não apaga mais o endereço e o telefone dele.',
+    ],
+  },
+  {
     id: '2026-12-24 05:30',
     versao: '0.1.153',
     titulo: 'Alicate: mais três gráficos 3D e a engrenagem',
