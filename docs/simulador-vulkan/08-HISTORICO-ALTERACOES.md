@@ -40,3 +40,28 @@ Todas as alterações relevantes do projeto Simulador Vulkan são registradas aq
   4. Atualizado [`09-HANDOFF.md`](./09-HANDOFF.md).
 - **Situação:** Aguardando execução do script no Windows com o Galaxy S25 Ultra conectado para avançar na coleta da **Etapa 02A**; implementação Vulkan (**V0.1 / Etapa 02B**) segue aguardando autorização expressa.
 
+
+## [V0.1 — Parte 1] — 2026-12-24 — Infraestrutura Nativa Inicial (Plugin Capacitor, Kotlin/JNI, C++20/NDK/CMake, Detecção Vulkan e Fallback Canvas 2D)
+
+- **Branch:** `feat/simulador-vulkan` (sobre commit `538a11e`)
+- **Agente:** Google Antigravity
+- **Escopo autorizado:** apenas a primeira parte da infraestrutura nativa da V0.1. Sem motores científicos, sem renderização avançada, sem Vulkan Compute, sem merge na `main`. BCCT, BLE e Wear OS não alterados.
+- **Arquivos criados:**
+  - [`native/CMakeLists.txt`](../../native/CMakeLists.txt) — biblioteca `refrigeracao_sim` (Android) e teste de host (`ctest`).
+  - [`native/include/refrigeracao/abi_version.hpp`](../../native/include/refrigeracao/abi_version.hpp) — versão de ABI (`1`) e estágio nativo.
+  - [`native/vk_caps/vk_capabilities.hpp`](../../native/vk_caps/vk_capabilities.hpp) / [`.cpp`](../../native/vk_caps/vk_capabilities.cpp) — `dlopen("libvulkan.so")` dinâmico (sem `-lvulkan`), verificação mínima AVP 2022, blocklist de drivers, rejeição de GPU por software, classificação em tiers 1–3, sondagem ADPF via `dlsym` condicionada ao nível de API (REV-01), serialização JSON.
+  - [`native/tests/vk_capabilities_test.cpp`](../../native/tests/vk_capabilities_test.cpp) — 7 cenários de decisão.
+  - [`android/app/src/main/cpp/jni_entry.cpp`](../../android/app/src/main/cpp/jni_entry.cpp) — `JNI_OnLoad`, `nativeGetAbiVersion`, `nativeDetectCapabilitiesJson` (exceções C++ capturadas).
+  - [`NativeVulkanBridge.kt`](../../android/app/src/main/java/app/refrigeracao/campo/simulador/NativeVulkanBridge.kt) e [`SimuladorVulkanPlugin.kt`](../../android/app/src/main/java/app/refrigeracao/campo/simulador/SimuladorVulkanPlugin.kt) — carregamento protegido da `.so`, checagem de ABI, cache, métodos `capabilities` e `status`.
+  - [`src/ui/simulador/native/ponteVulkan.ts`](../../src/ui/simulador/native/ponteVulkan.ts) — decisão pura de motor, timeout de 3 s, hook `useMotorSimulador`, chave `refrigeracao.simulador.forcar-canvas2d.v1`.
+  - [`tests/simulador-vulkan-ponte.test.ts`](../../tests/simulador-vulkan-ponte.test.ts) — 8 testes.
+- **Arquivos modificados:** `android/build.gradle` (plugin Kotlin `2.2.21`), `android/app/build.gradle` (Kotlin, NDK `28.2.13676358`, `arm64-v8a`, C++20 sem *fast-math*, `c++_shared`, páginas flexíveis 16 KB, CMake `3.31.6`, JVM 21), `MainActivity.java` (registro do plugin), `proguard-rules.pro`, `.gitignore`, `SimulatorScreen.tsx` (consulta de motor + `data-motor-grafico`, `RefrigerationCanvas` intacto), `SobreApp.tsx` (linha "Vulkan no APK"), `04-ESTADO-ATUAL.md`, `09-HANDOFF.md`.
+- **Resultados (ambiente remoto Linux, sem aparelho físico):**
+  - `ctest` (host): 1/1 aprovado.
+  - `npm test`: 77 arquivos / 956 testes aprovados (inclui os 8 novos).
+  - `npm run android` (tsc + vite + cap sync) e `node tools/html-offline/montar.mjs`: aprovados.
+  - `./gradlew assembleDebug assembleRelease testDebugUnitTest` (em `android/`): BUILD SUCCESSFUL.
+  - Auditoria do APK: todas as `.so` com `LOAD` alinhado em 2**14; `zipalign -c -P 16 4` aprovado; `librefrigeracao_sim.so` (~57 KB) sem dependência de `libvulkan.so` nem de símbolos ADPF no `NEEDED`.
+- **Erros encontrados e corrigidos:** teste de host misturava cabeçalhos Bionic do NDK com glibc → criado *shim* que expõe só `vulkan/` e `vk_video/`; `./gradlew` executado na raiz → executar dentro de `android/`; `502` transitório do GitHub em push anterior → nova tentativa bem-sucedida.
+- **Pendências:** `REV-07` aberta; teste no Galaxy S25 Ultra físico; gatilho do CI e instalação de NDK/CMake no runner; Partes seguintes da V0.1 (SurfaceView, swapchain, 2D/3D mínimos, SwappyVk, DeviceLost, Compute).
+- **Situação:** Aguardando autorização para a **V0.1 — Parte 2**.

@@ -38,6 +38,7 @@ import { ComponentInspectionSheet, NOME_ALVO } from './components/ComponentInspe
 import {
   circuitoDoDiagnostico, circuitoDoExplorador, useSimulatorViewModel, type AcaoSimulador, type EstadoSimulador,
 } from './SimulatorViewModel';
+import { useMotorSimulador } from './native/ponteVulkan';
 
 /** Fração da altura do desenho que o cartão compacto de inspeção ocupa embaixo. */
 export const INSET_CARTAO = 0.3;
@@ -65,13 +66,14 @@ export interface PainelProps {
 export function PainelSimulador({ estado, acessorios, vm, despachar, cfg, modo }: PainelProps) {
   const [ritmo, definirRitmo] = useState(1);
   const quadro = useRef<HTMLDivElement>(null);
+  const motorGrafico = useMotorSimulador();
   const cliente = vm.explicarCliente;
   const banner = BANNERS_DIAGNOSTICO[estado.cenario.id];
   const pecaEmFoco = vm.foco?.tipo === 'peca' ? vm.foco.id : null;
   const estadoEmFoco = vm.foco?.tipo === 'estado' ? vm.foco.id as EstadoFisicoId : null;
   const opcoes = useMemo(() => opcoesDeFoco(estado, acessorios), [estado, acessorios]);
   return (
-    <div class={`simulador simulador-${modo}`}>
+    <div class={`simulador simulador-${modo}`} data-motor-grafico={motorGrafico.motorAtivo}>
       <MiniManifoldBar estado={estado} unidade={cfg.unidade} cliente={cliente} />
       <div class="simulador-bancada">
         {modo === 'explorador' && <BancadaVisual estado={estado} preset={vm.presetId} aoLocalizar={id => {

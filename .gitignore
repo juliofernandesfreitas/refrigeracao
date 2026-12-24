@@ -2,3 +2,6 @@ node_modules
 dist
 __pycache__
 dist-offline
+relatorios
+native/build*
+

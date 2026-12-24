@@ -1,8 +1,10 @@
 apply plugin: 'com.android.application'
+apply plugin: 'org.jetbrains.kotlin.android'
 
 android {
     namespace = "app.refrigeracao.campo"
     compileSdk = rootProject.ext.compileSdkVersion
+    ndkVersion = "28.2.13676358"
     defaultConfig {
         applicationId "app.refrigeracao.campo"
         minSdkVersion rootProject.ext.minSdkVersion
@@ -11,10 +13,27 @@ android {
         versionCode = Integer.parseInt(System.getenv("VERSAO_CODIGO") ?: "1")
         versionName = System.getenv("VERSAO_NOME") ?: "0.1"
         testInstrumentationRunner "androidx.test.runner.AndroidJUnitRunner"
+        // ADR-006 / ADR-010: motor nativo Vulkan focado em arm64-v8a com alinhamento ELF 16 KB;
+        // aparelhos 32-bit legados permanecem funcionais usando automaticamente o fallback Canvas 2D.
+        ndk {
+            abiFilters 'arm64-v8a'
+        }
+        externalNativeBuild {
+            cmake {
+                cppFlags '-std=c++20 -Wall -Wextra -Wpedantic -fno-fast-math'
+                arguments '-DANDROID_STL=c++_shared', '-DANDROID_SUPPORT_FLEXIBLE_PAGE_SIZES=ON'
+            }
+        }
         aaptOptions {
              // Files and dirs to omit from the packaged assets dir, modified to accommodate modern web apps.
              // Default: https://android.googlesource.com/platform/frameworks/base/+/282e181b58cf72b6ca770dc7ca5f91f135444502/tools/aapt/AaptAssets.cpp#61
             ignoreAssetsPattern = '!.svn:!.git:!.ds_store:!*.scc:.*:!CVS:!thumbs.db:!picasa.ini:!*~'
+        }
+    }
+    externalNativeBuild {
+        cmake {
+            path = file('../../native/CMakeLists.txt')
+            version = '3.31.6'
         }
     }
     signingConfigs {
@@ -62,6 +81,12 @@ dependencies {
 }
 
 apply from: 'capacitor.build.gradle'
+
+kotlin {
+    compilerOptions {
+        jvmTarget = org.jetbrains.kotlin.gradle.dsl.JvmTarget.JVM_21
+    }
+}
 
 try {
     def servicesJSON = file('google-services.json')

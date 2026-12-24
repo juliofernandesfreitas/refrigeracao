@@ -1,0 +1,171 @@
+import { beforeEach, describe, expect, it, vi } from 'vitest';
+import {
+  ABI_SIMULADOR_VULKAN,
+  avaliarMotorSimulador,
+  consultarMotorSimulador,
+  limparCacheSimuladorVulkanParaTestes,
+  ponteSimuladorVulkan,
+  type CapacidadesVulkanNativas,
+} from '../src/ui/simulador/native/ponteVulkan';
+
+const estadoMock = {
+  nativo: true,
+  disponivel: true,
+  chamadas: [] as string[],
+  respostaCapabilities: null as (() => Promise<CapacidadesVulkanNativas>) | null,
+};
+
+vi.mock('@capacitor/core', () => {
+  const plugin = new Proxy({}, {
+    get: (_, nome) => (...args: unknown[]) => {
+      const chave = String(nome);
+      estadoMock.chamadas.push(chave);
+      if (chave === 'capabilities' && estadoMock.respostaCapabilities) {
+        return estadoMock.respostaCapabilities();
+      }
+      // Igual ao Proxy real do Capacitor: qualquer propriedade (ate `then`) devolve funcao/promessa pendente.
+      void args;
+      return new Promise(() => {});
+    },
+  });
+  return {
+    Capacitor: {
+      isNativePlatform: () => estadoMock.nativo,
+      isPluginAvailable: (nome: string) => nome === 'SimuladorVulkan' && estadoMock.disponivel,
+    },
+    registerPlugin: () => plugin,
+  };
+});
+
+function capsBase(parcial: Partial<CapacidadesVulkanNativas> = {}): CapacidadesVulkanNativas {
+  return {
+    abiVersion: ABI_SIMULADOR_VULKAN,
+    stage: 'V0.1-parte1-infra-caps',
+    nativeLoaded: true,
+    vulkanLoaderAvailable: true,
+    supported: true,
+    avp2022Compliant: true,
+    blocklisted: false,
+    softwareGpu: false,
+    rendererReady: false,
+    fallback: 'canvas2d',
+    reason: 'ok_vulkan_ready_canvas2d_active_v01_part1',
+    tierRecommended: 3,
+    instanceApiVersion: '1.3.275',
+    deviceApiVersion: '1.3.128',
+    vendorId: 0x5143,
+    deviceId: 0x43050a01,
+    driverVersionRaw: 1,
+    driverVersion: '512.800.0',
+    deviceName: 'Adreno (TM) 830',
+    deviceType: 'integrated_gpu',
+    physicalDeviceCount: 1,
+    ...parcial,
+  };
+}
+
+describe('ponteSimuladorVulkan e fallback Canvas 2D', () => {
+  beforeEach(() => {
+    limparCacheSimuladorVulkanParaTestes();
+    estadoMock.nativo = true;
+    estadoMock.disponivel = true;
+    estadoMock.chamadas = [];
+    estadoMock.respostaCapabilities = null;
+  });
+
+  it('nao trava no Proxy do Capacitor (nao acessa `then` no objeto registrado)', async () => {
+    const limite = new Promise((r) => setTimeout(() => r('travou'), 400));
+    const res = await Promise.race([
+      ponteSimuladorVulkan().then((p) => (p ? 'ok' : 'null')),
+      limite,
+    ]);
+    expect(res).toBe('ok');
+    expect(estadoMock.chamadas).not.toContain('then');
+  });
+
+  it('usa Canvas 2D automaticamente na Web / PWA / HTML offline', () => {
+    const d = avaliarMotorSimulador(null, { nativo: false, pluginDisponivel: false });
+    expect(d.motorAtivo).toBe('canvas2d');
+    expect(d.vulkanCompativel).toBe(false);
+    expect(d.motivoFallback).toBe('web_ou_pwa');
+  });
+
+  it('usa Canvas 2D automaticamente em APK antigo sem o plugin SimuladorVulkan', () => {
+    const d = avaliarMotorSimulador(null, { nativo: true, pluginDisponivel: false });
+    expect(d.motorAtivo).toBe('canvas2d');
+    expect(d.motivoFallback).toBe('plugin_ausente_apk_antigo');
+  });
+
+  it('trata biblioteca nativa ausente (ex.: aparelho 32-bit) e divergencia de ABI com fallback Canvas 2D', () => {
+    const semSo = avaliarMotorSimulador(
+      capsBase({ nativeLoaded: false, abiVersion: 0, supported: false }),
+      { nativo: true, pluginDisponivel: true },
+    );
+    expect(semSo.motorAtivo).toBe('canvas2d');
+    expect(semSo.vulkanCompativel).toBe(false);
+    expect(semSo.motivoFallback).toBe('biblioteca_nativa_indisponivel');
+
+    const abiDiferente = avaliarMotorSimulador(
+      capsBase({ abiVersion: ABI_SIMULADOR_VULKAN + 1 }),
+      { nativo: true, pluginDisponivel: true },
+    );
+    expect(abiDiferente.motorAtivo).toBe('canvas2d');
+    expect(abiDiferente.vulkanCompativel).toBe(false);
+    expect(abiDiferente.motivoFallback).toBe('abi_incompativel');
+  });
+
+  it('rejeita driver em blocklist, GPU por software e GPU sem AVP 2022 mantendo Canvas 2D', () => {
+    expect(
+      avaliarMotorSimulador(capsBase({ blocklisted: true, supported: false }), { nativo: true, pluginDisponivel: true }).motivoFallback,
+    ).toBe('driver_bloqueado');
+
+    expect(
+      avaliarMotorSimulador(capsBase({ softwareGpu: true, supported: false }), { nativo: true, pluginDisponivel: true }).motivoFallback,
+    ).toBe('rasterizador_software');
+
+    expect(
+      avaliarMotorSimulador(capsBase({ avp2022Compliant: false, supported: false }), { nativo: true, pluginDisponivel: true }).motivoFallback,
+    ).toBe('gpu_incompativel');
+  });
+
+  it('na V0.1 Parte 1 reconhece Adreno 830 Tier 3 como compativel, mantendo Canvas 2D ativo ate o renderizador entrar', async () => {
+    estadoMock.respostaCapabilities = async () => capsBase();
+    const d = await consultarMotorSimulador({ forcarAtualizacao: true });
+    expect(d.vulkanCompativel).toBe(true);
+    expect(d.tierRecomendado).toBe(3);
+    expect(d.motorAtivo).toBe('canvas2d');
+    expect(d.motivoFallback).toBe('renderizador_v01_em_implantacao');
+    expect(d.resumo).toContain('Adreno (TM) 830');
+    expect(d.resumo).toContain('Tier 3');
+  });
+
+  it('ativa Vulkan quando rendererReady=true, exceto quando o usuario forca Canvas 2D', () => {
+    const pronto = avaliarMotorSimulador(capsBase({ rendererReady: true }), {
+      nativo: true,
+      pluginDisponivel: true,
+      forcarCanvas2d: false,
+    });
+    expect(pronto.motorAtivo).toBe('vulkan');
+    expect(pronto.motivoFallback).toBeNull();
+
+    const forcado = avaliarMotorSimulador(capsBase({ rendererReady: true }), {
+      nativo: true,
+      pluginDisponivel: true,
+      forcarCanvas2d: true,
+    });
+    expect(forcado.motorAtivo).toBe('canvas2d');
+    expect(forcado.motivoFallback).toBe('forcado_pelo_usuario');
+  });
+
+  it('cai para Canvas 2D sem travar se a chamada nativa falhar ou estourar o timeout', async () => {
+    estadoMock.respostaCapabilities = () => Promise.reject(new Error('falha JNI'));
+    const falha = await consultarMotorSimulador({ forcarAtualizacao: true });
+    expect(falha.motorAtivo).toBe('canvas2d');
+    expect(falha.motivoFallback).toBe('erro_ponte');
+
+    estadoMock.respostaCapabilities = () => new Promise(() => {});
+    const timeout = await consultarMotorSimulador({ forcarAtualizacao: true, timeoutMs: 30 });
+    expect(timeout.motorAtivo).toBe('canvas2d');
+    expect(timeout.motivoFallback).toBe('erro_ponte');
+  });
+});

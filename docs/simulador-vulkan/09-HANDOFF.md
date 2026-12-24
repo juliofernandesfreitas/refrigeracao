@@ -31,9 +31,9 @@ Evoluir o simulador existente no aplicativo **Refrigeração** (`juliofernandesf
 
 ## 3. Etapa Atual e Última Atividade Concluída
 
-- **Etapa atual:** **Etapa 02A — Parte 1 implementada (script de diagnóstico inicial ADB pronto para execução no Windows).**
-- **Última atividade concluída:** Criação do script PowerShell somente leitura [`tools/medir-simulador/coletar-baseline-s25u.ps1`](../../tools/medir-simulador/coletar-baseline-s25u.ps1) para detectar o Samsung Galaxy S25 Ultra via ADB, verificar resolução, taxa de atualização, versão do Android, bateria, memória, CPU e estado térmico, salvar relatórios datados e tratar erros de ADB/permissão/desconexão em português. Nenhum código Vulkan ou motor científico foi implementado.
-- **Próxima etapa (aguardando execução/autorização):** Executar `coletar-baseline-s25u.ps1` no Windows com o Galaxy S25 Ultra físico conectado, prosseguir para a coleta completa dos cenários B1–B8 da **Etapa 02A** e confirmar a pendência `REV-07` antes de autorizar a codificação de **V0.1 (Etapa 02B)**.
+- **Etapa atual:** **V0.1 — Parte 1 implementada** (infraestrutura nativa inicial).
+- **Última atividade concluída:** Plugin Capacitor `SimuladorVulkan` (Kotlin), ponte JNI, biblioteca C++20 `librefrigeracao_sim.so` (NDK r28/CMake), detecção inicial de capacidades Vulkan com `dlopen` dinâmico e fallback automático para o Canvas 2D existente. Compilação e testes aprovados no ambiente remoto. O renderizador Vulkan **não** está ativo (`rendererReady=false`, motivo `renderizador_v01_em_implantacao`); o Canvas 2D continua sendo o motor usado.
+- **Próxima etapa (aguardando autorização):** V0.1 — Parte 2 (SurfaceView, swapchain, *pre-rotation*, 2D mínimo, ciclo de vida Android).
 
 ---
 
@@ -41,130 +41,133 @@ Evoluir o simulador existente no aplicativo **Refrigeração** (`juliofernandesf
 
 - **Branch de trabalho:** `feat/simulador-vulkan`
 - **Commit base na `main` (intacta):** `3cd7f5e` (`Diagrama elétrico gráfico em mais 7 Full Gauge, 2º lote (#120)`)
-- **Checkpoints anteriores na branch:** `f4e2b93` (Checkpoint 01), `1ce3a5c` (Checkpoint 02), `432df1d` (`10-COORDENACAO-CHATGPT.md`)
+- **Commits na branch:** `f4e2b93` (Checkpoint 01), `1ce3a5c` (Checkpoint 02), `432df1d` (`10-COORDENACAO-CHATGPT.md`), `538a11e` (script baseline 02A), seguido do commit da V0.1 Parte 1.
 - **Último commit na branch:** consultar `git log -n 1 --oneline` em `feat/simulador-vulkan`.
 
 ---
 
 ## 5. Arquivos Criados, Modificados ou Removidos
 
-- **Preservados integralmente:**
-  - `docs/simulador-vulkan/00-CONTEXTO-PROJETO.md`
-  - `docs/simulador-vulkan/01-AUDITORIA-ARQUITETURAL.md`
-  - `docs/simulador-vulkan/02-ARQUITETURA-VULKAN.md`
-  - `docs/simulador-vulkan/03-PLANO-IMPLEMENTACAO.md`
-  - `docs/simulador-vulkan/04-ESTADO-ATUAL.md`
-  - `docs/simulador-vulkan/05-DECISOES-TECNICAS.md`
-  - `docs/simulador-vulkan/06-VALIDACAO-E-TESTES.md`
-  - `docs/simulador-vulkan/07-BENCHMARKS.md`
-  - `docs/simulador-vulkan/10-COORDENACAO-CHATGPT.md`
-- **Criado nesta atualização (Etapa 02A — Parte 1):**
-  - `tools/medir-simulador/coletar-baseline-s25u.ps1`
-- **Atualizados nesta atualização:**
-  - `docs/simulador-vulkan/08-HISTORICO-ALTERACOES.md`
-  - `docs/simulador-vulkan/09-HANDOFF.md`
-- **Modificados no código-fonte do aplicativo/simulador/BCCT:** **NENHUM (0 arquivos).**
-- **Removidos:** **NENHUM (0 arquivos).**
+- **Criados (V0.1 Parte 1):**
+  - `native/CMakeLists.txt`, `native/include/refrigeracao/abi_version.hpp`, `native/vk_caps/vk_capabilities.hpp`, `native/vk_caps/vk_capabilities.cpp`, `native/tests/vk_capabilities_test.cpp`
+  - `android/app/src/main/cpp/jni_entry.cpp`
+  - `android/app/src/main/java/app/refrigeracao/campo/simulador/NativeVulkanBridge.kt`, `SimuladorVulkanPlugin.kt`
+  - `src/ui/simulador/native/ponteVulkan.ts`, `tests/simulador-vulkan-ponte.test.ts`
+- **Modificados:** `android/build.gradle`, `android/app/build.gradle`, `android/app/src/main/java/app/refrigeracao/campo/MainActivity.java`, `android/app/proguard-rules.pro`, `.gitignore`, `src/ui/simulador/SimulatorScreen.tsx`, `src/ui/mais/SobreApp.tsx`, `docs/simulador-vulkan/04-ESTADO-ATUAL.md`, `08-HISTORICO-ALTERACOES.md`, `09-HANDOFF.md`.
+- **BCCT (`src/core/`, `src/data/`), BLE, `InstrumentosService`, `relogio/` e `RefrigerationCanvas`:** **não alterados.**
+- **Removidos:** nenhum. Documentos históricos (`01`, `02`, ADRs, checkpoints) preservados.
 
 ---
 
 ## 6. Alterações Ainda Não Commitadas
 
-- **Nenhuma** (após o commit e push deste Checkpoint 02, `git status` deve estar limpo em `feat/simulador-vulkan`).
+- **Nenhuma** após o commit/push da V0.1 Parte 1 (`git status` limpo). Pastas geradas (`android/app/src/main/assets/public`, `native/build*`, `relatorios`) são ignoradas.
 
 ---
 
 ## 7. Dependências e Versões
 
-Nenhuma dependência foi instalada ou alterada. Versões verificadas no repositório (`3cd7f5e`):
-- **Web/App ([`package.json`](../../package.json)):** `preact ^10.29.8`, `typescript ^7.0.2`, `vite ^7.3.8`, `vite-plugin-pwa ^2.0.0`, `vitest ^5.1.2`, `@capacitor/core ^8.3.7`, `@capacitor/android ^8.3.7`, `@capacitor/app ^8.1.2`, `@capacitor/share ^8.0.3`, `@capacitor-community/bluetooth-le ^8.4.0`, `@capgo/capacitor-updater ^8.54.2`.
-- **Android ([`android/build.gradle`](../../android/build.gradle), [`android/variables.gradle`](../../android/variables.gradle), [`relogio/build.gradle`](../../relogio/build.gradle)):** AGP `8.13.0`, Gradle `8.14.3`, Kotlin `2.2.21` (já validado em `relogio/`), `minSdkVersion = 24`, `compileSdkVersion = 36`, `targetSdkVersion = 36`, Java 21 no CI (`temurin`), `APK_MINIMO = 25` em [`vite.config.ts`](../../vite.config.ts).
-- **Dependências planejadas apenas para a Etapa 02B (NÃO instaladas):** Kotlin `2.2.21` em `android/app`, Android NDK r28+ LTS (`c++_shared`, alinhamento ELF 16 KB), CMake, `glslc`/`spirv-opt`, `volk`, `VMA`, `GLM`, AGDK `SwappyVk`.
+- **Web/App ([`package.json`](../../package.json)):** sem novas dependências npm. `preact ^10.29.8`, `typescript ^7.0.2`, `vite ^7.3.8`, `vitest ^5.1.2`, `@capacitor/core ^8.3.7`, `@capacitor/android ^8.3.7`, `@capacitor-community/bluetooth-le ^8.4.0`, `@capgo/capacitor-updater ^8.54.2`.
+- **Android:** AGP `8.13.0`, Gradle `8.14.3`, **Kotlin `2.2.21` agora também em `android/app`**, `minSdk 24`, `compileSdk/targetSdk 36`, Java 21, `APK_MINIMO = 25` (inalterado — plugin opcional).
+- **Nativo:** Android NDK `28.2.13676358`, CMake `3.31.6`, `c++_shared`, C++20, `-fno-fast-math`, `-Wl,-z,max-page-size=16384`, ABI `arm64-v8a`. Sem bibliotecas C++ externas ainda (`volk`, `VMA`, `GLM`, `SwappyVk`, `glslc` previstos para as partes seguintes).
+- **Instalados no ambiente remoto (VM):** `npm ci`, NDK e CMake via `sdkmanager`.
 
 ---
 
 ## 8. Comandos Executados na Sessão
 
-Leitura de `relogio/build.gradle`, `android/app/src/main/res/values/styles.xml`, listagem de `docs/` e `entregas/` (confirmando ausência de arquivo externo de revisão independente), atualização dos documentos `03`, `04`, `05`, `06`, `07`, `08`, `09` em `docs/simulador-vulkan/`, validação de links/segredos, commit, push em `origin/feat/simulador-vulkan` e verificação via `gh api`.
+```bash
+npm ci
+sdkmanager "ndk;28.2.13676358" "cmake;3.31.6"
+cmake -S native -B native/build-host && cmake --build native/build-host && ctest --test-dir native/build-host
+npm test
+npm run android
+node tools/html-offline/montar.mjs
+cd android && ./gradlew assembleDebug assembleRelease testDebugUnitTest --no-daemon
+# auditoria: llvm-readelf -l / -d nas .so do APK; zipalign -c -P 16 4
+```
 
 ---
 
 ## 9. Resultados dos Testes
 
-- Nenhum teste de código foi executado pois **nenhum arquivo de código-fonte foi modificado**.
-- Baseline de referência do repositório em [`docs/simulador-120hz.md`](../simulador-120hz.md): `npm test` com 44 arquivos / 500 testes passando anteriormente.
+- `ctest` (host): **1/1 aprovado** (na VM sem GPU o motivo reportado é `missing_surface_extension`, esperado).
+- `npm test`: **77 arquivos / 956 testes aprovados** (inclui 8 novos da ponte).
+- Build web, sincronização Capacitor e HTML offline: **aprovados**.
+- `assembleDebug`, `assembleRelease`, `testDebugUnitTest`: **BUILD SUCCESSFUL**.
+- APK: todas as `.so` alinhadas a 16 KB; `zipalign -c -P 16 4` aprovado; `librefrigeracao_sim.so` sem `libvulkan.so` no `NEEDED`.
+- **Não executado:** teste em aparelho físico (Galaxy S25 Ultra) e benchmarks — nenhuma medição foi inventada.
 
 ---
 
 ## 10. Erros Conhecidos
 
-- Nenhum erro de compilação ou runtime introduzido.
-- **Auto-revisão técnica (`REV-01` a `REV-06`) registrada preventivamente** em [`03-PLANO-IMPLEMENTACAO.md`](./03-PLANO-IMPLEMENTACAO.md#52-auto-revisão-arquitetural-interna-7-pontos-críticos-verificados-e-endereçados-antes-da-etapa-02b) (destaque para `REV-01`: ADPF NDK precisa de `dlsym` dinâmico devido a `minSdk 24`, e `REV-03`: alinhamento ELF 16 KB em todas as `.so` transitivas).
+- Corrigido: mistura de cabeçalhos Bionic/glibc no teste de host (resolvido com *shim* de cabeçalhos Vulkan isolados).
+- Corrigido: `./gradlew` deve ser executado dentro de `android/`.
+- Avisos pré-existentes (não introduzidos): depreciações Kotlin do plugin BLE, `flatDir`, depreciações Gradle 9, *chunk* Vite > 500 kB.
 
 ---
 
 ## 11. Decisões Técnicas e Respectivas Justificativas
 
-Todas formalizadas em [`05-DECISOES-TECNICAS.md`](./05-DECISOES-TECNICAS.md):
-- **ADR-001 a ADR-008** (preservadas do Checkpoint 01);
-- **ADR-009:** Reordenação *Risk-First* — executar Baseline 02A e PoC Vulkan 02B antes dos 5 motores científicos (agora Etapa 03);
-- **ADR-010:** Requisitos obrigatórios da PoC 02B (`dlsym` para ADPF com `minSdk 24`, Kotlin `2.2.21` + `c++_shared`, alinhamento ELF 16 KB verificado em todas as `.so`, `WindowInsets` *edge-to-edge* e *pre-rotation* desacoplada do picking).
+Formalizadas em [`05-DECISOES-TECNICAS.md`](./05-DECISOES-TECNICAS.md) (ADR-001 a ADR-010). Aplicadas na V0.1 Parte 1:
+- `dlopen` dinâmico de `libvulkan.so` e `dlsym` de ADPF (REV-01) — `minSdk 24` sem falha de carregamento;
+- Kotlin `2.2.21` + `c++_shared` (REV-02), ELF 16 KB verificado (REV-03);
+- Plugin opcional: a camada TypeScript cai no Canvas 2D se o plugin, a `.so` ou a ABI faltarem, ou em timeout de 3 s; opção manual de forçar Canvas 2D via `localStorage`;
+- Renderizador mantido inativo até a Parte 2 (mesmo GPUs compatíveis Tier 3 continuam no Canvas 2D).
 
 ---
 
 ## 12. Hipóteses Ainda Não Validadas
 
-1. Desempenho real do Canvas 2D atual no Samsung Galaxy S25 Ultra físico em QHD+ 120 Hz (cenários B1–B8 da Etapa 02A);
-2. Viabilidade empírica de $\ge 118\text{ FPS}$ (P95 $\le 7{,}5\text{ ms}$, P99 $\le 8{,}33\text{ ms}$) na PoC Vulkan 02B (2D SDF + 3D PBR MSAA 4× + Compute 10k partículas) com 0 stores de Depth/MSAA em LPDDR5X na Adreno 830;
-3. Impacto real de PSS combinado (WebView Chromium + `librefrigeracao_sim.so` + Vulkan) durante convivência com BLE e `InstrumentosService` em tela bloqueada;
-4. Comportamento térmico sustentado por 15 min no S25 Ultra sob brilho alto em campo.
+1. Desempenho real do Canvas 2D no Galaxy S25 Ultra em QHD+ 120 Hz (Etapa 02A);
+2. Detecção correta da Adreno 830 como Tier 3 no aparelho físico;
+3. Viabilidade de ≥ 118 FPS na PoC Vulkan completa;
+4. PSS combinado WebView + Vulkan com BLE ativo;
+5. Comportamento térmico sustentado por 15 min.
 
 ---
 
 ## 13. Pendências e Riscos
 
-- **PENDÊNCIA CRÍTICA `REV-07`:** Confirmar com o responsável se existem apontamentos de uma **revisão técnica independente externa** (ainda ausentes do repositório e desta conversa) para incorporação antes de autorizar a Etapa 02B;
-- **PENDÊNCIA 02A:** Executar a coleta de baseline empírico no Samsung Galaxy S25 Ultra físico seguindo [`07-BENCHMARKS.md`](./07-BENCHMARKS.md);
-- **PENDÊNCIA DE AUTORIZAÇÃO:** Obter autorização expressa antes de iniciar qualquer implementação (Etapa 02B) ou instalar dependências;
-- **Riscos principais:** *thermal throttling* em campo sob sol (mitigado por ADPF + 0 FPS em pausa), fragmentação de drivers Vulkan (mitigado por AVP 2022 + blocklist + fallback Canvas 2D), alinhamento 16 KB em dependências nativas (mitigado por NDK r28+ + check CI `zipalign -c -P 16`).
+- **`REV-07`** (revisão técnica independente externa) continua aberta;
+- **Teste físico** da V0.1 Parte 1 no Galaxy S25 Ultra (verificar `capabilities()` e a linha "Vulkan no APK");
+- **CI:** `.github/workflows/apk.yml` não é disparado em `feat/simulador-vulkan`; o runner precisará de NDK `28.2.13676358` + CMake `3.31.6` antes de qualquer merge;
+- **Partes seguintes da V0.1:** SurfaceView, swapchain, *pre-rotation*, SwappyVk, DeviceLost, 2D/3D mínimos, Compute;
+- **Etapa 02A:** coleta do baseline físico (não bloqueia o desenvolvimento);
+- **Riscos:** fragmentação de drivers (mitigada por AVP 2022 + blocklist + fallback), aquecimento (ADPF), aumento do APK (~57 KB da `.so` + `libc++_shared`).
 
 ---
 
 ## 14. Próxima Ação Exata
 
-**NÃO iniciar código-fonte ainda.**  
-1. Aguardar o responsável: (a) executar/enviar os dados do baseline empírico da **Etapa 02A** no Galaxy S25 Ultra físico (ou autorizar criação de scripts auxiliares fora da `main`), (b) confirmar/fornecer eventuais apontamentos externos da pendência **`REV-07`** e (c) autorizar expressamente a **Etapa 02B**.
-2. Quando a **Etapa 02A** entregar dados reais: preencher a tabela oficial em [`07-BENCHMARKS.md`](./07-BENCHMARKS.md) e registrar checkpoint.
-3. Quando a **Etapa 02B** for expressamente autorizada: atualizar `04-ESTADO-ATUAL.md`, confirmar `npm test` verde, habilitar Kotlin `2.2.21` + NDK r28+/CMake em `android/app`, implementar a PoC mínima (15 itens de `03-PLANO-IMPLEMENTACAO.md`) e validar todos os critérios Go/No-Go antes de avançar para a Etapa 03.
+1. Aguardar autorização do responsável para a **V0.1 — Parte 2** (SurfaceView + swapchain + 2D mínimo + ciclo de vida).
+2. Opcional/paralelo: instalar o APK de depuração no Galaxy S25 Ultra e registrar o JSON de `capabilities()`; executar `tools/medir-simulador/coletar-baseline-s25u.ps1`.
+3. Antes de qualquer merge: ajustar o CI para NDK/CMake e resolver `REV-07`.
 
 ---
 
 ## 15. Instruções para Reprodução do Ambiente
 
 ```bash
-# 1. Atualizar e entrar na branch dedicada
-git fetch origin
-git checkout feat/simulador-vulkan
-
-# 2. Verificar estado limpo e ler a documentação obrigatória
-git status -sb
-cat docs/simulador-vulkan/09-HANDOFF.md
-
-# 3. (Para Etapa 02A no PC com Galaxy S25 Ultra conectado via ADB)
-# Seguir os comandos exatos em docs/simulador-vulkan/07-BENCHMARKS.md seção 3.5
+git fetch origin && git checkout feat/simulador-vulkan
+npm ci
+sdkmanager "ndk;28.2.13676358" "cmake;3.31.6"   # Android SDK com cmdline-tools
+npm test
+cmake -S native -B native/build-host && cmake --build native/build-host && ctest --test-dir native/build-host
+npm run android
+cd android && ./gradlew assembleDebug
 ```
 
 ---
 
 ## 16. Restrições e Autorizações Vigentes
 
-- **AUTORIZADO ATÉ AGORA:**
-  - Alterações **exclusivamente documentais**, commits e pushes na branch `feat/simulador-vulkan` dentro de `docs/simulador-vulkan/`.
-- **ESTRITAMENTE PROIBIDO ATÉ NOVA AUTORIZAÇÃO EXPRESSA DO RESPONSÁVEL:**
-  - **NÃO modificar o código-fonte** (TypeScript, Java, Kotlin, C++, Gradle, shaders);
-  - **NÃO instalar dependências** (`npm`, `pip`, NDK, CMake, bibliotecas C++);
-  - **NÃO iniciar a implementação da PoC 02B nem dos 5 motores científicos**;
-  - **NÃO realizar merge na branch `main`**;
-  - **NÃO sobrescrever ou excluir documentação histórica** (`01-AUDITORIA-ARQUITETURAL.md`, `02-ARQUITETURA-VULKAN.md`, ADRs anteriores, checkpoints anteriores);
-  - **NÃO inventar medições ou resultados de benchmark**;
-  - **NÃO registrar credenciais, tokens ou segredos**.
+- **AUTORIZADO:** documentação em `docs/simulador-vulkan/`; script de baseline 02A; **V0.1 — Parte 1** (plugin, Kotlin/JNI, C++20/NDK/CMake, carregamento da `.so`, detecção Vulkan, fallback Canvas 2D). Commits e pushes apenas em `feat/simulador-vulkan`.
+- **NÃO AUTORIZADO ATÉ NOVA AUTORIZAÇÃO EXPRESSA:**
+  - V0.1 Parte 2 em diante (SurfaceView/swapchain/renderização), renderização avançada, **Vulkan Compute**, **motores científicos**;
+  - merge na `main`;
+  - alterar comportamento da BCCT, BLE ou Wear OS;
+  - sobrescrever documentação histórica;
+  - inventar medições;
+  - registrar credenciais ou segredos.
