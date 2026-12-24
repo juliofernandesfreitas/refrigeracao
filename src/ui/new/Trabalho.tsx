@@ -3,6 +3,7 @@ import { Folha } from '../comp/Folha';
 import type { FichaAparelhos } from '../fichas';
 import { useGravacoes } from '../gravacoes';
 import type { Config } from '../config';
+import { fluido as dadosFluido } from '../../core/saturacao';
 import { UNIDADES } from '../../core/unidades';
 import { lerNumero } from '../campos';
 import { contasDoPainel } from '../../bluetooth/painel';
@@ -81,7 +82,7 @@ function Atendimento({ cfg, equipamento, inicio, abrirEquipamento }: { cfg: Conf
   const u = cfg.unidade;
   const rotuloU = UNIDADES.find((x) => x.id === u)?.rotulo ?? u;
   const l = m.estado === 'lendo' ? m.leitura : null;
-  const c = l ? contasDoPainel(l, cfg.fluido, u, lerNumero(cfg.altitude) ?? 0) : null;
+  const c = l ? contasDoPainel(l, cfg, u, lerNumero(cfg.altitude) ?? 0) : null;
   const casas = u === 'psig' || u === 'kPa' ? 0 : 1;
   const micr = v.estado === 'lendo' && v.leitura ? v.leitura.microns : undefined;
   const vacuo = micr === undefined ? '—' : micr === null ? '> 20.000' : fmtMicrons(micr);
@@ -89,6 +90,7 @@ function Atendimento({ cfg, equipamento, inicio, abrirEquipamento }: { cfg: Conf
     `Atendimento · ${equipamento}`,
     `Baixa: ${fmtN(c?.pBaixa, casas)} ${rotuloU}`,
     `Alta: ${fmtN(c?.pAlta, casas)} ${rotuloU}`,
+    c ? `Gás: ${dadosFluido(c.fluido).rotulo}${cfg.fluidoManual ? ' (escolhido à mão)' : ''}` : '',
     c?.sa != null ? `SA: ${fmtN(c.sa)} K` : '',
     c?.sr != null ? `SR: ${fmtN(c.sr)} K` : '',
     `Vácuo: ${vacuo} µmHg`,

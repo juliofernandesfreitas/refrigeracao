@@ -1,12 +1,13 @@
 /**
  * O que o celular manda ao relógio a cada segundo (mensagem "/refrigeracao/leituras", JSON v1).
  * Formato combinado em relogio/PROTOCOLO.md. O relógio não calcula nada: saturação, SA e SR vão prontos,
- * com as mesmas contas do painel ao vivo (gás do manifold, pressão corrigida pela altitude).
+ * com as mesmas contas do painel ao vivo (gás do manifold ou o escolhido à mão no app, pressão corrigida pela altitude).
  */
 import type { SituacaoAoVivo } from '../bluetooth/manifoldAoVivo';
 import type { SituacaoVacuometro } from '../bluetooth/vacuometroAoVivo';
 import { contasDoPainel } from '../bluetooth/painel';
 import { fluido as dadosFluido } from '../core/saturacao';
+import type { EscolhaFluido } from '../core/fluidoManifold';
 
 export interface PacoteRelogio {
   v: 1;
@@ -47,7 +48,7 @@ const ativo = (estado: string, reconectando: boolean) => estado === 'lendo' || r
 export function pacoteRelogio(
   m: SituacaoAoVivo | null,
   v: SituacaoVacuometro | null,
-  cfg: { fluido: string; altitude: number },
+  cfg: EscolhaFluido & { altitude: number },
   agora: number,
   internet = false,
 ): PacoteRelogio {
@@ -57,7 +58,7 @@ export function pacoteRelogio(
   if (m && m.estado !== 'parado') {
     const l = m.estado === 'lendo' && fresca(m.quando, agora) ? m.leitura : null;
     if (l) {
-      const c = contasDoPainel(l, cfg.fluido, 'psig', cfg.altitude);
+      const c = contasDoPainel(l, cfg, 'psig', cfg.altitude);
       p.manifold = {
         conectado: true,
         nome: m.aparelho,

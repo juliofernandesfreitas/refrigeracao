@@ -3,7 +3,7 @@
  */
 import { useEffect, useRef, useState } from 'preact/hooks';
 import {
-  casasDaUnidade, duracaoS, faixa, fmtDuracao, fmtRelogio, instrumentosDa, psiPara, tabelaDaGravacao, textoDaGravacao, ultimaLeitura,
+  casasDaUnidade, duracaoS, faixa, fmtDuracao, fmtRelogio, gasDaGravacao, instrumentosDa, psiPara, tabelaDaGravacao, textoDaGravacao, ultimaLeitura,
   type Gravacao,
 } from '../core/gravacao';
 import { GraficosDaGravacao, TabelaDatalog } from './GravacaoGraficos';
@@ -263,7 +263,7 @@ export function Gravacoes({ unidade }: { unidade: UnidadePressao }) {
                     <small>{quando(g.inicio)}</small>
                   </span>
                   <span class="atendimento-sub">
-                    {fmtDuracao(duracaoS(g))}{g.obs.trim() ? ` · ${instrumentosDa(g).map((i) => NOME[i]).join(' e ')}` : ''}{g.fluido ? ` · ${g.fluido}` : ''}
+                    {fmtDuracao(duracaoS(g))}{g.obs.trim() ? ` · ${instrumentosDa(g).map((i) => NOME[i]).join(' e ')}` : ''}{gasDaGravacao(g) ? ` · ${gasDaGravacao(g)}` : ''}
                   </span>
                   {(b || a) && (
                     <span class="atendimento-resultado">
@@ -289,7 +289,7 @@ export function Gravacoes({ unidade }: { unidade: UnidadePressao }) {
           <>
             <p class="nota">
               {quando(aberta.inicio)} até {new Date(aberta.fim ?? ultimaLeitura(aberta)).toLocaleTimeString('pt-BR', { timeStyle: 'short' })} · {fmtDuracao(duracaoS(aberta))}
-              {aberta.fluido ? ` · gás no manifold: ${aberta.fluido}` : ''}
+              {gasDaGravacao(aberta) ? ` · gás: ${gasDaGravacao(aberta)}` : ''}
             </p>
             <Graficos g={aberta} u={unidade} />
             <TabelaDatalog g={aberta} u={unidade} />

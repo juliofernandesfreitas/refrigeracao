@@ -8,6 +8,7 @@ import type { SituacaoAoVivo } from '../bluetooth/manifoldAoVivo';
 import type { SituacaoVacuometro } from '../bluetooth/vacuometroAoVivo';
 import { ouvirManifold } from '../ui/ManifoldBluetooth';
 import { ouvirVacuometro } from '../ui/VacuometroTesto';
+import type { EscolhaFluido } from '../core/fluidoManifold';
 import { pacoteRelogio, temInstrumento } from './pacote';
 
 export interface RelogioVisto { id: string; nome: string; proximo: boolean }
@@ -92,7 +93,7 @@ export function intervaloEnvio(ligado: boolean, internet: boolean, falhasSeguida
   return internet ? 6000 : 3000;
 }
 
-export function iniciarPonteRelogio(lerCfg: () => { fluido: string; altitude: number }): void {
+export function iniciarPonteRelogio(lerCfg: () => EscolhaFluido & { altitude: number }): void {
   if (iniciada) return;
   iniciada = true;
   void (async () => {

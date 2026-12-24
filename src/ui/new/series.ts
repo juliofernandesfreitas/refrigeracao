@@ -7,7 +7,7 @@ import type { Gravacao, PontoManifold, PontoVacuometro } from '../../core/gravac
 import { temperaturaSaturacao } from '../../core/saturacao';
 import { manometricaParaAbsoluta, type UnidadePressao } from '../../core/unidades';
 import { psiPara } from '../../bluetooth/painel';
-import { idDoFluido } from '../../foto/visor';
+import { fluidoDaConta, type EscolhaFluido } from '../../core/fluidoManifold';
 import { baldes } from './geometria';
 
 export interface PontoSerie {
@@ -48,12 +48,18 @@ export function contasDoPonto(p: PontoManifold, inicio: number, fluido: string, 
   };
 }
 
-/** Fluido da conta: o do manifold (gravado), se for conhecido; senão o do app. */
-export const fluidoDaGravacao = (g: Gravacao | null, fluidoApp: string) => (g ? idDoFluido(g.fluido) : null) ?? fluidoApp;
+/**
+ * Fluido da conta. Gravação terminada: o escolhido à mão naquele serviço, senão o do manifold naquele dia; a escolha
+ * de agora não mexe nela. Em andamento: a mesma regra do painel ao vivo.
+ */
+export function fluidoDaGravacao(g: Gravacao | null, e: EscolhaFluido): string {
+  if (g && g.fim !== null) return g.fluidoManual ?? fluidoDaConta(g.fluido, { fluido: e.fluido });
+  return fluidoDaConta(g?.fluido, e);
+}
 
 /** Os últimos `minutos` da gravação em `n` pontos iguais até `agora` (ms). */
-export function seriesManifold(g: Gravacao | null, agora: number, minutos: number, n: number, fluidoApp: string, unidade: UnidadePressao, altitude: number): SeriesManifold {
-  const fluido = fluidoDaGravacao(g, fluidoApp);
+export function seriesManifold(g: Gravacao | null, agora: number, minutos: number, n: number, escolha: EscolhaFluido, unidade: UnidadePressao, altitude: number): SeriesManifold {
+  const fluido = fluidoDaGravacao(g, escolha);
   const vazio = new Array<null>(n).fill(null);
   if (!g || g.manifold.length === 0) return { pontos: vazio, baixa: vazio, alta: vazio, sa: vazio, sr: vazio, fluido };
   const ate = (agora - g.inicio) / 1000;

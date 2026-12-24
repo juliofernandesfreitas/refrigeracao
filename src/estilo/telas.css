@@ -484,3 +484,17 @@ details.captura summary { cursor: pointer; min-height: var(--toque); display: fl
 .debate-escrever { margin: 0; }
 .debate-escrever > span { font-size: var(--fs-rotulo); font-weight: var(--fw-medio); }
 .debate-limpar { align-self: center; min-height: var(--toque); font-size: var(--fs-rotulo); }
+
+/* Fluido das contas ao vivo: do manifold ou escolhido à mão */
+.aviso-fluido { display: flex; gap: var(--e2); align-items: flex-start; padding: 10px 12px; border-radius: var(--raio-campo); background: var(--cor-atencao-fundo); color: var(--cor-tinta); font-size: var(--fs-rotulo); line-height: 1.4; }
+.aviso-fluido > .icone { flex: none; margin-top: 1px; color: var(--cor-atencao); }
+.aviso-fluido-corpo { flex: 1; min-width: 0; display: flex; flex-direction: column; gap: var(--e2); }
+.aviso-fluido-botoes { display: flex; flex-wrap: wrap; gap: var(--e2); }
+.aviso-fluido-botoes .botao { max-width: 100%; }
+.pm-fluido-botao { white-space: nowrap; display: inline-flex; align-items: center; gap: 4px; min-height: 44px; border: 0; color: inherit; }
+.pm-fluido-botao small { font-weight: var(--fw-medio); }
+.aviso-fluido b { white-space: nowrap; }
+.aviso-fluido-fechar { flex: none; display: grid; place-items: center; width: 44px; height: 44px; margin: -10px -12px 0 -4px; padding: 0; border: 0; background: none; color: inherit; }
+.modo-fluido-titulo { margin-top: var(--e3); }
+.modo-fluido-texto { display: flex; flex-direction: column; gap: 2px; min-width: 0; }
+.modo-fluido-texto small { font-weight: var(--fw-normal); color: var(--cor-tinta-suave); }
