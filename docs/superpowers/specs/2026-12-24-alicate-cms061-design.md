@@ -54,6 +54,8 @@ fatos do protocolo e escrever código próprio.
 - **Ficha "Alicate"** em Aparelhos, em todos os temas: função, AUTO/manual, HOLD, REL, bateria fraca, leitura grande,
   escala, visor secundário, mínimo, média e máximo calculados no app desde que conectou (zeram ao mudar de função) e
   as sete teclas. O visual segue a opção de prévia aprovada pelo técnico.
+- **Durante a troca:** as leituras das funções do caminho não entram no gráfico, na tabela nem no mínimo e máximo. Sem
+  mudança e com HOLD ligado, o aviso manda soltar o Segurar.
 - **Teclas:** o estado mostrado vem sempre do alicate, nunca do toque. Trocar a função nas teclas F1 a F4 atualiza a tela
   sozinho. No modo osciloscópio, a tela avisa que a onda só aparece no alicate.
 - **Corrente no Diagnóstico:** chave liga/desliga, ligada de início. Preenche "Corrente do compressor" só com função A AC,

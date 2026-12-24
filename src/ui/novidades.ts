@@ -15,6 +15,15 @@ export interface Novidade {
 
 export const NOVIDADES: readonly Novidade[] = [
   {
+    id: '2026-12-24 14:36',
+    versao: '0.1.167',
+    titulo: 'Alicate: gráfico limpo na troca de função',
+    itens: [
+      'As funções por onde o alicate só passa durante uma troca não entram mais no gráfico, na tabela nem no mínimo e máximo.',
+      'Se o alicate não trocar porque está em Segurar, o app avisa e diz o que fazer.',
+    ],
+  },
+  {
     id: '2026-12-24 13:58',
     versao: '0.1.166',
     titulo: 'Alicate: troca de função mais limpa',

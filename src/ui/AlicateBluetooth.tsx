@@ -29,6 +29,8 @@ let estatistica: Estatistica = SEM_ESTATISTICA;
 /** Leituras para o gráfico: juntam desde que conectou, com ou sem o gráfico aberto. */
 const historico = new HistoricoAlicate();
 let ultima: LeituraAlicate | null = null;
+/** O app está passando por outras funções: essas leituras não entram no gráfico, na tabela nem no mínimo e máximo. */
+let trocando = false;
 let estadoAnterior: SituacaoAlicate['estado'] = 'parado';
 
 function aoMudar(s: SituacaoAlicate) {
@@ -38,8 +40,10 @@ function aoMudar(s: SituacaoAlicate) {
   telaAcesa('alicate', s.estado === 'lendo' || s.reconectando);
   if (s.estado === 'lendo' && s.leitura && s.leitura !== ultima) {
     ultima = s.leitura;
-    estatistica = somarEstatistica(estatistica, s.leitura);
-    historico.anotar(s.leitura, Date.now());
+    if (!trocando) {
+      estatistica = somarEstatistica(estatistica, s.leitura);
+      historico.anotar(s.leitura, Date.now());
+    }
   }
   ouvintes.forEach((f) => f(s));
 }
@@ -136,6 +140,16 @@ const AVISO_TROCA: Record<Exclude<FimDaTroca, 'chegou'>, string> = {
   caiu: 'A conexão caiu no meio da troca. Confira a função no visor do alicate.',
 };
 
+/** Faz a troca com o registro das leituras parado e devolve o aviso para a tela ('' quando chegou). */
+async function semRegistrar(troca: () => Promise<FimDaTroca>): Promise<string> {
+  trocando = true;
+  try {
+    const fim = await troca();
+    if (fim === 'chegou') return '';
+    return fim === 'nao-mudou' && MAOS.ler()?.hold ? 'O alicate está em Segurar e não trocou. Toque em Segurar para soltar e tente de novo.' : AVISO_TROCA[fim];
+  } finally { trocando = false; }
+}
+
 const MAOS: MaosNoAlicate = {
   ler: () => { const x = situacaoAlicate(); return x.estado === 'lendo' ? x.leitura : null; },
   apertar: () => apertarTecla(1),
@@ -185,9 +199,9 @@ export function AlicateBluetooth({ unidade }: { unidade: UnidadePressao }) {
     const agora = MAOS.ler();
     if (agora && posicaoDe(agora) === alvo) return;
     setIndoPara(alvo);
-    const fim = await irParaFuncao(alvo, MAOS, recemChegado);
+    const aviso = await semRegistrar(() => irParaFuncao(alvo, MAOS, recemChegado));
     setIndoPara(null);
-    setAvisoTroca(fim === 'chegou' ? '' : AVISO_TROCA[fim]);
+    setAvisoTroca(aviso);
   };
 
   if (!temBluetooth()) {
@@ -287,10 +301,10 @@ export function AlicateBluetooth({ unidade }: { unidade: UnidadePressao }) {
     setSemHz(false);
     setIndoAuto(true);
     setIndoPara(posicao);
-    const fim = await voltarAoAutomatico(MAOS);
+    const aviso = await semRegistrar(() => voltarAoAutomatico(MAOS));
     setIndoAuto(false);
     setIndoPara(null);
-    setAvisoTroca(fim === 'chegou' ? '' : AVISO_TROCA[fim]);
+    setAvisoTroca(aviso);
   };
   const ocupado = indoPara !== null || indoAuto;
   const comAuto = temAutomatico(l);

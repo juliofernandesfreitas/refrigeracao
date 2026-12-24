@@ -59,6 +59,7 @@ function alicateDeMentira() {
   };
   return {
     tecla(codigo: number) {
+      if (codigo === 1 && e.hold) return; // em Segurar, não troca de função
       const bloco = BLOCOS_FALSOS.find((b) => b.includes(modo ?? ''));
       if (codigo === 1 && bloco) { modo = bloco[(bloco.indexOf(modo!) + 1) % bloco.length]; e = { ...base, hz: modo === 'hz' ? 1 : 0 }; }
       else if (codigo === 1) e = { ...base, dc: !e.dc };
