@@ -176,6 +176,7 @@
 :root[data-visual="new"] .menu-secao.menu-grupo { border-color: var(--nw-linha); }
 :root[data-visual="new"] .menu-grupo > .menu-secao-botao { font-weight: 700; }
 :root[data-visual="new"] .tema-opcao.ativo { background: #16304A; }
+:root[data-visual="new"] .menu-cartao .tema-opcao .menu-item-titulo { font-size: 13px; }
 :root[data-visual="new"] .menu-atalho-valor { background: var(--nw-azul); color: #fff; }
 
 /* Tabelas */
