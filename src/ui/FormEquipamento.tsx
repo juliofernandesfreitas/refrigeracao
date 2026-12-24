@@ -1,8 +1,7 @@
 import { useLayoutEffect, useRef, useState } from 'preact/hooks';
-import { fluido } from '../core/saturacao';
 import { nomePerfil } from '../core/perfis';
 import type { Config } from './config';
-import { BuscaFluido } from './comp/BuscaFluido';
+import { TrocaFluido } from './comp/BuscaFluido';
 import { Folha } from './comp/Folha';
 import { Icone } from './comp/Icone';
 import { lerNumero } from './campos';
@@ -60,7 +59,6 @@ export function FolhaEquipamento({ aberta, aoFechar, cfg, cadastro, equipamento,
   const foto = useRef<HTMLInputElement>(null);
   useLayoutEffect(() => { if (aberta) { setF(inicial(cadastro, equipamento, cfg)); setAviso(''); } }, [aberta, equipamento?.id]);
   const campo = (k: keyof Estado) => (e: Event) => setF((x) => ({ ...x, [k]: (e.currentTarget as HTMLInputElement).value }));
-  const rotuloFluido = (() => { try { return fluido(f.fluido).rotulo; } catch { return f.fluido; } })();
   const preenchido = [f.cliente, f.local, f.marca, f.modelo, f.serie].some((v) => v.trim() !== '');
 
   const salvar = () => {
@@ -134,8 +132,8 @@ export function FolhaEquipamento({ aberta, aoFechar, cfg, cadastro, equipamento,
           {cfg.perfis.map((p) => <option value={p.id}>{nomePerfil(p)}</option>)}
         </select>
       </label>
-      <p class="campo-rotulo">Fluido refrigerante: <strong>{rotuloFluido}</strong></p>
-      <BuscaFluido valor={f.fluido} aoEscolher={(id) => setF((x) => ({ ...x, fluido: id }))} rotulo="Trocar fluido" />
+      <p class="campo-rotulo">Fluido refrigerante</p>
+      <TrocaFluido valor={f.fluido} aoEscolher={(id) => setF((x) => ({ ...x, fluido: id }))} />
       <div class="campos-duplos">
         <label class="campo-livre">
           <span class="campo-rotulo">Carga nominal</span>

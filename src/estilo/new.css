@@ -76,6 +76,7 @@
 :root[data-visual="new"] body { background: var(--cor-fundo); font-size: 16px; line-height: 1.32; }
 :root[data-visual="new"] :is(h1, h2, h3) { letter-spacing: -0.4px; }
 :root[data-visual="new"] :focus-visible { outline: 3px solid #FFE591; outline-offset: -2px; }
+:root[data-visual="new"] .busca-fluido-caixa input:focus-visible { outline: none; } /* o contorno é da caixa inteira */
 :root[data-visual="new"] .painel-topo :focus-visible { outline-color: #FFE591; }
 /* O contorno da bandeira e o papaya não fazem parte deste tema: as caixas têm a linha fina #293340. */
 :root[data-visual="new"][data-contorno] :is(.cartao, .lado, .passos-numerados, .contexto-campo, .menu-cartao, .menu-grupo, .menu-atalho)::before { display: none; }

@@ -11,7 +11,7 @@ import type { ArExterno } from './automatico';
 import { fmt } from './campos';
 import { BotaoFichaFluido } from './FichaFluido';
 import { TempAmbiente } from './comp/TempAmbiente';
-import { BuscaFluido } from './comp/BuscaFluido';
+import { TrocaFluido } from './comp/BuscaFluido';
 import { Expansivel } from './comp/Expansivel';
 import { VinhosCliente } from './comp/VinhosCliente';
 import { comTempAmbiente } from './config';
@@ -53,7 +53,7 @@ export function Sistema({ cfg, set, prefs, setPrefs, arExterno }: Props) {
   );
 }
 
-/** Fluidos usados por último (botões) e a busca por número ou nome. */
+/** Fluido atual com a botija; tocar abre a biblioteca, com os usados por último na frente. */
 export function EscolhaFluido({ cfg, set, prefs, setPrefs, aoEscolher }: Pick<Props, 'cfg' | 'set' | 'prefs' | 'setPrefs'> & { aoEscolher?: () => void }) {
   const escolher = (id: string) => {
     set({ fluido: id });
@@ -61,18 +61,7 @@ export function EscolhaFluido({ cfg, set, prefs, setPrefs, aoEscolher }: Pick<Pr
     aoEscolher?.();
   };
   const recentes = prefs.fluidosRecentes.includes(cfg.fluido) ? prefs.fluidosRecentes : [cfg.fluido, ...prefs.fluidosRecentes].slice(0, 4);
-  return (
-    <>
-      <div class="chips">
-        {recentes.map((id) => (
-          <button type="button" class={`chip ${cfg.fluido === id ? 'ativo' : ''}`} aria-pressed={cfg.fluido === id} onClick={() => escolher(id)}>
-            {dadosFluido(id).rotulo}
-          </button>
-        ))}
-      </div>
-      <BuscaFluido valor={cfg.fluido} aoEscolher={escolher} />
-    </>
-  );
+  return <TrocaFluido valor={cfg.fluido} aoEscolher={escolher} recentes={recentes} />;
 }
 
 /** Tipo de sistema (perfil), com a faixa de temperatura do ambiente quando o perfil tem. */

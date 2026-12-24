@@ -27,11 +27,11 @@ function apelidos(f: Fluido): string[] {
 /** Grupos da lista completa, na ordem em que aparecem. */
 export const GRUPOS_FLUIDO: { id: GrupoFluido; nome: string }[] = [
   { id: 'comum', nome: 'Mais usados' },
-  { id: 'antigo', nome: 'Antigos (CFC, HCFC e históricos)' },
-  { id: 'hfc', nome: 'HFC e retrofits' },
-  { id: 'hfo', nome: 'Novos de baixo GWP (HFO)' },
+  { id: 'antigo', nome: 'Antigos' },
+  { id: 'hfc', nome: 'HFC' },
+  { id: 'hfo', nome: 'HFO novos' },
   { id: 'natural', nome: 'Naturais' },
-  { id: 'ultrabaixa', nome: 'Ultrabaixa temperatura' },
+  { id: 'ultrabaixa', nome: 'Ultrabaixa' },
 ];
 
 /** Fluidos do grupo: os comuns na ordem do dia a dia, os outros pelo número. */
