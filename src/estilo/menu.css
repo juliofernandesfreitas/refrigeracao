@@ -312,3 +312,10 @@ a.botao { text-decoration: none; }
 .menu-grupo > .menu-secao-botao .menu-item-icone {
   background: color-mix(in srgb, var(--cor-grupo, var(--cor-baixa)) 20%, transparent); color: var(--cor-grupo, var(--cor-baixa));
 }
+
+/* Endereço pela localização */
+.campo-endereco { display: flex; flex-direction: column; gap: var(--e2); margin-bottom: var(--e3); }
+.campo-endereco > .campo-livre { margin-bottom: 0; }
+.endereco-proposta { border: 1px solid var(--cor-divisoria); border-radius: 14px; padding: 10px 12px; }
+.endereco-proposta p { margin: 0 0 var(--e2); overflow-wrap: anywhere; }
+.endereco-credito { text-align: right; }

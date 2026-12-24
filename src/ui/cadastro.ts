@@ -167,7 +167,9 @@ export function gravarEquipamento(
     cli = { id: idCliente, nome, telefone: (d.telefone ?? '').trim(), endereco: (d.endereco ?? '').trim(), criado: agora, atualizado: agora };
     clientes = [...clientes, cli];
   } else if (cli && (d.telefone !== undefined || d.endereco !== undefined)) {
-    const novo = { ...cli, telefone: (d.telefone ?? cli.telefone).trim(), endereco: (d.endereco ?? cli.endereco).trim() };
+    // Aparelho novo para um cliente que já existe: campo em branco não apaga o telefone nem o endereço guardados.
+    const vale = (v: string | undefined, antes: string) => (v === undefined || (!idExistente && !v.trim()) ? antes : v.trim());
+    const novo = { ...cli, telefone: vale(d.telefone, cli.telefone), endereco: vale(d.endereco, cli.endereco) };
     if (novo.telefone !== cli.telefone || novo.endereco !== cli.endereco) {
       const atualizado = { ...novo, atualizado: agora };
       clientes = clientes.map((x) => (x.id === atualizado.id ? atualizado : x));
