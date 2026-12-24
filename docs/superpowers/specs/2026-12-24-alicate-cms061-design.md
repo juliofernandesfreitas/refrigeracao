@@ -54,6 +54,9 @@ fatos do protocolo e escrever código próprio.
 - **Ficha "Alicate"** em Aparelhos, em todos os temas: função, AUTO/manual, HOLD, REL, bateria fraca, leitura grande,
   escala, visor secundário, mínimo, média e máximo calculados no app desde que conectou (zeram ao mudar de função) e
   as sete teclas. O visual segue a opção de prévia aprovada pelo técnico.
+- **Escala direta:** Faixa abre as escalas no lugar das teclas. O app aperta Range até a escala pedida ficar travada, espera a
+  leitura firmar a cada toque (o primeiro tira do AUTO e às vezes já muda a escala) e para depois de uma volta. Escala menor que
+  o valor lido fica apagada. Capacitância e frequência não têm lista conferida: só "Próxima faixa".
 - **Durante a troca:** as leituras das funções do caminho não entram no gráfico, na tabela nem no mínimo e máximo. Sem
   mudança e com HOLD ligado, o aviso manda soltar o Segurar.
 - **Teclas:** o estado mostrado vem sempre do alicate, nunca do toque. Trocar a função nas teclas F1 a F4 atualiza a tela

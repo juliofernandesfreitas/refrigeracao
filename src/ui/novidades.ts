@@ -17,8 +17,10 @@ export const NOVIDADES: readonly Novidade[] = [
   {
     id: '2026-12-24 14:36',
     versao: '0.1.167',
-    titulo: 'Alicate: gráfico limpo na troca de função',
+    titulo: 'Alicate: escolha a escala direto',
     itens: [
+      'Toque em Faixa e as escalas aparecem: 20, 200 ou 600 A, de 2 a 1000 V, 20 e 200 mV DC, de 200 Ω a 100 MΩ. Toque numa e o app leva o alicate até ela.',
+      'Escala menor que o valor de agora fica apagada, porque só mostraria OL. Em capacitor e frequência, use Próxima faixa.',
       'As funções por onde o alicate só passa durante uma troca não entram mais no gráfico, na tabela nem no mínimo e máximo.',
       'Se o alicate não trocar porque está em Segurar, o app avisa e diz o que fazer.',
     ],
