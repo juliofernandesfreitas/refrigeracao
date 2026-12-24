@@ -129,7 +129,7 @@ class PlantaView(ctx: Context) : View(ctx) {
 
     init {
         setBackgroundColor(Color.parseColor("#2B3038"))
-        // A taxa da tela (120 Hz no movimento) é pedida pela PlantaActivity via TaxaDeQuadros.
+        // A taxa da tela (120 Hz) é pedida pela PlantaActivity via TaxaDeQuadros.
     }
 
     // ================= Fonte e páginas =================

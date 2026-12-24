@@ -24,7 +24,7 @@ import kotlinx.coroutines.withContext
 abstract class BaseActivity : Activity() {
     protected val escopo = CoroutineScope(SupervisorJob() + Dispatchers.Main.immediate)
     protected val repo: Repositorio get() = App.iniciar(this)
-    /** Pedido de taxa da tela: 120 Hz durante o movimento, a taxa escolhida no Refrigeração em repouso. */
+    /** Pedido de taxa da tela: sempre a maior que ela oferece (120 Hz no Galaxy S25 Ultra). */
     protected val taxa by lazy { TaxaDeQuadros(this) }
 
     override fun onCreate(savedInstanceState: Bundle?) {

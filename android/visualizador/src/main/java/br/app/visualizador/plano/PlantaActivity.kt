@@ -302,7 +302,7 @@ class PlantaActivity : BaseActivity(), PlantaView.Ouvinte {
 
     override fun aoInteragir(ativo: Boolean) {
         interagindo = ativo
-        taxa.movimento(ativo) // 120 Hz enquanto arrasta e amplia; a taxa escolhida no Refrigeração em repouso
+        taxa.movimento(ativo) // marca o trecho de interação para a medição
         if (!ativo) { ultimoVsync = 0; monitor.limparAoVivo() }
     }
 
