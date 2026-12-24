@@ -61,6 +61,18 @@ conexão, manifold, vacuômetro e alicate ligados juntos.
 
 ## Etapa 2
 
+**Decidido com o técnico:** a tela normal mostra só os números; tocar no número abre o gráfico e Voltar fecha. São cinco
+modelos, trocados por miniatura: Linha com preenchimento, Tela 3D, Partidas sobrepostas, Saindo do alicate e Três canais
+(corrente, alta e baixa). Sai em partes, para ele testar a leveza do 3D no celular dele:
+
+1. Linha e Tela 3D, com zoom, tela cheia, tabela, pausa, apagar e planilha.
+2. Os outros três modelos (Partidas depois de duas partidas; Três canais só com o manifold ligado).
+3. Salvar e reabrir junto com pressões e vácuo, e o alarme sonoro.
+
+O alicate não manda a onda pelo Bluetooth: os gráficos mostram o valor ao longo do tempo, nunca uma onda desenhada.
+O 3D usa WebGL2 direto, sem biblioteca; sem WebGL2, fica só a Linha.
+
+
 - Gráfico ao vivo com zoom nos dois eixos, volta a 1:1 e tela cheia; tabela com número, função, valor, unidade e hora.
 - Pausar, apagar, salvar, reabrir gravações e exportar CSV.
 - Gravação junto com pressões e vácuo, no mesmo arquivo do atendimento. Gravações antigas continuam abrindo.

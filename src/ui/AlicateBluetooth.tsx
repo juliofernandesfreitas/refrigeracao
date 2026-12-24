@@ -8,6 +8,8 @@ import {
   SEM_ESTATISTICA, TECLAS, correnteParaDiagnostico, enderecoBluetooth, escalaDe, marcasDaEscala, modoManual, textoDoVisor, somarEstatistica, type Estatistica, type LeituraAlicate, type TeclaAlicate,
 } from '../bluetooth/cms061';
 import { abrirLocalizacao, abrirPermissoes, ble, temBluetooth } from '../bluetooth/plugin';
+import { HistoricoAlicate } from '../core/historicoAlicate';
+import { GraficoAlicate } from './alicate/GraficoAlicate';
 import { fmt } from './campos';
 import { Chave } from './comp/Chave';
 import { Icone } from './comp/Icone';
@@ -20,6 +22,8 @@ const CHAVE_ALICATE = 'refrigeracao.alicate.v1';
 let conexao: AlicateAoVivo | null = null;
 const ouvintes = new Set<(s: SituacaoAlicate) => void>();
 let estatistica: Estatistica = SEM_ESTATISTICA;
+/** Leituras para o gráfico: juntam desde que conectou, com ou sem o gráfico aberto. */
+const historico = new HistoricoAlicate();
 let ultima: LeituraAlicate | null = null;
 let estadoAnterior: SituacaoAlicate['estado'] = 'parado';
 
@@ -31,6 +35,7 @@ function aoMudar(s: SituacaoAlicate) {
   if (s.estado === 'lendo' && s.leitura && s.leitura !== ultima) {
     ultima = s.leitura;
     estatistica = somarEstatistica(estatistica, s.leitura);
+    historico.anotar(s.leitura, Date.now());
   }
   ouvintes.forEach((f) => f(s));
 }
@@ -123,6 +128,7 @@ export function AlicateBluetooth() {
   const ligada = useCorrenteNoDiagnostico();
   const [falhou, setFalhou] = useState(false);
   const [descobrir, setDescobrir] = useState(false);
+  const [grafico, setGrafico] = useState(false);
   const [endereco, setEndereco] = useState('');
   useEffect(() => { if (temBluetooth()) void conectarAlicateAoAbrir(); }, []);
   const relogioFalha = useRef<ReturnType<typeof setTimeout>>();
@@ -136,6 +142,8 @@ export function AlicateBluetooth() {
       </section>
     );
   }
+
+  if (grafico) return <GraficoAlicate s={s} historico={historico} aoFechar={() => setGrafico(false)} />;
 
   const l = s.leitura;
   if (s.estado !== 'lendo' || !l) {
@@ -159,6 +167,7 @@ export function AlicateBluetooth() {
               {s.falta === 'permissao' && <button type="button" class="botao botao-secundario" onClick={() => void abrirPermissoes()}>Abrir as permissões do app</button>}
               <p class="nota">Ligue o alicate OWON CMS061, segure a tecla Tab até o símbolo do Bluetooth aparecer no visor e toque em Conectar. Feche o iMeter antes: o alicate conversa com um aplicativo por vez.</p>
               <button type="button" class="botao botao-principal" onClick={() => void conectarAlicate()}><Icone nome="bluetooth" />Conectar ao alicate</button>
+              {historico.pontos.length > 0 && <button type="button" class="botao botao-secundario" onClick={() => setGrafico(true)}>Ver o gráfico das leituras</button>}
             </>
           )}
       </section>
@@ -226,10 +235,11 @@ export function AlicateBluetooth() {
         {semRotulo
           ? <p class="ali-osc">O alicate está no osciloscópio. A onda só aparece no visor dele. Toque de leve na tecla de ligar do alicate para voltar às medições.</p>
           : (
-            <div role="img" aria-label={`${l.nome}: ${l.texto} ${l.unidade}`}>
-              <p class={`ali-valor${textoDoVisor(l).length > 6 ? ' longo' : ''}`}>{textoDoVisor(l)}</p>
-              {l.unidade && <p class="ali-unidade"><SimboloFuncao funcao={l.funcao} />{l.unidade}</p>}
-            </div>
+            <button type="button" class="ali-abrir" aria-label={`${l.nome}: ${l.texto} ${l.unidade}. Abrir o gráfico`} onClick={() => setGrafico(true)}>
+              <span class={`ali-valor${textoDoVisor(l).length > 6 ? ' longo' : ''}`}>{textoDoVisor(l)}</span>
+              {l.unidade && <span class="ali-unidade"><SimboloFuncao funcao={l.funcao} />{l.unidade}</span>}
+              <span class="ali-dica">Toque no número para ver o gráfico</span>
+            </button>
           )}
         {escala !== null && <ReguaAlicate marcas={marcasDaEscala(escala)} cheio={cheio} estourou={l.texto === 'OL'} />}
         {l.borneErrado && <p class="ali-alerta" role="alert"><Icone nome="alerta" />Ponta no borne errado: confira as pontas do alicate.</p>}
