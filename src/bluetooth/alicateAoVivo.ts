@@ -24,6 +24,8 @@ export interface SituacaoAlicate {
   reconectando: boolean;
   /** Aparelhos por perto na última procura: com nome primeiro, sinal mais forte antes. */
   aparelhos: AparelhoPerto[];
+  /** O que falta liberar no celular para a procura funcionar. */
+  falta: 'localizacao' | 'permissao' | null;
 }
 
 /** Sem leitura nova por tanto tempo (ms) com a conexão "viva": derruba e reconecta. */
@@ -33,11 +35,13 @@ export const SEM_LEITURA_ALICATE_MS = 5000;
  * Só quando está muda, porque o Android ignora, sem avisar, quem começa mais de 5 procuras em 30 s.
  */
 const REFAZER_PROCURA_MS = 5000;
+/** Procura contínua do Android (SCAN_MODE_LOW_LATENCY): acha mais rápido, e só fica ligada enquanto procura. */
+const PROCURA_RAPIDA = 2;
 
 const espera = (ms: number) => new Promise<void>((r) => setTimeout(r, ms));
 
 export class AlicateAoVivo {
-  private s: SituacaoAlicate = { estado: 'parado', leitura: null, quando: null, erro: null, reconectando: false, aparelhos: [] };
+  private s: SituacaoAlicate = { estado: 'parado', leitura: null, quando: null, erro: null, reconectando: false, aparelhos: [], falta: null };
   private iniciado = false;
   private id: string | null = null;
   /** Muda a cada conexão, queda ou desconexão: o que é de uma tentativa antiga é ignorado. */
@@ -73,11 +77,13 @@ export class AlicateAoVivo {
     let muda = 0;
     this.mudar({ aparelhos: [] });
     const limite = this.op.tempoProcura ?? 15000;
-    for (let t = 0; t < limite && !achado && vez === this.vez; t += 250, muda += 250) {
+    // Sem Localização o Android não entrega nada: não adianta esperar o tempo todo.
+    const semLocalizacao = !(await this.localizacaoLigada());
+    for (let t = 0; t < (semLocalizacao && this.s.aparelhos.length === 0 ? REFAZER_PROCURA_MS : limite) && !achado && vez === this.vez; t += 250, muda += 250) {
       if (t === 0 || muda >= REFAZER_PROCURA_MS) {
         muda = 0;
         if (t > 0) { try { await this.ble.stopLEScan(); } catch { /* já parou */ } }
-        await this.ble.requestLEScan({ allowDuplicates: true }, (r: ScanResult) => {
+        await this.ble.requestLEScan({ allowDuplicates: true, scanMode: PROCURA_RAPIDA }, (r: ScanResult) => {
           if (vez !== this.vez) return;
           muda = 0;
           const nomes = [nomeDoAnuncio(r.rawAdvertisement), limparNome(r.localName ?? ''), limparNome(r.device.name ?? '')];
@@ -90,6 +96,19 @@ export class AlicateAoVivo {
     // Se o técnico escolheu na lista, quem para a procura é o escolher().
     if (vez === this.vez) { try { await this.ble.stopLEScan(); } catch { /* já parou */ } }
     return achado;
+  }
+
+  private async localizacaoLigada(): Promise<boolean> {
+    try { return (await this.ble.localizacaoLigada?.()) ?? true; } catch { return true; }
+  }
+
+  /** Nenhum aparelho apareceu, nem de outra marca: o problema está no celular, não no alicate. */
+  private async nadaPorPerto(vez: number) {
+    const ligada = await this.localizacaoLigada();
+    if (vez !== this.vez) return;
+    this.mudar(ligada
+      ? { estado: 'erro', erro: 'O celular não mostrou nenhum aparelho Bluetooth. Desligue e ligue o Bluetooth do celular, espere meio minuto e procure de novo. O alicate precisa estar com o símbolo do Bluetooth no visor (tecla Tab) e com o app iMeter fechado.' }
+      : { estado: 'erro', falta: 'localizacao', erro: 'A Localização (GPS) do celular está desligada. Sem ela, o Android não mostra os aparelhos Bluetooth ao app. Ligue a Localização e procure de novo.' });
   }
 
   /** Guarda o aparelho visto; só avisa a tela quando aparece um novo ou quando chega o nome. */
@@ -123,7 +142,7 @@ export class AlicateAoVivo {
     if (this.s.estado !== 'parado' && this.s.estado !== 'erro') return;
     if (!auto) { this.parouManual = false; this.funcionou = false; this.mudar({ reconectando: false }); }
     const vez = ++this.vez;
-    this.mudar({ estado: 'conectando', erro: null, leitura: null, quando: null });
+    this.mudar({ estado: 'conectando', erro: null, leitura: null, quando: null, falta: null });
     try {
       if (!this.iniciado) { await this.ble.initialize(); this.iniciado = true; }
       if (!(await this.ble.isEnabled())) await this.ble.requestEnable();
@@ -140,9 +159,8 @@ export class AlicateAoVivo {
         id = await this.procurar(vez);
         if (vez !== this.vez) return;
         if (!id) {
-          this.mudar({ estado: 'erro', erro: this.s.aparelhos.length > 0
-            ? 'Não reconheci o alicate pelo nome. Se o nome foi trocado, escolha o aparelho na lista em Aparelhos › Alicate. Se ele não estiver na lista, segure a tecla Tab até aparecer o Bluetooth no visor, feche o app iMeter e procure de novo.'
-            : 'Alicate não encontrado. Ligue o CMS061, segure a tecla Tab até aparecer o Bluetooth no visor, feche o app iMeter e toque em Conectar de novo.' });
+          if (this.s.aparelhos.length === 0) { await this.nadaPorPerto(vez); return; }
+          this.mudar({ estado: 'erro', erro: 'Não reconheci o alicate pelo nome. Se o nome foi trocado, escolha o aparelho na lista em Aparelhos › Alicate. Se ele não estiver na lista, segure a tecla Tab até aparecer o Bluetooth no visor, feche o app iMeter e procure de novo.' });
           return;
         }
         this.mudar({ estado: 'conectando' });
@@ -169,6 +187,11 @@ export class AlicateAoVivo {
       await this.falhar('O alicate conectou mas não mandou as leituras. Feche o app iMeter de vez, desligue e ligue o alicate e toque em Conectar de novo.');
     } catch (e) {
       if (vez !== this.vez) return;
+      if (/permission denied/i.test(e instanceof Error ? e.message : String(e))) {
+        await this.falhar('Falta permissão para usar o Bluetooth. Nas permissões do app, libere Dispositivos por perto e Localização (com a opção Exata ligada) e procure de novo.');
+        this.mudar({ falta: 'permissao' });
+        return;
+      }
       await this.falhar(`Não deu para conectar: ${e instanceof Error ? e.message : String(e)}`);
     }
   }
@@ -260,6 +283,6 @@ export class AlicateAoVivo {
     const id = this.id;
     this.id = null;
     await this.soltar(id);
-    this.mudar({ estado: 'parado', erro: null, reconectando: false, aparelhos: [] });
+    this.mudar({ estado: 'parado', erro: null, reconectando: false, aparelhos: [], falta: null });
   }
 }

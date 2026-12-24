@@ -82,6 +82,36 @@ describe('conexão ao vivo com o alicate', () => {
     expect(f.conectados).toEqual(['A1']);
     expect(a.situacao().estado).toBe('lendo');
   });
+  it('nenhum aparelho e Localização desligada: diz o motivo e não gasta os 15 s', async () => {
+    const { f, novo } = alicateFalso();
+    f.ble.requestLEScan = async () => { f.procuras++; };
+    f.ble.localizacaoLigada = async () => false;
+    let pausas = 0;
+    const a = novo({ pausa: async () => { pausas++; } });
+    await a.conectar();
+    expect(a.situacao()).toMatchObject({ estado: 'erro', falta: 'localizacao' });
+    expect(a.situacao().erro).toMatch(/Localização/);
+    expect(pausas * 250).toBeLessThanOrEqual(5000);
+    f.ble.localizacaoLigada = async () => true;
+    await a.conectar();
+    expect(a.situacao()).toMatchObject({ estado: 'erro', falta: null });
+    expect(a.situacao().erro).toMatch(/nenhum aparelho/);
+  });
+  it('Localização desligada, mas o alicate apareceu: conecta normalmente', async () => {
+    const { f, novo } = alicateFalso();
+    f.ble.localizacaoLigada = async () => false;
+    const a = novo();
+    await a.conectar();
+    expect(a.situacao()).toMatchObject({ estado: 'lendo', falta: null });
+  });
+  it('permissão negada: explica qual liberar', async () => {
+    const { f, novo } = alicateFalso();
+    f.ble.initialize = async () => { throw new Error('Permission denied.'); };
+    const a = novo();
+    await a.conectar();
+    expect(a.situacao()).toMatchObject({ estado: 'erro', falta: 'permissao' });
+    expect(a.situacao().erro).toMatch(/Dispositivos por perto/);
+  });
   it('nome trocado: mostra os aparelhos por perto e conecta no escolhido', async () => {
     const { f, novo } = alicateFalso({ nome: 'Meu alicate' });
     const a = novo();

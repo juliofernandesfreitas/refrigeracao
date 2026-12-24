@@ -15,6 +15,15 @@ export interface Novidade {
 
 export const NOVIDADES: readonly Novidade[] = [
   {
+    id: '2026-12-24 01:50',
+    versao: '0.1.144',
+    titulo: 'Alicate: o app diz por que não achou',
+    itens: [
+      'Com a Localização (GPS) do celular desligada, o Android não mostra os aparelhos Bluetooth ao app. Agora a tela do alicate avisa e traz o botão "Ligar a Localização".',
+      'Se faltar permissão, o aviso diz qual liberar e abre as permissões do app. A procura do alicate também ficou mais rápida.',
+    ],
+  },
+  {
     id: '2026-12-24 01:40',
     versao: '0.1.143',
     titulo: 'Baixar sempre o APK mais novo',

@@ -13,6 +13,7 @@ export const temBluetooth = () => modoTesteLigado() || (Capacitor.isNativePlatfo
 const bleReal: Ble = {
   initialize: () => BleClient.initialize(),
   isEnabled: () => BleClient.isEnabled(),
+  localizacaoLigada: () => BleClient.isLocationEnabled(),
   requestEnable: () => BleClient.requestEnable(),
   requestLEScan: (op, cb) => BleClient.requestLEScan(op, cb),
   stopLEScan: () => BleClient.stopLEScan(),
@@ -33,6 +34,7 @@ const atual = (): Ble => (falsoNoEndereco || modoTesteLigado() ? falso : bleReal
 export const ble: Ble = {
   initialize: () => atual().initialize(),
   isEnabled: () => atual().isEnabled(),
+  localizacaoLigada: async () => (await atual().localizacaoLigada?.()) ?? true,
   requestEnable: () => atual().requestEnable(),
   requestLEScan: (op, cb) => atual().requestLEScan(op, cb),
   stopLEScan: () => atual().stopLEScan(),
@@ -44,3 +46,7 @@ export const ble: Ble = {
   writeWithoutResponse: (id, s, c, v) => atual().writeWithoutResponse(id, s, c, v),
   startNotifications: (id, s, c, cb) => atual().startNotifications(id, s, c, cb),
 };
+
+/** Abre no celular a tela da Localização ou a das permissões do app. */
+export const abrirLocalizacao = () => BleClient.openLocationSettings().catch(() => { /* celular sem essa tela */ });
+export const abrirPermissoes = () => BleClient.openAppSettings().catch(() => { /* celular sem essa tela */ });
