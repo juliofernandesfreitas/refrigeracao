@@ -27,3 +27,16 @@ Todas as alterações relevantes do projeto Simulador Vulkan são registradas aq
   4. Registrada na seção de **Revisão Arquitetural** a auto-revisão pré-PoC (`REV-01` a `REV-06`) e a pendência explícita **`REV-07`** informando que eventual revisão técnica independente externa ainda não consta no repositório.
   5. Atualizados [`04-ESTADO-ATUAL.md`](./04-ESTADO-ATUAL.md), [`06-VALIDACAO-E-TESTES.md`](./06-VALIDACAO-E-TESTES.md) e [`09-HANDOFF.md`](./09-HANDOFF.md), preservando integralmente [`01-AUDITORIA-ARQUITETURAL.md`](./01-AUDITORIA-ARQUITETURAL.md) e [`02-ARQUITETURA-VULKAN.md`](./02-ARQUITETURA-VULKAN.md).
 - **Situação:** Aguardando execução/coleta da **Etapa 02A** e autorização expressa do responsável antes de iniciar qualquer implementação (Etapa 02B).
+
+## [Etapa 02A — Parte 1] — 2026-12-24 — Script PowerShell Windows para Diagnóstico Inicial via ADB
+
+- **Branch:** `feat/simulador-vulkan` (sobre commit `432df1d`)
+- **Agente:** Google Antigravity
+- **Escopo:** Implementação exclusiva da Parte 1 da Etapa 02A (ferramenta auxiliar de leitura via ADB; zero código Vulkan, zero motores científicos, zero alteração no aplicativo/BCCT, sem merge na `main`).
+- **O que foi realizado:**
+  1. Criado [`tools/medir-simulador/coletar-baseline-s25u.ps1`](../../tools/medir-simulador/coletar-baseline-s25u.ps1) para Windows PowerShell (5.1+ / 7+), operando **100% em modo somente leitura**.
+  2. Implementada detecção do Samsung Galaxy S25 Ultra via ADB (`adb devices -l` + `getprop`), verificação de resolução, densidade, taxa de atualização, versão do Android/WebView, estado da bateria, memória (sistema e PSS do app), CPU e estado térmico (`thermalservice`), com gravação datada em pasta de relatórios (`resumo-baseline-02a.txt`, `dados-baseline-02a.json` e `brutos/`).
+  3. Implementado tratamento de erros de ADB ausente, falta de permissão (`unauthorized` / SELinux), múltiplos aparelhos e desconexão, com mensagens simples em português do Brasil.
+  4. Atualizado [`09-HANDOFF.md`](./09-HANDOFF.md).
+- **Situação:** Aguardando execução do script no Windows com o Galaxy S25 Ultra conectado para avançar na coleta da **Etapa 02A**; implementação Vulkan (**V0.1 / Etapa 02B**) segue aguardando autorização expressa.
+

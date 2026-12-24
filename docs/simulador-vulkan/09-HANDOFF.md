@@ -31,9 +31,9 @@ Evoluir o simulador existente no aplicativo **Refrigeração** (`juliofernandesf
 
 ## 3. Etapa Atual e Última Atividade Concluída
 
-- **Etapa atual:** **Documentação e Coordenação Incremental concluídas (aguardando Etapa 02A / autorização de V0.1).**
-- **Última atividade concluída:** Criação de [`10-COORDENACAO-CHATGPT.md`](./10-COORDENACAO-CHATGPT.md) e atualização de [`03-PLANO-IMPLEMENTACAO.md`](./03-PLANO-IMPLEMENTACAO.md) e deste `09-HANDOFF.md` para formalizar a estratégia de entregas incrementais (`V0.1` → `V0.2` → `V0.3` → `V0.4` → `V1.0`), deixando explícito que a primeira versão utilizável (`V0.2`) utilizará a BCCT existente sem aguardar os cinco motores científicos.
-- **Próxima etapa (aguardando execução/autorização):** Coleta do baseline físico da **Etapa 02A** no Galaxy S25 Ultra e confirmação da pendência `REV-07` antes de autorizar a codificação de **V0.1 (Etapa 02B)**.
+- **Etapa atual:** **Etapa 02A — Parte 1 implementada (script de diagnóstico inicial ADB pronto para execução no Windows).**
+- **Última atividade concluída:** Criação do script PowerShell somente leitura [`tools/medir-simulador/coletar-baseline-s25u.ps1`](../../tools/medir-simulador/coletar-baseline-s25u.ps1) para detectar o Samsung Galaxy S25 Ultra via ADB, verificar resolução, taxa de atualização, versão do Android, bateria, memória, CPU e estado térmico, salvar relatórios datados e tratar erros de ADB/permissão/desconexão em português. Nenhum código Vulkan ou motor científico foi implementado.
+- **Próxima etapa (aguardando execução/autorização):** Executar `coletar-baseline-s25u.ps1` no Windows com o Galaxy S25 Ultra físico conectado, prosseguir para a coleta completa dos cenários B1–B8 da **Etapa 02A** e confirmar a pendência `REV-07` antes de autorizar a codificação de **V0.1 (Etapa 02B)**.
 
 ---
 
@@ -41,7 +41,7 @@ Evoluir o simulador existente no aplicativo **Refrigeração** (`juliofernandesf
 
 - **Branch de trabalho:** `feat/simulador-vulkan`
 - **Commit base na `main` (intacta):** `3cd7f5e` (`Diagrama elétrico gráfico em mais 7 Full Gauge, 2º lote (#120)`)
-- **Checkpoints anteriores na branch:** `f4e2b93` (Checkpoint 01), `1ce3a5c` (Checkpoint 02)
+- **Checkpoints anteriores na branch:** `f4e2b93` (Checkpoint 01), `1ce3a5c` (Checkpoint 02), `432df1d` (`10-COORDENACAO-CHATGPT.md`)
 - **Último commit na branch:** consultar `git log -n 1 --oneline` em `feat/simulador-vulkan`.
 
 ---
@@ -52,17 +52,18 @@ Evoluir o simulador existente no aplicativo **Refrigeração** (`juliofernandesf
   - `docs/simulador-vulkan/00-CONTEXTO-PROJETO.md`
   - `docs/simulador-vulkan/01-AUDITORIA-ARQUITETURAL.md`
   - `docs/simulador-vulkan/02-ARQUITETURA-VULKAN.md`
+  - `docs/simulador-vulkan/03-PLANO-IMPLEMENTACAO.md`
   - `docs/simulador-vulkan/04-ESTADO-ATUAL.md`
   - `docs/simulador-vulkan/05-DECISOES-TECNICAS.md`
   - `docs/simulador-vulkan/06-VALIDACAO-E-TESTES.md`
   - `docs/simulador-vulkan/07-BENCHMARKS.md`
-  - `docs/simulador-vulkan/08-HISTORICO-ALTERACOES.md`
-- **Criado nesta atualização (somente documentação):**
   - `docs/simulador-vulkan/10-COORDENACAO-CHATGPT.md`
-- **Atualizados nesta atualização (somente documentação):**
-  - `docs/simulador-vulkan/03-PLANO-IMPLEMENTACAO.md`
+- **Criado nesta atualização (Etapa 02A — Parte 1):**
+  - `tools/medir-simulador/coletar-baseline-s25u.ps1`
+- **Atualizados nesta atualização:**
+  - `docs/simulador-vulkan/08-HISTORICO-ALTERACOES.md`
   - `docs/simulador-vulkan/09-HANDOFF.md`
-- **Modificados no código-fonte:** **NENHUM (0 arquivos).**
+- **Modificados no código-fonte do aplicativo/simulador/BCCT:** **NENHUM (0 arquivos).**
 - **Removidos:** **NENHUM (0 arquivos).**
 
 ---
