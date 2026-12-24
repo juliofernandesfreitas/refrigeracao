@@ -18,8 +18,7 @@ import {
   type AcessoriosComerciais, type CircuitDiagramState, type DiagnosticScenarioId, type EstadoFisicoId,
   type PrincipioCompressor, type TipoExpansao,
 } from '../../core/simulador';
-import { fluido } from '../../core/saturacao';
-import { BuscaFluido } from '../comp/BuscaFluido';
+import { TrocaFluido } from '../comp/BuscaFluido';
 import type { Leituras } from '../../core/diagnostico';
 import type { Campos } from '../leituras';
 import { SimuladorAoVivo } from './SimuladorAoVivo';
@@ -267,8 +266,7 @@ export function SimuladorLaboratorio({ cfg }: { cfg: Config }) {
               nomes={{ INTERNAL: 'Interna', EXTERNAL: 'Externa' }} aoEscolher={(valor) => despachar({ tipo: 'equalizacao', valor })} />
           </>
         )}
-        <BuscaFluido rotulo={`Fluido: ${fluido(vm.fluido).rotulo}`} valor={vm.fluido}
-          aoEscolher={(valor) => despachar({ tipo: 'fluido', valor })} />
+        <TrocaFluido valor={vm.fluido} aoEscolher={(valor) => despachar({ tipo: 'fluido', valor })} />
       </section>
     </div>
   );
