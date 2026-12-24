@@ -15,6 +15,14 @@ export interface Novidade {
 
 export const NOVIDADES: readonly Novidade[] = [
   {
+    id: '2026-12-24 02:00',
+    versao: '0.1.145',
+    titulo: 'Alicate: conectar pelo endereço (MAC)',
+    itens: [
+      'Em Aparelhos › Alicate, digite o endereço que aparece no iMeter embaixo do nome do alicate. O app conecta direto, sem depender da procura, e guarda para as próximas vezes.',
+    ],
+  },
+  {
     id: '2026-12-24 01:50',
     versao: '0.1.144',
     titulo: 'Alicate: o app diz por que não achou',
