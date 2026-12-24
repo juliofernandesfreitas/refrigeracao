@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import {
-  SEM_ESTATISTICA, TECLAS, codigosParaDescobrir, comandoTecla, correnteParaDiagnostico, escalaDe, lerQuadros, montarQuadro, nomeDeAlicate, somarEstatistica,
+  SEM_ESTATISTICA, TECLAS, codigosParaDescobrir, comandoTecla, correnteParaDiagnostico, escalaDe, lerQuadros, marcasDaEscala, modoManual, montarQuadro, nomeDeAlicate, somarEstatistica,
 } from '../src/bluetooth/cms061';
 
 const hex = (s: string) => Uint8Array.from(s.trim().split(/\s+/).map((x) => parseInt(x, 16)));
@@ -92,6 +92,19 @@ describe('escala, teclas e nome', () => {
     expect([2, 1, 0].map((c) => escalaDe(ac(1, 4, c)))).toEqual([20, 200, 600]);
     expect([4, 3, 2, 1].map((casas) => escalaDe(lerQuadros(montarQuadro({ funcao: 0, contagem: 1, casas }))[0]))).toEqual([2, 20, 200, 1000]);
     expect(escalaDe(lerQuadros(montarQuadro({ funcao: 13, contagem: 1, casas: 1 }))[0])).toBeNull();
+  });
+  it('escala fixa na continuidade (200 Ω) e no diodo (3 V), também em OL, como no visor', () => {
+    const l = (funcao: number, casas: number) => lerQuadros(montarQuadro({ funcao, contagem: 0, casas, estado: 0 }))[0];
+    expect(l(11, 7).texto).toBe('OL');
+    expect([l(11, 7), l(11, 2), l(10, 7), l(10, 4)].map(escalaDe)).toEqual([200, 200, 3, 3]);
+    expect(escalaDe(l(4, 7))).toBeNull(); // resistência em OL: o quadro não diz a faixa
+  });
+  it('números da régua como no visor', () => {
+    expect([200, 20, 2, 3, 600].map(marcasDaEscala)).toEqual([[0, 50, 100, 150, 200], [0, 5, 10, 15, 20], [0, 0.5, 1, 1.5, 2], [0, 1, 2, 3], [0, 200, 400, 600]]);
+  });
+  it('MANUAL: função com faixa e sem AUTO; ciclo ativo e NCV não têm faixa', () => {
+    const l = (funcao: number, estado: number) => lerQuadros(montarQuadro({ funcao, contagem: 1, casas: 1, estado }))[0];
+    expect([l(1, 0), l(1, 4), l(11, 0), l(10, 0), l(7, 0), l(13, 0)].map(modoManual)).toEqual([true, false, true, true, false, false]);
   });
   it('teclas do iMeter', () => {
     expect(TECLAS.map((t) => t.codigo)).toEqual([1, 2, 3, 4, 5, 6, 0x0d]);

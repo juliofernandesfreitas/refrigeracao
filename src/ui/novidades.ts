@@ -15,6 +15,16 @@ export interface Novidade {
 
 export const NOVIDADES: readonly Novidade[] = [
   {
+    id: '2026-12-24 02:20',
+    versao: '0.1.146',
+    titulo: 'Alicate: tela igual ao visor',
+    itens: [
+      'Símbolos do alicate ao lado da unidade: continuidade, diodo, AC (~) e DC (⎓).',
+      'Régua com risquinhos e setinha, como no visor. Continuidade (200 Ω) e diodo (3 V) agora mostram a faixa e a régua.',
+      'Etiqueta MANUAL quando a faixa está travada, e mínimo, média e máximo sempre em uma linha só.',
+    ],
+  },
+  {
     id: '2026-12-24 02:00',
     versao: '0.1.145',
     titulo: 'Alicate: conectar pelo endereço (MAC)',

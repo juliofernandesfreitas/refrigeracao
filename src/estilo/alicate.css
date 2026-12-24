@@ -2,7 +2,7 @@
    O visor é escuro em todos os temas, como o do aparelho; o resto usa as cores do tema. */
 .ali { display: flex; flex-direction: column; gap: var(--e3); margin-top: var(--e3); }
 .ali-topo { display: flex; align-items: center; justify-content: space-between; gap: var(--e2); }
-.ali-topo .pm-status { margin: 0; color: var(--cor-tinta); }
+.ali-topo .pm-status { margin: 0; color: var(--cor-tinta); white-space: nowrap; }
 .ali-visor { background: #141B25; color: #F6F9FF; border: 1px solid #293340; border-radius: 20px; padding: var(--e4); }
 .ali-etiquetas { display: flex; flex-wrap: wrap; align-items: center; gap: 6px; }
 .ali-etiqueta { padding: 5px 11px; border-radius: 999px; font-size: 14px; font-weight: 700; background: #26384C; color: #DCE8F5; }
@@ -12,20 +12,28 @@
 .ali-faixa { margin-left: auto; color: #B1BECE; font-size: 14px; }
 .ali-sub { margin: 10px 0 0; text-align: right; color: #B1BECE; font-size: 16px; }
 .ali-sub b { color: #F6F9FF; }
-.ali-valor { margin: 10px 0 0; text-align: right; color: #FFD23F; font-size: clamp(56px, 22vw, 92px); font-weight: 700; line-height: 1.05; letter-spacing: -0.03em;
+.ali-valor { margin: 10px 0 0; text-align: right; color: #FFD23F; font-size: clamp(54px, 19vw, 92px); font-weight: 700; line-height: 1.05; letter-spacing: 0.02em;
   font-variant-numeric: tabular-nums; white-space: nowrap; }
-.ali-valor.longo { font-size: clamp(42px, 16vw, 68px); }
-.ali-valor small { margin-left: 8px; color: #F6F9FF; font-size: 0.38em; letter-spacing: 0; }
+.ali-valor.longo { font-size: clamp(42px, 15vw, 72px); }
+.ali-unidade { display: flex; align-items: center; justify-content: flex-end; gap: 12px; margin: 2px 0 0; color: #FFD23F; font-size: 32px; font-weight: 700; line-height: 1.15; }
+.ali-simbolo { height: 30px; width: auto; color: #F6F9FF; }
 .ali-osc { margin: var(--e3) 0 0; font-size: 16px; line-height: 1.45; }
-.ali-escala { margin-top: var(--e3); }
-.ali-barra { height: 12px; border-radius: 999px; background: #0A111A; overflow: hidden; }
+.ali-escala { position: relative; margin: var(--e3) 10px 0; padding-top: 12px; }
+.ali-barra { height: 9px; background: #3A4756; overflow: hidden; }
 .ali-barra i { display: block; height: 100%; background: linear-gradient(90deg, #59E4A1, #FFD23F); transform-origin: left; transition: transform 180ms linear; }
-.ali-numeros { display: flex; justify-content: space-between; margin-top: 5px; color: #B1BECE; font-size: 12px; }
+.ali-seta { position: absolute; top: 0; width: 0; height: 0; margin-left: -7px; border: 7px solid transparent; border-top: 10px solid #F6F9FF; border-bottom: 0; transition: left 180ms linear; }
+.ali-estouro { position: absolute; top: 9.5px; left: 100%; border: 7px solid transparent; border-left: 10px solid #FFD23F; border-right: 0; }
+.ali-riscos { display: block; width: 100%; height: 14px; overflow: visible; }
+.ali-riscos path { fill: none; stroke: #DCE8F5; vector-effect: non-scaling-stroke; }
+.ali-numeros { position: relative; height: 18px; margin-top: 3px; color: #DCE8F5; font-size: 13px; }
+.ali-numeros span { position: absolute; transform: translateX(-50%); }
 .ali-alerta { display: flex; align-items: center; gap: 8px; margin: var(--e3) 0 0; color: #FFC266; font-weight: 700; }
 .ali-grade { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: var(--e2); }
-.ali-numero { padding: 10px 12px; border-radius: 15px; background: var(--cor-superficie); border: 1px solid var(--cor-divisoria); }
+.ali-numero { padding: 10px 9px; border-radius: 15px; background: var(--cor-superficie); border: 1px solid var(--cor-divisoria); }
 .ali-numero small { display: block; color: var(--cor-tinta-suave); font-size: 13px; }
-.ali-numero b { font-size: clamp(16px, 4.8vw, 20px); font-variant-numeric: tabular-nums; }
+.ali-numero b { font-size: clamp(16px, 4.8vw, 20px); font-variant-numeric: tabular-nums; white-space: nowrap; }
+.ali-numero b.longo { font-size: clamp(13px, 4.1vw, 17px); }
+.ali-numero b.muito-longo { font-size: clamp(11px, 3.4vw, 14px); }
 .ali-diag { display: flex; align-items: center; justify-content: space-between; gap: var(--e3); padding: 11px 14px; border-radius: 16px;
   background: var(--cor-superficie); border: 1px solid var(--cor-divisoria); }
 .ali-diag.ativa { background: var(--cor-ok-fundo); border-color: var(--cor-ok); }
