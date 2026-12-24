@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import { lerQuadros } from '../src/bluetooth/cms061';
-import { blocoDe, irParaFuncao, posicaoDe, precisaTirarPontas, proximaFuncao, teclaFDe, temAutomatico, voltarAoAutomatico, type PosicaoFuncao } from '../src/bluetooth/funcoesAlicate';
+import { blocoDe, irParaFuncao, pedePontasFora, posicaoDe, precisaTirarPontas, proximaFuncao, TECLAS_F, teclaFDe, temAutomatico, voltarAoAutomatico, type PosicaoFuncao } from '../src/bluetooth/funcoesAlicate';
 
 const ler = (hex: string) => lerQuadros(Uint8Array.from(hex.split(' ').map((x) => parseInt(x, 16))))[0];
 /** Quadros mandados pelo CMS061 de verdade em cada função. */
@@ -36,6 +36,8 @@ describe('troca de função dentro do bloco', () => {
   });
   it('indica a tecla F de cada bloco', () => {
     expect((['aac', 'mvdc', 'diodo', 'hz'] as const).map(teclaFDe)).toEqual(['F1', 'F2', 'F3', 'F4']);
+    expect(TECLAS_F.flatMap((t) => t.funcoes)).toHaveLength(12);
+    expect(TECLAS_F.flatMap((t) => t.funcoes).filter((f) => !pedePontasFora(f))).toEqual(['adc', 'aac', 'vdc', 'vac']);
   });
   it('aperta só as vezes necessárias, esperando a leitura mudar', async () => {
     const a = alicate('ohm');
@@ -98,5 +100,23 @@ describe('troca de função dentro do bloco', () => {
     expect(await irParaFuncao('mvdc', { ler: () => l, apertar: async () => { toques++; return true; }, esperar: async () => {} })).toBe('pontas');
     expect(toques).toBe(0);
     expect(precisaTirarPontas(ler(V220.replace('62 00', '22 00')), 'vac')).toBe(false);
+  });
+  it('ao chegar em V, espera a leitura firmar antes de decidir passar pelos mV', async () => {
+    // Rede de 220 V nas pontas: V DC lê zero e V AC só mostra a tensão um tempo depois de entrar.
+    const montar = (inicio: 'vdc' | 'vac') => {
+      let p: Real = inicio, relogio = 0, entrou = 0, toques = 0;
+      return {
+        onde: () => p, toques: () => toques,
+        ler: () => ler(p === 'vac' && relogio - entrou >= 1000 ? V220 : REAIS[p]),
+        apertar: async () => { toques++; p = proximaFuncao(p) as Real; entrou = relogio; return true; },
+        esperar: async (ms: number) => { relogio += ms; },
+      };
+    };
+    const a = montar('vdc');
+    expect(await irParaFuncao('mvdc', a)).toBe('pontas');
+    expect([a.onde(), a.toques()]).toEqual(['vac', 1]);
+    const b = montar('vac'); // acabou de entrar pela tecla F2
+    expect(await irParaFuncao('mvdc', b, true)).toBe('pontas');
+    expect(b.toques()).toBe(0);
   });
 });

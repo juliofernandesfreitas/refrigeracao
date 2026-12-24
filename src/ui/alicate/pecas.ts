@@ -135,6 +135,12 @@ const TECLAS: [number, number, number, number, number][] = [
   [0.16, 1.51, 0.19, 0.1, 0.09], [0.16, 1.93, 0.19, 0.1, 0.09], [-0.03, 1.72, 0.1, 0.2, 0.09], [0.35, 1.72, 0.1, 0.2, 0.09], [0.16, 1.72, 0.115, 0.115, 0.035],
 ];
 
+/** Lugar da tecla F1 a F4 (0 a 3) no desenho da frente, em % da largura e da altura. */
+export function lugarDaTeclaF(i: number) {
+  const [u, v, l, h] = TECLAS[i], larg = 2 * PAINEL.u;
+  return { x: ((u - l / 2 + PAINEL.u) / larg) * 100, y: ((v - h / 2) / PAINEL.h) * 100, l: (l / larg) * 100, h: (h / PAINEL.h) * 100 };
+}
+
 const ISOLADO: number = 0.27;
 /** Corrente: o fio atravessa a garra. */
 export function montarCorrente(): Dados {
