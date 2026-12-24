@@ -77,14 +77,8 @@ def fechar_chrome_inicial():
 diz(adb('install', '-r', APK))
 adb('logcat', '-c')
 abrir_app(); limpar_avisos()
-tocar('Consulta'); limpar_avisos(); tocar('Projetos'); limpar_avisos(); foto('projetos-apk-antigo')
-tocar('Baixar o APK'); time.sleep(8); foto('tocou-baixar'); fechar_chrome_inicial(); time.sleep(20); foto('depois-do-chrome')
-diz('Download:', adb('shell', 'ls', '-l', '/sdcard/Download'))
-adb('shell', 'am', 'force-stop', 'com.android.chrome'); abrir_app(); limpar_avisos()
-tocar('Mais'); limpar_avisos()
-if not tocar('Atualizações e versões'):
-    tocar('Ajustes'); limpar_avisos(); tocar('Atualizações')
-limpar_avisos(); foto('atualizacoes-apk-antigo')
+adb('shell', 'input', 'tap', '942', '2266'); time.sleep(6); limpar_avisos(); foto('ajustes')
+tocar('Atualizações e versões') or tocar('Atualizações'); time.sleep(3); limpar_avisos(); foto('atualizacoes-apk-antigo')
 
 log = adb('logcat', '-d', '-v', 'time')
 interesse = re.compile(r'AndroidRuntime|FATAL|Capacitor|refrigeracao|visualizador|ActivityTaskManager: START|Background activity|Abort|SIGSEGV', re.I)
