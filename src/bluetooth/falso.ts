@@ -42,14 +42,19 @@ function leitura(pb: number, tb: number, pa: number, ta: number): DataView {
 /** No desenvolvimento, ?bt=falso&medir=vac, vdc, ohm, cap, diodo ou cont troca a corrente por outra função; hz começa em Frequência; teclas troca de função sozinho, como F1 a F4. */
 const medir = typeof location !== 'undefined' ? new URLSearchParams(location.search).get('medir') : null;
 
+/** Funções do alicate de mentira, por bloco, na ordem da tecla Função (Select) do CMS061. */
+const BLOCOS_FALSOS = [['vdc', 'vac', 'mvdc', 'mvac'], ['ohm', 'cont', 'diodo'], ['cap', 'hz', 'ncv']];
+
 /** Alicate de mentira: corrente de compressor que oscila; as teclas mudam a leitura como no aparelho. */
 function alicateDeMentira() {
   const base = { dc: false, casas: 2, manual: false, hold: false, rel: false, hz: 0, max: false, inrush: false };
   let e = { ...base, hz: medir === 'hz' ? 1 : 0 };
+  let modo = medir;
   let parada = 0;
   return {
     tecla(codigo: number) {
-      if (codigo === 1 && medir === 'cap') e = { ...base, hz: e.hz ? 0 : 1 };
+      const bloco = BLOCOS_FALSOS.find((b) => b.includes(modo ?? ''));
+      if (codigo === 1 && bloco) { modo = bloco[(bloco.indexOf(modo!) + 1) % bloco.length]; e = { ...base, hz: modo === 'hz' ? 1 : 0 }; }
       else if (codigo === 1) e = { ...base, dc: !e.dc };
       else if (codigo === 2) e = { ...e, manual: true, casas: (e.casas + 2) % 3 };
       else if (codigo === 3) e = { ...e, hold: !e.hold };
@@ -67,15 +72,17 @@ function alicateDeMentira() {
       const estado = (e.hold ? 1 : 0) | (e.rel ? 2 : 0) | (e.manual ? 0 : 4) | (e.max ? 32 : 0) | (e.inrush ? 1 << 17 : 0);
       const volta = medir === 'teclas' ? Math.floor(k / 12) % 4 : 0;
       if (volta) return montarQuadro({ funcao: [3, 1, 4, 5][volta], contagem: 100 + (k % 5), casas: 2, estado });
-      if (medir === 'ohm' || (medir === 'cap' && !e.hz) || medir === 'diodo' || medir === 'cont' || medir === 'ol') {
-        if (medir === 'ol') return montarQuadro({ funcao: 4, contagem: 0, casas: 7, estado });
-        const [funcao, contagem, casas] = { ohm: [4, 4720, 2], cap: [5, 3512, 2], diodo: [10, 5530, 4], cont: [11, 38, 2] }[medir] as [number, number, number];
+      if (modo === 'ncv') return montarQuadro({ funcao: 13, contagem: 0, casas: 0, estado });
+      if (modo === 'mvdc' || modo === 'mvac') return montarQuadro({ funcao: modo === 'mvac' ? 1 : 0, contagem: 12 + (k % 3), casas: 2, prefixo: 3, estado });
+      if (modo === 'ohm' || modo === 'cap' || modo === 'diodo' || modo === 'cont' || modo === 'ol') {
+        if (modo === 'ol') return montarQuadro({ funcao: 4, contagem: 0, casas: 7, estado });
+        const [funcao, contagem, casas] = { ohm: [4, 4720, 2], cap: [5, 3512, 2], diodo: [10, 5530, 4], cont: [11, 38, 2] }[modo] as [number, number, number];
         return montarQuadro({ funcao, contagem: contagem + Math.round(contagem * 0.01 * Math.sin(k / 8)), casas, estado });
       }
-      if (medir === 'vac' || medir === 'vdc') {
+      if (modo === 'vac' || modo === 'vdc') {
         // 220 V que afunda na partida do compressor; ou os 24 V da placa.
-        const v = medir === 'vac' ? 220.6 - amperes * 1.4 + 0.5 * Math.sin(k / 11) : 24.08 - amperes * 0.05 + 0.03 * Math.sin(k / 7);
-        return montarQuadro({ funcao: medir === 'vac' ? 1 : 0, contagem: Math.round(v * (medir === 'vac' ? 100 : 1000)), casas: medir === 'vac' ? 2 : 3, estado });
+        const v = modo === 'vac' ? 220.6 - amperes * 1.4 + 0.5 * Math.sin(k / 11) : 24.08 - amperes * 0.05 + 0.03 * Math.sin(k / 7);
+        return montarQuadro({ funcao: modo === 'vac' ? 1 : 0, contagem: Math.round(v * (modo === 'vac' ? 100 : 1000)), casas: modo === 'vac' ? 2 : 3, estado });
       }
       if (e.hz === 1) return montarQuadro({ funcao: 6, contagem: 5999 + (k % 3), casas: 2, estado, sub: { funcao: 7, contagem: 500, casas: 1 } });
       if (e.hz === 2) return montarQuadro({ funcao: 7, contagem: 500, casas: 1, estado, sub: { funcao: 6, contagem: 5999, casas: 2 } });
