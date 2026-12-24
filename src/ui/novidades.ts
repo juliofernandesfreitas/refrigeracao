@@ -15,6 +15,15 @@ export interface Novidade {
 
 export const NOVIDADES: readonly Novidade[] = [
   {
+    id: '2026-12-24 13:58',
+    versao: '0.1.166',
+    titulo: 'Alicate: troca de função mais limpa',
+    itens: [
+      'Ao trocar de função, só a que você tocou fica piscando até o alicate chegar nela. As do caminho não acendem mais.',
+      'O visor mostra para onde o alicate está indo, sem números soltos no meio da troca.',
+    ],
+  },
+  {
     id: '2026-12-24 13:46',
     versao: '0.1.165',
     titulo: 'Ajustes: cor da opção marcada',

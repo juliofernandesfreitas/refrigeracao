@@ -41,7 +41,8 @@ fatos do protocolo e escrever código próprio.
   chegar na função tocada, conferindo cada leitura. Trocar de função tira do MANUAL e volta para AUTO (conferido na corrente): é o que o
   botão Auto faz, dando a volta no bloco. Na tela, F1 a F4 são fichas: tocar numa só abre as funções dela. Função de outro bloco: o app pede para apertar a tecla F
   no alicate, percebe a mudança pela leitura e segue com Select. Ao entrar em V, espera 1,5 s antes de decidir passar pelos mV, porque
-  a primeira leitura pode ainda ser zero. mV AC, continuidade, diodo e NCV não mostram AUTO. FFF4 não traz sinal de tecla. Há também FFF5 (só leitura) e o serviço AE00
+  a primeira leitura pode ainda ser zero. Select só anda para a frente (V AC para V DC passa por mV DC e mV AC, uns 1,5 s no aparelho): durante a troca a tela mostra
+  só o destino piscando e o visor sem número. mV AC, continuidade, diodo e NCV não mostram AUTO. FFF4 não traz sinal de tecla. Há também FFF5 (só leitura) e o serviço AE00
   (escreve AE01, avisa AE02), que parece ser do fabricante do chip: não escrever nele.
 - Prefixo: 1 = n, 2 = µ, 3 = m, 4 = nenhum, 5 = k, 6 = M (0 e 7 não confirmados: sem leitura).
 
