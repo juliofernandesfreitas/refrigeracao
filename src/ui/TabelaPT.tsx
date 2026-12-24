@@ -67,6 +67,7 @@ export function TabelaPT({ cfg, novo = false }: { cfg: Config; set: (m: Partial<
   return (
     <>
       {novo ? <ReguaPT cfg={cfg} pressao={ref} topo={seletor} aoTabela={() => tabela.current?.scrollIntoView({ behavior: 'smooth', block: 'start' })} /> : <Cartao titulo="Tipo de pressão">{seletor}</Cartao>}
+      {f.nota && <p class="nota-estimado">{f.nota}</p>}
       <Cartao titulo="Converter">
         <CampoNumero formato="linha" rotulo={abs ? 'Pressão absoluta' : 'Pressão lida no manômetro'} unidade={rot} valor={p} onValor={setP} />
         {pAbs !== null && (

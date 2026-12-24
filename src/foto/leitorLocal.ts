@@ -2,7 +2,7 @@
  * Leitor da foto no próprio celular: acha o visor, lê os números e confere pela tabela P×T.
  * Tenta alguns recortes do visor e fica com a leitura que mais confere.
  */
-import { FLUIDOS } from '../core/saturacao';
+import { FLUIDOS, FLUIDOS_COMUNS } from '../core/saturacao';
 import type { UnidadePressao } from '../core/unidades';
 import { endireitar, paraCinza, type Cinza, type Ponto } from './imagem';
 import { candidatosVisor, VISOR_A, VISOR_L } from './lcd';
@@ -41,11 +41,12 @@ interface Avaliacao extends ResultadoLocal { pontos: number }
 
 /** Lê o visor recortado por estes cantos e escolhe o fluido e o tipo de linha do meio que conferem. */
 function avaliar(cinza: Cinza, cantos: [Ponto, Ponto, Ponto, Ponto], fluidoApp: string, nota: number): Avaliacao | null {
-  const fluidos = [fluidoApp, ...FLUIDOS.map((f) => f.id).filter((id) => id !== fluidoApp)];
+  const fluidos = [fluidoApp, ...FLUIDOS_COMUNS.map((f) => f.id).filter((id) => id !== fluidoApp)];
   const visor = endireitar(cinza, cantos, VISOR_L, VISOR_A);
   const b = lerVisorHulter(visor);
   if (!b) return null;
-  // Tenta o fluido do app primeiro; se não conferir, procura um fluido que confira.
+  // Tenta o fluido do app primeiro; se não conferir, procura entre os comuns um que confira (com os raros
+  // na busca, algum quase sempre conferiria por acaso).
   let escolhido: { leitura: LeituraVisor; conferencia: Conferencia; fluido: string } | null = null;
   for (const fluido of fluidos) {
     for (const tipo of ['ev_co', 'sh_sc'] as TipoMeio[]) {
@@ -92,8 +93,9 @@ export function conferirPrint(p: LeituraPrint, fluido: string, unidade: UnidadeP
  * (pelos algarismos, ex. "22" → R22), depois o do app, depois os outros; psi antes de bar, kPa e kgf/cm².
  */
 export function avaliarPrint(p: LeituraPrint, fluidoApp: string): ResultadoLocal {
-  const ids = FLUIDOS.map((f) => f.id);
-  const doPrint = p.numeroFluido ? ids.filter((id) => soNumeros(id) === p.numeroFluido) : [];
+  const ids = FLUIDOS_COMUNS.map((f) => f.id);
+  // Os raros só entram quando o número deles está escrito no print; os comuns vêm antes (FLUIDOS já está nessa ordem).
+  const doPrint = p.numeroFluido ? FLUIDOS.map((f) => f.id).filter((id) => soNumeros(id) === p.numeroFluido) : [];
   const ordem = [...new Set([...doPrint, fluidoApp, ...ids])];
   const cantos: [Ponto, Ponto, Ponto, Ponto] = [{ x: 0, y: 0 }, { x: 1, y: 0 }, { x: 1, y: 1 }, { x: 0, y: 1 }];
   for (const fluido of ordem) {
@@ -102,7 +104,9 @@ export function avaliarPrint(p: LeituraPrint, fluidoApp: string): ResultadoLocal
       if (r.conferencia.conferida) return { ...r, fluido, cantos, print: true };
     }
   }
-  const fluido = doPrint.length === 1 ? doPrint[0] : fluidoApp;
+  const comunsDoPrint = doPrint.filter((id) => ids.includes(id));
+  const candidatos = comunsDoPrint.length > 0 ? comunsDoPrint : doPrint;
+  const fluido = candidatos.length === 1 ? candidatos[0] : fluidoApp;
   return { ...conferirPrint(p, fluido, 'psig'), fluido, cantos, print: true };
 }
 

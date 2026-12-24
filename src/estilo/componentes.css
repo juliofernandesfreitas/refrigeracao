@@ -345,6 +345,15 @@ body.digitando .campo-caixa input { scroll-margin-top: 80px; scroll-margin-botto
 .busca-fluido-item.ativo { background: var(--cor-selecao); }
 .busca-fluido-nome { flex: 1; min-width: 0; font-size: var(--fs-corpo); font-weight: var(--fw-forte); overflow-wrap: anywhere; }
 .busca-fluido-classe { flex: none; font-size: var(--fs-legenda); color: var(--cor-tinta-suave); }
+.busca-fluido-grupos ul { list-style: none; margin: 0; padding: 0; }
+.busca-fluido-grupos section + section { border-top: 1px solid var(--cor-divisoria); }
+.busca-fluido-grupos li:first-child { border-top: 1px solid var(--cor-divisoria); }
+.busca-fluido-grupo {
+  display: flex; align-items: center; gap: var(--e2); width: 100%; min-height: var(--toque-grande); padding: 6px 14px;
+  border: 0; background: var(--cor-campo); color: var(--cor-tinta); text-align: left; font: inherit; font-size: var(--fs-rotulo); font-weight: var(--fw-forte);
+}
+.busca-fluido-grupo span { flex: 1; min-width: 0; }
+.busca-fluido-grupo small { flex: none; font-size: var(--fs-legenda); font-weight: var(--fw-normal); color: var(--cor-tinta-suave); }
 .busca-fluido-vazio { margin: 0; }
 .busca-fluido-todos {
   align-self: flex-start; display: inline-flex; align-items: center; gap: 6px; min-height: 44px; padding: 0 4px;

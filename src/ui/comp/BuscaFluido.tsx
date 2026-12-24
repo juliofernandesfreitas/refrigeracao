@@ -1,6 +1,6 @@
 import { useId, useRef, useState } from 'preact/hooks';
-import { FLUIDOS, type Fluido } from '../../core/saturacao';
-import { buscarFluidos } from '../buscaFluido';
+import { FLUIDOS, type Fluido, type GrupoFluido } from '../../core/saturacao';
+import { buscarFluidos, fluidoFora, fluidosDoGrupo, GRUPOS_FLUIDO } from '../buscaFluido';
 import { Icone } from './Icone';
 
 interface Props {
@@ -11,10 +11,15 @@ interface Props {
   rotulo?: string;
 }
 
+function classeCurta(f: Fluido): string {
+  if (!f.classe.startsWith('sem')) return f.classe;
+  return f.classe.includes('inflamável') ? 'inflamável' : 'sem classe';
+}
+
 /**
  * Campo para achar o fluido digitando ("404", "R410", "290", "propano") em vez de rolar a lista.
  * Os resultados aparecem logo abaixo, em linhas grandes para tocar com o polegar.
- * "Ver todos" abre a lista inteira para quem prefere procurar com o olho.
+ * "Ver todos" abre a lista inteira em grupos: os mais usados abertos e os outros a um toque.
  */
 export function BuscaFluido({ valor, aoEscolher, rotulo = 'Buscar fluido' }: Props) {
   const [texto, setTexto] = useState('');
@@ -22,7 +27,12 @@ export function BuscaFluido({ valor, aoEscolher, rotulo = 'Buscar fluido' }: Pro
   const campo = useRef<HTMLInputElement>(null);
   const idLista = useId();
   const achados = buscarFluidos(texto);
-  const lista: Fluido[] | null = texto.trim() ? achados : todos ? FLUIDOS : null;
+  const fora = texto.trim() ? fluidoFora(texto) : null;
+  const [grupos, setGrupos] = useState<GrupoFluido[]>(() => {
+    const atual = FLUIDOS.find((f) => f.id === valor)?.grupo;
+    return atual && atual !== 'comum' ? ['comum', atual] : ['comum'];
+  });
+  const alternar = (g: GrupoFluido) => setGrupos((x) => (x.includes(g) ? x.filter((y) => y !== g) : [...x, g]));
 
   const escolher = (id: string) => {
     aoEscolher(id);
@@ -30,6 +40,17 @@ export function BuscaFluido({ valor, aoEscolher, rotulo = 'Buscar fluido' }: Pro
     setTodos(false);
     campo.current?.blur();
   };
+
+  const linha = (f: Fluido) => (
+    <li key={f.id}>
+      <button type="button" class={`busca-fluido-item${f.id === valor ? ' ativo' : ''}`}
+        aria-pressed={f.id === valor} onClick={() => escolher(f.id)}>
+        <span class="busca-fluido-nome">{f.rotulo}</span>
+        <span class="busca-fluido-classe">{classeCurta(f)}{f.tipo === 'mistura' ? ' · mistura' : ''}</span>
+        {f.id === valor && <Icone nome="ok" tamanho={18} />}
+      </button>
+    </li>
+  );
 
   return (
     <div class="busca-fluido">
@@ -59,21 +80,29 @@ export function BuscaFluido({ valor, aoEscolher, rotulo = 'Buscar fluido' }: Pro
         </span>
       </label>
 
-      {lista && lista.length > 0 && (
-        <ul class="busca-fluido-lista" id={idLista} aria-label="Fluidos encontrados">
-          {lista.map((f) => (
-            <li key={f.id}>
-              <button type="button" class={`busca-fluido-item${f.id === valor ? ' ativo' : ''}`}
-                aria-pressed={f.id === valor} onClick={() => escolher(f.id)}>
-                <span class="busca-fluido-nome">{f.rotulo}</span>
-                <span class="busca-fluido-classe">{f.classe}{f.tipo === 'mistura' ? ' · mistura' : ''}</span>
-                {f.id === valor && <Icone nome="ok" tamanho={18} />}
-              </button>
-            </li>
-          ))}
-        </ul>
+      {achados.length > 0 && (
+        <ul class="busca-fluido-lista" id={idLista} aria-label="Fluidos encontrados">{achados.map(linha)}</ul>
       )}
-      {texto.trim() && achados.length === 0 && (
+      {!texto.trim() && todos && (
+        <div class="busca-fluido-lista busca-fluido-grupos" id={idLista}>
+          {GRUPOS_FLUIDO.map((g) => {
+            const doGrupo = fluidosDoGrupo(g.id), aberto = grupos.includes(g.id);
+            return (
+              <section key={g.id}>
+                <button type="button" class="busca-fluido-grupo" aria-expanded={aberto} onClick={() => alternar(g.id)}>
+                  <span>{g.nome}</span><small>{doGrupo.length}</small>
+                  <Icone nome={aberto ? 'acima' : 'abaixo'} tamanho={18} />
+                </button>
+                {aberto && <ul aria-label={g.nome}>{doGrupo.map(linha)}</ul>}
+              </section>
+            );
+          })}
+        </div>
+      )}
+      {fora && (
+        <p class="nota busca-fluido-vazio">O {fora.rotulo} não está no app: {fora.motivo}. Use a tabela do fabricante.</p>
+      )}
+      {texto.trim() && achados.length === 0 && !fora && (
         <p class="nota busca-fluido-vazio">Nenhum fluido com “{texto.trim()}”. Tente só os números, como 404 ou 134.</p>
       )}
       {!texto.trim() && (
