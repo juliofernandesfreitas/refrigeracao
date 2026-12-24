@@ -15,7 +15,7 @@ import { AperteTecla } from './alicate/AperteTecla';
 import { GraficoAlicate } from './alicate/GraficoAlicate';
 import { fmt } from './campos';
 import { Icone } from './comp/Icone';
-import { NOME_POSICAO, TECLAS_F, blocoDe, irParaFuncao, posicaoDe, teclaFDe, temAutomatico, voltarAoAutomatico, type FimDaTroca, type MaosNoAlicate, type PosicaoFuncao, type TeclaF } from '../bluetooth/funcoesAlicate';
+import { NOME_POSICAO, TECLAS_F, blocoDe, irParaFuncao, posicaoDe, proximaFuncao, teclaFDe, temAutomatico, voltarAoAutomatico, type FimDaTroca, type MaosNoAlicate, type PosicaoFuncao, type TeclaF } from '../bluetooth/funcoesAlicate';
 import type { DadoBruto } from '../bluetooth/registroAlicate';
 import { RegistroBluetooth, gravandoBluetooth } from './RegistroBluetooth';
 import { ReguaAlicate, SimboloFuncao, SimboloPosicao } from './VisorAlicate';
@@ -160,6 +160,8 @@ export function AlicateBluetooth({ unidade }: { unidade: UnidadePressao }) {
   const [numeros, setNumeros] = useState(numerosAbertos);
   /** Tecla F aberta para olhar as funções; null segue a que está em uso no alicate. */
   const [aberta, setAberta] = useState<TeclaF | null>(null);
+  /** Última leitura antes da troca: a tecla Função só anda para a frente, e as funções do caminho não aparecem na tela. */
+  const antesDaTroca = useRef<LeituraAlicate | null>(null);
   const [registro, setRegistro] = useState(false);
   const [grafico, setGrafico] = useState(false);
   const [endereco, setEndereco] = useState('');
@@ -180,6 +182,8 @@ export function AlicateBluetooth({ unidade }: { unidade: UnidadePressao }) {
   const trocar = async (alvo: PosicaoFuncao, recemChegado = false) => {
     setAvisoTroca('');
     setSemHz(false);
+    const agora = MAOS.ler();
+    if (agora && posicaoDe(agora) === alvo) return;
     setIndoPara(alvo);
     const fim = await irParaFuncao(alvo, MAOS, recemChegado);
     setIndoPara(null);
@@ -197,8 +201,8 @@ export function AlicateBluetooth({ unidade }: { unidade: UnidadePressao }) {
 
   if (grafico) return <GraficoAlicate s={s} historico={historico} unidade={unidade} aoFechar={() => setGrafico(false)} />;
 
-  const l = s.leitura;
-  if (s.estado !== 'lendo' || !l) {
+  const vivo = s.leitura;
+  if (s.estado !== 'lendo' || !vivo) {
     const ocupado = s.reconectando || s.estado === 'procurando' || s.estado === 'conectando' || s.estado === 'iniciando';
     const mac = enderecoBluetooth(endereco);
     const mostrarLista = !s.reconectando && (s.estado === 'procurando' || s.estado === 'erro') && s.aparelhos.length > 0;
@@ -250,6 +254,12 @@ export function AlicateBluetooth({ unidade }: { unidade: UnidadePressao }) {
     );
   }
 
+  if (indoPara === null) antesDaTroca.current = vivo;
+  const l = antesDaTroca.current ?? vivo;
+  const saiuDe = posicaoDe(l);
+  const daVolta = saiuDe !== null && indoPara !== null && proximaFuncao(saiuDe) !== indoPara;
+  const texto = indoPara === null ? textoDoVisor(l) : '– – –';
+
   const apertar = async (codigo: number) => {
     const ok = await apertarTecla(codigo);
     clearTimeout(relogioFalha.current);
@@ -276,49 +286,51 @@ export function AlicateBluetooth({ unidade }: { unidade: UnidadePressao }) {
     setAvisoTroca('');
     setSemHz(false);
     setIndoAuto(true);
+    setIndoPara(posicao);
     const fim = await voltarAoAutomatico(MAOS);
     setIndoAuto(false);
+    setIndoPara(null);
     setAvisoTroca(fim === 'chegou' ? '' : AVISO_TROCA[fim]);
   };
   const ocupado = indoPara !== null || indoAuto;
   const comAuto = temAutomatico(l);
   const escala = escalaDe(l);
   const mostrado = l.valor === null ? null : l.valor / l.fator;
-  const cheio = escala && mostrado !== null ? Math.min(1, Math.abs(mostrado) / escala) : l.texto === 'OL' ? 1 : 0;
+  const cheio = indoPara !== null ? 0 : escala && mostrado !== null ? Math.min(1, Math.abs(mostrado) / escala) : l.texto === 'OL' ? 1 : 0;
   const e = estatistica.n > 0 && l.unidade ? estatistica : null;
   const est = (v: number | null) => (v === null || l.casas > 4 ? '—' : `${fmt(v / l.fator, l.casas)} ${l.unidade}`);
-  const amperes = correnteParaDiagnostico(l);
+  const amperes = correnteParaDiagnostico(vivo);
   const semRotulo = l.osciloscopio;
   const emUso = TECLAS_F.find((t) => t.tecla === teclaEmUso);
   const aba = TECLAS_F.find((t) => t.tecla === aberta) ?? emUso ?? TECLAS_F[0];
-  const [motivo, motivoInteiro] = !ligada ? ['Desligada', 'desligada, vale o que você digitar'] : amperes !== null ? [`${fmt(amperes, 2)} A entrando`, `${fmt(amperes, 2)} A entrando sozinha`] : motivoFora(l);
+  const [motivo, motivoInteiro] = !ligada ? ['Desligada', 'desligada, vale o que você digitar'] : amperes !== null ? [`${fmt(amperes, 2)} A entrando`, `${fmt(amperes, 2)} A entrando sozinha`] : motivoFora(vivo);
   return (
     <div class="ali" aria-label="Alicate CMS061 ao vivo">
       <section class="ali-visor">
         <div class="ali-etiquetas">
-          <span class="ali-etiqueta funcao">{l.nome}</span>
-          {!semRotulo && l.auto && <span class="ali-etiqueta auto">AUTO</span>}
-          {!semRotulo && modoManual(l) && <span class="ali-etiqueta">MANUAL</span>}
+          <span class="ali-etiqueta funcao">{indoPara === null || indoAuto ? l.nome : `Indo para ${NOME_POSICAO[indoPara]}`}</span>
+          {!semRotulo && indoPara === null && l.auto && <span class="ali-etiqueta auto">AUTO</span>}
+          {!semRotulo && indoPara === null && modoManual(l) && <span class="ali-etiqueta">MANUAL</span>}
           {l.hold && <span class="ali-etiqueta">SEGURANDO</span>}
           {l.rel && <span class="ali-etiqueta">REL</span>}
           {l.max && <span class="ali-etiqueta">MÁX</span>}
           {l.min && <span class="ali-etiqueta">MÍN</span>}
           {l.inrush && <span class="ali-etiqueta pico">PICO</span>}
           {l.bateriaFraca && <span class="ali-etiqueta pico">BATERIA FRACA</span>}
-          {escala !== null && <span class="ali-faixa" aria-label={`Faixa ${fmt(escala, 0)} ${l.unidade}`}>{fmt(escala, 0)} {l.unidade}</span>}
+          {escala !== null && indoPara === null && <span class="ali-faixa" aria-label={`Faixa ${fmt(escala, 0)} ${l.unidade}`}>{fmt(escala, 0)} {l.unidade}</span>}
         </div>
-        {l.sub && <p class="ali-sub">{l.sub.nome} <b>{textoDoVisor(l.sub)} {l.sub.unidade}</b></p>}
+        {l.sub && indoPara === null && <p class="ali-sub">{l.sub.nome} <b>{textoDoVisor(l.sub)} {l.sub.unidade}</b></p>}
         {semRotulo
           ? <p class="ali-osc">O alicate está no osciloscópio. A onda só aparece no visor dele. Toque de leve na tecla de ligar do alicate para voltar às medições.</p>
           : (
-            <button type="button" class="ali-abrir" aria-label={`${l.nome}: ${l.texto} ${l.unidade}. Abrir o gráfico`} onClick={() => setGrafico(true)}>
+            <button type="button" class="ali-abrir" aria-label={indoPara === null ? `${l.nome}: ${l.texto} ${l.unidade}. Abrir o gráfico` : 'Trocando de função. Abrir o gráfico'} onClick={() => setGrafico(true)}>
               <span class="ali-dica"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 4v16h16M7 15l4-5 3 3 5-7" /></svg>Gráfico</span>
-              <span class={`ali-valor${textoDoVisor(l).length > 6 ? ' longo' : textoDoVisor(l).length > 5 ? ' medio' : ''}`}>{textoDoVisor(l)}</span>
-              {l.unidade && <span class="ali-unidade"><SimboloFuncao funcao={l.funcao} />{l.unidade}</span>}
+              <span class={`ali-valor${textoDoVisor(l).length > 6 ? ' longo' : textoDoVisor(l).length > 5 ? ' medio' : ''}`}>{texto}</span>
+              {l.unidade && indoPara === null && <span class="ali-unidade"><SimboloFuncao funcao={l.funcao} />{l.unidade}</span>}
             </button>
           )}
-        {escala !== null && <ReguaAlicate marcas={marcasDaEscala(escala)} cheio={cheio} estourou={l.texto === 'OL'} />}
-        {l.borneErrado && <p class="ali-alerta" role="alert"><Icone nome="alerta" />Ponta no borne errado: confira as pontas do alicate.</p>}
+        {escala !== null && <ReguaAlicate marcas={marcasDaEscala(escala)} cheio={cheio} estourou={indoPara === null && l.texto === 'OL'} />}
+        {vivo.borneErrado && <p class="ali-alerta" role="alert"><Icone nome="alerta" />Ponta no borne errado: confira as pontas do alicate.</p>}
       </section>
 
       <div class="ali-dupla">
@@ -350,11 +362,11 @@ export function AlicateBluetooth({ unidade }: { unidade: UnidadePressao }) {
         <div class="ali-caixa" key={aba.tecla} role="group" aria-label={`Funções de ${aba.nome}`}>
           <div>
             {aba.funcoes.map((f) => (
-              <button type="button" key={f} class={`${f === posicao ? 'ativa' : ''}${f === indoPara || f === pedido ? ' indo' : ''}`} aria-pressed={f === posicao} disabled={ocupado || semRotulo}
+              <button type="button" key={f} class={`${f === posicao && indoPara === null ? 'ativa' : ''}${f === indoPara || f === pedido ? ' indo' : ''}`} aria-pressed={f === posicao && indoPara === null} disabled={ocupado || semRotulo}
                 onClick={() => escolher(f)}><SimboloPosicao posicao={f} />{NOME_POSICAO[f]}</button>
             ))}
           </div>
-          <p>{aba === emUso ? 'O alicate está aqui: a troca é direta' : `Toque na função e aperte ${aba.tecla} no alicate`}</p>
+          <p>{indoPara !== null ? (daVolta ? 'Trocando… o alicate só anda para a frente' : 'Trocando…') : aba === emUso ? 'O alicate está aqui: toque e o app troca' : `Toque na função e aperte ${aba.tecla} no alicate`}</p>
         </div>
       </div>
 
