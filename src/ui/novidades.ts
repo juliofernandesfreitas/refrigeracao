@@ -15,6 +15,17 @@ export interface Novidade {
 
 export const NOVIDADES: readonly Novidade[] = [
   {
+    id: '2026-12-24 04:10',
+    versao: '0.1.151',
+    titulo: 'Fluidos com a botija na cor da norma',
+    itens: [
+      'Trocar o fluido ficou como na lista de controladoras: campo de pesquisa, grupos em botões e uma botija para cada um dos 240 fluidos, com o nome escrito nela.',
+      'As cores são as tradicionais da norma AHRI Guideline N: R-22 verde-claro, R-134a azul-claro, R-404A laranja, R-410A rosa. Cinza é fluido sem cor na norma; faixa vermelha é inflamável.',
+      'Confirme sempre o gás pelo rótulo: desde 2020 a norma recomenda botija nova toda cinza.',
+      'Os últimos fluidos usados aparecem primeiro. Vale no Equipamento e local, no cadastro do equipamento e no simulador.',
+    ],
+  },
+  {
     id: '2026-12-24 04:00',
     versao: '0.1.150',
     titulo: 'Alicate: gráfico ao vivo, com tela 3D',
