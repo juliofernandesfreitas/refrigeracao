@@ -61,16 +61,52 @@ const FS_LINHA = `#version 300 es
 precision highp float; in vec2 q; flat in vec2 pa; flat in vec2 pb; in vec3 cor; in float y; uniform float miolo; uniform float raio; uniform float brilho; uniform vec2 corte; out vec4 o;
 void main(){ ${CORTE} vec2 e=pb-pa; float t=clamp(dot(q-pa,e)/max(dot(e,e),.0001),0.,1.),d=length(q-pa-e*t);
  float k=1.-clamp(d-miolo+.5,0.,1.),h=max(0.,1.-d/raio); o=vec4(cor*max(k,brilho*h*h*h),1.); }`;
+// Espelho: a mesma peça de cabeça para baixo, para o reflexo no chão.
 const VS_MALHA = `#version 300 es
-in vec3 p; in vec3 n; in vec3 c; in vec2 uv; uniform mat4 m; out vec3 N; out vec3 P; out vec3 cor; out vec2 t;
-void main(){ gl_Position=m*vec4(p,1.); N=n; P=p; cor=c; t=uv; }`;
-// Luz fria da esquerda, luz quente do gráfico e um contorno claro. uv negativo = sem figura.
+in vec3 p; in vec3 n; in vec3 c; in vec2 uv; uniform mat4 m; uniform float espelho; uniform float piso; out vec3 N; out vec3 P; out vec3 cor; out vec2 t;
+void main(){ vec3 q=p; if(espelho>.5) q.y=2.*piso-p.y; gl_Position=m*vec4(q,1.); N=n; P=p; cor=c; t=uv; }`;
+// Luz de estúdio: um painel de luz grande em cima à esquerda, uma tira fria à direita e a luz do gráfico.
+// uv.x negativo = sem figura; aí uv.y diz o material: 0 fosco, 1 brilhante, 2 metal, 3 cobre trançado.
 const FS_MALHA = `#version 300 es
-precision highp float; in vec3 N; in vec3 P; in vec3 cor; in vec2 t; uniform vec3 olho; uniform vec3 luz; uniform sampler2D figura; out vec4 o;
-void main(){ vec3 n=normalize(N),v=normalize(olho-P),l=normalize(vec3(-.55,.75,.6)),q=vec3(1.6,1.2,1.2)-P; float dq=length(q); q/=dq;
- float d=max(dot(n,l),0.),s=pow(max(dot(n,normalize(l+v)),0.),46.),g=max(dot(n,q),0.)*4./(4.+dq*dq),r=pow(1.-max(dot(n,v),0.),3.);
- o=vec4(cor*(.20+.85*d)+cor*luz*g*1.3+vec3(.75,.85,1.)*s*.55+vec3(.35,.45,.6)*r*.35,1.);
- if(t.x>=0.) o=vec4(texture(figura,t,-.8).rgb*(.9+.25*d)+vec3(.5,.6,.75)*(s*.35+r*.25),1.); }`;
+precision highp float; in vec3 N; in vec3 P; in vec3 cor; in vec2 t; uniform vec3 olho; uniform vec3 luz; uniform float espelho; uniform float piso; uniform sampler2D figura; out vec4 o;
+float painel(vec3 r,vec3 d,vec3 x,vec2 lado,float b){ float k=dot(r,d); if(k<=.01) return 0.; vec2 q=abs(vec2(dot(r,x),dot(r,cross(d,x)))/k)-lado; vec2 s=1.-smoothstep(vec2(-b),vec2(b),q); return s.x*s.y; }
+vec3 estudio(vec3 r,float b){ vec3 c=mix(vec3(.006,.009,.02),vec3(.07,.095,.17),smoothstep(-.4,1.,r.y));
+ c+=vec3(1.,1.02,1.08)*2.6*painel(r,normalize(vec3(-.62,.62,.48)),normalize(vec3(.62,0.,.8)),vec2(.42,.62),.06+b)/(1.+b*2.5);
+ c+=vec3(.35,.6,1.)*1.7*painel(r,normalize(vec3(.93,.12,.35)),normalize(vec3(-.35,0.,.93)),vec2(.13,1.3),.05+b)/(1.+b*2.);
+ return c+luz*luz*.5*pow(max(dot(r,normalize(vec3(-.75,.5,-.1))),0.),mix(9.,3.,b)); }
+vec3 filme(vec3 x){ return clamp(x*(2.51*x+.03)/(x*(2.43*x+.59)+.14),0.,1.); }
+void main(){ float some=1.; if(espelho>.5){ some=exp(-(P.y-piso)*.3)*.5; if(some<.012||P.y<piso) discard; }
+ vec3 n=normalize(N),v=normalize(olho-P); float mat=t.x<0.?t.y:4.;
+ if(mat>2.5&&mat<3.5){ float a=atan(n.y,n.z)*9.+P.x*15.; vec3 tg=normalize(cross(vec3(1.,0.,0.),n)+vec3(.55,0.,0.)); n=normalize(n+tg*cos(a)*.6); }
+ vec3 base=mat>3.5?texture(figura,t,-.8).rgb:cor; base=pow(base,vec3(2.2));
+ float metal=mat>1.5&&mat<3.5?1.:0.,b=mat<.5?.32:mat<1.5?.14:mat<2.5?.14:mat<3.5?.25:.02,nv=max(dot(n,v),0.);
+ vec3 q=vec3(1.6,1.2,1.2)-P; float dq=length(q); q/=dq;
+ vec3 l=normalize(vec3(-.55,.72,.6)); float d=max(dot(n,l)*.85+.15,0.),g=max(dot(n,q),0.)*5./(5.+dq*dq);
+ vec3 difusa=vec3(1.,.98,.95)*d*d*1.55+mix(vec3(.025,.03,.06),vec3(.11,.14,.24),n.y*.5+.5)+luz*luz*g*1.5+vec3(.25,.45,.9)*pow(max(dot(n,normalize(vec3(.95,.1,.2))),0.),2.)*.9;
+ difusa*=mix(.5,1.,smoothstep(piso,piso+3.2,P.y));
+ vec3 f0=mix(vec3(mat<.5?.07:.06),base,metal),F=f0+(1.-f0)*pow(1.-nv,5.)*(1.-b);
+ vec3 c=base*difusa*(1.-metal*.8)+estudio(reflect(-v,n),b)*F*(metal>.5?1.3:1.);
+ // Visor aceso atrás do vidro.
+ if(mat>3.5){ bool tela=abs(t.x-.5)<.401&&t.y>.082&&t.y<.47; float f=t.x+t.y*1.15-.62-v.x*.9,x=smoothstep(-.17,-.165,f)*(1.-smoothstep(.0,.005,f))+smoothstep(.03,.035,f)*(1.-smoothstep(.08,.085,f));
+  c=base*(tela?1.35:.7+.4*d)+vec3(.75,.88,1.)*x*(tela?.075:.022)*(1.1-t.y); }
+ c=pow(filme(c*1.08),vec3(1./2.2));
+ o=vec4(espelho>.5?mix(vec3(.006,.02,.055),c,some):c,1.); }`;
+// Fundo com um clarão atrás do desenho; o grão some com as faixas do degradê.
+const VS_FUNDO = `#version 300 es
+in vec3 p; out vec2 q; void main(){ q=p.xy; gl_Position=vec4(p.xy,0.,1.); }`;
+const FS_FUNDO = `#version 300 es
+precision highp float; in vec2 q; uniform vec3 luz; uniform vec2 tela; out vec4 o;
+void main(){ vec2 a=vec2(q.x*tela.x/max(tela.x,tela.y),q.y*tela.y/max(tela.x,tela.y)); float r=length((a-vec2(.12,.02))*vec2(1.,1.15)),k=exp(-r*r*2.6),borda=smoothstep(1.,.72,max(abs(q.x),abs(q.y)));
+ float g=fract(sin(dot(gl_FragCoord.xy,vec2(12.9898,78.233)))*43758.5453)-.5;
+ o=vec4(vec3(.006,.02,.055)+luz*k*borda+g/255.,1.); }`;
+// Chão polido: sombra embaixo do aparelho e a mancha de luz do gráfico.
+const VS_CHAO = `#version 300 es
+in vec3 p; uniform mat4 m; out vec3 P; void main(){ P=p; gl_Position=m*vec4(p,1.); }`;
+const FS_CHAO = `#version 300 es
+precision highp float; in vec3 P; uniform vec3 luz; uniform vec3 lugar; uniform vec2 giro; out vec4 o;
+void main(){ vec2 a=P.xz-lugar.xy,b=vec2(a.x*giro.y+a.y*giro.x,a.x*giro.x-a.y*giro.y);
+ float s=exp(-dot(b*vec2(.95,.42),b*vec2(.95,.42))*.55),f=exp(-dot(a-vec2(-2.5,1.),a-vec2(-2.5,1.))*.035)*(1.-smoothstep(5.5,9.,length(P.xz)));
+ o=vec4(luz*f*(1.-s),s*.75); }`;
 
 /** Lista de números que cresce sozinha e é reaproveitada a cada quadro. */
 export class Dados {
@@ -149,13 +185,14 @@ export function criarMotor(canvas: HTMLCanvasElement) {
       return { vao, buf };
     };
     const u: Record<string, WebGLUniformLocation | null> = {};
-    for (const n of ['m', 'esp', 'opac', 'tela', 'raio', 'miolo', 'brilho', 'nevoa', 'corte', 'olho', 'luz', 'figura']) u[n] = gl.getUniformLocation(p, n);
+    for (const n of ['m', 'esp', 'opac', 'tela', 'raio', 'miolo', 'brilho', 'nevoa', 'corte', 'olho', 'luz', 'figura', 'espelho', 'piso', 'lugar', 'giro']) u[n] = gl.getUniformLocation(p, n);
     return { p, u, total, ligar, ...ligar() };
   };
   const pFace = programa(VS_FACE, FS_FACE, [['p', 3], ['c', 4], ['c2', 4], ['g', 2]]);
   const pLinha = programa(VS_LINHA, FS_LINHA, [['a', 3], ['b', 3], ['l', 2], ['c', 3]]);
   const pMalha = programa(VS_MALHA, FS_MALHA, [['p', 3], ['n', 3], ['c', 3], ['uv', 2]]);
-  if (!pFace || !pLinha || !pMalha) return null;
+  const pFundo = programa(VS_FUNDO, FS_FUNDO, [['p', 3]]), pChao = programa(VS_CHAO, FS_CHAO, [['p', 3]]);
+  if (!pFace || !pLinha || !pMalha || !pFundo || !pChao) return null;
   gl.enable(gl.BLEND);
   const figura = gl.createTexture();
   // Painel visto de lado continua nítido.
@@ -171,11 +208,22 @@ export function criarMotor(canvas: HTMLCanvasElement) {
       canvas.width = Math.round(l * e.dpr); canvas.height = Math.round(a * e.dpr);
       gl.viewport(0, 0, canvas.width, canvas.height);
     },
-    comecar(alvo: V3, deitada: number) {
+    comecar(alvo: V3, deitada: number, clarao: V3 = [0.022, 0.055, 0.13]) {
       if (medirRitmo(ritmo, performance.now()) && e.dpr > ritmo.teto) e.tamanho(e.W, e.H);
       e.alvo = alvo; e.deitada = deitada; e.m = matrizDaCamera(e.camera, e.W / e.H, alvo, deitada); e.corte = [-1e6, 1e6];
       gl.depthMask(true); gl.disable(gl.DEPTH_TEST);
       gl.clearColor(0.006, 0.02, 0.055, 1); gl.clear(gl.COLOR_BUFFER_BIT | gl.DEPTH_BUFFER_BIT);
+      gl.disable(gl.BLEND); gl.useProgram(pFundo.p); gl.bindVertexArray(pFundo.vao); gl.bindBuffer(gl.ARRAY_BUFFER, pFundo.buf);
+      gl.bufferData(gl.ARRAY_BUFFER, new Float32Array([-1, -1, 0, 3, -1, 0, -1, 3, 0]), gl.STATIC_DRAW);
+      gl.uniform3f(pFundo.u.luz, ...clarao); gl.uniform2f(pFundo.u.tela, e.W, e.H); gl.drawArrays(gl.TRIANGLES, 0, 3); gl.enable(gl.BLEND);
+    },
+    /** Chão polido na altura `y`: sombra do aparelho em (x, z), virado em `giro`, e a luz do gráfico. */
+    chaoPolido(y: number, x: number, z: number, giro: number, luz: V3) {
+      gl.useProgram(pChao.p); gl.bindVertexArray(pChao.vao); gl.bindBuffer(gl.ARRAY_BUFFER, pChao.buf);
+      const a = 9;
+      gl.bufferData(gl.ARRAY_BUFFER, new Float32Array([-a, y, -a, a, y, -a, -a, y, a, -a, y, a, a, y, -a, a, y, a]), gl.STATIC_DRAW);
+      gl.uniformMatrix4fv(pChao.u.m, false, e.m); gl.uniform3f(pChao.u.luz, ...luz); gl.uniform3f(pChao.u.lugar, x, z, 0); gl.uniform2f(pChao.u.giro, Math.sin(giro), Math.cos(giro));
+      gl.blendEquation(gl.FUNC_ADD); gl.blendFunc(gl.ONE, gl.ONE_MINUS_SRC_ALPHA); gl.drawArrays(gl.TRIANGLES, 0, 6);
     },
     em: (p: V3) => projetar(e.m, p, e.W, e.H),
     linhas(d: Dados, miolo: number, raio: number, brilho: number, some = false) {
@@ -214,13 +262,15 @@ export function criarMotor(canvas: HTMLCanvasElement) {
       gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_S, gl.CLAMP_TO_EDGE); gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_T, gl.CLAMP_TO_EDGE);
     },
     /** Desenha a peça sólida; depois dela, o que estiver atrás fica escondido. */
-    solido(x: Malha, luz: V3 = [1, 0.72, 0.25]) {
+    solido(x: Malha, luz: V3 = [1, 0.72, 0.25], piso = -100, espelho = false) {
       const c = e.camera, d = distancia(c, e.W / e.H, e.deitada), a = (c.az * Math.PI) / 180, b = (c.el * Math.PI) / 180;
       gl.enable(gl.DEPTH_TEST); gl.depthMask(true); gl.disable(gl.BLEND);
       gl.useProgram(pMalha.p); gl.bindVertexArray(x.vao); gl.bindTexture(gl.TEXTURE_2D, figura);
-      gl.uniformMatrix4fv(pMalha.u.m, false, e.m); gl.uniform1i(pMalha.u.figura, 0); gl.uniform3f(pMalha.u.luz, ...luz);
+      gl.uniformMatrix4fv(pMalha.u.m, false, e.m); gl.uniform1i(pMalha.u.figura, 0); gl.uniform3f(pMalha.u.luz, ...luz); gl.uniform1f(pMalha.u.piso, piso); gl.uniform1f(pMalha.u.espelho, espelho ? 1 : 0);
       gl.uniform3f(pMalha.u.olho, e.alvo[0] - Math.sin(a) * Math.cos(b) * d, e.alvo[1] + Math.sin(b) * d, e.alvo[2] + Math.cos(a) * Math.cos(b) * d);
       gl.drawArrays(gl.TRIANGLES, 0, x.n);
+      // O reflexo não esconde nada: a peça de verdade vem por cima.
+      if (espelho) gl.clear(gl.DEPTH_BUFFER_BIT);
       gl.enable(gl.BLEND); gl.depthMask(false);
     },
     /** Relevo de uma linha: tampa, parede da frente, borda de trás e a linha acesa. */
@@ -229,7 +279,7 @@ export function criarMotor(canvas: HTMLCanvasElement) {
       const inverte = e.camera.az >= 0, n = pts.length;
       const v = (p: PontoRelevo, z: number, o: number, luz: number) => k.tampa.por(p.x, p.y, z, p.c[0] * luz, p.c[1] * luz, p.c[2] * luz, o, 0, 0, 0, 0, 0, 0);
       // Luz pela inclinação em cada leitura, e não em cada pedaço: a tampa sai lisa, sem listras.
-      const luzes = pts.map((_, i) => { const a = pts[Math.max(0, i - 2)], b = pts[Math.min(n - 1, i + 2)]; return 0.82 + 0.18 * Math.min(1, Math.abs(b.x - a.x) / (Math.abs(b.y - a.y) + 1e-6)); });
+      const luzes = pts.map((_, i) => { const a = pts[Math.max(0, i - 2)], b = pts[Math.min(n - 1, i + 2)]; const l = Math.hypot(b.x - a.x, b.y - a.y) || 1; return 0.92 * (0.72 + 0.28 * Math.max(0, (b.x - a.x) / l)) + 0.55 * ((b.y - a.y) / l); });
       for (let j = 1; j < n; j++) {
         const i = inverte ? n - j : j, p = pts[i - 1], r = pts[i], [oa, ob] = f.tampa;
         const lp = luzes[i - 1], lr = luzes[i], q = f.luzFundo;
