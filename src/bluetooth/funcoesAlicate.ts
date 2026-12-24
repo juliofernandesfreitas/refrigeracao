@@ -58,14 +58,16 @@ export function precisaTirarPontas(l: LeituraAlicate, alvo: PosicaoFuncao): bool
 export const ESPERA_FUNCAO_MS = 2000;
 const OLHAR_MS = 100;
 
-export type FimDaTroca = 'chegou' | 'nao-mudou' | 'nao-recebeu' | 'pontas' | 'caiu';
+export type FimDaTroca = 'chegou' | 'nao-mudou' | 'nao-recebeu' | 'pontas' | 'caiu' | 'manual';
 
-/** Aperta Função até chegar em `alvo`, sempre dentro do bloco. Para no primeiro toque sem resposta. */
-export async function irParaFuncao(alvo: PosicaoFuncao, o: {
+export interface MaosNoAlicate {
   ler: () => LeituraAlicate | null;
   apertar: () => Promise<boolean>;
   esperar: (ms: number) => Promise<void>;
-}): Promise<FimDaTroca> {
+}
+
+/** Aperta Função até chegar em `alvo`, sempre dentro do bloco. Para no primeiro toque sem resposta. */
+export async function irParaFuncao(alvo: PosicaoFuncao, o: MaosNoAlicate): Promise<FimDaTroca> {
   for (let toques = 0; ; toques++) {
     const l = o.ler();
     if (!l) return 'caiu';
@@ -82,5 +84,35 @@ export async function irParaFuncao(alvo: PosicaoFuncao, o: {
       if (t >= ESPERA_FUNCAO_MS) return 'nao-mudou';
       await o.esperar(OLHAR_MS);
     }
+  }
+}
+
+/** Funções em que o alicate escolhe a escala sozinho; mV AC, continuidade, diodo e NCV têm uma só. */
+const COM_AUTO: readonly PosicaoFuncao[] = ['adc', 'aac', 'vdc', 'vac', 'mvdc', 'ohm', 'cap', 'hz'];
+export const temAutomatico = (l: LeituraAlicate) => { const p = posicaoDe(l); return p !== null && COM_AUTO.includes(p); };
+
+/**
+ * Volta para a escala automática. Não há comando para isso (o toque demorado em Range não faz nada pelo Bluetooth), mas o
+ * alicate volta para AUTO ao trocar de função: o app dá a volta no bloco até a mesma função e confere se o AUTO acendeu.
+ */
+export async function voltarAoAutomatico(o: MaosNoAlicate): Promise<FimDaTroca> {
+  const l = o.ler();
+  if (!l) return 'caiu';
+  if (l.auto) return 'chegou';
+  const p = posicaoDe(l);
+  if (!p || !temAutomatico(l)) return 'manual';
+  // Confere a volta inteira antes do primeiro toque, para não parar no meio, em outra função.
+  const b = blocoDe(p);
+  if (precisaTirarPontas(l, b[(b.indexOf(p) + b.length - 1) % b.length])) return 'pontas';
+  for (const alvo of [proximaFuncao(p), p]) {
+    const fim = await irParaFuncao(alvo, o);
+    if (fim !== 'chegou') return fim;
+  }
+  for (let t = 0; ; t += OLHAR_MS) {
+    const n = o.ler();
+    if (!n) return 'caiu';
+    if (n.auto) return 'chegou';
+    if (t >= ESPERA_FUNCAO_MS) return 'manual';
+    await o.esperar(OLHAR_MS);
   }
 }

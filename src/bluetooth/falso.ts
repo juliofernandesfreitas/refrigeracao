@@ -73,7 +73,7 @@ function alicateDeMentira() {
       const volta = medir === 'teclas' ? Math.floor(k / 12) % 4 : 0;
       if (volta) return montarQuadro({ funcao: [3, 1, 4, 5][volta], contagem: 100 + (k % 5), casas: 2, estado });
       if (modo === 'ncv') return montarQuadro({ funcao: 13, contagem: 0, casas: 0, estado });
-      if (modo === 'mvdc' || modo === 'mvac') return montarQuadro({ funcao: modo === 'mvac' ? 1 : 0, contagem: 12 + (k % 3), casas: 2, prefixo: 3, estado });
+      if (modo === 'mvdc' || modo === 'mvac') return montarQuadro({ funcao: modo === 'mvac' ? 1 : 0, contagem: 12 + (k % 3), casas: 2, prefixo: 3, estado: modo === 'mvac' ? estado & ~4 : estado });
       if (modo === 'ohm' || modo === 'cap' || modo === 'diodo' || modo === 'cont' || modo === 'ol') {
         if (modo === 'ol') return montarQuadro({ funcao: 4, contagem: 0, casas: 7, estado });
         const [funcao, contagem, casas] = { ohm: [4, 4720, 2], cap: [5, 3512, 2], diodo: [10, 5530, 4], cont: [11, 38, 2] }[modo] as [number, number, number];

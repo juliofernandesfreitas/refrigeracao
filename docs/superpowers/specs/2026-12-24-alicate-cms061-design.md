@@ -38,7 +38,8 @@ fatos do protocolo e escrever código próprio.
   AC/DC em corrente; no bloco da capacitância chega à frequência (conferido no aparelho). Hz/Duty só age em Frequência.
   No alicate, F1 corrente, F2 tensão, F3 resistência, F4 capacitância; F3 e F4 repetidas também passam para a próxima função (registro do aparelho).
   Ordem no aparelho: A DC, A AC | V DC, V AC, mV DC, mV AC | Ω, continuidade, diodo | capacitância, Hz, NCV. O app aperta Select até
-  chegar na função tocada, conferindo cada leitura. FFF4 não traz sinal de tecla. Há também FFF5 (só leitura) e o serviço AE00
+  chegar na função tocada, conferindo cada leitura. Trocar de função tira do MANUAL e volta para AUTO (conferido na corrente): é o que o
+  botão Auto faz, dando a volta no bloco. mV AC, continuidade, diodo e NCV não mostram AUTO. FFF4 não traz sinal de tecla. Há também FFF5 (só leitura) e o serviço AE00
   (escreve AE01, avisa AE02), que parece ser do fabricante do chip: não escrever nele.
 - Prefixo: 1 = n, 2 = µ, 3 = m, 4 = nenhum, 5 = k, 6 = M (0 e 7 não confirmados: sem leitura).
 
