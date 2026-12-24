@@ -1,5 +1,6 @@
 /** Desenhos do visor do alicate: símbolo da função e régua com risquinhos, como no CMS061. */
 import type { FuncaoAlicate } from '../bluetooth/cms061';
+import type { PosicaoFuncao } from '../bluetooth/funcoesAlicate';
 import { fmt } from './campos';
 
 /** Símbolo que o alicate mostra ao lado da unidade; nada nas funções sem símbolo. */
@@ -22,6 +23,19 @@ export function SimboloFuncao({ funcao }: { funcao: FuncaoAlicate }) {
     case 'diodo':
       return <svg class="ali-simbolo" viewBox="0 0 48 32" aria-hidden="true"><path {...traco} d="M2 16h44M33 6v20" /><path fill="currentColor" d="M15 6v20l18-10z" /></svg>;
     default: return null;
+  }
+}
+
+/** Símbolo de cada função nos botões, também com desenho para ohm, frequência e NCV. */
+export function SimboloPosicao({ posicao }: { posicao: PosicaoFuncao }) {
+  const traco = { fill: 'none', stroke: 'currentColor', 'stroke-width': 3.4, 'stroke-linecap': 'round' as const, 'stroke-linejoin': 'round' as const };
+  switch (posicao) {
+    case 'mvdc': return <SimboloFuncao funcao="vdc" />;
+    case 'mvac': return <SimboloFuncao funcao="vac" />;
+    case 'ohm': return <svg class="ali-simbolo" viewBox="0 0 44 32" aria-hidden="true"><path {...traco} d="M9 28h8v-4.500a11.500 11.500 0 1 1 10 0V28h8" /></svg>;
+    case 'hz': return <svg class="ali-simbolo" viewBox="0 0 44 32" aria-hidden="true"><path {...traco} d="M3 24h7V8h9v16h9V8h9v16h4" /></svg>;
+    case 'ncv': return <svg class="ali-simbolo" viewBox="0 0 44 32" aria-hidden="true"><path fill="currentColor" d="M25 2 14 18h7l-3 12 12-17h-7z" /><path {...traco} d="M8 8q-5 8 0 16M36 8q5 8 0 16" /></svg>;
+    default: return <SimboloFuncao funcao={posicao} />;
   }
 }
 

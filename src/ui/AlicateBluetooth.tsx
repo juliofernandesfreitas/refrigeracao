@@ -15,10 +15,10 @@ import { AperteTecla } from './alicate/AperteTecla';
 import { GraficoAlicate } from './alicate/GraficoAlicate';
 import { fmt } from './campos';
 import { Icone } from './comp/Icone';
-import { NOME_POSICAO, TECLAS_F, blocoDe, irParaFuncao, posicaoDe, proximaFuncao, temAutomatico, voltarAoAutomatico, type FimDaTroca, type MaosNoAlicate, type PosicaoFuncao } from '../bluetooth/funcoesAlicate';
+import { NOME_POSICAO, TECLAS_F, blocoDe, irParaFuncao, posicaoDe, teclaFDe, temAutomatico, voltarAoAutomatico, type FimDaTroca, type MaosNoAlicate, type PosicaoFuncao, type TeclaF } from '../bluetooth/funcoesAlicate';
 import type { DadoBruto } from '../bluetooth/registroAlicate';
 import { RegistroBluetooth, gravandoBluetooth } from './RegistroBluetooth';
-import { ReguaAlicate, SimboloFuncao } from './VisorAlicate';
+import { ReguaAlicate, SimboloFuncao, SimboloPosicao } from './VisorAlicate';
 import { telaAcesa } from './telaAcesa';
 
 const CHAVE_ALICATE = 'refrigeracao.alicate.v1';
@@ -158,6 +158,8 @@ export function AlicateBluetooth({ unidade }: { unidade: UnidadePressao }) {
   /** Função de outra tecla F: espera o técnico apertar no alicate. */
   const [pedido, setPedido] = useState<PosicaoFuncao | null>(null);
   const [numeros, setNumeros] = useState(numerosAbertos);
+  /** Tecla F aberta para olhar as funções; null segue a que está em uso no alicate. */
+  const [aberta, setAberta] = useState<TeclaF | null>(null);
   const [registro, setRegistro] = useState(false);
   const [grafico, setGrafico] = useState(false);
   const [endereco, setEndereco] = useState('');
@@ -172,6 +174,8 @@ export function AlicateBluetooth({ unidade }: { unidade: UnidadePressao }) {
     if (s.estado !== 'lendo') setPedido(null);
     else if (posicao && blocoDe(posicao).includes(pedido)) { setPedido(null); void trocar(pedido, true); }
   }, [pedido, posicao, s.estado]);
+  const teclaEmUso = posicao && teclaFDe(posicao);
+  useEffect(() => setAberta(null), [teclaEmUso]);
 
   const trocar = async (alvo: PosicaoFuncao, recemChegado = false) => {
     setAvisoTroca('');
@@ -285,6 +289,8 @@ export function AlicateBluetooth({ unidade }: { unidade: UnidadePressao }) {
   const est = (v: number | null) => (v === null || l.casas > 4 ? '—' : `${fmt(v / l.fator, l.casas)} ${l.unidade}`);
   const amperes = correnteParaDiagnostico(l);
   const semRotulo = l.osciloscopio;
+  const emUso = TECLAS_F.find((t) => t.tecla === teclaEmUso);
+  const aba = TECLAS_F.find((t) => t.tecla === aberta) ?? emUso ?? TECLAS_F[0];
   const [motivo, motivoInteiro] = !ligada ? ['Desligada', 'desligada, vale o que você digitar'] : amperes !== null ? [`${fmt(amperes, 2)} A entrando`, `${fmt(amperes, 2)} A entrando sozinha`] : motivoFora(l);
   return (
     <div class="ali" aria-label="Alicate CMS061 ao vivo">
@@ -332,20 +338,24 @@ export function AlicateBluetooth({ unidade }: { unidade: UnidadePressao }) {
       {falhou && <p class="foto-aviso" role="alert"><Icone nome="alerta" />O alicate não recebeu a tecla. Tente de novo mais perto.</p>}
       {semHz && l.funcao !== 'hz' && l.funcao !== 'duty' && <p class="foto-aviso" role="status"><Icone nome="alerta" />O alicate recebeu, mas não saiu de {l.nome}. O Hz / % só alterna em Frequência: toque em Frequência primeiro.</p>}
 
-      <div class="ali-funcoes" role="group" aria-label="Funções do alicate">
-        {TECLAS_F.map(({ tecla, funcoes }) => {
-          const aqui = posicao !== null && funcoes.includes(posicao);
-          return (
-            <div key={tecla} class={aqui ? 'aqui' : ''}>
-              <button type="button" class="ali-f" disabled={ocupado || semRotulo} aria-label={aqui ? `${tecla}: próxima função` : `${tecla}: ${NOME_POSICAO[funcoes[0]]}`}
-                onClick={() => escolher(aqui ? proximaFuncao(posicao) : funcoes[0])}>{tecla}</button>
-              {funcoes.map((f) => (
-                <button type="button" key={f} class={`${f === posicao ? 'ativa' : ''}${f === indoPara || f === pedido ? ' indo' : ''}`} aria-pressed={f === posicao} disabled={ocupado || semRotulo}
-                  onClick={() => escolher(f)}>{NOME_POSICAO[f]}</button>
-              ))}
-            </div>
-          );
-        })}
+      <div class={`ali-funcoes ${aba.tecla.toLowerCase()}`}>
+        <div class="ali-fichas" role="group" aria-label="Teclas F1 a F4">
+          {TECLAS_F.map((t) => (
+            <button type="button" key={t.tecla} class={`${t.tecla.toLowerCase()}${t === aba ? ' aberta' : ''}${t === emUso ? ' uso' : ''}`} aria-pressed={t === aba} disabled={semRotulo}
+              aria-label={`${t.tecla}: ${t.nome}${t === emUso ? ', em uso no alicate' : ''}`} onClick={() => setAberta(t === emUso ? null : t.tecla)}>
+              <span><b>{t.tecla}</b>{t.tecla === 'F4' ? <SimboloPosicao posicao="cap" /> : <i>{{ F1: 'A', F2: 'V', F3: 'Ω' }[t.tecla]}</i>}</span><small>{t.nome}</small>
+            </button>
+          ))}
+        </div>
+        <div class="ali-caixa" key={aba.tecla} role="group" aria-label={`Funções de ${aba.nome}`}>
+          <div>
+            {aba.funcoes.map((f) => (
+              <button type="button" key={f} class={`${f === posicao ? 'ativa' : ''}${f === indoPara || f === pedido ? ' indo' : ''}`} aria-pressed={f === posicao} disabled={ocupado || semRotulo}
+                onClick={() => escolher(f)}><SimboloPosicao posicao={f} />{NOME_POSICAO[f]}</button>
+            ))}
+          </div>
+          <p>{aba === emUso ? 'O alicate está aqui: a troca é direta' : `Toque na função e aperte ${aba.tecla} no alicate`}</p>
+        </div>
       </div>
 
       <div class="ali-grade quatro" role="group" aria-label="Teclas do alicate">

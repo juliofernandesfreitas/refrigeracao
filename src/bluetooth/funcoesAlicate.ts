@@ -28,7 +28,13 @@ export function posicaoDe(l: LeituraAlicate): PosicaoFuncao | null {
 }
 
 /** Tecla do alicate que abre cada bloco. O app não tem comando para elas: pede para o técnico apertar. */
-export const TECLAS_F = (['F1', 'F2', 'F3', 'F4'] as const).map((tecla, i) => ({ tecla, funcoes: BLOCOS[i] }));
+export type TeclaF = 'F1' | 'F2' | 'F3' | 'F4';
+export const TECLAS_F: readonly { tecla: TeclaF; nome: string; funcoes: readonly PosicaoFuncao[] }[] = [
+  { tecla: 'F1', nome: 'Corrente', funcoes: BLOCOS[0] },
+  { tecla: 'F2', nome: 'Tensão', funcoes: BLOCOS[1] },
+  { tecla: 'F3', nome: 'Resistência', funcoes: BLOCOS[2] },
+  { tecla: 'F4', nome: 'Capacitor', funcoes: BLOCOS[3] },
+];
 export const teclaFDe = (p: PosicaoFuncao) => TECLAS_F[BLOCOS.findIndex((b) => b.includes(p))].tecla;
 
 export const blocoDe = (p: PosicaoFuncao): readonly PosicaoFuncao[] => BLOCOS.find((b) => b.includes(p))!;
