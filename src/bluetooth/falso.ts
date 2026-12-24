@@ -55,7 +55,9 @@ function alicateDeMentira() {
       else if (codigo === 0x0d) e = { ...e, inrush: !e.inrush };
     },
     quadro(k: number): Uint8Array {
-      const amperes = 8.4 + 0.35 * Math.sin(k / 9) + 0.06 * Math.sin(k * 2.3);
+      // O compressor liga e desliga: 50 s ligado (com o pico da partida) e 16 s parado.
+      const s = (k % 330) / 5;
+      const amperes = s >= 50 ? 0 : 8.4 + 12.8 * Math.exp(-s * 1.3) + 0.35 * Math.sin(k / 9) + 0.06 * Math.sin(k * 2.3);
       if (!e.hold) parada = amperes;
       const a = (e.dc ? 0.43 : e.hold ? parada : amperes) * (e.inrush ? 5.2 : 1) - (e.rel ? 8 : 0);
       const estado = (e.hold ? 1 : 0) | (e.rel ? 2 : 0) | (e.manual ? 0 : 4) | (e.max ? 32 : 0) | (e.inrush ? 1 << 17 : 0);

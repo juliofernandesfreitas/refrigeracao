@@ -96,6 +96,8 @@ export default defineConfig({
         ],
       },
       workbox: {
+        // O arquivo principal passou de 2 MB (240 fluidos): sem isto ele ficaria fora do uso sem internet.
+        maximumFileSizeToCacheInBytes: 4 * 1024 * 1024,
         globPatterns: ['**/*.{js,css,html,svg,png,json,woff2}', 'assets/{manifold,vacuometro,relogio}-*.webp', 'assets/{fullgauge,coel}_*.webp'],
         // As fotos dos aparelhos do tema New (Dispositivos) também ficam offline: são poucos KB.
         // Fotos e desenhos de ligação das controladoras também ficam offline (aba Diagrama elétrico).
