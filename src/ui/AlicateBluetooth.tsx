@@ -7,7 +7,7 @@ import { AlicateAoVivo, type SituacaoAlicate } from '../bluetooth/alicateAoVivo'
 import {
   SEM_ESTATISTICA, TECLAS, correnteParaDiagnostico, escalaDe, somarEstatistica, type Estatistica, type LeituraAlicate, type TeclaAlicate,
 } from '../bluetooth/cms061';
-import { ble, temBluetooth } from '../bluetooth/plugin';
+import { abrirLocalizacao, abrirPermissoes, ble, temBluetooth } from '../bluetooth/plugin';
 import { fmt } from './campos';
 import { Chave } from './comp/Chave';
 import { Icone } from './comp/Icone';
@@ -147,6 +147,8 @@ export function AlicateBluetooth() {
           : (
             <>
               {s.erro && <p class="foto-aviso" role="alert"><Icone nome="alerta" />{s.erro}</p>}
+              {s.falta === 'localizacao' && <button type="button" class="botao botao-secundario" onClick={() => void abrirLocalizacao()}>Ligar a Localização</button>}
+              {s.falta === 'permissao' && <button type="button" class="botao botao-secundario" onClick={() => void abrirPermissoes()}>Abrir as permissões do app</button>}
               <p class="nota">Ligue o alicate OWON CMS061, segure a tecla Tab até o símbolo do Bluetooth aparecer no visor e toque em Conectar. Feche o iMeter antes: o alicate conversa com um aplicativo por vez.</p>
               <button type="button" class="botao botao-principal" onClick={() => void conectarAlicate()}><Icone nome="bluetooth" />Conectar ao alicate</button>
             </>
