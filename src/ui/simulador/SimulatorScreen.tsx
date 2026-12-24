@@ -21,6 +21,7 @@ import {
 import { TrocaFluido } from '../comp/BuscaFluido';
 import type { Leituras } from '../../core/diagnostico';
 import type { Campos } from '../leituras';
+import type { AcoesFluido } from '../comp/AvisoFluido';
 import { SimuladorAoVivo } from './SimuladorAoVivo';
 import type { Perfil } from '../../core/perfis';
 import type { Config } from '../config';
@@ -202,7 +203,7 @@ export function EscolhaVetDiagnostico({ vm, despachar }: { vm: EstadoSimulador; 
 type FonteSimulador = 'laboratorio' | 'aovivo';
 
 /** Consulta › Simulador: Laboratório (tudo livre) ou Ao vivo (leituras do manifold pelo Bluetooth). */
-export function SimuladorExplorador({ cfg, leituras = {} }: { cfg: Config; leituras?: Campos }) {
+export function SimuladorExplorador({ cfg, leituras = {}, fluido }: { cfg: Config; leituras?: Campos; fluido: AcoesFluido }) {
   const [fonte, setFonte] = useState<FonteSimulador>('laboratorio');
   return (
     <>
@@ -210,7 +211,7 @@ export function SimuladorExplorador({ cfg, leituras = {} }: { cfg: Config; leitu
         <Chips rotulo="Modo" opcoes={['laboratorio', 'aovivo'] as const} valor={fonte}
           nomes={{ laboratorio: 'Laboratório', aovivo: 'Ao vivo (manifold)' }} aoEscolher={setFonte} />
       </div>
-      {fonte === 'aovivo' ? <SimuladorAoVivo cfg={cfg} leituras={leituras} /> : <SimuladorLaboratorio cfg={cfg} />}
+      {fonte === 'aovivo' ? <SimuladorAoVivo cfg={cfg} leituras={leituras} fluido={fluido} /> : <SimuladorLaboratorio cfg={cfg} />}
     </>
   );
 }

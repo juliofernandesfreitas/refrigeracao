@@ -76,7 +76,7 @@ export function iniciarGravacaoAutomatica(ctx: () => ContextoVerificacao, bancoP
       avisar();
     },
   });
-  ouvirManifold((s) => { if (gravacaoAutomaticaLigada()) gravador!.manifold(s); });
+  ouvirManifold((s) => { if (gravacaoAutomaticaLigada()) { const c = contexto?.(); gravador!.manifold(s, c?.fluidoManual ? c.fluido : null); } });
   ouvirVacuometro((s) => {
     if (s.leitura?.bateria != null) bateriaVacuometro = s.leitura.bateria;
     if (gravacaoAutomaticaLigada()) gravador!.vacuometro(s);

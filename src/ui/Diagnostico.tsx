@@ -16,6 +16,7 @@ import { ComoMedirFolha } from './ComoMedirFolha';
 import { COMO_MEDIR } from './comoMedir';
 import { ManifoldBluetooth, camposDoManifold, useManifoldAoVivo } from './ManifoldBluetooth';
 import { temBluetooth } from '../bluetooth/plugin';
+import type { AcoesFluido } from './comp/AvisoFluido';
 import { PainelManifold } from './PainelManifold';
 import { definirCorrenteNoDiagnostico, useAlicate, useCorrenteNoDiagnostico } from './AlicateBluetooth';
 import { correnteParaDiagnostico } from '../bluetooth/cms061';
@@ -56,7 +57,8 @@ interface Props {
   leituras: Campos;
   setLeituras: (f: (x: Campos) => Campos) => void;
   arExterno: ArExterno | null;
-  aoTrocarFluido: (id: string) => void;
+  /** Trocar o fluido das contas a partir do manifold (seguir o aparelho ou escolher à mão). */
+  fluido: AcoesFluido;
   /** Tela de resultado aberta (como no protótipo): mostra só o resultado. */
   resultadoAberto: boolean;
   abrirResultado: () => void;
@@ -76,7 +78,7 @@ interface Props {
   setPedido: (l: Leituras | null) => void;
 }
 
-export function Diagnostico({ cfg, leituras: c, setLeituras: setC, arExterno, aoTrocarFluido, resultadoAberto, abrirResultado, fecharResultado, topo, fimResultado, sintoma, setSintoma, contestacao, setContestacao, pedido, setPedido }: Props) {
+export function Diagnostico({ cfg, leituras: c, setLeituras: setC, arExterno, fluido, resultadoAberto, abrirResultado, fecharResultado, topo, fimResultado, sintoma, setSintoma, contestacao, setContestacao, pedido, setPedido }: Props) {
   const [modo] = useModoDiagnostico();
   const [foto, setFoto] = useState<File | null>(null);
   const [folhaSintoma, setFolhaSintoma] = useState(false);
@@ -221,12 +223,11 @@ export function Diagnostico({ cfg, leituras: c, setLeituras: setC, arExterno, ao
       {comBluetooth && bt.estado === 'erro' && bt.erro && bt.leitura && (
         <p class="foto-aviso" role="alert"><Icone nome="alerta" />{bt.erro}</p>
       )}
-      {camposBt && <PainelManifold cfg={cfg} />}
+      {camposBt && <PainelManifold cfg={cfg} fluido={fluido} />}
       {comBluetooth && (
-        <ManifoldBluetooth cfg={cfg} aberta={folhaBt} aoFechar={() => setFolhaBt(false)} aoTrocarFluido={aoTrocarFluido}
-          />
+        <ManifoldBluetooth cfg={cfg} aberta={folhaBt} aoFechar={() => setFolhaBt(false)} fluido={fluido} />
       )}
-      <FotoManifold cfg={cfg} arquivo={foto} aoFechar={() => setFoto(null)} aoTrocarFluido={aoTrocarFluido}
+      <FotoManifold cfg={cfg} arquivo={foto} aoFechar={() => setFoto(null)} aoTrocarFluido={(id) => fluido.aoMudar({ fluido: id, fluidoManual: false })}
         aoPreencher={(campos) => { setC((x) => ({ ...x, ...campos })); setFoto(null); }} />
 
       {lado('Baixa pressão', 'lado-baixa', `${OBRIGATORIOS[0].ajuda}; temperatura ${OBRIGATORIOS[1].ajuda.toLowerCase()}.`, ['pBaixa', 'tSuccao'], { termo: 'linha de sucção', aoAbrir: () => setFolhaBaixa(true) })}

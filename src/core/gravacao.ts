@@ -5,6 +5,7 @@
  * Não depende de tela nem de armazenamento: recebe as situações dos instrumentos e a hora, para testar sem celular.
  */
 import { UNIDADES, type UnidadePressao } from './unidades';
+import { idDoFluido, nomeDoGas } from './fluidoManifold';
 import type { ItemAviso, Verificacao } from './avisosGravacao';
 
 export type InstrumentoGravado = 'manifold' | 'vacuometro';
@@ -22,8 +23,10 @@ export interface Gravacao {
   fim: number | null;
   /** Intervalo entre os pontos (s). Dobra quando a gravação fica muito longa. */
   passo: number;
-  /** Gás escolhido no manifold, se veio. */
+  /** Gás escolhido no manifold, se veio (o último, se o técnico trocou no meio). */
   fluido: string | null;
+  /** Fluido escolhido à mão no app durante a gravação (id da tabela): vale no lugar do gás do manifold. */
+  fluidoManual?: string | null;
   /** Local ou observação que o técnico escreveu depois. */
   obs: string;
   manifold: PontoManifold[];
@@ -132,9 +135,11 @@ export class Gravador {
     return true;
   }
 
-  manifold(s: SituacaoInstrumento<LeituraManifoldGravada>) {
+  /** `fluidoManual`: fluido escolhido à mão no app; null = vale o do manifold. */
+  manifold(s: SituacaoInstrumento<LeituraManifoldGravada>, fluidoManual: string | null = null) {
     this.receber('manifold', s, (t, l) => {
-      if (!this.g!.fluido && l.fluido) this.g!.fluido = l.fluido;
+      if (l.fluido) this.g!.fluido = l.fluido;
+      this.g!.fluidoManual = fluidoManual;
       return this.anotar<PontoManifold>('manifold', this.g!.manifold, [t, um(l.pBaixa), um(l.pAlta), um(l.tBaixa), um(l.tAlta)]);
     });
   }
@@ -251,6 +256,7 @@ export function lerGravacao(x: unknown): Gravacao | null {
     fim: numOuNulo(x.fim),
     passo: typeof x.passo === 'number' && x.passo > 0 ? x.passo : PASSO_INICIAL_S,
     fluido: typeof x.fluido === 'string' ? x.fluido : null,
+    ...(typeof x.fluidoManual === 'string' && idDoFluido(x.fluidoManual) ? { fluidoManual: x.fluidoManual } : {}),
     obs: typeof x.obs === 'string' ? x.obs : '',
     manifold: pontos<PontoManifold>(x.manifold, 5),
     vacuometro: pontos<PontoVacuometro>(x.vacuometro, 4),
@@ -307,6 +313,13 @@ function dataHora(ms: number): string {
   return new Date(ms).toLocaleString('pt-BR', { dateStyle: 'short', timeStyle: 'short' });
 }
 
+/** Gás da gravação em texto: "R-404A" ou "R-402B (escolhido à mão; manifold em R-404A)". Vazio se não se sabe. */
+export function gasDaGravacao(g: Gravacao): string {
+  if (!g.fluidoManual) return g.fluido ? nomeDoGas(g.fluido) : '';
+  const outro = g.fluido && idDoFluido(g.fluido) !== g.fluidoManual ? `; manifold em ${nomeDoGas(g.fluido)}` : '';
+  return `${nomeDoGas(g.fluidoManual)} (escolhido à mão${outro})`;
+}
+
 /** Resumo para mandar por WhatsApp ou guardar numa nota. */
 export function textoDaGravacao(g: Gravacao, u: UnidadePressao): string {
   const rot = UNIDADES.find((x) => x.id === u)?.rotulo ?? u;
@@ -315,7 +328,7 @@ export function textoDaGravacao(g: Gravacao, u: UnidadePressao): string {
   const pr = (f: Faixa | null) => (f ? `${n(psiPara(f.menor, u), c)} a ${n(psiPara(f.maior, u), c)} ${rot} (última ${n(psiPara(f.ultimo, u), c)})` : '—');
   const tp = (f: Faixa | null) => (f ? `${n(f.menor)} a ${n(f.maior)} °C (última ${n(f.ultimo)})` : '—');
   if (g.manifold.length > 0) {
-    linhas.push('', `*Manifold*${g.fluido ? ` · ${g.fluido}` : ''} · ${g.manifold.length} leituras`);
+    linhas.push('', `*Manifold*${gasDaGravacao(g) ? ` · ${gasDaGravacao(g)}` : ''} · ${g.manifold.length} leituras`);
     linhas.push(`Baixa: ${pr(faixa(g.manifold.map((p) => p[1])))}`);
     linhas.push(`Alta: ${pr(faixa(g.manifold.map((p) => p[2])))}`);
     const tb = faixa(g.manifold.map((p) => p[3])), ta = faixa(g.manifold.map((p) => p[4]));
