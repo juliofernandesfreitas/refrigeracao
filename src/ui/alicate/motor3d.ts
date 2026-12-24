@@ -69,7 +69,7 @@ precision highp float; in vec3 N; in vec3 P; in vec3 cor; in vec2 t; uniform vec
 void main(){ vec3 n=normalize(N),v=normalize(olho-P),l=normalize(vec3(-.55,.75,.6)),q=vec3(1.6,1.2,1.2)-P; float dq=length(q); q/=dq;
  float d=max(dot(n,l),0.),s=pow(max(dot(n,normalize(l+v)),0.),46.),g=max(dot(n,q),0.)*4./(4.+dq*dq),r=pow(1.-max(dot(n,v),0.),3.);
  o=vec4(cor*(.20+.85*d)+cor*luz*g*1.3+vec3(.75,.85,1.)*s*.55+vec3(.35,.45,.6)*r*.35,1.);
- if(t.x>=0.) o=vec4(texture(figura,t).rgb*(.9+.25*d)+vec3(.5,.6,.75)*(s*.35+r*.25),1.); }`;
+ if(t.x>=0.) o=vec4(texture(figura,t,-.8).rgb*(.9+.25*d)+vec3(.5,.6,.75)*(s*.35+r*.25),1.); }`;
 
 /** Lista de números que cresce sozinha e é reaproveitada a cada quadro. */
 export class Dados {
@@ -105,6 +105,24 @@ export interface Pincel { face: Dados; borda: Dados; miolo: Dados; halo: Dados }
 export const novoPincel = (): Pincel => ({ face: new Dados(), borda: new Dados(), miolo: new Dados(), halo: new Dados() });
 export const limpar = (p: Pincel) => { p.face.n = p.borda.n = p.miolo.n = p.halo.n = 0; };
 
+/** Nitidez do desenho: começa na da tela (até 3 pontos por pixel) e cai para 2 se o celular não acompanhar. */
+export interface Ritmo { teto: number; ultimo: number; n: number; lentos: number }
+export const novoRitmo = (): Ritmo => ({ teto: 3, ultimo: 0, n: 0, lentos: 0 });
+/** Chamado a cada quadro; devolve true quando a nitidez acabou de cair. */
+export function medirRitmo(r: Ritmo, agora: number): boolean {
+  const passou = agora - r.ultimo;
+  r.ultimo = agora;
+  // Intervalo longo é pausa ou app escondido, não lentidão.
+  if (r.teto <= 2 || passou > 400) return false;
+  r.n++;
+  if (passou > 60) r.lentos++;
+  if (r.n < 60) return false;
+  const cai = r.lentos > 36;
+  r.n = r.lentos = 0;
+  if (cai) r.teto = 2;
+  return cai;
+}
+
 type Malha = { vao: WebGLVertexArrayObject; n: number };
 export type Motor = NonNullable<ReturnType<typeof criarMotor>>;
 
@@ -139,17 +157,21 @@ export function criarMotor(canvas: HTMLCanvasElement) {
   if (!pFace || !pLinha || !pMalha) return null;
   gl.enable(gl.BLEND);
   const figura = gl.createTexture();
+  // Painel visto de lado continua nítido.
+  const aniso = gl.getExtension('EXT_texture_filter_anisotropic');
+  const ritmo = novoRitmo();
 
   const e = {
     W: 1, H: 1, dpr: 1, m: new Float32Array(16) as Float32Array, camera: { ...CAMERA_DE_FRENTE } as Camera, alvo: [0, 0, 0] as V3, deitada: 0.8,
     /** Fora destas alturas nada aparece: a linha some na borda quando o zoom corta. */
     corte: [-1e6, 1e6] as [number, number],
     tamanho(l: number, a: number) {
-      e.W = l; e.H = a; e.dpr = Math.min(2, devicePixelRatio || 1);
+      e.W = l; e.H = a; e.dpr = Math.min(ritmo.teto, devicePixelRatio || 1);
       canvas.width = Math.round(l * e.dpr); canvas.height = Math.round(a * e.dpr);
       gl.viewport(0, 0, canvas.width, canvas.height);
     },
     comecar(alvo: V3, deitada: number) {
+      if (medirRitmo(ritmo, performance.now()) && e.dpr > ritmo.teto) e.tamanho(e.W, e.H);
       e.alvo = alvo; e.deitada = deitada; e.m = matrizDaCamera(e.camera, e.W / e.H, alvo, deitada); e.corte = [-1e6, 1e6];
       gl.depthMask(true); gl.disable(gl.DEPTH_TEST);
       gl.clearColor(0.006, 0.02, 0.055, 1); gl.clear(gl.COLOR_BUFFER_BIT | gl.DEPTH_BUFFER_BIT);
@@ -187,6 +209,7 @@ export function criarMotor(canvas: HTMLCanvasElement) {
       gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA, gl.RGBA, gl.UNSIGNED_BYTE, c);
       gl.generateMipmap(gl.TEXTURE_2D);
       gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MIN_FILTER, gl.LINEAR_MIPMAP_LINEAR);
+      if (aniso) gl.texParameterf(gl.TEXTURE_2D, aniso.TEXTURE_MAX_ANISOTROPY_EXT, Math.min(8, gl.getParameter(aniso.MAX_TEXTURE_MAX_ANISOTROPY_EXT) as number));
       gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_S, gl.CLAMP_TO_EDGE); gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_T, gl.CLAMP_TO_EDGE);
     },
     /** Desenha a peça sólida; depois dela, o que estiver atrás fica escondido. */

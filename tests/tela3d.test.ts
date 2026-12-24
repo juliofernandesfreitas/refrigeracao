@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import { CAMERAS, corDoRealce, ligacaoDe } from '../src/ui/alicate/cenas3d';
-import { CAMERA_DE_FRENTE, limitarCamera, matrizDaCamera, projetar } from '../src/ui/alicate/motor3d';
+import { CAMERA_DE_FRENTE, limitarCamera, matrizDaCamera, projetar, medirRitmo, novoRitmo } from '../src/ui/alicate/motor3d';
 
 const { camera: CAMERA_PADRAO, alvo } = CAMERAS['3d'];
 
@@ -32,4 +32,11 @@ describe('o que o alicate desenhado está medindo', () => {
     expect(['Corrente AC', 'Corrente DC', 'Tensão AC', 'Tensão DC', 'Frequência', 'Resistência', 'Continuidade', 'Diodo', 'Capacitância'].map(ligacaoDe))
       .toEqual(['corrente', 'corrente', 'alternada', 'continua', 'alternada', 'resistor', 'fio', 'diodo', 'capacitor']);
   });
+});
+
+describe('nitidez do 3D', () => {
+  const rodar = (passo: number, quadros: number) => { const r = novoRitmo(); for (let i = 1; i <= quadros; i++) medirRitmo(r, 1000 + i * passo); return r.teto; };
+  it('fica no máximo quando o celular acompanha', () => expect(rodar(33, 600)).toBe(3));
+  it('cai quando os quadros atrasam', () => expect(rodar(90, 130)).toBe(2));
+  it('pausa não conta como lentidão', () => expect(rodar(1000, 600)).toBe(3));
 });
