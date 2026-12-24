@@ -198,7 +198,8 @@ body:has(.alg-config) .folha-fundo { z-index: 210; }
 .ali-faixas button.ativa { background: #FFD23F; border-color: #FFD23F; color: #1A1400; opacity: 1; }
 .ali-faixas button:disabled:not(.ativa):not(.indo) { opacity: 0.45; }
 .ali-faixas button.indo { box-shadow: inset 0 0 0 2px #FFD23F; animation: ali-indo 0.8s ease-in-out infinite alternate; }
-.ali-faixas .larga { grid-column: span 3; }
+.ali-faixas.cinco { grid-template-columns: repeat(5, minmax(0, 1fr)); }
+.ali-faixas.cinco > button { font-size: clamp(11px, 3.3vw, 14px); letter-spacing: -0.02em; }
 .ali-faixas > span { grid-column: span 3; align-self: center; font-size: 13px; }
 @media (prefers-reduced-motion: reduce) { .ali-faixas, .ali-faixas button.indo { animation: none; } }
 /* Pedido para apertar uma tecla F no alicate: só o pedaço do aparelho que interessa. */

@@ -15,6 +15,15 @@ export interface Novidade {
 
 export const NOVIDADES: readonly Novidade[] = [
   {
+    id: '2026-12-24 14:58',
+    versao: '0.1.168',
+    titulo: 'Alicate: escala direta em capacitor e frequência',
+    itens: [
+      'Capacitor: toque em Faixa e escolha de 2 nF a 20 mF. O app leva o alicate até a escala.',
+      'Frequência: de 200 Hz a 20 MHz, do mesmo jeito.',
+    ],
+  },
+  {
     id: '2026-12-24 14:36',
     versao: '0.1.167',
     titulo: 'Alicate: escolha a escala direto',
