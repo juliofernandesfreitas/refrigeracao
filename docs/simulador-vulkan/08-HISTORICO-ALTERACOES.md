@@ -417,3 +417,14 @@ O proprietário autorizou só a análise documental e geométrica do Maneurop MT
 - **Feito:** planejamento registrado.
 - **Não feito:** a análise. O `MTZ80-9VI.zip` não chegou à sessão nem foi achado no repositório ou no Drive.
 - **Próximo passo:** o proprietário reenviar o ZIP. A2 não está autorizada.
+
+---
+
+## [2B.4-A1 concluída: análise documental e geométrica do MTZ80-9VI] — 2026-12-25
+
+- **Autor:** Claude Code, com autorização do Júlio só para a 2B.4-A1.
+- **Entrada:** `MTZ80-9VI.zip` recebido (6 arquivos) e página oficial da Danfoss. Os arquivos ficaram fora do repositório.
+- **Resultado:** relatório em [`18-COMPRESSOR-MTZ80-9VI.md`](18-COMPRESSOR-MTZ80-9VI.md). Os dois CAD são envelopes sem mecanismo interno; diâmetro e curso não são publicados.
+- **Verificado:** validade, hierarquia, cortes e cotas principais dos CAD contra o desenho `8502012 G`.
+- **Não verificado:** envelopes (não digitalizados), aplicação dos dados de desempenho do -4 ao -9 e função de várias peças.
+- **Sem** código, renderizador, BCCT, APK ou merge. Próximo passo: 2B.4-A2, só com autorização.
