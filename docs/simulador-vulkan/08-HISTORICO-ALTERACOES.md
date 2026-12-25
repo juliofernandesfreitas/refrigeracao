@@ -137,3 +137,12 @@ Todas as alterações relevantes do projeto Simulador Vulkan são registradas aq
 - **Integridade:** árvore final idêntica à de `adf27a9`, o topo revisado.
 - **CI:** `simulador.yml` aprovado em `6ce515e` ([execução 51705397681](https://github.com/juliofernandesfreitas/refrigeracao/actions/runs/51705397681)).
 - **Sem** alteração na `main`, publicação de APK, exclusão de branches ou Parte 3.
+
+---
+
+## [Análise das próximas etapas] — 2026-12-25
+
+- **Somente documentação**, a pedido do proprietário: R-02, `REV-07`, Parte 3, validação no aparelho, 120 FPS e trabalho em paralelo ([`12`](./12-ANALISE-PROXIMAS-ETAPAS.md)).
+- **Achados novos:** A-01 a A-10, parte reproduzida no computador por uma sonda descartável, fora do repositório.
+- **Prompt da Parte 3 revisado** (`12` §9): medição de GPU desligada por padrão e recuperação sem custo na operação normal. O de [`11`](./11-REVISAO-INDEPENDENTE.md) §7 fica como registro.
+- **Sem** alteração de código, merge, publicação ou início da Parte 3.

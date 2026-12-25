@@ -98,6 +98,8 @@ Em caso de divergência: **o repositório vale mais que qualquer conversa**; o r
 
 ### 4.3 Decisões em aberto (do proprietário)
 
+> Lista completa das decisões sobre R-02, `REV-07`, Parte 3 e aparelho real: [`12`](./12-ANALISE-PROXIMAS-ETAPAS.md) §10.
+
 1. **Dois motores 3D:** mantidos por ora. Falta a decisão definitiva (Filament, `gfx::render3d` em Vulkan, ou ambos) antes da V0.3.
 2. **`REV-07`:** revisão técnica independente externa, ainda aberta.
 3. **Ponteiro na `main`** (`AGENTS.md`): análise separada.
@@ -115,7 +117,8 @@ Em caso de divergência: **o repositório vale mais que qualquer conversa**; o r
 | **Implementada, sem validação em aparelho** | Integração com a `main` e CI de validação (PR 152, incorporado em `6ce515e`) |
 | **Encerrada** | Etapa de desenvolvimento de 2026-12-25 |
 | **Concluída** | Revisão dos PRs 151 e 152 e correção de G-01, G-02 e R-01 ([`11`](./11-REVISAO-INDEPENDENTE.md)); R-02 em aberto |
-| **Próxima** | Parte 3, somente com nova autorização |
+| **Concluída** | Análise das próximas etapas e plano em paralelo ([`12`](./12-ANALISE-PROXIMAS-ETAPAS.md)) |
+| **Próxima** | Parte 3, somente com nova autorização, pelo prompt de `12` §9 |
 | **Aguardando o proprietário** | Autorização da Parte 3 |
 | **Adiada, não aprovada** | Teste funcional do APK; Etapa 02A e medições da 02B |
 | **Pendente** | Resto da V0.1: 3D mínimo, *compute* (10 mil partículas), `SwappyVk`, ADPF, `VkQueryPool`, `DEVICE_LOST` completo, `simulateDeviceLost`, `setMode`, GLM |
@@ -176,7 +179,7 @@ Regras práticas:
 ## 9. Próxima Etapa Recomendada
 
 > [!NOTE]
-> **Atualização de 2026-12-25:** a revisão foi feita ([`11-REVISAO-INDEPENDENTE.md`](./11-REVISAO-INDEPENDENTE.md)). Os PRs 151 e 152 já foram incorporados; o prompt da Parte 3, ainda não autorizada, está na seção 7 daquele documento. O texto abaixo fica como registro.
+> **Atualização de 2026-12-25:** a revisão foi feita ([`11-REVISAO-INDEPENDENTE.md`](./11-REVISAO-INDEPENDENTE.md)). Os PRs 151 e 152 já foram incorporados; o prompt da Parte 3, ainda não autorizada, foi revisado em [`12-ANALISE-PROXIMAS-ETAPAS.md`](./12-ANALISE-PROXIMAS-ETAPAS.md) §9; a instrução da `REV-07` está em `12` §4.1. O texto abaixo fica como registro.
 
 **Revisão independente do código da Parte 2 e da integração**, por outra IA, **de preferência no Antigravity** (decisão do proprietário em 2026-12-25).
 

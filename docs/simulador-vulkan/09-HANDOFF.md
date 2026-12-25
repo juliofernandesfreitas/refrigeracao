@@ -33,7 +33,8 @@ Evoluir o simulador existente no aplicativo **Refrigeração** (`juliofernandesf
 
 - **Etapa atual:** V0.1 Partes 1 e 2 integradas com a `main`, revisadas, corrigidas e incorporadas em `feat/simulador-vulkan` em 2026-12-25; sem teste em aparelho.
 - **Última atividade concluída:** incorporação dos PRs 151 (`e232530`) e 152 (`6ce515e`), com CI aprovada ([`11`](./11-REVISAO-INDEPENDENTE.md) §6).
-- **Próxima tarefa:** nenhuma autorizada. A Parte 3 aguarda nova autorização ([`11`](./11-REVISAO-INDEPENDENTE.md) §7).
+- **Análise das próximas etapas:** [`12`](./12-ANALISE-PROXIMAS-ETAPAS.md) (2026-12-25, só documentação).
+- **Próxima tarefa:** nenhuma autorizada. A Parte 3 aguarda nova autorização; usar o prompt revisado de [`12`](./12-ANALISE-PROXIMAS-ETAPAS.md) §9.
 - **Adiado, não aprovado:** teste funcional do APK e *benchmarks* físicos (ADR-012).
 
 ---
@@ -95,7 +96,7 @@ ANDROID_HOME=... tools/simulador/auditar-apk.sh android/app/build/outputs/apk/*/
 
 ## 10. Erros Conhecidos
 
-- Nenhum erro conhecido em aberto nos testes do computador (R-01, G-01 e G-02 corrigidos, [`11`](./11-REVISAO-INDEPENDENTE.md)).
+- R-01, G-01 e G-02 corrigidos ([`11`](./11-REVISAO-INDEPENDENTE.md)). Em aberto: A-01 a A-10 ([`12`](./12-ANALISE-PROXIMAS-ETAPAS.md) §2), com destaque para A-02: com a GPU presa, fechar a PoC pode bloquear a interface por mais de 5 s.
 - Os testes do visualizador exigem *locale* UTF-8 (`LANG=C.UTF-8`).
 - Limitações conhecidas da PoC: a criação do dispositivo e do *pipeline* roda na *thread* de interface ao abrir (tempo não medido); o APK não empacota *Validation Layers*; o leitor de tela ainda alcança a WebView atrás da PoC.
 - Avisos pré-existentes (não introduzidos): depreciações Kotlin do plugin BLE, `flatDir`, depreciações Gradle 9, *chunk* Vite > 500 kB.
@@ -143,9 +144,9 @@ Formalizadas em [`05-DECISOES-TECNICAS.md`](./05-DECISOES-TECNICAS.md) (ADR-001 
 
 ## 14. Próxima Ação Exata
 
-1. Nenhuma tarefa de código está autorizada. A Parte 3 só começa com nova autorização, pelo prompt de [`11`](./11-REVISAO-INDEPENDENTE.md) §7.
+1. Nenhuma tarefa de código está autorizada. A Parte 3 só começa com nova autorização, pelo prompt revisado de [`12`](./12-ANALISE-PROXIMAS-ETAPAS.md) §9. As decisões pendentes do proprietário estão em `12` §10.
 2. Sem data: teste da PoC no aparelho e *benchmarks*.
-3. Antes de qualquer merge na `main`: R-02, CI verde, teste no aparelho, `REV-07` e autorização expressa.
+3. Antes de qualquer merge na `main`: R-02, A-08 (NDK e CMake no `apk.yml`), CI verde, teste no aparelho, `REV-07` e autorização expressa.
 
 ---
 

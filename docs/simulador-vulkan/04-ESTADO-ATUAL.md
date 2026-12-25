@@ -1,6 +1,6 @@
 # 04 — Estado Atual do Projeto
 
-**Última atualização:** 2026-12-25 (PRs 151 e 152 incorporados)  
+**Última atualização:** 2026-12-25 (análise das próximas etapas em [`12`](./12-ANALISE-PROXIMAS-ETAPAS.md); código sem mudança)  
 **Agente responsável pelo checkpoint:** Claude Code  
 **Branch ativa:** `feat/simulador-vulkan` (PRs 151 e 152 incorporados)  
 **Commit da `main` integrado:** `e2c1af1` (base original do simulador: `3cd7f5e`)  
@@ -48,3 +48,4 @@
 4. **Adiados, não aprovados:** teste funcional do APK, Etapa 02A e medições da 02B ([`07-BENCHMARKS.md`](./07-BENCHMARKS.md)).
 5. **Pontos de auto-revisão `REV-01` a `REV-06`:** incorporados à especificação em [`03-PLANO-IMPLEMENTACAO.md`](./03-PLANO-IMPLEMENTACAO.md#52-auto-revisão-arquitetural-interna-7-pontos-críticos-verificados-e-endereçados-antes-da-etapa-02b); o item sobre Kotlin `2.2.21` foi substituído no `:app` pela ADR-013.
 6. **Checkpoints concluídos no ambiente remoto:** Parte 1 (`ctest` 1/1, Vitest 956/956); Parte 2 (`ctest` 4/4, Vitest 960/960, ADR-011); integração com a `main` (`ctest` 4/4, Vitest 1104/1104, CI aprovada, ADR-013). Os conflitos com a `main` e a falta de CI de validação foram resolvidos e estão em `feat/simulador-vulkan`.
+7. **Análise das próximas etapas (2026-12-25, só documentação):** R-02, `REV-07`, Parte 3 e aparelho real em [`12`](./12-ANALISE-PROXIMAS-ETAPAS.md). Achados A-01 a A-10, com destaque para A-02 (interface bloqueada com a GPU presa) e A-10 (critério de P95 da 02B impossível como é medido). Aguardam decisão do proprietário.
