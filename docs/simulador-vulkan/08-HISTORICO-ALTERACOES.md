@@ -486,3 +486,9 @@ O proprietário autorizou só a análise documental e geométrica do Maneurop MT
 - **Marca:** termos do fabricante não licenciam o nome nem o conteúdo; verificar antes de distribuir ([`24`](24-TEXTOS-INSPECAO.md) §4).
 - **Verificado:** `npm test` 1320/1320, `npm run build`, `ctest` 9/9; Kotlin, testes de unidade, lint e biblioteca nativa do Android compilados, sem gerar APK.
 - **Não verificado:** aparência e uso no aparelho (cartão, etiquetas, controles, imagens, desempenho).
+
+---
+
+## [APK de teste da 2B.4-B] — 2026-12-25
+
+- APK `versionCode` 26122523, de `69978ba`, autorizado pelo proprietário; detalhes e roteiro no [`06`](06-VALIDACAO-E-TESTES.md). Sem merge nem publicação. Aguarda teste no aparelho.

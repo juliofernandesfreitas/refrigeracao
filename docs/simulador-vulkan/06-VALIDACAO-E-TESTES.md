@@ -298,3 +298,28 @@ Conferido no computador: identificador, versão, certificado, `.so` `arm64-v8a` 
 ## Giro confirmado no aparelho (2026-12-25)
 
 Depois de receber o APK de teste 26122520 e o roteiro do giro, o proprietário relatou: "deu certo". O desenho esticado ao virar o aparelho fica dado por corrigido na `feat/simulador-vulkan`. O relato não detalha item por item do roteiro, e o desempenho não foi medido. O app oficial (`main`) segue sem a correção.
+
+---
+
+## APK de teste da 2B.4-B (2026-12-25)
+
+Autorizado pelo proprietário (APK e leitura da chave). Montado de `69978ba` por `tools/simulador/apk-vulkan-teste.sh V0.2-Parte2B4B`.
+
+| Item | Valor |
+|---|---|
+| Arquivo | `Refrigeração-Vulkan-V0.2-Parte2B4B-TESTE.apk` |
+| Versão | `versionCode` 26122523, `versionName` 0.2.26122523 |
+| `applicationId` | `app.refrigeracao.campo.vulkanteste` |
+| Certificado | o mesmo (SHA-256 `b5b57f1f…6190a`), assinatura v2 |
+| SHA-256 do arquivo | `ec8b7b1fa2fafd11e9542f58b7c9a70f4180f0b0844c96bba7f0e3ace3b0e8ab` |
+
+Conferido no computador: identificador, versão, certificado, imagens da vista, funções JNI novas, texto do botão no pacote web e `auditar-apk.sh` aprovada. **Não instalado em aparelho por nós.** Uso só para teste do proprietário; a marca segue a verificar antes de distribuir ([`24`](24-TEXTOS-INSPECAO.md) §4).
+
+**Roteiro no aparelho:**
+
+1. Instalar por cima do "Refrigeração Vulkan", sem desinstalar.
+2. Simulador em Vulkan → tocar no compressor → "Ver por dentro (modelo de referência)".
+3. Tocar em peças: contorno, etiquetas de origem legíveis, fontes e "Aprofundar".
+4. "Ver mecanismo"/"Ver conjunto", "Pausar", "Ocultar setas" e a barra de opacidade.
+5. Zoom, arrasto, giro da tela (vista e cartão abertos), segundo plano e "Voltar ao circuito".
+6. "Inspecionar" do compressor continua como antes.
