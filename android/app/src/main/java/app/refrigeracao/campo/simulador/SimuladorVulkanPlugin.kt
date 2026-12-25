@@ -11,6 +11,7 @@ import com.getcapacitor.PluginMethod
 import com.getcapacitor.annotation.CapacitorPlugin
 import java.util.concurrent.ExecutorService
 import java.util.concurrent.Executors
+import java.util.concurrent.atomic.AtomicInteger
 
 /** A PoC so pode ser montada numa Activity de pe: o pedido de abrir chega depois, por outra thread. */
 internal fun activityPodeReceberPoc(activity: Activity): Boolean =
@@ -35,10 +36,14 @@ class SimuladorVulkanPlugin : Plugin() {
     /** PoC aberta, se houver. Lida e escrita apenas na thread de interface. */
     private var host: SimuladorSurfaceHost? = null
 
+    /** Sobe a cada pedido de fechar: uma abertura que ainda esperava a sondagem desiste. */
+    private val closeRequests = AtomicInteger()
+
     /** Abre a PoC 2D de laboratorio. Nao muda o motor do simulador, que segue no Canvas 2D. */
     @PluginMethod
     fun openPoc(call: PluginCall) {
         val appContext = context.applicationContext
+        val request = closeRequests.get()
         try {
             probeExecutor.execute {
                 try {
@@ -49,7 +54,10 @@ class SimuladorVulkanPlugin : Plugin() {
                     }
                     val vertex = appContext.assets.open("shaders/tube.vert.spv").use { it.readBytes() }
                     val fragment = appContext.assets.open("shaders/tube.frag.spv").use { it.readBytes() }
-                    activity.runOnUiThread { openOnUiThread(call, vertex, fragment) }
+                    activity.runOnUiThread {
+                        if (request != closeRequests.get()) call.resolve(pocResult(false, "cancelled"))
+                        else openOnUiThread(call, vertex, fragment)
+                    }
                 } catch (t: Throwable) {
                     Log.e(TAG, "Falha ao abrir a PoC 2D", t)
                     call.resolve(pocResult(false, "${t.javaClass.simpleName}: ${t.message ?: "unknown"}"))
@@ -102,6 +110,7 @@ class SimuladorVulkanPlugin : Plugin() {
 
     @PluginMethod
     fun closePoc(call: PluginCall) {
+        closeRequests.incrementAndGet()
         activity.runOnUiThread {
             host?.close()
             call.resolve(pocResult(false, ""))
@@ -187,6 +196,7 @@ class SimuladorVulkanPlugin : Plugin() {
     }
 
     override fun handleOnDestroy() {
+        closeRequests.incrementAndGet()
         activity.runOnUiThread { host?.close() }
         probeExecutor.shutdown()
         super.handleOnDestroy()

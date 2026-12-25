@@ -233,6 +233,7 @@ int main() {
     assert(s25.supported);
     assert(s25.avp2022Compliant);
     assert(s25.tierRecommended == 3);
+    assert(s25.driverVersionDecoded == "512.800.0");
     assert(s25.hasPresentTiming);
     assert(s25.hasShaderFloat16);
     assert(s25.hasSynchronization2);
@@ -280,6 +281,13 @@ int main() {
     assert(!blocked.supported);
     assert(blocked.blocklisted);
     assert(blocked.reason == "driver_blocklisted_adreno5xx_old");
+
+    // Revisao corrigida do mesmo Adreno (>= 512.415) nao e bloqueada.
+    gState = FakeGpuState{};
+    gState.deviceName = "Adreno (TM) 530";
+    gState.driverVersion = VK_MAKE_API_VERSION(0, 512, 500, 0);
+    table = makeFakeTable();
+    assert(!probeWithTable(table, true, 27, false, false).blocklisted);
 
     // 6. Dispositivo Vulkan 1.1 sem shaderInt16 (nao cumpre AVP 2022) -> fallback Canvas 2D.
     gState = FakeGpuState{};

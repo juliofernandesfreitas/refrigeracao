@@ -38,8 +38,12 @@ PFN_vkCmdWriteTimestamp realTimestamp;
 PFN_vkCmdPushConstants realPush;
 PFN_vkGetPipelineCacheData realCacheData;
 PFN_vkDestroySurfaceKHR realDestroySurface;
+PFN_vkGetQueryPoolResults realQueryResults;
+PFN_vkEndCommandBuffer realEndCommands;
+PFN_vkCreateSwapchainKHR realCreateSwapchain;
 
 std::atomic<int> waitFailures{0}, acquireFailures{0}, submitFailures{0}, presentFailures{0};
+std::atomic<int> queryFailures{0}, idleFailures{0}, endFailures{0}, swapchainFailures{0};
 std::atomic<VkResult> failure{VK_ERROR_DEVICE_LOST};
 std::atomic<int> idleMs{0};
 std::atomic<int> idleCalls{0}, poolsAlive{0}, poolsCreated{0}, timestamps{0}, cacheReads{0}, surfacesDestroyed{0};
@@ -62,7 +66,21 @@ VKAPI_ATTR VkResult VKAPI_CALL wait(VkDevice d, std::uint32_t n, const VkFence* 
 }
 VKAPI_ATTR VkResult VKAPI_CALL acquire(VkDevice d, VkSwapchainKHR s, std::uint64_t ns, VkSemaphore sem, VkFence f,
                                        std::uint32_t* image) {
-    return take(acquireFailures) ? failure.load() : realAcquire(d, s, ns, sem, f, image);
+    if (!take(acquireFailures)) return realAcquire(d, s, ns, sem, f, image);
+    if (failure == VK_TIMEOUT) std::this_thread::sleep_for(std::chrono::nanoseconds(ns));
+    return failure;
+}
+VKAPI_ATTR VkResult VKAPI_CALL queryResults(VkDevice d, VkQueryPool p, std::uint32_t first, std::uint32_t n,
+                                            std::size_t size, void* data, VkDeviceSize stride, VkQueryResultFlags flags) {
+    return take(queryFailures) ? VK_ERROR_DEVICE_LOST : realQueryResults(d, p, first, n, size, data, stride, flags);
+}
+VKAPI_ATTR VkResult VKAPI_CALL endCommands(VkCommandBuffer c) {
+    const VkResult result = realEndCommands(c);
+    return take(endFailures) ? VK_ERROR_OUT_OF_HOST_MEMORY : result;
+}
+VKAPI_ATTR VkResult VKAPI_CALL createSwapchain(VkDevice d, const VkSwapchainCreateInfoKHR* i,
+                                               const VkAllocationCallbacks* a, VkSwapchainKHR* out) {
+    return take(swapchainFailures) ? VK_ERROR_DEVICE_LOST : realCreateSwapchain(d, i, a, out);
 }
 VKAPI_ATTR VkResult VKAPI_CALL submit(VkQueue q, std::uint32_t n, const VkSubmitInfo* info, VkFence f) {
     return take(submitFailures) ? failure.load() : realSubmit(q, n, info, f);
@@ -74,7 +92,8 @@ VKAPI_ATTR VkResult VKAPI_CALL present(VkQueue q, const VkPresentInfoKHR* info) 
 VKAPI_ATTR VkResult VKAPI_CALL idle(VkDevice d) {
     ++idleCalls;
     std::this_thread::sleep_for(std::chrono::milliseconds(idleMs));
-    return realIdle(d);
+    const VkResult result = realIdle(d);
+    return take(idleFailures) ? VK_ERROR_DEVICE_LOST : result;
 }
 VKAPI_ATTR VkResult VKAPI_CALL createPool(VkDevice d, const VkQueryPoolCreateInfo* i, const VkAllocationCallbacks* a,
                                           VkQueryPool* pool) {
@@ -130,10 +149,14 @@ void install() {
     swap(vkCmdPushConstants, realPush, &push);
     swap(vkGetPipelineCacheData, realCacheData, &cacheData);
     swap(vkDestroySurfaceKHR, realDestroySurface, &destroySurface);
+    swap(vkGetQueryPoolResults, realQueryResults, &queryResults);
+    swap(vkEndCommandBuffer, realEndCommands, &endCommands);
+    swap(vkCreateSwapchainKHR, realCreateSwapchain, &createSwapchain);
 }
 
 void reset() {
     waitFailures = acquireFailures = submitFailures = presentFailures = 0;
+    queryFailures = idleFailures = endFailures = swapchainFailures = 0;
     failure = VK_ERROR_DEVICE_LOST;
     idleMs = 0;
     idleCalls = poolsAlive = poolsCreated = timestamps = cacheReads = surfacesDestroyed = 0;
@@ -154,25 +177,29 @@ VKAPI_ATTR VkResult VKAPI_CALL lostCreateDevice(VkPhysicalDevice, const VkDevice
     return VK_ERROR_DEVICE_LOST;
 }
 
+PFN_vkCreateDevice realCreateDevice;
+
 /** Motor com os ponteiros trocados assim que comeca a desenhar, e o historico dos estados. */
 struct Rig {
     std::atomic<std::uint32_t> ownLosses{0};
     std::atomic<int> recoverings{0};
     std::function<void(EngineState)> onState;
     std::unique_ptr<Engine> engine;
+    Engine* running = nullptr;  // o aviso tambem chega durante a destruicao, com `engine` ja nulo
 
     explicit Rig(std::function<void(runtime::EngineConfig&)> tweak = {}, bool resumed = true) {
         fake::reset();
         runtime::EngineConfig c = config();
         c.deviceLosses = &ownLosses;
         c.onStateChange = [this] {
-            const EngineState state = engine->state();
+            const EngineState state = running->state();
             if (state == EngineState::Recovering) ++recoverings;
             else if (state == EngineState::Running || state == EngineState::Paused) fake::install();
             if (onState) onState(state);
         };
         if (tweak) tweak(c);
         engine = std::make_unique<Engine>(std::move(c));
+        running = engine.get();
         engine->setResumed(resumed);
     }
     Engine& operator*() const { return *engine; }
@@ -247,7 +274,7 @@ void lossInBackground() {
     CHECK(advances(*rig));
     rig->setResumed(false);
     CHECK(waitFor([&] { return rig->state() == EngineState::Paused; }));
-    fake::submitFailures = 1;
+    fake::swapchainFailures = 1;
     rig->setResumed(true);
     CHECK(waitFor([&] { return rig.recoverings == 1; }));
     CHECK(advances(*rig));
@@ -259,7 +286,10 @@ void lossDuringRecovery() {
     int opened = 0;
     Rig rig;
     CHECK(attach(*rig, [&opened](VkInstance instance) {
-        if (++opened == 2) vkCreateDevice = lostCreateDevice;
+        if (++opened == 2) {
+            realCreateDevice = vkCreateDevice;
+            vkCreateDevice = lostCreateDevice;
+        }
         return headlessSurface(instance);
     }));
     CHECK(advances(*rig));
@@ -270,6 +300,7 @@ void lossDuringRecovery() {
     std::this_thread::sleep_for(100ms);
     CHECK(rig->detachSurface(5s));
     CHECK(opened == 2);
+    vkCreateDevice = realCreateDevice;
 }
 
 /** Falta de memoria e janela perdida nao sao perda da GPU: nao gastam a tentativa. */
@@ -435,6 +466,8 @@ void gpuTimeUnsupported() {
     CHECK(rig->metrics().gpuMs < 0.0F);
     CHECK(rig->metrics().cpuMs > 0.0F);
     CHECK(fake::poolsCreated == 0);
+    CHECK(rig->detachSurface(5s));
+    vkGetPhysicalDeviceQueueFamilyProperties = realQueues;
 }
 
 /** A-03: o cache vai para o disco uma vez, nunca depois de uma perda. */
@@ -512,6 +545,105 @@ void idlePace() {
     CHECK(rig->metrics().paceReason == runtime::PaceReason::Full);
 }
 
+/** REV07-02: imagem da tela que nunca chega tambem e GPU presa. */
+void acquireNeverReturns() {
+    for (const VkResult result : {VK_TIMEOUT, VK_NOT_READY}) {
+        Rig rig([](runtime::EngineConfig& c) { c.hangLimit = 300ms; c.waitSlice = 20ms; });
+        CHECK(attach(*rig));
+        CHECK(advances(*rig));
+        fake::failure = result;
+        fake::acquireFailures = 1000000;
+        CHECK(waitFor([&] { return rig->state() == EngineState::Failed; }));
+        CHECK(rig->failureReason() == "gpu_hung");
+        CHECK(rig->metrics().stalls >= 1);
+        CHECK(rig.recoverings == 1);
+    }
+}
+
+/** REV07-03: a perda avisada pelo relogio da GPU ou pela espera ao desligar as medidas tambem recupera. */
+void lossSeenByDiagnostics() {
+    {
+        Rig rig;
+        CHECK(attach(*rig));
+        CHECK(advances(*rig));
+        rig->setDiagnostics(true, 120.0F);
+        CHECK(waitFor([&] { return rig->metrics().gpuMs > 0.0F; }));
+        fake::queryFailures = 1;
+        CHECK(waitFor([&] { return rig.recoverings == 1; }));
+        CHECK(advances(*rig));
+        CHECK(rig->metrics().deviceLosses == 1);
+    }
+    {
+        Rig rig;
+        CHECK(attach(*rig));
+        CHECK(advances(*rig));
+        rig->setDiagnostics(true, 120.0F);
+        CHECK(waitFor([] { return fake::poolsAlive == 1; }));
+        rig->setPaused(true);
+        CHECK(waitFor([&] { return rig->state() == EngineState::Paused; }));
+        fake::idleFailures = 1;
+        rig->setDiagnostics(false, 120.0F);
+        CHECK(waitFor([&] { return rig.recoverings == 1; }));
+        CHECK(waitFor([&] { return rig->state() == EngineState::Paused; }));
+        CHECK(rig->metrics().deviceLosses == 1);
+    }
+}
+
+/** REV07-04: falha entre pedir a imagem e enviar o quadro ainda espera a GPU antes de destruir. */
+void failureAfterAcquireWaits() {
+    Rig rig;
+    CHECK(attach(*rig));
+    CHECK(advances(*rig));
+    rig->setPaused(true);
+    CHECK(waitFor([&] { return rig->state() == EngineState::Paused; }));
+    CHECK(framesWhileIdle(*rig) == 0);
+    fake::idleCalls = 0;
+    fake::endFailures = 1;
+    rig->resize(200, 400);
+    CHECK(waitFor([&] { return rig->state() == EngineState::Failed; }));
+    CHECK(rig->waitCommands(5s));
+    CHECK(rig->detachSurface(5s));
+    CHECK(fake::idleCalls == 2);  // uma para recriar a swapchain, outra antes de soltar tudo
+}
+
+/** REV07-05: perda e encerramento esperam a GPU uma vez so. */
+void teardownWaitsOnce() {
+    Rig rig;
+    CHECK(attach(*rig));
+    CHECK(advances(*rig));
+    fake::idleCalls = 0;
+    rig->simulateDeviceLost();
+    CHECK(waitFor([&] { return rig.recoverings == 1; }));
+    CHECK(advances(*rig));
+    CHECK(fake::idleCalls == 1);
+    fake::idleCalls = 0;
+    rig.engine.reset();
+    CHECK(fake::idleCalls == 1);
+}
+
+/** REV07-08: aberto em segundo plano, nao segura imagens da tela ate voltar. */
+void attachInBackground() {
+    Rig rig({}, false);
+    CHECK(attach(*rig));
+    CHECK(rig->state() == EngineState::Paused);
+    CHECK(rig->metrics().width == 0);
+    rig->setResumed(true);
+    CHECK(advances(*rig));
+    CHECK(rig->metrics().width == 360);
+}
+
+/** REV07-10: a troca de ritmo nao mistura intervalos do ritmo anterior. */
+void paceChangeClearsIntervals() {
+    Rig rig;
+    CHECK(attach(*rig));
+    rig->setDiagnostics(true, 120.0F);
+    CHECK(advances(*rig, 100));
+    rig->setThermalStatus(3);
+    CHECK(waitFor([&] { return rig->metrics().targetFps == 30.0F; }));
+    CHECK(advances(*rig, 4));
+    CHECK(rig->metrics().fps > 0.0F && rig->metrics().fps < 45.0F);
+}
+
 /** Comandos em qualquer ordem, com falhas no meio: nunca trava, nunca vaza a janela. */
 void adversarial() {
     std::mt19937 random(20261225);
@@ -551,7 +683,7 @@ void adversarial() {
 }  // namespace
 
 int main() {
-    const std::array<std::pair<const char*, void (*)()>, 16> tests{{
+    const std::array<std::pair<const char*, void (*)()>, 22> tests{{
         {"transientStall", transientStall},
         {"lossAtEveryStep", lossAtEveryStep},
         {"lossWhilePaused", lossWhilePaused},
@@ -567,6 +699,12 @@ int main() {
         {"pipelineCacheWrites", pipelineCacheWrites},
         {"thermalPace", thermalPace},
         {"idlePace", idlePace},
+        {"acquireNeverReturns", acquireNeverReturns},
+        {"lossSeenByDiagnostics", lossSeenByDiagnostics},
+        {"failureAfterAcquireWaits", failureAfterAcquireWaits},
+        {"teardownWaitsOnce", teardownWaitsOnce},
+        {"attachInBackground", attachInBackground},
+        {"paceChangeClearsIntervals", paceChangeClearsIntervals},
         {"adversarial", adversarial},
     }};
     for (const auto& [name, run] : tests) {

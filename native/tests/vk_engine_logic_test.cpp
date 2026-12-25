@@ -231,6 +231,20 @@ void testFrameGovernor() {
     g.setThermal(1, t0 + 326s);
     g.setThermal(0, t0 + 330s);
     CHECK_NEAR(g.pace(t0 + 336s).periodSeconds, 0.0, 1e-9);
+    // REV07-07: reaquecer em um nivel intermediario ou descer em degraus recomeca a contagem.
+    FrameGovernor h{std::chrono::hours(1)};
+    h.touch(t0);
+    h.setThermal(3, t0);
+    h.setThermal(0, t0 + 1s);
+    h.setThermal(2, t0 + 9s);
+    h.setThermal(0, t0 + 10500ms);
+    CHECK_NEAR(h.pace(t0 + 11s).periodSeconds, k30, 1e-9);
+    CHECK_NEAR(h.pace(t0 + 21s).periodSeconds, 0.0, 1e-9);
+    h.setThermal(3, t0 + 30s);
+    h.setThermal(2, t0 + 31s);
+    h.setThermal(0, t0 + 40900ms);
+    CHECK_NEAR(h.pace(t0 + 41s).periodSeconds, k30, 1e-9);
+    CHECK_NEAR(h.pace(t0 + 51s).periodSeconds, 0.0, 1e-9);
     g.setThermal(-1, t0 + 337s);  // valor desconhecido: ignora
     g.setThermal(99, t0 + 337s);
     CHECK_NEAR(g.pace(t0 + 337s).periodSeconds, k30, 1e-9);  // acima do conhecido: trata como o pior

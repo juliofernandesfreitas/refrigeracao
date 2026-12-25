@@ -79,6 +79,7 @@ struct EngineConfig {
  *  (e o que ela captura, como a referencia da janela) ate a superficie ser destruida. */
 using SurfaceFactory = std::function<VkSurfaceKHR(VkInstance)>;
 
+/** So um Engine por processo de cada vez: o volk guarda as funcoes Vulkan em ponteiros globais (REV07-09). */
 class Engine {
 public:
     static constexpr std::uint32_t kMaxRecoveries = 1;
@@ -144,6 +145,7 @@ private:
     bool recreateOrFail();
     void drawFrame();
     bool waitForSlot();
+    void noteStall();
     bool createFrames();
     void onError(VkResult result, const char* reason);
     void onSetupError(const std::string& error);

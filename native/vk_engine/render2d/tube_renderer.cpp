@@ -409,7 +409,7 @@ void TubeRenderer::record(VkCommandBuffer cmd, VkFramebuffer framebuffer, VkExte
 void TubeRenderer::destroy() {
     if (context_ == nullptr || context_->device() == VK_NULL_HANDLE) return;
     const VkDevice device = context_->device();
-    vkDeviceWaitIdle(device);
+    context_->waitIdle();
     if (pipeline_ != VK_NULL_HANDLE) vkDestroyPipeline(device, pipeline_, nullptr);
     if (cache_ != VK_NULL_HANDLE) vkDestroyPipelineCache(device, cache_, nullptr);
     if (pipelineLayout_ != VK_NULL_HANDLE) vkDestroyPipelineLayout(device, pipelineLayout_, nullptr);

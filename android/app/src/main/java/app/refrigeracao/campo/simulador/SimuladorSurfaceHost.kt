@@ -62,6 +62,7 @@ class SimuladorSurfaceHost(
     private var recovering = false
     private var resumed = false
     private var diagnostics = false
+    private var sentHz = 0f
     private var thermalStatus = 0
     private var events: ParcelFileDescriptor? = null
     private var thermalListener: PowerManager.OnThermalStatusChangedListener? = null
@@ -125,7 +126,8 @@ class SimuladorSurfaceHost(
     fun setDiagnostics(enabled: Boolean) {
         if (handle == 0L) return
         diagnostics = enabled
-        NativeVulkanBridge.nativePocSetDiagnostics(handle, enabled, displayHz())
+        sentHz = displayHz()
+        NativeVulkanBridge.nativePocSetDiagnostics(handle, enabled, sentHz)
         if (!enabled) hud?.text = TITLE
         scheduleMetrics()
     }
@@ -167,7 +169,8 @@ class SimuladorSurfaceHost(
             STATE_RECOVERING -> {
                 recovering = true
                 handler.removeCallbacks(watchdog)
-                handler.postDelayed(watchdog, WATCHDOG_MS)
+                // O aviso pode chegar depois de a tela sumir: ai nao ha o que vigiar.
+                if (attached) handler.postDelayed(watchdog, WATCHDOG_MS)
                 listener.onRecovering()
             }
             STATE_RUNNING, STATE_PAUSED -> {
@@ -181,6 +184,8 @@ class SimuladorSurfaceHost(
                     listener.onRecovered()
                 }
             }
+            // Com tela, este pode ser um aviso antigo lido ja com a nova abertura em curso: o watchdog fica.
+            STATE_IDLE -> if (!attached) handler.removeCallbacks(watchdog)
             STATE_FAILED -> fail(NativeVulkanBridge.nativePocFailureReason(handle).ifEmpty { "render_failed" })
         }
     }
@@ -210,7 +215,10 @@ class SimuladorSurfaceHost(
     }
 
     @Suppress("DEPRECATION")
-    private fun displayHz(): Float = activity.windowManager.defaultDisplay.refreshRate
+    private fun displayHz(): Float {
+        val display = if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.R) activity.display else null
+        return (display ?: activity.windowManager.defaultDisplay).refreshRate
+    }
 
     private fun fail(reason: String) {
         Log.w(TAG, "PoC 2D encerrada, fica o Canvas 2D: $reason")
@@ -353,6 +361,10 @@ class SimuladorSurfaceHost(
         NativeVulkanBridge.nativePocMetrics(handle, metricsBuffer)
         val metrics = PocMetrics(metricsBuffer.asFloatBuffer())
         val hz = displayHz()
+        if (hz != sentHz) {  // a tela trocou de taxa com as medidas ligadas: o atraso se calcula contra a nova
+            sentHz = hz
+            NativeVulkanBridge.nativePocSetDiagnostics(handle, true, hz)
+        }
         hud?.text = "$TITLE\n${metrics.hud(hz)}"
         val json = metrics.toJson(hz, thermalStatus)
         Log.i(TAG_METRICS, json.toString())  // lido pelo roteiro de medicao; so sai com "Medidas" ligado
@@ -388,6 +400,7 @@ class SimuladorSurfaceHost(
         const val TITLE = "Teste PoC Vulkan (dados sintéticos)"
 
         // EngineState em engine.hpp.
+        const val STATE_IDLE = 0
         const val STATE_RUNNING = 1
         const val STATE_PAUSED = 2
         const val STATE_FAILED = 3

@@ -202,7 +202,12 @@ void Engine::loop() {
             };
             if (!wantsFrame) wake_.wait(lock, pending);
             else if (pace.periodSeconds > 0.0) wake_.wait_until(lock, nextDue_, pending);
-            metrics_.targetFps = pace.periodSeconds > 0.0 ? static_cast<float>(1.0 / pace.periodSeconds) : 0.0F;
+            const float targetFps = pace.periodSeconds > 0.0 ? static_cast<float>(1.0 / pace.periodSeconds) : 0.0F;
+            if (targetFps != metrics_.targetFps) {
+                windows_.interval = {};  // intervalos do ritmo anterior nao contam como atraso
+                continuous_ = false;
+            }
+            metrics_.targetFps = targetFps;
             metrics_.paceReason = pace.reason;
 
             if (!queue_.empty()) {
@@ -243,6 +248,7 @@ void Engine::loop() {
             if (!diagnostics_ && gpuTimer_) {
                 context_->waitIdle();
                 gpuTimer_.reset();
+                if (context_->lost()) lose("device_lost");
             }
             gpuTimerTried_ = false;
         }
@@ -280,6 +286,7 @@ void Engine::loop() {
         if (sizeChanged && !failed_ && surface_ != VK_NULL_HANDLE && activeResumed_) recreateOrFail();
 
         if (!canDraw()) {
+            stalled_ = false;  // parado de proposito nao conta como GPU presa
             dirty_ = false;  // nada para mostrar agora; recriar a swapchain volta a marcar
         } else if (wantsAnimation() || dirty_) {
             // Um gesto tira do repouso na hora, mas nao fura o limite por calor: espera a vez do quadro.
@@ -332,7 +339,8 @@ void Engine::attach() {
         onSetupError(error.empty() ? "frame_resources_failed" : error);
         return;
     }
-    if (!interrupted()) recreateOrFail();
+    // Em segundo plano a swapchain so nasce na volta: loop() marca sizeChanged e chama recreateOrFail().
+    if (!interrupted() && activeResumed_) recreateOrFail();
 }
 
 /** `false` se a swapchain nao foi recriada aqui: o motor falhou ou ja recomecou do zero. */
@@ -423,14 +431,17 @@ bool Engine::waitForSlot() {
     const auto slice = std::chrono::duration_cast<std::chrono::nanoseconds>(config_.waitSlice);
     const VkResult result = context_->note(vkWaitForFences(context_->device(), 1, &fences_[frame_], VK_TRUE,
                                                            static_cast<std::uint64_t>(slice.count())));
-    if (result == VK_SUCCESS) {
-        stalled_ = false;
-        return true;
-    }
+    if (result == VK_SUCCESS) return true;
     if (result != VK_TIMEOUT) {
         onError(result, "fence_wait_failed");
         return false;
     }
+    noteStall();
+    return false;
+}
+
+/** Nem a cerca nem a imagem da tela responderam: conta o atraso e, passado `hangLimit`, trata como perda. */
+void Engine::noteStall() {
     const Clock::time_point now = Clock::now();
     if (!stalled_) {
         stalled_ = true;
@@ -439,22 +450,30 @@ bool Engine::waitForSlot() {
         ++metrics_.stalls;
     }
     if (now - stallStart_ >= config_.hangLimit && !interrupted()) lose("gpu_hung");
-    return false;
 }
 
 void Engine::drawFrame() {
-    const Clock::time_point begin = Clock::now();
+    const Clock::time_point begin = diagnostics_ ? Clock::now() : Clock::time_point{};
     if (!waitForSlot()) return;
 
     const VkDevice device = context_->device();
     float gpuMs = 0.0F;
     const bool gpuMeasured = gpuTimer_ && gpuTimer_->read(frame_, gpuMs);
+    if (context_->lost()) {
+        lose("device_lost");
+        return;
+    }
 
     std::uint32_t image = 0;
-    constexpr std::uint64_t kAcquireLimit = 100'000'000ULL;
+    const auto limit = std::chrono::duration_cast<std::chrono::nanoseconds>(config_.waitSlice);
     const VkResult acquire =
-        vkAcquireNextImageKHR(device, swapchain_->handle(), kAcquireLimit, acquired_[frame_], VK_NULL_HANDLE, &image);
-    if (acquire == VK_TIMEOUT || acquire == VK_NOT_READY) return;  // tenta no proximo ciclo
+        vkAcquireNextImageKHR(device, swapchain_->handle(), static_cast<std::uint64_t>(limit.count()), acquired_[frame_],
+                              VK_NULL_HANDLE, &image);
+    if (acquire == VK_TIMEOUT || acquire == VK_NOT_READY) {  // tenta no proximo ciclo
+        if (acquire == VK_NOT_READY) std::this_thread::sleep_for(std::chrono::milliseconds(1));  // volta na hora
+        noteStall();
+        return;
+    }
     if (acquire == VK_ERROR_OUT_OF_DATE_KHR) {
         swapchain_->destroy();
         recreateOrFail();
@@ -464,6 +483,8 @@ void Engine::drawFrame() {
         onError(acquire, "surface_lost");
         return;
     }
+    stalled_ = false;
+    context_->markSubmitted();  // a imagem pedida ainda vai sinalizar o semaforo: esperar antes de destruir
 
     const Clock::time_point start = Clock::now();
     const bool animating = wantsAnimation();
@@ -484,8 +505,12 @@ void Engine::drawFrame() {
     const VkCommandBuffer cmd = commands_[frame_];
     VkCommandBufferBeginInfo beginInfo{VK_STRUCTURE_TYPE_COMMAND_BUFFER_BEGIN_INFO};
     beginInfo.flags = VK_COMMAND_BUFFER_USAGE_ONE_TIME_SUBMIT_BIT;
-    vkResetCommandBuffer(cmd, 0);
-    vkBeginCommandBuffer(cmd, &beginInfo);
+    VkResult begun = vkResetCommandBuffer(cmd, 0);
+    if (begun == VK_SUCCESS) begun = vkBeginCommandBuffer(cmd, &beginInfo);
+    if (begun != VK_SUCCESS) {
+        onError(begun, "command_buffer_failed");
+        return;
+    }
     if (sampleGpu) gpuTimer_->begin(cmd, frame_);
     renderer_->record(cmd, swapchain_->framebuffer(image), swapchain_->extent(), swapchain_->state().transform, camera_,
                       static_cast<float>(animationSeconds_));
@@ -508,8 +533,11 @@ void Engine::drawFrame() {
     submit.pCommandBuffers = &cmd;
     submit.signalSemaphoreCount = 1;
     submit.pSignalSemaphores = &finished;
-    vkResetFences(device, 1, &fences_[frame_]);
-    context_->markSubmitted();
+    const VkResult reset = vkResetFences(device, 1, &fences_[frame_]);
+    if (reset != VK_SUCCESS) {
+        onError(reset, "fence_reset_failed");
+        return;
+    }
     const VkResult submitted = vkQueueSubmit(context_->queue(), 1, &submit, fences_[frame_]);
     if (submitted != VK_SUCCESS) {
         onError(submitted, "submit_failed");

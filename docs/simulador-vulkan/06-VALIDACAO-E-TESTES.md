@@ -68,3 +68,7 @@ Testes que falharam antes e passam depois: falhas injetadas em `vkGetSwapchainIm
 O teste de "sair da pausa devolve a taxa cheia" passou na primeira escrita mesmo sem a correção; foi refeito até falhar sem ela.
 
 **Não verificado:** JNI, `eventfd` no `Looper`, `SurfaceView`, aviso térmico e recuperação na Adreno. A camada JNI/Kotlin só foi compilada e passou no lint; nada rodou em aparelho ou emulador.
+
+## Correções da `REV-07` (2026-12-25)
+
+Linux com `lavapipe` e *Validation Layers*: `ctest` 5/5, repetido 5 vezes sem falha; 5/5 com ASan + UBSan (`detect_leaks=0`); Vitest 1107; `tsc --noEmit` limpo. Kotlin e JNI: compilação conferida só pela CI. Nada foi testado em aparelho.

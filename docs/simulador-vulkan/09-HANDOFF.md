@@ -32,9 +32,9 @@ Evoluir o simulador existente no aplicativo **Refrigeração** (`juliofernandesf
 ## 3. Etapa Atual e Última Atividade Concluída
 
 - **Etapa atual:** V0.1 Partes 1, 2 e 3 em `feat/simulador-vulkan`; sem teste em aparelho.
-- **Última atividade concluída:** R-02 (`c78b4ab`) e Parte 3 (`ccb541a`, ADR-014), em 2026-12-25; resultados em [`06`](./06-VALIDACAO-E-TESTES.md).
-- **Em andamento, com o Antigravity:** `REV-07` e, depois, ferramentas de medição ([`14`](./14-INSTRUCOES-ANTIGRAVITY.md)).
-- **Próxima tarefa do Claude Code:** corrigir, numa só passada, os achados confirmados da `REV-07`. As partes seguintes da V0.1 aguardam autorização.
+- **Última atividade concluída:** correções da `REV-07` numa passada só, em 2026-12-25 ([`08`](./08-HISTORICO-ALTERACOES.md)); o relatório `13-REV-07.md` está no PR 157, em rascunho.
+- **Em andamento, com o Antigravity:** ferramentas de medição ([`14`](./14-INSTRUCOES-ANTIGRAVITY.md)).
+- **Próxima tarefa do Claude Code:** nenhuma autorizada. As partes seguintes da V0.1 aguardam autorização.
 - **Adiado, não aprovado:** teste funcional do APK e *benchmarks* físicos (ADR-012).
 
 ---
@@ -42,7 +42,7 @@ Evoluir o simulador existente no aplicativo **Refrigeração** (`juliofernandesf
 ## 4. Branch e Commit de Referência
 
 - **Branch a usar:** `feat/simulador-vulkan`.
-- **Checkpoint:** `ccb541a` (V0.1 Parte 3); os commits posteriores são só de documentação.
+- **Checkpoint:** o commit das correções da `REV-07` (depois de `ccb541a`).
 - **Contém** a `main` até `e2c1af1`. Os vínculos com ela dependem dos *merge commits*: nunca *squash* ou *rebase*.
 - **CI:** aprovada em `ccb541a` ([execução 51719827500](https://github.com/juliofernandesfreitas/refrigeracao/actions/runs/51719827500)).
 - **Branches anteriores** (`claude/zealous-maxwell-3om0h6` e `claude/simulador-integracao-main`): mantidas; não apagar sem autorização.
@@ -131,7 +131,7 @@ Formalizadas em [`05-DECISOES-TECNICAS.md`](./05-DECISOES-TECNICAS.md) (ADR-001 
 ## 13. Pendências e Riscos
 
 - **Obrigatória antes de qualquer integração à `main` (A-08):** o `apk.yml` não instala o NDK `28.2.13676358` nem o CMake `3.31.6`, e as imagens do GitHub não os trazem. Registrada por ordem do proprietário em 2026-12-25; corrigir o `apk.yml` exige autorização própria;
-- **`REV-07`** (revisão técnica independente externa): autorizada e ainda não executada ([`14`](./14-INSTRUCOES-ANTIGRAVITY.md));
+- **`REV-07`:** corrigida, salvo 08-B (soltar a *swapchain* em `onPause` na multijanela, a decidir com o aparelho); 09 documentado (um `Engine` por vez);
 - **Teste funcional** da PoC e do app integrado no Galaxy S25 Ultra: **adiado, não aprovado**;
 - **Benchmarks físicos (02A e 02B):** adiados — a 02B não pode ser aprovada e a Etapa 03 segue bloqueada (ADR-012);
 - **Dois motores 3D:** mantidos temporariamente; decisão definitiva em aberto;
@@ -145,8 +145,8 @@ Formalizadas em [`05-DECISOES-TECNICAS.md`](./05-DECISOES-TECNICAS.md) (ADR-001 
 
 ## 14. Próxima Ação Exata
 
-1. **Antigravity:** executar a `REV-07` e depois as ferramentas de medição, pelas instruções prontas de [`14`](./14-INSTRUCOES-ANTIGRAVITY.md).
-2. **Claude Code:** com o `13-REV-07.md` entregue, reproduzir cada achado e corrigir os confirmados numa só passada.
+1. **Antigravity:** ferramentas de medição, pelas instruções de [`14`](./14-INSTRUCOES-ANTIGRAVITY.md).
+2. **Proprietário:** decidir sobre o PR 157 (só o relatório `13`).
 3. **Proprietário:** decidir sobre a parte seguinte da V0.1, o teste no aparelho (sem data) e o critério A-10.
 4. **Antes de qualquer merge na `main`:** A-08 no `apk.yml` (**obrigatória**), CI verde, teste no aparelho, `REV-07` fechada e autorização expressa.
 

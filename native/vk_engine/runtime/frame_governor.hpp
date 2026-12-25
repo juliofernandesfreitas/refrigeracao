@@ -36,7 +36,7 @@ public:
         if (next >= level_) {
             level_ = next;
             cooling_ = false;
-        } else if (!cooling_) {
+        } else if (!cooling_ || next != target_) {  // outro alvo: os 10 s recomecam
             cooling_ = true;
             coolingSince_ = now;
         }

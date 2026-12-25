@@ -233,9 +233,13 @@ std::string formatDriverVersion(std::uint32_t vendorId, std::uint32_t rawDriverV
     if (rawDriverVersion == 0U) {
         return "0.0.0";
     }
-    // Qualcomm Adreno e ARM Mali usam codificacao padrao VK_MAKE_VERSION na maioria dos builds Android.
+    // Qualcomm Adreno e ARM Mali usam codificacao VK_MAKE_VERSION, com 10 bits no primeiro numero: o 512 da
+    // Qualcomm vira 0 com VK_API_VERSION_MAJOR, que reserva 3 desses bits para a variante.
     (void)vendorId;
-    return formatVulkanVersion(rawDriverVersion);
+    std::ostringstream os;
+    os << (rawDriverVersion >> 22U) << '.' << VK_API_VERSION_MINOR(rawDriverVersion) << '.'
+       << VK_API_VERSION_PATCH(rawDriverVersion);
+    return os.str();
 }
 
 bool isDriverBlocklisted(
@@ -262,7 +266,7 @@ bool isDriverBlocklisted(
     // 2. Qualcomm Adreno serie 5xx em Android < 10 com revisao antiga (< 512.415).
     if (vendorId == kVendorQualcomm && lowerName.find("adreno") != std::string::npos &&
         lowerName.find(" 5") != std::string::npos && androidApiLevel > 0 && androidApiLevel < 29) {
-        const std::uint32_t major = VK_API_VERSION_MAJOR(driverVersionRaw);
+        const std::uint32_t major = driverVersionRaw >> 22U;
         const std::uint32_t minor = VK_API_VERSION_MINOR(driverVersionRaw);
         if (major < 512U || (major == 512U && minor < 415U)) {
             if (outBlockReason != nullptr) {

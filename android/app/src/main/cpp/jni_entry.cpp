@@ -4,6 +4,7 @@
 #include <android/native_window.h>
 #include <android/native_window_jni.h>
 #include <sys/eventfd.h>
+#include <fcntl.h>
 #include <unistd.h>
 
 #include <atomic>
@@ -193,7 +194,7 @@ REFSIM_JNI(void, nativePocSetThermalStatus)(JNIEnv*, jobject, jlong handle, jint
 /** Descritor que fica legivel a cada mudanca de estado. Quem chama fica dono da copia; -1 = sem aviso. */
 REFSIM_JNI(jint, nativePocEventFd)(JNIEnv*, jobject, jlong handle) {
     PocSession* poc = session(handle);
-    return poc != nullptr && poc->event->fd() >= 0 ? dup(poc->event->fd()) : -1;
+    return poc != nullptr && poc->event->fd() >= 0 ? fcntl(poc->event->fd(), F_DUPFD_CLOEXEC, 0) : -1;
 }
 
 /** Limpa o aviso e devolve o estado atual (EngineState). */

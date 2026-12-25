@@ -246,6 +246,17 @@ describe('ponteSimuladorVulkan e fallback Canvas 2D', () => {
     expect(estadoMock.ouvintes).toHaveLength(0);
   });
 
+  it('toque duplo durante a abertura abre uma vez, com um ouvinte e um aviso de fechamento', async () => {
+    estadoMock.respostaOpenPoc = async () => ({ open: true, reason: '' });
+    const fechamentos: string[] = [];
+    const aoFechar = (motivo: string) => fechamentos.push(motivo);
+    await Promise.all([abrirPocVulkan(aoFechar), abrirPocVulkan(aoFechar)]);
+    expect(estadoMock.ouvintes).toHaveLength(1);
+    expect(estadoMock.chamadas.filter((c) => c === 'openPoc')).toHaveLength(1);
+    estadoMock.ouvintes[0]({ type: 'closed', reason: '' });
+    expect(fechamentos).toEqual(['']);
+  });
+
   it('informa o motivo quando o nativo volta para o Canvas 2D', async () => {
     estadoMock.respostaOpenPoc = async () => ({ open: true, reason: '' });
     const fechamentos: string[] = [];

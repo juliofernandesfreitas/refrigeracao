@@ -159,3 +159,28 @@ Todas as alterações relevantes do projeto Simulador Vulkan são registradas aq
 - **Instruções do Antigravity:** [`14`](./14-INSTRUCOES-ANTIGRAVITY.md) (`REV-07` e, depois, ferramentas de medição).
 - **Pendência obrigatória registrada:** `apk.yml` sem NDK e CMake do projeto (A-08), a resolver antes de qualquer integração à `main`.
 - **Sem** alteração na `main`, no `apk.yml`, na BCCT, no BLE ou no Wear OS; sem APK de produção, Release ou exclusão de branches.
+
+---
+
+## [Correções da `REV-07`] — 2026-12-25
+
+Triagem dos 15 achados do `13-REV-07.md` ([PR 157](https://github.com/juliofernandesfreitas/refrigeracao/pull/157), ainda em rascunho). "Teste" = falhou antes da correção e passa depois.
+
+| Achado | Situação | Prova |
+|---|---|---|
+| 01 *watchdog* após a tela sumir | Corrigido | leitura; sem teste (Android) |
+| 02 imagem da tela que nunca chega | Corrigido | teste |
+| 03 perda vista só pelas medidas | Corrigido | teste |
+| 04 destruir sem esperar após pedir a imagem | Corrigido | teste |
+| 05 espera dobrada no encerramento | Corrigido | teste |
+| 06 toque duplo e saída durante a abertura | Corrigido | teste (toque duplo); Kotlin sem teste |
+| 07 volta antecipada da taxa após calor | Corrigido | teste |
+| 08-A *swapchain* criada em segundo plano | Corrigido | teste |
+| 08-B soltar em `onPause` (multijanela) | **Aberto** | depende de teste no aparelho |
+| 09 `volk` global com dois motores | Só documentado | o app abre um por vez (`engineAlive`) |
+| 10 atraso falso ao mudar de ritmo; taxa da tela | Corrigido | teste (intervalos); Android sem teste |
+| 11 versão do driver Adreno truncada | Corrigido | teste |
+| 12 lacunas nos testes | Corrigido | teste |
+| 13 `FD_CLOEXEC`; `activity` nula | `FD_CLOEXEC` corrigido; a outra parte não procede | `Bridge.context` do Capacitor é `final` |
+| 14 custo sem medidas | Parcial: só a leitura de relógio sem uso | o resto não compensa a mudança |
+| 15 relógio da GPU invertido; `VkResult` ignorado | Corrigido | leitura |

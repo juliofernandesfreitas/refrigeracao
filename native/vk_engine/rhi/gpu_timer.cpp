@@ -46,6 +46,7 @@ bool GpuTimer::read(std::size_t slot, float& milliseconds) {
     const std::uint32_t bits = context_->timestampBits();
     const std::uint64_t mask = bits >= 64 ? UINT64_MAX : (std::uint64_t{1} << bits) - 1;
     const std::uint64_t elapsed = (ticks[1] - ticks[0]) & mask;  // vale tambem se o contador deu a volta
+    if (elapsed > (mask >> 1)) return false;  // fim antes do inicio (relogio instavel): descarta
     milliseconds = static_cast<float>(static_cast<double>(elapsed) *
                                       static_cast<double>(context_->properties().limits.timestampPeriod) * 1e-6);
     return true;

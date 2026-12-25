@@ -420,11 +420,21 @@ async function soltarOuvintePoc(): Promise<void> {
   await atual?.remove();
 }
 
+let aberturaEmCurso: Promise<{ aberta: boolean; motivo: string }> | null = null;
+
 /**
  * Abre a PoC 2D nativa. `aoFechar` e chamado uma vez quando ela sai da tela; o motivo vem vazio
  * no fechamento pelo usuario e preenchido quando o app voltou ao Canvas 2D por falha.
  */
-export async function abrirPocVulkan(aoFechar: (motivo: string) => void): Promise<{ aberta: boolean; motivo: string }> {
+export function abrirPocVulkan(aoFechar: (motivo: string) => void): Promise<{ aberta: boolean; motivo: string }> {
+  // Toque duplo: a segunda chamada recebe o resultado da primeira, sem outro ouvinte.
+  aberturaEmCurso ??= abrir(aoFechar).finally(() => {
+    aberturaEmCurso = null;
+  });
+  return aberturaEmCurso;
+}
+
+async function abrir(aoFechar: (motivo: string) => void): Promise<{ aberta: boolean; motivo: string }> {
   try {
     const ponte = await ponteSimuladorVulkan();
     if (!ponte) return { aberta: false, motivo: 'erro_ponte' };
