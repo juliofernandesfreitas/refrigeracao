@@ -1,5 +1,6 @@
 package app.refrigeracao.campo.simulador
 
+import android.app.Activity
 import android.util.Log
 import androidx.activity.ComponentActivity
 import androidx.annotation.Keep
@@ -10,6 +11,10 @@ import com.getcapacitor.PluginMethod
 import com.getcapacitor.annotation.CapacitorPlugin
 import java.util.concurrent.ExecutorService
 import java.util.concurrent.Executors
+
+/** A PoC so pode ser montada numa Activity de pe: o pedido de abrir chega depois, por outra thread. */
+internal fun activityPodeReceberPoc(activity: Activity): Boolean =
+    !activity.isFinishing && !activity.isDestroyed
 
 /**
  * Plugin Capacitor da infraestrutura nativa Vulkan do simulador (V0.1 - Parte 2).
@@ -62,7 +67,7 @@ class SimuladorVulkanPlugin : Plugin() {
             return
         }
         val componentActivity = activity as? ComponentActivity
-        if (componentActivity == null || componentActivity.isFinishing) {
+        if (componentActivity == null || !activityPodeReceberPoc(componentActivity)) {
             call.resolve(pocResult(false, "activity_unavailable"))
             return
         }
