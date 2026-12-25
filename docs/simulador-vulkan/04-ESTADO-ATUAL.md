@@ -1,6 +1,6 @@
 # 04 — Estado Atual do Projeto
 
-**Última atualização:** 2026-12-25 (etapa de desenvolvimento encerrada pelo proprietário)  
+**Última atualização:** 2026-12-25 (revisão dos PRs 151 e 152 concluída)  
 **Agente responsável pelo checkpoint:** Claude Code  
 **Branch ativa:** `claude/simulador-integracao-main` (PR 152 para `feat/simulador-vulkan`; inclui os commits do PR 151)  
 **Commit da `main` integrado:** `e2c1af1` (base original do simulador: `3cd7f5e`)  
@@ -43,7 +43,7 @@
 ## 3. Bloqueios, Pendências e Revisão Arquitetural
 
 1. **Etapa encerrada (2026-12-25):** sem merge, sem alteração na `main`, sem Parte 3 e sem novas implementações. PRs 151 e 152 em rascunho.
-2. **Próxima tarefa:** revisão independente do código por outra IA, de preferência no Antigravity ([`10`](./10-COORDENACAO-CHATGPT.md) §9).
+2. **Revisão dos PRs 151 e 152 (2026-12-25):** concluída, sem impedimentos para `feat/simulador-vulkan`; achados R-01 e R-02 em aberto e duas ressalvas do Gemini não avaliadas ([`11`](./11-REVISAO-INDEPENDENTE.md)). Próxima ação: decisões do proprietário.
 3. **`REV-07`** (revisão técnica independente externa): aberta. Não há no repositório o texto de uma revisão externa anterior.
 4. **Adiados, não aprovados:** teste funcional do APK, Etapa 02A e medições da 02B ([`07-BENCHMARKS.md`](./07-BENCHMARKS.md)).
 5. **Pontos de auto-revisão `REV-01` a `REV-06`:** incorporados à especificação em [`03-PLANO-IMPLEMENTACAO.md`](./03-PLANO-IMPLEMENTACAO.md#52-auto-revisão-arquitetural-interna-7-pontos-críticos-verificados-e-endereçados-antes-da-etapa-02b); o item sobre Kotlin `2.2.21` foi substituído no `:app` pela ADR-013.

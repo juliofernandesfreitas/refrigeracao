@@ -110,3 +110,11 @@ Todas as alterações relevantes do projeto Simulador Vulkan são registradas aq
 - **Checkpoint:** último código em `ecfec5c` (correção de ABI) e `dd8d55f` (CI), na branch `claude/simulador-integracao-main`; CI aprovada em `f74f617` e `687c5bd`.
 - **Próxima tarefa:** revisão independente por outra IA, de preferência no Antigravity.
 
+---
+
+## [Revisão dos PRs 151 e 152] — 2026-12-25
+
+- **Somente documentação.** Revisão autorizada pelo proprietário, feita pelo Claude Code em sessão nova ([`11`](./11-REVISAO-INDEPENDENTE.md)). Registrada na branch do PR 152, onde está a documentação vigente.
+- **Resultado:** nenhuma falha crítica; R-01 (p95 errado, reproduzido) e R-02 (sem validação em PR para a `main`); ThreadSanitizer sem avisos; CI de `f63ff1f` aprovada.
+- **Não avaliado:** as duas ressalvas do Gemini sobre o PR 151 (texto não disponível no repositório).
+- **Sem merge e sem alteração de código.** A `REV-07` continua aberta.

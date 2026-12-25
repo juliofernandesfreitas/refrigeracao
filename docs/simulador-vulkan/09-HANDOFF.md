@@ -31,9 +31,9 @@ Evoluir o simulador existente no aplicativo **Refrigeração** (`juliofernandesf
 
 ## 3. Etapa Atual e Última Atividade Concluída
 
-- **Etapa atual:** **encerrada** pelo proprietário em 2026-12-25, com as V0.1 Partes 1 e 2 implementadas e integradas com a `main` numa branch de trabalho; sem teste em aparelho.
-- **Última atividade concluída:** merge da `main`, correção de empacotamento, CI de validação aprovada (ADR-013, PR 152) e documentação de transferência.
-- **Próxima tarefa:** **revisão independente do código por outra IA**, de preferência no Antigravity, em [`10`](./10-COORDENACAO-CHATGPT.md) §9. Sem implementar.
+- **Etapa atual:** V0.1 Partes 1 e 2 implementadas e integradas com a `main` numa branch de trabalho, **revisadas** em 2026-12-25; sem teste em aparelho.
+- **Última atividade concluída:** revisão dos PRs 151 e 152 ([`11`](./11-REVISAO-INDEPENDENTE.md)): sem impedimentos; R-01 e R-02 em aberto; duas ressalvas do Gemini não avaliadas.
+- **Próxima tarefa:** o proprietário decide sobre o R-01, as ressalvas, a incorporação e a Parte 3 ([`11`](./11-REVISAO-INDEPENDENTE.md) §5 e §6).
 - **Adiado, não aprovado:** teste funcional do APK e *benchmarks* físicos (ADR-012).
 
 ---
@@ -97,7 +97,7 @@ ANDROID_HOME=... tools/simulador/auditar-apk.sh android/app/build/outputs/apk/*/
 
 ## 10. Erros Conhecidos
 
-- Nenhum erro conhecido em aberto nos testes do computador.
+- **Em aberto:** R-01, o p95 mostrado pela PoC está errado ([`11`](./11-REVISAO-INDEPENDENTE.md) §2). Não usar em medições.
 - Os testes do visualizador exigem *locale* UTF-8 (`LANG=C.UTF-8`).
 - Limitações conhecidas da PoC: a criação do dispositivo e do *pipeline* roda na *thread* de interface ao abrir (tempo não medido); o APK não empacota *Validation Layers*; o leitor de tela ainda alcança a WebView atrás da PoC.
 - Avisos pré-existentes (não introduzidos): depreciações Kotlin do plugin BLE, `flatDir`, depreciações Gradle 9, *chunk* Vite > 500 kB.
@@ -137,7 +137,7 @@ Formalizadas em [`05-DECISOES-TECNICAS.md`](./05-DECISOES-TECNICAS.md) (ADR-001 
 - **Antes de um merge na `main`:** o `apk.yml` passará a compilar o motor nativo; conferir NDK e CMake no *runner* (o `simulador.yml` instala os dois explicitamente);
 - **`AGENTS.md` na `main`:** análise separada; não criar;
 - **Partes seguintes da V0.1:** 3D, *compute*, `SwappyVk`, ADPF, `DEVICE_LOST` completo;
-- **Revisão do código da Parte 2 e da integração:** só pelo próprio autor; a revisão independente está por fazer;
+- **Revisão do código da Parte 2 e da integração:** feita em 2026-12-25 ([`11`](./11-REVISAO-INDEPENDENTE.md)); R-02: um PR para a `main` não tem validação automática;
 - **Segurança:** há uma pendência de segurança na publicação do APK, anterior a este projeto, comunicada ao proprietário em 2026-12-25; os detalhes não ficam no repositório público. Perguntar a ele antes de tratar de assinatura ou distribuição;
 - **Riscos:** fragmentação de drivers (mitigada por AVP 2022 + blocklist + fallback), aquecimento (ADPF), tamanho do APK.
 
@@ -145,11 +145,11 @@ Formalizadas em [`05-DECISOES-TECNICAS.md`](./05-DECISOES-TECNICAS.md) (ADR-001 
 
 ## 14. Próxima Ação Exata
 
-1. Proprietário: abrir o Antigravity (ou outra IA) e colar a instrução de [`10`](./10-COORDENACAO-CHATGPT.md) §9.1.
-2. IA revisora: entregar os achados **sem corrigir**; o proprietário decide o que corrigir.
-3. Depois da revisão, o proprietário decide sobre incorporar o PR 151 e então o 152 (merge commit) em `feat/simulador-vulkan`.
+1. Proprietário: autorizar (ou não) a correção do R-01 e enviar o texto das duas ressalvas do Gemini.
+2. Proprietário: autorizar a incorporação do PR 151 e então do 152 (merge commit) em `feat/simulador-vulkan`, seguindo [`11`](./11-REVISAO-INDEPENDENTE.md) §5.
+3. Depois, se quiser, iniciar a Parte 3 com o prompt de [`11`](./11-REVISAO-INDEPENDENTE.md) §6.
 4. Sem data: teste da PoC no aparelho e *benchmarks*.
-5. Antes de qualquer merge na `main`: CI verde, teste no aparelho, `REV-07` e autorização expressa.
+5. Antes de qualquer merge na `main`: R-02, CI verde, teste no aparelho, `REV-07` e autorização expressa.
 
 ---
 

@@ -36,3 +36,9 @@
 | 2026-12-25 | idem (`f74f617`), GitHub Actions `ubuntu-24.04` | `.github/workflows/simulador.yml` | **Aprovado** | Primeira execução completa: testes web, `ctest` 4/4, HTML offline, `assembleDebug`/`assembleRelease`, testes unitários, lint e auditoria dos APKs. Sem aparelho. Nova execução em `687c5bd` (só documentação): **aprovada**. |
 
 *(Atualizar esta tabela obrigatoriamente a cada execução de testes a partir das Etapas 02A e 02B.)*
+
+---
+
+## Revisão de 2026-12-25 — ThreadSanitizer
+
+`vk_engine_surface_test` compilado com `-fsanitize=thread` fora do repositório: 3 execuções, 79/79, sem avisos. O driver (`libvulkan_lvp`), as *Validation Layers* e o LLVM não são instrumentados: os acessos feitos de dentro deles foram suprimidos (`called_from_lib`) e as bibliotecas, mantidas carregadas por `LD_PRELOAD`. Sem supressão, os 204 avisos das 3 execuções passavam todos por essas bibliotecas. Não cobre JNI nem Android.
