@@ -187,3 +187,16 @@ O que os testes novos cobrem:
 - ponte: um envio por vez, só o mais novo, APK sem `updateScene`, nada depois de fechar.
 
 **Não verificado:** aparelho real, desempenho e a recuperação de uma GPU perdida no instante da troca (só leitura de código).
+## V0.2 2B.1 — modelo técnico (2026-12-25)
+
+Ambiente: contêiner remoto. **Nada executado em aparelho ou emulador.** Só os testes relevantes, a pedido do proprietário.
+
+| Verificação | Resultado |
+|---|---|
+| `npx vitest run tests/modelo-tecnico.test.ts tests/simulador` | 339/339 (16 arquivos) |
+| `npx tsc --noEmit` e `npm run build` | Aprovados |
+| `git diff` em `src/core/`, `src/data/`, `native/`, `android/` | Vazio |
+
+Os testes do modelo cobrem: esquema e topologia em 144 montagens (6 equipamentos × 6 expansões × 4 conjuntos de acessórios) e nas 21 combinações de compressor × 5 expansões; identificadores congelados; equalização, VEE, distribuidor e coletor, ramal aberto e percursos de óleo; alertas iguais aos do estado do circuito; origem das grandezas; e que toda peça tocável do Canvas tem identificador.
+
+**Não executado:** a suíte inteira (`npm test`), `ctest` e Gradle — nenhum código deles mudou; a CI roda no *push*.

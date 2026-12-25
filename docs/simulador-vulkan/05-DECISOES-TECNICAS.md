@@ -179,3 +179,26 @@ Este documento é **cumulativo e imutável**. Decisões anteriores nunca são ap
   5. Cena recusada ou sem memória deixa a anterior. GPU perdida durante a troca: a recuperação da V0.1 recomeça já com a cena nova;
   6. APK anterior rejeita `updateScene` e fica com a cena da abertura; o botão continua aparecendo.
 - **Consequências:** é a base para a 2B e, se um dia retomado, para o Ao vivo. Até a 2B, com a tela nativa aberta só o tema do aparelho muda a cena pela mão do usuário. Se vierem trocas muito frequentes, avaliar um *buffer* por quadro em voo para não esperar a GPU.
+
+---
+
+## ADR-019 — V0.2 2B.1: modelo técnico em módulo próprio, com contrato em JSON
+- **Data:** 2026-12-25
+- **Status:** Implementada em `feat/simulador-vulkan`, autorizada pelo proprietário (só a 2B.1). Sem uso pelo app e sem teste em aparelho
+- **Contexto:** o proprietário condicionou `src/core/simulador/` a não misturar o modelo técnico com as contas científicas. Essa pasta já consome saturação e diagnóstico (`estadoCircuito.ts`, `DiagnosticToCircuitMapper.ts`) e `src/core/` é a área da BCCT, onde outra frente trabalha.
+- **Decisão:**
+  1. Módulo independente `src/modelo-tecnico/`, que de fora só importa **tipos** de `src/core/simulador` (conferido por teste). Nenhum arquivo de `src/core/` ou `src/data/` mudou;
+  2. Contrato em dados JSON com esquema (`modelo-tecnico.schema.json`, versão 1); o TypeScript é a primeira implementação, e C++ ou o 3D podem ler o mesmo;
+  3. Estrutura (peças, portas, ligações) separada do estado (alerta, geada, fluxo, grandezas); movimento e desenho ficam fora;
+  4. Grafo de portas, com ligações externas e passagens internas, para suportar ramais, distribuidor, coletor, equalização externa e retorno de óleo;
+  5. Fidelidade (o que a representação afirma) separada da origem do dado (de onde veio o número). Detalhes em [`15`](./15-MODELO-TECNICO.md).
+- **Relação com N0–N3 (ADR-003):**
+
+  | ADR-003 | No modelo técnico |
+  |---|---|
+  | N0, ilustrativo | nível `ilustrativo` ou `cinematico` (geometria fiel, sem afirmar física) |
+  | N1, medido / BCCT | **origem** `medido`, `tabela_bcct` ou `calculado_bcct`, não é nível |
+  | N2, simulação 0D/1D | nível `fisico_simplificado`; `quantitativo_validado` só depois de conferido |
+  | N3, CFD externo | sem representação na versão 1; entra como origem nova quando existir |
+
+- **Consequências:** as regras de presença das peças existem no modelo e no `planoLinha` do Canvas; um teste exige que sejam iguais até o desenho passar a ler o modelo. Identificadores passam a ser compromisso: renomear sobe a versão.

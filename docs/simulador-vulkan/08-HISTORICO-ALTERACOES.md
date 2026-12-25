@@ -321,3 +321,16 @@ O proprietário enviou as diretrizes de fidelidade e autorizou só o planejament
 - **Atualizados:** `03` §1.1, `09` e `10`.
 - **Não verificado:** nada foi testado em aparelho; o efeito das propostas no desempenho não foi medido.
 - **Próximo passo:** decisões do proprietário no §9 do plano.
+
+---
+
+## [V0.2 2B.1 — modelo técnico compartilhado] — 2026-12-25
+
+Autorizada pelo proprietário, que aprovou a sequência de nove entregas do [plano](./planos/2026-12-25-v02-parte2b.md) e autorizou **exclusivamente** a 2B.1. Decisão em ADR-019; contrato em [`15`](./15-MODELO-TECNICO.md); resultados em [`06`](./06-VALIDACAO-E-TESTES.md).
+
+- **Criados:** `src/modelo-tecnico/` (`contrato.ts`, `montagem.ts`, `estado.ts`, `validar.ts`, `index.ts`, `modelo-tecnico.schema.json`), `src/ui/simulador/canvas/alvosDoModelo.ts`, `tests/modelo-tecnico.test.ts` e o documento `15`.
+- **Onde ficou:** módulo próprio, e não `src/core/simulador/`, para não misturar com a BCCT.
+- **Sem mudança:** BCCT, Canvas 2D (só ganhou o arquivo de conversão dos alvos, ainda sem uso), Vulkan, gestos, formato da cena, atualização da 2A, Android.
+- **Sem:** APK, merge na `main`, entrada em `novidades.ts` (nada chega ao app).
+- **Não verificado:** nenhum leitor em C++ do contrato; nomes das sub-peças sem conferência em documentação de fabricante.
+- **Próximo passo:** só com autorização, 2B.2.
