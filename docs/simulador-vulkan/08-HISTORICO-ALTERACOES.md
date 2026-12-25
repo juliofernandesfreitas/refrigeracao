@@ -401,3 +401,9 @@ O proprietário confirmou o APK de teste 26122520 ("deu certo", [`06`](./06-VALI
 
 - **Sem:** merge na `main`, publicação e 2B.4.
 - **Próximo passo:** o proprietário decide se a correção vai para o app oficial e se autoriza a 2B.4.
+
+---
+
+## [PR 177: correção do giro para o app oficial] — 2026-12-25
+
+Autorizado pelo proprietário: PR em rascunho, sem merge, só com a correção do giro, na branch `fix/vulkan-giro` (a partir da `main`, `69d4e60`). Ao incorporá-la e depois este PR, rever o `APK_COM_SIMULADOR_VULKAN` e juntar as entradas de `08`, `09` e `novidades.ts`.

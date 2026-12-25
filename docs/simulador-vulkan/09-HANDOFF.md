@@ -136,7 +136,7 @@ Formalizadas em [`05-DECISOES-TECNICAS.md`](./05-DECISOES-TECNICAS.md) (ADR-001 
 - **2A, para quando houver aparelho e APK autorizados:** com a tela aberta, só o tema do aparelho muda a cena pela mão do usuário; o efeito completo só dá para ver com a 2B. O APK 0.1.182 não tem `updateScene`.
 - **2A, ao integrar à `main`:** acrescentar a entrada em `novidades.ts` com o número do APK que sair; o *push* na `main` publica o APK.
 - **2B.1, pendências:** nomes das sub-peças a confirmar com documentação; ventiladores, aletas, válvulas de serviço e lubrificação interna ainda fora do modelo; sem leitor em C++ ([`15`](./15-MODELO-TECNICO.md) §6).
-- **2B.2, antes de qualquer integração à `main`:** a cena 3 exige motor novo. `APK_COM_SIMULADOR_VULKAN = 186` é provisório: trocar pelo número da montagem que sair. No APK atual (cena 2), as telas novas deixam de oferecer o botão do Vulkan até instalar o APK novo; o Canvas 2D segue. Entrada em `novidades.ts` obrigatória.
+- **2B.2, antes de qualquer integração à `main`:** a cena 3 exige motor novo. `APK_COM_SIMULADOR_VULKAN = 186` é provisório: trocar pelo número da montagem que sair. Se o PR 177 for publicado antes, o 186 será um APK ainda com a cena 2 e o valor terá de ser maior. No APK atual (cena 2), as telas novas deixam de oferecer o botão do Vulkan até instalar o APK novo; o Canvas 2D segue. Entrada em `novidades.ts` obrigatória.
 - **2B.2, para a 2B.4:** o compressor do Canvas tem ciclo próprio (válvulas pela pressão), diferente da tabela de `src/mecanismos/`; unificar.
 - **2B.3, pendências:** destaque em moldura (opção A) escolhido pelo proprietário em 2026-12-25; tela nativa (cartão, voltar, leitor de tela) sem teste em execução; conferir no APK de teste a lista do [`08`](./08-HISTORICO-ALTERACOES.md) (entrada da 2B.3).
 - **Antes da 2B.5:** ficha do equilíbrio de forças da VET, com fonte e aprovação.
@@ -152,7 +152,7 @@ Formalizadas em [`05-DECISOES-TECNICAS.md`](./05-DECISOES-TECNICAS.md) (ADR-001 
 Nada em execução. Ficam com o **proprietário**, quando quiser:
 
 1. Conferir no aparelho a paisagem, o giro, as animações e o segundo plano.
-2. Decidir se a correção do giro vai para o app oficial (a `main` segue sem ela) e se autoriza a 2B.4.
+2. Autorizar ou não o merge do PR 177 (só a correção do giro, para o app oficial; publica o app e o APK) e, à parte, a 2B.4.
 3. Decidir sobre o PR 157 (relatório da `REV-07`).
 4. Autorizar ou não a **2B.4**, que começa por prévia dos desenhos ([plano](./planos/2026-12-25-v02-parte2b.md) §7).
 
