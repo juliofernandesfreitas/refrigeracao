@@ -6,8 +6,8 @@ Leia primeiro: [`CLAUDE.md`](../../../CLAUDE.md), este arquivo e o [BCCT-16](../
 |---|---|
 | Fase | **1 · Contratos**, aberta pelo Júlio em 2026-12-25 |
 | Base comum (B0) | `f72a7dc`, em `bcct/r-integracao`, aceita pelo Júlio |
-| Frente R-A (Claude Code) | Contratos C2, C3, C4 e C6 escritos na branch `bcct/r-a-bancada` (versão 0.1, `7d1c106`, PR #155, rascunho). Espera a revisão da R-B |
-| Frente R-B (Antigravity) | **Tarefa autorizada: revisar os contratos**, na branch `bcct/r-b-oraculos`, criada a partir de `bcct/r-a-bancada`. A pesquisa e os oráculos são da Fase 2 e ainda não foram liberados |
+| Frente R-A (Claude Code) | Contratos C2, C3, C4, C6 e C7 (lacre) na versão **0.2**, commit `6d7729d` de `bcct/r-a-bancada` (PR #155, rascunho). Espera a segunda conferência da R-B |
+| Frente R-B (Antigravity) | Primeira revisão entregue (`3288183`, PR #156): 11 achados, parecer “requer ajustes”. Próxima tarefa, quando o Júlio a encaminhar: [conferir a 0.2](tarefas/F1-segunda-revisao-dos-contratos.md), na branch `bcct/r-b-oraculos`. A pesquisa e os oráculos são da Fase 2 e ainda não foram liberados |
 | Integração | Cada merge em `bcct/r-integracao` depende de autorização do Júlio |
 | Sessão integradora | Uma só publica em `bcct/r-integracao`: a do Claude Code que abriu os PRs #154 e #155 (`session_01AfHunu9yqKt9rb8g2SPfvS`), autorizada pelo Júlio em 2026-12-25. Outra sessão propõe a mudança ao Júlio e não faz push nesta branch |
 | CI | `.github/workflows/bcct.yml`: só valida |
@@ -16,7 +16,13 @@ Leia primeiro: [`CLAUDE.md`](../../../CLAUDE.md), este arquivo e o [BCCT-16](../
 
 Confirmado pelo Júlio em 2026-12-25: a auditoria externa contemplou o commit **`2640281`** (PR #115), e não somente o `e63e020` (PR #95). A etapa L está **aprovada com ressalvas**. A suíte completa **não** foi reexecutada independentemente pelo ChatGPT (RSV-0072, aberta). Não perguntar de novo ([BCCT-16](../BCCT-16-PROTOCOLO-MULTIAGENTE.md), §8).
 
-**Agora:** o Júlio encaminha os contratos da Fase 1 ([PR #155](https://github.com/juliofernandesfreitas/refrigeracao/pull/155)) ao Antigravity, para revisão independente. A Fase 2 só começa depois do resultado.
+## Agora
+
+Os contratos 0.2 esperam a segunda conferência do Antigravity e, depois, o aceite do Júlio. A Fase 2 só começa depois disso.
+
+- **Não juntar o PR #155 com o #156** antes de a R-B atualizar os testes dela: 8 `it.fails` acusam a correção e deixam a suíte vermelha.
+- **Para o aceite:** quatro decisões do Júlio, no fim de `revisoes/F1-resposta-r-a.md`, na branch `bcct/r-a-bancada`.
+- **Na integração:** o integrador atualiza o BCCT-16 (§5 e §7, por causa do C7) e abre no quadro as ressalvas propostas: grandezas sem GRZ, Wilson (1927) sem fonte aberta, e autoria e lacre declarados, não provados.
 
 ## Não fazer
 
@@ -34,3 +40,6 @@ Confirmado pelo Júlio em 2026-12-25: a auditoria externa contemplou o commit **
 | 2026-12-25 | Claude Code | Contratos da Fase 1, versão 0.1 (`7d1c106`, PR #155) |
 | 2026-12-25 | Júlio | Confirmou que a auditoria externa cobriu `2640281`; L aprovada com ressalvas; aguardar a revisão do Antigravity antes da Fase 2 |
 | 2026-12-25 | Júlio | Autorizou a regra da expansão científica (BCCT-16 §9, `00e641e`) e definiu a sessão integradora única |
+| 2026-12-25 | Antigravity | Revisão dos contratos 0.1: 11 achados, 9 bloqueantes (`3288183`, PR #156) |
+| 2026-12-25 | Claude Code, outra sessão, na R-A | Contratos 0.2 em resposta aos 11 achados (`151d201`) e a seis brechas achadas pela sessão integradora (`6d7729d`) |
+| 2026-12-25 | Claude Code, integração | Conferência do `6d7729d`: `npm test` (1570), `tsc` e build passam; as seis brechas são recusadas. Não é revisão independente |
