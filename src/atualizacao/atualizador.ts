@@ -1,5 +1,6 @@
 import { useEffect, useState } from 'preact/hooks';
 import { Capacitor } from '@capacitor/core';
+import { definirApkInstalado } from './apkInstalado';
 import { CHAVE_DO_APP } from './chave';
 import { decidir, escolherMaisNova, lerInfoVersao, numeroApk, podeProcurar, type InfoVersao } from './regras';
 
@@ -236,6 +237,7 @@ export async function iniciarAtualizacao(): Promise<void> {
       await atualizador.notifyAppReady();
       const { native } = await atualizador.current();
       mudar({ apk: numeroApk(native) });
+      definirApkInstalado(numeroApk(native));
     } catch {
       return; // APK antigo, sem o atualizador
     }

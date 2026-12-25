@@ -6,7 +6,7 @@ import { useEffect, useRef, useState } from 'preact/hooks';
 import type { AcessoriosComerciais, CircuitDiagramState } from '../../../core/simulador';
 import { temaCanvasDoDocumento } from '../canvas/SimulatorColorTokens';
 import { pedidoDoSimulador } from './cenaVulkan';
-import { useAtualizacao } from '../../../atualizacao/atualizador';
+import { useApkInstalado } from '../../../atualizacao/apkInstalado';
 import { BaixarApk } from '../../BaixarApk';
 import { abrirSimuladorVulkan, fecharPocVulkan, situacaoSimuladorVulkan, useMotorSimulador } from './ponteVulkan';
 
@@ -19,7 +19,7 @@ interface Props {
 
 export function AbrirSimuladorVulkan({ estado, acessorios, titulo, aoMudar }: Props) {
   const motor = useMotorSimulador();
-  const { apk } = useAtualizacao();
+  const apk = useApkInstalado();
   const [falha, definirFalha] = useState('');
   const [abrindo, definirAbrindo] = useState(false);
   const vivo = useRef(true);
