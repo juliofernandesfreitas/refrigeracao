@@ -1,11 +1,11 @@
 # 04 — Estado Atual do Projeto
 
-**Última atualização:** 2026-12-25 (V0.1 — Parte 2 implementada e verificada só no ambiente remoto)  
+**Última atualização:** 2026-12-25 (correções da revisão dos PRs 151 e 152)  
 **Agente responsável pelo checkpoint:** Claude Code  
-**Branch ativa:** `claude/zealous-maxwell-3om0h6` (criada a partir de `feat/simulador-vulkan`, com *pull request* para ela)  
-**Commit base da `main`:** `3cd7f5e`  
+**Branch ativa:** `claude/simulador-integracao-main` (PR 152 para `feat/simulador-vulkan`; inclui os commits do PR 151)  
+**Commit da `main` integrado:** `e2c1af1` (base original do simulador: `3cd7f5e`)  
 **Último checkpoint anterior:** `3075d01` (V0.1 Parte 1)  
-**Status de implementação:** **V0.1 Parte 2 IMPLEMENTADA** (`SurfaceView`, *swapchain*, *pre-rotation*, 2D mínimo e ciclo de vida, por uma entrada de laboratório). Compila e passa nos testes do computador; **nada da parte Android foi executado em aparelho ou emulador**. O simulador do app continua no Canvas 2D (`rendererReady=false`). `REV-07` permanece aberta; `SwappyVk`, ADPF em uso, 3D, Vulkan Compute, motores científicos e merge na `main` seguem sem autorização.
+**Status de implementação:** V0.1 Partes 1 e 2 implementadas e **integradas com a `main`** em branch de trabalho (ADR-013). **Nada foi executado em aparelho ou emulador**; teste funcional e *benchmarks* adiados pelo proprietário e **não aprovados**. O simulador do app continua no Canvas 2D. `REV-07` aberta; partes seguintes, Vulkan Compute, motores científicos e merge na `main` sem autorização.
 
 ---
 
@@ -30,21 +30,21 @@
 | Subsistema / Motor | Estado Atual | Observações |
 |---|---|---|
 | Aplicativo Web/Preact + Capacitor 8 | Plugin `SimuladorVulkan` registrado em `MainActivity` | Linha "Vulkan no APK" em `SobreApp`; plugin opcional (sem aumento de `APK_MINIMO`) |
-| BCCT ([`src/core/`](../../src/core/), [`src/data/`](../../src/data/)) | Intacta (`3cd7f5e`) | Fonte científica soberana preservada |
+| BCCT ([`src/core/`](../../src/core/), [`src/data/`](../../src/data/)) | Idêntica à `main` (`e2c1af1`) | Fonte científica soberana preservada |
 | Simulador Canvas 2D ([`src/ui/simulador/`](../../src/ui/simulador/)) | Ativo e preservado (`RefrigerationCanvas` inalterado; `SimulatorScreen` consulta o motor, mostra o botão da PoC no Laboratório e pausa a animação enquanto ela está aberta) | Alvo do baseline 02A e fallback universal obrigatório |
-| BLE (Elitech LMG-10W + Testo 552) & `InstrumentosService` | Intactos (`3cd7f5e`) | Alvo de validação de coexistência em 02A e 02B |
-| Módulo Wear OS ([`relogio/`](../../relogio/)) | Intacto (`3cd7f5e`) | Já usa AGP `8.13.0` + Kotlin `2.2.21` |
+| BLE (Elitech LMG-10W + Testo 552) & `InstrumentosService` | Idênticos à `main` | Validação de coexistência no aparelho pendente |
+| Módulo Wear OS ([`relogio/`](../../relogio/)) | Idêntico à `main` | AGP `8.13.0` + Kotlin `2.2.21` (projeto separado) |
 | PoC Vulkan Nativo (`SimuladorVulkanPlugin` + `vk_engine` mínimo) | **V0.1 Partes 1 e 2 implementadas** | [`native/vk_engine/`](../../native/vk_engine/), [`native/shaders/`](../../native/shaders/), [`jni_entry.cpp`](../../android/app/src/main/cpp/jni_entry.cpp), `SimuladorSurfaceHost.kt`, [`ponteVulkan.ts`](../../src/ui/simulador/native/ponteVulkan.ts), `TestePocVulkan.tsx`. Desenha só a cena sintética da PoC; o simulador segue no Canvas 2D |
 | 5 Motores Científicos (`sci::thermo`, `heat`, `fluid`, `numerics`, `geom`) | Especificados em `02-ARQUITETURA-VULKAN.md` | **Reordenados para Etapa 03** (após validar 02A e 02B) |
-| Documentação `docs/simulador-vulkan/` (10 arquivos) | **Atualizada no Checkpoint 02** | Relatórios históricos `01` e `02` preservados integralmente |
+| Documentação `docs/simulador-vulkan/` (`00` a `10` e `planos/`) | **Atualizada no encerramento de 2026-12-25** | Relatórios históricos `01` e `02` preservados |
 
 ---
 
 ## 3. Bloqueios, Pendências e Revisão Arquitetural
 
-1. **Governança (bloqueio intencional):** Aguardando autorização expressa do responsável após revisão do procedimento da Etapa 02A e da especificação da PoC Vulkan (Etapa 02B).
-2. **Pendência `REV-07` (Revisão técnica independente externa):** Não existe no repositório nem no histórico desta sessão o texto de uma revisão técnica independente externa anterior. Caso o responsável tenha apontamentos externos (ex.: de outro agente ou revisor), eles devem ser anexados/fornecidos para registro e resolução formal antes de iniciar a Etapa 02B.
-3. **Pontos de auto-revisão técnica (`REV-01` a `REV-06`):** Identificados e já incorporados à especificação da Etapa 02B em [`03-PLANO-IMPLEMENTACAO.md`](./03-PLANO-IMPLEMENTACAO.md#52-auto-revisão-arquitetural-interna-7-pontos-críticos-verificados-e-endereçados-antes-da-etapa-02b) (carregamento dinâmico `dlsym` de ADPF para `minSdk 24`, Kotlin `2.2.21` + `c++_shared`, alinhamento ELF 16 KB, `WindowInsets` *edge-to-edge* `targetSdk 36`, separação *pre-rotation* × picking e orçamento PSS combinado WebView+Vulkan).
-4. **Coleta física pendente (Etapa 02A):** Depende de execução no Samsung Galaxy S25 Ultra físico do responsável (comandos ADB/Perfetto prontos em [`07-BENCHMARKS.md`](./07-BENCHMARKS.md)).
-5. **V0.1 Parte 1 (concluída no ambiente remoto):** `ctest` 1/1, Vitest 956/956, `assembleDebug`/`assembleRelease`/`testDebugUnitTest` aprovados, alinhamento 16 KB confirmado.
-6. **V0.1 Parte 2 (concluída no ambiente remoto, ADR-011):** `ctest` 4/4 (GPU por software + *Validation Layers*), Vitest 960/960, `assembleDebug`/`assembleRelease`/`testDebugUnitTest`/`lintDebug` aprovados, `.spv` nos dois APKs, alinhamento 16 KB confirmado. **Pendências:** abrir a PoC no Galaxy S25 Ultra físico (rotação, segundo plano, voltar, gestos, FPS); gatilho do CI (`apk.yml`) não cobre esta branch e o *runner* precisa de NDK `28.2.13676358` + CMake `3.31.6` + acesso ao `jitpack.io`; a `main` avançou 71 commits sobre a base e há conflito em `android/app/build.gradle` e `MainActivity.java`, a resolver antes de qualquer merge; Partes seguintes (SwappyVk, ADPF em uso, DeviceLost, 3D, Compute) aguardam autorização.
+1. **Etapa encerrada (2026-12-25):** sem merge, sem alteração na `main`, sem Parte 3 e sem novas implementações. PRs 151 e 152 em rascunho.
+2. **Revisão dos PRs 151 e 152 (2026-12-25):** concluída; G-01, G-02 e R-01 corrigidos (`ba0e743`, CI aprovada); R-02 em aberto para antes da `main` ([`11`](./11-REVISAO-INDEPENDENTE.md)). Próxima ação: o proprietário autorizar a incorporação.
+3. **`REV-07`** (revisão técnica independente externa): aberta. Não há no repositório o texto de uma revisão externa anterior.
+4. **Adiados, não aprovados:** teste funcional do APK, Etapa 02A e medições da 02B ([`07-BENCHMARKS.md`](./07-BENCHMARKS.md)).
+5. **Pontos de auto-revisão `REV-01` a `REV-06`:** incorporados à especificação em [`03-PLANO-IMPLEMENTACAO.md`](./03-PLANO-IMPLEMENTACAO.md#52-auto-revisão-arquitetural-interna-7-pontos-críticos-verificados-e-endereçados-antes-da-etapa-02b); o item sobre Kotlin `2.2.21` foi substituído no `:app` pela ADR-013.
+6. **Checkpoints concluídos no ambiente remoto:** Parte 1 (`ctest` 1/1, Vitest 956/956); Parte 2 (`ctest` 4/4, Vitest 960/960, ADR-011); integração com a `main` (`ctest` 4/4, Vitest 1104/1104, CI aprovada, ADR-013). Os conflitos com a `main` e a falta de CI de validação foram resolvidos na branch de trabalho, ainda não incorporada.

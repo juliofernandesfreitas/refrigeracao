@@ -91,3 +91,39 @@ Todas as alterações relevantes do projeto Simulador Vulkan são registradas aq
 - **Somente documentação.** `10` (verdade do projeto, decisões, etapas, autorizações, benchmarks adiados, economia de cotas, próxima tarefa, transferência entre IAs, inclusão do Gemini), `09` (estado, pendências, ambiente), `05` (ADR-012), `04` e `07` (adiamento).
 - **Achados registrados:** a documentação não está na `main`; a `main` ganhou um visualizador 3D em Filament; o `apk.yml` publicaria *Releases* de qualquer branch listada no gatilho.
 
+---
+
+## [Integração com a `main` e CI] — 2026-12-25
+
+- **Branch:** `claude/simulador-integracao-main` (de `c68a5be`), PR 152 em rascunho para `feat/simulador-vulkan`. A `main` não foi alterada.
+- **Commits:** `338a587` (merge da `main` `e2c1af1`), `ecfec5c` (ABI), `dd8d55f` (CI).
+- **Conflitos:** `android/app/build.gradle` (`compileSdk 37` + `ndkVersion`; shaders do simulador + sufixo `.teste`) e `MainActivity.java` (os dois *plugins*). Juntados pelo Git e revisados: `android/build.gradle` (havia duas versões do Kotlin; ficou a 2.4.21) e `SimulatorScreen.tsx`.
+- **Regressão achada e corrigida:** o APK integrado perdia as bibliotecas de 32 bits e x86 e não instalaria em aparelhos 32-bit. A origem era o filtro de ABI da Parte 1.
+- **Criados:** `.github/workflows/simulador.yml`, `tools/simulador/auditar-apk.sh`.
+- **Preservado:** BCCT, BLE, `InstrumentosService`, `relogio/`, visualizador Filament, Canvas 2D e `apk.yml` idênticos à `main`. Nenhuma funcionalidade Vulkan nova.
+
+---
+
+## [Encerramento da etapa] — 2026-12-25
+
+- **Somente documentação.** O proprietário encerrou a etapa: sem merge, sem alteração na `main`, sem Parte 3 e sem novas implementações; PRs 151 e 152 permanecem em rascunho.
+- **Checkpoint:** último código em `ecfec5c` (correção de ABI) e `dd8d55f` (CI), na branch `claude/simulador-integracao-main`; CI aprovada em `f74f617` e `687c5bd`.
+- **Próxima tarefa:** revisão independente por outra IA, de preferência no Antigravity.
+
+---
+
+## [Revisão dos PRs 151 e 152] — 2026-12-25
+
+- **Somente documentação.** Revisão autorizada pelo proprietário, feita pelo Claude Code em sessão nova ([`11`](./11-REVISAO-INDEPENDENTE.md)). Registrada na branch do PR 152, onde está a documentação vigente.
+- **Resultado:** nenhuma falha crítica; R-01 (p95 errado, reproduzido) e R-02 (sem validação em PR para a `main`); ThreadSanitizer sem avisos; CI de `f63ff1f` aprovada.
+- **Não avaliado:** as duas ressalvas do Gemini sobre o PR 151 (texto não disponível no repositório).
+- **Sem merge e sem alteração de código.** A `REV-07` continua aberta.
+
+---
+
+## [Correções da revisão: G-01, G-02, R-01] — 2026-12-25
+
+- **Autorizado pelo proprietário**, que também recuperou o texto das duas ressalvas do Gemini sobre o PR 151.
+- **Commits** (na branch do PR 152): `32ced10` (falha ao listar as imagens da *swapchain*), `96a7eea` (p95), `ba0e743` (`Activity` destruída). Cada um com teste de regressão.
+- **Validação:** completa no computador e CI aprovada em `ba0e743`.
+- **Sem merge**, sem alteração na `main`, sem Parte 3. R-02 e `REV-07` em aberto.

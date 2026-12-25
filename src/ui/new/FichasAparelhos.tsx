@@ -5,7 +5,7 @@ import { FICHAS_APARELHOS_NEW, type FichaAparelhos } from '../fichas';
 import { Ic } from './base';
 import type { NomeGlifo } from './glifos';
 
-const PRINCIPAIS: readonly FichaAparelhos[] = ['vivo', 'grafico', 'vacuometro'];
+const PRINCIPAIS: readonly FichaAparelhos[] = ['vivo', 'grafico', 'vacuometro', 'alicate'];
 const ICONES: Partial<Record<FichaAparelhos, NomeGlifo>> = {
   gravacoes: 'FolderOpen', relogio: 'Clock', foto: 'Camera', bluetooth: 'Bluetooth',
 };
@@ -16,7 +16,7 @@ const DESCRICAO: Partial<Record<FichaAparelhos, string>> = {
   bluetooth: 'Registrar o tráfego de um aparelho novo',
 };
 
-/** Fichas de Aparelhos no New: Ao vivo | Gráfico | Vácuo como no desenho, e as demais num quarto botão "Mais". */
+/** Fichas de Aparelhos no New: Ao vivo | Gráfico | Vácuo | Alicate, e as demais num último botão "Mais". */
 export function FichasAparelhosNew({ ativa, aoEscolher }: { ativa: FichaAparelhos; aoEscolher: (f: FichaAparelhos) => void }) {
   const [aberta, setAberta] = useState(false);
   const extras = FICHAS_APARELHOS_NEW.filter((f) => !PRINCIPAIS.includes(f.id));
@@ -27,7 +27,7 @@ export function FichasAparelhosNew({ ativa, aoEscolher }: { ativa: FichaAparelho
   ];
   return (
     <>
-      <SubAbas rotulo="Aparelhos" fichas={fichas} ativa={ativa} colunas={4}
+      <SubAbas rotulo="Aparelhos" fichas={fichas} ativa={ativa} colunas={5}
         aoEscolher={(id) => (PRINCIPAIS.includes(id) ? aoEscolher(id) : setAberta(true))} />
       <Folha aberta={aberta} titulo="Mais em Aparelhos" aoFechar={() => setAberta(false)}>
         <div class="nw-secao">

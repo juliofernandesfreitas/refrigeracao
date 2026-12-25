@@ -16,7 +16,10 @@ import { ComoMedirFolha } from './ComoMedirFolha';
 import { COMO_MEDIR } from './comoMedir';
 import { ManifoldBluetooth, camposDoManifold, useManifoldAoVivo } from './ManifoldBluetooth';
 import { temBluetooth } from '../bluetooth/plugin';
+import type { AcoesFluido } from './comp/AvisoFluido';
 import { PainelManifold } from './PainelManifold';
+import { definirCorrenteNoDiagnostico, useAlicate, useCorrenteNoDiagnostico } from './AlicateBluetooth';
+import { correnteParaDiagnostico } from '../bluetooth/cms061';
 import { BarraInstrumentos } from './BarraInstrumentos';
 import { CartaoSintoma, FolhaEscolhaRelato, FolhaSintoma } from './Sintomas';
 import { camposDoSintoma, falhasDoSintoma, sintoma as acharSintoma } from '../core/sintomas';
@@ -54,7 +57,8 @@ interface Props {
   leituras: Campos;
   setLeituras: (f: (x: Campos) => Campos) => void;
   arExterno: ArExterno | null;
-  aoTrocarFluido: (id: string) => void;
+  /** Trocar o fluido das contas a partir do manifold (seguir o aparelho ou escolher à mão). */
+  fluido: AcoesFluido;
   /** Tela de resultado aberta (como no protótipo): mostra só o resultado. */
   resultadoAberto: boolean;
   abrirResultado: () => void;
@@ -74,7 +78,7 @@ interface Props {
   setPedido: (l: Leituras | null) => void;
 }
 
-export function Diagnostico({ cfg, leituras: c, setLeituras: setC, arExterno, aoTrocarFluido, resultadoAberto, abrirResultado, fecharResultado, topo, fimResultado, sintoma, setSintoma, contestacao, setContestacao, pedido, setPedido }: Props) {
+export function Diagnostico({ cfg, leituras: c, setLeituras: setC, arExterno, fluido, resultadoAberto, abrirResultado, fecharResultado, topo, fimResultado, sintoma, setSintoma, contestacao, setContestacao, pedido, setPedido }: Props) {
   const [modo] = useModoDiagnostico();
   const [foto, setFoto] = useState<File | null>(null);
   const [folhaSintoma, setFolhaSintoma] = useState(false);
@@ -90,6 +94,15 @@ export function Diagnostico({ cfg, leituras: c, setLeituras: setC, arExterno, ao
   useEffect(() => {
     if (camposBt && Object.entries(camposBt).some(([k, v]) => c[k] !== v)) setC((x) => ({ ...x, ...camposBt }));
   }, [bt.quando, cfg.unidade]);
+  // Alicate ligado em corrente AC: a corrente entra sozinha, uma vez por segundo, enquanto a chave estiver ligada.
+  const alicate = useAlicate();
+  const correnteLigada = useCorrenteNoDiagnostico();
+  const amperes = comBluetooth && correnteLigada && alicate.estado === 'lendo' && alicate.leitura ? correnteParaDiagnostico(alicate.leitura) : null;
+  useEffect(() => {
+    if (amperes === null) return;
+    const texto = fmt(amperes, 2);
+    if (c.corrente !== texto) setC((x) => ({ ...x, corrente: texto }));
+  }, [Math.floor((alicate.quando ?? 0) / 1000), amperes === null]);
   // Instrumentação: nada do diagnóstico aparece nem é calculado (o relato do cliente continua guardado no atendimento).
   const relato = modo === 'instrumentacao' ? undefined : acharSintoma(sintoma);
   const perfil = cfg.perfis.find((p) => p.id === cfg.perfil) ?? cfg.perfis[0];
@@ -97,7 +110,11 @@ export function Diagnostico({ cfg, leituras: c, setLeituras: setC, arExterno, ao
   // Valores automáticos entram só quando o campo está vazio; o que o técnico digita sempre vale.
   const auto: Campos = arExterno ? { tArCondensador: fmt(arExterno.valor) } : {};
   const campo = (k: string) => c[k] || auto[k] || '';
-  const mudar = (k: string) => (v: string) => setC((x) => ({ ...x, [k]: v }));
+  const mudar = (k: string) => (v: string) => {
+    // Digitou a corrente à mão com o alicate ligado: vale o que o técnico digitou.
+    if (k === 'corrente' && amperes !== null) definirCorrenteNoDiagnostico(false);
+    setC((x) => ({ ...x, [k]: v }));
+  };
 
   const num = (k: string) => lerNumero(campo(k));
   // Só no modo automático o motor de hipóteses roda a cada leitura; nos outros, a conta é só de medição (SA, SR, faixas, alarmes).
@@ -117,7 +134,7 @@ export function Diagnostico({ cfg, leituras: c, setLeituras: setC, arExterno, ao
 
   const campoExtra = (e: (typeof EXTRAS)[number]) => (
     <CampoNumero formato="linha" rotulo={e.rotulo} unidade={e.unidade} valor={c[e.k] ?? ''} onValor={mudar(e.k)}
-      ajuda={e.ajuda} negativo={e.unidade !== 'A'} aoExplicar={COMO_MEDIR[e.k] ? () => setExplicar(e.k) : undefined}
+      ajuda={e.k === 'corrente' && amperes !== null ? 'Ao vivo do alicate. Digite para usar outro valor.' : e.ajuda} negativo={e.unidade !== 'A'} aoExplicar={COMO_MEDIR[e.k] ? () => setExplicar(e.k) : undefined}
       sugestao={auto[e.k] ? { valor: auto[e.k], origem: `Previsão do tempo às ${arExterno!.hora} (estimado)` } : undefined} />
   );
 
@@ -206,12 +223,11 @@ export function Diagnostico({ cfg, leituras: c, setLeituras: setC, arExterno, ao
       {comBluetooth && bt.estado === 'erro' && bt.erro && bt.leitura && (
         <p class="foto-aviso" role="alert"><Icone nome="alerta" />{bt.erro}</p>
       )}
-      {camposBt && <PainelManifold cfg={cfg} />}
+      {camposBt && <PainelManifold cfg={cfg} fluido={fluido} />}
       {comBluetooth && (
-        <ManifoldBluetooth cfg={cfg} aberta={folhaBt} aoFechar={() => setFolhaBt(false)} aoTrocarFluido={aoTrocarFluido}
-          />
+        <ManifoldBluetooth cfg={cfg} aberta={folhaBt} aoFechar={() => setFolhaBt(false)} fluido={fluido} />
       )}
-      <FotoManifold cfg={cfg} arquivo={foto} aoFechar={() => setFoto(null)} aoTrocarFluido={aoTrocarFluido}
+      <FotoManifold cfg={cfg} arquivo={foto} aoFechar={() => setFoto(null)} aoTrocarFluido={(id) => fluido.aoMudar({ fluido: id, fluidoManual: false })}
         aoPreencher={(campos) => { setC((x) => ({ ...x, ...campos })); setFoto(null); }} />
 
       {lado('Baixa pressão', 'lado-baixa', `${OBRIGATORIOS[0].ajuda}; temperatura ${OBRIGATORIOS[1].ajuda.toLowerCase()}.`, ['pBaixa', 'tSuccao'], { termo: 'linha de sucção', aoAbrir: () => setFolhaBaixa(true) })}

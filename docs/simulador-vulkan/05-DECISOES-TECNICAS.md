@@ -95,3 +95,17 @@ Este documento é **cumulativo e imutável**. Decisões anteriores nunca são ap
 - **Decisão:** A Etapa 02A e as medições de desempenho, térmica, memória e bateria no Galaxy S25 Ultra ficam adiadas, sem data.
 - **Consequências:** Os critérios de aprovação da 02B não são dispensados: ela não pode ser declarada aprovada e a Etapa 03 (ADR-009) continua bloqueada até haver medições ou autorização expressa em contrário. Nenhuma meta de desempenho é considerada comprovada. Trabalho verificável no computador pode seguir, se autorizado.
 
+---
+
+## ADR-013 — Integração da `main` na PoC e CI de Validação
+- **Data:** 2026-12-25
+- **Status:** Implementada em branch de trabalho (PR 152); autorizada pelo proprietário
+- **Contexto:** A `main` avançou 71 commits e ganhou o visualizador de projetos (`android/visualizador/`, Filament 1.81, `compileSdk 37`, Kotlin 2.4).
+- **Decisão:**
+  1. Um só Kotlin (**2.4.21**) para todo o projeto Android, exigido pelo Filament. **Substitui, no módulo `:app`, o item 2 da ADR-010** (Kotlin `2.2.21`); `relogio/` é um projeto separado e continua em `2.2.21`;
+  2. `:app` compila com `compileSdk 37`; `targetSdk 36` e `minSdk 24` não mudam;
+  3. O filtro `arm64-v8a` vale só para a compilação do motor (`externalNativeBuild`), como pede a ADR-006; o APK mantém as demais ABIs das bibliotecas de terceiros;
+  4. Os **dois motores 3D** (Filament e `gfx::render3d` previsto em Vulkan) ficam **temporariamente**, por decisão do proprietário. A arquitetura de sete motores não muda;
+  5. CI própria (`simulador.yml`), só de validação; o `apk.yml` não muda.
+- **Consequências:** o APK de depuração passou de 52,4 MB (só `main`) para 54,3 MB. Quem mexer no Kotlin do `:app` usa a versão 2.4.
+

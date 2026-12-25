@@ -1,0 +1,7 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Backup do Google até o Android 11. Os projetos do visualizador ficam de fora: o backup aceita até 25 MB por app,
+     e projetos grandes fariam o Android parar de copiar também os dados do Refrigeração. -->
+<full-backup-content>
+    <exclude domain="file" path="projetos/" />
+    <exclude domain="external" path="desempenho/" />
+</full-backup-content>

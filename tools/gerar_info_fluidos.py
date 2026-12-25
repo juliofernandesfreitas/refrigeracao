@@ -4,6 +4,8 @@ Propriedades físicas: CoolProp (mesma versão das tabelas P×T).
 GWP de 100 anos: valores do CoolProp (IPCC AR4); misturas = média ponderada pela massa.
 Óleo, família e aplicação: referência geral, para conferir com o fabricante.
 
+Os fluidos de fluidos_lista.py usam os textos de fluidos_campo.py; rode gerar_tabelas.py antes.
+
 Saída: src/data/fluidos-info.json
 Uso: python3 tools/gerar_info_fluidos.py
 """
@@ -12,7 +14,9 @@ import CoolProp
 import CoolProp.CoolProp as CP
 
 sys.path.insert(0, str(pathlib.Path(__file__).resolve().parent))
-from gerar_tabelas import FLUIDOS  # noqa: E402
+from gerar_tabelas import FLUIDOS, SO_PRESSAO, estado, registrar_pares  # noqa: E402
+import fluidos_campo as FC  # noqa: E402
+import fluidos_lista as FL  # noqa: E402
 
 # Nome químico dos componentes puros (IUPAC, em português).
 NOME_QUIMICO = {
@@ -69,6 +73,11 @@ CLASSE = {
     "A2L": "Baixa toxicidade, levemente inflamável",
     "A3": "Baixa toxicidade, altamente inflamável",
     "B2L": "Maior toxicidade, levemente inflamável",
+    "A2": "Baixa toxicidade, inflamável",
+    "B1": "Maior toxicidade, não inflamável",
+    "B2": "Maior toxicidade, inflamável",
+    "sem classe": "Sem classe de segurança publicada na ASHRAE 34",
+    "sem classe (inflamável)": "Sem classe publicada na ASHRAE 34; é inflamável",
 }
 
 SUB = str.maketrans("0123456789", "₀₁₂₃₄₅₆₇₈₉")
@@ -104,6 +113,78 @@ def gwp(nome):
 
 def arred(v, casas):
     return None if v is None else round(v, casas)
+
+
+def _sat(st, entrada, *valores):
+    try:
+        st.update(entrada, *valores)
+        return st
+    except Exception:
+        return None
+
+
+def novos():
+    """Ficha dos fluidos de fluidos_lista.py, na mesma ordem e com o mesmo rótulo de saturacao.json."""
+    registrar_pares()
+    tabelas = json.loads((pathlib.Path(__file__).resolve().parent.parent / "src/data/saturacao.json").read_text())
+    for f in tabelas["fluidos"]:
+        fid = f["id"]
+        if f["grupo"] == "comum":
+            continue
+        mistura = f["tipo"] == "mistura"
+        massa = FL.MISTURAS[fid][0] if mistura else {fid: 100}
+        familias = [FC.COMPONENTE[c][1] for c in massa]
+        oleo, aplicacao, substitui, nota = FC.CAMPO.get(fid, (None, None, None, None))
+        info = {"id": fid, "rotulo": f["rotulo"], "classe": f["classe"], "classeTexto": CLASSE[f["classe"]], "tipo": f["tipo"],
+                "familia": FC.familia(massa), "oleo": oleo or FC.oleo_padrao(familias),
+                "aplicacao": aplicacao or "Uso raro: veja a indicação do fabricante", "substitui": substitui}
+        form = lambda c: FC.FORMULA.get(c) or formula(FL.CP_NOME[c])
+        gw = [FC.COMPONENTE[c][2] for c in massa]
+        info["gwp"] = None if None in gw else round(sum(w * g for w, g in zip(massa.values(), gw)) / 100)
+        info["odp"] = round(sum(w * FC.COMPONENTE[c][3] for c, w in massa.items()) / 100, 3)
+        if mistura:
+            info["composicao"] = [{"componente": FL.rotulo(c), "nome": FC.COMPONENTE[c][0], "formula": form(c), "massa": w}
+                                  for c, w in massa.items()]
+        else:
+            info["nomeQuimico"], info["formula"] = FC.COMPONENTE[fid][0], form(fid)
+            info["cas"] = SO_PRESSAO.get(fid) or CP.get_fluid_param_string(FL.CP_NOME[fid], "CAS")
+        tb = to = pc = rho = None
+        if fid in SO_PRESSAO:
+            # Só pressão de vapor: a ebulição sai da própria tabela do app.
+            info["massaMolar"] = FC.MASSA_MOLAR[fid]
+            for i, (a, b) in enumerate(zip(f["bolha"], f["bolha"][1:])):
+                if a <= 101.325 <= b:
+                    tb = to = f["tmin"] + i + (101.325 - a) / (b - a)
+        else:
+            st = estado(fid)
+            info["massaMolar"] = round(st.molar_mass() * 1000, 2)
+            s = _sat(st, CP.PQ_INPUTS, 101325, 0)
+            tb = s and s.T() - 273.15
+            s = _sat(st, CP.PQ_INPUTS, 101325, 1)
+            to = s and s.T() - 273.15
+            s = _sat(st, CP.QT_INPUTS, 0, 298.15) if f["tcrit"] is None or f["tcrit"] > 25 else None
+            i = 25 - f["tmin"]
+            # Só vale se a pressão bater com a da tabela (perto do ponto crítico o cálculo pode cair em solução falsa).
+            if s and i < len(f["bolha"]) and abs(s.p() / 1000 / f["bolha"][i] - 1) < 0.01:
+                rho = s.rhomass()
+            try:
+                pc = CP.PropsSI("pcrit", FL.CP_NOME[fid]) if not mistura else (st.p_critical() if f["tcrit"] else None)
+            except Exception:
+                pc = None
+        if mistura:
+            info["serie"] = "azeotrópica" if f["rotulo"].startswith("R-5") or fid == "R723" else "zeotrópica"
+            if tb is not None and to is not None:
+                info["glide"] = round(to - tb, 1) + 0.0
+                if info["serie"] == "zeotrópica" and to - tb < 0.5:
+                    info["serie"] = "quase azeotrópica"
+        info["ebulicaoBolha"], info["ebulicaoOrvalho"] = arred(tb, 1), arred(to, 1)
+        info["tcrit"], info["pcritBar"] = arred(f["tcrit"], 1), arred(pc and pc / 1e5, 1)
+        info["densidadeLiquido25"] = arred(rho, 0)
+        if nota:
+            info["nota"] = nota
+        print(info["rotulo"], info["familia"], info["gwp"], info["odp"], info["massaMolar"], info["ebulicaoBolha"], info["ebulicaoOrvalho"],
+              info["tcrit"], info["pcritBar"], info["densidadeLiquido25"], file=sys.stderr)
+        yield info
 
 
 def gerar():
@@ -158,6 +239,7 @@ def gerar():
         print(f"{rotulo:20s} {info.get('formula') or [c['componente'] + ' ' + str(c['massa']) for c in info['composicao']]} "
               f"M={info['massaMolar']} GWP={info['gwp']} ODP={info['odp']} Teb={info['ebulicaoBolha']}/{info['ebulicaoOrvalho']} "
               f"Tc={info['tcrit']} Pc={info['pcritBar']} rho={info['densidadeLiquido25']}", file=sys.stderr)
+    saida["fluidos"].extend(novos())
     return saida
 
 

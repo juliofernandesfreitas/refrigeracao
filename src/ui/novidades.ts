@@ -15,6 +15,307 @@ export interface Novidade {
 
 export const NOVIDADES: readonly Novidade[] = [
   {
+    id: '2026-12-24 15:10',
+    versao: '0.1.169',
+    titulo: 'Alicate: capacitância só no automático',
+    itens: ['Em capacitância o alicate escolhe a faixa sozinho e não aceita trocar pelo app. A tecla Faixa agora fica apagada ali, com o aviso "Só auto".'],
+  },
+  {
+    id: '2026-12-24 14:58',
+    versao: '0.1.168',
+    titulo: 'Alicate: escala direta em capacitor e frequência',
+    itens: [
+      'Capacitor: toque em Faixa e escolha de 2 nF a 20 mF. O app leva o alicate até a escala.',
+      'Frequência: de 200 Hz a 20 MHz, do mesmo jeito.',
+    ],
+  },
+  {
+    id: '2026-12-24 14:36',
+    versao: '0.1.167',
+    titulo: 'Alicate: escolha a escala direto',
+    itens: [
+      'Toque em Faixa e as escalas aparecem: 20, 200 ou 600 A, de 2 a 1000 V, 20 e 200 mV DC, de 200 Ω a 100 MΩ. Toque numa e o app leva o alicate até ela.',
+      'Escala menor que o valor de agora fica apagada, porque só mostraria OL. Em capacitor e frequência, use Próxima faixa.',
+      'As funções por onde o alicate só passa durante uma troca não entram mais no gráfico, na tabela nem no mínimo e máximo.',
+      'Se o alicate não trocar porque está em Segurar, o app avisa e diz o que fazer.',
+    ],
+  },
+  {
+    id: '2026-12-24 13:58',
+    versao: '0.1.166',
+    titulo: 'Alicate: troca de função mais limpa',
+    itens: [
+      'Ao trocar de função, só a que você tocou fica piscando até o alicate chegar nela. As do caminho não acendem mais.',
+      'O visor mostra para onde o alicate está indo, sem números soltos no meio da troca.',
+    ],
+  },
+  {
+    id: '2026-12-24 13:46',
+    versao: '0.1.165',
+    titulo: 'Ajustes: cor da opção marcada',
+    itens: [
+      'No tema New, a cor da opção marcada em Preferências › Diagnóstico agora preenche a linha toda, até as bordas do cartão.',
+      'Em Estilo da barra de baixo, os quadrinhos não ficam mais colados nas bordas do cartão.',
+    ],
+  },
+  {
+    id: '2026-12-24 13:36',
+    versao: '0.1.164',
+    titulo: 'Alicate: funções nas teclas F1 a F4',
+    itens: [
+      'F1 corrente, F2 tensão, F3 resistência e F4 capacitor viraram fichas: toque numa e as funções dela abrem logo embaixo, com o símbolo de cada uma. A tecla em uso no alicate fica amarela.',
+      'Toque na função que você quer: se for da tecla em uso, o app troca direto. Se for de outra, ele mostra no desenho do alicate qual tecla apertar uma vez e depois vai sozinho até a função.',
+      'O número, as funções e as teclas do alicate cabem juntos na tela do tema New, sem rolar. Desconectar e Registro do Bluetooth ficam logo abaixo.',
+      'Mínimo, média e máximo ficam recolhidos: toque em Mín e máx para abrir ou fechar. O app lembra como você deixou.',
+      'Ao chegar na tensão, o app espera a leitura firmar antes de passar pelos mV. Com tensão nas pontas, ele para e pede para tirá-las.',
+    ],
+  },
+  {
+    id: '2026-12-24 13:05',
+    versao: '0.1.163',
+    titulo: 'Alicate: botão Auto',
+    itens: [
+      'Botão Auto, ao lado de Faixa: tira a escala do MANUAL e volta para a automática. O app dá a volta pelas funções do bloco e confere se o AUTO acendeu. Com tensão nas pontas, pede para tirá-las antes.',
+      'A tela do alicate mostra as funções de cada tecla do aparelho: F1 corrente; F2 tensão em V e mV; F3 resistência, continuidade e diodo; F4 capacitância, frequência e NCV. A tecla em uso fica destacada.',
+    ],
+  },
+  {
+    id: '2026-12-24 12:51',
+    versao: '0.1.162',
+    titulo: 'Alicate: troca de função com um toque',
+    itens: [
+      'As funções do bloco em que o alicate está viraram botões: A DC e A AC; V e mV, DC e AC; Resistência, Continuidade e Diodo; Capacitância, Frequência e NCV.',
+      'O app aperta a tecla Função quantas vezes precisar e confere a leitura a cada passo. Com tensão nas pontas, ele não passa pelos mV: pede para tirar as pontas antes.',
+      'Para mudar de bloco, continue usando F1 a F4 no alicate: os botões mudam junto.',
+    ],
+  },
+  {
+    id: '2026-12-24 12:28',
+    versao: '0.1.161',
+    titulo: 'Alicate: tecla Função e registro do Bluetooth',
+    itens: [
+      'A tecla AC / DC agora se chama Função: ela passa para a próxima função do bloco em que o alicate está, como de AC para DC ou de capacitância para frequência.',
+      'Hz / % só alterna com o alicate já em Frequência. Fora dela, o app agora avisa em vez de parecer que não funcionou.',
+      '"Registro do Bluetooth" mostra o sinal que o alicate manda a cada tecla apertada nele. O app só escuta.',
+    ],
+  },
+  {
+    id: '2026-12-24 12:10',
+    versao: '0.1.160',
+    titulo: 'Alicate: tecla Brilho pelo app',
+    itens: [
+      'Nova tecla Brilho junto das outras: muda o brilho da tela do alicate pelo celular.',
+      '"Descobrir teclas" agora testa o toque demorado, para procurar um jeito de trocar de função pelo app.',
+    ],
+  },
+  {
+    id: '2026-12-24 12:02',
+    versao: '0.1.159',
+    titulo: 'Alicate 3D mais realista',
+    itens: [
+      'O alicate ganhou luz de estúdio: brilho no plástico, vidro no visor, sombra e reflexo no chão, e o fio agora é cobre trançado.',
+      'Com corrente passando, uma luz corre pelo fio até a garra. É só enfeite: os valores e o gráfico não mudam.',
+      'Os outros gráficos 3D ganharam fundo e chão iluminados.',
+    ],
+  },
+  {
+    id: '2026-12-24 11:53',
+    versao: '0.1.158',
+    titulo: 'Gráficos 3D: cadeado e desenho mais liso',
+    itens: [
+      'Cadeado ao lado da engrenagem: trava a posição do gráfico 3D. Travado, o dedo não gira nem aproxima, a página rola normal e o toque na linha continua mostrando o valor e a hora.',
+      'Curvas e bordas mais lisas em todos os gráficos do alicate, sem serrilhado nem listras. Os picos e os valores continuam os mesmos.',
+    ],
+  },
+  {
+    id: '2026-12-24 11:37',
+    versao: '0.1.157',
+    titulo: 'Alicate 3D mais nítido',
+    itens: [
+      'O desenho do alicate ficou com mais resolução: dá para ler o visor, a régua, as teclas e a marca.',
+      'Os outros gráficos 3D também ficaram mais nítidos. Se o celular não acompanhar, a nitidez baixa sozinha para não travar.',
+    ],
+  },
+  {
+    id: '2026-12-24 06:30',
+    versao: '0.1.156',
+    titulo: 'Gráfico 3D com o desenho do alicate de verdade',
+    itens: [
+      'O modelo Alicate agora tem o desenho do aparelho, com a marca JF Refrigera. O visor dele mostra o valor de agora, a faixa e a régua, e muda quando você troca a faixa.',
+      'Corrente: o fio passa na garra. Tensão: entram as pontas de prova nos dois fios e o gráfico fica azul.',
+      'Resistência, continuidade, diodo e capacitor: as pontas de prova encostam na peça e o gráfico fica verde.',
+    ],
+  },
+  {
+    id: '2026-12-24 06:15',
+    versao: '0.1.155',
+    titulo: 'Fluido escolhido à mão com o manifold conectado',
+    itens: [
+      'O sistema tem um gás que o manifold não tem na lista, como o R-402B? Toque no fluido do painel ao vivo e escolha o certo. Ele passa a valer no painel, no gráfico, no Diagnóstico, na gravação, nos avisos e no relógio.',
+      'A escolha à mão fica valendo mesmo se o manifold cair e reconectar, até você voltar para "Do manifold".',
+      'Se o manifold estiver em outro gás, um aviso amarelo mostra os dois e deixa trocar com um toque. O X fecha o aviso, e ele só volta quando você escolher o fluido de novo.',
+      'Do manifold o app usa só as pressões e as pinças: saturação, SA e SR são sempre calculados aqui.',
+      'A gravação guarda o gás usado nas contas e o resumo mostra quando ele foi escolhido à mão.',
+    ],
+  },
+  {
+    id: '2026-12-24 06:00',
+    versao: '0.1.154',
+    titulo: 'Endereço pela localização',
+    itens: [
+      'Em Nova visita e em Novo equipamento, o botão "Usar minha localização" preenche rua, número, bairro, cidade e CEP. Confira o número: o GPS e o mapa erram.',
+      'O que você já digitou não é trocado sem perguntar. Sem internet, o app guarda as coordenadas, que abrem no Maps e no Waze, para buscar o endereço depois.',
+      'A posição só é enviada quando você toca no botão, e vai para o OpenStreetMap (serviço Nominatim).',
+      'Correção: cadastrar outro aparelho do mesmo cliente com o endereço em branco não apaga mais o endereço e o telefone dele.',
+    ],
+  },
+  {
+    id: '2026-12-24 05:30',
+    versao: '0.1.153',
+    titulo: 'Alicate: mais três gráficos 3D e a engrenagem',
+    itens: [
+      'Partidas: cada partida do compressor vira uma onda, a mais nova na frente, com o pico da última, a média e o pico mais alto. O app acha as partidas sozinho.',
+      'Alicate: a corrente sai do desenho do alicate no fio, com o valor de agora no visor dele.',
+      '3 canais: a corrente do alicate com a alta e a baixa do manifold na mesma hora. Toque na linha para ver os três valores juntos.',
+      'As configurações do gráfico ficaram na engrenagem: modelo, tempo, zoom, posição, planilha e apagar. Na tela ficam só Tabela e Pausar.',
+    ],
+  },
+  {
+    id: '2026-12-24 04:20',
+    versao: '0.1.152',
+    titulo: 'Botijas no formato de verdade',
+    itens: [
+      'O desenho das botijas na escolha de fluido agora segue a descartável de 13,6 kg: mais alta, com as duas alças abertas, válvula com borboleta, solda na cintura e fundo arredondado.',
+      'As cores da norma e a faixa vermelha dos inflamáveis continuam iguais.',
+    ],
+  },
+  {
+    id: '2026-12-24 04:10',
+    versao: '0.1.151',
+    titulo: 'Fluidos com a botija na cor da norma',
+    itens: [
+      'Trocar o fluido ficou como na lista de controladoras: campo de pesquisa, grupos em botões e uma botija para cada um dos 240 fluidos, com o nome escrito nela.',
+      'As cores são as tradicionais da norma AHRI Guideline N: R-22 verde-claro, R-134a azul-claro, R-404A laranja, R-410A rosa. Cinza é fluido sem cor na norma; faixa vermelha é inflamável.',
+      'Confirme sempre o gás pelo rótulo: desde 2020 a norma recomenda botija nova toda cinza.',
+      'Os últimos fluidos usados aparecem primeiro. Vale no Equipamento e local, no cadastro do equipamento e no simulador.',
+    ],
+  },
+  {
+    id: '2026-12-24 04:00',
+    versao: '0.1.150',
+    titulo: 'Alicate: gráfico ao vivo, com tela 3D',
+    itens: [
+      'Toque no número grande do alicate para abrir o gráfico. A tecla Voltar (ou o voltar do celular) traz de volta só os números.',
+      'Dois modelos, trocados pela miniatura: Linha, com preenchimento, e Tela 3D, que gira com o dedo e aproxima com dois dedos. "Ver de frente" endireita para ler.',
+      'Toque na linha para ver o valor e a hora. Dá para mudar o tempo na tela (de 15 segundos a 1 hora), dar zoom, voltar ao normal em 1:1 e abrir em tela cheia, também com o celular deitado.',
+      'Tabela com todas as leituras, Pausar, Apagar e Planilha (CSV). O app guarda a última hora de leituras enquanto estiver aberto.',
+    ],
+  },
+  {
+    id: '2026-12-24 03:40',
+    versao: '0.1.149',
+    titulo: 'Todos os fluidos, dos antigos aos mais novos',
+    itens: [
+      'A lista foi de 26 para 240 fluidos: antigos que não se fabricam mais (R-11, R-500, R-401A, R-409A), retrofits (R-417A, R-438A, R-453A), novos de baixo GWP (R-471A, R-515B, R-466A), naturais e de ultrabaixa temperatura.',
+      'Valem na P×T, no Diagnóstico, no simulador e na ficha do fluido. Os 26 de antes continuam na frente e com os mesmos valores.',
+      'A busca também acha pelo nome comercial: MP39, HP80, MO29, FX10.',
+      '"Ver todos" mostra os fluidos em grupos; toque no nome do grupo para abrir.',
+      'Quando não achei uma segunda tabela para conferir, ou ela difere do cálculo, a P×T avisa. Os que não têm dado confiável ficaram de fora, e a busca diz o motivo.',
+    ],
+  },
+  {
+    id: '2026-12-24 03:00',
+    versao: '0.1.148',
+    titulo: 'Alicate: zeros iguais aos do visor',
+    itens: [
+      'O número grande agora mostra os mesmos zeros do alicate em cada faixa: 0000 em 600 A, 000,0 em 200 A, 00,00 em 20 A, 0000,0 em 1000 V. Vale para todas as funções.',
+    ],
+  },
+  {
+    id: '2026-12-24 02:40',
+    versao: '0.1.147',
+    titulo: 'Alicate: escalas iguais às do visor',
+    itens: [
+      'Réguas conferidas com o alicate: 2 V, 2 nF e 2 kHz marcam 0, 1 e 2; 600 A vai de 150 em 150; 1000 V vai de 200 em 200.',
+      'A faixa maior de resistência agora é 100 MΩ, e não mais 200 MΩ. As leituras não mudaram, só a escala.',
+      'Símbolo do capacitor ao lado da unidade, e a faixa na mesma linha das etiquetas.',
+      'O nome "Diagnóstico" não aparece mais cortado na barra de baixo quando a letra do celular está maior.',
+    ],
+  },
+  {
+    id: '2026-12-24 02:20',
+    versao: '0.1.146',
+    titulo: 'Alicate: tela igual ao visor',
+    itens: [
+      'Símbolos do alicate ao lado da unidade: continuidade, diodo, AC (~) e DC (⎓).',
+      'Régua com risquinhos e setinha, como no visor. Continuidade (200 Ω) e diodo (3 V) agora mostram a faixa e a régua.',
+      'Etiqueta MANUAL quando a faixa está travada, e mínimo, média e máximo sempre em uma linha só.',
+    ],
+  },
+  {
+    id: '2026-12-24 02:00',
+    versao: '0.1.145',
+    titulo: 'Alicate: conectar pelo endereço (MAC)',
+    itens: [
+      'Em Aparelhos › Alicate, digite o endereço que aparece no iMeter embaixo do nome do alicate. O app conecta direto, sem depender da procura, e guarda para as próximas vezes.',
+    ],
+  },
+  {
+    id: '2026-12-24 01:50',
+    versao: '0.1.144',
+    titulo: 'Alicate: o app diz por que não achou',
+    itens: [
+      'Com a Localização (GPS) do celular desligada, o Android não mostra os aparelhos Bluetooth ao app. Agora a tela do alicate avisa e traz o botão "Ligar a Localização".',
+      'Se faltar permissão, o aviso diz qual liberar e abre as permissões do app. A procura do alicate também ficou mais rápida.',
+    ],
+  },
+  {
+    id: '2026-12-24 01:40',
+    versao: '0.1.143',
+    titulo: 'Baixar sempre o APK mais novo',
+    itens: [
+      'Para quem está com um APK antigo, o botão "Baixar o APK" agora traz o mais novo publicado, e não mais o 0.1.139.',
+    ],
+  },
+  {
+    id: '2026-12-24 01:30',
+    versao: '0.1.142',
+    titulo: 'Alicate com o nome trocado',
+    itens: [
+      'O app agora lê o nome que o alicate anuncia, e não só o que o celular guardou. Antes, quem trocou o nome podia receber "Alicate não encontrado" com ele ligado do lado.',
+      'Se mesmo assim não reconhecer, Aparelhos › Alicate mostra os aparelhos Bluetooth por perto, com nome e endereço. Toque no seu: o app confere se é o CMS061 e guarda para as próximas vezes.',
+    ],
+  },
+  {
+    id: '2026-12-24 01:10',
+    versao: '0.1.141',
+    titulo: 'Aviso e botão para baixar o APK novo',
+    itens: [
+      'Com um APK antigo, Consulta › Projetos e Atualizações e versões agora dizem que falta instalar o APK e trazem o botão "Baixar o APK". Antes o botão "Abrir projetos" só ficava apagado.',
+    ],
+  },
+  {
+    id: '2026-12-24 01:00',
+    versao: '0.1.140',
+    titulo: 'Alicate amperímetro pelo Bluetooth',
+    itens: [
+      'Em Aparelhos › Alicate, o app lê o OWON CMS061 ao vivo: função, valor grande, escala, mínimo, média e máximo. Trocou a função no alicate, a tela acompanha.',
+      'As sete teclas do iMeter funcionam pelo app: AC/DC, Faixa, Segurar, Zerar, Hz/%, Máx/Mín e Pico de partida.',
+      'Em corrente AC, o valor entra sozinho em "Corrente do compressor" no Diagnóstico. Não entra com Segurar, Zerar, Máx/Mín ou Pico ligados, nem com a garra vazia. Digitar o valor desliga a entrada automática.',
+      '"Descobrir teclas" procura os comandos das teclas F1 a F4, que o fabricante não documenta.',
+    ],
+  },
+  {
+    id: '2026-12-24 00:05',
+    versao: '0.1.139',
+    titulo: 'Visualizador de projetos da obra',
+    itens: [
+      'Em Consulta › Projetos, abra plantas em PDF ou imagem e modelos 3D em GLB ou glTF, também de uma pasta ou ZIP. Arquivo recebido em conversa ou e-mail: "Abrir com" › Visualizador de Projeto. Precisa instalar o APK novo e do Android 11 ou mais novo.',
+      'Na planta: zoom, medição calibrada, marcações com a S Pen e fotos; ao medir, o botão da S Pen desfaz a última linha. No 3D: girar, deslocar, medir, cortar e isolar elementos, desenhando com Vulkan.',
+      '"Disponibilizar para a obra" deixa o projeto para consultar sem internet. A tela pede 120 Hz e o "Teste 120 Hz" mostra os quadros por segundo e os engasgos.',
+    ],
+  },
+  {
     id: '2026-12-23 21:10',
     versao: '0.1.133',
     titulo: 'Diagrama elétrico gráfico em mais 7 controladoras Full Gauge',

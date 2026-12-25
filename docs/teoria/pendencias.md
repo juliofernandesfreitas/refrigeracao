@@ -56,4 +56,4 @@ Nada aplicado ainda. Especificação em [carga-termica/03-adegas-selecao-equipam
 - **Etapa 2, carga térmica de climatização (NBR 16401):** condições externas por cidade, ganhos por pessoa, iluminação, equipamentos, insolação por orientação (o app vai usar GPS + bússola), renovação de ar.
 - **Etapa 3, câmara fria e adega:** transmissão pelas paredes (painel e espessura) e infiltração por abertura de porta ainda entram como valores informados. Produto, respiração, cargas internas, degelo e fechamento já estão no domínio ([F-002](fichas/F-002-carga-termica-camara.md)), sem tela.
 - **Equalização do sistema frigorífico:** o que o Júlio entende por "equalizar" (dimensionar tubulação? casar compressor, condensador, evaporador e válvula?).
-- **Fluidos fora da tabela:** R-438A e CO₂ transcrítico.
+- **Fluidos fora da tabela:** CO₂ transcrítico e os listados em [fluidos-fontes](fluidos-fontes.md), por falta de dado confiável.

@@ -2,7 +2,7 @@
 
 > [!IMPORTANT]
 > **LEITURA OBRIGATÓRIA PARA QUALQUER AGENTE (Google Antigravity, Claude Code, OpenAI Codex, ChatGPT, Gemini):**  
-> Este arquivo foi redigido para permitir a continuidade integral do projeto utilizando **exclusivamente o repositório e a pasta `docs/simulador-vulkan/`**, sem depender de nenhum histórico de conversa anterior. **A pasta não existe na `main`**: veja a branch certa na seção 4. Antes de executar qualquer ação, leia este arquivo na íntegra e verifique a seção **16. Restrições e Autorizações Vigentes**.
+> Este arquivo foi redigido para permitir a continuidade integral do projeto utilizando **exclusivamente o repositório e a pasta `docs/simulador-vulkan/`**, sem depender de nenhum histórico de conversa anterior. **A pasta não existe na `main`** e a cópia em `feat/simulador-vulkan` parou na Parte 1: a versão atual está em `claude/simulador-integracao-main` (seção 4). Antes de executar qualquer ação, leia este arquivo na íntegra e verifique a seção **16. Restrições e Autorizações Vigentes**.
 
 ---
 
@@ -31,41 +31,43 @@ Evoluir o simulador existente no aplicativo **Refrigeração** (`juliofernandesf
 
 ## 3. Etapa Atual e Última Atividade Concluída
 
-- **Etapa atual:** **V0.1 — Parte 2 implementada** (PoC 2D de laboratório), sem teste em aparelho.
-- **Última atividade concluída:** V0.1 Parte 2 (PR 151) e registro de coordenação em [`10-COORDENACAO-CHATGPT.md`](./10-COORDENACAO-CHATGPT.md).
-- **Em andamento:** revisão e incorporação do PR 151 pelo proprietário.
-- **Próxima etapa recomendada (aguarda autorização):** integração com a `main` e CI de validação — instrução completa em [`10`](./10-COORDENACAO-CHATGPT.md) §9. Modelo intermediário (Sonnet), esforço médio.
-- **Adiado:** benchmarks físicos (ADR-012).
+- **Etapa atual:** V0.1 Partes 1 e 2 implementadas, integradas com a `main` numa branch de trabalho, revisadas e corrigidas em 2026-12-25; sem teste em aparelho.
+- **Última atividade concluída:** correção de G-01, G-02 e R-01 com testes de regressão; CI aprovada em `ba0e743` ([`11`](./11-REVISAO-INDEPENDENTE.md)).
+- **Próxima tarefa:** o proprietário autorizar a incorporação do PR 151 e depois do 152 ([`11`](./11-REVISAO-INDEPENDENTE.md) §6). A Parte 3 não foi iniciada.
+- **Adiado, não aprovado:** teste funcional do APK e *benchmarks* físicos (ADR-012).
 
 ---
 
 ## 4. Branch e Commit de Referência
 
-- **Trabalho mais novo:** `claude/zealous-maxwell-3om0h6`, [PR 151](https://github.com/juliofernandesfreitas/refrigeracao/pull/151) (rascunho) para `feat/simulador-vulkan`. Se o PR já foi incorporado, use `feat/simulador-vulkan`.
-- **Commit base na `main`:** `3cd7f5e`. A `main` está em `e2c1af1` (2026-12-25), 71 commits à frente, com o visualizador 3D (Filament) e conflito em `android/app/build.gradle` e `MainActivity.java`.
-- **Checkpoint integrado:** `3075d01` (V0.1 Parte 1).
-- **Último commit:** consultar `git log -n 1 --oneline`.
+- **Trabalho mais novo:** `claude/simulador-integracao-main`, [PR 152](https://github.com/juliofernandesfreitas/refrigeracao/pull/152) (rascunho) para `feat/simulador-vulkan`.
+- **Contém** o [PR 151](https://github.com/juliofernandesfreitas/refrigeracao/pull/151) (`claude/zealous-maxwell-3om0h6`, até `c68a5be`) e a `main` até `e2c1af1`.
+- **Ordem de incorporação:** 151, depois 152, com **merge commit** (nunca *squash* ou *rebase*, que perdem o vínculo com a `main` e fazem os conflitos voltarem).
+- **Checkpoint integrado em `feat/simulador-vulkan`:** `3075d01` enquanto os PRs não forem incorporados.
+- **Checkpoint de código:** `ba0e743` (correções da revisão), com CI aprovada; os commits posteriores são só de documentação.
+- **Último commit:** consultar `git log -n 1 --oneline` e as checagens do PR 152.
+- **Não apagar** as branches `claude/*` acima antes da incorporação dos PRs.
 
 ---
 
 ## 5. Arquivos Criados, Modificados ou Removidos
 
-- **V0.1 Parte 2:** lista completa em [`08-HISTORICO-ALTERACOES.md`](./08-HISTORICO-ALTERACOES.md) (entrada da Parte 2). A da Parte 1 está na entrada anterior.
-- **BCCT (`src/core/`, `src/data/`), BLE, `InstrumentosService`, `relogio/` e `RefrigerationCanvas`:** **não alterados.**
+- **Integração:** ver a entrada correspondente em [`08-HISTORICO-ALTERACOES.md`](./08-HISTORICO-ALTERACOES.md); as Partes 1 e 2 estão nas entradas anteriores.
+- **BCCT, BLE, `InstrumentosService`, `relogio/`, `android/visualizador/`, Canvas 2D e `apk.yml`:** idênticos à `main`.
 - **Removidos:** nenhum.
 
 ---
 
 ## 6. Alterações Ainda Não Commitadas
 
-- **Nenhuma** após o commit/push da V0.1 Parte 2.
+- **Nenhuma** após o commit/push desta etapa.
 
 ---
 
 ## 7. Dependências e Versões
 
 - **Web/App ([`package.json`](../../package.json)):** sem novas dependências npm. `preact ^10.29.8`, `typescript ^7.0.2`, `vite ^7.3.8`, `vitest ^5.1.2`, `@capacitor/core ^8.3.7`, `@capacitor/android ^8.3.7`, `@capacitor-community/bluetooth-le ^8.4.0`, `@capgo/capacitor-updater ^8.54.2`.
-- **Android:** AGP `8.13.0`, Gradle `8.14.3`, **Kotlin `2.2.21` agora também em `android/app`**, `minSdk 24`, `compileSdk/targetSdk 36`, Java 21, `APK_MINIMO = 25` (inalterado — plugin opcional).
+- **Android:** AGP `8.13.0`, Gradle `8.14.3`, **Kotlin `2.4.21`** (projeto Android; `relogio/` segue em `2.2.21`), `minSdk 24`, `targetSdk 36`, `compileSdk 37` em `:app` e `:visualizador` (instalar `platforms;android-37.0`), Java 21, Filament `1.81.1`.
 - **Nativo:** Android NDK `28.2.13676358`, CMake `3.31.6`, `c++_shared`, C++20, `-fno-fast-math`, `-Wl,-z,max-page-size=16384`, ABI `arm64-v8a`. `volk` `vulkan-sdk-1.3.275.0` e VMA `v3.2.1` baixados pelo CMake com SHA-256; shaders por `glslc`/`spirv-opt` (do NDK no Android). `GLM` e `SwappyVk` previstos para as partes seguintes.
 - **Instalados no ambiente remoto (VM):** `npm ci`, NDK e CMake via `sdkmanager`; `mesa-vulkan-drivers`, `vulkan-validationlayers`, `libvulkan-dev`, `glslc` e `spirv-tools` via `apt`.
 
@@ -74,33 +76,29 @@ Evoluir o simulador existente no aplicativo **Refrigeração** (`juliofernandesf
 ## 8. Comandos Executados na Sessão
 
 ```bash
-npm ci
-sdkmanager "ndk;28.2.13676358" "cmake;3.31.6"
-sudo apt-get install -y mesa-vulkan-drivers vulkan-validationlayers libvulkan-dev glslc spirv-tools
+git merge origin/main                      # na branch de trabalho
+npm ci && npm test && npm run android && node tools/html-offline/montar.mjs
 cmake -S native -B native/build-host -DCMAKE_BUILD_TYPE=Debug && cmake --build native/build-host && ctest --test-dir native/build-host
-npm test
-npm run android
-node tools/html-offline/montar.mjs
-cd android && ./gradlew assembleDebug assembleRelease testDebugUnitTest lintDebug --no-daemon
-# auditoria: llvm-readelf -l / -d nas .so do APK; zipalign -c -P 16 4
+sdkmanager "ndk;28.2.13676358" "cmake;3.31.6" "platforms;android-37.0"
+cd android && LANG=C.UTF-8 ./gradlew assembleDebug assembleRelease testDebugUnitTest :visualizador:testReleaseUnitTest lintDebug
+ANDROID_HOME=... tools/simulador/auditar-apk.sh android/app/build/outputs/apk/*/*.apk
 ```
 
 ---
 
 ## 9. Resultados dos Testes
 
-- `ctest` (host, lavapipe + *Validation Layers*): **4/4 aprovados**.
-- `npm test`: **77 arquivos / 960 testes aprovados**.
-- Build web, sincronização Capacitor e HTML offline: **aprovados**.
-- `assembleDebug`, `assembleRelease`, `testDebugUnitTest`, `lintDebug`: **BUILD SUCCESSFUL**.
-- APK: `.spv` em `assets/shaders/`; todas as `.so` alinhadas a 16 KB; `librefrigeracao_sim.so` sem `libvulkan.so` no `NEEDED`.
-- **Não executado:** nada da parte Android em aparelho ou emulador (JNI, `SurfaceView`, gestos, rotação, segundo plano, FPS) — nenhuma medição foi inventada.
+- **Executado e aprovado (ambiente remoto, `ba0e743`):** `npm test` 88 arquivos / 1104 testes; `ctest` 4/4, também com ASan/UBSan; HTML offline; `assembleDebug` e `assembleRelease`; testes unitários (`:app` 4, mais os do visualizador); lint; auditoria dos APKs.
+- **CI no GitHub (`simulador.yml`):** **aprovada** em `ba0e743` (2026-12-25, [execução](https://github.com/juliofernandesfreitas/refrigeracao/actions/runs/51702873236)). Commits posteriores só de documentação são validados por nova execução.
+- **Não comprovado:** instalação e execução em aparelho (inclusive em 32 bits), JNI, `SurfaceView`, gestos, rotação, segundo plano, visualizador 3D, BLE, Wear OS em campo, desempenho.
+- *Sanitizers*: ASan/UBSan repetidos nas correções; ThreadSanitizer sem avisos na revisão ([`06`](./06-VALIDACAO-E-TESTES.md)).
 
 ---
 
 ## 10. Erros Conhecidos
 
-- Nenhum erro conhecido em aberto nos testes do computador.
+- Nenhum erro conhecido em aberto nos testes do computador (R-01, G-01 e G-02 corrigidos, [`11`](./11-REVISAO-INDEPENDENTE.md)).
+- Os testes do visualizador exigem *locale* UTF-8 (`LANG=C.UTF-8`).
 - Limitações conhecidas da PoC: a criação do dispositivo e do *pipeline* roda na *thread* de interface ao abrir (tempo não medido); o APK não empacota *Validation Layers*; o leitor de tela ainda alcança a WebView atrás da PoC.
 - Avisos pré-existentes (não introduzidos): depreciações Kotlin do plugin BLE, `flatDir`, depreciações Gradle 9, *chunk* Vite > 500 kB.
 - Corrigidos na Parte 1: mistura de cabeçalhos Bionic/glibc no teste de host; `./gradlew` deve ser executado dentro de `android/`.
@@ -109,7 +107,7 @@ cd android && ./gradlew assembleDebug assembleRelease testDebugUnitTest lintDebu
 
 ## 11. Decisões Técnicas e Respectivas Justificativas
 
-Formalizadas em [`05-DECISOES-TECNICAS.md`](./05-DECISOES-TECNICAS.md) (ADR-001 a ADR-012; a 011 cobre a Parte 2 e a 012, o adiamento dos *benchmarks*). Aplicadas na V0.1 Parte 1:
+Formalizadas em [`05-DECISOES-TECNICAS.md`](./05-DECISOES-TECNICAS.md) (ADR-001 a ADR-013; 011: Parte 2; 012: *benchmarks* adiados; 013: integração com a `main`). Aplicadas na V0.1 Parte 1:
 - `dlopen` dinâmico de `libvulkan.so` e `dlsym` de ADPF (REV-01) — `minSdk 24` sem falha de carregamento;
 - Kotlin `2.2.21` + `c++_shared` (REV-02), ELF 16 KB verificado (REV-03);
 - Plugin opcional: a camada TypeScript cai no Canvas 2D se o plugin, a `.so` ou a ABI faltarem, ou em timeout de 3 s; opção manual de forçar Canvas 2D via `localStorage`;
@@ -133,31 +131,33 @@ Formalizadas em [`05-DECISOES-TECNICAS.md`](./05-DECISOES-TECNICAS.md) (ADR-001 
 ## 13. Pendências e Riscos
 
 - **`REV-07`** (revisão técnica independente externa) continua aberta;
-- **Teste funcional** da PoC no Galaxy S25 Ultra: sem data (o proprietário adiou os *benchmarks*; sobre o teste funcional não decidiu);
-- **Benchmarks físicos (02A e 02B): adiados** — a 02B não pode ser aprovada e a Etapa 03 segue bloqueada (ADR-012);
-- **CI:** nenhuma checagem roda no PR 151. **Não** acrescentar branches ao `apk.yml`: o passo de *Releases* publicaria APKs do simulador;
-- **Merge futuro:** conflitos com a `main`; a `main` tem um segundo motor 3D (Filament) — decisão de arquitetura em aberto;
+- **Teste funcional** da PoC e do app integrado no Galaxy S25 Ultra: **adiado, não aprovado**;
+- **Benchmarks físicos (02A e 02B):** adiados — a 02B não pode ser aprovada e a Etapa 03 segue bloqueada (ADR-012);
+- **Dois motores 3D:** mantidos temporariamente; decisão definitiva em aberto;
+- **Antes de um merge na `main`:** o `apk.yml` passará a compilar o motor nativo; conferir NDK e CMake no *runner* (o `simulador.yml` instala os dois explicitamente);
+- **`AGENTS.md` na `main`:** análise separada; não criar;
 - **Partes seguintes da V0.1:** 3D, *compute*, `SwappyVk`, ADPF, `DEVICE_LOST` completo;
-- **Revisão do código da Parte 2:** feita só pelo próprio autor;
-- **Riscos:** fragmentação de drivers (mitigada por AVP 2022 + blocklist + fallback), aquecimento (ADPF), aumento do APK.
+- **Revisão do código da Parte 2 e da integração:** feita em 2026-12-25 ([`11`](./11-REVISAO-INDEPENDENTE.md)); R-02: um PR para a `main` não tem validação automática;
+- **Segurança:** há uma pendência de segurança na publicação do APK, anterior a este projeto, comunicada ao proprietário em 2026-12-25; os detalhes não ficam no repositório público. Perguntar a ele antes de tratar de assinatura ou distribuição;
+- **Riscos:** fragmentação de drivers (mitigada por AVP 2022 + blocklist + fallback), aquecimento (ADPF), tamanho do APK.
 
 ---
 
 ## 14. Próxima Ação Exata
 
-1. Proprietário: revisar o PR 151 e autorizar (ou não) a etapa de [`10`](./10-COORDENACAO-CHATGPT.md) §9.
-2. Agente: com a autorização, executar a instrução de §9.1 — não começar antes.
-3. Sem data: teste da PoC no aparelho (Simulador › Laboratório › "Teste PoC Vulkan (Lab)": desenho, pinça, arrasto, giro, segundo plano, voltar, FPS/P95/CPU).
-4. Antes de qualquer merge na `main`: conflitos resolvidos, CI verde, `REV-07` e autorização expressa.
+1. Proprietário: autorizar a incorporação do PR 151 e, em seguida, do 152 (merge commit) em `feat/simulador-vulkan`, seguindo [`11`](./11-REVISAO-INDEPENDENTE.md) §6. O 151 sozinho ainda não tem as correções.
+2. Depois, se quiser, iniciar a Parte 3 com o prompt de [`11`](./11-REVISAO-INDEPENDENTE.md) §7.
+3. Sem data: teste da PoC no aparelho e *benchmarks*.
+4. Antes de qualquer merge na `main`: R-02, CI verde, teste no aparelho, `REV-07` e autorização expressa.
 
 ---
 
 ## 15. Instruções para Reprodução do Ambiente
 
 ```bash
-git fetch origin && git checkout claude/zealous-maxwell-3om0h6   # ou feat/simulador-vulkan, após o merge do PR 151
+git fetch origin && git checkout claude/simulador-integracao-main   # ou feat/simulador-vulkan, após os PRs 151 e 152
 npm ci
-sdkmanager "ndk;28.2.13676358" "cmake;3.31.6"   # Android SDK com cmdline-tools
+sdkmanager "ndk;28.2.13676358" "cmake;3.31.6" "platforms;android-37.0"   # Android SDK com cmdline-tools
 sudo apt-get install -y mesa-vulkan-drivers vulkan-validationlayers libvulkan-dev glslc spirv-tools
 npm test
 cmake -S native -B native/build-host && cmake --build native/build-host && ctest --test-dir native/build-host
@@ -177,7 +177,7 @@ beforeSettings { s -> troca(s.pluginManagement.repositories) }
 allprojects { troca(buildscript.repositories); troca(repositories) }
 ```
 
-**APK de teste que instala ao lado do app atual** (nesta branch, sem a `main` integrada). Salve como `poc-suffix.init.gradle`, rode `npm run android` e depois `VERSAO_NOME=poc-vulkan ./gradlew -I poc-suffix.init.gradle assembleDebug`:
+**APK de teste que instala ao lado do app atual** (compilação local; o sufixo `.teste` da `main` só vale no GitHub Actions). Salve como `poc-suffix.init.gradle`, rode `npm run android` e depois `VERSAO_NOME=poc-vulkan ./gradlew -I poc-suffix.init.gradle assembleDebug`:
 
 ```groovy
 allprojects { p ->
@@ -193,7 +193,7 @@ No app de teste, desligar a atualização automática: um pacote web mais novo d
 
 ## 16. Restrições e Autorizações Vigentes
 
-- **AUTORIZADO:** documentação em `docs/simulador-vulkan/`; script de baseline 02A; **V0.1 — Partes 1 e 2** (ver ADR-011 sobre a autorização da Parte 2).
+- **AUTORIZADO:** documentação em `docs/simulador-vulkan/`; script de baseline 02A; **V0.1 — Partes 1 e 2** (ver ADR-011 sobre a autorização da Parte 2); **integração da `main` em branch de trabalho e CI de validação** (ADR-013), com commit, *push* e PR em rascunho; **revisão dos PRs 151 e 152** e **correção de G-01, G-02 e R-01** na branch do PR 152 (2026-12-25, concluídas, [`11`](./11-REVISAO-INDEPENDENTE.md)).
 - **NÃO AUTORIZADO ATÉ NOVA AUTORIZAÇÃO EXPRESSA:**
   - reiniciar o projeto, simplificar a arquitetura ou descartar funcionalidades;
   - partes seguintes da V0.1, renderização avançada, **Vulkan Compute**, **motores científicos**;
@@ -202,7 +202,9 @@ No app de teste, desligar a atualização automática: um pacote web mais novo d
   - sobrescrever documentação histórica;
   - inventar medições;
   - registrar credenciais ou segredos.
-- **ADIADO PELO PROPRIETÁRIO:** benchmarks físicos (ADR-012).
+- **ADIADO PELO PROPRIETÁRIO:** benchmarks físicos (ADR-012) e teste funcional do APK no Galaxy S25 Ultra.
+- **DECIDIDO:** manter os dois motores 3D por enquanto; não criar arquivos na `main`; sem merge automático.
+- **ENCERRAMENTO (2026-12-25):** sem merges, sem Parte 3, sem novas implementações; PRs 151 e 152 em rascunho; revisão independente por outra IA. Depois disso, o proprietário autorizou a revisão (feita pelo Claude Code) e as correções; **os merges e a Parte 3 continuam sem autorização**.
 
 ---
 

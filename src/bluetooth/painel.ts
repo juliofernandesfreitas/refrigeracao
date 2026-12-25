@@ -4,7 +4,7 @@
  * Mesma regra do Diagnóstico: orvalho para o SA, bolha para o SR, pressão corrigida pela altitude.
  */
 import type { LeituraElitech } from './elitech';
-import { idDoFluido } from '../foto/visor';
+import { fluidoDaConta, type EscolhaFluido } from '../core/fluidoManifold';
 import { temperaturaSaturacao } from '../core/saturacao';
 import { UNIDADES, manometricaParaAbsoluta, type UnidadePressao } from '../core/unidades';
 
@@ -32,7 +32,7 @@ export function somarExtremos(e: Extremos, l: LeituraElitech): Extremos {
 }
 
 export interface ContasPainel {
-  /** Fluido usado na conta (o do manifold; se ele não for conhecido, o do app). */
+  /** Fluido usado na conta (o escolhido à mão; senão o do manifold; se ele não for conhecido, o do app). */
   fluido: string;
   pBaixa: number | null;
   pAlta: number | null;
@@ -48,8 +48,8 @@ export interface ContasPainel {
   sr: number | null;
 }
 
-export function contasDoPainel(l: LeituraElitech, fluidoApp: string, unidade: UnidadePressao, altitude: number): ContasPainel {
-  const fluido = idDoFluido(l.fluido) ?? fluidoApp;
+export function contasDoPainel(l: LeituraElitech, escolha: EscolhaFluido, unidade: UnidadePressao, altitude: number): ContasPainel {
+  const fluido = fluidoDaConta(l.fluido, escolha);
   const tEvap = l.pBaixa === null ? null : temperaturaSaturacao(fluido, manometricaParaAbsoluta(l.pBaixa, 'psig', altitude), 'orvalho');
   const tCond = l.pAlta === null ? null : temperaturaSaturacao(fluido, manometricaParaAbsoluta(l.pAlta, 'psig', altitude), 'bolha');
   return {

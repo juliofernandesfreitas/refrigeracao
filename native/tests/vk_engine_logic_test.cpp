@@ -160,12 +160,17 @@ void testSpscQueue() {
 void testFrameStats() {
     runtime::FrameStats stats;
     CHECK_NEAR(stats.fps(), 0.0, 1e-9);
-    CHECK_NEAR(stats.percentileMs(95.0F), 0.0, 1e-9);
+    CHECK_NEAR(stats.p95Ms(), 0.0, 1e-9);
     for (int i = 1; i <= 100; ++i) stats.push(static_cast<float>(i));
     CHECK_NEAR(stats.fps(), 1000.0 / 50.5, 1e-3);
-    CHECK_NEAR(stats.percentileMs(95.0F), 95.0, 1e-4);
+    CHECK_NEAR(stats.p95Ms(), 95.0, 1e-4);
     stats.clear();
     CHECK_NEAR(stats.fps(), 0.0, 1e-9);
+    // Caso da revisao (R-01): 10 % de quadros lentos e poucos muito rapidos.
+    for (int i = 0; i < 4; ++i) stats.push(2.0F);
+    for (int i = 0; i < 212; ++i) stats.push(8.3F);
+    for (int i = 0; i < 24; ++i) stats.push(40.0F);
+    CHECK_NEAR(stats.p95Ms(), 40.0, 1e-4);
 }
 
 void testPipelineCacheHeader() {

@@ -1,0 +1,5 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- Abaixo do Android 11 as telas do visualizador ficam desligadas (o Refrigeração continua instalando). -->
+    <bool name="visualizador_ativo">false</bool>
+</resources>

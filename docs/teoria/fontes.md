@@ -17,5 +17,6 @@
 | RIISPOA | Regulamento de inspeção de produtos de origem animal (MAPA) | Textos de ajuda | Planejado |
 | RTCBMRS 31 | Resolução técnica do Corpo de Bombeiros do RS, nº 31/2025 (PPCI de câmaras) | Lista de conferência de segurança das câmaras negativas | Planejado; vale no RS (F-007 P11) |
 | SOM | Temperaturas de serviço de vinho usadas por sommeliers (referência geral, pedida pelo Júlio) | Tabela de serviço por tipo de vinho (F-007, seção 1.1.1) | Planejado; a conferir (F-007 P12) |
+| FLU | Tabelas P×T e fichas de fluidos (UNEP/ASHRAE, BITZER, CERN, Honeywell, DuPont, Arkema e outros) | Conferência dos fluidos incluídos em 2026-12-24 ([links](fluidos-fontes.md)) | Em uso |
 
 Para acrescentar uma fonte, mande o material no thread; ela entra aqui com um código curto.

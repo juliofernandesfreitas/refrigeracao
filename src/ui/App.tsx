@@ -41,6 +41,7 @@ import { Controladores } from './Controladores';
 import { AjudaVet } from './mais/AjudaVet';
 import { Vinhos } from './mais/Vinhos';
 import { CargaTermica } from './CargaTermica';
+import { Projetos } from './Projetos';
 import { Compressores } from './Compressores';
 import { EscolhaBarra, itensDaBarra } from './mais/EscolhaBarra';
 import { CapturaBluetooth } from './mais/CapturaBluetooth';
@@ -50,6 +51,7 @@ import { PainelManifold } from './PainelManifold';
 import { VacuometroTesto } from './VacuometroTesto';
 import { AlertaAoVivo, BarraColeta, Gravacoes } from './Gravacoes';
 import { iniciarGravacaoAutomatica } from './gravacoes';
+import { AlicateBluetooth } from './AlicateBluetooth';
 import { BarraInstrumentos, LuzesTopo } from './BarraInstrumentos';
 import { SimuladorExploradorAdiado } from './simulador/adiado';
 import { useCabecalho } from './cabecalho';
@@ -85,6 +87,9 @@ import { testePressaoEstatica } from '../core/diagnostico';
 import { fmt, lerNumero } from './campos';
 import { Marca, StatusRede } from './new/base';
 import { AoVivoNew, GraficoNew, VacuoNew } from './new/AoVivo';
+import { FolhaFluido } from './FluidoManifold';
+import type { AcoesFluido } from './comp/AvisoFluido';
+import { fluidoDaConta } from '../core/fluidoManifold';
 import { camposDoManifold, situacaoManifold } from './ManifoldBluetooth';
 
 /** Navegação principal: cinco abas fixas na barra de baixo; cada uma tem suas fichas no topo (src/ui/fichas.ts). */
@@ -116,6 +121,9 @@ export function App() {
   const [fichaServico, setFichaServico] = useState<FichaServico>('agenda');
   const atualizacao = useAtualizacao();
   const [folha, setFolha] = useState(false);
+  /** Folha "Fluido das contas" (do manifold ou escolhido à mão), aberta pelo painel ao vivo. */
+  const [folhaFluido, setFolhaFluido] = useState(false);
+  const acoesFluido: AcoesFluido = { aoMudar: set, aoEscolher: () => setFolhaFluido(true) };
   const [cab, setCab] = useCabecalho();
   // Leituras do Diagnóstico e da Estática: ficam guardadas no celular mesmo se o app fechar.
   const [andamento, setAndamento] = useAndamento();
@@ -162,7 +170,7 @@ export function App() {
     iniciarGravacaoAutomatica(() => {
       const c = cfgRelogio.current;
       return {
-        fluido: c.fluido, perfil: c.perfis.find((p) => p.id === c.perfil) ?? c.perfis[0], compressor: c.compressor, altitude: lerNumero(c.altitude) ?? 0,
+        fluido: c.fluido, fluidoManual: c.fluidoManual, perfil: c.perfis.find((p) => p.id === c.perfil) ?? c.perfis[0], compressor: c.compressor, altitude: lerNumero(c.altitude) ?? 0,
         contestacao: contestacaoAtual.current,
         // Lido na hora da verificação: trocar o modo vale já na próxima, sem reiniciar a gravação.
         diagnostico: modoDiagnostico() === 'automatico',
@@ -174,7 +182,7 @@ export function App() {
   const cfgRelogio = useRef(cfg);
   cfgRelogio.current = cfg;
   useEffect(() => {
-    iniciarPonteRelogio(() => ({ fluido: cfgRelogio.current.fluido, altitude: lerNumero(cfgRelogio.current.altitude) ?? 0 }));
+    iniciarPonteRelogio(() => ({ fluido: cfgRelogio.current.fluido, fluidoManual: cfgRelogio.current.fluidoManual, altitude: lerNumero(cfgRelogio.current.altitude) ?? 0 }));
   }, []);
 
   // Resultado e telas de Ajustes entram no histórico para o botão Voltar do celular fechar só elas.
@@ -240,7 +248,7 @@ export function App() {
     if (resultadoAberto) fecharResultado();
     if (sub) sairDasSubs();
     if (equipAberto) fecharEquip();
-    setFolha(false); setFolhaSalvar(false); setFolhaRelato(false); setFormEquip(null);
+    setFolha(false); setFolhaFluido(false); setFolhaSalvar(false); setFolhaRelato(false); setFormEquip(null);
     setAba('servico'); setFichaServico('agenda');
     setLinkVisita({ ...dados });
     window.scrollTo(0, 0);
@@ -351,7 +359,11 @@ export function App() {
   const salvarDoManifold = () => {
     const bt = situacaoManifold();
     const l = bt.estado === 'lendo' ? bt.leitura : null;
-    if (l) setLeituras((x) => ({ ...x, ...camposDoManifold(l, cfg) }));
+    if (l) {
+      setLeituras((x) => ({ ...x, ...camposDoManifold(l, cfg) }));
+      // O atendimento guarda o mesmo fluido das contas que o painel está mostrando.
+      set({ fluido: fluidoDaConta(l.fluido, cfg) });
+    }
     setFolhaSalvar(true);
   };
 
@@ -485,7 +497,7 @@ export function App() {
       <main class={`tela tela-${aba === 'diag' && fichaDiag === 'estatica' ? 'estatica' : aba}${naSub ? ` subtela subtela-${sub}` : aba === 'consulta' && fichaConsulta === 'faixas' ? ' subtela subtela-faixas' : ''}`}>
         <AvisoAtualizacao />
         <DicaContextual tela={telaDica} reaberta={reaberta} aoFecharReaberta={() => setDicaReaberta(null)} />
-        {aba === 'diag' && fichaDiag === 'leituras' && <Diagnostico cfg={cfg} leituras={leituras} setLeituras={setLeituras} arExterno={arExterno} aoTrocarFluido={(id) => set({ fluido: id })}
+        {aba === 'diag' && fichaDiag === 'leituras' && <Diagnostico cfg={cfg} leituras={leituras} setLeituras={setLeituras} arExterno={arExterno} fluido={acoesFluido}
           resultadoAberto={resultadoAberto} abrirResultado={abrirResultado} fecharResultado={fecharResultado} topo={aviso} fimResultado={cartaoSalvar}
           sintoma={andamento.sintoma} setSintoma={(id) => setAndamento((a) => {
             const { sintoma: _, ...resto } = a;
@@ -507,19 +519,21 @@ export function App() {
         {aba === 'consulta' && fichaConsulta === 'faixas' && <Faixas cfg={cfg} set={set} />}
         {aba === 'consulta' && fichaConsulta === 'vinhos' && <Vinhos cfg={cfg} set={set} />}
         {aba === 'consulta' && fichaConsulta === 'compressores' && <Compressores />}
-        {aba === 'consulta' && fichaConsulta === 'simulador' && <SimuladorExploradorAdiado cfg={cfg} leituras={leituras} />}
+        {aba === 'consulta' && fichaConsulta === 'simulador' && <SimuladorExploradorAdiado cfg={cfg} leituras={leituras} fluido={acoesFluido} />}
         {aba === 'consulta' && fichaConsulta === 'controladores' && <Controladores cadastro={cadastro} />}
         {aba === 'consulta' && fichaConsulta === 'carga' && <CargaTermica cfg={cfg} />}
+        {aba === 'consulta' && fichaConsulta === 'projetos' && <Projetos />}
 
         {aba === 'aparelhos' && (fichaAparelhosVista === 'vivo' || fichaAparelhosVista === 'grafico' || fichaAparelhosVista === 'vacuometro') && <SeletorModoDiagnostico compacto />}
         {aba === 'aparelhos' && !novo && (fichaAparelhosVista === 'vivo' || fichaAparelhosVista === 'vacuometro') && <BarraInstrumentos />}
-        {aba === 'aparelhos' && !novo && fichaAparelhosVista === 'vivo' && <PainelManifold cfg={cfg} comConectar />}
+        {aba === 'aparelhos' && !novo && fichaAparelhosVista === 'vivo' && <PainelManifold cfg={cfg} comConectar fluido={acoesFluido} />}
         {aba === 'aparelhos' && !novo && fichaAparelhosVista === 'vacuometro' && <VacuometroTesto />}
         {aba === 'aparelhos' && novo && fichaAparelhosVista === 'vivo' && (
-          <AoVivoNew cfg={cfg} aoTrocarFluido={() => setFolha(true)} aoGrafico={() => { setFichaAparelhos('grafico'); window.scrollTo(0, 0); }} aoSalvar={salvarDoManifold} />
+          <AoVivoNew cfg={cfg} fluido={acoesFluido} aoGrafico={() => { setFichaAparelhos('grafico'); window.scrollTo(0, 0); }} aoSalvar={salvarDoManifold} />
         )}
         {aba === 'aparelhos' && novo && fichaAparelhosVista === 'grafico' && <GraficoNew cfg={cfg} aoSalvar={salvarDoManifold} />}
         {aba === 'aparelhos' && novo && fichaAparelhosVista === 'vacuometro' && <VacuoNew />}
+        {aba === 'aparelhos' && fichaAparelhosVista === 'alicate' && <>{!novo && <BarraInstrumentos aoAbrir={false} />}<AlicateBluetooth unidade={cfg.unidade} /></>}
         {aba === 'aparelhos' && fichaAparelhosVista === 'gravacoes' && <Gravacoes unidade={cfg.unidade} />}
         {aba === 'aparelhos' && fichaAparelhosVista === 'relogio' && <RelogioTela />}
         {aba === 'aparelhos' && fichaAparelhosVista === 'foto' && <FotoIa />}
@@ -598,6 +612,8 @@ export function App() {
 
       <FolhaEquipamento aberta={formEquip !== null} aoFechar={() => setFormEquip(null)} cfg={cfg} cadastro={cadastro}
         equipamento={formEquip && formEquip !== 'novo' ? acharEquipamento(cadastro, formEquip) : undefined} aoSalvar={gravarAparelho} />
+
+      <FolhaFluido aberta={folhaFluido} aoFechar={() => setFolhaFluido(false)} cfg={cfg} set={set} prefs={prefs} setPrefs={setPrefs} />
 
       <Folha aberta={folha} titulo="Equipamento e local" aoFechar={() => setFolha(false)}>
         <Sistema cfg={cfg} set={set} prefs={prefs} setPrefs={setPrefs} arExterno={arExterno} />

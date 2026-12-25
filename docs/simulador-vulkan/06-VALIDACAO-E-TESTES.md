@@ -2,7 +2,7 @@
 
 **Referência:** [`02-ARQUITETURA-VULKAN.md`](./02-ARQUITETURA-VULKAN.md), [`03-PLANO-IMPLEMENTACAO.md`](./03-PLANO-IMPLEMENTACAO.md) e [`07-BENCHMARKS.md`](./07-BENCHMARKS.md)  
 **Sequência atual:** Etapa 02A (Baseline) → Etapa 02B (PoC Vulkan) → Etapa 03 (5 Motores Científicos) → Etapas 04–07.  
-**Status atual:** suítes da V0.1 (Partes 1 e 2) executadas no ambiente remoto; nenhuma validação em aparelho físico ainda (histórico na seção 2).
+**Status atual:** suítes da V0.1 e da integração com a `main` executadas no ambiente remoto; nenhuma validação em aparelho físico (histórico na seção 2).
 
 ---
 
@@ -29,4 +29,20 @@
 | 2026-12-25 | idem | `npm test`, `npm run build`, `node tools/html-offline/montar.mjs` | 77 arquivos / 960 testes; build e HTML offline aprovados | 4 testes novos da ponte. O HTML offline foi montado, sem a verificação com Playwright da camada 1. |
 | 2026-12-25 | idem | `./gradlew assembleDebug assembleRelease testDebugUnitTest lintDebug` | BUILD SUCCESSFUL; 1 teste unitário Android; lint sem itens novos | `.spv` nos dois APKs; todas as `.so` com `LOAD` alinhado a 16 KB; `zipalign -c -P 16 4` aprovado; sem `libvulkan.so` no `NEEDED`. **Não executado em aparelho nem em emulador.** |
 
+| 2026-12-25 | `claude/simulador-integracao-main` (integração com a `main`, `dd8d55f`) | `npm test`, `npm run android`, `montar.mjs`, `ctest` | 88 arquivos / 1104 testes; HTML offline montado; `ctest` 4/4 | *Sanitizers* não repetidos: o código nativo do simulador não mudou na integração. |
+| 2026-12-25 | idem | `./gradlew assembleDebug assembleRelease testDebugUnitTest :visualizador:testReleaseUnitTest lintDebug` | BUILD SUCCESSFUL; `:app` 1 teste; visualizador 32 (debug) e 32 (release); lint sem itens novos (6 erros antigos ocultos por *baseline*) | Na primeira execução, `ZipSeguroTest.nomesComAcentoDoWindowsAntigo` **falhou**: o contêiner usava *locale* POSIX. Com `LANG=C.UTF-8` passou. |
+| 2026-12-25 | idem | `tools/simulador/auditar-apk.sh` e comparação com APK só da `main` | Aprovada: 12 `.so` de 64 bits com 16 KB em cada APK; mesmas permissões, SDKs e componentes da `main` | A comparação achou o APK integrado sem `armeabi-v7a`/`x86`/`x86_64`; corrigido em `ecfec5c`. O script reprova um APK sem `armeabi-v7a`. **Nada executado em aparelho ou emulador.** |
+
+| 2026-12-25 | idem (`f74f617`), GitHub Actions `ubuntu-24.04` | `.github/workflows/simulador.yml` | **Aprovado** | Primeira execução completa: testes web, `ctest` 4/4, HTML offline, `assembleDebug`/`assembleRelease`, testes unitários, lint e auditoria dos APKs. Sem aparelho. Nova execução em `687c5bd` (só documentação): **aprovada**. |
+
 *(Atualizar esta tabela obrigatoriamente a cada execução de testes a partir das Etapas 02A e 02B.)*
+
+---
+
+## Revisão de 2026-12-25 — ThreadSanitizer
+
+`vk_engine_surface_test` compilado com `-fsanitize=thread` fora do repositório: 3 execuções, 79/79, sem avisos. O driver (`libvulkan_lvp`), as *Validation Layers* e o LLVM não são instrumentados: os acessos feitos de dentro deles foram suprimidos (`called_from_lib`) e as bibliotecas, mantidas carregadas por `LD_PRELOAD`. Sem supressão, os 204 avisos das 3 execuções passavam todos por essas bibliotecas. Não cobre JNI nem Android.
+
+## Correções de 2026-12-25 (G-01, G-02, R-01)
+
+Testes que falharam antes e passam depois: falhas injetadas em `vkGetSwapchainImagesKHR` e p95 publicado pelo motor (`vk_engine_surface_test`, 119/119), `vk_engine_logic_test` e `ActivityPodeReceberPocTest` (JVM, `testDebugUnitTest`). `ctest` 4/4 também com ASan/UBSan (`detect_leaks=0`). Validação completa e CI: [`11`](./11-REVISAO-INDEPENDENTE.md) §4.

@@ -6,7 +6,7 @@
 ---
 
 > [!NOTE]
-> **2026-12-25 — coleta adiada pelo proprietário (ADR-012).** Nenhuma medição foi feita no Galaxy S25 Ultra. O procedimento abaixo continua válido para quando for retomado.
+> **2026-12-25 — coleta adiada pelo proprietário (ADR-012).** Nenhuma medição foi feita no Galaxy S25 Ultra. O procedimento abaixo continua válido para quando for retomado. O teste funcional do APK no aparelho também está adiado.
 
 ## 1. Hardware de Referência Oficial
 

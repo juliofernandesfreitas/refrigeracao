@@ -21,7 +21,7 @@ export function EscolhaBarra({ barra, setBarra }: { barra: Barra; setBarra: (m: 
       </div>
 
       <SecaoMenu titulo="Estilo" id="barra-estilo">
-        <div class="tema-lista" role="radiogroup" aria-label="Estilo da barra">
+        <div class="menu-bloco"><div class="tema-lista" role="radiogroup" aria-label="Estilo da barra">
           {ESTILOS_BARRA.map((e) => (
             <button type="button" role="radio" aria-checked={barra.estilo === e.id} class={`tema-opcao${barra.estilo === e.id ? ' ativo' : ''}`}
               onClick={() => setBarra({ estilo: e.id })}>
@@ -33,7 +33,7 @@ export function EscolhaBarra({ barra, setBarra }: { barra: Barra; setBarra: (m: 
               <span class="tema-marca" aria-hidden="true" />
             </button>
           ))}
-        </div>
+        </div></div>
       </SecaoMenu>
       <p class="nota">A barra tem cinco abas fixas: Diagnóstico, Consulta, Aparelhos, Serviço e Ajustes.</p>
     </>

@@ -12,6 +12,7 @@ import { temBluetooth } from '../bluetooth/plugin';
 import { conectarManifold, extremosDoManifold, useManifoldAoVivo, zerarExtremos } from './ManifoldBluetooth';
 import { lerNumero, fmt } from './campos';
 import { CENTRO, caminhoArco, pontoArco } from './mostrador';
+import { AvisoFluido, type AcoesFluido } from './comp/AvisoFluido';
 import { TEXTO_ESTADO } from './comp/EtiquetaEstado';
 import { Icone } from './comp/Icone';
 
@@ -79,9 +80,10 @@ interface Props {
   cfg: Config;
   /** No Diagnóstico o painel só aparece conectado; na tela própria mostra o botão de conectar. */
   comConectar?: boolean;
+  fluido: AcoesFluido;
 }
 
-export function PainelManifold({ cfg, comConectar = false }: Props) {
+export function PainelManifold({ cfg, comConectar = false, fluido }: Props) {
   const bt = useManifoldAoVivo();
   if (!temBluetooth()) {
     if (!comConectar) return null;
@@ -113,15 +115,19 @@ export function PainelManifold({ cfg, comConectar = false }: Props) {
   }
 
   const perfil = cfg.perfis.find((p) => p.id === cfg.perfil) ?? cfg.perfis[0];
-  const c = contasDoPainel(l, cfg.fluido, cfg.unidade, lerNumero(cfg.altitude) ?? 0);
+  const c = contasDoPainel(l, cfg, cfg.unidade, lerNumero(cfg.altitude) ?? 0);
   const ext = extremosDoManifold();
   const semPinca = 'sem pinça';
   return (
     <section class="painel-resultado pm" aria-label="Painel ao vivo do manifold">
       <div class="pm-topo">
         <p class="bt-ao-vivo pm-status" role="status"><span class="bt-ponto" aria-hidden="true" />Ao vivo · {bt.aparelho ?? 'manifold'}</p>
-        <span class="pm-fluido">{dadosFluido(c.fluido).rotulo}</span>
+        <button type="button" class="pm-fluido pm-fluido-botao" onClick={fluido.aoEscolher}
+          aria-label={`Fluido das contas: ${dadosFluido(c.fluido).rotulo}${cfg.fluidoManual ? ', escolhido à mão' : ', do manifold'}. Trocar`}>
+          {dadosFluido(c.fluido).rotulo}{cfg.fluidoManual && <small> à mão</small>}<Icone nome="abaixo" tamanho={16} espessura={2.4} />
+        </button>
       </div>
+      <AvisoFluido cfg={cfg} gas={l.fluido} acoes={fluido} />
       <div class="pm-mostradores">
         <MostradorPressao lado="baixa" psi={l.pBaixa} extremos={ext.pBaixa} unidade={cfg.unidade} />
         <MostradorPressao lado="alta" psi={l.pAlta} extremos={ext.pAlta} unidade={cfg.unidade} />
@@ -134,7 +140,6 @@ export function PainelManifold({ cfg, comConectar = false }: Props) {
         <Numero rotulo="Superaquecimento (SA)" valor={c.sa} unidade="K" faixa={c.sa === null ? undefined : perfil.saTotal} />
         <Numero rotulo="Sub-resfriamento (SR)" valor={c.sr} unidade="K" faixa={c.sr === null ? undefined : perfil.sr} />
       </div>
-      {c.fluido !== cfg.fluido && <p class="pm-nota">O painel usa o gás do manifold ({c.fluido}); o Diagnóstico está em {cfg.fluido}.</p>}
       <div class="pm-rodape">
         <span>Mínimo e máximo desde que conectou</span>
         <button type="button" class="botao botao-pilula pm-zerar" onClick={zerarExtremos}><Icone nome="atualizar" />Zerar</button>

@@ -83,7 +83,7 @@ describe('tema New: séries da gravação', () => {
   it('pressões e SA/SR do histórico vêm da mesma conta do painel (saturação real, não a do protótipo)', () => {
     // R410A: 118 psig na baixa, 340 psig na alta, pinças 10 °C e 35 °C.
     const g = gravacao([[0, 118, 340, 10, 35], [1, 119, 341, 10, 35]]);
-    const s = seriesManifold(g, g.inicio + 2000, 3, 3, 'R22', 'psig', 0);
+    const s = seriesManifold(g, g.inicio + 2000, 3, 3, { fluido: 'R22' }, 'psig', 0);
     expect(s.fluido).toBe('R410A');
     const p = s.pontos[2]!;
     expect(p.baixa).toBeCloseTo(119, 6);
@@ -97,7 +97,7 @@ describe('tema New: séries da gravação', () => {
   });
 
   it('gravação vazia dá séries só de buracos', () => {
-    const s = seriesManifold(null, Date.now(), 15, 4, 'R22', 'bar', 0);
+    const s = seriesManifold(null, Date.now(), 15, 4, { fluido: 'R22' }, 'bar', 0);
     expect(s.baixa).toEqual([null, null, null, null]);
     expect(s.fluido).toBe('R22');
   });
@@ -110,7 +110,7 @@ describe('tema New: séries da gravação', () => {
 
   it('CSV com BOM, ponto e vírgula e vírgula decimal', () => {
     const g = gravacao([[0, 118.5, 340, 10, 35]]);
-    const s = seriesManifold(g, g.inicio + 500, 1, 1, 'R410A', 'psig', 0);
+    const s = seriesManifold(g, g.inicio + 500, 1, 1, { fluido: 'R410A' }, 'psig', 0);
     const csv = csvDoHistorico(s.pontos, 'R410A', 'psig');
     const linhas = csv.replace(/^﻿/, '').trim().split(/\r?\n/);
     expect(csv.charCodeAt(0)).toBe(0xfeff);
