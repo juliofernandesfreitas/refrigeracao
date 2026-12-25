@@ -432,6 +432,32 @@ export function simuladorVulkanDisponivel(d: DecisaoMotorSimulador): boolean {
     && d.capacidades?.simuladorVersao === VERSAO_CENA;
 }
 
+/** Primeiro APK oficial com o motor que desenha a cena atual (ao mudar VERSAO_CENA, subir junto). */
+export const APK_COM_SIMULADOR_VULKAN = 174;
+
+export type SituacaoSimuladorVulkan =
+  | { tipo: 'nada' }
+  | { tipo: 'disponivel' }
+  | { tipo: 'precisa-apk'; preciso: number }
+  | { tipo: 'indisponivel'; motivo: string };
+
+/**
+ * O que mostrar no lugar do botão. A parte web atualiza sozinha e o motor só vem no APK: sem este aviso,
+ * um APK antigo mostra a novidade no histórico e nenhum botão. `apk` = 0 quando ainda não se sabe o número.
+ */
+export function situacaoSimuladorVulkan(d: DecisaoMotorSimulador, apk: number): SituacaoSimuladorVulkan {
+  if (d.motivoFallback === 'web_ou_pwa') return { tipo: 'nada' };
+  if (simuladorVulkanDisponivel(d)) return { tipo: 'disponivel' };
+  const precisaApk = { tipo: 'precisa-apk', preciso: APK_COM_SIMULADOR_VULKAN } as const;
+  if (d.motivoFallback === 'plugin_ausente_apk_antigo' || (apk > 0 && apk < APK_COM_SIMULADOR_VULKAN)) return precisaApk;
+  if (d.motivoFallback === 'erro_ponte') {
+    return { tipo: 'indisponivel', motivo: 'a consulta à placa de vídeo não respondeu; feche o app e abra de novo' };
+  }
+  if (d.motivoFallback === 'forcado_pelo_usuario' || !d.vulkanCompativel) return { tipo: 'indisponivel', motivo: d.resumo };
+  if ((d.capacidades?.simuladorVersao ?? 0) < VERSAO_CENA) return precisaApk;
+  return { tipo: 'indisponivel', motivo: 'o APK é mais novo que esta parte do app; procure atualização' };
+}
+
 let ouvintePoc: { remove(): Promise<void> } | null = null;
 
 async function soltarOuvintePoc(): Promise<void> {

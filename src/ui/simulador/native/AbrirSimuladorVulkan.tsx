@@ -6,7 +6,9 @@ import { useEffect, useRef, useState } from 'preact/hooks';
 import type { AcessoriosComerciais, CircuitDiagramState } from '../../../core/simulador';
 import { temaCanvasDoDocumento } from '../canvas/SimulatorColorTokens';
 import { pedidoDoSimulador } from './cenaVulkan';
-import { abrirSimuladorVulkan, fecharPocVulkan, simuladorVulkanDisponivel, useMotorSimulador } from './ponteVulkan';
+import { useAtualizacao } from '../../../atualizacao/atualizador';
+import { BaixarApk } from '../../BaixarApk';
+import { abrirSimuladorVulkan, fecharPocVulkan, situacaoSimuladorVulkan, useMotorSimulador } from './ponteVulkan';
 
 interface Props {
   estado: CircuitDiagramState;
@@ -17,6 +19,7 @@ interface Props {
 
 export function AbrirSimuladorVulkan({ estado, acessorios, titulo, aoMudar }: Props) {
   const motor = useMotorSimulador();
+  const { apk } = useAtualizacao();
   const [falha, definirFalha] = useState('');
   const [abrindo, definirAbrindo] = useState(false);
   const vivo = useRef(true);
@@ -29,7 +32,18 @@ export function AbrirSimuladorVulkan({ estado, acessorios, titulo, aoMudar }: Pr
     };
   }, []);
 
-  if (!simuladorVulkanDisponivel(motor)) return null;
+  const situacao = situacaoSimuladorVulkan(motor, apk);
+  if (situacao.tipo === 'nada') return null;
+  if (situacao.tipo !== 'disponivel') {
+    return (
+      <div class="simulador-vulkan-lab">
+        <h3>Simulador em Vulkan (Lab)</h3>
+        {situacao.tipo === 'precisa-apk'
+          ? <BaixarApk instalado={apk} preciso={situacao.preciso} />
+          : <p class="ajuda">Não está disponível neste aparelho: {situacao.motivo}.</p>}
+      </div>
+    );
+  }
 
   const abrir = async () => {
     definirFalha('');

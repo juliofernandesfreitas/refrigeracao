@@ -15,6 +15,16 @@ export interface Novidade {
 
 export const NOVIDADES: readonly Novidade[] = [
   {
+    id: '2026-12-25 12:45',
+    versao: '0.1.182',
+    titulo: 'Aviso quando falta o APK novo para o simulador em Vulkan',
+    itens: [
+      'No Simulador, se o APK instalado for antigo, aparece o botão "Baixar o APK" no lugar do "Abrir simulador em Vulkan". Baixe o arquivo e instale por cima.',
+      'Se o celular não puder abrir o Vulkan, o Simulador diz o motivo.',
+      'Atualizações mostra o número do APK instalado, que é diferente da versão do app quando ele se atualiza sozinho.',
+    ],
+  },
+  {
     id: '2026-12-25 06:10',
     versao: '0.1.181',
     titulo: 'Tema novo: Manifold, com quatro abas',

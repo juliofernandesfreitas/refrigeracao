@@ -11,8 +11,12 @@ import {
   pocVulkanDisponivel,
   limparCacheSimuladorVulkanParaTestes,
   ponteSimuladorVulkan,
+  situacaoSimuladorVulkan,
+  APK_COM_SIMULADOR_VULKAN,
   type CapacidadesVulkanNativas,
+  type ContextoAvaliacaoVulkan,
 } from '../src/ui/simulador/native/ponteVulkan';
+import { VERSAO_CENA } from '../src/ui/simulador/native/cenaVulkan';
 
 const estadoMock = {
   nativo: true,
@@ -309,5 +313,38 @@ describe('ponteSimuladorVulkan e fallback Canvas 2D', () => {
     estadoMock.ouvintes[0]({ type: 'closed', reason: '' });
     expect(fechamentos).toEqual(['']);
     expect(estadoMock.ouvintes).toHaveLength(0);
+  });
+});
+
+describe('o que mostrar no lugar do botão do simulador Vulkan', () => {
+  const noApp = (caps: CapacidadesVulkanNativas | null, extra: Partial<ContextoAvaliacaoVulkan> = {}) =>
+    avaliarMotorSimulador(caps, { nativo: true, pluginDisponivel: true, ...extra });
+  const com = (parcial: Partial<CapacidadesVulkanNativas> = {}) => capsBase({ simuladorVersao: VERSAO_CENA, ...parcial });
+
+  it('não mostra nada no navegador nem enquanto a consulta não voltou', () => {
+    expect(situacaoSimuladorVulkan(avaliarMotorSimulador(null, { nativo: false, pluginDisponivel: false }), 0))
+      .toEqual({ tipo: 'nada' });
+  });
+
+  it('mostra o botão quando o APK desenha esta cena', () => {
+    expect(situacaoSimuladorVulkan(noApp(com()), 181)).toEqual({ tipo: 'disponivel' });
+  });
+
+  it('pede o APK novo quando o instalado não traz o simulador, mesmo com a parte web atualizada', () => {
+    const semPlugin = avaliarMotorSimulador(null, { nativo: true, pluginDisponivel: false });
+    expect(situacaoSimuladorVulkan(semPlugin, 173)).toEqual({ tipo: 'precisa-apk', preciso: APK_COM_SIMULADOR_VULKAN });
+    expect(situacaoSimuladorVulkan(semPlugin, 0)).toEqual({ tipo: 'precisa-apk', preciso: APK_COM_SIMULADOR_VULKAN });
+    expect(situacaoSimuladorVulkan(noApp(com({ simuladorVersao: VERSAO_CENA - 1 })), 0))
+      .toEqual({ tipo: 'precisa-apk', preciso: APK_COM_SIMULADOR_VULKAN });
+    expect(situacaoSimuladorVulkan(noApp(null, { erroPonte: true }), 159))
+      .toEqual({ tipo: 'precisa-apk', preciso: APK_COM_SIMULADOR_VULKAN });
+  });
+
+  it('com o APK certo, diz o motivo em vez de mandar instalar de novo', () => {
+    const gpu = situacaoSimuladorVulkan(noApp(com({ supported: false, avp2022Compliant: false, simuladorVersao: 0, reason: 'sem_avp' })), 181);
+    expect(gpu).toMatchObject({ tipo: 'indisponivel' });
+    expect(gpu.tipo === 'indisponivel' && gpu.motivo).toContain('sem_avp');
+    expect(situacaoSimuladorVulkan(noApp(null, { erroPonte: true }), 181)).toMatchObject({ tipo: 'indisponivel' });
+    expect(situacaoSimuladorVulkan(noApp(com(), { forcarCanvas2d: true }), 181)).toMatchObject({ tipo: 'indisponivel' });
   });
 });
