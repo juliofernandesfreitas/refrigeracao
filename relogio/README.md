@@ -3,7 +3,7 @@
 App nativo (Kotlin + Jetpack Compose) para o Galaxy Watch. O app do celular é web (Capacitor) e não roda
 no relógio, que não tem WebView. Este app só **mostra** o que o celular manda; todo cálculo fica no celular.
 
-- Visual: "Refri Watch Pro", com **10 temas** escolhidos no próprio relógio (Sistema → Tema). Medidas em % da
+- Visual: "Refri Watch Pro", com **14 temas** escolhidos no próprio relógio (Sistema → Tema). Medidas em % da
   largura da tela (`tema/Medidas.kt`), como o `cqw` do protótipo: o mesmo desenho serve no Watch 7 de 40 e 44 mm.
 - Build separado do app do celular: mexer aqui nunca quebra o APK do celular.
 - Montagem: `.github/workflows/relogio.yml` gera `Refrigeracao-Relogio-0.1.N.apk` em Releases (tag `relogio-N`).
@@ -11,7 +11,20 @@ no relógio, que não tem WebView. Este app só **mostra** o que o celular manda
 
 ## Temas
 
-Tema Original (HUD Ciano), **Leitura Fácil**, Samsung 01 a 05 e Garmin 01, 03 e 05. Cada tema tem as mesmas 11 páginas
+**Aro, Cor cheia, Ciclo e Manômetro** (`temas/visual/`) são os temas de letra grande. São 8 páginas: Pressões,
+Superaquecimento e sub-resfriamento, Vácuo, Estanqueidade, Alicate, Medidas (gráfico, temperaturas, mínimo, média e
+máximo, baterias), Alertas e Ajustes.
+
+- Tudo é desenhado numa grade de 480 × 480 (`Grade.kt`), que é a tela de 44 mm; em 40 mm encolhe junto.
+- `Cara.kt` tem a letra e as cores de cada um; `Dados.kt` e `Visores.kt`, o que mostrar (com testes em
+  `DadosVisuaisTest`); `Aro.kt`, `Cheia.kt`, `Ciclo.kt` e `Manometro.kt`, o desenho; `Listas.kt`, as páginas de lista.
+- Pressão de alta acima do limite toma a tela inteira até tocar em Fechar. Não aparece com o teste de estanqueidade
+  em andamento, em que a pressão alta é de propósito.
+- A escala verde de temperatura do Manômetro só aparece para fluidos de temperatura única (R-22, R-32, R-134a,
+  R-290, R-404A, R-410A, R-507A, R-1234yf). Nos outros a mesma pressão tem duas temperaturas.
+- Fontes com licença OFL: Barlow Semi Condensed, Sofia Sans Extra Condensed, Lexend e B612.
+
+Os outros: Tema Original (HUD Ciano), **Leitura Fácil**, Samsung 01 a 05 e Garmin 01, 03 e 05. Cada um tem as mesmas 11 páginas
 (deslizar ou girar o aro): Painel, Manifold, Manifold 02, Temperaturas, Alicate, Estanqueidade,
 Vacuômetro, Alertas, Sistema, Tile e Mostrador.
 
@@ -26,7 +39,7 @@ Vacuômetro, Alertas, Sistema, Tile e Mostrador.
 - Os temas Garmin são só identidade visual; o app roda no Galaxy Watch.
 - **Tile** e **Mostrador** são páginas do app com o desenho de um bloco e de um mostrador; não são um Tile
   nem um mostrador (watch face) do sistema.
-- Gerenciador de temas: miniaturas dos 9 temas, prévia das 11 páginas, Aplicar (fica gravado) e Restaurar
+- Gerenciador de temas: miniaturas dos temas, prévia das páginas, Aplicar (fica gravado) e Restaurar
   original. Trocar de tema só troca o desenho: cronômetros, testes, alertas e histórico continuam.
 - Números nunca são inventados: os ponteiros e arcos andam suaves até a leitura nova, mas o número mostrado é
   sempre a leitura real. Sem dado do celular aparece "--" e o aviso "Sem sinal do celular".
@@ -50,7 +63,7 @@ Vacuômetro, Alertas, Sistema, Tile e Mostrador.
 
 ## Testes
 
-`gradle testDebugUnitTest` roda os testes do monitor, o teste do gerenciador de temas e tira as 110 fotos
-(10 temas × 11 páginas) em 44 mm (`app/build/capturas/`), em 40 mm (`app/build/capturas-40mm/`) e em 44 mm com
+`gradle testDebugUnitTest` roda os testes do monitor, o teste do gerenciador de temas e tira as fotos
+de todas as páginas de todos os temas em 44 mm (`app/build/capturas/`), em 40 mm (`app/build/capturas-40mm/`) e em 44 mm com
 o texto Máximo (`app/build/capturas-maximo/`). As fotos
 são do Robolectric no computador; não substituem o teste no relógio.
