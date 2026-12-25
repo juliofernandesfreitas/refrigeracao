@@ -170,7 +170,7 @@ void pipelineCache() {
     std::filesystem::remove(path);
 }
 
-// Falhas injetadas. O volk expoe as funcoes Vulkan como ponteiros globais: o teste troca o ponteiro
+// Falhas e atrasos injetados. O volk expoe as funcoes Vulkan como ponteiros globais: o teste troca o ponteiro
 // depois de o dispositivo existir e com a thread de desenho parada, e devolve o original em seguida.
 namespace injected {
 
@@ -179,8 +179,10 @@ Images mode = Images::CountFails;
 PFN_vkGetSwapchainImagesKHR realGetImages = nullptr;
 PFN_vkCreateImageView realCreateView = nullptr;
 PFN_vkDestroySwapchainKHR realDestroySwapchain = nullptr;
+PFN_vkQueuePresentKHR realPresent = nullptr;
 int viewsRequested = 0;
 int swapchainsDestroyed = 0;
+int presents = 0;
 
 VKAPI_ATTR VkResult VKAPI_CALL getImages(VkDevice device, VkSwapchainKHR swapchain, std::uint32_t* count,
                                          VkImage* images) {
@@ -209,6 +211,12 @@ VKAPI_ATTR void VKAPI_CALL destroySwapchain(VkDevice device, VkSwapchainKHR swap
                                             const VkAllocationCallbacks* allocator) {
     ++swapchainsDestroyed;
     realDestroySwapchain(device, swapchain, allocator);
+}
+
+/** Um a cada dez quadros demora 100 ms: o p95 tem de cair sobre eles. */
+VKAPI_ATTR VkResult VKAPI_CALL slowPresent(VkQueue queue, const VkPresentInfoKHR* info) {
+    if (++presents % 10 == 0) std::this_thread::sleep_for(100ms);
+    return realPresent(queue, info);
 }
 
 void breakSwapchainImages(Images how) {
@@ -294,6 +302,25 @@ void swapchainImagesFailureInEngine() {
     CHECK(!engine.attachSurface(headlessSurface, {360, 780}));
 }
 
+/** R-01: o p95 publicado pelo motor tem de ser o dos quadros lentos, nao o dos rapidos. */
+void engineReportsSlowFramesInP95() {
+    Engine engine(config());
+    engine.setResumed(true);
+    CHECK(engine.attachSurface(headlessSurface, {360, 780}));
+    CHECK(advances(engine, 1));
+    engine.setPaused(true);
+    CHECK(waitFor([&] { return engine.state() == EngineState::Paused; }));
+    CHECK(framesWhileIdle(engine) == 0);
+    injected::presents = 0;
+    injected::realPresent = vkQueuePresentKHR;
+    vkQueuePresentKHR = injected::slowPresent;
+    engine.setPaused(false);
+    CHECK(advances(engine, 60));
+    CHECK(engine.metrics().frameP95Ms >= 90.0F);
+    engine.detachSurface();
+    vkQueuePresentKHR = injected::realPresent;
+}
+
 }  // namespace
 
 int main() {
@@ -304,6 +331,7 @@ int main() {
     pipelineCache();
     swapchainImagesFailure();
     swapchainImagesFailureInEngine();
+    engineReportsSlowFramesInP95();
     CHECK(surfacesCreated > 20);
     CHECK(validationMessages == 0);
     return test::summary("vk_engine_surface_test");

@@ -364,7 +364,7 @@ void Engine::drawFrame() {
         ++metrics_.frames;
         metrics_.cpuMs = std::chrono::duration<float, std::milli>(end - start).count();
         metrics_.fps = animating ? stats_.fps() : 0.0F;
-        metrics_.frameP95Ms = stats_.percentileMs(0.95F);
+        metrics_.frameP95Ms = stats_.p95Ms();
     }
 
     if (presented == VK_ERROR_OUT_OF_DATE_KHR) {

@@ -26,6 +26,11 @@ public:
         return sum > 0.0F ? 1000.0F * static_cast<float>(count_) / sum : 0.0F;
     }
 
+    /** 95 % dos quadros da janela levam no maximo este tempo (posto mais proximo). */
+    [[nodiscard]] float p95Ms() const { return percentileMs(95.0F); }
+
+private:
+    /** `percentile` vai de 0 a 100. Privado: quem usa de fora pede o percentil pelo nome. */
     [[nodiscard]] float percentileMs(float percentile) const {
         if (count_ == 0) return 0.0F;
         std::array<float, kWindow> sorted = samples_;
@@ -35,7 +40,6 @@ public:
         return sorted[index];
     }
 
-private:
     std::array<float, kWindow> samples_{};
     std::size_t next_ = 0;
     std::size_t count_ = 0;
