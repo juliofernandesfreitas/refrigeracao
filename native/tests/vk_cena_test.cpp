@@ -8,6 +8,7 @@
 #include "render2d/camera2d.hpp"
 #include "render2d/cena.hpp"
 #include "render2d/selecao.hpp"
+#include "render2d/vista.hpp"
 #include "test_check.hpp"
 
 using namespace refsim;
@@ -230,6 +231,79 @@ void testHighlight() {
     CHECK(render2d::highlighted(scene, 7).shapes.size() == 3);
 }
 
+/** Manifesto de vista: 2 camadas num atlas 8x4, 1 peca e 1 movimento. */
+std::vector<std::uint8_t> view() {
+    std::vector<std::uint8_t> b;
+    auto word = [&](std::uint32_t v) { b.insert(b.end(), 4, 0); put(b, b.size() - 4, v); };
+    auto real = [&](float v) { b.insert(b.end(), 4, 0); put(b, b.size() - 4, v); };
+    for (const char c : {'R', 'S', 'I', '1'}) b.push_back(static_cast<std::uint8_t>(c));
+    word(1);
+    for (const float v : {0.8F, 1.0F, 0.0F, 0.1F, 0.2F, 1.0F, 2.0F}) real(v);  // mundo, fundo, rad/s
+    for (const std::uint32_t v : {8U, 4U, 2U, 1U, 1U}) word(v);                  // atlas, camadas, pecas, movimentos
+    for (const std::uint32_t movement : {0U, 1U}) {
+        for (const std::uint32_t v : {0U, 0U, 4U, 4U}) word(v);
+        for (const float v : {0.4F, 0.5F, 0.3F, 0.25F, 0.75F, 0.1F, 0.2F}) real(v);  // centro, meia, opacidade, pivo
+        word(movement);
+        word(movement);  // papel
+    }
+    word(6);
+    for (const char c : {'p', 'i', 's', 't', 'a', 'o', '\0', '\0'}) b.push_back(static_cast<std::uint8_t>(c));
+    for (std::uint32_t i = 0; i < render2d::kSamples * render2d::kChannels; ++i) real(i % render2d::kChannels == 6 ? 1.0F : 0.0F);
+    return b;
+}
+
+// 2B.4-B: o arquivo da vista em camadas (RSI1); as imagens chegam ja decodificadas, a parte.
+void testView() {
+    const std::vector<std::uint8_t> pixels(8 * 4 * 4, 200), ids(8 * 4, 1);
+    Scene scene;
+    std::string error;
+    CHECK(render2d::decodeView(view(), pixels, ids, scene, error));
+    CHECK(error.empty());
+    CHECK(scene.width == 0.8F && scene.height == 1.0F && scene.background[2] == 0.2F);
+    CHECK(scene.atlas && scene.atlas->width == 8 && scene.atlas->consistent() && scene.atlas->ids[0] == 1);
+    CHECK(scene.shapes.size() == 2 && scene.parts.size() == 1 && scene.parts[0] == "pistao");
+    CHECK(scene.levels.size() == 1 && scene.table.size() == render2d::kSamples * render2d::kChannels);
+    const render2d::Shape& second = scene.shapes[1];
+    CHECK(second.kind == render2d::kShapeImage && second.movement == 1.0F && second.tau0 == 2.0F);
+    CHECK(second.geom[0] == 0.4F && second.geom[3] == 0.25F && second.color[3] == 0.75F);
+    CHECK(second.color2[2] == 0.5F && second.color2[3] == 1.0F && second.pivotY == 0.2F);
+    CHECK(render2d::layerRole(second) == 1 && render2d::layerRole(scene.shapes[0]) == 0);
+
+    // Transparencia por papel: so as camadas do papel mudam, e o atlas e o mesmo.
+    const Scene faded = render2d::withLayerOpacity(scene, 1, 0.25F);
+    CHECK(faded.shapes[0].color[3] == 0.75F && faded.shapes[1].color[3] == 0.25F && faded.atlas == scene.atlas);
+
+    auto rejects = [&](std::vector<std::uint8_t> bytes, std::span<const std::uint8_t> rgba,
+                       std::span<const std::uint8_t> map) {
+        Scene out;
+        std::string why;
+        const bool ok = render2d::decodeView(bytes, rgba, map, out, why);
+        return !ok && !why.empty() && out.shapes.empty() && !out.atlas;
+    };
+    for (std::size_t cut = 0; cut < view().size(); cut += 97) {
+        auto torn = view();
+        torn.resize(cut);
+        CHECK(rejects(torn, pixels, ids));
+    }
+    auto longer = view();
+    longer.push_back(0);
+    CHECK(rejects(longer, pixels, ids));
+    auto magic = view();
+    magic[3] = '2';
+    CHECK(rejects(magic, pixels, ids));
+    auto outside = view();
+    put(outside, 56 + 8, std::uint32_t{9});  // largura do primeiro recorte maior que o atlas
+    CHECK(rejects(outside, pixels, ids));
+    auto movement = view();
+    put(movement, 56 + 44, std::uint32_t{2});  // movimento que nao existe
+    CHECK(rejects(movement, pixels, ids));
+    auto nan = view();
+    put(nan, 56 + 16, std::nanf(""));
+    CHECK(rejects(nan, pixels, ids));
+    CHECK(rejects(view(), std::span(pixels).first(10), ids));
+    CHECK(rejects(view(), pixels, std::span(ids).first(10)));
+}
+
 }  // namespace
 
 int main() {
@@ -240,5 +314,6 @@ int main() {
     testCameraWithSceneWorld();
     testPartAt();
     testHighlight();
+    testView();
     return test::summary("vk_cena_test");
 }

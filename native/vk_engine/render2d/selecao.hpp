@@ -88,7 +88,9 @@ inline Scene highlighted(const Scene& scene, std::uint32_t part) {
         for (const Shape& layer : scene.shapes) {
             if (layer.kind != kShapeImage || layer.color[3] <= 0.0F || !regionHas(*scene.atlas, layer, part)) continue;
             Shape s = layer;
-            s.flags = static_cast<float>(static_cast<int>(layer.flags) | static_cast<int>(kFlagContour));
+            s.flags = static_cast<float>(static_cast<int>(layer.flags) | static_cast<int>(kFlagContour) |
+                                         static_cast<int>(kFlagScreen));
+            s.radius = kContourRadius;
             s.color[0] = static_cast<float>((colors.frame >> 16U) & 0xFFU) / 255.0F;
             s.color[1] = static_cast<float>((colors.frame >> 8U) & 0xFFU) / 255.0F;
             s.color[2] = static_cast<float>(colors.frame & 0xFFU) / 255.0F;

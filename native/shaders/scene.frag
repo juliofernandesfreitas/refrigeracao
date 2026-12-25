@@ -73,12 +73,12 @@ bool daPeca(vec2 texel, int peca, vec4 recorte) {
     return int(texelFetch(partes, ivec2(texel), 0).r * 255.0 + 0.5) == peca;
 }
 
-/** Sobre a divisa da peca, a ate 1,5 pixel de tela para cada lado (a mesma largura em qualquer zoom). */
+/** Sobre a divisa da peca, a ate inMeta.y para cada lado: a mesma largura em qualquer zoom (marca TELA). */
 bool naDivisa(int peca) {
     vec2 tamanho = vec2(textureSize(partes, 0));
     vec4 recorte = floor(inColor2 * tamanho.xyxy + 0.5);
     vec2 texel = inUv * tamanho;
-    vec2 passo = fwidth(inUv) * tamanho * 1.5;
+    vec2 passo = fwidth(inUv) * tamanho * max(inMeta.y * pc.view.z, 1.0);
     bool dentro = daPeca(texel, peca, recorte);
     for (int i = 0; i < 8; i++) {
         float a = float(i) * TAU / 8.0;

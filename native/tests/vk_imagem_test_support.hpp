@@ -71,7 +71,7 @@ struct Picture {
 /** Um quadro por instante. `zoom` amplia em torno do centro. Vazio se o renderizador nao abriu. */
 inline std::vector<Picture> pictures(refsim::rhi::Context& context, const Shaders& shaders,
                                      const refsim::render2d::Scene& scene, std::initializer_list<float> times,
-                                     float zoom = 1.0F) {
+                                     float zoom = 1.0F, std::uint32_t side = kSide) {
     refsim::render2d::SceneRenderer renderer(scene);
     std::string error;
     const bool ok = renderer.init(context, VK_FORMAT_R8G8B8A8_UNORM, VK_IMAGE_LAYOUT_TRANSFER_SRC_OPTIMAL,
@@ -80,13 +80,13 @@ inline std::vector<Picture> pictures(refsim::rhi::Context& context, const Shader
     if (!ok) return {};
     refsim::render2d::Camera2D camera;
     camera.setWorld(scene.width, scene.height);
-    camera.resize(kSide, kSide);
+    camera.resize(static_cast<float>(side), static_cast<float>(side));
     if (zoom != 1.0F) camera.setView(zoom, {scene.width * 0.5F, scene.height * 0.5F});
-    Offscreen target(context, renderer.renderPass(), {kSide, kSide});
+    Offscreen target(context, renderer.renderPass(), {side, side});
     std::vector<Picture> out;
     for (const float time : times) {
         Image img;
-        img.width = img.height = kSide;
+        img.width = img.height = side;
         img.rgba = target.draw([&](VkCommandBuffer cmd, VkFramebuffer fb) {
             renderer.record(cmd, fb, target.extent, VK_SURFACE_TRANSFORM_IDENTITY_BIT_KHR, camera, time);
         });

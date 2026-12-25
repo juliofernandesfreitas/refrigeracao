@@ -17,6 +17,8 @@ inline constexpr float kShapeImage = 5.0F;
 /** Marcas de scene.vert: giro continuo em torno de (f0, f1) e copia que so desenha o contorno de `part`. */
 inline constexpr float kFlagSpin = 4.0F;
 inline constexpr float kFlagContour = 1024.0F;
+/** Meia largura do contorno em fracao do menor lado da janela (marca TELA), como o traco da moldura. */
+inline constexpr float kContourRadius = 0.0025F;
 /** Camada menos opaca que isto deixa o toque passar para a de baixo. */
 inline constexpr float kTouchOpacity = 0.5F;
 

@@ -141,7 +141,7 @@ void main() {
     vec2 recorte = corner;
     if (kind == IMAGEM) {  // gira o quadrado; o do contorno cresce 2 pixels para a linha sair tambem por fora
         vec2 meia = max(geom.zw, vec2(1e-6));
-        vec2 folga = (marcas & CONTORNO) != 0 ? vec2(margin) : vec2(0.0);
+        vec2 folga = (marcas & CONTORNO) != 0 ? vec2(meta.y + margin) : vec2(0.0);
         world = geom.xy + rotacao(shape.x) * ((corner * 2.0 - 1.0) * (meia + folga));
         recorte = 0.5 + (corner - 0.5) * (meia + folga) / meia;
     }

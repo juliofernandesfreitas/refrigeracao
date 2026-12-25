@@ -1,12 +1,15 @@
 // Vistas em camadas (imagens) no lavapipe, com Validation Layers: cor, transparencia, borda, movimento e zoom;
 // toque por pixel e contorno da peca.
+// Com argumentos <pasta de vista.py --cru> <pasta de saida>, desenha tambem as vistas reais em PPM (avaliacao).
 #include <algorithm>
+#include <fstream>
 #include <iostream>
 #include <memory>
 
 #include "render2d/imagem.hpp"
 #include "render2d/scene_renderer.hpp"
 #include "render2d/selecao.hpp"
+#include "render2d/vista.hpp"
 #include "vk_imagem_test_support.hpp"
 
 using namespace refsim;
@@ -214,6 +217,10 @@ void testContorno(rhi::Context& context, const test::Shaders& shaders) {
     const int close = focusRun(zoomed[0], 0.60F, 0.50F);
     CHECK(close >= 2 && std::abs(close - right) <= 2);
 
+    // Numa janela maior (tela densa) o contorno engrossa junto, como a moldura do circuito.
+    const auto dense = test::pictures(context, shaders, one, {0.0F}, 1.0F, 1440);
+    CHECK(dense.size() == 1 && focusRun(dense[0], 0.60F, 0.40F) >= 6 && focusRun(dense[0], 0.60F, 0.40F) <= 9);
+
     // Peca que anda leva o contorno; camada escondida (opacidade 0) nao ganha contorno.
     render2d::Scene moving = test::whiteScene(partsAtlas());
     moving.parts = {"a"};
@@ -226,9 +233,74 @@ void testContorno(rhi::Context& context, const test::Shaders& shaders) {
     CHECK(render2d::highlighted(moving, 1).shapes.size() == 1);
 }
 
+std::vector<std::uint8_t> readBytes(const std::string& path) {
+    std::ifstream file(path, std::ios::binary);
+    return {std::istreambuf_iterator<char>(file), std::istreambuf_iterator<char>()};
+}
+
+/** Janela de telefone em pe; `focus` em fracao do mundo. */
+void shot(rhi::Context& context, const test::Shaders& shaders, const render2d::Scene& scene, const std::string& path,
+          float time, float zoom = 1.0F, render2d::Point2 focus = {0.5F, 0.5F}) {
+    constexpr std::uint32_t kW = 1080, kH = 1500;
+    render2d::SceneRenderer renderer(scene);
+    std::string error;
+    CHECK(renderer.init(context, VK_FORMAT_R8G8B8A8_UNORM, VK_IMAGE_LAYOUT_TRANSFER_SRC_OPTIMAL, shaders.view(),
+                        std::string{}, error));
+    render2d::Camera2D camera;
+    camera.setWorld(scene.width, scene.height);
+    camera.resize(kW, kH);
+    if (zoom != 1.0F) camera.setView(zoom, {scene.width * focus.x, scene.height * focus.y});
+    test::Offscreen target(context, renderer.renderPass(), {kW, kH});
+    const auto rgba = target.draw([&](VkCommandBuffer cmd, VkFramebuffer fb) {
+        renderer.record(cmd, fb, target.extent, VK_SURFACE_TRANSFORM_IDENTITY_BIT_KHR, camera, time);
+    });
+    std::ofstream out(path, std::ios::binary);
+    out << "P6\n" << kW << ' ' << kH << "\n255\n";
+    for (std::size_t i = 0; i < rgba.size(); i += 4) out.write(reinterpret_cast<const char*>(&rgba[i]), 3);
+}
+
+void evaluate(rhi::Context& context, const test::Shaders& shaders, const std::string& from, const std::string& to) {
+    for (const std::string name : {"geral", "mecanismo"}) {
+        render2d::Scene scene;
+        std::string error;
+        const bool ok = render2d::decodeView(readBytes(from + "/" + name + ".rsi"), readBytes(from + "/" + name + ".rgba"),
+                                             readBytes(from + "/" + name + ".ids"), scene, error);
+        CHECK(ok);
+        if (!ok) {
+            std::cerr << name << ": " << error << '\n';
+            continue;
+        }
+        const std::string base = to + "/" + name;
+        const std::uint32_t rod = render2d::partIndex(scene, "biela_1");
+        CHECK(rod != 0);
+        shot(context, shaders, scene, base + "-normal.ppm", 0.0F);
+        shot(context, shaders, render2d::highlighted(scene, rod), base + "-peca.ppm", 0.6F);
+        shot(context, shaders, render2d::highlighted(scene, rod), base + "-zoom.ppm", 0.6F, 3.0F, {0.62F, 0.5F});
+        if (name == "geral") {
+            for (const float opacity : {0.5F, 1.0F}) {
+                shot(context, shaders, render2d::withLayerOpacity(scene, 1, opacity),
+                     base + (opacity < 1.0F ? "-carcaca-meia.ppm" : "-carcaca.ppm"), 0.0F);
+            }
+        }
+        // Quantas pecas o toque alcanca numa grade sobre a vista.
+        std::vector<int> seen(scene.parts.size() + 1, 0);
+        for (int y = 0; y < 100; ++y) {
+            for (int x = 0; x < 100; ++x) {
+                ++seen[render2d::partAt(scene, scene.width * (static_cast<float>(x) + 0.5F) / 100.0F,
+                                        scene.height * (static_cast<float>(y) + 0.5F) / 100.0F, 0.0F)];
+            }
+        }
+        std::cout << name << ": pecas tocaveis:";
+        for (std::size_t i = 1; i < seen.size(); ++i) {
+            if (seen[i] > 0) std::cout << ' ' << scene.parts[i - 1];
+        }
+        std::cout << '\n';
+    }
+}
+
 }  // namespace
 
-int main() {
+int main(int argc, char** argv) {
     std::atomic<std::uint32_t> messages{0};
     const auto context = test::offscreenContext(messages);
     if (!context) return test::summary("vk_imagem_render_test");
@@ -239,6 +311,7 @@ int main() {
     testToque();
     testToqueMovel(*context, shaders);
     testContorno(*context, shaders);
+    if (argc > 2) evaluate(*context, shaders, argv[1], argv[2]);
     CHECK(messages == 0);
     return test::summary("vk_imagem_render_test");
 }
