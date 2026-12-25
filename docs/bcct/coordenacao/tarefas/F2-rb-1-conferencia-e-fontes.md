@@ -2,6 +2,8 @@
 
 **Frente:** R-B (Antigravity) · **Commit a conferir:** `2ad5e96`, em `bcct/r-a-bancada` ([PR #160](https://github.com/juliofernandesfreitas/refrigeracao/pull/160)) · A tarefa vale quando o Júlio a encaminhar.
 
+> **Situação em 2026-12-25:** partes 1 e 2 entregues e integradas (PR #161); a §3 da parte 2 foi refeita pela sessão integradora. **A parte 3 não foi iniciada e está sem executor** (RSV-0090).
+
 São três partes. **Entregue a parte 1 primeiro**, com push próprio: a R-A depende dela. As partes 2 e 3 vêm depois, em commits separados.
 
 ## Preparação

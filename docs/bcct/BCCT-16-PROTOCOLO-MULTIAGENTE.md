@@ -1,10 +1,10 @@
 # BCCT-16 · Protocolo multiagente e plano da etapa R
 
-**Base de Conhecimento Científico e Técnico (BCCT)** · versão 1.6 · 2026-12-25
+**Base de Conhecimento Científico e Técnico (BCCT)** · versão 1.7 · 2026-12-25
 
 | Campo | Valor |
 |---|---|
-| Situação | **Fase 0 aceita e Fase 1 encerrada em 2026-12-25**, com o aceite dos contratos 0.2 pelo Júlio (seção 8). **Fase 2 aberta pelo Júlio em 2026-12-25.** As fases 3 e 4 não foram liberadas e esperam decisão, uma por vez |
+| Situação | **Fase 0 aceita e Fase 1 encerrada em 2026-12-25**, com o aceite dos contratos 0.2 pelo Júlio (seção 8). **Fase 2 aberta pelo Júlio em 2026-12-25**, com os contratos 0.3 aceitos no mesmo dia. As fases 3 e 4 não foram liberadas e esperam decisão, uma por vez |
 | Origem | Pedido do Júlio de 2026-12-25: Antigravity como segundo agente, ChatGPT na coordenação e auditoria |
 | Fase 0 | Branch `bcct/r-integracao`, criada de `2640281`; `main` (`e2c1af1`) incorporada no commit `01c8ed4`. **B0 = `f72a7dc`**, aceito pelo Júlio |
 | Estado corrente | [`coordenacao/ESTADO.md`](coordenacao/ESTADO.md) |
@@ -165,12 +165,12 @@ O critério da R aceita o conjunto reservado vazio, com a regra de sorteio. Reco
 | Contrato | Conteúdo | Existe? |
 |---|---|---|
 | C1 · Caso | `cv.schema.json`: propósito, independência, oráculo, conjunto, domínio, escopo | Sim; usar como está |
-| C2 · Oráculo | Script, versão, origem, data, saída, SHA-256, domínio e tolerâncias; não importa nada da implementação | Formato 0.2 aceito; `clapeyron_iapws.py` ainda sem o documento |
-| C3 · Tabela de sentidos | Falha × grandeza × sentido, tipo de expansão, condições, fonte com página, evidência contrária | Formato 0.2 aceito |
-| C4 · Incerteza de entrada | Valor constante ou em função da leitura, incerteza-padrão, distribuição, fator k, correlação, unidade, fonte | Formato 0.2 aceito |
+| C2 · Oráculo | Script, versão, origem, data, saída, SHA-256, domínio e tolerâncias; não importa nada da implementação | Formato 0.3 aceito; `clapeyron_iapws.py` ainda sem o documento |
+| C3 · Tabela de sentidos | Falha × grandeza × sentido, tipo de expansão, condições, fonte com página, evidência contrária | Formato 0.3 aceito |
+| C4 · Incerteza de entrada | Valor constante ou em função da leitura, incerteza-padrão, distribuição, fator k, correlação, unidade, fonte | Formato 0.3 aceito |
 | C5 · Executor | Nome, portas com `GRZ` e unidade SI | Sim |
-| C6 · Resultado | Métrica (proporção, contínua ou calibração), contagem, intervalo, classe, grau de independência, domínio, vínculo com o oráculo e o lacre | Formato 0.2 aceito |
-| C7 · Lacre | Estado, quantidade, hash com sal, oráculos lacrados, quem viu os casos, autorização de abertura | Formato 0.2 aceito; nenhum lacre real |
+| C6 · Resultado | Métrica (proporção, contínua ou calibração), contagem, intervalo, classe, grau de independência, domínio, vínculo com o oráculo e o lacre | Formato 0.3 aceito |
+| C7 · Lacre | Estado, quantidade, hash com sal, oráculos lacrados, quem viu os casos, autorização de abertura | Formato 0.3 aceito; nenhum lacre real |
 
 Guia: [`coordenacao/contratos.md`](coordenacao/contratos.md).
 
@@ -288,6 +288,8 @@ O aceite é do formato dos documentos. Não é validação científica e **não 
 
 *Abertura da Fase 2, em 2026-12-25: “Abrir a Fase 2”.* A pergunta era se ele abria a fase começando pela correção das RSV-0083 a RSV-0087. Ordem apresentada: correções, grandezas que faltam e, depois, as duas frentes em paralelo. Congelar oráculos e executar contra o diagnóstico são da Fase 3, que não foi aberta.
 
+*Aceite da 0.3, em 2026-12-25: “Aceitar 0.3 e juntar”.* O Júlio aceitou os contratos 0.3 (`2ad5e96`, conferidos pela R-B) e autorizou juntar os PRs #160 e #161 em `bcct/r-integracao`. Antes, informou que o Antigravity acabou e mandou a sessão integradora corrigir a parte 2 da F2-RB-1. Essa ordem vale para aquela correção: **não passou a frente R-B ao Claude Code**. Quem assume a R-B, e com ela a tabela de sentidos, é decisão pendente do Júlio (RSV-0090).
+
 ---
 
 ## 9. Objetivo científico permanente e escopo operacional (regra permanente)
@@ -324,3 +326,4 @@ Registrar uma ideia não exige esperar a etapa atual terminar.
 | 1.4 | 2026-12-25 | §9: expansão científica sem limites artificiais e separação entre objetivo permanente e escopo operacional; notas no §4 (ajuste 5) e no §7 (riscos) |
 | 1.5 | 2026-12-25 | Contratos 0.2 aceitos pelo Júlio, com quatro decisões (§8), e Fase 1 encerrada. C7 em §5.1, §5.2, §5.3, §5.5 e §7. Antes: “contratos C1–C6”, “C2, C3, C4 e C6, escritos por R-A” e C3, C4 e C6 como “Novo” |
 | 1.6 | 2026-12-25 | Fase 2 aberta pelo Júlio (§8). Situação anterior: “As fases 2 a 4 não foram liberadas” |
+| 1.7 | 2026-12-25 | Contratos 0.3 aceitos e frente R-B sem executor (§8). No §5.5, antes: “Formato 0.2 aceito” |

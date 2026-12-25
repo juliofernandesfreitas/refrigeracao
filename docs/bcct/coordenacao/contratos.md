@@ -1,6 +1,6 @@
-# Contratos entre as frentes · versão 0.3 (proposta)
+# Contratos entre as frentes · versão 0.3
 
-Fase 1 da etapa R ([BCCT-16](../BCCT-16-PROTOCOLO-MULTIAGENTE.md) §5.5). Escritos pela frente R-A e corrigidos em 2026-12-25 depois da revisão da R-B sobre a 0.1 (commit `7d1c106`); a resposta a cada achado está em [`revisoes/F1-resposta-r-a.md`](revisoes/F1-resposta-r-a.md), junto com as seis brechas que a sessão integradora achou no commit `151d201`, também corrigidas, e com as sete lacunas (N1 a N7) da segunda revisão da R-B, sobre o `6d7729d`. **A 0.2 foi aceita pelo Júlio em 2026-12-25**, depois da checagem da R-B sobre o `981cdfb`. A **0.3**, da Fase 2, corrige os casos de borda A1 a A7 (RSV-0083 a RSV-0086) e espera a conferência da R-B: [`revisoes/F2-casos-de-borda-r-a.md`](revisoes/F2-casos-de-borda-r-a.md). Mudança só com versão nova, aceite das duas frentes e registro ([BCCT-16](../BCCT-16-PROTOCOLO-MULTIAGENTE.md) §5.5). Nenhum dado científico foi produzido: os exemplos são fictícios.
+Fase 1 da etapa R ([BCCT-16](../BCCT-16-PROTOCOLO-MULTIAGENTE.md) §5.5). Escritos pela frente R-A e corrigidos em 2026-12-25 depois da revisão da R-B sobre a 0.1 (commit `7d1c106`); a resposta a cada achado está em [`revisoes/F1-resposta-r-a.md`](revisoes/F1-resposta-r-a.md), junto com as seis brechas que a sessão integradora achou no commit `151d201`, também corrigidas, e com as sete lacunas (N1 a N7) da segunda revisão da R-B, sobre o `6d7729d`. **A 0.2 foi aceita pelo Júlio em 2026-12-25**, depois da checagem da R-B sobre o `981cdfb`. A **0.3**, da Fase 2, corrige os casos de borda A1 a A7 (RSV-0083 a RSV-0086): [`revisoes/F2-casos-de-borda-r-a.md`](revisoes/F2-casos-de-borda-r-a.md). **Está em vigor: foi conferida pela R-B** ([`revisoes/F2-conferencia-0.3-por-r-b.md`](revisoes/F2-conferencia-0.3-por-r-b.md)) **e aceita pelo Júlio em 2026-12-25.** Os casos V1 a V6 dessa conferência ficaram nas RSV-0088 e RSV-0089. Mudança só com versão nova, aceite das duas frentes e registro ([BCCT-16](../BCCT-16-PROTOCOLO-MULTIAGENTE.md) §5.5). Nenhum dado científico foi produzido: os exemplos são fictícios.
 
 | Contrato | Esquema | Quem escreve o documento real |
 |---|---|---|
@@ -91,7 +91,7 @@ A lista orienta os nomes e não limita. Os da PQ-03 na versão 0.1: `temperatura
 
 O registro tem hoje GRZ-0001 a 0005 e GRZ-0010 a 0015. O eixo de um domínio exige GRZ. A Fase 2 criou três, com apoio na brochura do SI: **diferença de temperatura** (GRZ-0013: superaquecimento, subresfriamento, ΔT do ar), **corrente** (GRZ-0014) e **tensão** (GRZ-0015).
 
-**Faltam**, porque a brochura do SI não as define e nenhuma outra fonte aberta no registro foi achada para elas:
+**Faltam** as da tabela abaixo. A brochura do SI não as define; as fontes foram registradas na F2-RB-1 ([`revisoes/F2-fontes-rsv0080-rsv0081-por-r-b.md`](revisoes/F2-fontes-rsv0080-rsv0081-por-r-b.md)), e a R-A vai criar as GRZ:
 
 | Grandeza | Por que uma genérica não serve |
 |---|---|
@@ -121,7 +121,7 @@ JCGM 100:2008, aberto em 2026-12-25 pelo endereço registrado em `bcct/fontes/JC
 | Welch–Satterthwaite (**ainda não usada**; é da propagação, na Fase 2) | G.4.1 e G.4.2, eq. (G.2b), pp. 73–74 |
 | Em U (arco-seno): a/√2 | H.1.3.4, p. 82 |
 
-**A confirmar:** Wilson (1927), fonte primária do intervalo. Não foi aberta. O teste confere que os limites resolvem a equação que define o intervalo, o que verifica a conta, não a citação.
+**Wilson (1927)**, fonte primária do intervalo, aberta em 2026-12-25 (`bcct/fontes/WILSON-1927.yaml`). A função `wilson95` segue a solução da p. 209. A semi-largura `R` da p. 210 está impressa sem o fator λ e não deve ser usada.
 
 ## Limites conhecidos
 
@@ -152,3 +152,4 @@ JCGM 100:2008, aberto em 2026-12-25 pelo endereço registrado em `bcct/fontes/JC
 | 0.2, segunda correção | 2026-12-25 | Sete lacunas da segunda revisão da R-B (N1 a N7), sobre o `6d7729d`: guarda das versões, resultado superado, nome das métricas, acesso ao lacre, tolerância em °C, escala da leitura e limite do lacre na regressão. Nenhum campo novo |
 | 0.2, aceita | 2026-12-25 | Aceite do Júlio, com quatro decisões ([BCCT-16](../BCCT-16-PROTOCOLO-MULTIAGENTE.md) §8). Nenhuma regra mudou |
 | 0.3 | 2026-12-25 | Casos de borda A1 a A7 da R-B. O C6 ganha `familia_da_metrica` e `transformacao`; antes, o limite era deduzido do nome. `superado` passa a ter as exigências do congelado. Os outros contratos só mudam o número. Documento 0.2 não é aceito pela 0.3, e não existe nenhum real |
+| 0.3, aceita | 2026-12-25 | Aceite do Júlio ([BCCT-16](../BCCT-16-PROTOCOLO-MULTIAGENTE.md) §8). Nenhuma regra mudou. Wilson (1927) sai de “a confirmar” |

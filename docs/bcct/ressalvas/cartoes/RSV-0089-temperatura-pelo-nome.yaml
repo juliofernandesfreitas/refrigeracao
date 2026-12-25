@@ -1,0 +1,46 @@
+# Quadro de Ressalvas Científicas e Técnicas (BCCT-15). Cartão permanente: edite à mão, mantenha o histórico e
+# regenere o quadro com npm run bcct:gerar. Esquema: docs/bcct/ressalvas/ressalva.schema.json
+id: RSV-0089
+titulo: 'Valor e diferença de temperatura distinguidos pelo nome, com erro nos dois sentidos (V5)'
+ids_relacionados: [V5a, V5b]
+origem:
+  fonte: 'Conferência da R-B sobre os contratos 0.3 (commit 2ad5e96)'
+  data: '2026-12-25'
+  etapa: R
+  procedencia: repositório
+categoria: metrologia
+prioridade: média
+prioridade_origem: proposta na abertura do cartão
+estado: Aberta
+programa: Fase 1 (registro e ferramentas)
+descricao: 'Sem GRZ, o validador decide pelo nome se a leitura pode estar em °C. V5a: “intervalo de temperatura” aceita °C, que é indevido para diferença. V5b: “temperatura de descarga com aumento de carga” é recusada em °C, embora seja um valor de temperatura.'
+impacto: 'Pode deixar passar leitura de diferença declarada em °C ou recusar leitura legítima. Com GRZ-0002 ou GRZ-0013 o problema não existe.'
+condicoes: 'C4 com temperatura sem GRZ.'
+evidencias:
+- tipo: teste
+  local: tests/bcct/adversariais-r/contratos.test.ts
+  nota: 'V5a e V5b, it.fails'
+- tipo: codigo
+  local: tools/bcct/bancada/medidas.ts
+  nota: 'ehValorDeTemperatura'
+- tipo: documento
+  local: docs/bcct/coordenacao/revisoes/F2-conferencia-0.3-por-r-b.md
+  nota: 'seção 4'
+criterio_de_encerramento: 'Espécie da grandeza declarada, e não deduzida do nome, com teste.'
+proxima_acao: 'R-A corrige antes do primeiro documento real de incerteza.'
+etapa_prevista: 'Fase 2 da etapa R'
+responsavel: Júlio (decisão)
+dependencias: []
+verificacao:
+  computacional: 'reproduzidos pela R-B e pela sessão integradora'
+  validacao_empirica: nenhuma
+  revisao_humana: nenhuma (R0)
+  autorizacao_uso: não se aplica
+  reverificacao: nenhuma registrada
+limitacoes_residuais:
+- texto: 'Até lá, usar GRZ-0002 para valor e GRZ-0013 para diferença.'
+historico:
+- data: '2026-12-25'
+  evento: 'Aberto no aceite dos contratos 0.3 (Fase 2 da etapa R).'
+  estado: Aberta
+atualizado: '2026-12-25'

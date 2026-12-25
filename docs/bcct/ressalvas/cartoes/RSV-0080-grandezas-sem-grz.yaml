@@ -24,7 +24,7 @@ evidencias:
   local: tools/bcct/bancada/contratos.ts
   nota: 'regra dominio-pendente'
 criterio_de_encerramento: 'GRZ necessárias à PQ-03 criadas no registro, com definição e fonte, e revisadas pela outra frente.'
-proxima_acao: 'R-B abre as fontes das definições que faltam (tarefa F2-RB-1); R-A cria as GRZ.'
+proxima_acao: 'R-A cria as GRZ que faltam a partir das fontes registradas no PR 161; a outra frente revisa.'
 etapa_prevista: 'Início da Fase 2 da etapa R, se o Júlio a liberar'
 responsavel: Júlio (decisão)
 dependencias: []
@@ -41,5 +41,8 @@ historico:
   estado: Aberta
 - data: '2026-12-25'
   evento: 'Fase 2 aberta pelo Júlio. GRZ-0013 a GRZ-0015 (diferença de temperatura, corrente e tensão) propostas no PR 160, à espera da conferência da R-B. As demais grandezas dependem de fonte da definição.'
+  estado: Em correção
+- data: '2026-12-25'
+  evento: 'GRZ-0013 a GRZ-0015 conferidas pela R-B na brochura do SI e integradas. Fontes das definições que faltam registradas (PR 161).'
   estado: Em correção
 atualizado: '2026-12-25'

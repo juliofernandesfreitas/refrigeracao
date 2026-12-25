@@ -1,0 +1,43 @@
+# Quadro de Ressalvas Científicas e Técnicas (BCCT-15). Cartão permanente: edite à mão, mantenha o histórico e
+# regenere o quadro com npm run bcct:gerar. Esquema: docs/bcct/ressalvas/ressalva.schema.json
+id: RSV-0090
+titulo: 'Antigravity indisponível: tabela de sentidos sem executor e correções sem segunda conferência'
+ids_relacionados: [PQ-03]
+origem:
+  fonte: 'Mensagem do Júlio de 2026-12-25 e correção do PR 161'
+  data: '2026-12-25'
+  etapa: R
+  procedencia: repositório
+categoria: revisão/governança
+prioridade: alta
+prioridade_origem: proposta na abertura do cartão
+estado: Aberta
+programa: Fase 1 (registro e ferramentas)
+descricao: 'O Júlio informou que o Antigravity acabou. Ficaram pendentes a tabela de sentidos (PQ-03, parte 3 da F2-RB-1) e a segunda conferência do que a sessão integradora corrigiu na parte 2. A sessão integradora já leu o diagnóstico do app; se escrever a tabela, ela deixa de ser independente do que vai avaliar.'
+impacto: 'Sem a tabela não há banco sintético conferido contra a literatura, que é o caminho crítico da etapa R (BCCT-16 §5.1). Tudo o que a R-A entregar daqui em diante fica sem revisão cruzada.'
+condicoes: 'Enquanto não houver outra ferramenta ou pessoa na frente R-B.'
+evidencias:
+- tipo: documento
+  local: docs/bcct/coordenacao/tarefas/F2-rb-1-conferencia-e-fontes.md
+  nota: 'parte 3, não iniciada'
+- tipo: documento
+  local: docs/bcct/coordenacao/revisoes/F2-fontes-rsv0080-rsv0081-por-r-b.md
+  nota: 'seção 4'
+criterio_de_encerramento: 'Frente R-B com executor definido pelo Júlio, tabela de sentidos entregue e correções conferidas.'
+proxima_acao: 'Júlio decide quem assume a frente R-B: esperar o Antigravity, ChatGPT ou outra ferramenta ou pessoa.'
+etapa_prevista: 'Fase 2 da etapa R'
+responsavel: Júlio (decisão)
+dependencias: []
+verificacao:
+  computacional: 'nenhuma'
+  validacao_empirica: nenhuma
+  revisao_humana: nenhuma (R0)
+  autorizacao_uso: não se aplica
+  reverificacao: nenhuma registrada
+limitacoes_residuais:
+- texto: 'A fonte AHRI-210-240-2008 foi aberta só pela R-B: o site não respondeu na segunda conferência.'
+historico:
+- data: '2026-12-25'
+  evento: 'Aberto na integração dos PRs 160 e 161.'
+  estado: Aberta
+atualizado: '2026-12-25'

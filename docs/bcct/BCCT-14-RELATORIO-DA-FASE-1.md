@@ -1,6 +1,6 @@
 # BCCT-14 · Relatório de execução da Fase 1
 
-**Base de Conhecimento Científico e Técnico (BCCT)** · versão 5.12 · 2026-12-25
+**Base de Conhecimento Científico e Técnico (BCCT)** · versão 5.13 · 2026-12-25
 
 | Campo | Valor |
 |---|---|
@@ -1819,6 +1819,8 @@ No mesmo dia, o Júlio aceitou `f72a7dc` como base comum, **aprovou a etapa L** 
 
 A **Fase 2 foi aberta pelo Júlio** no mesmo dia, começando pela correção das RSV-0083 a RSV-0087. O estado corrente fica em [`coordenacao/ESTADO.md`](coordenacao/ESTADO.md).
 
+*Primeira parte da Fase 2 integrada em 2026-12-25.* O Júlio aceitou os contratos 0.3, conferidos pela R-B, e autorizou juntar os PRs #160 e #161. Entraram a correção das RSV-0083 a RSV-0087, as GRZ-0013 a GRZ-0015 e dez fontes, entre elas Wilson (1927). Seis casos de borda novos (V1 a V6) ficaram nas RSV-0088 e RSV-0089. O Antigravity ficou indisponível antes da tabela de sentidos: a frente R-B está sem executor (RSV-0090). A bancada ainda não foi construída.
+
 ---
 
 ## 8. Histórico
@@ -1842,3 +1844,4 @@ A **Fase 2 foi aberta pelo Júlio** no mesmo dia, começando pela correção das
 | 5.10 | 2026-12-25 | §7: registrado que o ChatGPT não reexecutou a suíte completa de forma independente |
 | 5.11 | 2026-12-25 | §7: Fase 1 da etapa R encerrada com o aceite dos contratos 0.2. Situação anterior no cabeçalho: “etapa R só com a Fase 0 (base e protocolo), sem implementação” |
 | 5.12 | 2026-12-25 | §7: Fase 2 da etapa R aberta. Texto anterior: “A Fase 2 não foi aberta” |
+| 5.13 | 2026-12-25 | §7: contratos 0.3, GRZ-0013 a GRZ-0015 e dez fontes integrados; frente R-B sem executor |

@@ -70,6 +70,7 @@
      "TX-01.10",
      "TX-11.3",
      "TX-16.2",
+     "TX-22.1",
      "TX-46.3",
      "TX-46.12",
      "TX-46.13"
@@ -81,10 +82,10 @@
    "universo": "486 âncoras de pesquisa em 165 nós",
    "tamanhoDoUniverso": 486,
    "valores": {
-    "âncoras sem entrada": 464,
-    "âncoras em nó com entrada": 22
+    "âncoras sem entrada": 461,
+    "âncoras em nó com entrada": 25
    },
-   "texto": "464 de 486 âncoras estão em nós sem nenhuma entrada do registro; 22 estão em nós que têm entrada (o que não quer dizer que a âncora foi pesquisada)",
+   "texto": "461 de 486 âncoras estão em nós sem nenhuma entrada do registro; 25 estão em nós que têm entrada (o que não quer dizer que a âncora foi pesquisada)",
    "fonte": "bcct/taxonomia/ × no_principal e nos_secundarios das entradas",
    "computavel": true,
    "nota": "A âncora conta como coberta quando o nó dela (ou um descendente) é citado por alguma entrada. Isso é um limite superior: a entrada pode tratar de outra âncora do mesmo nó.",
@@ -107,7 +108,10 @@
      "GRZ-0005",
      "GRZ-0010",
      "GRZ-0011",
-     "GRZ-0012"
+     "GRZ-0012",
+     "GRZ-0013",
+     "GRZ-0014",
+     "GRZ-0015"
     ],
     "E3": [
      "CAU-0001",
@@ -127,14 +131,14 @@
    "id": "I-05",
    "familia": "documental",
    "titulo": "Entradas por tipo e por estado E",
-   "universo": "24 entradas de conhecimento do registro (fora fontes, taxonomia e oportunidades)",
-   "tamanhoDoUniverso": 24,
+   "universo": "27 entradas de conhecimento do registro (fora fontes, taxonomia e oportunidades)",
+   "tamanhoDoUniverso": 27,
    "valores": {
     "tipo CPT": 1,
     "tipo EQ": 2,
     "tipo MOD": 1,
     "tipo PRP": 1,
-    "tipo GRZ": 8,
+    "tipo GRZ": 11,
     "tipo CST": 1,
     "tipo RIN": 1,
     "tipo CAU": 5,
@@ -142,10 +146,10 @@
     "tipo EXP": 0,
     "estado E0": 0,
     "estado E1": 3,
-    "estado E2": 9,
+    "estado E2": 12,
     "estado E3": 12
    },
-   "texto": "por tipo: CPT: 1 · EQ: 2 · MOD: 1 · PRP: 1 · GRZ: 8 · CST: 1 · RIN: 1 · CAU: 5 · CV: 4 · EXP: 0; por estado E: E0: 0 · E1: 3 · E2: 9 · E3: 12; de 24 entradas",
+   "texto": "por tipo: CPT: 1 · EQ: 2 · MOD: 1 · PRP: 1 · GRZ: 11 · CST: 1 · RIN: 1 · CAU: 5 · CV: 4 · EXP: 0; por estado E: E0: 0 · E1: 3 · E2: 12 · E3: 12; de 27 entradas",
    "fonte": "bcct/ (compilador: estados)",
    "computavel": true,
    "noPlano": "0 (o registro não existe)"
@@ -246,24 +250,34 @@
      "GUILDNER-JOHNSON-JONES-1976"
     ],
     "com avaliação completa": [
+     "AHRI-210-240-2008",
+     "BIPM-CCM-WGPV-2023",
+     "BROWN-DOMANSKI-2014",
+     "EURAMET-CG17-2022",
      "IAPWS-SR1-86-1992",
-     "WAGNER-PRUSS-1993"
+     "MARTINSONS-ET-AL-2013",
+     "NIST-NSRDS-49-2016",
+     "OIML-D2-2007",
+     "OIML-R109-1993",
+     "WAGNER-PRUSS-1993",
+     "WILSON-1927",
+     "WMO-NO8-V1-2024"
     ]
    },
    "id": "I-10",
    "familia": "documental",
    "titulo": "Referências verificadas no registro de fontes",
-   "universo": "15 fontes registradas (bcct/fontes/)",
-   "tamanhoDoUniverso": 15,
+   "universo": "25 fontes registradas (bcct/fontes/)",
+   "tamanhoDoUniverso": 25,
    "valores": {
-    "direto": 11,
+    "direto": 21,
     "transcricao": 0,
     "citacao": 1,
     "alvo": 3,
-    "com hash do original": 11,
-    "com avaliação nos sete critérios": 2
+    "com hash do original": 21,
+    "com avaliação nos sete critérios": 12
    },
-   "texto": "acesso direto 11, transcrição 0, por citação 1, alvo (não consultada) 3; 11 com hash do original; 2 com avaliação nos sete critérios do BCCT-06 §4.4; de 15 fontes",
+   "texto": "acesso direto 21, transcrição 0, por citação 1, alvo (não consultada) 3; 21 com hash do original; 12 com avaliação nos sete critérios do BCCT-06 §4.4; de 25 fontes",
    "fonte": "bcct/fontes/ (campos acesso, hash_original e avaliacao)",
    "computavel": true,
    "nota": "Acesso direto quer dizer que alguém abriu o documento; não quer dizer que cada valor citado foi conferido. A conferência de cada local está nas entradas.",
@@ -360,10 +374,10 @@
    "id": "I-14",
    "familia": "cientifico",
    "titulo": "Entradas por nível VC e casos de validação por grau de independência",
-   "universo": "24 entradas de conhecimento; 14 casos CV executados",
-   "tamanhoDoUniverso": 24,
+   "universo": "27 entradas de conhecimento; 14 casos CV executados",
+   "tamanhoDoUniverso": 27,
    "valores": {
-    "entradas VC0": 23,
+    "entradas VC0": 26,
     "entradas VC1": 1,
     "entradas VC2": 0,
     "entradas VC3": 0,
@@ -371,7 +385,7 @@
     "casos implementacao": 8,
     "casos modelo": 5
    },
-   "texto": "entradas: VC0: 23 · VC1: 1 · VC2: 0 · VC3: 0; casos por independência: experimento: 1 · implementacao: 8 · modelo: 5; casos por classe de comparação: validacao-empirica: 1 · verificacao-computacional: 8 · verificacao-cruzada: 5; 14 de 14 casos passaram",
+   "texto": "entradas: VC0: 26 · VC1: 1 · VC2: 0 · VC3: 0; casos por independência: experimento: 1 · implementacao: 8 · modelo: 5; casos por classe de comparação: validacao-empirica: 1 · verificacao-computacional: 8 · verificacao-cruzada: 5; 14 de 14 casos passaram",
    "fonte": "compilador: estados e casos",
    "computavel": true,
    "nota": "Um caso de verificação que passa não é validação. Só a classe “validação empírica” (grau experimento ou campo) sobe a VC, e a VC vale só no escopo demonstrado.",
@@ -382,15 +396,15 @@
    "id": "I-15",
    "familia": "governanca",
    "titulo": "Itens do app com autorização AL e entradas com A1",
-   "universo": "130 itens em uso no app; 24 entradas do registro",
+   "universo": "130 itens em uso no app; 27 entradas do registro",
    "tamanhoDoUniverso": 130,
    "valores": {
     "itens AL": 130,
-    "entradas A0": 24,
+    "entradas A0": 27,
     "entradas A1": 0,
     "entradas AL": 0
    },
-   "texto": "itens: AL 130 de 130 (por definição, BCCT-12 §4.6: tudo o que o app usava antes da governança é legado); entradas: A0: 24 · A1: 0 · AL: 0",
+   "texto": "itens: AL 130 de 130 (por definição, BCCT-12 §4.6: tudo o que o app usava antes da governança é legado); entradas: A0: 27 · A1: 0 · AL: 0",
    "fonte": "BCCT-12 §4.6 (itens) e compilador (entradas)",
    "computavel": true,
    "nota": "AL não é aprovação retroativa. A1 só existe com ficha e decisão registrada do Júlio; o Observatório não promove ninguém.",
@@ -399,7 +413,8 @@
   {
    "listas": {
     "citadas pelo registro": [
-     "PQ-01"
+     "PQ-01",
+     "PQ-03"
     ]
    },
    "id": "I-16",
@@ -411,9 +426,9 @@
     "LAC": 34,
     "ACH": 27,
     "PQ": 30,
-    "citadas por entradas do registro": 1
+    "citadas por entradas do registro": 2
    },
-   "texto": "34 LAC (P1: 2 · P2: 9 · P3: 17 · P4: 6); 27 ACH (S2: 6 · S3: 16 · S4: 5); 30 PQ (onda 1: 5 · onda 2: 8 · onda 3: 9 · onda 4: 8); 1 delas citadas por entradas do registro",
+   "texto": "34 LAC (P1: 2 · P2: 9 · P3: 17 · P4: 6); 27 ACH (S2: 6 · S3: 16 · S4: 5); 30 PQ (onda 1: 5 · onda 2: 8 · onda 3: 9 · onda 4: 8); 2 delas citadas por entradas do registro",
    "fonte": "tabelas dos documentos; registro (textos que citam os IDs)",
    "computavel": true,
    "nota": "Os documentos não têm campo de situação para LAC, ACH e PQ: “respondida” ou “fechada” não é computável. Citação pelo registro não quer dizer que a pendência foi resolvida.",
@@ -516,6 +531,9 @@
      "GRZ-0010",
      "GRZ-0011",
      "GRZ-0012",
+     "GRZ-0013",
+     "GRZ-0014",
+     "GRZ-0015",
      "PRP-0001",
      "RIN-0001",
      "CV-0001",
@@ -527,12 +545,12 @@
    "id": "I-20",
    "familia": "aplicacao",
    "titulo": "Conhecimento sem aplicação prática",
-   "universo": "21 entradas com E ≥ E2",
-   "tamanhoDoUniverso": 21,
+   "universo": "24 entradas com E ≥ E2",
+   "tamanhoDoUniverso": 24,
    "valores": {
-    "E ≥ E2 e U0": 21
+    "E ≥ E2 e U0": 24
    },
-   "texto": "21 de 21 entradas documentadas não têm uso no app (U0); cada uma é candidata a oportunidade, nunca obrigação",
+   "texto": "24 de 24 entradas documentadas não têm uso no app (U0); cada uma é candidata a oportunidade, nunca obrigação",
    "fonte": "compilador (estados E e U)",
    "computavel": true,
    "nota": "Conhecimento sem aplicação não é defeito: a diretriz pede conhecimento antes da funcionalidade.",
@@ -550,9 +568,9 @@
     "K → K+": 1,
     "K+ → K+ final": 0,
     "K+ final → L": 1,
-    "L → R": 0
+    "L → R": 4
    },
-   "texto": "J → K: 27 criadas, 0 retiradas, 0 mudanças de estado; K → K+: 0 criadas, 0 retiradas, 1 mudanças de estado; K+ → K+ final: 0 criadas, 0 retiradas, 0 mudanças de estado; K+ final → L: 1 criadas, 0 retiradas, 0 mudanças de estado; L → R: 0 criadas, 0 retiradas, 0 mudanças de estado",
+   "texto": "J → K: 27 criadas, 0 retiradas, 0 mudanças de estado; K → K+: 0 criadas, 0 retiradas, 1 mudanças de estado; K+ → K+ final: 0 criadas, 0 retiradas, 0 mudanças de estado; K+ final → L: 1 criadas, 0 retiradas, 0 mudanças de estado; L → R: 4 criadas, 0 retiradas, 0 mudanças de estado",
    "fonte": "docs/bcct/observatorio/historico.json (medições por commit) e o registro atual",
    "computavel": true,
    "noPlano": "Não computável; hoje, os históricos de cada documento"
@@ -685,7 +703,8 @@
     "GRZ-0005",
     "GRZ-0010",
     "GRZ-0011",
-    "GRZ-0012"
+    "GRZ-0012",
+    "GRZ-0013"
    ],
    "C": {
     "nivel": "C2",
@@ -3123,21 +3142,11 @@
    "grau": "D4",
    "camada": 3,
    "nos": 10,
-   "nosComEntrada": [],
+   "nosComEntrada": [
+    "TX-22.1"
+   ],
    "ancoras": 22,
    "ancorasSemEntrada": [
-    {
-     "no": "TX-22.1",
-     "ancora": "P = √3·V_L·I_L·cos φ (trifásico equilibrado)"
-    },
-    {
-     "no": "TX-22.1",
-     "ancora": "componentes simétricas (Fortescue, 1918) para sistemas desequilibrados"
-    },
-    {
-     "no": "TX-22.1",
-     "ancora": "potência em regime não senoidal (IEEE 1459, a confirmar)"
-    },
     {
      "no": "TX-22.2",
      "ancora": "Fitzgerald, Kingsley e Umans"
@@ -3228,7 +3237,28 @@
     "CIC-012",
     "ELE-002"
    ],
-   "entradasPrincipais": [],
+   "entradasPrincipais": [
+    {
+     "id": "GRZ-0014",
+     "tipo": "GRZ",
+     "conteudo": "E2",
+     "validacao": "VC0",
+     "autorizacao": "A0",
+     "execucao": "X0",
+     "uso": "U0",
+     "revisao": "R0"
+    },
+    {
+     "id": "GRZ-0015",
+     "tipo": "GRZ",
+     "conteudo": "E2",
+     "validacao": "VC0",
+     "autorizacao": "A0",
+     "execucao": "X0",
+     "uso": "U0",
+     "revisao": "R0"
+    }
+   ],
    "entradasSecundarias": [],
    "C": {
     "nivel": "C5",
@@ -3849,9 +3879,22 @@
      "execucao": "X0",
      "uso": "U0",
      "revisao": "R0"
+    },
+    {
+     "id": "GRZ-0013",
+     "tipo": "GRZ",
+     "conteudo": "E2",
+     "validacao": "VC0",
+     "autorizacao": "A0",
+     "execucao": "X0",
+     "uso": "U0",
+     "revisao": "R0"
     }
    ],
-   "entradasSecundarias": [],
+   "entradasSecundarias": [
+    "GRZ-0014",
+    "GRZ-0015"
+   ],
    "C": {
     "nivel": "C6",
     "motivo": "MET-001, MET-002, MET-008 verificados contra referência independente (V3 ou mais)"
@@ -6320,7 +6363,7 @@
    "alerta": "Fonte sem licença registrada",
    "gravidade": "erro",
    "ocorrencias": [],
-   "como": "campo licenca das 15 fontes. Trecho reproduzido além do permitido não é verificável automaticamente."
+   "como": "campo licenca das 25 fontes. Trecho reproduzido além do permitido não é verificável automaticamente."
   },
   {
    "situacao": "sem-ocorrencia",
@@ -9872,15 +9915,15 @@
    "procedencia": "registro compilado e documentos lidos na geração; testes: medição de 2026-12-25 (docs/bcct/observatorio/medicao-testes.json)",
    "registro": {
     "compilador": true,
-    "entradas": 98,
+    "entradas": 111,
     "porTipo": {
      "cau": 5,
      "cpt": 1,
      "eq": 2,
      "mod": 1,
-     "fonte": 15,
+     "fonte": 25,
      "cst": 1,
-     "grz": 8,
+     "grz": 11,
      "opo": 1,
      "prp": 1,
      "rin": 1,
@@ -9889,12 +9932,12 @@
     },
     "erros": 0,
     "avisos": 8,
-    "arestas": 189,
+    "arestas": 195,
     "origens": {
      "explicita": 14,
      "gerada": 25,
-     "implicita": 68,
-     "inversa": 82
+     "implicita": 71,
+     "inversa": 85
     },
     "casos": 14,
     "casosPassaram": 14,
@@ -10088,6 +10131,36 @@
       "uso": "U0",
       "natureza": "consolidado"
      },
+     "GRZ-0013": {
+      "tipo": "grz",
+      "conteudo": "E2",
+      "validacao": "VC0",
+      "autorizacao": "A0",
+      "revisao": "R0",
+      "execucao": "X0",
+      "uso": "U0",
+      "natureza": "consolidado"
+     },
+     "GRZ-0014": {
+      "tipo": "grz",
+      "conteudo": "E2",
+      "validacao": "VC0",
+      "autorizacao": "A0",
+      "revisao": "R0",
+      "execucao": "X0",
+      "uso": "U0",
+      "natureza": "consolidado"
+     },
+     "GRZ-0015": {
+      "tipo": "grz",
+      "conteudo": "E2",
+      "validacao": "VC0",
+      "autorizacao": "A0",
+      "revisao": "R0",
+      "execucao": "X0",
+      "uso": "U0",
+      "natureza": "consolidado"
+     },
      "OPO-0001": {
       "tipo": "opo",
       "conteudo": null,
@@ -10206,13 +10279,15 @@
     "fichas": 3
    },
    "testes": {
-    "total": 1624,
-    "passaram": 1624,
+    "total": 1660,
+    "passaram": 1653,
+    "falhas_esperadas": 7,
     "falharam": 0,
-    "bcct": 516,
+    "ignorados": 0,
+    "bcct": 552,
     "adversariais": 132,
-    "arquivos": 108,
-    "duracao_s": 33.38,
+    "arquivos": 111,
+    "duracao_s": 48.96,
     "procedencia": "npm test (vitest com o relatório JSON) medido por tools/bcct/gerar.mjs em 2026-12-25, neste computador; adversariais = tests/bcct/adversariais.test.ts, tests/bcct/complementacao.test.ts, tests/bcct/correcoes-l.test.ts; a duração é a do vitest e não descreve o celular"
    }
   }
@@ -10379,7 +10454,12 @@
   {
    "de": "L",
    "para": "R",
-   "criadas": [],
+   "criadas": [
+    "GRZ-0013",
+    "GRZ-0014",
+    "GRZ-0015",
+    "+10 fonte"
+   ],
    "retiradas": [],
    "mudaram": [],
    "documentos": [
@@ -10393,17 +10473,17 @@
     {
      "campo": "total",
      "antes": 1136,
-     "depois": 1624
+     "depois": 1660
     },
     {
      "campo": "bcct",
      "antes": 298,
-     "depois": 516
+     "depois": 552
     },
     {
      "campo": "arquivos",
      "antes": 82,
-     "depois": 108
+     "depois": 111
     }
    ]
   }
@@ -10451,45 +10531,45 @@
    "disciplinas": 19
   },
   "registro": {
-   "universo": "24 entradas de conhecimento do registro científico (bcct/)",
-   "total": 24,
+   "universo": "27 entradas de conhecimento do registro científico (bcct/)",
+   "total": 27,
    "porE": {
     "E0": 0,
     "E1": 3,
-    "E2": 9,
+    "E2": 12,
     "E3": 12
    },
    "porVC": {
-    "VC0": 23,
+    "VC0": 26,
     "VC1": 1,
     "VC2": 0,
     "VC3": 0
    },
    "porX": {
-    "X0": 24,
+    "X0": 27,
     "X1": 0
    },
    "porA": {
-    "A0": 24,
+    "A0": 27,
     "A1": 0,
     "AL": 0
    },
    "porU": {
-    "U0": 24,
+    "U0": 27,
     "U1": 0
    },
    "porR": {
-    "R0": 24,
+    "R0": 27,
     "R1": 0,
     "R2": 0,
     "R3": 0
    },
    "porNatureza": {
-    "consolidado": 15,
+    "consolidado": 18,
     "correlacao-empirica": 6,
     "modelo-aproximado": 3
    },
-   "disciplinas": 5
+   "disciplinas": 6
   },
   "porDisciplina": [
    {
@@ -10664,7 +10744,7 @@
     "id": "TX-22",
     "titulo": "Engenharia elétrica",
     "itens": 3,
-    "entradas": 0,
+    "entradas": 2,
     "C": "C5",
     "Cdocumentado": "C5"
    },
@@ -10704,7 +10784,7 @@
     "id": "TX-27",
     "titulo": "Metrologia",
     "itens": 8,
-    "entradas": 9,
+    "entradas": 10,
     "C": "C6",
     "Cdocumentado": "C6"
    },

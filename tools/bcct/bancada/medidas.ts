@@ -252,7 +252,7 @@ export function semidefinidaPositiva(m: readonly (readonly number[])[], tol = 1e
 /** Quantil 0,975 da normal padrão. */
 const Z95 = 1.959963984540054;
 
-/** Intervalo de Wilson, 95 %, para `x` ocorrências em `n` casos independentes (`n` > 0). Fonte primária (1927): a confirmar. */
+/** Intervalo de Wilson, 95 %, para `x` ocorrências em `n` casos independentes (`n` > 0). WILSON-1927, p. 209, com λ = Z95. */
 export function wilson95(x: number, n: number): { inferior: number; superior: number } {
   if (!Number.isInteger(x) || !Number.isInteger(n) || n <= 0 || x < 0 || x > n) throw new RangeError(`contagem inválida: ${x} de ${n}`);
   const p = x / n;

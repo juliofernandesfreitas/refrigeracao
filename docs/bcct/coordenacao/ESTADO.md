@@ -6,8 +6,8 @@ Leia primeiro: [`CLAUDE.md`](../../../CLAUDE.md), este arquivo e o [BCCT-16](../
 |---|---|
 | Fase | **2 · Paralelo**, aberta pelo Júlio em 2026-12-25. A Fase 1 está encerrada; as fases 3 e 4 não foram abertas |
 | Base comum (B0) | `f72a7dc`, em `bcct/r-integracao`, aceita pelo Júlio |
-| Frente R-A (Claude Code) | Contratos **0.3**, contagem do Observatório e GRZ-0013 a 0015 em `2ad5e96` ([PR #160](https://github.com/juliofernandesfreitas/refrigeracao/pull/160), rascunho). Espera a conferência da R-B. A versão em vigor é a 0.2 |
-| Frente R-B (Antigravity) | [F2-RB-1](tarefas/F2-rb-1-conferencia-e-fontes.md): conferir a 0.3, abrir as fontes que faltam e começar a tabela de sentidos. Vale quando o Júlio a encaminhar |
+| Frente R-A (Claude Code) | Contratos **0.3 em vigor**, GRZ-0013 a 0015 integradas. Próximo: GRZ que faltam, V1 a V6 e a bancada com dados fictícios marcados |
+| Frente R-B | **Sem executor:** o Júlio informou em 2026-12-25 que o Antigravity acabou. Partes 1 e 2 da [F2-RB-1](tarefas/F2-rb-1-conferencia-e-fontes.md) integradas; a parte 3, a tabela de sentidos, não foi iniciada (RSV-0090) |
 | Integração | Cada merge em `bcct/r-integracao` depende de autorização do Júlio |
 | Sessão integradora | Uma só publica em `bcct/r-integracao`: a do Claude Code que abriu os PRs #154 e #155 (`session_01AfHunu9yqKt9rb8g2SPfvS`), autorizada pelo Júlio em 2026-12-25. Outra sessão propõe a mudança ao Júlio e não faz push nesta branch |
 | CI | `.github/workflows/bcct.yml`: só valida |
@@ -18,11 +18,9 @@ Confirmado pelo Júlio em 2026-12-25: a auditoria externa contemplou o commit **
 
 ## Agora
 
-1. **R-B:** parte 1 da F2-RB-1, a conferência do `2ad5e96`. É o que destrava o resto.
-2. **Júlio:** com o parecer da R-B, decide o aceite da 0.3 e o merge do PR #160.
-3. **R-A:** depois do merge, começa a bancada com dados fictícios marcados. **R-B:** segue nas partes 2 e 3.
-
-**A CI do PR #160 está vermelha por oito falhas previstas:** seis em `tests/bcct/adversariais-r/contratos.test.ts`, que só a R-B altera, e duas da integração (contagem fixa de GRZ, de 8 para 11, e Observatório a regenerar). Outra falha é problema novo.
+1. **R-A:** cria as GRZ que faltam (RSV-0080), corrige V1 a V6 (RSV-0088 e RSV-0089) e começa a bancada com dados fictícios marcados.
+2. **Júlio:** decide quem assume a frente R-B. A tabela de sentidos (PQ-03) é o caminho crítico. A sessão integradora não deve escrevê-la, porque já leu o diagnóstico que a tabela vai conferir.
+3. **Quem assumir a R-B:** parte 3 da F2-RB-1 e a conferência do que a sessão integradora corrigiu na parte 2.
 
 As decisões do Júlio estão no [BCCT-16](../BCCT-16-PROTOCOLO-MULTIAGENTE.md), §8.
 
@@ -54,3 +52,7 @@ As decisões do Júlio estão no [BCCT-16](../BCCT-16-PROTOCOLO-MULTIAGENTE.md),
 | 2026-12-25 | Claude Code, integração | PRs #155 e #156 integrados com commit de mesclagem; RSV-0080 a RSV-0087 abertas; BCCT-14, 15 e 16 atualizados |
 | 2026-12-25 | Júlio | Abriu a Fase 2, começando pela correção das RSV-0083 a 0087 |
 | 2026-12-25 | Claude Code, R-A | Contratos 0.3, RSV-0087 e três GRZ (`71e4bc2` e `2ad5e96`, PR #160) |
+| 2026-12-25 | Antigravity | F2-RB-1, partes 1 e 2: 0.3 “aceitar”, V1 a V6 como ressalvas (`dd26c75`), e dez fontes (`41e9c57`, PR #161) |
+| 2026-12-25 | Claude Code, integração, por ordem do Júlio | Comparação com Wilson (1927) refeita e descrição de três equações corrigida (`42b229c`). Nove das dez fontes reabertas, com o mesmo hash |
+| 2026-12-25 | Júlio | Aceitou os contratos 0.3 e autorizou juntar os PRs #160 e #161 |
+| 2026-12-25 | Claude Code, integração | PRs #160 e #161 integrados com commit de mesclagem; RSV-0081 e RSV-0083 a 0087 corrigidas, à espera de reverificação; RSV-0088 a RSV-0090 abertas |

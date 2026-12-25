@@ -22,24 +22,24 @@ As famílias não se somam. “No plano” é o valor contado à mão em 2026-12
 | I-01 | Mapa | Disciplinas por grau D | 58 disciplinas da taxonomia no registro (bcct/taxonomia/) | D3: 27 · D4: 31, de 58 disciplinas | 31 em D4, 27 em D3 |
 | I-02 | Mapa | Subdisciplinas com código | Nós TX-nn.m da taxonomia no registro | 542 subdisciplinas com código TX-nn.m, em 58 disciplinas | 542 |
 | I-03 | Mapa | Subdisciplinas em D5 ou mais | 542 subdisciplinas | 3 de 542 subdisciplinas (TX-07.5, TX-27.2, TX-46.2) | 3 (TX-07.5, TX-27.2, TX-46.2) |
-| I-04 | Mapa | Lacunas da taxonomia: âncoras sem entrada | 486 âncoras de pesquisa em 165 nós | 464 de 486 âncoras estão em nós sem nenhuma entrada do registro; 22 estão em nós que têm entrada (o que não quer dizer que a âncora foi pesquisada) | Não computável (o registro não existe) |
-| I-05 | Documental | Entradas por tipo e por estado E | 24 entradas de conhecimento do registro (fora fontes, taxonomia e oportunidades) | por tipo: CPT: 1 · EQ: 2 · MOD: 1 · PRP: 1 · GRZ: 8 · CST: 1 · RIN: 1 · CAU: 5 · CV: 4 · EXP: 0; por estado E: E0: 0 · E1: 3 · E2: 9 · E3: 12; de 24 entradas | 0 (o registro não existe) |
+| I-04 | Mapa | Lacunas da taxonomia: âncoras sem entrada | 486 âncoras de pesquisa em 165 nós | 461 de 486 âncoras estão em nós sem nenhuma entrada do registro; 25 estão em nós que têm entrada (o que não quer dizer que a âncora foi pesquisada) | Não computável (o registro não existe) |
+| I-05 | Documental | Entradas por tipo e por estado E | 27 entradas de conhecimento do registro (fora fontes, taxonomia e oportunidades) | por tipo: CPT: 1 · EQ: 2 · MOD: 1 · PRP: 1 · GRZ: 11 · CST: 1 · RIN: 1 · CAU: 5 · CV: 4 · EXP: 0; por estado E: E0: 0 · E1: 3 · E2: 12 · E3: 12; de 27 entradas | 0 (o registro não existe) |
 | I-06 | Documental | Equações com checagem dimensional aprovada | 2 entradas EQ | 2 de 2 equações, com 6 formas conferidas sem erro de dimensão | 0 |
 | I-07 | Documental | Modelos com domínio de validade | 1 entrada MOD | 1 de 1 modelos com validade escrita; 0 com domínio estruturado (variáveis e intervalos); declarar o domínio não demonstra cobertura | 0 |
 | I-08 | Documental | Fichas de teoria | docs/teoria/fichas/ | 3 fichas (F-001, F-002, F-007) | 3 (F-001, F-002, F-007) |
 | I-09 | Documental | Itens do app por fundamentação F | 130 itens do inventário (BCCT-02) | F0: 3 · F1: 26 · F2: 25 · F3: 17 · F4: 51 · F5: 8, de 130 itens | F0: 3 · F1: 26 · F2: 25 · F3: 17 · F4: 51 · F5: 8 |
-| I-10 | Documental | Referências verificadas no registro de fontes | 15 fontes registradas (bcct/fontes/) | acesso direto 11, transcrição 0, por citação 1, alvo (não consultada) 3; 11 com hash do original; 2 com avaliação nos sete critérios do BCCT-06 §4.4; de 15 fontes | Não computável (o registro de fontes não existe; nesta revisão nenhuma fonte nova foi aberta) |
+| I-10 | Documental | Referências verificadas no registro de fontes | 25 fontes registradas (bcct/fontes/) | acesso direto 21, transcrição 0, por citação 1, alvo (não consultada) 3; 21 com hash do original; 12 com avaliação nos sete critérios do BCCT-06 §4.4; de 25 fontes | Não computável (o registro de fontes não existe; nesta revisão nenhuma fonte nova foi aberta) |
 | I-11 | Científico | Itens do app por nível de verificação V | 130 itens do inventário | V0: 14 · V1: 68 · V2: 34 · V3: 14 · V4: 0 · V5: 0, de 130 itens | V0: 14 · V1: 68 · V2: 34 · V3: 14 |
 | I-12 | Científico | Itens do app com validação V4 ou V5 | 130 itens do inventário | 0 de 130 itens | 0 |
 | I-13 | Científico | Itens do app por confiabilidade | 130 itens do inventário | A: 30 · B: 40 · C: 41 · D: 17 · E: 2, de 130 itens | A: 30 · B: 40 · C: 41 · D: 17 · E: 2 |
-| I-14 | Científico | Entradas por nível VC e casos de validação por grau de independência | 24 entradas de conhecimento; 14 casos CV executados | entradas: VC0: 23 · VC1: 1 · VC2: 0 · VC3: 0; casos por independência: experimento: 1 · implementacao: 8 · modelo: 5; casos por classe de comparação: validacao-empirica: 1 · verificacao-computacional: 8 · verificacao-cruzada: 5; 14 de 14 casos passaram | 0 |
-| I-15 | Governança | Itens do app com autorização AL e entradas com A1 | 130 itens em uso no app; 24 entradas do registro | itens: AL 130 de 130 (por definição, BCCT-12 §4.6: tudo o que o app usava antes da governança é legado); entradas: A0: 24 · A1: 0 · AL: 0 | AL: todos os que estão no app · A1: 0 (a porta ainda não existe) |
-| I-16 | Pesquisa | Lacunas, achados e perguntas do Programa A | BCCT-01, BCCT-03 e BCCT-07 | 34 LAC (P1: 2 · P2: 9 · P3: 17 · P4: 6); 27 ACH (S2: 6 · S3: 16 · S4: 5); 30 PQ (onda 1: 5 · onda 2: 8 · onda 3: 9 · onda 4: 8); 1 delas citadas por entradas do registro | 34 LAC · 26 ACH · 30 PQ; nenhuma PQ registrada como respondida |
+| I-14 | Científico | Entradas por nível VC e casos de validação por grau de independência | 27 entradas de conhecimento; 14 casos CV executados | entradas: VC0: 26 · VC1: 1 · VC2: 0 · VC3: 0; casos por independência: experimento: 1 · implementacao: 8 · modelo: 5; casos por classe de comparação: validacao-empirica: 1 · verificacao-computacional: 8 · verificacao-cruzada: 5; 14 de 14 casos passaram | 0 |
+| I-15 | Governança | Itens do app com autorização AL e entradas com A1 | 130 itens em uso no app; 27 entradas do registro | itens: AL 130 de 130 (por definição, BCCT-12 §4.6: tudo o que o app usava antes da governança é legado); entradas: A0: 27 · A1: 0 · AL: 0 | AL: todos os que estão no app · A1: 0 (a porta ainda não existe) |
+| I-16 | Pesquisa | Lacunas, achados e perguntas do Programa A | BCCT-01, BCCT-03 e BCCT-07 | 34 LAC (P1: 2 · P2: 9 · P3: 17 · P4: 6); 27 ACH (S2: 6 · S3: 16 · S4: 5); 30 PQ (onda 1: 5 · onda 2: 8 · onda 3: 9 · onda 4: 8); 2 delas citadas por entradas do registro | 34 LAC · 26 ACH · 30 PQ; nenhuma PQ registrada como respondida |
 | I-17 | Pesquisa | Investigações do Programa B por situação | 104 investigações PB registradas (BCCT-11 §7) | 104 propostas, por ciclo: B1: 25 · B2: 26 · B3: 11 · B4: 15 · B5: 27; 4 citadas por entradas do registro | 104 propostas (64 da versão 1 e 40 novas: PB-065 a PB-104), em 5 ciclos; concluídas: 0 |
 | I-18 | Pesquisa | Contradições abertas | BCCT-10 §6.1 e relações contradiz do registro | 7 na matriz (§6.1) e 0 relações contradiz no registro | 7 |
 | I-19 | Aplicação | Oportunidades por estado | 18 OPO registradas (BCCT-10 §5.3); 1 com entrada no registro | registrada: 17 · analisada: 1 · priorizada: 0 · aprovada: 0 · implementada: 0 · descartada: 0, de 18 oportunidades; o estado do registro tem precedência sobre o da tabela | 18 registradas; 0 analisadas, priorizadas ou descartadas (BCCT-11, §15.3) |
-| I-20 | Aplicação | Conhecimento sem aplicação prática | 21 entradas com E ≥ E2 | 21 de 21 entradas documentadas não têm uso no app (U0); cada uma é candidata a oportunidade, nunca obrigação | Não computável até o registro; hoje, lista manual na seção 5.2 |
-| I-21 | Evolução | Diferença entre versões | 6 instantâneos do registro (J, K, K+, K+ final, L, R) | J → K: 27 criadas, 0 retiradas, 0 mudanças de estado; K → K+: 0 criadas, 0 retiradas, 1 mudanças de estado; K+ → K+ final: 0 criadas, 0 retiradas, 0 mudanças de estado; K+ final → L: 1 criadas, 0 retiradas, 0 mudanças de estado; L → R: 0 criadas, 0 retiradas, 0 mudanças de estado | Não computável; hoje, os históricos de cada documento |
+| I-20 | Aplicação | Conhecimento sem aplicação prática | 24 entradas com E ≥ E2 | 24 de 24 entradas documentadas não têm uso no app (U0); cada uma é candidata a oportunidade, nunca obrigação | Não computável até o registro; hoje, lista manual na seção 5.2 |
+| I-21 | Evolução | Diferença entre versões | 6 instantâneos do registro (J, K, K+, K+ final, L, R) | J → K: 27 criadas, 0 retiradas, 0 mudanças de estado; K → K+: 0 criadas, 0 retiradas, 1 mudanças de estado; K+ → K+ final: 0 criadas, 0 retiradas, 0 mudanças de estado; K+ final → L: 1 criadas, 0 retiradas, 0 mudanças de estado; L → R: 4 criadas, 0 retiradas, 0 mudanças de estado | Não computável; hoje, os históricos de cada documento |
 
 ### Notas dos indicadores
 
@@ -65,7 +65,7 @@ As famílias não se somam. “No plano” é o valor contado à mão em 2026-12
 | AL-04 | Relação causal sem evidência contrária | aviso | com ocorrência | CAU-0003: cau-sem-evidencia-contra; CAU-0004: cau-sem-evidencia-contra; CAU-0005: cau-sem-evidencia-contra | diagnóstico cau-sem-evidencia-contra do compilador |
 | AL-05 | Regra de diagnóstico sem caso de validação | aviso | com ocorrência | RIN-0001 | entradas RIN sem caso CV que as verifique ou valide (1 RIN no registro) |
 | AL-06 | Entrada cuja única fonte é uma resposta de IA | erro | sem ocorrência | — | fontes de cada entrada × tipo e autor da fonte; o esquema de fontes não tem tipo para resposta de IA, e revisão R2/R3 por IA é recusada pelo compilador |
-| AL-07 | Fonte sem licença registrada | erro | sem ocorrência | — | campo licenca das 15 fontes. Trecho reproduzido além do permitido não é verificável automaticamente. |
+| AL-07 | Fonte sem licença registrada | erro | sem ocorrência | — | campo licenca das 25 fontes. Trecho reproduzido além do permitido não é verificável automaticamente. |
 | AL-08 | Norma citada cancelada ou substituída | aviso | sem ocorrência | — | campo situacao das fontes e diagnóstico fonte-substituida |
 | AL-09 | Contradição aberta há mais de 90 dias | aviso | sem ocorrência | — | as contradições do §6.1 estão na matriz desde 2026-12-09 (primeira versão do BCCT-10); na data de referência (2026-12-25) são 16 dias, limite inferior da idade de cada uma |
 | AL-10 | ID citado que não existe; ID duplicado | erro | sem ocorrência | — | diagnósticos estruturais do compilador |
@@ -85,17 +85,17 @@ As famílias não se somam. “No plano” é o valor contado à mão em 2026-12
 
 ## Comparação com o aplicativo original
 
-Dois universos diferentes, lado a lado e nunca somados: **130 itens do inventário do app original (BCCT-02), todos em uso com autorização AL** e **24 entradas de conhecimento do registro científico (bcct/)**. Os itens do app são o que ele já usava antes da governança; as entradas são o conhecimento formalizado desde a etapa K.
+Dois universos diferentes, lado a lado e nunca somados: **130 itens do inventário do app original (BCCT-02), todos em uso com autorização AL** e **27 entradas de conhecimento do registro científico (bcct/)**. Os itens do app são o que ele já usava antes da governança; as entradas são o conhecimento formalizado desde a etapa K.
 
 | Escala | App original (itens) | Registro (entradas) |
 |---|---|---|
-| Fundamentação F / conteúdo E | F0: 3 · F1: 26 · F2: 25 · F3: 17 · F4: 51 · F5: 8 | E0: 0 · E1: 3 · E2: 9 · E3: 12 |
-| Verificação V / validação científica VC | V0: 14 · V1: 68 · V2: 34 · V3: 14 · V4: 0 · V5: 0 | VC0: 23 · VC1: 1 · VC2: 0 · VC3: 0 |
-| Confiabilidade / natureza | A: 30 · B: 40 · C: 41 · D: 17 · E: 2 | consolidado: 15 · correlacao-empirica: 6 · modelo-aproximado: 3 |
-| Autorização | AL: 130 | A0: 24 · A1: 0 · AL: 0 |
-| Execução / uso | todos em uso | X0: 24 · X1: 0; U0: 24 · U1: 0 |
-| Revisão | — | R0: 24 · R1: 0 · R2: 0 · R3: 0 |
-| Disciplinas com nó principal | 19 de 58 | 5 de 58 |
+| Fundamentação F / conteúdo E | F0: 3 · F1: 26 · F2: 25 · F3: 17 · F4: 51 · F5: 8 | E0: 0 · E1: 3 · E2: 12 · E3: 12 |
+| Verificação V / validação científica VC | V0: 14 · V1: 68 · V2: 34 · V3: 14 · V4: 0 · V5: 0 | VC0: 26 · VC1: 1 · VC2: 0 · VC3: 0 |
+| Confiabilidade / natureza | A: 30 · B: 40 · C: 41 · D: 17 · E: 2 | consolidado: 18 · correlacao-empirica: 6 · modelo-aproximado: 3 |
+| Autorização | AL: 130 | A0: 27 · A1: 0 · AL: 0 |
+| Execução / uso | todos em uso | X0: 27 · X1: 0; U0: 27 · U1: 0 |
+| Revisão | — | R0: 27 · R1: 0 · R2: 0 · R3: 0 |
+| Disciplinas com nó principal | 19 de 58 | 6 de 58 |
 
 F e E não são a mesma escala, nem V e VC: a tabela as põe na mesma linha só porque respondem a perguntas parecidas (de onde vem, se foi mostrado contra a realidade).
 
@@ -126,12 +126,12 @@ C calculado: o mais alto entre os itens do app e as entradas do registro com nó
 | [TX-19](disciplinas/TX-19.md) Ciência dos materiais | D4 | 1 | 0 | C5 | C5 | 1 item do app em uso (AL); executável sem entrada formalizada é dívida (BCCT-10 §1.6, regra 2) |
 | [TX-20](disciplinas/TX-20.md) Tribologia e lubrificação | D4 | 1 | 0 | C5 | C5 | 1 item do app em uso (AL); executável sem entrada formalizada é dívida (BCCT-10 §1.6, regra 2) |
 | [TX-21](disciplinas/TX-21.md) Engenharia mecânica | D4 | 0 | 0 | C2 | C2 | desdobrada até D4 na taxonomia |
-| [TX-22](disciplinas/TX-22.md) Engenharia elétrica | D4 | 3 | 0 | C5 | C5 | 3 itens do app em uso (AL); executável sem entrada formalizada é dívida (BCCT-10 §1.6, regra 2) |
+| [TX-22](disciplinas/TX-22.md) Engenharia elétrica | D4 | 3 | 2 | C5 | C5 | 3 itens do app em uso (AL); executável sem entrada formalizada é dívida (BCCT-10 §1.6, regra 2) |
 | [TX-23](disciplinas/TX-23.md) Eletrônica analógica e digital | D4 | 0 | 0 | C2 | C2 | desdobrada até D4 na taxonomia |
 | [TX-24](disciplinas/TX-24.md) Eletrônica de potência | D4 | 0 | 0 | C2 | C2 | desdobrada até D4 na taxonomia |
 | [TX-25](disciplinas/TX-25.md) Teoria de controle | D4 | 3 | 0 | C5 | C5 | 3 itens do app em uso (AL); executável sem entrada formalizada é dívida (BCCT-10 §1.6, regra 2) |
 | [TX-26](disciplinas/TX-26.md) Automação industrial e sistemas conectados | D4 | 0 | 0 | C2 | C2 | desdobrada até D4 na taxonomia |
-| [TX-27](disciplinas/TX-27.md) Metrologia | D4 | 8 | 9 | C6 | C6 | MET-001, MET-002, MET-008 verificados contra referência independente (V3 ou mais) |
+| [TX-27](disciplinas/TX-27.md) Metrologia | D4 | 8 | 10 | C6 | C6 | MET-001, MET-002, MET-008 verificados contra referência independente (V3 ou mais) |
 | [TX-28](disciplinas/TX-28.md) Instrumentação e sensores | D4 | 0 | 0 | C2 | C2 | desdobrada até D4 na taxonomia |
 | [TX-29](disciplinas/TX-29.md) Engenharia térmica e de energia | D3 | 0 | 0 | C2 | C2 | desdobrada até D3 na taxonomia |
 | [TX-30](disciplinas/TX-30.md) Engenharia frigorífica: ciclos, componentes e sistemas | D4 | 50 | 5 | C5 | C5 | 50 itens do app em uso (AL); executável sem entrada formalizada é dívida (BCCT-10 §1.6, regra 2) |
@@ -176,7 +176,9 @@ C3 escrito com C2 calculado: o BCCT-10 conta texto fora do registro (especifica�
 | K+ | 2026-12-10 | `be76973` | 40 | 0 | 6 | 182 | 14 (14) | 24 | 1018 | 180 | 68 |
 | K+ final | 2026-12-13 | `1530c7c` | 40 | 0 | 8 | 187 | 14 (14) | 22 | 1063 | 225 | 112 |
 | L | 2026-12-17 | `dc8cc5e` | 98 | 0 | 8 | 189 | 14 (14) | 22 | 1136 | 298 | 132 |
-| R | 2026-12-25 | árvore de trabalho na geração | 98 | 0 | 8 | 189 | 14 (14) | 22 | 1624 | 516 | 132 |
+| R | 2026-12-25 | árvore de trabalho na geração | 111 | 0 | 8 | 195 | 14 (14) | 22 | 1660 | 552 | 132 |
+
+Na última medição, 7 dos 1660 testes são falhas esperadas (`it.fails`): lacunas conhecidas, que não contam como aprovadas.
 
 Testes medidos num contêiner de nuvem: as durações não descrevem o desempenho no celular. Procedência de cada linha em [`historico.json`](historico.json) e em [`diferencas.md`](diferencas.md).
 

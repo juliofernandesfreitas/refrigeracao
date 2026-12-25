@@ -16,8 +16,8 @@ Nada desta pasta entra no app. O validador e o compilador rodam só nos testes e
 
 | Pasta | Entradas |
 |---|---|
-| `fontes/` | 15 fontes: 11 consultadas diretamente (com hash do arquivo), 1 por citação e 3 alvos de pesquisa |
-| `grandezas/` | `GRZ-0001` a `GRZ-0005` e `GRZ-0010` a `GRZ-0012`; `CST-0001` (constante molar dos gases) |
+| `fontes/` | 25 fontes: 21 consultadas diretamente (com hash do arquivo), 1 por citação e 3 alvos de pesquisa |
+| `grandezas/` | `GRZ-0001` a `GRZ-0005` e `GRZ-0010` a `GRZ-0015`; `CST-0001` (constante molar dos gases) |
 | `disciplinas/TX-07/` | `EQ-0001` (Clapeyron e Clausius-Clapeyron, com dedução em `deducoes/EQ-0001.md`), `EQ-0002` (gás ideal), `MOD-0001` (pressão de vapor com h_lv constante), `CPT-0001` (equilíbrio líquido-vapor) |
 | `propriedades/` | `PRP-0001` (saturação da água, IAPWS SR1-86) |
 | `causais/` | `CAU-0001` a `CAU-0005` (não condensáveis e as hipóteses concorrentes) |
