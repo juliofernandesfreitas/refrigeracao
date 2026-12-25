@@ -12,8 +12,17 @@
 | 2026-12-25 | GRZ-0016 a 0024 (pressão manométrica, diferença de pressão, potência ativa, capacidade frigorífica, vazão mássica, COP de resfriamento, umidade relativa, umidade absoluta e razão de mistura), com as fontes da F2-RB-1. V1 a V6 adiados: mudam o contrato, e os testes são da R-B, que está sem executor | Integrar as GRZ; começar a bancada com dados fictícios marcados |
 | 2026-12-25 | Primeira parte da bancada: propagação de incerteza pelo GUM e por Monte Carlo ([`incerteza.ts`](../../../tools/bcct/bancada/incerteza.ts)) e sorteio com semente ([`aleatorio.ts`](../../../tools/bcct/bancada/aleatorio.ts)). Reproduz as tabelas 2, 3, 4, 8 e 9 do JCGM 101:2008 e o exemplo de G.4.1 do JCGM 100. Só leu C4 fictício | Gerador do banco sintético, com tabela de sentidos fictícia e marcada |
 | 2026-12-25 | PR #162 integrado. Gerador do banco sintético ([`banco.ts`](../../../tools/bcct/bancada/banco.ts)), testado só com tabela, referência e ruído fictícios | Decisão sobre o documento da máquina sem falha; correspondência com as falhas do app |
+| 2026-12-25 | Métricas da bancada ([`metricas.ts`](../../../tools/bcct/bancada/metricas.ts)): acerto entre os k primeiros e alarme falso, nos campos do contrato C6. Testadas só com casos e respostas inventados | O que falta depende da tabela de sentidos (R-B) |
 
-**Não iniciado:** correspondência com as falhas do app.
+**Não iniciado:** correspondência com as falhas do app. Sem a tabela de sentidos, não há o que fazer corresponder.
+
+**Regras das métricas:**
+
+- Empate conta contra, e os casos decididos por empate são listados. Caso sem resposta é erro, não exclusão.
+- Falha que o avaliado não conhece sai da conta, com motivo e quantidade. O resultado precisa mostrar esse número ao lado do acerto.
+- O acerto de cada falha aparece com o seu denominador: a média esconde a falha que nunca é acertada.
+- Repetições da mesma falha, severidade e máquina só mudam o ruído. Com elas, não há intervalo de Wilson. Usar um caso por condição, ou acrescentar bootstrap por conglomerado, fica para quando houver banco real.
+- Com caso simulado, o número mede concordância com a tabela de sentidos, não acerto em campo.
 
 **Regras do gerador:**
 
