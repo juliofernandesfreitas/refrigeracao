@@ -1,0 +1,28 @@
+id: HU-YUILL-2021
+tipo: artigo
+titulo: "Impacts of common faults on an air conditioner with a microtube condenser and analysis of fault characteristic features"
+edicao: "Manuscrito aceito de autor (© 2021 Elsevier, PII S0378778821009142, via DOE OSTI purl/1977081; 27 páginas no PDF)"
+autor_ou_editor: "Yifeng Hu e David P. Yuill (University of Nebraska–Lincoln)"
+ano: 2021
+identificadores:
+  url: https://www.osti.gov/servlets/purl/1977081
+acesso: direto
+acesso_nota: "PDF do manuscrito aceito baixado via DOE OSTI e lido diretamente em 2026-12-25 (27 páginas no PDF). Páginas do manuscrito conferidas: §2.1–§2.2 (pp. 5–8), aparato experimental (split residencial com orifício fixo FXO e condensador de microtubos), Tabela 1 (p. 7, incertezas dos sensores), Tabela 2 (pp. 7–8, condições A, B e C), Tabela 3 (p. 8, definição das intensidades de falha); §3.1 e Tabela 4 (p. 9, capacidade e COP sem falha); §3.6, Tabela 5 e discussão de tendências de resíduos para EA, CH, LL e NC em sistema com FXO (pp. 16–19)."
+hash_original: 8c879ea71b619d235548d14d96c71ec5d7c1200810fe7110925e9c4cd0b83679
+nivel_F: F5
+licenca: "Manuscrito aceito disponibilizado sob licença de usuário da Elsevier via DOE OSTI (https://www.elsevier.com/open-access/userlicense/1.0/). Citar e parafrasear; não reproduzir o texto nem figuras."
+avaliacao:
+  metodologia: "Ensaios experimentais controlados em câmaras psicrométricas de um condicionador de ar split residencial equipado com orifício fixo (FXO) e condensador de microtubos, sob falhas únicas de vazão de ar no evaporador (EA), carga de refrigerante (CH), restrição na linha de líquido (LL) e gases não condensáveis (NC)."
+  qualidade_da_evidencia: "Artigo experimental revisado por pares (versão manuscrito aceito via DOE OSTI; volume e páginas publicados na Energy and Buildings: a confirmar)."
+  dominio: "Condicionador de ar split com orifício fixo (FXO) em modo resfriamento, três condições de temperatura externa (A: 35,0 °C; B: 27,8 °C; C: 40,5 °C; interna 26,7 °C BS / 19,4 °C BU)."
+  condicoes_experimentais: "Carga nominal 2,1 kg ajustada por superaquecimento alvo de 6,7 °C; vazão nominal do evaporador 0,57 m³/s (1200 cfm); capacidade medida pelo método de entalpia do ar (ASHRAE 37); COP calculado com potência da unidade externa (sem ventilador interno, p. 7)."
+  aplicabilidade: "Fornece evidência experimental primária independente para sistema com orifício fixo (FXO), útil para contrastar os sentidos de superaquecimento, subresfriamento e temperatura de descarga em relação ao sistema com VET do NISTIR 7350."
+  atualidade: "Estudo recente (2021) em equipamento com condensador de microtubos e FXO."
+  independencia: "Independente do app e das implementações da bancada."
+situacao: vigente
+versao: 1
+historico:
+  - versao: 1
+    data: "2026-12-25"
+    por: "Antigravity (R-B)"
+    nota: "Registrada na etapa R, fase 2 (tarefa F2-RB-2, item 6), como fonte experimental independente de sistema com orifício fixo (FXO) e evidência contrária."
