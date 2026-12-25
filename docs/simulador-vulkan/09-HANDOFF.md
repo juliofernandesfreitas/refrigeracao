@@ -149,6 +149,7 @@ Formalizadas em [`05-DECISOES-TECNICAS.md`](./05-DECISOES-TECNICAS.md) (ADR-001 
 
 ## 14. Próxima Ação Exata
 
+0. **2B.4-A1** (única etapa da 2B.4 autorizada): aguarda o `MTZ80-9VI.zip` do proprietário, que não chegou à sessão. Ver a subdivisão no [plano](./planos/2026-12-25-v02-parte2b.md).
 Nada em execução. Ficam com o **proprietário**, quando quiser:
 
 1. Conferir no aparelho a paisagem, o giro, as animações e o segundo plano.

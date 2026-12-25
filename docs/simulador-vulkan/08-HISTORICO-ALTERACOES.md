@@ -407,3 +407,13 @@ O proprietário confirmou o APK de teste 26122520 ("deu certo", [`06`](./06-VALI
 ## [PR 177: correção do giro para o app oficial] — 2026-12-25
 
 Autorizado pelo proprietário: PR em rascunho, sem merge, só com a correção do giro, na branch `fix/vulkan-giro` (a partir da `main`, `69d4e60`). Ao incorporá-la e depois este PR, rever o `APK_COM_SIMULADOR_VULKAN` e juntar as entradas de `08`, `09` e `novidades.ts`.
+
+---
+
+## [2B.4-A1 autorizada: planejamento registrado] — 2026-12-25
+
+O proprietário autorizou só a análise documental e geométrica do Maneurop MTZ80-9VI e a subdivisão da 2B.4 em A1, A2, A3, B, C, D e E ([plano](./planos/2026-12-25-v02-parte2b.md)).
+
+- **Feito:** planejamento registrado.
+- **Não feito:** a análise. O `MTZ80-9VI.zip` não chegou à sessão nem foi achado no repositório ou no Drive.
+- **Próximo passo:** o proprietário reenviar o ZIP. A2 não está autorizada.
