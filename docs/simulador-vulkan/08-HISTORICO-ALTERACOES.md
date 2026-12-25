@@ -296,3 +296,13 @@ Pedida pelo proprietário. Só documentos; sem código, APK nem merge na `main`.
 - **Criados:** `AGENTS.md` (regras comuns e o que ler por tarefa), `CLAUDE.md` e `GEMINI.md` (entradas curtas).
 - **Atualizados:** `09` passa a dizer só o estado atual (o texto anterior está no Git, em `beb0127`); nota no início do `10`.
 - **A resolver depois:** as branches `bcct/**` têm `AGENTS.md` e `CLAUDE.md` próprios. Quando a BCCT for integrada à `main`, juntar os dois pares sem perder regra.
+
+---
+
+## [Correção do giro para o app oficial] — 2026-12-25
+
+Autorizado pelo proprietário: preparar um PR só com a correção do desenho esticado ao virar o aparelho, **sem merge**. Vem de `624d50c` (`feat/simulador-vulkan`): `rhi::surfaceState` usa o tamanho informado pela tela em vez do `currentExtent`.
+
+- **Verificado:** o teste `rotationWithStaleSystemSize` falha sem a correção e passa com ela; `ctest` 8/8. A mesma correção foi confirmada no aparelho no APK de teste 26122520, que inclui também as etapas 2A e 2B.
+- **Não verificado:** um APK só da `main` com esta correção, em aparelho.
+- **No merge (depende de autorização):** publica o app e o APK. Conferir o número da montagem na entrada de `novidades.ts` (0.1.186 é o esperado). `APK_COM_SIMULADOR_VULKAN = 186` na `feat/simulador-vulkan` terá de subir: o APK desta correção ainda usa a cena 2.

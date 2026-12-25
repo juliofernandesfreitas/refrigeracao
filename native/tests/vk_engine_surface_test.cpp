@@ -204,6 +204,16 @@ void restoreSwapchainImages() {
     vkDestroySwapchainKHR = realDestroySwapchain;
 }
 
+PFN_vkGetPhysicalDeviceSurfaceCapabilitiesKHR realCapabilities = nullptr;
+
+/** Sistema atrasado depois do giro: ainda informa o tamanho da tela em pe. */
+VKAPI_ATTR VkResult VKAPI_CALL staleCapabilities(VkPhysicalDevice device, VkSurfaceKHR surface,
+                                                 VkSurfaceCapabilitiesKHR* capabilities) {
+    const VkResult result = realCapabilities(device, surface, capabilities);
+    capabilities->currentExtent = {360, 780};
+    return result;
+}
+
 }  // namespace injected
 
 /** G-01: sem a lista de imagens, a swapchain devolve erro e nao deixa nada criado. */
@@ -267,6 +277,26 @@ void swapchainImagesFailureInEngine() {
     CHECK(engine.detachSurface(5s));
     injected::restoreSwapchainImages();
     CHECK(!attach(engine));
+}
+
+/** Giro com o sistema atrasado: vale o tamanho que a tela informou, senao o desenho fica esticado. */
+void rotationWithStaleSystemSize() {
+    Engine engine(config());
+    engine.setResumed(true);
+    CHECK(attach(engine));
+    CHECK(advances(engine, 1));
+    engine.setPaused(true);
+    CHECK(waitFor([&] { return engine.state() == EngineState::Paused; }));
+    CHECK(framesWhileIdle(engine) == 0);
+    injected::realCapabilities = vkGetPhysicalDeviceSurfaceCapabilitiesKHR;
+    vkGetPhysicalDeviceSurfaceCapabilitiesKHR = injected::staleCapabilities;
+    engine.resize(780, 360);
+    CHECK(waitFor([&] { return engine.metrics().width == 780 && engine.metrics().height == 360; }));
+    engine.resize(360, 780);
+    CHECK(waitFor([&] { return engine.metrics().width == 360 && engine.metrics().height == 780; }));
+    CHECK(engine.failureReason().empty());
+    CHECK(engine.detachSurface(5s));
+    vkGetPhysicalDeviceSurfaceCapabilitiesKHR = injected::realCapabilities;
 }
 
 /** R-01: o p95 publicado pelo motor tem de ser o dos quadros lentos, nao o dos rapidos. */
@@ -399,6 +429,7 @@ int main() {
     pipelineCache();
     swapchainImagesFailure();
     swapchainImagesFailureInEngine();
+    rotationWithStaleSystemSize();
     engineReportsSlowFramesInP95();
     sceneLifecycle();
     sceneFollowsOrientation();

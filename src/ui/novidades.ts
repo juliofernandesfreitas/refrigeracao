@@ -15,6 +15,15 @@ export interface Novidade {
 
 export const NOVIDADES: readonly Novidade[] = [
   {
+    id: '2026-12-25 17:12',
+    versao: '0.1.186',
+    titulo: 'Simulador em Vulkan: o desenho não estica mais ao virar o celular',
+    itens: [
+      'Corrigido: ao virar o celular para a horizontal, o desenho às vezes ficava esticado e passava por baixo dos botões.',
+      'Precisa instalar o APK novo.',
+    ],
+  },
+  {
     id: '2026-12-25 13:40',
     versao: '0.1.184',
     titulo: 'Atualizações diz quando o APK está em dia',

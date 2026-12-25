@@ -78,6 +78,7 @@ Telas do simulador entram no HTML offline: rodar `montar.mjs` antes do PR.
 
 ## 9. Resultados dos Testes
 
+- **Correção do desenho esticado ao virar o aparelho (2026-12-25):** em PR próprio para a `main`, sem merge; teste nativo e `ctest` 8/8. Publicar depende de autorização ([`08`](./08-HISTORICO-ALTERACOES.md)).
 - **Último registro:** Vitest 1237/1237, montagem web e offline, CI aprovada, assinatura e auditoria do APK publicado (PR 169, [`08`](./08-HISTORICO-ALTERACOES.md)). Resultados nativos e de Gradle em [`06`](./06-VALIDACAO-E-TESTES.md).
 - **Em aparelho (relatos do proprietário):** o simulador abre no app oficial (§3) e os gestos ficaram bons no APK de teste `versionCode` 26122507.
 - **Não comprovado em aparelho:** paisagem, giro, animações, segundo plano, botão "Centralizar", 32 bits, desempenho, calor e bateria.
