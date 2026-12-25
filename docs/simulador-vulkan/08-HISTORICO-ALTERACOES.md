@@ -382,3 +382,13 @@ Relatada pelo proprietário no APK de teste 26122519. `rhi::surfaceState` usa o 
 - **Sem:** APK novo, merge na `main`, publicação e 2B.4.
 - **Não verificado:** no aparelho. O app oficial (`main`) tem o mesmo trecho antigo.
 - **Próximo passo:** APK de teste com a correção, se o proprietário autorizar.
+
+---
+
+## [APK de teste 26122520: correção do giro] — 2026-12-25
+
+Autorizado pelo proprietário; de `624d50c`, mesma identidade e chave ([`06`](./06-VALIDACAO-E-TESTES.md)).
+
+- **Sem:** merge na `main`, publicação e 2B.4.
+- **Não verificado:** no aparelho.
+- **Próximo passo:** o proprietário virar o aparelho várias vezes e relatar.

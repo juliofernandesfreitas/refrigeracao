@@ -274,3 +274,21 @@ O proprietário testou no Galaxy S25 Ultra e relatou que quase tudo funcionou. *
 **Correção:** `rhi::surfaceState` passa a usar o tamanho informado pela tela (`surfaceChanged`). Teste `rotationWithStaleSystemSize` em `vk_engine_surface_test`: falhou antes e passou depois; `ctest` 8/8. O trecho é o mesmo do app oficial na `main`, que não recebeu a correção.
 
 **Não verificado no aparelho:** depende de um novo APK de teste. Se a falha aparecer no 26122519, "Medidas" mostra o tamanho usado pelo motor; `1440×3120` com o aparelho deitado confirma a causa.
+
+---
+
+## APK de teste com a correção do giro (2026-12-25)
+
+Autorizado pelo proprietário. Montado de `624d50c` por `tools/simulador/apk-vulkan-teste.sh V0.2-Parte2B3-giro`.
+
+| Item | Valor |
+|---|---|
+| Arquivo | `Refrigeração-Vulkan-V0.2-Parte2B3-giro-TESTE.apk` (50 MB) |
+| Versão | `versionCode` 26122520, `versionName` 0.2.26122520 |
+| `applicationId` | `app.refrigeracao.campo.vulkanteste` |
+| Certificado | o mesmo (SHA-256 `b5b57f1f…6190a`) |
+| SHA-256 do arquivo | `873c2834fdb621082c8b457684fd0d75f84a56754b1c20f666cc226c6d8ed44f` |
+
+Conferido no computador: identificador, versão, certificado, `.so` `arm64-v8a` diferente da do 26122519 e `auditar-apk.sh` aprovada. **Não instalado em aparelho por nós.**
+
+**Teste no aparelho:** abrir o simulador em Vulkan e virar entre vertical e horizontal várias vezes, inclusive rápido, com cartão e com inspeção abertos, e voltando do segundo plano. O desenho não pode esticar nem passar por baixo dos botões; se passar, tocar em "Medidas" e enviar a captura.
