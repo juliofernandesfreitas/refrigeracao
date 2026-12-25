@@ -1,6 +1,6 @@
 # BCCT-14 · Relatório de execução da Fase 1
 
-**Base de Conhecimento Científico e Técnico (BCCT)** · versão 5.8 · 2026-12-25
+**Base de Conhecimento Científico e Técnico (BCCT)** · versão 5.9 · 2026-12-25
 
 | Campo | Valor |
 |---|---|
@@ -1813,6 +1813,8 @@ A proposta mediu o efeito de reservar o prefixo `RSV` numa cópia isolada. Reser
 
 No mesmo dia, o Júlio aceitou `f72a7dc` como base comum, **aprovou a etapa L** e abriu a Fase 1 (contratos). A tabela acima fica como registro da situação em 2026-12-17.
 
+*Confirmação do Júlio, também em 2026-12-25.* A auditoria externa contemplou o commit `2640281` (PR #115), e não somente o `e63e020` (PR #95). A etapa L está **aprovada com ressalvas**.
+
 ---
 
 ## 8. Histórico
@@ -1832,3 +1834,4 @@ No mesmo dia, o Júlio aceitou `f72a7dc` como base comum, **aprovou a etapa L** 
 | 5.6 | 2026-12-23 | §6.13 nova: ajustes aprovados depois da auditoria externa do quadro. Nota na §6.10 sobre o título, e o campo “Código alterado” passa a citar a RSV-0045 |
 | 5.7 | 2026-12-25 | §7: Fase 0 da etapa R. Situação anterior: “etapa R não iniciada” |
 | 5.8 | 2026-12-25 | §7: etapa L aprovada pelo Júlio; Fase 1 da etapa R aberta |
+| 5.9 | 2026-12-25 | §7: confirmado que a auditoria externa cobriu `2640281`; etapa L aprovada com ressalvas |

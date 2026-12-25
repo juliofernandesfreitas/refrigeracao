@@ -11,9 +11,11 @@ Leia primeiro: [`CLAUDE.md`](../../../CLAUDE.md), este arquivo e o [BCCT-16](../
 | Integração | Cada merge em `bcct/r-integracao` depende de autorização do Júlio |
 | CI | `.github/workflows/bcct.yml`: só valida |
 
-## Decisão pendente do Júlio
+## Auditoria externa: questão encerrada
 
-- BCCT-16 §8, item 2: se a auditoria externa cobriu `2640281` (PR #115) ou só `e63e020` (PR #95).
+Confirmado pelo Júlio em 2026-12-25: a auditoria externa contemplou o commit **`2640281`** (PR #115), e não somente o `e63e020` (PR #95). A etapa L está **aprovada com ressalvas**. Não perguntar de novo ([BCCT-16](../BCCT-16-PROTOCOLO-MULTIAGENTE.md), §8).
+
+**Agora:** o Júlio encaminha os contratos da Fase 1 ([PR #155](https://github.com/juliofernandesfreitas/refrigeracao/pull/155)) ao Antigravity, para revisão independente. A Fase 2 só começa depois do resultado.
 
 ## Não fazer
 
@@ -28,3 +30,4 @@ Leia primeiro: [`CLAUDE.md`](../../../CLAUDE.md), este arquivo e o [BCCT-16](../
 | 2026-12-25 | Claude Code | Fase 0: branch criada, `main` incorporada, protocolo registrado (`f72a7dc`) |
 | 2026-12-25 | Júlio | Aceitou a base e abriu a Fase 1 com as recomendações 3 a 7 |
 | 2026-12-25 | Claude Code | CI, `AGENTS.md` e correção da RSV-0079 (`4fa76ea`) |
+| 2026-12-25 | Júlio | Confirmou que a auditoria externa cobriu `2640281`; L aprovada com ressalvas; aguardar a revisão do Antigravity antes da Fase 2 |
