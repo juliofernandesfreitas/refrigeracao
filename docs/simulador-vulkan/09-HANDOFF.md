@@ -42,9 +42,9 @@ Evoluir o simulador existente no aplicativo **Refrigeração** (`juliofernandesf
 ## 4. Branch e Commit de Referência
 
 - **Branch a usar:** `feat/simulador-vulkan`.
-- **Checkpoint:** `ccb541a` (V0.1 Parte 3); os commits posteriores são só de documentação.
+- **Checkpoint:** `bd8e420`: V0.1 Parte 3 (`ccb541a`), A-08 (`ed4c268`), validação em `ubuntu-latest` e correção do cache de *pipeline*.
 - **Contém** a `main` até `e2c1af1`. Os vínculos com ela dependem dos *merge commits*: nunca *squash* ou *rebase*.
-- **CI:** aprovada em `ccb541a` ([execução 51719827500](https://github.com/juliofernandesfreitas/refrigeracao/actions/runs/51719827500)).
+- **CI:** aprovada em `bd8e420` ([execução 51725180803](https://github.com/juliofernandesfreitas/refrigeracao/actions/runs/51725180803)).
 - **Branches anteriores** (`claude/zealous-maxwell-3om0h6` e `claude/simulador-integracao-main`): mantidas; não apagar sem autorização.
 
 ---
@@ -132,7 +132,7 @@ Formalizadas em [`05-DECISOES-TECNICAS.md`](./05-DECISOES-TECNICAS.md) (ADR-001 
 
 - **A-08 (obrigatória antes da `main`): corrigida** em `feat/simulador-vulkan`; o `apk.yml` ainda não rodou com a mudança, porque ele publica. No dia da integração à `main`:
   - o `apk.yml` mudou, então o Actions não consegue atualizar a branch `claude/publicar` (aviso no próprio arquivo): refazê-la à mão uma vez, senão a atualização pela prévia do PR 23 para sem alarme. O APK e a branch `atualizacoes` não dependem disso;
-  - a publicação usa `ubuntu-latest` (hoje `ubuntu-26.04`) e a validação usa `ubuntu-24.04`; a compilação do motor nunca foi vista na imagem mais nova;
+  - a validação e a publicação usam a mesma imagem (`ubuntu-latest`, hoje `ubuntu-26.04`);
   - o `apk.yml` não roda `auditar-apk.sh` antes de publicar; a proteção é a CI do PR;
 - **`REV-07`** (revisão técnica independente externa): autorizada e ainda não executada ([`14`](./14-INSTRUCOES-ANTIGRAVITY.md));
 - **Teste funcional** da PoC e do app integrado no Galaxy S25 Ultra: **adiado, não aprovado**;

@@ -4,7 +4,7 @@
 **Agente responsável pelo checkpoint:** Claude Code  
 **Branch ativa:** `feat/simulador-vulkan`  
 **Commit da `main` integrado:** `e2c1af1` (base original do simulador: `3cd7f5e`)  
-**Checkpoint atual:** `ccb541a` (V0.1 Parte 3); anterior: `6ce515e` (merge do PR 152)  
+**Checkpoint atual:** `bd8e420` (Parte 3, A-08 e validação na imagem da publicação); anterior: `ccb541a` (V0.1 Parte 3)  
 **Status de implementação:** V0.1 Partes 1, 2 e 3 implementadas em `feat/simulador-vulkan` (ADR-014). **Nada foi executado em aparelho ou emulador**; teste funcional e *benchmarks* adiados pelo proprietário e **não aprovados**. O simulador do app continua no Canvas 2D. `REV-07` encaminhada ao Antigravity ([`14`](./14-INSTRUCOES-ANTIGRAVITY.md)); partes seguintes, Vulkan Compute, motores científicos e merge na `main` sem autorização.
 
 > [!IMPORTANT]

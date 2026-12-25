@@ -39,13 +39,13 @@
 | Item | Situação em 2026-12-25 |
 |---|---|
 | Repositório | `juliofernandesfreitas/refrigeracao` (**público**: nunca registrar dados pessoais, chaves ou senhas) |
-| Branch de integração do simulador | `feat/simulador-vulkan` (último checkpoint: `ccb541a`) |
+| Branch de integração do simulador | `feat/simulador-vulkan` (último checkpoint: `bd8e420`) |
 | Incorporados | [PR 151](https://github.com/juliofernandesfreitas/refrigeracao/pull/151) (`e232530`) e [PR 152](https://github.com/juliofernandesfreitas/refrigeracao/pull/152) (`6ce515e`), 2026-12-25 |
 | Branches anteriores | `claude/zealous-maxwell-3om0h6` e `claude/simulador-integracao-main`, mantidas |
 | Branch a usar | `feat/simulador-vulkan` |
 | `main` | `e2c1af1`, contida em `feat/simulador-vulkan`; não alterada |
 | Documentação | `docs/simulador-vulkan/` em `feat/simulador-vulkan` |
-| Checkpoint | `ccb541a` (V0.1 Parte 3); CI: aprovada em `ccb541a` ([execução 51719827500](https://github.com/juliofernandesfreitas/refrigeracao/actions/runs/51719827500)) |
+| Checkpoint | `bd8e420`; CI aprovada ([execução 51725180803](https://github.com/juliofernandesfreitas/refrigeracao/actions/runs/51725180803)) |
 
 **Ordem de leitura para economizar cota:** [`09-HANDOFF.md`](./09-HANDOFF.md) → este documento → [`04-ESTADO-ATUAL.md`](./04-ESTADO-ATUAL.md) → só os documentos que a tarefa citar. A leitura integral de `00` a `10` é para quando o proprietário pedir ou para mudanças de arquitetura.
 
@@ -100,6 +100,7 @@ Em caso de divergência: **o repositório vale mais que qualquer conversa**; o r
 | 2026-12-25 | A falta de NDK e CMake no `apk.yml` (A-08) é pendência **obrigatória** antes de qualquer integração à `main` | Proprietário |
 | 2026-12-25 | Sem alteração na `main`, sem APK de produção e sem Releases | Proprietário |
 | 2026-12-25 | Autorizar a correção do `apk.yml` (NDK e CMake) em `feat/simulador-vulkan`, sem tocar na `main` | Proprietário |
+| 2026-12-25 | Autorizar o `simulador.yml` a usar a mesma imagem da publicação | Proprietário |
 | 2026-12-25 | `REV-07` sobre `ccb541a` em vez de `316516d`, para uma só passada cobrir a Parte 3 | Agente (o proprietário pode revisar) |
 
 ### 4.3 Decisões em aberto (do proprietário)

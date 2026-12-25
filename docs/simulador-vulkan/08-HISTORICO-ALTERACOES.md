@@ -168,3 +168,13 @@ Todas as alterações relevantes do projeto Simulador Vulkan são registradas aq
 - **Mudança:** etapa que instala o NDK `28.2.13676358` e o CMake `3.31.6` **antes** das publicações. Se ela falhar, nem a atualização web nem o APK saem.
 - **Teste novo:** `tests/apk-motor-nativo.test.ts` confere que `apk.yml` e `simulador.yml` instalam as versões do `build.gradle` e que o `apk.yml` o faz antes de publicar. Falhava antes da correção.
 - **Ensaios:** em [`06`](./06-VALIDACAO-E-TESTES.md). O `apk.yml` não foi executado, porque ele publica.
+
+---
+
+## [Validação na imagem da publicação] — 2026-12-25
+
+- **Autorizada pelo proprietário**, só em `feat/simulador-vulkan`.
+- **Mudança (`670fdda`):** o `simulador.yml` passa de `ubuntu-24.04` para `ubuntu-latest`, o mesmo rótulo do `apk.yml`; `tests/apk-motor-nativo.test.ts` confere que os dois coincidem.
+- **O que apareceu:** dois testes do cache de *pipeline* falharam. O Vulkan por software do Mesa 26.2.4 escreve os 32 bytes do cabeçalho do cache, mas informa 20. É defeito desse *driver* de computador; nada indica que exista na Adreno.
+- **Correção no motor (`bd8e420`):** ele gravava esse cache truncado e o regravava a cada sessão, embora fosse recusá-lo ao abrir. Agora confere antes de gravar. Teste novo: `truncatedCacheIsNotSaved`, que falhava antes.
+- **Nos testes:** o tamanho informado pelo *driver* é corrigido só no ambiente de teste, para a gravação do cache continuar coberta nas duas versões.

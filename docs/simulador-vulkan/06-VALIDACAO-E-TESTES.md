@@ -82,3 +82,13 @@ O comando foi extraído do próprio `apk.yml` e executado no computador, em SDKs
 | Vitest | 89 arquivos / 1109 testes |
 
 **Não verificado:** o `apk.yml` no GitHub, a compilação em `ubuntu-26.04` e a assinatura do app (o ensaio usou a chave de depuração).
+
+## Validação em `ubuntu-latest` de 2026-12-25 (`bd8e420`)
+
+| Verificação | Resultado |
+|---|---|
+| Primeira execução no `ubuntu-26.04` ([51724405630](https://github.com/juliofernandesfreitas/refrigeracao/actions/runs/51724405630)) | **reprovada**: 2 verificações do cache de *pipeline* (causa em [`08`](./08-HISTORICO-ALTERACOES.md)) |
+| Reprodução em Ubuntu 26.04.1 no ambiente remoto | mesmas 2 falhas antes; superfície 126/126 e recuperação 248/248 depois |
+| Ubuntu 24.04 | `ctest` 5/5 |
+| ASan/UBSan e ThreadSanitizer (superfície e recuperação) | sem avisos, nas condições da Parte 3 |
+| CI no `ubuntu-26.04` | **aprovada** em todas as etapas, inclusive `assembleRelease` e auditoria dos APKs ([51725180803](https://github.com/juliofernandesfreitas/refrigeracao/actions/runs/51725180803)) |
