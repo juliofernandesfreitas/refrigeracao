@@ -1,0 +1,32 @@
+id: GRZ-0024
+tipo: grandeza
+titulo: "Razão de mistura (massa de vapor por massa de ar seco)"
+versao: 1
+situacao: Analisada
+natureza: consolidado
+revisao: R0
+estado:
+  conteudo: E2
+  validacao: VC0
+  autorizacao: A0
+no_principal: TX-16.3
+nos_secundarios: [TX-16.6]
+simbolo: r
+especie: razao-de-mistura
+dimensao: {}
+unidade_si: "1"
+unidades_aceitas:
+  - unidade: "g/kg"
+    fator: 0.001
+    nota: "gramas de vapor por quilograma de ar seco"
+fontes:
+  - ref: WMO-NO8-V1-2024
+    local: "Anexo 4.A, item (1), eq. (4.A.1), p. 193; item (2), umidade específica, para distinguir, p. 193"
+  - ref: BIPM-SI-2019
+    local: "§5.4.7, p. 146 (grandezas de unidade um; razões podem ser escritas com as unidades, como g/kg)"
+notas: "Massa de vapor de água dividida pela massa de ar seco que o acompanha. É a que aparece na carta psicrométrica e que muitos chamam de umidade absoluta; aqui esse nome fica com a GRZ-0023, como na OMM. Não é a umidade específica, que divide pela massa de ar úmido."
+historico:
+  - versao: 1
+    data: "2026-12-25"
+    por: Claude Code
+    nota: "Criada na Fase 2 da etapa R (RSV-0080), com as fontes registradas pela R-B na F2-RB-1. Separada da GRZ-0023 por proposta da R-B, para duas grandezas não ficarem sob o mesmo nome."

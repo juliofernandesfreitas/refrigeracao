@@ -1,0 +1,28 @@
+id: GRZ-0022
+tipo: grandeza
+titulo: "Umidade relativa (em relação à água líquida)"
+versao: 1
+situacao: Analisada
+natureza: consolidado
+revisao: R0
+estado:
+  conteudo: E2
+  validacao: VC0
+  autorizacao: A0
+no_principal: TX-16.3
+nos_secundarios: [TX-16.9]
+simbolo: U_w
+especie: umidade-relativa
+dimensao: {}
+unidade_si: "1"
+fontes:
+  - ref: WMO-NO8-V1-2024
+    local: "Anexo 4.A, item (15), eq. (4.A.15), p. 194; item (17), abaixo de 0 °C, e nota de validade, p. 195"
+  - ref: BIPM-SI-2019
+    local: "§5.4.7, p. 146 (grandezas de unidade um; razões podem ser escritas com as unidades, como g/kg)"
+notas: "Razão entre a fração molar de vapor de água no ar e a que ele teria se estivesse saturado em relação à água líquida, na mesma pressão e temperatura. Vai como fração, de 0,5 para 50 %, porque o leitor de unidades do registro não lê “%”. Abaixo de 0 °C, a OMM continua usando a água líquida como referência; a umidade relativa ao gelo é outra grandeza. A definição não se aplica quando a pressão do ar é menor que a de saturação."
+historico:
+  - versao: 1
+    data: "2026-12-25"
+    por: Claude Code
+    nota: "Criada na Fase 2 da etapa R (RSV-0080), com as fontes registradas pela R-B na F2-RB-1. Necessária às condições de ensaio da PQ-03."

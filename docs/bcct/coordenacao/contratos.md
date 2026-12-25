@@ -89,18 +89,20 @@ A lista orienta os nomes e não limita. Os da PQ-03 na versão 0.1: `temperatura
 
 ## Pendências de GRZ
 
-O registro tem hoje GRZ-0001 a 0005 e GRZ-0010 a 0015. O eixo de um domínio exige GRZ. A Fase 2 criou três, com apoio na brochura do SI: **diferença de temperatura** (GRZ-0013: superaquecimento, subresfriamento, ΔT do ar), **corrente** (GRZ-0014) e **tensão** (GRZ-0015).
+O registro tem hoje GRZ-0001 a 0005 e GRZ-0010 a 0024. O eixo de um domínio exige GRZ. A Fase 2 criou:
 
-**Faltam** as da tabela abaixo. A brochura do SI não as define; as fontes foram registradas na F2-RB-1 ([`revisoes/F2-fontes-rsv0080-rsv0081-por-r-b.md`](revisoes/F2-fontes-rsv0080-rsv0081-por-r-b.md)), e a R-A vai criar as GRZ:
+| GRZ | Grandeza | Com o que não se confunde |
+|---|---|---|
+| 0013 | Diferença de temperatura (superaquecimento, subresfriamento, ΔT do ar) | Temperatura (GRZ-0002) |
+| 0014 e 0015 | Corrente e tensão | — |
+| 0016 e 0017 | Pressão manométrica; diferença de pressão | Pressão absoluta (GRZ-0001) e uma com a outra |
+| 0018 e 0019 | Potência elétrica ativa; capacidade frigorífica | Uma com a outra: as duas em W |
+| 0020 | Vazão mássica | Vazão volumétrica, ainda sem GRZ |
+| 0021 | COP de resfriamento | COP de aquecimento, ainda sem GRZ |
+| 0022 | Umidade relativa, como fração | Umidade relativa ao gelo, ainda sem GRZ |
+| 0023 e 0024 | Umidade absoluta (vapor por volume); razão de mistura (vapor por massa de ar seco) | Uma com a outra: na prática, as duas são chamadas de umidade absoluta |
 
-| Grandeza | Por que uma genérica não serve |
-|---|---|
-| Pressão manométrica e diferença de pressão | Mesma unidade da pressão absoluta; trocá-las desloca o valor em cerca de uma atmosfera |
-| Potência elétrica ativa e capacidade frigorífica | As duas em W: “potência” genérica deixaria confundir uma com a outra |
-| Vazão mássica, COP | O COP depende da fronteira do sistema e do que entra na potência |
-| Umidade relativa e umidade absoluta | Adimensionais, com definições próprias |
-
-**Sem elas, um C2 ou C4 com esses eixos não pode ser congelado, e um C6 também não.** A R-B abre e registra a fonte da definição; a R-A cria a GRZ (BCCT-16 §5.3 e §5.4).
+A GRZ dá a grandeza. Os dois pontos de uma diferença, a fronteira do COP e o lado em que a capacidade foi medida são do documento. O que ainda não tem GRZ continua podendo ser proposto, não congelado.
 
 A pressão absoluta (GRZ-0001) não serve para leitura de manômetro.
 
@@ -118,7 +120,7 @@ JCGM 100:2008, aberto em 2026-12-25 pelo endereço registrado em `bcct/fontes/JC
 | Correlação por mesmo instrumento, padrão ou referência | 5.2.4, p. 22 |
 | k = 2 dá aproximadamente 95 % | 6.3.3, p. 24 |
 | Retangular: 95 % com k = 1,65; 100 % com k = √3 | G.1.3, nota, p. 70 |
-| Welch–Satterthwaite (**ainda não usada**; é da propagação, na Fase 2) | G.4.1 e G.4.2, eq. (G.2b), pp. 73–74 |
+| Welch–Satterthwaite, usada em [`incerteza.ts`](../../../tools/bcct/bancada/incerteza.ts) | G.4.1 e G.4.2, eq. (G.2b), pp. 73–74 |
 | Em U (arco-seno): a/√2 | H.1.3.4, p. 82 |
 
 **Wilson (1927)**, fonte primária do intervalo, aberta em 2026-12-25 (`bcct/fontes/WILSON-1927.yaml`). A função `wilson95` segue a solução da p. 209. A semi-largura `R` da p. 210 está impressa sem o fator λ e não deve ser usada.
@@ -153,3 +155,4 @@ JCGM 100:2008, aberto em 2026-12-25 pelo endereço registrado em `bcct/fontes/JC
 | 0.2, aceita | 2026-12-25 | Aceite do Júlio, com quatro decisões ([BCCT-16](../BCCT-16-PROTOCOLO-MULTIAGENTE.md) §8). Nenhuma regra mudou |
 | 0.3 | 2026-12-25 | Casos de borda A1 a A7 da R-B. O C6 ganha `familia_da_metrica` e `transformacao`; antes, o limite era deduzido do nome. `superado` passa a ter as exigências do congelado. Os outros contratos só mudam o número. Documento 0.2 não é aceito pela 0.3, e não existe nenhum real |
 | 0.3, aceita | 2026-12-25 | Aceite do Júlio ([BCCT-16](../BCCT-16-PROTOCOLO-MULTIAGENTE.md) §8). Nenhuma regra mudou. Wilson (1927) sai de “a confirmar” |
+| 0.3, sem mudança | 2026-12-25 | GRZ-0016 a 0024 criadas; a seção “Pendências de GRZ” foi reescrita. Nenhuma regra mudou |

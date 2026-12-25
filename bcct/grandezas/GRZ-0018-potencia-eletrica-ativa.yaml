@@ -1,0 +1,36 @@
+id: GRZ-0018
+tipo: grandeza
+titulo: "Potência elétrica ativa"
+versao: 1
+situacao: Analisada
+natureza: consolidado
+revisao: R0
+estado:
+  conteudo: E2
+  validacao: VC0
+  autorizacao: A0
+no_principal: TX-22.1
+nos_secundarios: [TX-22.7]
+simbolo: P_el
+especie: potencia-eletrica-ativa
+dimensao:
+  massa: 1
+  comprimento: 2
+  tempo: -3
+unidade_si: "W"
+unidades_aceitas:
+  - unidade: "kW"
+    fator: 1000
+fontes:
+  - ref: MARTINSONS-ET-AL-2013
+    local: "potência ativa, potência aparente e fator de potência, p. 291; P como média de u(t)·i(t) num período, eq. (17), p. 295"
+  - ref: OIML-D2-2007
+    local: "watt, §2.3.11, p. 7; potência elétrica em W, p. 5"
+  - ref: BIPM-SI-2019
+    local: "Tabela 4 (watt, W = J/s, p. 133)"
+notas: "Valor médio, num período da rede, do produto da tensão pela corrente instantâneas. Não é a potência aparente (tensão eficaz × corrente eficaz, em VA): as duas só coincidem com fator de potência 1. O que está incluído (só o compressor, ou também ventiladores e controles) é o documento que diz. Não é a capacidade frigorífica (GRZ-0019), embora as duas sejam em W."
+historico:
+  - versao: 1
+    data: "2026-12-25"
+    por: Claude Code
+    nota: "Criada na Fase 2 da etapa R (RSV-0080), com as fontes registradas pela R-B na F2-RB-1. Necessária aos eixos da PQ-03."
