@@ -449,3 +449,9 @@ O proprietário autorizou só a análise documental e geométrica do Maneurop MT
 - **Verificado:** 118 sólidos válidos; nenhuma interferência entre peça móvel e as demais, a cada 15° de um giro (formas ilustrativas); pranchas conferidas visualmente.
 - **Não verificado:** viabilidade no aparelho (só análise de código); dimensões internas reais; sentido de giro; peças fixas entre si.
 - **Sem** código do app, renderizador, BCCT, APK ou merge; `npm test` não foi rodado porque nenhum código do app mudou. Próximo passo: o Júlio escolhe a proposta; a 2B.4-B pede autorização própria.
+
+---
+
+## [2B.4-A3: proposta escolhida] — 2026-12-25
+
+- O Júlio escolheu a **proposta 3, visualização híbrida** ([`21`](21-PROPOSTAS-VISUAIS-A3.md)). A escolha não autoriza a 2B.4-B. Só documentos mudaram.

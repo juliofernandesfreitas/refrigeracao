@@ -149,13 +149,13 @@ Formalizadas em [`05-DECISOES-TECNICAS.md`](./05-DECISOES-TECNICAS.md) (ADR-001 
 
 ## 14. Próxima Ação Exata
 
-0. **2B.4-A2 concluída** (2026-12-25): [`19-CONCEPCAO-MECANICA-MTZ80.md`](./19-CONCEPCAO-MECANICA-MTZ80.md), com hierarquia, juntas, cinemática e diagramas próprios; parte da análise [`18`](./18-COMPRESSOR-MTZ80-9VI.md). Dimensões internas são propostas ou estimativas, não dados da Danfoss. Arquivos da Danfoss não entram no repositório. **2B.4-A3 entregue** (2026-12-25): três propostas em [`21`](./21-PROPOSTAS-VISUAIS-A3.md), geradas de um só modelo ([`20`](./20-METODOLOGIA-GEOMETRICA.md)). **Aguardar o proprietário escolher a proposta e autorizar a 2B.4-B**; não iniciar antes.
+0. **2B.4-A2 concluída** (2026-12-25): [`19-CONCEPCAO-MECANICA-MTZ80.md`](./19-CONCEPCAO-MECANICA-MTZ80.md), com hierarquia, juntas, cinemática e diagramas próprios; parte da análise [`18`](./18-COMPRESSOR-MTZ80-9VI.md). Dimensões internas são propostas ou estimativas, não dados da Danfoss. Arquivos da Danfoss não entram no repositório. **2B.4-A3 entregue** (2026-12-25): três propostas em [`21`](./21-PROPOSTAS-VISUAIS-A3.md), geradas de um só modelo ([`20`](./20-METODOLOGIA-GEOMETRICA.md)). O proprietário **escolheu a proposta 3 (híbrida)** em 2026-12-25. **Aguardar a autorização da 2B.4-B**; não iniciar antes. Ela precisa decidir como levar o visual ao motor ([`21`](./21-PROPOSTAS-VISUAIS-A3.md) §5).
 Nada em execução. Ficam com o **proprietário**, quando quiser:
 
 1. Conferir no aparelho a paisagem, o giro, as animações e o segundo plano.
 2. Autorizar ou não o merge do PR 177 (só a correção do giro, para o app oficial; publica o app e o APK).
 3. Decidir sobre o PR 157 (relatório da `REV-07`).
-4. Escolher a proposta visual da 2B.4-A3 ([`21`](./21-PROPOSTAS-VISUAIS-A3.md)) e, quando quiser, autorizar a 2B.4-B.
+4. Quando quiser, autorizar a **2B.4-B** (proposta híbrida já escolhida, [`21`](./21-PROPOSTAS-VISUAIS-A3.md)).
 
 ---
 

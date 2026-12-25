@@ -1,6 +1,6 @@
 # 21 — Propostas visuais do MTZ80-9VI (2B.4-A3)
 
-**Data:** 2026-12-25 · **Situação:** três propostas prontas, **aguardando a escolha do proprietário** · **Método:** [`20`](20-METODOLOGIA-GEOMETRICA.md) · **Base:** [`18`](18-COMPRESSOR-MTZ80-9VI.md), [`19`](19-CONCEPCAO-MECANICA-MTZ80.md)
+**Data:** 2026-12-25 · **Situação:** o proprietário **escolheu a proposta 3 (híbrida)** em 2026-12-25; a 2B.4-B aguarda autorização · **Método:** [`20`](20-METODOLOGIA-GEOMETRICA.md) · **Base:** [`18`](18-COMPRESSOR-MTZ80-9VI.md), [`19`](19-CONCEPCAO-MECANICA-MTZ80.md)
 
 As três usam **o mesmo modelo** (mesmas peças, identificadores e poses). O que muda é a linguagem visual. Representação **ilustrativa**, sem simulação física; geometria própria.
 
@@ -31,7 +31,7 @@ As três usam **o mesmo modelo** (mesmas peças, identificadores e poses). O que
 - **Força:** une realismo e didática; o conjunto por cor já é a unidade de destaque e de inspeção.
 - **Fraqueza:** mais informação na tela; no celular os rótulos terão de aparecer por toque, não todos juntos.
 
-**Recomendação:** proposta 3, usando a planta em corte para a animação e o detalhe de válvulas da proposta 1 na inspeção. A escolha é do proprietário.
+**Recomendação:** proposta 3, usando a planta em corte para a animação e o detalhe de válvulas da proposta 1 na inspeção. **Escolha do proprietário (2026-12-25): proposta 3.** O complemento com as vistas da proposta 1 segue como sugestão, a decidir na 2B.4-B.
 
 ## 4. Dimensões: o que é verificado, estimado e proposto
 
