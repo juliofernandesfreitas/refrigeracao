@@ -89,7 +89,18 @@ A lista orienta os nomes e não limita. Os da PQ-03 na versão 0.1: `temperatura
 
 ## Pendências de GRZ
 
-O registro tem hoje GRZ-0001 a 0005 e GRZ-0010 a 0012. O eixo de um domínio exige GRZ, e **faltam** as de: diferença de temperatura (superaquecimento, subresfriamento, ΔT do ar), pressão manométrica e diferença de pressão, corrente, tensão, potência elétrica, capacidade frigorífica, vazão mássica, COP, umidade relativa e absoluta. Nenhuma foi criada aqui. **Sem elas, um C2 ou C4 com esses eixos não pode ser congelado, e um C6 também não.** Criá-las cabe à R-A (BCCT-16 §5.4) e fica para tarefa autorizada.
+O registro tem hoje GRZ-0001 a 0005 e GRZ-0010 a 0015. O eixo de um domínio exige GRZ. A Fase 2 criou três, com apoio na brochura do SI: **diferença de temperatura** (GRZ-0013: superaquecimento, subresfriamento, ΔT do ar), **corrente** (GRZ-0014) e **tensão** (GRZ-0015).
+
+**Faltam**, porque a brochura do SI não as define e nenhuma outra fonte aberta no registro foi achada para elas:
+
+| Grandeza | Por que uma genérica não serve |
+|---|---|
+| Pressão manométrica e diferença de pressão | Mesma unidade da pressão absoluta; trocá-las desloca o valor em cerca de uma atmosfera |
+| Potência elétrica ativa e capacidade frigorífica | As duas em W: “potência” genérica deixaria confundir uma com a outra |
+| Vazão mássica, COP | O COP depende da fronteira do sistema e do que entra na potência |
+| Umidade relativa e umidade absoluta | Adimensionais, com definições próprias |
+
+**Sem elas, um C2 ou C4 com esses eixos não pode ser congelado, e um C6 também não.** A R-B abre e registra a fonte da definição; a R-A cria a GRZ (BCCT-16 §5.3 e §5.4).
 
 A pressão absoluta (GRZ-0001) não serve para leitura de manômetro.
 

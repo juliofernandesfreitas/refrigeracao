@@ -49,6 +49,7 @@ export const VOCABULARIO_ESPECIES: readonly string[] = [
   'pressao', 'temperatura-termodinamica', 'temperatura-celsius', 'diferenca-de-temperatura', 'massa-molar', 'massa-especifica',
   'entalpia-especifica', 'volume-especifico', 'constante-especifica-do-gas', 'capacidade-termica-especifica', 'entropia-especifica',
   'densidade-volumetrica-de-energia', 'energia', 'momento-de-forca', 'frequencia', 'atividade', 'dose-absorvida', 'kerma', 'equivalente-de-dose',
+  'corrente-eletrica', 'diferenca-de-potencial-eletrico',
 ];
 /** Regra 8: sinônimos explícitos → espécie do vocabulário (as regras 3 a 5 valem pela espécie normalizada). */
 export const SINONIMOS_ESPECIE: Readonly<Record<string, string>> = {

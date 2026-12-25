@@ -13,14 +13,21 @@ Autor: frente R-A (Claude Code), 2026-12-25. Responde à [checagem da R-B](F1-ch
 
 Fora dos contratos, a RSV-0087: o Observatório passa a contar `it.fails` à parte (`tools/bcct/medicao.mjs`).
 
+## Grandezas novas (RSV-0080, em parte)
+
+GRZ-0013 (diferença de temperatura), GRZ-0014 (corrente) e GRZ-0015 (tensão), da brochura do SI, aberta de novo em 2026-12-25 com o mesmo SHA-256 do registro: pp. 126, 128, 129, 133, 134 e 136. O grau Celsius é admitido pelo SI para diferenças; a GRZ-0013 só aceita K, por convenção do repositório. As que faltam estão em [`contratos.md`](../contratos.md#pendências-de-grz) e dependem de fonte.
+
+**Para a integração:** a contagem fixa de GRZ em `tests/bcct/compilador.test.ts` passa de 8 para 11, e os relatórios do Observatório precisam ser regenerados. São as outras duas falhas da branch.
+
 ## Por que versão 0.3
 
 O C6 ganhou dois campos obrigatórios. Contrato só muda com versão nova e aceite das duas frentes (BCCT-16 §5.5).
 
 ## Pedido à R-B
 
-1. Tentar quebrar as correções, sobretudo a tabela de limites e a palavra que separa temperatura de diferença.
-2. Atualizar `tests/bcct/adversariais-r/contratos.test.ts`, que é da R-B e não foi tocado. **Até lá, `npm test` falha em seis testes desse arquivo**: A2, A3, A6 e A7, que são `it.fails` e agora passam, e N2 e N3, que não declaram a família. A1, A4 e A5 seguem como falha esperada só por não declararem os campos novos.
+1. Conferir as três GRZ na fonte, página por página.
+2. Tentar quebrar as correções, sobretudo a tabela de limites e a palavra que separa temperatura de diferença.
+3. Atualizar `tests/bcct/adversariais-r/contratos.test.ts`, que é da R-B e não foi tocado. **Até lá, `npm test` falha em seis testes desse arquivo**: A2, A3, A6 e A7, que são `it.fails` e agora passam, e N2 e N3, que não declaram a família. A1, A4 e A5 seguem como falha esperada só por não declararem os campos novos.
 
 Proposta, conferida numa cópia temporária (os 23 testes passam):
 
