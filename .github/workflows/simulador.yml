@@ -19,7 +19,8 @@ concurrency:
 
 jobs:
   validar:
-    runs-on: ubuntu-24.04
+    # A mesma imagem do apk.yml: um problema com ela aparece aqui, e não na publicação.
+    runs-on: ubuntu-latest
     timeout-minutes: 45
     env:
       # Sem UTF-8 o teste de nomes acentuados em ZIP (visualizador) falha.

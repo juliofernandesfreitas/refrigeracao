@@ -20,6 +20,12 @@ describe('NDK e CMake do motor nativo nos workflows', () => {
     expect(instala).toBeLessThan(yml.indexOf('./gradlew'));
   });
 
+  it('a validação usa a mesma imagem da publicação', () => {
+    const imagem = (arquivo: string) => /runs-on: (\S+)/.exec(ler(`.github/workflows/${arquivo}`))?.[1];
+    expect(imagem('apk.yml')).toBeTruthy();
+    expect(imagem('simulador.yml')).toBe(imagem('apk.yml'));
+  });
+
   it('apk.yml instala antes de publicar qualquer coisa', () => {
     const yml = ler('.github/workflows/apk.yml');
     const instala = yml.indexOf('--install "ndk;');
