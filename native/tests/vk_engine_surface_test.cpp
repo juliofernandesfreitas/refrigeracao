@@ -111,6 +111,11 @@ void brokenShaders() {
     CHECK(engine.failureReason() == "pipeline_failed");
 }
 
+PFN_vkGetPipelineCacheData realCacheData = nullptr;
+VKAPI_ATTR VkResult VKAPI_CALL fullCacheData(VkDevice device, VkPipelineCache cache, std::size_t* size, void* data) {
+    return cacheDataWithFullHeader(realCacheData, device, cache, size, data);
+}
+
 void pipelineCache() {
     const std::string path = (std::filesystem::temp_directory_path() / "refsim_engine_test_cache.bin").string();
     std::ofstream(path, std::ios::binary) << "isto nao e um cache de pipeline";
@@ -120,9 +125,12 @@ void pipelineCache() {
         engine.setResumed(true);
         CHECK(attach(engine));
         CHECK(advances(engine, 1));
+        realCacheData = vkGetPipelineCacheData;  // so a gravacao usa este ponteiro, e ela ainda nao foi pedida
+        vkGetPipelineCacheData = fullCacheData;
         engine.trimMemory();
         CHECK(waitFor([&] { return std::filesystem::file_size(path) != corrupted; }));
     }
+    vkGetPipelineCacheData = realCacheData;
     CHECK(std::filesystem::file_size(path) >= 32);
     std::filesystem::remove(path);
 }
