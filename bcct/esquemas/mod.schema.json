@@ -1,0 +1,30 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://bcct.invalid/esquemas/mod.schema.json",
+  "title": "BCCT · MOD · modelo",
+  "description": "Conjunto de equações e hipóteses que descreve um sistema (BCCT-12 §4.1).",
+  "type": "object",
+  "$ref": "comum.schema.json#/$defs/cabecalhoConhecimento",
+  "required": ["no_principal"],
+  "properties": {
+    "id": { "$ref": "comum.schema.json#/$defs/idMOD" },
+    "tipo": { "const": "modelo" },
+    "equacoes": { "type": "array", "uniqueItems": true, "items": { "$ref": "comum.schema.json#/$defs/idEQ" } },
+    "hipoteses": { "type": "array", "items": { "$ref": "comum.schema.json#/$defs/texto" } },
+    "entradas": { "type": "array", "items": { "$ref": "comum.schema.json#/$defs/idOuNome" } },
+    "saidas": { "type": "array", "items": { "$ref": "comum.schema.json#/$defs/idOuNome" } },
+    "validade": { "$ref": "comum.schema.json#/$defs/texto" },
+    "deducao": { "type": "string", "pattern": "^deducoes/[A-Za-z0-9_.-]+\\.md$" },
+    "incerteza_de_modelo": { "$ref": "comum.schema.json#/$defs/texto" },
+    "casos": { "type": "array", "uniqueItems": true, "items": { "$ref": "comum.schema.json#/$defs/idCV" } }
+  },
+  "allOf": [
+    { "$ref": "comum.schema.json#/$defs/camposConhecimento" },
+    {
+      "$comment": "Formalizado (E3): ao menos uma equação, as hipóteses e o domínio de validade.",
+      "if": { "$ref": "comum.schema.json#/$defs/emE3" },
+      "then": { "required": ["equacoes", "hipoteses", "validade"], "properties": { "equacoes": { "minItems": 1 }, "hipoteses": { "minItems": 1 } } }
+    }
+  ],
+  "unevaluatedProperties": false
+}

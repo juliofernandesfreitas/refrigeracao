@@ -1,0 +1,73 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://bcct.invalid/esquemas/prp.schema.json",
+  "title": "BCCT · PRP · propriedade ou conjunto de dados",
+  "description": "Metadados de uma tabela ou dado (BCCT-12 §6): fonte, faixa, passo, gerador, equação de estado, incerteza e hash. Os números ficam no pacote gerado. P-04 (2026-12-09): dado derivado do REFPROP só ganha arquivo depois da conferência da licença.",
+  "type": "object",
+  "$ref": "comum.schema.json#/$defs/cabecalhoConhecimento",
+  "required": ["no_principal", "origem_dos_dados", "licenca_dos_dados"],
+  "properties": {
+    "id": { "$ref": "comum.schema.json#/$defs/idPRP" },
+    "tipo": { "const": "propriedade" },
+    "fluido": { "$ref": "comum.schema.json#/$defs/texto" },
+    "grandezas": { "type": "array", "uniqueItems": true, "items": { "$ref": "comum.schema.json#/$defs/idGRZ" } },
+    "faixa": { "$ref": "comum.schema.json#/$defs/texto" },
+    "passo": { "$ref": "comum.schema.json#/$defs/texto" },
+    "gerador": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["script"],
+      "properties": {
+        "script": { "$ref": "comum.schema.json#/$defs/caminho" },
+        "ferramenta": { "$ref": "comum.schema.json#/$defs/texto" },
+        "versao": { "$ref": "comum.schema.json#/$defs/texto" }
+      }
+    },
+    "equacao_de_estado": { "anyOf": [{ "$ref": "comum.schema.json#/$defs/refFonte" }, { "$ref": "comum.schema.json#/$defs/texto" }] },
+    "incerteza": { "$ref": "comum.schema.json#/$defs/texto" },
+    "origem_dos_dados": {
+      "type": "array",
+      "minItems": 1,
+      "uniqueItems": true,
+      "items": { "enum": ["coolprop", "refprop", "publicacao", "fabricante", "medicao", "outro"] }
+    },
+    "licenca_dos_dados": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["situacao"],
+      "properties": {
+        "situacao": { "enum": ["conferida", "a-conferir", "nao-se-aplica"] },
+        "data": { "$ref": "comum.schema.json#/$defs/data" },
+        "ref": { "$ref": "comum.schema.json#/$defs/chaveFonte" },
+        "nota": { "$ref": "comum.schema.json#/$defs/texto" }
+      },
+      "if": { "required": ["situacao"], "properties": { "situacao": { "const": "conferida" } } },
+      "then": { "required": ["data"] }
+    },
+    "arquivo": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["caminho", "sha256", "formato"],
+      "properties": {
+        "caminho": { "$ref": "comum.schema.json#/$defs/caminho" },
+        "sha256": { "$ref": "comum.schema.json#/$defs/sha256" },
+        "formato": { "enum": ["json", "float32"] }
+      }
+    }
+  },
+  "allOf": [
+    { "$ref": "comum.schema.json#/$defs/camposConhecimento" },
+    {
+      "$comment": "P-04: nada derivado do REFPROP é publicado antes de conferir a licença. O metadado pode existir; o arquivo de dados, não.",
+      "if": {
+        "required": ["origem_dos_dados", "licenca_dos_dados"],
+        "properties": {
+          "origem_dos_dados": { "contains": { "const": "refprop" } },
+          "licenca_dos_dados": { "not": { "required": ["situacao"], "properties": { "situacao": { "const": "conferida" } } } }
+        }
+      },
+      "then": { "properties": { "arquivo": false } }
+    }
+  ],
+  "unevaluatedProperties": false
+}

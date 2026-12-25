@@ -1,0 +1,42 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://bcct.invalid/esquemas/cv.schema.json",
+  "title": "BCCT · CV · caso de validação",
+  "description": "Entrada, saída esperada, fonte e tolerância (BCCT-12 §4.1), com o grau de independência, o oráculo congelado e o conjunto (§7.9). Verificação não é validação: propósito “validacao” só com independência de experimento ou de campo, e com a relação valida; “verificacao” usa a relação verifica (conferido pelo validador). Uma resposta de IA nunca é saída esperada (§7.9, regra 5).",
+  "type": "object",
+  "$ref": "comum.schema.json#/$defs/cabecalhoConhecimento",
+  "required": ["proposito", "independencia", "conjunto"],
+  "properties": {
+    "id": { "$ref": "comum.schema.json#/$defs/idCV" },
+    "tipo": { "const": "caso" },
+    "proposito": { "enum": ["verificacao", "validacao"] },
+    "independencia": { "$ref": "comum.schema.json#/$defs/independencia" },
+    "entrada": { "type": "object" },
+    "saida_esperada": { "type": "object" },
+    "tolerancia": { "anyOf": [{ "type": "object" }, { "type": "number", "minimum": 0 }, { "$ref": "comum.schema.json#/$defs/texto" }] },
+    "oraculo": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["origem", "versao"],
+      "properties": {
+        "origem": { "$ref": "comum.schema.json#/$defs/texto" },
+        "versao": { "$ref": "comum.schema.json#/$defs/texto" },
+        "data": { "$ref": "comum.schema.json#/$defs/data" },
+        "nota": { "$ref": "comum.schema.json#/$defs/texto" }
+      }
+    },
+    "conjunto": { "description": "aberto ou reservado (quem escreve regras não consulta o reservado; etapa R).", "enum": ["aberto", "reservado"] }
+  },
+  "allOf": [
+    { "$ref": "comum.schema.json#/$defs/camposConhecimento" },
+    {
+      "if": { "required": ["proposito"], "properties": { "proposito": { "const": "validacao" } } },
+      "then": { "properties": { "independencia": { "enum": ["experimento", "campo"] } } }
+    },
+    {
+      "if": { "$ref": "comum.schema.json#/$defs/emE2ouE3" },
+      "then": { "required": ["entrada", "saida_esperada", "tolerancia", "oraculo"] }
+    }
+  ],
+  "unevaluatedProperties": false
+}
