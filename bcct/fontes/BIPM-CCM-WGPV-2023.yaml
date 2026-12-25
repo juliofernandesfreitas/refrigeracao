@@ -1,0 +1,28 @@
+id: BIPM-CCM-WGPV-2023
+tipo: norma
+titulo: "Guideline for reviewers of CMC entries in the field of the CCM WG Pressure and Vacuum: Risk based approach"
+edicao: "CCM Working Group Pressure and Vacuum, 2023-05-16; 9 páginas"
+autor_ou_editor: "Consultative Committee for Mass and Related Quantities (CCM), Working Group Pressure and Vacuum (BIPM)"
+ano: 2023
+identificadores:
+  url: https://www.bipm.org/documents/20126/78439468/CCM-WGPV-Guideline-CMC-risk-based-check.pdf/604dea2c-11f0-844c-67ba-774aa0089bdf
+acesso: direto
+acesso_nota: "PDF baixado do portal oficial do BIPM e conferido em 2026-12-25 (9 páginas). Conferidos: p. 2, classificação dos tipos de pressão (absoluta, manométrica e diferencial) e definição operacional de que pressões diferenciais com pressão de linha igual à atmosférica são categorizadas como pressões manométricas; p. 3, setores E (pressão manométrica negativa) e F (pressão diferencial)."
+hash_original: 7d8c1e10cd96074dc50894398960e9ae399e14bd1e01d1990ffc704180851dd5
+nivel_F: F4
+licenca: "Documento público do BIPM / CCM WG Pressure and Vacuum. Citar e parafrasear; não reproduzir tabelas ou seções."
+avaliacao:
+  metodologia: "Diretriz metrológica do grupo de trabalho de pressão e vácuo do CCM/BIPM para revisão de capacidades de medição e calibração (CMC)."
+  qualidade_da_evidencia: "Documento técnico oficial de comitê consultivo do BIPM."
+  dominio: "Metrologia de pressão de 10^-9 Pa a 10^9 Pa, em meios gasosos e líquidos."
+  condicoes_experimentais: "Diretriz metrológica."
+  aplicabilidade: "Formaliza a relação conceitual entre pressão diferencial (diferença de pressão sob uma pressão de linha) e pressão manométrica (caso particular em que a pressão de linha é a pressão atmosférica local, p. 2), além de cobrir pressão manométrica negativa (p. 3)."
+  atualidade: "Publicado em maio de 2023, vigente."
+  independencia: "Independente do app."
+situacao: vigente
+versao: 1
+historico:
+  - versao: 1
+    data: "2026-12-25"
+    por: "Antigravity (R-B)"
+    nota: "Registrada na etapa R, fase 2 (tarefa F2-RB-1, parte 2), para diferença de pressão e pressão manométrica (RSV-0080)."
