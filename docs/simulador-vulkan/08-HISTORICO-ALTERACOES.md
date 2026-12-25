@@ -392,3 +392,12 @@ Autorizado pelo proprietário; de `624d50c`, mesma identidade e chave ([`06`](./
 - **Sem:** merge na `main`, publicação e 2B.4.
 - **Não verificado:** no aparelho.
 - **Próximo passo:** o proprietário virar o aparelho várias vezes e relatar.
+
+---
+
+## [Giro confirmado no aparelho] — 2026-12-25
+
+O proprietário confirmou o APK de teste 26122520 ("deu certo", [`06`](./06-VALIDACAO-E-TESTES.md)).
+
+- **Sem:** merge na `main`, publicação e 2B.4.
+- **Próximo passo:** o proprietário decide se a correção vai para o app oficial e se autoriza a 2B.4.

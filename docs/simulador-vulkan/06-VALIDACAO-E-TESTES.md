@@ -292,3 +292,9 @@ Autorizado pelo proprietário. Montado de `624d50c` por `tools/simulador/apk-vul
 Conferido no computador: identificador, versão, certificado, `.so` `arm64-v8a` diferente da do 26122519 e `auditar-apk.sh` aprovada. **Não instalado em aparelho por nós.**
 
 **Teste no aparelho:** abrir o simulador em Vulkan e virar entre vertical e horizontal várias vezes, inclusive rápido, com cartão e com inspeção abertos, e voltando do segundo plano. O desenho não pode esticar nem passar por baixo dos botões; se passar, tocar em "Medidas" e enviar a captura.
+
+---
+
+## Giro confirmado no aparelho (2026-12-25)
+
+Depois de receber o APK de teste 26122520 e o roteiro do giro, o proprietário relatou: "deu certo". O desenho esticado ao virar o aparelho fica dado por corrigido na `feat/simulador-vulkan`. O relato não detalha item por item do roteiro, e o desempenho não foi medido. O app oficial (`main`) segue sem a correção.
