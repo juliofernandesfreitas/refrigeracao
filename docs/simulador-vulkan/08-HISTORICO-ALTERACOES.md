@@ -372,3 +372,13 @@ Autorizado pelo proprietário, exclusivamente o APK de teste independente. `vers
 - **Sem:** merge na `main`, publicação do app oficial, entrada em `novidades.ts` e 2B.4.
 - **Não verificado:** instalação e uso em aparelho.
 - **Próximo passo:** relato do proprietário sobre o roteiro de teste.
+
+---
+
+## [Correção: desenho esticado ao girar] — 2026-12-25
+
+Relatada pelo proprietário no APK de teste 26122519. `rhi::surfaceState` usa o tamanho informado pela tela em vez do `currentExtent`; teste nativo novo ([`06`](./06-VALIDACAO-E-TESTES.md)).
+
+- **Sem:** APK novo, merge na `main`, publicação e 2B.4.
+- **Não verificado:** no aparelho. O app oficial (`main`) tem o mesmo trecho antigo.
+- **Próximo passo:** APK de teste com a correção, se o proprietário autorizar.

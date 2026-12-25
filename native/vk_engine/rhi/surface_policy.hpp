@@ -9,7 +9,7 @@
 namespace refsim::rhi {
 
 struct SurfaceState {
-    VkExtent2D window{0, 0};  // currentExtent: tamanho na orientacao atual da janela
+    VkExtent2D window{0, 0};  // tamanho informado pela tela, na orientacao atual da janela
     VkSurfaceTransformFlagBitsKHR transform = VK_SURFACE_TRANSFORM_IDENTITY_BIT_KHR;
 };
 

@@ -262,3 +262,15 @@ Conferido no computador: identificador, versão, certificado, as cinco funções
 5. "Inspecionar" e "Voltar ao circuito"; voltar do Android: cartão, inspeção, tela.
 6. Girar com cartão e com inspeção abertos; "Centralizar"; ir para segundo plano e voltar.
 7. Mudar equipamento e cenário e reabrir; ligar "Explicar ao Cliente" e tocar numa peça.
+
+---
+
+## Retorno do aparelho (26122519) e correção do giro (2026-12-25)
+
+O proprietário testou no Galaxy S25 Ultra e relatou que quase tudo funcionou. **Falha:** ao virar para a horizontal, o desenho às vezes ficava esticado na largura e achatado, por baixo dos botões; virar de novo corrigia, e a falha voltava em outra virada.
+
+**Causa mais provável:** o motor usava o `currentExtent` do Vulkan como tamanho da janela. Se o Android ainda informava o tamanho antigo logo após o giro, a imagem era criada na medida da tela em pé e nada pedia outra depois (o Android não avisa diferença só de tamanho). A captura é compatível: margens não aplicadas e proporção de retrato esticada.
+
+**Correção:** `rhi::surfaceState` passa a usar o tamanho informado pela tela (`surfaceChanged`). Teste `rotationWithStaleSystemSize` em `vk_engine_surface_test`: falhou antes e passou depois; `ctest` 8/8. O trecho é o mesmo do app oficial na `main`, que não recebeu a correção.
+
+**Não verificado no aparelho:** depende de um novo APK de teste. Se a falha aparecer no 26122519, "Medidas" mostra o tamanho usado pelo motor; `1440×3120` com o aparelho deitado confirma a causa.
