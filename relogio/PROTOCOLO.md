@@ -44,6 +44,32 @@ Mensagem (`MessageClient`) no caminho `/refrigeracao/leituras`, cerca de 1 por s
   um envio de cada vez (sem fila). O relógio descarta mensagem com `t` mais de 15 s atrás ou mais velho que a última
   recebida (a internet pode atrasar ou trocar a ordem).
 
+## Pelo nosso servidor (longe do Bluetooth)
+
+Ordem: **Bluetooth**, depois o **nosso servidor** (Firebase Realtime Database), depois o caminho do Google (acima).
+O conteúdo das mensagens é o mesmo nos três. O relógio aceita só a leitura mais nova, venha de onde vier.
+
+O par se forma sozinho, perto e com internet, uma vez, por DataItem (a Data Layer só liga aparelhos do mesmo dono):
+
+1. O relógio cria uma conta anônima e grava `/refrigeracao/relogio/par` com `uid`.
+2. O celular cria a dele, autoriza a do relógio no banco e grava `/refrigeracao/celular/par` com `uid` e `em`.
+
+No banco, tudo fica em `pares/{uid do celular}`:
+
+| Onde | Quem grava | O quê |
+|---|---|---|
+| `relogios/{uid}` | celular | `true`: relógio autorizado |
+| `leitura` | celular | o pacote de leituras em texto, só o último; apagado ao fim do uso ou na queda da conexão |
+| `pedido/{uid}` | relógio | hora do servidor, renovada a cada 30 s com o app à vista; vale 90 s |
+| `comando/{uid}`, `quedas/{uid}` | relógio | as mesmas mensagens da Data Layer |
+
+- O relógio só conecta com o app à vista e mais de 5 s sem Bluetooth. O celular só conecta com o relógio longe **e**
+  instrumento ligado ou teste rodando, e só manda se houver pedido. Falhou: usa o caminho do Google por 10 s.
+- Comandos vão pelos dois caminhos da internet; o celular reconhece o repetido pelo `id`.
+- Com a tela do relógio apagada, longe, os avisos ainda dependem do caminho do Google (o aviso próprio é a próxima etapa).
+- Segurança: `servidor/relogio/regras.json`, conferidas por `servidor/relogio/testar-regras.mjs`. Os dados do projeto que estão no
+  código (`CaminhoProprio.java` e `CaminhoProprio.kt`) só identificam o servidor; não são senha.
+
 ## Testes de campo e alertas (rodam no celular)
 
 O pacote de leituras leva também `testes`: o estado dos dois testes, os ajustes em uso, os 10 eventos mais novos e a

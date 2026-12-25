@@ -40,15 +40,23 @@ object Celular {
      */
     const val IDADE_MAXIMA_MS = 15_000L
 
-    /** Devolve a leitura se ela valeu (null: estragada, velha ou repetida). */
-    fun receber(json: String, agora: Long = System.currentTimeMillis()): Leituras? {
-        val l = runCatching { interpretar(json) }.getOrNull() ?: return null
+    /** Hora da última mensagem que veio pelo Bluetooth. */
+    @Volatile var ultimaBluetooth = 0L
+        private set
+
+    /** App à vista e Bluetooth calado: hora de pedir as leituras ao nosso servidor (ver CaminhoProprio). */
+    fun precisaDoServidor(agora: Long, visivelDesde: Long): Boolean = agora - maxOf(ultimaBluetooth, visivelDesde) > SEM_SINAL_MS
+
+    /** Devolve a leitura se ela valeu (null: estragada, velha ou repetida). [porInternet]: veio pelo nosso servidor. */
+    fun receber(json: String, agora: Long = System.currentTimeMillis(), porInternet: Boolean = false): Leituras? {
+        val l = runCatching { interpretar(json) }.getOrNull()?.let { if (porInternet) it.copy(internet = true) else it } ?: return null
         if (l.momento > 0L) {
             if (agora - l.momento > IDADE_MAXIMA_MS) return null
             val anterior = _leituras.value?.momento ?: 0L
             if (l.momento <= anterior) return null
         }
         synchronized(caminhos) { caminhos.addLast(agora - l.momento); if (caminhos.size > 20) caminhos.removeFirst() }
+        if (!l.internet) ultimaBluetooth = agora
         _leituras.value = l
         _ultimaChegada.value = agora
         return l
@@ -59,6 +67,7 @@ object Celular {
         synchronized(caminhos) { caminhos.clear() }
         _leituras.value = null
         _ultimaChegada.value = 0L
+        ultimaBluetooth = 0L
     }
 
     fun ligado(agora: Long): Boolean =

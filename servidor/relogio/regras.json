@@ -1,0 +1,42 @@
+{
+  "rules": {
+    ".read": false,
+    ".write": false,
+    "pares": {
+      "$celular": {
+        "relogios": {
+          ".read": "auth != null && auth.uid === $celular",
+          ".write": "auth != null && auth.uid === $celular",
+          "$relogio": { ".validate": "newData.val() === true && $relogio.length <= 128" }
+        },
+        "leitura": {
+          ".read": "auth != null && (auth.uid === $celular || root.child('pares').child($celular).child('relogios').child(auth.uid).val() === true)",
+          ".write": "auth != null && auth.uid === $celular",
+          ".validate": "newData.isString() && newData.val().length <= 8000"
+        },
+        "pedido": {
+          ".read": "auth != null && auth.uid === $celular",
+          "$relogio": {
+            ".write": "auth != null && auth.uid === $relogio && root.child('pares').child($celular).child('relogios').child($relogio).val() === true",
+            ".validate": "newData.val() === now"
+          }
+        },
+        "comando": {
+          ".read": "auth != null && auth.uid === $celular",
+          "$relogio": {
+            ".write": "auth != null && ((auth.uid === $relogio && root.child('pares').child($celular).child('relogios').child($relogio).val() === true) || (auth.uid === $celular && !newData.exists()))",
+            ".validate": "newData.isString() && newData.val().length <= 4000"
+          }
+        },
+        "quedas": {
+          ".read": "auth != null && auth.uid === $celular",
+          "$relogio": {
+            ".write": "auth != null && ((auth.uid === $relogio && root.child('pares').child($celular).child('relogios').child($relogio).val() === true) || (auth.uid === $celular && !newData.exists()))",
+            ".validate": "newData.isString() && newData.val().length <= 8000"
+          }
+        },
+        "$outro": { ".validate": false }
+      }
+    }
+  }
+}
