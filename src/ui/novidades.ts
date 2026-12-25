@@ -15,6 +15,17 @@ export interface Novidade {
 
 export const NOVIDADES: readonly Novidade[] = [
   {
+    id: '2026-12-25 13:20',
+    versao: '0.1.183',
+    titulo: 'Simulador em Vulkan: fica claro qual APK está no celular',
+    itens: [
+      'Ajustes › Atualizações separa os dois números: o das telas do app, que o botão "Atualizar" troca, e o do APK instalado.',
+      'Com o APK antigo, um aviso no alto do app traz o botão "Baixar".',
+      'O aviso do Simulador mostra o passo a passo para instalar.',
+      'Corrigido: com o APK certo já instalado, o Simulador não manda mais baixar o mesmo número; mostra o motivo.',
+    ],
+  },
+  {
     id: '2026-12-25 12:45',
     versao: '0.1.182',
     titulo: 'Aviso quando falta o APK novo para o simulador em Vulkan',

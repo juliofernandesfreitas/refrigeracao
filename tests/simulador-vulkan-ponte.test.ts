@@ -341,6 +341,13 @@ describe('o que mostrar no lugar do botão do simulador Vulkan', () => {
   });
 
   it('com o APK certo, diz o motivo em vez de mandar instalar de novo', () => {
+    const semPlugin = avaliarMotorSimulador(null, { nativo: true, pluginDisponivel: false });
+    for (const apk of [APK_COM_SIMULADOR_VULKAN, 182]) {
+      const r = situacaoSimuladorVulkan(semPlugin, apk);
+      expect(r).toMatchObject({ tipo: 'indisponivel' });
+      expect(r.tipo === 'indisponivel' && r.motivo).toContain(`0.1.${apk}`);
+      expect(situacaoSimuladorVulkan(noApp(com({ simuladorVersao: VERSAO_CENA - 1 })), apk)).toMatchObject({ tipo: 'indisponivel' });
+    }
     const gpu = situacaoSimuladorVulkan(noApp(com({ supported: false, avp2022Compliant: false, simuladorVersao: 0, reason: 'sem_avp' })), 181);
     expect(gpu).toMatchObject({ tipo: 'indisponivel' });
     expect(gpu.tipo === 'indisponivel' && gpu.motivo).toContain('sem_avp');

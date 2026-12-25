@@ -72,11 +72,12 @@ describe('atualização automática', () => {
 });
 
 describe('APK antigo', () => {
-  it('pede o APK do visualizador a quem tem um mais velho, e o mínimo quando for maior', () => {
-    expect(apkQueFalta(133)).toBe(139);
-    expect(apkQueFalta(139)).toBe(0);
-    expect(apkQueFalta(140)).toBe(0);
-    expect(apkQueFalta(140, 150)).toBe(150);
+  it('pede o APK do motor Vulkan a quem tem um mais velho, e o mínimo quando for maior', () => {
+    expect(apkQueFalta(133)).toBe(174);
+    expect(apkQueFalta(173)).toBe(174);
+    expect(apkQueFalta(174)).toBe(0);
+    expect(apkQueFalta(182)).toBe(0);
+    expect(apkQueFalta(182, 190)).toBe(190);
     expect(apkQueFalta(0, 150)).toBe(0); // navegador
   });
 
