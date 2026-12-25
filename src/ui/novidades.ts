@@ -16,7 +16,7 @@ export interface Novidade {
 export const NOVIDADES: readonly Novidade[] = [
   {
     id: '2026-12-25 06:00',
-    versao: '0.1.179',
+    versao: '0.1.180',
     titulo: 'Relógio: quatro temas novos de letra grande',
     itens: [
       'Aro: a borda da tela é o manômetro, azul na baixa e vermelho na alta.',
