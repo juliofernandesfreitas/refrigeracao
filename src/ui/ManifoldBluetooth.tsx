@@ -3,11 +3,13 @@ import { ManifoldAoVivo, type SituacaoAoVivo } from '../bluetooth/manifoldAoVivo
 import { ble } from '../bluetooth/plugin';
 import type { LeituraElitech } from '../bluetooth/elitech';
 import { SEM_EXTREMOS, somarExtremos, type Extremos } from '../bluetooth/painel';
-import { camposDaLeitura, idDoFluido } from '../foto/visor';
+import { camposDaLeitura } from '../foto/visor';
+import { avisoDoFluido } from '../core/fluidoManifold';
 import { UNIDADES } from '../core/unidades';
 import type { Config } from './config';
 import { Folha } from './comp/Folha';
 import { Icone } from './comp/Icone';
+import { AvisoFluido, type AcoesFluido } from './comp/AvisoFluido';
 import { telaAcesa } from './telaAcesa';
 
 /** Endereço do último manifold que conectou. */
@@ -118,11 +120,11 @@ interface Props {
   cfg: Config;
   aberta: boolean;
   aoFechar: () => void;
-  aoTrocarFluido: (id: string) => void;
+  fluido: AcoesFluido;
 }
 
 /** Folha com as leituras ao vivo do manifold Elitech pelo Bluetooth. */
-export function ManifoldBluetooth({ cfg, aberta, aoFechar, aoTrocarFluido }: Props) {
+export function ManifoldBluetooth({ cfg, aberta, aoFechar, fluido }: Props) {
   const s = useManifoldAoVivo();
   const m = manifold();
   const uni = UNIDADES.find((u) => u.id === cfg.unidade)!.rotulo;
@@ -134,10 +136,9 @@ export function ManifoldBluetooth({ cfg, aberta, aoFechar, aoTrocarFluido }: Pro
 
   const l = s.leitura;
   const campos = l ? camposDoManifold(l, cfg) : {};
-  const fluido = l ? idDoFluido(l.fluido) : null;
-  const outroFluido = fluido && fluido !== cfg.fluido ? fluido : null;
+  const outroFluido = l !== null && avisoDoFluido(l.fluido, cfg) !== 'nada';
   // Quando as leituras começam a chegar, a janela fecha sozinha e o Diagnóstico já vem preenchido
-  // (fica aberta se o gás do manifold for outro, para o técnico escolher).
+  // (fica aberta se o gás do manifold for outro, para o técnico conferir, mesmo com o fluido escolhido à mão).
   const antes = useRef(s.estado);
   useEffect(() => {
     if (aberta && s.estado === 'lendo' && antes.current !== 'lendo' && !outroFluido) aoFechar();
@@ -155,12 +156,7 @@ export function ManifoldBluetooth({ cfg, aberta, aoFechar, aoTrocarFluido }: Pro
         {s.estado === 'lendo' && <p class="foto-conferida" role="status"><Icone nome="bluetooth" />Ao vivo do {s.aparelho ?? 'manifold'}, uma leitura por segundo.</p>}
         {s.estado === 'erro' && s.erro && <p class="foto-aviso" role="alert"><Icone nome="alerta" />{s.erro}</p>}
 
-        {outroFluido && (
-          <div class="foto-fluido">
-            <p>O manifold está em <b>{outroFluido}</b> e o app em <b>{cfg.fluido}</b>.</p>
-            <button type="button" class="botao botao-secundario botao-pilula" onClick={() => aoTrocarFluido(outroFluido)}>Usar {outroFluido}</button>
-          </div>
-        )}
+        {l && <AvisoFluido cfg={cfg} gas={l.fluido} acoes={fluido} />}
 
         {l && (
           <div class="foto-campos">

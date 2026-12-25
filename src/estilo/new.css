@@ -76,6 +76,7 @@
 :root[data-visual="new"] body { background: var(--cor-fundo); font-size: 16px; line-height: 1.32; }
 :root[data-visual="new"] :is(h1, h2, h3) { letter-spacing: -0.4px; }
 :root[data-visual="new"] :focus-visible { outline: 3px solid #FFE591; outline-offset: -2px; }
+:root[data-visual="new"] .busca-fluido-caixa input:focus-visible { outline: none; } /* o contorno é da caixa inteira */
 :root[data-visual="new"] .painel-topo :focus-visible { outline-color: #FFE591; }
 /* O contorno da bandeira e o papaya não fazem parte deste tema: as caixas têm a linha fina #293340. */
 :root[data-visual="new"][data-contorno] :is(.cartao, .lado, .passos-numerados, .contexto-campo, .menu-cartao, .menu-grupo, .menu-atalho)::before { display: none; }
@@ -175,6 +176,7 @@
 :root[data-visual="new"] .menu-secao.menu-grupo { border-color: var(--nw-linha); }
 :root[data-visual="new"] .menu-grupo > .menu-secao-botao { font-weight: 700; }
 :root[data-visual="new"] .tema-opcao.ativo { background: #16304A; }
+:root[data-visual="new"] .menu-cartao .tema-opcao .menu-item-titulo { font-size: 13px; }
 :root[data-visual="new"] .menu-atalho-valor { background: var(--nw-azul); color: #fff; }
 
 /* Tabelas */
@@ -258,9 +260,11 @@
 .nw-texto-botao:disabled { opacity: 0.46; }
 
 /* Contexto: fluido e fonte da leitura */
-.nw-ctx { display: flex; align-items: center; justify-content: space-between; min-height: 46px; gap: 6px; }
+.nw-ctx { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; min-height: 46px; gap: 6px; }
 .nw-fluido { display: inline-flex; align-items: center; gap: 8px; border: 0; background: none; color: var(--cor-tinta); min-height: 44px; padding: 0; font-size: 18px; font-weight: 700; letter-spacing: -0.24px; }
 .nw-fluido .nw-ic:last-child { color: var(--cor-tinta-suave); }
+.nw-fluido span { white-space: nowrap; display: flex; flex-direction: column; align-items: flex-start; line-height: 1.15; text-align: left; }
+.nw-fluido small { font-size: 13px; font-weight: 700; letter-spacing: 0; color: var(--cor-atencao); }
 .nw-fonte { display: inline-flex; align-items: center; gap: 6px; border: 0; background: none; color: var(--cor-tinta-suave); min-height: 44px; padding: 0; font-size: 14px; white-space: nowrap; min-width: 0; }
 .nw-fonte b { color: var(--cor-tinta); font-size: 15px; font-weight: 700; }
 .nw-ponto { display: inline-block; width: 7px; height: 7px; flex: none; border-radius: 50%; background: #5D6B7C; }

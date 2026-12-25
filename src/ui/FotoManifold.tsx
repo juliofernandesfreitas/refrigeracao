@@ -3,7 +3,8 @@ import { carregarFoto, lerNoCelular, relerComCantos, type FotoCarregada } from '
 import { NOME_IA, consultarIas, iaEmUso, lerComIa, useEscolhaIa, type Ia } from '../foto/ia';
 import type { Cinza, Ponto } from '../foto/imagem';
 import type { ResultadoLocal } from '../foto/leitorLocal';
-import { camposDaLeitura, conferir, idDoFluido, type Conferencia, type LeituraVisor } from '../foto/visor';
+import { idDoFluido } from '../core/fluidoManifold';
+import { camposDaLeitura, conferir, type Conferencia, type LeituraVisor } from '../foto/visor';
 import { UNIDADES } from '../core/unidades';
 import type { Config } from './config';
 import { CampoNumero } from './campos';
@@ -242,7 +243,7 @@ export function FotoManifold({ cfg, arquivo, aoFechar, aoPreencher, aoTrocarFlui
 
         {res && outroFluido && !ocupado && (
           <div class="foto-fluido">
-            <p>{res.print ? 'O print' : 'O visor'} está em <b>{outroFluido}</b> e o app em <b>{cfg.fluido}</b>.</p>
+            <p>{res.print ? 'O print' : 'O visor'} está em <b>{outroFluido}</b> e o app em <b>{cfg.fluido}</b>{cfg.fluidoManual ? ', escolhido à mão' : ''}. As contas usam {cfg.fluido}.</p>
             <button type="button" class="botao botao-secundario botao-pilula" onClick={() => aoTrocarFluido(outroFluido)}>Usar {outroFluido}</button>
           </div>
         )}

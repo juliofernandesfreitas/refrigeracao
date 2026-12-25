@@ -14,8 +14,10 @@ export const MAC_PADRAO = 'C7:EA:11:28:8D:29';
 export interface Ble {
   initialize(): Promise<void>;
   isEnabled(): Promise<boolean>;
+  /** Localização (GPS) do celular ligada: sem ela o Android não entrega nenhum aparelho na procura, e não avisa. */
+  localizacaoLigada?(): Promise<boolean>;
   requestEnable(): Promise<void>;
-  requestLEScan(op: { allowDuplicates?: boolean }, cb: (r: ScanResult) => void): Promise<void>;
+  requestLEScan(op: { allowDuplicates?: boolean; scanMode?: number }, cb: (r: ScanResult) => void): Promise<void>;
   stopLEScan(): Promise<void>;
   connect(id: string, aoDesconectar?: (id: string) => void, op?: { timeout?: number }): Promise<void>;
   disconnect(id: string): Promise<void>;

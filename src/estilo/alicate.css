@@ -1,0 +1,213 @@
+/* ---------- Alicate amperímetro (Aparelhos › Alicate) ----------
+   O visor é escuro em todos os temas, como o do aparelho; o resto usa as cores do tema. */
+.ali { display: flex; flex-direction: column; gap: 8px; }
+.ali-topo { display: flex; align-items: center; justify-content: space-between; gap: var(--e2); }
+.ali-topo .pm-status { margin: 0; color: var(--cor-tinta); white-space: nowrap; }
+.ali-visor { background: #141B25; color: #F6F9FF; border: 1px solid #293340; border-radius: 18px; padding: 9px 13px 8px; }
+.ali-etiquetas { display: flex; flex-wrap: wrap; align-items: center; gap: 6px; }
+.ali-etiqueta { padding: 3px 10px; border-radius: 999px; font-size: 14px; font-weight: 700; background: #26384C; color: #DCE8F5; }
+.ali-etiqueta.funcao { background: #FFD23F; color: #1A1400; }
+.ali-etiqueta.auto { background: #0D3027; color: #70EFBA; }
+.ali-etiqueta.pico { background: #4A2412; color: #FFC58A; }
+.ali-faixa { margin-left: auto; color: #DCE8F5; font-size: 15px; font-weight: 700; white-space: nowrap; }
+.ali-sub { margin: 1px 0 0; text-align: right; color: #B1BECE; font-size: 15px; line-height: 1.15; }
+.ali-sub b { color: #F6F9FF; }
+.ali-valor { margin-left: auto; color: #FFD23F; font-size: clamp(44px, 15.5vw, 84px); font-weight: 700; line-height: 1.02; letter-spacing: 0.02em;
+  font-variant-numeric: tabular-nums; white-space: nowrap; }
+.ali-valor.medio { font-size: clamp(40px, 13.6vw, 74px); }
+.ali-valor.longo { font-size: clamp(34px, 11.4vw, 64px); }
+.ali-unidade { display: flex; flex-direction: column; align-items: center; color: #FFD23F; font-size: 25px; font-weight: 700; line-height: 1.15; }
+.ali-simbolo { height: 22px; width: auto; color: #F6F9FF; }
+.ali-osc { margin: var(--e3) 0 0; font-size: 16px; line-height: 1.45; }
+.ali-escala { position: relative; margin: 2px 10px 0; padding-top: 12px; }
+.ali-barra { height: 9px; background: #3A4756; overflow: hidden; }
+.ali-barra i { display: block; height: 100%; background: linear-gradient(90deg, #59E4A1, #FFD23F); transform-origin: left; transition: transform 180ms linear; }
+.ali-seta { position: absolute; top: 0; width: 0; height: 0; margin-left: -7px; border: 7px solid transparent; border-top: 10px solid #F6F9FF; border-bottom: 0; transition: left 180ms linear; }
+.ali-estouro { position: absolute; top: 9.5px; left: 100%; border: 7px solid transparent; border-left: 10px solid #FFD23F; border-right: 0; }
+.ali-riscos { display: block; width: 100%; height: 14px; overflow: visible; }
+.ali-riscos path { fill: none; stroke: #DCE8F5; vector-effect: non-scaling-stroke; }
+.ali-numeros { position: relative; height: 18px; margin-top: 3px; color: #DCE8F5; font-size: 13px; }
+.ali-numeros span { position: absolute; transform: translateX(-50%); }
+.ali-alerta { display: flex; align-items: center; gap: 8px; margin: var(--e3) 0 0; color: #FFC266; font-weight: 700; }
+.ali-grade { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: var(--e2); }
+.ali-numero { padding: 5px 9px; border-radius: 13px; background: var(--cor-superficie); border: 1px solid var(--cor-divisoria); }
+.ali-numero small { display: block; color: var(--cor-tinta-suave); font-size: 13px; }
+.ali-numero b { font-size: clamp(16px, 4.8vw, 20px); font-variant-numeric: tabular-nums; white-space: nowrap; }
+.ali-numero b.longo { font-size: clamp(13px, 4.1vw, 17px); }
+.ali-numero b.muito-longo { font-size: clamp(11px, 3.4vw, 14px); }
+.ali-tecla { display: flex; flex-direction: column; align-items: center; justify-content: center; min-height: 58px; padding: 6px 4px; border-radius: 15px;
+  background: var(--cor-superficie-2); border: 1px solid var(--cor-borda-campo); color: var(--cor-tinta); font: inherit; font-weight: 700; font-size: 16px; line-height: 1.2; cursor: pointer; }
+.ali-tecla small { color: var(--cor-tinta-suave); font-size: 12px; font-weight: 400; }
+.ali-tecla:disabled { opacity: 0.55; }
+.ali-tecla:active { transform: scale(0.97); }
+.ali-tecla.acesa { background: var(--cor-nav-ativa); border-color: var(--cor-baixa); box-shadow: inset 0 0 0 1px var(--cor-baixa); }
+.ali-tecla.pico { line-height: 1.15; background: var(--cor-atencao-fundo); border-color: var(--cor-atencao); color: var(--cor-atencao); }
+.ali-tecla.pico small { color: inherit; }
+.ali-tecla.pico.acesa { box-shadow: inset 0 0 0 2px var(--cor-atencao); }
+.ali .nota { margin: 0; }
+.ali-descobrir { display: flex; flex-direction: column; gap: var(--e3); }
+.ali-descobrir p { margin: 0; line-height: 1.45; }
+.ali-registro-botoes { display: grid; grid-template-columns: 1fr 1fr; gap: var(--e3); }
+.ali-registro { display: flex; flex-direction: column; margin: 0; padding: 0; list-style: none; }
+.ali-registro li { display: grid; grid-template-columns: auto minmax(0, 1fr); gap: 2px var(--e3); padding: 10px 2px; border-top: 1px solid var(--cor-divisoria); }
+.ali-registro span { color: var(--cor-tinta-2); font-variant-numeric: tabular-nums; }
+.ali-registro .app b { color: var(--cor-tinta-2); }
+.ali-registro code { grid-column: 1 / -1; font-size: 12px; letter-spacing: -0.02em; overflow-wrap: anywhere; color: var(--cor-tinta-2); }
+/* Tema New: as cinco fichas de Aparelhos cabem na largura do celular sem rolar. */
+:root[data-visual="new"] .sub-abas[aria-label="Aparelhos"]:has(> :nth-child(5)) > .sub-aba { flex: 1 0 auto; padding: 0 6px; font-size: clamp(13px, 3.75vw, 16px); }
+/* Aparelhos por perto, quando o nome do alicate foi trocado. */
+.ali-lista { display: flex; flex-direction: column; gap: var(--e2); margin-top: var(--e3); }
+.ali-aparelho { display: flex; align-items: center; justify-content: space-between; gap: var(--e3); min-height: 60px; padding: 8px 14px; border-radius: 14px; text-align: left;
+  background: var(--cor-superficie-2); border: 1px solid var(--cor-borda-campo); color: var(--cor-tinta); font: inherit; cursor: pointer; }
+.ali-aparelho b, .ali-aparelho small { display: block; overflow-wrap: anywhere; }
+.ali-aparelho small { margin-top: 2px; color: var(--cor-tinta-suave); font-size: 13px; font-variant-numeric: tabular-nums; }
+.ali-endereco { display: flex; flex-direction: column; gap: var(--e3); }
+.ali-endereco .cartao-titulo, .ali-endereco .nota { margin: 0; }
+.ali-endereco input { min-height: 52px; padding: 0 14px; border-radius: 12px; border: 1px solid var(--cor-borda-campo); background: var(--cor-campo); color: var(--cor-tinta);
+  font: inherit; font-size: 20px; font-variant-numeric: tabular-nums; letter-spacing: 0.03em; text-transform: uppercase; }
+.ali-endereco input::placeholder { color: var(--cor-tinta-suave); opacity: 0.6; }
+/* O número grande é o botão que abre o gráfico. */
+.ali-abrir { display: flex; align-items: center; gap: 8px; width: 100%; min-height: 58px; padding: 0; border: 0; background: none; color: inherit; font: inherit; text-align: right; cursor: pointer; }
+.ali-dica { display: grid; justify-items: center; color: #8FC1FF; font-size: 12px; font-weight: 700; }
+.ali-dica svg { width: 24px; height: 24px; fill: none; stroke: currentColor; stroke-width: 2.4; stroke-linecap: round; stroke-linejoin: round; }
+/* Gráfico do alicate: escuro em todos os temas, como o visor. */
+.alg { display: flex; flex-direction: column; gap: 10px; margin-top: var(--e3); scroll-margin-top: 90px; }
+.alg.cheia { position: fixed; inset: 0; z-index: 200; margin: 0; padding: calc(10px + env(safe-area-inset-top)) 10px calc(10px + env(safe-area-inset-bottom)); background: #05080D; }
+.alg-topo { display: flex; gap: 8px; }
+.alg-topo > :first-child { margin-right: auto; }
+.alg-botao { min-height: 48px; padding: 4px 10px; border-radius: 14px; background: #1A2330; border: 1px solid #3A4756; color: #F6F9FF; font: inherit; font-size: 15px; font-weight: 700; line-height: 1.15; cursor: pointer; }
+.alg-botao.azul { background: #1567CD; border-color: #428EFF; }
+.alg-botao.amarelo { background: #FFD23F; border-color: #FFD23F; color: #1A1400; }
+.alg-botao.vermelho { background: #B3202F; border-color: #FF6A78; }
+.alg button:disabled { opacity: 0.45; }
+.alg-visor { display: flex; flex-direction: column; overflow: hidden; border-radius: 20px; background: #02050E; border: 1px solid #293340; color: #F6F9FF; }
+.alg.cheia .alg-visor { flex: 1; min-height: 0; }
+.alg-numero { padding: 12px 16px 0; }
+.alg-numero p { margin: 0; }
+.alg-valor { color: #FFE84A; font-size: clamp(40px, 13vw, 58px); font-weight: 700; line-height: 1.05; font-variant-numeric: tabular-nums; white-space: nowrap; }
+.alg-valor small { margin-left: 8px; font-size: 0.45em; }
+.alg-funcao { display: flex; align-items: center; gap: 10px; color: #C4D0DE; font-size: 15px; }
+.alg-funcao b { padding: 2px 10px; border-radius: 999px; background: #FFD23F; color: #1A1400; font-size: 13px; }
+.alg-palco { position: relative; height: clamp(280px, 92vw, 460px); overflow: hidden; user-select: none; -webkit-user-select: none; }
+.alg.cheia .alg-palco { flex: 1; height: auto; min-height: 0; }
+.alg-palco.tres { touch-action: none; }
+.alg-palco.travado { touch-action: pan-y; }
+.alg-palco.linha { touch-action: pan-y; background: #0D131B; margin-top: 10px; }
+.alg-palco canvas { position: absolute; inset: 0; width: 100%; height: 100%; }
+.alg-textos, .alg-balao { pointer-events: none; }
+.alg-textos span { position: absolute; color: #C4D0DE; font-size: 12.5px; line-height: 1; white-space: nowrap; font-variant-numeric: tabular-nums; transform: translate(-50%, -50%); text-shadow: 0 0 3px #02050E, 0 0 6px #02050E; }
+.alg-textos .esq, .alg-textos .fim { transform: translate(-100%, -50%); }
+.alg-textos .dir, .alg-textos .ini { transform: translate(0, -50%); }
+.alg-balao { position: absolute; padding: 7px 11px; border-radius: 11px; background: #F6F9FF; color: #0B1016; font-size: 14px; font-weight: 700; white-space: nowrap; transform: translate(-50%, calc(-100% - 12px)); }
+.alg-vazio { position: absolute; inset: 6px 14px auto; margin: 0; padding: 8px 12px; border-radius: 12px; background: rgba(13, 19, 27, 0.86); font-size: 14px; line-height: 1.35; text-align: center; color: #C4D0DE; }
+.alg [hidden] { display: none; }
+.alg-modelos button { padding: 0 0 8px; overflow: hidden; border-radius: 14px; border: 2px solid #2B3746; background: #0D131B; color: #C4D0DE; font: inherit; font-size: 15px; cursor: pointer; }
+.alg-modelos .ativo { border-color: #4C9BFF; background: #12305A; color: #fff; font-weight: 700; }
+.alg-ajustes { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; }
+.alg-ajustes > div { display: flex; align-items: stretch; overflow: hidden; min-height: 50px; border-radius: 14px; background: #1A2330; border: 1px solid #3A4756; color: #F6F9FF; }
+.alg-ajustes button { flex: 0 0 46px; padding: 0; border: 0; background: none; color: inherit; font: inherit; font-size: 26px; font-weight: 700; cursor: pointer; }
+.alg-ajustes span, .alg-ajustes .um { flex: 1; min-width: 0; align-self: center; text-align: center; font-size: 16px; font-weight: 700; line-height: 1.2; }
+.alg-ajustes small { display: block; color: #C4D0DE; font-size: 12px; font-weight: 400; }
+.alg-modelos { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 8px; }
+.alg-modelos img { display: block; width: 100%; aspect-ratio: 8 / 5; object-fit: cover; margin-bottom: 6px; background: #05080F; }
+.alg-config { display: flex; flex-direction: column; gap: 10px; }
+.alg-config button:disabled { opacity: 0.45; }
+.alg-config .nota { margin: 0; }
+.alg-lados { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); overflow: hidden; border-radius: 14px; background: #1A2330; border: 1px solid #3A4756; }
+.alg-lados button { min-height: 48px; border: 0; background: none; color: #C4D0DE; font: inherit; font-size: 16px; font-weight: 700; cursor: pointer; }
+.alg-lados .ativo { background: #1567CD; color: #fff; }
+.alg-engrenagem { display: inline-flex; align-items: center; justify-content: center; min-width: 52px; }
+.alg-legenda { position: absolute; inset: auto 14px 10px; display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 8px; color: #C4D0DE; font-size: 12.5px; pointer-events: none; }
+.alg-legenda b { display: block; color: #F6F9FF; font-size: 16px; white-space: nowrap; font-variant-numeric: tabular-nums; }
+.alg-legenda .verde { color: #29F07A; } .alg-legenda .vermelho { color: #FF6A80; }
+.alg-legenda .corrente, .alg-textos .corrente { color: #FFE84A; } .alg-legenda .alta, .alg-textos .alta { color: #FF7ACD; } .alg-legenda .baixa, .alg-textos .baixa { color: #5FE4FF; }
+/* Acima do gráfico em tela cheia (z-index 200). */
+body:has(.alg-config) .folha-fundo { z-index: 210; }
+.alg-acoes { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; }
+.alg .nota { margin: 0; }
+.alg-tabela { max-height: 62vh; margin-top: 10px; overflow: auto; border-top: 1px solid #293340; }
+.alg-tabela table { width: 100%; border-collapse: collapse; font-size: 14px; font-variant-numeric: tabular-nums; }
+.alg-tabela th { position: sticky; top: 0; background: #141B25; color: #C4D0DE; text-align: left; font-weight: 400; }
+.alg-tabela th, .alg-tabela td { padding: 9px 6px; border-bottom: 1px solid #1D2734; white-space: nowrap; }
+.alg-tabela th:first-child, .alg-tabela td:first-child { padding-left: 14px; color: #93A2B4; }
+.alg-tabela b { color: #FFE84A; }
+.alg-tabela .botao { display: block; margin: 12px auto; }
+/* Tela cheia com o celular deitado: o número fica menor e o resto é gráfico. */
+@media (orientation: landscape) and (max-height: 560px) {
+  .alg.cheia .alg-numero { display: flex; align-items: baseline; gap: 14px; padding-top: 6px; }
+  .alg.cheia .alg-valor { font-size: 32px; }
+  .alg.cheia .alg-palco { margin-top: 0; }
+  .alg.cheia .alg-legenda { inset: 0 14px auto auto; grid-template-columns: auto; gap: 14px; }
+  .alg-modelos { grid-template-columns: repeat(5, minmax(0, 1fr)); }
+}
+/* Tudo numa tela só: visor baixo, números recolhidos, funções e teclas até a barra de baixo. */
+.ali-dupla { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1.12fr); gap: 7px; }
+.ali-dupla button { display: flex; align-items: center; justify-content: space-between; gap: 6px; min-width: 0; min-height: 46px; padding: 3px 11px; border-radius: 14px; text-align: left;
+  background: var(--cor-superficie); border: 1px solid var(--cor-divisoria); color: var(--cor-tinta); font: inherit; font-size: 14px; font-weight: 700; line-height: 1.2; cursor: pointer; }
+.ali-dupla b, .ali-dupla small { display: block; white-space: nowrap; }
+.ali-dupla small { color: var(--cor-tinta-suave); font-size: 12px; font-weight: 400; }
+.ali-dupla .ativa { background: var(--cor-ok-fundo); border-color: var(--cor-ok); }
+.ali-dupla .ativa :is(b, small) { color: var(--cor-ok-forte); }
+.ali-dupla i { flex: none; width: 36px; height: 22px; border-radius: 11px; background: var(--cor-borda-campo); }
+.ali-dupla i::before { content: ''; display: block; width: 16px; height: 16px; margin: 3px; border-radius: 8px; background: #fff; transition: transform var(--movimento); }
+.ali-dupla [aria-checked="true"] i { background: #1769D2; }
+.ali-dupla [aria-checked="true"] i::before { transform: translateX(14px); }
+.ali-recolher .icone { flex: none; transition: transform var(--movimento); }
+.ali-recolher[aria-expanded="true"] .icone { transform: rotate(180deg); }
+/* Fichas F1 a F4, uma cor para cada: a aberta emenda na caixa das funções dela. Amarelo é sempre o que está em uso no alicate. */
+.ali-funcoes { --f: #FF8A3D; --f-fundo: #3A2114; }
+.ali-funcoes.f2, .ali-fichas .f2 { --f: #45B8FF; --f-fundo: #10304C; }
+.ali-funcoes.f3, .ali-fichas .f3 { --f: #3FE0A0; --f-fundo: #0E3629; }
+.ali-funcoes.f4, .ali-fichas .f4 { --f: #C08CFF; --f-fundo: #2C1C4A; }
+.ali-fichas .f1 { --f: #FF8A3D; --f-fundo: #3A2114; }
+.ali-fichas { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 6px; }
+.ali-funcoes button { min-width: 0; font: inherit; cursor: pointer; }
+.ali-fichas button { position: relative; display: grid; align-content: center; justify-items: center; gap: 2px; min-height: clamp(56px, 8vh, 74px); margin-bottom: 7px; padding: 2px 0; border-radius: 15px;
+  border: 1.5px solid #344152; background: #19212D; color: #F6F9FF; }
+.ali-fichas button > span { display: flex; align-items: center; gap: 7px; }
+.ali-fichas b { padding: 1px 6px; border-radius: 7px; background: linear-gradient(#4A515C, #2A2F37); box-shadow: 0 2px 0 #0B0E12; color: #F6F9FF; font-size: 14px; line-height: 1.35; }
+.ali-fichas i { color: var(--f); font-size: 23px; font-style: normal; font-weight: 800; line-height: 1; }
+.ali-fichas .ali-simbolo { height: 19px; color: var(--f); }
+.ali-fichas small { color: #C9D6E5; font-size: 11px; font-weight: 600; letter-spacing: -0.01em; white-space: nowrap; }
+.ali-fichas .uso b { background: #FFD23F; box-shadow: 0 2px 0 #9A7500; color: #1A1400; }
+.ali-fichas .aberta { z-index: 1; margin-bottom: -1.5px; padding-bottom: 9px; border-color: var(--f); border-bottom-color: var(--f-fundo); border-radius: 15px 15px 0 0; background: var(--f-fundo); }
+.ali-fichas .aberta small { color: #fff; }
+.ali-caixa { padding: 8px 8px 6px; border-radius: 15px; border: 1.5px solid var(--f); background: var(--f-fundo); }
+.f1 .ali-caixa { border-top-left-radius: 0; }
+.f4 .ali-caixa { border-top-right-radius: 0; }
+.ali-caixa > div { display: flex; gap: 6px; animation: ali-abre 0.18s ease-out; }
+@keyframes ali-abre { from { opacity: 0; transform: translateY(-5px); } }
+.ali-caixa button { flex: 1 1 auto; display: grid; align-content: center; justify-items: center; gap: 3px; min-height: clamp(50px, 7.2vh, 66px); padding: 3px; border-radius: 12px; border: 1px solid #46596C; border-color: color-mix(in srgb, var(--f) 45%, transparent);
+  background: #0B1119; color: #F6F9FF; font-size: clamp(12.5px, 3.75vw, 16px); font-weight: 700; line-height: 1.1; white-space: nowrap; }
+.f1 .ali-caixa button, .f2 .ali-caixa button { flex-basis: 0; }
+.ali-caixa .ali-simbolo { height: 19px; color: var(--f); }
+.ali-caixa button.ativa { background: #FFD23F; border-color: #FFD23F; color: #1A1400; }
+.ali-caixa .ativa .ali-simbolo { color: #1A1400; }
+.ali-caixa p { margin: 5px 0 0; color: #DCE8F5; font-size: 13px; line-height: 1.2; text-align: center; }
+.ali-funcoes button.indo, .ali-tecla.indo { box-shadow: inset 0 0 0 2px #FFD23F; animation: ali-indo 0.8s ease-in-out infinite alternate; }
+@keyframes ali-indo { to { opacity: 0.5; } }
+@media (prefers-reduced-motion: reduce) { .ali-funcoes button.indo, .ali-tecla.indo, .ali-caixa > div { animation: none; } }
+.ali-grade.quatro { grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 6px; }
+.quatro .ali-tecla { min-height: clamp(42px, 5.8vh, 58px); padding: 2px; border-radius: 13px; font-size: 14px; white-space: nowrap; }
+.quatro .ali-tecla small { font-size: 11.5px; }
+/* Escalas no lugar das teclas, abertas pela tecla Faixa. */
+.ali-faixas { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 5px; padding: 2px 7px 7px; border: 1.5px solid #45B8FF; border-radius: 15px; background: #0F2233; color: #F6F9FF; animation: ali-abre 0.18s ease-out; }
+.ali-faixas p { grid-column: 1 / -1; display: flex; align-items: center; justify-content: space-between; margin: 0; font-size: 14px; }
+.ali-faixas button { min-width: 0; min-height: clamp(38px, 5.2vh, 52px); padding: 2px; border: 1px solid #2F6388; border-radius: 12px; background: #0B1119; color: #F6F9FF; font: inherit; font-size: clamp(12px, 3.6vw, 15px); font-weight: 700; white-space: nowrap; cursor: pointer; }
+.ali-faixas p button { min-height: 30px; padding: 0 6px; border: 0; background: none; color: #8CC8FF; font-size: 14px; }
+.ali-faixas button.ativa { background: #FFD23F; border-color: #FFD23F; color: #1A1400; opacity: 1; }
+.ali-faixas button:disabled:not(.ativa):not(.indo) { opacity: 0.45; }
+.ali-faixas button.indo { box-shadow: inset 0 0 0 2px #FFD23F; animation: ali-indo 0.8s ease-in-out infinite alternate; }
+.ali-faixas > span { grid-column: span 3; align-self: center; font-size: 13px; }
+@media (prefers-reduced-motion: reduce) { .ali-faixas, .ali-faixas button.indo { animation: none; } }
+/* Pedido para apertar uma tecla F no alicate: só o pedaço do aparelho que interessa. */
+.ali-aperte { display: flex; flex-direction: column; align-items: center; gap: var(--e3); text-align: center; }
+.ali-aperte p { margin: 0; font-size: 17px; }
+.ali-aperte .foto-aviso { width: 100%; text-align: left; }
+.ali-aperte-corpo { width: min(100%, 310px); height: clamp(210px, 36vh, 300px); overflow: hidden; background: linear-gradient(90deg, #1B2F70, #3F62C9 7%, #2F4FAE 14%, #2A479F 86%, #3F62C9 93%, #1B2F70);
+  -webkit-mask: linear-gradient(transparent, #000 12%, #000 90%, transparent); mask: linear-gradient(transparent, #000 12%, #000 90%, transparent); }
+.ali-aperte-corpo > div { position: relative; width: 82%; margin: 0 auto; aspect-ratio: 640 / 1823; box-shadow: 0 0 0 5px #15181D, 0 0 0 7px #555C66; top: 100%; transform: translateY(-60%); }
+.ali-aperte-corpo canvas { display: block; width: 100%; height: 100%; }
+.ali-aperte-corpo i { position: absolute; border-radius: 12px; animation: ali-acesa 0.9s ease-in-out infinite alternate; }
+@keyframes ali-acesa { from { box-shadow: 0 0 0 3px #FFD23F, 0 0 0 8px #FFD23F33; } to { box-shadow: 0 0 0 4px #FFD23F, 0 0 0 12px #FFD23F66, 0 0 36px 14px #FFD23F88; } }
+@media (prefers-reduced-motion: reduce) { .ali-aperte-corpo i { animation: none; box-shadow: 0 0 0 4px #FFD23F, 0 0 0 11px #FFD23F55; } }

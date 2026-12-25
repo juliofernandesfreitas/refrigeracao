@@ -46,8 +46,43 @@ export function numeroApk(nomeNativo: string | undefined | null): number {
   return m ? Number(m[1]) : 0;
 }
 
+/** Primeiro APK que traz a parte nativa do visualizador de projetos. Abaixo dele, só instalando o APK novo. */
+export const APK_COM_VISUALIZADOR = 139;
+
+/**
+ * APK que a pessoa precisa instalar (0 = nenhum). A atualização automática só troca a parte web,
+ * então um APK antigo fica "na versão mais nova" sem ter o que é nativo.
+ */
+export function apkQueFalta(apk: number, apkMinimo = 0): number {
+  if (apk <= 0) return 0; // navegador, ou número desconhecido
+  const preciso = Math.max(APK_COM_VISUALIZADOR, apkMinimo);
+  return apk < preciso ? preciso : 0;
+}
+
+/** Endereço do APK N publicado em Releases: o navegador do celular baixa direto. */
+export function linkDoApk(n: number): string {
+  return `https://github.com/juliofernandesfreitas/refrigeracao/releases/download/apk-${n}/Refrigeracao-0.1.${n}.apk`;
+}
+
+/** Lista das Releases do app (a API pública do GitHub). */
+export const ENDERECO_RELEASES = 'https://api.github.com/repos/juliofernandesfreitas/refrigeracao/releases?per_page=30';
+
+/** Maior APK oficial publicado, pela lista das Releases (0 = não achou). Ramos de teste saem como pré-lançamento. */
+export function apkMaisNovo(releases: unknown): number {
+  if (!Array.isArray(releases)) return 0;
+  let maior = 0;
+  for (const r of releases as { tag_name?: unknown; prerelease?: unknown; draft?: unknown; assets?: { name?: unknown }[] }[]) {
+    const m = /^apk-(\d+)$/.exec(typeof r?.tag_name === 'string' ? r.tag_name : '');
+    if (!m || r.prerelease || r.draft || !Array.isArray(r.assets)) continue;
+    const n = Number(m[1]);
+    if (n > maior && r.assets.some((a) => a?.name === `Refrigeracao-0.1.${n}.apk`)) maior = n;
+  }
+  return maior;
+}
+
 /** O que fazer com a versão publicada, dada a versão em uso e o APK instalado. */
-export function decidir(local: number, remoto: InfoVersao, apk: number): Decisao {
+export function decidir(local: number, remoto: InfoVersao, apk: number, apkDeTeste = false): Decisao {
+  if (apkDeTeste) return 'atual'; // APK de um ramo de teste: fica com a própria parte web até instalar outro APK
   if (remoto.versao <= local) return 'atual';
   if (remoto.apkMinimo > apk) return 'precisa-apk';
   return 'baixar';

@@ -81,7 +81,7 @@ export function Ajustes({ tema, estiloBarra, avisoAtualizacao, equipamento, unid
           <ItemMenu icone="enviar" titulo={SUBTELAS.relatos} sub="Mandar, copiar ou apagar o que você relatou"
             valor={relatos.fila > 0 ? `${relatos.fila} para enviar` : 'tudo enviado'} aviso={relatos.fila > 0} aoTocar={() => abrir('relatos')} />
         )}
-        <LinhaMenu icone="ajustes" titulo="Modo de teste dos instrumentos" sub="Manifold e vacuômetro de mentira mandam leituras que mudam sozinhas. Desligue para usar os aparelhos de verdade">
+        <LinhaMenu icone="ajustes" titulo="Modo de teste dos instrumentos" sub="Manifold, vacuômetro e alicate de mentira mandam leituras que mudam sozinhas. Desligue para usar os aparelhos de verdade">
           <Chave ligada={modoTeste} rotulo="Modo de teste dos instrumentos" aoMudar={definirModoTeste} />
         </LinhaMenu>
         <ItemMenu icone="info" titulo={SUBTELAS.sobre} sub="Onde roda, referências e avisos" aoTocar={() => abrir('sobre')} />

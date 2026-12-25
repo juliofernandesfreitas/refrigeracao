@@ -1,5 +1,6 @@
 /** Preferências do técnico, guardadas no próprio celular. */
 import { useEffect, useState } from 'preact/hooks';
+import { reabrirAvisoFluido } from './avisoFluidoFechado';
 import type { UnidadePressao } from '../core/unidades';
 import type { TipoCompressor, Perfil } from '../core/perfis';
 import { PERFIS_PADRAO, type Faixa } from '../core/perfis';
@@ -7,6 +8,8 @@ import type { TipoVinho } from '../core/adega/vinhos';
 
 export interface Config {
   fluido: string;
+  /** O fluido foi escolhido à mão e vale mesmo com o manifold em outro gás. false = as contas ao vivo seguem o manifold. */
+  fluidoManual: boolean;
   perfil: string;
   compressor: TipoCompressor;
   unidade: UnidadePressao;
@@ -19,7 +22,7 @@ export interface Config {
 const CHAVE = 'refrigeracao.config.v1';
 
 const PADRAO: Config = {
-  fluido: 'R410A', perfil: 'ac_capilar', compressor: 'alternativo_scroll', unidade: 'psig',
+  fluido: 'R410A', fluidoManual: false, perfil: 'ac_capilar', compressor: 'alternativo_scroll', unidade: 'psig',
   altitude: '0', perfis: PERFIS_PADRAO, vinhos: [],
 };
 
@@ -60,5 +63,9 @@ export function useConfig(): [Config, (m: Partial<Config>) => void] {
   useEffect(() => {
     try { localStorage.setItem(CHAVE, JSON.stringify(cfg)); } catch { /* sem armazenamento: segue sem salvar */ }
   }, [cfg]);
-  return [cfg, (m) => setCfg((c) => ({ ...c, ...m }))];
+  return [cfg, (m) => {
+    // Escolheu o fluido ou o modo de novo: o aviso fechado no X pode voltar.
+    if ((m.fluido !== undefined && m.fluido !== cfg.fluido) || (m.fluidoManual !== undefined && m.fluidoManual !== cfg.fluidoManual)) reabrirAvisoFluido();
+    setCfg((c) => ({ ...c, ...m }));
+  }];
 }

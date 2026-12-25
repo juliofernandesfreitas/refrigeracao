@@ -4,7 +4,7 @@
  * no meio Ev/Co (saturação) ou SH/SC; embaixo pressão de baixa e de alta.
  * A linha do meio não é copiada: serve para conferir se a foto foi lida certo.
  */
-import { FLUIDOS, temperaturaSaturacao } from '../core/saturacao';
+import { temperaturaSaturacao } from '../core/saturacao';
 import { P_ATM_NIVEL_MAR, UNIDADES, type UnidadePressao } from '../core/unidades';
 
 export type TipoMeio = 'ev_co' | 'sh_sc' | 'outro';
@@ -24,18 +24,6 @@ export interface LeituraVisor {
 
 /** Tolerância da conferência (K): o visor arredonda e pode usar outra pressão atmosférica. */
 const TOLERANCIA = 1.5;
-
-const limpar = (s: string) => s.toUpperCase().replace(/[\s\-_.]/g, '');
-
-/** Acha o fluido do app pelo texto do visor ("R134a", "r-134A", "134a"). */
-export function idDoFluido(texto: string | null | undefined): string | null {
-  if (!texto) return null;
-  let t = limpar(texto);
-  if (!t.startsWith('R')) t = `R${t}`;
-  const achar = (x: string) => FLUIDOS.find((f) => limpar(f.id) === x)?.id ?? null;
-  // No visor de 7 segmentos o "a" minúsculo às vezes vira "8".
-  return achar(t) ?? (t.endsWith('8') ? achar(`${t.slice(0, -1)}A`) : null);
-}
 
 function kPa(u: UnidadePressao): number {
   return UNIDADES.find((x) => x.id === u)!.kPaPorUnidade;

@@ -11,7 +11,11 @@ import type { ArExterno } from './automatico';
 import { fmt } from './campos';
 import { BotaoFichaFluido } from './FichaFluido';
 import { TempAmbiente } from './comp/TempAmbiente';
-import { BuscaFluido } from './comp/BuscaFluido';
+import { ModoFluido } from './FluidoManifold';
+import { situacaoManifold } from './ManifoldBluetooth';
+import { temBluetooth } from '../bluetooth/plugin';
+import { idDoFluido } from '../core/fluidoManifold';
+import { TrocaFluido } from './comp/BuscaFluido';
 import { Expansivel } from './comp/Expansivel';
 import { VinhosCliente } from './comp/VinhosCliente';
 import { comTempAmbiente } from './config';
@@ -35,6 +39,12 @@ export function Sistema({ cfg, set, prefs, setPrefs, arExterno }: Props) {
       <fieldset class="bloco">
         <legend class="legenda-com-info">Fluido <BotaoFichaFluido id={cfg.fluido} rotulo={dadosFluido(cfg.fluido).rotulo} /></legend>
         <EscolhaFluido cfg={cfg} set={set} prefs={prefs} setPrefs={setPrefs} />
+        {temBluetooth() && (
+          <>
+            <p class="nota modo-fluido-titulo">Com o manifold conectado, usar nas contas:</p>
+            <ModoFluido cfg={cfg} set={set} />
+          </>
+        )}
       </fieldset>
 
       <fieldset class="bloco">
@@ -53,26 +63,18 @@ export function Sistema({ cfg, set, prefs, setPrefs, arExterno }: Props) {
   );
 }
 
-/** Fluidos usados por último (botões) e a busca por número ou nome. */
+/** Fluido atual com a botija; tocar abre a biblioteca, com os usados por último na frente. */
 export function EscolhaFluido({ cfg, set, prefs, setPrefs, aoEscolher }: Pick<Props, 'cfg' | 'set' | 'prefs' | 'setPrefs'> & { aoEscolher?: () => void }) {
   const escolher = (id: string) => {
-    set({ fluido: id });
+    // Com o manifold ligado em outro gás, escolher aqui é escolher à mão: a próxima leitura não pode desfazer.
+    const bt = situacaoManifold();
+    const gas = bt.leitura && (bt.estado === 'lendo' || bt.reconectando) ? bt.leitura.fluido : null;
+    set({ fluido: id, ...(gas && idDoFluido(gas) !== id ? { fluidoManual: true } : {}) });
     setPrefs({ fluidosRecentes: registrarFluido(prefs.fluidosRecentes, id) });
     aoEscolher?.();
   };
   const recentes = prefs.fluidosRecentes.includes(cfg.fluido) ? prefs.fluidosRecentes : [cfg.fluido, ...prefs.fluidosRecentes].slice(0, 4);
-  return (
-    <>
-      <div class="chips">
-        {recentes.map((id) => (
-          <button type="button" class={`chip ${cfg.fluido === id ? 'ativo' : ''}`} aria-pressed={cfg.fluido === id} onClick={() => escolher(id)}>
-            {dadosFluido(id).rotulo}
-          </button>
-        ))}
-      </div>
-      <BuscaFluido valor={cfg.fluido} aoEscolher={escolher} />
-    </>
-  );
+  return <TrocaFluido valor={cfg.fluido} aoEscolher={escolher} recentes={recentes} />;
 }
 
 /** Tipo de sistema (perfil), com a faixa de temperatura do ambiente quando o perfil tem. */

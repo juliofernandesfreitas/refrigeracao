@@ -15,19 +15,23 @@ import { temBluetooth } from '../../bluetooth/plugin';
 import type { EstadoAoVivo } from '../../bluetooth/manifoldAoVivo';
 import { conectarManifold, conectarManifoldAoAbrir, desconectarManifold, extremosDoManifold, useManifoldAoVivo, zerarExtremos } from '../ManifoldBluetooth';
 import { conectarVacuometro, conectarVacuometroAoAbrir, desconectarVacuometro, fmtMicrons, useVacuometro } from '../VacuometroTesto';
+import { conectarAlicate, conectarAlicateAoAbrir, desconectarAlicate, useAlicate } from '../AlicateBluetooth';
 import { salvarGravacaoAgora, useGravacaoAtual, useGravacoes } from '../gravacoes';
 import { AvisoGravando } from '../Gravacoes';
 import { ultimaLeitura } from '../../core/gravacao';
 import { lerNumero } from '../campos';
 import { Folha } from '../comp/Folha';
 import { TEXTO_ESTADO } from '../comp/EtiquetaEstado';
+import { AvisoFluido, type AcoesFluido } from '../comp/AvisoFluido';
 import { useRelogio } from './relogio';
 import { COR, Cronometro, Grafico, Ic, Manometro, PontasMini, alternarPausa, useCongelado, usePausa, useSegundo, type SerieGrafico } from './base';
 import { horaLocal, topoEscala, variacaoMinuto } from './geometria';
+import { entregarCsv } from '../entregarCsv';
 import { FUNDO_VACUO, csvDoHistorico, seriesManifold, serieVacuo } from './series';
 import { lerMetaVacuo, gravarMetaVacuo, useMetaVacuo } from './metaVacuo';
 import imgManifold from './img/manifold.webp';
 import imgVacuometro from './img/vacuometro.webp';
+import imgAlicate from './img/alicate.webp';
 import imgRelogio from './img/relogio.webp';
 import type { NomeGlifo } from './glifos';
 
@@ -45,7 +49,7 @@ const rotuloUni = (u: UnidadePressao) => UNIDADES.find((x) => x.id === u)!.rotul
 function useConectarAoAbrir() {
   useEffect(() => {
     if (!temBluetooth()) return;
-    void conectarManifoldAoAbrir().then(conectarVacuometroAoAbrir);
+    void conectarManifoldAoAbrir().then(conectarVacuometroAoAbrir).then(conectarAlicateAoAbrir);
   }, []);
 }
 
@@ -63,10 +67,10 @@ function Fonte({ nome, estado, reconectando, aoTocar }: { nome: string; estado: 
   );
 }
 
-function Fluido({ rotulo, aoTocar }: { rotulo: string; aoTocar?: () => void }) {
+function Fluido({ rotulo, manual, aoTocar }: { rotulo: string; manual: boolean; aoTocar: () => void }) {
   return (
-    <button type="button" class="nw-fluido" onClick={aoTocar} aria-label={`Fluido ${rotulo}. Trocar equipamento e local`}>
-      <Ic n="Star" t={19} cor="#FFBD3A" />{rotulo}<Ic n="ChevronDown" t={17} />
+    <button type="button" class="nw-fluido" onClick={aoTocar} aria-label={`Fluido das contas: ${rotulo}, ${manual ? 'escolhido à mão' : 'do manifold'}. Trocar`}>
+      <Ic n="Star" t={19} cor="#FFBD3A" /><span>{rotulo}{manual && <small>à mão</small>}</span><Ic n="ChevronDown" t={17} />
     </button>
   );
 }
@@ -120,6 +124,7 @@ function Sinal({ barras, ativo }: { barras: number; ativo: boolean }) {
 export function Dispositivos() {
   const m = useManifoldAoVivo();
   const v = useVacuometro();
+  const a = useAlicate();
   const rel = useRelogio();
   const bt = temBluetooth();
   const ocupado = (e: EstadoAoVivo, r: boolean) => r || e === 'procurando' || e === 'conectando' || e === 'iniciando';
@@ -138,7 +143,7 @@ export function Dispositivos() {
       </button>
     );
   };
-  const conectados = (m.estado === 'lendo' ? 1 : 0) + (v.estado === 'lendo' ? 1 : 0) + (rel.conectado ? 1 : 0);
+  const conectados = (m.estado === 'lendo' ? 1 : 0) + (v.estado === 'lendo' ? 1 : 0) + (a.estado === 'lendo' ? 1 : 0) + (rel.conectado ? 1 : 0);
   return (
     <>
       <div class="nw-linha"><h2 class="nw-h2"><Ic n="Bluetooth" t={21} cor={COR.baixa} />Dispositivos</h2>
@@ -148,6 +153,7 @@ export function Dispositivos() {
           () => void conectarManifold(), () => void desconectarManifold())}
         {linha(imgVacuometro, 'Testo 552', 'Vacuômetro digital', v.estado, v.reconectando, v.estado === 'lendo' ? v.leitura?.bateria ?? null : null,
           () => void conectarVacuometro(), () => void desconectarVacuometro())}
+        {linha(imgAlicate, 'OWON CMS061', 'Alicate amperímetro', a.estado, a.reconectando, null, () => void conectarAlicate(), () => void desconectarAlicate())}
         <div class="nw-item nw-item-fixo">
           <img src={imgRelogio} alt="" width="52" height="58" />
           <span class="nw-item-texto"><b>Galaxy Watch</b><small>{rel.disponivel ? (rel.conectado ? `Espelhamento · ${rel.nome ?? 'relógio'}` : 'Espelhamento das leituras') : 'Precisa do APK com a ponte do relógio'}</small></span>
@@ -157,6 +163,7 @@ export function Dispositivos() {
       {!bt && <p class="nw-info">O Bluetooth dos instrumentos precisa do app instalado (APK 0.1.40 ou mais novo).</p>}
       {(m.erro && m.estado === 'erro' && !m.reconectando) && <p class="nw-info nw-erro" role="alert">{m.erro}</p>}
       {(v.erro && v.estado === 'erro' && !v.reconectando) && <p class="nw-info nw-erro" role="alert">{v.erro}</p>}
+      {(a.erro && a.estado === 'erro' && !a.reconectando) && <p class="nw-info nw-erro" role="alert">{a.erro}</p>}
     </>
   );
 }
@@ -173,13 +180,13 @@ function FolhaSensores({ aberta, aoFechar }: { aberta: boolean; aoFechar: () => 
 /* ---------- Ao vivo ---------- */
 interface PropsAoVivo {
   cfg: Config;
-  aoTrocarFluido: () => void;
+  fluido: AcoesFluido;
   aoGrafico: () => void;
   /** Leva a leitura ao Diagnóstico e abre "Salvar atendimento". */
   aoSalvar: () => void;
 }
 
-export function AoVivoNew({ cfg, aoTrocarFluido, aoGrafico, aoSalvar }: PropsAoVivo) {
+export function AoVivoNew({ cfg, fluido, aoGrafico, aoSalvar }: PropsAoVivo) {
   useConectarAoAbrir();
   const btVivo = useManifoldAoVivo();
   const pausa = usePausa();
@@ -198,7 +205,7 @@ export function AoVivoNew({ cfg, aoTrocarFluido, aoGrafico, aoSalvar }: PropsAoV
   const semSinal = !lendo && (bt.reconectando || (bt.estado === 'erro' && ultimaManifold !== null));
 
   // Tendência: 15 min de pressões, um ponto a cada 15 s (a curva para onde o manifold ficou sem sinal).
-  const serie = useMemo(() => seriesManifold(g, agora, 15, 61, cfg.fluido, u, alt), [g, Math.floor(agora / 5000), cfg.fluido, u, alt]);
+  const serie = useMemo(() => seriesManifold(g, agora, 15, 61, cfg, u, alt), [g, Math.floor(agora / 5000), cfg.fluido, cfg.fluidoManual, u, alt]);
 
   if (!lendo && !semSinal) {
     return (
@@ -218,7 +225,7 @@ export function AoVivoNew({ cfg, aoTrocarFluido, aoGrafico, aoSalvar }: PropsAoV
   }
 
   const l = lendo ? bt.leitura! : null;
-  const c = l ? contasDoPainel(l, cfg.fluido, u, alt) : null;
+  const c = l ? contasDoPainel(l, cfg, u, alt) : null;
   const ext = extremosDoManifold();
   const fundoB = psiPara(fundoEscalaPsi('baixa', Math.max(l?.pBaixa ?? 0, ext.pBaixa?.[1] ?? 0)), u);
   const fundoA = psiPara(fundoEscalaPsi('alta', Math.max(l?.pAlta ?? 0, ext.pAlta?.[1] ?? 0)), u);
@@ -234,10 +241,11 @@ export function AoVivoNew({ cfg, aoTrocarFluido, aoGrafico, aoSalvar }: PropsAoV
   return (
     <div class="nw-tela nw-vivo">
       <div class="nw-ctx">
-        <Fluido rotulo={fluidoRotulo} aoTocar={aoTrocarFluido} />
+        <Fluido rotulo={fluidoRotulo} manual={cfg.fluidoManual} aoTocar={fluido.aoEscolher} />
         <Fonte nome="Elitech" estado={btVivo.estado} reconectando={btVivo.reconectando} aoTocar={() => setSensores(true)} />
       </div>
       {pausa !== null && <AvisoPausa desde={pausa} />}
+      {l && <AvisoFluido cfg={cfg} gas={l.fluido} acoes={fluido} />}
       {semSinal && <AvisoSemSinal nome="manifold" ultima={ultimaManifold} reconectando={bt.reconectando} />}
       <div class="nw-dials">
         <Manometro lado="baixa" valor={c?.pBaixa ?? null} texto={fmtN(c?.pBaixa ?? null, casas)} unidade={uni} fundo={fundoB} fundoTexto={fundoTxt(fundoB)}
@@ -253,7 +261,6 @@ export function AoVivoNew({ cfg, aoTrocarFluido, aoGrafico, aoSalvar }: PropsAoV
         <Metrica titulo="Superaquecimento" valor={c?.sa ?? null} unidade="K" icone="Flame" cor={COR.sa} estado={estadoSa} faixa={perfil.saTotal} />
         <Metrica titulo="Sub-resfriamento" valor={c?.sr ?? null} unidade="K" icone="Snowflake" cor={COR.sr} estado={estadoSr} faixa={perfil.sr} />
       </div>
-      {c && c.fluido !== cfg.fluido && <p class="nw-info">O painel usa o gás do manifold ({c.fluido}); o Diagnóstico está em {cfg.fluido}.</p>}
       <button type="button" class="nw-grafico-mini" onClick={aoGrafico} aria-label="Abrir o gráfico dos últimos 15 minutos">
         <span class="nw-linha">
           <span class="nw-flex"><b>Tendência</b><small>15 min</small><Ic n="ChevronRight" t={16} cor="#94A8BE" /></span>
@@ -297,19 +304,6 @@ export function AoVivoNew({ cfg, aoTrocarFluido, aoGrafico, aoSalvar }: PropsAoV
 }
 
 /* ---------- Gráfico ---------- */
-async function entregarCsv(texto: string, nome: string): Promise<string> {
-  const arquivo = new File([texto], nome, { type: 'text/csv' });
-  try {
-    if (navigator.canShare?.({ files: [arquivo] })) { await navigator.share({ files: [arquivo], title: 'Leituras do manifold' }); return 'CSV pronto para enviar ou salvar.'; }
-  } catch (e) { if ((e as Error).name === 'AbortError') return ''; }
-  try {
-    const url = URL.createObjectURL(arquivo);
-    Object.assign(document.createElement('a'), { href: url, download: nome }).click();
-    setTimeout(() => URL.revokeObjectURL(url), 3000);
-    return `Arquivo ${nome} baixado.`;
-  } catch { /* sem download */ }
-  try { await navigator.clipboard.writeText(texto); return 'CSV copiado.'; } catch { return 'Não deu para exportar neste celular.'; }
-}
 
 const PERIODOS = [3, 6, 15] as const;
 
@@ -334,7 +328,7 @@ export function GraficoNew({ cfg, aoSalvar }: { cfg: Config; aoSalvar: () => voi
   const u = cfg.unidade;
   const uni = rotuloUni(u);
   const n = periodo * 6 + 1;
-  const s = useMemo(() => seriesManifold(fonte, agora, periodo, n, cfg.fluido, u, alt), [fonte, Math.floor(agora / 5000), periodo, cfg.fluido, u, alt]);
+  const s = useMemo(() => seriesManifold(fonte, agora, periodo, n, cfg, u, alt), [fonte, Math.floor(agora / 5000), periodo, cfg.fluido, cfg.fluidoManual, u, alt]);
   const k = canal === 'k';
   const valsA = k ? s.sa : s.baixa, valsB = k ? s.sr : s.alta;
   const cores = k ? [COR.sa, COR.sr] : [COR.baixa, COR.alta];
@@ -345,7 +339,7 @@ export function GraficoNew({ cfg, aoSalvar }: { cfg: Config; aoSalvar: () => voi
   const series: SerieGrafico[] = [{ valores: valsA, cor: cores[0], visivel: visivel[0] }, { valores: valsB, cor: cores[1], visivel: visivel[1] }];
   // Valor dos cartões: a leitura ao vivo; sem ela, o último ponto da série.
   const ultimoDe = (v: readonly (number | null)[]) => { for (let i = v.length - 1; i >= 0; i--) if (v[i] !== null) return v[i]; return null; };
-  const c = bt.estado === 'lendo' && bt.leitura ? contasDoPainel(bt.leitura, cfg.fluido, u, alt) : null;
+  const c = bt.estado === 'lendo' && bt.leitura ? contasDoPainel(bt.leitura, cfg, u, alt) : null;
   const atuais = k ? [c ? c.sa : ultimoDe(s.sa), c ? c.sr : ultimoDe(s.sr)] : [c ? c.pBaixa : ultimoDe(s.baixa), c ? c.pAlta : ultimoDe(s.alta)];
   const casas = k ? 1 : CASAS_MOSTRADOR[u];
   const iCursor = cursor ?? n - 1;
@@ -402,11 +396,12 @@ export function GraficoNew({ cfg, aoSalvar }: { cfg: Config; aoSalvar: () => voi
             : <span>{fonte ? 'Sem leitura neste instante' : 'Conecte o manifold: a gravação começa sozinha.'}</span>}
         </div>
       </div>
+      {fonte && <p class="nw-info">SH e SR calculados com {dadosFluido(s.fluido).rotulo}{(aoVivo ? cfg.fluidoManual : fonte.fluidoManual) ? ', escolhido à mão' : ''}.</p>}
       <section class="nw-secao nw-ultimas">
         <div class="nw-linha">
           <h3 class="nw-h3">Últimas leituras</h3>
           <button type="button" class="nw-texto-botao" disabled={!recentes.length}
-            onClick={async () => setMsg(await entregarCsv(csvDoHistorico(s.pontos, s.fluido, uni), `Leituras-${s.fluido}-${new Date(agora).toISOString().slice(0, 16).replace(/[:T]/g, '-')}.csv`))}>
+            onClick={async () => setMsg(await entregarCsv(csvDoHistorico(s.pontos, s.fluido, uni), `Leituras-${s.fluido}-${new Date(agora).toISOString().slice(0, 16).replace(/[:T]/g, '-')}.csv`, 'Leituras do manifold'))}>
             <Ic n="Download" t={17} />CSV
           </button>
         </div>

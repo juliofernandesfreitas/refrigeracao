@@ -1,7 +1,14 @@
 <?xml version="1.0" encoding="utf-8" ?>
-<manifest xmlns:android="http://schemas.android.com/apk/res/android">
+<manifest xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:tools="http://schemas.android.com/tools">
+
+    <!-- O módulo do visualizador pede Android 11+; abaixo disso as telas dele ficam desligadas e o resto do app funciona. -->
+    <uses-sdk tools:overrideLibrary="br.app.visualizador" />
+
     <application
         android:allowBackup="true"
+        android:fullBackupContent="@xml/backup_regras"
+        android:dataExtractionRules="@xml/extracao_regras"
         android:icon="@mipmap/ic_launcher"
         android:label="@string/app_name"
         android:roundIcon="@mipmap/ic_launcher_round"
