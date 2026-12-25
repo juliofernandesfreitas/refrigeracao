@@ -191,7 +191,7 @@ Regras práticas:
 ## 9. Próxima Etapa Recomendada
 
 > [!NOTE]
-> **Atualização mais recente (2026-12-25):** gestos e tela adaptativa implementados (ADR-016). Próxima ação: o proprietário testar o APK `versionCode` 26122507 no aparelho.
+> **Atualização mais recente (2026-12-25):** gestos e tela adaptativa implementados (ADR-016). O proprietário relatou que os gestos ficaram bons no `versionCode` 26122507. Próxima ação: ele decidir o passo seguinte.
 
 > [!NOTE]
 > **Atualização de 2026-12-25:** a V0.2 Parte 1 está implementada. **Próxima etapa: teste no aparelho (quando o proprietário quiser) e, com autorização, a V0.2 Parte 2** (cena atualizada com a tela aberta, toque em peça, modo Ao vivo).

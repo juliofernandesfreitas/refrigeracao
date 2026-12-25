@@ -34,7 +34,7 @@ Evoluir o simulador existente no aplicativo **Refrigeração** (`juliofernandesf
 - **Etapa atual:** V0.1 Partes 1, 2 e 3 e **V0.2 Parte 1** em `feat/simulador-vulkan`; sem teste em aparelho.
 - **Última atividade concluída:** V0.2 Parte 1, o primeiro simulador Vulkan 2D a partir da BCCT, no Laboratório (ADR-015, [`08`](./08-HISTORICO-ALTERACOES.md)). Antes, as correções da `REV-07`; o relatório `13-REV-07.md` está no PR 157, em rascunho.
 - **Em andamento, com o Antigravity:** ferramentas de medição ([`14`](./14-INSTRUCOES-ANTIGRAVITY.md)).
-- **Depois disso (2026-12-25):** navegação por gestos e tela adaptativa (ADR-016), autorizada e concluída. Em seguida o proprietário pediu o APK de teste (`versionCode` 26122507, [`06`](./06-VALIDACAO-E-TESTES.md)); aguarda o relato dele no aparelho.
+- **Depois disso (2026-12-25):** navegação por gestos e tela adaptativa (ADR-016), autorizada e concluída. Em seguida o proprietário pediu o APK de teste (`versionCode` 26122507, [`06`](./06-VALIDACAO-E-TESTES.md)); e relatou: "Gestos ficaram bons" (sem relato separado sobre paisagem, segundo plano ou desempenho).
 - **Próxima tarefa do Claude Code:** nenhuma autorizada. A Parte 2 da V0.2, as partes seguintes da V0.1 e outro APK dependem de autorização.
 - **Adiado, não aprovado:** teste funcional do APK e *benchmarks* físicos (ADR-012).
 
@@ -151,7 +151,7 @@ Formalizadas em [`05-DECISOES-TECNICAS.md`](./05-DECISOES-TECNICAS.md) (ADR-001 
 
 ## 14. Próxima Ação Exata
 
-0-A. **Proprietário:** instalar o APK experimental `versionCode` 26122507 por cima do anterior e relatar gestos, paisagem, inércia, duplo toque e "Centralizar" (ADR-016).
+0-A. **Gestos aprovados pelo proprietário** no `versionCode` 26122507. Quando puder, confirmar também a paisagem, o segundo plano e o botão "Centralizar" (ADR-016).
 0. **Proprietário:** quando quiser, instalar um APK de teste (§15) e abrir Consulta → Simulador → "Abrir simulador em Vulkan (Lab)"; decidir sobre a Parte 2 da V0.2. O PR 159 (`feat/simulador-vulkan` → `main`, rascunho) **agora inclui a V0.2**.
 1. **Antigravity:** ferramentas de medição, pelas instruções de [`14`](./14-INSTRUCOES-ANTIGRAVITY.md).
 2. **Proprietário:** decidir sobre o PR 157 (só o relatório `13`).
