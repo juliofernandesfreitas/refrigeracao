@@ -1,11 +1,14 @@
 package app.refrigeracao.campo.relogio.temas
 
 import androidx.compose.ui.test.junit4.createComposeRule
+import androidx.compose.ui.test.click
 import androidx.compose.ui.test.onAllNodesWithText
+import androidx.compose.ui.test.onFirst
 import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.onRoot
 import androidx.compose.ui.test.performClick
 import androidx.compose.ui.test.performScrollTo
+import androidx.compose.ui.test.performTouchInput
 import androidx.test.ext.junit.runners.AndroidJUnit4
 import app.refrigeracao.campo.relogio.tema.TemaRelogio
 import com.github.takahirom.roborazzi.captureRoboImage
@@ -37,7 +40,7 @@ class GerenciadorTemasTest {
             TemaRelogio {
                 AppRelogio(
                     contexto = { a -> Contexto(mon, mon.ultima!!, Cenario.agora, ligado = true, demo = false, bateriaRelogio = 78, acoes = a) },
-                    paginaInicial = Pagina.Sistema.ordinal,
+                    paginaInicial = Pagina.Sistema,
                 )
             }
         }
@@ -86,6 +89,62 @@ class GerenciadorTemasTest {
         assertTrue(mon.ajustes.temasApresentados)
     }
 
+    /** Do tema antigo para um dos visuais e de volta: a lista de páginas muda, a página continua a mesma. */
+    @Test
+    fun trocaParaTemaVisual() {
+        val mon = Cenario.monitor(Cenario.original, TemaId.SAMSUNG_01)
+        regra.setContent {
+            TemaRelogio {
+                AppRelogio(
+                    contexto = { a -> Contexto(mon, mon.ultima!!, Cenario.agora, ligado = true, demo = false, bateriaRelogio = 78, acoes = a) },
+                    paginaInicial = Pagina.Sistema,
+                )
+            }
+        }
+        regra.onNodeWithText("Tema").performClick()
+        regra.waitForIdle()
+        regra.onNodeWithText(TemaId.ARO.nome).performScrollTo().performClick()
+        regra.waitForIdle()
+        regra.onRoot().captureRoboImage("build/capturas/gerenciador/06-previa-aro.png")
+        regra.onNodeWithText("Aplicar").performClick()
+        regra.waitForIdle()
+        assertEquals(TemaId.ARO.name, mon.ajustes.tema)
+        regra.onNodeWithText("Ajustes").assertExists()
+        regra.onRoot().captureRoboImage("build/capturas/gerenciador/07-aro-ajustes.png")
+
+        // A lista de temas também abre no desenho novo, e volta para um antigo.
+        regra.onNodeWithText("Tema").performClick()
+        regra.waitForIdle()
+        regra.onNodeWithText("Toque para pré-visualizar").assertExists()
+        regra.onRoot().captureRoboImage("build/capturas/gerenciador/08-lista-aro.png")
+        regra.onNodeWithText(TemaId.LEITURA.nome).performScrollTo().performClick()
+        regra.waitForIdle()
+        regra.onNodeWithText("Aplicar").performClick()
+        regra.waitForIdle()
+        assertEquals(TemaId.LEITURA.name, mon.ajustes.tema)
+        regra.onNodeWithText("Sistema").assertExists()
+    }
+
+    /** Pressão de alta acima do limite toma a tela; Fechar tira o aviso e ele não volta enquanto a pressão não baixar. */
+    @Test
+    fun alarmeDeAltaNaTelaInteira() {
+        val mon = Cenario.monitor(Cenario.original, TemaId.ARO)
+        mon.estanqueidade.zerar()
+        regra.setContent {
+            TemaRelogio { AppRelogio(contexto = { a -> Contexto(mon, mon.ultima!!, Cenario.agora, ligado = true, demo = false, bateriaRelogio = 78, acoes = a) }) }
+        }
+        regra.onNodeWithText("Alta acima do limite").assertDoesNotExist()
+        val alta = mon.ultima!!.let { it.copy(manifold = it.manifold!!.copy(pAlta = 462.0)) }
+        regra.runOnIdle { mon.registrar(alta, Cenario.agora) }
+        regra.onNodeWithText("Alta acima do limite").assertExists()
+        regra.onAllNodesWithText("462").onFirst().assertExists()
+        regra.onRoot().performTouchInput { click(androidx.compose.ui.geometry.Offset(width * 0.5f, height * 381f / 480f)) }
+        regra.waitForIdle()
+        regra.onNodeWithText("Alta acima do limite").assertDoesNotExist()
+        regra.runOnIdle { mon.registrar(alta, Cenario.agora) }
+        regra.onNodeWithText("Alta acima do limite").assertDoesNotExist()
+    }
+
     @Test
     fun tamanhoDoTextoNoSistema() {
         val mon = Cenario.monitor(Cenario.novos, TemaId.SAMSUNG_01)
@@ -93,7 +152,7 @@ class GerenciadorTemasTest {
             TemaRelogio {
                 AppRelogio(
                     contexto = { a -> Contexto(mon, mon.ultima!!, Cenario.agora, ligado = true, demo = false, bateriaRelogio = 78, acoes = a) },
-                    paginaInicial = Pagina.Sistema.ordinal,
+                    paginaInicial = Pagina.Sistema,
                 )
             }
         }

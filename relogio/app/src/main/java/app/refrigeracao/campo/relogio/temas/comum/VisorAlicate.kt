@@ -17,6 +17,8 @@ data class VisorAlicate(
     val fracao: Float? = null,
     /** Onde fica a marca do máximo no arco. */
     val fracaoMax: Float? = null,
+    /** Fundo de escala, para quem escreve os números em volta. */
+    val escala: Double? = null,
     val min: String? = null,
     val max: String? = null,
     /** Frase no lugar do mínimo e do máximo. */
@@ -75,14 +77,14 @@ fun visorAlicate(a: Alicate?, semSinal: String?, demo: Boolean, caminho: Long = 
     if (a.valor == null) {
         val acima = a.texto == "OL"
         return base.copy(
-            situacao = if (acima) SituacaoVisor.AcimaDaEscala else SituacaoVisor.Lendo, texto = a.texto,
+            situacao = if (acima) SituacaoVisor.AcimaDaEscala else SituacaoVisor.Lendo, texto = a.texto, escala = a.escala?.takeIf { it > 0 },
             mensagem = borne ?: "Acima da escala".takeIf { acima }, selos = selos, origem = origem,
         )
     }
     fun parte(x: Double): Float? = a.escala?.takeIf { it > 0 }?.let { (abs(x) / it).toFloat() }
     fun numero(x: Double) = String.format(Locale.forLanguageTag("pt-BR"), "%.${a.casas}f", x)
     return base.copy(
-        situacao = SituacaoVisor.Lendo, texto = a.texto,
+        situacao = SituacaoVisor.Lendo, texto = a.texto, escala = a.escala?.takeIf { it > 0 },
         fracao = parte(a.valor)?.coerceAtMost(1f),
         // Máximo guardado numa faixa maior não cabe na escala de agora: fica só o número.
         fracaoMax = if (a.min == null || a.max == null) null else parte(max(abs(a.min), abs(a.max)))?.takeIf { it <= 1f },
