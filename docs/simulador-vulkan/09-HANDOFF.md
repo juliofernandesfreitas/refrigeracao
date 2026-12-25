@@ -2,7 +2,7 @@
 
 > [!IMPORTANT]
 > **LEITURA OBRIGATÓRIA PARA QUALQUER AGENTE (Google Antigravity, Claude Code, OpenAI Codex, ChatGPT, Gemini):**  
-> Este arquivo foi redigido para permitir a continuidade integral do projeto utilizando **exclusivamente o repositório e a pasta `docs/simulador-vulkan/`**, sem depender de nenhum histórico de conversa anterior. **A pasta não existe na `main`** e a cópia em `feat/simulador-vulkan` parou na Parte 1: a versão atual está em `claude/simulador-integracao-main` (seção 4). Antes de executar qualquer ação, leia este arquivo na íntegra e verifique a seção **16. Restrições e Autorizações Vigentes**.
+> Este arquivo foi redigido para permitir a continuidade integral do projeto utilizando **exclusivamente o repositório e a pasta `docs/simulador-vulkan/`**, sem depender de nenhum histórico de conversa anterior. **A pasta não existe na `main`**: ela está em `feat/simulador-vulkan` (seção 4). Antes de executar qualquer ação, leia este arquivo na íntegra e verifique a seção **16. Restrições e Autorizações Vigentes**.
 
 ---
 
@@ -31,22 +31,20 @@ Evoluir o simulador existente no aplicativo **Refrigeração** (`juliofernandesf
 
 ## 3. Etapa Atual e Última Atividade Concluída
 
-- **Etapa atual:** V0.1 Partes 1 e 2 implementadas, integradas com a `main` numa branch de trabalho, revisadas e corrigidas em 2026-12-25; sem teste em aparelho.
-- **Última atividade concluída:** correção de G-01, G-02 e R-01 com testes de regressão; CI aprovada em `ba0e743` ([`11`](./11-REVISAO-INDEPENDENTE.md)).
-- **Próxima tarefa:** o proprietário autorizar a incorporação do PR 151 e depois do 152 ([`11`](./11-REVISAO-INDEPENDENTE.md) §6). A Parte 3 não foi iniciada.
+- **Etapa atual:** V0.1 Partes 1 e 2 integradas com a `main`, revisadas, corrigidas e incorporadas em `feat/simulador-vulkan` em 2026-12-25; sem teste em aparelho.
+- **Última atividade concluída:** incorporação dos PRs 151 (`e232530`) e 152 (`6ce515e`), com CI aprovada ([`11`](./11-REVISAO-INDEPENDENTE.md) §6).
+- **Próxima tarefa:** nenhuma autorizada. A Parte 3 aguarda nova autorização ([`11`](./11-REVISAO-INDEPENDENTE.md) §7).
 - **Adiado, não aprovado:** teste funcional do APK e *benchmarks* físicos (ADR-012).
 
 ---
 
 ## 4. Branch e Commit de Referência
 
-- **Trabalho mais novo:** `claude/simulador-integracao-main`, [PR 152](https://github.com/juliofernandesfreitas/refrigeracao/pull/152) (rascunho) para `feat/simulador-vulkan`.
-- **Contém** o [PR 151](https://github.com/juliofernandesfreitas/refrigeracao/pull/151) (`claude/zealous-maxwell-3om0h6`, até `c68a5be`) e a `main` até `e2c1af1`.
-- **Ordem de incorporação:** 151, depois 152, com **merge commit** (nunca *squash* ou *rebase*, que perdem o vínculo com a `main` e fazem os conflitos voltarem).
-- **Checkpoint integrado em `feat/simulador-vulkan`:** `3075d01` enquanto os PRs não forem incorporados.
-- **Checkpoint de código:** `ba0e743` (correções da revisão), com CI aprovada; os commits posteriores são só de documentação.
-- **Último commit:** consultar `git log -n 1 --oneline` e as checagens do PR 152.
-- **Não apagar** as branches `claude/*` acima antes da incorporação dos PRs.
+- **Branch a usar:** `feat/simulador-vulkan`.
+- **Checkpoint integrado:** `6ce515e` (merge do PR 152, depois de `e232530`, merge do PR 151); os commits posteriores são só de documentação.
+- **Contém** a `main` até `e2c1af1`. Os vínculos com ela dependem dos *merge commits*: nunca *squash* ou *rebase*.
+- **CI:** aprovada em `6ce515e` ([execução 51705397681](https://github.com/juliofernandesfreitas/refrigeracao/actions/runs/51705397681)).
+- **Branches anteriores** (`claude/zealous-maxwell-3om0h6` e `claude/simulador-integracao-main`): mantidas; não apagar sem autorização.
 
 ---
 
@@ -89,7 +87,7 @@ ANDROID_HOME=... tools/simulador/auditar-apk.sh android/app/build/outputs/apk/*/
 ## 9. Resultados dos Testes
 
 - **Executado e aprovado (ambiente remoto, `ba0e743`):** `npm test` 88 arquivos / 1104 testes; `ctest` 4/4, também com ASan/UBSan; HTML offline; `assembleDebug` e `assembleRelease`; testes unitários (`:app` 4, mais os do visualizador); lint; auditoria dos APKs.
-- **CI no GitHub (`simulador.yml`):** **aprovada** em `ba0e743` (2026-12-25, [execução](https://github.com/juliofernandesfreitas/refrigeracao/actions/runs/51702873236)). Commits posteriores só de documentação são validados por nova execução.
+- **CI no GitHub (`simulador.yml`):** **aprovada** em `6ce515e`, o merge do PR 152 (2026-12-25, [execução 51705397681](https://github.com/juliofernandesfreitas/refrigeracao/actions/runs/51705397681)).
 - **Não comprovado:** instalação e execução em aparelho (inclusive em 32 bits), JNI, `SurfaceView`, gestos, rotação, segundo plano, visualizador 3D, BLE, Wear OS em campo, desempenho.
 - *Sanitizers*: ASan/UBSan repetidos nas correções; ThreadSanitizer sem avisos na revisão ([`06`](./06-VALIDACAO-E-TESTES.md)).
 
@@ -145,17 +143,16 @@ Formalizadas em [`05-DECISOES-TECNICAS.md`](./05-DECISOES-TECNICAS.md) (ADR-001 
 
 ## 14. Próxima Ação Exata
 
-1. Proprietário: autorizar a incorporação do PR 151 e, em seguida, do 152 (merge commit) em `feat/simulador-vulkan`, seguindo [`11`](./11-REVISAO-INDEPENDENTE.md) §6. O 151 sozinho ainda não tem as correções.
-2. Depois, se quiser, iniciar a Parte 3 com o prompt de [`11`](./11-REVISAO-INDEPENDENTE.md) §7.
-3. Sem data: teste da PoC no aparelho e *benchmarks*.
-4. Antes de qualquer merge na `main`: R-02, CI verde, teste no aparelho, `REV-07` e autorização expressa.
+1. Nenhuma tarefa de código está autorizada. A Parte 3 só começa com nova autorização, pelo prompt de [`11`](./11-REVISAO-INDEPENDENTE.md) §7.
+2. Sem data: teste da PoC no aparelho e *benchmarks*.
+3. Antes de qualquer merge na `main`: R-02, CI verde, teste no aparelho, `REV-07` e autorização expressa.
 
 ---
 
 ## 15. Instruções para Reprodução do Ambiente
 
 ```bash
-git fetch origin && git checkout claude/simulador-integracao-main   # ou feat/simulador-vulkan, após os PRs 151 e 152
+git fetch origin && git checkout feat/simulador-vulkan
 npm ci
 sdkmanager "ndk;28.2.13676358" "cmake;3.31.6" "platforms;android-37.0"   # Android SDK com cmdline-tools
 sudo apt-get install -y mesa-vulkan-drivers vulkan-validationlayers libvulkan-dev glslc spirv-tools
@@ -193,7 +190,7 @@ No app de teste, desligar a atualização automática: um pacote web mais novo d
 
 ## 16. Restrições e Autorizações Vigentes
 
-- **AUTORIZADO:** documentação em `docs/simulador-vulkan/`; script de baseline 02A; **V0.1 — Partes 1 e 2** (ver ADR-011 sobre a autorização da Parte 2); **integração da `main` em branch de trabalho e CI de validação** (ADR-013), com commit, *push* e PR em rascunho; **revisão dos PRs 151 e 152** e **correção de G-01, G-02 e R-01** na branch do PR 152 (2026-12-25, concluídas, [`11`](./11-REVISAO-INDEPENDENTE.md)).
+- **AUTORIZADO:** documentação em `docs/simulador-vulkan/`; script de baseline 02A; **V0.1 — Partes 1 e 2** (ver ADR-011 sobre a autorização da Parte 2); **integração da `main` em branch de trabalho e CI de validação** (ADR-013), com commit, *push* e PR em rascunho; **revisão dos PRs 151 e 152** e **correção de G-01, G-02 e R-01** na branch do PR 152 (2026-12-25, concluídas, [`11`](./11-REVISAO-INDEPENDENTE.md)); **incorporação dos PRs 151 e 152 em `feat/simulador-vulkan`** com *merge commits* (2026-12-25, concluída).
 - **NÃO AUTORIZADO ATÉ NOVA AUTORIZAÇÃO EXPRESSA:**
   - reiniciar o projeto, simplificar a arquitetura ou descartar funcionalidades;
   - partes seguintes da V0.1, renderização avançada, **Vulkan Compute**, **motores científicos**;
@@ -204,7 +201,7 @@ No app de teste, desligar a atualização automática: um pacote web mais novo d
   - registrar credenciais ou segredos.
 - **ADIADO PELO PROPRIETÁRIO:** benchmarks físicos (ADR-012) e teste funcional do APK no Galaxy S25 Ultra.
 - **DECIDIDO:** manter os dois motores 3D por enquanto; não criar arquivos na `main`; sem merge automático.
-- **ENCERRAMENTO (2026-12-25):** sem merges, sem Parte 3, sem novas implementações; PRs 151 e 152 em rascunho; revisão independente por outra IA. Depois disso, o proprietário autorizou a revisão (feita pelo Claude Code) e as correções; **os merges e a Parte 3 continuam sem autorização**.
+- **ENCERRAMENTO (2026-12-25):** sem merges, sem Parte 3, sem novas implementações; PRs 151 e 152 em rascunho; revisão independente por outra IA. Depois disso, o proprietário autorizou a revisão (feita pelo Claude Code) e as correções; Em seguida autorizou incorporar os PRs 151 e 152 só em `feat/simulador-vulkan`; **`main`, publicação de APK, exclusão de branches e Parte 3 continuam sem autorização**.
 
 ---
 

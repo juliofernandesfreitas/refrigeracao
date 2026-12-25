@@ -13,7 +13,7 @@
 ## 1. Resultado
 
 - **G-01, G-02 e R-01 corrigidos**, cada um com teste que falhou antes e passa depois.
-- **Nenhum impedimento técnico** para incorporar o PR 151 e depois o PR 152 em `feat/simulador-vulkan`, com *merge commit*. Falta só a autorização do proprietário e tirar os dois de rascunho.
+- **PRs 151 e 152 incorporados** em `feat/simulador-vulkan` em 2026-12-25, com autorização do proprietário (§6).
 - **R-02 continua em aberto** (baixa): tratar antes de um PR para a `main`.
 - A primeira passada desta revisão **não encontrou G-01 nem G-02**; os dois vieram do Gemini e foram confirmados no código.
 
@@ -85,16 +85,16 @@ Da primeira passada, não repetidos: ThreadSanitizer no teste do motor (3 execu�
 
 ---
 
-## 6. Plano de incorporação (aguarda autorização)
+## 6. Incorporação (concluída em 2026-12-25)
 
-A ordem importa: o PR 151 sozinho ainda tem G-01, G-02 e R-01; as correções estão no 152. Incorporar os dois em seguida.
+| Ordem | PR | Merge commit | Pais |
+|---|---|---|---|
+| 1 | 151 (topo `c68a5be`) | `e232530` | `3075d01` + `c68a5be` |
+| 2 | 152 (topo `adf27a9`) | `6ce515e` | `e232530` + `adf27a9` |
 
-1. Tirar o PR 151 de rascunho e incorporar em `feat/simulador-vulkan` com **merge commit** (nunca *squash* ou *rebase*).
-2. Tirar o PR 152 de rascunho, conferir que o *diff* ficou só com a integração e as correções e incorporar com **merge commit**.
-3. Esperar o `simulador.yml` do *push* em `feat/simulador-vulkan` ficar verde.
-4. Só depois, se quiser, apagar as branches `claude/*` do simulador.
-
-As duas incorporações foram **simuladas localmente** (com `ba0e743`): sem conflito, e a árvore final ficou idêntica à do PR 152. Nada disso publica APK ou atualização.
+- **Integridade:** a árvore de `6ce515e` é idêntica à de `adf27a9` (`dae2bd5`), o topo revisado; `3075d01`, `c68a5be`, `adf27a9` e a `main` `e2c1af1` estão contidos.
+- **CI do *push* do merge:** `simulador.yml` **aprovado** em `6ce515e` ([execução 51705397681](https://github.com/juliofernandesfreitas/refrigeracao/actions/runs/51705397681)): 1104 testes, `ctest` 4/4, build Android e auditoria dos APKs.
+- **Não feito, por decisão do proprietário:** alterar a `main`, publicar APK, apagar branches, iniciar a Parte 3.
 
 **Antes de um futuro merge na `main`:** R-02, teste no aparelho, `REV-07` e autorização expressa. Um merge na `main` publica APK e atualização web automaticamente.
 
@@ -107,8 +107,7 @@ O escopo da Parte 3 não estava definido; o abaixo é uma **proposta**, escolhid
 ```text
 Inicie a V0.1 Parte 3 do simulador Vulkan (juliofernandesfreitas/refrigeracao).
 
-Pré-condição: PRs 151 e 152 incorporados em feat/simulador-vulkan com a CI
-verde. Se não estiverem, pare e avise.
+Pré-condição: CI verde em feat/simulador-vulkan. Se não estiver, pare e avise.
 
 Leia só: docs/simulador-vulkan/09-HANDOFF.md, 11-REVISAO-INDEPENDENTE.md e os
 itens 1 e 14 de 03-PLANO-IMPLEMENTACAO.md §3.1.
