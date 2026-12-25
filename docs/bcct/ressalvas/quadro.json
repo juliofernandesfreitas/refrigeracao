@@ -5004,7 +5004,7 @@
   },
   {
    "id": "RSV-0072",
-   "titulo": "Escopo da auditoria externa por IA nos pacotes L e ACH-27",
+   "titulo": "Escopo da auditoria externa por IA nos pacotes L, ACH-27 e do quadro",
    "ids_relacionados": [],
    "origem": {
     "fonte": "Documento de ressalvas (§8)",
@@ -5019,11 +5019,15 @@
    "programa": "Fase 1 (registro e ferramentas)",
    "descricao": "A auditoria externa (ChatGPT) conferiu integridade, documentos, patches, telas e testes isolados; não reexecutou a suíte completa nem fez validação experimental. O relatório do Claude é evidência declarada de execução, não certificação.",
    "impacto": "Correções contam como “corrigidas — aguardando reverificação”, nunca como reverificadas.",
-   "condicoes": "Pacotes L e ACH-27.",
+   "condicoes": "Pacotes L, ACH-27 e do Quadro de Ressalvas (commit 2640281, PR #115).",
    "evidencias": [
     {
      "tipo": "conversa",
      "local": "BCCT-Quadro-de-Ressalvas.md, rev. 01 (23/12/2026) §8"
+    },
+    {
+     "tipo": "conversa",
+     "local": "Mensagem do Júlio de 2026-12-25, sobre o alcance da auditoria no commit 2640281 (PR"
     }
    ],
    "criterio_de_encerramento": "Reprodução independente da suíte e dos cenários registrada, quando apropriado.",
@@ -5049,9 +5053,14 @@
      "data": "2026-12-23",
      "evento": "Prioridade proposta na criação do quadro aprovada pelo Júlio, junto com o quadro. O estado não mudou.",
      "estado": "Aberta"
+    },
+    {
+     "data": "2026-12-25",
+     "evento": "O Júlio confirmou que a auditoria externa contemplou o pacote correspondente ao commit 2640281 (PR #115), e não só o e63e020 (PR #95). A suíte completa não foi reexecutada independentemente pelo ChatGPT. O estado não mudou.",
+     "estado": "Aberta"
     }
    ],
-   "atualizado": "2026-12-23"
+   "atualizado": "2026-12-25"
   },
   {
    "id": "RSV-0073",

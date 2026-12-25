@@ -117,7 +117,7 @@ IDs históricos distintos vinculados aos cartões ativos: 85.
 | [RSV-0061](#rsv-0061) | média | Aberta | Conversões do app nos limites das tabelas | — | Pesquisa; depende de autorização. |
 | [RSV-0063](#rsv-0063) | média | Aberta | Generalização causal de um só equipamento de laboratório | CAU-0001, CAU-0002, CAU-0003, CAU-0004, CAU-0005 | Pesquisa; depende de autorização. |
 | [RSV-0064](#rsv-0064) | média | Aberta | Fontes citadas e ainda não consultadas diretamente | ASHRAE-SE-2004, CALLEN-1985, JCGM-101, GUILDNER-JOHNSON-JONES-1976, WAGNER-PRUSS-1993 | Pesquisa; depende de autorização. |
-| [RSV-0072](#rsv-0072) | média | Aberta | Escopo da auditoria externa por IA nos pacotes L e ACH-27 | — | Definir quem reproduz (decisão do Júlio). |
+| [RSV-0072](#rsv-0072) | média | Aberta | Escopo da auditoria externa por IA nos pacotes L, ACH-27 e do quadro | — | Definir quem reproduz (decisão do Júlio). |
 | [RSV-0078](#rsv-0078) | média | Aberta | Documentos da BCCT citam 26 fluidos; a tabela tem 240 | TER-001, ACH-15 | Aguardar autorização; decidir se entra na etapa R ou no Programa A. |
 | [RSV-0037](#rsv-0037) | baixa | Aberta | Tempo de execução medido em contêiner não descreve evolução nem o celular | — | Nenhuma até haver necessidade. |
 | [RSV-0054](#rsv-0054) | baixa | Aberta | CST-0001 e EQ-0002 · Classe dimensional genérica | CST-0001, EQ-0002, GRZ-0004 | Pesquisa; depende de autorização. |
@@ -2350,7 +2350,7 @@ Nenhum cartão.
 
 ### RSV-0072
 
-**Escopo da auditoria externa por IA nos pacotes L e ACH-27**
+**Escopo da auditoria externa por IA nos pacotes L, ACH-27 e do quadro**
 
 | Campo | Valor |
 |---|---|
@@ -2362,8 +2362,8 @@ Nenhum cartão.
 | Programa | Fase 1 (registro e ferramentas) |
 | Descrição | A auditoria externa (ChatGPT) conferiu integridade, documentos, patches, telas e testes isolados; não reexecutou a suíte completa nem fez validação experimental. O relatório do Claude é evidência declarada de execução, não certificação. |
 | Impacto | Correções contam como “corrigidas — aguardando reverificação”, nunca como reverificadas. |
-| Condições de ocorrência | Pacotes L e ACH-27. |
-| Evidências | conversa: BCCT-Quadro-de-Ressalvas.md, rev. 01 (23/12/2026) §8 |
+| Condições de ocorrência | Pacotes L, ACH-27 e do Quadro de Ressalvas (commit 2640281, PR #115). |
+| Evidências | conversa: BCCT-Quadro-de-Ressalvas.md, rev. 01 (23/12/2026) §8; conversa: Mensagem do Júlio de 2026-12-25, sobre o alcance da auditoria no commit 2640281 (PR |
 | Critério de encerramento | Reprodução independente da suíte e dos cenários registrada, quando apropriado. |
 | Próxima ação | Definir quem reproduz (decisão do Júlio). |
 | Etapa prevista | a definir pelo Júlio |
@@ -2375,8 +2375,8 @@ Nenhum cartão.
 | Autorização de uso | não se aplica |
 | Reverificação | nenhuma registrada |
 | Limitações residuais | — |
-| Histórico | 2026-12-23: Cartão criado na abertura do Quadro de Ressalvas, a partir do BCCT-Quadro-de-Ressalvas.md, rev. 01 (23/12/2026), conferido no repositório. [Aberta] · 2026-12-23: Prioridade proposta na criação do quadro aprovada pelo Júlio, junto com o quadro. O estado não mudou. [Aberta] |
-| Atualizado | 2026-12-23 |
+| Histórico | 2026-12-23: Cartão criado na abertura do Quadro de Ressalvas, a partir do BCCT-Quadro-de-Ressalvas.md, rev. 01 (23/12/2026), conferido no repositório. [Aberta] · 2026-12-23: Prioridade proposta na criação do quadro aprovada pelo Júlio, junto com o quadro. O estado não mudou. [Aberta] · 2026-12-25: O Júlio confirmou que a auditoria externa contemplou o pacote correspondente ao commit 2640281 (PR #115), e não só o e63e020 (PR #95). A suíte completa não foi reexecutada independentemente pelo ChatGPT. O estado não mudou. [Aberta] |
+| Atualizado | 2026-12-25 |
 
 ### RSV-0073
 
