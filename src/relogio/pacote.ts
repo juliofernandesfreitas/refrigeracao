@@ -35,6 +35,8 @@ export interface PacoteRelogio {
   };
   /** Testes de campo e alertas, que rodam no celular. Relógio antigo ignora; celular antigo não manda. */
   testes?: EstadoTestesPacote;
+  /** Quedas de sinal que já chegaram do relógio: ele para de repetir estas. */
+  quedasRecebidas?: string[];
 }
 
 /** Uma casa decimal basta no relógio e deixa a mensagem pequena. */

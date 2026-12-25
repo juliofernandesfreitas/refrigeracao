@@ -85,4 +85,10 @@ class CelularTest {
         assertNotNull(Celular.receber("""{"v":1,"t":200000}""", agora = 200_100L))
         assertNull(Celular.receber("""{"v":1,"t":200000}""", agora = 200_200L))
     }
+
+    @Test
+    fun quedasConfirmadasVemNoPacote() {
+        assertEquals(listOf("r-1", "r-2"), Celular.interpretar("""{"v":1,"t":1,"quedasRecebidas":["r-1","r-2"]}""").quedasRecebidas)
+        assertEquals(emptyList<String>(), Celular.interpretar("""{"v":1,"t":1}""").quedasRecebidas)
+    }
 }

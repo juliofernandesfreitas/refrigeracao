@@ -14,6 +14,8 @@ data class Leituras(
     val internet: Boolean = false,
     /** Testes e alertas, que rodam no celular (celular antigo não manda). */
     val testes: TestesCelular? = null,
+    /** Quedas de sinal que o celular já recebeu deste relógio (ver Quedas). */
+    val quedasRecebidas: List<String> = emptyList(),
 )
 
 data class Manifold(

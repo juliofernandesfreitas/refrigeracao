@@ -191,4 +191,15 @@ class EspelhoTest {
         chega(10_000, testes(eventos = listOf(Evento("vacuo.fim", Nivel.Ok, "Evacuação concluída", "", 5_000))))
         assertEquals(listOf("Evacuação concluída"), m.alertas.eventos.map { it.titulo })
     }
+
+    @Test fun celularAntigoNaoRecebeQuedas() {
+        val foram = ArrayList<String>()
+        m.enviaQuedas = EnviaComando { foram.add(it) }
+        val lp = app.refrigeracao.campo.relogio.dados.Manifold(conectado = true)
+        m.receberDoCelular(Leituras(1000, lp), 1000)
+        m.receberDoCelular(Leituras(20_000, lp), 20_000)
+        assertTrue(foram.isEmpty())
+        m.receberDoCelular(Leituras(21_000, lp, testes = testes()), 21_000)
+        assertEquals(1, foram.size)
+    }
 }

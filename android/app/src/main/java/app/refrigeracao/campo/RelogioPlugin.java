@@ -38,7 +38,8 @@ import java.util.concurrent.TimeUnit;
  * Ponte com o app do relógio (Galaxy Watch, Wear OS) pela Data Layer do Google:
  *  - acha o relógio que tem o app (capacidade "refrigeracao_relogio") e lê a versão que ele gravou;
  *  - manda as leituras ao vivo (mensagem "/refrigeracao/leituras", JSON);
- *  - recebe os comandos dos testes (mensagem "/refrigeracao/comando", JSON) e avisa a parte web (evento "comando");
+ *  - recebe os comandos dos testes (mensagem "/refrigeracao/comando", JSON) e as quedas de sinal que ele
+ *    anotou ("/refrigeracao/quedas"), e avisa a parte web (eventos "comando" e "quedas");
  *  - atualiza o relógio: baixa o APK do relógio e manda pelo canal "/refrigeracao/apk".
  * O formato está em relogio/PROTOCOLO.md.
  */
@@ -47,6 +48,7 @@ public class RelogioPlugin extends Plugin {
     private static final String CAPACIDADE = "refrigeracao_relogio";
     private static final String CAMINHO_LEITURAS = "/refrigeracao/leituras";
     private static final String CAMINHO_COMANDO = "/refrigeracao/comando";
+    private static final String CAMINHO_QUEDAS = "/refrigeracao/quedas";
     private static final String CAMINHO_APK = "/refrigeracao/apk";
     private static final String CAMINHO_VERSAO = "/refrigeracao/relogio/versao";
     /** Procura o relógio de novo depois disso (ms), para não perguntar a cada leitura. */
@@ -62,11 +64,12 @@ public class RelogioPlugin extends Plugin {
     private volatile boolean atualizando = false;
 
     private final MessageClient.OnMessageReceivedListener ouvinteComando = (m) -> {
-        if (!CAMINHO_COMANDO.equals(m.getPath())) return;
+        String evento = CAMINHO_COMANDO.equals(m.getPath()) ? "comando" : CAMINHO_QUEDAS.equals(m.getPath()) ? "quedas" : null;
+        if (evento == null) return;
         JSObject o = new JSObject();
         o.put("json", new String(m.getData(), StandardCharsets.UTF_8));
         // Guardado até a parte web estar pronta; ela recusa o comando que chegar velho.
-        notifyListeners("comando", o, true);
+        notifyListeners(evento, o, true);
     };
 
     @Override

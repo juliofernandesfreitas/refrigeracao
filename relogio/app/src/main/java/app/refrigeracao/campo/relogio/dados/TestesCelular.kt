@@ -78,6 +78,8 @@ data class TestesCelular(
     val eventos: List<Evento>,
     val ultimoComando: RespostaComando?,
 ) {
+    val algumRodando: Boolean get() = estanqueidade.estado == EstadoTeste.Rodando || vacuo.estado == EstadoTeste.Rodando
+
     companion object {
         /** Lança erro se faltar algo: quem chama trata como pacote sem testes. */
         fun ler(o: JSONObject): TestesCelular {

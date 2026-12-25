@@ -71,6 +71,21 @@ Mensagem no caminho `/refrigeracao/comando`:
 - `id` repetido não age duas vezes. Comando com `t` mais de 15 s atrás é recusado ("Comando atrasado").
 - A resposta vem em `ultimoComando`, no pacote seguinte (mandado na hora).
 
+### Quedas de sinal (relógio → celular)
+
+Quando o sinal volta, o relógio conta a queda na mensagem `/refrigeracao/quedas`:
+
+```json
+{ "quedas": [{ "id": "r-1796700000000", "caminho": "bluetooth", "inicio": 1796700000000, "fim": 1796700018000 }] }
+```
+
+- É queda: mais de 5 s sem mensagem (15 s pela internet), com instrumento ligado ou teste rodando na última notícia.
+  Mais de 2 h é app fechado ou aparelho desligado: não conta.
+- O relógio repete a cada 10 s até o pacote de leituras trazer o `id` em `quedasRecebidas` (lista de textos).
+  Para celular antigo (sem `testes`) não manda.
+- O celular junta a elas as quedas entre o instrumento e ele (mais de 5 s sem leitura) e guarda as 500 mais novas em
+  `refrigeracao.quedas.v1` (`src/relogio/quedas.ts`). Os dois trechos caindo juntos indicam que o app do celular parou.
+
 ## Versão do relógio (relógio → celular)
 
 Ao abrir, o relógio grava o DataItem `/refrigeracao/relogio/versao` com `versaoCodigo` (long) e `versaoNome` (string).
@@ -107,4 +122,4 @@ Não depende de nada no relógio e serve também para a primeira instalação.
 - Pacote de leituras: `src/relogio/pacote.ts`; envio a cada segundo: `src/relogio/ponte.ts`.
 - Testes e comandos: `src/relogio/testes.ts` e `src/core/testesCampo.ts` (guardados em `refrigeracao.testes.v1`).
 - Versões publicadas (GitHub Releases `relogio-N`): `src/relogio/versoes.ts`.
-- Tela: Aparelhos › Relógio (`src/ui/RelogioTela.tsx`).
+- Tela: Aparelhos › Relógio (`src/ui/RelogioTela.tsx`; testes e quedas em `src/ui/RelogioRegistro.tsx`).

@@ -9,6 +9,7 @@ import app.refrigeracao.campo.relogio.Avisos
 import app.refrigeracao.campo.relogio.dados.AjustesCelular
 import app.refrigeracao.campo.relogio.dados.Comandos
 import app.refrigeracao.campo.relogio.dados.Leituras
+import app.refrigeracao.campo.relogio.dados.Quedas
 import app.refrigeracao.campo.relogio.dados.TestesCelular
 import org.json.JSONObject
 import java.util.UUID
@@ -50,6 +51,8 @@ class Monitor(val ajustes: Ajustes) {
     var fonte by mutableStateOf(FonteTestes.Demonstracao)
         private set
     var envia: EnviaComando? = null
+    var enviaQuedas: EnviaComando? = null
+    private val quedas = Quedas(ajustes.armazem)
     /** Recado curto sobre o último comando ("Confirmando…", "Não começou: …"). */
     var aviso by mutableStateOf<String?>(null)
         private set
@@ -85,6 +88,9 @@ class Monitor(val ajustes: Ajustes) {
         if (ajustes.registro) historico.adicionar(l, agora)
         alertas.avaliar(l, agora, avisar = l.testes == null)
         l.testes?.let { aplicar(it, agora) }
+        quedas.chegou(l, agora)
+        // Celular antigo não confirmaria nunca.
+        if (l.testes != null) quedas.paraMandar(agora)?.let { enviaQuedas?.enviar(it) }
         tique(agora)
     }
 
@@ -164,6 +170,7 @@ class Monitor(val ajustes: Ajustes) {
             unico ?: contexto.applicationContext.let { app ->
                 Monitor(Ajustes(ArmazemPreferencias(app))).apply {
                     envia = Comandos(app)
+                    enviaQuedas = Comandos(app, Comandos.CAMINHO_QUEDAS)
                     alertas.aoAvisar = { e -> Avisos.avisar(app, e, fonte) }
                 }
             }.also { unico = it }

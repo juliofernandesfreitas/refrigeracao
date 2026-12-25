@@ -46,7 +46,7 @@ Alertas, Sistema, Tile e Mostrador.
 
 ## Testes
 
-`gradle testDebugUnitTest` roda os testes do monitor, o teste do gerenciador de temas e tira as 110 fotos
+`gradle testDebugUnitTest` roda os testes do monitor, o teste do gerenciador de temas e tira as 100 fotos
 (10 temas × 10 páginas) em 44 mm (`app/build/capturas/`), em 40 mm (`app/build/capturas-40mm/`) e em 44 mm com
 o texto Máximo (`app/build/capturas-maximo/`). As fotos
 são do Robolectric no computador; não substituem o teste no relógio.

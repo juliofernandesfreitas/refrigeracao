@@ -10,7 +10,8 @@ import { ouvirManifold } from '../ui/ManifoldBluetooth';
 import { ouvirVacuometro } from '../ui/VacuometroTesto';
 import type { EscolhaFluido } from '../core/fluidoManifold';
 import { pacoteRelogio, temInstrumento } from './pacote';
-import { ControleTestes } from './testes';
+import { VigiaInstrumento, anotarQuedas, lerQuedasDoRelogio, type Queda } from './quedas';
+import { ControleTestes, type EstadoTestesPacote } from './testes';
 
 export interface RelogioVisto { id: string; nome: string; proximo: boolean }
 
@@ -42,6 +43,8 @@ interface PonteRelogio {
   addListener(evento: 'andamento', f: (a: Andamento) => void): Promise<PluginListenerHandle>;
   /** Comando do relógio para os testes de campo (APKs antigos não mandam). */
   addListener(evento: 'comando', f: (c: { json: string }) => void): Promise<PluginListenerHandle>;
+  /** Quedas de sinal que o relógio anotou. */
+  addListener(evento: 'quedas', f: (c: { json: string }) => void): Promise<PluginListenerHandle>;
 }
 
 let ponteCache: Promise<PonteRelogio | null> | null = null;
@@ -87,6 +90,13 @@ const lerGuardado = () => { try { return localStorage.getItem(CHAVE_TESTES); } c
 
 let iniciada = false;
 
+let lerTestes: (() => EstadoTestesPacote) | null = null;
+/** Estado dos testes comandados pelo relógio, ou null onde não há a ponte com ele. */
+export const testesDoRelogio = (): EstadoTestesPacote | null => lerTestes?.() ?? null;
+
+/** Por quanto tempo o pacote confirma ao relógio as quedas recebidas (ele repete a cada 10 s o que faltar). */
+const CONFIRMAR_MS = 30_000;
+
 /** Chegou só pela internet (relógio longe do Bluetooth, com 4G ou Wi-Fi)? APK antigo sem "perto": Bluetooth. */
 export const pelaInternet = (enviados: number, perto: number | undefined) => enviados > 0 && perto === 0;
 
@@ -113,7 +123,9 @@ export function iniciarPonteRelogio(lerCfg: () => EscolhaFluido & { altitude: nu
     const testes = new ControleTestes((json) => localStorage.setItem(CHAVE_TESTES, json), lerGuardado());
     // APK antigo não ouve o relógio: sem o campo `testes`, o relógio pede para atualizar o app do celular.
     let comandos = false;
-    ponte.recebeComandos().then(() => { comandos = true; }, () => undefined);
+    ponte.recebeComandos().then(() => { comandos = true; lerTestes = () => testes.estado(Date.now()); }, () => undefined);
+    const vigias = { manifold: new VigiaInstrumento('manifold'), vacuometro: new VigiaInstrumento('vacuometro') };
+    let confirmar: { ids: string[]; ate: number } = { ids: [], ate: 0 };
     let ultimoEnvio = 0;
     let falhasSeguidas = 0;
     let internet = false;
@@ -129,7 +141,9 @@ export function iniciarPonteRelogio(lerCfg: () => EscolhaFluido & { altitude: nu
       ultimoEnvio = agora;
       enviandoDesde = agora;
       try {
-        const { enviados, perto } = await ponte.enviarLeituras({ json: JSON.stringify(pacoteRelogio(m, v, lerCfg(), agora, internet, comandos ? testes.estado(agora) : undefined)) });
+        const pacote = pacoteRelogio(m, v, lerCfg(), agora, internet, comandos ? testes.estado(agora) : undefined);
+        if (agora < confirmar.ate) pacote.quedasRecebidas = confirmar.ids;
+        const { enviados, perto } = await ponte.enviarLeituras({ json: JSON.stringify(pacote) });
         falhasSeguidas = enviados > 0 ? 0 : falhasSeguidas + 1;
         internet = pelaInternet(enviados, perto);
         if (enviados !== entregues) { entregues = enviados; ouvintesEnvio.forEach((f) => f(enviados)); }
@@ -141,10 +155,17 @@ export function iniciarPonteRelogio(lerCfg: () => EscolhaFluido & { altitude: nu
     };
     // Cada leitura nova dispara o envio (o evento do Bluetooth não é adiado com a tela apagada, o temporizador do
     // WebView é); o temporizador de 1 s fica só para o sinal de vida quando nenhum instrumento está ligado.
-    ouvirManifold((s) => { m = s; testes.manifold(s, lerCfg()); void passo(); });
-    ouvirVacuometro((s) => { v = s; testes.vacuometro(s); void passo(); });
+    const anotar = (q: Queda | null) => { if (q) anotarQuedas([q]); };
+    ouvirManifold((s) => { m = s; anotar(vigias.manifold.olhar(s)); testes.manifold(s, lerCfg()); void passo(); });
+    ouvirVacuometro((s) => { v = s; anotar(vigias.vacuometro.olhar(s)); testes.vacuometro(s); void passo(); });
     // A resposta sai na hora: o relógio só mostra o teste andando depois dela.
     void ponte.addListener('comando', ({ json }) => { testes.receber(json, Date.now()); ultimoEnvio = 0; void passo(); }).catch(() => undefined);
+    void ponte.addListener('quedas', ({ json }) => {
+      const q = lerQuedasDoRelogio(json);
+      if (!q.length) return;
+      anotarQuedas(q);
+      confirmar = { ids: q.map((x) => x.id), ate: Date.now() + CONFIRMAR_MS };
+    }).catch(() => undefined);
     setInterval(() => { void passo(); }, 1000);
   })();
 }

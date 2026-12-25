@@ -80,6 +80,7 @@ object Celular {
             },
             // Campo estragado não pode apagar as leituras.
             testes = o.optJSONObject("testes")?.let { t -> runCatching { TestesCelular.ler(t) }.getOrNull() },
+            quedasRecebidas = o.optJSONArray("quedasRecebidas")?.let { a -> List(a.length()) { a.optString(it) } }.orEmpty(),
         )
     }
 }
