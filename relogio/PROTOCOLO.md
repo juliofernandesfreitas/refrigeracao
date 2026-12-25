@@ -29,7 +29,7 @@ Mensagem (`MessageClient`) no caminho `/refrigeracao/leituras`, cerca de 1 por s
 - Pressões em **psi relativo**, temperaturas em **°C**, SA e SR em **K**, vácuo em **mícron**.
 - **Alicate:** `valor`, `escala`, `min` e `max` vão na `unidade` do visor, com `casas` decimais. `texto` é o do visor ("OL" na
   sobrecarga, com `valor` null). `posicao`: `adc`, `aac`, `vdc`, `vac`, `mvdc`, `mvac`, `ohm`, `continuidade`, `diodo`,
-  `cap`, `hz`, `ncv` ou null. `avisos`: `HOLD`, `REL`, `BORNE`, `BATERIA`, `INRUSH`. O alicate lê umas 5 vezes por segundo; vai 1.
+  `cap`, `hz`, `ncv` ou null. `avisos`: `HOLD`, `MAX`, `MIN`, `REL`, `BORNE`, `BATERIA`, `INRUSH`. O alicate lê umas 5 vezes por segundo; vai 1.
 - Qualquer campo pode faltar ou vir `null`: o relógio mostra `--`.
 - O relógio **não calcula** nada: saturação, SA e SR já vêm prontos do celular (uma fonte só de verdade).
 - Sem mensagem por 5 s, o relógio mostra "SEM SINAL DO CELULAR" e apaga os números.
@@ -75,7 +75,8 @@ Mensagem no caminho `/refrigeracao/comando`:
 ```
 
 - `acao`: `iniciar`, `pausar`, `retomar` ou `zerar`. `ajustes` vai completo.
-- `id` repetido não age duas vezes. Comando com `t` mais de 15 s atrás é recusado ("Comando atrasado").
+- `id` repetido não age duas vezes. Comando com `t` mais de 6 s atrás é recusado ("Comando atrasado"); o relógio desiste
+  de esperar aos 8 s, e assim nenhum teste começa depois de ele avisar que ficou sem resposta.
 - A resposta vem em `ultimoComando`, no pacote seguinte (mandado na hora).
 
 ### Quedas de sinal (relógio → celular)

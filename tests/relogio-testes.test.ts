@@ -1,5 +1,5 @@
 import { describe, expect, it, vi } from 'vitest';
-import { ControleTestes, type Comando } from '../src/relogio/testes';
+import { COMANDO_VELHO_MS, ControleTestes, type Comando } from '../src/relogio/testes';
 import { AJUSTES_PADRAO } from '../src/core/testesCampo';
 import { pacoteRelogio, temInstrumento } from '../src/relogio/pacote';
 import { intervaloEnvio } from '../src/relogio/ponte';
@@ -76,11 +76,22 @@ describe('testes no celular, comandados pelo relógio', () => {
     const { c } = novo();
     c.manifold(manifold(T0), CFG);
     if (acao === 'zerar') c.receber(cmd({ id: 'i' }), T0);
-    c.manifold(manifold(T0 + 15_001), CFG);
-    const antes = c.estado(T0 + 15_001).estanqueidade;
-    c.receber(cmd({ acao }), T0 + 15_001);
-    expect(c.estado(T0 + 15_001).estanqueidade).toEqual(antes);
-    expect(c.estado(T0 + 15_001).ultimoComando).toEqual({ id: 'a', ok: false, motivo: 'Comando atrasado' });
+    c.manifold(manifold(T0 + 6_001), CFG);
+    const antes = c.estado(T0 + 6_001).estanqueidade;
+    c.receber(cmd({ acao }), T0 + 6_001);
+    expect(c.estado(T0 + 6_001).estanqueidade).toEqual(antes);
+    expect(c.estado(T0 + 6_001).ultimoComando).toEqual({ id: 'a', ok: false, motivo: 'Comando atrasado' });
+  });
+
+  it('o celular recusa antes de o relógio desistir de esperar (8 s)', () => {
+    expect(COMANDO_VELHO_MS).toBeLessThan(8_000);
+  });
+
+  it('vacuômetro ligado mas acima da faixa: diz isso, e não que falta leitura', () => {
+    const { c } = novo();
+    c.vacuometro(vacuo(T0, null));
+    c.receber(cmd({ teste: 'vacuo' }), T0);
+    expect(c.estado(T0).ultimoComando).toEqual({ id: 'a', ok: false, motivo: 'Vácuo acima da faixa do vacuômetro' });
   });
 
   it('recusa com o motivo quando não há leitura', () => {
@@ -143,10 +154,10 @@ describe('testes no celular, comandados pelo relógio', () => {
     c.vacuometro(vacuo(T0, 400));
     c.receber(cmd({}), T0);
     c.receber(cmd({ id: 'b', teste: 'vacuo' }), T0);
-    for (let i = 1; i <= 30; i++) c.manifold(manifold(T0 + i * 1000, i % 2 ? 500 : 300), CFG);
-    const testes = c.estado(T0 + 30_000);
+    for (let i = 1; i <= 30; i++) c.manifold(manifold(T0 + i * 60_000, i % 2 ? 500 : 300), CFG);
+    const testes = c.estado(T0 + 30 * 60_000);
     expect(testes.eventos).toHaveLength(10);
-    const p = pacoteRelogio(manifold(T0 + 30_000), vacuo(T0 + 30_000, 400), CFG, T0 + 30_000, false, testes);
+    const p = pacoteRelogio(manifold(T0 + 30 * 60_000), vacuo(T0 + 30 * 60_000, 400), CFG, T0 + 30 * 60_000, false, testes);
     expect(p.testes).toEqual(testes);
     expect(p.v).toBe(1);
     expect(JSON.stringify(p).length).toBeLessThan(8000);

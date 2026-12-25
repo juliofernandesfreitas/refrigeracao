@@ -35,8 +35,8 @@ describe('alicate no pacote do relógio', () => {
 
   it('avisos do visor', () => {
     const s = situacao(A1234);
-    s.leitura = { ...s.leitura!, hold: true, rel: true, bateriaFraca: true, borneErrado: true, inrush: true };
-    expect(alicateDoPacote(s, SEM_ESTATISTICA, 1000)!.avisos).toEqual(['HOLD', 'REL', 'BORNE', 'BATERIA', 'INRUSH']);
+    s.leitura = { ...s.leitura!, hold: true, rel: true, bateriaFraca: true, borneErrado: true, inrush: true, max: true, min: true };
+    expect(alicateDoPacote(s, SEM_ESTATISTICA, 1000)!.avisos).toEqual(['HOLD', 'MAX', 'MIN', 'REL', 'BORNE', 'BATERIA', 'INRUSH']);
   });
 
   it('mínimo e máximo de uma função não aparecem em outra', () => {

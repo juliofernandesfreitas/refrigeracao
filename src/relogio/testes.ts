@@ -19,8 +19,8 @@ export interface EstadoTestesPacote {
   ultimoComando: { id: string; ok: boolean; motivo?: string } | null;
 }
 
-/** Comando mais velho que isto (relógio que voltou ao sinal) não age sozinho. */
-export const COMANDO_VELHO_MS = 15_000;
+/** Comando mais velho que isto (relógio que voltou ao sinal) não age sozinho. Menor que os 8 s em que o relógio desiste de esperar. */
+export const COMANDO_VELHO_MS = 6_000;
 const GUARDAR_MS = 10_000;
 /** Quantos comandos já atendidos ficam lembrados, para o repetido não agir duas vezes. */
 const LEMBRAR_IDS = 20;

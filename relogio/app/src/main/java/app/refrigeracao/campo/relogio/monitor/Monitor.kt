@@ -53,7 +53,7 @@ class Monitor(val ajustes: Ajustes) {
     var envia: EnviaComando? = null
     var enviaQuedas: EnviaComando? = null
     private val quedas = Quedas(ajustes.armazem)
-    /** Recado curto sobre o último comando ("Confirmando…", "Não começou: …"). */
+    /** Recado curto sobre o último comando ("Confirmando…", "Sem confirmação: …"). */
     var aviso by mutableStateOf<String?>(null)
         private set
     private var avisoAte = 0L
@@ -142,7 +142,7 @@ class Monitor(val ajustes: Ajustes) {
         if (p != null) {
             if (agora - p.em >= SEM_RESPOSTA_MS) {
                 pendente = null
-                avisar(if (p.acao == "iniciar") "Não começou: sem resposta do celular" else "Sem resposta do celular", agora)
+                avisar(if (p.acao == "iniciar") "Sem confirmação: veja se começou" else "Sem resposta do celular", agora)
             }
         } else if (aviso != null && agora >= avisoAte) aviso = null
         // Com o celular, quem julga é ele.

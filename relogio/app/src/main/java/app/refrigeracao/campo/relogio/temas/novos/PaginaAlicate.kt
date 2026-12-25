@@ -114,13 +114,14 @@ private fun trajeDe(e: Estilo): Traje = when {
 fun PaginaAlicate() {
     val c = LocalContexto.current
     val t = trajeDe(LocalEstilo.current)
-    val v = visorAlicate(c.leituras.alicate, c.textoSemSinal.takeIf { c.semSinal }, c.demo)
+    val v = visorAlicate(c.leituras.alicate, c.textoSemSinal.takeIf { c.semSinal }, c.demo, (c.agora - c.leituras.momento).takeIf { c.pelaInternet })
     val parado = v.situacao == SituacaoVisor.Parado
     val acima = v.situacao == SituacaoVisor.AcimaDaEscala
     val cor = if (parado) Cinza else cores(v.grandeza).first
     CompositionLocalProvider(LocalEscalaTexto provides 1f) {
         Box(Modifier.fillMaxSize().background(Color.Black), contentAlignment = Alignment.Center) {
             ArcoEscala(v, t)
+            if (v.origem != null) T(v.origem, 3.9f, Modifier.offset(y = (-32f).cw), cor = Color(0xFFB4BECB), peso = t.pesoRotulo, fonte = t.fonte)
             // Nome da medição com o símbolo.
             Row(
                 Modifier.offset(y = (if (t.quadro == Quadro.Nenhum) -21f else -23f).cw),
@@ -223,10 +224,9 @@ private const val SEGMENTOS = 45
 @Composable
 private fun ArcoEscala(v: VisorAlicate, t: Traje) {
     val acima = v.situacao == SituacaoVisor.AcimaDaEscala
-    val hold = Selo.Hold in v.selos
     val (cor, corInicio) = when {
         acima -> Vermelho to Color(0xFFC81E3A)
-        hold -> Ambar to Color(0xFFFF8A1F)
+        v.guardado -> Ambar to Color(0xFFFF8A1F)
         else -> cores(v.grandeza)
     }
     val f = animar(if (acima) 1f else v.fracao ?: 0f, "alicate")

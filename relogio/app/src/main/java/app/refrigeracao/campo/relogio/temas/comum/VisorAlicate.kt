@@ -22,7 +22,12 @@ data class VisorAlicate(
     /** Frase no lugar do mínimo e do máximo. */
     val mensagem: String? = null,
     val selos: List<Selo> = emptyList(),
-)
+    /** "Pela internet · há 3 s", quando não vem pelo Bluetooth. */
+    val origem: String? = null,
+) {
+    /** O visor segura um valor (HOLD, máximo, mínimo, pico): não é a leitura de agora. */
+    val guardado: Boolean get() = selos.any { it.guardado }
+}
 
 enum class SituacaoVisor { Lendo, AcimaDaEscala, Parado }
 
@@ -32,7 +37,12 @@ enum class Grandeza { Corrente, Tensao, Resistencia, Outra }
 /** Desenho ao lado do nome: onda = alternada, traços = contínua, zigue-zague = resistência. */
 enum class Onda { Alternada, Continua, Resistencia, Nenhuma }
 
-enum class Selo(val texto: String) { Hold("HOLD"), Rel("REL"), Inrush("INRUSH"), Bateria("BATERIA"), Demo("DEMO"), Auto("AUTO") }
+enum class Selo(val texto: String, val guardado: Boolean = false) {
+    Hold("HOLD", true), Max("MÁX", true), Min("MÍN", true), Inrush("INRUSH", true), Rel("REL"), Bateria("BATERIA"), Demo("DEMO"), Auto("AUTO")
+}
+
+/** Pela internet a leitura atrasa; mais velha que isto não aparece: ninguém pode achar que o circuito está como o número diz. */
+private const val IDADE_MAXIMA_MS = 8_000L
 
 private val grandezas = mapOf(
     "adc" to (Grandeza.Corrente to Onda.Continua), "aac" to (Grandeza.Corrente to Onda.Alternada),
@@ -42,25 +52,30 @@ private val grandezas = mapOf(
     "hz" to (Grandeza.Outra to Onda.Alternada),
 )
 
-/** [semSinal]: o aviso a mostrar quando o celular parou de mandar dados; null com sinal. */
-fun visorAlicate(a: Alicate?, semSinal: String?, demo: Boolean): VisorAlicate {
+/**
+ * [semSinal]: o aviso a mostrar quando o celular parou de mandar dados; null com sinal.
+ * [idade]: há quanto tempo o celular mandou, quando vem pela internet; null pelo Bluetooth.
+ */
+fun visorAlicate(a: Alicate?, semSinal: String?, demo: Boolean, idade: Long? = null): VisorAlicate {
     val (grandeza, onda) = grandezas[a?.posicao] ?: (Grandeza.Outra to Onda.Nenhuma)
     val base = VisorAlicate(SituacaoVisor.Parado, a?.funcao ?: "Alicate", "--", a?.unidade.orEmpty(), grandeza, onda)
     if (semSinal != null) return base.copy(mensagem = semSinal)
     if (a == null) return base.copy(mensagem = "Sem alicate no celular")
     if (!a.conectado) return base.copy(mensagem = "Alicate desconectado")
     if (a.texto == null) return base.copy(mensagem = "Sem leitura do alicate")
+    if (idade != null && idade > IDADE_MAXIMA_MS) return base.copy(mensagem = "Leitura atrasada")
+    val origem = idade?.let { (it / 1000).coerceAtLeast(0L) }?.let { "Pela internet · " + if (it == 0L) "agora" else "há $it s" }
 
     val selos = listOfNotNull(
-        Selo.Demo.takeIf { demo }, Selo.Hold.takeIf { "HOLD" in a.avisos }, Selo.Rel.takeIf { "REL" in a.avisos },
-        Selo.Inrush.takeIf { "INRUSH" in a.avisos }, Selo.Bateria.takeIf { "BATERIA" in a.avisos },
+        Selo.Demo.takeIf { demo }, Selo.Hold.takeIf { "HOLD" in a.avisos }, Selo.Max.takeIf { "MAX" in a.avisos },
+        Selo.Min.takeIf { "MIN" in a.avisos }, Selo.Inrush.takeIf { "INRUSH" in a.avisos }, Selo.Rel.takeIf { "REL" in a.avisos }, Selo.Bateria.takeIf { "BATERIA" in a.avisos },
     ).ifEmpty { listOfNotNull(Selo.Auto.takeIf { a.auto }) }
     val borne = "Ponta no borne errado".takeIf { "BORNE" in a.avisos }
     if (a.valor == null) {
         val acima = a.texto == "OL"
         return base.copy(
             situacao = if (acima) SituacaoVisor.AcimaDaEscala else SituacaoVisor.Lendo, texto = a.texto,
-            mensagem = borne ?: "Acima da escala".takeIf { acima }, selos = selos,
+            mensagem = borne ?: "Acima da escala".takeIf { acima }, selos = selos, origem = origem,
         )
     }
     fun parte(x: Double): Float? = a.escala?.takeIf { it > 0 }?.let { (abs(x) / it).toFloat() }
@@ -71,6 +86,6 @@ fun visorAlicate(a: Alicate?, semSinal: String?, demo: Boolean): VisorAlicate {
         // Máximo guardado numa faixa maior não cabe na escala de agora: fica só o número.
         fracaoMax = if (a.min == null || a.max == null) null else parte(max(abs(a.min), abs(a.max)))?.takeIf { it <= 1f },
         min = a.min?.let(::numero), max = a.max?.let(::numero),
-        mensagem = borne, selos = selos,
+        mensagem = borne, selos = selos, origem = origem,
     )
 }

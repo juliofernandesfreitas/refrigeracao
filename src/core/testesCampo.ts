@@ -44,6 +44,8 @@ export const ESPERA_FIM_MS = 120_000;
 /** Falhas acima desta parte da duração: inconclusivo. */
 export const FALHA_MAXIMA = 0.1;
 const MAX_EVENTOS = 10;
+/** O mesmo alarme avisa no máximo uma vez neste tempo. */
+const REPETIR_ALARME_MS = 60_000;
 
 type Canal = 'hp' | 'lp' | 'micron';
 const SIGLA: Record<NomeTeste, string> = { estanqueidade: 'estanq', vacuo: 'vacuo' };
@@ -97,6 +99,7 @@ export class TestesCampo {
   private lista: EventoCampo[] = [];
   /** Alarmes que já estão fora do limite (só avisa ao entrar). */
   private ativas = new Set<string>();
+  private avisadoEm: Record<string, number> = {};
   /** Última notícia de cada canal, com ou sem valor. */
   private canais: Partial<Record<Canal, { valor: number | null; quando: number }>> = {};
 
@@ -109,7 +112,7 @@ export class TestesCampo {
       if (testeValido(t)) this.testes[n] = { ...t };
     }
     if (Array.isArray(g.eventos)) this.lista = g.eventos.filter(eventoValido).slice(0, MAX_EVENTOS);
-    if (Array.isArray(g.ativas)) this.ativas = new Set(g.ativas.filter((x): x is string => typeof x === 'string'));
+    // Os alarmes ativos não voltam: não se sabe o que houve com o app fechado, e o que continua fora avisa de novo.
   }
 
   /** Só os instrumentos com leitura nova; campo ausente = nada chegou, null = chegou sem valor. */
@@ -138,7 +141,7 @@ export class TestesCampo {
       const c = this.canais[canal];
       const valor = c && agora - c.quando <= FALHA_MS ? c.valor : null;
       // O cronômetro do vácuo não dá resultado: pode andar sem leitura.
-      if (valor === null && !this.semFim(teste)) return { ok: false, motivo: canal === 'micron' ? 'Sem leitura do vacuômetro' : 'Sem leitura de pressão' };
+      if (valor === null && !this.semFim(teste)) return { ok: false, motivo: canal !== 'micron' ? 'Sem leitura de pressão' : c && agora - c.quando <= FALHA_MS ? 'Vácuo acima da faixa do vacuômetro' : 'Sem leitura do vacuômetro' };
       this.testes[teste] = {
         ...testeNovo(canal), estado: 'rodando', inicio: agora, desde: agora, marco: agora, inicial: valor, atual: valor,
         leituraEm: valor === null ? null : c!.quando,
@@ -172,7 +175,7 @@ export class TestesCampo {
   /** Os 10 mais novos, o mais novo primeiro. */
   eventos(): EventoCampo[] { return [...this.lista]; }
   algumRodando(): boolean { return NOMES_TESTES.some((n) => this.testes[n].estado === 'rodando'); }
-  guardar(): string { return JSON.stringify({ testes: this.testes, eventos: this.lista, ativas: [...this.ativas] }); }
+  guardar(): string { return JSON.stringify({ testes: this.testes, eventos: this.lista }); }
 
   /* ---------- Contas ---------- */
   private canalDe(n: NomeTeste): Canal { return n !== 'estanqueidade' ? 'micron' : this.ajustes.estanqLado === 'LP' ? 'lp' : 'hp'; }
@@ -265,9 +268,15 @@ export class TestesCampo {
     const checar = (chave: string, valor: number | null | undefined, maximo: boolean, limite: number, nivel: EventoCampo['nivel'], titulo: string, unidade: string, sigla = '') => {
       if (valor == null) return;
       const fora = maximo ? valor > limite : valor < limite;
-      if (!fora) { this.ativas.delete(chave); return; }
-      if (this.ativas.has(chave)) return;
+      if (this.ativas.has(chave)) {
+        // Só rearma depois de voltar com folga: leitura tremendo em cima do limite não fica avisando.
+        const folga = unidade === 'K' ? 0.5 : Math.max(1, Math.abs(limite) * 0.02);
+        if (maximo ? valor < limite - folga : valor > limite + folga) this.ativas.delete(chave);
+        return;
+      }
+      if (!fora || agora - (this.avisadoEm[chave] ?? -Infinity) < REPETIR_ALARME_MS) return;
       this.ativas.add(chave);
+      this.avisadoEm[chave] = agora;
       const v = `${um(valor)} ${unidade}`;
       this.publicar(chave, nivel, titulo, sigla + v, agora, { valor: v, limite: `${maximo ? 'limite' : 'mín.'}: ${um(limite)}` });
     };
@@ -280,6 +289,10 @@ export class TestesCampo {
   }
 
   private publicar(chave: string, nivel: EventoCampo['nivel'], titulo: string, detalhe: string, momento: number, extra: Partial<EventoCampo> = {}) {
-    this.lista = [{ id: `${chave}-${momento}`, chave, nivel, titulo, detalhe, momento, ...extra }, ...this.lista].slice(0, MAX_EVENTOS);
+    this.lista = [{ id: `${chave}-${momento}`, chave, nivel, titulo, detalhe, momento, ...extra }, ...this.lista];
+    if (this.lista.length <= MAX_EVENTOS) return;
+    // Sai o alarme mais velho antes de um resultado de teste (chave com ponto): o relógio pode ainda não ter visto o resultado.
+    const alarme = this.lista.findLastIndex((e) => !e.chave.includes('.'));
+    this.lista.splice(alarme > 0 ? alarme : MAX_EVENTOS, 1);
   }
 }

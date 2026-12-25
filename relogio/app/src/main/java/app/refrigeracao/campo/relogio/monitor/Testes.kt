@@ -31,8 +31,8 @@ class Estanqueidade(private val m: Monitor) {
     var inicio by mutableLongStateOf(0L)
         private set
     private var avisouQueda = false
-    /** Leitura do fim do teste, quando ele rodou no celular: o resultado não muda depois. */
-    private var final by mutableStateOf<Double?>(null)
+    /** Pressão que o celular usa no teste: não muda se trocarem o lado no meio, nem depois do fim. */
+    private var doCelular by mutableStateOf<SituacaoCelular?>(null)
     /** O celular está sem a leitura do instrumento agora. */
     var semLeitura by mutableStateOf(false)
         private set
@@ -41,7 +41,7 @@ class Estanqueidade(private val m: Monitor) {
     val duracaoMs: Long get() = m.ajustes.estanqDuracaoMin * 60_000L
     val limite: Double get() = m.ajustes.estanqLimite
 
-    fun atual(): Double? = final ?: m.atual(canal)
+    fun atual(): Double? { val s = doCelular ?: return m.atual(canal); return if (s.semLeitura) null else s.atual }
     fun delta(): Double? { val a = atual(); val b = p0; return if (a == null || b == null) null else a - b }
     /** Estabilidade em %: 100 % = pressão igual à inicial. */
     fun estabilidade(): Double? { val d = delta(); val b = p0; return if (d == null || b == null || b <= 0) null else (100.0 * (1 - abs(d) / b)).coerceIn(0.0, 100.0) }
@@ -66,12 +66,12 @@ class Estanqueidade(private val m: Monitor) {
         if (m.fonte == FonteTestes.Demonstracao) limpar() else if (estado != EstadoTeste.Pronto) m.comandar("estanqueidade", "zerar", estado, agora)
     }
 
-    internal fun limpar() { cronometro.zerar(); estado = EstadoTeste.Pronto; p0 = null; avisouQueda = false; final = null; semLeitura = false }
+    internal fun limpar() { cronometro.zerar(); estado = EstadoTeste.Pronto; p0 = null; avisouQueda = false; doCelular = null; semLeitura = false }
 
     /** O teste roda no celular: copia o que ele mandou. */
     internal fun espelhar(s: SituacaoCelular, agora: Long) {
         estado = s.estado; p0 = s.inicial; inicio = s.inicio ?: 0L; semLeitura = s.semLeitura
-        final = s.atual.takeIf { s.estado.terminado }
+        doCelular = s.takeIf { it.estado != EstadoTeste.Pronto }
         cronometro.teto = duracaoMs
         cronometro.definir(s.decorridoMs, agora.takeIf { s.estado == EstadoTeste.Rodando })
     }

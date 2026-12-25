@@ -140,13 +140,14 @@ class CapturasAlicateTest {
         "6-hold" to aac.copy(avisos = setOf("HOLD", "REL", "BATERIA")),
         "7-ol" to Alicate(true, "ohm", "Resistência", "OL", null, "MΩ", 2, 20.0),
         "8-borne" to aac.copy(avisos = setOf("BORNE")),
+        "c-max" to aac.copy(avisos = setOf("MAX", "BATERIA")),
         "9-cap" to Alicate(true, "cap", "Capacitância", "35,20", 35.2, "µF", 2, 200.0, 35.1, 35.3),
         "a-desligado" to null,
     )
 
-    private fun foto(nome: String, t: TemaId, a: Alicate?, ligado: Boolean = true) {
+    private fun foto(nome: String, t: TemaId, a: Alicate?, ligado: Boolean = true, internet: Boolean = false) {
         val mon = Cenario.monitor(Cenario.novos, t)
-        val c = Contexto(mon, mon.ultima!!.copy(alicate = a), Cenario.agora, ligado = ligado, demo = false, bateriaRelogio = 78, tela44 = false)
+        val c = Contexto(mon, mon.ultima!!.copy(alicate = a, internet = internet, momento = Cenario.agora - 3_000), Cenario.agora, ligado = ligado, demo = false, bateriaRelogio = 78, tela44 = false)
         captureRoboImage("build/capturas-alicate/${t.name.lowercase()}-$nome.png") {
             TemaRelogio {
                 CompositionLocalProvider(LocalContexto provides c) {
@@ -156,7 +157,7 @@ class CapturasAlicateTest {
         }
     }
 
-    private fun tema(t: TemaId) { casos.forEach { (nome, a) -> foto(nome, t, a) }; foto("b-semsinal", t, aac, ligado = false) }
+    private fun tema(t: TemaId) { casos.forEach { (nome, a) -> foto(nome, t, a) }; foto("b-semsinal", t, aac, ligado = false); foto("d-internet", t, aac, internet = true) }
 
     @Test fun original() = tema(TemaId.ORIGINAL)
     @Test fun leitura() = tema(TemaId.LEITURA)

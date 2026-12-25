@@ -124,7 +124,7 @@ export class ControleTestes {
 - [ ] **Passo 1: testes que falham:**
   - Mesma situação repetida (mesmo `quando`) não vale como leitura nova.
   - Dois `receber` com o mesmo `id` de "iniciar": um início só, e `ultimoComando` igual nas duas vezes.
-  - Comando com `t` mais de 15 s atrás: `ok: false`, motivo "Comando atrasado", e nada muda. Vale para iniciar e para zerar.
+  - Comando com `t` mais de 6 s atrás (eram 15 s; mudou na revisão final, para ser menor que os 8 s do relógio): `ok: false`, motivo "Comando atrasado", e nada muda. Vale para iniciar e para zerar.
   - JSON inválido ou `teste` desconhecido: ignorado, sem lançar erro.
   - `guardar` é chamado a cada mudança de estado e, rodando, uma vez a cada 10 s, não a cada leitura.
   - Pacote com três testes e 10 eventos: menos de 8.000 caracteres.
@@ -150,18 +150,18 @@ fun interface EnviaComando { fun enviar(json: String) }
 // Monitor
 val fonte: FonteTestes
 var envia: EnviaComando?
-val aviso: String?   // "Confirmando…", "Não começou: sem resposta do celular", "Atualize o app do celular"
+val aviso: String?   // "Confirmando…", "Sem confirmação: veja se começou", "Atualize o app do celular"
 fun aplicar(t: TestesCelular, agora: Long)
 ```
 
-- Com `fonte == Celular`, `alternar`/`zerar` mandam comando e `tique` não julga nada. Sem confirmação em **8 s**: "Não começou: sem resposta do celular".
+- Com `fonte == Celular`, `alternar`/`zerar` mandam comando e `tique` não julga nada. Sem confirmação em **8 s**: "Sem confirmação: veja se começou".
 - Entre pacotes o tempo anda no relógio a partir de `decorridoMs`. Sem sinal: "Sem sinal, teste segue no celular".
 - Ajustes do relógio diferentes dos que vieram no pacote: manda o comando `ajustes` (cobre a primeira ligação e as mudanças).
 - `Inconclusivo` aparece em âmbar, com "Faltou leitura", nas três famílias de páginas.
 
 - [ ] **Passo 1: testes que falham** em `MonitorTest`:
   - Fonte celular, `alternar`: comando enviado, estado ainda `Pronto`; após `aplicar(rodando)`, `Rodando`.
-  - Sem resposta por 8 s: `aviso` de "Não começou", estado `Pronto`.
+  - Sem resposta por 8 s: `aviso` de "Sem confirmação: veja se começou", estado `Pronto`.
   - Fonte celular, tempo esgotado sem pacote: `tique` **não** aprova.
   - Pacote sem `testes`: `CelularAntigo`, `alternar` devolve `false` e nenhum comando sai.
   - `aplicar(inconclusivo)` vira `Inconclusivo`. Ajuste diferente do celular: um comando `ajustes`, sem repetir a cada pacote.
@@ -247,3 +247,24 @@ export function ouvirSituacaoAlicate(f: (s: SituacaoAlicate) => void): () => voi
   WebView está sendo adiado, e a contagem precisa ir para o `InstrumentosService`.
 - [ ] Alicate ligado: comparar o valor e a função do relógio com o visor do aparelho, inclusive em HOLD.
 - [ ] Um dia de uso normal e exportar as quedas: mostra em qual trecho o sinal cai.
+
+Roteiro para fazer isso, inclusive com uma IA no computador do técnico: `docs/relogio-teste-no-aparelho.md`.
+
+## Revisão final e decisões
+
+Corrigido na revisão: MÁX/MÍN do alicate sem aviso no relógio; leitura velha pela internet parecendo de agora; alarme mudo depois de
+reabrir o app do celular; alarme repetindo com a leitura tremendo no limite; teste começando depois de o relógio desistir; queda falsa ao
+trocar o lado no meio do teste; aviso errado com o vácuo acima da faixa.
+
+Adiado para a entrega 2: o pacote ficou perto de 2,4 kB com os testes. `eventos` e `ajustes` podem ir só quando mudam.
+
+Decisões tomadas durante a construção:
+
+- O cronômetro do vácuo pode começar sem leitura: não dá resultado.
+- Sem sinal no fim, com a queda já além do limite: reprovado. Vácuo com leitura velha acima da meta: inconclusivo.
+- `testes` só vai no pacote se o APK do celular souber receber comandos. Com o app antigo, os alertas seguem no relógio.
+- App do relógio na frente só vibra; fora dele, notificação. A demonstração nunca notifica com o app fechado.
+- Vão de mais de 2 h não conta como queda de sinal. Instrumento desligado à mão e religado antes disso conta.
+- O selo DEMO aparece na página do alicate em todos os temas, e nela a moldura dos temas Garmin some.
+- Relógio com a hora mais de 15 s adiantada em relação ao celular não mostra leitura: os dois acertam a hora sozinhos.
+- O "Modo de teste" do celular chega ao relógio sem selo, e cinco temas não mostram o resultado do vácuo na página (ele vem no aviso).

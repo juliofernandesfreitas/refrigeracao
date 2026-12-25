@@ -13,7 +13,7 @@ import { NOME_POSICAO, posicaoDe, type PosicaoFuncao } from '../bluetooth/funcoe
 import type { EscolhaFluido } from '../core/fluidoManifold';
 import type { EstadoTestesPacote } from './testes';
 
-export type AvisoAlicate = 'HOLD' | 'REL' | 'BORNE' | 'BATERIA' | 'INRUSH';
+export type AvisoAlicate = 'HOLD' | 'MAX' | 'MIN' | 'REL' | 'BORNE' | 'BATERIA' | 'INRUSH';
 
 /** Alicate amperímetro. Todos os números já estão na `unidade` do visor, com `casas` decimais. */
 export interface AlicateRelogio {
@@ -79,7 +79,7 @@ const FUNCAO_POR_EXTENSO: Partial<Record<PosicaoFuncao, string>> = {
 };
 
 function avisosDe(l: LeituraAlicate): AvisoAlicate[] {
-  const a: [boolean, AvisoAlicate][] = [[l.hold, 'HOLD'], [l.rel, 'REL'], [l.borneErrado, 'BORNE'], [l.bateriaFraca, 'BATERIA'], [l.inrush, 'INRUSH']];
+  const a: [boolean, AvisoAlicate][] = [[l.hold, 'HOLD'], [l.max, 'MAX'], [l.min, 'MIN'], [l.rel, 'REL'], [l.borneErrado, 'BORNE'], [l.bateriaFraca, 'BATERIA'], [l.inrush, 'INRUSH']];
   return a.filter(([sim]) => sim).map(([, nome]) => nome);
 }
 

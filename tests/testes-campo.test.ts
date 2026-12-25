@@ -232,12 +232,14 @@ describe('app fechado e reaberto', () => {
     expect(estado(comLeitura, 'estanqueidade', 3600)).toBe('inconclusivo');
   });
 
-  it('guarda os eventos e não repete o alerta que já estava ativo', () => {
+  it('guarda os eventos; o alarme que continua depois de reabrir avisa de novo', () => {
     const t = novo({ hpMax: 350 });
     t.leitura({ hp: 360 }, T0);
     const u = novo({ hpMax: 350 }, t.guardar());
-    u.leitura({ hp: 361 }, T0 + 1000);
     expect(u.eventos()).toEqual(t.eventos());
+    // Sem saber o que houve com o app fechado, calar seria pior que repetir.
+    u.leitura({ hp: 480 }, T0 + 3_600_000);
+    expect(u.eventos().map((e) => e.detalhe)).toEqual(['480,0 psi', '360,0 psi']);
   });
 
   it.each(['', '{', 'null', '[]', '{"testes":{"estanqueidade":{"estado":"rodando"}}}', '{"testes":7,"eventos":"x","ativas":3}'])('guardado estragado (%s) começa pronto', (g) => {
@@ -256,7 +258,7 @@ describe('alertas', () => {
     expect(t.eventos()).toHaveLength(1);
     expect(t.eventos()[0]).toMatchObject({ chave: 'hpMax', nivel: 'Perigo', titulo: 'Pressão alta (HP)', detalhe: '360,0 psi', valor: '360,0 psi', limite: 'limite: 350,0', momento: T0 });
     t.leitura({ hp: 300 }, T0 + 2000);
-    t.leitura({ hp: 400 }, T0 + 3000);
+    t.leitura({ hp: 400 }, T0 + 61_000);
     const [b, a] = t.eventos();
     expect(t.eventos()).toHaveLength(2);
     expect(b.id).not.toBe(a.id);
@@ -267,9 +269,35 @@ describe('alertas', () => {
     t.leitura({ hp: 360 }, T0);
     expect(t.eventos()).toEqual([]);
     t.mudarAjustes({ ...AJUSTES, hpMax: 350 });
-    for (let i = 0; i < 24; i++) t.leitura({ hp: i % 2 ? 300 : 360 }, T0 + i * 1000);
+    for (let i = 0; i < 24; i++) t.leitura({ hp: i % 2 ? 300 : 360 }, T0 + i * 60_000);
     expect(t.eventos()).toHaveLength(10);
-    expect(t.eventos()[0].momento).toBe(T0 + 22_000);
+    expect(t.eventos()[0].momento).toBe(T0 + 22 * 60_000);
+  });
+
+  it('leitura tremendo em cima do limite avisa uma vez só', () => {
+    const t = novo();
+    for (let s = 0; s < 300; s++) t.leitura({ hp: s % 2 ? 450 : 450.1, sh: s % 2 ? 15.4 : 14.8 }, T0 + s * 1000);
+    expect(chaves(t).sort()).toEqual(['hpMax', 'shMax']);
+  });
+
+  it('oscilando muito, avisa no máximo uma vez por minuto, e não esquece o que continua fora', () => {
+    const t = novo();
+    for (let s = 0; s < 180; s++) t.leitura({ sh: s % 4 < 2 ? 18 : 12 }, T0 + s * 1000);
+    expect(t.eventos()).toHaveLength(3);
+    const u = novo();
+    u.leitura({ hp: 460 }, T0);
+    u.leitura({ hp: 300 }, T0 + 1000);
+    for (let s = 2; s <= 70; s++) u.leitura({ hp: 470 }, T0 + s * 1000);
+    expect(u.eventos().map((e) => e.momento)).toEqual([T0 + 60_000, T0]);
+  });
+
+  it('alarme não empurra para fora o resultado do teste', () => {
+    const t = novo({ hpMax: 350 });
+    comecar(t, 'estanqueidade', { hp: 300 });
+    ler(t, 1, 60, { hp: 300 });
+    for (let i = 0; i < 40; i++) t.leitura({ hp: i % 2 ? 300 : 360 }, T0 + 120_000 + i * 60_000);
+    expect(t.eventos()).toHaveLength(10);
+    expect(chaves(t).at(-1)).toBe('estanq.fim');
   });
 
   it('superaquecimento leva a sigla', () => {

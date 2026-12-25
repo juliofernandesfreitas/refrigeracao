@@ -65,11 +65,20 @@ class EspelhoTest {
         assertEquals(EstadoTeste.Rodando, m.estanqueidade.estado)
     }
 
-    @Test fun semRespostaAvisaQueNaoComecou() {
+    @Test fun trocarOLadoNoMeioNaoInventaQueda() {
+        val lp = padrao.copy(estanqLado = "LP")
+        chega(0, testes(sit(EstadoTeste.Rodando, 5_000, 300.0, 299.0), ajustes = lp))
+        assertEquals(-1.0, m.estanqueidade.delta()!!, 0.001) // o baixo está em 100 psi, mas o teste é do lado de alta
+        assertFalse(m.estanqueidade.queda())
+        chega(1_000, testes(sit(EstadoTeste.Rodando, 6_000, 300.0, 299.0, semLeitura = true), ajustes = lp))
+        assertNull(m.estanqueidade.delta())
+    }
+
+    @Test fun semRespostaMandaConferir() {
         chega(0, testes())
         m.estanqueidade.alternar(1_000)
         m.tique(8_999); assertEquals("Confirmando…", m.aviso)
-        m.tique(9_000); assertEquals("Não começou: sem resposta do celular", m.aviso)
+        m.tique(9_000); assertEquals("Sem confirmação: veja se começou", m.aviso)
         assertEquals(EstadoTeste.Pronto, m.estanqueidade.estado)
         m.tique(20_000); assertNull(m.aviso)
     }
