@@ -3,6 +3,8 @@ import {
   ABI_SIMULADOR_VULKAN,
   CHAVE_FORCAR_CANVAS2D,
   abrirPocVulkan,
+  abrirSimuladorVulkan,
+  simuladorVulkanDisponivel,
   avaliarMotorSimulador,
   consultarMotorSimulador,
   fecharPocVulkan,
@@ -16,6 +18,7 @@ const estadoMock = {
   nativo: true,
   disponivel: true,
   chamadas: [] as string[],
+  pedidos: [] as unknown[],
   respostaCapabilities: null as (() => Promise<CapacidadesVulkanNativas>) | null,
   respostaOpenPoc: null as (() => Promise<{ open: boolean; reason: string }>) | null,
   ouvintes: [] as Array<(e: { type: string; reason: string }) => void>,
@@ -29,7 +32,10 @@ vi.mock('@capacitor/core', () => {
       if (chave === 'capabilities' && estadoMock.respostaCapabilities) {
         return estadoMock.respostaCapabilities();
       }
-      if (chave === 'openPoc' && estadoMock.respostaOpenPoc) return estadoMock.respostaOpenPoc();
+      if ((chave === 'openPoc' || chave === 'openSimulator') && estadoMock.respostaOpenPoc) {
+        estadoMock.pedidos.push(args[0]);
+        return estadoMock.respostaOpenPoc();
+      }
       if (chave === 'closePoc') return Promise.resolve({ open: false, reason: '' });
       if (chave === 'addListener') {
         const ouvinte = args[1] as (typeof estadoMock.ouvintes)[number];
@@ -86,6 +92,7 @@ describe('ponteSimuladorVulkan e fallback Canvas 2D', () => {
     estadoMock.nativo = true;
     estadoMock.disponivel = true;
     estadoMock.chamadas = [];
+    estadoMock.pedidos = [];
     estadoMock.respostaCapabilities = null;
     estadoMock.respostaOpenPoc = null;
     estadoMock.ouvintes = [];
@@ -278,5 +285,29 @@ describe('ponteSimuladorVulkan e fallback Canvas 2D', () => {
 
     await fecharPocVulkan();
     expect(estadoMock.chamadas).toContain('closePoc');
+  });
+
+  it('so oferece o simulador em Vulkan quando o APK desenha a mesma versao de cena', () => {
+    const contexto = { nativo: true, pluginDisponivel: true };
+    const com = (parcial: Partial<CapacidadesVulkanNativas>) => avaliarMotorSimulador(capsBase(parcial), contexto);
+    expect(simuladorVulkanDisponivel(com({ simuladorVersao: 1 }))).toBe(true);
+    expect(simuladorVulkanDisponivel(com({ pocAvailable: true }))).toBe(false); // APK anterior, so com a PoC
+    expect(simuladorVulkanDisponivel(com({ simuladorVersao: 2 }))).toBe(false); // outra versao de cena
+    expect(simuladorVulkanDisponivel(com({ simuladorVersao: 1, supported: false }))).toBe(false);
+    expect(simuladorVulkanDisponivel(
+      avaliarMotorSimulador(capsBase({ simuladorVersao: 1 }), { ...contexto, forcarCanvas2d: true }))).toBe(false);
+  });
+
+  it('abre o simulador com a cena e o titulo, e avisa quando ele fecha', async () => {
+    estadoMock.respostaOpenPoc = async () => ({ open: true, reason: '' });
+    const fechamentos: string[] = [];
+    const r = await abrirSimuladorVulkan({ scene: 'UlNDMQ==', title: 'Falta de gás' }, (m) => fechamentos.push(m));
+    expect(r).toEqual({ aberta: true, motivo: '' });
+    expect(estadoMock.chamadas).toContain('openSimulator');
+    expect(estadoMock.chamadas).not.toContain('openPoc');
+    expect(estadoMock.pedidos).toEqual([{ scene: 'UlNDMQ==', title: 'Falta de gás' }]);
+    estadoMock.ouvintes[0]({ type: 'closed', reason: '' });
+    expect(fechamentos).toEqual(['']);
+    expect(estadoMock.ouvintes).toHaveLength(0);
   });
 });

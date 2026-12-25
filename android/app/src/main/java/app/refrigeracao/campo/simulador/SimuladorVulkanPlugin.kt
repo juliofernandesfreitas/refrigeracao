@@ -1,6 +1,7 @@
 package app.refrigeracao.campo.simulador
 
 import android.app.Activity
+import android.util.Base64
 import android.util.Log
 import androidx.activity.ComponentActivity
 import androidx.annotation.Keep
@@ -41,7 +42,30 @@ class SimuladorVulkanPlugin : Plugin() {
 
     /** Abre a PoC 2D de laboratorio. Nao muda o motor do simulador, que segue no Canvas 2D. */
     @PluginMethod
-    fun openPoc(call: PluginCall) {
+    fun openPoc(call: PluginCall) = openNative(call, "tube", null, SimuladorSurfaceHost.POC_TITLE)
+
+    /** V0.2: desenha em Vulkan a cena montada pela interface a partir da BCCT (`scene` = RSC1 em base64). */
+    @PluginMethod
+    fun openSimulator(call: PluginCall) {
+        val encoded = call.getString("scene", "") ?: ""
+        val scene = if (encoded.length in 1..MAX_SCENE_BASE64) {
+            try {
+                Base64.decode(encoded, Base64.DEFAULT)
+            } catch (_: IllegalArgumentException) {
+                null
+            }
+        } else {
+            null
+        }
+        if (scene == null) {
+            call.resolve(pocResult(false, "invalid_scene"))
+            return
+        }
+        val title = (call.getString("title", "") ?: "").take(MAX_TITLE).ifBlank { "Simulador em Vulkan (Lab)" }
+        openNative(call, "scene", scene, title)
+    }
+
+    private fun openNative(call: PluginCall, shader: String, scene: ByteArray?, title: String) {
         val appContext = context.applicationContext
         val request = closeRequests.get()
         try {
@@ -52,24 +76,30 @@ class SimuladorVulkanPlugin : Plugin() {
                         call.resolve(pocResult(false, caps.optString("reason", "unsupported")))
                         return@execute
                     }
-                    val vertex = appContext.assets.open("shaders/tube.vert.spv").use { it.readBytes() }
-                    val fragment = appContext.assets.open("shaders/tube.frag.spv").use { it.readBytes() }
+                    val vertex = appContext.assets.open("shaders/$shader.vert.spv").use { it.readBytes() }
+                    val fragment = appContext.assets.open("shaders/$shader.frag.spv").use { it.readBytes() }
                     activity.runOnUiThread {
                         if (request != closeRequests.get()) call.resolve(pocResult(false, "cancelled"))
-                        else openOnUiThread(call, vertex, fragment)
+                        else openOnUiThread(call, vertex, fragment, scene, title)
                     }
                 } catch (t: Throwable) {
-                    Log.e(TAG, "Falha ao abrir a PoC 2D", t)
+                    Log.e(TAG, "Falha ao abrir a tela nativa", t)
                     call.resolve(pocResult(false, "${t.javaClass.simpleName}: ${t.message ?: "unknown"}"))
                 }
             }
         } catch (t: Throwable) {
-            Log.e(TAG, "Executor indisponivel em SimuladorVulkan.openPoc()", t)
+            Log.e(TAG, "Executor indisponivel ao abrir a tela nativa", t)
             call.resolve(pocResult(false, "plugin_exception"))
         }
     }
 
-    private fun openOnUiThread(call: PluginCall, vertex: ByteArray, fragment: ByteArray) {
+    private fun openOnUiThread(
+        call: PluginCall,
+        vertex: ByteArray,
+        fragment: ByteArray,
+        scene: ByteArray?,
+        title: String
+    ) {
         if (host != null) {
             call.resolve(pocResult(true, "already_open"))
             return
@@ -90,7 +120,7 @@ class SimuladorVulkanPlugin : Plugin() {
                     emit("closed", "")
                 }
                 override fun onMetrics(metrics: JSObject) = notifyListeners("metrics", metrics)
-            })
+            }, scene, title)
             // Guardado antes de abrir: uma falha durante a abertura ja passa por onClosed.
             host = created
             if (created.open(vertex, fragment)) {
@@ -223,5 +253,8 @@ class SimuladorVulkanPlugin : Plugin() {
 
     companion object {
         private const val TAG = "RefrigeracaoVulkan"
+        // Folga sobre o maior caso de uma cena dentro dos limites de cena.hpp (perto de 1 MB em base64).
+        private const val MAX_SCENE_BASE64 = 2 * 1024 * 1024
+        private const val MAX_TITLE = 120
     }
 }

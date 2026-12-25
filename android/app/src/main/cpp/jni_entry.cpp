@@ -17,6 +17,7 @@
 #include <vector>
 
 #include "refrigeracao/abi_version.hpp"
+#include "render2d/cena.hpp"
 #include "runtime/engine.hpp"
 #include "vk_capabilities.hpp"
 
@@ -92,6 +93,21 @@ std::vector<std::uint32_t> spirv(JNIEnv* env, jbyteArray bytes) {
     return words;
 }
 
+/** Cena vinda da interface (RSC1). Nulo = PoC; bytes invalidos = `false`, e nada abre. */
+bool readScene(JNIEnv* env, jbyteArray bytes, std::shared_ptr<const refsim::render2d::Scene>& out) {
+    if (bytes == nullptr) return true;
+    std::vector<std::uint8_t> data(static_cast<std::size_t>(env->GetArrayLength(bytes)));
+    env->GetByteArrayRegion(bytes, 0, static_cast<jsize>(data.size()), reinterpret_cast<jbyte*>(data.data()));
+    auto scene = std::make_shared<refsim::render2d::Scene>();
+    std::string error;
+    if (!refsim::render2d::decodeScene(data, *scene, error)) {
+        __android_log_print(ANDROID_LOG_ERROR, kLogTag, "Cena recusada: %s", error.c_str());
+        return false;
+    }
+    out = std::move(scene);
+    return true;
+}
+
 std::string utf8(JNIEnv* env, jstring value) {
     if (value == nullptr) return {};
     const char* chars = env->GetStringUTFChars(value, nullptr);
@@ -107,11 +123,16 @@ std::string utf8(JNIEnv* env, jstring value) {
     extern "C" JNIEXPORT ret JNICALL Java_app_refrigeracao_campo_simulador_NativeVulkanBridge_##name
 
 REFSIM_JNI(jlong, nativePocCreate)
-(JNIEnv* env, jobject, jbyteArray vertex, jbyteArray fragment, jstring cachePath, jboolean validation) {
+(JNIEnv* env, jobject, jbyteArray vertex, jbyteArray fragment, jstring cachePath, jboolean validation,
+ jbyteArray scene) {
     if (engineAlive.exchange(true)) return 0;
     try {
         auto created = std::make_unique<PocSession>();
         refsim::runtime::EngineConfig config;
+        if (!readScene(env, scene, config.scene)) {
+            engineAlive = false;
+            return 0;
+        }
         config.vertexShader = spirv(env, vertex);
         config.fragmentShader = spirv(env, fragment);
         config.pipelineCachePath = utf8(env, cachePath);

@@ -34,7 +34,7 @@ import java.nio.ByteBuffer
 import java.nio.ByteOrder
 
 /**
- * Tela da PoC 2D: um SurfaceView opaco por cima da WebView, com botao de fechar, medidas opcionais e gestos
+ * Tela nativa (PoC 2D ou simulador em Vulkan): um SurfaceView opaco por cima da WebView, com botao de fechar, medidas opcionais e gestos
  * tratados aqui (sem passar pelo JavaScript).
  *
  * O motor avisa quando o estado muda; nada aqui consulta o motor periodicamente, salvo com "Medidas" ligado.
@@ -42,7 +42,10 @@ import java.nio.ByteOrder
  */
 class SimuladorSurfaceHost(
     private val activity: ComponentActivity,
-    private val listener: Listener
+    private val listener: Listener,
+    /** Cena do simulador (RSC1); nula na PoC de dados sinteticos. */
+    private val scene: ByteArray? = null,
+    private val title: String = POC_TITLE
 ) : SurfaceHolder.Callback, ComponentCallbacks2 {
 
     interface Listener {
@@ -87,9 +90,10 @@ class SimuladorSurfaceHost(
     }
 
     fun open(vertex: ByteArray, fragment: ByteArray): Boolean {
-        val cache = activity.cacheDir.resolve("vk_pipeline_${appVersion()}.bin").absolutePath
+        val name = if (scene == null) "vk_pipeline" else "vk_scene_pipeline"
+        val cache = activity.cacheDir.resolve("${name}_${appVersion()}.bin").absolutePath
         val debuggable = activity.applicationInfo.flags and ApplicationInfo.FLAG_DEBUGGABLE != 0
-        handle = NativeVulkanBridge.nativePocCreate(vertex, fragment, cache, debuggable)
+        handle = NativeVulkanBridge.nativePocCreate(vertex, fragment, cache, debuggable, scene)
         if (handle == 0L) return false
         if (!listenToEngine()) {
             NativeVulkanBridge.nativePocDestroy(handle)
@@ -128,7 +132,7 @@ class SimuladorSurfaceHost(
         diagnostics = enabled
         sentHz = displayHz()
         NativeVulkanBridge.nativePocSetDiagnostics(handle, enabled, sentHz)
-        if (!enabled) hud?.text = TITLE
+        if (!enabled) hud?.text = title
         scheduleMetrics()
     }
 
@@ -250,7 +254,8 @@ class SimuladorSurfaceHost(
         }
         val surface = SurfaceView(activity).apply {
             holder.addCallback(this@SimuladorSurfaceHost)
-            contentDescription = "Circuito sintético de teste desenhado em Vulkan"
+            contentDescription =
+                if (scene == null) "Circuito sintético de teste desenhado em Vulkan" else "$title. Circuito frigorífico."
         }
         attachGestures(surface)
 
@@ -260,7 +265,7 @@ class SimuladorSurfaceHost(
             setBackgroundColor(0x99000000.toInt())
             setTextSize(TypedValue.COMPLEX_UNIT_SP, 13f)
             setPadding(dp(10), dp(6), dp(10), dp(6))
-            text = TITLE
+            text = title
         }
         val closeButton = Button(activity).apply {
             text = "Fechar"
@@ -365,7 +370,7 @@ class SimuladorSurfaceHost(
             sentHz = hz
             NativeVulkanBridge.nativePocSetDiagnostics(handle, true, hz)
         }
-        hud?.text = "$TITLE\n${metrics.hud(hz)}"
+        hud?.text = "$title\n${metrics.hud(hz)}"
         val json = metrics.toJson(hz, thermalStatus)
         Log.i(TAG_METRICS, json.toString())  // lido pelo roteiro de medicao; so sai com "Medidas" ligado
         listener.onMetrics(json)
@@ -392,18 +397,19 @@ class SimuladorSurfaceHost(
     private fun match() = ViewGroup.LayoutParams.MATCH_PARENT
     private fun wrap() = ViewGroup.LayoutParams.WRAP_CONTENT
 
-    private companion object {
-        const val TAG = "RefrigeracaoVulkan"
-        const val METRICS_PERIOD_MS = 1000L
-        const val WATCHDOG_MS = 6000L
-        const val TAG_METRICS = "RefSimMedidas"
-        const val TITLE = "Teste PoC Vulkan (dados sintéticos)"
+    companion object {
+        const val POC_TITLE = "Teste PoC Vulkan (dados sintéticos)"
+
+        private const val TAG = "RefrigeracaoVulkan"
+        private const val METRICS_PERIOD_MS = 1000L
+        private const val WATCHDOG_MS = 6000L
+        private const val TAG_METRICS = "RefSimMedidas"
 
         // EngineState em engine.hpp.
-        const val STATE_IDLE = 0
-        const val STATE_RUNNING = 1
-        const val STATE_PAUSED = 2
-        const val STATE_FAILED = 3
-        const val STATE_RECOVERING = 4
+        private const val STATE_IDLE = 0
+        private const val STATE_RUNNING = 1
+        private const val STATE_PAUSED = 2
+        private const val STATE_FAILED = 3
+        private const val STATE_RECOVERING = 4
     }
 }

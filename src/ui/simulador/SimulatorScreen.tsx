@@ -40,6 +40,7 @@ import {
 } from './SimulatorViewModel';
 import { useMotorSimulador } from './native/ponteVulkan';
 import { TestePocVulkan } from './native/TestePocVulkan';
+import { AbrirSimuladorVulkan } from './native/AbrirSimuladorVulkan';
 
 /** Fração da altura do desenho que o cartão compacto de inspeção ocupa embaixo. */
 export const INSET_CARTAO = 0.3;
@@ -224,7 +225,7 @@ export function SimuladorExplorador({ cfg, leituras = {}, fluido }: { cfg: Confi
 /** Laboratório: equipamento, compressor, expansão, fluido e cenário livres. */
 export function SimuladorLaboratorio({ cfg }: { cfg: Config }) {
   const [vm, despachar] = useSimulatorViewModel();
-  const [pocAberta, definirPocAberta] = useState(false);
+  const [telaNativaAberta, definirTelaNativaAberta] = useState(false);
   const estado = useMemo(() => circuitoDoExplorador(vm), [vm.cenario, vm.fluido, vm.expansao, vm.compressor]);
   const preset = vm.presetId ? EQUIPMENT_PRESETS[vm.presetId] : null;
   const nomesPreset = Object.fromEntries(PRESET_IDS.map((id) => [id, EQUIPMENT_PRESETS[id].nome])) as Record<(typeof PRESET_IDS)[number], string>;
@@ -245,8 +246,10 @@ export function SimuladorLaboratorio({ cfg }: { cfg: Config }) {
             </select>
           </label>
         </div>
-        <PainelSimulador estado={estado} acessorios={vm.acessorios} vm={vm} despachar={despachar} cfg={cfg} modo="explorador" suspenso={pocAberta} />
-        <TestePocVulkan aoMudar={definirPocAberta} />
+        <PainelSimulador estado={estado} acessorios={vm.acessorios} vm={vm} despachar={despachar} cfg={cfg} modo="explorador" suspenso={telaNativaAberta} />
+        <AbrirSimuladorVulkan estado={estado} acessorios={vm.acessorios} aoMudar={definirTelaNativaAberta}
+          titulo={`Vulkan (Lab) · ${preset ? preset.nome : 'Montagem própria'} · ${NOME_CURTO_CENARIO[vm.cenario]}`} />
+        <TestePocVulkan aoMudar={definirTelaNativaAberta} />
       </section>
 
       <section class="cartao simulador-montagem" aria-label="Montagem">

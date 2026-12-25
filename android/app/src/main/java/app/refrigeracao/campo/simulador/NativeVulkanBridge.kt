@@ -21,6 +21,8 @@ object NativeVulkanBridge {
     private const val TAG = "RefrigeracaoVulkan"
     const val EXPECTED_ABI_VERSION: Int = 1
     const val STAGE: String = "V0.1-parte3-recuperacao"
+    /** Igual a VERSAO_CENA (cenaVulkan.ts) e a cena.hpp. */
+    const val SCENE_VERSION: Int = 1
 
     val isLibraryLoaded: Boolean
     val loadError: String?
@@ -60,7 +62,13 @@ object NativeVulkanBridge {
     // PoC 2D: chamadas apenas pela thread de interface, atraves do SimuladorSurfaceHost.
     @Keep
     @JvmStatic
-    external fun nativePocCreate(vertex: ByteArray, fragment: ByteArray, cachePath: String, validation: Boolean): Long
+    external fun nativePocCreate(
+        vertex: ByteArray,
+        fragment: ByteArray,
+        cachePath: String,
+        validation: Boolean,
+        scene: ByteArray?
+    ): Long
 
     @Keep
     @JvmStatic
@@ -142,6 +150,8 @@ object NativeVulkanBridge {
         val result = buildCapabilitiesPayload(context)
         // Campo novo da Parte 2 (ABI 1): o APK da Parte 1 nao o envia e a interface esconde a PoC.
         result.put("pocAvailable", result.optBoolean("supported", false))
+        // V0.2: versao da cena (RSC1) que este APK desenha; 0 = sem simulador nativo.
+        result.put("simuladorVersao", if (result.optBoolean("supported", false)) SCENE_VERSION else 0)
         cachedCapabilitiesJson = result.toString()
         return JSObject(cachedCapabilitiesJson!!)
     }

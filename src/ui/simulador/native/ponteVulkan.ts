@@ -8,6 +8,7 @@
  * permanece 100% no Canvas 2D sem erro nem interrupcao.
  */
 import { useEffect, useState } from 'preact/hooks';
+import { VERSAO_CENA } from './cenaVulkan';
 
 /** Versao de ABI esperada pelo codigo TypeScript atual (sincronizada com native/include/refrigeracao/abi_version.hpp). */
 export const ABI_SIMULADOR_VULKAN = 1;
@@ -39,6 +40,8 @@ export interface CapacidadesVulkanNativas {
   rendererReady: boolean;
   /** Parte 2: o APK traz a PoC 2D de laboratorio. Ausente em APKs anteriores. */
   pocAvailable?: boolean;
+  /** V0.2: versao da cena (RSC1) que o APK desenha. Ausente ou 0 em APKs sem o simulador nativo. */
+  simuladorVersao?: number;
   activeEngine?: 'canvas2d' | 'vulkan';
   fallback: 'canvas2d';
   reason: string;
@@ -96,10 +99,18 @@ export interface EventoPocVulkan {
   reason: string;
 }
 
+export interface PedidoSimuladorVulkan {
+  /** Cena RSC1 em base64 (ver cenaVulkan.ts). */
+  scene: string;
+  /** Texto do cabecalho da tela nativa. */
+  title: string;
+}
+
 export interface PonteSimuladorVulkan {
   capabilities(opcoes?: { forceRefresh?: boolean }): Promise<CapacidadesVulkanNativas>;
   status(): Promise<EstadoPluginVulkan>;
   openPoc(): Promise<RespostaPocVulkan>;
+  openSimulator(pedido: PedidoSimuladorVulkan): Promise<RespostaPocVulkan>;
   closePoc(): Promise<RespostaPocVulkan>;
   aoEvento(ouvinte: (e: EventoPocVulkan) => void): Promise<{ remove(): Promise<void> }>;
 }
@@ -303,6 +314,7 @@ export function ponteSimuladorVulkan(): Promise<PonteSimuladorVulkan | null> {
         capabilities: (opcoes) => p.capabilities(opcoes),
         status: () => p.status(),
         openPoc: () => p.openPoc(),
+        openSimulator: (pedido) => p.openSimulator(pedido),
         closePoc: () => p.closePoc(),
         aoEvento: (ouvinte) => p.addListener('event', ouvinte),
       };
@@ -412,6 +424,12 @@ export function pocVulkanDisponivel(d: DecisaoMotorSimulador): boolean {
   return d.vulkanCompativel && d.motivoFallback !== 'forcado_pelo_usuario' && d.capacidades?.pocAvailable === true;
 }
 
+/** O simulador em Vulkan so aparece se o APK desenha exatamente a versao de cena deste codigo. */
+export function simuladorVulkanDisponivel(d: DecisaoMotorSimulador): boolean {
+  return d.vulkanCompativel && d.motivoFallback !== 'forcado_pelo_usuario'
+    && d.capacidades?.simuladorVersao === VERSAO_CENA;
+}
+
 let ouvintePoc: { remove(): Promise<void> } | null = null;
 
 async function soltarOuvintePoc(): Promise<void> {
@@ -427,14 +445,28 @@ let aberturaEmCurso: Promise<{ aberta: boolean; motivo: string }> | null = null;
  * no fechamento pelo usuario e preenchido quando o app voltou ao Canvas 2D por falha.
  */
 export function abrirPocVulkan(aoFechar: (motivo: string) => void): Promise<{ aberta: boolean; motivo: string }> {
+  return abrirUmaVez((ponte) => ponte.openPoc(), aoFechar);
+}
+
+/** Abre o simulador em Vulkan com a cena pronta; o fechamento segue o mesmo contrato da PoC. */
+export function abrirSimuladorVulkan(
+  pedido: PedidoSimuladorVulkan,
+  aoFechar: (motivo: string) => void,
+): Promise<{ aberta: boolean; motivo: string }> {
+  return abrirUmaVez((ponte) => ponte.openSimulator(pedido), aoFechar);
+}
+
+type Abertura = (ponte: PonteSimuladorVulkan) => Promise<RespostaPocVulkan>;
+
+function abrirUmaVez(pedir: Abertura, aoFechar: (motivo: string) => void): Promise<{ aberta: boolean; motivo: string }> {
   // Toque duplo: a segunda chamada recebe o resultado da primeira, sem outro ouvinte.
-  aberturaEmCurso ??= abrir(aoFechar).finally(() => {
+  aberturaEmCurso ??= abrir(pedir, aoFechar).finally(() => {
     aberturaEmCurso = null;
   });
   return aberturaEmCurso;
 }
 
-async function abrir(aoFechar: (motivo: string) => void): Promise<{ aberta: boolean; motivo: string }> {
+async function abrir(pedir: Abertura, aoFechar: (motivo: string) => void): Promise<{ aberta: boolean; motivo: string }> {
   try {
     const ponte = await ponteSimuladorVulkan();
     if (!ponte) return { aberta: false, motivo: 'erro_ponte' };
@@ -447,7 +479,7 @@ async function abrir(aoFechar: (motivo: string) => void): Promise<{ aberta: bool
         aoFechar(motivoFalha);
       }
     });
-    const r = await ponte.openPoc();
+    const r = await pedir(ponte);
     if (!r.open) await soltarOuvintePoc();
     return { aberta: r.open, motivo: r.open ? '' : r.reason };
   } catch {
