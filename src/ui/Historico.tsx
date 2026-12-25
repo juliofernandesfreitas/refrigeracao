@@ -1,3 +1,4 @@
+import { comCaminho } from './caminhos';
 import { useState } from 'preact/hooks';
 import { alertasDaComparacao, alertasDeTendencia, compararVisitas, LIMITES, type Alerta, type Delta, type RetratoVisita } from '../core/historico';
 import { Icone } from './comp/Icone';
@@ -181,7 +182,7 @@ export function LinhaDoTempo({ visitas, nomeSistema, aoContinuar }: { visitas: r
       <section class="cartao">
         <h2 class="cartao-titulo">Linha do tempo</h2>
         {visitas.length === 0 ? (
-          <p class="nota ajuda">Nenhuma visita guardada para este aparelho ainda. Faça uma leitura no Diagnóstico e toque em "Salvar no histórico".</p>
+          <p class="nota ajuda">{comCaminho('Nenhuma visita guardada para este aparelho ainda. Faça uma leitura no Diagnóstico e toque em "Salvar no histórico".')}</p>
         ) : (
           <ol class="linha-tempo">
             {[...visitas].reverse().map((a, i, desc) => (

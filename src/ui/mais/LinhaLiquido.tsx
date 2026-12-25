@@ -1,3 +1,4 @@
+import { comCaminho } from '../caminhos';
 import { useState } from 'preact/hooks';
 import { srNaValvula, temDensidade } from '../../core/linhaLiquido';
 import { fluido } from '../../core/saturacao';
@@ -32,7 +33,7 @@ export function LinhaLiquido({ cfg, leituras }: { cfg: Config; leituras: Record<
         <li>Informe a altura da subida até a válvula. Para descida, use o ±.</li>
         <li>Se souber, informe a perda no filtro e na solenoide.</li>
       </ol>
-      <p class="nota">Fluido {fluido(cfg.fluido).rotulo}, pressões em {u.rotulo}, altitude {cfg.altitude || '0'} m. Para trocar, use Mais › Equipamento padrão.</p>
+      <p class="nota">Fluido {fluido(cfg.fluido).rotulo}, pressões em {u.rotulo}, altitude {cfg.altitude || '0'} m. Para trocar, use {comCaminho('Mais › Equipamento padrão')}.</p>
       <Cartao titulo="Leituras">
         <div class="lado-campos">
           <CampoNumero rotulo="Pressão de alta" unidade={u.rotulo} valor={p} onValor={setP} negativo={false} sugestao={sugP} />

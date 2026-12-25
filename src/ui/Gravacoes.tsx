@@ -1,6 +1,8 @@
 /**
  * Aparelhos › Gravações: o que o manifold e o vacuômetro mediram, gravado sozinho desde que conectaram até desconectarem.
  */
+import { comCaminho } from './caminhos';
+import type { ComponentChildren } from 'preact';
 import { useEffect, useRef, useState } from 'preact/hooks';
 import {
   casasDaUnidade, duracaoS, faixa, fmtDuracao, fmtRelogio, gasDaGravacao, instrumentosDa, psiPara, tabelaDaGravacao, textoDaGravacao, ultimaLeitura,
@@ -78,7 +80,7 @@ function ListaAviso({ itens }: { itens: readonly ItemAviso[] }) {
       {itens.map((i) => (
         <li class={`grav-aviso-item nivel-${i.nivel}`}>
           <span class="grav-marca" aria-label={i.nivel === 'ok' ? 'Tudo certo' : i.nivel === 'problema' ? 'Possível problema' : 'Atenção'}>{MARCA[i.nivel]}</span>
-          <span><small>{NOME[i.instrumento]}</small>{i.texto}</span>
+          <span><small>{NOME[i.instrumento]}</small>{comCaminho(i.texto)}</span>
         </li>
       ))}
     </ul>
@@ -179,17 +181,9 @@ export function CamaraAnotar({ atual, aoAnotar }: { atual: Gravacao; aoAnotar?: 
 }
 
 export function Gravacoes({ unidade }: { unidade: UnidadePressao }) {
-  const { lista, atual, automatica, pausado, carregada } = useGravacoes();
-  const vivo = useCongelado(atual);
+  const { lista, atual, automatica, carregada } = useGravacoes();
   const [abertaId, setAbertaId] = useState<string | null>(null);
-  const [confirmarApagar, setConfirmarApagar] = useState(false);
-  const [msg, setMsg] = useState('');
-  const [obs, setObs] = useState('');
-  useAgora(!!atual);
   const aberta = lista.find((g) => g.id === abertaId) ?? null;
-  const abrir = (g: Gravacao | null) => { setAbertaId(g?.id ?? null); setObs(g?.obs ?? ''); setConfirmarApagar(false); setMsg(''); };
-  const texto = aberta ? textoDaGravacao(aberta, unidade) : '';
-  const compartilhar = typeof navigator.share === 'function';
 
   return (
     <>
@@ -203,41 +197,7 @@ export function Gravacoes({ unidade }: { unidade: UnidadePressao }) {
         </label>
       </section>
 
-      {atual && (
-        <section class="cartao grav-atual" aria-live="polite">
-          <h2 class="cartao-titulo"><span class="grav-ponto" aria-hidden="true" />Gravando agora</h2>
-          <p class="nota">
-            Desde {new Date(atual.inicio).toLocaleTimeString('pt-BR', { timeStyle: 'short' })} · {fmtDuracao(Math.max(0, (Date.now() - atual.inicio) / 1000))}
-            {instrumentosDa(atual).length > 0 && <> · {instrumentosDa(atual).map((i) => NOME[i]).join(' e ')}</>}
-            {' '}· uma leitura por segundo
-          </p>
-          {vivo && <Graficos g={vivo} u={unidade} />}
-          <CamaraAnotar atual={atual} />
-          {vivo && (
-            <details class="grav-datalog-aberto">
-              <summary>Datalog até agora (tabela)</summary>
-              <TabelaDatalog g={vivo} u={unidade} />
-            </details>
-          )}
-          <p class="nota ajuda">A cada 5 minutos o app olha as leituras e mostra na tela os possíveis problemas. Próxima verificação em {fmtDuracao(Math.max(0, (atual.avisos.at(-1)?.t ?? 0) + INTERVALO_VERIFICACAO_S - (Date.now() - atual.inicio) / 1000))}.</p>
-          <button type="button" class="botao botao-texto" onClick={verificarAgora}>Verificar agora</button>
-          <HistoricoAvisos g={atual} />
-          <button type="button" class="botao botao-principal largura-toda" onClick={encerrarGravacao}>
-            <Icone nome="ok" />Parar de gravar e salvar
-          </button>
-          <p class="nota ajuda">Os instrumentos continuam conectados; a próxima gravação começa quando você conectar de novo ou tocar em Gravar de novo. Para encerrar tudo, use Encerrar atendimento na barra de baixo.</p>
-          <button type="button" class="botao botao-secundario largura-toda" onClick={salvarGravacaoAgora}>Salvar e começar outra</button>
-          <p class="nota ajuda">Separa um serviço do outro sem parar de gravar.</p>
-        </section>
-      )}
-
-      {!atual && pausado && (
-        <section class="cartao">
-          <h2 class="cartao-titulo">Gravação encerrada</h2>
-          <p class="nota">Salva na lista abaixo. Os instrumentos continuam conectados, mas o app não está gravando.</p>
-          <button type="button" class="botao botao-secundario largura-toda" onClick={gravarDeNovo}><span class="grav-ponto" aria-hidden="true" />Gravar de novo</button>
-        </section>
-      )}
+      <GravandoAgora unidade={unidade} />
 
       {!carregada && lista.length === 0 && !atual && <p class="nota">Carregando as gravações…</p>}
 
@@ -257,7 +217,7 @@ export function Gravacoes({ unidade }: { unidade: UnidadePressao }) {
               const b = faixa(g.manifold.map((p) => p[1])), a = faixa(g.manifold.map((p) => p[2]));
               const c = casasDaUnidade(unidade);
               return (
-                <button type="button" class="atendimento" onClick={() => abrir(g)}>
+                <button type="button" class="atendimento" onClick={() => setAbertaId(g.id)}>
                   <span class="atendimento-topo">
                     <strong>{g.obs.trim() || instrumentosDa(g).map((i) => NOME[i]).join(' e ')}</strong>
                     <small>{quando(g.inicio)}</small>
@@ -284,55 +244,118 @@ export function Gravacoes({ unidade }: { unidade: UnidadePressao }) {
         </>
       )}
 
-      <Folha aberta={!!aberta} titulo="Gravação" aoFechar={() => abrir(null)} rotuloFechar="Fechar">
-        {aberta && (
-          <>
-            <p class="nota">
-              {quando(aberta.inicio)} até {new Date(aberta.fim ?? ultimaLeitura(aberta)).toLocaleTimeString('pt-BR', { timeStyle: 'short' })} · {fmtDuracao(duracaoS(aberta))}
-              {gasDaGravacao(aberta) ? ` · gás: ${gasDaGravacao(aberta)}` : ''}
-            </p>
-            <Graficos g={aberta} u={unidade} />
-            <TabelaDatalog g={aberta} u={unidade} />
-            <HistoricoAvisos g={aberta} />
-            <label class="campo-livre">
-              <span>Local ou observação</span>
-              <input type="text" value={obs} placeholder="Ex.: Padaria Central, câmara de congelados"
-                onInput={(e) => setObs((e.target as HTMLInputElement).value)} onBlur={() => anotarGravacao(aberta.id, obs.trim())} />
-            </label>
-            <div class="dados-acoes">
-              <a class="botao botao-secundario" href={`https://wa.me/?text=${encodeURIComponent(texto)}`} target="_blank" rel="noopener">
-                <Icone nome="enviar" />WhatsApp
-              </a>
-              {compartilhar && (
-                <button type="button" class="botao botao-secundario"
-                  onClick={() => navigator.share({ title: 'Gravação dos instrumentos', text: texto }).catch(() => undefined)}>Compartilhar</button>
-              )}
-              <button type="button" class="botao botao-secundario" onClick={async () => setMsg(await copiar(texto, 'Resumo copiado.'))}>Copiar resumo</button>
-              <button type="button" class="botao botao-secundario"
-                onClick={async () => setMsg(await copiar(tabelaDaGravacao(aberta, unidade), 'Datalog copiado: cole numa planilha (uma linha por segundo).'))}>
-                Copiar datalog
-              </button>
-              {compartilhar && (
-                <button type="button" class="botao botao-secundario"
-                  onClick={() => navigator.share({ title: 'Datalog dos instrumentos', text: tabelaDaGravacao(aberta, unidade) }).catch(() => undefined)}>Mandar datalog</button>
-              )}
-            </div>
-            {msg && <p class="nota dados-msg" role="status">{msg}</p>}
-            <div class="atendimento-apagar">
-              {confirmarApagar ? (
-                <>
-                  <span>Apagar esta gravação do celular?</span>
-                  <button type="button" class="botao botao-perigo" onClick={() => { apagarGravacao(aberta.id); abrir(null); }}>Apagar</button>
-                  <button type="button" class="botao botao-secundario" onClick={() => setConfirmarApagar(false)}>Não</button>
-                </>
-              ) : (
-                <button type="button" class="botao botao-texto perigo" onClick={() => setConfirmarApagar(true)}><Icone nome="limpar" tamanho={18} />Apagar gravação</button>
-              )}
-            </div>
-          </>
-        )}
-      </Folha>
+      <FolhaGravacao aberta={aberta} unidade={unidade} aoFechar={() => setAbertaId(null)} />
     </>
+  );
+}
+
+/** A gravação em andamento: gráficos, temperatura da câmara, tabela, verificações e parar de gravar. Encerrada, oferece gravar de novo. */
+export function GravandoAgora({ unidade, ondeFica = 'na lista abaixo', encerrarFica = 'Encerrar atendimento na barra de baixo' }: {
+  unidade: UnidadePressao;
+  /** Onde a gravação encerrada fica guardada e onde se encerra tudo (mudam no tema Manifold). */
+  ondeFica?: string; encerrarFica?: string;
+}) {
+  const { atual, pausado } = useGravacoes();
+  const vivo = useCongelado(atual);
+  useAgora(!!atual);
+  return (
+    <>
+      {atual && (
+        <section class="cartao grav-atual" aria-live="polite">
+          <h2 class="cartao-titulo"><span class="grav-ponto" aria-hidden="true" />Gravando agora</h2>
+          <p class="nota">
+            Desde {new Date(atual.inicio).toLocaleTimeString('pt-BR', { timeStyle: 'short' })} · {fmtDuracao(Math.max(0, (Date.now() - atual.inicio) / 1000))}
+            {instrumentosDa(atual).length > 0 && <> · {instrumentosDa(atual).map((i) => NOME[i]).join(' e ')}</>}
+            {' '}· uma leitura por segundo
+          </p>
+          {vivo && <Graficos g={vivo} u={unidade} />}
+          <CamaraAnotar atual={atual} />
+          {vivo && (
+            <details class="grav-datalog-aberto">
+              <summary>Datalog até agora (tabela)</summary>
+              <TabelaDatalog g={vivo} u={unidade} />
+            </details>
+          )}
+          <p class="nota ajuda">A cada 5 minutos o app olha as leituras e mostra na tela os possíveis problemas. Próxima verificação em {fmtDuracao(Math.max(0, (atual.avisos.at(-1)?.t ?? 0) + INTERVALO_VERIFICACAO_S - (Date.now() - atual.inicio) / 1000))}.</p>
+          <button type="button" class="botao botao-texto" onClick={verificarAgora}>Verificar agora</button>
+          <HistoricoAvisos g={atual} />
+          <button type="button" class="botao botao-principal largura-toda" onClick={encerrarGravacao}>
+            <Icone nome="ok" />Parar de gravar e salvar
+          </button>
+          <p class="nota ajuda">Os instrumentos continuam conectados; a próxima gravação começa quando você conectar de novo ou tocar em Gravar de novo. Para encerrar tudo, use {encerrarFica}.</p>
+          <button type="button" class="botao botao-secundario largura-toda" onClick={salvarGravacaoAgora}>Salvar e começar outra</button>
+          <p class="nota ajuda">Separa um serviço do outro sem parar de gravar.</p>
+        </section>
+      )}
+
+      {!atual && pausado && (
+        <section class="cartao">
+          <h2 class="cartao-titulo">Gravação encerrada</h2>
+          <p class="nota">Salva {ondeFica}. Os instrumentos continuam conectados, mas o app não está gravando.</p>
+          <button type="button" class="botao botao-secundario largura-toda" onClick={gravarDeNovo}><span class="grav-ponto" aria-hidden="true" />Gravar de novo</button>
+        </section>
+      )}
+    </>
+  );
+}
+
+/** Uma gravação salva: gráficos, datalog, verificações, anotação, mandar e apagar. */
+export function FolhaGravacao({ aberta, unidade, aoFechar }: { aberta: Gravacao | null; unidade: UnidadePressao; aoFechar: () => void }) {
+  const [confirmarApagar, setConfirmarApagar] = useState(false);
+  const [msg, setMsg] = useState('');
+  const [obs, setObs] = useState('');
+  useEffect(() => { setObs(aberta?.obs ?? ''); setConfirmarApagar(false); setMsg(''); }, [aberta?.id]);
+  const texto = aberta ? textoDaGravacao(aberta, unidade) : '';
+  const compartilhar = typeof navigator.share === 'function';
+  return (
+    <Folha aberta={!!aberta} titulo="Gravação" aoFechar={aoFechar} rotuloFechar="Fechar">
+      {aberta && (
+        <>
+          <p class="nota">
+            {quando(aberta.inicio)} até {new Date(aberta.fim ?? ultimaLeitura(aberta)).toLocaleTimeString('pt-BR', { timeStyle: 'short' })} · {fmtDuracao(duracaoS(aberta))}
+            {gasDaGravacao(aberta) ? ` · gás: ${gasDaGravacao(aberta)}` : ''}
+          </p>
+          <Graficos g={aberta} u={unidade} />
+          <TabelaDatalog g={aberta} u={unidade} />
+          <HistoricoAvisos g={aberta} />
+          <label class="campo-livre">
+            <span>Local ou observação</span>
+            <input type="text" value={obs} placeholder="Ex.: Padaria Central, câmara de congelados"
+              onInput={(e) => setObs((e.target as HTMLInputElement).value)} onBlur={() => anotarGravacao(aberta.id, obs.trim())} />
+          </label>
+          <div class="dados-acoes">
+            <a class="botao botao-secundario" href={`https://wa.me/?text=${encodeURIComponent(texto)}`} target="_blank" rel="noopener">
+              <Icone nome="enviar" />WhatsApp
+            </a>
+            {compartilhar && (
+              <button type="button" class="botao botao-secundario"
+                onClick={() => navigator.share({ title: 'Gravação dos instrumentos', text: texto }).catch(() => undefined)}>Compartilhar</button>
+            )}
+            <button type="button" class="botao botao-secundario" onClick={async () => setMsg(await copiar(texto, 'Resumo copiado.'))}>Copiar resumo</button>
+            <button type="button" class="botao botao-secundario"
+              onClick={async () => setMsg(await copiar(tabelaDaGravacao(aberta, unidade), 'Datalog copiado: cole numa planilha (uma linha por segundo).'))}>
+              Copiar datalog
+            </button>
+            {compartilhar && (
+              <button type="button" class="botao botao-secundario"
+                onClick={() => navigator.share({ title: 'Datalog dos instrumentos', text: tabelaDaGravacao(aberta, unidade) }).catch(() => undefined)}>Mandar datalog</button>
+            )}
+          </div>
+          {msg && <p class="nota dados-msg" role="status">{msg}</p>}
+          <div class="atendimento-apagar">
+            {confirmarApagar ? (
+              <>
+                <span>Apagar esta gravação do celular?</span>
+                <button type="button" class="botao botao-perigo" onClick={() => { apagarGravacao(aberta.id); aoFechar(); }}>Apagar</button>
+                <button type="button" class="botao botao-secundario" onClick={() => setConfirmarApagar(false)}>Não</button>
+              </>
+            ) : (
+              <button type="button" class="botao botao-texto perigo" onClick={() => setConfirmarApagar(true)}><Icone nome="limpar" tamanho={18} />Apagar gravação</button>
+            )}
+          </div>
+        </>
+      )}
+    </Folha>
   );
 }
 
@@ -366,7 +389,7 @@ export function AvisoGravando() {
         {ultima && <>
           <p class="nota">{new Date(atual.inicio + ultima.t * 1000).toLocaleTimeString('pt-BR', { timeStyle: 'short' })}, olhando os 5 minutos anteriores.</p>
           <ItensAviso itens={ultima.itens} />
-          <p class="nota ajuda">São sinais para conferir, não um laudo. Confirme no Diagnóstico antes de mexer no sistema.</p>
+          <p class="nota ajuda">{comCaminho('São sinais para conferir, não um laudo. Confirme no Diagnóstico antes de mexer no sistema.')}</p>
         </>}
       </Folha>
     </>
@@ -423,13 +446,28 @@ interface PropsBarraColeta {
   aoVerGravacoes: () => void;
   /** Abre "Salvar atendimento" do Diagnóstico; ausente quando não há leituras na tela. */
   aoSalvarDiagnostico?: () => void;
+  /** Onde a gravação fica guardada, como o técnico acha (muda no tema Manifold). */
+  ondeFica?: string;
+  /** Tema Manifold: desenha a própria faixa no lugar desta barra; tocar nela abre as verificações e a câmara. */
+  faixa?: (p: PropsFaixa) => ComponentChildren;
+  /** Com `faixa`: abre a gravação em andamento (gráficos e tabela). */
+  aoVerAtual?: () => void;
+}
+
+export interface PropsFaixa {
+  /** Segundos de gravação. */
+  segundos: number;
+  /** Possíveis problemas na última verificação de 5 minutos. */
+  avisos: number;
+  abrir: () => void;
+  encerrar: () => void;
 }
 
 /**
  * Barra fixa acima da navegação, em todas as telas, enquanto a coleta está gravando:
  * "Gravando · 12 min" e o botão Encerrar atendimento (para a gravação, salva e desconecta os instrumentos).
  */
-export function BarraColeta({ aoVerGravacoes, aoSalvarDiagnostico }: PropsBarraColeta) {
+export function BarraColeta({ aoVerGravacoes, aoSalvarDiagnostico, ondeFica = 'Aparelhos › Gravações', faixa: desenhar, aoVerAtual }: PropsBarraColeta) {
   const { atual, lista } = useGravacoes();
   const [folha, setFolha] = useState<'fechada' | 'confirmar' | 'pronto'>('fechada');
   const [idSalva, setIdSalva] = useState<string | null>(null);
@@ -454,7 +492,10 @@ export function BarraColeta({ aoVerGravacoes, aoSalvarDiagnostico }: PropsBarraC
   const n = problemasDe(ultima);
   return (
     <>
-      {atual && (
+      {atual && desenhar && desenhar({
+        segundos: Math.max(0, (Date.now() - atual.inicio) / 1000), avisos: n, abrir: () => setCamaraAberta(true), encerrar: () => setFolha('confirmar'),
+      })}
+      {atual && !desenhar && (
         <div class="grav-barra" role="region" aria-label="Coleta de dados">
           <button type="button" class="grav-barra-texto" onClick={() => setCamaraAberta(true)} aria-label="Anotar a temperatura de dentro da câmara">
             <span class="grav-ponto" aria-hidden="true" />
@@ -466,9 +507,18 @@ export function BarraColeta({ aoVerGravacoes, aoSalvarDiagnostico }: PropsBarraC
           <button type="button" class="botao grav-barra-botao" onClick={() => setFolha('confirmar')}>Encerrar atendimento</button>
         </div>
       )}
-      <Folha aberta={camaraAberta && !!atual} titulo="Temperatura da câmara" aoFechar={() => setCamaraAberta(false)} rotuloFechar="Fechar">
+      <Folha aberta={camaraAberta && !!atual} titulo={desenhar ? 'Gravação' : 'Temperatura da câmara'} aoFechar={() => setCamaraAberta(false)} rotuloFechar="Fechar">
         {atual && (
           <>
+            {desenhar && ultima && (
+              <>
+                <p class="nota">Verificação das {new Date(atual.inicio + ultima.t * 1000).toLocaleTimeString('pt-BR', { timeStyle: 'short' })}, olhando os 5 minutos anteriores.</p>
+                <ItensAviso itens={ultima.itens} />
+              </>
+            )}
+            {desenhar && aoVerAtual && (
+              <button type="button" class="botao botao-secundario largura-toda" onClick={() => { setCamaraAberta(false); aoVerAtual(); }}>Ver gráficos e tabela</button>
+            )}
             <p class="nota">Anote de vez em quando a temperatura que o termômetro da câmara mostra. Cada anotação entra no datalog, na tabela e no gráfico de temperaturas.</p>
             <CamaraAnotar atual={atual} aoAnotar={() => setCamaraAberta(false)} />
           </>
@@ -493,7 +543,7 @@ export function BarraColeta({ aoVerGravacoes, aoSalvarDiagnostico }: PropsBarraC
         {folha === 'pronto' && (
           <>
             <p class="nota">
-              {gravada ? `Gravação salva em Aparelhos › Gravações (${fmtDuracao(duracaoS(gravada))}).` : 'A coleta foi encerrada. Foi curta demais (menos de 10 segundos) para virar gravação.'}
+              {gravada ? `Gravação salva em ${ondeFica} (${fmtDuracao(duracaoS(gravada))}).` : 'A coleta foi encerrada. Foi curta demais (menos de 10 segundos) para virar gravação.'}
             </p>
             {gravada && (
               <button type="button" class="botao botao-principal largura-toda" onClick={() => { setFolha('fechada'); aoVerGravacoes(); }}>
@@ -503,9 +553,9 @@ export function BarraColeta({ aoVerGravacoes, aoSalvarDiagnostico }: PropsBarraC
             {aoSalvarDiagnostico && (
               <>
                 <button type="button" class="botao botao-secundario largura-toda grav-folha-botao" onClick={() => { setFolha('fechada'); aoSalvarDiagnostico(); }}>
-                  Salvar também as leituras do Diagnóstico
+                  {comCaminho('Salvar também as leituras do Diagnóstico')}
                 </button>
-                <p class="nota ajuda">O Diagnóstico tem leituras na tela. Salve como atendimento para abrir de novo depois.</p>
+                <p class="nota ajuda">{comCaminho('O Diagnóstico tem leituras na tela. Salve como atendimento para abrir de novo depois.')}</p>
               </>
             )}
           </>

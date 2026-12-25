@@ -1,3 +1,4 @@
+import { comCaminho } from '../caminhos';
 import { LinhaMenu, SecaoMenu } from '../comp/Menu';
 import { NOME_IA, escolherIa, iaEmUso, useEscolhaIa, type EstadoIa } from '../../foto/ia';
 
@@ -30,7 +31,7 @@ export function FotoIa() {
   return (
     <SecaoMenu titulo="Foto (IA)" id="aparelhos-foto">
       <LinhaEscolhaIa e={e} />
-      <p class="nota ajuda">A foto do visor é tirada no Diagnóstico, em "Ler do manifold digital".</p>
+      <p class="nota ajuda">{comCaminho('A foto do visor é tirada no Diagnóstico, em "Ler do manifold digital".')}</p>
     </SecaoMenu>
   );
 }

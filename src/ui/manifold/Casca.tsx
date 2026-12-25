@@ -1,0 +1,287 @@
+/**
+ * Tema Manifold: o app em quatro abas (Início, Medir, Ferramentas, Serviços), com os Ajustes na engrenagem.
+ * O App.tsx continua dono dos dados e do histórico do botão Voltar; aqui fica só o que se vê.
+ */
+import type { ComponentChildren } from 'preact';
+import { useEffect, useMemo, useState } from 'preact/hooks';
+import { comMedicaoAtual, diagnosticarContestado, type Contestacao } from '../../core/contestacao';
+import type { Leituras } from '../../core/diagnostico';
+import { fmtRelogio } from '../../core/gravacao';
+import { nomePerfil } from '../../core/perfis';
+import { fluido as dadosFluido } from '../../core/saturacao';
+import { falhasDoSintoma, sintoma as acharSintoma } from '../../core/sintomas';
+import { psiPara } from '../../bluetooth/painel';
+import { AlicateBluetooth } from '../AlicateBluetooth';
+import type { Visita } from '../agenda';
+import type { Andamento, Atendimento } from '../atendimentos';
+import { AvisoAtualizacao } from '../Atualizacoes';
+import type { ArExterno } from '../automatico';
+import type { Cadastro } from '../cadastro';
+import { fmt } from '../campos';
+import { CargaTermica } from '../CargaTermica';
+import { ComoMedirFolha } from '../ComoMedirFolha';
+import { Compressores } from '../Compressores';
+import type { Config } from '../config';
+import { Controladores } from '../Controladores';
+import { Equalizar } from '../Equalizar';
+import { Faixas } from '../Faixas';
+import { BarraColeta, GravandoAgora } from '../Gravacoes';
+import { gravarDeNovo, useGravacoes } from '../gravacoes';
+import { LeiturasExtras } from '../LeiturasExtras';
+import { useLeiturasDosAparelhos, type LeiturasDosAparelhos } from '../leiturasDosAparelhos';
+import { EXTRAS, calcularResultado, type Campos } from '../leituras';
+import { useManifoldAoVivo } from '../ManifoldBluetooth';
+import { useModoDiagnostico } from '../modoDiagnostico';
+import type { Preferencias } from '../preferencias';
+import { PressaoEstatica } from '../PressaoEstatica';
+import { Projetos } from '../Projetos';
+import { RelogioTela } from '../RelogioTela';
+import { SimuladorExploradorAdiado } from '../simulador/adiado';
+import { FolhaSintoma } from '../Sintomas';
+import { TabelaPT } from '../TabelaPT';
+import { fmtMicrons, useVacuometro } from '../VacuometroTesto';
+import type { AcoesFluido } from '../comp/AvisoFluido';
+import { BotaoAjudaDica, DicaContextual } from '../comp/DicaContextual';
+import { Icone } from '../comp/Icone';
+import { AjudaVet } from '../mais/AjudaVet';
+import { CapturaBluetooth } from '../mais/CapturaBluetooth';
+import { FotoIa } from '../mais/FotoIa';
+import { LinhaLiquido } from '../mais/LinhaLiquido';
+import { Vinhos } from '../mais/Vinhos';
+import { CASAS_MOSTRADOR, Dispositivos, GraficoNew, fmtN, useConectarAoAbrir } from '../new/AoVivo';
+import { useCongelado, usePausa } from '../new/base';
+import { AjustesManifold } from './AjustesManifold';
+import { ladosDaMedicao } from './contas';
+import { Ferramentas, TelaFluido } from './Ferramentas';
+import { HistoricoManifold } from './Historico';
+import { Inicio } from './Inicio';
+import { MedirPressoes } from './Medir';
+import { Fichas } from './pecas';
+import { ResultadoManifold } from './Resultado';
+import {
+  ABAS_MANIFOLD, FICHAS_MEDIR, FICHAS_SERVICOS, acharFerramenta, dicaDoLugar, ehSubtela, tituloDaAba, tituloDaTela, useUsadas, type Ferramenta, type Lugar, type Tela,
+} from './telas';
+import { MedirVacuo } from './Vacuo';
+
+/** Leva as leituras dos aparelhos para a medição só enquanto uma tela de medição está aberta. */
+function ComAparelhos({ cfg, leituras, setLeituras, ligado, children }: {
+  cfg: Config; leituras: Campos; setLeituras: (f: (x: Campos) => Campos) => void; ligado: boolean; children: (l: LeiturasDosAparelhos) => ComponentChildren;
+}) {
+  return <>{children(useLeiturasDosAparelhos(cfg, leituras, setLeituras, ligado))}</>;
+}
+
+/** Fluido e tipo de sistema numa linha; tocar abre "Equipamento e local". */
+function Placa({ rotulo, sistema, aoTocar }: { rotulo: string; sistema: string; aoTocar: () => void }) {
+  return <button type="button" class="mf-placa" onClick={aoTocar} aria-label={`${rotulo}, ${sistema}. Trocar equipamento e local`}><b>{rotulo}</b><span>{sistema}</span><Icone nome="direita" tamanho={20} /></button>;
+}
+
+/** Faixa única em cima das abas: as pressões de agora (fora de Medir), o tempo de gravação e Encerrar. */
+function Faixa({ cfg, comPressoes, segundos, avisos, abrir, encerrar }: { cfg: Config; comPressoes: boolean; segundos: number; avisos: number; abrir: () => void; encerrar: () => void }) {
+  const pausada = usePausa() !== null;
+  const m = useCongelado(useManifoldAoVivo(), pausada);
+  const v = useCongelado(useVacuometro(), pausada);
+  const l = m.estado === 'lendo' ? m.leitura : null;
+  const casas = CASAS_MOSTRADOR[cfg.unidade];
+  const p = (x: number | null) => fmtN(x === null ? null : psiPara(x, cfg.unidade), casas);
+  const vacuo = v.estado === 'lendo' && v.leitura ? (v.leitura.microns === null ? '> 20.000' : fmtMicrons(v.leitura.microns)) : null;
+  return (
+    <div class="mf-faixa-viva" role="region" aria-label="Gravação">
+      <button type="button" class="mf-faixa-texto" onClick={abrir} aria-label={`Gravando há ${fmtRelogio(segundos)}${avisos > 0 ? `, ${avisos === 1 ? '1 aviso' : `${avisos} avisos`}` : ''}. Ver a gravação`}>
+        {comPressoes && l && <><b class="baixa">{p(l.pBaixa)}</b><b class="alta">{p(l.pAlta)}</b></>}
+        {comPressoes && !l && vacuo && <b>{vacuo}<i> mícrons</i></b>}
+        <span class="mf-gravando"><i aria-hidden="true" />{!(comPressoes && (l || vacuo)) && 'Gravando '}{fmtRelogio(segundos)}</span>
+        {avisos > 0 && <span class="mf-aviso"><Icone nome="alerta" tamanho={18} />{avisos}</span>}
+      </button>
+      <button type="button" class="mf-encerrar" onClick={encerrar}>Encerrar</button>
+    </div>
+  );
+}
+
+function FaixaParada() {
+  const { atual, pausado } = useGravacoes();
+  if (atual || !pausado) return null;
+  return <div class="mf-faixa-viva" role="status"><span class="mf-faixa-texto">Gravação salva</span><button type="button" class="mf-encerrar" onClick={gravarDeNovo}>Gravar de novo</button></div>;
+}
+
+export interface PropsCasca {
+  /** Configuração guardada e a das contas (com o gás do manifold, quando ele manda). */
+  cfg: Config; cfgConta: Config; set: (m: Partial<Config>) => void;
+  prefs: Preferencias; setPrefs: (m: Partial<Preferencias>) => void;
+  lugar: Lugar; mudarLugar: (m: Partial<Lugar>) => void;
+  /** Tela aberta por cima da aba, com o que ela já abre escolhido. */
+  tela: Tela | null; arg?: string;
+  abrir: (t: Tela, arg?: string) => void; voltar: () => void;
+  andamento: Andamento; setAndamento: (f: (a: Andamento) => Andamento) => void;
+  setLeituras: (f: (x: Campos) => Campos) => void;
+  atual: Atendimento | undefined;
+  localAtual: string | null;
+  arExterno: ArExterno | null;
+  pedido: Leituras | null; setPedido: (l: Leituras | null) => void;
+  setSintoma: (id: string | undefined) => void; setContestacao: (c: Contestacao) => void;
+  fluido: AcoesFluido;
+  cadastro: Cadastro; atendimentos: Atendimento[]; visitas: Visita[];
+  telaOcupada: (id: string) => boolean; aoContinuar: (a: Atendimento) => void; aoApagar: (id: string) => void;
+  /** Aviso de atendimento ou aparelho em andamento, comparação e cartão de salvar (os mesmos dos outros temas). */
+  aviso: ComponentChildren; comparacao: ComponentChildren; cartaoSalvar: ComponentChildren;
+  aoSalvar: () => void; salvarNaColeta?: () => void;
+  limpar?: () => void; limparEstatica?: () => void;
+  equipamento: string; avisoAtualizacao: boolean; relatos: { fila: number; total: number };
+  abrirEquipamento: () => void; abrirRelato: () => void;
+  /** Telas que o App já monta para todos os temas. */
+  subtela: ComponentChildren; agenda: ComponentChildren; equipamentos: ComponentChildren; ficha: ComponentChildren; subtituloFicha?: string;
+}
+
+export function Casca(p: PropsCasca) {
+  const { cfg, cfgConta, lugar, tela, arg, andamento, arExterno, abrir } = p;
+  const leituras = andamento.leituras;
+  const perfil = cfg.perfis.find((x) => x.id === cfg.perfil) ?? cfg.perfis[0];
+  const [modo] = useModoDiagnostico();
+  const pausa = usePausa();
+  const [usadas, usou] = useUsadas();
+  const [busca, setBusca] = useState('');
+  const [explicar, setExplicar] = useState<string | null>(null);
+  const [causas, setCausas] = useState(false);
+  const [ajuda, setAjuda] = useState(false);
+  useConectarAoAbrir();
+
+  const auto: Campos = arExterno ? { tArCondensador: fmt(arExterno.valor) } : {};
+  const resultado = useMemo(() => calcularResultado(cfgConta, perfil, leituras, auto, andamento.contestacao, modo === 'automatico'),
+    [cfgConta, perfil, leituras, auto.tArCondensador, andamento.contestacao, modo]);
+  const diagPedido = useMemo(() => (modo === 'manual' && p.pedido ? diagnosticarContestado(perfil, p.pedido, andamento.contestacao) : null),
+    [modo, p.pedido, andamento.contestacao, perfil]);
+  const relato = modo === 'instrumentacao' ? undefined : acharSintoma(andamento.sintoma);
+  const extras = EXTRAS.filter((e) => (leituras[e.k] ?? '') !== '').length;
+
+  // Sem as quatro leituras não há resultado: a tela fecha sozinha.
+  const semResultado = tela === 'resultado' && !resultado;
+  useEffect(() => { if (semResultado) p.voltar(); }, [semResultado]);
+
+  // A ajuda do "?" fecha ao trocar de tela.
+  const chave = `${lugar.aba}|${lugar.medir}|${lugar.servicos}|${tela}`;
+  useEffect(() => setAjuda(false), [chave]);
+  const dica = dicaDoLugar(lugar, tela);
+
+  const abrirFerramenta = (id: Ferramenta, a?: string) => { usou(id); abrir(id, a); };
+  const ferramenta = acharFerramenta(tela);
+  const medindo = tela === null ? lugar.aba === 'inicio' || (lugar.aba === 'medir' && lugar.medir === 'pressoes') : tela === 'resultado' || tela === 'leituras';
+  const placa = (c: Config) => <Placa rotulo={dadosFluido(c.fluido).rotulo} sistema={nomePerfil(perfil)} aoTocar={p.abrirEquipamento} />;
+
+  const conteudo = (() => {
+    if (tela === null) {
+      switch (lugar.aba) {
+        case 'inicio':
+          return <Inicio cfg={cfgConta} leituras={leituras} resultado={resultado} sistema={nomePerfil(perfil)} local={p.localAtual} visitas={p.visitas} usadas={usadas}
+            aoMedir={(medir) => p.mudarLugar({ aba: 'medir', medir })} aoAgenda={() => p.mudarLugar({ aba: 'servicos', servicos: 'agenda' })} aoFerramenta={(id) => abrirFerramenta(id)} />;
+        case 'ferramentas': return <Ferramentas aoAbrir={abrirFerramenta} texto={busca} setTexto={setBusca} />;
+        case 'servicos': return (
+          <>
+            <Fichas rotulo="Serviços" fichas={FICHAS_SERVICOS} ativa={lugar.servicos} aoEscolher={(servicos) => p.mudarLugar({ servicos })} />
+            {lugar.servicos === 'agenda' && p.agenda}
+            {lugar.servicos === 'historico' && <HistoricoManifold atendimentos={p.atendimentos} cfg={cfg} telaOcupada={p.telaOcupada} aoContinuar={p.aoContinuar} aoApagar={p.aoApagar} verGravacaoAtual={() => abrir('gravacao')} />}
+            {lugar.servicos === 'equipamentos' && p.equipamentos}
+          </>
+        );
+        case 'medir': return null; // desenhado abaixo, com as leituras dos aparelhos
+      }
+    }
+    if (ehSubtela(tela)) return p.subtela;
+    switch (tela) {
+      case 'ajustes': return <AjustesManifold cfg={cfg} set={p.set} prefs={p.prefs} setPrefs={p.setPrefs} equipamento={p.equipamento} avisoAtualizacao={p.avisoAtualizacao}
+        relatos={p.relatos} abrir={abrir} abrirEquipamento={p.abrirEquipamento} abrirRelato={p.abrirRelato} />;
+      case 'instrumentos': return <><Dispositivos /><p class="nota">Toque num instrumento para conectar ou desconectar. A gravação começa sozinha na primeira leitura.</p></>;
+      case 'faixas': return <Faixas cfg={cfg} set={p.set} />;
+      case 'relogio': return <RelogioTela />;
+      case 'foto': return <FotoIa />;
+      case 'bluetooth': return <CapturaBluetooth />;
+      case 'grafico': return <GraficoNew cfg={cfg} aoSalvar={p.aoSalvar} />;
+      case 'gravacao': return <GravandoAgora unidade={cfg.unidade} ondeFica="em Serviços › Histórico" encerrarFica="Encerrar, na faixa em cima das abas" />;
+      case 'equipamento': return p.ficha;
+      case 'pt': return <TabelaPT cfg={cfg} set={p.set} />;
+      case 'fluido': return <TelaFluido key={arg} inicial={arg ?? cfg.fluido} recentes={p.prefs.fluidosRecentes} />;
+      case 'linha': return <LinhaLiquido cfg={cfg} leituras={leituras} />;
+      case 'estatica': return <PressaoEstatica cfg={cfg} valor={andamento.estatica} onValor={(estatica) => p.setAndamento((a) => ({ ...a, estatica }))} topo={p.aviso} fim={p.cartaoSalvar} />;
+      case 'equalizar': return <Equalizar cfg={cfg} perfil={perfil} leituras={leituras} setLeituras={p.setLeituras} />;
+      case 'vet': return <AjudaVet />;
+      case 'compressores': return <Compressores key={arg} inicial={arg} />;
+      case 'controladores': return <Controladores key={arg} cadastro={p.cadastro} inicial={arg} />;
+      case 'simulador': return <SimuladorExploradorAdiado cfg={cfg} leituras={leituras} fluido={p.fluido} />;
+      case 'carga': return <CargaTermica cfg={cfg} />;
+      case 'vinhos': return <Vinhos cfg={cfg} set={p.set} />;
+      case 'projetos': return <Projetos />;
+      default: return null;
+    }
+  })();
+
+  const telaDeMedicao = ({ camposBt, amperes }: LeiturasDosAparelhos): ComponentChildren => {
+    if (tela === null && lugar.aba === 'medir') {
+      return (
+        <MedirPressoes cfg={cfgConta} cfgGuardado={cfg} leituras={leituras} setLeituras={p.setLeituras} camposBt={camposBt} pausa={pausa} resultado={resultado} diagPedido={diagPedido}
+          fluido={p.fluido} topo={p.aviso} sintoma={andamento.sintoma} setSintoma={p.setSintoma} extras={extras}
+          abrirResultado={() => abrir('resultado')} abrirLeituras={() => abrir('leituras')} abrirGrafico={() => abrir('grafico')} aoSalvar={p.aoSalvar} />
+      );
+    }
+    if (tela === 'leituras') {
+      return <LeiturasExtras perfil={perfil} leituras={leituras} setLeituras={p.setLeituras} auto={auto} arExterno={arExterno} amperes={amperes} relato={relato} aoExplicar={setExplicar} />;
+    }
+    if (tela === 'resultado' && resultado) {
+      const mostrado = diagPedido && p.pedido ? { d: comMedicaoAtual(diagPedido, resultado.d), l: p.pedido } : resultado;
+      return (
+        <ResultadoManifold {...mostrado} cfg={cfgConta} lados={ladosDaMedicao(cfgConta, perfil, leituras, { ...resultado, d: mostrado.d })}
+          arEstimado={!leituras.tArCondensador && arExterno ? arExterno : null}
+          relato={relato ? { rotulo: relato.curto, falhas: falhasDoSintoma(relato, perfil), aoVer: () => setCausas(true) } : undefined}
+          contestacao={andamento.contestacao} aoContestar={p.setContestacao}
+          motor={modo === 'automatico' || diagPedido ? 'completo' : modo === 'instrumentacao' ? 'desligado' : 'pedir'}
+          aoDiagnosticar={modo === 'manual' ? () => p.setPedido(resultado.l) : undefined}
+          desatualizado={modo === 'manual' && !!p.pedido && JSON.stringify(p.pedido) !== JSON.stringify(resultado.l)}
+          comparacao={p.comparacao} salvo={!!p.atual} aoSalvar={p.aoSalvar} abrirLeituras={() => abrir('leituras')} />
+      );
+    }
+    return conteudo;
+  };
+
+  const noAltoDaAba = tela === null;
+  const titulo = tela ? tituloDaTela(tela) : tituloDaAba(lugar.aba, new Date());
+  return (
+    <>
+      <header class={`painel-topo mf-topo${noAltoDaAba ? '' : ' com-voltar'}`}>
+        <div class="mf-topo-linha">
+          {!noAltoDaAba && <button type="button" class="mf-icone voltar" onClick={p.voltar} aria-label="Voltar"><Icone nome="esquerda" tamanho={26} espessura={2.4} /></button>}
+          <div class="mf-topo-titulo"><h1>{titulo}</h1>{tela === 'equipamento' && p.subtituloFicha && <p>{p.subtituloFicha}</p>}</div>
+          {tela === null && lugar.aba === 'medir' && lugar.medir === 'pressoes' && p.limpar && <button type="button" class="mf-limpar" onClick={p.limpar}>Limpar</button>}
+          {tela === 'estatica' && p.limparEstatica && <button type="button" class="mf-limpar" onClick={p.limparEstatica}>Limpar</button>}
+          <BotaoAjudaDica tela={dica} aberta={ajuda} aoAlternar={() => setAjuda(!ajuda)} />
+          {noAltoDaAba && lugar.aba === 'inicio' && (
+            <button type="button" class="mf-icone" onClick={() => abrir('ajustes')} aria-label={p.avisoAtualizacao ? 'Ajustes, há novidade' : 'Ajustes'}><Icone nome="engrenagem" tamanho={26} />{p.avisoAtualizacao && <span class="mf-ponto" />}</button>
+          )}
+        </div>
+      </header>
+      <main class={`tela mf-tela mf-tela-${tela ?? lugar.aba}${ehSubtela(tela) || tela === 'faixas' ? ` subtela subtela-${tela}` : ''}`}>
+        <AvisoAtualizacao />
+        {ajuda && <DicaContextual tela={dica} reaberta aoFecharReaberta={() => setAjuda(false)} />}
+        {noAltoDaAba && lugar.aba === 'medir' && placa(cfgConta)}
+        {ferramenta?.comSistema && placa(cfg)}
+        {noAltoDaAba && lugar.aba === 'medir' && <Fichas rotulo="Medir" fichas={FICHAS_MEDIR} ativa={lugar.medir} aoEscolher={(medir) => p.mudarLugar({ medir })} />}
+        {noAltoDaAba && lugar.aba === 'medir' && lugar.medir === 'vacuo' ? <MedirVacuo />
+          : noAltoDaAba && lugar.aba === 'medir' && lugar.medir === 'eletrica' ? <AlicateBluetooth unidade={cfg.unidade} />
+            : medindo ? <ComAparelhos cfg={cfg} leituras={leituras} setLeituras={p.setLeituras} ligado={pausa === null}>{telaDeMedicao}</ComAparelhos>
+              : conteudo}
+      </main>
+      <div class="mf-pe">
+        <BarraColeta ondeFica="Serviços › Histórico" aoVerAtual={() => abrir('gravacao')} aoSalvarDiagnostico={p.salvarNaColeta}
+          aoVerGravacoes={() => p.mudarLugar({ aba: 'servicos', servicos: 'historico' })}
+          faixa={(f) => <Faixa {...f} cfg={cfg} comPressoes={!(noAltoDaAba && lugar.aba === 'medir')} />} />
+        <FaixaParada />
+        <nav class="mf-nav" aria-label="Abas">
+          {ABAS_MANIFOLD.map((a) => (
+            <button type="button" key={a.id} aria-current={lugar.aba === a.id ? 'page' : undefined} onClick={() => p.mudarLugar({ aba: a.id })}>
+              <Icone nome={a.icone} tamanho={24} espessura={2} /><span>{a.nome}</span>
+            </button>
+          ))}
+        </nav>
+      </div>
+      <ComoMedirFolha leitura={explicar} rotulo={EXTRAS.find((e) => e.k === explicar)?.rotulo ?? ''} aoFechar={() => setExplicar(null)} />
+      {relato && <FolhaSintoma aberta={causas} sintoma={relato} perfil={perfil} aoFechar={() => setCausas(false)} />}
+    </>
+  );
+}
+

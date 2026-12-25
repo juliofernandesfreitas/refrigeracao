@@ -1,6 +1,7 @@
 import { useState } from 'preact/hooks';
 import { fluido } from '../../core/saturacao';
 import { nomePerfil } from '../../core/perfis';
+import { comCaminho } from '../caminhos';
 import type { Config } from '../config';
 import { Icone } from '../comp/Icone';
 import { atendimentosDoEquipamento, dataHora, type Atendimento } from '../atendimentos';
@@ -29,7 +30,7 @@ export function Equipamentos({ cadastro, cfg, atendimentos, aoAbrir, aoNovo }: P
     return (
       <section class="cartao">
         <h2 class="cartao-titulo">Nenhum equipamento no histórico</h2>
-        <p class="nota">Cadastre o aparelho aqui, ou no fim do Resultado do Diagnóstico toque em <strong>Salvar no histórico</strong> e escolha <strong>Cadastrar um aparelho novo</strong>. Ele aparece aqui, com a ficha de placa, a linha do tempo das visitas e a comparação entre elas.</p>
+        <p class="nota">Cadastre o aparelho aqui, ou no {comCaminho('fim do Resultado do Diagnóstico')} toque em <strong>{comCaminho('Salvar no histórico')}</strong> e escolha <strong>Cadastrar um aparelho novo</strong>. Ele aparece aqui, com a ficha de placa, a linha do tempo das visitas e a comparação entre elas.</p>
         <button type="button" class="botao botao-principal largura-toda" onClick={aoNovo}><Icone nome="adicionar" />Novo equipamento</button>
       </section>
     );

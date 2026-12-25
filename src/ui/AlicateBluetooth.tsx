@@ -2,6 +2,7 @@
  * Alicate amperímetro OWON CMS061 ao vivo pelo Bluetooth (Aparelhos › Alicate), igual em todos os temas:
  * visor grande com a escala, mínimo, média e máximo, a chave da corrente no Diagnóstico e as teclas do alicate.
  */
+import { comCaminho } from './caminhos';
 import { Fragment } from 'preact';
 import { useEffect, useRef, useState } from 'preact/hooks';
 import { AlicateAoVivo, type SituacaoAlicate } from '../bluetooth/alicateAoVivo';
@@ -250,7 +251,7 @@ export function AlicateBluetooth({ unidade }: { unidade: UnidadePressao }) {
           )
           : (
             <>
-              {s.erro && <p class="foto-aviso" role="alert"><Icone nome="alerta" />{s.erro}</p>}
+              {s.erro && <p class="foto-aviso" role="alert"><Icone nome="alerta" />{comCaminho(s.erro)}</p>}
               {s.falta === 'localizacao' && <button type="button" class="botao botao-secundario" onClick={() => void abrirLocalizacao()}>Ligar a Localização</button>}
               {s.falta === 'permissao' && <button type="button" class="botao botao-secundario" onClick={() => void abrirPermissoes()}>Abrir as permissões do app</button>}
               <p class="nota">Ligue o alicate OWON CMS061, segure a tecla Tab até o símbolo do Bluetooth aparecer no visor e toque em Conectar. Feche o iMeter antes: o alicate conversa com um aplicativo por vez.</p>

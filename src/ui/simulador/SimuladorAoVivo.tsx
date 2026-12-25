@@ -3,6 +3,7 @@
  * Usa o mesmo motor do modo Diagnóstico (o cenário sai das leituras) e o equipamento do perfil escolhido.
  * O que o manifold não mede (pinça desligada, leituras extras) vem do que já está digitado no Diagnóstico.
  */
+import { comCaminho } from '../caminhos';
 import { useMemo } from 'preact/hooks';
 import type { Config } from '../config';
 import { calcularResultado, OBRIGATORIOS, type Campos } from '../leituras';
@@ -62,7 +63,7 @@ export function SimuladorAoVivo({ cfg, leituras, fluido }: { cfg: Config; leitur
       {bt.leitura && <AvisoFluido cfg={cfg} gas={bt.leitura.fluido} acoes={fluido} />}
 
       {aoVivo && !circuito && (
-        <p class="nota" role="status">Falta {faltam.join(' e ')}. Ligue a pinça no manifold ou digite no Diagnóstico.</p>
+        <p class="nota" role="status">Falta {faltam.join(' e ')}. {comCaminho('Ligue a pinça no manifold ou digite no Diagnóstico.')}</p>
       )}
 
       {perfil.expansao === 'vet' && <EscolhaVetDiagnostico vm={vm} despachar={despachar} />}

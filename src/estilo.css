@@ -1,6 +1,9 @@
 /* Ponto de entrada dos estilos (importado por main.tsx). */
 @import '@fontsource-variable/atkinson-hyperlegible-next/index.css';
 @import '@fontsource-variable/space-grotesk/index.css';
+@import '@fontsource/barlow-semi-condensed/latin-500.css';
+@import '@fontsource/barlow-semi-condensed/latin-600.css';
+@import '@fontsource/barlow-semi-condensed/latin-700.css';
 @import './estilo/tokens.css';
 @import './estilo/base.css';
 @import './estilo/componentes.css';
@@ -18,3 +21,4 @@
 @import './estilo/alicate.css';
 @import './estilo/futuro.css';
 @import './estilo/new.css';
+@import './estilo/manifold.css';

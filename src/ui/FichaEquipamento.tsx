@@ -1,3 +1,4 @@
+import { comCaminho } from './caminhos';
 import { useState } from 'preact/hooks';
 import { fluido } from '../core/saturacao';
 import { nomePerfil } from '../core/perfis';
@@ -59,7 +60,7 @@ export function FichaEquipamento({ equipamento: e, cadastro, cfg, atendimentos, 
         {e.obs && <p class="equip-obs"><strong>Observações técnicas</strong>{e.obs}</p>}
         {confirmarTroca ? (
           <div class="dados-confirmar">
-            <p>As leituras que estão na tela do Diagnóstico ainda não foram salvas e serão trocadas por uma leitura nova.</p>
+            <p>{comCaminho('As leituras que estão na tela do Diagnóstico ainda não foram salvas e serão trocadas por uma leitura nova.')}</p>
             <div class="dados-acoes">
               <button type="button" class="botao botao-principal" onClick={() => aoNovaLeitura(e)}>Trocar e começar</button>
               <button type="button" class="botao botao-secundario" onClick={() => setConfirmarTroca(false)}>Cancelar</button>
@@ -70,7 +71,7 @@ export function FichaEquipamento({ equipamento: e, cadastro, cfg, atendimentos, 
             <Icone nome="diagnostico" />Nova leitura · {nomeFluido(e.fluido)}
           </button>
         )}
-        <p class="nota ajuda">Abre o Diagnóstico com o fluido e o tipo de sistema deste aparelho. O que for salvo entra no histórico dele.</p>
+        <p class="nota ajuda">{comCaminho('Abre o Diagnóstico com o fluido e o tipo de sistema deste aparelho. O que for salvo entra no histórico dele.')}</p>
         <div class="dados-acoes">
           <button type="button" class="botao botao-secundario" onClick={() => aoEditar(e)}>Editar ficha</button>
         </div>

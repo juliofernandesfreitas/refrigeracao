@@ -1,4 +1,5 @@
 /** Dúvidas frequentes da Central de ajuda (Ajustes). Para incluir uma, acrescente um item em DUVIDAS. */
+import { comCaminho } from './caminhos';
 import { DICAS, type Dica } from './dicas';
 
 export interface Duvida {
@@ -65,6 +66,29 @@ export const ABAS_GUIA: readonly { nome: string; texto: string }[] = [
   { nome: 'Ajustes', texto: 'Aparência, atualizações, dados, ajuda e relato de problemas.' },
 ];
 
+/** O mesmo atendimento no tema Manifold (quatro abas). */
+export const PASSOS_GUIA_MANIFOLD: readonly PassoGuia[] = [
+  { titulo: 'Defina o equipamento', onde: 'Medir › linha do fluido',
+    texto: 'Escolha o fluido, o tipo de sistema, a unidade e a altitude. Se o aparelho já está cadastrado, abra a ficha dele em Serviços e toque em Nova leitura.' },
+  { titulo: 'Anote o relato do cliente', onde: 'Medir › Relato do cliente',
+    texto: 'Escolha o sintoma, se houver. As leituras que mais ajudam sobem para o topo de Mais leituras.' },
+  { titulo: 'Meça', onde: 'Medir › Pressões',
+    texto: 'Conecte o manifold, leia por foto ou digite nas caixas. Baixa fica à esquerda, alta à direita, e embaixo o app mostra o SA e o SR.' },
+  { titulo: 'Leia o resultado', onde: 'Medir › botão amarelo',
+    texto: 'Com as quatro leituras, o botão amarelo mostra a causa mais provável. Toque nele para ver como confirmar.' },
+  { titulo: 'Confira o casamento e a estática', onde: 'Ferramentas › Testes no sistema',
+    texto: 'Equalizar compara compressor, condensador, evaporador e expansão. Pressão estática testa gases não condensáveis com o sistema parado.' },
+  { titulo: 'Salve', onde: 'Resultado › Salvar atendimento',
+    texto: 'Guarde o atendimento e ligue ao aparelho. Ele fica em Serviços › Histórico, e na próxima visita o app compara com a anterior.' },
+];
+
+export const ABAS_GUIA_MANIFOLD: readonly { nome: string; texto: string }[] = [
+  { nome: 'Início', texto: 'Medição aberta, visitas de hoje, instrumentos e as ferramentas que você usou por último. A engrenagem abre os Ajustes.' },
+  { nome: 'Medir', texto: 'Pressões, vácuo e elétrica, com leituras digitadas ou ao vivo, e o resultado.' },
+  { nome: 'Ferramentas', texto: 'Doze ferramentas em quatro grupos. A busca também acha gás, compressor e controlador.' },
+  { nome: 'Serviços', texto: 'Agenda, histórico de atendimentos e gravações, e a ficha dos equipamentos.' },
+];
+
 const normalizar = (t: string) => t.normalize('NFD').replace(/[̀-ͯ]/g, '').toLowerCase();
 
 /** Palavras da busca precisam aparecer todas (sem acento e sem maiúsculas). Busca vazia devolve tudo. */
@@ -74,14 +98,14 @@ function combina(busca: string, ...textos: string[]): boolean {
   return palavras.every((p) => alvo.includes(p));
 }
 
-export function buscarDuvidas(busca: string): Duvida[] {
-  return DUVIDAS.filter((d) => combina(busca, d.pergunta, d.resposta));
+export function buscarDuvidas(busca: string, manifold = false): Duvida[] {
+  return DUVIDAS.map((d) => ({ ...d, resposta: comCaminho(d.resposta, manifold) })).filter((d) => combina(busca, d.pergunta, d.resposta));
 }
 
 export function buscarDicas(busca: string): Dica[] {
   return DICAS.filter((d) => combina(busca, d.titulo, d.texto));
 }
 
-export function buscarGuia(busca: string): PassoGuia[] {
-  return PASSOS_GUIA.filter((p) => combina(busca, p.titulo, p.texto, p.onde));
+export function buscarGuia(busca: string, manifold = false): PassoGuia[] {
+  return (manifold ? PASSOS_GUIA_MANIFOLD : PASSOS_GUIA).filter((p) => combina(busca, p.titulo, p.texto, p.onde));
 }

@@ -88,8 +88,8 @@ function CartaoCompressor({ c, aviso, aoCopiar }: { c: Compressor; aviso: boolea
  * Consulta › Compressores: digita o modelo da etiqueta (ou um pedaço) e vê a ficha elétrica e frigorífica.
  * Catálogo embutido no app (src/data/compressores.json): funciona sem internet.
  */
-export function Compressores() {
-  const [texto, setTexto] = useState('');
+export function Compressores({ inicial = '' }: { /** Modelo que já abre digitado (vindo de uma busca). */ inicial?: string } = {}) {
+  const [texto, setTexto] = useState(inicial);
   const [fabricante, setFabricante] = useState<Fabricante | null>(null);
   const [fluido, setFluido] = useState<string | null>(null);
   const [aplicacao, setAplicacao] = useState<Aplicacao | null>(null);
