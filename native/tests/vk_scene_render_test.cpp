@@ -1,5 +1,7 @@
 // Desenho da cena do simulador no lavapipe: cores da BCCT nos tubos, texto, animacao e pre-rotation.
 // REFSIM_DUMP_DIR=<pasta> grava as imagens em PPM (previa sem aparelho).
+#include <algorithm>
+#include <cmath>
 #include <cstdlib>
 
 #include "render2d/scene_renderer.hpp"
@@ -34,6 +36,37 @@ int colorDistance(const std::uint8_t* a, const float* b) {
     int total = 0;
     for (int k = 0; k < 3; ++k) total += std::abs(static_cast<int>(a[k]) - static_cast<int>(b[k] * 255.0F));
     return total;
+}
+
+// No eixo do tubo o shader desenha cor * 1,05 mais o pulso de fluxo (um clareamento de 0 a 0,28).
+bool isTubeColor(const std::uint8_t* pixel, const float* color) {
+    for (int step = 0; step <= 28; ++step) {
+        float expected[3];
+        for (int k = 0; k < 3; ++k) expected[k] = std::min(1.0F, color[k] * 1.05F + static_cast<float>(step) / 100.0F);
+        if (colorDistance(pixel, expected) < 45) return true;
+    }
+    return false;
+}
+
+// Ha uma peca opaca (geada, componente, alerta) desenhada depois do tubo i por cima deste ponto?
+bool covered(const render2d::Scene& scene, std::size_t i, float x, float y) {
+    for (std::size_t j = i + 1; j < scene.shapes.size(); ++j) {
+        const render2d::Shape& s = scene.shapes[j];
+        if ((static_cast<int>(s.flags) & 1) != 0 || s.color[3] < 0.5F) continue;
+        if (s.kind == render2d::kShapeCapsule) {
+            const float ax = s.geom[2] - s.geom[0], ay = s.geom[3] - s.geom[1];
+            const float len2 = ax * ax + ay * ay;
+            float h = len2 > 0.0F ? ((x - s.geom[0]) * ax + (y - s.geom[1]) * ay) / len2 : 0.0F;
+            h = std::min(1.0F, std::max(0.0F, h));
+            if (std::hypot(x - s.geom[0] - ax * h, y - s.geom[1] - ay * h) <= s.radius) return true;
+        } else {
+            const float dx = std::fabs(x - s.geom[0]), dy = std::fabs(y - s.geom[1]);
+            if (dx > s.geom[2] || dy > s.geom[3]) continue;
+            // Caixa so com contorno cobre apenas a borda.
+            if (s.border <= 0.0F || dx > s.geom[2] - s.border || dy > s.geom[3] - s.border) return true;
+        }
+    }
+    return false;
 }
 
 }  // namespace
@@ -83,17 +116,22 @@ int main(int argc, char** argv) {
             return img.at(static_cast<std::uint32_t>(s.x), static_cast<std::uint32_t>(s.y));
         };
 
-        // Fundo do tema no canto e a cor do fluido no meio de cada pedaco de tubo comprido e sem peca por cima.
+        // Fundo do tema no canto e a cor do fluido no meio de cada pedaco de tubo descoberto.
         CHECK(colorDistance(img.at(2, 2), scene.background) < 6);
         int tubes = 0, matching = 0;
-        for (const auto& shape : scene.shapes) {
+        for (std::size_t i = 0; i < scene.shapes.size(); ++i) {
+            const render2d::Shape& shape = scene.shapes[i];
             if (shape.kind != render2d::kShapeCapsule || (static_cast<int>(shape.flags) & 1) == 0) continue;
+            const float x = (shape.geom[0] + shape.geom[2]) * 0.5F, y = (shape.geom[1] + shape.geom[3]) * 0.5F;
+            if (covered(scene, i, x, y)) continue;
             ++tubes;
-            const auto pixel = at((shape.geom[0] + shape.geom[2]) * 0.5F, (shape.geom[1] + shape.geom[3]) * 0.5F);
-            if (colorDistance(pixel, shape.color) < 150) ++matching;
+            const std::uint8_t* pixel = at(x, y);
+            const bool hunting = (static_cast<int>(shape.flags) & 2) != 0;
+            if (isTubeColor(pixel, shape.color) || (hunting && isTubeColor(pixel, shape.color2))) ++matching;
         }
         CHECK(tubes > 100);
-        CHECK(matching > tubes * 3 / 4);
+        CHECK(matching > tubes * 95 / 100);
+        std::cout << "tubos descobertos: " << tubes << ", na cor do fluido: " << matching << '\n';
 
         // Texto: o rotulo "Condensador" tem tinta escura sobre o fundo claro.
         for (const auto& label : scene.labels) {
