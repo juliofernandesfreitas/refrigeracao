@@ -42,3 +42,7 @@
 ## Revisão de 2026-12-25 — ThreadSanitizer
 
 `vk_engine_surface_test` compilado com `-fsanitize=thread` fora do repositório: 3 execuções, 79/79, sem avisos. O driver (`libvulkan_lvp`), as *Validation Layers* e o LLVM não são instrumentados: os acessos feitos de dentro deles foram suprimidos (`called_from_lib`) e as bibliotecas, mantidas carregadas por `LD_PRELOAD`. Sem supressão, os 204 avisos das 3 execuções passavam todos por essas bibliotecas. Não cobre JNI nem Android.
+
+## Correções de 2026-12-25 (G-01, G-02, R-01)
+
+Testes que falharam antes e passam depois: falhas injetadas em `vkGetSwapchainImagesKHR` e p95 publicado pelo motor (`vk_engine_surface_test`, 119/119), `vk_engine_logic_test` e `ActivityPodeReceberPocTest` (JVM, `testDebugUnitTest`). `ctest` 4/4 também com ASan/UBSan (`detect_leaks=0`). Validação completa e CI: [`11`](./11-REVISAO-INDEPENDENTE.md) §4.

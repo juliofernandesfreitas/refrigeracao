@@ -93,6 +93,7 @@ Em caso de divergência: **o repositório vale mais que qualquer conversa**; o r
 | 2026-12-25 | Revisão independente por outra IA, de preferência no Antigravity | Proprietário |
 | 2026-12-25 | Autorizar a revisão dos PRs 151 e 152 (feita pelo Claude Code, sessão nova) | Proprietário |
 | 2026-12-25 | Sem merge e sem implementação sem autorização; segurança da assinatura do APK tratada à parte | Proprietário |
+| 2026-12-25 | Autorizar a correção de G-01, G-02 e R-01 no PR 152, sem merge e sem Parte 3 | Proprietário |
 
 ### 4.3 Decisões em aberto (do proprietário)
 
@@ -112,8 +113,8 @@ Em caso de divergência: **o repositório vale mais que qualquer conversa**; o r
 | **Implementada, sem validação em aparelho** | V0.1 Parte 2 (PR 151) |
 | **Implementada, sem validação em aparelho** | Integração com a `main` e CI de validação (PR 152) |
 | **Encerrada** | Etapa de desenvolvimento de 2026-12-25 |
-| **Concluída** | Revisão dos PRs 151 e 152 ([`11`](./11-REVISAO-INDEPENDENTE.md)): sem impedimentos; R-01 e R-02 em aberto |
-| **Próxima** | Decisões do proprietário: R-01, ressalvas do Gemini, incorporação dos PRs e Parte 3 |
+| **Concluída** | Revisão dos PRs 151 e 152 e correção de G-01, G-02 e R-01 ([`11`](./11-REVISAO-INDEPENDENTE.md)); R-02 em aberto |
+| **Próxima** | Proprietário autorizar a incorporação dos PRs 151 e 152; depois, Parte 3 |
 | **Aguardando o proprietário** | Incorporação dos PRs 151 e 152 |
 | **Adiada, não aprovada** | Teste funcional do APK; Etapa 02A e medições da 02B |
 | **Pendente** | Resto da V0.1: 3D mínimo, *compute* (10 mil partículas), `SwappyVk`, ADPF, `VkQueryPool`, `DEVICE_LOST` completo, `simulateDeviceLost`, `setMode`, GLM |
@@ -124,7 +125,7 @@ Em caso de divergência: **o repositório vale mais que qualquer conversa**; o r
 
 ## 6. Autorizações e Restrições do Proprietário
 
-**Autorizado:** documentação em `docs/simulador-vulkan/`; script de baseline 02A; V0.1 Partes 1 e 2; integração da `main` em branch de trabalho e CI de validação (commit, *push* e PR em rascunho, sem merge); revisão independente do código por outra IA, só leitura do código e registro dos achados.
+**Autorizado:** correção de G-01, G-02 e R-01 (2026-12-25, concluída); documentação em `docs/simulador-vulkan/`; script de baseline 02A; V0.1 Partes 1 e 2; integração da `main` em branch de trabalho e CI de validação (commit, *push* e PR em rascunho, sem merge); revisão independente do código por outra IA, só leitura do código e registro dos achados.
 
 **Proibido sem nova autorização expressa:**
 - reiniciar o projeto, simplificar a arquitetura ou descartar funcionalidades existentes;
@@ -174,7 +175,7 @@ Regras práticas:
 ## 9. Próxima Etapa Recomendada
 
 > [!NOTE]
-> **Atualização de 2026-12-25:** a revisão foi feita ([`11-REVISAO-INDEPENDENTE.md`](./11-REVISAO-INDEPENDENTE.md)). A próxima etapa está nas seções 5 (incorporação) e 6 (prompt da Parte 3) daquele documento. O texto abaixo fica como registro.
+> **Atualização de 2026-12-25:** a revisão foi feita ([`11-REVISAO-INDEPENDENTE.md`](./11-REVISAO-INDEPENDENTE.md)). A próxima etapa está nas seções 6 (incorporação) e 7 (prompt da Parte 3) daquele documento. O texto abaixo fica como registro.
 
 **Revisão independente do código da Parte 2 e da integração**, por outra IA, **de preferência no Antigravity** (decisão do proprietário em 2026-12-25).
 

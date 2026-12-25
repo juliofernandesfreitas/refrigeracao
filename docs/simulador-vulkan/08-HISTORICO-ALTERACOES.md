@@ -118,3 +118,12 @@ Todas as alterações relevantes do projeto Simulador Vulkan são registradas aq
 - **Resultado:** nenhuma falha crítica; R-01 (p95 errado, reproduzido) e R-02 (sem validação em PR para a `main`); ThreadSanitizer sem avisos; CI de `f63ff1f` aprovada.
 - **Não avaliado:** as duas ressalvas do Gemini sobre o PR 151 (texto não disponível no repositório).
 - **Sem merge e sem alteração de código.** A `REV-07` continua aberta.
+
+---
+
+## [Correções da revisão: G-01, G-02, R-01] — 2026-12-25
+
+- **Autorizado pelo proprietário**, que também recuperou o texto das duas ressalvas do Gemini sobre o PR 151.
+- **Commits** (na branch do PR 152): `32ced10` (falha ao listar as imagens da *swapchain*), `96a7eea` (p95), `ba0e743` (`Activity` destruída). Cada um com teste de regressão.
+- **Validação:** completa no computador e CI aprovada em `ba0e743`.
+- **Sem merge**, sem alteração na `main`, sem Parte 3. R-02 e `REV-07` em aberto.
