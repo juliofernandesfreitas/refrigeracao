@@ -1,0 +1,413 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<title>Prévia 2B.4-B · Compressor MTZ80-9VI</title>
+<meta name="claude:search" content="Prévia de interface para celular de um simulador de compressor alternativo de refrigeração: vista em corte com toque nas peças, carcaça com transparência ajustável e mecanismo de pistões animado por camadas. Desenho ilustrativo com geometria própria, fundo escuro azul.">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover,user-scalable=no">
+<style>
+:root{--fundo:#0a1120;--painel:#121d33;--borda:#263654;--texto:#eef4ff;--fraco:#9fb2d4;--foco:#38bdf8}
+*{box-sizing:border-box;margin:0;padding:0;-webkit-tap-highlight-color:transparent}
+html,body{height:100%;background:var(--fundo);color:var(--texto);font:15px/1.35 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;overflow:hidden}
+#app{height:100%;display:grid;grid-template-columns:minmax(0,1fr);grid-template-rows:auto auto minmax(0,1fr) auto;padding-top:env(safe-area-inset-top);padding-bottom:env(safe-area-inset-bottom);max-width:520px;margin:0 auto}
+header{display:flex;align-items:center;gap:10px;padding:10px 14px 6px}
+h1{font-size:17px;font-weight:700;letter-spacing:.2px;flex:1}
+h1 small{display:block;font-size:11px;font-weight:500;color:var(--fraco)}
+.selo{font-size:11px;font-weight:700;padding:4px 9px;border-radius:20px;background:#3b2a07;color:#ffc94d;border:1px solid #7a5a10}
+nav{display:flex;gap:6px;padding:0 14px 8px}
+nav button{flex:1;height:36px}
+button{font:inherit;color:var(--texto);background:var(--painel);border:1px solid var(--borda);border-radius:10px;cursor:pointer}
+button[aria-pressed="true"]{background:linear-gradient(135deg,#0ea5e9,#2563eb);border-color:#7dd3fc;font-weight:700}
+button:focus-visible,input:focus-visible{outline:3px solid var(--foco);outline-offset:2px}
+#palco{position:relative;overflow:hidden;background:radial-gradient(ellipse at 50% 42%,#2a3d63 0%,#111c33 58%,#0a1120 100%);touch-action:none}
+#tela{position:absolute;inset:0;width:100%;height:100%;display:block}
+#dica{position:absolute;left:10px;top:8px;font-size:12px;color:var(--fraco);pointer-events:none;text-shadow:0 1px 3px #000}
+#legenda{position:absolute;left:10px;bottom:8px;font-size:11px;color:var(--fraco);pointer-events:none;display:flex;gap:10px;flex-wrap:wrap;text-shadow:0 1px 3px #000}
+#legenda i{display:inline-block;width:14px;height:4px;border-radius:2px;margin-right:4px;vertical-align:middle}
+#centrar{position:absolute;right:10px;top:8px;height:30px;padding:0 10px;font-size:12px}
+#painel{background:var(--painel);border-top:1px solid var(--borda);padding:8px 14px 10px;min-height:178px}
+.fichas{display:flex;gap:6px;overflow-x:auto;scrollbar-width:none;padding-bottom:8px}
+.fichas::-webkit-scrollbar{display:none}
+.fichas button{flex:none;height:32px;padding:0 12px;border-radius:16px;font-size:13px;background:#0e1830}
+.linha{display:flex;align-items:center;gap:10px;min-height:38px}
+.linha label{width:104px;font-size:13px;color:var(--fraco);flex:none}
+.linha input[type=range]{flex:1;min-width:0;accent-color:var(--foco);height:32px}
+.linha output{width:48px;text-align:right;font-size:12px;font-variant-numeric:tabular-nums}
+.chaves{display:flex;gap:6px;margin-top:4px}
+.chaves button{flex:1;height:36px;font-size:13px}
+#cartao{position:fixed;left:50%;transform:translateX(-50%);bottom:0;width:100%;max-width:520px;max-height:46%;overflow:auto;background:#f8fbff;color:#10213f;border-radius:18px 18px 0 0;padding:12px 16px calc(14px + env(safe-area-inset-bottom));box-shadow:0 -8px 28px #0009;border-top:5px solid var(--foco)}
+#cartao[hidden]{display:none}
+#cartao h2{font-size:17px;padding-right:44px}
+#cartao .id{font:11px/1.4 ui-monospace,Menlo,monospace;color:#5b6b8c;margin:2px 0 8px;word-break:break-all}
+#cartao table{width:100%;border-collapse:collapse;margin:8px 0;font-size:13px}
+#cartao td{padding:4px 0;border-bottom:1px solid #dbe5f5}
+#cartao td+td{text-align:right;white-space:nowrap;padding-left:8px}
+.o{display:inline-block;font-size:10px;font-weight:700;color:#fff;border-radius:4px;padding:1px 5px;margin-left:6px}
+.F{background:#15803d}.M{background:#0f766e}.C{background:#1d4ed8}.I{background:#7e22ce}.E{background:#b45309}.P{background:#c2410c}
+#cartao .nota{font-size:11px;color:#5b6b8c;margin-top:6px}
+#cartao .fechar{position:absolute;right:10px;top:10px;width:36px;height:36px;background:#e6eefb;color:#10213f;border-color:#c5d5ef;font-size:18px}
+#cartao .isolar{height:36px;width:100%;background:#10213f;color:#fff;border-color:#10213f;font-weight:700}
+#carregando{position:absolute;inset:0;display:grid;place-items:center;color:var(--fraco)}
+@media (orientation:landscape) and (max-height:600px){
+ #app{max-width:none;grid-template-columns:minmax(0,1fr) 340px;grid-template-rows:auto auto minmax(0,1fr)}
+ #palco{grid-column:1;grid-row:1/4}
+ header{grid-column:2;grid-row:1}nav{grid-column:2;grid-row:2}
+ #painel{grid-column:2;grid-row:3;overflow:auto;min-height:0}
+ #cartao{left:auto;right:0;transform:none;width:340px;max-height:100%;top:0;border-radius:18px 0 0 18px}
+}
+</style>
+</head>
+<body>
+<div id="app">
+ <header><h1>Compressor MTZ80-9VI<small>Prévia 2B.4-B · geometria própria</small></h1><span class="selo">Ilustrativo</span></header>
+ <nav>
+  <button id="aba-geral" aria-pressed="true">Conjunto em corte</button>
+  <button id="aba-mec" aria-pressed="false">Mecanismo</button>
+ </nav>
+ <div id="palco">
+  <canvas id="tela" aria-label="Desenho do compressor"></canvas>
+  <div id="carregando">Carregando as camadas…</div>
+  <div id="dica">Toque numa peça</div>
+  <button id="centrar">Centralizar</button>
+  <div id="legenda"></div>
+ </div>
+ <div id="painel">
+  <div class="fichas" id="fichas"></div>
+  <div id="ctl-geral">
+   <div class="linha"><label for="carcaca">Carcaça</label><input id="carcaca" type="range" min="0" max="100" value="0"><output id="v-carcaca"></output></div>
+   <div class="linha"><label for="demais">Demais peças</label><input id="demais" type="range" min="10" max="100" value="30"><output id="v-demais"></output></div>
+   <div class="chaves"><button id="fluxo" aria-pressed="true">Fluxo do gás</button><button id="contorno" aria-pressed="false">Contornos técnicos</button></div>
+  </div>
+  <div id="ctl-mec" hidden>
+   <div class="linha"><label for="theta">Ângulo θ</label><input id="theta" type="range" min="0" max="359" value="0"><output id="v-theta"></output></div>
+   <div class="linha"><label for="vel">Velocidade</label><input id="vel" type="range" min="5" max="150" value="40"><output id="v-vel"></output></div>
+   <div class="linha"><label for="contrapeso">Contrapeso</label><input id="contrapeso" type="range" min="0" max="100" value="45"><output id="v-contrapeso"></output></div>
+   <div class="chaves"><button id="tocar" aria-pressed="false">Animar</button></div>
+  </div>
+ </div>
+</div>
+<div id="cartao" hidden></div>
+<script>
+const DADOS = /*DADOS*/null;
+const $ = i => document.getElementById(i);
+
+/* Grupos de peças: [chave, padrão sobre o identificador, nome, função, parâmetros] */
+const GRUPOS = [
+ ['pistao_1',/^pistao_1/,'Pistão 1','Desliza no cilindro 1 e comprime o gás.',['D','curso','hc','saia','folga_pms']],
+ ['pistao_2',/^pistao_2/,'Pistão 2','Desliza no cilindro 2, defasado 90° do pistão 1.',['D','curso','hc','saia','folga_pms']],
+ ['biela_1',/^biela_1/,'Biela 1','Liga o moente do virabrequim ao pino do pistão 1.',['L','r']],
+ ['biela_2',/^biela_2/,'Biela 2','Liga o moente do virabrequim ao pino do pistão 2.',['L','r']],
+ ['oleo',/^(carter|virabrequim_conjunto\.(pescador_oleo|virabrequim\.canal_oleo)|carcaca\.(visor_oleo|poco_aquecedor))/,'Óleo e lubrificação','Cárter, pescador na ponta do eixo e canal helicoidal. Óleo POE 175PZ, 1,8 L (fabricante).',['nivel_oleo']],
+ ['contrapeso',/^virabrequim_conjunto\.contrapeso/,'Contrapeso','Setor oposto ao moente, acima das bielas.',[]],
+ ['virabrequim',/^virabrequim_conjunto/,'Virabrequim','Único grau de liberdade do mecanismo: tudo que se move sai do ângulo θ.',['r','curso','deslocamento_cm3']],
+ ['valvulas_1',/^cabecote_1\.(valvula_|placa|espacador)/,'Válvulas do cabeçote 1','Sucção anelar na periferia e descarga anelar no centro. A abertura não é animada nesta prévia.',[]],
+ ['valvulas_2',/^cabecote_2\.(valvula_|placa|espacador)/,'Válvulas do cabeçote 2','Sucção anelar na periferia e descarga anelar no centro. A abertura não é animada nesta prévia.',[]],
+ ['cabecote_1',/^cabecote_1/,'Cabeçote 1','Juntas, tampa e parafusos sobre o cilindro 1.',['e_cab']],
+ ['cabecote_2',/^cabecote_2/,'Cabeçote 2','Juntas, tampa e parafusos sobre o cilindro 2.',['e_cab']],
+ ['cilindro_1',/^bloco\.cilindro_1/,'Cilindro 1','Primeiro cilindro do V a 90°.',['D','h_cil','alfa']],
+ ['cilindro_2',/^bloco\.cilindro_2/,'Cilindro 2','Segundo cilindro do V a 90°.',['D','h_cil','alfa']],
+ ['suspensao',/^(suspensao|bloco\.assento)/,'Suspensão','Três molas sustentam o conjunto motor e bomba dentro da carcaça.',['r_molas','az_molas']],
+ ['bloco',/^bloco/,'Bloco e mancais','Apoia os dois mancais de deslizamento e os cilindros.',[]],
+ ['enrolamento',/^motor\.(estator\.enrolamento|chicote)/,'Enrolamento do motor','Enrolamento trifásico do estator. O gás de sucção passa pelo motor.',[]],
+ ['estator',/^motor\.(estator|parafuso)/,'Estator','Parte fixa do motor de indução.',['estator_De','pacote_h']],
+ ['rotor',/^motor\.rotor/,'Rotor','Montado no próprio virabrequim.',['rotor_D','pacote_h']],
+ ['protetor',/^motor\.protetor/,'Protetor interno','Proteção térmica e de sobrecorrente. O desenho não decide quando abre.',[]],
+ ['suporte',/^motor\.suporte/,'Suporte do motor','Prende o estator ao conjunto.',[]],
+ ['alivio',/valvula_alivio/,'Válvula de alívio interna','IPRV: abre com diferencial de 30 bar e fecha em 8 bar (dado do fabricante, só exibição).',[]],
+ ['silencioso_1',/silencioso_1/,'Silencioso 1','Recebe a descarga do cilindro 1.',['silencioso_D']],
+ ['silencioso_2',/silencioso_2/,'Silencioso 2','Recebe a descarga do cilindro 2.',['silencioso_D']],
+ ['coletor',/coletor/,'Coletor','Une as saídas dos dois silenciosos.',[]],
+ ['tubo',/tubo_descarga/,'Tubo de descarga','Leva o gás em alta pressão à conexão, com um laço junto ao óleo.',['h_descarga']],
+ ['conexoes',/^carcaca\.(conexao|schrader)/,'Conexões','Sucção, descarga, Schrader e equalização de óleo.',['h_succao','h_descarga']],
+ ['terminal',/^carcaca\.(caixa_terminal|terminal)/,'Terminal elétrico','Caixa de ligação e terminal hermético.',[]],
+ ['pes',/^carcaca\.(pe_|coxim|base)/,'Base e coxins','Três pés com coxins de borracha.',[]],
+ ['carcaca',/^carcaca/,'Carcaça','Duas calotas soldadas. O interior fica em baixa pressão.',['altura','diametro_externo']],
+];
+const CATEGORIAS = [
+ ['Tudo',null],['Pistões e bielas',['pistao_1','pistao_2','biela_1','biela_2']],['Virabrequim',['virabrequim','contrapeso']],
+ ['Cilindros e válvulas',['cilindro_1','cilindro_2','valvulas_1','valvulas_2','cabecote_1','cabecote_2']],
+ ['Motor',['estator','enrolamento','rotor','protetor','suporte']],['Descarga',['silencioso_1','silencioso_2','coletor','tubo','alivio']],
+ ['Óleo',['oleo']],['Suspensão',['suspensao']],
+];
+const PARAM = {D:['Diâmetro do cilindro','mm'],curso:['Curso do pistão','mm'],r:['Raio da manivela','mm'],L:['Biela entre centros','mm'],
+ hc:['Do pino ao topo','mm'],saia:['Saia abaixo do pino','mm'],e_cab:['Placa e cabeçote','mm'],folga_pms:['Folga no ponto morto superior','mm'],
+ alfa:['Ângulo dos cilindros','°'],h_cil:['Altura dos eixos','mm'],r_molas:['Raio das molas','mm'],az_molas:['Posição das molas','°'],
+ estator_De:['Diâmetro do estator','mm'],rotor_D:['Diâmetro do rotor','mm'],pacote_h:['Pacote, de… a… de altura','mm'],silencioso_D:['Diâmetro do silencioso','mm'],
+ nivel_oleo:['Nível de óleo no desenho','mm'],altura:['Altura total','mm'],diametro_externo:['Diâmetro externo','mm'],
+ h_succao:['Altura da sucção','mm'],h_descarga:['Altura da descarga','mm'],deslocamento_cm3:['Deslocamento por rotação','cm³']};
+const ORIGEM = {F:'fabricante',M:'medido no STEP',C:'calculado',I:'inferido',E:'estimado',P:'proposto'};
+const grupoDe = id => { const s = id.replace(/^compressor\./,''); const g = GRUPOS.find(g => g[1].test(s)); return g ? g[0] : null; };
+const grupo = k => GRUPOS.find(g => g[0] === k);
+const num = v => Array.isArray(v) ? v.map(num).join(' / ') : String(v).replace('.', ',');
+
+const G = DADOS.geral, M = DADOS.mecanismo, MOV = DADOS.movimento;
+const estado = {aba:'geral', sel:null, cat:null, isolar:false, carcaca:0, demais:.3, fluxo:true, contorno:false,
+ theta:0, vel:.4, contrapeso:.45, tocando:false, zoom:{geral:[1,0,0], mec:[1,0,0]}};
+const IMG = {}, IDS = {}, ALFA = {};
+const tela = $('tela'), cx = tela.getContext('2d');
+
+const carregar = src => new Promise((ok, erro) => { const i = new Image(); i.onload = () => ok(i); i.onerror = erro; i.src = src; });
+const novo = (w, h) => { const c = document.createElement('canvas'); c.width = w; c.height = h; return c; };
+const pixels = img => { const c = novo(img.width, img.height), x = c.getContext('2d', {willReadFrequently:true}); x.drawImage(img, 0, 0); return x.getImageData(0, 0, c.width, c.height); };
+
+/* mapa de identificadores: um número de peça por pixel */
+function lerIds(img, lista) {
+ const d = pixels(img).data, n = img.width * img.height, m = new Uint8Array(n), chaves = lista.map(i => i ? grupoDe(i) : null);
+ for (let p = 0; p < n; p++) m[p] = d[4*p+3] > 127 ? d[4*p] : 0;
+ return {w:img.width, h:img.height, m, lista, chaves};
+}
+
+const cache = new Map();
+function mascara(mapa, nome, ativos, tipo) {
+ const k = nome + tipo + ativos.join();
+ if (cache.has(k)) return cache.get(k);
+ const {w, h, m, chaves} = mapa, c = novo(w, h), x = c.getContext('2d'), im = x.createImageData(w, h), d = im.data;
+ const on = new Uint8Array(w * h);
+ for (let p = 0; p < w * h; p++) on[p] = m[p] && ativos.includes(chaves[m[p]]) ? 1 : 0;
+ const pinta = (p, r, g, b, a) => { d[4*p] = r; d[4*p+1] = g; d[4*p+2] = b; d[4*p+3] = a; };
+ if (tipo === 'alfa') for (let p = 0; p < w * h; p++) pinta(p, 0, 0, 0, on[p] ? 255 : 0);
+ if (tipo === 'borda') {
+  const R = 3;
+  for (let y = R; y < h - R; y++) for (let X = R; X < w - R; X++) {
+   const p = y * w + X;
+   if (on[p]) { if (!on[p-R] || !on[p+R] || !on[p-R*w] || !on[p+R*w]) pinta(p, 56, 189, 248, 255); else pinta(p, 56, 189, 248, 46); }
+  }
+ }
+ if (tipo === 'linhas') for (let y = 0; y < h - 1; y++) for (let X = 0; X < w - 1; X++) {
+  const p = y * w + X;
+  if (m[p] !== m[p+1] || m[p] !== m[p+w]) pinta(p, 8, 16, 32, 235);
+ }
+ x.putImageData(im, 0, 0);
+ cache.set(k, c);
+ return c;
+}
+
+/* ---------------------------------------------------------------- desenho */
+const tam = () => estado.aba === 'geral' ? [G.largura, G.altura] : [M.largura, M.altura];
+function vista() {
+ const [w, h] = tam(), r = tela.getBoundingClientRect(), [z, dx, dy] = estado.zoom[estado.aba];
+ const base = Math.min(r.width / w, r.height / h) * (estado.aba === 'geral' ? 1.04 : .99);
+ const s = base * z;
+ return {s, x:(r.width - w*s) / 2 + dx, y:(r.height - h*s) / 2 + dy, W:r.width, H:r.height};
+}
+const ativos = () => estado.sel ? [estado.sel] : estado.cat;
+
+function desenharGeral(x) {
+ const a = ativos();
+ const fora = a ? estado.demais : 1;
+ x.globalAlpha = fora;
+ x.drawImage(IMG.interior, 0, 0);
+ x.globalAlpha = 1;
+ if (a) {
+  const [w, h] = [G.largura, G.altura], k = 'rec' + a.join();
+  if (!cache.has(k)) { const c = novo(w, h), y = c.getContext('2d'); y.drawImage(mascara(IDS.interior, 'i', a, 'alfa'), 0, 0); y.globalCompositeOperation = 'source-in'; y.drawImage(IMG.interior, 0, 0); cache.set(k, c); }
+  x.drawImage(cache.get(k), 0, 0);
+ }
+ if (estado.contorno) { x.globalAlpha = a ? .5 : 1; x.drawImage(mascara(IDS.interior, 'i', [], 'linhas'), 0, 0); x.globalAlpha = 1; }
+ if (estado.fluxo && !a) x.drawImage(IMG.fluxo, 0, 0);
+ if (estado.carcaca > 0) { x.globalAlpha = estado.carcaca; x.drawImage(IMG.fechado, 0, 0); x.globalAlpha = 1; }
+ if (estado.sel) x.drawImage(mascara(mapaVisivel(), mapaVisivel() === IDS.fechado ? 'f' : 'i', [estado.sel], 'borda'), 0, 0);
+}
+const mapaVisivel = () => estado.carcaca > .6 ? IDS.fechado : IDS.interior;
+
+/* posição de cada camada: translação e giro em relação a θ = 0, da mesma tabela do modelo */
+const CORPO = {pistao_1:'pistao_1', pino_1:'pistao_1', pistao_2:'pistao_2', pino_2:'pistao_2', biela_1:'biela_1', biela_2:'biela_2', virabrequim:'virabrequim', contrapeso:'virabrequim'};
+const GRUPO_CAMADA = {pistao_1:'pistao_1', pino_1:'pistao_1', pistao_2:'pistao_2', pino_2:'pistao_2', biela_1:'biela_1', biela_2:'biela_2', virabrequim:'virabrequim', contrapeso:'contrapeso'};
+function pose(camada) {
+ const t = MOV.corpos[CORPO[camada]], n = MOV.quadros, f = ((estado.theta % 360) + 360) % 360 / 360 * n, i = Math.floor(f) % n, j = (i+1) % n, u = f - Math.floor(f);
+ const a = t[i], b = t[j];
+ const giro = ((b[2] - a[2] + 540) % 360) - 180;
+ const px = (mm, y) => [M.largura/2 + mm * M.px_por_mm, M.altura/2 - y * M.px_por_mm];
+ return {de: px(t[0][0], t[0][1]), para: px(a[0] + (b[0]-a[0])*u, a[1] + (b[1]-a[1])*u), ang: -(a[2] + giro*u - t[0][2]) * Math.PI / 180};
+}
+function posicionar(x, camada) {
+ const p = pose(camada);
+ x.translate(p.para[0], p.para[1]); x.rotate(p.ang); x.translate(-p.de[0], -p.de[1]);
+ return p;
+}
+function silhueta(nome) {
+ const k = 'sil' + nome;
+ if (!cache.has(k)) {
+  const img = IMG[nome], c = novo(img.width + 8, img.height + 8), y = c.getContext('2d');
+  for (const [dx, dy] of [[0,4],[8,4],[4,0],[4,8],[1,1],[7,7],[1,7],[7,1]]) y.drawImage(img, dx, dy);
+  y.globalCompositeOperation = 'source-in'; y.fillStyle = '#38bdf8'; y.fillRect(0, 0, c.width, c.height);
+  y.globalCompositeOperation = 'destination-out'; y.drawImage(img, 4, 4);
+  cache.set(k, c);
+ }
+ return cache.get(k);
+}
+function desenharMec(x) {
+ const a = ativos(), fundoSel = a && a.filter(g => !Object.values(GRUPO_CAMADA).includes(g));
+ x.globalAlpha = a ? Math.max(estado.demais, .3) : 1;
+ x.drawImage(IMG.fundo, M.recortes.fundo[0], M.recortes.fundo[1]);
+ x.globalAlpha = 1;
+ if (a && fundoSel.length) x.drawImage(mascara(IDS.fundo, 'm', fundoSel, 'borda'), 0, 0);
+ for (const nome of M.camadas.slice(1)) {
+  const marcado = a && a.includes(GRUPO_CAMADA[nome]), [ox, oy] = M.recortes[nome];
+  let alfa = a && !marcado ? Math.max(estado.demais, .3) : 1;
+  if (nome === 'contrapeso' && !marcado) alfa *= estado.contrapeso;
+  x.save(); posicionar(x, nome);
+  x.globalAlpha = alfa; x.drawImage(IMG[nome], ox, oy);
+  if (estado.sel && marcado) { x.globalAlpha = 1; x.drawImage(silhueta(nome), ox - 4, oy - 4); }
+  x.restore();
+ }
+}
+
+function desenhar() {
+ const r = tela.getBoundingClientRect(), dpr = Math.min(devicePixelRatio || 1, 3);
+ if (tela.width !== Math.round(r.width*dpr) || tela.height !== Math.round(r.height*dpr)) { tela.width = Math.round(r.width*dpr); tela.height = Math.round(r.height*dpr); }
+ cx.setTransform(1,0,0,1,0,0); cx.clearRect(0, 0, tela.width, tela.height);
+ const v = vista();
+ cx.setTransform(v.s*dpr, 0, 0, v.s*dpr, v.x*dpr, v.y*dpr);
+ (estado.aba === 'geral' ? desenharGeral : desenharMec)(cx);
+ if (estado.sel) rotulo(cx, v, dpr);
+}
+
+/* rótulo por seleção, com linha de chamada até um ponto visível da peça */
+function ancora() {
+ if (estado.aba === 'mec') {
+  const nome = M.camadas.slice(1).find(n => GRUPO_CAMADA[n] === estado.sel);
+  if (nome) { const p = pose(nome), [ox, oy, w, h] = M.recortes[nome], c = Math.cos(p.ang), s = Math.sin(p.ang), qx = ox + w/2 - p.de[0], qy = oy + h/2 - p.de[1]; return [p.para[0] + c*qx - s*qy, p.para[1] + s*qx + c*qy]; }
+ }
+ const mapa = estado.aba === 'geral' ? mapaVisivel() : IDS.fundo, k = 'anc' + estado.aba + (mapa === IDS.fechado) + estado.sel;
+ if (!cache.has(k)) {
+  let sx = 0, sy = 0, n = 0;
+  const pts = [];
+  for (let p = 0; p < mapa.m.length; p += 3) if (mapa.m[p] && mapa.chaves[mapa.m[p]] === estado.sel) { const x = p % mapa.w, y = (p / mapa.w) | 0; sx += x; sy += y; n++; pts.push([x, y]); }
+  if (!n) cache.set(k, null);
+  else { const mx = sx/n, my = sy/n; cache.set(k, pts.reduce((m, q) => (q[0]-mx)**2 + (q[1]-my)**2 < (m[0]-mx)**2 + (m[1]-my)**2 ? q : m)); }
+ }
+ return cache.get(k);
+}
+function rotulo(x, v, dpr) {
+ const a = ancora();
+ if (!a) return;
+ const ax = v.x + a[0]*v.s, ay = v.y + a[1]*v.s, texto = grupo(estado.sel)[2];
+ x.setTransform(dpr,0,0,dpr,0,0);
+ x.font = '700 14px system-ui,sans-serif';
+ const w = x.measureText(texto).width + 20;
+ const lx = Math.max(8, Math.min(v.W - w - 8, ax < v.W/2 ? ax - w - 24 : ax + 24)), ly = Math.max(34, Math.min(v.H - 40, ay - 52));
+ x.strokeStyle = '#38bdf8'; x.lineWidth = 2;
+ x.beginPath(); x.moveTo(ax, ay); x.lineTo(lx + (lx + w < ax ? w : lx > ax ? 0 : w/2), ly + 14); x.stroke();
+ x.fillStyle = '#fff'; x.beginPath(); x.arc(ax, ay, 4, 0, 7); x.fill(); x.stroke();
+ x.fillStyle = '#0a1120ee'; x.beginPath(); x.roundRect(lx, ly, w, 28, 8); x.fill(); x.stroke();
+ x.fillStyle = '#fff'; x.textBaseline = 'middle'; x.fillText(texto, lx + 10, ly + 15);
+}
+
+/* ---------------------------------------------------------------- toque */
+function pecaEm(px, py) {
+ const v = vista(), x = (px - v.x) / v.s, y = (py - v.y) / v.s;
+ const noMapa = mapa => { const i = x|0, j = y|0; if (i < 0 || j < 0 || i >= mapa.w || j >= mapa.h) return null; const n = mapa.m[j*mapa.w + i]; return n ? mapa.chaves[n] : null; };
+ if (estado.aba === 'geral') return noMapa(mapaVisivel());
+ for (const nome of M.camadas.slice(1).reverse()) {
+  if (nome === 'contrapeso' && estado.contrapeso < .2) continue;
+  const p = pose(nome), dx = x - p.para[0], dy = y - p.para[1], c = Math.cos(-p.ang), s = Math.sin(-p.ang);
+  const lx = (p.de[0] + c*dx - s*dy - M.recortes[nome][0]) | 0, ly = (p.de[1] + s*dx + c*dy - M.recortes[nome][1]) | 0, al = ALFA[nome];
+  if (lx >= 0 && ly >= 0 && lx < al.width && ly < al.height && al.data[4*(ly*al.width+lx)+3] > 100) return GRUPO_CAMADA[nome];
+ }
+ return noMapa(IDS.fundo);
+}
+
+function cartao() {
+ const el = $('cartao');
+ if (!estado.sel) { el.hidden = true; return; }
+ const [k, padrao, nome, funcao, params] = grupo(estado.sel);
+ const ids = [...new Set([...G.ids, ...M.ids])].filter(i => i && grupoDe(i) === k);
+ const linhas = params.map(p => { const d = MOV.parametros[p]; return `<tr><td>${PARAM[p][0]}<span class="o ${d.origem}">${ORIGEM[d.origem]}</span></td><td>${num(d.valor)} ${PARAM[p][1]}</td></tr>`; }).join('');
+ el.innerHTML = `<button class="fechar" aria-label="Fechar">×</button><h2>${nome}</h2>
+  <p class="id">${ids[0] || ''}${ids.length > 1 ? ` (+${ids.length-1} identificadores)` : ''}</p>
+  <p>${funcao}</p>${linhas ? `<table>${linhas}</table>` : ''}
+  <p class="nota">Desenho ilustrativo com geometria própria. Nada aqui é medição deste equipamento.</p>`;
+ el.hidden = false;
+ el.querySelector('.fechar').onclick = () => { estado.sel = null; atualizar(); };
+}
+
+function atualizar() {
+ $('v-carcaca').textContent = Math.round(estado.carcaca*100) + '%';
+ $('v-demais').textContent = Math.round(estado.demais*100) + '%';
+ $('v-theta').textContent = Math.round(estado.theta) % 360 + '°';
+ $('v-vel').textContent = num(estado.vel.toFixed(2)) + ' r/s';
+ $('v-contrapeso').textContent = Math.round(estado.contrapeso*100) + '%';
+ $('legenda').innerHTML = estado.aba === 'geral'
+  ? (estado.fluxo && !ativos() ? '<span><i style="background:#2f8cff"></i>baixa pressão</span><span><i style="background:#ff4a2e"></i>alta pressão</span><span>sentido ilustrativo, sem cálculo</span>' : '')
+  : '<span>Vista de cima · movimento cinemático · velocidade de exibição, não a real</span>';
+ $('dica').textContent = estado.sel ? '' : 'Toque numa peça';
+ cartao(); desenhar();
+}
+
+function aba(nome) {
+ estado.aba = nome; estado.sel = null; estado.tocando = false; $('tocar').setAttribute('aria-pressed', 'false'); $('tocar').textContent = 'Animar';
+ $('aba-geral').setAttribute('aria-pressed', nome === 'geral'); $('aba-mec').setAttribute('aria-pressed', nome === 'mec');
+ $('ctl-geral').hidden = nome !== 'geral'; $('ctl-mec').hidden = nome !== 'mec';
+ fichas(); atualizar();
+}
+function fichas() {
+ const visiveis = new Set((estado.aba === 'geral' ? G.ids : M.ids).filter(Boolean).map(grupoDe));
+ const f = $('fichas'); f.innerHTML = ''; estado.cat = null;
+ for (const [nome, chaves] of CATEGORIAS) {
+  if (chaves && !chaves.some(c => visiveis.has(c))) continue;
+  const b = document.createElement('button'); b.textContent = nome; b.setAttribute('aria-pressed', chaves === null);
+  b.onclick = () => { estado.cat = chaves; estado.sel = null; for (const o of f.children) o.setAttribute('aria-pressed', o === b); atualizar(); };
+  f.appendChild(b);
+ }
+}
+
+let relogio = 0;
+function passo(t) {
+ if (!estado.tocando) return;
+ if (relogio) estado.theta = (estado.theta + 360 * estado.vel * Math.min(t - relogio, 100) / 1000) % 360;
+ relogio = t; $('theta').value = Math.round(estado.theta); $('v-theta').textContent = Math.round(estado.theta) % 360 + '°';
+ desenhar(); requestAnimationFrame(passo);
+}
+
+function ligar() {
+ $('aba-geral').onclick = () => aba('geral');
+ $('aba-mec').onclick = () => aba('mec');
+ $('carcaca').oninput = e => { estado.carcaca = e.target.value/100; atualizar(); };
+ $('demais').oninput = e => { estado.demais = e.target.value/100; atualizar(); };
+ $('theta').oninput = e => { estado.theta = +e.target.value; atualizar(); };
+ $('vel').oninput = e => { estado.vel = e.target.value/100; atualizar(); };
+ $('contrapeso').oninput = e => { estado.contrapeso = e.target.value/100; atualizar(); };
+ for (const k of ['fluxo','contorno']) $(k).onclick = e => { estado[k] = !estado[k]; e.target.setAttribute('aria-pressed', estado[k]); atualizar(); };
+ $('tocar').onclick = () => { estado.tocando = !estado.tocando; relogio = 0; $('tocar').setAttribute('aria-pressed', estado.tocando); $('tocar').textContent = estado.tocando ? 'Pausar' : 'Animar'; if (estado.tocando) requestAnimationFrame(passo); };
+ $('centrar').onclick = () => { estado.zoom[estado.aba] = [1,0,0]; desenhar(); };
+
+ const dedos = new Map(); let inicio = null, andou = false;
+ const local = e => { const r = tela.getBoundingClientRect(); return [e.clientX - r.left, e.clientY - r.top]; };
+ tela.onpointerdown = e => { tela.setPointerCapture(e.pointerId); dedos.set(e.pointerId, local(e)); if (dedos.size === 1) { inicio = local(e); andou = false; } else andou = true; };
+ tela.onpointermove = e => {
+  if (!dedos.has(e.pointerId)) return;
+  const antes = [...dedos.values()].map(p => p.slice()), p = local(e), z = estado.zoom[estado.aba], old = dedos.get(e.pointerId);
+  dedos.set(e.pointerId, p);
+  if (inicio && Math.hypot(p[0]-inicio[0], p[1]-inicio[1]) > 8) andou = true;
+  if (dedos.size === 1 && andou) { z[1] += p[0]-old[0]; z[2] += p[1]-old[1]; desenhar(); }
+  if (dedos.size === 2) {
+   const d = [...dedos.values()], dist = q => Math.hypot(q[0][0]-q[1][0], q[0][1]-q[1][1]), meio = q => [(q[0][0]+q[1][0])/2, (q[0][1]+q[1][1])/2];
+   escalar(meio(d), dist(d) / Math.max(dist(antes), 1), meio(antes));
+  }
+ };
+ const soltar = e => { const p = local(e), um = dedos.size === 1; dedos.delete(e.pointerId); if (um && !andou && e.type === 'pointerup') { estado.sel = pecaEm(p[0], p[1]); atualizar(); } };
+ tela.onpointerup = tela.onpointercancel = soltar;
+ tela.onwheel = e => { e.preventDefault(); escalar(local(e), e.deltaY < 0 ? 1.15 : 1/1.15); };
+ new ResizeObserver(desenhar).observe($('palco'));
+}
+function escalar(meio, fator, antes = meio) {
+ const z = estado.zoom[estado.aba], v = vista(), novoZ = Math.max(1, Math.min(7, z[0]*fator)), f = novoZ / z[0];
+ const [w, h] = tam(), x = meio[0] - (antes[0] - v.x)*f, y = meio[1] - (antes[1] - v.y)*f;
+ z[0] = novoZ; z[1] = x - (v.W - w*v.s*f)/2; z[2] = y - (v.H - h*v.s*f)/2;
+ desenhar();
+}
+
+(async () => {
+ for (const [k, src] of Object.entries(DADOS.imagens)) IMG[k] = await carregar(src);
+ IDS.interior = lerIds(IMG.ids_interior, G.ids);
+ IDS.fechado = lerIds(IMG.ids_fechado, G.ids);
+ IDS.fundo = lerIds(IMG.ids_fundo, M.ids);
+ for (const nome of M.camadas.slice(1)) ALFA[nome] = pixels(IMG[nome]);
+ $('carregando').remove();
+ ligar(); fichas(); atualizar();
+ window.previa = {estado, atualizar, aba};
+})();
+</script>
+</body>
+</html>

@@ -1,5 +1,5 @@
 // Converte as pranchas SVG em JPEG (Playwright/Chromium).
-// uso: node exportar.js <pasta_de_saida> <prancha.svg> <nome.jpg> <largura> <altura> [...]
+// uso: node exportar.cjs <pasta_de_saida> <prancha.svg> <nome.jpg> <largura> <altura> [...]
 const { chromium } = require('playwright');
 const path = require('path');
 

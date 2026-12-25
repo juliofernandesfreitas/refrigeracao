@@ -366,6 +366,30 @@ def cortes_da_vista(m, vista):
                 return []
             return [corte]
         return f
+    if vista == 'mecanismo':  # planta para animação: peças móveis inteiras, estáticas cortadas
+        h1, h2 = m.p('h_cil')
+        baixo = Corte.acima(104)
+
+        def f(i):
+            if i.startswith(('compressor.motor', 'compressor.descarga_interna', 'compressor.carcaca.superior', 'compressor.carcaca.solda', 'compressor.carcaca.olhal', 'compressor.carcaca.conexao_succao', 'compressor.carcaca.schrader', 'compressor.bloco.mancal_superior', 'compressor.carter.oleo', 'compressor.suspensao.batente')):
+                return None
+            if i.endswith(('canal_oleo', 'pescador_oleo', 'tampao_pino')):
+                return None
+            for n, h in ((1, h1), (2, h2)):
+                if i.startswith((f'compressor.cabecote_{n}', f'compressor.bloco.cilindro_{n}')):
+                    return [Corte.acima(h)]
+                if i in (f'compressor.pistao_{n}', f'compressor.pistao_{n}.anel'):
+                    return [Corte.acima(h)]
+                if i == f'compressor.pistao_{n}.pino':
+                    return [Corte.acima(h + 8)]
+            if i.startswith(('compressor.biela', 'compressor.virabrequim_conjunto.contrapeso', 'compressor.virabrequim_conjunto.virabrequim.moente', 'compressor.bloco.assento_mola')):
+                return []
+            if i == 'compressor.virabrequim_conjunto.virabrequim':
+                return [Corte.acima(119)]
+            if i == 'compressor.bloco':
+                return [Corte.acima(h2)]
+            return [baixo]
+        return f
     if vista == 'tecnico_xz':  # remove a metade y < 0: o observador olha no sentido +Y
         corte = Corte(prisma([(-420, -420), (420, -420), (420, 0), (-420, 0)], -60, 520), [(V(0, 0, 0), V(0, 1, 0))])
         return lambda i: [corte]

@@ -2,7 +2,9 @@
 
 uso: python gerar.py malhas <vista> <theta> [pasta]     (entrada do Blender)
      python gerar.py interferencias [passo_graus]       (verificação sobre um giro)
+     python gerar.py movimento <pasta> [quadros]        (tabela de movimento para animar camadas)
 """
+import json
 import os
 import sys
 import time
@@ -28,6 +30,20 @@ def malhas(vista, theta, pasta=SAIDA):
     print('malhas', nome, len(lista), 'pecas')
 
 
+def movimento(pasta, quadros=72):
+    """Posição de cada corpo móvel por quadro (x, y em mm; ângulo em graus) e parâmetros com origem."""
+    m = mtz80.montar()
+    corpos = {}
+    for i in range(int(quadros)):
+        for nome, loc in mtz80.poses(m, 360 * i / int(quadros)).items():
+            (x, y, _), (_, _, a) = loc.toTuple()
+            corpos.setdefault(nome, []).append([round(x, 3), round(y, 3), round(a, 3)])
+    par = {k: {'valor': v[0], 'origem': v[1], 'nota': v[2]} for k, v in m.parametros.items()}
+    os.makedirs(pasta, exist_ok=True)
+    with open(os.path.join(pasta, 'movimento.json'), 'w') as f:
+        json.dump({'quadros': int(quadros), 'corpos': corpos, 'parametros': par}, f, ensure_ascii=False)
+
+
 def interferencias(passo=15):
     m = mtz80.montar()
     invalidos = [p.id for p in m.pecas.values() if not p.solido.isValid()]
@@ -42,6 +58,8 @@ if __name__ == '__main__':
     t0 = time.time()
     if sys.argv[1] == 'malhas':
         malhas(sys.argv[2], float(sys.argv[3]), *sys.argv[4:5])
+    elif sys.argv[1] == 'movimento':
+        movimento(*sys.argv[2:4])
     else:
         interferencias(int(sys.argv[2]) if len(sys.argv) > 2 else 15)
     print(f'{time.time() - t0:.0f} s')

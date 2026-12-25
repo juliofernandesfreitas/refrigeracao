@@ -455,3 +455,14 @@ O proprietário autorizou só a análise documental e geométrica do Maneurop MT
 ## [2B.4-A3: proposta escolhida] — 2026-12-25
 
 - O Júlio escolheu a **proposta 3, visualização híbrida** ([`21`](21-PROPOSTAS-VISUAIS-A3.md)). A escolha não autoriza a 2B.4-B. Só documentos mudaram.
+
+---
+
+## [2B.4-B: prévia para celular] — 2026-12-25
+
+- **Autor:** Claude Code, com autorização do Júlio só para o início da 2B.4-B, começando pela prévia, antes de mudar o motor Vulkan.
+- **Resultado:** protótipo em navegador com conjunto em corte, toque nas peças, transparência ajustável e mecanismo animado; avaliação técnica em [`23`](23-PREVIA-2B4B.md). Diretriz permanente do refrigerante registrada em [`22`](22-DIRETRIZ-REFRIGERANTE.md). Ferramentas novas: `modelagem/render/camadas.py`, `modelagem/previa/`, vista `mecanismo` e comando `gerar.py movimento`.
+- **Correção:** o exportador das pranchas da A3 não rodava de dentro do repositório; renomeado para `exportar.cjs`.
+- **Verificado:** prévia aberta em Chromium com tela de celular (retrato e paisagem), toques selecionando peças, sem erros de script; biela, pino e pistão ligados em quatro posições do giro.
+- **Não verificado:** desempenho, memória e toque no aparelho; nada foi implementado no motor Vulkan.
+- **Sem** código do app, renderizador, BCCT, Canvas, APK, publicação ou merge. Próximo passo: o Júlio avalia a prévia e aprova, ou não, a mudança no motor.

@@ -10,7 +10,9 @@ troca e as limitações estão em [`docs/simulador-vulkan/20-METODOLOGIA-GEOMETR
 | `gerar.py` | Linha de comando: malhas para o Blender e verificação de interferências |
 | `render/blender.py` | Materiais, luz, câmera e anotações visuais (Cycles) |
 | `desenho/tecnico.py` | Corte técnico vetorial a partir dos sólidos OCCT |
-| `desenho/pranchas.py`, `desenho/exportar.js` | Pranchas com rótulos e conversão para JPEG |
+| `desenho/pranchas.py`, `desenho/exportar.cjs` | Pranchas com rótulos e conversão para JPEG |
+| `render/camadas.py` | Camadas e mapa de identificadores para a interface em celular |
+| `previa/` | Prévia da interface (protótipo em navegador; comandos em [`23`](../docs/simulador-vulkan/23-PREVIA-2B4B.md) §7) |
 
 Comandos, a partir desta pasta, com `O` = pasta de saída (por exemplo `saida/`, que não é versionada):
 
@@ -34,7 +36,7 @@ for t in 000 090 180 270; do python render/blender.py $O/malhas/planta_$t $O/ani
 
 ```bash
 python desenho/pranchas.py $O
-node desenho/exportar.js ../docs/simulador-vulkan/propostas-a3 \
+node desenho/exportar.cjs ../docs/simulador-vulkan/propostas-a3 \
   $O/tecnico.svg p1-corte-tecnico.jpg 2000 1420 \
   $O/realista.svg p2-corte-realista.jpg 2400 1600 \
   $O/hibrido.svg p3-visualizacao-hibrida.jpg 2400 1940

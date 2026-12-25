@@ -1,6 +1,6 @@
 # 21 — Propostas visuais do MTZ80-9VI (2B.4-A3)
 
-**Data:** 2026-12-25 · **Situação:** o proprietário **escolheu a proposta 3 (híbrida)** em 2026-12-25; a 2B.4-B aguarda autorização · **Método:** [`20`](20-METODOLOGIA-GEOMETRICA.md) · **Base:** [`18`](18-COMPRESSOR-MTZ80-9VI.md), [`19`](19-CONCEPCAO-MECANICA-MTZ80.md)
+**Data:** 2026-12-25 · **Situação:** o proprietário **escolheu a proposta 3 (híbrida)** em 2026-12-25; 2B.4-B iniciada pela [prévia](23-PREVIA-2B4B.md) · **Método:** [`20`](20-METODOLOGIA-GEOMETRICA.md) · **Base:** [`18`](18-COMPRESSOR-MTZ80-9VI.md), [`19`](19-CONCEPCAO-MECANICA-MTZ80.md)
 
 As três usam **o mesmo modelo** (mesmas peças, identificadores e poses). O que muda é a linguagem visual. Representação **ilustrativa**, sem simulação física; geometria própria.
 

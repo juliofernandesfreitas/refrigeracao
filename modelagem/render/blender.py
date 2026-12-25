@@ -394,44 +394,49 @@ def renderizar(w, h, ancoras):
             limpar_veu(SAIDA)
 
 
-ANC = {k: Vector(v) * S for k, v in MANIFESTO['ancoras'].items()}
-if ESTILO == 'valvulas':
-    # explode a pilha do cabeçote 1 ao longo do eixo do cilindro, sem alterar a geometria
-    ordem = ['junta', 'espacador_succao', 'valvula_succao', 'placa_valvulas', 'valvula_descarga', 'valvula_descarga.mola', 'valvula_descarga.alojamento', 'junta_tampa', 'tampa', 'parafuso']
-    importar(lambda i: i.startswith(('compressor.cabecote_1.', 'compressor.pistao_1', 'compressor.bloco.cilindro_1')))
-    passo, pontos = 17.0, {}
-    for o in OBJETOS:
-        ident = o['id']
-        if ident.startswith('compressor.cabecote_1.'):
-            resto = ident.split('cabecote_1.')[1]
-            chaves = [k for k, n in enumerate(ordem) if resto == n or resto.startswith(n + '.') or resto.startswith(n + '_')]
-            exatas = [k for k, n in enumerate(ordem) if resto == n]
-            k = exatas[0] if exatas else max(chaves)
-            o.location.x = passo * (k + 1) * S
-            c = sum((o.matrix_basis @ Vector(b) for b in o.bound_box), Vector()) / 8  # já inclui o afastamento
-            z = max((o.matrix_basis @ Vector(b)).z for b in o.bound_box)
-            borda = max((o.matrix_basis @ Vector(b)).y for b in o.bound_box)
-            pontos.setdefault(f'c{k}', Vector((c.x, borda - 0.03, z)))
-    pontos['pistao'] = Vector((76, 0, 137)) * S
-    alvo = Vector((190, 0, 112)) * S
-    luzes(alvo, 0.7)
-    camera(alvo, 60, 22, 14, 85, orto=3.35)
-    renderizar(LARGURA, int(LARGURA * 0.5), pontos)
-else:
-    importar()
-    if ESTILO == 'planta':
-        alvo = Vector((0, 0, 90)) * S
-        luzes(alvo, 0.55)
-        camera(alvo, -90, 89.9, 20, 100, orto=3.75)
-        renderizar(LARGURA, LARGURA, ANC)
+def principal():
+    ANC = {k: Vector(v) * S for k, v in MANIFESTO['ancoras'].items()}
+    if ESTILO == 'valvulas':
+        # explode a pilha do cabeçote 1 ao longo do eixo do cilindro, sem alterar a geometria
+        ordem = ['junta', 'espacador_succao', 'valvula_succao', 'placa_valvulas', 'valvula_descarga', 'valvula_descarga.mola', 'valvula_descarga.alojamento', 'junta_tampa', 'tampa', 'parafuso']
+        importar(lambda i: i.startswith(('compressor.cabecote_1.', 'compressor.pistao_1', 'compressor.bloco.cilindro_1')))
+        passo, pontos = 17.0, {}
+        for o in OBJETOS:
+            ident = o['id']
+            if ident.startswith('compressor.cabecote_1.'):
+                resto = ident.split('cabecote_1.')[1]
+                chaves = [k for k, n in enumerate(ordem) if resto == n or resto.startswith(n + '.') or resto.startswith(n + '_')]
+                exatas = [k for k, n in enumerate(ordem) if resto == n]
+                k = exatas[0] if exatas else max(chaves)
+                o.location.x = passo * (k + 1) * S
+                c = sum((o.matrix_basis @ Vector(b) for b in o.bound_box), Vector()) / 8  # já inclui o afastamento
+                z = max((o.matrix_basis @ Vector(b)).z for b in o.bound_box)
+                borda = max((o.matrix_basis @ Vector(b)).y for b in o.bound_box)
+                pontos.setdefault(f'c{k}', Vector((c.x, borda - 0.03, z)))
+        pontos['pistao'] = Vector((76, 0, 137)) * S
+        alvo = Vector((190, 0, 112)) * S
+        luzes(alvo, 0.7)
+        camera(alvo, 60, 22, 14, 85, orto=3.35)
+        renderizar(LARGURA, int(LARGURA * 0.5), pontos)
     else:
-        enrolamento_e_gotas()
-        setas()
-        alvo = Vector((0, 0, 200)) * S
-        luzes(alvo)
-        camera(alvo, 41, 31, 20, 130)
-        if ESTILO == 'realista':
-            bpy.ops.mesh.primitive_plane_add(size=30, location=(0, 0, -0.002))
-            bpy.context.object.is_shadow_catcher = True
-        renderizar(LARGURA, int(LARGURA * 1.22), ANC)
-print('PRONTO', SAIDA)
+        importar()
+        if ESTILO == 'planta':
+            alvo = Vector((0, 0, 90)) * S
+            luzes(alvo, 0.55)
+            camera(alvo, -90, 89.9, 20, 100, orto=3.75)
+            renderizar(LARGURA, LARGURA, ANC)
+        else:
+            enrolamento_e_gotas()
+            setas()
+            alvo = Vector((0, 0, 200)) * S
+            luzes(alvo)
+            camera(alvo, 41, 31, 20, 130)
+            if ESTILO == 'realista':
+                bpy.ops.mesh.primitive_plane_add(size=30, location=(0, 0, -0.002))
+                bpy.context.object.is_shadow_catcher = True
+            renderizar(LARGURA, int(LARGURA * 1.22), ANC)
+    print('PRONTO', SAIDA)
+
+
+if __name__ == '__main__':
+    principal()
