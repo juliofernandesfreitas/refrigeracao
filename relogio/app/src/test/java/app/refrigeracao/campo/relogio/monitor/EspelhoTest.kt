@@ -157,4 +157,38 @@ class EspelhoTest {
         assertEquals(EstadoTeste.Pronto, m.estanqueidade.estado)
         assertEquals(1, m.historico.tamanho)
     }
+
+    @Test fun eventoNoPacoteAvisaUmaVezMesmoReabrindoOApp() {
+        val a = Evento("hpMax", Nivel.Perigo, "Pressão alta (HP)", "460,0 psi", 500)
+        val armazem = ArmazemMemoria()
+        val avisados = ArrayList<String>()
+        repeat(2) {
+            val mon = Monitor(Ajustes(armazem)).apply { alertas.aoAvisar = { avisados.add(it.id) } }
+            for (s in 1..3) mon.receberDoCelular(Leituras(s * 1000L, testes = testes(eventos = listOf(a))), s * 1000L)
+            assertEquals(1, mon.alertas.eventos.size)
+        }
+        assertEquals(listOf(a.id), avisados)
+    }
+
+    @Test fun eventoVelhoEntraNaListaSemAvisar() {
+        val avisados = ArrayList<String>()
+        m.alertas.aoAvisar = { avisados.add(it.id) }
+        val agora = 40 * 60_000L
+        chega(agora, testes(eventos = listOf(Evento("vacuo.fim", Nivel.Ok, "Evacuação concluída", "", agora - 30 * 60_000L - 1))))
+        assertEquals(1, m.alertas.eventos.size)
+        assertTrue(avisados.isEmpty())
+    }
+
+    @Test fun avisadorLembraOsUltimos50() {
+        val av = Avisador(ArmazemMemoria())
+        val ev = List(60) { Evento("k", Nivel.Aviso, "", "", it.toLong()) }
+        ev.forEach { assertEquals(1, av.novos(listOf(it), 100).size) }
+        assertTrue(av.novos(ev.takeLast(50), 100).isEmpty())
+    }
+
+    @Test fun alertaDaDemonstracaoNaoEscondeFimDeTesteAnterior() {
+        m.alertas.publicar(Evento("hpMax", Nivel.Perigo, "exemplo", "", 9_000))
+        chega(10_000, testes(eventos = listOf(Evento("vacuo.fim", Nivel.Ok, "Evacuação concluída", "", 5_000))))
+        assertEquals(listOf("Evacuação concluída"), m.alertas.eventos.map { it.titulo })
+    }
 }

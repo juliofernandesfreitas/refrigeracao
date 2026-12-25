@@ -5,7 +5,9 @@ import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableLongStateOf
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.setValue
+import app.refrigeracao.campo.relogio.Avisos
 import app.refrigeracao.campo.relogio.dados.AjustesCelular
+import app.refrigeracao.campo.relogio.dados.Comandos
 import app.refrigeracao.campo.relogio.dados.Leituras
 import app.refrigeracao.campo.relogio.dados.TestesCelular
 import org.json.JSONObject
@@ -76,7 +78,7 @@ class Monitor(val ajustes: Ajustes) {
         if (fonte == FonteTestes.Demonstracao) {
             // Chegou leitura de verdade: nada da demonstração pode ficar misturado.
             estanqueidade.limpar(); vacuo.limpar()
-            alertas.limpar(); alertas.ativas.clear(); historico.limpar()
+            alertas.eventos.clear(); alertas.ativas.clear(); historico.limpar()
         }
         fonte = if (l.testes != null) FonteTestes.Celular else FonteTestes.CelularAntigo
         ultima = l
@@ -89,7 +91,7 @@ class Monitor(val ajustes: Ajustes) {
     private fun aplicar(t: TestesCelular, agora: Long) {
         estanqueidade.espelhar(t.estanqueidade, agora)
         vacuo.espelhar(t.vacuo, agora)
-        alertas.juntar(t.eventos)
+        alertas.juntar(t.eventos, agora)
         pendente?.let { p ->
             val r = t.ultimoComando?.takeIf { it.id == p.id }
             // Um ajuste mandado logo depois pode tomar o lugar da resposta: a mudança de estado também confirma.
@@ -159,7 +161,12 @@ class Monitor(val ajustes: Ajustes) {
 
         /** Um monitor por processo, com os ajustes gravados no relógio. */
         fun de(contexto: Context): Monitor = unico ?: synchronized(this) {
-            unico ?: Monitor(Ajustes(ArmazemPreferencias(contexto.applicationContext))).also { unico = it }
+            unico ?: contexto.applicationContext.let { app ->
+                Monitor(Ajustes(ArmazemPreferencias(app))).apply {
+                    envia = Comandos(app)
+                    alertas.aoAvisar = { e -> Avisos.avisar(app, e, fonte) }
+                }
+            }.also { unico = it }
         }
     }
 }

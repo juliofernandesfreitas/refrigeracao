@@ -28,15 +28,17 @@ object Celular {
      */
     const val IDADE_MAXIMA_MS = 15_000L
 
-    fun receber(json: String, agora: Long = System.currentTimeMillis()) {
-        val l = runCatching { interpretar(json) }.getOrNull() ?: return
+    /** Devolve a leitura se ela valeu (null: estragada, velha ou repetida). */
+    fun receber(json: String, agora: Long = System.currentTimeMillis()): Leituras? {
+        val l = runCatching { interpretar(json) }.getOrNull() ?: return null
         if (l.momento > 0L) {
-            if (agora - l.momento > IDADE_MAXIMA_MS) return
+            if (agora - l.momento > IDADE_MAXIMA_MS) return null
             val anterior = _leituras.value?.momento ?: 0L
-            if (l.momento < anterior) return
+            if (l.momento <= anterior) return null
         }
         _leituras.value = l
         _ultimaChegada.value = agora
+        return l
     }
 
     /** Esquece tudo o que chegou (para os testes começarem do zero). */

@@ -30,6 +30,8 @@ class Alertas(private val ajustes: Ajustes) {
     val ativas = mutableStateListOf<String>()
     var aoAvisar: ((Evento) -> Unit)? = null
 
+    private val avisador = Avisador(ajustes.armazem)
+
     /** Vindos do celular até este momento já foram apagados pelo técnico. */
     private var limpoAte = Long.MIN_VALUE
 
@@ -68,16 +70,19 @@ class Alertas(private val ajustes: Ajustes) {
     }
 
     /** Evento de teste (estanqueidade, vácuo) ou do sistema. */
-    fun publicar(e: Evento) {
+    fun publicar(e: Evento) { guardar(e); aoAvisar?.invoke(e) }
+
+    private fun guardar(e: Evento) {
         eventos.add(0, e)
         while (eventos.size > 30) eventos.removeAt(eventos.lastIndex)
-        aoAvisar?.invoke(e)
     }
 
-    /** Eventos do celular (o mais novo primeiro): entra só o que ainda não está na lista. */
-    fun juntar(doCelular: List<Evento>) {
+    /** Eventos do celular (o mais novo primeiro): entra só o que ainda não está na lista e vibra só o que é novidade. */
+    fun juntar(doCelular: List<Evento>, agora: Long) {
         val conhecidos = eventos.mapTo(HashSet()) { it.id }
-        doCelular.asReversed().forEach { if (it.momento > limpoAte && it.id !in conhecidos) publicar(it) }
+        val novos = doCelular.asReversed().filter { it.momento > limpoAte && it.id !in conhecidos }
+        novos.forEach(::guardar)
+        avisador.novos(novos, agora).forEach { aoAvisar?.invoke(it) }
     }
 
     fun limpar() { eventos.maxOfOrNull { it.momento }?.let { limpoAte = maxOf(limpoAte, it) }; eventos.clear() }

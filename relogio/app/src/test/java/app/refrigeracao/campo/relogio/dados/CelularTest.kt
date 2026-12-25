@@ -4,6 +4,7 @@ import app.refrigeracao.campo.relogio.monitor.EstadoTeste
 import app.refrigeracao.campo.relogio.monitor.Nivel
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
+import org.junit.Assert.assertNotNull
 import org.junit.Assert.assertNull
 import org.junit.Assert.assertTrue
 import org.junit.Before
@@ -77,5 +78,11 @@ class CelularTest {
         Celular.receber("""{"v":1,"t":1,"manifold":{"conectado":true,"pBaixa":50.0},"testes":{"estanqueidade":7}}""", agora = 1_000L)
         assertEquals(50.0, Celular.leituras.value!!.manifold!!.pBaixa!!, 0.0)
         assertNull(Celular.leituras.value!!.testes)
+    }
+
+    @Test
+    fun aMesmaMensagemDuasVezesValeUmaSo() {
+        assertNotNull(Celular.receber("""{"v":1,"t":200000}""", agora = 200_100L))
+        assertNull(Celular.receber("""{"v":1,"t":200000}""", agora = 200_200L))
     }
 }

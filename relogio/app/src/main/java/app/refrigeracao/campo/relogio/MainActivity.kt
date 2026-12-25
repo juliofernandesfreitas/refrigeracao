@@ -6,8 +6,6 @@ import android.content.IntentFilter
 import android.os.BatteryManager
 import android.os.Build
 import android.os.Bundle
-import android.os.VibrationEffect
-import android.os.Vibrator
 import androidx.activity.ComponentActivity
 import androidx.activity.compose.setContent
 import androidx.activity.result.contract.ActivityResultContracts
@@ -25,12 +23,10 @@ import androidx.compose.ui.platform.LocalDensity
 import app.refrigeracao.campo.relogio.atualizacao.AtualizarActivity
 import app.refrigeracao.campo.relogio.atualizacao.Atualizador
 import app.refrigeracao.campo.relogio.dados.Celular
-import app.refrigeracao.campo.relogio.dados.Comandos
 import app.refrigeracao.campo.relogio.dados.LeiturasDemo
 import app.refrigeracao.campo.relogio.dados.OuvinteCelular
 import app.refrigeracao.campo.relogio.monitor.Demo
 import app.refrigeracao.campo.relogio.monitor.Monitor
-import app.refrigeracao.campo.relogio.monitor.Nivel
 import app.refrigeracao.campo.relogio.tema.Cores
 import app.refrigeracao.campo.relogio.tema.TemaRelogio
 import app.refrigeracao.campo.relogio.temas.AppRelogio
@@ -48,16 +44,21 @@ class MainActivity : ComponentActivity() {
         if (Build.VERSION.SDK_INT >= 33) pedirAvisos.launch(Manifest.permission.POST_NOTIFICATIONS)
         contarVersaoAoCelular()
         val monitor = Monitor.de(this)
-        monitor.alertas.aoAvisar = { e -> vibrar(e.nivel) }
-        monitor.envia = Comandos(this)
         setContent { TemaRelogio { Telas(monitor) } }
     }
 
     override fun onResume() {
         super.onResume()
+        Avisos.appNaFrente = true
+        Avisos.recolher(this)
         Atualizador.conferir(this)
         // Procura versão nova pela internet do próprio relógio (no máximo a cada 6 h).
         app.refrigeracao.campo.relogio.atualizacao.BuscaInternet.procurar(this)
+    }
+
+    override fun onPause() {
+        Avisos.appNaFrente = false
+        super.onPause()
     }
 
     /** Deixa a versão do relógio guardada na Data Layer, para o celular saber se precisa mandar atualização. */
@@ -67,14 +68,6 @@ class MainActivity : ComponentActivity() {
             dataMap.putString("versaoNome", BuildConfig.VERSION_NAME)
         }.asPutDataRequest().setUrgent()
         Wearable.getDataClient(this).putDataItem(pedido)
-    }
-
-    /** Alerta vibra (perigo: dois toques; demais: um). */
-    private fun vibrar(nivel: Nivel) {
-        val v = getSystemService(Vibrator::class.java) ?: return
-        val efeito = if (nivel == Nivel.Perigo) VibrationEffect.createWaveform(longArrayOf(0, 180, 120, 180), -1)
-        else VibrationEffect.createOneShot(120, VibrationEffect.DEFAULT_AMPLITUDE)
-        runCatching { v.vibrate(efeito) }
     }
 
     private fun bateria(): Int? = registerReceiver(null, IntentFilter(Intent.ACTION_BATTERY_CHANGED))?.let { i ->
@@ -89,8 +82,6 @@ class MainActivity : ComponentActivity() {
         val recebidas by Celular.leituras.collectAsState()
         val inicioDemo = remember { System.currentTimeMillis() }
 
-        // Leitura nova do celular: entra no histórico, nas estatísticas, nos testes e nos alertas.
-        LaunchedEffect(recebidas) { recebidas?.let { monitor.receberDoCelular(it, System.currentTimeMillis()) } }
         // Relógio de 1 s: cronômetros, contagens e (sem celular) o link simulado da demonstração.
         LaunchedEffect(Unit) {
             var n = 0
