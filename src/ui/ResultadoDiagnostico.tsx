@@ -3,6 +3,7 @@ import { CONTESTACAO_VAZIA, diagnosticarContestado, type Contestacao, type Diagn
 import { useState } from 'preact/hooks';
 import { FolhaContestar, NOMES_INDICADOR } from './Contestar';
 import { fluido } from '../core/saturacao';
+import type { Perfil } from '../core/perfis';
 import type { Config } from './config';
 import { Cartao, fmt } from './campos';
 import { Mostrador } from './comp/Mostrador';
@@ -15,6 +16,43 @@ import { componentesDaFalha } from './ciclo';
 import { SimuladorDiagnosticoAdiado } from './simulador/adiado';
 
 const NOMES = NOMES_INDICADOR;
+
+/** Todas as grandezas calculadas, com a faixa de referência: [nome, valor, faixa]. */
+export function grandezasDe(perfil: Perfil, l: Leituras, k: DiagnosticoContestado['calculos']): [string, string, string][] {
+  const fsa = faixaSA(perfil, k);
+  const mistura = fluido(l.fluido).tipo === 'mistura';
+  return [
+    [mistura ? 'Evaporação (orvalho)' : 'Evaporação', `${fmt(k.tEvap)} °C`, ''],
+    [mistura ? 'Condensação (bolha / orvalho)' : 'Condensação', mistura ? `${fmt(k.tCondBolha)} / ${fmt(k.tCondOrvalho)} °C` : `${fmt(k.tCondBolha)} °C`, ''],
+    ['SA total no compressor', `${fmt(k.saTotal)} K`, perfil.expansao === 'capilar' ? fsa.origem : textoFaixa(perfil.saTotal)],
+    ...(k.saEvap !== null ? [['SA do evaporador', `${fmt(k.saEvap)} K`, textoFaixa(perfil.saEvap)] as [string, string, string]] : []),
+    ...(k.saLinha !== null ? [['Ganho na linha de sucção', `${fmt(k.saLinha)} K`, ''] as [string, string, string]] : []),
+    ['Sub-resfriamento', `${fmt(k.sr)} K`, textoFaixa(perfil.sr)],
+    ...(k.ctoa !== null ? [['CTOA (condensação − ar)', `${fmt(k.ctoa)} K`, textoFaixa(perfil.ctoa)] as [string, string, string]] : []),
+    ...(k.approach !== null ? [['Approach de líquido', `${fmt(k.approach)} K`, '3 a 6 (modernos)'] as [string, string, string]] : []),
+    ...(k.dtd !== null ? [['DTD (ar − evaporação)', `${fmt(k.dtd)} K`, textoFaixa(perfil.dtd)] as [string, string, string]] : []),
+    ...(k.dtAr !== null ? [['Queda de temp. do ar', `${fmt(k.dtAr)} K`, textoFaixa(perfil.dtAr)] as [string, string, string]] : []),
+    ...(k.saDescarga !== null ? [['SA de descarga', `${fmt(k.saDescarga)} K`, ''] as [string, string, string]] : []),
+    ...(k.correnteRel !== null ? [['Corrente / placa', `${fmt(k.correnteRel * 100, 0)} %`, '60 a 100 (a confirmar)'] as [string, string, string]] : []),
+  ];
+}
+
+/** O que ainda falta medir para o diagnóstico ficar mais seguro. */
+export function faltamParaSeguranca(i: Indicadores): string[] {
+  const faltam: string[] = [];
+  if (i.pBaixa === null) faltam.push('ar de retorno (para avaliar a pressão de baixa)');
+  if (i.pAlta === null) faltam.push('ar de entrada do condensador (para avaliar a pressão de alta)');
+  if (i.corrente === null) faltam.push('corrente e corrente de placa');
+  return faltam;
+}
+
+/** Linha das grandezas → indicador que ela alimenta (para riscar a leitura duvidosa). */
+export const INDICADOR_DA_GRANDEZA: Record<string, keyof Indicadores> = {
+  'SA total no compressor': 'sa', 'SA do evaporador': 'sa', 'Sub-resfriamento': 'sr', 'CTOA (condensação − ar)': 'pAlta',
+  'DTD (ar − evaporação)': 'pBaixa', 'Queda de temp. do ar': 'dtAr', 'Corrente / placa': 'corrente',
+};
+
+export const textoFaixa = (f: [number, number] | null) => (f ? `${fmt(f[0])} a ${fmt(f[1])}` : '—');
 
 interface Props {
   d: DiagnosticoContestado;
@@ -51,32 +89,10 @@ export function ResultadoDiagnostico({ d, l, perfilId, cfg, arEstimado, continuo
   const original = d.contestado ? diagnosticarContestado(perfil, l, null) : d;
   const fora = new Set(d.foraDaConta);
   const fsa = faixaSA(perfil, k);
-  const mistura = fluido(l.fluido).tipo === 'mistura';
-  const faixa = (f: [number, number] | null) => (f ? `${fmt(f[0])} a ${fmt(f[1])}` : '—');
-  /** Linha das grandezas → indicador que ela alimenta (para riscar a leitura duvidosa). */
-  const DO_INDICADOR: Record<string, keyof Indicadores> = {
-    'SA total no compressor': 'sa', 'SA do evaporador': 'sa', 'Sub-resfriamento': 'sr', 'CTOA (condensação − ar)': 'pAlta',
-    'DTD (ar − evaporação)': 'pBaixa', 'Queda de temp. do ar': 'dtAr', 'Corrente / placa': 'corrente',
-  };
-  const linhas: [string, string, string][] = [
-    [mistura ? 'Evaporação (orvalho)' : 'Evaporação', `${fmt(k.tEvap)} °C`, ''],
-    [mistura ? 'Condensação (bolha / orvalho)' : 'Condensação', mistura ? `${fmt(k.tCondBolha)} / ${fmt(k.tCondOrvalho)} °C` : `${fmt(k.tCondBolha)} °C`, ''],
-    ['SA total no compressor', `${fmt(k.saTotal)} K`, perfil.expansao === 'capilar' ? fsa.origem : faixa(perfil.saTotal)],
-    ...(k.saEvap !== null ? [['SA do evaporador', `${fmt(k.saEvap)} K`, faixa(perfil.saEvap)] as [string, string, string]] : []),
-    ...(k.saLinha !== null ? [['Ganho na linha de sucção', `${fmt(k.saLinha)} K`, ''] as [string, string, string]] : []),
-    ['Sub-resfriamento', `${fmt(k.sr)} K`, faixa(perfil.sr)],
-    ...(k.ctoa !== null ? [['CTOA (condensação − ar)', `${fmt(k.ctoa)} K`, faixa(perfil.ctoa)] as [string, string, string]] : []),
-    ...(k.approach !== null ? [['Approach de líquido', `${fmt(k.approach)} K`, '3 a 6 (modernos)'] as [string, string, string]] : []),
-    ...(k.dtd !== null ? [['DTD (ar − evaporação)', `${fmt(k.dtd)} K`, faixa(perfil.dtd)] as [string, string, string]] : []),
-    ...(k.dtAr !== null ? [['Queda de temp. do ar', `${fmt(k.dtAr)} K`, faixa(perfil.dtAr)] as [string, string, string]] : []),
-    ...(k.saDescarga !== null ? [['SA de descarga', `${fmt(k.saDescarga)} K`, ''] as [string, string, string]] : []),
-    ...(k.correnteRel !== null ? [['Corrente / placa', `${fmt(k.correnteRel * 100, 0)} %`, '60 a 100 (a confirmar)'] as [string, string, string]] : []),
-  ];
+  const faixa = textoFaixa;
+  const linhas = grandezasDe(perfil, l, k);
   const conhecidos = (Object.keys(d.indicadores) as (keyof Indicadores)[]).filter((x) => d.indicadores[x] !== null);
-  const faltam: string[] = [];
-  if (d.indicadores.pBaixa === null) faltam.push('ar de retorno (para avaliar a pressão de baixa)');
-  if (d.indicadores.pAlta === null) faltam.push('ar de entrada do condensador (para avaliar a pressão de alta)');
-  if (d.indicadores.corrente === null) faltam.push('corrente e corrente de placa');
+  const faltam = faltamParaSeguranca(d.indicadores);
 
   const rotuloSA = fsa.origem === 'SA do evaporador' ? 'SA do evaporador' : 'Superaquecimento';
   const outros = conhecidos.filter((x) => x !== 'sa' && x !== 'sr');
@@ -243,8 +259,8 @@ export function ResultadoDiagnostico({ d, l, perfilId, cfg, arEstimado, continuo
         <h2 class="cartao-titulo">Todas as grandezas</h2>
         <dl class="grandezas">
           {linhas.map(([a, b, c]) => (
-            <div class={`grandeza${fora.has(DO_INDICADOR[a]) ? ' fora-da-conta' : ''}`}>
-              <dt>{a}{c && <span class="grandeza-faixa">{c}</span>}{fora.has(DO_INDICADOR[a]) && <span class="grandeza-faixa">duvidosa, fora da conta</span>}</dt>
+            <div class={`grandeza${fora.has(INDICADOR_DA_GRANDEZA[a]) ? ' fora-da-conta' : ''}`}>
+              <dt>{a}{c && <span class="grandeza-faixa">{c}</span>}{fora.has(INDICADOR_DA_GRANDEZA[a]) && <span class="grandeza-faixa">duvidosa, fora da conta</span>}</dt>
               <dd>{b}</dd>
             </div>
           ))}

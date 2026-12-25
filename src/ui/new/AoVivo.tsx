@@ -6,6 +6,7 @@
  */
 import { useEffect, useMemo, useRef, useState } from 'preact/hooks';
 import type { Config } from '../config';
+import { comCaminho, noManifold } from '../caminhos';
 import { UNIDADES, type UnidadePressao } from '../../core/unidades';
 import { classificar, type Estado } from '../../core/diagnostico';
 import type { Faixa } from '../../core/perfis';
@@ -40,20 +41,20 @@ export const fmtN = (v: number | null | undefined, casas = 1) =>
   v === null || v === undefined || !Number.isFinite(v) ? '—' : v.toFixed(casas).replace('.', ',').replace('-', '−');
 
 /** Casas do número grande do manômetro em cada unidade. */
-const CASAS_MOSTRADOR: Record<UnidadePressao, number> = { psig: 0, bar: 1, kPa: 0, kgfcm2: 1 };
+export const CASAS_MOSTRADOR: Record<UnidadePressao, number> = { psig: 0, bar: 1, kPa: 0, kgfcm2: 1 };
 /** Passo "redondo" da escala dos gráficos de pressão em cada unidade. */
 const PASSO_ESCALA: Record<UnidadePressao, number> = { psig: 50, bar: 4, kPa: 400, kgfcm2: 4 };
 const rotuloUni = (u: UnidadePressao) => UNIDADES.find((x) => x.id === u)!.rotulo;
 
 /** Conecta sozinho os instrumentos que já funcionaram antes neste celular (como a barra Instrumentos). */
-function useConectarAoAbrir() {
+export function useConectarAoAbrir() {
   useEffect(() => {
     if (!temBluetooth()) return;
     void conectarManifoldAoAbrir().then(conectarVacuometroAoAbrir).then(conectarAlicateAoAbrir);
   }, []);
 }
 
-const textoConexao = (estado: EstadoAoVivo, reconectando: boolean) =>
+export const textoConexao = (estado: EstadoAoVivo, reconectando: boolean) =>
   estado === 'lendo' ? 'Ao vivo' : reconectando ? 'Reconectando' : estado === 'erro' ? 'Sem sinal'
     : estado === 'parado' ? 'Desconectado' : 'Conectando';
 
@@ -101,12 +102,12 @@ export function AcoesAoVivo({ aoSalvar, salvarDesligado }: { aoSalvar: () => voi
   );
 }
 
-function AvisoPausa({ desde }: { desde: number }) {
+export function AvisoPausa({ desde }: { desde: number }) {
   return <p class="nw-aviso-pausa" role="status"><Ic n="Pause" t={15} />Tela pausada às {horaLocal(desde)}. A gravação continua.</p>;
 }
 
 /** Sem leitura do instrumento: hora da última leitura recebida (a curva para nela). */
-function AvisoSemSinal({ nome, ultima, reconectando }: { nome: string; ultima: number | null; reconectando: boolean }) {
+export function AvisoSemSinal({ nome, ultima, reconectando }: { nome: string; ultima: number | null; reconectando: boolean }) {
   return (
     <p class="nw-aviso-sinal" role="status">
       <Ic n="CloudOff" t={16} />
@@ -163,7 +164,7 @@ export function Dispositivos() {
       {!bt && <p class="nw-info">O Bluetooth dos instrumentos precisa do app instalado (APK 0.1.40 ou mais novo).</p>}
       {(m.erro && m.estado === 'erro' && !m.reconectando) && <p class="nw-info nw-erro" role="alert">{m.erro}</p>}
       {(v.erro && v.estado === 'erro' && !v.reconectando) && <p class="nw-info nw-erro" role="alert">{v.erro}</p>}
-      {(a.erro && a.estado === 'erro' && !a.reconectando) && <p class="nw-info nw-erro" role="alert">{a.erro}</p>}
+      {(a.erro && a.estado === 'erro' && !a.reconectando) && <p class="nw-info nw-erro" role="alert">{comCaminho(a.erro)}</p>}
     </>
   );
 }
@@ -332,7 +333,10 @@ export function GraficoNew({ cfg, aoSalvar }: { cfg: Config; aoSalvar: () => voi
   const k = canal === 'k';
   const valsA = k ? s.sa : s.baixa, valsB = k ? s.sr : s.alta;
   const cores = k ? [COR.sa, COR.sr] : [COR.baixa, COR.alta];
-  const nomes = k ? ['Superaquec.', 'Sub-resfr.'] : ['Baixa · LP', 'Alta · HP'];
+  // O tema Manifold usa os mesmos nomes da tela Medir; o New, as siglas do manifold.
+  const m = noManifold();
+  const [LP, HP, SH] = m ? ['Baixa', 'Alta', 'SA'] : ['LP', 'HP', 'SH'];
+  const nomes = k ? ['Superaquec.', 'Sub-resfr.'] : m ? ['Baixa', 'Alta'] : ['Baixa · LP', 'Alta · HP'];
   const todos = [...valsA, ...valsB].filter((v): v is number => v !== null);
   const hi = k ? topoEscala(Math.max(...todos.map(Math.abs), 0), 5, 10) : topoEscala(Math.max(0, ...todos), PASSO_ESCALA[u], PASSO_ESCALA[u]);
   const lo = k ? Math.min(0, Math.floor(Math.min(0, ...todos) / 5) * 5) : 0;
@@ -360,7 +364,7 @@ export function GraficoNew({ cfg, aoSalvar }: { cfg: Config; aoSalvar: () => voi
       <div class="nw-linha">
         <div class="nw-seg nw-seg-justo" role="group" aria-label="Grandezas">
           <button type="button" aria-pressed={!k} onClick={() => { setCanal('pressao'); setVisivel([true, true]); }}>Pressões</button>
-          <button type="button" aria-pressed={k} onClick={() => { setCanal('k'); setVisivel([true, true]); }}>SH e SR</button>
+          <button type="button" aria-pressed={k} onClick={() => { setCanal('k'); setVisivel([true, true]); }}>{SH} e SR</button>
         </div>
         <Cronometro s={tempoReg} />
       </div>
@@ -391,12 +395,12 @@ export function GraficoNew({ cfg, aoSalvar }: { cfg: Config; aoSalvar: () => voi
         </div>
         <div class="nw-cursor" aria-live="polite">
           {pc ? <><b>{horaLocal(pc.quando)}</b>
-            {k ? <><span style={`color:${COR.sa}`}>SH {fmtN(pc.sa)} K</span><span style={`color:${COR.sr}`}>SR {fmtN(pc.sr)} K</span></>
-              : <><span style={`color:${COR.baixa}`}>LP {fmtN(pc.baixa, casas)} {uni}</span><span style={`color:${COR.alta}`}>HP {fmtN(pc.alta, casas)} {uni}</span></>}</>
+            {k ? <><span style={`color:${COR.sa}`}>{SH} {fmtN(pc.sa)} K</span><span style={`color:${COR.sr}`}>SR {fmtN(pc.sr)} K</span></>
+              : <><span style={`color:${COR.baixa}`}>{LP} {fmtN(pc.baixa, casas)} {uni}</span><span style={`color:${COR.alta}`}>{HP} {fmtN(pc.alta, casas)} {uni}</span></>}</>
             : <span>{fonte ? 'Sem leitura neste instante' : 'Conecte o manifold: a gravação começa sozinha.'}</span>}
         </div>
       </div>
-      {fonte && <p class="nw-info">SH e SR calculados com {dadosFluido(s.fluido).rotulo}{(aoVivo ? cfg.fluidoManual : fonte.fluidoManual) ? ', escolhido à mão' : ''}.</p>}
+      {fonte && <p class="nw-info">{SH} e SR calculados com {dadosFluido(s.fluido).rotulo}{(aoVivo ? cfg.fluidoManual : fonte.fluidoManual) ? ', escolhido à mão' : ''}.</p>}
       <section class="nw-secao nw-ultimas">
         <div class="nw-linha">
           <h3 class="nw-h3">Últimas leituras</h3>
@@ -406,7 +410,7 @@ export function GraficoNew({ cfg, aoSalvar }: { cfg: Config; aoSalvar: () => voi
           </button>
         </div>
         <table class="nw-tabela">
-          <thead><tr><th>Hora</th><th>LP</th><th>HP</th><th>SH</th><th>SR</th></tr></thead>
+          <thead><tr><th>Hora</th><th>{LP}</th><th>{HP}</th><th>{SH}</th><th>SR</th></tr></thead>
           <tbody>
             {recentes.length ? recentes.map((p) => (
               <tr><td>{horaLocal(p!.quando)}</td><td style={`color:${COR.baixa}`}>{fmtN(p!.baixa, casas)}</td><td style={`color:${COR.alta}`}>{fmtN(p!.alta, casas)}</td>
@@ -536,7 +540,7 @@ function tracoVac(j: number): string {
   return `M${p(j % 5 ? 76 : 72)} L${p(80)}`;
 }
 
-function FolhaMeta({ aberta, aoFechar }: { aberta: boolean; aoFechar: () => void }) {
+export function FolhaMeta({ aberta, aoFechar }: { aberta: boolean; aoFechar: () => void }) {
   const [txt, setTxt] = useState(String(lerMetaVacuo()));
   useEffect(() => { if (aberta) setTxt(String(lerMetaVacuo())); }, [aberta]);
   const n = Number(txt.replace(/\D/g, ''));

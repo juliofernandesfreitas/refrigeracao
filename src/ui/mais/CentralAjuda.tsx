@@ -3,7 +3,9 @@ import { SecaoMenu } from '../comp/Menu';
 import { Expansivel } from '../comp/Expansivel';
 import { Icone } from '../comp/Icone';
 import { ABAS_DICAS, dicasDaTela } from '../dicas';
-import { ABAS_GUIA, buscarDicas, buscarDuvidas, buscarGuia } from '../faq';
+import { comCaminho, noManifold } from '../caminhos';
+import { DICAS_POR_ABA_MANIFOLD } from '../manifold/telas';
+import { ABAS_GUIA, ABAS_GUIA_MANIFOLD, buscarDicas, buscarDuvidas, buscarGuia } from '../faq';
 
 /**
  * Ajustes › Central de ajuda: busca, dúvidas frequentes (perguntas que abrem a resposta) e todas as dicas por aba.
@@ -11,9 +13,10 @@ import { ABAS_GUIA, buscarDicas, buscarDuvidas, buscarGuia } from '../faq';
  */
 export function CentralAjuda() {
   const [busca, setBusca] = useState('');
+  const manifold = noManifold();
   const buscando = busca.trim() !== '';
-  const duvidas = buscarDuvidas(busca);
-  const passos = buscarGuia(busca);
+  const duvidas = buscarDuvidas(busca, manifold);
+  const passos = buscarGuia(busca, manifold);
   const achadas = new Set(buscarDicas(busca).map((d) => d.id));
 
   return (
@@ -47,7 +50,7 @@ export function CentralAjuda() {
           </ol>
           {!buscando && (
             <ul class="novidade-itens guia-abas">
-              {ABAS_GUIA.map((a) => <li key={a.nome}><strong>{a.nome}:</strong> {a.texto}</li>)}
+              {(manifold ? ABAS_GUIA_MANIFOLD : ABAS_GUIA).map((a) => <li key={a.nome}><strong>{a.nome}:</strong> {a.texto}</li>)}
             </ul>
           )}
         </SecaoMenu>
@@ -63,7 +66,7 @@ export function CentralAjuda() {
         </SecaoMenu>
       )}
 
-      {ABAS_DICAS.map((aba) => {
+      {(manifold ? DICAS_POR_ABA_MANIFOLD : ABAS_DICAS).map((aba) => {
         const linhas = aba.telas.flatMap((t) => dicasDaTela(t.tela).filter((d) => achadas.has(d.id)).map((d) => ({ t, d })));
         if (linhas.length === 0) return null;
         return (
@@ -74,7 +77,7 @@ export function CentralAjuda() {
                   <span class="menu-item-icone"><Icone nome={d.icone} /></span>
                   <span class="menu-item-texto">
                     <span class="menu-item-titulo">{t.nome}: {d.titulo}</span>
-                    <span class="menu-item-sub">{d.texto}</span>
+                    <span class="menu-item-sub">{comCaminho(d.texto)}</span>
                   </span>
                 </div>
               </div>

@@ -1,5 +1,6 @@
 import { useState } from 'preact/hooks';
 import { Icone } from './Icone';
+import { comCaminho } from '../caminhos';
 import { dicasDaTela, pendentesDaTela, useDicas, type TelaDica } from '../dicas';
 
 /** Telas cujo cartão o técnico minimizou nesta sessão (a dica continua pendente para a próxima vez). */
@@ -49,7 +50,7 @@ export function DicaContextual({ tela, reaberta, aoFecharReaberta }: { tela: Tel
           <span class="dica-icone"><Icone nome={d.icone} tamanho={20} /></span>
           <div class="dica-corpo">
             <h2 class="dica-titulo">{d.titulo}</h2>
-            <p class="dica-texto">{d.texto}</p>
+            <p class="dica-texto">{comCaminho(d.texto)}</p>
           </div>
         </div>
       ))}

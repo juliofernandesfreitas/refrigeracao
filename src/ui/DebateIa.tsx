@@ -3,6 +3,7 @@
  * as hipóteses e o que o técnico já conferiu; responde, sugere conferências para marcar e a próxima medição.
  * Quem mexe na lista continua sendo o técnico: a sugestão só vira conferência se ele tocar.
  */
+import { comCaminho } from './caminhos';
 import { useEffect, useRef, useState } from 'preact/hooks';
 import type { Falha, Leituras } from '../core/diagnostico';
 import type { Perfil } from '../core/perfis';
@@ -83,7 +84,7 @@ export function FolhaDebate({ falha, aoFechar, perfil, l, d, contestacao, aoMuda
       <div class="debate">
         <p class="contestar-falha">{falha.nome}</p>
         <p class="nota ajuda">A IA recebe as leituras, as contas, as hipóteses e o que você conferiu. Ela pode errar: a decisão é sua.</p>
-        {!ia && <p class="alerta atencao">Nenhuma IA está ligada no site do app. Veja em Mais › Configurações.</p>}
+        {!ia && <p class="alerta atencao">Nenhuma IA está ligada no site do app. Veja em {comCaminho('Mais › Configurações')}.</p>}
 
         <div class="debate-conversa" aria-live="polite">
           {conversa.map((m) => (

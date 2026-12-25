@@ -15,6 +15,20 @@ export interface Novidade {
 
 export const NOVIDADES: readonly Novidade[] = [
   {
+    id: '2026-12-25 06:10',
+    versao: '0.1.181',
+    titulo: 'Tema novo: Manifold, com quatro abas',
+    itens: [
+      'O app fica em quatro abas embaixo: Início, Medir, Ferramentas e Serviços. Os Ajustes ficam na engrenagem do Início.',
+      'Medir junta Leituras e Ao vivo: baixa à esquerda, alta à direita, e o SA e o SR logo embaixo, digitando ou com o manifold ligado.',
+      'O botão amarelo mostra a causa mais provável. Toque nele para ver como confirmar.',
+      'Ferramentas tem busca: digite a ferramenta, o gás ou o modelo do compressor ou do controlador.',
+      'Serviços › Histórico junta os atendimentos e as gravações numa lista só.',
+      'A gravação e o botão Encerrar ficam numa faixa só, em cima das abas.',
+      'Tem claro, escuro e automático. Para usar: Ajustes › Aparência › Manifold. Os outros temas continuam iguais.',
+    ],
+  },
+  {
     id: '2026-12-25 06:00',
     versao: '0.1.180',
     titulo: 'Relógio: quatro temas novos de letra grande',

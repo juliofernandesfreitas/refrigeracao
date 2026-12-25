@@ -1,3 +1,4 @@
+import { comCaminho } from './caminhos';
 import { useLayoutEffect, useState } from 'preact/hooks';
 import { Folha } from './comp/Folha';
 import { Icone } from './comp/Icone';
@@ -12,9 +13,9 @@ export function CartaoSalvar({ atual, aoAbrir }: { atual: Atendimento | undefine
       <p class="nota">
         {atual
           ? `Continuando "${atual.local || 'sem local'}", salvo em ${dataHora(atual.atualizado)}. Salve de novo para guardar o que mudou.`
-          : 'Guarda no celular as leituras do Diagnóstico e da Estática, com o resultado de agora, ligadas ao cliente e ao aparelho. Depois dá para comparar com as próximas visitas.'}
+          : comCaminho('Guarda no celular as leituras do Diagnóstico e da Estática, com o resultado de agora, ligadas ao cliente e ao aparelho. Depois dá para comparar com as próximas visitas.')}
       </p>
-      <button type="button" class="botao botao-principal" onClick={aoAbrir}><Icone nome="prancheta" />{atual ? 'Salvar alterações' : 'Salvar no histórico'}</button>
+      <button type="button" class="botao botao-principal" onClick={aoAbrir}><Icone nome="prancheta" />{atual ? 'Salvar alterações' : comCaminho('Salvar no histórico')}</button>
     </section>
   );
 }
@@ -94,7 +95,7 @@ export function FolhaSalvar({ aberta, aoFechar, atual, cadastro, equipamentoId, 
   });
   const comAparelho = escolha !== '';
   return (
-    <Folha aberta={aberta} titulo={atual ? 'Salvar alterações' : 'Salvar no histórico'} aoFechar={aoFechar} rotuloFechar="Cancelar">
+    <Folha aberta={aberta} titulo={atual ? 'Salvar alterações' : comCaminho('Salvar no histórico')} aoFechar={aoFechar} rotuloFechar="Cancelar">
       <label class="campo-livre">
         <span class="campo-rotulo">Aparelho</span>
         <select value={escolha} onChange={(e) => setEscolha((e.currentTarget as HTMLSelectElement).value)}>
@@ -128,7 +129,7 @@ export function FolhaSalvar({ aberta, aoFechar, atual, cadastro, equipamentoId, 
             <span class="campo-rotulo">Número de série, tag ou QR Code</span>
             <input type="text" value={novo.serie} autocomplete="off" onInput={mudar('serie')} />
           </label>
-          <p class="nota ajuda">Entram sozinhos do Diagnóstico: {padrao.resumo}. Mais dados do aparelho podem ser preenchidos depois, em Serviço › Equipamentos.</p>
+          <p class="nota ajuda">{comCaminho('Entram sozinhos do Diagnóstico')}: {padrao.resumo}. Mais dados do aparelho podem ser preenchidos depois, em {comCaminho('Serviço › Equipamentos')}.</p>
         </div>
       )}
       {!comAparelho && (
@@ -146,10 +147,10 @@ export function FolhaSalvar({ aberta, aoFechar, atual, cadastro, equipamentoId, 
       <p class="nota ajuda">
         {comAparelho
           ? 'A visita entra na linha do tempo do aparelho e dá para comparar com as outras. Fluido, tipo de sistema, altitude e todas as leituras entram sozinhos.'
-          : 'Sem aparelho, a visita fica só em Atendimentos. Escolha um aparelho para montar o histórico dele. Fluido, tipo de sistema, altitude e todas as leituras entram sozinhos.'}
+          : comCaminho('Sem aparelho, a visita fica só em Atendimentos. Escolha um aparelho para montar o histórico dele. Fluido, tipo de sistema, altitude e todas as leituras entram sozinhos.')}
       </p>
       <div class="dados-acoes">
-        <button type="button" class="botao botao-principal" disabled={!podeSalvar} onClick={() => salvar(false)}>{atual ? 'Salvar alterações' : 'Salvar no histórico'}</button>
+        <button type="button" class="botao botao-principal" disabled={!podeSalvar} onClick={() => salvar(false)}>{atual ? 'Salvar alterações' : comCaminho('Salvar no histórico')}</button>
         {atual && <button type="button" class="botao botao-secundario" disabled={!podeSalvar} onClick={() => salvar(true)}>Salvar como novo</button>}
       </div>
     </Folha>

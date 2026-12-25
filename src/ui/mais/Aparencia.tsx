@@ -1,4 +1,4 @@
-import type { Tema } from '../tema';
+import { LUZES, useLuz, type Tema } from '../tema';
 import type { Cabecalho } from '../cabecalho';
 import { SecaoMenu, LinhaMenu } from '../comp/Menu';
 import { EscolhaTema } from '../comp/EscolhaTema';
@@ -13,20 +13,32 @@ export function Aparencia({ tema, setTema, cab, setCab }: {
 }) {
   const [contorno, setContorno] = useContorno();
   const taxa = useTaxaEscolhida();
+  const [luz, setLuz] = useLuz();
+  // O Manifold tem claro e escuro no mesmo tema; o cabeçalho e o contorno são dos outros.
+  const manifold = tema === 'manifold';
   return (
     <SecaoMenu titulo="Personalização" id="aparencia-config">
       <div class="menu-bloco"><EscolhaTema valor={tema} aoEscolher={setTema} /></div>
-      <LinhaMenu titulo="Cabeçalho" sub="O que aparece no contexto do topo e se ele fica fixo" empilhar>
+      {manifold && (
+        <LinhaMenu titulo="Claro ou escuro" sub="No automático, segue o celular" empilhar>
+          <div class="chips" role="group" aria-label="Claro ou escuro">
+            {LUZES.map((l) => (
+              <button type="button" key={l.id} class={`chip ${luz === l.id ? 'ativo' : ''}`} aria-pressed={luz === l.id} onClick={() => setLuz(l.id)}>{l.nome}</button>
+            ))}
+          </div>
+        </LinhaMenu>
+      )}
+      {!manifold && <LinhaMenu titulo="Cabeçalho" sub="O que aparece no contexto do topo e se ele fica fixo" empilhar>
         <ItensCabecalho cab={cab} setCab={setCab} />
-      </LinhaMenu>
-      <LinhaMenu titulo="Contorno" sub="Linha em volta das caixas: cores da bandeira ou laranja papaya" empilhar>
+      </LinhaMenu>}
+      {!manifold && <LinhaMenu titulo="Contorno" sub="Linha em volta das caixas: cores da bandeira ou laranja papaya" empilhar>
         <div class="chips" role="group" aria-label="Contorno">
           {ESTILOS_CONTORNO.map((e) => (
             <button type="button" key={e.id} class={`chip ${contorno === e.id ? 'ativo' : ''}`} aria-pressed={contorno === e.id}
               onClick={() => setContorno(e.id)}>{e.nome}</button>
           ))}
         </div>
-      </LinhaMenu>
+      </LinhaMenu>}
       <LinhaMenu titulo="Taxa da tela" sub={resumoTaxa(taxa.escolhida, taxa.info, taxa.nativo)} empilhar>
         <div class="chips" role="group" aria-label="Taxa da tela">
           {TAXAS_ESCOLHA.map((t) => (

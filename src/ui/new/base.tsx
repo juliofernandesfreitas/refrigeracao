@@ -9,8 +9,11 @@ import { useEffect, useMemo, useState } from 'preact/hooks';
 import { GLIFOS, type NomeGlifo } from './glifos';
 import { arco, anguloDe, areaSob, curvas, polar, tracos } from './geometria';
 
-/** Cores das leituras (Guia de layout). */
-export const COR = { baixa: '#40BDFF', alta: '#FF626B', sa: '#FF993F', sr: '#59E4A1', vacuo: '#48E1CB', texto: '#F6F9FF', suave: '#B1BECE' } as const;
+/** Cores das leituras (Guia de layout). O tema Manifold troca as variáveis --graf-*; sem elas valem as do New. */
+export const COR = {
+  baixa: 'var(--graf-baixa, #40BDFF)', alta: 'var(--graf-alta, #FF626B)', sa: 'var(--graf-sa, #FF993F)', sr: 'var(--graf-sr, #59E4A1)',
+  vacuo: 'var(--graf-vacuo, #48E1CB)', texto: 'var(--graf-texto, #F6F9FF)', suave: 'var(--graf-suave, #B1BECE)',
+} as const;
 
 export function Ic({ n, t = 22, cor = 'currentColor', esp = 1.9, classe }: { n: NomeGlifo; t?: number; cor?: string; esp?: number; classe?: string }) {
   return (
@@ -194,10 +197,10 @@ export function Grafico({ largura, altura, series, lo, hi, minutos, escala = tru
           </linearGradient>
         ))}
       </defs>
-      {verticais.map((xx) => <path d={`M${xx.toFixed(1)} ${y0}v${h}`} stroke="#324050" stroke-width=".9" stroke-dasharray="3 4" />)}
+      {verticais.map((xx) => <path d={`M${xx.toFixed(1)} ${y0}v${h}`} stroke="var(--graf-grade, #324050)" stroke-width=".9" stroke-dasharray="3 4" />)}
       {escala && [0, 1, 2, 3, 4].map((j) => {
         const vv = lo + ((hi - lo) * j) / 4;
-        return <path d={`M${x0} ${y(vv).toFixed(1)}h${w}`} stroke="#2d3949" stroke-width=".9" />;
+        return <path d={`M${x0} ${y(vv).toFixed(1)}h${w}`} stroke="var(--graf-grade, #2d3949)" stroke-width=".9" />;
       })}
       {meta !== null && meta >= lo && meta <= hi && <path stroke={COR.sr} stroke-width="1.5" stroke-dasharray="6 5" d={`M${x0} ${y(meta).toFixed(1)}h${w}`} />}
       {series.map((s, j) => {
@@ -214,12 +217,12 @@ export function Grafico({ largura, altura, series, lo, hi, minutos, escala = tru
         );
       })}
       {escala && (
-        <g fill="#AFBED0" font-size="12.5" class="nw-grafico-rotulos">
+        <g fill="var(--graf-suave, #AFBED0)" font-size="12.5" class="nw-grafico-rotulos">
           {verticais.map((xx, j) => <text x={xx} y={altura - 5} text-anchor={j === 0 ? 'start' : j === 3 ? 'end' : 'middle'}>{rotX(j)}</text>)}
           {[0, 1, 2, 3, 4].map((j) => { const vv = lo + ((hi - lo) * j) / 4; return <text x={x0 - 8} y={y(vv) + 4} text-anchor="end">{formatoY(vv)}</text>; })}
         </g>
       )}
-      {cursor !== null && <path stroke="#e4ecf6" stroke-dasharray="3 3" d={`M${x(cursor).toFixed(1)} ${y0}v${h}`} />}
+      {cursor !== null && <path stroke="var(--graf-texto, #e4ecf6)" stroke-dasharray="3 3" d={`M${x(cursor).toFixed(1)} ${y0}v${h}`} />}
     </svg>
   );
 }

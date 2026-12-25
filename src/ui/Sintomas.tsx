@@ -3,6 +3,7 @@
  * numa folha, as causas mais comuns em ordem e o que medir primeiro. O relato fica no atendimento
  * e o Resultado marca as hipóteses que combinam com ele.
  */
+import { comCaminho } from './caminhos';
 import type { Perfil } from '../core/perfis';
 import { SINTOMAS, causasDoSintoma, medirPrimeiro, type Sintoma } from '../core/sintomas';
 import { Folha } from './comp/Folha';
@@ -97,7 +98,7 @@ export function FolhaSintoma({ aberta, sintoma, perfil, aoFechar }: {
           </div>
         ))}
       </section>
-      <p class="nota">As leituras que ajudam neste relato já sobem para o topo do Diagnóstico. No Resultado, as hipóteses que combinam com o relato ficam marcadas.</p>
+      <p class="nota">{comCaminho('As leituras que ajudam neste relato já sobem para o topo do Diagnóstico. No Resultado, as hipóteses que combinam com o relato ficam marcadas.')}</p>
       <button type="button" class="botao botao-principal" onClick={aoFechar}>Ir para as leituras</button>
     </Folha>
   );
