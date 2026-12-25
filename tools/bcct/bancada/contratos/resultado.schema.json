@@ -1,0 +1,182 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://bcct.invalid/bancada/resultado.schema.json",
+  "title": "C6 · Resultado de métrica",
+  "description": "Uma métrica medida pela bancada, com os casos contados, o intervalo, o domínio, os oráculos conferidos por hash e o que ela significa. Sem porcentagem: proporção é fração.",
+  "type": "object",
+  "$ref": "comum.schema.json#/$defs/cabecalho",
+  "required": [
+    "contrato",
+    "situacao",
+    "metrica",
+    "definicao",
+    "tipo_de_metrica",
+    "natureza_do_escore",
+    "evidencia_de_calibracao",
+    "classe",
+    "independencia",
+    "conjunto",
+    "lacre",
+    "amostragem",
+    "semente",
+    "dependencia_entre_casos",
+    "total_de_casos",
+    "excluidos",
+    "numerador",
+    "denominador",
+    "valor",
+    "grz",
+    "unidade",
+    "intervalo",
+    "interpretacao_do_intervalo",
+    "dominio_avaliado",
+    "dominio_pendencias",
+    "abrangencia",
+    "versoes"
+  ],
+  "properties": {
+    "contrato": {"const": "C6"},
+    "situacao": {"$ref": "comum.schema.json#/$defs/situacao"},
+    "metrica": {"$ref": "https://bcct.invalid/esquemas/comum.schema.json#/$defs/nomeCurto"},
+    "definicao": {"$ref": "comum.schema.json#/$defs/texto"},
+    "tipo_de_metrica": {
+      "description": "continua: RMSE, erro máximo, viés, En…; calibracao: Brier, ECE… (BCCT-08 §5.4).",
+      "enum": ["proporcao", "continua", "calibracao"]
+    },
+    "natureza_do_escore": {
+      "description": "O que o avaliado devolve. O índice do diagnóstico é heuristica-nao-calibrada (RSV-0046). probabilidade-calibrada exige evidencia_de_calibracao.",
+      "enum": ["heuristica-nao-calibrada", "probabilidade-em-avaliacao", "probabilidade-calibrada", "grandeza-fisica", "nao-se-aplica"]
+    },
+    "evidencia_de_calibracao": {"description": "C6 congelado de calibração, com casos observados.", "anyOf": [{"$ref": "comum.schema.json#/$defs/arquivo"}, {"type": "null"}]},
+    "classe": {
+      "description": "BCCT-12 §7.9. Cada classe tem os seus graus de independência; regressao (modo sombra) não tem oráculo.",
+      "enum": ["verificacao-matematica", "verificacao-computacional", "comparacao-entre-modelos", "validacao-experimental", "validacao-em-campo", "regressao"]
+    },
+    "independencia": {
+      "description": "O mesmo grau dos oráculos; null em regressao.",
+      "anyOf": [{"enum": ["matematica", "implementacao", "dados", "modelo", "experimento", "campo"]}, {"type": "null"}]
+    },
+    "conjunto": {"enum": ["aberto", "reservado"]},
+    "lacre": {
+      "description": "C7 aberto; obrigatório no conjunto reservado, e só nele.",
+      "anyOf": [{"$ref": "comum.schema.json#/$defs/arquivo"}, {"type": "null"}]
+    },
+    "amostragem": {
+      "description": "grade-deterministica: casos calculados sem sorteio; sorteio-simulado: ruído sorteado, o intervalo só descreve a simulação; casos-observados: ensaios ou campo.",
+      "enum": ["grade-deterministica", "sorteio-simulado", "casos-observados"]
+    },
+    "semente": {"anyOf": [{"type": "integer", "minimum": 0}, {"type": "null"}]},
+    "dependencia_entre_casos": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["independentes", "grupos", "justificativa"],
+      "properties": {
+        "independentes": {"type": "boolean"},
+        "grupos": {
+          "description": "Quantos conglomerados (condições, equipamentos), quando os casos não são independentes.",
+          "anyOf": [{"type": "integer", "minimum": 1}, {"type": "null"}]
+        },
+        "justificativa": {"$ref": "comum.schema.json#/$defs/texto"}
+      }
+    },
+    "total_de_casos": {"type": "integer", "minimum": 0},
+    "excluidos": {
+      "type": "array",
+      "minItems": 0,
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": ["motivo", "quantidade"],
+        "properties": {"motivo": {"$ref": "comum.schema.json#/$defs/texto"}, "quantidade": {"type": "integer", "minimum": 1}}
+      }
+    },
+    "numerador": {"description": "Só em proporcao.", "anyOf": [{"type": "integer", "minimum": 0}, {"type": "null"}]},
+    "denominador": {"description": "Casos avaliados, em qualquer tipo de métrica.", "type": "integer", "minimum": 0},
+    "valor": {"anyOf": [{"type": "number"}, {"type": "null"}]},
+    "grz": {
+      "description": "null só com grz_justificativa.",
+      "anyOf": [{"$ref": "https://bcct.invalid/esquemas/comum.schema.json#/$defs/idGRZ"}, {"type": "null"}]
+    },
+    "grz_justificativa": {"$ref": "comum.schema.json#/$defs/texto"},
+    "unidade": {"description": "“1” em proporcao e calibracao.", "$ref": "comum.schema.json#/$defs/texto"},
+    "intervalo": {
+      "description": "null só sem caso avaliado.",
+      "anyOf": [
+        {
+          "type": "object",
+          "additionalProperties": false,
+          "required": ["metodo", "nivel", "inferior", "superior", "semente", "justificativa"],
+          "properties": {
+            "metodo": {
+              "description": "wilson e bootstrap supõem casos independentes; outro e nao-aplicavel explicam em justificativa.",
+              "enum": ["wilson", "bootstrap", "bootstrap-conglomerado", "estratificado", "outro", "nao-aplicavel"]
+            },
+            "nivel": {"anyOf": [{"type": "number", "exclusiveMinimum": 0, "exclusiveMaximum": 1}, {"type": "null"}]},
+            "inferior": {"anyOf": [{"type": "number"}, {"type": "null"}]},
+            "superior": {"anyOf": [{"type": "number"}, {"type": "null"}]},
+            "semente": {"anyOf": [{"type": "integer", "minimum": 0}, {"type": "null"}]},
+            "justificativa": {"$ref": "comum.schema.json#/$defs/texto"},
+            "estimativa_fora_justificativa": {
+              "description": "Só quando o valor fica fora do próprio intervalo, e só em método que permite isso (bootstrap percentil com viés, estimativa ponderada): por que ele ficou fora.",
+              "$ref": "comum.schema.json#/$defs/texto"
+            }
+          }
+        },
+        {"type": "null"}
+      ]
+    },
+    "interpretacao_do_intervalo": {"$ref": "comum.schema.json#/$defs/texto"},
+    "dominio_avaliado": {"anyOf": [{"$ref": "https://bcct.invalid/esquemas/comum.schema.json#/$defs/dominio"}, {"type": "null"}]},
+    "dominio_pendencias": {"$ref": "comum.schema.json#/$defs/pendenciasDeDominio"},
+    "abrangencia": {
+      "description": "“abrangente” não se declara aqui: só o compilador a calcula, dos pontos executados de um caso CV.",
+      "enum": ["pontual", "regional"]
+    },
+    "cobertura": {
+      "description": "Obrigatória em regional, e só nela: espaçamento máximo por eixo, com justificativa.",
+      "$ref": "https://bcct.invalid/esquemas/cv.schema.json#/properties/cobertura"
+    },
+    "versoes": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["commit", "avaliado", "autores_do_avaliado", "referencia", "oraculos"],
+      "properties": {
+        "commit": {"type": "string", "pattern": "^[0-9a-f]{40}$"},
+        "avaliado": {"$ref": "comum.schema.json#/$defs/texto"},
+        "autores_do_avaliado": {
+          "description": "Quem escreveu as regras avaliadas. Não pode ter visto o conjunto reservado (BCCT-16 §5.2).",
+          "type": "array",
+          "minItems": 1,
+          "items": {"$ref": "comum.schema.json#/$defs/frente"}
+        },
+        "referencia": {"description": "Só em regressao: com que versão se compara.", "anyOf": [{"$ref": "comum.schema.json#/$defs/texto"}, {"type": "null"}]},
+        "oraculos": {
+          "type": "array",
+          "minItems": 0,
+          "items": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": ["id", "versao", "manifesto", "sha256_manifesto", "sha256_saida"],
+            "properties": {
+              "id": {"$ref": "https://bcct.invalid/esquemas/comum.schema.json#/$defs/nomeCurto"},
+              "versao": {"type": "integer", "minimum": 1},
+              "manifesto": {
+                "description": "Arquivo C2 público. null só no conjunto reservado: o vínculo passa a ser o lacre.",
+                "anyOf": [{"$ref": "https://bcct.invalid/esquemas/comum.schema.json#/$defs/caminho"}, {"type": "null"}]
+              },
+              "sha256_manifesto": {
+                "description": "Do arquivo C2.",
+                "anyOf": [{"$ref": "https://bcct.invalid/esquemas/comum.schema.json#/$defs/sha256"}, {"type": "null"}]
+              },
+              "sha256_saida": {
+                "description": "O mesmo que o C2 declara em saida.",
+                "anyOf": [{"$ref": "https://bcct.invalid/esquemas/comum.schema.json#/$defs/sha256"}, {"type": "null"}]
+              }
+            }
+          }
+        }
+      }
+    }
+  },
+  "unevaluatedProperties": false
+}

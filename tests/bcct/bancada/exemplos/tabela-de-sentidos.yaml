@@ -1,0 +1,64 @@
+# EXEMPLO FICTÍCIO: mostra o formato. Os valores são inventados e nunca servem de evidência.
+contrato: C3
+versao_do_contrato: '0.2'
+id: exemplo-tabela
+versao: 1
+ficticio: true
+situacao: proposto
+data: '2026-12-25'
+autor: { frente: R-B, tipo: ia, ferramenta: ferramenta fictícia, modelo: não exposto pelo ambiente }
+falhas:
+  - { id: falha-de-exemplo, definicao: Falha inventada para mostrar o formato. }
+indicadores:
+  - { id: subresfriamento, definicao: Indicador citado só para mostrar o formato., grz: null, grz_justificativa: Diferença de temperatura ainda não tem GRZ., unidade: K }
+  - { id: corrente-do-compressor, definicao: Indicador citado só para mostrar o formato., grz: null, grz_justificativa: Corrente elétrica ainda não tem GRZ., unidade: A }
+linhas:
+  - falha: falha-de-exemplo
+    indicador: subresfriamento
+    sentido: aumenta
+    condicoes:
+      expansao: valvula-termostatica
+      reservatorio_de_liquido: sem
+      acumulador_de_succao: nao-informado
+      modulacao_do_compressor: velocidade-fixa
+      fluido: fluido fictício
+      natureza_do_fluido: puro
+      convencao_de_saturacao: nao-se-aplica
+      meio_de_rejeicao: ar
+      modo_de_operacao: resfriamento
+      falhas_simultaneas: []
+      equipamento: equipamento fictício
+      regime: permanente
+      severidade: nível 1 fictício
+      extras: { altitude: { valor: fictícia, definicao: Exemplo de condição que a lista não prevê. } }
+    referencia_sem_falha: mesmo equipamento fictício sem a falha
+    magnitude: { valor: '1.0', unidade: K, base: absoluta, nota: inventada }
+    tipo_de_evidencia: experimento
+    fontes:
+      - { ref: FONTE-FICTICIA, local: 'tabela 1, p. 1' }
+    evidencia_contraria: { busca: nao-procurada, nota: exemplo, fontes: [] }
+  - falha: falha-de-exemplo
+    indicador: corrente-do-compressor
+    sentido: sem-evidencia
+    condicoes:
+      expansao: nao-informada
+      reservatorio_de_liquido: nao-informado
+      acumulador_de_succao: nao-informado
+      modulacao_do_compressor: nao-informada
+      fluido: nenhum
+      natureza_do_fluido: nao-informada
+      convencao_de_saturacao: nao-informada
+      meio_de_rejeicao: nao-informada
+      modo_de_operacao: nao-informada
+      falhas_simultaneas: []
+      equipamento: nenhum
+      regime: nenhum
+      severidade: nenhuma
+      extras: {}
+    referencia_sem_falha: nenhuma
+    magnitude: null
+    tipo_de_evidencia: nenhuma
+    fontes: []
+    evidencia_contraria: { busca: nao-procurada, nota: exemplo, fontes: [] }
+limitacoes: [Exemplo sem conteúdo científico.]
+substitui: null
