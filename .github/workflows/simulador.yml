@@ -5,8 +5,9 @@ name: Simulador Vulkan (validação)
 on:
   push:
     branches: [feat/simulador-vulkan]
+  # A main entra aqui para um PR ser validado antes do merge, que publica o APK (R-02).
   pull_request:
-    branches: [feat/simulador-vulkan]
+    branches: [feat/simulador-vulkan, main]
   workflow_dispatch:
 
 permissions:
