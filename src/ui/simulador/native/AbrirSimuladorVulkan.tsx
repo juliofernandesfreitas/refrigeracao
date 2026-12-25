@@ -59,7 +59,7 @@ export function AbrirSimuladorVulkan({ estado, acessorios, titulo, aoMudar }: Pr
   };
 
   return (
-    <div>
+    <div class="simulador-vulkan-lab">
       <button type="button" class="botao botao-secundario" disabled={abrindo} onClick={() => void abrir()}>Abrir simulador em Vulkan (Lab)</button>
       <p class="ajuda">Mostra esta montagem e este cenário em tela cheia, desenhados pela placa de vídeo. Os dados são os mesmos do simulador.</p>
       {falha && (

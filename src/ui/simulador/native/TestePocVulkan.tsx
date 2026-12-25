@@ -43,7 +43,7 @@ export function TestePocVulkan({ aoMudar }: { aoMudar: (aberta: boolean) => void
   };
 
   return (
-    <div>
+    <div class="simulador-vulkan-lab">
       <button type="button" class="botao botao-secundario" disabled={abrindo} onClick={() => void abrir()}>Teste PoC Vulkan (Lab)</button>
       <p class="ajuda">Desenho sintético para testar a placa de vídeo do aparelho. Não usa leituras nem muda o simulador.</p>
       {falha && (
