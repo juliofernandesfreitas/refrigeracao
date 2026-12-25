@@ -1,6 +1,6 @@
 # F2-RB-2 · Fila acumulada da frente R-B
 
-**Para:** Antigravity, quando voltar. **De:** integração. **Base:** a ponta de `bcct/r-integracao`.
+**Para:** Antigravity, de volta em 2026-12-25. **De:** integração. **Base:** a ponta de `bcct/r-integracao`.
 
 O Júlio decidiu em 2026-12-25 não trocar o executor da R-B: o que depende dela é pulado e se acumula aqui. A integração atualiza esta fila a cada entrega da R-A. Item conferido não é apagado: recebe a data e o arquivo da revisão.
 
@@ -12,7 +12,16 @@ Enquanto a fila não for conferida, nada do que está nela conta como revisado. 
 2. `git fetch origin`. Na branch `bcct/r-b-oraculos`, `git merge origin/bcct/r-integracao`, sem rebase nem `--force`.
 3. `npm ci` e `npm test`. As únicas falhas aceitas são as marcadas como esperadas (`it.fails`): hoje, sete, todas em `tests/bcct/adversariais-r/contratos.test.ts`. Qualquer outra é achado.
 
-**Não abra `src/core/diagnostico.ts`** antes de entregar os itens 6 e 7. A tabela serve para conferir o diagnóstico; quem o lê primeiro deixa de ser independente.
+**Não consulte o diagnóstico do app antes de entregar os itens 6 e 7.** A tabela serve para conferi-lo; quem o lê primeiro deixa de ser independente. Não é só o `src/core/diagnostico.ts`: o conteúdo dele está repetido em outros lugares. Até a entrega, não abra nem inclua em buscas de texto:
+
+- `src/` inteiro, e `tests/` fora de `tests/bcct/` (rodar `npm test` pode);
+- BCCT-01, BCCT-02, BCCT-04 e BCCT-08;
+- `docs/teoria/`;
+- na PQ-03 do BCCT-07, leia só **Perguntas** e **Fontes a obter**; pule Contexto e Hipótese.
+
+`bcct/causais/` e `bcct/regras/` também trazem sentidos de falha já registrados: não parta deles; abra a fonte.
+
+Se você já leu algum desses, nesta sessão ou em outra de que se lembre, **declare na revisão** quais. Não impede o trabalho, mas diz quanto a tabela é independente.
 
 ## Conferir o que já foi feito
 

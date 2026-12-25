@@ -27,7 +27,7 @@ evidencias:
   local: docs/bcct/coordenacao/revisoes/F2-fontes-rsv0080-rsv0081-por-r-b.md
   nota: 'seção 4'
 criterio_de_encerramento: 'Fila F2-RB-2 conferida, tabela de sentidos entregue e correções conferidas.'
-proxima_acao: 'O Antigravity confere a fila F2-RB-2 quando voltar; a integração a mantém atualizada.'
+proxima_acao: 'O Antigravity executa a fila F2-RB-2, começando pela tabela de sentidos; a integração a mantém atualizada.'
 etapa_prevista: 'Fase 2 da etapa R'
 responsavel: Júlio (decisão)
 dependencias: []
@@ -49,5 +49,8 @@ historico:
   estado: Aberta
 - data: '2026-12-25'
   evento: 'O Júlio decidiu manter a frente R-B com o Antigravity: o que depende dela é pulado e se acumula na fila F2-RB-2 até ele voltar.'
+  estado: Aberta
+- data: '2026-12-25'
+  evento: 'O Júlio informou que o Antigravity voltou. A fila passou a listar os documentos que repetem a matriz do diagnóstico, que ele não deve ler antes de entregar a tabela.'
   estado: Aberta
 atualizado: '2026-12-25'

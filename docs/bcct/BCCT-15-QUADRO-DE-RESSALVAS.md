@@ -1,6 +1,6 @@
 # BCCT-15 · Quadro de Ressalvas Científicas e Técnicas
 
-**Base de Conhecimento Científico e Técnico (BCCT)** · versão 1.13 · 2026-12-25
+**Base de Conhecimento Científico e Técnico (BCCT)** · versão 1.14 · 2026-12-25
 
 | Campo | Valor |
 |---|---|
@@ -247,3 +247,4 @@ O Júlio informou que a auditoria externa do quadro foi concluída, com aprovaç
 | 1.11 | 2026-12-25 | RSV-0090: decisão do Júlio de esperar o Antigravity, com fila acumulada. Critério de encerramento anterior: “Frente R-B com executor definido pelo Júlio, tabela de sentidos entregue e correções conferidas.” |
 | 1.12 | 2026-12-25 | PR 164 integrado: RSV-0092 aberta (a máquina sem falha não tem contrato nem fonte) |
 | 1.13 | 2026-12-25 | PR 171 integrado: evento e próxima ação na RSV-0092; RSV-0093 aberta (a tabela de sentidos não tem ponto de operação) |
+| 1.14 | 2026-12-25 | RSV-0090: volta do Antigravity e próxima ação. Continua aberta |

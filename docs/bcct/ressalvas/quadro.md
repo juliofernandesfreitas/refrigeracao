@@ -95,7 +95,7 @@ IDs históricos distintos vinculados aos cartões ativos: 103.
 | [RSV-0066](#rsv-0066) | alta | Aberta | Revisão humana real e autorização: tudo em R0/A0 | K-AUD-07, AF-08, P-07 | Depende de revisores humanos. |
 | [RSV-0067](#rsv-0067) | alta | Planejada | Bancada reservada de casos CV | — | Lacrar o primeiro conjunto quando houver casos, com guarda do Júlio. |
 | [RSV-0076](#rsv-0076) | alta | Aberta | ACH-02 · Na mesma tela, a lista de hipóteses e o simulador podem apontar causas diferentes | ACH-02 | Aguardar decisão do Júlio; não alterar regras de diagnóstico sem aprovação. |
-| [RSV-0090](#rsv-0090) | alta | Aberta | Antigravity indisponível: tabela de sentidos sem executor e correções sem segunda conferência | PQ-03 | O Antigravity confere a fila F2-RB-2 quando voltar; a integração a mantém atualizada. |
+| [RSV-0090](#rsv-0090) | alta | Aberta | Antigravity indisponível: tabela de sentidos sem executor e correções sem segunda conferência | PQ-03 | O Antigravity executa a fila F2-RB-2, começando pela tabela de sentidos; a integração a mantém atualizada. |
 | [RSV-0092](#rsv-0092) | alta | Aberta | Os valores da máquina sem falha não têm contrato nem fonte | RSV-0090 | A R-B confere o contrato C8 proposto (fila F2-RB-2, item 10) e busca os valores (item 7); depois, aceite do Júlio. |
 | [RSV-0093](#rsv-0093) | alta | Aberta | A tabela de sentidos não tem campo para o ponto de operação do ensaio | RSV-0092 | R-A propõe na versão 0.4, junto com V1 a V6; até lá, a R-B escreve o ponto em extras, nos dois documentos. |
 | [RSV-0002](#rsv-0002) | média | A confirmar | ACH-J02 · Promoção a E2 sem os requisitos documentais | ACH-J02 | Obter as sondas originais da auditoria da J e reexecutá-las contra o compilador atual (depende de autorização). |
@@ -2931,7 +2931,7 @@ Nenhum cartão.
 | Condições de ocorrência | Enquanto não houver outra ferramenta ou pessoa na frente R-B. |
 | Evidências | documento: docs/bcct/coordenacao/tarefas/F2-rb-2-fila-acumulada.md (tudo o que espera a R-B); documento: docs/bcct/coordenacao/tarefas/F2-rb-1-conferencia-e-fontes.md (parte 3, não iniciada); documento: docs/bcct/coordenacao/revisoes/F2-fontes-rsv0080-rsv0081-por-r-b.md (seção 4) |
 | Critério de encerramento | Fila F2-RB-2 conferida, tabela de sentidos entregue e correções conferidas. |
-| Próxima ação | O Antigravity confere a fila F2-RB-2 quando voltar; a integração a mantém atualizada. |
+| Próxima ação | O Antigravity executa a fila F2-RB-2, começando pela tabela de sentidos; a integração a mantém atualizada. |
 | Etapa prevista | Fase 2 da etapa R |
 | Responsável | Júlio (decisão) |
 | Dependências | — |
@@ -2941,7 +2941,7 @@ Nenhum cartão.
 | Autorização de uso | não se aplica |
 | Reverificação | nenhuma registrada |
 | Limitações residuais | A fonte AHRI-210-240-2008 foi aberta só pela R-B: o site não respondeu na segunda conferência.; Esperam a R-B: GRZ-0016 a GRZ-0024, a propagação de incerteza (PR 162) e a atualização de JCGM-101.yaml, que ainda está como alvo; o documento já foi aberto pela R-A. |
-| Histórico | 2026-12-25: Aberto na integração dos PRs 160 e 161. [Aberta] · 2026-12-25: PR 162 integrado sem revisão cruzada, por falta de executor na R-B. [Aberta] · 2026-12-25: O Júlio decidiu manter a frente R-B com o Antigravity: o que depende dela é pulado e se acumula na fila F2-RB-2 até ele voltar. [Aberta] |
+| Histórico | 2026-12-25: Aberto na integração dos PRs 160 e 161. [Aberta] · 2026-12-25: PR 162 integrado sem revisão cruzada, por falta de executor na R-B. [Aberta] · 2026-12-25: O Júlio decidiu manter a frente R-B com o Antigravity: o que depende dela é pulado e se acumula na fila F2-RB-2 até ele voltar. [Aberta] · 2026-12-25: O Júlio informou que o Antigravity voltou. A fila passou a listar os documentos que repetem a matriz do diagnóstico, que ele não deve ler antes de entregar a tabela. [Aberta] |
 | Atualizado | 2026-12-25 |
 
 ### RSV-0091
