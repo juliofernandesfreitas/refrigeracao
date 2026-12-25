@@ -112,3 +112,7 @@ Computador (Linux, `lavapipe`, *Validation Layers*). **Nada foi executado em apa
 | App no Chromium com ponte nativa simulada | o botão aparece, envia a cena de "Falta de gás" (60 KB) sem erro de página, e o renderizador nativo desenha os mesmos bytes |
 
 **Não verificado:** JNI e Kotlin em execução (só compilação e *lint*), abrir a tela no Galaxy S25 Ultra, gestos, rotação, legibilidade do texto na tela do aparelho e desempenho.
+
+## APK experimental no celular (2026-12-25)
+
+Relato do proprietário sobre o APK `versionCode` 26122506 (commit `c0fe4fc`): **"instalou e abriu"**. Ainda não há relato sobre a tela do simulador em Vulkan (botão, desenho, gestos, rotação, voltar de segundo plano) nem sobre desempenho; nada disso conta como verificado.
