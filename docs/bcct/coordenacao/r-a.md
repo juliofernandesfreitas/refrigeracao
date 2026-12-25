@@ -13,6 +13,7 @@
 | 2026-12-25 | Primeira parte da bancada: propagação de incerteza pelo GUM e por Monte Carlo ([`incerteza.ts`](../../../tools/bcct/bancada/incerteza.ts)) e sorteio com semente ([`aleatorio.ts`](../../../tools/bcct/bancada/aleatorio.ts)). Reproduz as tabelas 2, 3, 4, 8 e 9 do JCGM 101:2008 e o exemplo de G.4.1 do JCGM 100. Só leu C4 fictício | Gerador do banco sintético, com tabela de sentidos fictícia e marcada |
 | 2026-12-25 | PR #162 integrado. Gerador do banco sintético ([`banco.ts`](../../../tools/bcct/bancada/banco.ts)), testado só com tabela, referência e ruído fictícios | Decisão sobre o documento da máquina sem falha; correspondência com as falhas do app |
 | 2026-12-25 | Métricas da bancada ([`metricas.ts`](../../../tools/bcct/bancada/metricas.ts)): acerto entre os k primeiros e alarme falso, nos campos do contrato C6. Testadas só com casos e respostas inventados | O que falta depende da tabela de sentidos (R-B) |
+| 2026-12-25 | PR #164 integrado. Contrato C8, da máquina sem falha, **proposto** a pedido do Júlio (RSV-0092): esquema, regras, exemplo fictício e ligação com o gerador. Guia em [`contratos.md`](contratos.md) | Conferência da R-B e aceite do Júlio |
 
 **Não iniciado:** correspondência com as falhas do app. Sem a tabela de sentidos, não há o que fazer corresponder.
 
@@ -33,7 +34,8 @@
 
 **Pendências do gerador:**
 
-- **A máquina sem falha não tem contrato.** Os valores de referência (superaquecimento, corrente etc.) precisam de origem, fonte e dono, como os outros documentos. Proposta: um contrato novo, escrito por quem não lê o diagnóstico. Depende do aceite do Júlio.
+- **O contrato da máquina sem falha (C8) é proposta.** O gerador já só aceita os valores de partida por ele, e ele recusa documento real até ser aceito.
+- **A C3 não tem ponto de operação** (temperaturas e vazões do ensaio). Proposta para a 0.4, junto com V1 a V6.
 - O gerador não confere se o valor é fisicamente possível: um efeito maior que a referência pode dar subresfriamento negativo.
 - Uma falha por caso. Falhas simultâneas ficam fora, com o motivo.
 

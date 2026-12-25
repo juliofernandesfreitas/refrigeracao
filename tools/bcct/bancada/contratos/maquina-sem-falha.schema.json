@@ -1,0 +1,115 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://bcct.invalid/bancada/maquina-sem-falha.schema.json",
+  "title": "C8 · Máquina sem falha",
+  "description": "Valores de partida do banco sintético: uma máquina, sem falha, numa condição (RSV-0092). Cada número tem fonte com página e a escrita original, e o validador refaz a conversão. PROPOSTO: não vale para documento real enquanto estiver em EM_PROPOSTA (contratos.ts).",
+  "type": "object",
+  "$ref": "comum.schema.json#/$defs/cabecalho",
+  "required": ["contrato", "situacao", "condicoes", "sem_falha", "ponto_de_operacao", "indicadores"],
+  "properties": {
+    "contrato": {"const": "C8"},
+    "situacao": {"$ref": "comum.schema.json#/$defs/situacao"},
+    "condicoes": {
+      "description": "As da C3, sem severidade e sem falhas simultâneas. O gerador só soma o efeito de uma linha à máquina com condições iguais: “equipamento” precisa identificar a máquina ensaiada, com o mesmo texto da tabela.",
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "expansao",
+        "reservatorio_de_liquido",
+        "acumulador_de_succao",
+        "modulacao_do_compressor",
+        "fluido",
+        "natureza_do_fluido",
+        "convencao_de_saturacao",
+        "meio_de_rejeicao",
+        "modo_de_operacao",
+        "equipamento",
+        "regime",
+        "extras"
+      ],
+      "properties": {
+        "expansao": {"$ref": "tabela-de-sentidos.schema.json#/properties/linhas/items/properties/condicoes/properties/expansao"},
+        "reservatorio_de_liquido": {"$ref": "tabela-de-sentidos.schema.json#/properties/linhas/items/properties/condicoes/properties/reservatorio_de_liquido"},
+        "acumulador_de_succao": {"$ref": "tabela-de-sentidos.schema.json#/properties/linhas/items/properties/condicoes/properties/acumulador_de_succao"},
+        "modulacao_do_compressor": {"$ref": "tabela-de-sentidos.schema.json#/properties/linhas/items/properties/condicoes/properties/modulacao_do_compressor"},
+        "fluido": {"$ref": "tabela-de-sentidos.schema.json#/properties/linhas/items/properties/condicoes/properties/fluido"},
+        "natureza_do_fluido": {"$ref": "tabela-de-sentidos.schema.json#/properties/linhas/items/properties/condicoes/properties/natureza_do_fluido"},
+        "convencao_de_saturacao": {"$ref": "tabela-de-sentidos.schema.json#/properties/linhas/items/properties/condicoes/properties/convencao_de_saturacao"},
+        "meio_de_rejeicao": {"$ref": "tabela-de-sentidos.schema.json#/properties/linhas/items/properties/condicoes/properties/meio_de_rejeicao"},
+        "modo_de_operacao": {"$ref": "tabela-de-sentidos.schema.json#/properties/linhas/items/properties/condicoes/properties/modo_de_operacao"},
+        "equipamento": {"$ref": "tabela-de-sentidos.schema.json#/properties/linhas/items/properties/condicoes/properties/equipamento"},
+        "regime": {"$ref": "tabela-de-sentidos.schema.json#/properties/linhas/items/properties/condicoes/properties/regime"},
+        "extras": {"$ref": "tabela-de-sentidos.schema.json#/properties/linhas/items/properties/condicoes/properties/extras"}
+      }
+    },
+    "sem_falha": {
+      "description": "Como a fonte mostra que a máquina estava sem falha (carga conferida, ensaio de referência…).",
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["descricao", "fontes"],
+      "properties": {
+        "descricao": {"$ref": "comum.schema.json#/$defs/texto"},
+        "fontes": {"type": "array", "minItems": 1, "items": {"$ref": "comum.schema.json#/$defs/fonte"}}
+      }
+    },
+    "ponto_de_operacao": {
+      "description": "Temperaturas, umidade e vazões impostas no ensaio. Sem elas, o valor de um indicador não diz nada.",
+      "type": "array",
+      "minItems": 1,
+      "items": {"$ref": "#/$defs/medida"}
+    },
+    "indicadores": {
+      "description": "Os da tabela de sentidos, com o mesmo id, a mesma GRZ e a mesma escala. O que a fonte não traz fica fora: o gerador o deixa nulo.",
+      "type": "array",
+      "minItems": 1,
+      "items": {"$ref": "#/$defs/medida"}
+    }
+  },
+  "unevaluatedProperties": false,
+  "$defs": {
+    "medida": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["id", "definicao", "grz", "valor", "unidade", "na_fonte", "obtencao", "incerteza_declarada", "fontes"],
+      "properties": {
+        "id": {"$ref": "https://bcct.invalid/esquemas/comum.schema.json#/$defs/nomeCurto"},
+        "definicao": {"type": "string", "minLength": 10},
+        "grz": {
+          "description": "null só com grz_justificativa.",
+          "anyOf": [{"$ref": "https://bcct.invalid/esquemas/comum.schema.json#/$defs/idGRZ"}, {"type": "null"}]
+        },
+        "grz_justificativa": {"$ref": "comum.schema.json#/$defs/texto"},
+        "valor": {"$ref": "comum.schema.json#/$defs/decimal"},
+        "unidade": {"description": "Temperatura e diferença de temperatura em K.", "$ref": "comum.schema.json#/$defs/texto"},
+        "na_fonte": {
+          "description": "Valor e unidade como a fonte escreve. °C e % são aceitos aqui.",
+          "type": "object",
+          "additionalProperties": false,
+          "required": ["valor", "unidade"],
+          "properties": {
+            "valor": {"$ref": "comum.schema.json#/$defs/decimal"},
+            "unidade": {"$ref": "comum.schema.json#/$defs/texto"},
+            "conversao": {
+              "description": "Só para unidade que o leitor não conhece (°F, psi, Btu/h): valor = fator × valor na fonte + deslocamento, com a fonte do fator.",
+              "type": "object",
+              "additionalProperties": false,
+              "required": ["fator", "deslocamento", "fonte"],
+              "properties": {
+                "fator": {"$ref": "comum.schema.json#/$defs/decimal"},
+                "deslocamento": {"$ref": "comum.schema.json#/$defs/decimal"},
+                "fonte": {"$ref": "comum.schema.json#/$defs/fonte"}
+              }
+            }
+          }
+        },
+        "obtencao": {
+          "description": "especificacao: valor de catálogo ou de projeto, não medido.",
+          "enum": ["medido", "calculado-de-medidas", "modelo", "especificacao"]
+        },
+        "incerteza_declarada": {"description": "Como a fonte escreve. null: a fonte não informa.", "anyOf": [{"$ref": "comum.schema.json#/$defs/texto"}, {"type": "null"}]},
+        "fontes": {"type": "array", "minItems": 1, "items": {"$ref": "comum.schema.json#/$defs/fonte"}},
+        "nota": {"$ref": "comum.schema.json#/$defs/texto"}
+      }
+    }
+  }
+}

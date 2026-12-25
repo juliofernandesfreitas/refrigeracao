@@ -11,6 +11,7 @@ Fase 1 da etapa R ([BCCT-16](../BCCT-16-PROTOCOLO-MULTIAGENTE.md) §5.5). Escrit
 | C5 · Executor | `tools/bcct/referencia/executores.ts`, sem mudança | R-A |
 | C6 · Resultado | [`resultado`](../../../tools/bcct/bancada/contratos/resultado.schema.json) | R-A |
 | C7 · Lacre do conjunto reservado (novo) | [`lacre`](../../../tools/bcct/bancada/contratos/lacre.schema.json) | Júlio ou integração |
+| C8 · Máquina sem falha (**proposta, não aceita**) | [`maquina-sem-falha`](../../../tools/bcct/bancada/contratos/maquina-sem-falha.schema.json) | R-B |
 
 As partes comuns estão em [`comum`](../../../tools/bcct/bancada/contratos/comum.schema.json), que reutiliza `bcct/esquemas/comum.schema.json` sem alterá-lo. Há um exemplo de cada contrato em [`tests/bcct/bancada/exemplos/`](../../../tests/bcct/bancada/exemplos/). As regras que o esquema não alcança estão em [`contratos.ts`](../../../tools/bcct/bancada/contratos.ts) e [`medidas.ts`](../../../tools/bcct/bancada/medidas.ts), com testes em [`contratos.test.ts`](../../../tests/bcct/bancada/contratos.test.ts), [`probes-r-b.test.ts`](../../../tests/bcct/bancada/probes-r-b.test.ts), [`brechas-integracao.test.ts`](../../../tests/bcct/bancada/brechas-integracao.test.ts), [`lacunas-n1-n7.test.ts`](../../../tests/bcct/bancada/lacunas-n1-n7.test.ts) e [`casos-de-borda-a1-a7.test.ts`](../../../tests/bcct/bancada/casos-de-borda-a1-a7.test.ts).
 
@@ -22,6 +23,25 @@ As partes comuns estão em [`comum`](../../../tools/bcct/bancada/contratos/comum
 - **C4.** Conversão errada para incerteza-padrão, constante ou em função da leitura; Tipo A com graus de liberdade infinitos; fator k que passa do limite da distribuição; abrangência declarada que não combina com k; °C, °F ou porcentagem como unidade de incerteza; incerteza e leitura em escalas diferentes (Pa com kPa; K com °C vale); correlação esquecida entre leituras do mesmo instrumento ou da mesma referência de calibração; matriz de correlação impossível.
 - **C6.** Caso simulado apresentado como validação; classe que não combina com a independência; oráculo inexistente, trocado ou não congelado; domínio avaliado que não cabe no do oráculo, nos eixos, nas categorias ou por entrar em região excluída; estimativa fora do próprio intervalo sem explicação; métrica com valor impossível para a família e a transformação declaradas; família que contradiz o nome; casos excluídos sem conta; valor ou intervalo que não sai da contagem; zero no lugar de “não medido”; Wilson em casos dependentes; índice heurístico tratado como probabilidade; resultado de conjunto reservado sem lacre aberto.
 - **C7.** Lacre que pula estado ou volta atrás; abertura escrita por IA ou por frente que não seja `julio`; oráculos que não somam os casos do lacre; lacre com casos sem dizer quem os escreveu ou viu; caso, sal ou hash de oráculo dentro do documento.
+- **C8.** Valor de partida sem fonte e página; “sem falha” sem fonte que o mostre; valor diferente do que a fonte escreve, depois de convertido; diferença de temperatura tratada como temperatura, e o contrário; condição que a tabela de sentidos não usa. Enquanto for proposta, recusa qualquer documento real (`contrato-nao-aceito`).
+
+## Máquina sem falha (C8, proposta)
+
+O gerador soma o efeito de uma falha aos valores da máquina sem ela. O C8 diz de onde saem esses valores (RSV-0092). **É proposta da R-A: faltam a conferência da R-B e o aceite do Júlio.** Nenhum valor real foi escrito.
+
+- **Uma máquina, numa condição, por documento.** As condições são as da C3, sem severidade e sem falhas simultâneas. O esquema aponta para a C3, sem copiar as listas.
+- **Prova de que não havia falha.** `sem_falha` diz como a fonte mostra isso (carga conferida, ensaio de referência), com página.
+- **Ponto de operação obrigatório.** Temperaturas, umidade e vazões impostas no ensaio.
+- **Valor como a fonte escreve, mais o convertido.** O validador refaz a conta e aceita diferença de até um décimo do que o último algarismo da fonte deixa ver. °C e % são lidos direto. °F, psi e Btu/h pedem o fator de conversão, com a fonte dele.
+- **O que a fonte não traz fica fora.** O gerador deixa o indicador nulo, com o motivo. Não se completa com valor típico.
+- **Obtenção e incerteza são declaradas:** medido, calculado de medidas, modelo ou especificação; incerteza como a fonte escreve, ou `null`.
+
+O que o C8 não resolve:
+
+- **A C3 não tem ponto de operação.** O gerador casa tabela e máquina pelas condições e pelo texto de `equipamento`. Se a mesma máquina foi ensaiada em dois pontos, a diferença precisa estar em `extras`, nos dois documentos. Proposta para a 0.4: levar o campo para a C3.
+- `equipamento` precisa identificar a máquina ensaiada. Um texto genérico (“split de 1 TR”) juntaria máquinas diferentes, e o validador não percebe.
+- A incerteza declarada não entra no ruído: o ruído é o do instrumento, do C4.
+- O validador não sabe se o valor é normal para a máquina. Isso é revisão.
 
 ## Como as versões são guardadas
 
@@ -156,3 +176,4 @@ JCGM 100:2008, aberto em 2026-12-25 pelo endereço registrado em `bcct/fontes/JC
 | 0.3 | 2026-12-25 | Casos de borda A1 a A7 da R-B. O C6 ganha `familia_da_metrica` e `transformacao`; antes, o limite era deduzido do nome. `superado` passa a ter as exigências do congelado. Os outros contratos só mudam o número. Documento 0.2 não é aceito pela 0.3, e não existe nenhum real |
 | 0.3, aceita | 2026-12-25 | Aceite do Júlio ([BCCT-16](../BCCT-16-PROTOCOLO-MULTIAGENTE.md) §8). Nenhuma regra mudou. Wilson (1927) sai de “a confirmar” |
 | 0.3, sem mudança | 2026-12-25 | GRZ-0016 a 0024 criadas; a seção “Pendências de GRZ” foi reescrita. Nenhuma regra mudou |
+| 0.3, com o C8 em proposta | 2026-12-25 | Contrato novo, da máquina sem falha (RSV-0092). C2 a C7 não mudaram. O C8 só vale para documento real depois da conferência da R-B e do aceite do Júlio: sai de `EM_PROPOSTA`, em `contratos.ts` |

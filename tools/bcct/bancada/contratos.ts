@@ -1,8 +1,8 @@
 /**
  * BCCT · etapa R · contratos entre as frentes (BCCT-16 §5.5), versão 0.3.
  *
- * C2 (oráculo), C3 (tabela de sentidos das falhas), C4 (incerteza de entrada), C6 (resultado) e C7 (lacre do conjunto
- * reservado). C1 (caso CV) e C5 (executor) já existem e não mudam. O esquema confere a forma; as regras daqui conferem o
+ * C2 (oráculo), C3 (tabela de sentidos das falhas), C4 (incerteza de entrada), C6 (resultado), C7 (lacre do conjunto
+ * reservado) e C8 (máquina sem falha, ainda proposta). C1 (caso CV) e C5 (executor) já existem e não mudam. O esquema confere a forma; as regras daqui conferem o
  * que ele não alcança: hash, independência, fontes, unidades, domínio, conversões, correlações, contagens e vínculos.
  *
  * Passar aqui não valida ciência: uma tabela bem formada pode ler mal a fonte. Isso é revisão.
@@ -21,11 +21,13 @@ export const PASTA_ORACULOS = 'tools/bcct/oraculos';
 export const PASTA_RESULTADOS = 'tools/bcct/bancada/resultados';
 export const PASTA_LACRES = 'tools/bcct/bancada/lacres';
 export const PASTA_EXEMPLOS = 'tests/bcct/bancada/exemplos';
-export const CONTRATOS = { C2: 'oraculo', C3: 'tabela-de-sentidos', C4: 'incerteza-de-entrada', C6: 'resultado', C7: 'lacre' } as const;
+export const CONTRATOS = { C2: 'oraculo', C3: 'tabela-de-sentidos', C4: 'incerteza-de-entrada', C6: 'resultado', C7: 'lacre', C8: 'maquina-sem-falha' } as const;
 export type Contrato = keyof typeof CONTRATOS;
 
 /** Quem escreve cada contrato real (BCCT-16 §5.3). Frente nova entra aqui por decisão registrada; nos exemplos não vale. */
-export const DONOS: Readonly<Record<Contrato, readonly string[]>> = { C2: ['R-B'], C3: ['R-B'], C4: ['R-B'], C6: ['R-A'], C7: ['julio', 'integracao'] };
+export const DONOS: Readonly<Record<Contrato, readonly string[]>> = { C2: ['R-B'], C3: ['R-B'], C4: ['R-B'], C6: ['R-A'], C7: ['julio', 'integracao'], C8: ['R-B'] };
+/** Contrato que ainda não foi aceito pelas duas frentes e pelo Júlio (BCCT-16 §5.5): só vale nos exemplos fictícios. */
+export const EM_PROPOSTA: ReadonlySet<Contrato> = new Set(['C8']);
 
 /** Graus de independência que cada classe de resultado admite (BCCT-12 §7.9). Regressão não tem oráculo. */
 export const GRAUS_DA_CLASSE: Readonly<Record<string, readonly (string | null)[]>> = {
@@ -59,6 +61,12 @@ export interface Linha {
   tipo_de_evidencia: string; fontes: Fonte[]; evidencia_contraria: { busca: string; fontes: Fonte[] };
 }
 export interface Tabela extends Cabecalho { falhas: { id: string }[]; indicadores: (Omit<Medida, 'nome'> & { id: string })[]; linhas: Linha[] }
+interface ValorComFonte extends Omit<Medida, 'nome'> {
+  id: string; valor: string; na_fonte: { valor: string; unidade: string; conversao?: { fator: string; deslocamento: string; fonte: Fonte } }; fontes: Fonte[];
+}
+export interface Maquina extends Cabecalho {
+  condicoes: { extras: Condicoes['extras']; [k: string]: unknown }; sem_falha: { fontes: Fonte[] }; ponto_de_operacao: ValorComFonte[]; indicadores: ValorComFonte[];
+}
 export interface Entrada extends ComDominio {
   id: string; grandeza: string; grz: string | null; grz_justificativa?: string; instrumento: string; referencia_de_calibracao: string | null; unidade: string; unidade_da_leitura?: string;
   declarado: { tipo: string; modelo: string; absoluto?: string; relativo_a_leitura?: string; relativo_ao_fundo_de_escala?: string; fundo_de_escala?: string; k: string | null; abrangencia?: string };
@@ -113,7 +121,7 @@ function esquema(raiz: string, c: Contrato): ValidateFunction {
   if (!v) {
     const ler = (p: string) => JSON.parse(readFileSync(join(raiz, p), 'utf8'));
     const ajv = new Ajv2020({ allErrors: true, strict: true, strictRequired: false, strictTypes: false, allowUnionTypes: true });
-    for (const p of ['bcct/esquemas/comum.schema.json', 'bcct/esquemas/cv.schema.json', `${PASTA_CONTRATOS}/comum.schema.json`]) ajv.addSchema(ler(p));
+    for (const p of ['bcct/esquemas/comum.schema.json', 'bcct/esquemas/cv.schema.json', `${PASTA_CONTRATOS}/comum.schema.json`, ...(c === 'C8' ? [`${PASTA_CONTRATOS}/${CONTRATOS.C3}.schema.json`] : [])]) ajv.addSchema(ler(p));
     v = ajv.compile(ler(`${PASTA_CONTRATOS}/${CONTRATOS[c]}.schema.json`));
     validadores.set(chave, v);
   }
@@ -142,6 +150,7 @@ function validar(raiz: string, doc: unknown, caminho: string, citadoPorSuperado:
   if (d.ficticio !== emExemplos) erro('ficticio-fora-dos-exemplos', '/ficticio', d.ficticio ? `documento fictício só em ${PASTA_EXEMPLOS}/` : 'tudo na pasta de exemplos é fictício');
   if (d.versao === 1 ? d.substitui !== null : d.substitui?.versao !== d.versao - 1) erro('versao-sem-historico', '/substitui', 'a versão 1 não substitui nada; as outras apontam a anterior, com o motivo');
   if (!d.ficticio && !new RegExp(`(?:^|/)[a-z0-9][^/]*-v${d.versao}\\.yaml$`, 'i').test(relativo(caminho))) erro('versao-fora-do-nome', '/versao', `o arquivo tem um nome e termina em -v${d.versao}.yaml: versão nova é arquivo novo, e a antiga fica como estava`);
+  if (!d.ficticio && EM_PROPOSTA.has(c)) erro('contrato-nao-aceito', '/contrato', `${c} é proposta: ainda não vale para documento real`);
   autoria(d, erro);
 
   const superado = d.situacao === 'superado';
@@ -151,6 +160,7 @@ function validar(raiz: string, doc: unknown, caminho: string, citadoPorSuperado:
   if (c === 'C4') incertezas(x, doc as Incertezas);
   if (c === 'C6') resultado(x, doc as Resultado);
   if (c === 'C7') lacre(x, doc as Lacre);
+  if (c === 'C8') maquina(x, doc as Maquina);
   return erros;
 }
 
@@ -293,6 +303,11 @@ function conferirSaida(d: Oraculo, texto: string, lido: Dominio | null, erro: Er
 /** Forma comparável: caixa, espaço e ordem não contam. */
 export const normal = (v: unknown): unknown => (typeof v === 'string' ? v.trim().toLowerCase() : Array.isArray(v) ? v.map(normal).sort() : v && typeof v === 'object' ? Object.entries(v).map(([k, y]) => [k, normal(y)]).sort() : v);
 
+/** “outra” só vale com a descrição em extras. */
+function outras({ erro }: Contexto, c: Maquina['condicoes'], em: string) {
+  for (const [k, v] of Object.entries(c)) if (v === 'outra' && !Object.hasOwn(c.extras, k)) erro('condicao-sem-descricao', `${em}/${k}`, `“outra” exige extras.${k}`);
+}
+
 function tabela(x: Contexto, d: Tabela) {
   const { erro } = x;
   const falhas = new Set(d.falhas.map((f) => f.id));
@@ -307,8 +322,7 @@ function tabela(x: Contexto, d: Tabela) {
     if (!falhas.has(l.falha)) erro('falha-inexistente', em, `${l.falha} não está em /falhas`);
     if (!indicador) erro('indicador-inexistente', em, `${l.indicador} não está em /indicadores`);
     for (const s of l.condicoes.falhas_simultaneas) if (!falhas.has(s) || s === l.falha) erro('falha-inexistente', `${em}/condicoes/falhas_simultaneas`, `${s} precisa ser outra falha de /falhas`);
-    const extras = new Set(Object.keys(l.condicoes.extras));
-    for (const [k, v] of Object.entries(l.condicoes)) if (v === 'outra' && !extras.has(k)) erro('condicao-sem-descricao', `${em}/condicoes/${k}`, `“outra” exige extras.${k}`);
+    outras(x, l.condicoes, `${em}/condicoes`);
     const chave = JSON.stringify([l.falha, l.indicador, normal(l.condicoes)]);
     if (vistas.has(chave)) erro('linha-repetida', em, `mesma falha, indicador e condições da linha ${vistas.get(chave)}; divergência entre fontes vai em evidencia_contraria`);
     vistas.set(chave, i);
@@ -587,4 +601,57 @@ function lacre({ erro }: Contexto, d: Lacre) {
   if (d.autorizacao_abertura && d.autor.tipo === 'ia') erro('ia-nao-autoriza-abertura', '/autorizacao_abertura', 'só pessoa escreve a autorização de abertura');
   else if (aberto && d.autor.frente !== 'julio') erro('abertura-so-do-julio', '/autor/frente', `o lacre é aberto pela frente julio, não por ${d.autor.frente}`);
   if (d.autorizacao_abertura && d.data_do_lacre && d.autorizacao_abertura.data < d.data_do_lacre) erro('lacre-incoerente', '/autorizacao_abertura/data', 'abertura anterior ao lacre');
+}
+
+// ------------------------------------------------------------------------------------------------ C8 · máquina sem falha
+
+function maquina(x: Contexto, d: Maquina) {
+  outras(x, d.condicoes, '/condicoes');
+  x.fontes(d.sem_falha.fontes, '/sem_falha/fontes');
+  const vistas = new Set<string>();
+  for (const lista of ['ponto_de_operacao', 'indicadores'] as const) d[lista].forEach((m, i) => {
+    const em = `/${lista}/${i}`;
+    if (vistas.has(m.id)) x.erro('indicador-repetido', em, `${m.id} já foi declarado`);
+    vistas.add(m.id);
+    x.fontes(m.fontes, `${em}/fontes`);
+    if (m.na_fonte.conversao) x.fontes([m.na_fonte.conversao.fonte], `${em}/na_fonte/conversao/fonte`);
+    const p = problemaDaUnidade(x.raiz, { ...m, nome: m.id }, true);
+    if (p) x.erro(p.tipo === 'grz' ? 'grandeza-sem-identidade' : 'unidade-invalida', em, p.mensagem);
+    else conferirConversao(x, m, em);
+  });
+}
+
+/** Meia unidade do último algarismo escrito. */
+const meioAlgarismo = (literal: string) => {
+  const [, decimais = '', expoente = '0'] = /^[+-]?\d+(?:\.(\d+))?(?:[eE]([+-]?\d+))?$/.exec(literal)!;
+  return 0.5 * 10 ** (Number(expoente) - decimais.length);
+};
+
+/** `valor` é o da fonte, convertido? Compara em SI; a conversão pode mexer em até um décimo do que a fonte deixa ver. */
+function conferirConversao({ erro }: Contexto, m: ValorComFonte, em: string) {
+  const { valor, unidade, conversao } = m.na_fonte;
+  const destino = tentarUnidade(m.unidade);
+  const origem = unidade.trim() === '%' ? { ...tentarUnidade('1')!, fator: 0.01 } : tentarUnidade(unidade);
+  const naUnidadeDoValor = !origem && unidade.trim() === m.unidade.trim();
+  if (conversao && (origem || naUnidadeDoValor)) { erro('conversao-indevida', em, `“${unidade}” já é conhecida: o validador faz a conta`); return; }
+  if (!conversao && !origem && !naUnidadeDoValor) { erro('conversao-sem-fator', em, `“${unidade}” não é conhecida: declare o fator, com a fonte dele`); return; }
+  let esperado: number;
+  let escrito = Number(m.valor);
+  let passo: number;
+  if (conversao || !origem || !destino) {
+    const fator = conversao ? Number(conversao.fator) : 1;
+    const deslocamento = conversao ? Number(conversao.deslocamento) : 0;
+    if (!(fator > 0) || (deslocamento !== 0 && m.grz !== 'GRZ-0002')) { erro('conversao-errada', em, 'fator maior que zero; deslocamento, só em temperatura (GRZ-0002)'); return; }
+    esperado = fator * Number(valor) + deslocamento;
+    passo = fator;
+  } else {
+    if (origem.dim.join() !== destino.dim.join()) { erro('conversao-errada', em, `“${unidade}” e “${m.unidade}” não medem a mesma coisa`); return; }
+    // 10 °C é 283,15 K como temperatura e 10 K como diferença: só a GRZ diz qual é.
+    if (origem.deslocamento && m.grz === null) { erro('temperatura-ambigua', em, `“${unidade}” sem GRZ: declare GRZ-0002 (temperatura) ou GRZ-0013 (diferença)`); return; }
+    esperado = paraSIExato(valor, m.grz === 'GRZ-0002' ? origem : { ...origem, deslocamento: 0 });
+    escrito = paraSIExato(m.valor, destino);
+    passo = origem.fator;
+  }
+  if (Math.abs(escrito - esperado) > 0.1 * meioAlgarismo(valor) * passo + 1e-12 * Math.abs(esperado)) erro('conversao-errada', em, `${valor} ${unidade} não dá ${m.valor} ${m.unidade}`);
+  else if (m.grz === 'GRZ-0002' && !(escrito > 0)) erro('valor-impossivel', em, 'temperatura termodinâmica é maior que zero');
 }
