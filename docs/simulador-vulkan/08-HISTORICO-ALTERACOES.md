@@ -215,3 +215,16 @@ Autorizada pelo proprietário ("priorize a implementação efetiva da V0.2 e pre
 - **Android e interface:** `openSimulator` no plugin, `simuladorVersao` nas capacidades, botão "Abrir simulador em Vulkan (Lab)" (`AbrirSimuladorVulkan.tsx`), com *cache* de *pipeline* próprio.
 - **Sem mudança:** BCCT (`src/core/`, `src/data/`, `docs/teoria/`), BLE, Wear OS, `apk.yml`, desenho do Canvas 2D e desenho da PoC.
 - **Limites conhecidos:** a tela nativa cobre o app (equipamento e cenário são escolhidos antes); sem modo Ao vivo nem toque em peça; a geada é uma faixa lisa, sem os cristais do Canvas; em paisagem, os botões podem cobrir a parte de baixo do desenho até aproximar e arrastar.
+
+---
+
+## [APK experimental "Refrigeração Vulkan"] — 2026-12-25
+
+Autorizado e especificado pelo proprietário. Identidade **permanente** das versões experimentais do Vulkan:
+
+- nome no Android "Refrigeração Vulkan"; `applicationId` `app.refrigeracao.campo.vulkanteste`; arquivo `Refrigeração-Vulkan-<parte>-TESTE.apk`;
+- ícone do app em laranja (opção C escolhida pelo proprietário; `tools/simulador/gerar_icone_vulkan_teste.py`);
+- links "Nova visita" próprios (`refrigeracaovulkan://`), sem disputar os do app principal; atualização automática da parte web desligada;
+- chave de assinatura **própria**, diferente da do app principal, fora do repositório e sob guarda do proprietário.
+
+Montagem: `tools/simulador/apk-vulkan-teste.sh V0.2-Parte1` (variáveis no cabeçalho do *script*). Primeiro APK: `versionCode` 26122506, certificado SHA-256 `b5b57f1f085c685a82f4b1c2fe115dd544c96bf7ce0bf815893cad0965b6190a`. Conferido no computador (identificador, nome, assinatura v2, ícone, `auditar-apk.sh`); **não instalado em aparelho**. O aplicativo do relógio não conversa com este app.

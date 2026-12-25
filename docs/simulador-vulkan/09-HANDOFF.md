@@ -198,6 +198,7 @@ No app de teste, desligar a atualização automática: um pacote web mais novo d
 
 ## 16. Restrições e Autorizações Vigentes
 
+- **APK experimental (2026-12-25, autorizado):** "Refrigeração Vulkan" (`.vulkanteste`), sempre montado por `tools/simulador/apk-vulkan-teste.sh` com a **mesma chave própria** (pedir ao proprietário; nunca gerar outra nem versionar). Detalhes no [`08`](./08-HISTORICO-ALTERACOES.md). Não é o APK de produção.
 - **AUTORIZADO:** documentação em `docs/simulador-vulkan/`; script de baseline 02A; **V0.1 — Partes 1 e 2** (ver ADR-011 sobre a autorização da Parte 2); **integração da `main` em branch de trabalho e CI de validação** (ADR-013), com commit, *push* e PR em rascunho; **revisão dos PRs 151 e 152** e **correção de G-01, G-02 e R-01** na branch do PR 152 (2026-12-25, concluídas, [`11`](./11-REVISAO-INDEPENDENTE.md)); **incorporação dos PRs 151 e 152 em `feat/simulador-vulkan`** com *merge commits* (2026-12-25, concluída); **R-02, V0.1 Parte 3 com as condições do proprietário e encaminhamento da `REV-07` e das ferramentas de medição ao Antigravity** (2026-12-25; R-02 e Parte 3 concluídas).
 - **AUTORIZADO em 2026-12-25, concluído:** V0.2 Parte 1 (simulador 2D em Vulkan a partir da BCCT, no Laboratório).
 - **NÃO AUTORIZADO ATÉ NOVA AUTORIZAÇÃO EXPRESSA:**

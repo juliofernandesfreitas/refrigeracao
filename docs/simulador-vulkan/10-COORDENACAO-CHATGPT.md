@@ -139,7 +139,7 @@ Em caso de divergência: **o repositório vale mais que qualquer conversa**; o r
 
 ## 6. Autorizações e Restrições do Proprietário
 
-**Autorizado:** V0.2 Parte 1 (2026-12-25, concluída); R-02, V0.1 Parte 3 com condições (concluídas) e tarefas do Antigravity de [`14`](./14-INSTRUCOES-ANTIGRAVITY.md) (2026-12-25); incorporação dos PRs 151 e 152 em `feat/simulador-vulkan` (2026-12-25, concluída); correção de G-01, G-02 e R-01 (2026-12-25, concluída); documentação em `docs/simulador-vulkan/`; script de baseline 02A; V0.1 Partes 1 e 2; integração da `main` em branch de trabalho e CI de validação (commit, *push* e PR em rascunho, sem merge); revisão independente do código por outra IA, só leitura do código e registro dos achados.
+**Autorizado:** APK experimental "Refrigeração Vulkan" nas versões de teste do Vulkan (2026-12-25); V0.2 Parte 1 (2026-12-25, concluída); R-02, V0.1 Parte 3 com condições (concluídas) e tarefas do Antigravity de [`14`](./14-INSTRUCOES-ANTIGRAVITY.md) (2026-12-25); incorporação dos PRs 151 e 152 em `feat/simulador-vulkan` (2026-12-25, concluída); correção de G-01, G-02 e R-01 (2026-12-25, concluída); documentação em `docs/simulador-vulkan/`; script de baseline 02A; V0.1 Partes 1 e 2; integração da `main` em branch de trabalho e CI de validação (commit, *push* e PR em rascunho, sem merge); revisão independente do código por outra IA, só leitura do código e registro dos achados.
 
 **Proibido sem nova autorização expressa:**
 - reiniciar o projeto, simplificar a arquitetura ou descartar funcionalidades existentes;

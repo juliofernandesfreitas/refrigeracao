@@ -5,3 +5,7 @@ dist-offline
 relatorios
 native/build*
 
+
+# APK experimental montado localmente e a chave dele (nunca versionar)
+dist-apk/
+refrigeracao-vulkanteste*

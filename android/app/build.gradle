@@ -8,6 +8,11 @@ def shaderAssets = { String type -> layout.buildDirectory.dir("generated/refsim-
 // "Refri Teste", com dados próprios. Mesma regra do APK_DE_TESTE em vite.config.ts.
 def apkDeTeste = System.getenv("GITHUB_ACTIONS") == "true" && System.getenv("GITHUB_REF_NAME") != "main"
 
+// APK experimental do Vulkan ("Refrigeração Vulkan", sufixo .vulkanteste, ícone laranja): instala ao lado do
+// app principal e é atualizado por cima dele mesmo. Montado por tools/simulador/apk-vulkan-teste.sh, sempre com a
+// mesma chave própria, que fica fora do repositório.
+def apkVulkanTeste = System.getenv("APK_VULKAN_TESTE") == "true"
+
 android {
     namespace = "app.refrigeracao.campo"
     // 37 (e não o 36 do resto do projeto) porque o Filament do visualizador exige compilar contra o Android 17.
@@ -21,6 +26,9 @@ android {
         // Na montagem do GitHub, cada APK ganha um número maior, para instalar por cima do anterior.
         versionCode = Integer.parseInt(System.getenv("VERSAO_CODIGO") ?: "1")
         versionName = System.getenv("VERSAO_NOME") ?: "0.1"
+        // Links "Nova visita": o app experimental usa outros para não disputar os do app principal.
+        manifestPlaceholders = [esquemaLink: apkVulkanTeste ? "refrigeracaovulkan" : "refrigeracao",
+                                hostLink: apkVulkanTeste ? "visita.vulkanteste.local" : "visita.app.local"]
         testInstrumentationRunner "androidx.test.runner.AndroidJUnitRunner"
         externalNativeBuild {
             cmake {
@@ -56,9 +64,19 @@ android {
                 keyPassword = System.getenv("ANDROID_CHAVE_SENHA")
             }
         }
+        vulkanTeste {
+            def chave = System.getenv("VULKAN_TESTE_CHAVE_ARQUIVO")
+            if (chave) {
+                storeFile = file(chave)
+                storePassword = System.getenv("VULKAN_TESTE_CHAVE_SENHA")
+                keyAlias = "vulkanteste"
+                keyPassword = System.getenv("VULKAN_TESTE_CHAVE_SENHA")
+            }
+        }
     }
     // Os textos do APK de teste (nome do app) ficam por cima dos de src/main.
-    if (apkDeTeste) sourceSets.release.res.srcDirs += 'src/teste/res'
+    if (apkVulkanTeste) sourceSets.release.res.srcDirs += 'src/vulkanteste/res'
+    else if (apkDeTeste) sourceSets.release.res.srcDirs += 'src/teste/res'
     buildTypes {
         debug {
             externalNativeBuild { cmake {
@@ -70,6 +88,14 @@ android {
             externalNativeBuild { cmake { arguments "-DREFSIM_SHADER_OUTPUT_DIR=${shaderAssets('release')}/shaders" } }
             if (apkDeTeste) applicationIdSuffix = ".teste"
             signingConfig = System.getenv("ANDROID_CHAVE_ARQUIVO") ? signingConfigs.release : signingConfigs.debug
+            if (apkVulkanTeste) {
+                // Sem a chave certa o APK não atualizaria o já instalado: falha em vez de usar outra.
+                if (!System.getenv("VULKAN_TESTE_CHAVE_ARQUIVO")) {
+                    throw new GradleException("APK_VULKAN_TESTE exige VULKAN_TESTE_CHAVE_ARQUIVO e VULKAN_TESTE_CHAVE_SENHA")
+                }
+                applicationIdSuffix = ".vulkanteste"
+                signingConfig = signingConfigs.vulkanTeste
+            }
             minifyEnabled false
             proguardFiles getDefaultProguardFile('proguard-android.txt'), 'proguard-rules.pro'
         }
