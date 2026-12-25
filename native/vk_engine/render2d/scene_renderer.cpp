@@ -1,0 +1,62 @@
+#include "render2d/scene_renderer.hpp"
+
+#include <cstddef>
+#include <cstring>
+
+#include "fonte_sdf_atlas.hpp"  // gerado pelo CMake a partir de native/assets/fonte_sdf.r8
+
+namespace refsim::render2d {
+namespace {
+
+struct Push {
+    float preRot[4];
+    float view[4];
+    float camera[4];
+    float halo[4];
+    float hunt[4];
+};
+static_assert(sizeof(Push) <= Renderer::kMaxPushBytes);
+static_assert(sizeof(kFonteSdfAtlas) == static_cast<std::size_t>(fonte::kLargura) * fonte::kAltura);
+
+}  // namespace
+
+SceneRenderer::SceneRenderer(const Scene& scene) : scene_(scene) {
+    // Depois das formas, o texto de cada rotulo: primeiro o halo inteiro, depois as letras.
+    std::vector<Shape> letters;
+    for (const Label& label : scene_.labels) {
+        letters.clear();
+        layoutLabel(label, letters);
+        scene_.shapes.insert(scene_.shapes.end(), letters.begin(), letters.end());
+    }
+}
+
+bool SceneRenderer::createResources() {
+    if (!createTexture({VK_IMAGE_TYPE_2D, VK_IMAGE_VIEW_TYPE_2D, VK_FORMAT_R8_UNORM, fonte::kLargura, fonte::kAltura,
+                        kFonteSdfAtlas, VK_SAMPLER_ADDRESS_MODE_CLAMP_TO_EDGE})) {
+        return false;
+    }
+    return createInstances({scene_.shapes.data(), sizeof(Shape), static_cast<std::uint32_t>(scene_.shapes.size()),
+                            {{0, 0, VK_FORMAT_R32G32B32A32_SFLOAT, offsetof(Shape, geom)},
+                             {1, 0, VK_FORMAT_R32G32B32A32_SFLOAT, offsetof(Shape, kind)},
+                             {2, 0, VK_FORMAT_R32G32B32A32_SFLOAT, offsetof(Shape, color)},
+                             {3, 0, VK_FORMAT_R32G32B32A32_SFLOAT, offsetof(Shape, color2)},
+                             {4, 0, VK_FORMAT_R32G32B32A32_SFLOAT, offsetof(Shape, tau0)}}});
+}
+
+VkClearColorValue SceneRenderer::clearColor() const {
+    return {{scene_.background[0], scene_.background[1], scene_.background[2], 1.0F}};
+}
+
+std::uint32_t SceneRenderer::pushSize() const { return sizeof(Push); }
+
+std::uint32_t SceneRenderer::pushConstants(const Frame& frame, void* out) const {
+    const Push push{{frame.preRotation[0], frame.preRotation[1], frame.preRotation[2], frame.preRotation[3]},
+                    {frame.logicalWidth, frame.logicalHeight, frame.scale, frame.timeSeconds},
+                    {frame.center.x, frame.center.y, scene_.pulsePeriod, 0.0F},
+                    {scene_.halo[0], scene_.halo[1], scene_.halo[2], scene_.halo[3]},
+                    {scene_.huntEnd, scene_.huntAmplitude, scene_.huntAmplitude != 0.0F ? scene_.huntPeriod : 1.0F, 0.0F}};
+    std::memcpy(out, &push, sizeof(push));
+    return sizeof(push);
+}
+
+}  // namespace refsim::render2d

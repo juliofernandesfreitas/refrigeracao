@@ -1,0 +1,499 @@
+/**
+ * Ponte TypeScript com o plugin nativo "SimuladorVulkan" e motor de decisao de fallback
+ * para o Canvas 2D existente (V0.1 - Parte 1, ADR-005 e ADR-006).
+ *
+ * Em Web, PWA, HTML offline unico, APKs antigos sem o plugin, aparelhos 32-bit sem a .so,
+ * GPUs sem conformidade AVP 2022, drivers em blocklist, divergencia de ABI, preferencia do
+ * usuario ou enquanto o renderizador Vulkan da V0.1 estiver em implantacao, o simulador
+ * permanece 100% no Canvas 2D sem erro nem interrupcao.
+ */
+import { useEffect, useState } from 'preact/hooks';
+import { VERSAO_CENA } from './cenaVulkan';
+
+/** Versao de ABI esperada pelo codigo TypeScript atual (sincronizada com native/include/refrigeracao/abi_version.hpp). */
+export const ABI_SIMULADOR_VULKAN = 1;
+
+/** Chave opcional no localStorage para forcar manualmente o fallback Canvas 2D ("1" = forcar Canvas 2D). */
+export const CHAVE_FORCAR_CANVAS2D = 'refrigeracao.simulador.forcar-canvas2d.v1';
+
+export interface DispositivoAndroidVulkan {
+  manufacturer?: string;
+  model?: string;
+  device?: string;
+  socModel?: string;
+  sdkInt?: number;
+  release?: string;
+  supportedAbis?: string;
+  pmVulkanHardwareLevel?: boolean;
+  pmVulkanHardwareVersion?: boolean;
+}
+
+export interface CapacidadesVulkanNativas {
+  abiVersion: number;
+  stage: string;
+  nativeLoaded: boolean;
+  vulkanLoaderAvailable: boolean;
+  supported: boolean;
+  avp2022Compliant: boolean;
+  blocklisted: boolean;
+  softwareGpu: boolean;
+  rendererReady: boolean;
+  /** Parte 2: o APK traz a PoC 2D de laboratorio. Ausente em APKs anteriores. */
+  pocAvailable?: boolean;
+  /** V0.2: versao da cena (RSC1) que o APK desenha. Ausente ou 0 em APKs sem o simulador nativo. */
+  simuladorVersao?: number;
+  activeEngine?: 'canvas2d' | 'vulkan';
+  fallback: 'canvas2d';
+  reason: string;
+  loadError?: string;
+  tierRecommended: number;
+  instanceApiVersion: string;
+  deviceApiVersion: string;
+  vendorId: number;
+  deviceId: number;
+  driverVersionRaw: number;
+  driverVersion: string;
+  deviceName: string;
+  deviceType: string;
+  physicalDeviceCount: number;
+  hasSurfaceExtension?: boolean;
+  hasAndroidSurfaceExtension?: boolean;
+  hasSwapchainExtension?: boolean;
+  hasRenderPass2?: boolean;
+  hasSynchronization2?: boolean;
+  hasPresentTiming?: boolean;
+  hasGraphicsQueue?: boolean;
+  hasComputeQueue?: boolean;
+  hasDedicatedTransferQueue?: boolean;
+  hasShaderInt16?: boolean;
+  hasShaderFloat16?: boolean;
+  hasSamplerAnisotropy?: boolean;
+  maxImageDimension2D?: number;
+  maxComputeWorkGroupInvocations?: number;
+  maxComputeSharedMemoryBytes?: number;
+  deviceLocalMemoryMb?: number;
+  androidApiLevel?: number;
+  adpfThermalAvailable?: boolean;
+  adpfPerformanceHintAvailable?: boolean;
+  androidDevice?: DispositivoAndroidVulkan;
+}
+
+export interface EstadoPluginVulkan {
+  stage: string;
+  activeEngine: 'canvas2d' | 'vulkan';
+  fallback: 'canvas2d';
+  rendererReady: boolean;
+  nativeLoaded: boolean;
+  abiVersion: number;
+  loadError?: string;
+}
+
+export interface RespostaPocVulkan {
+  open: boolean;
+  reason: string;
+}
+
+export interface EventoPocVulkan {
+  /** `recovering` e `recovered`: a GPU foi perdida e o motor recomecou sozinho; a PoC continua aberta. */
+  type: 'ready' | 'recovering' | 'recovered' | 'fallbackActivated' | 'closed';
+  reason: string;
+}
+
+export interface PedidoSimuladorVulkan {
+  /** Cena RSC1 em base64 (ver cenaVulkan.ts). */
+  scene: string;
+  /** A mesma montagem arranjada para a tela deitada. */
+  sceneLandscape?: string;
+  /** Texto do cabecalho da tela nativa. */
+  title: string;
+}
+
+export interface PonteSimuladorVulkan {
+  capabilities(opcoes?: { forceRefresh?: boolean }): Promise<CapacidadesVulkanNativas>;
+  status(): Promise<EstadoPluginVulkan>;
+  openPoc(): Promise<RespostaPocVulkan>;
+  openSimulator(pedido: PedidoSimuladorVulkan): Promise<RespostaPocVulkan>;
+  closePoc(): Promise<RespostaPocVulkan>;
+  aoEvento(ouvinte: (e: EventoPocVulkan) => void): Promise<{ remove(): Promise<void> }>;
+}
+
+export type MotivoFallbackVulkan =
+  | 'web_ou_pwa'
+  | 'plugin_ausente_apk_antigo'
+  | 'biblioteca_nativa_indisponivel'
+  | 'abi_incompativel'
+  | 'driver_bloqueado'
+  | 'rasterizador_software'
+  | 'gpu_incompativel'
+  | 'renderizador_v01_em_implantacao'
+  | 'forcado_pelo_usuario'
+  | 'erro_ponte';
+
+export interface DecisaoMotorSimulador {
+  /** Motor efetivamente em uso para desenhar o circuito neste momento. */
+  motorAtivo: 'canvas2d' | 'vulkan';
+  /** Verdadeiro quando a biblioteca nativa carregou, a ABI bate e a GPU cumpre AVP 2022. */
+  vulkanCompativel: boolean;
+  /** Motivo do fallback para Canvas 2D (null apenas quando motorAtivo === 'vulkan'). */
+  motivoFallback: MotivoFallbackVulkan | null;
+  /** Tier recomendado pela sondagem da GPU (0 = nao suportado, 1 = basico, 2 = intermediario, 3 = topo/120 Hz). */
+  tierRecomendado: 0 | 1 | 2 | 3;
+  /** Payload bruto retornado pelo plugin nativo, quando disponivel. */
+  capacidades: CapacidadesVulkanNativas | null;
+  /** Texto curto em portugues para diagnostico em Ajustes > Sobre. */
+  resumo: string;
+}
+
+export interface ContextoAvaliacaoVulkan {
+  nativo: boolean;
+  pluginDisponivel: boolean;
+  forcarCanvas2d?: boolean;
+  erroPonte?: boolean;
+}
+
+function normalizarTier(valor: unknown): 0 | 1 | 2 | 3 {
+  if (valor === 3 || valor === 2 || valor === 1) return valor;
+  return 0;
+}
+
+/**
+ * Avalia de forma pura e deterministica se o dispositivo suporta Vulkan e qual motor deve ficar ativo.
+ * Qualquer condicao invalida ou incompleta resulta em fallback seguro para 'canvas2d'.
+ */
+export function avaliarMotorSimulador(
+  caps: CapacidadesVulkanNativas | null,
+  ctx: ContextoAvaliacaoVulkan,
+): DecisaoMotorSimulador {
+  if (!ctx.nativo) {
+    return {
+      motorAtivo: 'canvas2d',
+      vulkanCompativel: false,
+      motivoFallback: 'web_ou_pwa',
+      tierRecomendado: 0,
+      capacidades: null,
+      resumo: 'Canvas 2D (navegador / PWA)',
+    };
+  }
+
+  if (!ctx.pluginDisponivel) {
+    return {
+      motorAtivo: 'canvas2d',
+      vulkanCompativel: false,
+      motivoFallback: 'plugin_ausente_apk_antigo',
+      tierRecomendado: 0,
+      capacidades: null,
+      resumo: 'AUSENTE no APK (usando Canvas 2D)',
+    };
+  }
+
+  if (ctx.erroPonte || !caps || typeof caps !== 'object') {
+    return {
+      motorAtivo: 'canvas2d',
+      vulkanCompativel: false,
+      motivoFallback: 'erro_ponte',
+      tierRecomendado: 0,
+      capacidades: null,
+      resumo: 'indisponível na ponte (fallback Canvas 2D)',
+    };
+  }
+
+  if (!caps.nativeLoaded) {
+    return {
+      motorAtivo: 'canvas2d',
+      vulkanCompativel: false,
+      motivoFallback: 'biblioteca_nativa_indisponivel',
+      tierRecomendado: 0,
+      capacidades: caps,
+      resumo: 'biblioteca nativa ausente nesta ABI (fallback Canvas 2D)',
+    };
+  }
+
+  if (caps.abiVersion !== ABI_SIMULADOR_VULKAN) {
+    return {
+      motorAtivo: 'canvas2d',
+      vulkanCompativel: false,
+      motivoFallback: 'abi_incompativel',
+      tierRecomendado: 0,
+      capacidades: caps,
+      resumo: `ABI nativa v${caps.abiVersion} incompatível com v${ABI_SIMULADOR_VULKAN} (fallback Canvas 2D)`,
+    };
+  }
+
+  if (caps.blocklisted) {
+    return {
+      motorAtivo: 'canvas2d',
+      vulkanCompativel: false,
+      motivoFallback: 'driver_bloqueado',
+      tierRecomendado: 0,
+      capacidades: caps,
+      resumo: `driver Vulkan bloqueado (${caps.deviceName || caps.reason}) — fallback Canvas 2D`,
+    };
+  }
+
+  if (caps.softwareGpu) {
+    return {
+      motorAtivo: 'canvas2d',
+      vulkanCompativel: false,
+      motivoFallback: 'rasterizador_software',
+      tierRecomendado: 0,
+      capacidades: caps,
+      resumo: 'GPU Vulkan por software rejeitada — fallback Canvas 2D',
+    };
+  }
+
+  if (!caps.supported || !caps.avp2022Compliant) {
+    return {
+      motorAtivo: 'canvas2d',
+      vulkanCompativel: false,
+      motivoFallback: 'gpu_incompativel',
+      tierRecomendado: 0,
+      capacidades: caps,
+      resumo: `GPU incompatível (${caps.reason || 'sem AVP 2022'}) — fallback Canvas 2D`,
+    };
+  }
+
+  const tier = normalizarTier(caps.tierRecommended);
+  const nomeGpu = caps.deviceName || 'GPU compatível';
+  const versaoVk = caps.deviceApiVersion || caps.instanceApiVersion || '1.1+';
+
+  if (ctx.forcarCanvas2d) {
+    return {
+      motorAtivo: 'canvas2d',
+      vulkanCompativel: true,
+      motivoFallback: 'forcado_pelo_usuario',
+      tierRecomendado: tier,
+      capacidades: caps,
+      resumo: `compatível · ${nomeGpu} (Vulkan ${versaoVk}, Tier ${tier}) — Canvas 2D escolhido`,
+    };
+  }
+
+  if (!caps.rendererReady) {
+    return {
+      motorAtivo: 'canvas2d',
+      vulkanCompativel: true,
+      motivoFallback: 'renderizador_v01_em_implantacao',
+      tierRecomendado: tier,
+      capacidades: caps,
+      resumo: `compatível · ${nomeGpu} (Vulkan ${versaoVk}, Tier ${tier}) — Canvas 2D ativo`,
+    };
+  }
+
+  return {
+    motorAtivo: 'vulkan',
+    vulkanCompativel: true,
+    motivoFallback: null,
+    tierRecomendado: tier,
+    capacidades: caps,
+    resumo: `ativo · ${nomeGpu} (Vulkan ${versaoVk}, Tier ${tier})`,
+  };
+}
+
+let ponteCache: Promise<PonteSimuladorVulkan | null> | null = null;
+let decisaoCache: Promise<DecisaoMotorSimulador> | null = null;
+
+/** Limpa caches internos (uso exclusivo em testes automatizados). */
+export function limparCacheSimuladorVulkanParaTestes(): void {
+  ponteCache = null;
+  decisaoCache = null;
+}
+
+/**
+ * Devolve a ponte nativa embrulhada num objeto simples (o Proxy do Capacitor responde a `then`
+ * e travaria um `await` direto; mesmo cuidado adotado em `relogio/ponte.ts` e `taxaTela.ts`).
+ */
+export function ponteSimuladorVulkan(): Promise<PonteSimuladorVulkan | null> {
+  ponteCache ??= (async () => {
+    try {
+      const { Capacitor, registerPlugin } = await import('@capacitor/core');
+      if (!Capacitor.isNativePlatform() || !Capacitor.isPluginAvailable('SimuladorVulkan')) {
+        return null;
+      }
+      type Nativo = Omit<PonteSimuladorVulkan, 'aoEvento'> & {
+        addListener(nome: 'event', ouvinte: (e: EventoPocVulkan) => void): Promise<{ remove(): Promise<void> }>;
+      };
+      const p = registerPlugin<Nativo>('SimuladorVulkan');
+      const ponte: PonteSimuladorVulkan = {
+        capabilities: (opcoes) => p.capabilities(opcoes),
+        status: () => p.status(),
+        openPoc: () => p.openPoc(),
+        openSimulator: (pedido) => p.openSimulator(pedido),
+        closePoc: () => p.closePoc(),
+        aoEvento: (ouvinte) => p.addListener('event', ouvinte),
+      };
+      return ponte;
+    } catch {
+      return null;
+    }
+  })();
+  return ponteCache;
+}
+
+function usuarioForcouCanvas2d(): boolean {
+  try {
+    return typeof localStorage !== 'undefined' && localStorage.getItem(CHAVE_FORCAR_CANVAS2D) === '1';
+  } catch {
+    return false;
+  }
+}
+
+const DECISAO_CANVAS2D_FORCADO: DecisaoMotorSimulador = Object.freeze({
+  motorAtivo: 'canvas2d',
+  vulkanCompativel: false,
+  motivoFallback: 'forcado_pelo_usuario',
+  tierRecomendado: 0,
+  capacidades: null,
+  resumo: 'Canvas 2D escolhido (Vulkan não verificado)',
+});
+
+/** Consulta assincrona protegida por timeout, garantindo fallback Canvas 2D em qualquer falha. */
+export function consultarMotorSimulador(
+  opcoes?: { forcarAtualizacao?: boolean; timeoutMs?: number },
+): Promise<DecisaoMotorSimulador> {
+  const forcar = Boolean(opcoes?.forcarAtualizacao);
+  if (!forcar && decisaoCache) return decisaoCache;
+
+  const promessa = (async (): Promise<DecisaoMotorSimulador> => {
+    const forcar2d = usuarioForcouCanvas2d();
+    try {
+      const { Capacitor } = await import('@capacitor/core');
+      const nativo = Capacitor.isNativePlatform();
+      if (!nativo) {
+        return avaliarMotorSimulador(null, { nativo: false, pluginDisponivel: false });
+      }
+      const disponivel = Capacitor.isPluginAvailable('SimuladorVulkan');
+      if (!disponivel) {
+        return avaliarMotorSimulador(null, { nativo: true, pluginDisponivel: false });
+      }
+      // Canvas 2D forcado: nao carrega a biblioteca nativa nem cria uma instancia Vulkan a toa.
+      if (forcar2d && !forcar) return DECISAO_CANVAS2D_FORCADO;
+      const ponte = await ponteSimuladorVulkan();
+      if (!ponte) {
+        return avaliarMotorSimulador(null, { nativo: true, pluginDisponivel: false });
+      }
+
+      const limiteMs = opcoes?.timeoutMs ?? 3000;
+      const caps = await Promise.race<CapacidadesVulkanNativas | null>([
+        ponte.capabilities({ forceRefresh: forcar }),
+        new Promise<null>((resolve) => setTimeout(() => resolve(null), limiteMs)),
+      ]);
+
+      if (!caps) {
+        return avaliarMotorSimulador(null, { nativo: true, pluginDisponivel: true, erroPonte: true });
+      }
+      return avaliarMotorSimulador(caps, {
+        nativo: true,
+        pluginDisponivel: true,
+        forcarCanvas2d: forcar2d,
+      });
+    } catch {
+      return avaliarMotorSimulador(null, { nativo: true, pluginDisponivel: true, erroPonte: true });
+    }
+  })();
+
+  if (!forcar) decisaoCache = promessa;
+  return promessa;
+}
+
+const DECISAO_INICIAL_CANVAS2D: DecisaoMotorSimulador = Object.freeze({
+  motorAtivo: 'canvas2d',
+  vulkanCompativel: false,
+  motivoFallback: 'web_ou_pwa',
+  tierRecomendado: 0,
+  capacidades: null,
+  resumo: 'Canvas 2D',
+});
+
+/**
+ * Hook nao bloqueante: inicia imediatamente com o Canvas 2D (zero atraso no primeiro quadro)
+ * e atualiza em segundo plano o resultado da deteccao nativa Vulkan quando rodando no APK.
+ */
+export function useMotorSimulador(): DecisaoMotorSimulador {
+  const [decisao, setDecisao] = useState<DecisaoMotorSimulador>(DECISAO_INICIAL_CANVAS2D);
+  useEffect(() => {
+    let vivo = true;
+    consultarMotorSimulador().then((d) => {
+      if (vivo) setDecisao(d);
+    });
+    return () => {
+      vivo = false;
+    };
+  }, []);
+  return decisao;
+}
+
+/** A PoC 2D so aparece com um APK que a traga, GPU compativel e sem Canvas 2D forcado. */
+export function pocVulkanDisponivel(d: DecisaoMotorSimulador): boolean {
+  return d.vulkanCompativel && d.motivoFallback !== 'forcado_pelo_usuario' && d.capacidades?.pocAvailable === true;
+}
+
+/** O simulador em Vulkan so aparece se o APK desenha exatamente a versao de cena deste codigo. */
+export function simuladorVulkanDisponivel(d: DecisaoMotorSimulador): boolean {
+  return d.vulkanCompativel && d.motivoFallback !== 'forcado_pelo_usuario'
+    && d.capacidades?.simuladorVersao === VERSAO_CENA;
+}
+
+let ouvintePoc: { remove(): Promise<void> } | null = null;
+
+async function soltarOuvintePoc(): Promise<void> {
+  const atual = ouvintePoc;
+  ouvintePoc = null;
+  await atual?.remove();
+}
+
+let aberturaEmCurso: Promise<{ aberta: boolean; motivo: string }> | null = null;
+
+/**
+ * Abre a PoC 2D nativa. `aoFechar` e chamado uma vez quando ela sai da tela; o motivo vem vazio
+ * no fechamento pelo usuario e preenchido quando o app voltou ao Canvas 2D por falha.
+ */
+export function abrirPocVulkan(aoFechar: (motivo: string) => void): Promise<{ aberta: boolean; motivo: string }> {
+  return abrirUmaVez((ponte) => ponte.openPoc(), aoFechar);
+}
+
+/** Abre o simulador em Vulkan com a cena pronta; o fechamento segue o mesmo contrato da PoC. */
+export function abrirSimuladorVulkan(
+  pedido: PedidoSimuladorVulkan,
+  aoFechar: (motivo: string) => void,
+): Promise<{ aberta: boolean; motivo: string }> {
+  return abrirUmaVez((ponte) => ponte.openSimulator(pedido), aoFechar);
+}
+
+type Abertura = (ponte: PonteSimuladorVulkan) => Promise<RespostaPocVulkan>;
+
+function abrirUmaVez(pedir: Abertura, aoFechar: (motivo: string) => void): Promise<{ aberta: boolean; motivo: string }> {
+  // Toque duplo: a segunda chamada recebe o resultado da primeira, sem outro ouvinte.
+  aberturaEmCurso ??= abrir(pedir, aoFechar).finally(() => {
+    aberturaEmCurso = null;
+  });
+  return aberturaEmCurso;
+}
+
+async function abrir(pedir: Abertura, aoFechar: (motivo: string) => void): Promise<{ aberta: boolean; motivo: string }> {
+  try {
+    const ponte = await ponteSimuladorVulkan();
+    if (!ponte) return { aberta: false, motivo: 'erro_ponte' };
+    await soltarOuvintePoc();
+    let motivoFalha = '';
+    ouvintePoc = await ponte.aoEvento((e) => {
+      if (e.type === 'fallbackActivated') motivoFalha = e.reason;
+      if (e.type === 'closed') {
+        void soltarOuvintePoc();
+        aoFechar(motivoFalha);
+      }
+    });
+    const r = await pedir(ponte);
+    if (!r.open) await soltarOuvintePoc();
+    return { aberta: r.open, motivo: r.open ? '' : r.reason };
+  } catch {
+    await soltarOuvintePoc().catch(() => {});
+    return { aberta: false, motivo: 'erro_ponte' };
+  }
+}
+
+export async function fecharPocVulkan(): Promise<void> {
+  try {
+    await (await ponteSimuladorVulkan())?.closePoc();
+  } catch {
+    // Sem ponte nao ha o que fechar.
+  }
+}

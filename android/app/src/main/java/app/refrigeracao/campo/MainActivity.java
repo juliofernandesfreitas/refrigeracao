@@ -9,6 +9,7 @@ import android.os.Handler;
 import android.os.Looper;
 import android.view.Display;
 import android.view.WindowManager;
+import app.refrigeracao.campo.simulador.SimuladorVulkanPlugin;
 import com.getcapacitor.BridgeActivity;
 import com.getcapacitor.JSArray;
 import com.getcapacitor.JSObject;
@@ -46,6 +47,7 @@ public class MainActivity extends BridgeActivity {
         registerPlugin(DitadoPlugin.class);
         registerPlugin(RelogioPlugin.class);
         registerPlugin(SegundoPlanoPlugin.class);
+        registerPlugin(SimuladorVulkanPlugin.class);
         registerPlugin(VisualizadorPlugin.class);
         super.onCreate(savedInstanceState);
         // A escolha fica guardada também aqui, para valer desde a abertura, antes da parte web carregar.
