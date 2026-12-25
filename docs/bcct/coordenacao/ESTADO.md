@@ -6,8 +6,8 @@ Leia primeiro: [`CLAUDE.md`](../../../CLAUDE.md), este arquivo e o [BCCT-16](../
 |---|---|
 | Fase | **1 · Contratos**, aberta pelo Júlio em 2026-12-25 |
 | Base comum (B0) | `f72a7dc`, em `bcct/r-integracao`, aceita pelo Júlio |
-| Frente R-A (Claude Code) | Contratos C2, C3, C4, C6 e C7 (lacre) na versão **0.2**, commit `6d7729d` de `bcct/r-a-bancada` (PR #155, rascunho). Espera a segunda conferência da R-B |
-| Frente R-B (Antigravity) | Primeira revisão entregue (`3288183`, PR #156): 11 achados, parecer “requer ajustes”. Próxima tarefa, quando o Júlio a encaminhar: [conferir a 0.2](tarefas/F1-segunda-revisao-dos-contratos.md), na branch `bcct/r-b-oraculos`. A pesquisa e os oráculos são da Fase 2 e ainda não foram liberados |
+| Frente R-A (Claude Code) | Contratos C2, C3, C4, C6 e C7 (lacre) na versão **0.2**, commit `6d7729d` de `bcct/r-a-bancada` (PR #155, rascunho). A segunda revisão da R-B pediu ajustes: faltam as lacunas N1 a N7 |
+| Frente R-B (Antigravity) | Primeira revisão entregue (`3288183`, PR #156): 11 achados, parecer “requer ajustes”. [Segunda revisão](tarefas/F1-segunda-revisao-dos-contratos.md) entregue (`6df1f75`, PR #156): parecer “aceitar com ajustes”, 7 achados resolvidos, 4 em parte e 7 lacunas novas (N1 a N7). Depois da correção, confere só as sete e promove os `it.fails`. A pesquisa e os oráculos são da Fase 2 e ainda não foram liberados |
 | Integração | Cada merge em `bcct/r-integracao` depende de autorização do Júlio |
 | Sessão integradora | Uma só publica em `bcct/r-integracao`: a do Claude Code que abriu os PRs #154 e #155 (`session_01AfHunu9yqKt9rb8g2SPfvS`), autorizada pelo Júlio em 2026-12-25. Outra sessão propõe a mudança ao Júlio e não faz push nesta branch |
 | CI | `.github/workflows/bcct.yml`: só valida |
@@ -18,9 +18,9 @@ Confirmado pelo Júlio em 2026-12-25: a auditoria externa contemplou o commit **
 
 ## Agora
 
-Os contratos 0.2 esperam a segunda conferência do Antigravity e, depois, o aceite do Júlio. A Fase 2 só começa depois disso.
+Os contratos 0.2 esperam a correção das lacunas N1 a N7 (`F1-contratos-v0.2-por-r-b.md`, na branch `bcct/r-b-oraculos`), a conferência delas pela R-B e, depois, o aceite do Júlio. A Fase 2 só começa depois disso.
 
-- **Não juntar o PR #155 com o #156** antes de a R-B atualizar os testes dela: 8 `it.fails` acusam a correção e deixam a suíte vermelha.
+- **Não juntar o PR #155 com o #156** entre a correção de N1 a N7 e a atualização dos testes da R-B: os `it.fails` corrigidos deixam a suíte vermelha.
 - **Para o aceite:** quatro decisões do Júlio, no fim de `revisoes/F1-resposta-r-a.md`, na branch `bcct/r-a-bancada`.
 - **Na integração:** o integrador atualiza o BCCT-16 (§5 e §7, por causa do C7) e abre no quadro as ressalvas propostas: grandezas sem GRZ, Wilson (1927) sem fonte aberta, e autoria e lacre declarados, não provados.
 
@@ -43,3 +43,5 @@ Os contratos 0.2 esperam a segunda conferência do Antigravity e, depois, o acei
 | 2026-12-25 | Antigravity | Revisão dos contratos 0.1: 11 achados, 9 bloqueantes (`3288183`, PR #156) |
 | 2026-12-25 | Claude Code, outra sessão, na R-A | Contratos 0.2 em resposta aos 11 achados (`151d201`) e a seis brechas achadas pela sessão integradora (`6d7729d`) |
 | 2026-12-25 | Claude Code, integração | Conferência do `6d7729d`: `npm test` (1570), `tsc` e build passam; as seis brechas são recusadas. Não é revisão independente |
+| 2026-12-25 | Antigravity | Segunda revisão, sobre o `6d7729d`: “aceitar com ajustes”, lacunas N1 a N7, duas de gravidade alta (`6df1f75`, PR #156) |
+| 2026-12-25 | Claude Code, integração | Suíte da R-B reexecutada (1579 passam, 7 falhas esperadas) e as sete lacunas reproduzidas |
