@@ -65,7 +65,7 @@ Testes: total 1063 → 1136; bcct 225 → 298; adversariais 112 → 132; arquivo
 
 ## L → R
 
-Entradas criadas (4): GRZ-0013, GRZ-0014, GRZ-0015, +10 fonte.
+Entradas criadas (13): GRZ-0013, GRZ-0014, GRZ-0015, GRZ-0016, GRZ-0017, GRZ-0018, GRZ-0019, GRZ-0020, GRZ-0021, GRZ-0022, GRZ-0023, GRZ-0024, +10 fonte.
 
 Entradas retiradas (0): —.
 
@@ -75,5 +75,5 @@ Contagens dos documentos que mudaram:
 
 - achados: 26 → 27
 
-Testes: total 1136 → 1660; bcct 298 → 552; arquivos 82 → 111.
+Testes: total 1136 → 1733; bcct 298 → 625; arquivos 82 → 113.
 

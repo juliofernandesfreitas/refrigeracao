@@ -15,38 +15,38 @@
 | Grupo | Cartões |
 |---|---:|
 | Pendências abertas | 51 |
-| Corrigidas, aguardando reverificação | 36 |
+| Corrigidas, aguardando reverificação | 37 |
 | Limitações aceitas ou documentadas | 3 |
 | Histórico resolvido (corrigidas e reverificadas) | 0 |
-| **Cartões ativos** | **90** |
+| **Cartões ativos** | **91** |
 | Agrupados em outro cartão (fora da soma) | 0 |
 
-IDs históricos distintos vinculados aos cartões ativos: 100.
+IDs históricos distintos vinculados aos cartões ativos: 101.
 
 | Estado | Cartões |
 |---|---:|
 | A confirmar | 8 |
-| Aberta | 40 |
+| Aberta | 41 |
 | Em investigação | 0 |
 | Planejada | 2 |
-| Em correção | 1 |
-| Corrigida — aguardando reverificação | 36 |
+| Em correção | 0 |
+| Corrigida — aguardando reverificação | 37 |
 | Corrigida e reverificada | 0 |
 | Limitação aceita/documentada | 3 |
 | Superada/agrupada | 0 |
 
 | Prioridade | Pendências abertas | Aguardando reverificação | Limitações aceitas | Resolvidas | Total |
 |---|---:|---:|---:|---:|---:|
-| alta | 16 | 16 | 0 | 0 | 32 |
-| média | 27 | 16 | 1 | 0 | 44 |
+| alta | 15 | 17 | 0 | 0 | 32 |
+| média | 28 | 16 | 1 | 0 | 45 |
 | baixa | 8 | 4 | 2 | 0 | 14 |
 
 | Categoria | Pendências abertas | Aguardando reverificação | Limitações aceitas | Resolvidas | Total |
 |---|---:|---:|---:|---:|---:|
 | software/compilador | 6 | 12 | 1 | 0 | 19 |
 | metodologia de validação | 7 | 8 | 1 | 0 | 16 |
-| dados e fontes | 10 | 1 | 0 | 0 | 11 |
-| metrologia | 5 | 6 | 0 | 0 | 11 |
+| metrologia | 6 | 6 | 0 | 0 | 12 |
+| dados e fontes | 9 | 2 | 0 | 0 | 11 |
 | observatório | 6 | 3 | 1 | 0 | 10 |
 | revisão/governança | 6 | 3 | 0 | 0 | 9 |
 | ciência | 5 | 1 | 0 | 0 | 6 |
@@ -56,7 +56,7 @@ IDs históricos distintos vinculados aos cartões ativos: 100.
 
 | Programa | Pendências abertas | Aguardando reverificação | Limitações aceitas | Resolvidas | Total |
 |---|---:|---:|---:|---:|---:|
-| Fase 1 (registro e ferramentas) | 27 | 33 | 3 | 0 | 63 |
+| Fase 1 (registro e ferramentas) | 27 | 34 | 3 | 0 | 64 |
 | Programa A | 19 | 0 | 0 | 0 | 19 |
 | App | 5 | 3 | 0 | 0 | 8 |
 
@@ -69,11 +69,11 @@ IDs históricos distintos vinculados aos cartões ativos: 100.
 | K+ final | 4 | 8 | 0 | 0 | 12 |
 | L | 10 | 4 | 1 | 0 | 15 |
 | ACH-27 | 3 | 2 | 0 | 0 | 5 |
-| R | 6 | 8 | 0 | 0 | 14 |
+| R | 6 | 9 | 0 | 0 | 15 |
 
 | Procedência | Pendências abertas | Aguardando reverificação | Limitações aceitas | Resolvidas | Total |
 |---|---:|---:|---:|---:|---:|
-| repositório | 34 | 24 | 2 | 0 | 60 |
+| repositório | 34 | 25 | 2 | 0 | 61 |
 | repositório e conversa | 8 | 12 | 1 | 0 | 21 |
 | conversa recuperada | 9 | 0 | 0 | 0 | 9 |
 
@@ -95,7 +95,6 @@ IDs históricos distintos vinculados aos cartões ativos: 100.
 | [RSV-0066](#rsv-0066) | alta | Aberta | Revisão humana real e autorização: tudo em R0/A0 | K-AUD-07, AF-08, P-07 | Depende de revisores humanos. |
 | [RSV-0067](#rsv-0067) | alta | Planejada | Bancada reservada de casos CV | — | Lacrar o primeiro conjunto quando houver casos, com guarda do Júlio. |
 | [RSV-0076](#rsv-0076) | alta | Aberta | ACH-02 · Na mesma tela, a lista de hipóteses e o simulador podem apontar causas diferentes | ACH-02 | Aguardar decisão do Júlio; não alterar regras de diagnóstico sem aprovação. |
-| [RSV-0080](#rsv-0080) | alta | Em correção | Faltam GRZ para congelar documentos da bancada | — | R-A cria as GRZ que faltam a partir das fontes registradas no PR 161; a outra frente revisa. |
 | [RSV-0090](#rsv-0090) | alta | Aberta | Antigravity indisponível: tabela de sentidos sem executor e correções sem segunda conferência | PQ-03 | Júlio decide quem assume a frente R-B: esperar o Antigravity, ChatGPT ou outra ferramenta ou pessoa. |
 | [RSV-0002](#rsv-0002) | média | A confirmar | ACH-J02 · Promoção a E2 sem os requisitos documentais | ACH-J02 | Obter as sondas originais da auditoria da J e reexecutá-las contra o compilador atual (depende de autorização). |
 | [RSV-0005](#rsv-0005) | média | A confirmar | ACH-J05 · Experiência de campo sem método de confirmação | ACH-J05 | Obter as sondas originais da auditoria da J e reexecutá-las contra o compilador atual (depende de autorização). |
@@ -124,6 +123,7 @@ IDs históricos distintos vinculados aos cartões ativos: 100.
 | [RSV-0082](#rsv-0082) | média | Aberta | Autoria, transição do lacre e grau do oráculo reservado são declarados, não provados | — | Definir o procedimento antes de lacrar casos reais. |
 | [RSV-0088](#rsv-0088) | média | Aberta | C6 aceita combinação incoerente de tipo, família, transformação e unidade (V1 a V4 e V6) | V1, V2, V3, V4, V6 | R-A corrige antes do primeiro resultado real. |
 | [RSV-0089](#rsv-0089) | média | Aberta | Valor e diferença de temperatura distinguidos pelo nome, com erro nos dois sentidos (V5) | V5a, V5b | R-A corrige antes do primeiro documento real de incerteza. |
+| [RSV-0091](#rsv-0091) | média | Aberta | Monte Carlo recusa leituras correlacionadas que não são normais | RSV-0048 | Procurar na literatura metrológica um método para o erro comum do mesmo instrumento. |
 | [RSV-0037](#rsv-0037) | baixa | Aberta | Tempo de execução medido em contêiner não descreve evolução nem o celular | — | Nenhuma até haver necessidade. |
 | [RSV-0054](#rsv-0054) | baixa | Aberta | CST-0001 e EQ-0002 · Classe dimensional genérica | CST-0001, EQ-0002, GRZ-0004 | Pesquisa; depende de autorização. |
 | [RSV-0058](#rsv-0058) | baixa | Aberta | IAPS Skeleton Tables 1985 não consultadas | IAPWS-SR1-86-1992 | Pesquisa; depende de autorização. |
@@ -133,7 +133,7 @@ IDs históricos distintos vinculados aos cartões ativos: 100.
 | [RSV-0068](#rsv-0068) | baixa | Planejada | Itens de aplicação sem esquema | J-12 | Não antecipar sem autorização. |
 | [RSV-0069](#rsv-0069) | baixa | Aberta | CAU com nomes curtos de sintomas e falhas | J-10 | Depende de autorização. |
 
-## Corrigidas, aguardando reverificação (36)
+## Corrigidas, aguardando reverificação (37)
 
 | ID | Prioridade | Estado | Título | IDs históricos | Próxima ação |
 |---|---|---|---|---|---|
@@ -153,6 +153,7 @@ IDs históricos distintos vinculados aos cartões ativos: 100.
 | [RSV-0026](#rsv-0026) | alta | Corrigida — aguardando reverificação | AF-05 · Relação e_um entre dimensões incompatíveis | AF-05, KP-02 | Aguardar reverificação; manter o teste de regressão. |
 | [RSV-0027](#rsv-0027) | alta | Corrigida — aguardando reverificação | AF-06 · Espaçamento excessivo simulava validação abrangente | AF-06, KP-03, K-AUD-09 | Aguardar reverificação; manter o teste de regressão. |
 | [RSV-0040](#rsv-0040) | alta | Corrigida — aguardando reverificação | AL-03 / ACH-27 · Índice heurístico apresentado como porcentagem | ACH-27, AL-03, DIA-008, DIA-011, IA-003 | Aguardar aprovação do Júlio e reverificação humana. |
+| [RSV-0080](#rsv-0080) | alta | Corrigida — aguardando reverificação | Faltam GRZ para congelar documentos da bancada | — | Quem assumir a frente R-B confere GRZ-0016 a GRZ-0024 contra as fontes. |
 | [RSV-0009](#rsv-0009) | média | Corrigida — aguardando reverificação | K-AUD-02 · Identificadores e rótulos ambíguos ou duplicados | K-AUD-02 | Aguardar reverificação; manter o teste de regressão. |
 | [RSV-0011](#rsv-0011) | média | Corrigida — aguardando reverificação | K-AUD-04 · Exceção tratada como recusa correta | K-AUD-04 | Aguardar reverificação; manter o teste de regressão. |
 | [RSV-0023](#rsv-0023) | média | Corrigida — aguardando reverificação | AF-02 · Hash das dependências | AF-02, KP-01, K-AUD-05 | Aguardar reverificação; manter o teste de regressão. |
@@ -1666,8 +1667,8 @@ Nenhum cartão.
 | Autorização de uso | não se aplica |
 | Reverificação | nenhuma registrada |
 | Limitações residuais | — |
-| Histórico | 2026-12-23: Cartão criado na abertura do Quadro de Ressalvas, a partir do BCCT-Quadro-de-Ressalvas.md, rev. 01 (23/12/2026), conferido no repositório. [Aberta] · 2026-12-23: Prioridade proposta na criação do quadro aprovada pelo Júlio, junto com o quadro. O estado não mudou. [Aberta] |
-| Atualizado | 2026-12-23 |
+| Histórico | 2026-12-23: Cartão criado na abertura do Quadro de Ressalvas, a partir do BCCT-Quadro-de-Ressalvas.md, rev. 01 (23/12/2026), conferido no repositório. [Aberta] · 2026-12-23: Prioridade proposta na criação do quadro aprovada pelo Júlio, junto com o quadro. O estado não mudou. [Aberta] · 2026-12-25: A bancada da etapa R ganhou a ferramenta de propagação, pelo GUM e por Monte Carlo (PR 162). O orçamento continua por fazer: faltam as incertezas dos instrumentos, com fonte, e só foram usados dados fictícios. [Aberta] |
+| Atualizado | 2026-12-25 |
 
 ### RSV-0049
 
@@ -2614,14 +2615,15 @@ Nenhum cartão.
 | Origem | Contratos da Fase 1 da etapa R (guia, “Pendências de GRZ”) · 2026-12-25 · etapa R · procedência: repositório |
 | Categoria | dados e fontes |
 | Prioridade | alta (proposta na abertura do cartão) |
-| Estado | Em correção |
+| Estado | Corrigida — aguardando reverificação |
 | Programa | Fase 1 (registro e ferramentas) |
 | Descrição | O registro não tem GRZ para diferença de temperatura (superaquecimento, subresfriamento), pressão manométrica, diferença de pressão, corrente, tensão, potência elétrica, capacidade frigorífica, vazão mássica, COP e umidade. |
 | Impacto | Oráculo, incerteza ou resultado com esses eixos pode ser proposto, mas não congelado, e sem congelar não há resultado que valha. São as grandezas centrais do diagnóstico. |
 | Condições de ocorrência | Todo C2, C4 ou C6 com domínio nessas grandezas. |
 | Evidências | documento: docs/bcct/coordenacao/contratos.md (seção “Pendências de GRZ”); codigo: tools/bcct/bancada/contratos.ts (regra dominio-pendente) |
+| Correção | commits 9f35645, PR #162; testes: tests/bcct/bancada/grandezas-novas.test.ts, tests/bcct/bancada/grandezas-da-pq03.test.ts; As grandezas listadas têm GRZ (0013 a 0024), e um oráculo com esses eixos pode ser congelado. GRZ-0016 a GRZ-0024 ainda não foram conferidas por outra frente. |
 | Critério de encerramento | GRZ necessárias à PQ-03 criadas no registro, com definição e fonte, e revisadas pela outra frente. |
-| Próxima ação | R-A cria as GRZ que faltam a partir das fontes registradas no PR 161; a outra frente revisa. |
+| Próxima ação | Quem assumir a frente R-B confere GRZ-0016 a GRZ-0024 contra as fontes. |
 | Etapa prevista | Início da Fase 2 da etapa R, se o Júlio a liberar |
 | Responsável | Júlio (decisão) |
 | Dependências | — |
@@ -2630,8 +2632,8 @@ Nenhum cartão.
 | Revisão humana | nenhuma (R0) |
 | Autorização de uso | não se aplica |
 | Reverificação | nenhuma registrada |
-| Limitações residuais | — |
-| Histórico | 2026-12-25: Aberto no aceite dos contratos 0.2 (Fase 1 da etapa R). [Aberta] · 2026-12-25: Fase 2 aberta pelo Júlio. GRZ-0013 a GRZ-0015 (diferença de temperatura, corrente e tensão) propostas no PR 160, à espera da conferência da R-B. As demais grandezas dependem de fonte da definição. [Em correção] · 2026-12-25: GRZ-0013 a GRZ-0015 conferidas pela R-B na brochura do SI e integradas. Fontes das definições que faltam registradas (PR 161). [Em correção] |
+| Limitações residuais | Sem GRZ: vazão volumétrica, COP de aquecimento e umidade relativa ao gelo. |
+| Histórico | 2026-12-25: Aberto no aceite dos contratos 0.2 (Fase 1 da etapa R). [Aberta] · 2026-12-25: Fase 2 aberta pelo Júlio. GRZ-0013 a GRZ-0015 (diferença de temperatura, corrente e tensão) propostas no PR 160, à espera da conferência da R-B. As demais grandezas dependem de fonte da definição. [Em correção] · 2026-12-25: GRZ-0013 a GRZ-0015 conferidas pela R-B na brochura do SI e integradas. Fontes das definições que faltam registradas (PR 161). [Em correção] · 2026-12-25: GRZ-0016 a GRZ-0024 criadas pela R-A com as fontes do PR 161 e integradas (PR 162, autorizado pelo Júlio). Falta a conferência de outra frente. [Corrigida — aguardando reverificação] |
 | Atualizado | 2026-12-25 |
 
 ### RSV-0081
@@ -2936,6 +2938,36 @@ Nenhum cartão.
 | Revisão humana | nenhuma (R0) |
 | Autorização de uso | não se aplica |
 | Reverificação | nenhuma registrada |
-| Limitações residuais | A fonte AHRI-210-240-2008 foi aberta só pela R-B: o site não respondeu na segunda conferência. |
-| Histórico | 2026-12-25: Aberto na integração dos PRs 160 e 161. [Aberta] |
+| Limitações residuais | A fonte AHRI-210-240-2008 foi aberta só pela R-B: o site não respondeu na segunda conferência.; Esperam a R-B: GRZ-0016 a GRZ-0024, a propagação de incerteza (PR 162) e a atualização de JCGM-101.yaml, que ainda está como alvo; o documento já foi aberto pela R-A. |
+| Histórico | 2026-12-25: Aberto na integração dos PRs 160 e 161. [Aberta] · 2026-12-25: PR 162 integrado sem revisão cruzada, por falta de executor na R-B. [Aberta] |
+| Atualizado | 2026-12-25 |
+
+### RSV-0091
+
+**Monte Carlo recusa leituras correlacionadas que não são normais**
+
+| Campo | Valor |
+|---|---|
+| IDs históricos e relacionados | RSV-0048 |
+| Origem | Construção da propagação de incerteza (PR 162) · 2026-12-25 · etapa R · procedência: repositório |
+| Categoria | metrologia |
+| Prioridade | média (proposta na abertura do cartão) |
+| Estado | Aberta |
+| Programa | Fase 1 (registro e ferramentas) |
+| Descrição | Dois sensores do mesmo instrumento têm erros correlacionados. Quando só o limite de erro é declarado, a distribuição é retangular, e o JCGM 101 só dá a amostragem conjunta para a normal (6.4.8.4, nota 2, p. 24). O código recusa o caso. |
+| Impacto | Superaquecimento, subresfriamento e diferenças de temperatura medidos com um só instrumento ficam sem Monte Carlo. A propagação do GUM, de primeira ordem, aceita a correlação. |
+| Condições de ocorrência | Entradas com correlação diferente de zero e distribuição retangular, triangular, em U ou t de Student. |
+| Evidências | codigo: tools/bcct/bancada/incerteza.ts (propagarMonteCarlo); teste: tests/bcct/bancada/incerteza.test.ts (correlação fora da normal é recusada) |
+| Critério de encerramento | Método de amostragem escolhido, com fonte aberta e teste, ou o caso declarado fora do alcance da bancada. |
+| Próxima ação | Procurar na literatura metrológica um método para o erro comum do mesmo instrumento. |
+| Etapa prevista | Fase 2 da etapa R |
+| Responsável | Júlio (decisão) |
+| Dependências | — |
+| Verificação computacional | a recusa tem teste |
+| Validação empírica | nenhuma |
+| Revisão humana | nenhuma (R0) |
+| Autorização de uso | não se aplica |
+| Reverificação | nenhuma registrada |
+| Limitações residuais | — |
+| Histórico | 2026-12-25: Aberto na integração do PR 162. [Aberta] |
 | Atualizado | 2026-12-25 |

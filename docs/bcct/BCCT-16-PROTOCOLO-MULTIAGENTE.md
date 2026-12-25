@@ -1,6 +1,6 @@
 # BCCT-16 · Protocolo multiagente e plano da etapa R
 
-**Base de Conhecimento Científico e Técnico (BCCT)** · versão 1.7 · 2026-12-25
+**Base de Conhecimento Científico e Técnico (BCCT)** · versão 1.8 · 2026-12-25
 
 | Campo | Valor |
 |---|---|
@@ -290,6 +290,8 @@ O aceite é do formato dos documentos. Não é validação científica e **não 
 
 *Aceite da 0.3, em 2026-12-25: “Aceitar 0.3 e juntar”.* O Júlio aceitou os contratos 0.3 (`2ad5e96`, conferidos pela R-B) e autorizou juntar os PRs #160 e #161 em `bcct/r-integracao`. Antes, informou que o Antigravity acabou e mandou a sessão integradora corrigir a parte 2 da F2-RB-1. Essa ordem vale para aquela correção: **não passou a frente R-B ao Claude Code**. Quem assume a R-B, e com ela a tabela de sentidos, é decisão pendente do Júlio (RSV-0090).
 
+*PR #162, em 2026-12-25: “Juntar o PR 162”.* O Júlio autorizou juntar em `bcct/r-integracao` as GRZ-0016 a GRZ-0024 e a propagação de incerteza. Quem assume a frente R-B continua sem decisão (RSV-0090).
+
 ---
 
 ## 9. Objetivo científico permanente e escopo operacional (regra permanente)
@@ -327,3 +329,4 @@ Registrar uma ideia não exige esperar a etapa atual terminar.
 | 1.5 | 2026-12-25 | Contratos 0.2 aceitos pelo Júlio, com quatro decisões (§8), e Fase 1 encerrada. C7 em §5.1, §5.2, §5.3, §5.5 e §7. Antes: “contratos C1–C6”, “C2, C3, C4 e C6, escritos por R-A” e C3, C4 e C6 como “Novo” |
 | 1.6 | 2026-12-25 | Fase 2 aberta pelo Júlio (§8). Situação anterior: “As fases 2 a 4 não foram liberadas” |
 | 1.7 | 2026-12-25 | Contratos 0.3 aceitos e frente R-B sem executor (§8). No §5.5, antes: “Formato 0.2 aceito” |
+| 1.8 | 2026-12-25 | Autorização do PR #162 (§8) |

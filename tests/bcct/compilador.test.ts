@@ -32,7 +32,7 @@ describe('BCCT · compilador · registro real do piloto', () => {
 
   it('compila sem erro, com as entradas reais esperadas por tipo', () => {
     expect(errosDe(r)).toEqual([]);
-    expect(r.porTipo).toEqual({ cau: 5, cpt: 1, eq: 2, mod: 1, fonte: 25, cst: 1, grz: 11, opo: 1, prp: 1, rin: 1, cv: 4, tx: 58 });
+    expect(r.porTipo).toEqual({ cau: 5, cpt: 1, eq: 2, mod: 1, fonte: 25, cst: 1, grz: 20, opo: 1, prp: 1, rin: 1, cv: 4, tx: 58 });
   });
 
   it('os avisos são exatamente as pendências conhecidas do piloto', () => {

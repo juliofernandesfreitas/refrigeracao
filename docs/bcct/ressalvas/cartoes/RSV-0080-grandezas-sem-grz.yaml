@@ -11,7 +11,7 @@ origem:
 categoria: dados e fontes
 prioridade: alta
 prioridade_origem: proposta na abertura do cartão
-estado: Em correção
+estado: Corrigida — aguardando reverificação
 programa: Fase 1 (registro e ferramentas)
 descricao: 'O registro não tem GRZ para diferença de temperatura (superaquecimento, subresfriamento), pressão manométrica, diferença de pressão, corrente, tensão, potência elétrica, capacidade frigorífica, vazão mássica, COP e umidade.'
 impacto: 'Oráculo, incerteza ou resultado com esses eixos pode ser proposto, mas não congelado, e sem congelar não há resultado que valha. São as grandezas centrais do diagnóstico.'
@@ -23,8 +23,16 @@ evidencias:
 - tipo: codigo
   local: tools/bcct/bancada/contratos.ts
   nota: 'regra dominio-pendente'
+correcao:
+  commits:
+  - '9f35645'
+  pr: 162
+  testes:
+  - tests/bcct/bancada/grandezas-novas.test.ts
+  - tests/bcct/bancada/grandezas-da-pq03.test.ts
+  resultado: 'As grandezas listadas têm GRZ (0013 a 0024), e um oráculo com esses eixos pode ser congelado. GRZ-0016 a GRZ-0024 ainda não foram conferidas por outra frente.'
 criterio_de_encerramento: 'GRZ necessárias à PQ-03 criadas no registro, com definição e fonte, e revisadas pela outra frente.'
-proxima_acao: 'R-A cria as GRZ que faltam a partir das fontes registradas no PR 161; a outra frente revisa.'
+proxima_acao: 'Quem assumir a frente R-B confere GRZ-0016 a GRZ-0024 contra as fontes.'
 etapa_prevista: 'Início da Fase 2 da etapa R, se o Júlio a liberar'
 responsavel: Júlio (decisão)
 dependencias: []
@@ -34,7 +42,8 @@ verificacao:
   revisao_humana: nenhuma (R0)
   autorizacao_uso: não se aplica
   reverificacao: nenhuma registrada
-limitacoes_residuais: []
+limitacoes_residuais:
+- texto: 'Sem GRZ: vazão volumétrica, COP de aquecimento e umidade relativa ao gelo.'
 historico:
 - data: '2026-12-25'
   evento: Aberto no aceite dos contratos 0.2 (Fase 1 da etapa R).
@@ -45,4 +54,7 @@ historico:
 - data: '2026-12-25'
   evento: 'GRZ-0013 a GRZ-0015 conferidas pela R-B na brochura do SI e integradas. Fontes das definições que faltam registradas (PR 161).'
   estado: Em correção
+- data: '2026-12-25'
+  evento: 'GRZ-0016 a GRZ-0024 criadas pela R-A com as fontes do PR 161 e integradas (PR 162, autorizado pelo Júlio). Falta a conferência de outra frente.'
+  estado: Corrigida — aguardando reverificação
 atualizado: '2026-12-25'

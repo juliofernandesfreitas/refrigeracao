@@ -36,8 +36,12 @@ verificacao:
   reverificacao: nenhuma registrada
 limitacoes_residuais:
 - texto: 'A fonte AHRI-210-240-2008 foi aberta só pela R-B: o site não respondeu na segunda conferência.'
+- texto: 'Esperam a R-B: GRZ-0016 a GRZ-0024, a propagação de incerteza (PR 162) e a atualização de JCGM-101.yaml, que ainda está como alvo; o documento já foi aberto pela R-A.'
 historico:
 - data: '2026-12-25'
   evento: 'Aberto na integração dos PRs 160 e 161.'
+  estado: Aberta
+- data: '2026-12-25'
+  evento: 'PR 162 integrado sem revisão cruzada, por falta de executor na R-B.'
   estado: Aberta
 atualizado: '2026-12-25'

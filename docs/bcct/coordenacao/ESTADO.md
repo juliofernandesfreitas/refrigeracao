@@ -6,7 +6,7 @@ Leia primeiro: [`CLAUDE.md`](../../../CLAUDE.md), este arquivo e o [BCCT-16](../
 |---|---|
 | Fase | **2 · Paralelo**, aberta pelo Júlio em 2026-12-25. A Fase 1 está encerrada; as fases 3 e 4 não foram abertas |
 | Base comum (B0) | `f72a7dc`, em `bcct/r-integracao`, aceita pelo Júlio |
-| Frente R-A (Claude Code) | Contratos **0.3 em vigor**, GRZ-0013 a 0015 integradas. Próximo: GRZ que faltam, V1 a V6 e a bancada com dados fictícios marcados |
+| Frente R-A (Claude Code) | Contratos **0.3 em vigor**; GRZ-0013 a 0024 e a propagação de incerteza integradas. Próximo: gerador do banco sintético, com tabela fictícia e marcada |
 | Frente R-B | **Sem executor:** o Júlio informou em 2026-12-25 que o Antigravity acabou. Partes 1 e 2 da [F2-RB-1](tarefas/F2-rb-1-conferencia-e-fontes.md) integradas; a parte 3, a tabela de sentidos, não foi iniciada (RSV-0090) |
 | Integração | Cada merge em `bcct/r-integracao` depende de autorização do Júlio |
 | Sessão integradora | Uma só publica em `bcct/r-integracao`: a do Claude Code que abriu os PRs #154 e #155 (`session_01AfHunu9yqKt9rb8g2SPfvS`), autorizada pelo Júlio em 2026-12-25. Outra sessão propõe a mudança ao Júlio e não faz push nesta branch |
@@ -18,9 +18,9 @@ Confirmado pelo Júlio em 2026-12-25: a auditoria externa contemplou o commit **
 
 ## Agora
 
-1. **R-A:** cria as GRZ que faltam (RSV-0080), corrige V1 a V6 (RSV-0088 e RSV-0089) e começa a bancada com dados fictícios marcados.
+1. **R-A:** faz o gerador do banco sintético, com tabela de sentidos fictícia e marcada. V1 a V6 (RSV-0088 e RSV-0089) mudam o contrato e os testes da R-B: ficam para antes do primeiro documento real.
 2. **Júlio:** decide quem assume a frente R-B. A tabela de sentidos (PQ-03) é o caminho crítico. A sessão integradora não deve escrevê-la, porque já leu o diagnóstico que a tabela vai conferir.
-3. **Quem assumir a R-B:** parte 3 da F2-RB-1 e a conferência do que a sessão integradora corrigiu na parte 2.
+3. **Quem assumir a R-B:** parte 3 da F2-RB-1; conferência do que a sessão integradora corrigiu na parte 2, das GRZ-0016 a 0024 e da propagação de incerteza; `JCGM-101.yaml`, com os dados que estão em [`r-a.md`](r-a.md).
 
 As decisões do Júlio estão no [BCCT-16](../BCCT-16-PROTOCOLO-MULTIAGENTE.md), §8.
 
@@ -56,3 +56,6 @@ As decisões do Júlio estão no [BCCT-16](../BCCT-16-PROTOCOLO-MULTIAGENTE.md),
 | 2026-12-25 | Claude Code, integração, por ordem do Júlio | Comparação com Wilson (1927) refeita e descrição de três equações corrigida (`42b229c`). Nove das dez fontes reabertas, com o mesmo hash |
 | 2026-12-25 | Júlio | Aceitou os contratos 0.3 e autorizou juntar os PRs #160 e #161 |
 | 2026-12-25 | Claude Code, integração | PRs #160 e #161 integrados com commit de mesclagem; RSV-0081 e RSV-0083 a 0087 corrigidas, à espera de reverificação; RSV-0088 a RSV-0090 abertas |
+| 2026-12-25 | Claude Code, R-A | GRZ-0016 a 0024 (`9f35645`) e propagação de incerteza (`487dcdc`), PR #162 |
+| 2026-12-25 | Júlio | Autorizou juntar o PR #162 |
+| 2026-12-25 | Claude Code, integração | PR #162 integrado (`40dc2ec`), sem revisão cruzada; RSV-0080 corrigida, à espera de reverificação; RSV-0091 aberta |

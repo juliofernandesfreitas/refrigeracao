@@ -1,6 +1,6 @@
 # BCCT-14 · Relatório de execução da Fase 1
 
-**Base de Conhecimento Científico e Técnico (BCCT)** · versão 5.13 · 2026-12-25
+**Base de Conhecimento Científico e Técnico (BCCT)** · versão 5.14 · 2026-12-25
 
 | Campo | Valor |
 |---|---|
@@ -1821,6 +1821,8 @@ A **Fase 2 foi aberta pelo Júlio** no mesmo dia, começando pela correção das
 
 *Primeira parte da Fase 2 integrada em 2026-12-25.* O Júlio aceitou os contratos 0.3, conferidos pela R-B, e autorizou juntar os PRs #160 e #161. Entraram a correção das RSV-0083 a RSV-0087, as GRZ-0013 a GRZ-0015 e dez fontes, entre elas Wilson (1927). Seis casos de borda novos (V1 a V6) ficaram nas RSV-0088 e RSV-0089. O Antigravity ficou indisponível antes da tabela de sentidos: a frente R-B está sem executor (RSV-0090). A bancada ainda não foi construída.
 
+*PR #162 integrado em 2026-12-25, com autorização do Júlio.* Entraram as GRZ-0016 a GRZ-0024 (RSV-0080) e a primeira parte da bancada: propagação de incerteza pelo GUM e por Monte Carlo, com sorteio repetível por semente. Os testes reproduzem exemplos publicados do JCGM 100:2008 e do JCGM 101:2008; é verificação feita por quem escreveu o código, sem revisão cruzada (RSV-0090). Só dados fictícios foram usados, e nada rodou contra o diagnóstico. Um limite do método ficou na RSV-0091.
+
 ---
 
 ## 8. Histórico
@@ -1845,3 +1847,4 @@ A **Fase 2 foi aberta pelo Júlio** no mesmo dia, começando pela correção das
 | 5.11 | 2026-12-25 | §7: Fase 1 da etapa R encerrada com o aceite dos contratos 0.2. Situação anterior no cabeçalho: “etapa R só com a Fase 0 (base e protocolo), sem implementação” |
 | 5.12 | 2026-12-25 | §7: Fase 2 da etapa R aberta. Texto anterior: “A Fase 2 não foi aberta” |
 | 5.13 | 2026-12-25 | §7: contratos 0.3, GRZ-0013 a GRZ-0015 e dez fontes integrados; frente R-B sem executor |
+| 5.14 | 2026-12-25 | §7: PR #162 integrado (GRZ-0016 a GRZ-0024 e propagação de incerteza); a frase “A bancada ainda não foi construída” fica como registro da situação anterior |

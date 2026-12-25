@@ -52,4 +52,7 @@ historico:
 - data: '2026-12-23'
   evento: Prioridade proposta na criação do quadro aprovada pelo Júlio, junto com o quadro. O estado não mudou.
   estado: Aberta
-atualizado: '2026-12-23'
+- data: '2026-12-25'
+  evento: 'A bancada da etapa R ganhou a ferramenta de propagação, pelo GUM e por Monte Carlo (PR 162). O orçamento continua por fazer: faltam as incertezas dos instrumentos, com fonte, e só foram usados dados fictícios.'
+  estado: Aberta
+atualizado: '2026-12-25'

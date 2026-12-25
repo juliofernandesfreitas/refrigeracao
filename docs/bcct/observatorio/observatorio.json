@@ -71,6 +71,8 @@
      "TX-11.3",
      "TX-16.2",
      "TX-22.1",
+     "TX-22.7",
+     "TX-30.1",
      "TX-46.3",
      "TX-46.12",
      "TX-46.13"
@@ -82,10 +84,10 @@
    "universo": "486 âncoras de pesquisa em 165 nós",
    "tamanhoDoUniverso": 486,
    "valores": {
-    "âncoras sem entrada": 461,
-    "âncoras em nó com entrada": 25
+    "âncoras sem entrada": 456,
+    "âncoras em nó com entrada": 30
    },
-   "texto": "461 de 486 âncoras estão em nós sem nenhuma entrada do registro; 25 estão em nós que têm entrada (o que não quer dizer que a âncora foi pesquisada)",
+   "texto": "456 de 486 âncoras estão em nós sem nenhuma entrada do registro; 30 estão em nós que têm entrada (o que não quer dizer que a âncora foi pesquisada)",
    "fonte": "bcct/taxonomia/ × no_principal e nos_secundarios das entradas",
    "computavel": true,
    "nota": "A âncora conta como coberta quando o nó dela (ou um descendente) é citado por alguma entrada. Isso é um limite superior: a entrada pode tratar de outra âncora do mesmo nó.",
@@ -111,7 +113,16 @@
      "GRZ-0012",
      "GRZ-0013",
      "GRZ-0014",
-     "GRZ-0015"
+     "GRZ-0015",
+     "GRZ-0016",
+     "GRZ-0017",
+     "GRZ-0018",
+     "GRZ-0019",
+     "GRZ-0020",
+     "GRZ-0021",
+     "GRZ-0022",
+     "GRZ-0023",
+     "GRZ-0024"
     ],
     "E3": [
      "CAU-0001",
@@ -131,14 +142,14 @@
    "id": "I-05",
    "familia": "documental",
    "titulo": "Entradas por tipo e por estado E",
-   "universo": "27 entradas de conhecimento do registro (fora fontes, taxonomia e oportunidades)",
-   "tamanhoDoUniverso": 27,
+   "universo": "36 entradas de conhecimento do registro (fora fontes, taxonomia e oportunidades)",
+   "tamanhoDoUniverso": 36,
    "valores": {
     "tipo CPT": 1,
     "tipo EQ": 2,
     "tipo MOD": 1,
     "tipo PRP": 1,
-    "tipo GRZ": 11,
+    "tipo GRZ": 20,
     "tipo CST": 1,
     "tipo RIN": 1,
     "tipo CAU": 5,
@@ -146,10 +157,10 @@
     "tipo EXP": 0,
     "estado E0": 0,
     "estado E1": 3,
-    "estado E2": 12,
+    "estado E2": 21,
     "estado E3": 12
    },
-   "texto": "por tipo: CPT: 1 · EQ: 2 · MOD: 1 · PRP: 1 · GRZ: 11 · CST: 1 · RIN: 1 · CAU: 5 · CV: 4 · EXP: 0; por estado E: E0: 0 · E1: 3 · E2: 12 · E3: 12; de 27 entradas",
+   "texto": "por tipo: CPT: 1 · EQ: 2 · MOD: 1 · PRP: 1 · GRZ: 20 · CST: 1 · RIN: 1 · CAU: 5 · CV: 4 · EXP: 0; por estado E: E0: 0 · E1: 3 · E2: 21 · E3: 12; de 36 entradas",
    "fonte": "bcct/ (compilador: estados)",
    "computavel": true,
    "noPlano": "0 (o registro não existe)"
@@ -374,10 +385,10 @@
    "id": "I-14",
    "familia": "cientifico",
    "titulo": "Entradas por nível VC e casos de validação por grau de independência",
-   "universo": "27 entradas de conhecimento; 14 casos CV executados",
-   "tamanhoDoUniverso": 27,
+   "universo": "36 entradas de conhecimento; 14 casos CV executados",
+   "tamanhoDoUniverso": 36,
    "valores": {
-    "entradas VC0": 26,
+    "entradas VC0": 35,
     "entradas VC1": 1,
     "entradas VC2": 0,
     "entradas VC3": 0,
@@ -385,7 +396,7 @@
     "casos implementacao": 8,
     "casos modelo": 5
    },
-   "texto": "entradas: VC0: 26 · VC1: 1 · VC2: 0 · VC3: 0; casos por independência: experimento: 1 · implementacao: 8 · modelo: 5; casos por classe de comparação: validacao-empirica: 1 · verificacao-computacional: 8 · verificacao-cruzada: 5; 14 de 14 casos passaram",
+   "texto": "entradas: VC0: 35 · VC1: 1 · VC2: 0 · VC3: 0; casos por independência: experimento: 1 · implementacao: 8 · modelo: 5; casos por classe de comparação: validacao-empirica: 1 · verificacao-computacional: 8 · verificacao-cruzada: 5; 14 de 14 casos passaram",
    "fonte": "compilador: estados e casos",
    "computavel": true,
    "nota": "Um caso de verificação que passa não é validação. Só a classe “validação empírica” (grau experimento ou campo) sobe a VC, e a VC vale só no escopo demonstrado.",
@@ -396,15 +407,15 @@
    "id": "I-15",
    "familia": "governanca",
    "titulo": "Itens do app com autorização AL e entradas com A1",
-   "universo": "130 itens em uso no app; 27 entradas do registro",
+   "universo": "130 itens em uso no app; 36 entradas do registro",
    "tamanhoDoUniverso": 130,
    "valores": {
     "itens AL": 130,
-    "entradas A0": 27,
+    "entradas A0": 36,
     "entradas A1": 0,
     "entradas AL": 0
    },
-   "texto": "itens: AL 130 de 130 (por definição, BCCT-12 §4.6: tudo o que o app usava antes da governança é legado); entradas: A0: 27 · A1: 0 · AL: 0",
+   "texto": "itens: AL 130 de 130 (por definição, BCCT-12 §4.6: tudo o que o app usava antes da governança é legado); entradas: A0: 36 · A1: 0 · AL: 0",
    "fonte": "BCCT-12 §4.6 (itens) e compilador (entradas)",
    "computavel": true,
    "nota": "AL não é aprovação retroativa. A1 só existe com ficha e decisão registrada do Júlio; o Observatório não promove ninguém.",
@@ -534,6 +545,15 @@
      "GRZ-0013",
      "GRZ-0014",
      "GRZ-0015",
+     "GRZ-0016",
+     "GRZ-0017",
+     "GRZ-0018",
+     "GRZ-0019",
+     "GRZ-0020",
+     "GRZ-0021",
+     "GRZ-0022",
+     "GRZ-0023",
+     "GRZ-0024",
      "PRP-0001",
      "RIN-0001",
      "CV-0001",
@@ -545,12 +565,12 @@
    "id": "I-20",
    "familia": "aplicacao",
    "titulo": "Conhecimento sem aplicação prática",
-   "universo": "24 entradas com E ≥ E2",
-   "tamanhoDoUniverso": 24,
+   "universo": "33 entradas com E ≥ E2",
+   "tamanhoDoUniverso": 33,
    "valores": {
-    "E ≥ E2 e U0": 24
+    "E ≥ E2 e U0": 33
    },
-   "texto": "24 de 24 entradas documentadas não têm uso no app (U0); cada uma é candidata a oportunidade, nunca obrigação",
+   "texto": "33 de 33 entradas documentadas não têm uso no app (U0); cada uma é candidata a oportunidade, nunca obrigação",
    "fonte": "compilador (estados E e U)",
    "computavel": true,
    "nota": "Conhecimento sem aplicação não é defeito: a diretriz pede conhecimento antes da funcionalidade.",
@@ -568,9 +588,9 @@
     "K → K+": 1,
     "K+ → K+ final": 0,
     "K+ final → L": 1,
-    "L → R": 4
+    "L → R": 13
    },
-   "texto": "J → K: 27 criadas, 0 retiradas, 0 mudanças de estado; K → K+: 0 criadas, 0 retiradas, 1 mudanças de estado; K+ → K+ final: 0 criadas, 0 retiradas, 0 mudanças de estado; K+ final → L: 1 criadas, 0 retiradas, 0 mudanças de estado; L → R: 4 criadas, 0 retiradas, 0 mudanças de estado",
+   "texto": "J → K: 27 criadas, 0 retiradas, 0 mudanças de estado; K → K+: 0 criadas, 0 retiradas, 1 mudanças de estado; K+ → K+ final: 0 criadas, 0 retiradas, 0 mudanças de estado; K+ final → L: 1 criadas, 0 retiradas, 0 mudanças de estado; L → R: 13 criadas, 0 retiradas, 0 mudanças de estado",
    "fonte": "docs/bcct/observatorio/historico.json (medições por commit) e o registro atual",
    "computavel": true,
    "noPlano": "Não computável; hoje, os históricos de cada documento"
@@ -1910,7 +1930,10 @@
    "grau": "D4",
    "camada": 2,
    "nos": 14,
-   "nosComEntrada": [],
+   "nosComEntrada": [
+    "TX-12.1",
+    "TX-12.14"
+   ],
    "ancoras": 7,
    "ancorasSemEntrada": [
     {
@@ -1956,8 +1979,22 @@
    },
    "itensDivida": [],
    "itensF0aF2": [],
-   "entradasPrincipais": [],
-   "entradasSecundarias": [],
+   "entradasPrincipais": [
+    {
+     "id": "GRZ-0020",
+     "tipo": "GRZ",
+     "conteudo": "E2",
+     "validacao": "VC0",
+     "autorizacao": "A0",
+     "execucao": "X0",
+     "uso": "U0",
+     "revisao": "R0"
+    }
+   ],
+   "entradasSecundarias": [
+    "GRZ-0016",
+    "GRZ-0017"
+   ],
    "C": {
     "nivel": "C6",
     "motivo": "EQU-006, CTE-009 verificados contra referência independente (V3 ou mais)"
@@ -2417,7 +2454,10 @@
    "camada": 2,
    "nos": 9,
    "nosComEntrada": [
-    "TX-16.2"
+    "TX-16.2",
+    "TX-16.3",
+    "TX-16.6",
+    "TX-16.9"
    ],
    "ancoras": 4,
    "ancorasSemEntrada": [],
@@ -2438,7 +2478,38 @@
    },
    "itensDivida": [],
    "itensF0aF2": [],
-   "entradasPrincipais": [],
+   "entradasPrincipais": [
+    {
+     "id": "GRZ-0022",
+     "tipo": "GRZ",
+     "conteudo": "E2",
+     "validacao": "VC0",
+     "autorizacao": "A0",
+     "execucao": "X0",
+     "uso": "U0",
+     "revisao": "R0"
+    },
+    {
+     "id": "GRZ-0023",
+     "tipo": "GRZ",
+     "conteudo": "E2",
+     "validacao": "VC0",
+     "autorizacao": "A0",
+     "execucao": "X0",
+     "uso": "U0",
+     "revisao": "R0"
+    },
+    {
+     "id": "GRZ-0024",
+     "tipo": "GRZ",
+     "conteudo": "E2",
+     "validacao": "VC0",
+     "autorizacao": "A0",
+     "execucao": "X0",
+     "uso": "U0",
+     "revisao": "R0"
+    }
+   ],
    "entradasSecundarias": [
     "EQ-0001",
     "PRP-0001"
@@ -3143,7 +3214,8 @@
    "camada": 3,
    "nos": 10,
    "nosComEntrada": [
-    "TX-22.1"
+    "TX-22.1",
+    "TX-22.7"
    ],
    "ancoras": 22,
    "ancorasSemEntrada": [
@@ -3214,14 +3286,6 @@
     {
      "no": "TX-22.6",
      "ancora": "proteção interna de compressores (*klixon*) e tempo de rearme"
-    },
-    {
-     "no": "TX-22.7",
-     "ancora": "IEC 61010-1 (categorias de medição)"
-    },
-    {
-     "no": "TX-22.7",
-     "ancora": "erro de alicates de média retificada com correntes distorcidas por inversores"
     }
    ],
    "itens": [
@@ -3250,6 +3314,16 @@
     },
     {
      "id": "GRZ-0015",
+     "tipo": "GRZ",
+     "conteudo": "E2",
+     "validacao": "VC0",
+     "autorizacao": "A0",
+     "execucao": "X0",
+     "uso": "U0",
+     "revisao": "R0"
+    },
+    {
+     "id": "GRZ-0018",
      "tipo": "GRZ",
      "conteudo": "E2",
      "validacao": "VC0",
@@ -3761,7 +3835,9 @@
    "camada": 3,
    "nos": 9,
    "nosComEntrada": [
-    "TX-27.1"
+    "TX-27.1",
+    "TX-27.5",
+    "TX-27.8"
    ],
    "ancoras": 0,
    "ancorasSemEntrada": [],
@@ -3889,11 +3965,32 @@
      "execucao": "X0",
      "uso": "U0",
      "revisao": "R0"
+    },
+    {
+     "id": "GRZ-0016",
+     "tipo": "GRZ",
+     "conteudo": "E2",
+     "validacao": "VC0",
+     "autorizacao": "A0",
+     "execucao": "X0",
+     "uso": "U0",
+     "revisao": "R0"
+    },
+    {
+     "id": "GRZ-0017",
+     "tipo": "GRZ",
+     "conteudo": "E2",
+     "validacao": "VC0",
+     "autorizacao": "A0",
+     "execucao": "X0",
+     "uso": "U0",
+     "revisao": "R0"
     }
    ],
    "entradasSecundarias": [
     "GRZ-0014",
-    "GRZ-0015"
+    "GRZ-0015",
+    "GRZ-0019"
    ],
    "C": {
     "nivel": "C6",
@@ -4048,7 +4145,9 @@
    "grau": "D3",
    "camada": 4,
    "nos": 9,
-   "nosComEntrada": [],
+   "nosComEntrada": [
+    "TX-29.1"
+   ],
    "ancoras": 0,
    "ancorasSemEntrada": [],
    "itens": [],
@@ -4056,7 +4155,9 @@
    "itensDivida": [],
    "itensF0aF2": [],
    "entradasPrincipais": [],
-   "entradasSecundarias": [],
+   "entradasSecundarias": [
+    "GRZ-0021"
+   ],
    "C": {
     "nivel": "C2",
     "motivo": "desdobrada até D3 na taxonomia"
@@ -4094,25 +4195,13 @@
    "camada": 4,
    "nos": 14,
    "nosComEntrada": [
+    "TX-30.1",
     "TX-30.4",
     "TX-30.9",
     "TX-30.13"
    ],
    "ancoras": 3,
-   "ancorasSemEntrada": [
-    {
-     "no": "TX-30.1",
-     "ancora": "superaquecimento total e útil"
-    },
-    {
-     "no": "TX-30.1",
-     "ancora": "subresfriamento"
-    },
-    {
-     "no": "TX-30.1",
-     "ancora": "temperatura de descarga"
-    }
-   ],
+   "ancorasSemEntrada": [],
    "itens": [
     "CIC-001",
     "CIC-002",
@@ -4252,9 +4341,30 @@
      "execucao": "X0",
      "uso": "U0",
      "revisao": "R0"
+    },
+    {
+     "id": "GRZ-0019",
+     "tipo": "GRZ",
+     "conteudo": "E2",
+     "validacao": "VC0",
+     "autorizacao": "A0",
+     "execucao": "X0",
+     "uso": "U0",
+     "revisao": "R0"
+    },
+    {
+     "id": "GRZ-0021",
+     "tipo": "GRZ",
+     "conteudo": "E2",
+     "validacao": "VC0",
+     "autorizacao": "A0",
+     "execucao": "X0",
+     "uso": "U0",
+     "revisao": "R0"
     }
    ],
    "entradasSecundarias": [
+    "GRZ-0020",
     "RIN-0001"
    ],
    "C": {
@@ -9915,7 +10025,7 @@
    "procedencia": "registro compilado e documentos lidos na geração; testes: medição de 2026-12-25 (docs/bcct/observatorio/medicao-testes.json)",
    "registro": {
     "compilador": true,
-    "entradas": 111,
+    "entradas": 120,
     "porTipo": {
      "cau": 5,
      "cpt": 1,
@@ -9923,7 +10033,7 @@
      "mod": 1,
      "fonte": 25,
      "cst": 1,
-     "grz": 11,
+     "grz": 20,
      "opo": 1,
      "prp": 1,
      "rin": 1,
@@ -9932,12 +10042,12 @@
     },
     "erros": 0,
     "avisos": 8,
-    "arestas": 195,
+    "arestas": 247,
     "origens": {
      "explicita": 14,
      "gerada": 25,
-     "implicita": 71,
-     "inversa": 85
+     "implicita": 97,
+     "inversa": 111
     },
     "casos": 14,
     "casosPassaram": 14,
@@ -10161,6 +10271,96 @@
       "uso": "U0",
       "natureza": "consolidado"
      },
+     "GRZ-0016": {
+      "tipo": "grz",
+      "conteudo": "E2",
+      "validacao": "VC0",
+      "autorizacao": "A0",
+      "revisao": "R0",
+      "execucao": "X0",
+      "uso": "U0",
+      "natureza": "consolidado"
+     },
+     "GRZ-0017": {
+      "tipo": "grz",
+      "conteudo": "E2",
+      "validacao": "VC0",
+      "autorizacao": "A0",
+      "revisao": "R0",
+      "execucao": "X0",
+      "uso": "U0",
+      "natureza": "consolidado"
+     },
+     "GRZ-0018": {
+      "tipo": "grz",
+      "conteudo": "E2",
+      "validacao": "VC0",
+      "autorizacao": "A0",
+      "revisao": "R0",
+      "execucao": "X0",
+      "uso": "U0",
+      "natureza": "consolidado"
+     },
+     "GRZ-0019": {
+      "tipo": "grz",
+      "conteudo": "E2",
+      "validacao": "VC0",
+      "autorizacao": "A0",
+      "revisao": "R0",
+      "execucao": "X0",
+      "uso": "U0",
+      "natureza": "consolidado"
+     },
+     "GRZ-0020": {
+      "tipo": "grz",
+      "conteudo": "E2",
+      "validacao": "VC0",
+      "autorizacao": "A0",
+      "revisao": "R0",
+      "execucao": "X0",
+      "uso": "U0",
+      "natureza": "consolidado"
+     },
+     "GRZ-0021": {
+      "tipo": "grz",
+      "conteudo": "E2",
+      "validacao": "VC0",
+      "autorizacao": "A0",
+      "revisao": "R0",
+      "execucao": "X0",
+      "uso": "U0",
+      "natureza": "consolidado"
+     },
+     "GRZ-0022": {
+      "tipo": "grz",
+      "conteudo": "E2",
+      "validacao": "VC0",
+      "autorizacao": "A0",
+      "revisao": "R0",
+      "execucao": "X0",
+      "uso": "U0",
+      "natureza": "consolidado"
+     },
+     "GRZ-0023": {
+      "tipo": "grz",
+      "conteudo": "E2",
+      "validacao": "VC0",
+      "autorizacao": "A0",
+      "revisao": "R0",
+      "execucao": "X0",
+      "uso": "U0",
+      "natureza": "consolidado"
+     },
+     "GRZ-0024": {
+      "tipo": "grz",
+      "conteudo": "E2",
+      "validacao": "VC0",
+      "autorizacao": "A0",
+      "revisao": "R0",
+      "execucao": "X0",
+      "uso": "U0",
+      "natureza": "consolidado"
+     },
      "OPO-0001": {
       "tipo": "opo",
       "conteudo": null,
@@ -10279,15 +10479,15 @@
     "fichas": 3
    },
    "testes": {
-    "total": 1660,
-    "passaram": 1653,
+    "total": 1733,
+    "passaram": 1726,
     "falhas_esperadas": 7,
     "falharam": 0,
     "ignorados": 0,
-    "bcct": 552,
+    "bcct": 625,
     "adversariais": 132,
-    "arquivos": 111,
-    "duracao_s": 48.96,
+    "arquivos": 113,
+    "duracao_s": 51.68,
     "procedencia": "npm test (vitest com o relatório JSON) medido por tools/bcct/gerar.mjs em 2026-12-25, neste computador; adversariais = tests/bcct/adversariais.test.ts, tests/bcct/complementacao.test.ts, tests/bcct/correcoes-l.test.ts; a duração é a do vitest e não descreve o celular"
    }
   }
@@ -10458,6 +10658,15 @@
     "GRZ-0013",
     "GRZ-0014",
     "GRZ-0015",
+    "GRZ-0016",
+    "GRZ-0017",
+    "GRZ-0018",
+    "GRZ-0019",
+    "GRZ-0020",
+    "GRZ-0021",
+    "GRZ-0022",
+    "GRZ-0023",
+    "GRZ-0024",
     "+10 fonte"
    ],
    "retiradas": [],
@@ -10473,17 +10682,17 @@
     {
      "campo": "total",
      "antes": 1136,
-     "depois": 1660
+     "depois": 1733
     },
     {
      "campo": "bcct",
      "antes": 298,
-     "depois": 552
+     "depois": 625
     },
     {
      "campo": "arquivos",
      "antes": 82,
-     "depois": 111
+     "depois": 113
     }
    ]
   }
@@ -10531,45 +10740,45 @@
    "disciplinas": 19
   },
   "registro": {
-   "universo": "27 entradas de conhecimento do registro científico (bcct/)",
-   "total": 27,
+   "universo": "36 entradas de conhecimento do registro científico (bcct/)",
+   "total": 36,
    "porE": {
     "E0": 0,
     "E1": 3,
-    "E2": 12,
+    "E2": 21,
     "E3": 12
    },
    "porVC": {
-    "VC0": 26,
+    "VC0": 35,
     "VC1": 1,
     "VC2": 0,
     "VC3": 0
    },
    "porX": {
-    "X0": 27,
+    "X0": 36,
     "X1": 0
    },
    "porA": {
-    "A0": 27,
+    "A0": 36,
     "A1": 0,
     "AL": 0
    },
    "porU": {
-    "U0": 27,
+    "U0": 36,
     "U1": 0
    },
    "porR": {
-    "R0": 27,
+    "R0": 36,
     "R1": 0,
     "R2": 0,
     "R3": 0
    },
    "porNatureza": {
-    "consolidado": 18,
+    "consolidado": 27,
     "correlacao-empirica": 6,
     "modelo-aproximado": 3
    },
-   "disciplinas": 6
+   "disciplinas": 8
   },
   "porDisciplina": [
    {
@@ -10664,7 +10873,7 @@
     "id": "TX-12",
     "titulo": "Mecânica dos fluidos",
     "itens": 5,
-    "entradas": 0,
+    "entradas": 1,
     "C": "C6",
     "Cdocumentado": "C6"
    },
@@ -10696,7 +10905,7 @@
     "id": "TX-16",
     "titulo": "Psicrometria e ar úmido",
     "itens": 8,
-    "entradas": 0,
+    "entradas": 3,
     "C": "C6",
     "Cdocumentado": "C6"
    },
@@ -10744,7 +10953,7 @@
     "id": "TX-22",
     "titulo": "Engenharia elétrica",
     "itens": 3,
-    "entradas": 2,
+    "entradas": 3,
     "C": "C5",
     "Cdocumentado": "C5"
    },
@@ -10784,7 +10993,7 @@
     "id": "TX-27",
     "titulo": "Metrologia",
     "itens": 8,
-    "entradas": 10,
+    "entradas": 12,
     "C": "C6",
     "Cdocumentado": "C6"
    },
@@ -10808,7 +11017,7 @@
     "id": "TX-30",
     "titulo": "Engenharia frigorífica: ciclos, componentes e sistemas",
     "itens": 50,
-    "entradas": 5,
+    "entradas": 7,
     "C": "C5",
     "Cdocumentado": "C5"
    },
