@@ -1,0 +1,28 @@
+id: CARIO-NELSON-1997
+tipo: artigo
+titulo: "Modeling and Generating Random Vectors with Arbitrary Marginal Distributions and Correlation Matrix"
+edicao: "Relatório técnico, Department of Industrial Engineering and Management Sciences, Northwestern University, 9 de abril de 1997 (20 páginas)"
+autor_ou_editor: "Marne C. Cario e Barry L. Nelson"
+ano: 1997
+identificadores:
+  url: https://www.ressources-actuarielles.net/EXT/ISFA/1226.nsf/0/5d499a3efc8ae4dfc125756c00391ca6/$FILE/NORTA.pdf
+acesso: direto
+acesso_nota: "PDF baixado e lido diretamente em 2026-12-25 (20 páginas numeradas). Páginas conferidas: p. 1 (título, autores, afiliação e data); p. 4 (definição do vetor NORTA X_i = F_{X_i}^{-1}[Phi(Z_i)]); pp. 5–7 (propriedades de c_{ij}[rho_Z(i,j)]: Proposições 1–3, Teoremas 1–2, preservação de semidefinida positividade e invariância de Spearman/Kendall pela cópula); pp. 7–8 (algoritmo NORTA Generation Procedure via fatoração triangular MM^T = Sigma_Z); p. 8, seção 5 (fórmula fechada exata para marginais uniformes contínuas: rho_X(i,j) = (6/pi) * arcsin(rho_Z(i,j)/2), citando Li e Hammond 1975 eq. 7, invertida como rho_Z = 2 * sin((pi/6) * rho_X)). O DOI não aparece no PDF: a confirmar."
+hash_original: 828a641193c7a33c4fcf3614178210efe1f3902135a694597eb91dab9acd0519
+nivel_F: F3
+licenca: "Direitos dos autores (relatório técnico acadêmico da Northwestern University); só citar e parafrasear."
+avaliacao:
+  metodologia: "Formulação matemática completa do método NORTA (Normal to Anything, equivalente à cópula gaussiana), com demonstrações de monotonicidade e continuidade de c_{ij} e algoritmo explícito de geração."
+  qualidade_da_evidencia: "Relatório técnico seminal amplamente citado em simulação estocástica e metrologia; complementado por artigo revisado por pares (GHOSH-HENDERSON-2003) quanto às limitações de viabilidade."
+  dominio: "Geração de vetores aleatórios com marginais contínuas arbitrárias (em especial retangulares/uniformes) e matriz de correlação de Pearson especificada; pressupõe que Sigma_Z resultante seja semidefinida positiva."
+  condicoes_experimentais: "Trabalho matemático e algorítmico; não é experimento de refrigeração."
+  aplicabilidade: "Fornece diretamente o algoritmo e a relação fechada rho_Z = 2*sin((pi/6)*rho_X) para sortear em conjunto erros retangulares correlacionados na bancada (RSV-0091), reaproveitando a fatoração de Cholesky já existente em incerteza.ts."
+  atualidade: "Referência original de 1997 do método NORTA, continuamente válida e padrão na literatura."
+  independencia: "Independente do app e das implementações da bancada."
+situacao: vigente
+versao: 1
+historico:
+  - versao: 1
+    data: "2026-12-25"
+    por: "Antigravity (R-B)"
+    nota: "Registrada na etapa R, fase 2 (tarefa F2-RB-2, item 8 / RSV-0091) pelo algoritmo NORTA e fórmula fechada para marginais retangulares."

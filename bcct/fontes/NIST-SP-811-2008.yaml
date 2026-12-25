@@ -1,0 +1,28 @@
+id: NIST-SP-811-2008
+tipo: norma
+titulo: "Guide for the Use of the International System of Units (SI)"
+edicao: "NIST Special Publication 811, 2008 Edition (março de 2008; 90 páginas no PDF, 78 páginas impressas)"
+autor_ou_editor: "Ambler Thompson e Barry N. Taylor (National Institute of Standards and Technology)"
+ano: 2008
+identificadores:
+  url: https://nvlpubs.nist.gov/nistpubs/Legacy/SP/nistspecialpublication811e2008.pdf
+acesso: direto
+acesso_nota: "PDF baixado e lido diretamente em 2026-12-25 (90 páginas no PDF). Páginas impressas conferidas (Apêndice B, Tabelas B.8 e B.9): pound per hour (lb/h) para kg/s = 1.259 979 E-04 (p. 54 e p. 64); Btu_IT/h para W = 2.930 711 E-01 (p. 61); psi (lbf/in²) para Pa = 6.894 757 E+03 e inHg convencional para Pa = 3.386 389 E+03 (p. 66); grau Fahrenheit (°F) para K: T/K = (t/°F + 459.67)/1.8 (p. 66); intervalo de temperatura em °F para K = 5.555 556 E-01 (p. 67); ft³/min para m³/s = 4.719 474 E-04 (p. 69)."
+hash_original: 788dd8f0bcb0ec06e40c300690266742532a7e760a93be57764b77ed0ef3482f
+nivel_F: F4
+licenca: "Publicação técnica do NIST (governo dos EUA), domínio público nos EUA. Citar e parafrasear; não reproduzir tabelas completas."
+avaliacao:
+  metodologia: "Guia metrológico oficial do NIST para o uso do SI e fatores de conversão a partir de unidades usuais nos EUA, derivados das definições exatas do SI e acordos internacionais."
+  qualidade_da_evidencia: "Documento metrológico de referência de instituto nacional de metrologia (NIST)."
+  dominio: "Conversões entre unidades não-SI (em particular sistema usual dos EUA: °F, psi, Btu_IT/h, lb/h, ft³/min, inHg) e unidades do SI."
+  condicoes_experimentais: "Documento normativo/metrológico; não é experimento."
+  aplicabilidade: "Fonte primária para os fatores de conversão declarados no contrato C8 (máquina sem falha) quando os ensaios originais (como o NISTIR 7350) publicam tabelas em unidades usuais dos EUA."
+  atualidade: "Edição 2008 vigente do guia NIST SP 811."
+  independencia: "Independente do app e das implementações da bancada."
+situacao: vigente
+versao: 1
+historico:
+  - versao: 1
+    data: "2026-12-25"
+    por: "Antigravity (R-B)"
+    nota: "Registrada na etapa R, fase 2 (tarefa F2-RB-2, item 7), para sustentar os fatores de conversão de unidades do contrato C8."
