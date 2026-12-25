@@ -53,12 +53,12 @@ interface Oraculo extends Cabecalho, ComDominio {
   dependencias: { nome: string }[]; direitos?: { situacao: string }; fontes: Fonte[];
 }
 interface Magnitude { valor?: string; min?: string; max?: string; unidade: string; base: string; tolerancia?: { valor: string; fontes: Fonte[] } }
-interface Condicoes { falhas_simultaneas: string[]; extras: Record<string, { valor: string }>; [k: string]: unknown }
-interface Linha {
+export interface Condicoes { falhas_simultaneas: string[]; extras: Record<string, { valor: string }>; [k: string]: unknown }
+export interface Linha {
   falha: string; indicador: string; sentido: string; condicoes: Condicoes; magnitude: Magnitude | null;
   tipo_de_evidencia: string; fontes: Fonte[]; evidencia_contraria: { busca: string; fontes: Fonte[] };
 }
-interface Tabela extends Cabecalho { falhas: { id: string }[]; indicadores: (Omit<Medida, 'nome'> & { id: string })[]; linhas: Linha[] }
+export interface Tabela extends Cabecalho { falhas: { id: string }[]; indicadores: (Omit<Medida, 'nome'> & { id: string })[]; linhas: Linha[] }
 export interface Entrada extends ComDominio {
   id: string; grandeza: string; grz: string | null; grz_justificativa?: string; instrumento: string; referencia_de_calibracao: string | null; unidade: string; unidade_da_leitura?: string;
   declarado: { tipo: string; modelo: string; absoluto?: string; relativo_a_leitura?: string; relativo_ao_fundo_de_escala?: string; fundo_de_escala?: string; k: string | null; abrangencia?: string };
@@ -290,7 +290,8 @@ function conferirSaida(d: Oraculo, texto: string, lido: Dominio | null, erro: Er
 
 // ------------------------------------------------------------------------------------------------ C3 · tabela de sentidos
 
-const normal = (v: unknown): unknown => (typeof v === 'string' ? v.trim().toLowerCase() : Array.isArray(v) ? v.map(normal).sort() : v && typeof v === 'object' ? Object.entries(v).map(([k, y]) => [k, normal(y)]).sort() : v);
+/** Forma comparável: caixa, espaço e ordem não contam. */
+export const normal = (v: unknown): unknown => (typeof v === 'string' ? v.trim().toLowerCase() : Array.isArray(v) ? v.map(normal).sort() : v && typeof v === 'object' ? Object.entries(v).map(([k, y]) => [k, normal(y)]).sort() : v);
 
 function tabela(x: Contexto, d: Tabela) {
   const { erro } = x;
