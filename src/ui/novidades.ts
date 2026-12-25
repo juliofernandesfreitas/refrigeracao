@@ -15,6 +15,15 @@ export interface Novidade {
 
 export const NOVIDADES: readonly Novidade[] = [
   {
+    id: '2026-12-25 13:40',
+    versao: '0.1.184',
+    titulo: 'Atualizações diz quando o APK está em dia',
+    itens: [
+      'Ao lado do APK instalado aparece "em dia" quando não há nada a instalar, mesmo com o número das telas maior.',
+      'Não precisa instalar APK novo para receber esta versão.',
+    ],
+  },
+  {
     id: '2026-12-25 13:20',
     versao: '0.1.183',
     titulo: 'Simulador em Vulkan: fica claro qual APK está no celular',

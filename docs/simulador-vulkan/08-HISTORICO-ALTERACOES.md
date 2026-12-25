@@ -278,3 +278,11 @@ Pedida pelo proprietário: depois de tocar em "Atualizar", o Simulador mandava b
 - **Defeito corrigido:** com o APK certo e o motor sem responder, o aviso mandava instalar o mesmo número. Agora mostra o motivo.
 - **Mudança de texto:** Atualizações separa "Telas do app" de "APK instalado"; com APK antigo há uma faixa no alto do app com "Baixar" e o passo a passo no Simulador.
 - **`APK_COM_SIMULADOR_VULKAN`** passou para `src/atualizacao/regras.ts` e entra em `apkQueFalta`.
+
+---
+
+## [Confirmado em aparelho no app oficial] — 2026-12-25
+
+- **Resultado:** com o APK 0.1.182 e as telas 0.1.183, o proprietário confirmou no celular que o botão aparece e que o simulador em Vulkan abre em tela cheia. Sem relato de desempenho.
+- **Sem explicação:** não se sabe se o 0.1.182 já estava instalado quando o app mandou baixar esse mesmo número. O código nativo do 182 e do 183 é idêntico.
+- **0.1.184:** Atualizações passa a dizer "em dia" quando o APK instalado basta, porque o número das telas pode ser maior.
