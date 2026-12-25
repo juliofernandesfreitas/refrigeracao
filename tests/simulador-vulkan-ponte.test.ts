@@ -1,0 +1,313 @@
+import { beforeEach, describe, expect, it, vi } from 'vitest';
+import {
+  ABI_SIMULADOR_VULKAN,
+  CHAVE_FORCAR_CANVAS2D,
+  abrirPocVulkan,
+  abrirSimuladorVulkan,
+  simuladorVulkanDisponivel,
+  avaliarMotorSimulador,
+  consultarMotorSimulador,
+  fecharPocVulkan,
+  pocVulkanDisponivel,
+  limparCacheSimuladorVulkanParaTestes,
+  ponteSimuladorVulkan,
+  type CapacidadesVulkanNativas,
+} from '../src/ui/simulador/native/ponteVulkan';
+
+const estadoMock = {
+  nativo: true,
+  disponivel: true,
+  chamadas: [] as string[],
+  pedidos: [] as unknown[],
+  respostaCapabilities: null as (() => Promise<CapacidadesVulkanNativas>) | null,
+  respostaOpenPoc: null as (() => Promise<{ open: boolean; reason: string }>) | null,
+  ouvintes: [] as Array<(e: { type: string; reason: string }) => void>,
+};
+
+vi.mock('@capacitor/core', () => {
+  const plugin = new Proxy({}, {
+    get: (_, nome) => (...args: unknown[]) => {
+      const chave = String(nome);
+      estadoMock.chamadas.push(chave);
+      if (chave === 'capabilities' && estadoMock.respostaCapabilities) {
+        return estadoMock.respostaCapabilities();
+      }
+      if ((chave === 'openPoc' || chave === 'openSimulator') && estadoMock.respostaOpenPoc) {
+        estadoMock.pedidos.push(args[0]);
+        return estadoMock.respostaOpenPoc();
+      }
+      if (chave === 'closePoc') return Promise.resolve({ open: false, reason: '' });
+      if (chave === 'addListener') {
+        const ouvinte = args[1] as (typeof estadoMock.ouvintes)[number];
+        estadoMock.ouvintes.push(ouvinte);
+        return Promise.resolve({
+          remove: async () => {
+            estadoMock.ouvintes = estadoMock.ouvintes.filter((o) => o !== ouvinte);
+          },
+        });
+      }
+      // Igual ao Proxy real do Capacitor: qualquer propriedade (ate `then`) devolve funcao/promessa pendente.
+      return new Promise(() => {});
+    },
+  });
+  return {
+    Capacitor: {
+      isNativePlatform: () => estadoMock.nativo,
+      isPluginAvailable: (nome: string) => nome === 'SimuladorVulkan' && estadoMock.disponivel,
+    },
+    registerPlugin: () => plugin,
+  };
+});
+
+function capsBase(parcial: Partial<CapacidadesVulkanNativas> = {}): CapacidadesVulkanNativas {
+  return {
+    abiVersion: ABI_SIMULADOR_VULKAN,
+    stage: 'V0.1-parte1-infra-caps',
+    nativeLoaded: true,
+    vulkanLoaderAvailable: true,
+    supported: true,
+    avp2022Compliant: true,
+    blocklisted: false,
+    softwareGpu: false,
+    rendererReady: false,
+    fallback: 'canvas2d',
+    reason: 'ok_vulkan_ready_canvas2d_active_v01_part1',
+    tierRecommended: 3,
+    instanceApiVersion: '1.3.275',
+    deviceApiVersion: '1.3.128',
+    vendorId: 0x5143,
+    deviceId: 0x43050a01,
+    driverVersionRaw: 1,
+    driverVersion: '512.800.0',
+    deviceName: 'Adreno (TM) 830',
+    deviceType: 'integrated_gpu',
+    physicalDeviceCount: 1,
+    ...parcial,
+  };
+}
+
+describe('ponteSimuladorVulkan e fallback Canvas 2D', () => {
+  beforeEach(() => {
+    limparCacheSimuladorVulkanParaTestes();
+    estadoMock.nativo = true;
+    estadoMock.disponivel = true;
+    estadoMock.chamadas = [];
+    estadoMock.pedidos = [];
+    estadoMock.respostaCapabilities = null;
+    estadoMock.respostaOpenPoc = null;
+    estadoMock.ouvintes = [];
+  });
+
+  it('nao trava no Proxy do Capacitor (nao acessa `then` no objeto registrado)', async () => {
+    const limite = new Promise((r) => setTimeout(() => r('travou'), 400));
+    const res = await Promise.race([
+      ponteSimuladorVulkan().then((p) => (p ? 'ok' : 'null')),
+      limite,
+    ]);
+    expect(res).toBe('ok');
+    expect(estadoMock.chamadas).not.toContain('then');
+  });
+
+  it('usa Canvas 2D automaticamente na Web / PWA / HTML offline', () => {
+    const d = avaliarMotorSimulador(null, { nativo: false, pluginDisponivel: false });
+    expect(d.motorAtivo).toBe('canvas2d');
+    expect(d.vulkanCompativel).toBe(false);
+    expect(d.motivoFallback).toBe('web_ou_pwa');
+  });
+
+  it('usa Canvas 2D automaticamente em APK antigo sem o plugin SimuladorVulkan', () => {
+    const d = avaliarMotorSimulador(null, { nativo: true, pluginDisponivel: false });
+    expect(d.motorAtivo).toBe('canvas2d');
+    expect(d.motivoFallback).toBe('plugin_ausente_apk_antigo');
+  });
+
+  it('trata biblioteca nativa ausente (ex.: aparelho 32-bit) e divergencia de ABI com fallback Canvas 2D', () => {
+    const semSo = avaliarMotorSimulador(
+      capsBase({ nativeLoaded: false, abiVersion: 0, supported: false }),
+      { nativo: true, pluginDisponivel: true },
+    );
+    expect(semSo.motorAtivo).toBe('canvas2d');
+    expect(semSo.vulkanCompativel).toBe(false);
+    expect(semSo.motivoFallback).toBe('biblioteca_nativa_indisponivel');
+
+    const abiDiferente = avaliarMotorSimulador(
+      capsBase({ abiVersion: ABI_SIMULADOR_VULKAN + 1 }),
+      { nativo: true, pluginDisponivel: true },
+    );
+    expect(abiDiferente.motorAtivo).toBe('canvas2d');
+    expect(abiDiferente.vulkanCompativel).toBe(false);
+    expect(abiDiferente.motivoFallback).toBe('abi_incompativel');
+  });
+
+  it('rejeita driver em blocklist, GPU por software e GPU sem AVP 2022 mantendo Canvas 2D', () => {
+    expect(
+      avaliarMotorSimulador(capsBase({ blocklisted: true, supported: false }), { nativo: true, pluginDisponivel: true }).motivoFallback,
+    ).toBe('driver_bloqueado');
+
+    expect(
+      avaliarMotorSimulador(capsBase({ softwareGpu: true, supported: false }), { nativo: true, pluginDisponivel: true }).motivoFallback,
+    ).toBe('rasterizador_software');
+
+    expect(
+      avaliarMotorSimulador(capsBase({ avp2022Compliant: false, supported: false }), { nativo: true, pluginDisponivel: true }).motivoFallback,
+    ).toBe('gpu_incompativel');
+  });
+
+  it('na V0.1 Parte 1 reconhece Adreno 830 Tier 3 como compativel, mantendo Canvas 2D ativo ate o renderizador entrar', async () => {
+    estadoMock.respostaCapabilities = async () => capsBase();
+    const d = await consultarMotorSimulador({ forcarAtualizacao: true });
+    expect(d.vulkanCompativel).toBe(true);
+    expect(d.tierRecomendado).toBe(3);
+    expect(d.motorAtivo).toBe('canvas2d');
+    expect(d.motivoFallback).toBe('renderizador_v01_em_implantacao');
+    expect(d.resumo).toContain('Adreno (TM) 830');
+    expect(d.resumo).toContain('Tier 3');
+  });
+
+  it('ativa Vulkan quando rendererReady=true, exceto quando o usuario forca Canvas 2D', () => {
+    const pronto = avaliarMotorSimulador(capsBase({ rendererReady: true }), {
+      nativo: true,
+      pluginDisponivel: true,
+      forcarCanvas2d: false,
+    });
+    expect(pronto.motorAtivo).toBe('vulkan');
+    expect(pronto.motivoFallback).toBeNull();
+
+    const forcado = avaliarMotorSimulador(capsBase({ rendererReady: true }), {
+      nativo: true,
+      pluginDisponivel: true,
+      forcarCanvas2d: true,
+    });
+    expect(forcado.motorAtivo).toBe('canvas2d');
+    expect(forcado.motivoFallback).toBe('forcado_pelo_usuario');
+  });
+
+  it('cai para Canvas 2D sem travar se a chamada nativa falhar ou estourar o timeout', async () => {
+    estadoMock.respostaCapabilities = () => Promise.reject(new Error('falha JNI'));
+    const falha = await consultarMotorSimulador({ forcarAtualizacao: true });
+    expect(falha.motorAtivo).toBe('canvas2d');
+    expect(falha.motivoFallback).toBe('erro_ponte');
+
+    estadoMock.respostaCapabilities = () => new Promise(() => {});
+    const timeout = await consultarMotorSimulador({ forcarAtualizacao: true, timeoutMs: 30 });
+    expect(timeout.motorAtivo).toBe('canvas2d');
+    expect(timeout.motivoFallback).toBe('erro_ponte');
+  });
+
+  it('so oferece a PoC 2D quando o APK a anuncia, a GPU serve e o Canvas 2D nao foi forcado', () => {
+    const contexto = { nativo: true, pluginDisponivel: true };
+    expect(pocVulkanDisponivel(avaliarMotorSimulador(capsBase({ pocAvailable: true }), contexto))).toBe(true);
+    // APK da Parte 1: o campo nao existe.
+    expect(pocVulkanDisponivel(avaliarMotorSimulador(capsBase(), contexto))).toBe(false);
+    expect(
+      pocVulkanDisponivel(avaliarMotorSimulador(capsBase({ pocAvailable: true, supported: false }), contexto)),
+    ).toBe(false);
+    expect(
+      pocVulkanDisponivel(avaliarMotorSimulador(capsBase({ pocAvailable: true }), { ...contexto, forcarCanvas2d: true })),
+    ).toBe(false);
+    expect(pocVulkanDisponivel(avaliarMotorSimulador(null, { nativo: false, pluginDisponivel: false }))).toBe(false);
+  });
+
+  it('com Canvas 2D forcado, nem carrega o motor nativo', async () => {
+    vi.stubGlobal('localStorage', { getItem: (k: string) => (k === CHAVE_FORCAR_CANVAS2D ? '1' : null) });
+    try {
+      const d = await consultarMotorSimulador();
+      expect(d.motorAtivo).toBe('canvas2d');
+      expect(d.motivoFallback).toBe('forcado_pelo_usuario');
+      expect(pocVulkanDisponivel(d)).toBe(false);
+      expect(estadoMock.chamadas).not.toContain('capabilities');
+      // Um pedido explicito (diagnostico) ainda sonda o aparelho.
+      estadoMock.respostaCapabilities = async () => capsBase();
+      await consultarMotorSimulador({ forcarAtualizacao: true });
+      expect(estadoMock.chamadas).toContain('capabilities');
+    } finally {
+      vi.unstubAllGlobals();
+    }
+  });
+
+  it('a recuperacao da GPU nao fecha a PoC; so o fechamento religa o Canvas 2D, com o motivo', async () => {
+    estadoMock.respostaOpenPoc = async () => ({ open: true, reason: '' });
+    const fechamentos: string[] = [];
+    await abrirPocVulkan((motivo) => fechamentos.push(motivo));
+    const ouvinte = estadoMock.ouvintes[0];
+    for (const type of ['ready', 'recovering', 'recovered', 'recovering']) ouvinte({ type, reason: '' });
+    expect(fechamentos).toEqual([]);
+    expect(estadoMock.ouvintes).toHaveLength(1);
+    ouvinte({ type: 'fallbackActivated', reason: 'recovery_timeout' });
+    ouvinte({ type: 'closed', reason: '' });
+    expect(fechamentos).toEqual(['recovery_timeout']);
+  });
+
+  it('abre a PoC, avisa quando ela fecha e nao acumula ouvintes', async () => {
+    estadoMock.respostaOpenPoc = async () => ({ open: true, reason: '' });
+    const fechamentos: string[] = [];
+    await abrirPocVulkan((motivo) => fechamentos.push(motivo));
+    const segunda = await abrirPocVulkan((motivo) => fechamentos.push(motivo));
+    expect(segunda.aberta).toBe(true);
+    expect(estadoMock.ouvintes).toHaveLength(1);
+
+    estadoMock.ouvintes[0]({ type: 'ready', reason: '' });
+    expect(fechamentos).toEqual([]);
+    estadoMock.ouvintes[0]({ type: 'closed', reason: '' });
+    expect(fechamentos).toEqual(['']);
+    expect(estadoMock.ouvintes).toHaveLength(0);
+  });
+
+  it('toque duplo durante a abertura abre uma vez, com um ouvinte e um aviso de fechamento', async () => {
+    estadoMock.respostaOpenPoc = async () => ({ open: true, reason: '' });
+    const fechamentos: string[] = [];
+    const aoFechar = (motivo: string) => fechamentos.push(motivo);
+    await Promise.all([abrirPocVulkan(aoFechar), abrirPocVulkan(aoFechar)]);
+    expect(estadoMock.ouvintes).toHaveLength(1);
+    expect(estadoMock.chamadas.filter((c) => c === 'openPoc')).toHaveLength(1);
+    estadoMock.ouvintes[0]({ type: 'closed', reason: '' });
+    expect(fechamentos).toEqual(['']);
+  });
+
+  it('informa o motivo quando o nativo volta para o Canvas 2D', async () => {
+    estadoMock.respostaOpenPoc = async () => ({ open: true, reason: '' });
+    const fechamentos: string[] = [];
+    await abrirPocVulkan((motivo) => fechamentos.push(motivo));
+    const ouvinte = estadoMock.ouvintes[0];
+    ouvinte({ type: 'fallbackActivated', reason: 'device_lost' });
+    ouvinte({ type: 'closed', reason: '' });
+    expect(fechamentos).toEqual(['device_lost']);
+  });
+
+  it('nao deixa ouvinte para tras quando a PoC nao abre ou a ponte falha', async () => {
+    estadoMock.respostaOpenPoc = async () => ({ open: false, reason: 'gpu_incompativel' });
+    expect(await abrirPocVulkan(() => {})).toEqual({ aberta: false, motivo: 'gpu_incompativel' });
+    expect(estadoMock.ouvintes).toHaveLength(0);
+
+    estadoMock.respostaOpenPoc = () => Promise.reject(new Error('falha'));
+    expect(await abrirPocVulkan(() => {})).toEqual({ aberta: false, motivo: 'erro_ponte' });
+    expect(estadoMock.ouvintes).toHaveLength(0);
+
+    await fecharPocVulkan();
+    expect(estadoMock.chamadas).toContain('closePoc');
+  });
+
+  it('so oferece o simulador em Vulkan quando o APK desenha a mesma versao de cena', () => {
+    const contexto = { nativo: true, pluginDisponivel: true };
+    const com = (parcial: Partial<CapacidadesVulkanNativas>) => avaliarMotorSimulador(capsBase(parcial), contexto);
+    expect(simuladorVulkanDisponivel(com({ simuladorVersao: 2 }))).toBe(true);
+    expect(simuladorVulkanDisponivel(com({ pocAvailable: true }))).toBe(false); // APK anterior, so com a PoC
+    expect(simuladorVulkanDisponivel(com({ simuladorVersao: 1 }))).toBe(false); // APK com a cena anterior
+    expect(simuladorVulkanDisponivel(com({ simuladorVersao: 2, supported: false }))).toBe(false);
+    expect(simuladorVulkanDisponivel(
+      avaliarMotorSimulador(capsBase({ simuladorVersao: 2 }), { ...contexto, forcarCanvas2d: true }))).toBe(false);
+  });
+
+  it('abre o simulador com a cena e o titulo, e avisa quando ele fecha', async () => {
+    estadoMock.respostaOpenPoc = async () => ({ open: true, reason: '' });
+    const fechamentos: string[] = [];
+    const r = await abrirSimuladorVulkan({ scene: 'UlNDMQ==', title: 'Falta de gás' }, (m) => fechamentos.push(m));
+    expect(r).toEqual({ aberta: true, motivo: '' });
+    expect(estadoMock.chamadas).toContain('openSimulator');
+    expect(estadoMock.chamadas).not.toContain('openPoc');
+    expect(estadoMock.pedidos).toEqual([{ scene: 'UlNDMQ==', title: 'Falta de gás' }]);
+    estadoMock.ouvintes[0]({ type: 'closed', reason: '' });
+    expect(fechamentos).toEqual(['']);
+    expect(estadoMock.ouvintes).toHaveLength(0);
+  });
+});

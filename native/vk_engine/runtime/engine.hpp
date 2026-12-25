@@ -1,0 +1,257 @@
+#pragma once
+
+// Motor com thread propria de desenho. A interface (UI) so envia comandos; nada de Vulkan fora dessa thread.
+// A interface nunca espera a GPU, salvo detachSurface(), que tem limite de tempo.
+#include <volk.h>
+
+#include <array>
+#include <atomic>
+#include <chrono>
+#include <condition_variable>
+#include <cstdint>
+#include <deque>
+#include <functional>
+#include <memory>
+#include <mutex>
+#include <string>
+#include <thread>
+#include <vector>
+
+#include "render2d/camera_motion.hpp"
+#include "render2d/cena.hpp"
+#include "render2d/renderer.hpp"
+#include "rhi/gpu_timer.hpp"
+#include "rhi/swapchain.hpp"
+#include "runtime/frame_governor.hpp"
+#include "runtime/frame_stats.hpp"
+#include "runtime/spsc_queue.hpp"
+
+namespace refsim::runtime {
+
+enum class EngineState : int { Idle = 0, Running = 1, Paused = 2, Failed = 3, Recovering = 4 };
+
+/** Medidas separadas por origem. Os tempos so sao preenchidos com o diagnostico ligado. */
+struct EngineMetrics {
+    // CPU: gravar e enviar os comandos, sem as esperas.
+    float cpuMs = 0.0F;
+    float cpuP95Ms = 0.0F;
+    // GPU: trabalho do quadro. Negativo = nao medido ou sem suporte.
+    float gpuMs = -1.0F;
+    float gpuP95Ms = -1.0F;
+    // Apresentacao: tempo que a CPU esperou pela fila e pela tela (cerca, imagem e present).
+    float waitMs = 0.0F;
+    float waitP95Ms = 0.0F;
+    // Fluidez: intervalo entre quadros. A 120 Hz com sincronia vertical, o ideal e 8,33 ms, nao menos.
+    float fps = 0.0F;
+    float frameP95Ms = 0.0F;
+    float latePercent = 0.0F;
+    // Ritmo pedido pelo motor: 0 = acompanha a tela.
+    float targetFps = 0.0F;
+    PaceReason paceReason = PaceReason::Full;
+
+    std::uint32_t width = 0, height = 0;
+    std::int32_t transformDegrees = 0;
+    std::uint64_t frames = 0;
+    std::uint32_t deviceLosses = 0;  // no processo
+    std::uint32_t stalls = 0;        // atrasos da GPU que passaram sozinhos ou viraram perda
+    EngineState state = EngineState::Idle;
+};
+
+struct EngineConfig {
+    /** Cena do simulador (V0.2), ja decodificada; os shaders acima devem ser os da cena. Nulo = PoC de tubos. */
+    std::shared_ptr<const render2d::Scene> scene;
+    /** Arranjo da mesma cena para a janela mais larga que alta. Nulo = `scene` em qualquer posicao. */
+    std::shared_ptr<const render2d::Scene> sceneLandscape;
+    std::vector<std::uint32_t> vertexShader;
+    std::vector<std::uint32_t> fragmentShader;
+    std::string pipelineCachePath;
+    bool enableValidation = false;
+    std::atomic<std::uint32_t>* validationMessages = nullptr;
+    std::vector<const char*> instanceExtensions;  // VK_KHR_surface e a da plataforma
+
+    /** Chamada na thread de desenho a cada mudanca de estado; nao pode bloquear nem chamar o motor. */
+    std::function<void()> onStateChange;
+    /** Perdas da GPU no processo inteiro: reabrir a tela nao devolve a tentativa. Nulo = conta por motor. */
+    std::atomic<std::uint32_t>* deviceLosses = nullptr;
+    /** Uma espera normal acaba muito antes; a fatia so limita o tempo ate notar um pedido de fechar. */
+    std::chrono::milliseconds waitSlice{100};
+    /** GPU sem responder por este tempo seguido e tratada como perdida. */
+    std::chrono::milliseconds hangLimit{4000};
+    /** Sem interacao por este tempo, a animacao cai para 60 FPS. */
+    std::chrono::milliseconds idleAfter{30000};
+};
+
+/** Cria a superficie da plataforma na thread de desenho; VK_NULL_HANDLE indica falha. O motor guarda a funcao
+ *  (e o que ela captura, como a referencia da janela) ate a superficie ser destruida. */
+using SurfaceFactory = std::function<VkSurfaceKHR(VkInstance)>;
+
+/** So um Engine por processo de cada vez: o volk guarda as funcoes Vulkan em ponteiros globais (REV07-09). */
+class Engine {
+public:
+    static constexpr std::uint32_t kMaxRecoveries = 1;
+
+    explicit Engine(EngineConfig config);
+    /** Espera a thread de desenho acabar: com a GPU presa pode demorar. Nao chamar na thread de interface. */
+    ~Engine();
+    Engine(const Engine&) = delete;
+    Engine& operator=(const Engine&) = delete;
+
+    /** Nao bloqueia: o resultado chega por onStateChange (Running/Paused, ou Failed). */
+    void attachSurface(SurfaceFactory factory, VkExtent2D sizeHint);
+    /** Espera a superficie ser destruida, no maximo `limit`. `false` = a thread de desenho ainda vai termina-la. */
+    bool detachSurface(std::chrono::milliseconds limit);
+    /** Espera os comandos ja enviados (testes). */
+    bool waitCommands(std::chrono::milliseconds limit);
+
+    void resize(std::uint32_t width, std::uint32_t height);
+    void setResumed(bool resumed);
+    void setPaused(bool paused);
+    /** Gestos em pixels da janela; chamar de uma unica thread (a da interface). Nenhum deles aloca. */
+    void transform(float dx, float dy, float factor, float focusX, float focusY);
+    void pan(float dx, float dy) { transform(dx, dy, 1.0F, 0.0F, 0.0F); }
+    void zoom(float factor, float focusX, float focusY) { transform(0.0F, 0.0F, factor, focusX, focusY); }
+    /** Dedo solto em movimento (px/s): segue por inercia. */
+    void fling(float vx, float vy);
+    /** Dedo de volta a tela: o movimento para onde esta. */
+    void stopMotion();
+    void doubleTap(float x, float y);
+    /** Centraliza e restaura o enquadramento. */
+    void resetView();
+    /** Area da janela `width` x `height` ocupada por controles e barras: o enquadramento fica fora dela. */
+    void setViewportInsets(std::uint32_t width, std::uint32_t height, const render2d::Insets& insets);
+    void trimMemory();
+    /** Liga as medidas (e o relogio da GPU, por amostragem). Desligado, o motor nao mede nada. */
+    void setDiagnostics(bool enabled, float displayHz);
+    /** Pressao termica do Android (0 a 6). */
+    void setThermalStatus(int status);
+#ifdef REFSIM_FAULT_INJECTION
+    /** Finge a perda da GPU no proximo quadro. */
+    void simulateDeviceLost();
+#endif
+
+    /** Largura do mundo em desenho (muda quando o motor troca de cena ao girar); 0 antes da primeira janela. */
+    [[nodiscard]] float worldWidth() const { return worldWidth_.load(std::memory_order_acquire); }
+    [[nodiscard]] EngineMetrics metrics() const;
+    [[nodiscard]] EngineState state() const;
+    [[nodiscard]] std::string failureReason() const;
+
+private:
+    using Clock = std::chrono::steady_clock;
+    struct Input {
+        enum class Kind : std::uint8_t { Transform, Fling, Stop, DoubleTap, Reset };
+        Kind kind;
+        float a, b, c, d, e;
+    };
+    struct Viewport {
+        std::uint32_t width = 0, height = 0;
+        render2d::Insets insets;
+    };
+    enum class CommandType { Attach, Detach, Stop };
+    struct Command {
+        CommandType type;
+        SurfaceFactory factory;
+    };
+    struct Windows {
+        FrameStats interval, cpu, wait, gpu;
+    };
+    static constexpr std::size_t kFramesInFlight = rhi::GpuTimer::kSlots;
+    static constexpr std::uint64_t kGpuSampleEvery = 8;
+
+    void send(const Input& input);
+    std::uint64_t enqueue(CommandType type, SurfaceFactory factory = nullptr);
+    bool waitTicket(std::uint64_t ticket, std::chrono::milliseconds limit);
+    void loop();
+    // Somente na thread de desenho:
+    void execute(Command& command);
+    void attach();
+    void release();
+    bool recreate(std::string& error);
+    bool recreateOrFail();
+    void drawFrame();
+    /** Aplica a camera os gestos pendentes. */
+    void applyInputs();
+    /** Aplica a area livre, se ela for da janela atual (no giro, uma chega antes da outra). */
+    void applyViewport();
+    bool waitForSlot();
+    void noteStall();
+    bool createFrames();
+    void onError(VkResult result, const char* reason);
+    void onSetupError(const std::string& error);
+    void lose(const char* reason);
+    void fail(const std::string& reason);
+    void publishState();
+    /** Ha um pedido de soltar a superficie ou de encerrar: abandona esperas e recuperacao. */
+    [[nodiscard]] bool interrupted() const { return releases_.load(std::memory_order_acquire) > 0; }
+    [[nodiscard]] bool canDraw() const;
+    [[nodiscard]] bool wantsAnimation() const { return canDraw() && !activePaused_; }
+
+    EngineConfig config_;
+    std::atomic<std::uint32_t> ownLosses_{0};
+
+    mutable std::mutex mutex_;
+    std::condition_variable wake_;
+    std::condition_variable done_;
+    std::deque<Command> queue_;
+    std::uint64_t issued_ = 0;
+    std::uint64_t completed_ = 0;
+    std::atomic<int> releases_{0};
+    VkExtent2D sizeHint_{0, 0};
+    bool sizeChanged_ = false;
+    bool resumed_ = false;
+    bool paused_ = false;
+    bool stateChanged_ = false;
+    bool trimRequested_ = false;
+    bool diagnosticsWanted_ = false;
+    float displayHz_ = 0.0F;
+    int thermalStatus_ = -1;  // aviso ainda nao aplicado
+    EngineMetrics metrics_{};
+    Windows windows_;
+    std::string failure_;
+    std::atomic<std::uint64_t> frames_{0};
+    std::atomic<float> worldWidth_{0.0F};
+    SpscQueue<Input, 256> inputs_;
+    Viewport viewport_;  // protegido por mutex_
+    bool viewportChanged_ = false;
+#ifdef REFSIM_FAULT_INJECTION
+    bool faultRequested_ = false;
+#endif
+
+    // Estado exclusivo da thread de desenho.
+    SurfaceFactory factory_;
+    std::unique_ptr<rhi::Context> context_;
+    std::unique_ptr<render2d::Renderer> renderer_;
+    const render2d::Scene* shownScene_ = nullptr;  // a cena do enquadramento atual
+    VkFormat rendererFormat_ = VK_FORMAT_UNDEFINED;
+    std::unique_ptr<rhi::Swapchain> swapchain_;
+    std::unique_ptr<rhi::GpuTimer> gpuTimer_;
+    bool gpuTimerTried_ = false;
+    VkSurfaceKHR surface_ = VK_NULL_HANDLE;
+    VkCommandPool pool_ = VK_NULL_HANDLE;
+    std::array<VkCommandBuffer, kFramesInFlight> commands_{};
+    std::array<VkFence, kFramesInFlight> fences_{};
+    std::array<VkSemaphore, kFramesInFlight> acquired_{};
+    std::size_t frame_ = 0;
+    VkExtent2D windowHint_{0, 0};
+    bool activeResumed_ = false;
+    bool activePaused_ = false;
+    bool dirty_ = false;
+    bool failed_ = false;
+    bool recovering_ = false;
+    bool diagnostics_ = false;
+    EngineState published_ = EngineState::Idle;
+    render2d::Camera2D camera_;
+    render2d::CameraMotion motion_;
+    Viewport activeViewport_;
+    Clock::time_point lastMotion_{};
+    FrameGovernor governor_{config_.idleAfter};
+    double animationSeconds_ = 0.0;
+    Clock::time_point lastFrame_{};
+    Clock::time_point nextDue_{};
+    Clock::time_point stallStart_{};
+    bool stalled_ = false;
+    bool continuous_ = false;  // o quadro anterior tambem era de animacao
+
+    std::thread thread_;  // ultimo membro: tudo acima ja existe quando a thread comeca
+};
+
+}  // namespace refsim::runtime

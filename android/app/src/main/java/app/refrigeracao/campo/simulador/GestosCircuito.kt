@@ -1,0 +1,198 @@
+package app.refrigeracao.campo.simulador
+
+import kotlin.math.hypot
+
+/**
+ * Gestos da tela nativa, sem classes do Android (testados no computador): um dedo arrasta; dois ou mais arrastam
+ * e ampliam ao mesmo tempo, em torno do ponto entre eles; soltar em movimento lanca; dois toques ampliam.
+ *
+ * Sempre que um dedo entra ou sai, a referencia recomeca e nada se move: e isso que evita saltos. Nada aqui
+ * aloca durante o gesto. A inercia e as animacoes ficam no motor, que as desenha quadro a quadro.
+ */
+class GestosCircuito(private val limites: Limites, private val saida: Saida) {
+
+    /** Distancias em px e tempos em ms, ja na densidade da tela. */
+    class Limites(
+        val folgaToque: Float,
+        val folgaDuplo: Float,
+        val tempoToqueMs: Long,
+        val velocidadeMinima: Float,
+        val velocidadeMaxima: Float,
+        /** Abaixo desta distancia media dos dedos ao centro, nao ha zoom: o tremor viraria salto. */
+        val envergaduraMinima: Float
+    )
+
+    interface Saida {
+        fun parar()
+        fun transformar(dx: Float, dy: Float, fator: Float, x: Float, y: Float)
+        fun lancar(vx: Float, vy: Float)
+        fun duploToque(x: Float, y: Float)
+    }
+
+    private var dedos = 0
+    private var arrastando = false
+    private var centroX = 0f
+    private var centroY = 0f
+    private var envergadura = 0f
+
+    private var toquePossivel = false
+    private var inicioT = 0L
+    private var inicioX = 0f
+    private var inicioY = 0f
+    private var haToqueAnterior = false
+    private var toqueT = 0L
+    private var toqueX = 0f
+    private var toqueY = 0f
+    private var ultimoMultiploT = SEM_TEMPO
+
+    // Ultimas posicoes do dedo, para a velocidade ao soltar.
+    private val amostraT = LongArray(AMOSTRAS)
+    private val amostraX = FloatArray(AMOSTRAS)
+    private val amostraY = FloatArray(AMOSTRAS)
+    private var total = 0
+
+    fun baixar(x: Float, y: Float, t: Long) {
+        saida.parar()
+        dedos = 1
+        arrastando = false
+        centroX = x
+        centroY = y
+        toquePossivel = true
+        inicioT = t
+        inicioX = x
+        inicioY = y
+        ultimoMultiploT = SEM_TEMPO
+        total = 0
+    }
+
+    /** Um dedo entrou ou saiu: `x` e `y` tem os `n` que continuam na tela. */
+    fun mudarDedos(x: FloatArray, y: FloatArray, n: Int, t: Long) {
+        if (dedos == 0 || n <= 0) return
+        ultimoMultiploT = t
+        toquePossivel = false
+        arrastando = n >= 2  // com um dedo so, a folga vale de novo: quem levanta a mao treme
+        total = 0
+        recomecar(x, y, n)
+    }
+
+    fun mover(x: FloatArray, y: FloatArray, n: Int, t: Long) {
+        if (dedos == 0 || n <= 0) return
+        if (n != dedos) {
+            mudarDedos(x, y, n, t)
+            return
+        }
+        var cx = 0f
+        var cy = 0f
+        for (i in 0 until n) {
+            cx += x[i]
+            cy += y[i]
+        }
+        cx /= n
+        cy /= n
+        if (n == 1) {
+            if (!arrastando) {
+                if (hypot(cx - centroX, cy - centroY) <= limites.folgaToque) return
+                arrastando = true
+                toquePossivel = false
+                centroX = cx  // comeca daqui: entregar a folga de uma vez seria um salto
+                centroY = cy
+                amostrar(cx, cy, t)
+                return
+            }
+            amostrar(cx, cy, t)
+        }
+        val atual = mediaAoCentro(x, y, n, cx, cy)
+        val fator = if (n >= 2 && envergadura >= limites.envergaduraMinima && atual >= limites.envergaduraMinima) {
+            atual / envergadura
+        } else {
+            1f
+        }
+        val dx = cx - centroX
+        val dy = cy - centroY
+        centroX = cx
+        centroY = cy
+        envergadura = atual
+        if (dx != 0f || dy != 0f || fator != 1f) saida.transformar(dx, dy, fator, cx, cy)
+    }
+
+    /** O ultimo dedo saiu. */
+    fun soltar(x: Float, y: Float, t: Long) {
+        if (dedos == 0) return
+        if (toquePossivel && t - inicioT <= limites.tempoToqueMs && hypot(x - inicioX, y - inicioY) <= limites.folgaToque) {
+            val duplo = haToqueAnterior && inicioT - toqueT <= limites.tempoToqueMs &&
+                hypot(inicioX - toqueX, inicioY - toqueY) <= limites.folgaDuplo
+            haToqueAnterior = !duplo
+            toqueT = t
+            toqueX = inicioX
+            toqueY = inicioY
+            if (duplo) saida.duploToque(x, y)
+        } else {
+            haToqueAnterior = false
+            if (arrastando && dedos == 1) lancarSeEmMovimento(t)
+        }
+        dedos = 0
+    }
+
+    /** O sistema tomou o gesto (ou rejeitou a palma): nada e lancado. */
+    fun cancelar() {
+        dedos = 0
+        arrastando = false
+        haToqueAnterior = false
+        total = 0
+    }
+
+    private fun recomecar(x: FloatArray, y: FloatArray, n: Int) {
+        var cx = 0f
+        var cy = 0f
+        for (i in 0 until n) {
+            cx += x[i]
+            cy += y[i]
+        }
+        dedos = n
+        centroX = cx / n
+        centroY = cy / n
+        envergadura = mediaAoCentro(x, y, n, centroX, centroY)
+    }
+
+    private fun mediaAoCentro(x: FloatArray, y: FloatArray, n: Int, cx: Float, cy: Float): Float {
+        var soma = 0f
+        for (i in 0 until n) soma += hypot(x[i] - cx, y[i] - cy)
+        return soma / n
+    }
+
+    private fun amostrar(x: Float, y: Float, t: Long) {
+        val i = total % AMOSTRAS
+        amostraT[i] = t
+        amostraX[i] = x
+        amostraY[i] = y
+        total++
+    }
+
+    private fun lancarSeEmMovimento(t: Long) {
+        if (total < 2 || (ultimoMultiploT != SEM_TEMPO && t - ultimoMultiploT < SOSSEGO_APOS_PINCA_MS)) return
+        val ultima = (total - 1) % AMOSTRAS
+        if (t - amostraT[ultima] > PARADO_MS) return
+        var primeira = ultima
+        for (k in 2..minOf(total, AMOSTRAS)) {
+            val i = (total - k) % AMOSTRAS
+            if (amostraT[ultima] - amostraT[i] > JANELA_MS) break
+            primeira = i
+        }
+        val dt = (amostraT[ultima] - amostraT[primeira]) / 1000f
+        if (dt < 0.008f) return
+        val vx = (amostraX[ultima] - amostraX[primeira]) / dt
+        val vy = (amostraY[ultima] - amostraY[primeira]) / dt
+        val modulo = hypot(vx, vy)
+        if (modulo < limites.velocidadeMinima) return
+        val corte = minOf(modulo, limites.velocidadeMaxima) / modulo
+        saida.lancar(vx * corte, vy * corte)
+    }
+
+    private companion object {
+        const val AMOSTRAS = 24
+        const val JANELA_MS = 100L
+        const val PARADO_MS = 40L
+        const val SOSSEGO_APOS_PINCA_MS = 120L
+        const val SEM_TEMPO = Long.MIN_VALUE
+    }
+}

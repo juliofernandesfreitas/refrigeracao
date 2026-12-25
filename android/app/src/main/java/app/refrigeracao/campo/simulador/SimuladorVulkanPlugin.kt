@@ -1,0 +1,268 @@
+package app.refrigeracao.campo.simulador
+
+import android.app.Activity
+import android.util.Base64
+import android.util.Log
+import androidx.activity.ComponentActivity
+import androidx.annotation.Keep
+import com.getcapacitor.JSObject
+import com.getcapacitor.Plugin
+import com.getcapacitor.PluginCall
+import com.getcapacitor.PluginMethod
+import com.getcapacitor.annotation.CapacitorPlugin
+import java.util.concurrent.ExecutorService
+import java.util.concurrent.Executors
+import java.util.concurrent.atomic.AtomicInteger
+
+/** A PoC so pode ser montada numa Activity de pe: o pedido de abrir chega depois, por outra thread. */
+internal fun activityPodeReceberPoc(activity: Activity): Boolean =
+    !activity.isFinishing && !activity.isDestroyed
+
+/**
+ * Plugin Capacitor da infraestrutura nativa Vulkan do simulador (V0.1 - Parte 3).
+ *
+ * Executa a sondagem de capacidades Vulkan fora da UI thread para nao interferir
+ * no frame pacing de 120 Hz do WebView nem nas leituras BLE / Wear OS.
+ * Em qualquer incompatibilidade ou enquanto o renderizador nativo nao estiver ativo,
+ * retorna fallback explicito para o Canvas 2D existente.
+ */
+@Keep
+@CapacitorPlugin(name = "SimuladorVulkan")
+class SimuladorVulkanPlugin : Plugin() {
+
+    private val probeExecutor: ExecutorService = Executors.newSingleThreadExecutor { runnable ->
+        Thread(runnable, "SimuladorVulkanProbe").apply { isDaemon = true }
+    }
+
+    /** PoC aberta, se houver. Lida e escrita apenas na thread de interface. */
+    private var host: SimuladorSurfaceHost? = null
+
+    /** Sobe a cada pedido de fechar: uma abertura que ainda esperava a sondagem desiste. */
+    private val closeRequests = AtomicInteger()
+
+    /** Abre a PoC 2D de laboratorio. Nao muda o motor do simulador, que segue no Canvas 2D. */
+    @PluginMethod
+    fun openPoc(call: PluginCall) = openNative(call, "tube", null, SimuladorSurfaceHost.POC_TITLE)
+
+    /**
+     * V0.2: desenha em Vulkan a cena montada pela interface a partir da BCCT (`scene` = RSC1 em base64).
+     * `sceneLandscape` e o mesmo circuito arranjado para a tela deitada.
+     */
+    @PluginMethod
+    fun openSimulator(call: PluginCall) {
+        val scene = decodeScene(call.getString("scene", ""))
+        val landscape = call.getString("sceneLandscape", "")
+        val sceneLandscape = if (landscape.isNullOrEmpty()) null else decodeScene(landscape)
+        if (scene == null || (!landscape.isNullOrEmpty() && sceneLandscape == null)) {
+            call.resolve(pocResult(false, "invalid_scene"))
+            return
+        }
+        val title = (call.getString("title", "") ?: "").take(MAX_TITLE).ifBlank { "Simulador em Vulkan (Lab)" }
+        openNative(call, "scene", SceneBytes(scene, sceneLandscape), title)
+    }
+
+    private fun decodeScene(encoded: String?): ByteArray? {
+        if (encoded == null || encoded.length !in 1..MAX_SCENE_BASE64) return null
+        return try {
+            Base64.decode(encoded, Base64.DEFAULT)
+        } catch (_: IllegalArgumentException) {
+            null
+        }
+    }
+
+    /** A cena de retrato e, quando a interface a manda, a de paisagem. */
+    private class SceneBytes(val portrait: ByteArray, val landscape: ByteArray?)
+
+    private fun openNative(call: PluginCall, shader: String, scene: SceneBytes?, title: String) {
+        val appContext = context.applicationContext
+        val request = closeRequests.get()
+        try {
+            probeExecutor.execute {
+                try {
+                    val caps = NativeVulkanBridge.queryCapabilities(appContext, false)
+                    if (!caps.optBoolean("pocAvailable", false)) {
+                        call.resolve(pocResult(false, caps.optString("reason", "unsupported")))
+                        return@execute
+                    }
+                    val vertex = appContext.assets.open("shaders/$shader.vert.spv").use { it.readBytes() }
+                    val fragment = appContext.assets.open("shaders/$shader.frag.spv").use { it.readBytes() }
+                    activity.runOnUiThread {
+                        if (request != closeRequests.get()) call.resolve(pocResult(false, "cancelled"))
+                        else openOnUiThread(call, vertex, fragment, scene, title)
+                    }
+                } catch (t: Throwable) {
+                    Log.e(TAG, "Falha ao abrir a tela nativa", t)
+                    call.resolve(pocResult(false, "${t.javaClass.simpleName}: ${t.message ?: "unknown"}"))
+                }
+            }
+        } catch (t: Throwable) {
+            Log.e(TAG, "Executor indisponivel ao abrir a tela nativa", t)
+            call.resolve(pocResult(false, "plugin_exception"))
+        }
+    }
+
+    private fun openOnUiThread(
+        call: PluginCall,
+        vertex: ByteArray,
+        fragment: ByteArray,
+        scene: SceneBytes?,
+        title: String
+    ) {
+        if (host != null) {
+            call.resolve(pocResult(true, "already_open"))
+            return
+        }
+        val componentActivity = activity as? ComponentActivity
+        if (componentActivity == null || !activityPodeReceberPoc(componentActivity)) {
+            call.resolve(pocResult(false, "activity_unavailable"))
+            return
+        }
+        try {
+            val created = SimuladorSurfaceHost(componentActivity, object : SimuladorSurfaceHost.Listener {
+                override fun onReady() = emit("ready", "")
+                override fun onRecovering() = emit("recovering", "")
+                override fun onRecovered() = emit("recovered", "")
+                override fun onFallback(reason: String) = emit("fallbackActivated", reason)
+                override fun onClosed() {
+                    host = null
+                    emit("closed", "")
+                }
+                override fun onMetrics(metrics: JSObject) = notifyListeners("metrics", metrics)
+            }, scene?.portrait, title, scene?.landscape)
+            // Guardado antes de abrir: uma falha durante a abertura ja passa por onClosed.
+            host = created
+            if (created.open(vertex, fragment)) {
+                call.resolve(pocResult(true, ""))
+            } else {
+                host = null
+                val busy = NativeVulkanBridge.nativePocBusy()  // o motor anterior ainda esta terminando
+                call.resolve(pocResult(false, if (busy) "engine_busy" else "engine_creation_failed"))
+            }
+        } catch (t: Throwable) {
+            Log.e(TAG, "Falha ao montar a tela da PoC 2D", t)
+            host?.close()
+            host = null
+            call.resolve(pocResult(false, "${t.javaClass.simpleName}: ${t.message ?: "unknown"}"))
+        }
+    }
+
+    @PluginMethod
+    fun closePoc(call: PluginCall) {
+        closeRequests.incrementAndGet()
+        activity.runOnUiThread {
+            host?.close()
+            call.resolve(pocResult(false, ""))
+        }
+    }
+
+    @PluginMethod
+    fun setPaused(call: PluginCall) {
+        val paused = call.getBoolean("paused", false) ?: false
+        activity.runOnUiThread {
+            host?.setPaused(paused)
+            call.resolve(pocResult(host != null, ""))
+        }
+    }
+
+    /** Liga ou desliga as medidas de CPU, GPU, apresentacao e fluidez. */
+    @PluginMethod
+    fun setDiagnostics(call: PluginCall) {
+        val enabled = call.getBoolean("enabled", false) ?: false
+        activity.runOnUiThread {
+            host?.setDiagnostics(enabled)
+            call.resolve(pocResult(host != null, ""))
+        }
+    }
+
+    /** Teste da recuperacao. O release nem compila a simulacao, e responde "unavailable". */
+    @PluginMethod
+    fun simulateDeviceLost(call: PluginCall) {
+        activity.runOnUiThread {
+            val accepted = host?.simulateDeviceLost() ?: false
+            call.resolve(pocResult(host != null, if (accepted) "" else "unavailable"))
+        }
+    }
+
+    override fun handleOnPause() {
+        super.handleOnPause()
+        host?.setResumed(false)
+    }
+
+    override fun handleOnResume() {
+        super.handleOnResume()
+        host?.setResumed(true)
+    }
+
+    private fun emit(type: String, reason: String) {
+        notifyListeners("event", JSObject().put("type", type).put("reason", reason))
+    }
+
+    private fun pocResult(open: Boolean, reason: String): JSObject =
+        JSObject().put("open", open).put("reason", reason)
+
+    @PluginMethod
+    fun capabilities(call: PluginCall) {
+        val forceRefresh = call.getBoolean("forceRefresh", false) ?: false
+        val appContext = context.applicationContext
+        try {
+            probeExecutor.execute {
+                try {
+                    val caps = NativeVulkanBridge.queryCapabilities(appContext, forceRefresh)
+                    call.resolve(caps)
+                } catch (t: Throwable) {
+                    Log.e(TAG, "Falha inesperada na sondagem SimuladorVulkan.capabilities()", t)
+                    call.resolve(emergencyFallbackJson(t))
+                }
+            }
+        } catch (t: Throwable) {
+            Log.e(TAG, "Executor indisponivel em SimuladorVulkan.capabilities()", t)
+            call.resolve(emergencyFallbackJson(t))
+        }
+    }
+
+    @PluginMethod
+    fun status(call: PluginCall) {
+        val res = JSObject()
+        res.put("stage", NativeVulkanBridge.STAGE)
+        res.put("activeEngine", "canvas2d")
+        res.put("fallback", "canvas2d")
+        res.put("rendererReady", false)
+        res.put("nativeLoaded", NativeVulkanBridge.isLibraryLoaded)
+        res.put("abiVersion", NativeVulkanBridge.abiVersion)
+        res.put("loadError", NativeVulkanBridge.loadError ?: "")
+        call.resolve(res)
+    }
+
+    override fun handleOnDestroy() {
+        closeRequests.incrementAndGet()
+        activity.runOnUiThread { host?.close() }
+        probeExecutor.shutdown()
+        super.handleOnDestroy()
+    }
+
+    private fun emergencyFallbackJson(t: Throwable): JSObject {
+        val obj = JSObject()
+        obj.put("abiVersion", NativeVulkanBridge.abiVersion)
+        obj.put("stage", NativeVulkanBridge.STAGE)
+        obj.put("nativeLoaded", NativeVulkanBridge.isLibraryLoaded)
+        obj.put("vulkanLoaderAvailable", false)
+        obj.put("supported", false)
+        obj.put("avp2022Compliant", false)
+        obj.put("blocklisted", false)
+        obj.put("softwareGpu", false)
+        obj.put("rendererReady", false)
+        obj.put("activeEngine", "canvas2d")
+        obj.put("fallback", "canvas2d")
+        obj.put("reason", "plugin_exception")
+        obj.put("loadError", "${t.javaClass.simpleName}: ${t.message ?: "unknown"}")
+        obj.put("tierRecommended", 0)
+        return obj
+    }
+
+    companion object {
+        private const val TAG = "RefrigeracaoVulkan"
+        // Folga sobre o maior caso de uma cena dentro dos limites de cena.hpp (perto de 1 MB em base64).
+        private const val MAX_SCENE_BASE64 = 2 * 1024 * 1024
+        private const val MAX_TITLE = 120
+    }
+}

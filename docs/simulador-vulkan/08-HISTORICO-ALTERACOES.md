@@ -1,0 +1,256 @@
+# 08 — Histórico de Alterações (Changelog)
+
+Todas as alterações relevantes do projeto Simulador Vulkan são registradas aqui em ordem cronológica, em português do Brasil, de forma cumulativa e não destrutiva.
+
+---
+
+## [Checkpoint 01] — 2026-12-24 — Auditoria, Especificação Vulkan Nativo e Protocolo Documental
+
+- **Branch:** `feat/simulador-vulkan` (criada a partir de `main` no commit `3cd7f5e`)
+- **Agente:** Google Antigravity
+- **Escopo:** Somente documentação e especificação arquitetural (zero alterações em código-fonte, zero dependências instaladas, sem merge na `main`).
+- **O que foi realizado:**
+  1. Concluída e aprovada a **Etapa 01 — Auditoria Arquitetural** do simulador atual ([`01-AUDITORIA-ARQUITETURAL.md`](./01-AUDITORIA-ARQUITETURAL.md)), preservada integralmente com referências relativas ao repositório.
+  2. Elaborada a **Especificação Arquitetural Refinada da Alternativa C** ([`02-ARQUITETURA-VULKAN.md`](./02-ARQUITETURA-VULKAN.md)), detalhando os 7 motores especializados, Vulkan Graphics + Compute (TBDR/GMEM Adreno 830), seleção de bibliotecas consolidadas, núcleo portátil C++20/WASM, integração Capacitor/JNI/SwappyVk/ADPF, alinhamento 16 KB, fallback Canvas 2D e preservação integral da BCCT.
+  3. Implantada a estrutura permanente `docs/simulador-vulkan/` (`00` a `09`) com protocolo obrigatório de rastreabilidade, ADRs (`ADR-001` a `ADR-008`), plano incremental, matriz de testes, protocolo de benchmarks e documento de continuidade [`09-HANDOFF.md`](./09-HANDOFF.md).
+- **Situação:** Aguardando autorização expressa do responsável antes de iniciar a **Etapa 02**.
+
+## [Checkpoint 02] — 2026-12-24 — Reordenação do Plano (Etapas 02A e 02B), Protocolo de Baseline e Revisão Arquitetural
+
+- **Branch:** `feat/simulador-vulkan` (sobre commit `f4e2b93`)
+- **Agente:** Google Antigravity
+- **Escopo:** Alterações exclusivamente documentais em `docs/simulador-vulkan/` (zero alterações em código-fonte, zero dependências instaladas, sem merge na `main`).
+- **O que foi realizado:**
+  1. Registradas **ADR-009** (inversão *Risk-First*: validar baseline físico 02A e infraestrutura gráfica Vulkan/Capacitor 02B antes dos 5 motores científicos) e **ADR-010** (requisitos técnicos da PoC para `minSdk 24`, Kotlin `2.2.21`, `c++_shared`, ELF 16 KB, `WindowInsets` e *pre-rotation*).
+  2. Especificado em [`07-BENCHMARKS.md`](./07-BENCHMARKS.md) o procedimento completo e reproduzível da **Etapa 02A** no Samsung Galaxy S25 Ultra físico (ferramentas ADB, Perfetto, AGI, Snapdragon Profiler, GPUWatch, Chrome DevTools, cenários B0–B8 e separação manual vs. automatizável).
+  3. Especificada em [`03-PLANO-IMPLEMENTACAO.md`](./03-PLANO-IMPLEMENTACAO.md) a **Etapa 02B (PoC Mínima Vulkan)** com 15 requisitos técnicos detalhados, critérios objetivos Go/No-Go, testes de regressão e estratégia de rollback.
+  4. Registrada na seção de **Revisão Arquitetural** a auto-revisão pré-PoC (`REV-01` a `REV-06`) e a pendência explícita **`REV-07`** informando que eventual revisão técnica independente externa ainda não consta no repositório.
+  5. Atualizados [`04-ESTADO-ATUAL.md`](./04-ESTADO-ATUAL.md), [`06-VALIDACAO-E-TESTES.md`](./06-VALIDACAO-E-TESTES.md) e [`09-HANDOFF.md`](./09-HANDOFF.md), preservando integralmente [`01-AUDITORIA-ARQUITETURAL.md`](./01-AUDITORIA-ARQUITETURAL.md) e [`02-ARQUITETURA-VULKAN.md`](./02-ARQUITETURA-VULKAN.md).
+- **Situação:** Aguardando execução/coleta da **Etapa 02A** e autorização expressa do responsável antes de iniciar qualquer implementação (Etapa 02B).
+
+## [Etapa 02A — Parte 1] — 2026-12-24 — Script PowerShell Windows para Diagnóstico Inicial via ADB
+
+- **Branch:** `feat/simulador-vulkan` (sobre commit `432df1d`)
+- **Agente:** Google Antigravity
+- **Escopo:** Implementação exclusiva da Parte 1 da Etapa 02A (ferramenta auxiliar de leitura via ADB; zero código Vulkan, zero motores científicos, zero alteração no aplicativo/BCCT, sem merge na `main`).
+- **O que foi realizado:**
+  1. Criado [`tools/medir-simulador/coletar-baseline-s25u.ps1`](../../tools/medir-simulador/coletar-baseline-s25u.ps1) para Windows PowerShell (5.1+ / 7+), operando **100% em modo somente leitura**.
+  2. Implementada detecção do Samsung Galaxy S25 Ultra via ADB (`adb devices -l` + `getprop`), verificação de resolução, densidade, taxa de atualização, versão do Android/WebView, estado da bateria, memória (sistema e PSS do app), CPU e estado térmico (`thermalservice`), com gravação datada em pasta de relatórios (`resumo-baseline-02a.txt`, `dados-baseline-02a.json` e `brutos/`).
+  3. Implementado tratamento de erros de ADB ausente, falta de permissão (`unauthorized` / SELinux), múltiplos aparelhos e desconexão, com mensagens simples em português do Brasil.
+  4. Atualizado [`09-HANDOFF.md`](./09-HANDOFF.md).
+- **Situação:** Aguardando execução do script no Windows com o Galaxy S25 Ultra conectado para avançar na coleta da **Etapa 02A**; implementação Vulkan (**V0.1 / Etapa 02B**) segue aguardando autorização expressa.
+
+
+## [V0.1 — Parte 1] — 2026-12-24 — Infraestrutura Nativa Inicial (Plugin Capacitor, Kotlin/JNI, C++20/NDK/CMake, Detecção Vulkan e Fallback Canvas 2D)
+
+- **Branch:** `feat/simulador-vulkan` (sobre commit `538a11e`)
+- **Agente:** Google Antigravity
+- **Escopo autorizado:** apenas a primeira parte da infraestrutura nativa da V0.1. Sem motores científicos, sem renderização avançada, sem Vulkan Compute, sem merge na `main`. BCCT, BLE e Wear OS não alterados.
+- **Arquivos criados:**
+  - [`native/CMakeLists.txt`](../../native/CMakeLists.txt) — biblioteca `refrigeracao_sim` (Android) e teste de host (`ctest`).
+  - [`native/include/refrigeracao/abi_version.hpp`](../../native/include/refrigeracao/abi_version.hpp) — versão de ABI (`1`) e estágio nativo.
+  - [`native/vk_caps/vk_capabilities.hpp`](../../native/vk_caps/vk_capabilities.hpp) / [`.cpp`](../../native/vk_caps/vk_capabilities.cpp) — `dlopen("libvulkan.so")` dinâmico (sem `-lvulkan`), verificação mínima AVP 2022, blocklist de drivers, rejeição de GPU por software, classificação em tiers 1–3, sondagem ADPF via `dlsym` condicionada ao nível de API (REV-01), serialização JSON.
+  - [`native/tests/vk_capabilities_test.cpp`](../../native/tests/vk_capabilities_test.cpp) — 7 cenários de decisão.
+  - [`android/app/src/main/cpp/jni_entry.cpp`](../../android/app/src/main/cpp/jni_entry.cpp) — `JNI_OnLoad`, `nativeGetAbiVersion`, `nativeDetectCapabilitiesJson` (exceções C++ capturadas).
+  - [`NativeVulkanBridge.kt`](../../android/app/src/main/java/app/refrigeracao/campo/simulador/NativeVulkanBridge.kt) e [`SimuladorVulkanPlugin.kt`](../../android/app/src/main/java/app/refrigeracao/campo/simulador/SimuladorVulkanPlugin.kt) — carregamento protegido da `.so`, checagem de ABI, cache, métodos `capabilities` e `status`.
+  - [`src/ui/simulador/native/ponteVulkan.ts`](../../src/ui/simulador/native/ponteVulkan.ts) — decisão pura de motor, timeout de 3 s, hook `useMotorSimulador`, chave `refrigeracao.simulador.forcar-canvas2d.v1`.
+  - [`tests/simulador-vulkan-ponte.test.ts`](../../tests/simulador-vulkan-ponte.test.ts) — 8 testes.
+- **Arquivos modificados:** `android/build.gradle` (plugin Kotlin `2.2.21`), `android/app/build.gradle` (Kotlin, NDK `28.2.13676358`, `arm64-v8a`, C++20 sem *fast-math*, `c++_shared`, páginas flexíveis 16 KB, CMake `3.31.6`, JVM 21), `MainActivity.java` (registro do plugin), `proguard-rules.pro`, `.gitignore`, `SimulatorScreen.tsx` (consulta de motor + `data-motor-grafico`, `RefrigerationCanvas` intacto), `SobreApp.tsx` (linha "Vulkan no APK"), `04-ESTADO-ATUAL.md`, `09-HANDOFF.md`.
+- **Resultados (ambiente remoto Linux, sem aparelho físico):**
+  - `ctest` (host): 1/1 aprovado.
+  - `npm test`: 77 arquivos / 956 testes aprovados (inclui os 8 novos).
+  - `npm run android` (tsc + vite + cap sync) e `node tools/html-offline/montar.mjs`: aprovados.
+  - `./gradlew assembleDebug assembleRelease testDebugUnitTest` (em `android/`): BUILD SUCCESSFUL.
+  - Auditoria do APK: todas as `.so` com `LOAD` alinhado em 2**14; `zipalign -c -P 16 4` aprovado; `librefrigeracao_sim.so` (~57 KB) sem dependência de `libvulkan.so` nem de símbolos ADPF no `NEEDED`.
+- **Erros encontrados e corrigidos:** teste de host misturava cabeçalhos Bionic do NDK com glibc → criado *shim* que expõe só `vulkan/` e `vk_video/`; `./gradlew` executado na raiz → executar dentro de `android/`; `502` transitório do GitHub em push anterior → nova tentativa bem-sucedida.
+- **Pendências:** `REV-07` aberta; teste no Galaxy S25 Ultra físico; gatilho do CI e instalação de NDK/CMake no runner; Partes seguintes da V0.1 (SurfaceView, swapchain, 2D/3D mínimos, SwappyVk, DeviceLost, Compute).
+- **Situação:** Aguardando autorização para a **V0.1 — Parte 2**.
+
+---
+
+## [V0.1 — Parte 2] — 2026-12-25 — `SurfaceView`, *Swapchain*, *Pre-rotation*, 2D Mínimo e Ciclo de Vida (PoC de Laboratório)
+
+- **Branch:** `claude/zealous-maxwell-3om0h6` (a partir de `feat/simulador-vulkan` em `3075d01`)
+- **Agente:** Claude Code
+- **Escopo:** somente a Parte 2 (ADR-011). Sem `SwappyVk`, ADPF em uso, 3D, Vulkan Compute, motores científicos ou merge na `main`. BCCT, BLE, Wear OS e `RefrigerationCanvas` não alterados. Plano em [`planos/2026-12-24-v01-parte2.md`](./planos/2026-12-24-v01-parte2.md).
+- **Criados:**
+  - `native/vk_engine/rhi/` (`context`, `swapchain`, `surface_policy`, `vma_impl`), `render2d/` (`tube_renderer`, `tube_path`, `camera2d`), `runtime/` (`engine`, `spsc_queue`, `frame_stats`, `pipeline_cache_file`);
+  - `native/shaders/tube.{vert,frag}`, `native/cmake/CompileShaders.cmake`, `native/third_party/CMakeLists.txt`;
+  - `native/tests/` (`test_check.hpp`, `vk_test_support.hpp`, `vk_engine_logic_test`, `vk_render_test`, `vk_engine_surface_test`);
+  - `SimuladorSurfaceHost.kt`, `src/ui/simulador/native/TestePocVulkan.tsx`.
+- **Modificados:** `native/CMakeLists.txt`, `jni_entry.cpp`, `NativeVulkanBridge.kt`, `SimuladorVulkanPlugin.kt`, `android/app/build.gradle`, `abi_version.hpp` e `vk_capabilities.hpp` (estágio `V0.1-parte2-surface-2d`), `ponteVulkan.ts`, `SimulatorScreen.tsx`, `tests/simulador-vulkan-ponte.test.ts`, documentos `04`, `05`, `06`, `08`, `09`.
+- **Resultados:** ver a tabela de [`06-VALIDACAO-E-TESTES.md`](./06-VALIDACAO-E-TESTES.md) §2.
+- **Erros encontrados e corrigidos:** pontas das setas de fluxo serrilhadas no zoom (teste novo de salto entre pixels).
+- **Ambiente:** o `jitpack.io` (dependência `libadb-android`, já existente) foi liberado na rede do ambiente remoto, com aprovação do responsável; o Maven Central foi acessado pelo espelho do Google, por um *init script* fora do repositório.
+- **Pendências:** teste no Galaxy S25 Ultra físico; `REV-07`; CI; conflitos com a `main`.
+
+---
+
+## [Coordenação] — 2026-12-25 — Registro de Decisões, Cotas e Transferência entre IAs
+
+- **Somente documentação.** `10` (verdade do projeto, decisões, etapas, autorizações, benchmarks adiados, economia de cotas, próxima tarefa, transferência entre IAs, inclusão do Gemini), `09` (estado, pendências, ambiente), `05` (ADR-012), `04` e `07` (adiamento).
+- **Achados registrados:** a documentação não está na `main`; a `main` ganhou um visualizador 3D em Filament; o `apk.yml` publicaria *Releases* de qualquer branch listada no gatilho.
+
+---
+
+## [Integração com a `main` e CI] — 2026-12-25
+
+- **Branch:** `claude/simulador-integracao-main` (de `c68a5be`), PR 152 em rascunho para `feat/simulador-vulkan`. A `main` não foi alterada.
+- **Commits:** `338a587` (merge da `main` `e2c1af1`), `ecfec5c` (ABI), `dd8d55f` (CI).
+- **Conflitos:** `android/app/build.gradle` (`compileSdk 37` + `ndkVersion`; shaders do simulador + sufixo `.teste`) e `MainActivity.java` (os dois *plugins*). Juntados pelo Git e revisados: `android/build.gradle` (havia duas versões do Kotlin; ficou a 2.4.21) e `SimulatorScreen.tsx`.
+- **Regressão achada e corrigida:** o APK integrado perdia as bibliotecas de 32 bits e x86 e não instalaria em aparelhos 32-bit. A origem era o filtro de ABI da Parte 1.
+- **Criados:** `.github/workflows/simulador.yml`, `tools/simulador/auditar-apk.sh`.
+- **Preservado:** BCCT, BLE, `InstrumentosService`, `relogio/`, visualizador Filament, Canvas 2D e `apk.yml` idênticos à `main`. Nenhuma funcionalidade Vulkan nova.
+
+---
+
+## [Encerramento da etapa] — 2026-12-25
+
+- **Somente documentação.** O proprietário encerrou a etapa: sem merge, sem alteração na `main`, sem Parte 3 e sem novas implementações; PRs 151 e 152 permanecem em rascunho.
+- **Checkpoint:** último código em `ecfec5c` (correção de ABI) e `dd8d55f` (CI), na branch `claude/simulador-integracao-main`; CI aprovada em `f74f617` e `687c5bd`.
+- **Próxima tarefa:** revisão independente por outra IA, de preferência no Antigravity.
+
+---
+
+## [Revisão dos PRs 151 e 152] — 2026-12-25
+
+- **Somente documentação.** Revisão autorizada pelo proprietário, feita pelo Claude Code em sessão nova ([`11`](./11-REVISAO-INDEPENDENTE.md)). Registrada na branch do PR 152, onde está a documentação vigente.
+- **Resultado:** nenhuma falha crítica; R-01 (p95 errado, reproduzido) e R-02 (sem validação em PR para a `main`); ThreadSanitizer sem avisos; CI de `f63ff1f` aprovada.
+- **Não avaliado:** as duas ressalvas do Gemini sobre o PR 151 (texto não disponível no repositório).
+- **Sem merge e sem alteração de código.** A `REV-07` continua aberta.
+
+---
+
+## [Correções da revisão: G-01, G-02, R-01] — 2026-12-25
+
+- **Autorizado pelo proprietário**, que também recuperou o texto das duas ressalvas do Gemini sobre o PR 151.
+- **Commits** (na branch do PR 152): `32ced10` (falha ao listar as imagens da *swapchain*), `96a7eea` (p95), `ba0e743` (`Activity` destruída). Cada um com teste de regressão.
+- **Validação:** completa no computador e CI aprovada em `ba0e743`.
+- **Sem merge**, sem alteração na `main`, sem Parte 3. R-02 e `REV-07` em aberto.
+
+---
+
+## [Incorporação dos PRs 151 e 152] — 2026-12-25
+
+- **Autorizada pelo proprietário**, exclusivamente em `feat/simulador-vulkan`, com *merge commits*.
+- **Merges:** PR 151 em `e232530`; PR 152 em `6ce515e`.
+- **Integridade:** árvore final idêntica à de `adf27a9`, o topo revisado.
+- **CI:** `simulador.yml` aprovado em `6ce515e` ([execução 51705397681](https://github.com/juliofernandesfreitas/refrigeracao/actions/runs/51705397681)).
+- **Sem** alteração na `main`, publicação de APK, exclusão de branches ou Parte 3.
+
+---
+
+## [Análise das próximas etapas] — 2026-12-25
+
+- **Somente documentação**, a pedido do proprietário: R-02, `REV-07`, Parte 3, validação no aparelho, 120 FPS e trabalho em paralelo ([`12`](./12-ANALISE-PROXIMAS-ETAPAS.md)).
+- **Achados novos:** A-01 a A-10, parte reproduzida no computador por uma sonda descartável, fora do repositório.
+- **Prompt da Parte 3 revisado** (`12` §9): medição de GPU desligada por padrão e recuperação sem custo na operação normal. O de [`11`](./11-REVISAO-INDEPENDENTE.md) §7 fica como registro.
+- **Sem** alteração de código, merge, publicação ou início da Parte 3.
+
+---
+
+## [R-02 e V0.1 Parte 3] — 2026-12-25
+
+- **Autorizado pelo proprietário:** correção da R-02, Parte 3 com condições e encaminhamento da `REV-07` ao Antigravity.
+- **R-02 (`c78b4ab`):** o `simulador.yml` passa a validar também os PRs para a `main`.
+- **Parte 3 (`b8ebd6e` a `ccb541a`):** recuperação da GPU, esperas com limite, medidas separadas e sob demanda, ritmo adaptativo em repouso e sob calor, avisos em vez de consulta, Canvas suspenso sob a PoC (ADR-014). Corrige A-01 a A-07.
+- **Estágio nativo:** `V0.1-parte3-recuperacao`; ABI `1`, só com acréscimos.
+- **Arquivos novos:** `frame_governor.hpp`, `gpu_timer.*`, `vk_engine_recovery_test.cpp`, `vk_engine_test_support.hpp`, `PocMetrics.kt` e o seu teste.
+- **Instruções do Antigravity:** [`14`](./14-INSTRUCOES-ANTIGRAVITY.md) (`REV-07` e, depois, ferramentas de medição).
+- **Pendência obrigatória registrada:** `apk.yml` sem NDK e CMake do projeto (A-08), a resolver antes de qualquer integração à `main`.
+- **Sem** alteração na `main`, no `apk.yml`, na BCCT, no BLE ou no Wear OS; sem APK de produção, Release ou exclusão de branches.
+
+---
+
+## [A-08: NDK e CMake no `apk.yml`] — 2026-12-25
+
+- **Autorizada pelo proprietário**, só em `feat/simulador-vulkan`, sem tocar na `main` nem publicar.
+- **Mudança:** etapa que instala o NDK `28.2.13676358` e o CMake `3.31.6` **antes** das publicações. Se ela falhar, nem a atualização web nem o APK saem.
+- **Teste novo:** `tests/apk-motor-nativo.test.ts` confere que `apk.yml` e `simulador.yml` instalam as versões do `build.gradle` e que o `apk.yml` o faz antes de publicar. Falhava antes da correção.
+- **Ensaios:** em [`06`](./06-VALIDACAO-E-TESTES.md). O `apk.yml` não foi executado, porque ele publica.
+
+---
+
+## [Validação na imagem da publicação] — 2026-12-25
+
+- **Autorizada pelo proprietário**, só em `feat/simulador-vulkan`.
+- **Mudança (`670fdda`):** o `simulador.yml` passa de `ubuntu-24.04` para `ubuntu-latest`, o mesmo rótulo do `apk.yml`; `tests/apk-motor-nativo.test.ts` confere que os dois coincidem.
+- **O que apareceu:** dois testes do cache de *pipeline* falharam. O Vulkan por software do Mesa 26.2.4 escreve os 32 bytes do cabeçalho do cache, mas informa 20. É defeito desse *driver* de computador; nada indica que exista na Adreno.
+- **Correção no motor (`bd8e420`):** ele gravava esse cache truncado e o regravava a cada sessão, embora fosse recusá-lo ao abrir. Agora confere antes de gravar. Teste novo: `truncatedCacheIsNotSaved`, que falhava antes.
+- **Nos testes:** o tamanho informado pelo *driver* é corrigido só no ambiente de teste, para a gravação do cache continuar coberta nas duas versões.
+
+---
+
+## [Correções da `REV-07`] — 2026-12-25
+
+Triagem dos 15 achados do `13-REV-07.md` ([PR 157](https://github.com/juliofernandesfreitas/refrigeracao/pull/157), ainda em rascunho). "Teste" = falhou antes da correção e passa depois.
+
+| Achado | Situação | Prova |
+|---|---|---|
+| 01 *watchdog* após a tela sumir | Corrigido | leitura; sem teste (Android) |
+| 02 imagem da tela que nunca chega | Corrigido | teste |
+| 03 perda vista só pelas medidas | Corrigido | teste |
+| 04 destruir sem esperar após pedir a imagem | Corrigido | teste |
+| 05 espera dobrada no encerramento | Corrigido | teste |
+| 06 toque duplo e saída durante a abertura | Corrigido | teste (toque duplo); Kotlin sem teste |
+| 07 volta antecipada da taxa após calor | Corrigido | teste |
+| 08-A *swapchain* criada em segundo plano | Corrigido | teste |
+| 08-B soltar em `onPause` (multijanela) | **Aberto** | depende de teste no aparelho |
+| 09 `volk` global com dois motores | Só documentado | o app abre um por vez (`engineAlive`) |
+| 10 atraso falso ao mudar de ritmo; taxa da tela | Corrigido | teste (intervalos); Android sem teste |
+| 11 versão do driver Adreno truncada | Corrigido | teste |
+| 12 lacunas nos testes | Corrigido | teste |
+| 13 `FD_CLOEXEC`; `activity` nula | `FD_CLOEXEC` corrigido; a outra parte não procede | `Bridge.context` do Capacitor é `final` |
+| 14 custo sem medidas | Parcial: só a leitura de relógio sem uso | o resto não compensa a mudança |
+| 15 relógio da GPU invertido; `VkResult` ignorado | Corrigido | leitura |
+
+---
+
+## [V0.2 Parte 1 — primeiro simulador Vulkan 2D] — 2026-12-25
+
+Autorizada pelo proprietário ("priorize a implementação efetiva da V0.2 e preserve integralmente a BCCT"). Decisão em ADR-015; resultados em [`06`](./06-VALIDACAO-E-TESTES.md).
+
+- **Cena:** `src/ui/simulador/native/cenaVulkan.ts` monta circuito, peças, alertas, rótulos e animação a partir da BCCT e dos planos do Canvas 2D.
+- **Nativo:** `render2d/cena.hpp` (decodificador), `renderer.{hpp,cpp}` (base comum, extraída do `TubeRenderer`), `scene_renderer.{hpp,cpp}`, *shaders* `scene.vert`/`scene.frag`, atlas SDF (`tools/simulador/gerar_atlas_sdf.py`, `native/assets/fonte_sdf.r8`).
+- **Android e interface:** `openSimulator` no plugin, `simuladorVersao` nas capacidades, botão "Abrir simulador em Vulkan (Lab)" (`AbrirSimuladorVulkan.tsx`), com *cache* de *pipeline* próprio.
+- **Sem mudança:** BCCT (`src/core/`, `src/data/`, `docs/teoria/`), BLE, Wear OS, `apk.yml`, desenho do Canvas 2D e desenho da PoC.
+- **Limites conhecidos:** a tela nativa cobre o app (equipamento e cenário são escolhidos antes); sem modo Ao vivo nem toque em peça; a geada é uma faixa lisa, sem os cristais do Canvas; em paisagem, os botões podem cobrir a parte de baixo do desenho até aproximar e arrastar.
+
+---
+
+## [APK experimental "Refrigeração Vulkan"] — 2026-12-25
+
+Autorizado e especificado pelo proprietário. Identidade **permanente** das versões experimentais do Vulkan:
+
+- nome no Android "Refrigeração Vulkan"; `applicationId` `app.refrigeracao.campo.vulkanteste`; arquivo `Refrigeração-Vulkan-<parte>-TESTE.apk`;
+- ícone do app em laranja (opção C escolhida pelo proprietário; `tools/simulador/gerar_icone_vulkan_teste.py`);
+- links "Nova visita" próprios (`refrigeracaovulkan://`), sem disputar os do app principal; atualização automática da parte web desligada;
+- chave de assinatura **própria**, diferente da do app principal, fora do repositório e sob guarda do proprietário.
+
+Montagem: `tools/simulador/apk-vulkan-teste.sh V0.2-Parte1` (variáveis no cabeçalho do *script*). Primeiro APK: `versionCode` 26122506, certificado SHA-256 `b5b57f1f085c685a82f4b1c2fe115dd544c96bf7ce0bf815893cad0965b6190a`. Conferido no computador (identificador, nome, assinatura v2, ícone, `auditar-apk.sh`); **não instalado em aparelho**. O aplicativo do relógio não conversa com este app.
+
+---
+
+## [Navegação por gestos e tela adaptativa] — 2026-12-25
+
+Autorizada pelo proprietário: corrigir a paisagem e reformular a navegação, **sem novo APK de distribuição**, sem merge na `main`, sem Vulkan Compute nem 3D. Decisão em ADR-016; resultados em [`06`](./06-VALIDACAO-E-TESTES.md).
+
+- **Interface:** `LayoutSimulador.kt` (retrato e paisagem, barras do sistema e recorte da câmera); o circuito é enquadrado só na área livre; botão **Centralizar**.
+- **Gestos:** `GestosCircuito.kt` — arrasto com um dedo, zoom e arrasto simultâneos com dois, transições sem salto, inércia, duplo toque para ampliar, cancelamento (inclusive `FLAG_CANCELED`) sem lançamento.
+- **Motor:** câmera com área livre, folga nos limites e posição mantida ao girar; `camera_motion.hpp` (inércia, duplo toque e restaurar); toque aplicado no mesmo quadro que ainda espera a tela. A ponte JNI trocou `nativePocPan`/`nativePocZoom` por `nativePocTransform`, `Fling`, `StopMotion`, `DoubleTap`, `ResetView` e `SetViewportInsets`.
+- **Sem mudança:** BCCT (`src/core/`, `src/data/`, `docs/teoria/`), cena, *shaders*, BLE, Wear OS, `apk.yml`, Canvas 2D.
+- **Vale também para a PoC**, que usa a mesma tela.
+- **Limites conhecidos:** nada testado em aparelho; em retrato o circuito é limitado pela largura e sobra espaço em cima e embaixo; nos limites o movimento para seco (sem efeito elástico); sem rotação por gesto; em retrato, abrir "Medidas" desloca um pouco o circuito enquadrado.
+
+---
+
+## [Paisagem alargada e equipamentos redesenhados] — 2026-12-25
+
+Pedida e aprovada pelo proprietário sobre prévias ("Aplicar com A"). Decisão em ADR-017; resultados em [`06`](./06-VALIDACAO-E-TESTES.md). **Sem APK novo**, sem merge na `main`, sem Vulkan Compute nem 3D.
+
+- **Retorno do aparelho:** a captura em paisagem enviada pelo proprietário mostrou o circuito sem sobreposição dos controles, mas estreito para a tela.
+- **Interface:** `cenaVulkan.ts` dividido em `pintorCena.ts`, `arranjoCena.ts` e `equipamentosCena.ts`; `pedidoDoSimulador` envia `scene` e `sceneLandscape`.
+- **Android e nativo:** o plugin, a ponte JNI (`nativePocCreate` ganhou `sceneLandscape`) e o motor escolhem a cena pela posição da tela; marcas de movimento em `scene.vert`; cena versão 2.
+- **Acertos de desenho:** rótulos que se sobrepunham na paisagem (acumulador, válvula de expansão, condensador sujo) e o contorno de alerta da sucção que atravessava o compressor; há teste para os dois casos.
+- **Sem mudança:** BCCT (`src/core/`, `src/data/`, `docs/teoria/`), BLE, Wear OS, `apk.yml`, Canvas 2D e PoC.
+- **Limites conhecidos:** nada testado em aparelho; o desenho novo do compressor vale só para o alternativo semi-hermético; no retrato o compressor em corte é pequeno sem aproximar; a troca de posição recria o *pipeline* e perde o zoom.

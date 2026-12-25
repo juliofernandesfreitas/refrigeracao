@@ -1,0 +1,409 @@
+// Ciclo de vida do motor numa superficie sem tela (VK_EXT_headless_surface), com Validation Layers.
+#include <volk.h>
+
+#include <atomic>
+#include <chrono>
+#include <cstdio>
+#include <filesystem>
+#include <fstream>
+#include <functional>
+#include <iterator>
+#include <memory>
+#include <string>
+#include <thread>
+#include <vector>
+
+#include "rhi/swapchain.hpp"
+#include "runtime/engine.hpp"
+#include "test_check.hpp"
+#include "vk_engine_test_support.hpp"
+
+using namespace refsim;
+using runtime::Engine;
+using runtime::EngineState;
+using namespace std::chrono_literals;
+using namespace test;
+
+namespace {
+
+void lifecycle() {
+    Engine engine(config());
+    CHECK(engine.state() == EngineState::Idle);
+    CHECK(engine.detachSurface(5s));  // sem superficie: nao trava
+    engine.pan(10.0F, 10.0F);
+
+    CHECK(attach(engine));
+    engine.setResumed(true);
+    CHECK(advances(engine));
+    CHECK(engine.metrics().fps == 0.0F);  // diagnostico desligado: nada e medido
+    engine.setDiagnostics(true, 120.0F);
+    runtime::EngineMetrics m = engine.metrics();
+    CHECK(m.state == EngineState::Running);
+    CHECK(m.width == 360 && m.height == 780);
+    CHECK(m.transformDegrees == 0);
+    CHECK(waitFor([&] { return engine.metrics().fps > 0.0F; }));
+
+    // Pausado: 0 quadros ate haver um gesto.
+    engine.setPaused(true);
+    CHECK(waitFor([&] { return engine.state() == EngineState::Paused; }));
+    CHECK(framesWhileIdle(engine) == 0);
+    CHECK(engine.metrics().fps == 0.0F);
+    const std::uint64_t before = engine.metrics().frames;
+    engine.zoom(2.0F, 180.0F, 390.0F);
+    CHECK(waitFor([&] { return engine.metrics().frames > before; }));
+    CHECK(framesWhileIdle(engine) == 0);
+    engine.setPaused(false);
+    CHECK(advances(engine));
+
+    // Segundo plano: nada e desenhado; ao voltar, a swapchain e recriada.
+    engine.setResumed(false);
+    CHECK(waitFor([&] { return engine.state() == EngineState::Paused; }));
+    CHECK(framesWhileIdle(engine) == 0);
+    engine.setResumed(true);
+    CHECK(advances(engine));
+
+    // Multijanela 0x0: sem swapchain e sem falha; volta quando houver tamanho.
+    engine.resize(0, 0);
+    CHECK(waitFor([&] { return engine.state() == EngineState::Paused; }));
+    CHECK(framesWhileIdle(engine) == 0);
+    engine.resize(500, 900);
+    CHECK(advances(engine));
+    CHECK(engine.metrics().width == 500 && engine.metrics().height == 900);
+
+    // surfaceDestroyed: detach so retorna depois de soltar a superficie.
+    CHECK(engine.detachSurface(5s));
+    CHECK(engine.state() == EngineState::Idle);
+    CHECK(framesWhileIdle(engine) == 0);
+    CHECK(engine.detachSurface(5s));
+    CHECK(attach(engine));
+    CHECK(advances(engine));
+
+    // Rajada de gestos (fila cheia descarta, sem travar).
+    for (int i = 0; i < 20000; ++i) engine.pan(1.0F, -1.0F);
+    CHECK(advances(engine));
+    CHECK(engine.failureReason().empty());
+}
+
+void openCloseCycles() {
+    for (int i = 0; i < 20; ++i) {
+        Engine engine(config());
+        engine.setResumed(true);
+        CHECK(attach(engine));
+        CHECK(advances(engine, 1));
+    }
+}
+
+void surfaceFailure() {
+    Engine engine(config());
+    engine.setResumed(true);
+    CHECK(!attach(engine, [](VkInstance) { return VkSurfaceKHR{VK_NULL_HANDLE}; }));
+    CHECK(engine.state() == EngineState::Failed);
+    CHECK(engine.failureReason() == "surface_creation_failed");
+    CHECK(engine.detachSurface(5s));
+    CHECK(!attach(engine));  // so um motor novo tenta outra vez
+}
+
+void brokenShaders() {
+    runtime::EngineConfig c = config();
+    c.vertexShader.clear();
+    Engine engine(std::move(c));
+    engine.setResumed(true);
+    CHECK(!attach(engine));
+    CHECK(engine.state() == EngineState::Failed);
+    CHECK(engine.failureReason() == "pipeline_failed");
+}
+
+PFN_vkGetPipelineCacheData realCacheData = nullptr;
+VKAPI_ATTR VkResult VKAPI_CALL fullCacheData(VkDevice device, VkPipelineCache cache, std::size_t* size, void* data) {
+    return cacheDataWithFullHeader(realCacheData, device, cache, size, data);
+}
+
+void pipelineCache() {
+    const std::string path = (std::filesystem::temp_directory_path() / "refsim_engine_test_cache.bin").string();
+    std::ofstream(path, std::ios::binary) << "isto nao e um cache de pipeline";
+    const auto corrupted = std::filesystem::file_size(path);
+    {
+        Engine engine(config(path));
+        engine.setResumed(true);
+        CHECK(attach(engine));
+        CHECK(advances(engine, 1));
+        realCacheData = vkGetPipelineCacheData;  // so a gravacao usa este ponteiro, e ela ainda nao foi pedida
+        vkGetPipelineCacheData = fullCacheData;
+        engine.trimMemory();
+        CHECK(waitFor([&] { return std::filesystem::file_size(path) != corrupted; }));
+    }
+    vkGetPipelineCacheData = realCacheData;
+    CHECK(std::filesystem::file_size(path) >= 32);
+    std::filesystem::remove(path);
+}
+
+// Falhas e atrasos injetados. O volk expoe as funcoes Vulkan como ponteiros globais: o teste troca o ponteiro
+// depois de o dispositivo existir e com a thread de desenho parada, e devolve o original em seguida.
+namespace injected {
+
+enum class Images { CountFails, CountZero, ListFails, ListIncomplete };
+Images mode = Images::CountFails;
+PFN_vkGetSwapchainImagesKHR realGetImages = nullptr;
+PFN_vkCreateImageView realCreateView = nullptr;
+PFN_vkDestroySwapchainKHR realDestroySwapchain = nullptr;
+PFN_vkQueuePresentKHR realPresent = nullptr;
+int viewsRequested = 0;
+int swapchainsDestroyed = 0;
+int presents = 0;
+
+VKAPI_ATTR VkResult VKAPI_CALL getImages(VkDevice device, VkSwapchainKHR swapchain, std::uint32_t* count,
+                                         VkImage* images) {
+    if (images == nullptr) {
+        if (mode == Images::CountFails) return VK_ERROR_OUT_OF_HOST_MEMORY;
+        if (mode == Images::CountZero) {
+            *count = 0;
+            return VK_SUCCESS;
+        }
+        return realGetImages(device, swapchain, count, images);
+    }
+    if (mode == Images::ListFails) return VK_ERROR_OUT_OF_DEVICE_MEMORY;
+    if (mode == Images::ListIncomplete) --*count;  // o driver responde VK_INCOMPLETE
+    return realGetImages(device, swapchain, count, images);
+}
+
+VKAPI_ATTR VkResult VKAPI_CALL createView(VkDevice device, const VkImageViewCreateInfo* info,
+                                          const VkAllocationCallbacks* allocator, VkImageView* view) {
+    ++viewsRequested;
+    // Imagem nula nao chega ao driver: o teste falha na verificacao, sem derrubar o processo.
+    if (info->image == VK_NULL_HANDLE) return VK_ERROR_INITIALIZATION_FAILED;
+    return realCreateView(device, info, allocator, view);
+}
+
+VKAPI_ATTR void VKAPI_CALL destroySwapchain(VkDevice device, VkSwapchainKHR swapchain,
+                                            const VkAllocationCallbacks* allocator) {
+    ++swapchainsDestroyed;
+    realDestroySwapchain(device, swapchain, allocator);
+}
+
+/** Um a cada dez quadros demora 100 ms: o p95 tem de cair sobre eles. */
+VKAPI_ATTR VkResult VKAPI_CALL slowPresent(VkQueue queue, const VkPresentInfoKHR* info) {
+    if (++presents % 10 == 0) std::this_thread::sleep_for(100ms);
+    return realPresent(queue, info);
+}
+
+void breakSwapchainImages(Images how) {
+    mode = how;
+    viewsRequested = 0;
+    swapchainsDestroyed = 0;
+    realGetImages = vkGetSwapchainImagesKHR;
+    realCreateView = vkCreateImageView;
+    realDestroySwapchain = vkDestroySwapchainKHR;
+    vkGetSwapchainImagesKHR = getImages;
+    vkCreateImageView = createView;
+    vkDestroySwapchainKHR = destroySwapchain;
+}
+
+void restoreSwapchainImages() {
+    vkGetSwapchainImagesKHR = realGetImages;
+    vkCreateImageView = realCreateView;
+    vkDestroySwapchainKHR = realDestroySwapchain;
+}
+
+}  // namespace injected
+
+/** G-01: sem a lista de imagens, a swapchain devolve erro e nao deixa nada criado. */
+void swapchainImagesFailure() {
+    const test::Shaders shaders = test::loadShaders();
+    std::string error;
+    rhi::ContextConfig contextConfig;
+    contextConfig.enableValidation = true;
+    contextConfig.validationMessages = &validationMessages;
+    contextConfig.instanceExtensions = {VK_KHR_SURFACE_EXTENSION_NAME, VK_EXT_HEADLESS_SURFACE_EXTENSION_NAME};
+    const auto context = rhi::Context::create(contextConfig, error);
+    CHECK(context != nullptr);
+    if (!context) return;
+    const VkSurfaceKHR surface = headlessSurface(context->instance());
+    CHECK(context->initDevice(surface, error));
+    {
+        VkSurfaceCapabilitiesKHR capabilities{};
+        CHECK(vkGetPhysicalDeviceSurfaceCapabilitiesKHR(context->physical(), surface, &capabilities) == VK_SUCCESS);
+        VkSurfaceFormatKHR format{};
+        CHECK(rhi::chooseSurfaceFormat(context->physical(), surface, format));
+        const rhi::SurfaceState state = rhi::surfaceState(capabilities, {360, 780});
+        render2d::TubeRenderer renderer;
+        CHECK(renderer.init(*context, format.format, VK_IMAGE_LAYOUT_PRESENT_SRC_KHR, shaders.view(), {}, error));
+        rhi::Swapchain swapchain;
+        for (const auto how : {injected::Images::CountFails, injected::Images::CountZero, injected::Images::ListFails,
+                               injected::Images::ListIncomplete}) {
+            injected::breakSwapchainImages(how);
+            error.clear();
+            const bool created = swapchain.create(*context, surface, capabilities, format, state,
+                                                  renderer.renderPass(), error);
+            injected::restoreSwapchainImages();
+            CHECK(!created);
+            CHECK(error == "swapchain_images_unavailable");
+            CHECK(!swapchain.valid());
+            CHECK(injected::viewsRequested == 0);
+            CHECK(injected::swapchainsDestroyed == 1);
+            swapchain.destroy();
+        }
+        // Passada a falha, o mesmo objeto volta a criar a swapchain.
+        CHECK(swapchain.create(*context, surface, capabilities, format, state, renderer.renderPass(), error));
+        CHECK(swapchain.valid());
+    }
+    vkDestroySurfaceKHR(context->instance(), surface, nullptr);
+}
+
+/** G-01 no motor: falha na recriacao leva ao estado Failed (o app volta ao Canvas 2D) e o ciclo de vida segue. */
+void swapchainImagesFailureInEngine() {
+    Engine engine(config());
+    engine.setResumed(true);
+    CHECK(attach(engine));
+    CHECK(advances(engine, 1));
+    engine.setPaused(true);
+    CHECK(waitFor([&] { return engine.state() == EngineState::Paused; }));
+    CHECK(framesWhileIdle(engine) == 0);
+    injected::breakSwapchainImages(injected::Images::ListFails);
+    engine.resize(500, 900);
+    CHECK(waitFor([&] { return engine.state() == EngineState::Failed; }));
+    CHECK(engine.failureReason() == "swapchain_images_unavailable");
+    engine.setResumed(false);
+    engine.setResumed(true);
+    CHECK(engine.detachSurface(5s));
+    injected::restoreSwapchainImages();
+    CHECK(!attach(engine));
+}
+
+/** R-01: o p95 publicado pelo motor tem de ser o dos quadros lentos, nao o dos rapidos. */
+void engineReportsSlowFramesInP95() {
+    Engine engine(config());
+    engine.setResumed(true);
+    CHECK(attach(engine));
+    CHECK(advances(engine, 1));
+    engine.setPaused(true);
+    CHECK(waitFor([&] { return engine.state() == EngineState::Paused; }));
+    CHECK(framesWhileIdle(engine) == 0);
+    engine.setDiagnostics(true, 120.0F);
+    injected::presents = 0;
+    injected::realPresent = vkQueuePresentKHR;
+    vkQueuePresentKHR = injected::slowPresent;
+    engine.setPaused(false);
+    CHECK(advances(engine, 60));
+    CHECK(engine.metrics().frameP95Ms >= 90.0F);
+    CHECK(engine.detachSurface(5s));
+    vkQueuePresentKHR = injected::realPresent;
+}
+
+// Depois que o dedo sai, o motor desenha sozinho ate o movimento acabar, mesmo com a animacao pausada.
+void gesturesKeepMoving() {
+    Engine engine(config());
+    engine.setResumed(true);
+    CHECK(attach(engine));
+    CHECK(advances(engine, 1));
+    engine.setPaused(true);
+    CHECK(waitFor([&] { return engine.state() == EngineState::Paused; }));
+    engine.zoom(6.0F, 180.0F, 390.0F);
+    CHECK(waitFor([&] { return framesWhileIdle(engine) == 0; }));
+
+    std::uint64_t before = engine.metrics().frames;
+    engine.fling(900.0F, 600.0F);
+    CHECK(waitFor([&] { return engine.metrics().frames >= before + 5; }));
+    CHECK(waitFor([&] { return framesWhileIdle(engine) == 0; }));  // a inercia acaba
+
+    engine.fling(-900.0F, 0.0F);
+    engine.stopMotion();  // o dedo voltou: para na hora (sem isso, iria por mais de 0,6 s)
+    CHECK(framesWhileIdle(engine) == 0);
+
+    before = engine.metrics().frames;
+    engine.doubleTap(180.0F, 390.0F);
+    CHECK(waitFor([&] { return engine.metrics().frames >= before + 3; }));
+    CHECK(waitFor([&] { return framesWhileIdle(engine) == 0; }));
+    before = engine.metrics().frames;
+    engine.resetView();
+    CHECK(waitFor([&] { return engine.metrics().frames >= before + 3; }));
+    CHECK(waitFor([&] { return framesWhileIdle(engine) == 0; }));
+
+    // Em segundo plano o movimento e descartado, e nao volta sozinho.
+    engine.fling(900.0F, 0.0F);
+    engine.setResumed(false);
+    CHECK(framesWhileIdle(engine) == 0);
+    engine.setResumed(true);
+    CHECK(waitFor([&] { return framesWhileIdle(engine) == 0; }));
+    CHECK(engine.failureReason().empty());
+}
+
+// A cena do simulador (V0.2) no mesmo motor da PoC: desenha, redimensiona, reanexa e aceita gestos.
+void sceneLifecycle() {
+    std::ifstream file(std::string(REFSIM_TEST_DATA) + "/cena_referencia.bin", std::ios::binary);
+    const std::vector<std::uint8_t> bytes{std::istreambuf_iterator<char>(file), std::istreambuf_iterator<char>()};
+    auto scene = std::make_shared<render2d::Scene>();
+    std::string error;
+    CHECK(render2d::decodeScene(bytes, *scene, error));
+
+    runtime::EngineConfig c = config();
+    const Shaders shaders = loadShaders("scene");
+    c.vertexShader = shaders.vert;
+    c.fragmentShader = shaders.frag;
+    c.scene = scene;
+    Engine engine(std::move(c));
+    engine.setResumed(true);
+    CHECK(attach(engine));
+    CHECK(advances(engine));
+    engine.zoom(2.0F, 180.0F, 390.0F);
+    engine.pan(15.0F, -20.0F);
+    engine.resize(780, 360);
+    CHECK(advances(engine));
+    CHECK(engine.detachSurface(5s));
+    CHECK(attach(engine));
+    CHECK(advances(engine));
+    CHECK(engine.failureReason().empty());
+}
+
+// O celular deitado usa a cena de paisagem (quando ha uma) e volta a de retrato ao levantar.
+void sceneFollowsOrientation() {
+    auto load = [](const char* name) {
+        std::ifstream file(std::string(REFSIM_TEST_DATA) + "/" + name, std::ios::binary);
+        const std::vector<std::uint8_t> bytes{std::istreambuf_iterator<char>(file), std::istreambuf_iterator<char>()};
+        auto scene = std::make_shared<render2d::Scene>();
+        std::string error;
+        CHECK(render2d::decodeScene(bytes, *scene, error));
+        return scene;
+    };
+    const Shaders shaders = loadShaders("scene");
+    for (const bool hasLandscape : {true, false}) {
+        runtime::EngineConfig c = config();
+        c.vertexShader = shaders.vert;
+        c.fragmentShader = shaders.frag;
+        c.scene = load("cena_referencia.bin");
+        if (hasLandscape) c.sceneLandscape = load("cena_paisagem.bin");
+        const float wide = hasLandscape ? c.sceneLandscape->width : 1.0F;
+        Engine engine(std::move(c));
+        engine.setResumed(true);
+        auto shows = [&](float width) { return waitFor([&] { return engine.worldWidth() == width; }) && advances(engine); };
+        CHECK(attach(engine));
+        CHECK(shows(1.0F));
+        engine.zoom(3.0F, 180.0F, 390.0F);
+        engine.resize(780, 360);
+        CHECK(shows(wide));
+        CHECK(engine.detachSurface(5s));
+        CHECK(attach(engine, headlessSurface, {780, 360}));
+        CHECK(shows(wide));
+        engine.resize(360, 780);
+        CHECK(shows(1.0F));
+        CHECK(engine.failureReason().empty());
+    }
+}
+
+}  // namespace
+
+int main() {
+    lifecycle();
+    openCloseCycles();
+    surfaceFailure();
+    brokenShaders();
+    pipelineCache();
+    swapchainImagesFailure();
+    swapchainImagesFailureInEngine();
+    engineReportsSlowFramesInP95();
+    sceneLifecycle();
+    sceneFollowsOrientation();
+    gesturesKeepMoving();
+    CHECK(surfacesCreated > 20);
+    CHECK(validationMessages == 0);
+    return test::summary("vk_engine_surface_test");
+}
