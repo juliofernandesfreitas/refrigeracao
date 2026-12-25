@@ -202,3 +202,18 @@ Este documento é **cumulativo e imutável**. Decisões anteriores nunca são ap
   | N3, CFD externo | sem representação na versão 1; entra como origem nova quando existir |
 
 - **Consequências:** as regras de presença das peças existem no modelo e no `planoLinha` do Canvas; um teste exige que sejam iguais até o desenho passar a ler o modelo. Identificadores passam a ser compromisso: renomear sobe a versão.
+
+---
+
+## ADR-020 — V0.2 2B.2: cena versão 3, com o movimento em tabelas
+- **Data:** 2026-12-25
+- **Status:** Implementada em `feat/simulador-vulkan`, autorizada pelo proprietário (só a 2B.2). Sem APK e sem teste em aparelho
+- **Contexto:** os cortes técnicos da 2B pedem formas, materiais, identificação e movimentos. Na versão 2 a cinemática do compressor ficava escrita no *shader*, o que obrigaria um APK a cada mecanismo novo.
+- **Decisão:**
+  1. Formato RSC1 versão 3, em uma só mudança: arco, quadrilátero, caixa girada, acabamentos, identificação por peça, áreas de interação e tabelas de movimento ([`16`](./16-CENA-VULKAN.md));
+  2. Movimento como tabela em `src/mecanismos/`, com nível de fidelidade; o motor só interpola. Um mecanismo novo que caiba nos 8 canais chega pela atualização das telas, sem APK;
+  3. Identificadores são os do modelo técnico (ADR-019) e as áreas são as caixas do Canvas, sem lista nova de peças ou estados;
+  4. Materiais são só aparência; nada deles entra em cálculo.
+- **Alternativa descartada:** manter contas de mecanismo no *shader* (rápida, mas cria uma segunda definição do movimento e exige APK a cada mudança).
+- **Consequências:** exige APK novo (`APK_COM_SIMULADOR_VULKAN`, provisório em 186). O compressor do Canvas 2D ainda tem ciclo próprio (válvulas pela pressão); unificar na 2B.4. Valores entre quadros são interpolados: o desenho difere do anterior em até 7/255 nas bordas das peças móveis.
+

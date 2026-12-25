@@ -334,3 +334,17 @@ Autorizada pelo proprietário, que aprovou a sequência de nove entregas do [pla
 - **Sem:** APK, merge na `main`, entrada em `novidades.ts` (nada chega ao app).
 - **Não verificado:** nenhum leitor em C++ do contrato; nomes das sub-peças sem conferência em documentação de fabricante.
 - **Próximo passo:** só com autorização, 2B.2.
+
+---
+
+## [V0.2 2B.2 — cena versão 3] — 2026-12-25
+
+Autorizada pelo proprietário, **exclusivamente** a 2B.2. Decisão em ADR-020; formato em [`16`](./16-CENA-VULKAN.md); resultados em [`06`](./06-VALIDACAO-E-TESTES.md).
+
+- **Criados:** `src/mecanismos/` (`contrato.ts`, `alternativo.ts`, `index.ts`), `tests/mecanismos.test.ts`, `tests/simulador-cena-v3.test.ts` e o documento `16`.
+- **Alterados:** montagem e codificação da cena (`cenaVulkan.ts`, `pintorCena.ts`, `equipamentosCena.ts`), motor nativo (`cena.hpp`, `renderer`, `scene_renderer`, `scene.vert`, `scene.frag`, testes e cenas de referência), `SCENE_VERSION` no Kotlin e `APK_COM_SIMULADOR_VULKAN` (174 → 186, provisório).
+- **Sem mudança:** BCCT, Canvas 2D, câmera, gestos, atualização da 2A e modelo técnico.
+- **Sem:** toque, novos desenhos, 3D, Vulkan Compute, APK, merge na `main` e entrada em `novidades.ts` (nada chega ao app).
+- **Não verificado:** aparelho real e desempenho.
+- **Próximo passo:** só com autorização, 2B.3.
+

@@ -110,6 +110,7 @@ Em caso de divergência: **o repositório vale mais que qualquer conversa**; o r
 | 2026-12-25 | Adiar sem data o modo Ao vivo no Vulkan; dividir a V0.2 Parte 2 em 2A, 2B e 2C; autorizar só a 2A, sem APK e sem merge na `main` | Proprietário |
 | 2026-12-25 | Diretrizes de fidelidade para a V0.2 2B; autorizar só o planejamento e o registro do [plano](./planos/2026-12-25-v02-parte2b.md), sem implementação | Proprietário |
 | 2026-12-25 | Aprovar as nove entregas da 2B e autorizar **exclusivamente** a 2B.1: BCCT intacta, responsabilidades separadas, contratos independentes de linguagem; sem 3D, Vulkan Compute, APK ou merge na `main` | Proprietário |
+| 2026-12-25 | Autorizar **exclusivamente** a 2B.2 (cena versão 3), sem toque, desenhos definitivos, 3D, Vulkan Compute, APK, publicação ou merge na `main` | Proprietário |
 | 2026-12-25 | `REV-07` sobre `ccb541a` em vez de `316516d`, para uma só passada cobrir a Parte 3 | Agente (o proprietário pode revisar) |
 
 ### 4.3 Decisões em aberto (do proprietário)
@@ -145,7 +146,8 @@ Em caso de divergência: **o repositório vale mais que qualquer conversa**; o r
 | **Implementada, sem validação em aparelho** | Navegação por gestos e tela adaptativa (ADR-016) |
 | **Implementada, sem validação em aparelho** | V0.2 2A: atualização dinâmica da cena (ADR-018) |
 | **Implementada, sem uso pelo app** | V0.2 2B.1: modelo técnico compartilhado (ADR-019) |
-| **Aguardando o proprietário** | V0.2 2B.2 a 2B.9 ([plano](./planos/2026-12-25-v02-parte2b.md)) e 2C (integração, refinamento e validação final) |
+| **Implementada, sem APK nem validação em aparelho** | V0.2 2B.2: cena versão 3 (ADR-020) |
+| **Aguardando o proprietário** | V0.2 2B.3 a 2B.9 ([plano](./planos/2026-12-25-v02-parte2b.md)) e 2C (integração, refinamento e validação final) |
 | **Adiado sem data** | Modo Ao vivo no Vulkan |
 | **Pendente** | V0.3 → V0.4 → V1.0 (seção 1) |
 
@@ -204,7 +206,7 @@ Regras práticas:
 ## 9. Próxima Etapa Recomendada
 
 > [!NOTE]
-> **2026-12-25, vale sobre as notas abaixo:** V0.2 2A e 2B.1 implementadas. Próximo passo, só com autorização: **V0.2 2B.2**. O Ao vivo citado abaixo está adiado sem data.
+> **2026-12-25, vale sobre as notas abaixo:** V0.2 2A, 2B.1 e 2B.2 implementadas. Próximo passo, só com autorização: **V0.2 2B.3**. O Ao vivo citado abaixo está adiado sem data.
 
 > [!NOTE]
 > **Atualização mais recente (2026-12-25):** gestos e tela adaptativa implementados (ADR-016). O proprietário relatou que os gestos ficaram bons no `versionCode` 26122507. Próxima ação: ele decidir o passo seguinte.

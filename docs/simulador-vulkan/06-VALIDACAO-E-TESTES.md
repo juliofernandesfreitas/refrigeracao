@@ -200,3 +200,22 @@ Ambiente: contêiner remoto. **Nada executado em aparelho ou emulador.** Só os 
 Os testes do modelo cobrem: esquema e topologia em 144 montagens (6 equipamentos × 6 expansões × 4 conjuntos de acessórios) e nas 21 combinações de compressor × 5 expansões; identificadores congelados; equalização, VEE, distribuidor e coletor, ramal aberto e percursos de óleo; alertas iguais aos do estado do circuito; origem das grandezas; e que toda peça tocável do Canvas tem identificador.
 
 **Não executado:** a suíte inteira (`npm test`), `ctest` e Gradle — nenhum código deles mudou; a CI roda no *push*.
+
+## V0.2 2B.2 — cena versão 3 (2026-12-25)
+
+Ambiente: contêiner remoto, Vulkan por *software* (lavapipe). **Nada executado em aparelho ou emulador.**
+
+| Verificação | Resultado |
+|---|---|
+| `npm test` | 1292/1292 (99 arquivos) |
+| `npm run build` | Aprovado |
+| `ctest` (host) | 8/8 |
+| Comparação de pixels com a versão 2 | 48 cenas (6 equipamentos × 4 cenários × retrato e paisagem) × 6 instantes, sem mensagens das *Validation Layers* |
+| `git diff` em `src/core/`, `src/data/` e no Canvas 2D | Vazio |
+
+**Comparação de pixels:** em t = 0, todos os pixels iguais. Nos outros cinco instantes, 77 120 de 510 312 960 pixels diferem (0,015% do total), no máximo 7/255, em 16 das 48 cenas. A causa atribuída é a interpolação da tabela no lugar da conta direta nas peças móveis do compressor; não foi conferido pixel a pixel que só elas diferem.
+
+Os testes novos cobrem: formas, partes, áreas e movimentos da cena; peças tocáveis do Canvas com área; *layout* binário; recusa de índices e tipos inválidos; arco, quadrilátero, caixa girada, acabamentos, movimentos por tabela, giro e percurso de quadrilátero.
+
+**Não executado:** montagem do Android (a CI faz no *push*), aparelho real, desempenho (inclusive o custo do *buffer* e do *fragment shader* maior) e a aparência dos acabamentos novos em uma tela real: nenhum desenho do app os usa ainda.
+

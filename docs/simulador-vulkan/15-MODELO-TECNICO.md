@@ -11,7 +11,7 @@ Código: [`src/modelo-tecnico/`](../../src/modelo-tecnico/). Contrato oficial, i
 | Ciência (BCCT) | `src/core/`, `src/data/` | — |
 | Estado do circuito (cenário e leituras) | `src/core/simulador/` | ciência |
 | **Modelo técnico e estado técnico** | `src/modelo-tecnico/` | só os **tipos** do estado do circuito (conferido por teste) |
-| Mecanismos (movimento) | ainda não existe (2B.2 em diante) | modelo técnico |
+| Mecanismos (movimento) | `src/mecanismos/` (2B.2, [`16`](./16-CENA-VULKAN.md)) | modelo técnico |
 | Renderização | `src/ui/simulador/`, `native/` | os de cima |
 
 ## 2. Duas saídas
