@@ -1,14 +1,32 @@
 id: JCGM-101
 tipo: norma
-titulo: "JCGM 101, método de Monte Carlo para a incerteza (como o descrevem o BCCT-09, TX-27.2, e o BCCT-11, PB-068; título exato, ano e conteúdo a confirmar no documento)"
+titulo: "Evaluation of measurement data — Supplement 1 to the “Guide to the expression of uncertainty in measurement” — Propagation of distributions using a Monte Carlo method"
+edicao: "JCGM 101:2008, First edition 2008; 90 páginas no PDF (82 páginas numeradas)"
 autor_ou_editor: Joint Committee for Guides in Metrology (JCGM)
-acesso: alvo
-acesso_nota: "Alvo de pesquisa do PB-001 (BCCT-11, que o nomeia “JCGM 101”): não consultado no piloto; ano, edição e título a confirmar no documento. Para a OPO-0001, é o alvo para o caso em que a não linearidade torne insuficiente a eq. (10) do JCGM-100-2008 (limitação que o próprio GUM aponta na nota de 5.1.2)."
-licenca: "© JCGM (presumido como no JCGM 100); citar e parafrasear."
+ano: 2008
+identificadores:
+  url: https://www.bipm.org/documents/20126/2071204/JCGM_101_2008_E.pdf
+acesso: direto
+acesso_nota: "PDF baixado e conferido diretamente em 2026-12-25 (90 páginas no PDF; 82 páginas numeradas), com o mesmo SHA-256 informado pela R-A em r-a.md. Páginas impressas conferidas: 6.4.5.4 e 6.4.6.4 (p. 23); 6.4.8.4 (p. 24); 7.2.2 (p. 28); 7.6 (pp. 29–30, eq. 16 na p. 29 e eq. 17 na p. 30) e 7.7.2 (p. 30); Tabelas 2 a 4 (pp. 36–38); §9.3, Tabelas 5 e 6 (pp. 39–41, calibração de massa); Tabelas 8 e 9 (pp. 45 e 48); Anexo C, Tabelas C.2, C.3 e C.5 (pp. 61–63). Mantém-se a nota original do piloto sobre a OPO-0001 para casos não lineares em que a eq. (10) do JCGM-100-2008 é insuficiente."
+hash_original: 6d8548af875df112dfc5cf14eb974f5544341f4a31cbbdfc19fc5ed155d8fa20
+nivel_F: F4
+licenca: "© JCGM 2008: download gratuito nos sites das organizações-membro (BIPM, IEC, IFCC, ILAC, ISO, IUPAC, IUPAP e OIML); terceiros não podem reescrever, vender nem redistribuir sem autorização escrita. Só citar e parafrasear."
+avaliacao:
+  metodologia: "Suplemento normativo internacional ao GUM especificando a propagação numérica de distribuições por método de Monte Carlo (MCM) e a validação da estrutura de incerteza do GUM."
+  qualidade_da_evidencia: "Documento normativo de referência internacional do JCGM, com algoritmos explícitos, tabelas de distribuição e exemplos numéricos de bancada."
+  dominio: "Modelos de medição com uma grandeza de saída escalar e entradas contínuas independentes ou conjuntamente normais; não especifica amostragem de entradas correlacionadas não normais (tratado na RSV-0091)."
+  condicoes_experimentais: "Documento normativo/metrológico com exemplos numéricos publicados; não é experimento de refrigeração."
+  aplicabilidade: "Referência direta para a propagação de incerteza por Monte Carlo da bancada (incerteza.ts e aleatorio.ts) e para os casos de validação independentes."
+  atualidade: "Primeira edição de 2008 vigente do Suplemento 1 do GUM."
+  independencia: "Independente do app e das implementações da bancada."
 situacao: vigente
-versao: 1
+versao: 2
 historico:
   - versao: 1
     data: "2026-12-10"
     por: Claude Code
     nota: "Registrada como alvo no piloto da etapa K."
+  - versao: 2
+    data: "2026-12-25"
+    por: "Antigravity (R-B)"
+    nota: "Atualizada de alvo para acesso direto na etapa R, fase 2 (tarefa F2-RB-2, item 5), com PDF oficial do BIPM, SHA-256 conferido e páginas verificadas (incluindo §7.6 nas pp. 29–30 e §9.3 nas pp. 39–41)."
