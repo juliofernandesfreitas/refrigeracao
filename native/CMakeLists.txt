@@ -60,8 +60,16 @@ refsim_compile_shaders(refsim_shaders "${REFSIM_SHADER_OUTPUT_DIR}"
     "${CMAKE_CURRENT_SOURCE_DIR}/shaders/tube.frag"
 )
 
+# Falhas simuladas (perda da GPU): so em depuracao e nos testes; o release nem compila esse codigo.
+if(ANDROID)
+    option(REFSIM_FAULT_INJECTION "Compila a simulacao de falhas" OFF)
+else()
+    option(REFSIM_FAULT_INJECTION "Compila a simulacao de falhas" ON)
+endif()
+
 add_library(refsim_engine STATIC
     "${CMAKE_CURRENT_SOURCE_DIR}/vk_engine/rhi/context.cpp"
+    "${CMAKE_CURRENT_SOURCE_DIR}/vk_engine/rhi/gpu_timer.cpp"
     "${CMAKE_CURRENT_SOURCE_DIR}/vk_engine/rhi/vma_impl.cpp"
     "${CMAKE_CURRENT_SOURCE_DIR}/vk_engine/render2d/tube_renderer.cpp"
     "${CMAKE_CURRENT_SOURCE_DIR}/vk_engine/rhi/swapchain.cpp"
@@ -76,6 +84,9 @@ set_target_properties(refsim_engine PROPERTIES POSITION_INDEPENDENT_CODE ON)
 add_dependencies(refsim_engine refsim_shaders)
 # `VkXxxInfo info{VK_STRUCTURE_TYPE_...}` zera o resto de proposito; o aviso so faz ruido aqui.
 target_compile_options(refsim_engine PUBLIC -Wno-missing-field-initializers)
+if(REFSIM_FAULT_INJECTION)
+    target_compile_definitions(refsim_engine PUBLIC REFSIM_FAULT_INJECTION)
+endif()
 if(ANDROID)
     target_link_libraries(refsim_engine PUBLIC log)
 endif()
@@ -151,4 +162,5 @@ else()
     endfunction()
     refsim_gpu_test(vk_render_test)
     refsim_gpu_test(vk_engine_surface_test)
+    refsim_gpu_test(vk_engine_recovery_test)
 endif()

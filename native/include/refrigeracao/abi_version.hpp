@@ -11,6 +11,6 @@ namespace refsim {
 inline constexpr std::uint32_t kAbiVersion = 1U;
 
 /** Identificador da etapa nativa compilada neste binario. */
-inline constexpr const char* kNativeStage = "V0.1-parte2-surface-2d";
+inline constexpr const char* kNativeStage = "V0.1-parte3-recuperacao";
 
 }  // namespace refsim

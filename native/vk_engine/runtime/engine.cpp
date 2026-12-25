@@ -1,6 +1,7 @@
 #include "runtime/engine.hpp"
 
 #include <algorithm>
+#include <utility>
 
 namespace refsim::runtime {
 namespace {
@@ -19,30 +20,42 @@ std::int32_t degrees(VkSurfaceTransformFlagBitsKHR t) {
 Engine::Engine(EngineConfig config) : config_(std::move(config)), thread_([this] { loop(); }) {}
 
 Engine::~Engine() {
-    runCommand(Command::Stop);
+    enqueue(CommandType::Stop);
     thread_.join();
 }
 
-bool Engine::runCommand(Command command) {
-    const std::lock_guard<std::mutex> serialize(commandMutex_);
-    std::unique_lock<std::mutex> lock(mutex_);
-    command_ = command;
+std::uint64_t Engine::enqueue(CommandType type, SurfaceFactory factory) {
+    const std::lock_guard<std::mutex> lock(mutex_);
+    queue_.push_back({type, std::move(factory)});
+    if (type != CommandType::Attach) releases_.fetch_add(1, std::memory_order_acq_rel);
     wake_.notify_all();
-    done_.wait(lock, [this] { return command_ == Command::None; });
-    return commandResult_;
+    return ++issued_;
 }
 
-bool Engine::attachSurface(SurfaceFactory factory, VkExtent2D sizeHint) {
+bool Engine::waitTicket(std::uint64_t ticket, std::chrono::milliseconds limit) {
+    std::unique_lock<std::mutex> lock(mutex_);
+    return done_.wait_for(lock, limit, [&] { return completed_ >= ticket; });
+}
+
+void Engine::attachSurface(SurfaceFactory factory, VkExtent2D sizeHint) {
     {
         const std::lock_guard<std::mutex> lock(mutex_);
-        factory_ = std::move(factory);
         sizeHint_ = sizeHint;
         sizeChanged_ = false;
     }
-    return runCommand(Command::Attach);
+    enqueue(CommandType::Attach, std::move(factory));
 }
 
-void Engine::detachSurface() { runCommand(Command::Detach); }
+bool Engine::detachSurface(std::chrono::milliseconds limit) { return waitTicket(enqueue(CommandType::Detach), limit); }
+
+bool Engine::waitCommands(std::chrono::milliseconds limit) {
+    std::uint64_t ticket = 0;
+    {
+        const std::lock_guard<std::mutex> lock(mutex_);
+        ticket = issued_;
+    }
+    return waitTicket(ticket, limit);
+}
 
 void Engine::resize(std::uint32_t width, std::uint32_t height) {
     const std::lock_guard<std::mutex> lock(mutex_);
@@ -83,50 +96,126 @@ void Engine::trimMemory() {
     wake_.notify_all();
 }
 
-EngineMetrics Engine::metrics() const {
+void Engine::setDiagnostics(bool enabled, float displayHz) {
     const std::lock_guard<std::mutex> lock(mutex_);
-    return metrics_;
+    diagnosticsWanted_ = enabled;
+    displayHz_ = displayHz;
+    stateChanged_ = true;
+    wake_.notify_all();
 }
 
-EngineState Engine::state() const { return metrics().state; }
+void Engine::setThermalStatus(int status) {
+    const std::lock_guard<std::mutex> lock(mutex_);
+    thermalStatus_ = status;
+    stateChanged_ = true;
+    wake_.notify_all();
+}
+
+#ifdef REFSIM_FAULT_INJECTION
+void Engine::simulateDeviceLost() {
+    const std::lock_guard<std::mutex> lock(mutex_);
+    faultRequested_ = true;
+    stateChanged_ = true;
+    wake_.notify_all();
+}
+#endif
+
+/** As contas ficam com quem pede, fora da trava: a thread de desenho so guarda amostras. */
+EngineMetrics Engine::metrics() const {
+    EngineMetrics m;
+    Windows w;
+    float displayHz = 0.0F;
+    {
+        const std::lock_guard<std::mutex> lock(mutex_);
+        m = metrics_;
+        w = windows_;
+        displayHz = displayHz_;
+    }
+    m.frames = frames_.load(std::memory_order_relaxed);
+    m.cpuMs = w.cpu.meanMs();
+    m.cpuP95Ms = w.cpu.p95Ms();
+    m.waitMs = w.wait.meanMs();
+    m.waitP95Ms = w.wait.p95Ms();
+    if (!w.gpu.empty()) {
+        m.gpuMs = w.gpu.meanMs();
+        m.gpuP95Ms = w.gpu.p95Ms();
+    }
+    m.fps = w.interval.fps();
+    m.frameP95Ms = w.interval.p95Ms();
+    const float expectedFps = m.targetFps > 0.0F && displayHz > 0.0F ? std::min(m.targetFps, displayHz) : displayHz;
+    if (expectedFps > 0.0F) m.latePercent = w.interval.latePercent(1000.0F / expectedFps);
+    return m;
+}
+
+EngineState Engine::state() const {
+    const std::lock_guard<std::mutex> lock(mutex_);
+    return metrics_.state;
+}
 
 std::string Engine::failureReason() const {
     const std::lock_guard<std::mutex> lock(mutex_);
     return failure_;
 }
 
-bool Engine::wantsAnimation() const {
-    return !failed_ && swapchain_ && swapchain_->valid() && activeResumed_ && !activePaused_;
+bool Engine::canDraw() const {
+    return !failed_ && swapchain_ && swapchain_->valid() && activeResumed_;
 }
 
+/** So trava e avisa quando o estado muda: num quadro comum, nao faz nada. */
 void Engine::publishState() {
     const bool animating = wantsAnimation();
-    if (!animating) {
-        stats_.clear();
-        continuous_ = false;
+    if (!animating) continuous_ = false;
+    const EngineState state = failed_        ? EngineState::Failed
+                              : recovering_  ? EngineState::Recovering
+                              : surface_ == VK_NULL_HANDLE ? EngineState::Idle
+                              : animating    ? EngineState::Running
+                                             : EngineState::Paused;
+    if (state == published_) return;
+    published_ = state;
+    {
+        const std::lock_guard<std::mutex> lock(mutex_);
+        metrics_.state = state;
+        if (!animating) windows_ = {};
     }
-    const std::lock_guard<std::mutex> lock(mutex_);
-    metrics_.state = failed_ ? EngineState::Failed
-                             : (surface_ == VK_NULL_HANDLE ? EngineState::Idle
-                                                           : (animating ? EngineState::Running : EngineState::Paused));
-    if (!animating) metrics_.fps = 0.0F;
+    if (config_.onStateChange) config_.onStateChange();
 }
 
 void Engine::loop() {
     for (;;) {
-        Command command = Command::None;
+        Command command{};
+        bool hasCommand = false;
         bool sizeChanged = false;
         bool trim = false;
         bool suspended = false;
+        bool diagnosticsChanged = false;
+        int thermal = -1;
+#ifdef REFSIM_FAULT_INJECTION
+        bool fault = false;
+#endif
+        // Ritmo reduzido (repouso ou calor): dorme ate a hora do proximo quadro. Sem reducao, segue a tela.
+        const bool wantsFrame = wantsAnimation() || (dirty_ && canDraw());
+        const Pace pace = wantsFrame ? governor_.pace(Clock::now()) : Pace{};
         {
             std::unique_lock<std::mutex> lock(mutex_);
-            wake_.wait(lock, [this] {
-                return command_ != Command::None || sizeChanged_ || stateChanged_ || trimRequested_ || dirty_ ||
-                       !inputs_.empty() || wantsAnimation();
-            });
-            command = command_;
+            const auto pending = [this] {
+                return !queue_.empty() || sizeChanged_ || stateChanged_ || trimRequested_ || !inputs_.empty();
+            };
+            if (!wantsFrame) wake_.wait(lock, pending);
+            else if (pace.periodSeconds > 0.0) wake_.wait_until(lock, nextDue_, pending);
+            metrics_.targetFps = pace.periodSeconds > 0.0 ? static_cast<float>(1.0 / pace.periodSeconds) : 0.0F;
+            metrics_.paceReason = pace.reason;
+
+            if (!queue_.empty()) {
+                command = std::move(queue_.front());
+                queue_.pop_front();
+                hasCommand = true;
+            }
             sizeChanged = sizeChanged_;
             trim = trimRequested_;
+            thermal = std::exchange(thermalStatus_, -1);
+#ifdef REFSIM_FAULT_INJECTION
+            fault = std::exchange(faultRequested_, false);
+#endif
             sizeChanged_ = stateChanged_ = trimRequested_ = false;
             windowHint_ = sizeHint_;
             if (activeResumed_ != resumed_) {
@@ -138,26 +227,39 @@ void Engine::loop() {
                 activePaused_ = paused_;
                 dirty_ = true;
             }
+            if (diagnostics_ != diagnosticsWanted_) {
+                diagnostics_ = diagnosticsWanted_;
+                windows_ = {};
+                diagnosticsChanged = true;
+            }
         }
 
+        const Clock::time_point now = Clock::now();
+        if (diagnosticsChanged) {
+            governor_.setIdleReduction(!diagnostics_);
+            governor_.touch(now);
+            continuous_ = false;
+            if (!diagnostics_ && gpuTimer_) {
+                context_->waitIdle();
+                gpuTimer_.reset();
+            }
+            gpuTimerTried_ = false;
+        }
+        if (thermal >= 0) governor_.setThermal(thermal, now);
+        if (sizeChanged) governor_.touch(now);
         if (suspended && swapchain_) swapchain_->destroy();  // onStop: solta as imagens e guarda a superficie
 
-        if (command == Command::Attach || command == Command::Detach || command == Command::Stop) {
-            bool result = true;
-            if (command == Command::Attach) result = attach();
-            else release();
-            if (command == Command::Stop) {
-                renderer_.reset();
-                context_.reset();
-            }
+        if (hasCommand) {
+            execute(command);
+            const bool stop = command.type == CommandType::Stop;
+            command = {};  // solta a janela antes de avisar que terminou
             publishState();
             {
                 const std::lock_guard<std::mutex> lock(mutex_);
-                commandResult_ = result;
-                command_ = Command::None;
+                ++completed_;
                 done_.notify_all();
             }
-            if (command == Command::Stop) return;
+            if (stop) return;
             continue;
         }
 
@@ -167,23 +269,46 @@ void Engine::loop() {
         while (inputs_.pop(input)) {
             if (input.zoom) camera_.zoomAt(input.a, input.b, input.c);
             else camera_.panBy(input.a, input.b);
+            governor_.touch(now);
             dirty_ = true;
         }
 
+#ifdef REFSIM_FAULT_INJECTION
+        if (fault && canDraw()) lose("device_lost");
+#endif
         if (sizeChanged && !failed_ && surface_ != VK_NULL_HANDLE && activeResumed_) recreateOrFail();
 
-        if (wantsAnimation() || (dirty_ && !failed_ && swapchain_ && swapchain_->valid() && activeResumed_)) {
-            drawFrame();
-        } else {
+        if (!canDraw()) {
             dirty_ = false;  // nada para mostrar agora; recriar a swapchain volta a marcar
+        } else if (wantsAnimation() || dirty_) {
+            // Um gesto tira do repouso na hora, mas nao fura o limite por calor: espera a vez do quadro.
+            if (governor_.pace(now).periodSeconds <= 0.0 || now >= nextDue_) drawFrame();
         }
         publishState();
     }
 }
 
-bool Engine::attach() {
-    if (failed_) return false;
+void Engine::execute(Command& command) {
+    if (command.type == CommandType::Attach) {
+        // Se a superficie ja foi destruida enquanto isto esperava na fila, nem comeca.
+        if (failed_ || interrupted()) return;
+        release();
+        factory_ = std::move(command.factory);
+        governor_.touch(Clock::now());
+        attach();
+        return;
+    }
     release();
+    factory_ = nullptr;
+    if (command.type == CommandType::Stop) {
+        renderer_.reset();
+        context_.reset();
+    }
+    releases_.fetch_sub(1, std::memory_order_acq_rel);
+}
+
+/** Cria o que faltar para desenhar em `factory_`. Usado na abertura e na recuperacao. */
+void Engine::attach() {
     std::string error;
     if (!context_) {
         rhi::ContextConfig config;
@@ -193,31 +318,27 @@ bool Engine::attach() {
         context_ = rhi::Context::create(config, error);
         if (!context_) {
             fail(error);
-            return false;
+            return;
         }
     }
-    SurfaceFactory factory;
-    {
-        const std::lock_guard<std::mutex> lock(mutex_);
-        factory = factory_;
-        windowHint_ = sizeHint_;
-    }
-    surface_ = factory ? factory(context_->instance()) : VK_NULL_HANDLE;
+    if (interrupted()) return;
+    surface_ = factory_ ? factory_(context_->instance()) : VK_NULL_HANDLE;
     if (surface_ == VK_NULL_HANDLE) {
         fail("surface_creation_failed");
-        return false;
+        return;
     }
     if (!context_->initDevice(surface_, error) || !createFrames()) {
-        fail(error.empty() ? "frame_resources_failed" : error);
-        return false;
+        onSetupError(error.empty() ? "frame_resources_failed" : error);
+        return;
     }
-    return recreateOrFail();
+    if (!interrupted()) recreateOrFail();
 }
 
+/** `false` se a swapchain nao foi recriada aqui: o motor falhou ou ja recomecou do zero. */
 bool Engine::recreateOrFail() {
     std::string error;
     if (recreate(error)) return true;
-    fail(error);
+    onSetupError(error);
     return false;
 }
 
@@ -268,6 +389,10 @@ bool Engine::recreate(std::string& error) {
         return false;
     }
     context_->waitIdle();
+    if (context_->lost()) {
+        error = "device_lost";
+        return false;
+    }
     if (!renderer_ || rendererFormat_ != format.format) {
         if (swapchain_) swapchain_->destroy();
         renderer_ = std::make_unique<render2d::TubeRenderer>();
@@ -292,16 +417,42 @@ bool Engine::recreate(std::string& error) {
     return true;
 }
 
-void Engine::drawFrame() {
-    const VkDevice device = context_->device();
-    constexpr std::uint64_t kSecond = 1'000'000'000ULL;
-    if (vkWaitForFences(device, 1, &fences_[frame_], VK_TRUE, kSecond) != VK_SUCCESS) {
-        fail("device_lost_or_hung");
-        return;
+/** Espera o quadro mais antigo sair da GPU. Atraso nao e perda: volta ao laco e tenta de novo ate `hangLimit`. */
+bool Engine::waitForSlot() {
+    const auto slice = std::chrono::duration_cast<std::chrono::nanoseconds>(config_.waitSlice);
+    const VkResult result = context_->note(vkWaitForFences(context_->device(), 1, &fences_[frame_], VK_TRUE,
+                                                           static_cast<std::uint64_t>(slice.count())));
+    if (result == VK_SUCCESS) {
+        stalled_ = false;
+        return true;
     }
+    if (result != VK_TIMEOUT) {
+        onError(result, "fence_wait_failed");
+        return false;
+    }
+    const Clock::time_point now = Clock::now();
+    if (!stalled_) {
+        stalled_ = true;
+        stallStart_ = now - config_.waitSlice;
+        const std::lock_guard<std::mutex> lock(mutex_);
+        ++metrics_.stalls;
+    }
+    if (now - stallStart_ >= config_.hangLimit && !interrupted()) lose("gpu_hung");
+    return false;
+}
+
+void Engine::drawFrame() {
+    const Clock::time_point begin = Clock::now();
+    if (!waitForSlot()) return;
+
+    const VkDevice device = context_->device();
+    float gpuMs = 0.0F;
+    const bool gpuMeasured = gpuTimer_ && gpuTimer_->read(frame_, gpuMs);
+
     std::uint32_t image = 0;
+    constexpr std::uint64_t kAcquireLimit = 100'000'000ULL;
     const VkResult acquire =
-        vkAcquireNextImageKHR(device, swapchain_->handle(), kSecond / 10, acquired_[frame_], VK_NULL_HANDLE, &image);
+        vkAcquireNextImageKHR(device, swapchain_->handle(), kAcquireLimit, acquired_[frame_], VK_NULL_HANDLE, &image);
     if (acquire == VK_TIMEOUT || acquire == VK_NOT_READY) return;  // tenta no proximo ciclo
     if (acquire == VK_ERROR_OUT_OF_DATE_KHR) {
         swapchain_->destroy();
@@ -309,27 +460,45 @@ void Engine::drawFrame() {
         return;
     }
     if (acquire != VK_SUCCESS && acquire != VK_SUBOPTIMAL_KHR) {
-        fail(acquire == VK_ERROR_DEVICE_LOST ? "device_lost" : "surface_lost");
+        onError(acquire, "surface_lost");
         return;
     }
 
-    const auto start = std::chrono::steady_clock::now();
+    const Clock::time_point start = Clock::now();
     const bool animating = wantsAnimation();
-    const double interval =
-        continuous_ ? std::chrono::duration<double>(start - lastFrame_).count() : 0.0;
+    const double interval = continuous_ ? std::chrono::duration<double>(start - lastFrame_).count() : 0.0;
     if (animating) animationSeconds_ += std::min(interval, 0.1);
 
+    // Relogio da GPU: so com o diagnostico ligado, e so em parte dos quadros.
+    bool sampleGpu = false;
+    if (diagnostics_ && animating && frames_.load(std::memory_order_relaxed) % kGpuSampleEvery == 0) {
+        if (!gpuTimerTried_) {
+            gpuTimerTried_ = true;
+            gpuTimer_ = std::make_unique<rhi::GpuTimer>();
+            if (!gpuTimer_->init(*context_)) gpuTimer_.reset();
+        }
+        sampleGpu = gpuTimer_ != nullptr;
+    }
+
     const VkCommandBuffer cmd = commands_[frame_];
-    VkCommandBufferBeginInfo begin{VK_STRUCTURE_TYPE_COMMAND_BUFFER_BEGIN_INFO};
-    begin.flags = VK_COMMAND_BUFFER_USAGE_ONE_TIME_SUBMIT_BIT;
+    VkCommandBufferBeginInfo beginInfo{VK_STRUCTURE_TYPE_COMMAND_BUFFER_BEGIN_INFO};
+    beginInfo.flags = VK_COMMAND_BUFFER_USAGE_ONE_TIME_SUBMIT_BIT;
     vkResetCommandBuffer(cmd, 0);
-    vkBeginCommandBuffer(cmd, &begin);
+    vkBeginCommandBuffer(cmd, &beginInfo);
+    if (sampleGpu) gpuTimer_->begin(cmd, frame_);
     renderer_->record(cmd, swapchain_->framebuffer(image), swapchain_->extent(), swapchain_->state().transform, camera_,
                       static_cast<float>(animationSeconds_));
-    vkEndCommandBuffer(cmd);
+    if (sampleGpu) gpuTimer_->end(cmd, frame_);
+    const VkResult recorded = vkEndCommandBuffer(cmd);
+    if (recorded != VK_SUCCESS) {
+        onError(recorded, "command_buffer_failed");
+        return;
+    }
 
     const VkSemaphore finished = swapchain_->renderFinished(image);
-    const VkPipelineStageFlags waitStage = VK_PIPELINE_STAGE_COLOR_ATTACHMENT_OUTPUT_BIT;
+    // No quadro medido, tudo espera a imagem da tela: assim a espera fica fora do tempo de GPU.
+    const VkPipelineStageFlags waitStage =
+        sampleGpu ? VK_PIPELINE_STAGE_ALL_COMMANDS_BIT : VK_PIPELINE_STAGE_COLOR_ATTACHMENT_OUTPUT_BIT;
     VkSubmitInfo submit{VK_STRUCTURE_TYPE_SUBMIT_INFO};
     submit.waitSemaphoreCount = 1;
     submit.pWaitSemaphores = &acquired_[frame_];
@@ -339,10 +508,13 @@ void Engine::drawFrame() {
     submit.signalSemaphoreCount = 1;
     submit.pSignalSemaphores = &finished;
     vkResetFences(device, 1, &fences_[frame_]);
-    if (vkQueueSubmit(context_->queue(), 1, &submit, fences_[frame_]) != VK_SUCCESS) {
-        fail("device_lost");
+    context_->markSubmitted();
+    const VkResult submitted = vkQueueSubmit(context_->queue(), 1, &submit, fences_[frame_]);
+    if (submitted != VK_SUCCESS) {
+        onError(submitted, "submit_failed");
         return;
     }
+    const Clock::time_point sent = diagnostics_ ? Clock::now() : start;
 
     const VkSwapchainKHR handle = swapchain_->handle();
     VkPresentInfoKHR present{VK_STRUCTURE_TYPE_PRESENT_INFO_KHR};
@@ -354,46 +526,93 @@ void Engine::drawFrame() {
     const VkResult presented = vkQueuePresentKHR(context_->queue(), &present);
     frame_ = (frame_ + 1) % kFramesInFlight;
     dirty_ = false;
+    frames_.fetch_add(1, std::memory_order_relaxed);
 
-    const auto end = std::chrono::steady_clock::now();
-    if (animating && continuous_) stats_.push(static_cast<float>(interval * 1000.0));
+    if (diagnostics_ && animating) {
+        using Ms = std::chrono::duration<float, std::milli>;
+        const float cpuMs = Ms(sent - start).count();
+        const float waitMs = Ms((start - begin) + (Clock::now() - sent)).count();
+        const std::lock_guard<std::mutex> lock(mutex_);
+        if (continuous_) windows_.interval.push(static_cast<float>(interval * 1000.0));
+        windows_.cpu.push(cpuMs);
+        windows_.wait.push(waitMs);
+        if (gpuMeasured) windows_.gpu.push(gpuMs);
+    }
     continuous_ = animating;
     lastFrame_ = start;
-    {
-        const std::lock_guard<std::mutex> lock(mutex_);
-        ++metrics_.frames;
-        metrics_.cpuMs = std::chrono::duration<float, std::milli>(end - start).count();
-        metrics_.fps = animating ? stats_.fps() : 0.0F;
-        metrics_.frameP95Ms = stats_.p95Ms();
-    }
+    // Hora do proximo quadro no ritmo reduzido, sem acumular atraso nem quadros em dobro.
+    const auto period = std::chrono::duration_cast<Clock::duration>(
+        std::chrono::duration<double>(governor_.pace(start).periodSeconds));
+    nextDue_ = nextDue_ + period > start ? std::min(nextDue_ + period, start + period) : start + period;
 
     if (presented == VK_ERROR_OUT_OF_DATE_KHR) {
         swapchain_->destroy();
         recreateOrFail();
-    } else if (presented == VK_SUBOPTIMAL_KHR || acquire == VK_SUBOPTIMAL_KHR) {
+    } else if (presented == VK_SUBOPTIMAL_KHR || (presented == VK_SUCCESS && acquire == VK_SUBOPTIMAL_KHR)) {
         // Rotacao de 180 graus nao muda o tamanho: so o present avisa. recreate() compara antes de recriar.
         const rhi::SurfaceState used = swapchain_->state();
-        if (recreateOrFail() && swapchain_->valid() && !rhi::needsRecreate(used, swapchain_->state())) dirty_ = false;
+        if (recreateOrFail() && swapchain_->valid() && !rhi::needsRecreate(used, swapchain_->state())) {
+            dirty_ = false;
+        }
     } else if (presented != VK_SUCCESS) {
-        fail(presented == VK_ERROR_DEVICE_LOST ? "device_lost" : "surface_lost");
+        onError(presented, "surface_lost");
     }
+}
+
+void Engine::onError(VkResult result, const char* reason) {
+    if (result == VK_ERROR_DEVICE_LOST) lose("device_lost");
+    else if (result == VK_ERROR_OUT_OF_HOST_MEMORY || result == VK_ERROR_OUT_OF_DEVICE_MEMORY) fail("out_of_memory");
+    else fail(reason);
+}
+
+/** Falha ao criar algo: se a causa foi a perda da GPU, segue o caminho da recuperacao. */
+void Engine::onSetupError(const std::string& error) {
+    if (context_ && context_->lost()) lose("device_lost");
+    else fail(error);
+}
+
+/** GPU perdida: recomeca do zero uma vez; na proxima, desiste e o app volta ao Canvas 2D. */
+void Engine::lose(const char* reason) {
+    if (context_) context_->markLost();
+    std::atomic<std::uint32_t>& losses = config_.deviceLosses != nullptr ? *config_.deviceLosses : ownLosses_;
+    const std::uint32_t count = losses.fetch_add(1) + 1;
+    {
+        const std::lock_guard<std::mutex> lock(mutex_);
+        metrics_.deviceLosses = count;
+    }
+    if (count > kMaxRecoveries) {
+        fail(reason);
+        return;
+    }
+    recovering_ = true;
+    publishState();  // antes de soltar: com a GPU presa, a limpeza pode demorar e o app precisa saber
+    release();
+    if (!interrupted()) attach();  // camera, tempo da animacao e tamanho continuam os mesmos
+    recovering_ = false;
 }
 
 void Engine::fail(const std::string& reason) {
-    release();
-    if (failed_) return;
-    failed_ = true;
-    {
-        const std::lock_guard<std::mutex> lock(mutex_);
-        failure_ = reason;
+    // Fechar no meio de uma operacao faz o driver devolver erros da janela: nao e uma falha do motor.
+    if (!interrupted() && !failed_) {
+        failed_ = true;
+        {
+            const std::lock_guard<std::mutex> lock(mutex_);
+            failure_ = recovering_ ? "recovery_failed:" + reason : reason;
+        }
+        publishState();  // antes de soltar: o app volta ao Canvas sem esperar a limpeza
     }
-    publishState();
+    release();
+    factory_ = nullptr;
 }
 
+/** Destroi tudo o que depende da superficie; com a GPU perdida, tambem o renderizador e o contexto. */
 void Engine::release() {
     if (context_) {
         context_->waitIdle();
-        if (renderer_) renderer_->savePipelineCache();
+        // Depois de uma perda, o cache pode ser a propria causa: nao vai para o disco.
+        if (renderer_ && !context_->lost()) renderer_->savePipelineCache();
+        gpuTimer_.reset();
+        gpuTimerTried_ = false;
         swapchain_.reset();
         const VkDevice device = context_->device();
         if (device != VK_NULL_HANDLE) {
@@ -407,10 +626,16 @@ void Engine::release() {
             pool_ = VK_NULL_HANDLE;
         }
         if (surface_ != VK_NULL_HANDLE) vkDestroySurfaceKHR(context_->instance(), surface_, nullptr);
+        if (context_->lost()) {
+            renderer_.reset();
+            context_.reset();
+        }
     }
     surface_ = VK_NULL_HANDLE;
     frame_ = 0;
     dirty_ = false;
+    stalled_ = false;
+    continuous_ = false;
 }
 
 }  // namespace refsim::runtime

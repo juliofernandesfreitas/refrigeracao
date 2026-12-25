@@ -33,7 +33,7 @@ struct VulkanLoaderTable {
 /** Resultado completo e autocontido da sondagem inicial de capacidades Vulkan e ADPF. */
 struct VulkanCapabilities {
     std::uint32_t abiVersion = 1U;
-    std::string stage = "V0.1-parte2-surface-2d";
+    std::string stage = "V0.1-parte3-recuperacao";
 
     bool nativeLoaded = true;
     bool vulkanLoaderAvailable = false;

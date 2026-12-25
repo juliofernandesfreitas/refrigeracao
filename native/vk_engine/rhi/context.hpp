@@ -32,13 +32,26 @@ public:
 
     /** Grava, submete e espera um comando avulso (uploads e testes). */
     bool submitOnce(const std::function<void(VkCommandBuffer)>& record);
+    /** Espera a GPU terminar. Sem trabalho enviado desde a ultima espera, retorna na hora. */
     void waitIdle();
+    /** Avisa que a fila recebeu trabalho: o proximo waitIdle() precisa esperar de verdade. */
+    void markSubmitted() { busy_ = true; }
+    /** Guarda a perda do dispositivo e devolve o proprio resultado. */
+    VkResult note(VkResult result) {
+        if (result == VK_ERROR_DEVICE_LOST) lost_ = true;
+        return result;
+    }
+    void markLost() { lost_ = true; }
+    /** Dispositivo perdido: este contexto so serve para ser destruido. */
+    [[nodiscard]] bool lost() const { return lost_; }
 
     [[nodiscard]] VkInstance instance() const { return instance_; }
     [[nodiscard]] VkPhysicalDevice physical() const { return physical_; }
     [[nodiscard]] VkDevice device() const { return device_; }
     [[nodiscard]] VkQueue queue() const { return queue_; }
     [[nodiscard]] std::uint32_t queueFamily() const { return queueFamily_; }
+    /** Bits validos do relogio da GPU nesta fila; 0 = sem suporte. */
+    [[nodiscard]] std::uint32_t timestampBits() const { return timestampBits_; }
     [[nodiscard]] VmaAllocator allocator() const { return allocator_; }
     [[nodiscard]] const VkPhysicalDeviceProperties& properties() const { return properties_; }
     [[nodiscard]] bool validationEnabled() const { return validation_; }
@@ -55,7 +68,10 @@ private:
     std::uint32_t queueFamily_ = 0;
     VmaAllocator allocator_ = VK_NULL_HANDLE;
     VkCommandPool oncePool_ = VK_NULL_HANDLE;
+    std::uint32_t timestampBits_ = 0;
     bool validation_ = false;
+    bool busy_ = false;
+    bool lost_ = false;
 };
 
 }  // namespace refsim::rhi

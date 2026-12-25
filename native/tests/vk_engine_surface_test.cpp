@@ -14,70 +14,27 @@
 #include "rhi/swapchain.hpp"
 #include "runtime/engine.hpp"
 #include "test_check.hpp"
-#include "vk_test_support.hpp"
+#include "vk_engine_test_support.hpp"
 
 using namespace refsim;
 using runtime::Engine;
 using runtime::EngineState;
 using namespace std::chrono_literals;
+using namespace test;
 
 namespace {
-
-std::atomic<std::uint32_t> validationMessages{0};
-int surfacesCreated = 0;
-
-VkSurfaceKHR headlessSurface(VkInstance instance) {
-    VkHeadlessSurfaceCreateInfoEXT info{};
-    info.sType = VK_STRUCTURE_TYPE_HEADLESS_SURFACE_CREATE_INFO_EXT;
-    VkSurfaceKHR surface = VK_NULL_HANDLE;
-    vkCreateHeadlessSurfaceEXT(instance, &info, nullptr, &surface);
-    ++surfacesCreated;
-    return surface;
-}
-
-runtime::EngineConfig config(const std::string& cachePath = {}) {
-    const test::Shaders shaders = test::loadShaders();
-    runtime::EngineConfig c;
-    c.vertexShader = shaders.vert;
-    c.fragmentShader = shaders.frag;
-    c.pipelineCachePath = cachePath;
-    c.enableValidation = true;
-    c.validationMessages = &validationMessages;
-    c.instanceExtensions = {VK_KHR_SURFACE_EXTENSION_NAME, VK_EXT_HEADLESS_SURFACE_EXTENSION_NAME};
-    return c;
-}
-
-bool waitFor(const std::function<bool()>& done) {
-    const auto limit = std::chrono::steady_clock::now() + 5s;
-    while (std::chrono::steady_clock::now() < limit) {
-        if (done()) return true;
-        std::this_thread::sleep_for(2ms);
-    }
-    return done();
-}
-
-bool advances(const Engine& engine, std::uint64_t frames = 5) {
-    const std::uint64_t start = engine.metrics().frames;
-    return waitFor([&] { return engine.metrics().frames >= start + frames; });
-}
-
-/** Quadros desenhados em 150 ms, depois de o motor assentar. */
-std::uint64_t framesWhileIdle(const Engine& engine) {
-    std::this_thread::sleep_for(60ms);
-    const std::uint64_t start = engine.metrics().frames;
-    std::this_thread::sleep_for(150ms);
-    return engine.metrics().frames - start;
-}
 
 void lifecycle() {
     Engine engine(config());
     CHECK(engine.state() == EngineState::Idle);
-    engine.detachSurface();  // sem superficie: nao trava
+    CHECK(engine.detachSurface(5s));  // sem superficie: nao trava
     engine.pan(10.0F, 10.0F);
 
-    CHECK(engine.attachSurface(headlessSurface, {360, 780}));
+    CHECK(attach(engine));
     engine.setResumed(true);
     CHECK(advances(engine));
+    CHECK(engine.metrics().fps == 0.0F);  // diagnostico desligado: nada e medido
+    engine.setDiagnostics(true, 120.0F);
     runtime::EngineMetrics m = engine.metrics();
     CHECK(m.state == EngineState::Running);
     CHECK(m.width == 360 && m.height == 780);
@@ -112,11 +69,11 @@ void lifecycle() {
     CHECK(engine.metrics().width == 500 && engine.metrics().height == 900);
 
     // surfaceDestroyed: detach so retorna depois de soltar a superficie.
-    engine.detachSurface();
+    CHECK(engine.detachSurface(5s));
     CHECK(engine.state() == EngineState::Idle);
     CHECK(framesWhileIdle(engine) == 0);
-    engine.detachSurface();
-    CHECK(engine.attachSurface(headlessSurface, {360, 780}));
+    CHECK(engine.detachSurface(5s));
+    CHECK(attach(engine));
     CHECK(advances(engine));
 
     // Rajada de gestos (fila cheia descarta, sem travar).
@@ -129,7 +86,7 @@ void openCloseCycles() {
     for (int i = 0; i < 20; ++i) {
         Engine engine(config());
         engine.setResumed(true);
-        CHECK(engine.attachSurface(headlessSurface, {360, 780}));
+        CHECK(attach(engine));
         CHECK(advances(engine, 1));
     }
 }
@@ -137,11 +94,11 @@ void openCloseCycles() {
 void surfaceFailure() {
     Engine engine(config());
     engine.setResumed(true);
-    CHECK(!engine.attachSurface([](VkInstance) { return VkSurfaceKHR{VK_NULL_HANDLE}; }, {360, 780}));
+    CHECK(!attach(engine, [](VkInstance) { return VkSurfaceKHR{VK_NULL_HANDLE}; }));
     CHECK(engine.state() == EngineState::Failed);
     CHECK(engine.failureReason() == "surface_creation_failed");
-    engine.detachSurface();
-    CHECK(!engine.attachSurface(headlessSurface, {360, 780}));  // Parte 2 nao tenta de novo
+    CHECK(engine.detachSurface(5s));
+    CHECK(!attach(engine));  // so um motor novo tenta outra vez
 }
 
 void brokenShaders() {
@@ -149,7 +106,7 @@ void brokenShaders() {
     c.vertexShader.clear();
     Engine engine(std::move(c));
     engine.setResumed(true);
-    CHECK(!engine.attachSurface(headlessSurface, {360, 780}));
+    CHECK(!attach(engine));
     CHECK(engine.state() == EngineState::Failed);
     CHECK(engine.failureReason() == "pipeline_failed");
 }
@@ -161,7 +118,7 @@ void pipelineCache() {
     {
         Engine engine(config(path));
         engine.setResumed(true);
-        CHECK(engine.attachSurface(headlessSurface, {360, 780}));
+        CHECK(attach(engine));
         CHECK(advances(engine, 1));
         engine.trimMemory();
         CHECK(waitFor([&] { return std::filesystem::file_size(path) != corrupted; }));
@@ -286,7 +243,7 @@ void swapchainImagesFailure() {
 void swapchainImagesFailureInEngine() {
     Engine engine(config());
     engine.setResumed(true);
-    CHECK(engine.attachSurface(headlessSurface, {360, 780}));
+    CHECK(attach(engine));
     CHECK(advances(engine, 1));
     engine.setPaused(true);
     CHECK(waitFor([&] { return engine.state() == EngineState::Paused; }));
@@ -297,27 +254,28 @@ void swapchainImagesFailureInEngine() {
     CHECK(engine.failureReason() == "swapchain_images_unavailable");
     engine.setResumed(false);
     engine.setResumed(true);
-    engine.detachSurface();
+    CHECK(engine.detachSurface(5s));
     injected::restoreSwapchainImages();
-    CHECK(!engine.attachSurface(headlessSurface, {360, 780}));
+    CHECK(!attach(engine));
 }
 
 /** R-01: o p95 publicado pelo motor tem de ser o dos quadros lentos, nao o dos rapidos. */
 void engineReportsSlowFramesInP95() {
     Engine engine(config());
     engine.setResumed(true);
-    CHECK(engine.attachSurface(headlessSurface, {360, 780}));
+    CHECK(attach(engine));
     CHECK(advances(engine, 1));
     engine.setPaused(true);
     CHECK(waitFor([&] { return engine.state() == EngineState::Paused; }));
     CHECK(framesWhileIdle(engine) == 0);
+    engine.setDiagnostics(true, 120.0F);
     injected::presents = 0;
     injected::realPresent = vkQueuePresentKHR;
     vkQueuePresentKHR = injected::slowPresent;
     engine.setPaused(false);
     CHECK(advances(engine, 60));
     CHECK(engine.metrics().frameP95Ms >= 90.0F);
-    engine.detachSurface();
+    CHECK(engine.detachSurface(5s));
     vkQueuePresentKHR = injected::realPresent;
 }
 

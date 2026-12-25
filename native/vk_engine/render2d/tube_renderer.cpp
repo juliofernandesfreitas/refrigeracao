@@ -5,7 +5,9 @@
 #include <cstdio>
 #include <cstring>
 #include <fstream>
+#include <functional>
 #include <iterator>
+#include <string_view>
 #include <vector>
 
 #include "rhi/surface_policy.hpp"
@@ -50,6 +52,10 @@ std::array<std::uint8_t, kLutSize * 4> buildColorMap() {
         pixels[i * 4 + 3] = 255;
     }
     return pixels;
+}
+
+std::size_t hashBytes(const void* data, std::size_t size) {
+    return std::hash<std::string_view>{}({static_cast<const char*>(data), size});
 }
 
 VkShaderModule createModule(VkDevice device, std::span<const std::uint32_t> code) {
@@ -254,25 +260,33 @@ void TubeRenderer::loadPipelineCache() {
         // Cache de outro aparelho, de outro driver ou truncado: ignora e recompila.
         if (!runtime::isPipelineCacheCompatible(blob, context_->properties())) blob.clear();
     }
+    cacheSaved_ = false;
+    loadedCacheHash_ = blob.empty() ? 0 : hashBytes(blob.data(), blob.size());
     VkPipelineCacheCreateInfo info{VK_STRUCTURE_TYPE_PIPELINE_CACHE_CREATE_INFO};
     info.initialDataSize = blob.size();
     info.pInitialData = blob.empty() ? nullptr : blob.data();
     if (vkCreatePipelineCache(context_->device(), &info, nullptr, &cache_) != VK_SUCCESS) cache_ = VK_NULL_HANDLE;
 }
 
-bool TubeRenderer::savePipelineCache() const {
+bool TubeRenderer::savePipelineCache() {
+    if (cacheSaved_) return true;
     if (cache_ == VK_NULL_HANDLE || cachePath_.empty()) return false;
     std::size_t size = 0;
     if (vkGetPipelineCacheData(context_->device(), cache_, &size, nullptr) != VK_SUCCESS || size == 0) return false;
     std::vector<char> data(size);
     if (vkGetPipelineCacheData(context_->device(), cache_, &size, data.data()) != VK_SUCCESS) return false;
+    if (hashBytes(data.data(), size) == loadedCacheHash_) {
+        cacheSaved_ = true;  // o disco ja tem este conteudo
+        return true;
+    }
     const std::string temporary = cachePath_ + ".tmp";
     {
         std::ofstream file(temporary, std::ios::binary | std::ios::trunc);
         file.write(data.data(), static_cast<std::streamsize>(size));
         if (!file.good()) return false;
     }
-    return std::rename(temporary.c_str(), cachePath_.c_str()) == 0;
+    cacheSaved_ = std::rename(temporary.c_str(), cachePath_.c_str()) == 0;
+    return cacheSaved_;
 }
 
 bool TubeRenderer::createPipeline(const ShaderCode& shaders) {

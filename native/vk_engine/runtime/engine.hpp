@@ -1,6 +1,7 @@
 #pragma once
 
 // Motor com thread propria de desenho. A interface (UI) so envia comandos; nada de Vulkan fora dessa thread.
+// A interface nunca espera a GPU, salvo detachSurface(), que tem limite de tempo.
 #include <volk.h>
 
 #include <array>
@@ -8,6 +9,7 @@
 #include <chrono>
 #include <condition_variable>
 #include <cstdint>
+#include <deque>
 #include <functional>
 #include <memory>
 #include <mutex>
@@ -16,21 +18,40 @@
 #include <vector>
 
 #include "render2d/tube_renderer.hpp"
+#include "rhi/gpu_timer.hpp"
 #include "rhi/swapchain.hpp"
+#include "runtime/frame_governor.hpp"
 #include "runtime/frame_stats.hpp"
 #include "runtime/spsc_queue.hpp"
 
 namespace refsim::runtime {
 
-enum class EngineState : int { Idle = 0, Running = 1, Paused = 2, Failed = 3 };
+enum class EngineState : int { Idle = 0, Running = 1, Paused = 2, Failed = 3, Recovering = 4 };
 
+/** Medidas separadas por origem. Os tempos so sao preenchidos com o diagnostico ligado. */
 struct EngineMetrics {
-    float fps = 0.0F;         // 0 quando nao ha animacao continua
-    float frameP95Ms = 0.0F;  // intervalo entre quadros
-    float cpuMs = 0.0F;       // gravacao e envio do ultimo quadro
+    // CPU: gravar e enviar os comandos, sem as esperas.
+    float cpuMs = 0.0F;
+    float cpuP95Ms = 0.0F;
+    // GPU: trabalho do quadro. Negativo = nao medido ou sem suporte.
+    float gpuMs = -1.0F;
+    float gpuP95Ms = -1.0F;
+    // Apresentacao: tempo que a CPU esperou pela fila e pela tela (cerca, imagem e present).
+    float waitMs = 0.0F;
+    float waitP95Ms = 0.0F;
+    // Fluidez: intervalo entre quadros. A 120 Hz com sincronia vertical, o ideal e 8,33 ms, nao menos.
+    float fps = 0.0F;
+    float frameP95Ms = 0.0F;
+    float latePercent = 0.0F;
+    // Ritmo pedido pelo motor: 0 = acompanha a tela.
+    float targetFps = 0.0F;
+    PaceReason paceReason = PaceReason::Full;
+
     std::uint32_t width = 0, height = 0;
     std::int32_t transformDegrees = 0;
     std::uint64_t frames = 0;
+    std::uint32_t deviceLosses = 0;  // no processo
+    std::uint32_t stalls = 0;        // atrasos da GPU que passaram sozinhos ou viraram perda
     EngineState state = EngineState::Idle;
 };
 
@@ -41,22 +62,37 @@ struct EngineConfig {
     bool enableValidation = false;
     std::atomic<std::uint32_t>* validationMessages = nullptr;
     std::vector<const char*> instanceExtensions;  // VK_KHR_surface e a da plataforma
+
+    /** Chamada na thread de desenho a cada mudanca de estado; nao pode bloquear nem chamar o motor. */
+    std::function<void()> onStateChange;
+    /** Perdas da GPU no processo inteiro: reabrir a tela nao devolve a tentativa. Nulo = conta por motor. */
+    std::atomic<std::uint32_t>* deviceLosses = nullptr;
+    /** Uma espera normal acaba muito antes; a fatia so limita o tempo ate notar um pedido de fechar. */
+    std::chrono::milliseconds waitSlice{100};
+    /** GPU sem responder por este tempo seguido e tratada como perdida. */
+    std::chrono::milliseconds hangLimit{4000};
 };
 
-/** Cria a superficie da plataforma na thread de desenho; VK_NULL_HANDLE indica falha. */
+/** Cria a superficie da plataforma na thread de desenho; VK_NULL_HANDLE indica falha. O motor guarda a funcao
+ *  (e o que ela captura, como a referencia da janela) ate a superficie ser destruida. */
 using SurfaceFactory = std::function<VkSurfaceKHR(VkInstance)>;
 
 class Engine {
 public:
+    static constexpr std::uint32_t kMaxRecoveries = 1;
+
     explicit Engine(EngineConfig config);
+    /** Espera a thread de desenho acabar: com a GPU presa pode demorar. Nao chamar na thread de interface. */
     ~Engine();
     Engine(const Engine&) = delete;
     Engine& operator=(const Engine&) = delete;
 
-    /** Bloqueia ate a swapchain estar pronta (ou a janela 0x0). `false` = estado Failed. */
-    bool attachSurface(SurfaceFactory factory, VkExtent2D sizeHint);
-    /** Bloqueia ate a superficie ser destruida (surfaceDestroyed). */
-    void detachSurface();
+    /** Nao bloqueia: o resultado chega por onStateChange (Running/Paused, ou Failed). */
+    void attachSurface(SurfaceFactory factory, VkExtent2D sizeHint);
+    /** Espera a superficie ser destruida, no maximo `limit`. `false` = a thread de desenho ainda vai termina-la. */
+    bool detachSurface(std::chrono::milliseconds limit);
+    /** Espera os comandos ja enviados (testes). */
+    bool waitCommands(std::chrono::milliseconds limit);
 
     void resize(std::uint32_t width, std::uint32_t height);
     void setResumed(bool resumed);
@@ -65,56 +101,94 @@ public:
     void pan(float dx, float dy);
     void zoom(float factor, float focusX, float focusY);
     void trimMemory();
+    /** Liga as medidas (e o relogio da GPU, por amostragem). Desligado, o motor nao mede nada. */
+    void setDiagnostics(bool enabled, float displayHz);
+    /** Pressao termica do Android (0 a 6). */
+    void setThermalStatus(int status);
+#ifdef REFSIM_FAULT_INJECTION
+    /** Finge a perda da GPU no proximo quadro. */
+    void simulateDeviceLost();
+#endif
 
     [[nodiscard]] EngineMetrics metrics() const;
     [[nodiscard]] EngineState state() const;
     [[nodiscard]] std::string failureReason() const;
 
 private:
+    using Clock = std::chrono::steady_clock;
     struct Input {
         bool zoom;
         float a, b, c;
     };
-    enum class Command { None, Attach, Detach, Stop };
-    static constexpr std::size_t kFramesInFlight = 2;
+    enum class CommandType { Attach, Detach, Stop };
+    struct Command {
+        CommandType type;
+        SurfaceFactory factory;
+    };
+    struct Windows {
+        FrameStats interval, cpu, wait, gpu;
+    };
+    static constexpr std::size_t kFramesInFlight = rhi::GpuTimer::kSlots;
+    static constexpr std::uint64_t kGpuSampleEvery = 8;
 
-    bool runCommand(Command command);
+    std::uint64_t enqueue(CommandType type, SurfaceFactory factory = nullptr);
+    bool waitTicket(std::uint64_t ticket, std::chrono::milliseconds limit);
     void loop();
     // Somente na thread de desenho:
-    bool attach();
+    void execute(Command& command);
+    void attach();
     void release();
     bool recreate(std::string& error);
     bool recreateOrFail();
     void drawFrame();
+    bool waitForSlot();
     bool createFrames();
+    void onError(VkResult result, const char* reason);
+    void onSetupError(const std::string& error);
+    void lose(const char* reason);
     void fail(const std::string& reason);
     void publishState();
-    [[nodiscard]] bool wantsAnimation() const;
+    /** Ha um pedido de soltar a superficie ou de encerrar: abandona esperas e recuperacao. */
+    [[nodiscard]] bool interrupted() const { return releases_.load(std::memory_order_acquire) > 0; }
+    [[nodiscard]] bool canDraw() const;
+    [[nodiscard]] bool wantsAnimation() const { return canDraw() && !activePaused_; }
 
     EngineConfig config_;
+    std::atomic<std::uint32_t> ownLosses_{0};
 
     mutable std::mutex mutex_;
     std::condition_variable wake_;
     std::condition_variable done_;
-    Command command_ = Command::None;
-    bool commandResult_ = false;
-    SurfaceFactory factory_;
+    std::deque<Command> queue_;
+    std::uint64_t issued_ = 0;
+    std::uint64_t completed_ = 0;
+    std::atomic<int> releases_{0};
     VkExtent2D sizeHint_{0, 0};
     bool sizeChanged_ = false;
     bool resumed_ = false;
     bool paused_ = false;
     bool stateChanged_ = false;
     bool trimRequested_ = false;
+    bool diagnosticsWanted_ = false;
+    float displayHz_ = 0.0F;
+    int thermalStatus_ = -1;  // aviso ainda nao aplicado
     EngineMetrics metrics_{};
+    Windows windows_;
     std::string failure_;
+    std::atomic<std::uint64_t> frames_{0};
     SpscQueue<Input, 256> inputs_;
-    std::mutex commandMutex_;  // um comando bloqueante por vez
+#ifdef REFSIM_FAULT_INJECTION
+    bool faultRequested_ = false;
+#endif
 
     // Estado exclusivo da thread de desenho.
+    SurfaceFactory factory_;
     std::unique_ptr<rhi::Context> context_;
     std::unique_ptr<render2d::TubeRenderer> renderer_;
     VkFormat rendererFormat_ = VK_FORMAT_UNDEFINED;
     std::unique_ptr<rhi::Swapchain> swapchain_;
+    std::unique_ptr<rhi::GpuTimer> gpuTimer_;
+    bool gpuTimerTried_ = false;
     VkSurfaceKHR surface_ = VK_NULL_HANDLE;
     VkCommandPool pool_ = VK_NULL_HANDLE;
     std::array<VkCommandBuffer, kFramesInFlight> commands_{};
@@ -126,10 +200,16 @@ private:
     bool activePaused_ = false;
     bool dirty_ = false;
     bool failed_ = false;
+    bool recovering_ = false;
+    bool diagnostics_ = false;
+    EngineState published_ = EngineState::Idle;
     render2d::Camera2D camera_;
-    FrameStats stats_;
+    FrameGovernor governor_;
     double animationSeconds_ = 0.0;
-    std::chrono::steady_clock::time_point lastFrame_{};
+    Clock::time_point lastFrame_{};
+    Clock::time_point nextDue_{};
+    Clock::time_point stallStart_{};
+    bool stalled_ = false;
     bool continuous_ = false;  // o quadro anterior tambem era de animacao
 
     std::thread thread_;  // ultimo membro: tudo acima ja existe quando a thread comeca

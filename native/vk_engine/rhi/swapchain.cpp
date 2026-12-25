@@ -68,7 +68,7 @@ bool Swapchain::create(Context& context, VkSurfaceKHR surface, const VkSurfaceCa
     info.oldSwapchain = previous;
 
     VkSwapchainKHR created = VK_NULL_HANDLE;
-    const VkResult result = vkCreateSwapchainKHR(device, &info, nullptr, &created);
+    const VkResult result = context.note(vkCreateSwapchainKHR(device, &info, nullptr, &created));
     if (previous != VK_NULL_HANDLE) vkDestroySwapchainKHR(device, previous, nullptr);
     handle_ = created;
     if (result != VK_SUCCESS) {

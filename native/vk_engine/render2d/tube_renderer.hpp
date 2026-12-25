@@ -31,7 +31,8 @@ public:
     void record(VkCommandBuffer cmd, VkFramebuffer framebuffer, VkExtent2D swapchain,
                 VkSurfaceTransformFlagBitsKHR transform, const Camera2D& camera, float timeSeconds) const;
 
-    bool savePipelineCache() const;
+    /** Grava o cache so na primeira vez e se ele mudou: depois da criacao nenhum pipeline novo e compilado. */
+    bool savePipelineCache();
     [[nodiscard]] VkRenderPass renderPass() const { return renderPass_; }
 
 private:
@@ -44,6 +45,8 @@ private:
 
     rhi::Context* context_ = nullptr;
     std::string cachePath_;
+    std::size_t loadedCacheHash_ = 0;  // 0 = nada valido em disco
+    bool cacheSaved_ = false;
 
     VkImage lut_ = VK_NULL_HANDLE;
     VmaAllocation lutAlloc_ = VK_NULL_HANDLE;

@@ -129,6 +129,7 @@ bool Context::initDevice(VkSurfaceKHR surface, std::string& error) {
             }
             physical_ = device;
             queueFamily_ = i;
+            timestampBits_ = families[i].timestampValidBits;
             properties_ = properties;
             break;
         }
@@ -153,7 +154,7 @@ bool Context::initDevice(VkSurfaceKHR surface, std::string& error) {
         info.enabledExtensionCount = 1;
         info.ppEnabledExtensionNames = &swapchain;
     }
-    if (vkCreateDevice(physical_, &info, nullptr, &device_) != VK_SUCCESS) {
+    if (note(vkCreateDevice(physical_, &info, nullptr, &device_)) != VK_SUCCESS) {
         error = "device_creation_failed";
         physical_ = VK_NULL_HANDLE;
         return false;
@@ -200,8 +201,12 @@ bool Context::submitOnce(const std::function<void(VkCommandBuffer)>& record) {
         submit.commandBufferCount = 1;
         submit.pCommandBuffers = &cmd;
         ok = vkEndCommandBuffer(cmd) == VK_SUCCESS && vkCreateFence(device_, &fenceInfo, nullptr, &fence) == VK_SUCCESS &&
-             vkQueueSubmit(queue_, 1, &submit, fence) == VK_SUCCESS &&
-             vkWaitForFences(device_, 1, &fence, VK_TRUE, UINT64_MAX) == VK_SUCCESS;
+             note(vkQueueSubmit(queue_, 1, &submit, fence)) == VK_SUCCESS &&
+             note(vkWaitForFences(device_, 1, &fence, VK_TRUE, UINT64_MAX)) == VK_SUCCESS;
+    }
+    if (!ok) {  // o envio pode ter ido e a espera falhado: nada pode ser destruido em uso
+        busy_ = true;
+        waitIdle();
     }
     if (fence != VK_NULL_HANDLE) vkDestroyFence(device_, fence, nullptr);
     vkFreeCommandBuffers(device_, oncePool_, 1, &cmd);
@@ -209,12 +214,14 @@ bool Context::submitOnce(const std::function<void(VkCommandBuffer)>& record) {
 }
 
 void Context::waitIdle() {
-    if (device_ != VK_NULL_HANDLE) vkDeviceWaitIdle(device_);
+    if (device_ == VK_NULL_HANDLE || !busy_) return;
+    note(vkDeviceWaitIdle(device_));
+    busy_ = false;
 }
 
 Context::~Context() {
     if (device_ != VK_NULL_HANDLE) {
-        vkDeviceWaitIdle(device_);
+        waitIdle();
         if (oncePool_ != VK_NULL_HANDLE) vkDestroyCommandPool(device_, oncePool_, nullptr);
         if (allocator_ != VK_NULL_HANDLE) vmaDestroyAllocator(allocator_);
         vkDestroyDevice(device_, nullptr);
