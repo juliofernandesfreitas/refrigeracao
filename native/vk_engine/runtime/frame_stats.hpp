@@ -1,6 +1,6 @@
 #pragma once
 
-// Janela dos ultimos intervalos entre quadros, sem alocacao.
+// Janela dos ultimos tempos medidos (um tipo de medida por janela), sem alocacao.
 #include <algorithm>
 #include <array>
 #include <cmath>
@@ -19,11 +19,26 @@ public:
     }
     void clear() { count_ = next_ = 0; }
 
-    [[nodiscard]] float fps() const {
+    [[nodiscard]] bool empty() const { return count_ == 0; }
+
+    [[nodiscard]] float meanMs() const {
         if (count_ == 0) return 0.0F;
         float sum = 0.0F;
         for (std::size_t i = 0; i < count_; ++i) sum += samples_[i];
-        return sum > 0.0F ? 1000.0F * static_cast<float>(count_) / sum : 0.0F;
+        return sum / static_cast<float>(count_);
+    }
+
+    [[nodiscard]] float fps() const {
+        const float mean = meanMs();
+        return mean > 0.0F ? 1000.0F / mean : 0.0F;
+    }
+
+    /** Quanto dos quadros levou mais de 1,5 vez o periodo esperado (perdeu ao menos uma atualizacao da tela). */
+    [[nodiscard]] float latePercent(float expectedMs) const {
+        if (count_ == 0 || expectedMs <= 0.0F) return 0.0F;
+        const auto late = std::count_if(samples_.begin(), samples_.begin() + count_,
+                                        [&](float ms) { return ms > 1.5F * expectedMs; });
+        return 100.0F * static_cast<float>(late) / static_cast<float>(count_);
     }
 
     /** 95 % dos quadros da janela levam no maximo este tempo (posto mais proximo). */

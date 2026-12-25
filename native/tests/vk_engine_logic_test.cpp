@@ -9,6 +9,7 @@
 #include "render2d/camera2d.hpp"
 #include "render2d/tube_path.hpp"
 #include "rhi/surface_policy.hpp"
+#include "runtime/frame_governor.hpp"
 #include "runtime/frame_stats.hpp"
 #include "runtime/pipeline_cache_file.hpp"
 #include "runtime/spsc_queue.hpp"
@@ -173,6 +174,68 @@ void testFrameStats() {
     CHECK_NEAR(stats.p95Ms(), 40.0, 1e-4);
 }
 
+/** Quadros atrasados: intervalo acima de 1,5 vez o periodo esperado. */
+void testLateFrames() {
+    runtime::FrameStats stats;
+    CHECK_NEAR(stats.latePercent(8.33F), 0.0, 1e-9);
+    for (int i = 0; i < 95; ++i) stats.push(8.4F);
+    for (int i = 0; i < 5; ++i) stats.push(16.7F);
+    CHECK_NEAR(stats.latePercent(8.33F), 5.0, 1e-3);
+    CHECK_NEAR(stats.latePercent(16.67F), 0.0, 1e-9);  // a 60 FPS de proposito, 16,7 ms nao e atraso
+    CHECK_NEAR(stats.latePercent(0.0F), 0.0, 1e-9);
+    CHECK_NEAR(stats.meanMs(), (95.0 * 8.4 + 5.0 * 16.7) / 100.0, 1e-3);
+}
+
+void testFrameGovernor() {
+    using namespace std::chrono_literals;
+    using runtime::FrameGovernor;
+    using runtime::PaceReason;
+    const FrameGovernor::Clock::time_point t0{1h};
+    constexpr double k60 = 1.0 / 60.0;
+    constexpr double k30 = 1.0 / 30.0;
+
+    FrameGovernor g;
+    g.touch(t0);
+    CHECK_NEAR(g.pace(t0).periodSeconds, 0.0, 1e-9);  // uso normal: taxa cheia, sem limite
+    CHECK(g.pace(t0).reason == PaceReason::Full);
+    CHECK_NEAR(g.pace(t0 + 29s).periodSeconds, 0.0, 1e-9);
+    CHECK_NEAR(g.pace(t0 + 30s).periodSeconds, k60, 1e-9);
+    CHECK(g.pace(t0 + 30s).reason == PaceReason::Idle);
+    g.touch(t0 + 40s);
+    CHECK_NEAR(g.pace(t0 + 40s).periodSeconds, 0.0, 1e-9);  // o toque devolve a taxa cheia na hora
+    g.setIdleReduction(false);
+    CHECK_NEAR(g.pace(t0 + 300s).periodSeconds, 0.0, 1e-9);  // durante a medicao nao ha repouso
+    g.setIdleReduction(true);
+    g.touch(t0 + 300s);
+
+    // Pressao termica: leve nao muda nada; moderada e severa reduzem na hora, mesmo com toque.
+    g.setThermal(1, t0 + 300s);
+    CHECK_NEAR(g.pace(t0 + 300s).periodSeconds, 0.0, 1e-9);
+    g.setThermal(2, t0 + 301s);
+    CHECK_NEAR(g.pace(t0 + 301s).periodSeconds, k60, 1e-9);
+    CHECK(g.pace(t0 + 301s).reason == PaceReason::Thermal);
+    g.setThermal(3, t0 + 302s);
+    CHECK_NEAR(g.pace(t0 + 302s).periodSeconds, k30, 1e-9);
+    g.touch(t0 + 303s);
+    CHECK_NEAR(g.pace(t0 + 303s).periodSeconds, k30, 1e-9);
+    // Esfriou: so volta depois de 10 s seguidos, para nao oscilar.
+    g.setThermal(0, t0 + 304s);
+    CHECK_NEAR(g.pace(t0 + 313s).periodSeconds, k30, 1e-9);
+    g.setThermal(3, t0 + 313s);  // voltou a esquentar: a contagem recomeca
+    g.setThermal(0, t0 + 314s);
+    CHECK_NEAR(g.pace(t0 + 323s).periodSeconds, k30, 1e-9);
+    CHECK_NEAR(g.pace(t0 + 324s).periodSeconds, 0.0, 1e-9);
+    g.touch(t0 + 324s);
+    // Outro aviso mais frio nao adia a volta.
+    g.setThermal(4, t0 + 325s);
+    g.setThermal(1, t0 + 326s);
+    g.setThermal(0, t0 + 330s);
+    CHECK_NEAR(g.pace(t0 + 336s).periodSeconds, 0.0, 1e-9);
+    g.setThermal(-1, t0 + 337s);  // valor desconhecido: ignora
+    g.setThermal(99, t0 + 337s);
+    CHECK_NEAR(g.pace(t0 + 337s).periodSeconds, k30, 1e-9);  // acima do conhecido: trata como o pior
+}
+
 void testPipelineCacheHeader() {
     VkPhysicalDeviceProperties props{};
     props.vendorID = 0x5143;
@@ -206,6 +269,8 @@ int main() {
     testCamera();
     testSpscQueue();
     testFrameStats();
+    testLateFrames();
+    testFrameGovernor();
     testPipelineCacheHeader();
     return test::summary("vk_engine_logic_test");
 }
