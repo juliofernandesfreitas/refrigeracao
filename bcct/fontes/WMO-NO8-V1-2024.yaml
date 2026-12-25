@@ -1,0 +1,29 @@
+id: WMO-NO8-V1-2024
+tipo: norma
+titulo: "Guide to Instruments and Methods of Observation — Volume I: Measurement of Meteorological Variables"
+edicao: "WMO-No. 8, edição de 2024; 601 páginas no PDF"
+autor_ou_editor: "World Meteorological Organization (WMO)"
+ano: 2024
+identificadores:
+  isbn: 978-92-63-10008-5
+  url: https://amc.namem.gov.mn/wp-content/uploads/WMO1/1.%208-I-2024_en.pdf
+acesso: direto
+acesso_nota: "PDF baixado e conferido em 2026-12-25 (espelho oficial do serviço meteorológico da Mongólia da edição WMO-No. 8 Vol. I, 2024, ISBN 978-92-63-10008-5). Conferidos no Capítulo 4 (Measurement of Humidity): Anexo 4.A, item (1) razão de mistura r = m_v/m_a, eq. (4.A.1), p. 193 (p. 215 do PDF); item (2) umidade específica q = m_v/(m_v + m_a), eq. (4.A.2), p. 193; item (3) concentração de vapor / umidade absoluta rho_v = m_v/V, eq. (4.A.3), p. 193; item (15) umidade relativa em relação à água U_w = 100*(x_v/x_vw) = 100*(e'/e'_w), eqs. (4.A.15)–(4.A.16), p. 194 (p. 216 do PDF); itens (16)–(17) umidade relativa em relação ao gelo U_i e convenção abaixo de 0 °C, eq. (4.A.17), p. 195 (p. 217 do PDF); Anexo 4.B, equações operacionais de umidade relativa (4.B.10)–(4.B.11) e símbolos, pp. 197–198 (pp. 219–220 do PDF)."
+hash_original: b2b1bb995824bbc879849965c96d09f64b8a99cf08bc318754c928fcfcef1031
+nivel_F: F4
+licenca: "© World Meteorological Organization, 2024. Trechos curtos permitidos com citação completa; citar e parafrasear sem reproduzir tabelas ou seções."
+avaliacao:
+  metodologia: "Guia técnico e normativo internacional da OMM (WMO) para medição de grandezas meteorológicas e psicrométricas."
+  qualidade_da_evidencia: "Referência normativa primária internacional para definições de grandezas de umidade do ar úmido."
+  dominio: "Ar úmido na atmosfera sob pressão p e temperatura T (as equações 4.A.15 e 4.A.17 não se aplicam quando p é menor que a pressão de saturação da água pura ou do gelo na temperatura T, nota de rodapé 1 da p. 195)."
+  condicoes_experimentais: "Documento normativo de definições e métodos de observação."
+  aplicabilidade: "Aplica-se diretamente às definições das grandezas psicrométricas umidade relativa, umidade absoluta (massa de vapor por volume da mistura, em kg/m³) e à distinção explícita em relação à razão de mistura (kg/kg de ar seco) e à umidade específica (kg/kg de ar úmido)."
+  atualidade: "Edição de 2024, vigente."
+  independencia: "Independente do app."
+situacao: vigente
+versao: 1
+historico:
+  - versao: 1
+    data: "2026-12-25"
+    por: "Antigravity (R-B)"
+    nota: "Registrada na etapa R, fase 2 (tarefa F2-RB-1, parte 2), para definições de umidade relativa e umidade absoluta (RSV-0080)."

@@ -1,0 +1,29 @@
+id: BROWN-DOMANSKI-2014
+tipo: artigo
+titulo: "Review of alternative cooling technologies"
+edicao: "Applied Thermal Engineering, Vol. 64 (2014), pp. 252–262"
+autor_ou_editor: "J. Steven Brown e Piotr A. Domanski (Catholic University of America e NIST)"
+ano: 2014
+identificadores:
+  doi: 10.1016/j.applthermaleng.2013.12.014
+  url: https://tsapps.nist.gov/publication/get_pdf.cfm?pub_id=911252
+acesso: direto
+acesso_nota: "PDF baixado do repositório oficial de publicações do NIST e conferido em 2026-12-25 (11 páginas, numeração impressa pp. 252–262). Conferidos: §2.1, p. 253 (p. 2 do PDF), definição termodinâmica de Primeira Lei do coeficiente de desempenho em refrigeração COP = Q_{L,R} / W_R (razão entre a taxa de calor removida da fonte fria — capacidade frigorífica — e a potência de trabalho fornecida, adimensional) e relação com a eficiência exergética na p. 254, eq. (6); §2.2, p. 254 (p. 3 do PDF), recomendação explícita de declarar a fronteira do sistema (ciclo isolado vs equipamento completo com irreversibilidades externas e auxiliares)."
+hash_original: 3cd1bc4e330ea3560927cc639e09804b87d3a248da7a31cc82e56eb79fe98b4e
+nivel_F: F5
+licenca: "Artigo em Applied Thermal Engineering disponibilizado no repositório do NIST. Citar e parafrasear; não reproduzir figuras ou texto integral."
+avaliacao:
+  metodologia: "Revisão termodinâmica comparativa de tecnologias de resfriamento sob Primeira e Segunda Leis da Termodinâmica."
+  qualidade_da_evidencia: "Artigo revisado por pares em periódico internacional da área térmica, com coautoria do NIST."
+  dominio: "Sistemas de refrigeração e condicionamento de ar acionados por trabalho (elétrico ou mecânico) ou energia térmica."
+  condicoes_experimentais: "Artigo de revisão teórica e comparativa."
+  aplicabilidade: "Fornece a definição termodinâmica geral e adimensional de COP de refrigeração (COP = Q_{L,R}/W_R, p. 253) e reforça a necessidade de explicitar a fronteira de controle ao registrar GRZ para capacidade frigorífica e COP."
+  atualidade: "Publicado em 2014; a definição termodinâmica de COP é permanente."
+  independencia: "Independente do app."
+situacao: vigente
+versao: 1
+historico:
+  - versao: 1
+    data: "2026-12-25"
+    por: "Antigravity (R-B)"
+    nota: "Registrada na etapa R, fase 2 (tarefa F2-RB-1, parte 2), para COP e capacidade frigorífica (RSV-0080)."
