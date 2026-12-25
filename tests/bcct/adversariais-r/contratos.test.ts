@@ -1,14 +1,14 @@
 /**
- * BCCT · etapa R, Fase 1 · testes adversariais da frente R-B sobre os contratos v0.2.
+ * BCCT · etapa R, Fase 2 · testes adversariais da frente R-B sobre os contratos v0.3.
  *
- * Referência: docs/bcct/coordenacao/revisoes/F1-checagem-n1-n7-por-r-b.md
- * Commit conferido da R-A: 981cdfb (bcct/r-a-bancada, PR #155).
+ * Referência: docs/bcct/coordenacao/revisoes/F2-conferencia-0.3-por-r-b.md
+ * Commit conferido da R-A: 2ad5e96 (bcct/r-a-bancada, PR #160).
  *
- * - Bloco 1 (P1–P8): probes da primeira revisão (v0.1), promovidos a `it` no formato 0.2.
- * - Bloco 2 (N1–N7): lacunas da segunda revisão (6d7729d), promovidas a `it` após 981cdfb,
- *   exigindo sempre a regra específica (recusa por `esquema` não prova a regra).
- * - Bloco 3 (A1–A7): casos de borda achados na checagem de 981cdfb, registrados com
- *   `it.fails` (propostos como ressalvas no quadro; nenhum impede o aceite da v0.2).
+ * - Bloco 1 (P1–P8): probes da primeira revisão (v0.1), promovidos a `it`.
+ * - Bloco 2 (N1–N7): lacunas da segunda revisão (v0.2), atualizadas com `familia_da_metrica` na v0.3.
+ * - Bloco 3 (A1–A7): casos de borda da checagem de 981cdfb, promovidos a `it` na v0.3.
+ * - Bloco 4 (V1–V6): novos casos de borda achados na conferência da v0.3, registrados com `it.fails`
+ *   (propostos como ressalvas no quadro; nenhum impede o aceite da v0.3).
  */
 import { readFileSync } from 'node:fs';
 import { join } from 'node:path';
@@ -21,7 +21,7 @@ afterAll(limpar);
 
 const semIntervalo = { metodo: 'nao-aplicavel', nivel: null, inferior: null, superior: null, semente: null, justificativa: 'teste' };
 
-describe('R-B · probes da v0.1 promovidos para v0.2 (P1–P8)', () => {
+describe('R-B · probes da v0.1 promovidos (P1–P8)', () => {
   it('P1 (C2 · B1): script e saida nao podem apontar para o mesmo arquivo', () => {
     expect(regras('oraculo', (d) => { d.saida = { ...d.script, formato: 'csv' }; })).toContain('saida-igual-ao-script');
   });
@@ -87,7 +87,7 @@ describe('R-B · probes da v0.1 promovidos para v0.2 (P1–P8)', () => {
   });
 });
 
-describe('R-B · lacunas N1–N7 promovidas apos 981cdfb', () => {
+describe('R-B · lacunas N1–N7 promovidas (atualizadas para v0.3)', () => {
   it('N1 (C6 · B2/B9): resultado "superado" continua sujeito a lacre-ausente e hash-diferente', () => {
     expect(regras('resultado', (d) => {
       d.situacao = 'superado';
@@ -100,6 +100,7 @@ describe('R-B · lacunas N1–N7 promovidas apos 981cdfb', () => {
   it('N2 (C6 · B6): metrica "rmse-diferenca-ar-evaporacao" mantem limite >= 0 por metrica-fora-do-limite', () => {
     expect(regras('resultado', (d) => {
       d.metrica = 'rmse-diferenca-ar-evaporacao';
+      d.familia_da_metrica = 'rmse';
       d.tipo_de_metrica = 'continua';
       d.natureza_do_escore = 'grandeza-fisica';
       d.numerador = null;
@@ -113,6 +114,7 @@ describe('R-B · lacunas N1–N7 promovidas apos 981cdfb', () => {
   it('N3 (C6 · B6): metrica de calibracao com prefixo ("indice-brier") recusa 5.0 por metrica-fora-do-limite', () => {
     expect(regras('resultado', (d) => {
       d.metrica = 'indice-brier';
+      d.familia_da_metrica = 'brier';
       d.tipo_de_metrica = 'calibracao';
       d.natureza_do_escore = 'probabilidade-em-avaliacao';
       d.numerador = null;
@@ -170,14 +172,15 @@ describe('R-B · lacunas N1–N7 promovidas apos 981cdfb', () => {
   });
 });
 
-describe('R-B · novos casos de borda na checagem de 981cdfb (A1–A7, ressalvas)', () => {
-  it.fails('A1 (C6 · N1): resultado superado com evidencia_de_calibracao congelada nao deve quebrar quando a fonte do oraculo deixa de ser vigente', () => {
+describe('R-B · casos de borda A1–A7 promovidos na v0.3', () => {
+  it('A1 (C6 · N1): resultado superado com evidencia_de_calibracao congelada nao quebra quando a fonte do oraculo deixa de ser vigente', () => {
     const c = cenarioReal(experimental);
     const cal = structuredClone(c.resultado);
     Object.assign(cal, {
       id: 'calibracao-real',
       situacao: 'congelado',
       metrica: 'brier',
+      familia_da_metrica: 'brier',
       tipo_de_metrica: 'calibracao',
       natureza_do_escore: 'probabilidade-em-avaliacao',
       classe: 'validacao-experimental',
@@ -209,24 +212,26 @@ describe('R-B · novos casos de borda na checagem de 981cdfb (A1–A7, ressalvas
     expect(unicas(c.raiz, res, resPath)).toEqual([]);
   });
 
-  it.fails('A2 (Todos · N1): arquivo real sem nome-base ("-v1.yaml") deve ser recusado por versao-fora-do-nome', () => {
+  it('A2 (Todos · N1): arquivo real sem nome-base ("-v1.yaml") e recusado por versao-fora-do-nome', () => {
     const c = cenarioReal((d) => { d.situacao = 'congelado'; });
     expect(unicas(c.raiz, c.oraculo, `${PASTA_ORACULOS}/-v1.yaml`)).toEqual(['versao-fora-do-nome']);
   });
 
-  it.fails('A3 (C6 · N1): resultado "superado" nao deve aceitar dominio_avaliado nulo com dominio_pendencias', () => {
+  it('A3 (C6 · N1): resultado "superado" recusa dominio_avaliado nulo com dominio_pendencias por dominio-pendente', () => {
     const c = cenarioReal((d) => { d.situacao = 'congelado'; });
     expect(c.validar((d) => {
       d.situacao = 'superado';
       d.dominio_avaliado = null;
       d.dominio_pendencias = [{ nome: 'x', grandeza: 'teste', unidade: 'K', faixa: '999 a 1000', motivo: 'teste' }];
-    })).toContain('dominio-pendente');
+    })).toEqual(['dominio-pendente']);
   });
 
-  it.fails('A4 (C6 · N2/N3): metricas derivadas com complemento ("brier-reducao-por-falha", "rmse-reducao-relativa") nao devem ser bloqueadas em valores negativos', () => {
+  it('A4 (C6 · N2/N3): metrica derivada com complemento ("brier-reducao-por-falha") declarada como diferenca aceita valor negativo', () => {
     expect(regras('resultado', (d) => {
       Object.assign(d, {
         metrica: 'brier-reducao-por-falha',
+        familia_da_metrica: 'brier',
+        transformacao: 'diferenca',
         tipo_de_metrica: 'calibracao',
         natureza_do_escore: 'probabilidade-em-avaliacao',
         numerador: null,
@@ -236,10 +241,12 @@ describe('R-B · novos casos de borda na checagem de 981cdfb (A1–A7, ressalvas
     })).toEqual([]);
   });
 
-  it.fails('A5 (C6 · N2/N3): metrica nao negativa cuja grandeza termina em palavra de conta ("rmse-razao") nao deve aceitar valor negativo', () => {
+  it('A5 (C6 · N2/N3): metrica "rmse-razao" declarada como razao recusa valor negativo por metrica-fora-do-limite', () => {
     expect(regras('resultado', (d) => {
       Object.assign(d, {
         metrica: 'rmse-razao',
+        familia_da_metrica: 'rmse',
+        transformacao: 'razao',
         tipo_de_metrica: 'continua',
         natureza_do_escore: 'grandeza-fisica',
         numerador: null,
@@ -251,7 +258,7 @@ describe('R-B · novos casos de borda na checagem de 981cdfb (A1–A7, ressalvas
     })).toEqual(['metrica-fora-do-limite']);
   });
 
-  it.fails('A6 (C4 · N6): unidades compostas equivalentes ("g/cm3" e "kg/L") devem ser aceitas como mesma escala apesar de erro de ponto flutuante', () => {
+  it('A6 (C4 · N6): unidades compostas equivalentes ("g/cm3" e "kg/L") sao aceitas como mesma escala', () => {
     expect(regras('incerteza-de-entrada', (d) => {
       const e = d.entradas[3];
       e.grandeza = 'massa especifica de teste';
@@ -260,12 +267,97 @@ describe('R-B · novos casos de borda na checagem de 981cdfb (A1–A7, ressalvas
     })).toEqual([]);
   });
 
-  it.fails('A7 (C4 · N6): entrada sem GRZ (ex.: temperatura de bulbo umido) deve aceitar unidade K com unidade_da_leitura °C', () => {
+  it('A7 (C4 · N6): entrada sem GRZ ("temperatura de bulbo umido") aceita unidade K com unidade_da_leitura °C', () => {
     expect(regras('incerteza-de-entrada', (d) => {
       const e = d.entradas[3];
       e.grandeza = 'temperatura de bulbo umido';
       e.unidade = 'K';
       e.unidade_da_leitura = '°C';
     })).toEqual([]);
+  });
+});
+
+describe('R-B · novos casos de borda na conferencia da v0.3 (V1–V6, ressalvas)', () => {
+  it.fails('V1 (C6 · RSV-0085): nome "brier-por-falha-multiclasse" declarado como brier-multiclasse nao deve ser recusado por metrica-incoerente', () => {
+    expect(regras('resultado', (d) => {
+      Object.assign(d, {
+        metrica: 'brier-por-falha-multiclasse',
+        familia_da_metrica: 'brier-multiclasse',
+        transformacao: 'nenhuma',
+        tipo_de_metrica: 'calibracao',
+        natureza_do_escore: 'probabilidade-em-avaliacao',
+        numerador: null,
+        valor: 1.5,
+        intervalo: semIntervalo,
+      });
+    })).toEqual([]);
+  });
+
+  it.fails('V2 (C6 · RSV-0085): tipo_de_metrica "proporcao" nao deve aceitar familia continua ("rmse")', () => {
+    expect(regras('resultado', (d) => {
+      Object.assign(d, {
+        metrica: 'rmse-de-acerto',
+        familia_da_metrica: 'rmse',
+        transformacao: 'nenhuma',
+      });
+    })).toContain('metrica-incoerente');
+  });
+
+  it.fails('V3 (C6 · RSV-0085): tipo_de_metrica "calibracao" nao deve aceitar familia continua ("rmse")', () => {
+    expect(regras('resultado', (d) => {
+      Object.assign(d, {
+        metrica: 'rmse-de-probabilidade',
+        familia_da_metrica: 'rmse',
+        transformacao: 'nenhuma',
+        tipo_de_metrica: 'calibracao',
+        natureza_do_escore: 'probabilidade-em-avaliacao',
+        numerador: null,
+        valor: 5.0,
+        intervalo: semIntervalo,
+      });
+    })).toContain('metrica-incoerente');
+  });
+
+  it.fails('V4 (C6 · RSV-0085): logaritmo de brier (max 1 -> ln <= 0) nao deve aceitar valor +5.0', () => {
+    expect(regras('resultado', (d) => {
+      Object.assign(d, {
+        metrica: 'log-brier',
+        familia_da_metrica: 'brier',
+        transformacao: 'logaritmo',
+        tipo_de_metrica: 'calibracao',
+        natureza_do_escore: 'probabilidade-em-avaliacao',
+        numerador: null,
+        valor: 5.0,
+        intervalo: semIntervalo,
+      });
+    })).toEqual(['metrica-fora-do-limite']);
+  });
+
+  it.fails('V5a (C4 · RSV-0086): "intervalo de temperatura" ou "desvio de temperatura" sem GRZ nao deve aceitar °C em unidade_da_leitura', () => {
+    expect(regras('incerteza-de-entrada', (d) => {
+      Object.assign(d.entradas[3], { grandeza: 'intervalo de temperatura', unidade: 'K', unidade_da_leitura: '°C' });
+    })).toEqual(['unidade-da-incerteza']);
+  });
+
+  it.fails('V5b (C4 · RSV-0086): valor legitimo "temperatura de descarga com aumento de carga" sem GRZ nao deve ter °C recusado', () => {
+    expect(regras('incerteza-de-entrada', (d) => {
+      Object.assign(d.entradas[3], { grandeza: 'temperatura de descarga com aumento de carga', unidade: 'K', unidade_da_leitura: '°C' });
+    })).toEqual([]);
+  });
+
+  it.fails('V6 (C6 · RSV-0085): transformacao adimensional ("reducao-relativa") de rmse nao deve aceitar unidade dimensional "kPa"', () => {
+    expect(regras('resultado', (d) => {
+      Object.assign(d, {
+        metrica: 'rmse-reducao-relativa',
+        familia_da_metrica: 'rmse',
+        transformacao: 'reducao-relativa',
+        tipo_de_metrica: 'continua',
+        numerador: null,
+        valor: 0.5,
+        grz: 'GRZ-0001',
+        unidade: 'kPa',
+        intervalo: semIntervalo,
+      });
+    })).toContain('unidade-invalida');
   });
 });
