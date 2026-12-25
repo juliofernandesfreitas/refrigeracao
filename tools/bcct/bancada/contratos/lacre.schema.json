@@ -15,6 +15,7 @@
     "regra_de_sorteio",
     "guarda",
     "acesso_aos_casos",
+    "oraculos",
     "autorizacao_abertura"
   ],
   "properties": {
@@ -39,8 +40,24 @@
       "uniqueItems": true,
       "items": {"$ref": "comum.schema.json#/$defs/frente"}
     },
+    "oraculos": {
+      "description": "Os oráculos lacrados: identidade, grau de independência e quantos casos cada um responde (cada caso tem um oráculo). Sem resposta, caminho nem hash. O id não descreve o caso. Vazio: lista vazia.",
+      "type": "array",
+      "minItems": 0,
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": ["id", "versao", "independencia", "casos"],
+        "properties": {
+          "id": {"$ref": "https://bcct.invalid/esquemas/comum.schema.json#/$defs/nomeCurto"},
+          "versao": {"type": "integer", "minimum": 1},
+          "independencia": {"enum": ["matematica", "implementacao", "dados", "modelo", "experimento", "campo"]},
+          "casos": {"type": "integer", "minimum": 1}
+        }
+      }
+    },
     "autorizacao_abertura": {
-      "description": "Decisão do Júlio, escrita por pessoa. IA nunca preenche.",
+      "description": "Decisão do Júlio, em documento de autor humano da frente julio. IA nunca preenche.",
       "anyOf": [{"$ref": "https://bcct.invalid/esquemas/comum.schema.json#/$defs/decisaoDoJulio"}, {"type": "null"}]
     }
   },

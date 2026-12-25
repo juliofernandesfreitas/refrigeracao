@@ -8,7 +8,7 @@
  */
 import { readFileSync, readdirSync } from 'node:fs';
 import { join } from 'node:path';
-import { textoIntervalo, vazio, type Dominio, type EixoDominio, type Intervalo } from '../dominios';
+import { contemODominio, textoIntervalo, vazio, type Dominio, type EixoDominio, type Intervalo } from '../dominios';
 import { CLASSE_DIMENSIONAL, unidadeAceita, type GrandezaSemantica } from '../grandezas';
 import { formaSimbolica, lerUnidade, paraSIExato, type Unidade } from '../unidades';
 import { lerYaml } from '../validador';
@@ -104,6 +104,67 @@ export function lerDominio(raiz: string, d: DominioEscrito, erro: (mensagem: str
   }));
   return { eixos, categorias: d.categorias ?? {}, excluidas, restricoes: [], condicoesDeContorno: [], hipoteses: [] };
 }
+
+const NUNCA: Intervalo = { min: 0, max: 0, minIncluso: false, maxIncluso: false };
+const LIVRE: Intervalo = { min: -Infinity, max: Infinity, minIncluso: false, maxIncluso: false };
+const intersecao = (a: Intervalo, b: Intervalo): Intervalo => {
+  const min = Math.max(a.min, b.min);
+  const max = Math.min(a.max, b.max);
+  return { min, max, minIncluso: (a.min < min || a.minIncluso) && (b.min < min || b.minIncluso), maxIncluso: (a.max > max || a.maxIncluso) && (b.max > max || b.maxIncluso) };
+};
+
+/**
+ * Por que o domínio avaliado não cabe no do oráculo; lista vazia quando cabe. Os dois declaram os mesmos eixos e as mesmas
+ * categorias: o que um lado cala não se compara, e calar não pode valer como caber. `pendentes` são os nomes que o
+ * resultado registrou em dominio_pendencias. A contenção é a exata de dominios.ts, com bordas abertas e fechadas.
+ */
+export function foraDoDominio(avaliado: Dominio, oraculo: Dominio, pendentes: ReadonlySet<string>): string[] {
+  const motivos: string[] = [];
+  const calado = (nome: string) => { if (!pendentes.has(nome.toLowerCase())) motivos.push(`o oráculo limita ${nome}, e o domínio avaliado não o declara`); };
+  for (const [nome, valores] of Object.entries(avaliado.categorias)) {
+    if (!Object.hasOwn(oraculo.categorias, nome)) { motivos.push(`o oráculo não declara ${nome}`); continue; }
+    const sobra = valores.filter((v) => !oraculo.categorias[nome].includes(v));
+    if (sobra.length) motivos.push(`${nome}: ${sobra.join(', ')}, e o oráculo é de ${oraculo.categorias[nome].join(', ')}`);
+  }
+  for (const nome of Object.keys(oraculo.categorias)) if (!Object.hasOwn(avaliado.categorias, nome)) calado(nome);
+
+  const nomes = new Set(avaliado.eixos.map((e) => e.nome));
+  for (const e of oraculo.eixos) if (!nomes.has(e.nome)) calado(e.nome);
+  const semCategorias = { ...avaliado, categorias: {} };
+  /**
+   * O domínio `d` cabe na união das faixas? Só entram os eixos citados e os das exclusões do próprio domínio: os outros são
+   * livres dos dois lados, e incluí-los só faria a grade de comparação crescer.
+   */
+  const cabe = (d: Dominio, citados: readonly string[], faixas: readonly Intervalo[]) => {
+    const eixos = d.eixos.filter((e) => citados.includes(e.nome) || d.excluidas.some((x) => x.eixos[e.nome]));
+    return contemODominio({ ...d, eixos }, [], faixas.map((f) => ({ intervalos: Object.fromEntries(eixos.map((e) => [e.nome, citados.includes(e.nome) ? f : LIVRE])), categorias: {}, cv: '' })));
+  };
+  for (const e of avaliado.eixos) {
+    const outro = oraculo.eixos.find((y) => y.nome === e.nome && y.grandeza === e.grandeza);
+    if (!outro) { motivos.push(`${e.nome} (${e.grandeza}) não é eixo do oráculo`); continue; }
+    const r = cabe(semCategorias, [e.nome], outro.conjunto);
+    if (!r.contem) motivos.push(`${e.nome}: ${r.naoConferida ?? 'o domínio avaliado passa do domínio do oráculo'}`);
+  }
+  for (const x of oraculo.excluidas) {
+    if (!Object.keys(x.eixos).every((n) => nomes.has(n))) continue; // eixo calado: já recusado acima, ou pendência
+    // A parte do domínio avaliado que cai na região excluída precisa ser vazia: caber em faixa nenhuma.
+    const dentro = { ...semCategorias, eixos: avaliado.eixos.map((e) => (x.eixos[e.nome] ? { ...e, conjunto: e.conjunto.flatMap((i) => x.eixos[e.nome].map((j) => intersecao(i, j))).filter((i) => !vazio(i)) } : e)) };
+    const r = cabe(dentro, Object.keys(x.eixos), [NUNCA]);
+    if (!r.contem) motivos.push(r.naoConferida ?? `entra na região excluída do oráculo (${x.motivo})`);
+  }
+  return motivos;
+}
+
+// ------------------------------------------------------------------------------------------------ métricas
+
+/** Métricas com limite matemático. Só o nome conhecido, com ou sem complemento (rmse-pressao); as outras não têm limite. */
+const LIMITES_DA_METRICA: readonly { nome: RegExp; min: number; max: number }[] = [
+  { nome: /^(?:brier|ece)(?:-|$)/, min: 0, max: 1 },
+  { nome: /^(?:rmse|mse|mae|log-loss)(?:-|$)/, min: 0, max: Infinity },
+];
+/** O complemento que muda a conta tira o limite: skill score e variação podem ser negativos; Brier somado nas classes vai a 2. */
+const RE_DERIVADA = /-(?:skill|ganho|reducao|melhoria|diferenca|delta|variacao|vies|multiclasse)(?:-|$)/;
+export const limitesDaMetrica = (metrica: string) => (RE_DERIVADA.test(metrica) ? undefined : LIMITES_DA_METRICA.find((l) => l.nome.test(metrica)));
 
 // ------------------------------------------------------------------------------------------------ distribuições
 

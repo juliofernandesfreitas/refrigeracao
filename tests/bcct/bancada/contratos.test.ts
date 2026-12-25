@@ -416,7 +416,7 @@ describe('C6 · resultado', () => {
     expect(r((d) => { rmse(d); d.unidade = '%'; })).toEqual(['unidade-invalida']);
     expect(r((d) => { rmse(d); d.valor = null; })).toEqual(['valor']);
     expect(r((d) => { rmse(d); d.intervalo = { metodo: 'wilson', nivel: 0.95, inferior: 1, superior: 2, semente: null, justificativa: 'teste' }; })).toEqual(['intervalo']);
-    expect(r((d) => { rmse(d); d.metrica = 'brier'; })).toEqual(['metrica-de-calibracao']);
+    expect(r((d) => { rmse(d); d.metrica = 'brier'; d.valor = 0.2; })).toEqual(['metrica-de-calibracao']);
   });
 
   it('índice heurístico não vira probabilidade; “calibrada” exige a medição com casos observados', () => {

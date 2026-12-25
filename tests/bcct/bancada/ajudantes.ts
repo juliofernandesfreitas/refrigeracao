@@ -38,11 +38,11 @@ export function copia() {
 const FONTE_REAL = [{ ref: 'NIST-IR-7350-2006', local: 'p. 44' }];
 
 /** Documentos com cara de reais (ficticio: false), só na cópia temporária: o caminho completo, oráculo → resultado. */
-export function cenarioReal(mudarOraculo: (d: Doc) => void = () => {}) {
+export function cenarioReal(mudarOraculo: (d: Doc) => void = () => {}, csv = 'x,y\n1,2\n3,6\n') {
   const c = copia();
   const oraculo = { ...ler('oraculo'), ficticio: false, fontes: FONTE_REAL };
   oraculo.script = c.gravar(`${PASTA_ORACULOS}/o.py`, 'print("x,y")\n');
-  oraculo.saida = { ...c.gravar(`${PASTA_ORACULOS}/o.csv`, 'x,y\n1,2\n3,6\n'), formato: 'csv' };
+  oraculo.saida = { ...c.gravar(`${PASTA_ORACULOS}/o.csv`, csv), formato: 'csv' };
   mudarOraculo(oraculo);
   const manifesto = c.gravar(`${PASTA_ORACULOS}/o.yaml`, oraculo);
   const resultado = { ...ler('resultado'), ficticio: false };
@@ -60,8 +60,8 @@ export const experimental = (d: Doc) => { d.origem = 'dado-publicado'; d.indepen
 export const validacao = (d: Doc) => { d.classe = 'validacao-experimental'; d.independencia = 'experimento'; d.amostragem = 'casos-observados'; d.semente = null; };
 
 const pessoa = { frente: 'julio', tipo: 'humano', ferramenta: null, modelo: null };
-export const lacrado = (d: Doc) => { Object.assign(d, { versao: 2, substitui: { versao: 1, motivo: 'teste' }, estado: 'lacrado', quantidade: 20, sha256: 'a'.repeat(64), data_do_lacre: '2026-12-25', acesso_aos_casos: ['R-B'] }); };
-export const aberto = (d: Doc) => { lacrado(d); Object.assign(d, { versao: 3, substitui: { versao: 2, motivo: 'teste' }, estado: 'aberto', autor: pessoa, autorizacao_abertura: { data: '2026-12-25', por: 'Júlio' } }); };
+export const lacrado = (d: Doc) => { Object.assign(d, { versao: 2, substitui: { versao: 1, motivo: 'teste' }, estado: 'lacrado', quantidade: 20, sha256: 'a'.repeat(64), data_do_lacre: '2026-12-25', acesso_aos_casos: ['R-B'], oraculos: [{ id: 'oraculo-reservado', versao: 1, independencia: 'implementacao', casos: 20 }] }); };
+export const aberto = (d: Doc) => { lacrado(d); Object.assign(d, { versao: 3, substitui: { versao: 2, motivo: 'teste' }, estado: 'aberto', autor: { ...pessoa }, autorizacao_abertura: { data: '2026-12-25', por: 'Júlio' } }); };
 
 /** Resultado sobre conjunto reservado, com o lacre de teste gravado na cópia. */
 export function cenarioReservado(mudarLacre: (d: Doc) => void) {

@@ -11,10 +11,10 @@ import { createHash } from 'node:crypto';
 import { existsSync, readFileSync } from 'node:fs';
 import { join, normalize, sep } from 'node:path';
 import Ajv2020, { type ValidateFunction } from 'ajv/dist/2020';
-import { contemODominio, noDominio, type Dominio } from '../dominios';
+import { noDominio, type Dominio } from '../dominios';
 import { paraSIExato } from '../unidades';
 import { lerYaml } from '../validador';
-import { MEIA_LARGURA, abrangencia, divisor, lerDominio, problemaDaUnidade, semidefinidaPositiva, tentarUnidade, wilson95, type DominioEscrito, type Medida } from './medidas';
+import { MEIA_LARGURA, abrangencia, divisor, foraDoDominio, lerDominio, limitesDaMetrica, problemaDaUnidade, semidefinidaPositiva, tentarUnidade, wilson95, type DominioEscrito, type Medida } from './medidas';
 
 export const PASTA_CONTRATOS = 'tools/bcct/bancada/contratos';
 export const PASTA_ORACULOS = 'tools/bcct/oraculos';
@@ -71,13 +71,14 @@ interface Resultado extends Cabecalho {
   conjunto: string; lacre: Arquivo | null; amostragem: string; semente: number | null; dependencia_entre_casos: { independentes: boolean; grupos: number | null };
   total_de_casos: number; excluidos: { quantidade: number }[]; numerador: number | null; denominador: number; valor: number | null;
   grz: string | null; grz_justificativa?: string; unidade: string;
-  intervalo: { metodo: string; nivel: number | null; inferior: number | null; superior: number | null; semente: number | null } | null;
+  intervalo: { metodo: string; nivel: number | null; inferior: number | null; superior: number | null; semente: number | null; estimativa_fora_justificativa?: string } | null;
   dominio_avaliado: DominioEscrito | null; dominio_pendencias: { nome: string }[]; abrangencia: string;
   cobertura?: { espacamento_maximo: Record<string, { fontes?: Fonte[] }> };
   versoes: { autores_do_avaliado: string[]; referencia: string | null; oraculos: RefOraculo[] };
 }
 interface Lacre extends Cabecalho {
   estado: 'vazio' | 'lacrado' | 'aberto'; quantidade: number; sha256: string | null; data_do_lacre: string | null; acesso_aos_casos: string[];
+  oraculos: { id: string; versao: number; independencia: string; casos: number }[];
   autorizacao_abertura: { data: string } | null;
 }
 
@@ -471,13 +472,8 @@ function vinculo(x: Contexto, d: Resultado, o: RefOraculo, avaliado: Dominio | n
   if (c2.situacao !== 'congelado') erro('oraculo-nao-congelado', em, `${c2.id} está “${c2.situacao}”: congela-se antes de executar (BCCT-16 §7)`);
   if (c2.independencia !== d.independencia) erro('independencia-do-oraculo', em, `o oráculo é “${c2.independencia}”, e o resultado diz “${d.independencia}”; graus diferentes vão em resultados separados`);
   if (!avaliado || !c2.dominio) return;
-  const doOraculo = lerDominio(x.raiz, c2.dominio, () => {});
-  for (const e of avaliado.eixos) {
-    const outro = doOraculo.eixos.find((y) => y.nome === e.nome && y.grandeza === e.grandeza);
-    if (!outro) { erro('dominio-fora-do-oraculo', em, `${e.nome} (${e.grandeza}) não é eixo do domínio de ${c2.id}`); continue; }
-    const regioes = outro.conjunto.map((i) => ({ intervalos: { [e.nome]: i }, categorias: {}, cv: '' }));
-    if (!contemODominio({ eixos: [e], categorias: {}, excluidas: [], restricoes: [], condicoesDeContorno: [], hipoteses: [] }, [], regioes).contem) erro('dominio-fora-do-oraculo', em, `${e.nome}: o domínio avaliado passa do domínio de ${c2.id}`);
-  }
+  const pendentes = new Set(d.dominio_pendencias.map((p) => p.nome.toLowerCase()));
+  for (const motivo of foraDoDominio(avaliado, lerDominio(x.raiz, c2.dominio, () => {}), pendentes)) erro('dominio-fora-do-oraculo', em, `${c2.id}: ${motivo}`);
 }
 
 /** Conjunto reservado só com lacre aberto pelo Júlio, e nunca com regras escritas por quem viu os casos (BCCT-16 §5.2). */
@@ -492,7 +488,16 @@ function reserva(x: Contexto, d: Resultado) {
   if (!l) return;
   if (l.estado !== 'aberto') { erro('lacre-nao-aberto', '/lacre', `o lacre está “${l.estado}”: sem abertura autorizada não há resultado`); return; }
   if (d.data < l.autorizacao_abertura!.data) erro('lacre-nao-aberto', '/data', 'o resultado é anterior à abertura');
-  if (d.total_de_casos > l.quantidade) erro('contagem', '/total_de_casos', `${d.total_de_casos} casos, e o lacre tem ${l.quantidade}`);
+  // O grau vem do lacre, declarado antes de haver resultado: o C6 não o escolhe. Vale também para oráculo com manifesto.
+  d.versoes.oraculos.forEach((o, i) => {
+    const em = `/versoes/oraculos/${i}`;
+    const lacrado = l.oraculos.find((y) => y.id === o.id && y.versao === o.versao);
+    if (!lacrado) erro('oraculo-fora-do-lacre', em, `${o.id}, versão ${o.versao}, não está no lacre`);
+    else if (lacrado.independencia !== d.independencia) erro('independencia-do-oraculo', em, `o lacre declara “${lacrado.independencia}” para ${o.id}, e o resultado diz “${d.independencia}”`);
+  });
+  const citados = l.oraculos.filter((y) => d.versoes.oraculos.some((o) => o.id === y.id && o.versao === y.versao));
+  const casos = citados.reduce((s, y) => s + y.casos, 0);
+  if (citados.length && d.total_de_casos > casos) erro('contagem', '/total_de_casos', `${d.total_de_casos} casos, e os oráculos citados têm ${casos} no lacre`);
   const viram = d.versoes.autores_do_avaliado.filter((a) => l.acesso_aos_casos.includes(a));
   if (viram.length) erro('autor-viu-o-reservado', '/versoes/autores_do_avaliado', `${viram.join(', ')} viu os casos e escreveu as regras avaliadas`);
 }
@@ -515,9 +520,11 @@ function contagem(x: Contexto, d: Resultado) {
   }
   const esperado = d.numerador === null ? null : d.numerador / d.denominador;
   if (d.valor === null || (esperado !== null && Math.abs(d.valor - esperado) > 5e-5)) erro('valor', '/valor', esperado === null ? 'há casos avaliados, e falta o valor' : `esperado ${esperado.toFixed(4)}`);
+  limites(d, erro);
   const i = d.intervalo;
   if (!i) { erro('intervalo', '/intervalo', 'com casos avaliados, declare o intervalo ou nao-aplicavel, com a justificativa'); return; }
   if (i.metodo === 'nao-aplicavel') {
+    if (i.estimativa_fora_justificativa !== undefined) erro('estimativa-fora-do-intervalo', '/intervalo', 'nao-aplicavel não tem intervalo de onde a estimativa saia');
     if ([i.nivel, i.inferior, i.superior, i.semente].some((v) => v !== null)) erro('intervalo', '/intervalo', 'nao-aplicavel não tem números');
     return;
   }
@@ -525,10 +532,27 @@ function contagem(x: Contexto, d: Resultado) {
   if (i.metodo === 'bootstrap-conglomerado' && !((grupos ?? 0) >= 2)) erro('intervalo', '/intervalo', 'bootstrap por conglomerado exige ao menos dois grupos');
   if (i.metodo.startsWith('bootstrap') !== (i.semente !== null)) erro('intervalo', '/intervalo/semente', 'bootstrap exige semente, e só ele');
   if (i.nivel === null || i.inferior === null || i.superior === null || i.inferior > i.superior || (proporcao && (i.inferior < 0 || i.superior > 1))) { erro('intervalo', '/intervalo', 'nível e limites, em ordem; em proporção, entre 0 e 1'); return; }
-  if (i.metodo !== 'wilson') return;
+  // Wilson sempre contém a proporção amostral, e a conta refeita abaixo já o garante. Nos outros métodos a estimativa pode
+  // sair do intervalo (percentil do bootstrap com viés, estimativa ponderada): é raro, e precisa ser explicado.
+  const explicada = i.estimativa_fora_justificativa !== undefined;
+  if (i.metodo === 'wilson') {
+    if (explicada) erro('estimativa-fora-do-intervalo', '/intervalo', 'o intervalo de Wilson sempre contém a proporção amostral');
+  } else {
+    const fora = d.valor !== null && (d.valor < i.inferior || d.valor > i.superior);
+    if (fora !== explicada) erro('estimativa-fora-do-intervalo', '/intervalo', fora ? `${d.valor} fora de ${i.inferior} a ${i.superior}: explique em estimativa_fora_justificativa ou corrija` : 'a estimativa está no intervalo: não há o que justificar');
+    return;
+  }
   if (d.numerador === null || i.nivel !== 0.95) { erro('intervalo', '/intervalo', 'Wilson é para proporção, no nível 0,95'); return; }
   const w = wilson95(d.numerador, d.denominador);
   if (Math.abs(i.inferior - w.inferior) > 5e-5 || Math.abs(i.superior - w.superior) > 5e-5) erro('intervalo', '/intervalo', `Wilson 95 %: ${w.inferior.toFixed(4)} a ${w.superior.toFixed(4)}`);
+}
+
+/** Valor e intervalo dentro do que a métrica conhecida pode valer. Métrica desconhecida ou derivada não tem limite. */
+function limites(d: Resultado, erro: Erro) {
+  const l = limitesDaMetrica(d.metrica);
+  if (!l) return;
+  const fora = [d.valor, d.intervalo?.inferior, d.intervalo?.superior].filter((v): v is number => typeof v === 'number' && (v < l.min || v > l.max));
+  if (fora.length) erro('metrica-fora-do-limite', '/valor', `${d.metrica} vai de ${l.min} a ${l.max === Infinity ? '+∞' : l.max}, e o documento traz ${fora.join(', ')}`);
 }
 
 // ------------------------------------------------------------------------------------------------ C7 · lacre
@@ -537,8 +561,14 @@ function lacre({ erro }: Contexto, d: Lacre) {
   const vazio = d.estado === 'vazio';
   const aberto = d.estado === 'aberto';
   if (d.versao !== { vazio: 1, lacrado: 2, aberto: 3 }[d.estado]) erro('transicao-do-lacre', '/estado', 'versão 1 vazio, 2 lacrado, 3 aberto: não pula nem volta; conjunto novo é lacre novo');
-  if (vazio !== (d.sha256 === null) || vazio !== (d.data_do_lacre === null) || vazio !== (d.quantidade === 0) || (vazio && d.acesso_aos_casos.length > 0)) erro('lacre-incoerente', '/estado', 'vazio: quantidade 0, sem hash, data nem acesso; lacrado e aberto: quantidade, hash e data');
+  if (vazio !== (d.sha256 === null) || vazio !== (d.data_do_lacre === null) || vazio !== (d.quantidade === 0) || (vazio && d.acesso_aos_casos.length + d.oraculos.length > 0)) erro('lacre-incoerente', '/estado', 'vazio: quantidade 0, sem hash, data, acesso nem oráculos; lacrado e aberto: quantidade, hash e data');
   if (aberto !== (d.autorizacao_abertura !== null)) erro('lacre-incoerente', '/autorizacao_abertura', 'aberto exige a autorização do Júlio, e só ele tem');
+  if (!vazio) {
+    const casos = d.oraculos.reduce((s, o) => s + o.casos, 0);
+    if (casos !== d.quantidade) erro('oraculos-do-lacre', '/oraculos', `os oráculos respondem ${casos} casos, e o lacre tem ${d.quantidade}`);
+    if (new Set(d.oraculos.map((o) => `${o.id} ${o.versao}`)).size !== d.oraculos.length) erro('oraculos-do-lacre', '/oraculos', 'o mesmo oráculo aparece duas vezes: um oráculo tem um grau só');
+  }
   if (d.autorizacao_abertura && d.autor.tipo === 'ia') erro('ia-nao-autoriza-abertura', '/autorizacao_abertura', 'só pessoa escreve a autorização de abertura');
+  else if (aberto && d.autor.frente !== 'julio') erro('abertura-so-do-julio', '/autor/frente', `o lacre é aberto pela frente julio, não por ${d.autor.frente}`);
   if (d.autorizacao_abertura && d.data_do_lacre && d.autorizacao_abertura.data < d.data_do_lacre) erro('lacre-incoerente', '/autorizacao_abertura/data', 'abertura anterior ao lacre');
 }

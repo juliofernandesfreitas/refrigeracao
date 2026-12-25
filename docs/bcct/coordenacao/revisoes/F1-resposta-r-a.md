@@ -21,14 +21,14 @@ Testes: [`probes-r-b.test.ts`](../../../../tests/bcct/bancada/probes-r-b.test.ts
 | Achado | Situação | O que mudou e por quê | Regra e teste |
 |---|---|---|---|
 | **B1** Saída igual ao script | Aceito | Recusa o mesmo caminho e também uma cópia com outro nome (mesmo hash) | `saida-igual-ao-script`; P1 |
-| **B2** Resultado sem vínculo com o oráculo | Aceito | C6 cita o manifesto C2 e dois hashes, do manifesto e da saída. O validador abre o manifesto e confere identidade, versão, congelamento, independência e domínio | `oraculo-sem-vinculo`, `oraculo-nao-congelado`, `independencia-do-oraculo`, `dominio-fora-do-oraculo`; “vínculo com o oráculo” |
+| **B2** Resultado sem vínculo com o oráculo | Aceito | C6 cita o manifesto C2 e dois hashes, do manifesto e da saída. O validador abre o manifesto e confere identidade, versão, congelamento, independência e domínio | `oraculo-sem-vinculo`, `oraculo-nao-congelado`, `independencia-do-oraculo`, `dominio-fora-do-oraculo`; “vínculo com o oráculo”. **Completado depois** (brechas 1 e 3) |
 | **B3** CoolProp no script; autoria e modelo | Aceito com ajuste | O script também é lido. **Ajustes:** REFPROP não é igual a CoolProp: vai até “dados” (BCCT-12 §7.9), porque a tabela do app não sai dele. O modelo aceita “não exposto pelo ambiente” e recusa palpite. A autoria por frente vale só para documento real | `dependencia-nao-declarada`, `biblioteca-limita-a-independencia`, `modelo-nao-declarado`, `modelo-adivinhado`, `autoria-fora-da-frente`; “CoolProp e REFPROP”, “autor”, “autoria por frente” |
 | **B4** Duas classes e experimento simulado | Aceito | Seis classes, cada uma com a independência que admite. Experimento e campo só com casos observados. Solução analítica é só independência matemática | `classe-incoerente`, `empirico-com-simulado`, `regressao-nao-e-oraculo`, `independencia-incoerente`; P7, “a classe e o grau” |
 | **B5** Domínio em texto livre | Aceito com ajuste | C2, C4 e C6 usam o domínio estruturado do registro, e a saída do C2 é conferida ponto a ponto. **Ajustes:** C6 declara só `pontual` ou `regional`, porque “abrangente” é conclusão do compilador. Sem GRZ, a variável vira pendência, e o documento não congela | `dominio-*`, `saida-fora-do-dominio`, `entrada-sem-eixo`, `abrangencia-sem-base`; “domínio”, “entrada fora do domínio” |
 | **B6** Só proporção com Wilson | Aceito com ajuste | Proporção, métrica contínua e calibração; Wilson só em casos independentes. **Ajustes:** entram `probabilidade-em-avaliacao`, sem a qual a calibração exigiria uma probabilidade já calibrada, e a declaração de dependência entre casos, com os grupos. “Calibrada” exige um C6 de calibração congelado, com casos observados | `heuristica-nao-e-probabilidade`, `calibracao-sem-evidencia`, `metrica-de-calibracao`, `dependencia-entre-casos`, `intervalo-supoe-independencia`; “índice heurístico”, “grade”, “métrica contínua” |
 | **B7** Metrologia em C4 | Aceito com ajuste | Modelos constante, relativo e combinado; t de Student e em U; Tipo A com graus finitos; correlação por referência de calibração. **Ajustes** em P5 e P6a, explicados abaixo | `graus-de-liberdade`, `k-incoerente`, `abrangencia-incoerente`, `unidade-da-incerteza`, `modelo-incoerente`, `correlacao-nao-declarada`; P4, P5, P6 |
 | **B8** Lacunas em C3 | Aceito | “sem-mudanca” aceita magnitude nula, zero ou variação dentro de tolerância declarada com fonte. Magnitude em ponto ou faixa. `substitui` em todos os contratos | `sem-mudanca-incoerente`, `magnitude-invalida`, `versao-sem-historico`; P3 |
-| **B9** Lacre do conjunto reservado | Aceito | C7 novo, só com o formato. Nenhum lacre real criado. O oráculo reservado vai sem caminho e sem hash: não precisa ser público | `lacre-ausente`, `lacre-nao-aberto`, `hash-reservado-exposto`, `autor-viu-o-reservado`, `transicao-do-lacre`, `ia-nao-autoriza-abertura`; P8, “vazio, lacrado e aberto” |
+| **B9** Lacre do conjunto reservado | Aceito | C7 novo, só com o formato. Nenhum lacre real criado. O oráculo reservado vai sem caminho e sem hash: não precisa ser público | `lacre-ausente`, `lacre-nao-aberto`, `hash-reservado-exposto`, `autor-viu-o-reservado`, `transicao-do-lacre`, `ia-nao-autoriza-abertura`; P8, “vazio, lacrado e aberto”. **Completado depois** (brechas 2 e 6) |
 | **B10** Rastreabilidade de fontes | Aceito com ajuste | Marcadores de pendência, acesso direto, situação da fonte e direitos do dado publicado. **Ajustes:** “?” só conta no lugar de número ou referência, não em título. Acesso não direto só bloqueia documento congelado. Fonte não vigente é aceita com nota, porque a edição mais nova não é automaticamente a melhor (CLAUDE.md, diretriz 5) | `fonte-a-confirmar`, `fonte-sem-acesso-direto`, `fonte-nao-vigente`, `direitos-ausentes`; P2, “fonte não vigente” |
 | **B11** Travas de escopo | Aceito com ajuste | Indicadores declarados no próprio documento, condições extras com definição, frentes futuras, sem lista fechada de unidades. **Ajuste:** aberto não é solto: “outra” exige descrição, grandeza sem GRZ exige justificativa, e frente nova entra por decisão registrada | `condicao-sem-descricao`, `indicador-inexistente`, `grandeza-sem-identidade`; “a lista de indicadores é aberta”, P6a |
 
@@ -69,6 +69,21 @@ Contra a 0.2, **8 dos 9 `it.fails` deixam de falhar** (P1 a P5, P6b, P7 e P8), e
 
 Os três surgiram durante a escrita da 0.2 e têm teste. O primeiro e o último mostram onde vale a R-B atacar: a passagem de unidades e nomes entre documentos.
 
+## Seis brechas achadas pela sessão integradora no `151d201`
+
+As seis foram reproduzidas antes de corrigir: todas passavam sem nenhuma recusa. Cada uma tem teste com a regra específica e o caso legítimo ao lado, em [`brechas-integracao.test.ts`](../../../../tests/bcct/bancada/brechas-integracao.test.ts).
+
+| # | Brecha | Correção | Regra |
+|---|---|---|---|
+| 1 | Categorias do domínio não eram comparadas | Cada categoria do resultado precisa caber no oráculo, inclusive em domínio só de categorias. **Além do pedido:** categoria ou eixo que só um dos lados declara também é recusado, porque omitir `fluido` era outro caminho para a mesma brecha | `dominio-fora-do-oraculo` |
+| 2 | Reservado com campos nulos aceitava validação experimental | O C7 declara, por oráculo, identidade, grau e quantidade de casos, sem caso nem hash. O C6 confere os três | `independencia-do-oraculo`, `oraculo-fora-do-lacre`, `contagem`, `oraculos-do-lacre` |
+| 3 | Domínio avaliado entrava em região excluída do oráculo | Comparação exata, com bordas e com as exclusões do próprio resultado. Conferida contra força bruta em 1000 pares de domínios sorteados | `dominio-fora-do-oraculo` |
+| 4 | Estimativa fora do próprio intervalo | **Não é proibida, precisa ser explicada.** Em Wilson nunca acontece. No percentil do bootstrap com viés, acontece: com 10 faixas de 10 casos e ECE = 0, a chance de o ECE reamostrado voltar a zero é (252/1024)¹⁰, muito menor que 2,5 %, e o limite inferior fica acima da estimativa | `estimativa-fora-do-intervalo` |
+| 5 | Brier acima de 1 e RMSE negativo | Limites só para `brier`, `ece`, `rmse`, `mse`, `mae` e `log-loss`, no valor e no intervalo. Log-loss acima de 1, viés negativo, skill score e Brier multiclasse continuam aceitos | `metrica-fora-do-limite` |
+| 6 | Pessoa da frente `integracao` abria o lacre | O lacre aberto exige autor humano da frente `julio`. A integração continua podendo gravar o vazio e o lacrado | `abertura-so-do-julio` |
+
+**Limites que ficam.** O grau no lacre é declarado, não provado; a prova depende de conferir o oráculo na abertura. O domínio de oráculo reservado não é comparado, porque não é público. A categoria declarada no C2 não é conferida contra as colunas de rótulo da saída.
+
 ## Para a sessão integradora
 
 A R-A não editou estes arquivos.
@@ -81,7 +96,7 @@ A R-A não editou estes arquivos.
 
 **`BCCT-16`**
 - §5.1: “C1–C6” passa a “C1–C7”.
-- §5.2: citar o C7 como formato do lacre, com os estados vazio, lacrado e aberto, e o resultado reservado sem caminho nem hash do oráculo.
+- §5.2: citar o C7 como formato do lacre, com os estados vazio, lacrado e aberto, os graus dos oráculos declarados no lacre e o resultado reservado sem caminho nem hash do oráculo.
 - §5.3: `tools/bcct/bancada/resultados/` (R-A) e `tools/bcct/bancada/lacres/` (Júlio ou integração). As pastas ainda não existem.
 - §5.5: acrescentar o C7; atualizar C2 (vínculo, domínio, tolerância), C4 (modelo em função da leitura) e C6 (seis classes, tipo de métrica, lacre).
 - §7, Fase 1: “C2, C3, C4 e C6” passa a incluir o C7.
@@ -90,12 +105,13 @@ A R-A não editou estes arquivos.
 **Ressalvas a propor no quadro**
 - Faltam GRZ para diferença de temperatura, pressão manométrica, corrente, potência, vazão mássica, capacidade e outras (lista em `contratos.md`). Bloqueia congelar documentos com esses eixos na Fase 3.
 - Wilson (1927) sem fonte primária aberta.
-- Autoria e transição do lacre são declaradas; a prova está só no histórico do Git.
+- Autoria, transição do lacre e grau dos oráculos lacrados são declarados; a prova está só no histórico do Git.
 
 ## Decisões do Júlio no aceite
 
 Nenhuma impediu a entrega. São escolhas da 0.2 que o aceite confirma ou muda:
 
 1. Documento com domínio sem GRZ pode ser proposto, mas não congelado.
-2. O C7 real pode ser gravado pelo Júlio ou pela integração; a autorização de abertura, só pelo Júlio.
+2. O C7 vazio ou lacrado pode ser gravado pelo Júlio ou pela integração; o aberto, só pela frente `julio` (agora regra).
 3. Fonte não vigente é aceita em documento congelado se a nota disser por que serve.
+4. Resultado e oráculo declaram os mesmos eixos e as mesmas categorias. Um oráculo que vale para qualquer fluido precisa, então, listar os fluidos quando o resultado declarar o seu.

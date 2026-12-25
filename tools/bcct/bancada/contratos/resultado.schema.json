@@ -115,7 +115,11 @@
             "inferior": {"anyOf": [{"type": "number"}, {"type": "null"}]},
             "superior": {"anyOf": [{"type": "number"}, {"type": "null"}]},
             "semente": {"anyOf": [{"type": "integer", "minimum": 0}, {"type": "null"}]},
-            "justificativa": {"$ref": "comum.schema.json#/$defs/texto"}
+            "justificativa": {"$ref": "comum.schema.json#/$defs/texto"},
+            "estimativa_fora_justificativa": {
+              "description": "Só quando o valor fica fora do próprio intervalo, e só em método que permite isso (bootstrap percentil com viés, estimativa ponderada): por que ele ficou fora.",
+              "$ref": "comum.schema.json#/$defs/texto"
+            }
           }
         },
         {"type": "null"}
