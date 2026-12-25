@@ -24,12 +24,12 @@ evidencias:
   local: docs/bcct/coordenacao/r-a.md
   nota: 'pendências do gerador'
 criterio_de_encerramento: 'Contrato para a máquina sem falha aceito pelo Júlio, com validação e teste, e o gerador aceitando dado real só por ele.'
-proxima_acao: 'A R-B propõe os valores com fonte e página (fila F2-RB-2, item 7); a R-A propõe o contrato.'
+proxima_acao: 'A R-B confere o contrato C8 proposto (fila F2-RB-2, item 10) e busca os valores (item 7); depois, aceite do Júlio.'
 etapa_prevista: 'Fase 2 da etapa R'
 responsavel: Júlio (decisão)
 dependencias: [RSV-0090]
 verificacao:
-  computacional: nenhuma
+  computacional: 'o contrato proposto e a ligação com o gerador têm teste'
   validacao_empirica: nenhuma
   revisao_humana: nenhuma (R0)
   autorizacao_uso: não se aplica
@@ -38,5 +38,8 @@ limitacoes_residuais: []
 historico:
 - data: '2026-12-25'
   evento: 'Aberto na integração do PR 164.'
+  estado: Aberta
+- data: '2026-12-25'
+  evento: 'Contrato C8 proposto pela R-A e integrado como proposta (PR 171). Recusa documento real até a conferência da R-B e o aceite do Júlio.'
   estado: Aberta
 atualizado: '2026-12-25'

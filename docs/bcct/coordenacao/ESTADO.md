@@ -6,7 +6,7 @@ Leia primeiro: [`CLAUDE.md`](../../../CLAUDE.md), este arquivo e o [BCCT-16](../
 |---|---|
 | Fase | **2 · Paralelo**, aberta pelo Júlio em 2026-12-25. A Fase 1 está encerrada; as fases 3 e 4 não foram abertas |
 | Base comum (B0) | `f72a7dc`, em `bcct/r-integracao`, aceita pelo Júlio |
-| Frente R-A (Claude Code) | Contratos **0.3 em vigor**; GRZ-0013 a 0024 e a propagação de incerteza integradas. Próximo: gerador do banco sintético, com tabela fictícia e marcada |
+| Frente R-A (Claude Code) | Contratos **0.3 em vigor**; GRZ-0013 a 0024, propagação de incerteza, gerador do banco sintético e métricas integrados. Contrato C8, da máquina sem falha, integrado **como proposta**: não vale para documento real |
 | Frente R-B (Antigravity) | **Pausada, à espera dele.** O Júlio decidiu em 2026-12-25 pular o que depende da R-B e acumular tudo na [fila F2-RB-2](tarefas/F2-rb-2-fila-acumulada.md) (RSV-0090) |
 | Integração | Cada merge em `bcct/r-integracao` depende de autorização do Júlio |
 | Sessão integradora | Uma só publica em `bcct/r-integracao`: a do Claude Code que abriu os PRs #154 e #155 (`session_01AfHunu9yqKt9rb8g2SPfvS`), autorizada pelo Júlio em 2026-12-25. Outra sessão propõe a mudança ao Júlio e não faz push nesta branch |
@@ -65,3 +65,5 @@ As decisões do Júlio estão no [BCCT-16](../BCCT-16-PROTOCOLO-MULTIAGENTE.md),
 | 2026-12-25 | Júlio | Autorizou juntar o PR #164 |
 | 2026-12-25 | Claude Code, integração | PR #164 integrado (`85fde82`), sem revisão cruzada; RSV-0092 aberta |
 | 2026-12-25 | Claude Code, R-A | Contrato C8, da máquina sem falha, proposto a pedido do Júlio (`a7c7701`, PR #171). Não está em vigor |
+| 2026-12-25 | Júlio | Autorizou juntar o PR #171, com o C8 ainda como proposta |
+| 2026-12-25 | Claude Code, integração | PR #171 integrado (`a83ea40`), sem revisão cruzada; RSV-0093 aberta |

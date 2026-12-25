@@ -6467,7 +6467,68 @@
     }
    ],
    "criterio_de_encerramento": "Contrato para a máquina sem falha aceito pelo Júlio, com validação e teste, e o gerador aceitando dado real só por ele.",
-   "proxima_acao": "A R-B propõe os valores com fonte e página (fila F2-RB-2, item 7); a R-A propõe o contrato.",
+   "proxima_acao": "A R-B confere o contrato C8 proposto (fila F2-RB-2, item 10) e busca os valores (item 7); depois, aceite do Júlio.",
+   "etapa_prevista": "Fase 2 da etapa R",
+   "responsavel": "Júlio (decisão)",
+   "dependencias": [
+    "RSV-0090"
+   ],
+   "verificacao": {
+    "computacional": "o contrato proposto e a ligação com o gerador têm teste",
+    "validacao_empirica": "nenhuma",
+    "revisao_humana": "nenhuma (R0)",
+    "autorizacao_uso": "não se aplica",
+    "reverificacao": "nenhuma registrada"
+   },
+   "limitacoes_residuais": [],
+   "historico": [
+    {
+     "data": "2026-12-25",
+     "evento": "Aberto na integração do PR 164.",
+     "estado": "Aberta"
+    },
+    {
+     "data": "2026-12-25",
+     "evento": "Contrato C8 proposto pela R-A e integrado como proposta (PR 171). Recusa documento real até a conferência da R-B e o aceite do Júlio.",
+     "estado": "Aberta"
+    }
+   ],
+   "atualizado": "2026-12-25"
+  },
+  {
+   "id": "RSV-0093",
+   "titulo": "A tabela de sentidos não tem campo para o ponto de operação do ensaio",
+   "ids_relacionados": [
+    "RSV-0092"
+   ],
+   "origem": {
+    "fonte": "Proposta do contrato da máquina sem falha (PR 171)",
+    "data": "2026-12-25",
+    "etapa": "R",
+    "procedencia": "repositório"
+   },
+   "categoria": "metodologia de validação",
+   "prioridade": "alta",
+   "prioridade_origem": "proposta na abertura do cartão",
+   "estado": "Aberta",
+   "programa": "Fase 1 (registro e ferramentas)",
+   "descricao": "A C3 registra expansão, fluido, equipamento e regime, mas não as temperaturas, a umidade e as vazões impostas no ensaio. O C8 exige esses dados da máquina sem falha, e o gerador não tem com o que compará-los.",
+   "impacto": "A mesma máquina ensaiada a duas temperaturas externas pode ter o efeito de uma somado aos valores da outra, sem aviso.",
+   "condicoes": "Tabela real com a mesma máquina em mais de um ponto de operação e sem a diferença escrita em extras.",
+   "evidencias": [
+    {
+     "tipo": "codigo",
+     "local": "tools/bcct/bancada/contratos/tabela-de-sentidos.schema.json",
+     "nota": "condicoes, sem ponto de operação"
+    },
+    {
+     "tipo": "documento",
+     "local": "docs/bcct/coordenacao/contratos.md",
+     "nota": "o que o C8 não resolve"
+    }
+   ],
+   "criterio_de_encerramento": "C3 com ponto de operação obrigatório, em versão aceita, e o gerador recusando pontos diferentes, com teste.",
+   "proxima_acao": "R-A propõe na versão 0.4, junto com V1 a V6; até lá, a R-B escreve o ponto em extras, nos dois documentos.",
    "etapa_prevista": "Fase 2 da etapa R",
    "responsavel": "Júlio (decisão)",
    "dependencias": [
@@ -6484,7 +6545,7 @@
    "historico": [
     {
      "data": "2026-12-25",
-     "evento": "Aberto na integração do PR 164.",
+     "evento": "Aberto na integração do PR 171.",
      "estado": "Aberta"
     }
    ],
@@ -6492,19 +6553,19 @@
   }
  ],
  "totais": {
-  "cartoes": 92,
-  "ativos": 92,
+  "cartoes": 93,
+  "ativos": 93,
   "agrupados": 0,
-  "idsHistoricos": 102,
+  "idsHistoricos": 103,
   "porGrupo": {
-   "pendentes": 52,
+   "pendentes": 53,
    "reverificacao": 37,
    "limitacoes": 3,
    "resolvidas": 0
   },
   "porEstado": {
    "A confirmar": 8,
-   "Aberta": 42,
+   "Aberta": 43,
    "Em investigação": 0,
    "Planejada": 2,
    "Em correção": 0,
@@ -6518,12 +6579,12 @@
   {
    "rotulo": "alta",
    "porGrupo": {
-    "pendentes": 16,
+    "pendentes": 17,
     "reverificacao": 17,
     "limitacoes": 0,
     "resolvidas": 0
    },
-   "total": 33
+   "total": 34
   },
   {
    "rotulo": "média",
@@ -6560,12 +6621,12 @@
   {
    "rotulo": "metodologia de validação",
    "porGrupo": {
-    "pendentes": 8,
+    "pendentes": 9,
     "reverificacao": 8,
     "limitacoes": 1,
     "resolvidas": 0
    },
-   "total": 17
+   "total": 18
   },
   {
    "rotulo": "metrologia",
@@ -6652,12 +6713,12 @@
   {
    "rotulo": "Fase 1 (registro e ferramentas)",
    "porGrupo": {
-    "pendentes": 28,
+    "pendentes": 29,
     "reverificacao": 34,
     "limitacoes": 3,
     "resolvidas": 0
    },
-   "total": 65
+   "total": 66
   },
   {
    "rotulo": "Programa A",
@@ -6754,24 +6815,24 @@
   {
    "rotulo": "R",
    "porGrupo": {
-    "pendentes": 7,
+    "pendentes": 8,
     "reverificacao": 9,
     "limitacoes": 0,
     "resolvidas": 0
    },
-   "total": 16
+   "total": 17
   }
  ],
  "porProcedencia": [
   {
    "rotulo": "repositório",
    "porGrupo": {
-    "pendentes": 35,
+    "pendentes": 36,
     "reverificacao": 25,
     "limitacoes": 2,
     "resolvidas": 0
    },
-   "total": 62
+   "total": 63
   },
   {
    "rotulo": "repositório e conversa",

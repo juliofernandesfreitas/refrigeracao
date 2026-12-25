@@ -14,19 +14,19 @@
 
 | Grupo | Cartões |
 |---|---:|
-| Pendências abertas | 52 |
+| Pendências abertas | 53 |
 | Corrigidas, aguardando reverificação | 37 |
 | Limitações aceitas ou documentadas | 3 |
 | Histórico resolvido (corrigidas e reverificadas) | 0 |
-| **Cartões ativos** | **92** |
+| **Cartões ativos** | **93** |
 | Agrupados em outro cartão (fora da soma) | 0 |
 
-IDs históricos distintos vinculados aos cartões ativos: 102.
+IDs históricos distintos vinculados aos cartões ativos: 103.
 
 | Estado | Cartões |
 |---|---:|
 | A confirmar | 8 |
-| Aberta | 42 |
+| Aberta | 43 |
 | Em investigação | 0 |
 | Planejada | 2 |
 | Em correção | 0 |
@@ -37,14 +37,14 @@ IDs históricos distintos vinculados aos cartões ativos: 102.
 
 | Prioridade | Pendências abertas | Aguardando reverificação | Limitações aceitas | Resolvidas | Total |
 |---|---:|---:|---:|---:|---:|
-| alta | 16 | 17 | 0 | 0 | 33 |
+| alta | 17 | 17 | 0 | 0 | 34 |
 | média | 28 | 16 | 1 | 0 | 45 |
 | baixa | 8 | 4 | 2 | 0 | 14 |
 
 | Categoria | Pendências abertas | Aguardando reverificação | Limitações aceitas | Resolvidas | Total |
 |---|---:|---:|---:|---:|---:|
 | software/compilador | 6 | 12 | 1 | 0 | 19 |
-| metodologia de validação | 8 | 8 | 1 | 0 | 17 |
+| metodologia de validação | 9 | 8 | 1 | 0 | 18 |
 | metrologia | 6 | 6 | 0 | 0 | 12 |
 | dados e fontes | 9 | 2 | 0 | 0 | 11 |
 | observatório | 6 | 3 | 1 | 0 | 10 |
@@ -56,7 +56,7 @@ IDs históricos distintos vinculados aos cartões ativos: 102.
 
 | Programa | Pendências abertas | Aguardando reverificação | Limitações aceitas | Resolvidas | Total |
 |---|---:|---:|---:|---:|---:|
-| Fase 1 (registro e ferramentas) | 28 | 34 | 3 | 0 | 65 |
+| Fase 1 (registro e ferramentas) | 29 | 34 | 3 | 0 | 66 |
 | Programa A | 19 | 0 | 0 | 0 | 19 |
 | App | 5 | 3 | 0 | 0 | 8 |
 
@@ -69,15 +69,15 @@ IDs históricos distintos vinculados aos cartões ativos: 102.
 | K+ final | 4 | 8 | 0 | 0 | 12 |
 | L | 10 | 4 | 1 | 0 | 15 |
 | ACH-27 | 3 | 2 | 0 | 0 | 5 |
-| R | 7 | 9 | 0 | 0 | 16 |
+| R | 8 | 9 | 0 | 0 | 17 |
 
 | Procedência | Pendências abertas | Aguardando reverificação | Limitações aceitas | Resolvidas | Total |
 |---|---:|---:|---:|---:|---:|
-| repositório | 35 | 25 | 2 | 0 | 62 |
+| repositório | 36 | 25 | 2 | 0 | 63 |
 | repositório e conversa | 8 | 12 | 1 | 0 | 21 |
 | conversa recuperada | 9 | 0 | 0 | 0 | 9 |
 
-## Pendências abertas (52)
+## Pendências abertas (53)
 
 | ID | Prioridade | Estado | Título | IDs históricos | Próxima ação |
 |---|---|---|---|---|---|
@@ -96,7 +96,8 @@ IDs históricos distintos vinculados aos cartões ativos: 102.
 | [RSV-0067](#rsv-0067) | alta | Planejada | Bancada reservada de casos CV | — | Lacrar o primeiro conjunto quando houver casos, com guarda do Júlio. |
 | [RSV-0076](#rsv-0076) | alta | Aberta | ACH-02 · Na mesma tela, a lista de hipóteses e o simulador podem apontar causas diferentes | ACH-02 | Aguardar decisão do Júlio; não alterar regras de diagnóstico sem aprovação. |
 | [RSV-0090](#rsv-0090) | alta | Aberta | Antigravity indisponível: tabela de sentidos sem executor e correções sem segunda conferência | PQ-03 | O Antigravity confere a fila F2-RB-2 quando voltar; a integração a mantém atualizada. |
-| [RSV-0092](#rsv-0092) | alta | Aberta | Os valores da máquina sem falha não têm contrato nem fonte | RSV-0090 | A R-B propõe os valores com fonte e página (fila F2-RB-2, item 7); a R-A propõe o contrato. |
+| [RSV-0092](#rsv-0092) | alta | Aberta | Os valores da máquina sem falha não têm contrato nem fonte | RSV-0090 | A R-B confere o contrato C8 proposto (fila F2-RB-2, item 10) e busca os valores (item 7); depois, aceite do Júlio. |
+| [RSV-0093](#rsv-0093) | alta | Aberta | A tabela de sentidos não tem campo para o ponto de operação do ensaio | RSV-0092 | R-A propõe na versão 0.4, junto com V1 a V6; até lá, a R-B escreve o ponto em extras, nos dois documentos. |
 | [RSV-0002](#rsv-0002) | média | A confirmar | ACH-J02 · Promoção a E2 sem os requisitos documentais | ACH-J02 | Obter as sondas originais da auditoria da J e reexecutá-las contra o compilador atual (depende de autorização). |
 | [RSV-0005](#rsv-0005) | média | A confirmar | ACH-J05 · Experiência de campo sem método de confirmação | ACH-J05 | Obter as sondas originais da auditoria da J e reexecutá-las contra o compilador atual (depende de autorização). |
 | [RSV-0006](#rsv-0006) | média | A confirmar | ACH-J06 · Versões repetidas no histórico das entradas | ACH-J06 | Obter as sondas originais da auditoria da J e reexecutá-las contra o compilador atual (depende de autorização). |
@@ -2990,7 +2991,37 @@ Nenhum cartão.
 | Condições de ocorrência | Banco sintético com dados reais. Os testes atuais usam só valores fictícios marcados. |
 | Evidências | codigo: tools/bcct/bancada/banco.ts (o campo referencias do pedido); documento: docs/bcct/coordenacao/r-a.md (pendências do gerador) |
 | Critério de encerramento | Contrato para a máquina sem falha aceito pelo Júlio, com validação e teste, e o gerador aceitando dado real só por ele. |
-| Próxima ação | A R-B propõe os valores com fonte e página (fila F2-RB-2, item 7); a R-A propõe o contrato. |
+| Próxima ação | A R-B confere o contrato C8 proposto (fila F2-RB-2, item 10) e busca os valores (item 7); depois, aceite do Júlio. |
+| Etapa prevista | Fase 2 da etapa R |
+| Responsável | Júlio (decisão) |
+| Dependências | RSV-0090 |
+| Verificação computacional | o contrato proposto e a ligação com o gerador têm teste |
+| Validação empírica | nenhuma |
+| Revisão humana | nenhuma (R0) |
+| Autorização de uso | não se aplica |
+| Reverificação | nenhuma registrada |
+| Limitações residuais | — |
+| Histórico | 2026-12-25: Aberto na integração do PR 164. [Aberta] · 2026-12-25: Contrato C8 proposto pela R-A e integrado como proposta (PR 171). Recusa documento real até a conferência da R-B e o aceite do Júlio. [Aberta] |
+| Atualizado | 2026-12-25 |
+
+### RSV-0093
+
+**A tabela de sentidos não tem campo para o ponto de operação do ensaio**
+
+| Campo | Valor |
+|---|---|
+| IDs históricos e relacionados | RSV-0092 |
+| Origem | Proposta do contrato da máquina sem falha (PR 171) · 2026-12-25 · etapa R · procedência: repositório |
+| Categoria | metodologia de validação |
+| Prioridade | alta (proposta na abertura do cartão) |
+| Estado | Aberta |
+| Programa | Fase 1 (registro e ferramentas) |
+| Descrição | A C3 registra expansão, fluido, equipamento e regime, mas não as temperaturas, a umidade e as vazões impostas no ensaio. O C8 exige esses dados da máquina sem falha, e o gerador não tem com o que compará-los. |
+| Impacto | A mesma máquina ensaiada a duas temperaturas externas pode ter o efeito de uma somado aos valores da outra, sem aviso. |
+| Condições de ocorrência | Tabela real com a mesma máquina em mais de um ponto de operação e sem a diferença escrita em extras. |
+| Evidências | codigo: tools/bcct/bancada/contratos/tabela-de-sentidos.schema.json (condicoes, sem ponto de operação); documento: docs/bcct/coordenacao/contratos.md (o que o C8 não resolve) |
+| Critério de encerramento | C3 com ponto de operação obrigatório, em versão aceita, e o gerador recusando pontos diferentes, com teste. |
+| Próxima ação | R-A propõe na versão 0.4, junto com V1 a V6; até lá, a R-B escreve o ponto em extras, nos dois documentos. |
 | Etapa prevista | Fase 2 da etapa R |
 | Responsável | Júlio (decisão) |
 | Dependências | RSV-0090 |
@@ -3000,5 +3031,5 @@ Nenhum cartão.
 | Autorização de uso | não se aplica |
 | Reverificação | nenhuma registrada |
 | Limitações residuais | — |
-| Histórico | 2026-12-25: Aberto na integração do PR 164. [Aberta] |
+| Histórico | 2026-12-25: Aberto na integração do PR 171. [Aberta] |
 | Atualizado | 2026-12-25 |

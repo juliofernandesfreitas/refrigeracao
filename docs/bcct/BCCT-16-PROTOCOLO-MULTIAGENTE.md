@@ -1,6 +1,6 @@
 # BCCT-16 · Protocolo multiagente e plano da etapa R
 
-**Base de Conhecimento Científico e Técnico (BCCT)** · versão 1.9 · 2026-12-25
+**Base de Conhecimento Científico e Técnico (BCCT)** · versão 1.10 · 2026-12-25
 
 | Campo | Valor |
 |---|---|
@@ -171,6 +171,7 @@ O critério da R aceita o conjunto reservado vazio, com a regra de sorteio. Reco
 | C5 · Executor | Nome, portas com `GRZ` e unidade SI | Sim |
 | C6 · Resultado | Métrica (proporção, contínua ou calibração), contagem, intervalo, classe, grau de independência, domínio, vínculo com o oráculo e o lacre | Formato 0.3 aceito |
 | C7 · Lacre | Estado, quantidade, hash com sal, oráculos lacrados, quem viu os casos, autorização de abertura | Formato 0.3 aceito; nenhum lacre real |
+| C8 · Máquina sem falha | Valores de partida do banco sintético: condições, prova de que não havia falha, ponto de operação, valor com a escrita da fonte, fonte com página | **Proposta**, sem conferência da R-B nem aceite; recusa documento real |
 
 Guia: [`coordenacao/contratos.md`](coordenacao/contratos.md).
 
@@ -294,6 +295,8 @@ O aceite é do formato dos documentos. Não é validação científica e **não 
 
 *Frente R-B, em 2026-12-25.* O Júlio decidiu esperar o Antigravity: “se puder pular, pra quando o Antigravity voltar ele vem olhando tudo que tem que olhar, se puder acumular”. A R-A segue no que não depende da R-B, e a conferência se acumula na fila [F2-RB-2](coordenacao/tarefas/F2-rb-2-fila-acumulada.md). A decisão não dispensa a revisão cruzada: adia. O que está na fila não conta como revisado, e as fases 3 e 4 continuam fechadas.
 
+*Contrato C8, em 2026-12-25.* O Júlio pediu a proposta e autorizou juntar o PR #171. Isso não é o aceite do contrato: o C8 só entra em vigor com a conferência da R-B e um aceite próprio (§5.5).
+
 ---
 
 ## 9. Objetivo científico permanente e escopo operacional (regra permanente)
@@ -333,3 +336,4 @@ Registrar uma ideia não exige esperar a etapa atual terminar.
 | 1.7 | 2026-12-25 | Contratos 0.3 aceitos e frente R-B sem executor (§8). No §5.5, antes: “Formato 0.2 aceito” |
 | 1.8 | 2026-12-25 | Autorização do PR #162 (§8) |
 | 1.9 | 2026-12-25 | Decisão sobre a frente R-B (§8). Antes: “Quem assume a frente R-B continua sem decisão” |
+| 1.10 | 2026-12-25 | C8 em §5.5 e §8, como proposta |

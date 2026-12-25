@@ -75,5 +75,5 @@ Contagens dos documentos que mudaram:
 
 - achados: 26 → 27
 
-Testes: total 1136 → 1777; bcct 298 → 669; arquivos 82 → 115.
+Testes: total 1136 → 1814; bcct 298 → 706; arquivos 82 → 116.
 

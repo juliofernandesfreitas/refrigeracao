@@ -1,6 +1,6 @@
 # BCCT-14 · Relatório de execução da Fase 1
 
-**Base de Conhecimento Científico e Técnico (BCCT)** · versão 5.15 · 2026-12-25
+**Base de Conhecimento Científico e Técnico (BCCT)** · versão 5.16 · 2026-12-25
 
 | Campo | Valor |
 |---|---|
@@ -1825,6 +1825,8 @@ A **Fase 2 foi aberta pelo Júlio** no mesmo dia, começando pela correção das
 
 *PR #164 integrado em 2026-12-25, com autorização do Júlio.* Entraram o gerador do banco sintético e duas métricas: acerto entre os k primeiros e alarme falso. O gerador só cria caso onde a tabela de sentidos dá magnitude, e lista o que ficou de fora, com o motivo. É verificação feita por quem escreveu o código, só com dados fictícios, e nada rodou contra o diagnóstico. O Júlio decidiu esperar o Antigravity na frente R-B; a conferência se acumula na fila [F2-RB-2](coordenacao/tarefas/F2-rb-2-fila-acumulada.md). A falta de contrato para a máquina sem falha ficou na RSV-0092.
 
+*PR #171 integrado em 2026-12-25, com autorização do Júlio.* Entrou a proposta do contrato C8, que diz de onde saem os valores da máquina sem falha (RSV-0092). Ele não está em vigor: recusa documento real até a conferência da R-B e o aceite do Júlio. Nenhum valor real foi escrito. A falta do ponto de operação na tabela de sentidos ficou na RSV-0093.
+
 ---
 
 ## 8. Histórico
@@ -1851,3 +1853,4 @@ A **Fase 2 foi aberta pelo Júlio** no mesmo dia, começando pela correção das
 | 5.13 | 2026-12-25 | §7: contratos 0.3, GRZ-0013 a GRZ-0015 e dez fontes integrados; frente R-B sem executor |
 | 5.14 | 2026-12-25 | §7: PR #162 integrado (GRZ-0016 a GRZ-0024 e propagação de incerteza); a frase “A bancada ainda não foi construída” fica como registro da situação anterior |
 | 5.15 | 2026-12-25 | §7: PR #164 integrado (gerador do banco sintético e métricas); RSV-0092 aberta |
+| 5.16 | 2026-12-25 | §7: PR #171 integrado (contrato C8 em proposta); RSV-0093 aberta |
