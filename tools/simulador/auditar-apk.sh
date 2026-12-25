@@ -28,6 +28,12 @@ for apk in "$@"; do
     if "$NDK/llvm-readelf" -dW "$motor" | grep NEEDED | grep -q 'libvulkan'; then
       falhar "o motor liga diretamente com a libvulkan"
     fi
+    # A simulação de falhas da GPU existe só no APK de depuração.
+    simula=$("$NDK/llvm-readelf" --dyn-syms -W "$motor" | grep -c 'SimulateDeviceLost' || true)
+    case "$(basename "$apk")" in
+      *-debug.apk) [ "$simula" -gt 0 ] || falhar "depuração sem a simulação de perda da GPU" ;;
+      *) [ "$simula" -eq 0 ] || falhar "simulação de perda da GPU fora do APK de depuração" ;;
+    esac
   else
     falhar "sem lib/arm64-v8a/librefrigeracao_sim.so"
   fi

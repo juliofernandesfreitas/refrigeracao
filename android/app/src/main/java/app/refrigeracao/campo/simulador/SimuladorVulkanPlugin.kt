@@ -17,7 +17,7 @@ internal fun activityPodeReceberPoc(activity: Activity): Boolean =
     !activity.isFinishing && !activity.isDestroyed
 
 /**
- * Plugin Capacitor da infraestrutura nativa Vulkan do simulador (V0.1 - Parte 2).
+ * Plugin Capacitor da infraestrutura nativa Vulkan do simulador (V0.1 - Parte 3).
  *
  * Executa a sondagem de capacidades Vulkan fora da UI thread para nao interferir
  * no frame pacing de 120 Hz do WebView nem nas leituras BLE / Wear OS.
@@ -74,6 +74,8 @@ class SimuladorVulkanPlugin : Plugin() {
         try {
             val created = SimuladorSurfaceHost(componentActivity, object : SimuladorSurfaceHost.Listener {
                 override fun onReady() = emit("ready", "")
+                override fun onRecovering() = emit("recovering", "")
+                override fun onRecovered() = emit("recovered", "")
                 override fun onFallback(reason: String) = emit("fallbackActivated", reason)
                 override fun onClosed() {
                     host = null
@@ -87,7 +89,8 @@ class SimuladorVulkanPlugin : Plugin() {
                 call.resolve(pocResult(true, ""))
             } else {
                 host = null
-                call.resolve(pocResult(false, "engine_creation_failed"))
+                val busy = NativeVulkanBridge.nativePocBusy()  // o motor anterior ainda esta terminando
+                call.resolve(pocResult(false, if (busy) "engine_busy" else "engine_creation_failed"))
             }
         } catch (t: Throwable) {
             Log.e(TAG, "Falha ao montar a tela da PoC 2D", t)
@@ -111,6 +114,25 @@ class SimuladorVulkanPlugin : Plugin() {
         activity.runOnUiThread {
             host?.setPaused(paused)
             call.resolve(pocResult(host != null, ""))
+        }
+    }
+
+    /** Liga ou desliga as medidas de CPU, GPU, apresentacao e fluidez. */
+    @PluginMethod
+    fun setDiagnostics(call: PluginCall) {
+        val enabled = call.getBoolean("enabled", false) ?: false
+        activity.runOnUiThread {
+            host?.setDiagnostics(enabled)
+            call.resolve(pocResult(host != null, ""))
+        }
+    }
+
+    /** Teste da recuperacao. O release nem compila a simulacao, e responde "unavailable". */
+    @PluginMethod
+    fun simulateDeviceLost(call: PluginCall) {
+        activity.runOnUiThread {
+            val accepted = host?.simulateDeviceLost() ?: false
+            call.resolve(pocResult(host != null, if (accepted) "" else "unavailable"))
         }
     }
 

@@ -5,8 +5,12 @@ import android.content.ComponentCallbacks2
 import android.content.pm.ApplicationInfo
 import android.content.res.Configuration
 import android.graphics.Color
+import android.os.Build
 import android.os.Handler
 import android.os.Looper
+import android.os.MessageQueue
+import android.os.ParcelFileDescriptor
+import android.os.PowerManager
 import android.util.Log
 import android.util.TypedValue
 import android.view.GestureDetector
@@ -18,21 +22,23 @@ import android.view.SurfaceView
 import android.view.ViewGroup
 import android.widget.Button
 import android.widget.FrameLayout
+import android.widget.LinearLayout
 import android.widget.TextView
 import androidx.activity.ComponentActivity
 import androidx.activity.OnBackPressedCallback
 import androidx.core.view.ViewCompat
 import androidx.core.view.WindowInsetsCompat
+import androidx.lifecycle.Lifecycle
 import com.getcapacitor.JSObject
 import java.nio.ByteBuffer
 import java.nio.ByteOrder
-import java.util.Locale
 
 /**
- * Tela da PoC 2D (V0.1 - Parte 2): um SurfaceView opaco por cima da WebView, com botao de fechar,
- * medidas na propria tela e gestos tratados aqui (sem passar pelo JavaScript).
+ * Tela da PoC 2D: um SurfaceView opaco por cima da WebView, com botao de fechar, medidas opcionais e gestos
+ * tratados aqui (sem passar pelo JavaScript).
  *
- * Todos os metodos rodam na thread de interface.
+ * O motor avisa quando o estado muda; nada aqui consulta o motor periodicamente, salvo com "Medidas" ligado.
+ * Todos os metodos rodam na thread de interface, e nenhum espera a GPU alem do limite de nativePocSurfaceDestroyed.
  */
 class SimuladorSurfaceHost(
     private val activity: ComponentActivity,
@@ -41,6 +47,8 @@ class SimuladorSurfaceHost(
 
     interface Listener {
         fun onReady()
+        fun onRecovering()
+        fun onRecovered()
         fun onFallback(reason: String)
         fun onClosed()
         fun onMetrics(metrics: JSObject)
@@ -50,8 +58,15 @@ class SimuladorSurfaceHost(
     private var overlay: FrameLayout? = null
     private var hud: TextView? = null
     private var ready = false
+    private var attached = false
+    private var recovering = false
+    private var resumed = false
+    private var diagnostics = false
+    private var thermalStatus = 0
+    private var events: ParcelFileDescriptor? = null
+    private var thermalListener: PowerManager.OnThermalStatusChangedListener? = null
     private val handler = Handler(Looper.getMainLooper())
-    private val metricsBuffer: ByteBuffer = ByteBuffer.allocateDirect(32).order(ByteOrder.nativeOrder())
+    private val metricsBuffer: ByteBuffer = ByteBuffer.allocateDirect(PocMetrics.BUFFER_BYTES).order(ByteOrder.nativeOrder())
 
     private val backCallback = object : OnBackPressedCallback(true) {
         override fun handleOnBackPressed() = close()
@@ -61,8 +76,13 @@ class SimuladorSurfaceHost(
         override fun run() {
             if (handle == 0L) return
             publishMetrics()
-            if (handle != 0L) handler.postDelayed(this, METRICS_PERIOD_MS)
+            handler.postDelayed(this, METRICS_PERIOD_MS)
         }
+    }
+
+    /** Armado so ao abrir e ao recuperar: se a GPU nao responder, o app volta ao Canvas 2D sem esperar por ela. */
+    private val watchdog = Runnable {
+        if (handle != 0L) fail(if (recovering) "recovery_timeout" else "open_timeout")
     }
 
     fun open(vertex: ByteArray, fragment: ByteArray): Boolean {
@@ -70,11 +90,17 @@ class SimuladorSurfaceHost(
         val debuggable = activity.applicationInfo.flags and ApplicationInfo.FLAG_DEBUGGABLE != 0
         handle = NativeVulkanBridge.nativePocCreate(vertex, fragment, cache, debuggable)
         if (handle == 0L) return false
-        NativeVulkanBridge.nativePocSetResumed(handle, true)
-        buildViews()
+        if (!listenToEngine()) {
+            NativeVulkanBridge.nativePocDestroy(handle)
+            handle = 0L
+            return false
+        }
+        // O pedido de abrir chega depois, por outra thread: o app pode ja estar em segundo plano.
+        setResumed(activity.lifecycle.currentState.isAtLeast(Lifecycle.State.RESUMED))
+        buildViews(debuggable)
         activity.onBackPressedDispatcher.addCallback(activity, backCallback)
         activity.registerComponentCallbacks(this)
-        handler.postDelayed(metricsTick, METRICS_PERIOD_MS)
+        listenToThermal()
         return true
     }
 
@@ -89,8 +115,102 @@ class SimuladorSurfaceHost(
     }
 
     fun setResumed(resumed: Boolean) {
-        if (handle != 0L) NativeVulkanBridge.nativePocSetResumed(handle, resumed)
+        this.resumed = resumed
+        if (handle == 0L) return
+        NativeVulkanBridge.nativePocSetResumed(handle, resumed)
+        scheduleMetrics()
     }
+
+    /** Liga as medidas (e a leitura de 1 em 1 s). Desligado, o motor nao mede nada. */
+    fun setDiagnostics(enabled: Boolean) {
+        if (handle == 0L) return
+        diagnostics = enabled
+        NativeVulkanBridge.nativePocSetDiagnostics(handle, enabled, displayHz())
+        if (!enabled) hud?.text = TITLE
+        scheduleMetrics()
+    }
+
+    /** So na versao de depuracao. `false` = indisponivel. */
+    fun simulateDeviceLost(): Boolean {
+        if (handle == 0L) return false
+        return try {
+            NativeVulkanBridge.nativePocSimulateDeviceLost(handle)
+            true
+        } catch (_: UnsatisfiedLinkError) {
+            false
+        }
+    }
+
+    private fun scheduleMetrics() {
+        handler.removeCallbacks(metricsTick)
+        if (diagnostics && resumed) handler.postDelayed(metricsTick, METRICS_PERIOD_MS)
+    }
+
+    private fun listenToEngine(): Boolean {
+        val fd = NativeVulkanBridge.nativePocEventFd(handle)
+        if (fd < 0) return false
+        val descriptor = ParcelFileDescriptor.adoptFd(fd)
+        events = descriptor
+        Looper.getMainLooper().queue.addOnFileDescriptorEventListener(
+            descriptor.fileDescriptor,
+            MessageQueue.OnFileDescriptorEventListener.EVENT_INPUT
+        ) { _, _ ->
+            if (handle == 0L) return@addOnFileDescriptorEventListener 0
+            onEngineState(NativeVulkanBridge.nativePocTakeState(handle))
+            if (handle != 0L) MessageQueue.OnFileDescriptorEventListener.EVENT_INPUT else 0
+        }
+        return true
+    }
+
+    private fun onEngineState(state: Int) {
+        when (state) {
+            STATE_RECOVERING -> {
+                recovering = true
+                handler.removeCallbacks(watchdog)
+                handler.postDelayed(watchdog, WATCHDOG_MS)
+                listener.onRecovering()
+            }
+            STATE_RUNNING, STATE_PAUSED -> {
+                handler.removeCallbacks(watchdog)
+                if (!ready) {
+                    ready = true
+                    listener.onReady()
+                }
+                if (recovering) {
+                    recovering = false
+                    listener.onRecovered()
+                }
+            }
+            STATE_FAILED -> fail(NativeVulkanBridge.nativePocFailureReason(handle).ifEmpty { "render_failed" })
+        }
+    }
+
+    /** O Android avisa quando a pressao termica muda (e uma vez ao registrar); nao ha consulta periodica. */
+    private fun listenToThermal() {
+        if (Build.VERSION.SDK_INT < Build.VERSION_CODES.Q) return
+        val created = PowerManager.OnThermalStatusChangedListener { status ->
+            thermalStatus = status
+            if (handle != 0L) NativeVulkanBridge.nativePocSetThermalStatus(handle, status)
+        }
+        activity.getSystemService(PowerManager::class.java)?.addThermalStatusListener(activity.mainExecutor, created)
+        thermalListener = created
+    }
+
+    private fun stopListening() {
+        events?.let {
+            Looper.getMainLooper().queue.removeOnFileDescriptorEventListener(it.fileDescriptor)
+            it.close()
+        }
+        events = null
+        val thermal = thermalListener
+        thermalListener = null
+        if (thermal != null && Build.VERSION.SDK_INT >= Build.VERSION_CODES.Q) {
+            activity.getSystemService(PowerManager::class.java)?.removeThermalStatusListener(thermal)
+        }
+    }
+
+    @Suppress("DEPRECATION")
+    private fun displayHz(): Float = activity.windowManager.defaultDisplay.refreshRate
 
     private fun fail(reason: String) {
         Log.w(TAG, "PoC 2D encerrada, fica o Canvas 2D: $reason")
@@ -101,9 +221,11 @@ class SimuladorSurfaceHost(
 
     private fun release() {
         handler.removeCallbacks(metricsTick)
+        handler.removeCallbacks(watchdog)
+        stopListening()
         backCallback.remove()
         activity.unregisterComponentCallbacks(this)
-        // Retirar a tela chama surfaceDestroyed, que solta a superficie antes de o motor ser destruido.
+        // Retirar a tela chama surfaceDestroyed. O motor termina em segundo plano, com a sua referencia da janela.
         overlay?.let { (it.parent as? ViewGroup)?.removeView(it) }
         overlay = null
         hud = null
@@ -113,7 +235,7 @@ class SimuladorSurfaceHost(
     }
 
     @SuppressLint("ClickableViewAccessibility")
-    private fun buildViews() {
+    private fun buildViews(debuggable: Boolean) {
         val root = FrameLayout(activity).apply {
             setBackgroundColor(Color.BLACK)
             isClickable = true
@@ -130,7 +252,7 @@ class SimuladorSurfaceHost(
             setBackgroundColor(0x99000000.toInt())
             setTextSize(TypedValue.COMPLEX_UNIT_SP, 13f)
             setPadding(dp(10), dp(6), dp(10), dp(6))
-            text = "Teste PoC Vulkan · iniciando…"
+            text = TITLE
         }
         val closeButton = Button(activity).apply {
             text = "Fechar"
@@ -138,12 +260,33 @@ class SimuladorSurfaceHost(
             minHeight = dp(48)
             setOnClickListener { close() }
         }
+        val measureButton = Button(activity).apply {
+            text = "Medidas"
+            isAllCaps = false
+            minHeight = dp(48)
+            setOnClickListener {
+                setDiagnostics(!diagnostics)
+                text = if (diagnostics) "Ocultar medidas" else "Medidas"
+            }
+        }
+        val buttons = LinearLayout(activity).apply {
+            addView(closeButton)
+            addView(measureButton)
+        }
+        if (debuggable) {
+            buttons.addView(Button(activity).apply {
+                text = "Simular perda da GPU"
+                isAllCaps = false
+                minHeight = dp(48)
+                setOnClickListener { simulateDeviceLost() }
+            })
+        }
         controls.addView(
             label,
             FrameLayout.LayoutParams(wrap(), wrap(), Gravity.TOP or Gravity.START).apply { setMargins(dp(8), dp(8), 0, 0) }
         )
         controls.addView(
-            closeButton,
+            buttons,
             FrameLayout.LayoutParams(wrap(), wrap(), Gravity.BOTTOM or Gravity.CENTER_HORIZONTAL).apply { bottomMargin = dp(16) }
         )
         root.addView(surface, FrameLayout.LayoutParams(match(), match()))
@@ -191,49 +334,29 @@ class SimuladorSurfaceHost(
     override fun surfaceChanged(holder: SurfaceHolder, format: Int, width: Int, height: Int) {
         if (handle == 0L) return
         if (!NativeVulkanBridge.nativePocSurfaceChanged(handle, holder.surface, width, height)) {
-            val reason = NativeVulkanBridge.nativePocFailureReason(handle).ifEmpty { "surface_attach_failed" }
             // Fora do callback da superficie: retirar a tela aqui dentro seria reentrante.
-            handler.post { if (handle != 0L) fail(reason) }
-        } else if (!ready) {
-            ready = true
-            listener.onReady()
+            handler.post { if (handle != 0L) fail("surface_attach_failed") }
+        } else if (!attached) {
+            attached = true
+            handler.removeCallbacks(watchdog)
+            handler.postDelayed(watchdog, WATCHDOG_MS)
         }
     }
 
     override fun surfaceDestroyed(holder: SurfaceHolder) {
+        attached = false
+        handler.removeCallbacks(watchdog)
         if (handle != 0L) NativeVulkanBridge.nativePocSurfaceDestroyed(handle)
     }
 
     private fun publishMetrics() {
         NativeVulkanBridge.nativePocMetrics(handle, metricsBuffer)
-        val values = metricsBuffer.asFloatBuffer()
-        val state = values.get(7).toInt()
-        if (state == STATE_FAILED) {
-            fail(NativeVulkanBridge.nativePocFailureReason(handle).ifEmpty { "render_failed" })
-            return
-        }
-        val fps = values.get(0)
-        val p95 = values.get(1)
-        val cpu = values.get(2)
-        val width = values.get(3).toInt()
-        val height = values.get(4).toInt()
-        val rotation = values.get(5).toInt()
-        hud?.text = String.format(
-            Locale.forLanguageTag("pt-BR"),
-            "Teste PoC Vulkan (dados sintéticos)\n%.0f FPS · p95 %.1f ms · CPU %.2f ms\n%d×%d · giro %d°",
-            fps, p95, cpu, width, height, rotation
-        )
-        listener.onMetrics(
-            JSObject()
-                .put("fps", fps.toDouble())
-                .put("frameP95Ms", p95.toDouble())
-                .put("cpuMs", cpu.toDouble())
-                .put("width", width)
-                .put("height", height)
-                .put("transformDegrees", rotation)
-                .put("frameCount", values.get(6).toLong())
-                .put("state", state)
-        )
+        val metrics = PocMetrics(metricsBuffer.asFloatBuffer())
+        val hz = displayHz()
+        hud?.text = "$TITLE\n${metrics.hud(hz)}"
+        val json = metrics.toJson(hz, thermalStatus)
+        Log.i(TAG_METRICS, json.toString())  // lido pelo roteiro de medicao; so sai com "Medidas" ligado
+        listener.onMetrics(json)
     }
 
     override fun onTrimMemory(level: Int) {
@@ -260,6 +383,14 @@ class SimuladorSurfaceHost(
     private companion object {
         const val TAG = "RefrigeracaoVulkan"
         const val METRICS_PERIOD_MS = 1000L
+        const val WATCHDOG_MS = 6000L
+        const val TAG_METRICS = "RefSimMedidas"
+        const val TITLE = "Teste PoC Vulkan (dados sintéticos)"
+
+        // EngineState em engine.hpp.
+        const val STATE_RUNNING = 1
+        const val STATE_PAUSED = 2
         const val STATE_FAILED = 3
+        const val STATE_RECOVERING = 4
     }
 }

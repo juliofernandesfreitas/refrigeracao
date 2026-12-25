@@ -20,7 +20,7 @@ import java.nio.ByteBuffer
 object NativeVulkanBridge {
     private const val TAG = "RefrigeracaoVulkan"
     const val EXPECTED_ABI_VERSION: Int = 1
-    const val STAGE: String = "V0.1-parte2-surface-2d"
+    const val STAGE: String = "V0.1-parte3-recuperacao"
 
     val isLibraryLoaded: Boolean
     val loadError: String?
@@ -57,7 +57,7 @@ object NativeVulkanBridge {
     @JvmStatic
     private external fun nativeDetectCapabilitiesJson(): String
 
-    // PoC 2D (Parte 2): chamadas apenas pela thread de interface, atraves do SimuladorSurfaceHost.
+    // PoC 2D: chamadas apenas pela thread de interface, atraves do SimuladorSurfaceHost.
     @Keep
     @JvmStatic
     external fun nativePocCreate(vertex: ByteArray, fragment: ByteArray, cachePath: String, validation: Boolean): Long
@@ -89,6 +89,31 @@ object NativeVulkanBridge {
     @Keep
     @JvmStatic
     external fun nativePocTrimMemory(handle: Long)
+
+    @Keep
+    @JvmStatic
+    external fun nativePocSetDiagnostics(handle: Long, enabled: Boolean, displayHz: Float)
+
+    @Keep
+    @JvmStatic
+    external fun nativePocSetThermalStatus(handle: Long, status: Int)
+
+    @Keep
+    @JvmStatic
+    external fun nativePocEventFd(handle: Long): Int
+
+    @Keep
+    @JvmStatic
+    external fun nativePocTakeState(handle: Long): Int
+
+    @Keep
+    @JvmStatic
+    external fun nativePocBusy(): Boolean
+
+    /** So existe na biblioteca de depuracao: no release a chamada lanca UnsatisfiedLinkError. */
+    @Keep
+    @JvmStatic
+    external fun nativePocSimulateDeviceLost(handle: Long)
 
     @Keep
     @JvmStatic

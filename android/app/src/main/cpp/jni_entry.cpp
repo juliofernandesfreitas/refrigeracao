@@ -3,9 +3,16 @@
 #include <android/log.h>
 #include <android/native_window.h>
 #include <android/native_window_jni.h>
+#include <sys/eventfd.h>
+#include <unistd.h>
+
+#include <atomic>
+#include <chrono>
+#include <cstring>
 #include <exception>
 #include <memory>
 #include <string>
+#include <thread>
 #include <vector>
 
 #include "refrigeracao/abi_version.hpp"
@@ -27,16 +34,49 @@ std::string fallbackErrorJson(const char* reason) {
     return refsim::vk::serializeCapabilitiesJson(caps);
 }
 
-/** Uma PoC aberta: o motor e a janela Android em uso. Acesso apenas pela thread de interface. */
+// Espera maxima da interface ao soltar a superficie. Passado isso, a thread de desenho termina sozinha.
+constexpr std::chrono::milliseconds kDetachLimit{250};
+
+// Perdas da GPU no processo: fechar e reabrir a tela nao devolve a tentativa de recuperacao.
+std::atomic<std::uint32_t> deviceLosses{0};
+// So um motor por vez: os ponteiros do volk sao globais, e o anterior pode ainda estar terminando.
+std::atomic<bool> engineAlive{false};
+
+/** Aviso de mudanca de estado, lido pelo Looper principal: a interface nao precisa consultar o motor. */
+class StateEvent {
+public:
+    StateEvent() : fd_(eventfd(0, EFD_NONBLOCK | EFD_CLOEXEC)) {}
+    ~StateEvent() {
+        if (fd_ >= 0) close(fd_);
+    }
+    StateEvent(const StateEvent&) = delete;
+    StateEvent& operator=(const StateEvent&) = delete;
+    [[nodiscard]] int fd() const { return fd_; }
+    void signal() const {
+        const std::uint64_t one = 1;
+        [[maybe_unused]] const ssize_t written = write(fd_, &one, sizeof(one));
+    }
+    void drain() const {
+        std::uint64_t count = 0;
+        [[maybe_unused]] const ssize_t got = read(fd_, &count, sizeof(count));
+    }
+
+private:
+    int fd_;
+};
+
+/** Uma PoC aberta. Acesso apenas pela thread de interface. */
 struct PocSession {
+    std::shared_ptr<StateEvent> event = std::make_shared<StateEvent>();
     std::unique_ptr<refsim::runtime::Engine> engine;
-    ANativeWindow* window = nullptr;
+    bool attached = false;
 
     void detach() {
-        if (window == nullptr) return;
-        engine->detachSurface();  // so retorna depois de a superficie ser destruida
-        ANativeWindow_release(window);
-        window = nullptr;
+        if (!attached) return;
+        attached = false;
+        if (!engine->detachSurface(kDetachLimit)) {
+            __android_log_print(ANDROID_LOG_WARN, kLogTag, "GPU ocupada: a superficie termina de ser solta em segundo plano");
+        }
     }
 };
 
@@ -67,18 +107,22 @@ std::string utf8(JNIEnv* env, jstring value) {
 
 REFSIM_JNI(jlong, nativePocCreate)
 (JNIEnv* env, jobject, jbyteArray vertex, jbyteArray fragment, jstring cachePath, jboolean validation) {
+    if (engineAlive.exchange(true)) return 0;
     try {
+        auto created = std::make_unique<PocSession>();
         refsim::runtime::EngineConfig config;
         config.vertexShader = spirv(env, vertex);
         config.fragmentShader = spirv(env, fragment);
         config.pipelineCachePath = utf8(env, cachePath);
         config.enableValidation = validation == JNI_TRUE;
         config.instanceExtensions = {VK_KHR_SURFACE_EXTENSION_NAME, VK_KHR_ANDROID_SURFACE_EXTENSION_NAME};
-        auto created = std::make_unique<PocSession>();
+        config.deviceLosses = &deviceLosses;
+        config.onStateChange = [event = created->event] { event->signal(); };
         created->engine = std::make_unique<refsim::runtime::Engine>(std::move(config));
         return reinterpret_cast<jlong>(created.release());
     } catch (const std::exception& ex) {
         __android_log_print(ANDROID_LOG_ERROR, kLogTag, "Falha ao criar o motor 2D: %s", ex.what());
+        engineAlive = false;
         return 0;
     }
 }
@@ -88,18 +132,20 @@ REFSIM_JNI(jboolean, nativePocSurfaceChanged)
     PocSession* poc = session(handle);
     if (poc == nullptr || surface == nullptr || width < 0 || height < 0) return JNI_FALSE;
     const VkExtent2D size{static_cast<std::uint32_t>(width), static_cast<std::uint32_t>(height)};
-    if (poc->window != nullptr) {
+    if (poc->attached) {
         poc->engine->resize(size.width, size.height);
         return JNI_TRUE;
     }
-    poc->window = ANativeWindow_fromSurface(env, surface);
-    if (poc->window == nullptr) return JNI_FALSE;
-    ANativeWindow* window = poc->window;
-    const bool attached = poc->engine->attachSurface(
+    // A janela fica retida enquanto o motor a usar, mesmo que a interface ja a tenha soltado.
+    const std::shared_ptr<ANativeWindow> window(ANativeWindow_fromSurface(env, surface), [](ANativeWindow* w) {
+        if (w != nullptr) ANativeWindow_release(w);
+    });
+    if (!window) return JNI_FALSE;
+    poc->engine->attachSurface(
         [window](VkInstance instance) {
             VkAndroidSurfaceCreateInfoKHR info{};
             info.sType = VK_STRUCTURE_TYPE_ANDROID_SURFACE_CREATE_INFO_KHR;
-            info.window = window;
+            info.window = window.get();
             VkSurfaceKHR created = VK_NULL_HANDLE;
             if (vkCreateAndroidSurfaceKHR == nullptr ||
                 vkCreateAndroidSurfaceKHR(instance, &info, nullptr, &created) != VK_SUCCESS) {
@@ -108,8 +154,8 @@ REFSIM_JNI(jboolean, nativePocSurfaceChanged)
             return created;
         },
         size);
-    if (!attached) poc->detach();
-    return attached ? JNI_TRUE : JNI_FALSE;
+    poc->attached = true;
+    return JNI_TRUE;
 }
 
 REFSIM_JNI(void, nativePocSurfaceDestroyed)(JNIEnv*, jobject, jlong handle) {
@@ -136,21 +182,47 @@ REFSIM_JNI(void, nativePocTrimMemory)(JNIEnv*, jobject, jlong handle) {
     if (PocSession* poc = session(handle)) poc->engine->trimMemory();
 }
 
-/** 8 floats: fps, p95 (ms), cpu (ms), largura, altura, rotacao (graus), quadros, estado. */
+REFSIM_JNI(void, nativePocSetDiagnostics)(JNIEnv*, jobject, jlong handle, jboolean enabled, jfloat displayHz) {
+    if (PocSession* poc = session(handle)) poc->engine->setDiagnostics(enabled == JNI_TRUE, displayHz);
+}
+
+REFSIM_JNI(void, nativePocSetThermalStatus)(JNIEnv*, jobject, jlong handle, jint status) {
+    if (PocSession* poc = session(handle)) poc->engine->setThermalStatus(status);
+}
+
+/** Descritor que fica legivel a cada mudanca de estado. Quem chama fica dono da copia; -1 = sem aviso. */
+REFSIM_JNI(jint, nativePocEventFd)(JNIEnv*, jobject, jlong handle) {
+    PocSession* poc = session(handle);
+    return poc != nullptr && poc->event->fd() >= 0 ? dup(poc->event->fd()) : -1;
+}
+
+/** Limpa o aviso e devolve o estado atual (EngineState). */
+REFSIM_JNI(jint, nativePocTakeState)(JNIEnv*, jobject, jlong handle) {
+    PocSession* poc = session(handle);
+    if (poc == nullptr) return 0;
+    poc->event->drain();
+    return static_cast<jint>(poc->engine->state());
+}
+
+#ifdef REFSIM_FAULT_INJECTION
+REFSIM_JNI(void, nativePocSimulateDeviceLost)(JNIEnv*, jobject, jlong handle) {
+    if (PocSession* poc = session(handle)) poc->engine->simulateDeviceLost();
+}
+#endif
+
+/** A ordem dos valores e a de PocMetrics.kt. */
 REFSIM_JNI(void, nativePocMetrics)(JNIEnv* env, jobject, jlong handle, jobject buffer) {
     PocSession* poc = session(handle);
-    if (poc == nullptr || buffer == nullptr || env->GetDirectBufferCapacity(buffer) < 32) return;
-    auto* out = static_cast<float*>(env->GetDirectBufferAddress(buffer));
-    if (out == nullptr) return;
+    if (poc == nullptr || buffer == nullptr) return;
     const refsim::runtime::EngineMetrics m = poc->engine->metrics();
-    out[0] = m.fps;
-    out[1] = m.frameP95Ms;
-    out[2] = m.cpuMs;
-    out[3] = static_cast<float>(m.width);
-    out[4] = static_cast<float>(m.height);
-    out[5] = static_cast<float>(m.transformDegrees);
-    out[6] = static_cast<float>(m.frames);
-    out[7] = static_cast<float>(m.state);
+    const float values[] = {
+        m.cpuMs, m.cpuP95Ms, m.gpuMs, m.gpuP95Ms, m.waitMs, m.waitP95Ms, m.fps, m.frameP95Ms, m.latePercent,
+        m.targetFps, static_cast<float>(m.paceReason), static_cast<float>(m.width), static_cast<float>(m.height),
+        static_cast<float>(m.transformDegrees), static_cast<float>(m.frames), static_cast<float>(m.deviceLosses),
+        static_cast<float>(m.stalls)};
+    void* out = env->GetDirectBufferAddress(buffer);
+    if (out == nullptr || env->GetDirectBufferCapacity(buffer) < static_cast<jlong>(sizeof(values))) return;
+    std::memcpy(out, values, sizeof(values));
 }
 
 REFSIM_JNI(jstring, nativePocFailureReason)(JNIEnv* env, jobject, jlong handle) {
@@ -158,11 +230,23 @@ REFSIM_JNI(jstring, nativePocFailureReason)(JNIEnv* env, jobject, jlong handle) 
     return env->NewStringUTF(poc != nullptr ? poc->engine->failureReason().c_str() : "");
 }
 
+/** Um motor anterior ainda existe (aberto ou terminando em segundo plano). */
+REFSIM_JNI(jboolean, nativePocBusy)(JNIEnv*, jobject) { return engineAlive ? JNI_TRUE : JNI_FALSE; }
+
 REFSIM_JNI(void, nativePocDestroy)(JNIEnv*, jobject, jlong handle) {
     PocSession* poc = session(handle);
     if (poc == nullptr) return;
     poc->detach();
-    delete poc;
+    // Encerrar o motor espera a GPU: vai para uma thread propria, nunca na interface.
+    try {
+        std::thread([poc] {
+            delete poc;
+            engineAlive = false;
+        }).detach();
+    } catch (const std::exception& ex) {
+        // Sem thread para encerrar, o motor fica parado e nenhum outro abre: o app segue no Canvas 2D.
+        __android_log_print(ANDROID_LOG_ERROR, kLogTag, "Motor 2D nao encerrado: %s", ex.what());
+    }
 }
 
 JNIEXPORT jint JNICALL JNI_OnLoad(JavaVM* vm, void* /*reserved*/) {

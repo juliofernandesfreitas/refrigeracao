@@ -61,7 +61,10 @@ android {
     if (apkDeTeste) sourceSets.release.res.srcDirs += 'src/teste/res'
     buildTypes {
         debug {
-            externalNativeBuild { cmake { arguments "-DREFSIM_SHADER_OUTPUT_DIR=${shaderAssets('debug')}/shaders" } }
+            externalNativeBuild { cmake {
+                // Simulacao da perda da GPU so na depuracao; auditar-apk.sh reprova um release que a traga.
+                arguments "-DREFSIM_SHADER_OUTPUT_DIR=${shaderAssets('debug')}/shaders", '-DREFSIM_FAULT_INJECTION=ON'
+            } }
         }
         release {
             externalNativeBuild { cmake { arguments "-DREFSIM_SHADER_OUTPUT_DIR=${shaderAssets('release')}/shaders" } }
