@@ -1,0 +1,32 @@
+# EXEMPLO FICTÍCIO: mostra o formato. Os valores são inventados e nunca servem de evidência.
+contrato: C3
+versao_do_contrato: '0.1'
+id: exemplo-tabela
+versao: 1
+ficticio: true
+situacao: proposto
+data: '2026-12-25'
+autor: { frente: R-A, ferramenta: Claude Code }
+falhas:
+  - { id: falha-de-exemplo, definicao: Falha inventada para mostrar o formato. }
+linhas:
+  - falha: falha-de-exemplo
+    indicador: subresfriamento
+    sentido: aumenta
+    condicoes: { expansao: valvula-termostatica, reservatorio_de_liquido: sem, fluido: fluido fictício, equipamento: equipamento fictício, regime: permanente, severidade: nível 1 fictício }
+    referencia_sem_falha: mesmo equipamento fictício sem a falha
+    magnitude: { valor: '1.0', unidade: K, nota: inventada }
+    tipo_de_evidencia: experimento
+    fontes:
+      - { ref: FONTE-FICTICIA, local: 'tabela 1, p. 1' }
+    evidencia_contraria: { busca: nao-procurada, nota: exemplo, fontes: [] }
+  - falha: falha-de-exemplo
+    indicador: corrente-do-compressor
+    sentido: sem-evidencia
+    condicoes: { expansao: nao-informada, reservatorio_de_liquido: nao-informado, fluido: nenhum, equipamento: nenhum, regime: nenhum, severidade: nenhuma }
+    referencia_sem_falha: nenhuma
+    magnitude: null
+    tipo_de_evidencia: nenhuma
+    fontes: []
+    evidencia_contraria: { busca: nao-procurada, nota: exemplo, fontes: [] }
+limitacoes: [Exemplo sem conteúdo científico.]

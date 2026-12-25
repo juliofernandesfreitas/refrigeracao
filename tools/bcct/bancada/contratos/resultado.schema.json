@@ -1,0 +1,275 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://bcct.invalid/bancada/resultado.schema.json",
+  "title": "C6 · Resultado de métrica",
+  "description": "Uma proporção medida pela bancada, com numerador, denominador, intervalo e o que ela significa. Sem porcentagem: o valor é uma fração.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "contrato",
+    "versao_do_contrato",
+    "id",
+    "versao",
+    "ficticio",
+    "situacao",
+    "data",
+    "autor",
+    "metrica",
+    "definicao",
+    "classe",
+    "independencia",
+    "conjunto",
+    "amostragem",
+    "semente",
+    "total_de_casos",
+    "excluidos",
+    "numerador",
+    "denominador",
+    "valor",
+    "intervalo",
+    "interpretacao_do_intervalo",
+    "versoes",
+    "limitacoes"
+  ],
+  "properties": {
+    "contrato": {
+      "const": "C6"
+    },
+    "versao_do_contrato": {
+      "const": "0.1"
+    },
+    "id": {
+      "type": "string",
+      "pattern": "^[a-z0-9]+(-[a-z0-9]+)*$"
+    },
+    "versao": {
+      "type": "integer",
+      "minimum": 1
+    },
+    "ficticio": {
+      "description": "true só em exemplo de teste: nunca é evidência.",
+      "type": "boolean"
+    },
+    "situacao": {
+      "enum": [
+        "proposto",
+        "congelado",
+        "superado"
+      ]
+    },
+    "data": {
+      "type": "string",
+      "pattern": "^\\d{4}-(0[1-9]|1[0-2])-(0[1-9]|[12]\\d|3[01])$"
+    },
+    "autor": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "frente",
+        "ferramenta"
+      ],
+      "properties": {
+        "frente": {
+          "enum": [
+            "R-A",
+            "R-B"
+          ]
+        },
+        "ferramenta": {
+          "type": "string",
+          "minLength": 1,
+          "pattern": "\\S"
+        }
+      }
+    },
+    "metrica": {
+      "type": "string",
+      "pattern": "^[a-z0-9]+(-[a-z0-9]+)*$"
+    },
+    "definicao": {
+      "type": "string",
+      "minLength": 1,
+      "pattern": "\\S"
+    },
+    "classe": {
+      "description": "validacao só com experimento ou campo.",
+      "enum": [
+        "verificacao",
+        "validacao"
+      ]
+    },
+    "independencia": {
+      "enum": [
+        "matematica",
+        "implementacao",
+        "dados",
+        "modelo",
+        "experimento",
+        "campo"
+      ]
+    },
+    "conjunto": {
+      "enum": [
+        "aberto",
+        "reservado"
+      ]
+    },
+    "amostragem": {
+      "description": "sorteio-simulado: casos gerados com ruído sorteado; o intervalo só descreve a variação da simulação. casos-observados: ensaios ou campo.",
+      "enum": [
+        "sorteio-simulado",
+        "casos-observados"
+      ]
+    },
+    "semente": {
+      "anyOf": [
+        {
+          "type": "integer",
+          "minimum": 0
+        },
+        {
+          "type": "null"
+        }
+      ]
+    },
+    "total_de_casos": {
+      "type": "integer",
+      "minimum": 0
+    },
+    "excluidos": {
+      "type": "array",
+      "minItems": 0,
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "motivo",
+          "quantidade"
+        ],
+        "properties": {
+          "motivo": {
+            "type": "string",
+            "minLength": 1,
+            "pattern": "\\S"
+          },
+          "quantidade": {
+            "type": "integer",
+            "minimum": 1
+          }
+        }
+      }
+    },
+    "numerador": {
+      "type": "integer",
+      "minimum": 0
+    },
+    "denominador": {
+      "type": "integer",
+      "minimum": 0
+    },
+    "valor": {
+      "anyOf": [
+        {
+          "type": "number",
+          "minimum": 0,
+          "maximum": 1
+        },
+        {
+          "type": "null"
+        }
+      ]
+    },
+    "intervalo": {
+      "anyOf": [
+        {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "metodo",
+            "nivel",
+            "inferior",
+            "superior"
+          ],
+          "properties": {
+            "metodo": {
+              "const": "wilson"
+            },
+            "nivel": {
+              "const": 0.95
+            },
+            "inferior": {
+              "type": "number"
+            },
+            "superior": {
+              "type": "number"
+            }
+          }
+        },
+        {
+          "type": "null"
+        }
+      ]
+    },
+    "interpretacao_do_intervalo": {
+      "type": "string",
+      "minLength": 1,
+      "pattern": "\\S"
+    },
+    "versoes": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "commit",
+        "avaliado",
+        "oraculos"
+      ],
+      "properties": {
+        "commit": {
+          "type": "string",
+          "pattern": "^[0-9a-f]{40}$"
+        },
+        "avaliado": {
+          "type": "string",
+          "minLength": 1,
+          "pattern": "\\S"
+        },
+        "oraculos": {
+          "type": "array",
+          "minItems": 1,
+          "items": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": [
+              "id",
+              "versao",
+              "sha256"
+            ],
+            "properties": {
+              "id": {
+                "type": "string",
+                "pattern": "^[a-z0-9]+(-[a-z0-9]+)*$"
+              },
+              "versao": {
+                "type": "integer",
+                "minimum": 1
+              },
+              "sha256": {
+                "type": "string",
+                "pattern": "^[0-9a-f]{64}$"
+              }
+            }
+          }
+        }
+      }
+    },
+    "limitacoes": {
+      "type": "array",
+      "minItems": 1,
+      "items": {
+        "type": "string",
+        "minLength": 1,
+        "pattern": "\\S"
+      }
+    }
+  }
+}

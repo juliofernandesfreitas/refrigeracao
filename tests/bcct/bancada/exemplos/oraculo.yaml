@@ -1,0 +1,23 @@
+# EXEMPLO FICTÍCIO: mostra o formato. Os valores são inventados e nunca servem de evidência.
+contrato: C2
+versao_do_contrato: '0.1'
+id: exemplo-oraculo
+versao: 1
+ficticio: true
+situacao: proposto
+data: '2026-12-25'
+autor: { frente: R-A, ferramenta: Claude Code }
+grandezas:
+  - { nome: grandeza de exemplo, grz: null, unidade: '1' }
+origem: script
+independencia: implementacao
+justificativa_da_independencia: Outra linguagem e outro código; a equação de origem é a mesma.
+script: { arquivo: tests/bcct/bancada/exemplos/oraculo-script.py, sha256: c291217380e7ac817c3282008d2b8a53b648edb2178d1e25ceddc3eda3302764 }
+saida: { arquivo: tests/bcct/bancada/exemplos/oraculo-saida.csv, sha256: 5962ba6c35b56dabeb8121dd6656aba7b1e60afe0d2ddec498feb191057d15fe }
+dependencias:
+  - { nome: Python, versao: '3' }
+fontes:
+  - { ref: FONTE-FICTICIA, local: a confirmar }
+dominio: x de 1 a 3
+limitacoes: [Exemplo sem conteúdo científico.]
+substitui: null

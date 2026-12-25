@@ -1,0 +1,52 @@
+# EXEMPLO FICTÍCIO: mostra o formato. Os valores são inventados e nunca servem de evidência.
+contrato: C4
+versao_do_contrato: '0.1'
+id: exemplo-incerteza
+versao: 1
+ficticio: true
+situacao: proposto
+data: '2026-12-25'
+autor: { frente: R-A, ferramenta: Claude Code }
+entradas:
+  - id: temperatura-a
+    grandeza: temperatura de exemplo
+    grz: GRZ-0002
+    instrumento: termômetro fictício 1
+    faixa: 0 a 50 °C
+    unidade: K
+    declarado: { tipo: limite, valor: '0.5', k: null }
+    distribuicao: retangular
+    distribuicao_justificativa: Só o limite é declarado.
+    incerteza_padrao: '0.2887'
+    avaliacao: B
+    graus_de_liberdade: infinito
+    fontes: [{ ref: FONTE-FICTICIA, local: p. 1 }]
+  - id: temperatura-b
+    grandeza: temperatura de exemplo
+    grz: GRZ-0002
+    instrumento: termômetro fictício 1
+    faixa: 0 a 50 °C
+    unidade: K
+    declarado: { tipo: limite, valor: '0.5', k: null }
+    distribuicao: retangular
+    distribuicao_justificativa: Só o limite é declarado.
+    incerteza_padrao: '0.2887'
+    avaliacao: B
+    graus_de_liberdade: infinito
+    fontes: [{ ref: FONTE-FICTICIA, local: p. 1 }]
+  - id: pressao
+    grandeza: pressão de exemplo
+    grz: GRZ-0001
+    instrumento: manômetro fictício
+    faixa: 0 a 1000 kPa
+    unidade: kPa
+    declarado: { tipo: expandida, valor: '10', k: '2' }
+    distribuicao: normal
+    distribuicao_justificativa: Certificado fictício com k = 2.
+    incerteza_padrao: '5'
+    avaliacao: B
+    graus_de_liberdade: infinito
+    fontes: [{ ref: FONTE-FICTICIA, local: p. 2 }]
+correlacoes:
+  - { a: temperatura-a, b: temperatura-b, r: '0.5', justificativa: Mesmo instrumento; valor inventado. }
+limitacoes: [Exemplo sem conteúdo científico.]
