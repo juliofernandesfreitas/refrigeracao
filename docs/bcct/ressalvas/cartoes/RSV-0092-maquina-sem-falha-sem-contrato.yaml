@@ -1,0 +1,42 @@
+# Quadro de Ressalvas Científicas e Técnicas (BCCT-15). Cartão permanente: edite à mão, mantenha o histórico e
+# regenere o quadro com npm run bcct:gerar. Esquema: docs/bcct/ressalvas/ressalva.schema.json
+id: RSV-0092
+titulo: 'Os valores da máquina sem falha não têm contrato nem fonte'
+ids_relacionados: [RSV-0090]
+origem:
+  fonte: 'Construção do gerador do banco sintético (PR 164)'
+  data: '2026-12-25'
+  etapa: R
+  procedencia: repositório
+categoria: metodologia de validação
+prioridade: alta
+prioridade_origem: proposta na abertura do cartão
+estado: Aberta
+programa: Fase 1 (registro e ferramentas)
+descricao: 'Cada caso simulado soma o efeito da falha aos valores da máquina sem falha. A tabela de sentidos (C3) tem contrato; os valores de partida, não: nada exige fonte, autor ou condição deles.'
+impacto: 'Um banco com valores de partida sem fonte herdaria números escolhidos por quem monta a bancada, e o resultado contra o diagnóstico dependeria deles.'
+condicoes: 'Banco sintético com dados reais. Os testes atuais usam só valores fictícios marcados.'
+evidencias:
+- tipo: codigo
+  local: tools/bcct/bancada/banco.ts
+  nota: 'o campo referencias do pedido'
+- tipo: documento
+  local: docs/bcct/coordenacao/r-a.md
+  nota: 'pendências do gerador'
+criterio_de_encerramento: 'Contrato para a máquina sem falha aceito pelo Júlio, com validação e teste, e o gerador aceitando dado real só por ele.'
+proxima_acao: 'A R-B propõe os valores com fonte e página (fila F2-RB-2, item 7); a R-A propõe o contrato.'
+etapa_prevista: 'Fase 2 da etapa R'
+responsavel: Júlio (decisão)
+dependencias: [RSV-0090]
+verificacao:
+  computacional: nenhuma
+  validacao_empirica: nenhuma
+  revisao_humana: nenhuma (R0)
+  autorizacao_uso: não se aplica
+  reverificacao: nenhuma registrada
+limitacoes_residuais: []
+historico:
+- data: '2026-12-25'
+  evento: 'Aberto na integração do PR 164.'
+  estado: Aberta
+atualizado: '2026-12-25'

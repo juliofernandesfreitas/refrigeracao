@@ -21,8 +21,8 @@ Enquanto a fila não for conferida, nada do que está nela conta como revisado. 
 | 1 | Correção da parte 2 da F2-RB-1, feita pela sessão integradora: comparação com Wilson (1927) e eqs. (20) a (22) de Martinsons | [revisão](../revisoes/F2-fontes-rsv0080-rsv0081-por-r-b.md) §2.3, §3 e §4; `WILSON-1927.yaml`, `MARTINSONS-ET-AL-2013.yaml`; commit `42b229c` | Reabrir os dois artigos nas páginas citadas | Pendente |
 | 2 | GRZ-0016 a GRZ-0024 (RSV-0080) | `bcct/grandezas/`; commit `9f35645`, PR #162 | Definição, unidade e página de cada fonte. Atenção à separação entre umidade absoluta (0023) e razão de mistura (0024) | Pendente |
 | 3 | Propagação de incerteza e sorteio | `tools/bcct/bancada/incerteza.ts` e `aleatorio.ts`; commit `487dcdc`, PR #162 | Casos de referência **seus**, de exemplos publicados que os testes da R-A não usam (os usados são as tabelas 2, 3, 4, 8 e 9 do JCGM 101 e o exemplo de G.4.1 do JCGM 100). Tentar quebrar: domínio, correlação, unidade | Pendente |
-| 4 | Gerador do banco sintético | `tools/bcct/bancada/banco.ts`; commit `4d64fb5`, PR #164, **ainda não integrado** | Procurar caso em que ele invente número que a tabela não dá, ou descarte linha sem dizer | Pendente |
-| 9 | Métricas: acerto entre os k primeiros e alarme falso | `tools/bcct/bancada/metricas.ts`; commit `087fbfd`, PR #164, **ainda não integrado** | Refazer a conta à mão em casos seus. Discutir as escolhas: empate conta contra; falha desconhecida sai da conta, com a quantidade à vista | Pendente |
+| 4 | Gerador do banco sintético | `tools/bcct/bancada/banco.ts`; commit `4d64fb5`, PR #164 | Procurar caso em que ele invente número que a tabela não dá, ou descarte linha sem dizer | Pendente |
+| 9 | Métricas: acerto entre os k primeiros e alarme falso | `tools/bcct/bancada/metricas.ts`; commit `087fbfd`, PR #164 | Refazer a conta à mão em casos seus. Discutir as escolhas: empate conta contra; falha desconhecida sai da conta, com a quantidade à vista | Pendente |
 
 ## Fazer
 
@@ -30,7 +30,7 @@ Enquanto a fila não for conferida, nada do que está nela conta como revisado. 
 |---|---|---|---|
 | 5 | Atualizar `bcct/fontes/JCGM-101.yaml`, que ainda está como alvo | Endereço, SHA-256 e páginas em [`r-a.md`](../r-a.md), “Proposta para a R-B” | Pendente |
 | 6 | **Tabela de sentidos das falhas** (PQ-03, contrato C3) | Instruções na [F2-RB-1](F2-rb-1-conferencia-e-fontes.md), parte 3. É o caminho crítico. Registre a **magnitude** sempre que a fonte der: só com ela o gerador cria caso | Pendente |
-| 7 | Valores da **máquina sem falha** nas mesmas condições da tabela, com fonte e página | O estudo que mede a falha costuma trazer o ensaio de referência. Ainda não há contrato para isso: entregue na revisão, como proposta, com a unidade de cada indicador | Pendente |
+| 7 | Valores da **máquina sem falha** nas mesmas condições da tabela, com fonte e página | O estudo que mede a falha costuma trazer o ensaio de referência. Ainda não há contrato para isso (RSV-0092): entregue na revisão, como proposta, com a unidade de cada indicador | Pendente |
 | 8 | Fonte com método para sortear juntos dois erros correlacionados que não são normais (RSV-0091) | Caso típico: dois sensores do mesmo instrumento, com limite de erro declarado | Pendente |
 
 ## Vai entrar na fila

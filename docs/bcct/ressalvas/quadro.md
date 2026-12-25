@@ -14,19 +14,19 @@
 
 | Grupo | Cartões |
 |---|---:|
-| Pendências abertas | 51 |
+| Pendências abertas | 52 |
 | Corrigidas, aguardando reverificação | 37 |
 | Limitações aceitas ou documentadas | 3 |
 | Histórico resolvido (corrigidas e reverificadas) | 0 |
-| **Cartões ativos** | **91** |
+| **Cartões ativos** | **92** |
 | Agrupados em outro cartão (fora da soma) | 0 |
 
-IDs históricos distintos vinculados aos cartões ativos: 101.
+IDs históricos distintos vinculados aos cartões ativos: 102.
 
 | Estado | Cartões |
 |---|---:|
 | A confirmar | 8 |
-| Aberta | 41 |
+| Aberta | 42 |
 | Em investigação | 0 |
 | Planejada | 2 |
 | Em correção | 0 |
@@ -37,14 +37,14 @@ IDs históricos distintos vinculados aos cartões ativos: 101.
 
 | Prioridade | Pendências abertas | Aguardando reverificação | Limitações aceitas | Resolvidas | Total |
 |---|---:|---:|---:|---:|---:|
-| alta | 15 | 17 | 0 | 0 | 32 |
+| alta | 16 | 17 | 0 | 0 | 33 |
 | média | 28 | 16 | 1 | 0 | 45 |
 | baixa | 8 | 4 | 2 | 0 | 14 |
 
 | Categoria | Pendências abertas | Aguardando reverificação | Limitações aceitas | Resolvidas | Total |
 |---|---:|---:|---:|---:|---:|
 | software/compilador | 6 | 12 | 1 | 0 | 19 |
-| metodologia de validação | 7 | 8 | 1 | 0 | 16 |
+| metodologia de validação | 8 | 8 | 1 | 0 | 17 |
 | metrologia | 6 | 6 | 0 | 0 | 12 |
 | dados e fontes | 9 | 2 | 0 | 0 | 11 |
 | observatório | 6 | 3 | 1 | 0 | 10 |
@@ -56,7 +56,7 @@ IDs históricos distintos vinculados aos cartões ativos: 101.
 
 | Programa | Pendências abertas | Aguardando reverificação | Limitações aceitas | Resolvidas | Total |
 |---|---:|---:|---:|---:|---:|
-| Fase 1 (registro e ferramentas) | 27 | 34 | 3 | 0 | 64 |
+| Fase 1 (registro e ferramentas) | 28 | 34 | 3 | 0 | 65 |
 | Programa A | 19 | 0 | 0 | 0 | 19 |
 | App | 5 | 3 | 0 | 0 | 8 |
 
@@ -69,15 +69,15 @@ IDs históricos distintos vinculados aos cartões ativos: 101.
 | K+ final | 4 | 8 | 0 | 0 | 12 |
 | L | 10 | 4 | 1 | 0 | 15 |
 | ACH-27 | 3 | 2 | 0 | 0 | 5 |
-| R | 6 | 9 | 0 | 0 | 15 |
+| R | 7 | 9 | 0 | 0 | 16 |
 
 | Procedência | Pendências abertas | Aguardando reverificação | Limitações aceitas | Resolvidas | Total |
 |---|---:|---:|---:|---:|---:|
-| repositório | 34 | 25 | 2 | 0 | 61 |
+| repositório | 35 | 25 | 2 | 0 | 62 |
 | repositório e conversa | 8 | 12 | 1 | 0 | 21 |
 | conversa recuperada | 9 | 0 | 0 | 0 | 9 |
 
-## Pendências abertas (51)
+## Pendências abertas (52)
 
 | ID | Prioridade | Estado | Título | IDs históricos | Próxima ação |
 |---|---|---|---|---|---|
@@ -96,6 +96,7 @@ IDs históricos distintos vinculados aos cartões ativos: 101.
 | [RSV-0067](#rsv-0067) | alta | Planejada | Bancada reservada de casos CV | — | Lacrar o primeiro conjunto quando houver casos, com guarda do Júlio. |
 | [RSV-0076](#rsv-0076) | alta | Aberta | ACH-02 · Na mesma tela, a lista de hipóteses e o simulador podem apontar causas diferentes | ACH-02 | Aguardar decisão do Júlio; não alterar regras de diagnóstico sem aprovação. |
 | [RSV-0090](#rsv-0090) | alta | Aberta | Antigravity indisponível: tabela de sentidos sem executor e correções sem segunda conferência | PQ-03 | O Antigravity confere a fila F2-RB-2 quando voltar; a integração a mantém atualizada. |
+| [RSV-0092](#rsv-0092) | alta | Aberta | Os valores da máquina sem falha não têm contrato nem fonte | RSV-0090 | A R-B propõe os valores com fonte e página (fila F2-RB-2, item 7); a R-A propõe o contrato. |
 | [RSV-0002](#rsv-0002) | média | A confirmar | ACH-J02 · Promoção a E2 sem os requisitos documentais | ACH-J02 | Obter as sondas originais da auditoria da J e reexecutá-las contra o compilador atual (depende de autorização). |
 | [RSV-0005](#rsv-0005) | média | A confirmar | ACH-J05 · Experiência de campo sem método de confirmação | ACH-J05 | Obter as sondas originais da auditoria da J e reexecutá-las contra o compilador atual (depende de autorização). |
 | [RSV-0006](#rsv-0006) | média | A confirmar | ACH-J06 · Versões repetidas no histórico das entradas | ACH-J06 | Obter as sondas originais da auditoria da J e reexecutá-las contra o compilador atual (depende de autorização). |
@@ -2970,4 +2971,34 @@ Nenhum cartão.
 | Reverificação | nenhuma registrada |
 | Limitações residuais | — |
 | Histórico | 2026-12-25: Aberto na integração do PR 162. [Aberta] |
+| Atualizado | 2026-12-25 |
+
+### RSV-0092
+
+**Os valores da máquina sem falha não têm contrato nem fonte**
+
+| Campo | Valor |
+|---|---|
+| IDs históricos e relacionados | RSV-0090 |
+| Origem | Construção do gerador do banco sintético (PR 164) · 2026-12-25 · etapa R · procedência: repositório |
+| Categoria | metodologia de validação |
+| Prioridade | alta (proposta na abertura do cartão) |
+| Estado | Aberta |
+| Programa | Fase 1 (registro e ferramentas) |
+| Descrição | Cada caso simulado soma o efeito da falha aos valores da máquina sem falha. A tabela de sentidos (C3) tem contrato; os valores de partida, não: nada exige fonte, autor ou condição deles. |
+| Impacto | Um banco com valores de partida sem fonte herdaria números escolhidos por quem monta a bancada, e o resultado contra o diagnóstico dependeria deles. |
+| Condições de ocorrência | Banco sintético com dados reais. Os testes atuais usam só valores fictícios marcados. |
+| Evidências | codigo: tools/bcct/bancada/banco.ts (o campo referencias do pedido); documento: docs/bcct/coordenacao/r-a.md (pendências do gerador) |
+| Critério de encerramento | Contrato para a máquina sem falha aceito pelo Júlio, com validação e teste, e o gerador aceitando dado real só por ele. |
+| Próxima ação | A R-B propõe os valores com fonte e página (fila F2-RB-2, item 7); a R-A propõe o contrato. |
+| Etapa prevista | Fase 2 da etapa R |
+| Responsável | Júlio (decisão) |
+| Dependências | RSV-0090 |
+| Verificação computacional | nenhuma |
+| Validação empírica | nenhuma |
+| Revisão humana | nenhuma (R0) |
+| Autorização de uso | não se aplica |
+| Reverificação | nenhuma registrada |
+| Limitações residuais | — |
+| Histórico | 2026-12-25: Aberto na integração do PR 164. [Aberta] |
 | Atualizado | 2026-12-25 |
