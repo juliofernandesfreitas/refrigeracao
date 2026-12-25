@@ -9,6 +9,7 @@
 | 2026-12-25 | Contratos 0.2 aceitos pelo Júlio e integrados em `bcct/r-integracao` | Esperar a decisão sobre a Fase 2; nela, começar pelas RSV-0083 a RSV-0086 |
 | 2026-12-25 | Fase 2 aberta pelo Júlio. Contratos 0.3 (RSV-0083 a 0086), contagem do Observatório (RSV-0087) e GRZ-0013 a 0015 (parte da RSV-0080). Relato em [`revisoes/F2-casos-de-borda-r-a.md`](revisoes/F2-casos-de-borda-r-a.md) | Esperar a conferência da R-B; depois, a bancada com dados fictícios marcados |
 | 2026-12-25 | Contratos 0.3 aceitos pelo Júlio e integrados com as GRZ-0013 a 0015 | Criar as GRZ que faltam (RSV-0080), corrigir V1 a V6 (RSV-0088 e RSV-0089) e começar a bancada com dados fictícios marcados |
+| 2026-12-25 | GRZ-0016 a 0024 (pressão manométrica, diferença de pressão, potência ativa, capacidade frigorífica, vazão mássica, COP de resfriamento, umidade relativa, umidade absoluta e razão de mistura), com as fontes da F2-RB-1. V1 a V6 adiados: mudam o contrato, e os testes são da R-B, que está sem executor | Integrar as GRZ; começar a bancada com dados fictícios marcados |
 
 **Não iniciado:** bancada, gerador do banco sintético, propagação de incerteza e correspondência com as falhas do app. São os próximos passos da Fase 2, liberada em 2026-12-25.
 

@@ -1,0 +1,31 @@
+id: GRZ-0023
+tipo: grandeza
+titulo: "Umidade absoluta (massa de vapor por volume de ar úmido)"
+versao: 1
+situacao: Analisada
+natureza: consolidado
+revisao: R0
+estado:
+  conteudo: E2
+  validacao: VC0
+  autorizacao: A0
+no_principal: TX-16.3
+nos_secundarios: [TX-16.9]
+simbolo: rho_v
+especie: umidade-absoluta
+dimensao:
+  massa: 1
+  comprimento: -3
+unidade_si: "kg/m3"
+unidades_aceitas:
+  - unidade: "g/m3"
+    fator: 0.001
+fontes:
+  - ref: WMO-NO8-V1-2024
+    local: "Anexo 4.A, item (3), eq. (4.A.3), p. 193"
+notas: "Massa de vapor de água dividida pelo volume de ar úmido que a contém. Na prática da refrigeração, “umidade absoluta” costuma querer dizer a massa de vapor por massa de ar seco, que é a razão de mistura (GRZ-0024): o documento que cita uma fonte com esse nome confere qual das duas ela usa. Não é a massa específica do ar (GRZ-0005), embora tenha a mesma dimensão."
+historico:
+  - versao: 1
+    data: "2026-12-25"
+    por: Claude Code
+    nota: "Criada na Fase 2 da etapa R (RSV-0080), com as fontes registradas pela R-B na F2-RB-1. Necessária às condições de ensaio da PQ-03."
