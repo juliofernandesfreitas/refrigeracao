@@ -28,7 +28,7 @@ Arquitetura aprovada: **Alternativa C Refinada** ([`02`](./02-ARQUITETURA-VULKAN
 - **Última entrega no app:** PR 173, Atualizações diz quando o APK está em dia (0.1.184).
 - **Última implementação (só em `feat/simulador-vulkan`):** V0.2 **2A**, atualização dinâmica da cena (ADR-018, 2026-12-25). Sem teste em aparelho.
 - **Prioridade (2026-12-25):** modo Ao vivo no Vulkan **adiado sem data**; Parte 2 dividida em 2A, 2B (interação com os componentes) e 2C (integração, refinamento e validação final), cronograma em [`03`](./03-PLANO-IMPLEMENTACAO.md) §1.1.
-- **2B:** o proprietário aprovou as nove entregas do [plano](./planos/2026-12-25-v02-parte2b.md) (2026-12-25). **2B.1 implementada** em `feat/simulador-vulkan`: modelo técnico em `src/modelo-tecnico/` ([`15`](./15-MODELO-TECNICO.md), ADR-019). O app ainda não o usa. **2B.2 implementada**: cena versão 3 ([`16`](./16-CENA-VULKAN.md), ADR-020), só na branch; o app publicado segue na versão 2. 2B.3 a 2B.9 não iniciadas.
+- **2B:** o proprietário aprovou as nove entregas do [plano](./planos/2026-12-25-v02-parte2b.md) (2026-12-25). **2B.1 implementada** em `feat/simulador-vulkan`: modelo técnico em `src/modelo-tecnico/` ([`15`](./15-MODELO-TECNICO.md), ADR-019). O app ainda não o usa. **2B.2 implementada**: cena versão 3 ([`16`](./16-CENA-VULKAN.md), ADR-020), só na branch; o app publicado segue na versão 2. **2B.3 implementada**: toque, destaque, cartão e inspeção ([`17`](./17-TOQUE-E-INSPECAO.md), ADR-021), só na branch, sem teste em aparelho. 2B.4 a 2B.9 não iniciadas.
 - **Próxima tarefa:** nenhuma autorizada.
 
 ---
@@ -81,6 +81,7 @@ Telas do simulador entram no HTML offline: rodar `montar.mjs` antes do PR.
 
 ## 9. Resultados dos Testes
 
+- **V0.2 2B.3 (2026-12-25):** `npm test` 1311/1311, `npm run build`, `ctest` 8/8, testes Kotlin, lint e `assembleDebug` aprovados; `assembleRelease` só pela CI ([`06`](./06-VALIDACAO-E-TESTES.md)).
 - **V0.2 2B.2 (2026-12-25):** `npm test` 1292/1292, `npm run build` e `ctest` 8/8 aprovados; comparação de pixels com a versão 2 ([`06`](./06-VALIDACAO-E-TESTES.md)). Android montado só pela CI.
 - **V0.2 2B.1 (2026-12-25):** testes do modelo técnico e do simulador 339/339, `tsc` e `npm run build` aprovados; suíte inteira, `ctest` e Gradle não repetidos (código deles não mudou).
 - **V0.2 2A (2026-12-25):** Vitest 1242/1242, `ctest` 8/8, Kotlin e JNI compilados com 25 testes, sem montar APK ([`06`](./06-VALIDACAO-E-TESTES.md)). A CI roda a cada *push* na branch.
@@ -102,7 +103,7 @@ Telas do simulador entram no HTML offline: rodar `montar.mjs` antes do PR.
 
 ## 11. Decisões Técnicas e Respectivas Justificativas
 
-Formalizadas em [`05-DECISOES-TECNICAS.md`](./05-DECISOES-TECNICAS.md) (ADR-001 a ADR-020; 011: Parte 2; 012: *benchmarks* adiados; 013: integração com a `main`; 014: Parte 3; 015: V0.2 Parte 1; 016: gestos; 017: paisagem e equipamentos; 018: atualização dinâmica da cena; 019: modelo técnico; 020: cena versão 3). Aplicadas na V0.1 Parte 1:
+Formalizadas em [`05-DECISOES-TECNICAS.md`](./05-DECISOES-TECNICAS.md) (ADR-001 a ADR-021; 011: Parte 2; 012: *benchmarks* adiados; 013: integração com a `main`; 014: Parte 3; 015: V0.2 Parte 1; 016: gestos; 017: paisagem e equipamentos; 018: atualização dinâmica da cena; 019: modelo técnico; 020: cena versão 3; 021: toque e inspeção). Aplicadas na V0.1 Parte 1:
 - `dlopen` dinâmico de `libvulkan.so` e `dlsym` de ADPF (REV-01) — `minSdk 24` sem falha de carregamento;
 - Kotlin `2.2.21` + `c++_shared` (REV-02), ELF 16 KB verificado (REV-03);
 - Plugin opcional: a camada TypeScript cai no Canvas 2D se o plugin, a `.so` ou a ABI faltarem, ou em timeout de 3 s; opção manual de forçar Canvas 2D via `localStorage`;
@@ -136,6 +137,7 @@ Formalizadas em [`05-DECISOES-TECNICAS.md`](./05-DECISOES-TECNICAS.md) (ADR-001 
 - **2B.1, pendências:** nomes das sub-peças a confirmar com documentação; ventiladores, aletas, válvulas de serviço e lubrificação interna ainda fora do modelo; sem leitor em C++ ([`15`](./15-MODELO-TECNICO.md) §6).
 - **2B.2, antes de qualquer integração à `main`:** a cena 3 exige motor novo. `APK_COM_SIMULADOR_VULKAN = 186` é provisório: trocar pelo número da montagem que sair. No APK atual (cena 2), as telas novas deixam de oferecer o botão do Vulkan até instalar o APK novo; o Canvas 2D segue. Entrada em `novidades.ts` obrigatória.
 - **2B.2, para a 2B.4:** o compressor do Canvas tem ciclo próprio (válvulas pela pressão), diferente da tabela de `src/mecanismos/`; unificar.
+- **2B.3, pendências:** estilo do destaque a escolher pelo proprietário; tela nativa (cartão, voltar, leitor de tela) sem teste em execução; conferir no APK de teste a lista do [`08`](./08-HISTORICO-ALTERACOES.md) (entrada da 2B.3).
 - **Antes da 2B.5:** ficha do equilíbrio de forças da VET, com fonte e aprovação.
 - **Testes e *benchmarks* físicos:** adiados sem data (ADR-012); a 02B não pode ser aprovada e a Etapa 03 segue bloqueada.
 - **Dois motores 3D:** mantidos por ora; decisão em aberto.
@@ -149,9 +151,10 @@ Formalizadas em [`05-DECISOES-TECNICAS.md`](./05-DECISOES-TECNICAS.md) (ADR-001 
 Nada em execução. Ficam com o **proprietário**, quando quiser:
 
 1. Conferir no aparelho a paisagem, o giro, as animações e o segundo plano.
-2. Autorizar ou não a **2B.3** (toque, destaque e cartão de informações sobre as áreas da cena 3). Ver o [plano](./planos/2026-12-25-v02-parte2b.md) §7.
-3. Autorizar ou não um **APK de teste** com o motor novo, para conferir a 2B.2 no aparelho.
+2. Escolher o estilo do destaque da 2B.3 (prévia enviada na conversa: A moldura, que está no código; B moldura com o resto escurecido; C preenchimento translúcido).
+3. Autorizar ou não um **APK de teste** com o motor novo, para conferir a 2B.2 e a 2B.3 no aparelho.
 4. Decidir sobre o PR 157 (relatório da `REV-07`).
+5. Autorizar ou não a **2B.4**, que começa por prévia dos desenhos ([plano](./planos/2026-12-25-v02-parte2b.md) §7).
 
 ---
 
@@ -189,7 +192,7 @@ allprojects { troca(buildscript.repositories); troca(repositories) }
 Regras gerais de autorização em [`AGENTS.md`](../../AGENTS.md). Autorizações anteriores, já cumpridas: [`10`](./10-COORDENACAO-CHATGPT.md) §6 e [`08`](./08-HISTORICO-ALTERACOES.md).
 
 **Sem autorização no momento:**
-- V0.2 **2B.3 a 2B.9** e **2C**, o modo Ao vivo no Vulkan (adiado sem data), partes seguintes da V0.1, renderização avançada, **Vulkan Compute**, 3D novo e **motores científicos**;
+- V0.2 **2B.4 a 2B.9** e **2C**, o modo Ao vivo no Vulkan (adiado sem data), partes seguintes da V0.1, renderização avançada, **Vulkan Compute**, 3D novo e **motores científicos**;
 - merge na `main`, APK (de produção ou de teste) e Releases;
 - alterar o `apk.yml`, ou o comportamento da BCCT, do BLE ou do Wear OS;
 - reiniciar o projeto, simplificar a arquitetura ou descartar funcionalidades;

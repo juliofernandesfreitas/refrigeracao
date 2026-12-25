@@ -47,4 +47,25 @@ class LayoutSimuladorTest {
         assertEquals(490, LayoutSimulador.larguraLateral(2000, 1440, 490, 980))
         assertEquals(980, LayoutSimulador.larguraLateral(5000, 1000, 490, 980))
     }
+
+    @Test
+    fun emPeOCartaoFicaDoLadoOpostoAoToque() {
+        val area = Reserva(0, 300, 0, 400)
+        val embaixo = LayoutSimulador.cartao(1440, 3120, area, 700f, 800f)
+        assertEquals(false, embaixo.emCima)  // tocou em cima: cartao embaixo
+        assertEquals(1440, embaixo.largura)
+        assertEquals((3120 - 300 - 400) * 45 / 100, embaixo.alturaMaxima)
+        assertEquals(area, embaixo.margens)  // entre o titulo e os botoes
+        assertTrue(LayoutSimulador.cartao(1440, 3120, area, 700f, 2400f).emCima)
+    }
+
+    @Test
+    fun deitadoOCartaoFicaNumLado() {
+        val area = Reserva(500, 100, 500, 60)
+        val esquerda = LayoutSimulador.cartao(3120, 1440, area, 2400f, 700f)
+        assertTrue(esquerda.aEsquerda)
+        assertEquals((3120 - 1000) * 45 / 100, esquerda.largura)
+        assertEquals(1440 - 160, esquerda.alturaMaxima)
+        assertFalse(LayoutSimulador.cartao(3120, 1440, area, 700f, 700f).aEsquerda)
+    }
 }

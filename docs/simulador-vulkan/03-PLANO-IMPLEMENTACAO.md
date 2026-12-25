@@ -32,7 +32,7 @@
 |---|---|---|
 | V0.2 Parte 1 | Primeiro simulador 2D em Vulkan a partir da BCCT (ADR-015), gestos (ADR-016), paisagem e equipamentos (ADR-017) | **Concluída**, na `main` |
 | **V0.2 2A** | Atualização dinâmica da cena | **Implementada** em `feat/simulador-vulkan` (ADR-018); sem teste em aparelho e fora da `main` |
-| V0.2 2B | Interação com os componentes, desenhos novos e mecanismos internos, em nove entregas ([plano](./planos/2026-12-25-v02-parte2b.md)) | **2B.1 e 2B.2 implementadas** (ADR-019 e ADR-020, fora da `main`); 2B.3 a 2B.9 aguardando autorização |
+| V0.2 2B | Interação com os componentes, desenhos novos e mecanismos internos, em nove entregas ([plano](./planos/2026-12-25-v02-parte2b.md)) | **2B.1 a 2B.3 implementadas** (ADR-019 a ADR-021, fora da `main`); 2B.4 a 2B.9 aguardando autorização |
 | V0.2 2C | Integração, refinamento gráfico e validação final | **Aguardando autorização** |
 | Modo Ao vivo no Vulkan | — | **Adiado sem data** |
 

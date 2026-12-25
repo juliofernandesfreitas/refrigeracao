@@ -7,6 +7,7 @@
 
 #include "render2d/camera2d.hpp"
 #include "render2d/cena.hpp"
+#include "render2d/selecao.hpp"
 #include "test_check.hpp"
 
 using namespace refsim;
@@ -156,6 +157,79 @@ void testCameraWithSceneWorld() {
     CHECK(camera.center().x > 0.0F && camera.center().x < 0.5F);
 }
 
+// Duas pecas: "a" grande e "b" pequena dentro dela (como uma sonda sobre uma linha).
+Scene duasPecas() {
+    Scene scene;
+    scene.parts = {"a", "b"};
+    scene.areas = {{1, 0.2F, 0.2F, 0.6F, 0.6F}, {2, 0.4F, 0.4F, 0.1F, 0.1F}};
+    return scene;
+}
+
+// 2B.3: a regra do Canvas (alvoNoPonto): a menor area sob o dedo vence, com 0,006 de folga.
+void testPartAt() {
+    const Scene scene = duasPecas();
+    CHECK(render2d::partAt(scene, 0.45F, 0.45F) == 2);
+    CHECK(render2d::partAt(scene, 0.25F, 0.25F) == 1);
+    CHECK(render2d::partAt(scene, 0.396F, 0.45F) == 2);  // 0,004 fora de "b": a folga alcanca, e "b" e a menor
+    CHECK(render2d::partAt(scene, 0.196F, 0.5F) == 1);
+    CHECK(render2d::partAt(scene, 0.18F, 0.5F) == 0);
+    CHECK(render2d::partAt(Scene{}, 0.5F, 0.5F) == 0);
+    CHECK(render2d::partName(scene, 2) == "b");
+    CHECK(render2d::partName(scene, 0).empty());
+    CHECK(render2d::partName(scene, 3).empty());
+    CHECK(render2d::partIndex(scene, "a") == 1);
+    CHECK(render2d::partIndex(scene, "x") == 0);
+    CHECK(render2d::partIndex(scene, "") == 0);
+
+    Scene real;
+    std::string error;
+    CHECK(render2d::decodeScene(reference(), real, error));
+    CHECK(render2d::partIndex(real, "compressor") > 0);
+    for (const auto& area : real.areas) {
+        CHECK(render2d::partAt(real, area.x + area.w * 0.5F, area.y + area.h * 0.5F) != 0);
+    }
+}
+
+bool isColor(const float* color, int r, int g, int b) {
+    return std::fabs(color[0] * 255.0F - static_cast<float>(r)) < 1.0F &&
+           std::fabs(color[1] * 255.0F - static_cast<float>(g)) < 1.0F &&
+           std::fabs(color[2] * 255.0F - static_cast<float>(b)) < 1.0F;
+}
+
+// A moldura de foco entra por cima das formas, so em volta das areas da peca, com as cores do tema.
+void testHighlight() {
+    Scene scene = duasPecas();
+    scene.shapes.resize(3);
+    const Scene dark = render2d::highlighted(scene, 2);
+    CHECK(dark.shapes.size() > 3);
+    CHECK(dark.areas.size() == 2 && dark.parts.size() == 2);
+    bool frame = false;
+    for (std::size_t i = 3; i < dark.shapes.size(); ++i) {
+        const render2d::Shape& s = dark.shapes[i];
+        CHECK((static_cast<int>(s.flags) & static_cast<int>(render2d::kFlagScreen)) != 0);
+        const bool box = s.kind == render2d::kShapeBox;
+        const float x0 = box ? s.geom[0] - s.geom[2] : std::min(s.geom[0], s.geom[2]);
+        const float x1 = box ? s.geom[0] + s.geom[2] : std::max(s.geom[0], s.geom[2]);
+        const float y0 = box ? s.geom[1] - s.geom[3] : std::min(s.geom[1], s.geom[3]);
+        const float y1 = box ? s.geom[1] + s.geom[3] : std::max(s.geom[1], s.geom[3]);
+        CHECK(x0 >= 0.39F - 1e-5F && x1 <= 0.51F + 1e-5F && y0 >= 0.39F - 1e-5F && y1 <= 0.51F + 1e-5F);
+        frame = frame || isColor(s.color, 0x38, 0xBD, 0xF8);
+    }
+    CHECK(frame);
+
+    scene.background[0] = scene.background[1] = scene.background[2] = 0.95F;  // tema claro
+    const Scene light = render2d::highlighted(scene, 2);
+    bool blue = false, white = false;
+    for (std::size_t i = 3; i < light.shapes.size(); ++i) {
+        blue = blue || isColor(light.shapes[i].color, 0x03, 0x69, 0xA1);
+        white = white || isColor(light.shapes[i].color, 255, 255, 255);
+    }
+    CHECK(blue && white);
+
+    CHECK(render2d::highlighted(scene, 0).shapes.size() == 3);
+    CHECK(render2d::highlighted(scene, 7).shapes.size() == 3);
+}
+
 }  // namespace
 
 int main() {
@@ -164,5 +238,7 @@ int main() {
     testDecodeIdentification();
     testLabelLayout();
     testCameraWithSceneWorld();
+    testPartAt();
+    testHighlight();
     return test::summary("vk_cena_test");
 }

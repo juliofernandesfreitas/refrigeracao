@@ -147,7 +147,8 @@ Em caso de divergência: **o repositório vale mais que qualquer conversa**; o r
 | **Implementada, sem validação em aparelho** | V0.2 2A: atualização dinâmica da cena (ADR-018) |
 | **Implementada, sem uso pelo app** | V0.2 2B.1: modelo técnico compartilhado (ADR-019) |
 | **Implementada, sem APK nem validação em aparelho** | V0.2 2B.2: cena versão 3 (ADR-020) |
-| **Aguardando o proprietário** | V0.2 2B.3 a 2B.9 ([plano](./planos/2026-12-25-v02-parte2b.md)) e 2C (integração, refinamento e validação final) |
+| **Implementada, sem APK nem validação em aparelho** | V0.2 2B.3: toque, cartão e inspeção (ADR-021) |
+| **Aguardando o proprietário** | V0.2 2B.4 a 2B.9 ([plano](./planos/2026-12-25-v02-parte2b.md)) e 2C (integração, refinamento e validação final) |
 | **Adiado sem data** | Modo Ao vivo no Vulkan |
 | **Pendente** | V0.3 → V0.4 → V1.0 (seção 1) |
 
@@ -206,7 +207,7 @@ Regras práticas:
 ## 9. Próxima Etapa Recomendada
 
 > [!NOTE]
-> **2026-12-25, vale sobre as notas abaixo:** V0.2 2A, 2B.1 e 2B.2 implementadas. Próximo passo, só com autorização: **V0.2 2B.3**. O Ao vivo citado abaixo está adiado sem data.
+> **2026-12-25, vale sobre as notas abaixo:** V0.2 2A, 2B.1, 2B.2 e 2B.3 implementadas. Próximo passo, só com autorização: **V0.2 2B.4**. O Ao vivo citado abaixo está adiado sem data.
 
 > [!NOTE]
 > **Atualização mais recente (2026-12-25):** gestos e tela adaptativa implementados (ADR-016). O proprietário relatou que os gestos ficaram bons no `versionCode` 26122507. Próxima ação: ele decidir o passo seguinte.

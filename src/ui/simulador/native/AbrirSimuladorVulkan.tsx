@@ -8,18 +8,22 @@ import { useTemaCanvas } from '../canvas/RefrigerationCanvas';
 import { pedidoDoSimulador } from './cenaVulkan';
 import { useApkInstalado } from '../../../atualizacao/apkInstalado';
 import { BaixarApk } from '../../BaixarApk';
+import { criarInteracaoVulkan } from './inspecaoVulkan';
 import {
-  abrirSimuladorVulkan, atualizarSimuladorVulkan, fecharPocVulkan, situacaoSimuladorVulkan, useMotorSimulador,
+  abrirInspecaoVulkan, abrirSimuladorVulkan, atualizarSimuladorVulkan, fecharPocVulkan, mostrarCartaoVulkan,
+  situacaoSimuladorVulkan, useMotorSimulador,
 } from './ponteVulkan';
 
 interface Props {
   estado: CircuitDiagramState;
   acessorios: AcessoriosComerciais | null;
   titulo: string;
+  /** Modo "Explicar ao Cliente": o cartão da peça mostra só o texto simples. */
+  cliente: boolean;
   aoMudar: (aberta: boolean) => void;
 }
 
-export function AbrirSimuladorVulkan({ estado, acessorios, titulo, aoMudar }: Props) {
+export function AbrirSimuladorVulkan({ estado, acessorios, titulo, cliente, aoMudar }: Props) {
   const motor = useMotorSimulador();
   const apk = useApkInstalado();
   const [falha, definirFalha] = useState('');
@@ -27,6 +31,13 @@ export function AbrirSimuladorVulkan({ estado, acessorios, titulo, aoMudar }: Pr
   const [aberta, definirAberta] = useState(false);
   const tema = useTemaCanvas();
   const vivo = useRef(true);
+  // Os toques chegam depois de aberta: leem sempre a montagem atual.
+  const montagem = useRef({ estado, acessorios, tema, cliente });
+  montagem.current = { estado, acessorios, tema, cliente };
+  const interacao = useRef(criarInteracaoVulkan(() => montagem.current, {
+    cartao: (c) => void mostrarCartaoVulkan(c),
+    inspecao: (p) => void abrirInspecaoVulkan(p),
+  }));
 
   useEffect(() => {
     vivo.current = true;
@@ -41,6 +52,7 @@ export function AbrirSimuladorVulkan({ estado, acessorios, titulo, aoMudar }: Pr
     if (!aberta) return;
     try {
       void atualizarSimuladorVulkan(pedidoDoSimulador(estado, acessorios, tema, titulo));
+      interacao.current.aoMudar();
     } catch {
       // A cena nova não coube no formato: fica a anterior.
     }
@@ -66,11 +78,18 @@ export function AbrirSimuladorVulkan({ estado, acessorios, titulo, aoMudar }: Pr
     let r = { aberta: false, motivo: 'cena_nao_montada' };
     try {
       const pedido = pedidoDoSimulador(estado, acessorios, tema, titulo);
+      interacao.current.aoAbrir();
       r = await abrirSimuladorVulkan(pedido, (motivo) => {
         if (!vivo.current) return;
         definirAberta(false);
         definirFalha(motivo);
         aoMudar(false);
+      }, (e) => {
+        try {
+          interacao.current.aoEvento(e);
+        } catch {
+          // Um toque que não se resolve não derruba a tela: o desenho continua.
+        }
       });
     } catch {
       // A cena nao coube no formato: fica o Canvas 2D, com o motivo na tela.

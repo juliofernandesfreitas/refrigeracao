@@ -247,7 +247,7 @@ export function SimuladorLaboratorio({ cfg }: { cfg: Config }) {
           </label>
         </div>
         <PainelSimulador estado={estado} acessorios={vm.acessorios} vm={vm} despachar={despachar} cfg={cfg} modo="explorador" suspenso={telaNativaAberta} />
-        <AbrirSimuladorVulkan estado={estado} acessorios={vm.acessorios} aoMudar={definirTelaNativaAberta}
+        <AbrirSimuladorVulkan estado={estado} acessorios={vm.acessorios} cliente={vm.explicarCliente} aoMudar={definirTelaNativaAberta}
           titulo={`Vulkan (Lab) · ${preset ? preset.nome : 'Montagem própria'} · ${NOME_CURTO_CENARIO[vm.cenario]}`} />
         <TestePocVulkan aoMudar={definirTelaNativaAberta} />
       </section>

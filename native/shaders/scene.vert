@@ -34,6 +34,7 @@ layout(location = 8) flat out vec4 outStyle;
 const float VOLTA = 6.28318530718;
 // Efeitos fixos (MARCA em pintorCena.ts). Movimento de mecanismo vem da tabela.
 const int GIRA = 4, PERCURSO = 256;
+const int TELA = 512;  // moldura de foco: raio e borda em fracao do menor lado da janela (selecao.hpp)
 const int AMOSTRAS = 128;
 const int CAPSULA = 0, CAIXA = 1, ARCO = 3, QUADRILATERO = 4;
 
@@ -111,15 +112,17 @@ void main() {
         if ((marcas & PERCURSO) != 0) percorrer(kind, geom, shape, cor, oculto);
         if ((marcas & GIRA) != 0) girar(kind, geom, shape, inExtra.zw, pc.view.w * inExtra.x);  // em torno de f
     }
+    vec4 meta = inMeta;
+    if ((marcas & TELA) != 0) meta.yz *= min(pc.view.x, pc.view.y) / pc.view.z;  // igual em qualquer zoom
     float margin = 2.0 / pc.view.z;
     vec2 lo;
     vec2 hi;
     if (kind == 0) {
-        lo = min(geom.xy, geom.zw) - inMeta.y - margin;
-        hi = max(geom.xy, geom.zw) + inMeta.y + margin;
+        lo = min(geom.xy, geom.zw) - meta.y - margin;
+        hi = max(geom.xy, geom.zw) + meta.y + margin;
     } else if (kind == ARCO) {
-        lo = geom.xy - geom.z - inMeta.y - margin;
-        hi = geom.xy + geom.z + inMeta.y + margin;
+        lo = geom.xy - geom.z - meta.y - margin;
+        hi = geom.xy + geom.z + meta.y + margin;
     } else if (kind == QUADRILATERO) {
         lo = min(min(geom.xy, geom.zw), min(shape.xy, shape.zw)) - margin;
         hi = max(max(geom.xy, geom.zw), max(shape.xy, shape.zw)) + margin;
@@ -141,7 +144,7 @@ void main() {
     outWorld = world;
     outUv = mix(inColor2.xy, inColor2.zw, corner);
     outGeom = geom;
-    outMeta = inMeta;
+    outMeta = meta;
     outColor = cor;
     outColor2 = inColor2;
     if (oculto) gl_Position = vec4(3.0, 3.0, 0.0, 1.0);  // fora do quadro

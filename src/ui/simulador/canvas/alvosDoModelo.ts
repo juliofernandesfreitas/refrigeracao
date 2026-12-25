@@ -24,3 +24,9 @@ const ELEMENTOS: Readonly<Record<IdAlvo, ElementoDoModelo>> = Object.freeze({
 });
 
 export const elementoDoAlvo = (id: IdAlvo): ElementoDoModelo => ELEMENTOS[id];
+
+const ALVOS: ReadonlyMap<string, IdAlvo> = new Map(
+  (Object.keys(ELEMENTOS) as IdAlvo[]).map((alvo) => [ELEMENTOS[alvo].id, alvo]));
+
+/** O caminho de volta (identificador do modelo → alvo do Canvas); null se não se toca. */
+export const alvoDoElemento = (id: string): IdAlvo | null => ALVOS.get(id) ?? null;

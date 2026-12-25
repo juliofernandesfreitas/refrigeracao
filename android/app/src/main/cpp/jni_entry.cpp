@@ -226,6 +226,40 @@ REFSIM_JNI(void, nativePocDoubleTap)(JNIEnv*, jobject, jlong handle, jfloat x, j
     if (PocSession* poc = session(handle)) poc->engine->doubleTap(x, y);
 }
 
+REFSIM_JNI(void, nativePocTap)(JNIEnv*, jobject, jlong handle, jfloat x, jfloat y) {
+    if (PocSession* poc = session(handle)) poc->engine->tap(x, y);
+}
+
+REFSIM_JNI(void, nativePocClearSelection)(JNIEnv*, jobject, jlong handle) {
+    if (PocSession* poc = session(handle)) poc->engine->clearSelection();
+}
+
+/** Os identificadores do modelo tecnico sao ASCII. */
+REFSIM_JNI(jstring, nativePocSelection)(JNIEnv* env, jobject, jlong handle) {
+    PocSession* poc = session(handle);
+    return env->NewStringUTF(poc != nullptr ? poc->engine->selection().c_str() : "");
+}
+
+REFSIM_JNI(jboolean, nativePocOpenDetail)
+(JNIEnv* env, jobject, jlong handle, jbyteArray scene, jbyteArray sceneLandscape) {
+    PocSession* poc = session(handle);
+    if (poc == nullptr || scene == nullptr) return JNI_FALSE;
+    try {
+        std::shared_ptr<const refsim::render2d::Scene> portrait;
+        std::shared_ptr<const refsim::render2d::Scene> landscape;
+        if (!readScene(env, scene, portrait) || !readScene(env, sceneLandscape, landscape)) return JNI_FALSE;
+        poc->engine->openDetail(std::move(portrait), std::move(landscape));
+        return JNI_TRUE;
+    } catch (const std::exception& ex) {
+        __android_log_print(ANDROID_LOG_ERROR, kLogTag, "Falha ao abrir a inspecao: %s", ex.what());
+        return JNI_FALSE;
+    }
+}
+
+REFSIM_JNI(void, nativePocCloseDetail)(JNIEnv*, jobject, jlong handle) {
+    if (PocSession* poc = session(handle)) poc->engine->closeDetail();
+}
+
 REFSIM_JNI(void, nativePocResetView)(JNIEnv*, jobject, jlong handle) {
     if (PocSession* poc = session(handle)) poc->engine->resetView();
 }

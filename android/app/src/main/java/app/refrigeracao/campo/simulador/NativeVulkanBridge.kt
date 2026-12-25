@@ -109,6 +109,17 @@ object NativeVulkanBridge {
 
     @Keep
     @JvmStatic
+    /** Toque simples: o motor escolhe a peca sob o ponto e desenha a moldura. */
+    external fun nativePocTap(handle: Long, x: Float, y: Float)
+    external fun nativePocClearSelection(handle: Long)
+
+    /** Identificador da peca escolhida; vazio = nenhuma. */
+    external fun nativePocSelection(handle: Long): String
+
+    /** Cena de inspecao de uma peca; `false` = bytes recusados. */
+    external fun nativePocOpenDetail(handle: Long, scene: ByteArray, sceneLandscape: ByteArray?): Boolean
+    external fun nativePocCloseDetail(handle: Long)
+
     external fun nativePocDoubleTap(handle: Long, x: Float, y: Float)
 
     /** Centraliza e restaura o enquadramento. */

@@ -219,3 +219,20 @@ Os testes novos cobrem: formas, partes, áreas e movimentos da cena; peças toc�
 
 **Não executado:** montagem do Android (a CI faz no *push*), aparelho real, desempenho (inclusive o custo do *buffer* e do *fragment shader* maior) e a aparência dos acabamentos novos em uma tela real: nenhum desenho do app os usa ainda.
 
+---
+
+## V0.2 2B.3 — toque e inspeção (2026-12-25)
+
+Ambiente: contêiner remoto, Vulkan por *software* (lavapipe). **Nada executado em aparelho ou emulador.**
+
+| Verificação | Resultado |
+|---|---|
+| `npm test` | 1311/1311 (100 arquivos) |
+| `npm run build` | Aprovado |
+| `ctest` (host) | 8/8 |
+| `:app:testDebugUnitTest lintDebug assembleDebug` | Aprovado; lint sem aviso novo |
+| `git diff` em `src/core/`, `src/data/` e `docs/teoria/` | Vazio |
+
+Os testes novos cobrem: peça sob o ponto (menor área, folga, fora de tudo); moldura no tema claro e escuro e com a mesma espessura em zoom 1 e 4; toque com zoom e deslocamento, depois de giro e de troca de cena; duplo toque sem escolher; inspeção guardando e devolvendo o enquadramento; PoC sem peças; toque simples, duplo, arrasto e cancelamento no Kotlin; posição do cartão em retrato e paisagem; cartão de toda peça tocável em 6 equipamentos e todos os cenários; cena de inspeção nos dois arranjos; eventos da ponte.
+
+**Não executado nesta sessão:** `assembleRelease` (a CI faz no *push*), a tela nativa em si (cartão, botões e voltar só foram compilados), leitor de tela, aparelho real e desempenho. A prévia enviada ao proprietário usa o renderizador real para o desenho; o cartão nela é uma simulação em HTML.

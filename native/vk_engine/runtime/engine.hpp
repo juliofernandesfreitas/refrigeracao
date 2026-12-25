@@ -129,6 +129,21 @@ public:
     void doubleTap(float x, float y);
     /** Centraliza e restaura o enquadramento. */
     void resetView();
+    /**
+     * V0.2 2B.3. Toque simples: escolhe a peca sob o ponto (ou nenhuma) e desenha a moldura de foco. O duplo toque
+     * que vier em seguida desfaz a escolha. Mesma thread dos gestos. Sem cena (PoC), nada muda.
+     */
+    void tap(float x, float y);
+    void clearSelection();
+    /** Identificador da peca escolhida no modelo tecnico; vazio = nenhuma. */
+    [[nodiscard]] std::string selection() const;
+    /**
+     * Inspecao de uma peca: outra cena no mesmo motor. A primeira chamada guarda o enquadramento do circuito; as
+     * seguintes so trocam o desenho. Nao bloqueia. Ignorado na PoC.
+     */
+    void openDetail(std::shared_ptr<const render2d::Scene> scene,
+                    std::shared_ptr<const render2d::Scene> sceneLandscape);
+    void closeDetail();
     /** Area da janela `width` x `height` ocupada por controles e barras: o enquadramento fica fora dela. */
     void setViewportInsets(std::uint32_t width, std::uint32_t height, const render2d::Insets& insets);
     void trimMemory();
@@ -153,7 +168,7 @@ public:
 private:
     using Clock = std::chrono::steady_clock;
     struct Input {
-        enum class Kind : std::uint8_t { Transform, Fling, Stop, DoubleTap, Reset };
+        enum class Kind : std::uint8_t { Transform, Fling, Stop, DoubleTap, Reset, Tap, Deselect };
         Kind kind;
         float a, b, c, d, e;
     };
@@ -161,11 +176,11 @@ private:
         std::uint32_t width = 0, height = 0;
         render2d::Insets insets;
     };
-    enum class CommandType { Attach, Detach, Stop, Scene };
+    enum class CommandType { Attach, Detach, Stop, Scene, Detail };
     struct Command {
         CommandType type;
         SurfaceFactory factory;
-        std::shared_ptr<const render2d::Scene> scene, sceneLandscape;  // so em CommandType::Scene
+        std::shared_ptr<const render2d::Scene> scene, sceneLandscape;  // Scene e Detail (nulas = sair)
     };
     struct Windows {
         FrameStats interval, cpu, wait, gpu;
@@ -183,6 +198,16 @@ private:
     void release();
     void applyScene(std::shared_ptr<const render2d::Scene> scene,
                     std::shared_ptr<const render2d::Scene> sceneLandscape);
+    void applyDetail(std::shared_ptr<const render2d::Scene> scene,
+                     std::shared_ptr<const render2d::Scene> sceneLandscape);
+    /** A cena que a janela atual pede: inspecao ou circuito, em pe ou deitada. Nula = PoC. */
+    [[nodiscard]] const render2d::Scene* sceneFor(bool landscape) const;
+    /** O que se desenha de `scene`: no circuito, com a moldura da peca escolhida. */
+    [[nodiscard]] render2d::Scene composed(const render2d::Scene& scene) const;
+    /** Entrega a cena atual ao desenho ja montado. `false` = a anterior continua. */
+    bool present(const render2d::Scene& scene);
+    void choose(std::string id);
+    void select(std::string id);
     bool recreate(std::string& error);
     bool recreateOrFail();
     void drawFrame();
@@ -225,6 +250,7 @@ private:
     EngineMetrics metrics_{};
     Windows windows_;
     std::string failure_;
+    std::string publishedSelection_;  // protegido por mutex_
     std::atomic<std::uint64_t> frames_{0};
     std::atomic<float> worldWidth_{0.0F};
     std::atomic<std::uint32_t> rendererBuilds_{0};
@@ -241,6 +267,16 @@ private:
     std::unique_ptr<rhi::Context> context_;
     std::unique_ptr<render2d::Renderer> renderer_;
     const render2d::Scene* shownScene_ = nullptr;  // a cena do enquadramento atual
+    std::shared_ptr<const render2d::Scene> detail_, detailLandscape_;  // nulas fora da inspecao
+    /** Enquadramento do circuito enquanto a inspecao esta na tela. */
+    struct SavedView {
+        float zoom = 1.0F;
+        render2d::Point2 center{};
+        render2d::Point2 world{};
+        bool framed = true;
+    };
+    SavedView circuitView_;
+    std::string selected_, beforeTap_;
     VkFormat rendererFormat_ = VK_FORMAT_UNDEFINED;
     std::unique_ptr<rhi::Swapchain> swapchain_;
     std::unique_ptr<rhi::GpuTimer> gpuTimer_;

@@ -348,3 +348,16 @@ Autorizada pelo proprietário, **exclusivamente** a 2B.2. Decisão em ADR-020; f
 - **Não verificado:** aparelho real e desempenho.
 - **Próximo passo:** só com autorização, 2B.3.
 
+---
+
+## [V0.2 2B.3 — toque e inspeção de componentes] — 2026-12-25
+
+Autorizada pelo proprietário, **exclusivamente** a 2B.3. Decisão em ADR-021; descrição em [`17`](./17-TOQUE-E-INSPECAO.md); resultados em [`06`](./06-VALIDACAO-E-TESTES.md).
+
+- **Criados:** `native/vk_engine/render2d/selecao.hpp`, `CartaoPeca.kt`, `src/ui/simulador/native/inspecaoVulkan.ts`, `tests/simulador-inspecao-vulkan.test.ts` e o documento `17`.
+- **Alterados:** `scene.vert` (marca de tamanho em tela), `engine.{hpp,cpp}`, `jni_entry.cpp`, testes nativos; `GestosCircuito.kt`, `LayoutSimulador.kt`, `SimuladorSurfaceHost.kt`, `SimuladorVulkanPlugin.kt`, `NativeVulkanBridge.kt` e testes Kotlin; `ponteVulkan.ts`, `AbrirSimuladorVulkan.tsx`, `SimulatorScreen.tsx` (passa o modo cliente), `alvosDoModelo.ts`.
+- **Sem mudança:** BCCT, Canvas 2D (só o caminho de volta dos identificadores), formato RSC1, desenhos dos equipamentos e gestos existentes.
+- **Sem:** 2B.4, 3D, Vulkan Compute, motores científicos, APK, publicação, merge na `main` e entrada em `novidades.ts` (nada chega ao app).
+- **Não verificado:** aparelho real; ver a lista abaixo.
+- **Conferir no futuro APK de teste:** acerto do toque em peças pequenas (bulbo, sondas, pressostatos); posição e altura do cartão em pé e deitado; demora do cartão em relação ao duplo toque; ordem do voltar do Android; enquadramento e legibilidade da inspeção; espessura da moldura; girar o aparelho com cartão ou inspeção abertos; segundo plano; TalkBack.
+- **Próximo passo:** o proprietário escolher o estilo do destaque; 2B.4 só com autorização.

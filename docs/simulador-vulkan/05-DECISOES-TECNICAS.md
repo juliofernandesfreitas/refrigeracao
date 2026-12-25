@@ -217,3 +217,16 @@ Este documento é **cumulativo e imutável**. Decisões anteriores nunca são ap
 - **Alternativa descartada:** manter contas de mecanismo no *shader* (rápida, mas cria uma segunda definição do movimento e exige APK a cada mudança).
 - **Consequências:** exige APK novo (`APK_COM_SIMULADOR_VULKAN`, provisório em 186). O compressor do Canvas 2D ainda tem ciclo próprio (válvulas pela pressão); unificar na 2B.4. Valores entre quadros são interpolados: o desenho difere do anterior em até 7/255 nas bordas das peças móveis.
 
+---
+
+## ADR-021 — V0.2 2B.3: o motor acha a peça, a interface decide o que mostrar
+- **Data:** 2026-12-25
+- **Status:** Implementada em `feat/simulador-vulkan`, autorizada pelo proprietário (só a 2B.3). Sem APK e sem teste em aparelho
+- **Contexto:** a cena 3 já traz áreas e identificadores; faltava o toque. O texto técnico existe no TypeScript (BCCT) e não pode ser duplicado no Kotlin nem no C++.
+- **Decisão:**
+  1. O Kotlin reconhece o toque; o C++ converte o ponto pela câmera e escolhe a menor área que o contém; o TypeScript monta cartão e inspeção ([`17`](./17-TOQUE-E-INSPECAO.md));
+  2. Moldura acrescentada pelo motor sobre a cena recebida, com raio e borda em fração da janela;
+  3. Inspeção é uma segunda cena (as formas da peça, ampliadas), aberta no mesmo motor; o enquadramento do circuito é guardado e devolvido;
+  4. Cartão nativo, porque a WebView fica atrás da tela do simulador.
+- **Alternativa descartada:** escolher a peça e escrever o cartão no Kotlin (criaria uma segunda cópia dos textos da BCCT e da geometria da câmera).
+- **Consequências:** exige APK novo (o mesmo já exigido pela cena 3). Mudar só texto de cartão ou enquadramento da inspeção chega pela atualização das telas; mudar a moldura ou o cartão nativo exige APK.

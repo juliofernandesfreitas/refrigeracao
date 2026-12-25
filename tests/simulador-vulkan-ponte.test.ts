@@ -5,6 +5,8 @@ import {
   abrirPocVulkan,
   abrirSimuladorVulkan,
   atualizarSimuladorVulkan,
+  abrirInspecaoVulkan,
+  mostrarCartaoVulkan,
   simuladorVulkanDisponivel,
   avaliarMotorSimulador,
   consultarMotorSimulador,
@@ -29,6 +31,7 @@ const estadoMock = {
   ouvintes: [] as Array<(e: { type: string; reason: string }) => void>,
   atualizacoes: [] as unknown[],
   respostaUpdate: null as ((pedido: unknown) => Promise<{ open: boolean; reason: string }>) | null,
+  respostaInteracao: null as (() => Promise<{ open: boolean; reason: string }>) | null,
 };
 
 vi.mock('@capacitor/core', () => {
@@ -44,6 +47,10 @@ vi.mock('@capacitor/core', () => {
         return estadoMock.respostaOpenPoc();
       }
       if (chave === 'closePoc') return Promise.resolve({ open: false, reason: '' });
+      if (chave === 'showCard' || chave === 'openInspection') {
+        estadoMock.pedidos.push(args[0]);
+        return estadoMock.respostaInteracao?.() ?? Promise.resolve({ open: true, reason: '' });
+      }
       if (chave === 'updateScene') {
         estadoMock.atualizacoes.push(args[0]);
         return estadoMock.respostaUpdate?.(args[0]) ?? Promise.resolve({ open: true, reason: '' });
@@ -395,6 +402,46 @@ describe('atualizar a cena com o simulador Vulkan aberto', () => {
     await fecharPocVulkan();
     await atualizarSimuladorVulkan(pedido('C'));
     expect(estadoMock.atualizacoes).toEqual([]);
+  });
+});
+
+describe('toque e inspeção com o simulador aberto (V0.2 2B.3)', () => {
+  const cartao = { part: 'compressor', title: 'Compressor', subtitle: '', alert: '', critical: false,
+    sections: [], footer: '', canInspect: true };
+  const inspecao = { part: 'compressor', scene: 'S', sceneLandscape: 'L', title: 'Inspeção' };
+
+  beforeEach(() => {
+    limparCacheSimuladorVulkanParaTestes();
+    estadoMock.nativo = true;
+    estadoMock.disponivel = true;
+    estadoMock.pedidos = [];
+    estadoMock.ouvintes = [];
+    estadoMock.respostaOpenPoc = async () => ({ open: true, reason: '' });
+    estadoMock.respostaInteracao = null;
+  });
+
+  it('entrega os toques a quem abriu, sem confundir com os eventos de abrir e fechar', async () => {
+    const toques: unknown[] = [];
+    const fechou: string[] = [];
+    await abrirSimuladorVulkan({ scene: 'A', title: 'T' }, (m) => fechou.push(m), (e) => toques.push(e.type));
+    for (const type of ['ready', 'selected', 'inspect', 'inspectClosed'] as const) {
+      estadoMock.ouvintes[0]({ type, reason: '' });
+    }
+    expect(toques).toEqual(['selected', 'inspect', 'inspectClosed']);
+    expect(fechou).toEqual([]);
+  });
+
+  it('manda cartão e inspeção só com o simulador aberto, e engole a falha de um APK sem eles', async () => {
+    await mostrarCartaoVulkan(cartao);
+    await abrirInspecaoVulkan(inspecao);
+    expect(estadoMock.pedidos).toEqual([]);
+    await abrirSimuladorVulkan({ scene: 'A', title: 'T' }, () => {});
+    await mostrarCartaoVulkan(cartao);
+    await abrirInspecaoVulkan(inspecao);
+    expect(estadoMock.pedidos.slice(1)).toEqual([cartao, inspecao]);
+    estadoMock.respostaInteracao = () => Promise.reject(new Error('not implemented'));
+    await expect(mostrarCartaoVulkan(cartao)).resolves.toBeUndefined();
+    await expect(abrirInspecaoVulkan(inspecao)).resolves.toBeUndefined();
   });
 });
 

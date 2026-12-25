@@ -21,7 +21,7 @@ O polígono geral citado no plano não foi criado: formas maiores se compõem de
 
 - Cada forma pode apontar para uma peça pelo identificador do modelo técnico ([`15`](./15-MODELO-TECNICO.md)); as quatro linhas usam `linha_descarga`, `linha_liquido`, `linha_bifasica` e `linha_succao`.
 - As áreas são as mesmas caixas tocáveis do Canvas 2D (`montarAlvos`), já levadas ao arranjo em retrato ou paisagem, mais as das sondas.
-- **Não há toque no Vulkan.** O motor só lê e valida as áreas; escolher a peça tocada é a 2B.3.
+- O toque sobre as áreas é da 2B.3 ([`17`](./17-TOQUE-E-INSPECAO.md)).
 
 ## 3. Movimentos
 

@@ -5,6 +5,7 @@
 #include <utility>
 
 #include "render2d/scene_renderer.hpp"
+#include "render2d/selecao.hpp"
 #include "render2d/tube_renderer.hpp"
 
 namespace refsim::runtime {
@@ -117,6 +118,30 @@ void Engine::stopMotion() { send({Input::Kind::Stop, 0.0F, 0.0F, 0.0F, 0.0F, 0.0
 void Engine::doubleTap(float x, float y) { send({Input::Kind::DoubleTap, x, y, 0.0F, 0.0F, 0.0F}); }
 void Engine::resetView() { send({Input::Kind::Reset, 0.0F, 0.0F, 0.0F, 0.0F, 0.0F}); }
 
+void Engine::tap(float x, float y) { send({Input::Kind::Tap, x, y, 0.0F, 0.0F, 0.0F}); }
+void Engine::clearSelection() { send({Input::Kind::Deselect, 0.0F, 0.0F, 0.0F, 0.0F, 0.0F}); }
+
+std::string Engine::selection() const {
+    const std::lock_guard<std::mutex> lock(mutex_);
+    return publishedSelection_;
+}
+
+void Engine::openDetail(std::shared_ptr<const render2d::Scene> scene,
+                        std::shared_ptr<const render2d::Scene> sceneLandscape) {
+    if (!scene) return;
+    const std::lock_guard<std::mutex> lock(mutex_);
+    queue_.push_back({CommandType::Detail, nullptr, std::move(scene), std::move(sceneLandscape)});
+    ++issued_;
+    wake_.notify_all();
+}
+
+void Engine::closeDetail() {
+    const std::lock_guard<std::mutex> lock(mutex_);
+    queue_.push_back({CommandType::Detail, nullptr, nullptr, nullptr});
+    ++issued_;
+    wake_.notify_all();
+}
+
 void Engine::setViewportInsets(std::uint32_t width, std::uint32_t height, const render2d::Insets& insets) {
     const std::lock_guard<std::mutex> lock(mutex_);
     viewport_ = {width, height, insets};
@@ -133,7 +158,21 @@ void Engine::applyInputs() {
         switch (input.kind) {
             case Input::Kind::Transform: camera_.transform(input.a, input.b, input.c, input.d, input.e); break;
             case Input::Kind::Fling: motion_.fling(input.a, input.b); break;
-            case Input::Kind::DoubleTap: motion_.doubleTap(camera_, input.a, input.b); break;
+            case Input::Kind::DoubleTap:
+                choose(std::string(beforeTap_));  // o primeiro toque do par nao escolhe
+                motion_.doubleTap(camera_, input.a, input.b);
+                break;
+            case Input::Kind::Tap: {
+                if (!shownScene_) continue;  // PoC: nao ha pecas
+                beforeTap_ = selected_;
+                const render2d::Point2 p = camera_.screenToWorld(input.a, input.b);
+                choose(std::string(render2d::partName(*shownScene_, render2d::partAt(*shownScene_, p.x, p.y))));
+                break;
+            }
+            case Input::Kind::Deselect:
+                beforeTap_.clear();
+                choose({});
+                break;
             case Input::Kind::Reset: motion_.reset(camera_); break;
             case Input::Kind::Stop: continue;  // nada mudou na tela
         }
@@ -338,7 +377,7 @@ void Engine::loop() {
             }
             if (stop) return;
             // Trocar a cena nao mexe na superficie: os avisos lidos junto (giro, margens) seguem neste ciclo.
-            if (type != CommandType::Scene) continue;
+            if (type != CommandType::Scene && type != CommandType::Detail) continue;
         }
 
         if (trim && renderer_) renderer_->savePipelineCache();
@@ -371,15 +410,22 @@ void Engine::applyScene(std::shared_ptr<const render2d::Scene> scene,
                         std::shared_ptr<const render2d::Scene> sceneLandscape) {
     if (failed_ || !config_.scene) return;  // a PoC nao tem cena
     const render2d::Point2 window = camera_.window();
-    const render2d::Scene* wanted = window.x > window.y && sceneLandscape ? sceneLandscape.get() : scene.get();
-    bool lost = false;
-    if (renderer_) {
-        // Com cena na configuracao, o desenho montado e sempre o da cena.
-        if (!static_cast<render2d::SceneRenderer&>(*renderer_).update(*wanted)) {
-            lost = context_ && context_->lost();
-            if (!lost) return;  // sem memoria: fica a cena anterior
-        }
+    const bool landscape = window.x > window.y;
+    const render2d::Scene* wanted = landscape && sceneLandscape ? sceneLandscape.get() : scene.get();
+    // A peca escolhida sumiu do circuito: a escolha cai.
+    if (!selected_.empty() && render2d::partIndex(*wanted, selected_) == 0) {
+        beforeTap_.clear();
+        select({});
     }
+    if (!beforeTap_.empty() && render2d::partIndex(*wanted, beforeTap_) == 0) beforeTap_.clear();
+    if (detail_) {  // a inspecao segue na tela; o circuito novo aparece na saida
+        config_.scene = std::move(scene);
+        config_.sceneLandscape = std::move(sceneLandscape);
+        return;
+    }
+    const bool ok = present(*wanted);
+    const bool lost = !ok && context_ && context_->lost();
+    if (!ok && !lost) return;  // sem memoria: fica a cena anterior
     config_.scene = std::move(scene);
     config_.sceneLandscape = std::move(sceneLandscape);
     shownScene_ = wanted;
@@ -389,7 +435,72 @@ void Engine::applyScene(std::shared_ptr<const render2d::Scene> scene,
     if (lost) lose("device_lost");  // recomeca ja com a cena nova
 }
 
+/** `scene` nula sai da inspecao e devolve o enquadramento que o circuito tinha. */
+void Engine::applyDetail(std::shared_ptr<const render2d::Scene> scene,
+                         std::shared_ptr<const render2d::Scene> sceneLandscape) {
+    if (failed_ || !config_.scene) return;
+    const bool entering = scene && !detail_;
+    const bool leaving = !scene && detail_;
+    if (!scene && !detail_) return;
+    if (entering) {
+        circuitView_ = {camera_.zoom(), camera_.center(), {shownScene_->width, shownScene_->height}, camera_.framed()};
+    }
+    detail_ = std::move(scene);
+    detailLandscape_ = std::move(sceneLandscape);
+    const render2d::Point2 window = camera_.window();
+    const render2d::Scene* wanted = sceneFor(window.x > window.y);
+    if (!present(*wanted) && context_ && context_->lost()) lose("device_lost");
+    shownScene_ = wanted;
+    if (entering || leaving) {
+        motion_.stop();
+        camera_.setWorld(wanted->width, wanted->height);
+        // Girou durante a inspecao (outro mundo) ou estava enquadrado: o circuito volta inteiro.
+        if (leaving && !circuitView_.framed && circuitView_.world.x == wanted->width &&
+            circuitView_.world.y == wanted->height) {
+            camera_.setView(circuitView_.zoom, circuitView_.center);
+        }
+    } else {
+        camera_.changeWorld(wanted->width, wanted->height);
+    }
+    worldWidth_.store(wanted->width, std::memory_order_release);
+    dirty_ = true;
+}
+
+const render2d::Scene* Engine::sceneFor(bool landscape) const {
+    const auto& portrait = detail_ ? detail_ : config_.scene;
+    const auto& wide = detail_ ? detailLandscape_ : config_.sceneLandscape;
+    return landscape && portrait && wide ? wide.get() : portrait.get();
+}
+
+render2d::Scene Engine::composed(const render2d::Scene& scene) const {
+    if (detail_ || selected_.empty()) return scene;
+    return render2d::highlighted(scene, render2d::partIndex(scene, selected_));
+}
+
+bool Engine::present(const render2d::Scene& scene) {
+    // Com cena na configuracao, o desenho montado e sempre o da cena.
+    return !renderer_ || static_cast<render2d::SceneRenderer&>(*renderer_).update(composed(scene));
+}
+
+/** Escolha feita por um toque: redesenha a moldura se mudou. Uma GPU perdida aqui aparece no envio do quadro. */
+void Engine::choose(std::string id) {
+    if (id == selected_) return;
+    select(std::move(id));
+    if (shownScene_ && !detail_ && present(*shownScene_)) dirty_ = true;
+}
+
+void Engine::select(std::string id) {
+    if (id == selected_) return;
+    selected_ = std::move(id);
+    const std::lock_guard<std::mutex> lock(mutex_);
+    publishedSelection_ = selected_;
+}
+
 void Engine::execute(Command& command) {
+    if (command.type == CommandType::Detail) {
+        applyDetail(std::move(command.scene), std::move(command.sceneLandscape));
+        return;
+    }
     if (command.type == CommandType::Scene) {
         applyScene(std::move(command.scene), std::move(command.sceneLandscape));
         return;
@@ -500,7 +611,7 @@ bool Engine::recreate(std::string& error) {
         return false;
     }
     const bool landscape = state.window.width > state.window.height;
-    const render2d::Scene* wanted = landscape && config_.scene && config_.sceneLandscape ? config_.sceneLandscape.get() : config_.scene.get();
+    const render2d::Scene* wanted = sceneFor(landscape);
     if (!renderer_ || rendererFormat_ != format.format || wanted != shownScene_) {
         if (swapchain_) swapchain_->destroy();
         if (wanted != shownScene_) {  // outro mundo: o enquadramento recomeca
@@ -508,7 +619,7 @@ bool Engine::recreate(std::string& error) {
             motion_.stop();
             camera_.setWorld(wanted->width, wanted->height);
         }
-        if (wanted) renderer_ = std::make_unique<render2d::SceneRenderer>(*wanted);
+        if (wanted) renderer_ = std::make_unique<render2d::SceneRenderer>(composed(*wanted));
         else renderer_ = std::make_unique<render2d::TubeRenderer>();
         const render2d::ShaderCode shaders{config_.vertexShader, config_.fragmentShader};
         if (!renderer_->init(*context_, format.format, VK_IMAGE_LAYOUT_PRESENT_SRC_KHR, shaders,

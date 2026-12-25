@@ -96,8 +96,30 @@ export interface RespostaPocVulkan {
 
 export interface EventoPocVulkan {
   /** `recovering` e `recovered`: a GPU foi perdida e o motor recomecou sozinho; a PoC continua aberta. */
-  type: 'ready' | 'recovering' | 'recovered' | 'fallbackActivated' | 'closed';
+  type: 'ready' | 'recovering' | 'recovered' | 'fallbackActivated' | 'closed'
+    /** V0.2 2B.3: peça tocada, pedido de inspeção e saída dela. */
+    | 'selected' | 'inspect' | 'inspectClosed';
   reason: string;
+  /** Identificador da peça no modelo técnico, em `selected` e `inspect`. */
+  part?: string;
+}
+
+/** O que o cartão de uma peça mostra na tela nativa (ver inspecaoVulkan.ts). */
+export interface CartaoVulkan {
+  readonly part: string;
+  readonly title: string;
+  readonly subtitle: string;
+  readonly alert: string;
+  readonly critical: boolean;
+  readonly sections: readonly { readonly label: string; readonly text: string }[];
+  /** Fidelidade e origem do que se vê. */
+  readonly footer: string;
+  readonly canInspect: boolean;
+}
+
+/** Cena de inspeção de uma peça, nos dois arranjos. */
+export interface PedidoInspecaoVulkan extends PedidoSimuladorVulkan {
+  part: string;
 }
 
 export interface PedidoSimuladorVulkan {
@@ -117,6 +139,8 @@ export interface PonteSimuladorVulkan {
   /** V0.2 2A. `reason` vazio = cena aceita. APKs anteriores rejeitam a chamada. */
   updateScene(pedido: PedidoSimuladorVulkan): Promise<RespostaPocVulkan>;
   closePoc(): Promise<RespostaPocVulkan>;
+  showCard(cartao: CartaoVulkan): Promise<RespostaPocVulkan>;
+  openInspection(pedido: PedidoInspecaoVulkan): Promise<RespostaPocVulkan>;
   aoEvento(ouvinte: (e: EventoPocVulkan) => void): Promise<{ remove(): Promise<void> }>;
 }
 
@@ -323,6 +347,8 @@ export function ponteSimuladorVulkan(): Promise<PonteSimuladorVulkan | null> {
         openSimulator: (pedido) => p.openSimulator(pedido),
         updateScene: (pedido) => p.updateScene(pedido),
         closePoc: () => p.closePoc(),
+        showCard: (cartao) => p.showCard(cartao),
+        openInspection: (pedido) => p.openInspection(pedido),
         aoEvento: (ouvinte) => p.addListener('event', ouvinte),
       };
       return ponte;
@@ -518,6 +544,26 @@ async function enviarCenas(): Promise<void> {
   }
 }
 
+// ── Toque e inspeção (V0.2 2B.3) ────────────────────────────────────────────
+
+async function comSimuladorAberto(enviar: (ponte: PonteSimuladorVulkan) => Promise<unknown>): Promise<void> {
+  if (cenaNoMotor === null) return;
+  try {
+    const ponte = await ponteSimuladorVulkan();
+    if (ponte && cenaNoMotor !== null) await enviar(ponte);
+  } catch {
+    // APK sem cartão ou inspeção: o desenho continua na tela.
+  }
+}
+
+export function mostrarCartaoVulkan(cartao: CartaoVulkan): Promise<void> {
+  return comSimuladorAberto((ponte) => ponte.showCard(cartao));
+}
+
+export function abrirInspecaoVulkan(pedido: PedidoInspecaoVulkan): Promise<void> {
+  return comSimuladorAberto((ponte) => ponte.openInspection(pedido));
+}
+
 let ouvintePoc: { remove(): Promise<void> } | null = null;
 
 async function soltarOuvintePoc(): Promise<void> {
@@ -540,31 +586,35 @@ export function abrirPocVulkan(aoFechar: (motivo: string) => void): Promise<{ ab
 export function abrirSimuladorVulkan(
   pedido: PedidoSimuladorVulkan,
   aoFechar: (motivo: string) => void,
+  aoInteragir?: (e: EventoPocVulkan) => void,
 ): Promise<{ aberta: boolean; motivo: string }> {
   return abrirUmaVez(async (ponte) => {
     const r = await ponte.openSimulator(pedido);
     if (r.open) cenaNoMotor = chaveDoPedido(pedido);
     return r;
-  }, aoFechar);
+  }, aoFechar, aoInteragir);
 }
 
 type Abertura = (ponte: PonteSimuladorVulkan) => Promise<RespostaPocVulkan>;
 
-function abrirUmaVez(pedir: Abertura, aoFechar: (motivo: string) => void): Promise<{ aberta: boolean; motivo: string }> {
+function abrirUmaVez(pedir: Abertura, aoFechar: (motivo: string) => void,
+  aoInteragir?: (e: EventoPocVulkan) => void): Promise<{ aberta: boolean; motivo: string }> {
   // Toque duplo: a segunda chamada recebe o resultado da primeira, sem outro ouvinte.
-  aberturaEmCurso ??= abrir(pedir, aoFechar).finally(() => {
+  aberturaEmCurso ??= abrir(pedir, aoFechar, aoInteragir).finally(() => {
     aberturaEmCurso = null;
   });
   return aberturaEmCurso;
 }
 
-async function abrir(pedir: Abertura, aoFechar: (motivo: string) => void): Promise<{ aberta: boolean; motivo: string }> {
+async function abrir(pedir: Abertura, aoFechar: (motivo: string) => void,
+  aoInteragir?: (e: EventoPocVulkan) => void): Promise<{ aberta: boolean; motivo: string }> {
   try {
     const ponte = await ponteSimuladorVulkan();
     if (!ponte) return { aberta: false, motivo: 'erro_ponte' };
     await soltarOuvintePoc();
     let motivoFalha = '';
     ouvintePoc = await ponte.aoEvento((e) => {
+      if (e.type === 'selected' || e.type === 'inspect' || e.type === 'inspectClosed') aoInteragir?.(e);
       if (e.type === 'fallbackActivated') motivoFalha = e.reason;
       if (e.type === 'closed') {
         esquecerCena();

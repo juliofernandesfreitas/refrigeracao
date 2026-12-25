@@ -4,7 +4,9 @@ import kotlin.math.hypot
 
 /**
  * Gestos da tela nativa, sem classes do Android (testados no computador): um dedo arrasta; dois ou mais arrastam
- * e ampliam ao mesmo tempo, em torno do ponto entre eles; soltar em movimento lanca; dois toques ampliam.
+ * e ampliam ao mesmo tempo, em torno do ponto entre eles; soltar em movimento lanca; um toque escolhe a peca e
+ * dois ampliam. A escolha aparece na hora ([Saida.tocar]); o cartao so depois da janela do duplo toque
+ * ([Saida.confirmarToque]), para o primeiro toque de um duplo nao abrir nada.
  *
  * Sempre que um dedo entra ou sai, a referencia recomeca e nada se move: e isso que evita saltos. Nada aqui
  * aloca durante o gesto. A inercia e as animacoes ficam no motor, que as desenha quadro a quadro.
@@ -27,6 +29,8 @@ class GestosCircuito(private val limites: Limites, private val saida: Saida) {
         fun transformar(dx: Float, dy: Float, fator: Float, x: Float, y: Float)
         fun lancar(vx: Float, vy: Float)
         fun duploToque(x: Float, y: Float)
+        fun tocar(x: Float, y: Float)
+        fun confirmarToque()
     }
 
     private var dedos = 0
@@ -40,6 +44,7 @@ class GestosCircuito(private val limites: Limites, private val saida: Saida) {
     private var inicioX = 0f
     private var inicioY = 0f
     private var haToqueAnterior = false
+    private var pendente = false
     private var toqueT = 0L
     private var toqueX = 0f
     private var toqueY = 0f
@@ -125,12 +130,31 @@ class GestosCircuito(private val limites: Limites, private val saida: Saida) {
             toqueT = t
             toqueX = inicioX
             toqueY = inicioY
-            if (duplo) saida.duploToque(x, y)
+            if (duplo) {
+                pendente = false
+                saida.duploToque(x, y)
+            } else {
+                confirmar()  // o anterior nao era metade de um duplo
+                pendente = true
+                saida.tocar(x, y)
+            }
         } else {
             haToqueAnterior = false
             if (arrastando && dedos == 1) lancarSeEmMovimento(t)
+            confirmar()
         }
         dedos = 0
+    }
+
+    /** Passou a janela do duplo toque. Com um dedo na tela, e o fim desse gesto que decide. */
+    fun vencerToque() {
+        if (dedos == 0) confirmar()
+    }
+
+    private fun confirmar() {
+        if (!pendente) return
+        pendente = false
+        saida.confirmarToque()
     }
 
     /** O sistema tomou o gesto (ou rejeitou a palma): nada e lancado. */
@@ -139,6 +163,7 @@ class GestosCircuito(private val limites: Limites, private val saida: Saida) {
         arrastando = false
         haToqueAnterior = false
         total = 0
+        confirmar()
     }
 
     private fun recomecar(x: FloatArray, y: FloatArray, n: Int) {

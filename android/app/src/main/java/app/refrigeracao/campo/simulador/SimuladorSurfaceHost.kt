@@ -5,6 +5,8 @@ import android.content.ComponentCallbacks2
 import android.content.pm.ApplicationInfo
 import android.content.res.Configuration
 import android.graphics.Color
+import android.graphics.Typeface
+import android.graphics.drawable.GradientDrawable
 import android.os.Build
 import android.os.Handler
 import android.os.Looper
@@ -23,6 +25,7 @@ import android.view.ViewGroup
 import android.widget.Button
 import android.widget.FrameLayout
 import android.widget.LinearLayout
+import android.widget.ScrollView
 import android.widget.TextView
 import androidx.activity.ComponentActivity
 import androidx.activity.OnBackPressedCallback
@@ -57,6 +60,11 @@ class SimuladorSurfaceHost(
         fun onFallback(reason: String)
         fun onClosed()
         fun onMetrics(metrics: JSObject)
+        /** Peca tocada (identificador do modelo tecnico): a interface responde com [showCard]. */
+        fun onSelected(part: String)
+        /** Pedido de inspecao da peca: a interface responde com [openInspection]. */
+        fun onInspect(part: String)
+        fun onInspectionClosed()
     }
 
     private var handle = 0L
@@ -69,6 +77,16 @@ class SimuladorSurfaceHost(
     private var areaAltura = 0
     private var hud: TextView? = null
     private var surfaceView: SurfaceView? = null
+    private var botaoVoltar: Button? = null
+    private var cartao: View? = null
+    private var cartaoDados: CartaoPeca? = null
+    // Peca em inspecao e o titulo dessa vista; nulos no circuito.
+    private var inspecao: String? = null
+    private var tituloInspecao = ""
+    private var toqueX = 0f
+    private var toqueY = 0f
+    private var gestos: GestosCircuito? = null
+    private val venceToque = Runnable { gestos?.vencerToque() }
     private var ready = false
     private var attached = false
     private var recovering = false
@@ -81,8 +99,15 @@ class SimuladorSurfaceHost(
     private val handler = Handler(Looper.getMainLooper())
     private val metricsBuffer: ByteBuffer = ByteBuffer.allocateDirect(PocMetrics.BUFFER_BYTES).order(ByteOrder.nativeOrder())
 
+    // Voltar do Android: primeiro o cartao, depois a inspecao, por fim a tela.
     private val backCallback = object : OnBackPressedCallback(true) {
-        override fun handleOnBackPressed() = close()
+        override fun handleOnBackPressed() {
+            when {
+                cartao != null -> dispensarCartao()
+                inspecao != null -> sairDaInspecao()
+                else -> close()
+            }
+        }
     }
 
     private val metricsTick = object : Runnable {
@@ -134,14 +159,149 @@ class SimuladorSurfaceHost(
         if (newTitle != title) {
             title = newTitle
             // Com as medidas ligadas, o titulo novo entra na proxima leitura, sem apaga-las.
-            if (!diagnostics) hud?.text = newTitle
+            if (!diagnostics) hud?.text = tituloAtual()
             surfaceView?.contentDescription = descricao()
         }
         return true
     }
 
+    /** V0.2 2B.3: mostra o cartao se a peca ainda e a escolhida (a resposta da interface pode chegar tarde). */
+    fun showCard(dados: CartaoPeca): Boolean {
+        if (handle == 0L || scene == null || dados.parte != NativeVulkanBridge.nativePocSelection(handle)) return false
+        montarCartao(dados)
+        return true
+    }
+
+    /** V0.2 2B.3: entra na inspecao da peca, ou atualiza o desenho dela. `false` = nada mudou. */
+    fun openInspection(part: String, portrait: ByteArray, landscape: ByteArray?, newTitle: String): Boolean {
+        if (handle == 0L || scene == null || part.isEmpty()) return false
+        if (!NativeVulkanBridge.nativePocOpenDetail(handle, portrait, landscape)) return false
+        if (part != inspecao) fecharCartao()
+        inspecao = part
+        tituloInspecao = newTitle
+        botaoVoltar?.visibility = View.VISIBLE
+        if (!diagnostics) hud?.text = newTitle
+        surfaceView?.contentDescription = descricao()
+        return true
+    }
+
+    private fun sairDaInspecao() {
+        if (handle == 0L || inspecao == null) return
+        NativeVulkanBridge.nativePocCloseDetail(handle)
+        fecharCartao()
+        inspecao = null
+        botaoVoltar?.visibility = View.GONE
+        if (!diagnostics) hud?.text = title
+        surfaceView?.contentDescription = descricao()
+        listener.onInspectionClosed()
+    }
+
+    private fun tituloAtual(): String = if (inspecao == null) title else tituloInspecao
+
+    /** Fim da janela do duplo toque: a peca escolhida, se houver, ganha o cartao. */
+    private fun confirmarEscolha() {
+        if (handle == 0L || scene == null) return
+        val parte = NativeVulkanBridge.nativePocSelection(handle)
+        if (parte != cartaoDados?.parte) fecharCartao()
+        if (parte.isNotEmpty()) listener.onSelected(parte)
+    }
+
+    /** "x" ou voltar: no circuito a moldura sai junto; na inspecao so o cartao. */
+    private fun dispensarCartao() {
+        fecharCartao()
+        if (handle != 0L && inspecao == null) NativeVulkanBridge.nativePocClearSelection(handle)
+    }
+
+    private fun fecharCartao() {
+        cartao?.let { (it.parent as? ViewGroup)?.removeView(it) }
+        cartao = null
+        cartaoDados = null
+    }
+
+    private fun montarCartao(dados: CartaoPeca) {
+        val root = overlay ?: return
+        val area = areaEnviada ?: return
+        fecharCartao()
+        val quadro = LayoutSimulador.cartao(areaLargura, areaAltura, area, toqueX, toqueY)
+        fun texto(conteudo: String, cor: Int, tamanho: Float, negrito: Boolean = false) = TextView(activity).apply {
+            text = conteudo
+            setTextColor(cor)
+            setTextSize(TypedValue.COMPLEX_UNIT_SP, tamanho)
+            if (negrito) setTypeface(typeface, Typeface.BOLD)
+        }
+
+        val painel = object : LinearLayout(activity) {
+            override fun onMeasure(widthMeasureSpec: Int, heightMeasureSpec: Int) {
+                val limite = minOf(quadro.alturaMaxima - dp(16), MeasureSpec.getSize(heightMeasureSpec))
+                super.onMeasure(widthMeasureSpec, MeasureSpec.makeMeasureSpec(maxOf(limite, 0), MeasureSpec.AT_MOST))
+            }
+        }.apply {
+            orientation = LinearLayout.VERTICAL
+            isClickable = true  // o toque no cartao nao passa para o desenho
+            setPadding(dp(14), dp(8), dp(8), dp(10))
+            background = GradientDrawable().apply {
+                setColor(0xF2101826.toInt())
+                cornerRadius = dp(14).toFloat()
+                setStroke(dp(1), if (dados.alerta.isEmpty()) 0x6638BDF8 else corDoAlerta(dados.critico))
+            }
+            accessibilityLiveRegion = View.ACCESSIBILITY_LIVE_REGION_POLITE
+        }
+
+        val topo = LinearLayout(activity).apply {
+            gravity = Gravity.CENTER_VERTICAL
+            addView(texto(dados.titulo, Color.WHITE, 17f, true), LinearLayout.LayoutParams(0, wrap(), 1f))
+            addView(Button(activity).apply {
+                text = "×"
+                contentDescription = "Fechar cartão"
+                minWidth = dp(48)
+                minimumWidth = dp(48)
+                setOnClickListener { dispensarCartao() }
+            }, LinearLayout.LayoutParams(wrap(), wrap()))
+        }
+        val corpo = LinearLayout(activity).apply {
+            orientation = LinearLayout.VERTICAL
+            setPadding(0, 0, dp(6), 0)
+            if (dados.alerta.isNotEmpty()) addView(texto(dados.alerta, corDoAlerta(dados.critico), 14f, true))
+            if (dados.subtitulo.isNotEmpty()) addView(texto(dados.subtitulo, 0xFFCBD5E1.toInt(), 13f))
+            for (secao in dados.secoes) {
+                if (secao.rotulo.isNotEmpty()) {
+                    addView(texto(secao.rotulo, 0xFF7DD3FC.toInt(), 13f, true).apply { setPadding(0, dp(8), 0, 0) })
+                }
+                addView(texto(secao.texto, Color.WHITE, 14f))
+            }
+        }
+        painel.addView(topo, LinearLayout.LayoutParams(match(), wrap()))
+        // Com peso, o texto longo rola e o rodape e o botao continuam a vista.
+        painel.addView(ScrollView(activity).apply { addView(corpo) }, LinearLayout.LayoutParams(match(), wrap(), 1f))
+        painel.addView(texto(dados.rodape, 0xFF94A3B8.toInt(), 11f).apply { setPadding(0, dp(6), 0, 0) })
+        if (dados.podeInspecionar && inspecao == null) {
+            painel.addView(Button(activity).apply {
+                text = "Inspecionar"
+                isAllCaps = false
+                minHeight = dp(48)
+                setOnClickListener { listener.onInspect(dados.parte) }
+            }, LinearLayout.LayoutParams(match(), wrap()))
+        }
+
+        val moldura = FrameLayout(activity).apply {
+            setPadding(dp(8), dp(8), dp(8), dp(8))
+            addView(painel, FrameLayout.LayoutParams(match(), wrap()))
+        }
+        val vertical = if (quadro.emCima) Gravity.TOP else Gravity.BOTTOM
+        val horizontal = if (quadro.aEsquerda) Gravity.LEFT else Gravity.RIGHT
+        root.addView(moldura, FrameLayout.LayoutParams(quadro.largura, wrap(), vertical or horizontal).apply {
+            setMargins(quadro.margens.esquerda, quadro.margens.topo, quadro.margens.direita, quadro.margens.baixo)
+        })
+        cartao = moldura
+        cartaoDados = dados
+    }
+
+    private fun corDoAlerta(critico: Boolean): Int = if (critico) 0xFFF87171.toInt() else 0xFFFBBF24.toInt()
+
     private fun descricao(): String =
-        if (scene == null) "Circuito sintético de teste desenhado em Vulkan" else "$title. Circuito frigorífico."
+        if (scene == null) "Circuito sintético de teste desenhado em Vulkan"
+        else if (inspecao != null) "$tituloInspecao. Toque na peça para ver as informações."
+        else "$title. Circuito frigorífico. Toque numa peça para ver as informações."
 
     fun setPaused(paused: Boolean) {
         if (handle != 0L) NativeVulkanBridge.nativePocSetPaused(handle, paused)
@@ -160,7 +320,7 @@ class SimuladorSurfaceHost(
         diagnostics = enabled
         sentHz = displayHz()
         NativeVulkanBridge.nativePocSetDiagnostics(handle, enabled, sentHz)
-        if (!enabled) hud?.text = title
+        if (!enabled) hud?.text = tituloAtual()
         scheduleMetrics()
     }
 
@@ -267,7 +427,13 @@ class SimuladorSurfaceHost(
         activity.unregisterComponentCallbacks(this)
         // Retirar a tela chama surfaceDestroyed. O motor termina em segundo plano, com a sua referencia da janela.
         overlay?.let { (it.parent as? ViewGroup)?.removeView(it) }
+        handler.removeCallbacks(venceToque)
         overlay = null
+        cartao = null
+        cartaoDados = null
+        inspecao = null
+        botaoVoltar = null
+        gestos = null
         hud = null
         surfaceView = null
         areaEnviada = null
@@ -301,6 +467,8 @@ class SimuladorSurfaceHost(
             minHeight = dp(48)
             setOnClickListener { aoTocar() }
         }
+        val voltar = botao("Voltar ao circuito") { sairDaInspecao() }.apply { visibility = View.GONE }
+        botaoVoltar = voltar
         val principais = LinearLayout(activity).apply {
             gravity = Gravity.CENTER_HORIZONTAL
             addView(botao("Fechar") { close() })
@@ -315,6 +483,7 @@ class SimuladorSurfaceHost(
         val buttons = LinearLayout(activity).apply {
             orientation = LinearLayout.VERTICAL
             gravity = Gravity.CENTER_HORIZONTAL
+            addView(voltar, LinearLayout.LayoutParams(wrap(), wrap()))
             addView(principais)
             if (debuggable) addView(botao("Simular perda da GPU") { simulateDeviceLost() })
         }
@@ -392,6 +561,8 @@ class SimuladorSurfaceHost(
         NativeVulkanBridge.nativePocSetViewportInsets(
             handle, largura, altura, area.esquerda, area.topo, area.direita, area.baixo
         )
+        // Girou ou a area mudou com um cartao aberto: ele acompanha, fora do leiaute em curso.
+        cartaoDados?.let { dados -> handler.post { if (cartaoDados === dados) montarCartao(dados) } }
     }
 
     /** Le os dedos na tela, menos o que esta saindo (`fora`). */
@@ -431,8 +602,19 @@ class SimuladorSurfaceHost(
                 override fun duploToque(x: Float, y: Float) {
                     if (handle != 0L) NativeVulkanBridge.nativePocDoubleTap(handle, x, y)
                 }
+                override fun tocar(x: Float, y: Float) {
+                    if (handle == 0L || scene == null) return
+                    toqueX = x
+                    toqueY = y
+                    NativeVulkanBridge.nativePocTap(handle, x, y)
+                    handler.removeCallbacks(venceToque)
+                    // Pouco depois da janela do duplo toque, para o segundo toque sempre chegar antes.
+                    handler.postDelayed(venceToque, ViewConfiguration.getDoubleTapTimeout() + FOLGA_CONFIRMAR_MS)
+                }
+                override fun confirmarToque() = confirmarEscolha()
             }
         )
+        this.gestos = gestos
         surface.setOnTouchListener { view, event ->
             val t = event.eventTime
             when (event.actionMasked) {
@@ -481,7 +663,7 @@ class SimuladorSurfaceHost(
             sentHz = hz
             NativeVulkanBridge.nativePocSetDiagnostics(handle, true, hz)
         }
-        hud?.text = "$title\n${metrics.hud(hz)}"
+        hud?.text = "${tituloAtual()}\n${metrics.hud(hz)}"
         val json = metrics.toJson(hz, thermalStatus)
         Log.i(TAG_METRICS, json.toString())  // lido pelo roteiro de medicao; so sai com "Medidas" ligado
         listener.onMetrics(json)
@@ -516,6 +698,7 @@ class SimuladorSurfaceHost(
         private const val WATCHDOG_MS = 6000L
         private const val TAG_METRICS = "RefSimMedidas"
         private const val MAX_DEDOS = 10
+        private const val FOLGA_CONFIRMAR_MS = 30L
 
         // EngineState em engine.hpp.
         private const val STATE_IDLE = 0

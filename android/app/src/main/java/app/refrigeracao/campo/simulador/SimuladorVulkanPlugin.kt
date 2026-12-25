@@ -81,6 +81,62 @@ class SimuladorVulkanPlugin : Plugin() {
         }
     }
 
+    /** V0.2 2B.3: cartao da peca tocada, com os textos ja prontos pela interface. */
+    @PluginMethod
+    fun showCard(call: PluginCall) {
+        val card = readCard(call)
+        if (card == null) {
+            call.resolve(pocResult(false, "invalid_card"))
+            return
+        }
+        activity.runOnUiThread {
+            val current = host
+            if (current == null) call.resolve(pocResult(false, "not_open"))
+            else call.resolve(pocResult(true, if (current.showCard(card)) "" else "not_selected"))
+        }
+    }
+
+    /** V0.2 2B.3: desenho de inspecao de uma peca (entra na vista ou atualiza a que esta aberta). */
+    @PluginMethod
+    fun openInspection(call: PluginCall) {
+        val part = text(call.getString("part", ""), MAX_PART)
+        val scene = readScenes(call)
+        if (part.isEmpty() || scene == null) {
+            call.resolve(pocResult(false, "invalid_scene"))
+            return
+        }
+        val title = readTitle(call)
+        activity.runOnUiThread {
+            val current = host
+            if (current == null) {
+                call.resolve(pocResult(false, "not_open"))
+            } else {
+                val accepted = current.openInspection(part, scene.portrait, scene.landscape, title)
+                call.resolve(pocResult(true, if (accepted) "" else "invalid_scene"))
+            }
+        }
+    }
+
+    private fun readCard(call: PluginCall): CartaoPeca? {
+        val part = text(call.getString("part", ""), MAX_PART)
+        val title = text(call.getString("title", ""), MAX_TITLE)
+        val sections = call.getArray("sections") ?: return null
+        if (part.isEmpty() || title.isEmpty() || sections.length() > MAX_SECTIONS) return null
+        val parsed = ArrayList<SecaoCartao>(sections.length())
+        for (i in 0 until sections.length()) {
+            val section = sections.optJSONObject(i) ?: return null
+            parsed.add(SecaoCartao(
+                text(section.optString("label"), MAX_TITLE), text(section.optString("text"), MAX_CARD_TEXT)))
+        }
+        return CartaoPeca(
+            part, title, text(call.getString("subtitle", ""), MAX_TITLE),
+            text(call.getString("alert", ""), MAX_CARD_TEXT), call.getBoolean("critical", false) ?: false,
+            parsed, text(call.getString("footer", ""), MAX_CARD_TEXT), call.getBoolean("canInspect", false) ?: false
+        )
+    }
+
+    private fun text(value: String?, limit: Int): String = (value ?: "").take(limit)
+
     private fun readScenes(call: PluginCall): SceneBytes? {
         val portrait = decodeScene(call.getString("scene", "")) ?: return null
         val landscape = call.getString("sceneLandscape", "")
@@ -158,6 +214,9 @@ class SimuladorVulkanPlugin : Plugin() {
                     emit("closed", "")
                 }
                 override fun onMetrics(metrics: JSObject) = notifyListeners("metrics", metrics)
+                override fun onSelected(part: String) = emit("selected", "", part)
+                override fun onInspect(part: String) = emit("inspect", "", part)
+                override fun onInspectionClosed() = emit("inspectClosed", "")
             }, scene?.portrait, title, scene?.landscape)
             // Guardado antes de abrir: uma falha durante a abertura ja passa por onClosed.
             host = created
@@ -223,8 +282,8 @@ class SimuladorVulkanPlugin : Plugin() {
         host?.setResumed(true)
     }
 
-    private fun emit(type: String, reason: String) {
-        notifyListeners("event", JSObject().put("type", type).put("reason", reason))
+    private fun emit(type: String, reason: String, part: String = "") {
+        notifyListeners("event", JSObject().put("type", type).put("reason", reason).put("part", part))
     }
 
     private fun pocResult(open: Boolean, reason: String): JSObject =
@@ -294,5 +353,8 @@ class SimuladorVulkanPlugin : Plugin() {
         // Folga sobre o maior caso de uma cena dentro dos limites de cena.hpp (perto de 1 MB em base64).
         private const val MAX_SCENE_BASE64 = 2 * 1024 * 1024
         private const val MAX_TITLE = 120
+        private const val MAX_PART = 64
+        private const val MAX_SECTIONS = 24
+        private const val MAX_CARD_TEXT = 2000
     }
 }

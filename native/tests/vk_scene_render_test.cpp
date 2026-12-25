@@ -5,6 +5,7 @@
 #include <cstdlib>
 
 #include "render2d/scene_renderer.hpp"
+#include "render2d/selecao.hpp"
 #include "rhi/surface_policy.hpp"
 #include "vk_test_support.hpp"
 
@@ -311,6 +312,42 @@ void testTrocaDeCena(rhi::Context& context, const test::Shaders& shaders, const 
     CHECK(draw(*reused) == before);
 }
 
+// 2B.3: a moldura de foco tem a mesma espessura na tela com qualquer aproximacao.
+void testDestaque(rhi::Context& context, const test::Shaders& shaders) {
+    render2d::Scene scene;
+    scene.parts = {"a"};
+    scene.areas = {{1, 0.3F, 0.3F, 0.4F, 0.4F}};
+    const render2d::Scene shown = render2d::highlighted(scene, 1);
+    render2d::SceneRenderer renderer(shown);
+    std::string error;
+    CHECK(renderer.init(context, VK_FORMAT_R8G8B8A8_UNORM, VK_IMAGE_LAYOUT_TRANSFER_SRC_OPTIMAL, shaders.view(),
+                        std::string{}, error));
+    test::Offscreen target(context, renderer.renderPass(), {500, 500});
+    // Largura, em pixels, do braco vertical do canto de cima a esquerda (x = 0,29), na altura y = 0,33.
+    auto width = [&](float zoom) {
+        render2d::Camera2D camera;
+        camera.setWorld(1.0F, 1.0F);
+        camera.resize(500, 500);
+        camera.setView(zoom, {zoom > 1.0F ? 0.33F : 0.5F, zoom > 1.0F ? 0.33F : 0.5F});
+        Image img;
+        img.width = img.height = 500;
+        img.rgba = target.draw([&](VkCommandBuffer cmd, VkFramebuffer fb) {
+            renderer.record(cmd, fb, target.extent, VK_SURFACE_TRANSFORM_IDENTITY_BIT_KHR, camera, 0.0F);
+        });
+        const auto at = camera.worldToScreen(0.29F, 0.33F);
+        int lit = 0;
+        for (int dx = -12; dx <= 12; ++dx) {
+            const std::uint8_t* p = img.at(static_cast<std::uint32_t>(at.x + static_cast<float>(dx)),
+                                           static_cast<std::uint32_t>(at.y));
+            lit += p[2] > 180 ? 1 : 0;
+        }
+        return lit;
+    };
+    const int near = width(1.0F), zoomed = width(4.0F);
+    CHECK(near >= 1 && near <= 4);
+    CHECK(zoomed >= 1 && std::abs(zoomed - near) <= 1);
+}
+
 }  // namespace
 
 int main(int argc, char** argv) {
@@ -406,6 +443,7 @@ int main(int argc, char** argv) {
     testMovimentos(*context, shaders);
     testFormasEMateriais(*context, shaders);
     testTrocaDeCena(*context, shaders, scene);
+    testDestaque(*context, shaders);
     CHECK(messages == 0);
     return test::summary("vk_scene_render_test");
 }

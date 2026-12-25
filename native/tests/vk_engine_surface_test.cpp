@@ -16,6 +16,7 @@
 #include "rhi/swapchain.hpp"
 #include "runtime/engine.hpp"
 #include "test_check.hpp"
+#include "render2d/selecao.hpp"
 #include "vk_engine_test_support.hpp"
 
 using namespace refsim;
@@ -539,6 +540,166 @@ void pocIgnoresSceneUpdate() {
 
 }  // namespace
 
+// Ponto da tela (janela de `w` x `h`, sem margens) onde esta o ponto (x, y) do mundo, pelo quadro atual.
+std::pair<float, float> onScreen(const Engine& engine, const render2d::Scene& scene, float x, float y, float w = 360.0F,
+                                 float h = 780.0F) {
+    const runtime::ViewState view = engine.view();
+    const float scale = std::min(w / scene.width, h / scene.height) * view.zoom;
+    return {(x - view.x) * scale + w * 0.5F, (y - view.y) * scale + h * 0.5F};
+}
+
+/** Centro da area da peca `id` na cena, em coordenadas do mundo. */
+std::pair<float, float> areaCenter(const render2d::Scene& scene, const char* id) {
+    const std::uint32_t part = render2d::partIndex(scene, id);
+    for (const auto& area : scene.areas) {
+        if (area.part == part) return {area.x + area.w * 0.5F, area.y + area.h * 0.5F};
+    }
+    CHECK(false);
+    return {0.0F, 0.0F};
+}
+
+bool selects(const Engine& engine, const std::string& id) {
+    return waitFor([&] { return engine.selection() == id; });
+}
+
+// 2B.3: tocar escolhe a peca sob o dedo, tambem com zoom e deslocamento; tocar fora solta; o duplo toque nao escolhe.
+void selectionFollowsTheTap() {
+    const auto base = loadScene("cena_referencia.bin");
+    const auto [cx, cy] = areaCenter(*base, "compressor");
+    const auto [ex, ey] = areaCenter(*base, "evaporador");
+    const std::string first = std::string(render2d::partName(*base, render2d::partAt(*base, cx, cy)));
+    const std::string second = std::string(render2d::partName(*base, render2d::partAt(*base, ex, ey)));
+    CHECK(!first.empty() && !second.empty() && first != second);
+
+    Engine engine(sceneConfig());
+    engine.setResumed(true);
+    CHECK(attach(engine));
+    CHECK(advances(engine));
+    CHECK(engine.selection().empty());
+    auto tapOn = [&](float x, float y) {
+        const auto [sx, sy] = onScreen(engine, *base, x, y);
+        engine.tap(sx, sy);
+    };
+    tapOn(cx, cy);
+    CHECK(selects(engine, first));
+    engine.tap(1.0F, 1.0F);  // canto vazio
+    CHECK(selects(engine, ""));
+
+    engine.zoom(3.0F, 100.0F, 500.0F);
+    engine.pan(20.0F, -35.0F);
+    CHECK(advances(engine));
+    tapOn(cx, cy);
+    CHECK(selects(engine, first));
+
+    // O primeiro toque de um duplo toque ja escolheu: o duplo toque desfaz e so amplia.
+    tapOn(ex, ey);
+    CHECK(selects(engine, second));
+    const auto [sx, sy] = onScreen(engine, *base, ex, ey);
+    engine.doubleTap(sx, sy);
+    CHECK(selects(engine, first));
+
+    engine.clearSelection();
+    CHECK(selects(engine, ""));
+
+    // Parado: o toque ainda redesenha (a moldura aparece) e depois o motor volta a dormir.
+    engine.resetView();
+    engine.setPaused(true);
+    CHECK(waitFor([&] { return engine.state() == EngineState::Paused; }));
+    CHECK(waitFor([&] { return framesWhileIdle(engine) == 0; }));
+    const std::uint64_t before = engine.metrics().frames;
+    tapOn(cx, cy);
+    CHECK(selects(engine, first));
+    CHECK(waitFor([&] { return engine.metrics().frames > before; }));
+    CHECK(framesWhileIdle(engine) == 0);
+
+    // A escolha sobrevive a uma troca de cena que tem a peca, e cai quando ela some.
+    engine.updateScene(variant(*base, base->width, 100), nullptr);
+    CHECK(engine.waitCommands(5s));
+    CHECK(engine.selection() == first);
+    auto without = std::make_shared<render2d::Scene>(*base);
+    without->areas.clear();
+    without->parts.assign(without->parts.size(), "outra");
+    engine.updateScene(without, nullptr);
+    CHECK(engine.waitCommands(5s));
+    CHECK(engine.selection().empty());
+    CHECK(engine.rendererBuilds() == 1);
+    CHECK(engine.failureReason().empty());
+}
+
+// 2B.3: a inspecao e outra cena no mesmo motor; ao sair, o circuito volta no mesmo enquadramento.
+void detailViewKeepsTheCircuitFraming() {
+    const auto base = loadScene("cena_referencia.bin");
+    const auto [cx, cy] = areaCenter(*base, "compressor");
+    Engine engine(sceneConfig());
+    engine.setResumed(true);
+    CHECK(attach(engine));
+    CHECK(advances(engine));
+    engine.setPaused(true);
+    engine.zoom(3.0F, 100.0F, 500.0F);
+    CHECK(waitFor([&] { return engine.view().zoom > 2.9F && framesWhileIdle(engine) == 0; }));
+    const auto [sx, sy] = onScreen(engine, *base, cx, cy);
+    engine.tap(sx, sy);
+    CHECK(waitFor([&] { return !engine.selection().empty(); }));
+    const std::string chosen = engine.selection();
+    const runtime::ViewState circuit = engine.view();
+
+    const float detailWidth = base->width * 2.0F;
+    engine.openDetail(variant(*base, detailWidth), nullptr);
+    CHECK(engine.waitCommands(5s));
+    CHECK(waitFor([&] { return engine.worldWidth() == detailWidth && engine.view().zoom == 1.0F; }));
+
+    // Cena nova do circuito durante a inspecao: fica guardada, sem tirar a inspecao da tela.
+    engine.updateScene(variant(*base, base->width, 50), nullptr);
+    CHECK(engine.waitCommands(5s));
+    CHECK(engine.worldWidth() == detailWidth);
+    // Cena nova da propria inspecao: mesma vista, sem recomecar o enquadramento.
+    engine.zoom(2.0F, 180.0F, 390.0F);
+    CHECK(waitFor([&] { return engine.view().zoom > 1.9F; }));
+    engine.openDetail(variant(*base, detailWidth, 10), nullptr);
+    CHECK(engine.waitCommands(5s));
+    CHECK(engine.view().zoom > 1.9F);
+
+    engine.closeDetail();
+    CHECK(engine.waitCommands(5s));
+    CHECK(waitFor([&] { return engine.worldWidth() == base->width && engine.view().zoom == circuit.zoom; }));
+    CHECK_NEAR(engine.view().x, circuit.x, 1e-5);
+    CHECK_NEAR(engine.view().y, circuit.y, 1e-5);
+    CHECK(engine.selection() == chosen);
+    CHECK(engine.rendererBuilds() == 1);
+
+    // Sair sem estar na inspecao nao faz nada.
+    engine.closeDetail();
+    CHECK(engine.waitCommands(5s));
+    CHECK(engine.view().zoom == circuit.zoom);
+
+    // Girar durante a inspecao: ao sair, o circuito aparece inteiro, sem falha.
+    engine.setPaused(false);
+    engine.openDetail(variant(*base, detailWidth), nullptr);
+    engine.resize(780, 360);
+    CHECK(advances(engine));
+    engine.closeDetail();
+    CHECK(engine.waitCommands(5s));
+    CHECK(waitFor([&] { return engine.worldWidth() == base->width; }) && advances(engine));
+    CHECK(engine.detachSurface(5s));
+    CHECK(attach(engine));
+    CHECK(advances(engine));
+    CHECK(engine.failureReason().empty());
+}
+
+// A PoC nao tem pecas: toque e inspecao nao fazem nada.
+void pocIgnoresSelection() {
+    Engine engine(config());
+    engine.setResumed(true);
+    CHECK(attach(engine));
+    engine.tap(100.0F, 100.0F);
+    engine.openDetail(loadScene("cena_referencia.bin"), nullptr);
+    engine.closeDetail();
+    CHECK(engine.waitCommands(5s));
+    CHECK(advances(engine));
+    CHECK(engine.selection().empty());
+    CHECK(engine.failureReason().empty());
+}
+
 int main() {
     lifecycle();
     openCloseCycles();
@@ -555,6 +716,9 @@ int main() {
     sceneUpdatesAcrossLifecycle();
     pocIgnoresSceneUpdate();
     gesturesKeepMoving();
+    selectionFollowsTheTap();
+    detailViewKeepsTheCircuitFraming();
+    pocIgnoresSelection();
     CHECK(surfacesCreated > 20);
     CHECK(validationMessages == 0);
     return test::summary("vk_engine_surface_test");
