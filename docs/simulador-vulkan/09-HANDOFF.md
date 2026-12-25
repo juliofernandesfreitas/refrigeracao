@@ -208,11 +208,12 @@ No app de teste, desligar a atualização automática: um pacote web mais novo d
 - **AUTORIZADO:** documentação em `docs/simulador-vulkan/`; script de baseline 02A; **V0.1 — Partes 1 e 2** (ver ADR-011 sobre a autorização da Parte 2); **integração da `main` em branch de trabalho e CI de validação** (ADR-013), com commit, *push* e PR em rascunho; **revisão dos PRs 151 e 152** e **correção de G-01, G-02 e R-01** na branch do PR 152 (2026-12-25, concluídas, [`11`](./11-REVISAO-INDEPENDENTE.md)); **incorporação dos PRs 151 e 152 em `feat/simulador-vulkan`** com *merge commits* (2026-12-25, concluída); **R-02, V0.1 Parte 3 com as condições do proprietário e encaminhamento da `REV-07` e das ferramentas de medição ao Antigravity** (2026-12-25; R-02 e Parte 3 concluídas).
 - **AUTORIZADO em 2026-12-25, concluído:** V0.2 Parte 1 (simulador 2D em Vulkan a partir da BCCT, no Laboratório).
 - **AUTORIZADO em 2026-12-25, concluído:** corrigir a interface em paisagem e reformular a navegação por gestos (ADR-016). **Sem novo APK de distribuição, sem merge na `main`, sem Vulkan Compute nem 3D.** Depois o proprietário autorizou o APK experimental com essas mudanças (`versionCode` 26122507, gerado); outro exige nova autorização.
+- **AUTORIZADO em 2026-12-25:** merge do PR 159 na `main` ("pode mesclar na versão final, não quero ter 2 app"), o que publica o APK oficial e a Release pelo `apk.yml`, ainda sem o desenho novo testado em aparelho. Vale para esta integração.
 - **NÃO AUTORIZADO ATÉ NOVA AUTORIZAÇÃO EXPRESSA:**
   - partes seguintes da V0.2;
   - reiniciar o projeto, simplificar a arquitetura ou descartar funcionalidades;
   - partes seguintes da V0.1, renderização avançada, **Vulkan Compute**, **motores científicos**;
-  - merge na `main`, APK de produção e Releases;
+  - outros merges na `main`, outros APKs de produção e Releases;
   - alterar o `apk.yml` além da etapa do NDK e do CMake (autorizada e feita em 2026-12-25);
   - alterar comportamento da BCCT, BLE ou Wear OS;
   - sobrescrever documentação histórica;
