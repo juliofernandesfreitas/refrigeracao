@@ -428,3 +428,14 @@ O proprietário autorizou só a análise documental e geométrica do Maneurop MT
 - **Verificado:** validade, hierarquia, cortes e cotas principais dos CAD contra o desenho `8502012 G`.
 - **Não verificado:** envelopes (não digitalizados), aplicação dos dados de desempenho do -4 ao -9 e função de várias peças.
 - **Sem** código, renderizador, BCCT, APK ou merge. Próximo passo: 2B.4-A2, só com autorização.
+
+---
+
+## [2B.4-A2 concluída: concepção construtiva e mecânica do MTZ80-9VI] — 2026-12-25
+
+- **Autor:** Claude Code, com autorização do Júlio só para a 2B.4-A2.
+- **Resultado:** [`19-CONCEPCAO-MECANICA-MTZ80.md`](19-CONCEPCAO-MECANICA-MTZ80.md) e dois diagramas próprios em [`diagramas/`](diagramas/). Motor em cima, dois cilindros em V a 90° embaixo, um moente, três molas; hierarquia com identificadores (peças novas numeradas, nenhum identificador publicado renomeado), juntas, graus de liberdade e cinemática; plano de reuso 2D/3D sem tocar na BCCT.
+- **Dimensões internas:** propostas ou estimadas (D nominal 50 mm, faixa 46 a 54; curso pela cilindrada). Não são especificações da Danfoss.
+- **Verificado:** cilindros, cabeçotes e molas simplificados contra as peças dos CAD (D = 46, 50 e 54); restrições geométricas e velocidades por cálculo.
+- **Não verificado:** motor, silenciosos, suporte e contrapeso contra colisão; arranjo interno real (só ilustrações do fabricante); sentido de giro.
+- **Sem** código, renderizador, BCCT, APK ou merge. Próximo passo: 2B.4-A3, só com autorização.
