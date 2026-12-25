@@ -439,3 +439,13 @@ O proprietário autorizou só a análise documental e geométrica do Maneurop MT
 - **Verificado:** cilindros, cabeçotes e molas simplificados contra as peças dos CAD (D = 46, 50 e 54); restrições geométricas e velocidades por cálculo.
 - **Não verificado:** motor, silenciosos, suporte e contrapeso contra colisão; arranjo interno real (só ilustrações do fabricante); sentido de giro.
 - **Sem** código, renderizador, BCCT, APK ou merge. Próximo passo: 2B.4-A3, só com autorização.
+
+---
+
+## [2B.4-A3 entregue: três propostas visuais do MTZ80-9VI] — 2026-12-25
+
+- **Autor:** Claude Code, com autorização do Júlio só para a 2B.4-A3, mais o pedido da metodologia CadQuery/OCCT/Blender.
+- **Resultado:** [`21`](21-PROPOSTAS-VISUAIS-A3.md) com três pranchas em [`propostas-a3/`](propostas-a3/); ferramentas em [`modelagem/`](../../modelagem/) e método em [`20`](20-METODOLOGIA-GEOMETRICA.md) (ADR-022).
+- **Verificado:** 118 sólidos válidos; nenhuma interferência entre peça móvel e as demais, a cada 15° de um giro (formas ilustrativas); pranchas conferidas visualmente.
+- **Não verificado:** viabilidade no aparelho (só análise de código); dimensões internas reais; sentido de giro; peças fixas entre si.
+- **Sem** código do app, renderizador, BCCT, APK ou merge; `npm test` não foi rodado porque nenhum código do app mudou. Próximo passo: o Júlio escolhe a proposta; a 2B.4-B pede autorização própria.

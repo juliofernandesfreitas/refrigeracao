@@ -28,7 +28,7 @@ Arquitetura aprovada: **Alternativa C Refinada** ([`02`](./02-ARQUITETURA-VULKAN
 - **Última entrega no app:** PR 173, Atualizações diz quando o APK está em dia (0.1.184).
 - **Última implementação (só em `feat/simulador-vulkan`):** V0.2 **2A**, atualização dinâmica da cena (ADR-018, 2026-12-25). Sem teste em aparelho.
 - **Prioridade (2026-12-25):** modo Ao vivo no Vulkan **adiado sem data**; Parte 2 dividida em 2A, 2B (interação com os componentes) e 2C (integração, refinamento e validação final), cronograma em [`03`](./03-PLANO-IMPLEMENTACAO.md) §1.1.
-- **2B:** o proprietário aprovou as nove entregas do [plano](./planos/2026-12-25-v02-parte2b.md) (2026-12-25). **2B.1 implementada** em `feat/simulador-vulkan`: modelo técnico em `src/modelo-tecnico/` ([`15`](./15-MODELO-TECNICO.md), ADR-019). O app ainda não o usa. **2B.2 implementada**: cena versão 3 ([`16`](./16-CENA-VULKAN.md), ADR-020), só na branch; o app publicado segue na versão 2. **2B.3 implementada**: toque, destaque, cartão e inspeção ([`17`](./17-TOQUE-E-INSPECAO.md), ADR-021), só na branch, sem teste em aparelho. Da **2B.4** foram feitas a análise A1 ([`18`](./18-COMPRESSOR-MTZ80-9VI.md)) e a concepção mecânica A2 ([`19`](./19-CONCEPCAO-MECANICA-MTZ80.md)), ambas sem código; 2B.5 a 2B.9 não iniciadas.
+- **2B:** o proprietário aprovou as nove entregas do [plano](./planos/2026-12-25-v02-parte2b.md) (2026-12-25). **2B.1 implementada** em `feat/simulador-vulkan`: modelo técnico em `src/modelo-tecnico/` ([`15`](./15-MODELO-TECNICO.md), ADR-019). O app ainda não o usa. **2B.2 implementada**: cena versão 3 ([`16`](./16-CENA-VULKAN.md), ADR-020), só na branch; o app publicado segue na versão 2. **2B.3 implementada**: toque, destaque, cartão e inspeção ([`17`](./17-TOQUE-E-INSPECAO.md), ADR-021), só na branch, sem teste em aparelho. Da **2B.4** foram feitas a análise A1 ([`18`](./18-COMPRESSOR-MTZ80-9VI.md)) e a concepção mecânica A2 ([`19`](./19-CONCEPCAO-MECANICA-MTZ80.md)), ambas sem código, e a A3 com três propostas visuais ([`21`](./21-PROPOSTAS-VISUAIS-A3.md)) e a metodologia CadQuery/OCCT/Blender em [`modelagem/`](../../modelagem/) ([`20`](./20-METODOLOGIA-GEOMETRICA.md), ADR-022), sem código do app; 2B.5 a 2B.9 não iniciadas.
 - **Próxima tarefa:** nenhuma autorizada.
 
 ---
@@ -149,13 +149,13 @@ Formalizadas em [`05-DECISOES-TECNICAS.md`](./05-DECISOES-TECNICAS.md) (ADR-001 
 
 ## 14. Próxima Ação Exata
 
-0. **2B.4-A2 concluída** (2026-12-25): [`19-CONCEPCAO-MECANICA-MTZ80.md`](./19-CONCEPCAO-MECANICA-MTZ80.md), com hierarquia, juntas, cinemática e diagramas próprios; parte da análise [`18`](./18-COMPRESSOR-MTZ80-9VI.md). Dimensões internas são propostas ou estimativas, não dados da Danfoss. Arquivos da Danfoss não entram no repositório. **Aguardar autorização do proprietário para a 2B.4-A3.**
+0. **2B.4-A2 concluída** (2026-12-25): [`19-CONCEPCAO-MECANICA-MTZ80.md`](./19-CONCEPCAO-MECANICA-MTZ80.md), com hierarquia, juntas, cinemática e diagramas próprios; parte da análise [`18`](./18-COMPRESSOR-MTZ80-9VI.md). Dimensões internas são propostas ou estimativas, não dados da Danfoss. Arquivos da Danfoss não entram no repositório. **2B.4-A3 entregue** (2026-12-25): três propostas em [`21`](./21-PROPOSTAS-VISUAIS-A3.md), geradas de um só modelo ([`20`](./20-METODOLOGIA-GEOMETRICA.md)). **Aguardar o proprietário escolher a proposta e autorizar a 2B.4-B**; não iniciar antes.
 Nada em execução. Ficam com o **proprietário**, quando quiser:
 
 1. Conferir no aparelho a paisagem, o giro, as animações e o segundo plano.
 2. Autorizar ou não o merge do PR 177 (só a correção do giro, para o app oficial; publica o app e o APK).
 3. Decidir sobre o PR 157 (relatório da `REV-07`).
-4. Autorizar ou não a **2B.4-A3** ([plano](./planos/2026-12-25-v02-parte2b.md), subdivisão da 2B.4).
+4. Escolher a proposta visual da 2B.4-A3 ([`21`](./21-PROPOSTAS-VISUAIS-A3.md)) e, quando quiser, autorizar a 2B.4-B.
 
 ---
 

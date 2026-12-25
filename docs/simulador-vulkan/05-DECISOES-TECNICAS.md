@@ -230,3 +230,16 @@ Este documento é **cumulativo e imutável**. Decisões anteriores nunca são ap
   4. Cartão nativo, porque a WebView fica atrás da tela do simulador.
 - **Alternativa descartada:** escolher a peça e escrever o cartão no Kotlin (criaria uma segunda cópia dos textos da BCCT e da geometria da câmera).
 - **Consequências:** exige APK novo (o mesmo já exigido pela cena 3). Mudar só texto de cartão ou enquadramento da inspeção chega pela atualização das telas; mudar a moldura ou o cartão nativo exige APK.
+
+---
+
+## ADR-022 — Geometria única em CadQuery/OCCT; Blender só para aparência
+- **Data:** 2026-12-25
+- **Status:** Adotada na 2B.4-A3, a pedido do proprietário
+- **Contexto:** o compressor precisa de corte técnico, imagens realistas e, no futuro, 2D e 3D no app, sem modelar três vezes. As primeiras tentativas foram feitas só no Blender.
+- **Decisão:**
+  1. Cada equipamento é um módulo em `modelagem/` que devolve sólidos OCCT com os identificadores do modelo técnico; movimento é pose, corte é vista;
+  2. O Blender recebe malhas e um manifesto e não cria peça mecânica;
+  3. As ferramentas ficam fora do app; no Android entraria só o resultado.
+- **Alternativa descartada:** modelar no Blender (sem cotas verificáveis, cortes exatos nem interferência); levar o OCCT para o Android (não autorizado e desnecessário agora).
+- **Consequências:** duas dependências de desenvolvimento (CadQuery e `bpy`), fora do `package.json`; limitações em [`20`](20-METODOLOGIA-GEOMETRICA.md) §7.
