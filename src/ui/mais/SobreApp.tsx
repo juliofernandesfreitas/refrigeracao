@@ -1,5 +1,6 @@
 import { useEffect, useState } from 'preact/hooks';
 import { useAtualizacao } from '../../atualizacao/atualizador';
+import { consultarMotorSimulador } from '../simulador/native/ponteVulkan';
 import { resolucaoFisica, useTaxaTela } from '../taxaTela';
 
 function Dado({ rotulo, valor }: { rotulo: string; valor: string }) {
@@ -11,9 +12,9 @@ function Dado({ rotulo, valor }: { rotulo: string; valor: string }) {
   );
 }
 
-/** Versão do APK instalado (a nativa) e se o plugin de voz veio nele; a versão do pacote web pode ser mais nova. */
-function useDiagnosticoNativo(): { apk: string; voz: string } | null {
-  const [d, setD] = useState<{ apk: string; voz: string } | null>(null);
+/** Versão do APK instalado (a nativa), se o plugin de voz veio nele e o estado da ponte Vulkan. */
+function useDiagnosticoNativo(): { apk: string; voz: string; vulkan: string } | null {
+  const [d, setD] = useState<{ apk: string; voz: string; vulkan: string } | null>(null);
   useEffect(() => {
     let vivo = true;
     (async () => {
@@ -23,7 +24,8 @@ function useDiagnosticoNativo(): { apk: string; voz: string } | null {
         const voz = Capacitor.isPluginAvailable('Ditado') ? 'presente' : 'AUSENTE (APK antigo)';
         let apk = 'desconhecida';
         try { const { App } = await import('@capacitor/app'); const i = await App.getInfo(); apk = `${i.version} (build ${i.build})`; } catch { /* sem plugin */ }
-        if (vivo) setD({ apk, voz });
+        const vk = await consultarMotorSimulador();
+        if (vivo) setD({ apk, voz, vulkan: vk.resumo });
       } catch { /* app web */ }
     })();
     return () => { vivo = false; };
@@ -46,6 +48,7 @@ export function SobreApp() {
           <Dado rotulo="Rodando como" valor={a.nativo ? 'App Android (APK)' : 'App web'} />
           {nat && <Dado rotulo="APK instalado" valor={nat.apk} />}
           {nat && <Dado rotulo="Voz no APK" valor={nat.voz} />}
+          {nat && <Dado rotulo="Vulkan no APK" valor={nat.vulkan} />}
           <Dado rotulo="Sem internet" valor="Funciona" />
           {resolucao && <Dado rotulo="Tela" valor={resolucao} />}
           <Dado rotulo="Fluidez medida" valor={taxa === null ? 'medindo…' : `${taxa} quadros/s`} />

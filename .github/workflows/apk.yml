@@ -30,6 +30,15 @@ jobs:
           set -o pipefail
           { npm ci && npm test; } 2>&1 | tee -a "$RUNNER_TEMP/montagem.log"
 
+      # O motor Vulkan (native/) exige estas versões exatas, que as imagens do GitHub não trazem.
+      # Fica antes das publicações: se a instalação falhar, nada sai pela metade; basta rodar de novo.
+      # As versões são as do android/app/build.gradle (tests/apk-motor-nativo.test.ts confere).
+      - name: NDK e CMake do motor nativo
+        run: |
+          set -o pipefail
+          "$ANDROID_HOME/cmdline-tools/latest/bin/sdkmanager" --install "ndk;28.2.13676358" "cmake;3.31.6" 2>&1 \
+            | tr '\r' '\n' | sed '/%/d' | tee -a "$RUNNER_TEMP/montagem.log"
+
       # A produção da Netlify só aguenta ~20 publicações por mês no plano grátis; as prévias de PR são de graça.
       # O app baixa as atualizações da prévia do PR 23 (ramo claude/publicar = main + 1 commit). NUNCA mesclar o PR 23.
       # O commit extra leva a mesma data do commit da main, para a versão publicada ficar igual à do APK.

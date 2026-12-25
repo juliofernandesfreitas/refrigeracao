@@ -1,0 +1,294 @@
+package app.refrigeracao.campo.simulador
+
+import android.content.Context
+import android.content.pm.PackageManager
+import android.os.Build
+import android.util.Log
+import android.view.Surface
+import androidx.annotation.Keep
+import com.getcapacitor.JSObject
+import java.nio.ByteBuffer
+
+/**
+ * Ponte JNI segura com librefrigeracao_sim.so (V0.1 - Parte 2).
+ *
+ * Se a biblioteca nativa nao estiver presente na ABI do aparelho (ex.: ARM 32-bit, ADR-006)
+ * ou falhar ao carregar, captura o erro sem encerrar o processo e orienta fallback imediato
+ * para o simulador Canvas 2D existente (ADR-005).
+ */
+@Keep
+object NativeVulkanBridge {
+    private const val TAG = "RefrigeracaoVulkan"
+    const val EXPECTED_ABI_VERSION: Int = 1
+    const val STAGE: String = "V0.1-parte3-recuperacao"
+    /** Igual a VERSAO_CENA (cenaVulkan.ts) e a cena.hpp. */
+    const val SCENE_VERSION: Int = 2
+
+    val isLibraryLoaded: Boolean
+    val loadError: String?
+    val abiVersion: Int
+
+    @Volatile
+    private var cachedCapabilitiesJson: String? = null
+
+    init {
+        var loaded = false
+        var err: String? = null
+        var abi = 0
+        try {
+            System.loadLibrary("refrigeracao_sim")
+            loaded = true
+            abi = nativeGetAbiVersion()
+        } catch (ule: UnsatisfiedLinkError) {
+            err = ule.message ?: "UnsatisfiedLinkError"
+            Log.w(TAG, "Biblioteca nativa indisponivel nesta ABI; fallback Canvas 2D ativado: $err")
+        } catch (t: Throwable) {
+            err = "${t.javaClass.simpleName}: ${t.message ?: "unknown"}"
+            Log.e(TAG, "Falha inesperada ao carregar librefrigeracao_sim.so; fallback Canvas 2D ativado", t)
+        }
+        isLibraryLoaded = loaded
+        loadError = err
+        abiVersion = abi
+    }
+
+    @Keep
+    @JvmStatic
+    private external fun nativeGetAbiVersion(): Int
+
+    @Keep
+    @JvmStatic
+    private external fun nativeDetectCapabilitiesJson(): String
+
+    // PoC 2D: chamadas apenas pela thread de interface, atraves do SimuladorSurfaceHost.
+    @Keep
+    @JvmStatic
+    external fun nativePocCreate(
+        vertex: ByteArray,
+        fragment: ByteArray,
+        cachePath: String,
+        validation: Boolean,
+        scene: ByteArray?,
+        sceneLandscape: ByteArray?
+    ): Long
+
+    @Keep
+    @JvmStatic
+    external fun nativePocSurfaceChanged(handle: Long, surface: Surface, width: Int, height: Int): Boolean
+
+    @Keep
+    @JvmStatic
+    external fun nativePocSurfaceDestroyed(handle: Long)
+
+    @Keep
+    @JvmStatic
+    external fun nativePocSetResumed(handle: Long, resumed: Boolean)
+
+    @Keep
+    @JvmStatic
+    external fun nativePocSetPaused(handle: Long, paused: Boolean)
+
+    /** Um passo de gesto em px da superficie: arrasto (dx, dy) e zoom em torno de (x, y). Nao aloca. */
+    @Keep
+    @JvmStatic
+    external fun nativePocTransform(handle: Long, dx: Float, dy: Float, factor: Float, x: Float, y: Float)
+
+    /** Dedo solto em movimento (px/s): o motor segue por inercia. */
+    @Keep
+    @JvmStatic
+    external fun nativePocFling(handle: Long, vx: Float, vy: Float)
+
+    /** Dedo de volta a tela: o movimento para. */
+    @Keep
+    @JvmStatic
+    external fun nativePocStopMotion(handle: Long)
+
+    @Keep
+    @JvmStatic
+    external fun nativePocDoubleTap(handle: Long, x: Float, y: Float)
+
+    /** Centraliza e restaura o enquadramento. */
+    @Keep
+    @JvmStatic
+    external fun nativePocResetView(handle: Long)
+
+    /** Margens da superficie `width` x `height` cobertas por controles e barras, em px. */
+    @Keep
+    @JvmStatic
+    external fun nativePocSetViewportInsets(
+        handle: Long, width: Int, height: Int, left: Int, top: Int, right: Int, bottom: Int
+    )
+
+    @Keep
+    @JvmStatic
+    external fun nativePocTrimMemory(handle: Long)
+
+    @Keep
+    @JvmStatic
+    external fun nativePocSetDiagnostics(handle: Long, enabled: Boolean, displayHz: Float)
+
+    @Keep
+    @JvmStatic
+    external fun nativePocSetThermalStatus(handle: Long, status: Int)
+
+    @Keep
+    @JvmStatic
+    external fun nativePocEventFd(handle: Long): Int
+
+    @Keep
+    @JvmStatic
+    external fun nativePocTakeState(handle: Long): Int
+
+    @Keep
+    @JvmStatic
+    external fun nativePocBusy(): Boolean
+
+    /** So existe na biblioteca de depuracao: no release a chamada lanca UnsatisfiedLinkError. */
+    @Keep
+    @JvmStatic
+    external fun nativePocSimulateDeviceLost(handle: Long)
+
+    @Keep
+    @JvmStatic
+    external fun nativePocMetrics(handle: Long, buffer: ByteBuffer)
+
+    @Keep
+    @JvmStatic
+    external fun nativePocFailureReason(handle: Long): String
+
+    @Keep
+    @JvmStatic
+    external fun nativePocDestroy(handle: Long)
+
+    @Synchronized
+    fun queryCapabilities(context: Context, forceRefresh: Boolean = false): JSObject {
+        if (!forceRefresh) {
+            cachedCapabilitiesJson?.let { cached ->
+                try {
+                    return JSObject(cached)
+                } catch (_: Throwable) {
+                    cachedCapabilitiesJson = null
+                }
+            }
+        }
+
+        val result = buildCapabilitiesPayload(context)
+        // Campo novo da Parte 2 (ABI 1): o APK da Parte 1 nao o envia e a interface esconde a PoC.
+        result.put("pocAvailable", result.optBoolean("supported", false))
+        // V0.2: versao da cena (RSC1) que este APK desenha; 0 = sem simulador nativo.
+        result.put("simuladorVersao", if (result.optBoolean("supported", false)) SCENE_VERSION else 0)
+        cachedCapabilitiesJson = result.toString()
+        return JSObject(cachedCapabilitiesJson!!)
+    }
+
+    private fun buildCapabilitiesPayload(context: Context): JSObject {
+        val deviceInfo = buildAndroidDeviceMetadata(context)
+
+        if (!isLibraryLoaded) {
+            return buildFallbackPayload(
+                reason = "native_library_unavailable",
+                detail = loadError ?: "librefrigeracao_sim.so ausente para esta ABI",
+                deviceInfo = deviceInfo,
+                nativeLoaded = false,
+                detectedAbi = 0
+            )
+        }
+
+        if (abiVersion != EXPECTED_ABI_VERSION) {
+            return buildFallbackPayload(
+                reason = "native_abi_mismatch",
+                detail = "ABI nativa $abiVersion difere da esperada $EXPECTED_ABI_VERSION",
+                deviceInfo = deviceInfo,
+                nativeLoaded = true,
+                detectedAbi = abiVersion
+            )
+        }
+
+        return try {
+            val rawJson = nativeDetectCapabilitiesJson()
+            val obj = JSObject(rawJson)
+            obj.put("activeEngine", "canvas2d")
+            obj.put("loadError", "")
+            obj.put("androidDevice", deviceInfo)
+            obj
+        } catch (t: Throwable) {
+            Log.e(TAG, "Erro ao consultar capacidades Vulkan via JNI; fallback Canvas 2D ativado", t)
+            buildFallbackPayload(
+                reason = "jni_probe_failed",
+                detail = "${t.javaClass.simpleName}: ${t.message ?: "erro JNI"}",
+                deviceInfo = deviceInfo,
+                nativeLoaded = true,
+                detectedAbi = abiVersion
+            )
+        }
+    }
+
+    private fun buildAndroidDeviceMetadata(context: Context): JSObject {
+        val pm = context.packageManager
+        val hasVkLevel = if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.N) {
+            pm.hasSystemFeature(PackageManager.FEATURE_VULKAN_HARDWARE_LEVEL)
+        } else {
+            false
+        }
+        val hasVkVersion = if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.N) {
+            pm.hasSystemFeature(PackageManager.FEATURE_VULKAN_HARDWARE_VERSION)
+        } else {
+            false
+        }
+        val socModel = if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.S) {
+            Build.SOC_MODEL ?: ""
+        } else {
+            ""
+        }
+
+        val info = JSObject()
+        info.put("manufacturer", Build.MANUFACTURER ?: "")
+        info.put("model", Build.MODEL ?: "")
+        info.put("device", Build.DEVICE ?: "")
+        info.put("socModel", socModel)
+        info.put("sdkInt", Build.VERSION.SDK_INT)
+        info.put("release", Build.VERSION.RELEASE ?: "")
+        info.put("supportedAbis", Build.SUPPORTED_ABIS?.joinToString(",") ?: "")
+        info.put("pmVulkanHardwareLevel", hasVkLevel)
+        info.put("pmVulkanHardwareVersion", hasVkVersion)
+        return info
+    }
+
+    private fun buildFallbackPayload(
+        reason: String,
+        detail: String,
+        deviceInfo: JSObject,
+        nativeLoaded: Boolean,
+        detectedAbi: Int
+    ): JSObject {
+        val obj = JSObject()
+        obj.put("abiVersion", detectedAbi)
+        obj.put("stage", STAGE)
+        obj.put("nativeLoaded", nativeLoaded)
+        obj.put("vulkanLoaderAvailable", false)
+        obj.put("supported", false)
+        obj.put("avp2022Compliant", false)
+        obj.put("blocklisted", false)
+        obj.put("softwareGpu", false)
+        obj.put("rendererReady", false)
+        obj.put("activeEngine", "canvas2d")
+        obj.put("fallback", "canvas2d")
+        obj.put("reason", reason)
+        obj.put("loadError", detail)
+        obj.put("tierRecommended", 0)
+        obj.put("instanceApiVersion", "0.0.0")
+        obj.put("deviceApiVersion", "0.0.0")
+        obj.put("vendorId", 0)
+        obj.put("deviceId", 0)
+        obj.put("driverVersionRaw", 0)
+        obj.put("driverVersion", "0.0.0")
+        obj.put("deviceName", "")
+        obj.put("deviceType", "unknown")
+        obj.put("physicalDeviceCount", 0)
+        obj.put("deviceLocalMemoryMb", 0)
+        obj.put("androidApiLevel", Build.VERSION.SDK_INT)
+        obj.put("adpfThermalAvailable", false)
+        obj.put("adpfPerformanceHintAvailable", false)
+        obj.put("androidDevice", deviceInfo)
+        return obj
+    }
+}

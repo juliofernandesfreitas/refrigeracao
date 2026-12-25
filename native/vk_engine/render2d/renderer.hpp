@@ -1,0 +1,105 @@
+#pragma once
+
+// Base dos desenhos 2D: um render pass, um pipeline de quadrados instanciados, uma textura e o cache em disco.
+// Cada desenho informa a textura, as instancias, os atributos, o fundo e as constantes do quadro.
+#include <cstddef>
+#include <span>
+#include <string>
+#include <vector>
+
+#include "render2d/camera2d.hpp"
+#include "rhi/context.hpp"
+
+namespace refsim::render2d {
+
+/** SPIR-V dos dois estagios (lido dos assets no Android, de arquivo nos testes). */
+struct ShaderCode {
+    std::span<const std::uint32_t> vert;
+    std::span<const std::uint32_t> frag;
+};
+
+class Renderer {
+public:
+    /** Maximo de bytes das constantes do quadro (o minimo garantido pelo Vulkan). */
+    static constexpr std::size_t kMaxPushBytes = 128;
+
+    virtual ~Renderer() { destroy(); }
+    Renderer(const Renderer&) = delete;
+    Renderer& operator=(const Renderer&) = delete;
+
+    /** `pipelineCachePath` vazio desliga o cache em disco. O contexto precisa viver mais que o renderizador. */
+    bool init(rhi::Context& context, VkFormat format, VkImageLayout finalLayout, const ShaderCode& shaders,
+              const std::string& pipelineCachePath, std::string& error);
+    void destroy();
+
+    /** Grava o quadro inteiro (abre e fecha o render pass). `camera` usa o tamanho logico da janela. */
+    void record(VkCommandBuffer cmd, VkFramebuffer framebuffer, VkExtent2D swapchain,
+                VkSurfaceTransformFlagBitsKHR transform, const Camera2D& camera, float timeSeconds) const;
+
+    /** Grava o cache so na primeira vez e se ele mudou: depois da criacao nenhum pipeline novo e compilado. */
+    bool savePipelineCache();
+    [[nodiscard]] VkRenderPass renderPass() const { return renderPass_; }
+    /** Tamanho do mundo que a camera enquadra. */
+    [[nodiscard]] virtual Point2 worldSize() const = 0;
+
+protected:
+    struct Texture {
+        VkImageType type;
+        VkImageViewType view;
+        VkFormat format;
+        std::uint32_t width, height;
+        std::span<const std::uint8_t> pixels;
+        VkSamplerAddressMode address;
+    };
+    struct Instances {
+        const void* data;
+        std::uint32_t stride, count;
+        std::vector<VkVertexInputAttributeDescription> attributes;
+    };
+    struct Frame {
+        float preRotation[4];
+        float logicalWidth, logicalHeight, scale, timeSeconds;
+        Point2 center;
+    };
+
+    Renderer() = default;
+    /** Cria textura e instancias; chamado por init. */
+    virtual bool createResources() = 0;
+    [[nodiscard]] virtual VkClearColorValue clearColor() const = 0;
+    /** Escreve as constantes do quadro em `out` (kMaxPushBytes) e devolve quantos bytes usou. */
+    virtual std::uint32_t pushConstants(const Frame& frame, void* out) const = 0;
+    [[nodiscard]] virtual std::uint32_t pushSize() const = 0;
+
+    bool createTexture(const Texture& texture);
+    bool createInstances(const Instances& instances);
+
+private:
+    bool createDescriptors();
+    bool createRenderPass(VkFormat format, VkImageLayout finalLayout);
+    bool createPipeline(const ShaderCode& shaders);
+    void loadPipelineCache();
+
+    rhi::Context* context_ = nullptr;
+    std::string cachePath_;
+    std::size_t loadedCacheHash_ = 0;  // 0 = nada valido em disco
+    bool cacheSaved_ = false;
+
+    VkImage texture_ = VK_NULL_HANDLE;
+    VmaAllocation textureAlloc_ = VK_NULL_HANDLE;
+    VkImageView textureView_ = VK_NULL_HANDLE;
+    VkSampler sampler_ = VK_NULL_HANDLE;
+    VkBuffer instances_ = VK_NULL_HANDLE;
+    VmaAllocation instancesAlloc_ = VK_NULL_HANDLE;
+    std::uint32_t instanceCount_ = 0;
+    std::uint32_t stride_ = 0;
+    std::vector<VkVertexInputAttributeDescription> attributes_;
+    VkDescriptorSetLayout setLayout_ = VK_NULL_HANDLE;
+    VkDescriptorPool descriptorPool_ = VK_NULL_HANDLE;
+    VkDescriptorSet set_ = VK_NULL_HANDLE;
+    VkRenderPass renderPass_ = VK_NULL_HANDLE;
+    VkPipelineLayout pipelineLayout_ = VK_NULL_HANDLE;
+    VkPipelineCache cache_ = VK_NULL_HANDLE;
+    VkPipeline pipeline_ = VK_NULL_HANDLE;
+};
+
+}  // namespace refsim::render2d

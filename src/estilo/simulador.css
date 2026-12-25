@@ -2,6 +2,8 @@
 .simulador { display: flex; flex-direction: column; gap: var(--e3); }
 .simulador-cartao { padding-left: 10px; padding-right: 10px; }
 .simulador-cartao .cartao-titulo { padding: 0 6px; }
+/* Entradas de laboratório em Vulkan: mesmo recuo das escolhas acima do desenho */
+.simulador-vulkan-lab { padding: var(--e3) 6px 0; }
 .simulador-explorador { display: flex; flex-direction: column; gap: var(--e3); }
 .simulador-carregando { width: 100%; aspect-ratio: 1 / 1; border-radius: var(--raio-cartao); background: var(--cor-campo); }
 

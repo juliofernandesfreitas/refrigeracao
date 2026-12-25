@@ -30,14 +30,14 @@
                 <action android:name="android.intent.action.VIEW" />
                 <category android:name="android.intent.category.DEFAULT" />
                 <category android:name="android.intent.category.BROWSABLE" />
-                <data android:scheme="https" android:host="visita.app.local" android:pathPrefix="/nova" />
+                <data android:scheme="https" android:host="${hostLink}" android:pathPrefix="/nova" />
             </intent-filter>
             <!-- Mesmo link com esquema próprio: abre sem depender de domínio verificado (Assistente, Tasker, atalhos). Ex.: refrigeracao://nova?cliente=Ana -->
             <intent-filter>
                 <action android:name="android.intent.action.VIEW" />
                 <category android:name="android.intent.category.DEFAULT" />
                 <category android:name="android.intent.category.BROWSABLE" />
-                <data android:scheme="refrigeracao" android:host="nova" />
+                <data android:scheme="${esquemaLink}" android:host="nova" />
             </intent-filter>
         </activity>
 
