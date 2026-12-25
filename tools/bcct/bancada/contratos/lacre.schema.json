@@ -1,0 +1,48 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://bcct.invalid/bancada/lacre.schema.json",
+  "title": "C7 · Lacre do conjunto reservado",
+  "description": "Só o formato do lacre (BCCT-16 §5.2). Os casos e o sal ficam com o Júlio, fora do repositório, e nunca entram aqui. Começa vazio.",
+  "type": "object",
+  "$ref": "comum.schema.json#/$defs/cabecalho",
+  "required": [
+    "contrato",
+    "estado",
+    "quantidade",
+    "algoritmo",
+    "sha256",
+    "data_do_lacre",
+    "regra_de_sorteio",
+    "guarda",
+    "acesso_aos_casos",
+    "autorizacao_abertura"
+  ],
+  "properties": {
+    "contrato": {"const": "C7"},
+    "estado": {
+      "description": "Versão 1 vazio, versão 2 lacrado, versão 3 aberto. Não volta; conjunto novo é lacre novo.",
+      "enum": ["vazio", "lacrado", "aberto"]
+    },
+    "quantidade": {"type": "integer", "minimum": 0},
+    "algoritmo": {
+      "description": "Sal: bytes aleatórios guardados com os casos. Sem ele, o hash de um arquivo pequeno se adivinha por tentativa.",
+      "const": "sha256(sal || arquivo)"
+    },
+    "sha256": {"anyOf": [{"$ref": "https://bcct.invalid/esquemas/comum.schema.json#/$defs/sha256"}, {"type": "null"}]},
+    "data_do_lacre": {"anyOf": [{"$ref": "https://bcct.invalid/esquemas/comum.schema.json#/$defs/data"}, {"type": "null"}]},
+    "regra_de_sorteio": {"description": "Como os casos serão sorteados. Sem revelar casos.", "$ref": "comum.schema.json#/$defs/texto"},
+    "guarda": {"const": "Júlio"},
+    "acesso_aos_casos": {
+      "description": "Quem escreveu ou viu os casos: não escreve regra do motor avaliado por eles.",
+      "type": "array",
+      "minItems": 0,
+      "uniqueItems": true,
+      "items": {"$ref": "comum.schema.json#/$defs/frente"}
+    },
+    "autorizacao_abertura": {
+      "description": "Decisão do Júlio, escrita por pessoa. IA nunca preenche.",
+      "anyOf": [{"$ref": "https://bcct.invalid/esquemas/comum.schema.json#/$defs/decisaoDoJulio"}, {"type": "null"}]
+    }
+  },
+  "unevaluatedProperties": false
+}

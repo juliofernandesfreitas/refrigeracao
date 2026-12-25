@@ -3,7 +3,8 @@
 | Data | O que foi feito | Próximo passo |
 |---|---|---|
 | 2026-12-25 | Contratos C2, C3, C4 e C6 na versão 0.1: esquemas, regras, exemplos fictícios e testes. Guia em [`contratos.md`](contratos.md) | Esperar a [revisão da R-B](tarefas/F1-revisao-dos-contratos.md), responder a cada achado e levar os contratos ao aceite do Júlio |
+| 2026-12-25 | Contratos na versão 0.2, em resposta aos 11 achados da R-B (PR #156): C7 novo e regras de vínculo, domínio, autoria, fontes e incerteza. Probes P1 a P8 adaptados. Resposta achado por achado em [`revisoes/F1-resposta-r-a.md`](revisoes/F1-resposta-r-a.md) | R-B confere a 0.2 e atualiza os `it.fails`; depois, aceite do Júlio |
 
 **Não iniciado:** bancada, gerador do banco sintético, propagação de incerteza e correspondência com as falhas do app. São da Fase 2, que não foi liberada.
 
-**Ressalvas a propor na integração:** intervalo de Wilson em casos simulados que não são independentes (limite conhecido em `contratos.md`).
+**Ressalvas a propor na integração:** GRZ que faltam para os eixos dos domínios; Wilson (1927) sem fonte primária aberta; autoria e transição do lacre provadas só pelo histórico do Git. Detalhes na resposta. A ressalva anterior, Wilson em casos simulados que não são independentes, virou regra na 0.2 (`intervalo-supoe-independencia`).

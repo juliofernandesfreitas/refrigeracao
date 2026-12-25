@@ -1,0 +1,19 @@
+# EXEMPLO FICTÍCIO: mostra o formato. Os valores são inventados e nunca servem de evidência.
+contrato: C7
+versao_do_contrato: '0.2'
+id: exemplo-lacre
+versao: 1
+ficticio: true
+data: '2026-12-25'
+autor: { frente: integracao, tipo: ia, ferramenta: ferramenta fictícia, modelo: não exposto pelo ambiente }
+estado: vazio
+quantidade: 0
+algoritmo: sha256(sal || arquivo)
+sha256: null
+data_do_lacre: null
+regra_de_sorteio: Regra fictícia, só para mostrar o campo.
+guarda: Júlio
+acesso_aos_casos: []
+autorizacao_abertura: null
+limitacoes: [Exemplo sem conteúdo científico.]
+substitui: null
