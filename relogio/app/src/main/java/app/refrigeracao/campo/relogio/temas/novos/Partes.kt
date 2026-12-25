@@ -277,6 +277,7 @@ fun icNivel(n: Nivel): Ic = when (n) {
 fun situacaoEstanq(c: Contexto): Pair<String, Nivel> {
     val t = c.monitor.estanqueidade
     if (t.semLeitura) return "Sem leitura" to Nivel.Aviso
+    if (c.semSinal && t.estado == EstadoTeste.Rodando) return "Sem sinal" to Nivel.Aviso
     return when (t.estado) {
         EstadoTeste.Pronto -> "Pronto" to Nivel.Info
         EstadoTeste.Aprovado -> "Aprovado" to Nivel.Ok

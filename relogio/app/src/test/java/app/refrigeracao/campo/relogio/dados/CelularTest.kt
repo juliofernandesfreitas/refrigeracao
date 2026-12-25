@@ -51,6 +51,17 @@ class CelularTest {
         assertTrue(Celular.leituras.value!!.momento == 200000L)
     }
 
+    @Test
+    fun atrasoPeloBluetoothDescontaADiferencaDosRelogios() {
+        // O relógio está 3 s adiantado em relação ao celular: isso não é atraso.
+        for (i in 0..5) Celular.receber("""{"v":1,"t":${100_000 + i * 1000}}""", agora = 103_100L + i * 1000)
+        assertEquals(0L, Celular.idade(108_100L))
+        // Esta demorou 9 s no caminho.
+        Celular.receber("""{"v":1,"t":106000}""", agora = 118_100L)
+        assertEquals(9_000L, Celular.idade(118_100L))
+        assertEquals(11_000L, Celular.idade(120_100L))
+    }
+
     private val situacao = """{"estado":"rodando","inicio":5,"decorridoMs":61000,"inicial":300.0,"atual":299.1,"semLeitura":true,"falhas":1,"falhaMs":7000,"maiorFalhaMs":7000}"""
     private val pronto = """{"estado":"pronto","inicio":null,"decorridoMs":0,"inicial":null,"atual":null,"semLeitura":false,"falhas":0,"falhaMs":0,"maiorFalhaMs":0}"""
     private val ajustes = """{"alertasAtivos":true,"hpMax":450,"lpMin":20,"shMin":3,"shMax":15,"scMin":2,"scMax":12,"estanqLimite":5,"estanqDuracaoMin":15,"estanqLado":"LP","vacuoMeta":500,"vacuoRegressivo":true,"vacuoDuracaoMin":30}"""

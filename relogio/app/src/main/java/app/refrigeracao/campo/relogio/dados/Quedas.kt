@@ -29,13 +29,13 @@ class Quedas(private val armazem: Armazem) {
     fun chegou(l: Leituras, agora: Long) {
         val vao = agora - ultima
         val limite = (if (internet) Celular.SEM_SINAL_INTERNET_MS else Celular.SEM_SINAL_MS) + folga
-        val antes = pendentes.length()
-        var lista = (0 until antes).map { pendentes.getJSONObject(it) }
+        val antes = (0 until pendentes.length()).map { pendentes.getJSONObject(it) }
+        var lista = antes
         if (ultima > 0L && interessa && vao > limite && vao <= DESLIGADO_MS) {
             lista = lista + JSONObject().put("id", "r-$ultima").put("caminho", if (internet) "internet" else "bluetooth").put("inicio", ultima).put("fim", agora)
         }
         if (l.quedasRecebidas.isNotEmpty()) lista = lista.filter { it.getString("id") !in l.quedasRecebidas }
-        if (lista.size != antes) {
+        if (lista != antes) {
             pendentes = JSONArray(lista.takeLast(GUARDA))
             armazem.gravar(CHAVE_PENDENTES, pendentes.toString())
         }

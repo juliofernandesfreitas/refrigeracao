@@ -125,7 +125,7 @@ describe('conexão ao vivo com o testo 552', () => {
       writeWithoutResponse: async () => {},
       startNotifications: async (_id, _s, c, cb) => { if (c === CARAC_DADOS_TESTO) notif = cb; },
     };
-    return { ble, pacotes, conectados, cair: () => caiu!() };
+    return { ble, pacotes, conectados, cair: () => caiu!(), mandar: (l: string[]) => l.forEach((c) => notif!(new DataView(hex(c).buffer))) };
   }
 
   it('manda os comandos em pedaços de 20 bytes e entrega a leitura', async () => {
@@ -145,6 +145,19 @@ describe('conexão ao vivo com o testo 552', () => {
     expect(s.estado).toBe('lendo');
     expect(s.leitura!.microns!).toBeCloseTo(1110, 0);
     expect(s.leitura!.deltaT!).toBeCloseTo(-46.8, 1);
+  });
+
+  it('temperatura nova não faz a pressão velha parecer nova', async () => {
+    const f = testoFalso();
+    const hora = vi.spyOn(Date, 'now').mockReturnValue(1000);
+    const v = new VacuometroAoVivo(f.ble, () => {}, { pausa: async () => {} });
+    await v.conectar();
+    hora.mockReturnValue(3000);
+    f.mandar(CICLO_1845.slice(4, 9)); // só água e ΔT
+    expect(v.situacao()).toMatchObject({ quando: 3000, quandoVacuo: 1000 });
+    f.mandar(CICLO_1845);
+    expect(v.situacao().quandoVacuo).toBe(3000);
+    hora.mockRestore();
   });
 
   it('sem dados, tenta de novo e avisa', async () => {

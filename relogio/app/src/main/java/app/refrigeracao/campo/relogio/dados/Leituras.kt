@@ -58,6 +58,8 @@ data class Alicate(
     val auto: Boolean = false,
     /** HOLD, REL, BORNE, BATERIA, INRUSH. */
     val avisos: Set<String> = emptySet(),
+    /** Há quanto tempo o alicate tinha lido quando o celular mandou. */
+    val idadeMs: Long = 0L,
 )
 
 /** Números de exemplo para a tela não ficar vazia antes do celular mandar dados (aparece o selo DEMO). */

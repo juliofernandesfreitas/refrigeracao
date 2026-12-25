@@ -42,6 +42,8 @@ class Monitor(val ajustes: Ajustes) {
     /** Leitura mais recente (do celular ou do modo demonstração). */
     var ultima by mutableStateOf<Leituras?>(null)
         private set
+    /** O celular parou de mandar: o último número não pode parecer de agora. Quem confere é a tela, a cada segundo. */
+    var semSinal by mutableStateOf(false)
     /** Desde quando valem MIN/AVG/MAX (zera com o cronômetro de monitoramento). */
     var marcoEstatistica by mutableLongStateOf(0L)
         private set
@@ -84,6 +86,7 @@ class Monitor(val ajustes: Ajustes) {
             alertas.eventos.clear(); alertas.ativas.clear(); historico.limpar()
         }
         fonte = if (l.testes != null) FonteTestes.Celular else FonteTestes.CelularAntigo
+        semSinal = false
         ultima = l
         if (ajustes.registro) historico.adicionar(l, agora)
         alertas.avaliar(l, agora, avisar = l.testes == null)
@@ -120,7 +123,8 @@ class Monitor(val ajustes: Ajustes) {
         val p = Pendente(novoId(), teste, acao, estado, agora)
         pendente = p
         aviso = "Confirmando…"
-        saida.enviar(JSONObject().put("id", p.id).put("t", agora).put("tipo", "teste").put("teste", teste).put("acao", acao).toString())
+        saida.enviar(JSONObject().put("id", p.id).put("t", agora).put("tipo", "teste").put("teste", teste).put("acao", acao)
+            .put("ajustes", AjustesCelular.de(ajustes).json()).toString())
         return true
     }
 

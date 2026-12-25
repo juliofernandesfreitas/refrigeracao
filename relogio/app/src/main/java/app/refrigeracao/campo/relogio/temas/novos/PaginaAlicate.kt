@@ -114,7 +114,7 @@ private fun trajeDe(e: Estilo): Traje = when {
 fun PaginaAlicate() {
     val c = LocalContexto.current
     val t = trajeDe(LocalEstilo.current)
-    val v = visorAlicate(c.leituras.alicate, c.textoSemSinal.takeIf { c.semSinal }, c.demo, (c.agora - c.leituras.momento).takeIf { c.pelaInternet })
+    val v = visorAlicate(c.leituras.alicate, c.textoSemSinal.takeIf { c.semSinal }, c.demo, c.idade, c.pelaInternet)
     val parado = v.situacao == SituacaoVisor.Parado
     val acima = v.situacao == SituacaoVisor.AcimaDaEscala
     val cor = if (parado) Cinza else cores(v.grandeza).first

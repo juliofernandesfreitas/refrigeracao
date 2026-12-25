@@ -22,6 +22,8 @@ function servico(ligar: boolean) {
 type Trava = { release(): Promise<void>; addEventListener?(t: 'release', f: () => void): void };
 
 const ativos = new Set<string>();
+/** Quem precisa do app vivo: os da tela acesa e os testes de campo rodando. */
+const vivos = new Set<string>();
 let trava: Trava | null = null;
 let pedindo = false;
 
@@ -44,11 +46,18 @@ async function soltar() {
 
 if (typeof document !== 'undefined') {
   // O sistema solta a trava quando o app vai para segundo plano: pede de novo ao voltar.
-  document.addEventListener('visibilitychange', () => { if (document.visibilityState === 'visible') { void pedir(); if (ativos.size > 0) servico(true); } });
+  document.addEventListener('visibilitychange', () => { if (document.visibilityState === 'visible') { void pedir(); if (vivos.size > 0) servico(true); } });
 }
 
 /** Liga ou desliga o pedido de tela acesa de uma fonte (ex.: 'manifold', 'vacuometro'). */
 export function telaAcesa(fonte: string, ligar: boolean): void {
   if (ligar === ativos.has(fonte)) return;
-  if (ligar) { ativos.add(fonte); void pedir(); servico(true); } else { ativos.delete(fonte); if (ativos.size === 0) { void soltar(); servico(false); } }
+  if (ligar) { ativos.add(fonte); void pedir(); } else { ativos.delete(fonte); if (ativos.size === 0) void soltar(); }
+  manterVivo(fonte, ligar);
+}
+
+/** Segura o app vivo em segundo plano, sem obrigar a tela a ficar acesa. */
+export function manterVivo(fonte: string, ligar: boolean): void {
+  if (ligar === vivos.has(fonte)) return;
+  if (ligar) { vivos.add(fonte); servico(true); } else { vivos.delete(fonte); if (vivos.size === 0) servico(false); }
 }

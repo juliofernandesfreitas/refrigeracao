@@ -37,11 +37,11 @@ class Estanqueidade(private val m: Monitor) {
     var semLeitura by mutableStateOf(false)
         private set
 
-    val canal: Canal get() = if (m.ajustes.estanqLado == "LP") Canal.LP else Canal.HP
+    val canal: Canal get() = doCelular?.canal ?: if (m.ajustes.estanqLado == "LP") Canal.LP else Canal.HP
     val duracaoMs: Long get() = m.ajustes.estanqDuracaoMin * 60_000L
     val limite: Double get() = m.ajustes.estanqLimite
 
-    fun atual(): Double? { val s = doCelular ?: return m.atual(canal); return if (s.semLeitura) null else s.atual }
+    fun atual(): Double? { val s = doCelular ?: return m.atual(canal); return if (s.semLeitura || (m.semSinal && !estado.terminado)) null else s.atual }
     fun delta(): Double? { val a = atual(); val b = p0; return if (a == null || b == null) null else a - b }
     /** Estabilidade em %: 100 % = pressão igual à inicial. */
     fun estabilidade(): Double? { val d = delta(); val b = p0; return if (d == null || b == null || b <= 0) null else (100.0 * (1 - abs(d) / b)).coerceIn(0.0, 100.0) }
@@ -127,7 +127,7 @@ class Vacuo(private val m: Monitor) {
     val regressivo: Boolean get() = m.ajustes.vacuoModo == "REGRESSIVO"
     val duracaoMs: Long get() = m.ajustes.vacuoDuracaoMin * 60_000L
 
-    fun micron(): Double? = m.atual(Canal.MICRON)
+    fun micron(): Double? = m.atual(Canal.MICRON).takeUnless { m.semSinal }
     fun metaAtingida(): Boolean = micron()?.let { it <= meta } == true
 
     /** Variação dos últimos 30 s (negativa = vácuo melhorando). */

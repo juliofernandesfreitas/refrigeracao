@@ -1,5 +1,7 @@
 package app.refrigeracao.campo.relogio.temas.novos
 
+import app.refrigeracao.campo.relogio.temas.comum.SemSinal
+import app.refrigeracao.campo.relogio.temas.comum.AVISOS_DESLIGADOS
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
 import androidx.compose.foundation.layout.Arrangement
@@ -88,6 +90,7 @@ fun AlertasNovo() {
             SAMSUNG_03 -> Row(verticalAlignment = Alignment.CenterVertically) { Icone(Ic.Sino, 5.8f, e.cor.baixaClara); EspH(1.7f); T("Alertas", 5.5f, peso = FontWeight.Medium) }
             else -> Cabecalho("Alertas", voltar = e.id != GARMIN_01 && e.id != GARMIN_03, tituloCw = 5.3f)
         }
+        if (!c.avisosLigados) T(AVISOS_DESLIGADOS, 3.6f, cor = e.cor.aviso, peso = FontWeight.Bold)
         Esp(1.0f)
         val eventos = al.eventos.take(3)
         val estavel = al.ativas.isEmpty()
@@ -377,6 +380,7 @@ fun MostradorNovo() {
                 Icone(Ic.Montanha, 18f, e.cor.acento, Modifier.align(Alignment.BottomCenter).padding(bottom = 4f.cw), preenchido = true, traco = 1f)
             }
         }
+        if (c.semSinal) SemSinal(Modifier.align(Alignment.BottomCenter).padding(bottom = 9f.cw))
     }
 }
 

@@ -15,7 +15,7 @@ import org.junit.Test
 
 class VisorAlicateTest {
     private val aac = Alicate(true, "aac", "Corrente alternada", "12,34", 12.34, "A", 2, 20.0, 10.8, 14.2, auto = true)
-    private fun ver(a: Alicate?, semSinal: String? = null, demo: Boolean = false, idade: Long? = null) = visorAlicate(a, semSinal, demo, idade)
+    private fun ver(a: Alicate?, semSinal: String? = null, demo: Boolean = false, idade: Long? = null, internet: Boolean = idade != null) = visorAlicate(a, semSinal, demo, idade ?: 0L, internet)
 
     @Test fun mostraOVisorDoAlicateComMinimoEMaximo() {
         val v = ver(aac)
@@ -104,5 +104,13 @@ class VisorAlicateTest {
         val v = ver(Demo.leituras(60_000L, 0L).alicate, demo = true)
         assertEquals(SituacaoVisor.Lendo, v.situacao)
         assertEquals("Corrente alternada", v.funcao)
+    }
+
+    @Test fun peloBluetoothTambemNaoMostraLeituraVelha() {
+        assertEquals("12,34", ver(aac, idade = 8_000L, internet = false).texto)
+        assertEquals(null, ver(aac, idade = 3_000L, internet = false).origem)
+        assertEquals(listOf("--", "Leitura atrasada"), ver(aac, idade = 8_001L, internet = false).let { listOf(it.texto, it.mensagem) })
+        // Já saiu do celular com 5 s: conta junto com o caminho.
+        assertEquals("--", ver(aac.copy(idadeMs = 5_000L), idade = 3_500L).texto)
     }
 }

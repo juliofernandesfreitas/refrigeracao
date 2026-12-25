@@ -30,6 +30,9 @@ Mensagem (`MessageClient`) no caminho `/refrigeracao/leituras`, cerca de 1 por s
 - **Alicate:** `valor`, `escala`, `min` e `max` vão na `unidade` do visor, com `casas` decimais. `texto` é o do visor ("OL" na
   sobrecarga, com `valor` null). `posicao`: `adc`, `aac`, `vdc`, `vac`, `mvdc`, `mvac`, `ohm`, `continuidade`, `diodo`,
   `cap`, `hz`, `ncv` ou null. `avisos`: `HOLD`, `MAX`, `MIN`, `REL`, `BORNE`, `BATERIA`, `INRUSH`. O alicate lê umas 5 vezes por segundo; vai 1.
+  `idadeMs` (só quando passa de 1 s): há quanto tempo o alicate leu. O relógio soma o tempo do caminho e, acima de 8 s, mostra
+  "Leitura atrasada". Enquanto o app passa por outras funções do alicate, vai só `conectado`.
+- **Vacuômetro:** a idade do `micron` conta da última pressão; temperatura nova não a renova.
 - Qualquer campo pode faltar ou vir `null`: o relógio mostra `--`.
 - O relógio **não calcula** nada: saturação, SA e SR já vêm prontos do celular (uma fonte só de verdade).
 - Sem mensagem por 5 s, o relógio mostra "SEM SINAL DO CELULAR" e apaga os números.
@@ -48,7 +51,7 @@ resposta ao último comando. O relógio **só mostra**; quem julga é o celular 
 
 ```json
 "testes": {
-  "estanqueidade": { "estado": "rodando", "inicio": 1796700000000, "decorridoMs": 61000, "inicial": 300.0, "atual": 299.1,
+  "estanqueidade": { "estado": "rodando", "canal": "hp", "inicio": 1796700000000, "decorridoMs": 61000, "inicial": 300.0, "atual": 299.1,
                      "semLeitura": false, "falhas": 1, "falhaMs": 7000, "maiorFalhaMs": 7000 },
   "vacuo": { },
   "ajustes": { "alertasAtivos": true, "hpMax": 450, "estanqDuracaoMin": 15, "estanqLado": "HP" },
@@ -70,9 +73,12 @@ resposta ao último comando. O relógio **só mostra**; quem julga é o celular 
 Mensagem no caminho `/refrigeracao/comando`:
 
 ```json
-{ "id": "k3f9", "t": 1796700000000, "tipo": "teste", "teste": "estanqueidade", "acao": "iniciar" }
+{ "id": "k3f9", "t": 1796700000000, "tipo": "teste", "teste": "estanqueidade", "acao": "iniciar", "ajustes": { } }
 { "id": "k3fa", "t": 1796700000000, "tipo": "ajustes", "ajustes": { } }
 ```
+
+O `teste` leva os ajustes junto, para começar certo mesmo se a outra mensagem atrasar. `ajustes` vale mesmo atrasado (o relógio é
+o dono), menos quando é mais velho que o último recebido; `teste` com mais de 6 s é recusado.
 
 - `acao`: `iniciar`, `pausar`, `retomar` ou `zerar`. `ajustes` vai completo.
 - `id` repetido não age duas vezes. Comando com `t` mais de 6 s atrás é recusado ("Comando atrasado"); o relógio desiste

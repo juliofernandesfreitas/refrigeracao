@@ -1,6 +1,7 @@
 package app.refrigeracao.campo;
 
 import android.net.Uri;
+import android.os.SystemClock;
 import com.getcapacitor.JSArray;
 import com.getcapacitor.JSObject;
 import com.getcapacitor.Plugin;
@@ -51,16 +52,18 @@ public class RelogioPlugin extends Plugin {
     private static final String CAMINHO_QUEDAS = "/refrigeracao/quedas";
     private static final String CAMINHO_APK = "/refrigeracao/apk";
     private static final String CAMINHO_VERSAO = "/refrigeracao/relogio/versao";
-    /** Procura o relógio de novo depois disso (ms), para não perguntar a cada leitura. */
-    private static final long VALIDADE_NOS = 20_000;
+    /** Procura o relógio de novo depois disso (ms), para não perguntar a cada leitura. Curto: é daqui que sai se a leitura vai pela internet. */
+    private static final long VALIDADE_NOS = 5_000;
+    /** A parte web desiste de um envio em 10 s: o que esperou mais que isto na fila já é leitura velha. */
+    private static final long ESPERA_MAXIMA = 2_000;
 
     private final ExecutorService fila = Executors.newSingleThreadExecutor();
     private final ExecutorService envio = Executors.newSingleThreadExecutor();
     /** Depuração sem fio numa fila própria: não espera a procura do relógio pelo Bluetooth (até 20 s). */
     private final ExecutorService filaAdb = Executors.newSingleThreadExecutor();
     private final ExecutorService tentativaAdb = Executors.newCachedThreadPool();
-    private List<Node> nos = new ArrayList<>();
-    private long nosEm = 0;
+    private volatile List<Node> nos = new ArrayList<>();
+    private volatile long nosEm = 0;
     private volatile boolean atualizando = false;
 
     private final MessageClient.OnMessageReceivedListener ouvinteComando = (m) -> {
@@ -84,6 +87,10 @@ public class RelogioPlugin extends Plugin {
         try {
             Wearable.getMessageClient(getContext()).removeListener(ouvinteComando);
         } catch (Exception ignorado) { /* nada a desligar */ }
+        fila.shutdown();
+        envio.shutdown();
+        filaAdb.shutdown();
+        tentativaAdb.shutdown();
         super.handleOnDestroy();
     }
 
@@ -96,7 +103,7 @@ public class RelogioPlugin extends Plugin {
         long agora = System.currentTimeMillis();
         if (!forcar && agora - nosEm < VALIDADE_NOS) return nos;
         CapabilityInfo info = Tasks.await(
-            Wearable.getCapabilityClient(getContext()).getCapability(CAPACIDADE, CapabilityClient.FILTER_REACHABLE), 10, TimeUnit.SECONDS);
+            Wearable.getCapabilityClient(getContext()).getCapability(CAPACIDADE, CapabilityClient.FILTER_REACHABLE), 3, TimeUnit.SECONDS);
         nos = new ArrayList<>(info.getNodes());
         nosEm = agora;
         return nos;
@@ -161,13 +168,15 @@ public class RelogioPlugin extends Plugin {
         }
     }
 
-    /** Manda um pacote de leituras (JSON) para os relógios. Rápido e sem fila: se o anterior não saiu, este substitui. */
+    /** Manda um pacote de leituras (JSON) para os relógios. Os prazos somam menos que os 10 s da parte web, para não formar fila. */
     @PluginMethod
     public void enviarLeituras(PluginCall call) {
         String json = call.getString("json");
         if (json == null) { call.reject("Faltou o JSON."); return; }
         final byte[] dados = json.getBytes(StandardCharsets.UTF_8);
+        final long pedido = SystemClock.elapsedRealtime();
         envio.execute(() -> {
+            if (SystemClock.elapsedRealtime() - pedido > ESPERA_MAXIMA) { call.reject("Leitura velha."); return; }
             int enviados = 0;
             int perto = 0;
             try {
@@ -176,13 +185,13 @@ public class RelogioPlugin extends Plugin {
                 // internet): manda para os relógios ligados mesmo assim. Quem não tem o app só ignora a mensagem.
                 if (alvo.isEmpty()) {
                     try {
-                        alvo = new ArrayList<>(Tasks.await(Wearable.getNodeClient(getContext()).getConnectedNodes(), 5, TimeUnit.SECONDS));
+                        alvo = new ArrayList<>(Tasks.await(Wearable.getNodeClient(getContext()).getConnectedNodes(), 2, TimeUnit.SECONDS));
                     } catch (Exception ignorado) { /* segue sem relógio */ }
                     nosEm = 0; // a próxima vez procura a capacidade de novo
                 }
                 for (Node n : alvo) {
                     try {
-                        Tasks.await(Wearable.getMessageClient(getContext()).sendMessage(n.getId(), CAMINHO_LEITURAS, dados), 5, TimeUnit.SECONDS);
+                        Tasks.await(Wearable.getMessageClient(getContext()).sendMessage(n.getId(), CAMINHO_LEITURAS, dados), 4, TimeUnit.SECONDS);
                         enviados++;
                         // Perto = Bluetooth. Longe = o Google entrega pela internet (4G ou Wi-Fi do relógio).
                         if (n.isNearby()) perto++;

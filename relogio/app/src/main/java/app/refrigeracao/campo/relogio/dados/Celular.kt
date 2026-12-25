@@ -19,6 +19,18 @@ object Celular {
     private val _ultimaChegada = MutableStateFlow(0L)
     val ultimaChegada: StateFlow<Long> = _ultimaChegada.asStateFlow()
 
+    /** Chegada menos envio das últimas mensagens: a menor é a diferença entre os dois relógios; o que passa dela é atraso. */
+    private val caminhos = ArrayDeque<Long>()
+
+    /** Há quanto tempo a última leitura saiu do celular. */
+    fun idade(agora: Long): Long {
+        val l = _leituras.value ?: return 0L
+        val bruta = agora - l.momento
+        val corrigida = bruta - (synchronized(caminhos) { caminhos.minOrNull() } ?: 0L)
+        // Pela internet pode nunca ter havido entrega rápida para comparar: vale a maior.
+        return (if (l.internet) maxOf(bruta, corrigida) else corrigida).coerceAtLeast(0L)
+    }
+
     /** De onde veio a última leitura (o nó do celular na Data Layer): é para lá que vão os comandos. */
     @Volatile var no: String? = null
 
@@ -36,6 +48,7 @@ object Celular {
             val anterior = _leituras.value?.momento ?: 0L
             if (l.momento <= anterior) return null
         }
+        synchronized(caminhos) { caminhos.addLast(agora - l.momento); if (caminhos.size > 20) caminhos.removeFirst() }
         _leituras.value = l
         _ultimaChegada.value = agora
         return l
@@ -43,6 +56,7 @@ object Celular {
 
     /** Esquece tudo o que chegou (para os testes começarem do zero). */
     internal fun limpar() {
+        synchronized(caminhos) { caminhos.clear() }
         _leituras.value = null
         _ultimaChegada.value = 0L
     }
@@ -92,6 +106,7 @@ object Celular {
                     max = a.numero("max"),
                     auto = a.optBoolean("auto", false),
                     avisos = a.optJSONArray("avisos")?.let { l -> List(l.length()) { l.optString(it) }.toSet() }.orEmpty(),
+                    idadeMs = a.optLong("idadeMs", 0L),
                 )
             },
             // Campo estragado não pode apagar as leituras.

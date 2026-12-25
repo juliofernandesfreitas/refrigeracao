@@ -1,6 +1,7 @@
 package app.refrigeracao.campo.relogio.dados
 
 import app.refrigeracao.campo.relogio.monitor.Ajustes
+import app.refrigeracao.campo.relogio.monitor.Canal
 import app.refrigeracao.campo.relogio.monitor.EstadoTeste
 import app.refrigeracao.campo.relogio.monitor.Evento
 import app.refrigeracao.campo.relogio.monitor.Nivel
@@ -17,6 +18,8 @@ data class SituacaoCelular(
     val semLeitura: Boolean,
     /** Tempo total sem leitura no teste. */
     val falhaMs: Long,
+    /** De onde vem a pressão do teste (celular antigo não manda). */
+    val canal: Canal? = null,
 ) {
     companion object {
         fun ler(o: JSONObject) = SituacaoCelular(
@@ -35,6 +38,7 @@ data class SituacaoCelular(
             atual = o.numero("atual"),
             semLeitura = o.optBoolean("semLeitura", false),
             falhaMs = o.optLong("falhaMs", 0L),
+            canal = when (o.optString("canal")) { "hp" -> Canal.HP; "lp" -> Canal.LP; else -> null },
         )
     }
 }

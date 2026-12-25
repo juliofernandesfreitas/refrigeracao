@@ -41,7 +41,7 @@ enum class Selo(val texto: String, val guardado: Boolean = false) {
     Hold("HOLD", true), Max("MÁX", true), Min("MÍN", true), Inrush("INRUSH", true), Rel("REL"), Bateria("BATERIA"), Demo("DEMO"), Auto("AUTO")
 }
 
-/** Pela internet a leitura atrasa; mais velha que isto não aparece: ninguém pode achar que o circuito está como o número diz. */
+/** Leitura mais velha que isto não aparece: ninguém pode achar que o circuito está como o número diz. */
 private const val IDADE_MAXIMA_MS = 8_000L
 
 private val grandezas = mapOf(
@@ -54,17 +54,18 @@ private val grandezas = mapOf(
 
 /**
  * [semSinal]: o aviso a mostrar quando o celular parou de mandar dados; null com sinal.
- * [idade]: há quanto tempo o celular mandou, quando vem pela internet; null pelo Bluetooth.
+ * [caminho]: há quanto tempo o celular mandou; [internet]: veio pela internet (mostra a idade).
  */
-fun visorAlicate(a: Alicate?, semSinal: String?, demo: Boolean, idade: Long? = null): VisorAlicate {
+fun visorAlicate(a: Alicate?, semSinal: String?, demo: Boolean, caminho: Long = 0L, internet: Boolean = false): VisorAlicate {
     val (grandeza, onda) = grandezas[a?.posicao] ?: (Grandeza.Outra to Onda.Nenhuma)
     val base = VisorAlicate(SituacaoVisor.Parado, a?.funcao ?: "Alicate", "--", a?.unidade.orEmpty(), grandeza, onda)
     if (semSinal != null) return base.copy(mensagem = semSinal)
     if (a == null) return base.copy(mensagem = "Sem alicate no celular")
     if (!a.conectado) return base.copy(mensagem = "Alicate desconectado")
     if (a.texto == null) return base.copy(mensagem = "Sem leitura do alicate")
-    if (idade != null && idade > IDADE_MAXIMA_MS) return base.copy(mensagem = "Leitura atrasada")
-    val origem = idade?.let { (it / 1000).coerceAtLeast(0L) }?.let { "Pela internet · " + if (it == 0L) "agora" else "há $it s" }
+    val idade = caminho.coerceAtLeast(0L) + a.idadeMs
+    if (idade > IDADE_MAXIMA_MS) return base.copy(mensagem = "Leitura atrasada")
+    val origem = (idade / 1000).takeIf { internet }?.let { "Pela internet · " + if (it == 0L) "agora" else "há $it s" }
 
     val selos = listOfNotNull(
         Selo.Demo.takeIf { demo }, Selo.Hold.takeIf { "HOLD" in a.avisos }, Selo.Max.takeIf { "MAX" in a.avisos },

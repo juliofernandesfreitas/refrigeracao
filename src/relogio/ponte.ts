@@ -10,6 +10,7 @@ import type { SituacaoAlicate } from '../bluetooth/alicateAoVivo';
 import { SEM_ESTATISTICA, type Estatistica } from '../bluetooth/cms061';
 import { ouvirSituacaoAlicate } from '../ui/AlicateBluetooth';
 import { ouvirManifold } from '../ui/ManifoldBluetooth';
+import { manterVivo } from '../ui/telaAcesa';
 import { ouvirVacuometro } from '../ui/VacuometroTesto';
 import type { EscolhaFluido } from '../core/fluidoManifold';
 import { alicateDoPacote, pacoteRelogio, temInstrumento } from './pacote';
@@ -136,9 +137,13 @@ export function iniciarPonteRelogio(lerCfg: () => EscolhaFluido & { altitude: nu
     let internet = false;
     /** Envio em andamento (desde quando, ms): só um por vez, senão os atrasados chegam em fila e parecem ao vivo. */
     let enviandoDesde = 0;
+    /** Chegou comando no meio de um envio: responde assim que ele terminar. */
+    let responder = false;
     const passo = async () => {
       const agora = Date.now();
       testes.tique(agora);
+      // Teste rodando segura o app vivo mesmo com o instrumento fora: senão o Android congela e o fim não sai.
+      manterVivo('testes', testes.algumRodando());
       if (enviandoDesde && agora - enviandoDesde < 10_000) return;
       const ligado = temInstrumento(m, v, testes.algumRodando(), a);
       const intervalo = intervaloEnvio(ligado, internet, falhasSeguidas);
@@ -156,6 +161,7 @@ export function iniciarPonteRelogio(lerCfg: () => EscolhaFluido & { altitude: nu
         falhasSeguidas++;
       } finally {
         enviandoDesde = 0;
+        if (responder) { responder = false; ultimoEnvio = 0; void passo(); }
       }
     };
     // Cada leitura nova dispara o envio (o evento do Bluetooth não é adiado com a tela apagada, o temporizador do
@@ -164,9 +170,9 @@ export function iniciarPonteRelogio(lerCfg: () => EscolhaFluido & { altitude: nu
     ouvirManifold((s) => { m = s; anotar(vigias.manifold.olhar(s)); testes.manifold(s, lerCfg()); void passo(); });
     ouvirVacuometro((s) => { v = s; anotar(vigias.vacuometro.olhar(s)); testes.vacuometro(s); void passo(); });
     // O alicate lê umas 5 vezes por segundo; o passo segura o envio em 1 por segundo, sempre com a última leitura.
-    ouvirSituacaoAlicate((s, e) => { a = s; estatistica = e; anotar(vigias.alicate.olhar(s)); void passo(); });
+    ouvirSituacaoAlicate((s, e, trocando) => { a = trocando ? { ...s, leitura: null } : s; estatistica = e; anotar(vigias.alicate.olhar(s)); void passo(); });
     // A resposta sai na hora: o relógio só mostra o teste andando depois dela.
-    void ponte.addListener('comando', ({ json }) => { testes.receber(json, Date.now()); ultimoEnvio = 0; void passo(); }).catch(() => undefined);
+    void ponte.addListener('comando', ({ json }) => { testes.receber(json, Date.now()); ultimoEnvio = 0; responder = enviandoDesde !== 0; void passo(); }).catch(() => undefined);
     void ponte.addListener('quedas', ({ json }) => {
       const q = lerQuedasDoRelogio(json);
       if (!q.length) return;

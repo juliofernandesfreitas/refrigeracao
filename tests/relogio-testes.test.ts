@@ -13,7 +13,7 @@ const manifold = (quando: number, pAlta: number | null = 300, pBaixa: number | n
   leitura: { pBaixa, pAlta, tBaixa: null, tAlta: null, fluido: 'R410A' },
 });
 const vacuo = (quando: number, microns: number | null): SituacaoVacuometro => ({
-  estado: 'lendo', quando, erro: null, reconectando: false, aparelho: 'T552',
+  estado: 'lendo', quando, quandoVacuo: quando, erro: null, reconectando: false, aparelho: 'T552',
   leitura: { microns, tAr: 30, tAgua: -16, deltaT: -46, bateria: 60 },
 });
 const cmd = (c: Partial<Comando>) => JSON.stringify({ id: 'a', t: T0, tipo: 'teste', teste: 'estanqueidade', acao: 'iniciar', ...c });
@@ -46,6 +46,43 @@ describe('testes no celular, comandados pelo relógio', () => {
     c.receber(cmd({ teste: 'vacuo' }), T0);
     c.vacuometro(vacuo(T0 + 1000, 950));
     expect(c.estado(T0 + 1000).vacuo).toMatchObject({ estado: 'rodando', inicial: 400, atual: 950 });
+  });
+
+  it('vacuômetro mandando só temperatura conta como falta de leitura', () => {
+    const { c } = novo();
+    c.vacuometro(vacuo(T0, 400));
+    c.receber(cmd({ teste: 'vacuo' }), T0);
+    for (let s = 1; s <= 8; s++) c.vacuometro({ ...vacuo(T0 + s * 1000, 400), quandoVacuo: T0 });
+    c.tique(T0 + 8000);
+    expect(c.estado(T0 + 8000).vacuo.semLeitura).toBe(true);
+  });
+
+  it('outra máquina com o mesmo defeito alarma de novo; reconexão sozinha não', () => {
+    const { c } = novo();
+    const alarmes = () => c.estado(T0).eventos.filter((e) => e.chave === 'hpMax').length;
+    c.manifold(manifold(T0, 460), CFG);
+    c.manifold({ ...manifold(T0, 460), estado: 'erro', reconectando: true }, CFG);
+    c.manifold(manifold(T0 + 1000, 460), CFG);
+    expect(alarmes()).toBe(1);
+    c.manifold({ ...manifold(T0, 460), estado: 'parado' }, CFG);
+    c.manifold(manifold(T0 + 2000, 470), CFG);
+    expect(alarmes()).toBe(2);
+  });
+
+  it('o comando de iniciar leva os ajustes: começa do lado certo mesmo se a outra mensagem atrasar', () => {
+    const { c } = novo();
+    c.manifold(manifold(T0), CFG);
+    c.receber(cmd({ ajustes: { ...AJUSTES_PADRAO, estanqLado: 'LP' } }), T0);
+    expect(c.estado(T0)).toMatchObject({ estanqueidade: { inicial: 120, canal: 'lp' }, ajustes: { estanqLado: 'LP' } });
+  });
+
+  it('ajuste atrasado vale (o relógio é o dono), mas um mais velho não desfaz o mais novo', () => {
+    const { c } = novo();
+    const ajuste = (id: string, t: number, hpMax: number) => cmd({ id, t, tipo: 'ajustes', ajustes: { ...AJUSTES_PADRAO, hpMax } });
+    c.receber(ajuste('x', T0, 500), T0 + 20_000);
+    expect(c.estado(T0).ajustes.hpMax).toBe(500);
+    c.receber(ajuste('y', T0 - 5000, 400), T0 + 21_000);
+    expect(c.estado(T0).ajustes.hpMax).toBe(500);
   });
 
   it('comando repetido age uma vez só, também depois de reabrir o app', () => {

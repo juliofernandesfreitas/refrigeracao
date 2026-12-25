@@ -282,6 +282,9 @@ fun TelaTema(topoCw: Float = 3.6f, modifier: Modifier = Modifier, conteudo: @Com
     }
 }
 
+/** Na página de alertas: sem a permissão, o relógio não vibra com a tela apagada. */
+const val AVISOS_DESLIGADOS = "Notificações desligadas"
+
 /** Aviso quando o celular parou de mandar dados (os números ficam "--"). */
 @Composable
 fun SemSinal(modifier: Modifier = Modifier) {

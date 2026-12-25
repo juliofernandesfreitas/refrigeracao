@@ -1,5 +1,7 @@
 package app.refrigeracao.campo.relogio.temas.leitura
 
+import app.refrigeracao.campo.relogio.temas.comum.SemSinal
+import app.refrigeracao.campo.relogio.temas.comum.AVISOS_DESLIGADOS
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
 import androidx.compose.foundation.layout.Arrangement
@@ -329,6 +331,7 @@ private fun Alertas() {
     val al = c.monitor.alertas
     val eventos = al.eventos
     Tela(if (al.contagem > 0) "Alertas (${al.contagem})" else "Alertas") {
+        if (!c.avisosLigados) T(AVISOS_DESLIGADOS, 5f, Modifier.cabeNaTela(), cor = Ambar, peso = FontWeight.Bold)
         if (eventos.isEmpty()) {
             Icone(Ic.Check, 14f, Verde, traco = 2.6f)
             Esp(1.6f)
@@ -456,5 +459,6 @@ private fun Mostrador() {
             Esp(1f)
             T(c.bateriaRelogio?.let { "Relógio $it%" } ?: "", 4.8f, cor = Apagado)
         }
+        if (c.semSinal) SemSinal(Modifier.align(Alignment.BottomCenter).padding(bottom = 8f.cw))
     }
 }

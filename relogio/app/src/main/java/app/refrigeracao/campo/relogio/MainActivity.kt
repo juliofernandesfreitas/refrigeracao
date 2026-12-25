@@ -31,6 +31,9 @@ import app.refrigeracao.campo.relogio.tema.Cores
 import app.refrigeracao.campo.relogio.tema.TemaRelogio
 import app.refrigeracao.campo.relogio.temas.AppRelogio
 import app.refrigeracao.campo.relogio.temas.Contexto
+import androidx.core.app.NotificationManagerCompat
+import androidx.lifecycle.Lifecycle
+import androidx.lifecycle.repeatOnLifecycle
 import com.google.android.gms.wearable.PutDataMapRequest
 import com.google.android.gms.wearable.Wearable
 import kotlinx.coroutines.delay
@@ -79,18 +82,25 @@ class MainActivity : ComponentActivity() {
     private fun Telas(monitor: Monitor) {
         var agora by remember { mutableLongStateOf(System.currentTimeMillis()) }
         var nivelBateria by remember { mutableStateOf(bateria()) }
+        var avisosLigados by remember { mutableStateOf(true) }
         val recebidas by Celular.leituras.collectAsState()
         val inicioDemo = remember { System.currentTimeMillis() }
 
         // Relógio de 1 s: cronômetros, contagens e (sem celular) o link simulado da demonstração.
         LaunchedEffect(Unit) {
-            var n = 0
-            while (true) {
-                agora = System.currentTimeMillis()
-                if (Celular.leituras.value == null) monitor.registrar(Demo.leituras(agora, inicioDemo), agora)
-                else monitor.tique(agora)
-                if (n++ % 60 == 0) nivelBateria = bateria()
-                delay(1000L - agora % 1000L)
+            // Só com o app à vista: fora dele quem trabalha é o serviço que recebe do celular.
+            repeatOnLifecycle(Lifecycle.State.STARTED) {
+                var n = 0
+                while (true) {
+                    agora = System.currentTimeMillis()
+                    if (Celular.leituras.value == null) monitor.registrar(Demo.leituras(agora, inicioDemo), agora)
+                    else { monitor.semSinal = !Celular.ligado(agora); monitor.tique(agora) }
+                    if (n++ % 60 == 0) {
+                        nivelBateria = bateria()
+                        avisosLigados = NotificationManagerCompat.from(this@MainActivity).areNotificationsEnabled()
+                    }
+                    delay(1000L - agora % 1000L)
+                }
             }
         }
         SideEffect { Cores.altoContraste = monitor.ajustes.altoContraste }
@@ -100,7 +110,8 @@ class MainActivity : ComponentActivity() {
         val px = LocalConfiguration.current.screenWidthDp * LocalDensity.current.density
         AppRelogio(
             contexto = { acoes ->
-                Contexto(monitor, monitor.ultima ?: LeiturasDemo, agora, ligado, demo, nivelBateria, acoes, tela44 = px >= 456f)
+                Contexto(monitor, monitor.ultima ?: LeiturasDemo, agora, ligado, demo, nivelBateria, acoes, tela44 = px >= 456f,
+                    idade = if (demo) 0L else Celular.idade(agora), avisosLigados = avisosLigados)
             },
             abrirAtualizacao = { startActivity(Intent(this@MainActivity, AtualizarActivity::class.java)) },
         )

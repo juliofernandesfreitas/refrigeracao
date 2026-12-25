@@ -49,6 +49,13 @@ class QuedasTest {
         assertNull(mandadas(60_000))
     }
 
+    @Test fun quedaNovaNoPacoteQueConfirmaAAnteriorNaoSome() {
+        q.chegou(ligado, 1_000); q.chegou(ligado, 20_000)
+        q.chegou(ligado.copy(quedasRecebidas = listOf("r-1000")), 40_000)
+        assertEquals("r-20000", mandadas(40_000)!!.getJSONObject(0).getString("id"))
+        assertEquals(1, JSONObject("{\"q\":" + armazem.ler("quedas.pendentes") + "}").getJSONArray("q").length())
+    }
+
     @Test fun appFechadoNoMeioNaoPerdeAQueda() {
         q.chegou(ligado, 1_000)
         q = Quedas(armazem)

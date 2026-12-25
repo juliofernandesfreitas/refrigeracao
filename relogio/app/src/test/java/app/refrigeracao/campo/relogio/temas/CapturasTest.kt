@@ -99,7 +99,8 @@ class CapturasCelularTest {
     }
 
     private fun foto(nome: String, t: TemaId, mon: Monitor, ligado: Boolean, p: Pagina) {
-        val c = Contexto(mon, mon.ultima!!, agora, ligado = ligado, demo = false, bateriaRelogio = 78)
+        mon.semSinal = !ligado
+        val c = Contexto(mon, mon.ultima!!, agora, ligado = ligado, demo = false, bateriaRelogio = 78, avisosLigados = false)
         captureRoboImage("build/capturas-celular/${t.name.lowercase()}-$nome.png") {
             TemaRelogio {
                 CompositionLocalProvider(LocalContexto provides c, LocalEstilo provides Estilos.de(t)) {
@@ -112,7 +113,8 @@ class CapturasCelularTest {
     private fun tema(t: TemaId) {
         val falta = monitor(t, EstadoTeste.Inconclusivo)
         listOf(Pagina.Estanqueidade, Pagina.Vacuometro).forEach { foto("falta-${it.name.lowercase()}", t, falta, true, it) }
-        foto("semsinal", t, monitor(t, EstadoTeste.Rodando), false, Pagina.Estanqueidade)
+        listOf(Pagina.Estanqueidade, Pagina.Painel, Pagina.Tile, Pagina.Mostrador).forEach { foto("semsinal-${it.name.lowercase()}", t, monitor(t, EstadoTeste.Rodando), false, it) }
+        foto("avisos-desligados", t, falta, true, Pagina.Alertas)
         val mudo = monitor(t, EstadoTeste.Pronto).apply { envia = EnviaComando { } }
         mudo.estanqueidade.alternar(agora); mudo.tique(agora + 8_000)
         foto("semresposta", t, mudo, true, Pagina.Estanqueidade)
@@ -122,7 +124,7 @@ class CapturasCelularTest {
     @Test fun leitura() = tema(TemaId.LEITURA)
     @Test fun samsung01() = tema(TemaId.SAMSUNG_01)
     @Test fun garmin01() = tema(TemaId.GARMIN_01)
-    @Test fun outros() = TemaId.entries.forEach { t -> foto("falta-vacuometro", t, monitor(t, EstadoTeste.Inconclusivo), true, Pagina.Vacuometro); foto("falta-estanqueidade", t, monitor(t, EstadoTeste.Inconclusivo), true, Pagina.Estanqueidade) }
+    @Test fun outros() = TemaId.entries.forEach { t -> foto("semsinal-mostrador", t, monitor(t, EstadoTeste.Rodando), false, Pagina.Mostrador); foto("falta-vacuometro", t, monitor(t, EstadoTeste.Inconclusivo), true, Pagina.Vacuometro); foto("falta-estanqueidade", t, monitor(t, EstadoTeste.Inconclusivo), true, Pagina.Estanqueidade) }
 }
 
 /** Página do alicate: as cinco medições e os casos especiais, nos dez temas, em 40 mm (a tela mais apertada). */
@@ -147,7 +149,7 @@ class CapturasAlicateTest {
 
     private fun foto(nome: String, t: TemaId, a: Alicate?, ligado: Boolean = true, internet: Boolean = false) {
         val mon = Cenario.monitor(Cenario.novos, t)
-        val c = Contexto(mon, mon.ultima!!.copy(alicate = a, internet = internet, momento = Cenario.agora - 3_000), Cenario.agora, ligado = ligado, demo = false, bateriaRelogio = 78, tela44 = false)
+        val c = Contexto(mon, mon.ultima!!.copy(alicate = a, internet = internet, momento = Cenario.agora - 3_000), Cenario.agora, ligado = ligado, demo = false, bateriaRelogio = 78, tela44 = false, idade = 3_000)
         captureRoboImage("build/capturas-alicate/${t.name.lowercase()}-$nome.png") {
             TemaRelogio {
                 CompositionLocalProvider(LocalContexto provides c) {

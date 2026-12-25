@@ -49,7 +49,7 @@ function lerComando(json: string): Comando | null {
   if (!objeto(c) || typeof c.id !== 'string' || !c.id || typeof c.t !== 'number' || !Number.isFinite(c.t)) return null;
   if (c.tipo === 'teste') {
     if (!NOMES_TESTES.includes(c.teste as NomeTeste) || !ACOES.includes(c.acao)) return null;
-    return { id: c.id, t: c.t, tipo: 'teste', teste: c.teste as NomeTeste, acao: c.acao as AcaoTeste };
+    return { id: c.id, t: c.t, tipo: 'teste', teste: c.teste as NomeTeste, acao: c.acao as AcaoTeste, ajustes: lerAjustes(c.ajustes) ?? undefined };
   }
   const ajustes = c.tipo === 'ajustes' ? lerAjustes(c.ajustes) : null;
   return ajustes && { id: c.id, t: c.t, tipo: 'ajustes', ajustes };
@@ -60,6 +60,8 @@ export class ControleTestes {
   private ajustes: AjustesTestes = AJUSTES_PADRAO;
   private ultimo: EstadoTestesPacote['ultimoComando'] = null;
   private ids: string[] = [];
+  /** Hora (do relógio) dos ajustes em uso. */
+  private ajustesDe = 0;
   private quandoManifold: number | null = null;
   private quandoVacuometro: number | null = null;
   private assinatura: string;
@@ -78,6 +80,7 @@ export class ControleTestes {
   }
 
   manifold(s: SituacaoAoVivo, cfg: EscolhaFluido & { altitude: number }): void {
+    if (s.estado !== 'lendo' && !s.reconectando) this.motor.rearmarAlarmes();
     if (s.estado !== 'lendo' || !s.leitura || s.quando === null || s.quando === this.quandoManifold) return;
     this.quandoManifold = s.quando;
     const c = contasDoPainel(s.leitura, cfg, 'psig', cfg.altitude);
@@ -86,10 +89,10 @@ export class ControleTestes {
   }
 
   vacuometro(s: SituacaoVacuometro): void {
-    if (s.estado !== 'lendo' || !s.leitura || s.quando === null || s.quando === this.quandoVacuometro) return;
-    this.quandoVacuometro = s.quando;
-    this.motor.leitura({ micron: s.leitura.microns }, s.quando);
-    this.salvar(s.quando);
+    if (s.estado !== 'lendo' || !s.leitura || s.quandoVacuo === null || s.quandoVacuo === this.quandoVacuometro) return;
+    this.quandoVacuometro = s.quandoVacuo;
+    this.motor.leitura({ micron: s.leitura.microns }, s.quandoVacuo);
+    this.salvar(s.quandoVacuo);
   }
 
   receber(json: string, agora: number): void {
@@ -97,11 +100,20 @@ export class ControleTestes {
     if (!c || this.ids.includes(c.id)) return;
     this.ids = [c.id, ...this.ids].slice(0, LEMBRAR_IDS);
     let r: { ok: boolean; motivo?: string } = { ok: true };
-    if (agora - c.t > COMANDO_VELHO_MS) r = { ok: false, motivo: 'Comando atrasado' };
-    else if (c.tipo === 'ajustes') { this.ajustes = c.ajustes!; this.motor.mudarAjustes(this.ajustes); }
-    else r = this.motor.agir(c.teste!, c.acao!, agora);
+    // O relógio é o dono dos ajustes: valem mesmo atrasados. O teste, não: ninguém está mais olhando.
+    if (c.tipo === 'ajustes') this.ajustar(c);
+    else if (agora - c.t > COMANDO_VELHO_MS) r = { ok: false, motivo: 'Comando atrasado' };
+    else { this.ajustar(c); r = this.motor.agir(c.teste!, c.acao!, agora); }
     this.ultimo = { id: c.id, ...r };
     this.salvar(agora);
+  }
+
+  /** Mensagens podem chegar fora de ordem: ajuste mais velho não desfaz o mais novo (salvo se o relógio acertou a hora). */
+  private ajustar(c: Comando) {
+    if (!c.ajustes || (c.t < this.ajustesDe && this.ajustesDe - c.t < 60_000)) return;
+    this.ajustesDe = c.t;
+    this.ajustes = c.ajustes;
+    this.motor.mudarAjustes(c.ajustes);
   }
 
   tique(agora: number): void { this.motor.tique(agora); this.salvar(agora); }

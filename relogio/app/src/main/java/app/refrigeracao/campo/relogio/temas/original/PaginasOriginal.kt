@@ -1,5 +1,7 @@
 package app.refrigeracao.campo.relogio.temas.original
 
+import app.refrigeracao.campo.relogio.temas.comum.SemSinal
+import app.refrigeracao.campo.relogio.temas.comum.AVISOS_DESLIGADOS
 import androidx.compose.foundation.Canvas
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
@@ -461,6 +463,7 @@ private fun Alertas() {
     val a = c.monitor.alertas
     val n = a.contagem
     Tela("Alertas", "Central de eventos") {
+        if (!c.avisosLigados) Texto(AVISOS_DESLIGADOS, 3f, cor = Cores.alerta, peso = FontWeight.Medium)
         Box(Modifier.size(20f.cw), contentAlignment = Alignment.Center) {
             AnelMarcas(40, if (n == 0) 0.3f else 1f, Cores.alerta, Cores.trilho.copy(alpha = 0.7f), Modifier.fillMaxSize(), comprimentoCw = 1.4f, inicio = -90f)
             Numero(String.format("%02d", n), 8f, Cores.alerta)
@@ -604,6 +607,7 @@ private fun Tile() {
             Divisoria(Modifier.width(78f.cw))
             Bateria(c.bateriaRelogio, Modifier.padding(top = 5f.cw))
         }
+        if (c.semSinal) SemSinal(Modifier.align(Alignment.BottomCenter).padding(bottom = 12f.cw))
     }
 }
 
@@ -658,5 +662,6 @@ private fun Mostrador() {
             }
             Bateria(c.bateriaRelogio, Modifier.padding(top = 3f.cw))
         }
+        if (c.semSinal) SemSinal(Modifier.align(Alignment.BottomCenter).padding(bottom = 7f.cw))
     }
 }

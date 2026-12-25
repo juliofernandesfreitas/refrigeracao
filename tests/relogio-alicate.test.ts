@@ -52,6 +52,11 @@ describe('alicate no pacote do relógio', () => {
     expect(mandar({ funcao: 14, contagem: 0, casas: 0 })).toMatchObject({ conectado: true, funcao: 'Osciloscópio', texto: '—', valor: null });
   });
 
+  it('leitura parada há mais de 1 s conta a idade ao relógio', () => {
+    expect(mandar(A1234, SEM_ESTATISTICA, 1900)).not.toHaveProperty('idadeMs');
+    expect(mandar(A1234, SEM_ESTATISTICA, 5000)).toMatchObject({ texto: '12,34', idadeMs: 4000 });
+  });
+
   it('leitura com mais de 5 s manda só que está ligado; parado não manda', () => {
     expect(mandar(A1234, SEM_ESTATISTICA, 6001)).toEqual({ conectado: true });
     expect(alicateDoPacote(situacao(A1234, { estado: 'erro', reconectando: true }), SEM_ESTATISTICA, 1000)).toEqual({ conectado: true });

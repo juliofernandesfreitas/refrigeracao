@@ -74,6 +74,34 @@ class EspelhoTest {
         assertNull(m.estanqueidade.delta())
     }
 
+    @Test fun trocarOLadoNoMeioMantemOGraficoEONome() {
+        chega(0, testes(sit(EstadoTeste.Rodando, 5_000, 300.0, 299.0).copy(canal = Canal.HP), ajustes = padrao.copy(estanqLado = "LP")))
+        m.ajustes.estanqLado = "LP"
+        assertEquals(Canal.HP, m.estanqueidade.canal)
+        chega(1_000, testes())
+        assertEquals(Canal.LP, m.estanqueidade.canal)
+    }
+
+    @Test fun iniciarLevaOsAjustes() {
+        chega(0, testes())
+        m.ajustes.estanqLado = "LP"
+        m.estanqueidade.alternar(1_000)
+        assertEquals("LP", enviados.single { it.getString("tipo") == "teste" }.getJSONObject("ajustes").getString("estanqLado"))
+    }
+
+    @Test fun semSinalApagaOsNumerosMasNaoOResultado() {
+        chega(0, testes(sit(EstadoTeste.Rodando, 5_000, 300.0, 299.0), sit(EstadoTeste.Rodando)))
+        m.semSinal = true
+        assertNull(m.estanqueidade.atual()); assertNull(m.vacuo.micron())
+        val c = app.refrigeracao.campo.relogio.temas.Contexto(m, m.ultima!!, 9_000, ligado = false, demo = false, bateriaRelogio = null)
+        assertEquals("Sem sinal" to Nivel.Aviso, app.refrigeracao.campo.relogio.temas.novos.situacaoEstanq(c)) // e não "Estável"
+        assertNull(c.m!!.pAlta); assertNull(c.micron)
+        chega(9_000, testes(sit(EstadoTeste.Aprovado, 5_000, 300.0, 299.0)))
+        assertFalse(m.semSinal)
+        m.semSinal = true
+        assertEquals(299.0, m.estanqueidade.atual()!!, 0.0)
+    }
+
     @Test fun semRespostaMandaConferir() {
         chega(0, testes())
         m.estanqueidade.alternar(1_000)

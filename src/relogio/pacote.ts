@@ -31,6 +31,8 @@ export interface AlicateRelogio {
   max?: number;
   auto?: boolean;
   avisos?: AvisoAlicate[];
+  /** Há quanto tempo (ms) o alicate leu, quando passa de 1 s: o relógio soma ao tempo do caminho. */
+  idadeMs?: number;
 }
 
 export interface PacoteRelogio {
@@ -92,6 +94,7 @@ export function alicateDoPacote(s: SituacaoAlicate, e: Estatistica, agora: numbe
   const mostrado = (v: number) => Number((v / l.fator).toFixed(casas));
   const posicao = posicaoDe(l);
   const avisos = avisosDe(l);
+  const idadeMs = agora - s.quando!;
   const temEstatistica = e.n > 0 && e.chave === `${l.funcao}${l.rel ? '-rel' : ''}`;
   return {
     conectado: true,
@@ -105,6 +108,7 @@ export function alicateDoPacote(s: SituacaoAlicate, e: Estatistica, agora: numbe
     ...(temEstatistica && { min: mostrado(e.min), max: mostrado(e.max) }),
     auto: l.auto,
     ...(avisos.length > 0 && { avisos }),
+    ...(idadeMs >= 1000 && { idadeMs }),
   };
 }
 
@@ -139,7 +143,7 @@ export function pacoteRelogio(
     }
   }
   if (v && v.estado !== 'parado') {
-    const l = v.estado === 'lendo' && fresca(v.quando, agora) ? v.leitura : null;
+    const l = v.estado === 'lendo' && fresca(v.quandoVacuo, agora) ? v.leitura : null;
     p.vacuometro = l
       ? { conectado: true, micron: l.microns === null ? null : Math.round(l.microns), bateria: l.bateria === null ? null : Math.round(l.bateria) }
       : { conectado: ativo(v.estado, v.reconectando) };

@@ -13,6 +13,8 @@ export interface AjustesTestes {
 }
 export interface SituacaoTeste {
   estado: EstadoTeste;
+  /** De onde vem a leitura do teste (não muda se trocarem o lado no meio). */
+  canal: Canal;
   inicio: number | null;
   /** Tempo de teste, sem as pausas; para na duração escolhida. */
   decorridoMs: number;
@@ -128,6 +130,9 @@ export class TestesCampo {
     this.tique(agora);
   }
 
+  /** Outra conexão pode ser outra máquina: o que estiver fora do limite nela avisa de novo. */
+  rearmarAlarmes(): void { this.ativas.clear(); this.avisadoEm = {}; }
+
   tique(agora: number): void { for (const n of NOMES_TESTES) this.conferir(n, agora); }
 
   agir(teste: NomeTeste, acao: AcaoTeste, agora: number): { ok: boolean; motivo?: string } {
@@ -166,7 +171,7 @@ export class TestesCampo {
   situacao(teste: NomeTeste, agora: number): SituacaoTeste {
     const t = this.testes[teste];
     return {
-      estado: t.estado, inicio: t.inicio, decorridoMs: Math.min(this.decorrido(t, agora), this.duracao(teste)),
+      estado: t.estado, canal: t.canal, inicio: t.inicio, decorridoMs: Math.min(this.decorrido(t, agora), this.duracao(teste)),
       inicial: t.inicial, atual: t.atual, semLeitura: t.estado === 'rodando' && agora - t.marco > FALHA_MS,
       falhas: t.falhas, falhaMs: t.falhaMs, maiorFalhaMs: t.maiorFalhaMs,
     };
