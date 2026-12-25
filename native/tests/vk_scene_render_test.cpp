@@ -129,6 +129,46 @@ void testMovimentos(rhi::Context& context, const test::Shaders& shaders) {
     CHECK(!lit(start, 0.80F, 0.60F) && !lit(half, 0.80F, 0.60F));
 }
 
+// 2A: trocar a cena no mesmo desenho (buffer reaproveitado ou maior) da a mesma imagem de um desenho novo.
+void testTrocaDeCena(rhi::Context& context, const test::Shaders& shaders, const render2d::Scene& original) {
+    render2d::Scene menor = original;
+    menor.shapes.resize(menor.shapes.size() / 2);
+    menor.labels.resize(1);
+    menor.background[0] = 0.1F;
+    render2d::Scene maior = original;
+    maior.shapes.insert(maior.shapes.end(), original.shapes.begin(), original.shapes.end());
+    maior.shapes.push_back({{0.5F, 0.5F, 0.3F, 0.3F}, render2d::kShapeBox, 0.0F, 0.0F, 0.0F, {1.0F, 0.0F, 1.0F, 1.0F},
+                            {0.0F, 0.0F, 0.0F, 0.0F}, 0.0F, 0.0F, 0.0F, 0.0F});
+
+    std::string error;
+    auto make = [&](const render2d::Scene& scene) {
+        auto renderer = std::make_unique<render2d::SceneRenderer>(scene);
+        CHECK(renderer->init(context, VK_FORMAT_R8G8B8A8_UNORM, VK_IMAGE_LAYOUT_TRANSFER_SRC_OPTIMAL, shaders.view(),
+                             std::string{}, error));
+        return renderer;
+    };
+    const auto reused = make(original);
+    const VkRenderPass renderPass = reused->renderPass();
+    render2d::Camera2D camera;
+    camera.setWorld(original.width, original.height);
+    camera.resize(600, 700);
+    test::Offscreen target(context, renderPass, {600, 700});
+    auto draw = [&](const render2d::SceneRenderer& renderer) {
+        return target.draw([&](VkCommandBuffer cmd, VkFramebuffer fb) {
+            renderer.record(cmd, fb, target.extent, VK_SURFACE_TRANSFORM_IDENTITY_BIT_KHR, camera, 0.0F);
+        });
+    };
+    const auto before = draw(*reused);
+    // Menor, maior que o buffer, e de volta.
+    for (const render2d::Scene* next : std::initializer_list<const render2d::Scene*>{&menor, &maior, &original}) {
+        CHECK(reused->update(*next));
+        CHECK(reused->renderPass() == renderPass);  // nada foi recriado
+        const auto fresh = make(*next);
+        CHECK(draw(*reused) == draw(*fresh));
+    }
+    CHECK(draw(*reused) == before);
+}
+
 }  // namespace
 
 int main(int argc, char** argv) {
@@ -222,6 +262,7 @@ int main(int argc, char** argv) {
         dump(draw(target, VK_SURFACE_TRANSFORM_IDENTITY_BIT_KHR, 0.0F), name + "-zoom");
     }
     testMovimentos(*context, shaders);
+    testTrocaDeCena(*context, shaders, scene);
     CHECK(messages == 0);
     return test::summary("vk_scene_render_test");
 }

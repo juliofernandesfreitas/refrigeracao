@@ -45,7 +45,7 @@ class SimuladorSurfaceHost(
     private val listener: Listener,
     /** Cena do simulador (RSC1); nula na PoC de dados sinteticos. */
     private val scene: ByteArray? = null,
-    private val title: String = POC_TITLE,
+    private var title: String = POC_TITLE,
     /** A mesma cena arranjada para a tela deitada. */
     private val sceneLandscape: ByteArray? = null
 ) : SurfaceHolder.Callback, ComponentCallbacks2 {
@@ -68,6 +68,7 @@ class SimuladorSurfaceHost(
     private var areaLargura = 0
     private var areaAltura = 0
     private var hud: TextView? = null
+    private var surfaceView: SurfaceView? = null
     private var ready = false
     private var attached = false
     private var recovering = false
@@ -122,6 +123,25 @@ class SimuladorSurfaceHost(
         release()
         listener.onClosed()
     }
+
+    /**
+     * V0.2 2A: cena nova com a tela aberta. O motor troca so o desenho; camera, gestos, pausa e medidas continuam.
+     * `false` = nada mudou (tela fechada, PoC ou bytes recusados).
+     */
+    fun updateScene(portrait: ByteArray, landscape: ByteArray?, newTitle: String): Boolean {
+        if (handle == 0L || scene == null) return false
+        if (!NativeVulkanBridge.nativePocUpdateScene(handle, portrait, landscape)) return false
+        if (newTitle != title) {
+            title = newTitle
+            // Com as medidas ligadas, o titulo novo entra na proxima leitura, sem apaga-las.
+            if (!diagnostics) hud?.text = newTitle
+            surfaceView?.contentDescription = descricao()
+        }
+        return true
+    }
+
+    private fun descricao(): String =
+        if (scene == null) "Circuito sintético de teste desenhado em Vulkan" else "$title. Circuito frigorífico."
 
     fun setPaused(paused: Boolean) {
         if (handle != 0L) NativeVulkanBridge.nativePocSetPaused(handle, paused)
@@ -249,6 +269,7 @@ class SimuladorSurfaceHost(
         overlay?.let { (it.parent as? ViewGroup)?.removeView(it) }
         overlay = null
         hud = null
+        surfaceView = null
         areaEnviada = null
         val old = handle
         handle = 0L
@@ -263,8 +284,7 @@ class SimuladorSurfaceHost(
         }
         val surface = SurfaceView(activity).apply {
             holder.addCallback(this@SimuladorSurfaceHost)
-            contentDescription =
-                if (scene == null) "Circuito sintético de teste desenhado em Vulkan" else "$title. Circuito frigorífico."
+            contentDescription = descricao()
         }
         attachGestures(surface)
 
@@ -331,6 +351,7 @@ class SimuladorSurfaceHost(
         ViewCompat.requestApplyInsets(controls)
         overlay = root
         hud = label
+        surfaceView = surface
     }
 
     /** Em pe ou deitada: antes de medir os controles, para o giro nao precisar de uma segunda passada. */

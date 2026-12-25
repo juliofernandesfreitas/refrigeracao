@@ -30,7 +30,7 @@ Engine::~Engine() {
 
 std::uint64_t Engine::enqueue(CommandType type, SurfaceFactory factory) {
     const std::lock_guard<std::mutex> lock(mutex_);
-    queue_.push_back({type, std::move(factory)});
+    queue_.push_back({type, std::move(factory), nullptr, nullptr});
     if (type != CommandType::Attach) releases_.fetch_add(1, std::memory_order_acq_rel);
     wake_.notify_all();
     return ++issued_;
@@ -59,6 +59,26 @@ bool Engine::waitCommands(std::chrono::milliseconds limit) {
         ticket = issued_;
     }
     return waitTicket(ticket, limit);
+}
+
+void Engine::updateScene(std::shared_ptr<const render2d::Scene> scene,
+                         std::shared_ptr<const render2d::Scene> sceneLandscape) {
+    if (!scene) return;
+    const std::lock_guard<std::mutex> lock(mutex_);
+    // Ainda nao aplicada: a nova toma o lugar dela, e a fila nao cresce.
+    if (!queue_.empty() && queue_.back().type == CommandType::Scene) {
+        queue_.back().scene = std::move(scene);
+        queue_.back().sceneLandscape = std::move(sceneLandscape);
+        return;
+    }
+    queue_.push_back({CommandType::Scene, nullptr, std::move(scene), std::move(sceneLandscape)});
+    ++issued_;
+    wake_.notify_all();
+}
+
+ViewState Engine::view() const {
+    const std::lock_guard<std::mutex> lock(mutex_);
+    return view_;
 }
 
 void Engine::resize(std::uint32_t width, std::uint32_t height) {
@@ -306,8 +326,9 @@ void Engine::loop() {
         if (suspended && swapchain_) swapchain_->destroy();  // onStop: solta as imagens e guarda a superficie
 
         if (hasCommand) {
+            const CommandType type = command.type;
             execute(command);
-            const bool stop = command.type == CommandType::Stop;
+            const bool stop = type == CommandType::Stop;
             command = {};  // solta a janela antes de avisar que terminou
             publishState();
             {
@@ -316,7 +337,8 @@ void Engine::loop() {
                 done_.notify_all();
             }
             if (stop) return;
-            continue;
+            // Trocar a cena nao mexe na superficie: os avisos lidos junto (giro, margens) seguem neste ciclo.
+            if (type != CommandType::Scene) continue;
         }
 
         if (trim && renderer_) renderer_->savePipelineCache();
@@ -344,7 +366,34 @@ void Engine::loop() {
     }
 }
 
+/** Troca so o que e desenhado. Sem desenho montado ainda, a cena nova e a que o primeiro attach vai usar. */
+void Engine::applyScene(std::shared_ptr<const render2d::Scene> scene,
+                        std::shared_ptr<const render2d::Scene> sceneLandscape) {
+    if (failed_ || !config_.scene) return;  // a PoC nao tem cena
+    const render2d::Point2 window = camera_.window();
+    const render2d::Scene* wanted = window.x > window.y && sceneLandscape ? sceneLandscape.get() : scene.get();
+    bool lost = false;
+    if (renderer_) {
+        // Com cena na configuracao, o desenho montado e sempre o da cena.
+        if (!static_cast<render2d::SceneRenderer&>(*renderer_).update(*wanted)) {
+            lost = context_ && context_->lost();
+            if (!lost) return;  // sem memoria: fica a cena anterior
+        }
+    }
+    config_.scene = std::move(scene);
+    config_.sceneLandscape = std::move(sceneLandscape);
+    shownScene_ = wanted;
+    camera_.changeWorld(wanted->width, wanted->height);
+    worldWidth_.store(wanted->width, std::memory_order_release);
+    dirty_ = true;
+    if (lost) lose("device_lost");  // recomeca ja com a cena nova
+}
+
 void Engine::execute(Command& command) {
+    if (command.type == CommandType::Scene) {
+        applyScene(std::move(command.scene), std::move(command.sceneLandscape));
+        return;
+    }
     if (command.type == CommandType::Attach) {
         // Se a superficie ja foi destruida enquanto isto esperava na fila, nem comeca.
         if (failed_ || interrupted()) return;
@@ -468,6 +517,7 @@ bool Engine::recreate(std::string& error) {
             return false;
         }
         rendererFormat_ = format.format;
+        rendererBuilds_.fetch_add(1, std::memory_order_acq_rel);
         worldWidth_.store(wanted ? wanted->width : 1.0F, std::memory_order_release);
     }
     if (!swapchain_) swapchain_ = std::make_unique<rhi::Swapchain>();
@@ -620,6 +670,10 @@ void Engine::drawFrame() {
     const VkResult presented = vkQueuePresentKHR(context_->queue(), &present);
     frame_ = (frame_ + 1) % kFramesInFlight;
     dirty_ = false;
+    {
+        const std::lock_guard<std::mutex> lock(mutex_);
+        view_ = {camera_.zoom(), camera_.center().x, camera_.center().y};
+    }
     frames_.fetch_add(1, std::memory_order_relaxed);
 
     if (diagnostics_ && animating) {

@@ -72,8 +72,14 @@ protected:
 
     bool createTexture(const Texture& texture);
     bool createInstances(const Instances& instances);
+    /** Troca as instancias sem recriar pipeline, textura nem render pass: espera os quadros em voo e reaproveita o
+     *  buffer quando cabe. `false` = sem memoria ou GPU perdida, e as anteriores continuam. */
+    bool replaceInstances(const void* data, std::uint32_t count);
 
 private:
+    /** Buffer de vertices mapeado, ja com `bytes` copiados de `data`. */
+    bool createInstanceBuffer(VkDeviceSize size, const void* data, std::size_t bytes, VkBuffer& buffer,
+                              VmaAllocation& allocation, void*& mapped);
     bool createDescriptors();
     bool createRenderPass(VkFormat format, VkImageLayout finalLayout);
     bool createPipeline(const ShaderCode& shaders);
@@ -90,6 +96,8 @@ private:
     VkSampler sampler_ = VK_NULL_HANDLE;
     VkBuffer instances_ = VK_NULL_HANDLE;
     VmaAllocation instancesAlloc_ = VK_NULL_HANDLE;
+    void* instancesData_ = nullptr;
+    VkDeviceSize instancesSize_ = 0;
     std::uint32_t instanceCount_ = 0;
     std::uint32_t stride_ = 0;
     std::vector<VkVertexInputAttributeDescription> attributes_;

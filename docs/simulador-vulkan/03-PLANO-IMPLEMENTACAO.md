@@ -24,6 +24,18 @@
 | **V0.4** | **Integração Progressiva dos Motores Científicos** | Acoplar gradualmente `refrigeracao_sci_core` (`thermo`, `heat`, `fluid`, `numerics`, `geom`) + `ciclo-props.bin` (CoolProp) com paridade BCCT | **PLANEJADA** |
 | **V1.0** | **Consolidação dos Sete Motores** | Plataforma completa unificando os 7 motores (`sci::*` + `gfx::*`), parque 3D completo, gráficos $\log(P)\text{–}h$/$P\text{–}V$, C++20/WASM e extensibilidade N3 | **PLANEJADA** |
 
+### 1.1 V0.2 — cronograma vigente (revisto em 2026-12-25)
+
+**Alteração de prioridade do proprietário:** o **modo Ao vivo** no simulador Vulkan sai do escopo da V0.2 e fica **adiado sem data**. O modo "Ao vivo (manifold)" do simulador Canvas 2D continua como está. A tabela acima e o [`10`](./10-COORDENACAO-CHATGPT.md) §1, onde citam o Ao vivo na V0.2, valem com esta ressalva.
+
+| Parte | Escopo | Estado |
+|---|---|---|
+| V0.2 Parte 1 | Primeiro simulador 2D em Vulkan a partir da BCCT (ADR-015), gestos (ADR-016), paisagem e equipamentos (ADR-017) | **Concluída**, na `main` |
+| **V0.2 2A** | Atualização dinâmica da cena | **Implementada** em `feat/simulador-vulkan` (ADR-018); sem teste em aparelho e fora da `main` |
+| V0.2 2B | Interação com os componentes | **Aguardando autorização** |
+| V0.2 2C | Integração, refinamento gráfico e validação final | **Aguardando autorização** |
+| Modo Ao vivo no Vulkan | — | **Adiado sem data** |
+
 ---
 
 ## 2. ETAPA 02A — Baseline Empírico no Samsung Galaxy S25 Ultra Físico

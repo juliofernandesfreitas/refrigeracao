@@ -186,6 +186,15 @@ VKAPI_ATTR VkResult VKAPI_CALL slowPresent(VkQueue queue, const VkPresentInfoKHR
     return realPresent(queue, info);
 }
 
+std::atomic<bool> holding{false};
+
+/** Todo quadro demora 100 ms: o que chegar nesse tempo e lido de uma vez so. */
+VKAPI_ATTR VkResult VKAPI_CALL heldPresent(VkQueue queue, const VkPresentInfoKHR* info) {
+    holding = true;
+    std::this_thread::sleep_for(100ms);
+    return realPresent(queue, info);
+}
+
 void breakSwapchainImages(Images how) {
     mode = how;
     viewsRequested = 0;
@@ -389,6 +398,145 @@ void sceneFollowsOrientation() {
     }
 }
 
+std::shared_ptr<render2d::Scene> loadScene(const char* name) {
+    std::ifstream file(std::string(REFSIM_TEST_DATA) + "/" + name, std::ios::binary);
+    const std::vector<std::uint8_t> bytes{std::istreambuf_iterator<char>(file), std::istreambuf_iterator<char>()};
+    auto scene = std::make_shared<render2d::Scene>();
+    std::string error;
+    CHECK(render2d::decodeScene(bytes, *scene, error));
+    return scene;
+}
+
+/** A mesma cena com outra largura de mundo (para saber qual esta na tela) e, se pedido, mais formas. */
+std::shared_ptr<const render2d::Scene> variant(const render2d::Scene& base, float width, std::size_t extra = 0) {
+    auto scene = std::make_shared<render2d::Scene>(base);
+    scene->width = width;
+    for (std::size_t i = 0; i < extra; ++i) scene->shapes.push_back(base.shapes[i % base.shapes.size()]);
+    return scene;
+}
+
+runtime::EngineConfig sceneConfig() {
+    runtime::EngineConfig c = config();
+    const Shaders shaders = loadShaders("scene");
+    c.vertexShader = shaders.vert;
+    c.fragmentShader = shaders.frag;
+    c.scene = loadScene("cena_referencia.bin");
+    return c;
+}
+
+// 2A: a cena troca com a tela aberta, sem recriar o desenho e sem mexer no zoom nem na posicao.
+void sceneUpdatesInPlace() {
+    const auto base = loadScene("cena_referencia.bin");
+    Engine engine(sceneConfig());
+    engine.setResumed(true);
+    CHECK(attach(engine));
+    CHECK(advances(engine));
+    CHECK(engine.rendererBuilds() == 1);
+
+    engine.setPaused(true);
+    CHECK(waitFor([&] { return engine.state() == EngineState::Paused; }));
+    engine.zoom(3.0F, 100.0F, 300.0F);
+    engine.pan(25.0F, -40.0F);
+    CHECK(waitFor([&] { return framesWhileIdle(engine) == 0; }));
+    const runtime::ViewState view = engine.view();
+    CHECK(view.zoom > 2.9F);
+
+    std::uint64_t before = engine.metrics().frames;
+    engine.updateScene(variant(*base, base->width, 500), nullptr);
+    CHECK(engine.waitCommands(5s));
+    CHECK(waitFor([&] { return engine.metrics().frames > before; }));  // pausado: redesenha a cena nova
+    CHECK(framesWhileIdle(engine) == 0);
+    CHECK(engine.rendererBuilds() == 1);
+    CHECK(engine.view().zoom == view.zoom && engine.view().x == view.x && engine.view().y == view.y);
+    CHECK(engine.state() == EngineState::Paused);
+
+    // Com a animacao rodando: muitas trocas seguidas, crescendo e encolhendo, com quadros em voo.
+    engine.setPaused(false);
+    CHECK(advances(engine));
+    for (std::size_t i = 0; i < 100; ++i) {
+        engine.updateScene(variant(*base, base->width, (i % 7) * 200), nullptr);
+        if (i % 9 == 0) CHECK(engine.waitCommands(5s));
+    }
+    CHECK(engine.waitCommands(5s));
+    CHECK(advances(engine));
+    CHECK(engine.rendererBuilds() == 1);
+    CHECK(engine.view().zoom == view.zoom);
+
+    CHECK(engine.failureReason().empty());
+}
+
+// Um giro que chega junto com a cena nao se perde: a thread fica presa num quadro lento enquanto os dois chegam.
+void sceneUpdateKeepsResize() {
+    const auto base = loadScene("cena_referencia.bin");
+    Engine engine(sceneConfig());
+    engine.setResumed(true);
+    CHECK(attach(engine));
+    CHECK(advances(engine, 1));
+    engine.setPaused(true);
+    CHECK(waitFor([&] { return engine.state() == EngineState::Paused; }));
+    CHECK(framesWhileIdle(engine) == 0);
+    injected::realPresent = vkQueuePresentKHR;
+    vkQueuePresentKHR = injected::heldPresent;
+    injected::holding = false;
+    engine.setPaused(false);
+    CHECK(waitFor([] { return injected::holding.load(); }));
+    engine.updateScene(variant(*base, base->width, 10), nullptr);
+    engine.resize(500, 900);
+    CHECK(waitFor([&] { return engine.metrics().width == 500 && engine.metrics().height == 900; }));
+    CHECK(engine.detachSurface(5s));
+    vkQueuePresentKHR = injected::realPresent;
+    CHECK(engine.failureReason().empty());
+}
+
+// A cena nova vale tambem em segundo plano, sem superficie, na outra posicao da tela e depois de reanexar.
+void sceneUpdatesAcrossLifecycle() {
+    const auto base = loadScene("cena_referencia.bin");
+    runtime::EngineConfig c = sceneConfig();
+    c.sceneLandscape = loadScene("cena_paisagem.bin");
+    Engine engine(std::move(c));
+    auto shows = [&](float width) { return waitFor([&] { return engine.worldWidth() == width; }) && advances(engine); };
+
+    engine.updateScene(variant(*base, 1.05F), variant(*base, 1.5F));  // antes da superficie
+    engine.setResumed(true);
+    CHECK(attach(engine));
+    CHECK(shows(1.05F));
+
+    engine.resize(780, 360);
+    CHECK(shows(1.5F));
+    engine.updateScene(variant(*base, 1.06F), variant(*base, 1.6F));  // deitado: troca a de paisagem
+    CHECK(shows(1.6F));
+    engine.resize(360, 780);
+    CHECK(shows(1.06F));
+
+    engine.setResumed(false);
+    engine.updateScene(variant(*base, 1.07F), nullptr);
+    CHECK(engine.waitCommands(5s));
+    CHECK(framesWhileIdle(engine) == 0);
+    engine.setResumed(true);
+    CHECK(shows(1.07F));
+    engine.resize(780, 360);  // sem cena de paisagem, a de retrato serve as duas posicoes
+    CHECK(shows(1.07F));
+
+    CHECK(engine.detachSurface(5s));
+    engine.updateScene(variant(*base, 1.08F), nullptr);
+    CHECK(attach(engine, headlessSurface, {360, 780}));
+    CHECK(shows(1.08F));
+    CHECK(engine.failureReason().empty());
+}
+
+// A PoC nao tem cena: o pedido e ignorado.
+void pocIgnoresSceneUpdate() {
+    Engine engine(config());
+    engine.setResumed(true);
+    CHECK(attach(engine));
+    CHECK(advances(engine));
+    engine.updateScene(loadScene("cena_referencia.bin"), nullptr);
+    CHECK(engine.waitCommands(5s));
+    CHECK(advances(engine));
+    CHECK(engine.rendererBuilds() == 1);
+    CHECK(engine.failureReason().empty());
+}
+
 }  // namespace
 
 int main() {
@@ -402,6 +550,10 @@ int main() {
     engineReportsSlowFramesInP95();
     sceneLifecycle();
     sceneFollowsOrientation();
+    sceneUpdatesInPlace();
+    sceneUpdateKeepsResize();
+    sceneUpdatesAcrossLifecycle();
+    pocIgnoresSceneUpdate();
     gesturesKeepMoving();
     CHECK(surfacesCreated > 20);
     CHECK(validationMessages == 0);

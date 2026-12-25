@@ -4,6 +4,7 @@ import {
   CHAVE_FORCAR_CANVAS2D,
   abrirPocVulkan,
   abrirSimuladorVulkan,
+  atualizarSimuladorVulkan,
   simuladorVulkanDisponivel,
   avaliarMotorSimulador,
   consultarMotorSimulador,
@@ -26,6 +27,8 @@ const estadoMock = {
   respostaCapabilities: null as (() => Promise<CapacidadesVulkanNativas>) | null,
   respostaOpenPoc: null as (() => Promise<{ open: boolean; reason: string }>) | null,
   ouvintes: [] as Array<(e: { type: string; reason: string }) => void>,
+  atualizacoes: [] as unknown[],
+  respostaUpdate: null as ((pedido: unknown) => Promise<{ open: boolean; reason: string }>) | null,
 };
 
 vi.mock('@capacitor/core', () => {
@@ -41,6 +44,10 @@ vi.mock('@capacitor/core', () => {
         return estadoMock.respostaOpenPoc();
       }
       if (chave === 'closePoc') return Promise.resolve({ open: false, reason: '' });
+      if (chave === 'updateScene') {
+        estadoMock.atualizacoes.push(args[0]);
+        return estadoMock.respostaUpdate?.(args[0]) ?? Promise.resolve({ open: true, reason: '' });
+      }
       if (chave === 'addListener') {
         const ouvinte = args[1] as (typeof estadoMock.ouvintes)[number];
         estadoMock.ouvintes.push(ouvinte);
@@ -313,6 +320,81 @@ describe('ponteSimuladorVulkan e fallback Canvas 2D', () => {
     estadoMock.ouvintes[0]({ type: 'closed', reason: '' });
     expect(fechamentos).toEqual(['']);
     expect(estadoMock.ouvintes).toHaveLength(0);
+  });
+});
+
+describe('atualizar a cena com o simulador Vulkan aberto', () => {
+  const pedido = (scene: string, title = 'Normal') => ({ scene, title });
+  const abrir = async () => {
+    estadoMock.respostaOpenPoc = async () => ({ open: true, reason: '' });
+    await abrirSimuladorVulkan(pedido('A'), () => {});
+  };
+
+  beforeEach(async () => {
+    limparCacheSimuladorVulkanParaTestes();
+    await fecharPocVulkan();
+    estadoMock.nativo = true;
+    estadoMock.disponivel = true;
+    estadoMock.chamadas = [];
+    estadoMock.atualizacoes = [];
+    estadoMock.ouvintes = [];
+    estadoMock.respostaUpdate = null;
+  });
+
+  it('não envia nada com o simulador fechado', async () => {
+    await atualizarSimuladorVulkan(pedido('B'));
+    expect(estadoMock.atualizacoes).toEqual([]);
+  });
+
+  it('não reenvia a cena que o motor já tem e envia cena, paisagem ou título novos', async () => {
+    await abrir();
+    await atualizarSimuladorVulkan(pedido('A'));
+    expect(estadoMock.atualizacoes).toEqual([]);
+    await atualizarSimuladorVulkan(pedido('B'));
+    await atualizarSimuladorVulkan(pedido('B'));
+    await atualizarSimuladorVulkan(pedido('B', 'Falta de gás'));
+    await atualizarSimuladorVulkan({ ...pedido('B', 'Falta de gás'), sceneLandscape: 'L' });
+    expect(estadoMock.atualizacoes).toEqual([
+      pedido('B'), pedido('B', 'Falta de gás'), { ...pedido('B', 'Falta de gás'), sceneLandscape: 'L' },
+    ]);
+  });
+
+  it('envia um de cada vez e só o mais novo do que se acumulou', async () => {
+    await abrir();
+    const soltar: Array<() => void> = [];
+    estadoMock.respostaUpdate = () => new Promise((r) => soltar.push(() => r({ open: true, reason: '' })));
+    const primeiro = atualizarSimuladorVulkan(pedido('B'));
+    await vi.waitFor(() => expect(soltar).toHaveLength(1));
+    void atualizarSimuladorVulkan(pedido('C'));
+    void atualizarSimuladorVulkan(pedido('D'));
+    expect(estadoMock.atualizacoes).toEqual([pedido('B')]);
+    soltar[0]();
+    await vi.waitFor(() => expect(soltar).toHaveLength(2));
+    soltar[1]();
+    await primeiro;
+    expect(estadoMock.atualizacoes).toEqual([pedido('B'), pedido('D')]);
+  });
+
+  it('APK sem updateScene ou motor que recusa: fica a cena aberta, sem erro, e uma nova tentativa é possível', async () => {
+    await abrir();
+    estadoMock.respostaUpdate = () => Promise.reject(new Error('"SimuladorVulkan.updateScene()" is not implemented on android'));
+    await expect(atualizarSimuladorVulkan(pedido('B'))).resolves.toBeUndefined();
+    estadoMock.respostaUpdate = async () => ({ open: true, reason: 'invalid_scene' });
+    await atualizarSimuladorVulkan(pedido('B'));
+    estadoMock.respostaUpdate = null;
+    await atualizarSimuladorVulkan(pedido('B'));
+    await atualizarSimuladorVulkan(pedido('B'));
+    expect(estadoMock.atualizacoes).toHaveLength(3);
+  });
+
+  it('depois de fechar (pelo botão ou pelo app) não envia mais', async () => {
+    await abrir();
+    estadoMock.ouvintes[0]({ type: 'closed', reason: '' });
+    await atualizarSimuladorVulkan(pedido('B'));
+    await abrir();
+    await fecharPocVulkan();
+    await atualizarSimuladorVulkan(pedido('C'));
+    expect(estadoMock.atualizacoes).toEqual([]);
   });
 });
 

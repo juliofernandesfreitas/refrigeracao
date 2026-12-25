@@ -180,6 +180,23 @@ REFSIM_JNI(jboolean, nativePocSurfaceChanged)
     return JNI_TRUE;
 }
 
+/** Cena nova com a tela aberta. `false` = bytes recusados; a cena anterior fica. */
+REFSIM_JNI(jboolean, nativePocUpdateScene)
+(JNIEnv* env, jobject, jlong handle, jbyteArray scene, jbyteArray sceneLandscape) {
+    PocSession* poc = session(handle);
+    if (poc == nullptr || scene == nullptr) return JNI_FALSE;
+    try {
+        std::shared_ptr<const refsim::render2d::Scene> portrait;
+        std::shared_ptr<const refsim::render2d::Scene> landscape;
+        if (!readScene(env, scene, portrait) || !readScene(env, sceneLandscape, landscape)) return JNI_FALSE;
+        poc->engine->updateScene(std::move(portrait), std::move(landscape));
+        return JNI_TRUE;
+    } catch (const std::exception& ex) {
+        __android_log_print(ANDROID_LOG_ERROR, kLogTag, "Falha ao trocar a cena: %s", ex.what());
+        return JNI_FALSE;
+    }
+}
+
 REFSIM_JNI(void, nativePocSurfaceDestroyed)(JNIEnv*, jobject, jlong handle) {
     if (PocSession* poc = session(handle)) poc->detach();
 }

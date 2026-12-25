@@ -1,6 +1,7 @@
 # 04 — Estado Atual do Projeto
 
-**Última atualização:** 2026-12-25 (V0.2 Parte 1)  
+**Última atualização:** 2026-12-25 (V0.2 2A)  
+**Mais recente (2026-12-25):** V0.2 2A, atualização dinâmica da cena (ADR-018), em `feat/simulador-vulkan`; modo Ao vivo no Vulkan adiado sem data ([`03`](./03-PLANO-IMPLEMENTACAO.md) §1.1). Estado vigente: [`09`](./09-HANDOFF.md). O texto abaixo é o registro anterior.  
 **Agente responsável pelo checkpoint:** Claude Code  
 **Branch ativa:** `feat/simulador-vulkan`  
 **Commit da `main` integrado:** `e2c1af1` (base original do simulador: `3cd7f5e`)  

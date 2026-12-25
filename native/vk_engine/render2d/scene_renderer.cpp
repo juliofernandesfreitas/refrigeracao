@@ -18,16 +18,26 @@ struct Push {
 static_assert(sizeof(Push) <= Renderer::kMaxPushBytes);
 static_assert(sizeof(kFonteSdfAtlas) == static_cast<std::size_t>(fonte::kLargura) * fonte::kAltura);
 
-}  // namespace
-
-SceneRenderer::SceneRenderer(const Scene& scene) : scene_(scene) {
-    // Depois das formas, o texto de cada rotulo: primeiro o halo inteiro, depois as letras.
+/** Depois das formas, o texto de cada rotulo: primeiro o halo inteiro, depois as letras. */
+Scene withLetters(Scene scene) {
     std::vector<Shape> letters;
-    for (const Label& label : scene_.labels) {
+    for (const Label& label : scene.labels) {
         letters.clear();
         layoutLabel(label, letters);
-        scene_.shapes.insert(scene_.shapes.end(), letters.begin(), letters.end());
+        scene.shapes.insert(scene.shapes.end(), letters.begin(), letters.end());
     }
+    return scene;
+}
+
+}  // namespace
+
+SceneRenderer::SceneRenderer(const Scene& scene) : scene_(withLetters(scene)) {}
+
+bool SceneRenderer::update(const Scene& scene) {
+    Scene next = withLetters(scene);
+    if (!replaceInstances(next.shapes.data(), static_cast<std::uint32_t>(next.shapes.size()))) return false;
+    scene_ = std::move(next);  // fundo, halo, pulsos e hunting vao nas constantes de cada quadro
+    return true;
 }
 
 bool SceneRenderer::createResources() {

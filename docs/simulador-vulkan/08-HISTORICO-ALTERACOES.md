@@ -296,3 +296,17 @@ Pedida pelo proprietário. Só documentos; sem código, APK nem merge na `main`.
 - **Criados:** `AGENTS.md` (regras comuns e o que ler por tarefa), `CLAUDE.md` e `GEMINI.md` (entradas curtas).
 - **Atualizados:** `09` passa a dizer só o estado atual (o texto anterior está no Git, em `beb0127`); nota no início do `10`.
 - **A resolver depois:** as branches `bcct/**` têm `AGENTS.md` e `CLAUDE.md` próprios. Quando a BCCT for integrada à `main`, juntar os dois pares sem perder regra.
+
+
+---
+
+## [V0.2 2A — atualização dinâmica da cena] — 2026-12-25
+
+Autorizada pelo proprietário ("Autorizo exclusivamente a implementação da etapa 2A"). Decisão em ADR-018; resultados em [`06`](./06-VALIDACAO-E-TESTES.md).
+
+- **Cronograma:** modo Ao vivo no Vulkan adiado sem data; a Parte 2 passou a 2A, 2B e 2C ([`03`](./03-PLANO-IMPLEMENTACAO.md) §1.1).
+- **Motor:** `Engine::updateScene`, `SceneRenderer::update`, `Renderer::replaceInstances`, `Camera2D::changeWorld`; a troca de cena não interrompe o ciclo do laço, para não perder um giro que chegue junto.
+- **Android:** `nativePocUpdateScene` (JNI e Kotlin), `updateScene` no plugin, título da tela nativa atualizado.
+- **Interface:** `atualizarSimuladorVulkan` na ponte; a tela do Laboratório envia a cena quando montagem, cenário, título ou tema mudam; `useTemaCanvas` passou a ser exportado.
+- **Sem mudança:** BCCT, Bluetooth, Wear OS, gestos, formato da cena, Canvas 2D. Nenhum código removido; só reorganização interna (leitura da cena no plugin e criação do *buffer* de instâncias em funções próprias).
+- **Sem:** APK, merge na `main`, entrada em `novidades.ts` (a mudança ainda não chega ao app).

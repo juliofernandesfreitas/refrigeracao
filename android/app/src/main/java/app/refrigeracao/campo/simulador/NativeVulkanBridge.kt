@@ -75,6 +75,11 @@ object NativeVulkanBridge {
     @JvmStatic
     external fun nativePocSurfaceChanged(handle: Long, surface: Surface, width: Int, height: Int): Boolean
 
+    /** Troca a cena sem recriar o motor. `false` = bytes recusados; fica a anterior. */
+    @Keep
+    @JvmStatic
+    external fun nativePocUpdateScene(handle: Long, scene: ByteArray, sceneLandscape: ByteArray?): Boolean
+
     @Keep
     @JvmStatic
     external fun nativePocSurfaceDestroyed(handle: Long)

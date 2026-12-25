@@ -57,6 +57,12 @@ struct EngineMetrics {
     EngineState state = EngineState::Idle;
 };
 
+/** Enquadramento do ultimo quadro desenhado (para os testes). */
+struct ViewState {
+    float zoom = 1.0F;
+    float x = 0.0F, y = 0.0F;  // ponto do mundo no meio da area livre
+};
+
 struct EngineConfig {
     /** Cena do simulador (V0.2), ja decodificada; os shaders acima devem ser os da cena. Nulo = PoC de tubos. */
     std::shared_ptr<const render2d::Scene> scene;
@@ -103,6 +109,12 @@ public:
     /** Espera os comandos ja enviados (testes). */
     bool waitCommands(std::chrono::milliseconds limit);
 
+    /**
+     * Troca a cena com o motor aberto, sem recriar contexto, swapchain nem pipeline: camera, gestos, pausa e tempo
+     * da animacao continuam. Nao bloqueia; de varias pendentes vale a ultima. Ignorado na PoC (sem cena).
+     */
+    void updateScene(std::shared_ptr<const render2d::Scene> scene,
+                     std::shared_ptr<const render2d::Scene> sceneLandscape);
     void resize(std::uint32_t width, std::uint32_t height);
     void setResumed(bool resumed);
     void setPaused(bool paused);
@@ -131,6 +143,9 @@ public:
 
     /** Largura do mundo em desenho (muda quando o motor troca de cena ao girar); 0 antes da primeira janela. */
     [[nodiscard]] float worldWidth() const { return worldWidth_.load(std::memory_order_acquire); }
+    /** Quantas vezes o desenho (pipeline) foi montado: trocar a cena nao conta. */
+    [[nodiscard]] std::uint32_t rendererBuilds() const { return rendererBuilds_.load(std::memory_order_acquire); }
+    [[nodiscard]] ViewState view() const;
     [[nodiscard]] EngineMetrics metrics() const;
     [[nodiscard]] EngineState state() const;
     [[nodiscard]] std::string failureReason() const;
@@ -146,10 +161,11 @@ private:
         std::uint32_t width = 0, height = 0;
         render2d::Insets insets;
     };
-    enum class CommandType { Attach, Detach, Stop };
+    enum class CommandType { Attach, Detach, Stop, Scene };
     struct Command {
         CommandType type;
         SurfaceFactory factory;
+        std::shared_ptr<const render2d::Scene> scene, sceneLandscape;  // so em CommandType::Scene
     };
     struct Windows {
         FrameStats interval, cpu, wait, gpu;
@@ -165,6 +181,8 @@ private:
     void execute(Command& command);
     void attach();
     void release();
+    void applyScene(std::shared_ptr<const render2d::Scene> scene,
+                    std::shared_ptr<const render2d::Scene> sceneLandscape);
     bool recreate(std::string& error);
     bool recreateOrFail();
     void drawFrame();
@@ -209,6 +227,8 @@ private:
     std::string failure_;
     std::atomic<std::uint64_t> frames_{0};
     std::atomic<float> worldWidth_{0.0F};
+    std::atomic<std::uint32_t> rendererBuilds_{0};
+    ViewState view_;  // protegido por mutex_
     SpscQueue<Input, 256> inputs_;
     Viewport viewport_;  // protegido por mutex_
     bool viewportChanged_ = false;

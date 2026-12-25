@@ -4,11 +4,13 @@
  */
 import { useEffect, useRef, useState } from 'preact/hooks';
 import type { AcessoriosComerciais, CircuitDiagramState } from '../../../core/simulador';
-import { temaCanvasDoDocumento } from '../canvas/SimulatorColorTokens';
+import { useTemaCanvas } from '../canvas/RefrigerationCanvas';
 import { pedidoDoSimulador } from './cenaVulkan';
 import { useApkInstalado } from '../../../atualizacao/apkInstalado';
 import { BaixarApk } from '../../BaixarApk';
-import { abrirSimuladorVulkan, fecharPocVulkan, situacaoSimuladorVulkan, useMotorSimulador } from './ponteVulkan';
+import {
+  abrirSimuladorVulkan, atualizarSimuladorVulkan, fecharPocVulkan, situacaoSimuladorVulkan, useMotorSimulador,
+} from './ponteVulkan';
 
 interface Props {
   estado: CircuitDiagramState;
@@ -22,6 +24,8 @@ export function AbrirSimuladorVulkan({ estado, acessorios, titulo, aoMudar }: Pr
   const apk = useApkInstalado();
   const [falha, definirFalha] = useState('');
   const [abrindo, definirAbrindo] = useState(false);
+  const [aberta, definirAberta] = useState(false);
+  const tema = useTemaCanvas();
   const vivo = useRef(true);
 
   useEffect(() => {
@@ -31,6 +35,16 @@ export function AbrirSimuladorVulkan({ estado, acessorios, titulo, aoMudar }: Pr
       void fecharPocVulkan();
     };
   }, []);
+
+  // Com a tela aberta, o que mudar na montagem, no cenário, no título ou no tema vai para o motor.
+  useEffect(() => {
+    if (!aberta) return;
+    try {
+      void atualizarSimuladorVulkan(pedidoDoSimulador(estado, acessorios, tema, titulo));
+    } catch {
+      // A cena nova não coube no formato: fica a anterior.
+    }
+  }, [aberta, estado, acessorios, tema, titulo]);
 
   const situacao = situacaoSimuladorVulkan(motor, apk);
   if (situacao.tipo === 'nada') return null;
@@ -51,9 +65,10 @@ export function AbrirSimuladorVulkan({ estado, acessorios, titulo, aoMudar }: Pr
     aoMudar(true);
     let r = { aberta: false, motivo: 'cena_nao_montada' };
     try {
-      const pedido = pedidoDoSimulador(estado, acessorios, temaCanvasDoDocumento(), titulo);
+      const pedido = pedidoDoSimulador(estado, acessorios, tema, titulo);
       r = await abrirSimuladorVulkan(pedido, (motivo) => {
         if (!vivo.current) return;
+        definirAberta(false);
         definirFalha(motivo);
         aoMudar(false);
       });
@@ -66,6 +81,7 @@ export function AbrirSimuladorVulkan({ estado, acessorios, titulo, aoMudar }: Pr
       return;
     }
     definirAbrindo(false);
+    definirAberta(r.aberta);
     if (!r.aberta) {
       definirFalha(r.motivo);
       aoMudar(false);

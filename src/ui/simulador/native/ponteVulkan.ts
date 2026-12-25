@@ -114,6 +114,8 @@ export interface PonteSimuladorVulkan {
   status(): Promise<EstadoPluginVulkan>;
   openPoc(): Promise<RespostaPocVulkan>;
   openSimulator(pedido: PedidoSimuladorVulkan): Promise<RespostaPocVulkan>;
+  /** V0.2 2A. `reason` vazio = cena aceita. APKs anteriores rejeitam a chamada. */
+  updateScene(pedido: PedidoSimuladorVulkan): Promise<RespostaPocVulkan>;
   closePoc(): Promise<RespostaPocVulkan>;
   aoEvento(ouvinte: (e: EventoPocVulkan) => void): Promise<{ remove(): Promise<void> }>;
 }
@@ -294,6 +296,7 @@ let decisaoCache: Promise<DecisaoMotorSimulador> | null = null;
 
 /** Limpa caches internos (uso exclusivo em testes automatizados). */
 export function limparCacheSimuladorVulkanParaTestes(): void {
+  esquecerCena();
   ponteCache = null;
   decisaoCache = null;
 }
@@ -318,6 +321,7 @@ export function ponteSimuladorVulkan(): Promise<PonteSimuladorVulkan | null> {
         status: () => p.status(),
         openPoc: () => p.openPoc(),
         openSimulator: (pedido) => p.openSimulator(pedido),
+        updateScene: (pedido) => p.updateScene(pedido),
         closePoc: () => p.closePoc(),
         aoEvento: (ouvinte) => p.addListener('event', ouvinte),
       };
@@ -468,6 +472,52 @@ export function situacaoSimuladorVulkan(d: DecisaoMotorSimulador, apk: number): 
   return { tipo: 'indisponivel', motivo: 'o APK é mais novo que esta parte do app; procure atualização' };
 }
 
+// ── Cena com a tela aberta (V0.2 2A) ────────────────────────────────────────
+
+/** A cena que o motor tem agora; nula com o simulador fechado. */
+let cenaNoMotor: string | null = null;
+let proximaCena: PedidoSimuladorVulkan | null = null;
+let envioEmCurso: Promise<void> | null = null;
+
+const chaveDoPedido = (p: PedidoSimuladorVulkan): string => `${p.title}\n${p.scene}\n${p.sceneLandscape ?? ''}`;
+
+function esquecerCena(): void {
+  cenaNoMotor = null;
+  proximaCena = null;
+}
+
+/**
+ * Manda ao simulador aberto a cena atual. Um envio por vez: do que mudar enquanto isso, só a mais nova segue.
+ * Cena igual à do motor não é enviada. APK sem `updateScene` fica com a cena da abertura.
+ */
+export function atualizarSimuladorVulkan(pedido: PedidoSimuladorVulkan): Promise<void> {
+  if (cenaNoMotor === null) return Promise.resolve();
+  proximaCena = pedido;
+  envioEmCurso ??= enviarCenas();
+  return envioEmCurso;
+}
+
+async function enviarCenas(): Promise<void> {
+  try {
+    const ponte = await ponteSimuladorVulkan();
+    while (ponte && proximaCena) {
+      const pedido = proximaCena;
+      proximaCena = null;
+      const chave = chaveDoPedido(pedido);
+      if (chave === cenaNoMotor) continue;
+      try {
+        const r = await ponte.updateScene(pedido);
+        // Fechou enquanto respondia: nada a lembrar.
+        if (cenaNoMotor !== null && r.open && !r.reason) cenaNoMotor = chave;
+      } catch {
+        // APK anterior à 2A: fica a cena aberta.
+      }
+    }
+  } finally {
+    envioEmCurso = null;
+  }
+}
+
 let ouvintePoc: { remove(): Promise<void> } | null = null;
 
 async function soltarOuvintePoc(): Promise<void> {
@@ -491,7 +541,11 @@ export function abrirSimuladorVulkan(
   pedido: PedidoSimuladorVulkan,
   aoFechar: (motivo: string) => void,
 ): Promise<{ aberta: boolean; motivo: string }> {
-  return abrirUmaVez((ponte) => ponte.openSimulator(pedido), aoFechar);
+  return abrirUmaVez(async (ponte) => {
+    const r = await ponte.openSimulator(pedido);
+    if (r.open) cenaNoMotor = chaveDoPedido(pedido);
+    return r;
+  }, aoFechar);
 }
 
 type Abertura = (ponte: PonteSimuladorVulkan) => Promise<RespostaPocVulkan>;
@@ -513,6 +567,7 @@ async function abrir(pedir: Abertura, aoFechar: (motivo: string) => void): Promi
     ouvintePoc = await ponte.aoEvento((e) => {
       if (e.type === 'fallbackActivated') motivoFalha = e.reason;
       if (e.type === 'closed') {
+        esquecerCena();
         void soltarOuvintePoc();
         aoFechar(motivoFalha);
       }
@@ -527,6 +582,7 @@ async function abrir(pedir: Abertura, aoFechar: (motivo: string) => void): Promi
 }
 
 export async function fecharPocVulkan(): Promise<void> {
+  esquecerCena();
   try {
     await (await ponteSimuladorVulkan())?.closePoc();
   } catch {

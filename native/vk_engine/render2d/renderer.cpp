@@ -113,19 +113,52 @@ bool Renderer::createInstances(const Instances& instances) {
     instanceCount_ = instances.count;
     stride_ = instances.stride;
     attributes_ = instances.attributes;
+    instancesSize_ = static_cast<VkDeviceSize>(std::max(instances.count, 1U)) * instances.stride;
+    return createInstanceBuffer(instancesSize_, instances.data, static_cast<std::size_t>(instances.count) * stride_,
+                                instances_, instancesAlloc_, instancesData_);
+}
 
-    VkBufferCreateInfo buffer{VK_STRUCTURE_TYPE_BUFFER_CREATE_INFO};
-    buffer.size = static_cast<VkDeviceSize>(std::max(instances.count, 1U)) * instances.stride;
-    buffer.usage = VK_BUFFER_USAGE_VERTEX_BUFFER_BIT;
+bool Renderer::createInstanceBuffer(VkDeviceSize size, const void* data, std::size_t bytes, VkBuffer& buffer,
+                                    VmaAllocation& allocation, void*& mapped) {
+    VkBufferCreateInfo create{VK_STRUCTURE_TYPE_BUFFER_CREATE_INFO};
+    create.size = size;
+    create.usage = VK_BUFFER_USAGE_VERTEX_BUFFER_BIT;
     VmaAllocationCreateInfo host{};
     host.usage = VMA_MEMORY_USAGE_AUTO;
     host.flags = VMA_ALLOCATION_CREATE_HOST_ACCESS_SEQUENTIAL_WRITE_BIT | VMA_ALLOCATION_CREATE_MAPPED_BIT;
     VmaAllocationInfo info{};
-    if (vmaCreateBuffer(context_->allocator(), &buffer, &host, &instances_, &instancesAlloc_, &info) != VK_SUCCESS) {
+    if (vmaCreateBuffer(context_->allocator(), &create, &host, &buffer, &allocation, &info) != VK_SUCCESS) {
         return false;
     }
-    std::memcpy(info.pMappedData, instances.data, static_cast<std::size_t>(instances.count) * instances.stride);
-    return vmaFlushAllocation(context_->allocator(), instancesAlloc_, 0, VK_WHOLE_SIZE) == VK_SUCCESS;
+    mapped = info.pMappedData;
+    std::memcpy(mapped, data, bytes);
+    return vmaFlushAllocation(context_->allocator(), allocation, 0, VK_WHOLE_SIZE) == VK_SUCCESS;
+}
+
+bool Renderer::replaceInstances(const void* data, std::uint32_t count) {
+    if (instances_ == VK_NULL_HANDLE) return false;
+    context_->waitIdle();  // nenhum quadro pode estar lendo o buffer
+    if (context_->lost()) return false;
+    const std::size_t bytes = static_cast<std::size_t>(count) * stride_;
+    if (bytes <= instancesSize_) {
+        std::memcpy(instancesData_, data, bytes);
+        if (vmaFlushAllocation(context_->allocator(), instancesAlloc_, 0, VK_WHOLE_SIZE) != VK_SUCCESS) return false;
+    } else {
+        VkBuffer buffer = VK_NULL_HANDLE;
+        VmaAllocation allocation = VK_NULL_HANDLE;
+        void* mapped = nullptr;
+        if (!createInstanceBuffer(bytes, data, bytes, buffer, allocation, mapped)) {
+            if (buffer != VK_NULL_HANDLE) vmaDestroyBuffer(context_->allocator(), buffer, allocation);
+            return false;
+        }
+        vmaDestroyBuffer(context_->allocator(), instances_, instancesAlloc_);
+        instances_ = buffer;
+        instancesAlloc_ = allocation;
+        instancesData_ = mapped;
+        instancesSize_ = bytes;
+    }
+    instanceCount_ = count;
+    return true;
 }
 
 bool Renderer::createDescriptors() {
@@ -384,6 +417,8 @@ void Renderer::destroy() {
     textureView_ = VK_NULL_HANDLE;
     texture_ = VK_NULL_HANDLE;
     instances_ = VK_NULL_HANDLE;
+    instancesData_ = nullptr;
+    instancesSize_ = 0;
     instanceCount_ = 0;
 }
 

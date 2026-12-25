@@ -50,16 +50,46 @@ class SimuladorVulkanPlugin : Plugin() {
      */
     @PluginMethod
     fun openSimulator(call: PluginCall) {
-        val scene = decodeScene(call.getString("scene", ""))
-        val landscape = call.getString("sceneLandscape", "")
-        val sceneLandscape = if (landscape.isNullOrEmpty()) null else decodeScene(landscape)
-        if (scene == null || (!landscape.isNullOrEmpty() && sceneLandscape == null)) {
+        val scene = readScenes(call)
+        if (scene == null) {
             call.resolve(pocResult(false, "invalid_scene"))
             return
         }
-        val title = (call.getString("title", "") ?: "").take(MAX_TITLE).ifBlank { "Simulador em Vulkan (Lab)" }
-        openNative(call, "scene", SceneBytes(scene, sceneLandscape), title)
+        openNative(call, "scene", scene, readTitle(call))
     }
+
+    /**
+     * V0.2 2A: troca a cena da tela ja aberta, sem recriar o motor. `reason` vazio = cena aceita;
+     * senao, a anterior continua na tela.
+     */
+    @PluginMethod
+    fun updateScene(call: PluginCall) {
+        val scene = readScenes(call)
+        if (scene == null) {
+            call.resolve(pocResult(false, "invalid_scene"))
+            return
+        }
+        val title = readTitle(call)
+        activity.runOnUiThread {
+            val current = host
+            if (current == null) {
+                call.resolve(pocResult(false, "not_open"))
+            } else {
+                val accepted = current.updateScene(scene.portrait, scene.landscape, title)
+                call.resolve(pocResult(true, if (accepted) "" else "invalid_scene"))
+            }
+        }
+    }
+
+    private fun readScenes(call: PluginCall): SceneBytes? {
+        val portrait = decodeScene(call.getString("scene", "")) ?: return null
+        val landscape = call.getString("sceneLandscape", "")
+        if (landscape.isNullOrEmpty()) return SceneBytes(portrait, null)
+        return SceneBytes(portrait, decodeScene(landscape) ?: return null)
+    }
+
+    private fun readTitle(call: PluginCall): String =
+        (call.getString("title", "") ?: "").take(MAX_TITLE).ifBlank { "Simulador em Vulkan (Lab)" }
 
     private fun decodeScene(encoded: String?): ByteArray? {
         if (encoded == null || encoded.length !in 1..MAX_SCENE_BASE64) return null

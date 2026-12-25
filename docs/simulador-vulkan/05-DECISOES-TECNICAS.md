@@ -165,3 +165,17 @@ Este documento é **cumulativo e imutável**. Decisões anteriores nunca são ap
   3. **Compressor alternativo semi-hermético** em corte, com motor, virabrequim, dois pistões em oposição, válvulas, gás que muda de cor ao comprimir e óleo. Os demais tipos e construções (inclusive o alternativo hermético e o aberto) mantêm o desenho anterior;
   4. **Animação no *shader*** (`scene.vert`): a cinemática biela-manivela e as partículas saem de marcas por forma e do relógio; a cena continua estática na memória.
 - **Consequências:** o formato continua `RSC1`, com novas marcas e **versão 2** (`VERSAO_CENA`, `kSceneVersion`, `SCENE_VERSION`). Um APK com a versão 1 (até o `versionCode` 26122507) não oferece o simulador Vulkan para uma interface nova e fica no Canvas 2D. O compressor acompanha a frequência até 2 Hz visíveis (didático, não é a rotação real).
+
+---
+
+## ADR-018 — V0.2 2A: a cena troca com a tela aberta, sem recriar o motor
+- **Data:** 2026-12-25
+- **Status:** Implementada em `feat/simulador-vulkan`, autorizada pelo proprietário ([plano](./planos/2026-12-25-v02-parte2a.md)). **Não executada em aparelho**
+- **Decisão:**
+  1. A interface continua montando a cena inteira a partir da BCCT (ADR-015) e a manda por `updateScene`; formato `RSC1` e versão 2 sem mudança;
+  2. O motor troca **só as instâncias** (formas e letras) e as constantes da cena. Contexto, *swapchain*, *render pass*, *pipeline*, textura e câmera ficam. O *buffer* é reaproveitado quando a cena cabe nele;
+  3. A troca é um comando na fila da *thread* de desenho, que espera os quadros em voo antes de escrever. Pedidos ainda não aplicados são substituídos pelo mais novo. A interface não espera a GPU;
+  4. Câmera: com o mesmo mundo, nada muda. Com outro mundo, enquadrado continua enquadrado e aproximado mantém zoom e ponto no meio (`Camera2D::changeWorld`);
+  5. Cena recusada ou sem memória deixa a anterior. GPU perdida durante a troca: a recuperação da V0.1 recomeça já com a cena nova;
+  6. APK anterior rejeita `updateScene` e fica com a cena da abertura; o botão continua aparecendo.
+- **Consequências:** é a base para a 2B e, se um dia retomado, para o Ao vivo. Até a 2B, com a tela nativa aberta só o tema do aparelho muda a cena pela mão do usuário. Se vierem trocas muito frequentes, avaliar um *buffer* por quadro em voo para não esperar a GPU.

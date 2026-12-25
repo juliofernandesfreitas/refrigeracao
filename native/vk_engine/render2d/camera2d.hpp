@@ -37,6 +37,15 @@ public:
         reset();
     }
 
+    /** Cena trocada com a tela aberta: enquadrado continua enquadrado; senao, mesmo zoom e mesmo ponto no meio. */
+    void changeWorld(float width, float height) {
+        if (!(width > 0.0F) || !(height > 0.0F) || (width == worldW_ && height == worldH_)) return;
+        worldW_ = width;
+        worldH_ = height;
+        if (framed_) reset();
+        else clampCenter();
+    }
+
     /** Janela nova (abertura ou giro): enquadrado continua enquadrado; senao, mesmo zoom e mesmo ponto no meio. */
     void resize(float width, float height) {
         if (!(width > 0.0F) || !(height > 0.0F) || (width == width_ && height == height_)) return;

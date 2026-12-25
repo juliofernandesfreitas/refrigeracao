@@ -14,6 +14,8 @@ public:
     /** `scene` ja decodificada e validada. */
     explicit SceneRenderer(const Scene& scene);
     ~SceneRenderer() override { destroy(); }
+    /** Troca a cena (ja decodificada) depois do init, sem recriar nada. `false` = fica a anterior. */
+    bool update(const Scene& scene);
     [[nodiscard]] Point2 worldSize() const override { return {scene_.width, scene_.height}; }
 
 private:

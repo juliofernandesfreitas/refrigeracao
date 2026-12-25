@@ -22,6 +22,9 @@
 | **V0.4** | **Integração progressiva dos motores científicos** | Introdução incremental dos motores científicos portáteis em C++20/WASM (`sci::thermo`, `sci::heat`, `sci::fluid`, `sci::numerics`, `sci::geom` + `ciclo-props.bin`) por trás de `abi_v1.hpp`, com validação de paridade ($\le 10^{-4}\text{ K}$ vs. [`saturacao.ts`](../../src/core/saturacao.ts)) e erro $< 0{,}3\%$ vs. CoolProp. | Transição gradual e verificada da BCCT TypeScript para `refrigeracao_sci_core` (sem interromper V0.2/V0.3). | Execução progressiva da **Etapa 03** integrada às entregas V0.2/V0.3. |
 | **V1.0** | **Consolidação dos sete motores** | Plataforma completa unificando os **7 motores especializados** (`sci::thermo`, `sci::heat`, `sci::fluid`, `sci::numerics`, `sci::geom`, `gfx::render2d`, `gfx::render3d`), 2D MSDF + gráficos $\log(P)\text{–}h$ e $P\text{–}V$ em tempo real, parque 3D PBR completo, níveis N0/N1/N2 consolidados e extensibilidade pronta para N3. | **7 motores consolidados** (núcleo C++20/WASM + `ciclo-props.bin` + BCCT preservada como referência soberana). | Consolidação das **Etapas 03 a 06** e preparação para **Etapa 07**. |
 
+> [!NOTE]
+> **2026-12-25:** o modo Ao vivo no Vulkan saiu do escopo da V0.2 (adiado sem data) e a Parte 2 virou 2A, 2B e 2C. Cronograma vigente em [`03`](./03-PLANO-IMPLEMENTACAO.md) §1.1.
+
 ---
 
 ## 2. Regras de Coordenação entre Agentes
@@ -104,6 +107,7 @@ Em caso de divergência: **o repositório vale mais que qualquer conversa**; o r
 | 2026-12-25 | Sem alteração na `main`, sem APK de produção e sem Releases | Proprietário |
 | 2026-12-25 | Autorizar a correção do `apk.yml` (NDK e CMake) em `feat/simulador-vulkan`, sem tocar na `main` | Proprietário |
 | 2026-12-25 | Autorizar o `simulador.yml` a usar a mesma imagem da publicação | Proprietário |
+| 2026-12-25 | Adiar sem data o modo Ao vivo no Vulkan; dividir a V0.2 Parte 2 em 2A, 2B e 2C; autorizar só a 2A, sem APK e sem merge na `main` | Proprietário |
 | 2026-12-25 | `REV-07` sobre `ccb541a` em vez de `316516d`, para uma só passada cobrir a Parte 3 | Agente (o proprietário pode revisar) |
 
 ### 4.3 Decisões em aberto (do proprietário)
@@ -137,7 +141,10 @@ Em caso de divergência: **o repositório vale mais que qualquer conversa**; o r
 | **Pendente** | Critérios de aprovação da 02B ([`03-PLANO-IMPLEMENTACAO.md`](./03-PLANO-IMPLEMENTACAO.md) §3.2) |
 | **Implementada, sem validação em aparelho** | V0.2 Parte 1: simulador 2D em Vulkan a partir da BCCT, no Laboratório (ADR-015) |
 | **Implementada, sem validação em aparelho** | Navegação por gestos e tela adaptativa (ADR-016) |
-| **Pendente** | Resto da V0.2 → V0.3 → V0.4 → V1.0 (seção 1) |
+| **Implementada, sem validação em aparelho** | V0.2 2A: atualização dinâmica da cena (ADR-018) |
+| **Aguardando o proprietário** | V0.2 2B (interação com os componentes) e 2C (integração, refinamento e validação final) |
+| **Adiado sem data** | Modo Ao vivo no Vulkan |
+| **Pendente** | V0.3 → V0.4 → V1.0 (seção 1) |
 
 ---
 
@@ -192,6 +199,9 @@ Regras práticas:
 ---
 
 ## 9. Próxima Etapa Recomendada
+
+> [!NOTE]
+> **2026-12-25, vale sobre as notas abaixo:** V0.2 2A implementada. Próximo passo, só com autorização: **V0.2 2B**. O Ao vivo citado abaixo está adiado sem data.
 
 > [!NOTE]
 > **Atualização mais recente (2026-12-25):** gestos e tela adaptativa implementados (ADR-016). O proprietário relatou que os gestos ficaram bons no `versionCode` 26122507. Próxima ação: ele decidir o passo seguinte.

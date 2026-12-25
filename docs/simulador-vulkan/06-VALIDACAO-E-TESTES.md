@@ -160,3 +160,30 @@ Testes escritos antes da implementação e vistos falhar. Linux com `lavapipe`; 
 | Prévia renderizada no computador pelo código real (paisagem e retrato, temas escuro e claro, seis equipamentos, cenários com alerta) | conferida a olho e enviada ao proprietário |
 
 **Não verificado:** tudo o que depende de aparelho — a paisagem real, a fluidez das animações, a troca de cena ao girar, o consumo e a temperatura. Nenhum APK foi gerado.
+
+
+---
+
+## V0.2 2A — atualização dinâmica da cena (2026-12-25)
+
+Ambiente: contêiner remoto, lavapipe com *Validation Layers*. **Nada executado em aparelho ou emulador.**
+
+| Verificação | Resultado |
+|---|---|
+| `npm test` | 1242/1242 |
+| `ctest` (host) | 8/8, sem mensagens das *Validation Layers* |
+| `npm run android` e `montar.mjs` | Concluídos |
+| `./gradlew :app:compileDebugKotlin :app:externalNativeBuildDebug :app:testDebugUnitTest` (espelho do Maven Central, [`09`](./09-HANDOFF.md) §15) | Aprovado, 25 testes; **nenhum APK montado** |
+| `llvm-nm` na `.so` | `nativePocUpdateScene` exportada |
+| Navegador com a ponte do Capacitor imitada | Cenário e tema novos enviados; igual não reenviado; rejeição sem erro; nada depois de fechar |
+
+O que os testes novos cobrem:
+
+- imagem idêntica entre trocar a cena no mesmo desenho (menor, maior que o *buffer*, original) e desenhar do zero;
+- uma só montagem do *pipeline* depois de mais de 100 trocas, com quadros em voo;
+- zoom e posição iguais antes e depois; pausado redesenha e volta a parar;
+- troca antes da superfície, deitado, em segundo plano e sem superfície;
+- giro que chega junto com a cena (o teste falha sem a correção no laço do motor);
+- ponte: um envio por vez, só o mais novo, APK sem `updateScene`, nada depois de fechar.
+
+**Não verificado:** aparelho real, desempenho e a recuperação de uma GPU perdida no instante da troca (só leitura de código).
