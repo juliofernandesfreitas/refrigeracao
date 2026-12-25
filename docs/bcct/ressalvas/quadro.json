@@ -5583,7 +5583,7 @@
    "categoria": "dados e fontes",
    "prioridade": "alta",
    "prioridade_origem": "proposta na abertura do cartão",
-   "estado": "Aberta",
+   "estado": "Em correção",
    "programa": "Fase 1 (registro e ferramentas)",
    "descricao": "O registro não tem GRZ para diferença de temperatura (superaquecimento, subresfriamento), pressão manométrica, diferença de pressão, corrente, tensão, potência elétrica, capacidade frigorífica, vazão mássica, COP e umidade.",
    "impacto": "Oráculo, incerteza ou resultado com esses eixos pode ser proposto, mas não congelado, e sem congelar não há resultado que valha. São as grandezas centrais do diagnóstico.",
@@ -5601,7 +5601,7 @@
     }
    ],
    "criterio_de_encerramento": "GRZ necessárias à PQ-03 criadas no registro, com definição e fonte, e revisadas pela outra frente.",
-   "proxima_acao": "Decidir se a criação das GRZ entra na Fase 2, antes do primeiro congelamento. Criar GRZ cabe à R-A.",
+   "proxima_acao": "R-B abre as fontes das definições que faltam (tarefa F2-RB-1); R-A cria as GRZ.",
    "etapa_prevista": "Início da Fase 2 da etapa R, se o Júlio a liberar",
    "responsavel": "Júlio (decisão)",
    "dependencias": [],
@@ -5618,6 +5618,11 @@
      "data": "2026-12-25",
      "evento": "Aberto no aceite dos contratos 0.2 (Fase 1 da etapa R).",
      "estado": "Aberta"
+    },
+    {
+     "data": "2026-12-25",
+     "evento": "Fase 2 aberta pelo Júlio. GRZ-0013 a GRZ-0015 (diferença de temperatura, corrente e tensão) propostas no PR 160, à espera da conferência da R-B. As demais grandezas dependem de fonte da definição.",
+     "estado": "Em correção"
     }
    ],
    "atualizado": "2026-12-25"
@@ -5743,7 +5748,7 @@
    "categoria": "software/compilador",
    "prioridade": "média",
    "prioridade_origem": "proposta na abertura do cartão",
-   "estado": "Aberta",
+   "estado": "Em correção",
    "programa": "Fase 1 (registro e ferramentas)",
    "descricao": "A1: resultado superado com escore calibrado é recusado se a fonte do oráculo da calibração deixou de ser vigente, porque a tolerância não chega ao segundo nível. A3: resultado superado aceita domínio avaliado nulo, só com pendências, e não é comparado com o oráculo; o mesmo vale para local de fonte “a confirmar”.",
    "impacto": "A1 recusa documento correto. A3 deixa passar documento sem domínio, que não sustenta evidência vigente.",
@@ -5761,7 +5766,7 @@
     }
    ],
    "criterio_de_encerramento": "Os dois casos corrigidos, com teste, e conferidos pela R-B.",
-   "proxima_acao": "Corrigir antes do primeiro documento real.",
+   "proxima_acao": "R-B confere a correção (tarefa F2-RB-1).",
    "etapa_prevista": "Início da Fase 2 da etapa R, se o Júlio a liberar",
    "responsavel": "Júlio (decisão)",
    "dependencias": [],
@@ -5778,6 +5783,11 @@
      "data": "2026-12-25",
      "evento": "Aberto no aceite dos contratos 0.2 (Fase 1 da etapa R).",
      "estado": "Aberta"
+    },
+    {
+     "data": "2026-12-25",
+     "evento": "Fase 2 aberta pelo Júlio. Correção proposta no PR 160 (contratos 0.3), à espera da conferência da R-B.",
+     "estado": "Em correção"
     }
    ],
    "atualizado": "2026-12-25"
@@ -5797,7 +5807,7 @@
    "categoria": "software/compilador",
    "prioridade": "baixa",
    "prioridade_origem": "proposta na abertura do cartão",
-   "estado": "Aberta",
+   "estado": "Em correção",
    "programa": "Fase 1 (registro e ferramentas)",
    "descricao": "A regra do nome exige o final “-v<versão>.yaml”, mas não um nome antes dele.",
    "impacto": "Nome que não identifica o documento.",
@@ -5815,7 +5825,7 @@
     }
    ],
    "criterio_de_encerramento": "Nome-base obrigatório, com teste.",
-   "proxima_acao": "Corrigir junto com a RSV-0083.",
+   "proxima_acao": "R-B confere a correção (tarefa F2-RB-1).",
    "etapa_prevista": "Início da Fase 2 da etapa R, se o Júlio a liberar",
    "responsavel": "Júlio (decisão)",
    "dependencias": [],
@@ -5832,6 +5842,11 @@
      "data": "2026-12-25",
      "evento": "Aberto no aceite dos contratos 0.2 (Fase 1 da etapa R).",
      "estado": "Aberta"
+    },
+    {
+     "data": "2026-12-25",
+     "evento": "Fase 2 aberta pelo Júlio. Correção proposta no PR 160 (contratos 0.3), à espera da conferência da R-B.",
+     "estado": "Em correção"
     }
    ],
    "atualizado": "2026-12-25"
@@ -5852,7 +5867,7 @@
    "categoria": "metodologia de validação",
    "prioridade": "média",
    "prioridade_origem": "proposta na abertura do cartão",
-   "estado": "Aberta",
+   "estado": "Em correção",
    "programa": "Fase 1 (registro e ferramentas)",
    "descricao": "O validador deduz do nome se a métrica tem limite. A4: “brier-reducao-por-falha” e “rmse-reducao-relativa”, que podem ser negativas, são recusadas. A5: “rmse-razao” e “brier-multiclasse” negativos são aceitos.",
    "impacto": "Recusa resultado correto ou deixa passar valor impossível. A convenção de nomes do guia evita os casos, mas depende de quem escreve.",
@@ -5875,7 +5890,7 @@
     }
    ],
    "criterio_de_encerramento": "Natureza da métrica declarada em campo próprio, e não deduzida do nome, com teste.",
-   "proxima_acao": "Propor o campo numa versão nova do C6, antes do primeiro resultado real.",
+   "proxima_acao": "R-B confere a correção (tarefa F2-RB-1).",
    "etapa_prevista": "Início da Fase 2 da etapa R, se o Júlio a liberar",
    "responsavel": "Júlio (decisão)",
    "dependencias": [],
@@ -5896,6 +5911,11 @@
      "data": "2026-12-25",
      "evento": "Aberto no aceite dos contratos 0.2 (Fase 1 da etapa R).",
      "estado": "Aberta"
+    },
+    {
+     "data": "2026-12-25",
+     "evento": "Fase 2 aberta pelo Júlio. Correção proposta no PR 160 (contratos 0.3), à espera da conferência da R-B.",
+     "estado": "Em correção"
     }
    ],
    "atualizado": "2026-12-25"
@@ -5916,7 +5936,7 @@
    "categoria": "metrologia",
    "prioridade": "média",
    "prioridade_origem": "proposta na abertura do cartão",
-   "estado": "Aberta",
+   "estado": "Em correção",
    "programa": "Fase 1 (registro e ferramentas)",
    "descricao": "A6: g/cm3 com kg/L é recusado por arredondamento de ponto flutuante. A7: K com °C é recusado quando a grandeza não tem GRZ, embora passe com GRZ-0002.",
    "impacto": "Documento correto é recusado. Nenhum erro de escala passa por esta causa.",
@@ -5939,7 +5959,7 @@
     }
    ],
    "criterio_de_encerramento": "Comparação com tolerância relativa e °C aceito na leitura de temperatura sem GRZ, com teste.",
-   "proxima_acao": "Corrigir junto com a RSV-0083.",
+   "proxima_acao": "R-B confere a correção (tarefa F2-RB-1).",
    "etapa_prevista": "Início da Fase 2 da etapa R, se o Júlio a liberar",
    "responsavel": "Júlio (decisão)",
    "dependencias": [],
@@ -5956,6 +5976,11 @@
      "data": "2026-12-25",
      "evento": "Aberto no aceite dos contratos 0.2 (Fase 1 da etapa R).",
      "estado": "Aberta"
+    },
+    {
+     "data": "2026-12-25",
+     "evento": "Fase 2 aberta pelo Júlio. Correção proposta no PR 160 (contratos 0.3), à espera da conferência da R-B.",
+     "estado": "Em correção"
     }
    ],
    "atualizado": "2026-12-25"
@@ -5973,7 +5998,7 @@
    "categoria": "observatório",
    "prioridade": "média",
    "prioridade_origem": "proposta na abertura do cartão",
-   "estado": "Aberta",
+   "estado": "Em correção",
    "programa": "Fase 1 (registro e ferramentas)",
    "descricao": "A medição lê o relatório JSON do vitest, que marca it.fails como aprovado. Em 2026-12-25 o Observatório mostra 1624 testes que passaram; são 1617 e mais 7 falhas esperadas (A1 a A7).",
    "impacto": "O relatório parece sem pendência quando há lacunas conhecidas registradas em teste.",
@@ -5996,7 +6021,7 @@
     }
    ],
    "criterio_de_encerramento": "Falhas esperadas contadas e mostradas à parte, com teste.",
-   "proxima_acao": "Corrigir junto com a RSV-0083.",
+   "proxima_acao": "Integrar o PR 160 e regenerar o Observatório.",
    "etapa_prevista": "Início da Fase 2 da etapa R, se o Júlio a liberar",
    "responsavel": "Júlio (decisão)",
    "dependencias": [
@@ -6015,6 +6040,11 @@
      "data": "2026-12-25",
      "evento": "Aberto no aceite dos contratos 0.2 (Fase 1 da etapa R).",
      "estado": "Aberta"
+    },
+    {
+     "data": "2026-12-25",
+     "evento": "Fase 2 aberta pelo Júlio. Correção proposta no PR 160; ainda não integrada.",
+     "estado": "Em correção"
     }
    ],
    "atualizado": "2026-12-25"
@@ -6033,10 +6063,10 @@
   },
   "porEstado": {
    "A confirmar": 8,
-   "Aberta": 44,
+   "Aberta": 38,
    "Em investigação": 0,
    "Planejada": 2,
-   "Em correção": 0,
+   "Em correção": 6,
    "Corrigida — aguardando reverificação": 30,
    "Corrigida e reverificada": 0,
    "Limitação aceita/documentada": 3,

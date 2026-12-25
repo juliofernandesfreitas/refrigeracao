@@ -4,10 +4,10 @@ Leia primeiro: [`CLAUDE.md`](../../../CLAUDE.md), este arquivo e o [BCCT-16](../
 
 | Item | Situação |
 |---|---|
-| Fase | **1 · Contratos: encerrada** com o aceite do Júlio em 2026-12-25. A Fase 2 **não** foi aberta |
+| Fase | **2 · Paralelo**, aberta pelo Júlio em 2026-12-25. A Fase 1 está encerrada; as fases 3 e 4 não foram abertas |
 | Base comum (B0) | `f72a7dc`, em `bcct/r-integracao`, aceita pelo Júlio |
-| Frente R-A (Claude Code) | Contratos C2, C3, C4, C6 e C7 (lacre), versão **0.2** (`981cdfb`), aceitos e integrados pelo PR #155. Sem tarefa aberta |
-| Frente R-B (Antigravity) | Três revisões entregues (`3288183`, `6df1f75`, `843ac63`), a última com parecer “aceitar”, integradas pelo PR #156. Sem tarefa aberta: a pesquisa e os oráculos são da Fase 2 |
+| Frente R-A (Claude Code) | Contratos **0.3**, contagem do Observatório e GRZ-0013 a 0015 em `2ad5e96` ([PR #160](https://github.com/juliofernandesfreitas/refrigeracao/pull/160), rascunho). Espera a conferência da R-B. A versão em vigor é a 0.2 |
+| Frente R-B (Antigravity) | [F2-RB-1](tarefas/F2-rb-1-conferencia-e-fontes.md): conferir a 0.3, abrir as fontes que faltam e começar a tabela de sentidos. Vale quando o Júlio a encaminhar |
 | Integração | Cada merge em `bcct/r-integracao` depende de autorização do Júlio |
 | Sessão integradora | Uma só publica em `bcct/r-integracao`: a do Claude Code que abriu os PRs #154 e #155 (`session_01AfHunu9yqKt9rb8g2SPfvS`), autorizada pelo Júlio em 2026-12-25. Outra sessão propõe a mudança ao Júlio e não faz push nesta branch |
 | CI | `.github/workflows/bcct.yml`: só valida |
@@ -18,19 +18,19 @@ Confirmado pelo Júlio em 2026-12-25: a auditoria externa contemplou o commit **
 
 ## Agora
 
-Espera a decisão do Júlio sobre a **Fase 2**. Se ela for aberta:
+1. **R-B:** parte 1 da F2-RB-1, a conferência do `2ad5e96`. É o que destrava o resto.
+2. **Júlio:** com o parecer da R-B, decide o aceite da 0.3 e o merge do PR #160.
+3. **R-A:** depois do merge, começa a bancada com dados fictícios marcados. **R-B:** segue nas partes 2 e 3.
 
-1. As duas frentes atualizam as branches a partir de `bcct/r-integracao`.
-2. A R-A corrige primeiro os casos de borda A1 a A7 (RSV-0083 a RSV-0086) e a contagem do Observatório (RSV-0087), antes do primeiro documento real, e a R-B confere e promove os `it.fails`.
-3. A criação das GRZ que faltam (RSV-0080) precisa vir antes do primeiro congelamento.
+**A CI do PR #160 está vermelha por oito falhas previstas:** seis em `tests/bcct/adversariais-r/contratos.test.ts`, que só a R-B altera, e duas da integração (contagem fixa de GRZ, de 8 para 11, e Observatório a regenerar). Outra falha é problema novo.
 
-As quatro decisões do aceite estão no [BCCT-16](../BCCT-16-PROTOCOLO-MULTIAGENTE.md), §8.
+As decisões do Júlio estão no [BCCT-16](../BCCT-16-PROTOCOLO-MULTIAGENTE.md), §8.
 
 ## Não fazer
 
 - Nenhum merge ou push na `main`: ele publica o app.
 - Não mexer nos PRs #92, #94, #95 e #115 nem em `feat/simulador-vulkan`.
-- Não começar a Fase 2 (bancada, oráculos, pesquisa) sem a abertura da fase pelo Júlio: aceitar os contratos não a abriu.
+- Não congelar oráculos nem executar a bancada contra o diagnóstico: é a Fase 3, que não foi aberta.
 
 ## Histórico
 
@@ -52,3 +52,5 @@ As quatro decisões do aceite estão no [BCCT-16](../BCCT-16-PROTOCOLO-MULTIAGEN
 | 2026-12-25 | Claude Code, integração | A1 a A7 reproduzidos. Ensaio da junção de integração, R-A e R-B: 1617 testes passam, 7 falhas esperadas; `tsc` e build passam |
 | 2026-12-25 | Júlio | Aceitou os contratos 0.2 com as quatro decisões e autorizou juntar os PRs #155 e #156 |
 | 2026-12-25 | Claude Code, integração | PRs #155 e #156 integrados com commit de mesclagem; RSV-0080 a RSV-0087 abertas; BCCT-14, 15 e 16 atualizados |
+| 2026-12-25 | Júlio | Abriu a Fase 2, começando pela correção das RSV-0083 a 0087 |
+| 2026-12-25 | Claude Code, R-A | Contratos 0.3, RSV-0087 e três GRZ (`71e4bc2` e `2ad5e96`, PR #160) |

@@ -11,7 +11,7 @@ origem:
 categoria: software/compilador
 prioridade: baixa
 prioridade_origem: proposta na abertura do cartão
-estado: Aberta
+estado: Em correção
 programa: Fase 1 (registro e ferramentas)
 descricao: 'A regra do nome exige o final “-v<versão>.yaml”, mas não um nome antes dele.'
 impacto: 'Nome que não identifica o documento.'
@@ -24,7 +24,7 @@ evidencias:
   local: docs/bcct/coordenacao/revisoes/F1-checagem-n1-n7-por-r-b.md
   nota: 'seção 4'
 criterio_de_encerramento: 'Nome-base obrigatório, com teste.'
-proxima_acao: 'Corrigir junto com a RSV-0083.'
+proxima_acao: 'R-B confere a correção (tarefa F2-RB-1).'
 etapa_prevista: 'Início da Fase 2 da etapa R, se o Júlio a liberar'
 responsavel: Júlio (decisão)
 dependencias: []
@@ -39,4 +39,7 @@ historico:
 - data: '2026-12-25'
   evento: Aberto no aceite dos contratos 0.2 (Fase 1 da etapa R).
   estado: Aberta
+- data: '2026-12-25'
+  evento: 'Fase 2 aberta pelo Júlio. Correção proposta no PR 160 (contratos 0.3), à espera da conferência da R-B.'
+  estado: Em correção
 atualizado: '2026-12-25'

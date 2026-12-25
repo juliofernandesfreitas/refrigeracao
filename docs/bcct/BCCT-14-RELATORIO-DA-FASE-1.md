@@ -1,6 +1,6 @@
 # BCCT-14 · Relatório de execução da Fase 1
 
-**Base de Conhecimento Científico e Técnico (BCCT)** · versão 5.11 · 2026-12-25
+**Base de Conhecimento Científico e Técnico (BCCT)** · versão 5.12 · 2026-12-25
 
 | Campo | Valor |
 |---|---|
@@ -1815,7 +1815,9 @@ No mesmo dia, o Júlio aceitou `f72a7dc` como base comum, **aprovou a etapa L** 
 
 *Confirmação do Júlio, também em 2026-12-25.* A auditoria externa contemplou o commit `2640281` (PR #115), e não somente o `e63e020` (PR #95). A etapa L está **aprovada com ressalvas**. A suíte completa **não foi reexecutada independentemente pelo ChatGPT**: os resultados de teste deste relatório são da execução do Claude Code (RSV-0072).
 
-*Fase 1 da etapa R encerrada em 2026-12-25.* O Júlio aceitou os contratos 0.2 (C2, C3, C4, C6 e C7), depois de três rodadas de revisão da R-B: 11 achados na 0.1, 7 lacunas (N1 a N7) e uma checagem com parecer “aceitar”. Seis brechas foram achadas pela sessão integradora no meio do caminho. Os casos de borda que ficaram estão nas RSV-0083 a RSV-0086. Guia em [`coordenacao/contratos.md`](coordenacao/contratos.md). As revisões são entre agentes de IA: não são validação científica nem revisão humana. A Fase 2 não foi aberta.
+*Fase 1 da etapa R encerrada em 2026-12-25.* O Júlio aceitou os contratos 0.2 (C2, C3, C4, C6 e C7), depois de três rodadas de revisão da R-B: 11 achados na 0.1, 7 lacunas (N1 a N7) e uma checagem com parecer “aceitar”. Seis brechas foram achadas pela sessão integradora no meio do caminho. Os casos de borda que ficaram estão nas RSV-0083 a RSV-0086. Guia em [`coordenacao/contratos.md`](coordenacao/contratos.md). As revisões são entre agentes de IA: não são validação científica nem revisão humana.
+
+A **Fase 2 foi aberta pelo Júlio** no mesmo dia, começando pela correção das RSV-0083 a RSV-0087. O estado corrente fica em [`coordenacao/ESTADO.md`](coordenacao/ESTADO.md).
 
 ---
 
@@ -1839,3 +1841,4 @@ No mesmo dia, o Júlio aceitou `f72a7dc` como base comum, **aprovou a etapa L** 
 | 5.9 | 2026-12-25 | §7: confirmado que a auditoria externa cobriu `2640281`; etapa L aprovada com ressalvas |
 | 5.10 | 2026-12-25 | §7: registrado que o ChatGPT não reexecutou a suíte completa de forma independente |
 | 5.11 | 2026-12-25 | §7: Fase 1 da etapa R encerrada com o aceite dos contratos 0.2. Situação anterior no cabeçalho: “etapa R só com a Fase 0 (base e protocolo), sem implementação” |
+| 5.12 | 2026-12-25 | §7: Fase 2 da etapa R aberta. Texto anterior: “A Fase 2 não foi aberta” |

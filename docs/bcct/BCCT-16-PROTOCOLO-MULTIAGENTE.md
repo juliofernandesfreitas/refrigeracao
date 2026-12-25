@@ -1,10 +1,10 @@
 # BCCT-16 · Protocolo multiagente e plano da etapa R
 
-**Base de Conhecimento Científico e Técnico (BCCT)** · versão 1.5 · 2026-12-25
+**Base de Conhecimento Científico e Técnico (BCCT)** · versão 1.6 · 2026-12-25
 
 | Campo | Valor |
 |---|---|
-| Situação | **Fase 0 aceita e Fase 1 encerrada em 2026-12-25**, com o aceite dos contratos 0.2 pelo Júlio (seção 8). As fases 2 a 4 não foram liberadas e esperam decisão, uma por vez |
+| Situação | **Fase 0 aceita e Fase 1 encerrada em 2026-12-25**, com o aceite dos contratos 0.2 pelo Júlio (seção 8). **Fase 2 aberta pelo Júlio em 2026-12-25.** As fases 3 e 4 não foram liberadas e esperam decisão, uma por vez |
 | Origem | Pedido do Júlio de 2026-12-25: Antigravity como segundo agente, ChatGPT na coordenação e auditoria |
 | Fase 0 | Branch `bcct/r-integracao`, criada de `2640281`; `main` (`e2c1af1`) incorporada no commit `01c8ed4`. **B0 = `f72a7dc`**, aceito pelo Júlio |
 | Estado corrente | [`coordenacao/ESTADO.md`](coordenacao/ESTADO.md) |
@@ -286,6 +286,8 @@ Aprovar este plano libera a **Fase 0**. As fases seguintes esperam o seu aceite 
 
 O aceite é do formato dos documentos. Não é validação científica e **não abre a Fase 2**, que é decisão à parte. Os casos de borda e as pendências estão nas RSV-0080 a RSV-0087.
 
+*Abertura da Fase 2, em 2026-12-25: “Abrir a Fase 2”.* A pergunta era se ele abria a fase começando pela correção das RSV-0083 a RSV-0087. Ordem apresentada: correções, grandezas que faltam e, depois, as duas frentes em paralelo. Congelar oráculos e executar contra o diagnóstico são da Fase 3, que não foi aberta.
+
 ---
 
 ## 9. Objetivo científico permanente e escopo operacional (regra permanente)
@@ -321,3 +323,4 @@ Registrar uma ideia não exige esperar a etapa atual terminar.
 | 1.3 | 2026-12-25 | §8: registrado que o ChatGPT não reexecutou a suíte completa de forma independente (RSV-0072) |
 | 1.4 | 2026-12-25 | §9: expansão científica sem limites artificiais e separação entre objetivo permanente e escopo operacional; notas no §4 (ajuste 5) e no §7 (riscos) |
 | 1.5 | 2026-12-25 | Contratos 0.2 aceitos pelo Júlio, com quatro decisões (§8), e Fase 1 encerrada. C7 em §5.1, §5.2, §5.3, §5.5 e §7. Antes: “contratos C1–C6”, “C2, C3, C4 e C6, escritos por R-A” e C3, C4 e C6 como “Novo” |
+| 1.6 | 2026-12-25 | Fase 2 aberta pelo Júlio (§8). Situação anterior: “As fases 2 a 4 não foram liberadas” |
