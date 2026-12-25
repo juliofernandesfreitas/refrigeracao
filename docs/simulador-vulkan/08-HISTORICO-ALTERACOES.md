@@ -266,3 +266,15 @@ Pedida pelo proprietário depois de ele não encontrar o botão do simulador no 
 - **Ao mudar `VERSAO_CENA`:** subir também `APK_COM_SIMULADOR_VULKAN` (hoje 174).
 - **Armadilha:** telas do simulador entram no HTML offline, que não monta com o atualizador (`virtual:pwa-register`). Antes do PR, rodar `node tools/html-offline/montar.mjs`.
 - **Verificação:** Vitest 1237/1237, montagem web e offline, CI aprovada, assinatura e auditoria do APK publicado. Sem teste em aparelho.
+
+---
+
+## [Aviso de APK: número das telas separado do número do APK] — 2026-12-25
+
+Pedida pelo proprietário: depois de tocar em "Atualizar", o Simulador mandava baixar o 0.1.182, que ele via como já instalado.
+
+- **O que foi verificado:** o APK 0.1.182 publicado traz o plugin, a biblioteca e a cena 2, com a mesma assinatura dos anteriores. Com a ponte do Capacitor imitada no navegador, o APK 182 mostra o botão e chama `openSimulator`; o 173 mostra o aviso relatado.
+- **Causa provável:** o APK instalado é anterior ao 0.1.174. "Versão 0.1.182" era o número das telas, que o "Atualizar" troca sozinho. Não confirmada no aparelho.
+- **Defeito corrigido:** com o APK certo e o motor sem responder, o aviso mandava instalar o mesmo número. Agora mostra o motivo.
+- **Mudança de texto:** Atualizações separa "Telas do app" de "APK instalado"; com APK antigo há uma faixa no alto do app com "Baixar" e o passo a passo no Simulador.
+- **`APK_COM_SIMULADOR_VULKAN`** passou para `src/atualizacao/regras.ts` e entra em `apkQueFalta`.
