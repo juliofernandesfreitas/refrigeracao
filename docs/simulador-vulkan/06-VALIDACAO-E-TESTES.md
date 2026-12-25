@@ -116,3 +116,13 @@ Computador (Linux, `lavapipe`, *Validation Layers*). **Nada foi executado em apa
 ## APK experimental no celular (2026-12-25)
 
 Relato do proprietário sobre o APK `versionCode` 26122506 (commit `c0fe4fc`): **"instalou e abriu"**. Em seguida, sobre a tela "Abrir simulador em Vulkan (Lab)": **"desenhou o circuito"** (primeira execução do motor Vulkan em aparelho relatada). Ainda sem relato sobre fluxo animado, legibilidade, gestos, rotação, segundo plano, "Fechar" e desempenho; nada disso conta como verificado.
+
+### Duas gravações de tela enviadas pelo proprietário (2026-12-25, `versionCode` 26122506)
+
+Observado em quadros extraídos dos vídeos (cenário "Câmara Fria de Resfriados · Normal"):
+
+- circuito desenhado, fluxo e ventiladores animados, textos nítidos com zoom, arrasto, "Medidas" e "Fechar" funcionando;
+- "Teste PoC Vulkan" também desenhou;
+- leituras mostradas pelo próprio app em retrato (não é *benchmark* controlado, e havia gravação de tela): 120 FPS a 120 Hz, 1440×3120, CPU 0,10–0,14 ms, GPU 0,54–0,58 ms, quadros atrasados 0,0–0,8 %;
+- **defeito:** deitado (3120×1440, giro 90°), o título e o painel de medidas cobrem o condensador, o tanque e o filtro, e os botões cobrem o evaporador;
+- não observado: ida para a tela inicial e retorno.
