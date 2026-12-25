@@ -1,11 +1,11 @@
 {
  "data": "2026-12-25",
- "total": 1446,
- "passaram": 1446,
+ "total": 1447,
+ "passaram": 1447,
  "falharam": 0,
- "bcct": 338,
+ "bcct": 339,
  "adversariais": 132,
  "arquivos": 103,
- "duracao_s": 25.71,
+ "duracao_s": 27.42,
  "procedencia": "npm test (vitest com o relatório JSON) medido por tools/bcct/gerar.mjs em 2026-12-25, neste computador; adversariais = tests/bcct/adversariais.test.ts, tests/bcct/complementacao.test.ts, tests/bcct/correcoes-l.test.ts; a duração é a do vitest e não descreve o celular"
 }

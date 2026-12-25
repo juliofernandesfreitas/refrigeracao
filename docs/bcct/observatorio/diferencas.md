@@ -8,7 +8,8 @@ Comparação entre instantâneos consecutivos do registro, dos documentos e dos 
 - **K** (2026-12-10): Etapa K: piloto com entradas reais e compilador. Procedência: commit 5ab7803; registro compilado pelo compilador do commit; documentos do commit; testes medidos no worktree.
 - **K+** (2026-12-10): Etapa K+: consolidação depois da auditoria externa. Procedência: commit be76973; registro compilado pelo compilador do commit; documentos do commit; testes medidos no worktree.
 - **K+ final** (2026-12-13): Complementação final da K+: domínios, procedência, identidade das grandezas. Procedência: commit 1530c7c; registro compilado pelo compilador do commit; documentos do commit; testes medidos no worktree.
-- **L** (2026-12-25): Etapa L: correções AF, taxonomia no registro e Observatório. Procedência: registro compilado e documentos lidos na geração; testes: medição de 2026-12-25 (docs/bcct/observatorio/medicao-testes.json).
+- **L** (2026-12-17): Etapa L: correções AF, taxonomia no registro e Observatório. Procedência: commit dc8cc5e; instantâneo que o próprio gerador gravou em observatorio.json nesse commit, copiado em 2026-12-25 (RSV-0079); registro compilado e documentos lidos na geração; testes: medição de 2026-12-17 (docs/bcct/observatorio/medicao-testes.json).
+- **R** (2026-12-25): Etapa R em andamento: branch de integração, com a main do app incorporada na Fase 0. Procedência: registro compilado e documentos lidos na geração; testes: medição de 2026-12-25 (docs/bcct/observatorio/medicao-testes.json).
 
 ## J → K
 
@@ -58,9 +59,21 @@ Entradas retiradas (0): —.
 
 Nenhuma entrada mudou de estado.
 
+As contagens dos documentos não mudaram.
+
+Testes: total 1063 → 1136; bcct 225 → 298; adversariais 112 → 132; arquivos 78 → 82.
+
+## L → R
+
+Entradas criadas (0): —.
+
+Entradas retiradas (0): —.
+
+Nenhuma entrada mudou de estado.
+
 Contagens dos documentos que mudaram:
 
 - achados: 26 → 27
 
-Testes: total 1063 → 1446; bcct 225 → 338; adversariais 112 → 132; arquivos 78 → 103.
+Testes: total 1136 → 1447; bcct 298 → 339; arquivos 82 → 103.
 

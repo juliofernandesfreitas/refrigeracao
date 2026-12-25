@@ -900,13 +900,13 @@ export function observar(op: OpcoesObservatorio): Observatorio {
 
   const anteriores = op.historico?.instantaneos ?? [];
   const dataRef = op.medicao?.data ?? anteriores.at(-1)?.data.slice(0, 10) ?? '2026-12-17';
-  const rotulo = op.rotuloAtual ?? 'L';
+  const rotulo = op.rotuloAtual ?? 'R';
   const testesAtuais: MedicaoTestes | null = op.medicao
     ? { total: op.medicao.total, passaram: op.medicao.passaram, falharam: op.medicao.falharam, bcct: op.medicao.bcct, adversariais: op.medicao.adversariais, arquivos: op.medicao.arquivos, duracao_s: op.medicao.duracao_s, procedencia: op.medicao.procedencia }
     : null;
   const atual: Instantaneo = {
     rotulo,
-    descricao: op.descricaoAtual ?? 'Etapa L: correções AF, taxonomia no registro e Observatório',
+    descricao: op.descricaoAtual ?? 'Etapa R em andamento: branch de integração, com a main do app incorporada na Fase 0',
     commit: 'árvore de trabalho na geração',
     data: dataRef,
     procedencia: `registro compilado e documentos lidos na geração; testes: ${testesAtuais ? `medição de ${dataRef} (${ARQUIVO_MEDICAO})` : 'sem medição'}`,

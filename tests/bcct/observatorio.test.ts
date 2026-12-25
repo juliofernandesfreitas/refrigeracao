@@ -285,8 +285,8 @@ describe('Observatório · fila de pesquisa (BCCT-11 §4.1)', () => {
 });
 
 describe('Observatório · histórico e diferenças (I-21)', () => {
-  it('J, K, K+, K+ final e o atual (L), em ordem de data; na J o registro não tinha entradas', () => {
-    expect(o.historico.map((h) => h.rotulo)).toEqual(['J', 'K', 'K+', 'K+ final', 'L']);
+  it('J, K, K+, K+ final, L e o atual (R), em ordem de data; na J o registro não tinha entradas', () => {
+    expect(o.historico.map((h) => h.rotulo)).toEqual(['J', 'K', 'K+', 'K+ final', 'L', 'R']);
     expect(o.historico[0].registro.entradas).toBe(0);
     const datas = o.historico.map((h) => h.data.slice(0, 10));
     expect([...datas].sort()).toEqual(datas);
@@ -302,7 +302,15 @@ describe('Observatório · histórico e diferenças (I-21)', () => {
   it('K+ final → L: a taxonomia entra no registro (58 disciplinas) e os testes crescem', () => {
     const d = o.diferencas.find((x) => x.de === 'K+ final' && x.para === 'L')!;
     expect(d.criadas).toContain('+58 tx');
-    if (o.historico.at(-1)!.testes) expect(d.testes.find((t) => t.campo === 'total')!.depois).toBeGreaterThan(1063);
+    expect(d.testes.find((t) => t.campo === 'total')!.depois).toBe(1136);
+  });
+
+  it('RSV-0079: a etapa encerrada fica como foi medida; a medição nova só entra no instantâneo atual', () => {
+    const nova = { ...medicao!, data: '2099-01-01', total: 9999 };
+    const x = observar({ raizRepositorio: RAIZ, historico, medicao: nova });
+    expect(x.historico.find((h) => h.rotulo === 'L')).toEqual(historico.instantaneos.find((h) => h.rotulo === 'L'));
+    expect(x.historico.at(-1)).toMatchObject({ rotulo: 'R', data: '2099-01-01', testes: { total: 9999 } });
+    expect(historico.instantaneos.map((h) => h.rotulo)).not.toContain('R');
   });
 });
 

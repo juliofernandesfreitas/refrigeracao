@@ -39,7 +39,7 @@ As famílias não se somam. “No plano” é o valor contado à mão em 2026-12
 | I-18 | Pesquisa | Contradições abertas | BCCT-10 §6.1 e relações contradiz do registro | 7 na matriz (§6.1) e 0 relações contradiz no registro | 7 |
 | I-19 | Aplicação | Oportunidades por estado | 18 OPO registradas (BCCT-10 §5.3); 1 com entrada no registro | registrada: 17 · analisada: 1 · priorizada: 0 · aprovada: 0 · implementada: 0 · descartada: 0, de 18 oportunidades; o estado do registro tem precedência sobre o da tabela | 18 registradas; 0 analisadas, priorizadas ou descartadas (BCCT-11, §15.3) |
 | I-20 | Aplicação | Conhecimento sem aplicação prática | 21 entradas com E ≥ E2 | 21 de 21 entradas documentadas não têm uso no app (U0); cada uma é candidata a oportunidade, nunca obrigação | Não computável até o registro; hoje, lista manual na seção 5.2 |
-| I-21 | Evolução | Diferença entre versões | 5 instantâneos do registro (J, K, K+, K+ final, L) | J → K: 27 criadas, 0 retiradas, 0 mudanças de estado; K → K+: 0 criadas, 0 retiradas, 1 mudanças de estado; K+ → K+ final: 0 criadas, 0 retiradas, 0 mudanças de estado; K+ final → L: 1 criadas, 0 retiradas, 0 mudanças de estado | Não computável; hoje, os históricos de cada documento |
+| I-21 | Evolução | Diferença entre versões | 6 instantâneos do registro (J, K, K+, K+ final, L, R) | J → K: 27 criadas, 0 retiradas, 0 mudanças de estado; K → K+: 0 criadas, 0 retiradas, 1 mudanças de estado; K+ → K+ final: 0 criadas, 0 retiradas, 0 mudanças de estado; K+ final → L: 1 criadas, 0 retiradas, 0 mudanças de estado; L → R: 0 criadas, 0 retiradas, 0 mudanças de estado | Não computável; hoje, os históricos de cada documento |
 
 ### Notas dos indicadores
 
@@ -175,7 +175,8 @@ C3 escrito com C2 calculado: o BCCT-10 conta texto fora do registro (especifica�
 | K | 2026-12-10 | `5ab7803` | 40 | 0 | 5 | 179 | 14 (14) | — | 950 | 112 | 0 |
 | K+ | 2026-12-10 | `be76973` | 40 | 0 | 6 | 182 | 14 (14) | 24 | 1018 | 180 | 68 |
 | K+ final | 2026-12-13 | `1530c7c` | 40 | 0 | 8 | 187 | 14 (14) | 22 | 1063 | 225 | 112 |
-| L | 2026-12-25 | árvore de trabalho na geração | 98 | 0 | 8 | 189 | 14 (14) | 22 | 1446 | 338 | 132 |
+| L | 2026-12-17 | `dc8cc5e` | 98 | 0 | 8 | 189 | 14 (14) | 22 | 1136 | 298 | 132 |
+| R | 2026-12-25 | árvore de trabalho na geração | 98 | 0 | 8 | 189 | 14 (14) | 22 | 1447 | 339 | 132 |
 
 Testes medidos num contêiner de nuvem: as durações não descrevem o desempenho no celular. Procedência de cada linha em [`historico.json`](historico.json) e em [`diferencas.md`](diferencas.md).
 
