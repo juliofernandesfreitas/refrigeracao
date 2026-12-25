@@ -91,3 +91,14 @@ Todas as alterações relevantes do projeto Simulador Vulkan são registradas aq
 - **Somente documentação.** `10` (verdade do projeto, decisões, etapas, autorizações, benchmarks adiados, economia de cotas, próxima tarefa, transferência entre IAs, inclusão do Gemini), `09` (estado, pendências, ambiente), `05` (ADR-012), `04` e `07` (adiamento).
 - **Achados registrados:** a documentação não está na `main`; a `main` ganhou um visualizador 3D em Filament; o `apk.yml` publicaria *Releases* de qualquer branch listada no gatilho.
 
+---
+
+## [Integração com a `main` e CI] — 2026-12-25
+
+- **Branch:** `claude/simulador-integracao-main` (de `c68a5be`), PR 152 em rascunho para `feat/simulador-vulkan`. A `main` não foi alterada.
+- **Commits:** `338a587` (merge da `main` `e2c1af1`), `ecfec5c` (ABI), `dd8d55f` (CI).
+- **Conflitos:** `android/app/build.gradle` (`compileSdk 37` + `ndkVersion`; shaders do simulador + sufixo `.teste`) e `MainActivity.java` (os dois *plugins*). Juntados pelo Git e revisados: `android/build.gradle` (havia duas versões do Kotlin; ficou a 2.4.21) e `SimulatorScreen.tsx`.
+- **Regressão achada e corrigida:** o APK integrado perdia as bibliotecas de 32 bits e x86 e não instalaria em aparelhos 32-bit. A origem era o filtro de ABI da Parte 1.
+- **Criados:** `.github/workflows/simulador.yml`, `tools/simulador/auditar-apk.sh`.
+- **Preservado:** BCCT, BLE, `InstrumentosService`, `relogio/`, visualizador Filament, Canvas 2D e `apk.yml` idênticos à `main`. Nenhuma funcionalidade Vulkan nova.
+

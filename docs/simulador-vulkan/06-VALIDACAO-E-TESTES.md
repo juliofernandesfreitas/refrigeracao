@@ -2,7 +2,7 @@
 
 **Referência:** [`02-ARQUITETURA-VULKAN.md`](./02-ARQUITETURA-VULKAN.md), [`03-PLANO-IMPLEMENTACAO.md`](./03-PLANO-IMPLEMENTACAO.md) e [`07-BENCHMARKS.md`](./07-BENCHMARKS.md)  
 **Sequência atual:** Etapa 02A (Baseline) → Etapa 02B (PoC Vulkan) → Etapa 03 (5 Motores Científicos) → Etapas 04–07.  
-**Status atual:** suítes da V0.1 (Partes 1 e 2) executadas no ambiente remoto; nenhuma validação em aparelho físico ainda (histórico na seção 2).
+**Status atual:** suítes da V0.1 e da integração com a `main` executadas no ambiente remoto; nenhuma validação em aparelho físico (histórico na seção 2).
 
 ---
 
@@ -28,5 +28,9 @@
 | 2026-12-25 | `claude/zealous-maxwell-3om0h6` (V0.1 Parte 2) | `ctest` (host, lavapipe + *Validation Layers*) | 4/4 aprovados | Lógica pura (161 verificações), desenho fora da tela (51), ciclo de vida do motor em superfície *headless* (79). Zero mensagens das camadas. Repetido com AddressSanitizer/UBSan (sem detecção de vazamentos) aprovado; com ThreadSanitizer e LeakSanitizer os relatos apontaram só o driver lavapipe e a camada de validação. ASan/UBSan repetidos sobre o código final; ThreadSanitizer e LeakSanitizer são de antes dos ajustes finais (remoção de um *callback* sem uso no motor e *shader*). |
 | 2026-12-25 | idem | `npm test`, `npm run build`, `node tools/html-offline/montar.mjs` | 77 arquivos / 960 testes; build e HTML offline aprovados | 4 testes novos da ponte. O HTML offline foi montado, sem a verificação com Playwright da camada 1. |
 | 2026-12-25 | idem | `./gradlew assembleDebug assembleRelease testDebugUnitTest lintDebug` | BUILD SUCCESSFUL; 1 teste unitário Android; lint sem itens novos | `.spv` nos dois APKs; todas as `.so` com `LOAD` alinhado a 16 KB; `zipalign -c -P 16 4` aprovado; sem `libvulkan.so` no `NEEDED`. **Não executado em aparelho nem em emulador.** |
+
+| 2026-12-25 | `claude/simulador-integracao-main` (integração com a `main`, `dd8d55f`) | `npm test`, `npm run android`, `montar.mjs`, `ctest` | 88 arquivos / 1104 testes; HTML offline montado; `ctest` 4/4 | *Sanitizers* não repetidos: o código nativo do simulador não mudou na integração. |
+| 2026-12-25 | idem | `./gradlew assembleDebug assembleRelease testDebugUnitTest :visualizador:testReleaseUnitTest lintDebug` | BUILD SUCCESSFUL; `:app` 1 teste; visualizador 32 (debug) e 32 (release); lint sem itens novos (6 erros antigos ocultos por *baseline*) | Na primeira execução, `ZipSeguroTest.nomesComAcentoDoWindowsAntigo` **falhou**: o contêiner usava *locale* POSIX. Com `LANG=C.UTF-8` passou. |
+| 2026-12-25 | idem | `tools/simulador/auditar-apk.sh` e comparação com APK só da `main` | Aprovada: 12 `.so` de 64 bits com 16 KB em cada APK; mesmas permissões, SDKs e componentes da `main` | A comparação achou o APK integrado sem `armeabi-v7a`/`x86`/`x86_64`; corrigido em `ecfec5c`. O script reprova um APK sem `armeabi-v7a`. **Nada executado em aparelho ou emulador.** |
 
 *(Atualizar esta tabela obrigatoriamente a cada execução de testes a partir das Etapas 02A e 02B.)*

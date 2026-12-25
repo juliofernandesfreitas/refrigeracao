@@ -1,11 +1,11 @@
 # 04 — Estado Atual do Projeto
 
-**Última atualização:** 2026-12-25 (V0.1 — Parte 2 implementada e verificada só no ambiente remoto)  
+**Última atualização:** 2026-12-25 (integração com a `main` e CI de validação)  
 **Agente responsável pelo checkpoint:** Claude Code  
-**Branch ativa:** `claude/zealous-maxwell-3om0h6` (criada a partir de `feat/simulador-vulkan`, com *pull request* para ela)  
+**Branch ativa:** `claude/simulador-integracao-main` (PR 152 para `feat/simulador-vulkan`; inclui os commits do PR 151)  
 **Commit base da `main`:** `3cd7f5e`  
 **Último checkpoint anterior:** `3075d01` (V0.1 Parte 1)  
-**Status de implementação:** **V0.1 Parte 2 IMPLEMENTADA** (`SurfaceView`, *swapchain*, *pre-rotation*, 2D mínimo e ciclo de vida, por uma entrada de laboratório). Compila e passa nos testes do computador; **nada da parte Android foi executado em aparelho ou emulador**. O simulador do app continua no Canvas 2D (`rendererReady=false`). `REV-07` permanece aberta; `SwappyVk`, ADPF em uso, 3D, Vulkan Compute, motores científicos e merge na `main` seguem sem autorização.
+**Status de implementação:** V0.1 Partes 1 e 2 implementadas e **integradas com a `main`** em branch de trabalho (ADR-013). **Nada foi executado em aparelho ou emulador**; teste funcional e *benchmarks* adiados pelo proprietário e **não aprovados**. O simulador do app continua no Canvas 2D. `REV-07` aberta; partes seguintes, Vulkan Compute, motores científicos e merge na `main` sem autorização.
 
 ---
 
