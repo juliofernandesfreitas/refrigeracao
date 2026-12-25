@@ -34,6 +34,43 @@ Mensagem (`MessageClient`) no caminho `/refrigeracao/leituras`, cerca de 1 por s
   um envio de cada vez (sem fila). O relógio descarta mensagem com `t` mais de 15 s atrás ou mais velho que a última
   recebida (a internet pode atrasar ou trocar a ordem).
 
+## Testes de campo e alertas (rodam no celular)
+
+O pacote de leituras leva também `testes`: o estado dos três testes, os ajustes em uso, os 10 eventos mais novos e a
+resposta ao último comando. O relógio **só mostra**; quem julga é o celular (`src/core/testesCampo.ts`).
+
+```json
+"testes": {
+  "estanqueidade": { "estado": "rodando", "inicio": 1796700000000, "decorridoMs": 61000, "inicial": 300.0, "atual": 299.1,
+                     "semLeitura": false, "falhas": 1, "falhaMs": 7000, "maiorFalhaMs": 7000 },
+  "vacuo": { }, "elevacao": { },
+  "ajustes": { "alertasAtivos": true, "hpMax": 450, "estanqDuracaoMin": 15, "estanqLado": "HP" },
+  "eventos": [{ "id": "hpMax-1796700000000", "chave": "hpMax", "nivel": "Perigo", "titulo": "Pressão alta (HP)",
+                "detalhe": "460,0 psi", "momento": 1796700000000, "valor": "460,0 psi", "limite": "limite: 450,0" }],
+  "ultimoComando": { "id": "k3f9", "ok": false, "motivo": "Sem leitura de pressão" }
+}
+```
+
+(`vacuo` e `elevacao` têm os mesmos campos de `estanqueidade`; `ajustes` vai completo, ver `AjustesTestes`.)
+
+- `estado`: `pronto`, `rodando`, `pausado`, `aprovado`, `reprovado` ou `inconclusivo`.
+- Mais de 5 s sem leitura do instrumento é falha. Falhas acima de 10 % da duração, ou leitura que não volta em 2 min
+  depois do fim: `inconclusivo`. Leitura real que comprove a reprovação vale sempre. Queda entre celular e relógio não conta.
+- Celular antigo não manda `testes`: o relógio pede para atualizar o app do celular. Relógio antigo ignora o campo.
+
+### Comandos (relógio → celular)
+
+Mensagem no caminho `/refrigeracao/comando`:
+
+```json
+{ "id": "k3f9", "t": 1796700000000, "tipo": "teste", "teste": "estanqueidade", "acao": "iniciar" }
+{ "id": "k3fa", "t": 1796700000000, "tipo": "ajustes", "ajustes": { } }
+```
+
+- `acao`: `iniciar`, `pausar`, `retomar` ou `zerar`. `ajustes` vai completo.
+- `id` repetido não age duas vezes. Comando com `t` mais de 15 s atrás é recusado ("Comando atrasado").
+- A resposta vem em `ultimoComando`, no pacote seguinte (mandado na hora).
+
 ## Versão do relógio (relógio → celular)
 
 Ao abrir, o relógio grava o DataItem `/refrigeracao/relogio/versao` com `versaoCodigo` (long) e `versaoNome` (string).
@@ -68,5 +105,6 @@ Não depende de nada no relógio e serve também para a primeira instalação.
 
 - Ponte nativa: `android/app/src/main/java/app/refrigeracao/campo/RelogioPlugin.java` (plugin "Relogio").
 - Pacote de leituras: `src/relogio/pacote.ts`; envio a cada segundo: `src/relogio/ponte.ts`.
+- Testes e comandos: `src/relogio/testes.ts` e `src/core/testesCampo.ts` (guardados em `refrigeracao.testes.v1`).
 - Versões publicadas (GitHub Releases `relogio-N`): `src/relogio/versoes.ts`.
 - Tela: Aparelhos › Relógio (`src/ui/RelogioTela.tsx`).

@@ -15,6 +15,7 @@ import com.google.android.gms.wearable.DataItem;
 import com.google.android.gms.wearable.DataItemBuffer;
 import com.google.android.gms.wearable.DataMap;
 import com.google.android.gms.wearable.DataMapItem;
+import com.google.android.gms.wearable.MessageClient;
 import com.google.android.gms.wearable.Node;
 import com.google.android.gms.wearable.Wearable;
 import io.github.muntashirakon.adb.AdbStream;
@@ -37,6 +38,7 @@ import java.util.concurrent.TimeUnit;
  * Ponte com o app do relógio (Galaxy Watch, Wear OS) pela Data Layer do Google:
  *  - acha o relógio que tem o app (capacidade "refrigeracao_relogio") e lê a versão que ele gravou;
  *  - manda as leituras ao vivo (mensagem "/refrigeracao/leituras", JSON);
+ *  - recebe os comandos dos testes (mensagem "/refrigeracao/comando", JSON) e avisa a parte web (evento "comando");
  *  - atualiza o relógio: baixa o APK do relógio e manda pelo canal "/refrigeracao/apk".
  * O formato está em relogio/PROTOCOLO.md.
  */
@@ -44,6 +46,7 @@ import java.util.concurrent.TimeUnit;
 public class RelogioPlugin extends Plugin {
     private static final String CAPACIDADE = "refrigeracao_relogio";
     private static final String CAMINHO_LEITURAS = "/refrigeracao/leituras";
+    private static final String CAMINHO_COMANDO = "/refrigeracao/comando";
     private static final String CAMINHO_APK = "/refrigeracao/apk";
     private static final String CAMINHO_VERSAO = "/refrigeracao/relogio/versao";
     /** Procura o relógio de novo depois disso (ms), para não perguntar a cada leitura. */
@@ -57,6 +60,33 @@ public class RelogioPlugin extends Plugin {
     private List<Node> nos = new ArrayList<>();
     private long nosEm = 0;
     private volatile boolean atualizando = false;
+
+    private final MessageClient.OnMessageReceivedListener ouvinteComando = (m) -> {
+        if (!CAMINHO_COMANDO.equals(m.getPath())) return;
+        JSObject o = new JSObject();
+        o.put("json", new String(m.getData(), StandardCharsets.UTF_8));
+        // Guardado até a parte web estar pronta; ela recusa o comando que chegar velho.
+        notifyListeners("comando", o, true);
+    };
+
+    @Override
+    public void load() {
+        try {
+            Wearable.getMessageClient(getContext()).addListener(ouvinteComando);
+        } catch (Exception ignorado) { /* sem Google Play Services: não há relógio */ }
+    }
+
+    @Override
+    protected void handleOnDestroy() {
+        try {
+            Wearable.getMessageClient(getContext()).removeListener(ouvinteComando);
+        } catch (Exception ignorado) { /* nada a desligar */ }
+        super.handleOnDestroy();
+    }
+
+    /** Diz à parte web que este APK entrega os comandos do relógio (nos antigos este método não existe). */
+    @PluginMethod
+    public void recebeComandos(PluginCall call) { call.resolve(); }
 
     /** Relógios com o app, perto ou não (FILTER_ALL) — com "proximo" dizendo se dá para falar agora. */
     private List<Node> relogios(boolean forcar) throws Exception {

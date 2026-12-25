@@ -8,6 +8,7 @@ import type { SituacaoVacuometro } from '../bluetooth/vacuometroAoVivo';
 import { contasDoPainel } from '../bluetooth/painel';
 import { fluido as dadosFluido } from '../core/saturacao';
 import type { EscolhaFluido } from '../core/fluidoManifold';
+import type { EstadoTestesPacote } from './testes';
 
 export interface PacoteRelogio {
   v: 1;
@@ -32,6 +33,8 @@ export interface PacoteRelogio {
     micron?: number | null;
     bateria?: number | null;
   };
+  /** Testes de campo e alertas, que rodam no celular. Relógio antigo ignora; celular antigo não manda. */
+  testes?: EstadoTestesPacote;
 }
 
 /** Uma casa decimal basta no relógio e deixa a mensagem pequena. */
@@ -51,6 +54,7 @@ export function pacoteRelogio(
   cfg: EscolhaFluido & { altitude: number },
   agora: number,
   internet = false,
+  testes?: EstadoTestesPacote,
 ): PacoteRelogio {
   const p: PacoteRelogio = { v: 1, t: agora };
   // O relógio espera mais antes de mostrar "sem sinal" e avisa que está "pela internet".
@@ -78,10 +82,11 @@ export function pacoteRelogio(
       ? { conectado: true, micron: l.microns === null ? null : Math.round(l.microns), bateria: l.bateria === null ? null : Math.round(l.bateria) }
       : { conectado: ativo(v.estado, v.reconectando) };
   }
+  if (testes) p.testes = testes;
   return p;
 }
 
-/** Tem algum instrumento ligado (vale mandar a cada segundo)? */
-export function temInstrumento(m: SituacaoAoVivo | null, v: SituacaoVacuometro | null): boolean {
-  return !!((m && ativo(m.estado, m.reconectando)) || (v && ativo(v.estado, v.reconectando)));
+/** Tem algum instrumento ligado, ou teste rodando (vale mandar a cada segundo)? */
+export function temInstrumento(m: SituacaoAoVivo | null, v: SituacaoVacuometro | null, testeRodando = false): boolean {
+  return testeRodando || !!((m && ativo(m.estado, m.reconectando)) || (v && ativo(v.estado, v.reconectando)));
 }

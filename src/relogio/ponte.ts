@@ -10,6 +10,7 @@ import { ouvirManifold } from '../ui/ManifoldBluetooth';
 import { ouvirVacuometro } from '../ui/VacuometroTesto';
 import type { EscolhaFluido } from '../core/fluidoManifold';
 import { pacoteRelogio, temInstrumento } from './pacote';
+import { ControleTestes } from './testes';
 
 export interface RelogioVisto { id: string; nome: string; proximo: boolean }
 
@@ -36,7 +37,11 @@ interface PonteRelogio {
   /** Depuração sem fio: instala ou atualiza o app no relógio sem tocar nele. host/porta só se não achar sozinho. */
   instalarPorWifi(o: { url: string; host?: string; porta?: number }): Promise<void>;
   desconectarWifi(): Promise<void>;
+  /** Só existe no APK que sabe receber os comandos do relógio; no antigo, a chamada é recusada. */
+  recebeComandos(): Promise<void>;
   addListener(evento: 'andamento', f: (a: Andamento) => void): Promise<PluginListenerHandle>;
+  /** Comando do relógio para os testes de campo (APKs antigos não mandam). */
+  addListener(evento: 'comando', f: (c: { json: string }) => void): Promise<PluginListenerHandle>;
 }
 
 let ponteCache: Promise<PonteRelogio | null> | null = null;
@@ -57,7 +62,8 @@ export function ponteRelogio(): Promise<PonteRelogio | null> {
         parear: (o) => p.parear(o),
         instalarPorWifi: (o) => p.instalarPorWifi(o),
         desconectarWifi: () => p.desconectarWifi(),
-        addListener: (evento, f) => p.addListener(evento, f),
+        recebeComandos: () => p.recebeComandos(),
+        addListener: (evento: never, f: never) => p.addListener(evento, f),
       };
       return ponte;
     } catch {
@@ -76,9 +82,11 @@ export function ouvirEnvioRelogio(f: (n: number) => void): () => void {
   return () => { ouvintesEnvio.delete(f); };
 }
 
+const CHAVE_TESTES = 'refrigeracao.testes.v1';
+const lerGuardado = () => { try { return localStorage.getItem(CHAVE_TESTES); } catch { return null; } };
+
 let iniciada = false;
 
-/** Liga o envio ao relógio (uma vez por uso do app). lerCfg dá o gás e a altitude atuais do app. */
 /** Chegou só pela internet (relógio longe do Bluetooth, com 4G ou Wi-Fi)? APK antigo sem "perto": Bluetooth. */
 export const pelaInternet = (enviados: number, perto: number | undefined) => enviados > 0 && perto === 0;
 
@@ -93,6 +101,7 @@ export function intervaloEnvio(ligado: boolean, internet: boolean, falhasSeguida
   return internet ? 6000 : 3000;
 }
 
+/** Liga o envio ao relógio (uma vez por uso do app). lerCfg dá o gás e a altitude atuais do app. */
 export function iniciarPonteRelogio(lerCfg: () => EscolhaFluido & { altitude: number }): void {
   if (iniciada) return;
   iniciada = true;
@@ -101,6 +110,10 @@ export function iniciarPonteRelogio(lerCfg: () => EscolhaFluido & { altitude: nu
     if (!ponte) return;
     let m: SituacaoAoVivo | null = null;
     let v: SituacaoVacuometro | null = null;
+    const testes = new ControleTestes((json) => localStorage.setItem(CHAVE_TESTES, json), lerGuardado());
+    // APK antigo não ouve o relógio: sem o campo `testes`, o relógio pede para atualizar o app do celular.
+    let comandos = false;
+    ponte.recebeComandos().then(() => { comandos = true; }, () => undefined);
     let ultimoEnvio = 0;
     let falhasSeguidas = 0;
     let internet = false;
@@ -108,14 +121,15 @@ export function iniciarPonteRelogio(lerCfg: () => EscolhaFluido & { altitude: nu
     let enviandoDesde = 0;
     const passo = async () => {
       const agora = Date.now();
+      testes.tique(agora);
       if (enviandoDesde && agora - enviandoDesde < 10_000) return;
-      const ligado = temInstrumento(m, v);
+      const ligado = temInstrumento(m, v, testes.algumRodando());
       const intervalo = intervaloEnvio(ligado, internet, falhasSeguidas);
       if (agora - ultimoEnvio < intervalo - 50) return;
       ultimoEnvio = agora;
       enviandoDesde = agora;
       try {
-        const { enviados, perto } = await ponte.enviarLeituras({ json: JSON.stringify(pacoteRelogio(m, v, lerCfg(), agora, internet)) });
+        const { enviados, perto } = await ponte.enviarLeituras({ json: JSON.stringify(pacoteRelogio(m, v, lerCfg(), agora, internet, comandos ? testes.estado(agora) : undefined)) });
         falhasSeguidas = enviados > 0 ? 0 : falhasSeguidas + 1;
         internet = pelaInternet(enviados, perto);
         if (enviados !== entregues) { entregues = enviados; ouvintesEnvio.forEach((f) => f(enviados)); }
@@ -127,8 +141,10 @@ export function iniciarPonteRelogio(lerCfg: () => EscolhaFluido & { altitude: nu
     };
     // Cada leitura nova dispara o envio (o evento do Bluetooth não é adiado com a tela apagada, o temporizador do
     // WebView é); o temporizador de 1 s fica só para o sinal de vida quando nenhum instrumento está ligado.
-    ouvirManifold((s) => { m = s; void passo(); });
-    ouvirVacuometro((s) => { v = s; void passo(); });
+    ouvirManifold((s) => { m = s; testes.manifold(s, lerCfg()); void passo(); });
+    ouvirVacuometro((s) => { v = s; testes.vacuometro(s); void passo(); });
+    // A resposta sai na hora: o relógio só mostra o teste andando depois dela.
+    void ponte.addListener('comando', ({ json }) => { testes.receber(json, Date.now()); ultimoEnvio = 0; void passo(); }).catch(() => undefined);
     setInterval(() => { void passo(); }, 1000);
   })();
 }
