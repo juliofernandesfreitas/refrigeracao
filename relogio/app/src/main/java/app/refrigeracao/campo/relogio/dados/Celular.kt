@@ -78,6 +78,22 @@ object Celular {
                     bateria = v.numero("bateria")?.toInt(),
                 )
             },
+            alicate = o.optJSONObject("alicate")?.let { a ->
+                Alicate(
+                    conectado = a.optBoolean("conectado", false),
+                    posicao = a.texto("posicao"),
+                    funcao = a.texto("funcao"),
+                    texto = a.texto("texto"),
+                    valor = a.numero("valor"),
+                    unidade = a.texto("unidade"),
+                    casas = a.optInt("casas", 0).coerceIn(0, 4),
+                    escala = a.numero("escala"),
+                    min = a.numero("min"),
+                    max = a.numero("max"),
+                    auto = a.optBoolean("auto", false),
+                    avisos = a.optJSONArray("avisos")?.let { l -> List(l.length()) { l.optString(it) }.toSet() }.orEmpty(),
+                )
+            },
             // Campo estragado não pode apagar as leituras.
             testes = o.optJSONObject("testes")?.let { t -> runCatching { TestesCelular.ler(t) }.getOrNull() },
             quedasRecebidas = o.optJSONArray("quedasRecebidas")?.let { a -> List(a.length()) { a.optString(it) } }.orEmpty(),

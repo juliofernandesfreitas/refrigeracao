@@ -42,7 +42,7 @@ class Quedas(private val armazem: Armazem) {
         folga = 0L
         ultima = agora
         internet = l.internet
-        val conta = l.manifold?.conectado == true || l.vacuometro?.conectado == true || l.testes?.algumRodando == true
+        val conta = l.manifold?.conectado == true || l.vacuometro?.conectado == true || l.alicate?.conectado == true || l.testes?.algumRodando == true
         // Gravar a cada segundo gastaria bateria à toa.
         if (conta != interessa || (conta && agora - gravadaEm !in 0 until GRAVAR_MS)) {
             gravadaEm = agora

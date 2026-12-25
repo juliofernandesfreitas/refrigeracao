@@ -1,15 +1,18 @@
 /**
  * Ligação com o app do relógio pela ponte nativa "Relogio" (só no APK que tem a ponte).
- * Manda as leituras do manifold e do vacuômetro a cada segundo enquanto algum estiver ligado,
+ * Manda as leituras do manifold, do vacuômetro e do alicate a cada segundo enquanto algum estiver ligado,
  * e um sinal de vida a cada 3 s quando não, para o relógio saber que o celular está por perto.
  */
 import type { PluginListenerHandle } from '@capacitor/core';
 import type { SituacaoAoVivo } from '../bluetooth/manifoldAoVivo';
 import type { SituacaoVacuometro } from '../bluetooth/vacuometroAoVivo';
+import type { SituacaoAlicate } from '../bluetooth/alicateAoVivo';
+import { SEM_ESTATISTICA, type Estatistica } from '../bluetooth/cms061';
+import { ouvirSituacaoAlicate } from '../ui/AlicateBluetooth';
 import { ouvirManifold } from '../ui/ManifoldBluetooth';
 import { ouvirVacuometro } from '../ui/VacuometroTesto';
 import type { EscolhaFluido } from '../core/fluidoManifold';
-import { pacoteRelogio, temInstrumento } from './pacote';
+import { alicateDoPacote, pacoteRelogio, temInstrumento } from './pacote';
 import { VigiaInstrumento, anotarQuedas, lerQuedasDoRelogio, type Queda } from './quedas';
 import { ControleTestes, type EstadoTestesPacote } from './testes';
 
@@ -120,11 +123,13 @@ export function iniciarPonteRelogio(lerCfg: () => EscolhaFluido & { altitude: nu
     if (!ponte) return;
     let m: SituacaoAoVivo | null = null;
     let v: SituacaoVacuometro | null = null;
+    let a: SituacaoAlicate | null = null;
+    let estatistica: Estatistica = SEM_ESTATISTICA;
     const testes = new ControleTestes((json) => localStorage.setItem(CHAVE_TESTES, json), lerGuardado());
     // APK antigo não ouve o relógio: sem o campo `testes`, o relógio pede para atualizar o app do celular.
     let comandos = false;
     ponte.recebeComandos().then(() => { comandos = true; lerTestes = () => testes.estado(Date.now()); }, () => undefined);
-    const vigias = { manifold: new VigiaInstrumento('manifold'), vacuometro: new VigiaInstrumento('vacuometro') };
+    const vigias = { manifold: new VigiaInstrumento('manifold'), vacuometro: new VigiaInstrumento('vacuometro'), alicate: new VigiaInstrumento('alicate') };
     let confirmar: { ids: string[]; ate: number } = { ids: [], ate: 0 };
     let ultimoEnvio = 0;
     let falhasSeguidas = 0;
@@ -135,13 +140,13 @@ export function iniciarPonteRelogio(lerCfg: () => EscolhaFluido & { altitude: nu
       const agora = Date.now();
       testes.tique(agora);
       if (enviandoDesde && agora - enviandoDesde < 10_000) return;
-      const ligado = temInstrumento(m, v, testes.algumRodando());
+      const ligado = temInstrumento(m, v, testes.algumRodando(), a);
       const intervalo = intervaloEnvio(ligado, internet, falhasSeguidas);
       if (agora - ultimoEnvio < intervalo - 50) return;
       ultimoEnvio = agora;
       enviandoDesde = agora;
       try {
-        const pacote = pacoteRelogio(m, v, lerCfg(), agora, internet, comandos ? testes.estado(agora) : undefined);
+        const pacote = pacoteRelogio(m, v, lerCfg(), agora, internet, comandos ? testes.estado(agora) : undefined, a ? alicateDoPacote(a, estatistica, agora) : undefined);
         if (agora < confirmar.ate) pacote.quedasRecebidas = confirmar.ids;
         const { enviados, perto } = await ponte.enviarLeituras({ json: JSON.stringify(pacote) });
         falhasSeguidas = enviados > 0 ? 0 : falhasSeguidas + 1;
@@ -158,6 +163,8 @@ export function iniciarPonteRelogio(lerCfg: () => EscolhaFluido & { altitude: nu
     const anotar = (q: Queda | null) => { if (q) anotarQuedas([q]); };
     ouvirManifold((s) => { m = s; anotar(vigias.manifold.olhar(s)); testes.manifold(s, lerCfg()); void passo(); });
     ouvirVacuometro((s) => { v = s; anotar(vigias.vacuometro.olhar(s)); testes.vacuometro(s); void passo(); });
+    // O alicate lê umas 5 vezes por segundo; o passo segura o envio em 1 por segundo, sempre com a última leitura.
+    ouvirSituacaoAlicate((s, e) => { a = s; estatistica = e; anotar(vigias.alicate.olhar(s)); void passo(); });
     // A resposta sai na hora: o relógio só mostra o teste andando depois dela.
     void ponte.addListener('comando', ({ json }) => { testes.receber(json, Date.now()); ultimoEnvio = 0; void passo(); }).catch(() => undefined);
     void ponte.addListener('quedas', ({ json }) => {

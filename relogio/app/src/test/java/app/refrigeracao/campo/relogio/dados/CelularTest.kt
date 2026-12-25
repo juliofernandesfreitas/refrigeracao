@@ -91,4 +91,15 @@ class CelularTest {
         assertEquals(listOf("r-1", "r-2"), Celular.interpretar("""{"v":1,"t":1,"quedasRecebidas":["r-1","r-2"]}""").quedasRecebidas)
         assertEquals(emptyList<String>(), Celular.interpretar("""{"v":1,"t":1}""").quedasRecebidas)
     }
+
+    @Test
+    fun alicateComLeituraSemLeituraEAusente() {
+        val a = Celular.interpretar(
+            """{"v":1,"t":1,"alicate":{"conectado":true,"posicao":"aac","funcao":"Corrente alternada","texto":"12,34","valor":12.34,
+               "unidade":"A","casas":2,"escala":20,"min":9.0,"max":15.0,"auto":true,"avisos":["HOLD","NOVO"]}}""",
+        ).alicate!!
+        assertEquals(Alicate(true, "aac", "Corrente alternada", "12,34", 12.34, "A", 2, 20.0, 9.0, 15.0, true, setOf("HOLD", "NOVO")), a)
+        assertEquals(Alicate(true), Celular.interpretar("""{"v":1,"t":1,"alicate":{"conectado":true}}""").alicate)
+        assertNull(Celular.interpretar("""{"v":1,"t":1}""").alicate)
+    }
 }

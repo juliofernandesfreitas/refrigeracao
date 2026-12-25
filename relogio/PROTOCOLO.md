@@ -18,11 +18,18 @@ Mensagem (`MessageClient`) no caminho `/refrigeracao/leituras`, cerca de 1 por s
     "pBaixa": 119.0, "pAlta": 336.0, "tBaixa": 9.5, "tAlta": 38.0,
     "satBaixa": 4.1, "satAlta": 43.3, "sa": 5.4, "sr": 5.3, "bateria": 82
   },
-  "vacuometro": { "conectado": true, "micron": 1250, "bateria": 64 }
+  "vacuometro": { "conectado": true, "micron": 1250, "bateria": 64 },
+  "alicate": {
+    "conectado": true, "posicao": "aac", "funcao": "Corrente alternada", "texto": "12,34", "valor": 12.34, "unidade": "A",
+    "casas": 2, "escala": 20, "min": 9.8, "max": 15.1, "auto": true, "avisos": ["HOLD"]
+  }
 }
 ```
 
 - Pressões em **psi relativo**, temperaturas em **°C**, SA e SR em **K**, vácuo em **mícron**.
+- **Alicate:** `valor`, `escala`, `min` e `max` vão na `unidade` do visor, com `casas` decimais. `texto` é o do visor ("OL" na
+  sobrecarga, com `valor` null). `posicao`: `adc`, `aac`, `vdc`, `vac`, `mvdc`, `mvac`, `ohm`, `continuidade`, `diodo`,
+  `cap`, `hz`, `ncv` ou null. `avisos`: `HOLD`, `REL`, `BORNE`, `BATERIA`, `INRUSH`. O alicate lê umas 5 vezes por segundo; vai 1.
 - Qualquer campo pode faltar ou vir `null`: o relógio mostra `--`.
 - O relógio **não calcula** nada: saturação, SA e SR já vêm prontos do celular (uma fonte só de verdade).
 - Sem mensagem por 5 s, o relógio mostra "SEM SINAL DO CELULAR" e apaga os números.

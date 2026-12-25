@@ -61,4 +61,10 @@ class QuedasTest {
         q.chegou(ligado, 1_000); q.chegou(ligado, 3 * 3_600_000L)
         assertNull(mandadas(3 * 3_600_000L))
     }
+
+    @Test fun soOAlicateLigadoTambemConta() {
+        val a = Leituras(1, alicate = Alicate(true))
+        q.chegou(a, 1_000); q.chegou(a, 20_000)
+        assertEquals(1, mandadas(20_000)!!.length())
+    }
 }
