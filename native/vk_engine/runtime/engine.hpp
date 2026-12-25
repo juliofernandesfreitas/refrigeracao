@@ -17,7 +17,8 @@
 #include <thread>
 #include <vector>
 
-#include "render2d/tube_renderer.hpp"
+#include "render2d/cena.hpp"
+#include "render2d/renderer.hpp"
 #include "rhi/gpu_timer.hpp"
 #include "rhi/swapchain.hpp"
 #include "runtime/frame_governor.hpp"
@@ -56,6 +57,8 @@ struct EngineMetrics {
 };
 
 struct EngineConfig {
+    /** Cena do simulador (V0.2), ja decodificada; os shaders acima devem ser os da cena. Nulo = PoC de tubos. */
+    std::shared_ptr<const render2d::Scene> scene;
     std::vector<std::uint32_t> vertexShader;
     std::vector<std::uint32_t> fragmentShader;
     std::string pipelineCachePath;
@@ -188,7 +191,7 @@ private:
     // Estado exclusivo da thread de desenho.
     SurfaceFactory factory_;
     std::unique_ptr<rhi::Context> context_;
-    std::unique_ptr<render2d::TubeRenderer> renderer_;
+    std::unique_ptr<render2d::Renderer> renderer_;
     VkFormat rendererFormat_ = VK_FORMAT_UNDEFINED;
     std::unique_ptr<rhi::Swapchain> swapchain_;
     std::unique_ptr<rhi::GpuTimer> gpuTimer_;

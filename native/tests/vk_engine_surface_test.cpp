@@ -7,9 +7,11 @@
 #include <filesystem>
 #include <fstream>
 #include <functional>
+#include <iterator>
 #include <memory>
 #include <string>
 #include <thread>
+#include <vector>
 
 #include "rhi/swapchain.hpp"
 #include "runtime/engine.hpp"
@@ -287,6 +289,33 @@ void engineReportsSlowFramesInP95() {
     vkQueuePresentKHR = injected::realPresent;
 }
 
+// A cena do simulador (V0.2) no mesmo motor da PoC: desenha, redimensiona, reanexa e aceita gestos.
+void sceneLifecycle() {
+    std::ifstream file(std::string(REFSIM_TEST_DATA) + "/cena_referencia.bin", std::ios::binary);
+    const std::vector<std::uint8_t> bytes{std::istreambuf_iterator<char>(file), std::istreambuf_iterator<char>()};
+    auto scene = std::make_shared<render2d::Scene>();
+    std::string error;
+    CHECK(render2d::decodeScene(bytes, *scene, error));
+
+    runtime::EngineConfig c = config();
+    const Shaders shaders = loadShaders("scene");
+    c.vertexShader = shaders.vert;
+    c.fragmentShader = shaders.frag;
+    c.scene = scene;
+    Engine engine(std::move(c));
+    engine.setResumed(true);
+    CHECK(attach(engine));
+    CHECK(advances(engine));
+    engine.zoom(2.0F, 180.0F, 390.0F);
+    engine.pan(15.0F, -20.0F);
+    engine.resize(780, 360);
+    CHECK(advances(engine));
+    CHECK(engine.detachSurface(5s));
+    CHECK(attach(engine));
+    CHECK(advances(engine));
+    CHECK(engine.failureReason().empty());
+}
+
 }  // namespace
 
 int main() {
@@ -298,6 +327,7 @@ int main() {
     swapchainImagesFailure();
     swapchainImagesFailureInEngine();
     engineReportsSlowFramesInP95();
+    sceneLifecycle();
     CHECK(surfacesCreated > 20);
     CHECK(validationMessages == 0);
     return test::summary("vk_engine_surface_test");

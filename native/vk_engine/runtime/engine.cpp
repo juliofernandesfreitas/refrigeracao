@@ -3,6 +3,9 @@
 #include <algorithm>
 #include <utility>
 
+#include "render2d/scene_renderer.hpp"
+#include "render2d/tube_renderer.hpp"
+
 namespace refsim::runtime {
 namespace {
 
@@ -181,6 +184,8 @@ void Engine::publishState() {
 }
 
 void Engine::loop() {
+    // Antes do primeiro tamanho: a camera enquadra o mundo da cena (a PoC usa o padrao).
+    if (config_.scene) camera_.setWorld(config_.scene->width, config_.scene->height);
     for (;;) {
         Command command{};
         bool hasCommand = false;
@@ -404,7 +409,8 @@ bool Engine::recreate(std::string& error) {
     }
     if (!renderer_ || rendererFormat_ != format.format) {
         if (swapchain_) swapchain_->destroy();
-        renderer_ = std::make_unique<render2d::TubeRenderer>();
+        if (config_.scene) renderer_ = std::make_unique<render2d::SceneRenderer>(*config_.scene);
+        else renderer_ = std::make_unique<render2d::TubeRenderer>();
         const render2d::ShaderCode shaders{config_.vertexShader, config_.fragmentShader};
         if (!renderer_->init(*context_, format.format, VK_IMAGE_LAYOUT_PRESENT_SRC_KHR, shaders,
                              config_.pipelineCachePath, error)) {
