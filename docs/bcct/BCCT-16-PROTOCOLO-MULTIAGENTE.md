@@ -1,6 +1,6 @@
 # BCCT-16 · Protocolo multiagente e plano da etapa R
 
-**Base de Conhecimento Científico e Técnico (BCCT)** · versão 1.3 · 2026-12-25
+**Base de Conhecimento Científico e Técnico (BCCT)** · versão 1.4 · 2026-12-25
 
 | Campo | Valor |
 |---|---|
@@ -94,7 +94,7 @@ Regras da base:
 | 2 | **Propagação de incertezas** aparece só em R-A | R-A implementa o método (GUM e Monte Carlo). R-B fornece as incertezas dos instrumentos e os exemplos de referência publicados |
 | 3 | **Verificação matemática** feita por quem escreveu o código é autoverificação | R-A escreve os testes de unidade; os casos de referência que contam são de R-B |
 | 4 | **Integração com a BCCT** | Só R-A mexe em esquemas, validador e compilador. R-B pede mudanças por escrito |
-| 5 | **“Expansão científica”** não tem limite | Restringir ao que a R precisa: PB-001, PB-013, PB-068, PB-070, PB-071, PQ-01 e PQ-03. O resto vai para a fila do Programa B |
+| 5 | **“Expansão científica”** não tem limite | Restringir ao que a R precisa: PB-001, PB-013, PB-068, PB-070, PB-071, PQ-01 e PQ-03. O resto vai para a fila do Programa B. **Vale o §9:** a lista é prioridade inicial da tarefa, não limite |
 | 6 | **“Dados experimentais”** | IA não faz experimentos. R-B levanta dados **publicados**, com condições, incerteza e licença |
 
 **O que a divisão não resolve:** dois agentes de IA concordarem não valida nada. O Antigravity pode rodar modelos diferentes, inclusive Claude; por isso cada entrega declara a ferramenta e o modelo. Tudo continua R0 e A0 até haver revisão humana, e a VC só sobe com experimento ou campo.
@@ -246,7 +246,7 @@ O que for reproduzível decide-se com teste. O que for científico decide-se com
 | Referência inventada por IA | Fonte só entra aberta, com página; a outra frente reabre. O que não for conferido fica “a confirmar” |
 | Oráculo que copia a implementação | Script sem importar `tools/bcct/referencia/` nem `src/`; teste confere |
 | CoolProp tratado como dado independente | A tabela do app vem dele: a comparação conta só como grau “implementação” |
-| Expansão sem fim da R-B | Lista fechada de investigações (seção 4, item 5) |
+| Expansão sem fim da R-B | Cada tarefa tem escopo e critério de aceitação; o que surgir fora dele entra na fila, sem limite ao objetivo científico (§9). Texto anterior: “Lista fechada de investigações (seção 4, item 5)” |
 | Bancada boa lida como diagnóstico validado | Todo relatório separa verificação de validação |
 
 ---
@@ -273,6 +273,29 @@ Aprovar este plano libera a **Fase 0**. As fases seguintes esperam o seu aceite 
 
 ---
 
+## 9. Objetivo científico permanente e escopo operacional (regra permanente)
+
+Autorizada pelo Júlio em 2026-12-25. Onde as seções 1 a 8 sugerirem um limite à expansão, vale esta.
+
+**A expansão científica da BCCT não possui limites artificiais de abrangência, de profundidade nem de quantidade de investigações.** As listas de pesquisas existentes são prioridades iniciais, não limites definitivos. A divisão de responsabilidades entre os agentes existe para acelerar o desenvolvimento, sem restringir a expansão científica.
+
+| | Objetivo científico permanente | Escopo operacional |
+|---|---|---|
+| O que é | O que a BCCT busca | O que uma tarefa entrega agora |
+| Limite | Nenhum | Frente, objetivo, arquivos, contrato, critério de aceitação e autorização (§6.2) |
+| Muda | Só por decisão do Júlio | A cada tarefa |
+| Terminar | Não termina | Termina quando o critério é atendido |
+
+Novas investigações, disciplinas, subdisciplinas, modelos e oportunidades científicas podem ser incorporados continuamente, por qualquer frente, respeitando:
+
+1. **Rastreabilidade:** recebem ID e registro, sem reaproveitar número; investigação nova entra no [BCCT-11](BCCT-11-PLANO-DE-EXPANSAO-ENCICLOPEDICA.md) ou no [BCCT-07](BCCT-07-PLANO-DE-PESQUISA.md), disciplina ou subdisciplina no [BCCT-09](BCCT-09-TAXONOMIA-CIENTIFICA-ENCICLOPEDICA.md), oportunidade como `OPO`.
+2. **Validação:** entrar na base não valida nem autoriza uso; os estados continuam separados, e IA não é fonte.
+3. **Coordenação:** a frente propõe, o integrador numera e registra (§5.3 e §5.4), e a proposta não amplia sozinha a tarefa em andamento. Executá-la depende de autorização.
+
+Registrar uma ideia não exige esperar a etapa atual terminar.
+
+---
+
 ## Histórico de revisões
 
 | Versão | Data | Alteração |
@@ -281,3 +304,4 @@ Aprovar este plano libera a **Fase 0**. As fases seguintes esperam o seu aceite 
 | 1.1 | 2026-12-25 | Aceite da Fase 0 (B0 = `f72a7dc`) e abertura da Fase 1 com as recomendações 3 a 7. Situação anterior: “só a Fase 0 está aprovada” |
 | 1.2 | 2026-12-25 | §8: item 2 resolvido (auditoria externa sobre `2640281`) e etapa L aprovada com ressalvas. Situação anterior do item 2: “continua pendente” |
 | 1.3 | 2026-12-25 | §8: registrado que o ChatGPT não reexecutou a suíte completa de forma independente (RSV-0072) |
+| 1.4 | 2026-12-25 | §9: expansão científica sem limites artificiais e separação entre objetivo permanente e escopo operacional; notas no §4 (ajuste 5) e no §7 (riscos) |
