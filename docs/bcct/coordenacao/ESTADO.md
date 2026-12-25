@@ -7,7 +7,7 @@ Leia primeiro: [`CLAUDE.md`](../../../CLAUDE.md), este arquivo e o [BCCT-16](../
 | Fase | **2 · Paralelo**, aberta pelo Júlio em 2026-12-25. A Fase 1 está encerrada; as fases 3 e 4 não foram abertas |
 | Base comum (B0) | `f72a7dc`, em `bcct/r-integracao`, aceita pelo Júlio |
 | Frente R-A (Claude Code) | Contratos **0.3 em vigor**; GRZ-0013 a 0024, propagação de incerteza, gerador do banco sintético e métricas integrados. Contrato C8, da máquina sem falha, integrado **como proposta**: não vale para documento real |
-| Frente R-B (Antigravity) | **Ativa:** o Júlio informou a volta em 2026-12-25. Tarefa: [fila F2-RB-2](tarefas/F2-rb-2-fila-acumulada.md) (RSV-0090), começando pelos itens 6 e 7 |
+| Frente R-B (Antigravity) | **Ativa:** o Júlio informou a volta em 2026-12-25. Entregou a [fila F2-RB-2](tarefas/F2-rb-2-fila-acumulada.md) (PR #175, **não integrado**). Tarefa: [F2-RB-3](tarefas/F2-rb-3-ajustes-da-tabela.md), cinco ajustes na tabela de sentidos |
 | Integração | Cada merge em `bcct/r-integracao` depende de autorização do Júlio |
 | Sessão integradora | Uma só publica em `bcct/r-integracao`: a do Claude Code que abriu os PRs #154 e #155 (`session_01AfHunu9yqKt9rb8g2SPfvS`), autorizada pelo Júlio em 2026-12-25. Outra sessão propõe a mudança ao Júlio e não faz push nesta branch |
 | CI | `.github/workflows/bcct.yml`: só valida |
@@ -69,3 +69,5 @@ As decisões do Júlio estão no [BCCT-16](../BCCT-16-PROTOCOLO-MULTIAGENTE.md),
 | 2026-12-25 | Claude Code, integração | PR #171 integrado (`a83ea40`), sem revisão cruzada; RSV-0093 aberta |
 | 2026-12-25 | Júlio | Informou que o Antigravity voltou |
 | 2026-12-25 | Claude Code, integração | Frente R-B reaberta. A fila passou a listar todos os lugares que repetem a matriz do diagnóstico, não só o código |
+| 2026-12-25 | Antigravity | Fila F2-RB-2 entregue: tabela de sentidos v1, máquina sem falha, sete fontes e 14 defeitos da R-A (`1b680c4`, PR #175) |
+| 2026-12-25 | Claude Code, integração | Entrega conferida nos PDFs: 192 magnitudes e 22 valores de referência conferem; cinco ajustes pedidos na F2-RB-3 |
