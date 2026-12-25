@@ -1,6 +1,7 @@
 package app.refrigeracao.campo.simulador
 
 import android.util.Log
+import androidx.activity.ComponentActivity
 import androidx.annotation.Keep
 import com.getcapacitor.JSObject
 import com.getcapacitor.Plugin
@@ -11,7 +12,7 @@ import java.util.concurrent.ExecutorService
 import java.util.concurrent.Executors
 
 /**
- * Plugin Capacitor da infraestrutura nativa Vulkan do simulador (V0.1 - Parte 1).
+ * Plugin Capacitor da infraestrutura nativa Vulkan do simulador (V0.1 - Parte 2).
  *
  * Executa a sondagem de capacidades Vulkan fora da UI thread para nao interferir
  * no frame pacing de 120 Hz do WebView nem nas leituras BLE / Wear OS.
@@ -25,6 +26,105 @@ class SimuladorVulkanPlugin : Plugin() {
     private val probeExecutor: ExecutorService = Executors.newSingleThreadExecutor { runnable ->
         Thread(runnable, "SimuladorVulkanProbe").apply { isDaemon = true }
     }
+
+    /** PoC aberta, se houver. Lida e escrita apenas na thread de interface. */
+    private var host: SimuladorSurfaceHost? = null
+
+    /** Abre a PoC 2D de laboratorio. Nao muda o motor do simulador, que segue no Canvas 2D. */
+    @PluginMethod
+    fun openPoc(call: PluginCall) {
+        val appContext = context.applicationContext
+        try {
+            probeExecutor.execute {
+                try {
+                    val caps = NativeVulkanBridge.queryCapabilities(appContext, false)
+                    if (!caps.optBoolean("pocAvailable", false)) {
+                        call.resolve(pocResult(false, caps.optString("reason", "unsupported")))
+                        return@execute
+                    }
+                    val vertex = appContext.assets.open("shaders/tube.vert.spv").use { it.readBytes() }
+                    val fragment = appContext.assets.open("shaders/tube.frag.spv").use { it.readBytes() }
+                    activity.runOnUiThread { openOnUiThread(call, vertex, fragment) }
+                } catch (t: Throwable) {
+                    Log.e(TAG, "Falha ao abrir a PoC 2D", t)
+                    call.resolve(pocResult(false, "${t.javaClass.simpleName}: ${t.message ?: "unknown"}"))
+                }
+            }
+        } catch (t: Throwable) {
+            Log.e(TAG, "Executor indisponivel em SimuladorVulkan.openPoc()", t)
+            call.resolve(pocResult(false, "plugin_exception"))
+        }
+    }
+
+    private fun openOnUiThread(call: PluginCall, vertex: ByteArray, fragment: ByteArray) {
+        if (host != null) {
+            call.resolve(pocResult(true, "already_open"))
+            return
+        }
+        val componentActivity = activity as? ComponentActivity
+        if (componentActivity == null || componentActivity.isFinishing) {
+            call.resolve(pocResult(false, "activity_unavailable"))
+            return
+        }
+        try {
+            val created = SimuladorSurfaceHost(componentActivity, object : SimuladorSurfaceHost.Listener {
+                override fun onReady() = emit("ready", "")
+                override fun onFallback(reason: String) = emit("fallbackActivated", reason)
+                override fun onClosed() {
+                    host = null
+                    emit("closed", "")
+                }
+                override fun onMetrics(metrics: JSObject) = notifyListeners("metrics", metrics)
+            })
+            // Guardado antes de abrir: uma falha durante a abertura ja passa por onClosed.
+            host = created
+            if (created.open(vertex, fragment)) {
+                call.resolve(pocResult(true, ""))
+            } else {
+                host = null
+                call.resolve(pocResult(false, "engine_creation_failed"))
+            }
+        } catch (t: Throwable) {
+            Log.e(TAG, "Falha ao montar a tela da PoC 2D", t)
+            host?.close()
+            host = null
+            call.resolve(pocResult(false, "${t.javaClass.simpleName}: ${t.message ?: "unknown"}"))
+        }
+    }
+
+    @PluginMethod
+    fun closePoc(call: PluginCall) {
+        activity.runOnUiThread {
+            host?.close()
+            call.resolve(pocResult(false, ""))
+        }
+    }
+
+    @PluginMethod
+    fun setPaused(call: PluginCall) {
+        val paused = call.getBoolean("paused", false) ?: false
+        activity.runOnUiThread {
+            host?.setPaused(paused)
+            call.resolve(pocResult(host != null, ""))
+        }
+    }
+
+    override fun handleOnPause() {
+        super.handleOnPause()
+        host?.setResumed(false)
+    }
+
+    override fun handleOnResume() {
+        super.handleOnResume()
+        host?.setResumed(true)
+    }
+
+    private fun emit(type: String, reason: String) {
+        notifyListeners("event", JSObject().put("type", type).put("reason", reason))
+    }
+
+    private fun pocResult(open: Boolean, reason: String): JSObject =
+        JSObject().put("open", open).put("reason", reason)
 
     @PluginMethod
     fun capabilities(call: PluginCall) {
@@ -60,6 +160,7 @@ class SimuladorVulkanPlugin : Plugin() {
     }
 
     override fun handleOnDestroy() {
+        activity.runOnUiThread { host?.close() }
         probeExecutor.shutdown()
         super.handleOnDestroy()
     }

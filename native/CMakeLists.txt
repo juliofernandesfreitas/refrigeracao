@@ -97,7 +97,11 @@ if(ANDROID)
 
     # REV-01 / ADR-010: NAO linkar -lvulkan nem simbolos ADPF diretamente para preservar minSdk 24.
     # O carregamento de libvulkan.so e libandroid.so (ADPF) ocorre dinamicamente via dlopen/dlsym.
+    # Os ponteiros globais do volk tem os nomes das funcoes Vulkan: nao podem ser exportados pela .so.
+    target_link_options(refrigeracao_sim PRIVATE "-Wl,--exclude-libs,ALL")
+
     target_link_libraries(refrigeracao_sim PRIVATE
+        refsim_engine
         android
         log
         dl

@@ -388,7 +388,6 @@ void Engine::fail(const std::string& reason) {
         failure_ = reason;
     }
     publishState();
-    if (config_.onFailure) config_.onFailure();
 }
 
 void Engine::release() {

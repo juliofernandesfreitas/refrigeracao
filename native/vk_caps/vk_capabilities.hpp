@@ -33,7 +33,7 @@ struct VulkanLoaderTable {
 /** Resultado completo e autocontido da sondagem inicial de capacidades Vulkan e ADPF. */
 struct VulkanCapabilities {
     std::uint32_t abiVersion = 1U;
-    std::string stage = "V0.1-parte1-infra-caps";
+    std::string stage = "V0.1-parte2-surface-2d";
 
     bool nativeLoaded = true;
     bool vulkanLoaderAvailable = false;
@@ -41,7 +41,7 @@ struct VulkanCapabilities {
     bool avp2022Compliant = false;
     bool blocklisted = false;
     bool softwareGpu = false;
-    bool rendererReady = false;  // V0.1 Parte 1: apenas deteccao; renderizador entra nas proximas partes.
+    bool rendererReady = false;  // O simulador segue no Canvas 2D; a Parte 2 so tem a PoC de laboratorio.
 
     std::string fallback = "canvas2d";
     std::string reason = "uninitialized";

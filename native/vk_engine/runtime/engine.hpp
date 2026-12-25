@@ -41,7 +41,6 @@ struct EngineConfig {
     bool enableValidation = false;
     std::atomic<std::uint32_t>* validationMessages = nullptr;
     std::vector<const char*> instanceExtensions;  // VK_KHR_surface e a da plataforma
-    std::function<void()> onFailure;              // chamado uma vez, na thread de desenho
 };
 
 /** Cria a superficie da plataforma na thread de desenho; VK_NULL_HANDLE indica falha. */

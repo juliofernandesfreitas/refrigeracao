@@ -1,6 +1,9 @@
 apply plugin: 'com.android.application'
 apply plugin: 'org.jetbrains.kotlin.android'
 
+// SPIR-V gerado pelo CMake (native/cmake/CompileShaders.cmake), um diretorio por tipo de build.
+def shaderAssets = { String type -> layout.buildDirectory.dir("generated/refsim-shaders/$type").get().asFile }
+
 android {
     namespace = "app.refrigeracao.campo"
     compileSdk = rootProject.ext.compileSdkVersion
@@ -49,11 +52,29 @@ android {
         }
     }
     buildTypes {
+        debug {
+            externalNativeBuild { cmake { arguments "-DREFSIM_SHADER_OUTPUT_DIR=${shaderAssets('debug')}/shaders" } }
+        }
         release {
+            externalNativeBuild { cmake { arguments "-DREFSIM_SHADER_OUTPUT_DIR=${shaderAssets('release')}/shaders" } }
             signingConfig = System.getenv("ANDROID_CHAVE_ARQUIVO") ? signingConfigs.release : signingConfigs.debug
             minifyEnabled false
             proguardFiles getDefaultProguardFile('proguard-android.txt'), 'proguard-rules.pro'
         }
+    }
+}
+
+android.sourceSets {
+    debug.assets.srcDirs += shaderAssets('debug')
+    release.assets.srcDirs += shaderAssets('release')
+}
+
+// Os assets (e o lint) so podem ser lidos depois de o CMake gerar os .spv.
+tasks.configureEach { task ->
+    ['Debug', 'Release'].each { variant ->
+        boolean readsAssets = task.name == "merge${variant}Assets" ||
+                (task.name.toLowerCase().contains('lint') && task.name.contains(variant))
+        if (readsAssets) task.dependsOn("externalNativeBuild${variant}")
     }
 }
 
