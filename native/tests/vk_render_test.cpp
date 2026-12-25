@@ -1,4 +1,5 @@
 // Desenha o circuito sintetico numa imagem (lavapipe + Validation Layers) e confere os pixels.
+#include <algorithm>
 #include <atomic>
 #include <cstdlib>
 #include <cstring>
@@ -138,6 +139,15 @@ int main() {
             if (b > 8 && b < inside - 40) ++transition;
         }
         CHECK(transition <= 2);
+
+        // As setas de fluxo tambem tem borda suavizada: nenhum salto brusco entre pixels vizinhos no eixo.
+        const auto row = static_cast<std::uint32_t>(at.y);
+        int largestStep = 0;
+        for (std::uint32_t x = 1; x + 1 < kW; ++x) {
+            largestStep = std::max(largestStep, std::abs(close.brightness(x + 1, row) - close.brightness(x, row)));
+        }
+        std::cout << "maior salto entre pixels no eixo: " << largestStep << '\n';
+        CHECK(largestStep <= 90);
     }
 
     context.reset();

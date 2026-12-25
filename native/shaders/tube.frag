@@ -59,7 +59,11 @@ void main() {
 
     // Fluido: cor do mapa continuo com pulsos que mostram o sentido do fluxo.
     float inner = halfWidth * 0.68;
-    float pulse = smoothstep(0.55, 1.0, fract(s * 70.0 - pc.view.w * 1.2 + abs(across) * 0.35));
+    float phase = s * 70.0 - pc.view.w * 1.2 + abs(across) * 0.35;
+    float wave = fract(phase);
+    // A volta de fract() e um degrau: a ponta da seta se apaga em 1,5 pixel em vez de serrilhar.
+    float edge = clamp(1.5 * fwidth(phase), 1e-4, 0.3);
+    float pulse = smoothstep(0.55, 1.0 - edge, wave) * (1.0 - smoothstep(1.0 - edge, 1.0, wave));
     vec3 fluid = texture(colorMap, s).rgb * (0.72 + 0.28 * round_) + vec3(0.22) * pulse + vec3(0.18) * gloss;
 
     float inside = clamp(0.5 - (d - inner) / aa, 0.0, 1.0);
