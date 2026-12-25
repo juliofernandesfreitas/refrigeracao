@@ -9,6 +9,7 @@ Leia primeiro: [`CLAUDE.md`](../../../CLAUDE.md), este arquivo e o [BCCT-16](../
 | Frente R-A (Claude Code) | Contratos C2, C3, C4 e C6 escritos na branch `bcct/r-a-bancada` (versão 0.1, `7d1c106`, PR #155, rascunho). Espera a revisão da R-B |
 | Frente R-B (Antigravity) | **Tarefa autorizada: revisar os contratos**, na branch `bcct/r-b-oraculos`, criada a partir de `bcct/r-a-bancada`. A pesquisa e os oráculos são da Fase 2 e ainda não foram liberados |
 | Integração | Cada merge em `bcct/r-integracao` depende de autorização do Júlio |
+| Sessão integradora | Uma só publica em `bcct/r-integracao`: a do Claude Code que abriu os PRs #154 e #155 (`session_01AfHunu9yqKt9rb8g2SPfvS`), autorizada pelo Júlio em 2026-12-25. Outra sessão propõe a mudança ao Júlio e não faz push nesta branch |
 | CI | `.github/workflows/bcct.yml`: só valida |
 
 ## Auditoria externa: questão encerrada
@@ -32,3 +33,4 @@ Confirmado pelo Júlio em 2026-12-25: a auditoria externa contemplou o commit **
 | 2026-12-25 | Claude Code | CI, `AGENTS.md` e correção da RSV-0079 (`4fa76ea`) |
 | 2026-12-25 | Claude Code | Contratos da Fase 1, versão 0.1 (`7d1c106`, PR #155) |
 | 2026-12-25 | Júlio | Confirmou que a auditoria externa cobriu `2640281`; L aprovada com ressalvas; aguardar a revisão do Antigravity antes da Fase 2 |
+| 2026-12-25 | Júlio | Autorizou a regra da expansão científica (BCCT-16 §9, `00e641e`) e definiu a sessão integradora única |
