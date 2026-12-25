@@ -2,18 +2,12 @@
   "$schema": "https://json-schema.org/draft/2020-12/schema",
   "$id": "https://bcct.invalid/bancada/oraculo.schema.json",
   "title": "C2 · Oráculo",
-  "description": "Resposta esperada, gerada ou transcrita fora do motor avaliado (BCCT-12 §7.9). Depois de congelado não muda: uma versão nova aponta a anterior em substitui.",
+  "description": "Resposta esperada, gerada ou transcrita fora do motor avaliado (BCCT-12 §7.9). Depois de congelado não muda: uma versão nova aponta a anterior em substitui. Os arquivos do conjunto reservado não têm C2 público: ver C7.",
   "type": "object",
-  "additionalProperties": false,
+  "$ref": "comum.schema.json#/$defs/cabecalho",
   "required": [
     "contrato",
-    "versao_do_contrato",
-    "id",
-    "versao",
-    "ficticio",
     "situacao",
-    "data",
-    "autor",
     "grandezas",
     "origem",
     "independencia",
@@ -22,153 +16,65 @@
     "dependencias",
     "fontes",
     "dominio",
-    "limitacoes",
-    "substitui"
+    "dominio_pendencias"
   ],
   "properties": {
-    "contrato": {
-      "const": "C2"
-    },
-    "versao_do_contrato": {
-      "const": "0.1"
-    },
-    "id": {
-      "type": "string",
-      "pattern": "^[a-z0-9]+(-[a-z0-9]+)*$"
-    },
-    "versao": {
-      "type": "integer",
-      "minimum": 1
-    },
-    "ficticio": {
-      "description": "true só em exemplo de teste: nunca é evidência.",
-      "type": "boolean"
-    },
-    "situacao": {
-      "enum": [
-        "proposto",
-        "congelado",
-        "superado"
-      ]
-    },
-    "data": {
-      "type": "string",
-      "pattern": "^\\d{4}-(0[1-9]|1[0-2])-(0[1-9]|[12]\\d|3[01])$"
-    },
-    "autor": {
-      "type": "object",
-      "additionalProperties": false,
-      "required": [
-        "frente",
-        "ferramenta"
-      ],
-      "properties": {
-        "frente": {
-          "enum": [
-            "R-A",
-            "R-B"
-          ]
-        },
-        "ferramenta": {
-          "type": "string",
-          "minLength": 1,
-          "pattern": "\\S"
-        }
-      }
-    },
+    "contrato": {"const": "C2"},
+    "situacao": {"$ref": "comum.schema.json#/$defs/situacao"},
     "grandezas": {
+      "description": "Uma por coluna da saída.",
       "type": "array",
       "minItems": 1,
       "items": {
         "type": "object",
         "additionalProperties": false,
-        "required": [
-          "nome",
-          "grz",
-          "unidade"
-        ],
+        "required": ["nome", "coluna", "papel", "grz", "unidade"],
         "properties": {
-          "nome": {
-            "type": "string",
-            "minLength": 1,
-            "pattern": "\\S"
+          "nome": {"$ref": "comum.schema.json#/$defs/texto"},
+          "coluna": {"type": "string", "pattern": "^[A-Za-z][A-Za-z0-9_]*$"},
+          "papel": {
+            "description": "entrada: coordenada do domínio; resposta: valor esperado; rotulo: texto que identifica a linha, não conferido.",
+            "enum": ["entrada", "resposta", "rotulo"]
           },
           "grz": {
-            "anyOf": [
-              {
-                "type": "string",
-                "pattern": "^GRZ-(\\d{4}|[1-9]\\d{4,})$"
-              },
-              {
-                "type": "null"
-              }
-            ]
+            "description": "null só com grz_justificativa.",
+            "anyOf": [{"$ref": "https://bcct.invalid/esquemas/comum.schema.json#/$defs/idGRZ"}, {"type": "null"}]
           },
-          "unidade": {
-            "type": "string",
-            "minLength": 1,
-            "pattern": "\\S"
+          "grz_justificativa": {"$ref": "comum.schema.json#/$defs/texto"},
+          "unidade": {"anyOf": [{"$ref": "comum.schema.json#/$defs/texto"}, {"type": "null"}]},
+          "tolerancia": {
+            "description": "Obrigatória na resposta, e só nela.",
+            "type": "object",
+            "additionalProperties": false,
+            "required": ["natureza", "forma", "valor", "justificativa"],
+            "properties": {
+              "natureza": {"description": "Os três tipos da etapa K+.", "enum": ["computacional", "erro-de-modelo", "incerteza-experimental"]},
+              "forma": {"enum": ["absoluta", "relativa", "meio-ultimo-algarismo"]},
+              "valor": {
+                "description": "Na unidade da resposta; fração em relativa; null em meio-ultimo-algarismo.",
+                "anyOf": [{"$ref": "comum.schema.json#/$defs/decimal"}, {"type": "null"}]
+              },
+              "justificativa": {"$ref": "comum.schema.json#/$defs/texto"}
+            }
           }
         }
       }
     },
     "origem": {
       "description": "script: calculado por código próprio; solucao-analitica: resultado exato; dado-publicado: transcrito da fonte. Resposta de IA nunca é origem.",
-      "enum": [
-        "script",
-        "solucao-analitica",
-        "dado-publicado"
-      ]
+      "enum": ["script", "solucao-analitica", "dado-publicado"]
     },
-    "independencia": {
-      "enum": [
-        "matematica",
-        "implementacao",
-        "dados",
-        "modelo",
-        "experimento",
-        "campo"
-      ]
-    },
-    "justificativa_da_independencia": {
-      "description": "O que é diferente do que está sendo avaliado, e o que é comum aos dois.",
-      "type": "string",
-      "minLength": 20
-    },
-    "script": {
-      "type": "object",
-      "additionalProperties": false,
-      "required": [
-        "arquivo",
-        "sha256"
-      ],
-      "properties": {
-        "arquivo": {
-          "type": "string",
-          "pattern": "^[A-Za-z0-9_][A-Za-z0-9_./-]*$"
-        },
-        "sha256": {
-          "type": "string",
-          "pattern": "^[0-9a-f]{64}$"
-        }
-      }
-    },
+    "independencia": {"enum": ["matematica", "implementacao", "dados", "modelo", "experimento", "campo"]},
+    "justificativa_da_independencia": {"description": "O que é diferente do que está sendo avaliado, e o que é comum aos dois.", "type": "string", "minLength": 20},
+    "script": {"$ref": "comum.schema.json#/$defs/arquivo"},
     "saida": {
       "type": "object",
       "additionalProperties": false,
-      "required": [
-        "arquivo",
-        "sha256"
-      ],
+      "required": ["arquivo", "sha256", "formato"],
       "properties": {
-        "arquivo": {
-          "type": "string",
-          "pattern": "^[A-Za-z0-9_][A-Za-z0-9_./-]*$"
-        },
-        "sha256": {
-          "type": "string",
-          "pattern": "^[0-9a-f]{64}$"
-        }
+        "arquivo": {"$ref": "https://bcct.invalid/esquemas/comum.schema.json#/$defs/caminho"},
+        "sha256": {"$ref": "https://bcct.invalid/esquemas/comum.schema.json#/$defs/sha256"},
+        "formato": {"const": "csv"}
       }
     },
     "dependencias": {
@@ -177,109 +83,24 @@
       "items": {
         "type": "object",
         "additionalProperties": false,
-        "required": [
-          "nome",
-          "versao"
-        ],
-        "properties": {
-          "nome": {
-            "type": "string",
-            "minLength": 1,
-            "pattern": "\\S"
-          },
-          "versao": {
-            "type": "string",
-            "minLength": 1,
-            "pattern": "\\S"
-          }
-        }
+        "required": ["nome", "versao"],
+        "properties": {"nome": {"$ref": "comum.schema.json#/$defs/texto"}, "versao": {"$ref": "comum.schema.json#/$defs/texto"}}
       }
     },
-    "fontes": {
-      "type": "array",
-      "minItems": 1,
-      "items": {
-        "type": "object",
-        "additionalProperties": false,
-        "required": [
-          "ref",
-          "local"
-        ],
-        "properties": {
-          "ref": {
-            "description": "Chave de uma fonte em bcct/fontes/.",
-            "type": "string",
-            "pattern": "^[A-Z][A-Z0-9]*(-[A-Z0-9]+)*$"
-          },
-          "local": {
-            "description": "Seção, tabela ou equação e página. “a confirmar” só em documento proposto.",
-            "type": "string",
-            "minLength": 1,
-            "pattern": "\\S"
-          },
-          "nota": {
-            "type": "string",
-            "minLength": 1,
-            "pattern": "\\S"
-          }
-        }
+    "direitos": {
+      "description": "Obrigatório em dado-publicado: por que a saída transcrita pode ficar num repositório público (BCCT-11 §3.7).",
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["situacao", "nota"],
+      "properties": {
+        "situacao": {"enum": ["dominio-publico", "licenca-aberta", "autorizado", "fatos-com-citacao", "a-confirmar"]},
+        "nota": {"$ref": "comum.schema.json#/$defs/texto"}
       }
     },
-    "dominio": {
-      "type": "string",
-      "minLength": 1,
-      "pattern": "\\S"
-    },
-    "limitacoes": {
-      "type": "array",
-      "minItems": 1,
-      "items": {
-        "type": "string",
-        "minLength": 1,
-        "pattern": "\\S"
-      }
-    },
-    "substitui": {
-      "anyOf": [
-        {
-          "type": "object",
-          "additionalProperties": false,
-          "required": [
-            "versao",
-            "motivo"
-          ],
-          "properties": {
-            "versao": {
-              "type": "integer",
-              "minimum": 1
-            },
-            "motivo": {
-              "type": "string",
-              "minLength": 1,
-              "pattern": "\\S"
-            }
-          }
-        },
-        {
-          "type": "null"
-        }
-      ]
-    }
+    "fontes": {"type": "array", "minItems": 1, "items": {"$ref": "comum.schema.json#/$defs/fonte"}},
+    "dominio": {"anyOf": [{"$ref": "https://bcct.invalid/esquemas/comum.schema.json#/$defs/dominio"}, {"type": "null"}]},
+    "dominio_pendencias": {"$ref": "comum.schema.json#/$defs/pendenciasDeDominio"}
   },
-  "allOf": [
-    {
-      "if": {
-        "properties": {
-          "origem": {
-            "const": "script"
-          }
-        }
-      },
-      "then": {
-        "required": [
-          "script"
-        ]
-      }
-    }
-  ]
+  "allOf": [{"if": {"properties": {"origem": {"const": "script"}}}, "then": {"required": ["script"]}}],
+  "unevaluatedProperties": false
 }
