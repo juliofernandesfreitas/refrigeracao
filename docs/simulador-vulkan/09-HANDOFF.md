@@ -1,8 +1,8 @@
 # 09 — Handoff (Registro Autocontido de Continuidade entre Agentes de IA)
 
 > [!IMPORTANT]
-> **LEITURA OBRIGATÓRIA PARA QUALQUER AGENTE (Google Antigravity, Claude Code, OpenAI Codex, ChatGPT):**  
-> Este arquivo foi redigido para permitir a continuidade integral do projeto utilizando **exclusivamente o repositório e a pasta `docs/simulador-vulkan/`**, sem depender de nenhum histórico de conversa anterior. Antes de executar qualquer ação, leia este arquivo na íntegra e verifique a seção **16. Restrições e Autorizações Vigentes**.
+> **LEITURA OBRIGATÓRIA PARA QUALQUER AGENTE (Google Antigravity, Claude Code, OpenAI Codex, ChatGPT, Gemini):**  
+> Este arquivo foi redigido para permitir a continuidade integral do projeto utilizando **exclusivamente o repositório e a pasta `docs/simulador-vulkan/`**, sem depender de nenhum histórico de conversa anterior. **A pasta não existe na `main`**: veja a branch certa na seção 4. Antes de executar qualquer ação, leia este arquivo na íntegra e verifique a seção **16. Restrições e Autorizações Vigentes**.
 
 ---
 
@@ -32,16 +32,18 @@ Evoluir o simulador existente no aplicativo **Refrigeração** (`juliofernandesf
 ## 3. Etapa Atual e Última Atividade Concluída
 
 - **Etapa atual:** **V0.1 — Parte 2 implementada** (PoC 2D de laboratório), sem teste em aparelho.
-- **Última atividade concluída:** motor 2D portátil (`native/vk_engine/`), `SurfaceView` com *swapchain* e *pre-rotation*, gestos e ciclo de vida no Android, métodos `openPoc`/`closePoc`/`setPaused`, botão "Teste PoC Vulkan (Lab)" no Laboratório. O Canvas 2D continua sendo o motor do simulador (`rendererReady=false`).
-- **Próxima etapa (aguardando autorização):** testar a PoC no Galaxy S25 Ultra; depois, partes seguintes da V0.1 (`SwappyVk`, ADPF, `DEVICE_LOST`, 3D, Compute).
+- **Última atividade concluída:** V0.1 Parte 2 (PR 151) e registro de coordenação em [`10-COORDENACAO-CHATGPT.md`](./10-COORDENACAO-CHATGPT.md).
+- **Em andamento:** revisão e incorporação do PR 151 pelo proprietário.
+- **Próxima etapa recomendada (aguarda autorização):** integração com a `main` e CI de validação — instrução completa em [`10`](./10-COORDENACAO-CHATGPT.md) §9. Modelo intermediário (Sonnet), esforço médio.
+- **Adiado:** benchmarks físicos (ADR-012).
 
 ---
 
 ## 4. Branch e Commit de Referência
 
-- **Branch de trabalho desta parte:** `claude/zealous-maxwell-3om0h6`, com *pull request* para `feat/simulador-vulkan`.
-- **Commit base na `main`:** `3cd7f5e`. A `main` avançou depois (71 commits até `e2c1af1` em 2026-12-25), com conflito em `android/app/build.gradle` e `MainActivity.java`.
-- **Checkpoint anterior:** `3075d01` (V0.1 Parte 1).
+- **Trabalho mais novo:** `claude/zealous-maxwell-3om0h6`, [PR 151](https://github.com/juliofernandesfreitas/refrigeracao/pull/151) (rascunho) para `feat/simulador-vulkan`. Se o PR já foi incorporado, use `feat/simulador-vulkan`.
+- **Commit base na `main`:** `3cd7f5e`. A `main` está em `e2c1af1` (2026-12-25), 71 commits à frente, com o visualizador 3D (Filament) e conflito em `android/app/build.gradle` e `MainActivity.java`.
+- **Checkpoint integrado:** `3075d01` (V0.1 Parte 1).
 - **Último commit:** consultar `git log -n 1 --oneline`.
 
 ---
@@ -107,7 +109,7 @@ cd android && ./gradlew assembleDebug assembleRelease testDebugUnitTest lintDebu
 
 ## 11. Decisões Técnicas e Respectivas Justificativas
 
-Formalizadas em [`05-DECISOES-TECNICAS.md`](./05-DECISOES-TECNICAS.md) (ADR-001 a ADR-011; a ADR-011 cobre a Parte 2). Aplicadas na V0.1 Parte 1:
+Formalizadas em [`05-DECISOES-TECNICAS.md`](./05-DECISOES-TECNICAS.md) (ADR-001 a ADR-012; a 011 cobre a Parte 2 e a 012, o adiamento dos *benchmarks*). Aplicadas na V0.1 Parte 1:
 - `dlopen` dinâmico de `libvulkan.so` e `dlsym` de ADPF (REV-01) — `minSdk 24` sem falha de carregamento;
 - Kotlin `2.2.21` + `c++_shared` (REV-02), ELF 16 KB verificado (REV-03);
 - Plugin opcional: a camada TypeScript cai no Canvas 2D se o plugin, a `.so` ou a ABI faltarem, ou em timeout de 3 s; opção manual de forçar Canvas 2D via `localStorage`;
@@ -131,27 +133,29 @@ Formalizadas em [`05-DECISOES-TECNICAS.md`](./05-DECISOES-TECNICAS.md) (ADR-001 
 ## 13. Pendências e Riscos
 
 - **`REV-07`** (revisão técnica independente externa) continua aberta;
-- **Teste físico** das Partes 1 e 2 no Galaxy S25 Ultra;
-- **CI:** `.github/workflows/apk.yml` não é disparado nesta branch; o *runner* precisará de NDK `28.2.13676358` + CMake `3.31.6` antes de qualquer merge;
-- **Merge futuro:** conflitos com a `main` (`android/app/build.gradle`, `MainActivity.java`);
-- **Partes seguintes da V0.1:** `SwappyVk`, ADPF, `DEVICE_LOST` completo, 3D, Compute;
-- **Etapa 02A:** coleta do baseline físico (não bloqueia o desenvolvimento);
+- **Teste funcional** da PoC no Galaxy S25 Ultra: sem data (o proprietário adiou os *benchmarks*; sobre o teste funcional não decidiu);
+- **Benchmarks físicos (02A e 02B): adiados** — a 02B não pode ser aprovada e a Etapa 03 segue bloqueada (ADR-012);
+- **CI:** nenhuma checagem roda no PR 151. **Não** acrescentar branches ao `apk.yml`: o passo de *Releases* publicaria APKs do simulador;
+- **Merge futuro:** conflitos com a `main`; a `main` tem um segundo motor 3D (Filament) — decisão de arquitetura em aberto;
+- **Partes seguintes da V0.1:** 3D, *compute*, `SwappyVk`, ADPF, `DEVICE_LOST` completo;
+- **Revisão do código da Parte 2:** feita só pelo próprio autor;
 - **Riscos:** fragmentação de drivers (mitigada por AVP 2022 + blocklist + fallback), aquecimento (ADPF), aumento do APK.
 
 ---
 
 ## 14. Próxima Ação Exata
 
-1. Instalar o APK de depuração no Galaxy S25 Ultra: Simulador › Laboratório › "Teste PoC Vulkan (Lab)". Conferir desenho, pinça e arrasto, giro nas quatro posições, segundo plano e volta, botão voltar, e anotar o que a tela mostrar (FPS, P95, CPU).
-2. Com o resultado, decidir sobre as partes seguintes da V0.1.
-3. Antes de qualquer merge: resolver os conflitos com a `main`, ajustar o CI e resolver `REV-07`.
+1. Proprietário: revisar o PR 151 e autorizar (ou não) a etapa de [`10`](./10-COORDENACAO-CHATGPT.md) §9.
+2. Agente: com a autorização, executar a instrução de §9.1 — não começar antes.
+3. Sem data: teste da PoC no aparelho (Simulador › Laboratório › "Teste PoC Vulkan (Lab)": desenho, pinça, arrasto, giro, segundo plano, voltar, FPS/P95/CPU).
+4. Antes de qualquer merge na `main`: conflitos resolvidos, CI verde, `REV-07` e autorização expressa.
 
 ---
 
 ## 15. Instruções para Reprodução do Ambiente
 
 ```bash
-git fetch origin && git checkout claude/zealous-maxwell-3om0h6   # ou feat/simulador-vulkan, após o merge do pull request
+git fetch origin && git checkout claude/zealous-maxwell-3om0h6   # ou feat/simulador-vulkan, após o merge do PR 151
 npm ci
 sdkmanager "ndk;28.2.13676358" "cmake;3.31.6"   # Android SDK com cmdline-tools
 sudo apt-get install -y mesa-vulkan-drivers vulkan-validationlayers libvulkan-dev glslc spirv-tools
@@ -161,15 +165,49 @@ npm run android
 cd android && ./gradlew assembleDebug
 ```
 
+**Só em ambiente com rede restrita:** liberar `jitpack.io`. Se `repo.maven.apache.org` for bloqueado, salve fora do repositório como `mirror.init.gradle` e use `./gradlew -I mirror.init.gradle ...`:
+
+```groovy
+def troca = { repos ->
+    repos.withType(org.gradle.api.artifacts.repositories.MavenArtifactRepository).configureEach { r ->
+        if (r.url.toString().contains('repo.maven.apache.org')) r.url = 'https://maven-central.storage-download.googleapis.com/maven2/'
+    }
+}
+beforeSettings { s -> troca(s.pluginManagement.repositories) }
+allprojects { troca(buildscript.repositories); troca(repositories) }
+```
+
+**APK de teste que instala ao lado do app atual** (nesta branch, sem a `main` integrada). Salve como `poc-suffix.init.gradle`, rode `npm run android` e depois `VERSAO_NOME=poc-vulkan ./gradlew -I poc-suffix.init.gradle assembleDebug`:
+
+```groovy
+allprojects { p ->
+    p.plugins.withId('com.android.application') {
+        p.android.buildTypes.debug.applicationIdSuffix = '.poc'
+    }
+}
+```
+
+No app de teste, desligar a atualização automática: um pacote web mais novo da `main` esconderia o botão da PoC.
+
 ---
 
 ## 16. Restrições e Autorizações Vigentes
 
 - **AUTORIZADO:** documentação em `docs/simulador-vulkan/`; script de baseline 02A; **V0.1 — Partes 1 e 2** (ver ADR-011 sobre a autorização da Parte 2).
 - **NÃO AUTORIZADO ATÉ NOVA AUTORIZAÇÃO EXPRESSA:**
+  - reiniciar o projeto, simplificar a arquitetura ou descartar funcionalidades;
   - partes seguintes da V0.1, renderização avançada, **Vulkan Compute**, **motores científicos**;
   - merge na `main`;
   - alterar comportamento da BCCT, BLE ou Wear OS;
   - sobrescrever documentação histórica;
   - inventar medições;
   - registrar credenciais ou segredos.
+- **ADIADO PELO PROPRIETÁRIO:** benchmarks físicos (ADR-012).
+
+---
+
+## 17. Coordenação, Economia de Cotas e Transferência
+
+Tudo em [`10-COORDENACAO-CHATGPT.md`](./10-COORDENACAO-CHATGPT.md): decisões (§4), etapas (§5), autorizações (§6), benchmarks adiados (§7), modelo e esforço por tipo de tarefa (§8), próxima tarefa com instrução pronta (§9) e passagem entre ChatGPT, Gemini, Claude Code, Antigravity e Codex (§10).
+
+Regra do proprietário: **nada essencial pode depender só do histórico de conversa de uma IA**; documentação em português, versionada no GitHub.

@@ -83,3 +83,11 @@ Todas as alterações relevantes do projeto Simulador Vulkan são registradas aq
 - **Erros encontrados e corrigidos:** pontas das setas de fluxo serrilhadas no zoom (teste novo de salto entre pixels).
 - **Ambiente:** o `jitpack.io` (dependência `libadb-android`, já existente) foi liberado na rede do ambiente remoto, com aprovação do responsável; o Maven Central foi acessado pelo espelho do Google, por um *init script* fora do repositório.
 - **Pendências:** teste no Galaxy S25 Ultra físico; `REV-07`; CI; conflitos com a `main`.
+
+---
+
+## [Coordenação] — 2026-12-25 — Registro de Decisões, Cotas e Transferência entre IAs
+
+- **Somente documentação.** `10` (verdade do projeto, decisões, etapas, autorizações, benchmarks adiados, economia de cotas, próxima tarefa, transferência entre IAs, inclusão do Gemini), `09` (estado, pendências, ambiente), `05` (ADR-012), `04` e `07` (adiamento).
+- **Achados registrados:** a documentação não está na `main`; a `main` ganhou um visualizador 3D em Filament; o `apk.yml` publicaria *Releases* de qualquer branch listada no gatilho.
+

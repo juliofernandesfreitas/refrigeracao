@@ -86,3 +86,12 @@ Este documento é **cumulativo e imutável**. Decisões anteriores nunca são ap
   6. A PoC abre em tela cheia sobre a WebView, só pelo botão do Laboratório. `rendererReady` continua `false` e a ABI continua `1` (apenas campos e métodos novos, como `pocAvailable`);
   7. Os ponteiros globais do `volk` não são exportados pela `.so` (`--exclude-libs,ALL`).
 - **Consequências:** a `librefrigeracao_sim.so` de *release* passou de ~57 KB para ~222 KB; compilar os testes do computador agora exige `glslc`, `spirv-opt`, um driver Vulkan (lavapipe serve) e as *Validation Layers*.
+
+---
+
+## ADR-012 — Adiamento dos Benchmarks Físicos
+- **Data:** 2026-12-25
+- **Status:** Decidida pelo proprietário
+- **Decisão:** A Etapa 02A e as medições de desempenho, térmica, memória e bateria no Galaxy S25 Ultra ficam adiadas, sem data.
+- **Consequências:** Os critérios de aprovação da 02B não são dispensados: ela não pode ser declarada aprovada e a Etapa 03 (ADR-009) continua bloqueada até haver medições ou autorização expressa em contrário. Nenhuma meta de desempenho é considerada comprovada. Trabalho verificável no computador pode seguir, se autorizado.
+
