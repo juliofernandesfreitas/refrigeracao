@@ -15,6 +15,22 @@ export interface Novidade {
 
 export const NOVIDADES: readonly Novidade[] = [
   {
+    id: '2026-12-25 04:15',
+    versao: '0.1.173',
+    titulo: 'Relógio: o teste não para quando o sinal cai',
+    itens: [
+      'Estanqueidade e vácuo agora rodam no celular. O relógio comanda e mostra: se ele perder o sinal, o teste continua.',
+      'Se faltar leitura demais, o resultado é "Faltou leitura", e não aprovado.',
+      'O relógio vibra e avisa o alarme ou o fim do teste mesmo com a tela apagada.',
+      'Aparelhos › Relógio mostra as quedas de sinal das últimas 24 horas, com botão para compartilhar.',
+      'Página nova no relógio: Alicate, com corrente, tensão e resistência em letra grande, mínimo e máximo.',
+      'Sem sinal, os números do relógio viram "--" em vez de ficar parados na tela.',
+      'Corrigido: o vácuo não é mais aprovado com pressão velha do vacuômetro.',
+      'O teste de elevação do vácuo saiu do relógio.',
+      'Precisa do APK novo no celular e da versão nova no relógio.',
+    ],
+  },
+  {
     id: '2026-12-24 15:10',
     versao: '0.1.169',
     titulo: 'Alicate: capacitância só no automático',

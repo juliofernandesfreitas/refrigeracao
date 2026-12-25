@@ -1,5 +1,7 @@
 package app.refrigeracao.campo.relogio.temas.leitura
 
+import app.refrigeracao.campo.relogio.temas.comum.SemSinal
+import app.refrigeracao.campo.relogio.temas.comum.AVISOS_DESLIGADOS
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
 import androidx.compose.foundation.layout.Arrangement
@@ -47,12 +49,11 @@ import app.refrigeracao.campo.relogio.temas.comum.TA
 import app.refrigeracao.campo.relogio.temas.comum.cabeNaTela
 import app.refrigeracao.campo.relogio.temas.comum.toque
 import app.refrigeracao.campo.relogio.temas.comum.valorUnidade
-import app.refrigeracao.campo.relogio.temas.novos.alternarElevacao
+import app.refrigeracao.campo.relogio.temas.novos.PaginaAlicate
 import app.refrigeracao.campo.relogio.temas.novos.quando
-import app.refrigeracao.campo.relogio.temas.novos.situacaoElevacao
 import app.refrigeracao.campo.relogio.temas.novos.situacaoEstanq
 import app.refrigeracao.campo.relogio.temas.novos.situacaoVacuo
-import app.refrigeracao.campo.relogio.temas.novos.zerarElevacao
+import app.refrigeracao.campo.relogio.temas.novos.nivelVacuo
 
 /*
  * Tema "Leitura Fácil": feito para ler de relance no pulso, com luva e sol. Cada tela mostra no máximo dois
@@ -86,9 +87,9 @@ fun PaginaLeitura(p: Pagina) {
             Pagina.Manifold -> Manifold()
             Pagina.Manifold02 -> Manifold02()
             Pagina.Temperaturas -> Temperaturas()
+            Pagina.Alicate -> PaginaAlicate()
             Pagina.Estanqueidade -> Estanqueidade()
             Pagina.Vacuometro -> Vacuometro()
-            Pagina.Elevacao -> Elevacao()
             Pagina.Alertas -> Alertas()
             Pagina.Sistema -> Sistema()
             Pagina.Tile -> Resumo()
@@ -124,7 +125,7 @@ private fun Tela(titulo: String, conteudo: @Composable ColumnScope.() -> Unit) {
             Modifier.align(Alignment.BottomCenter).padding(bottom = 12f.cw)
                 .background(Color.Black, RoundedCornerShape(50)).border(1.5.dp, Ambar, RoundedCornerShape(50))
                 .padding(horizontal = 3f.cw, vertical = 1.2f.cw),
-        ) { T("Sem sinal do celular", 5f, cor = Ambar, peso = FontWeight.Bold) }
+        ) { T(c.textoSemSinal, 5f, cor = Ambar, peso = FontWeight.Bold) }
     }
 }
 
@@ -310,8 +311,8 @@ private fun Vacuometro() {
     val meta = v.metaAtingida()
     Tela("Vácuo") {
         Grande("Mícrons", F.micron(v.micron()), "µ", Verde, tamanho = NUMERO_UNICO, corValor = if (meta) Verde else Color.White)
-        Situacao(situacaoVacuo(c), if (meta || v.concluido) Nivel.Ok else Nivel.Info)
-        T(F.crono(v.tempoMostrado(c.agora) / 1000L), 9f, Modifier.cabeNaTela(), peso = FontWeight.Bold)
+        Situacao(situacaoVacuo(c), nivelVacuo(c))
+        T(F.crono(v.tempoMostrado(c.agora)), 9f, Modifier.cabeNaTela(), peso = FontWeight.Bold)
         Esp(1.2f)
         BotoesTeste(v.cronometro.rodando, { v.alternar(System.currentTimeMillis()) }, { v.zerar() })
         Dica("detalhes")
@@ -322,29 +323,7 @@ private fun Vacuometro() {
     }
 }
 
-// ---------------------------------------------------------------- 7. Elevação (vácuo com a bomba isolada)
-
-@Composable
-private fun Elevacao() {
-    val c = LocalContexto.current
-    val el = c.monitor.elevacao
-    val (sit, nivel) = situacaoElevacao(c)
-    Tela("Elevação") {
-        Situacao(sit, nivel)
-        Grande("Subida do vácuo", el.delta()?.let { F.sinal(it).substringBefore(',') } ?: "--", "µ", Verde)
-        T(F.crono(el.cronometro.segundos(c.agora)), 9f, Modifier.cabeNaTela(), peso = FontWeight.Bold)
-        Esp(1.2f)
-        BotoesTeste(el.cronometro.rodando, { alternarElevacao(c) }, { zerarElevacao(c) })
-        Dica("detalhes")
-        Detalhe("Taxa", el.taxa(c.agora)?.let { F.sinal(it) + " µ/min" } ?: "--")
-        Detalhe("Inicial", F.inteiro(el.inicial) + " µ")
-        Detalhe("Atual", F.inteiro(el.atual()) + " µ")
-        Detalhe("Limite", F.milhar(el.limite.toLong()) + " µ")
-        Detalhe("Bomba", if (el.isolada) "Isolada" else "Ligada", if (el.isolada) Verde else Ambar)
-    }
-}
-
-// ---------------------------------------------------------------- 8. Alertas
+// ---------------------------------------------------------------- 7. Alertas
 
 @Composable
 private fun Alertas() {
@@ -352,6 +331,7 @@ private fun Alertas() {
     val al = c.monitor.alertas
     val eventos = al.eventos
     Tela(if (al.contagem > 0) "Alertas (${al.contagem})" else "Alertas") {
+        if (!c.avisosLigados) T(AVISOS_DESLIGADOS, 5f, Modifier.cabeNaTela(), cor = Ambar, peso = FontWeight.Bold)
         if (eventos.isEmpty()) {
             Icone(Ic.Check, 14f, Verde, traco = 2.6f)
             Esp(1.6f)
@@ -376,7 +356,7 @@ private fun Alertas() {
     }
 }
 
-// ---------------------------------------------------------------- 9. Sistema
+// ---------------------------------------------------------------- 8. Sistema
 
 @Composable
 private fun Sistema() {
@@ -424,7 +404,7 @@ private fun LinhaChave(rotulo: String, ligado: Boolean, aoMudar: (Boolean) -> Un
     Esp(1.6f)
 }
 
-// ---------------------------------------------------------------- 10. Resumo (página "Tile")
+// ---------------------------------------------------------------- 9. Resumo (página "Tile")
 
 @Composable
 private fun Resumo() {
@@ -455,7 +435,7 @@ private fun Celula(rotulo: String, valor: String, cor: Color) {
     }
 }
 
-// ---------------------------------------------------------------- 11. Mostrador
+// ---------------------------------------------------------------- 10. Mostrador
 
 @Composable
 private fun Mostrador() {
@@ -479,5 +459,6 @@ private fun Mostrador() {
             Esp(1f)
             T(c.bateriaRelogio?.let { "Relógio $it%" } ?: "", 4.8f, cor = Apagado)
         }
+        if (c.semSinal) SemSinal(Modifier.align(Alignment.BottomCenter).padding(bottom = 8f.cw))
     }
 }

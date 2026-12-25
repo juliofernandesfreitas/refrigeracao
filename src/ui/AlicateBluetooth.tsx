@@ -83,6 +83,17 @@ export function conectarAlicateAoAbrir(): Promise<void> {
   });
 }
 
+/**
+ * Avisa cada mudança do alicate, com o mínimo e o máximo desde que conectou (envio ao relógio) e se o app está passando
+ * por outras funções (essas leituras não valem). Não liga nada sozinho.
+ */
+export function ouvirSituacaoAlicate(f: (s: SituacaoAlicate, e: Estatistica, trocando: boolean) => void): () => void {
+  const g = (s: SituacaoAlicate) => f(s, estatistica, trocando);
+  ouvintes.add(g);
+  if (conexao) g(conexao.situacao());
+  return () => { ouvintes.delete(g); };
+}
+
 export function useAlicate(): SituacaoAlicate {
   const a = alicate();
   const [s, setS] = useState(() => a.situacao());

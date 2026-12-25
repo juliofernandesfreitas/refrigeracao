@@ -9,8 +9,8 @@ import java.util.Locale
 
 /** As 11 páginas de cada tema, na ordem do pager. */
 enum class Pagina(val titulo: String) {
-    Painel("Painel"), Manifold("Manifold"), Manifold02("Manifold 02"), Temperaturas("Temperaturas"),
-    Estanqueidade("Estanqueidade"), Vacuometro("Vacuômetro"), Elevacao("Elevação"), Alertas("Alertas"),
+    Painel("Painel"), Manifold("Manifold"), Manifold02("Manifold 02"), Temperaturas("Temperaturas"), Alicate("Alicate"),
+    Estanqueidade("Estanqueidade"), Vacuometro("Vacuômetro"), Alertas("Alertas"),
     Sistema("Sistema"), Tile("Tile"), Mostrador("Mostrador"),
 }
 
@@ -36,10 +36,17 @@ class Contexto(
     val tela44: Boolean = true,
     /** Miniatura do gerenciador de temas: sem animação e sem toque. */
     val miniatura: Boolean = false,
+    /** Há quanto tempo a leitura saiu do celular. */
+    val idade: Long = 0L,
+    /** O relógio deixa o app avisar com a tela apagada. */
+    val avisosLigados: Boolean = true,
 ) {
-    val m: Manifold? get() = leituras.manifold
-    val micron: Double? get() = leituras.vacuometro?.micron
+    /** Sem sinal, os números somem ("--"): o último não pode parecer de agora. */
+    val m: Manifold? get() = leituras.manifold?.let { if (semSinal) Manifold(it.conectado, it.nome, it.fluido) else it }
+    val micron: Double? get() = leituras.vacuometro?.micron.takeUnless { semSinal }
     val semSinal: Boolean get() = !demo && !ligado
+    /** Sem sinal, o teste que está no celular não para. */
+    val textoSemSinal: String get() = if (monitor.testeNoCelular) "Sem sinal, teste segue no celular" else "Sem sinal do celular"
     /** Recebendo pela internet (4G ou Wi-Fi do relógio), sem Bluetooth. */
     val pelaInternet: Boolean get() = ligado && !demo && leituras.internet
     /** "Conectado", "Pela internet", "Demonstração" ou "Sem sinal". */
@@ -52,7 +59,7 @@ class Contexto(
     val economia: Boolean get() = monitor.ajustes.economia || miniatura
 
     /** Mesmo estado, desenhado como miniatura (gerenciador de temas): sem toque e sem animação. */
-    fun miniatura(): Contexto = Contexto(monitor, leituras, agora, ligado, demo, bateriaRelogio, Acoes(), tela44, miniatura = true)
+    fun miniatura(): Contexto = Contexto(monitor, leituras, agora, ligado, demo, bateriaRelogio, Acoes(), tela44, miniatura = true, idade = idade, avisosLigados = avisosLigados)
 
     private val cal: Calendar by lazy { Calendar.getInstance().apply { timeInMillis = agora } }
     val hora: String get() = String.format(Locale.ROOT, "%02d:%02d", cal.get(Calendar.HOUR_OF_DAY), cal.get(Calendar.MINUTE))

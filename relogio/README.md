@@ -12,15 +12,17 @@ no relógio, que não tem WebView. Este app só **mostra** o que o celular manda
 ## Temas
 
 Tema Original (HUD Ciano), **Leitura Fácil**, Samsung 01 a 05 e Garmin 01, 03 e 05. Cada tema tem as mesmas 11 páginas
-(deslizar ou girar o aro): Painel, Manifold, Manifold 02, Temperaturas, Estanqueidade, Vacuômetro, Elevação,
-Alertas, Sistema, Tile e Mostrador.
+(deslizar ou girar o aro): Painel, Manifold, Manifold 02, Temperaturas, Alicate, Estanqueidade,
+Vacuômetro, Alertas, Sistema, Tile e Mostrador.
 
 - **Leitura Fácil** (`temas/leitura/`): feito para ler de relance. Cada tela mostra no máximo dois números
   grandes (cerca de 3× a letra dos outros temas) e o essencial logo abaixo; os detalhes ficam rolando a tela.
   Botões redondos grandes nos testes. A página "Tile" vira "Resumo" (LP, HP, vácuo e SH). O "Tamanho do texto"
   não muda este tema, que já é grande.
-- **Elevação** é o teste de subida do vácuo com a bomba isolada (Δµ, taxa em µ/min, inicial, atual, limite e
-  tempo). Das imagens de altitude ficou só o visual.
+- **Alicate**: o que está no visor do alicate amperímetro (corrente e tensão, contínua e alternada, resistência e as outras
+  funções), com o mínimo e o máximo e um arco com a escala. Mostra HOLD, REL, INRUSH e bateria fraca; "OL" vira "Acima da escala" e
+  borne errado aparece por extenso. O desenho aprovado e o motivo de cada escolha estão em `docs/relogio-alicate.md`. A letra já é
+  grande: o "Tamanho do texto" não muda esta página.
 - Os temas Garmin são só identidade visual; o app roda no Galaxy Watch.
 - **Tile** e **Mostrador** são páginas do app com o desenho de um bloco e de um mostrador; não são um Tile
   nem um mostrador (watch face) do sistema.
@@ -41,7 +43,7 @@ Alertas, Sistema, Tile e Mostrador.
 - `dados/`: leituras vindas do celular e o serviço que recebe.
 - `atualizacao/`: recebe o APK novo, confere e instala.
 - `monitor/`: o que não depende do tema: histórico (30 min), MIN/AVG/MAX, cronômetro, testes de
-  estanqueidade, vácuo e elevação, alertas e ajustes gravados.
+  estanqueidade, vácuo, alertas e ajustes gravados.
 - `temas/`: pager, gerenciador de temas e telas sobrepostas (`AppRelogio.kt`, `Sobrepostas.kt`), estilos
   (`Tema.kt`, `Estilos.kt`), peças comuns (`comum/`), as 11 páginas do original (`original/`) e as 11 páginas
   dos oito temas novos (`novos/`, ligadas por `samsung/` e `garmin/`).
