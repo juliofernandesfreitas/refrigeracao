@@ -47,6 +47,7 @@ export function CartaoAtualizacoes() {
       <h2 class="cartao-titulo">Atualizações</h2>
       <p class="atualizacoes-versao">Versão {VERSAO_ATUAL}</p>
       <p class="atualizacoes-data">De {dataDaVersao(VERSAO)}{a.nativo ? ' · app Android' : ' · web'}</p>
+      {a.apk > 0 && <p class="atualizacoes-data">APK instalado no celular: 0.1.{a.apk}</p>}
 
       <div class="linha-auto">
         <span class="linha-auto-texto">
