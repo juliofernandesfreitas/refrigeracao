@@ -14,7 +14,7 @@ import Ajv2020, { type ValidateFunction } from 'ajv/dist/2020';
 import { noDominio, type Dominio } from '../dominios';
 import { paraSIExato } from '../unidades';
 import { lerYaml } from '../validador';
-import { MEIA_LARGURA, abrangencia, divisor, foraDoDominio, lerDominio, limitesDaMetrica, problemaDaUnidade, semidefinidaPositiva, tentarUnidade, wilson95, type DominioEscrito, type Medida } from './medidas';
+import { MEIA_LARGURA, abrangencia, divisor, foraDoDominio, lerDominio, limitesDaMetrica, mesmaEscala, problemaDaUnidade, semidefinidaPositiva, tentarUnidade, wilson95, type DominioEscrito, type Medida } from './medidas';
 
 export const PASTA_CONTRATOS = 'tools/bcct/bancada/contratos';
 export const PASTA_ORACULOS = 'tools/bcct/oraculos';
@@ -138,6 +138,7 @@ export function validarContrato(raiz: string, doc: unknown, caminho: string): Er
   const emExemplos = relativo(caminho).startsWith(`${PASTA_EXEMPLOS}/`);
   if (d.ficticio !== emExemplos) erro('ficticio-fora-dos-exemplos', '/ficticio', d.ficticio ? `documento fictício só em ${PASTA_EXEMPLOS}/` : 'tudo na pasta de exemplos é fictício');
   if (d.versao === 1 ? d.substitui !== null : d.substitui?.versao !== d.versao - 1) erro('versao-sem-historico', '/substitui', 'a versão 1 não substitui nada; as outras apontam a anterior, com o motivo');
+  if (!d.ficticio && !relativo(caminho).endsWith(`-v${d.versao}.yaml`)) erro('versao-fora-do-nome', '/versao', `o arquivo termina em -v${d.versao}.yaml: versão nova é arquivo novo, e a antiga fica como estava`);
   autoria(d, erro);
 
   const x: Contexto = { raiz, d, erro, fontes: (fs, local) => fs.forEach((f, i) => fonte(x, f, `${local}/${i}`)) };
@@ -201,7 +202,9 @@ function abrirContrato<T extends Cabecalho>(x: Contexto, a: Arquivo, tipo: Contr
   if (texto === null) return null;
   let doc: T;
   try { doc = lerYaml(texto) as T; } catch { x.erro(regra, em, `${a.arquivo} não é YAML válido`); return null; }
-  const erros = doc?.contrato === tipo ? validarContrato(x.raiz, doc, a.arquivo) : [{ regra: 'contrato-desconhecido' }];
+  // A fonte pode deixar de ser vigente depois do congelamento. Isso pede versão nova do documento, mas não desfaz o resultado já superado.
+  const passou = (e: { regra: string }) => x.d.situacao === 'superado' && e.regra === 'fonte-nao-vigente';
+  const erros = doc?.contrato === tipo ? validarContrato(x.raiz, doc, a.arquivo).filter((e) => !passou(e)) : [{ regra: 'contrato-desconhecido' }];
   if (erros.length) { x.erro(regra, em, `${a.arquivo} não é um ${tipo} válido (${[...new Set(erros.map((e) => e.regra))].join(', ')})`); return null; }
   return doc;
 }
@@ -246,6 +249,7 @@ function oraculo(x: Contexto, d: Oraculo) {
       const { forma, valor } = g.tolerancia;
       const v = Number(valor);
       if (forma === 'meio-ultimo-algarismo' ? valor !== null : !(valor !== null && v > 0 && (forma !== 'relativa' || v < 1))) erro('tolerancia-invalida', em, 'absoluta: maior que zero; relativa: fração entre 0 e 1; meio-ultimo-algarismo: sem valor');
+      if (forma === 'relativa' && tentarUnidade(g.unidade ?? '')?.deslocamento) erro('tolerancia-invalida', em, `“${g.unidade}” tem zero arbitrário: 1 % de 0 °C seria zero; use tolerância absoluta ou a coluna em K`);
     }
   });
   if (!d.grandezas.some((g) => g.papel === 'resposta')) erro('saida-invalida', '/grandezas', 'nenhuma coluna é resposta');
@@ -347,7 +351,10 @@ function incertezas(x: Contexto, d: Incertezas) {
     dominio(x, e.dominio, e.dominio_pendencias, `${em}/dominio`);
     const medida = { nome: e.grandeza, grz: e.grz, grz_justificativa: e.grz_justificativa };
     conferirUnidade(x, { ...medida, unidade: e.unidade }, true, 'unidade-da-incerteza', em);
-    if (e.unidade_da_leitura) conferirUnidade(x, { ...medida, unidade: e.unidade_da_leitura }, false, 'unidade-da-incerteza', `${em}/unidade_da_leitura`);
+    if (e.unidade_da_leitura) {
+      conferirUnidade(x, { ...medida, unidade: e.unidade_da_leitura }, false, 'unidade-da-incerteza', `${em}/unidade_da_leitura`);
+      if (!mesmaEscala(e.unidade, e.unidade_da_leitura)) erro('unidade-da-incerteza', `${em}/unidade_da_leitura`, `“${e.unidade}” e “${e.unidade_da_leitura}” têm escalas diferentes: a parte relativa à leitura e a absoluta não se somam`);
+    }
     distribuicao(e, em, erro);
     conversao(e, em, erro);
   });
@@ -439,10 +446,9 @@ function resultado(x: Contexto, d: Resultado) {
   const regressao = d.classe === 'regressao';
   if (regressao !== (d.versoes.referencia !== null) || (regressao && d.versoes.oraculos.length > 0)) erro('regressao-nao-e-oraculo', '/versoes', 'regressão compara com uma versão de referência, sem oráculo; as outras classes, o contrário');
   if (!regressao && !d.versoes.oraculos.length) erro('sem-oraculo', '/versoes/oraculos', `${d.classe} exige oráculo`);
-  if (d.situacao !== 'superado') {
-    d.versoes.oraculos.forEach((o, i) => vinculo(x, d, o, lido, `/versoes/oraculos/${i}`));
-    reserva(x, d);
-  }
+  // Vale também para resultado superado: ele cita a versão do oráculo e do lacre que usou, e esse arquivo não muda.
+  d.versoes.oraculos.forEach((o, i) => vinculo(x, d, o, lido, `/versoes/oraculos/${i}`));
+  reserva(x, d);
   contagem(x, d);
 }
 
@@ -497,7 +503,9 @@ function reserva(x: Contexto, d: Resultado) {
   });
   const citados = l.oraculos.filter((y) => d.versoes.oraculos.some((o) => o.id === y.id && o.versao === y.versao));
   const casos = citados.reduce((s, y) => s + y.casos, 0);
-  if (citados.length && d.total_de_casos > casos) erro('contagem', '/total_de_casos', `${d.total_de_casos} casos, e os oráculos citados têm ${casos} no lacre`);
+  // Regressão não cita oráculo: o limite é o lacre inteiro.
+  const limite = citados.length ? casos : l.quantidade;
+  if (d.total_de_casos > limite) erro('contagem', '/total_de_casos', `${d.total_de_casos} casos, e ${citados.length ? 'os oráculos citados têm' : 'o lacre tem'} ${limite}`);
   const viram = d.versoes.autores_do_avaliado.filter((a) => l.acesso_aos_casos.includes(a));
   if (viram.length) erro('autor-viu-o-reservado', '/versoes/autores_do_avaliado', `${viram.join(', ')} viu os casos e escreveu as regras avaliadas`);
 }
@@ -562,6 +570,7 @@ function lacre({ erro }: Contexto, d: Lacre) {
   const aberto = d.estado === 'aberto';
   if (d.versao !== { vazio: 1, lacrado: 2, aberto: 3 }[d.estado]) erro('transicao-do-lacre', '/estado', 'versão 1 vazio, 2 lacrado, 3 aberto: não pula nem volta; conjunto novo é lacre novo');
   if (vazio !== (d.sha256 === null) || vazio !== (d.data_do_lacre === null) || vazio !== (d.quantidade === 0) || (vazio && d.acesso_aos_casos.length + d.oraculos.length > 0)) erro('lacre-incoerente', '/estado', 'vazio: quantidade 0, sem hash, data, acesso nem oráculos; lacrado e aberto: quantidade, hash e data');
+  if (!vazio && !d.acesso_aos_casos.length) erro('acesso-nao-declarado', '/acesso_aos_casos', 'lacre com casos declara quem os escreveu ou viu: alguém os montou');
   if (aberto !== (d.autorizacao_abertura !== null)) erro('lacre-incoerente', '/autorizacao_abertura', 'aberto exige a autorização do Júlio, e só ele tem');
   if (!vazio) {
     const casos = d.oraculos.reduce((s, o) => s + o.casos, 0);

@@ -44,13 +44,13 @@ export function cenarioReal(mudarOraculo: (d: Doc) => void = () => {}, csv = 'x,
   oraculo.script = c.gravar(`${PASTA_ORACULOS}/o.py`, 'print("x,y")\n');
   oraculo.saida = { ...c.gravar(`${PASTA_ORACULOS}/o.csv`, csv), formato: 'csv' };
   mudarOraculo(oraculo);
-  const manifesto = c.gravar(`${PASTA_ORACULOS}/o.yaml`, oraculo);
+  const manifesto = c.gravar(`${PASTA_ORACULOS}/o-v${oraculo.versao}.yaml`, oraculo);
   const resultado = { ...ler('resultado'), ficticio: false };
   resultado.versoes.oraculos = [{ id: oraculo.id, versao: oraculo.versao, manifesto: manifesto.arquivo, sha256_manifesto: manifesto.sha256, sha256_saida: oraculo.saida.sha256 }];
   const validar = (mudar: (d: Doc) => void = () => {}) => {
     const d = structuredClone(resultado);
     mudar(d);
-    return unicas(c.raiz, d, `${PASTA_RESULTADOS}/r.yaml`);
+    return unicas(c.raiz, d, `${PASTA_RESULTADOS}/r-v${d.versao}.yaml`);
   };
   return { ...c, oraculo, resultado, validar, validarOraculo: () => unicas(c.raiz, oraculo, manifesto.arquivo) };
 }
@@ -68,7 +68,7 @@ export function cenarioReservado(mudarLacre: (d: Doc) => void) {
   const c = cenarioReal();
   const l = { ...ler('lacre'), ficticio: false };
   mudarLacre(l);
-  const lacre = c.gravar(`${PASTA_LACRES}/l.yaml`, l);
+  const lacre = c.gravar(`${PASTA_LACRES}/l-v${l.versao}.yaml`, l);
   return {
     ...c,
     validar: (mudar: (d: Doc) => void = () => {}) => c.validar((d) => {
