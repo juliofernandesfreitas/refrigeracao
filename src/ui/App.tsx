@@ -19,14 +19,16 @@ import { AvisoAtualizacao, CartaoAtualizacoes } from './Atualizacoes';
 import { useAtualizacao } from '../atualizacao/atualizador';
 import { BotaoFichaFluido } from './FichaFluido';
 import { marcarVistas, temNaoVista } from './novidades';
-import { useTema } from './tema';
+import { useNew, useTema } from './tema';
 import { CabecalhoVoltar } from './comp/CabecalhoVoltar';
 import { Ajustes, SUBTELAS, type Subtela } from './mais/Ajustes';
 import { CentralAjuda } from './mais/CentralAjuda';
 import { FotoIa } from './mais/FotoIa';
 import { SubAbas } from './comp/SubAbas';
+import { FichasAparelhosNew } from './new/FichasAparelhos';
+import { MaisNew } from './new/Trabalho';
 import {
-  CONSULTA_COM_CONTEXTO, FICHAS_APARELHOS, FICHAS_CONSULTA, FICHAS_DIAG, FICHAS_SERVICO, linhaDeContexto,
+  CONSULTA_COM_CONTEXTO, FICHAS_APARELHOS, FICHAS_APARELHOS_NEW, FICHAS_CONSULTA, FICHAS_DIAG, FICHAS_SERVICO, linhaDeContexto,
   type FichaAparelhos, type FichaConsulta, type FichaDiag, type FichaServico,
 } from './fichas';
 import { Aparencia } from './mais/Aparencia';
@@ -39,6 +41,7 @@ import { Controladores } from './Controladores';
 import { AjudaVet } from './mais/AjudaVet';
 import { Vinhos } from './mais/Vinhos';
 import { CargaTermica } from './CargaTermica';
+import { Projetos } from './Projetos';
 import { Compressores } from './Compressores';
 import { EscolhaBarra, itensDaBarra } from './mais/EscolhaBarra';
 import { CapturaBluetooth } from './mais/CapturaBluetooth';
@@ -48,6 +51,7 @@ import { PainelManifold } from './PainelManifold';
 import { VacuometroTesto } from './VacuometroTesto';
 import { AlertaAoVivo, BarraColeta, Gravacoes } from './Gravacoes';
 import { iniciarGravacaoAutomatica } from './gravacoes';
+import { AlicateBluetooth } from './AlicateBluetooth';
 import { BarraInstrumentos, LuzesTopo } from './BarraInstrumentos';
 import { SimuladorExploradorAdiado } from './simulador/adiado';
 import { useCabecalho } from './cabecalho';
@@ -60,6 +64,9 @@ import {
 } from './atendimentos';
 import { calcularResultado, resumoDoResultado, type Campos } from './leituras';
 import { contestacaoVazia } from '../core/contestacao';
+import type { Leituras } from '../core/diagnostico';
+import { modoDiagnostico, useModoDiagnostico } from './modoDiagnostico';
+import { SeletorModoDiagnostico } from './comp/SeletorModoDiagnostico';
 import { AvisoAparelho, AvisoContinuando, CartaoSalvar, FolhaSalvar, type DadosSalvar } from './SalvarAtendimento';
 import { Equipamentos } from './mais/Equipamentos';
 import { FichaEquipamento } from './FichaEquipamento';
@@ -78,6 +85,12 @@ import type { DadosLinkVisita } from './linkProfundo';
 import { useLinkProfundo } from './linkProfundoOuvinte';
 import { testePressaoEstatica } from '../core/diagnostico';
 import { fmt, lerNumero } from './campos';
+import { Marca, StatusRede } from './new/base';
+import { AoVivoNew, GraficoNew, VacuoNew } from './new/AoVivo';
+import { FolhaFluido } from './FluidoManifold';
+import type { AcoesFluido } from './comp/AvisoFluido';
+import { fluidoDaConta } from '../core/fluidoManifold';
+import { camposDoManifold, situacaoManifold } from './ManifoldBluetooth';
 
 /** Navegação principal: cinco abas fixas na barra de baixo; cada uma tem suas fichas no topo (src/ui/fichas.ts). */
 type Aba = IdAba;
@@ -88,6 +101,14 @@ const CURTO: Record<string, string> = {
   ref_media: 'Refrig. média', ref_baixa: 'Refrig. baixa', adega: 'Adega',
   camara_resfriados: 'Câmara resfriados', camara_congelados: 'Câmara congelados',
 };
+
+/** Títulos do topo no tema New (como no desenho: Régua P×T, Pressão estática, Mais). */
+function tituloNew(aba: Aba, fichaDiag: FichaDiag, fichaConsulta: FichaConsulta, padrao: string): string {
+  if (aba === 'diag' && fichaDiag === 'estatica') return 'Pressão estática';
+  if (aba === 'consulta' && fichaConsulta === 'pt') return 'Régua P×T';
+  if (aba === 'ajustes') return 'Mais';
+  return padrao;
+}
 
 export function App() {
   const [cfg, set] = useConfig();
@@ -100,12 +121,20 @@ export function App() {
   const [fichaServico, setFichaServico] = useState<FichaServico>('agenda');
   const atualizacao = useAtualizacao();
   const [folha, setFolha] = useState(false);
+  /** Folha "Fluido das contas" (do manifold ou escolhido à mão), aberta pelo painel ao vivo. */
+  const [folhaFluido, setFolhaFluido] = useState(false);
+  const acoesFluido: AcoesFluido = { aoMudar: set, aoEscolher: () => setFolhaFluido(true) };
   const [cab, setCab] = useCabecalho();
   // Leituras do Diagnóstico e da Estática: ficam guardadas no celular mesmo se o app fechar.
   const [andamento, setAndamento] = useAndamento();
   // Os avisos de 5 em 5 minutos da gravação respeitam o que o técnico contestou no Diagnóstico.
   const contestacaoAtual = useRef(andamento.contestacao);
   contestacaoAtual.current = andamento.contestacao;
+  // Modo do diagnóstico: instrumentação, manual ou automático. No manual, `pedidoDiag` guarda as leituras do momento em que o técnico pediu.
+  const [modoDiag] = useModoDiagnostico();
+  const [pedidoDiag, setPedidoDiag] = useState<Leituras | null>(null);
+  /** O motor de hipóteses entra na conta (ao salvar e ao comparar visitas) só no automático, ou no manual depois do pedido. */
+  const comDiagnostico = modoDiag === 'automatico' || (modoDiag === 'manual' && pedidoDiag !== null);
   const [atendimentos, setAtendimentos] = useListaAtendimentos();
   const [cadastro, setCadastro] = useCadastro();
   const [equipAberto, setEquipAberto] = useState<string | null>(null);
@@ -124,6 +153,10 @@ export function App() {
   const [resultadoAberto, setResultadoAberto] = useState(false);
   const [sub, setSub] = useState<Subtela | null>(null);
   const [tema, setTema] = useTema();
+  // Tema New: outra estrutura em algumas telas (manômetros em arco, gráfico, régua) e a barra flutuante.
+  const novo = useNew();
+  // O Gráfico só existe no New: ao voltar para outro tema, a ficha volta para Ao vivo.
+  const fichaAparelhosVista: FichaAparelhos = !novo && fichaAparelhos === 'grafico' ? 'vivo' : fichaAparelhos;
   const [novidadeNova, setNovidadeNova] = useState(() => temNaoVista());
   const { arExterno } = useLocalAutomatico({
     altitude: prefs.altitudeAutomatica,
@@ -137,8 +170,10 @@ export function App() {
     iniciarGravacaoAutomatica(() => {
       const c = cfgRelogio.current;
       return {
-        fluido: c.fluido, perfil: c.perfis.find((p) => p.id === c.perfil) ?? c.perfis[0], compressor: c.compressor, altitude: lerNumero(c.altitude) ?? 0,
+        fluido: c.fluido, fluidoManual: c.fluidoManual, perfil: c.perfis.find((p) => p.id === c.perfil) ?? c.perfis[0], compressor: c.compressor, altitude: lerNumero(c.altitude) ?? 0,
         contestacao: contestacaoAtual.current,
+        // Lido na hora da verificação: trocar o modo vale já na próxima, sem reiniciar a gravação.
+        diagnostico: modoDiagnostico() === 'automatico',
       };
     });
   }, []);
@@ -147,7 +182,7 @@ export function App() {
   const cfgRelogio = useRef(cfg);
   cfgRelogio.current = cfg;
   useEffect(() => {
-    iniciarPonteRelogio(() => ({ fluido: cfgRelogio.current.fluido, altitude: lerNumero(cfgRelogio.current.altitude) ?? 0 }));
+    iniciarPonteRelogio(() => ({ fluido: cfgRelogio.current.fluido, fluidoManual: cfgRelogio.current.fluidoManual, altitude: lerNumero(cfgRelogio.current.altitude) ?? 0 }));
   }, []);
 
   // Resultado e telas de Ajustes entram no histórico para o botão Voltar do celular fechar só elas.
@@ -213,7 +248,7 @@ export function App() {
     if (resultadoAberto) fecharResultado();
     if (sub) sairDasSubs();
     if (equipAberto) fecharEquip();
-    setFolha(false); setFolhaSalvar(false); setFolhaRelato(false); setFormEquip(null);
+    setFolha(false); setFolhaFluido(false); setFolhaSalvar(false); setFolhaRelato(false); setFormEquip(null);
     setAba('servico'); setFichaServico('agenda');
     setLinkVisita({ ...dados });
     window.scrollTo(0, 0);
@@ -223,7 +258,7 @@ export function App() {
   useLinkProfundo((d) => abrirLinkRef.current(d));
   const naFicha = aba === 'servico' && fichaServico === 'equipamentos' && equipAtual !== undefined;
   // Dicas de uso: a tela atual e se o técnico reabriu a orientação pelo `?` (volta ao normal ao trocar de tela).
-  const telaDica = telaDaDica({ aba, ficha: aba === 'diag' ? fichaDiag : aba === 'consulta' ? fichaConsulta : aba === 'aparelhos' ? fichaAparelhos : fichaServico, resultado: noResultado, equipamento: naFicha });
+  const telaDica = telaDaDica({ aba, ficha: aba === 'diag' ? fichaDiag : aba === 'consulta' ? fichaConsulta : aba === 'aparelhos' ? fichaAparelhosVista : fichaServico, resultado: noResultado, equipamento: naFicha });
   const [dicaReaberta, setDicaReaberta] = useState<TelaDica | null>(null);
   const reaberta = telaDica !== null && dicaReaberta === telaDica;
   const botaoAjuda = <BotaoAjudaDica tela={telaDica} aberta={reaberta} aoAlternar={() => setDicaReaberta(reaberta ? null : telaDica)} />;
@@ -256,13 +291,13 @@ export function App() {
   // O estilo vai para o <html>: a bolha precisa de uma barra mais alta e o conteúdo sobe junto.
   useEffect(() => { document.documentElement.dataset.barra = barra.estilo; }, [barra.estilo]);
 
-  const titulo = infoAba(aba).titulo;
+  const titulo = novo ? tituloNew(aba, fichaDiag, fichaConsulta, infoAba(aba).titulo) : infoAba(aba).titulo;
   // Onde o técnico estava antes de abrir Ajustes: segue o relato como "tela anterior".
   const telaAtual = descreverTela(
     titulo,
     aba === 'diag' ? (fichaDiag === 'estatica' ? 'Estática' : resultadoAberto ? 'Resultado' : 'Leituras')
       : aba === 'consulta' ? FICHAS_CONSULTA.find((f) => f.id === fichaConsulta)?.nome
-      : aba === 'aparelhos' ? FICHAS_APARELHOS.find((f) => f.id === fichaAparelhos)?.nome
+      : aba === 'aparelhos' ? FICHAS_APARELHOS_NEW.find((f) => f.id === fichaAparelhosVista)?.nome
       : aba === 'servico' ? FICHAS_SERVICO.find((f) => f.id === fichaServico)?.nome
       : sub ? SUBTELAS[sub] : undefined,
     naFicha && 'Ficha do equipamento',
@@ -275,6 +310,8 @@ export function App() {
   const uni = UNIDADES.find((u) => u.id === cfg.unidade)!.rotulo;
   const temLeitura = Object.values(leituras).some((v) => v !== '');
   const temEstatica = !!(andamento.estatica.pressao || andamento.estatica.temperatura);
+  // O pedido do modo manual vale para as leituras daquele serviço: sai quando o modo muda ou as leituras são limpas.
+  useEffect(() => { if (modoDiag !== 'manual' || !temLeitura) setPedidoDiag(null); }, [modoDiag, temLeitura]);
 
   /** Guarda o que está na tela como atendimento (novo, ou por cima do que está sendo continuado). */
   const salvarAtendimento = ({ local: localDigitado, obs, novo, equipamentoId, novoEquipamento }: DadosSalvar) => {
@@ -292,7 +329,7 @@ export function App() {
     const local = eq ? etiquetaEquipamento(cad, eq) : localDigitado;
     // O ar externo da previsão do tempo entra no resultado; fica guardado como leitura para a conta bater ao reabrir.
     const auto: Campos = arExterno && !leituras.tArCondensador ? { tArCondensador: fmt(arExterno.valor) } : {};
-    const r = calcularResultado(cfg, perfil, leituras, auto, andamento.contestacao);
+    const r = calcularResultado(cfg, perfil, leituras, auto, andamento.contestacao, comDiagnostico);
     const pe = lerNumero(andamento.estatica.pressao), te = lerNumero(andamento.estatica.temperatura);
     const base = novo ? undefined : atual;
     const a: Atendimento = {
@@ -318,8 +355,21 @@ export function App() {
     setFolhaSalvar(false);
   };
 
+  /** Tema New › Salvar no painel ao vivo: a leitura do manifold vai para o Diagnóstico e abre "Salvar atendimento". */
+  const salvarDoManifold = () => {
+    const bt = situacaoManifold();
+    const l = bt.estado === 'lendo' ? bt.leitura : null;
+    if (l) {
+      setLeituras((x) => ({ ...x, ...camposDoManifold(l, cfg) }));
+      // O atendimento guarda o mesmo fluido das contas que o painel está mostrando.
+      set({ fluido: fluidoDaConta(l.fluido, cfg) });
+    }
+    setFolhaSalvar(true);
+  };
+
   /** Abre um atendimento salvo para continuar: leituras de volta e o mesmo equipamento. */
   const continuarAtendimento = (a: Atendimento) => {
+    setPedidoDiag(null);
     setAndamento(() => ({
       leituras: a.leituras, estatica: a.estatica, atendimentoId: a.id,
       ...(a.sintoma ? { sintoma: a.sintoma } : {}), ...(a.equipamentoId ? { equipamentoId: a.equipamentoId } : {}),
@@ -342,6 +392,7 @@ export function App() {
   };
   /** Abre o Diagnóstico para uma leitura nova daquele aparelho, já com o fluido e o tipo de sistema dele. */
   const novaLeituraDoAparelho = (e: Equipamento) => {
+    setPedidoDiag(null);
     setAndamento(() => ({ ...ANDAMENTO_VAZIO, equipamentoId: e.id }));
     const m: Partial<typeof cfg> = {};
     if (e.fluido) m.fluido = e.fluido;
@@ -372,7 +423,7 @@ export function App() {
   const comparaAtual = (() => {
     if (!eqAndamento) return null;
     const auto: Campos = arExterno && !leituras.tArCondensador ? { tArCondensador: fmt(arExterno.valor) } : {};
-    const r = calcularResultado(cfg, perfil, leituras, auto, andamento.contestacao);
+    const r = calcularResultado(cfg, perfil, leituras, auto, andamento.contestacao, comDiagnostico);
     const anteriores = atendimentosDoEquipamento(atendimentos, eqAndamento.id).filter((v) => v.id !== andamento.atendimentoId);
     const retrato = retratoDaVisita(new Date().toISOString(), cfg, { ...leituras, ...auto }, r ? resumoDoResultado(perfil, r) : null);
     return <CartaoComparaAtual anteriores={anteriores} atual={retrato} nomeAparelho={nomeEquipamento(eqAndamento)} />;
@@ -406,8 +457,9 @@ export function App() {
         )}
         {!noResultado && !naSub && !naFicha && (<>
         <div class="painel-linha">
-          <h1>{titulo}</h1>
+          {novo ? <div class="nw-marca-linha"><Marca /><h1>{titulo}</h1></div> : <h1>{titulo}</h1>}
           <div class="painel-acoes">
+            {novo && <StatusRede />}
             {aba === 'diag' && fichaDiag === 'leituras' && (temLeitura || atual || andamento.sintoma) && (
               <button type="button" class="botao-painel" onClick={() => setAndamento((a) => {
                 const { sintoma: _, contestacao: __, ...resto } = a;
@@ -432,7 +484,9 @@ export function App() {
         )}
         {aba === 'diag' && <SubAbas rotulo="Diagnóstico" fichas={FICHAS_DIAG} ativa={fichaDiag} aoEscolher={setFichaDiag} />}
         {aba === 'consulta' && <SubAbas rotulo="Consulta" fichas={FICHAS_CONSULTA} ativa={fichaConsulta} aoEscolher={setFichaConsulta} colunas={3} />}
-        {aba === 'aparelhos' && <SubAbas rotulo="Aparelhos" fichas={FICHAS_APARELHOS} ativa={fichaAparelhos} aoEscolher={setFichaAparelhos} colunas={3} />}
+        {aba === 'aparelhos' && (novo
+          ? <FichasAparelhosNew ativa={fichaAparelhosVista} aoEscolher={setFichaAparelhos} />
+          : <SubAbas rotulo="Aparelhos" fichas={FICHAS_APARELHOS} ativa={fichaAparelhosVista} aoEscolher={setFichaAparelhos} colunas={3} />)}
         {aba === 'servico' && (
           <SubAbas rotulo="Serviço" ativa={fichaServico} aoEscolher={setFichaServico}
             fichas={FICHAS_SERVICO.map((f) => ({ ...f, contagem: f.id === 'agenda' ? hoje.length : f.id === 'atendimentos' ? atendimentos.length : cadastro.equipamentos.length }))} />
@@ -443,7 +497,7 @@ export function App() {
       <main class={`tela tela-${aba === 'diag' && fichaDiag === 'estatica' ? 'estatica' : aba}${naSub ? ` subtela subtela-${sub}` : aba === 'consulta' && fichaConsulta === 'faixas' ? ' subtela subtela-faixas' : ''}`}>
         <AvisoAtualizacao />
         <DicaContextual tela={telaDica} reaberta={reaberta} aoFecharReaberta={() => setDicaReaberta(null)} />
-        {aba === 'diag' && fichaDiag === 'leituras' && <Diagnostico cfg={cfg} leituras={leituras} setLeituras={setLeituras} arExterno={arExterno} aoTrocarFluido={(id) => set({ fluido: id })}
+        {aba === 'diag' && fichaDiag === 'leituras' && <Diagnostico cfg={cfg} leituras={leituras} setLeituras={setLeituras} arExterno={arExterno} fluido={acoesFluido}
           resultadoAberto={resultadoAberto} abrirResultado={abrirResultado} fecharResultado={fecharResultado} topo={aviso} fimResultado={cartaoSalvar}
           sintoma={andamento.sintoma} setSintoma={(id) => setAndamento((a) => {
             const { sintoma: _, ...resto } = a;
@@ -452,29 +506,38 @@ export function App() {
           contestacao={andamento.contestacao} setContestacao={(c) => setAndamento((a) => {
             const { contestacao: _, ...resto } = a;
             return contestacaoVazia(c) ? resto : { ...resto, contestacao: c };
-          })} />}
-        {aba === 'diag' && fichaDiag === 'estatica' && <PressaoEstatica cfg={cfg} valor={andamento.estatica} onValor={(estatica) => setAndamento((a) => ({ ...a, estatica }))}
+          })}
+          pedido={pedidoDiag} setPedido={setPedidoDiag} />}
+        {aba === 'diag' && fichaDiag === 'estatica' && <PressaoEstatica cfg={cfg} novo={novo} valor={andamento.estatica} onValor={(estatica) => setAndamento((a) => ({ ...a, estatica }))}
           topo={aviso} fim={cartaoSalvar} />}
 
         {aba === 'diag' && fichaDiag === 'equalizar' && <Equalizar cfg={cfg} perfil={perfil} leituras={leituras} setLeituras={setLeituras} />}
 
-        {aba === 'consulta' && fichaConsulta === 'pt' && <TabelaPT cfg={cfg} set={set} />}
+        {aba === 'consulta' && fichaConsulta === 'pt' && <TabelaPT cfg={cfg} set={set} novo={novo} />}
         {aba === 'consulta' && fichaConsulta === 'linha' && <LinhaLiquido cfg={cfg} leituras={leituras} />}
         {aba === 'consulta' && fichaConsulta === 'vet' && <AjudaVet />}
         {aba === 'consulta' && fichaConsulta === 'faixas' && <Faixas cfg={cfg} set={set} />}
         {aba === 'consulta' && fichaConsulta === 'vinhos' && <Vinhos cfg={cfg} set={set} />}
         {aba === 'consulta' && fichaConsulta === 'compressores' && <Compressores />}
-        {aba === 'consulta' && fichaConsulta === 'simulador' && <SimuladorExploradorAdiado cfg={cfg} leituras={leituras} />}
+        {aba === 'consulta' && fichaConsulta === 'simulador' && <SimuladorExploradorAdiado cfg={cfg} leituras={leituras} fluido={acoesFluido} />}
         {aba === 'consulta' && fichaConsulta === 'controladores' && <Controladores cadastro={cadastro} />}
         {aba === 'consulta' && fichaConsulta === 'carga' && <CargaTermica cfg={cfg} />}
+        {aba === 'consulta' && fichaConsulta === 'projetos' && <Projetos />}
 
-        {aba === 'aparelhos' && (fichaAparelhos === 'vivo' || fichaAparelhos === 'vacuometro') && <BarraInstrumentos />}
-        {aba === 'aparelhos' && fichaAparelhos === 'vivo' && <PainelManifold cfg={cfg} comConectar />}
-        {aba === 'aparelhos' && fichaAparelhos === 'vacuometro' && <VacuometroTesto />}
-        {aba === 'aparelhos' && fichaAparelhos === 'gravacoes' && <Gravacoes unidade={cfg.unidade} />}
-        {aba === 'aparelhos' && fichaAparelhos === 'relogio' && <RelogioTela />}
-        {aba === 'aparelhos' && fichaAparelhos === 'foto' && <FotoIa />}
-        {aba === 'aparelhos' && fichaAparelhos === 'bluetooth' && <CapturaBluetooth />}
+        {aba === 'aparelhos' && (fichaAparelhosVista === 'vivo' || fichaAparelhosVista === 'grafico' || fichaAparelhosVista === 'vacuometro') && <SeletorModoDiagnostico compacto />}
+        {aba === 'aparelhos' && !novo && (fichaAparelhosVista === 'vivo' || fichaAparelhosVista === 'vacuometro') && <BarraInstrumentos />}
+        {aba === 'aparelhos' && !novo && fichaAparelhosVista === 'vivo' && <PainelManifold cfg={cfg} comConectar fluido={acoesFluido} />}
+        {aba === 'aparelhos' && !novo && fichaAparelhosVista === 'vacuometro' && <VacuometroTesto />}
+        {aba === 'aparelhos' && novo && fichaAparelhosVista === 'vivo' && (
+          <AoVivoNew cfg={cfg} fluido={acoesFluido} aoGrafico={() => { setFichaAparelhos('grafico'); window.scrollTo(0, 0); }} aoSalvar={salvarDoManifold} />
+        )}
+        {aba === 'aparelhos' && novo && fichaAparelhosVista === 'grafico' && <GraficoNew cfg={cfg} aoSalvar={salvarDoManifold} />}
+        {aba === 'aparelhos' && novo && fichaAparelhosVista === 'vacuometro' && <VacuoNew />}
+        {aba === 'aparelhos' && fichaAparelhosVista === 'alicate' && <>{!novo && <BarraInstrumentos aoAbrir={false} />}<AlicateBluetooth unidade={cfg.unidade} /></>}
+        {aba === 'aparelhos' && fichaAparelhosVista === 'gravacoes' && <Gravacoes unidade={cfg.unidade} />}
+        {aba === 'aparelhos' && fichaAparelhosVista === 'relogio' && <RelogioTela />}
+        {aba === 'aparelhos' && fichaAparelhosVista === 'foto' && <FotoIa />}
+        {aba === 'aparelhos' && fichaAparelhosVista === 'bluetooth' && <CapturaBluetooth />}
 
         {aba === 'servico' && fichaServico === 'agenda' && <Agenda agenda={agenda} setAgenda={setAgenda} link={linkVisita} aoConsumirLink={() => setLinkVisita(null)} />}
         {aba === 'servico' && fichaServico === 'atendimentos' && (
@@ -494,11 +557,16 @@ export function App() {
             aoEditar={(e) => setFormEquip(e.id)} aoApagar={apagarAparelho} />
         )}
 
-        {aba === 'ajustes' && !naSub && (
-          <Ajustes tema={tema} estiloBarra={barra.estilo} avisoAtualizacao={avisoAtualizacao} equipamento={resumoEquipamento} unidade={uni}
-            abrir={abrirSub} abrirEquipamento={() => setFolha(true)}
-            relatos={{ fila: pendentes(relatos).length, total: relatos.length }} abrirRelato={() => setFolhaRelato(true)} />
-        )}
+        {aba === 'ajustes' && !naSub && (() => {
+          const ajustes = (
+            <Ajustes tema={tema} estiloBarra={barra.estilo} avisoAtualizacao={avisoAtualizacao} equipamento={resumoEquipamento} unidade={uni}
+              abrir={abrirSub} abrirEquipamento={() => setFolha(true)}
+              relatos={{ fila: pendentes(relatos).length, total: relatos.length }} abrirRelato={() => setFolhaRelato(true)} />
+          );
+          return novo
+            ? <MaisNew cfg={cfg} equipamento={resumoEquipamento} abrirEquipamento={() => setFolha(true)} preferencias={ajustes} irPara={(f) => { setAba('aparelhos'); setFichaAparelhos(f); window.scrollTo(0, 0); }} />
+            : ajustes;
+        })()}
         {naSub && sub === 'aparencia' && <Aparencia tema={tema} setTema={setTema} cab={cab} setCab={setCab} />}
         {naSub && sub === 'atualizacoes' && (
           <>
@@ -516,7 +584,8 @@ export function App() {
         {naSub && sub === 'barra' && <EscolhaBarra barra={barra} setBarra={setBarra} />}
       </main>
 
-      <BarraAtalhos itens={itensDaBarra(avisoAtualizacao)} ativo={aba} estilo={barra.estilo}
+      <BarraAtalhos itens={novo ? itensDaBarra(avisoAtualizacao).map((i) => (i.id === 'ajustes' ? { ...i, nome: 'Mais' } : i)) : itensDaBarra(avisoAtualizacao)}
+        ativo={aba} estilo={barra.estilo}
         aoTocar={(id) => {
           if (resultadoAberto) fecharResultado();
           if (sub) sairDasSubs();
@@ -543,6 +612,8 @@ export function App() {
 
       <FolhaEquipamento aberta={formEquip !== null} aoFechar={() => setFormEquip(null)} cfg={cfg} cadastro={cadastro}
         equipamento={formEquip && formEquip !== 'novo' ? acharEquipamento(cadastro, formEquip) : undefined} aoSalvar={gravarAparelho} />
+
+      <FolhaFluido aberta={folhaFluido} aoFechar={() => setFolhaFluido(false)} cfg={cfg} set={set} prefs={prefs} setPrefs={setPrefs} />
 
       <Folha aberta={folha} titulo="Equipamento e local" aoFechar={() => setFolha(false)}>
         <Sistema cfg={cfg} set={set} prefs={prefs} setPrefs={setPrefs} arExterno={arExterno} />

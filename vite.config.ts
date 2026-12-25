@@ -23,6 +23,12 @@ function versaoDoCommit(): number {
 const VERSAO = versaoDoCommit();
 
 /**
+ * APK montado no GitHub a partir de um ramo que não é a main (pré-lançamento, para testar no celular).
+ * Ele não baixa a parte web da main: ela é de outro código e apagaria justamente o que está em teste.
+ */
+const APK_DE_TESTE = process.env.GITHUB_ACTIONS === 'true' && process.env.GITHUB_REF_NAME !== 'main';
+
+/**
  * Número do APK que o pacote web precisa (o N de 0.1.N). Suba só quando entrar plugin ou permissão nova
  * no Android: APKs mais antigos deixam de baixar pacotes e mostram "instale o APK novo".
  */
@@ -65,7 +71,7 @@ function pacoteAtualizacao(): Plugin {
 }
 
 export default defineConfig({
-  define: { __VERSAO__: JSON.stringify(VERSAO) },
+  define: { __VERSAO__: JSON.stringify(VERSAO), __APK_DE_TESTE__: JSON.stringify(APK_DE_TESTE) },
   // Caminhos relativos: o app funciona em qualquer endereço (GitHub Pages, servidor próprio).
   base: './',
   plugins: [
@@ -90,7 +96,11 @@ export default defineConfig({
         ],
       },
       workbox: {
-        globPatterns: ['**/*.{js,css,html,svg,png,json,woff2}'],
+        // O arquivo principal passou de 2 MB (240 fluidos): sem isto ele ficaria fora do uso sem internet.
+        maximumFileSizeToCacheInBytes: 4 * 1024 * 1024,
+        globPatterns: ['**/*.{js,css,html,svg,png,json,woff2}', 'assets/{manifold,vacuometro,relogio}-*.webp', 'assets/{fullgauge,coel,grafico}_*.webp'],
+        // As fotos dos aparelhos do tema New (Dispositivos) também ficam offline: são poucos KB.
+        // Fotos e desenhos de ligação das controladoras também ficam offline (aba Diagrama elétrico).
         // versao.json e o pacote do APK ficam fora do cache offline.
         globIgnores: ['versao.json', 'atualizacao/**'],
       },

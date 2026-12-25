@@ -1,0 +1,162 @@
+{
+  "controlador": "coel_e34b_wifi",
+  "titulo": "COEL E34B Wi-Fi",
+  "caixa": {
+    "linhas": [
+      {
+        "id": "potencia",
+        "rotulo": "Saídas e alimentação",
+        "bornes": [
+          {
+            "n": 1,
+            "rotulo": "1",
+            "sub": "C"
+          },
+          {
+            "n": 2,
+            "rotulo": "2",
+            "sub": "Out1"
+          },
+          {
+            "n": 3,
+            "rotulo": "3",
+            "sub": "Out2"
+          },
+          {
+            "n": 4,
+            "rotulo": "4",
+            "sub": "Out3"
+          },
+          {
+            "n": 5,
+            "rotulo": "5",
+            "sub": "Out4"
+          },
+          {
+            "n": 6,
+            "rotulo": "6",
+            "sub": "Alim."
+          },
+          {
+            "n": 7,
+            "rotulo": "7",
+            "sub": "Alim."
+          }
+        ]
+      },
+      {
+        "id": "sinais",
+        "rotulo": "Sondas e entrada digital (baixa tensão)",
+        "bornes": [
+          {
+            "n": 9,
+            "rotulo": "9",
+            "sub": "Comum"
+          },
+          {
+            "n": 10,
+            "rotulo": "10",
+            "sub": "Pr1"
+          },
+          {
+            "n": 11,
+            "rotulo": "11",
+            "sub": "Pr2"
+          },
+          {
+            "n": 12,
+            "rotulo": "12",
+            "sub": "Pr3 / di"
+          }
+        ]
+      }
+    ]
+  },
+  "tensoes": [
+    {
+      "id": "127",
+      "rotulo": "127 V",
+      "linha": 6,
+      "retorno": 7,
+      "nota": "Fonte de 100 a 240 Vca: aceita 127 V."
+    },
+    {
+      "id": "220",
+      "rotulo": "220 V",
+      "linha": 6,
+      "retorno": 7,
+      "nota": "Fonte de 100 a 240 Vca: aceita 220 V."
+    }
+  ],
+  "comuns": [
+    {
+      "borne": 1,
+      "para": "compressor degelo ventilador auxiliar"
+    }
+  ],
+  "sensores": [
+    {
+      "id": "pr1",
+      "bornes": [
+        9,
+        10
+      ],
+      "rotulo": "Pr1",
+      "sub": "Ambiente"
+    },
+    {
+      "id": "pr2",
+      "bornes": [
+        9,
+        11
+      ],
+      "rotulo": "Pr2",
+      "sub": "Evaporador (iP2 = EP)"
+    },
+    {
+      "id": "pr3",
+      "bornes": [
+        9,
+        12
+      ],
+      "rotulo": "Pr3 / di",
+      "sub": "Porta (iP3 = dG)",
+      "opcional": true
+    }
+  ],
+  "saidas": [
+    {
+      "id": "compressor",
+      "borne": 2,
+      "comum": 1,
+      "rotulo": "Out1 (oo1 = ot)",
+      "funcao": "rele_compressor"
+    },
+    {
+      "id": "degelo",
+      "borne": 3,
+      "comum": 1,
+      "rotulo": "Out2 (oo2 = dF)",
+      "funcao": "rele_degelo"
+    },
+    {
+      "id": "ventilador",
+      "borne": 4,
+      "comum": 1,
+      "rotulo": "Out3 (oo3 = Fn)",
+      "funcao": "rele_ventilador"
+    },
+    {
+      "id": "auxiliar",
+      "borne": 5,
+      "comum": 1,
+      "rotulo": "Out4 (oo4 = L1)",
+      "funcao": "rele_luz"
+    }
+  ],
+  "pendencias": [
+    "O manual rotula os bornes 6 e 7 só como alimentação (sem fase e neutro). O desenho liga o 6 à linha L (a mesma do comum 1) e o 7 ao neutro por convenção: confirme na etiqueta do aparelho.",
+    "As saídas Out2, Out3 e Out4 dependem do código do modelo e a função de cada saída é programável (oo1 a oo4): o desenho usa as funções de fábrica (compressor, degelo, ventilador e luz).",
+    "Nas versões com conector KK ou bloco extraível de sondas, os pinos são 10–11, 12–13 e 14–15, sem o comum 9: este desenho é o da versão com bornes padrão."
+  ]
+}

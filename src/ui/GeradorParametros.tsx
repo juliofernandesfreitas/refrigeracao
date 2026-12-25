@@ -229,6 +229,7 @@ function Resultado({ g, c, marcados, marcar }: { g: Geracao; c: Controlador; mar
 }
 
 function padrao(p: Parametro): string {
+  if (p.padrao === undefined) return p.padraoManual ?? 'Não informado pelo fabricante';
   return textoValor({ valor: p.padrao, unidade: p.unidade, opcao: p.opcoes?.find((o) => o.valor === p.padrao) });
 }
 

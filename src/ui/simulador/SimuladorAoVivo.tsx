@@ -8,7 +8,7 @@ import type { Config } from '../config';
 import { calcularResultado, OBRIGATORIOS, type Campos } from '../leituras';
 import { camposDoManifold, conectarManifold, useManifoldAoVivo } from '../ManifoldBluetooth';
 import { temBluetooth } from '../../bluetooth/plugin';
-import { idDoFluido } from '../../foto/visor';
+import { AvisoFluido, type AcoesFluido } from '../comp/AvisoFluido';
 import { Icone } from '../comp/Icone';
 import { useSimulatorViewModel, circuitoDoDiagnostico } from './SimulatorViewModel';
 import { EscolhaVetDiagnostico, PainelSimulador } from './SimulatorScreen';
@@ -18,17 +18,17 @@ const NOME_CAMPO: Record<string, string> = {
   pAlta: 'pressão de alta', tLiquido: 'temperatura do líquido (pinça da alta)',
 };
 
-export function SimuladorAoVivo({ cfg, leituras }: { cfg: Config; leituras: Campos }) {
+export function SimuladorAoVivo({ cfg, leituras, fluido }: { cfg: Config; leituras: Campos; fluido: AcoesFluido }) {
   const bt = useManifoldAoVivo();
   const [vm, despachar] = useSimulatorViewModel();
   const perfil = cfg.perfis.find((p) => p.id === cfg.perfil) ?? cfg.perfis[0];
   const aoVivo = bt.estado === 'lendo' && bt.leitura ? camposDoManifold(bt.leitura, cfg) : null;
   const campos: Campos = aoVivo ? { ...leituras, ...aoVivo } : leituras;
-  const r = aoVivo ? calcularResultado(cfg, perfil, campos) : null;
+  // Só precisa das leituras (o cenário do circuito sai delas); o motor de hipóteses de falha não é chamado aqui.
+  const r = aoVivo ? calcularResultado(cfg, perfil, campos, {}, null, false) : null;
   const chave = JSON.stringify(r?.l ?? null);
   const circuito = useMemo(() => (r ? circuitoDoDiagnostico(perfil, r.l, cfg.compressor, vm.vetDiagnostico) : null),
     [chave, perfil.id, perfil.expansao, perfil.comReservatorio, cfg.compressor, vm.vetDiagnostico]);
-  const fluidoManifold = bt.leitura ? idDoFluido(bt.leitura.fluido) : null;
   const ocupado = bt.reconectando || bt.estado === 'procurando' || bt.estado === 'conectando' || bt.estado === 'iniciando';
   const faltam = OBRIGATORIOS.filter((o) => !(campos[o.k] ?? '').trim()).map((o) => NOME_CAMPO[o.k] ?? o.k);
 
@@ -59,9 +59,7 @@ export function SimuladorAoVivo({ cfg, leituras }: { cfg: Config; leituras: Camp
           </div>
         )}
 
-      {fluidoManifold && fluidoManifold !== cfg.fluido && (
-        <p class="nota" role="note">O manifold está em {fluidoManifold} e o app em {cfg.fluido}. O cálculo usa {cfg.fluido}; troque o fluido no Diagnóstico se for o caso.</p>
-      )}
+      {bt.leitura && <AvisoFluido cfg={cfg} gas={bt.leitura.fluido} acoes={fluido} />}
 
       {aoVivo && !circuito && (
         <p class="nota" role="status">Falta {faltam.join(' e ')}. Ligue a pinça no manifold ou digite no Diagnóstico.</p>

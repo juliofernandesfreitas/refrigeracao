@@ -1,6 +1,6 @@
 /** Leituras do Diagnóstico: nomes dos campos e conta do resultado a partir do que foi digitado. */
 import { faixaSA, type Leituras } from '../core/diagnostico';
-import { diagnosticarContestado, type Contestacao } from '../core/contestacao';
+import { diagnosticarContestado, medirSemDiagnostico, type Contestacao } from '../core/contestacao';
 import type { Perfil } from '../core/perfis';
 import type { Config } from './config';
 import { lerNumero } from './campos';
@@ -33,8 +33,9 @@ export type Contexto = Pick<Config, 'fluido' | 'perfil' | 'compressor' | 'unidad
 /**
  * Faz a mesma conta da tela do Diagnóstico. `auto` são valores que entram só quando o campo está vazio
  * (ex.: ar externo da previsão do tempo). Devolve null enquanto faltar uma das quatro leituras do manifold.
+ * `comDiagnostico` false faz só as medições (SA, SR, faixas e alarmes) e não roda o motor de hipóteses de falha.
  */
-export function calcularResultado(ctx: Contexto, perfil: Perfil, c: Campos, auto: Campos = {}, contestacao?: Contestacao | null) {
+export function calcularResultado(ctx: Contexto, perfil: Perfil, c: Campos, auto: Campos = {}, contestacao?: Contestacao | null, comDiagnostico = true) {
   const num = (k: string) => lerNumero(c[k] || auto[k] || '');
   if (!OBRIGATORIOS.every((o) => num(o.k) !== undefined)) return null;
   const l: Leituras = {
@@ -42,7 +43,7 @@ export function calcularResultado(ctx: Contexto, perfil: Perfil, c: Campos, auto
     pBaixa: num('pBaixa')!, pAlta: num('pAlta')!, tSuccao: num('tSuccao')!, tLiquido: num('tLiquido')!,
   };
   for (const e of EXTRAS) (l as unknown as Record<string, number | undefined>)[e.k] = num(e.k);
-  return { d: diagnosticarContestado(perfil, l, contestacao), l };
+  return { d: comDiagnostico ? diagnosticarContestado(perfil, l, contestacao) : medirSemDiagnostico(perfil, l), l };
 }
 
 /** Os números que resumem um diagnóstico: SA (como a tela mostra), SR e a falha mais provável. */
@@ -52,7 +53,7 @@ export function resumoDoResultado(perfil: Perfil, r: NonNullable<ReturnType<type
     sa: fsa.valor,
     rotuloSA: fsa.origem === 'SA do evaporador' ? 'SA do evaporador' : 'Superaquecimento',
     sr: r.d.calculos.sr,
-    falha: r.d.normal ? null : r.d.hipoteses[0]?.falha.nome ?? null,
+    falha: r.d.normal || r.d.semDiagnostico ? null : r.d.hipoteses[0]?.falha.nome ?? null,
     normal: r.d.normal,
   };
 }

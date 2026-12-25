@@ -1,7 +1,7 @@
 /** Ficha de um controlador digital de refrigeração (schema em assets/controladores/controlador.schema.json). */
 
 export type Categoria = 'temperatura' | 'degelo' | 'ventilador' | 'compressor' | 'alarme' | 'calibracao' | 'sistema' | 'umidade' | 'valvula' | 'pressao';
-export type UnidadeParametro = '°C' | 'min' | 's' | 'h' | 'h.min' | 'PSI' | '%' | 'passos/s' | '×10 h' | 'Hz×10' | '%UR' | 'V' | '×10 V' | 'código';
+export type UnidadeParametro = '°C' | 'min' | 's' | 'h' | 'h.min' | 'PSI' | '%' | 'passos/s' | '×10 h' | 'Hz×10' | '%UR' | 'V' | '×10 V' | '×10 min' | '×10 s' | 'código';
 export type FuncaoBorne =
   | 'alimentacao' | 'sensor_s1' | 'sensor_s2' | 'sensor_s3' | 'sensor_s4' | 'sensor_s5' | 'sensor_s6' | 'sensor_p1' | 'valvula' | 'rele_compressor' | 'rele_degelo' | 'rele_ventilador' | 'rele_alarme' | 'rele_aux' | 'rele_aux3' | 'rele_aux4' | 'rele_luz' | 'rele_termostato' | 'rele_umidade' | 'rele_bomba' | 'rele_d1' | 'rele_d2' | 'rele_d3' | 'rele_d4' | 'rele_d5' | 'rele_d6' | 'saida_analogica' | 'entrada' | 'serial' | 'comum';
 export type FuncaoRele = Extract<FuncaoBorne, `rele_${string}`>;
@@ -72,10 +72,17 @@ export interface Parametro {
   unidade: UnidadeParametro;
   min: number;
   max: number;
-  padrao: number;
+  /** Padrão de fábrica; sem padrão no manual fica de fora e padraoManual explica (nunca o mínimo no lugar). */
+  padrao?: number;
   passo?: number;
   opcoes?: OpcaoParametro[];
+  /** Faixa e padrão como o manual escreve, quando o número sozinho não conta tudo (tempos codificados, oF). */
+  faixaManual?: string;
+  padraoManual?: string;
 }
+
+/** Desenho fixo da ligação recortado do manual oficial (página = página do PDF). */
+export interface DesenhoLigacao { arquivo: string; titulo: string; pagina: number; nota?: string }
 
 export interface Borne { numero: number; funcao: FuncaoBorne; rotulo: string; detalhe?: string }
 
@@ -98,7 +105,10 @@ export interface Controlador {
   acesso: string;
   conferencia: { status: 'conferido' | 'a_conferir'; fonte: string; versaoManual?: string; observacao?: string };
   parametros: Parametro[];
-  ligacao: { semEsquema?: boolean; bornes: Borne[]; reles: Rele[]; avisos: string[] };
+  ligacao: { semEsquema?: boolean; bornes: Borne[]; reles: Rele[]; avisos: string[]; desenhos?: DesenhoLigacao[] };
+  especificacoes?: { item: string; valor: string }[];
+  sinalizacoes?: { codigo: string; significado: string; acao?: string }[];
+  procedimentos?: { titulo: string; passos: string[] }[];
 }
 
 export const CATEGORIAS: readonly { id: Categoria; nome: string }[] = [

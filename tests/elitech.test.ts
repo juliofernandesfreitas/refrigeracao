@@ -1,4 +1,4 @@
-import { describe, expect, it } from 'vitest';
+import { afterEach, describe, expect, it, vi } from 'vitest';
 import type { ScanResult } from '@capacitor-community/bluetooth-le';
 import type { Ble } from '../src/bluetooth/captura';
 import { CARAC_COMANDOS, CARAC_LEITURAS, Montador, comandosIniciais, crc16Modbus, lerLeitura, quadro } from '../src/bluetooth/elitech';
@@ -152,5 +152,43 @@ describe('conexão ao vivo', () => {
     await m.conectar();
     expect(m.situacao().estado).toBe('erro');
     expect(m.situacao().erro).toMatch(/não encontrado/);
+  });
+
+  describe('conexão que trava sem avisar', () => {
+    afterEach(() => { vi.useRealTimers(); });
+
+    it('sem leitura nova por alguns segundos derruba a conexão e reconecta sozinho', async () => {
+      vi.useFakeTimers({ toFake: ['setInterval', 'clearInterval', 'Date'] });
+      const f = manifoldFalso();
+      const soltos: string[] = [];
+      f.ble.disconnect = async (id) => { soltos.push(id); };
+      f.ble.writeWithoutResponse = async () => { f.mandar(leituraDoManifold(1990, 257, 0, 0x7ff8)); };
+      const m = new ManifoldAoVivo(f.ble, () => {}, { pausa: async () => {} });
+      await m.conectar();
+      expect(m.situacao().estado).toBe('lendo');
+      // 3 s sem leitura: ainda é normal.
+      await vi.advanceTimersByTimeAsync(3000);
+      expect(m.situacao().reconectando).toBe(false);
+      // Passou do limite: trata como queda, solta o GATT antigo e tenta voltar.
+      await vi.advanceTimersByTimeAsync(5000);
+      expect(soltos).toEqual(['C7:EA:11:28:8D:29']);
+      expect(m.situacao().reconectando || f.conectados.length > 0).toBe(true);
+      await vi.advanceTimersByTimeAsync(100);
+      expect(m.situacao().estado).toBe('lendo');
+      expect(m.situacao().reconectando).toBe(false);
+    });
+
+    it('leituras chegando mantêm a conexão', async () => {
+      vi.useFakeTimers({ toFake: ['setInterval', 'clearInterval', 'Date'] });
+      const f = manifoldFalso();
+      f.ble.disconnect = async () => { throw new Error('não era para derrubar'); };
+      f.ble.writeWithoutResponse = async () => { f.mandar(leituraDoManifold(1990, 257, 0, 0x7ff8)); };
+      const m = new ManifoldAoVivo(f.ble, () => {}, { pausa: async () => {} });
+      await m.conectar();
+      for (let i = 0; i < 20; i++) { await vi.advanceTimersByTimeAsync(1000); f.mandar(leituraDoManifold(1990 + i, 257, 0, 0x7ff8)); }
+      expect(m.situacao().estado).toBe('lendo');
+      expect(m.situacao().reconectando).toBe(false);
+      await m.desconectar();
+    });
   });
 });

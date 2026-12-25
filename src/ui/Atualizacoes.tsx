@@ -2,7 +2,8 @@ import { useState } from 'preact/hooks';
 import {
   atualizarAgora, definirAutomatica, procurarAtualizacao, useAtualizacao, VERSAO, type Fase,
 } from '../atualizacao/atualizador';
-import { dataDaVersao } from '../atualizacao/regras';
+import { apkQueFalta, dataDaVersao } from '../atualizacao/regras';
+import { BaixarApk } from './BaixarApk';
 import { Chave } from './comp/Chave';
 import { Icone } from './comp/Icone';
 import { VERSAO_ATUAL } from './novidades';
@@ -40,6 +41,7 @@ export function CartaoAtualizacoes() {
   const a = useAtualizacao();
   const ocupado = a.fase === 'procurando' || a.fase === 'baixando';
   const temNova = a.fase === 'disponivel' || a.fase === 'pronta' || (a.fase === 'baixando' && !a.automatica);
+  const falta = apkQueFalta(a.apk, a.fase === 'precisa-apk' ? a.nova?.apkMinimo : 0);
   return (
     <section class="cartao atualizacoes">
       <h2 class="cartao-titulo">Atualizações</h2>
@@ -55,9 +57,11 @@ export function CartaoAtualizacoes() {
       </div>
 
       <p class={`atualizacoes-estado${temNova ? ' nova' : ''}`} aria-live="polite">
-        {TEXTO[a.fase]}
+        {falta && a.fase === 'atual' ? 'A parte que atualiza sozinha está em dia.' : TEXTO[a.fase]}
         {temNova && a.nova && <> Versão de {dataDaVersao(a.nova.versao)}.</>}
       </p>
+
+      {falta > 0 && <BaixarApk instalado={a.apk} preciso={falta} />}
 
       <div class="atualizacoes-acoes">
         {temNova

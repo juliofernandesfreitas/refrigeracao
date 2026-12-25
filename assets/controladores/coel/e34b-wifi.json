@@ -1,0 +1,2170 @@
+{
+  "$schema": "../controlador.schema.json",
+  "id": "coel_e34b_wifi",
+  "marca": "Coel",
+  "modelo": "E34B Wi-Fi",
+  "resumo": "Controlador digital para expositores e freezers: até 4 saídas a relé (compressor, degelo, ventilador e auxiliar), até 3 sondas NTC, entrada digital, modos Normal, Econômico e Turbo e conectividade sem fio.",
+  "alimentacao": "100 a 240 Vca ±10 %, 50/60 Hz (bornes 6 e 7), consumo de cerca de 4 VA",
+  "sensores": [
+    "Pr1: ambiente (bornes 9 e 10)",
+    "Pr2: evaporador, configurável em iP2 (bornes 9 e 11)",
+    "Pr3: sonda ou entrada digital, configurável em iP3 (bornes 9 e 12; padrão: entrada digital)",
+    "Sondas NTC 103AT-2, 10 kΩ a 25 °C"
+  ],
+  "acesso": "Parâmetros: segure P e U juntas por 5 s até aparecer o código do primeiro parâmetro; escolha com ▲ e ▼, toque P para alterar o valor, ▲ e ▼ mudam e P grava. Para sair, segure U por 2 s ou espere 30 s. Com senha (tPP), segure P e ▼ por 5 s até [r.P], toque P, digite a senha e confirme com P. Setpoint: toque ▲ ou ▼.",
+  "conferencia": {
+    "status": "conferido",
+    "fonte": "Manual de instruções do E34B / E34TB / E34NB / E34AB (Coelmatic S/A), enviado em 2026-12-17: tabela de parâmetros (capítulo 6), diagrama elétrico (4.2.1), sinalização (7.1) e dados técnicos (capítulo 8).",
+    "versaoManual": "rev. 1 (POR) - 11/24",
+    "observacao": "O manual cobre a família E34B (padrão), E34TB (Bluetooth), E34NB (NFC) e E34AB (Bluetooth e NFC); o Wi-Fi aparece só nas mensagens do visor (Eic, AP, nE, UF) e não na tabela de pedido. Parâmetros de tempo usam a codificação do COEL (oF = desligado; negativo = parte menor, segundos ou minutos; positivo = parte maior, minutos ou horas): a faixa e o padrão mostrados são os impressos no manual. Nem todo parâmetro existe em todos os modelos do instrumento."
+  },
+  "parametros": [
+    {
+      "codigo": "SPH",
+      "nome": "Set point TURBO (mínimo)",
+      "descricao": "Limite mínimo dos set points. É também o set point do modo TURBO e, no modo HC, o set point de aquecimento.",
+      "categoria": "temperatura",
+      "unidade": "°C",
+      "min": -99.9,
+      "max": 999,
+      "padrao": -5,
+      "passo": 0.1,
+      "faixaManual": "−99,9 a SPE"
+    },
+    {
+      "codigo": "SPE",
+      "nome": "Set point ECO (máximo)",
+      "descricao": "Limite máximo dos set points. É também o set point do modo Econômico (ECO).",
+      "categoria": "temperatura",
+      "unidade": "°C",
+      "min": -99.9,
+      "max": 999,
+      "padrao": 10,
+      "passo": 0.1,
+      "faixaManual": "SPH a 999"
+    },
+    {
+      "codigo": "SP1",
+      "nome": "Set point 1",
+      "descricao": "Set point do modo Normal (com tEd = 2 é o primeiro dos três set points selecionáveis).",
+      "categoria": "temperatura",
+      "unidade": "°C",
+      "min": -99.9,
+      "max": 999,
+      "padrao": 4,
+      "passo": 0.1,
+      "faixaManual": "SPH a SPE"
+    },
+    {
+      "codigo": "SP2",
+      "nome": "Set point 2",
+      "descricao": "Segundo set point selecionável do modo Normal.",
+      "categoria": "temperatura",
+      "unidade": "°C",
+      "min": -99.9,
+      "max": 999,
+      "padrao": 2,
+      "passo": 0.1,
+      "faixaManual": "SPH a SPE"
+    },
+    {
+      "codigo": "SP3",
+      "nome": "Set point 3",
+      "descricao": "Terceiro set point selecionável do modo Normal.",
+      "categoria": "temperatura",
+      "unidade": "°C",
+      "min": -99.9,
+      "max": 999,
+      "padrao": 0,
+      "passo": 0.1,
+      "faixaManual": "SPH a SPE"
+    },
+    {
+      "codigo": "iuP",
+      "nome": "Unidade de medida e resolução",
+      "descricao": "Escolhe a unidade de temperatura e a resolução do visor.",
+      "categoria": "sistema",
+      "unidade": "código",
+      "min": 0,
+      "max": 3,
+      "padrao": 2,
+      "opcoes": [
+        {
+          "valor": 0,
+          "visor": "C0",
+          "rotulo": "°C com resolução de 1°"
+        },
+        {
+          "valor": 1,
+          "visor": "F0",
+          "rotulo": "°F com resolução de 1°"
+        },
+        {
+          "valor": 2,
+          "visor": "C1",
+          "rotulo": "°C com resolução de 0,1°"
+        },
+        {
+          "valor": 3,
+          "visor": "F1",
+          "rotulo": "°F com resolução de 0,1°"
+        }
+      ]
+    },
+    {
+      "codigo": "iFt",
+      "nome": "Filtro digital",
+      "descricao": "Constante de tempo do filtro de software da medida das sondas; reduz a sensibilidade a distúrbios na medição (aumentando o tempo).",
+      "categoria": "calibracao",
+      "unidade": "s",
+      "min": 0,
+      "max": 20,
+      "padrao": 2,
+      "passo": 0.1,
+      "faixaManual": "oF a 20,0 s",
+      "padraoManual": "2,0 s"
+    },
+    {
+      "codigo": "iC1",
+      "nome": "Calibragem da sonda Pr1",
+      "descricao": "Corrige a leitura da sonda Pr1 de acordo com a necessidade da aplicação.",
+      "categoria": "calibracao",
+      "unidade": "°C",
+      "min": -30,
+      "max": 30,
+      "padrao": 0,
+      "passo": 0.1,
+      "faixaManual": "−30,0 a 30,0 °C/°F"
+    },
+    {
+      "codigo": "iC2",
+      "nome": "Calibragem da sonda Pr2",
+      "descricao": "Corrige a leitura da sonda Pr2.",
+      "categoria": "calibracao",
+      "unidade": "°C",
+      "min": -30,
+      "max": 30,
+      "padrao": 0,
+      "passo": 0.1,
+      "faixaManual": "−30,0 a 30,0 °C/°F"
+    },
+    {
+      "codigo": "iC3",
+      "nome": "Calibragem da sonda Pr3",
+      "descricao": "Corrige a leitura da sonda Pr3.",
+      "categoria": "calibracao",
+      "unidade": "°C",
+      "min": -30,
+      "max": 30,
+      "padrao": 0,
+      "passo": 0.1,
+      "faixaManual": "−30,0 a 30,0 °C/°F"
+    },
+    {
+      "codigo": "iCU",
+      "nome": "Offset da indicação no display",
+      "descricao": "Deslocamento aplicado só à temperatura mostrada no visor (vale com idS = P1, P2, P3 ou Ec).",
+      "categoria": "calibracao",
+      "unidade": "°C",
+      "min": -30,
+      "max": 30,
+      "padrao": 0,
+      "passo": 0.1,
+      "faixaManual": "−30,0 a 30,0 °C/°F"
+    },
+    {
+      "codigo": "iP2",
+      "nome": "Função da entrada Pr2",
+      "descricao": "Define o que a entrada Pr2 mede. Se não usar a sonda, deixe em oF.",
+      "categoria": "sistema",
+      "unidade": "código",
+      "min": 0,
+      "max": 3,
+      "padrao": 1,
+      "opcoes": [
+        {
+          "valor": 0,
+          "visor": "oF",
+          "rotulo": "Sem função"
+        },
+        {
+          "valor": 1,
+          "visor": "EP",
+          "rotulo": "Sonda do evaporador (degelo e ventiladores)"
+        },
+        {
+          "valor": 2,
+          "visor": "Au",
+          "rotulo": "Sonda de temperatura auxiliar"
+        },
+        {
+          "valor": 3,
+          "visor": "cd",
+          "rotulo": "Sonda do condensador"
+        }
+      ]
+    },
+    {
+      "codigo": "iP3",
+      "nome": "Função da entrada Pr3",
+      "descricao": "Define o que o borne 12 faz: sonda ou entrada digital. A entrada digital só existe com iP3 = dG (padrão de fábrica).",
+      "categoria": "sistema",
+      "unidade": "código",
+      "min": 0,
+      "max": 4,
+      "padrao": 3,
+      "opcoes": [
+        {
+          "valor": 0,
+          "visor": "oF",
+          "rotulo": "Sem função"
+        },
+        {
+          "valor": 1,
+          "visor": "EP",
+          "rotulo": "Sonda do evaporador"
+        },
+        {
+          "valor": 2,
+          "visor": "Au",
+          "rotulo": "Sonda de temperatura auxiliar"
+        },
+        {
+          "valor": 3,
+          "visor": "dG",
+          "rotulo": "Entrada digital (borne 12 e comum 9)"
+        },
+        {
+          "valor": 4,
+          "visor": "cd",
+          "rotulo": "Sonda do condensador"
+        }
+      ]
+    },
+    {
+      "codigo": "iFi",
+      "nome": "Função e lógica da entrada digital",
+      "descricao": "Define o que a entrada digital faz. Valores positivos: contato normalmente aberto; os mesmos valores com sinal negativo (−1, −2…): lógica invertida (contato normalmente fechado). A tabela do manual imprime a faixa de −8 a 8; a descrição lista também 9 a 12.",
+      "categoria": "sistema",
+      "unidade": "código",
+      "min": -8,
+      "max": 12,
+      "padrao": 2,
+      "faixaManual": "−8 a 8 na tabela (a descrição cita 9 a 12)",
+      "opcoes": [
+        {
+          "valor": 0,
+          "visor": "0",
+          "rotulo": "Nenhuma função"
+        },
+        {
+          "valor": 1,
+          "visor": "1",
+          "rotulo": "Porta aberta (contato NA): depois de iti mostra [oP]; também conta o tempo AoA do alarme de porta aberta e reinicia a contagem do modo ECO"
+        },
+        {
+          "valor": 2,
+          "visor": "2",
+          "rotulo": "Porta aberta com parada do ventilador: igual a 1, mais bloqueio do ventilador do evaporador (religa no alarme AoA)"
+        },
+        {
+          "valor": 3,
+          "visor": "3",
+          "rotulo": "Porta aberta com parada do ventilador e do compressor (religam no alarme AoA)"
+        },
+        {
+          "valor": 4,
+          "visor": "4",
+          "rotulo": "Alarme externo: ao fechar a entrada (após iti) ativa o alarme e mostra [AL]"
+        },
+        {
+          "valor": 5,
+          "visor": "5",
+          "rotulo": "Alarme externo com desativação de todas as saídas de controle"
+        },
+        {
+          "valor": 6,
+          "visor": "6",
+          "rotulo": "Seleciona o set point ativo: entrada fechada = SPE (econômico); aberta = SP (normal)"
+        },
+        {
+          "valor": 7,
+          "visor": "7",
+          "rotulo": "Liga/desliga (stand-by) o instrumento: fechada = ligado; aberta = stand-by"
+        },
+        {
+          "valor": 8,
+          "visor": "8",
+          "rotulo": "Ativa o ciclo TURBO"
+        },
+        {
+          "valor": 9,
+          "visor": "9",
+          "rotulo": "Início de degelo"
+        },
+        {
+          "valor": 10,
+          "visor": "10",
+          "rotulo": "Fim de degelo"
+        },
+        {
+          "valor": 11,
+          "visor": "11",
+          "rotulo": "Alarme externo com desativação das saídas de controle e retardo na reativação das saídas"
+        },
+        {
+          "valor": 12,
+          "visor": "12",
+          "rotulo": "Porta aberta com parada do ventilador e do compressor pelo tempo de alarme de porta aberta"
+        }
+      ]
+    },
+    {
+      "codigo": "iti",
+      "nome": "Tempo de retardo da resposta da entrada digital",
+      "descricao": "Atrasa a ação da entrada digital por este tempo. Codificação do manual: oF = desligado; −1 a −59 = segundos; 1 a 99 = minutos.",
+      "categoria": "sistema",
+      "unidade": "código",
+      "min": -59,
+      "max": 99,
+      "padrao": 0,
+      "faixaManual": "oF / −1 a −59 s / 1 a 99 min",
+      "padraoManual": "oF"
+    },
+    {
+      "codigo": "iEt",
+      "nome": "Tempo para entrar no modo econômico com a porta fechada",
+      "descricao": "Tempo de porta fechada para o controlador passar do modo Normal ao Econômico. oF desabilita; oP (100) é a função Eco que se ativa à mão e sai sozinha ao abrir a porta. Codificação do manual: oF = desligado; −1 a −59 = minutos; 1 a 99 = horas.",
+      "categoria": "temperatura",
+      "unidade": "código",
+      "min": -59,
+      "max": 99,
+      "padrao": 2,
+      "faixaManual": "oF / −1 a −59 min / 1 a 99 h / oP (100)",
+      "padraoManual": "2 h"
+    },
+    {
+      "codigo": "itt",
+      "nome": "Tempo máximo de funcionamento em modo econômico",
+      "descricao": "Depois deste tempo o controlador volta ao modo Normal. oF desabilita a função. Codificação do manual: oF = desligado; −1 a −59 = minutos; 1 a 99 = horas.",
+      "categoria": "temperatura",
+      "unidade": "código",
+      "min": -59,
+      "max": 99,
+      "padrao": 0,
+      "faixaManual": "oF / −1 a −59 min / 1 a 99 h",
+      "padraoManual": "oF"
+    },
+    {
+      "codigo": "idS",
+      "nome": "Variável normalmente mostrada no visor",
+      "descricao": "O que o visor mostra em operação normal.",
+      "categoria": "sistema",
+      "unidade": "código",
+      "min": 0,
+      "max": 5,
+      "padrao": 0,
+      "opcoes": [
+        {
+          "valor": 0,
+          "visor": "P1",
+          "rotulo": "Medição da sonda Pr1"
+        },
+        {
+          "valor": 1,
+          "visor": "P2",
+          "rotulo": "Medição da sonda Pr2"
+        },
+        {
+          "valor": 2,
+          "visor": "P3",
+          "rotulo": "Medição da sonda Pr3"
+        },
+        {
+          "valor": 3,
+          "visor": "Ec",
+          "rotulo": "Pr1 no modo Normal e a mensagem [Ec] no modo Eco"
+        },
+        {
+          "valor": 4,
+          "visor": "SP",
+          "rotulo": "Set point ativo"
+        },
+        {
+          "valor": 5,
+          "visor": "oF",
+          "rotulo": "Display apagado"
+        }
+      ]
+    },
+    {
+      "codigo": "rd",
+      "nome": "Histerese (diferencial) do controle",
+      "descricao": "Diferencial de controle para os set points SP1, SP2 e SP3.",
+      "categoria": "temperatura",
+      "unidade": "°C",
+      "min": 0,
+      "max": 30,
+      "padrao": 2,
+      "passo": 0.1,
+      "faixaManual": "0,0 a 30,0 °C/°F"
+    },
+    {
+      "codigo": "rEd",
+      "nome": "Histerese no modo econômico",
+      "descricao": "Diferencial de controle no modo Econômico.",
+      "categoria": "temperatura",
+      "unidade": "°C",
+      "min": 0,
+      "max": 30,
+      "padrao": 4,
+      "passo": 0.1,
+      "faixaManual": "0,0 a 30,0 °C/°F"
+    },
+    {
+      "codigo": "rHd",
+      "nome": "Histerese no modo TURBO ou zona neutra",
+      "descricao": "Diferencial de controle no modo TURBO ou no controle com zona neutra HC.",
+      "categoria": "temperatura",
+      "unidade": "°C",
+      "min": 0,
+      "max": 30,
+      "padrao": 2,
+      "passo": 0.1,
+      "faixaManual": "0,0 a 30,0 °C/°F"
+    },
+    {
+      "codigo": "rt1",
+      "nome": "Tempo da saída de controle ligada com erro na sonda Pr1",
+      "descricao": "Tempo em que a saída de controle (ot) fica ativada quando há erro na sonda ambiente Pr1. Codificação do manual: oF = desligado; −1 a −59 = segundos; 1 a 99 = minutos.",
+      "categoria": "compressor",
+      "unidade": "código",
+      "min": -59,
+      "max": 99,
+      "padrao": 0,
+      "faixaManual": "oF / −1 a −59 s / 1 a 99 min",
+      "padraoManual": "oF"
+    },
+    {
+      "codigo": "rt2",
+      "nome": "Tempo da saída de controle desligada com erro na sonda Pr1",
+      "descricao": "Tempo em que a saída de controle (ot) fica desativada quando há erro na sonda ambiente Pr1. Codificação do manual: oF = desligado; −1 a −59 = segundos; 1 a 99 = minutos.",
+      "categoria": "compressor",
+      "unidade": "código",
+      "min": -59,
+      "max": 99,
+      "padrao": 0,
+      "faixaManual": "oF / −1 a −59 s / 1 a 99 min",
+      "padraoManual": "oF"
+    },
+    {
+      "codigo": "rHC",
+      "nome": "Modo de funcionamento da saída de controle (ot)",
+      "descricao": "Como a saída de controle trabalha.",
+      "categoria": "temperatura",
+      "unidade": "código",
+      "min": 0,
+      "max": 6,
+      "padrao": 1,
+      "opcoes": [
+        {
+          "valor": 0,
+          "visor": "H",
+          "rotulo": "Aquecimento"
+        },
+        {
+          "valor": 1,
+          "visor": "C",
+          "rotulo": "Refrigeração"
+        },
+        {
+          "valor": 2,
+          "visor": "nr",
+          "rotulo": "Zona neutra"
+        },
+        {
+          "valor": 3,
+          "visor": "HC",
+          "rotulo": "Zona neutra com set point independente"
+        },
+        {
+          "valor": 4,
+          "visor": "C3",
+          "rotulo": "Refrigeração com 3 modos (normal, econômico e turbo) com alteração automática"
+        },
+        {
+          "valor": 5,
+          "visor": "H-",
+          "rotulo": "Aquecimento com histerese simétrica"
+        },
+        {
+          "valor": 6,
+          "visor": "C-",
+          "rotulo": "Refrigeração com histerese simétrica"
+        }
+      ]
+    },
+    {
+      "codigo": "rtC",
+      "nome": "Duração do ciclo TURBO",
+      "descricao": "Quanto tempo dura o ciclo TURBO. oF desabilita. Codificação do manual: oF = desligado; −1 a −59 = minutos; 1 a 99 = horas.",
+      "categoria": "temperatura",
+      "unidade": "código",
+      "min": -59,
+      "max": 99,
+      "padrao": 1,
+      "faixaManual": "oF / −1 a −59 min / 1 a 99 h",
+      "padraoManual": "1 h"
+    },
+    {
+      "codigo": "dtE",
+      "nome": "Temperatura no evaporador para fim de degelo",
+      "descricao": "Quando o evaporador chega a esta temperatura, o degelo termina.",
+      "categoria": "degelo",
+      "unidade": "°C",
+      "min": -99.9,
+      "max": 999,
+      "padrao": 8,
+      "passo": 0.1,
+      "faixaManual": "−99,9 a 999 °C/°F"
+    },
+    {
+      "codigo": "dtS",
+      "nome": "Temperatura no evaporador para habilitação do degelo",
+      "descricao": "Só permite o degelo se o evaporador estiver abaixo desta temperatura.",
+      "categoria": "degelo",
+      "unidade": "°C",
+      "min": -99.9,
+      "max": 999,
+      "padrao": 2,
+      "passo": 0.1,
+      "faixaManual": "−99,9 a 999 °C/°F"
+    },
+    {
+      "codigo": "dtF",
+      "nome": "Temperatura no evaporador para início do degelo por temperatura",
+      "descricao": "Com o evaporador abaixo desta temperatura, o degelo por temperatura pode começar.",
+      "categoria": "degelo",
+      "unidade": "°C",
+      "min": -99.9,
+      "max": 999,
+      "padrao": -99.9,
+      "passo": 0.1,
+      "faixaManual": "−99,9 a 999 °C/°F"
+    },
+    {
+      "codigo": "dSt",
+      "nome": "Retardo para ativar o degelo por temperatura do evaporador",
+      "descricao": "Tempo que a condição de temperatura precisa durar para iniciar o degelo. Codificação do manual: oF = desligado; −1 a −59 = segundos; 1 a 99 = minutos.",
+      "categoria": "degelo",
+      "unidade": "código",
+      "min": -59,
+      "max": 99,
+      "padrao": 1,
+      "faixaManual": "oF / −1 a −59 s / 1 a 99 min",
+      "padraoManual": "1 min"
+    },
+    {
+      "codigo": "ddL",
+      "nome": "Bloqueio do display no degelo",
+      "descricao": "Se a indicação de temperatura fica travada durante o degelo.",
+      "categoria": "degelo",
+      "unidade": "código",
+      "min": 0,
+      "max": 2,
+      "padrao": 0,
+      "opcoes": [
+        {
+          "valor": 0,
+          "visor": "oF",
+          "rotulo": "Desativado"
+        },
+        {
+          "valor": 1,
+          "visor": "on",
+          "rotulo": "Trava na temperatura de Pr1 de antes do degelo"
+        },
+        {
+          "valor": 2,
+          "visor": "Lb",
+          "rotulo": "Mostra [dEF] durante o degelo e [PdF] no pós-degelo (gotejamento)"
+        }
+      ]
+    },
+    {
+      "codigo": "dcd",
+      "nome": "Retardo para ativar o degelo por tempo de funcionamento contínuo do compressor",
+      "descricao": "Inicia o degelo quando o compressor funciona sem parar por este tempo (vale com ddC = ct). Codificação do manual: oF = desligado; −1 a −59 = minutos; 1 a 99 = horas.",
+      "categoria": "degelo",
+      "unidade": "código",
+      "min": -59,
+      "max": 99,
+      "padrao": 0,
+      "faixaManual": "oF / −1 a −59 min / 1 a 99 h",
+      "padraoManual": "oF"
+    },
+    {
+      "codigo": "ddE",
+      "nome": "Duração máxima do degelo",
+      "descricao": "Tempo máximo do degelo, caso o fim por temperatura (dtE) não aconteça antes. Codificação do manual: oF = desligado; −1 a −59 = segundos; 1 a 99 = minutos.",
+      "categoria": "degelo",
+      "unidade": "código",
+      "min": -59,
+      "max": 99,
+      "padrao": 20,
+      "faixaManual": "oF / −1 a −59 s / 1 a 99 min",
+      "padraoManual": "20 min"
+    },
+    {
+      "codigo": "ddP",
+      "nome": "Duração do pré-degelo para saída dH",
+      "descricao": "Tempo em que a saída de resistência do dreno (dH) liga antes do degelo. Codificação do manual: oF = desligado; −1 a −59 = segundos; 1 a 99 = minutos.",
+      "categoria": "degelo",
+      "unidade": "código",
+      "min": -59,
+      "max": 99,
+      "padrao": 0,
+      "faixaManual": "oF / −1 a −59 s / 1 a 99 min",
+      "padraoManual": "oF"
+    },
+    {
+      "codigo": "dPd",
+      "nome": "Duração do pós-degelo para saída dH",
+      "descricao": "Tempo em que a saída de resistência do dreno (dH) fica ligada depois do degelo. Codificação do manual: oF = desligado; −1 a −59 = segundos; 1 a 99 = minutos.",
+      "categoria": "degelo",
+      "unidade": "código",
+      "min": -59,
+      "max": 99,
+      "padrao": 0,
+      "faixaManual": "oF / −1 a −59 s / 1 a 99 min",
+      "padraoManual": "oF"
+    },
+    {
+      "codigo": "dtd",
+      "nome": "Retardo para ativar o compressor após um degelo (tempo de drenagem ou gotejamento)",
+      "descricao": "Tempo de gotejamento: o compressor só liga depois dele. Codificação do manual: oF = desligado; −1 a −59 = segundos; 1 a 99 = minutos.",
+      "categoria": "degelo",
+      "unidade": "código",
+      "min": -59,
+      "max": 99,
+      "padrao": 0,
+      "faixaManual": "oF / −1 a −59 s / 1 a 99 min",
+      "padraoManual": "oF"
+    },
+    {
+      "codigo": "ddt",
+      "nome": "Tipo de degelo",
+      "descricao": "Como o degelo é feito.",
+      "categoria": "degelo",
+      "unidade": "código",
+      "min": 0,
+      "max": 3,
+      "padrao": 0,
+      "opcoes": [
+        {
+          "valor": 0,
+          "visor": "EL",
+          "rotulo": "Aquecimento elétrico com parada do compressor"
+        },
+        {
+          "valor": 1,
+          "visor": "in",
+          "rotulo": "Gás quente (ciclo reverso)"
+        },
+        {
+          "valor": 2,
+          "visor": "no",
+          "rotulo": "Sem condicionamento da saída do compressor"
+        },
+        {
+          "valor": 3,
+          "visor": "Et",
+          "rotulo": "Aquecimento elétrico com controle de temperatura do evaporador"
+        }
+      ]
+    },
+    {
+      "codigo": "ddC",
+      "nome": "Modo de inicialização do degelo",
+      "descricao": "Como o intervalo do degelo é contado.",
+      "categoria": "degelo",
+      "unidade": "código",
+      "min": 0,
+      "max": 3,
+      "padrao": 0,
+      "opcoes": [
+        {
+          "valor": 0,
+          "visor": "rt",
+          "rotulo": "Por intervalos de tempo, contados a partir da energização"
+        },
+        {
+          "valor": 1,
+          "visor": "ct",
+          "rotulo": "Por intervalo de tempo de funcionamento do compressor"
+        },
+        {
+          "valor": 2,
+          "visor": "cS",
+          "rotulo": "Degelo a cada parada do compressor"
+        },
+        {
+          "valor": 3,
+          "visor": "cL",
+          "rotulo": "Reservado: não utilizar"
+        }
+      ]
+    },
+    {
+      "codigo": "drS",
+      "nome": "Modo de contagem do primeiro degelo e do modo ECO",
+      "descricao": "Define quando começa a contagem dos tempos dSd e iEt.",
+      "categoria": "degelo",
+      "unidade": "código",
+      "min": 0,
+      "max": 3,
+      "padrao": 0,
+      "opcoes": [
+        {
+          "valor": 0,
+          "visor": "oF",
+          "rotulo": "A contagem de dSd e iEt começa na energização (padrão)"
+        },
+        {
+          "valor": 1,
+          "visor": "1",
+          "rotulo": "dSd conta depois do pull-down; iEt conta na energização"
+        },
+        {
+          "valor": 2,
+          "visor": "2",
+          "rotulo": "iEt conta depois do pull-down; dSd conta na energização"
+        },
+        {
+          "valor": 3,
+          "visor": "3",
+          "rotulo": "dSd e iEt contam depois do pull-down"
+        }
+      ]
+    },
+    {
+      "codigo": "ddi",
+      "nome": "Intervalo entre degelos",
+      "descricao": "Tempo entre o início de um degelo e o do próximo. Codificação do manual: oF = desligado; −1 a −59 = minutos; 1 a 99 = horas.",
+      "categoria": "degelo",
+      "unidade": "código",
+      "min": -59,
+      "max": 99,
+      "padrao": 6,
+      "faixaManual": "oF / −1 a −59 min / 1 a 99 h",
+      "padraoManual": "6 h"
+    },
+    {
+      "codigo": "dSd",
+      "nome": "Retardo do primeiro degelo na energização",
+      "descricao": "Tempo até o primeiro degelo depois de ligar. oF faz o degelo na energização. Codificação do manual: oF = desligado; −1 a −59 = minutos; 1 a 99 = horas.",
+      "categoria": "degelo",
+      "unidade": "código",
+      "min": -59,
+      "max": 99,
+      "padrao": 6,
+      "faixaManual": "oF / −1 a −59 min / 1 a 99 h",
+      "padraoManual": "6 h"
+    },
+    {
+      "codigo": "ddd",
+      "nome": "Percentual de redução do intervalo entre degelos (degelo dinâmico)",
+      "descricao": "Reduz o intervalo entre degelos pelo percentual indicado.",
+      "categoria": "degelo",
+      "unidade": "%",
+      "min": 0,
+      "max": 99,
+      "padrao": 0
+    },
+    {
+      "codigo": "dEi",
+      "nome": "Intervalo entre degelos com erro na sonda do evaporador",
+      "descricao": "Intervalo entre degelos quando há erro na sonda do evaporador. Codificação do manual: oF = desligado; −1 a −59 = minutos; 1 a 99 = horas.",
+      "categoria": "degelo",
+      "unidade": "código",
+      "min": -59,
+      "max": 99,
+      "padrao": 6,
+      "faixaManual": "oF / −1 a −59 min / 1 a 99 h",
+      "padraoManual": "6 h"
+    },
+    {
+      "codigo": "dEE",
+      "nome": "Duração do degelo com erro na sonda do evaporador",
+      "descricao": "Duração do degelo quando há erro na sonda do evaporador. O manual imprime o padrão 10 sem a unidade; confira no instrumento. Codificação do manual: oF = desligado; −1 a −59 = minutos; 1 a 99 = horas.",
+      "categoria": "degelo",
+      "unidade": "código",
+      "min": -59,
+      "max": 99,
+      "padrao": 10,
+      "faixaManual": "oF / −1 a −59 min / 1 a 99 h",
+      "padraoManual": "10 h"
+    },
+    {
+      "codigo": "Ftn",
+      "nome": "Tempo do ventilador ligado com a saída do compressor (ot) desligada",
+      "descricao": "Ciclo do ventilador com o compressor desligado: tempo ligado. Codificação do manual: oF = desligado; −1 a −59 = segundos; 1 a 99 = minutos.",
+      "categoria": "ventilador",
+      "unidade": "código",
+      "min": -59,
+      "max": 99,
+      "padrao": 5,
+      "faixaManual": "oF / −1 a −59 s / 1 a 99 min",
+      "padraoManual": "5 min"
+    },
+    {
+      "codigo": "FtF",
+      "nome": "Tempo do ventilador desligado com a saída do compressor (ot) desligada",
+      "descricao": "Ciclo do ventilador com o compressor desligado: tempo desligado. Codificação do manual: oF = desligado; −1 a −59 = segundos; 1 a 99 = minutos.",
+      "categoria": "ventilador",
+      "unidade": "código",
+      "min": -59,
+      "max": 99,
+      "padrao": 0,
+      "faixaManual": "oF / −1 a −59 s / 1 a 99 min",
+      "padraoManual": "oF"
+    },
+    {
+      "codigo": "FFL",
+      "nome": "Limite superior de temperatura no evaporador para bloqueio do ventilador",
+      "descricao": "Com o evaporador acima desta temperatura o ventilador fica bloqueado.",
+      "categoria": "ventilador",
+      "unidade": "°C",
+      "min": -99.9,
+      "max": 999,
+      "padrao": 10,
+      "passo": 0.1,
+      "faixaManual": "−99,9 a 999 °C/°F"
+    },
+    {
+      "codigo": "FLF",
+      "nome": "Limite inferior de temperatura no evaporador para bloqueio do ventilador",
+      "descricao": "Com o evaporador abaixo desta temperatura o ventilador fica bloqueado.",
+      "categoria": "ventilador",
+      "unidade": "°C",
+      "min": -99.9,
+      "max": 999,
+      "padrao": -99.9,
+      "passo": 0.1,
+      "faixaManual": "−99,9 a 999 °C/°F"
+    },
+    {
+      "codigo": "FdF",
+      "nome": "Histerese (diferencial) para religar o ventilador",
+      "descricao": "Diferencial para religar o ventilador depois de um bloqueio por temperatura.",
+      "categoria": "ventilador",
+      "unidade": "°C",
+      "min": 0,
+      "max": 30,
+      "padrao": 1,
+      "passo": 0.1,
+      "faixaManual": "0,0 a 30 °C/°F"
+    },
+    {
+      "codigo": "FFE",
+      "nome": "Condição do ventilador durante o degelo",
+      "descricao": "Ventilador ligado ou desligado durante o degelo.",
+      "categoria": "ventilador",
+      "unidade": "código",
+      "min": 0,
+      "max": 1,
+      "padrao": 0,
+      "opcoes": [
+        {
+          "valor": 0,
+          "visor": "oF",
+          "rotulo": "Desligado"
+        },
+        {
+          "valor": 1,
+          "visor": "on",
+          "rotulo": "Ligado"
+        }
+      ]
+    },
+    {
+      "codigo": "FFd",
+      "nome": "Retardo para ligar o ventilador após um degelo",
+      "descricao": "Tempo de espera para o ventilador voltar depois do degelo. Codificação do manual: oF = desligado; −1 a −59 = segundos; 1 a 99 = minutos.",
+      "categoria": "ventilador",
+      "unidade": "código",
+      "min": -59,
+      "max": 99,
+      "padrao": 0,
+      "faixaManual": "oF / −1 a −59 s / 1 a 99 min",
+      "padraoManual": "oF"
+    },
+    {
+      "codigo": "PP1",
+      "nome": "Retardo para ligar a saída de controle (compressor)",
+      "descricao": "Retardo de partida da saída ot. Codificação do manual: oF = desligado; −1 a −59 = segundos; 1 a 99 = minutos.",
+      "categoria": "compressor",
+      "unidade": "código",
+      "min": -59,
+      "max": 99,
+      "padrao": 0,
+      "faixaManual": "oF / −1 a −59 s / 1 a 99 min",
+      "padraoManual": "oF"
+    },
+    {
+      "codigo": "PP2",
+      "nome": "Tempo mínimo de compressor desligado",
+      "descricao": "Tempo mínimo que a saída ot fica desligada. Codificação do manual: oF = desligado; −1 a −59 = segundos; 1 a 99 = minutos.",
+      "categoria": "compressor",
+      "unidade": "código",
+      "min": -59,
+      "max": 99,
+      "padrao": 0,
+      "faixaManual": "oF / −1 a −59 s / 1 a 99 min",
+      "padraoManual": "oF"
+    },
+    {
+      "codigo": "PP3",
+      "nome": "Tempo mínimo entre partidas do compressor",
+      "descricao": "Tempo mínimo entre duas partidas da saída ot. Codificação do manual: oF = desligado; −1 a −59 = segundos; 1 a 99 = minutos.",
+      "categoria": "compressor",
+      "unidade": "código",
+      "min": -59,
+      "max": 99,
+      "padrao": 0,
+      "faixaManual": "oF / −1 a −59 s / 1 a 99 min",
+      "padraoManual": "oF"
+    },
+    {
+      "codigo": "Pod",
+      "nome": "Retardo para ativar todas as saídas na energização",
+      "descricao": "Ao ligar, as saídas esperam este tempo (aparece [od] no visor). Pode ser cancelado segurando a tecla U por 5 s. Faixa impressa no manual: oF / −01 a −59 s / 1 a 99 min.",
+      "categoria": "compressor",
+      "unidade": "código",
+      "min": -59,
+      "max": 99,
+      "padrao": 0,
+      "faixaManual": "oF / −1 a −59 s / 1 a 99 min",
+      "padraoManual": "oF"
+    },
+    {
+      "codigo": "AAy",
+      "nome": "Tipo do alarme de temperatura",
+      "descricao": "Escolhe a referência do alarme de temperatura (absoluto ou relativo ao set point, da sonda Pr1 ou da auxiliar Au), se mostra mensagem (Hi/Lo) e se desativa as saídas pelo tempo AAt.",
+      "categoria": "alarme",
+      "unidade": "código",
+      "min": 1,
+      "max": 12,
+      "padrao": 1,
+      "opcoes": [
+        {
+          "valor": 1,
+          "visor": "1",
+          "rotulo": "Absoluto, sonda Pr1, com mensagem (Hi / Lo)"
+        },
+        {
+          "valor": 2,
+          "visor": "2",
+          "rotulo": "Relativo, sonda Pr1, com mensagem (Hi / Lo)"
+        },
+        {
+          "valor": 3,
+          "visor": "3",
+          "rotulo": "Absoluto, sonda Au, com mensagem (Hi / Lo)"
+        },
+        {
+          "valor": 4,
+          "visor": "4",
+          "rotulo": "Relativo, sonda Au, com mensagem (Hi / Lo)"
+        },
+        {
+          "valor": 5,
+          "visor": "5",
+          "rotulo": "Absoluto, sonda Pr1, sem mensagem"
+        },
+        {
+          "valor": 6,
+          "visor": "6",
+          "rotulo": "Relativo, sonda Pr1, sem mensagem"
+        },
+        {
+          "valor": 7,
+          "visor": "7",
+          "rotulo": "Absoluto, sonda Au, sem mensagem"
+        },
+        {
+          "valor": 8,
+          "visor": "8",
+          "rotulo": "Relativo, sonda Au, sem mensagem"
+        },
+        {
+          "valor": 9,
+          "visor": "9",
+          "rotulo": "Absoluto, sonda Pr1, com mensagem e com desativação das saídas de controle pelo tempo AAt"
+        },
+        {
+          "valor": 10,
+          "visor": "10",
+          "rotulo": "Relativo, sonda Pr1, com mensagem e com desativação das saídas de controle pelo tempo AAt"
+        },
+        {
+          "valor": 11,
+          "visor": "11",
+          "rotulo": "Absoluto, sonda cd, com indicação (Hi / Lo)"
+        },
+        {
+          "valor": 12,
+          "visor": "12",
+          "rotulo": "Absoluto, sonda cd, com indicação (Hi / Lo) e com desligamento da saída de controle"
+        }
+      ]
+    },
+    {
+      "codigo": "AHA",
+      "nome": "Valor do alarme de temperatura máxima",
+      "descricao": "Temperatura do alarme de máxima: absoluta, ou somada ao set point nos tipos relativos. oF desliga o alarme.",
+      "categoria": "alarme",
+      "unidade": "°C",
+      "min": -99.9,
+      "max": 999,
+      "padrao": 0,
+      "passo": 0.1,
+      "faixaManual": "oF / −99,9 a 999 °C/°F",
+      "padraoManual": "oF"
+    },
+    {
+      "codigo": "ALA",
+      "nome": "Valor do alarme de temperatura mínima",
+      "descricao": "Temperatura do alarme de mínima: absoluta, ou somada ao set point nos tipos relativos. oF desliga o alarme.",
+      "categoria": "alarme",
+      "unidade": "°C",
+      "min": -99.9,
+      "max": 999,
+      "padrao": 0,
+      "passo": 0.1,
+      "faixaManual": "oF / −99,9 a 999 °C/°F",
+      "padraoManual": "oF"
+    },
+    {
+      "codigo": "AAd",
+      "nome": "Histerese do alarme",
+      "descricao": "Diferencial para o alarme de temperatura desarmar.",
+      "categoria": "alarme",
+      "unidade": "°C",
+      "min": 0,
+      "max": 30,
+      "padrao": 1,
+      "passo": 0.1,
+      "faixaManual": "0,0 a 30 °C/°F"
+    },
+    {
+      "codigo": "AAt",
+      "nome": "Retardo para ativar o alarme",
+      "descricao": "Tempo que a condição de alarme precisa durar antes de ser indicada. Codificação do manual: oF = desligado; −1 a −59 = segundos; 1 a 99 = minutos.",
+      "categoria": "alarme",
+      "unidade": "código",
+      "min": -59,
+      "max": 99,
+      "padrao": 0,
+      "faixaManual": "oF / −1 a −59 s / 1 a 99 min",
+      "padraoManual": "oF"
+    },
+    {
+      "codigo": "AtA",
+      "nome": "Alarme com memória",
+      "descricao": "Tempo de memorização do alarme (fica indicado depois que a causa some). Codificação do manual: oF = desligado; −1 a −59 = segundos; 1 a 99 = minutos.",
+      "categoria": "alarme",
+      "unidade": "código",
+      "min": -59,
+      "max": 99,
+      "padrao": 0,
+      "faixaManual": "oF / −1 a −59 s / 1 a 99 min",
+      "padraoManual": "oF"
+    },
+    {
+      "codigo": "APA",
+      "nome": "Tempo de inibição para ativar o alarme na energização",
+      "descricao": "Depois de ligar, os alarmes de temperatura ficam inibidos por este tempo. Codificação do manual: oF = desligado; −1 a −59 = minutos; 1 a 99 = horas.",
+      "categoria": "alarme",
+      "unidade": "código",
+      "min": -59,
+      "max": 99,
+      "padrao": 2,
+      "faixaManual": "oF / −1 a −59 min / 1 a 99 h",
+      "padraoManual": "2 h"
+    },
+    {
+      "codigo": "AdA",
+      "nome": "Retardo dos alarmes de temperatura após o degelo e desbloqueio do display",
+      "descricao": "Depois do degelo, os alarmes de temperatura esperam este tempo. Codificação do manual: oF = desligado; −1 a −59 = minutos; 1 a 99 = horas.",
+      "categoria": "alarme",
+      "unidade": "código",
+      "min": -59,
+      "max": 99,
+      "padrao": 1,
+      "faixaManual": "oF / −1 a −59 min / 1 a 99 h",
+      "padraoManual": "1 h"
+    },
+    {
+      "codigo": "AoA",
+      "nome": "Retardo para ativar o alarme com a porta aberta",
+      "descricao": "Tempo de porta aberta até disparar o alarme de porta aberta. Codificação do manual: oF = desligado; −1 a −59 = segundos; 1 a 99 = minutos.",
+      "categoria": "alarme",
+      "unidade": "código",
+      "min": -59,
+      "max": 99,
+      "padrao": 3,
+      "faixaManual": "oF / −1 a −59 s / 1 a 99 min",
+      "padraoManual": "3 min"
+    },
+    {
+      "codigo": "oo1",
+      "nome": "Função da saída 1 (Out1, bornes 1 e 2)",
+      "descricao": "O que a saída 1 faz. A de fábrica é o compressor (ot).",
+      "categoria": "sistema",
+      "unidade": "código",
+      "min": 0,
+      "max": 14,
+      "padrao": 1,
+      "opcoes": [
+        {
+          "valor": 0,
+          "visor": "oF",
+          "rotulo": "Sem função"
+        },
+        {
+          "valor": 1,
+          "visor": "ot",
+          "rotulo": "Controle de temperatura (compressor)"
+        },
+        {
+          "valor": 2,
+          "visor": "dF",
+          "rotulo": "Degelo"
+        },
+        {
+          "valor": 3,
+          "visor": "Fn",
+          "rotulo": "Ventilador"
+        },
+        {
+          "valor": 4,
+          "visor": "Au",
+          "rotulo": "Auxiliar"
+        },
+        {
+          "valor": 5,
+          "visor": "At",
+          "rotulo": "Alarme silenciável (−t: inverso)"
+        },
+        {
+          "valor": 6,
+          "visor": "AL",
+          "rotulo": "Alarme não silenciável (−L: inverso)"
+        },
+        {
+          "valor": 7,
+          "visor": "An",
+          "rotulo": "Alarme memorizado (−n: inverso)"
+        },
+        {
+          "valor": 8,
+          "visor": "on",
+          "rotulo": "Liga quando o instrumento está energizado"
+        },
+        {
+          "valor": 9,
+          "visor": "HE",
+          "rotulo": "Aquecimento (controle de zona neutra)"
+        },
+        {
+          "valor": 10,
+          "visor": "L1",
+          "rotulo": "Luz com o modo econômico (ligada no modo normal SP, desligada no econômico SE)"
+        },
+        {
+          "valor": 11,
+          "visor": "L2",
+          "rotulo": "Luz interna (desligada com a porta fechada e ligada com a porta aberta)"
+        },
+        {
+          "valor": 12,
+          "visor": "dH",
+          "rotulo": "Resistência do dreno, ativada antes, durante e após o fim do degelo (ddP e dPd)"
+        },
+        {
+          "valor": 13,
+          "visor": "-d",
+          "rotulo": "Saída dF inversa (NF)"
+        },
+        {
+          "valor": 14,
+          "visor": "1A",
+          "rotulo": "Alarme de temperatura não silenciável, sem falha de sonda e outros alarmes (−A: inverso)"
+        }
+      ]
+    },
+    {
+      "codigo": "oo2",
+      "nome": "Função da saída 2 (Out2, bornes 1 e 3)",
+      "descricao": "O que a saída 2 faz. A de fábrica é o degelo (dF). Mesmas opções de oo1.",
+      "categoria": "sistema",
+      "unidade": "código",
+      "min": 0,
+      "max": 14,
+      "padrao": 2,
+      "opcoes": [
+        {
+          "valor": 0,
+          "visor": "oF",
+          "rotulo": "Sem função"
+        },
+        {
+          "valor": 1,
+          "visor": "ot",
+          "rotulo": "Controle de temperatura (compressor)"
+        },
+        {
+          "valor": 2,
+          "visor": "dF",
+          "rotulo": "Degelo"
+        },
+        {
+          "valor": 3,
+          "visor": "Fn",
+          "rotulo": "Ventilador"
+        },
+        {
+          "valor": 4,
+          "visor": "Au",
+          "rotulo": "Auxiliar"
+        },
+        {
+          "valor": 5,
+          "visor": "At",
+          "rotulo": "Alarme silenciável (−t: inverso)"
+        },
+        {
+          "valor": 6,
+          "visor": "AL",
+          "rotulo": "Alarme não silenciável (−L: inverso)"
+        },
+        {
+          "valor": 7,
+          "visor": "An",
+          "rotulo": "Alarme memorizado (−n: inverso)"
+        },
+        {
+          "valor": 8,
+          "visor": "on",
+          "rotulo": "Liga quando o instrumento está energizado"
+        },
+        {
+          "valor": 9,
+          "visor": "HE",
+          "rotulo": "Aquecimento (controle de zona neutra)"
+        },
+        {
+          "valor": 10,
+          "visor": "L1",
+          "rotulo": "Luz com o modo econômico (ligada no modo normal SP, desligada no econômico SE)"
+        },
+        {
+          "valor": 11,
+          "visor": "L2",
+          "rotulo": "Luz interna (desligada com a porta fechada e ligada com a porta aberta)"
+        },
+        {
+          "valor": 12,
+          "visor": "dH",
+          "rotulo": "Resistência do dreno, ativada antes, durante e após o fim do degelo (ddP e dPd)"
+        },
+        {
+          "valor": 13,
+          "visor": "-d",
+          "rotulo": "Saída dF inversa (NF)"
+        },
+        {
+          "valor": 14,
+          "visor": "1A",
+          "rotulo": "Alarme de temperatura não silenciável, sem falha de sonda e outros alarmes (−A: inverso)"
+        }
+      ]
+    },
+    {
+      "codigo": "oo3",
+      "nome": "Função da saída 3 (Out3, bornes 1 e 4)",
+      "descricao": "O que a saída 3 faz. A de fábrica é o ventilador (Fn). Mesmas opções de oo1.",
+      "categoria": "sistema",
+      "unidade": "código",
+      "min": 0,
+      "max": 14,
+      "padrao": 3,
+      "opcoes": [
+        {
+          "valor": 0,
+          "visor": "oF",
+          "rotulo": "Sem função"
+        },
+        {
+          "valor": 1,
+          "visor": "ot",
+          "rotulo": "Controle de temperatura (compressor)"
+        },
+        {
+          "valor": 2,
+          "visor": "dF",
+          "rotulo": "Degelo"
+        },
+        {
+          "valor": 3,
+          "visor": "Fn",
+          "rotulo": "Ventilador"
+        },
+        {
+          "valor": 4,
+          "visor": "Au",
+          "rotulo": "Auxiliar"
+        },
+        {
+          "valor": 5,
+          "visor": "At",
+          "rotulo": "Alarme silenciável (−t: inverso)"
+        },
+        {
+          "valor": 6,
+          "visor": "AL",
+          "rotulo": "Alarme não silenciável (−L: inverso)"
+        },
+        {
+          "valor": 7,
+          "visor": "An",
+          "rotulo": "Alarme memorizado (−n: inverso)"
+        },
+        {
+          "valor": 8,
+          "visor": "on",
+          "rotulo": "Liga quando o instrumento está energizado"
+        },
+        {
+          "valor": 9,
+          "visor": "HE",
+          "rotulo": "Aquecimento (controle de zona neutra)"
+        },
+        {
+          "valor": 10,
+          "visor": "L1",
+          "rotulo": "Luz com o modo econômico (ligada no modo normal SP, desligada no econômico SE)"
+        },
+        {
+          "valor": 11,
+          "visor": "L2",
+          "rotulo": "Luz interna (desligada com a porta fechada e ligada com a porta aberta)"
+        },
+        {
+          "valor": 12,
+          "visor": "dH",
+          "rotulo": "Resistência do dreno, ativada antes, durante e após o fim do degelo (ddP e dPd)"
+        },
+        {
+          "valor": 13,
+          "visor": "-d",
+          "rotulo": "Saída dF inversa (NF)"
+        },
+        {
+          "valor": 14,
+          "visor": "1A",
+          "rotulo": "Alarme de temperatura não silenciável, sem falha de sonda e outros alarmes (−A: inverso)"
+        }
+      ]
+    },
+    {
+      "codigo": "oo4",
+      "nome": "Função da saída 4 (Out4, bornes 1 e 5)",
+      "descricao": "O que a saída 4 faz. A de fábrica é a luz com o modo econômico (L1). Mesmas opções de oo1.",
+      "categoria": "sistema",
+      "unidade": "código",
+      "min": 0,
+      "max": 14,
+      "padrao": 10,
+      "opcoes": [
+        {
+          "valor": 0,
+          "visor": "oF",
+          "rotulo": "Sem função"
+        },
+        {
+          "valor": 1,
+          "visor": "ot",
+          "rotulo": "Controle de temperatura (compressor)"
+        },
+        {
+          "valor": 2,
+          "visor": "dF",
+          "rotulo": "Degelo"
+        },
+        {
+          "valor": 3,
+          "visor": "Fn",
+          "rotulo": "Ventilador"
+        },
+        {
+          "valor": 4,
+          "visor": "Au",
+          "rotulo": "Auxiliar"
+        },
+        {
+          "valor": 5,
+          "visor": "At",
+          "rotulo": "Alarme silenciável (−t: inverso)"
+        },
+        {
+          "valor": 6,
+          "visor": "AL",
+          "rotulo": "Alarme não silenciável (−L: inverso)"
+        },
+        {
+          "valor": 7,
+          "visor": "An",
+          "rotulo": "Alarme memorizado (−n: inverso)"
+        },
+        {
+          "valor": 8,
+          "visor": "on",
+          "rotulo": "Liga quando o instrumento está energizado"
+        },
+        {
+          "valor": 9,
+          "visor": "HE",
+          "rotulo": "Aquecimento (controle de zona neutra)"
+        },
+        {
+          "valor": 10,
+          "visor": "L1",
+          "rotulo": "Luz com o modo econômico (ligada no modo normal SP, desligada no econômico SE)"
+        },
+        {
+          "valor": 11,
+          "visor": "L2",
+          "rotulo": "Luz interna (desligada com a porta fechada e ligada com a porta aberta)"
+        },
+        {
+          "valor": 12,
+          "visor": "dH",
+          "rotulo": "Resistência do dreno, ativada antes, durante e após o fim do degelo (ddP e dPd)"
+        },
+        {
+          "valor": 13,
+          "visor": "-d",
+          "rotulo": "Saída dF inversa (NF)"
+        },
+        {
+          "valor": 14,
+          "visor": "1A",
+          "rotulo": "Alarme de temperatura não silenciável, sem falha de sonda e outros alarmes (−A: inverso)"
+        }
+      ]
+    },
+    {
+      "codigo": "obu",
+      "nome": "Modo de funcionamento do buzzer",
+      "descricao": "Quando o buzzer interno toca.",
+      "categoria": "alarme",
+      "unidade": "código",
+      "min": 0,
+      "max": 4,
+      "padrao": 0,
+      "opcoes": [
+        {
+          "valor": 0,
+          "visor": "oF",
+          "rotulo": "Desativado"
+        },
+        {
+          "valor": 1,
+          "visor": "1",
+          "rotulo": "Somente para alarmes ativos"
+        },
+        {
+          "valor": 2,
+          "visor": "2",
+          "rotulo": "Sinaliza toque no teclado"
+        },
+        {
+          "valor": 3,
+          "visor": "3",
+          "rotulo": "Alarmes ativos e toque no teclado"
+        },
+        {
+          "valor": 4,
+          "visor": "4",
+          "rotulo": "Cíclico: alarmes ativos e toque no teclado"
+        }
+      ]
+    },
+    {
+      "codigo": "oFo",
+      "nome": "Modo de funcionamento da saída auxiliar",
+      "descricao": "Como a saída auxiliar é comandada.",
+      "categoria": "sistema",
+      "unidade": "código",
+      "min": 0,
+      "max": 3,
+      "padrao": 0,
+      "opcoes": [
+        {
+          "valor": 0,
+          "visor": "oF",
+          "rotulo": "Desativado"
+        },
+        {
+          "valor": 1,
+          "visor": "1",
+          "rotulo": "Saída de controle com retardo"
+        },
+        {
+          "valor": 2,
+          "visor": "2",
+          "rotulo": "Ativação manual por tecla ou entrada digital"
+        },
+        {
+          "valor": 3,
+          "visor": "3",
+          "rotulo": "Ativação manual pela tecla LUZ, mesmo em stand-by"
+        }
+      ]
+    },
+    {
+      "codigo": "otu",
+      "nome": "Tempo relativo à saída auxiliar",
+      "descricao": "Tempo associado à saída auxiliar. Codificação do manual: oF = desligado; −1 a −59 = segundos; 1 a 99 = minutos.",
+      "categoria": "sistema",
+      "unidade": "código",
+      "min": -59,
+      "max": 99,
+      "padrao": 0,
+      "faixaManual": "oF / −1 a −59 s / 1 a 99 min",
+      "padraoManual": "oF"
+    },
+    {
+      "codigo": "tUF",
+      "nome": "Modo de funcionamento da tecla ECO",
+      "descricao": "O que a tecla U/ECO faz.",
+      "categoria": "sistema",
+      "unidade": "código",
+      "min": 0,
+      "max": 2,
+      "padrao": 1,
+      "opcoes": [
+        {
+          "valor": 0,
+          "visor": "oF",
+          "rotulo": "Desabilitada"
+        },
+        {
+          "valor": 1,
+          "visor": "1",
+          "rotulo": "Seleciona o modo Normal / Eco"
+        },
+        {
+          "valor": 2,
+          "visor": "2",
+          "rotulo": "Liga/desliga o instrumento (stand-by)"
+        }
+      ]
+    },
+    {
+      "codigo": "tFb",
+      "nome": "Modo de funcionamento da tecla LUZ",
+      "descricao": "Habilita a tecla P/LUZ para comandar a saída configurada como luz (L1 ou Au com oFo = 2).",
+      "categoria": "sistema",
+      "unidade": "código",
+      "min": 0,
+      "max": 1,
+      "padrao": 1,
+      "opcoes": [
+        {
+          "valor": 0,
+          "visor": "oF",
+          "rotulo": "Desabilitada"
+        },
+        {
+          "valor": 1,
+          "visor": "1",
+          "rotulo": "Habilitada"
+        }
+      ]
+    },
+    {
+      "codigo": "tLo",
+      "nome": "Tempo para bloqueio automático do teclado",
+      "descricao": "Tempo sem tocar nas teclas para bloquear o teclado (aparece [Ln]). Desbloqueia segurando P e a tecla ▼ por 5 s ([LF]). dc (30) bloqueia quando a porta está fechada.",
+      "categoria": "sistema",
+      "unidade": "código",
+      "min": -59,
+      "max": 30,
+      "padrao": 0,
+      "faixaManual": "oF / −1 a −59 s / 1 a 29 min / dc (30)",
+      "padraoManual": "oF"
+    },
+    {
+      "codigo": "tEd",
+      "nome": "Alteração do set point",
+      "descricao": "Como o set point é escolhido pelas teclas.",
+      "categoria": "sistema",
+      "unidade": "código",
+      "min": 0,
+      "max": 2,
+      "padrao": 2,
+      "opcoes": [
+        {
+          "valor": 0,
+          "visor": "oF",
+          "rotulo": "Desativado"
+        },
+        {
+          "valor": 1,
+          "visor": "1",
+          "rotulo": "Seleção direta do valor do set point ativo (dentro de SPH e SPE)"
+        },
+        {
+          "valor": 2,
+          "visor": "2",
+          "rotulo": "Seleção direta do set point ativo entre SP1, SP2 e SP3"
+        }
+      ]
+    },
+    {
+      "codigo": "tPP",
+      "nome": "Senha de acesso à configuração dos parâmetros",
+      "descricao": "Senha para entrar nos parâmetros. oF desativa a proteção. Todos os parâmetros vêm protegidos de fábrica, então basta definir a senha aqui para proteger todos.",
+      "categoria": "sistema",
+      "unidade": "código",
+      "min": 0,
+      "max": 999,
+      "padrao": 0,
+      "faixaManual": "oF a 999",
+      "padraoManual": "oF"
+    },
+    {
+      "codigo": "tAS",
+      "nome": "Endereço para comunicação serial",
+      "descricao": "Endereço do instrumento na rede serial RS485.",
+      "categoria": "sistema",
+      "unidade": "código",
+      "min": 0,
+      "max": 255,
+      "padrao": 1
+    },
+    {
+      "codigo": "tdu",
+      "nome": "Filtro de retardo no aumento da temperatura mostrada (Pr1)",
+      "descricao": "Evita ver a temperatura subir rápido: limita o aumento mostrado a 0,1° por este tempo.",
+      "categoria": "calibracao",
+      "unidade": "s",
+      "min": 0,
+      "max": 25.5,
+      "padrao": 0,
+      "passo": 0.1,
+      "faixaManual": "oF / 0,1 a 25,5 s",
+      "padraoManual": "oF"
+    },
+    {
+      "codigo": "tdd",
+      "nome": "Filtro de retardo na queda da temperatura mostrada (Pr1)",
+      "descricao": "Evita ver a temperatura cair rápido: limita a queda mostrada a 0,1° por este tempo.",
+      "categoria": "calibracao",
+      "unidade": "s",
+      "min": 0,
+      "max": 25.5,
+      "padrao": 0,
+      "passo": 0.1,
+      "faixaManual": "oF / 0,1 a 25,5 s",
+      "padraoManual": "oF"
+    },
+    {
+      "codigo": "ULU",
+      "nome": "Alarme de mínima tensão",
+      "descricao": "Tensão de rede abaixo da qual dispara o alarme [LU]. oF desliga.",
+      "categoria": "alarme",
+      "unidade": "×10 V",
+      "min": 0,
+      "max": 27,
+      "padrao": 0,
+      "faixaManual": "oF / 9 a 27 (×10 V)",
+      "padraoManual": "oF"
+    },
+    {
+      "codigo": "UHU",
+      "nome": "Alarme de máxima tensão",
+      "descricao": "Tensão de rede acima da qual dispara o alarme [HU]. oF desliga.",
+      "categoria": "alarme",
+      "unidade": "×10 V",
+      "min": 0,
+      "max": 27,
+      "padrao": 0,
+      "faixaManual": "oF / 9 a 27 (×10 V)",
+      "padraoManual": "oF"
+    },
+    {
+      "codigo": "UUd",
+      "nome": "Retardo para ativar o alarme de tensão",
+      "descricao": "Tempo que a tensão precisa ficar fora do limite para disparar o alarme. Codificação do manual: oF = desligado; −1 a −59 = segundos; 1 a 99 = minutos.",
+      "categoria": "alarme",
+      "unidade": "código",
+      "min": -59,
+      "max": 99,
+      "padrao": 0,
+      "faixaManual": "oF / −1 a −59 s / 1 a 99 min",
+      "padraoManual": "oF"
+    },
+    {
+      "codigo": "UOU",
+      "nome": "Calibração da medida de tensão",
+      "descricao": "Corrige a medida da tensão de rede.",
+      "categoria": "calibracao",
+      "unidade": "V",
+      "min": -30,
+      "max": 30,
+      "padrao": 0
+    },
+    {
+      "codigo": "ioP",
+      "nome": "Modo de indicação de abertura de porta",
+      "descricao": "Quando aparece a mensagem [oP].",
+      "categoria": "sistema",
+      "unidade": "código",
+      "min": 0,
+      "max": 1,
+      "padrao": 0,
+      "opcoes": [
+        {
+          "valor": 0,
+          "visor": "oF",
+          "rotulo": "Aparece sempre que a porta abre"
+        },
+        {
+          "valor": 1,
+          "visor": "1",
+          "rotulo": "Aparece depois do tempo AoA"
+        }
+      ]
+    },
+    {
+      "codigo": "tAP",
+      "nome": "Habilitação do modo conectividade",
+      "descricao": "Liga o modo de conectividade (configuração da rede do módulo sem fio).",
+      "categoria": "sistema",
+      "unidade": "código",
+      "min": 0,
+      "max": 1,
+      "padrao": 0,
+      "opcoes": [
+        {
+          "valor": 0,
+          "visor": "oF",
+          "rotulo": "Desligado"
+        },
+        {
+          "valor": 1,
+          "visor": "on",
+          "rotulo": "Ligado"
+        }
+      ]
+    },
+    {
+      "codigo": "tnE",
+      "nome": "Habilitação da mensagem nE",
+      "descricao": "Liga a mensagem [nE] (falha de acesso à internet do módulo Wi-Fi/LTE).",
+      "categoria": "sistema",
+      "unidade": "código",
+      "min": 0,
+      "max": 1,
+      "padrao": 0,
+      "opcoes": [
+        {
+          "valor": 0,
+          "visor": "oF",
+          "rotulo": "Desligada"
+        },
+        {
+          "valor": 1,
+          "visor": "on",
+          "rotulo": "Ligada"
+        }
+      ]
+    }
+  ],
+  "especificacoes": [
+    {
+      "item": "Alimentação",
+      "valor": "100 a 240 Vca ±10 %, 50/60 Hz; consumo de cerca de 4 VA"
+    },
+    {
+      "item": "Entradas",
+      "valor": "3 entradas para sondas NTC (103AT-2, 10 kΩ a 25 °C). A entrada 3 pode ser configurada como entrada digital livre de tensão."
+    },
+    {
+      "item": "Saída 1 (Out1)",
+      "valor": "Relé SPST-NO 16 A: EN 61810 16(9) A; EN 60730 10(4) A; UL 10 A resistivo, 60 LRA, 10 FLA; 1 HP em 250 V, 1/2 HP em 125 Vca"
+    },
+    {
+      "item": "Saída 2 (Out2) e Saída 3 (Out3)",
+      "valor": "Relé SPST-NO 7 A, 125/250 V: EN 61810 7 A AC1; EN 60730 2(1) A; UL 2 A uso geral"
+    },
+    {
+      "item": "Saída 4 (Out4)",
+      "valor": "Relé SPST-NO 10 A, 125/250 V: EN 61810 10 A AC1; EN 60730 2(1) A; UL 2 A uso geral"
+    },
+    {
+      "item": "Terminal comum das saídas",
+      "valor": "12 A é a corrente máxima para o terminal comum (borne 1)"
+    },
+    {
+      "item": "Vida elétrica dos relés",
+      "valor": "30 000 operações"
+    },
+    {
+      "item": "Faixa de medição",
+      "valor": "NTC: −50 a 109 °C (−58 a 228 °F)"
+    },
+    {
+      "item": "Resolução do visor",
+      "valor": "1° ou 0,1° (no alcance de −99,9 a 99,9°)"
+    },
+    {
+      "item": "Precisão total",
+      "valor": "±(0,5 % do fundo de escala + 1 dígito)"
+    },
+    {
+      "item": "Taxa de amostragem",
+      "valor": "130 ms"
+    },
+    {
+      "item": "Display",
+      "valor": "3 dígitos vermelhos (azul opcional), altura de 17,7 mm"
+    },
+    {
+      "item": "Temperatura e umidade de operação",
+      "valor": "0 a 50 °C; menos de 95 % UR sem condensação"
+    },
+    {
+      "item": "Transporte e armazenamento",
+      "valor": "−25 a +60 °C"
+    },
+    {
+      "item": "Dimensões",
+      "valor": "Frontal de 78 × 35 mm, profundidade de 64 mm (+12,5 ou +14,5 mm conforme o tipo de terminal)"
+    },
+    {
+      "item": "Recorte no painel",
+      "valor": "71 × 29 mm (espessura máxima do painel de 12 mm)"
+    },
+    {
+      "item": "Grau de proteção do frontal",
+      "valor": "IP 65 (NEMA 3S) montado no painel com guarnição"
+    },
+    {
+      "item": "Conexões",
+      "valor": "Terminais fixos ou extraíveis para cabos de 0,2 a 2,5 mm² (AWG 24 a 14) ou faston 6,3. Torque de aperto dos terminais com parafuso: 0,5 a 0,6 N·m."
+    },
+    {
+      "item": "Bluetooth (E34TB e E34AB)",
+      "valor": "BLE 5.0, alcance estimado de até 20 m, registro interno de até 30 dias de dados, atualização de firmware pelo celular (OTA)"
+    },
+    {
+      "item": "Normas",
+      "valor": "EN 60730-1 e EN 60730-2-9; EMC EN 61326-1; UL 60730-1; com a sonda NTC 103AT11, EN 13485 (ar, S, A, 1, −50 a +90 °C)"
+    }
+  ],
+  "sinalizacoes": [
+    {
+      "codigo": "E1 / −E1",
+      "significado": "Sonda Pr1 interrompida (E) ou em curto-circuito (−E), ou medindo fora da faixa permitida.",
+      "acao": "Verificar se a ligação da sonda ao instrumento está correta e se a sonda funciona."
+    },
+    {
+      "codigo": "E2 / −E2",
+      "significado": "Sonda Pr2 interrompida (E) ou em curto-circuito (−E), ou fora da faixa.",
+      "acao": "Verificar a ligação e a sonda."
+    },
+    {
+      "codigo": "E3 / −E3",
+      "significado": "Sonda Pr3 interrompida (E) ou em curto-circuito (−E), ou fora da faixa.",
+      "acao": "Verificar a ligação e a sonda."
+    },
+    {
+      "codigo": "EPr",
+      "significado": "Erro de memória interna (EEPROM).",
+      "acao": "Pressionar a tecla P."
+    },
+    {
+      "codigo": "Err",
+      "significado": "Erro de memória grave.",
+      "acao": "Substituir o instrumento ou enviar para reparo na fábrica."
+    },
+    {
+      "codigo": "Eic",
+      "significado": "Erro na placa de conectividade interna (Bluetooth ou Wi-Fi).",
+      "acao": "Substituir o instrumento ou enviar para reparo na fábrica."
+    },
+    {
+      "codigo": "od",
+      "significado": "Atraso para ativar as saídas na energização do instrumento (Pod)."
+    },
+    {
+      "codigo": "Ln",
+      "significado": "Teclado bloqueado."
+    },
+    {
+      "codigo": "Hi",
+      "significado": "Alarme de temperatura máxima em andamento."
+    },
+    {
+      "codigo": "Lo",
+      "significado": "Alarme de temperatura mínima em andamento."
+    },
+    {
+      "codigo": "AL",
+      "significado": "Alarme da entrada digital em andamento."
+    },
+    {
+      "codigo": "oP",
+      "significado": "Porta aberta."
+    },
+    {
+      "codigo": "dEF",
+      "significado": "Degelo em andamento (com ddL = Lb)."
+    },
+    {
+      "codigo": "PdF",
+      "significado": "Pós-degelo (gotejamento) em andamento (com ddL = Lb)."
+    },
+    {
+      "codigo": "Eco",
+      "significado": "Modo Econômico ativo."
+    },
+    {
+      "codigo": "trb",
+      "significado": "Modo Turbo ativo."
+    },
+    {
+      "codigo": "HU",
+      "significado": "Alarme de tensão máxima ativo."
+    },
+    {
+      "codigo": "LU",
+      "significado": "Alarme de tensão mínima ativo."
+    },
+    {
+      "codigo": "---",
+      "significado": "Variável indisponível."
+    },
+    {
+      "codigo": "AP",
+      "significado": "\"Access Point\": iniciando o modo de configuração da rede Wi-Fi do dispositivo conectado."
+    },
+    {
+      "codigo": "nE",
+      "significado": "\"Network Error\": falha de acesso à internet do módulo Wi-Fi/LTE."
+    },
+    {
+      "codigo": "Bt",
+      "significado": "O módulo Bluetooth está conectado a um dispositivo externo (celular)."
+    },
+    {
+      "codigo": "UF",
+      "significado": "O módulo Wi-Fi conectou com a internet."
+    },
+    {
+      "codigo": "Lt",
+      "significado": "O módulo LTE conectou com a API."
+    },
+    {
+      "codigo": "LF",
+      "significado": "Teclado desbloqueado."
+    }
+  ],
+  "procedimentos": [
+    {
+      "titulo": "Ajustar o set point",
+      "passos": [
+        "Com tEd = 1: toque ▲ ou ▼ (mostra o set point ativo), toque de novo e escolha o valor entre SPH e SPE; confirme com P ou espere 10 s.",
+        "Com tEd = 2 (padrão): toque ▲ ou ▼, o visor alterna SP1, SP2 ou SP3 com o valor; escolha qual ativar e confirme com P ou espere 10 s."
+      ]
+    },
+    {
+      "titulo": "Entrar nos parâmetros",
+      "passos": [
+        "Segure P e U juntas por 5 s: aparece o código do primeiro parâmetro.",
+        "Escolha com ▲ e ▼; toque P para alterar (o visor alterna o código e o valor); ▲ e ▼ mudam o valor e P grava.",
+        "Sair: segure U por 2 s ou não toque em nenhuma tecla por cerca de 30 s."
+      ]
+    },
+    {
+      "titulo": "Entrar com senha (tPP)",
+      "passos": [
+        "Defina a senha em tPP (oF desliga a proteção). De fábrica todos os parâmetros vêm \"protegidos\".",
+        "Segure P e U por 5 s: aparece [r.P]. Toque P, digite a senha com ▲ e ▼ e confirme com P.",
+        "Para deixar um parâmetro fora da senha: entre com a senha, escolha o parâmetro, segure P e toque ▲ (o ponto decimal aceso = fora da senha; piscando = protegido).",
+        "Senha esquecida: desligue e ligue o instrumento e, durante o teste inicial do visor, segure P e U por 5 s; assim dá para ver e mudar tPP."
+      ]
+    },
+    {
+      "titulo": "Voltar aos valores de fábrica",
+      "passos": [
+        "Habilite a senha de acesso configurando um valor em tPP.",
+        "Entre pela senha e configure [r.P] com −48 e confirme com P.",
+        "O visor mostra \"---\" por 2 s enquanto restaura todos os parâmetros."
+      ]
+    },
+    {
+      "titulo": "Ver as variáveis medidas",
+      "passos": [
+        "Segure U e ▼ juntas por 5 s: aparecem Pr1, Pr2, Pr3, Lt (mínima de Pr1), Ht (máxima de Pr1) e, se ULU ou UHU estiver ativo, U (tensão).",
+        "Segure U por 3 s sobre Lt ou Ht para zerar o registro. Para sair, espere 10 s ou toque P."
+      ]
+    },
+    {
+      "titulo": "Degelo manual e ciclo Turbo",
+      "passos": [
+        "Degelo manual: segure ▲ por 5 s para ativar ou desativar.",
+        "Turbo: segure ▼ por 5 s para ativar ou desativar um ciclo no modo turbo."
+      ]
+    },
+    {
+      "titulo": "Modo Normal / Econômico",
+      "passos": [
+        "Com tUF = 1, toque U por 1 s para alternar. Também pela entrada digital (iFi = 6) ou automaticamente pelo tempo de porta fechada (iEt).",
+        "Com tUF = 2, a mesma tecla liga/desliga o instrumento (stand-by)."
+      ]
+    },
+    {
+      "titulo": "Bloquear o teclado",
+      "passos": [
+        "Programe tLo com um valor diferente de oF: é o tempo sem tocar nas teclas para o bloqueio automático (aparece [Ln] ao tocar).",
+        "Desbloquear: segure P e ▼ por 5 s até aparecer [LF]."
+      ]
+    }
+  ],
+  "ligacao": {
+    "bornes": [
+      {
+        "numero": 1,
+        "funcao": "comum",
+        "rotulo": "Comum das saídas (C)",
+        "detalhe": "Recebe a linha que alimenta as cargas. Máximo de 12 A neste borne."
+      },
+      {
+        "numero": 2,
+        "funcao": "rele_compressor",
+        "rotulo": "Out1 (NA): compressor, oo1 = ot",
+        "detalhe": "Relé de 16 A. A função de fábrica pode ser mudada em oo1."
+      },
+      {
+        "numero": 3,
+        "funcao": "rele_degelo",
+        "rotulo": "Out2 (NA): degelo, oo2 = dF",
+        "detalhe": "Relé de 7 A. Resistência de degelo maior pede contatora."
+      },
+      {
+        "numero": 4,
+        "funcao": "rele_ventilador",
+        "rotulo": "Out3 (NA): ventilador, oo3 = Fn",
+        "detalhe": "Relé de 7 A."
+      },
+      {
+        "numero": 5,
+        "funcao": "rele_luz",
+        "rotulo": "Out4 (NA): luz (L1), oo4 = L1",
+        "detalhe": "Relé de 10 A. De fábrica é luz com modo econômico; pode ser alarme ou auxiliar em oo4."
+      },
+      {
+        "numero": 6,
+        "funcao": "alimentacao",
+        "rotulo": "Alimentação 100 a 240 Vca",
+        "detalhe": "No manual os bornes 6 e 7 são só \"SUPPLY\": não marca fase e neutro."
+      },
+      {
+        "numero": 7,
+        "funcao": "alimentacao",
+        "rotulo": "Alimentação 100 a 240 Vca",
+        "detalhe": "Veja o borne 6."
+      },
+      {
+        "numero": 9,
+        "funcao": "comum",
+        "rotulo": "Comum das sondas e da entrada digital",
+        "detalhe": "Baixa tensão: nunca ligar na rede."
+      },
+      {
+        "numero": 10,
+        "funcao": "sensor_s1",
+        "rotulo": "Pr1: sonda NTC ambiente",
+        "detalhe": "Com o comum 9."
+      },
+      {
+        "numero": 11,
+        "funcao": "sensor_s2",
+        "rotulo": "Pr2: sonda NTC (evaporador, iP2 = EP)",
+        "detalhe": "Com o comum 9."
+      },
+      {
+        "numero": 12,
+        "funcao": "sensor_s3",
+        "rotulo": "Pr3: sonda NTC ou entrada digital (di)",
+        "detalhe": "Com o comum 9. De fábrica é entrada digital (iP3 = dG): contato seco, por exemplo de porta."
+      }
+    ],
+    "reles": [
+      {
+        "funcao": "rele_compressor",
+        "bornes": [
+          1,
+          2
+        ],
+        "correnteMax_A": 16,
+        "tensaoMax_V": 250,
+        "potenciaMax": "1 HP (250 V) · 1/2 HP (125 Vca)",
+        "contato": "NA"
+      },
+      {
+        "funcao": "rele_degelo",
+        "bornes": [
+          1,
+          3
+        ],
+        "correnteMax_A": 7,
+        "tensaoMax_V": 250,
+        "contato": "NA"
+      },
+      {
+        "funcao": "rele_ventilador",
+        "bornes": [
+          1,
+          4
+        ],
+        "correnteMax_A": 7,
+        "tensaoMax_V": 250,
+        "contato": "NA"
+      },
+      {
+        "funcao": "rele_luz",
+        "bornes": [
+          1,
+          5
+        ],
+        "correnteMax_A": 10,
+        "tensaoMax_V": 250,
+        "contato": "NA"
+      }
+    ],
+    "avisos": [
+      "Os quatro relés dividem o borne comum 1, que aguenta no máximo 12 A no total. Compressor, resistência de degelo ou ventilador maiores que o relé pedem contatora, com a bobina ligada na saída do controlador.",
+      "A função de cada saída é programável (oo1 a oo4); a tabela mostra a de fábrica. Os relés Out2, Out3 e Out4 podem faltar conforme o código do modelo (Out2 \"−\", Out3/Out4 \"A\", \"B\" ou \"−\"): confira a etiqueta.",
+      "Nas versões com sondas em conector KK ou bloco extraível, as sondas usam pares de pinos (10–11, 12–13 e 14–15) em vez do comum 9: este desenho segue a versão com bornes padrão. Confira a etiqueta do seu modelo.",
+      "Ligue só um condutor por terminal, confira se a tensão é a mesma indicada no instrumento e instale um interruptor bipolar como dispositivo de desconexão, o mais perto possível do controlador.",
+      "Os bornes 9 a 12 são de baixa tensão: nunca ligar na rede. Cabos das sondas longe dos cabos de potência; se blindados, aterrar a blindagem em um só lado."
+    ]
+  }
+}

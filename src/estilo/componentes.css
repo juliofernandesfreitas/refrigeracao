@@ -332,24 +332,7 @@ body.digitando .campo-caixa input { scroll-margin-top: 80px; scroll-margin-botto
   background: transparent; color: var(--cor-tinta-suave);
 }
 .busca-fluido-limpar:active { background: var(--cor-divisoria); }
-.busca-fluido-lista {
-  list-style: none; margin: 0; padding: 0; border: 1.5px solid var(--cor-borda-campo); border-radius: 16px; overflow: hidden;
-  max-height: 336px; overflow-y: auto; overscroll-behavior: contain;
-}
-.busca-fluido-lista li + li { border-top: 1px solid var(--cor-divisoria); }
-.busca-fluido-item {
-  display: flex; align-items: center; gap: var(--e3); width: 100%; min-height: var(--toque-grande); padding: 6px 14px;
-  border: 0; background: var(--cor-superficie); color: var(--cor-tinta); text-align: left; font: inherit;
-}
-.busca-fluido-item:active { background: var(--cor-divisoria); }
-.busca-fluido-item.ativo { background: var(--cor-selecao); }
-.busca-fluido-nome { flex: 1; min-width: 0; font-size: var(--fs-corpo); font-weight: var(--fw-forte); overflow-wrap: anywhere; }
-.busca-fluido-classe { flex: none; font-size: var(--fs-legenda); color: var(--cor-tinta-suave); }
 .busca-fluido-vazio { margin: 0; }
-.busca-fluido-todos {
-  align-self: flex-start; display: inline-flex; align-items: center; gap: 6px; min-height: 44px; padding: 0 4px;
-  border: 0; background: transparent; color: var(--cor-baixa); font-size: var(--fs-rotulo); font-weight: var(--fw-medio);
-}
 
 /* Folha de um item do cabeçalho (tocou em Fluido, Sistema, Unidade ou Altitude). */
 .escolha-cabecalho { display: flex; flex-direction: column; gap: var(--e3); }

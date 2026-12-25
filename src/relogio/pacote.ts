@@ -1,12 +1,13 @@
 /**
  * O que o celular manda ao relógio a cada segundo (mensagem "/refrigeracao/leituras", JSON v1).
  * Formato combinado em relogio/PROTOCOLO.md. O relógio não calcula nada: saturação, SA e SR vão prontos,
- * com as mesmas contas do painel ao vivo (gás do manifold, pressão corrigida pela altitude).
+ * com as mesmas contas do painel ao vivo (gás do manifold ou o escolhido à mão no app, pressão corrigida pela altitude).
  */
 import type { SituacaoAoVivo } from '../bluetooth/manifoldAoVivo';
 import type { SituacaoVacuometro } from '../bluetooth/vacuometroAoVivo';
 import { contasDoPainel } from '../bluetooth/painel';
 import { fluido as dadosFluido } from '../core/saturacao';
+import type { EscolhaFluido } from '../core/fluidoManifold';
 
 export interface PacoteRelogio {
   v: 1;
@@ -36,6 +37,10 @@ export interface PacoteRelogio {
 /** Uma casa decimal basta no relógio e deixa a mensagem pequena. */
 const r1 = (x: number | null | undefined): number | null => (x == null || !Number.isFinite(x) ? null : Math.round(x * 10) / 10);
 
+/** Leitura mais velha que isto (ms) não vai ao relógio como se fosse ao vivo. */
+export const IDADE_MAXIMA_MS = 5000;
+const fresca = (quando: number | null, agora: number) => quando !== null && agora - quando <= IDADE_MAXIMA_MS;
+
 /** O instrumento conta como "ligado" lendo ou reconectando sozinho. */
 const ativo = (estado: string, reconectando: boolean) => estado === 'lendo' || reconectando;
 
@@ -43,7 +48,7 @@ const ativo = (estado: string, reconectando: boolean) => estado === 'lendo' || r
 export function pacoteRelogio(
   m: SituacaoAoVivo | null,
   v: SituacaoVacuometro | null,
-  cfg: { fluido: string; altitude: number },
+  cfg: EscolhaFluido & { altitude: number },
   agora: number,
   internet = false,
 ): PacoteRelogio {
@@ -51,9 +56,9 @@ export function pacoteRelogio(
   // O relógio espera mais antes de mostrar "sem sinal" e avisa que está "pela internet".
   if (internet) p.internet = true;
   if (m && m.estado !== 'parado') {
-    const l = m.estado === 'lendo' ? m.leitura : null;
+    const l = m.estado === 'lendo' && fresca(m.quando, agora) ? m.leitura : null;
     if (l) {
-      const c = contasDoPainel(l, cfg.fluido, 'psig', cfg.altitude);
+      const c = contasDoPainel(l, cfg, 'psig', cfg.altitude);
       p.manifold = {
         conectado: true,
         nome: m.aparelho,
@@ -68,7 +73,7 @@ export function pacoteRelogio(
     }
   }
   if (v && v.estado !== 'parado') {
-    const l = v.estado === 'lendo' ? v.leitura : null;
+    const l = v.estado === 'lendo' && fresca(v.quando, agora) ? v.leitura : null;
     p.vacuometro = l
       ? { conectado: true, micron: l.microns === null ? null : Math.round(l.microns), bateria: l.bateria === null ? null : Math.round(l.bateria) }
       : { conectado: ativo(v.estado, v.reconectando) };

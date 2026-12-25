@@ -9,8 +9,8 @@ import type { NomeIcone } from './comp/Icone';
 /** Telas que têm dicas: "aba.ficha". */
 export type TelaDica =
   | 'diag.leituras' | 'diag.resultado' | 'diag.estatica' | 'diag.equalizar'
-  | 'consulta.pt' | 'consulta.linha' | 'consulta.vet' | 'consulta.faixas' | 'consulta.vinhos' | 'consulta.simulador' | 'consulta.compressores' | 'consulta.controladores' | 'consulta.carga'
-  | 'aparelhos.vivo' | 'aparelhos.vacuometro' | 'aparelhos.gravacoes' | 'aparelhos.relogio' | 'aparelhos.foto' | 'aparelhos.bluetooth'
+  | 'consulta.pt' | 'consulta.linha' | 'consulta.vet' | 'consulta.faixas' | 'consulta.vinhos' | 'consulta.simulador' | 'consulta.compressores' | 'consulta.controladores' | 'consulta.carga' | 'consulta.projetos'
+  | 'aparelhos.vivo' | 'aparelhos.vacuometro' | 'aparelhos.alicate' | 'aparelhos.gravacoes' | 'aparelhos.relogio' | 'aparelhos.foto' | 'aparelhos.bluetooth'
   | 'servico.agenda' | 'servico.atendimentos' | 'servico.equipamentos' | 'servico.ficha';
 
 export interface Dica {
@@ -51,14 +51,18 @@ export const DICAS: readonly Dica[] = [
   { id: 'consulta-compressores-busca', tela: 'consulta.compressores', icone: 'lupa', titulo: 'Ficha do compressor',
     texto: 'Digite o modelo da etiqueta, inteiro ou só um pedaço, sem se preocupar com espaço ou hífen. Toque em Copiar para levar a ficha ao orçamento ou à conversa.' },
   { id: 'consulta-controladores-busca', tela: 'consulta.controladores', icone: 'circuito', titulo: 'Funções do controlador',
-    texto: 'Escolha marca e modelo e busque pelo código (F01, r.d) ou por palavra (degelo, retardo). Em Ligação elétrica estão os bornes e o limite de cada relé.' },
+    texto: 'Busque a controladora pelo nome ou modelo. Em Parâmetros busque pelo código (F01, r.d) ou palavra (degelo). Em Diagrama estão os bornes e o limite de cada relé.' },
   { id: 'consulta-carga-adega', tela: 'consulta.carga', icone: 'taca', titulo: 'Carga térmica da adega',
     texto: 'Preencha medidas, paredes e o ar em volta. Em Resultado vem a carga com a conta de cada parcela; em Equipamentos, o evaporador, o compressor e o condensador.' },
+  { id: 'consulta-projetos', tela: 'consulta.projetos', icone: 'prancheta', titulo: 'Projetos da obra',
+    texto: 'Plantas em PDF e modelos 3D em GLB abrem no visualizador. Arquivo recebido em conversa ou e-mail: toque nele e escolha Abrir com › Visualizador de Projeto.' },
   // Aparelhos
   { id: 'aparelhos-vivo-conectar', tela: 'aparelhos.vivo', icone: 'bluetooth', titulo: 'Manifold ao vivo',
     texto: 'Ligue o manifold digital e toque em Conectar. O app mostra pressões, saturação, SA e SR a cada segundo, sem digitar.' },
   { id: 'aparelhos-vacuometro-tempo', tela: 'aparelhos.vacuometro', icone: 'estatica', titulo: 'Acompanhe o vácuo',
     texto: 'Veja a pressão de vácuo e a temperatura de evaporação da água. Feche a válvula e confira se o vácuo se mantém antes de liberar o gás.' },
+  { id: 'aparelhos-alicate-corrente', tela: 'aparelhos.alicate', icone: 'bluetooth', titulo: 'Alicate amperímetro',
+    texto: 'Abrace um só condutor do compressor. Em corrente AC, o valor entra sozinho no Diagnóstico. Trocou a função no alicate, a tela acompanha.' },
   { id: 'aparelhos-gravacoes-sozinho', tela: 'aparelhos.gravacoes', icone: 'historico', titulo: 'Gravação automática',
     texto: 'Conectou o manifold ou o vacuômetro, o app já grava. Ao desconectar, a gravação fica aqui com o gráfico, para abrir, anotar o local e enviar.' },
   { id: 'aparelhos-relogio-pulso', tela: 'aparelhos.relogio', icone: 'bluetooth', titulo: 'Leituras no pulso',
@@ -86,9 +90,9 @@ export const ABAS_DICAS: { id: string; nome: string; telas: { tela: TelaDica; no
   { id: 'consulta', nome: 'Consulta', telas: [
     { tela: 'consulta.pt', nome: 'P×T' }, { tela: 'consulta.linha', nome: 'Linha' }, { tela: 'consulta.vet', nome: 'VET' },
     { tela: 'consulta.faixas', nome: 'Faixas' }, { tela: 'consulta.vinhos', nome: 'Vinhos' }, { tela: 'consulta.simulador', nome: 'Simulador' }, { tela: 'consulta.compressores', nome: 'Compressores' },
-    { tela: 'consulta.controladores', nome: 'Controladores' }, { tela: 'consulta.carga', nome: 'Carga térmica' } ] },
+    { tela: 'consulta.controladores', nome: 'Controladores' }, { tela: 'consulta.carga', nome: 'Carga térmica' }, { tela: 'consulta.projetos', nome: 'Projetos' } ] },
   { id: 'aparelhos', nome: 'Aparelhos', telas: [
-    { tela: 'aparelhos.vivo', nome: 'Ao vivo' }, { tela: 'aparelhos.vacuometro', nome: 'Vacuômetro' },
+    { tela: 'aparelhos.vivo', nome: 'Ao vivo' }, { tela: 'aparelhos.vacuometro', nome: 'Vacuômetro' }, { tela: 'aparelhos.alicate', nome: 'Alicate' },
     { tela: 'aparelhos.gravacoes', nome: 'Gravações' },
     { tela: 'aparelhos.relogio', nome: 'Relógio' }, { tela: 'aparelhos.foto', nome: 'Foto (IA)' }, { tela: 'aparelhos.bluetooth', nome: 'Captura Bluetooth' } ] },
   { id: 'servico', nome: 'Serviço', telas: [

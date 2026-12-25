@@ -8,6 +8,7 @@ import type { SituacaoAoVivo } from '../bluetooth/manifoldAoVivo';
 import type { SituacaoVacuometro } from '../bluetooth/vacuometroAoVivo';
 import { ouvirManifold } from '../ui/ManifoldBluetooth';
 import { ouvirVacuometro } from '../ui/VacuometroTesto';
+import type { EscolhaFluido } from '../core/fluidoManifold';
 import { pacoteRelogio, temInstrumento } from './pacote';
 
 export interface RelogioVisto { id: string; nome: string; proximo: boolean }
@@ -92,7 +93,7 @@ export function intervaloEnvio(ligado: boolean, internet: boolean, falhasSeguida
   return internet ? 6000 : 3000;
 }
 
-export function iniciarPonteRelogio(lerCfg: () => { fluido: string; altitude: number }): void {
+export function iniciarPonteRelogio(lerCfg: () => EscolhaFluido & { altitude: number }): void {
   if (iniciada) return;
   iniciada = true;
   void (async () => {
@@ -100,17 +101,19 @@ export function iniciarPonteRelogio(lerCfg: () => { fluido: string; altitude: nu
     if (!ponte) return;
     let m: SituacaoAoVivo | null = null;
     let v: SituacaoVacuometro | null = null;
-    ouvirManifold((s) => { m = s; });
-    ouvirVacuometro((s) => { v = s; });
     let ultimoEnvio = 0;
     let falhasSeguidas = 0;
     let internet = false;
+    /** Envio em andamento (desde quando, ms): só um por vez, senão os atrasados chegam em fila e parecem ao vivo. */
+    let enviandoDesde = 0;
     const passo = async () => {
       const agora = Date.now();
+      if (enviandoDesde && agora - enviandoDesde < 10_000) return;
       const ligado = temInstrumento(m, v);
       const intervalo = intervaloEnvio(ligado, internet, falhasSeguidas);
       if (agora - ultimoEnvio < intervalo - 50) return;
       ultimoEnvio = agora;
+      enviandoDesde = agora;
       try {
         const { enviados, perto } = await ponte.enviarLeituras({ json: JSON.stringify(pacoteRelogio(m, v, lerCfg(), agora, internet)) });
         falhasSeguidas = enviados > 0 ? 0 : falhasSeguidas + 1;
@@ -118,8 +121,14 @@ export function iniciarPonteRelogio(lerCfg: () => { fluido: string; altitude: nu
         if (enviados !== entregues) { entregues = enviados; ouvintesEnvio.forEach((f) => f(enviados)); }
       } catch {
         falhasSeguidas++;
+      } finally {
+        enviandoDesde = 0;
       }
     };
+    // Cada leitura nova dispara o envio (o evento do Bluetooth não é adiado com a tela apagada, o temporizador do
+    // WebView é); o temporizador de 1 s fica só para o sinal de vida quando nenhum instrumento está ligado.
+    ouvirManifold((s) => { m = s; void passo(); });
+    ouvirVacuometro((s) => { v = s; void passo(); });
     setInterval(() => { void passo(); }, 1000);
   })();
 }

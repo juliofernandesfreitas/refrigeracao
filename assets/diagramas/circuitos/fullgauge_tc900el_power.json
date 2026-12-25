@@ -1,0 +1,204 @@
+{
+  "controlador": "fullgauge_tc900el_power",
+  "titulo": "TC-900EL Power",
+  "caixa": {
+    "linhas": [
+      {
+        "id": "potencia",
+        "rotulo": "Alimentação e saídas",
+        "bornes": [
+          {
+            "n": 9,
+            "rotulo": "9",
+            "sub": "Alim. (−)"
+          },
+          {
+            "n": 10,
+            "rotulo": "10",
+            "sub": "12 V"
+          },
+          {
+            "n": 11,
+            "rotulo": "11",
+            "sub": "24 V"
+          },
+          {
+            "n": 12,
+            "rotulo": "12",
+            "sub": "COM DEFR"
+          },
+          {
+            "n": 13,
+            "rotulo": "13",
+            "sub": "NF DEFR",
+            "livre": true
+          },
+          {
+            "n": 14,
+            "rotulo": "14",
+            "sub": "NA DEFR"
+          },
+          {
+            "n": 15,
+            "rotulo": "15",
+            "sub": "NA COMP"
+          },
+          {
+            "n": 16,
+            "rotulo": "16",
+            "sub": "COM C/F"
+          },
+          {
+            "n": 17,
+            "rotulo": "17",
+            "sub": "NA FANS"
+          }
+        ]
+      },
+      {
+        "id": "sinais",
+        "rotulo": "Sensores e entradas (baixa tensão)",
+        "bornes": [
+          {
+            "n": 1,
+            "rotulo": "1",
+            "sub": "S1"
+          },
+          {
+            "n": 2,
+            "rotulo": "2",
+            "sub": "S1"
+          },
+          {
+            "n": 3,
+            "rotulo": "3",
+            "sub": "S2"
+          },
+          {
+            "n": 4,
+            "rotulo": "4",
+            "sub": "S2"
+          },
+          {
+            "n": 5,
+            "rotulo": "5",
+            "sub": "D1/S3"
+          },
+          {
+            "n": 6,
+            "rotulo": "6",
+            "sub": "D1/S3"
+          },
+          {
+            "n": 7,
+            "rotulo": "7",
+            "sub": "D2"
+          },
+          {
+            "n": 8,
+            "rotulo": "8",
+            "sub": "D2"
+          }
+        ]
+      }
+    ]
+  },
+  "tensoes": [
+    {
+      "id": "12",
+      "rotulo": "12 Vac/dc",
+      "linha": 10,
+      "retorno": 9,
+      "nota": "Controlador em 12 Vac/dc: bornes 9 e 10. As cargas têm alimentação própria nos comuns 12 e 16."
+    },
+    {
+      "id": "24",
+      "rotulo": "24 Vac/dc",
+      "linha": 11,
+      "retorno": 9,
+      "nota": "Controlador em 24 Vac/dc: bornes 9 e 11. As cargas têm alimentação própria nos comuns 12 e 16."
+    }
+  ],
+  "comuns": [
+    {
+      "borne": 12,
+      "para": "degelo"
+    },
+    {
+      "borne": 16,
+      "para": "compressor ventilador"
+    }
+  ],
+  "sensores": [
+    {
+      "id": "s1",
+      "bornes": [
+        1,
+        2
+      ],
+      "rotulo": "S1",
+      "sub": "Ambiente"
+    },
+    {
+      "id": "s2",
+      "bornes": [
+        3,
+        4
+      ],
+      "rotulo": "S2",
+      "sub": "Evaporador"
+    },
+    {
+      "id": "s3",
+      "bornes": [
+        5,
+        6
+      ],
+      "rotulo": "D1 / S3",
+      "sub": "Porta ou sensor (F52)",
+      "opcional": true
+    },
+    {
+      "id": "d2",
+      "bornes": [
+        7,
+        8
+      ],
+      "rotulo": "D2",
+      "sub": "Entrada digital (F53)",
+      "opcional": true
+    }
+  ],
+  "saidas": [
+    {
+      "id": "compressor",
+      "borne": 15,
+      "comum": 16,
+      "rotulo": "Compressor (COMP)",
+      "funcao": "rele_compressor"
+    },
+    {
+      "id": "degelo",
+      "borne": 14,
+      "comum": 12,
+      "nf": 13,
+      "rotulo": "Degelo (DEFR)",
+      "funcao": "rele_degelo"
+    },
+    {
+      "id": "ventilador",
+      "borne": 17,
+      "comum": 16,
+      "rotulo": "Ventilador (FANS)",
+      "funcao": "rele_ventilador"
+    }
+  ],
+  "pendencias": [
+    "A alimentação do controlador (12 Vac/dc nos bornes 9 e 10, ou 24 Vac/dc nos bornes 9 e 11) vem de fonte própria de baixa tensão. As cargas têm alimentação separada, que entra nos comuns 12 e 16 e volta pelas cargas: o manual não informa a tensão dessa alimentação nem marca fase e neutro. Confira na etiqueta e na carga. Nunca ligue a rede de 127/220 V nos bornes 9 a 11.",
+    "Degelo a gás quente (F16 = 1) e 2ª resistência (S3 como 2º evaporador, F52 = 13) não estão desenhados: o desenho vale para degelo elétrico (F16 = 0) com ventilador no borne 17."
+  ],
+  "alimentacaoCargas": {
+    "rotulo": "alimentação própria",
+    "fonte": "Fonte de baixa tensão (Vac/dc, sem polaridade informada)"
+  }
+}

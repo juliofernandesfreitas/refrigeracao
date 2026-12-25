@@ -1,7 +1,24 @@
 /**
  * Mantém a tela acesa enquanto algum instrumento estiver lendo ao vivo (ou reconectando).
- * Com a tela apagada o Android pode derrubar o Bluetooth. Usa a Wake Lock do navegador (WebView do APK).
+ * Usa a Wake Lock do navegador (WebView do APK); ela só vale com o app na frente.
+ * Para o app seguir vivo com a tela bloqueada, em outro app ou na câmera, liga também o serviço em primeiro plano
+ * do APK (plugin "SegundoPlano"; APK sem ele segue como antes).
  */
+import { Capacitor, registerPlugin } from '@capacitor/core';
+
+interface SegundoPlano { ligar(): Promise<void>; desligar(): Promise<void> }
+let plugin: SegundoPlano | null | undefined;
+/** Embrulhado em função: o plugin do Capacitor é um Proxy e não pode ser devolvido por uma função async. */
+function segundoPlano(): SegundoPlano | null {
+  if (plugin === undefined) {
+    plugin = Capacitor.isNativePlatform() && Capacitor.isPluginAvailable('SegundoPlano') ? registerPlugin<SegundoPlano>('SegundoPlano') : null;
+  }
+  return plugin;
+}
+function servico(ligar: boolean) {
+  try { void segundoPlano()?.[ligar ? 'ligar' : 'desligar']().catch(() => { /* o sistema recusou: segue sem o serviço */ }); } catch { /* sem plugin */ }
+}
+
 type Trava = { release(): Promise<void>; addEventListener?(t: 'release', f: () => void): void };
 
 const ativos = new Set<string>();
@@ -27,11 +44,11 @@ async function soltar() {
 
 if (typeof document !== 'undefined') {
   // O sistema solta a trava quando o app vai para segundo plano: pede de novo ao voltar.
-  document.addEventListener('visibilitychange', () => { if (document.visibilityState === 'visible') void pedir(); });
+  document.addEventListener('visibilitychange', () => { if (document.visibilityState === 'visible') { void pedir(); if (ativos.size > 0) servico(true); } });
 }
 
 /** Liga ou desliga o pedido de tela acesa de uma fonte (ex.: 'manifold', 'vacuometro'). */
 export function telaAcesa(fonte: string, ligar: boolean): void {
   if (ligar === ativos.has(fonte)) return;
-  if (ligar) { ativos.add(fonte); void pedir(); } else { ativos.delete(fonte); if (ativos.size === 0) void soltar(); }
+  if (ligar) { ativos.add(fonte); void pedir(); servico(true); } else { ativos.delete(fonte); if (ativos.size === 0) { void soltar(); servico(false); } }
 }

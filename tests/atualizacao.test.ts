@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { dataDaVersao, decidir, escolherMaisNova, lerInfoVersao, numeroApk, podeProcurar, type InfoVersao } from '../src/atualizacao/regras';
+import { apkMaisNovo, apkQueFalta, linkDoApk, dataDaVersao, decidir, escolherMaisNova, lerInfoVersao, numeroApk, podeProcurar, type InfoVersao } from '../src/atualizacao/regras';
 
 const remoto = (versao: number, apkMinimo = 0): InfoVersao => ({ versao, data: '', pacote: `atualizacao/app-${versao}.zip`, checksum: 'a'.repeat(64), apkMinimo });
 
@@ -55,6 +55,11 @@ describe('atualização automática', () => {
     expect(decidir(100, remoto(100, 9), 5)).toBe('atual');
   });
 
+  it('APK de um ramo de teste não troca a própria parte web pela da main', () => {
+    expect(decidir(100, remoto(101), 5, true)).toBe('atual');
+    expect(decidir(100, remoto(101, 6), 5, true)).toBe('atual');
+  });
+
   it('formata a data da versão', () => {
     expect(dataDaVersao(0)).toMatch(/^\d{2}\/\d{2}\/19(69|70) \d{2}:\d{2}$/);
   });
@@ -63,5 +68,27 @@ describe('atualização automática', () => {
     expect(podeProcurar(1000, null, 500)).toBe(true);
     expect(podeProcurar(1000, 600, 500)).toBe(false);
     expect(podeProcurar(1100, 600, 500)).toBe(true);
+  });
+});
+
+describe('APK antigo', () => {
+  it('pede o APK do visualizador a quem tem um mais velho, e o mínimo quando for maior', () => {
+    expect(apkQueFalta(133)).toBe(139);
+    expect(apkQueFalta(139)).toBe(0);
+    expect(apkQueFalta(140)).toBe(0);
+    expect(apkQueFalta(140, 150)).toBe(150);
+    expect(apkQueFalta(0, 150)).toBe(0); // navegador
+  });
+
+  it('o link é o arquivo publicado em Releases', () => {
+    expect(linkDoApk(139)).toBe('https://github.com/juliofernandesfreitas/refrigeracao/releases/download/apk-139/Refrigeracao-0.1.139.apk');
+  });
+
+  it('acha o APK oficial mais novo nas Releases, sem pegar ramo de teste nem o relógio', () => {
+    const r = (tag_name: string, prerelease = false, arquivo = `Refrigeracao-0.1.${tag_name.slice(4)}.apk`) =>
+      ({ tag_name, prerelease, draft: false, assets: [{ name: arquivo }] });
+    expect(apkMaisNovo([r('relogio-34'), r('apk-139'), r('apk-142'), r('apk-150', true), r('apk-151', false, 'captura.png')])).toBe(142);
+    expect(apkMaisNovo({ message: 'API rate limit exceeded' })).toBe(0);
+    expect(apkMaisNovo([null, {}, { tag_name: 'apk-143' }])).toBe(0);
   });
 });

@@ -8,8 +8,9 @@ Fontes: **[F-001]** = ficha de dispositivos de expansão (aprovada em 2026-12-04
 
 | Regra | Valor | Fonte | Código |
 |---|---|---|---|
-| Tabela P×T | CoolProp, −50 a 70 °C, bolha e orvalho, 26 fluidos | [CP] | `tools/gerar_tabelas.py`, `src/data/saturacao.json` |
+| Tabela P×T | CoolProp, bolha e orvalho, 240 fluidos. −50 a 70 °C na maioria; ultrabaixa temperatura começa mais baixo e baixa pressão vai a 120 °C ([lista e fontes](fluidos-fontes.md)) | [CP] | `tools/gerar_tabelas.py`, `src/data/saturacao.json` |
 | Conferência da tabela | Diferença < 0,35 K contra a tabela em bar(g) do material | [T] | `tests/saturacao.test.ts` |
+| Conferência dos fluidos incluídos em 2026-12-24 | Contra uma segunda tabela publicada: até 1,25 K passa, de 1,25 a 2,3 K entra com aviso, acima disso fica de fora | [fluidos-fontes](fluidos-fontes.md) | `tools/fluidos_conferencia.py`, `tests/fluidos-todos.test.ts` |
 | Pressão atmosférica pela altitude | P = 101,325 × (1 − 2,25577·10⁻⁵ × h)^5,25588 kPa | atmosfera padrão | `src/core/unidades.ts` |
 | Manômetro (analógico e digital) | Absoluta = leitura + atmosfera local | [T] | `src/core/unidades.ts` |
 | Evaporação | Orvalho na pressão de baixa | [T] | `src/core/diagnostico.ts` |
@@ -17,7 +18,7 @@ Fontes: **[F-001]** = ficha de dispositivos de expansão (aprovada em 2026-12-04
 | SR | Usa bolha na pressão de alta | [T] | idem |
 | CTOA em mistura | Média entre bolha e orvalho na alta | [T] | idem |
 
-Fora da tabela: R-438A (CoolProp sem dados) e CO₂ transcrítico.
+Fora da tabela: CO₂ transcrítico e os fluidos sem dado confiável listados em [fluidos-fontes](fluidos-fontes.md).
 
 ## 2. Grandezas calculadas
 

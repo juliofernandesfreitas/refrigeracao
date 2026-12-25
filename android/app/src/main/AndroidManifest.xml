@@ -1,7 +1,14 @@
 <?xml version="1.0" encoding="utf-8" ?>
-<manifest xmlns:android="http://schemas.android.com/apk/res/android">
+<manifest xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:tools="http://schemas.android.com/tools">
+
+    <!-- O módulo do visualizador pede Android 11+; abaixo disso as telas dele ficam desligadas e o resto do app funciona. -->
+    <uses-sdk tools:overrideLibrary="br.app.visualizador" />
+
     <application
         android:allowBackup="true"
+        android:fullBackupContent="@xml/backup_regras"
+        android:dataExtractionRules="@xml/extracao_regras"
         android:icon="@mipmap/ic_launcher"
         android:label="@string/app_name"
         android:roundIcon="@mipmap/ic_launcher_round"
@@ -34,6 +41,12 @@
             </intent-filter>
         </activity>
 
+        <!-- Mantém o app vivo (tela bloqueada, outro app, câmera) enquanto o manifold ou o vacuômetro estão conectados. -->
+        <service
+            android:name=".InstrumentosService"
+            android:exported="false"
+            android:foregroundServiceType="connectedDevice" />
+
         <provider
             android:name="androidx.core.content.FileProvider"
             android:authorities="${applicationId}.fileprovider"
@@ -56,6 +69,10 @@
     <!-- Permissions -->
 
     <uses-permission android:name="android.permission.INTERNET" />
+    <!-- Serviço em primeiro plano dos instrumentos Bluetooth (leituras com a tela bloqueada) -->
+    <uses-permission android:name="android.permission.FOREGROUND_SERVICE" />
+    <uses-permission android:name="android.permission.FOREGROUND_SERVICE_CONNECTED_DEVICE" />
+    <uses-permission android:name="android.permission.WAKE_LOCK" />
     <!-- Microfone: só para ditar a visita (Agenda › Por voz) -->
     <uses-permission android:name="android.permission.RECORD_AUDIO" />
     <!-- GPS: altitude do local (e, nas próximas etapas, posição do sol na carga térmica) -->

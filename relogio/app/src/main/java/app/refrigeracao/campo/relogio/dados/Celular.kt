@@ -19,10 +19,27 @@ object Celular {
     private val _ultimaChegada = MutableStateFlow(0L)
     val ultimaChegada: StateFlow<Long> = _ultimaChegada.asStateFlow()
 
+    /**
+     * Mensagem mais velha que isto (pela hora que o celular pôs nela) não é "ao vivo": pela internet o Google pode
+     * entregar atrasado ou fora de ordem, e número velho não pode aparecer como se fosse de agora.
+     */
+    const val IDADE_MAXIMA_MS = 15_000L
+
     fun receber(json: String, agora: Long = System.currentTimeMillis()) {
         val l = runCatching { interpretar(json) }.getOrNull() ?: return
+        if (l.momento > 0L) {
+            if (agora - l.momento > IDADE_MAXIMA_MS) return
+            val anterior = _leituras.value?.momento ?: 0L
+            if (l.momento < anterior) return
+        }
         _leituras.value = l
         _ultimaChegada.value = agora
+    }
+
+    /** Esquece tudo o que chegou (para os testes começarem do zero). */
+    internal fun limpar() {
+        _leituras.value = null
+        _ultimaChegada.value = 0L
     }
 
     fun ligado(agora: Long): Boolean =

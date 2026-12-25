@@ -9,12 +9,21 @@
 .ctrl-modelo { font-size: var(--fs-tela); font-weight: var(--fw-display); line-height: 1.15; }
 .ctrl-resumo { font-size: var(--fs-corpo); margin-top: var(--e1); }
 
-.ctrl-abas { display: grid; grid-template-columns: repeat(3, 1fr); gap: 4px; padding: 4px; border-radius: 16px; background: var(--cor-superficie); border: 1.5px solid var(--cor-borda-campo); }
+/* A ficha e a lista ficam dentro de uma div própria, fora do espaçamento da .tela: repete aqui a mesma distância entre os blocos. */
+.ctrl-tela { display: flex; flex-direction: column; gap: var(--e3); }
+.ctrl-tela > * { min-width: 0; }
+
+/* Um botão por aba, lado a lado e do mesmo tamanho; com letra grande, a coluna do nome mais comprido cresce em vez de cortar. */
+.ctrl-abas { display: grid; grid-auto-flow: column; grid-auto-columns: minmax(min-content, 1fr); gap: 6px; }
 .ctrl-abas button {
-  min-height: var(--toque-grande); border: 0; border-radius: 12px; background: transparent; color: var(--cor-tinta);
-  font-size: var(--fs-corpo); font-weight: var(--fw-medio);
+  display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 5px; min-height: var(--toque-grande); padding: 10px 2px 8px;
+  border: 1.5px solid var(--cor-divisoria); border-radius: 16px; background: var(--cor-superficie); color: var(--cor-tinta-suave);
+  font-size: 11.5px; font-weight: var(--fw-medio); line-height: 1.2; white-space: nowrap;
 }
-.ctrl-abas button.ativa { background: var(--cor-tinta); color: var(--cor-sobre-tinta); font-weight: var(--fw-forte); }
+.ctrl-abas button.ativa { border-color: var(--cor-baixa); background: var(--cor-selecao); color: var(--cor-tinta); font-weight: var(--fw-forte); }
+.ctrl-abas button.ativa .icone { color: var(--cor-baixa); }
+:root[data-visual="new"] .ctrl-abas button.ativa { border-color: #4C9BFF; background: #12325A; color: #FFFFFF; }
+:root[data-visual="new"] .ctrl-abas button.ativa .icone { color: #7CC0FF; }
 
 .ctrl-acesso { font-size: var(--fs-corpo); line-height: 1.45; }
 .ctrl-busca { margin-top: 0; }
@@ -101,7 +110,21 @@
 .ctrl-legenda { list-style: none; margin: var(--e3) 0 var(--e2); padding: 0; display: flex; flex-wrap: wrap; gap: var(--e2) var(--e4); font-size: var(--fs-rotulo); }
 .ctrl-legenda li { display: flex; align-items: center; gap: 6px; }
 
-.ctrl-tabela td { vertical-align: middle; }
+/* Bornes e alarmes: uma linha por item, número ou código à esquerda e o texto em toda a largura que sobra (cabe em tela estreita e fonte grande). */
+.ctrl-linhas { list-style: none; margin: 0; padding: 0; }
+.ctrl-linhas li { display: grid; column-gap: var(--e3); padding: 10px 0; font-size: var(--fs-rotulo); line-height: 1.4; }
+.ctrl-linhas li + li { border-top: 1px solid var(--cor-divisoria); }
+.ctrl-linhas li:first-child { padding-top: 4px; }
+.ctrl-linhas li:last-child { padding-bottom: 0; }
+.ctrl-linha-texto { min-width: 0; overflow-wrap: anywhere; }
+.ctrl-linha-titulo { font-size: var(--fs-corpo); font-weight: var(--fw-forte); line-height: 1.3; }
+.ctrl-linha-texto .nota { margin-top: 2px; }
+.ctrl-bornes li { grid-template-columns: auto minmax(0, 1fr); align-items: start; }
+.ctrl-bornes .ctrl-linha-texto { align-self: center; }
+.ctrl-alarmes li { grid-template-columns: 4.5em minmax(0, 1fr); }
+.ctrl-alarmes .ctrl-linha-texto { grid-column: 2; }
+.ctrl-alarme-cod { font-weight: var(--fw-forte); overflow-wrap: anywhere; }
+.ctrl-alarme-cod.longo, .ctrl-alarme-cod.longo + .ctrl-linha-texto { grid-column: 1 / -1; }
 .ctrl-reles { list-style: none; margin: 0 0 var(--e2); padding: 0; display: flex; flex-direction: column; gap: var(--e3); }
 .ctrl-reles li { display: flex; gap: var(--e3); align-items: flex-start; }
 .ctrl-reles .ctrl-cor { margin-top: 4px; }
@@ -144,3 +167,30 @@
 .gp-salvo-titulo { font-size: var(--fs-rotulo); font-weight: var(--fw-forte); }
 .gp-ficha-tabela td { vertical-align: top; }
 .gp-ficha-tabela .feito { color: var(--cor-ok); font-weight: var(--fw-forte); }
+
+/* Aba Manual: procedimentos recolhíveis e especificações */
+.ctrl-proc { display: flex; flex-direction: column; gap: var(--e2); }
+.ctrl-proc details { border: 1.5px solid var(--cor-divisoria); border-radius: var(--raio-cartao); padding: var(--e2) var(--e3); }
+.ctrl-proc summary { cursor: pointer; font-weight: 600; min-height: var(--toque); display: flex; align-items: center; }
+.ctrl-proc ol { margin: var(--e2) 0 0; padding-left: 1.4em; display: flex; flex-direction: column; gap: 6px; line-height: 1.45; }
+.ctrl-espec dd { text-align: right; }
+
+.ctrl-trocar {
+  display: inline-flex; align-items: center; gap: 4px; min-height: var(--toque-grande); padding: 0 var(--e3) 0 var(--e2); margin-bottom: var(--e2);
+  border: 1.5px solid var(--cor-borda-campo); border-radius: 999px; background: transparent; color: var(--cor-tinta-suave);
+  font-size: var(--fs-corpo); font-weight: var(--fw-medio);
+}
+
+/* Desenho fixo da ligação recortado do manual (aba Diagrama elétrico dos modelos com desenho). */
+.ctrl-desenho-manual { margin: 0 0 var(--e3); }
+.ctrl-desenho-manual:last-child { margin-bottom: 0; }
+.ctrl-desenho-botao { display: block; width: 100%; padding: 0; border: 1px solid var(--cor-borda, #ccd); border-radius: 8px; background: #FFFFFF; cursor: zoom-in; overflow: hidden; }
+.ctrl-desenho-botao img { display: block; width: 100%; height: auto; }
+.ctrl-desenho-manual figcaption { margin-top: 6px; font-size: 0.92em; }
+.ctrl-visor { position: fixed; inset: 0; z-index: 90; display: flex; flex-direction: column; gap: var(--e2); padding: var(--e3); background: var(--cor-fundo); }
+.ctrl-visor-topo { display: flex; justify-content: space-between; align-items: flex-start; gap: var(--e3); }
+.ctrl-visor-topo p { margin: 0; }
+.ctrl-visor-area { flex: 1; min-height: 0; overflow: hidden; display: flex; align-items: center; justify-content: center; background: #FFFFFF; border-radius: 8px; touch-action: none; }
+.ctrl-visor-area img { max-width: 100%; max-height: 100%; transform-origin: center center; user-select: none; -webkit-user-drag: none; }
+.ctrl-visor-botoes { display: flex; justify-content: center; gap: var(--e2); }
+.ctrl-visor-botoes .botao { min-width: 64px; }

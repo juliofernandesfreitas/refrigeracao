@@ -8,14 +8,14 @@
   "sensores": [
     "S1 a S6: configuráveis entre transdutor de pressão 4-20 mA (SB69) ou sensor de temperatura (SB19, SB41, SB59, SB70)",
     "I1 a I5: entradas digitais de contato seco",
-    "Hi1 a Hi3: entradas digitais isoladas (até a tensão da alimentação, 24 V)"
+    "H1 a H3: entradas digitais isoladas (até a tensão da alimentação, 24 V)"
   ],
   "acesso": "Tela gráfica e seis teclas (menu, SET, setas, voltar e alarme). O nível Visualização não pede código. O código 123 libera o nível Técnico (alguns parâmetros) e o 717 libera o nível Administrador (todos os parâmetros, usado na configuração inicial). Com código errado ou 15 minutos parado, volta a Visualização. Os parâmetros 1.x.x ficam em Menu principal › Configuração de funções.",
   "conferencia": {
     "status": "conferido",
-    "fonte": "Manual oficial Full Gauge RCK-862 plus (inglês, 103 páginas): especificações técnicas, esquema de ligação (item 9) e tabela de parâmetros (item 20).",
-    "versaoManual": "RCK-862 plus (manual em inglês)",
-    "observacao": "FICHA PARCIAL. Este controlador tem centenas de parâmetros em menus por linha (x = linha 1 a 3). Aqui estão só os principais: grupos e fluidos (1.1), controle da sucção (1.2.x, até a temperatura e os tempos de compressor) e da descarga (1.3.x). Ficam de fora a configuração de cada compressor (capacidade, modulação, saídas, VCC), ventiladores, degelo, antigelo, economizador, alarmes, comunicação e expansões: consulte o manual. Faixas em psi e °C. No manual o limite máximo de pressão aparece como 31910 psi, mas o equivalente em bar é 220 (3191 psi): foi usado 3191."
+    "fonte": "Manual do RCK-862 Plus do ZIP Full Gauge enviado pelo Júlio em 2026-12-17 (português, 103 páginas): especificações, esquema de ligação (item 9) e tabela de parâmetros (item 20, p. 71 a 101).",
+    "versaoManual": "Ver.03 (RCK-862PLV03-05T-20011)",
+    "observacao": "FICHA PARCIAL. O item 20 do manual tem 11 grupos de parâmetros; x é a linha (sucção ou descarga 1 a 3). Conferidos e na ficha: 1.1 Grupos (1.1.1 a 1.1.28, completo); 1.2.x Sucção 1.2.x.1 a 1.2.x.23, 1.2.x.31 e 1.2.x.78 a 1.2.x.83; 1.3.x Descarga 1.3.x.1 a 1.3.x.18, 1.3.x.24 e 1.3.x.36 a 1.3.x.42; 1.4 Alarmes (1.4.1, 1.4.2.x, 1.4.3.x e 1.4.4, completos). FORA DA FICHA (consulte o manual): 1.2.x.24 a 1.2.x.30 (sensores), 1.2.x.32 a 1.2.x.77 (capacidade, modulação, modo de acionamento e saídas de cada compressor), 1.2.x.84 a 1.2.x.102 (VCC e lubrificação), 1.3.x.19 a 1.3.x.23 e 1.3.x.25 a 1.3.x.35 (sensores, modulação e saídas dos ventiladores), 1.5 (compressores em emergência), 1.6 (entradas digitais), 1.7 (saídas e indicações), 1.8 (manutenção), 1.9 (sensores), 1.10 (saídas analógicas) e 1.11 (curva personalizada). Faixas em psi e °C. O manual traz 31910 psi como máximo de 1.2.x.3/4/10/11, mas o equivalente em bar é 220 (3191 psi): foi usado 3191. Nas descrições de 1.4.2.x o manual troca \"maior\" e \"menor\" em vários alarmes; a ficha descreve pelo nome do alarme."
   },
   "parametros": [
     {
@@ -680,6 +680,102 @@
       ]
     },
     {
+      "codigo": "1.1.11",
+      "nome": "Grupo 1: entrada do setpoint econômico",
+      "descricao": "Horário em que os pressostatos do grupo 1 passam para o setpoint econômico. 24:00 desliga.",
+      "categoria": "sistema",
+      "unidade": "h.min",
+      "min": 0,
+      "max": 24,
+      "padrao": 24,
+      "faixaManual": "00:00 a 24:00 (24:00 = desligado)",
+      "padraoManual": "24:00 (desligado)"
+    },
+    {
+      "codigo": "1.1.12",
+      "nome": "Grupo 1: saída do setpoint econômico",
+      "descricao": "Horário em que os pressostatos do grupo 1 voltam ao setpoint normal. 24:00 desliga.",
+      "categoria": "sistema",
+      "unidade": "h.min",
+      "min": 0,
+      "max": 24,
+      "padrao": 24,
+      "faixaManual": "00:00 a 24:00 (24:00 = desligado)",
+      "padraoManual": "24:00 (desligado)"
+    },
+    {
+      "codigo": "1.1.13",
+      "nome": "Grupo 2: entrada do setpoint econômico",
+      "descricao": "Horário em que os pressostatos do grupo 2 passam para o setpoint econômico. 24:00 desliga.",
+      "categoria": "sistema",
+      "unidade": "h.min",
+      "min": 0,
+      "max": 24,
+      "padrao": 24,
+      "faixaManual": "00:00 a 24:00 (24:00 = desligado)",
+      "padraoManual": "24:00 (desligado)"
+    },
+    {
+      "codigo": "1.1.14",
+      "nome": "Grupo 2: saída do setpoint econômico",
+      "descricao": "Horário em que os pressostatos do grupo 2 voltam ao setpoint normal. 24:00 desliga.",
+      "categoria": "sistema",
+      "unidade": "h.min",
+      "min": 0,
+      "max": 24,
+      "padrao": 24,
+      "faixaManual": "00:00 a 24:00 (24:00 = desligado)",
+      "padraoManual": "24:00 (desligado)"
+    },
+    {
+      "codigo": "1.1.15",
+      "nome": "Grupo 3: entrada do setpoint econômico",
+      "descricao": "Horário em que os pressostatos do grupo 3 passam para o setpoint econômico. 24:00 desliga.",
+      "categoria": "sistema",
+      "unidade": "h.min",
+      "min": 0,
+      "max": 24,
+      "padrao": 24,
+      "faixaManual": "00:00 a 24:00 (24:00 = desligado)",
+      "padraoManual": "24:00 (desligado)"
+    },
+    {
+      "codigo": "1.1.16",
+      "nome": "Grupo 3: saída do setpoint econômico",
+      "descricao": "Horário em que os pressostatos do grupo 3 voltam ao setpoint normal. 24:00 desliga.",
+      "categoria": "sistema",
+      "unidade": "h.min",
+      "min": 0,
+      "max": 24,
+      "padrao": 24,
+      "faixaManual": "00:00 a 24:00 (24:00 = desligado)",
+      "padraoManual": "24:00 (desligado)"
+    },
+    {
+      "codigo": "1.1.17",
+      "nome": "Grupo 1: entrada do modo noturno",
+      "descricao": "Horário em que a descarga 1 entra no modo noturno, com a capacidade limitada pelo limite noturno dos ventiladores. 24:00 desliga.",
+      "categoria": "ventilador",
+      "unidade": "h.min",
+      "min": 0,
+      "max": 24,
+      "padrao": 24,
+      "faixaManual": "00:00 a 24:00 (24:00 = desligado)",
+      "padraoManual": "24:00 (desligado)"
+    },
+    {
+      "codigo": "1.1.18",
+      "nome": "Grupo 1: saída do modo noturno",
+      "descricao": "Horário em que a descarga 1 sai do modo noturno. 24:00 desliga.",
+      "categoria": "ventilador",
+      "unidade": "h.min",
+      "min": 0,
+      "max": 24,
+      "padrao": 24,
+      "faixaManual": "00:00 a 24:00 (24:00 = desligado)",
+      "padraoManual": "24:00 (desligado)"
+    },
+    {
       "codigo": "1.1.19",
       "nome": "Grupo 1: limite noturno dos ventiladores",
       "descricao": "Percentual máximo dos ventiladores durante o modo noturno do grupo 1.",
@@ -688,6 +784,30 @@
       "min": 30,
       "max": 100,
       "padrao": 100
+    },
+    {
+      "codigo": "1.1.20",
+      "nome": "Grupo 2: entrada do modo noturno",
+      "descricao": "Horário em que a descarga 2 entra no modo noturno, com a capacidade limitada pelo limite noturno dos ventiladores. 24:00 desliga.",
+      "categoria": "ventilador",
+      "unidade": "h.min",
+      "min": 0,
+      "max": 24,
+      "padrao": 24,
+      "faixaManual": "00:00 a 24:00 (24:00 = desligado)",
+      "padraoManual": "24:00 (desligado)"
+    },
+    {
+      "codigo": "1.1.21",
+      "nome": "Grupo 2: saída do modo noturno",
+      "descricao": "Horário em que a descarga 2 sai do modo noturno. 24:00 desliga.",
+      "categoria": "ventilador",
+      "unidade": "h.min",
+      "min": 0,
+      "max": 24,
+      "padrao": 24,
+      "faixaManual": "00:00 a 24:00 (24:00 = desligado)",
+      "padraoManual": "24:00 (desligado)"
     },
     {
       "codigo": "1.1.22",
@@ -700,6 +820,30 @@
       "padrao": 100
     },
     {
+      "codigo": "1.1.23",
+      "nome": "Grupo 3: entrada do modo noturno",
+      "descricao": "Horário em que a descarga 3 entra no modo noturno, com a capacidade limitada pelo limite noturno dos ventiladores. 24:00 desliga.",
+      "categoria": "ventilador",
+      "unidade": "h.min",
+      "min": 0,
+      "max": 24,
+      "padrao": 24,
+      "faixaManual": "00:00 a 24:00 (24:00 = desligado)",
+      "padraoManual": "24:00 (desligado)"
+    },
+    {
+      "codigo": "1.1.24",
+      "nome": "Grupo 3: saída do modo noturno",
+      "descricao": "Horário em que a descarga 3 sai do modo noturno. 24:00 desliga.",
+      "categoria": "ventilador",
+      "unidade": "h.min",
+      "min": 0,
+      "max": 24,
+      "padrao": 24,
+      "faixaManual": "00:00 a 24:00 (24:00 = desligado)",
+      "padraoManual": "24:00 (desligado)"
+    },
+    {
       "codigo": "1.1.25",
       "nome": "Grupo 3: limite noturno dos ventiladores",
       "descricao": "Percentual máximo dos ventiladores durante o modo noturno do grupo 3.",
@@ -708,6 +852,72 @@
       "min": 30,
       "max": 100,
       "padrao": 100
+    },
+    {
+      "codigo": "1.1.26",
+      "nome": "Sincronização entre sucção 1 e sucção 2",
+      "descricao": "Antes de partir a linha 1, o primeiro compressor da linha 2 liga na capacidade mínima; com alarme na linha 2, a linha 1 desliga.",
+      "categoria": "compressor",
+      "unidade": "código",
+      "min": 0,
+      "max": 1,
+      "padrao": 0,
+      "opcoes": [
+        {
+          "valor": 0,
+          "visor": "0",
+          "rotulo": "Não"
+        },
+        {
+          "valor": 1,
+          "visor": "1",
+          "rotulo": "Sim"
+        }
+      ]
+    },
+    {
+      "codigo": "1.1.27",
+      "nome": "Sincronização entre sucção 1 e sucção 3",
+      "descricao": "Antes de partir a linha 1, o primeiro compressor da linha 3 liga na capacidade mínima; com alarme na linha 3, a linha 1 desliga.",
+      "categoria": "compressor",
+      "unidade": "código",
+      "min": 0,
+      "max": 1,
+      "padrao": 0,
+      "opcoes": [
+        {
+          "valor": 0,
+          "visor": "0",
+          "rotulo": "Não"
+        },
+        {
+          "valor": 1,
+          "visor": "1",
+          "rotulo": "Sim"
+        }
+      ]
+    },
+    {
+      "codigo": "1.1.28",
+      "nome": "Sincronização entre sucção 2 e sucção 3",
+      "descricao": "Antes de partir a linha 2, o primeiro compressor da linha 3 liga na capacidade mínima; com alarme na linha 3, a linha 2 desliga.",
+      "categoria": "compressor",
+      "unidade": "código",
+      "min": 0,
+      "max": 1,
+      "padrao": 0,
+      "opcoes": [
+        {
+          "valor": 0,
+          "visor": "0",
+          "rotulo": "Não"
+        },
+        {
+          "valor": 1,
+          "visor": "1",
+          "rotulo": "Sim"
+        }
+      ]
     },
     {
       "codigo": "1.2.x.1",
@@ -911,6 +1121,84 @@
       "passo": 0.1
     },
     {
+      "codigo": "1.2.x.15",
+      "nome": "Sucção x: histerese do compressor de capacidade variável (VCC) em temperatura",
+      "descricao": "Faixa de temperatura, acima do setpoint, em que o compressor de capacidade variável é modulado. Só nos modos Linear e Rodízio.",
+      "categoria": "compressor",
+      "unidade": "°C",
+      "min": 0,
+      "max": 200,
+      "padrao": 10,
+      "passo": 0.1
+    },
+    {
+      "codigo": "1.2.x.16",
+      "nome": "Sucção x: histerese do algoritmo progressivo em temperatura",
+      "descricao": "Faixa de temperatura que corresponde a todos os compressores ligados no modo Algoritmo Progressivo.",
+      "categoria": "compressor",
+      "unidade": "°C",
+      "min": 0,
+      "max": 200,
+      "padrao": 10,
+      "passo": 0.1
+    },
+    {
+      "codigo": "1.2.x.17",
+      "nome": "Sucção x: zona morta inferior em temperatura",
+      "descricao": "Diferencial abaixo do setpoint que permite desligar compressores. Modos Zona morta e Zona morta com rodízio.",
+      "categoria": "compressor",
+      "unidade": "°C",
+      "min": 0,
+      "max": 200,
+      "padrao": 10,
+      "passo": 0.1
+    },
+    {
+      "codigo": "1.2.x.18",
+      "nome": "Sucção x: zona morta superior em temperatura",
+      "descricao": "Diferencial acima do setpoint que permite ligar compressores. Modos Zona morta e Zona morta com rodízio.",
+      "categoria": "compressor",
+      "unidade": "°C",
+      "min": 0,
+      "max": 200,
+      "padrao": 0,
+      "passo": 0.1
+    },
+    {
+      "codigo": "1.2.x.19",
+      "nome": "Sucção x: setpoint mínimo em temperatura",
+      "descricao": "Menor valor que o setpoint de temperatura (normal e econômico) pode receber.",
+      "categoria": "temperatura",
+      "unidade": "°C",
+      "min": -200,
+      "max": 200,
+      "padrao": -50,
+      "passo": 0.1
+    },
+    {
+      "codigo": "1.2.x.20",
+      "nome": "Sucção x: setpoint máximo em temperatura",
+      "descricao": "Maior valor que o setpoint de temperatura (normal e econômico) pode receber.",
+      "categoria": "temperatura",
+      "unidade": "°C",
+      "min": -200,
+      "max": 200,
+      "padrao": 200,
+      "passo": 0.1
+    },
+    {
+      "codigo": "1.2.x.21",
+      "nome": "Sucção x: tempo integral",
+      "descricao": "Liga o controle proporcional-integral (PI) dos compressores: tempo em que se acumula 100% do erro (pressão de sucção − setpoint). Maior = mais lento e estável. 1000 desliga.",
+      "categoria": "compressor",
+      "unidade": "s",
+      "min": 60,
+      "max": 1000,
+      "padrao": 1000,
+      "faixaManual": "60 a 1000 s (1000 = desligado)",
+      "padraoManual": "1000 (desligado)"
+    },
+    {
       "codigo": "1.2.x.22",
       "nome": "Sucção x: pressão crítica para desligamento",
       "descricao": "Pressão limite de operação: abaixo dela todos os compressores desligam (recomendado como segurança no controle por temperatura). Só vale se 1.2.x.22 e 1.2.x.23 estiverem ligadas. O valor mínimo (−14,8) desliga a função.",
@@ -981,6 +1269,26 @@
       "min": 1,
       "max": 9999,
       "padrao": 120
+    },
+    {
+      "codigo": "1.2.x.82",
+      "nome": "Sucção x: tempo entre acionamentos de unloaders",
+      "descricao": "Intervalo entre o acionamento de duas saídas auxiliares (unloaders) do mesmo compressor. 1 desliga.",
+      "categoria": "compressor",
+      "unidade": "s",
+      "min": 1,
+      "max": 999,
+      "padrao": 5
+    },
+    {
+      "codigo": "1.2.x.83",
+      "nome": "Sucção x: tempo entre desacionamentos de unloaders",
+      "descricao": "Intervalo entre o desacionamento de duas saídas auxiliares (unloaders) do mesmo compressor. 1 desliga.",
+      "categoria": "compressor",
+      "unidade": "s",
+      "min": 1,
+      "max": 999,
+      "padrao": 5
     },
     {
       "codigo": "1.3.x.1",
@@ -1106,6 +1414,599 @@
       "max": 1600,
       "padrao": 0,
       "passo": 0.1
+    },
+    {
+      "codigo": "1.3.x.9",
+      "nome": "Descarga x: setpoint mínimo de pressão",
+      "descricao": "Menor valor que o setpoint de pressão (normal e econômico) pode receber.",
+      "categoria": "pressao",
+      "unidade": "PSI",
+      "min": 0,
+      "max": 3191,
+      "padrao": 0,
+      "passo": 0.1
+    },
+    {
+      "codigo": "1.3.x.10",
+      "nome": "Descarga x: setpoint máximo de pressão",
+      "descricao": "Maior valor que o setpoint de pressão (normal e econômico) pode receber.",
+      "categoria": "pressao",
+      "unidade": "PSI",
+      "min": 0,
+      "max": 3191,
+      "padrao": 3191,
+      "passo": 0.1
+    },
+    {
+      "codigo": "1.3.x.11",
+      "nome": "Descarga x: setpoint de temperatura",
+      "descricao": "Temperatura de controle da descarga em que todos os ventiladores desligam (controle por temperatura).",
+      "categoria": "temperatura",
+      "unidade": "°C",
+      "min": 0,
+      "max": 200,
+      "padrao": 40,
+      "passo": 0.1
+    },
+    {
+      "codigo": "1.3.x.12",
+      "nome": "Descarga x: setpoint econômico de temperatura",
+      "descricao": "Setpoint alternativo de temperatura da descarga.",
+      "categoria": "temperatura",
+      "unidade": "°C",
+      "min": 0,
+      "max": 200,
+      "padrao": 50,
+      "passo": 0.1
+    },
+    {
+      "codigo": "1.3.x.13",
+      "nome": "Descarga x: histerese das saídas digitais (temperatura)",
+      "descricao": "Faixa de temperatura, acima do setpoint, em que os ventiladores das saídas digitais são ligados um a um.",
+      "categoria": "ventilador",
+      "unidade": "°C",
+      "min": 0,
+      "max": 200,
+      "padrao": 10,
+      "passo": 0.1
+    },
+    {
+      "codigo": "1.3.x.14",
+      "nome": "Descarga x: histerese da saída analógica (temperatura)",
+      "descricao": "Faixa de temperatura, acima do setpoint, em que o ventilador da saída analógica é modulado. Só nos modos Linear e Rodízio.",
+      "categoria": "ventilador",
+      "unidade": "°C",
+      "min": 0,
+      "max": 200,
+      "padrao": 10,
+      "passo": 0.1
+    },
+    {
+      "codigo": "1.3.x.15",
+      "nome": "Descarga x: zona morta inferior (temperatura)",
+      "descricao": "Limite inferior da zona morta no controle da descarga por temperatura.",
+      "categoria": "ventilador",
+      "unidade": "°C",
+      "min": 0,
+      "max": 200,
+      "padrao": 0,
+      "passo": 0.1
+    },
+    {
+      "codigo": "1.3.x.16",
+      "nome": "Descarga x: zona morta superior (temperatura)",
+      "descricao": "Limite superior da zona morta no controle da descarga por temperatura.",
+      "categoria": "ventilador",
+      "unidade": "°C",
+      "min": 0,
+      "max": 200,
+      "padrao": 0,
+      "passo": 0.1
+    },
+    {
+      "codigo": "1.3.x.17",
+      "nome": "Descarga x: setpoint mínimo de temperatura",
+      "descricao": "Menor valor que o setpoint de temperatura (normal e econômico) pode receber.",
+      "categoria": "temperatura",
+      "unidade": "°C",
+      "min": 0,
+      "max": 200,
+      "padrao": 0,
+      "passo": 0.1
+    },
+    {
+      "codigo": "1.3.x.18",
+      "nome": "Descarga x: setpoint máximo de temperatura",
+      "descricao": "Maior valor que o setpoint de temperatura (normal e econômico) pode receber.",
+      "categoria": "temperatura",
+      "unidade": "°C",
+      "min": 0,
+      "max": 200,
+      "padrao": 200,
+      "passo": 0.1
+    },
+    {
+      "codigo": "1.3.x.24",
+      "nome": "Descarga x: número de ventiladores",
+      "descricao": "Quantos ventiladores a descarga controla.",
+      "categoria": "ventilador",
+      "unidade": "código",
+      "min": 0,
+      "max": 6,
+      "padrao": 1
+    },
+    {
+      "codigo": "1.3.x.36",
+      "nome": "Descarga x: tempo mínimo entre acionamentos",
+      "descricao": "Tempo mínimo entre dois acionamentos de saídas principais de ventilador. Evita partidas simultâneas.",
+      "categoria": "ventilador",
+      "unidade": "s",
+      "min": 1,
+      "max": 9999,
+      "padrao": 5
+    },
+    {
+      "codigo": "1.3.x.37",
+      "nome": "Descarga x: tempo mínimo entre desacionamentos",
+      "descricao": "Tempo mínimo entre dois desacionamentos de saídas principais de ventilador.",
+      "categoria": "ventilador",
+      "unidade": "s",
+      "min": 1,
+      "max": 9999,
+      "padrao": 5
+    },
+    {
+      "codigo": "1.3.x.38",
+      "nome": "Descarga x: tempo mínimo de ventilador ligado",
+      "descricao": "Tempo mínimo que o ventilador fica ligado depois de partir.",
+      "categoria": "ventilador",
+      "unidade": "s",
+      "min": 1,
+      "max": 9999,
+      "padrao": 30
+    },
+    {
+      "codigo": "1.3.x.39",
+      "nome": "Descarga x: tempo mínimo de ventilador desligado",
+      "descricao": "Tempo mínimo que o ventilador fica desligado depois de parar.",
+      "categoria": "ventilador",
+      "unidade": "s",
+      "min": 1,
+      "max": 9999,
+      "padrao": 30
+    },
+    {
+      "codigo": "1.3.x.40",
+      "nome": "Descarga x: tempo de partida da saída analógica",
+      "descricao": "Tempo em que a saída analógica fica no valor de partida.",
+      "categoria": "ventilador",
+      "unidade": "s",
+      "min": 1,
+      "max": 999,
+      "padrao": 10
+    },
+    {
+      "codigo": "1.3.x.41",
+      "nome": "Descarga x: tempo de validação da saída analógica",
+      "descricao": "Ao chegar ao mínimo ou ao máximo da saída analógica, espera este tempo antes de ligar ou desligar o próximo ventilador.",
+      "categoria": "ventilador",
+      "unidade": "s",
+      "min": 1,
+      "max": 999,
+      "padrao": 20
+    },
+    {
+      "codigo": "1.3.x.42",
+      "nome": "Descarga x: tempo integral",
+      "descricao": "Liga o controle proporcional-integral (PI) dos ventiladores. Maior = mais lento e estável. 1000 desliga.",
+      "categoria": "ventilador",
+      "unidade": "s",
+      "min": 60,
+      "max": 1000,
+      "padrao": 1000,
+      "faixaManual": "60 a 1000 s (1000 = desligado)",
+      "padraoManual": "1000 (desligado)"
+    },
+    {
+      "codigo": "1.4.1.1",
+      "nome": "Tempo para validar alarmes de pressão",
+      "descricao": "Tempo entre o controlador detectar uma condição de alarme de pressão e indicá-la.",
+      "categoria": "alarme",
+      "unidade": "s",
+      "min": 0,
+      "max": 9999,
+      "padrao": 5
+    },
+    {
+      "codigo": "1.4.1.2",
+      "nome": "Tempo para validar alarmes de temperatura",
+      "descricao": "Tempo entre detectar uma condição de alarme de temperatura e indicá-la.",
+      "categoria": "alarme",
+      "unidade": "s",
+      "min": 0,
+      "max": 9999,
+      "padrao": 5
+    },
+    {
+      "codigo": "1.4.1.3",
+      "nome": "Tempo para validar outros alarmes",
+      "descricao": "Tempo de validação dos alarmes que não são de pressão nem de temperatura.",
+      "categoria": "alarme",
+      "unidade": "s",
+      "min": 0,
+      "max": 9999,
+      "padrao": 5
+    },
+    {
+      "codigo": "1.4.1.4",
+      "nome": "Tempo de inibição de alarmes",
+      "descricao": "Tempo, depois de energizar, em que os alarmes ficam inibidos.",
+      "categoria": "alarme",
+      "unidade": "s",
+      "min": 0,
+      "max": 9999,
+      "padrao": 5
+    },
+    {
+      "codigo": "1.4.1.5",
+      "nome": "Diferença entre sensores de pressão",
+      "descricao": "Diferença entre o sensor de pressão principal e o reserva que gera alarme. 0 desliga.",
+      "categoria": "alarme",
+      "unidade": "PSI",
+      "min": 0,
+      "max": 3191,
+      "padrao": 0,
+      "passo": 0.1
+    },
+    {
+      "codigo": "1.4.1.6",
+      "nome": "Diferença entre sensores de temperatura",
+      "descricao": "Diferença entre o sensor de temperatura principal e o reserva que gera alarme. 0 desliga.",
+      "categoria": "alarme",
+      "unidade": "°C",
+      "min": 0,
+      "max": 200,
+      "padrao": 0,
+      "passo": 0.1
+    },
+    {
+      "codigo": "1.4.2.x.1",
+      "nome": "Sucção x: alarme de pressão baixa",
+      "descricao": "Alarme de pressão baixa na sucção. −14,8 desliga.",
+      "categoria": "alarme",
+      "unidade": "PSI",
+      "min": -14.8,
+      "max": 3191,
+      "padrao": -14.8,
+      "passo": 0.1
+    },
+    {
+      "codigo": "1.4.2.x.2",
+      "nome": "Sucção x: alarme de pressão alta",
+      "descricao": "Alarme de pressão alta na sucção. 3191,1 desliga.",
+      "categoria": "alarme",
+      "unidade": "PSI",
+      "min": -14.7,
+      "max": 3191.1,
+      "padrao": 3191.1,
+      "passo": 0.1
+    },
+    {
+      "codigo": "1.4.2.x.3",
+      "nome": "Sucção x: histerese dos alarmes de pressão",
+      "descricao": "Diferença de pressão para sair do alarme.",
+      "categoria": "alarme",
+      "unidade": "PSI",
+      "min": 1,
+      "max": 1600,
+      "padrao": 1,
+      "passo": 0.1
+    },
+    {
+      "codigo": "1.4.2.x.4",
+      "nome": "Sucção x: alarme de temperatura de saturação baixa",
+      "descricao": "Alarme de temperatura de saturação baixa. −200,1 desliga.",
+      "categoria": "alarme",
+      "unidade": "°C",
+      "min": -200.1,
+      "max": 200,
+      "padrao": -200.1,
+      "passo": 0.1
+    },
+    {
+      "codigo": "1.4.2.x.5",
+      "nome": "Sucção x: alarme de temperatura de saturação alta",
+      "descricao": "Alarme de temperatura de saturação alta. 200,1 desliga.",
+      "categoria": "alarme",
+      "unidade": "°C",
+      "min": -200,
+      "max": 200.1,
+      "padrao": 200.1,
+      "passo": 0.1
+    },
+    {
+      "codigo": "1.4.2.x.6",
+      "nome": "Sucção x: histerese dos alarmes de saturação",
+      "descricao": "Diferença de temperatura para sair do alarme de saturação.",
+      "categoria": "alarme",
+      "unidade": "°C",
+      "min": 0.3,
+      "max": 200,
+      "padrao": 5,
+      "passo": 0.1
+    },
+    {
+      "codigo": "1.4.2.x.7",
+      "nome": "Sucção x: entrada do fluido secundário baixa",
+      "descricao": "Alarme de temperatura baixa na entrada do fluido secundário. −50,1 desliga.",
+      "categoria": "alarme",
+      "unidade": "°C",
+      "min": -50.1,
+      "max": 200,
+      "padrao": -50.1,
+      "passo": 0.1
+    },
+    {
+      "codigo": "1.4.2.x.8",
+      "nome": "Sucção x: entrada do fluido secundário alta",
+      "descricao": "Alarme de temperatura alta na entrada do fluido secundário. 200,1 desliga.",
+      "categoria": "alarme",
+      "unidade": "°C",
+      "min": -50,
+      "max": 200.1,
+      "padrao": 200.1,
+      "passo": 0.1
+    },
+    {
+      "codigo": "1.4.2.x.9",
+      "nome": "Sucção x: saída do fluido secundário baixa",
+      "descricao": "Alarme de temperatura baixa na saída do fluido secundário. −50,1 desliga.",
+      "categoria": "alarme",
+      "unidade": "°C",
+      "min": -50.1,
+      "max": 200,
+      "padrao": -50.1,
+      "passo": 0.1
+    },
+    {
+      "codigo": "1.4.2.x.10",
+      "nome": "Sucção x: saída do fluido secundário alta",
+      "descricao": "Alarme de temperatura alta na saída do fluido secundário. 200,1 desliga.",
+      "categoria": "alarme",
+      "unidade": "°C",
+      "min": -50,
+      "max": 200.1,
+      "padrao": 200.1,
+      "passo": 0.1
+    },
+    {
+      "codigo": "1.4.2.x.11",
+      "nome": "Sucção x: histerese dos alarmes de fluido secundário",
+      "descricao": "Diferença de temperatura para sair dos alarmes de fluido secundário.",
+      "categoria": "alarme",
+      "unidade": "°C",
+      "min": 0.3,
+      "max": 200,
+      "padrao": 5,
+      "passo": 0.1
+    },
+    {
+      "codigo": "1.4.2.x.12",
+      "nome": "Sucção x: superaquecimento crítico",
+      "descricao": "Alarme de superaquecimento crítico (normalmente abaixo do superaquecimento baixo). −0,1 desliga.",
+      "categoria": "alarme",
+      "unidade": "°C",
+      "min": -0.1,
+      "max": 50,
+      "padrao": -0.1,
+      "passo": 0.1
+    },
+    {
+      "codigo": "1.4.2.x.13",
+      "nome": "Sucção x: superaquecimento baixo",
+      "descricao": "Alarme de superaquecimento baixo. −0,1 desliga.",
+      "categoria": "alarme",
+      "unidade": "°C",
+      "min": -0.1,
+      "max": 50,
+      "padrao": -0.1,
+      "passo": 0.1
+    },
+    {
+      "codigo": "1.4.2.x.14",
+      "nome": "Sucção x: superaquecimento alto",
+      "descricao": "Alarme quando o superaquecimento passa deste valor. 50,1 desliga.",
+      "categoria": "alarme",
+      "unidade": "°C",
+      "min": 0,
+      "max": 50.1,
+      "padrao": 50.1,
+      "passo": 0.1
+    },
+    {
+      "codigo": "1.4.2.x.15",
+      "nome": "Sucção x: histerese dos alarmes de superaquecimento",
+      "descricao": "Variação de temperatura para sair dos alarmes de superaquecimento.",
+      "categoria": "alarme",
+      "unidade": "°C",
+      "min": 0.3,
+      "max": 200,
+      "padrao": 5,
+      "passo": 0.1
+    },
+    {
+      "codigo": "1.4.3.x.1",
+      "nome": "Descarga x: alarme de pressão baixa",
+      "descricao": "Alarme quando a pressão de descarga fica abaixo deste valor. −14,8 desliga.",
+      "categoria": "alarme",
+      "unidade": "PSI",
+      "min": -14.8,
+      "max": 3191,
+      "padrao": -14.8,
+      "passo": 0.1
+    },
+    {
+      "codigo": "1.4.3.x.2",
+      "nome": "Descarga x: alarme de pressão alta",
+      "descricao": "Alarme quando a pressão de descarga passa deste valor. 3191,1 desliga.",
+      "categoria": "alarme",
+      "unidade": "PSI",
+      "min": -14.7,
+      "max": 3191.1,
+      "padrao": 3191.1,
+      "passo": 0.1
+    },
+    {
+      "codigo": "1.4.3.x.3",
+      "nome": "Descarga x: alarme de pressão alta crítica",
+      "descricao": "Alarme de pressão alta crítica (normalmente acima do alarme de pressão alta). 3191,1 desliga.",
+      "categoria": "alarme",
+      "unidade": "PSI",
+      "min": -14.7,
+      "max": 3191.1,
+      "padrao": 3191.1,
+      "passo": 0.1
+    },
+    {
+      "codigo": "1.4.3.x.4",
+      "nome": "Descarga x: histerese dos alarmes de pressão",
+      "descricao": "Diferença de pressão para sair do alarme.",
+      "categoria": "alarme",
+      "unidade": "PSI",
+      "min": 1,
+      "max": 1600,
+      "padrao": 1,
+      "passo": 0.1
+    },
+    {
+      "codigo": "1.4.3.x.5",
+      "nome": "Descarga x: temperatura de saturação baixa",
+      "descricao": "Alarme quando a temperatura de saturação fica abaixo deste valor. −50,1 desliga.",
+      "categoria": "alarme",
+      "unidade": "°C",
+      "min": -50.1,
+      "max": 200,
+      "padrao": -50.1,
+      "passo": 0.1
+    },
+    {
+      "codigo": "1.4.3.x.6",
+      "nome": "Descarga x: temperatura de saturação alta",
+      "descricao": "Alarme quando a temperatura de saturação passa deste valor. 200,1 desliga.",
+      "categoria": "alarme",
+      "unidade": "°C",
+      "min": -50,
+      "max": 200.1,
+      "padrao": 200.1,
+      "passo": 0.1
+    },
+    {
+      "codigo": "1.4.3.x.7",
+      "nome": "Descarga x: temperatura de saturação alta crítica",
+      "descricao": "Alarme de saturação alta crítica (normalmente acima da saturação alta). 200,1 desliga.",
+      "categoria": "alarme",
+      "unidade": "°C",
+      "min": -50,
+      "max": 200.1,
+      "padrao": 200.1,
+      "passo": 0.1
+    },
+    {
+      "codigo": "1.4.3.x.8",
+      "nome": "Descarga x: linha de líquido baixa",
+      "descricao": "Alarme quando a temperatura da linha de líquido fica abaixo deste valor. −50,1 desliga.",
+      "categoria": "alarme",
+      "unidade": "°C",
+      "min": -50.1,
+      "max": 200,
+      "padrao": -50.1,
+      "passo": 0.1
+    },
+    {
+      "codigo": "1.4.3.x.9",
+      "nome": "Descarga x: linha de líquido alta",
+      "descricao": "Alarme quando a temperatura da linha de líquido passa deste valor. 200,1 desliga.",
+      "categoria": "alarme",
+      "unidade": "°C",
+      "min": -50,
+      "max": 200.1,
+      "padrao": 200.1,
+      "passo": 0.1
+    },
+    {
+      "codigo": "1.4.3.x.10",
+      "nome": "Descarga x: linha de líquido alta crítica",
+      "descricao": "Alarme de linha de líquido alta crítica. 200,1 desliga.",
+      "categoria": "alarme",
+      "unidade": "°C",
+      "min": -50,
+      "max": 200.1,
+      "padrao": 200.1,
+      "passo": 0.1
+    },
+    {
+      "codigo": "1.4.3.x.11",
+      "nome": "Descarga x: sub-resfriamento baixo",
+      "descricao": "Alarme quando o sub-resfriamento fica abaixo deste valor. −0,1 desliga.",
+      "categoria": "alarme",
+      "unidade": "°C",
+      "min": -0.1,
+      "max": 50,
+      "padrao": -0.1,
+      "passo": 0.1
+    },
+    {
+      "codigo": "1.4.3.x.12",
+      "nome": "Descarga x: sub-resfriamento alto",
+      "descricao": "Alarme quando o sub-resfriamento passa deste valor. 50,1 desliga.",
+      "categoria": "alarme",
+      "unidade": "°C",
+      "min": 0,
+      "max": 50.1,
+      "padrao": 50.1,
+      "passo": 0.1
+    },
+    {
+      "codigo": "1.4.3.x.13",
+      "nome": "Descarga x: histerese dos alarmes de temperatura",
+      "descricao": "Variação de temperatura para sair dos alarmes de temperatura da descarga.",
+      "categoria": "alarme",
+      "unidade": "°C",
+      "min": 0.3,
+      "max": 200,
+      "padrao": 5,
+      "passo": 0.1
+    },
+    {
+      "codigo": "1.4.4.1",
+      "nome": "Rearme: número de tentativas",
+      "descricao": "Tentativas de rearme automático dentro do período de rearme (1.4.4.3). 0 desliga; 11 = sempre.",
+      "categoria": "alarme",
+      "unidade": "código",
+      "min": 0,
+      "max": 11,
+      "padrao": 0,
+      "faixaManual": "0 (desligado) a 11 (sempre)"
+    },
+    {
+      "codigo": "1.4.4.2",
+      "nome": "Rearme: tempo para nova tentativa",
+      "descricao": "Intervalo entre duas tentativas seguidas de rearme automático.",
+      "categoria": "alarme",
+      "unidade": "min",
+      "min": 1,
+      "max": 60,
+      "padrao": 15
+    },
+    {
+      "codigo": "1.4.4.3",
+      "nome": "Rearme: período de rearme",
+      "descricao": "Período em que contam as tentativas de rearme automático. Esgotadas as tentativas, só volta com rearme manual.",
+      "categoria": "alarme",
+      "unidade": "h",
+      "min": 1,
+      "max": 24,
+      "padrao": 1
     }
   ],
   "ligacao": {
@@ -1173,23 +2074,23 @@
       {
         "numero": 13,
         "funcao": "comum",
-        "rotulo": "HC: comum das entradas Hi1 a Hi3",
+        "rotulo": "HC: comum das entradas H1 a H3",
         "detalhe": "Entradas isoladas, ligadas à fonte 24 Vac/dc"
       },
       {
         "numero": 14,
         "funcao": "entrada",
-        "rotulo": "Entrada digital Hi1 (isolada)"
+        "rotulo": "Entrada digital H1 (isolada)"
       },
       {
         "numero": 15,
         "funcao": "entrada",
-        "rotulo": "Entrada digital Hi2 (isolada)"
+        "rotulo": "Entrada digital H2 (isolada)"
       },
       {
         "numero": 16,
         "funcao": "entrada",
-        "rotulo": "Entrada digital Hi3 (isolada)"
+        "rotulo": "Entrada digital H3 (isolada)"
       },
       {
         "numero": 17,
@@ -1436,6 +2337,13 @@
       "Os sensores S1 a S6 podem ser temperatura (2 fios) ou pressão 4-20 mA, que usa os 12 Vdc dos bornes 37 ou 42 (máx. 120 mA). Os bornes C e GND são ligados internamente, exceto na RS-485-2, que é isolada.",
       "Bornes de sinal (tipo 2, 3,5 mm): chave Philips nº 0 ou fenda de 2,4 mm, torque máximo de 2,0 Nm. Bornes tipo 1 (5,0 mm): Philips nº 1 ou fenda de 3,0 mm, torque máximo de 5,0 Nm.",
       "Instale o controlador longe de motores, contatoras e relés (interferência). Desligue a alimentação antes de mexer na ligação."
+    ],
+    "desenhos": [
+      {
+        "arquivo": "fullgauge_rck862_plus-1.webp",
+        "titulo": "Esquema de ligação (bornes 1 a 48)",
+        "pagina": 8
+      }
     ]
   }
 }

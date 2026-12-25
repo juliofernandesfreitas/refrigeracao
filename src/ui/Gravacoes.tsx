@@ -3,7 +3,7 @@
  */
 import { useEffect, useRef, useState } from 'preact/hooks';
 import {
-  casasDaUnidade, duracaoS, faixa, fmtDuracao, fmtRelogio, instrumentosDa, psiPara, tabelaDaGravacao, textoDaGravacao, ultimaLeitura,
+  casasDaUnidade, duracaoS, faixa, fmtDuracao, fmtRelogio, gasDaGravacao, instrumentosDa, psiPara, tabelaDaGravacao, textoDaGravacao, ultimaLeitura,
   type Gravacao,
 } from '../core/gravacao';
 import { GraficosDaGravacao, TabelaDatalog } from './GravacaoGraficos';
@@ -17,7 +17,7 @@ import {
 } from './gravacoes';
 import { desconectarManifold } from './ManifoldBluetooth';
 import { desconectarVacuometro } from './VacuometroTesto';
-import { INTERVALO_VERIFICACAO_S, problemasDe, type ItemAviso, type Verificacao } from '../core/avisosGravacao';
+import { INTERVALO_VERIFICACAO_S, ehDiagnostico, problemasDe, problemasOperacionais, sugestoesDeDiagnostico, type ItemAviso, type Verificacao } from '../core/avisosGravacao';
 
 const NOME: Record<string, string> = { manifold: 'Manifold', vacuometro: 'Vacuômetro' };
 
@@ -72,8 +72,7 @@ function Graficos({ g, u }: { g: Gravacao; u: UnidadePressao }) {
 
 const MARCA: Record<ItemAviso['nivel'], string> = { problema: '!', atencao: '!', ok: '✓' };
 
-/** Os itens de uma verificação: ! vermelho = possível problema, ! amarelo = atenção, ✓ = tudo certo. */
-export function ItensAviso({ itens }: { itens: readonly ItemAviso[] }) {
+function ListaAviso({ itens }: { itens: readonly ItemAviso[] }) {
   return (
     <ul class="grav-avisos">
       {itens.map((i) => (
@@ -83,6 +82,25 @@ export function ItensAviso({ itens }: { itens: readonly ItemAviso[] }) {
         </li>
       ))}
     </ul>
+  );
+}
+
+/**
+ * Os itens de uma verificação: ! vermelho = possível problema, ! amarelo = atenção, ✓ = tudo certo.
+ * Os alarmes e limites vêm primeiro; o que o motor de diagnóstico sugere fica num bloco à parte, para não se misturar com eles.
+ */
+export function ItensAviso({ itens }: { itens: readonly ItemAviso[] }) {
+  const sugestoes = itens.filter(ehDiagnostico);
+  if (sugestoes.length === 0) return <ListaAviso itens={itens} />;
+  const alarmes = itens.filter((i) => !ehDiagnostico(i));
+  return (
+    <>
+      {alarmes.length > 0 && <ListaAviso itens={alarmes} />}
+      <div class="grav-sugestao" role="group" aria-label="Sugestão do diagnóstico">
+        <span class="grav-sugestao-titulo">Sugestão do diagnóstico</span>
+        <ListaAviso itens={sugestoes} />
+      </div>
+    </>
   );
 }
 
@@ -245,7 +263,7 @@ export function Gravacoes({ unidade }: { unidade: UnidadePressao }) {
                     <small>{quando(g.inicio)}</small>
                   </span>
                   <span class="atendimento-sub">
-                    {fmtDuracao(duracaoS(g))}{g.obs.trim() ? ` · ${instrumentosDa(g).map((i) => NOME[i]).join(' e ')}` : ''}{g.fluido ? ` · ${g.fluido}` : ''}
+                    {fmtDuracao(duracaoS(g))}{g.obs.trim() ? ` · ${instrumentosDa(g).map((i) => NOME[i]).join(' e ')}` : ''}{gasDaGravacao(g) ? ` · ${gasDaGravacao(g)}` : ''}
                   </span>
                   {(b || a) && (
                     <span class="atendimento-resultado">
@@ -271,7 +289,7 @@ export function Gravacoes({ unidade }: { unidade: UnidadePressao }) {
           <>
             <p class="nota">
               {quando(aberta.inicio)} até {new Date(aberta.fim ?? ultimaLeitura(aberta)).toLocaleTimeString('pt-BR', { timeStyle: 'short' })} · {fmtDuracao(duracaoS(aberta))}
-              {aberta.fluido ? ` · gás no manifold: ${aberta.fluido}` : ''}
+              {gasDaGravacao(aberta) ? ` · gás: ${gasDaGravacao(aberta)}` : ''}
             </p>
             <Graficos g={aberta} u={unidade} />
             <TabelaDatalog g={aberta} u={unidade} />
@@ -363,25 +381,31 @@ export function AlertaAoVivo() {
   const { avisoNovo } = useGravacoes();
   const [detalhe, setDetalhe] = useState(false);
   const n = problemasDe(avisoNovo);
+  // Alarmes e limites chamam a atenção (vibram); a sugestão do diagnóstico aparece, mas sem vibrar.
+  const alarmes = problemasOperacionais(avisoNovo);
+  const sugestoes = sugestoesDeDiagnostico(avisoNovo);
   useEffect(() => {
     if (!avisoNovo || n > 0) return;
     const id = setTimeout(dispensarAviso, 8000);
     return () => clearTimeout(id);
   }, [avisoNovo]);
   useEffect(() => {
-    if (avisoNovo && n > 0) try { navigator.vibrate?.([200, 100, 200]); } catch { /* sem vibração */ }
+    if (avisoNovo && alarmes > 0) try { navigator.vibrate?.([200, 100, 200]); } catch { /* sem vibração */ }
   }, [avisoNovo]);
   if (!avisoNovo) return null;
-  const graves = avisoNovo.itens.filter((i) => i.nivel === 'problema').length;
+  const graves = avisoNovo.itens.filter((i) => i.nivel === 'problema' && !ehDiagnostico(i)).length;
   // O mais grave primeiro: possível problema, depois atenção, depois o que está certo.
   const ordem = { problema: 0, atencao: 1, ok: 2 } as const;
-  const itens = [...avisoNovo.itens].sort((a, b) => ordem[a.nivel] - ordem[b.nivel]);
+  const itens = [...avisoNovo.itens].sort((a, b) => (ordem[a.nivel] + (ehDiagnostico(a) ? 10 : 0)) - (ordem[b.nivel] + (ehDiagnostico(b) ? 10 : 0)));
   const mostrar = detalhe ? itens : itens.filter((i) => i.nivel !== 'ok').slice(0, 1);
+  const titulo = alarmes > 0
+    ? `${alarmes === 1 ? 'Possível problema' : `${alarmes} possíveis problemas`} nos últimos 5 min`
+    : sugestoes > 0 ? 'Verificação de 5 min: sugestão do diagnóstico' : 'Verificação de 5 min: tudo certo';
   return (
     <div class={`grav-alerta ${graves > 0 ? 'nivel-problema' : n > 0 ? 'nivel-atencao' : 'nivel-ok'}`} role="alert">
       <div class="grav-alerta-topo">
         <span class="grav-alerta-icone" aria-hidden="true">{n > 0 ? '!' : '✓'}</span>
-        <strong>{n > 0 ? `${n === 1 ? 'Possível problema' : `${n} possíveis problemas`} nos últimos 5 min` : 'Verificação de 5 min: tudo certo'}</strong>
+        <strong>{titulo}</strong>
       </div>
       {(n > 0 || detalhe) && <ItensAviso itens={mostrar} />}
       <div class="grav-alerta-acoes">

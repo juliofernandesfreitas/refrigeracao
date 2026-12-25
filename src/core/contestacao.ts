@@ -201,6 +201,8 @@ export interface DiagnosticoContestado extends Omit<Diagnostico, 'hipoteses'> {
   foraDaConta: (keyof Indicadores)[];
   /** Houve alguma contestação. */
   contestado: boolean;
+  /** Só medição: o motor de hipóteses não rodou (modos Instrumentação e Manual, antes de pedir o diagnóstico). */
+  semDiagnostico?: boolean;
 }
 
 const NOME_INDICADOR: Record<keyof Indicadores, string> = {
@@ -325,4 +327,33 @@ export function diagnosticarContestado(perfil: Perfil, l: Leituras, ct?: Contest
     calculos: c, indicadores: ind, hipoteses: hs, alertas: alertas(perfil, l, c), normal,
     descartadas, rebates, estabilizando: !!ct?.estabilizando, foraDaConta: [...foraDaConta], contestado,
   };
+}
+
+/**
+ * Só as medições: SA, SR, indicadores contra as faixas e alarmes operacionais, sem rodar o motor de hipóteses
+ * de falha (nem a contestação). É a conta dos modos Instrumentação e Manual (antes de o técnico pedir o diagnóstico).
+ * Os números e os alarmes são exatamente os de diagnosticarContestado().
+ */
+export function medirSemDiagnostico(perfil: Perfil, l: Leituras): DiagnosticoContestado {
+  const c = calcular(l);
+  const ind = indicadores(perfil, c);
+  const conhecidos = Object.values(ind).filter((x) => x !== null);
+  const normal = conhecidos.length > 0 && conhecidos.every((x) => x === 'normal');
+  return {
+    calculos: c, indicadores: ind, hipoteses: [], alertas: alertas(perfil, l, c), normal,
+    descartadas: [], rebates: [], estabilizando: false, foraDaConta: [], contestado: false, semDiagnostico: true,
+  };
+}
+
+/**
+ * Modo manual, depois de o técnico pedir o diagnóstico: as medições e os alarmes são sempre os de agora
+ * (nunca ficam velhos); só as hipóteses, o que foi descartado e os rebates ficam como no momento do pedido.
+ * As leituras marcadas como duvidosas continuam fora da conta das medições.
+ */
+export function comMedicaoAtual(pedido: DiagnosticoContestado, vivo: DiagnosticoContestado): DiagnosticoContestado {
+  const indicadores: Indicadores = { ...vivo.indicadores };
+  for (const k of pedido.foraDaConta) indicadores[k] = null;
+  const conhecidos = Object.values(indicadores).filter((x) => x !== null);
+  const normal = conhecidos.length > 0 && conhecidos.every((x) => x === 'normal');
+  return { ...pedido, calculos: vivo.calculos, indicadores, alertas: vivo.alertas, normal };
 }

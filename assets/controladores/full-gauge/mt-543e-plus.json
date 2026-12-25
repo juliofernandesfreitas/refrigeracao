@@ -11,21 +11,58 @@
   "acesso": "Toque curto em ; (menu facilitado) até [Func] e confirme; ou aperte < e > juntas. Em F01 digite o código 123 para alterar. Segure SET por 2 s para o setpoint.",
   "conferencia": {
     "status": "conferido",
-    "fonte": "Manual oficial Full Gauge MT-543e plus (pt-BR), tabela de parâmetros e esquema de ligação.",
-    "versaoManual": "MT-543e plus Ver.05",
-    "observacao": "Valores do sensor NTC em Celsius. A versão com Pt-100 tem faixas de setpoint e offset maiores (−99 a 300 °C). Confira os bornes com a etiqueta."
+    "fonte": "Manual do MT-543E Plus do ZIP Full Gauge enviado pelo Júlio em 2026-12-17: tabela de parâmetros 6.5 (p. 4), descrição das funções 6.5.1 (p. 4–5), ajuste dos setpoints e esquema de ligação.",
+    "versaoManual": "Ver.06 (MT543EPLUSV06-06T-18595)",
+    "observacao": "Ficha revisada contra o Ver.06 (a anterior citava o Ver.05): as 56 funções, faixas, padrões e opções do Ver.06 conferem com as da ficha. Valores da coluna NTC em °C. Com sensor Pt-100 as faixas mudam: setpoint −200 a 300 °C, offset −50 a 50 °C e histerese 1 a 50 °C. O manual não informa setpoint de fábrica para SP1 a SP4 (a ficha anterior mostrava o mínimo permitido) nem valor para F01."
   },
   "parametros": [
     {
-      "codigo": "SP",
-      "nome": "Setpoint do 1º estágio (SP1)",
-      "descricao": "Temperatura de controle do 1º estágio, ajustada pela tecla SET. O manual não traz setpoint de fábrica: o valor mostrado é só o mínimo permitido de fábrica (F04). Os estágios 2, 3 e 4 têm setpoints próprios (SP2, SP3 e SP4).",
+      "codigo": "SP1",
+      "nome": "Setpoint do 1º estágio",
+      "descricao": "Temperatura de controle do 1º estágio (OUT1). Ajuste: segure SET por 2 s até [SP1], mude com ▲ e ▼ e confirme com SET. Fica entre F04 e F05.",
       "categoria": "temperatura",
       "unidade": "°C",
       "min": -50,
       "max": 200,
-      "padrao": -50,
-      "passo": 0.1
+      "passo": 0.1,
+      "faixaManual": "Entre F04 e F05 (NTC: −50 a 200 °C)",
+      "padraoManual": "Não informado pelo fabricante"
+    },
+    {
+      "codigo": "SP2",
+      "nome": "Setpoint do 2º estágio",
+      "descricao": "Aparece logo depois do SP1 quando o 2º estágio está em refrigeração ou aquecimento controlado por SP2 (F08 = 0 ou 1). Fica entre F09 e F10.",
+      "categoria": "temperatura",
+      "unidade": "°C",
+      "min": -50,
+      "max": 200,
+      "passo": 0.1,
+      "faixaManual": "Entre F09 e F10",
+      "padraoManual": "Não informado pelo fabricante"
+    },
+    {
+      "codigo": "SP3",
+      "nome": "Setpoint do 3º estágio",
+      "descricao": "Aparece logo depois do SP1 quando o 3º estágio está em refrigeração ou aquecimento controlado por SP3 (F13 = 0 ou 1). Fica entre F14 e F15.",
+      "categoria": "temperatura",
+      "unidade": "°C",
+      "min": -50,
+      "max": 200,
+      "passo": 0.1,
+      "faixaManual": "Entre F14 e F15",
+      "padraoManual": "Não informado pelo fabricante"
+    },
+    {
+      "codigo": "SP4",
+      "nome": "Setpoint do 4º estágio",
+      "descricao": "Aparece logo depois do SP1 quando o 4º estágio está em refrigeração ou aquecimento controlado por SP4 (F30 = 0 ou 1). Fica entre F31 e F32.",
+      "categoria": "temperatura",
+      "unidade": "°C",
+      "min": -50,
+      "max": 200,
+      "passo": 0.1,
+      "faixaManual": "Entre F31 e F32",
+      "padraoManual": "Não informado pelo fabricante"
     },
     {
       "codigo": "F01",
@@ -35,7 +72,8 @@
       "unidade": "código",
       "min": 0,
       "max": 999,
-      "padrao": 0
+      "faixaManual": "123 libera a alteração",
+      "padraoManual": "Não informado pelo fabricante"
     },
     {
       "codigo": "F02",
@@ -857,20 +895,20 @@
       {
         "numero": 9,
         "funcao": "alimentacao",
-        "rotulo": "Alimentação (neutro ou 0 V)",
-        "detalhe": "Vale para qualquer tensão; o outro fio vai no 10 (115 Vac) ou no 11 (230 Vac)"
+        "rotulo": "Alimentação (0 / neutro)",
+        "detalhe": "Vale para qualquer tensão; o outro fio vai no 10 (115 Vac ou 12 Vac/dc) ou no 11 (230 Vac ou 24 Vac/dc)"
       },
       {
         "numero": 10,
         "funcao": "alimentacao",
-        "rotulo": "Alimentação 115 Vac",
-        "detalhe": "Para 115 Vac use 9 e 10"
+        "rotulo": "Alimentação 115 Vac / 12 Vac/dc",
+        "detalhe": "MT-543E Plus: 115 Vac. MT-543EL Plus: 12 Vac/dc. Use 9 e 10"
       },
       {
         "numero": 11,
         "funcao": "alimentacao",
-        "rotulo": "Alimentação 230 Vac",
-        "detalhe": "Para 230 Vac use 9 e 11"
+        "rotulo": "Alimentação 230 Vac / 24 Vac/dc",
+        "detalhe": "MT-543E Plus: 230 Vac. MT-543EL Plus: 24 Vac/dc. Use 9 e 11"
       },
       {
         "numero": 12,
@@ -961,6 +999,28 @@
       "As saídas 1, 2 e 3 dividem o mesmo comum (15); a saída 4 tem comum próprio (16).",
       "Desligue o disjuntor antes de mexer na ligação e confira a tensão da etiqueta.",
       "Passe o cabo do sensor longe dos cabos de força, e não no mesmo eletroduto."
+    ],
+    "desenhos": [
+      {
+        "arquivo": "fullgauge_mt543e_plus-1.webp",
+        "titulo": "Conexão 115 Vac",
+        "pagina": 1
+      },
+      {
+        "arquivo": "fullgauge_mt543e_plus-2.webp",
+        "titulo": "Conexão 230 Vac",
+        "pagina": 1
+      },
+      {
+        "arquivo": "fullgauge_mt543e_plus-3.webp",
+        "titulo": "Conexão 12 Vac/dc (MT-543EL Plus)",
+        "pagina": 1
+      },
+      {
+        "arquivo": "fullgauge_mt543e_plus-4.webp",
+        "titulo": "Conexão 24 Vac/dc (MT-543EL Plus)",
+        "pagina": 1
+      }
     ]
   }
 }

@@ -1,0 +1,102 @@
+{
+  "controlador": "fullgauge_mt512e_faston",
+  "titulo": "MT-512E Faston",
+  "caixa": {
+    "linhas": [
+      {
+        "id": "potencia",
+        "rotulo": "Alimentação e saída",
+        "bornes": [
+          {
+            "n": 7,
+            "rotulo": "7",
+            "sub": "Alim. comum"
+          },
+          {
+            "n": 8,
+            "rotulo": "8",
+            "sub": "115 V"
+          },
+          {
+            "n": 9,
+            "rotulo": "9",
+            "sub": "230 V"
+          },
+          {
+            "n": 13,
+            "rotulo": "13",
+            "sub": "Saída NA"
+          },
+          {
+            "n": 14,
+            "rotulo": "14",
+            "sub": "Comum"
+          }
+        ]
+      },
+      {
+        "id": "sinais",
+        "rotulo": "Sensor (baixa tensão)",
+        "bornes": [
+          {
+            "n": 1,
+            "rotulo": "1",
+            "sub": "S1"
+          },
+          {
+            "n": 2,
+            "rotulo": "2",
+            "sub": "S1"
+          }
+        ]
+      }
+    ]
+  },
+  "tensoes": [
+    {
+      "id": "115",
+      "rotulo": "115 Vac",
+      "linha": 8,
+      "retorno": 7,
+      "nota": "Versão 115 Vac: bornes 7 e 8."
+    },
+    {
+      "id": "230",
+      "rotulo": "230 Vac",
+      "linha": 9,
+      "retorno": 7,
+      "nota": "Versão 230 Vac: bornes 7 e 9."
+    }
+  ],
+  "comuns": [
+    {
+      "borne": 14,
+      "para": "compressor"
+    }
+  ],
+  "sensores": [
+    {
+      "id": "s1",
+      "bornes": [
+        1,
+        2
+      ],
+      "rotulo": "S1",
+      "sub": "Ambiente"
+    }
+  ],
+  "saidas": [
+    {
+      "id": "compressor",
+      "borne": 13,
+      "comum": 14,
+      "rotulo": "Saída (carga)",
+      "funcao": "rele_compressor"
+    }
+  ],
+  "semDegelo": true,
+  "pendencias": [
+    "O manual desenha o comum do relé (14) na mesma linha do borne 8 (115 V) ou 9 (230 V) e a carga voltando pelo borne 7, mas não escreve fase e neutro. Aqui essa linha foi desenhada como fase (L). Confirme na etiqueta do aparelho.",
+    "Só há uma saída, e o degelo é natural, por parada do compressor: não existe saída para resistência de degelo nem para ventilador."
+  ]
+}

@@ -3,6 +3,7 @@ import { TEMAS } from '../tema';
 import { useState } from 'preact/hooks';
 import { SecaoMenu, ItemMenu, LinhaMenu } from '../comp/Menu';
 import { Chave } from '../comp/Chave';
+import { SeletorModoDiagnostico } from '../comp/SeletorModoDiagnostico';
 import { useDicas } from '../dicas';
 import { useAtualizacao } from '../../atualizacao/atualizador';
 import { useModoTeste } from '../../bluetooth/teste';
@@ -49,6 +50,11 @@ export function Ajustes({ tema, estiloBarra, avisoAtualizacao, equipamento, unid
         <ItemMenu icone="ajustes" titulo="Unidade do manômetro" sub="Pressões em todas as telas" valor={unidade} aoTocar={abrirEquipamento} />
       </SecaoMenu>
 
+      <SecaoMenu titulo="Diagnóstico" id="ajustes-diagnostico">
+        <SeletorModoDiagnostico />
+        <p class="modo-lista-nota">Medição, leituras, gráficos, SA, SR e alarmes funcionam nos três modos.</p>
+      </SecaoMenu>
+
       <SecaoMenu titulo="Aparência" id="ajustes-aparencia">
         <ItemMenu icone="sol" titulo={SUBTELAS.aparencia} sub="Tema, cabeçalho, contorno e taxa da tela" valor={TEMAS.find((t) => t.id === tema)?.nome} aoTocar={() => abrir('aparencia')} />
         <ItemMenu icone="barra" titulo={SUBTELAS.barra} sub="Como a barra de baixo anima" valor={ESTILOS_BARRA.find((e) => e.id === estiloBarra)?.nome} aoTocar={() => abrir('barra')} />
@@ -75,7 +81,7 @@ export function Ajustes({ tema, estiloBarra, avisoAtualizacao, equipamento, unid
           <ItemMenu icone="enviar" titulo={SUBTELAS.relatos} sub="Mandar, copiar ou apagar o que você relatou"
             valor={relatos.fila > 0 ? `${relatos.fila} para enviar` : 'tudo enviado'} aviso={relatos.fila > 0} aoTocar={() => abrir('relatos')} />
         )}
-        <LinhaMenu icone="ajustes" titulo="Modo de teste dos instrumentos" sub="Manifold e vacuômetro de mentira mandam leituras que mudam sozinhas. Desligue para usar os aparelhos de verdade">
+        <LinhaMenu icone="ajustes" titulo="Modo de teste dos instrumentos" sub="Manifold, vacuômetro e alicate de mentira mandam leituras que mudam sozinhas. Desligue para usar os aparelhos de verdade">
           <Chave ligada={modoTeste} rotulo="Modo de teste dos instrumentos" aoMudar={definirModoTeste} />
         </LinhaMenu>
         <ItemMenu icone="info" titulo={SUBTELAS.sobre} sub="Onde roda, referências e avisos" aoTocar={() => abrir('sobre')} />

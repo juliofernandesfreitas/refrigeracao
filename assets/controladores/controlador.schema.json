@@ -26,6 +26,21 @@
       "if": { "properties": { "status": { "const": "conferido" } } },
       "then": { "required": ["versaoManual"] }
     },
+    "especificacoes": {
+      "description": "Especificações técnicas do manual (item e valor).",
+      "type": "array",
+      "items": { "type": "object", "additionalProperties": false, "required": ["item", "valor"], "properties": { "item": { "type": "string", "minLength": 2 }, "valor": { "type": "string", "minLength": 1 } } }
+    },
+    "sinalizacoes": {
+      "description": "Alarmes, mensagens e códigos de erro do visor, como no manual.",
+      "type": "array",
+      "items": { "type": "object", "additionalProperties": false, "required": ["codigo", "significado"], "properties": { "codigo": { "type": "string", "minLength": 1 }, "significado": { "type": "string", "minLength": 2 }, "acao": { "type": "string", "minLength": 2 } } }
+    },
+    "procedimentos": {
+      "description": "Procedimentos de configuração e operação, passo a passo.",
+      "type": "array",
+      "items": { "type": "object", "additionalProperties": false, "required": ["titulo", "passos"], "properties": { "titulo": { "type": "string", "minLength": 3 }, "passos": { "type": "array", "minItems": 1, "items": { "type": "string", "minLength": 2 } } } }
+    },
     "parametros": { "type": "array", "minItems": 3, "items": { "$ref": "#/$defs/parametro" } },
     "ligacao": {
       "type": "object", "additionalProperties": false, "required": ["bornes", "reles", "avisos"],
@@ -33,17 +48,32 @@
         "semEsquema": { "type": "boolean", "description": "Verdadeiro quando o manual de uso não traz o esquema de ligação: bornes pode ficar vazio e os relés só informam a capacidade." },
         "bornes": { "type": "array", "items": { "$ref": "#/$defs/borne" } },
         "reles": { "type": "array", "minItems": 1, "items": { "$ref": "#/$defs/rele" } },
-        "avisos": { "type": "array", "minItems": 1, "items": { "type": "string", "minLength": 10 } }
+        "avisos": { "type": "array", "minItems": 1, "items": { "type": "string", "minLength": 10 } },
+        "desenhos": {
+          "description": "Desenhos fixos da ligação, recortados do manual oficial (arquivo em assets/controladores/<marca>/bornes/). Quando existem, a aba Diagrama elétrico mostra só eles, sem o diagrama interativo.",
+          "type": "array", "minItems": 1,
+          "items": {
+            "type": "object", "additionalProperties": false, "required": ["arquivo", "titulo", "pagina"],
+            "properties": {
+              "arquivo": { "type": "string", "pattern": "^[a-z0-9_]+-[0-9]+\\.webp$" },
+              "titulo": { "type": "string", "minLength": 3 },
+              "pagina": { "type": "integer", "minimum": 1 },
+              "nota": { "type": "string", "minLength": 3 }
+            }
+          }
+        }
       }
     }
   },
   "$defs": {
     "id": { "type": "string", "pattern": "^[a-z0-9]+(_[a-z0-9]+)*$" },
     "categoria": { "enum": ["temperatura", "degelo", "ventilador", "compressor", "alarme", "calibracao", "sistema", "umidade", "valvula", "pressao"] },
-    "unidade": { "enum": ["°C", "min", "s", "h", "h.min", "PSI", "%", "passos/s", "×10 h", "Hz×10", "%UR", "V", "×10 V", "código"] },
+    "unidade": { "enum": ["°C", "min", "s", "h", "h.min", "PSI", "%", "passos/s", "×10 h", "Hz×10", "%UR", "V", "×10 V", "×10 min", "×10 s", "código"] },
     "parametro": {
       "type": "object", "additionalProperties": false,
-      "required": ["codigo", "nome", "descricao", "categoria", "unidade", "min", "max", "padrao"],
+      "required": ["codigo", "nome", "descricao", "categoria", "unidade", "min", "max"],
+      "if": { "not": { "required": ["padrao"] } },
+      "then": { "required": ["padraoManual"] },
       "properties": {
         "codigo": { "type": "string", "pattern": "^[A-Za-z0-9][A-Za-z0-9.]{0,9}$" },
         "papel": {
@@ -56,8 +86,10 @@
         "unidade": { "$ref": "#/$defs/unidade" },
         "min": { "type": "number" },
         "max": { "type": "number" },
-        "padrao": { "type": "number" },
+        "padrao": { "type": "number", "description": "Padrão de fábrica. Sem padrão no manual, deixe de fora e escreva padraoManual (ex.: Não informado pelo fabricante); nunca use o mínimo no lugar." },
         "passo": { "type": "number", "exclusiveMinimum": 0 },
+        "faixaManual": { "type": "string", "minLength": 1, "description": "Faixa como o manual escreve (ex.: oF, −59 a 99), quando min/max sozinhos não contam tudo, como nos tempos codificados." },
+        "padraoManual": { "type": "string", "minLength": 1, "description": "Padrão de fábrica como o manual escreve (ex.: 6 h, oF)." },
         "opcoes": {
           "description": "Para parâmetros de escolha: valor gravado no controlador e o que ele significa.",
           "type": "array", "minItems": 2,

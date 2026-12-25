@@ -13,7 +13,7 @@
   -webkit-tap-highlight-color: transparent;
 }
 .barra button.ativa { color: var(--cor-tinta); font-weight: var(--fw-forte); }
-.nav-nome { max-width: 100%; padding: 0 2px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.nav-nome { font-size: calc(1em * var(--nav-encolhe, 1)); max-width: 100%; padding: 0 2px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .nav-icone { position: relative; width: 52px; height: 30px; border-radius: 15px; display: flex; align-items: center; justify-content: center; transition: background var(--movimento), opacity var(--movimento); }
 .nav-ponto { position: absolute; top: 3px; right: 10px; width: 9px; height: 9px; border-radius: 50%; background: var(--cor-alta); box-shadow: 0 0 0 2px var(--cor-nav); }
 
