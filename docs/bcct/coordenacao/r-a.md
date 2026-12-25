@@ -11,8 +11,22 @@
 | 2026-12-25 | Contratos 0.3 aceitos pelo Júlio e integrados com as GRZ-0013 a 0015 | Criar as GRZ que faltam (RSV-0080), corrigir V1 a V6 (RSV-0088 e RSV-0089) e começar a bancada com dados fictícios marcados |
 | 2026-12-25 | GRZ-0016 a 0024 (pressão manométrica, diferença de pressão, potência ativa, capacidade frigorífica, vazão mássica, COP de resfriamento, umidade relativa, umidade absoluta e razão de mistura), com as fontes da F2-RB-1. V1 a V6 adiados: mudam o contrato, e os testes são da R-B, que está sem executor | Integrar as GRZ; começar a bancada com dados fictícios marcados |
 | 2026-12-25 | Primeira parte da bancada: propagação de incerteza pelo GUM e por Monte Carlo ([`incerteza.ts`](../../../tools/bcct/bancada/incerteza.ts)) e sorteio com semente ([`aleatorio.ts`](../../../tools/bcct/bancada/aleatorio.ts)). Reproduz as tabelas 2, 3, 4, 8 e 9 do JCGM 101:2008 e o exemplo de G.4.1 do JCGM 100. Só leu C4 fictício | Gerador do banco sintético, com tabela de sentidos fictícia e marcada |
+| 2026-12-25 | PR #162 integrado. Gerador do banco sintético ([`banco.ts`](../../../tools/bcct/bancada/banco.ts)), testado só com tabela, referência e ruído fictícios | Decisão sobre o documento da máquina sem falha; correspondência com as falhas do app |
 
-**Não iniciado:** gerador do banco sintético e correspondência com as falhas do app.
+**Não iniciado:** correspondência com as falhas do app.
+
+**Regras do gerador:**
+
+- Cada caso é a máquina sem falha, mais o efeito que a tabela dá, mais o ruído. A linha da tabela de onde saiu cada efeito fica no caso.
+- Sentido sem magnitude, “depende”, falta de evidência e condição diferente não viram número. O indicador fica nulo, com o motivo; a falha que fica sem nenhum caso é listada.
+- O tamanho do banco é o que a tabela sustentar. Os cerca de 600 casos do BCCT-08 §5.2 não são forçados.
+- Faixa de magnitude é sorteada por igual. É escolha da simulação, não dado da fonte.
+
+**Pendências do gerador:**
+
+- **A máquina sem falha não tem contrato.** Os valores de referência (superaquecimento, corrente etc.) precisam de origem, fonte e dono, como os outros documentos. Proposta: um contrato novo, escrito por quem não lê o diagnóstico. Depende do aceite do Júlio.
+- O gerador não confere se o valor é fisicamente possível: um efeito maior que a referência pode dar subresfriamento negativo.
+- Uma falha por caso. Falhas simultâneas ficam fora, com o motivo.
 
 **Limites da propagação:**
 

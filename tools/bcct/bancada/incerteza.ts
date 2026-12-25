@@ -6,7 +6,7 @@
  * Fontes: JCGM 100:2008 (bcct/fontes/JCGM-100-2008.yaml) e JCGM 101:2008, abertos em 2026-12-25; páginas impressas.
  */
 import { lerUnidade } from '../unidades';
-import { gerador } from './aleatorio';
+import { gerador, type Gerador } from './aleatorio';
 import { validarContrato, type Entrada, type Incertezas } from './contratos';
 import { abrangencia, foraDoDominio, lerDominio, problemaDaUnidade, semidefinidaPositiva } from './medidas';
 
@@ -106,6 +106,25 @@ function cholesky(m: readonly (readonly number[])[]): number[][] {
   return l;
 }
 
+/** Sorteia as entradas juntas, com a correlação declarada. O vetor devolvido é reaproveitado a cada chamada. */
+export function sorteador(entradas: readonly EntradaIncerta[], correlacoes: readonly Correlacao[], g: Gerador): () => readonly number[] {
+  const l = cholesky(matriz(entradas, correlacoes));
+  for (const { a, b, r } of correlacoes) {
+    const fora = entradas.find((e) => (e.nome === a || e.nome === b) && e.distribuicao !== 'normal');
+    if (r !== 0 && fora) throw new RangeError(`${a} e ${b}: a norma só dá a amostragem da conjunta normal, e ${fora.nome} é ${fora.distribuicao} (JCGM 101, 6.4.8.4, nota 2, p. 24)`);
+  }
+  const x = entradas.map(() => 0);
+  return () => {
+    const z = entradas.map((e) => g.padronizada(e.distribuicao, e.graus));
+    for (let i = 0; i < x.length; i++) {
+      let s = 0;
+      for (let j = 0; j <= i; j++) s += l[i][j] * z[j];
+      x[i] = entradas[i].x + entradas[i].u * s;
+    }
+    return x;
+  };
+}
+
 export interface PropagacaoMonteCarlo { media: number; u: number; intervalo: Intervalo; semente: number; M: number }
 export interface OpcoesMonteCarlo {
   semente: number;
@@ -123,24 +142,9 @@ export function propagarMonteCarlo(f: Modelo, entradas: readonly EntradaIncerta[
   if (!(p > 0 && p < 1)) throw new RangeError(`abrangência inválida: ${p}`);
   const minimo = Math.ceil(1e4 / (1 - p) - 1e-6);
   if (!Number.isInteger(M) || M < minimo) throw new RangeError(`M = ${M}: use pelo menos ${minimo} sorteios (JCGM 101, 7.2.2, p. 28)`);
-  const r = matriz(entradas, correlacoes);
-  for (const { a, b, r: valor } of correlacoes) {
-    const fora = entradas.find((e) => (e.nome === a || e.nome === b) && e.distribuicao !== 'normal');
-    if (valor !== 0 && fora) throw new RangeError(`${a} e ${b}: a norma só dá a amostragem da conjunta normal, e ${fora.nome} é ${fora.distribuicao} (JCGM 101, 6.4.8.4, nota 2, p. 24)`);
-  }
-  const l = cholesky(r);
-  const g = gerador(semente);
+  const sortear = sorteador(entradas, correlacoes, gerador(semente));
   const valores = new Float64Array(M);
-  const x = entradas.map(() => 0);
-  for (let n = 0; n < M; n++) {
-    const z = entradas.map((e) => g.padronizada(e.distribuicao, e.graus));
-    for (let i = 0; i < x.length; i++) {
-      let s = 0;
-      for (let j = 0; j <= i; j++) s += l[i][j] * z[j];
-      x[i] = entradas[i].x + entradas[i].u * s;
-    }
-    valores[n] = avaliar(f, x);
-  }
+  for (let n = 0; n < M; n++) valores[n] = avaliar(f, sortear());
   const media = valores.reduce((s, v) => s + v, 0) / M;
   const u = Math.sqrt(valores.reduce((s, v) => s + (v - media) ** 2, 0) / (M - 1)); // eq. (17), p. 30
   valores.sort();
