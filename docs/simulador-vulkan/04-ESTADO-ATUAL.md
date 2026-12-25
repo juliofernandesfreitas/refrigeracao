@@ -1,11 +1,11 @@
 # 04 — Estado Atual do Projeto
 
-**Última atualização:** 2026-12-25 (correções da revisão dos PRs 151 e 152)  
+**Última atualização:** 2026-12-25 (PRs 151 e 152 incorporados)  
 **Agente responsável pelo checkpoint:** Claude Code  
-**Branch ativa:** `claude/simulador-integracao-main` (PR 152 para `feat/simulador-vulkan`; inclui os commits do PR 151)  
+**Branch ativa:** `feat/simulador-vulkan` (PRs 151 e 152 incorporados)  
 **Commit da `main` integrado:** `e2c1af1` (base original do simulador: `3cd7f5e`)  
-**Último checkpoint anterior:** `3075d01` (V0.1 Parte 1)  
-**Status de implementação:** V0.1 Partes 1 e 2 implementadas e **integradas com a `main`** em branch de trabalho (ADR-013). **Nada foi executado em aparelho ou emulador**; teste funcional e *benchmarks* adiados pelo proprietário e **não aprovados**. O simulador do app continua no Canvas 2D. `REV-07` aberta; partes seguintes, Vulkan Compute, motores científicos e merge na `main` sem autorização.
+**Checkpoint atual:** `6ce515e` (merge do PR 152); anterior: `3075d01` (V0.1 Parte 1)  
+**Status de implementação:** V0.1 Partes 1 e 2 implementadas e **integradas com a `main`** (ADR-013) e incorporadas em `feat/simulador-vulkan`. **Nada foi executado em aparelho ou emulador**; teste funcional e *benchmarks* adiados pelo proprietário e **não aprovados**. O simulador do app continua no Canvas 2D. `REV-07` aberta; partes seguintes, Vulkan Compute, motores científicos e merge na `main` sem autorização.
 
 ---
 
@@ -42,9 +42,9 @@
 
 ## 3. Bloqueios, Pendências e Revisão Arquitetural
 
-1. **Etapa encerrada (2026-12-25):** sem merge, sem alteração na `main`, sem Parte 3 e sem novas implementações. PRs 151 e 152 em rascunho.
-2. **Revisão dos PRs 151 e 152 (2026-12-25):** concluída; G-01, G-02 e R-01 corrigidos (`ba0e743`, CI aprovada); R-02 em aberto para antes da `main` ([`11`](./11-REVISAO-INDEPENDENTE.md)). Próxima ação: o proprietário autorizar a incorporação.
+1. **Incorporação (2026-12-25, autorizada):** PR 151 (`e232530`) e PR 152 (`6ce515e`) em `feat/simulador-vulkan`, com *merge commits*; CI aprovada. A `main` não mudou, nenhum APK foi publicado, as branches anteriores foram mantidas e a Parte 3 não foi iniciada.
+2. **Revisão dos PRs 151 e 152 (2026-12-25):** concluída; G-01, G-02 e R-01 corrigidos; R-02 em aberto para antes da `main` ([`11`](./11-REVISAO-INDEPENDENTE.md)).
 3. **`REV-07`** (revisão técnica independente externa): aberta. Não há no repositório o texto de uma revisão externa anterior.
 4. **Adiados, não aprovados:** teste funcional do APK, Etapa 02A e medições da 02B ([`07-BENCHMARKS.md`](./07-BENCHMARKS.md)).
 5. **Pontos de auto-revisão `REV-01` a `REV-06`:** incorporados à especificação em [`03-PLANO-IMPLEMENTACAO.md`](./03-PLANO-IMPLEMENTACAO.md#52-auto-revisão-arquitetural-interna-7-pontos-críticos-verificados-e-endereçados-antes-da-etapa-02b); o item sobre Kotlin `2.2.21` foi substituído no `:app` pela ADR-013.
-6. **Checkpoints concluídos no ambiente remoto:** Parte 1 (`ctest` 1/1, Vitest 956/956); Parte 2 (`ctest` 4/4, Vitest 960/960, ADR-011); integração com a `main` (`ctest` 4/4, Vitest 1104/1104, CI aprovada, ADR-013). Os conflitos com a `main` e a falta de CI de validação foram resolvidos na branch de trabalho, ainda não incorporada.
+6. **Checkpoints concluídos no ambiente remoto:** Parte 1 (`ctest` 1/1, Vitest 956/956); Parte 2 (`ctest` 4/4, Vitest 960/960, ADR-011); integração com a `main` (`ctest` 4/4, Vitest 1104/1104, CI aprovada, ADR-013). Os conflitos com a `main` e a falta de CI de validação foram resolvidos e estão em `feat/simulador-vulkan`.

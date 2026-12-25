@@ -39,13 +39,13 @@
 | Item | Situação em 2026-12-25 |
 |---|---|
 | Repositório | `juliofernandesfreitas/refrigeracao` (**público**: nunca registrar dados pessoais, chaves ou senhas) |
-| Branch de integração do simulador | `feat/simulador-vulkan` (último checkpoint incorporado: `3075d01`) |
-| Trabalho mais novo | `claude/simulador-integracao-main`, [PR 152](https://github.com/juliofernandesfreitas/refrigeracao/pull/152), rascunho |
-| Antes dele | `claude/zealous-maxwell-3om0h6`, [PR 151](https://github.com/juliofernandesfreitas/refrigeracao/pull/151), rascunho (contido no 152) |
-| Branch a usar | Se os PRs 151 e 152 já foram incorporados: `feat/simulador-vulkan`. Se não: `claude/simulador-integracao-main` |
-| `main` | `e2c1af1`, já integrada no PR 152; não alterada |
-| Cópia da documentação em `feat/simulador-vulkan` | **Desatualizada** (parou na Parte 1) enquanto os PRs não forem incorporados |
-| Checkpoint final | Código em `dd8d55f`; commits posteriores só de documentação; CI aprovada em `f74f617` e `687c5bd` |
+| Branch de integração do simulador | `feat/simulador-vulkan` (último checkpoint: `6ce515e`) |
+| Incorporados | [PR 151](https://github.com/juliofernandesfreitas/refrigeracao/pull/151) (`e232530`) e [PR 152](https://github.com/juliofernandesfreitas/refrigeracao/pull/152) (`6ce515e`), 2026-12-25 |
+| Branches anteriores | `claude/zealous-maxwell-3om0h6` e `claude/simulador-integracao-main`, mantidas |
+| Branch a usar | `feat/simulador-vulkan` |
+| `main` | `e2c1af1`, contida em `feat/simulador-vulkan`; não alterada |
+| Documentação | `docs/simulador-vulkan/` em `feat/simulador-vulkan` |
+| Checkpoint final | `6ce515e`; CI aprovada ([execução 51705397681](https://github.com/juliofernandesfreitas/refrigeracao/actions/runs/51705397681)) |
 
 **Ordem de leitura para economizar cota:** [`09-HANDOFF.md`](./09-HANDOFF.md) → este documento → [`04-ESTADO-ATUAL.md`](./04-ESTADO-ATUAL.md) → só os documentos que a tarefa citar. A leitura integral de `00` a `10` é para quando o proprietário pedir ou para mudanças de arquitetura.
 
@@ -94,6 +94,7 @@ Em caso de divergência: **o repositório vale mais que qualquer conversa**; o r
 | 2026-12-25 | Autorizar a revisão dos PRs 151 e 152 (feita pelo Claude Code, sessão nova) | Proprietário |
 | 2026-12-25 | Sem merge e sem implementação sem autorização; segurança da assinatura do APK tratada à parte | Proprietário |
 | 2026-12-25 | Autorizar a correção de G-01, G-02 e R-01 no PR 152, sem merge e sem Parte 3 | Proprietário |
+| 2026-12-25 | Autorizar a incorporação dos PRs 151 e 152 só em `feat/simulador-vulkan`, com *merge commits*; sem `main`, sem APK, sem apagar branches, sem Parte 3 | Proprietário |
 
 ### 4.3 Decisões em aberto (do proprietário)
 
@@ -110,12 +111,12 @@ Em caso de divergência: **o repositório vale mais que qualquer conversa**; o r
 |---|---|
 | **Concluída** | Auditoria e arquitetura (documentos `00` a `03`, ADR-001 a 010) |
 | **Concluída** | V0.1 Parte 1 (`3075d01`) |
-| **Implementada, sem validação em aparelho** | V0.1 Parte 2 (PR 151) |
-| **Implementada, sem validação em aparelho** | Integração com a `main` e CI de validação (PR 152) |
+| **Implementada, sem validação em aparelho** | V0.1 Parte 2 (PR 151, incorporado em `e232530`) |
+| **Implementada, sem validação em aparelho** | Integração com a `main` e CI de validação (PR 152, incorporado em `6ce515e`) |
 | **Encerrada** | Etapa de desenvolvimento de 2026-12-25 |
 | **Concluída** | Revisão dos PRs 151 e 152 e correção de G-01, G-02 e R-01 ([`11`](./11-REVISAO-INDEPENDENTE.md)); R-02 em aberto |
-| **Próxima** | Proprietário autorizar a incorporação dos PRs 151 e 152; depois, Parte 3 |
-| **Aguardando o proprietário** | Incorporação dos PRs 151 e 152 |
+| **Próxima** | Parte 3, somente com nova autorização |
+| **Aguardando o proprietário** | Autorização da Parte 3 |
 | **Adiada, não aprovada** | Teste funcional do APK; Etapa 02A e medições da 02B |
 | **Pendente** | Resto da V0.1: 3D mínimo, *compute* (10 mil partículas), `SwappyVk`, ADPF, `VkQueryPool`, `DEVICE_LOST` completo, `simulateDeviceLost`, `setMode`, GLM |
 | **Pendente** | Critérios de aprovação da 02B ([`03-PLANO-IMPLEMENTACAO.md`](./03-PLANO-IMPLEMENTACAO.md) §3.2) |
@@ -125,7 +126,7 @@ Em caso de divergência: **o repositório vale mais que qualquer conversa**; o r
 
 ## 6. Autorizações e Restrições do Proprietário
 
-**Autorizado:** correção de G-01, G-02 e R-01 (2026-12-25, concluída); documentação em `docs/simulador-vulkan/`; script de baseline 02A; V0.1 Partes 1 e 2; integração da `main` em branch de trabalho e CI de validação (commit, *push* e PR em rascunho, sem merge); revisão independente do código por outra IA, só leitura do código e registro dos achados.
+**Autorizado:** incorporação dos PRs 151 e 152 em `feat/simulador-vulkan` (2026-12-25, concluída); correção de G-01, G-02 e R-01 (2026-12-25, concluída); documentação em `docs/simulador-vulkan/`; script de baseline 02A; V0.1 Partes 1 e 2; integração da `main` em branch de trabalho e CI de validação (commit, *push* e PR em rascunho, sem merge); revisão independente do código por outra IA, só leitura do código e registro dos achados.
 
 **Proibido sem nova autorização expressa:**
 - reiniciar o projeto, simplificar a arquitetura ou descartar funcionalidades existentes;
@@ -175,7 +176,7 @@ Regras práticas:
 ## 9. Próxima Etapa Recomendada
 
 > [!NOTE]
-> **Atualização de 2026-12-25:** a revisão foi feita ([`11-REVISAO-INDEPENDENTE.md`](./11-REVISAO-INDEPENDENTE.md)). A próxima etapa está nas seções 6 (incorporação) e 7 (prompt da Parte 3) daquele documento. O texto abaixo fica como registro.
+> **Atualização de 2026-12-25:** a revisão foi feita ([`11-REVISAO-INDEPENDENTE.md`](./11-REVISAO-INDEPENDENTE.md)). Os PRs 151 e 152 já foram incorporados; o prompt da Parte 3, ainda não autorizada, está na seção 7 daquele documento. O texto abaixo fica como registro.
 
 **Revisão independente do código da Parte 2 e da integração**, por outra IA, **de preferência no Antigravity** (decisão do proprietário em 2026-12-25).
 
@@ -237,7 +238,7 @@ Vale para **ChatGPT, Gemini, Claude Code, Antigravity e Codex**. Não presuma qu
 5. Se ficou trabalho pela metade: commit marcado como tal, com o próximo passo exato no handoff.
 
 ### 10.2 Quem recebe
-1. Ir para `claude/simulador-integracao-main` (ou `feat/simulador-vulkan`, se os PRs 151 e 152 já foram incorporados) e ler na ordem da seção 3.
+1. Ir para `feat/simulador-vulkan` e ler na ordem da seção 3.
 2. Conferir o estado real (`git log`, testes) antes de confiar no texto.
 3. Responder ao proprietário, em poucas linhas, o que entendeu e o que vai fazer, **antes de alterar arquivos**.
 4. Só um agente escreve em uma branch por vez.
@@ -247,9 +248,8 @@ Vale para **ChatGPT, Gemini, Claude Code, Antigravity e Codex**. Não presuma qu
 ```text
 Assuma a coordenação do simulador Vulkan do repositório
 juliofernandesfreitas/refrigeracao. Leia docs/simulador-vulkan/09-HANDOFF.md e
-10-COORDENACAO-CHATGPT.md na branch claude/simulador-integracao-main (ou
-feat/simulador-vulkan, se os PRs 151 e 152 já foram incorporados). A pasta
-não está na main. Antes de alterar qualquer coisa, diga em poucas linhas
+10-COORDENACAO-CHATGPT.md na branch feat/simulador-vulkan. A pasta não está
+na main. Antes de alterar qualquer coisa, diga em poucas linhas
 o estado atual, o que está autorizado e o que você propõe fazer.
 ```
 

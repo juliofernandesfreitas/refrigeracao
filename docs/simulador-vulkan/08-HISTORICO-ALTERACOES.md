@@ -127,3 +127,13 @@ Todas as alterações relevantes do projeto Simulador Vulkan são registradas aq
 - **Commits** (na branch do PR 152): `32ced10` (falha ao listar as imagens da *swapchain*), `96a7eea` (p95), `ba0e743` (`Activity` destruída). Cada um com teste de regressão.
 - **Validação:** completa no computador e CI aprovada em `ba0e743`.
 - **Sem merge**, sem alteração na `main`, sem Parte 3. R-02 e `REV-07` em aberto.
+
+---
+
+## [Incorporação dos PRs 151 e 152] — 2026-12-25
+
+- **Autorizada pelo proprietário**, exclusivamente em `feat/simulador-vulkan`, com *merge commits*.
+- **Merges:** PR 151 em `e232530`; PR 152 em `6ce515e`.
+- **Integridade:** árvore final idêntica à de `adf27a9`, o topo revisado.
+- **CI:** `simulador.yml` aprovado em `6ce515e` ([execução 51705397681](https://github.com/juliofernandesfreitas/refrigeracao/actions/runs/51705397681)).
+- **Sem** alteração na `main`, publicação de APK, exclusão de branches ou Parte 3.
