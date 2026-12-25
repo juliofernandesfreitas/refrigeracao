@@ -124,3 +124,17 @@ Este documento é **cumulativo e imutável**. Decisões anteriores nunca são ap
   7. **Canvas suspenso** sob a PoC: nada desenhado nem agendado, com zoom, foco e tempo da animação preservados;
   8. A simulação da perda da GPU só é compilada na depuração, e a auditoria do APK reprova um *release* que a tenha.
 - **Consequências:** a térmica usa o aviso do `PowerManager` (API 29+), não o ADPF por `dlsym`; `APerformanceHint` e `SwappyVk` continuam para partes seguintes. A segunda perda encerra a PoC mesmo que ocorra muito tempo depois da primeira; reabrir o app zera a conta. Os critérios numéricos da 02B separados por medida ([`12`](./12-ANALISE-PROXIMAS-ETAPAS.md) §6.1) ainda dependem do aceite do proprietário.
+
+---
+
+## ADR-015 — V0.2 Parte 1: a cena é montada em TypeScript a partir da BCCT; o nativo só desenha
+- **Data:** 2026-12-25
+- **Status:** Implementada em `feat/simulador-vulkan`, autorizada pelo proprietário ([plano](./planos/2026-12-25-v02-parte1.md)). **Não executada em aparelho**
+- **Decisão:**
+  1. A BCCT continua sendo a única fonte. O TypeScript monta a cena a partir do `CircuitDiagramState`, do `CircuitPathSampler` e dos mesmos planos, cores e velocidades do Canvas 2D; o C++ não calcula nada de refrigeração;
+  2. Contrato binário versionado (`RSC1`), com limites de formas, rótulos e tamanho conferidos no decodificador. O arquivo `native/tests/dados/cena_referencia.bin` prende o contrato dos dois lados;
+  3. Três formas: cápsula (tubos), caixa arredondada (peças) e glifo (texto por atlas SDF da fonte do app, gerado em desenvolvimento e versionado);
+  4. O motor da V0.1 desenha a cena quando recebe uma; sem cena, é a PoC, sem mudança visual;
+  5. O APK anuncia `simuladorVersao`; o botão do Laboratório só aparece com a versão igual, GPU compatível e sem Canvas 2D forçado.
+- **Por que:** entrega o primeiro simulador em Vulkan sem esperar os cinco motores científicos e sem duplicar a lógica de refrigeração em C++.
+- **Consequências:** a tela nativa mostra um retrato da montagem no momento em que abre; atualização com a tela aberta, toque em peça, MSDF e *compute* ficam para depois. Mudança no formato exige subir a versão nos três lados (`cenaVulkan.ts`, `cena.hpp`, `NativeVulkanBridge.kt`).

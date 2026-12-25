@@ -31,10 +31,10 @@ Evoluir o simulador existente no aplicativo **Refrigeração** (`juliofernandesf
 
 ## 3. Etapa Atual e Última Atividade Concluída
 
-- **Etapa atual:** V0.1 Partes 1, 2 e 3 em `feat/simulador-vulkan`; sem teste em aparelho.
-- **Última atividade concluída:** correções da `REV-07` numa passada só, em 2026-12-25 ([`08`](./08-HISTORICO-ALTERACOES.md)); o relatório `13-REV-07.md` está no PR 157, em rascunho.
+- **Etapa atual:** V0.1 Partes 1, 2 e 3 e **V0.2 Parte 1** em `feat/simulador-vulkan`; sem teste em aparelho.
+- **Última atividade concluída:** V0.2 Parte 1, o primeiro simulador Vulkan 2D a partir da BCCT, no Laboratório (ADR-015, [`08`](./08-HISTORICO-ALTERACOES.md)). Antes, as correções da `REV-07`; o relatório `13-REV-07.md` está no PR 157, em rascunho.
 - **Em andamento, com o Antigravity:** ferramentas de medição ([`14`](./14-INSTRUCOES-ANTIGRAVITY.md)).
-- **Próxima tarefa do Claude Code:** nenhuma autorizada. As partes seguintes da V0.1 aguardam autorização.
+- **Próxima tarefa do Claude Code:** nenhuma autorizada. A Parte 2 da V0.2 e as partes seguintes da V0.1 aguardam autorização.
 - **Adiado, não aprovado:** teste funcional do APK e *benchmarks* físicos (ADR-012).
 
 ---
@@ -88,6 +88,7 @@ ANDROID_HOME=... tools/simulador/auditar-apk.sh android/app/build/outputs/apk/*/
 
 ## 9. Resultados dos Testes
 
+- **V0.2 Parte 1:** `ctest` 7/7 (também com ASan + UBSan), Vitest 1121, Gradle com *release*, *lint* e auditoria dos APKs aprovados; detalhes em [`06`](./06-VALIDACAO-E-TESTES.md).
 - **Parte 3 (`ccb541a`):** `ctest` 5/5, *sanitizers* limpos, Vitest 1106, Gradle, lint e auditoria dos APKs aprovados; detalhes em [`06`](./06-VALIDACAO-E-TESTES.md). Execuções anteriores no mesmo documento.
 - **Não comprovado:** instalação e execução em aparelho (inclusive em 32 bits), JNI, `SurfaceView`, gestos, rotação, segundo plano, visualizador 3D, BLE, Wear OS em campo, desempenho.
 
@@ -105,7 +106,7 @@ ANDROID_HOME=... tools/simulador/auditar-apk.sh android/app/build/outputs/apk/*/
 
 ## 11. Decisões Técnicas e Respectivas Justificativas
 
-Formalizadas em [`05-DECISOES-TECNICAS.md`](./05-DECISOES-TECNICAS.md) (ADR-001 a ADR-014; 011: Parte 2; 012: *benchmarks* adiados; 013: integração com a `main`; 014: Parte 3). Aplicadas na V0.1 Parte 1:
+Formalizadas em [`05-DECISOES-TECNICAS.md`](./05-DECISOES-TECNICAS.md) (ADR-001 a ADR-015; 011: Parte 2; 012: *benchmarks* adiados; 013: integração com a `main`; 014: Parte 3; 015: V0.2 Parte 1). Aplicadas na V0.1 Parte 1:
 - `dlopen` dinâmico de `libvulkan.so` e `dlsym` de ADPF (REV-01) — `minSdk 24` sem falha de carregamento;
 - Kotlin `2.2.21` + `c++_shared` (REV-02), ELF 16 KB verificado (REV-03);
 - Plugin opcional: a camada TypeScript cai no Canvas 2D se o plugin, a `.so` ou a ABI faltarem, ou em timeout de 3 s; opção manual de forçar Canvas 2D via `localStorage`;
@@ -148,6 +149,7 @@ Formalizadas em [`05-DECISOES-TECNICAS.md`](./05-DECISOES-TECNICAS.md) (ADR-001 
 
 ## 14. Próxima Ação Exata
 
+0. **Proprietário:** quando quiser, instalar um APK de teste (§15) e abrir Consulta → Simulador → "Abrir simulador em Vulkan (Lab)"; decidir sobre a Parte 2 da V0.2. O PR 159 (`feat/simulador-vulkan` → `main`, rascunho) **agora inclui a V0.2**.
 1. **Antigravity:** ferramentas de medição, pelas instruções de [`14`](./14-INSTRUCOES-ANTIGRAVITY.md).
 2. **Proprietário:** decidir sobre o PR 157 (só o relatório `13`).
 3. **Proprietário:** decidir sobre a parte seguinte da V0.1, o teste no aparelho (sem data) e o critério A-10.
@@ -197,7 +199,9 @@ No app de teste, desligar a atualização automática: um pacote web mais novo d
 ## 16. Restrições e Autorizações Vigentes
 
 - **AUTORIZADO:** documentação em `docs/simulador-vulkan/`; script de baseline 02A; **V0.1 — Partes 1 e 2** (ver ADR-011 sobre a autorização da Parte 2); **integração da `main` em branch de trabalho e CI de validação** (ADR-013), com commit, *push* e PR em rascunho; **revisão dos PRs 151 e 152** e **correção de G-01, G-02 e R-01** na branch do PR 152 (2026-12-25, concluídas, [`11`](./11-REVISAO-INDEPENDENTE.md)); **incorporação dos PRs 151 e 152 em `feat/simulador-vulkan`** com *merge commits* (2026-12-25, concluída); **R-02, V0.1 Parte 3 com as condições do proprietário e encaminhamento da `REV-07` e das ferramentas de medição ao Antigravity** (2026-12-25; R-02 e Parte 3 concluídas).
+- **AUTORIZADO em 2026-12-25, concluído:** V0.2 Parte 1 (simulador 2D em Vulkan a partir da BCCT, no Laboratório).
 - **NÃO AUTORIZADO ATÉ NOVA AUTORIZAÇÃO EXPRESSA:**
+  - partes seguintes da V0.2;
   - reiniciar o projeto, simplificar a arquitetura ou descartar funcionalidades;
   - partes seguintes da V0.1, renderização avançada, **Vulkan Compute**, **motores científicos**;
   - merge na `main`, APK de produção e Releases;

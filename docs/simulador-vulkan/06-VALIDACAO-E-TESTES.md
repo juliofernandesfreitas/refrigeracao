@@ -96,3 +96,19 @@ O comando foi extraído do próprio `apk.yml` e executado no computador, em SDKs
 ## Correções da `REV-07` (2026-12-25)
 
 Linux com `lavapipe` e *Validation Layers*: `ctest` 5/5, repetido 5 vezes sem falha; 5/5 com ASan + UBSan (`detect_leaks=0`); Vitest 1107 (1111 após o *merge* com `06ebe00`); `tsc --noEmit` limpo. Kotlin e JNI: compilação conferida só pela CI. Nada foi testado em aparelho.
+
+## V0.2 Parte 1 (2026-12-25)
+
+Computador (Linux, `lavapipe`, *Validation Layers*). **Nada foi executado em aparelho ou emulador.**
+
+| Verificação | Resultado |
+|---|---|
+| Vitest | 90 arquivos / 1121 testes; `tsc --noEmit` limpo |
+| `ctest` | 7/7, sem mensagens de validação; 7/7 também com ASan + UBSan (`detect_leaks=0`) |
+| Desenho da cena (`vk_scene_render_test`) | referência e três cenários gerados pelo TypeScript (falta de gás, condensador sujo no tema escuro, retorno de líquido): fundo do tema, cor do fluido em ≥ 95% dos tubos descobertos, texto, animação e *pre-rotation* 90/180/270 |
+| Gradle | `assembleDebug`, `assembleRelease`, `testDebugUnitTest`, `lintDebug` e `:visualizador:testReleaseUnitTest` aprovados |
+| `auditar-apk.sh` (depuração e *release*) | aprovada; quatro *shaders* no APK, motor só `arm64-v8a` |
+| HTML offline | montado |
+| App no Chromium com ponte nativa simulada | o botão aparece, envia a cena de "Falta de gás" (60 KB) sem erro de página, e o renderizador nativo desenha os mesmos bytes |
+
+**Não verificado:** JNI e Kotlin em execução (só compilação e *lint*), abrir a tela no Galaxy S25 Ultra, gestos, rotação, legibilidade do texto na tela do aparelho e desempenho.

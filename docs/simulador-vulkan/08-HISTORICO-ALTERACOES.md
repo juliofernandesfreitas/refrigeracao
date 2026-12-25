@@ -203,3 +203,15 @@ Triagem dos 15 achados do `13-REV-07.md` ([PR 157](https://github.com/julioferna
 | 13 `FD_CLOEXEC`; `activity` nula | `FD_CLOEXEC` corrigido; a outra parte não procede | `Bridge.context` do Capacitor é `final` |
 | 14 custo sem medidas | Parcial: só a leitura de relógio sem uso | o resto não compensa a mudança |
 | 15 relógio da GPU invertido; `VkResult` ignorado | Corrigido | leitura |
+
+---
+
+## [V0.2 Parte 1 — primeiro simulador Vulkan 2D] — 2026-12-25
+
+Autorizada pelo proprietário ("priorize a implementação efetiva da V0.2 e preserve integralmente a BCCT"). Decisão em ADR-015; resultados em [`06`](./06-VALIDACAO-E-TESTES.md).
+
+- **Cena:** `src/ui/simulador/native/cenaVulkan.ts` monta circuito, peças, alertas, rótulos e animação a partir da BCCT e dos planos do Canvas 2D.
+- **Nativo:** `render2d/cena.hpp` (decodificador), `renderer.{hpp,cpp}` (base comum, extraída do `TubeRenderer`), `scene_renderer.{hpp,cpp}`, *shaders* `scene.vert`/`scene.frag`, atlas SDF (`tools/simulador/gerar_atlas_sdf.py`, `native/assets/fonte_sdf.r8`).
+- **Android e interface:** `openSimulator` no plugin, `simuladorVersao` nas capacidades, botão "Abrir simulador em Vulkan (Lab)" (`AbrirSimuladorVulkan.tsx`), com *cache* de *pipeline* próprio.
+- **Sem mudança:** BCCT (`src/core/`, `src/data/`, `docs/teoria/`), BLE, Wear OS, `apk.yml`, desenho do Canvas 2D e desenho da PoC.
+- **Limites conhecidos:** a tela nativa cobre o app (equipamento e cenário são escolhidos antes); sem modo Ao vivo nem toque em peça; a geada é uma faixa lisa, sem os cristais do Canvas; em paisagem, os botões podem cobrir a parte de baixo do desenho até aproximar e arrastar.
