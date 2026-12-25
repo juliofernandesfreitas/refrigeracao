@@ -2,8 +2,8 @@ import { useState } from 'preact/hooks';
 import {
   atualizarAgora, definirAutomatica, procurarAtualizacao, useAtualizacao, VERSAO, type Fase,
 } from '../atualizacao/atualizador';
-import { apkQueFalta, dataDaVersao } from '../atualizacao/regras';
-import { BaixarApk } from './BaixarApk';
+import { apkQueFalta, dataDaVersao, linkDoApk } from '../atualizacao/regras';
+import { BaixarApk, useApkParaBaixar } from './BaixarApk';
 import { Chave } from './comp/Chave';
 import { Icone } from './comp/Icone';
 import { VERSAO_ATUAL } from './novidades';
@@ -24,7 +24,20 @@ const TEXTO: Record<Fase, string> = {
 export function AvisoAtualizacao() {
   const a = useAtualizacao();
   const [fechado, setFechado] = useState(false);
-  if (fechado || (a.fase !== 'disponivel' && a.fase !== 'pronta' && a.fase !== 'precisa-apk')) return null;
+  const falta = apkQueFalta(a.apk, a.fase === 'precisa-apk' ? a.nova?.apkMinimo : 0);
+  const apkNovo = useApkParaBaixar(fechado ? 0 : falta);
+  if (fechado) return null;
+  if (falta > 0 && a.fase !== 'disponivel' && a.fase !== 'pronta') {
+    return (
+      <div class="aviso-atualizacao" role="status">
+        <Icone nome="alerta" />
+        <p>O APK deste celular é antigo (0.1.{a.apk}). Falta instalar o 0.1.{apkNovo}.</p>
+        <a class="botao botao-pilula botao-principal" href={linkDoApk(apkNovo)} target="_blank" rel="noopener">Baixar</a>
+        <button type="button" class="aviso-fechar" aria-label="Fechar aviso" onClick={() => setFechado(true)}>×</button>
+      </div>
+    );
+  }
+  if (a.fase !== 'disponivel' && a.fase !== 'pronta' && a.fase !== 'precisa-apk') return null;
   const temBotao = a.fase !== 'precisa-apk';
   return (
     <div class="aviso-atualizacao" role="status">
@@ -45,9 +58,9 @@ export function CartaoAtualizacoes() {
   return (
     <section class="cartao atualizacoes">
       <h2 class="cartao-titulo">Atualizações</h2>
-      <p class="atualizacoes-versao">Versão {VERSAO_ATUAL}</p>
+      <p class="atualizacoes-versao">{a.nativo ? 'Telas do app: versão' : 'Versão'} {VERSAO_ATUAL}</p>
       <p class="atualizacoes-data">De {dataDaVersao(VERSAO)}{a.nativo ? ' · app Android' : ' · web'}</p>
-      {a.apk > 0 && <p class="atualizacoes-data">APK instalado no celular: 0.1.{a.apk}</p>}
+      {a.apk > 0 && <p class="atualizacoes-versao">APK instalado: 0.1.{a.apk}{falta > 0 ? ' (antigo)' : ''}</p>}
 
       <div class="linha-auto">
         <span class="linha-auto-texto">

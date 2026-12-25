@@ -49,13 +49,16 @@ export function numeroApk(nomeNativo: string | undefined | null): number {
 /** Primeiro APK que traz a parte nativa do visualizador de projetos. Abaixo dele, só instalando o APK novo. */
 export const APK_COM_VISUALIZADOR = 139;
 
+/** Primeiro APK oficial com o motor Vulkan que desenha a cena atual (ao mudar VERSAO_CENA, subir junto). */
+export const APK_COM_SIMULADOR_VULKAN = 174;
+
 /**
  * APK que a pessoa precisa instalar (0 = nenhum). A atualização automática só troca a parte web,
  * então um APK antigo fica "na versão mais nova" sem ter o que é nativo.
  */
 export function apkQueFalta(apk: number, apkMinimo = 0): number {
   if (apk <= 0) return 0; // navegador, ou número desconhecido
-  const preciso = Math.max(APK_COM_VISUALIZADOR, apkMinimo);
+  const preciso = Math.max(APK_COM_VISUALIZADOR, APK_COM_SIMULADOR_VULKAN, apkMinimo);
   return apk < preciso ? preciso : 0;
 }
 

@@ -8,6 +8,7 @@
  * permanece 100% no Canvas 2D sem erro nem interrupcao.
  */
 import { useEffect, useState } from 'preact/hooks';
+import { APK_COM_SIMULADOR_VULKAN } from '../../../atualizacao/regras';
 import { VERSAO_CENA } from './cenaVulkan';
 
 /** Versao de ABI esperada pelo codigo TypeScript atual (sincronizada com native/include/refrigeracao/abi_version.hpp). */
@@ -432,8 +433,7 @@ export function simuladorVulkanDisponivel(d: DecisaoMotorSimulador): boolean {
     && d.capacidades?.simuladorVersao === VERSAO_CENA;
 }
 
-/** Primeiro APK oficial com o motor que desenha a cena atual (ao mudar VERSAO_CENA, subir junto). */
-export const APK_COM_SIMULADOR_VULKAN = 174;
+export { APK_COM_SIMULADOR_VULKAN };
 
 export type SituacaoSimuladorVulkan =
   | { tipo: 'nada' }
@@ -449,12 +449,22 @@ export function situacaoSimuladorVulkan(d: DecisaoMotorSimulador, apk: number): 
   if (d.motivoFallback === 'web_ou_pwa') return { tipo: 'nada' };
   if (simuladorVulkanDisponivel(d)) return { tipo: 'disponivel' };
   const precisaApk = { tipo: 'precisa-apk', preciso: APK_COM_SIMULADOR_VULKAN } as const;
-  if (d.motivoFallback === 'plugin_ausente_apk_antigo' || (apk > 0 && apk < APK_COM_SIMULADOR_VULKAN)) return precisaApk;
+  if (apk > 0 && apk < APK_COM_SIMULADOR_VULKAN) return precisaApk;
+  if (d.motivoFallback === 'plugin_ausente_apk_antigo') {
+    // Com o APK certo já instalado, mandar instalar o mesmo de novo não resolve nada.
+    return apk > 0
+      ? { tipo: 'indisponivel', motivo: `o APK 0.1.${apk} está instalado, mas o motor do Vulkan não respondeu; feche o app por completo e abra de novo` }
+      : precisaApk;
+  }
   if (d.motivoFallback === 'erro_ponte') {
     return { tipo: 'indisponivel', motivo: 'a consulta à placa de vídeo não respondeu; feche o app e abra de novo' };
   }
   if (d.motivoFallback === 'forcado_pelo_usuario' || !d.vulkanCompativel) return { tipo: 'indisponivel', motivo: d.resumo };
-  if ((d.capacidades?.simuladorVersao ?? 0) < VERSAO_CENA) return precisaApk;
+  if ((d.capacidades?.simuladorVersao ?? 0) < VERSAO_CENA) {
+    return apk > 0
+      ? { tipo: 'indisponivel', motivo: `o motor do APK 0.1.${apk} é de outra versão do simulador` }
+      : precisaApk;
+  }
   return { tipo: 'indisponivel', motivo: 'o APK é mais novo que esta parte do app; procure atualização' };
 }
 
