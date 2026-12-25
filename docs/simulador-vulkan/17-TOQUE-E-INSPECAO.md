@@ -49,7 +49,7 @@ Nenhuma leitura de instrumento aparece no cartão: o botão do Vulkan só existe
 
 ## 5. Destaque
 
-Moldura com as cores de foco do Canvas (um teste compara os dois arquivos), com espessura igual em qualquer zoom (marca `TELA` no `scene.vert`, só em formas criadas pelo motor; o formato RSC1 continua na versão 3). **Estilo a confirmar pelo proprietário** sobre prévia; trocar mexe só em `highlighted`, no motor (exige APK, como o resto desta etapa).
+Moldura com as cores de foco do Canvas (um teste compara os dois arquivos), com espessura igual em qualquer zoom (marca `TELA` no `scene.vert`, só em formas criadas pelo motor; o formato RSC1 continua na versão 3). **Estilo escolhido pelo proprietário** em 2026-12-25, sobre prévia: a moldura (opção A), em vez da moldura com o resto escurecido (B) ou do preenchimento translúcido (C).
 
 ## 6. Limites conhecidos
 

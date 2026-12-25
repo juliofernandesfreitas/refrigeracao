@@ -360,4 +360,5 @@ Autorizada pelo proprietário, **exclusivamente** a 2B.3. Decisão em ADR-021; d
 - **Sem:** 2B.4, 3D, Vulkan Compute, motores científicos, APK, publicação, merge na `main` e entrada em `novidades.ts` (nada chega ao app).
 - **Não verificado:** aparelho real; ver a lista abaixo.
 - **Conferir no futuro APK de teste:** acerto do toque em peças pequenas (bulbo, sondas, pressostatos); posição e altura do cartão em pé e deitado; demora do cartão em relação ao duplo toque; ordem do voltar do Android; enquadramento e legibilidade da inspeção; espessura da moldura; girar o aparelho com cartão ou inspeção abertos; segundo plano; TalkBack.
-- **Próximo passo:** o proprietário escolher o estilo do destaque; 2B.4 só com autorização.
+- **Destaque:** o proprietário escolheu a moldura (opção A, a implementada) em 2026-12-25.
+- **Próximo passo:** 2B.4 só com autorização.

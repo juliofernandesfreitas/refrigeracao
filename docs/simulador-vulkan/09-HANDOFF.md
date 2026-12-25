@@ -137,7 +137,7 @@ Formalizadas em [`05-DECISOES-TECNICAS.md`](./05-DECISOES-TECNICAS.md) (ADR-001 
 - **2B.1, pendências:** nomes das sub-peças a confirmar com documentação; ventiladores, aletas, válvulas de serviço e lubrificação interna ainda fora do modelo; sem leitor em C++ ([`15`](./15-MODELO-TECNICO.md) §6).
 - **2B.2, antes de qualquer integração à `main`:** a cena 3 exige motor novo. `APK_COM_SIMULADOR_VULKAN = 186` é provisório: trocar pelo número da montagem que sair. No APK atual (cena 2), as telas novas deixam de oferecer o botão do Vulkan até instalar o APK novo; o Canvas 2D segue. Entrada em `novidades.ts` obrigatória.
 - **2B.2, para a 2B.4:** o compressor do Canvas tem ciclo próprio (válvulas pela pressão), diferente da tabela de `src/mecanismos/`; unificar.
-- **2B.3, pendências:** estilo do destaque a escolher pelo proprietário; tela nativa (cartão, voltar, leitor de tela) sem teste em execução; conferir no APK de teste a lista do [`08`](./08-HISTORICO-ALTERACOES.md) (entrada da 2B.3).
+- **2B.3, pendências:** destaque em moldura (opção A) escolhido pelo proprietário em 2026-12-25; tela nativa (cartão, voltar, leitor de tela) sem teste em execução; conferir no APK de teste a lista do [`08`](./08-HISTORICO-ALTERACOES.md) (entrada da 2B.3).
 - **Antes da 2B.5:** ficha do equilíbrio de forças da VET, com fonte e aprovação.
 - **Testes e *benchmarks* físicos:** adiados sem data (ADR-012); a 02B não pode ser aprovada e a Etapa 03 segue bloqueada.
 - **Dois motores 3D:** mantidos por ora; decisão em aberto.
@@ -151,10 +151,9 @@ Formalizadas em [`05-DECISOES-TECNICAS.md`](./05-DECISOES-TECNICAS.md) (ADR-001 
 Nada em execução. Ficam com o **proprietário**, quando quiser:
 
 1. Conferir no aparelho a paisagem, o giro, as animações e o segundo plano.
-2. Escolher o estilo do destaque da 2B.3 (prévia enviada na conversa: A moldura, que está no código; B moldura com o resto escurecido; C preenchimento translúcido).
-3. Autorizar ou não um **APK de teste** com o motor novo, para conferir a 2B.2 e a 2B.3 no aparelho.
-4. Decidir sobre o PR 157 (relatório da `REV-07`).
-5. Autorizar ou não a **2B.4**, que começa por prévia dos desenhos ([plano](./planos/2026-12-25-v02-parte2b.md) §7).
+2. Autorizar ou não um **APK de teste** com o motor novo, para conferir a 2B.2 e a 2B.3 no aparelho.
+3. Decidir sobre o PR 157 (relatório da `REV-07`).
+4. Autorizar ou não a **2B.4**, que começa por prévia dos desenhos ([plano](./planos/2026-12-25-v02-parte2b.md) §7).
 
 ---
 
