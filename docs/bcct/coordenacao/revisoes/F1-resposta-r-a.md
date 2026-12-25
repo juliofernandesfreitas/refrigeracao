@@ -84,6 +84,24 @@ As seis foram reproduzidas antes de corrigir: todas passavam sem nenhuma recusa.
 
 **Limites que ficam.** O grau no lacre é declarado, não provado; a prova depende de conferir o oráculo na abertura. O domínio de oráculo reservado não é comparado, porque não é público. A categoria declarada no C2 não é conferida contra as colunas de rótulo da saída.
 
+## Sete lacunas da segunda revisão da R-B, sobre o `6d7729d`
+
+Revisão respondida: `F1-contratos-v0.2-por-r-b.md`, commit `6df1f75` do PR #156, parecer “aceitar com ajustes”. **As sete foram aceitas: seis com a solução proposta ou equivalente, e a N1 com ajuste.** A correção foi escrita na sessão integradora, a pedido do Júlio; por isso, a conferência independente dela é a da R-B.
+
+Os sete `it.fails` da R-B, trocados por `it` numa cópia temporária, passam com a correção. Testes próprios, com o caso legítimo ao lado, em [`lacunas-n1-n7.test.ts`](../../../../tests/bcct/bancada/lacunas-n1-n7.test.ts).
+
+| # | Lacuna | Correção | Regra |
+|---|---|---|---|
+| N1 | Resultado superado pulava lacre e vínculo | As conferências valem sempre. **Ajuste:** não foi preciso dispensar o congelamento do oráculo. Cada versão é um arquivo que não muda mais, e a superação aparece na versão seguinte. Só a fonte que deixou de ser vigente é tolerada no superado | `lacre-ausente`, `lacre-nao-aberto`, `autor-viu-o-reservado`, `hash-diferente`, `versao-fora-do-nome` |
+| N2 | `rmse-diferenca-ar-evaporacao` perdia o limite | A palavra só indica conta colada antes da métrica ou no fim do nome; no meio, é a grandeza | `metrica-fora-do-limite` |
+| N3 | `indice-brier` escapava do limite | A métrica é reconhecida em qualquer posição. Com isso, `razao`, `soma` e `log` entraram na lista de contas, para não recusar `razao-brier` acima de 1 | `metrica-fora-do-limite` |
+| N4 | Lacre com casos e sem ninguém no acesso | Ao menos um nome em lacre fechado ou aberto | `acesso-nao-declarado` |
+| N5 | Tolerância relativa em °C | Recusada em unidade com deslocamento; em K continua aceita | `tolerancia-invalida` |
+| N6 | Incerteza em Pa com leitura em kPa | As duas unidades precisam de mesma dimensão e mesmo fator. K com °C passa. Vale também sem GRZ (mA com A) e no modelo só relativo | `unidade-da-incerteza` |
+| N7 | Regressão passava da quantidade do lacre | O limite é o dos oráculos citados ou, sem oráculo, o do lacre | `contagem` |
+
+**Pedido à R-B:** promover N1 a N7 a `it`. Até lá, juntar os PRs #155 e #156 deixa a suíte vermelha nesses sete. A ressalva da R-B sobre oráculo válido para qualquer fluido fica para a decisão 4 do Júlio.
+
 ## Para a sessão integradora
 
 A R-A não editou estes arquivos.

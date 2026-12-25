@@ -35,6 +35,12 @@ export function grandezasDoRegistro(raiz: string): Map<string, Grandeza> {
 
 export const tentarUnidade = (t: string): Unidade | null => { try { return lerUnidade(t); } catch { return null; } };
 
+/** Um passo vale o mesmo nas duas unidades? K e °C, sim; Pa e kPa, não. Unidade que não se lê só combina com ela mesma. */
+export function mesmaEscala(a: string, b: string): boolean {
+  const [u, v] = [tentarUnidade(a), tentarUnidade(b)];
+  return u && v ? u.fator === v.fator && u.dim.join() === v.dim.join() : a.trim() === b.trim();
+}
+
 /** Escritas de temperatura fora do K e de porcentagem, que nenhuma grandeza sem GRZ justifica. */
 const RE_ESCRITA_RECUSADA = /[°º%]|\bdeg|celsius|fahrenheit|rankine|por ?cento|percent/i;
 
@@ -157,13 +163,18 @@ export function foraDoDominio(avaliado: Dominio, oraculo: Dominio, pendentes: Re
 
 // ------------------------------------------------------------------------------------------------ métricas
 
-/** Métricas com limite matemático. Só o nome conhecido, com ou sem complemento (rmse-pressao); as outras não têm limite. */
+/** Métricas com limite matemático, em qualquer posição do nome (indice-brier, rmse-pressao); as outras não têm limite. */
 const LIMITES_DA_METRICA: readonly { nome: RegExp; min: number; max: number }[] = [
-  { nome: /^(?:brier|ece)(?:-|$)/, min: 0, max: 1 },
-  { nome: /^(?:rmse|mse|mae|log-loss)(?:-|$)/, min: 0, max: Infinity },
+  { nome: /(?:^|-)(?:brier|ece)(?:-|$)/, min: 0, max: 1 },
+  { nome: /(?:^|-)(?:rmse|mse|mae|log-loss)(?:-|$)/, min: 0, max: Infinity },
 ];
-/** O complemento que muda a conta tira o limite: skill score e variação podem ser negativos; Brier somado nas classes vai a 2. */
-const RE_DERIVADA = /-(?:skill|ganho|reducao|melhoria|diferenca|delta|variacao|vies|multiclasse)(?:-|$)/;
+/**
+ * Conta feita sobre a métrica, que tira o limite: skill score e variação podem ser negativos; Brier somado nas classes vai
+ * a 2. A posição separa a conta da grandeza medida. É conta quando a palavra vem colada antes da métrica (delta-brier,
+ * diferenca-de-rmse) ou fecha o nome (rmse-reducao). No meio, é grandeza: rmse-diferenca-ar-evaporacao continua com limite.
+ */
+const CONTAS = 'ganho|reducao|melhoria|diferenca|delta|variacao|vies|razao|soma|log';
+const RE_DERIVADA = new RegExp(`(?:^|-)(?:skill|multiclasse)(?:-|$)|(?:^|-)(?:${CONTAS})-(?:d[aeo]-|no-)?(?:brier|ece|rmse|mse|mae|log-loss)(?:-|$)|-(?:${CONTAS})$`);
 export const limitesDaMetrica = (metrica: string) => (RE_DERIVADA.test(metrica) ? undefined : LIMITES_DA_METRICA.find((l) => l.nome.test(metrica)));
 
 // ------------------------------------------------------------------------------------------------ distribuições

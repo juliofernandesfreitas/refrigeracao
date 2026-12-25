@@ -68,7 +68,7 @@ describe('fontes e domínio', () => {
     const d = { ...ler('tabela-de-sentidos'), ficticio: false, situacao };
     d.linhas[0].evidencia_contraria.busca = 'procurada-e-nao-encontrada';
     d.linhas[0].fontes = [{ ref, local: 'p. 44', ...(nota ? { nota } : {}) }];
-    return { d, c, regras: () => unicas(c.raiz, d, 'tools/bcct/bancada/x.yaml') };
+    return { d, c, regras: () => unicas(c.raiz, d, 'tools/bcct/bancada/x-v1.yaml') };
   };
 
   it('documento real só cita fonte registrada em bcct/fontes/: o motor do app não serve de fonte', () => {
@@ -425,7 +425,7 @@ describe('C6 · resultado', () => {
     expect(r((d) => { brier(d); d.natureza_do_escore = 'heuristica-nao-calibrada'; })).toEqual(['heuristica-nao-e-probabilidade']);
     expect(r((d) => { d.natureza_do_escore = 'probabilidade-calibrada'; })).toEqual(['calibracao-sem-evidencia']);
     const c = cenarioReal(experimental);
-    const evidencia = (mudar: (d: Doc) => void) => { const d = structuredClone(c.resultado); brier(d); validacao(d); d.situacao = 'congelado'; mudar(d); return c.gravar(`${PASTA_RESULTADOS}/calibracao.yaml`, d); };
+    const evidencia = (mudar: (d: Doc) => void) => { const d = structuredClone(c.resultado); brier(d); validacao(d); d.situacao = 'congelado'; mudar(d); return c.gravar(`${PASTA_RESULTADOS}/calibracao-v1.yaml`, d); };
     const usar = (e: Doc) => c.validar((d) => { validacao(d); d.natureza_do_escore = 'probabilidade-calibrada'; d.evidencia_de_calibracao = e; });
     expect(usar(evidencia(() => {}))).toEqual([]);
     expect(usar(evidencia((d) => { d.situacao = 'proposto'; }))).toEqual(['calibracao-sem-evidencia']);
@@ -438,7 +438,7 @@ describe('C7 · lacre', () => {
   it('vazio, lacrado e aberto: só nessa ordem, cada um com o que lhe cabe', () => {
     expect(l(lacrado)).toEqual([]);
     expect(l(aberto)).toEqual([]);
-    expect(l((d) => { d.estado = 'lacrado'; })).toEqual(['transicao-do-lacre', 'lacre-incoerente']);
+    expect(l((d) => { d.estado = 'lacrado'; })).toEqual(['transicao-do-lacre', 'lacre-incoerente', 'acesso-nao-declarado']);
     expect(l((d) => { d.quantidade = 3; })).toEqual(['lacre-incoerente']);
     expect(l((d) => { d.sha256 = 'a'.repeat(64); })).toEqual(['lacre-incoerente']);
     expect(l((d) => { aberto(d); d.estado = 'lacrado'; d.autorizacao_abertura = null; })).toEqual(['transicao-do-lacre']);
