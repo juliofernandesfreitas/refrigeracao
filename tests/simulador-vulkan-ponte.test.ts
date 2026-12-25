@@ -1,6 +1,7 @@
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 import {
   ABI_SIMULADOR_VULKAN,
+  CHAVE_FORCAR_CANVAS2D,
   abrirPocVulkan,
   avaliarMotorSimulador,
   consultarMotorSimulador,
@@ -198,6 +199,36 @@ describe('ponteSimuladorVulkan e fallback Canvas 2D', () => {
       pocVulkanDisponivel(avaliarMotorSimulador(capsBase({ pocAvailable: true }), { ...contexto, forcarCanvas2d: true })),
     ).toBe(false);
     expect(pocVulkanDisponivel(avaliarMotorSimulador(null, { nativo: false, pluginDisponivel: false }))).toBe(false);
+  });
+
+  it('com Canvas 2D forcado, nem carrega o motor nativo', async () => {
+    vi.stubGlobal('localStorage', { getItem: (k: string) => (k === CHAVE_FORCAR_CANVAS2D ? '1' : null) });
+    try {
+      const d = await consultarMotorSimulador();
+      expect(d.motorAtivo).toBe('canvas2d');
+      expect(d.motivoFallback).toBe('forcado_pelo_usuario');
+      expect(pocVulkanDisponivel(d)).toBe(false);
+      expect(estadoMock.chamadas).not.toContain('capabilities');
+      // Um pedido explicito (diagnostico) ainda sonda o aparelho.
+      estadoMock.respostaCapabilities = async () => capsBase();
+      await consultarMotorSimulador({ forcarAtualizacao: true });
+      expect(estadoMock.chamadas).toContain('capabilities');
+    } finally {
+      vi.unstubAllGlobals();
+    }
+  });
+
+  it('a recuperacao da GPU nao fecha a PoC; so o fechamento religa o Canvas 2D, com o motivo', async () => {
+    estadoMock.respostaOpenPoc = async () => ({ open: true, reason: '' });
+    const fechamentos: string[] = [];
+    await abrirPocVulkan((motivo) => fechamentos.push(motivo));
+    const ouvinte = estadoMock.ouvintes[0];
+    for (const type of ['ready', 'recovering', 'recovered', 'recovering']) ouvinte({ type, reason: '' });
+    expect(fechamentos).toEqual([]);
+    expect(estadoMock.ouvintes).toHaveLength(1);
+    ouvinte({ type: 'fallbackActivated', reason: 'recovery_timeout' });
+    ouvinte({ type: 'closed', reason: '' });
+    expect(fechamentos).toEqual(['recovery_timeout']);
   });
 
   it('abre a PoC, avisa quando ela fecha e nao acumula ouvintes', async () => {

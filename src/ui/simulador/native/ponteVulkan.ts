@@ -91,7 +91,8 @@ export interface RespostaPocVulkan {
 }
 
 export interface EventoPocVulkan {
-  type: 'ready' | 'fallbackActivated' | 'closed';
+  /** `recovering` e `recovered`: a GPU foi perdida e o motor recomecou sozinho; a PoC continua aberta. */
+  type: 'ready' | 'recovering' | 'recovered' | 'fallbackActivated' | 'closed';
   reason: string;
 }
 
@@ -321,6 +322,15 @@ function usuarioForcouCanvas2d(): boolean {
   }
 }
 
+const DECISAO_CANVAS2D_FORCADO: DecisaoMotorSimulador = Object.freeze({
+  motorAtivo: 'canvas2d',
+  vulkanCompativel: false,
+  motivoFallback: 'forcado_pelo_usuario',
+  tierRecomendado: 0,
+  capacidades: null,
+  resumo: 'Canvas 2D escolhido (Vulkan não verificado)',
+});
+
 /** Consulta assincrona protegida por timeout, garantindo fallback Canvas 2D em qualquer falha. */
 export function consultarMotorSimulador(
   opcoes?: { forcarAtualizacao?: boolean; timeoutMs?: number },
@@ -340,6 +350,8 @@ export function consultarMotorSimulador(
       if (!disponivel) {
         return avaliarMotorSimulador(null, { nativo: true, pluginDisponivel: false });
       }
+      // Canvas 2D forcado: nao carrega a biblioteca nativa nem cria uma instancia Vulkan a toa.
+      if (forcar2d && !forcar) return DECISAO_CANVAS2D_FORCADO;
       const ponte = await ponteSimuladorVulkan();
       if (!ponte) {
         return avaliarMotorSimulador(null, { nativo: true, pluginDisponivel: false });

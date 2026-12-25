@@ -61,7 +61,7 @@ export interface PainelProps {
   despachar: (a: AcaoSimulador) => void;
   cfg: Config;
   modo: 'diagnostico' | 'explorador';
-  /** Para a animacao enquanto outra tela cobre o desenho (PoC Vulkan). */
+  /** Para o desenho enquanto outra tela o cobre (PoC Vulkan). */
   suspenso?: boolean;
 }
 
@@ -87,7 +87,7 @@ export function PainelSimulador({ estado, acessorios, vm, despachar, cfg, modo, 
           <div class="ritmo-circuito" role="group" aria-label="Velocidade da animação">
             {([0, 0.25, 1] as const).map(v => <button type="button" key={v} aria-pressed={ritmo === v} onClick={() => definirRitmo(v)}>{v === 0 ? 'Pausar' : v === 1 ? 'Normal' : 'Câmera lenta'}</button>)}
           </div>
-      <RefrigerationCanvas velocidade={suspenso ? 0 : ritmo} estado={estado} acessorios={acessorios} class="simulador-canvas"
+      <RefrigerationCanvas velocidade={ritmo} suspenso={suspenso} estado={estado} acessorios={acessorios} class="simulador-canvas"
         foco={vm.foco} aoTocarPeca={(id) => despachar({ tipo: 'tocar', id })} aoRestaurarZoom={() => despachar({ tipo: 'focar', foco: null })}
         insetInferior={pecaEmFoco ? INSET_CARTAO : 0}>
         <ComponentInspectionSheet alvo={pecaEmFoco} estado={estado} acessorios={acessorios} cliente={cliente}
