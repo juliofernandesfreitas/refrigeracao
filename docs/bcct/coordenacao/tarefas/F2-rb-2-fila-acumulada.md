@@ -22,6 +22,7 @@ Enquanto a fila não for conferida, nada do que está nela conta como revisado. 
 | 2 | GRZ-0016 a GRZ-0024 (RSV-0080) | `bcct/grandezas/`; commit `9f35645`, PR #162 | Definição, unidade e página de cada fonte. Atenção à separação entre umidade absoluta (0023) e razão de mistura (0024) | Pendente |
 | 3 | Propagação de incerteza e sorteio | `tools/bcct/bancada/incerteza.ts` e `aleatorio.ts`; commit `487dcdc`, PR #162 | Casos de referência **seus**, de exemplos publicados que os testes da R-A não usam (os usados são as tabelas 2, 3, 4, 8 e 9 do JCGM 101 e o exemplo de G.4.1 do JCGM 100). Tentar quebrar: domínio, correlação, unidade | Pendente |
 | 4 | Gerador do banco sintético | `tools/bcct/bancada/banco.ts`; commit `4d64fb5`, PR #164, **ainda não integrado** | Procurar caso em que ele invente número que a tabela não dá, ou descarte linha sem dizer | Pendente |
+| 9 | Métricas: acerto entre os k primeiros e alarme falso | `tools/bcct/bancada/metricas.ts`; commit `087fbfd`, PR #164, **ainda não integrado** | Refazer a conta à mão em casos seus. Discutir as escolhas: empate conta contra; falha desconhecida sai da conta, com a quantidade à vista | Pendente |
 
 ## Fazer
 
@@ -38,7 +39,7 @@ Enquanto a fila não for conferida, nada do que está nela conta como revisado. 
 
 ## Ordem sugerida
 
-6 e 7 primeiro, porque travam a etapa; depois 2, 3 e 4; por fim 1, 5 e 8. Um commit por item.
+6 e 7 primeiro, porque travam a etapa; depois 2, 3, 4 e 9; por fim 1, 5 e 8. Um commit por item.
 
 ## Entrega
 

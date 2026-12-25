@@ -18,7 +18,7 @@ Confirmado pelo Júlio em 2026-12-25: a auditoria externa contemplou o commit **
 
 ## Agora
 
-1. **R-A:** segue no que não depende da R-B: gerador do banco sintético (PR #164, à espera de autorização) e cálculo das métricas, sempre com dados fictícios marcados. V1 a V6 (RSV-0088 e RSV-0089) ficam para antes do primeiro documento real.
+1. **R-A:** segue no que não depende da R-B: gerador do banco sintético e métricas prontos no PR #164, à espera de autorização para integrar, só com dados fictícios. O que resta da bancada depende da tabela de sentidos. V1 a V6 (RSV-0088 e RSV-0089) ficam para antes do primeiro documento real.
 2. **Integração:** a cada entrega da R-A, acrescenta à fila o que a R-B precisa conferir.
 3. **Antigravity, quando voltar:** a [fila F2-RB-2](tarefas/F2-rb-2-fila-acumulada.md), começando pela tabela de sentidos (PQ-03), que é o caminho crítico. A sessão integradora não a escreve, porque já leu o diagnóstico que a tabela vai conferir.
 
