@@ -60,8 +60,8 @@ fun CicloPainel(c: Contexto) {
     Txt("Superaq.", 340f, 278f, 25f, cara.baixa, cara.medio)
     if (c.demo) Txt("exemplo", 238f, 238f, 21f, cara.aviso, cara.medio)
     val baixa = textoPressao(m?.pBaixa)
-    Txt(baixa, 240f, if (',' in baixa) 368f else 372f, if (',' in baixa) 80f else 90f, max = 300f)
-    Txt("evapora ${v.evapora} °C", 240f, 406f, 28f, cara.baixa, cara.medio)
+    Txt(baixa, 240f, if (',' in baixa) 364f else 368f, if (',' in baixa) 80f else 90f, max = 300f)
+    Txt("evapora ${v.evapora} °C", 240f, 401f, 28f, cara.baixa, cara.medio)
 }
 
 @Composable

@@ -82,7 +82,7 @@ object Caras {
         fundo = Color.Black, tinta = Color.White, apagado = Color(0xFFA3AEBA),
         baixa = Color(0xFF8CD3FF), alta = Color(0xFFFFB077), servico = Color(0xFFFFC933),
         ok = Color(0xFF52D98F), aviso = Color(0xFFFFC043), perigo = Color(0xFFFF5A3C),
-        linha = Color(0xFF16202C), canto = 40f, pontinho = Color(0xFF515C68), raioPontinhos = 191f,
+        linha = Color(0xFF16202C), canto = 40f, pontinho = Color(0xFF515C68), raioPontinhos = 188f,
     )
     val manometro = Cara(
         b612, false, FontWeight.Bold, FontWeight.Normal,
