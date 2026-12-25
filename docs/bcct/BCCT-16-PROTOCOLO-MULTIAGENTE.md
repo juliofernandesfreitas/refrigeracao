@@ -1,6 +1,6 @@
 # BCCT-16 · Protocolo multiagente e plano da etapa R
 
-**Base de Conhecimento Científico e Técnico (BCCT)** · versão 1.2 · 2026-12-25
+**Base de Conhecimento Científico e Técnico (BCCT)** · versão 1.3 · 2026-12-25
 
 | Campo | Valor |
 |---|---|
@@ -269,7 +269,7 @@ Aprovar este plano libera a **Fase 0**. As fases seguintes esperam o seu aceite 
 
 *Segunda resposta, em 2026-12-25: “Aceitar e abrir Fase 1”.* A pergunta era se ele aceitava `f72a7dc` como base comum e liberava a Fase 1 com as recomendações 3 a 7. Ficam **aprovados**: a etapa L (3); a divisão com os seis ajustes (4); o conjunto reservado vazio no início, com guarda do Júlio fora do repositório (5); a CI `bcct/**` e o `AGENTS.md` (6), criados no commit `4fa76ea`; e o Claude Code como integrador, com autorização do Júlio para cada merge (7). O item 2, sobre o commit coberto pela auditoria externa, continua **pendente**.
 
-*Terceira resposta, em 2026-12-25 (item 2).* O Júlio confirmou que a auditoria externa contemplou o pacote correspondente ao commit `2640281` (PR #115), e não somente o `e63e020` (PR #95). **A suíte completa não foi reexecutada independentemente pelo ChatGPT.** O item 2 fica **resolvido**; a falta de reexecução independente continua aberta na RSV-0072. Não resta decisão pendente nesta seção.
+*Item 2 resolvido em 2026-12-25.* O Júlio confirmou, pela segunda vez: **a auditoria externa contemplou o commit `2640281` (PR #115), e não somente o `e63e020` (PR #95)**. A etapa L está **aprovada com ressalvas**. A questão está encerrada; o “pendente” acima é o registro da situação anterior e não deve ser perguntado de novo. A auditoria e a aprovação da etapa não reverificam cartões do quadro. **A suíte completa não foi reexecutada independentemente pelo ChatGPT**, segundo o Júlio; isso continua aberto na RSV-0072.
 
 ---
 
@@ -279,4 +279,5 @@ Aprovar este plano libera a **Fase 0**. As fases seguintes esperam o seu aceite 
 |---|---|---|
 | 1 | 2026-12-25 | Primeira versão no repositório: plano apresentado ao Júlio, com o registro da Fase 0 |
 | 1.1 | 2026-12-25 | Aceite da Fase 0 (B0 = `f72a7dc`) e abertura da Fase 1 com as recomendações 3 a 7. Situação anterior: “só a Fase 0 está aprovada” |
-| 1.2 | 2026-12-25 | §8, item 2 resolvido: a auditoria externa contemplou o `2640281`, sem reexecução independente da suíte. Situação anterior: “pendente” |
+| 1.2 | 2026-12-25 | §8: item 2 resolvido (auditoria externa sobre `2640281`) e etapa L aprovada com ressalvas. Situação anterior do item 2: “continua pendente” |
+| 1.3 | 2026-12-25 | §8: registrado que o ChatGPT não reexecutou a suíte completa de forma independente (RSV-0072) |
