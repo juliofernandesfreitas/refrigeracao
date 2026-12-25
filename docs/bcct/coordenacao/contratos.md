@@ -120,7 +120,7 @@ JCGM 100:2008, aberto em 2026-12-25 pelo endereço registrado em `bcct/fontes/JC
 | Correlação por mesmo instrumento, padrão ou referência | 5.2.4, p. 22 |
 | k = 2 dá aproximadamente 95 % | 6.3.3, p. 24 |
 | Retangular: 95 % com k = 1,65; 100 % com k = √3 | G.1.3, nota, p. 70 |
-| Welch–Satterthwaite (**ainda não usada**; é da propagação, na Fase 2) | G.4.1 e G.4.2, eq. (G.2b), pp. 73–74 |
+| Welch–Satterthwaite, usada em [`incerteza.ts`](../../../tools/bcct/bancada/incerteza.ts) | G.4.1 e G.4.2, eq. (G.2b), pp. 73–74 |
 | Em U (arco-seno): a/√2 | H.1.3.4, p. 82 |
 
 **Wilson (1927)**, fonte primária do intervalo, aberta em 2026-12-25 (`bcct/fontes/WILSON-1927.yaml`). A função `wilson95` segue a solução da p. 209. A semi-largura `R` da p. 210 está impressa sem o fator λ e não deve ser usada.

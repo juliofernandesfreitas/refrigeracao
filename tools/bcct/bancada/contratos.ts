@@ -59,12 +59,12 @@ interface Linha {
   tipo_de_evidencia: string; fontes: Fonte[]; evidencia_contraria: { busca: string; fontes: Fonte[] };
 }
 interface Tabela extends Cabecalho { falhas: { id: string }[]; indicadores: (Omit<Medida, 'nome'> & { id: string })[]; linhas: Linha[] }
-interface Entrada extends ComDominio {
+export interface Entrada extends ComDominio {
   id: string; grandeza: string; grz: string | null; grz_justificativa?: string; instrumento: string; referencia_de_calibracao: string | null; unidade: string; unidade_da_leitura?: string;
   declarado: { tipo: string; modelo: string; absoluto?: string; relativo_a_leitura?: string; relativo_ao_fundo_de_escala?: string; fundo_de_escala?: string; k: string | null; abrangencia?: string };
   distribuicao: string; incerteza_padrao: { absoluta?: string; relativa?: string }; avaliacao: string; graus_de_liberdade: number | 'infinito'; fontes: Fonte[];
 }
-interface Incertezas extends Cabecalho { entradas: Entrada[]; correlacoes: { a: string; b: string; r: string }[] }
+export interface Incertezas extends Cabecalho { entradas: Entrada[]; correlacoes: { a: string; b: string; r: string }[] }
 interface RefOraculo { id: string; versao: number; manifesto: string | null; sha256_manifesto: string | null; sha256_saida: string | null }
 interface Resultado extends Cabecalho {
   metrica: string; familia_da_metrica: string; transformacao: string; tipo_de_metrica: string; natureza_do_escore: string; evidencia_de_calibracao: Arquivo | null; classe: string; independencia: string | null;
