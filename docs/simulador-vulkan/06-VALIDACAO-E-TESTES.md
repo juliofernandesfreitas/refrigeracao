@@ -140,3 +140,7 @@ Testes escritos antes da implementação e vistos falhar. Linux com `lavapipe`; 
 | Prévia renderizada no computador (cena de referência, 1440×3120 e 3120×1440) | circuito fora das áreas de título e botões; botões e título desenhados de forma aproximada |
 
 **Não verificado:** tudo o que depende de aparelho — sensação dos gestos, latência percebida, inércia, disposição real dos botões, barras do sistema, giro, gestos do sistema cancelando o toque e a meta de 120 FPS (não houve nova medição). Nenhum APK de distribuição foi gerado.
+
+### APK experimental com os gestos (2026-12-25, `versionCode` 26122507)
+
+Pedido pelo proprietário depois do relatório acima. Montado de `fef3227` por `tools/simulador/apk-vulkan-teste.sh V0.2-Parte1`. Conferido no computador: `applicationId` `.vulkanteste`, nome "Refrigeração Vulkan", mesmo certificado do `versionCode` 26122506 (atualiza por cima), funções JNI novas na `.so` `arm64-v8a`, `auditar-apk.sh` aprovada. SHA-256 do arquivo: `89b18a32bec014629fd9379c346ffb1492eccff70a9595da8f60df0ab0a4dcae`. **Aguarda teste no aparelho.**

@@ -34,8 +34,8 @@ Evoluir o simulador existente no aplicativo **Refrigeração** (`juliofernandesf
 - **Etapa atual:** V0.1 Partes 1, 2 e 3 e **V0.2 Parte 1** em `feat/simulador-vulkan`; sem teste em aparelho.
 - **Última atividade concluída:** V0.2 Parte 1, o primeiro simulador Vulkan 2D a partir da BCCT, no Laboratório (ADR-015, [`08`](./08-HISTORICO-ALTERACOES.md)). Antes, as correções da `REV-07`; o relatório `13-REV-07.md` está no PR 157, em rascunho.
 - **Em andamento, com o Antigravity:** ferramentas de medição ([`14`](./14-INSTRUCOES-ANTIGRAVITY.md)).
-- **Depois disso (2026-12-25):** navegação por gestos e tela adaptativa (ADR-016), autorizada e concluída, **sem APK novo**; aguarda teste no aparelho.
-- **Próxima tarefa do Claude Code:** nenhuma autorizada. Um novo APK de teste depende de autorização; a Parte 2 da V0.2 e as partes seguintes da V0.1 também.
+- **Depois disso (2026-12-25):** navegação por gestos e tela adaptativa (ADR-016), autorizada e concluída. Em seguida o proprietário pediu o APK de teste (`versionCode` 26122507, [`06`](./06-VALIDACAO-E-TESTES.md)); aguarda o relato dele no aparelho.
+- **Próxima tarefa do Claude Code:** nenhuma autorizada. A Parte 2 da V0.2, as partes seguintes da V0.1 e outro APK dependem de autorização.
 - **Adiado, não aprovado:** teste funcional do APK e *benchmarks* físicos (ADR-012).
 
 ---
@@ -151,7 +151,7 @@ Formalizadas em [`05-DECISOES-TECNICAS.md`](./05-DECISOES-TECNICAS.md) (ADR-001 
 
 ## 14. Próxima Ação Exata
 
-0-A. **Proprietário:** autorizar (ou não) um novo APK experimental para experimentar os gestos e a paisagem (ADR-016). O APK instalado (`versionCode` 26122506) **ainda não tem** essas mudanças.
+0-A. **Proprietário:** instalar o APK experimental `versionCode` 26122507 por cima do anterior e relatar gestos, paisagem, inércia, duplo toque e "Centralizar" (ADR-016).
 0. **Proprietário:** quando quiser, instalar um APK de teste (§15) e abrir Consulta → Simulador → "Abrir simulador em Vulkan (Lab)"; decidir sobre a Parte 2 da V0.2. O PR 159 (`feat/simulador-vulkan` → `main`, rascunho) **agora inclui a V0.2**.
 1. **Antigravity:** ferramentas de medição, pelas instruções de [`14`](./14-INSTRUCOES-ANTIGRAVITY.md).
 2. **Proprietário:** decidir sobre o PR 157 (só o relatório `13`).
@@ -204,7 +204,7 @@ No app de teste, desligar a atualização automática: um pacote web mais novo d
 - **APK experimental (2026-12-25, autorizado):** "Refrigeração Vulkan" (`.vulkanteste`), sempre montado por `tools/simulador/apk-vulkan-teste.sh` com a **mesma chave própria** (pedir ao proprietário; nunca gerar outra nem versionar). Detalhes no [`08`](./08-HISTORICO-ALTERACOES.md). Não é o APK de produção.
 - **AUTORIZADO:** documentação em `docs/simulador-vulkan/`; script de baseline 02A; **V0.1 — Partes 1 e 2** (ver ADR-011 sobre a autorização da Parte 2); **integração da `main` em branch de trabalho e CI de validação** (ADR-013), com commit, *push* e PR em rascunho; **revisão dos PRs 151 e 152** e **correção de G-01, G-02 e R-01** na branch do PR 152 (2026-12-25, concluídas, [`11`](./11-REVISAO-INDEPENDENTE.md)); **incorporação dos PRs 151 e 152 em `feat/simulador-vulkan`** com *merge commits* (2026-12-25, concluída); **R-02, V0.1 Parte 3 com as condições do proprietário e encaminhamento da `REV-07` e das ferramentas de medição ao Antigravity** (2026-12-25; R-02 e Parte 3 concluídas).
 - **AUTORIZADO em 2026-12-25, concluído:** V0.2 Parte 1 (simulador 2D em Vulkan a partir da BCCT, no Laboratório).
-- **AUTORIZADO em 2026-12-25, concluído:** corrigir a interface em paisagem e reformular a navegação por gestos (ADR-016). **Sem novo APK de distribuição, sem merge na `main`, sem Vulkan Compute nem 3D.** Gerar outro APK exige nova autorização.
+- **AUTORIZADO em 2026-12-25, concluído:** corrigir a interface em paisagem e reformular a navegação por gestos (ADR-016). **Sem novo APK de distribuição, sem merge na `main`, sem Vulkan Compute nem 3D.** Depois o proprietário autorizou o APK experimental com essas mudanças (`versionCode` 26122507, gerado); outro exige nova autorização.
 - **NÃO AUTORIZADO ATÉ NOVA AUTORIZAÇÃO EXPRESSA:**
   - partes seguintes da V0.2;
   - reiniciar o projeto, simplificar a arquitetura ou descartar funcionalidades;

@@ -5,7 +5,7 @@
 **Branch ativa:** `feat/simulador-vulkan`  
 **Commit da `main` integrado:** `e2c1af1` (base original do simulador: `3cd7f5e`)  
 **Checkpoint atual:** `bd8e420` (Parte 3, A-08 e validação na imagem da publicação); anterior: `ccb541a` (V0.1 Parte 3)  
-**Depois (2026-12-25):** navegação por gestos e tela adaptativa (ADR-016), sem teste em aparelho e sem APK novo.  
+**Depois (2026-12-25):** navegação por gestos e tela adaptativa (ADR-016), sem teste em aparelho; APK de teste `versionCode` 26122507 entregue ao proprietário.  
 **Status de implementação:** V0.1 Partes 1, 2 e 3 implementadas em `feat/simulador-vulkan` (ADR-014). **Nada foi executado em aparelho ou emulador**; teste funcional e *benchmarks* adiados pelo proprietário e **não aprovados**. O simulador do app continua no Canvas 2D. `REV-07` encaminhada ao Antigravity ([`14`](./14-INSTRUCOES-ANTIGRAVITY.md)); partes seguintes, Vulkan Compute, motores científicos e merge na `main` sem autorização.
 
 > [!IMPORTANT]
