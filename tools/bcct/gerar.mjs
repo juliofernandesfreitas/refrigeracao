@@ -17,6 +17,7 @@ import { spawnSync } from 'node:child_process';
 import { mkdtempSync, readFileSync, writeFileSync, rmSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join, relative, sep } from 'node:path';
+import { contarTestes } from './medicao.mjs';
 
 const raiz = process.cwd();
 const vitest = join(raiz, 'node_modules', 'vitest', 'vitest.mjs');
@@ -46,12 +47,12 @@ const rel = (n) => relative(raiz, n).split(sep).join('/');
 const porArquivo = j.testResults.map((t) => ({ arquivo: rel(t.name), testes: t.assertionResults.length }));
 const soma = (f) => porArquivo.filter((x) => f(x.arquivo)).reduce((s, x) => s + x.testes, 0);
 const ADVERSARIAIS = ['tests/bcct/adversariais.test.ts', 'tests/bcct/complementacao.test.ts', 'tests/bcct/correcoes-l.test.ts'];
+const contagem = contarTestes(medida.saida, j.numTotalTests);
 const hoje = new Date().toISOString().slice(0, 10);
 const medicao = {
   data: hoje,
   total: j.numTotalTests,
-  passaram: j.numPassedTests,
-  falharam: j.numFailedTests,
+  ...contagem,
   bcct: soma((a) => a.startsWith('tests/bcct/')),
   adversariais: soma((a) => ADVERSARIAIS.includes(a)),
   arquivos: porArquivo.length,
@@ -59,7 +60,7 @@ const medicao = {
   procedencia: `npm test (vitest com o relatório JSON) medido por tools/bcct/gerar.mjs em ${hoje}, neste computador; adversariais = ${ADVERSARIAIS.join(', ')}; a duração é a do vitest e não descreve o celular`,
 };
 writeFileSync(join(raiz, 'docs/bcct/observatorio/medicao-testes.json'), `${JSON.stringify(medicao, null, 1)}\n`);
-console.log(`   ${medicao.total} testes (${medicao.passaram} passaram, ${medicao.falharam} falharam), ${medicao.bcct} da BCCT, ${medicao.adversariais} adversariais, ${medicao.arquivos} arquivos, ${duracao} s`);
+console.log(`   ${medicao.total} testes (${medicao.passaram} passaram, ${medicao.falhas_esperadas} falhas esperadas, ${medicao.falharam} falharam, ${medicao.ignorados} ignorados), ${medicao.bcct} da BCCT, ${medicao.adversariais} adversariais, ${medicao.arquivos} arquivos, ${duracao} s`);
 
 console.log('3. gerando de novo com a medição');
 gerar();

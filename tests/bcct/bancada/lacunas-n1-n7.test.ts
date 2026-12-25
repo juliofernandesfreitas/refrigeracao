@@ -7,8 +7,8 @@ import { readFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { afterAll, describe, expect, it } from 'vitest';
 import { PASTA_LACRES, PASTA_ORACULOS } from '../../../tools/bcct/bancada/contratos';
-import { limitesDaMetrica, mesmaEscala } from '../../../tools/bcct/bancada/medidas';
-import { aberto, cenarioReal, cenarioReservado, lacrado, ler, limpar, regras, unicas, type Doc } from './ajudantes';
+import { familiasNoNome, mesmaEscala } from '../../../tools/bcct/bancada/medidas';
+import { aberto, cenarioReal, cenarioReservado, lacrado, ler, limpar, medida, regras, unicas, type Doc } from './ajudantes';
 
 afterAll(limpar);
 
@@ -59,9 +59,9 @@ describe('N1 · resultado superado continua sujeito ao lacre e ao vínculo', () 
   });
 });
 
-describe('N2 e N3 · limite da métrica conforme o nome', () => {
-  const continua = (metrica: string, valor: number) => regras('resultado', (d) => { Object.assign(d, { metrica, tipo_de_metrica: 'continua', numerador: null, valor, grz: 'GRZ-0001', unidade: 'kPa', intervalo: semIntervalo }); });
-  const calibracao = (metrica: string, valor: number) => regras('resultado', (d) => { Object.assign(d, { metrica, tipo_de_metrica: 'calibracao', natureza_do_escore: 'probabilidade-em-avaliacao', numerador: null, valor, intervalo: semIntervalo }); });
+describe('N2 e N3 · limite da métrica (desde a 0.3, pela família e pela conta declaradas)', () => {
+  const continua = (metrica: string, valor: number, conta = 'nenhuma') => regras('resultado', (d) => { Object.assign(d, { ...medida(metrica, 'rmse', conta), tipo_de_metrica: 'continua', numerador: null, valor, grz: 'GRZ-0001', unidade: 'kPa', intervalo: semIntervalo }); });
+  const calibracao = (metrica: string, valor: number, conta = 'nenhuma') => regras('resultado', (d) => { Object.assign(d, { ...medida(metrica, 'brier', conta), tipo_de_metrica: 'calibracao', natureza_do_escore: 'probabilidade-em-avaliacao', numerador: null, valor, intervalo: semIntervalo }); });
 
   it('grandeza medida e prefixo não tiram o limite', () => {
     expect(continua('rmse-diferenca-ar-evaporacao', -5)).toEqual(['metrica-fora-do-limite']);
@@ -70,12 +70,15 @@ describe('N2 e N3 · limite da métrica conforme o nome', () => {
     expect(continua('rmse-diferenca-ar-evaporacao', 5)).toEqual([]);
     expect(calibracao('indice-brier', 0.2)).toEqual([]);
   });
-  it('conta feita sobre a métrica não tem limite', () => {
-    for (const m of ['brier-skill-score', 'delta-brier', 'brier-multiclasse']) expect(calibracao(m, -0.4), m).toEqual([]);
-    for (const m of ['rmse-reducao', 'reducao-do-rmse', 'rmse-diferenca-ar-evaporacao-reducao']) expect(continua(m, -3), m).toEqual([]);
+  it('conta feita sobre a métrica pode ser negativa', () => {
+    expect(calibracao('brier-skill-score', -0.4, 'reducao-relativa')).toEqual([]);
+    expect(calibracao('delta-brier', -0.4, 'diferenca')).toEqual([]);
+    for (const m of ['rmse-reducao', 'reducao-do-rmse', 'rmse-diferenca-ar-evaporacao-reducao']) expect(continua(m, -3, 'diferenca'), m).toEqual([]);
   });
-  it.each(['brier', 'indice-brier', 'brier-por-falha', 'rmse', 'rmse-diferenca-ar-evaporacao', 'diferenca-ar-evaporacao-rmse', 'log-loss', 'log-loss-medio'])('%s tem limite', (m) => { expect(limitesDaMetrica(m)).toBeDefined(); });
-  it.each(['brier-skill-score', 'delta-brier', 'diferenca-de-rmse', 'rmse-variacao', 'razao-brier', 'delta-log-loss', 'log-rmse', 'vies', 'erro-medio', 'especerto'])('%s não tem', (m) => { expect(limitesDaMetrica(m)).toBeUndefined(); });
+  it.each([
+    ['indice-brier', ['brier']], ['brier-por-falha', ['brier']], ['brier-multiclasse', ['brier-multiclasse']], ['diferenca-ar-evaporacao-rmse', ['rmse']],
+    ['log-loss-medio', ['log-loss']], ['log-rmse', ['rmse']], ['razao-mae-rmse', ['rmse', 'mae']], ['vies', []], ['especerto', []],
+  ])('%s cita %j', (m, familias) => { expect(familiasNoNome(m)).toEqual(familias); });
 });
 
 describe('N4 · quem viu os casos do lacre', () => {

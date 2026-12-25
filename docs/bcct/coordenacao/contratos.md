@@ -1,6 +1,6 @@
-# Contratos entre as frentes · versão 0.2 (aceita)
+# Contratos entre as frentes · versão 0.3 (proposta)
 
-Fase 1 da etapa R ([BCCT-16](../BCCT-16-PROTOCOLO-MULTIAGENTE.md) §5.5). Escritos pela frente R-A e corrigidos em 2026-12-25 depois da revisão da R-B sobre a 0.1 (commit `7d1c106`); a resposta a cada achado está em [`revisoes/F1-resposta-r-a.md`](revisoes/F1-resposta-r-a.md), junto com as seis brechas que a sessão integradora achou no commit `151d201`, também corrigidas, e com as sete lacunas (N1 a N7) da segunda revisão da R-B, sobre o `6d7729d`. **Aceitos pelo Júlio em 2026-12-25**, depois da checagem da R-B sobre o `981cdfb`. Mudança agora só com versão nova, aceite das duas frentes e registro ([BCCT-16](../BCCT-16-PROTOCOLO-MULTIAGENTE.md) §5.5). Nenhum dado científico foi produzido: os exemplos são fictícios.
+Fase 1 da etapa R ([BCCT-16](../BCCT-16-PROTOCOLO-MULTIAGENTE.md) §5.5). Escritos pela frente R-A e corrigidos em 2026-12-25 depois da revisão da R-B sobre a 0.1 (commit `7d1c106`); a resposta a cada achado está em [`revisoes/F1-resposta-r-a.md`](revisoes/F1-resposta-r-a.md), junto com as seis brechas que a sessão integradora achou no commit `151d201`, também corrigidas, e com as sete lacunas (N1 a N7) da segunda revisão da R-B, sobre o `6d7729d`. **A 0.2 foi aceita pelo Júlio em 2026-12-25**, depois da checagem da R-B sobre o `981cdfb`. A **0.3**, da Fase 2, corrige os casos de borda A1 a A7 (RSV-0083 a RSV-0086) e espera a conferência da R-B: [`revisoes/F2-casos-de-borda-r-a.md`](revisoes/F2-casos-de-borda-r-a.md). Mudança só com versão nova, aceite das duas frentes e registro ([BCCT-16](../BCCT-16-PROTOCOLO-MULTIAGENTE.md) §5.5). Nenhum dado científico foi produzido: os exemplos são fictícios.
 
 | Contrato | Esquema | Quem escreve o documento real |
 |---|---|---|
@@ -12,23 +12,24 @@ Fase 1 da etapa R ([BCCT-16](../BCCT-16-PROTOCOLO-MULTIAGENTE.md) §5.5). Escrit
 | C6 · Resultado | [`resultado`](../../../tools/bcct/bancada/contratos/resultado.schema.json) | R-A |
 | C7 · Lacre do conjunto reservado (novo) | [`lacre`](../../../tools/bcct/bancada/contratos/lacre.schema.json) | Júlio ou integração |
 
-As partes comuns estão em [`comum`](../../../tools/bcct/bancada/contratos/comum.schema.json), que reutiliza `bcct/esquemas/comum.schema.json` sem alterá-lo. Há um exemplo de cada contrato em [`tests/bcct/bancada/exemplos/`](../../../tests/bcct/bancada/exemplos/). As regras que o esquema não alcança estão em [`contratos.ts`](../../../tools/bcct/bancada/contratos.ts) e [`medidas.ts`](../../../tools/bcct/bancada/medidas.ts), com testes em [`contratos.test.ts`](../../../tests/bcct/bancada/contratos.test.ts), [`probes-r-b.test.ts`](../../../tests/bcct/bancada/probes-r-b.test.ts), [`brechas-integracao.test.ts`](../../../tests/bcct/bancada/brechas-integracao.test.ts) e [`lacunas-n1-n7.test.ts`](../../../tests/bcct/bancada/lacunas-n1-n7.test.ts).
+As partes comuns estão em [`comum`](../../../tools/bcct/bancada/contratos/comum.schema.json), que reutiliza `bcct/esquemas/comum.schema.json` sem alterá-lo. Há um exemplo de cada contrato em [`tests/bcct/bancada/exemplos/`](../../../tests/bcct/bancada/exemplos/). As regras que o esquema não alcança estão em [`contratos.ts`](../../../tools/bcct/bancada/contratos.ts) e [`medidas.ts`](../../../tools/bcct/bancada/medidas.ts), com testes em [`contratos.test.ts`](../../../tests/bcct/bancada/contratos.test.ts), [`probes-r-b.test.ts`](../../../tests/bcct/bancada/probes-r-b.test.ts), [`brechas-integracao.test.ts`](../../../tests/bcct/bancada/brechas-integracao.test.ts), [`lacunas-n1-n7.test.ts`](../../../tests/bcct/bancada/lacunas-n1-n7.test.ts) e [`casos-de-borda-a1-a7.test.ts`](../../../tests/bcct/bancada/casos-de-borda-a1-a7.test.ts).
 
 ## O que cada contrato impede
 
-- **Todos.** Versão nova sem apontar a anterior e o motivo; documento real sem a versão no nome do arquivo; ferramenta de IA sem modelo declarado ou com modelo adivinhado (use “não exposto pelo ambiente”); documento real escrito por outra frente; fonte que não está em `bcct/fontes/`. **Em documento congelado,** também: local “a confirmar”, “pendente”, “TBD” ou “p. ?”; fonte sem acesso direto; fonte não vigente sem nota que diga por que serve. Documento proposto pode citar fonte ainda não aberta.
+- **Todos.** Versão nova sem apontar a anterior e o motivo; documento real sem nome próprio ou sem a versão no nome do arquivo; ferramenta de IA sem modelo declarado ou com modelo adivinhado (use “não exposto pelo ambiente”); documento real escrito por outra frente; fonte que não está em `bcct/fontes/`. **Em documento congelado ou superado,** também: local “a confirmar”, “pendente”, “TBD” ou “p. ?”; fonte sem acesso direto; fonte não vigente sem nota que diga por que serve. Documento proposto pode citar fonte ainda não aberta.
 - **C2.** Saída igual ao script; arquivo alterado depois do hash; script que usa a implementação avaliada, ou CoolProp e REFPROP sem declarar; independência exagerada (CoolProp vai no máximo até “implementacao”; REFPROP, até “dados”); dado publicado sem a situação dos direitos; coluna, unidade, tolerância ou domínio que não batem com o arquivo de saída; tolerância relativa em coluna de zero arbitrário (°C).
 - **C3.** Sentido sem fonte; linha repetida em vez de divergência declarada; magnitude com sinal contrário; “sem-mudanca” com variação que não é nula nem cabe numa tolerância declarada com fonte; tabela congelada sem busca de evidência contrária.
 - **C4.** Conversão errada para incerteza-padrão, constante ou em função da leitura; Tipo A com graus de liberdade infinitos; fator k que passa do limite da distribuição; abrangência declarada que não combina com k; °C, °F ou porcentagem como unidade de incerteza; incerteza e leitura em escalas diferentes (Pa com kPa; K com °C vale); correlação esquecida entre leituras do mesmo instrumento ou da mesma referência de calibração; matriz de correlação impossível.
-- **C6.** Caso simulado apresentado como validação; classe que não combina com a independência; oráculo inexistente, trocado ou não congelado; domínio avaliado que não cabe no do oráculo, nos eixos, nas categorias ou por entrar em região excluída; estimativa fora do próprio intervalo sem explicação; métrica conhecida com valor impossível; casos excluídos sem conta; valor ou intervalo que não sai da contagem; zero no lugar de “não medido”; Wilson em casos dependentes; índice heurístico tratado como probabilidade; resultado de conjunto reservado sem lacre aberto.
+- **C6.** Caso simulado apresentado como validação; classe que não combina com a independência; oráculo inexistente, trocado ou não congelado; domínio avaliado que não cabe no do oráculo, nos eixos, nas categorias ou por entrar em região excluída; estimativa fora do próprio intervalo sem explicação; métrica com valor impossível para a família e a transformação declaradas; família que contradiz o nome; casos excluídos sem conta; valor ou intervalo que não sai da contagem; zero no lugar de “não medido”; Wilson em casos dependentes; índice heurístico tratado como probabilidade; resultado de conjunto reservado sem lacre aberto.
 - **C7.** Lacre que pula estado ou volta atrás; abertura escrita por IA ou por frente que não seja `julio`; oráculos que não somam os casos do lacre; lacre com casos sem dizer quem os escreveu ou viu; caso, sal ou hash de oráculo dentro do documento.
 
 ## Como as versões são guardadas
 
-- **Uma versão, um arquivo.** O documento real termina em `-v<versão>.yaml` (`oraculo-x-v1.yaml`, `reservado-v3.yaml`). O validador recusa outro nome (`versao-fora-do-nome`). A saída e o script de uma versão nova do C2 também vão em arquivos novos.
+- **Uma versão, um arquivo.** O documento real tem um nome e termina em `-v<versão>.yaml` (`oraculo-x-v1.yaml`, `reservado-v3.yaml`). O validador recusa outro nome (`versao-fora-do-nome`). A saída e o script de uma versão nova do C2 também vão em arquivos novos.
 - **Arquivo citado por hash não muda**, nem para marcar `superado`. Quem mostra que um C2 ou C7 foi superado é a versão seguinte, em `substitui`.
 - **Resultado superado passa pelas mesmas conferências.** Ele cita a versão do oráculo e do lacre que usou, e ela continua guardada: versão nova não quebra resultado antigo. Gravar por cima da antiga quebra, e o validador acusa.
-- **Uma exceção:** se a fonte deixou de ser vigente depois do congelamento, o resultado superado continua válido. O que não foi superado passa a ser recusado e pede versão nova do oráculo.
+- **`superado` é o congelado que foi substituído.** Não tem domínio, fonte nem direitos pendentes. Proposta abandonada continua `proposto`.
+- **Uma exceção:** se a fonte deixou de ser vigente depois do congelamento, o resultado superado continua válido, e também o que ele cita, em qualquer nível (por exemplo, o oráculo da calibração). O que não foi superado passa a ser recusado e pede versão nova do oráculo.
 
 ## Classes de resultado (C6)
 
@@ -53,9 +54,16 @@ As classes seguem o [BCCT-12](../BCCT-12-ARQUITETURA-DE-CONSUMO-DO-CONHECIMENTO.
 ## Estimativa, intervalo e limites da métrica
 
 - **Wilson** sempre contém a proporção amostral, e a conta é refeita. Nos outros métodos, a estimativa pode sair do intervalo: por exemplo, no percentil do bootstrap com viés ou numa estimativa ponderada por estrato. O contrato aceita isso só com `estimativa_fora_justificativa`. O teste traz um caso com ECE em que a exclusão é demonstrada por conta exata.
-- **Limites**, no valor e no intervalo: `brier` e `ece` entre 0 e 1; `rmse`, `mse`, `mae` e `log-loss` a partir de 0. Valem com o nome da métrica em qualquer posição (`rmse-pressao`, `indice-brier`).
-- **Sem limite:** viés, métrica fora dessa lista e conta feita sobre a métrica. O nome mostra a conta de três jeitos: `skill` ou `multiclasse` em qualquer posição; `ganho`, `reducao`, `melhoria`, `diferenca`, `delta`, `variacao`, `vies`, `razao`, `soma` ou `log` colado antes da métrica (`delta-brier`, `reducao-do-rmse`); ou uma dessas palavras fechando o nome (`rmse-reducao`).
-- No meio do nome, a mesma palavra é a grandeza medida, e o limite vale: `rmse-diferenca-ar-evaporacao` não pode ser negativo; `rmse-diferenca-ar-evaporacao-reducao` pode.
+- **Limites**, no valor e no intervalo, saem de dois campos que o resultado declara, e não do nome:
+
+| `familia_da_metrica` | `nenhuma` | `diferenca` (a − b) | `razao` (a ÷ b) | `reducao-relativa` (1 − a ÷ b) | `logaritmo` |
+|---|---|---|---|---|---|
+| `brier`, `ece` | 0 a 1 | −1 a 1 | a partir de 0 | até 1 | sem limite |
+| `brier-multiclasse` (soma sobre as classes) | 0 a 2 | −2 a 2 | a partir de 0 | até 1 | sem limite |
+| `log-loss`, `rmse`, `mse`, `mae` | a partir de 0 | sem limite | a partir de 0 | até 1 | sem limite |
+| `outra` (viés, acerto) | sem limite | sem limite | sem limite | sem limite | sem limite |
+
+- O nome continua livre, mas não pode contradizer a família: `rmse-pressao` declarado como `outra` é recusado. Média entre casos ou falhas é `nenhuma`. *Skill score* é `reducao-relativa`.
 
 ## Conjunto reservado e C7
 
@@ -81,7 +89,18 @@ A lista orienta os nomes e não limita. Os da PQ-03 na versão 0.1: `temperatura
 
 ## Pendências de GRZ
 
-O registro tem hoje GRZ-0001 a 0005 e GRZ-0010 a 0012. O eixo de um domínio exige GRZ, e **faltam** as de: diferença de temperatura (superaquecimento, subresfriamento, ΔT do ar), pressão manométrica e diferença de pressão, corrente, tensão, potência elétrica, capacidade frigorífica, vazão mássica, COP, umidade relativa e absoluta. Nenhuma foi criada aqui. **Sem elas, um C2 ou C4 com esses eixos não pode ser congelado, e um C6 também não.** Criá-las cabe à R-A (BCCT-16 §5.4) e fica para tarefa autorizada.
+O registro tem hoje GRZ-0001 a 0005 e GRZ-0010 a 0015. O eixo de um domínio exige GRZ. A Fase 2 criou três, com apoio na brochura do SI: **diferença de temperatura** (GRZ-0013: superaquecimento, subresfriamento, ΔT do ar), **corrente** (GRZ-0014) e **tensão** (GRZ-0015).
+
+**Faltam**, porque a brochura do SI não as define e nenhuma outra fonte aberta no registro foi achada para elas:
+
+| Grandeza | Por que uma genérica não serve |
+|---|---|
+| Pressão manométrica e diferença de pressão | Mesma unidade da pressão absoluta; trocá-las desloca o valor em cerca de uma atmosfera |
+| Potência elétrica ativa e capacidade frigorífica | As duas em W: “potência” genérica deixaria confundir uma com a outra |
+| Vazão mássica, COP | O COP depende da fronteira do sistema e do que entra na potência |
+| Umidade relativa e umidade absoluta | Adimensionais, com definições próprias |
+
+**Sem elas, um C2 ou C4 com esses eixos não pode ser congelado, e um C6 também não.** A R-B abre e registra a fonte da definição; a R-A cria a GRZ (BCCT-16 §5.3 e §5.4).
 
 A pressão absoluta (GRZ-0001) não serve para leitura de manômetro.
 
@@ -110,18 +129,17 @@ JCGM 100:2008, aberto em 2026-12-25 pelo endereço registrado em `bcct/fontes/JC
 - O hash mostra que o arquivo não mudou em relação ao documento. Trocar os dois juntos só aparece no histórico do Git.
 - O validador vê um documento por vez: que a versão 2 parte mesmo da versão 1, inclusive no lacre, só o histórico do Git mostra.
 - O autor é declarado, não provado. O validador recusa a combinação errada, não a declaração falsa.
-- Unidade de grandeza sem GRZ só é conferida contra °C, °F, porcentagem e temperatura em `F` ou `C`.
+- Unidade de grandeza sem GRZ só é conferida contra °C, °F, porcentagem e temperatura em `F` ou `C`. A leitura de temperatura em °C é aceita quando o nome tem “temperatura” e não indica diferença, queda, aumento ou variação.
 - O grau dos oráculos lacrados é declarado, não provado: ninguém vê o oráculo antes da abertura. Provar depende de conferir o arquivo ao abrir.
 - O domínio de um oráculo reservado não é comparado com o do resultado, porque não é público.
 - Domínio avaliado inteiro em `dominio_pendencias` não é comparado; o documento não pode ser congelado.
 - O validador não confere a categoria declarada no C2 contra as colunas de rótulo do arquivo de saída.
-- Métrica conhecida escrita com outro nome (`raiz-do-erro-quadratico-medio`) escapa dos limites. O contrário também acontece: `rmse-reducao-relativa` não segue a convenção e fica com limite; escreva `reducao-do-rmse`.
+- Família e transformação são declaradas. O validador confere a família contra o nome; a transformação errada, ou `outra` numa métrica conhecida de nome diferente, só a revisão vê.
 - O validador não avisa que um resultado novo cita uma versão antiga do oráculo quando já há outra.
 - `acesso_aos_casos` é declarado: o validador exige ao menos um nome, não que a lista esteja completa.
 - C4 soma as partes linearmente e não aceita distribuição assimétrica nem trapezoidal.
 - Referência de calibração igual só é percebida quando o texto é igual.
 - Bootstrap e intervalo estratificado têm a forma conferida, não os números: refazê-los exige os casos, que são da Fase 2.
-- Casos de borda conhecidos, achados pela R-B: RSV-0083 a RSV-0086 no [Quadro de Ressalvas](../ressalvas/quadro.md).
 - Documento que passa aqui está bem formado, não cientificamente certo.
 
 ## Histórico
@@ -133,3 +151,4 @@ JCGM 100:2008, aberto em 2026-12-25 pelo endereço registrado em `bcct/fontes/JC
 | 0.2, corrigida | 2026-12-25 | Seis brechas achadas pela sessão integradora no `151d201`. Continua 0.2 porque a proposta ainda não foi aceita e não há documento real; o C7 ganhou o campo `oraculos`, e o intervalo do C6, `estimativa_fora_justificativa` |
 | 0.2, segunda correção | 2026-12-25 | Sete lacunas da segunda revisão da R-B (N1 a N7), sobre o `6d7729d`: guarda das versões, resultado superado, nome das métricas, acesso ao lacre, tolerância em °C, escala da leitura e limite do lacre na regressão. Nenhum campo novo |
 | 0.2, aceita | 2026-12-25 | Aceite do Júlio, com quatro decisões ([BCCT-16](../BCCT-16-PROTOCOLO-MULTIAGENTE.md) §8). Nenhuma regra mudou |
+| 0.3 | 2026-12-25 | Casos de borda A1 a A7 da R-B. O C6 ganha `familia_da_metrica` e `transformacao`; antes, o limite era deduzido do nome. `superado` passa a ter as exigências do congelado. Os outros contratos só mudam o número. Documento 0.2 não é aceito pela 0.3, e não existe nenhum real |

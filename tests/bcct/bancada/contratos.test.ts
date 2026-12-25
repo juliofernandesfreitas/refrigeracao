@@ -9,7 +9,7 @@ import { join } from 'node:path';
 import { CONTRATOS, PASTA_CONTRATOS, PASTA_EXEMPLOS, PASTA_ORACULOS, PASTA_RESULTADOS, temPendencia, validarArquivo, validarContrato } from '../../../tools/bcct/bancada/contratos';
 import { abrangencia, divisor, semidefinidaPositiva, wilson95 } from '../../../tools/bcct/bancada/medidas';
 import { RAIZ } from '../amostras';
-import { aberto, caminho, cenarioReal, cenarioReservado, copia, experimental, lacrado, ler, limpar, regras, unicas, validacao, type Doc } from './ajudantes';
+import { aberto, caminho, cenarioReal, cenarioReservado, copia, experimental, lacrado, ler, limpar, medida, regras, unicas, validacao, type Doc } from './ajudantes';
 
 afterAll(limpar);
 
@@ -411,16 +411,16 @@ describe('C6 · resultado', () => {
   });
 
   it('métrica contínua: valor com unidade, sem numerador e sem Wilson', () => {
-    const rmse = (d: Doc) => { Object.assign(d, { metrica: 'rmse', tipo_de_metrica: 'continua', numerador: null, valor: 1.7, grz: 'GRZ-0001', unidade: 'kPa', intervalo: { ...semIntervalo } }); };
+    const rmse = (d: Doc) => { Object.assign(d, { ...medida('rmse', 'rmse'), tipo_de_metrica: 'continua', numerador: null, valor: 1.7, grz: 'GRZ-0001', unidade: 'kPa', intervalo: { ...semIntervalo } }); };
     expect(r(rmse)).toEqual([]);
     expect(r((d) => { rmse(d); d.unidade = '%'; })).toEqual(['unidade-invalida']);
     expect(r((d) => { rmse(d); d.valor = null; })).toEqual(['valor']);
     expect(r((d) => { rmse(d); d.intervalo = { metodo: 'wilson', nivel: 0.95, inferior: 1, superior: 2, semente: null, justificativa: 'teste' }; })).toEqual(['intervalo']);
-    expect(r((d) => { rmse(d); d.metrica = 'brier'; d.valor = 0.2; })).toEqual(['metrica-de-calibracao']);
+    expect(r((d) => { rmse(d); Object.assign(d, medida('brier', 'brier')); d.valor = 0.2; })).toEqual(['metrica-de-calibracao']);
   });
 
   it('índice heurístico não vira probabilidade; “calibrada” exige a medição com casos observados', () => {
-    const brier = (d: Doc) => { Object.assign(d, { metrica: 'brier', tipo_de_metrica: 'calibracao', natureza_do_escore: 'probabilidade-em-avaliacao', numerador: null, valor: 0.2, intervalo: { ...semIntervalo } }); };
+    const brier = (d: Doc) => { Object.assign(d, { ...medida('brier', 'brier'), tipo_de_metrica: 'calibracao', natureza_do_escore: 'probabilidade-em-avaliacao', numerador: null, valor: 0.2, intervalo: { ...semIntervalo } }); };
     expect(r(brier)).toEqual([]);
     expect(r((d) => { brier(d); d.natureza_do_escore = 'heuristica-nao-calibrada'; })).toEqual(['heuristica-nao-e-probabilidade']);
     expect(r((d) => { d.natureza_do_escore = 'probabilidade-calibrada'; })).toEqual(['calibracao-sem-evidencia']);

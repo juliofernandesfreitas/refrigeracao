@@ -1,0 +1,30 @@
+id: GRZ-0014
+tipo: grandeza
+titulo: "Corrente elétrica"
+versao: 1
+situacao: Analisada
+natureza: consolidado
+revisao: R0
+estado:
+  conteudo: E2
+  validacao: VC0
+  autorizacao: A0
+no_principal: TX-22.1
+nos_secundarios: [TX-27.1]
+simbolo: I
+especie: corrente-eletrica
+dimensao:
+  corrente_eletrica: 1
+unidade_si: "A"
+unidades_aceitas:
+  - unidade: "mA"
+    fator: 0.001
+fontes:
+  - ref: BIPM-SI-2019
+    local: "grandeza de base, Tabela 2, p. 126; definição do ampere, p. 128"
+notas: "Grandeza de base do SI. Em corrente alternada, dizer se o valor é eficaz, de pico ou médio, de qual fase e em que condição de carga: isso é do documento, não da GRZ."
+historico:
+  - versao: 1
+    data: "2026-12-25"
+    por: Claude Code
+    nota: "Criada na Fase 2 da etapa R (RSV-0080), com a fonte aberta. Necessária aos eixos da PQ-03."

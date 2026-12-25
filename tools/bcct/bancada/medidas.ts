@@ -38,22 +38,27 @@ export const tentarUnidade = (t: string): Unidade | null => { try { return lerUn
 /** Um passo vale o mesmo nas duas unidades? K e °C, sim; Pa e kPa, não. Unidade que não se lê só combina com ela mesma. */
 export function mesmaEscala(a: string, b: string): boolean {
   const [u, v] = [tentarUnidade(a), tentarUnidade(b)];
-  return u && v ? u.fator === v.fator && u.dim.join() === v.dim.join() : a.trim() === b.trim();
+  // Fator de unidade composta sai de conta em ponto flutuante: 0,001/0,01³ não dá 1000 exato.
+  return u && v ? Math.abs(u.fator - v.fator) <= 1e-12 * u.fator && u.dim.join() === v.dim.join() : a.trim() === b.trim();
 }
 
-/** Escritas de temperatura fora do K e de porcentagem, que nenhuma grandeza sem GRZ justifica. */
+/** Escritas de temperatura fora do K e de porcentagem, recusadas em grandeza sem GRZ; a exceção é a leitura em °C, abaixo. */
+/** Valor de temperatura, e não diferença: só nele cabe a escala deslocada (BIPM-SI-2019, §2.3.4, p. 136). */
+const ehValorDeTemperatura = (nome: string) => /temperatura/i.test(nome) && !/diferen[çc]a|queda|aumento|eleva[çc][ãa]o|varia[çc][ãa]o|delta|Δ|gradiente|taxa/i.test(nome);
 const RE_ESCRITA_RECUSADA = /[°º%]|\bdeg|celsius|fahrenheit|rankine|por ?cento|percent/i;
 
 export interface Medida { nome: string; grz: string | null; grz_justificativa?: string; unidade: string }
 
 /**
  * A unidade serve para a grandeza? Com GRZ, só as unidades que ela declara. Sem GRZ, com justificativa: qualquer uma, menos
- * porcentagem e escala de temperatura; “C” e “F” são coulomb e farad, e não servem para temperatura.
+ * porcentagem e escala de temperatura (a leitura de um valor de temperatura pode ser em °C); “C” e “F” são coulomb e
+ * farad, e não servem para temperatura.
  * `variacao`: incerteza ou diferença, em que a escala deslocada (°C) não cabe.
  */
 export function problemaDaUnidade(raiz: string, m: Medida, variacao: boolean): { tipo: 'grz' | 'unidade'; mensagem: string } | null {
   if (m.grz === null) {
     if (!m.grz_justificativa) return { tipo: 'grz', mensagem: `${m.nome}: grz nulo exige grz_justificativa` };
+    if (!variacao && m.unidade.trim() === '°C' && ehValorDeTemperatura(m.nome)) return null;
     if (RE_ESCRITA_RECUSADA.test(m.unidade)) return { tipo: 'unidade', mensagem: `“${m.unidade}”: use K para temperatura e fração no lugar de porcentagem` };
     if (/temperatura/i.test(m.nome) && /^[CF]$/.test(m.unidade.trim())) return { tipo: 'unidade', mensagem: `“${m.unidade}” é ${m.unidade.trim() === 'C' ? 'coulomb' : 'farad'}, não temperatura: use K` };
     return null;
@@ -163,19 +168,28 @@ export function foraDoDominio(avaliado: Dominio, oraculo: Dominio, pendentes: Re
 
 // ------------------------------------------------------------------------------------------------ métricas
 
-/** Métricas com limite matemático, em qualquer posição do nome (indice-brier, rmse-pressao); as outras não têm limite. */
-const LIMITES_DA_METRICA: readonly { nome: RegExp; min: number; max: number }[] = [
-  { nome: /(?:^|-)(?:brier|ece)(?:-|$)/, min: 0, max: 1 },
-  { nome: /(?:^|-)(?:rmse|mse|mae|log-loss)(?:-|$)/, min: 0, max: Infinity },
-];
 /**
- * Conta feita sobre a métrica, que tira o limite: skill score e variação podem ser negativos; Brier somado nas classes vai
- * a 2. A posição separa a conta da grandeza medida. É conta quando a palavra vem colada antes da métrica (delta-brier,
- * diferenca-de-rmse) ou fecha o nome (rmse-reducao). No meio, é grandeza: rmse-diferenca-ar-evaporacao continua com limite.
+ * Maior valor de cada medida de base; todas começam em 0. Brier somado nas classes vai a 2: com uma previsão certa de
+ * uma classe e o caso em outra, sobram dois termos iguais a 1.
  */
-const CONTAS = 'ganho|reducao|melhoria|diferenca|delta|variacao|vies|razao|soma|log';
-const RE_DERIVADA = new RegExp(`(?:^|-)(?:skill|multiclasse)(?:-|$)|(?:^|-)(?:${CONTAS})-(?:d[aeo]-|no-)?(?:brier|ece|rmse|mse|mae|log-loss)(?:-|$)|-(?:${CONTAS})$`);
-export const limitesDaMetrica = (metrica: string) => (RE_DERIVADA.test(metrica) ? undefined : LIMITES_DA_METRICA.find((l) => l.nome.test(metrica)));
+const MAXIMO: Readonly<Record<string, number>> = { brier: 1, 'brier-multiclasse': 2, ece: 1, 'log-loss': Infinity, rmse: Infinity, mse: Infinity, mae: Infinity };
+export const FAMILIAS_DE_CALIBRACAO: readonly string[] = ['brier', 'brier-multiclasse', 'ece', 'log-loss'];
+
+/** O que a métrica pode valer, pela medida de base e pela conta feita sobre ela, as duas declaradas no documento. */
+export function limitesDaMetrica(familia: string, transformacao: string): { min: number; max: number } {
+  const max = MAXIMO[familia];
+  if (max === undefined || transformacao === 'logaritmo') return { min: -Infinity, max: Infinity };
+  if (transformacao === 'diferenca') return { min: -max, max };
+  if (transformacao === 'razao') return { min: 0, max: Infinity };
+  if (transformacao === 'reducao-relativa') return { min: -Infinity, max: 1 };
+  return { min: 0, max };
+}
+
+/** Famílias que o nome da métrica cita; vazio quando não cita nenhuma. A declarada precisa ser uma delas. */
+export function familiasNoNome(metrica: string): string[] {
+  const citadas = Object.keys(MAXIMO).filter((f) => new RegExp(`(?:^|-)${f}(?:-|$)`).test(metrica));
+  return citadas.includes('brier-multiclasse') ? citadas.filter((f) => f !== 'brier') : citadas;
+}
 
 // ------------------------------------------------------------------------------------------------ distribuições
 

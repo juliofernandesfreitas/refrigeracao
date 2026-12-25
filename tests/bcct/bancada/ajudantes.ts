@@ -59,6 +59,9 @@ export function cenarioReal(mudarOraculo: (d: Doc) => void = () => {}, csv = 'x,
 export const experimental = (d: Doc) => { d.origem = 'dado-publicado'; d.independencia = 'experimento'; d.direitos = { situacao: 'dominio-publico', nota: 'teste' }; delete d.script; };
 export const validacao = (d: Doc) => { d.classe = 'validacao-experimental'; d.independencia = 'experimento'; d.amostragem = 'casos-observados'; d.semente = null; };
 
+/** Família e conta que o C6 declara desde a 0.3; sem nada, a própria medida de base. */
+export const medida = (metrica: string, familia: string, transformacao = 'nenhuma') => ({ metrica, familia_da_metrica: familia, transformacao });
+
 const pessoa = { frente: 'julio', tipo: 'humano', ferramenta: null, modelo: null };
 export const lacrado = (d: Doc) => { Object.assign(d, { versao: 2, substitui: { versao: 1, motivo: 'teste' }, estado: 'lacrado', quantidade: 20, sha256: 'a'.repeat(64), data_do_lacre: '2026-12-25', acesso_aos_casos: ['R-B'], oraculos: [{ id: 'oraculo-reservado', versao: 1, independencia: 'implementacao', casos: 20 }] }); };
 export const aberto = (d: Doc) => { lacrado(d); Object.assign(d, { versao: 3, substitui: { versao: 2, motivo: 'teste' }, estado: 'aberto', autor: { ...pessoa }, autorizacao_abertura: { data: '2026-12-25', por: 'Júlio' } }); };
