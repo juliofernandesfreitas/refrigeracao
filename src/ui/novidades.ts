@@ -15,7 +15,7 @@ export interface Novidade {
 
 export const NOVIDADES: readonly Novidade[] = [
   {
-    id: '2026-12-25 05:50',
+    id: '2026-12-25 06:10',
     versao: '0.1.181',
     titulo: 'Tema novo: Manifold, com quatro abas',
     itens: [
@@ -26,6 +26,20 @@ export const NOVIDADES: readonly Novidade[] = [
       'Serviços › Histórico junta os atendimentos e as gravações numa lista só.',
       'A gravação e o botão Encerrar ficam numa faixa só, em cima das abas.',
       'Tem claro, escuro e automático. Para usar: Ajustes › Aparência › Manifold. Os outros temas continuam iguais.',
+    ],
+  },
+  {
+    id: '2026-12-25 06:00',
+    versao: '0.1.180',
+    titulo: 'Relógio: quatro temas novos de letra grande',
+    itens: [
+      'Aro: a borda da tela é o manômetro, azul na baixa e vermelho na alta.',
+      'Cor cheia: metade azul, metade vermelha, com os maiores números que cabem.',
+      'Ciclo: a borda é o circuito do gás, e cada número fica perto da peça dele.',
+      'Manômetro: mostrador claro de ponteiros, com a temperatura do fluido por dentro.',
+      'Neles, a pressão de alta acima do limite toma a tela inteira até você fechar.',
+      'Para escolher: no relógio, Sistema › Tema. Os temas antigos continuam lá.',
+      'Precisa da versão nova no relógio.',
     ],
   },
   {
