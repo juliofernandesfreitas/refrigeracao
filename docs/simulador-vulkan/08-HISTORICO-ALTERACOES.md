@@ -286,3 +286,13 @@ Pedida pelo proprietário: depois de tocar em "Atualizar", o Simulador mandava b
 - **Resultado:** com o APK 0.1.182 e as telas 0.1.183, o proprietário confirmou no celular que o botão aparece e que o simulador em Vulkan abre em tela cheia. Sem relato de desempenho.
 - **Sem explicação:** não se sabe se o 0.1.182 já estava instalado quando o app mandou baixar esse mesmo número. O código nativo do 182 e do 183 é idêntico.
 - **0.1.184:** Atualizações passa a dizer "em dia" quando o APK instalado basta, porque o número das telas pode ser maior.
+
+---
+
+## [Orientação comum para os agentes de IA] — 2026-12-25
+
+Pedida pelo proprietário. Só documentos; sem código, APK nem merge na `main`.
+
+- **Criados:** `AGENTS.md` (regras comuns e o que ler por tarefa), `CLAUDE.md` e `GEMINI.md` (entradas curtas).
+- **Atualizados:** `09` passa a dizer só o estado atual (o texto anterior está no Git, em `beb0127`); nota no início do `10`.
+- **A resolver depois:** as branches `bcct/**` têm `AGENTS.md` e `CLAUDE.md` próprios. Quando a BCCT for integrada à `main`, juntar os dois pares sem perder regra.

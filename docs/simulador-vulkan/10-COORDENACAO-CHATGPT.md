@@ -1,5 +1,8 @@
 # 10 — Coordenação entre Agentes e Estratégia de Entregas Incrementais
 
+> [!NOTE]
+> **Desde 2026-12-25:** o simulador está na `main`, e as regras comuns a todos os agentes estão em [`AGENTS.md`](../../AGENTS.md). Para o estado e a branch atuais, vale o [`09-HANDOFF.md`](./09-HANDOFF.md); as seções 3 e 10 abaixo citam a situação anterior.
+
 **Objetivo deste documento:** Alinhar a coordenação entre agentes de IA (**ChatGPT**, **Gemini**, **Claude Code**, **OpenAI Codex** e **Google Antigravity**) em torno de uma **estratégia de entregas incrementais orientadas a valor utilizável**, preservando integralmente a arquitetura aprovada (**Alternativa C Refinada** em [`02-ARQUITETURA-VULKAN.md`](./02-ARQUITETURA-VULKAN.md)) e o histórico do repositório.
 
 > [!IMPORTANT]
