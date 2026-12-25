@@ -26,10 +26,11 @@ function tabela(linhas: Doc[]): Doc {
   return d;
 }
 
-const { severidade: _, falhas_simultaneas: __, ...condicoes } = ler('tabela-de-sentidos').linhas[0].condicoes;
+/** C8 fictícia do exemplo (subresfriamento 5 K, corrente 10 A), com a mudança que o teste pedir. */
+const maquina = (mudar: (d: Doc) => void = () => {}) => { const doc = ler('maquina-sem-falha'); doc.id = 'maquina-ficticia'; mudar(doc); return { doc, caminho: caminho('maquina-sem-falha') }; };
 const pedido = (linhas: Doc[], mudar: Partial<PedidoDeBanco> = {}): PedidoDeBanco => ({
   tabela: tabela(linhas), caminho: caminho('tabela-de-sentidos'),
-  referencias: [{ id: 'maquina-ficticia', ficticio: true, condicoes, valores: { [SUB]: 5, [COR]: 10 } }],
+  referencias: [maquina()],
   ruido: { entradas: [SUB, COR].map((nome) => ({ nome, u: 0, distribuicao: 'normal', graus: Infinity })) },
   repeticoes: 1, semente: 5, ...mudar,
 });
@@ -87,7 +88,8 @@ describe('banco sintético', () => {
   it.each([['GRZ-0002', false], [null, false], ['GRZ-0013', true]])('fração de um valor em K, com grz %s: vale? %s', (grz, vale) => {
     const p = pedido([{ magnitude: mag('0.1', '1', 'relativa-a-referencia') }]);
     const indicador = (p.tabela as Doc).indicadores[0];
-    if (grz) { delete indicador.grz_justificativa; indicador.grz = grz; }
+    const valor = (p.referencias[0].doc as Doc).indicadores[0];
+    if (grz) for (const m of [indicador, valor]) { delete m.grz_justificativa; m.grz = grz; }
     const b = gerarBanco(RAIZ, p);
     expect(b.casos.find((c) => c.falha)?.valores[SUB]).toBe(vale ? 5.5 : undefined);
     if (!vale) expect(b.fora[0].motivo).toMatch(/fracao-de-temperatura/);
@@ -117,11 +119,24 @@ describe('banco sintético', () => {
     expect(b.resumo).toEqual({ casos: 4, sem_falha: 2, falhas_na_tabela: 2, falhas_com_caso: ['falha-de-exemplo'], falhas_sem_caso: ['outra-falha'] });
     expect(b).toMatchObject({ ficticio: true, semente: 5 });
   });
-  it('um dado fictício torna o banco fictício', () => expect(gerar([{}], { referencias: [{ id: 'm', ficticio: false, condicoes, valores: { [SUB]: 5, [COR]: 10 } }] }).ficticio).toBe(true));
+  it('indicador que a fonte da máquina sem falha não traz fica nulo, sem impedir os outros', () => {
+    const b = gerar([{}, { indicador: COR, magnitude: mag('2', 'A') }], { referencias: [maquina((d) => { d.indicadores.pop(); })] });
+    const motivo = { [COR]: expect.stringContaining('sem-valor-de-referencia') };
+    expect(b.casos.find((c) => !c.falha)).toMatchObject({ valores: { [SUB]: 5, [COR]: null }, sem_valor: motivo });
+    expect(b.casos.find((c) => c.falha)).toMatchObject({ valores: { [SUB]: 6, [COR]: null }, sem_valor: motivo, linhas: { [SUB]: 0 } });
+  });
+  it('falha em que nenhum indicador tem valor de partida fica fora, e não vira caso vazio', () => {
+    const b = gerar([{ indicador: COR, magnitude: mag('2', 'A') }], { referencias: [maquina((d) => { d.indicadores.pop(); })] });
+    expect(b.casos.every((c) => c.falha === null)).toBe(true);
+    expect(b.fora).toEqual([expect.objectContaining({ falha: 'falha-de-exemplo', motivo: expect.stringContaining('sem-valor-de-referencia') })]);
+  });
   it.each([
     ['indicador sem ruído declarado', { ruido: { entradas: [{ nome: SUB, u: 0, distribuicao: 'normal', graus: Infinity }] } }, /ruído/],
-    ['referência sem o indicador', { referencias: [{ id: 'm', ficticio: true, condicoes, valores: { [SUB]: 5 } }] }, /corrente-do-compressor/],
-    ['duas referências para as mesmas condições', { referencias: ['a', 'b'].map((id) => ({ id, ficticio: true, condicoes, valores: { [SUB]: 5, [COR]: 10 } })) }, /mesmas condições/],
+    ['máquina sem falha que o contrato C8 recusa', { referencias: [maquina((d) => { d.indicadores[0].valor = '6'; })] }, /conversao-errada/],
+    ['outro contrato no lugar da C8', { referencias: [{ doc: ler('tabela-de-sentidos'), caminho: caminho('tabela-de-sentidos') }] }, /C8/],
+    ['indicador em outra unidade', { referencias: [maquina((d) => { Object.assign(d.indicadores[1], { valor: '10000', unidade: 'mA' }); })] }, /corrente-do-compressor.*mA/],
+    ['indicador com outra grandeza', { referencias: [maquina((d) => { d.indicadores[1].grz = 'GRZ-0014'; delete d.indicadores[1].grz_justificativa; })] }, /corrente-do-compressor.*GRZ-0014/],
+    ['duas referências para as mesmas condições', { referencias: ['a', 'b'].map((id) => maquina((d) => { d.id = id; })) }, /mesmas condições/],
     ['repetições inválidas', { repeticoes: 0 }, /repetições/],
   ])('%s é recusado', (_nome, mudar, erro) => expect(() => gerar([{}], mudar as Partial<PedidoDeBanco>)).toThrow(erro));
   it('tabela que o validador recusa não gera banco', () => expect(() => gerar([{ magnitude: mag('-1', 'K') }])).toThrow(/sinal-incoerente/));

@@ -8,12 +8,14 @@
  * Caso simulado verifica e compara; não valida (BCCT-12 §7.9).
  */
 import { gerador } from './aleatorio';
-import { normal, validarContrato, type Condicoes, type Linha, type Tabela } from './contratos';
+import { normal, validarContrato, type Linha, type Maquina, type Tabela } from './contratos';
 import { sorteador, type Correlacao, type EntradaIncerta } from './incerteza';
 import { mesmaEscala } from './medidas';
 
-/** Máquina sem falha, nas condições de um grupo de linhas da tabela. Valores na unidade de cada indicador. */
-export interface Referencia { id: string; ficticio: boolean; condicoes: Omit<Condicoes, 'severidade' | 'falhas_simultaneas'>; valores: Readonly<Record<string, number>> }
+/** Máquina sem falha (contrato C8) e o caminho dela no repositório, para o validador. */
+export interface Referencia { doc: Maquina; caminho: string }
+/** `valores`: na unidade de cada indicador; `null` no que a fonte não traz. */
+interface Partida { id: string; valores: Readonly<Record<string, number | null>> }
 export interface PedidoDeBanco {
   tabela: Tabela;
   /** Caminho da tabela no repositório, para o validador. */
@@ -59,8 +61,12 @@ function semNumero(l: Linha, temperatura: boolean): string | null {
 
 export function gerarBanco(raiz: string, pedido: PedidoDeBanco): Banco {
   const { tabela, caminho, referencias, ruido, repeticoes, semente } = pedido;
-  const erros = validarContrato(raiz, tabela, caminho);
-  if (erros.length || tabela.contrato !== 'C3') throw new Error(`${caminho} não é uma C3 válida: ${erros.map((e) => `${e.regra} em ${e.local}`).join('; ')}`);
+  const exigir = (tipo: 'C3' | 'C8', doc: Tabela | Maquina, onde: string) => {
+    const erros = validarContrato(raiz, doc, onde);
+    if (erros.length || doc.contrato !== tipo) throw new Error(`${onde} não é uma ${tipo} válida: ${erros.map((e) => `${e.regra} em ${e.local}`).join('; ')}`);
+  };
+  exigir('C3', tabela, caminho);
+  for (const r of referencias) exigir('C8', r.doc, r.caminho);
   if (!Number.isInteger(repeticoes) || repeticoes < 1) throw new RangeError(`número de repetições inválido: ${repeticoes}`);
 
   const indicadores = tabela.indicadores.map((i) => i.id);
@@ -71,24 +77,29 @@ export function gerarBanco(raiz: string, pedido: PedidoDeBanco): Banco {
     if (!e) throw new RangeError(`${nome}: falta declarar o ruído; use u = 0 se não houver`);
     return { ...e, x: 0 };
   });
-  const porCondicao = new Map<string, Referencia>();
-  for (const r of referencias) {
-    for (const i of indicadores) if (!Number.isFinite(r.valores[i])) throw new RangeError(`referência ${r.id}: falta o valor de ${i}`);
-    const k = chave(r.condicoes);
-    if (porCondicao.has(k) || referencias.filter((y) => y.id === r.id).length > 1) throw new RangeError(`referência ${r.id}: outra já tem as mesmas condições ou o mesmo id`);
-    porCondicao.set(k, r);
+  const porCondicao = new Map<string, Partida>();
+  for (const { doc } of referencias) {
+    const valores = Object.fromEntries(tabela.indicadores.map((i) => {
+      const m = doc.indicadores.find((y) => y.id === i.id);
+      if (m && (m.grz !== i.grz || !mesmaEscala(m.unidade, i.unidade))) throw new RangeError(`referência ${doc.id}: ${i.id} está em ${m.unidade}, ${m.grz}; a tabela usa ${i.unidade}, ${i.grz}`);
+      return [i.id, m ? Number(m.valor) : null];
+    }));
+    const k = chave(doc.condicoes);
+    if (porCondicao.has(k) || referencias.filter((y) => y.doc.id === doc.id).length > 1) throw new RangeError(`referência ${doc.id}: outra já tem as mesmas condições ou o mesmo id`);
+    porCondicao.set(k, { id: doc.id, valores });
   }
+  const semPartida = (r: Partida): Record<string, string> => Object.fromEntries(indicadores.filter((i) => r.valores[i] === null).map((i) => [i, 'sem-valor-de-referencia: a fonte da máquina sem falha não traz este indicador']));
 
   const g = gerador(semente);
   const sortear = sorteador(entradas, ruido.correlacoes ?? [], g);
-  const ficticio = tabela.ficticio || referencias.some((r) => r.ficticio);
+  const ficticio = tabela.ficticio || referencias.some((r) => r.doc.ficticio);
   const casos: Caso[] = [];
-  const caso = (r: Referencia, falha: string | null, severidade: string | null, sem_ruido: Caso['sem_ruido'], sem_valor: Caso['sem_valor'], linhas: Caso['linhas']) => {
+  const caso = (r: Partida, falha: string | null, severidade: string | null, sem_ruido: Caso['sem_ruido'], sem_valor: Caso['sem_valor'], linhas: Caso['linhas']) => {
     const erro = sortear();
     const valores = Object.fromEntries(indicadores.map((i, n) => { const v = sem_ruido[i]; return [i, v === null ? null : v + erro[n]]; }));
     casos.push({ id: `caso-${casos.length + 1}`, falha, severidade, referencia: r.id, ficticio, valores, sem_ruido, sem_valor, linhas });
   };
-  for (const r of referencias) for (let n = 0; n < repeticoes; n++) caso(r, null, null, Object.fromEntries(indicadores.map((i) => [i, r.valores[i]])), {}, {});
+  for (const r of porCondicao.values()) for (let n = 0; n < repeticoes; n++) caso(r, null, null, { ...r.valores }, semPartida(r), {});
 
   // Um grupo é uma falha, com uma severidade, numa condição.
   const grupos = new Map<string, Numerada[]>();
@@ -110,16 +121,18 @@ export function gerarBanco(raiz: string, pedido: PedidoDeBanco): Banco {
       if (motivo) sem_valor[l.indicador] = motivo;
       else { uteis.set(l.indicador, l); delete sem_valor[l.indicador]; }
     }
+    for (const [i, motivo] of Object.entries(semPartida(r))) { uteis.delete(i); sem_valor[i] ??= motivo; }
     if (!uteis.size) { recusar([...new Set(linhas.map((l) => sem_valor[l.indicador]))].join('; ')); continue; }
     for (let n = 0; n < repeticoes; n++) {
       const sem_ruido = Object.fromEntries(indicadores.map((i) => {
         const l = uteis.get(i);
-        if (!l) return [i, null];
+        const partida = r.valores[i];
+        if (!l || partida === null) return [i, null];
         const m = l.magnitude;
-        if (!m) return [i, r.valores[i]];
+        if (!m) return [i, partida];
         // Faixa: sorteio uniforme. A fonte não diz qual valor é mais provável, e isto é escolha da simulação.
         const efeito = m.valor !== undefined ? Number(m.valor) : Number(m.min) + (Number(m.max) - Number(m.min)) * g.uniforme();
-        return [i, r.valores[i] + (m.base === 'absoluta' ? efeito : efeito * r.valores[i])];
+        return [i, partida + (m.base === 'absoluta' ? efeito : efeito * partida)];
       }));
       caso(r, falha, condicoes.severidade as string, sem_ruido, { ...sem_valor }, Object.fromEntries([...uteis].map(([i, l]) => [i, l.posicao])));
     }
