@@ -6,6 +6,7 @@
 
 #include "render2d/scene_renderer.hpp"
 #include "render2d/selecao.hpp"
+#include "render2d/vista.hpp"
 #include "render2d/tube_renderer.hpp"
 
 namespace refsim::runtime {
@@ -142,6 +143,10 @@ void Engine::closeDetail() {
     wake_.notify_all();
 }
 
+void Engine::setLayerOpacity(std::uint32_t role, float opacity) {
+    send({Input::Kind::Opacity, static_cast<float>(role), opacity, 0.0F, 0.0F, 0.0F});
+}
+
 void Engine::setViewportInsets(std::uint32_t width, std::uint32_t height, const render2d::Insets& insets) {
     const std::lock_guard<std::mutex> lock(mutex_);
     viewport_ = {width, height, insets};
@@ -151,6 +156,7 @@ void Engine::setViewportInsets(std::uint32_t width, std::uint32_t height, const 
 
 void Engine::applyInputs() {
     Input input{};
+    bool recompose = false;  // varias mudancas de opacidade de uma vez redesenham uma so
     while (inputs_.pop(input)) {
         const Clock::time_point now = Clock::now();
         governor_.touch(now);
@@ -166,7 +172,12 @@ void Engine::applyInputs() {
                 if (!shownScene_) continue;  // PoC: nao ha pecas
                 beforeTap_ = selected_;
                 const render2d::Point2 p = camera_.screenToWorld(input.a, input.b);
-                choose(std::string(render2d::partName(*shownScene_, render2d::partAt(*shownScene_, p.x, p.y))));
+                // Na vista em camadas vale o que se ve agora: opacidade pedida e peca no lugar em que esta.
+                const std::uint32_t part =
+                    shownScene_->atlas ? render2d::partAt(withOpacities(*shownScene_), p.x, p.y, render2d::kTapSlack,
+                                                          static_cast<float>(animationSeconds_))
+                                       : render2d::partAt(*shownScene_, p.x, p.y);
+                choose(std::string(render2d::partName(*shownScene_, part)));
                 break;
             }
             case Input::Kind::Deselect:
@@ -175,10 +186,18 @@ void Engine::applyInputs() {
                 break;
             case Input::Kind::Reset: motion_.reset(camera_); break;
             case Input::Kind::Stop: continue;  // nada mudou na tela
+            case Input::Kind::Opacity: {
+                const auto role = static_cast<std::size_t>(std::max(input.a, 0.0F));
+                if (role >= layerOpacity_.size()) continue;
+                layerOpacity_[role] = std::fmin(std::fmax(input.b, 0.0F), 1.0F);
+                recompose = true;
+                break;
+            }
         }
         lastMotion_ = now;
         dirty_ = true;
     }
+    if (recompose && shownScene_ && shownScene_->atlas) present(*shownScene_);
 }
 
 void Engine::applyViewport() {
@@ -412,12 +431,16 @@ void Engine::applyScene(std::shared_ptr<const render2d::Scene> scene,
     const render2d::Point2 window = camera_.window();
     const bool landscape = window.x > window.y;
     const render2d::Scene* wanted = landscape && sceneLandscape ? sceneLandscape.get() : scene.get();
-    // A peca escolhida sumiu do circuito: a escolha cai.
-    if (!selected_.empty() && render2d::partIndex(*wanted, selected_) == 0) {
-        beforeTap_.clear();
-        select({});
+    // A peca escolhida sumiu do circuito: a escolha cai. Com a vista em camadas aberta, a do circuito esta guardada.
+    if (detail_ && detail_->atlas) {
+        if (render2d::partIndex(*wanted, circuitSelected_) == 0) circuitSelected_.clear();
+    } else {
+        if (!selected_.empty() && render2d::partIndex(*wanted, selected_) == 0) {
+            beforeTap_.clear();
+            select({});
+        }
+        if (!beforeTap_.empty() && render2d::partIndex(*wanted, beforeTap_) == 0) beforeTap_.clear();
     }
-    if (!beforeTap_.empty() && render2d::partIndex(*wanted, beforeTap_) == 0) beforeTap_.clear();
     if (detail_) {  // a inspecao segue na tela; o circuito novo aparece na saida
         config_.scene = std::move(scene);
         config_.sceneLandscape = std::move(sceneLandscape);
@@ -442,14 +465,40 @@ void Engine::applyDetail(std::shared_ptr<const render2d::Scene> scene,
     const bool entering = scene && !detail_;
     const bool leaving = !scene && detail_;
     if (!scene && !detail_) return;
+    // Imagens que o aparelho nao aceita: fica o que estava na tela.
+    if (scene && scene->atlas && context_ && context_->device() != VK_NULL_HANDLE) {
+        const std::uint32_t limit = context_->properties().limits.maxImageDimension2D;
+        if (scene->atlas->width > limit || scene->atlas->height > limit) return;
+    }
+    const bool wasView = detail_ && detail_->atlas;
+    const bool isView = scene && scene->atlas;
     if (entering) {
         circuitView_ = {camera_.zoom(), camera_.center(), {shownScene_->width, shownScene_->height}, camera_.framed()};
     }
+    if (isView && !wasView) {  // a vista tem escolha propria
+        circuitSelected_ = selected_;
+        beforeTap_.clear();
+        select({});
+    }
     detail_ = std::move(scene);
     detailLandscape_ = std::move(sceneLandscape);
+    if (wasView && !isView) {
+        beforeTap_.clear();
+        select(circuitSelected_);
+        layerOpacity_.fill(-1.0F);
+    }
     const render2d::Point2 window = camera_.window();
     const render2d::Scene* wanted = sceneFor(window.x > window.y);
-    if (!present(*wanted) && context_ && context_->lost()) lose("device_lost");
+    if (isView && !selected_.empty() && render2d::partIndex(*wanted, selected_) == 0) {
+        beforeTap_.clear();
+        select({});
+    }
+    if (renderer_ && wanted->atlas.get() != rendererAtlas_) {  // outras imagens: o desenho e remontado abaixo
+        if (swapchain_) swapchain_->destroy();
+        renderer_.reset();
+    } else if (!present(*wanted) && context_ && context_->lost()) {
+        lose("device_lost");
+    }
     shownScene_ = wanted;
     if (entering || leaving) {
         motion_.stop();
@@ -464,6 +513,8 @@ void Engine::applyDetail(std::shared_ptr<const render2d::Scene> scene,
     }
     worldWidth_.store(wanted->width, std::memory_order_release);
     dirty_ = true;
+    // Sem superficie ou em segundo plano, o desenho e montado na volta.
+    if (!renderer_ && !failed_ && surface_ != VK_NULL_HANDLE && activeResumed_) recreateOrFail();
 }
 
 const render2d::Scene* Engine::sceneFor(bool landscape) const {
@@ -472,9 +523,18 @@ const render2d::Scene* Engine::sceneFor(bool landscape) const {
     return landscape && portrait && wide ? wide.get() : portrait.get();
 }
 
+render2d::Scene Engine::withOpacities(const render2d::Scene& scene) const {
+    render2d::Scene shown = scene;
+    for (std::uint32_t role = 0; scene.atlas && role < layerOpacity_.size(); ++role) {
+        if (layerOpacity_[role] >= 0.0F) shown = render2d::withLayerOpacity(shown, role, layerOpacity_[role]);
+    }
+    return shown;
+}
+
 render2d::Scene Engine::composed(const render2d::Scene& scene) const {
-    if (detail_ || selected_.empty()) return scene;
-    return render2d::highlighted(scene, render2d::partIndex(scene, selected_));
+    if (detail_ && !scene.atlas) return scene;  // inspecao sem imagens: sem moldura, como na 2B.3
+    if (selected_.empty()) return withOpacities(scene);
+    return render2d::highlighted(withOpacities(scene), render2d::partIndex(scene, selected_));
 }
 
 bool Engine::present(const render2d::Scene& scene) {
@@ -486,7 +546,7 @@ bool Engine::present(const render2d::Scene& scene) {
 void Engine::choose(std::string id) {
     if (id == selected_) return;
     select(std::move(id));
-    if (shownScene_ && !detail_ && present(*shownScene_)) dirty_ = true;
+    if (shownScene_ && (!detail_ || shownScene_->atlas) && present(*shownScene_)) dirty_ = true;
 }
 
 void Engine::select(std::string id) {
@@ -628,6 +688,7 @@ bool Engine::recreate(std::string& error) {
             return false;
         }
         rendererFormat_ = format.format;
+        rendererAtlas_ = wanted ? wanted->atlas.get() : nullptr;
         rendererBuilds_.fetch_add(1, std::memory_order_acq_rel);
         worldWidth_.store(wanted ? wanted->width : 1.0F, std::memory_order_release);
     }

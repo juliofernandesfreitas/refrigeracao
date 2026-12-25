@@ -140,10 +140,15 @@ public:
     /**
      * Inspecao de uma peca: outra cena no mesmo motor. A primeira chamada guarda o enquadramento do circuito; as
      * seguintes so trocam o desenho. Nao bloqueia. Ignorado na PoC.
+     *
+     * 2B.4-B: uma cena com imagens (vista.hpp) e uma vista em camadas: tem escolha propria, destacada pelo
+     * contorno, e a do circuito volta ao sair. Imagens maiores que o aparelho aceita sao ignoradas.
      */
     void openDetail(std::shared_ptr<const render2d::Scene> scene,
                     std::shared_ptr<const render2d::Scene> sceneLandscape);
     void closeDetail();
+    /** Opacidade (0 a 1) das camadas de um papel da vista (vista.hpp); volta ao padrao ao sair. Thread dos gestos. */
+    void setLayerOpacity(std::uint32_t role, float opacity);
     /** Area da janela `width` x `height` ocupada por controles e barras: o enquadramento fica fora dela. */
     void setViewportInsets(std::uint32_t width, std::uint32_t height, const render2d::Insets& insets);
     void trimMemory();
@@ -168,7 +173,7 @@ public:
 private:
     using Clock = std::chrono::steady_clock;
     struct Input {
-        enum class Kind : std::uint8_t { Transform, Fling, Stop, DoubleTap, Reset, Tap, Deselect };
+        enum class Kind : std::uint8_t { Transform, Fling, Stop, DoubleTap, Reset, Tap, Deselect, Opacity };
         Kind kind;
         float a, b, c, d, e;
     };
@@ -202,7 +207,9 @@ private:
                      std::shared_ptr<const render2d::Scene> sceneLandscape);
     /** A cena que a janela atual pede: inspecao ou circuito, em pe ou deitada. Nula = PoC. */
     [[nodiscard]] const render2d::Scene* sceneFor(bool landscape) const;
-    /** O que se desenha de `scene`: no circuito, com a moldura da peca escolhida. */
+    /** A vista em camadas com as opacidades pedidas; o circuito como veio. */
+    [[nodiscard]] render2d::Scene withOpacities(const render2d::Scene& scene) const;
+    /** O que se desenha de `scene`: com a peca escolhida destacada (circuito e vista em camadas). */
     [[nodiscard]] render2d::Scene composed(const render2d::Scene& scene) const;
     /** Entrega a cena atual ao desenho ja montado. `false` = a anterior continua. */
     bool present(const render2d::Scene& scene);
@@ -277,6 +284,9 @@ private:
     };
     SavedView circuitView_;
     std::string selected_, beforeTap_;
+    std::string circuitSelected_;                      // a escolha do circuito enquanto a vista em camadas esta aberta
+    std::array<float, 3> layerOpacity_{-1.0F, -1.0F, -1.0F};  // por papel; negativo = o da vista
+    const render2d::Atlas* rendererAtlas_ = nullptr;   // as imagens com que o desenho foi montado
     VkFormat rendererFormat_ = VK_FORMAT_UNDEFINED;
     std::unique_ptr<rhi::Swapchain> swapchain_;
     std::unique_ptr<rhi::GpuTimer> gpuTimer_;

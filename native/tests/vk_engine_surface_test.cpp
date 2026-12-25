@@ -17,6 +17,7 @@
 #include "runtime/engine.hpp"
 #include "test_check.hpp"
 #include "render2d/selecao.hpp"
+#include "render2d/vista.hpp"
 #include "vk_engine_test_support.hpp"
 
 using namespace refsim;
@@ -716,6 +717,115 @@ void detailViewKeepsTheCircuitFraming() {
     CHECK(engine.failureReason().empty());
 }
 
+/** Vista em camadas de teste, mundo 1x1: "biela" no meio e uma carcaca opaca (papel 1) sobre a metade esquerda. */
+std::shared_ptr<render2d::Scene> layeredView(std::uint32_t side = 64) {
+    auto atlas = std::make_shared<render2d::Atlas>();
+    atlas->width = side;
+    atlas->height = 32;
+    atlas->rgba.assign(static_cast<std::size_t>(side) * 32 * 4, 255);
+    atlas->ids.assign(static_cast<std::size_t>(side) * 32, 0);
+    for (std::uint32_t y = 0; y < 32; ++y) {
+        for (std::uint32_t x = 0; x < 32 && x < side; ++x) atlas->ids[y * side + x] = x < 16 ? 1 : 2;
+    }
+    auto view = std::make_shared<render2d::Scene>();
+    view->background[3] = 1.0F;
+    view->parts = {"biela", "carcaca"};
+    view->shapes.push_back(render2d::imageShape(*atlas, {0, 0, 16, 32}, 0.5F, 0.5F, 0.3F, 0.3F));
+    auto casing = render2d::imageShape(*atlas, {16, 0, 16, 32}, 0.35F, 0.5F, 0.15F, 0.3F);
+    casing.reserved = 1.0F;
+    view->shapes.push_back(casing);
+    view->atlas = atlas;
+    return view;
+}
+
+// 2B.4-B: a vista em camadas e uma inspecao com imagens e escolha propria; o circuito volta como estava.
+void layeredViewKeepsTheCircuit() {
+    const auto base = loadScene("cena_referencia.bin");
+    const auto [cx, cy] = areaCenter(*base, "compressor");
+    Engine engine(sceneConfig());
+    engine.setResumed(true);
+    CHECK(attach(engine));
+    CHECK(advances(engine));
+    {
+        const auto [sx, sy] = onScreen(engine, *base, cx, cy);
+        engine.tap(sx, sy);
+    }
+    CHECK(waitFor([&] { return !engine.selection().empty(); }));
+    const std::string circuitPart = engine.selection();
+
+    const auto view = layeredView();
+    engine.openDetail(view, nullptr);
+    CHECK(engine.waitCommands(5s));
+    CHECK(waitFor([&] { return engine.worldWidth() == 1.0F && engine.selection().empty(); }));
+    CHECK(engine.rendererBuilds() == 2);  // outras imagens: outro desenho
+    CHECK(advances(engine));
+    auto tapOn = [&](float x, float y) {
+        const auto [sx, sy] = onScreen(engine, *view, x, y);
+        engine.tap(sx, sy);
+    };
+    tapOn(0.30F, 0.50F);  // a carcaca, opaca, segura o toque
+    CHECK(selects(engine, "carcaca"));
+    engine.setLayerOpacity(1, 0.2F);
+    tapOn(0.30F, 0.50F);  // transparente: o dedo alcanca a biela
+    CHECK(selects(engine, "biela"));
+    engine.tap(1.0F, 1.0F);
+    CHECK(selects(engine, ""));
+    tapOn(0.60F, 0.50F);
+    CHECK(selects(engine, "biela"));
+
+    // Cena nova do circuito enquanto a vista esta na tela: fica guardada e nao solta a escolha da vista.
+    engine.updateScene(variant(*base, base->width, 100), nullptr);
+    CHECK(engine.waitCommands(5s));
+    CHECK(engine.selection() == "biela" && engine.worldWidth() == 1.0F);
+
+    // Outra vista com a mesma peca: a escolha continua; o desenho e remontado pelas imagens novas.
+    engine.openDetail(layeredView(96), nullptr);
+    CHECK(engine.waitCommands(5s));
+    CHECK(engine.selection() == "biela" && engine.rendererBuilds() == 3);
+    CHECK(advances(engine));
+
+    // Em segundo plano e sem superficie a vista continua sendo a vista.
+    engine.setResumed(false);
+    CHECK(framesWhileIdle(engine) == 0);
+    engine.setResumed(true);
+    CHECK(advances(engine));
+    CHECK(engine.detachSurface(5s));
+    CHECK(attach(engine));
+    CHECK(advances(engine) && engine.worldWidth() == 1.0F);
+
+    engine.closeDetail();
+    CHECK(engine.waitCommands(5s));
+    CHECK(waitFor([&] { return engine.worldWidth() == base->width; }) && advances(engine));
+    CHECK(engine.selection() == circuitPart);
+
+    // Imagem maior que o aparelho aceita: o pedido e ignorado e o circuito continua.
+    auto huge = layeredView(8192 * 4);
+    engine.openDetail(huge, nullptr);
+    CHECK(engine.waitCommands(5s));
+    CHECK(engine.worldWidth() == base->width && advances(engine));
+    CHECK(engine.failureReason().empty());
+}
+
+// Vista aberta em segundo plano: o desenho so e montado na volta.
+void layeredViewOpenedInBackground() {
+    Engine engine(sceneConfig());
+    engine.setResumed(true);
+    CHECK(attach(engine));
+    CHECK(advances(engine));
+    engine.setResumed(false);
+    engine.openDetail(layeredView(), nullptr);
+    CHECK(engine.waitCommands(5s));
+    CHECK(framesWhileIdle(engine) == 0);
+    engine.setResumed(true);
+    CHECK(advances(engine) && engine.worldWidth() == 1.0F);
+    // GPU perdida com a vista aberta: a recuperacao remonta a vista, nao o circuito.
+    const std::uint32_t builds = engine.rendererBuilds();
+    engine.simulateDeviceLost();
+    CHECK(waitFor([&] { return engine.rendererBuilds() > builds; }) && advances(engine));
+    CHECK(engine.worldWidth() == 1.0F && engine.metrics().deviceLosses == 1);
+    CHECK(engine.failureReason().empty());
+}
+
 // A PoC nao tem pecas: toque e inspecao nao fazem nada.
 void pocIgnoresSelection() {
     Engine engine(config());
@@ -749,6 +859,8 @@ int main() {
     gesturesKeepMoving();
     selectionFollowsTheTap();
     detailViewKeepsTheCircuitFraming();
+    layeredViewKeepsTheCircuit();
+    layeredViewOpenedInBackground();
     pocIgnoresSelection();
     CHECK(surfacesCreated > 20);
     CHECK(validationMessages == 0);
