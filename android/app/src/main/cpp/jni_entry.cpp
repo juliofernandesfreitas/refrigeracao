@@ -192,12 +192,34 @@ REFSIM_JNI(void, nativePocSetPaused)(JNIEnv*, jobject, jlong handle, jboolean pa
     if (PocSession* poc = session(handle)) poc->engine->setPaused(paused == JNI_TRUE);
 }
 
-REFSIM_JNI(void, nativePocPan)(JNIEnv*, jobject, jlong handle, jfloat dx, jfloat dy) {
-    if (PocSession* poc = session(handle)) poc->engine->pan(dx, dy);
+REFSIM_JNI(void, nativePocTransform)
+(JNIEnv*, jobject, jlong handle, jfloat dx, jfloat dy, jfloat factor, jfloat x, jfloat y) {
+    if (PocSession* poc = session(handle)) poc->engine->transform(dx, dy, factor, x, y);
 }
 
-REFSIM_JNI(void, nativePocZoom)(JNIEnv*, jobject, jlong handle, jfloat factor, jfloat x, jfloat y) {
-    if (PocSession* poc = session(handle)) poc->engine->zoom(factor, x, y);
+REFSIM_JNI(void, nativePocFling)(JNIEnv*, jobject, jlong handle, jfloat vx, jfloat vy) {
+    if (PocSession* poc = session(handle)) poc->engine->fling(vx, vy);
+}
+
+REFSIM_JNI(void, nativePocStopMotion)(JNIEnv*, jobject, jlong handle) {
+    if (PocSession* poc = session(handle)) poc->engine->stopMotion();
+}
+
+REFSIM_JNI(void, nativePocDoubleTap)(JNIEnv*, jobject, jlong handle, jfloat x, jfloat y) {
+    if (PocSession* poc = session(handle)) poc->engine->doubleTap(x, y);
+}
+
+REFSIM_JNI(void, nativePocResetView)(JNIEnv*, jobject, jlong handle) {
+    if (PocSession* poc = session(handle)) poc->engine->resetView();
+}
+
+REFSIM_JNI(void, nativePocSetViewportInsets)
+(JNIEnv*, jobject, jlong handle, jint width, jint height, jint left, jint top, jint right, jint bottom) {
+    PocSession* poc = session(handle);
+    if (poc == nullptr || width < 0 || height < 0) return;
+    poc->engine->setViewportInsets(static_cast<std::uint32_t>(width), static_cast<std::uint32_t>(height),
+                                   {static_cast<float>(left), static_cast<float>(top), static_cast<float>(right),
+                                    static_cast<float>(bottom)});
 }
 
 REFSIM_JNI(void, nativePocTrimMemory)(JNIEnv*, jobject, jlong handle) {

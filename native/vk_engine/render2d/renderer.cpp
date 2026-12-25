@@ -351,7 +351,7 @@ void Renderer::record(VkCommandBuffer cmd, VkFramebuffer framebuffer, VkExtent2D
                       static_cast<float>(logical.height),
                       camera.scale(),
                       timeSeconds,
-                      camera.center()};
+                      camera.viewCenter()};
     alignas(16) std::byte push[kMaxPushBytes] = {};
     const std::uint32_t size = pushConstants(frame, push);
     vkCmdPushConstants(cmd, pipelineLayout_, VK_SHADER_STAGE_VERTEX_BIT | VK_SHADER_STAGE_FRAGMENT_BIT, 0, size, push);

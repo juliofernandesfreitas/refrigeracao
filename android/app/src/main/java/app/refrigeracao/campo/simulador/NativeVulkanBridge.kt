@@ -86,13 +86,36 @@ object NativeVulkanBridge {
     @JvmStatic
     external fun nativePocSetPaused(handle: Long, paused: Boolean)
 
+    /** Um passo de gesto em px da superficie: arrasto (dx, dy) e zoom em torno de (x, y). Nao aloca. */
     @Keep
     @JvmStatic
-    external fun nativePocPan(handle: Long, dx: Float, dy: Float)
+    external fun nativePocTransform(handle: Long, dx: Float, dy: Float, factor: Float, x: Float, y: Float)
+
+    /** Dedo solto em movimento (px/s): o motor segue por inercia. */
+    @Keep
+    @JvmStatic
+    external fun nativePocFling(handle: Long, vx: Float, vy: Float)
+
+    /** Dedo de volta a tela: o movimento para. */
+    @Keep
+    @JvmStatic
+    external fun nativePocStopMotion(handle: Long)
 
     @Keep
     @JvmStatic
-    external fun nativePocZoom(handle: Long, factor: Float, focusX: Float, focusY: Float)
+    external fun nativePocDoubleTap(handle: Long, x: Float, y: Float)
+
+    /** Centraliza e restaura o enquadramento. */
+    @Keep
+    @JvmStatic
+    external fun nativePocResetView(handle: Long)
+
+    /** Margens da superficie `width` x `height` cobertas por controles e barras, em px. */
+    @Keep
+    @JvmStatic
+    external fun nativePocSetViewportInsets(
+        handle: Long, width: Int, height: Int, left: Int, top: Int, right: Int, bottom: Int
+    )
 
     @Keep
     @JvmStatic

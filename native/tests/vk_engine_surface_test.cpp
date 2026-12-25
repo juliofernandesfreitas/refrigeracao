@@ -289,6 +289,44 @@ void engineReportsSlowFramesInP95() {
     vkQueuePresentKHR = injected::realPresent;
 }
 
+// Depois que o dedo sai, o motor desenha sozinho ate o movimento acabar, mesmo com a animacao pausada.
+void gesturesKeepMoving() {
+    Engine engine(config());
+    engine.setResumed(true);
+    CHECK(attach(engine));
+    CHECK(advances(engine, 1));
+    engine.setPaused(true);
+    CHECK(waitFor([&] { return engine.state() == EngineState::Paused; }));
+    engine.zoom(6.0F, 180.0F, 390.0F);
+    CHECK(waitFor([&] { return framesWhileIdle(engine) == 0; }));
+
+    std::uint64_t before = engine.metrics().frames;
+    engine.fling(900.0F, 600.0F);
+    CHECK(waitFor([&] { return engine.metrics().frames >= before + 5; }));
+    CHECK(waitFor([&] { return framesWhileIdle(engine) == 0; }));  // a inercia acaba
+
+    engine.fling(-900.0F, 0.0F);
+    engine.stopMotion();  // o dedo voltou: para na hora (sem isso, iria por mais de 0,6 s)
+    CHECK(framesWhileIdle(engine) == 0);
+
+    before = engine.metrics().frames;
+    engine.doubleTap(180.0F, 390.0F);
+    CHECK(waitFor([&] { return engine.metrics().frames >= before + 3; }));
+    CHECK(waitFor([&] { return framesWhileIdle(engine) == 0; }));
+    before = engine.metrics().frames;
+    engine.resetView();
+    CHECK(waitFor([&] { return engine.metrics().frames >= before + 3; }));
+    CHECK(waitFor([&] { return framesWhileIdle(engine) == 0; }));
+
+    // Em segundo plano o movimento e descartado, e nao volta sozinho.
+    engine.fling(900.0F, 0.0F);
+    engine.setResumed(false);
+    CHECK(framesWhileIdle(engine) == 0);
+    engine.setResumed(true);
+    CHECK(waitFor([&] { return framesWhileIdle(engine) == 0; }));
+    CHECK(engine.failureReason().empty());
+}
+
 // A cena do simulador (V0.2) no mesmo motor da PoC: desenha, redimensiona, reanexa e aceita gestos.
 void sceneLifecycle() {
     std::ifstream file(std::string(REFSIM_TEST_DATA) + "/cena_referencia.bin", std::ios::binary);
@@ -328,6 +366,7 @@ int main() {
     swapchainImagesFailureInEngine();
     engineReportsSlowFramesInP95();
     sceneLifecycle();
+    gesturesKeepMoving();
     CHECK(surfacesCreated > 20);
     CHECK(validationMessages == 0);
     return test::summary("vk_engine_surface_test");

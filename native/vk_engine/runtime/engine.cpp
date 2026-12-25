@@ -1,6 +1,7 @@
 #include "runtime/engine.hpp"
 
 #include <algorithm>
+#include <cmath>
 #include <utility>
 
 #include "render2d/scene_renderer.hpp"
@@ -81,16 +82,52 @@ void Engine::setPaused(bool paused) {
     wake_.notify_all();
 }
 
-void Engine::pan(float dx, float dy) {
-    inputs_.push({false, dx, dy, 0.0F});
+void Engine::send(const Input& input) {
+    inputs_.push(input);
     const std::lock_guard<std::mutex> lock(mutex_);  // so para nao perder o aviso
     wake_.notify_all();
 }
 
-void Engine::zoom(float factor, float focusX, float focusY) {
-    inputs_.push({true, factor, focusX, focusY});
+void Engine::transform(float dx, float dy, float factor, float focusX, float focusY) {
+    send({Input::Kind::Transform, dx, dy, factor, focusX, focusY});
+}
+
+void Engine::fling(float vx, float vy) { send({Input::Kind::Fling, vx, vy, 0.0F, 0.0F, 0.0F}); }
+void Engine::stopMotion() { send({Input::Kind::Stop, 0.0F, 0.0F, 0.0F, 0.0F, 0.0F}); }
+void Engine::doubleTap(float x, float y) { send({Input::Kind::DoubleTap, x, y, 0.0F, 0.0F, 0.0F}); }
+void Engine::resetView() { send({Input::Kind::Reset, 0.0F, 0.0F, 0.0F, 0.0F, 0.0F}); }
+
+void Engine::setViewportInsets(std::uint32_t width, std::uint32_t height, const render2d::Insets& insets) {
     const std::lock_guard<std::mutex> lock(mutex_);
+    viewport_ = {width, height, insets};
+    viewportChanged_ = true;
     wake_.notify_all();
+}
+
+void Engine::applyInputs() {
+    Input input{};
+    while (inputs_.pop(input)) {
+        const Clock::time_point now = Clock::now();
+        governor_.touch(now);
+        motion_.stop();  // qualquer comando novo substitui o movimento em curso
+        switch (input.kind) {
+            case Input::Kind::Transform: camera_.transform(input.a, input.b, input.c, input.d, input.e); break;
+            case Input::Kind::Fling: motion_.fling(input.a, input.b); break;
+            case Input::Kind::DoubleTap: motion_.doubleTap(camera_, input.a, input.b); break;
+            case Input::Kind::Reset: motion_.reset(camera_); break;
+            case Input::Kind::Stop: continue;  // nada mudou na tela
+        }
+        lastMotion_ = now;
+        dirty_ = true;
+    }
+}
+
+void Engine::applyViewport() {
+    const render2d::Point2 window = camera_.window();
+    if (std::fabs(static_cast<float>(activeViewport_.width) - window.x) <= 2.0F &&
+        std::fabs(static_cast<float>(activeViewport_.height) - window.y) <= 2.0F) {
+        camera_.setInsets(activeViewport_.insets);
+    }
 }
 
 void Engine::trimMemory() {
@@ -193,17 +230,19 @@ void Engine::loop() {
         bool trim = false;
         bool suspended = false;
         bool diagnosticsChanged = false;
+        bool viewportChanged = false;
         int thermal = -1;
 #ifdef REFSIM_FAULT_INJECTION
         bool fault = false;
 #endif
         // Ritmo reduzido (repouso ou calor): dorme ate a hora do proximo quadro. Sem reducao, segue a tela.
-        const bool wantsFrame = wantsAnimation() || (dirty_ && canDraw());
+        const bool wantsFrame = wantsAnimation() || ((dirty_ || motion_.active()) && canDraw());
         const Pace pace = wantsFrame ? governor_.pace(Clock::now()) : Pace{};
         {
             std::unique_lock<std::mutex> lock(mutex_);
             const auto pending = [this] {
-                return !queue_.empty() || sizeChanged_ || stateChanged_ || trimRequested_ || !inputs_.empty();
+                return !queue_.empty() || sizeChanged_ || stateChanged_ || trimRequested_ || viewportChanged_ ||
+                       !inputs_.empty();
             };
             if (!wantsFrame) wake_.wait(lock, pending);
             else if (pace.periodSeconds > 0.0) wake_.wait_until(lock, nextDue_, pending);
@@ -226,6 +265,8 @@ void Engine::loop() {
 #ifdef REFSIM_FAULT_INJECTION
             fault = std::exchange(faultRequested_, false);
 #endif
+            viewportChanged = std::exchange(viewportChanged_, false);
+            if (viewportChanged) activeViewport_ = viewport_;
             sizeChanged_ = stateChanged_ = trimRequested_ = false;
             windowHint_ = sizeHint_;
             if (activeResumed_ != resumed_) {
@@ -277,13 +318,11 @@ void Engine::loop() {
 
         if (trim && renderer_) renderer_->savePipelineCache();
 
-        Input input{};
-        while (inputs_.pop(input)) {
-            if (input.zoom) camera_.zoomAt(input.a, input.b, input.c);
-            else camera_.panBy(input.a, input.b);
-            governor_.touch(now);
+        if (viewportChanged) {
+            applyViewport();
             dirty_ = true;
         }
+        applyInputs();
 
 #ifdef REFSIM_FAULT_INJECTION
         if (fault && canDraw()) lose("device_lost");
@@ -293,7 +332,8 @@ void Engine::loop() {
         if (!canDraw()) {
             stalled_ = false;  // parado de proposito nao conta como GPU presa
             dirty_ = false;  // nada para mostrar agora; recriar a swapchain volta a marcar
-        } else if (wantsAnimation() || dirty_) {
+            motion_.stop();
+        } else if (wantsAnimation() || dirty_ || motion_.active()) {
             // Um gesto tira do repouso na hora, mas nao fura o limite por calor: espera a vez do quadro.
             if (governor_.pace(now).periodSeconds <= 0.0 || now >= nextDue_) drawFrame();
         }
@@ -424,6 +464,7 @@ bool Engine::recreate(std::string& error) {
         return false;
     }
     camera_.resize(static_cast<float>(state.window.width), static_cast<float>(state.window.height));
+    applyViewport();
     dirty_ = true;
     const std::lock_guard<std::mutex> lock(mutex_);
     metrics_.width = state.window.width;
@@ -516,6 +557,13 @@ void Engine::drawFrame() {
     if (begun != VK_SUCCESS) {
         onError(begun, "command_buffer_failed");
         return;
+    }
+    // O mais tarde possivel: o toque que chegou enquanto se esperava a tela ainda entra neste quadro.
+    applyInputs();
+    if (motion_.active()) {
+        const Clock::time_point moment = Clock::now();
+        if (motion_.step(std::chrono::duration<float>(moment - lastMotion_).count(), camera_)) governor_.touch(moment);
+        lastMotion_ = moment;
     }
     if (sampleGpu) gpuTimer_->begin(cmd, frame_);
     renderer_->record(cmd, swapchain_->framebuffer(image), swapchain_->extent(), swapchain_->state().transform, camera_,

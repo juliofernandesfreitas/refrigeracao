@@ -13,12 +13,12 @@ import android.os.ParcelFileDescriptor
 import android.os.PowerManager
 import android.util.Log
 import android.util.TypedValue
-import android.view.GestureDetector
 import android.view.Gravity
 import android.view.MotionEvent
-import android.view.ScaleGestureDetector
 import android.view.SurfaceHolder
 import android.view.SurfaceView
+import android.view.View
+import android.view.ViewConfiguration
 import android.view.ViewGroup
 import android.widget.Button
 import android.widget.FrameLayout
@@ -59,6 +59,12 @@ class SimuladorSurfaceHost(
 
     private var handle = 0L
     private var overlay: FrameLayout? = null
+    // Posicoes dos dedos, reaproveitadas a cada evento: nada e alocado durante o gesto.
+    private val dedosX = FloatArray(MAX_DEDOS)
+    private val dedosY = FloatArray(MAX_DEDOS)
+    private var areaEnviada: Reserva? = null
+    private var areaLargura = 0
+    private var areaAltura = 0
     private var hud: TextView? = null
     private var ready = false
     private var attached = false
@@ -241,6 +247,7 @@ class SimuladorSurfaceHost(
         overlay?.let { (it.parent as? ViewGroup)?.removeView(it) }
         overlay = null
         hud = null
+        areaEnviada = null
         val old = handle
         handle = 0L
         if (old != 0L) NativeVulkanBridge.nativePocDestroy(old)
@@ -259,7 +266,6 @@ class SimuladorSurfaceHost(
         }
         attachGestures(surface)
 
-        val controls = FrameLayout(activity)
         val label = TextView(activity).apply {
             setTextColor(Color.WHITE)
             setBackgroundColor(0x99000000.toInt())
@@ -267,41 +273,49 @@ class SimuladorSurfaceHost(
             setPadding(dp(10), dp(6), dp(10), dp(6))
             text = title
         }
-        val closeButton = Button(activity).apply {
-            text = "Fechar"
+        fun botao(texto: String, aoTocar: Button.() -> Unit) = Button(activity).apply {
+            text = texto
             isAllCaps = false
             minHeight = dp(48)
-            setOnClickListener { close() }
+            setOnClickListener { aoTocar() }
         }
-        val measureButton = Button(activity).apply {
-            text = "Medidas"
-            isAllCaps = false
-            minHeight = dp(48)
-            setOnClickListener {
+        val principais = LinearLayout(activity).apply {
+            gravity = Gravity.CENTER_HORIZONTAL
+            addView(botao("Fechar") { close() })
+            addView(botao("Centralizar") {
+                if (handle != 0L) NativeVulkanBridge.nativePocResetView(handle)
+            })
+            addView(botao("Medidas") {
                 setDiagnostics(!diagnostics)
                 text = if (diagnostics) "Ocultar medidas" else "Medidas"
-            }
+            })
         }
         val buttons = LinearLayout(activity).apply {
-            addView(closeButton)
-            addView(measureButton)
+            orientation = LinearLayout.VERTICAL
+            gravity = Gravity.CENTER_HORIZONTAL
+            addView(principais)
+            if (debuggable) addView(botao("Simular perda da GPU") { simulateDeviceLost() })
         }
-        if (debuggable) {
-            buttons.addView(Button(activity).apply {
-                text = "Simular perda da GPU"
-                isAllCaps = false
-                minHeight = dp(48)
-                setOnClickListener { simulateDeviceLost() }
-            })
+
+        val controls = object : FrameLayout(activity) {
+            override fun onMeasure(widthMeasureSpec: Int, heightMeasureSpec: Int) {
+                arrumar(
+                    this, label, principais, buttons,
+                    MeasureSpec.getSize(widthMeasureSpec), MeasureSpec.getSize(heightMeasureSpec)
+                )
+                super.onMeasure(widthMeasureSpec, heightMeasureSpec)
+            }
+
+            override fun onLayout(changed: Boolean, left: Int, top: Int, right: Int, bottom: Int) {
+                super.onLayout(changed, left, top, right, bottom)
+                informarAreaLivre(this, label, buttons)
+            }
         }
         controls.addView(
             label,
             FrameLayout.LayoutParams(wrap(), wrap(), Gravity.TOP or Gravity.START).apply { setMargins(dp(8), dp(8), 0, 0) }
         )
-        controls.addView(
-            buttons,
-            FrameLayout.LayoutParams(wrap(), wrap(), Gravity.BOTTOM or Gravity.CENTER_HORIZONTAL).apply { bottomMargin = dp(16) }
-        )
+        controls.addView(buttons, FrameLayout.LayoutParams(wrap(), wrap()))
         root.addView(surface, FrameLayout.LayoutParams(match(), match()))
         root.addView(controls, FrameLayout.LayoutParams(match(), match()))
 
@@ -317,27 +331,101 @@ class SimuladorSurfaceHost(
         hud = label
     }
 
+    /** Em pe ou deitada: antes de medir os controles, para o giro nao precisar de uma segunda passada. */
+    private fun arrumar(
+        controls: View, label: TextView, principais: LinearLayout, buttons: LinearLayout, largura: Int, altura: Int
+    ) {
+        if (largura <= 0 || altura <= 0) return
+        val deitado = LayoutSimulador.deitado(largura, altura)
+        val direcao = if (deitado) LinearLayout.VERTICAL else LinearLayout.HORIZONTAL
+        if (principais.orientation != direcao) principais.orientation = direcao
+        (label.layoutParams as FrameLayout.LayoutParams).width = if (deitado) {
+            // Largura fixa: as medidas quebram a linha na coluna, sem empurrar o circuito a cada leitura.
+            val coluna = LayoutSimulador.larguraLateral(largura, altura, dp(160), dp(280))
+            maxOf(coluna - controls.paddingLeft - dp(8), dp(120))
+        } else {
+            wrap()
+        }
+        (buttons.layoutParams as FrameLayout.LayoutParams).apply {
+            gravity = if (deitado) Gravity.END or Gravity.CENTER_VERTICAL else Gravity.BOTTOM or Gravity.CENTER_HORIZONTAL
+            setMargins(0, 0, if (deitado) dp(8) else 0, if (deitado) 0 else dp(16))
+        }
+    }
+
+    /** Diz ao motor o que os controles e as barras cobrem; so quando muda. */
+    private fun informarAreaLivre(controls: View, label: View, buttons: View) {
+        val largura = controls.width
+        val altura = controls.height
+        if (handle == 0L || largura <= 0 || altura <= 0) return
+        val area = LayoutSimulador.reserva(
+            largura, altura,
+            Reserva(controls.paddingLeft, controls.paddingTop, controls.paddingRight, controls.paddingBottom),
+            label.right, label.bottom, buttons.left, buttons.top, dp(8)
+        )
+        if (area == areaEnviada && largura == areaLargura && altura == areaAltura) return
+        areaEnviada = area
+        areaLargura = largura
+        areaAltura = altura
+        NativeVulkanBridge.nativePocSetViewportInsets(
+            handle, largura, altura, area.esquerda, area.topo, area.direita, area.baixo
+        )
+    }
+
+    /** Le os dedos na tela, menos o que esta saindo (`fora`). */
+    private fun lerDedos(event: MotionEvent, fora: Int): Int {
+        var n = 0
+        for (i in 0 until event.pointerCount) {
+            if (i == fora || n == MAX_DEDOS) continue
+            dedosX[n] = event.getX(i)
+            dedosY[n] = event.getY(i)
+            n++
+        }
+        return n
+    }
+
     @SuppressLint("ClickableViewAccessibility")
     private fun attachGestures(surface: SurfaceView) {
-        val scale = ScaleGestureDetector(activity, object : ScaleGestureDetector.SimpleOnScaleGestureListener() {
-            override fun onScale(detector: ScaleGestureDetector): Boolean {
-                if (handle != 0L) {
-                    NativeVulkanBridge.nativePocZoom(handle, detector.scaleFactor, detector.focusX, detector.focusY)
+        val config = ViewConfiguration.get(activity)
+        val gestos = GestosCircuito(
+            GestosCircuito.Limites(
+                folgaToque = config.scaledTouchSlop.toFloat(),
+                folgaDuplo = config.scaledDoubleTapSlop.toFloat(),
+                tempoToqueMs = ViewConfiguration.getDoubleTapTimeout().toLong(),
+                velocidadeMinima = config.scaledMinimumFlingVelocity.toFloat(),
+                velocidadeMaxima = config.scaledMaximumFlingVelocity.toFloat(),
+                envergaduraMinima = dp(16).toFloat()
+            ),
+            object : GestosCircuito.Saida {
+                override fun parar() {
+                    if (handle != 0L) NativeVulkanBridge.nativePocStopMotion(handle)
                 }
-                return true
+                override fun transformar(dx: Float, dy: Float, fator: Float, x: Float, y: Float) {
+                    if (handle != 0L) NativeVulkanBridge.nativePocTransform(handle, dx, dy, fator, x, y)
+                }
+                override fun lancar(vx: Float, vy: Float) {
+                    if (handle != 0L) NativeVulkanBridge.nativePocFling(handle, vx, vy)
+                }
+                override fun duploToque(x: Float, y: Float) {
+                    if (handle != 0L) NativeVulkanBridge.nativePocDoubleTap(handle, x, y)
+                }
             }
-        })
-        scale.isQuickScaleEnabled = false
-        val drag = GestureDetector(activity, object : GestureDetector.SimpleOnGestureListener() {
-            override fun onDown(e: MotionEvent) = true
-            override fun onScroll(e1: MotionEvent?, e2: MotionEvent, distanceX: Float, distanceY: Float): Boolean {
-                if (handle != 0L && !scale.isInProgress) NativeVulkanBridge.nativePocPan(handle, -distanceX, -distanceY)
-                return true
+        )
+        surface.setOnTouchListener { view, event ->
+            val t = event.eventTime
+            when (event.actionMasked) {
+                MotionEvent.ACTION_DOWN -> {
+                    view.requestUnbufferedDispatch(event)  // cada toque chega na hora, sem esperar o quadro
+                    gestos.baixar(event.x, event.y, t)
+                }
+                MotionEvent.ACTION_POINTER_DOWN -> gestos.mudarDedos(dedosX, dedosY, lerDedos(event, -1), t)
+                MotionEvent.ACTION_MOVE -> gestos.mover(dedosX, dedosY, lerDedos(event, -1), t)
+                MotionEvent.ACTION_POINTER_UP ->
+                    gestos.mudarDedos(dedosX, dedosY, lerDedos(event, event.actionIndex), t)
+                MotionEvent.ACTION_UP ->
+                    if (event.flags and MotionEvent.FLAG_CANCELED != 0) gestos.cancelar()
+                    else gestos.soltar(event.x, event.y, t)
+                MotionEvent.ACTION_CANCEL -> gestos.cancelar()
             }
-        })
-        surface.setOnTouchListener { _, event ->
-            scale.onTouchEvent(event)
-            drag.onTouchEvent(event)
             true
         }
     }
@@ -404,6 +492,7 @@ class SimuladorSurfaceHost(
         private const val METRICS_PERIOD_MS = 1000L
         private const val WATCHDOG_MS = 6000L
         private const val TAG_METRICS = "RefSimMedidas"
+        private const val MAX_DEDOS = 10
 
         // EngineState em engine.hpp.
         private const val STATE_IDLE = 0

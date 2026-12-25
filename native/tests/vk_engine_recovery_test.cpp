@@ -48,6 +48,9 @@ std::atomic<VkResult> failure{VK_ERROR_DEVICE_LOST};
 std::atomic<int> idleMs{0};
 std::atomic<bool> truncatedCache{false};
 std::atomic<int> idleCalls{0}, poolsAlive{0}, poolsCreated{0}, timestamps{0}, cacheReads{0}, surfacesDestroyed{0};
+std::function<void()> duringAcquire;  // chamada uma vez, na thread de desenho, enquanto espera a imagem
+std::atomic<bool> hookArmed{false}, captureNext{false};
+std::vector<float> firstViewAfterHook;
 std::mutex pushMutex;
 std::vector<float> lastView;  // largura, altura, escala, centro x, centro y
 float lastTime = 0.0F;
@@ -67,6 +70,10 @@ VKAPI_ATTR VkResult VKAPI_CALL wait(VkDevice d, std::uint32_t n, const VkFence* 
 }
 VKAPI_ATTR VkResult VKAPI_CALL acquire(VkDevice d, VkSwapchainKHR s, std::uint64_t ns, VkSemaphore sem, VkFence f,
                                        std::uint32_t* image) {
+    if (hookArmed.exchange(false)) {
+        duringAcquire();
+        captureNext = true;
+    }
     if (!take(acquireFailures)) return realAcquire(d, s, ns, sem, f, image);
     if (failure == VK_TIMEOUT) std::this_thread::sleep_for(std::chrono::nanoseconds(ns));
     return failure;
@@ -118,6 +125,7 @@ VKAPI_ATTR void VKAPI_CALL push(VkCommandBuffer c, VkPipelineLayout l, VkShaderS
         const std::lock_guard<std::mutex> lock(pushMutex);
         lastView = {values[4], values[5], values[6], values[8], values[9]};
         lastTime = values[7];
+        if (captureNext.exchange(false)) firstViewAfterHook = lastView;
     }
     realPush(c, l, s, offset, size, data);
 }
@@ -225,6 +233,52 @@ void transientStall() {
     CHECK(rig->metrics().stalls >= 1);
     CHECK(rig->metrics().deviceLosses == 0);
     CHECK(rig.recoverings == 0);
+}
+
+bool scaleIs(float expected) {
+    const std::vector<float> v = fake::view();
+    return v.size() == 5 && std::fabs(v[2] - expected) < 0.5F;
+}
+
+/** A area livre muda o enquadramento; a inercia e o restaurar aparecem no que vai para o shader. */
+void viewportAndMotion() {
+    Rig rig;
+    CHECK(attach(*rig));
+    CHECK(advances(*rig));
+    CHECK(waitFor([] { return scaleIs(360.0F); }));  // janela 360x780, mundo 1 x 1,46
+    rig->setViewportInsets(360, 780, {0.0F, 300.0F, 0.0F, 100.0F});
+    CHECK(waitFor([] { return scaleIs(380.0F / 1.46F); }));
+    // Medidas da tela deitada antes do giro chegar ao motor: guardadas, nao aplicadas na tela em pe.
+    rig->setViewportInsets(780, 360, {200.0F, 0.0F, 200.0F, 0.0F});
+    CHECK(advances(*rig, 5));
+    CHECK(scaleIs(380.0F / 1.46F));
+    rig->resize(780, 360);
+    CHECK(waitFor([] { return scaleIs(360.0F / 1.46F); }));
+
+    rig->zoom(6.0F, 390.0F, 180.0F);
+    CHECK(advances(*rig, 5));
+    const std::vector<float> before = fake::view();
+    rig->fling(-600.0F, 0.0F);  // desenho para a esquerda: a camera anda para a direita
+    CHECK(waitFor([&] { return fake::view()[3] > before[3] + 0.05F; }));
+    rig->resetView();
+    CHECK(waitFor([] { return scaleIs(360.0F / 1.46F); }));
+}
+
+/** O toque que chega enquanto o quadro espera a tela entra nesse mesmo quadro, sem um quadro de atraso. */
+void lateInputSameFrame() {
+    Rig rig;
+    CHECK(attach(*rig));
+    CHECK(advances(*rig, 10));
+    const std::vector<float> before = fake::view();
+    fake::duringAcquire = [&rig] { rig->pan(40.0F, 0.0F); };
+    fake::hookArmed = true;
+    CHECK(advances(*rig, 10));
+    std::vector<float> seen;
+    {
+        const std::lock_guard<std::mutex> lock(fake::pushMutex);
+        seen = fake::firstViewAfterHook;
+    }
+    CHECK(seen.size() == 5 && before.size() == 5 && seen[3] < before[3] - 0.05F);
 }
 
 /** Perda em cada ponto do quadro: recupera uma vez, com a mesma camera, e na segunda desiste. */
@@ -704,7 +758,7 @@ void adversarial() {
 }  // namespace
 
 int main() {
-    const std::array<std::pair<const char*, void (*)()>, 23> tests{{
+    const std::array<std::pair<const char*, void (*)()>, 25> tests{{
         {"transientStall", transientStall},
         {"lossAtEveryStep", lossAtEveryStep},
         {"lossWhilePaused", lossWhilePaused},
@@ -719,6 +773,8 @@ int main() {
         {"gpuTimeUnsupported", gpuTimeUnsupported},
         {"pipelineCacheWrites", pipelineCacheWrites},
         {"truncatedCacheIsNotSaved", truncatedCacheIsNotSaved},
+        {"viewportAndMotion", viewportAndMotion},
+        {"lateInputSameFrame", lateInputSameFrame},
         {"thermalPace", thermalPace},
         {"idlePace", idlePace},
         {"acquireNeverReturns", acquireNeverReturns},

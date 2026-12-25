@@ -7,6 +7,7 @@
 #include <vector>
 
 #include "render2d/camera2d.hpp"
+#include "render2d/camera_motion.hpp"
 #include "render2d/tube_path.hpp"
 #include "rhi/surface_policy.hpp"
 #include "runtime/frame_governor.hpp"
@@ -128,6 +129,196 @@ void testCamera() {
     const auto center = cam.screenToWorld(720.0F, 1560.0F);
     CHECK(center.x >= 0.0F && center.x <= 1.0F);
     CHECK(center.y >= 0.0F && center.y <= 1.46F);
+}
+
+bool near(render2d::Point2 p, float x, float y, float eps = 0.5F) {
+    return std::fabs(p.x - x) <= eps && std::fabs(p.y - y) <= eps;
+}
+
+/** Retrato 1440x3120, mundo 1x1: a largura manda (1440 px por unidade). */
+render2d::Camera2D portraitCamera() {
+    render2d::Camera2D cam;
+    cam.setWorld(1.0F, 1.0F);
+    cam.resize(1440.0F, 3120.0F);
+    return cam;
+}
+
+/** O enquadramento usa so a area livre: titulo, botoes e barras do Android ficam fora dele. */
+void testCameraSafeArea() {
+    render2d::Camera2D cam = portraitCamera();
+    cam.setInsets({0.0F, 500.0F, 0.0F, 300.0F});
+    CHECK_NEAR(cam.scale(), 1440.0, 1e-3);
+    CHECK(near(cam.worldToScreen(0.5F, 0.5F), 720.0F, 1660.0F));
+
+    // Deitado, com colunas nas laterais: a altura livre manda e nada entra nas colunas.
+    cam.resize(3120.0F, 1440.0F);
+    cam.setInsets({840.0F, 100.0F, 840.0F, 60.0F});
+    CHECK_NEAR(cam.scale(), 1280.0, 1e-3);
+    CHECK(near(cam.worldToScreen(0.5F, 0.5F), 1560.0F, 740.0F));
+    CHECK(cam.worldToScreen(0.0F, 0.0F).x >= 840.0F && cam.worldToScreen(0.0F, 0.0F).y >= 100.0F);
+    CHECK(cam.worldToScreen(1.0F, 1.0F).x <= 2280.0F && cam.worldToScreen(1.0F, 1.0F).y <= 1380.0F);
+    const auto back = cam.screenToWorld(1560.0F, 740.0F);
+    CHECK_NEAR(back.x, 0.5, 1e-5);
+    CHECK_NEAR(back.y, 0.5, 1e-5);
+    // O desenho recebe o ponto do mundo que esta no centro da janela.
+    const auto view = cam.viewCenter();
+    const auto middle = cam.screenToWorld(1560.0F, 720.0F);
+    CHECK_NEAR(view.x, middle.x, 1e-6);
+    CHECK_NEAR(view.y, middle.y, 1e-6);
+
+    // Medidas impossiveis sao ignoradas: nada de escala nula ou negativa.
+    cam.setInsets({-10.0F, 0.0F, 0.0F, 0.0F});
+    cam.setInsets({std::numeric_limits<float>::quiet_NaN(), 0.0F, 0.0F, 0.0F});
+    cam.setInsets({2000.0F, 0.0F, 2000.0F, 0.0F});
+    CHECK_NEAR(cam.scale(), 1280.0, 1e-3);
+}
+
+/** Dois dedos: o ponto sob o foco anterior vai para o foco novo, com o zoom junto. */
+void testCameraTransform() {
+    render2d::Camera2D cam = portraitCamera();
+    cam.zoomAt(4.0F, 720.0F, 1560.0F);
+    const auto held = cam.screenToWorld(500.0F, 1400.0F);
+    cam.transform(30.0F, -20.0F, 1.5F, 530.0F, 1380.0F);
+    CHECK_NEAR(cam.zoom(), 6.0, 1e-4);
+    CHECK(near(cam.worldToScreen(held.x, held.y), 530.0F, 1380.0F));
+    // No limite do zoom o arrasto dos dois dedos continua valendo.
+    cam.zoomAt(100.0F, 720.0F, 1560.0F);
+    const auto at = cam.screenToWorld(700.0F, 1500.0F);
+    cam.transform(40.0F, 10.0F, 2.0F, 740.0F, 1510.0F);
+    CHECK(near(cam.worldToScreen(at.x, at.y), 740.0F, 1510.0F));
+    const float zoom = cam.zoom();
+    cam.transform(std::numeric_limits<float>::quiet_NaN(), 0.0F, 1.0F, 1.0F, 1.0F);
+    cam.transform(0.0F, 0.0F, 0.0F, 1.0F, 1.0F);
+    CHECK(cam.zoom() == zoom && std::isfinite(cam.screenToWorld(0.0F, 0.0F).x));
+}
+
+/** Folga nos limites: arrasta mesmo enquadrado, sem perder o desenho e sem puxar o foco para o centro. */
+void testCameraOverscroll() {
+    render2d::Camera2D cam = portraitCamera();
+    cam.panBy(100.0F, 0.0F);
+    CHECK(near(cam.worldToScreen(0.5F, 0.5F), 820.0F, 1560.0F));
+    cam.panBy(1.0e6F, 0.0F);
+    CHECK(near(cam.worldToScreen(0.5F, 0.5F), 720.0F + 0.3F * 720.0F, 1560.0F));
+    cam.panBy(0.0F, -1.0e6F);
+    CHECK_NEAR(cam.worldToScreen(0.5F, 0.0F).y, -0.3 * 1560.0, 0.5);
+
+    // Perto do enquadramento, a pinca nao salta: o ponto sob os dedos fica parado.
+    cam.reset();
+    const auto held = cam.screenToWorld(200.0F, 1900.0F);
+    cam.zoomAt(1.2F, 200.0F, 1900.0F);
+    CHECK(near(cam.worldToScreen(held.x, held.y), 200.0F, 1900.0F));
+
+    cam.zoomAt(6.0F, 720.0F, 1560.0F);
+    cam.panBy(1.0e6F, 1.0e6F);
+    CHECK_NEAR(cam.worldToScreen(0.0F, 0.0F).x, 0.3 * 720.0, 0.5);
+    CHECK_NEAR(cam.worldToScreen(0.0F, 0.0F).y, 0.3 * 1560.0, 0.5);
+}
+
+/** Restaurar, girar a tela e abrir as medidas. */
+void testCameraViewportChanges() {
+    render2d::Camera2D cam = portraitCamera();
+    CHECK(cam.framed());
+    cam.zoomAt(4.0F, 100.0F, 1000.0F);
+    cam.panBy(50.0F, 60.0F);
+    CHECK(!cam.framed());
+    cam.reset();
+    CHECK(cam.framed() && cam.zoom() == 1.0F);
+    CHECK(near(cam.worldToScreen(0.5F, 0.5F), 720.0F, 1560.0F));
+
+    // Girando depois de aproximar: mesmo zoom e o mesmo ponto no meio da area livre.
+    cam.zoomAt(4.0F, 400.0F, 1300.0F);
+    const auto middle = cam.screenToWorld(720.0F, 1560.0F);
+    cam.resize(3120.0F, 1440.0F);
+    cam.setInsets({840.0F, 100.0F, 840.0F, 60.0F});
+    CHECK_NEAR(cam.zoom(), 4.0, 1e-5);
+    CHECK(near(cam.worldToScreen(middle.x, middle.y), 1560.0F, 740.0F));
+
+    // Abrir o painel de medidas com o desenho aproximado nao o move.
+    cam.resize(1440.0F, 3120.0F);
+    cam.setInsets({0.0F, 200.0F, 0.0F, 300.0F});
+    cam.panBy(10.0F, 10.0F);
+    const auto held = cam.screenToWorld(600.0F, 1500.0F);
+    cam.setInsets({0.0F, 600.0F, 0.0F, 300.0F});
+    CHECK(near(cam.worldToScreen(held.x, held.y), 600.0F, 1500.0F));
+}
+
+/** Passa `seconds` em quadros de 1/`hz`. */
+void run(render2d::CameraMotion& motion, render2d::Camera2D& cam, float seconds, float hz = 120.0F) {
+    const int frames = static_cast<int>(std::lround(seconds * hz));
+    for (int i = 0; i < frames; ++i) motion.step(1.0F / hz, cam);
+}
+
+void testCameraInertia() {
+    render2d::CameraMotion motion;
+    render2d::Camera2D cam = portraitCamera();
+    cam.zoomAt(8.0F, 720.0F, 1560.0F);
+    CHECK(!motion.active() && !motion.step(0.01F, cam));
+
+    const auto start = cam.worldToScreen(0.5F, 0.5F);
+    motion.fling(1000.0F, -500.0F);
+    CHECK(motion.active());
+    run(motion, cam, 3.0F);
+    CHECK(!motion.active());  // para sozinha
+    const auto end = cam.worldToScreen(0.5F, 0.5F);
+    // Distancia curta e previsivel: perto de velocidade / amortecimento (200 px por 1000 px/s).
+    CHECK(end.x - start.x > 180.0F && end.x - start.x <= 200.0F);
+    CHECK(start.y - end.y > 85.0F && start.y - end.y <= 100.0F);
+
+    // A 60 ou a 120 quadros por segundo o desenho chega ao mesmo lugar.
+    render2d::Camera2D slow = cam;
+    motion.fling(1000.0F, 0.0F);
+    run(motion, cam, 0.5F, 120.0F);
+    render2d::CameraMotion other;
+    other.fling(1000.0F, 0.0F);
+    run(other, slow, 0.5F, 60.0F);
+    CHECK_NEAR(cam.worldToScreen(0.5F, 0.5F).x, slow.worldToScreen(0.5F, 0.5F).x, 0.5);
+
+    motion.fling(1000.0F, 0.0F);
+    motion.stop();  // o dedo voltou a tela
+    CHECK(!motion.active() && !motion.step(0.01F, cam));
+    motion.fling(std::numeric_limits<float>::quiet_NaN(), 0.0F);
+    CHECK(!motion.active());
+
+    // Batendo no limite, para em vez de continuar "empurrando".
+    cam.reset();
+    motion.fling(20000.0F, 0.0F);
+    run(motion, cam, 0.1F);
+    CHECK(!motion.active());
+}
+
+void testCameraAnimations() {
+    render2d::CameraMotion motion;
+    render2d::Camera2D cam = portraitCamera();
+    const auto tapped = cam.screenToWorld(400.0F, 1300.0F);
+    motion.doubleTap(cam, 400.0F, 1300.0F);
+    CHECK(motion.active());
+    float last = cam.zoom();
+    for (int i = 0; i < 60; ++i) {
+        motion.step(1.0F / 120.0F, cam);
+        CHECK(cam.zoom() >= last);
+        CHECK(near(cam.worldToScreen(tapped.x, tapped.y), 400.0F, 1300.0F));
+        last = cam.zoom();
+    }
+    CHECK(!motion.active());
+    CHECK_NEAR(cam.zoom(), 2.5, 1e-3);
+
+    cam.zoomAt(3.0F, 400.0F, 1300.0F);  // ja bem perto: o duplo toque volta ao enquadramento
+    cam.panBy(200.0F, 100.0F);
+    motion.doubleTap(cam, 100.0F, 100.0F);
+    last = cam.zoom();
+    for (int i = 0; i < 60; ++i) {
+        motion.step(1.0F / 120.0F, cam);
+        CHECK(cam.zoom() <= last);
+        last = cam.zoom();
+    }
+    CHECK(!motion.active() && cam.framed() && cam.zoom() == 1.0F);
+    CHECK(near(cam.worldToScreen(0.5F, 0.5F), 720.0F, 1560.0F));
+
+    cam.panBy(300.0F, 0.0F);  // restaurar sem zoom: so o centro volta
+    motion.reset(cam);
+    run(motion, cam, 0.5F);
+    CHECK(!motion.active() && cam.framed());
+    CHECK(near(cam.worldToScreen(0.5F, 0.5F), 720.0F, 1560.0F));
 }
 
 void testSpscQueue() {
@@ -281,6 +472,12 @@ int main() {
     testSurfacePolicy();
     testTubePath();
     testCamera();
+    testCameraSafeArea();
+    testCameraTransform();
+    testCameraOverscroll();
+    testCameraViewportChanges();
+    testCameraInertia();
+    testCameraAnimations();
     testSpscQueue();
     testFrameStats();
     testLateFrames();

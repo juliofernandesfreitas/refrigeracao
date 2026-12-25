@@ -138,3 +138,17 @@ Este documento é **cumulativo e imutável**. Decisões anteriores nunca são ap
   5. O APK anuncia `simuladorVersao`; o botão do Laboratório só aparece com a versão igual, GPU compatível e sem Canvas 2D forçado.
 - **Por que:** entrega o primeiro simulador em Vulkan sem esperar os cinco motores científicos e sem duplicar a lógica de refrigeração em C++.
 - **Consequências:** a tela nativa mostra um retrato da montagem no momento em que abre; atualização com a tela aberta, toque em peça, MSDF e *compute* ficam para depois. Mudança no formato exige subir a versão nos três lados (`cenaVulkan.ts`, `cena.hpp`, `NativeVulkanBridge.kt`).
+
+---
+
+## ADR-016 — Navegação por gestos e enquadramento adaptativo na tela nativa
+- **Data:** 2026-12-25
+- **Status:** Implementada em `feat/simulador-vulkan`, a pedido do proprietário ("a experiência atual está muito ruim"). **Não executada em aparelho**
+- **Decisão:**
+  1. **Reconhecimento de gestos em Kotlin puro** (`GestosCircuito`), no lugar de `GestureDetector` e `ScaleGestureDetector`: centroide e distância média dos dedos; um passo único de arrasto e zoom; a referência recomeça sempre que um dedo entra ou sai (sem saltos); folga de toque para um dedo; nada é alocado durante o gesto;
+  2. **Câmera, inércia e animações no C++** (`camera2d.hpp`, `camera_motion.hpp`), desenhadas quadro a quadro pela *thread* de desenho, independentes da taxa de quadros;
+  3. **Toque aplicado o mais tarde possível:** depois de obter a imagem da *swapchain*, antes de gravar o quadro. No Android, `requestUnbufferedDispatch`;
+  4. **Área livre:** a interface mede o que título, botões e barras do sistema cobrem e informa o motor; o enquadramento usa só o resto. Em pé: título em cima, botões embaixo. Deitada: título à esquerda, botões à direita, circuito com a altura toda;
+  5. **Limites:** zoom de 1× (enquadrado) a 16×; folga de 30 % de meia área livre além das bordas, contínua em qualquer zoom (o ponto sob os dedos não salta e o desenho não some).
+- **Valores iniciais, a ajustar com o aparelho:** inércia com decaimento de 5/s; duplo toque 2,5× (volta ao enquadramento de 6× para cima); animações de 0,25 s.
+- **Consequências:** o desenho (*shaders*, cena, formato `RSC1`) não mudou; o motor passa a desenhar sozinho enquanto há movimento, mesmo com a animação pausada, e descarta o movimento em segundo plano.

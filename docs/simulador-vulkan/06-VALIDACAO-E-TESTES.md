@@ -126,3 +126,17 @@ Observado em quadros extraídos dos vídeos (cenário "Câmara Fria de Resfriado
 - leituras mostradas pelo próprio app em retrato (não é *benchmark* controlado, e havia gravação de tela): 120 FPS a 120 Hz, 1440×3120, CPU 0,10–0,14 ms, GPU 0,54–0,58 ms, quadros atrasados 0,0–0,8 %;
 - **defeito:** deitado (3120×1440, giro 90°), o título e o painel de medidas cobrem o condensador, o tanque e o filtro, e os botões cobrem o evaporador;
 - não observado: ida para a tela inicial e retorno.
+
+
+## Navegação por gestos e tela adaptativa (2026-12-25)
+
+Testes escritos antes da implementação e vistos falhar. Linux com `lavapipe`; Android só compilado e testado na JVM.
+
+| Verificação | Resultado |
+|---|---|
+| `ctest` (câmera: área livre, pinça ancorada, folga, giro; inércia e animações; motor: movimento autônomo, segundo plano, área livre, toque no mesmo quadro; desenho fora das margens) | 7/7; 7/7 também com ASan + UBSan (`detect_leaks=0`) |
+| `testDebugUnitTest` (gestos: 12; disposição da tela: 5; anteriores: 8) | 25/25 |
+| `externalNativeBuildDebug`/`Release`, `compileReleaseKotlin`, `lintDebug` | aprovados; seis funções JNI novas presentes na `.so` `arm64-v8a` |
+| Prévia renderizada no computador (cena de referência, 1440×3120 e 3120×1440) | circuito fora das áreas de título e botões; botões e título desenhados de forma aproximada |
+
+**Não verificado:** tudo o que depende de aparelho — sensação dos gestos, latência percebida, inércia, disposição real dos botões, barras do sistema, giro, gestos do sistema cancelando o toque e a meta de 120 FPS (não houve nova medição). Nenhum APK de distribuição foi gerado.

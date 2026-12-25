@@ -228,3 +228,16 @@ Autorizado e especificado pelo proprietário. Identidade **permanente** das vers
 - chave de assinatura **própria**, diferente da do app principal, fora do repositório e sob guarda do proprietário.
 
 Montagem: `tools/simulador/apk-vulkan-teste.sh V0.2-Parte1` (variáveis no cabeçalho do *script*). Primeiro APK: `versionCode` 26122506, certificado SHA-256 `b5b57f1f085c685a82f4b1c2fe115dd544c96bf7ce0bf815893cad0965b6190a`. Conferido no computador (identificador, nome, assinatura v2, ícone, `auditar-apk.sh`); **não instalado em aparelho**. O aplicativo do relógio não conversa com este app.
+
+---
+
+## [Navegação por gestos e tela adaptativa] — 2026-12-25
+
+Autorizada pelo proprietário: corrigir a paisagem e reformular a navegação, **sem novo APK de distribuição**, sem merge na `main`, sem Vulkan Compute nem 3D. Decisão em ADR-016; resultados em [`06`](./06-VALIDACAO-E-TESTES.md).
+
+- **Interface:** `LayoutSimulador.kt` (retrato e paisagem, barras do sistema e recorte da câmera); o circuito é enquadrado só na área livre; botão **Centralizar**.
+- **Gestos:** `GestosCircuito.kt` — arrasto com um dedo, zoom e arrasto simultâneos com dois, transições sem salto, inércia, duplo toque para ampliar, cancelamento (inclusive `FLAG_CANCELED`) sem lançamento.
+- **Motor:** câmera com área livre, folga nos limites e posição mantida ao girar; `camera_motion.hpp` (inércia, duplo toque e restaurar); toque aplicado no mesmo quadro que ainda espera a tela. A ponte JNI trocou `nativePocPan`/`nativePocZoom` por `nativePocTransform`, `Fling`, `StopMotion`, `DoubleTap`, `ResetView` e `SetViewportInsets`.
+- **Sem mudança:** BCCT (`src/core/`, `src/data/`, `docs/teoria/`), cena, *shaders*, BLE, Wear OS, `apk.yml`, Canvas 2D.
+- **Vale também para a PoC**, que usa a mesma tela.
+- **Limites conhecidos:** nada testado em aparelho; em retrato o circuito é limitado pela largura e sobra espaço em cima e embaixo; nos limites o movimento para seco (sem efeito elástico); sem rotação por gesto; em retrato, abrir "Medidas" desloca um pouco o circuito enquadrado.

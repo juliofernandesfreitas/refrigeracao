@@ -17,6 +17,7 @@
 #include <thread>
 #include <vector>
 
+#include "render2d/camera_motion.hpp"
 #include "render2d/cena.hpp"
 #include "render2d/renderer.hpp"
 #include "rhi/gpu_timer.hpp"
@@ -103,9 +104,19 @@ public:
     void resize(std::uint32_t width, std::uint32_t height);
     void setResumed(bool resumed);
     void setPaused(bool paused);
-    /** Gestos em pixels da janela; chamar de uma unica thread (a da interface). */
-    void pan(float dx, float dy);
-    void zoom(float factor, float focusX, float focusY);
+    /** Gestos em pixels da janela; chamar de uma unica thread (a da interface). Nenhum deles aloca. */
+    void transform(float dx, float dy, float factor, float focusX, float focusY);
+    void pan(float dx, float dy) { transform(dx, dy, 1.0F, 0.0F, 0.0F); }
+    void zoom(float factor, float focusX, float focusY) { transform(0.0F, 0.0F, factor, focusX, focusY); }
+    /** Dedo solto em movimento (px/s): segue por inercia. */
+    void fling(float vx, float vy);
+    /** Dedo de volta a tela: o movimento para onde esta. */
+    void stopMotion();
+    void doubleTap(float x, float y);
+    /** Centraliza e restaura o enquadramento. */
+    void resetView();
+    /** Area da janela `width` x `height` ocupada por controles e barras: o enquadramento fica fora dela. */
+    void setViewportInsets(std::uint32_t width, std::uint32_t height, const render2d::Insets& insets);
     void trimMemory();
     /** Liga as medidas (e o relogio da GPU, por amostragem). Desligado, o motor nao mede nada. */
     void setDiagnostics(bool enabled, float displayHz);
@@ -123,8 +134,13 @@ public:
 private:
     using Clock = std::chrono::steady_clock;
     struct Input {
-        bool zoom;
-        float a, b, c;
+        enum class Kind : std::uint8_t { Transform, Fling, Stop, DoubleTap, Reset };
+        Kind kind;
+        float a, b, c, d, e;
+    };
+    struct Viewport {
+        std::uint32_t width = 0, height = 0;
+        render2d::Insets insets;
     };
     enum class CommandType { Attach, Detach, Stop };
     struct Command {
@@ -137,6 +153,7 @@ private:
     static constexpr std::size_t kFramesInFlight = rhi::GpuTimer::kSlots;
     static constexpr std::uint64_t kGpuSampleEvery = 8;
 
+    void send(const Input& input);
     std::uint64_t enqueue(CommandType type, SurfaceFactory factory = nullptr);
     bool waitTicket(std::uint64_t ticket, std::chrono::milliseconds limit);
     void loop();
@@ -147,6 +164,10 @@ private:
     bool recreate(std::string& error);
     bool recreateOrFail();
     void drawFrame();
+    /** Aplica a camera os gestos pendentes. */
+    void applyInputs();
+    /** Aplica a area livre, se ela for da janela atual (no giro, uma chega antes da outra). */
+    void applyViewport();
     bool waitForSlot();
     void noteStall();
     bool createFrames();
@@ -184,6 +205,8 @@ private:
     std::string failure_;
     std::atomic<std::uint64_t> frames_{0};
     SpscQueue<Input, 256> inputs_;
+    Viewport viewport_;  // protegido por mutex_
+    bool viewportChanged_ = false;
 #ifdef REFSIM_FAULT_INJECTION
     bool faultRequested_ = false;
 #endif
@@ -211,6 +234,9 @@ private:
     bool diagnostics_ = false;
     EngineState published_ = EngineState::Idle;
     render2d::Camera2D camera_;
+    render2d::CameraMotion motion_;
+    Viewport activeViewport_;
+    Clock::time_point lastMotion_{};
     FrameGovernor governor_{config_.idleAfter};
     double animationSeconds_ = 0.0;
     Clock::time_point lastFrame_{};

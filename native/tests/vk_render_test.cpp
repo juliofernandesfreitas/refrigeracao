@@ -90,6 +90,20 @@ int main() {
             CHECK(rotatedDifference(img, turned, t) < 0.5);
         }
 
+        // Area livre: o desenho sai inteiro de baixo das margens, onde a camera diz que ele esta.
+        render2d::Camera2D reserved = camera;
+        reserved.setInsets({0.0F, static_cast<float>(kH) * 0.4F, 0.0F, 0.0F});
+        const Image below = render(portrait, renderer, VK_SURFACE_TRANSFORM_IDENTITY_BIT_KHR, reserved);
+        for (const auto& primitive : path) {
+            const auto world = render2d::pointAt(primitive, 0.5F);
+            const auto s = reserved.worldToScreen(world.x, world.y);
+            CHECK(s.y > static_cast<float>(kH) * 0.4F);
+            CHECK(below.brightness(static_cast<std::uint32_t>(s.x), static_cast<std::uint32_t>(s.y)) > 60);
+        }
+        for (std::uint32_t y = 0; y < kH * 2 / 5; y += 3) {
+            for (std::uint32_t x = 0; x < kW; x += 3) CHECK(below.brightness(x, y) == 0);
+        }
+
         // Zoom 16x: a borda continua nitida (no maximo 2 pixels de transicao de cada lado).
         render2d::Camera2D zoomed = camera;
         const auto focus = render2d::pointAt(path[0], 0.5F);

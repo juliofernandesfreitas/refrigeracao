@@ -133,13 +133,14 @@ Em caso de divergência: **o repositório vale mais que qualquer conversa**; o r
 | **Pendente** | Resto da V0.1: 3D mínimo, *compute* (10 mil partículas), `SwappyVk`, `APerformanceHint`, `setMode`, GLM |
 | **Pendente** | Critérios de aprovação da 02B ([`03-PLANO-IMPLEMENTACAO.md`](./03-PLANO-IMPLEMENTACAO.md) §3.2) |
 | **Implementada, sem validação em aparelho** | V0.2 Parte 1: simulador 2D em Vulkan a partir da BCCT, no Laboratório (ADR-015) |
+| **Implementada, sem validação em aparelho** | Navegação por gestos e tela adaptativa (ADR-016) |
 | **Pendente** | Resto da V0.2 → V0.3 → V0.4 → V1.0 (seção 1) |
 
 ---
 
 ## 6. Autorizações e Restrições do Proprietário
 
-**Autorizado:** APK experimental "Refrigeração Vulkan" nas versões de teste do Vulkan (2026-12-25); V0.2 Parte 1 (2026-12-25, concluída); R-02, V0.1 Parte 3 com condições (concluídas) e tarefas do Antigravity de [`14`](./14-INSTRUCOES-ANTIGRAVITY.md) (2026-12-25); incorporação dos PRs 151 e 152 em `feat/simulador-vulkan` (2026-12-25, concluída); correção de G-01, G-02 e R-01 (2026-12-25, concluída); documentação em `docs/simulador-vulkan/`; script de baseline 02A; V0.1 Partes 1 e 2; integração da `main` em branch de trabalho e CI de validação (commit, *push* e PR em rascunho, sem merge); revisão independente do código por outra IA, só leitura do código e registro dos achados.
+**Autorizado:** correção da interface em paisagem e nova navegação por gestos (2026-12-25, concluída, ADR-016; **sem novo APK por ora**); APK experimental "Refrigeração Vulkan" nas versões de teste do Vulkan (2026-12-25); V0.2 Parte 1 (2026-12-25, concluída); R-02, V0.1 Parte 3 com condições (concluídas) e tarefas do Antigravity de [`14`](./14-INSTRUCOES-ANTIGRAVITY.md) (2026-12-25); incorporação dos PRs 151 e 152 em `feat/simulador-vulkan` (2026-12-25, concluída); correção de G-01, G-02 e R-01 (2026-12-25, concluída); documentação em `docs/simulador-vulkan/`; script de baseline 02A; V0.1 Partes 1 e 2; integração da `main` em branch de trabalho e CI de validação (commit, *push* e PR em rascunho, sem merge); revisão independente do código por outra IA, só leitura do código e registro dos achados.
 
 **Proibido sem nova autorização expressa:**
 - reiniciar o projeto, simplificar a arquitetura ou descartar funcionalidades existentes;
@@ -190,7 +191,10 @@ Regras práticas:
 ## 9. Próxima Etapa Recomendada
 
 > [!NOTE]
-> **Atualização mais recente (2026-12-25):** a V0.2 Parte 1 está implementada. **Próxima etapa: teste no aparelho (quando o proprietário quiser) e, com autorização, a V0.2 Parte 2** (cena atualizada com a tela aberta, toque em peça, modo Ao vivo).
+> **Atualização mais recente (2026-12-25):** gestos e tela adaptativa implementados (ADR-016). Próxima ação: o proprietário decidir sobre um novo APK de teste.
+
+> [!NOTE]
+> **Atualização de 2026-12-25:** a V0.2 Parte 1 está implementada. **Próxima etapa: teste no aparelho (quando o proprietário quiser) e, com autorização, a V0.2 Parte 2** (cena atualizada com a tela aberta, toque em peça, modo Ao vivo).
 
 > [!NOTE]
 > **Atualização de 2026-12-25:** a revisão foi feita ([`11-REVISAO-INDEPENDENTE.md`](./11-REVISAO-INDEPENDENTE.md)). Os PRs 151 e 152 já foram incorporados e a Parte 3 está feita. **Próxima etapa: `REV-07` no Antigravity, com a instrução pronta de [`14-INSTRUCOES-ANTIGRAVITY.md`](./14-INSTRUCOES-ANTIGRAVITY.md) §1.** O texto abaixo fica como registro.
