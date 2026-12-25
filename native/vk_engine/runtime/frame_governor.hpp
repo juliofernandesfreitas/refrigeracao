@@ -17,10 +17,11 @@ struct Pace {
 class FrameGovernor {
 public:
     using Clock = std::chrono::steady_clock;
-    static constexpr std::chrono::seconds kIdleAfter{30};
     static constexpr std::chrono::seconds kCoolDown{10};
 
-    /** Houve gesto: volta a taxa cheia (salvo limite termico). */
+    explicit FrameGovernor(std::chrono::milliseconds idleAfter) : idleAfter_(idleAfter) {}
+
+    /** Houve interacao: volta a taxa cheia (salvo limite termico). */
     void touch(Clock::time_point now) { lastTouch_ = now; }
 
     /** Desligada durante uma medicao, para o repouso nao falsear o resultado. */
@@ -46,7 +47,7 @@ public:
         settle(now);
         if (level_ >= 2) return {1.0 / 30.0, PaceReason::Thermal};
         if (level_ == 1) return {1.0 / 60.0, PaceReason::Thermal};
-        if (idleReduction_ && now - lastTouch_ >= kIdleAfter) return {1.0 / 60.0, PaceReason::Idle};
+        if (idleReduction_ && now - lastTouch_ >= idleAfter_) return {1.0 / 60.0, PaceReason::Idle};
         return {};
     }
 
@@ -58,6 +59,7 @@ private:
         cooling_ = false;
     }
 
+    std::chrono::milliseconds idleAfter_;
     Clock::time_point lastTouch_{};
     Clock::time_point coolingSince_{};
     int level_ = 0;   // 0 livre, 1 = 60 FPS, 2 = 30 FPS

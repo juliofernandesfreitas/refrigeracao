@@ -71,6 +71,8 @@ struct EngineConfig {
     std::chrono::milliseconds waitSlice{100};
     /** GPU sem responder por este tempo seguido e tratada como perdida. */
     std::chrono::milliseconds hangLimit{4000};
+    /** Sem interacao por este tempo, a animacao cai para 60 FPS. */
+    std::chrono::milliseconds idleAfter{30000};
 };
 
 /** Cria a superficie da plataforma na thread de desenho; VK_NULL_HANDLE indica falha. O motor guarda a funcao
@@ -204,7 +206,7 @@ private:
     bool diagnostics_ = false;
     EngineState published_ = EngineState::Idle;
     render2d::Camera2D camera_;
-    FrameGovernor governor_;
+    FrameGovernor governor_{config_.idleAfter};
     double animationSeconds_ = 0.0;
     Clock::time_point lastFrame_{};
     Clock::time_point nextDue_{};

@@ -194,7 +194,7 @@ void testFrameGovernor() {
     constexpr double k60 = 1.0 / 60.0;
     constexpr double k30 = 1.0 / 30.0;
 
-    FrameGovernor g;
+    FrameGovernor g{30s};
     g.touch(t0);
     CHECK_NEAR(g.pace(t0).periodSeconds, 0.0, 1e-9);  // uso normal: taxa cheia, sem limite
     CHECK(g.pace(t0).reason == PaceReason::Full);

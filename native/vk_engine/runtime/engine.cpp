@@ -226,6 +226,7 @@ void Engine::loop() {
             if (activePaused_ != paused_) {
                 activePaused_ = paused_;
                 dirty_ = true;
+                governor_.touch(Clock::now());
             }
             if (diagnostics_ != diagnosticsWanted_) {
                 diagnostics_ = diagnosticsWanted_;
