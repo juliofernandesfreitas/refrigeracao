@@ -134,6 +134,11 @@ dependencies {
     implementation project(':visualizador')
     // Ponte com o app do relógio (Wear OS): leituras ao vivo e atualização pelo Bluetooth.
     implementation 'com.google.android.gms:play-services-wearable:19.0.0'
+    // Leituras ao relógio longe do celular, pelo nosso servidor (Firebase). Configurado no código (CaminhoProprio.java):
+    // o plugin do google-services recusaria o APK "Refri Teste", que tem outro nome de pacote.
+    implementation platform('com.google.firebase:firebase-bom:34.19.0')
+    implementation 'com.google.firebase:firebase-auth'
+    implementation 'com.google.firebase:firebase-database'
     // Depuração sem fio: instalar e atualizar o app do relógio pelo Wi-Fi (ADB), com pareamento por código.
     implementation 'com.github.MuntashirAkon:libadb-android:3.1.1'
     implementation 'org.conscrypt:conscrypt-android:2.5.3'

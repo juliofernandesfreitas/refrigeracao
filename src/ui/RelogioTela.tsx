@@ -130,10 +130,14 @@ export function RelogioTela() {
         <dl class="sobre-dados">
           <Dado rotulo="Relógio" valor={relogio ? `${relogio.nome}${relogio.proximo ? '' : ' (pela internet)'}` : semApp ? `${semApp.nome} (sem o app)` : 'não encontrado'} />
           <Dado rotulo="Leituras ao vivo" valor={entregues > 0 ? 'enviando ao relógio' : relogio ? 'aguardando' : '—'} />
+          {estado.proprio && <Dado rotulo="Longe do celular" valor={estado.proprio.emUso ? 'enviando pela internet' : estado.proprio.par ? 'pronto' : 'falta preparar'} />}
           <Dado rotulo="App no relógio" valor={instalada !== undefined ? `versão ${estado.versaoNome ?? instalada}` : relogio ? 'abra o app no relógio uma vez' : '—'} />
           <Dado rotulo="Versão mais nova" valor={nova ? `${nova.nome}${nova.teste ? ' (teste)' : ''}` : erroVersao ? '—' : 'nenhuma publicada'} />
         </dl>
         {erroVersao && <p class="nota">{erroVersao}</p>}
+        {estado.proprio && !estado.proprio.par && (
+          <p class="nota">Para o relógio receber longe do celular, abra o app nos dois, um perto do outro e com internet. Só precisa uma vez.{estado.proprio.erro ? ` (${estado.proprio.erro})` : ''}</p>
+        )}
       </section>
 
       <section class="cartao">
