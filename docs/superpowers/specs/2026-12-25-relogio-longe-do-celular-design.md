@@ -1,6 +1,6 @@
 # Relógio longe do celular: testes no celular, caminho próprio pela internet e modo econômico
 
-Situação: proposta, aguardando aprovação do técnico. Nada implementado.
+Situação: **aprovado pelo técnico em 25/12/2026**, incluindo as regras do resultado do teste. Nada implementado ainda.
 
 ## Objetivo
 
