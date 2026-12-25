@@ -79,10 +79,20 @@ bool Swapchain::create(Context& context, VkSurfaceKHR surface, const VkSurfaceCa
     extent_ = info.imageExtent;
     state_ = state;
 
+    // Sem a lista completa de imagens nada e criado: um indice do acquire cairia fora dos framebuffers.
     std::uint32_t count = 0;
-    vkGetSwapchainImagesKHR(device, handle_, &count, nullptr);
-    std::vector<VkImage> images(count);
-    vkGetSwapchainImagesKHR(device, handle_, &count, images.data());
+    std::vector<VkImage> images;
+    VkResult listed = vkGetSwapchainImagesKHR(device, handle_, &count, nullptr);
+    if (listed == VK_SUCCESS && count > 0) {
+        images.resize(count);
+        listed = vkGetSwapchainImagesKHR(device, handle_, &count, images.data());  // VK_INCOMPLETE tambem e falha
+        images.resize(count);
+    }
+    if (listed != VK_SUCCESS || images.empty()) {
+        error = "swapchain_images_unavailable";
+        destroy();
+        return false;
+    }
     for (const VkImage image : images) {
         VkImageViewCreateInfo view{VK_STRUCTURE_TYPE_IMAGE_VIEW_CREATE_INFO};
         view.image = image;
