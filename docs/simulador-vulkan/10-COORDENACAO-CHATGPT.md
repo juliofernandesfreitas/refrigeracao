@@ -44,6 +44,8 @@
 | Antes dele | `claude/zealous-maxwell-3om0h6`, [PR 151](https://github.com/juliofernandesfreitas/refrigeracao/pull/151), rascunho (contido no 152) |
 | Branch a usar | Se os PRs 151 e 152 já foram incorporados: `feat/simulador-vulkan`. Se não: `claude/simulador-integracao-main` |
 | `main` | `e2c1af1`, já integrada no PR 152; não alterada |
+| Cópia da documentação em `feat/simulador-vulkan` | **Desatualizada** (parou na Parte 1) enquanto os PRs não forem incorporados |
+| Checkpoint final | Código em `dd8d55f`; commits posteriores só de documentação; CI aprovada em `f74f617` e `687c5bd` |
 
 **Ordem de leitura para economizar cota:** [`09-HANDOFF.md`](./09-HANDOFF.md) → este documento → [`04-ESTADO-ATUAL.md`](./04-ESTADO-ATUAL.md) → só os documentos que a tarefa citar. A leitura integral de `00` a `10` é para quando o proprietário pedir ou para mudanças de arquitetura.
 
@@ -87,12 +89,15 @@ Em caso de divergência: **o repositório vale mais que qualquer conversa**; o r
 | 2026-12-25 | Manter temporariamente os dois motores 3D; não alterar a arquitetura de sete motores | Proprietário |
 | 2026-12-25 | Adiar também o teste funcional do APK no Galaxy S25 Ultra | Proprietário |
 | 2026-12-25 | Não criar arquivos na `main` agora; `AGENTS.md` será analisado à parte | Proprietário |
+| 2026-12-25 | Encerrar a etapa: sem merges, sem Parte 3, sem novas implementações; PRs 151 e 152 em rascunho | Proprietário |
+| 2026-12-25 | Revisão independente por outra IA, de preferência no Antigravity | Proprietário |
 
 ### 4.3 Decisões em aberto (do proprietário)
 
 1. **Dois motores 3D:** mantidos por ora. Falta a decisão definitiva (Filament, `gfx::render3d` em Vulkan, ou ambos) antes da V0.3.
 2. **`REV-07`:** revisão técnica independente externa, ainda aberta.
 3. **Ponteiro na `main`** (`AGENTS.md`): análise separada.
+4. **Segurança:** Há uma pendência de segurança na publicação do APK, anterior a este projeto, comunicada ao proprietário em 2026-12-25; os detalhes não ficam no repositório público. Perguntar a ele antes de tratar de assinatura ou distribuição.
 
 ---
 
@@ -104,7 +109,9 @@ Em caso de divergência: **o repositório vale mais que qualquer conversa**; o r
 | **Concluída** | V0.1 Parte 1 (`3075d01`) |
 | **Implementada, sem validação em aparelho** | V0.1 Parte 2 (PR 151) |
 | **Implementada, sem validação em aparelho** | Integração com a `main` e CI de validação (PR 152) |
-| **Em andamento** | Revisão e incorporação dos PRs 151 e 152 pelo proprietário |
+| **Encerrada** | Etapa de desenvolvimento de 2026-12-25 |
+| **Próxima** | Revisão independente do código por outra IA (seção 9) |
+| **Aguardando o proprietário** | Incorporação dos PRs 151 e 152 |
 | **Adiada, não aprovada** | Teste funcional do APK; Etapa 02A e medições da 02B |
 | **Pendente** | Resto da V0.1: 3D mínimo, *compute* (10 mil partículas), `SwappyVk`, ADPF, `VkQueryPool`, `DEVICE_LOST` completo, `simulateDeviceLost`, `setMode`, GLM |
 | **Pendente** | Critérios de aprovação da 02B ([`03-PLANO-IMPLEMENTACAO.md`](./03-PLANO-IMPLEMENTACAO.md) §3.2) |
@@ -114,7 +121,7 @@ Em caso de divergência: **o repositório vale mais que qualquer conversa**; o r
 
 ## 6. Autorizações e Restrições do Proprietário
 
-**Autorizado:** documentação em `docs/simulador-vulkan/`; script de baseline 02A; V0.1 Partes 1 e 2; integração da `main` em branch de trabalho e CI de validação (commit, *push* e PR em rascunho, sem merge).
+**Autorizado:** documentação em `docs/simulador-vulkan/`; script de baseline 02A; V0.1 Partes 1 e 2; integração da `main` em branch de trabalho e CI de validação (commit, *push* e PR em rascunho, sem merge); revisão independente do código por outra IA, só leitura do código e registro dos achados.
 
 **Proibido sem nova autorização expressa:**
 - reiniciar o projeto, simplificar a arquitetura ou descartar funcionalidades existentes;
@@ -163,31 +170,50 @@ Regras práticas:
 
 ## 9. Próxima Etapa Recomendada
 
-**Revisão independente do código da Parte 2 e da integração** (aguarda autorização). A integração anterior desta seção foi executada (ADR-013).
+**Revisão independente do código da Parte 2 e da integração**, por outra IA, **de preferência no Antigravity** (decisão do proprietário em 2026-12-25).
 
-- **Modelo e esforço:** o mais capaz disponível (Opus), esforço **alto**, numa sessão nova ou em outra ferramenta, para não ser o mesmo autor.
-- **Por que esta:** tudo foi revisado só por quem escreveu, há JNI, *threads* e ciclo de vida que ainda não rodaram em aparelho, e a revisão não depende dele.
+- **Modelo e esforço:** o modelo mais capaz que a ferramenta oferecer, com raciocínio/esforço **alto**.
+- **Por que:** tudo foi revisado só por quem escreveu, há JNI, *threads* e ciclo de vida que ainda não rodaram em aparelho, e a revisão não depende dele.
 - **Não fecha a `REV-07`**, salvo se o proprietário decidir assim.
 
-### 9.1 Instrução completa (copiar e colar; enviar este texto autoriza exatamente este escopo)
+### 9.1 Instrução completa (copiar e colar)
 
 ```text
-Projeto: repositório juliofernandesfreitas/refrigeracao, simulador Vulkan.
-Leia docs/simulador-vulkan/09-HANDOFF.md e 10-COORDENACAO-CHATGPT.md (a pasta
-não está na main; use a branch indicada na seção 3 do documento 10).
+Faça uma revisão independente do simulador Vulkan do repositório
+https://github.com/juliofernandesfreitas/refrigeracao
 
-Tarefa: revisão independente, SEM implementar funcionalidades.
-Escopo: native/vk_engine/, android/app/src/main/cpp/jni_entry.cpp, os arquivos
-Kotlin em .../campo/simulador/, src/ui/simulador/native/, as resoluções do
-commit 338a587, .github/workflows/simulador.yml e tools/simulador/.
+Comece pela branch certa (a pasta docs não está na main, e a cópia em
+feat/simulador-vulkan está desatualizada):
+  git fetch origin
+  git checkout claude/simulador-integracao-main
+Se os PRs 151 e 152 já tiverem sido incorporados, use feat/simulador-vulkan.
+
+Leia, nesta ordem: docs/simulador-vulkan/09-HANDOFF.md,
+10-COORDENACAO-CHATGPT.md e 04-ESTADO-ATUAL.md. Antes de alterar qualquer
+arquivo, diga em poucas linhas o que entendeu e o que vai fazer.
+
+Tarefa: revisão independente, SEM implementar e sem corrigir.
+Escopo: native/vk_engine/, native/shaders/,
+android/app/src/main/cpp/jni_entry.cpp, os arquivos Kotlin em
+.../campo/simulador/, src/ui/simulador/native/, android/app/build.gradle,
+as resoluções do commit 338a587, a correção ecfec5c,
+.github/workflows/simulador.yml e tools/simulador/.
 Foco: falhas de JNI e de memória, concorrência e ciclo de vida (rotação,
 segundo plano, superfície destruída), erros Vulkan, regressões no app.
 
-Entregue a lista de achados por gravidade, cada um com arquivo, linha, cenário
-de falha e se foi reproduzido ou é só leitura. Não corrija sem eu autorizar.
-Registre o resultado em docs/simulador-vulkan/ (branch própria e PR em rascunho
-para feat/simulador-vulkan). Sem merge. Benchmarks e teste no aparelho adiados.
-Sem subagentes; não repita auditorias já documentadas.
+Entregue os achados por gravidade, cada um com arquivo, linha, cenário de
+falha e se foi reproduzido ou é só leitura. Separe o verificado do não
+verificado.
+
+Registre o resultado em docs/simulador-vulkan/11-REVISAO-INDEPENDENTE.md e
+atualize 08, 09 e 10, numa branch própria, com PR em rascunho (base:
+claude/simulador-integracao-main, ou feat/simulador-vulkan se os PRs já
+tiverem sido incorporados).
+
+Proibido: merge; alterar a main; iniciar a Parte 3; novas implementações;
+alterar código; apagar histórico; inventar medições; registrar segredos ou
+dados pessoais (o repositório é público). Benchmarks e teste no aparelho
+estão adiados e não aprovados.
 ```
 
 ---
@@ -204,7 +230,7 @@ Vale para **ChatGPT, Gemini, Claude Code, Antigravity e Codex**. Não presuma qu
 5. Se ficou trabalho pela metade: commit marcado como tal, com o próximo passo exato no handoff.
 
 ### 10.2 Quem recebe
-1. Ir para a branch da seção 3 e ler na ordem indicada.
+1. Ir para `claude/simulador-integracao-main` (ou `feat/simulador-vulkan`, se os PRs 151 e 152 já foram incorporados) e ler na ordem da seção 3.
 2. Conferir o estado real (`git log`, testes) antes de confiar no texto.
 3. Responder ao proprietário, em poucas linhas, o que entendeu e o que vai fazer, **antes de alterar arquivos**.
 4. Só um agente escreve em uma branch por vez.
@@ -214,8 +240,9 @@ Vale para **ChatGPT, Gemini, Claude Code, Antigravity e Codex**. Não presuma qu
 ```text
 Assuma a coordenação do simulador Vulkan do repositório
 juliofernandesfreitas/refrigeracao. Leia docs/simulador-vulkan/09-HANDOFF.md e
-10-COORDENACAO-CHATGPT.md na branch indicada na seção 3 do documento 10 (a
-pasta não está na main). Antes de alterar qualquer coisa, diga em poucas linhas
+10-COORDENACAO-CHATGPT.md na branch claude/simulador-integracao-main (ou
+feat/simulador-vulkan, se os PRs 151 e 152 já foram incorporados). A pasta
+não está na main. Antes de alterar qualquer coisa, diga em poucas linhas
 o estado atual, o que está autorizado e o que você propõe fazer.
 ```
 

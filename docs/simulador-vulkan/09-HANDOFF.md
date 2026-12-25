@@ -2,7 +2,7 @@
 
 > [!IMPORTANT]
 > **LEITURA OBRIGATÓRIA PARA QUALQUER AGENTE (Google Antigravity, Claude Code, OpenAI Codex, ChatGPT, Gemini):**  
-> Este arquivo foi redigido para permitir a continuidade integral do projeto utilizando **exclusivamente o repositório e a pasta `docs/simulador-vulkan/`**, sem depender de nenhum histórico de conversa anterior. **A pasta não existe na `main`**: veja a branch certa na seção 4. Antes de executar qualquer ação, leia este arquivo na íntegra e verifique a seção **16. Restrições e Autorizações Vigentes**.
+> Este arquivo foi redigido para permitir a continuidade integral do projeto utilizando **exclusivamente o repositório e a pasta `docs/simulador-vulkan/`**, sem depender de nenhum histórico de conversa anterior. **A pasta não existe na `main`** e a cópia em `feat/simulador-vulkan` parou na Parte 1: a versão atual está em `claude/simulador-integracao-main` (seção 4). Antes de executar qualquer ação, leia este arquivo na íntegra e verifique a seção **16. Restrições e Autorizações Vigentes**.
 
 ---
 
@@ -31,10 +31,9 @@ Evoluir o simulador existente no aplicativo **Refrigeração** (`juliofernandesf
 
 ## 3. Etapa Atual e Última Atividade Concluída
 
-- **Etapa atual:** V0.1 Partes 1 e 2 implementadas e integradas com a `main` numa branch de trabalho; sem teste em aparelho.
-- **Última atividade concluída:** merge da `main`, correção de empacotamento e CI de validação (ADR-013, PR 152).
-- **Em andamento:** revisão dos PRs 151 e 152 pelo proprietário.
-- **Próxima tarefa recomendada (aguarda autorização):** revisão independente do código, em [`10`](./10-COORDENACAO-CHATGPT.md) §9.
+- **Etapa atual:** **encerrada** pelo proprietário em 2026-12-25, com as V0.1 Partes 1 e 2 implementadas e integradas com a `main` numa branch de trabalho; sem teste em aparelho.
+- **Última atividade concluída:** merge da `main`, correção de empacotamento, CI de validação aprovada (ADR-013, PR 152) e documentação de transferência.
+- **Próxima tarefa:** **revisão independente do código por outra IA**, de preferência no Antigravity, em [`10`](./10-COORDENACAO-CHATGPT.md) §9. Sem implementar.
 - **Adiado, não aprovado:** teste funcional do APK e *benchmarks* físicos (ADR-012).
 
 ---
@@ -45,7 +44,9 @@ Evoluir o simulador existente no aplicativo **Refrigeração** (`juliofernandesf
 - **Contém** o [PR 151](https://github.com/juliofernandesfreitas/refrigeracao/pull/151) (`claude/zealous-maxwell-3om0h6`, até `c68a5be`) e a `main` até `e2c1af1`.
 - **Ordem de incorporação:** 151, depois 152, com **merge commit** (nunca *squash* ou *rebase*, que perdem o vínculo com a `main` e fazem os conflitos voltarem).
 - **Checkpoint integrado em `feat/simulador-vulkan`:** `3075d01` enquanto os PRs não forem incorporados.
-- **Último commit:** consultar `git log -n 1 --oneline`.
+- **Checkpoint de código:** `dd8d55f`; os commits posteriores são só de documentação. CI aprovada em `f74f617` e `687c5bd`.
+- **Último commit:** consultar `git log -n 1 --oneline` e as checagens do PR 152.
+- **Não apagar** as branches `claude/*` acima antes da incorporação dos PRs.
 
 ---
 
@@ -136,17 +137,19 @@ Formalizadas em [`05-DECISOES-TECNICAS.md`](./05-DECISOES-TECNICAS.md) (ADR-001 
 - **Antes de um merge na `main`:** o `apk.yml` passará a compilar o motor nativo; conferir NDK e CMake no *runner* (o `simulador.yml` instala os dois explicitamente);
 - **`AGENTS.md` na `main`:** análise separada; não criar;
 - **Partes seguintes da V0.1:** 3D, *compute*, `SwappyVk`, ADPF, `DEVICE_LOST` completo;
-- **Revisão do código da Parte 2 e da integração:** só pelo próprio autor;
+- **Revisão do código da Parte 2 e da integração:** só pelo próprio autor; a revisão independente está por fazer;
+- **Segurança:** há uma pendência de segurança na publicação do APK, anterior a este projeto, comunicada ao proprietário em 2026-12-25; os detalhes não ficam no repositório público. Perguntar a ele antes de tratar de assinatura ou distribuição;
 - **Riscos:** fragmentação de drivers (mitigada por AVP 2022 + blocklist + fallback), aquecimento (ADPF), tamanho do APK.
 
 ---
 
 ## 14. Próxima Ação Exata
 
-1. Proprietário: revisar e incorporar o PR 151 e depois o 152 (merge commit) em `feat/simulador-vulkan`.
-2. Proprietário: autorizar (ou não) a revisão independente de [`10`](./10-COORDENACAO-CHATGPT.md) §9.
-3. Sem data: teste da PoC no aparelho e *benchmarks*.
-4. Antes de qualquer merge na `main`: CI verde, teste no aparelho, `REV-07` e autorização expressa.
+1. Proprietário: abrir o Antigravity (ou outra IA) e colar a instrução de [`10`](./10-COORDENACAO-CHATGPT.md) §9.1.
+2. IA revisora: entregar os achados **sem corrigir**; o proprietário decide o que corrigir.
+3. Depois da revisão, o proprietário decide sobre incorporar o PR 151 e então o 152 (merge commit) em `feat/simulador-vulkan`.
+4. Sem data: teste da PoC no aparelho e *benchmarks*.
+5. Antes de qualquer merge na `main`: CI verde, teste no aparelho, `REV-07` e autorização expressa.
 
 ---
 
@@ -202,6 +205,7 @@ No app de teste, desligar a atualização automática: um pacote web mais novo d
   - registrar credenciais ou segredos.
 - **ADIADO PELO PROPRIETÁRIO:** benchmarks físicos (ADR-012) e teste funcional do APK no Galaxy S25 Ultra.
 - **DECIDIDO:** manter os dois motores 3D por enquanto; não criar arquivos na `main`; sem merge automático.
+- **ENCERRAMENTO (2026-12-25):** sem merges, sem Parte 3, sem novas implementações; PRs 151 e 152 em rascunho; revisão independente por outra IA.
 
 ---
 

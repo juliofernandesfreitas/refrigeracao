@@ -102,3 +102,11 @@ Todas as alterações relevantes do projeto Simulador Vulkan são registradas aq
 - **Criados:** `.github/workflows/simulador.yml`, `tools/simulador/auditar-apk.sh`.
 - **Preservado:** BCCT, BLE, `InstrumentosService`, `relogio/`, visualizador Filament, Canvas 2D e `apk.yml` idênticos à `main`. Nenhuma funcionalidade Vulkan nova.
 
+---
+
+## [Encerramento da etapa] — 2026-12-25
+
+- **Somente documentação.** O proprietário encerrou a etapa: sem merge, sem alteração na `main`, sem Parte 3 e sem novas implementações; PRs 151 e 152 permanecem em rascunho.
+- **Checkpoint:** último código em `ecfec5c` (correção de ABI) e `dd8d55f` (CI), na branch `claude/simulador-integracao-main`; CI aprovada em `f74f617` e `687c5bd`.
+- **Próxima tarefa:** revisão independente por outra IA, de preferência no Antigravity.
+
