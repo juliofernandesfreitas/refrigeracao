@@ -40,6 +40,10 @@ const eixos = (c: ReturnType<typeof cena>, filtro: (y: number) => boolean) => ne
   .filter((f) => (f.marcas & MARCA.GIRA) && filtro(f.f[1])).map((f) => `${f.f[0].toFixed(3)};${f.f[1].toFixed(3)}`));
 const animadas = MARCA.PISTAO | MARCA.MANIVELA | MARCA.BIELA | MARCA.GAS;
 
+/** Formas com algum número inválido. Um expect por cena: um por número passava dos 5 s de limite no GitHub. */
+const comNumeroInvalido = (c: ReturnType<typeof cena>) => c.formas
+  .filter((f) => ![...f.g, f.raio, f.borda, ...f.cor, ...f.cor2, ...f.tau, ...f.f].every(Number.isFinite));
+
 describe('cena do simulador Vulkan', () => {
   it('monta todos os equipamentos em todos os cenários, dentro dos limites e sem números inválidos', () => {
     for (const preset of PRESET_IDS) {
@@ -47,9 +51,7 @@ describe('cena do simulador Vulkan', () => {
         const c = cena(preset, cenario);
         expect(c.formas.length).toBeGreaterThan(100);
         expect(c.formas.length).toBeLessThanOrEqual(CENA_MAX_FORMAS);
-        for (const f of c.formas) {
-          for (const n of [...f.g, f.raio, f.borda, ...f.cor, ...f.cor2, ...f.tau, ...f.f]) expect(Number.isFinite(n)).toBe(true);
-        }
+        expect(comNumeroInvalido(c)).toEqual([]);
         expect(c.periodoPulso).toBeGreaterThan(0);
       }
     }
@@ -139,9 +141,7 @@ describe('cena do simulador Vulkan', () => {
         expect(c.largura / c.altura).toBeGreaterThan(1.35);
         expect(c.rotulos.map((x) => x.texto).sort()).toEqual(r.rotulos.map((x) => x.texto).sort());
         expect(c.formas.length).toBeLessThanOrEqual(CENA_MAX_FORMAS);
-        for (const f of c.formas) {
-          for (const n of [...f.g, f.raio, f.borda, ...f.cor, ...f.cor2, ...f.tau, ...f.f]) expect(Number.isFinite(n)).toBe(true);
-        }
+        expect(comNumeroInvalido(c)).toEqual([]);
         for (const x of c.rotulos) {
           expect(x.x).toBeGreaterThan(0);
           expect(x.x).toBeLessThan(c.largura);
