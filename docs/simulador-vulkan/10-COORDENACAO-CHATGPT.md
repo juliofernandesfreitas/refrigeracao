@@ -108,6 +108,7 @@ Em caso de divergência: **o repositório vale mais que qualquer conversa**; o r
 | 2026-12-25 | Autorizar a correção do `apk.yml` (NDK e CMake) em `feat/simulador-vulkan`, sem tocar na `main` | Proprietário |
 | 2026-12-25 | Autorizar o `simulador.yml` a usar a mesma imagem da publicação | Proprietário |
 | 2026-12-25 | Adiar sem data o modo Ao vivo no Vulkan; dividir a V0.2 Parte 2 em 2A, 2B e 2C; autorizar só a 2A, sem APK e sem merge na `main` | Proprietário |
+| 2026-12-25 | Diretrizes de fidelidade para a V0.2 2B; autorizar só o planejamento e o registro do [plano](./planos/2026-12-25-v02-parte2b.md), sem implementação | Proprietário |
 | 2026-12-25 | `REV-07` sobre `ccb541a` em vez de `316516d`, para uma só passada cobrir a Parte 3 | Agente (o proprietário pode revisar) |
 
 ### 4.3 Decisões em aberto (do proprietário)
@@ -142,7 +143,7 @@ Em caso de divergência: **o repositório vale mais que qualquer conversa**; o r
 | **Implementada, sem validação em aparelho** | V0.2 Parte 1: simulador 2D em Vulkan a partir da BCCT, no Laboratório (ADR-015) |
 | **Implementada, sem validação em aparelho** | Navegação por gestos e tela adaptativa (ADR-016) |
 | **Implementada, sem validação em aparelho** | V0.2 2A: atualização dinâmica da cena (ADR-018) |
-| **Aguardando o proprietário** | V0.2 2B (interação com os componentes) e 2C (integração, refinamento e validação final) |
+| **Aguardando o proprietário** | V0.2 2B (plano registrado: [plano](./planos/2026-12-25-v02-parte2b.md)) e 2C (integração, refinamento e validação final) |
 | **Adiado sem data** | Modo Ao vivo no Vulkan |
 | **Pendente** | V0.3 → V0.4 → V1.0 (seção 1) |
 

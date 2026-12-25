@@ -310,3 +310,14 @@ Autorizada pelo proprietário ("Autorizo exclusivamente a implementação da eta
 - **Interface:** `atualizarSimuladorVulkan` na ponte; a tela do Laboratório envia a cena quando montagem, cenário, título ou tema mudam; `useTemaCanvas` passou a ser exportado.
 - **Sem mudança:** BCCT, Bluetooth, Wear OS, gestos, formato da cena, Canvas 2D. Nenhum código removido; só reorganização interna (leitura da cena no plugin e criação do *buffer* de instâncias em funções próprias).
 - **Sem:** APK, merge na `main`, entrada em `novidades.ts` (a mudança ainda não chega ao app).
+
+---
+
+## [V0.2 2B — plano registrado] — 2026-12-25
+
+O proprietário enviou as diretrizes de fidelidade e autorizou só o planejamento e, depois, só o registro ("Registrar plano apenas"). Só documentos; sem código, testes, APK nem merge na `main`.
+
+- **Criado:** [plano](./planos/2026-12-25-v02-parte2b.md) da 2B, com diretrizes, estado do código em `99d68fb`, arquitetura proposta, níveis de fidelidade, nove entregas, riscos e decisões pendentes.
+- **Atualizados:** `03` §1.1, `09` e `10`.
+- **Não verificado:** nada foi testado em aparelho; o efeito das propostas no desempenho não foi medido.
+- **Próximo passo:** decisões do proprietário no §9 do plano.

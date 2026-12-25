@@ -28,6 +28,7 @@ Arquitetura aprovada: **Alternativa C Refinada** ([`02`](./02-ARQUITETURA-VULKAN
 - **Última entrega no app:** PR 173, Atualizações diz quando o APK está em dia (0.1.184).
 - **Última implementação (só em `feat/simulador-vulkan`):** V0.2 **2A**, atualização dinâmica da cena (ADR-018, 2026-12-25). Sem teste em aparelho.
 - **Prioridade (2026-12-25):** modo Ao vivo no Vulkan **adiado sem data**; Parte 2 dividida em 2A, 2B (interação com os componentes) e 2C (integração, refinamento e validação final), cronograma em [`03`](./03-PLANO-IMPLEMENTACAO.md) §1.1.
+- **2B planejada (só documento):** diretrizes de fidelidade do proprietário e nove entregas, 2B.1 a 2B.9 ([plano](./planos/2026-12-25-v02-parte2b.md)). Nada implementado.
 - **Próxima tarefa:** nenhuma autorizada.
 
 ---
@@ -142,7 +143,7 @@ Formalizadas em [`05-DECISOES-TECNICAS.md`](./05-DECISOES-TECNICAS.md) (ADR-001 
 Nada em execução. Ficam com o **proprietário**, quando quiser:
 
 1. Conferir no aparelho a paisagem, o giro, as animações e o segundo plano.
-2. Decidir sobre a **V0.2 2B** (interação com os componentes).
+2. Decidir sobre a **V0.2 2B**: aceitar a sequência e a arquitetura do [plano](./planos/2026-12-25-v02-parte2b.md) (§9) e autorizar a 2B.1.
 3. Decidir sobre o PR 157 (relatório da `REV-07`).
 
 ---
