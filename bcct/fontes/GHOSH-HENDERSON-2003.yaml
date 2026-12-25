@@ -1,0 +1,28 @@
+id: GHOSH-HENDERSON-2003
+tipo: artigo
+titulo: "Behavior of the NORTA Method for Correlated Random Vector Generation as the Dimension Increases"
+edicao: "ACM Transactions on Modeling and Computer Simulation (TOMACS), Vol. 13, No. 3, julho de 2003, pp. 1–19 (20 páginas no PDF)"
+autor_ou_editor: "Soumyadip Ghosh e Shane G. Henderson"
+ano: 2003
+identificadores:
+  url: https://people.orie.cornell.edu/shane/pubs/NORTAHighD.pdf
+acesso: direto
+acesso_nota: "PDF baixado e lido diretamente em 2026-12-25 (20 páginas no PDF; pp. 1–19 numeradas do periódico ACM TOMACS 13(3), julho de 2003). Páginas conferidas: p. 1 (título, autores, resumo e dados bibliográficos); pp. 2–3 (contextualização do método NORTA); p. 4 (limites de correlação atingíveis entre pares de marginais não normais, exemplo exponencial-uniforme limitado a +-sqrt(3)/2); pp. 7–9 (matrizes NORTA-defectivas: em dimensão >= 3, a matriz Sigma_Z obtida par a par pode não ser semidefinida positiva mesmo quando Sigma_X é viável, exigindo verificação explícita de semidefinida positividade). O DOI não aparece no PDF: a confirmar."
+hash_original: b51dec0d530070c66c0a5be9d1a9451b2de2d613cf67de5f9278328b52640620
+nivel_F: F4
+licenca: "© 2003 ACM (ISSN 1049-3301); cópia de autor disponibilizada na Cornell University. Só citar e parafrasear."
+avaliacao:
+  metodologia: "Análise teórica e computacional rigorosa em periódico revisado por pares sobre a viabilidade da matriz normal latente Sigma_Z no método NORTA em dimensões >= 3."
+  qualidade_da_evidencia: "Artigo revisado por pares em periódico de referência em simulação estocástica (ACM TOMACS)."
+  dominio: "Limites de aplicabilidade do método NORTA / cópula gaussiana para vetores aleatórios correlacionados com marginais não normais."
+  condicoes_experimentais: "Estudo teórico e numérico de geração de vetores aleatórios; não é experimento de refrigeração."
+  aplicabilidade: "Estabelece a condição de guarda obrigatória para a implementação da RSV-0091: verificar se cada correlação par a par é atingível pelas marginais e recusar explicitamente se Sigma_Z falhar na fatoração de Cholesky (não semidefinida positiva), sem mascarar o erro."
+  atualidade: "Resultado matemático permanente de 2003, referência padrão sobre limitações do NORTA."
+  independencia: "Independente do app e das implementações da bancada."
+situacao: vigente
+versao: 1
+historico:
+  - versao: 1
+    data: "2026-12-25"
+    por: "Antigravity (R-B)"
+    nota: "Registrada na etapa R, fase 2 (tarefa F2-RB-2, item 8 / RSV-0091) para documentar os limites de viabilidade e a verificação obrigatória de Sigma_Z no método NORTA."
