@@ -2,7 +2,9 @@ apply plugin: 'com.android.application'
 
 // APK montado no GitHub a partir de um ramo que não é a main: instala ao lado do Refrigeração, como
 // "Refri Teste", com dados próprios. Mesma regra do APK_DE_TESTE em vite.config.ts.
-def apkDeTeste = System.getenv("GITHUB_ACTIONS") == "true" && System.getenv("GITHUB_REF_NAME") != "main"
+// Montagem pedida à mão (workflow_dispatch) fica com o nome normal: o relógio só conversa com um app de mesmo nome e chave.
+def apkDeTeste = System.getenv("GITHUB_ACTIONS") == "true" && System.getenv("GITHUB_REF_NAME") != "main" &&
+        System.getenv("GITHUB_EVENT_NAME") != "workflow_dispatch"
 
 android {
     namespace = "app.refrigeracao.campo"

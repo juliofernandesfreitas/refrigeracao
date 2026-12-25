@@ -241,6 +241,7 @@ export function ouvirSituacaoAlicate(f: (s: SituacaoAlicate) => void): () => voi
 ### Tarefa 7: Conferência no aparelho (com o técnico)
 
 - [ ] Montar os dois APKs e instalar, primeiro o do celular.
+- [ ] Antes de mesclar: acertar o número da versão em `src/ui/novidades.ts` (o 0.1.170 foi gasto numa montagem de teste).
 - [ ] Teste de estanqueidade curto com a tela do relógio apagada até o fim: vibra e mostra o resultado.
 - [ ] Relógio em modo avião no meio do teste e volta: o teste não parou.
 - [ ] Instrumento desligado no fim, celular com a tela apagada: dá inconclusivo em cerca de 2 min. Se demorar, o temporizador do
