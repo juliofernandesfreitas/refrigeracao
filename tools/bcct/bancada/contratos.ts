@@ -1,5 +1,5 @@
 /**
- * BCCT · etapa R, Fase 1 · contratos entre as frentes (BCCT-16 §5.5), versão 0.2.
+ * BCCT · etapa R · contratos entre as frentes (BCCT-16 §5.5), versão 0.3.
  *
  * C2 (oráculo), C3 (tabela de sentidos das falhas), C4 (incerteza de entrada), C6 (resultado) e C7 (lacre do conjunto
  * reservado). C1 (caso CV) e C5 (executor) já existem e não mudam. O esquema confere a forma; as regras daqui conferem o
@@ -14,7 +14,7 @@ import Ajv2020, { type ValidateFunction } from 'ajv/dist/2020';
 import { noDominio, type Dominio } from '../dominios';
 import { paraSIExato } from '../unidades';
 import { lerYaml } from '../validador';
-import { MEIA_LARGURA, abrangencia, divisor, foraDoDominio, lerDominio, limitesDaMetrica, mesmaEscala, problemaDaUnidade, semidefinidaPositiva, tentarUnidade, wilson95, type DominioEscrito, type Medida } from './medidas';
+import { MEIA_LARGURA, FAMILIAS_DE_CALIBRACAO, abrangencia, divisor, familiasNoNome, foraDoDominio, lerDominio, limitesDaMetrica, mesmaEscala, problemaDaUnidade, semidefinidaPositiva, tentarUnidade, wilson95, type DominioEscrito, type Medida } from './medidas';
 
 export const PASTA_CONTRATOS = 'tools/bcct/bancada/contratos';
 export const PASTA_ORACULOS = 'tools/bcct/oraculos';
@@ -67,7 +67,7 @@ interface Entrada extends ComDominio {
 interface Incertezas extends Cabecalho { entradas: Entrada[]; correlacoes: { a: string; b: string; r: string }[] }
 interface RefOraculo { id: string; versao: number; manifesto: string | null; sha256_manifesto: string | null; sha256_saida: string | null }
 interface Resultado extends Cabecalho {
-  metrica: string; tipo_de_metrica: string; natureza_do_escore: string; evidencia_de_calibracao: Arquivo | null; classe: string; independencia: string | null;
+  metrica: string; familia_da_metrica: string; transformacao: string; tipo_de_metrica: string; natureza_do_escore: string; evidencia_de_calibracao: Arquivo | null; classe: string; independencia: string | null;
   conjunto: string; lacre: Arquivo | null; amostragem: string; semente: number | null; dependencia_entre_casos: { independentes: boolean; grupos: number | null };
   total_de_casos: number; excluidos: { quantidade: number }[]; numerador: number | null; denominador: number; valor: number | null;
   grz: string | null; grz_justificativa?: string; unidade: string;
@@ -121,12 +121,15 @@ function esquema(raiz: string, c: Contrato): ValidateFunction {
 }
 
 type Erro = (regra: string, local: string, mensagem: string) => void;
-interface Contexto { raiz: string; d: Cabecalho; erro: Erro; fontes: (fs: readonly Fonte[], local: string) => void }
+/** `firme`: congelado ou superado, que já foi congelado. `passado`: superado, ou citado por um superado, em qualquer nível. */
+interface Contexto { raiz: string; d: Cabecalho; firme: boolean; passado: boolean; erro: Erro; fontes: (fs: readonly Fonte[], local: string) => void }
 
 const relativo = (caminho: string) => normalize(caminho).split(sep).join('/');
 
 /** Valida um documento de contrato. `caminho` é relativo à raiz do repositório. */
-export function validarContrato(raiz: string, doc: unknown, caminho: string): ErroDeContrato[] {
+export const validarContrato = (raiz: string, doc: unknown, caminho: string): ErroDeContrato[] => validar(raiz, doc, caminho, false);
+
+function validar(raiz: string, doc: unknown, caminho: string, citadoPorSuperado: boolean): ErroDeContrato[] {
   const erros: ErroDeContrato[] = [];
   const erro: Erro = (regra, local, mensagem) => { erros.push({ regra, local, mensagem }); };
   const c = (doc as Partial<Cabecalho> | null)?.contrato;
@@ -138,10 +141,11 @@ export function validarContrato(raiz: string, doc: unknown, caminho: string): Er
   const emExemplos = relativo(caminho).startsWith(`${PASTA_EXEMPLOS}/`);
   if (d.ficticio !== emExemplos) erro('ficticio-fora-dos-exemplos', '/ficticio', d.ficticio ? `documento fictício só em ${PASTA_EXEMPLOS}/` : 'tudo na pasta de exemplos é fictício');
   if (d.versao === 1 ? d.substitui !== null : d.substitui?.versao !== d.versao - 1) erro('versao-sem-historico', '/substitui', 'a versão 1 não substitui nada; as outras apontam a anterior, com o motivo');
-  if (!d.ficticio && !relativo(caminho).endsWith(`-v${d.versao}.yaml`)) erro('versao-fora-do-nome', '/versao', `o arquivo termina em -v${d.versao}.yaml: versão nova é arquivo novo, e a antiga fica como estava`);
+  if (!d.ficticio && !new RegExp(`(?:^|/)[a-z0-9][^/]*-v${d.versao}\\.yaml$`, 'i').test(relativo(caminho))) erro('versao-fora-do-nome', '/versao', `o arquivo tem um nome e termina em -v${d.versao}.yaml: versão nova é arquivo novo, e a antiga fica como estava`);
   autoria(d, erro);
 
-  const x: Contexto = { raiz, d, erro, fontes: (fs, local) => fs.forEach((f, i) => fonte(x, f, `${local}/${i}`)) };
+  const superado = d.situacao === 'superado';
+  const x: Contexto = { raiz, d, firme: superado || d.situacao === 'congelado', passado: superado || citadoPorSuperado, erro, fontes: (fs, local) => fs.forEach((f, i) => fonte(x, f, `${local}/${i}`)) };
   if (c === 'C2') oraculo(x, doc as Oraculo);
   if (c === 'C3') tabela(x, doc as Tabela);
   if (c === 'C4') incertezas(x, doc as Incertezas);
@@ -164,23 +168,25 @@ function autoria(d: Cabecalho, erro: Erro) {
   if (!d.ficticio && !DONOS[d.contrato].includes(a.frente)) erro('autoria-fora-da-frente', '/autor/frente', `${d.contrato} real é escrito por ${DONOS[d.contrato].join(' ou ')}`);
 }
 
-/** Documento congelado só se apoia em fonte aberta, com o local conferido. Proposto pode citar fonte ainda não lida. */
-function fonte({ raiz, d, erro }: Contexto, f: Fonte, em: string) {
-  const congelado = d.situacao === 'congelado';
-  if (congelado && temPendencia(f.local)) erro('fonte-a-confirmar', em, `${f.ref}: “${f.local}” é pendência, e documento congelado não tem local pendente`);
+/**
+ * Documento congelado só se apoia em fonte aberta, com o local conferido. Proposto pode citar fonte ainda não lida. A fonte
+ * pode deixar de ser vigente depois: isso pede versão nova do documento, mas não desfaz o que já foi superado.
+ */
+function fonte({ raiz, d, firme, passado, erro }: Contexto, f: Fonte, em: string) {
+  if (firme && temPendencia(f.local)) erro('fonte-a-confirmar', em, `${f.ref}: “${f.local}” é pendência, e documento congelado não tem local pendente`);
   if (d.ficticio) return;
   const arquivo = join(raiz, 'bcct/fontes', `${f.ref}.yaml`);
   if (!existsSync(arquivo)) { erro('fonte-inexistente', em, `${f.ref} não está em bcct/fontes/`); return; }
-  if (!congelado) return;
+  if (!firme) return;
   const reg = lerYaml(readFileSync(arquivo, 'utf8')) as { acesso: string; situacao: string };
   if (reg.acesso !== 'direto') erro('fonte-sem-acesso-direto', em, `${f.ref} está registrada com acesso “${reg.acesso}”: ninguém a abriu`);
-  if (reg.situacao !== 'vigente' && !f.nota) erro('fonte-nao-vigente', em, `${f.ref} está “${reg.situacao}”: a nota precisa dizer por que serve`);
+  if (!passado && reg.situacao !== 'vigente' && !f.nota) erro('fonte-nao-vigente', em, `${f.ref} está “${reg.situacao}”: a nota precisa dizer por que serve`);
 }
 
 /** Domínio estruturado ou, no que falta GRZ, pendência registrada (que impede congelar). */
-function dominio({ raiz, d, erro, fontes }: Contexto, escrito: DominioEscrito | null, pendencias: { nome: string }[], em: string) {
+function dominio({ raiz, firme, erro, fontes }: Contexto, escrito: DominioEscrito | null, pendencias: { nome: string }[], em: string) {
   if (!escrito && !pendencias.length) erro('dominio-ausente', em, 'sem domínio: declare os eixos ou registre em dominio_pendencias o que ainda não tem GRZ');
-  if (d.situacao === 'congelado' && pendencias.length) erro('dominio-pendente', em, `falta GRZ para ${pendencias.map((p) => p.nome).join(', ')}: documento congelado não tem domínio pendente`);
+  if (firme && pendencias.length) erro('dominio-pendente', em, `falta GRZ para ${pendencias.map((p) => p.nome).join(', ')}: documento congelado não tem domínio pendente`);
   if (!escrito) return null;
   fontes(escrito.fontes ?? [], `${em}/fontes`);
   return lerDominio(raiz, escrito, (m) => erro('dominio-invalido', em, m));
@@ -202,9 +208,7 @@ function abrirContrato<T extends Cabecalho>(x: Contexto, a: Arquivo, tipo: Contr
   if (texto === null) return null;
   let doc: T;
   try { doc = lerYaml(texto) as T; } catch { x.erro(regra, em, `${a.arquivo} não é YAML válido`); return null; }
-  // A fonte pode deixar de ser vigente depois do congelamento. Isso pede versão nova do documento, mas não desfaz o resultado já superado.
-  const passou = (e: { regra: string }) => x.d.situacao === 'superado' && e.regra === 'fonte-nao-vigente';
-  const erros = doc?.contrato === tipo ? validarContrato(x.raiz, doc, a.arquivo).filter((e) => !passou(e)) : [{ regra: 'contrato-desconhecido' }];
+  const erros = doc?.contrato === tipo ? validar(x.raiz, doc, a.arquivo, x.passado) : [{ regra: 'contrato-desconhecido' }];
   if (erros.length) { x.erro(regra, em, `${a.arquivo} não é um ${tipo} válido (${[...new Set(erros.map((e) => e.regra))].join(', ')})`); return null; }
   return doc;
 }
@@ -238,7 +242,7 @@ function oraculo(x: Contexto, d: Oraculo) {
   if (d.independencia === 'matematica' && d.origem === 'dado-publicado') erro('independencia-incoerente', '/independencia', 'resultado matemático não é dado publicado');
   if (d.origem === 'solucao-analitica' && d.independencia !== 'matematica') erro('independencia-incoerente', '/independencia', 'solução analítica é independência matemática');
   if (d.origem === 'dado-publicado' && !d.direitos) erro('direitos-ausentes', '/direitos', 'dado transcrito num repositório público exige a situação dos direitos');
-  if (d.situacao === 'congelado' && d.direitos?.situacao === 'a-confirmar') erro('direitos-ausentes', '/direitos', 'documento congelado não tem direitos a confirmar');
+  if (x.firme && d.direitos?.situacao === 'a-confirmar') erro('direitos-ausentes', '/direitos', 'documento congelado não tem direitos a confirmar');
 
   d.grandezas.forEach((g, i) => {
     const em = `/grandezas/${i}`;
@@ -314,7 +318,7 @@ function tabela(x: Contexto, d: Tabela) {
     if (vazia && l.magnitude) erro('sentido-sem-fonte', em, 'sem evidência não há magnitude');
     if (l.magnitude) magnitude(x, l, l.magnitude, indicador?.unidade, `${em}/magnitude`);
     if ((l.evidencia_contraria.busca === 'encontrada') !== (l.evidencia_contraria.fontes.length > 0)) erro('evidencia-contraria-incoerente', em, '“encontrada” exige fonte, e só ela tem fonte');
-    if (d.situacao === 'congelado' && !vazia && l.evidencia_contraria.busca === 'nao-procurada') erro('evidencia-contraria-nao-procurada', em, 'tabela congelada exige a busca de evidência contrária');
+    if (x.firme && !vazia && l.evidencia_contraria.busca === 'nao-procurada') erro('evidencia-contraria-nao-procurada', em, 'tabela congelada exige a busca de evidência contrária');
   });
 }
 
@@ -426,7 +430,8 @@ function conversao(e: Entrada, em: string, erro: Erro) {
 
 // ------------------------------------------------------------------------------------------------ C6 · resultado
 
-const RE_CALIBRACAO = /(?:^|-)(?:brier|ece|log-loss|calibracao|confiabilidade)(?:-|$)/;
+/** Métrica de calibração sem família própria. */
+const RE_CALIBRACAO = /(?:^|-)(?:calibracao|confiabilidade)(?:-|$)/;
 
 function resultado(x: Contexto, d: Resultado) {
   const { erro } = x;
@@ -456,7 +461,9 @@ function resultado(x: Contexto, d: Resultado) {
 function escore(x: Contexto, d: Resultado) {
   const { erro } = x;
   const probabilidade = d.natureza_do_escore.startsWith('probabilidade-');
-  if (RE_CALIBRACAO.test(d.metrica) && d.tipo_de_metrica !== 'calibracao') erro('metrica-de-calibracao', '/tipo_de_metrica', `${d.metrica} é métrica de calibração`);
+  const citadas = familiasNoNome(d.metrica);
+  if (citadas.length && !citadas.includes(d.familia_da_metrica)) erro('metrica-incoerente', '/familia_da_metrica', `o nome “${d.metrica}” é da família ${citadas.join(' ou ')}, e o documento declara ${d.familia_da_metrica}`);
+  if ((FAMILIAS_DE_CALIBRACAO.includes(d.familia_da_metrica) || RE_CALIBRACAO.test(d.metrica)) && d.tipo_de_metrica !== 'calibracao') erro('metrica-de-calibracao', '/tipo_de_metrica', `${d.metrica} é métrica de calibração`);
   if (d.tipo_de_metrica === 'calibracao' && !probabilidade) erro('heuristica-nao-e-probabilidade', '/natureza_do_escore', `calibração mede probabilidade, e o avaliado devolve “${d.natureza_do_escore}”`);
   if ((d.natureza_do_escore === 'probabilidade-calibrada') !== (d.evidencia_de_calibracao !== null)) { erro('calibracao-sem-evidencia', '/evidencia_de_calibracao', 'probabilidade-calibrada aponta o C6 que mediu a calibração, e só ela'); return; }
   if (!d.evidencia_de_calibracao) return;
@@ -555,12 +562,11 @@ function contagem(x: Contexto, d: Resultado) {
   if (Math.abs(i.inferior - w.inferior) > 5e-5 || Math.abs(i.superior - w.superior) > 5e-5) erro('intervalo', '/intervalo', `Wilson 95 %: ${w.inferior.toFixed(4)} a ${w.superior.toFixed(4)}`);
 }
 
-/** Valor e intervalo dentro do que a métrica conhecida pode valer. Métrica desconhecida ou derivada não tem limite. */
+/** Valor e intervalo dentro do que a métrica declarada pode valer. */
 function limites(d: Resultado, erro: Erro) {
-  const l = limitesDaMetrica(d.metrica);
-  if (!l) return;
+  const l = limitesDaMetrica(d.familia_da_metrica, d.transformacao);
   const fora = [d.valor, d.intervalo?.inferior, d.intervalo?.superior].filter((v): v is number => typeof v === 'number' && (v < l.min || v > l.max));
-  if (fora.length) erro('metrica-fora-do-limite', '/valor', `${d.metrica} vai de ${l.min} a ${l.max === Infinity ? '+∞' : l.max}, e o documento traz ${fora.join(', ')}`);
+  if (fora.length) erro('metrica-fora-do-limite', '/valor', `${d.familia_da_metrica}, transformação ${d.transformacao}, vai de ${l.min} a ${l.max}, e o documento traz ${fora.join(', ')}`);
 }
 
 // ------------------------------------------------------------------------------------------------ C7 · lacre

@@ -10,6 +10,8 @@
     "situacao",
     "metrica",
     "definicao",
+    "familia_da_metrica",
+    "transformacao",
     "tipo_de_metrica",
     "natureza_do_escore",
     "evidencia_de_calibracao",
@@ -39,6 +41,14 @@
     "situacao": {"$ref": "comum.schema.json#/$defs/situacao"},
     "metrica": {"$ref": "https://bcct.invalid/esquemas/comum.schema.json#/$defs/nomeCurto"},
     "definicao": {"$ref": "comum.schema.json#/$defs/texto"},
+    "familia_da_metrica": {
+      "description": "A medida de base, que dá os limites; “outra” não tem limite conhecido. brier-multiclasse: soma sobre as classes, de 0 a 2.",
+      "enum": ["brier", "brier-multiclasse", "ece", "log-loss", "rmse", "mse", "mae", "outra"]
+    },
+    "transformacao": {
+      "description": "A conta feita sobre a medida de base. nenhuma: a própria medida, inclusive média entre casos; diferenca: a − b; razao: a ÷ b; reducao-relativa: 1 − a ÷ b (skill score); logaritmo: ln a.",
+      "enum": ["nenhuma", "diferenca", "razao", "reducao-relativa", "logaritmo"]
+    },
     "tipo_de_metrica": {
       "description": "continua: RMSE, erro máximo, viés, En…; calibracao: Brier, ECE… (BCCT-08 §5.4).",
       "enum": ["proporcao", "continua", "calibracao"]

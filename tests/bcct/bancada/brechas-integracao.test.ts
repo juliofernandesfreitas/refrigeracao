@@ -6,7 +6,7 @@
 import { afterAll, describe, expect, it } from 'vitest';
 import { foraDoDominio } from '../../../tools/bcct/bancada/medidas';
 import { pertenceAUniao, type Dominio, type Intervalo } from '../../../tools/bcct/dominios';
-import { aberto, cenarioReal, cenarioReservado, lacrado, ler, limpar, regras, validacao, type Doc } from './ajudantes';
+import { aberto, cenarioReal, cenarioReservado, lacrado, ler, limpar, medida, regras, validacao, type Doc } from './ajudantes';
 
 afterAll(limpar);
 
@@ -179,13 +179,13 @@ describe('4 · estimativa fora do próprio intervalo', () => {
     // percentil inferior de um intervalo de 95 % é maior que zero, e a estimativa fica fora.
     const chance = (252 / 1024) ** 10;
     expect(chance).toBeLessThan(0.025);
-    expect(r((d) => { Object.assign(d, { metrica: 'ece', tipo_de_metrica: 'calibracao', natureza_do_escore: 'probabilidade-em-avaliacao', numerador: null, valor: 0, intervalo: intervalo('bootstrap', 0.07, 0.17, motivo) }); })).toEqual([]);
+    expect(r((d) => { Object.assign(d, { ...medida('ece', 'ece'), tipo_de_metrica: 'calibracao', natureza_do_escore: 'probabilidade-em-avaliacao', numerador: null, valor: 0, intervalo: intervalo('bootstrap', 0.07, 0.17, motivo) }); })).toEqual([]);
   });
 });
 
 describe('5 · limites das métricas conhecidas', () => {
-  const calibracao = (metrica: string, valor: number, intervalo: object = semIntervalo) => regras('resultado', (d) => { Object.assign(d, { metrica, tipo_de_metrica: 'calibracao', natureza_do_escore: 'probabilidade-em-avaliacao', numerador: null, valor, intervalo }); });
-  const continua = (metrica: string, valor: number) => regras('resultado', (d) => { Object.assign(d, { metrica, tipo_de_metrica: 'continua', numerador: null, valor, grz: 'GRZ-0001', unidade: 'kPa', intervalo: semIntervalo }); });
+  const calibracao = (metrica: string, valor: number, intervalo: object = semIntervalo, familia = /^(?:brier|ece|log-loss)/.exec(metrica)![0], conta = 'nenhuma') => regras('resultado', (d) => { Object.assign(d, { ...medida(metrica, familia, conta), tipo_de_metrica: 'calibracao', natureza_do_escore: 'probabilidade-em-avaliacao', numerador: null, valor, intervalo }); });
+  const continua = (metrica: string, valor: number, familia = metrica.split('-')[0], conta = 'nenhuma') => regras('resultado', (d) => { Object.assign(d, { ...medida(metrica, familia, conta), tipo_de_metrica: 'continua', numerador: null, valor, grz: 'GRZ-0001', unidade: 'kPa', intervalo: semIntervalo }); });
 
   it.each([['brier', 1.5], ['brier', -0.1], ['brier-por-falha', 1.01], ['ece', 1.2], ['ece', -0.01], ['log-loss', -0.1]])('calibração: %s = %f é impossível', (m, v) => {
     expect(calibracao(m, v)).toEqual(['metrica-fora-do-limite']);
@@ -197,11 +197,12 @@ describe('5 · limites das métricas conhecidas', () => {
     for (const [m, v] of [['brier', 0], ['brier', 1], ['ece', 1], ['log-loss', 2.3]] as const) expect(calibracao(m, v), `${m} ${v}`).toEqual([]);
     for (const [m, v] of [['rmse', 0], ['rmse', 250]] as const) expect(continua(m, v), `${m} ${v}`).toEqual([]);
   });
-  it('viés, métrica desconhecida e métrica derivada não têm limite', () => {
-    for (const m of ['vies', 'erro-medio', 'diferenca-de-rmse', 'rmse-variacao', 'rmse-reducao']) expect(continua(m, -3), m).toEqual([]);
+  it('viés, métrica desconhecida e diferença entre métricas podem ser negativos', () => {
+    for (const m of ['vies', 'erro-medio']) expect(continua(m, -3, 'outra'), m).toEqual([]);
+    for (const m of ['diferenca-de-rmse', 'rmse-variacao', 'rmse-reducao']) expect(continua(m, -3, 'rmse', 'diferenca'), m).toEqual([]);
     // Brier skill score compara com uma referência e pode ser negativo; o Brier somado nas classes vai até 2.
-    expect(calibracao('brier-skill-score', -0.4)).toEqual([]);
-    expect(calibracao('brier-multiclasse', 1.5)).toEqual([]);
+    expect(calibracao('brier-skill-score', -0.4, semIntervalo, 'brier', 'reducao-relativa')).toEqual([]);
+    expect(calibracao('brier-multiclasse', 1.5, semIntervalo, 'brier-multiclasse')).toEqual([]);
   });
   it('o intervalo também não passa do limite', () => {
     const i = (inferior: number, superior: number) => ({ metodo: 'outro', nivel: 0.95, inferior, superior, semente: null, justificativa: 'teste' });

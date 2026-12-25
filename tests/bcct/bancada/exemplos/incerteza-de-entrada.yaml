@@ -1,6 +1,6 @@
 # EXEMPLO FICTÍCIO: mostra o formato. Os valores são inventados e nunca servem de evidência.
 contrato: C4
-versao_do_contrato: '0.2'
+versao_do_contrato: '0.3'
 id: exemplo-incerteza
 versao: 1
 ficticio: true

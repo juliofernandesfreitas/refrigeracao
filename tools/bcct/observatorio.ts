@@ -507,7 +507,11 @@ export interface ResumoDocumentos {
 export interface MedicaoTestes {
   total: number;
   passaram: number;
+  /** it.fails: falha conhecida, escrita como teste. Ausente nas medições anteriores à RSV-0087. */
+  falhas_esperadas?: number;
   falharam: number;
+  /** Pulados e “todo”. Ausente nas medições anteriores à RSV-0087. */
+  ignorados?: number;
   bcct: number;
   /** Testes adversariais: adversariais.test.ts, complementacao.test.ts e, desde a etapa L, correcoes-l.test.ts. */
   adversariais: number;
@@ -902,7 +906,7 @@ export function observar(op: OpcoesObservatorio): Observatorio {
   const dataRef = op.medicao?.data ?? anteriores.at(-1)?.data.slice(0, 10) ?? '2026-12-17';
   const rotulo = op.rotuloAtual ?? 'R';
   const testesAtuais: MedicaoTestes | null = op.medicao
-    ? { total: op.medicao.total, passaram: op.medicao.passaram, falharam: op.medicao.falharam, bcct: op.medicao.bcct, adversariais: op.medicao.adversariais, arquivos: op.medicao.arquivos, duracao_s: op.medicao.duracao_s, procedencia: op.medicao.procedencia }
+    ? { total: op.medicao.total, passaram: op.medicao.passaram, falhas_esperadas: op.medicao.falhas_esperadas, falharam: op.medicao.falharam, ignorados: op.medicao.ignorados, bcct: op.medicao.bcct, adversariais: op.medicao.adversariais, arquivos: op.medicao.arquivos, duracao_s: op.medicao.duracao_s, procedencia: op.medicao.procedencia }
     : null;
   const atual: Instantaneo = {
     rotulo,
@@ -1602,6 +1606,8 @@ export function resumoMarkdown(o: Observatorio): string {
     const t = h.testes;
     L.push(`| ${h.rotulo} | ${h.data.slice(0, 10)} | ${h.commit.length === 40 ? `\`${h.commit.slice(0, 7)}\`` : h.commit} | ${r.entradas} | ${r.erros ?? '—'} | ${r.avisos ?? '—'} | ${r.arestas ?? '—'} | ${r.casos ?? '—'} (${r.casosPassaram ?? '—'}) | ${r.evidencias ?? '—'} | ${t?.total ?? '—'} | ${t?.bcct ?? '—'} | ${t?.adversariais ?? '—'} |`);
   }
+  const t = o.historico.at(-1)?.testes;
+  if (t?.falhas_esperadas) L.push('', `Na última medição, ${t.falhas_esperadas} dos ${t.total} testes são falhas esperadas (\`it.fails\`): lacunas conhecidas, que não contam como aprovadas.`);
   L.push('', 'Testes medidos num contêiner de nuvem: as durações não descrevem o desempenho no celular. Procedência de cada linha em [`historico.json`](historico.json) e em [`diferencas.md`](diferencas.md).', '');
   L.push('## Outros relatórios', '', '- [Páginas por disciplina](disciplinas/) (58)', '- [Diferenças entre versões](diferencas.md)', '- [Fila de pesquisa](fila-de-pesquisa.md)', '- [Painel interativo](painel.html)', '');
   return `${L.join('\n')}\n`;
