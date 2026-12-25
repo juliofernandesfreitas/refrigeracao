@@ -64,11 +64,14 @@ add_library(refsim_engine STATIC
     "${CMAKE_CURRENT_SOURCE_DIR}/vk_engine/rhi/context.cpp"
     "${CMAKE_CURRENT_SOURCE_DIR}/vk_engine/rhi/vma_impl.cpp"
     "${CMAKE_CURRENT_SOURCE_DIR}/vk_engine/render2d/tube_renderer.cpp"
+    "${CMAKE_CURRENT_SOURCE_DIR}/vk_engine/rhi/swapchain.cpp"
+    "${CMAKE_CURRENT_SOURCE_DIR}/vk_engine/runtime/engine.cpp"
 )
 # Avisos das bibliotecas de terceiros nao sao do projeto.
 set_source_files_properties("${CMAKE_CURRENT_SOURCE_DIR}/vk_engine/rhi/vma_impl.cpp" PROPERTIES COMPILE_OPTIONS "-w")
 target_include_directories(refsim_engine PUBLIC "${CMAKE_CURRENT_SOURCE_DIR}/vk_engine")
-target_link_libraries(refsim_engine PUBLIC refsim_volk refsim_vma)
+find_package(Threads REQUIRED)
+target_link_libraries(refsim_engine PUBLIC refsim_volk refsim_vma Threads::Threads)
 set_target_properties(refsim_engine PROPERTIES POSITION_INDEPENDENT_CODE ON)
 add_dependencies(refsim_engine refsim_shaders)
 # `VkXxxInfo info{VK_STRUCTURE_TYPE_...}` zera o resto de proposito; o aviso so faz ruido aqui.
@@ -132,7 +135,6 @@ else()
     if(REFSIM_VULKAN_INCLUDE_DIR)
         target_include_directories(vk_engine_logic_test SYSTEM PRIVATE "${REFSIM_VULKAN_INCLUDE_DIR}")
     endif()
-    find_package(Threads REQUIRED)
     target_link_libraries(vk_engine_logic_test PRIVATE Threads::Threads)
     add_test(NAME vk_engine_logic_test COMMAND vk_engine_logic_test)
 
@@ -144,4 +146,5 @@ else()
         add_test(NAME ${name} COMMAND ${name})
     endfunction()
     refsim_gpu_test(vk_render_test)
+    refsim_gpu_test(vk_engine_surface_test)
 endif()
