@@ -12,6 +12,8 @@ troca e as limitações estão em [`docs/simulador-vulkan/20-METODOLOGIA-GEOMETR
 | `desenho/tecnico.py` | Corte técnico vetorial a partir dos sólidos OCCT |
 | `desenho/pranchas.py`, `desenho/exportar.cjs` | Pranchas com rótulos e conversão para JPEG |
 | `render/camadas.py` | Camadas e mapa de identificadores para a interface em celular |
+| `render/vista.py` | Empacota as camadas numa vista para o motor Vulkan ([`25`](../docs/simulador-vulkan/25-VISTA-EM-CAMADAS-NO-MOTOR.md)) |
+| `pecas.json` | Grupos de peças: padrão do identificador, nome, texto e origem |
 | `previa/` | Prévia da interface (protótipo em navegador; comandos em [`23`](../docs/simulador-vulkan/23-PREVIA-2B4B.md) §7) |
 
 Comandos, a partir desta pasta, com `O` = pasta de saída (por exemplo `saida/`, que não é versionada):

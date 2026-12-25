@@ -466,3 +466,13 @@ O proprietário autorizou só a análise documental e geométrica do Maneurop MT
 - **Verificado:** prévia aberta em Chromium com tela de celular (retrato e paisagem), toques selecionando peças, sem erros de script; biela, pino e pistão ligados em quatro posições do giro.
 - **Não verificado:** desempenho, memória e toque no aparelho; nada foi implementado no motor Vulkan.
 - **Sem** código do app, renderizador, BCCT, Canvas, APK, publicação ou merge. Próximo passo: o Júlio avalia a prévia e aprova, ou não, a mudança no motor.
+
+---
+
+## [2B.4-B: vista em camadas no motor Vulkan, M1 a M3] — 2026-12-25
+
+- **Autor:** Claude Code, com autorização do Júlio para a implementação incremental no motor, sem APK, merge ou publicação.
+- **Resultado:** forma “imagem” e atlas, toque por mapa de identificação, contorno da peça, arquivo `RSI1` com gerador (`modelagem/render/vista.py`) e vista no ciclo de vida do motor ([`25`](25-VISTA-EM-CAMADAS-NO-MOTOR.md)). Grupos de peças movidos para `modelagem/pecas.json`, com os textos revisados para aprovação ([`24`](24-TEXTOS-INSPECAO.md)).
+- **Verificado:** 9 testes nativos no lavapipe, sem mensagens das Validation Layers; vistas reais desenhadas pelo motor e conferidas visualmente; prévia reaberta em Chromium sem erros.
+- **Não verificado:** nada no aparelho (quadros, memória, toque, zoom); compilação Android local.
+- **Sem** código do app, BCCT, Canvas, APK, publicação ou merge. Próximo passo: revisão dos textos; depois a integração no app.
