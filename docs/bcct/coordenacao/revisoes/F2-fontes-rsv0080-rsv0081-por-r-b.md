@@ -5,6 +5,7 @@
 - **Data da conferência:** 2026-12-25
 - **Branch:** `bcct/r-b-oraculos`
 - **Tarefa:** `docs/bcct/coordenacao/tarefas/F2-rb-1-conferencia-e-fontes.md` (Parte 2)
+- **Correção de 2026-12-25, por Claude Code** (frente R-A e integração, por ordem do Júlio, porque o Antigravity ficou indisponível): §2.3 (eqs. 20 a 22) e §3 (Wilson). O texto anterior está citado na §4. Não é revisão independente: quem corrigiu a §3 escreveu a função comparada.
 - **Escopo e limites:** apenas fontes abertas diretamente foram registradas em `bcct/fontes/`. Nenhum arquivo `GRZ-*.yaml` foi criado por R-B; abaixo seguem definição, unidade SI, dimensão, fonte e páginas conferidas para que a frente R-A crie as entradas de grandeza. Normas fechadas não abertas diretamente permanecem marcadas como **a confirmar**, sem número de página nem valor inventado.
 
 ---
@@ -55,7 +56,7 @@ Foram adicionados **10 arquivos** em `bcct/fontes/` (somando-se às fontes já r
 - **Definição proposta:** em regime elétrico periódico, valor médio ao longo de um período `T` da potência instantânea `p(t) = u(t) · i(t)`, isto é, `P = (1/T) ∫_0^T u(t) i(t) dt`; representa a taxa média efetiva de transferência de energia elétrica convertida em trabalho ou calor, distinta da potência aparente `S = V_rms · I_rms` (em `VA`) sempre que o fator de potência `PF = P/S < 1` ou houver distorção harmônica (caso típico de compressores com inversor de frequência).
 - **Unidade SI coerente:** watt (`W` = `J/s` = `kg m² s⁻³`), dimensão `M¹ L² T⁻³`.
 - **Fontes abertas e páginas conferidas:**
-  - `MARTINSONS-ET-AL-2013`, §2–§3, p. 291 (distinção entre potência ativa em `W`, potência aparente em `VA` e `PF = P/S`) e p. 295, eq. (17) (definição integral de `P`) e eqs. (20)–(22) (componentes harmônicas).
+  - `MARTINSONS-ET-AL-2013`, §2–§3, p. 291 (distinção entre potência ativa em `W`, potência aparente em `VA` e `PF = P/S`) e p. 295, eq. (17) (definição integral de `P`), eq. (20) (valores eficazes de tensão e corrente), eq. (21) (potência aparente) e eq. (22) (fator de potência).
   - `OIML-D2-2007`, §2.3.11, p. 7 (`1 W = 1 J / 1 s`) e p. 5 (nota: potência elétrica expressa-se em `W`, nunca em `W_e`).
   - `BIPM-SI-2019`, §2.3.4, Tabela 4, p. 133 (`watt`, `W` = `kg m² s⁻³` = `J/s`).
 - **Normas complementares não abertas diretamente:** IEC 60050-131 (IEV 131-11-42; o portal Electropedia bloqueia acesso automatizado por desafio anti-robô) e ISO 80000-6 — **a confirmar**.
@@ -110,11 +111,26 @@ Foram adicionados **10 arquivos** em `bcct/fontes/` (somando-se às fontes já r
 
 ## 3. Conferência direta de Wilson (1927) — RSV-0081
 
-O artigo original `WILSON-1927` (*Probable Inference, the Law of Succession, and Statistical Inference*, JASA Vol. 22, No. 158, jun. 1927, pp. 209–212) foi baixado (`SHA-256: c2fc82b5c7c3fca821d8451dcaae82a047310b32b5bcfb2a4268362a1a438735`) e lido página a página:
+O PDF de `WILSON-1927` foi baixado de novo em 2026-12-25 (SHA-256 `c2fc82b5c7c3fca821d8451dcaae82a047310b32b5bcfb2a4268362a1a438735`, igual ao registrado) e lido inteiro na imagem. São 5 páginas: a capa do JSTOR e as pp. 209 a 212.
 
-1. **p. 209:** parte do desvio-padrão em função da probabilidade desconhecida `p` (`σ = sqrt(p q / n)`, com `q = 1 - p`), impõe `(p_0 - p)² = λ² p q / n` e resolve a quadrática para `p`, evitando o colapso do intervalo padrão quando `p_0` está próximo de `0` ou `1`.
-2. **p. 210:** escreve explicitamente o centro deslocado em direção a `1/2`, `(p_0 + λ²/(2n)) / (1 + λ²/n)`, e a semi-largura `R = (λ / (1 + λ²/n)) · sqrt(p_0 q_0 / n + λ² / (4n²))`.
-3. **p. 211:** reescreve em termos de contagens e analisa o caso-limite `p_0 = 0`, no qual o limite superior permanece estritamente positivo (`λ² / (n + λ²)`), em contraste com o intervalo clássico de Wald que colapsa para zero.
-4. **p. 212:** ressalva metodológica crucial do próprio Wilson — o intervalo pressupõe amostragem binomial com ensaios independentes e probabilidade constante (razão de dispersão de Lexis `L = 1`); quando há dependência, agrupamento ou heterogeneidade entre casos (`L > 1`), o intervalo nominal subestima a incerteza real.
+1. **p. 209:** parte de uma taxa verdadeira `p` com desvio-padrão `(pq/n)^(1/2)`, impõe `(p₀ − p)² = λ²pq/n` e, com `t = λ²/n`, resolve: `p = (p₀ + t/2)/(1 + t) ± sqrt(p₀q₀t + t²/4)/(1 + t)`.
+2. **p. 210:** repete os dois limites e mostra que o centro `(p₀ + t/2)/(1 + t)` se desloca para 1/2. **A meia-largura isolada, `R`, está impressa sem o fator λ:** `sqrt(p₀q₀/n + λ²/4n²)/(1 + λ²/n)`. Isso não bate com os limites da mesma página, nem com os das pp. 209 e 211, que dão λ vezes essa expressão. Parece erro de impressão (inferência nossa; nenhuma errata foi procurada). **Para o cálculo, vale a solução das pp. 209 e 210, não a `R` impressa.**
+3. **p. 211:** os mesmos limites em contagens, com `S` sucessos e `F` fracassos: `(S + λ²/2)/(n + λ²) ± λ·sqrt(SF/n + λ²/4)/(n + λ²)`. Com `S = 0`, o limite superior dessa fórmula é `λ²/(n + λ²)`, maior que zero, enquanto o intervalo usual `p₀ ± λσ₀` se reduz a zero. O texto corrido imprime `λ²/(n + λ²)n` para `p` e `λ²/(n + λ²)` para o número esperado, o que também não bate com a fórmula da página.
+4. **p. 212:** quando se sabe que o fenômeno varia mais que o previsto por Bernoulli (razão de Lexis `L > 1`), Wilson manda levar `L` em conta ao escolher λ; o exemplo é `L` perto de 5, com λ = 10 no lugar de 2. **O artigo não fala de casos agrupados nem de medições repetidas da mesma máquina:** aplicar a ressalva a eles é inferência nossa.
 
-**Conclusão para RSV-0081:** fonte primária aberta, conferida e registrada em `bcct/fontes/WILSON-1927.yaml`. A fórmula implementada em `tools/bcct/medicao.mjs` (`intervaloWilson`) corresponde à solução algébrica das pp. 209–210, e a ressalva de independência (`L = 1`, p. 212) reforça a exigência dos contratos C5/C6 de não tratar medições correlacionadas da mesma máquina ou ensaio como amostras independentes.
+**Comparação com o código.** A função é `wilson95`, em `tools/bcct/bancada/medidas.ts` (linha 256 no commit `2ad5e96`). O centro e a meia-largura dela são os limites da p. 209 com λ = 1,959963984540054 e `t = λ²/n`. Conferência numérica com a própria função, em todas as contagens possíveis de 1, 2, 5, 10, 60 e 1000 casos (1084 ao todo): a maior diferença para as fórmulas das pp. 209 e 211 foi 2,2 × 10⁻¹⁶, que é arredondamento. Com a `R` impressa na p. 210, a meia-largura de 8 em 10 seria 0,1156, em vez de 0,2266. Nos extremos (`x = 0` e `x = n`), a função fixa 0 e 1, que são os valores exatos da fórmula.
+
+**O que isto mostra e o que não mostra.** O código calcula o que o artigo define: é verificação. Não mostra a cobertura real do intervalo, e o artigo não usa o nome “nível de confiança de 95 %”: ele fala da probabilidade `P_λ` associada a λ.
+
+**Situação da RSV-0081:** fonte primária aberta e registrada em `bcct/fontes/WILSON-1927.yaml`.
+
+## 4. Histórico de revisões
+
+| Data | Autor | Mudança |
+|---|---|---|
+| 2026-12-25 | Antigravity (R-B) | Primeira versão (commit `41e9c57`) |
+| 2026-12-25 | Claude Code | §3 refeita com o artigo aberto. A versão anterior dizia que “a fórmula implementada em `tools/bcct/medicao.mjs` (`intervaloWilson`) corresponde à solução algébrica das pp. 209–210”: não existe essa função nem fórmula de Wilson nesse arquivo. Dizia também que a p. 210 “escreve explicitamente” `R = (λ / (1 + λ²/n)) · sqrt(p_0 q_0 / n + λ² / (4n²))`: o λ da frente não está impresso. E atribuía a Wilson a ressalva sobre “dependência, agrupamento ou heterogeneidade entre casos”: ele trata só da razão de Lexis. §2.3: as eqs. (20)–(22) estavam descritas como “componentes harmônicas” |
+
+### Reabertura das demais fontes, em 2026-12-25, por Claude Code
+
+Nove dos dez PDFs foram baixados de novo e têm o mesmo SHA-256 do registro. Nas páginas citadas foram procurados os trechos principais, e não cada linha das notas. A única divergência foi a da §2.3, já corrigida. **`AHRI-210-240-2008` não foi reaberta:** o site não respondeu daqui. O DOI de Wilson não aparece no PDF e não foi conferido.

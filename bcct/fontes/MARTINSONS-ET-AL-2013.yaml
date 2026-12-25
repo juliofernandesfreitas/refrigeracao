@@ -7,7 +7,7 @@ ano: 2013
 identificadores:
   url: https://tsapps.nist.gov/publication/get_pdf.cfm?pub_id=913513
 acesso: direto
-acesso_nota: "PDF baixado do repositório oficial de publicações do NIST e conferido em 2026-12-25 (10 páginas, numeração impressa pp. 290–299). Conferidos: §2–§3, p. 291, definição operacional de potência elétrica ativa (W) distinta da potência aparente S = V_rms * I_rms (VA) e relação com o fator de potência PF = P/S; p. 295, eq. (17) definindo potência ativa P como média temporal do produto tensão instantânea por corrente instantânea ao longo de um período T, P = (1/T) * integral_0^T u(t)*i(t) dt, e eqs. (20)–(22) em decomposição harmônica."
+acesso_nota: "PDF baixado do repositório oficial de publicações do NIST e conferido em 2026-12-25 (10 páginas, numeração impressa pp. 290–299). Conferidos: §2–§3, p. 291, definição operacional de potência elétrica ativa (W) distinta da potência aparente S = V_rms * I_rms (VA) e relação com o fator de potência PF = P/S; p. 295, eq. (17) definindo potência ativa P como média temporal do produto tensão instantânea por corrente instantânea ao longo de um período T, P = (1/T) * integral_0^T u(t)*i(t) dt, eq. (20), valores eficazes de tensão e corrente; eq. (21), potência aparente; eq. (22), fator de potência."
 hash_original: 8d3af1f7bc093a8f23dc32d9b92d982799da17add98e6e5ef381e53fea583786
 nivel_F: F5
 licenca: "Artigo de conferência CIE disponibilizado pelo NIST (coautoria governamental EUA / CSTB). Citar e parafrasear; não reproduzir o texto integral."
@@ -20,9 +20,13 @@ avaliacao:
   atualidade: "Publicado em 2013; a definição integral da potência ativa é permanente."
   independencia: "Independente do app."
 situacao: vigente
-versao: 1
+versao: 2
 historico:
   - versao: 1
     data: "2026-12-25"
     por: "Antigravity (R-B)"
     nota: "Registrada na etapa R, fase 2 (tarefa F2-RB-1, parte 2), para definição de potência elétrica ativa (RSV-0080)."
+  - versao: 2
+    data: "2026-12-25"
+    por: "Claude Code (no lugar da R-B)"
+    nota: "p. 295 reaberta. Corrigida a descrição das eqs. (20) a (22), antes dadas como decomposição harmônica."
