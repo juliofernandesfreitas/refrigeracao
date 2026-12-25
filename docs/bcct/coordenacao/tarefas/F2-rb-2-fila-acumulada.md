@@ -23,6 +23,7 @@ Enquanto a fila não for conferida, nada do que está nela conta como revisado. 
 | 3 | Propagação de incerteza e sorteio | `tools/bcct/bancada/incerteza.ts` e `aleatorio.ts`; commit `487dcdc`, PR #162 | Casos de referência **seus**, de exemplos publicados que os testes da R-A não usam (os usados são as tabelas 2, 3, 4, 8 e 9 do JCGM 101 e o exemplo de G.4.1 do JCGM 100). Tentar quebrar: domínio, correlação, unidade | Pendente |
 | 4 | Gerador do banco sintético | `tools/bcct/bancada/banco.ts`; commit `4d64fb5`, PR #164 | Procurar caso em que ele invente número que a tabela não dá, ou descarte linha sem dizer | Pendente |
 | 9 | Métricas: acerto entre os k primeiros e alarme falso | `tools/bcct/bancada/metricas.ts`; commit `087fbfd`, PR #164 | Refazer a conta à mão em casos seus. Discutir as escolhas: empate conta contra; falha desconhecida sai da conta, com a quantidade à vista | Pendente |
+| 10 | Contrato C8 proposto, da máquina sem falha (RSV-0092) | `contratos.md`, `maquina-sem-falha.schema.json` e `maquina()` em `contratos.ts`; commit `a7c7701`, PR #171, **ainda não integrado** | Atacar dos dois lados: documento errado que passa e correto que é recusado. Dizer se aceita. Avaliar levar o ponto de operação para a C3 na 0.4 | Pendente |
 
 ## Fazer
 
@@ -30,7 +31,7 @@ Enquanto a fila não for conferida, nada do que está nela conta como revisado. 
 |---|---|---|---|
 | 5 | Atualizar `bcct/fontes/JCGM-101.yaml`, que ainda está como alvo | Endereço, SHA-256 e páginas em [`r-a.md`](../r-a.md), “Proposta para a R-B” | Pendente |
 | 6 | **Tabela de sentidos das falhas** (PQ-03, contrato C3) | Instruções na [F2-RB-1](F2-rb-1-conferencia-e-fontes.md), parte 3. É o caminho crítico. Registre a **magnitude** sempre que a fonte der: só com ela o gerador cria caso | Pendente |
-| 7 | Valores da **máquina sem falha** nas mesmas condições da tabela, com fonte e página | O estudo que mede a falha costuma trazer o ensaio de referência. Ainda não há contrato para isso (RSV-0092): entregue na revisão, como proposta, com a unidade de cada indicador | Pendente |
+| 7 | Valores da **máquina sem falha** nas mesmas condições da tabela, com fonte e página | O estudo que mede a falha costuma trazer o ensaio de referência. O contrato é o C8, ainda proposto (item 10): até o aceite, entregue na revisão, no formato dele | Pendente |
 | 8 | Fonte com método para sortear juntos dois erros correlacionados que não são normais (RSV-0091) | Caso típico: dois sensores do mesmo instrumento, com limite de erro declarado | Pendente |
 
 ## Vai entrar na fila
@@ -39,7 +40,7 @@ Enquanto a fila não for conferida, nada do que está nela conta como revisado. 
 
 ## Ordem sugerida
 
-6 e 7 primeiro, porque travam a etapa; depois 2, 3, 4 e 9; por fim 1, 5 e 8. Um commit por item.
+6 e 7 primeiro, porque travam a etapa; depois 10, 2, 3, 4 e 9; por fim 1, 5 e 8. Um commit por item.
 
 ## Entrega
 

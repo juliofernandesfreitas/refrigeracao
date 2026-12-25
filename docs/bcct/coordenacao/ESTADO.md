@@ -64,3 +64,4 @@ As decisões do Júlio estão no [BCCT-16](../BCCT-16-PROTOCOLO-MULTIAGENTE.md),
 | 2026-12-25 | Claude Code, R-A | Gerador do banco sintético (`4d64fb5`) e métricas (`087fbfd`), PR #164 |
 | 2026-12-25 | Júlio | Autorizou juntar o PR #164 |
 | 2026-12-25 | Claude Code, integração | PR #164 integrado (`85fde82`), sem revisão cruzada; RSV-0092 aberta |
+| 2026-12-25 | Claude Code, R-A | Contrato C8, da máquina sem falha, proposto a pedido do Júlio (`a7c7701`, PR #171). Não está em vigor |
