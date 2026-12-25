@@ -4,7 +4,7 @@ import { TestesCampo, type AjustesTestes, type LeituraCampo, type NomeTeste } fr
 const AJUSTES: AjustesTestes = {
   alertasAtivos: true, hpMax: 450, lpMin: 20, shMin: 3, shMax: 15, scMin: 2, scMax: 12,
   estanqLimite: 5, estanqDuracaoMin: 1, estanqLado: 'HP',
-  vacuoMeta: 500, vacuoRegressivo: true, vacuoDuracaoMin: 1, elevLimite: 500, elevDuracaoMin: 1,
+  vacuoMeta: 500, vacuoRegressivo: true, vacuoDuracaoMin: 1,
 };
 const T0 = 1_800_000_000_000;
 const novo = (a: Partial<AjustesTestes> = {}, guardado?: string) => new TestesCampo({ ...AJUSTES, ...a }, guardado);
@@ -209,33 +209,6 @@ describe('vácuo', () => {
   });
 });
 
-describe('elevação', () => {
-  it('reprova na hora quando sobe mais que o limite', () => {
-    const t = novo();
-    comecar(t, 'elevacao', { micron: 400 });
-    ler(t, 1, 10, { micron: 950 });
-    expect(t.situacao('elevacao', T0 + 10_000)).toMatchObject({ estado: 'reprovado', decorridoMs: 1000 });
-    expect(t.eventos()[0]).toMatchObject({ chave: 'elev.perda', nivel: 'Perigo', titulo: 'Perda de vácuo', detalhe: 'Subiu 550 mícron (limite 500)' });
-  });
-
-  it('aprova quando fica dentro até o fim', () => {
-    const t = novo();
-    comecar(t, 'elevacao', { micron: 400 });
-    ler(t, 1, 60, { micron: 600 });
-    expect(estado(t, 'elevacao', 60)).toBe('aprovado');
-    expect(t.eventos()[0]).toMatchObject({ chave: 'elev.ok', detalhe: 'Subiu 200 mícron' });
-  });
-
-  it('sem leitura no fim é inconclusivo', () => {
-    const t = novo();
-    comecar(t, 'elevacao', { micron: 400 });
-    ler(t, 1, 40, { micron: 600 });
-    esperar(t, 41, 180);
-    expect(estado(t, 'elevacao', 180)).toBe('inconclusivo');
-    expect(t.eventos()[0].chave).toBe('elev.inconclusivo');
-  });
-});
-
 describe('app fechado e reaberto', () => {
   it('continua o teste e soma o tempo fechado como falha', () => {
     const t = novo({ estanqDuracaoMin: 30 });
@@ -270,7 +243,7 @@ describe('app fechado e reaberto', () => {
   it.each(['', '{', 'null', '[]', '{"testes":{"estanqueidade":{"estado":"rodando"}}}', '{"testes":7,"eventos":"x","ativas":3}'])('guardado estragado (%s) começa pronto', (g) => {
     const t = novo({}, g);
     t.tique(T0);
-    for (const n of ['estanqueidade', 'vacuo', 'elevacao'] as const) expect(t.situacao(n, T0).estado).toBe('pronto');
+    for (const n of ['estanqueidade', 'vacuo'] as const) expect(t.situacao(n, T0).estado).toBe('pronto');
     expect(t.eventos()).toEqual([]);
   });
 });

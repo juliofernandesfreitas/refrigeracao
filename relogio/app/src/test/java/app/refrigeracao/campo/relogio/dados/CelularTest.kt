@@ -52,12 +52,12 @@ class CelularTest {
 
     private val situacao = """{"estado":"rodando","inicio":5,"decorridoMs":61000,"inicial":300.0,"atual":299.1,"semLeitura":true,"falhas":1,"falhaMs":7000,"maiorFalhaMs":7000}"""
     private val pronto = """{"estado":"pronto","inicio":null,"decorridoMs":0,"inicial":null,"atual":null,"semLeitura":false,"falhas":0,"falhaMs":0,"maiorFalhaMs":0}"""
-    private val ajustes = """{"alertasAtivos":true,"hpMax":450,"lpMin":20,"shMin":3,"shMax":15,"scMin":2,"scMax":12,"estanqLimite":5,"estanqDuracaoMin":15,"estanqLado":"LP","vacuoMeta":500,"vacuoRegressivo":true,"vacuoDuracaoMin":30,"elevLimite":500,"elevDuracaoMin":10}"""
+    private val ajustes = """{"alertasAtivos":true,"hpMax":450,"lpMin":20,"shMin":3,"shMax":15,"scMin":2,"scMax":12,"estanqLimite":5,"estanqDuracaoMin":15,"estanqLado":"LP","vacuoMeta":500,"vacuoRegressivo":true,"vacuoDuracaoMin":30}"""
 
     @Test
     fun leOsTestesDoPacote() {
         Celular.receber(
-            """{"v":1,"t":1,"testes":{"estanqueidade":$situacao,"vacuo":$pronto,"elevacao":$pronto,"ajustes":$ajustes,
+            """{"v":1,"t":1,"testes":{"estanqueidade":$situacao,"vacuo":$pronto,"ajustes":$ajustes,
             "eventos":[{"id":"hpMax-5","chave":"hpMax","nivel":"Perigo","titulo":"Pressão alta (HP)","detalhe":"460,0 psi","momento":5,"valor":"460,0 psi","limite":"limite: 450,0"}],
             "ultimoComando":{"id":"k1","ok":false,"motivo":"Sem leitura de pressão"}}}""",
             agora = 1_000L,

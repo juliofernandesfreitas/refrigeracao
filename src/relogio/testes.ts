@@ -13,7 +13,7 @@ import {
 
 export interface Comando { id: string; t: number; tipo: 'teste' | 'ajustes'; teste?: NomeTeste; acao?: AcaoTeste; ajustes?: AjustesTestes }
 export interface EstadoTestesPacote {
-  estanqueidade: SituacaoTeste; vacuo: SituacaoTeste; elevacao: SituacaoTeste;
+  estanqueidade: SituacaoTeste; vacuo: SituacaoTeste;
   ajustes: AjustesTestes;
   eventos: EventoCampo[];
   ultimoComando: { id: string; ok: boolean; motivo?: string } | null;
@@ -110,7 +110,7 @@ export class ControleTestes {
   estado(agora: number): EstadoTestesPacote {
     const s = (n: NomeTeste) => { const x = this.motor.situacao(n, agora); return { ...x, inicial: r1(x.inicial), atual: r1(x.atual) }; };
     return {
-      estanqueidade: s('estanqueidade'), vacuo: s('vacuo'), elevacao: s('elevacao'),
+      estanqueidade: s('estanqueidade'), vacuo: s('vacuo'),
       ajustes: this.ajustes, eventos: this.motor.eventos(), ultimoComando: this.ultimo,
     };
   }

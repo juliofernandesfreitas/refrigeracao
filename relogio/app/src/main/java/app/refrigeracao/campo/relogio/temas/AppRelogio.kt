@@ -57,7 +57,7 @@ fun AcabamentoDoTema(tema: TemaId, pagina: Int) {
 }
 
 /**
- * Raiz das telas: 11 páginas no pager (deslizar ou girar o aro), no tema escolhido, e as telas sobrepostas
+ * Raiz das telas: 10 páginas no pager (deslizar ou girar o aro), no tema escolhido, e as telas sobrepostas
  * (gerenciador de temas, limites, ajustes). Trocar de tema só troca o desenho: a página atual, o monitor,
  * cronômetros e testes continuam.
  */

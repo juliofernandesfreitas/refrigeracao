@@ -47,13 +47,10 @@ import app.refrigeracao.campo.relogio.temas.comum.TA
 import app.refrigeracao.campo.relogio.temas.comum.cabeNaTela
 import app.refrigeracao.campo.relogio.temas.comum.toque
 import app.refrigeracao.campo.relogio.temas.comum.valorUnidade
-import app.refrigeracao.campo.relogio.temas.novos.alternarElevacao
 import app.refrigeracao.campo.relogio.temas.novos.quando
-import app.refrigeracao.campo.relogio.temas.novos.situacaoElevacao
 import app.refrigeracao.campo.relogio.temas.novos.situacaoEstanq
 import app.refrigeracao.campo.relogio.temas.novos.situacaoVacuo
 import app.refrigeracao.campo.relogio.temas.novos.nivelVacuo
-import app.refrigeracao.campo.relogio.temas.novos.zerarElevacao
 
 /*
  * Tema "Leitura Fácil": feito para ler de relance no pulso, com luva e sol. Cada tela mostra no máximo dois
@@ -89,7 +86,6 @@ fun PaginaLeitura(p: Pagina) {
             Pagina.Temperaturas -> Temperaturas()
             Pagina.Estanqueidade -> Estanqueidade()
             Pagina.Vacuometro -> Vacuometro()
-            Pagina.Elevacao -> Elevacao()
             Pagina.Alertas -> Alertas()
             Pagina.Sistema -> Sistema()
             Pagina.Tile -> Resumo()
@@ -323,29 +319,7 @@ private fun Vacuometro() {
     }
 }
 
-// ---------------------------------------------------------------- 7. Elevação (vácuo com a bomba isolada)
-
-@Composable
-private fun Elevacao() {
-    val c = LocalContexto.current
-    val el = c.monitor.elevacao
-    val (sit, nivel) = situacaoElevacao(c)
-    Tela("Elevação") {
-        Situacao(sit, nivel)
-        Grande("Subida do vácuo", el.delta()?.let { F.sinal(it).substringBefore(',') } ?: "--", "µ", Verde)
-        T(F.crono(el.cronometro.segundos(c.agora)), 9f, Modifier.cabeNaTela(), peso = FontWeight.Bold)
-        Esp(1.2f)
-        BotoesTeste(el.cronometro.rodando, { alternarElevacao(c) }, { zerarElevacao(c) })
-        Dica("detalhes")
-        Detalhe("Taxa", el.taxa(c.agora)?.let { F.sinal(it) + " µ/min" } ?: "--")
-        Detalhe("Inicial", F.inteiro(el.inicial) + " µ")
-        Detalhe("Atual", F.inteiro(el.atual()) + " µ")
-        Detalhe("Limite", F.milhar(el.limite.toLong()) + " µ")
-        Detalhe("Bomba", if (el.isolada) "Isolada" else "Ligada", if (el.isolada) Verde else Ambar)
-    }
-}
-
-// ---------------------------------------------------------------- 8. Alertas
+// ---------------------------------------------------------------- 7. Alertas
 
 @Composable
 private fun Alertas() {
@@ -377,7 +351,7 @@ private fun Alertas() {
     }
 }
 
-// ---------------------------------------------------------------- 9. Sistema
+// ---------------------------------------------------------------- 8. Sistema
 
 @Composable
 private fun Sistema() {
@@ -425,7 +399,7 @@ private fun LinhaChave(rotulo: String, ligado: Boolean, aoMudar: (Boolean) -> Un
     Esp(1.6f)
 }
 
-// ---------------------------------------------------------------- 10. Resumo (página "Tile")
+// ---------------------------------------------------------------- 9. Resumo (página "Tile")
 
 @Composable
 private fun Resumo() {
@@ -456,7 +430,7 @@ private fun Celula(rotulo: String, valor: String, cor: Color) {
     }
 }
 
-// ---------------------------------------------------------------- 11. Mostrador
+// ---------------------------------------------------------------- 10. Mostrador
 
 @Composable
 private fun Mostrador() {

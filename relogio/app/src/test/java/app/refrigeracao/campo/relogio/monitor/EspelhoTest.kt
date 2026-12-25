@@ -27,9 +27,9 @@ class EspelhoTest {
 
     private fun testes(
         estanq: SituacaoCelular = sit(EstadoTeste.Pronto), vacuo: SituacaoCelular = sit(EstadoTeste.Pronto),
-        elev: SituacaoCelular = sit(EstadoTeste.Pronto), ajustes: AjustesCelular = padrao,
+        ajustes: AjustesCelular = padrao,
         eventos: List<Evento> = emptyList(), resposta: RespostaComando? = null,
-    ) = TestesCelular(estanq, vacuo, elev, ajustes, eventos, resposta)
+    ) = TestesCelular(estanq, vacuo, ajustes, eventos, resposta)
 
     private fun chega(agora: Long, t: TestesCelular?, hp: Double? = 300.0, micron: Double? = 400.0) = m.receberDoCelular(
         Leituras(agora, Manifold(true, pBaixa = 100.0, pAlta = hp, superaquecimento = 6.0, subresfriamento = 5.0), Vacuometro(true, micron), testes = t), agora,
@@ -82,10 +82,9 @@ class EspelhoTest {
     }
 
     @Test fun oRelogioNaoJulgaNada() {
-        chega(0, testes(sit(EstadoTeste.Rodando, 0, 300.0, 300.0), sit(EstadoTeste.Rodando, 0, 400.0, 400.0), sit(EstadoTeste.Rodando, 0, 400.0, 400.0)))
+        chega(0, testes(sit(EstadoTeste.Rodando, 0, 300.0, 300.0), sit(EstadoTeste.Rodando, 0, 400.0, 400.0)))
         m.tique(3_600_000)
         assertEquals(EstadoTeste.Rodando, m.estanqueidade.estado)
-        assertEquals(EstadoTeste.Rodando, m.elevacao.estado)
         assertFalse(m.vacuo.concluido)
         assertTrue(m.alertas.eventos.isEmpty())
         // O tempo mostrado para na duração do teste, como no celular.
@@ -109,10 +108,9 @@ class EspelhoTest {
     }
 
     @Test fun inconclusivoEResultadoCongelado() {
-        chega(0, testes(sit(EstadoTeste.Inconclusivo, 900_000, 300.0, 299.0), sit(EstadoTeste.Inconclusivo, 1, 400.0, 400.0), sit(EstadoTeste.Inconclusivo, 1, 400.0, 400.0)), hp = 100.0)
+        chega(0, testes(sit(EstadoTeste.Inconclusivo, 900_000, 300.0, 299.0), sit(EstadoTeste.Inconclusivo, 1, 400.0, 400.0)), hp = 100.0)
         assertEquals(EstadoTeste.Inconclusivo, m.estanqueidade.estado)
         assertEquals(EstadoTeste.Inconclusivo, m.vacuo.estado)
-        assertEquals(EstadoTeste.Inconclusivo, m.elevacao.estado)
         assertEquals(-1.0, m.estanqueidade.delta()!!, 1e-9) // o do fim do teste, não o de agora
     }
 
@@ -122,7 +120,7 @@ class EspelhoTest {
         chega(0, testes(ajustes = antigo)); chega(1_000, testes(ajustes = antigo)); chega(2_000, testes(ajustes = antigo))
         assertEquals("ajustes", enviados.single().getString("tipo"))
         assertEquals(300.0, enviados.single().getJSONObject("ajustes").getDouble("hpMax"), 0.0)
-        assertEquals(15, enviados.single().getJSONObject("ajustes").length())
+        assertEquals(13, enviados.single().getJSONObject("ajustes").length())
         chega(3_000, testes(ajustes = AjustesCelular.de(m.ajustes)))
         assertEquals(1, enviados.size)
     }
@@ -158,14 +156,5 @@ class EspelhoTest {
         chega(1_000, null)
         assertEquals(EstadoTeste.Pronto, m.estanqueidade.estado)
         assertEquals(1, m.historico.tamanho)
-    }
-
-    @Test fun zerarElevacaoVoltaABombaLigada() {
-        chega(0, testes(elev = sit(EstadoTeste.Rodando, 1_000, 400.0, 400.0)))
-        assertTrue(m.elevacao.isolada)
-        chega(1_000, testes())
-        assertFalse(m.elevacao.isolada)
-        assertFalse(m.elevacao.alternar(2_000)) // precisa isolar a bomba de novo
-        assertTrue(enviados.isEmpty())
     }
 }

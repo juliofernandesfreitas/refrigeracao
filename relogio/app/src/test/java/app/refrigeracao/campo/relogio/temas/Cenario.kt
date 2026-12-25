@@ -60,7 +60,6 @@ object Cenario {
         mon.cronometro.definir(0L, rodandoDesde = agora - (24 * 60_000L + 38_000L))
         mon.estanqueidade.simular(p0 = b.hp + 0.4, inicio = agora - (6 * 60_000L + 12_000L), decorrido = 0L, agora = agora - (6 * 60_000L + 12_000L))
         mon.vacuo.cronometro.definir(0L, rodandoDesde = agora - (12 * 60_000L + 5_000L))
-        mon.elevacao.simular(inicial = b.micron - 135.0, decorrido = 0L, agora = agora - (4 * 60_000L + 30_000L))
         mon.alertas.publicar(Evento("vacuo", Nivel.Ok, "Meta de vácuo", "Meta atingida", agora - 15 * 60_000L, "${b.micron.toInt()} µ", "500 µ"))
         mon.alertas.publicar(Evento("shMax", Nivel.Aviso, "Superaquecimento", "SH fora da faixa", agora - 9 * 60_000L, "${b.sh} K", "15,0 K"))
         mon.alertas.publicar(Evento("hpMax", Nivel.Perigo, "Pressão alta", "HP acima do limite", agora - 2 * 60_000L, "${(b.hp + 12).toInt()} psi", "${b.hp.toInt()} psi"))

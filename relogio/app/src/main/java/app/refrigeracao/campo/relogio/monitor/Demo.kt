@@ -12,7 +12,7 @@ import kotlin.math.sin
  * Nunca é usado quando há leitura do celular.
  */
 object Demo {
-    fun leituras(agora: Long, inicio: Long, monitor: Monitor?): Leituras {
+    fun leituras(agora: Long, inicio: Long): Leituras {
         val t = (agora - inicio) / 1000.0
         val base = LeiturasDemo.manifold!!
         val m = base.copy(
@@ -25,13 +25,8 @@ object Demo {
             superaquecimento = r1(base.superaquecimento!! + 0.3 * sin(t / 29.0)),
             subresfriamento = r1(base.subresfriamento!! + 0.3 * sin(t / 31.0)),
         )
-        // Evacuação simulada (cai de ~5.000 para ~300 mícron); com a bomba isolada no teste de elevação, sobe devagar.
-        val e = monitor?.elevacao
-        val micron = if (e != null && e.inicial != null && e.estado == EstadoTeste.Rodando) {
-            e.inicial!! + 0.6 * (e.cronometro.ms(agora) / 1000.0)
-        } else {
-            300 + 4700 * exp(-t / 240.0) + 6 * sin(t / 3.0)
-        }
+        // Evacuação simulada: cai de ~5.000 para ~300 mícron.
+        val micron = 300 + 4700 * exp(-t / 240.0) + 6 * sin(t / 3.0)
         return Leituras(agora, m, Vacuometro(true, micron.toInt().toDouble(), LeiturasDemo.vacuometro!!.bateria))
     }
 

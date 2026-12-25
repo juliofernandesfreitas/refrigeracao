@@ -68,8 +68,4 @@ class Ajustes(private val armazem: Armazem) {
     var estanqDuracaoMin by inteiro("estanq.duracao", 15)
     /** "HP" (lado de alta) ou "LP". */
     var estanqLado by texto("estanq.lado", "HP")
-
-    // Elevação do vácuo com a bomba isolada.
-    var elevLimite by numero("elev.limite", 500.0)
-    var elevDuracaoMin by inteiro("elev.duracao", 10)
 }

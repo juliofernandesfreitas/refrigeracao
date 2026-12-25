@@ -35,7 +35,6 @@ class Monitor(val ajustes: Ajustes) {
     val alertas = Alertas(ajustes)
     val estanqueidade = Estanqueidade(this)
     val vacuo = Vacuo(this)
-    val elevacao = Elevacao(this)
 
     /** Leitura mais recente (do celular ou do modo demonstração). */
     var ultima by mutableStateOf<Leituras?>(null)
@@ -61,7 +60,7 @@ class Monitor(val ajustes: Ajustes) {
 
     /** Tem teste andando no celular (ele segue mesmo se o relógio perder o sinal). */
     val testeNoCelular: Boolean get() = fonte == FonteTestes.Celular &&
-        listOf(estanqueidade.estado, vacuo.estado, elevacao.estado).any { it == EstadoTeste.Rodando }
+        (estanqueidade.estado == EstadoTeste.Rodando || vacuo.estado == EstadoTeste.Rodando)
 
     fun atual(c: Canal): Double? = ultima?.valor(c)
 
@@ -76,7 +75,7 @@ class Monitor(val ajustes: Ajustes) {
     fun receberDoCelular(l: Leituras, agora: Long) {
         if (fonte == FonteTestes.Demonstracao) {
             // Chegou leitura de verdade: nada da demonstração pode ficar misturado.
-            estanqueidade.limpar(); vacuo.limpar(); elevacao.limpar(); elevacao.isolada = false
+            estanqueidade.limpar(); vacuo.limpar()
             alertas.limpar(); alertas.ativas.clear(); historico.limpar()
         }
         fonte = if (l.testes != null) FonteTestes.Celular else FonteTestes.CelularAntigo
@@ -90,7 +89,6 @@ class Monitor(val ajustes: Ajustes) {
     private fun aplicar(t: TestesCelular, agora: Long) {
         estanqueidade.espelhar(t.estanqueidade, agora)
         vacuo.espelhar(t.vacuo, agora)
-        elevacao.espelhar(t.elevacao, agora)
         alertas.juntar(t.eventos)
         pendente?.let { p ->
             val r = t.ultimoComando?.takeIf { it.id == p.id }
@@ -103,11 +101,7 @@ class Monitor(val ajustes: Ajustes) {
         if (t.ajustes == AjustesCelular.de(ajustes)) ajustesEnviados = null else mandarAjustes(agora)
     }
 
-    private fun estadoDe(teste: String) = when (teste) {
-        "estanqueidade" -> estanqueidade.estado
-        "vacuo" -> vacuo.estado
-        else -> elevacao.estado
-    }
+    private fun estadoDe(teste: String) = if (teste == "vacuo") vacuo.estado else estanqueidade.estado
 
     /** Pede ao celular. Só vale quando ele confirmar; enquanto espera, outro toque não manda de novo. */
     internal fun comandar(teste: String, acao: String, estado: EstadoTeste, agora: Long): Boolean {
@@ -147,7 +141,6 @@ class Monitor(val ajustes: Ajustes) {
         if (fonte != FonteTestes.Demonstracao) return
         estanqueidade.tique(agora)
         vacuo.tique(agora)
-        elevacao.tique(agora)
     }
 
     fun estatistica(c: Canal): Estatistica? = historico.estatistica(c, marcoEstatistica)

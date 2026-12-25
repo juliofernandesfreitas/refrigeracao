@@ -2,6 +2,9 @@
 
 Situação: **aprovado pelo técnico em 25/12/2026**, incluindo as regras do resultado do teste. Nada implementado ainda.
 
+> **Mudança de 25/12/2026, pedida pelo técnico:** o teste de elevação do vácuo saiu do relógio (página, ajustes e motor).
+> Ficam estanqueidade e vácuo. Onde este texto ainda fala em elevação ou em três testes, vale esta nota.
+
 ## Objetivo
 
 O técnico quer acompanhar as leituras no relógio **mesmo longe do celular**, pelos dados móveis ou pelo Wi-Fi do

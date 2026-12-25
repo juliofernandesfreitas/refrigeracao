@@ -13,6 +13,9 @@ para a demonstração.
 
 **Spec:** `docs/superpowers/specs/2026-12-25-relogio-longe-do-celular-design.md` (entrega 1 de 4)
 
+> **Mudança de 25/12/2026, pedida pelo técnico:** sem teste de elevação. `NomeTeste` é `'estanqueidade' | 'vacuo'`, sem `elevLimite`
+> nem `elevDuracaoMin`; o relógio fica com 10 páginas.
+
 ## Global Constraints
 
 - Falha de leitura: mais de **5 s** sem leitura nova. Espera no fim: até **2 min**. Falhas acima de **10 %** da duração: inconclusivo.

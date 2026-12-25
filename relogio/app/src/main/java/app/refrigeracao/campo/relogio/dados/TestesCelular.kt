@@ -45,20 +45,17 @@ data class AjustesCelular(
     val hpMax: Double, val lpMin: Double, val shMin: Double, val shMax: Double, val scMin: Double, val scMax: Double,
     val estanqLimite: Double, val estanqDuracaoMin: Int, val estanqLado: String,
     val vacuoMeta: Double, val vacuoRegressivo: Boolean, val vacuoDuracaoMin: Int,
-    val elevLimite: Double, val elevDuracaoMin: Int,
 ) {
     fun json(): JSONObject = JSONObject()
         .put("alertasAtivos", alertasAtivos)
         .put("hpMax", hpMax).put("lpMin", lpMin).put("shMin", shMin).put("shMax", shMax).put("scMin", scMin).put("scMax", scMax)
         .put("estanqLimite", estanqLimite).put("estanqDuracaoMin", estanqDuracaoMin).put("estanqLado", estanqLado)
         .put("vacuoMeta", vacuoMeta).put("vacuoRegressivo", vacuoRegressivo).put("vacuoDuracaoMin", vacuoDuracaoMin)
-        .put("elevLimite", elevLimite).put("elevDuracaoMin", elevDuracaoMin)
 
     companion object {
         fun de(a: Ajustes) = AjustesCelular(
             a.alertasAtivos, a.limiteHpMax, a.limiteLpMin, a.limiteShMin, a.limiteShMax, a.limiteScMin, a.limiteScMax,
             a.estanqLimite, a.estanqDuracaoMin, a.estanqLado, a.vacuoMeta, a.vacuoModo == "REGRESSIVO", a.vacuoDuracaoMin,
-            a.elevLimite, a.elevDuracaoMin,
         )
 
         fun ler(o: JSONObject) = AjustesCelular(
@@ -66,7 +63,6 @@ data class AjustesCelular(
             o.getDouble("hpMax"), o.getDouble("lpMin"), o.getDouble("shMin"), o.getDouble("shMax"), o.getDouble("scMin"), o.getDouble("scMax"),
             o.getDouble("estanqLimite"), o.getInt("estanqDuracaoMin"), o.getString("estanqLado"),
             o.getDouble("vacuoMeta"), o.getBoolean("vacuoRegressivo"), o.getInt("vacuoDuracaoMin"),
-            o.getDouble("elevLimite"), o.getInt("elevDuracaoMin"),
         )
     }
 }
@@ -77,7 +73,6 @@ data class RespostaComando(val id: String, val ok: Boolean, val motivo: String?)
 data class TestesCelular(
     val estanqueidade: SituacaoCelular,
     val vacuo: SituacaoCelular,
-    val elevacao: SituacaoCelular,
     val ajustes: AjustesCelular,
     /** O mais novo primeiro. */
     val eventos: List<Evento>,
@@ -90,7 +85,6 @@ data class TestesCelular(
             return TestesCelular(
                 SituacaoCelular.ler(o.getJSONObject("estanqueidade")),
                 SituacaoCelular.ler(o.getJSONObject("vacuo")),
-                SituacaoCelular.ler(o.getJSONObject("elevacao")),
                 AjustesCelular.ler(o.getJSONObject("ajustes")),
                 List(ev.length()) { i ->
                     val e = ev.getJSONObject(i)

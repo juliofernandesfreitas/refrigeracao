@@ -1,15 +1,15 @@
 /**
- * Testes de campo (estanqueidade, vácuo e elevação do vácuo) e alarmes, rodando no celular. O relógio só mostra
+ * Testes de campo (estanqueidade e vácuo) e alarmes, rodando no celular. O relógio só mostra
  * o que sai daqui e manda comandos. Regra principal: teste nenhum é aprovado sem medição. Leitura que falta vira
  * falha; falha demais, ou leitura que não volta no fim, dá "inconclusivo".
  * O tempo vem de fora, para dar para testar. Textos, limites e chaves dos eventos: os mesmos do app do relógio.
  */
-export type NomeTeste = 'estanqueidade' | 'vacuo' | 'elevacao';
+export type NomeTeste = 'estanqueidade' | 'vacuo';
 export type EstadoTeste = 'pronto' | 'rodando' | 'pausado' | 'aprovado' | 'reprovado' | 'inconclusivo';
 export interface AjustesTestes {
   alertasAtivos: boolean; hpMax: number; lpMin: number; shMin: number; shMax: number; scMin: number; scMax: number;
   estanqLimite: number; estanqDuracaoMin: number; estanqLado: 'HP' | 'LP';
-  vacuoMeta: number; vacuoRegressivo: boolean; vacuoDuracaoMin: number; elevLimite: number; elevDuracaoMin: number;
+  vacuoMeta: number; vacuoRegressivo: boolean; vacuoDuracaoMin: number;
 }
 export interface SituacaoTeste {
   estado: EstadoTeste;
@@ -30,11 +30,11 @@ export interface EventoCampo {
 export interface LeituraCampo { hp: number | null; lp: number | null; sh: number | null; sc: number | null; micron: number | null }
 export type AcaoTeste = 'iniciar' | 'pausar' | 'retomar' | 'zerar';
 
-export const NOMES_TESTES: readonly NomeTeste[] = ['estanqueidade', 'vacuo', 'elevacao'];
+export const NOMES_TESTES: readonly NomeTeste[] = ['estanqueidade', 'vacuo'];
 export const AJUSTES_PADRAO: AjustesTestes = {
   alertasAtivos: true, hpMax: 450, lpMin: 20, shMin: 3, shMax: 15, scMin: 2, scMax: 12,
   estanqLimite: 5, estanqDuracaoMin: 15, estanqLado: 'HP',
-  vacuoMeta: 500, vacuoRegressivo: true, vacuoDuracaoMin: 30, elevLimite: 500, elevDuracaoMin: 10,
+  vacuoMeta: 500, vacuoRegressivo: true, vacuoDuracaoMin: 30,
 };
 
 /** Mais que isto sem leitura nova é falha. */
@@ -46,7 +46,7 @@ export const FALHA_MAXIMA = 0.1;
 const MAX_EVENTOS = 10;
 
 type Canal = 'hp' | 'lp' | 'micron';
-const SIGLA: Record<NomeTeste, string> = { estanqueidade: 'estanq', vacuo: 'vacuo', elevacao: 'elev' };
+const SIGLA: Record<NomeTeste, string> = { estanqueidade: 'estanq', vacuo: 'vacuo' };
 
 interface Teste {
   estado: EstadoTeste;
@@ -93,7 +93,7 @@ const eventoValido = (x: unknown): x is EventoCampo =>
   objeto(x) && [x.id, x.chave, x.nivel, x.titulo, x.detalhe].every((s) => typeof s === 'string') && numero(x.momento);
 
 export class TestesCampo {
-  private testes: Record<NomeTeste, Teste> = { estanqueidade: testeNovo('hp'), vacuo: testeNovo('micron'), elevacao: testeNovo('micron') };
+  private testes: Record<NomeTeste, Teste> = { estanqueidade: testeNovo('hp'), vacuo: testeNovo('micron') };
   private lista: EventoCampo[] = [];
   /** Alarmes que já estão fora do limite (só avisa ao entrar). */
   private ativas = new Set<string>();
@@ -181,7 +181,7 @@ export class TestesCampo {
   private duracao(n: NomeTeste): number {
     const a = this.ajustes;
     if (this.semFim(n)) return Infinity;
-    return 60_000 * (n === 'estanqueidade' ? a.estanqDuracaoMin : n === 'vacuo' ? a.vacuoDuracaoMin : a.elevDuracaoMin);
+    return 60_000 * (n === 'estanqueidade' ? a.estanqDuracaoMin : a.vacuoDuracaoMin);
   }
   private decorrido(t: Teste, agora: number) { return t.acumulado + (t.desde === null ? 0 : Math.max(0, agora - t.desde)); }
   /** Hora em que o tempo do teste acaba. */
@@ -221,10 +221,6 @@ export class TestesCampo {
       t.avisou = true;
       this.publicar('vacuo.meta', 'Info', 'Vácuo atingido', `${Math.trunc(valor)} mícron`, agora);
     }
-    if (n === 'elevacao' && valor - t.inicial > this.ajustes.elevLimite) {
-      this.parar(n, 'reprovado', agora);
-      this.publicar('elev.perda', 'Perigo', 'Perda de vácuo', `Subiu ${Math.trunc(valor - t.inicial)} mícron (limite ${Math.trunc(this.ajustes.elevLimite)})`, agora);
-    }
   }
 
   private caiuDemais(t: Teste) { return t.atual !== null && t.inicial !== null && t.inicial - t.atual > this.ajustes.estanqLimite; }
@@ -249,13 +245,12 @@ export class TestesCampo {
     const t = this.testes[n];
     const a = this.ajustes;
     const atual = t.atual!;
-    const reprovou = n === 'estanqueidade' ? this.caiuDemais(t) : n === 'vacuo' ? atual > a.vacuoMeta : false;
+    const reprovou = n === 'estanqueidade' ? this.caiuDemais(t) : atual > a.vacuoMeta;
     if (!reprovou && t.falhaMs > this.duracao(n) * FALHA_MAXIMA) { this.inconclusivo(n, agora); return; }
     this.parar(n, reprovou ? 'reprovado' : 'aprovado', agora);
     const delta = atual - (t.inicial ?? atual);
     if (n === 'estanqueidade') this.publicar('estanq.fim', reprovou ? 'Perigo' : 'Ok', reprovou ? 'Estanqueidade reprovada' : 'Estanqueidade aprovada', `ΔP: ${um(delta)} psi`, agora);
-    else if (n === 'vacuo') this.publicar('vacuo.fim', reprovou ? 'Aviso' : 'Ok', 'Evacuação concluída', `${Math.trunc(atual)} mícron · meta ${Math.trunc(a.vacuoMeta)}`, agora);
-    else this.publicar('elev.ok', 'Ok', 'Elevação aprovada', `Subiu ${Math.trunc(delta)} mícron`, agora);
+    else this.publicar('vacuo.fim', reprovou ? 'Aviso' : 'Ok', 'Evacuação concluída', `${Math.trunc(atual)} mícron · meta ${Math.trunc(a.vacuoMeta)}`, agora);
   }
 
   private inconclusivo(n: NomeTeste, agora: number) {

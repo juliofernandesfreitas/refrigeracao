@@ -67,7 +67,7 @@ class Alertas(private val ajustes: Ajustes) {
         }
     }
 
-    /** Evento de teste (estanqueidade, vácuo, elevação) ou do sistema. */
+    /** Evento de teste (estanqueidade, vácuo) ou do sistema. */
     fun publicar(e: Evento) {
         eventos.add(0, e)
         while (eventos.size > 30) eventos.removeAt(eventos.lastIndex)

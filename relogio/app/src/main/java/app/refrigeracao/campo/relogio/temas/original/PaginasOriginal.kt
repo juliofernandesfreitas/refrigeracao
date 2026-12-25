@@ -74,7 +74,7 @@ import kotlin.math.cos
 import kotlin.math.sin
 
 /**
- * Tema Original "HUD Ciano" (protótipo Refri Watch Pro): as 11 páginas com os componentes HUD que o app já tinha
+ * Tema Original "HUD Ciano" (protótipo Refri Watch Pro): as 10 páginas com os componentes HUD que o app já tinha
  * (moldura, cabeçalho com DEMO/hora/luz, botões de filete, números em JetBrains Mono).
  */
 @Composable
@@ -86,7 +86,6 @@ fun PaginaOriginal(p: Pagina) {
         Pagina.Temperaturas -> Temperaturas()
         Pagina.Estanqueidade -> Estanqueidade()
         Pagina.Vacuometro -> Vacuometro()
-        Pagina.Elevacao -> Elevacao()
         Pagina.Alertas -> Alertas()
         Pagina.Sistema -> Sistema()
         Pagina.Tile -> Tile()
@@ -453,42 +452,7 @@ private fun Vacuometro() {
     }
 }
 
-// ------------------------------------------------------------ 7. Elevação (vácuo com a bomba isolada)
-
-@Composable
-private fun Elevacao() {
-    val c = LocalContexto.current
-    val e = c.monitor.elevacao
-    val d = e.delta()
-    val cor = if (e.estado == EstadoTeste.Reprovado) Cores.alta else Cores.vacuo
-    Tela("Elevação", "Isolamento · Testo 552") {
-        BotaoHud(
-            "Isolar bomba · ${if (e.isolada) "SIM" else "NÃO"}", { if (e.estado != EstadoTeste.Rodando) e.isolada = !e.isolada },
-            tom = if (e.isolada) Tom.Vacuo else Tom.Alerta, simbolo = "◎", tamanho = TamanhoBotao.Pequeno,
-        )
-        Espaco(1.2f)
-        Box(Modifier.size(26f.cw).toque { c.acoes.abrir(Sobreposta.AjustesTestes) }, contentAlignment = Alignment.Center) {
-            AnelMarcas(60, ((d ?: 0.0) / e.limite).toFloat().coerceIn(0f, 1f), cor, Cores.trilho.copy(alpha = 0.7f), Modifier.fillMaxSize(), comprimentoCw = 1.6f, maiorCada = 5)
-            Column(horizontalAlignment = Alignment.CenterHorizontally) {
-                Texto("Δ MICRONS", 2.2f, cor = Cores.texto, fonte = Mono, espacamentoEm = 0.1f)
-                Numero(if (d == null) "– –" else F.sinal(d).substringBefore(","), 7.4f, cor, Modifier.padding(vertical = 1f.cw))
-                Texto("elevação", 2.4f, cor = Cores.texto, fonte = Mono)
-            }
-        }
-        Espaco(1f)
-        Texto("INÍCIO ${e.inicial?.toInt() ?: "—"}  |  LIMITE ${e.limite.toInt()}", 2.3f, cor = Cores.texto, fonte = Mono, espacamentoEm = 0.06f)
-        Column(Modifier.width(60f.cw).padding(top = 0.4f.cw)) {
-            Divisoria()
-            Row(Modifier.padding(vertical = 0.5f.cw), verticalAlignment = Alignment.CenterVertically) {
-                RotuloTeste(if (e.estado == EstadoTeste.Rodando) EstadoTeste.Pronto else e.estado, e.semLeitura, "Tempo isolado", Modifier.weight(1f))
-                Numero(Formato.cronometro(e.cronometro.segundos(c.agora)), 5f, Cores.texto, espacamentoEm = -0.05f)
-            }
-        }
-        BotoesTeste(e.estado == EstadoTeste.Rodando, e.estado == EstadoTeste.Pausado, { e.alternar(System.currentTimeMillis()) }, { e.zerar() })
-    }
-}
-
-// ------------------------------------------------------------ 8. Alertas
+// ------------------------------------------------------------ 7. Alertas
 
 @Composable
 private fun Alertas() {
@@ -526,7 +490,7 @@ fun haQuanto(agora: Long, momento: Long): String {
     return when { min < 1 -> "Agora"; min < 60 -> "Há $min min"; else -> "Há ${min / 60} h" }
 }
 
-// ------------------------------------------------------------ 9. Sistema
+// ------------------------------------------------------------ 8. Sistema
 
 @Composable
 private fun Sistema() {
@@ -615,7 +579,7 @@ private fun LinhaSistema(ic: Ic, rotulo: String, valor: String, corValor: Color,
     }
 }
 
-// ------------------------------------------------------------ 10. Tile
+// ------------------------------------------------------------ 9. Tile
 
 @Composable
 private fun Tile() {
@@ -661,7 +625,7 @@ private fun Bateria(nivel: Int?, modifier: Modifier = Modifier) {
     }
 }
 
-// ------------------------------------------------------------ 11. Mostrador
+// ------------------------------------------------------------ 10. Mostrador
 
 @Composable
 private fun Mostrador() {

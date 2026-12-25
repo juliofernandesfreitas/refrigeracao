@@ -320,36 +320,6 @@ fun nivelVacuo(c: Contexto): Nivel {
     }
 }
 
-/** Botão do teste de elevação: isola a bomba e começa; depois pausa/retoma. */
-fun alternarElevacao(c: Contexto) {
-    val el = c.monitor.elevacao
-    if (!el.isolada) el.isolada = true
-    el.alternar(c.agora)
-}
-
-fun zerarElevacao(c: Contexto) {
-    val el = c.monitor.elevacao
-    el.zerar()
-    // Com teste no celular, a bomba volta a "ligada" quando ele confirmar.
-    if (el.estado == EstadoTeste.Pronto) el.isolada = false
-}
-
-/** Situação do teste de elevação. */
-fun situacaoElevacao(c: Contexto): Pair<String, Nivel> {
-    val el = c.monitor.elevacao
-    return when {
-        !el.isolada -> "Bomba ligada" to Nivel.Info
-        el.semLeitura -> "Sem leitura" to Nivel.Aviso
-        el.estado == EstadoTeste.Inconclusivo -> "Faltou leitura" to Nivel.Aviso
-        el.estado == EstadoTeste.Pronto -> "Bomba isolada" to Nivel.Info
-        el.estado == EstadoTeste.Aprovado -> "Vácuo estável" to Nivel.Ok
-        el.estado == EstadoTeste.Reprovado -> "Perda de vácuo" to Nivel.Perigo
-        el.estado == EstadoTeste.Pausado -> "Pausado" to Nivel.Aviso
-        (el.delta() ?: 0.0) > el.limite * 0.6 -> "Subindo" to Nivel.Aviso
-        else -> "Teste em andamento" to Nivel.Ok
-    }
-}
-
 /** "Há 2 min" / "Agora" / "10:24", conforme o tema. */
 fun quando(ev: Evento, c: Contexto, relogio: Boolean, prefixoHa: Boolean = true): String {
     if (relogio) {

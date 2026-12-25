@@ -96,7 +96,7 @@ class MainActivity : ComponentActivity() {
             var n = 0
             while (true) {
                 agora = System.currentTimeMillis()
-                if (Celular.leituras.value == null) monitor.registrar(Demo.leituras(agora, inicioDemo, monitor), agora)
+                if (Celular.leituras.value == null) monitor.registrar(Demo.leituras(agora, inicioDemo), agora)
                 else monitor.tique(agora)
                 if (n++ % 60 == 0) nivelBateria = bateria()
                 delay(1000L - agora % 1000L)

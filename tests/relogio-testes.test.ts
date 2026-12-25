@@ -40,12 +40,12 @@ describe('testes no celular, comandados pelo relógio', () => {
     expect(c.estado(T0 + 8000).estanqueidade).toMatchObject({ semLeitura: false, falhas: 1, falhaMs: 8000 });
   });
 
-  it('o vacuômetro alimenta o teste de elevação', () => {
+  it('o vacuômetro alimenta o teste de vácuo', () => {
     const { c } = novo();
     c.vacuometro(vacuo(T0, 400));
-    c.receber(cmd({ teste: 'elevacao' }), T0);
+    c.receber(cmd({ teste: 'vacuo' }), T0);
     c.vacuometro(vacuo(T0 + 1000, 950));
-    expect(c.estado(T0 + 1000).elevacao).toMatchObject({ estado: 'reprovado', inicial: 400, atual: 950 });
+    expect(c.estado(T0 + 1000).vacuo).toMatchObject({ estado: 'rodando', inicial: 400, atual: 950 });
   });
 
   it('comando repetido age uma vez só, também depois de reabrir o app', () => {
@@ -137,13 +137,12 @@ describe('testes no celular, comandados pelo relógio', () => {
     for (const g of ['', '{', 'null', '{"motor":5,"ids":3,"ajustes":[]}']) expect(novo(g).c.estado(T0).ajustes).toEqual(AJUSTES_PADRAO);
   });
 
-  it('o pacote com três testes e dez eventos continua pequeno', () => {
+  it('o pacote com dois testes e dez eventos continua pequeno', () => {
     const { c } = novo();
     c.manifold(manifold(T0, 300.123456), CFG);
     c.vacuometro(vacuo(T0, 400));
     c.receber(cmd({}), T0);
     c.receber(cmd({ id: 'b', teste: 'vacuo' }), T0);
-    c.receber(cmd({ id: 'c', teste: 'elevacao' }), T0);
     for (let i = 1; i <= 30; i++) c.manifold(manifold(T0 + i * 1000, i % 2 ? 500 : 300), CFG);
     const testes = c.estado(T0 + 30_000);
     expect(testes.eventos).toHaveLength(10);

@@ -21,7 +21,7 @@ import org.robolectric.annotation.Config
 import org.robolectric.annotation.GraphicsMode
 
 /**
- * Fotos das 99 telas (9 temas × 11 páginas) no Galaxy Watch 7 de 44 mm (480×480 px, 240 dp), com o
+ * Fotos das 100 telas (10 temas × 10 páginas) no Galaxy Watch 7 de 44 mm (480×480 px, 240 dp), com o
  * cenário fixo de [Cenario]. Saem em app/build/capturas/<tema>/<nn-pagina>.png.
  */
 @RunWith(AndroidJUnit4::class)
@@ -64,14 +64,14 @@ open class CapturasTest {
     @Test fun garmin05() = tema(TemaId.GARMIN_05)
 }
 
-/** As mesmas 99 telas no Galaxy Watch 7 de 40 mm (432×432 px, 216 dp). */
+/** As mesmas 100 telas no Galaxy Watch 7 de 40 mm (432×432 px, 216 dp). */
 @Config(sdk = [35], qualifiers = "w216dp-h216dp-round-xhdpi")
 class Capturas40mmTest : CapturasTest() {
     override val pasta = "build/capturas-40mm"
     override val tela44 = false
 }
 
-/** As 99 telas em 44 mm com o texto no tamanho Máximo (Sistema → Tamanho do texto). */
+/** As 100 telas em 44 mm com o texto no tamanho Máximo (Sistema → Tamanho do texto). */
 @Config(sdk = [35], qualifiers = "w240dp-h240dp-round-xhdpi")
 class CapturasMaximoTest : CapturasTest() {
     override val pasta = "build/capturas-maximo"
@@ -91,7 +91,7 @@ class CapturasCelularTest {
         mon.receberDoCelular(ultima, agora) // sai da demonstração
         fun sit(ms: Long, a: Double, b: Double) = SituacaoCelular(estado, agora - ms, ms, a, b, false, 94_000L)
         mon.receberDoCelular(
-            ultima.copy(testes = TestesCelular(sit(900_000, 193.4, 193.0), sit(1_800_000, 900.0, 500.0), sit(600_000, 365.0, 500.0), AjustesCelular.de(mon.ajustes), emptyList(), null)),
+            ultima.copy(testes = TestesCelular(sit(900_000, 193.4, 193.0), sit(1_800_000, 900.0, 500.0), AjustesCelular.de(mon.ajustes), emptyList(), null)),
             agora,
         )
         return mon
@@ -110,7 +110,7 @@ class CapturasCelularTest {
 
     private fun tema(t: TemaId) {
         val falta = monitor(t, EstadoTeste.Inconclusivo)
-        listOf(Pagina.Estanqueidade, Pagina.Vacuometro, Pagina.Elevacao).forEach { foto("falta-${it.name.lowercase()}", t, falta, true, it) }
+        listOf(Pagina.Estanqueidade, Pagina.Vacuometro).forEach { foto("falta-${it.name.lowercase()}", t, falta, true, it) }
         foto("semsinal", t, monitor(t, EstadoTeste.Rodando), false, Pagina.Estanqueidade)
         val mudo = monitor(t, EstadoTeste.Pronto).apply { envia = EnviaComando { } }
         mudo.estanqueidade.alternar(agora); mudo.tique(agora + 8_000)
@@ -121,5 +121,5 @@ class CapturasCelularTest {
     @Test fun leitura() = tema(TemaId.LEITURA)
     @Test fun samsung01() = tema(TemaId.SAMSUNG_01)
     @Test fun garmin01() = tema(TemaId.GARMIN_01)
-    @Test fun outros() = TemaId.entries.forEach { t -> foto("falta-vacuometro", t, monitor(t, EstadoTeste.Inconclusivo), true, Pagina.Vacuometro); foto("falta-elevacao", t, monitor(t, EstadoTeste.Inconclusivo), true, Pagina.Elevacao); foto("falta-estanqueidade", t, monitor(t, EstadoTeste.Inconclusivo), true, Pagina.Estanqueidade) }
+    @Test fun outros() = TemaId.entries.forEach { t -> foto("falta-vacuometro", t, monitor(t, EstadoTeste.Inconclusivo), true, Pagina.Vacuometro); foto("falta-estanqueidade", t, monitor(t, EstadoTeste.Inconclusivo), true, Pagina.Estanqueidade) }
 }

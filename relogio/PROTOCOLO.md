@@ -36,14 +36,14 @@ Mensagem (`MessageClient`) no caminho `/refrigeracao/leituras`, cerca de 1 por s
 
 ## Testes de campo e alertas (rodam no celular)
 
-O pacote de leituras leva também `testes`: o estado dos três testes, os ajustes em uso, os 10 eventos mais novos e a
+O pacote de leituras leva também `testes`: o estado dos dois testes, os ajustes em uso, os 10 eventos mais novos e a
 resposta ao último comando. O relógio **só mostra**; quem julga é o celular (`src/core/testesCampo.ts`).
 
 ```json
 "testes": {
   "estanqueidade": { "estado": "rodando", "inicio": 1796700000000, "decorridoMs": 61000, "inicial": 300.0, "atual": 299.1,
                      "semLeitura": false, "falhas": 1, "falhaMs": 7000, "maiorFalhaMs": 7000 },
-  "vacuo": { }, "elevacao": { },
+  "vacuo": { },
   "ajustes": { "alertasAtivos": true, "hpMax": 450, "estanqDuracaoMin": 15, "estanqLado": "HP" },
   "eventos": [{ "id": "hpMax-1796700000000", "chave": "hpMax", "nivel": "Perigo", "titulo": "Pressão alta (HP)",
                 "detalhe": "460,0 psi", "momento": 1796700000000, "valor": "460,0 psi", "limite": "limite: 450,0" }],
@@ -51,7 +51,7 @@ resposta ao último comando. O relógio **só mostra**; quem julga é o celular 
 }
 ```
 
-(`vacuo` e `elevacao` têm os mesmos campos de `estanqueidade`; `ajustes` vai completo, ver `AjustesTestes`.)
+(`vacuo` tem os mesmos campos de `estanqueidade`; `ajustes` vai completo, ver `AjustesTestes`.)
 
 - `estado`: `pronto`, `rodando`, `pausado`, `aprovado`, `reprovado` ou `inconclusivo`.
 - Mais de 5 s sem leitura do instrumento é falha. Falhas acima de 10 % da duração, ou leitura que não volta em 2 min
