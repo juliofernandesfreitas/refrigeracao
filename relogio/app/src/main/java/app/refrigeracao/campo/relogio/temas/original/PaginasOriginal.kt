@@ -74,7 +74,7 @@ import kotlin.math.cos
 import kotlin.math.sin
 
 /**
- * Tema Original "HUD Ciano" (protótipo Refri Watch Pro): as 10 páginas com os componentes HUD que o app já tinha
+ * Tema Original "HUD Ciano" (protótipo Refri Watch Pro): as 11 páginas com os componentes HUD que o app já tinha
  * (moldura, cabeçalho com DEMO/hora/luz, botões de filete, números em JetBrains Mono).
  */
 @Composable
@@ -84,6 +84,7 @@ fun PaginaOriginal(p: Pagina) {
         Pagina.Manifold -> Manifold()
         Pagina.Manifold02 -> Manifold02()
         Pagina.Temperaturas -> Temperaturas()
+        Pagina.Alicate -> app.refrigeracao.campo.relogio.temas.novos.PaginaAlicate()
         Pagina.Estanqueidade -> Estanqueidade()
         Pagina.Vacuometro -> Vacuometro()
         Pagina.Alertas -> Alertas()

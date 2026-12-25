@@ -1,5 +1,6 @@
 package app.refrigeracao.campo.relogio.temas
 
+import app.refrigeracao.campo.relogio.dados.Alicate
 import app.refrigeracao.campo.relogio.dados.Leituras
 import app.refrigeracao.campo.relogio.dados.Manifold
 import app.refrigeracao.campo.relogio.dados.Vacuometro
@@ -33,6 +34,8 @@ object Cenario {
     val original = Base("R410A", 120.0, 344.0, 5.0, 40.4, 14.6, 32.6, 9.6, 7.8, 211.0)
     val novos = Base("R22", 34.0, 193.0, -11.6, 37.2, 7.4, 36.3, 19.0, 0.9, 500.0)
 
+    val alicate = Alicate(true, "aac", "Corrente alternada", "12,34", 12.34, "A", 2, 20.0, 10.8, 14.2, auto = true)
+
     fun leitura(b: Base, t: Double, fim: Long): Leituras {
         // t em segundos até o fim (0 = agora); variação suave para os gráficos terem forma.
         fun v(x: Double, amp: Double, per: Double) = Math.round((x + amp * sin(t / per) + amp * 0.25 * sin(t / 17.0)) * 10) / 10.0
@@ -45,7 +48,7 @@ object Cenario {
             bateria = 82,
         )
         val micron = (b.micron + (4500.0 - b.micron) * (1 - exp(-t / 300.0)) * (if (t > 0) 1.0 else 0.0)).let { Math.round(it).toDouble() }
-        return Leituras(fim - (t * 1000).toLong(), m, Vacuometro(true, micron, 76))
+        return Leituras(fim - (t * 1000).toLong(), m, Vacuometro(true, micron, 76), alicate)
     }
 
     fun monitor(b: Base, tema: TemaId): Monitor {

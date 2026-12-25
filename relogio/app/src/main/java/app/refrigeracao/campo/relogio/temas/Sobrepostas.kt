@@ -104,7 +104,7 @@ fun Miniatura(tema: TemaId, tamanhoCw: Float, pagina: Pagina = Pagina.Painel, mo
 
 /**
  * Gerenciador de temas: miniaturas vivas dos nove (desenhadas com os dados atuais), pré-visualização das
- * 10 páginas, aplicar (gravado na hora) e restaurar o original. Nada que esteja rodando para.
+ * 11 páginas, aplicar (gravado na hora) e restaurar o original. Nada que esteja rodando para.
  */
 @Composable
 private fun GerenciadorTemas(fechar: () -> Unit) {
@@ -140,7 +140,7 @@ private fun GerenciadorTemas(fechar: () -> Unit) {
     }
 }
 
-/** Pré-visualização: as 10 páginas do tema (deslizar), sem mexer em nada, com Aplicar e Voltar. */
+/** Pré-visualização: as 11 páginas do tema (deslizar), sem mexer em nada, com Aplicar e Voltar. */
 @Composable
 private fun Previa(tema: TemaId, aplicar: () -> Unit, voltar: () -> Unit) {
     val c = LocalContexto.current

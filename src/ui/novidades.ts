@@ -23,6 +23,7 @@ export const NOVIDADES: readonly Novidade[] = [
       'Se faltar leitura demais, o resultado é "Faltou leitura", e não aprovado.',
       'O relógio vibra e avisa o alarme ou o fim do teste mesmo com a tela apagada.',
       'Aparelhos › Relógio mostra as quedas de sinal das últimas 24 horas, com botão para compartilhar.',
+      'Página nova no relógio: Alicate, com corrente, tensão e resistência em letra grande, mínimo e máximo.',
       'O teste de elevação do vácuo saiu do relógio.',
       'Precisa do APK novo no celular e da versão nova no relógio.',
     ],

@@ -69,4 +69,5 @@ val LeiturasDemo = Leituras(
         satBaixa = 4.1, satAlta = 43.3, superaquecimento = 5.4, subresfriamento = 5.3, bateria = 82,
     ),
     vacuometro = Vacuometro(conectado = true, micron = 1250.0, bateria = 64),
+    alicate = Alicate(true, "aac", "Corrente alternada", "12,34", 12.34, "A", casas = 2, escala = 20.0, min = 11.8, max = 14.2, auto = true),
 )

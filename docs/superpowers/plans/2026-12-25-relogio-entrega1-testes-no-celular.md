@@ -14,7 +14,7 @@ para a demonstração.
 **Spec:** `docs/superpowers/specs/2026-12-25-relogio-longe-do-celular-design.md` (entrega 1 de 4)
 
 > **Mudança de 25/12/2026, pedida pelo técnico:** sem teste de elevação. `NomeTeste` é `'estanqueidade' | 'vacuo'`, sem `elevLimite`
-> nem `elevDuracaoMin`; o relógio fica com 10 páginas.
+> nem `elevDuracaoMin`; o relógio fica com 11 páginas, contando a do Alicate.
 
 ## Global Constraints
 
@@ -228,7 +228,7 @@ export function ouvirSituacaoAlicate(f: (s: SituacaoAlicate) => void): () => voi
 - `texto` sai de `textoDoVisor` e `funcao` de `NOME_POSICAO`; o relógio não converte unidade. `min` e `max` saem de
   `somarEstatistica`, que recomeça quando a função muda.
 - O alicate lê cerca de 5 vezes por segundo: o envio continua a cada 1 s, com a última leitura.
-- Desenho da página: a opção escolhida pelo técnico na prévia.
+- Desenho da página: aprovado pelo técnico em 2026-12-25, em `docs/relogio-alicate.md`.
 
 - [ ] **Passo 1: testes que falham:** 12,34 A AC chega com texto, unidade e função; sobrecarga manda "OL", nunca número; HOLD vai em `avisos`;
   leitura com mais de 5 s manda só `conectado: true`; trocar de corrente para tensão zera mínimo e máximo; cinco leituras em 1 s geram um envio;

@@ -7,9 +7,9 @@ import app.refrigeracao.campo.relogio.monitor.Monitor
 import java.util.Calendar
 import java.util.Locale
 
-/** As 10 páginas de cada tema, na ordem do pager. */
+/** As 11 páginas de cada tema, na ordem do pager. */
 enum class Pagina(val titulo: String) {
-    Painel("Painel"), Manifold("Manifold"), Manifold02("Manifold 02"), Temperaturas("Temperaturas"),
+    Painel("Painel"), Manifold("Manifold"), Manifold02("Manifold 02"), Temperaturas("Temperaturas"), Alicate("Alicate"),
     Estanqueidade("Estanqueidade"), Vacuometro("Vacuômetro"), Alertas("Alertas"),
     Sistema("Sistema"), Tile("Tile"), Mostrador("Mostrador"),
 }

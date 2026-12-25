@@ -47,6 +47,7 @@ import app.refrigeracao.campo.relogio.temas.comum.TA
 import app.refrigeracao.campo.relogio.temas.comum.cabeNaTela
 import app.refrigeracao.campo.relogio.temas.comum.toque
 import app.refrigeracao.campo.relogio.temas.comum.valorUnidade
+import app.refrigeracao.campo.relogio.temas.novos.PaginaAlicate
 import app.refrigeracao.campo.relogio.temas.novos.quando
 import app.refrigeracao.campo.relogio.temas.novos.situacaoEstanq
 import app.refrigeracao.campo.relogio.temas.novos.situacaoVacuo
@@ -84,6 +85,7 @@ fun PaginaLeitura(p: Pagina) {
             Pagina.Manifold -> Manifold()
             Pagina.Manifold02 -> Manifold02()
             Pagina.Temperaturas -> Temperaturas()
+            Pagina.Alicate -> PaginaAlicate()
             Pagina.Estanqueidade -> Estanqueidade()
             Pagina.Vacuometro -> Vacuometro()
             Pagina.Alertas -> Alertas()

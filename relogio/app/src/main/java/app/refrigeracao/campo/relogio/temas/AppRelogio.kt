@@ -44,20 +44,20 @@ fun PaginaDoTema(tema: TemaId, p: Pagina) {
     }
 }
 
-/** Moldura e pontinhos de página de um tema (por cima das páginas). */
+/** Moldura e pontinhos de página de um tema (por cima das páginas). No alicate a borda é o arco da escala. */
 @Composable
 fun AcabamentoDoTema(tema: TemaId, pagina: Int) {
     CompositionLocalProvider(LocalEstilo provides Estilos.de(tema)) {
         Box(Modifier.fillMaxSize()) {
             if (tema == TemaId.ORIGINAL) PontosPagina(Pagina.entries.size, pagina)
             else if (tema == TemaId.LEITURA) PontosCurvos(Pagina.entries.size, pagina)
-            else { Moldura(); PontosCurvos(Pagina.entries.size, pagina) }
+            else { if (Pagina.entries[pagina] != Pagina.Alicate) Moldura(); PontosCurvos(Pagina.entries.size, pagina) }
         }
     }
 }
 
 /**
- * Raiz das telas: 10 páginas no pager (deslizar ou girar o aro), no tema escolhido, e as telas sobrepostas
+ * Raiz das telas: 11 páginas no pager (deslizar ou girar o aro), no tema escolhido, e as telas sobrepostas
  * (gerenciador de temas, limites, ajustes). Trocar de tema só troca o desenho: a página atual, o monitor,
  * cronômetros e testes continuam.
  */

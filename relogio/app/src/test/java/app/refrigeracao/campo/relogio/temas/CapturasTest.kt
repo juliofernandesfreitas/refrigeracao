@@ -7,6 +7,7 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.test.ext.junit.runners.AndroidJUnit4
 import app.refrigeracao.campo.relogio.dados.AjustesCelular
+import app.refrigeracao.campo.relogio.dados.Alicate
 import app.refrigeracao.campo.relogio.dados.SituacaoCelular
 import app.refrigeracao.campo.relogio.dados.TestesCelular
 import app.refrigeracao.campo.relogio.monitor.EnviaComando
@@ -21,7 +22,7 @@ import org.robolectric.annotation.Config
 import org.robolectric.annotation.GraphicsMode
 
 /**
- * Fotos das 100 telas (10 temas × 10 páginas) no Galaxy Watch 7 de 44 mm (480×480 px, 240 dp), com o
+ * Fotos das 110 telas (10 temas × 11 páginas) no Galaxy Watch 7 de 44 mm (480×480 px, 240 dp), com o
  * cenário fixo de [Cenario]. Saem em app/build/capturas/<tema>/<nn-pagina>.png.
  */
 @RunWith(AndroidJUnit4::class)
@@ -64,14 +65,14 @@ open class CapturasTest {
     @Test fun garmin05() = tema(TemaId.GARMIN_05)
 }
 
-/** As mesmas 100 telas no Galaxy Watch 7 de 40 mm (432×432 px, 216 dp). */
+/** As mesmas 110 telas no Galaxy Watch 7 de 40 mm (432×432 px, 216 dp). */
 @Config(sdk = [35], qualifiers = "w216dp-h216dp-round-xhdpi")
 class Capturas40mmTest : CapturasTest() {
     override val pasta = "build/capturas-40mm"
     override val tela44 = false
 }
 
-/** As 100 telas em 44 mm com o texto no tamanho Máximo (Sistema → Tamanho do texto). */
+/** As 110 telas em 44 mm com o texto no tamanho Máximo (Sistema → Tamanho do texto). */
 @Config(sdk = [35], qualifiers = "w240dp-h240dp-round-xhdpi")
 class CapturasMaximoTest : CapturasTest() {
     override val pasta = "build/capturas-maximo"
@@ -122,4 +123,43 @@ class CapturasCelularTest {
     @Test fun samsung01() = tema(TemaId.SAMSUNG_01)
     @Test fun garmin01() = tema(TemaId.GARMIN_01)
     @Test fun outros() = TemaId.entries.forEach { t -> foto("falta-vacuometro", t, monitor(t, EstadoTeste.Inconclusivo), true, Pagina.Vacuometro); foto("falta-estanqueidade", t, monitor(t, EstadoTeste.Inconclusivo), true, Pagina.Estanqueidade) }
+}
+
+/** Página do alicate: as cinco medições e os casos especiais, nos dez temas, em 40 mm (a tela mais apertada). */
+@RunWith(AndroidJUnit4::class)
+@GraphicsMode(GraphicsMode.Mode.NATIVE)
+@Config(sdk = [35], qualifiers = "w216dp-h216dp-round-xhdpi")
+class CapturasAlicateTest {
+    private val aac = Cenario.alicate
+    private val casos = mapOf(
+        "1-aac" to aac,
+        "2-adc" to Alicate(true, "adc", "Corrente contínua", "-108,52", -108.52, "A", 2, 200.0, -128.1, 9.4, auto = true),
+        "3-vac" to Alicate(true, "vac", "Tensão alternada", "221,4", 221.4, "V", 1, 1000.0, 218.6, 224.0, auto = true),
+        "4-vdc" to Alicate(true, "vdc", "Tensão contínua", "24,310", 24.31, "V", 3, 200.0, 24.02, 24.6, auto = true),
+        "5-ohm" to Alicate(true, "ohm", "Resistência", "12,60", 12.6, "kΩ", 2, 200.0, 12.4, 12.9, auto = true),
+        "6-hold" to aac.copy(avisos = setOf("HOLD", "REL", "BATERIA")),
+        "7-ol" to Alicate(true, "ohm", "Resistência", "OL", null, "MΩ", 2, 20.0),
+        "8-borne" to aac.copy(avisos = setOf("BORNE")),
+        "9-cap" to Alicate(true, "cap", "Capacitância", "35,20", 35.2, "µF", 2, 200.0, 35.1, 35.3),
+        "a-desligado" to null,
+    )
+
+    private fun foto(nome: String, t: TemaId, a: Alicate?, ligado: Boolean = true) {
+        val mon = Cenario.monitor(Cenario.novos, t)
+        val c = Contexto(mon, mon.ultima!!.copy(alicate = a), Cenario.agora, ligado = ligado, demo = false, bateriaRelogio = 78, tela44 = false)
+        captureRoboImage("build/capturas-alicate/${t.name.lowercase()}-$nome.png") {
+            TemaRelogio {
+                CompositionLocalProvider(LocalContexto provides c) {
+                    Box(Modifier.fillMaxSize()) { PaginaDoTema(t, Pagina.Alicate); AcabamentoDoTema(t, Pagina.Alicate.ordinal) }
+                }
+            }
+        }
+    }
+
+    private fun tema(t: TemaId) { casos.forEach { (nome, a) -> foto(nome, t, a) }; foto("b-semsinal", t, aac, ligado = false) }
+
+    @Test fun original() = tema(TemaId.ORIGINAL)
+    @Test fun leitura() = tema(TemaId.LEITURA)
+    @Test fun samsung01() = tema(TemaId.SAMSUNG_01)
+    @Test fun garmin01() = tema(TemaId.GARMIN_01)
 }

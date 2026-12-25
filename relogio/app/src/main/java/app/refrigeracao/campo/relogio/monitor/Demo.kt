@@ -3,6 +3,7 @@ package app.refrigeracao.campo.relogio.monitor
 import app.refrigeracao.campo.relogio.dados.Leituras
 import app.refrigeracao.campo.relogio.dados.LeiturasDemo
 import app.refrigeracao.campo.relogio.dados.Vacuometro
+import java.util.Locale
 import kotlin.math.exp
 import kotlin.math.sin
 
@@ -27,7 +28,9 @@ object Demo {
         )
         // Evacuação simulada: cai de ~5.000 para ~300 mícron.
         val micron = 300 + 4700 * exp(-t / 240.0) + 6 * sin(t / 3.0)
-        return Leituras(agora, m, Vacuometro(true, micron.toInt().toDouble(), LeiturasDemo.vacuometro!!.bateria))
+        val corrente = Math.round((12.6 + 0.5 * sin(t / 19.0) + 0.1 * sin(t / 3.7)) * 100) / 100.0
+        val alicate = LeiturasDemo.alicate!!.copy(valor = corrente, texto = String.format(Locale.forLanguageTag("pt-BR"), "%.2f", corrente))
+        return Leituras(agora, m, Vacuometro(true, micron.toInt().toDouble(), LeiturasDemo.vacuometro!!.bateria), alicate)
     }
 
     private fun r1(x: Double) = Math.round(x * 10) / 10.0

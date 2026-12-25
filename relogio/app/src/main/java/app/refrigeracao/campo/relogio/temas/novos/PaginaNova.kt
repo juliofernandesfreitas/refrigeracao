@@ -6,7 +6,7 @@ import app.refrigeracao.campo.relogio.tema.LocalCw
 import app.refrigeracao.campo.relogio.temas.Pagina
 import app.refrigeracao.campo.relogio.temas.comum.LocalEscalaTexto
 
-/** As 10 páginas dos temas Samsung/Garmin. Cada uma lê o estilo do tema em LocalEstilo. */
+/** As 11 páginas dos temas Samsung/Garmin. Cada uma lê o estilo do tema em LocalEstilo. */
 @Composable
 fun PaginaNova(p: Pagina) {
     // As páginas de teste, alertas e sistema das referências ocupam a tela até embaixo: aumenta a
@@ -24,6 +24,7 @@ fun PaginaNova(p: Pagina) {
             Pagina.Manifold -> ManifoldNovo()
             Pagina.Manifold02 -> Manifold02Novo()
             Pagina.Temperaturas -> TemperaturasNovo()
+            Pagina.Alicate -> PaginaAlicate()
             Pagina.Estanqueidade -> EstanqueidadeNovo()
             Pagina.Vacuometro -> VacuometroNovo()
             Pagina.Alertas -> AlertasNovo()
