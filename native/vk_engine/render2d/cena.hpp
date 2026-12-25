@@ -7,6 +7,7 @@
 #include <cstdint>
 #include <cstring>
 #include <iterator>
+#include <memory>
 #include <span>
 #include <string>
 #include <string_view>
@@ -56,6 +57,8 @@ struct Label {
     std::string text;
 };
 
+struct Atlas;  // imagem.hpp
+
 struct Scene {
     float width = 1.0F, height = 1.0F;
     float background[4] = {}, halo[4] = {};
@@ -67,6 +70,8 @@ struct Scene {
     std::vector<Area> areas;
     std::vector<std::uint32_t> levels;  // nivel de fidelidade de cada movimento
     std::vector<float> table;           // movimentos x kSamples x kChannels
+    /** Imagens das formas kShapeImage; nulo no circuito. Imutavel: trocar pede outro renderizador. */
+    std::shared_ptr<const Atlas> atlas;
 };
 
 inline constexpr std::uint32_t kSceneVersion = 3;

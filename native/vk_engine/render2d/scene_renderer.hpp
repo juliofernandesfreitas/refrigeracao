@@ -20,6 +20,7 @@ public:
 
 private:
     bool createResources() override;
+    bool createPictures();
     [[nodiscard]] VkClearColorValue clearColor() const override;
     std::uint32_t pushConstants(const Frame& frame, void* out) const override;
     [[nodiscard]] std::uint32_t pushSize() const override;

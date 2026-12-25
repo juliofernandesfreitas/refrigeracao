@@ -44,7 +44,7 @@ bool Renderer::init(rhi::Context& context, VkFormat format, VkImageLayout finalL
     return false;
 }
 
-bool Renderer::createTexture(const Texture& texture) {
+bool Renderer::upload(const Texture& texture, Picture& out) {
     const VkDevice device = context_->device();
     const VmaAllocator allocator = context_->allocator();
 
@@ -58,7 +58,7 @@ bool Renderer::createTexture(const Texture& texture) {
     image.usage = VK_IMAGE_USAGE_SAMPLED_BIT | VK_IMAGE_USAGE_TRANSFER_DST_BIT;
     VmaAllocationCreateInfo gpu{};
     gpu.usage = VMA_MEMORY_USAGE_AUTO;
-    if (vmaCreateImage(allocator, &image, &gpu, &texture_, &textureAlloc_, nullptr) != VK_SUCCESS) return false;
+    if (vmaCreateImage(allocator, &image, &gpu, &out.image, &out.allocation, nullptr) != VK_SUCCESS) return false;
 
     VkBufferCreateInfo buffer{VK_STRUCTURE_TYPE_BUFFER_CREATE_INFO};
     buffer.size = texture.pixels.size();
@@ -76,7 +76,7 @@ bool Renderer::createTexture(const Texture& texture) {
     const bool uploaded = context_->submitOnce([&](VkCommandBuffer cmd) {
         VkImageMemoryBarrier barrier{VK_STRUCTURE_TYPE_IMAGE_MEMORY_BARRIER};
         barrier.srcQueueFamilyIndex = barrier.dstQueueFamilyIndex = VK_QUEUE_FAMILY_IGNORED;
-        barrier.image = texture_;
+        barrier.image = out.image;
         barrier.subresourceRange = {VK_IMAGE_ASPECT_COLOR_BIT, 0, 1, 0, 1};
         barrier.oldLayout = VK_IMAGE_LAYOUT_UNDEFINED;
         barrier.newLayout = VK_IMAGE_LAYOUT_TRANSFER_DST_OPTIMAL;
@@ -86,7 +86,7 @@ bool Renderer::createTexture(const Texture& texture) {
         VkBufferImageCopy copy{};
         copy.imageSubresource = {VK_IMAGE_ASPECT_COLOR_BIT, 0, 0, 1};
         copy.imageExtent = {texture.width, texture.height, 1};
-        vkCmdCopyBufferToImage(cmd, staging, texture_, VK_IMAGE_LAYOUT_TRANSFER_DST_OPTIMAL, 1, &copy);
+        vkCmdCopyBufferToImage(cmd, staging, out.image, VK_IMAGE_LAYOUT_TRANSFER_DST_OPTIMAL, 1, &copy);
         barrier.oldLayout = VK_IMAGE_LAYOUT_TRANSFER_DST_OPTIMAL;
         barrier.newLayout = VK_IMAGE_LAYOUT_SHADER_READ_ONLY_OPTIMAL;
         barrier.srcAccessMask = VK_ACCESS_TRANSFER_WRITE_BIT;
@@ -98,16 +98,22 @@ bool Renderer::createTexture(const Texture& texture) {
     if (!uploaded) return false;
 
     VkImageViewCreateInfo view{VK_STRUCTURE_TYPE_IMAGE_VIEW_CREATE_INFO};
-    view.image = texture_;
+    view.image = out.image;
     view.viewType = texture.view;
     view.format = texture.format;
     view.subresourceRange = {VK_IMAGE_ASPECT_COLOR_BIT, 0, 1, 0, 1};
+    return vkCreateImageView(device, &view, nullptr, &out.view) == VK_SUCCESS;
+}
+
+bool Renderer::createTexture(const Texture& texture) {
     VkSamplerCreateInfo sampler{VK_STRUCTURE_TYPE_SAMPLER_CREATE_INFO};
     sampler.magFilter = sampler.minFilter = VK_FILTER_LINEAR;
     sampler.addressModeU = sampler.addressModeV = sampler.addressModeW = texture.address;
-    return vkCreateImageView(device, &view, nullptr, &textureView_) == VK_SUCCESS &&
-           vkCreateSampler(device, &sampler, nullptr, &sampler_) == VK_SUCCESS;
+    return upload(texture, texture_) &&
+           vkCreateSampler(context_->device(), &sampler, nullptr, &sampler_) == VK_SUCCESS;
 }
+
+bool Renderer::createAtlas(const Texture& texture) { return upload(texture, atlas_); }
 
 bool Renderer::createInstances(const Instances& instances) {
     instanceCount_ = instances.count;
@@ -185,26 +191,44 @@ bool Renderer::writeTable(const void* data, std::size_t bytes) {
 
 bool Renderer::createDescriptors() {
     const VkDevice device = context_->device();
-    const bool hasTable = table_ != VK_NULL_HANDLE;
-    std::array<VkDescriptorSetLayoutBinding, 2> bindings{};
-    bindings[0].binding = 0;
-    bindings[0].descriptorType = VK_DESCRIPTOR_TYPE_COMBINED_IMAGE_SAMPLER;
-    bindings[0].descriptorCount = 1;
-    bindings[0].stageFlags = VK_SHADER_STAGE_FRAGMENT_BIT;
-    bindings[1].binding = 1;
-    bindings[1].descriptorType = VK_DESCRIPTOR_TYPE_STORAGE_BUFFER;
-    bindings[1].descriptorCount = 1;
-    bindings[1].stageFlags = VK_SHADER_STAGE_VERTEX_BIT;
+    const VkDescriptorImageInfo font{sampler_, texture_.view, VK_IMAGE_LAYOUT_SHADER_READ_ONLY_OPTIMAL};
+    const VkDescriptorImageInfo pictures{sampler_, atlas_.view, VK_IMAGE_LAYOUT_SHADER_READ_ONLY_OPTIMAL};
+    const VkDescriptorBufferInfo movements{table_, 0, VK_WHOLE_SIZE};
+
+    // Binding 0: textura; 1: tabela; 2: atlas. So entram os que o desenho criou.
+    std::array<VkDescriptorSetLayoutBinding, 3> bindings{};
+    std::array<VkWriteDescriptorSet, 3> writes{};
+    std::uint32_t count = 0, samplers = 0;
+    auto add = [&](std::uint32_t binding, VkDescriptorType type, VkShaderStageFlags stage,
+                   const VkDescriptorImageInfo* image, const VkDescriptorBufferInfo* buffer) {
+        bindings[count] = {binding, type, 1, stage, nullptr};
+        writes[count] = {VK_STRUCTURE_TYPE_WRITE_DESCRIPTOR_SET};
+        writes[count].dstBinding = binding;
+        writes[count].descriptorCount = 1;
+        writes[count].descriptorType = type;
+        writes[count].pImageInfo = image;
+        writes[count].pBufferInfo = buffer;
+        samplers += image != nullptr ? 1U : 0U;
+        ++count;
+    };
+    add(0, VK_DESCRIPTOR_TYPE_COMBINED_IMAGE_SAMPLER, VK_SHADER_STAGE_FRAGMENT_BIT, &font, nullptr);
+    if (table_ != VK_NULL_HANDLE) {
+        add(1, VK_DESCRIPTOR_TYPE_STORAGE_BUFFER, VK_SHADER_STAGE_VERTEX_BIT, nullptr, &movements);
+    }
+    if (atlas_.view != VK_NULL_HANDLE) {
+        add(2, VK_DESCRIPTOR_TYPE_COMBINED_IMAGE_SAMPLER, VK_SHADER_STAGE_FRAGMENT_BIT, &pictures, nullptr);
+    }
+
     VkDescriptorSetLayoutCreateInfo layout{VK_STRUCTURE_TYPE_DESCRIPTOR_SET_LAYOUT_CREATE_INFO};
-    layout.bindingCount = hasTable ? 2U : 1U;
+    layout.bindingCount = count;
     layout.pBindings = bindings.data();
     if (vkCreateDescriptorSetLayout(device, &layout, nullptr, &setLayout_) != VK_SUCCESS) return false;
 
-    const std::array<VkDescriptorPoolSize, 2> sizes{{{VK_DESCRIPTOR_TYPE_COMBINED_IMAGE_SAMPLER, 1},
+    const std::array<VkDescriptorPoolSize, 2> sizes{{{VK_DESCRIPTOR_TYPE_COMBINED_IMAGE_SAMPLER, samplers},
                                                      {VK_DESCRIPTOR_TYPE_STORAGE_BUFFER, 1}}};
     VkDescriptorPoolCreateInfo pool{VK_STRUCTURE_TYPE_DESCRIPTOR_POOL_CREATE_INFO};
     pool.maxSets = 1;
-    pool.poolSizeCount = layout.bindingCount;
+    pool.poolSizeCount = table_ != VK_NULL_HANDLE ? 2U : 1U;
     pool.pPoolSizes = sizes.data();
     if (vkCreateDescriptorPool(device, &pool, nullptr, &descriptorPool_) != VK_SUCCESS) return false;
 
@@ -213,20 +237,8 @@ bool Renderer::createDescriptors() {
     allocate.descriptorSetCount = 1;
     allocate.pSetLayouts = &setLayout_;
     if (vkAllocateDescriptorSets(device, &allocate, &set_) != VK_SUCCESS) return false;
-
-    const VkDescriptorImageInfo image{sampler_, textureView_, VK_IMAGE_LAYOUT_SHADER_READ_ONLY_OPTIMAL};
-    const VkDescriptorBufferInfo buffer{table_, 0, VK_WHOLE_SIZE};
-    std::array<VkWriteDescriptorSet, 2> writes{};
-    for (std::uint32_t i = 0; i < layout.bindingCount; ++i) {
-        writes[i] = {VK_STRUCTURE_TYPE_WRITE_DESCRIPTOR_SET};
-        writes[i].dstSet = set_;
-        writes[i].dstBinding = i;
-        writes[i].descriptorCount = 1;
-        writes[i].descriptorType = bindings[i].descriptorType;
-    }
-    writes[0].pImageInfo = &image;
-    writes[1].pBufferInfo = &buffer;
-    vkUpdateDescriptorSets(device, layout.bindingCount, writes.data(), 0, nullptr);
+    for (std::uint32_t i = 0; i < count; ++i) writes[i].dstSet = set_;
+    vkUpdateDescriptorSets(device, count, writes.data(), 0, nullptr);
     return true;
 }
 
@@ -437,8 +449,11 @@ void Renderer::destroy() {
     if (descriptorPool_ != VK_NULL_HANDLE) vkDestroyDescriptorPool(device, descriptorPool_, nullptr);
     if (setLayout_ != VK_NULL_HANDLE) vkDestroyDescriptorSetLayout(device, setLayout_, nullptr);
     if (sampler_ != VK_NULL_HANDLE) vkDestroySampler(device, sampler_, nullptr);
-    if (textureView_ != VK_NULL_HANDLE) vkDestroyImageView(device, textureView_, nullptr);
-    if (texture_ != VK_NULL_HANDLE) vmaDestroyImage(context_->allocator(), texture_, textureAlloc_);
+    for (Picture* picture : {&texture_, &atlas_}) {
+        if (picture->view != VK_NULL_HANDLE) vkDestroyImageView(device, picture->view, nullptr);
+        if (picture->image != VK_NULL_HANDLE) vmaDestroyImage(context_->allocator(), picture->image, picture->allocation);
+        *picture = {};
+    }
     if (instances_ != VK_NULL_HANDLE) vmaDestroyBuffer(context_->allocator(), instances_, instancesAlloc_);
     if (table_ != VK_NULL_HANDLE) vmaDestroyBuffer(context_->allocator(), table_, tableAlloc_);
     table_ = VK_NULL_HANDLE;
@@ -452,8 +467,6 @@ void Renderer::destroy() {
     set_ = VK_NULL_HANDLE;
     setLayout_ = VK_NULL_HANDLE;
     sampler_ = VK_NULL_HANDLE;
-    textureView_ = VK_NULL_HANDLE;
-    texture_ = VK_NULL_HANDLE;
     instances_ = VK_NULL_HANDLE;
     instancesData_ = nullptr;
     instancesSize_ = 0;

@@ -3,6 +3,8 @@
 #include <cstddef>
 #include <cstring>
 
+#include "render2d/imagem.hpp"
+
 #include "fonte_sdf_atlas.hpp"  // gerado pelo CMake a partir de native/assets/fonte_sdf.r8
 
 namespace refsim::render2d {
@@ -37,6 +39,7 @@ Scene withLetters(Scene scene) {
 SceneRenderer::SceneRenderer(const Scene& scene) : scene_(withLetters(scene)) {}
 
 bool SceneRenderer::update(const Scene& scene) {
+    if (scene.atlas != scene_.atlas) return false;  // a textura e de outro desenho: recriar o renderizador
     Scene next = withLetters(scene);
     if (!replaceInstances(next.shapes.data(), static_cast<std::uint32_t>(next.shapes.size()))) return false;
     if (!writeTable(next.table.data(), next.table.size() * sizeof(float))) return false;
@@ -49,6 +52,7 @@ bool SceneRenderer::createResources() {
                         kFonteSdfAtlas, VK_SAMPLER_ADDRESS_MODE_CLAMP_TO_EDGE})) {
         return false;
     }
+    if (!createPictures()) return false;
     if (!createTable(scene_.table.data(), scene_.table.size() * sizeof(float), kTableCapacity)) return false;
     return createInstances({scene_.shapes.data(), sizeof(Shape), static_cast<std::uint32_t>(scene_.shapes.size()),
                             {{0, 0, VK_FORMAT_R32G32B32A32_SFLOAT, offsetof(Shape, geom)},
@@ -59,6 +63,21 @@ bool SceneRenderer::createResources() {
                              {5, 0, VK_FORMAT_R32G32B32A32_SFLOAT, offsetof(Shape, p)},
                              {6, 0, VK_FORMAT_R32G32B32A32_SFLOAT, offsetof(Shape, movement)},
                              {7, 0, VK_FORMAT_R32G32B32A32_SFLOAT, offsetof(Shape, material)}}});
+}
+
+/** O atlas da cena; sem vista em camadas, um pixel vazio (o shader sempre declara o binding). */
+bool SceneRenderer::createPictures() {
+    static constexpr std::uint8_t kNothing[4] = {};
+    Texture texture{VK_IMAGE_TYPE_2D,       VK_IMAGE_VIEW_TYPE_2D, VK_FORMAT_R8G8B8A8_UNORM, 1, 1, kNothing,
+                    VK_SAMPLER_ADDRESS_MODE_CLAMP_TO_EDGE};
+    if (const Atlas* atlas = scene_.atlas.get()) {
+        const std::uint32_t limit = context().properties().limits.maxImageDimension2D;
+        if (!atlas->consistent() || atlas->width > limit || atlas->height > limit) return false;
+        texture.width = atlas->width;
+        texture.height = atlas->height;
+        texture.pixels = atlas->rgba;
+    }
+    return createAtlas(texture);
 }
 
 VkClearColorValue SceneRenderer::clearColor() const {

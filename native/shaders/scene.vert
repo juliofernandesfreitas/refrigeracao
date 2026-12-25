@@ -1,12 +1,12 @@
 #version 460
 
-// Um quadrado instanciado por forma da cena: capsula (tubo), caixa (peca), letra, arco ou quadrilatero.
+// Um quadrado instanciado por forma da cena: capsula (tubo), caixa (peca), letra, arco, quadrilatero ou imagem.
 layout(location = 0) in vec4 inGeom;    // capsula: a, b | caixa e letra: centro, meia largura e altura
 layout(location = 1) in vec4 inMeta;    // tipo, raio (letra: 1 = halo), borda, marcas
 layout(location = 2) in vec4 inColor;
-layout(location = 3) in vec4 inColor2;  // letra: retangulo no atlas
+layout(location = 3) in vec4 inColor2;  // letra e imagem: retangulo no atlas
 layout(location = 4) in vec4 inExtra;   // tau0, tau1, f0, f1
-layout(location = 5) in vec4 inShape;   // caixa: angulo | arco: inicio, varredura | quadrilatero: vertices 3 e 4
+layout(location = 5) in vec4 inShape;   // caixa e imagem: angulo | arco: inicio, varredura | quadrilatero: vertices 3 e 4
 layout(location = 6) in vec4 inMove;    // 1 + movimento, escala, pivo
 layout(location = 7) in vec4 inStyle;   // material, passo da hachura, 1 + parte, 0
 
@@ -36,7 +36,7 @@ const float VOLTA = 6.28318530718;
 const int GIRA = 4, PERCURSO = 256;
 const int TELA = 512;  // moldura de foco: raio e borda em fracao do menor lado da janela (selecao.hpp)
 const int AMOSTRAS = 128;
-const int CAPSULA = 0, CAIXA = 1, ARCO = 3, QUADRILATERO = 4;
+const int CAPSULA = 0, CAIXA = 1, ARCO = 3, QUADRILATERO = 4, IMAGEM = 5;
 
 mat2 rotacao(float a) { return mat2(cos(a), sin(a), -sin(a), cos(a)); }
 
@@ -82,7 +82,7 @@ void animar(int kind, inout vec4 geom, inout vec4 shape, inout vec4 cor) {
         geom.zw = max(geom.zw + passo.zw, vec2(0.0));
     }
     if (angulo != 0.0) girar(kind, geom, shape, inMove.zw, angulo);
-    cor = mix(cor, inColor2, mistura);
+    if (kind != IMAGEM) cor = mix(cor, inColor2, mistura);  // na imagem, inColor2 e o recorte
     cor.a *= opacidade;
 }
 
@@ -109,7 +109,7 @@ void main() {
     bool oculto = false;
     if (kind != 2) {
         if (inMove.x > 0.5) animar(kind, geom, shape, cor);
-        if ((marcas & PERCURSO) != 0) percorrer(kind, geom, shape, cor, oculto);
+        if ((marcas & PERCURSO) != 0 && kind != IMAGEM) percorrer(kind, geom, shape, cor, oculto);
         if ((marcas & GIRA) != 0) girar(kind, geom, shape, inExtra.zw, pc.view.w * inExtra.x);  // em torno de f
     }
     vec4 meta = inMeta;
@@ -137,6 +137,7 @@ void main() {
         hi = geom.xy + meia + pad;
     }
     vec2 world = mix(lo, hi, corner);
+    if (kind == IMAGEM) world = geom.xy + rotacao(shape.x) * ((corner * 2.0 - 1.0) * geom.zw);  // gira o quadrado
     vec2 screen = (world - pc.camera.xy) * pc.view.z + pc.view.xy * 0.5;
     vec2 ndc = screen / pc.view.xy * 2.0 - 1.0;
     // Pre-rotation so no clip space: camera e toques continuam em coordenadas logicas.

@@ -1,7 +1,7 @@
 #pragma once
 
-// Base dos desenhos 2D: um render pass, um pipeline de quadrados instanciados, uma textura, uma tabela opcional
-// e o cache em disco. Cada desenho informa a textura, as instancias, os atributos, o fundo e as constantes do quadro.
+// Base dos desenhos 2D: um render pass, um pipeline de quadrados instanciados, uma textura, um atlas e uma
+// tabela opcionais e o cache em disco. Cada desenho informa a textura, as instancias, os atributos, o fundo e as constantes do quadro.
 #include <cstddef>
 #include <span>
 #include <string>
@@ -63,6 +63,8 @@ protected:
     };
 
     Renderer() = default;
+    /** Valido de dentro de createResources em diante. */
+    [[nodiscard]] const rhi::Context& context() const { return *context_; }
     /** Cria textura e instancias; chamado por init. */
     virtual bool createResources() = 0;
     [[nodiscard]] virtual VkClearColorValue clearColor() const = 0;
@@ -71,6 +73,8 @@ protected:
     [[nodiscard]] virtual std::uint32_t pushSize() const = 0;
 
     bool createTexture(const Texture& texture);
+    /** Segunda textura do fragment shader (set 0, binding 2), com o mesmo amostrador; opcional. */
+    bool createAtlas(const Texture& texture);
     bool createInstances(const Instances& instances);
     /** Troca as instancias sem recriar pipeline, textura nem render pass: espera os quadros em voo e reaproveita o
      *  buffer quando cabe. `false` = sem memoria ou GPU perdida, e as anteriores continuam. */
@@ -82,6 +86,12 @@ protected:
 
 private:
     /** Buffer de vertices mapeado, ja com `bytes` copiados de `data`. */
+    struct Picture {
+        VkImage image = VK_NULL_HANDLE;
+        VmaAllocation allocation = VK_NULL_HANDLE;
+        VkImageView view = VK_NULL_HANDLE;
+    };
+    bool upload(const Texture& texture, Picture& out);
     bool createInstanceBuffer(VkDeviceSize size, const void* data, std::size_t bytes, VkBuffer& buffer,
                               VmaAllocation& allocation, void*& mapped);
     bool createDescriptors();
@@ -94,9 +104,7 @@ private:
     std::size_t loadedCacheHash_ = 0;  // 0 = nada valido em disco
     bool cacheSaved_ = false;
 
-    VkImage texture_ = VK_NULL_HANDLE;
-    VmaAllocation textureAlloc_ = VK_NULL_HANDLE;
-    VkImageView textureView_ = VK_NULL_HANDLE;
+    Picture texture_, atlas_;
     VkSampler sampler_ = VK_NULL_HANDLE;
     VkBuffer instances_ = VK_NULL_HANDLE;
     VmaAllocation instancesAlloc_ = VK_NULL_HANDLE;

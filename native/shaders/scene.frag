@@ -20,6 +20,7 @@ layout(push_constant) uniform Push {
 } pc;
 
 layout(set = 0, binding = 0) uniform sampler2D atlas;
+layout(set = 0, binding = 2) uniform sampler2D imagens;  // cor ja multiplicada pelo alfa
 
 layout(location = 0) out vec4 outColor;
 
@@ -78,6 +79,15 @@ void main() {
         vec3 color = inMeta.y > 0.5 ? pc.halo.rgb : inColor.rgb;
         if (alpha <= 0.0) discard;
         outColor = vec4(color, alpha * inColor.a);
+        return;
+    }
+
+    if (kind == 5) {
+        vec4 pixelDaImagem = texture(imagens, inUv);
+        float alpha = pixelDaImagem.a * inColor.a;
+        if (alpha <= 0.0) discard;
+        // Amostrada ja multiplicada (sem franja nas bordas) e devolvida reta, como a mistura espera.
+        outColor = vec4(pixelDaImagem.rgb / pixelDaImagem.a * inColor.rgb, alpha);
         return;
     }
 
