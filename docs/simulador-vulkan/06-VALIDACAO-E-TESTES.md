@@ -68,3 +68,17 @@ Testes que falharam antes e passam depois: falhas injetadas em `vkGetSwapchainIm
 O teste de "sair da pausa devolve a taxa cheia" passou na primeira escrita mesmo sem a correção; foi refeito até falhar sem ela.
 
 **Não verificado:** JNI, `eventfd` no `Looper`, `SurfaceView`, aviso térmico e recuperação na Adreno. A camada JNI/Kotlin só foi compilada e passou no lint; nada rodou em aparelho ou emulador.
+
+## A-08 de 2026-12-25 — etapa do NDK e do CMake no `apk.yml`
+
+O comando foi extraído do próprio `apk.yml` e executado no computador, em SDKs vazios.
+
+| Ensaio | Resultado |
+|---|---|
+| Ferramentas do SDK 12.0 (imagem `ubuntu-24.04`) e 20.0 (`ubuntu-26.04`) | instaladas as duas versões exatas |
+| Versão inexistente; máquina sem rede | a etapa falha (código 1) e o workflow para antes de publicar |
+| `assembleRelease` **sem** NDK e CMake, *download* automático desligado | falha: "NDK not configured" |
+| `assembleRelease` só com o que a etapa instalou, *download* automático desligado | aprovado; auditoria do APK aprovada |
+| Vitest | 89 arquivos / 1109 testes |
+
+**Não verificado:** o `apk.yml` no GitHub, a compilação em `ubuntu-26.04` e a assinatura do app (o ensaio usou a chave de depuração).

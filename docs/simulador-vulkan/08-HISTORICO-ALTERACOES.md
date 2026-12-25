@@ -159,3 +159,12 @@ Todas as alterações relevantes do projeto Simulador Vulkan são registradas aq
 - **Instruções do Antigravity:** [`14`](./14-INSTRUCOES-ANTIGRAVITY.md) (`REV-07` e, depois, ferramentas de medição).
 - **Pendência obrigatória registrada:** `apk.yml` sem NDK e CMake do projeto (A-08), a resolver antes de qualquer integração à `main`.
 - **Sem** alteração na `main`, no `apk.yml`, na BCCT, no BLE ou no Wear OS; sem APK de produção, Release ou exclusão de branches.
+
+---
+
+## [A-08: NDK e CMake no `apk.yml`] — 2026-12-25
+
+- **Autorizada pelo proprietário**, só em `feat/simulador-vulkan`, sem tocar na `main` nem publicar.
+- **Mudança:** etapa que instala o NDK `28.2.13676358` e o CMake `3.31.6` **antes** das publicações. Se ela falhar, nem a atualização web nem o APK saem.
+- **Teste novo:** `tests/apk-motor-nativo.test.ts` confere que `apk.yml` e `simulador.yml` instalam as versões do `build.gradle` e que o `apk.yml` o faz antes de publicar. Falhava antes da correção.
+- **Ensaios:** em [`06`](./06-VALIDACAO-E-TESTES.md). O `apk.yml` não foi executado, porque ele publica.

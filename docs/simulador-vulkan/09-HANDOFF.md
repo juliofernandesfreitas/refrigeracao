@@ -53,7 +53,7 @@ Evoluir o simulador existente no aplicativo **Refrigeração** (`juliofernandesf
 
 - **Integração:** ver a entrada correspondente em [`08-HISTORICO-ALTERACOES.md`](./08-HISTORICO-ALTERACOES.md); as Partes 1 e 2 estão nas entradas anteriores.
 - **Parte 3:** lista na última entrada do [`08`](./08-HISTORICO-ALTERACOES.md).
-- **BCCT, BLE, `InstrumentosService`, `relogio/`, `android/visualizador/` e `apk.yml`:** idênticos à `main`. O Canvas 2D ganhou só a propriedade `suspenso`.
+- **BCCT, BLE, `InstrumentosService`, `relogio/` e `android/visualizador/`:** idênticos à `main`. O Canvas 2D ganhou só a propriedade `suspenso`; o `apk.yml`, só a etapa do NDK e do CMake.
 - **Removidos:** nenhum.
 
 ---
@@ -95,7 +95,7 @@ ANDROID_HOME=... tools/simulador/auditar-apk.sh android/app/build/outputs/apk/*/
 
 ## 10. Erros Conhecidos
 
-- R-01, G-01 e G-02 corrigidos ([`11`](./11-REVISAO-INDEPENDENTE.md)). A-01 a A-07 corrigidos na Parte 3. Em aberto: A-08, A-09 e A-10 ([`12`](./12-ANALISE-PROXIMAS-ETAPAS.md) §2).
+- R-01, G-01 e G-02 corrigidos ([`11`](./11-REVISAO-INDEPENDENTE.md)). A-01 a A-07 corrigidos na Parte 3 e A-08 em seguida. Em aberto: A-09 e A-10 ([`12`](./12-ANALISE-PROXIMAS-ETAPAS.md) §2).
 - Os testes do visualizador exigem *locale* UTF-8 (`LANG=C.UTF-8`).
 - Limitações conhecidas da PoC: se a GPU travar durante uma mudança de tamanho da janela, a tela congela até o *driver* responder, mas "Fechar" funciona; se o motor anterior nunca terminar, a PoC só reabre depois de reiniciar o app (`engine_busy`); o APK não empacota *Validation Layers*; o leitor de tela ainda alcança a WebView atrás da PoC.
 - Avisos pré-existentes (não introduzidos): depreciações Kotlin do plugin BLE, `flatDir`, depreciações Gradle 9, *chunk* Vite > 500 kB.
@@ -130,7 +130,10 @@ Formalizadas em [`05-DECISOES-TECNICAS.md`](./05-DECISOES-TECNICAS.md) (ADR-001 
 
 ## 13. Pendências e Riscos
 
-- **Obrigatória antes de qualquer integração à `main` (A-08):** o `apk.yml` não instala o NDK `28.2.13676358` nem o CMake `3.31.6`, e as imagens do GitHub não os trazem. Registrada por ordem do proprietário em 2026-12-25; corrigir o `apk.yml` exige autorização própria;
+- **A-08 (obrigatória antes da `main`): corrigida** em `feat/simulador-vulkan`; o `apk.yml` ainda não rodou com a mudança, porque ele publica. No dia da integração à `main`:
+  - o `apk.yml` mudou, então o Actions não consegue atualizar a branch `claude/publicar` (aviso no próprio arquivo): refazê-la à mão uma vez, senão a atualização pela prévia do PR 23 para sem alarme. O APK e a branch `atualizacoes` não dependem disso;
+  - a publicação usa `ubuntu-latest` (hoje `ubuntu-26.04`) e a validação usa `ubuntu-24.04`; a compilação do motor nunca foi vista na imagem mais nova;
+  - o `apk.yml` não roda `auditar-apk.sh` antes de publicar; a proteção é a CI do PR;
 - **`REV-07`** (revisão técnica independente externa): autorizada e ainda não executada ([`14`](./14-INSTRUCOES-ANTIGRAVITY.md));
 - **Teste funcional** da PoC e do app integrado no Galaxy S25 Ultra: **adiado, não aprovado**;
 - **Benchmarks físicos (02A e 02B):** adiados — a 02B não pode ser aprovada e a Etapa 03 segue bloqueada (ADR-012);
@@ -148,7 +151,7 @@ Formalizadas em [`05-DECISOES-TECNICAS.md`](./05-DECISOES-TECNICAS.md) (ADR-001 
 1. **Antigravity:** executar a `REV-07` e depois as ferramentas de medição, pelas instruções prontas de [`14`](./14-INSTRUCOES-ANTIGRAVITY.md).
 2. **Claude Code:** com o `13-REV-07.md` entregue, reproduzir cada achado e corrigir os confirmados numa só passada.
 3. **Proprietário:** decidir sobre a parte seguinte da V0.1, o teste no aparelho (sem data) e o critério A-10.
-4. **Antes de qualquer merge na `main`:** A-08 no `apk.yml` (**obrigatória**), CI verde, teste no aparelho, `REV-07` fechada e autorização expressa.
+4. **Antes de qualquer merge na `main`:** providências do `apk.yml` (§13), CI verde, teste no aparelho, `REV-07` fechada e autorização expressa.
 
 ---
 
@@ -198,7 +201,7 @@ No app de teste, desligar a atualização automática: um pacote web mais novo d
   - reiniciar o projeto, simplificar a arquitetura ou descartar funcionalidades;
   - partes seguintes da V0.1, renderização avançada, **Vulkan Compute**, **motores científicos**;
   - merge na `main`, APK de produção e Releases;
-  - alterar o `apk.yml`;
+  - alterar o `apk.yml` além da etapa do NDK e do CMake (autorizada e feita em 2026-12-25);
   - alterar comportamento da BCCT, BLE ou Wear OS;
   - sobrescrever documentação histórica;
   - inventar medições;

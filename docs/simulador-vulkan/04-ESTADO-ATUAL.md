@@ -8,7 +8,7 @@
 **Status de implementação:** V0.1 Partes 1, 2 e 3 implementadas em `feat/simulador-vulkan` (ADR-014). **Nada foi executado em aparelho ou emulador**; teste funcional e *benchmarks* adiados pelo proprietário e **não aprovados**. O simulador do app continua no Canvas 2D. `REV-07` encaminhada ao Antigravity ([`14`](./14-INSTRUCOES-ANTIGRAVITY.md)); partes seguintes, Vulkan Compute, motores científicos e merge na `main` sem autorização.
 
 > [!IMPORTANT]
-> **Pendência obrigatória antes de qualquer integração à `main` (A-08):** o `apk.yml` não instala o NDK `28.2.13676358` nem o CMake `3.31.6`, que o motor exige e que as imagens do GitHub não trazem. Sem isso, a publicação do app dependeria de um *download* automático não testado. Corrigir o `apk.yml` exige autorização própria.
+> **A-08 (obrigatória antes da `main`): corrigida em 2026-12-25**, com autorização, só em `feat/simulador-vulkan`. O `apk.yml` instala o NDK `28.2.13676358` e o CMake `3.31.6` antes de publicar qualquer coisa. O workflow em si **não foi executado**, porque ele publica; ver [`09`](./09-HANDOFF.md) §13 para o que fazer no dia da integração.
 
 ---
 
@@ -52,4 +52,4 @@
 5. **Pontos de auto-revisão `REV-01` a `REV-06`:** incorporados à especificação em [`03-PLANO-IMPLEMENTACAO.md`](./03-PLANO-IMPLEMENTACAO.md#52-auto-revisão-arquitetural-interna-7-pontos-críticos-verificados-e-endereçados-antes-da-etapa-02b); o item sobre Kotlin `2.2.21` foi substituído no `:app` pela ADR-013.
 6. **Checkpoints concluídos no ambiente remoto:** Parte 1 (`ctest` 1/1, Vitest 956/956); Parte 2 (`ctest` 4/4, Vitest 960/960, ADR-011); integração com a `main` (`ctest` 4/4, Vitest 1104/1104, CI aprovada, ADR-013). Os conflitos com a `main` e a falta de CI de validação foram resolvidos e estão em `feat/simulador-vulkan`.
 7. **Análise das próximas etapas (2026-12-25, só documentação):** R-02, `REV-07`, Parte 3 e aparelho real em [`12`](./12-ANALISE-PROXIMAS-ETAPAS.md). Achados A-01 a A-10, com destaque para A-02 (interface bloqueada com a GPU presa) e A-10 (critério de P95 da 02B impossível como é medido). Aguardam decisão do proprietário.
-8. **V0.1 Parte 3 (2026-12-25, autorizada):** implementada (ADR-014); resultados em [`06`](./06-VALIDACAO-E-TESTES.md). A-01 a A-07 corrigidos. Abertos: A-08 (obrigatória antes da `main`), A-09 (verificação obrigatória na `main`) e A-10 (aceite do critério numérico).
+8. **V0.1 Parte 3 (2026-12-25, autorizada):** implementada (ADR-014); resultados em [`06`](./06-VALIDACAO-E-TESTES.md). A-01 a A-07 corrigidos. A-08 corrigida depois, no mesmo dia. Abertos: A-09 (verificação obrigatória na `main`) e A-10 (aceite do critério numérico).
