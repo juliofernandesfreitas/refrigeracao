@@ -115,4 +115,4 @@ Computador (Linux, `lavapipe`, *Validation Layers*). **Nada foi executado em apa
 
 ## APK experimental no celular (2026-12-25)
 
-Relato do proprietário sobre o APK `versionCode` 26122506 (commit `c0fe4fc`): **"instalou e abriu"**. Ainda não há relato sobre a tela do simulador em Vulkan (botão, desenho, gestos, rotação, voltar de segundo plano) nem sobre desempenho; nada disso conta como verificado.
+Relato do proprietário sobre o APK `versionCode` 26122506 (commit `c0fe4fc`): **"instalou e abriu"**. Em seguida, sobre a tela "Abrir simulador em Vulkan (Lab)": **"desenhou o circuito"** (primeira execução do motor Vulkan em aparelho relatada). Ainda sem relato sobre fluxo animado, legibilidade, gestos, rotação, segundo plano, "Fechar" e desempenho; nada disso conta como verificado.
