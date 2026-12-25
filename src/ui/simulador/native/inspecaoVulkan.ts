@@ -2,7 +2,8 @@
  * Toque e inspeção no simulador em Vulkan (V0.2 2B.3): o que o cartão de cada peça mostra e o desenho ampliado
  * de uma peça só. O Kotlin reconhece o toque, o motor acha a peça e aqui se decide o que mostrar.
  *
- * Nenhum texto técnico nasce aqui: vêm do mesmo adaptador do cartão do Canvas (infoDoAlvo, catálogo da BCCT).
+ * Nenhum texto técnico nasce aqui: os do circuito vêm do mesmo adaptador do cartão do Canvas (infoDoAlvo,
+ * catálogo da BCCT); os da vista em camadas, de fichaMtz80.ts.
  * A inspeção não redesenha nada: são as formas da peça na cena do circuito, ampliadas.
  */
 import {
@@ -12,6 +13,7 @@ import { infoDoAlvo } from '../components/ComponentInspectionSheet';
 import { alvoDoElemento } from '../canvas/alvosDoModelo';
 import type { TemaCanvas } from '../canvas/SimulatorColorTokens';
 import type { Orientacao } from './arranjoCena';
+import { cartaoDoModelo } from './fichaMtz80';
 import { codificarCena, montarCenaVulkan, paraBase64, type CenaVulkan } from './cenaVulkan';
 import { Pintor, ampliar } from './pintorCena';
 import type { CartaoVulkan, EventoPocVulkan, PedidoInspecaoVulkan } from './ponteVulkan';
@@ -54,6 +56,9 @@ export function cartaoDaPeca(parte: string, estado: CircuitDiagramState, acessor
       + `Cenário simulado: ${BANNERS_DIAGNOSTICO[estado.cenario.id].titulo}. Nada aqui é medição deste equipamento. `
       + 'Textos: catálogo da BCCT.',
     canInspect: temInspecao(parte),
+    // Opção a mais, ao lado da inspeção: um compressor de referência, que não é o desta montagem.
+    ...(parte === 'compressor'
+      ? { view: { label: 'Ver por dentro (modelo de referência)', title: 'Referência MTZ80-9VI' } } : {}),
   });
 }
 
@@ -137,7 +142,8 @@ export function criarInteracaoVulkan(atual: () => MontagemAtual, enviar: {
       const parte = e.part ?? '';
       if (e.type === 'selected') {
         const m = atual();
-        const cartao = cartaoDaPeca(parte, m.estado, m.acessorios, m.cliente);
+        const cartao = e.view
+          ? cartaoDoModelo(parte, m.cliente) : cartaoDaPeca(parte, m.estado, m.acessorios, m.cliente);
         if (cartao) enviar.cartao(cartao);
       } else if (e.type === 'inspect') {
         if (inspecionar(parte, true)) inspecionada = parte;

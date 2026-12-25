@@ -102,6 +102,18 @@ export interface EventoPocVulkan {
   reason: string;
   /** Identificador da peça no modelo técnico, em `selected` e `inspect`. */
   part?: string;
+  /** `selected` dentro da vista em camadas (2B.4-B): `part` é o grupo de peças do modelo. */
+  view?: boolean;
+}
+
+export interface SecaoCartaoVulkan {
+  readonly label: string;
+  readonly text: string;
+  /** Classificação da origem, por extenso e com cor (ver fichaMtz80.ts). */
+  readonly origin?: { readonly label: string; readonly color: string };
+  readonly source?: string;
+  /** Do que o valor depende. */
+  readonly note?: string;
 }
 
 /** O que o cartão de uma peça mostra na tela nativa (ver inspecaoVulkan.ts). */
@@ -111,7 +123,11 @@ export interface CartaoVulkan {
   readonly subtitle: string;
   readonly alert: string;
   readonly critical: boolean;
-  readonly sections: readonly { readonly label: string; readonly text: string }[];
+  readonly sections: readonly SecaoCartaoVulkan[];
+  /** Aprofundamento técnico, mostrado a pedido. */
+  readonly details?: readonly SecaoCartaoVulkan[];
+  /** Oferece a vista em camadas; quem a abre é a própria tela nativa (APK antigo ignora). */
+  readonly view?: { readonly label: string; readonly title: string };
   /** Fidelidade e origem do que se vê. */
   readonly footer: string;
   readonly canInspect: boolean;

@@ -54,7 +54,9 @@ mec['recortes'] = recortes
 
 with open(os.path.join(AQUI, '..', 'pecas.json')) as f:
     grupos = json.load(f)
-dados = json.dumps({'grupos': grupos, 'geral': geral, 'mecanismo': mec, 'movimento': mov, 'imagens': imagens}, ensure_ascii=False, separators=(',', ':'))
+with open(os.path.join(AQUI, '..', 'parametros.json')) as f:
+    parametros = json.load(f)
+dados = json.dumps({'grupos': grupos, 'parametros': parametros, 'geral': geral, 'mecanismo': mec, 'movimento': mov, 'imagens': imagens}, ensure_ascii=False, separators=(',', ':'))
 with open(os.path.join(AQUI, 'interface.html')) as f:
     modelo = f.read()
 assert modelo.count('/*DADOS*/null') == 1

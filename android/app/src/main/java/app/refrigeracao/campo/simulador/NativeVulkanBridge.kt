@@ -120,6 +120,16 @@ object NativeVulkanBridge {
     external fun nativePocOpenDetail(handle: Long, scene: ByteArray, sceneLandscape: ByteArray?): Boolean
     external fun nativePocCloseDetail(handle: Long)
 
+    /** Vista em camadas (manifesto, atlas pre-multiplicado e mapa de identificacao); `false` = recusada. */
+    @Keep
+    @JvmStatic
+    external fun nativePocOpenView(handle: Long, manifest: ByteArray, color: ByteArray, ids: ByteArray): Boolean
+
+    /** Opacidade (0 a 1) das camadas de um papel da vista. */
+    @Keep
+    @JvmStatic
+    external fun nativePocSetLayerOpacity(handle: Long, role: Int, opacity: Float)
+
     external fun nativePocDoubleTap(handle: Long, x: Float, y: Float)
 
     /** Centraliza e restaura o enquadramento. */

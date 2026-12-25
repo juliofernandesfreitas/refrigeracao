@@ -10,7 +10,7 @@
 | **M** | Medido por nós nos STEP do fabricante |
 | **C** | Calculado a partir de F ou M |
 | **I** | Inferido de ilustrações do fabricante; a confirmar |
-| **E** | Estimado por nós (fotogrametria de ilustração, ±20 %) |
+| **E** | Estimado por nós (fotogrametria de ilustração, sem margem de erro determinada; a marca “±20 %” anterior não tinha fundamento e foi retirada em 2026-12-25) |
 | **P** | Proposto por nós; parâmetro livre |
 
 Diagramas próprios: [corte vertical](diagramas/mtz80-a2-corte.svg) e [planta dos cilindros](diagramas/mtz80-a2-planta.svg).

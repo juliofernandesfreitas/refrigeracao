@@ -256,7 +256,7 @@ def gerar(saida):
     y = 1290
     f.texto(30, y, 'Origem das cotas:', 16, '#111', peso='bold')
     for i, (cod, txt) in enumerate((('F', 'publicada pelo fabricante (verificada)'), ('M', 'medida no STEP do fabricante (verificada)'), ('C', 'calculada'),
-                                    ('I', 'inferida de ilustração'), ('E', 'estimada (±20 %)'), ('P', 'proposta por nós'))):
+                                    ('I', 'inferida de ilustração'), ('E', 'estimada'), ('P', 'proposta por nós'))):
         x = 190 + (i % 3) * 420
         yy = y + (i // 3) * 26
         f.texto(x, yy, f'[{cod}] {txt}', 15, COR_ORIGEM[cod], peso='bold')

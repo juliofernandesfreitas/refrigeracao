@@ -51,6 +51,8 @@ Nenhuma leitura de instrumento aparece no cartão: o botão do Vulkan só existe
 
 Moldura com as cores de foco do Canvas (um teste compara os dois arquivos), com espessura igual em qualquer zoom (marca `TELA` no `scene.vert`, só em formas criadas pelo motor; o formato RSC1 continua na versão 3). **Estilo escolhido pelo proprietário** em 2026-12-25, sobre prévia: a moldura (opção A), em vez da moldura com o resto escurecido (B) ou do preenchimento translúcido (C).
 
+**2B.4-B:** o cartão do compressor também abre a vista em camadas de um compressor de referência ([`25`](./25-VISTA-EM-CAMADAS-NO-MOTOR.md)); os textos dela não são do catálogo da BCCT ([`24`](./24-TEXTOS-INSPECAO.md)).
+
 ## 6. Limites conhecidos
 
 - Peças sem área de toque na cena não se escolhem: linha bifásica, sub-peças do compressor nas câmaras e o motor de passo da válvula eletrônica.

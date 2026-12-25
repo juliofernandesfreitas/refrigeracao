@@ -1,89 +1,371 @@
-# 24 · Textos da inspeção do compressor (MTZ80-9VI), para revisão
+# 24 · Textos da inspeção do compressor de referência (MTZ80-9VI)
 
-**Data:** 2026-12-25 · **Situação:** proposta revisada, **aguardando a aprovação do proprietário**. Nenhum destes textos está no aplicativo.
+**Data:** 2026-12-25 · **Situação:** incluídos no app (só na branch `feat/simulador-vulkan`), com os ajustes pedidos pelo proprietário. Sem APK, merge ou publicação.
 
-A fonte dos textos é [`modelagem/pecas.json`](../../modelagem/pecas.json). Base: [análise A1](18-COMPRESSOR-MTZ80-9VI.md) e [concepção A2](19-CONCEPCAO-MECANICA-MTZ80.md). Nenhum valor é especificação interna da Danfoss.
+Fonte única: [`modelagem/pecas.json`](../../modelagem/pecas.json) e [`modelagem/parametros.json`](../../modelagem/parametros.json). Este documento é a cópia para leitura; o app lê os dois arquivos ([`fichaMtz80.ts`](../../src/ui/simulador/native/fichaMtz80.ts)). Nada vem da BCCT nem a altera.
 
-| Marca | Significado |
+## 1. Ajustes pedidos em 2026-12-25
+
+| Pedido | Como ficou |
 |---|---|
-| **F** | publicado pelo fabricante |
-| **M** | medido por nós nos arquivos 3D do fabricante |
-| **C** | calculado a partir de F ou M |
-| **I** | inferido de ilustrações; a confirmar |
-| **E** | estimado por nós (±20 %) |
-| **P** | proposto por nós; parâmetro livre |
+| Classificação por extenso, com cores distintas | etiqueta em cada afirmação e medida (tabela abaixo) |
+| Rastreabilidade | cada afirmação e medida tem fonte, mostrada no cartão |
+| Publicado, calculado, inferido, estimado e proposto | uma classificação por afirmação; “Medido no arquivo 3D” se manteve como sexta |
+| Cálculo que depende de estimativa ou proposta | o cartão diz de qual (também por dependência indireta) |
+| Sem margem de incerteza sem base | retirado o “±20 %”; só fica a margem publicada da resistência (1,33 Ω ±7 %) |
+| Danfoss Maneurop MTZ80-9VI como referência, sem logotipo ou aprovação | rodapé do cartão; ver §4 |
+| Didático, com aprofundamento | “Como funciona (princípio geral)” e botão “Aprofundar” com as medidas |
+| BCCT preservada | nenhum arquivo dela mudou |
 
-## Peças
+“Como funciona” é princípio geral de compressores, sem classificação: não é dado deste modelo.
 
-| Peça | Texto proposto | Base | Texto da prévia |
-|---|---|---|---|
-| Pistão 1 | Vai e volta no cilindro 1 e comprime o refrigerante. | F, I | Desliza no cilindro 1 e comprime o gás. |
-| Pistão 2 | Trabalha no cilindro 2. No desenho, chega ao ponto morto superior 90° depois do pistão 1. | I | Desliza no cilindro 2, defasado 90° do pistão 1. |
-| Biela 1 | Liga o moente do virabrequim ao pino do pistão 1. No desenho, as duas bielas dividem o mesmo moente (inferido). | I | Liga o moente do virabrequim ao pino do pistão 1. |
-| Biela 2 | Liga o moente do virabrequim ao pino do pistão 2. No desenho, as duas bielas dividem o mesmo moente (inferido). | I | Liga o moente do virabrequim ao pino do pistão 2. |
-| Óleo e lubrificação | Óleo POE 175PZ, 1,8 L (fabricante). O pescador na ponta do eixo e o canal helicoidal que o levam aos mancais foram inferidos de figura. | F, I | Cárter, pescador na ponta do eixo e canal helicoidal. Óleo POE 175PZ, 1,8 L (fabricante). |
-| Contrapeso | Massa oposta ao moente, para compensar a inércia de primeira ordem. Forma e tamanho estimados. | I, E | Setor oposto ao moente, acima das bielas. |
-| Virabrequim | Gira com o motor e move as duas bielas. Neste desenho, todo o movimento sai do ângulo θ. | I | Único grau de liberdade do mecanismo: tudo que se move sai do ângulo θ. |
-| Válvulas do cabeçote 1 | Sucção anelar na periferia e descarga anelar no centro (inferido de figura). A abertura não é animada: depende das pressões, que este desenho não calcula. | I | Sucção anelar na periferia e descarga anelar no centro. A abertura não é animada nesta prévia. |
-| Válvulas do cabeçote 2 | Sucção anelar na periferia e descarga anelar no centro (inferido de figura). A abertura não é animada: depende das pressões, que este desenho não calcula. | I | Sucção anelar na periferia e descarga anelar no centro. A abertura não é animada nesta prévia. |
-| Cabeçote 1 | Juntas, tampa e parafusos que fecham o cilindro 1. Forma e medidas propostas para o desenho. | I, P | Juntas, tampa e parafusos sobre o cilindro 1. |
-| Cabeçote 2 | Juntas, tampa e parafusos que fecham o cilindro 2. Forma e medidas propostas para o desenho. | I, P | Juntas, tampa e parafusos sobre o cilindro 2. |
-| Cilindro 1 | Um dos dois cilindros (fabricante). O arranjo em V a 90° foi inferido das figuras e o diâmetro é um valor proposto. | F, I, P | Primeiro cilindro do V a 90°. |
-| Cilindro 2 | Um dos dois cilindros (fabricante). O arranjo em V a 90° foi inferido das figuras e o diâmetro é um valor proposto. | F, I, P | Segundo cilindro do V a 90°. |
-| Suspensão | Três molas sustentam o motor e a bomba dentro da carcaça (inferido). A posição das molas foi medida no arquivo 3D do fabricante. | I, M | Três molas sustentam o conjunto motor e bomba dentro da carcaça. |
-| Bloco e mancais | Apoia os cilindros e os dois mancais de deslizamento (inferido). | I | Apoia os dois mancais de deslizamento e os cilindros. |
-| Enrolamento do motor | Enrolamento trifásico do estator, 1,33 Ω entre fases (fabricante). No desenho, o gás de sucção passa pelo motor (inferido). | F, I | Enrolamento trifásico do estator. O gás de sucção passa pelo motor. |
-| Estator | Parte fixa do motor de indução. Dimensões estimadas. | E | Parte fixa do motor de indução. |
-| Rotor | Gira dentro do estator, montado no próprio virabrequim (inferido). Dimensões estimadas. | I, E | Montado no próprio virabrequim. |
-| Protetor interno | Proteção interna de temperatura e corrente, no ponto neutro (fabricante). O desenho não decide quando ela atua. | F | Proteção térmica e de sobrecorrente. O desenho não decide quando abre. |
-| Suporte do motor | Prende o estator ao conjunto (inferido). | I | Prende o estator ao conjunto. |
-| Válvula de alívio interna | Válvula interna de alívio: abre com diferencial de 30 bar e fecha em 8 bar (fabricante; só para exibição). Posição inferida. | F, I | IPRV: abre com diferencial de 30 bar e fecha em 8 bar (dado do fabricante, só exibição). |
-| Silencioso 1 | Amortece a pulsação na descarga do cilindro 1. Quantidade e forma inferidas; dimensões estimadas. | I, E | Recebe a descarga do cilindro 1. |
-| Silencioso 2 | Amortece a pulsação na descarga do cilindro 2. Quantidade e forma inferidas; dimensões estimadas. | I, E | Recebe a descarga do cilindro 2. |
-| Coletor | Junta as saídas dos dois silenciosos (inferido). | I | Une as saídas dos dois silenciosos. |
-| Tubo de descarga | Leva o gás em alta pressão até a conexão de descarga. O laço junto ao óleo foi inferido. | I | Leva o gás em alta pressão à conexão, com um laço junto ao óleo. |
-| Conexões | Sucção, descarga, válvula Schrader e equalização de óleo (fabricante). | F | Sucção, descarga, Schrader e equalização de óleo. |
-| Terminal elétrico | Caixa de ligação e terminal hermético. Forma simplificada. | M | Caixa de ligação e terminal hermético. |
-| Base e coxins | Três pés (fabricante) com coxins de borracha. | F | Três pés com coxins de borracha. |
-| Carcaça | Duas calotas soldadas. Altura e diâmetro do fabricante. No desenho, o interior fica na pressão de sucção (inferido). | F, M, I | Duas calotas soldadas. O interior fica em baixa pressão. |
+## 2. Classificações
 
-## Medidas mostradas no cartão
+| Etiqueta no app | Cor |
+|---|---|
+| Publicado pelo fabricante | verde `#4ADE80` |
+| Medido no arquivo 3D | azul `#38BDF8` |
+| Calculado | violeta `#A78BFA` |
+| Inferido de ilustração | amarelo `#FACC15` |
+| Estimado | laranja `#FB923C` |
+| Proposto para o desenho | rosa `#F472B6` |
 
-Cada medida aparece com a sua marca. Valores do modelo atual:
+## 3. Peças
 
-| Parâmetro | Valor | Base | Nota |
-|---|---|---|---|
-| `D` | 50,0 | P | diâmetro do cilindro, parâmetro livre |
-| `curso` | 34,58 | C | da cilindrada e de D |
-| `hc` | 25,0 | P | pino ao topo |
-| `saia` | 17,5 | P |  |
-| `folga_pms` | 0,5 | P |  |
-| `L` | 62,0 | P | biela entre centros |
-| `r` | 17,29 | C | raio da manivela |
-| `nivel_oleo` | 63,0 | C | aproximado, sem submersos |
-| `deslocamento_cm3` | 135,78 | F | por rotação, dois cilindros |
-| `e_cab` | 22,0 | P | placa + cabeçote |
-| `h_cil` | 112,0 / 96,0 | P | altura dos eixos |
-| `alfa` | 0,0 / 90,0 | I | V a 90° |
-| `r_molas` | 117,5 | M | raio dos pinos |
-| `az_molas` | 45,0 / 165,0 / -75,0 | M |  |
-| `estator_De` | 150,0 | E |  |
-| `pacote_h` | 195,0 / 290,0 | E |  |
-| `rotor_D` | 70,0 | E |  |
-| `silencioso_D` | 43,0 | E |  |
-| `h_descarga` | 74,0 | F |  |
-| `h_succao` | 265,0 | F |  |
-| `altura` | 413,0 | F |  |
-| `diametro_externo` | 288,0 | F |  |
+### Pistão 1
 
-## Avisos da tela
+*Como funciona:* Num compressor alternativo, o pistão vai e volta dentro do cilindro: num curso admite o gás e, no outro, comprime e expulsa.
 
-- “Desenho ilustrativo com geometria própria. Nada aqui é medição deste equipamento.”
-- “Vista de cima · movimento cinemático · velocidade de exibição, não a real.”
-- “Sentido ilustrativo, sem cálculo” (setas de escoamento).
+| Classificação | Afirmação | Fonte |
+|---|---|---|
+| Publicado pelo fabricante | O compressor é alternativo hermético, com dois cilindros. | Guia de Aplicação Danfoss AB196386425654pt-BR, p. 16 |
+| Proposto para o desenho | Forma e medidas do pistão. | Escolha nossa para o desenho (documento 19) |
 
-## O que confirmar
+Medidas em “Aprofundar”: Diâmetro do cilindro, Curso do pistão, Do pino ao topo, Saia abaixo do pino, Folga no ponto morto superior.
 
-1. Aprovar, corrigir ou cortar os textos acima.
-2. Se as marcas (F, M, I, E, P) aparecem no cartão como letras com legenda, como na prévia, ou por extenso.
-3. Se o nome do fabricante e o modelo podem aparecer na tela do app.
+### Pistão 2
+
+*Como funciona:* Num compressor alternativo, o pistão vai e volta dentro do cilindro: num curso admite o gás e, no outro, comprime e expulsa.
+
+| Classificação | Afirmação | Fonte |
+|---|---|---|
+| Inferido de ilustração | No V a 90° com um só moente, este pistão chega ao ponto morto superior 90° depois do pistão 1. | Figuras do Guia de Aplicação, p. 5 a 7, sem cotas (leitura nossa) |
+| Proposto para o desenho | Forma e medidas do pistão. | Escolha nossa para o desenho (documento 19) |
+
+Medidas em “Aprofundar”: Diâmetro do cilindro, Curso do pistão, Do pino ao topo, Saia abaixo do pino, Folga no ponto morto superior.
+
+### Biela 1
+
+*Como funciona:* A biela transforma o giro do virabrequim no vaivém do pistão.
+
+| Classificação | Afirmação | Fonte |
+|---|---|---|
+| Inferido de ilustração | As duas bielas dividem o mesmo moente. | Figuras do Guia de Aplicação, p. 5 a 7, sem cotas (leitura nossa) |
+| Proposto para o desenho | Comprimento entre centros adotado no desenho. | Escolha nossa para o desenho (documento 19) |
+
+Medidas em “Aprofundar”: Biela entre centros, Raio da manivela.
+
+### Biela 2
+
+*Como funciona:* A biela transforma o giro do virabrequim no vaivém do pistão.
+
+| Classificação | Afirmação | Fonte |
+|---|---|---|
+| Inferido de ilustração | As duas bielas dividem o mesmo moente. | Figuras do Guia de Aplicação, p. 5 a 7, sem cotas (leitura nossa) |
+| Proposto para o desenho | Comprimento entre centros adotado no desenho. | Escolha nossa para o desenho (documento 19) |
+
+Medidas em “Aprofundar”: Biela entre centros, Raio da manivela.
+
+### Óleo e lubrificação
+
+*Como funciona:* O óleo lubrifica as partes móveis, ajuda na vedação e retira calor.
+
+| Classificação | Afirmação | Fonte |
+|---|---|---|
+| Publicado pelo fabricante | Óleo POE 175PZ, 1,8 L. | Guia de Aplicação Danfoss AB196386425654pt-BR, p. 13 e 16 |
+| Inferido de ilustração | Pescador na ponta do eixo e canal helicoidal levam o óleo aos mancais. | Figuras do Guia de Aplicação, p. 5 a 7, sem cotas (leitura nossa) |
+| Calculado | Nível de óleo desenhado, calculado a partir do volume. | Cálculo nosso com o volume publicado e o fundo medido |
+
+Medidas em “Aprofundar”: Nível de óleo no desenho.
+
+### Contrapeso
+
+*Como funciona:* Uma massa oposta ao moente compensa parte das forças de inércia e reduz a vibração.
+
+| Classificação | Afirmação | Fonte |
+|---|---|---|
+| Inferido de ilustração | Há um contrapeso oposto ao moente, acima das bielas. | Figuras do Guia de Aplicação, p. 5 a 7, sem cotas (leitura nossa) |
+| Estimado | Forma e tamanho. | Estimativa nossa sobre ilustração do fabricante, sem margem de erro determinada |
+
+### Virabrequim
+
+*Como funciona:* O virabrequim recebe o giro do motor. O moente, fora do centro, dá o vaivém às bielas.
+
+| Classificação | Afirmação | Fonte |
+|---|---|---|
+| Inferido de ilustração | Eixo vertical, com um único moente. | Figuras do Guia de Aplicação, p. 5 a 7, sem cotas (leitura nossa) |
+| Calculado | Curso e raio da manivela, obtidos da cilindrada e do diâmetro adotado. | Cálculo nosso a partir da cilindrada publicada (Guia, p. 16) e do diâmetro proposto |
+
+Medidas em “Aprofundar”: Raio da manivela, Curso do pistão, Deslocamento por rotação.
+
+### Válvulas do cabeçote 1
+
+*Como funciona:* As válvulas abrem e fecham pela diferença de pressão: a de sucção deixa o gás entrar e a de descarga deixa sair.
+
+| Classificação | Afirmação | Fonte |
+|---|---|---|
+| Inferido de ilustração | Sucção anelar na periferia e descarga anelar no centro. | Figuras do Guia de Aplicação, p. 5 a 7, sem cotas (leitura nossa) |
+| Proposto para o desenho | A abertura não é animada: depende das pressões, que este desenho não calcula. | Escolha nossa para o desenho (documento 19) |
+
+### Válvulas do cabeçote 2
+
+*Como funciona:* As válvulas abrem e fecham pela diferença de pressão: a de sucção deixa o gás entrar e a de descarga deixa sair.
+
+| Classificação | Afirmação | Fonte |
+|---|---|---|
+| Inferido de ilustração | Sucção anelar na periferia e descarga anelar no centro. | Figuras do Guia de Aplicação, p. 5 a 7, sem cotas (leitura nossa) |
+| Proposto para o desenho | A abertura não é animada: depende das pressões, que este desenho não calcula. | Escolha nossa para o desenho (documento 19) |
+
+### Cabeçote 1
+
+*Como funciona:* O cabeçote fecha o topo do cilindro e separa o gás que entra do gás que sai.
+
+| Classificação | Afirmação | Fonte |
+|---|---|---|
+| Inferido de ilustração | Há um cabeçote sobre cada cilindro. | Figuras do Guia de Aplicação, p. 5 a 7, sem cotas (leitura nossa) |
+| Proposto para o desenho | Forma das juntas, tampa e parafusos. | Escolha nossa para o desenho (documento 19) |
+
+Medidas em “Aprofundar”: Placa e cabeçote.
+
+### Cabeçote 2
+
+*Como funciona:* O cabeçote fecha o topo do cilindro e separa o gás que entra do gás que sai.
+
+| Classificação | Afirmação | Fonte |
+|---|---|---|
+| Inferido de ilustração | Há um cabeçote sobre cada cilindro. | Figuras do Guia de Aplicação, p. 5 a 7, sem cotas (leitura nossa) |
+| Proposto para o desenho | Forma das juntas, tampa e parafusos. | Escolha nossa para o desenho (documento 19) |
+
+Medidas em “Aprofundar”: Placa e cabeçote.
+
+### Cilindro 1
+
+*Como funciona:* O cilindro é a câmara onde o gás é comprimido.
+
+| Classificação | Afirmação | Fonte |
+|---|---|---|
+| Publicado pelo fabricante | O compressor tem dois cilindros. | Guia de Aplicação Danfoss AB196386425654pt-BR, p. 16 |
+| Inferido de ilustração | Os dois cilindros formam um V a 90°. | Figuras do Guia de Aplicação, p. 5 a 7, sem cotas (leitura nossa) |
+| Proposto para o desenho | Diâmetro do cilindro adotado no desenho. | Escolha nossa para o desenho (documento 19) |
+
+Medidas em “Aprofundar”: Diâmetro do cilindro, Altura dos eixos, Ângulo dos cilindros.
+
+### Cilindro 2
+
+*Como funciona:* O cilindro é a câmara onde o gás é comprimido.
+
+| Classificação | Afirmação | Fonte |
+|---|---|---|
+| Publicado pelo fabricante | O compressor tem dois cilindros. | Guia de Aplicação Danfoss AB196386425654pt-BR, p. 16 |
+| Inferido de ilustração | Os dois cilindros formam um V a 90°. | Figuras do Guia de Aplicação, p. 5 a 7, sem cotas (leitura nossa) |
+| Proposto para o desenho | Diâmetro do cilindro adotado no desenho. | Escolha nossa para o desenho (documento 19) |
+
+Medidas em “Aprofundar”: Diâmetro do cilindro, Altura dos eixos, Ângulo dos cilindros.
+
+### Suspensão
+
+*Como funciona:* Molas isolam da carcaça a vibração do conjunto motor e bomba.
+
+| Classificação | Afirmação | Fonte |
+|---|---|---|
+| Inferido de ilustração | O conjunto é suspenso em três molas. | Figuras do Guia de Aplicação, p. 5 a 7, sem cotas (leitura nossa) |
+| Medido no arquivo 3D | Posição dos três pinos internos, tomados como assentos das molas. | Arquivos 3D de envelope do fabricante: forma medida, função deduzida por nós |
+
+Medidas em “Aprofundar”: Raio das molas, Posição das molas.
+
+### Bloco e mancais
+
+*Como funciona:* O bloco sustenta os cilindros e os mancais do virabrequim.
+
+| Classificação | Afirmação | Fonte |
+|---|---|---|
+| Inferido de ilustração | Dois mancais de deslizamento, um abaixo e outro acima do moente. | Figuras do Guia de Aplicação, p. 5 a 7, sem cotas (leitura nossa) |
+| Proposto para o desenho | Forma do bloco. | Escolha nossa para o desenho (documento 19) |
+
+### Enrolamento do motor
+
+*Como funciona:* Os enrolamentos do estator criam o campo magnético girante que move o rotor.
+
+| Classificação | Afirmação | Fonte |
+|---|---|---|
+| Publicado pelo fabricante | Motor trifásico, 380 V e 60 Hz (código 9). | Guia de Aplicação Danfoss AB196386425654pt-BR, p. 46 |
+| Publicado pelo fabricante | Resistência de enrolamento: 1,33 Ω (±7 %). | Guia de Aplicação Danfoss AB196386425654pt-BR, p. 44 |
+| Inferido de ilustração | O gás de sucção passa pelo motor e o resfria. | Figuras do Guia de Aplicação, p. 5 a 7, sem cotas (leitura nossa) |
+
+### Estator
+
+*Como funciona:* O estator é a parte fixa do motor elétrico.
+
+| Classificação | Afirmação | Fonte |
+|---|---|---|
+| Estimado | Diâmetro e altura do pacote de chapas. | Estimativa nossa sobre ilustração do fabricante, sem margem de erro determinada |
+
+Medidas em “Aprofundar”: Diâmetro do estator, Pacote, de… a… de altura.
+
+### Rotor
+
+*Como funciona:* O rotor é a parte do motor que gira e aciona o virabrequim.
+
+| Classificação | Afirmação | Fonte |
+|---|---|---|
+| Inferido de ilustração | O rotor é montado no próprio virabrequim. | Figuras do Guia de Aplicação, p. 5 a 7, sem cotas (leitura nossa) |
+| Estimado | Diâmetro e altura. | Estimativa nossa sobre ilustração do fabricante, sem margem de erro determinada |
+
+Medidas em “Aprofundar”: Diâmetro do rotor, Pacote, de… a… de altura.
+
+### Protetor interno
+
+*Como funciona:* Um protetor interrompe a alimentação quando a temperatura ou a corrente passam do limite dele.
+
+| Classificação | Afirmação | Fonte |
+|---|---|---|
+| Publicado pelo fabricante | Protetor interno no ponto neutro do motor (ligação estrela). | Guia de Aplicação Danfoss AB196386425654pt-BR, p. 45 |
+| Proposto para o desenho | O desenho não decide quando ele atua. | Escolha nossa para o desenho (documento 19) |
+
+### Suporte do motor
+
+*Como funciona:* O suporte fixa o motor ao conjunto.
+
+| Classificação | Afirmação | Fonte |
+|---|---|---|
+| Inferido de ilustração | O estator é preso a um suporte. | Figuras do Guia de Aplicação, p. 5 a 7, sem cotas (leitura nossa) |
+| Proposto para o desenho | Forma do suporte. | Escolha nossa para o desenho (documento 19) |
+
+### Válvula de alívio interna
+
+*Como funciona:* A válvula de alívio interna liga o lado de alta ao de baixa quando a diferença de pressão fica excessiva.
+
+| Classificação | Afirmação | Fonte |
+|---|---|---|
+| Publicado pelo fabricante | Abre com diferencial de 30 bar e fecha em 8 bar (valores só para consulta). | Guia de Aplicação Danfoss AB196386425654pt-BR, p. 47 |
+| Inferido de ilustração | Posição no silencioso. | Figuras do Guia de Aplicação, p. 5 a 7, sem cotas (leitura nossa) |
+
+### Silencioso 1
+
+*Como funciona:* O silencioso amortece a pulsação e o ruído do gás descarregado.
+
+| Classificação | Afirmação | Fonte |
+|---|---|---|
+| Inferido de ilustração | Quantidade, forma e posição dos silenciosos. | Figuras do Guia de Aplicação, p. 5 a 7, sem cotas (leitura nossa) |
+| Estimado | Dimensões dos silenciosos. | Estimativa nossa sobre ilustração do fabricante, sem margem de erro determinada |
+
+Medidas em “Aprofundar”: Diâmetro do silencioso.
+
+### Silencioso 2
+
+*Como funciona:* O silencioso amortece a pulsação e o ruído do gás descarregado.
+
+| Classificação | Afirmação | Fonte |
+|---|---|---|
+| Inferido de ilustração | Quantidade, forma e posição dos silenciosos. | Figuras do Guia de Aplicação, p. 5 a 7, sem cotas (leitura nossa) |
+| Estimado | Dimensões dos silenciosos. | Estimativa nossa sobre ilustração do fabricante, sem margem de erro determinada |
+
+Medidas em “Aprofundar”: Diâmetro do silencioso.
+
+### Coletor
+
+*Como funciona:* O coletor reúne num só tubo o gás dos dois lados.
+
+| Classificação | Afirmação | Fonte |
+|---|---|---|
+| Inferido de ilustração | Une as saídas dos dois silenciosos. | Figuras do Guia de Aplicação, p. 5 a 7, sem cotas (leitura nossa) |
+| Proposto para o desenho | Forma do coletor. | Escolha nossa para o desenho (documento 19) |
+
+### Tubo de descarga
+
+*Como funciona:* O tubo de descarga leva o gás em alta pressão até a conexão externa.
+
+| Classificação | Afirmação | Fonte |
+|---|---|---|
+| Medido no arquivo 3D | Trecho interno de tubo, em laço na parte baixa da carcaça. | Arquivos 3D de envelope do fabricante: forma medida, função deduzida por nós |
+| Proposto para o desenho | Ligação do tubo com o coletor. | Escolha nossa para o desenho (documento 19) |
+
+Medidas em “Aprofundar”: Altura da descarga.
+
+### Conexões
+
+*Como funciona:* As conexões ligam o compressor às linhas de sucção e descarga e dão acesso para serviço.
+
+| Classificação | Afirmação | Fonte |
+|---|---|---|
+| Publicado pelo fabricante | Sucção Rotalock 1¾" e descarga Rotalock 1¼". | Desenho dimensional Danfoss 8502012 G |
+| Publicado pelo fabricante | Schrader 1/4" e equalização de óleo 3/8". | Desenho dimensional Danfoss 8502012 G |
+| Proposto para o desenho | Posição em volta da carcaça da conexão de equalização. | Escolha nossa para o desenho (documento 19) |
+
+Medidas em “Aprofundar”: Altura da sucção, Altura da descarga.
+
+### Terminal elétrico
+
+*Como funciona:* O terminal hermético leva eletricidade para dentro da carcaça sem deixar o refrigerante sair.
+
+| Classificação | Afirmação | Fonte |
+|---|---|---|
+| Medido no arquivo 3D | Caixa elétrica e terminal de três pinos. | Arquivos 3D de envelope do fabricante: forma medida, função deduzida por nós |
+| Proposto para o desenho | Forma simplificada no desenho. | Escolha nossa para o desenho (documento 19) |
+
+### Base e coxins
+
+*Como funciona:* Pés e coxins fixam o compressor e reduzem a vibração passada à base.
+
+| Classificação | Afirmação | Fonte |
+|---|---|---|
+| Publicado pelo fabricante | Três pés com coxins de borracha. | Desenho dimensional Danfoss 8502012 G |
+
+### Carcaça
+
+*Como funciona:* Num compressor hermético, motor e bomba ficam dentro de uma carcaça soldada.
+
+| Classificação | Afirmação | Fonte |
+|---|---|---|
+| Publicado pelo fabricante | Altura total de 413 mm e diâmetro de 288 mm. | Desenho dimensional Danfoss 8502012 G |
+| Medido no arquivo 3D | Duas calotas estampadas. | Arquivos 3D de envelope do fabricante, medidos por nós |
+| Inferido de ilustração | O interior da carcaça fica na pressão de sucção. | Figuras do Guia de Aplicação, p. 5 a 7, sem cotas (leitura nossa) |
+
+Medidas em “Aprofundar”: Altura total, Diâmetro externo.
+
+### Medidas
+
+| Medida | Valor | Classificação | Depende de | Fonte |
+|---|---|---|---|---|
+| Diâmetro do cilindro | 50,0 mm | Proposto para o desenho |  | Escolha nossa para o desenho (documento 19) |
+| Curso do pistão | 34,58 mm | Calculado | Deslocamento por rotação, Diâmetro do cilindro | Cálculo nosso a partir da cilindrada publicada (Guia de Aplicação AB196386425654pt-BR, p. 16) e do diâmetro proposto |
+| Do pino ao topo | 25,0 mm | Proposto para o desenho |  | Escolha nossa para o desenho (documento 19) |
+| Saia abaixo do pino | 17,5 mm | Proposto para o desenho |  | Escolha nossa para o desenho (documento 19) |
+| Folga no ponto morto superior | 0,5 mm | Proposto para o desenho |  | Escolha nossa para o desenho (documento 19) |
+| Biela entre centros | 62,0 mm | Proposto para o desenho |  | Escolha nossa para o desenho (documento 19) |
+| Raio da manivela | 17,29 mm | Calculado | Curso do pistão | Cálculo nosso: metade do curso (documento 19) |
+| Nível de óleo no desenho | 63,0 mm | Calculado | Usa o volume publicado de 1,8 L e o fundo medido, e despreza as peças submersas (simplificação nossa). | Arquivos 3D de envelope do fabricante, medidos por nós |
+| Deslocamento por rotação | 135,78 cm³ | Publicado pelo fabricante |  | Guia de Aplicação Danfoss AB196386425654pt-BR, p. 16 |
+| Placa e cabeçote | 22,0 mm | Proposto para o desenho |  | Escolha nossa para o desenho (documento 19) |
+| Altura dos eixos | 112,0 / 96,0 mm | Proposto para o desenho |  | Escolha nossa para o desenho (documento 19) |
+| Ângulo dos cilindros | 0,0 / 90,0 ° | Inferido de ilustração |  | Figuras do Guia de Aplicação, p. 5 a 7, sem cotas (leitura nossa) |
+| Raio das molas | 117,5 mm | Medido no arquivo 3D |  | Arquivos 3D de envelope do fabricante: forma medida, função deduzida por nós |
+| Posição das molas | 45,0 / 165,0 / -75,0 ° | Medido no arquivo 3D |  | Arquivos 3D de envelope do fabricante: forma medida, função deduzida por nós |
+| Diâmetro do estator | 150,0 mm | Estimado |  | Estimativa nossa sobre ilustração do fabricante, sem margem de erro determinada |
+| Pacote, de… a… de altura | 195,0 / 290,0 mm | Estimado |  | Estimativa nossa sobre ilustração do fabricante, sem margem de erro determinada |
+| Diâmetro do rotor | 70,0 mm | Estimado |  | Estimativa nossa sobre ilustração do fabricante, sem margem de erro determinada |
+| Diâmetro do silencioso | 43,0 mm | Estimado |  | Estimativa nossa sobre ilustração do fabricante, sem margem de erro determinada |
+| Altura da descarga | 74,0 mm | Publicado pelo fabricante |  | Desenho dimensional Danfoss 8502012 G |
+| Altura da sucção | 265,0 mm | Publicado pelo fabricante |  | Desenho dimensional Danfoss 8502012 G |
+| Altura total | 413,0 mm | Publicado pelo fabricante |  | Desenho dimensional Danfoss 8502012 G |
+| Diâmetro externo | 288,0 mm | Publicado pelo fabricante |  | Desenho dimensional Danfoss 8502012 G |
+
+## 4. Uso da marca (verificar antes de distribuir)
+
+Consultado em 2026-12-25. **Não é parecer jurídico.**
+
+- **Termos do fabricante** ([designcenter.danfoss.com/terms](https://designcenter.danfoss.com/terms), lidos diretamente): permitem ver e baixar para uso pessoal e não comercial; copiar ou distribuir o conteúdo para fim público ou comercial pede autorização escrita; nada ali licencia marca; links para páginas internas também pedem aprovação prévia. A página [danfoss.com/en/terms](https://www.danfoss.com/en/terms/) não pôde ser aberta daqui; um resumo de busca indica o mesmo sobre marcas e conteúdo.
+- **Lei 9.279/1996, art. 132, IV** (conhecido por resumo de busca; o texto oficial não pôde ser aberto daqui): o titular não pode impedir a citação da marca em publicação sem conotação comercial e sem prejuízo ao caráter distintivo. “Conotação comercial” não tem definição legal, e um app distribuído ao público pode não se encaixar.
+- **O que o app faz por precaução:** cita o nome só como referência técnica, sem logotipo, sem link, sem figura, CAD ou texto copiado, e diz que não há vínculo nem aprovação.
+- **Pendente antes de distribuir:** confirmar com um profissional ou pedir autorização à Danfoss; a alternativa é trocar o nome por uma descrição genérica (um texto em `fichaMtz80.ts`, `inspecaoVulkan.ts` e nestes dados).
+- **Atenção:** o repositório é público e os documentos já citam o modelo.

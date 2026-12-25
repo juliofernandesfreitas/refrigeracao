@@ -41,7 +41,7 @@ As três usam **o mesmo modelo** (mesmas peças, identificadores e poses). O que
 | **M** medido no STEP (verificado) | carcaça, pinos das molas R 117,5 a 45°/165°/−75°, visor, terminal, caminho final do tubo de descarga |
 | **C** calculado | curso 34,58 e r 17,29 (com D = 50), face do cabeçote 126,8, nível de óleo ≈ 63 |
 | **I** inferido | V a 90°, suporte do motor, ordem da pilha de válvulas |
-| **E** estimado (±20 %) | estator Ø 150, rotor Ø 70, pacote de chapas, silenciosos, molas, contrapeso |
+| **E** estimado (sem margem determinada) | estator Ø 150, rotor Ø 70, pacote de chapas, silenciosos, molas, contrapeso |
 | **P** proposto | D = 50, biela L = 62, alturas dos eixos 112 e 96, pino, saia, azimute da equalização |
 
 Sentido de giro, número de parafusos e rebites, circuito de óleo e passagem de sucção continuam **a confirmar**.

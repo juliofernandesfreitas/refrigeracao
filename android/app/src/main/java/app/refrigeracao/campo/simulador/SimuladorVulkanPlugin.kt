@@ -5,6 +5,7 @@ import android.util.Base64
 import android.util.Log
 import androidx.activity.ComponentActivity
 import androidx.annotation.Keep
+import com.getcapacitor.JSArray
 import com.getcapacitor.JSObject
 import com.getcapacitor.Plugin
 import com.getcapacitor.PluginCall
@@ -121,18 +122,34 @@ class SimuladorVulkanPlugin : Plugin() {
         val part = text(call.getString("part", ""), MAX_PART)
         val title = text(call.getString("title", ""), MAX_TITLE)
         val sections = call.getArray("sections") ?: return null
-        if (part.isEmpty() || title.isEmpty() || sections.length() > MAX_SECTIONS) return null
-        val parsed = ArrayList<SecaoCartao>(sections.length())
-        for (i in 0 until sections.length()) {
-            val section = sections.optJSONObject(i) ?: return null
-            parsed.add(SecaoCartao(
-                text(section.optString("label"), MAX_TITLE), text(section.optString("text"), MAX_CARD_TEXT)))
+        if (part.isEmpty() || title.isEmpty()) return null
+        val parsed = readSections(sections) ?: return null
+        val details = call.getArray("details")?.let { readSections(it) ?: return null } ?: emptyList()
+        val view = call.getObject("view")?.let {
+            val label = text(it.optString("label"), MAX_TITLE)
+            if (label.isEmpty()) null else OutraVista(label, text(it.optString("title"), MAX_TITLE))
         }
         return CartaoPeca(
             part, title, text(call.getString("subtitle", ""), MAX_TITLE),
             text(call.getString("alert", ""), MAX_CARD_TEXT), call.getBoolean("critical", false) ?: false,
-            parsed, text(call.getString("footer", ""), MAX_CARD_TEXT), call.getBoolean("canInspect", false) ?: false
+            parsed, text(call.getString("footer", ""), MAX_CARD_TEXT), call.getBoolean("canInspect", false) ?: false,
+            details, view
         )
+    }
+
+    private fun readSections(sections: JSArray): List<SecaoCartao>? {
+        if (sections.length() > MAX_SECTIONS) return null
+        val parsed = ArrayList<SecaoCartao>(sections.length())
+        for (i in 0 until sections.length()) {
+            val section = sections.optJSONObject(i) ?: return null
+            val origin = section.optJSONObject("origin")?.let {
+                Origem(text(it.optString("label"), MAX_TITLE), text(it.optString("color"), MAX_COLOR))
+            }
+            parsed.add(SecaoCartao(
+                text(section.optString("label"), MAX_TITLE), text(section.optString("text"), MAX_CARD_TEXT), origin,
+                text(section.optString("source"), MAX_SOURCE), text(section.optString("note"), MAX_SOURCE)))
+        }
+        return parsed
     }
 
     private fun text(value: String?, limit: Int): String = (value ?: "").take(limit)
@@ -214,7 +231,7 @@ class SimuladorVulkanPlugin : Plugin() {
                     emit("closed", "")
                 }
                 override fun onMetrics(metrics: JSObject) = notifyListeners("metrics", metrics)
-                override fun onSelected(part: String) = emit("selected", "", part)
+                override fun onSelected(part: String, view: Boolean) = emit("selected", "", part, view)
                 override fun onInspect(part: String) = emit("inspect", "", part)
                 override fun onInspectionClosed() = emit("inspectClosed", "")
             }, scene?.portrait, title, scene?.landscape)
@@ -282,8 +299,8 @@ class SimuladorVulkanPlugin : Plugin() {
         host?.setResumed(true)
     }
 
-    private fun emit(type: String, reason: String, part: String = "") {
-        notifyListeners("event", JSObject().put("type", type).put("reason", reason).put("part", part))
+    private fun emit(type: String, reason: String, part: String = "", view: Boolean = false) {
+        notifyListeners("event", JSObject().put("type", type).put("reason", reason).put("part", part).put("view", view))
     }
 
     private fun pocResult(open: Boolean, reason: String): JSObject =
@@ -355,6 +372,8 @@ class SimuladorVulkanPlugin : Plugin() {
         private const val MAX_TITLE = 120
         private const val MAX_PART = 64
         private const val MAX_SECTIONS = 24
+        private const val MAX_SOURCE = 240
+        private const val MAX_COLOR = 9
         private const val MAX_CARD_TEXT = 2000
     }
 }

@@ -18,6 +18,7 @@
 
 #include "refrigeracao/abi_version.hpp"
 #include "render2d/cena.hpp"
+#include "render2d/vista.hpp"
 #include "runtime/engine.hpp"
 #include "vk_capabilities.hpp"
 
@@ -254,6 +255,35 @@ REFSIM_JNI(jboolean, nativePocOpenDetail)
         __android_log_print(ANDROID_LOG_ERROR, kLogTag, "Falha ao abrir a inspecao: %s", ex.what());
         return JNI_FALSE;
     }
+}
+
+REFSIM_JNI(jboolean, nativePocOpenView)
+(JNIEnv* env, jobject, jlong handle, jbyteArray manifest, jbyteArray color, jbyteArray ids) {
+    PocSession* poc = session(handle);
+    if (poc == nullptr || manifest == nullptr || color == nullptr || ids == nullptr) return JNI_FALSE;
+    try {
+        const auto copy = [env](jbyteArray bytes) {
+            std::vector<std::uint8_t> data(static_cast<std::size_t>(env->GetArrayLength(bytes)));
+            env->GetByteArrayRegion(bytes, 0, static_cast<jsize>(data.size()), reinterpret_cast<jbyte*>(data.data()));
+            return data;
+        };
+        auto view = std::make_shared<refsim::render2d::Scene>();
+        std::string error;
+        if (!refsim::render2d::decodeView(copy(manifest), copy(color), copy(ids), *view, error)) {
+            __android_log_print(ANDROID_LOG_ERROR, kLogTag, "Vista recusada: %s", error.c_str());
+            return JNI_FALSE;
+        }
+        poc->engine->openDetail(std::move(view), nullptr);
+        return JNI_TRUE;
+    } catch (const std::exception& ex) {
+        __android_log_print(ANDROID_LOG_ERROR, kLogTag, "Falha ao abrir a vista: %s", ex.what());
+        return JNI_FALSE;
+    }
+}
+
+REFSIM_JNI(void, nativePocSetLayerOpacity)(JNIEnv*, jobject, jlong handle, jint role, jfloat opacity) {
+    PocSession* poc = session(handle);
+    if (poc != nullptr && role >= 0) poc->engine->setLayerOpacity(static_cast<std::uint32_t>(role), opacity);
 }
 
 REFSIM_JNI(void, nativePocCloseDetail)(JNIEnv*, jobject, jlong handle) {

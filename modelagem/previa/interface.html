@@ -92,20 +92,15 @@ const DADOS = /*DADOS*/null;
 const $ = i => document.getElementById(i);
 
 /* Grupos de peças (../pecas.json): [chave, padrão sobre o identificador, nome, função, parâmetros] */
-const GRUPOS = DADOS.grupos.map(g => [g.chave, new RegExp(g.padrao), g.nome, g.funcao, g.parametros]);
+const GRUPOS = DADOS.grupos.map(g => [g.chave, new RegExp(g.padrao), g.nome, g.principio, g.parametros]);
 const CATEGORIAS = [
  ['Tudo',null],['Pistões e bielas',['pistao_1','pistao_2','biela_1','biela_2']],['Virabrequim',['virabrequim','contrapeso']],
  ['Cilindros e válvulas',['cilindro_1','cilindro_2','valvulas_1','valvulas_2','cabecote_1','cabecote_2']],
  ['Motor',['estator','enrolamento','rotor','protetor','suporte']],['Descarga',['silencioso_1','silencioso_2','coletor','tubo','alivio']],
  ['Óleo',['oleo']],['Suspensão',['suspensao']],
 ];
-const PARAM = {D:['Diâmetro do cilindro','mm'],curso:['Curso do pistão','mm'],r:['Raio da manivela','mm'],L:['Biela entre centros','mm'],
- hc:['Do pino ao topo','mm'],saia:['Saia abaixo do pino','mm'],e_cab:['Placa e cabeçote','mm'],folga_pms:['Folga no ponto morto superior','mm'],
- alfa:['Ângulo dos cilindros','°'],h_cil:['Altura dos eixos','mm'],r_molas:['Raio das molas','mm'],az_molas:['Posição das molas','°'],
- estator_De:['Diâmetro do estator','mm'],rotor_D:['Diâmetro do rotor','mm'],pacote_h:['Pacote, de… a… de altura','mm'],silencioso_D:['Diâmetro do silencioso','mm'],
- nivel_oleo:['Nível de óleo no desenho','mm'],altura:['Altura total','mm'],diametro_externo:['Diâmetro externo','mm'],
- h_succao:['Altura da sucção','mm'],h_descarga:['Altura da descarga','mm'],deslocamento_cm3:['Deslocamento por rotação','cm³']};
-const ORIGEM = {F:'fabricante',M:'medido no STEP',C:'calculado',I:'inferido',E:'estimado',P:'proposto'};
+const PARAM = Object.fromEntries(Object.entries(DADOS.parametros).map(([k, p]) => [k, [p.rotulo, p.unidade]]));
+const ORIGEM = {F:'publicado',M:'medido',C:'calculado',I:'inferido',E:'estimado',P:'proposto'};
 const grupoDe = id => { const s = id.replace(/^compressor\./,''); const g = GRUPOS.find(g => g[1].test(s)); return g ? g[0] : null; };
 const grupo = k => GRUPOS.find(g => g[0] === k);
 const num = v => Array.isArray(v) ? v.map(num).join(' / ') : String(v).replace('.', ',');

@@ -26,6 +26,7 @@ import android.widget.Button
 import android.widget.FrameLayout
 import android.widget.LinearLayout
 import android.widget.ScrollView
+import android.widget.SeekBar
 import android.widget.TextView
 import androidx.activity.ComponentActivity
 import androidx.activity.OnBackPressedCallback
@@ -61,7 +62,7 @@ class SimuladorSurfaceHost(
         fun onClosed()
         fun onMetrics(metrics: JSObject)
         /** Peca tocada (identificador do modelo tecnico): a interface responde com [showCard]. */
-        fun onSelected(part: String)
+        fun onSelected(part: String, view: Boolean)
         /** Pedido de inspecao da peca: a interface responde com [openInspection]. */
         fun onInspect(part: String)
         fun onInspectionClosed()
@@ -83,6 +84,19 @@ class SimuladorSurfaceHost(
     // Peca em inspecao e o titulo dessa vista; nulos no circuito.
     private var inspecao: String? = null
     private var tituloInspecao = ""
+    // Vista em camadas aberta (nula no circuito e na inspecao de peca) e os controles dela.
+    private var vista: VistaReferencia.Vista? = null
+    private var controlesVista: View? = null
+    private var linhaVista: LinearLayout? = null
+    private var botaoVista: Button? = null
+    private var botaoPausa: Button? = null
+    private var botaoSetas: Button? = null
+    private var rotuloAjuste: TextView? = null
+    private var barraAjuste: SeekBar? = null
+    private var pausada = false
+    private var comSetas = true
+    /** Cresce a cada pedido de vista e a cada saida: uma carga atrasada e descartada. */
+    private var pedidoVista = 0
     private var toqueX = 0f
     private var toqueY = 0f
     private var gestos: GestosCircuito? = null
@@ -190,10 +204,114 @@ class SimuladorSurfaceHost(
         NativeVulkanBridge.nativePocCloseDetail(handle)
         fecharCartao()
         inspecao = null
+        pedidoVista++
+        vista = null
+        if (pausada) alternarPausa()
+        controlesVista?.visibility = View.GONE
         botaoVoltar?.visibility = View.GONE
         if (!diagnostics) hud?.text = title
         surfaceView?.contentDescription = descricao()
         listener.onInspectionClosed()
+    }
+
+    /** 2B.4-B: abre (ou troca) a vista em camadas. A carga das imagens corre fora da thread de interface. */
+    private fun abrirVista(pedida: VistaReferencia.Vista, titulo: String) {
+        if (handle == 0L || scene == null) return
+        val pedido = ++pedidoVista
+        val assets = activity.applicationContext.assets
+        Thread {
+            val dados = VistaReferencia.carregar(assets, pedida)
+            handler.post { if (pedido == pedidoVista && handle != 0L) mostrarVista(pedida, titulo, dados) }
+        }.start()
+    }
+
+    private fun mostrarVista(pedida: VistaReferencia.Vista, titulo: String, dados: VistaReferencia.Dados?) {
+        if (dados == null || !NativeVulkanBridge.nativePocOpenView(handle, dados.manifesto, dados.cor, dados.ids)) {
+            Log.w(TAG, "Vista ${pedida.arquivo} recusada: fica o que estava na tela")
+            return
+        }
+        fecharCartao()
+        vista = pedida
+        inspecao = pedida.arquivo
+        tituloInspecao = titulo
+        if (pausada) alternarPausa()
+        comSetas = true
+        botaoVoltar?.visibility = View.VISIBLE
+        controlesVista?.visibility = View.VISIBLE
+        val conjunto = pedida == VistaReferencia.Vista.CONJUNTO
+        botaoVista?.text = if (conjunto) "Ver mecanismo" else "Ver conjunto"
+        botaoPausa?.visibility = if (conjunto) View.GONE else View.VISIBLE
+        botaoSetas?.visibility = if (conjunto) View.VISIBLE else View.GONE
+        botaoSetas?.text = "Ocultar setas"
+        rotuloAjuste?.text = "${pedida.ajuste}: opacidade"
+        barraAjuste?.apply {
+            contentDescription = "${pedida.ajuste}: opacidade"
+            progress = pedida.opacidade
+        }
+        NativeVulkanBridge.nativePocSetLayerOpacity(handle, VistaReferencia.PAPEL_AJUSTAVEL, pedida.opacidade / 100f)
+        NativeVulkanBridge.nativePocSetLayerOpacity(handle, VistaReferencia.PAPEL_ESCOAMENTO, 1f)
+        if (!diagnostics) hud?.text = titulo
+        surfaceView?.contentDescription = descricao()
+    }
+
+    private fun alternarPausa() {
+        pausada = !pausada
+        setPaused(pausada)
+        botaoPausa?.text = if (pausada) "Continuar" else "Pausar"
+    }
+
+    private fun montarControlesVista(botao: (String, Button.() -> Unit) -> Button): View {
+        val trocar = botao("Ver mecanismo") {
+            val outra = if (vista == VistaReferencia.Vista.CONJUNTO) VistaReferencia.Vista.MECANISMO
+                        else VistaReferencia.Vista.CONJUNTO
+            abrirVista(outra, tituloInspecao)
+        }
+        val pausa = botao("Pausar") { alternarPausa() }
+        val setas = botao("Ocultar setas") {
+            comSetas = !comSetas
+            text = if (comSetas) "Ocultar setas" else "Mostrar setas"
+            if (handle != 0L) {
+                NativeVulkanBridge.nativePocSetLayerOpacity(
+                    handle, VistaReferencia.PAPEL_ESCOAMENTO, if (comSetas) 1f else 0f)
+            }
+        }
+        val rotulo = TextView(activity).apply {
+            setTextColor(Color.WHITE)
+            setTextSize(TypedValue.COMPLEX_UNIT_SP, 12f)
+            gravity = Gravity.CENTER_HORIZONTAL
+        }
+        val barra = SeekBar(activity).apply {
+            max = 100
+            minimumHeight = dp(48)
+            setOnSeekBarChangeListener(object : SeekBar.OnSeekBarChangeListener {
+                override fun onProgressChanged(bar: SeekBar?, progresso: Int, doUsuario: Boolean) {
+                    if (!doUsuario || handle == 0L) return
+                    NativeVulkanBridge.nativePocSetLayerOpacity(handle, VistaReferencia.PAPEL_AJUSTAVEL, progresso / 100f)
+                }
+                override fun onStartTrackingTouch(bar: SeekBar?) = Unit
+                override fun onStopTrackingTouch(bar: SeekBar?) = Unit
+            })
+        }
+        botaoVista = trocar
+        botaoPausa = pausa
+        botaoSetas = setas
+        rotuloAjuste = rotulo
+        barraAjuste = barra
+        return LinearLayout(activity).apply {
+            orientation = LinearLayout.VERTICAL
+            gravity = Gravity.CENTER_HORIZONTAL
+            setBackgroundColor(0x99000000.toInt())
+            addView(LinearLayout(activity).apply {
+                linhaVista = this
+                gravity = Gravity.CENTER_HORIZONTAL
+                addView(trocar)
+                addView(pausa)
+                addView(setas)
+            })
+            addView(rotulo)
+            addView(barra, LinearLayout.LayoutParams(dp(220), wrap()))
+            visibility = View.GONE
+        }
     }
 
     private fun tituloAtual(): String = if (inspecao == null) title else tituloInspecao
@@ -203,7 +321,7 @@ class SimuladorSurfaceHost(
         if (handle == 0L || scene == null) return
         val parte = NativeVulkanBridge.nativePocSelection(handle)
         if (parte != cartaoDados?.parte) fecharCartao()
-        if (parte.isNotEmpty()) listener.onSelected(parte)
+        if (parte.isNotEmpty()) listener.onSelected(parte, vista != null)
     }
 
     /** "x" ou voltar: no circuito a moldura sai junto; na inspecao so o cartao. */
@@ -263,11 +381,44 @@ class SimuladorSurfaceHost(
             setPadding(0, 0, dp(6), 0)
             if (dados.alerta.isNotEmpty()) addView(texto(dados.alerta, corDoAlerta(dados.critico), 14f, true))
             if (dados.subtitulo.isNotEmpty()) addView(texto(dados.subtitulo, 0xFFCBD5E1.toInt(), 13f))
-            for (secao in dados.secoes) {
+            fun secao(destino: LinearLayout, secao: SecaoCartao) {
                 if (secao.rotulo.isNotEmpty()) {
-                    addView(texto(secao.rotulo, 0xFF7DD3FC.toInt(), 13f, true).apply { setPadding(0, dp(8), 0, 0) })
+                    destino.addView(texto(secao.rotulo, 0xFF7DD3FC.toInt(), 13f, true).apply { setPadding(0, dp(8), 0, 0) })
                 }
-                addView(texto(secao.texto, Color.WHITE, 14f))
+                // A classificacao vai por extenso; a cor so reforca.
+                secao.origem?.let { origem ->
+                    val cor = corDaOrigem(origem.cor)
+                    destino.addView(texto(origem.nome, cor, 11f, true).apply {
+                        setPadding(dp(6), dp(1), dp(6), dp(1))
+                        background = GradientDrawable().apply {
+                            setColor((cor and 0x00FFFFFF) or 0x26000000)
+                            cornerRadius = dp(6).toFloat()
+                            setStroke(dp(1), cor)
+                        }
+                    }, LinearLayout.LayoutParams(wrap(), wrap()).apply { topMargin = dp(6) })
+                }
+                destino.addView(texto(secao.texto, Color.WHITE, 14f))
+                if (secao.nota.isNotEmpty()) destino.addView(texto(secao.nota, 0xFFC4B5FD.toInt(), 12f))
+                if (secao.fonte.isNotEmpty()) destino.addView(texto("Fonte: ${secao.fonte}", 0xFF94A3B8.toInt(), 11f))
+            }
+            for (item in dados.secoes) secao(this, item)
+            if (dados.detalhes.isNotEmpty()) {
+                val tecnico = LinearLayout(activity).apply {
+                    orientation = LinearLayout.VERTICAL
+                    visibility = View.GONE
+                    for (item in dados.detalhes) secao(this, item)
+                }
+                addView(Button(activity).apply {
+                    text = "Aprofundar"
+                    isAllCaps = false
+                    minHeight = dp(48)
+                    setOnClickListener {
+                        val abrir = tecnico.visibility != View.VISIBLE
+                        tecnico.visibility = if (abrir) View.VISIBLE else View.GONE
+                        text = if (abrir) "Resumir" else "Aprofundar"
+                    }
+                }, LinearLayout.LayoutParams(wrap(), wrap()))
+                addView(tecnico)
             }
         }
         painel.addView(topo, LinearLayout.LayoutParams(match(), wrap()))
@@ -281,6 +432,17 @@ class SimuladorSurfaceHost(
                 minHeight = dp(48)
                 setOnClickListener { listener.onInspect(dados.parte) }
             }, LinearLayout.LayoutParams(match(), wrap()))
+        }
+
+        dados.outraVista?.let { outra ->
+            if (inspecao == null) {
+                painel.addView(Button(activity).apply {
+                    text = outra.rotulo
+                    isAllCaps = false
+                    minHeight = dp(48)
+                    setOnClickListener { abrirVista(VistaReferencia.Vista.CONJUNTO, outra.titulo) }
+                }, LinearLayout.LayoutParams(match(), wrap()))
+            }
         }
 
         val moldura = FrameLayout(activity).apply {
@@ -297,6 +459,9 @@ class SimuladorSurfaceHost(
     }
 
     private fun corDoAlerta(critico: Boolean): Int = if (critico) 0xFFF87171.toInt() else 0xFFFBBF24.toInt()
+
+    private fun corDaOrigem(cor: String): Int =
+        try { Color.parseColor(cor) } catch (_: IllegalArgumentException) { 0xFFCBD5E1.toInt() }
 
     private fun descricao(): String =
         if (scene == null) "Circuito sintético de teste desenhado em Vulkan"
@@ -433,6 +598,16 @@ class SimuladorSurfaceHost(
         cartaoDados = null
         inspecao = null
         botaoVoltar = null
+        pedidoVista++
+        vista = null
+        controlesVista = null
+        linhaVista = null
+        botaoVista = null
+        botaoPausa = null
+        botaoSetas = null
+        rotuloAjuste = null
+        barraAjuste = null
+        pausada = false
         gestos = null
         hud = null
         surfaceView = null
@@ -469,6 +644,8 @@ class SimuladorSurfaceHost(
         }
         val voltar = botao("Voltar ao circuito") { sairDaInspecao() }.apply { visibility = View.GONE }
         botaoVoltar = voltar
+        val daVista = montarControlesVista { texto, acao -> botao(texto, acao) }
+        controlesVista = daVista
         val principais = LinearLayout(activity).apply {
             gravity = Gravity.CENTER_HORIZONTAL
             addView(botao("Fechar") { close() })
@@ -483,6 +660,7 @@ class SimuladorSurfaceHost(
         val buttons = LinearLayout(activity).apply {
             orientation = LinearLayout.VERTICAL
             gravity = Gravity.CENTER_HORIZONTAL
+            addView(daVista, LinearLayout.LayoutParams(wrap(), wrap()))
             addView(voltar, LinearLayout.LayoutParams(wrap(), wrap()))
             addView(principais)
             if (debuggable) addView(botao("Simular perda da GPU") { simulateDeviceLost() })
@@ -531,6 +709,7 @@ class SimuladorSurfaceHost(
         val deitado = LayoutSimulador.deitado(largura, altura)
         val direcao = if (deitado) LinearLayout.VERTICAL else LinearLayout.HORIZONTAL
         if (principais.orientation != direcao) principais.orientation = direcao
+        linhaVista?.let { if (it.orientation != direcao) it.orientation = direcao }
         (label.layoutParams as FrameLayout.LayoutParams).width = if (deitado) {
             // Largura fixa: as medidas quebram a linha na coluna, sem empurrar o circuito a cada leitura.
             val coluna = LayoutSimulador.larguraLateral(largura, altura, dp(160), dp(280))

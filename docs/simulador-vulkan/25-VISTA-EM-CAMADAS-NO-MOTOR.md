@@ -1,6 +1,6 @@
-# 25 · Vista em camadas no motor Vulkan (2B.4-B, entregas M1 a M3)
+# 25 · Vista em camadas no motor Vulkan (2B.4-B, entregas M1 a M5)
 
-**Data:** 2026-12-25 · **Situação:** implementado no motor, **ainda sem ligação com o aplicativo**. Testado no computador (lavapipe, com Validation Layers); **nada foi medido no aparelho**.
+**Data:** 2026-12-25 · **Situação:** motor (M1 a M3) e aplicativo Android (M5) implementados na branch. Testado no computador (lavapipe, com Validation Layers) e compilado para Android; **nada foi visto nem medido no aparelho**.
 **Autorização:** direção visual da [prévia](23-PREVIA-2B4B.md) aprovada; implementação incremental no motor. Plano em [`planos/2026-12-25-v02-2b4b-motor.md`](planos/2026-12-25-v02-2b4b-motor.md).
 
 ## 1. Como funciona
@@ -27,6 +27,18 @@ modelagem (CadQuery/OCCT)  →  camadas renderizadas (Blender)  →  render/vist
 ### O que a interface vai chamar (M5)
 
 `openDetail(vista)`, `closeDetail()`, `tap`, `selection()`, `setPaused`, `setLayerOpacity(papel, valor)` — papéis: 0 base, 1 transparência ajustável (carcaça, contrapeso), 2 escoamento.
+
+### No aplicativo (M5)
+
+| Onde | O que faz |
+|---|---|
+| Cartão do compressor do circuito | botão “Ver por dentro (modelo de referência)”, ao lado de “Inspecionar”, que continua |
+| Vista | “Ver mecanismo”/“Ver conjunto”, “Pausar”, “Ocultar setas”, barra de opacidade (carcaça ou contrapeso) e “Voltar ao circuito” |
+| Cartão da peça | etiquetas de origem, fonte, do que o cálculo depende e “Aprofundar” ([`24`](24-TEXTOS-INSPECAO.md)) |
+| Arquivos no APK | `android/app/src/main/assets/vistas/mtz80/` (cerca de 340 KB), gerados por `vista.py` |
+| Código | `VistaReferencia.kt`, `SimuladorSurfaceHost.kt`, `jni_entry.cpp`, `fichaMtz80.ts` |
+
+As imagens vão no APK e os textos, nas telas. Num APK sem a vista, o botão não aparece, porque o Kotlin antigo ignora o campo.
 
 ## 2. Avaliação
 
@@ -77,9 +89,9 @@ A meta de 120 FPS continua sendo a diretriz. Uma vista são de 3 a 10 quadrados 
 
 ## 4. O que falta
 
-1. **Revisão dos textos** ([`24`](24-TEXTOS-INSPECAO.md)) pelo proprietário.
-2. **M5:** no app, decodificar as imagens, ponte, botão da nova inspeção (sem retirar a atual), cartão, controles e entrada em `novidades.ts`.
-3. **M6:** APK de teste, **só com autorização própria**.
+1. **M6:** APK de teste, **só com autorização própria**.
+2. Ao integrar à `main`: entrada em `novidades.ts` e número do APK.
+3. Marca: ver [`24`](24-TEXTOS-INSPECAO.md) §4 antes de distribuir.
 
 ## 5. Reproduzir
 

@@ -71,7 +71,7 @@ A primeira passagem da verificação achou oito colisões, todas em formas propo
 - **Ilustrativo.** Nenhum elemento é `fisico_simplificado` nem `quantitativo_validado`. Válvulas, gás e óleo não têm física.
 - **Parametrização parcial.** Só os parâmetros principais são nomeados; muitas cotas de detalhe são números no código do módulo. Mudar D, curso ou altura dos eixos ajusta pistões e cinemática, mas não garante que o resto acompanhe: rodar as interferências de novo.
 - **Interferência** não compara peças fixas entre si nem peças do mesmo corpo, não mede folga mínima, e olha posições discretas. Não vale para tolerância de fabricação.
-- **Precisão:** a do kernel OCCT sobre os nossos números; a incerteza real é a das estimativas (cerca de ±20 %). As malhas têm tolerância de 0,12 mm.
+- **Precisão:** a do kernel OCCT sobre os nossos números; a incerteza real é a das estimativas, que não foi determinada. As malhas têm tolerância de 0,12 mm.
 - **Molas, canais de óleo e tubos** são varreduras simplificadas; os fios do enrolamento existem só no Blender, sobre a envoltória do CAD.
 - **Sem geração nativa:** o OCCT não vai para o Android; o app, no futuro, receberia só o resultado (malhas, polígonos ou imagens). Nada disso foi convertido nem testado no aparelho.
 - **Desenho técnico:** as linhas ao fundo vêm de um HLR por malha, com muitos segmentos curtos; não é desenho de fabricação nem segue norma.

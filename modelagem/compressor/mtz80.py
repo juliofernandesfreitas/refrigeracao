@@ -5,6 +5,7 @@ são estimadas ou propostas: não são especificação da Danfoss. Nada aqui cal
 Referência: origem no eixo da carcaça, na base dos coxins; Z para cima; X no eixo do cilindro 1.
 """
 import math
+import json
 import os
 import sys
 
@@ -13,20 +14,11 @@ import cadquery as cq
 
 from nucleo import (V, Corte, Montagem, caixa_girada, cilindro, mola, pol, poligono_regular, prisma, revolucao, varrer)
 
-PARAMETROS = {
-    # nome: (valor, origem, nota) — F fabricante, M medido no STEP, C calculado, I inferido, E estimado, P proposto
-    'deslocamento_cm3': (135.78, 'F', 'por rotação, dois cilindros'),
-    'altura': (413.0, 'F', ''), 'diametro_externo': (288.0, 'F', ''),
-    'h_succao': (265.0, 'F', ''), 'h_descarga': (74.0, 'F', ''),
-    'r_molas': (117.5, 'M', 'raio dos pinos'), 'az_molas': ((45.0, 165.0, -75.0), 'M', ''),
-    'D': (50.0, 'P', 'diâmetro do cilindro, parâmetro livre'), 'curso': (34.58, 'C', 'da cilindrada e de D'),
-    'r': (17.29, 'C', 'raio da manivela'), 'L': (62.0, 'P', 'biela entre centros'),
-    'hc': (25.0, 'P', 'pino ao topo'), 'saia': (17.5, 'P', ''), 'e_cab': (22.0, 'P', 'placa + cabeçote'), 'folga_pms': (0.5, 'P', ''),
-    'alfa': ((0.0, 90.0), 'I', 'V a 90°'), 'h_cil': ((112.0, 96.0), 'P', 'altura dos eixos'),
-    'nivel_oleo': (63.0, 'C', 'aproximado, sem submersos'),
-    'estator_De': (150.0, 'E', ''), 'rotor_D': (70.0, 'E', ''), 'pacote_h': ((195.0, 290.0), 'E', ''),
-    'silencioso_D': (43.0, 'E', ''),
-}
+# Valores, origem e fontes em ../parametros.json, o mesmo arquivo que o app lê.
+# Origem: F fabricante, M medido no STEP, C calculado, I inferido, E estimado, P proposto.
+with open(os.path.join(os.path.dirname(__file__), '..', 'parametros.json'), encoding='utf-8') as _f:
+    PARAMETROS = {k: (tuple(v['valor']) if isinstance(v['valor'], list) else v['valor'], v['origem'], v['nota'])
+                  for k, v in json.load(_f).items()}
 
 
 def posicao_pino(m, i, theta):

@@ -3,7 +3,7 @@
 uso: python -I vista.py <pasta_das_camadas> <pasta_de_saida> [--cru]
 A pasta de entrada vem de `render/camadas.py` (geral e mecanismo) e de `gerar.py movimento <pasta> 128`.
 Para cada vista saem: <vista>.rsi (manifesto, lido por native/vk_engine/render2d/vista.hpp), <vista>.webp
-(atlas de cor) e <vista>_ids.png (um byte por pixel: 1 + índice da peça). Com --cru saem também os pixels
+(atlas de cor), <vista>_ids.png e <vista>.ids.z (um byte por pixel: 1 + índice da peça). Com --cru saem também os pixels
 brutos (.rgba pré-multiplicado e .ids), usados no teste no computador. Requer Pillow.
 """
 import io
@@ -13,6 +13,7 @@ import os
 import re
 import struct
 import sys
+import zlib
 
 from PIL import Image, ImageChops
 
@@ -120,6 +121,8 @@ def gravar(nome, camadas, tela_w, tela_h):
         f.write(dados)
     cor.save(os.path.join(SAIDA, nome + '.webp'), 'WEBP', quality=90, method=6, exact=False)
     ids.save(os.path.join(SAIDA, nome + '_ids.png'), 'PNG', optimize=True)
+    with open(os.path.join(SAIDA, nome + '.ids.z'), 'wb') as f:  # o que o app lê: os bytes exatos, comprimidos
+        f.write(zlib.compress(ids.tobytes(), 9))
     if CRU:
         r, g, b, a = cor.split()
         pre = Image.merge('RGBA', [ImageChops.multiply(r, a), ImageChops.multiply(g, a), ImageChops.multiply(b, a), a])

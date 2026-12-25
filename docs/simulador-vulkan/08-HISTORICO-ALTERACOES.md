@@ -476,3 +476,13 @@ O proprietário autorizou só a análise documental e geométrica do Maneurop MT
 - **Verificado:** 9 testes nativos no lavapipe, sem mensagens das Validation Layers; vistas reais desenhadas pelo motor e conferidas visualmente; prévia reaberta em Chromium sem erros.
 - **Não verificado:** nada no aparelho (quadros, memória, toque, zoom); compilação Android local.
 - **Sem** código do app, BCCT, Canvas, APK, publicação ou merge. Próximo passo: revisão dos textos; depois a integração no app.
+
+---
+
+## [2B.4-B: textos e vista no aplicativo, M5] — 2026-12-25
+
+- **Autor:** Claude Code, com autorização do Júlio para incluir os textos no app com ajustes, sem APK, merge ou publicação.
+- **Resultado:** classificação de origem por extenso e em cores, fonte em cada item, dependência dos cálculos, “Aprofundar”; vista do compressor de referência pelo cartão do compressor, com as imagens no APK. `modelagem/parametros.json` passou a ser a fonte única das medidas (o modelo 3D gera o mesmo resultado). Retirada a margem “±20 %”, que não tinha fundamento.
+- **Marca:** termos do fabricante não licenciam o nome nem o conteúdo; verificar antes de distribuir ([`24`](24-TEXTOS-INSPECAO.md) §4).
+- **Verificado:** `npm test` 1320/1320, `npm run build`, `ctest` 9/9; Kotlin, testes de unidade, lint e biblioteca nativa do Android compilados, sem gerar APK.
+- **Não verificado:** aparência e uso no aparelho (cartão, etiquetas, controles, imagens, desempenho).
