@@ -2,6 +2,7 @@ import { useEffect, useState } from 'preact/hooks';
 import { codigoValido, lerEndereco, ouvirEnvioRelogio, ponteRelogio, type Andamento, type EstadoRelogio } from '../relogio/ponte';
 import { buscarVersaoRelogio, type VersaoRelogio } from '../relogio/versoes';
 import { Icone } from './comp/Icone';
+import { RegistroRelogio } from './RelogioRegistro';
 
 /** Preferências desta tela: versões de teste e se já pareou pela depuração sem fio. */
 const CHAVE = 'refrigeracao.relogio.v1';
@@ -148,6 +149,8 @@ export function RelogioTela() {
           <span>Mostrar versões de teste</span>
         </label>
       </section>
+
+      <RegistroRelogio />
 
       <DepuracaoSemFio nova={nova} ocupado={ocupado} andamento={via === 'wifi' ? andamento : null}
         aoComecar={() => { setVia('wifi'); setAndamento({ etapa: 'baixando', fracao: 0, mensagem: 'Baixando a versão nova…' }); }}

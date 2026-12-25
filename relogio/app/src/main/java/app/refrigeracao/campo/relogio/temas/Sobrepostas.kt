@@ -214,7 +214,7 @@ private fun Limites(fechar: () -> Unit) {
     }
 }
 
-/** Vácuo (meta, duração, modo), estanqueidade e elevação. */
+/** Vácuo (meta, duração, modo) e estanqueidade. */
 @Composable
 private fun AjustesTestes(fechar: () -> Unit) {
     val a = LocalContexto.current.monitor.ajustes
@@ -227,9 +227,6 @@ private fun AjustesTestes(fechar: () -> Unit) {
         Passo("Duração do ensaio", "${a.estanqDuracaoMin} min", { a.estanqDuracaoMin = (a.estanqDuracaoMin - 5).coerceAtLeast(5) }, { a.estanqDuracaoMin = (a.estanqDuracaoMin + 5).coerceAtMost(1440) })
         Passo("Queda máxima", "${F.um(a.estanqLimite)} psi", { a.estanqLimite = (a.estanqLimite - 1).coerceAtLeast(1.0) }, { a.estanqLimite += 1 })
         Chave("Medir no lado de alta", a.estanqLado == "HP") { a.estanqLado = if (it) "HP" else "LP" }
-        Secao("Elevação do vácuo")
-        Passo("Tempo isolado", "${a.elevDuracaoMin} min", { a.elevDuracaoMin = (a.elevDuracaoMin - 1).coerceAtLeast(1) }, { a.elevDuracaoMin = (a.elevDuracaoMin + 1).coerceAtMost(120) })
-        Passo("Subida máxima", "${a.elevLimite.toInt()} mícron", { a.elevLimite = (a.elevLimite - 50).coerceAtLeast(50.0) }, { a.elevLimite += 50 })
     }
 }
 

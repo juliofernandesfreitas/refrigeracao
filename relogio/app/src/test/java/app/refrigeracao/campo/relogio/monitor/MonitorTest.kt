@@ -5,7 +5,6 @@ import app.refrigeracao.campo.relogio.dados.Manifold
 import app.refrigeracao.campo.relogio.dados.Vacuometro
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
-import org.junit.Assert.assertNull
 import org.junit.Assert.assertTrue
 import org.junit.Test
 
@@ -100,23 +99,6 @@ class MonitorTest {
         val m = novo()
         m.registrar(l(micron = 900.0), 0); m.registrar(l(micron = 700.0), 30_000)
         assertEquals(-200.0, m.vacuo.tendencia(30_000)!!, 1e-6)
-    }
-
-    @Test fun elevacaoExigeIsolamentoEDetectaPerda() {
-        val m = novo()
-        m.ajustes.elevLimite = 500.0
-        m.registrar(l(micron = 400.0), 0)
-        assertFalse(m.elevacao.alternar(0))
-        m.elevacao.isolada = true
-        assertTrue(m.elevacao.alternar(0))
-        m.registrar(l(micron = 600.0), 60_000)
-        assertEquals(200.0, m.elevacao.delta()!!, 1e-6)
-        assertEquals(200.0, m.elevacao.taxa(60_000)!!, 1e-6)
-        m.registrar(l(micron = 950.0), 120_000)
-        assertEquals(EstadoTeste.Reprovado, m.elevacao.estado)
-        assertTrue(m.alertas.eventos.any { it.chave == "elev.perda" })
-        m.elevacao.zerar()
-        assertNull(m.elevacao.inicial)
     }
 
     @Test fun ajustesGravamSozinhos() {

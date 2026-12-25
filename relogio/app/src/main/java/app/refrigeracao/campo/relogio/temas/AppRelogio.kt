@@ -16,11 +16,13 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
+import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.focus.FocusRequester
 import androidx.compose.ui.focus.focusRequester
 import androidx.compose.ui.input.rotary.onRotaryScrollEvent
 import app.refrigeracao.campo.relogio.tema.PontosPagina
+import app.refrigeracao.campo.relogio.temas.comum.AvisoComando
 import app.refrigeracao.campo.relogio.temas.comum.Moldura
 import app.refrigeracao.campo.relogio.temas.comum.PontosCurvos
 import app.refrigeracao.campo.relogio.temas.garmin.PaginaGarmin
@@ -42,14 +44,14 @@ fun PaginaDoTema(tema: TemaId, p: Pagina) {
     }
 }
 
-/** Moldura e pontinhos de página de um tema (por cima das páginas). */
+/** Moldura e pontinhos de página de um tema (por cima das páginas). No alicate a borda é o arco da escala. */
 @Composable
 fun AcabamentoDoTema(tema: TemaId, pagina: Int) {
     CompositionLocalProvider(LocalEstilo provides Estilos.de(tema)) {
         Box(Modifier.fillMaxSize()) {
             if (tema == TemaId.ORIGINAL) PontosPagina(Pagina.entries.size, pagina)
             else if (tema == TemaId.LEITURA) PontosCurvos(Pagina.entries.size, pagina)
-            else { Moldura(); PontosCurvos(Pagina.entries.size, pagina) }
+            else { if (Pagina.entries[pagina] != Pagina.Alicate) Moldura(); PontosCurvos(Pagina.entries.size, pagina) }
         }
     }
 }
@@ -105,6 +107,7 @@ fun AppRelogio(contexto: (Acoes) -> Contexto, paginaInicial: Int = 0, abrirAtual
                 PaginaDoTema(tema, Pagina.entries[i])
             }
             AcabamentoDoTema(tema, paginas.currentPage)
+            AvisoComando(Modifier.align(Alignment.Center))
             sobreposta?.let { s ->
                 BackHandler { sobreposta = null }
                 TelaSobreposta(s) { sobreposta = null }

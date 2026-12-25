@@ -6,7 +6,9 @@ def shaderAssets = { String type -> layout.buildDirectory.dir("generated/refsim-
 
 // APK montado no GitHub a partir de um ramo que não é a main: instala ao lado do Refrigeração, como
 // "Refri Teste", com dados próprios. Mesma regra do APK_DE_TESTE em vite.config.ts.
-def apkDeTeste = System.getenv("GITHUB_ACTIONS") == "true" && System.getenv("GITHUB_REF_NAME") != "main"
+// Montagem pedida à mão (workflow_dispatch) fica com o nome normal: o relógio só conversa com um app de mesmo nome e chave.
+def apkDeTeste = System.getenv("GITHUB_ACTIONS") == "true" && System.getenv("GITHUB_REF_NAME") != "main" &&
+        System.getenv("GITHUB_EVENT_NAME") != "workflow_dispatch"
 
 // APK experimental do Vulkan ("Refrigeração Vulkan", sufixo .vulkanteste, ícone laranja): instala ao lado do
 // app principal e é atualizado por cima dele mesmo. Montado por tools/simulador/apk-vulkan-teste.sh, sempre com a

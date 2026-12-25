@@ -16,6 +16,8 @@ export interface SituacaoVacuometro {
   leitura: LeituraTesto | null;
   /** Hora (ms) da última leitura. */
   quando: number | null;
+  /** Hora (ms) da última pressão: as temperaturas chegam à parte e não fazem a pressão ser nova. */
+  quandoVacuo: number | null;
   aparelho: string | null;
   erro: string | null;
   /** A conexão caiu e o app está tentando voltar sozinho. */
@@ -29,7 +31,7 @@ const espera = (ms: number) => new Promise<void>((r) => setTimeout(r, ms));
 const mesmoMac = (a: string, b: string) => a.replace(/[^0-9a-f]/gi, '').toUpperCase() === b.replace(/[^0-9a-f]/gi, '').toUpperCase();
 
 export class VacuometroAoVivo {
-  private s: SituacaoVacuometro = { estado: 'parado', leitura: null, quando: null, aparelho: null, erro: null, reconectando: false };
+  private s: SituacaoVacuometro = { estado: 'parado', leitura: null, quando: null, quandoVacuo: null, aparelho: null, erro: null, reconectando: false };
   private iniciado = false;
   private id: string | null = null;
   private vez = 0;
@@ -96,7 +98,7 @@ export class VacuometroAoVivo {
     this.montador = new MontadorTesto();
     this.acumulada = LEITURA_TESTO_VAZIA;
     this.confirmado = -1;
-    this.mudar({ estado: 'conectando', erro: null, leitura: null, quando: null, aparelho: 'testo 552' });
+    this.mudar({ estado: 'conectando', erro: null, leitura: null, quando: null, quandoVacuo: null, aparelho: 'testo 552' });
     try {
       if (!this.iniciado) { await this.ble.initialize(); this.iniciado = true; }
       if (!(await this.ble.isEnabled())) await this.ble.requestEnable();
@@ -155,7 +157,9 @@ export class VacuometroAoVivo {
       this.acumulada = nova;
       // Uma atualização por ciclo: na pressão (a medida principal) e no ΔT (último do ciclo).
       if (m.nome === 'VacuumPressure' || m.nome === 'DifferentialTemperature' || !this.lendo()) {
-        { this.funcionou = true; this.mudar({ estado: 'lendo', reconectando: false, leitura: { ...nova }, quando: Date.now() }); }
+        this.funcionou = true;
+        const agora = Date.now();
+        this.mudar({ estado: 'lendo', reconectando: false, leitura: { ...nova }, quando: agora, ...(m.nome === 'VacuumPressure' && { quandoVacuo: agora }) });
       }
     }
   }

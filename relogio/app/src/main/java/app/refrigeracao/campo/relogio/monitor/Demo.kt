@@ -3,6 +3,7 @@ package app.refrigeracao.campo.relogio.monitor
 import app.refrigeracao.campo.relogio.dados.Leituras
 import app.refrigeracao.campo.relogio.dados.LeiturasDemo
 import app.refrigeracao.campo.relogio.dados.Vacuometro
+import java.util.Locale
 import kotlin.math.exp
 import kotlin.math.sin
 
@@ -12,7 +13,7 @@ import kotlin.math.sin
  * Nunca é usado quando há leitura do celular.
  */
 object Demo {
-    fun leituras(agora: Long, inicio: Long, monitor: Monitor?): Leituras {
+    fun leituras(agora: Long, inicio: Long): Leituras {
         val t = (agora - inicio) / 1000.0
         val base = LeiturasDemo.manifold!!
         val m = base.copy(
@@ -25,14 +26,11 @@ object Demo {
             superaquecimento = r1(base.superaquecimento!! + 0.3 * sin(t / 29.0)),
             subresfriamento = r1(base.subresfriamento!! + 0.3 * sin(t / 31.0)),
         )
-        // Evacuação simulada (cai de ~5.000 para ~300 mícron); com a bomba isolada no teste de elevação, sobe devagar.
-        val e = monitor?.elevacao
-        val micron = if (e != null && e.inicial != null && e.estado == EstadoTeste.Rodando) {
-            e.inicial!! + 0.6 * (e.cronometro.ms(agora) / 1000.0)
-        } else {
-            300 + 4700 * exp(-t / 240.0) + 6 * sin(t / 3.0)
-        }
-        return Leituras(agora, m, Vacuometro(true, micron.toInt().toDouble(), LeiturasDemo.vacuometro!!.bateria))
+        // Evacuação simulada: cai de ~5.000 para ~300 mícron.
+        val micron = 300 + 4700 * exp(-t / 240.0) + 6 * sin(t / 3.0)
+        val corrente = Math.round((12.6 + 0.5 * sin(t / 19.0) + 0.1 * sin(t / 3.7)) * 100) / 100.0
+        val alicate = LeiturasDemo.alicate!!.copy(valor = corrente, texto = String.format(Locale.forLanguageTag("pt-BR"), "%.2f", corrente))
+        return Leituras(agora, m, Vacuometro(true, micron.toInt().toDouble(), LeiturasDemo.vacuometro!!.bateria), alicate)
     }
 
     private fun r1(x: Double) = Math.round(x * 10) / 10.0
