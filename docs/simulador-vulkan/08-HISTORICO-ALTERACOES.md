@@ -65,3 +65,21 @@ Todas as alterações relevantes do projeto Simulador Vulkan são registradas aq
 - **Erros encontrados e corrigidos:** teste de host misturava cabeçalhos Bionic do NDK com glibc → criado *shim* que expõe só `vulkan/` e `vk_video/`; `./gradlew` executado na raiz → executar dentro de `android/`; `502` transitório do GitHub em push anterior → nova tentativa bem-sucedida.
 - **Pendências:** `REV-07` aberta; teste no Galaxy S25 Ultra físico; gatilho do CI e instalação de NDK/CMake no runner; Partes seguintes da V0.1 (SurfaceView, swapchain, 2D/3D mínimos, SwappyVk, DeviceLost, Compute).
 - **Situação:** Aguardando autorização para a **V0.1 — Parte 2**.
+
+---
+
+## [V0.1 — Parte 2] — 2026-12-25 — `SurfaceView`, *Swapchain*, *Pre-rotation*, 2D Mínimo e Ciclo de Vida (PoC de Laboratório)
+
+- **Branch:** `claude/zealous-maxwell-3om0h6` (a partir de `feat/simulador-vulkan` em `3075d01`)
+- **Agente:** Claude Code
+- **Escopo:** somente a Parte 2 (ADR-011). Sem `SwappyVk`, ADPF em uso, 3D, Vulkan Compute, motores científicos ou merge na `main`. BCCT, BLE, Wear OS e `RefrigerationCanvas` não alterados. Plano em [`planos/2026-12-24-v01-parte2.md`](./planos/2026-12-24-v01-parte2.md).
+- **Criados:**
+  - `native/vk_engine/rhi/` (`context`, `swapchain`, `surface_policy`, `vma_impl`), `render2d/` (`tube_renderer`, `tube_path`, `camera2d`), `runtime/` (`engine`, `spsc_queue`, `frame_stats`, `pipeline_cache_file`);
+  - `native/shaders/tube.{vert,frag}`, `native/cmake/CompileShaders.cmake`, `native/third_party/CMakeLists.txt`;
+  - `native/tests/` (`test_check.hpp`, `vk_test_support.hpp`, `vk_engine_logic_test`, `vk_render_test`, `vk_engine_surface_test`);
+  - `SimuladorSurfaceHost.kt`, `src/ui/simulador/native/TestePocVulkan.tsx`.
+- **Modificados:** `native/CMakeLists.txt`, `jni_entry.cpp`, `NativeVulkanBridge.kt`, `SimuladorVulkanPlugin.kt`, `android/app/build.gradle`, `abi_version.hpp` e `vk_capabilities.hpp` (estágio `V0.1-parte2-surface-2d`), `ponteVulkan.ts`, `SimulatorScreen.tsx`, `tests/simulador-vulkan-ponte.test.ts`, documentos `04`, `05`, `06`, `08`, `09`.
+- **Resultados:** ver a tabela de [`06-VALIDACAO-E-TESTES.md`](./06-VALIDACAO-E-TESTES.md) §2.
+- **Erros encontrados e corrigidos:** pontas das setas de fluxo serrilhadas no zoom (teste novo de salto entre pixels).
+- **Ambiente:** o `jitpack.io` (dependência `libadb-android`, já existente) foi liberado na rede do ambiente remoto, com aprovação do responsável; o Maven Central foi acessado pelo espelho do Google, por um *init script* fora do repositório.
+- **Pendências:** teste no Galaxy S25 Ultra físico; `REV-07`; CI; conflitos com a `main`.

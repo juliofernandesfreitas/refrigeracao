@@ -70,3 +70,19 @@ Este documento é **cumulativo e imutável**. Decisões anteriores nunca são ap
   2. Adotar **Kotlin `2.2.21`** no módulo `android/app` (paridade com `relogio/`) e **`ANDROID_STL=c++_shared`** consistente com AGDK `SwappyVk`;
   3. Validar alinhamento ELF **16 KB** em **todas** as bibliotecas `.so` empacotadas (próprias e transitivas) já na PoC 02B;
   4. Respeitar `WindowInsets` (*edge-to-edge* Android 15/16) no `SurfaceView` e manter espaço de picking desacoplado da matriz de *pre-rotation* Vulkan.
+
+---
+
+## ADR-011 — V0.1 Parte 2: Motor 2D Portátil, *Thread* de Desenho e PoC de Laboratório
+- **Data:** 2026-12-25
+- **Status:** Implementada e verificada no computador; validação em aparelho físico pendente
+- **Contexto:** A Parte 2 aguardava autorização (`09-HANDOFF.md` §16). O responsável pediu para continuar exatamente do ponto em que o desenvolvimento foi interrompido; o agente tratou esse pedido como autorização **apenas** da Parte 2. Os demais itens não autorizados continuam valendo.
+- **Decisão:**
+  1. Motor em `native/vk_engine/{rhi,render2d,runtime}`, sem `jni.h` nem `android/*`: o mesmo código roda no aparelho e nos testes do computador (lavapipe + *Validation Layers* + `VK_EXT_headless_surface`). O JNI só cria a `VkSurfaceKHR` e repassa comandos;
+  2. `volk` (`vulkan-sdk-1.3.275.0`) e VMA (`v3.2.1`) por `FetchContent` com SHA-256. GLM e `SwappyVk` ficam para quando forem usados;
+  3. GLSL 4.60 compilado para SPIR-V pelo CMake (`glslc` + `spirv-opt`) e empacotado em `assets/shaders/`;
+  4. Tubo por distância assinada (SDF) em **um** passe: os trechos são tangentes e se sobrepõem em meio pixel, sem fresta visível nas emendas;
+  5. Uma *thread* de desenho por motor; `surfaceDestroyed` bloqueia até a superfície ser solta; falha em tempo de desenho é lida por sondagem de 1 Hz e fecha a PoC, sem nova tentativa (a política completa de `DEVICE_LOST` fica para parte posterior);
+  6. A PoC abre em tela cheia sobre a WebView, só pelo botão do Laboratório. `rendererReady` continua `false` e a ABI continua `1` (apenas campos e métodos novos, como `pocAvailable`);
+  7. Os ponteiros globais do `volk` não são exportados pela `.so` (`--exclude-libs,ALL`).
+- **Consequências:** a `librefrigeracao_sim.so` de *release* passou de ~57 KB para ~222 KB; compilar os testes do computador agora exige `glslc`, `spirv-opt`, um driver Vulkan (lavapipe serve) e as *Validation Layers*.
