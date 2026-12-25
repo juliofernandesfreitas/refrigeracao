@@ -67,6 +67,8 @@ fun EstanqueidadeNovo() {
     val c = LocalContexto.current
     val t = c.monitor.estanqueidade
     val rodando = t.cronometro.rodando
+    val falta = t.semLeitura || t.estado == EstadoTeste.Inconclusivo
+    val corSit = if (falta) e.cor.aviso else Color.White
     val restante = F.crono(t.restanteMs(c.agora) / 1000L)
     val decorrido = F.crono(t.cronometro.segundos(c.agora))
     val atual = t.atual()
@@ -80,6 +82,7 @@ fun EstanqueidadeNovo() {
             SAMSUNG_03 -> T("Estanqueidade", 5.5f, peso = FontWeight.Medium)
             else -> Cabecalho("Estanqueidade", voltar = e.id != GARMIN_01 && e.id != GARMIN_03, tituloCw = 5.3f)
         }
+        if (falta && e.id == SAMSUNG_04) T(sit, 3.8f, cor = e.cor.aviso, peso = FontWeight.Bold)
         Esp(0.7f)
         when (e.id) {
             SAMSUNG_01 -> {
@@ -91,7 +94,7 @@ fun EstanqueidadeNovo() {
                             TA(valorUnidade(F.um(t.p0 ?: atual), "psi", 0.62f), 4.7f, peso = FontWeight.Bold)
                         }
                     }
-                    Pilula(if (rodando) "Em Teste" else sit, Color.White, lerp(Color.Black, e.cor.baixa, 0.55f), borda = e.cor.baixaClara, tamanhoCw = 3.5f, horizCw = 2.4f, modifier = Modifier.toque(alternar))
+                    Pilula(if (rodando && !t.semLeitura) "Em Teste" else sit, Color.White, lerp(Color.Black, if (falta) e.cor.aviso else e.cor.baixa, 0.55f), borda = if (falta) e.cor.aviso else e.cor.baixaClara, tamanhoCw = 3.5f, horizCw = 2.4f, modifier = Modifier.toque(alternar))
                 }
                 T(restante, 11.5f, Modifier.toque(alternar), peso = FontWeight.Bold)
                 GraficoTeste(Modifier.width(76.2f.cw).height(20.4f.cw), 5)
@@ -207,7 +210,7 @@ fun EstanqueidadeNovo() {
                     Icone(Ic.Cronometro, 8.4f, e.cor.acento, traco = 2.2f); EspH(1.9f)
                     Column {
                         T(restante, 8.4f, peso = FontWeight.Bold, italico = true)
-                        T(if (rodando) "Teste em andamento" else sit, 2.4f)
+                        T(if (rodando && !t.semLeitura) "Teste em andamento" else sit, 2.4f, cor = corSit)
                     }
                 }
                 Esp(0.7f)
@@ -244,7 +247,7 @@ fun EstanqueidadeNovo() {
                 Esp(1.2f)
                 Row(verticalAlignment = Alignment.CenterVertically) {
                     Column {
-                        T(if (rodando) "Teste em andamento" else sit, 2.6f)
+                        T(if (rodando && !t.semLeitura) "Teste em andamento" else sit, 2.6f, cor = corSit)
                         T(decorrido, 7.7f, peso = FontWeight.Bold)
                     }
                     EspH(2.9f)
@@ -287,8 +290,10 @@ fun VacuometroNovo() {
     val c = LocalContexto.current
     val v = c.monitor.vacuo
     val micron = v.micron()
-    val tempo = F.crono(v.tempoMostrado(c.agora) / 1000L)
+    val tempo = F.crono(v.tempoMostrado(c.agora))
     val rodando = v.cronometro.rodando
+    val falta = v.semLeitura || v.estado == EstadoTeste.Inconclusivo
+    val corSit = if (falta) e.cor.aviso else Color.White
     val alternar = { v.alternar(c.agora) }
     val zerar = { v.zerar() }
     val ajustes = { c.acoes.abrir(Sobreposta.AjustesTestes) }
@@ -299,6 +304,8 @@ fun VacuometroNovo() {
             SAMSUNG_03 -> T("Vacuômetro", 5.5f, peso = FontWeight.Medium)
             else -> Cabecalho("Vacuômetro", voltar = e.id != GARMIN_01 && e.id != GARMIN_03, tituloCw = 5.3f)
         }
+        // Estes temas não têm lugar para a situação: ela aparece só quando falta leitura.
+        if (falta && e.id !in listOf(SAMSUNG_01, SAMSUNG_03, GARMIN_01)) T(situacaoVacuo(c), 3.8f, cor = e.cor.aviso, peso = FontWeight.Bold)
         val tamanho = when (e.id) { SAMSUNG_01 -> 72f; SAMSUNG_03 -> 66f; SAMSUNG_02 -> 66f; SAMSUNG_04 -> 68f; GARMIN_01 -> 66f; else -> 64f }
         // Arcos de 220° (Samsung 01/03) deixam mais vão embaixo do que os mostradores de 270°.
         val corte = if (e.id == SAMSUNG_01 || e.id == SAMSUNG_03) 0.8f else 0.87f
@@ -341,7 +348,7 @@ fun VacuometroNovo() {
         }
         Box(Modifier.padding(top = 0.0f.cw)) {
             when (e.id) {
-                SAMSUNG_01 -> BarraCrono(tempo, rodando, alternar, zerar, legenda = situacaoVacuo(c).replace("Em evacuação", "Evacuação"), variante = Rodape.BarraCrono, larguraCw = 52.8f, tempoCw = 4.8f)
+                SAMSUNG_01 -> BarraCrono(tempo, rodando, alternar, zerar, legenda = situacaoVacuo(c).replace("Em evacuação", "Evacuação"), corLegenda = if (falta) e.cor.aviso else null, variante = Rodape.BarraCrono, larguraCw = 52.8f, tempoCw = 4.8f)
                 SAMSUNG_02 -> Column(horizontalAlignment = Alignment.CenterHorizontally) {
                     Row(Modifier.border(1.dp, e.cor.baixaClara, RoundedCornerShape(50)).padding(horizontal = 2.9f.cw, vertical = 0.5f.cw), verticalAlignment = Alignment.CenterVertically) {
                         Icone(Ic.Cronometro, 3.8f, Color.White); EspH(1.2f); T(tempo, 4.6f, peso = FontWeight.Medium)
@@ -354,7 +361,7 @@ fun VacuometroNovo() {
                 }
                 SAMSUNG_03 -> Column(horizontalAlignment = Alignment.CenterHorizontally) {
                     BarraCrono(tempo, rodando, alternar, zerar, variante = Rodape.BarraCrono, larguraCw = 52.8f, tempoCw = 5.0f)
-                    T(situacaoVacuo(c), 3.4f, Modifier.padding(top = 0.7f.cw))
+                    T(situacaoVacuo(c), 3.4f, Modifier.padding(top = 0.7f.cw), cor = corSit)
                 }
                 SAMSUNG_04 -> BarraCrono(tempo, rodando, alternar, zerar, variante = Rodape.BarraCrono, larguraCw = 48.0f, tempoCw = 5.3f, mostrarParar = false)
                 SAMSUNG_05 -> BarraCrono(tempo, rodando, alternar, zerar, variante = Rodape.PilulaLaranja, larguraCw = 45.6f, tempoCw = 4.8f)
@@ -371,7 +378,7 @@ fun VacuometroNovo() {
                     }
                     Esp(0.7f)
                     Row(Modifier.border(1.dp, e.cor.acento, RoundedCornerShape(50)).padding(horizontal = 2.4f.cw, vertical = 0.2f.cw), verticalAlignment = Alignment.CenterVertically) {
-                        Icone(Ic.Vacuo, 3.1f, e.cor.acento); EspH(0.7f); T(situacaoVacuo(c), 3.0f)
+                        Icone(Ic.Vacuo, 3.1f, e.cor.acento); EspH(0.7f); T(situacaoVacuo(c), 3.0f, cor = corSit)
                     }
                 }
                 GARMIN_03 -> BarraCrono(tempo, rodando, alternar, zerar, variante = Rodape.ContornoLaranja, larguraCw = 40.8f, tempoCw = 5.3f)
@@ -397,6 +404,8 @@ fun ElevacaoNovo() {
     val sit = situacaoElevacao(c).first
     val tempo = F.crono(el.cronometro.segundos(c.agora))
     val rodando = el.cronometro.rodando
+    val falta = el.semLeitura || el.estado == EstadoTeste.Inconclusivo
+    val corSit = if (falta) e.cor.aviso else Color.White
     val alternar = { alternarElevacao(c) }
     val zerar = { zerarElevacao(c) }
     val deltaTxt = if (d == null) "--" else F.sinal(d).substringBefore(',')
@@ -411,6 +420,7 @@ fun ElevacaoNovo() {
             SAMSUNG_03 -> T("Elevação", 5.5f, peso = FontWeight.Medium)
             else -> Cabecalho("Elevação", voltar = e.id != GARMIN_01 && e.id != GARMIN_03, tituloCw = 5.3f)
         }
+        if (falta && e.id in listOf(SAMSUNG_03, GARMIN_01, GARMIN_05)) T(sit, 3.8f, cor = e.cor.aviso, peso = FontWeight.Bold)
         Esp(0.7f)
         when (e.id) {
             SAMSUNG_01 -> {
@@ -434,7 +444,7 @@ fun ElevacaoNovo() {
                     }
                 }
                 Esp(1.0f)
-                BarraCrono(tempo, rodando, alternar, zerar, legenda = sit, variante = Rodape.BarraCrono, larguraCw = 48.0f, tempoCw = 4.6f)
+                BarraCrono(tempo, rodando, alternar, zerar, legenda = sit, corLegenda = if (falta) e.cor.aviso else null, variante = Rodape.BarraCrono, larguraCw = 48.0f, tempoCw = 4.6f)
             }
             SAMSUNG_02 -> {
                 Icone(Ic.Montanha, 10.8f, Color.White, traco = 1.5f)
@@ -451,7 +461,7 @@ fun ElevacaoNovo() {
                 Esp(1.2f)
                 Row(Modifier.width(55.2f.cw).height(11.5f.cw).cartao(e.cor.baixa, forcaTom = 0.8f).toque(alternar), verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.Center) {
                     Icone(if (rodando) Ic.Pausa else Ic.Play, 4.3f, e.cor.baixaClara); EspH(1.7f)
-                    Column(horizontalAlignment = Alignment.CenterHorizontally) { T(sit, 3.2f); T(tempo, 5.0f, peso = FontWeight.Bold) }
+                    Column(horizontalAlignment = Alignment.CenterHorizontally) { T(sit, 3.2f, cor = corSit); T(tempo, 5.0f, peso = FontWeight.Bold) }
                 }
             }
             SAMSUNG_03 -> {
@@ -483,7 +493,7 @@ fun ElevacaoNovo() {
                 }
                 Esp(0.7f)
                 Row(Modifier.toque(alternar), verticalAlignment = Alignment.CenterVertically) {
-                    Icone(Ic.Info, 3.8f, Color.White); EspH(1.2f); T("$sit · $tempo", 3.4f)
+                    Icone(Ic.Info, 3.8f, Color.White); EspH(1.2f); T("$sit · $tempo", 3.4f, cor = corSit)
                 }
             }
             SAMSUNG_05 -> {
@@ -500,7 +510,7 @@ fun ElevacaoNovo() {
                 }
                 Esp(1.4f)
                 Row(Modifier.border(1.dp, e.cor.acento, RoundedCornerShape(2.4f.cw)).padding(horizontal = 3.1f.cw, vertical = 1.0f.cw).toque(alternar), verticalAlignment = Alignment.CenterVertically) {
-                    Icone(Ic.Info, 3.8f, e.cor.acento); EspH(1.4f); T("$sit | $tempo", 3.6f)
+                    Icone(Ic.Info, 3.8f, e.cor.acento); EspH(1.4f); T("$sit | $tempo", 3.6f, cor = corSit)
                 }
             }
             GARMIN_01 -> {
@@ -531,7 +541,7 @@ fun ElevacaoNovo() {
                 Esp(1.2f)
                 Row(Modifier.toque(alternar), verticalAlignment = Alignment.CenterVertically) {
                     Icone(Ic.Info, 4.3f, e.cor.acento); EspH(1.4f)
-                    Column { T("$sit · $tempo", 3.5f, alinhar = androidx.compose.ui.text.style.TextAlign.Start); T("Bomba isolada do sistema.", 3.5f, alinhar = androidx.compose.ui.text.style.TextAlign.Start) }
+                    Column { T("$sit · $tempo", 3.5f, cor = corSit, alinhar = androidx.compose.ui.text.style.TextAlign.Start); T("Bomba isolada do sistema.", 3.5f, alinhar = androidx.compose.ui.text.style.TextAlign.Start) }
                 }
             }
             else -> { // GARMIN_05

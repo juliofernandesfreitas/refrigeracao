@@ -52,6 +52,7 @@ import app.refrigeracao.campo.relogio.temas.novos.quando
 import app.refrigeracao.campo.relogio.temas.novos.situacaoElevacao
 import app.refrigeracao.campo.relogio.temas.novos.situacaoEstanq
 import app.refrigeracao.campo.relogio.temas.novos.situacaoVacuo
+import app.refrigeracao.campo.relogio.temas.novos.nivelVacuo
 import app.refrigeracao.campo.relogio.temas.novos.zerarElevacao
 
 /*
@@ -124,7 +125,7 @@ private fun Tela(titulo: String, conteudo: @Composable ColumnScope.() -> Unit) {
             Modifier.align(Alignment.BottomCenter).padding(bottom = 12f.cw)
                 .background(Color.Black, RoundedCornerShape(50)).border(1.5.dp, Ambar, RoundedCornerShape(50))
                 .padding(horizontal = 3f.cw, vertical = 1.2f.cw),
-        ) { T("Sem sinal do celular", 5f, cor = Ambar, peso = FontWeight.Bold) }
+        ) { T(c.textoSemSinal, 5f, cor = Ambar, peso = FontWeight.Bold) }
     }
 }
 
@@ -310,8 +311,8 @@ private fun Vacuometro() {
     val meta = v.metaAtingida()
     Tela("Vácuo") {
         Grande("Mícrons", F.micron(v.micron()), "µ", Verde, tamanho = NUMERO_UNICO, corValor = if (meta) Verde else Color.White)
-        Situacao(situacaoVacuo(c), if (meta || v.concluido) Nivel.Ok else Nivel.Info)
-        T(F.crono(v.tempoMostrado(c.agora) / 1000L), 9f, Modifier.cabeNaTela(), peso = FontWeight.Bold)
+        Situacao(situacaoVacuo(c), nivelVacuo(c))
+        T(F.crono(v.tempoMostrado(c.agora)), 9f, Modifier.cabeNaTela(), peso = FontWeight.Bold)
         Esp(1.2f)
         BotoesTeste(v.cronometro.rodando, { v.alternar(System.currentTimeMillis()) }, { v.zerar() })
         Dica("detalhes")

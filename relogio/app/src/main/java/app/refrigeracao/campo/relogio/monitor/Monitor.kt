@@ -5,7 +5,24 @@ import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableLongStateOf
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.setValue
+import app.refrigeracao.campo.relogio.dados.AjustesCelular
 import app.refrigeracao.campo.relogio.dados.Leituras
+import app.refrigeracao.campo.relogio.dados.TestesCelular
+import org.json.JSONObject
+import java.util.UUID
+
+/** Quem faz os testes agora. */
+enum class FonteTestes {
+    /** Sem celular: números de exemplo, e o próprio relógio simula os testes. */
+    Demonstracao,
+    /** Os testes rodam no celular; o relógio só mostra e manda comandos. */
+    Celular,
+    /** O app do celular ainda não sabe fazer os testes. */
+    CelularAntigo,
+}
+
+/** Por onde os comandos saem para o celular (Data Layer no relógio, lista nos testes). */
+fun interface EnviaComando { fun enviar(json: String) }
 
 /**
  * Tudo o que o relógio acompanha, num lugar só e fora das telas: histórico, estatísticas, cronômetro de
@@ -29,6 +46,23 @@ class Monitor(val ajustes: Ajustes) {
     /** Qual estatística o Manifold 02 mostra (toca para trocar). */
     var estatisticaMostrada by mutableStateOf(0)
 
+    var fonte by mutableStateOf(FonteTestes.Demonstracao)
+        private set
+    var envia: EnviaComando? = null
+    /** Recado curto sobre o último comando ("Confirmando…", "Não começou: …"). */
+    var aviso by mutableStateOf<String?>(null)
+        private set
+    private var avisoAte = 0L
+
+    private class Pendente(val id: String, val teste: String, val acao: String, val estado: EstadoTeste, val em: Long)
+    private var pendente: Pendente? = null
+    private var ajustesEnviados: AjustesCelular? = null
+    private var ajustesEm = 0L
+
+    /** Tem teste andando no celular (ele segue mesmo se o relógio perder o sinal). */
+    val testeNoCelular: Boolean get() = fonte == FonteTestes.Celular &&
+        listOf(estanqueidade.estado, vacuo.estado, elevacao.estado).any { it == EstadoTeste.Rodando }
+
     fun atual(c: Canal): Double? = ultima?.valor(c)
 
     fun registrar(l: Leituras, agora: Long) {
@@ -38,8 +72,79 @@ class Monitor(val ajustes: Ajustes) {
         tique(agora)
     }
 
+    /** Pacote do celular: leituras e, se o app dele já souber, o estado dos testes. */
+    fun receberDoCelular(l: Leituras, agora: Long) {
+        if (fonte == FonteTestes.Demonstracao) {
+            // Chegou leitura de verdade: nada da demonstração pode ficar misturado.
+            estanqueidade.limpar(); vacuo.limpar(); elevacao.limpar(); elevacao.isolada = false
+            alertas.limpar(); alertas.ativas.clear(); historico.limpar()
+        }
+        fonte = if (l.testes != null) FonteTestes.Celular else FonteTestes.CelularAntigo
+        ultima = l
+        if (ajustes.registro) historico.adicionar(l, agora)
+        alertas.avaliar(l, agora, avisar = l.testes == null)
+        l.testes?.let { aplicar(it, agora) }
+        tique(agora)
+    }
+
+    private fun aplicar(t: TestesCelular, agora: Long) {
+        estanqueidade.espelhar(t.estanqueidade, agora)
+        vacuo.espelhar(t.vacuo, agora)
+        elevacao.espelhar(t.elevacao, agora)
+        alertas.juntar(t.eventos)
+        pendente?.let { p ->
+            val r = t.ultimoComando?.takeIf { it.id == p.id }
+            // Um ajuste mandado logo depois pode tomar o lugar da resposta: a mudança de estado também confirma.
+            if (r != null || estadoDe(p.teste) != p.estado) {
+                pendente = null; aviso = null
+                if (r != null && !r.ok) avisar(r.motivo ?: "O celular recusou", agora)
+            }
+        }
+        if (t.ajustes == AjustesCelular.de(ajustes)) ajustesEnviados = null else mandarAjustes(agora)
+    }
+
+    private fun estadoDe(teste: String) = when (teste) {
+        "estanqueidade" -> estanqueidade.estado
+        "vacuo" -> vacuo.estado
+        else -> elevacao.estado
+    }
+
+    /** Pede ao celular. Só vale quando ele confirmar; enquanto espera, outro toque não manda de novo. */
+    internal fun comandar(teste: String, acao: String, estado: EstadoTeste, agora: Long): Boolean {
+        if (fonte == FonteTestes.CelularAntigo) { avisar("Atualize o app do celular", agora); return false }
+        val saida = envia
+        if (saida == null || pendente != null) return false
+        if (AjustesCelular.de(ajustes) != (ajustesEnviados ?: ultima?.testes?.ajustes)) mandarAjustes(agora)
+        val p = Pendente(novoId(), teste, acao, estado, agora)
+        pendente = p
+        aviso = "Confirmando…"
+        saida.enviar(JSONObject().put("id", p.id).put("t", agora).put("tipo", "teste").put("teste", teste).put("acao", acao).toString())
+        return true
+    }
+
+    /** Os ajustes são os do relógio. Manda quando mudam e repete se o celular não pegou. */
+    private fun mandarAjustes(agora: Long) {
+        val a = AjustesCelular.de(ajustes)
+        if (a == ajustesEnviados && agora - ajustesEm < SEM_RESPOSTA_MS) return
+        ajustesEnviados = a; ajustesEm = agora
+        envia?.enviar(JSONObject().put("id", novoId()).put("t", agora).put("tipo", "ajustes").put("ajustes", a.json()).toString())
+    }
+
+    private fun novoId() = UUID.randomUUID().toString().take(8)
+
+    private fun avisar(texto: String, agora: Long) { aviso = texto; avisoAte = agora + AVISO_MS }
+
     /** Chamado a cada segundo: confere fim de contagens e limites dos testes. */
     fun tique(agora: Long) {
+        val p = pendente
+        if (p != null) {
+            if (agora - p.em >= SEM_RESPOSTA_MS) {
+                pendente = null
+                avisar(if (p.acao == "iniciar") "Não começou: sem resposta do celular" else "Sem resposta do celular", agora)
+            }
+        } else if (aviso != null && agora >= avisoAte) aviso = null
+        // Com o celular, quem julga é ele.
+        if (fonte != FonteTestes.Demonstracao) return
         estanqueidade.tique(agora)
         vacuo.tique(agora)
         elevacao.tique(agora)
@@ -53,6 +158,10 @@ class Monitor(val ajustes: Ajustes) {
     }
 
     companion object {
+        /** Sem confirmação do celular neste tempo, o comando não valeu. */
+        const val SEM_RESPOSTA_MS = 8_000L
+        const val AVISO_MS = 6_000L
+
         @Volatile private var unico: Monitor? = null
 
         /** Um monitor por processo, com os ajustes gravados no relógio. */

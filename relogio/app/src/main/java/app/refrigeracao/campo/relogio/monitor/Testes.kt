@@ -4,9 +4,19 @@ import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableLongStateOf
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.setValue
+import app.refrigeracao.campo.relogio.dados.SituacaoCelular
 import kotlin.math.abs
 
-enum class EstadoTeste { Pronto, Rodando, Pausado, Aprovado, Reprovado }
+enum class EstadoTeste {
+    Pronto, Rodando, Pausado, Aprovado, Reprovado,
+    /** Faltou leitura demais: o celular não tem como julgar. */
+    Inconclusivo;
+
+    val terminado: Boolean get() = this == Aprovado || this == Reprovado || this == Inconclusivo
+
+    /** O que o botão principal pede ao celular. */
+    internal val acao: String get() = when (this) { Rodando -> "pausar"; Pausado -> "retomar"; else -> "iniciar" }
+}
 
 /**
  * Teste de estanqueidade: com o sistema pressurizado (nitrogênio), grava a pressão inicial P0 e acompanha a
@@ -21,12 +31,17 @@ class Estanqueidade(private val m: Monitor) {
     var inicio by mutableLongStateOf(0L)
         private set
     private var avisouQueda = false
+    /** Leitura do fim do teste, quando ele rodou no celular: o resultado não muda depois. */
+    private var final by mutableStateOf<Double?>(null)
+    /** O celular está sem a leitura do instrumento agora. */
+    var semLeitura by mutableStateOf(false)
+        private set
 
     val canal: Canal get() = if (m.ajustes.estanqLado == "LP") Canal.LP else Canal.HP
     val duracaoMs: Long get() = m.ajustes.estanqDuracaoMin * 60_000L
     val limite: Double get() = m.ajustes.estanqLimite
 
-    fun atual(): Double? = m.atual(canal)
+    fun atual(): Double? = final ?: m.atual(canal)
     fun delta(): Double? { val a = atual(); val b = p0; return if (a == null || b == null) null else a - b }
     /** Estabilidade em %: 100 % = pressão igual à inicial. */
     fun estabilidade(): Double? { val d = delta(); val b = p0; return if (d == null || b == null || b <= 0) null else (100.0 * (1 - abs(d) / b)).coerceIn(0.0, 100.0) }
@@ -35,10 +50,11 @@ class Estanqueidade(private val m: Monitor) {
 
     /** Liga, pausa e retoma. Começar precisa de uma leitura de pressão. */
     fun alternar(agora: Long): Boolean {
+        if (m.fonte != FonteTestes.Demonstracao) return m.comandar("estanqueidade", estado.acao, estado, agora)
         when (estado) {
-            EstadoTeste.Pronto, EstadoTeste.Aprovado, EstadoTeste.Reprovado -> {
+            EstadoTeste.Pronto, EstadoTeste.Aprovado, EstadoTeste.Reprovado, EstadoTeste.Inconclusivo -> {
                 val p = atual() ?: return false
-                zerar(); p0 = p; inicio = agora; cronometro.iniciar(agora); estado = EstadoTeste.Rodando
+                limpar(); p0 = p; inicio = agora; cronometro.iniciar(agora); estado = EstadoTeste.Rodando
             }
             EstadoTeste.Rodando -> { cronometro.pausar(agora); estado = EstadoTeste.Pausado }
             EstadoTeste.Pausado -> { cronometro.iniciar(agora); estado = EstadoTeste.Rodando }
@@ -46,7 +62,19 @@ class Estanqueidade(private val m: Monitor) {
         return true
     }
 
-    fun zerar() { cronometro.zerar(); estado = EstadoTeste.Pronto; p0 = null; avisouQueda = false }
+    fun zerar(agora: Long = System.currentTimeMillis()) {
+        if (m.fonte == FonteTestes.Demonstracao) limpar() else if (estado != EstadoTeste.Pronto) m.comandar("estanqueidade", "zerar", estado, agora)
+    }
+
+    internal fun limpar() { cronometro.zerar(); estado = EstadoTeste.Pronto; p0 = null; avisouQueda = false; final = null; semLeitura = false }
+
+    /** O teste roda no celular: copia o que ele mandou. */
+    internal fun espelhar(s: SituacaoCelular, agora: Long) {
+        estado = s.estado; p0 = s.inicial; inicio = s.inicio ?: 0L; semLeitura = s.semLeitura
+        final = s.atual.takeIf { s.estado.terminado }
+        cronometro.teto = duracaoMs
+        cronometro.definir(s.decorridoMs, agora.takeIf { s.estado == EstadoTeste.Rodando })
+    }
 
     fun tique(agora: Long) {
         if (estado != EstadoTeste.Rodando) return
@@ -83,6 +111,17 @@ class Vacuo(private val m: Monitor) {
     var concluido by mutableStateOf(false)
         private set
     private var avisouMeta = false
+    /** Estado que veio do celular; null quando o teste é do próprio relógio (demonstração). */
+    private var espelho by mutableStateOf<EstadoTeste?>(null)
+    var semLeitura by mutableStateOf(false)
+        private set
+
+    val estado: EstadoTeste get() = espelho ?: when {
+        concluido -> if (metaAtingida()) EstadoTeste.Aprovado else EstadoTeste.Reprovado
+        cronometro.rodando -> EstadoTeste.Rodando
+        cronometro.pausado -> EstadoTeste.Pausado
+        else -> EstadoTeste.Pronto
+    }
 
     val meta: Double get() = m.ajustes.vacuoMeta
     val regressivo: Boolean get() = m.ajustes.vacuoModo == "REGRESSIVO"
@@ -103,11 +142,22 @@ class Vacuo(private val m: Monitor) {
         if (regressivo) ((duracaoMs - cronometro.ms(agora)).coerceAtLeast(0L) + 999L) / 1000L else cronometro.segundos(agora)
 
     fun alternar(agora: Long) {
-        if (concluido) zerar()
+        if (m.fonte != FonteTestes.Demonstracao) { m.comandar("vacuo", estado.acao, estado, agora); return }
+        if (concluido) limpar()
         cronometro.alternar(agora)
     }
 
-    fun zerar() { cronometro.zerar(); concluido = false; avisouMeta = false }
+    fun zerar(agora: Long = System.currentTimeMillis()) {
+        if (m.fonte == FonteTestes.Demonstracao) limpar() else if (estado != EstadoTeste.Pronto) m.comandar("vacuo", "zerar", estado, agora)
+    }
+
+    internal fun limpar() { cronometro.zerar(); concluido = false; avisouMeta = false; espelho = null; semLeitura = false }
+
+    internal fun espelhar(s: SituacaoCelular, agora: Long) {
+        espelho = s.estado; concluido = s.estado.terminado; semLeitura = s.semLeitura
+        cronometro.teto = if (regressivo) duracaoMs else Long.MAX_VALUE
+        cronometro.definir(s.decorridoMs, agora.takeIf { s.estado == EstadoTeste.Rodando })
+    }
 
     fun mudarModo(regressivo: Boolean) { m.ajustes.vacuoModo = if (regressivo) "REGRESSIVO" else "CRONO" }
 
@@ -141,19 +191,26 @@ class Elevacao(private val m: Monitor) {
         private set
     var inicial by mutableStateOf<Double?>(null)
         private set
+    private var final by mutableStateOf<Double?>(null)
+    var semLeitura by mutableStateOf(false)
+        private set
 
     val limite: Double get() = m.ajustes.elevLimite
     val duracaoMs: Long get() = m.ajustes.elevDuracaoMin * 60_000L
 
-    fun atual(): Double? = m.atual(Canal.MICRON)
+    fun atual(): Double? = final ?: m.atual(Canal.MICRON)
     fun delta(): Double? { val a = atual(); val b = inicial; return if (a == null || b == null) null else a - b }
     /** Mícron por minuto desde o isolamento. */
     fun taxa(agora: Long): Double? { val d = delta() ?: return null; val min = cronometro.ms(agora) / 60_000.0; return if (min < 0.05) null else d / min }
 
     /** Começar exige a bomba isolada e uma leitura do vacuômetro. */
     fun alternar(agora: Long): Boolean {
+        if (m.fonte != FonteTestes.Demonstracao) {
+            if (!isolada && estado.acao == "iniciar") return false
+            return m.comandar("elevacao", estado.acao, estado, agora)
+        }
         when (estado) {
-            EstadoTeste.Pronto, EstadoTeste.Aprovado, EstadoTeste.Reprovado -> {
+            EstadoTeste.Pronto, EstadoTeste.Aprovado, EstadoTeste.Reprovado, EstadoTeste.Inconclusivo -> {
                 if (!isolada) return false
                 val v = atual() ?: return false
                 cronometro.zerar(); inicial = v; cronometro.iniciar(agora); estado = EstadoTeste.Rodando
@@ -164,7 +221,20 @@ class Elevacao(private val m: Monitor) {
         return true
     }
 
-    fun zerar() { cronometro.zerar(); estado = EstadoTeste.Pronto; inicial = null }
+    fun zerar(agora: Long = System.currentTimeMillis()) {
+        if (m.fonte == FonteTestes.Demonstracao) limpar() else if (estado != EstadoTeste.Pronto) m.comandar("elevacao", "zerar", estado, agora)
+    }
+
+    internal fun limpar() { cronometro.zerar(); estado = EstadoTeste.Pronto; inicial = null; final = null; semLeitura = false }
+
+    internal fun espelhar(s: SituacaoCelular, agora: Long) {
+        // Teste em andamento só existe com a bomba isolada; zerou, volta a perguntar.
+        if (s.estado != EstadoTeste.Pronto) isolada = true else if (estado != EstadoTeste.Pronto) isolada = false
+        estado = s.estado; inicial = s.inicial; semLeitura = s.semLeitura
+        final = s.atual.takeIf { s.estado.terminado }
+        cronometro.teto = duracaoMs
+        cronometro.definir(s.decorridoMs, agora.takeIf { s.estado == EstadoTeste.Rodando })
+    }
 
     fun tique(agora: Long) {
         if (estado != EstadoTeste.Rodando) return

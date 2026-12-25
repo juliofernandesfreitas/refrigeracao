@@ -16,11 +16,13 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
+import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.focus.FocusRequester
 import androidx.compose.ui.focus.focusRequester
 import androidx.compose.ui.input.rotary.onRotaryScrollEvent
 import app.refrigeracao.campo.relogio.tema.PontosPagina
+import app.refrigeracao.campo.relogio.temas.comum.AvisoComando
 import app.refrigeracao.campo.relogio.temas.comum.Moldura
 import app.refrigeracao.campo.relogio.temas.comum.PontosCurvos
 import app.refrigeracao.campo.relogio.temas.garmin.PaginaGarmin
@@ -105,6 +107,7 @@ fun AppRelogio(contexto: (Acoes) -> Contexto, paginaInicial: Int = 0, abrirAtual
                 PaginaDoTema(tema, Pagina.entries[i])
             }
             AcabamentoDoTema(tema, paginas.currentPage)
+            AvisoComando(Modifier.align(Alignment.Center))
             sobreposta?.let { s ->
                 BackHandler { sobreposta = null }
                 TelaSobreposta(s) { sobreposta = null }

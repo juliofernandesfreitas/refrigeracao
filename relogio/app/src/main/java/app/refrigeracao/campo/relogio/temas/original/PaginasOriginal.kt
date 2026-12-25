@@ -97,7 +97,7 @@ fun PaginaOriginal(p: Pagina) {
 @Composable
 private fun Tela(titulo: String, detalhe: String?, corpo: @Composable androidx.compose.foundation.layout.ColumnScope.() -> Unit) {
     val c = LocalContexto.current
-    TelaHud(titulo, c.hora, c.ligado, c.demo, detalhe, semSinal = c.semSinal, corpo = corpo)
+    TelaHud(titulo, c.hora, c.ligado, c.demo, detalhe, semSinal = c.semSinal, textoSemSinal = c.textoSemSinal, corpo = corpo)
 }
 
 private val Contexto.nomeManifold: String get() = (m?.nome ?: "Hulter HT5EF").replace("Hulter ", "Hulter · ").uppercase()
@@ -379,12 +379,21 @@ private fun Estanqueidade() {
         Column(Modifier.width(60f.cw).padding(top = 0.6f.cw)) {
             Divisoria()
             Row(Modifier.padding(vertical = 0.5f.cw), verticalAlignment = Alignment.CenterVertically) {
-                Rotulo(if (t.estado == EstadoTeste.Pronto) "Tempo de ensaio" else rotuloEstado(t.estado), Modifier.weight(1f))
+                RotuloTeste(t.estado, t.semLeitura, "Tempo de ensaio", Modifier.weight(1f))
                 Numero(Formato.cronometro(t.cronometro.segundos(c.agora)), 5f, Cores.texto, espacamentoEm = -0.05f)
             }
         }
         BotoesTeste(t.estado == EstadoTeste.Rodando, t.estado == EstadoTeste.Pausado, { t.alternar(System.currentTimeMillis()) }, { t.zerar() })
     }
+}
+
+/** Nome do tempo ou situação do teste; o que falta leitura vai em âmbar. */
+@Composable
+private fun RotuloTeste(e: EstadoTeste, semLeitura: Boolean, tempo: String, modifier: Modifier) = when {
+    semLeitura -> Rotulo("Sem leitura", modifier, cor = Cores.alerta)
+    e == EstadoTeste.Pronto -> Rotulo(tempo, modifier)
+    e == EstadoTeste.Inconclusivo -> Rotulo(rotuloEstado(e), modifier, cor = Cores.alerta)
+    else -> Rotulo(rotuloEstado(e), modifier)
 }
 
 private fun rotuloEstado(e: EstadoTeste) = when (e) {
@@ -393,6 +402,7 @@ private fun rotuloEstado(e: EstadoTeste) = when (e) {
     EstadoTeste.Pausado -> "Pausado"
     EstadoTeste.Aprovado -> "Aprovado"
     EstadoTeste.Reprovado -> "Reprovado"
+    EstadoTeste.Inconclusivo -> "Faltou leitura"
 }
 
 // ------------------------------------------------------------ 6. Vacuômetro
@@ -434,8 +444,12 @@ private fun Vacuometro() {
                 Icone(Ic.Engrenagem, 3f, Cores.textoApagado, traco = 1.4f)
             }
         }
-        Numero(Formato.cronometro(v.tempoMostrado(c.agora)), 4.6f, if (v.concluido) Cores.vacuo else Cores.texto, Modifier.padding(top = 0.4f.cw), espacamentoEm = -0.05f)
-        BotoesTeste(v.cronometro.rodando, v.cronometro.pausado, { v.alternar(System.currentTimeMillis()) }, { v.zerar() })
+        when {
+            v.estado == EstadoTeste.Inconclusivo -> Rotulo("Faltou leitura", cor = Cores.alerta)
+            v.semLeitura -> Rotulo("Sem leitura", cor = Cores.alerta)
+        }
+        Numero(Formato.cronometro(v.tempoMostrado(c.agora)), 4.6f, if (v.estado == EstadoTeste.Aprovado) Cores.vacuo else Cores.texto, Modifier.padding(top = 0.4f.cw), espacamentoEm = -0.05f)
+        BotoesTeste(v.cronometro.rodando, v.estado == EstadoTeste.Pausado, { v.alternar(System.currentTimeMillis()) }, { v.zerar() })
     }
 }
 
@@ -466,7 +480,7 @@ private fun Elevacao() {
         Column(Modifier.width(60f.cw).padding(top = 0.4f.cw)) {
             Divisoria()
             Row(Modifier.padding(vertical = 0.5f.cw), verticalAlignment = Alignment.CenterVertically) {
-                Rotulo(if (e.estado == EstadoTeste.Pronto || e.estado == EstadoTeste.Rodando) "Tempo isolado" else rotuloEstado(e.estado), Modifier.weight(1f))
+                RotuloTeste(if (e.estado == EstadoTeste.Rodando) EstadoTeste.Pronto else e.estado, e.semLeitura, "Tempo isolado", Modifier.weight(1f))
                 Numero(Formato.cronometro(e.cronometro.segundos(c.agora)), 5f, Cores.texto, espacamentoEm = -0.05f)
             }
         }

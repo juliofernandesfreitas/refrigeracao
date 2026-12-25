@@ -16,6 +16,8 @@ data class Evento(
     /** Valor medido e limite, para as telas que mostram "193,0 psi (limite: 180,0)". */
     val valor: String? = null,
     val limite: String? = null,
+    /** Identifica o evento entre pacotes, para não entrar nem avisar duas vezes. */
+    val id: String = "$chave-$momento",
 )
 
 /**
@@ -28,9 +30,14 @@ class Alertas(private val ajustes: Ajustes) {
     val ativas = mutableStateListOf<String>()
     var aoAvisar: ((Evento) -> Unit)? = null
 
-    fun avaliar(l: Leituras, agora: Long) {
+    /** Vindos do celular até este momento já foram apagados pelo técnico. */
+    private var limpoAte = Long.MIN_VALUE
+
+    /** [avisar] falso: só marca o que está fora do limite (os eventos vêm prontos do celular). */
+    fun avaliar(l: Leituras, agora: Long, avisar: Boolean = true) {
         if (!ajustes.alertasAtivos) { ativas.clear(); return }
         val m = l.manifold ?: return
+        this.avisar = avisar
         checar("hpMax", m.pAlta, { it > ajustes.limiteHpMax }, Nivel.Perigo, "Pressão alta (HP)", agora, "psi", ajustes.limiteHpMax, "limite")
         checar("lpMin", m.pBaixa, { it < ajustes.limiteLpMin }, Nivel.Aviso, "Pressão baixa (LP)", agora, "psi", ajustes.limiteLpMin, "mín.")
         checar("shMin", m.superaquecimento, { it < ajustes.limiteShMin }, Nivel.Aviso, "Superaquecimento baixo", agora, "K", ajustes.limiteShMin, "mín.", "SH")
@@ -38,6 +45,8 @@ class Alertas(private val ajustes: Ajustes) {
         checar("scMin", m.subresfriamento, { it < ajustes.limiteScMin }, Nivel.Aviso, "Sub-resfriamento baixo", agora, "K", ajustes.limiteScMin, "mín.", "SC")
         checar("scMax", m.subresfriamento, { it > ajustes.limiteScMax }, Nivel.Aviso, "Sub-resfriamento alto", agora, "K", ajustes.limiteScMax, "limite", "SC")
     }
+
+    private var avisar = true
 
     private fun checar(
         chave: String, valor: Double?, fora: (Double) -> Boolean, nivel: Nivel, titulo: String, agora: Long,
@@ -48,6 +57,7 @@ class Alertas(private val ajustes: Ajustes) {
         val estava = chave in ativas
         if (agoraFora && !estava) {
             ativas.add(chave)
+            if (!avisar) return
             val v = "${um(valor)} $unidade"
             val lim = "${um(limite)} $unidade"
             val det = (if (sigla != null) "$sigla: " else "") + v
@@ -64,7 +74,13 @@ class Alertas(private val ajustes: Ajustes) {
         aoAvisar?.invoke(e)
     }
 
-    fun limpar() { eventos.clear() }
+    /** Eventos do celular (o mais novo primeiro): entra só o que ainda não está na lista. */
+    fun juntar(doCelular: List<Evento>) {
+        val conhecidos = eventos.mapTo(HashSet()) { it.id }
+        doCelular.asReversed().forEach { if (it.momento > limpoAte && it.id !in conhecidos) publicar(it) }
+    }
+
+    fun limpar() { eventos.maxOfOrNull { it.momento }?.let { limpoAte = maxOf(limpoAte, it) }; eventos.clear() }
 
     /** Alertas de perigo/aviso na lista (o número do selo). */
     val contagem: Int get() = eventos.count { it.nivel == Nivel.Perigo || it.nivel == Nivel.Aviso }

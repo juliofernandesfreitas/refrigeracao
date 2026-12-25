@@ -21,6 +21,7 @@ import androidx.compose.foundation.layout.offset
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
+import androidx.compose.foundation.layout.widthIn
 import androidx.compose.foundation.layout.requiredSize
 import androidx.compose.foundation.layout.wrapContentHeight
 import androidx.compose.foundation.shape.CircleShape
@@ -288,7 +289,18 @@ fun SemSinal(modifier: Modifier = Modifier) {
     Box(
         modifier.background(Color.Black.copy(alpha = 0.82f), RoundedCornerShape(50)).border(1.dp, e.cor.aviso, RoundedCornerShape(50))
             .padding(horizontal = 3f.cw, vertical = 1f.cw),
-    ) { T("Sem sinal do celular", 3.2f, cor = e.cor.aviso, peso = FontWeight.Bold) }
+    ) { T(LocalContexto.current.textoSemSinal, 3.2f, cor = e.cor.aviso, peso = FontWeight.Bold) }
+}
+
+/** Recado sobre o comando mandado ao celular; some sozinho. Vale para todos os temas. */
+@Composable
+fun AvisoComando(modifier: Modifier = Modifier) {
+    val texto = LocalContexto.current.monitor.aviso ?: return
+    val ambar = Color(0xFFFFC043)
+    Box(
+        modifier.widthIn(max = 66f.cw).background(Color.Black.copy(alpha = 0.92f), RoundedCornerShape(3.5f.cw)).border(1.5.dp, ambar, RoundedCornerShape(3.5f.cw))
+            .padding(horizontal = 3.5f.cw, vertical = 1.6f.cw),
+    ) { T(texto, 4.4f, cor = ambar, peso = FontWeight.Bold, maxLinhas = 2) }
 }
 
 @Composable fun Esp(cw: Float) = Spacer(Modifier.height(cw.cw))
@@ -503,6 +515,7 @@ fun BarraCrono(
     zerar: () -> Unit,
     modifier: Modifier = Modifier,
     legenda: String? = null,
+    corLegenda: Color? = null,
     variante: app.refrigeracao.campo.relogio.temas.Rodape = LocalEstilo.current.painelRodape,
     larguraCw: Float = 46f,
     tempoCw: Float = 4.4f,
@@ -523,7 +536,7 @@ fun BarraCrono(
             BotaoCirculo(icPausa, azulBotao(e), Color.White, 6.6f * k, aoTocar = alternar)
             Column(Modifier.weight(1f), horizontalAlignment = Alignment.CenterHorizontally) {
                 T(tempo, tempoCw, cor = Color.White, peso = FontWeight.Medium)
-                if (legenda != null) T(legenda, 2.3f * k, cor = Color(0xFFC9D2E0))
+                if (legenda != null) T(legenda, 2.3f * k, cor = corLegenda ?: Color(0xFFC9D2E0))
             }
             if (mostrarParar) BotaoCirculo(Ic.Parar, cinzaBotao, Color.White, 6.6f * k, aoTocar = zerar) else EspH(6.6f * k)
         }

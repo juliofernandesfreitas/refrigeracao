@@ -12,6 +12,8 @@ data class Leituras(
     val vacuometro: Vacuometro? = null,
     /** Chegou pela internet (4G ou Wi-Fi, via Google), não pelo Bluetooth: vem mais devagar. */
     val internet: Boolean = false,
+    /** Testes e alertas, que rodam no celular (celular antigo não manda). */
+    val testes: TestesCelular? = null,
 )
 
 data class Manifold(

@@ -40,6 +40,8 @@ class Contexto(
     val m: Manifold? get() = leituras.manifold
     val micron: Double? get() = leituras.vacuometro?.micron
     val semSinal: Boolean get() = !demo && !ligado
+    /** Sem sinal, o teste que está no celular não para. */
+    val textoSemSinal: String get() = if (monitor.testeNoCelular) "Sem sinal, teste segue no celular" else "Sem sinal do celular"
     /** Recebendo pela internet (4G ou Wi-Fi do relógio), sem Bluetooth. */
     val pelaInternet: Boolean get() = ligado && !demo && leituras.internet
     /** "Conectado", "Pela internet", "Demonstração" ou "Sem sinal". */

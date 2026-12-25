@@ -25,6 +25,7 @@ import androidx.compose.ui.platform.LocalDensity
 import app.refrigeracao.campo.relogio.atualizacao.AtualizarActivity
 import app.refrigeracao.campo.relogio.atualizacao.Atualizador
 import app.refrigeracao.campo.relogio.dados.Celular
+import app.refrigeracao.campo.relogio.dados.Comandos
 import app.refrigeracao.campo.relogio.dados.LeiturasDemo
 import app.refrigeracao.campo.relogio.dados.OuvinteCelular
 import app.refrigeracao.campo.relogio.monitor.Demo
@@ -48,6 +49,7 @@ class MainActivity : ComponentActivity() {
         contarVersaoAoCelular()
         val monitor = Monitor.de(this)
         monitor.alertas.aoAvisar = { e -> vibrar(e.nivel) }
+        monitor.envia = Comandos(this)
         setContent { TemaRelogio { Telas(monitor) } }
     }
 
@@ -88,7 +90,7 @@ class MainActivity : ComponentActivity() {
         val inicioDemo = remember { System.currentTimeMillis() }
 
         // Leitura nova do celular: entra no histórico, nas estatísticas, nos testes e nos alertas.
-        LaunchedEffect(recebidas) { recebidas?.let { monitor.registrar(it, System.currentTimeMillis()) } }
+        LaunchedEffect(recebidas) { recebidas?.let { monitor.receberDoCelular(it, System.currentTimeMillis()) } }
         // Relógio de 1 s: cronômetros, contagens e (sem celular) o link simulado da demonstração.
         LaunchedEffect(Unit) {
             var n = 0

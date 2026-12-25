@@ -19,6 +19,9 @@ object Celular {
     private val _ultimaChegada = MutableStateFlow(0L)
     val ultimaChegada: StateFlow<Long> = _ultimaChegada.asStateFlow()
 
+    /** De onde veio a última leitura (o nó do celular na Data Layer): é para lá que vão os comandos. */
+    @Volatile var no: String? = null
+
     /**
      * Mensagem mais velha que isto (pela hora que o celular pôs nela) não é "ao vivo": pela internet o Google pode
      * entregar atrasado ou fora de ordem, e número velho não pode aparecer como se fosse de agora.
@@ -73,12 +76,8 @@ object Celular {
                     bateria = v.numero("bateria")?.toInt(),
                 )
             },
+            // Campo estragado não pode apagar as leituras.
+            testes = o.optJSONObject("testes")?.let { t -> runCatching { TestesCelular.ler(t) }.getOrNull() },
         )
     }
-
-    private fun JSONObject.numero(chave: String): Double? =
-        if (!has(chave) || isNull(chave)) null else optDouble(chave).takeUnless { it.isNaN() }
-
-    private fun JSONObject.texto(chave: String): String? =
-        if (!has(chave) || isNull(chave)) null else optString(chave).ifBlank { null }
 }

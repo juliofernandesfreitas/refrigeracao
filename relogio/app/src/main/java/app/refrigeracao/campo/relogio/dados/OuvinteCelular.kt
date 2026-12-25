@@ -14,7 +14,10 @@ class OuvinteCelular : WearableListenerService() {
 
     override fun onMessageReceived(evento: MessageEvent) {
         when (evento.path) {
-            CAMINHO_LEITURAS -> Celular.receber(evento.data.decodeToString())
+            CAMINHO_LEITURAS -> {
+                Celular.no = evento.sourceNodeId
+                Celular.receber(evento.data.decodeToString())
+            }
         }
     }
 

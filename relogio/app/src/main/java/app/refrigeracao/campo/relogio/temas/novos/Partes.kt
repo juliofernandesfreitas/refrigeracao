@@ -276,10 +276,12 @@ fun icNivel(n: Nivel): Ic = when (n) {
 /** Situação do teste de estanqueidade, como as referências escrevem. */
 fun situacaoEstanq(c: Contexto): Pair<String, Nivel> {
     val t = c.monitor.estanqueidade
+    if (t.semLeitura) return "Sem leitura" to Nivel.Aviso
     return when (t.estado) {
         EstadoTeste.Pronto -> "Pronto" to Nivel.Info
         EstadoTeste.Aprovado -> "Aprovado" to Nivel.Ok
         EstadoTeste.Reprovado -> "Reprovado" to Nivel.Perigo
+        EstadoTeste.Inconclusivo -> "Faltou leitura" to Nivel.Aviso
         EstadoTeste.Pausado -> "Pausado" to Nivel.Aviso
         EstadoTeste.Rodando -> if (t.queda()) "Queda de pressão" to Nivel.Perigo else "Estável" to Nivel.Ok
     }
@@ -298,11 +300,23 @@ fun deltaTexto(c: Contexto): String {
 fun situacaoVacuo(c: Contexto): String {
     val v = c.monitor.vacuo
     return when {
+        v.semLeitura -> "Sem leitura"
+        v.estado == EstadoTeste.Inconclusivo -> "Faltou leitura"
+        v.estado == EstadoTeste.Reprovado -> "Acima da meta"
         v.concluido -> "Concluído"
         v.cronometro.rodando && v.metaAtingida() -> "Meta atingida"
         v.cronometro.rodando -> "Em evacuação"
         v.cronometro.iniciado -> "Pausado"
         else -> "Parado"
+    }
+}
+
+fun nivelVacuo(c: Contexto): Nivel {
+    val v = c.monitor.vacuo
+    return when {
+        v.semLeitura || v.estado == EstadoTeste.Inconclusivo || v.estado == EstadoTeste.Reprovado -> Nivel.Aviso
+        v.concluido || v.metaAtingida() -> Nivel.Ok
+        else -> Nivel.Info
     }
 }
 
@@ -313,13 +327,20 @@ fun alternarElevacao(c: Contexto) {
     el.alternar(c.agora)
 }
 
-fun zerarElevacao(c: Contexto) { c.monitor.elevacao.zerar(); c.monitor.elevacao.isolada = false }
+fun zerarElevacao(c: Contexto) {
+    val el = c.monitor.elevacao
+    el.zerar()
+    // Com teste no celular, a bomba volta a "ligada" quando ele confirmar.
+    if (el.estado == EstadoTeste.Pronto) el.isolada = false
+}
 
 /** Situação do teste de elevação. */
 fun situacaoElevacao(c: Contexto): Pair<String, Nivel> {
     val el = c.monitor.elevacao
     return when {
         !el.isolada -> "Bomba ligada" to Nivel.Info
+        el.semLeitura -> "Sem leitura" to Nivel.Aviso
+        el.estado == EstadoTeste.Inconclusivo -> "Faltou leitura" to Nivel.Aviso
         el.estado == EstadoTeste.Pronto -> "Bomba isolada" to Nivel.Info
         el.estado == EstadoTeste.Aprovado -> "Vácuo estável" to Nivel.Ok
         el.estado == EstadoTeste.Reprovado -> "Perda de vácuo" to Nivel.Perigo
