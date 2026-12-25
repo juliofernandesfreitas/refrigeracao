@@ -17,6 +17,17 @@ public:
     static constexpr float kMinZoom = 1.0F;
     static constexpr float kMaxZoom = 16.0F;
 
+    /** Tamanho do mundo desenhado; o padrao e o circuito sintetico da PoC. */
+    void setWorld(float width, float height) {
+        if (!(width > 0.0F) || !(height > 0.0F)) return;
+        worldW_ = width;
+        worldH_ = height;
+        zoom_ = 1.0F;
+        cx_ = width * 0.5F;
+        cy_ = height * 0.5F;
+        clampCenter();
+    }
+
     void resize(float width, float height) {
         if (!(width > 0.0F) || !(height > 0.0F)) return;
         width_ = width;
@@ -26,7 +37,7 @@ public:
 
     /** Pixels logicos por unidade de mundo. */
     [[nodiscard]] float scale() const {
-        return std::min(width_ / kWorldWidth, height_ / kWorldHeight) * zoom_;
+        return std::min(width_ / worldW_, height_ / worldH_) * zoom_;
     }
     [[nodiscard]] float zoom() const { return zoom_; }
     [[nodiscard]] Point2 center() const { return {cx_, cy_}; }
@@ -66,12 +77,14 @@ private:
     }
     void clampCenter() {
         const float s = scale();
-        cx_ = clampAxis(cx_, width_ * 0.5F / s, kWorldWidth);
-        cy_ = clampAxis(cy_, height_ * 0.5F / s, kWorldHeight);
+        cx_ = clampAxis(cx_, width_ * 0.5F / s, worldW_);
+        cy_ = clampAxis(cy_, height_ * 0.5F / s, worldH_);
     }
 
     float width_ = 1.0F;
     float height_ = 1.0F;
+    float worldW_ = kWorldWidth;
+    float worldH_ = kWorldHeight;
     float zoom_ = 1.0F;
     float cx_ = kWorldWidth * 0.5F;
     float cy_ = kWorldHeight * 0.5F;

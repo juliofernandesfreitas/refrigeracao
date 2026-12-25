@@ -3,6 +3,7 @@
 // Apoio so de teste: le os shaders compilados e desenha numa imagem fora da tela com leitura dos pixels.
 #include <volk.h>
 
+#include <cstdlib>
 #include <cstring>
 #include <fstream>
 #include <functional>
@@ -29,10 +30,43 @@ struct Shaders {
     refsim::render2d::ShaderCode view() const { return {vert, frag}; }
 };
 
-inline Shaders loadShaders() {
-    return {readSpirv(std::string(REFSIM_SHADER_DIR) + "/tube.vert.spv"),
-            readSpirv(std::string(REFSIM_SHADER_DIR) + "/tube.frag.spv")};
+inline Shaders loadShaders(const std::string& name = "tube") {
+    return {readSpirv(std::string(REFSIM_SHADER_DIR) + "/" + name + ".vert.spv"),
+            readSpirv(std::string(REFSIM_SHADER_DIR) + "/" + name + ".frag.spv")};
 }
+
+struct Image {
+    std::uint32_t width = 0, height = 0;
+    std::vector<std::uint8_t> rgba;
+    const std::uint8_t* at(std::uint32_t x, std::uint32_t y) const { return rgba.data() + (y * width + x) * 4U; }
+    int brightness(std::uint32_t x, std::uint32_t y) const {
+        const std::uint8_t* p = at(x, y);
+        return p[0] + p[1] + p[2];
+    }
+};
+
+/** Diferenca media por canal entre a imagem identidade e a girada, mapeando cada pixel logico. */
+double rotatedDifference(const Image& identity, const Image& rotated, VkSurfaceTransformFlagBitsKHR t) {
+    double total = 0.0;
+    for (std::uint32_t v = 0; v < identity.height; ++v) {
+        for (std::uint32_t u = 0; u < identity.width; ++u) {
+            std::uint32_t x = u, y = v;
+            if (t == VK_SURFACE_TRANSFORM_ROTATE_90_BIT_KHR) {
+                x = identity.height - 1 - v;
+                y = u;
+            } else if (t == VK_SURFACE_TRANSFORM_ROTATE_180_BIT_KHR) {
+                x = identity.width - 1 - u;
+                y = identity.height - 1 - v;
+            } else {
+                x = v;
+                y = identity.width - 1 - u;
+            }
+            for (int c = 0; c < 3; ++c) total += std::abs(identity.at(u, v)[c] - rotated.at(x, y)[c]);
+        }
+    }
+    return total / (static_cast<double>(identity.width) * identity.height * 3.0);
+}
+
 
 class Offscreen {
 public:

@@ -58,7 +58,20 @@ set(REFSIM_SHADER_OUTPUT_DIR "${CMAKE_CURRENT_BINARY_DIR}/shaders" CACHE PATH "D
 refsim_compile_shaders(refsim_shaders "${REFSIM_SHADER_OUTPUT_DIR}"
     "${CMAKE_CURRENT_SOURCE_DIR}/shaders/tube.vert"
     "${CMAKE_CURRENT_SOURCE_DIR}/shaders/tube.frag"
+    "${CMAKE_CURRENT_SOURCE_DIR}/shaders/scene.vert"
+    "${CMAKE_CURRENT_SOURCE_DIR}/shaders/scene.frag"
 )
+
+# Atlas do texto embutido no motor: fonte e metricas viajam juntas.
+set(REFSIM_GENERATED_DIR "${CMAKE_CURRENT_BINARY_DIR}/generated")
+add_custom_command(
+    OUTPUT "${REFSIM_GENERATED_DIR}/fonte_sdf_atlas.hpp"
+    COMMAND ${CMAKE_COMMAND} -E make_directory "${REFSIM_GENERATED_DIR}"
+    COMMAND ${CMAKE_COMMAND} "-DIN=${CMAKE_CURRENT_SOURCE_DIR}/assets/fonte_sdf.r8"
+            "-DOUT=${REFSIM_GENERATED_DIR}/fonte_sdf_atlas.hpp" -DNAME=kFonteSdfAtlas
+            -P "${CMAKE_CURRENT_SOURCE_DIR}/cmake/EmbedFile.cmake"
+    DEPENDS "${CMAKE_CURRENT_SOURCE_DIR}/assets/fonte_sdf.r8" "${CMAKE_CURRENT_SOURCE_DIR}/cmake/EmbedFile.cmake"
+    VERBATIM)
 
 # Falhas simuladas (perda da GPU): so em depuracao e nos testes; o release nem compila esse codigo.
 if(ANDROID)
@@ -71,13 +84,17 @@ add_library(refsim_engine STATIC
     "${CMAKE_CURRENT_SOURCE_DIR}/vk_engine/rhi/context.cpp"
     "${CMAKE_CURRENT_SOURCE_DIR}/vk_engine/rhi/gpu_timer.cpp"
     "${CMAKE_CURRENT_SOURCE_DIR}/vk_engine/rhi/vma_impl.cpp"
+    "${CMAKE_CURRENT_SOURCE_DIR}/vk_engine/render2d/renderer.cpp"
     "${CMAKE_CURRENT_SOURCE_DIR}/vk_engine/render2d/tube_renderer.cpp"
+    "${CMAKE_CURRENT_SOURCE_DIR}/vk_engine/render2d/scene_renderer.cpp"
+    "${REFSIM_GENERATED_DIR}/fonte_sdf_atlas.hpp"
     "${CMAKE_CURRENT_SOURCE_DIR}/vk_engine/rhi/swapchain.cpp"
     "${CMAKE_CURRENT_SOURCE_DIR}/vk_engine/runtime/engine.cpp"
 )
 # Avisos das bibliotecas de terceiros nao sao do projeto.
 set_source_files_properties("${CMAKE_CURRENT_SOURCE_DIR}/vk_engine/rhi/vma_impl.cpp" PROPERTIES COMPILE_OPTIONS "-w")
 target_include_directories(refsim_engine PUBLIC "${CMAKE_CURRENT_SOURCE_DIR}/vk_engine")
+target_include_directories(refsim_engine PRIVATE "${REFSIM_GENERATED_DIR}")
 find_package(Threads REQUIRED)
 target_link_libraries(refsim_engine PUBLIC refsim_volk refsim_vma Threads::Threads)
 set_target_properties(refsim_engine PROPERTIES POSITION_INDEPENDENT_CODE ON)
@@ -153,6 +170,11 @@ else()
     target_link_libraries(vk_engine_logic_test PRIVATE Threads::Threads)
     add_test(NAME vk_engine_logic_test COMMAND vk_engine_logic_test)
 
+    add_executable(vk_cena_test "${CMAKE_CURRENT_SOURCE_DIR}/tests/vk_cena_test.cpp")
+    target_include_directories(vk_cena_test PRIVATE "${CMAKE_CURRENT_SOURCE_DIR}/vk_engine")
+    target_compile_definitions(vk_cena_test PRIVATE "REFSIM_TEST_DATA=\"${CMAKE_CURRENT_SOURCE_DIR}/tests/dados\"")
+    add_test(NAME vk_cena_test COMMAND vk_cena_test)
+
     # Testes com GPU por software (lavapipe) e Validation Layers; exigem glslc e spirv-opt no computador.
     function(refsim_gpu_test name)
         add_executable(${name} "${CMAKE_CURRENT_SOURCE_DIR}/tests/${name}.cpp")
@@ -161,6 +183,8 @@ else()
         add_test(NAME ${name} COMMAND ${name})
     endfunction()
     refsim_gpu_test(vk_render_test)
+    refsim_gpu_test(vk_scene_render_test)
+    target_compile_definitions(vk_scene_render_test PRIVATE "REFSIM_TEST_DATA=\"${CMAKE_CURRENT_SOURCE_DIR}/tests/dados\"")
     refsim_gpu_test(vk_engine_surface_test)
     refsim_gpu_test(vk_engine_recovery_test)
 endif()
