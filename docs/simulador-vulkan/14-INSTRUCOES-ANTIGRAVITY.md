@@ -13,6 +13,8 @@ Duas tarefas, **nesta ordem**, cada uma numa branch própria. Nenhuma toca nos a
 
 **Mudança em relação a [`12`](./12-ANALISE-PROXIMAS-ETAPAS.md) §4.1:** a versão congelada passou de `316516d` para `ccb541a`, que já contém a Parte 3. Revisar a versão antiga gastaria a revisão em código que mudou; assim, uma passada só cobre tudo.
 
+**Mudou depois da versão congelada:** `bd8e420` impede o motor de gravar um cache de *pipeline* truncado pelo *driver* (`savePipelineCache`). A versão a revisar continua `ccb541a`; um achado sobre isso já está corrigido.
+
 **Fechamento da `REV-07`:** cada achado reproduzido ou refutado com evidência; altos e médios corrigidos com teste; aceite do proprietário. Concordância entre IAs não é validação. As correções são feitas pelo Claude Code, numa única passada.
 
 ---

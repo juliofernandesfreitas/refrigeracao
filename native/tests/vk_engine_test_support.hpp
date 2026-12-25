@@ -5,6 +5,7 @@
 
 #include <atomic>
 #include <chrono>
+#include <cstring>
 #include <functional>
 #include <string>
 #include <thread>
@@ -70,6 +71,21 @@ inline bool attach(Engine& engine, refsim::runtime::SurfaceFactory factory = hea
                    VkExtent2D size = {360, 780}) {
     engine.attachSurface(std::move(factory), size);
     return engine.waitCommands(5s) && engine.state() != EngineState::Failed;
+}
+
+/**
+ * O lavapipe do Mesa 26.2 grava os 32 bytes do cabecalho do cache, mas informa 20. Corrige so o tamanho, para o
+ * teste do cache valer nas duas versoes; o motor, por si, nao grava um cache assim (truncatedCacheIsNotSaved).
+ */
+inline VkResult cacheDataWithFullHeader(PFN_vkGetPipelineCacheData real, VkDevice device, VkPipelineCache cache,
+                                        std::size_t* size, void* data) {
+    constexpr std::uint32_t kHeader = sizeof(VkPipelineCacheHeaderVersionOne);
+    const std::size_t capacity = *size;
+    const VkResult result = real(device, cache, size, data);
+    std::uint32_t written = 0;
+    if (data != nullptr && capacity >= kHeader) std::memcpy(&written, data, sizeof(written));
+    if (result == VK_SUCCESS && written == kHeader && *size < kHeader) *size = kHeader;
+    return result;
 }
 
 }  // namespace test

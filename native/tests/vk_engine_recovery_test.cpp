@@ -46,6 +46,7 @@ std::atomic<int> waitFailures{0}, acquireFailures{0}, submitFailures{0}, present
 std::atomic<int> queryFailures{0}, idleFailures{0}, endFailures{0}, swapchainFailures{0};
 std::atomic<VkResult> failure{VK_ERROR_DEVICE_LOST};
 std::atomic<int> idleMs{0};
+std::atomic<bool> truncatedCache{false};
 std::atomic<int> idleCalls{0}, poolsAlive{0}, poolsCreated{0}, timestamps{0}, cacheReads{0}, surfacesDestroyed{0};
 std::mutex pushMutex;
 std::vector<float> lastView;  // largura, altura, escala, centro x, centro y
@@ -122,7 +123,9 @@ VKAPI_ATTR void VKAPI_CALL push(VkCommandBuffer c, VkPipelineLayout l, VkShaderS
 }
 VKAPI_ATTR VkResult VKAPI_CALL cacheData(VkDevice d, VkPipelineCache c, std::size_t* size, void* data) {
     ++cacheReads;
-    return realCacheData(d, c, size, data);
+    const VkResult result = cacheDataWithFullHeader(realCacheData, d, c, size, data);
+    if (truncatedCache && data != nullptr) *size = 20;
+    return result;
 }
 VKAPI_ATTR void VKAPI_CALL destroySurface(VkInstance i, VkSurfaceKHR s, const VkAllocationCallbacks* a) {
     ++surfacesDestroyed;
@@ -159,6 +162,7 @@ void reset() {
     queryFailures = idleFailures = endFailures = swapchainFailures = 0;
     failure = VK_ERROR_DEVICE_LOST;
     idleMs = 0;
+    truncatedCache = false;
     idleCalls = poolsAlive = poolsCreated = timestamps = cacheReads = surfacesDestroyed = 0;
 }
 
@@ -501,6 +505,23 @@ void pipelineCacheWrites() {
     std::filesystem::remove(path);
 }
 
+/** Um cache que o proprio motor recusaria ao abrir nao vai para o disco (o Mesa 26.2 informa 20 bytes). */
+void truncatedCacheIsNotSaved() {
+    const std::string path = (std::filesystem::temp_directory_path() / "refsim_truncated_cache.bin").string();
+    std::filesystem::remove(path);
+    {
+        Rig rig([&](runtime::EngineConfig& c) { c.pipelineCachePath = path; });
+        fake::truncatedCache = true;
+        CHECK(attach(*rig));
+        CHECK(advances(*rig));
+        CHECK(rig->detachSurface(5s));
+        CHECK(fake::cacheReads > 0);
+        CHECK(rig->state() != EngineState::Failed);
+    }
+    CHECK(!std::filesystem::exists(path));
+    std::filesystem::remove(path);
+}
+
 /** Calor: o ritmo cai de verdade, um gesto nao fura o limite, e em pausa nada e desenhado. */
 void thermalPace() {
     Rig rig;
@@ -683,7 +704,7 @@ void adversarial() {
 }  // namespace
 
 int main() {
-    const std::array<std::pair<const char*, void (*)()>, 22> tests{{
+    const std::array<std::pair<const char*, void (*)()>, 23> tests{{
         {"transientStall", transientStall},
         {"lossAtEveryStep", lossAtEveryStep},
         {"lossWhilePaused", lossWhilePaused},
@@ -697,6 +718,7 @@ int main() {
         {"gpuTimeOnlyOnDemand", gpuTimeOnlyOnDemand},
         {"gpuTimeUnsupported", gpuTimeUnsupported},
         {"pipelineCacheWrites", pipelineCacheWrites},
+        {"truncatedCacheIsNotSaved", truncatedCacheIsNotSaved},
         {"thermalPace", thermalPace},
         {"idlePace", idlePace},
         {"acquireNeverReturns", acquireNeverReturns},

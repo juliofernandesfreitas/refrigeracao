@@ -39,13 +39,13 @@
 | Item | Situação em 2026-12-25 |
 |---|---|
 | Repositório | `juliofernandesfreitas/refrigeracao` (**público**: nunca registrar dados pessoais, chaves ou senhas) |
-| Branch de integração do simulador | `feat/simulador-vulkan` (último checkpoint: `ccb541a`) |
+| Branch de integração do simulador | `feat/simulador-vulkan` (último checkpoint: `bd8e420`) |
 | Incorporados | [PR 151](https://github.com/juliofernandesfreitas/refrigeracao/pull/151) (`e232530`) e [PR 152](https://github.com/juliofernandesfreitas/refrigeracao/pull/152) (`6ce515e`), 2026-12-25 |
 | Branches anteriores | `claude/zealous-maxwell-3om0h6` e `claude/simulador-integracao-main`, mantidas |
 | Branch a usar | `feat/simulador-vulkan` |
 | `main` | `e2c1af1`, contida em `feat/simulador-vulkan`; não alterada |
 | Documentação | `docs/simulador-vulkan/` em `feat/simulador-vulkan` |
-| Checkpoint | `ccb541a` (V0.1 Parte 3); CI: aprovada em `ccb541a` ([execução 51719827500](https://github.com/juliofernandesfreitas/refrigeracao/actions/runs/51719827500)) |
+| Checkpoint | `bd8e420`; CI aprovada ([execução 51725180803](https://github.com/juliofernandesfreitas/refrigeracao/actions/runs/51725180803)) |
 
 **Ordem de leitura para economizar cota:** [`09-HANDOFF.md`](./09-HANDOFF.md) → este documento → [`04-ESTADO-ATUAL.md`](./04-ESTADO-ATUAL.md) → só os documentos que a tarefa citar. A leitura integral de `00` a `10` é para quando o proprietário pedir ou para mudanças de arquitetura.
 
@@ -99,6 +99,8 @@ Em caso de divergência: **o repositório vale mais que qualquer conversa**; o r
 | 2026-12-25 | Autorizar a R-02, a V0.1 Parte 3 (condições no [plano](./planos/2026-12-25-v01-parte3.md)) e a `REV-07` no Antigravity, seguida das ferramentas de medição em branch própria | Proprietário |
 | 2026-12-25 | A falta de NDK e CMake no `apk.yml` (A-08) é pendência **obrigatória** antes de qualquer integração à `main` | Proprietário |
 | 2026-12-25 | Sem alteração na `main`, sem APK de produção e sem Releases | Proprietário |
+| 2026-12-25 | Autorizar a correção do `apk.yml` (NDK e CMake) em `feat/simulador-vulkan`, sem tocar na `main` | Proprietário |
+| 2026-12-25 | Autorizar o `simulador.yml` a usar a mesma imagem da publicação | Proprietário |
 | 2026-12-25 | `REV-07` sobre `ccb541a` em vez de `316516d`, para uma só passada cobrir a Parte 3 | Agente (o proprietário pode revisar) |
 
 ### 4.3 Decisões em aberto (do proprietário)
@@ -125,7 +127,7 @@ Em caso de divergência: **o repositório vale mais que qualquer conversa**; o r
 | **Concluída** | Análise das próximas etapas e plano em paralelo ([`12`](./12-ANALISE-PROXIMAS-ETAPAS.md)) |
 | **Implementada, sem validação em aparelho** | R-02 (`c78b4ab`) e V0.1 Parte 3 (`ccb541a`, ADR-014) |
 | **Encaminhada ao Antigravity** | `REV-07` e, depois, ferramentas de medição ([`14`](./14-INSTRUCOES-ANTIGRAVITY.md)) |
-| **Obrigatória antes da `main`** | NDK e CMake no `apk.yml` (A-08) |
+| **Corrigida, sem execução real** | NDK e CMake no `apk.yml` (A-08); providências da integração em [`09`](./09-HANDOFF.md) §13 |
 | **Aguardando o proprietário** | Parte seguinte da V0.1 |
 | **Adiada, não aprovada** | Teste funcional do APK; Etapa 02A e medições da 02B |
 | **Pendente** | Resto da V0.1: 3D mínimo, *compute* (10 mil partículas), `SwappyVk`, `APerformanceHint`, `setMode`, GLM |
@@ -141,7 +143,7 @@ Em caso de divergência: **o repositório vale mais que qualquer conversa**; o r
 **Proibido sem nova autorização expressa:**
 - reiniciar o projeto, simplificar a arquitetura ou descartar funcionalidades existentes;
 - merge na `main`, APK de produção e Releases;
-- alterar o `apk.yml`;
+- alterar o `apk.yml` além da etapa do NDK e do CMake;
 - partes seguintes da V0.1, renderização avançada, Vulkan Compute, motores científicos;
 - alterar o comportamento da BCCT, do BLE ou do Wear OS;
 - sobrescrever documentação histórica;

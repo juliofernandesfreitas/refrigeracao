@@ -69,6 +69,30 @@ O teste de "sair da pausa devolve a taxa cheia" passou na primeira escrita mesmo
 
 **Não verificado:** JNI, `eventfd` no `Looper`, `SurfaceView`, aviso térmico e recuperação na Adreno. A camada JNI/Kotlin só foi compilada e passou no lint; nada rodou em aparelho ou emulador.
 
+## A-08 de 2026-12-25 — etapa do NDK e do CMake no `apk.yml`
+
+O comando foi extraído do próprio `apk.yml` e executado no computador, em SDKs vazios.
+
+| Ensaio | Resultado |
+|---|---|
+| Ferramentas do SDK 12.0 (imagem `ubuntu-24.04`) e 20.0 (`ubuntu-26.04`) | instaladas as duas versões exatas |
+| Versão inexistente; máquina sem rede | a etapa falha (código 1) e o workflow para antes de publicar |
+| `assembleRelease` **sem** NDK e CMake, *download* automático desligado | falha: "NDK not configured" |
+| `assembleRelease` só com o que a etapa instalou, *download* automático desligado | aprovado; auditoria do APK aprovada |
+| Vitest | 89 arquivos / 1109 testes |
+
+**Não verificado:** o `apk.yml` no GitHub, a compilação em `ubuntu-26.04` e a assinatura do app (o ensaio usou a chave de depuração).
+
+## Validação em `ubuntu-latest` de 2026-12-25 (`bd8e420`)
+
+| Verificação | Resultado |
+|---|---|
+| Primeira execução no `ubuntu-26.04` ([51724405630](https://github.com/juliofernandesfreitas/refrigeracao/actions/runs/51724405630)) | **reprovada**: 2 verificações do cache de *pipeline* (causa em [`08`](./08-HISTORICO-ALTERACOES.md)) |
+| Reprodução em Ubuntu 26.04.1 no ambiente remoto | mesmas 2 falhas antes; superfície 126/126 e recuperação 248/248 depois |
+| Ubuntu 24.04 | `ctest` 5/5 |
+| ASan/UBSan e ThreadSanitizer (superfície e recuperação) | sem avisos, nas condições da Parte 3 |
+| CI no `ubuntu-26.04` | **aprovada** em todas as etapas, inclusive `assembleRelease` e auditoria dos APKs ([51725180803](https://github.com/juliofernandesfreitas/refrigeracao/actions/runs/51725180803)) |
+
 ## Correções da `REV-07` (2026-12-25)
 
-Linux com `lavapipe` e *Validation Layers*: `ctest` 5/5, repetido 5 vezes sem falha; 5/5 com ASan + UBSan (`detect_leaks=0`); Vitest 1107; `tsc --noEmit` limpo. Kotlin e JNI: compilação conferida só pela CI. Nada foi testado em aparelho.
+Linux com `lavapipe` e *Validation Layers*: `ctest` 5/5, repetido 5 vezes sem falha; 5/5 com ASan + UBSan (`detect_leaks=0`); Vitest 1107 (1111 após o *merge* com `06ebe00`); `tsc --noEmit` limpo. Kotlin e JNI: compilação conferida só pela CI. Nada foi testado em aparelho.

@@ -1,5 +1,6 @@
 #include "render2d/tube_renderer.hpp"
 
+#include <algorithm>
 #include <array>
 #include <cstddef>
 #include <cstdio>
@@ -273,16 +274,19 @@ bool TubeRenderer::savePipelineCache() {
     if (cache_ == VK_NULL_HANDLE || cachePath_.empty()) return false;
     std::size_t size = 0;
     if (vkGetPipelineCacheData(context_->device(), cache_, &size, nullptr) != VK_SUCCESS || size == 0) return false;
-    std::vector<char> data(size);
+    std::vector<std::uint8_t> data(size);
     if (vkGetPipelineCacheData(context_->device(), cache_, &size, data.data()) != VK_SUCCESS) return false;
-    if (hashBytes(data.data(), size) == loadedCacheHash_) {
+    data.resize(std::min(size, data.size()));
+    // Se o driver devolver algo que a proxima abertura recusaria, gravar seria trabalho perdido a cada sessao.
+    if (!runtime::isPipelineCacheCompatible(data, context_->properties())) return false;
+    if (hashBytes(data.data(), data.size()) == loadedCacheHash_) {
         cacheSaved_ = true;  // o disco ja tem este conteudo
         return true;
     }
     const std::string temporary = cachePath_ + ".tmp";
     {
         std::ofstream file(temporary, std::ios::binary | std::ios::trunc);
-        file.write(data.data(), static_cast<std::streamsize>(size));
+        file.write(reinterpret_cast<const char*>(data.data()), static_cast<std::streamsize>(data.size()));
         if (!file.good()) return false;
     }
     cacheSaved_ = std::rename(temporary.c_str(), cachePath_.c_str()) == 0;
