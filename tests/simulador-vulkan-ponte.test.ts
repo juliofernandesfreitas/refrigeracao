@@ -1,8 +1,11 @@
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 import {
   ABI_SIMULADOR_VULKAN,
+  abrirPocVulkan,
   avaliarMotorSimulador,
   consultarMotorSimulador,
+  fecharPocVulkan,
+  pocVulkanDisponivel,
   limparCacheSimuladorVulkanParaTestes,
   ponteSimuladorVulkan,
   type CapacidadesVulkanNativas,
@@ -13,6 +16,8 @@ const estadoMock = {
   disponivel: true,
   chamadas: [] as string[],
   respostaCapabilities: null as (() => Promise<CapacidadesVulkanNativas>) | null,
+  respostaOpenPoc: null as (() => Promise<{ open: boolean; reason: string }>) | null,
+  ouvintes: [] as Array<(e: { type: string; reason: string }) => void>,
 };
 
 vi.mock('@capacitor/core', () => {
@@ -23,8 +28,18 @@ vi.mock('@capacitor/core', () => {
       if (chave === 'capabilities' && estadoMock.respostaCapabilities) {
         return estadoMock.respostaCapabilities();
       }
+      if (chave === 'openPoc' && estadoMock.respostaOpenPoc) return estadoMock.respostaOpenPoc();
+      if (chave === 'closePoc') return Promise.resolve({ open: false, reason: '' });
+      if (chave === 'addListener') {
+        const ouvinte = args[1] as (typeof estadoMock.ouvintes)[number];
+        estadoMock.ouvintes.push(ouvinte);
+        return Promise.resolve({
+          remove: async () => {
+            estadoMock.ouvintes = estadoMock.ouvintes.filter((o) => o !== ouvinte);
+          },
+        });
+      }
       // Igual ao Proxy real do Capacitor: qualquer propriedade (ate `then`) devolve funcao/promessa pendente.
-      void args;
       return new Promise(() => {});
     },
   });
@@ -71,6 +86,8 @@ describe('ponteSimuladorVulkan e fallback Canvas 2D', () => {
     estadoMock.disponivel = true;
     estadoMock.chamadas = [];
     estadoMock.respostaCapabilities = null;
+    estadoMock.respostaOpenPoc = null;
+    estadoMock.ouvintes = [];
   });
 
   it('nao trava no Proxy do Capacitor (nao acessa `then` no objeto registrado)', async () => {
@@ -167,5 +184,57 @@ describe('ponteSimuladorVulkan e fallback Canvas 2D', () => {
     const timeout = await consultarMotorSimulador({ forcarAtualizacao: true, timeoutMs: 30 });
     expect(timeout.motorAtivo).toBe('canvas2d');
     expect(timeout.motivoFallback).toBe('erro_ponte');
+  });
+
+  it('so oferece a PoC 2D quando o APK a anuncia, a GPU serve e o Canvas 2D nao foi forcado', () => {
+    const contexto = { nativo: true, pluginDisponivel: true };
+    expect(pocVulkanDisponivel(avaliarMotorSimulador(capsBase({ pocAvailable: true }), contexto))).toBe(true);
+    // APK da Parte 1: o campo nao existe.
+    expect(pocVulkanDisponivel(avaliarMotorSimulador(capsBase(), contexto))).toBe(false);
+    expect(
+      pocVulkanDisponivel(avaliarMotorSimulador(capsBase({ pocAvailable: true, supported: false }), contexto)),
+    ).toBe(false);
+    expect(
+      pocVulkanDisponivel(avaliarMotorSimulador(capsBase({ pocAvailable: true }), { ...contexto, forcarCanvas2d: true })),
+    ).toBe(false);
+    expect(pocVulkanDisponivel(avaliarMotorSimulador(null, { nativo: false, pluginDisponivel: false }))).toBe(false);
+  });
+
+  it('abre a PoC, avisa quando ela fecha e nao acumula ouvintes', async () => {
+    estadoMock.respostaOpenPoc = async () => ({ open: true, reason: '' });
+    const fechamentos: string[] = [];
+    await abrirPocVulkan((motivo) => fechamentos.push(motivo));
+    const segunda = await abrirPocVulkan((motivo) => fechamentos.push(motivo));
+    expect(segunda.aberta).toBe(true);
+    expect(estadoMock.ouvintes).toHaveLength(1);
+
+    estadoMock.ouvintes[0]({ type: 'ready', reason: '' });
+    expect(fechamentos).toEqual([]);
+    estadoMock.ouvintes[0]({ type: 'closed', reason: '' });
+    expect(fechamentos).toEqual(['']);
+    expect(estadoMock.ouvintes).toHaveLength(0);
+  });
+
+  it('informa o motivo quando o nativo volta para o Canvas 2D', async () => {
+    estadoMock.respostaOpenPoc = async () => ({ open: true, reason: '' });
+    const fechamentos: string[] = [];
+    await abrirPocVulkan((motivo) => fechamentos.push(motivo));
+    const ouvinte = estadoMock.ouvintes[0];
+    ouvinte({ type: 'fallbackActivated', reason: 'device_lost' });
+    ouvinte({ type: 'closed', reason: '' });
+    expect(fechamentos).toEqual(['device_lost']);
+  });
+
+  it('nao deixa ouvinte para tras quando a PoC nao abre ou a ponte falha', async () => {
+    estadoMock.respostaOpenPoc = async () => ({ open: false, reason: 'gpu_incompativel' });
+    expect(await abrirPocVulkan(() => {})).toEqual({ aberta: false, motivo: 'gpu_incompativel' });
+    expect(estadoMock.ouvintes).toHaveLength(0);
+
+    estadoMock.respostaOpenPoc = () => Promise.reject(new Error('falha'));
+    expect(await abrirPocVulkan(() => {})).toEqual({ aberta: false, motivo: 'erro_ponte' });
+    expect(estadoMock.ouvintes).toHaveLength(0);
+
+    await fecharPocVulkan();
+    expect(estadoMock.chamadas).toContain('closePoc');
   });
 });

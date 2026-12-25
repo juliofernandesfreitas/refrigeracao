@@ -39,6 +39,7 @@ import {
   circuitoDoDiagnostico, circuitoDoExplorador, useSimulatorViewModel, type AcaoSimulador, type EstadoSimulador,
 } from './SimulatorViewModel';
 import { useMotorSimulador } from './native/ponteVulkan';
+import { TestePocVulkan } from './native/TestePocVulkan';
 
 /** Fração da altura do desenho que o cartão compacto de inspeção ocupa embaixo. */
 export const INSET_CARTAO = 0.3;
@@ -60,10 +61,12 @@ export interface PainelProps {
   despachar: (a: AcaoSimulador) => void;
   cfg: Config;
   modo: 'diagnostico' | 'explorador';
+  /** Para a animacao enquanto outra tela cobre o desenho (PoC Vulkan). */
+  suspenso?: boolean;
 }
 
 /** Painel comum: manifold, desenho com zoom e inspeção, banner do cenário, sumário e "Explicar ao Cliente". */
-export function PainelSimulador({ estado, acessorios, vm, despachar, cfg, modo }: PainelProps) {
+export function PainelSimulador({ estado, acessorios, vm, despachar, cfg, modo, suspenso = false }: PainelProps) {
   const [ritmo, definirRitmo] = useState(1);
   const quadro = useRef<HTMLDivElement>(null);
   const motorGrafico = useMotorSimulador();
@@ -84,7 +87,7 @@ export function PainelSimulador({ estado, acessorios, vm, despachar, cfg, modo }
           <div class="ritmo-circuito" role="group" aria-label="Velocidade da animação">
             {([0, 0.25, 1] as const).map(v => <button type="button" key={v} aria-pressed={ritmo === v} onClick={() => definirRitmo(v)}>{v === 0 ? 'Pausar' : v === 1 ? 'Normal' : 'Câmera lenta'}</button>)}
           </div>
-      <RefrigerationCanvas velocidade={ritmo} estado={estado} acessorios={acessorios} class="simulador-canvas"
+      <RefrigerationCanvas velocidade={suspenso ? 0 : ritmo} estado={estado} acessorios={acessorios} class="simulador-canvas"
         foco={vm.foco} aoTocarPeca={(id) => despachar({ tipo: 'tocar', id })} aoRestaurarZoom={() => despachar({ tipo: 'focar', foco: null })}
         insetInferior={pecaEmFoco ? INSET_CARTAO : 0}>
         <ComponentInspectionSheet alvo={pecaEmFoco} estado={estado} acessorios={acessorios} cliente={cliente}
@@ -221,6 +224,7 @@ export function SimuladorExplorador({ cfg, leituras = {} }: { cfg: Config; leitu
 /** Laboratório: equipamento, compressor, expansão, fluido e cenário livres. */
 export function SimuladorLaboratorio({ cfg }: { cfg: Config }) {
   const [vm, despachar] = useSimulatorViewModel();
+  const [pocAberta, definirPocAberta] = useState(false);
   const estado = useMemo(() => circuitoDoExplorador(vm), [vm.cenario, vm.fluido, vm.expansao, vm.compressor]);
   const preset = vm.presetId ? EQUIPMENT_PRESETS[vm.presetId] : null;
   const nomesPreset = Object.fromEntries(PRESET_IDS.map((id) => [id, EQUIPMENT_PRESETS[id].nome])) as Record<(typeof PRESET_IDS)[number], string>;
@@ -241,7 +245,8 @@ export function SimuladorLaboratorio({ cfg }: { cfg: Config }) {
             </select>
           </label>
         </div>
-        <PainelSimulador estado={estado} acessorios={vm.acessorios} vm={vm} despachar={despachar} cfg={cfg} modo="explorador" />
+        <PainelSimulador estado={estado} acessorios={vm.acessorios} vm={vm} despachar={despachar} cfg={cfg} modo="explorador" suspenso={pocAberta} />
+        <TestePocVulkan aoMudar={definirPocAberta} />
       </section>
 
       <section class="cartao simulador-montagem" aria-label="Montagem">

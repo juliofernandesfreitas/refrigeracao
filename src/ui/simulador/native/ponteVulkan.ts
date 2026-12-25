@@ -37,6 +37,8 @@ export interface CapacidadesVulkanNativas {
   blocklisted: boolean;
   softwareGpu: boolean;
   rendererReady: boolean;
+  /** Parte 2: o APK traz a PoC 2D de laboratorio. Ausente em APKs anteriores. */
+  pocAvailable?: boolean;
   activeEngine?: 'canvas2d' | 'vulkan';
   fallback: 'canvas2d';
   reason: string;
@@ -83,9 +85,22 @@ export interface EstadoPluginVulkan {
   loadError?: string;
 }
 
+export interface RespostaPocVulkan {
+  open: boolean;
+  reason: string;
+}
+
+export interface EventoPocVulkan {
+  type: 'ready' | 'fallbackActivated' | 'closed';
+  reason: string;
+}
+
 export interface PonteSimuladorVulkan {
   capabilities(opcoes?: { forceRefresh?: boolean }): Promise<CapacidadesVulkanNativas>;
   status(): Promise<EstadoPluginVulkan>;
+  openPoc(): Promise<RespostaPocVulkan>;
+  closePoc(): Promise<RespostaPocVulkan>;
+  aoEvento(ouvinte: (e: EventoPocVulkan) => void): Promise<{ remove(): Promise<void> }>;
 }
 
 export type MotivoFallbackVulkan =
@@ -279,10 +294,16 @@ export function ponteSimuladorVulkan(): Promise<PonteSimuladorVulkan | null> {
       if (!Capacitor.isNativePlatform() || !Capacitor.isPluginAvailable('SimuladorVulkan')) {
         return null;
       }
-      const p = registerPlugin<PonteSimuladorVulkan>('SimuladorVulkan');
+      type Nativo = Omit<PonteSimuladorVulkan, 'aoEvento'> & {
+        addListener(nome: 'event', ouvinte: (e: EventoPocVulkan) => void): Promise<{ remove(): Promise<void> }>;
+      };
+      const p = registerPlugin<Nativo>('SimuladorVulkan');
       const ponte: PonteSimuladorVulkan = {
         capabilities: (opcoes) => p.capabilities(opcoes),
         status: () => p.status(),
+        openPoc: () => p.openPoc(),
+        closePoc: () => p.closePoc(),
+        aoEvento: (ouvinte) => p.addListener('event', ouvinte),
       };
       return ponte;
     } catch {
@@ -372,4 +393,51 @@ export function useMotorSimulador(): DecisaoMotorSimulador {
     };
   }, []);
   return decisao;
+}
+
+/** A PoC 2D so aparece com um APK que a traga, GPU compativel e sem Canvas 2D forcado. */
+export function pocVulkanDisponivel(d: DecisaoMotorSimulador): boolean {
+  return d.vulkanCompativel && d.motivoFallback !== 'forcado_pelo_usuario' && d.capacidades?.pocAvailable === true;
+}
+
+let ouvintePoc: { remove(): Promise<void> } | null = null;
+
+async function soltarOuvintePoc(): Promise<void> {
+  const atual = ouvintePoc;
+  ouvintePoc = null;
+  await atual?.remove();
+}
+
+/**
+ * Abre a PoC 2D nativa. `aoFechar` e chamado uma vez quando ela sai da tela; o motivo vem vazio
+ * no fechamento pelo usuario e preenchido quando o app voltou ao Canvas 2D por falha.
+ */
+export async function abrirPocVulkan(aoFechar: (motivo: string) => void): Promise<{ aberta: boolean; motivo: string }> {
+  try {
+    const ponte = await ponteSimuladorVulkan();
+    if (!ponte) return { aberta: false, motivo: 'erro_ponte' };
+    await soltarOuvintePoc();
+    let motivoFalha = '';
+    ouvintePoc = await ponte.aoEvento((e) => {
+      if (e.type === 'fallbackActivated') motivoFalha = e.reason;
+      if (e.type === 'closed') {
+        void soltarOuvintePoc();
+        aoFechar(motivoFalha);
+      }
+    });
+    const r = await ponte.openPoc();
+    if (!r.open) await soltarOuvintePoc();
+    return { aberta: r.open, motivo: r.open ? '' : r.reason };
+  } catch {
+    await soltarOuvintePoc().catch(() => {});
+    return { aberta: false, motivo: 'erro_ponte' };
+  }
+}
+
+export async function fecharPocVulkan(): Promise<void> {
+  try {
+    await (await ponteSimuladorVulkan())?.closePoc();
+  } catch {
+    // Sem ponte nao ha o que fechar.
+  }
 }
