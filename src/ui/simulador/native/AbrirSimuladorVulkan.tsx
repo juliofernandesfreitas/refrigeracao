@@ -5,7 +5,7 @@
 import { useEffect, useRef, useState } from 'preact/hooks';
 import type { AcessoriosComerciais, CircuitDiagramState } from '../../../core/simulador';
 import { temaCanvasDoDocumento } from '../canvas/SimulatorColorTokens';
-import { codificarCena, montarCenaVulkan, paraBase64 } from './cenaVulkan';
+import { pedidoDoSimulador } from './cenaVulkan';
 import { abrirSimuladorVulkan, fecharPocVulkan, simuladorVulkanDisponivel, useMotorSimulador } from './ponteVulkan';
 
 interface Props {
@@ -37,8 +37,8 @@ export function AbrirSimuladorVulkan({ estado, acessorios, titulo, aoMudar }: Pr
     aoMudar(true);
     let r = { aberta: false, motivo: 'cena_nao_montada' };
     try {
-      const cena = montarCenaVulkan(estado, acessorios, temaCanvasDoDocumento());
-      r = await abrirSimuladorVulkan({ scene: paraBase64(codificarCena(cena)), title: titulo }, (motivo) => {
+      const pedido = pedidoDoSimulador(estado, acessorios, temaCanvasDoDocumento(), titulo);
+      r = await abrirSimuladorVulkan(pedido, (motivo) => {
         if (!vivo.current) return;
         definirFalha(motivo);
         aoMudar(false);

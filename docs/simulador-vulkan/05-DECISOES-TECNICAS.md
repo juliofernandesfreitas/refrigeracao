@@ -152,3 +152,16 @@ Este documento é **cumulativo e imutável**. Decisões anteriores nunca são ap
   5. **Limites:** zoom de 1× (enquadrado) a 16×; folga de 30 % de meia área livre além das bordas, contínua em qualquer zoom (o ponto sob os dedos não salta e o desenho não some).
 - **Valores iniciais, a ajustar com o aparelho:** inércia com decaimento de 5/s; duplo toque 2,5× (volta ao enquadramento de 6× para cima); animações de 0,25 s.
 - **Consequências:** o desenho (*shaders*, cena, formato `RSC1`) não mudou; o motor passa a desenhar sozinho enquanto há movimento, mesmo com a animação pausada, e descarta o movimento em segundo plano.
+
+---
+
+## ADR-017 — Arranjo próprio para a paisagem e equipamentos redesenhados (cena versão 2)
+- **Data:** 2026-12-25
+- **Status:** Implementada em `feat/simulador-vulkan`, a partir da prévia aprovada pelo proprietário ("Aplicar com A"). **Não executada em aparelho**
+- **Contexto:** com os gestos aprovados, o proprietário achou o circuito estreito em paisagem. Alargar tudo por igual foi recusado; ele pediu tubulação mais longa, peças maiores, um condensador diferente do evaporador e uma animação realista do compressor.
+- **Decisão:**
+  1. **Duas cenas da mesma montagem** (retrato e paisagem), enviadas juntas; o motor escolhe pelo formato da janela (mais larga que alta = paisagem) e, ao trocar, volta ao enquadramento. Na paisagem o trajeto é alargado (mundo 1,48 × 1,05), as peças da linha ficam 35 % maiores e os textos, 25 %. As posições da BCCT são só lidas (`arranjoCena.ts`);
+  2. **Condensador** (opção A): gabinete metálico, venezianas, um ventilador grande com grade e ar quente; **evaporador:** forçador de teto com dois ventiladores, bandeja com gotejo e ar frio. Valem nas duas posições;
+  3. **Compressor alternativo semi-hermético** em corte, com motor, virabrequim, dois pistões em oposição, válvulas, gás que muda de cor ao comprimir e óleo. Os demais tipos e construções (inclusive o alternativo hermético e o aberto) mantêm o desenho anterior;
+  4. **Animação no *shader*** (`scene.vert`): a cinemática biela-manivela e as partículas saem de marcas por forma e do relógio; a cena continua estática na memória.
+- **Consequências:** o formato continua `RSC1`, com novas marcas e **versão 2** (`VERSAO_CENA`, `kSceneVersion`, `SCENE_VERSION`). Um APK com a versão 1 (até o `versionCode` 26122507) não oferece o simulador Vulkan para uma interface nova e fica no Canvas 2D. O compressor acompanha a frequência até 2 Hz visíveis (didático, não é a rotação real).

@@ -124,12 +124,12 @@ std::string utf8(JNIEnv* env, jstring value) {
 
 REFSIM_JNI(jlong, nativePocCreate)
 (JNIEnv* env, jobject, jbyteArray vertex, jbyteArray fragment, jstring cachePath, jboolean validation,
- jbyteArray scene) {
+ jbyteArray scene, jbyteArray sceneLandscape) {
     if (engineAlive.exchange(true)) return 0;
     try {
         auto created = std::make_unique<PocSession>();
         refsim::runtime::EngineConfig config;
-        if (!readScene(env, scene, config.scene)) {
+        if (!readScene(env, scene, config.scene) || !readScene(env, sceneLandscape, config.sceneLandscape)) {
             engineAlive = false;
             return 0;
         }

@@ -241,3 +241,16 @@ Autorizada pelo proprietário: corrigir a paisagem e reformular a navegação, *
 - **Sem mudança:** BCCT (`src/core/`, `src/data/`, `docs/teoria/`), cena, *shaders*, BLE, Wear OS, `apk.yml`, Canvas 2D.
 - **Vale também para a PoC**, que usa a mesma tela.
 - **Limites conhecidos:** nada testado em aparelho; em retrato o circuito é limitado pela largura e sobra espaço em cima e embaixo; nos limites o movimento para seco (sem efeito elástico); sem rotação por gesto; em retrato, abrir "Medidas" desloca um pouco o circuito enquadrado.
+
+---
+
+## [Paisagem alargada e equipamentos redesenhados] — 2026-12-25
+
+Pedida e aprovada pelo proprietário sobre prévias ("Aplicar com A"). Decisão em ADR-017; resultados em [`06`](./06-VALIDACAO-E-TESTES.md). **Sem APK novo**, sem merge na `main`, sem Vulkan Compute nem 3D.
+
+- **Retorno do aparelho:** a captura em paisagem enviada pelo proprietário mostrou o circuito sem sobreposição dos controles, mas estreito para a tela.
+- **Interface:** `cenaVulkan.ts` dividido em `pintorCena.ts`, `arranjoCena.ts` e `equipamentosCena.ts`; `pedidoDoSimulador` envia `scene` e `sceneLandscape`.
+- **Android e nativo:** o plugin, a ponte JNI (`nativePocCreate` ganhou `sceneLandscape`) e o motor escolhem a cena pela posição da tela; marcas de movimento em `scene.vert`; cena versão 2.
+- **Acertos de desenho:** rótulos que se sobrepunham na paisagem (acumulador, válvula de expansão, condensador sujo) e o contorno de alerta da sucção que atravessava o compressor; há teste para os dois casos.
+- **Sem mudança:** BCCT (`src/core/`, `src/data/`, `docs/teoria/`), BLE, Wear OS, `apk.yml`, Canvas 2D e PoC.
+- **Limites conhecidos:** nada testado em aparelho; o desenho novo do compressor vale só para o alternativo semi-hermético; no retrato o compressor em corte é pequeno sem aproximar; a troca de posição recria o *pipeline* e perde o zoom.

@@ -102,6 +102,8 @@ export interface EventoPocVulkan {
 export interface PedidoSimuladorVulkan {
   /** Cena RSC1 em base64 (ver cenaVulkan.ts). */
   scene: string;
+  /** A mesma montagem arranjada para a tela deitada. */
+  sceneLandscape?: string;
   /** Texto do cabecalho da tela nativa. */
   title: string;
 }

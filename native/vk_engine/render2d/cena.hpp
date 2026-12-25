@@ -47,7 +47,7 @@ struct Scene {
     std::vector<Label> labels;
 };
 
-inline constexpr std::uint32_t kSceneVersion = 1;
+inline constexpr std::uint32_t kSceneVersion = 2;
 inline constexpr std::uint32_t kMaxShapes = 8000;
 inline constexpr std::uint32_t kMaxLabels = 200;
 inline constexpr std::uint32_t kMaxLabelBytes = 200;

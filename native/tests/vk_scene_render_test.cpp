@@ -69,6 +69,66 @@ bool covered(const render2d::Scene& scene, std::size_t i, float x, float y) {
     return false;
 }
 
+// Os movimentos do compressor e das particulas, um de cada tipo, em instantes conhecidos (1 ciclo por segundo).
+void testMovimentos(rhi::Context& context, const test::Shaders& shaders) {
+    constexpr float kVolta = 6.28318530718F;
+    render2d::Scene scene;
+    auto shape = [&](float kind, float g0, float g1, float g2, float g3, float radius, int flags, float red, float blue,
+                     float r2 = 0.0F, float g22 = 0.0F, float b2 = 0.0F, float f0 = 0.0F, float f1 = 0.0F) {
+        scene.shapes.push_back({{g0, g1, g2, g3}, kind, radius, 0.0F, static_cast<float>(flags),
+                                {red, 1.0F, blue, 1.0F}, {r2, g22, b2, 1.0F}, kVolta, 0.0F, f0, f1});
+    };
+    const float box = render2d::kShapeBox, capsule = render2d::kShapeCapsule;
+    // PISTAO (8) e MANIVELA (16) descem 2 x manivela em meio ciclo.
+    shape(box, 0.10F, 0.10F, 0.02F, 0.02F, 0.0F, 8, 1.0F, 1.0F, 0.0F, 0.0F, 0.0F, 0.05F, 0.0F);
+    shape(box, 0.20F, 0.10F, 0.02F, 0.02F, 0.0F, 16, 1.0F, 1.0F, 0.0F, 0.0F, 0.0F, 0.05F, 0.15F);
+    // BIELA (32): pino da manivela em (0.35, 0.30) e pino do pistao em (0.35, 0.15).
+    shape(capsule, 0.35F, 0.30F, 0.35F, 0.15F, 0.012F, 32, 1.0F, 1.0F, 0.0F, 0.0F, 0.0F, 0.05F, 0.15F);
+    // GAS (64): vermelho comprimido em cima, azul e mais alto no ponto morto inferior.
+    render2d::Shape gas{{0.55F, 0.105F, 0.03F, 0.005F}, box, 0.0F, 0.0F, 64.0F, {0.0F, 0.0F, 1.0F, 1.0F},
+                        {1.0F, 0.0F, 0.0F, 1.0F}, kVolta, 0.0F, 0.05F, 0.0F};
+    scene.shapes.push_back(gas);
+    // VALVULA (128): fechada na horizontal, aberta um quarto de volta para baixo no meio da janela.
+    shape(capsule, 0.10F, 0.60F, 0.20F, 0.60F, 0.008F, 128, 1.0F, 1.0F, 0.2F, 0.8F, 1.5708F, 0.10F, 0.60F);
+    // PERCURSO (256): metade do caminho em meio ciclo; fora da janela nao aparece.
+    shape(box, 0.40F, 0.60F, 0.02F, 0.02F, 0.02F, 256, 1.0F, 1.0F, 0.0F, 1.0F, 0.0F, 0.60F, 0.60F);
+    shape(box, 0.80F, 0.60F, 0.02F, 0.02F, 0.02F, 256, 1.0F, 1.0F, 0.6F, 0.9F, 0.0F, 0.80F, 0.70F);
+
+    render2d::SceneRenderer renderer(scene);
+    std::string error;
+    CHECK(renderer.init(context, VK_FORMAT_R8G8B8A8_UNORM, VK_IMAGE_LAYOUT_TRANSFER_SRC_OPTIMAL, shaders.view(),
+                        std::string{}, error));
+    render2d::Camera2D camera;
+    camera.setWorld(1.0F, 1.0F);
+    camera.resize(500, 500);
+    test::Offscreen target(context, renderer.renderPass(), {500, 500});
+    auto draw = [&](float time) {
+        Image img;
+        img.width = img.height = 500;
+        img.rgba = target.draw([&](VkCommandBuffer cmd, VkFramebuffer fb) {
+            renderer.record(cmd, fb, target.extent, VK_SURFACE_TRANSFORM_IDENTITY_BIT_KHR, camera, time);
+        });
+        return img;
+    };
+    const Image start = draw(0.0F), half = draw(0.5F);
+    auto at = [&](const Image& img, float x, float y) {
+        const auto s = camera.worldToScreen(x, y);
+        return img.at(static_cast<std::uint32_t>(s.x), static_cast<std::uint32_t>(s.y));
+    };
+    auto lit = [&](const Image& img, float x, float y) { return at(img, x, y)[1] > 150; };
+
+    CHECK(lit(start, 0.10F, 0.10F) && !lit(half, 0.10F, 0.10F) && lit(half, 0.10F, 0.20F));
+    CHECK(lit(start, 0.20F, 0.10F) && !lit(half, 0.20F, 0.10F) && lit(half, 0.20F, 0.20F));
+    CHECK(!lit(start, 0.35F, 0.38F) && lit(half, 0.35F, 0.38F));
+    CHECK(lit(start, 0.35F, 0.17F) && !lit(half, 0.35F, 0.17F));
+    CHECK(at(start, 0.55F, 0.105F)[0] > 180 && at(start, 0.55F, 0.105F)[2] < 80);
+    CHECK(at(start, 0.55F, 0.18F)[2] < 30);
+    CHECK(at(half, 0.55F, 0.18F)[2] > 180 && at(half, 0.55F, 0.18F)[0] < 80);
+    CHECK(lit(start, 0.18F, 0.60F) && !lit(half, 0.18F, 0.60F) && lit(half, 0.10F, 0.68F));
+    CHECK(lit(half, 0.50F, 0.60F) && !lit(half, 0.40F, 0.60F));
+    CHECK(!lit(start, 0.80F, 0.60F) && !lit(half, 0.80F, 0.60F));
+}
+
 }  // namespace
 
 int main(int argc, char** argv) {
@@ -161,6 +221,7 @@ int main(int argc, char** argv) {
         camera.zoomAt(4.0F, kW * 0.5F, kH * 0.2F);
         dump(draw(target, VK_SURFACE_TRANSFORM_IDENTITY_BIT_KHR, 0.0F), name + "-zoom");
     }
+    testMovimentos(*context, shaders);
     CHECK(messages == 0);
     return test::summary("vk_scene_render_test");
 }

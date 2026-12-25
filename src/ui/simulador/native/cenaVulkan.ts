@@ -12,59 +12,36 @@
  */
 import {
   GEOMETRIA, circuitPathSampler,
-  type AcessoriosComerciais, type CircuitDiagramState, type FaseFluido,
+  type AcessoriosComerciais, type CircuitDiagramState, type ComponenteCircuito, type FaseFluido,
 } from '../../../core/simulador';
 import { LARGURA, type Ponto, type Retangulo } from '../canvas/desenho';
 import {
-  CASCOS, TRECHOS_GEADA, planoGeada, planoSerpentina, type PlanoSerpentina,
+  TRECHOS_GEADA, planoGeada, planoSerpentina,
 } from '../canvas/SerpentineRenderer';
-import { CAIXAS, planoLinha, type PlanoLinha } from '../canvas/LineComponentsRenderer';
+import { CAIXAS, planoLinha, type IdPeca, type PlanoLinha } from '../canvas/LineComponentsRenderer';
 import { planoCompressor, type PlanoCompressor } from '../canvas/CompressorRenderer';
-import { VELOCIDADE_BASE, fatorVelocidade, montarAlertas } from '../canvas/RefrigerationCanvas';
+import { VELOCIDADE_BASE, caixasDoComponente, fatorVelocidade, montarAlertas } from '../canvas/RefrigerationCanvas';
 import {
   codigoFase, indiceCorFluido, paletaFluido, tokensDoTema,
   type PaletaFluido, type SimulatorColorTokens, type TemaCanvas,
 } from '../canvas/SimulatorColorTokens';
+import { expandir } from '../canvas/desenho';
+import { FORMA, MARCA, Pintor, ampliar, corRgba, type Alinhamento, type Cor, type FormaCena, type Grupo, type RotuloCena } from './pintorCena';
+import {
+  arranjoDe, deslocamentoDaPeca, grupoDaPeca, grupoDasLinhas, type Arranjo, type Orientacao,
+} from './arranjoCena';
+import {
+  CAIXA_CORTE, ORIGEM_COMPRESSOR, desenharCompressorEmCorte, desenharEvaporador, desenharFrenteCondensador,
+  desenharGabineteCondensador, temCorte,
+} from './equipamentosCena';
 
-export const VERSAO_CENA = 1;
+export const VERSAO_CENA = 2;
 /** Os mesmos limites do decodificador nativo. */
 export const CENA_MAX_FORMAS = 8000;
 export const CENA_MAX_ROTULOS = 200;
 
-export const FORMA = Object.freeze({ CAPSULA: 0, CAIXA: 1 });
-/** FLUXO: pulsos no tempo de trânsito. HUNTING: frente de evaporação oscila. GIRA: roda em torno de f. */
-export const MARCA = Object.freeze({ FLUXO: 1, HUNTING: 2, GIRA: 4 });
-
-export type Cor = readonly [number, number, number, number];
-type Quatro = readonly [number, number, number, number];
-
-export interface FormaCena {
-  readonly tipo: number;
-  /** Cápsula: x0, y0, x1, y1. Caixa: centro x, y, meia largura, meia altura. */
-  readonly g: Quatro;
-  /** Cápsula: meia largura. Caixa: raio do canto. */
-  readonly raio: number;
-  /** Só caixa: espessura da borda; 0 = preenchida. */
-  readonly borda: number;
-  readonly marcas: number;
-  readonly cor: Cor;
-  readonly cor2: Cor;
-  readonly tau: readonly [number, number];
-  readonly f: readonly [number, number];
-}
-
-export type Alinhamento = 'left' | 'center' | 'right';
-
-export interface RotuloCena {
-  readonly texto: string;
-  readonly x: number;
-  readonly y: number;
-  /** Altura do corpo da letra, em unidades do mundo. */
-  readonly tamanho: number;
-  readonly alinhamento: Alinhamento;
-  readonly cor: Cor;
-  readonly halo: boolean;
-}
+export { FORMA, MARCA, corRgba };
+export type { Alinhamento, Cor, FormaCena, RotuloCena, Orientacao };
 
 export interface CenaVulkan {
   readonly largura: number;
@@ -78,54 +55,8 @@ export interface CenaVulkan {
   readonly rotulos: readonly RotuloCena[];
 }
 
-/** '#RRGGBB' ou 'rgba(r, g, b, a)' dos tokens do desenho, em 0..1. */
-export function corRgba(texto: string): Cor {
-  const hex = /^#([0-9a-f]{2})([0-9a-f]{2})([0-9a-f]{2})$/i.exec(texto);
-  if (hex) return [parseInt(hex[1], 16) / 255, parseInt(hex[2], 16) / 255, parseInt(hex[3], 16) / 255, 1];
-  const rgb = /^rgba?\(\s*([\d.]+)[,\s]+([\d.]+)[,\s]+([\d.]+)(?:[,\s/]+([\d.]+))?\s*\)$/i.exec(texto);
-  if (rgb) return [Number(rgb[1]) / 255, Number(rgb[2]) / 255, Number(rgb[3]) / 255, rgb[4] === undefined ? 1 : Number(rgb[4])];
-  throw new Error(`Cor fora do formato esperado: ${texto}`);
-}
-
 const SEM_COR: Cor = [0, 0, 0, 0];
 const PI = Math.PI;
-
-/** Acumula formas e rótulos na ordem de desenho (de trás para a frente). */
-class Pintor {
-  readonly formas: FormaCena[] = [];
-  readonly rotulos: RotuloCena[] = [];
-
-  forma(p: Partial<FormaCena> & Pick<FormaCena, 'tipo' | 'g' | 'cor'>) {
-    this.formas.push({ raio: 0, borda: 0, marcas: 0, cor2: SEM_COR, tau: [0, 0], f: [0, 0], ...p });
-  }
-
-  linha(x0: number, y0: number, x1: number, y1: number, largura: number, cor: string, extra: Partial<FormaCena> = {}) {
-    this.forma({ tipo: FORMA.CAPSULA, g: [x0, y0, x1, y1], raio: largura / 2, cor: corRgba(cor), ...extra });
-  }
-
-  /** Polilinha plana [x0, y0, x1, y1, ...], como as dos planos do Canvas. */
-  polilinha(p: readonly number[], largura: number, cor: string) {
-    for (let i = 0; i + 3 < p.length; i += 2) this.linha(p[i], p[i + 1], p[i + 2], p[i + 3], largura, cor);
-  }
-
-  caixa(r: Retangulo, cor: string, raio = 0.008, borda = 0) {
-    this.forma({ tipo: FORMA.CAIXA, g: [r.x + r.w / 2, r.y + r.h / 2, r.w / 2, r.h / 2], raio: Math.min(raio, r.w / 2, r.h / 2), borda, cor: corRgba(cor) });
-  }
-
-  /** Peça preenchida com contorno. */
-  peca(r: Retangulo, fundo: string, borda: string, raio = 0.008) {
-    this.caixa(r, fundo, raio);
-    this.caixa(r, borda, raio, LARGURA.contorno);
-  }
-
-  circulo(c: Ponto, r: number, cor: string, borda = 0) {
-    this.forma({ tipo: FORMA.CAIXA, g: [c.x, c.y, r, r], raio: r, borda, cor: corRgba(cor) });
-  }
-
-  rotulo(texto: string, pos: Ponto, alinhamento: Alinhamento, escala: number, cor: string, halo = true) {
-    this.rotulos.push({ texto, x: pos.x, y: pos.y, tamanho: 0.032 * escala, alinhamento, cor: corRgba(cor), halo });
-  }
-}
 
 // ── Tubos e fluido ──────────────────────────────────────────────────────────
 
@@ -200,44 +131,29 @@ function desenharTubos(p: Pintor, estado: CircuitDiagramState, trechos: readonly
   }
 }
 
-// ── Trocadores ──────────────────────────────────────────────────────────────
-
-function desenharTrocador(p: Pintor, s: PlanoSerpentina, t: SimulatorColorTokens) {
-  p.peca(s.casco, t.cascoFundo, t.cascoBorda, 0.02);
-  for (let x = s.aletas.x; x <= s.aletas.x + s.aletas.w + 1e-9; x += 0.012) {
-    p.linha(x, s.aletas.y, x, s.aletas.y + s.aletas.h, 0.0025, s.sujo ? t.sujeira : t.aleta);
-  }
-  const v = s.ventilador, centro = { x: v.cx, y: v.cy };
-  p.circulo(centro, v.r, t.ventiladorAro, 0.004);
-  for (let i = 0; i < v.pas; i++) {
-    const a = (2 * PI * i) / v.pas;
-    p.linha(v.cx, v.cy, v.cx + 0.85 * v.r * Math.cos(a), v.cy + 0.85 * v.r * Math.sin(a), 0.022, t.ventiladorPa,
-      v.girando ? { marcas: MARCA.GIRA, f: [v.cx, v.cy], tau: [6 * v.sentido, 0] } : {});
-  }
-  p.circulo(centro, 0.012, t.ventiladorCubo);
-}
-
 // ── Peças da linha ──────────────────────────────────────────────────────────
 
-function desenharLinha(p: Pintor, linha: PlanoLinha, t: SimulatorColorTokens, paleta: PaletaFluido) {
-  const tem = (id: string) => linha.pecas.find((x) => x.id === id);
+function desenharLinha(p: Pintor, linha: PlanoLinha, t: SimulatorColorTokens, paleta: PaletaFluido, a: Arranjo) {
+  const tem = (id: IdPeca) => linha.pecas.some((x) => x.id === id);
+  const em = (id: IdPeca, desenhar: () => void) => p.grupo(grupoDaPeca(a, id), desenhar);
+  const linhas = (desenhar: () => void) => p.grupo(grupoDasLinhas(a), desenhar);
   const x = GEOMETRIA.xEsquerda;
 
-  if (tem('tanque_liquido')) {
+  if (tem('tanque_liquido')) em('tanque_liquido', () => {
     const c = CAIXAS.tanque;
     p.peca(c, t.pecaCorpo, t.pecaBorda, 0.024);
     const alto = (c.h - 0.012) * (linha.nivelTanque ?? 0);
     p.caixa({ x: c.x + 0.006, y: c.y + c.h - 0.006 - alto, w: c.w - 0.012, h: alto }, t.fluido.liquidoAlta, 0.012);
-  }
-  if (tem('filtro_secador')) {
+  });
+  if (tem('filtro_secador')) em('filtro_secador', () => {
     const c = CAIXAS.filtro;
     p.peca(c, t.pecaCorpo, t.pecaBorda, 0.016);
     for (const v of [0.22, 0.78]) p.linha(c.x + 0.007, c.y + c.h * v, c.x + c.w - 0.007, c.y + c.h * v, 0.004, t.pecaBorda);
     for (const [u, v] of [[0.35, 0.4], [0.65, 0.48], [0.4, 0.6], [0.6, 0.34]]) p.circulo({ x: c.x + c.w * u, y: c.y + c.h * v }, 0.004, t.textoSuave);
     if (linha.geadaFiltro) p.caixa({ x: c.x - 0.006, y: c.y - 0.006, w: c.w + 0.012, h: c.h + 0.012 }, t.geada.base, 0.02, 0.01);
-  }
-  if (linha.visor) {
-    const v = linha.visor;
+  });
+  const v = linha.visor;
+  if (v) em('visor_liquido', () => {
     p.circulo(v.centro, v.raio, t.pecaCorpo);
     p.circulo(v.centro, v.raio, t.pecaBorda, LARGURA.contorno);
     p.circulo(v.centro, v.raioJanela, paleta.nucleo[linha.corVisor]);
@@ -247,30 +163,39 @@ function desenharLinha(p: Pintor, linha: PlanoLinha, t: SimulatorColorTokens, pa
       }
     }
     p.circulo({ x: v.centro.x, y: v.centro.y }, 0.0035, v.umido ? t.visorUmido : t.visorSeco);
-  }
-  if (tem('solenoide')) {
+  });
+  if (tem('solenoide')) em('solenoide', () => {
     p.linha(x, GEOMETRIA.ySolenoide, CAIXAS.solenoideBobina.x + CAIXAS.solenoideBobina.w / 2, GEOMETRIA.ySolenoide, 0.008, t.pecaBorda);
     p.peca(CAIXAS.solenoideCorpo, t.pecaCorpo, t.pecaBorda);
     p.peca(CAIXAS.solenoideBobina, t.sinalEletrico, t.pecaBorda);
-  }
+  });
 
   const e = linha.expansao;
-  if (e.espiral) p.polilinha(e.espiral, 0.008, t.tuboParede);
-  if (e.equalizador) p.polilinha(e.equalizador, LARGURA.tuboFino, t.tuboFino);
-  if (e.tuboBulbo) p.polilinha(e.tuboBulbo, LARGURA.tuboFino, t.tuboFino);
-  if (e.fioS2) p.polilinha(e.fioS2, LARGURA.fio, t.sinalEletrico);
-  if (e.corpo) p.peca(e.corpo, t.pecaCorpo, t.pecaBorda);
-  if (e.cabeca) p.peca(e.cabeca, t.pecaCorpo, t.pecaBorda, 0.017);
-  if (e.motorPasso) p.peca(e.motorPasso, t.sinalEletrico, t.pecaBorda);
-  if (e.bulbo) p.peca(e.bulbo, t.pecaCorpo, t.pecaBorda, 0.0075);
-  if (e.sensorS2) p.peca(e.sensorS2, t.sinalEletrico, t.pecaBorda, 0.006);
+  if (e.espiral) em('expansao', () => p.polilinha(e.espiral!, 0.008, t.tuboParede));
+  linhas(() => {
+    if (e.equalizador) p.polilinha(e.equalizador, LARGURA.tuboFino, t.tuboFino);
+    if (e.tuboBulbo) p.polilinha(e.tuboBulbo, LARGURA.tuboFino, t.tuboFino);
+    if (e.fioS2) p.polilinha(e.fioS2, LARGURA.fio, t.sinalEletrico);
+  });
+  em('expansao', () => {
+    if (e.corpo) p.peca(e.corpo, t.pecaCorpo, t.pecaBorda);
+    if (e.cabeca) p.peca(e.cabeca, t.pecaCorpo, t.pecaBorda, 0.017);
+    if (e.motorPasso) p.peca(e.motorPasso, t.sinalEletrico, t.pecaBorda);
+  });
+  linhas(() => {
+    if (e.bulbo) p.peca(e.bulbo, t.pecaCorpo, t.pecaBorda, 0.0075);
+    if (e.sensorS2) p.peca(e.sensorS2, t.sinalEletrico, t.pecaBorda, 0.006);
+  });
 
-  if (tem('separador_oleo')) p.peca(CAIXAS.separador, t.pecaCorpo, t.pecaBorda, 0.026);
-  if (tem('acumulador')) p.peca(CAIXAS.acumulador, t.pecaCorpo, t.pecaBorda, 0.026);
+  if (tem('separador_oleo')) em('separador_oleo', () => p.peca(CAIXAS.separador, t.pecaCorpo, t.pecaBorda, 0.026));
+  if (tem('acumulador')) em('acumulador', () => p.peca(CAIXAS.acumulador, t.pecaCorpo, t.pecaBorda, 0.026));
   for (const [id, c] of [['pressostato_alta', CAIXAS.pressostatoAlta], ['pressostato_baixa', CAIXAS.pressostatoBaixa]] as const) {
     if (!tem(id)) continue;
-    p.linha(c.x + c.w / 2, c.y + c.h / 2, GEOMETRIA.xDireita, c.y + c.h / 2, LARGURA.tuboFino, t.tuboFino);
-    p.peca(c, t.pecaCorpo, t.pecaBorda);
+    // A tomada acompanha o pressostato na altura e termina na linha da direita.
+    p.grupo(grupoDasLinhas(a, deslocamentoDaPeca(a, id)), () => {
+      p.linha(c.x + c.w / 2, c.y + c.h / 2, GEOMETRIA.xDireita, c.y + c.h / 2, LARGURA.tuboFino, t.tuboFino);
+    });
+    em(id, () => p.peca(c, t.pecaCorpo, t.pecaBorda));
   }
 }
 
@@ -313,68 +238,151 @@ function desenharCompressor(p: Pintor, c: PlanoCompressor, t: SimulatorColorToke
 
 // ── Cena completa ───────────────────────────────────────────────────────────
 
+/** Para onde vai o compressor no arranjo: o corte animado, ou o desenho antigo só ampliado. */
+function grupoDoCompressor(a: Arranjo, compressor: PlanoCompressor): Grupo {
+  const x = a.x(GEOMETRIA.xDireita);
+  return temCorte(compressor)
+    ? ampliar(ORIGEM_COMPRESSOR, { x, y: a.compressor.y }, a.compressor.escala)
+    : ampliar({ x: GEOMETRIA.xDireita, y: 0.5 }, { x, y: 0.5 }, a.escalaPeca);
+}
+
+/** Caixa de um ponto a outro depois de um grupo. */
+function levar(g: Grupo, r: Retangulo): Retangulo {
+  const [x0, y0] = g.ponto(r.x, r.y), [x1, y1] = g.ponto(r.x + r.w, r.y + r.h);
+  return { x: x0, y: y0, w: x1 - x0, h: y1 - y0 };
+}
+
+/** Encurta, na vertical, o contorno de uma linha que entraria no desenho do compressor. */
+function foraDe(r: Retangulo, corpo: Retangulo): Retangulo {
+  const cruza = r.x < corpo.x + corpo.w && r.x + r.w > corpo.x && r.y < corpo.y + corpo.h && r.y + r.h > corpo.y;
+  if (!cruza) return r;
+  if (r.y + r.h / 2 > corpo.y + corpo.h / 2) {
+    const topo = Math.max(r.y, corpo.y + corpo.h + 0.008);
+    return { ...r, y: topo, h: r.y + r.h - topo };
+  }
+  return { ...r, h: Math.min(r.y + r.h, corpo.y - 0.008) - r.y };
+}
+
+/** Os contornos de alerta acompanham o lugar novo de cada componente. */
+function caixasNoArranjo(c: ComponenteCircuito, linha: PlanoLinha, a: Arranjo, compressor: PlanoCompressor): readonly Retangulo[] {
+  if (c === 'condensador' || c === 'evaporador') return [expandir(a.cascos[c], 0.01)];
+  const originais = caixasDoComponente(c, linha);
+  if (c === 'compressor') {
+    const g = grupoDoCompressor(a, compressor);
+    return temCorte(compressor) ? [expandir(levar(g, CAIXA_CORTE), 0.008)] : originais.map((r) => levar(g, r));
+  }
+  if (c === 'linha_descarga' || c === 'linha_succao') {
+    const caixas = originais.map((r) => levar(grupoDasLinhas(a), r));
+    if (!temCorte(compressor)) return caixas;
+    const corpo = levar(grupoDoCompressor(a, compressor), CAIXA_CORTE);
+    return caixas.map((r) => foraDe(r, corpo)).filter((r) => r.h > 0);
+  }
+  return originais.map((r) => levar(grupoDaPeca(a, c as IdPeca), r));
+}
+
 export function montarCenaVulkan(estado: CircuitDiagramState, acessorios: AcessoriosComerciais | null,
-  tema: TemaCanvas): CenaVulkan {
+  tema: TemaCanvas, orientacao: Orientacao = 'retrato'): CenaVulkan {
+  const a = arranjoDe(orientacao);
   const t = tokensDoTema(tema);
   const paleta = paletaFluido(t);
-  const p = new Pintor();
-  const serpentinas = [planoSerpentina('condensador', estado.cenario), planoSerpentina('evaporador', estado.cenario)];
+  const p = new Pintor(a.letra);
+  const condensador = planoSerpentina('condensador', estado.cenario);
+  const evaporador = planoSerpentina('evaporador', estado.cenario);
   const linha = planoLinha(estado, acessorios);
   const compressor = planoCompressor(estado.compressor, estado.efeitos);
   const trechos = trechosDoCircuito(estado);
+  const xDireita = a.x(GEOMETRIA.xDireita);
+  const linhas = grupoDasLinhas(a);
 
-  for (const s of serpentinas) desenharTrocador(p, s, t);
-  desenharTubos(p, estado, trechos, t, paleta);
+  desenharGabineteCondensador(p, a.cascos.condensador, condensador, t);
+  desenharEvaporador(p, a.cascos.evaporador, evaporador, t, xDireita - 0.02);
+  p.grupo(linhas, () => desenharTubos(p, estado, trechos, t, paleta));
+  desenharFrenteCondensador(p, a.cascos.condensador, condensador, t, xDireita - 0.02);
 
   const geada = planoGeada(estado.efeitos);
-  if (geada.evaporadorPrimeiroPasse) p.polilinha(TRECHOS_GEADA.evaporadorPrimeiroPasse, LARGURA.parede * 1.3, t.geada.base);
-  if (geada.succao) p.polilinha(TRECHOS_GEADA.succao, LARGURA.parede * 1.3, t.geada.base);
+  p.grupo(linhas, () => {
+    if (geada.evaporadorPrimeiroPasse) p.polilinha(TRECHOS_GEADA.evaporadorPrimeiroPasse, LARGURA.parede * 1.3, t.geada.base);
+    if (geada.succao) p.polilinha(TRECHOS_GEADA.succao, LARGURA.parede * 1.3, t.geada.base);
+  });
 
-  desenharLinha(p, linha, t, paleta);
-  desenharCompressor(p, compressor, t);
+  desenharLinha(p, linha, t, paleta, a);
+  const corte = temCorte(compressor);
+  p.grupo(grupoDoCompressor(a, compressor), () => {
+    if (corte) desenharCompressorEmCorte(p, compressor, t, paleta);
+    else desenharCompressor(p, compressor, t);
+  });
 
-  for (const a of montarAlertas(estado, linha, t)) {
-    for (const c of a.caixas) p.caixa(c, a.cor, 0.018, a.largura);
+  for (const alerta of montarAlertas(estado, linha, t)) {
+    for (const c of caixasNoArranjo(alerta.componente, linha, a, compressor)) p.caixa(c, alerta.cor, 0.018, alerta.largura);
   }
 
   // Sondas: contato no tubo, haste e etiqueta.
   for (const s of linha.sondas) {
     const e = s.etiqueta;
-    if (s.contatos.length === 2) {
-      const xb = e.x + 0.03, [c0, c1] = s.contatos;
-      p.polilinha([c0.x, c0.y, xb, c0.y, xb, c1.y, c1.x, c1.y], LARGURA.fio, t.sonda.pino);
-      p.linha(xb, e.y, e.x, e.y, LARGURA.fio, t.sonda.pino);
-    } else {
-      p.linha(s.contatos[0].x, s.contatos[0].y, e.x, e.y, LARGURA.fio, t.sonda.pino);
-    }
-    for (const c of s.contatos) p.circulo(c, 0.006, t.sonda.pino);
-    const w = 0.014 + 0.014 * s.texto.length;
-    p.caixa({ x: e.x - w / 2, y: e.y - 0.016, w, h: 0.032 }, t.sonda.etiqueta, 0.016);
-    p.rotulo(s.texto, e, 'center', 0.72, t.sonda.texto, false);
+    const noFiltro = s.contatos.length === 2;
+    const g = noFiltro ? grupoDaPeca(a, 'filtro_secador') : grupoDasLinhas(a, (a.ySonda[s.texto] ?? e.y) - e.y);
+    p.grupo(g, () => {
+      if (noFiltro) {
+        const xb = e.x + 0.03, [c0, c1] = s.contatos;
+        p.polilinha([c0.x, c0.y, xb, c0.y, xb, c1.y, c1.x, c1.y], LARGURA.fio, t.sonda.pino);
+        p.linha(xb, e.y, e.x, e.y, LARGURA.fio, t.sonda.pino);
+      } else {
+        p.linha(s.contatos[0].x, s.contatos[0].y, e.x, e.y, LARGURA.fio, t.sonda.pino);
+      }
+      for (const c of s.contatos) p.circulo(c, 0.006, t.sonda.pino);
+    });
+    const [ex, ey] = g.ponto(e.x, e.y);
+    const w = (0.014 + 0.014 * s.texto.length) * a.letra, h = 0.032 * a.letra;
+    p.caixa({ x: ex - w / 2, y: ey - h / 2, w, h }, t.sonda.etiqueta, h / 2);
+    p.rotulo(s.texto, { x: ex, y: ey }, 'center', 0.72, t.sonda.texto, false);
   }
 
-  for (const s of serpentinas) p.rotulo(s.rotulo, s.rotuloPos, 'center', 1.05, t.texto);
-  for (const s of serpentinas) {
-    if (!s.ventilador.marcaX) continue;
-    const { cx, cy, r } = s.ventilador, d = r * 0.6;
-    p.linha(cx - d, cy - d, cx + d, cy + d, 0.012, t.alerta.quente);
-    p.linha(cx - d, cy + d, cx + d, cy - d, 0.012, t.alerta.quente);
+  for (const s of [condensador, evaporador]) {
+    const casco = a.cascos[s.trocador];
+    const y = s.trocador === 'condensador' ? casco.y + casco.h + 0.03 : casco.y - 0.035;
+    // "Condensador · ventilador parado" empilhado, palavra por linha: numa só, cobriria os rótulos vizinhos.
+    const x = a.xRotuloTrocador[s.trocador];
+    const [nome, situacao] = s.rotulo.split(' · ');
+    p.rotulo(nome, { x, y }, 'center', 1.05, t.texto);
+    situacao?.split(' ').forEach((palavra, i) => {
+      // Um pouco à direita: fica no meio do vão entre os rótulos do tanque e do separador de óleo.
+      p.rotulo(palavra, { x: x + 0.015, y: y + (0.031 + 0.027 * i) * a.letra }, 'center', 0.8, t.texto);
+    });
   }
   for (const peca of linha.pecas) {
-    p.rotulo(peca.rotulo, peca.rotuloPos, peca.alinhamento, 0.88, t.texto);
+    const fora = a.rotuloPeca[peca.id];
+    if (fora) {
+      p.rotulo(peca.rotulo, fora, fora.alinhamento, 0.88, t.texto);
+      continue;
+    }
+    const g = grupoDaPeca(a, peca.id);
+    const dy = peca.id === 'expansao' ? a.dyRotuloExpansao : 0;
+    const [rx, ry] = g.ponto(peca.rotuloPos.x, peca.rotuloPos.y);
+    p.rotulo(peca.rotulo, { x: rx, y: ry + dy }, peca.alinhamento, 0.88, t.texto);
     if (peca.id === 'expansao' && linha.expansao.rotulo2) {
-      p.rotulo(linha.expansao.rotulo2, { x: peca.rotuloPos.x, y: peca.rotuloPos.y + 0.03 }, peca.alinhamento, 0.76, t.textoSuave);
+      const [sx, sy] = g.ponto(peca.rotuloPos.x, peca.rotuloPos.y + 0.03);
+      p.rotulo(linha.expansao.rotulo2, { x: sx, y: sy + dy }, peca.alinhamento, 0.76, t.textoSuave);
     }
   }
-  if (linha.expansao.rotuloSuccao) p.rotulo(linha.expansao.rotuloSuccao.texto, linha.expansao.rotuloSuccao.pos, 'center', 0.7, t.textoSuave);
-  for (const r of compressor.rotulos) p.rotulo(r.texto, r.pos, r.alinhamento, r.escala, r.suave ? t.textoSuave : t.texto);
+  const succao = linha.expansao.rotuloSuccao;
+  if (succao) p.grupo(linhas, () => p.rotulo(succao.texto, succao.pos, 'center', 0.7, t.textoSuave));
+  if (corte) {
+    const esquerda = xDireita + (CAIXA_CORTE.x - ORIGEM_COMPRESSOR.x) * a.compressor.escala - 0.017;
+    compressor.rotulos.forEach((r, i) => {
+      p.rotulo(r.texto, { x: esquerda, y: a.compressor.y + (i ? 0.018 : -0.018) * a.letra }, 'right', r.escala,
+        r.suave ? t.textoSuave : t.texto);
+    });
+  } else {
+    p.grupo(grupoDoCompressor(a, compressor), () => {
+      for (const r of compressor.rotulos) p.rotulo(r.texto, r.pos, r.alinhamento, r.escala, r.suave ? t.textoSuave : t.texto);
+    });
+  }
 
   const volta = trechos[trechos.length - 1].tau[1];
   const perfil = estado.cenario.perfil;
   return Object.freeze({
-    largura: 1,
-    // Folga embaixo para o rótulo do bulbo, que passa do quadrado do circuito.
-    altura: Math.max(1, CASCOS.evaporador.y + CASCOS.evaporador.h + 0.03),
+    largura: a.largura,
+    altura: a.altura,
     fundo: corRgba(t.fundo),
     halo: corRgba(t.fundo),
     periodoPulso: volta / Math.max(1, Math.round(volta / 0.8)),
@@ -427,4 +435,11 @@ export function paraBase64(bytes: Uint8Array): string {
   let s = '';
   for (let i = 0; i < bytes.length; i += 0x8000) s += String.fromCharCode(...bytes.subarray(i, i + 0x8000));
   return btoa(s);
+}
+
+/** O que o app entrega ao aparelho: a mesma montagem nos dois arranjos; o motor escolhe pela posição da tela. */
+export function pedidoDoSimulador(estado: CircuitDiagramState, acessorios: AcessoriosComerciais | null,
+  tema: TemaCanvas, titulo: string) {
+  const cena = (o: Orientacao) => paraBase64(codificarCena(montarCenaVulkan(estado, acessorios, tema, o)));
+  return { scene: cena('retrato'), sceneLandscape: cena('paisagem'), title: titulo };
 }

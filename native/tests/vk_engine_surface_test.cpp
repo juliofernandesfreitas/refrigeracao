@@ -354,6 +354,41 @@ void sceneLifecycle() {
     CHECK(engine.failureReason().empty());
 }
 
+// O celular deitado usa a cena de paisagem (quando ha uma) e volta a de retrato ao levantar.
+void sceneFollowsOrientation() {
+    auto load = [](const char* name) {
+        std::ifstream file(std::string(REFSIM_TEST_DATA) + "/" + name, std::ios::binary);
+        const std::vector<std::uint8_t> bytes{std::istreambuf_iterator<char>(file), std::istreambuf_iterator<char>()};
+        auto scene = std::make_shared<render2d::Scene>();
+        std::string error;
+        CHECK(render2d::decodeScene(bytes, *scene, error));
+        return scene;
+    };
+    const Shaders shaders = loadShaders("scene");
+    for (const bool hasLandscape : {true, false}) {
+        runtime::EngineConfig c = config();
+        c.vertexShader = shaders.vert;
+        c.fragmentShader = shaders.frag;
+        c.scene = load("cena_referencia.bin");
+        if (hasLandscape) c.sceneLandscape = load("cena_paisagem.bin");
+        const float wide = hasLandscape ? c.sceneLandscape->width : 1.0F;
+        Engine engine(std::move(c));
+        engine.setResumed(true);
+        auto shows = [&](float width) { return waitFor([&] { return engine.worldWidth() == width; }) && advances(engine); };
+        CHECK(attach(engine));
+        CHECK(shows(1.0F));
+        engine.zoom(3.0F, 180.0F, 390.0F);
+        engine.resize(780, 360);
+        CHECK(shows(wide));
+        CHECK(engine.detachSurface(5s));
+        CHECK(attach(engine, headlessSurface, {780, 360}));
+        CHECK(shows(wide));
+        engine.resize(360, 780);
+        CHECK(shows(1.0F));
+        CHECK(engine.failureReason().empty());
+    }
+}
+
 }  // namespace
 
 int main() {
@@ -366,6 +401,7 @@ int main() {
     swapchainImagesFailureInEngine();
     engineReportsSlowFramesInP95();
     sceneLifecycle();
+    sceneFollowsOrientation();
     gesturesKeepMoving();
     CHECK(surfacesCreated > 20);
     CHECK(validationMessages == 0);

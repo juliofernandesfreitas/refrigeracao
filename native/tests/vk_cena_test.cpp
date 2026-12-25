@@ -53,7 +53,7 @@ void testRejectsBadInput() {
     bad[0] = 'X';
     CHECK(rejected(bad));
     bad = good;
-    put(bad, 4, std::uint32_t{2});  // versao
+    put(bad, 4, std::uint32_t{1});  // versao anterior
     CHECK(rejected(bad));
     bad = good;
     put(bad, 8, 0.0F);  // largura

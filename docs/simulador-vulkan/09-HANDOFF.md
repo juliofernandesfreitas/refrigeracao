@@ -35,6 +35,7 @@ Evoluir o simulador existente no aplicativo **Refrigeração** (`juliofernandesf
 - **Última atividade concluída:** V0.2 Parte 1, o primeiro simulador Vulkan 2D a partir da BCCT, no Laboratório (ADR-015, [`08`](./08-HISTORICO-ALTERACOES.md)). Antes, as correções da `REV-07`; o relatório `13-REV-07.md` está no PR 157, em rascunho.
 - **Em andamento, com o Antigravity:** ferramentas de medição ([`14`](./14-INSTRUCOES-ANTIGRAVITY.md)).
 - **Depois disso (2026-12-25):** navegação por gestos e tela adaptativa (ADR-016), autorizada e concluída. Em seguida o proprietário pediu o APK de teste (`versionCode` 26122507, [`06`](./06-VALIDACAO-E-TESTES.md)); e relatou: "Gestos ficaram bons" (sem relato separado sobre paisagem, segundo plano ou desempenho).
+- **Depois (2026-12-25):** paisagem alargada e condensador, evaporador e compressor alternativo semi-hermético redesenhados (ADR-017, cena versão 2), aprovados pelo proprietário sobre a prévia; **ainda sem APK**.
 - **Próxima tarefa do Claude Code:** nenhuma autorizada. A Parte 2 da V0.2, as partes seguintes da V0.1 e outro APK dependem de autorização.
 - **Adiado, não aprovado:** teste funcional do APK e *benchmarks* físicos (ADR-012).
 
@@ -89,6 +90,7 @@ ANDROID_HOME=... tools/simulador/auditar-apk.sh android/app/build/outputs/apk/*/
 
 ## 9. Resultados dos Testes
 
+- **Paisagem e equipamentos redesenhados (2026-12-25):** `ctest` 8/8 (também com ASan + UBSan), Vitest 1132, testes JVM, compilação nativa e *lint* aprovados; nada em aparelho.
 - **Gestos e tela adaptativa (2026-12-25):** `ctest` 7/7 (também com ASan + UBSan), testes JVM 25/25, compilação nativa e *lint* aprovados; nada em aparelho. Detalhes em [`06`](./06-VALIDACAO-E-TESTES.md).
 - **V0.2 Parte 1:** `ctest` 7/7 (também com ASan + UBSan), Vitest 1121, Gradle com *release*, *lint* e auditoria dos APKs aprovados; detalhes em [`06`](./06-VALIDACAO-E-TESTES.md).
 - **Parte 3 (`ccb541a`):** `ctest` 5/5, *sanitizers* limpos, Vitest 1106, Gradle, lint e auditoria dos APKs aprovados; detalhes em [`06`](./06-VALIDACAO-E-TESTES.md). Execuções anteriores no mesmo documento.
@@ -108,7 +110,7 @@ ANDROID_HOME=... tools/simulador/auditar-apk.sh android/app/build/outputs/apk/*/
 
 ## 11. Decisões Técnicas e Respectivas Justificativas
 
-Formalizadas em [`05-DECISOES-TECNICAS.md`](./05-DECISOES-TECNICAS.md) (ADR-001 a ADR-015; 011: Parte 2; 012: *benchmarks* adiados; 013: integração com a `main`; 014: Parte 3; 015: V0.2 Parte 1). Aplicadas na V0.1 Parte 1:
+Formalizadas em [`05-DECISOES-TECNICAS.md`](./05-DECISOES-TECNICAS.md) (ADR-001 a ADR-017; 011: Parte 2; 012: *benchmarks* adiados; 013: integração com a `main`; 014: Parte 3; 015: V0.2 Parte 1; 016: gestos; 017: paisagem e equipamentos). Aplicadas na V0.1 Parte 1:
 - `dlopen` dinâmico de `libvulkan.so` e `dlsym` de ADPF (REV-01) — `minSdk 24` sem falha de carregamento;
 - Kotlin `2.2.21` + `c++_shared` (REV-02), ELF 16 KB verificado (REV-03);
 - Plugin opcional: a camada TypeScript cai no Canvas 2D se o plugin, a `.so` ou a ABI faltarem, ou em timeout de 3 s; opção manual de forçar Canvas 2D via `localStorage`;
@@ -152,6 +154,7 @@ Formalizadas em [`05-DECISOES-TECNICAS.md`](./05-DECISOES-TECNICAS.md) (ADR-001 
 ## 14. Próxima Ação Exata
 
 0-A. **Gestos aprovados pelo proprietário** no `versionCode` 26122507. Quando puder, confirmar também a paisagem, o segundo plano e o botão "Centralizar" (ADR-016).
+0-B. **Proprietário:** decidir se quer um APK de teste com a ADR-017 (o instalado, `versionCode` 26122507, não a tem) e, no aparelho, conferir a paisagem, o giro e as animações.
 0. **Proprietário:** quando quiser, instalar um APK de teste (§15) e abrir Consulta → Simulador → "Abrir simulador em Vulkan (Lab)"; decidir sobre a Parte 2 da V0.2. O PR 159 (`feat/simulador-vulkan` → `main`, rascunho) **agora inclui a V0.2**.
 1. **Antigravity:** ferramentas de medição, pelas instruções de [`14`](./14-INSTRUCOES-ANTIGRAVITY.md).
 2. **Proprietário:** decidir sobre o PR 157 (só o relatório `13`).

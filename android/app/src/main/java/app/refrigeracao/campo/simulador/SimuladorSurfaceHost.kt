@@ -45,7 +45,9 @@ class SimuladorSurfaceHost(
     private val listener: Listener,
     /** Cena do simulador (RSC1); nula na PoC de dados sinteticos. */
     private val scene: ByteArray? = null,
-    private val title: String = POC_TITLE
+    private val title: String = POC_TITLE,
+    /** A mesma cena arranjada para a tela deitada. */
+    private val sceneLandscape: ByteArray? = null
 ) : SurfaceHolder.Callback, ComponentCallbacks2 {
 
     interface Listener {
@@ -99,7 +101,7 @@ class SimuladorSurfaceHost(
         val name = if (scene == null) "vk_pipeline" else "vk_scene_pipeline"
         val cache = activity.cacheDir.resolve("${name}_${appVersion()}.bin").absolutePath
         val debuggable = activity.applicationInfo.flags and ApplicationInfo.FLAG_DEBUGGABLE != 0
-        handle = NativeVulkanBridge.nativePocCreate(vertex, fragment, cache, debuggable, scene)
+        handle = NativeVulkanBridge.nativePocCreate(vertex, fragment, cache, debuggable, scene, sceneLandscape)
         if (handle == 0L) return false
         if (!listenToEngine()) {
             NativeVulkanBridge.nativePocDestroy(handle)

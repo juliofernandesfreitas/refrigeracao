@@ -185,6 +185,8 @@ else()
     refsim_gpu_test(vk_render_test)
     refsim_gpu_test(vk_scene_render_test)
     target_compile_definitions(vk_scene_render_test PRIVATE "REFSIM_TEST_DATA=\"${CMAKE_CURRENT_SOURCE_DIR}/tests/dados\"")
+    add_test(NAME vk_scene_render_paisagem_test
+             COMMAND vk_scene_render_test "${CMAKE_CURRENT_SOURCE_DIR}/tests/dados/cena_paisagem.bin" paisagem)
     refsim_gpu_test(vk_engine_surface_test)
     target_compile_definitions(vk_engine_surface_test PRIVATE "REFSIM_TEST_DATA=\"${CMAKE_CURRENT_SOURCE_DIR}/tests/dados\"")
     refsim_gpu_test(vk_engine_recovery_test)

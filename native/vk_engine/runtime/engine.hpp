@@ -60,6 +60,8 @@ struct EngineMetrics {
 struct EngineConfig {
     /** Cena do simulador (V0.2), ja decodificada; os shaders acima devem ser os da cena. Nulo = PoC de tubos. */
     std::shared_ptr<const render2d::Scene> scene;
+    /** Arranjo da mesma cena para a janela mais larga que alta. Nulo = `scene` em qualquer posicao. */
+    std::shared_ptr<const render2d::Scene> sceneLandscape;
     std::vector<std::uint32_t> vertexShader;
     std::vector<std::uint32_t> fragmentShader;
     std::string pipelineCachePath;
@@ -127,6 +129,8 @@ public:
     void simulateDeviceLost();
 #endif
 
+    /** Largura do mundo em desenho (muda quando o motor troca de cena ao girar); 0 antes da primeira janela. */
+    [[nodiscard]] float worldWidth() const { return worldWidth_.load(std::memory_order_acquire); }
     [[nodiscard]] EngineMetrics metrics() const;
     [[nodiscard]] EngineState state() const;
     [[nodiscard]] std::string failureReason() const;
@@ -204,6 +208,7 @@ private:
     Windows windows_;
     std::string failure_;
     std::atomic<std::uint64_t> frames_{0};
+    std::atomic<float> worldWidth_{0.0F};
     SpscQueue<Input, 256> inputs_;
     Viewport viewport_;  // protegido por mutex_
     bool viewportChanged_ = false;
@@ -215,6 +220,7 @@ private:
     SurfaceFactory factory_;
     std::unique_ptr<rhi::Context> context_;
     std::unique_ptr<render2d::Renderer> renderer_;
+    const render2d::Scene* shownScene_ = nullptr;  // a cena do enquadramento atual
     VkFormat rendererFormat_ = VK_FORMAT_UNDEFINED;
     std::unique_ptr<rhi::Swapchain> swapchain_;
     std::unique_ptr<rhi::GpuTimer> gpuTimer_;

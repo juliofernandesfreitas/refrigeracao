@@ -290,12 +290,12 @@ describe('ponteSimuladorVulkan e fallback Canvas 2D', () => {
   it('so oferece o simulador em Vulkan quando o APK desenha a mesma versao de cena', () => {
     const contexto = { nativo: true, pluginDisponivel: true };
     const com = (parcial: Partial<CapacidadesVulkanNativas>) => avaliarMotorSimulador(capsBase(parcial), contexto);
-    expect(simuladorVulkanDisponivel(com({ simuladorVersao: 1 }))).toBe(true);
+    expect(simuladorVulkanDisponivel(com({ simuladorVersao: 2 }))).toBe(true);
     expect(simuladorVulkanDisponivel(com({ pocAvailable: true }))).toBe(false); // APK anterior, so com a PoC
-    expect(simuladorVulkanDisponivel(com({ simuladorVersao: 2 }))).toBe(false); // outra versao de cena
-    expect(simuladorVulkanDisponivel(com({ simuladorVersao: 1, supported: false }))).toBe(false);
+    expect(simuladorVulkanDisponivel(com({ simuladorVersao: 1 }))).toBe(false); // APK com a cena anterior
+    expect(simuladorVulkanDisponivel(com({ simuladorVersao: 2, supported: false }))).toBe(false);
     expect(simuladorVulkanDisponivel(
-      avaliarMotorSimulador(capsBase({ simuladorVersao: 1 }), { ...contexto, forcarCanvas2d: true }))).toBe(false);
+      avaliarMotorSimulador(capsBase({ simuladorVersao: 2 }), { ...contexto, forcarCanvas2d: true }))).toBe(false);
   });
 
   it('abre o simulador com a cena e o titulo, e avisa quando ele fecha', async () => {

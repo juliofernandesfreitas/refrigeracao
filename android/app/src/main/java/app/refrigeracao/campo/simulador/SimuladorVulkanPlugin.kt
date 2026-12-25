@@ -44,28 +44,36 @@ class SimuladorVulkanPlugin : Plugin() {
     @PluginMethod
     fun openPoc(call: PluginCall) = openNative(call, "tube", null, SimuladorSurfaceHost.POC_TITLE)
 
-    /** V0.2: desenha em Vulkan a cena montada pela interface a partir da BCCT (`scene` = RSC1 em base64). */
+    /**
+     * V0.2: desenha em Vulkan a cena montada pela interface a partir da BCCT (`scene` = RSC1 em base64).
+     * `sceneLandscape` e o mesmo circuito arranjado para a tela deitada.
+     */
     @PluginMethod
     fun openSimulator(call: PluginCall) {
-        val encoded = call.getString("scene", "") ?: ""
-        val scene = if (encoded.length in 1..MAX_SCENE_BASE64) {
-            try {
-                Base64.decode(encoded, Base64.DEFAULT)
-            } catch (_: IllegalArgumentException) {
-                null
-            }
-        } else {
-            null
-        }
-        if (scene == null) {
+        val scene = decodeScene(call.getString("scene", ""))
+        val landscape = call.getString("sceneLandscape", "")
+        val sceneLandscape = if (landscape.isNullOrEmpty()) null else decodeScene(landscape)
+        if (scene == null || (!landscape.isNullOrEmpty() && sceneLandscape == null)) {
             call.resolve(pocResult(false, "invalid_scene"))
             return
         }
         val title = (call.getString("title", "") ?: "").take(MAX_TITLE).ifBlank { "Simulador em Vulkan (Lab)" }
-        openNative(call, "scene", scene, title)
+        openNative(call, "scene", SceneBytes(scene, sceneLandscape), title)
     }
 
-    private fun openNative(call: PluginCall, shader: String, scene: ByteArray?, title: String) {
+    private fun decodeScene(encoded: String?): ByteArray? {
+        if (encoded == null || encoded.length !in 1..MAX_SCENE_BASE64) return null
+        return try {
+            Base64.decode(encoded, Base64.DEFAULT)
+        } catch (_: IllegalArgumentException) {
+            null
+        }
+    }
+
+    /** A cena de retrato e, quando a interface a manda, a de paisagem. */
+    private class SceneBytes(val portrait: ByteArray, val landscape: ByteArray?)
+
+    private fun openNative(call: PluginCall, shader: String, scene: SceneBytes?, title: String) {
         val appContext = context.applicationContext
         val request = closeRequests.get()
         try {
@@ -97,7 +105,7 @@ class SimuladorVulkanPlugin : Plugin() {
         call: PluginCall,
         vertex: ByteArray,
         fragment: ByteArray,
-        scene: ByteArray?,
+        scene: SceneBytes?,
         title: String
     ) {
         if (host != null) {
@@ -120,7 +128,7 @@ class SimuladorVulkanPlugin : Plugin() {
                     emit("closed", "")
                 }
                 override fun onMetrics(metrics: JSObject) = notifyListeners("metrics", metrics)
-            }, scene, title)
+            }, scene?.portrait, title, scene?.landscape)
             // Guardado antes de abrir: uma falha durante a abertura ja passa por onClosed.
             host = created
             if (created.open(vertex, fragment)) {

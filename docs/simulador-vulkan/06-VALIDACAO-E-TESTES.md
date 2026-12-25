@@ -146,3 +146,17 @@ Testes escritos antes da implementação e vistos falhar. Linux com `lavapipe`; 
 Pedido pelo proprietário depois do relatório acima. Montado de `fef3227` por `tools/simulador/apk-vulkan-teste.sh V0.2-Parte1`. Conferido no computador: `applicationId` `.vulkanteste`, nome "Refrigeração Vulkan", mesmo certificado do `versionCode` 26122506 (atualiza por cima), funções JNI novas na `.so` `arm64-v8a`, `auditar-apk.sh` aprovada. SHA-256 do arquivo: `89b18a32bec014629fd9379c346ffb1492eccff70a9595da8f60df0ab0a4dcae`. **Aguarda teste no aparelho.**
 
 **Relato do proprietário (2026-12-25), em resposta à entrega do `versionCode` 26122507:** "Gestos ficaram bons". Não houve relato separado sobre paisagem, segundo plano, "Centralizar" nem medições; esses itens continuam sem confirmação em aparelho.
+
+
+## Paisagem alargada e equipamentos redesenhados (2026-12-25)
+
+Testes escritos antes da implementação e vistos falhar. Linux com `lavapipe`; Android compilado e testado na JVM.
+
+| Verificação | Resultado |
+|---|---|
+| Vitest (`npm test`): arranjo de paisagem, um e dois ventiladores, marcas do compressor, rótulos sem sobreposição em todos os equipamentos, cenários e posições, contorno de alerta, pedido com as duas cenas | 1132/1132; `tsc` e `vite build` aprovados |
+| `ctest` (inclui cada movimento novo do *shader* em instantes conhecidos, a cena de paisagem desenhada e a troca de cena ao girar, também depois de reanexar a superfície) | 8/8; 8/8 também com ASan + UBSan (`detect_leaks=0`) |
+| `testDebugUnitTest`, `externalNativeBuildDebug`/`Release`, `compileReleaseKotlin`, `lintDebug` | aprovados |
+| Prévia renderizada no computador pelo código real (paisagem e retrato, temas escuro e claro, seis equipamentos, cenários com alerta) | conferida a olho e enviada ao proprietário |
+
+**Não verificado:** tudo o que depende de aparelho — a paisagem real, a fluidez das animações, a troca de cena ao girar, o consumo e a temperatura. Nenhum APK foi gerado.

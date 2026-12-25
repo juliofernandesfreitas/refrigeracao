@@ -222,7 +222,10 @@ void Engine::publishState() {
 
 void Engine::loop() {
     // Antes do primeiro tamanho: a camera enquadra o mundo da cena (a PoC usa o padrao).
-    if (config_.scene) camera_.setWorld(config_.scene->width, config_.scene->height);
+    if (config_.scene) {
+        shownScene_ = config_.scene.get();
+        camera_.setWorld(shownScene_->width, shownScene_->height);
+    }
     for (;;) {
         Command command{};
         bool hasCommand = false;
@@ -447,9 +450,16 @@ bool Engine::recreate(std::string& error) {
         error = "device_lost";
         return false;
     }
-    if (!renderer_ || rendererFormat_ != format.format) {
+    const bool landscape = state.window.width > state.window.height;
+    const render2d::Scene* wanted = landscape && config_.scene && config_.sceneLandscape ? config_.sceneLandscape.get() : config_.scene.get();
+    if (!renderer_ || rendererFormat_ != format.format || wanted != shownScene_) {
         if (swapchain_) swapchain_->destroy();
-        if (config_.scene) renderer_ = std::make_unique<render2d::SceneRenderer>(*config_.scene);
+        if (wanted != shownScene_) {  // outro mundo: o enquadramento recomeca
+            shownScene_ = wanted;
+            motion_.stop();
+            camera_.setWorld(wanted->width, wanted->height);
+        }
+        if (wanted) renderer_ = std::make_unique<render2d::SceneRenderer>(*wanted);
         else renderer_ = std::make_unique<render2d::TubeRenderer>();
         const render2d::ShaderCode shaders{config_.vertexShader, config_.fragmentShader};
         if (!renderer_->init(*context_, format.format, VK_IMAGE_LAYOUT_PRESENT_SRC_KHR, shaders,
@@ -458,6 +468,7 @@ bool Engine::recreate(std::string& error) {
             return false;
         }
         rendererFormat_ = format.format;
+        worldWidth_.store(wanted ? wanted->width : 1.0F, std::memory_order_release);
     }
     if (!swapchain_) swapchain_ = std::make_unique<rhi::Swapchain>();
     if (!swapchain_->create(*context_, surface_, capabilities, format, state, renderer_->renderPass(), error)) {
