@@ -2,7 +2,7 @@
 
 **Referência:** [`02-ARQUITETURA-VULKAN.md`](./02-ARQUITETURA-VULKAN.md), [`03-PLANO-IMPLEMENTACAO.md`](./03-PLANO-IMPLEMENTACAO.md) e [`07-BENCHMARKS.md`](./07-BENCHMARKS.md)  
 **Sequência atual:** Etapa 02A (Baseline) → Etapa 02B (PoC Vulkan) → Etapa 03 (5 Motores Científicos) → Etapas 04–07.  
-**Status atual:** Matriz atualizada para a nova sequência; **nenhuma suíte nova foi executada ainda** pois alterações no código-fonte ainda não foram autorizadas.
+**Status atual:** suítes da V0.1 (Partes 1 e 2) executadas no ambiente remoto; nenhuma validação em aparelho físico ainda (histórico na seção 2).
 
 ---
 
@@ -24,5 +24,9 @@
 | Data | Branch / Commit | Comando Executado | Resultado | Observações |
 |---|---|---|---|---|
 | 2026-12-24 | `feat/simulador-vulkan` (`f4e2b93` / base `3cd7f5e`) | *(Nenhuma execução de código — etapas exclusivamente documentais)* | N/A | Referência anterior registrada em [`docs/simulador-120hz.md`](../simulador-120hz.md): `npm test` com 44 arquivos / 500 testes passando. |
+
+| 2026-12-25 | `claude/zealous-maxwell-3om0h6` (V0.1 Parte 2) | `ctest` (host, lavapipe + *Validation Layers*) | 4/4 aprovados | Lógica pura (161 verificações), desenho fora da tela (51), ciclo de vida do motor em superfície *headless* (79). Zero mensagens das camadas. Repetido com AddressSanitizer/UBSan (sem detecção de vazamentos) aprovado; com ThreadSanitizer e LeakSanitizer os relatos apontaram só o driver lavapipe e a camada de validação. ASan/UBSan repetidos sobre o código final; ThreadSanitizer e LeakSanitizer são de antes dos ajustes finais (remoção de um *callback* sem uso no motor e *shader*). |
+| 2026-12-25 | idem | `npm test`, `npm run build`, `node tools/html-offline/montar.mjs` | 77 arquivos / 960 testes; build e HTML offline aprovados | 4 testes novos da ponte. O HTML offline foi montado, sem a verificação com Playwright da camada 1. |
+| 2026-12-25 | idem | `./gradlew assembleDebug assembleRelease testDebugUnitTest lintDebug` | BUILD SUCCESSFUL; 1 teste unitário Android; lint sem itens novos | `.spv` nos dois APKs; todas as `.so` com `LOAD` alinhado a 16 KB; `zipalign -c -P 16 4` aprovado; sem `libvulkan.so` no `NEEDED`. **Não executado em aparelho nem em emulador.** |
 
 *(Atualizar esta tabela obrigatoriamente a cada execução de testes a partir das Etapas 02A e 02B.)*

@@ -4,11 +4,13 @@ import android.content.Context
 import android.content.pm.PackageManager
 import android.os.Build
 import android.util.Log
+import android.view.Surface
 import androidx.annotation.Keep
 import com.getcapacitor.JSObject
+import java.nio.ByteBuffer
 
 /**
- * Ponte JNI segura com librefrigeracao_sim.so (V0.1 - Parte 1).
+ * Ponte JNI segura com librefrigeracao_sim.so (V0.1 - Parte 2).
  *
  * Se a biblioteca nativa nao estiver presente na ABI do aparelho (ex.: ARM 32-bit, ADR-006)
  * ou falhar ao carregar, captura o erro sem encerrar o processo e orienta fallback imediato
@@ -18,7 +20,7 @@ import com.getcapacitor.JSObject
 object NativeVulkanBridge {
     private const val TAG = "RefrigeracaoVulkan"
     const val EXPECTED_ABI_VERSION: Int = 1
-    const val STAGE: String = "V0.1-parte1-infra-caps"
+    const val STAGE: String = "V0.1-parte2-surface-2d"
 
     val isLibraryLoaded: Boolean
     val loadError: String?
@@ -55,6 +57,51 @@ object NativeVulkanBridge {
     @JvmStatic
     private external fun nativeDetectCapabilitiesJson(): String
 
+    // PoC 2D (Parte 2): chamadas apenas pela thread de interface, atraves do SimuladorSurfaceHost.
+    @Keep
+    @JvmStatic
+    external fun nativePocCreate(vertex: ByteArray, fragment: ByteArray, cachePath: String, validation: Boolean): Long
+
+    @Keep
+    @JvmStatic
+    external fun nativePocSurfaceChanged(handle: Long, surface: Surface, width: Int, height: Int): Boolean
+
+    @Keep
+    @JvmStatic
+    external fun nativePocSurfaceDestroyed(handle: Long)
+
+    @Keep
+    @JvmStatic
+    external fun nativePocSetResumed(handle: Long, resumed: Boolean)
+
+    @Keep
+    @JvmStatic
+    external fun nativePocSetPaused(handle: Long, paused: Boolean)
+
+    @Keep
+    @JvmStatic
+    external fun nativePocPan(handle: Long, dx: Float, dy: Float)
+
+    @Keep
+    @JvmStatic
+    external fun nativePocZoom(handle: Long, factor: Float, focusX: Float, focusY: Float)
+
+    @Keep
+    @JvmStatic
+    external fun nativePocTrimMemory(handle: Long)
+
+    @Keep
+    @JvmStatic
+    external fun nativePocMetrics(handle: Long, buffer: ByteBuffer)
+
+    @Keep
+    @JvmStatic
+    external fun nativePocFailureReason(handle: Long): String
+
+    @Keep
+    @JvmStatic
+    external fun nativePocDestroy(handle: Long)
+
     @Synchronized
     fun queryCapabilities(context: Context, forceRefresh: Boolean = false): JSObject {
         if (!forceRefresh) {
@@ -68,6 +115,8 @@ object NativeVulkanBridge {
         }
 
         val result = buildCapabilitiesPayload(context)
+        // Campo novo da Parte 2 (ABI 1): o APK da Parte 1 nao o envia e a interface esconde a PoC.
+        result.put("pocAvailable", result.optBoolean("supported", false))
         cachedCapabilitiesJson = result.toString()
         return JSObject(cachedCapabilitiesJson!!)
     }

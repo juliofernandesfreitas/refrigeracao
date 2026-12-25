@@ -5,6 +5,9 @@
 
 ---
 
+> [!NOTE]
+> **2026-12-25 — coleta adiada pelo proprietário (ADR-012).** Nenhuma medição foi feita no Galaxy S25 Ultra. O procedimento abaixo continua válido para quando for retomado.
+
 ## 1. Hardware de Referência Oficial
 
 - **Dispositivo:** Samsung Galaxy S25 Ultra
