@@ -254,3 +254,15 @@ Pedida e aprovada pelo proprietário sobre prévias ("Aplicar com A"). Decisão 
 - **Acertos de desenho:** rótulos que se sobrepunham na paisagem (acumulador, válvula de expansão, condensador sujo) e o contorno de alerta da sucção que atravessava o compressor; há teste para os dois casos.
 - **Sem mudança:** BCCT (`src/core/`, `src/data/`, `docs/teoria/`), BLE, Wear OS, `apk.yml`, Canvas 2D e PoC.
 - **Limites conhecidos:** nada testado em aparelho; o desenho novo do compressor vale só para o alternativo semi-hermético; no retrato o compressor em corte é pequeno sem aproximar; a troca de posição recria o *pipeline* e perde o zoom.
+
+---
+
+## [Na main: aviso de APK novo] — 2026-12-25
+
+Pedida pelo proprietário depois de ele não encontrar o botão do simulador no app oficial. Entrou na `main` pelo PR 169 e saiu no APK 0.1.182.
+
+- **Causa provável do relato:** a parte web se atualiza sozinha e o motor Vulkan só vem no APK; num APK antigo a novidade aparece no histórico e o botão não. Não confirmada no aparelho.
+- **Mudança:** `situacaoSimuladorVulkan` (`ponteVulkan.ts`) decide entre o botão, o link do APK novo ou o motivo de o aparelho não abrir o Vulkan; Ajustes › Atualizações mostra o APK instalado (`src/atualizacao/apkInstalado.ts`).
+- **Ao mudar `VERSAO_CENA`:** subir também `APK_COM_SIMULADOR_VULKAN` (hoje 174).
+- **Armadilha:** telas do simulador entram no HTML offline, que não monta com o atualizador (`virtual:pwa-register`). Antes do PR, rodar `node tools/html-offline/montar.mjs`.
+- **Verificação:** Vitest 1237/1237, montagem web e offline, CI aprovada, assinatura e auditoria do APK publicado. Sem teste em aparelho.
