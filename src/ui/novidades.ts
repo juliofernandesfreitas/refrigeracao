@@ -15,6 +15,18 @@ export interface Novidade {
 
 export const NOVIDADES: readonly Novidade[] = [
   {
+    id: '2026-12-25 05:18',
+    versao: '0.1.175',
+    titulo: 'Simulador em Vulkan (Laboratório)',
+    itens: [
+      'No simulador, o botão "Abrir simulador em Vulkan (Lab)" mostra a montagem em tela cheia, desenhada pela placa de vídeo, com arrastar e aproximar pelos dedos.',
+      'Com o celular deitado, a tubulação fica mais longa e as peças e os textos, maiores.',
+      'Condensador e evaporador com desenhos diferentes; compressor alternativo semi-hermético em corte, com os pistões em movimento.',
+      'O simulador de sempre continua igual.',
+      'Precisa do APK novo no celular.',
+    ],
+  },
+  {
     id: '2026-12-25 04:15',
     versao: '0.1.173',
     titulo: 'Relógio: o teste não para quando o sinal cai',
