@@ -19,7 +19,7 @@ para a demonstração.
 - Leitura real que comprove a reprovação vale sempre: reprovado. Queda entre celular e relógio não afeta o resultado.
 - Estado gravado a cada mudança e a cada **10 s** de teste.
 - Comando repetido (mesmo `id`) não age duas vezes. O relógio só mostra "rodando" depois da confirmação.
-- Pressões em psi relativo, vácuo em mícron. Textos em português de campo. Temas e páginas não mudam.
+- Pressões em psi relativo, vácuo em mícron. Textos em português de campo. Temas e as 11 páginas atuais não mudam; entra só a página Alicate.
 - Celular antigo (pacote sem `testes`): o relógio pede para atualizar o app e não roda o teste sozinho.
 
 ## Review Focus
@@ -192,7 +192,7 @@ fun aplicar(t: TestesCelular, agora: Long)
 **Interfaces, Produces:**
 
 ```ts
-export interface Queda { id: string; trecho: 'instrumento-celular' | 'celular-relogio'; caminho: 'bluetooth' | 'internet'; aparelho?: 'manifold' | 'vacuometro'; inicio: number; fim: number }
+export interface Queda { id: string; trecho: 'instrumento-celular' | 'celular-relogio'; caminho: 'bluetooth' | 'internet'; aparelho?: 'manifold' | 'vacuometro' | 'alicate'; inicio: number; fim: number }
 export function juntarQuedas(atuais: Queda[], novas: Queda[]): Queda[]; // sem repetir id, as 500 mais novas
 export function resumoQuedas(q: Queda[], desde: number): { trecho: Queda['trecho']; vezes: number; totalMs: number; maiorMs: number }[];
 export function quedasEmCsv(q: Queda[]): string;                        // separador ";", hora local
@@ -208,11 +208,39 @@ export function quedasEmCsv(q: Queda[]): string;                        // separ
 - [ ] **Passo 4:** `npm test && npm run build`, depois `./gradlew testDebugUnitTest assembleRelease`. Esperado: tudo passa. Abrir a tela do Relógio no navegador e conferir os cartões nos temas claro e New, em largura de celular.
 - [ ] **Passo 5:** commit "Relógio: registro das quedas de sinal".
 
-### Tarefa 6: Conferência no aparelho (com o técnico)
+### Tarefa 6: Leitura do alicate no relógio
+
+**Files:** Modify `src/relogio/pacote.ts`, `src/relogio/ponte.ts`, `src/ui/AlicateBluetooth.tsx` (exportar a escuta da situação),
+`relogio/PROTOCOLO.md`, `relogio/README.md`, `dados/Leituras.kt`, `dados/Celular.kt`, `temas/Contexto.kt`, `temas/novos/PaginaNova.kt`,
+`temas/original/PaginasOriginal.kt`, `temas/leitura/PaginasLeitura.kt`; Create `temas/novos/PaginaAlicate.kt`; Test `tests/relogio.test.ts`, `CelularTest.kt`, `CapturasTest.kt`
+
+**Interfaces, Produces:** campo opcional do pacote e página `Pagina.Alicate`, logo depois de `Temperaturas`:
+
+```ts
+alicate?: { conectado: boolean; funcao?: string; texto?: string; valor?: number | null; unidade?: string; min?: string | null; max?: string | null;
+  avisos?: ('HOLD' | 'REL' | 'BORNE' | 'BATERIA' | 'INRUSH')[] }
+export function ouvirSituacaoAlicate(f: (s: SituacaoAlicate) => void): () => void; // AlicateBluetooth.tsx
+```
+
+- `texto` sai de `textoDoVisor` e `funcao` de `NOME_POSICAO`; o relógio não converte unidade. `min` e `max` saem de
+  `somarEstatistica`, que recomeça quando a função muda.
+- O alicate lê cerca de 5 vezes por segundo: o envio continua a cada 1 s, com a última leitura.
+- Desenho da página: a opção escolhida pelo técnico na prévia.
+
+- [ ] **Passo 1: testes que falham:** 12,34 A AC chega com texto, unidade e função; sobrecarga manda "OL", nunca número; HOLD vai em `avisos`;
+  leitura com mais de 5 s manda só `conectado: true`; trocar de corrente para tensão zera mínimo e máximo; cinco leituras em 1 s geram um envio;
+  alicate ligado sozinho conta como instrumento em `temInstrumento`; em `CelularTest`, pacote com e sem `alicate`.
+- [ ] **Passo 2:** `npx vitest run tests/relogio.test.ts` e `./gradlew testDebugUnitTest`. Esperado: os novos falham.
+- [ ] **Passo 3:** implementar.
+- [ ] **Passo 4:** `npm test && npm run build` e `./gradlew testDebugUnitTest assembleRelease`. Esperado: passa. Olhar a captura da página nova nos dez temas, em 40 mm, 44 mm e texto Máximo.
+- [ ] **Passo 5:** commit "Relógio: leitura do alicate amperímetro".
+
+### Tarefa 7: Conferência no aparelho (com o técnico)
 
 - [ ] Montar os dois APKs e instalar, primeiro o do celular.
 - [ ] Teste de estanqueidade curto com a tela do relógio apagada até o fim: vibra e mostra o resultado.
 - [ ] Relógio em modo avião no meio do teste e volta: o teste não parou.
 - [ ] Instrumento desligado no fim, celular com a tela apagada: dá inconclusivo em cerca de 2 min. Se demorar, o temporizador do
   WebView está sendo adiado, e a contagem precisa ir para o `InstrumentosService`.
+- [ ] Alicate ligado: comparar o valor e a função do relógio com o visor do aparelho, inclusive em HOLD.
 - [ ] Um dia de uso normal e exportar as quedas: mostra em qual trecho o sinal cai.

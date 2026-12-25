@@ -11,7 +11,7 @@ relógio, gastando pouca bateria. Hoje o sinal cai muito.
 do celular do que hoje; qualquer pessoa conseguir ver ou comandar as leituras de outra.
 
 **Fora do escopo:** ligar o relógio direto no instrumento por Bluetooth, tabela P×T no relógio, Tile e mostrador do
-sistema, C++/NEON, mudança de temas ou páginas.
+sistema, C++/NEON, comandar o alicate pelo relógio, mudança nos temas e nas 11 páginas atuais.
 
 **Limite físico:** o celular fica perto do instrumento e com internet. É ele que recebe o Bluetooth do instrumento.
 
@@ -96,7 +96,17 @@ Usa a chave "Economia de energia" que já existe, desligada por padrão. O modo 
 - O limite de "sem sinal" acompanha o ritmo combinado: três envios perdidos, no mínimo 5 s perto e 15 s longe.
 - Os tempos são ponto de partida; mudam conforme a medição no relógio.
 
-### 4. Registro das quedas
+### 4. Alicate amperímetro no relógio (pedido do técnico em 25/12/2026)
+
+O celular já lê o alicate, mas não manda ao relógio. A leitura passa a ir junto com a do manifold e a do vacuômetro, pelos
+mesmos caminhos e com as mesmas regras de idade.
+
+- Página nova "Alicate", depois de Temperaturas, em todos os temas: valor, unidade e função, com mínimo e máximo.
+- Mostra o que o alicate estiver medindo (corrente, tensão, resistência...), e não só corrente. HOLD, REL, sobrecarga (OL),
+  borne errado e bateria fraca aparecem escritos: valor congelado nunca parece ao vivo.
+- Só leitura: trocar função ou escala continua no celular e no aparelho.
+
+### 5. Registro das quedas
 
 Celular e relógio registram cada queda: trecho (instrumento → celular ou celular → relógio), caminho em uso, início e
 duração. O registro do relógio vai para o celular quando houver ligação e pode ser exportado. É ele que vai dizer por
@@ -104,7 +114,7 @@ que o sinal cai hoje; a causa ainda não é conhecida.
 
 ## Ordem de entrega
 
-1. Testes no celular, resultado "inconclusivo" e registro das quedas, usando os caminhos que já existem.
+1. Testes no celular, resultado "inconclusivo", leitura do alicate e registro das quedas, usando os caminhos que já existem.
 2. Caminho próprio pela internet.
 3. Modo econômico.
 4. Medição no relógio: bateria por hora, atraso e reconexão, em cada modo.
