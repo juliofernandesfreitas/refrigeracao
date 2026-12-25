@@ -1,0 +1,73 @@
+# Gerado por tools/bcct/taxonomia.ts a partir do BCCT-09. Não editar à mão: mude o documento e regenere (npm run bcct:gerar).
+id: TX-42
+titulo: Eficiência energética e gestão de energia
+versao: 1
+situacao: aprovada
+area: VII
+nucleo: false
+prioridade: false
+grau: D3
+nos:
+  - id: TX-42.1
+    titulo: Indicadores
+    situacao: aprovada
+    grau: D3
+    capitulos:
+      - COP, EER, kW/TR, SEER, IDRS, CSPF, SCOP, SEPR, IPLV
+      - conversões e armadilhas entre eles
+    no_app:
+      - EQU-001
+      - LAC-33
+      - PQ-30
+  - id: TX-42.2
+    titulo: Programas de etiquetagem
+    situacao: aprovada
+    grau: D3
+    capitulos:
+      - PBE/Inmetro
+      - Procel
+      - requisitos mínimos de desempenho
+  - id: TX-42.3
+    titulo: Medidas de eficiência
+    situacao: aprovada
+    grau: D3
+    capitulos:
+      - Velocidade variável
+      - pressão de condensação flutuante
+      - subresfriamento
+      - recuperação de calor
+      - manutenção (limpeza de trocadores)
+      - portas e cortinas
+  - id: TX-42.4
+    titulo: Medição e verificação
+    situacao: aprovada
+    grau: D3
+    capitulos:
+      - IPMVP
+      - linhas de base
+  - id: TX-42.5
+    titulo: Economia de engenharia
+    situacao: aprovada
+    grau: D3
+    capitulos:
+      - Valor presente
+      - "*payback*"
+      - custo do ciclo de vida
+      - tarifas
+  - id: TX-42.6
+    titulo: Gestão de energia
+    situacao: aprovada
+    grau: D3
+    capitulos:
+      - ISO 50001
+  - id: TX-42.7
+    titulo: Eficiência de edificações
+    situacao: aprovada
+    grau: D3
+    capitulos:
+      - Programas de etiquetagem de edificações (PBE Edifica, INI-C e INI-R)
+historico:
+  - versao: 1
+    data: 2026-12-17
+    por: Claude Code (gerado por tools/bcct/taxonomia.ts)
+    nota: "Gerado do docs/bcct/BCCT-09-TAXONOMIA-CIENTIFICA-ENCICLOPEDICA.md (versão 2.1). Situação “aprovada”: decisão P-01 do Júlio, 2026-12-09 (BCCT-00 §7), que aprovou as 58 disciplinas e as 542 subdisciplinas. O documento é a fonte do mapa; este arquivo é gerado, não editado à mão."

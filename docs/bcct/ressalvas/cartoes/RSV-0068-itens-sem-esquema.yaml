@@ -1,0 +1,46 @@
+# Quadro de Ressalvas Científicas e Técnicas (BCCT-15). Cartão permanente: edite à mão, mantenha o histórico e
+# regenere o quadro com npm run bcct:gerar. Esquema: docs/bcct/ressalvas/ressalva.schema.json
+id: RSV-0068
+titulo: Itens de aplicação sem esquema
+ids_relacionados:
+- J-12
+origem:
+  fonte: Etapa J
+  data: '2026-12-09'
+  etapa: J
+  procedencia: repositório
+categoria: software/compilador
+prioridade: baixa
+prioridade_origem: decisão do Júlio
+estado: Planejada
+programa: Fase 1 (registro e ferramentas)
+descricao: Os itens de aplicação (TER, DIA, ...) ainda não têm esquema no registro.
+impacto: Itens do app fora da validação estrutural.
+condicoes: Arquivos de item no registro.
+evidencias:
+- tipo: documento
+  local: docs/bcct/BCCT-14-RELATORIO-DA-FASE-1.md §6.3
+  nota: J-12
+- tipo: codigo
+  local: tools/bcct/validador.ts
+  nota: regra 'arquivo-sem-esquema'
+criterio_de_encerramento: Esquema criado na etapa C do BCCT-05.
+proxima_acao: Não antecipar sem autorização.
+etapa_prevista: Etapa C do BCCT-05
+responsavel: Júlio (decisão); execução a definir
+dependencias: []
+verificacao:
+  computacional: nenhuma específica
+  validacao_empirica: nenhuma
+  revisao_humana: nenhuma (R0)
+  autorizacao_uso: não se aplica
+  reverificacao: nenhuma registrada
+limitacoes_residuais: []
+historico:
+- data: '2026-12-23'
+  evento: Cartão criado na abertura do Quadro de Ressalvas, a partir do BCCT-Quadro-de-Ressalvas.md, rev. 01 (23/12/2026), conferido no repositório.
+  estado: Planejada
+- data: '2026-12-23'
+  evento: Prioridade proposta na criação do quadro aprovada pelo Júlio, junto com o quadro. O estado não mudou.
+  estado: Planejada
+atualizado: '2026-12-23'

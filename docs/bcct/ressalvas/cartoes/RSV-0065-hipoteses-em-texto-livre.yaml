@@ -1,0 +1,43 @@
+# Quadro de Ressalvas Científicas e Técnicas (BCCT-15). Cartão permanente: edite à mão, mantenha o histórico e
+# regenere o quadro com npm run bcct:gerar. Esquema: docs/bcct/ressalvas/ressalva.schema.json
+id: RSV-0065
+titulo: Restrições e hipóteses em texto livre
+ids_relacionados:
+- KF-9
+origem:
+  fonte: Complementação final da K+
+  data: '2026-12-13'
+  etapa: K+ final
+  procedencia: repositório
+categoria: software/compilador
+prioridade: baixa
+prioridade_origem: decisão do Júlio
+estado: Aberta
+programa: Programa A
+descricao: Hipóteses, condições de contorno, regiões excluídas, composição e restrições de aplicação ficam em texto.
+impacto: Domínio não verificável automaticamente nessas dimensões.
+condicoes: Entradas com restrições.
+evidencias:
+- tipo: documento
+  local: docs/bcct/BCCT-14-RELATORIO-DA-FASE-1.md §5.9
+  nota: item 5
+criterio_de_encerramento: Estrutura definida quando necessária para a verificação de domínio.
+proxima_acao: Depende de autorização.
+etapa_prevista: Programa A
+responsavel: Júlio (decisão); execução a definir
+dependencias: []
+verificacao:
+  computacional: nenhuma específica
+  validacao_empirica: nenhuma
+  revisao_humana: nenhuma (R0)
+  autorizacao_uso: não se aplica
+  reverificacao: nenhuma registrada
+limitacoes_residuais: []
+historico:
+- data: '2026-12-23'
+  evento: Cartão criado na abertura do Quadro de Ressalvas, a partir do BCCT-Quadro-de-Ressalvas.md, rev. 01 (23/12/2026), conferido no repositório.
+  estado: Aberta
+- data: '2026-12-23'
+  evento: Prioridade proposta na criação do quadro aprovada pelo Júlio, junto com o quadro. O estado não mudou.
+  estado: Aberta
+atualizado: '2026-12-23'

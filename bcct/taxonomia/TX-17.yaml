@@ -1,0 +1,140 @@
+# Gerado por tools/bcct/taxonomia.ts a partir do BCCT-09. Não editar à mão: mude o documento e regenere (npm run bcct:gerar).
+id: TX-17
+titulo: Dinâmica dos fluidos computacional
+versao: 1
+situacao: aprovada
+area: III
+nucleo: false
+prioridade: true
+grau: D4
+nos:
+  - id: TX-17.1
+    titulo: Formulação e discretização
+    situacao: aprovada
+    grau: D4
+    capitulos:
+      - Volumes finitos
+      - acoplamento pressão-velocidade (SIMPLE, PISO)
+      - esquemas de interpolação
+    ancoras:
+      - Patankar (1980), SIMPLE
+      - Issa (1986), PISO
+      - Versteeg e Malalasekera
+      - esquemas *upwind*, centrados e de alta ordem com limitadores
+      - difusão numérica
+    liga_com:
+      - TX-03.6
+  - id: TX-17.2
+    titulo: Malhas
+    situacao: aprovada
+    grau: D4
+    capitulos:
+      - Estruturadas e não estruturadas
+      - refinamento
+      - qualidade
+      - independência de malha
+    ancoras:
+      - índice de convergência de malha (GCI) de Roache e o procedimento de Celik et al. (2008, a confirmar)
+      - y⁺ e resolução da camada limite
+  - id: TX-17.3
+    titulo: Turbulência em CFD
+    situacao: aprovada
+    grau: D4
+    capitulos:
+      - RANS (k-ε, k-ω SST)
+      - LES
+      - DES
+      - funções de parede
+    ancoras:
+      - k-ε (Launder e Spalding, 1974)
+      - k-ω SST (Menter, 1994)
+      - limitações do k-ε em jatos com empuxo e em escoamentos com descolamento
+    liga_com:
+      - TX-12.6
+  - id: TX-17.4
+    titulo: Escoamento multifásico em CFD
+    situacao: aprovada
+    grau: D4
+    capitulos:
+      - VOF
+      - Euler-Euler
+      - Euler-Lagrange
+      - modelos de mudança de fase
+    ancoras:
+      - VOF (Hirt e Nichols, 1981)
+      - modelo de mudança de fase de Lee (a confirmar)
+      - custo e incerteza em ebulição e condensação
+    liga_com:
+      - TX-13
+  - id: TX-17.5
+    titulo: Transferência de calor conjugada e radiação em CFD
+    situacao: aprovada
+    grau: D4
+    ancoras:
+      - acoplamento sólido-fluido
+      - método das ordenadas discretas para radiação
+      - condições de contorno de paredes de câmaras
+    liga_com:
+      - TX-14.9
+  - id: TX-17.6
+    titulo: Aplicações
+    situacao: aprovada
+    grau: D4
+    capitulos:
+      - Distribuição de ar em câmaras e salas
+      - troca por portas e cortinas de ar
+      - expositores abertos
+      - estratificação em adegas
+      - válvulas e ejetores
+      - trocadores
+    ancoras:
+      - estudos de CFD de cortinas de ar de expositores e de infiltração por portas de câmaras (a confirmar autores)
+      - comparação com Gosney-Olama (TX-12.7)
+    liga_com:
+      - TX-12.7
+      - TX-12.12
+      - TX-33.3
+      - TX-33.8
+  - id: TX-17.7
+    titulo: Verificação e validação em CFD
+    situacao: aprovada
+    grau: D4
+    capitulos:
+      - ASME V&V 20
+      - incerteza numérica
+    ancoras:
+      - ASME V&V 20 (incerteza de validação combinando incertezas numérica, de entrada e experimental)
+      - método das soluções fabricadas (Roache)
+    liga_com:
+      - TX-04.7
+  - id: TX-17.8
+    titulo: Ferramentas e licenças
+    situacao: aprovada
+    grau: D4
+    capitulos:
+      - "OpenFOAM (GPL), SU2, programas comerciais. Nenhuma roda no celular: o app só consome resultados pré-calculados ou modelos reduzidos (TX-17.9)"
+  - id: TX-17.9
+    titulo: Modelos reduzidos derivados de CFD
+    situacao: aprovada
+    grau: D4
+    capitulos:
+      - POD
+      - metamodelos
+      - redes neurais treinadas com CFD
+    liga_com:
+      - TX-04.4
+  - id: TX-17.10
+    titulo: Quando a CFD é necessária
+    situacao: aprovada
+    grau: D4
+    capitulos:
+      - Critérios para escolher entre correlação, modelo zonal e CFD
+      - custo, incerteza e o que a pergunta exige
+    ancoras:
+      - modelos zonais de ambientes como alternativa intermediária
+      - "regra da BCCT: CFD é ferramenta de pesquisa e de build, nunca de execução no aparelho ([BCCT-12](BCCT-12-ARQUITETURA-DE-CONSUMO-DO-CONHECIMENTO.md), §14)"
+historico:
+  - versao: 1
+    data: 2026-12-17
+    por: Claude Code (gerado por tools/bcct/taxonomia.ts)
+    nota: "Gerado do docs/bcct/BCCT-09-TAXONOMIA-CIENTIFICA-ENCICLOPEDICA.md (versão 2.1). Situação “aprovada”: decisão P-01 do Júlio, 2026-12-09 (BCCT-00 §7), que aprovou as 58 disciplinas e as 542 subdisciplinas. O documento é a fonte do mapa; este arquivo é gerado, não editado à mão."

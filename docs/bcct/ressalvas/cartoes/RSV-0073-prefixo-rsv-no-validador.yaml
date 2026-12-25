@@ -1,0 +1,72 @@
+# Quadro de Ressalvas Científicas e Técnicas (BCCT-15). Cartão permanente: edite à mão, mantenha o histórico e
+# regenere o quadro com npm run bcct:gerar. Esquema: docs/bcct/ressalvas/ressalva.schema.json
+id: RSV-0073
+titulo: Prefixo RSV registrado no BCCT-04, mas fora dos prefixos reservados do validador
+ids_relacionados: []
+origem:
+  fonte: Criação do Quadro de Ressalvas (BCCT-15 §6.4)
+  data: '2026-12-23'
+  etapa: L
+  procedencia: repositório
+categoria: revisão/governança
+prioridade: baixa
+prioridade_origem: decisão do Júlio
+estado: Corrigida — aguardando reverificação
+programa: Fase 1 (registro e ferramentas)
+descricao: 'O prefixo RSV-nnnn estava registrado no BCCT-04 §1, item 6, mas não nos prefixos reservados do registro. Foi aplicada a opção B da proposta: reservado no validador e no esquema, com o compilador lendo os nomes dos cartões e sem relação do registro com cartão.'
+impacto: Risco baixo de colisão entre uma chave de fonte e um ID de ressalva; nenhuma entrada do registro cita RSV hoje.
+condicoes: Só se alguém criar uma fonte com chave no formato RSV-nnnn.
+evidencias:
+- tipo: codigo
+  local: tools/bcct/validador.ts
+  nota: RSV na lista APOIO
+- tipo: codigo
+  local: tools/bcct/catalogo.ts
+  nota: IDs lidos dos nomes dos cartões
+- tipo: codigo
+  local: tools/bcct/compilador.ts
+  nota: recusa relacao-com-ressalva
+- tipo: documento
+  local: bcct/esquemas/comum.schema.json
+  nota: formaDeId com RSV; idApoio continua sem RSV
+- tipo: documento
+  local: docs/bcct/BCCT-04-INDICE-MESTRE-CIENTIFICO.md §1
+  nota: item 6, RSV-nnnn
+- tipo: documento
+  local: docs/bcct/BCCT-15-PROPOSTA-RSV-0073.md
+  nota: justificativa, impactos, critérios CA-1 a CA-9 e o que foi implementado (§8)
+correcao:
+  commits:
+  - 4423f9f
+  pr: 115
+  testes:
+  - tests/bcct/prefixo-rsv.test.ts
+  - tests/bcct/esquemas.test.ts
+  resultado: 'CA-1 a CA-6 com testes que falhavam antes; CA-7: diagnósticos, estados e arestas do registro real iguais antes e depois; CA-8: npm test, tsc e build passam, sem BCCT em dist.'
+criterio_de_encerramento: Reverificação independente dos critérios CA-1 a CA-9 da proposta.
+proxima_acao: Reverificação independente.
+etapa_prevista: reverificação a definir
+responsavel: Júlio
+dependencias: []
+verificacao:
+  computacional: tests/bcct/prefixo-rsv.test.ts e tests/bcct/esquemas.test.ts passam na suíte de 2026-12-23
+  validacao_empirica: nenhuma
+  revisao_humana: nenhuma (R0)
+  autorizacao_uso: não se aplica
+  reverificacao: nenhuma registrada
+limitacoes_residuais:
+- texto: 'A conferência diz que o cartão existe, não que ele trata do assunto citado.'
+historico:
+- data: '2026-12-23'
+  evento: Aberto na criação do quadro. O prefixo foi acrescentado ao validador e retirado, porque o teste dos esquemas exige a mesma lista no esquema comum, que não foi autorizado mudar.
+  estado: Aberta
+- data: '2026-12-23'
+  evento: Prioridade proposta na criação do quadro aprovada pelo Júlio, junto com o quadro. O estado não mudou.
+  estado: Aberta
+- data: '2026-12-23'
+  evento: Proposta técnica escrita para a auditoria externa (BCCT-15-PROPOSTA-RSV-0073.md). Impactos medidos em cópia isolada. Nada implementado; o estado não mudou.
+  estado: Aberta
+- data: '2026-12-23'
+  evento: 'Júlio aprovou a opção B, com os critérios CA-1 a CA-9, e confirmou que o registro não cria relação com cartões. Implementada (commit 4423f9f, PR #115).'
+  estado: Corrigida — aguardando reverificação
+atualizado: '2026-12-23'

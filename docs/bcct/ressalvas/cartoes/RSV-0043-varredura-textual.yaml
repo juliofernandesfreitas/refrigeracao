@@ -1,0 +1,46 @@
+# Quadro de Ressalvas Científicas e Técnicas (BCCT-15). Cartão permanente: edite à mão, mantenha o histórico e
+# regenere o quadro com npm run bcct:gerar. Esquema: docs/bcct/ressalvas/ressalva.schema.json
+id: RSV-0043
+titulo: Varredura do AL-03 é só textual
+ids_relacionados:
+- AL-03
+origem:
+  fonte: Limitação documentada na etapa L e no ACH-27
+  data: '2026-12-17'
+  etapa: L
+  procedencia: repositório
+categoria: observatório
+prioridade: média
+prioridade_origem: decisão do Júlio
+estado: Aberta
+programa: App
+descricao: Aliases, construção indireta ou outros padrões podem apresentar o índice como probabilidade sem casar com os três padrões textuais.
+impacto: Regressão de apresentação pode escapar do alerta.
+condicoes: Texto montado por funções, variáveis com outros nomes, traduções.
+evidencias:
+- tipo: documento
+  local: docs/bcct/BCCT-14-RELATORIO-DA-FASE-1.md §6.7
+  nota: Varredura do AL-03
+- tipo: codigo
+  local: tools/bcct/observatorio.ts
+  nota: REGRAS_PONTUACAO
+criterio_de_encerramento: Testes semânticos ou de integração e conferência humana, sem bloquear porcentagens legítimas (corrente da placa, CSS).
+proxima_acao: Depende de autorização.
+etapa_prevista: a definir pelo Júlio
+responsavel: Júlio (decisão); execução a definir
+dependencias: []
+verificacao:
+  computacional: nenhuma específica
+  validacao_empirica: nenhuma
+  revisao_humana: nenhuma (R0)
+  autorizacao_uso: não se aplica
+  reverificacao: nenhuma registrada
+limitacoes_residuais: []
+historico:
+- data: '2026-12-23'
+  evento: Cartão criado na abertura do Quadro de Ressalvas, a partir do BCCT-Quadro-de-Ressalvas.md, rev. 01 (23/12/2026), conferido no repositório.
+  estado: Aberta
+- data: '2026-12-23'
+  evento: Prioridade proposta na criação do quadro aprovada pelo Júlio, junto com o quadro. O estado não mudou.
+  estado: Aberta
+atualizado: '2026-12-23'

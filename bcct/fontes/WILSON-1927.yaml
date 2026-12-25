@@ -1,0 +1,33 @@
+id: WILSON-1927
+tipo: artigo
+titulo: "Probable Inference, the Law of Succession, and Statistical Inference"
+edicao: "Journal of the American Statistical Association, Vol. 22, No. 158 (junho de 1927), pp. 209–212"
+autor_ou_editor: "Edwin B. Wilson"
+ano: 1927
+identificadores:
+  doi: 10.1080/01621459.1927.10502953
+  url: https://www.jhanley.biostat.mcgill.ca/c607/ch08/wilson_jasa_1927.pdf
+acesso: direto
+acesso_nota: "PDF digitalizado do artigo original baixado e lido visualmente em 2026-12-25 (5 páginas no PDF: capa do JSTOR e pp. 209–212 impressas). Conferidos: formulação quadrática (p_0 - p)^2 = lambda^2 * p*q / n e solução explícita para os limites de p (p. 209); os dois limites e o centro deslocado em direção a 1/2 (p. 210); a semi-largura R isolada da p. 210 está impressa sem o fator lambda e não bate com os limites das pp. 209 a 211, aparente erro de impressão: usar a solução da p. 209; reescrita em termos de contagens observadas e comportamento no caso-limite p_0 = 0 (p. 211); uso de lambda maior quando a dispersão supera a de Bernoulli, razão de Lexis L > 1 (p. 212). O DOI não aparece no PDF: a confirmar."
+hash_original: c2fc82b5c7c3fca821d8451dcaae82a047310b32b5bcfb2a4268362a1a438735
+nivel_F: F5
+licenca: "Artigo publicado em 1927 no JASA (Taylor & Francis / ASA). Citar e parafrasear; não reproduzir o texto integral."
+avaliacao:
+  metodologia: "Derivação analítica do intervalo de escore para proporção binomial invertendo o desvio-padrão em função da probabilidade verdadeira p, em vez da estimativa amostral p_0."
+  qualidade_da_evidencia: "Artigo primário original em periódico estatístico revisado por pares; fonte fundadora do intervalo de Wilson (RSV-0081)."
+  dominio: "Amostras binomiais com ensaios independentes e mesma probabilidade de sucesso (taxa de Lexis L = 1); aproximação normal da distribuição binomial para o multiplicador lambda."
+  condicoes_experimentais: "Trabalho teórico-matemático; não traz experimento físico."
+  aplicabilidade: "Diretamente aplicável aos intervalos de confiança de taxas e proporções na bancada da etapa R (por exemplo, taxa de acerto, alarme falso e falha não detectada em casos independentes), com atenção à superdispersão (L > 1, p. 212). Estender essa ressalva a casos agrupados ou dependentes é inferência da BCCT, não texto do artigo."
+  atualidade: "Referência clássica e vigente como definição original do intervalo de Wilson."
+  independencia: "Independente do app e das implementações da bancada."
+situacao: vigente
+versao: 2
+historico:
+  - versao: 1
+    data: "2026-12-25"
+    por: "Antigravity (R-B)"
+    nota: "Registrada na etapa R, fase 2 (tarefa F2-RB-1, parte 2), para atender à RSV-0081."
+  - versao: 2
+    data: "2026-12-25"
+    por: "Claude Code (no lugar da R-B)"
+    nota: "Artigo reaberto e lido inteiro. Corrigidas a contagem de páginas, a transcrição de R (p. 210) e a atribuição da ressalva da p. 212."

@@ -1,0 +1,58 @@
+# Quadro de Ressalvas Científicas e Técnicas (BCCT-15). Cartão permanente: edite à mão, mantenha o histórico e
+# regenere o quadro com npm run bcct:gerar. Esquema: docs/bcct/ressalvas/ressalva.schema.json
+id: RSV-0087
+titulo: 'Observatório conta falha esperada como teste que passou'
+ids_relacionados: []
+origem:
+  fonte: 'Regeneração do Observatório no aceite dos contratos 0.2'
+  data: '2026-12-25'
+  etapa: R
+  procedencia: repositório
+categoria: observatório
+prioridade: média
+prioridade_origem: proposta na abertura do cartão
+estado: Corrigida — aguardando reverificação
+programa: Fase 1 (registro e ferramentas)
+descricao: 'A medição lê o relatório JSON do vitest, que marca it.fails como aprovado. Em 2026-12-25 o Observatório mostra 1624 testes que passaram; são 1617 e mais 7 falhas esperadas (A1 a A7).'
+impacto: 'O relatório parece sem pendência quando há lacunas conhecidas registradas em teste.'
+condicoes: 'Toda medição com it.fails na suíte.'
+evidencias:
+- tipo: documento
+  local: docs/bcct/observatorio/medicao-testes.json
+  nota: 'campos total e passaram'
+- tipo: codigo
+  local: tools/bcct/gerar.mjs
+  nota: 'medição dos testes'
+- tipo: teste
+  local: tests/bcct/adversariais-r/contratos.test.ts
+  nota: 'sete it.fails'
+correcao:
+  commits:
+  - '71e4bc2'
+  pr: 160
+  testes:
+  - tests/bcct/medicao.test.ts
+  resultado: 'O medidor separa falhas esperadas de testes que passaram, e o resumo do Observatório mostra as duas contagens.'
+criterio_de_encerramento: 'Falhas esperadas contadas e mostradas à parte, com teste.'
+proxima_acao: 'Reverificação humana ou procedimento independente aprovado pelo Júlio.'
+etapa_prevista: 'Início da Fase 2 da etapa R, se o Júlio a liberar'
+responsavel: Júlio (decisão)
+dependencias: [RSV-0083]
+verificacao:
+  computacional: 'testes passam na branch de integração; conferência da R-B em docs/bcct/coordenacao/revisoes/F2-conferencia-0.3-por-r-b.md'
+  validacao_empirica: nenhuma
+  revisao_humana: nenhuma (R0)
+  autorizacao_uso: não se aplica
+  reverificacao: nenhuma registrada
+limitacoes_residuais: []
+historico:
+- data: '2026-12-25'
+  evento: Aberto no aceite dos contratos 0.2 (Fase 1 da etapa R).
+  estado: Aberta
+- data: '2026-12-25'
+  evento: 'Fase 2 aberta pelo Júlio. Correção proposta no PR 160; ainda não integrada.'
+  estado: Em correção
+- data: '2026-12-25'
+  evento: 'Correção conferida pela R-B, integrada com autorização do Júlio e Observatório regenerado.'
+  estado: Corrigida — aguardando reverificação
+atualizado: '2026-12-25'

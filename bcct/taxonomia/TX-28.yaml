@@ -1,0 +1,124 @@
+# Gerado por tools/bcct/taxonomia.ts a partir do BCCT-09. Não editar à mão: mude o documento e regenere (npm run bcct:gerar).
+id: TX-28
+titulo: Instrumentação e sensores
+versao: 1
+situacao: aprovada
+area: V
+nucleo: true
+prioridade: true
+grau: D4
+nos:
+  - id: TX-28.1
+    titulo: Princípios de transdução e tipos de sensores
+    situacao: aprovada
+    grau: D4
+    capitulos:
+      - Temperatura
+      - pressão
+      - umidade
+      - vazão
+      - nível
+      - corrente
+      - tensão
+      - vibração
+      - detecção de gases (infravermelho NDIR, semicondutor, eletroquímico para amônia)
+      - oxigênio
+    ancoras:
+      - Fraden, *Handbook of Modern Sensors*
+      - Doebelin
+      - Figliola e Beasley, *Theory and Design for Mechanical Measurements*
+      - sensores capacitivos e resistivos de umidade e sua histerese
+    liga_com:
+      - TX-27
+  - id: TX-28.2
+    titulo: Instrumentos do técnico
+    situacao: aprovada
+    grau: D4
+    capitulos:
+      - Manifold analógico e digital
+      - vacuômetro
+      - balança
+      - detectores de vazamento (eletrônico, ultrassom, bolhas, corante UV, mistura de nitrogênio com hidrogênio)
+      - termômetros e pinças
+      - alicate
+      - câmera termográfica
+      - anemômetro
+      - psicrômetro
+      - boroscópio
+    ancoras:
+      - EN 14624 (desempenho de detectores de vazamento de refrigerantes halogenados, a confirmar o escopo)
+      - sensibilidade mínima detectável em g/ano
+      - emissividade em termografia de tubos de cobre
+    liga_com:
+      - TX-27.5
+      - TX-05.5
+  - id: TX-28.3
+    titulo: Dinâmica de sensores e aquisição de dados
+    situacao: aprovada
+    grau: D4
+    capitulos:
+      - Resposta no tempo
+      - filtragem
+      - taxas de amostragem
+    ancoras:
+      - modelo de primeira ordem τ·dT_s/dt = T − T_s e o atraso de leitura em transientes
+      - tempo de estabilização antes de registrar (ligação com MET-005)
+    liga_com:
+      - TX-25.1
+      - TX-27.7
+  - id: TX-28.4
+    titulo: Sensores virtuais
+    situacao: aprovada
+    grau: D4
+    capitulos:
+      - Estimativa de vazão de refrigerante pelo mapa do compressor
+      - capacidade pelo lado do ar
+      - outras grandezas não medidas (Li e Braun)
+    liga_com:
+      - TX-46.2
+      - TX-22.10
+    ancoras:
+      - Li e Braun (sensores virtuais de vazão de refrigerante e de carga, a confirmar os títulos e anos)
+      - incerteza do sensor virtual herdada do mapa do compressor
+  - id: TX-28.5
+    titulo: Instrumentos conectados
+    situacao: aprovada
+    grau: D4
+    capitulos:
+      - BLE e integridade de dados
+    liga_com:
+      - TX-26.7
+  - id: TX-28.6
+    titulo: Detecção de refrigerante para segurança
+    situacao: aprovada
+    grau: D4
+    capitulos:
+      - Limiares de alarme e posição dos detectores (ISO 5149, EN 378)
+    liga_com:
+      - TX-45.1
+  - id: TX-28.7
+    titulo: Seleção e especificação de instrumentos
+    situacao: aprovada
+    grau: D4
+    capitulos:
+      - Faixa, resolução, exatidão, tempo de resposta, robustez e custo
+      - adequação à grandeza que o app calcula
+    liga_com:
+      - TX-27.2
+  - id: TX-28.8
+    titulo: Instrumentação de laboratório para pesquisa em refrigeração
+    situacao: aprovada
+    grau: D4
+    capitulos:
+      - Calorímetros de compressores
+      - câmaras psicrométricas
+      - medidores de vazão Coriolis
+      - bancadas de falhas implantadas
+    liga_com:
+      - TX-27.8
+      - TX-46.6
+historico:
+  - versao: 1
+    data: 2026-12-17
+    por: Claude Code (gerado por tools/bcct/taxonomia.ts)
+    nota: "Gerado do docs/bcct/BCCT-09-TAXONOMIA-CIENTIFICA-ENCICLOPEDICA.md (versão 2.1). Situação “aprovada”: decisão P-01 do Júlio, 2026-12-09 (BCCT-00 §7), que aprovou as 58 disciplinas e as 542 subdisciplinas. O documento é a fonte do mapa; este arquivo é gerado, não editado à mão."

@@ -1,0 +1,62 @@
+# EXEMPLO FICTÍCIO: mostra o formato. Os valores são inventados e nunca servem de evidência.
+contrato: C8
+versao_do_contrato: '0.3'
+id: exemplo-maquina-sem-falha
+versao: 1
+ficticio: true
+situacao: proposto
+data: '2026-12-25'
+autor: { frente: R-B, tipo: ia, ferramenta: ferramenta fictícia, modelo: não exposto pelo ambiente }
+condicoes:
+  expansao: valvula-termostatica
+  reservatorio_de_liquido: sem
+  acumulador_de_succao: nao-informado
+  modulacao_do_compressor: velocidade-fixa
+  fluido: fluido fictício
+  natureza_do_fluido: puro
+  convencao_de_saturacao: nao-se-aplica
+  meio_de_rejeicao: ar
+  modo_de_operacao: resfriamento
+  equipamento: equipamento fictício
+  regime: permanente
+  extras: { altitude: { valor: fictícia, definicao: Exemplo de condição que a lista não prevê. } }
+sem_falha:
+  descricao: Exemplo inventado de como a fonte mostra que a máquina estava sem falha.
+  fontes:
+    - { ref: FONTE-FICTICIA, local: 'seção 2, p. 1' }
+ponto_de_operacao:
+  - id: temperatura-de-entrada-do-ar-no-condensador
+    definicao: Condição citada só para mostrar o formato.
+    grz: GRZ-0002
+    valor: '300.15'
+    unidade: K
+    na_fonte: { valor: '27.0', unidade: '°C' }
+    obtencao: medido
+    incerteza_declarada: null
+    fontes:
+      - { ref: FONTE-FICTICIA, local: 'tabela 1, p. 1' }
+indicadores:
+  - id: subresfriamento
+    definicao: Indicador citado só para mostrar o formato.
+    grz: null
+    grz_justificativa: Igual à tabela de sentidos do exemplo.
+    valor: '5'
+    unidade: K
+    na_fonte: { valor: '5', unidade: K }
+    obtencao: calculado-de-medidas
+    incerteza_declarada: mais ou menos 1 K, inventada
+    fontes:
+      - { ref: FONTE-FICTICIA, local: 'tabela 1, p. 1' }
+  - id: corrente-do-compressor
+    definicao: Indicador citado só para mostrar o formato.
+    grz: null
+    grz_justificativa: Igual à tabela de sentidos do exemplo.
+    valor: '10'
+    unidade: A
+    na_fonte: { valor: '10', unidade: A }
+    obtencao: medido
+    incerteza_declarada: null
+    fontes:
+      - { ref: FONTE-FICTICIA, local: 'tabela 1, p. 1' }
+limitacoes: [Exemplo sem conteúdo científico.]
+substitui: null

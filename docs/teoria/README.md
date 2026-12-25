@@ -4,6 +4,10 @@ Aqui fica toda a teoria técnica que o app deve levar em conta: normas, apostila
 
 **Regra de ouro:** nenhuma fórmula, faixa ou limite do código muda só porque entrou teoria nova. A ficha aponta o impacto, o Júlio aprova, e só então o código é alterado (com teste).
 
+## Diretriz científica e BCCT
+
+Desde 2026-12-09 vale a [diretriz científica estratégica](../bcct/BCCT-00-DIRETRIZ-CIENTIFICA-ESTRATEGICA.md): a base de conhecimento busca máxima profundidade e abrangência, sem limite artificial, com rigor de fontes (resposta de IA nunca é fonte; a fonte mais recente não é automaticamente a melhor; sem percentual fictício de completude). As fichas desta pasta continuam sendo a camada de **decisão**: é por elas que o conhecimento chega ao código, pela regra de ouro. A organização científica, os planos de pesquisa (Programa A e Programa B) e a arquitetura estão em [`docs/bcct/`](../bcct/README.md). Resumo das regras no [`CLAUDE.md`](../../CLAUDE.md).
+
 ## Como mandar material
 
 Mande no thread "Reunir teoria técnica do app", do jeito que for mais fácil:

@@ -1,0 +1,2334 @@
+{
+ "nota": "Evidência histórica: o Quadro de Ressalvas como foi entregue à auditoria externa (commit 7b10283, 2026-12-23). Não editar: os cartões podem mudar, este retrato não. O teste confere o SHA-256 deste arquivo e que o histórico de cada cartão continua começando pelo que está aqui.",
+ "commit": "7b10283",
+ "cartoes": [
+  {
+   "id": "RSV-0001",
+   "titulo": "ACH-J01 · Validação declarada sem evidência correspondente",
+   "estado": "A confirmar",
+   "ids_relacionados": [
+    "ACH-J01"
+   ],
+   "historico": [
+    {
+     "data": "2026-12-23",
+     "evento": "Cartão criado na abertura do Quadro de Ressalvas, a partir do BCCT-Quadro-de-Ressalvas.md, rev. 01 (23/12/2026), conferido no repositório.",
+     "estado": "A confirmar"
+    },
+    {
+     "data": "2026-12-23",
+     "evento": "Prioridade proposta na criação do quadro aprovada pelo Júlio, junto com o quadro. O estado não mudou.",
+     "estado": "A confirmar"
+    }
+   ],
+   "procedencia": "conversa recuperada",
+   "verificacao": {
+    "computacional": "nenhuma específica",
+    "validacao_empirica": "nenhuma",
+    "revisao_humana": "nenhuma (R0)",
+    "autorizacao_uso": "não se aplica",
+    "reverificacao": "nenhuma registrada"
+   },
+   "tem_correcao": false
+  },
+  {
+   "id": "RSV-0002",
+   "titulo": "ACH-J02 · Promoção a E2 sem os requisitos documentais",
+   "estado": "A confirmar",
+   "ids_relacionados": [
+    "ACH-J02"
+   ],
+   "historico": [
+    {
+     "data": "2026-12-23",
+     "evento": "Cartão criado na abertura do Quadro de Ressalvas, a partir do BCCT-Quadro-de-Ressalvas.md, rev. 01 (23/12/2026), conferido no repositório.",
+     "estado": "A confirmar"
+    },
+    {
+     "data": "2026-12-23",
+     "evento": "Prioridade proposta na criação do quadro aprovada pelo Júlio, junto com o quadro. O estado não mudou.",
+     "estado": "A confirmar"
+    }
+   ],
+   "procedencia": "conversa recuperada",
+   "verificacao": {
+    "computacional": "nenhuma específica",
+    "validacao_empirica": "nenhuma",
+    "revisao_humana": "nenhuma (R0)",
+    "autorizacao_uso": "não se aplica",
+    "reverificacao": "nenhuma registrada"
+   },
+   "tem_correcao": false
+  },
+  {
+   "id": "RSV-0003",
+   "titulo": "ACH-J03 · CAU em E3 sem fundamentação",
+   "estado": "A confirmar",
+   "ids_relacionados": [
+    "ACH-J03"
+   ],
+   "historico": [
+    {
+     "data": "2026-12-23",
+     "evento": "Cartão criado na abertura do Quadro de Ressalvas, a partir do BCCT-Quadro-de-Ressalvas.md, rev. 01 (23/12/2026), conferido no repositório.",
+     "estado": "A confirmar"
+    },
+    {
+     "data": "2026-12-23",
+     "evento": "Prioridade proposta na criação do quadro aprovada pelo Júlio, junto com o quadro. O estado não mudou.",
+     "estado": "A confirmar"
+    }
+   ],
+   "procedencia": "conversa recuperada",
+   "verificacao": {
+    "computacional": "nenhuma específica",
+    "validacao_empirica": "nenhuma",
+    "revisao_humana": "nenhuma (R0)",
+    "autorizacao_uso": "não se aplica",
+    "reverificacao": "nenhuma registrada"
+   },
+   "tem_correcao": false
+  },
+  {
+   "id": "RSV-0004",
+   "titulo": "ACH-J04 · Autorização prematura de conhecimento em E0",
+   "estado": "A confirmar",
+   "ids_relacionados": [
+    "ACH-J04"
+   ],
+   "historico": [
+    {
+     "data": "2026-12-23",
+     "evento": "Cartão criado na abertura do Quadro de Ressalvas, a partir do BCCT-Quadro-de-Ressalvas.md, rev. 01 (23/12/2026), conferido no repositório.",
+     "estado": "A confirmar"
+    },
+    {
+     "data": "2026-12-23",
+     "evento": "Prioridade proposta na criação do quadro aprovada pelo Júlio, junto com o quadro. O estado não mudou.",
+     "estado": "A confirmar"
+    }
+   ],
+   "procedencia": "conversa recuperada",
+   "verificacao": {
+    "computacional": "nenhuma específica",
+    "validacao_empirica": "nenhuma",
+    "revisao_humana": "nenhuma (R0)",
+    "autorizacao_uso": "não se aplica",
+    "reverificacao": "nenhuma registrada"
+   },
+   "tem_correcao": false
+  },
+  {
+   "id": "RSV-0005",
+   "titulo": "ACH-J05 · Experiência de campo sem método de confirmação",
+   "estado": "A confirmar",
+   "ids_relacionados": [
+    "ACH-J05"
+   ],
+   "historico": [
+    {
+     "data": "2026-12-23",
+     "evento": "Cartão criado na abertura do Quadro de Ressalvas, a partir do BCCT-Quadro-de-Ressalvas.md, rev. 01 (23/12/2026), conferido no repositório.",
+     "estado": "A confirmar"
+    },
+    {
+     "data": "2026-12-23",
+     "evento": "Prioridade proposta na criação do quadro aprovada pelo Júlio, junto com o quadro. O estado não mudou.",
+     "estado": "A confirmar"
+    }
+   ],
+   "procedencia": "conversa recuperada",
+   "verificacao": {
+    "computacional": "nenhuma específica",
+    "validacao_empirica": "nenhuma",
+    "revisao_humana": "nenhuma (R0)",
+    "autorizacao_uso": "não se aplica",
+    "reverificacao": "nenhuma registrada"
+   },
+   "tem_correcao": false
+  },
+  {
+   "id": "RSV-0006",
+   "titulo": "ACH-J06 · Versões repetidas no histórico das entradas",
+   "estado": "A confirmar",
+   "ids_relacionados": [
+    "ACH-J06"
+   ],
+   "historico": [
+    {
+     "data": "2026-12-23",
+     "evento": "Cartão criado na abertura do Quadro de Ressalvas, a partir do BCCT-Quadro-de-Ressalvas.md, rev. 01 (23/12/2026), conferido no repositório.",
+     "estado": "A confirmar"
+    },
+    {
+     "data": "2026-12-23",
+     "evento": "Prioridade proposta na criação do quadro aprovada pelo Júlio, junto com o quadro. O estado não mudou.",
+     "estado": "A confirmar"
+    }
+   ],
+   "procedencia": "conversa recuperada",
+   "verificacao": {
+    "computacional": "nenhuma específica",
+    "validacao_empirica": "nenhuma",
+    "revisao_humana": "nenhuma (R0)",
+    "autorizacao_uso": "não se aplica",
+    "reverificacao": "nenhuma registrada"
+   },
+   "tem_correcao": false
+  },
+  {
+   "id": "RSV-0007",
+   "titulo": "ACH-J07 · Caminhos fora das raízes autorizadas",
+   "estado": "A confirmar",
+   "ids_relacionados": [
+    "ACH-J07"
+   ],
+   "historico": [
+    {
+     "data": "2026-12-23",
+     "evento": "Cartão criado na abertura do Quadro de Ressalvas, a partir do BCCT-Quadro-de-Ressalvas.md, rev. 01 (23/12/2026), conferido no repositório.",
+     "estado": "A confirmar"
+    },
+    {
+     "data": "2026-12-23",
+     "evento": "Prioridade proposta na criação do quadro aprovada pelo Júlio, junto com o quadro. O estado não mudou.",
+     "estado": "A confirmar"
+    }
+   ],
+   "procedencia": "conversa recuperada",
+   "verificacao": {
+    "computacional": "nenhuma específica",
+    "validacao_empirica": "nenhuma",
+    "revisao_humana": "nenhuma (R0)",
+    "autorizacao_uso": "não se aplica",
+    "reverificacao": "nenhuma registrada"
+   },
+   "tem_correcao": false
+  },
+  {
+   "id": "RSV-0008",
+   "titulo": "K-AUD-01 · Aprovação sem comparação efetiva",
+   "estado": "Corrigida — aguardando reverificação",
+   "ids_relacionados": [
+    "K-AUD-01"
+   ],
+   "historico": [
+    {
+     "data": "2026-12-10",
+     "evento": "Corrigido na etapa K+ (commit be76973), com teste adversarial que falhava antes.",
+     "estado": "Corrigida — aguardando reverificação"
+    },
+    {
+     "data": "2026-12-23",
+     "evento": "Cartão criado na abertura do Quadro de Ressalvas, a partir do BCCT-Quadro-de-Ressalvas.md, rev. 01 (23/12/2026), conferido no repositório.",
+     "estado": "Corrigida — aguardando reverificação"
+    },
+    {
+     "data": "2026-12-23",
+     "evento": "Prioridade proposta na criação do quadro aprovada pelo Júlio, junto com o quadro. O estado não mudou.",
+     "estado": "Corrigida — aguardando reverificação"
+    }
+   ],
+   "procedencia": "repositório e conversa",
+   "verificacao": {
+    "computacional": "tests/bcct/adversariais.test.ts (describe K-AUD-01) passa na suíte de 2026-12-23",
+    "validacao_empirica": "nenhuma",
+    "revisao_humana": "nenhuma (R0)",
+    "autorizacao_uso": "não se aplica",
+    "reverificacao": "nenhuma registrada"
+   },
+   "tem_correcao": true
+  },
+  {
+   "id": "RSV-0009",
+   "titulo": "K-AUD-02 · Identificadores e rótulos ambíguos ou duplicados",
+   "estado": "Corrigida — aguardando reverificação",
+   "ids_relacionados": [
+    "K-AUD-02"
+   ],
+   "historico": [
+    {
+     "data": "2026-12-10",
+     "evento": "Corrigido na etapa K+ (commit be76973), com teste adversarial que falhava antes.",
+     "estado": "Corrigida — aguardando reverificação"
+    },
+    {
+     "data": "2026-12-23",
+     "evento": "Cartão criado na abertura do Quadro de Ressalvas, a partir do BCCT-Quadro-de-Ressalvas.md, rev. 01 (23/12/2026), conferido no repositório.",
+     "estado": "Corrigida — aguardando reverificação"
+    },
+    {
+     "data": "2026-12-23",
+     "evento": "Prioridade proposta na criação do quadro aprovada pelo Júlio, junto com o quadro. O estado não mudou.",
+     "estado": "Corrigida — aguardando reverificação"
+    }
+   ],
+   "procedencia": "repositório e conversa",
+   "verificacao": {
+    "computacional": "tests/bcct/adversariais.test.ts (describe K-AUD-02) passa na suíte de 2026-12-23",
+    "validacao_empirica": "nenhuma",
+    "revisao_humana": "nenhuma (R0)",
+    "autorizacao_uso": "não se aplica",
+    "reverificacao": "nenhuma registrada"
+   },
+   "tem_correcao": true
+  },
+  {
+   "id": "RSV-0010",
+   "titulo": "K-AUD-03 · Confusão entre VC1, VC2 e VC3",
+   "estado": "Corrigida — aguardando reverificação",
+   "ids_relacionados": [
+    "K-AUD-03"
+   ],
+   "historico": [
+    {
+     "data": "2026-12-10",
+     "evento": "Corrigido na etapa K+ (commit be76973), com teste adversarial que falhava antes.",
+     "estado": "Corrigida — aguardando reverificação"
+    },
+    {
+     "data": "2026-12-23",
+     "evento": "Cartão criado na abertura do Quadro de Ressalvas, a partir do BCCT-Quadro-de-Ressalvas.md, rev. 01 (23/12/2026), conferido no repositório.",
+     "estado": "Corrigida — aguardando reverificação"
+    },
+    {
+     "data": "2026-12-23",
+     "evento": "Prioridade proposta na criação do quadro aprovada pelo Júlio, junto com o quadro. O estado não mudou.",
+     "estado": "Corrigida — aguardando reverificação"
+    }
+   ],
+   "procedencia": "repositório e conversa",
+   "verificacao": {
+    "computacional": "tests/bcct/adversariais.test.ts (describe K-AUD-03) passa na suíte de 2026-12-23",
+    "validacao_empirica": "nenhuma",
+    "revisao_humana": "nenhuma (R0)",
+    "autorizacao_uso": "não se aplica",
+    "reverificacao": "nenhuma registrada"
+   },
+   "tem_correcao": true
+  },
+  {
+   "id": "RSV-0011",
+   "titulo": "K-AUD-04 · Exceção tratada como recusa correta",
+   "estado": "Corrigida — aguardando reverificação",
+   "ids_relacionados": [
+    "K-AUD-04"
+   ],
+   "historico": [
+    {
+     "data": "2026-12-10",
+     "evento": "Corrigido na etapa K+ (commit be76973), com teste adversarial que falhava antes.",
+     "estado": "Corrigida — aguardando reverificação"
+    },
+    {
+     "data": "2026-12-23",
+     "evento": "Cartão criado na abertura do Quadro de Ressalvas, a partir do BCCT-Quadro-de-Ressalvas.md, rev. 01 (23/12/2026), conferido no repositório.",
+     "estado": "Corrigida — aguardando reverificação"
+    },
+    {
+     "data": "2026-12-23",
+     "evento": "Prioridade proposta na criação do quadro aprovada pelo Júlio, junto com o quadro. O estado não mudou.",
+     "estado": "Corrigida — aguardando reverificação"
+    }
+   ],
+   "procedencia": "repositório e conversa",
+   "verificacao": {
+    "computacional": "tests/bcct/adversariais.test.ts (describe K-AUD-04) passa na suíte de 2026-12-23",
+    "validacao_empirica": "nenhuma",
+    "revisao_humana": "nenhuma (R0)",
+    "autorizacao_uso": "não se aplica",
+    "reverificacao": "nenhuma registrada"
+   },
+   "tem_correcao": true
+  },
+  {
+   "id": "RSV-0012",
+   "titulo": "K-AUD-05 · Evidência de verificação insuficiente",
+   "estado": "Corrigida — aguardando reverificação",
+   "ids_relacionados": [
+    "K-AUD-05"
+   ],
+   "historico": [
+    {
+     "data": "2026-12-10",
+     "evento": "Corrigido na etapa K+ (commit be76973), com teste adversarial que falhava antes.",
+     "estado": "Corrigida — aguardando reverificação"
+    },
+    {
+     "data": "2026-12-23",
+     "evento": "Cartão criado na abertura do Quadro de Ressalvas, a partir do BCCT-Quadro-de-Ressalvas.md, rev. 01 (23/12/2026), conferido no repositório.",
+     "estado": "Corrigida — aguardando reverificação"
+    },
+    {
+     "data": "2026-12-23",
+     "evento": "Prioridade proposta na criação do quadro aprovada pelo Júlio, junto com o quadro. O estado não mudou.",
+     "estado": "Corrigida — aguardando reverificação"
+    }
+   ],
+   "procedencia": "repositório e conversa",
+   "verificacao": {
+    "computacional": "tests/bcct/adversariais.test.ts (describe K-AUD-05) passa na suíte de 2026-12-23",
+    "validacao_empirica": "nenhuma",
+    "revisao_humana": "nenhuma (R0)",
+    "autorizacao_uso": "não se aplica",
+    "reverificacao": "nenhuma registrada"
+   },
+   "tem_correcao": true
+  },
+  {
+   "id": "RSV-0013",
+   "titulo": "K-AUD-06 · Autorização e dependências",
+   "estado": "Corrigida — aguardando reverificação",
+   "ids_relacionados": [
+    "K-AUD-06"
+   ],
+   "historico": [
+    {
+     "data": "2026-12-10",
+     "evento": "Corrigido na etapa K+ (commit be76973), com teste adversarial que falhava antes.",
+     "estado": "Corrigida — aguardando reverificação"
+    },
+    {
+     "data": "2026-12-23",
+     "evento": "Cartão criado na abertura do Quadro de Ressalvas, a partir do BCCT-Quadro-de-Ressalvas.md, rev. 01 (23/12/2026), conferido no repositório.",
+     "estado": "Corrigida — aguardando reverificação"
+    },
+    {
+     "data": "2026-12-23",
+     "evento": "Prioridade proposta na criação do quadro aprovada pelo Júlio, junto com o quadro. O estado não mudou.",
+     "estado": "Corrigida — aguardando reverificação"
+    }
+   ],
+   "procedencia": "repositório e conversa",
+   "verificacao": {
+    "computacional": "tests/bcct/adversariais.test.ts (describe K-AUD-06) passa na suíte de 2026-12-23",
+    "validacao_empirica": "nenhuma",
+    "revisao_humana": "nenhuma (R0)",
+    "autorizacao_uso": "não se aplica",
+    "reverificacao": "nenhuma registrada"
+   },
+   "tem_correcao": true
+  },
+  {
+   "id": "RSV-0014",
+   "titulo": "K-AUD-07 · Revisão sem identificação documental adequada",
+   "estado": "Corrigida — aguardando reverificação",
+   "ids_relacionados": [
+    "K-AUD-07"
+   ],
+   "historico": [
+    {
+     "data": "2026-12-10",
+     "evento": "Corrigido na etapa K+ (commit be76973), com teste adversarial que falhava antes.",
+     "estado": "Corrigida — aguardando reverificação"
+    },
+    {
+     "data": "2026-12-23",
+     "evento": "Cartão criado na abertura do Quadro de Ressalvas, a partir do BCCT-Quadro-de-Ressalvas.md, rev. 01 (23/12/2026), conferido no repositório.",
+     "estado": "Corrigida — aguardando reverificação"
+    },
+    {
+     "data": "2026-12-23",
+     "evento": "Prioridade proposta na criação do quadro aprovada pelo Júlio, junto com o quadro. O estado não mudou.",
+     "estado": "Corrigida — aguardando reverificação"
+    }
+   ],
+   "procedencia": "repositório e conversa",
+   "verificacao": {
+    "computacional": "tests/bcct/adversariais.test.ts (describe K-AUD-07) passa na suíte de 2026-12-23",
+    "validacao_empirica": "nenhuma",
+    "revisao_humana": "nenhuma (R0)",
+    "autorizacao_uso": "não se aplica",
+    "reverificacao": "nenhuma registrada"
+   },
+   "tem_correcao": true
+  },
+  {
+   "id": "RSV-0015",
+   "titulo": "K-AUD-08 · Tolerâncias sem tipagem adequada",
+   "estado": "Corrigida — aguardando reverificação",
+   "ids_relacionados": [
+    "K-AUD-08"
+   ],
+   "historico": [
+    {
+     "data": "2026-12-10",
+     "evento": "Corrigido na etapa K+ (commit be76973), com teste adversarial que falhava antes.",
+     "estado": "Corrigida — aguardando reverificação"
+    },
+    {
+     "data": "2026-12-23",
+     "evento": "Cartão criado na abertura do Quadro de Ressalvas, a partir do BCCT-Quadro-de-Ressalvas.md, rev. 01 (23/12/2026), conferido no repositório.",
+     "estado": "Corrigida — aguardando reverificação"
+    },
+    {
+     "data": "2026-12-23",
+     "evento": "Prioridade proposta na criação do quadro aprovada pelo Júlio, junto com o quadro. O estado não mudou.",
+     "estado": "Corrigida — aguardando reverificação"
+    }
+   ],
+   "procedencia": "repositório e conversa",
+   "verificacao": {
+    "computacional": "tests/bcct/adversariais.test.ts (describe K-AUD-08) passa na suíte de 2026-12-23",
+    "validacao_empirica": "nenhuma",
+    "revisao_humana": "nenhuma (R0)",
+    "autorizacao_uso": "não se aplica",
+    "reverificacao": "nenhuma registrada"
+   },
+   "tem_correcao": true
+  },
+  {
+   "id": "RSV-0016",
+   "titulo": "K-AUD-09 · Escopo e domínio da validação",
+   "estado": "Corrigida — aguardando reverificação",
+   "ids_relacionados": [
+    "K-AUD-09",
+    "KP-03",
+    "AF-06",
+    "AF-07",
+    "AF-09"
+   ],
+   "historico": [
+    {
+     "data": "2026-12-10",
+     "evento": "Corrigido na etapa K+ (commit be76973), com teste adversarial que falhava antes.",
+     "estado": "Corrigida — aguardando reverificação"
+    },
+    {
+     "data": "2026-12-13",
+     "evento": "Domínios estruturados (commit 1530c7c).",
+     "estado": "Corrigida — aguardando reverificação"
+    },
+    {
+     "data": "2026-12-17",
+     "evento": "AF-06, AF-07 e AF-09 (commit dc8cc5e).",
+     "estado": "Corrigida — aguardando reverificação"
+    },
+    {
+     "data": "2026-12-23",
+     "evento": "Cartão criado na abertura do Quadro de Ressalvas, a partir do BCCT-Quadro-de-Ressalvas.md, rev. 01 (23/12/2026), conferido no repositório.",
+     "estado": "Corrigida — aguardando reverificação"
+    },
+    {
+     "data": "2026-12-23",
+     "evento": "Prioridade proposta na criação do quadro aprovada pelo Júlio, junto com o quadro. O estado não mudou.",
+     "estado": "Corrigida — aguardando reverificação"
+    }
+   ],
+   "procedencia": "repositório e conversa",
+   "verificacao": {
+    "computacional": "tests/bcct/adversariais.test.ts (describe K-AUD-09) passa na suíte de 2026-12-23",
+    "validacao_empirica": "nenhuma",
+    "revisao_humana": "nenhuma (R0)",
+    "autorizacao_uso": "não se aplica",
+    "reverificacao": "nenhuma registrada"
+   },
+   "tem_correcao": true
+  },
+  {
+   "id": "RSV-0017",
+   "titulo": "K-AUD-10 · Confusão entre modelo científico e implementação (MOD-0001 × TER-002)",
+   "estado": "Corrigida — aguardando reverificação",
+   "ids_relacionados": [
+    "K-AUD-10",
+    "MOD-0001",
+    "TER-002"
+   ],
+   "historico": [
+    {
+     "data": "2026-12-10",
+     "evento": "Corrigido na etapa K+ (commit be76973), com teste adversarial que falhava antes.",
+     "estado": "Corrigida — aguardando reverificação"
+    },
+    {
+     "data": "2026-12-23",
+     "evento": "Cartão criado na abertura do Quadro de Ressalvas, a partir do BCCT-Quadro-de-Ressalvas.md, rev. 01 (23/12/2026), conferido no repositório.",
+     "estado": "Corrigida — aguardando reverificação"
+    },
+    {
+     "data": "2026-12-23",
+     "evento": "Prioridade proposta na criação do quadro aprovada pelo Júlio, junto com o quadro. O estado não mudou.",
+     "estado": "Corrigida — aguardando reverificação"
+    }
+   ],
+   "procedencia": "repositório e conversa",
+   "verificacao": {
+    "computacional": "tests/bcct/adversariais.test.ts (describe K-AUD-10) passa na suíte de 2026-12-23",
+    "validacao_empirica": "nenhuma",
+    "revisao_humana": "nenhuma (R0)",
+    "autorizacao_uso": "não se aplica",
+    "reverificacao": "nenhuma registrada"
+   },
+   "tem_correcao": true
+  },
+  {
+   "id": "RSV-0018",
+   "titulo": "KP-01 · Função declarada versus função executada",
+   "estado": "Corrigida — aguardando reverificação",
+   "ids_relacionados": [
+    "KP-01",
+    "AF-01",
+    "AF-02",
+    "K-AUD-05"
+   ],
+   "historico": [
+    {
+     "data": "2026-12-13",
+     "evento": "Corrigido na complementação final da K+ (commit 1530c7c).",
+     "estado": "Corrigida — aguardando reverificação"
+    },
+    {
+     "data": "2026-12-17",
+     "evento": "A auditoria final da K+ (por IA) apontou resíduos (AF-01, AF-02), corrigidos na etapa L (commit dc8cc5e).",
+     "estado": "Corrigida — aguardando reverificação"
+    },
+    {
+     "data": "2026-12-23",
+     "evento": "Cartão criado na abertura do Quadro de Ressalvas, a partir do BCCT-Quadro-de-Ressalvas.md, rev. 01 (23/12/2026), conferido no repositório.",
+     "estado": "Corrigida — aguardando reverificação"
+    },
+    {
+     "data": "2026-12-23",
+     "evento": "Prioridade proposta na criação do quadro aprovada pelo Júlio, junto com o quadro. O estado não mudou.",
+     "estado": "Corrigida — aguardando reverificação"
+    }
+   ],
+   "procedencia": "repositório",
+   "verificacao": {
+    "computacional": "tests/bcct/complementacao.test.ts (describe KP-01) e correcoes-l passam na suíte de 2026-12-23",
+    "validacao_empirica": "nenhuma",
+    "revisao_humana": "nenhuma (R0)",
+    "autorizacao_uso": "não se aplica",
+    "reverificacao": "nenhuma registrada"
+   },
+   "tem_correcao": true
+  },
+  {
+   "id": "RSV-0019",
+   "titulo": "KP-02 · Grandezas diferentes com a mesma dimensão",
+   "estado": "Corrigida — aguardando reverificação",
+   "ids_relacionados": [
+    "KP-02",
+    "AF-03",
+    "AF-04",
+    "AF-05"
+   ],
+   "historico": [
+    {
+     "data": "2026-12-13",
+     "evento": "Corrigido na complementação final da K+ (commit 1530c7c).",
+     "estado": "Corrigida — aguardando reverificação"
+    },
+    {
+     "data": "2026-12-17",
+     "evento": "A auditoria final da K+ (por IA) apontou resíduos (AF-03, AF-04, AF-05), corrigidos na etapa L (commit dc8cc5e).",
+     "estado": "Corrigida — aguardando reverificação"
+    },
+    {
+     "data": "2026-12-23",
+     "evento": "Cartão criado na abertura do Quadro de Ressalvas, a partir do BCCT-Quadro-de-Ressalvas.md, rev. 01 (23/12/2026), conferido no repositório.",
+     "estado": "Corrigida — aguardando reverificação"
+    },
+    {
+     "data": "2026-12-23",
+     "evento": "Prioridade proposta na criação do quadro aprovada pelo Júlio, junto com o quadro. O estado não mudou.",
+     "estado": "Corrigida — aguardando reverificação"
+    }
+   ],
+   "procedencia": "repositório",
+   "verificacao": {
+    "computacional": "tests/bcct/complementacao.test.ts (describe KP-02) e correcoes-l passam na suíte de 2026-12-23",
+    "validacao_empirica": "nenhuma",
+    "revisao_humana": "nenhuma (R0)",
+    "autorizacao_uso": "não se aplica",
+    "reverificacao": "nenhuma registrada"
+   },
+   "tem_correcao": true
+  },
+  {
+   "id": "RSV-0020",
+   "titulo": "KP-03 · Pontos isolados versus intervalo contínuo",
+   "estado": "Corrigida — aguardando reverificação",
+   "ids_relacionados": [
+    "KP-03",
+    "AF-06",
+    "K-AUD-09"
+   ],
+   "historico": [
+    {
+     "data": "2026-12-13",
+     "evento": "Corrigido na complementação final da K+ (commit 1530c7c).",
+     "estado": "Corrigida — aguardando reverificação"
+    },
+    {
+     "data": "2026-12-17",
+     "evento": "A auditoria final da K+ (por IA) apontou resíduos (AF-06), corrigidos na etapa L (commit dc8cc5e).",
+     "estado": "Corrigida — aguardando reverificação"
+    },
+    {
+     "data": "2026-12-23",
+     "evento": "Cartão criado na abertura do Quadro de Ressalvas, a partir do BCCT-Quadro-de-Ressalvas.md, rev. 01 (23/12/2026), conferido no repositório.",
+     "estado": "Corrigida — aguardando reverificação"
+    },
+    {
+     "data": "2026-12-23",
+     "evento": "Prioridade proposta na criação do quadro aprovada pelo Júlio, junto com o quadro. O estado não mudou.",
+     "estado": "Corrigida — aguardando reverificação"
+    }
+   ],
+   "procedencia": "repositório",
+   "verificacao": {
+    "computacional": "tests/bcct/complementacao.test.ts (describe KP-03) e correcoes-l passam na suíte de 2026-12-23",
+    "validacao_empirica": "nenhuma",
+    "revisao_humana": "nenhuma (R0)",
+    "autorizacao_uso": "não se aplica",
+    "reverificacao": "nenhuma registrada"
+   },
+   "tem_correcao": true
+  },
+  {
+   "id": "RSV-0021",
+   "titulo": "Harmonização BCCT-10 × BCCT-12 sobre níveis de validação",
+   "estado": "Corrigida — aguardando reverificação",
+   "ids_relacionados": [
+    "K-AUD-03",
+    "AF-08"
+   ],
+   "historico": [
+    {
+     "data": "2026-12-13",
+     "evento": "Decisão do Júlio aplicada na complementação final da K+ (commit 1530c7c).",
+     "estado": "Corrigida — aguardando reverificação"
+    },
+    {
+     "data": "2026-12-23",
+     "evento": "Cartão criado na abertura do Quadro de Ressalvas, a partir do BCCT-Quadro-de-Ressalvas.md, rev. 01 (23/12/2026), conferido no repositório.",
+     "estado": "Corrigida — aguardando reverificação"
+    },
+    {
+     "data": "2026-12-23",
+     "evento": "Prioridade proposta na criação do quadro aprovada pelo Júlio, junto com o quadro. O estado não mudou.",
+     "estado": "Corrigida — aguardando reverificação"
+    }
+   ],
+   "procedencia": "repositório",
+   "verificacao": {
+    "computacional": "tests/bcct/complementacao.test.ts (Harmonização) passa na suíte de 2026-12-23",
+    "validacao_empirica": "nenhuma",
+    "revisao_humana": "nenhuma (R0)",
+    "autorizacao_uso": "não se aplica",
+    "reverificacao": "nenhuma registrada"
+   },
+   "tem_correcao": true
+  },
+  {
+   "id": "RSV-0022",
+   "titulo": "AF-01 · Identidade da função executada",
+   "estado": "Corrigida — aguardando reverificação",
+   "ids_relacionados": [
+    "AF-01",
+    "KP-01",
+    "K-AUD-05"
+   ],
+   "historico": [
+    {
+     "data": "2026-12-17",
+     "evento": "Corrigido na etapa L (commit dc8cc5e), com teste que falhava antes.",
+     "estado": "Corrigida — aguardando reverificação"
+    },
+    {
+     "data": "2026-12-23",
+     "evento": "Cartão criado na abertura do Quadro de Ressalvas, a partir do BCCT-Quadro-de-Ressalvas.md, rev. 01 (23/12/2026), conferido no repositório.",
+     "estado": "Corrigida — aguardando reverificação"
+    },
+    {
+     "data": "2026-12-23",
+     "evento": "Prioridade proposta na criação do quadro aprovada pelo Júlio, junto com o quadro. O estado não mudou.",
+     "estado": "Corrigida — aguardando reverificação"
+    }
+   ],
+   "procedencia": "repositório",
+   "verificacao": {
+    "computacional": "tests/bcct/correcoes-l.test.ts (AF-01) passa na suíte de 2026-12-23",
+    "validacao_empirica": "nenhuma",
+    "revisao_humana": "nenhuma (R0)",
+    "autorizacao_uso": "não se aplica",
+    "reverificacao": "nenhuma registrada"
+   },
+   "tem_correcao": true
+  },
+  {
+   "id": "RSV-0023",
+   "titulo": "AF-02 · Hash das dependências",
+   "estado": "Corrigida — aguardando reverificação",
+   "ids_relacionados": [
+    "AF-02",
+    "KP-01",
+    "K-AUD-05"
+   ],
+   "historico": [
+    {
+     "data": "2026-12-17",
+     "evento": "Corrigido na etapa L (commit dc8cc5e), com teste que falhava antes.",
+     "estado": "Corrigida — aguardando reverificação"
+    },
+    {
+     "data": "2026-12-23",
+     "evento": "Cartão criado na abertura do Quadro de Ressalvas, a partir do BCCT-Quadro-de-Ressalvas.md, rev. 01 (23/12/2026), conferido no repositório.",
+     "estado": "Corrigida — aguardando reverificação"
+    },
+    {
+     "data": "2026-12-23",
+     "evento": "Prioridade proposta na criação do quadro aprovada pelo Júlio, junto com o quadro. O estado não mudou.",
+     "estado": "Corrigida — aguardando reverificação"
+    }
+   ],
+   "procedencia": "repositório",
+   "verificacao": {
+    "computacional": "tests/bcct/correcoes-l.test.ts (AF-02) passa na suíte de 2026-12-23",
+    "validacao_empirica": "nenhuma",
+    "revisao_humana": "nenhuma (R0)",
+    "autorizacao_uso": "não se aplica",
+    "reverificacao": "nenhuma registrada"
+   },
+   "tem_correcao": true
+  },
+  {
+   "id": "RSV-0024",
+   "titulo": "AF-03 · Sinônimos escapavam das regras de espécie",
+   "estado": "Corrigida — aguardando reverificação",
+   "ids_relacionados": [
+    "AF-03",
+    "KP-02"
+   ],
+   "historico": [
+    {
+     "data": "2026-12-17",
+     "evento": "Corrigido na etapa L (commit dc8cc5e), com teste que falhava antes.",
+     "estado": "Corrigida — aguardando reverificação"
+    },
+    {
+     "data": "2026-12-23",
+     "evento": "Cartão criado na abertura do Quadro de Ressalvas, a partir do BCCT-Quadro-de-Ressalvas.md, rev. 01 (23/12/2026), conferido no repositório.",
+     "estado": "Corrigida — aguardando reverificação"
+    },
+    {
+     "data": "2026-12-23",
+     "evento": "Prioridade proposta na criação do quadro aprovada pelo Júlio, junto com o quadro. O estado não mudou.",
+     "estado": "Corrigida — aguardando reverificação"
+    }
+   ],
+   "procedencia": "repositório",
+   "verificacao": {
+    "computacional": "tests/bcct/correcoes-l.test.ts (AF-03) passa na suíte de 2026-12-23",
+    "validacao_empirica": "nenhuma",
+    "revisao_humana": "nenhuma (R0)",
+    "autorizacao_uso": "não se aplica",
+    "reverificacao": "nenhuma registrada"
+   },
+   "tem_correcao": true
+  },
+  {
+   "id": "RSV-0025",
+   "titulo": "AF-04 · Relação e_um entre espécies incompatíveis",
+   "estado": "Corrigida — aguardando reverificação",
+   "ids_relacionados": [
+    "AF-04",
+    "KP-02"
+   ],
+   "historico": [
+    {
+     "data": "2026-12-17",
+     "evento": "Corrigido na etapa L (commit dc8cc5e), com teste que falhava antes.",
+     "estado": "Corrigida — aguardando reverificação"
+    },
+    {
+     "data": "2026-12-23",
+     "evento": "Cartão criado na abertura do Quadro de Ressalvas, a partir do BCCT-Quadro-de-Ressalvas.md, rev. 01 (23/12/2026), conferido no repositório.",
+     "estado": "Corrigida — aguardando reverificação"
+    },
+    {
+     "data": "2026-12-23",
+     "evento": "Prioridade proposta na criação do quadro aprovada pelo Júlio, junto com o quadro. O estado não mudou.",
+     "estado": "Corrigida — aguardando reverificação"
+    }
+   ],
+   "procedencia": "repositório",
+   "verificacao": {
+    "computacional": "tests/bcct/correcoes-l.test.ts (AF-04) passa na suíte de 2026-12-23",
+    "validacao_empirica": "nenhuma",
+    "revisao_humana": "nenhuma (R0)",
+    "autorizacao_uso": "não se aplica",
+    "reverificacao": "nenhuma registrada"
+   },
+   "tem_correcao": true
+  },
+  {
+   "id": "RSV-0026",
+   "titulo": "AF-05 · Relação e_um entre dimensões incompatíveis",
+   "estado": "Corrigida — aguardando reverificação",
+   "ids_relacionados": [
+    "AF-05",
+    "KP-02"
+   ],
+   "historico": [
+    {
+     "data": "2026-12-17",
+     "evento": "Corrigido na etapa L (commit dc8cc5e), com teste que falhava antes.",
+     "estado": "Corrigida — aguardando reverificação"
+    },
+    {
+     "data": "2026-12-23",
+     "evento": "Cartão criado na abertura do Quadro de Ressalvas, a partir do BCCT-Quadro-de-Ressalvas.md, rev. 01 (23/12/2026), conferido no repositório.",
+     "estado": "Corrigida — aguardando reverificação"
+    },
+    {
+     "data": "2026-12-23",
+     "evento": "Prioridade proposta na criação do quadro aprovada pelo Júlio, junto com o quadro. O estado não mudou.",
+     "estado": "Corrigida — aguardando reverificação"
+    }
+   ],
+   "procedencia": "repositório",
+   "verificacao": {
+    "computacional": "tests/bcct/correcoes-l.test.ts (AF-05) passa na suíte de 2026-12-23",
+    "validacao_empirica": "nenhuma",
+    "revisao_humana": "nenhuma (R0)",
+    "autorizacao_uso": "não se aplica",
+    "reverificacao": "nenhuma registrada"
+   },
+   "tem_correcao": true
+  },
+  {
+   "id": "RSV-0027",
+   "titulo": "AF-06 · Espaçamento excessivo simulava validação abrangente",
+   "estado": "Corrigida — aguardando reverificação",
+   "ids_relacionados": [
+    "AF-06",
+    "KP-03",
+    "K-AUD-09"
+   ],
+   "historico": [
+    {
+     "data": "2026-12-17",
+     "evento": "Corrigido na etapa L (commit dc8cc5e), com teste que falhava antes.",
+     "estado": "Corrigida — aguardando reverificação"
+    },
+    {
+     "data": "2026-12-23",
+     "evento": "Cartão criado na abertura do Quadro de Ressalvas, a partir do BCCT-Quadro-de-Ressalvas.md, rev. 01 (23/12/2026), conferido no repositório.",
+     "estado": "Corrigida — aguardando reverificação"
+    },
+    {
+     "data": "2026-12-23",
+     "evento": "Prioridade proposta na criação do quadro aprovada pelo Júlio, junto com o quadro. O estado não mudou.",
+     "estado": "Corrigida — aguardando reverificação"
+    }
+   ],
+   "procedencia": "repositório",
+   "verificacao": {
+    "computacional": "tests/bcct/correcoes-l.test.ts (AF-06) passa na suíte de 2026-12-23",
+    "validacao_empirica": "nenhuma",
+    "revisao_humana": "nenhuma (R0)",
+    "autorizacao_uso": "não se aplica",
+    "reverificacao": "nenhuma registrada"
+   },
+   "tem_correcao": true
+  },
+  {
+   "id": "RSV-0028",
+   "titulo": "AF-07 · Estado compilado contradizia a abrangência declarada",
+   "estado": "Corrigida — aguardando reverificação",
+   "ids_relacionados": [
+    "AF-07",
+    "K-AUD-09"
+   ],
+   "historico": [
+    {
+     "data": "2026-12-17",
+     "evento": "Corrigido na etapa L (commit dc8cc5e), com teste que falhava antes.",
+     "estado": "Corrigida — aguardando reverificação"
+    },
+    {
+     "data": "2026-12-23",
+     "evento": "Cartão criado na abertura do Quadro de Ressalvas, a partir do BCCT-Quadro-de-Ressalvas.md, rev. 01 (23/12/2026), conferido no repositório.",
+     "estado": "Corrigida — aguardando reverificação"
+    },
+    {
+     "data": "2026-12-23",
+     "evento": "Prioridade proposta na criação do quadro aprovada pelo Júlio, junto com o quadro. O estado não mudou.",
+     "estado": "Corrigida — aguardando reverificação"
+    }
+   ],
+   "procedencia": "repositório",
+   "verificacao": {
+    "computacional": "tests/bcct/correcoes-l.test.ts (AF-07) passa na suíte de 2026-12-23",
+    "validacao_empirica": "nenhuma",
+    "revisao_humana": "nenhuma (R0)",
+    "autorizacao_uso": "não se aplica",
+    "reverificacao": "nenhuma registrada"
+   },
+   "tem_correcao": true
+  },
+  {
+   "id": "RSV-0029",
+   "titulo": "AF-08 · Classe e independência das comparações declarativas",
+   "estado": "Aberta",
+   "ids_relacionados": [
+    "AF-08",
+    "K-AUD-03"
+   ],
+   "historico": [
+    {
+     "data": "2026-12-17",
+     "evento": "Registrado na etapa L como limitação, sem correção no compilador (BCCT-14 §6.2).",
+     "estado": "Aberta"
+    },
+    {
+     "data": "2026-12-23",
+     "evento": "Cartão criado na abertura do Quadro de Ressalvas, a partir do BCCT-Quadro-de-Ressalvas.md, rev. 01 (23/12/2026), conferido no repositório.",
+     "estado": "Aberta"
+    },
+    {
+     "data": "2026-12-23",
+     "evento": "Prioridade proposta na criação do quadro aprovada pelo Júlio, junto com o quadro. O estado não mudou.",
+     "estado": "Aberta"
+    }
+   ],
+   "procedencia": "repositório",
+   "verificacao": {
+    "computacional": "aviso 'vc-nao-confirmada' do compilador continua ativo",
+    "validacao_empirica": "nenhuma",
+    "revisao_humana": "nenhuma (R0)",
+    "autorizacao_uso": "não se aplica",
+    "reverificacao": "nenhuma registrada"
+   },
+   "tem_correcao": false
+  },
+  {
+   "id": "RSV-0030",
+   "titulo": "AF-09 · Limites de grade e escala computacional",
+   "estado": "Corrigida — aguardando reverificação",
+   "ids_relacionados": [
+    "AF-09",
+    "K-AUD-09",
+    "KF-10"
+   ],
+   "historico": [
+    {
+     "data": "2026-12-17",
+     "evento": "Corrigido na etapa L (commit dc8cc5e), com teste que falhava antes.",
+     "estado": "Corrigida — aguardando reverificação"
+    },
+    {
+     "data": "2026-12-23",
+     "evento": "Cartão criado na abertura do Quadro de Ressalvas, a partir do BCCT-Quadro-de-Ressalvas.md, rev. 01 (23/12/2026), conferido no repositório.",
+     "estado": "Corrigida — aguardando reverificação"
+    },
+    {
+     "data": "2026-12-23",
+     "evento": "Prioridade proposta na criação do quadro aprovada pelo Júlio, junto com o quadro. O estado não mudou.",
+     "estado": "Corrigida — aguardando reverificação"
+    }
+   ],
+   "procedencia": "repositório",
+   "verificacao": {
+    "computacional": "tests/bcct/correcoes-l.test.ts (AF-09) passa na suíte de 2026-12-23",
+    "validacao_empirica": "nenhuma",
+    "revisao_humana": "nenhuma (R0)",
+    "autorizacao_uso": "não se aplica",
+    "reverificacao": "nenhuma registrada"
+   },
+   "tem_correcao": true
+  },
+  {
+   "id": "RSV-0031",
+   "titulo": "AF-10 · Dado possivelmente participante do ajuste",
+   "estado": "Aberta",
+   "ids_relacionados": [
+    "AF-10",
+    "CV-0004"
+   ],
+   "historico": [
+    {
+     "data": "2026-12-17",
+     "evento": "Registrado na etapa L como limitação, sem correção no compilador (BCCT-14 §6.2).",
+     "estado": "Aberta"
+    },
+    {
+     "data": "2026-12-23",
+     "evento": "Cartão criado na abertura do Quadro de Ressalvas, a partir do BCCT-Quadro-de-Ressalvas.md, rev. 01 (23/12/2026), conferido no repositório.",
+     "estado": "Aberta"
+    },
+    {
+     "data": "2026-12-23",
+     "evento": "Prioridade proposta na criação do quadro aprovada pelo Júlio, junto com o quadro. O estado não mudou.",
+     "estado": "Aberta"
+    }
+   ],
+   "procedencia": "repositório",
+   "verificacao": {
+    "computacional": "não se aplica",
+    "validacao_empirica": "nenhuma",
+    "revisao_humana": "nenhuma (R0)",
+    "autorizacao_uso": "não se aplica",
+    "reverificacao": "nenhuma registrada"
+   },
+   "tem_correcao": false
+  },
+  {
+   "id": "RSV-0032",
+   "titulo": "OBS-L01 · Contagem histórica do I-21 agrupa e duplica entradas",
+   "estado": "Aberta",
+   "ids_relacionados": [
+    "OBS-L01",
+    "I-21"
+   ],
+   "historico": [
+    {
+     "data": "2026-12-23",
+     "evento": "Cartão criado na abertura do Quadro de Ressalvas, a partir do BCCT-Quadro-de-Ressalvas.md, rev. 01 (23/12/2026), conferido no repositório.",
+     "estado": "Aberta"
+    }
+   ],
+   "procedencia": "repositório e conversa",
+   "verificacao": {
+    "computacional": "inconsistência reproduzida pela leitura dos relatórios gerados",
+    "validacao_empirica": "nenhuma",
+    "revisao_humana": "nenhuma (R0)",
+    "autorizacao_uso": "não se aplica",
+    "reverificacao": "nenhuma registrada"
+   },
+   "tem_correcao": false
+  },
+  {
+   "id": "RSV-0033",
+   "titulo": "OBS-L02 · Pontos e espaçamento não demonstram validade contínua",
+   "estado": "Aberta",
+   "ids_relacionados": [
+    "OBS-L02",
+    "AF-06",
+    "KP-03",
+    "K-AUD-09"
+   ],
+   "historico": [
+    {
+     "data": "2026-12-23",
+     "evento": "Cartão criado na abertura do Quadro de Ressalvas, a partir do BCCT-Quadro-de-Ressalvas.md, rev. 01 (23/12/2026), conferido no repositório.",
+     "estado": "Aberta"
+    }
+   ],
+   "procedencia": "repositório e conversa",
+   "verificacao": {
+    "computacional": "nenhuma específica",
+    "validacao_empirica": "nenhuma",
+    "revisao_humana": "nenhuma (R0)",
+    "autorizacao_uso": "não se aplica",
+    "reverificacao": "nenhuma registrada"
+   },
+   "tem_correcao": false
+  },
+  {
+   "id": "RSV-0034",
+   "titulo": "Situação de PQ, PB, LAC e ACH não estruturada",
+   "estado": "Aberta",
+   "ids_relacionados": [],
+   "historico": [
+    {
+     "data": "2026-12-23",
+     "evento": "Cartão criado na abertura do Quadro de Ressalvas, a partir do BCCT-Quadro-de-Ressalvas.md, rev. 01 (23/12/2026), conferido no repositório.",
+     "estado": "Aberta"
+    },
+    {
+     "data": "2026-12-23",
+     "evento": "Prioridade proposta na criação do quadro aprovada pelo Júlio, junto com o quadro. O estado não mudou.",
+     "estado": "Aberta"
+    }
+   ],
+   "procedencia": "repositório e conversa",
+   "verificacao": {
+    "computacional": "nenhuma específica",
+    "validacao_empirica": "nenhuma",
+    "revisao_humana": "nenhuma (R0)",
+    "autorizacao_uso": "não se aplica",
+    "reverificacao": "nenhuma registrada"
+   },
+   "tem_correcao": false
+  },
+  {
+   "id": "RSV-0035",
+   "titulo": "Escala C3/C2 divergente entre documento e registro",
+   "estado": "Aberta",
+   "ids_relacionados": [],
+   "historico": [
+    {
+     "data": "2026-12-23",
+     "evento": "Cartão criado na abertura do Quadro de Ressalvas, a partir do BCCT-Quadro-de-Ressalvas.md, rev. 01 (23/12/2026), conferido no repositório.",
+     "estado": "Aberta"
+    },
+    {
+     "data": "2026-12-23",
+     "evento": "Prioridade proposta na criação do quadro aprovada pelo Júlio, junto com o quadro. O estado não mudou.",
+     "estado": "Aberta"
+    }
+   ],
+   "procedencia": "repositório e conversa",
+   "verificacao": {
+    "computacional": "nenhuma específica",
+    "validacao_empirica": "nenhuma",
+    "revisao_humana": "nenhuma (R0)",
+    "autorizacao_uso": "não se aplica",
+    "reverificacao": "nenhuma registrada"
+   },
+   "tem_correcao": false
+  },
+  {
+   "id": "RSV-0036",
+   "titulo": "I-04 · Âncoras e cobertura: o valor é limite superior",
+   "estado": "Aberta",
+   "ids_relacionados": [
+    "I-04"
+   ],
+   "historico": [
+    {
+     "data": "2026-12-23",
+     "evento": "Cartão criado na abertura do Quadro de Ressalvas, a partir do BCCT-Quadro-de-Ressalvas.md, rev. 01 (23/12/2026), conferido no repositório.",
+     "estado": "Aberta"
+    },
+    {
+     "data": "2026-12-23",
+     "evento": "Prioridade proposta na criação do quadro aprovada pelo Júlio, junto com o quadro. O estado não mudou.",
+     "estado": "Aberta"
+    }
+   ],
+   "procedencia": "repositório e conversa",
+   "verificacao": {
+    "computacional": "nenhuma específica",
+    "validacao_empirica": "nenhuma",
+    "revisao_humana": "nenhuma (R0)",
+    "autorizacao_uso": "não se aplica",
+    "reverificacao": "nenhuma registrada"
+   },
+   "tem_correcao": false
+  },
+  {
+   "id": "RSV-0037",
+   "titulo": "Tempo de execução medido em contêiner não descreve evolução nem o celular",
+   "estado": "Aberta",
+   "ids_relacionados": [],
+   "historico": [
+    {
+     "data": "2026-12-23",
+     "evento": "Cartão criado na abertura do Quadro de Ressalvas, a partir do BCCT-Quadro-de-Ressalvas.md, rev. 01 (23/12/2026), conferido no repositório.",
+     "estado": "Aberta"
+    },
+    {
+     "data": "2026-12-23",
+     "evento": "Prioridade proposta na criação do quadro aprovada pelo Júlio, junto com o quadro. O estado não mudou.",
+     "estado": "Aberta"
+    }
+   ],
+   "procedencia": "repositório e conversa",
+   "verificacao": {
+    "computacional": "nenhuma específica",
+    "validacao_empirica": "nenhuma",
+    "revisao_humana": "nenhuma (R0)",
+    "autorizacao_uso": "não se aplica",
+    "reverificacao": "nenhuma registrada"
+   },
+   "tem_correcao": false
+  },
+  {
+   "id": "RSV-0038",
+   "titulo": "Histórico com métricas ausentes deve ficar como “não medido”",
+   "estado": "Limitação aceita/documentada",
+   "ids_relacionados": [],
+   "historico": [
+    {
+     "data": "2026-12-23",
+     "evento": "Cartão criado na abertura do Quadro de Ressalvas, a partir do BCCT-Quadro-de-Ressalvas.md, rev. 01 (23/12/2026), conferido no repositório.",
+     "estado": "Limitação aceita/documentada"
+    },
+    {
+     "data": "2026-12-23",
+     "evento": "Prioridade proposta na criação do quadro aprovada pelo Júlio, junto com o quadro. O estado não mudou.",
+     "estado": "Limitação aceita/documentada"
+    }
+   ],
+   "procedencia": "repositório e conversa",
+   "verificacao": {
+    "computacional": "historico.json mantém null para a J (conferido)",
+    "validacao_empirica": "nenhuma",
+    "revisao_humana": "nenhuma (R0)",
+    "autorizacao_uso": "não se aplica",
+    "reverificacao": "nenhuma registrada"
+   },
+   "tem_correcao": false
+  },
+  {
+   "id": "RSV-0039",
+   "titulo": "Classificação de testes positivos, negativos e adversariais é aproximada",
+   "estado": "Aberta",
+   "ids_relacionados": [
+    "M02",
+    "M10"
+   ],
+   "historico": [
+    {
+     "data": "2026-12-23",
+     "evento": "Cartão criado na abertura do Quadro de Ressalvas, a partir do BCCT-Quadro-de-Ressalvas.md, rev. 01 (23/12/2026), conferido no repositório.",
+     "estado": "Aberta"
+    },
+    {
+     "data": "2026-12-23",
+     "evento": "Prioridade proposta na criação do quadro aprovada pelo Júlio, junto com o quadro. O estado não mudou.",
+     "estado": "Aberta"
+    }
+   ],
+   "procedencia": "repositório e conversa",
+   "verificacao": {
+    "computacional": "nenhuma específica",
+    "validacao_empirica": "nenhuma",
+    "revisao_humana": "nenhuma (R0)",
+    "autorizacao_uso": "não se aplica",
+    "reverificacao": "nenhuma registrada"
+   },
+   "tem_correcao": false
+  },
+  {
+   "id": "RSV-0040",
+   "titulo": "AL-03 / ACH-27 · Índice heurístico apresentado como porcentagem",
+   "estado": "Corrigida — aguardando reverificação",
+   "ids_relacionados": [
+    "ACH-27",
+    "AL-03",
+    "DIA-008",
+    "DIA-011",
+    "IA-003"
+   ],
+   "historico": [
+    {
+     "data": "2026-12-23",
+     "evento": "Registrado como ACH-27 (commit 64f27f2).",
+     "estado": "Aberta"
+    },
+    {
+     "data": "2026-12-23",
+     "evento": "Correção aprovada pelo Júlio e feita (commit 825387d, PR #95).",
+     "estado": "Corrigida — aguardando reverificação"
+    },
+    {
+     "data": "2026-12-23",
+     "evento": "Cartão criado na abertura do Quadro de Ressalvas, a partir do BCCT-Quadro-de-Ressalvas.md, rev. 01 (23/12/2026), conferido no repositório.",
+     "estado": "Corrigida — aguardando reverificação"
+    },
+    {
+     "data": "2026-12-23",
+     "evento": "Prioridade proposta na criação do quadro aprovada pelo Júlio, junto com o quadro. O estado não mudou.",
+     "estado": "Corrigida — aguardando reverificação"
+    }
+   ],
+   "procedencia": "repositório",
+   "verificacao": {
+    "computacional": "tests/indice-heuristico.test.ts passa na suíte de 2026-12-23",
+    "validacao_empirica": "nenhuma",
+    "revisao_humana": "nenhuma (R0)",
+    "autorizacao_uso": "não se aplica",
+    "reverificacao": "nenhuma registrada",
+    "conferencia_externa": "Auditoria por IA (ChatGPT) do pacote ACH-27: integridade, patches, telas e testes isolados. Não conta como reverificação (IA não valida)."
+   },
+   "tem_correcao": true
+  },
+  {
+   "id": "RSV-0041",
+   "titulo": "ACH-27 · Exceções do AL-03 valiam para o arquivo inteiro",
+   "estado": "Corrigida — aguardando reverificação",
+   "ids_relacionados": [
+    "ACH-27",
+    "AL-03"
+   ],
+   "historico": [
+    {
+     "data": "2026-12-23",
+     "evento": "Corrigido no commit 825387d.",
+     "estado": "Corrigida — aguardando reverificação"
+    },
+    {
+     "data": "2026-12-23",
+     "evento": "Cartão criado na abertura do Quadro de Ressalvas, a partir do BCCT-Quadro-de-Ressalvas.md, rev. 01 (23/12/2026), conferido no repositório.",
+     "estado": "Corrigida — aguardando reverificação"
+    },
+    {
+     "data": "2026-12-23",
+     "evento": "Prioridade proposta na criação do quadro aprovada pelo Júlio, junto com o quadro. O estado não mudou.",
+     "estado": "Corrigida — aguardando reverificação"
+    }
+   ],
+   "procedencia": "repositório",
+   "verificacao": {
+    "computacional": "tests/bcct/observatorio.test.ts passa na suíte de 2026-12-23",
+    "validacao_empirica": "nenhuma",
+    "revisao_humana": "nenhuma (R0)",
+    "autorizacao_uso": "não se aplica",
+    "reverificacao": "nenhuma registrada",
+    "conferencia_externa": "Teste isolado da auditoria por IA (ChatGPT) confirmou que outro trecho não é dispensado. Não conta como reverificação."
+   },
+   "tem_correcao": true
+  },
+  {
+   "id": "RSV-0042",
+   "titulo": "Exceção futura dispensaria todas as linhas idênticas do mesmo arquivo",
+   "estado": "Aberta",
+   "ids_relacionados": [
+    "ACH-27",
+    "AL-03"
+   ],
+   "historico": [
+    {
+     "data": "2026-12-23",
+     "evento": "Cartão criado na abertura do Quadro de Ressalvas, a partir do BCCT-Quadro-de-Ressalvas.md, rev. 01 (23/12/2026), conferido no repositório.",
+     "estado": "Aberta"
+    }
+   ],
+   "procedencia": "repositório e conversa",
+   "verificacao": {
+    "computacional": "comportamento confirmado por leitura do código; teste adversarial ainda não existe",
+    "validacao_empirica": "nenhuma",
+    "revisao_humana": "nenhuma (R0)",
+    "autorizacao_uso": "não se aplica",
+    "reverificacao": "nenhuma registrada"
+   },
+   "tem_correcao": false
+  },
+  {
+   "id": "RSV-0043",
+   "titulo": "Varredura do AL-03 é só textual",
+   "estado": "Aberta",
+   "ids_relacionados": [
+    "AL-03"
+   ],
+   "historico": [
+    {
+     "data": "2026-12-23",
+     "evento": "Cartão criado na abertura do Quadro de Ressalvas, a partir do BCCT-Quadro-de-Ressalvas.md, rev. 01 (23/12/2026), conferido no repositório.",
+     "estado": "Aberta"
+    },
+    {
+     "data": "2026-12-23",
+     "evento": "Prioridade proposta na criação do quadro aprovada pelo Júlio, junto com o quadro. O estado não mudou.",
+     "estado": "Aberta"
+    }
+   ],
+   "procedencia": "repositório",
+   "verificacao": {
+    "computacional": "nenhuma específica",
+    "validacao_empirica": "nenhuma",
+    "revisao_humana": "nenhuma (R0)",
+    "autorizacao_uso": "não se aplica",
+    "reverificacao": "nenhuma registrada"
+   },
+   "tem_correcao": false
+  },
+  {
+   "id": "RSV-0044",
+   "titulo": "Renderização real das telas fora do npm test",
+   "estado": "Aberta",
+   "ids_relacionados": [
+    "ACH-27"
+   ],
+   "historico": [
+    {
+     "data": "2026-12-23",
+     "evento": "Cartão criado na abertura do Quadro de Ressalvas, a partir do BCCT-Quadro-de-Ressalvas.md, rev. 01 (23/12/2026), conferido no repositório.",
+     "estado": "Aberta"
+    },
+    {
+     "data": "2026-12-23",
+     "evento": "Prioridade proposta na criação do quadro aprovada pelo Júlio, junto com o quadro. O estado não mudou.",
+     "estado": "Aberta"
+    }
+   ],
+   "procedencia": "repositório",
+   "verificacao": {
+    "computacional": "nenhuma específica",
+    "validacao_empirica": "nenhuma",
+    "revisao_humana": "nenhuma (R0)",
+    "autorizacao_uso": "não se aplica",
+    "reverificacao": "nenhuma registrada"
+   },
+   "tem_correcao": false
+  },
+  {
+   "id": "RSV-0045",
+   "titulo": "Título “Diagnóstico provável” acima do índice",
+   "estado": "Aberta",
+   "ids_relacionados": [
+    "ACH-27"
+   ],
+   "historico": [
+    {
+     "data": "2026-12-23",
+     "evento": "Cartão criado na abertura do Quadro de Ressalvas, a partir do BCCT-Quadro-de-Ressalvas.md, rev. 01 (23/12/2026), conferido no repositório.",
+     "estado": "Aberta"
+    },
+    {
+     "data": "2026-12-23",
+     "evento": "Prioridade proposta na criação do quadro aprovada pelo Júlio, junto com o quadro. O estado não mudou.",
+     "estado": "Aberta"
+    }
+   ],
+   "procedencia": "repositório e conversa",
+   "verificacao": {
+    "computacional": "nenhuma específica",
+    "validacao_empirica": "nenhuma",
+    "revisao_humana": "nenhuma (R0)",
+    "autorizacao_uso": "não se aplica",
+    "reverificacao": "nenhuma registrada"
+   },
+   "tem_correcao": false
+  },
+  {
+   "id": "RSV-0046",
+   "titulo": "ACH-17 / PQ-05 · Índices do diagnóstico sem calibração nem dado de acerto",
+   "estado": "Aberta",
+   "ids_relacionados": [
+    "ACH-17",
+    "PQ-05",
+    "LAC-02",
+    "DIA-008"
+   ],
+   "historico": [
+    {
+     "data": "2026-12-23",
+     "evento": "Cartão criado na abertura do Quadro de Ressalvas, a partir do BCCT-Quadro-de-Ressalvas.md, rev. 01 (23/12/2026), conferido no repositório.",
+     "estado": "Aberta"
+    }
+   ],
+   "procedencia": "repositório",
+   "verificacao": {
+    "computacional": "nenhuma específica",
+    "validacao_empirica": "nenhuma",
+    "revisao_humana": "nenhuma (R0)",
+    "autorizacao_uso": "não se aplica",
+    "reverificacao": "nenhuma registrada"
+   },
+   "tem_correcao": false
+  },
+  {
+   "id": "RSV-0047",
+   "titulo": "CV-0004 · Natureza da incerteza de referência (±0,010 Pa)",
+   "estado": "Aberta",
+   "ids_relacionados": [
+    "CV-0004",
+    "AF-10",
+    "GUILDNER-JOHNSON-JONES-1976"
+   ],
+   "historico": [
+    {
+     "data": "2026-12-23",
+     "evento": "Cartão criado na abertura do Quadro de Ressalvas, a partir do BCCT-Quadro-de-Ressalvas.md, rev. 01 (23/12/2026), conferido no repositório.",
+     "estado": "Aberta"
+    },
+    {
+     "data": "2026-12-23",
+     "evento": "Prioridade proposta na criação do quadro aprovada pelo Júlio, junto com o quadro. O estado não mudou.",
+     "estado": "Aberta"
+    }
+   ],
+   "procedencia": "repositório",
+   "verificacao": {
+    "computacional": "nenhuma específica",
+    "validacao_empirica": "nenhuma",
+    "revisao_humana": "nenhuma (R0)",
+    "autorizacao_uso": "não se aplica",
+    "reverificacao": "nenhuma registrada"
+   },
+   "tem_correcao": false
+  },
+  {
+   "id": "RSV-0048",
+   "titulo": "Orçamento de incerteza combinada",
+   "estado": "Aberta",
+   "ids_relacionados": [
+    "PQ-01",
+    "PB-001",
+    "OPO-0001",
+    "LAC-03",
+    "K-AUD-08"
+   ],
+   "historico": [
+    {
+     "data": "2026-12-23",
+     "evento": "Cartão criado na abertura do Quadro de Ressalvas, a partir do BCCT-Quadro-de-Ressalvas.md, rev. 01 (23/12/2026), conferido no repositório.",
+     "estado": "Aberta"
+    },
+    {
+     "data": "2026-12-23",
+     "evento": "Prioridade proposta na criação do quadro aprovada pelo Júlio, junto com o quadro. O estado não mudou.",
+     "estado": "Aberta"
+    }
+   ],
+   "procedencia": "repositório",
+   "verificacao": {
+    "computacional": "nenhuma específica",
+    "validacao_empirica": "nenhuma",
+    "revisao_humana": "nenhuma (R0)",
+    "autorizacao_uso": "não se aplica",
+    "reverificacao": "nenhuma registrada"
+   },
+   "tem_correcao": false
+  },
+  {
+   "id": "RSV-0049",
+   "titulo": "PRP-0001 · VC1 pontual, sem revisão R2",
+   "estado": "Aberta",
+   "ids_relacionados": [
+    "PRP-0001",
+    "CV-0004"
+   ],
+   "historico": [
+    {
+     "data": "2026-12-23",
+     "evento": "Cartão criado na abertura do Quadro de Ressalvas, a partir do BCCT-Quadro-de-Ressalvas.md, rev. 01 (23/12/2026), conferido no repositório.",
+     "estado": "Aberta"
+    },
+    {
+     "data": "2026-12-23",
+     "evento": "Prioridade proposta na criação do quadro aprovada pelo Júlio, junto com o quadro. O estado não mudou.",
+     "estado": "Aberta"
+    }
+   ],
+   "procedencia": "repositório",
+   "verificacao": {
+    "computacional": "nenhuma específica",
+    "validacao_empirica": "nenhuma",
+    "revisao_humana": "nenhuma (R0)",
+    "autorizacao_uso": "não se aplica",
+    "reverificacao": "nenhuma registrada"
+   },
+   "tem_correcao": false
+  },
+  {
+   "id": "RSV-0050",
+   "titulo": "CAU-0003 a CAU-0005 · Sem busca de evidência contrária",
+   "estado": "Aberta",
+   "ids_relacionados": [
+    "CAU-0003",
+    "CAU-0004",
+    "CAU-0005"
+   ],
+   "historico": [
+    {
+     "data": "2026-12-23",
+     "evento": "Cartão criado na abertura do Quadro de Ressalvas, a partir do BCCT-Quadro-de-Ressalvas.md, rev. 01 (23/12/2026), conferido no repositório.",
+     "estado": "Aberta"
+    },
+    {
+     "data": "2026-12-23",
+     "evento": "Prioridade proposta na criação do quadro aprovada pelo Júlio, junto com o quadro. O estado não mudou.",
+     "estado": "Aberta"
+    }
+   ],
+   "procedencia": "repositório",
+   "verificacao": {
+    "computacional": "nenhuma específica",
+    "validacao_empirica": "nenhuma",
+    "revisao_humana": "nenhuma (R0)",
+    "autorizacao_uso": "não se aplica",
+    "reverificacao": "nenhuma registrada"
+   },
+   "tem_correcao": false
+  },
+  {
+   "id": "RSV-0051",
+   "titulo": "RIN-0001 · Não discrimina não condensáveis de sobrecarga",
+   "estado": "Aberta",
+   "ids_relacionados": [
+    "RIN-0001",
+    "CAU-0001",
+    "CAU-0003"
+   ],
+   "historico": [
+    {
+     "data": "2026-12-23",
+     "evento": "Cartão criado na abertura do Quadro de Ressalvas, a partir do BCCT-Quadro-de-Ressalvas.md, rev. 01 (23/12/2026), conferido no repositório.",
+     "estado": "Aberta"
+    },
+    {
+     "data": "2026-12-23",
+     "evento": "Prioridade proposta na criação do quadro aprovada pelo Júlio, junto com o quadro. O estado não mudou.",
+     "estado": "Aberta"
+    }
+   ],
+   "procedencia": "repositório",
+   "verificacao": {
+    "computacional": "nenhuma específica",
+    "validacao_empirica": "nenhuma",
+    "revisao_humana": "nenhuma (R0)",
+    "autorizacao_uso": "não se aplica",
+    "reverificacao": "nenhuma registrada"
+   },
+   "tem_correcao": false
+  },
+  {
+   "id": "RSV-0052",
+   "titulo": "Regra de inferência sem caso CV",
+   "estado": "Aberta",
+   "ids_relacionados": [
+    "AL-05",
+    "RIN-0001"
+   ],
+   "historico": [
+    {
+     "data": "2026-12-23",
+     "evento": "Cartão criado na abertura do Quadro de Ressalvas, a partir do BCCT-Quadro-de-Ressalvas.md, rev. 01 (23/12/2026), conferido no repositório.",
+     "estado": "Aberta"
+    },
+    {
+     "data": "2026-12-23",
+     "evento": "Prioridade proposta na criação do quadro aprovada pelo Júlio, junto com o quadro. O estado não mudou.",
+     "estado": "Aberta"
+    }
+   ],
+   "procedencia": "repositório",
+   "verificacao": {
+    "computacional": "nenhuma específica",
+    "validacao_empirica": "nenhuma",
+    "revisao_humana": "nenhuma (R0)",
+    "autorizacao_uso": "não se aplica",
+    "reverificacao": "nenhuma registrada"
+   },
+   "tem_correcao": false
+  },
+  {
+   "id": "RSV-0053",
+   "titulo": "19 itens legados com confiabilidade D ou E usados pelo app",
+   "estado": "Aberta",
+   "ids_relacionados": [
+    "AL-01"
+   ],
+   "historico": [
+    {
+     "data": "2026-12-23",
+     "evento": "Cartão criado na abertura do Quadro de Ressalvas, a partir do BCCT-Quadro-de-Ressalvas.md, rev. 01 (23/12/2026), conferido no repositório.",
+     "estado": "Aberta"
+    },
+    {
+     "data": "2026-12-23",
+     "evento": "Prioridade proposta na criação do quadro aprovada pelo Júlio, junto com o quadro. O estado não mudou.",
+     "estado": "Aberta"
+    }
+   ],
+   "procedencia": "repositório",
+   "verificacao": {
+    "computacional": "nenhuma específica",
+    "validacao_empirica": "nenhuma",
+    "revisao_humana": "nenhuma (R0)",
+    "autorizacao_uso": "não se aplica",
+    "reverificacao": "nenhuma registrada"
+   },
+   "tem_correcao": false
+  },
+  {
+   "id": "RSV-0054",
+   "titulo": "CST-0001 e EQ-0002 · Classe dimensional genérica",
+   "estado": "Aberta",
+   "ids_relacionados": [
+    "CST-0001",
+    "EQ-0002",
+    "GRZ-0004"
+   ],
+   "historico": [
+    {
+     "data": "2026-12-23",
+     "evento": "Cartão criado na abertura do Quadro de Ressalvas, a partir do BCCT-Quadro-de-Ressalvas.md, rev. 01 (23/12/2026), conferido no repositório.",
+     "estado": "Aberta"
+    },
+    {
+     "data": "2026-12-23",
+     "evento": "Prioridade proposta na criação do quadro aprovada pelo Júlio, junto com o quadro. O estado não mudou.",
+     "estado": "Aberta"
+    }
+   ],
+   "procedencia": "repositório",
+   "verificacao": {
+    "computacional": "nenhuma específica",
+    "validacao_empirica": "nenhuma",
+    "revisao_humana": "nenhuma (R0)",
+    "autorizacao_uso": "não se aplica",
+    "reverificacao": "nenhuma registrada"
+   },
+   "tem_correcao": false
+  },
+  {
+   "id": "RSV-0055",
+   "titulo": "TER-002 e TER-003 · Erro de interpolação e extrapolação não medido",
+   "estado": "Aberta",
+   "ids_relacionados": [
+    "TER-002",
+    "TER-003",
+    "MOD-0001",
+    "K-AUD-10"
+   ],
+   "historico": [
+    {
+     "data": "2026-12-23",
+     "evento": "Cartão criado na abertura do Quadro de Ressalvas, a partir do BCCT-Quadro-de-Ressalvas.md, rev. 01 (23/12/2026), conferido no repositório.",
+     "estado": "Aberta"
+    },
+    {
+     "data": "2026-12-23",
+     "evento": "Prioridade proposta na criação do quadro aprovada pelo Júlio, junto com o quadro. O estado não mudou.",
+     "estado": "Aberta"
+    }
+   ],
+   "procedencia": "repositório",
+   "verificacao": {
+    "computacional": "nenhuma específica",
+    "validacao_empirica": "nenhuma",
+    "revisao_humana": "nenhuma (R0)",
+    "autorizacao_uso": "não se aplica",
+    "reverificacao": "nenhuma registrada"
+   },
+   "tem_correcao": false
+  },
+  {
+   "id": "RSV-0056",
+   "titulo": "Resultados da água não se transferem a refrigerantes",
+   "estado": "Aberta",
+   "ids_relacionados": [
+    "CV-0002",
+    "MOD-0001"
+   ],
+   "historico": [
+    {
+     "data": "2026-12-23",
+     "evento": "Cartão criado na abertura do Quadro de Ressalvas, a partir do BCCT-Quadro-de-Ressalvas.md, rev. 01 (23/12/2026), conferido no repositório.",
+     "estado": "Aberta"
+    },
+    {
+     "data": "2026-12-23",
+     "evento": "Prioridade proposta na criação do quadro aprovada pelo Júlio, junto com o quadro. O estado não mudou.",
+     "estado": "Aberta"
+    }
+   ],
+   "procedencia": "repositório",
+   "verificacao": {
+    "computacional": "nenhuma específica",
+    "validacao_empirica": "nenhuma",
+    "revisao_humana": "nenhuma (R0)",
+    "autorizacao_uso": "não se aplica",
+    "reverificacao": "nenhuma registrada"
+   },
+   "tem_correcao": false
+  },
+  {
+   "id": "RSV-0057",
+   "titulo": "Circularidade dos dados de referência",
+   "estado": "Aberta",
+   "ids_relacionados": [
+    "SAUL-WAGNER-1987",
+    "IAPWS-SR1-86-1992",
+    "OSBORNE-STIMSON-GINNINGS-1939"
+   ],
+   "historico": [
+    {
+     "data": "2026-12-23",
+     "evento": "Cartão criado na abertura do Quadro de Ressalvas, a partir do BCCT-Quadro-de-Ressalvas.md, rev. 01 (23/12/2026), conferido no repositório.",
+     "estado": "Aberta"
+    },
+    {
+     "data": "2026-12-23",
+     "evento": "Prioridade proposta na criação do quadro aprovada pelo Júlio, junto com o quadro. O estado não mudou.",
+     "estado": "Aberta"
+    }
+   ],
+   "procedencia": "repositório",
+   "verificacao": {
+    "computacional": "nenhuma específica",
+    "validacao_empirica": "nenhuma",
+    "revisao_humana": "nenhuma (R0)",
+    "autorizacao_uso": "não se aplica",
+    "reverificacao": "nenhuma registrada"
+   },
+   "tem_correcao": false
+  },
+  {
+   "id": "RSV-0058",
+   "titulo": "IAPS Skeleton Tables 1985 não consultadas",
+   "estado": "Aberta",
+   "ids_relacionados": [
+    "IAPWS-SR1-86-1992"
+   ],
+   "historico": [
+    {
+     "data": "2026-12-23",
+     "evento": "Cartão criado na abertura do Quadro de Ressalvas, a partir do BCCT-Quadro-de-Ressalvas.md, rev. 01 (23/12/2026), conferido no repositório.",
+     "estado": "Aberta"
+    },
+    {
+     "data": "2026-12-23",
+     "evento": "Prioridade proposta na criação do quadro aprovada pelo Júlio, junto com o quadro. O estado não mudou.",
+     "estado": "Aberta"
+    }
+   ],
+   "procedencia": "repositório",
+   "verificacao": {
+    "computacional": "nenhuma específica",
+    "validacao_empirica": "nenhuma",
+    "revisao_humana": "nenhuma (R0)",
+    "autorizacao_uso": "não se aplica",
+    "reverificacao": "nenhuma registrada"
+   },
+   "tem_correcao": false
+  },
+  {
+   "id": "RSV-0059",
+   "titulo": "Consistência SR1-86 × IAPWS-95 a verificar nas fontes",
+   "estado": "A confirmar",
+   "ids_relacionados": [
+    "IAPWS-SR1-86-1992",
+    "IAPWS-R6-95-2018"
+   ],
+   "historico": [
+    {
+     "data": "2026-12-23",
+     "evento": "Cartão criado na abertura do Quadro de Ressalvas, a partir do BCCT-Quadro-de-Ressalvas.md, rev. 01 (23/12/2026), conferido no repositório.",
+     "estado": "A confirmar"
+    },
+    {
+     "data": "2026-12-23",
+     "evento": "Prioridade proposta na criação do quadro aprovada pelo Júlio, junto com o quadro. O estado não mudou.",
+     "estado": "A confirmar"
+    }
+   ],
+   "procedencia": "conversa recuperada",
+   "verificacao": {
+    "computacional": "nenhuma específica",
+    "validacao_empirica": "nenhuma",
+    "revisao_humana": "nenhuma (R0)",
+    "autorizacao_uso": "não se aplica",
+    "reverificacao": "nenhuma registrada"
+   },
+   "tem_correcao": false
+  },
+  {
+   "id": "RSV-0060",
+   "titulo": "R específico da IAPWS-95 × CODATA",
+   "estado": "Aberta",
+   "ids_relacionados": [
+    "IAPWS-R6-95-2018",
+    "CODATA-2022",
+    "IAPWS-G5-01-2026"
+   ],
+   "historico": [
+    {
+     "data": "2026-12-23",
+     "evento": "Cartão criado na abertura do Quadro de Ressalvas, a partir do BCCT-Quadro-de-Ressalvas.md, rev. 01 (23/12/2026), conferido no repositório.",
+     "estado": "Aberta"
+    },
+    {
+     "data": "2026-12-23",
+     "evento": "Prioridade proposta na criação do quadro aprovada pelo Júlio, junto com o quadro. O estado não mudou.",
+     "estado": "Aberta"
+    }
+   ],
+   "procedencia": "repositório",
+   "verificacao": {
+    "computacional": "nenhuma específica",
+    "validacao_empirica": "nenhuma",
+    "revisao_humana": "nenhuma (R0)",
+    "autorizacao_uso": "não se aplica",
+    "reverificacao": "nenhuma registrada"
+   },
+   "tem_correcao": false
+  },
+  {
+   "id": "RSV-0061",
+   "titulo": "Conversões do app nos limites das tabelas",
+   "estado": "Aberta",
+   "ids_relacionados": [],
+   "historico": [
+    {
+     "data": "2026-12-23",
+     "evento": "Cartão criado na abertura do Quadro de Ressalvas, a partir do BCCT-Quadro-de-Ressalvas.md, rev. 01 (23/12/2026), conferido no repositório.",
+     "estado": "Aberta"
+    },
+    {
+     "data": "2026-12-23",
+     "evento": "Prioridade proposta na criação do quadro aprovada pelo Júlio, junto com o quadro. O estado não mudou.",
+     "estado": "Aberta"
+    }
+   ],
+   "procedencia": "repositório",
+   "verificacao": {
+    "computacional": "nenhuma específica",
+    "validacao_empirica": "nenhuma",
+    "revisao_humana": "nenhuma (R0)",
+    "autorizacao_uso": "não se aplica",
+    "reverificacao": "nenhuma registrada"
+   },
+   "tem_correcao": false
+  },
+  {
+   "id": "RSV-0062",
+   "titulo": "NISTIR p. 47 e p. 157 e referência sem falha",
+   "estado": "Aberta",
+   "ids_relacionados": [
+    "NIST-IR-7350-2006",
+    "CAU-0001",
+    "CAU-0002",
+    "CAU-0003"
+   ],
+   "historico": [
+    {
+     "data": "2026-12-23",
+     "evento": "Cartão criado na abertura do Quadro de Ressalvas, a partir do BCCT-Quadro-de-Ressalvas.md, rev. 01 (23/12/2026), conferido no repositório.",
+     "estado": "Aberta"
+    },
+    {
+     "data": "2026-12-23",
+     "evento": "Prioridade proposta na criação do quadro aprovada pelo Júlio, junto com o quadro. O estado não mudou.",
+     "estado": "Aberta"
+    }
+   ],
+   "procedencia": "repositório",
+   "verificacao": {
+    "computacional": "nenhuma específica",
+    "validacao_empirica": "nenhuma",
+    "revisao_humana": "nenhuma (R0)",
+    "autorizacao_uso": "não se aplica",
+    "reverificacao": "nenhuma registrada"
+   },
+   "tem_correcao": false
+  },
+  {
+   "id": "RSV-0063",
+   "titulo": "Generalização causal de um só equipamento de laboratório",
+   "estado": "Aberta",
+   "ids_relacionados": [
+    "CAU-0001",
+    "CAU-0002",
+    "CAU-0003",
+    "CAU-0004",
+    "CAU-0005"
+   ],
+   "historico": [
+    {
+     "data": "2026-12-23",
+     "evento": "Cartão criado na abertura do Quadro de Ressalvas, a partir do BCCT-Quadro-de-Ressalvas.md, rev. 01 (23/12/2026), conferido no repositório.",
+     "estado": "Aberta"
+    },
+    {
+     "data": "2026-12-23",
+     "evento": "Prioridade proposta na criação do quadro aprovada pelo Júlio, junto com o quadro. O estado não mudou.",
+     "estado": "Aberta"
+    }
+   ],
+   "procedencia": "repositório",
+   "verificacao": {
+    "computacional": "nenhuma específica",
+    "validacao_empirica": "nenhuma",
+    "revisao_humana": "nenhuma (R0)",
+    "autorizacao_uso": "não se aplica",
+    "reverificacao": "nenhuma registrada"
+   },
+   "tem_correcao": false
+  },
+  {
+   "id": "RSV-0064",
+   "titulo": "Fontes citadas e ainda não consultadas diretamente",
+   "estado": "Aberta",
+   "ids_relacionados": [
+    "ASHRAE-SE-2004",
+    "CALLEN-1985",
+    "JCGM-101",
+    "GUILDNER-JOHNSON-JONES-1976",
+    "WAGNER-PRUSS-1993"
+   ],
+   "historico": [
+    {
+     "data": "2026-12-23",
+     "evento": "Cartão criado na abertura do Quadro de Ressalvas, a partir do BCCT-Quadro-de-Ressalvas.md, rev. 01 (23/12/2026), conferido no repositório.",
+     "estado": "Aberta"
+    },
+    {
+     "data": "2026-12-23",
+     "evento": "Prioridade proposta na criação do quadro aprovada pelo Júlio, junto com o quadro. O estado não mudou.",
+     "estado": "Aberta"
+    }
+   ],
+   "procedencia": "repositório",
+   "verificacao": {
+    "computacional": "nenhuma específica",
+    "validacao_empirica": "nenhuma",
+    "revisao_humana": "nenhuma (R0)",
+    "autorizacao_uso": "não se aplica",
+    "reverificacao": "nenhuma registrada"
+   },
+   "tem_correcao": false
+  },
+  {
+   "id": "RSV-0065",
+   "titulo": "Restrições e hipóteses em texto livre",
+   "estado": "Aberta",
+   "ids_relacionados": [
+    "KF-9"
+   ],
+   "historico": [
+    {
+     "data": "2026-12-23",
+     "evento": "Cartão criado na abertura do Quadro de Ressalvas, a partir do BCCT-Quadro-de-Ressalvas.md, rev. 01 (23/12/2026), conferido no repositório.",
+     "estado": "Aberta"
+    },
+    {
+     "data": "2026-12-23",
+     "evento": "Prioridade proposta na criação do quadro aprovada pelo Júlio, junto com o quadro. O estado não mudou.",
+     "estado": "Aberta"
+    }
+   ],
+   "procedencia": "repositório",
+   "verificacao": {
+    "computacional": "nenhuma específica",
+    "validacao_empirica": "nenhuma",
+    "revisao_humana": "nenhuma (R0)",
+    "autorizacao_uso": "não se aplica",
+    "reverificacao": "nenhuma registrada"
+   },
+   "tem_correcao": false
+  },
+  {
+   "id": "RSV-0066",
+   "titulo": "Revisão humana real e autorização: tudo em R0/A0",
+   "estado": "Aberta",
+   "ids_relacionados": [
+    "K-AUD-07",
+    "AF-08",
+    "P-07"
+   ],
+   "historico": [
+    {
+     "data": "2026-12-23",
+     "evento": "Cartão criado na abertura do Quadro de Ressalvas, a partir do BCCT-Quadro-de-Ressalvas.md, rev. 01 (23/12/2026), conferido no repositório.",
+     "estado": "Aberta"
+    },
+    {
+     "data": "2026-12-23",
+     "evento": "Prioridade proposta na criação do quadro aprovada pelo Júlio, junto com o quadro. O estado não mudou.",
+     "estado": "Aberta"
+    }
+   ],
+   "procedencia": "repositório",
+   "verificacao": {
+    "computacional": "nenhuma específica",
+    "validacao_empirica": "nenhuma",
+    "revisao_humana": "nenhuma (R0)",
+    "autorizacao_uso": "não se aplica",
+    "reverificacao": "nenhuma registrada"
+   },
+   "tem_correcao": false
+  },
+  {
+   "id": "RSV-0067",
+   "titulo": "Bancada reservada de casos CV",
+   "estado": "Planejada",
+   "ids_relacionados": [],
+   "historico": [
+    {
+     "data": "2026-12-23",
+     "evento": "Cartão criado na abertura do Quadro de Ressalvas, a partir do BCCT-Quadro-de-Ressalvas.md, rev. 01 (23/12/2026), conferido no repositório.",
+     "estado": "Planejada"
+    },
+    {
+     "data": "2026-12-23",
+     "evento": "Prioridade proposta na criação do quadro aprovada pelo Júlio, junto com o quadro. O estado não mudou.",
+     "estado": "Planejada"
+    }
+   ],
+   "procedencia": "repositório",
+   "verificacao": {
+    "computacional": "nenhuma específica",
+    "validacao_empirica": "nenhuma",
+    "revisao_humana": "nenhuma (R0)",
+    "autorizacao_uso": "não se aplica",
+    "reverificacao": "nenhuma registrada"
+   },
+   "tem_correcao": false
+  },
+  {
+   "id": "RSV-0068",
+   "titulo": "Itens de aplicação sem esquema",
+   "estado": "Planejada",
+   "ids_relacionados": [
+    "J-12"
+   ],
+   "historico": [
+    {
+     "data": "2026-12-23",
+     "evento": "Cartão criado na abertura do Quadro de Ressalvas, a partir do BCCT-Quadro-de-Ressalvas.md, rev. 01 (23/12/2026), conferido no repositório.",
+     "estado": "Planejada"
+    },
+    {
+     "data": "2026-12-23",
+     "evento": "Prioridade proposta na criação do quadro aprovada pelo Júlio, junto com o quadro. O estado não mudou.",
+     "estado": "Planejada"
+    }
+   ],
+   "procedencia": "repositório",
+   "verificacao": {
+    "computacional": "nenhuma específica",
+    "validacao_empirica": "nenhuma",
+    "revisao_humana": "nenhuma (R0)",
+    "autorizacao_uso": "não se aplica",
+    "reverificacao": "nenhuma registrada"
+   },
+   "tem_correcao": false
+  },
+  {
+   "id": "RSV-0069",
+   "titulo": "CAU com nomes curtos de sintomas e falhas",
+   "estado": "Aberta",
+   "ids_relacionados": [
+    "J-10"
+   ],
+   "historico": [
+    {
+     "data": "2026-12-23",
+     "evento": "Cartão criado na abertura do Quadro de Ressalvas, a partir do BCCT-Quadro-de-Ressalvas.md, rev. 01 (23/12/2026), conferido no repositório.",
+     "estado": "Aberta"
+    },
+    {
+     "data": "2026-12-23",
+     "evento": "Prioridade proposta na criação do quadro aprovada pelo Júlio, junto com o quadro. O estado não mudou.",
+     "estado": "Aberta"
+    }
+   ],
+   "procedencia": "repositório",
+   "verificacao": {
+    "computacional": "nenhuma específica",
+    "validacao_empirica": "nenhuma",
+    "revisao_humana": "nenhuma (R0)",
+    "autorizacao_uso": "não se aplica",
+    "reverificacao": "nenhuma registrada"
+   },
+   "tem_correcao": false
+  },
+  {
+   "id": "RSV-0070",
+   "titulo": "Forma não é conteúdo: esquema e compilador não verificam a ciência",
+   "estado": "Limitação aceita/documentada",
+   "ids_relacionados": [],
+   "historico": [
+    {
+     "data": "2026-12-09",
+     "evento": "Documentado na etapa J, apresentada ao Júlio.",
+     "estado": "Limitação aceita/documentada"
+    },
+    {
+     "data": "2026-12-23",
+     "evento": "Cartão criado na abertura do Quadro de Ressalvas, a partir do BCCT-Quadro-de-Ressalvas.md, rev. 01 (23/12/2026), conferido no repositório.",
+     "estado": "Limitação aceita/documentada"
+    },
+    {
+     "data": "2026-12-23",
+     "evento": "Prioridade proposta na criação do quadro aprovada pelo Júlio, junto com o quadro. O estado não mudou.",
+     "estado": "Limitação aceita/documentada"
+    }
+   ],
+   "procedencia": "repositório",
+   "verificacao": {
+    "computacional": "nenhuma específica",
+    "validacao_empirica": "nenhuma",
+    "revisao_humana": "nenhuma (R0)",
+    "autorizacao_uso": "não se aplica",
+    "reverificacao": "nenhuma registrada"
+   },
+   "tem_correcao": false
+  },
+  {
+   "id": "RSV-0071",
+   "titulo": "BCCT fora do bundle do app (consumo mobile futuro)",
+   "estado": "Limitação aceita/documentada",
+   "ids_relacionados": [],
+   "historico": [
+    {
+     "data": "2026-12-23",
+     "evento": "Cartão criado na abertura do Quadro de Ressalvas, a partir do BCCT-Quadro-de-Ressalvas.md, rev. 01 (23/12/2026), conferido no repositório.",
+     "estado": "Limitação aceita/documentada"
+    },
+    {
+     "data": "2026-12-23",
+     "evento": "Prioridade proposta na criação do quadro aprovada pelo Júlio, junto com o quadro. O estado não mudou.",
+     "estado": "Limitação aceita/documentada"
+    }
+   ],
+   "procedencia": "repositório",
+   "verificacao": {
+    "computacional": "nenhuma específica",
+    "validacao_empirica": "nenhuma",
+    "revisao_humana": "nenhuma (R0)",
+    "autorizacao_uso": "não se aplica",
+    "reverificacao": "nenhuma registrada"
+   },
+   "tem_correcao": false
+  },
+  {
+   "id": "RSV-0072",
+   "titulo": "Escopo da auditoria externa por IA nos pacotes L e ACH-27",
+   "estado": "Aberta",
+   "ids_relacionados": [],
+   "historico": [
+    {
+     "data": "2026-12-23",
+     "evento": "Cartão criado na abertura do Quadro de Ressalvas, a partir do BCCT-Quadro-de-Ressalvas.md, rev. 01 (23/12/2026), conferido no repositório.",
+     "estado": "Aberta"
+    },
+    {
+     "data": "2026-12-23",
+     "evento": "Prioridade proposta na criação do quadro aprovada pelo Júlio, junto com o quadro. O estado não mudou.",
+     "estado": "Aberta"
+    }
+   ],
+   "procedencia": "conversa recuperada",
+   "verificacao": {
+    "computacional": "nenhuma específica",
+    "validacao_empirica": "nenhuma",
+    "revisao_humana": "nenhuma (R0)",
+    "autorizacao_uso": "não se aplica",
+    "reverificacao": "nenhuma registrada"
+   },
+   "tem_correcao": false
+  },
+  {
+   "id": "RSV-0073",
+   "titulo": "Prefixo RSV registrado no BCCT-04, mas fora dos prefixos reservados do validador",
+   "estado": "Aberta",
+   "ids_relacionados": [],
+   "historico": [
+    {
+     "data": "2026-12-23",
+     "evento": "Aberto na criação do quadro. O prefixo foi acrescentado ao validador e retirado, porque o teste dos esquemas exige a mesma lista no esquema comum, que não foi autorizado mudar.",
+     "estado": "Aberta"
+    },
+    {
+     "data": "2026-12-23",
+     "evento": "Prioridade proposta na criação do quadro aprovada pelo Júlio, junto com o quadro. O estado não mudou.",
+     "estado": "Aberta"
+    },
+    {
+     "data": "2026-12-23",
+     "evento": "Proposta técnica escrita para a auditoria externa (BCCT-15-PROPOSTA-RSV-0073.md). Impactos medidos em cópia isolada. Nada implementado; o estado não mudou.",
+     "estado": "Aberta"
+    }
+   ],
+   "procedencia": "repositório",
+   "verificacao": {
+    "computacional": "tests/bcct/esquemas.test.ts confirma que a lista de prefixos reservados não inclui RSV (o teste falhou quando o RSV foi acrescentado só ao validador)",
+    "validacao_empirica": "nenhuma",
+    "revisao_humana": "nenhuma (R0)",
+    "autorizacao_uso": "não se aplica",
+    "reverificacao": "nenhuma registrada"
+   },
+   "tem_correcao": false
+  }
+ ]
+}

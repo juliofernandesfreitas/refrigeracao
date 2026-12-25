@@ -11,6 +11,7 @@ import {
 } from '../core/contestacao';
 import { Folha } from './comp/Folha';
 import { fmt } from './campos';
+import { EXPLICACAO_INDICE_CURTA, situacaoNaLista } from '../core/indiceHeuristico';
 import { FolhaDebate } from './DebateIa';
 import { NOME_IA, iaEmUso, useEscolhaIa } from '../foto/ia';
 
@@ -65,12 +66,7 @@ export function FolhaContestar({ falha, aoFechar, perfil, original, atual, conte
   const falas = ct.debates?.[falha.id]?.length ?? 0;
   const h0 = original.hipoteses.find((h) => h.falha.id === falha.id);
   const k = original.calculos;
-  const agora = atual.descartadas.some((d) => d.falha.id === falha.id) ? 'Descartada por você'
-    : atual.hipoteses.find((h) => h.falha.id === falha.id)?.confirmada ? 'Confirmada em campo'
-      : (() => {
-        const i = atual.hipoteses.findIndex((h) => h.falha.id === falha.id);
-        return i >= 0 ? `${i + 1}ª da lista, ${fmt(atual.hipoteses[i].pontuacao * 100, 0)}%` : 'Saiu da lista (nota abaixo de 40%)';
-      })();
+  const agora = situacaoNaLista(atual, falha.id);
   const confs = conferenciasDaFalha(falha.id, perfil);
   // Só as leituras que entraram na conta (ou já marcadas) podem ser duvidosas.
   const duvidaveis = LEITURAS_DUVIDOSAS.filter((d) => ct.duvidosas[d.id] !== undefined
@@ -81,6 +77,7 @@ export function FolhaContestar({ falha, aoFechar, perfil, original, atual, conte
       <div class="contestar">
         <p class="contestar-falha">{falha.nome}</p>
         <p class="contestar-agora" role="status">Agora: <strong>{agora}</strong></p>
+        <p class="nota contestar-indice">{EXPLICACAO_INDICE_CURTA}</p>
 
         <h3 class="contestar-titulo">Por que o app sugeriu</h3>
         {h0 ? (

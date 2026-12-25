@@ -1,0 +1,25 @@
+id: OSBORNE-STIMSON-GINNINGS-1939-B
+tipo: artigo
+titulo: Thermal properties of saturated water and steam
+autor_ou_editor: "N. S. Osborne, H. F. Stimson e D. C. Ginnings"
+ano: 1939
+edicao: "J. Res. Natl. Bur. Stand. 23, 261–270 (1939), Research Paper RP1229"
+identificadores:
+  url: https://nvlpubs.nist.gov/nistpubs/jres/23/jresv23n2p261_A1b.pdf
+acesso: direto
+acesso_nota: "PDF baixado em 2026-12-10. Conferidos: β = uT dP/dt e γ = u'T dP/dt (p. 262); origem dos volumes do líquido (p. 262); consistência dos volumes com β e γ “through the thermodynamic relation, using the Clapeyron factor” (p. 263). Sufixo -B: colisão de chave com RP1228 do mesmo ano (BCCT-12 §4.2, regra 6)."
+hash_original: ede48cf6f23f3fcb0049b1ab010b0b446d9d56bd7bfba8032f3e9e8ce40d5162
+nivel_F: F5
+licenca: "Publicação do NBS (governo dos EUA). Citar e parafrasear."
+avaliacao:
+  metodologia: "Tabela de propriedades de saturação construída com a relação de Clapeyron a partir das medições calorimétricas do RP1228."
+  qualidade_da_evidencia: "Primária quanto à calorimetria; derivada quanto aos volumes do vapor."
+  dominio: "0 °C a 374 °C (tabela de vapor saturado), segundo o artigo."
+  independencia: "Usa Clapeyron por construção: não serve para validar Clapeyron."
+situacao: vigente
+versao: 1
+historico:
+  - versao: 1
+    data: "2026-12-10"
+    por: Claude Code
+    nota: "Registrada no piloto da etapa K."

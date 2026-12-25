@@ -39,8 +39,10 @@ body.digitando .tela { padding-bottom: 40vh; }
 .hipotese-posicao { flex: none; width: 26px; height: 26px; border-radius: 13px; background: var(--cor-tinta); color: var(--cor-sobre-tinta); font-size: 14px; font-weight: var(--fw-forte); display: flex; align-items: center; justify-content: center; }
 .hipotese h3 { flex: 1; font-size: var(--fs-corpo); font-weight: var(--fw-forte); line-height: 1.35; }
 .hipotese-pontos { font-size: var(--fs-rotulo); font-weight: var(--fw-forte); color: var(--cor-tinta-suave); }
-.hipotese-barra { display: block; height: 6px; border-radius: 3px; background: var(--cor-divisoria); margin: 8px 0 4px 36px; overflow: hidden; }
-.hipotese-barra span { display: block; height: 100%; background: var(--cor-tinta); border-radius: 3px; }
+.hipotese-barra { position: relative; display: block; height: 6px; border-radius: 3px; background: var(--cor-divisoria); margin: 8px 0 4px 36px; overflow: hidden; }
+/* ACH-27: barra divergente sobre o índice de −1 a +1, com o zero no meio (core/indiceHeuristico.ts). */
+.hipotese-barra span { position: absolute; top: 0; bottom: 0; background: var(--cor-tinta); border-radius: 3px; }
+.hipotese-barra::after { content: ''; position: absolute; left: calc(50% - 1px); top: 0; bottom: 0; width: 2px; background: var(--cor-tinta-suave); }
 .hipotese .nota, .hipotese .expansivel { margin-left: 36px; }
 .hipotese .expansivel > summary { min-height: var(--toque); }
 .hipotese .expansivel-corpo p { font-size: var(--fs-rotulo); line-height: 1.45; }

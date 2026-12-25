@@ -1,0 +1,28 @@
+id: OIML-D2-2007
+tipo: norma
+titulo: "Legal units of measurement"
+edicao: "OIML D 2, Consolidated Edition 2007 (E); 16 páginas"
+autor_ou_editor: "International Organization of Legal Metrology (OIML)"
+ano: 2007
+identificadores:
+  url: https://www.oiml.org/en/publications/documents/en/files/pdf_d/d002-e07.pdf
+acesso: direto
+acesso_nota: "PDF baixado do portal oficial da OIML e conferido em 2026-12-25. Conferidos: §2.3.7 pressão e tensão mecânica (pascal, Pa), p. 7; §2.3.11 taxa de fluxo de energia, taxa de fluxo de calor e potência (watt, W = J/s), p. 7 (e nota sobre potência elétrica expressa em W na p. 5); §2.3.13 vazão mássica (quilograma por segundo, kg/s ou kg·s^-1), p. 7."
+hash_original: 0a570fe5a4745ba9008a1f1b0e871fb777d37c46b5de850fd5a4cd88d9c2ecfb
+nivel_F: F4
+licenca: "Documento internacional publicado pela OIML com acesso aberto no portal oficial. Citar e parafrasear; não reproduzir o texto integral."
+avaliacao:
+  metodologia: "Documento informativo internacional de metrologia legal harmonizado com o SI e com normas ISO/IEC (prefácio, p. 3)."
+  qualidade_da_evidencia: "Referência metrológica internacional para unidades legais e definições operacionais de grandezas derivadas do SI."
+  dominio: "Grandezas físicas e unidades SI coerentes e legais."
+  condicoes_experimentais: "Documento normativo/informativo de metrologia legal."
+  aplicabilidade: "Fornece definição direta e unidade SI coerente para vazão mássica (§2.3.13, kg/s, p. 7), além de reforçar as unidades SI de potência/fluxo de calor (§2.3.11, W, p. 7) e pressão (§2.3.7, Pa, p. 7). Atenção: a definição do kelvin citada em §2.4.1 (p. 7) é anterior à redefinição do SI de 2019; para unidades de base vale BIPM-SI-2019."
+  atualidade: "Edição consolidada de 2007; anterior à revisão do SI de 2019 nas definições de unidades de base, mas plenamente válida para as relações coerentes de grandezas derivadas como vazão mássica (kg/s), potência (W) e pressão (Pa)."
+  independencia: "Independente do app."
+situacao: vigente
+versao: 1
+historico:
+  - versao: 1
+    data: "2026-12-25"
+    por: "Antigravity (R-B)"
+    nota: "Registrada na etapa R, fase 2 (tarefa F2-RB-1, parte 2), para definição de vazão mássica e apoio de unidades SI (RSV-0080)."

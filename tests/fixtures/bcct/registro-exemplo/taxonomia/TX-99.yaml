@@ -1,0 +1,17 @@
+# Entrada SINTÉTICA de teste do validador (etapa J). Não é conhecimento: ID, título e valores inventados.
+id: TX-99
+titulo: Disciplina sintética
+versao: 1
+situacao: aprovada
+grau: D3
+historico:
+  - versao: 1
+    data: "2026-12-09"
+    por: Claude Code
+    nota: amostra sintética de teste
+nos:
+  - id: TX-99.1
+    titulo: Subdisciplina sintética
+    nos:
+      - id: TX-99.1.1
+        titulo: Capítulo sintético

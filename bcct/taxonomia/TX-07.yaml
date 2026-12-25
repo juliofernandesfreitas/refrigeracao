@@ -1,0 +1,195 @@
+# Gerado por tools/bcct/taxonomia.ts a partir do BCCT-09. Não editar à mão: mude o documento e regenere (npm run bcct:gerar).
+id: TX-07
+titulo: Termodinâmica clássica
+versao: 1
+situacao: aprovada
+area: II
+nucleo: true
+prioridade: true
+grau: D4
+nos:
+  - id: TX-07.1
+    titulo: Conceitos fundamentais
+    situacao: aprovada
+    grau: D4
+    capitulos:
+      - Sistema e volume de controle
+      - propriedade, estado, processo e ciclo
+      - equilíbrio
+      - lei zero
+      - temperatura e escalas (ITS-90)
+  - id: TX-07.2
+    titulo: Primeira lei
+    situacao: aprovada
+    grau: D4
+    capitulos:
+      - Energia interna, trabalho e calor
+      - entalpia
+      - balanço em sistema fechado
+      - balanço em volume de controle em regime permanente e transiente
+      - enchimento e esvaziamento de vasos
+      - estrangulamento isentálpico
+    ancoras:
+      - coeficiente de Joule-Thomson
+      - balanço de energia do condensador (rejeição = capacidade + potência de compressão)
+      - carga e recolhimento de fluido como processos transientes
+    no_app:
+      - EQU-007
+  - id: TX-07.3
+    titulo: Segunda lei e entropia
+    situacao: aprovada
+    grau: D4
+    capitulos:
+      - Enunciados de Kelvin-Planck e de Clausius
+      - máquinas reversíveis
+      - ciclo de Carnot
+      - temperatura termodinâmica
+      - desigualdade de Clausius
+      - geração de entropia
+      - COP máximo de refrigerador e de bomba de calor
+      - eficiência de segunda lei
+    ancoras:
+      - COP de Carnot = T_e/(T_c − T_e) em kelvin
+      - fração do COP de Carnot como medida de qualidade de um equipamento
+    no_app:
+      - EQU-001
+      - ACH-06
+      - ACH-16
+  - id: TX-07.4
+    titulo: Exergia
+    situacao: aprovada
+    grau: D4
+    capitulos:
+      - Exergia física, química e de fluxo
+      - destruição de exergia (teorema de Gouy-Stodola)
+      - eficiência exergética por componente
+      - análise exergética de ciclos de refrigeração
+      - termoeconomia e exergoeconomia (método SPECO)
+    liga_com:
+      - TX-09.2
+      - TX-29.1
+      - TX-29.2
+      - TX-42
+  - id: TX-07.5
+    titulo: Relações termodinâmicas
+    situacao: aprovada
+    grau: D5
+    capitulos:
+      - Potenciais (U, H, A, G)
+      - relações de Maxwell
+      - cp − cv
+      - coeficientes de expansão e de compressibilidade
+      - equação de Clapeyron e de Clausius-Clapeyron
+      - funções residuais e de partida
+      - princípio dos estados correspondentes
+      - fator de compressibilidade
+    no_app:
+      - TER-002
+    notas: "No app: TER-002 (interpolação ln P × 1/T vem de Clausius-Clapeyron)."
+    subcapitulos:
+      - titulo: Potenciais e transformada de Legendre
+        texto: Relação fundamental; U(S,V), H(S,P), A(T,V), G(T,P); critérios de estabilidade (cv > 0; compressibilidade isotérmica > 0). *Âncoras:* Callen, *Thermodynamics and an Introduction to Thermostatistics* (capítulo das formulações alternativas, a confirmar). *Liga com:* TX-01.1, TX-08.1.
+      - titulo: Relações de Maxwell e derivadas parciais
+        texto: As quatro relações; método dos jacobianos para qualquer derivada (tabelas de Bridgman, a confirmar a fonte); (∂h/∂P)_T a partir de dados P-v-T.
+      - titulo: cp − cv, velocidade do som e Joule-Thomson
+        texto: cp − cv = T·v·β²/κ_T; coeficiente de Joule-Thomson μ_JT = (v/cp)·(T·β − 1); por que o estrangulamento de líquido saturado gera vapor.
+      - titulo: Clapeyron e Clausius-Clapeyron
+        texto: Forma exata dP/dT = Δh/(T·Δv); forma integrada e suas hipóteses (exemplo `EQ-0001`, [BCCT-12](BCCT-12-ARQUITETURA-DE-CONSUMO-DO-CONHECIMENTO.md), §5.3); consistência termodinâmica entre pressão de vapor medida e entalpia de vaporização; correlações de pressão de vapor (Antoine; Wagner) como aproximações; por que ln P × 1/T é quase linear longe do ponto crítico (base do TER-002).
+      - titulo: Funções residuais e estados de referência
+        texto: Entalpia e entropia residuais obtidas de uma equação de estado; estados de referência usuais (IIR, ASHRAE, ponto de ebulição normal) e o cuidado de não misturar tabelas com referências diferentes.
+      - titulo: Estados correspondentes
+        texto: Fator de compressibilidade Z(T_r, P_r); fator acêntrico de Pitzer; correlação de Lee-Kesler (a confirmar); limites para fluidos polares.
+    liga_com:
+      - TX-01.1
+      - TX-08.1
+  - id: TX-07.6
+    titulo: Substâncias puras e mudança de fase
+    situacao: aprovada
+    grau: D4
+    capitulos:
+      - Superfície P-v-T
+      - diagramas P-h, T-s e h-s
+      - ponto triplo e ponto crítico
+      - título
+      - estados metaestáveis (líquido superaquecido, vapor sub-resfriado, espinodal)
+      - regra das fases de Gibbs
+  - id: TX-07.7
+    titulo: Misturas e equilíbrio líquido-vapor
+    situacao: aprovada
+    grau: D4
+    capitulos:
+      - Gases ideais (Dalton, Amagat)
+      - propriedades parciais molares
+      - potencial químico
+      - fugacidade e atividade
+      - leis de Raoult e de Henry
+      - azeótropos e zeótropos
+      - temperaturas de bolha e de orvalho
+      - glide
+      - destilação diferencial (Rayleigh) e fracionamento em vazamento
+    no_app:
+      - TER-004
+      - TER-005
+      - ACH-04
+      - LAC-05
+      - PQ-02
+  - id: TX-07.8
+    titulo: Equilíbrio químico e de fases
+    situacao: aprovada
+    grau: D4
+    capitulos:
+      - Critérios de equilíbrio
+      - equação de Gibbs-Duhem
+      - constante de equilíbrio
+    liga_com:
+      - TX-10
+  - id: TX-07.9
+    titulo: Ciclos termodinâmicos de refrigeração
+    situacao: aprovada
+    grau: D4
+    capitulos:
+      - Carnot reverso
+      - ciclo padrão por compressão de vapor
+      - ciclo de Lorenz (misturas com glide)
+      - multiestágio
+      - cascata
+      - economizador
+      - ciclo transcrítico
+      - Brayton e Stirling reversos
+      - ciclos de absorção e de ejetor (ciclos termodinâmicos ideais; os equipamentos estão em TX-30 e TX-37)
+    no_app:
+      - LAC-22
+      - PQ-30
+  - id: TX-07.10
+    titulo: Processos transientes em sistemas abertos
+    situacao: aprovada
+    grau: D4
+    capitulos:
+      - Rebaixamento de temperatura (pull-down)
+      - partida
+      - acúmulo e migração de fluido no desligamento
+    no_app:
+      - CTE-013
+  - id: TX-07.11
+    titulo: Terceira lei
+    situacao: aprovada
+    grau: D4
+    capitulos:
+      - Teorema de Nernst
+      - inatingibilidade do zero absoluto
+    liga_com:
+      - TX-06.6
+  - id: TX-07.12
+    titulo: Termodinâmica de interfaces
+    situacao: aprovada
+    grau: D4
+    capitulos:
+      - Equações de Laplace e de Kelvin
+      - superaquecimento necessário para nucleação
+    liga_com:
+      - TX-06.7
+historico:
+  - versao: 1
+    data: 2026-12-17
+    por: Claude Code (gerado por tools/bcct/taxonomia.ts)
+    nota: "Gerado do docs/bcct/BCCT-09-TAXONOMIA-CIENTIFICA-ENCICLOPEDICA.md (versão 2.1). Situação “aprovada”: decisão P-01 do Júlio, 2026-12-09 (BCCT-00 §7), que aprovou as 58 disciplinas e as 542 subdisciplinas. O documento é a fonte do mapa; este arquivo é gerado, não editado à mão."

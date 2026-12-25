@@ -1,0 +1,40 @@
+id: GRZ-0019
+tipo: grandeza
+titulo: "Capacidade frigorífica"
+versao: 1
+situacao: Analisada
+natureza: consolidado
+revisao: R0
+estado:
+  conteudo: E2
+  validacao: VC0
+  autorizacao: A0
+no_principal: TX-30.1
+nos_secundarios: [TX-27.8]
+simbolo: Q_L
+especie: capacidade-frigorifica
+dimensao:
+  massa: 1
+  comprimento: 2
+  tempo: -3
+unidade_si: "W"
+unidades_aceitas:
+  - unidade: "kW"
+    fator: 1000
+fontes:
+  - ref: BROWN-DOMANSKI-2014
+    local: "calor retirado da fonte fria, Q_L,R, no COP de refrigeração, §2.1, p. 253"
+  - ref: NIST-NSRDS-49-2016
+    local: "efeito do calor do motor na capacidade do evaporador, p. 6; capacidade do sistema, Apêndice D, p. 34"
+  - ref: NIST-IR-7350-2006
+    local: "capacidades do lado do ar e do refrigerante, sensível e latente, em W, Nomenclatura, p. xi"
+  - ref: OIML-D2-2007
+    local: "fluxo de calor em watt, §2.3.11, p. 7"
+  - ref: BIPM-SI-2019
+    local: "Tabela 4 (watt, W = J/s, p. 133)"
+notas: "Calor retirado do ambiente ou do fluido resfriado, por unidade de tempo. O documento diz se é total (sensível mais latente) ou só sensível, se já desconta o calor do ventilador e se foi medida do lado do ar ou do refrigerante: são números diferentes para a mesma máquina. Não é a potência elétrica (GRZ-0018)."
+historico:
+  - versao: 1
+    data: "2026-12-25"
+    por: Claude Code
+    nota: "Criada na Fase 2 da etapa R (RSV-0080), com as fontes registradas pela R-B na F2-RB-1. Necessária aos eixos da PQ-03."

@@ -1,0 +1,101 @@
+# Caso real do piloto da etapa K: tamanho e sinal do erro das aproximações de Clausius-Clapeyron na água.
+id: CV-0002
+tipo: caso
+titulo: Erro das formas diferencial e integrada de Clausius-Clapeyron contra a Tabela 1 do IAPWS SR1-86
+versao: 2
+situacao: Analisada
+no_principal: TX-07.5
+natureza: consolidado
+revisao: R0
+estado:
+  conteudo: E3
+  validacao: VC0
+  autorizacao: A0
+proposito: verificacao
+independencia: modelo
+conjunto: aberto
+entrada:
+  casos:
+    - rotulo: diferencial-ponto-triplo
+      executor: clausius-clapeyron/inclinacao
+      T: {valor: "273.16", unidade: K}
+      p: {valor: "611.657", unidade: Pa}
+      h_lv: {valor: "2500499.388214", unidade: J/kg}
+      R_esp: {valor: "461.5231157345669", unidade: J/(kg*K)}
+    - rotulo: diferencial-ebulicao-normal
+      executor: clausius-clapeyron/inclinacao
+      T: {valor: "373.1243", unidade: K}
+      p: {valor: "0.101325e6", unidade: Pa}
+      h_lv: {valor: "2256650", unidade: J/kg}
+      R_esp: {valor: "461.5231157345669", unidade: J/(kg*K)}
+    - rotulo: integrada-hlv-em-T1
+      executor: clausius-clapeyron/integrada
+      p1: {valor: "611.657", unidade: Pa}
+      T1: {valor: "273.16", unidade: K}
+      T2: {valor: "373.1243", unidade: K}
+      h_lv: {valor: "2500499.388214", unidade: J/kg}
+      R_esp: {valor: "461.5231157345669", unidade: J/(kg*K)}
+    - rotulo: integrada-hlv-em-T2
+      executor: clausius-clapeyron/integrada
+      p1: {valor: "611.657", unidade: Pa}
+      T1: {valor: "273.16", unidade: K}
+      T2: {valor: "373.1243", unidade: K}
+      h_lv: {valor: "2256650", unidade: J/kg}
+      R_esp: {valor: "461.5231157345669", unidade: J/(kg*K)}
+    - rotulo: integrada-hlv-medio
+      executor: clausius-clapeyron/integrada
+      p1: {valor: "611.657", unidade: Pa}
+      T1: {valor: "273.16", unidade: K}
+      T2: {valor: "373.1243", unidade: K}
+      h_lv: {valor: "2378574.694107", unidade: J/kg}
+      R_esp: {valor: "461.5231157345669", unidade: J/(kg*K)}
+saida_esperada:
+  casos:
+    - rotulo: diferencial-ponto-triplo
+      dpdT: {valor: "44.436693", unidade: Pa/K}
+    - rotulo: diferencial-ebulicao-normal
+      dpdT: {valor: "3.616e3", unidade: Pa/K}
+    - rotulo: integrada-hlv-em-T1
+      p2: {valor: "0.101325e6", unidade: Pa}
+    - rotulo: integrada-hlv-em-T2
+      p2: {valor: "0.101325e6", unidade: Pa}
+    - rotulo: integrada-hlv-medio
+      p2: {valor: "0.101325e6", unidade: Pa}
+tolerancia:
+  por_caso:
+    diferencial-ponto-triplo: {tipo: erro-de-modelo, desvio_relativo_entre: [-5.469581e-4, -5.016137e-4]}
+    diferencial-ebulicao-normal: {tipo: erro-de-modelo, desvio_relativo_entre: [-1.616606e-2, -1.581935e-2]}
+    integrada-hlv-em-T1: {tipo: erro-de-modelo, desvio_relativo_entre: [0.2260534, 0.2263280]}
+    integrada-hlv-em-T2: {tipo: erro-de-modelo, desvio_relativo_entre: [-0.2697773, -0.2696137]}
+    integrada-hlv-medio: {tipo: erro-de-modelo, desvio_relativo_entre: [-0.0537013, -0.0536893]}
+  justificativa: "O caso não espera acerto: espera o erro de modelo com o sinal certo. Forma diferencial: a faixa é o desvio previsto pela identidade exata Z''·(1 − ρ''/ρ') − 1 (dedução §4), calculado com p, ρ', ρ'' e T da tabela (dados diferentes dos usados pelo executor, que usa h_lv), mais e menos o limite de arredondamento. Assim o caso confere a dedução, não só o número. Forma integrada: a faixa é o desvio calculado pelo gerador Python, independente do executor TypeScript, mais e menos o arredondamento de h_lv e das pressões. h_lv = h'' − h' da Tabela 1; h_lv médio é a média das duas extremidades. R_esp = R/M com R exata (CODATA 2022) e M da água VSMOW (IAPWS G5-01)."
+oraculo:
+  origem: "IAPWS-SR1-86-1992, Tabela 1, p. 7; faixas por tools/bcct/oraculos/clapeyron_iapws.py"
+  versao: "SR1-86(1992); gerador versão 1"
+  data: "2026-12-10"
+  nota: "Comparação com outra formulação (a do SR1-86, ajustada a dados experimentais), não com medição: mostra o erro de modelo da aproximação, não valida nada. Independência “modelo”."
+relacoes:
+  - tipo: verifica
+    alvo: EQ-0001
+    nota: "formas de Clausius-Clapeyron"
+  - tipo: verifica
+    alvo: MOD-0001
+  - tipo: verifica
+    alvo: EQ-0002
+    nota: "pelo fator Z'' da hipótese de gás ideal"
+fontes:
+  - ref: IAPWS-SR1-86-1992
+    local: "Tabela 1, p. 7"
+  - ref: CODATA-2022
+    local: "R exata"
+  - ref: IAPWS-G5-01-2026
+    local: "§3.2, p. 4"
+historico:
+  - versao: 1
+    data: "2026-12-10"
+    por: Claude Code
+    nota: "Criado no piloto da etapa K."
+  - versao: 2
+    data: "2026-12-10"
+    por: Claude Code
+    nota: "Etapa K+ (K-AUD-08): cada tolerância declara o tipo (erro de modelo: a faixa é o erro esperado da aproximação, não incerteza experimental). Faixas e justificativa sem mudança."

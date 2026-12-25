@@ -1,0 +1,72 @@
+# Gerado por tools/bcct/taxonomia.ts a partir do BCCT-09. Não editar à mão: mude o documento e regenere (npm run bcct:gerar).
+id: TX-44
+titulo: Engenharia de confiabilidade e manutenção
+versao: 1
+situacao: aprovada
+area: VIII
+nucleo: false
+prioridade: false
+grau: D3
+nos:
+  - id: TX-44.1
+    titulo: Fundamentos
+    situacao: aprovada
+    grau: D3
+    capitulos:
+      - Confiabilidade, disponibilidade, mantenabilidade
+      - MTBF e MTTR
+      - curva da banheira (e suas críticas)
+    liga_com:
+      - TX-02.8
+  - id: TX-44.2
+    titulo: Análise de falhas
+    situacao: aprovada
+    grau: D3
+    capitulos:
+      - FMEA e FMECA
+      - árvore de falhas (FTA)
+      - árvore de eventos
+      - análise de causa raiz (5 porquês, Ishikawa)
+  - id: TX-44.3
+    titulo: Estratégias de manutenção
+    situacao: aprovada
+    grau: D3
+    capitulos:
+      - Corretiva, preventiva, preditiva, baseada em condição
+      - manutenção centrada em confiabilidade (RCM; SAE JA1011)
+  - id: TX-44.4
+    titulo: Dados de falha de equipamentos de refrigeração
+    situacao: aprovada
+    grau: D3
+    capitulos:
+      - Taxas de falha de compressores e componentes
+      - "causas dominantes (a confirmar fontes: estudos de fabricantes e bases como OREDA)"
+  - id: TX-44.5
+    titulo: Planos de manutenção
+    situacao: aprovada
+    grau: D3
+    capitulos:
+      - PMOC
+      - rotinas de fabricantes
+      - periodicidades
+    liga_com:
+      - TX-35.4
+  - id: TX-44.6
+    titulo: Gestão de ativos
+    situacao: aprovada
+    grau: D3
+    capitulos:
+      - ISO 55000
+  - id: TX-44.7
+    titulo: Vida útil e substituição
+    situacao: aprovada
+    grau: D3
+    capitulos:
+      - Envelhecimento de isolamento elétrico
+      - degradação de trocadores
+      - decisão reparar ou trocar
+historico:
+  - versao: 1
+    data: 2026-12-17
+    por: Claude Code (gerado por tools/bcct/taxonomia.ts)
+    nota: "Gerado do docs/bcct/BCCT-09-TAXONOMIA-CIENTIFICA-ENCICLOPEDICA.md (versão 2.1). Situação “aprovada”: decisão P-01 do Júlio, 2026-12-09 (BCCT-00 §7), que aprovou as 58 disciplinas e as 542 subdisciplinas. O documento é a fonte do mapa; este arquivo é gerado, não editado à mão."

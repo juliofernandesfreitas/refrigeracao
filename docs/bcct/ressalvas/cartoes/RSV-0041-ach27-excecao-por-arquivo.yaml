@@ -1,0 +1,62 @@
+# Quadro de Ressalvas Científicas e Técnicas (BCCT-15). Cartão permanente: edite à mão, mantenha o histórico e
+# regenere o quadro com npm run bcct:gerar. Esquema: docs/bcct/ressalvas/ressalva.schema.json
+id: RSV-0041
+titulo: ACH-27 · Exceções do AL-03 valiam para o arquivo inteiro
+ids_relacionados:
+- ACH-27
+- AL-03
+origem:
+  fonte: Requisito 5 da aprovação do ACH-27 pelo Júlio
+  data: '2026-12-23'
+  etapa: ACH-27
+  procedencia: repositório
+categoria: observatório
+prioridade: média
+prioridade_origem: decisão do Júlio
+estado: Corrigida — aguardando reverificação
+programa: App
+descricao: 'LEGADO_PONTUACAO_PERCENTUAL dispensava arquivos inteiros: uma ocorrência nova num desses arquivos passava por legado.'
+impacto: Regressão da apresentação poderia entrar sem alerta.
+condicoes: Varredura do AL-03 até 64f27f2.
+evidencias:
+- tipo: codigo
+  local: tools/bcct/observatorio.ts
+  nota: EXCECOES_PONTUACAO_PERCENTUAL e classificarPontuacao
+- tipo: teste
+  local: tests/bcct/observatorio.test.ts
+  nota: exceção vale por linha exata
+- tipo: documento
+  local: docs/bcct/BCCT-14-RELATORIO-DA-FASE-1.md §6.10
+correcao:
+  commits:
+  - 825387d
+  pr: 95
+  testes:
+  - tests/bcct/observatorio.test.ts
+  resultado: Lista vazia; correspondência por arquivo e trecho; outro trecho no mesmo arquivo não é dispensado.
+criterio_de_encerramento: Reverificação registrada.
+proxima_acao: Aguardar reverificação.
+etapa_prevista: reverificação a definir
+responsavel: Júlio (decisão); execução a definir
+dependencias: []
+verificacao:
+  computacional: tests/bcct/observatorio.test.ts passa na suíte de 2026-12-23
+  validacao_empirica: nenhuma
+  revisao_humana: nenhuma (R0)
+  autorizacao_uso: não se aplica
+  reverificacao: nenhuma registrada
+  conferencia_externa: Teste isolado da auditoria por IA (ChatGPT) confirmou que outro trecho não é dispensado. Não conta como reverificação.
+limitacoes_residuais:
+- texto: Duas linhas idênticas no mesmo arquivo seriam ambas dispensadas por uma exceção futura
+  cartao: RSV-0042
+historico:
+- data: '2026-12-23'
+  evento: Corrigido no commit 825387d.
+  estado: Corrigida — aguardando reverificação
+- data: '2026-12-23'
+  evento: Cartão criado na abertura do Quadro de Ressalvas, a partir do BCCT-Quadro-de-Ressalvas.md, rev. 01 (23/12/2026), conferido no repositório.
+  estado: Corrigida — aguardando reverificação
+- data: '2026-12-23'
+  evento: Prioridade proposta na criação do quadro aprovada pelo Júlio, junto com o quadro. O estado não mudou.
+  estado: Corrigida — aguardando reverificação
+atualizado: '2026-12-23'

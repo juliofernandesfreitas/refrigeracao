@@ -1,0 +1,200 @@
+# Gerado por tools/bcct/taxonomia.ts a partir do BCCT-09. Não editar à mão: mude o documento e regenere (npm run bcct:gerar).
+id: TX-19
+titulo: Ciência dos materiais
+versao: 1
+situacao: aprovada
+area: IV
+nucleo: false
+prioridade: true
+grau: D4
+nos:
+  - id: TX-19.1
+    titulo: Estrutura e propriedades
+    situacao: aprovada
+    grau: D4
+    capitulos:
+      - Ligações
+      - cristais e defeitos
+      - diagramas de fases (incluindo Cu-P das varetas de brasagem e Al-Si)
+      - tratamentos térmicos
+    ancoras:
+      - Callister, *Ciência e Engenharia de Materiais*
+      - eutético Cu-P e faixa de fusão das ligas de brasagem
+      - seleção de materiais por índices de desempenho (Ashby)
+  - id: TX-19.2
+    titulo: Metais da refrigeração
+    situacao: aprovada
+    grau: D4
+    capitulos:
+      - Cobre desoxidado com fósforo para tubos ACR
+      - ligas de alumínio de aletas e microcanais
+      - aços carbono e inoxidáveis
+      - latão
+      - incompatibilidade do cobre com a amônia
+      - transição dúctil-frágil a baixa temperatura
+    ancoras:
+      - ASTM B280 e EN 12735-1 (tubos de cobre para refrigeração)
+      - ensaio Charpy e temperatura de transição
+      - por que a amônia ataca ligas de cobre (com água presente; a confirmar o mecanismo na fonte)
+    liga_com:
+      - TX-21.9
+      - TX-34.1
+  - id: TX-19.3
+    titulo: Polímeros e elastômeros
+    situacao: aprovada
+    grau: D4
+    capitulos:
+      - Compatibilidade com refrigerantes e óleos (inchamento, extração)
+      - mangueiras
+      - vedações (HNBR, neoprene, EPDM)
+      - permeação
+    ancoras:
+      - inchamento volumétrico e variação de dureza como critérios de compatibilidade
+      - permeação em mangueiras de ar-condicionado veicular
+    liga_com:
+      - TX-15.6
+      - TX-31.7
+  - id: TX-19.4
+    titulo: Materiais isolantes
+    situacao: aprovada
+    grau: D4
+    capitulos:
+      - PIR, PUR, EPS, XPS, lã de rocha, lã de vidro, espuma elastomérica, aerogéis, painéis a vácuo
+      - agentes de expansão
+      - condutividade inicial e envelhecida
+      - comportamento ao fogo
+    no_app:
+      - CTE-002
+      - LAC-15
+    ancoras:
+      - medição de condutividade (placa quente protegida, ISO 8302; fluxímetro, ISO 8301)
+      - condutividade envelhecida das espumas (EN 13165 para PIR/PUR; EN 13164 para XPS)
+      - efeito da umidade absorvida na condutividade
+    liga_com:
+      - TX-14.13
+      - TX-15.6
+      - TX-51.2
+  - id: TX-19.5
+    titulo: Vidros
+    situacao: aprovada
+    grau: D4
+    capitulos:
+      - Float
+      - laminado
+      - insulado
+      - baixo emissivo
+      - aquecido
+      - propriedades ópticas e térmicas
+    no_app:
+      - CTE-005
+      - ADG-007
+    ancoras:
+      - transmitância U do vidro insulado (EN 673 ou ISO 10292, a confirmar)
+      - fator solar
+      - condensação na face fria e vidro aquecido em portas de expositores
+    liga_com:
+      - TX-14.9
+      - TX-51.3
+  - id: TX-19.6
+    titulo: União de materiais
+    situacao: aprovada
+    grau: D4
+    capitulos:
+      - Ligas de brasagem (Cu-P, Ag-Cu-Zn)
+      - fluxos
+      - brasagem com purga de nitrogênio
+      - união cobre-alumínio
+      - uniões mecânicas (flange, prensagem)
+    ancoras:
+      - classificação de metais de adição para brasagem (ISO 17672; AWS A5.8)
+      - formação de óxidos internos sem purga e a contaminação do sistema
+      - difusão e intermetálicos na união cobre-alumínio
+    escopo: a metalurgia da união; o processo industrial está em TX-21.10 e o de campo em TX-21.7
+    liga_com:
+      - TX-21.7
+      - TX-21.10
+  - id: TX-19.7
+    titulo: Corrosão e degradação
+    situacao: aprovada
+    grau: D4
+    capitulos:
+      - Corrosão formicária
+      - galvânica cobre-alumínio
+      - ambientes marinhos e revestimentos de aletas
+      - corrosão sob isolamento
+    ancoras:
+      - corrosão formicária por ácidos orgânicos de baixa massa molar (a confirmar fontes)
+      - série galvânica
+      - ensaio de névoa salina (ISO 9227) e seus limites de representatividade
+    liga_com:
+      - TX-10.5
+  - id: TX-19.8
+    titulo: Materiais funcionais
+    situacao: aprovada
+    grau: D4
+    capitulos:
+      - Calóricos (magneto-, elasto-, baro-, eletrocalóricos) e termoelétricos
+    liga_com:
+      - TX-06.3
+      - TX-06.4
+      - TX-06.8
+      - TX-37.5
+  - id: TX-19.9
+    titulo: Materiais de mudança de fase
+    situacao: aprovada
+    grau: D4
+    capitulos:
+      - Parafinas
+      - sais hidratados
+      - eutéticos
+      - super-resfriamento e segregação
+    liga_com:
+      - TX-29.6
+      - TX-11.11
+  - id: TX-19.10
+    titulo: Compatibilidade com refrigerantes e óleos
+    situacao: aprovada
+    grau: D4
+    capitulos:
+      - Ensaios de tubo selado
+      - listas de compatibilidade dos fabricantes
+    ancoras:
+      - ANSI/ASHRAE 97 (tubo selado)
+      - estabilidade de HFO com óleos POE e PVE
+    liga_com:
+      - TX-31.7
+      - TX-10.4
+  - id: TX-19.11
+    titulo: Materiais a baixa temperatura
+    situacao: aprovada
+    grau: D4
+    capitulos:
+      - Propriedades mecânicas e térmicas abaixo de −50 °C
+    liga_com:
+      - TX-36.5
+  - id: TX-19.12
+    titulo: Materiais em contato com alimentos
+    situacao: aprovada
+    grau: D4
+    capitulos:
+      - Requisitos sanitários de superfícies e revestimentos
+    liga_com:
+      - TX-39.8
+      - TX-53
+  - id: TX-19.13
+    titulo: Degradação e envelhecimento de materiais em serviço
+    situacao: aprovada
+    grau: D4
+    capitulos:
+      - Fluência de polímeros
+      - envelhecimento térmico de isolamento elétrico
+      - fragilização
+      - perda de propriedades de espumas
+    liga_com:
+      - TX-22.2
+      - TX-44.7
+historico:
+  - versao: 1
+    data: 2026-12-17
+    por: Claude Code (gerado por tools/bcct/taxonomia.ts)
+    nota: "Gerado do docs/bcct/BCCT-09-TAXONOMIA-CIENTIFICA-ENCICLOPEDICA.md (versão 2.1). Situação “aprovada”: decisão P-01 do Júlio, 2026-12-09 (BCCT-00 §7), que aprovou as 58 disciplinas e as 542 subdisciplinas. O documento é a fonte do mapa; este arquivo é gerado, não editado à mão."

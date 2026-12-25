@@ -1,0 +1,42 @@
+# Quadro de Ressalvas Científicas e Técnicas (BCCT-15). Cartão permanente: edite à mão, mantenha o histórico e
+# regenere o quadro com npm run bcct:gerar. Esquema: docs/bcct/ressalvas/ressalva.schema.json
+id: RSV-0091
+titulo: 'Monte Carlo recusa leituras correlacionadas que não são normais'
+ids_relacionados: [RSV-0048]
+origem:
+  fonte: 'Construção da propagação de incerteza (PR 162)'
+  data: '2026-12-25'
+  etapa: R
+  procedencia: repositório
+categoria: metrologia
+prioridade: média
+prioridade_origem: proposta na abertura do cartão
+estado: Aberta
+programa: Fase 1 (registro e ferramentas)
+descricao: 'Dois sensores do mesmo instrumento têm erros correlacionados. Quando só o limite de erro é declarado, a distribuição é retangular, e o JCGM 101 só dá a amostragem conjunta para a normal (6.4.8.4, nota 2, p. 24). O código recusa o caso.'
+impacto: 'Superaquecimento, subresfriamento e diferenças de temperatura medidos com um só instrumento ficam sem Monte Carlo. A propagação do GUM, de primeira ordem, aceita a correlação.'
+condicoes: 'Entradas com correlação diferente de zero e distribuição retangular, triangular, em U ou t de Student.'
+evidencias:
+- tipo: codigo
+  local: tools/bcct/bancada/incerteza.ts
+  nota: 'propagarMonteCarlo'
+- tipo: teste
+  local: tests/bcct/bancada/incerteza.test.ts
+  nota: 'correlação fora da normal é recusada'
+criterio_de_encerramento: 'Método de amostragem escolhido, com fonte aberta e teste, ou o caso declarado fora do alcance da bancada.'
+proxima_acao: 'Procurar na literatura metrológica um método para o erro comum do mesmo instrumento.'
+etapa_prevista: 'Fase 2 da etapa R'
+responsavel: Júlio (decisão)
+dependencias: []
+verificacao:
+  computacional: 'a recusa tem teste'
+  validacao_empirica: nenhuma
+  revisao_humana: nenhuma (R0)
+  autorizacao_uso: não se aplica
+  reverificacao: nenhuma registrada
+limitacoes_residuais: []
+historico:
+- data: '2026-12-25'
+  evento: 'Aberto na integração do PR 162.'
+  estado: Aberta
+atualizado: '2026-12-25'

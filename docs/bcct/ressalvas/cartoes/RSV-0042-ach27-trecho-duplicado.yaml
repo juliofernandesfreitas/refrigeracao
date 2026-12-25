@@ -1,0 +1,43 @@
+# Quadro de Ressalvas Científicas e Técnicas (BCCT-15). Cartão permanente: edite à mão, mantenha o histórico e
+# regenere o quadro com npm run bcct:gerar. Esquema: docs/bcct/ressalvas/ressalva.schema.json
+id: RSV-0042
+titulo: Exceção futura dispensaria todas as linhas idênticas do mesmo arquivo
+ids_relacionados:
+- ACH-27
+- AL-03
+origem:
+  fonte: Auditoria externa (ChatGPT) do pacote ACH-27
+  data: '2026-12-23'
+  etapa: ACH-27
+  procedencia: repositório e conversa
+categoria: observatório
+prioridade: média
+prioridade_origem: documento de ressalvas
+estado: Aberta
+programa: App
+descricao: 'classificarPontuacao compara arquivo e trecho: se uma exceção for criada, duas linhas textualmente idênticas no mesmo arquivo ficam ambas isentas. A lista atual é vazia.'
+impacto: Melhoria de robustez; não bloqueia a etapa R.
+condicoes: Só com exceção aprovada e linha repetida.
+evidencias:
+- tipo: codigo
+  local: tools/bcct/observatorio.ts
+  nota: classificarPontuacao usa excecoes.some(arquivo e trecho iguais); conferido por leitura em 2026-12-23
+- tipo: conversa
+  local: BCCT-Quadro-de-Ressalvas.md, rev. 01 (23/12/2026) §6
+criterio_de_encerramento: Multiplicidade aprovada limitada, ou identidade contextual da ocorrência; teste adversarial de duplicação.
+proxima_acao: Correção depende de autorização.
+etapa_prevista: a definir pelo Júlio
+responsavel: Júlio (decisão); execução a definir
+dependencias: []
+verificacao:
+  computacional: comportamento confirmado por leitura do código; teste adversarial ainda não existe
+  validacao_empirica: nenhuma
+  revisao_humana: nenhuma (R0)
+  autorizacao_uso: não se aplica
+  reverificacao: nenhuma registrada
+limitacoes_residuais: []
+historico:
+- data: '2026-12-23'
+  evento: Cartão criado na abertura do Quadro de Ressalvas, a partir do BCCT-Quadro-de-Ressalvas.md, rev. 01 (23/12/2026), conferido no repositório.
+  estado: Aberta
+atualizado: '2026-12-23'

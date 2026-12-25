@@ -1,0 +1,76 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://bcct.invalid/esquemas/opo.schema.json",
+  "title": "BCCT · OPO · oportunidade de aplicação",
+  "description": "Os 11 campos e os estados do BCCT-11 §15 (registrada, analisada, priorizada, descartada, em desenvolvimento, entregue). Só registra: nada é implementado sem aprovação do Júlio e sem a regra de ouro. Viabilidade é qualitativa, nunca percentual.",
+  "type": "object",
+  "$ref": "comum.schema.json#/$defs/base",
+  "required": ["situacao", "origem"],
+  "properties": {
+    "id": { "$ref": "comum.schema.json#/$defs/idOPO" },
+    "tipo": { "const": "oportunidade" },
+    "situacao": { "enum": ["registrada", "analisada", "priorizada", "descartada", "em-desenvolvimento", "entregue"] },
+    "decisao": { "$ref": "comum.schema.json#/$defs/decisaoDoJulio" },
+    "origem": {
+      "description": "1. Conhecimento científico de origem: entradas e nós TX.",
+      "type": "array",
+      "minItems": 1,
+      "uniqueItems": true,
+      "items": { "anyOf": [{ "$ref": "comum.schema.json#/$defs/idQualquer" }, { "$ref": "comum.schema.json#/$defs/chaveFonte" }] }
+    },
+    "fenomenos": { "description": "2. Fenômenos envolvidos.", "$ref": "comum.schema.json#/$defs/texto" },
+    "equacoes_e_modelos": {
+      "description": "3. Equações e modelos necessários; os que faltam viram investigação PB.",
+      "type": "array",
+      "items": { "anyOf": [{ "$ref": "comum.schema.json#/$defs/idEQ" }, { "$ref": "comum.schema.json#/$defs/idMOD" }, { "$ref": "comum.schema.json#/$defs/idPB" }] }
+    },
+    "dados_de_entrada": { "description": "4. O que o técnico mede ou informa, com instrumento e incerteza típica.", "$ref": "comum.schema.json#/$defs/texto" },
+    "resultados_esperados": { "description": "5. O que sai, com unidade, faixa e incerteza.", "$ref": "comum.schema.json#/$defs/texto" },
+    "funcionalidades_possiveis": { "description": "6. Formas de entregar ao técnico.", "$ref": "comum.schema.json#/$defs/texto" },
+    "dependencias": { "description": "7. Dependências científicas e computacionais.", "$ref": "comum.schema.json#/$defs/texto" },
+    "limitacoes": { "description": "8. Domínio de validade, hipóteses, onde o resultado engana.", "$ref": "comum.schema.json#/$defs/texto" },
+    "viabilidade": {
+      "description": "9. Viabilidade técnica: qualitativa, com justificativa.",
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["nivel", "justificativa"],
+      "properties": {
+        "nivel": { "enum": ["alta", "media", "baixa"] },
+        "justificativa": { "$ref": "comum.schema.json#/$defs/texto" }
+      }
+    },
+    "requisitos_de_validacao": {
+      "description": "10. Casos necessários, grau de independência e classe de autorização.",
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["casos", "classe"],
+      "properties": {
+        "casos": { "$ref": "comum.schema.json#/$defs/texto" },
+        "independencia": { "type": "array", "uniqueItems": true, "items": { "$ref": "comum.schema.json#/$defs/independencia" } },
+        "classe": { "$ref": "comum.schema.json#/$defs/classe" }
+      }
+    },
+    "beneficios": { "description": "11. Benefícios para o técnico de campo.", "$ref": "comum.schema.json#/$defs/texto" }
+  },
+  "allOf": [
+    { "$ref": "comum.schema.json#/$defs/camposBase" },
+    {
+      "$comment": "Analisada em diante: os 11 campos preenchidos.",
+      "if": { "required": ["situacao"], "properties": { "situacao": { "enum": ["analisada", "priorizada", "em-desenvolvimento", "entregue"] } } },
+      "then": {
+        "required": ["origem", "fenomenos", "equacoes_e_modelos", "dados_de_entrada", "resultados_esperados", "funcionalidades_possiveis", "dependencias", "limitacoes", "viabilidade", "requisitos_de_validacao", "beneficios"]
+      }
+    },
+    {
+      "$comment": "Priorizar, descartar, desenvolver e entregar são decisões do Júlio.",
+      "if": { "required": ["situacao"], "properties": { "situacao": { "enum": ["priorizada", "descartada", "em-desenvolvimento", "entregue"] } } },
+      "then": { "required": ["decisao"] }
+    },
+    {
+      "$comment": "Descartada: o motivo fica registrado e o ID não é reaproveitado.",
+      "if": { "required": ["situacao"], "properties": { "situacao": { "const": "descartada" } } },
+      "then": { "properties": { "decisao": { "required": ["motivo"] } } }
+    }
+  ],
+  "unevaluatedProperties": false
+}

@@ -1,0 +1,81 @@
+# Gerado por tools/bcct/taxonomia.ts a partir do BCCT-09. Não editar à mão: mude o documento e regenere (npm run bcct:gerar).
+id: TX-32
+titulo: Refrigeração doméstica
+versao: 1
+situacao: aprovada
+area: VI
+nucleo: true
+prioridade: false
+grau: D3
+nos:
+  - id: TX-32.1
+    titulo: Refrigeradores e congeladores
+    situacao: aprovada
+    grau: D3
+    capitulos:
+      - Arquiteturas (*frost free*, degelo manual, duplex, inverter)
+      - circuito típico com capilar e trocador com a sucção
+      - condensador de parede (*skin*) e de arame
+      - "*anti-sweat*"
+  - id: TX-32.2
+    titulo: Compressores domésticos
+    situacao: aprovada
+    grau: D3
+    capitulos:
+      - Alternativos de baixa capacidade
+      - velocidade variável
+      - compressores lineares
+  - id: TX-32.3
+    titulo: Isolamento e gabinete
+    situacao: aprovada
+    grau: D3
+    capitulos:
+      - Espuma
+      - painéis a vácuo
+      - vedação de portas
+  - id: TX-32.4
+    titulo: Controle
+    situacao: aprovada
+    grau: D3
+    capitulos:
+      - Termostatos eletromecânicos
+      - placas eletrônicas
+      - "*damper*"
+      - degelo
+  - id: TX-32.5
+    titulo: Ensaios e eficiência
+    situacao: aprovada
+    grau: D3
+    capitulos:
+      - IEC 62552
+      - Programa Brasileiro de Etiquetagem (Inmetro, Procel)
+  - id: TX-32.6
+    titulo: Fluidos
+    situacao: aprovada
+    grau: D3
+    capitulos:
+      - R-600a
+      - R-134a legado
+      - R-12 histórico
+  - id: TX-32.7
+    titulo: Falhas típicas
+    situacao: aprovada
+    grau: D3
+    capitulos:
+      - Capilar obstruído
+      - vazamento no evaporador de alumínio
+      - "*thermal* do compressor"
+      - borracha da porta
+      - dreno entupido
+  - id: TX-32.8
+    titulo: Bebedouros e máquinas de gelo
+    situacao: aprovada
+    grau: D3
+    capitulos:
+      - Ciclos de colheita
+      - incrustação
+historico:
+  - versao: 1
+    data: 2026-12-17
+    por: Claude Code (gerado por tools/bcct/taxonomia.ts)
+    nota: "Gerado do docs/bcct/BCCT-09-TAXONOMIA-CIENTIFICA-ENCICLOPEDICA.md (versão 2.1). Situação “aprovada”: decisão P-01 do Júlio, 2026-12-09 (BCCT-00 §7), que aprovou as 58 disciplinas e as 542 subdisciplinas. O documento é a fonte do mapa; este arquivo é gerado, não editado à mão."

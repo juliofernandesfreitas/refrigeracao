@@ -1,0 +1,85 @@
+# Gerado por tools/bcct/taxonomia.ts a partir do BCCT-09. Não editar à mão: mude o documento e regenere (npm run bcct:gerar).
+id: TX-55
+titulo: Fatores humanos e ergonomia
+versao: 1
+situacao: aprovada
+area: IX
+nucleo: false
+prioridade: false
+grau: D3
+nos:
+  - id: TX-55.1
+    titulo: Erro humano
+    situacao: aprovada
+    grau: D3
+    capitulos:
+      - Deslizes, lapsos, enganos e violações (Reason, *Human Error*)
+      - erro em manutenção
+    liga_com:
+      - TX-44.2
+  - id: TX-55.2
+    titulo: Ergonomia física do trabalho do técnico
+    situacao: aprovada
+    grau: D3
+    capitulos:
+      - Posturas
+      - cargas
+      - trabalho em altura e em espaços restritos
+    liga_com:
+      - TX-45.4
+  - id: TX-55.3
+    titulo: Ergonomia cognitiva e decisão
+    situacao: aprovada
+    grau: D3
+    capitulos:
+      - Carga de trabalho
+      - vieses no diagnóstico (ancoragem, confirmação)
+      - decisão naturalista (Klein, a confirmar)
+      - conhecimento tácito do técnico
+    liga_com:
+      - TX-46.7
+      - TX-48.10
+  - id: TX-55.4
+    titulo: Usabilidade de ferramentas de campo
+    situacao: aprovada
+    grau: D3
+    capitulos:
+      - Usabilidade (ISO 9241-11)
+      - apresentação de incerteza e de alertas
+      - uso com luvas, sob sol e com uma só mão
+    liga_com:
+      - TX-26.4
+  - id: TX-55.5
+    titulo: Procedimentos e listas de verificação
+    situacao: aprovada
+    grau: D3
+    capitulos:
+      - Projeto de listas de verificação
+      - procedimentos de comissionamento
+    liga_com:
+      - TX-30.10
+  - id: TX-55.6
+    titulo: Confiança e automação
+    situacao: aprovada
+    grau: D3
+    capitulos:
+      - Confiança calibrada em sistemas automáticos
+      - complacência e rejeição (Parasuraman e Riley, 1997, a confirmar)
+      - explicação e confiança
+    liga_com:
+      - TX-46.11
+      - TX-47.7
+  - id: TX-55.7
+    titulo: Formação e transferência de conhecimento
+    situacao: aprovada
+    grau: D3
+    capitulos:
+      - Aprendizagem de técnicos
+      - simuladores de treinamento
+    liga_com:
+      - TX-50.10
+historico:
+  - versao: 1
+    data: 2026-12-17
+    por: Claude Code (gerado por tools/bcct/taxonomia.ts)
+    nota: "Gerado do docs/bcct/BCCT-09-TAXONOMIA-CIENTIFICA-ENCICLOPEDICA.md (versão 2.1). Situação “aprovada”: decisão P-01 do Júlio, 2026-12-09 (BCCT-00 §7), que aprovou as 58 disciplinas e as 542 subdisciplinas. O documento é a fonte do mapa; este arquivo é gerado, não editado à mão."

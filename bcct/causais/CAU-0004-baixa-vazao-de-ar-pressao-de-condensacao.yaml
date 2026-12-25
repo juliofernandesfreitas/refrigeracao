@@ -1,0 +1,37 @@
+# Entrada auxiliar do piloto da etapa K: hipótese concorrente da RIN-0001 (mesma evidência de pressão de condensação).
+id: CAU-0004
+tipo: causal
+titulo: Baixa vazão de ar no condensador aumenta a pressão de condensação
+versao: 1
+situacao: Em pesquisa
+no_principal: TX-30.13
+nos_secundarios: [TX-30.4, TX-46.12]
+natureza: correlacao-empirica
+revisao: R0
+estado:
+  conteudo: E1
+  validacao: VC0
+  autorizacao: A0
+causa: baixa-vazao-de-ar-no-condensador
+efeito: pressao-de-condensacao
+sentido: aumenta
+condicoes:
+  fluido: R410A
+  expansao: valvula-termostatica
+  equipamento: bomba de calor split residencial
+contexto_operacional: laboratorio-falha-implantada
+evidencias_a_favor:
+  - ref: NIST-IR-7350-2006
+    local: "p. 47: resíduos positivos da temperatura de saturação na entrada do condensador com não condensáveis, sobrecarga e baixa vazão de ar externo"
+    independencia: experimento
+evidencias_contra: []
+forca_da_evidencia: moderada
+fontes:
+  - ref: NIST-IR-7350-2006
+    local: "p. 47"
+notas: "Registrada só para representar a hipótese concorrente; E1, sem busca de evidência contrária."
+historico:
+  - versao: 1
+    data: "2026-12-10"
+    por: Claude Code
+    nota: "Criada no piloto da etapa K, como hipótese concorrente."

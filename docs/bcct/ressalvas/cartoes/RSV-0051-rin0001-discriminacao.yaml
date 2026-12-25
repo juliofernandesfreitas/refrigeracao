@@ -1,0 +1,47 @@
+# Quadro de Ressalvas Científicas e Técnicas (BCCT-15). Cartão permanente: edite à mão, mantenha o histórico e
+# regenere o quadro com npm run bcct:gerar. Esquema: docs/bcct/ressalvas/ressalva.schema.json
+id: RSV-0051
+titulo: RIN-0001 · Não discrimina não condensáveis de sobrecarga
+ids_relacionados:
+- RIN-0001
+- CAU-0001
+- CAU-0003
+origem:
+  fonte: Relatórios da Fase 1 e documento de ressalvas
+  data: '2026-12-10'
+  etapa: K
+  procedencia: repositório
+categoria: diagnóstico
+prioridade: média
+prioridade_origem: decisão do Júlio
+estado: Aberta
+programa: Programa A
+descricao: A regra não separa não condensáveis de sobrecarga; o teste discriminante proposto (pressão parada e equalizada contra a saturação) é hipótese sem fonte nem caso.
+impacto: Procedimento sem validação não pode ser habilitado.
+condicoes: RIN-0001.
+evidencias:
+- tipo: documento
+  local: docs/bcct/BCCT-14-RELATORIO-DA-FASE-1.md §3.11
+  nota: item 5
+- tipo: documento
+  local: bcct/regras/diagnostico/RIN-0001-nao-condensaveis.yaml
+criterio_de_encerramento: Fonte e teste discriminante independentes; nenhum uso operacional antes.
+proxima_acao: Pesquisa; depende de autorização.
+etapa_prevista: Programa A
+responsavel: Júlio (decisão); execução a definir
+dependencias: []
+verificacao:
+  computacional: nenhuma específica
+  validacao_empirica: nenhuma
+  revisao_humana: nenhuma (R0)
+  autorizacao_uso: não se aplica
+  reverificacao: nenhuma registrada
+limitacoes_residuais: []
+historico:
+- data: '2026-12-23'
+  evento: Cartão criado na abertura do Quadro de Ressalvas, a partir do BCCT-Quadro-de-Ressalvas.md, rev. 01 (23/12/2026), conferido no repositório.
+  estado: Aberta
+- data: '2026-12-23'
+  evento: Prioridade proposta na criação do quadro aprovada pelo Júlio, junto com o quadro. O estado não mudou.
+  estado: Aberta
+atualizado: '2026-12-23'

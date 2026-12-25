@@ -1,0 +1,90 @@
+# Gerado por tools/bcct/taxonomia.ts a partir do BCCT-09. Não editar à mão: mude o documento e regenere (npm run bcct:gerar).
+id: TX-53
+titulo: Microbiologia aplicada
+versao: 1
+situacao: aprovada
+area: IX
+nucleo: false
+prioridade: false
+grau: D3
+nos:
+  - id: TX-53.1
+    titulo: Fundamentos de microbiologia
+    situacao: aprovada
+    grau: D3
+    capitulos:
+      - Bactérias, fungos e vírus
+      - crescimento em função da temperatura e da atividade de água
+  - id: TX-53.2
+    titulo: Microbiologia de sistemas de água
+    situacao: aprovada
+    grau: D3
+    capitulos:
+      - Legionella em torres e condensadores evaporativos
+      - biofilme
+      - programas de controle
+    ancoras:
+      - ANSI/ASHRAE 188 (gestão de risco de Legionella, a confirmar a edição)
+    liga_com:
+      - TX-52.7
+  - id: TX-53.3
+    titulo: Microbiologia do ar interior e da climatização
+    situacao: aprovada
+    grau: D3
+    capitulos:
+      - Bioaerossóis
+      - fungos em serpentinas, bandejas e dutos
+      - filtragem
+      - radiação UV-C germicida
+    ancoras:
+      - ANVISA RE 9/2003 (a confirmar a vigência)
+      - ABNT NBR 13971 (manutenção)
+    liga_com:
+      - TX-35
+      - TX-49.4
+      - TX-51.8
+  - id: TX-53.4
+    titulo: Microbiologia preditiva de alimentos
+    situacao: aprovada
+    grau: D3
+    capitulos:
+      - Modelos primários e secundários de crescimento
+      - temperatura mínima de crescimento
+      - histórico tempo × temperatura
+    ancoras:
+      - modelo de Baranyi e Roberts (1994)
+      - base de dados ComBase (a confirmar acesso e termos de uso)
+    liga_com:
+      - TX-39.8
+      - TX-39.10
+  - id: TX-53.5
+    titulo: Higiene de equipamentos e superfícies
+    situacao: aprovada
+    grau: D3
+    capitulos:
+      - Limpeza e sanitização de câmaras, máquinas de gelo e bebedouros
+      - projeto higiênico
+    liga_com:
+      - TX-19.12
+  - id: TX-53.6
+    titulo: Microbiologia de outros perecíveis
+    situacao: aprovada
+    grau: D3
+    capitulos:
+      - Produtos biológicos e vacinas
+      - vinho (leveduras e bactérias)
+    liga_com:
+      - TX-40
+  - id: TX-53.7
+    titulo: Amostragem e medição microbiológica
+    situacao: aprovada
+    grau: D3
+    capitulos:
+      - Contagem em placa
+      - bioluminescência de ATP
+      - amostradores de ar
+historico:
+  - versao: 1
+    data: 2026-12-17
+    por: Claude Code (gerado por tools/bcct/taxonomia.ts)
+    nota: "Gerado do docs/bcct/BCCT-09-TAXONOMIA-CIENTIFICA-ENCICLOPEDICA.md (versão 2.1). Situação “aprovada”: decisão P-01 do Júlio, 2026-12-09 (BCCT-00 §7), que aprovou as 58 disciplinas e as 542 subdisciplinas. O documento é a fonte do mapa; este arquivo é gerado, não editado à mão."
