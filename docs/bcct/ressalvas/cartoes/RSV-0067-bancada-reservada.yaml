@@ -42,4 +42,7 @@ historico:
 - data: '2026-12-23'
   evento: Prioridade proposta na criação do quadro aprovada pelo Júlio, junto com o quadro. O estado não mudou.
   estado: Planejada
-atualizado: '2026-12-23'
+- data: '2026-12-25'
+  evento: 'Planejamento da etapa R (BCCT-16 §5.2). O repositório é público e os agentes o leem inteiro, então caso reservado não pode ficar nele. Proposta de guarda fora do repositório, com lacre por hash; decisão do Júlio pendente.'
+  estado: Planejada
+atualizado: '2026-12-25'

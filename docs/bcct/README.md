@@ -22,6 +22,7 @@
 | [13](BCCT-13-RELATORIO-DA-SEGUNDA-REVISAO.md) | Relatório da segunda revisão | O que foi aceito, recusado ou modificado da revisão do ChatGPT; inconsistências; pendências; próxima etapa | Avaliado (1.1): decisões e autorização da Fase 1 |
 | [14](BCCT-14-RELATORIO-DA-FASE-1.md) | Relatório da Fase 1 | O que cada etapa da Fase 1 (J, K, L, R) a consolidação K+ e a complementação final da K+ entregaram: arquivos, testes, resultados, limitações e critérios de aceitação | Etapas J, K, K+ (com a complementação final) e L apresentadas; R não iniciada, à espera da aprovação da L |
 | [15](BCCT-15-QUADRO-DE-RESSALVAS.md) | Quadro de Ressalvas Científicas e Técnicas | Registro permanente das ressalvas de auditoria, revisão e etapa (achados, limitações, riscos, lacunas, verificações pendentes e correções), com cartões, estados, evidências e histórico; [quadro](ressalvas/quadro.md) e [painel](ressalvas/painel.html) gerados | Aprovado em 2026-12-23 (versão 1.3, depois da auditoria externa); [proposta da RSV-0073](BCCT-15-PROPOSTA-RSV-0073.md) implementada (opção B); atualizado a cada auditoria, revisão e etapa |
+| [16](BCCT-16-PROTOCOLO-MULTIAGENTE.md) | Protocolo multiagente e plano da etapa R | Como Claude Code, Antigravity e ChatGPT trabalham na BCCT: base, branches, divisão, contratos, revisão cruzada; [estado corrente](coordenacao/ESTADO.md) | Só a Fase 0 aprovada (2026-12-25) |
 
 ## Registro legível por máquina
 

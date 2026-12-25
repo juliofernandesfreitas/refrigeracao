@@ -1,0 +1,276 @@
+# BCCT-16 · Protocolo multiagente e plano da etapa R
+
+**Base de Conhecimento Científico e Técnico (BCCT)** · versão 1 · 2026-12-25
+
+| Campo | Valor |
+|---|---|
+| Situação | Plano apresentado ao Júlio em 2026-12-25; **só a Fase 0 está aprovada**. As fases 1 a 4 esperam aceite, uma por vez |
+| Origem | Pedido do Júlio de 2026-12-25: Antigravity como segundo agente, ChatGPT na coordenação e auditoria |
+| Fase 0 | Branch `bcct/r-integracao`, criada de `2640281`; `main` (`e2c1af1`) incorporada no commit `01c8ed4`. **B0** é o último commit da Fase 0 nessa branch, depois do aceite |
+| Estado corrente | [`coordenacao/ESTADO.md`](coordenacao/ESTADO.md) |
+| Código do app alterado | Nenhuma mudança própria; só a junção da `main`, com um conflito resolvido em `src/ui/ResultadoDiagnostico.tsx` |
+
+As seções 1 a 8 são o plano como foi apresentado. A seção 1 descreve o estado **antes** da Fase 0.
+
+---
+
+## 1. Estado dos PRs (consultado no GitHub em 2026-12-25)
+
+| PR | Branch de origem | Último commit | Branch de destino | Commits | Situação |
+|---|---|---|---|---:|---|
+| #94 | `claude/affectionate-thompson-edakbc` | `0a85d93` | `main` | 8 | Aberto, rascunho |
+| **#95** | `claude/festive-cerf-giel7g` | `e63e020f940523b8221b6747e0a49ea46648309f` | `claude/affectionate-thompson-edakbc` | 8 | Aberto, rascunho, sem conflito com o destino |
+| **#115** | `claude/modest-tesla-dbdwk6` | `264028125fe1eb79659a73d559cf4e4465f2103f` | `claude/festive-cerf-giel7g` | 7 | Aberto, rascunho, sem conflito com o destino |
+
+A dependência é uma pilha: `main` ← #94 ← #95 ← #115.
+
+- **O #115 contém todo o #95**, que contém todo o #94. O #95 não tem nenhum commit que falte no #115.
+- O #93 (`523b4d8`) também já está contido na pilha.
+- O #115 traz os ajustes da auditoria externa: título “Hipóteses de diagnóstico” (RSV-0045), prefixo `RSV` reservado (RSV-0073) e testes do quadro sem estados congelados (RSV-0074, RSV-0075). Também abre a RSV-0076. O quadro passa a 76 cartões.
+- **Nenhum dos dois PRs tem CI.** O fluxo `apk.yml` só roda na `main` e em alguns ramos. Os resultados de teste são locais.
+
+### Distância até a `main`
+
+A `main` está em `e2c1af1`. A pilha saiu de `93b4f69` (2026-12-09): a `main` tem 103 commits que a BCCT não tem, e a BCCT tem 23 que a `main` não tem.
+
+Simulei a junção de `main` com o #115 em memória e numa cópia descartável, já apagada:
+
+| Verificação | Resultado |
+|---|---|
+| Arquivos mudados nos dois lados | 4: `README.md`, `docs/teoria/regras-em-uso.md`, `src/estilo/telas.css`, `src/ui/ResultadoDiagnostico.tsx` |
+| Conflito | 1, em `ResultadoDiagnostico.tsx`: a `main` mudou a condição do cartão; o #115 mudou o título. As duas mudanças cabem juntas |
+| #115 sozinho | 1192 testes passam |
+| #115 + `main`, com o conflito resolvido | 1446 testes passam; `tsc` passa |
+
+Limites: o build não foi executado, e as cópias não tinham histórico do Git, então os testes não conferiram os commits citados nos cartões.
+
+A `main` mudou algo que interessa à R: `saturacao.json` tem agora 240 fluidos, e `saturacao.ts` também mudou. O `diagnostico.ts` não mudou. Os documentos da BCCT que falam em 26 fluidos precisarão de atualização.
+
+---
+
+## 2. Base comum
+
+**Hoje:** branch `claude/modest-tesla-dbdwk6`, commit `2640281`. É o único ponto com toda a BCCT aprovada.
+
+**Recomendação:** não começar direto dele. Antes, criar uma branch de integração e trazer a `main` para ela:
+
+1. Criar `bcct/r-integracao` a partir de `2640281`.
+2. Mesclar `main` (`e2c1af1`) **nela**, com commit de mesclagem, resolvendo o conflito único.
+3. Rodar testes, `tsc`, build e `npm run bcct:gerar`.
+4. O commit resultante, **B0**, é a base das duas frentes. As duas registram o hash no primeiro relatório.
+
+Por que trazer a `main` agora: senão os oráculos de propriedades seriam feitos contra uma tabela que já mudou.
+
+Regras da base:
+
+- **Nada vai para a `main` durante a R.** Um push na `main` monta e publica o APK e a atualização do app. Levar a BCCT para a `main` é uma decisão de publicação, à parte.
+- **#94, #95 e #115 ficam congelados** e continuam abertos como registro. Quando forem mesclados: nessa ordem e com commit de mesclagem. *Squash* ou *rebase* apagariam commits que os cartões citam; o repositório hoje permite os três modos.
+- **PR #92 (Adegas) e `feat/simulador-vulkan` não são tocados.** O simulador Vulkan não tem conflito próprio com a BCCT: a simulação deu o mesmo conflito único, que vem da `main`.
+
+---
+
+## 3. Branches e worktrees
+
+| Branch | Dono | Sai de | Entrega em |
+|---|---|---|---|
+| `bcct/r-integracao` | Integrador (Claude Code), com o seu aceite | `2640281` + `main` = B0 | — |
+| `bcct/r-a-bancada` | Claude Code | B0 | PR para `bcct/r-integracao` |
+| `bcct/r-b-oraculos` | Antigravity | B0 | PR para `bcct/r-integracao` |
+
+- PRs pequenos, um por entrega, em vez de um PR gigante por frente.
+- Cada frente traz `bcct/r-integracao` para a sua branch depois de cada integração, por mesclagem. Ninguém reescreve histórico nem escreve na branch do outro.
+- **Worktree só ajuda agentes na mesma máquina.** O Claude Code desta sessão roda na nuvem, com clone próprio, já isolado. No seu computador, o Antigravity deve usar uma worktree separada da pasta em que você trabalha, por exemplo `../refrigeracao-r-b`, com o seu próprio `npm install`. Uma branch não pode estar aberta em duas worktrees.
+- Esta sessão só tem permissão para publicar em `claude/festive-cerf-giel7g`. Para publicar nas branches acima, preciso da sua autorização. Se o ambiente recusar, uso `claude/…` com o mesmo papel.
+
+---
+
+## 4. Análise da divisão R-A / R-B
+
+**A divisão é boa, e melhora a ciência:** quem escreve a conta não escreve o gabarito. Isso dá independência de implementação de verdade. Recomendo seis ajustes:
+
+| # | Ponto | Ajuste |
+|---|---|---|
+| 1 | **Domínios de validade** aparecem só em R-A | R-A faz o mecanismo; R-B fornece os limites, com fonte e página |
+| 2 | **Propagação de incertezas** aparece só em R-A | R-A implementa o método (GUM e Monte Carlo). R-B fornece as incertezas dos instrumentos e os exemplos de referência publicados |
+| 3 | **Verificação matemática** feita por quem escreveu o código é autoverificação | R-A escreve os testes de unidade; os casos de referência que contam são de R-B |
+| 4 | **Integração com a BCCT** | Só R-A mexe em esquemas, validador e compilador. R-B pede mudanças por escrito |
+| 5 | **“Expansão científica”** não tem limite | Restringir ao que a R precisa: PB-001, PB-013, PB-068, PB-070, PB-071, PQ-01 e PQ-03. O resto vai para a fila do Programa B |
+| 6 | **“Dados experimentais”** | IA não faz experimentos. R-B levanta dados **publicados**, com condições, incerteza e licença |
+
+**O que a divisão não resolve:** dois agentes de IA concordarem não valida nada. O Antigravity pode rodar modelos diferentes, inclusive Claude; por isso cada entrega declara a ferramenta e o modelo. Tudo continua R0 e A0 até haver revisão humana, e a VC só sobe com experimento ou campo.
+
+### Divisão ajustada
+
+| Entrega da R (BCCT-13 §6.3) | R-A · Claude Code | R-B · Antigravity |
+|---|---|---|
+| Oráculos congelados | Formato, manifesto com hash, conferência | Scripts independentes, saídas, fontes |
+| Banco sintético (cerca de 600 casos) | Gerador e execução contra o `diagnostico.ts`, só leitura | Tabela de sentidos das falhas, pela literatura (PQ-03) |
+| Graus de independência | Contagem e regras | Declaração justificada em cada caso |
+| Métricas | Cálculo com denominador e intervalo de Wilson | Casos de referência das próprias métricas |
+| Incerteza | Motor GUM e Monte Carlo | Incertezas de entrada e exemplos publicados |
+| Conjunto reservado | Regra de sorteio e conferência do lacre | Casos candidatos |
+| Testes adversariais | Corrige o que falhar | Escreve os ataques contra a bancada |
+
+---
+
+## 5. Dependências, conflitos e contratos
+
+### 5.1 Dependências
+
+```text
+B0 ─► contratos C1–C6 ─┬─► R-A: bancada, com dados fictícios marcados ─┐
+                       └─► R-B: fontes, oráculos, tabela PQ-03 ────────┴─► congelamento ─► execução ─► relatório
+```
+
+**Caminho crítico: a tabela de sentidos (PQ-03).** O critério de aceitação da R pede o banco sintético rodando, e ele depende dessa tabela. Se a literatura não sustentar uma falha, o caso fica fora, com o motivo. Não se preenche a lacuna copiando a tabela do próprio motor: seria circular.
+
+### 5.2 O conjunto reservado não pode ficar neste repositório
+
+**O repositório é público, e os dois agentes o leem inteiro.** Um caso “reservado” aqui não estaria reservado. Proposta:
+
+- os casos ficam com você, fora do repositório (repositório privado ou arquivo seu), sem acesso para quem escreve regras;
+- aqui fica só o lacre: identificador, data, quantidade e SHA-256 do arquivo com um segredo aleatório junto, para o hash não ser adivinhado por tentativa;
+- a abertura é decisão sua, registrada; caso aberto passa a “aberto” e não volta;
+- quem escreveu ou viu o caso não escreve regra do motor avaliado por ele. Se o Antigravity montar os casos, isso o exclui de escrever essas regras na etapa N.
+
+O critério da R aceita o conjunto reservado vazio, com a regra de sorteio. Recomendo **começar vazio**.
+
+### 5.3 Arquivos
+
+| Arquivos | Quem escreve |
+|---|---|
+| `tools/bcct/bancada/` (nova) e `tests/bcct/bancada/` (nova) | R-A |
+| `bcct/esquemas/`, `tools/bcct/*.ts`, `tools/bcct/referencia/` (com `executores.ts`), `gerar.mjs` | R-A |
+| `tools/bcct/oraculos/`, `tests/bcct/adversariais-r/` (nova) | R-B |
+| `bcct/fontes/`, `bcct/validacao/casos/`, `bcct/causais/`, `bcct/propriedades/` | R-B |
+| `docs/bcct/observatorio/`, `docs/bcct/ressalvas/`, `bcct/taxonomia/` | **Só o integrador** |
+| `CLAUDE.md`, BCCT-00 a BCCT-15, `package.json`, `tests/bcct/*.test.ts` existentes | **Só o integrador** |
+| `src/`, `netlify/`, `android/`, `relogio/`, Adegas, simulador | **Ninguém**, nesta etapa |
+
+### 5.4 Conflitos prováveis
+
+| Conflito | Solução |
+|---|---|
+| **Numeração.** Duas frentes criariam o mesmo `CV-0005`. O BCCT-04 proíbe reservar faixas de números | Dono por **tipo**: R-B cria `CV`, `CAU`, `PRP` e fontes; R-A cria `EQ`, `MOD`, `GRZ` e `CST`. `RSV`, `ACH`, `LAC`, `PQ` e `OPO` recebem número só na integração; antes, ficam como proposta no relatório da frente |
+| **Arquivos gerados** conflitam em quase todo PR | As frentes não os incluem no PR. O integrador roda `npm run bcct:gerar`. Consequência: o teste que compara o gerado pode falhar na branch da frente; é a **única** falha esperada, e o PR precisa mostrá-la |
+| **Contagens fixas nos testes** (12 alertas, universo de 104 no I-17, 5 execuções do piloto) quebram com entradas novas | O integrador atualiza e justifica no commit. Nenhum teste é removido para passar |
+| **`reverificacao-j.test.ts`** exige que nenhum caso real seja reservado | Continua valendo com o conjunto vazio; muda só por decisão sua |
+| **Executor novo** pedido por R-B | R-B descreve entradas, saídas e unidades; R-A implementa sem ver o gabarito |
+
+### 5.5 Contratos (primeira entrega, antes do trabalho paralelo)
+
+| Contrato | Conteúdo | Existe? |
+|---|---|---|
+| C1 · Caso | `cv.schema.json`: propósito, independência, oráculo, conjunto, domínio, escopo | Sim; usar como está |
+| C2 · Oráculo | Script, versão, origem, data, saída, SHA-256; não importa nada da implementação | Parcial (`clapeyron_iapws.py`) |
+| C3 · Tabela de sentidos | Falha × grandeza × sentido, tipo de expansão, condições, fonte com página, evidência contrária | Novo |
+| C4 · Incerteza de entrada | Valor, incerteza-padrão, distribuição, fator k, correlação, unidade, fonte | Novo |
+| C5 · Executor | Nome, portas com `GRZ` e unidade SI | Sim |
+| C6 · Resultado | Métrica, numerador, denominador, intervalo, grau de independência, versões | Novo |
+
+Contrato só muda com versão nova, aceite das duas frentes e registro. Oráculo congelado não muda para o teste passar: a diferença é investigada.
+
+---
+
+## 6. Protocolo permanente de coordenação
+
+### 6.1 Papéis
+
+| Quem | Faz | Não faz |
+|---|---|---|
+| **Júlio** | Aprova, decide, autoriza merges e etapas; guarda o conjunto reservado | — |
+| **ChatGPT** | Coordenação, planejamento, auditoria | Não aprova no lugar do Júlio; a auditoria dele não conta como revisão humana |
+| **Claude Code** | R-A e integração | Não revisa a própria frente |
+| **Antigravity** | R-B | Não altera esquemas nem compilador |
+
+- Se o ChatGPT estiver indisponível, o trabalho já autorizado continua; o que depende de auditoria espera, ou você decide.
+- Como quem planeja também audita, a auditoria deve reexecutar os testes, e não só ler os relatórios.
+
+### 6.2 Ciclo de uma entrega
+
+1. **Tarefa** com frente, objetivo, arquivos, contrato, critério de aceitação e limite.
+2. **Execução** na branch da frente.
+3. **PR** em rascunho para `bcct/r-integracao`.
+4. **Revisão cruzada:** a outra frente reexecuta os testes a partir do commit exato, tenta quebrar a entrega e abre as fontes citadas.
+5. **Resposta** a cada achado: corrigido, recusado com motivo, ou proposto como ressalva.
+6. **Integração** com commit de mesclagem, geração e suíte completa, depois da sua autorização.
+7. **Registro** no quadro, no relatório e no histórico.
+
+As duas frentes publicam pela mesma conta do GitHub, então a aprovação formal de PR não funciona entre elas. A revisão cruzada fica num arquivo versionado: revisor, ferramenta e modelo, commit revisado, comandos, resultados, achados e parecer.
+
+### 6.3 Divergências
+
+O que for reproduzível decide-se com teste. O que for científico decide-se com fonte primária aberta. Se continuar, vira ressalva “A confirmar” e você decide. Votação entre IAs não vale.
+
+### 6.4 Documentos
+
+| Documento | Dono |
+|---|---|
+| BCCT-16 · Protocolo multiagente (este plano, depois de aprovado) | Integrador |
+| `docs/bcct/coordenacao/ESTADO.md`: situação, próxima tarefa, bloqueios, último commit integrado | Integrador |
+| `docs/bcct/coordenacao/r-a.md` e `r-b.md`: diário e passagem de bastão de cada frente | Cada frente |
+| `docs/bcct/coordenacao/revisoes/`: revisões cruzadas | Quem revisa |
+| BCCT-14 §7: relatório final da R | Integrador |
+
+- **Commits e documentos em português.** O corpo do commit traz `Frente: R-A` ou `Frente: R-B`, a tarefa e os testes executados. Nome de modelo vai no arquivo de revisão, não no commit.
+- **Nada essencial só na conversa.** Uma sessão nova precisa continuar lendo só o repositório.
+- **Repositório público:** sem dados pessoais, chaves ou cópias de normas e artigos.
+- O simulador Vulkan já tem protocolo próprio (`docs/simulador-vulkan/09` e `10`). O da BCCT segue a mesma ideia e não o substitui.
+
+### 6.5 Testes obrigatórios
+
+- **Em cada PR:** `npm test`, `npx tsc --noEmit -p .`, `npm run bcct`, e build quando houver código fora de `docs/`.
+- **Na integração:** tudo isso, `npm run bcct:gerar` e conferência de que `src/` não mudou em relação a B0.
+- **CI (recomendo, depende da sua autorização):** um fluxo só de validação para as branches `bcct/**`, sem APK nem publicação, com histórico completo para conferir os commits dos cartões.
+
+---
+
+## 7. Sequência proposta
+
+| Fase | Conteúdo | Termina com |
+|---|---|---|
+| 0 · Base | `bcct/r-integracao`, `main` incorporada, B0, BCCT-16, `ESTADO.md` | Seu aceite de B0 |
+| 1 · Contratos | C2, C3, C4 e C6, escritos por R-A e revisados por R-B | Seu aceite dos contratos |
+| 2 · Paralelo | R-A com dados fictícios marcados; R-B com fontes e oráculos | PRs revisados pela outra frente |
+| 3 · Congelamento e execução | Oráculos com hash; execução; ataques adversariais | Resultados, inclusive os ruins |
+| 4 · Encerramento | Quadro, Observatório, BCCT-14 §7, pacote de auditoria | Sua decisão; nenhuma etapa seguinte começa |
+
+**Critério de aceitação (já aprovado no BCCT-13 §6.3):** o banco sintético roda contra oráculos fora do motor, e o conjunto reservado existe, mesmo vazio, com regra de sorteio. Um resultado ruim do diagnóstico **não** reprova a bancada: é achado. O motor não muda na R.
+
+**Ressalvas que a R trata:** RSV-0067 (bancada reservada), RSV-0048 (incerteza), RSV-0052 (regra sem caso CV) e RSV-0055 (interpolação). RSV-0046 (calibração) continua aberta: depende de casos de campo. RSV-0076 (lista e simulador divergentes) pode ser medida, não corrigida.
+
+### Riscos
+
+| Risco | Resposta |
+|---|---|
+| Referência inventada por IA | Fonte só entra aberta, com página; a outra frente reabre. O que não for conferido fica “a confirmar” |
+| Oráculo que copia a implementação | Script sem importar `tools/bcct/referencia/` nem `src/`; teste confere |
+| CoolProp tratado como dado independente | A tabela do app vem dele: a comparação conta só como grau “implementação” |
+| Expansão sem fim da R-B | Lista fechada de investigações (seção 4, item 5) |
+| Bancada boa lida como diagnóstico validado | Todo relatório separa verificação de validação |
+
+---
+
+## 8. Decisões que preciso de você
+
+| # | Decisão | Recomendação |
+|---|---|---|
+| 1 | Base | Criar `bcct/r-integracao` de `2640281` e trazer a `main` antes de dividir |
+| 2 | Commit auditado | Confirmar que a auditoria externa cobriu o `2640281` (#115), e não só o `e63e020` (#95) |
+| 3 | Etapa L | Registrar a L como aprovada: o `CLAUDE.md` ainda condiciona a R a isso |
+| 4 | Divisão | Aprovar com os seis ajustes da seção 4 |
+| 5 | Conjunto reservado | Começar vazio; guarda sua, fora do repositório público |
+| 6 | Arquivos fora do escopo atual da Fase 1 | Autorizar a CI `bcct/**` e um `AGENTS.md` curto que aponte para o `CLAUDE.md`. Falta confirmar qual arquivo o Antigravity lê. Em 2026-12-25 você deixou o `AGENTS.md` para análise à parte |
+| 7 | Integrador | Claude Code integra; você autoriza cada merge em `bcct/r-integracao` |
+
+Aprovar este plano libera a **Fase 0**. As fases seguintes esperam o seu aceite ao fim de cada uma.
+
+*Situação em 2026-12-25.* A resposta do Júlio foi “Aprovar a Fase 0”. Ela decide o item 1. Os itens 2 a 7 não tiveram resposta própria e continuam **pendentes**; nenhum foi tratado como aprovado. A CI e o `AGENTS.md` não foram criados.
+
+---
+
+## Histórico de revisões
+
+| Versão | Data | Alteração |
+|---|---|---|
+| 1 | 2026-12-25 | Primeira versão no repositório: plano apresentado ao Júlio, com o registro da Fase 0 |

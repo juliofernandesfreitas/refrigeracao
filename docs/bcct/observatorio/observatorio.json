@@ -1,6 +1,6 @@
 {
  "versao": 1,
- "dataDeReferencia": "2026-12-23",
+ "dataDeReferencia": "2026-12-25",
  "regras": [
   "Sem percentual: os valores são contagens, sempre com o universo escrito (BCCT-10 §7.5, regras 1 e 2).",
   "As famílias de indicadores nunca se somam: maturidade documental não é conhecimento validado (BCCT-10 §1.4, regra 4).",
@@ -6335,7 +6335,7 @@
    "alerta": "Contradição aberta há mais de 90 dias",
    "gravidade": "aviso",
    "ocorrencias": [],
-   "como": "as contradições do §6.1 estão na matriz desde 2026-12-09 (primeira versão do BCCT-10); na data de referência (2026-12-23) são 14 dias, limite inferior da idade de cada uma"
+   "como": "as contradições do §6.1 estão na matriz desde 2026-12-09 (primeira versão do BCCT-10); na data de referência (2026-12-25) são 16 dias, limite inferior da idade de cada uma"
   },
   {
    "situacao": "sem-ocorrencia",
@@ -9515,8 +9515,8 @@
    "rotulo": "L",
    "descricao": "Etapa L: correções AF, taxonomia no registro e Observatório",
    "commit": "árvore de trabalho na geração",
-   "data": "2026-12-23",
-   "procedencia": "registro compilado e documentos lidos na geração; testes: medição de 2026-12-23 (docs/bcct/observatorio/medicao-testes.json)",
+   "data": "2026-12-25",
+   "procedencia": "registro compilado e documentos lidos na geração; testes: medição de 2026-12-25 (docs/bcct/observatorio/medicao-testes.json)",
    "registro": {
     "compilador": true,
     "entradas": 98,
@@ -9853,14 +9853,14 @@
     "fichas": 3
    },
    "testes": {
-    "total": 1192,
-    "passaram": 1192,
+    "total": 1446,
+    "passaram": 1446,
     "falharam": 0,
     "bcct": 338,
     "adversariais": 132,
-    "arquivos": 86,
-    "duracao_s": 45.18,
-    "procedencia": "npm test (vitest com o relatório JSON) medido por tools/bcct/gerar.mjs em 2026-12-23, neste computador; adversariais = tests/bcct/adversariais.test.ts, tests/bcct/complementacao.test.ts, tests/bcct/correcoes-l.test.ts; a duração é a do vitest e não descreve o celular"
+    "arquivos": 103,
+    "duracao_s": 25.71,
+    "procedencia": "npm test (vitest com o relatório JSON) medido por tools/bcct/gerar.mjs em 2026-12-25, neste computador; adversariais = tests/bcct/adversariais.test.ts, tests/bcct/complementacao.test.ts, tests/bcct/correcoes-l.test.ts; a duração é a do vitest e não descreve o celular"
    }
   }
  ],
@@ -10010,7 +10010,7 @@
     {
      "campo": "total",
      "antes": 1063,
-     "depois": 1192
+     "depois": 1446
     },
     {
      "campo": "bcct",
@@ -10025,7 +10025,7 @@
     {
      "campo": "arquivos",
      "antes": 78,
-     "depois": 86
+     "depois": 103
     }
    ]
   }

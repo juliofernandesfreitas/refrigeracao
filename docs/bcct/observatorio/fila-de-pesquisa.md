@@ -1,6 +1,6 @@
 # Observatório · fila de pesquisa
 
-> Gerado por `tools/bcct/observatorio.ts` (`npm run bcct:gerar`) a partir do registro científico (`bcct/`), do compilador e das tabelas dos documentos de governança. **Não editar à mão** (BCCT-10 §7.5). Data de referência: 2026-12-23.
+> Gerado por `tools/bcct/observatorio.ts` (`npm run bcct:gerar`) a partir do registro científico (`bcct/`), do compilador e das tabelas dos documentos de governança. **Não editar à mão** (BCCT-10 §7.5). Data de referência: 2026-12-25.
 
 Perguntas abertas ordenadas pelas regras do BCCT-11 §4.1. A ordem é uma sugestão calculada; quem fecha um ciclo e escolhe a próxima investigação é o Júlio (BCCT-11 §4.2).
 

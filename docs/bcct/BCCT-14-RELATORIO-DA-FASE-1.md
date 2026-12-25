@@ -1,10 +1,10 @@
 # BCCT-14 · Relatório de execução da Fase 1
 
-**Base de Conhecimento Científico e Técnico (BCCT)** · versão 5.6 · 2026-12-23
+**Base de Conhecimento Científico e Técnico (BCCT)** · versão 5.7 · 2026-12-25
 
 | Campo | Valor |
 |---|---|
-| Situação | Etapas J, K, K+ (com a complementação final) e L executadas e apresentadas ao Júlio; etapa R não iniciada |
+| Situação | Etapas J, K, K+ (com a complementação final) e L executadas e apresentadas ao Júlio; etapa R só com a Fase 0 (base e protocolo), sem implementação |
 | Origem | Terceira mensagem do Júlio ([BCCT-00](BCCT-00-DIRETRIZ-CIENTIFICA-ESTRATEGICA.md), §7): autorização da Fase 1 do [BCCT-13](BCCT-13-RELATORIO-DA-SEGUNDA-REVISAO.md), §6.3 |
 | Código alterado | Na Fase 1, o código do app mudou na correção do ACH-27, aprovada pelo Júlio em 2026-12-23 (§6.10): `src/core/indiceHeuristico.ts` (novo), `src/core/debate.ts`, `src/ui/ResultadoDiagnostico.tsx`, `src/ui/Contestar.tsx`, `src/estilo/telas.css` e `netlify/ia/debate.ts`, só a apresentação, sem mudar o motor. Depois da auditoria externa do quadro, também mudou o título do cartão de resultado em `src/ui/ResultadoDiagnostico.tsx` (RSV-0045, §6.13). Etapa J: `bcct/`, `tools/bcct/`, `tests/bcct/`, `tests/fixtures/bcct/`; `yaml` nas devDependencies; script `npm run bcct`. Etapa K: entradas em `bcct/`, compilador e implementações de referência em `tools/bcct/`, testes em `tests/bcct/`. Etapa K+: compilador, implementações de referência e classes de erro em `tools/bcct/`; esquemas `cv` e `comum`, `CV-0001` a `CV-0004` e `MOD-0001` em `bcct/`; testes adversariais em `tests/bcct/`. Complementação final da K+: compilador, procedência, grandezas e domínios em `tools/bcct/`; esquemas `comum`, `grz`, `cv`, `prp`, `eq` e `mod`; as oito GRZ, `PRP-0001` e `CV-0004` em `bcct/`; testes em `tests/bcct/`. Etapa L: compilador, grandezas, domínios e procedência (correções AF), taxonomia, Observatório, painel e `gerar.mjs` em `tools/bcct/`; `bcct/taxonomia/`, esquema `tx` e `WAGNER-PRUSS-1993` em `bcct/`; `docs/bcct/observatorio/`; testes em `tests/bcct/`; script `bcct:gerar` |
 
@@ -1809,6 +1809,8 @@ A proposta mediu o efeito de reservar o prefixo `RSV` numa cópia isolada. Reser
 | L · Taxonomia e Observatório | Executada e apresentada (seção 6); espera a aprovação do Júlio |
 | R · Bancada de validação | Não iniciada; não começa sem a aprovação da L |
 
+*Atualização de 2026-12-25.* O Júlio informou que a auditoria externa do pacote do quadro foi concluída, com aprovação para avançar à etapa R, e aprovou a **Fase 0** do [BCCT-16](BCCT-16-PROTOCOLO-MULTIAGENTE.md). A Fase 0 criou `bcct/r-integracao` a partir de `2640281`, incorporou a `main` (`e2c1af1`) no commit `01c8ed4` e registrou o protocolo. A bancada não foi iniciada.
+
 ---
 
 ## 8. Histórico
@@ -1826,3 +1828,4 @@ A proposta mediu o efeito de reservar o prefixo `RSV` numa cópia isolada. Reser
 | 5.4 | 2026-12-23 | §6.11: aprovação do Quadro de Ressalvas pelo Júlio |
 | 5.5 | 2026-12-23 | §6.12 nova: pacote para a auditoria externa e proposta da RSV-0073, não implementada |
 | 5.6 | 2026-12-23 | §6.13 nova: ajustes aprovados depois da auditoria externa do quadro. Nota na §6.10 sobre o título, e o campo “Código alterado” passa a citar a RSV-0045 |
+| 5.7 | 2026-12-25 | §7: Fase 0 da etapa R. Situação anterior: “etapa R não iniciada” |

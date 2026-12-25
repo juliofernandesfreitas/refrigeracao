@@ -1,6 +1,6 @@
 # Observatório · diferenças entre versões
 
-> Gerado por `tools/bcct/observatorio.ts` (`npm run bcct:gerar`) a partir do registro científico (`bcct/`), do compilador e das tabelas dos documentos de governança. **Não editar à mão** (BCCT-10 §7.5). Data de referência: 2026-12-23.
+> Gerado por `tools/bcct/observatorio.ts` (`npm run bcct:gerar`) a partir do registro científico (`bcct/`), do compilador e das tabelas dos documentos de governança. **Não editar à mão** (BCCT-10 §7.5). Data de referência: 2026-12-25.
 
 Comparação entre instantâneos consecutivos do registro, dos documentos e dos testes (I-21; BCCT-10 §7.3, relatório 3). Os instantâneos antigos são medições gravadas em [`historico.json`](historico.json); o último é o registro atual.
 
@@ -8,7 +8,7 @@ Comparação entre instantâneos consecutivos do registro, dos documentos e dos 
 - **K** (2026-12-10): Etapa K: piloto com entradas reais e compilador. Procedência: commit 5ab7803; registro compilado pelo compilador do commit; documentos do commit; testes medidos no worktree.
 - **K+** (2026-12-10): Etapa K+: consolidação depois da auditoria externa. Procedência: commit be76973; registro compilado pelo compilador do commit; documentos do commit; testes medidos no worktree.
 - **K+ final** (2026-12-13): Complementação final da K+: domínios, procedência, identidade das grandezas. Procedência: commit 1530c7c; registro compilado pelo compilador do commit; documentos do commit; testes medidos no worktree.
-- **L** (2026-12-23): Etapa L: correções AF, taxonomia no registro e Observatório. Procedência: registro compilado e documentos lidos na geração; testes: medição de 2026-12-23 (docs/bcct/observatorio/medicao-testes.json).
+- **L** (2026-12-25): Etapa L: correções AF, taxonomia no registro e Observatório. Procedência: registro compilado e documentos lidos na geração; testes: medição de 2026-12-25 (docs/bcct/observatorio/medicao-testes.json).
 
 ## J → K
 
@@ -62,5 +62,5 @@ Contagens dos documentos que mudaram:
 
 - achados: 26 → 27
 
-Testes: total 1063 → 1192; bcct 225 → 338; adversariais 112 → 132; arquivos 78 → 86.
+Testes: total 1063 → 1446; bcct 225 → 338; adversariais 112 → 132; arquivos 78 → 103.
 

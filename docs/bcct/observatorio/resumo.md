@@ -1,6 +1,6 @@
 # Observatório de Conhecimento Científico e Técnico · resumo geral
 
-> Gerado por `tools/bcct/observatorio.ts` (`npm run bcct:gerar`) a partir do registro científico (`bcct/`), do compilador e das tabelas dos documentos de governança. **Não editar à mão** (BCCT-10 §7.5). Data de referência: 2026-12-23.
+> Gerado por `tools/bcct/observatorio.ts` (`npm run bcct:gerar`) a partir do registro científico (`bcct/`), do compilador e das tabelas dos documentos de governança. **Não editar à mão** (BCCT-10 §7.5). Data de referência: 2026-12-25.
 
 O Observatório lê o registro e mostra; ele não produz conhecimento nem promove nenhuma entrada (BCCT-10 §7.1). Painel interativo: [`painel.html`](painel.html). Dados: [`observatorio.json`](observatorio.json).
 
@@ -67,7 +67,7 @@ As famílias não se somam. “No plano” é o valor contado à mão em 2026-12
 | AL-06 | Entrada cuja única fonte é uma resposta de IA | erro | sem ocorrência | — | fontes de cada entrada × tipo e autor da fonte; o esquema de fontes não tem tipo para resposta de IA, e revisão R2/R3 por IA é recusada pelo compilador |
 | AL-07 | Fonte sem licença registrada | erro | sem ocorrência | — | campo licenca das 15 fontes. Trecho reproduzido além do permitido não é verificável automaticamente. |
 | AL-08 | Norma citada cancelada ou substituída | aviso | sem ocorrência | — | campo situacao das fontes e diagnóstico fonte-substituida |
-| AL-09 | Contradição aberta há mais de 90 dias | aviso | sem ocorrência | — | as contradições do §6.1 estão na matriz desde 2026-12-09 (primeira versão do BCCT-10); na data de referência (2026-12-23) são 14 dias, limite inferior da idade de cada uma |
+| AL-09 | Contradição aberta há mais de 90 dias | aviso | sem ocorrência | — | as contradições do §6.1 estão na matriz desde 2026-12-09 (primeira versão do BCCT-10); na data de referência (2026-12-25) são 16 dias, limite inferior da idade de cada uma |
 | AL-10 | ID citado que não existe; ID duplicado | erro | sem ocorrência | — | diagnósticos estruturais do compilador |
 | AL-11 | Comentário BCCT: no código apontando para entrada inexistente | erro | sem ocorrência | — | diagnósticos marcador-inexistente e teste-id-inexistente do compilador |
 | AL-12 | Texto de relatório com percentual de disciplina ou rótulo de fim aplicado à ciência | erro | sem ocorrência | — | termosProibidos() em cada relatório gerado (os termos estão listados no BCCT-10 §7.4); com termo encontrado, o teste do Observatório falha e nada é aceito |
@@ -175,7 +175,7 @@ C3 escrito com C2 calculado: o BCCT-10 conta texto fora do registro (especifica�
 | K | 2026-12-10 | `5ab7803` | 40 | 0 | 5 | 179 | 14 (14) | — | 950 | 112 | 0 |
 | K+ | 2026-12-10 | `be76973` | 40 | 0 | 6 | 182 | 14 (14) | 24 | 1018 | 180 | 68 |
 | K+ final | 2026-12-13 | `1530c7c` | 40 | 0 | 8 | 187 | 14 (14) | 22 | 1063 | 225 | 112 |
-| L | 2026-12-23 | árvore de trabalho na geração | 98 | 0 | 8 | 189 | 14 (14) | 22 | 1192 | 338 | 132 |
+| L | 2026-12-25 | árvore de trabalho na geração | 98 | 0 | 8 | 189 | 14 (14) | 22 | 1446 | 338 | 132 |
 
 Testes medidos num contêiner de nuvem: as durações não descrevem o desempenho no celular. Procedência de cada linha em [`historico.json`](historico.json) e em [`diferencas.md`](diferencas.md).
 

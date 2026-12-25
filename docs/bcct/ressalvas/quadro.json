@@ -1,6 +1,6 @@
 {
  "nota": "Gerado por tools/bcct/ressalvas.ts; não edite à mão. Prioridade é ordinal, não probabilidade; nenhum número aqui mede completude científica.",
- "atualizado": "2026-12-23",
+ "atualizado": "2026-12-25",
  "cartoes": [
   {
    "id": "RSV-0001",
@@ -4761,9 +4761,14 @@
      "data": "2026-12-23",
      "evento": "Prioridade proposta na criação do quadro aprovada pelo Júlio, junto com o quadro. O estado não mudou.",
      "estado": "Planejada"
+    },
+    {
+     "data": "2026-12-25",
+     "evento": "Planejamento da etapa R (BCCT-16 §5.2). O repositório é público e os agentes o leem inteiro, então caso reservado não pode ficar nele. Proposta de guarda fora do repositório, com lacre por hash; decisão do Júlio pendente.",
+     "estado": "Planejada"
     }
    ],
-   "atualizado": "2026-12-23"
+   "atualizado": "2026-12-25"
   },
   {
    "id": "RSV-0068",
@@ -5358,22 +5363,176 @@
     }
    ],
    "atualizado": "2026-12-23"
+  },
+  {
+   "id": "RSV-0077",
+   "titulo": "PRs da BCCT sem integração contínua",
+   "ids_relacionados": [],
+   "origem": {
+    "fonte": "Planejamento da etapa R (BCCT-16)",
+    "data": "2026-12-25",
+    "etapa": "R",
+    "procedencia": "repositório"
+   },
+   "categoria": "software/compilador",
+   "prioridade": "média",
+   "prioridade_origem": "proposta na abertura do cartão",
+   "estado": "Aberta",
+   "programa": "Fase 1 (registro e ferramentas)",
+   "descricao": "Os fluxos do GitHub não rodam nos PRs da BCCT: os testes são informados por quem fez o trabalho, em execução local.",
+   "impacto": "Com dois agentes, uma quebra pode ser integrada sem conferência automática.",
+   "condicoes": "PRs entre branches da BCCT, fora da main.",
+   "evidencias": [
+    {
+     "tipo": "documento",
+     "local": "docs/bcct/BCCT-16-PROTOCOLO-MULTIAGENTE.md §6.5",
+     "nota": "proposta de CI só de validação"
+    }
+   ],
+   "criterio_de_encerramento": "CI de validação rodando nas branches da BCCT, ou limitação aceita pelo Júlio.",
+   "proxima_acao": "Aguardar decisão do Júlio (BCCT-16 §8, item 6).",
+   "etapa_prevista": "a definir pelo Júlio",
+   "responsavel": "Júlio (decisão)",
+   "dependencias": [],
+   "verificacao": {
+    "computacional": "consulta ao GitHub em 2026-12-25: nenhuma execução nos commits e63e020 e 2640281",
+    "validacao_empirica": "nenhuma",
+    "revisao_humana": "nenhuma (R0)",
+    "autorizacao_uso": "não se aplica",
+    "reverificacao": "nenhuma registrada"
+   },
+   "limitacoes_residuais": [],
+   "historico": [
+    {
+     "data": "2026-12-25",
+     "evento": "Aberto na Fase 0 da etapa R.",
+     "estado": "Aberta"
+    }
+   ],
+   "atualizado": "2026-12-25"
+  },
+  {
+   "id": "RSV-0078",
+   "titulo": "Documentos da BCCT citam 26 fluidos; a tabela tem 240",
+   "ids_relacionados": [
+    "TER-001",
+    "ACH-15"
+   ],
+   "origem": {
+    "fonte": "Planejamento da etapa R (BCCT-16)",
+    "data": "2026-12-25",
+    "etapa": "R",
+    "procedencia": "repositório"
+   },
+   "categoria": "dados e fontes",
+   "prioridade": "média",
+   "prioridade_origem": "proposta na abertura do cartão",
+   "estado": "Aberta",
+   "programa": "Fase 1 (registro e ferramentas)",
+   "descricao": "A main ampliou src/data/saturacao.json para 240 fluidos. BCCT-01, 02, 03, 07, 08, 10, 11 e 13 ainda descrevem 26, inclusive em validações e conferências externas.",
+   "impacto": "As conferências descritas não cobrem os fluidos novos; ler o documento como atual superestima a cobertura.",
+   "condicoes": "Desde a incorporação da main na branch de integração.",
+   "evidencias": [
+    {
+     "tipo": "codigo",
+     "local": "src/data/saturacao.json",
+     "nota": "240 fluidos"
+    },
+    {
+     "tipo": "documento",
+     "local": "docs/bcct/BCCT-02-INVENTARIO-DE-CONHECIMENTO.md",
+     "nota": "TER-001 com 26 fluidos"
+    }
+   ],
+   "criterio_de_encerramento": "Documentos atualizados e a conferência de cada fluido novo descrita, com o que não foi conferido.",
+   "proxima_acao": "Aguardar autorização; decidir se entra na etapa R ou no Programa A.",
+   "etapa_prevista": "a definir pelo Júlio",
+   "responsavel": "Júlio (decisão)",
+   "dependencias": [],
+   "verificacao": {
+    "computacional": "contagem feita no arquivo em 2026-12-25",
+    "validacao_empirica": "nenhuma",
+    "revisao_humana": "nenhuma (R0)",
+    "autorizacao_uso": "não se aplica",
+    "reverificacao": "nenhuma registrada"
+   },
+   "limitacoes_residuais": [],
+   "historico": [
+    {
+     "data": "2026-12-25",
+     "evento": "Aberto na Fase 0 da etapa R.",
+     "estado": "Aberta"
+    }
+   ],
+   "atualizado": "2026-12-25"
+  },
+  {
+   "id": "RSV-0079",
+   "titulo": "Observatório atribui à etapa L medições feitas depois dela",
+   "ids_relacionados": [],
+   "origem": {
+    "fonte": "Conferência do Observatório regenerado na Fase 0 da etapa R",
+    "data": "2026-12-25",
+    "etapa": "R",
+    "procedencia": "repositório"
+   },
+   "categoria": "observatório",
+   "prioridade": "média",
+   "prioridade_origem": "proposta na abertura do cartão",
+   "estado": "Aberta",
+   "programa": "Fase 1 (registro e ferramentas)",
+   "descricao": "O gerador grava sempre o instantâneo atual com o rótulo L. A cada regeneração, a linha da etapa L em resumo.md e a comparação em diferencas.md recebem a data e os testes do dia.",
+   "impacto": "A comparação entre etapas fica errada: em 2026-12-25 a linha L mostra 1446 testes, que incluem os testes do app vindos da main. A última medição sem a main, no PR 115, era de 1192.",
+   "condicoes": "Toda execução de npm run bcct:gerar depois do fim da etapa L.",
+   "evidencias": [
+    {
+     "tipo": "codigo",
+     "local": "tools/bcct/observatorio.ts",
+     "nota": "rotuloAtual vale L por padrão"
+    },
+    {
+     "tipo": "documento",
+     "local": "docs/bcct/observatorio/resumo.md",
+     "nota": "linha L com a data e a medição de 2026-12-25"
+    }
+   ],
+   "criterio_de_encerramento": "Instantâneo da etapa L congelado em historico.json e medições novas com rótulo próprio, com teste.",
+   "proxima_acao": "Aguardar autorização; proposta para a Fase 1 da etapa R.",
+   "etapa_prevista": "a definir pelo Júlio",
+   "responsavel": "Júlio (decisão)",
+   "dependencias": [],
+   "verificacao": {
+    "computacional": "observado na diferença do resumo.md antes e depois da regeneração de 2026-12-25",
+    "validacao_empirica": "nenhuma",
+    "revisao_humana": "nenhuma (R0)",
+    "autorizacao_uso": "não se aplica",
+    "reverificacao": "nenhuma registrada"
+   },
+   "limitacoes_residuais": [],
+   "historico": [
+    {
+     "data": "2026-12-25",
+     "evento": "Aberto na Fase 0 da etapa R.",
+     "estado": "Aberta"
+    }
+   ],
+   "atualizado": "2026-12-25"
   }
  ],
  "totais": {
-  "cartoes": 76,
-  "ativos": 76,
+  "cartoes": 79,
+  "ativos": 79,
   "agrupados": 0,
-  "idsHistoricos": 83,
+  "idsHistoricos": 85,
   "porGrupo": {
-   "pendentes": 45,
+   "pendentes": 48,
    "reverificacao": 28,
    "limitacoes": 3,
    "resolvidas": 0
   },
   "porEstado": {
    "A confirmar": 8,
-   "Aberta": 35,
+   "Aberta": 38,
    "Em investigação": 0,
    "Planejada": 2,
    "Em correção": 0,
@@ -5397,12 +5556,12 @@
   {
    "rotulo": "média",
    "porGrupo": {
-    "pendentes": 23,
+    "pendentes": 26,
     "reverificacao": 10,
     "limitacoes": 1,
     "resolvidas": 0
    },
-   "total": 34
+   "total": 37
   },
   {
    "rotulo": "baixa",
@@ -5419,12 +5578,12 @@
   {
    "rotulo": "software/compilador",
    "porGrupo": {
-    "pendentes": 6,
+    "pendentes": 7,
     "reverificacao": 9,
     "limitacoes": 1,
     "resolvidas": 0
    },
-   "total": 16
+   "total": 17
   },
   {
    "rotulo": "metodologia de validação",
@@ -5437,6 +5596,16 @@
    "total": 14
   },
   {
+   "rotulo": "dados e fontes",
+   "porGrupo": {
+    "pendentes": 9,
+    "reverificacao": 0,
+    "limitacoes": 0,
+    "resolvidas": 0
+   },
+   "total": 9
+  },
+  {
    "rotulo": "metrologia",
    "porGrupo": {
     "pendentes": 4,
@@ -5447,24 +5616,14 @@
    "total": 9
   },
   {
-   "rotulo": "dados e fontes",
-   "porGrupo": {
-    "pendentes": 8,
-    "reverificacao": 0,
-    "limitacoes": 0,
-    "resolvidas": 0
-   },
-   "total": 8
-  },
-  {
    "rotulo": "observatório",
    "porGrupo": {
-    "pendentes": 6,
+    "pendentes": 7,
     "reverificacao": 1,
     "limitacoes": 1,
     "resolvidas": 0
    },
-   "total": 8
+   "total": 9
   },
   {
    "rotulo": "revisão/governança",
@@ -5521,12 +5680,12 @@
   {
    "rotulo": "Fase 1 (registro e ferramentas)",
    "porGrupo": {
-    "pendentes": 21,
+    "pendentes": 24,
     "reverificacao": 25,
     "limitacoes": 3,
     "resolvidas": 0
    },
-   "total": 49
+   "total": 52
   },
   {
    "rotulo": "Programa A",
@@ -5619,18 +5778,28 @@
     "resolvidas": 0
    },
    "total": 5
+  },
+  {
+   "rotulo": "R",
+   "porGrupo": {
+    "pendentes": 3,
+    "reverificacao": 0,
+    "limitacoes": 0,
+    "resolvidas": 0
+   },
+   "total": 3
   }
  ],
  "porProcedencia": [
   {
    "rotulo": "repositório",
    "porGrupo": {
-    "pendentes": 28,
+    "pendentes": 31,
     "reverificacao": 16,
     "limitacoes": 2,
     "resolvidas": 0
    },
-   "total": 46
+   "total": 49
   },
   {
    "rotulo": "repositório e conversa",

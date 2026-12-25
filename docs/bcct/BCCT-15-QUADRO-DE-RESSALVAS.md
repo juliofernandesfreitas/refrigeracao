@@ -1,6 +1,6 @@
 # BCCT-15 · Quadro de Ressalvas Científicas e Técnicas
 
-**Base de Conhecimento Científico e Técnico (BCCT)** · versão 1.3 · 2026-12-23
+**Base de Conhecimento Científico e Técnico (BCCT)** · versão 1.4 · 2026-12-25
 
 | Campo | Valor |
 |---|---|
@@ -237,3 +237,4 @@ O Júlio informou que a auditoria externa do quadro foi concluída, com aprovaç
 | 1.1 | 2026-12-23 | Quadro aprovado pelo Júlio, com as prioridades propostas. 69 cartões passam de “proposta na criação do quadro” para “decisão do Júlio”, com o evento no histórico; nenhum estado mudou. Antes, a situação dizia “Quadro criado, estruturado e preenchido” e a §3.2 dizia que “O Júlio pode confirmá-las ou trocá-las” |
 | 1.2 | 2026-12-23 | §6.4: ligação para a [proposta técnica da RSV-0073](BCCT-15-PROPOSTA-RSV-0073.md), escrita para a auditoria externa. Nenhum estado mudou |
 | 1.3 | 2026-12-23 | Ajustes aprovados depois da auditoria externa: RSV-0045 e RSV-0073 corrigidas; RSV-0074 e RSV-0075 abertas e corrigidas; RSV-0076 (ACH-02) aberta; §4 reescrita (regras permanentes separadas da evidência histórica); §8 nova. A §4 anterior listava oito regras, a 5 era “‘Corrigida e reverificada’ sem reverificação registrada, sem data ou feita por IA; IA no lugar de revisor humano”, e o controle positivo era a reverificação humana com data. Cabeçalho: antes, “As correções listadas nele **não** foram autorizadas” e “Código do app alterado: Nenhum” |
+| 1.4 | 2026-12-25 | Fase 0 da etapa R: RSV-0077 (PRs da BCCT sem CI), RSV-0078 (documentos citam 26 fluidos) e RSV-0079 (rótulo da etapa L no Observatório) abertas; evento na RSV-0067. Nenhum estado mudou |

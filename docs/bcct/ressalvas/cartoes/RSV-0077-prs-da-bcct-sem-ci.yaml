@@ -1,0 +1,39 @@
+# Quadro de Ressalvas Científicas e Técnicas (BCCT-15). Cartão permanente: edite à mão, mantenha o histórico e
+# regenere o quadro com npm run bcct:gerar. Esquema: docs/bcct/ressalvas/ressalva.schema.json
+id: RSV-0077
+titulo: 'PRs da BCCT sem integração contínua'
+ids_relacionados: []
+origem:
+  fonte: Planejamento da etapa R (BCCT-16)
+  data: '2026-12-25'
+  etapa: R
+  procedencia: repositório
+categoria: software/compilador
+prioridade: média
+prioridade_origem: proposta na abertura do cartão
+estado: Aberta
+programa: Fase 1 (registro e ferramentas)
+descricao: 'Os fluxos do GitHub não rodam nos PRs da BCCT: os testes são informados por quem fez o trabalho, em execução local.'
+impacto: 'Com dois agentes, uma quebra pode ser integrada sem conferência automática.'
+condicoes: 'PRs entre branches da BCCT, fora da main.'
+evidencias:
+- tipo: documento
+  local: docs/bcct/BCCT-16-PROTOCOLO-MULTIAGENTE.md §6.5
+  nota: 'proposta de CI só de validação'
+criterio_de_encerramento: 'CI de validação rodando nas branches da BCCT, ou limitação aceita pelo Júlio.'
+proxima_acao: 'Aguardar decisão do Júlio (BCCT-16 §8, item 6).'
+etapa_prevista: a definir pelo Júlio
+responsavel: Júlio (decisão)
+dependencias: []
+verificacao:
+  computacional: 'consulta ao GitHub em 2026-12-25: nenhuma execução nos commits e63e020 e 2640281'
+  validacao_empirica: nenhuma
+  revisao_humana: nenhuma (R0)
+  autorizacao_uso: não se aplica
+  reverificacao: nenhuma registrada
+limitacoes_residuais: []
+historico:
+- data: '2026-12-25'
+  evento: Aberto na Fase 0 da etapa R.
+  estado: Aberta
+atualizado: '2026-12-25'
