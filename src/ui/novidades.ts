@@ -16,7 +16,7 @@ export interface Novidade {
 export const NOVIDADES: readonly Novidade[] = [
   {
     id: '2026-12-25 05:18',
-    versao: '0.1.175',
+    versao: '0.1.178',
     titulo: 'Simulador em Vulkan (Laboratório)',
     itens: [
       'No simulador, o botão "Abrir simulador em Vulkan (Lab)" mostra a montagem em tela cheia, desenhada pela placa de vídeo, com arrastar e aproximar pelos dedos.',
