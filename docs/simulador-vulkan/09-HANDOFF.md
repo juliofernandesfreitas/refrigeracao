@@ -31,10 +31,10 @@ Evoluir o simulador existente no aplicativo **Refrigeração** (`juliofernandesf
 
 ## 3. Etapa Atual e Última Atividade Concluída
 
-- **Etapa atual:** V0.1 Partes 1 e 2 integradas com a `main`, revisadas, corrigidas e incorporadas em `feat/simulador-vulkan` em 2026-12-25; sem teste em aparelho.
-- **Última atividade concluída:** incorporação dos PRs 151 (`e232530`) e 152 (`6ce515e`), com CI aprovada ([`11`](./11-REVISAO-INDEPENDENTE.md) §6).
-- **Análise das próximas etapas:** [`12`](./12-ANALISE-PROXIMAS-ETAPAS.md) (2026-12-25, só documentação).
-- **Próxima tarefa:** nenhuma autorizada. A Parte 3 aguarda nova autorização; usar o prompt revisado de [`12`](./12-ANALISE-PROXIMAS-ETAPAS.md) §9.
+- **Etapa atual:** V0.1 Partes 1, 2 e 3 em `feat/simulador-vulkan`; sem teste em aparelho.
+- **Última atividade concluída:** R-02 (`c78b4ab`) e Parte 3 (`ccb541a`, ADR-014), em 2026-12-25; resultados em [`06`](./06-VALIDACAO-E-TESTES.md).
+- **Em andamento, com o Antigravity:** `REV-07` e, depois, ferramentas de medição ([`14`](./14-INSTRUCOES-ANTIGRAVITY.md)).
+- **Próxima tarefa do Claude Code:** corrigir, numa só passada, os achados confirmados da `REV-07`. As partes seguintes da V0.1 aguardam autorização.
 - **Adiado, não aprovado:** teste funcional do APK e *benchmarks* físicos (ADR-012).
 
 ---
@@ -42,9 +42,9 @@ Evoluir o simulador existente no aplicativo **Refrigeração** (`juliofernandesf
 ## 4. Branch e Commit de Referência
 
 - **Branch a usar:** `feat/simulador-vulkan`.
-- **Checkpoint integrado:** `6ce515e` (merge do PR 152, depois de `e232530`, merge do PR 151); os commits posteriores são só de documentação.
+- **Checkpoint:** `ccb541a` (V0.1 Parte 3); os commits posteriores são só de documentação.
 - **Contém** a `main` até `e2c1af1`. Os vínculos com ela dependem dos *merge commits*: nunca *squash* ou *rebase*.
-- **CI:** aprovada em `6ce515e` ([execução 51705397681](https://github.com/juliofernandesfreitas/refrigeracao/actions/runs/51705397681)).
+- **CI:** aprovada em `ccb541a` ([execução 51719827500](https://github.com/juliofernandesfreitas/refrigeracao/actions/runs/51719827500)).
 - **Branches anteriores** (`claude/zealous-maxwell-3om0h6` e `claude/simulador-integracao-main`): mantidas; não apagar sem autorização.
 
 ---
@@ -52,7 +52,8 @@ Evoluir o simulador existente no aplicativo **Refrigeração** (`juliofernandesf
 ## 5. Arquivos Criados, Modificados ou Removidos
 
 - **Integração:** ver a entrada correspondente em [`08-HISTORICO-ALTERACOES.md`](./08-HISTORICO-ALTERACOES.md); as Partes 1 e 2 estão nas entradas anteriores.
-- **BCCT, BLE, `InstrumentosService`, `relogio/`, `android/visualizador/`, Canvas 2D e `apk.yml`:** idênticos à `main`.
+- **Parte 3:** lista na última entrada do [`08`](./08-HISTORICO-ALTERACOES.md).
+- **BCCT, BLE, `InstrumentosService`, `relogio/`, `android/visualizador/` e `apk.yml`:** idênticos à `main`. O Canvas 2D ganhou só a propriedade `suspenso`.
 - **Removidos:** nenhum.
 
 ---
@@ -87,18 +88,16 @@ ANDROID_HOME=... tools/simulador/auditar-apk.sh android/app/build/outputs/apk/*/
 
 ## 9. Resultados dos Testes
 
-- **Executado e aprovado (ambiente remoto, `ba0e743`):** `npm test` 88 arquivos / 1104 testes; `ctest` 4/4, também com ASan/UBSan; HTML offline; `assembleDebug` e `assembleRelease`; testes unitários (`:app` 4, mais os do visualizador); lint; auditoria dos APKs.
-- **CI no GitHub (`simulador.yml`):** **aprovada** em `6ce515e`, o merge do PR 152 (2026-12-25, [execução 51705397681](https://github.com/juliofernandesfreitas/refrigeracao/actions/runs/51705397681)).
+- **Parte 3 (`ccb541a`):** `ctest` 5/5, *sanitizers* limpos, Vitest 1106, Gradle, lint e auditoria dos APKs aprovados; detalhes em [`06`](./06-VALIDACAO-E-TESTES.md). Execuções anteriores no mesmo documento.
 - **Não comprovado:** instalação e execução em aparelho (inclusive em 32 bits), JNI, `SurfaceView`, gestos, rotação, segundo plano, visualizador 3D, BLE, Wear OS em campo, desempenho.
-- *Sanitizers*: ASan/UBSan repetidos nas correções; ThreadSanitizer sem avisos na revisão ([`06`](./06-VALIDACAO-E-TESTES.md)).
 
 ---
 
 ## 10. Erros Conhecidos
 
-- R-01, G-01 e G-02 corrigidos ([`11`](./11-REVISAO-INDEPENDENTE.md)). Em aberto: A-01 a A-10 ([`12`](./12-ANALISE-PROXIMAS-ETAPAS.md) §2), com destaque para A-02: com a GPU presa, fechar a PoC pode bloquear a interface por mais de 5 s.
+- R-01, G-01 e G-02 corrigidos ([`11`](./11-REVISAO-INDEPENDENTE.md)). A-01 a A-07 corrigidos na Parte 3. Em aberto: A-08, A-09 e A-10 ([`12`](./12-ANALISE-PROXIMAS-ETAPAS.md) §2).
 - Os testes do visualizador exigem *locale* UTF-8 (`LANG=C.UTF-8`).
-- Limitações conhecidas da PoC: a criação do dispositivo e do *pipeline* roda na *thread* de interface ao abrir (tempo não medido); o APK não empacota *Validation Layers*; o leitor de tela ainda alcança a WebView atrás da PoC.
+- Limitações conhecidas da PoC: se a GPU travar durante uma mudança de tamanho da janela, a tela congela até o *driver* responder, mas "Fechar" funciona; se o motor anterior nunca terminar, a PoC só reabre depois de reiniciar o app (`engine_busy`); o APK não empacota *Validation Layers*; o leitor de tela ainda alcança a WebView atrás da PoC.
 - Avisos pré-existentes (não introduzidos): depreciações Kotlin do plugin BLE, `flatDir`, depreciações Gradle 9, *chunk* Vite > 500 kB.
 - Corrigidos na Parte 1: mistura de cabeçalhos Bionic/glibc no teste de host; `./gradlew` deve ser executado dentro de `android/`.
 
@@ -106,7 +105,7 @@ ANDROID_HOME=... tools/simulador/auditar-apk.sh android/app/build/outputs/apk/*/
 
 ## 11. Decisões Técnicas e Respectivas Justificativas
 
-Formalizadas em [`05-DECISOES-TECNICAS.md`](./05-DECISOES-TECNICAS.md) (ADR-001 a ADR-013; 011: Parte 2; 012: *benchmarks* adiados; 013: integração com a `main`). Aplicadas na V0.1 Parte 1:
+Formalizadas em [`05-DECISOES-TECNICAS.md`](./05-DECISOES-TECNICAS.md) (ADR-001 a ADR-014; 011: Parte 2; 012: *benchmarks* adiados; 013: integração com a `main`; 014: Parte 3). Aplicadas na V0.1 Parte 1:
 - `dlopen` dinâmico de `libvulkan.so` e `dlsym` de ADPF (REV-01) — `minSdk 24` sem falha de carregamento;
 - Kotlin `2.2.21` + `c++_shared` (REV-02), ELF 16 KB verificado (REV-03);
 - Plugin opcional: a camada TypeScript cai no Canvas 2D se o plugin, a `.so` ou a ABI faltarem, ou em timeout de 3 s; opção manual de forçar Canvas 2D via `localStorage`;
@@ -123,20 +122,22 @@ Formalizadas em [`05-DECISOES-TECNICAS.md`](./05-DECISOES-TECNICAS.md) (ADR-001 
 5. Viabilidade de ≥ 118 FPS na PoC completa;
 6. PSS combinado WebView + Vulkan com BLE ativo;
 7. Comportamento térmico sustentado por 15 min;
-8. Em multijanela no Android 7–9, a tela da PoC pode ficar preta enquanto o app está sem foco.
+8. Em multijanela no Android 7–9, a tela da PoC pode ficar preta enquanto o app está sem foco;
+9. Recuperação da perda da GPU no *driver* da Adreno, aviso térmico do Android e avisos por `eventfd` no aparelho;
+10. Efeito real da redução de ritmo na temperatura e na bateria.
 
 ---
 
 ## 13. Pendências e Riscos
 
-- **`REV-07`** (revisão técnica independente externa) continua aberta;
+- **Obrigatória antes de qualquer integração à `main` (A-08):** o `apk.yml` não instala o NDK `28.2.13676358` nem o CMake `3.31.6`, e as imagens do GitHub não os trazem. Registrada por ordem do proprietário em 2026-12-25; corrigir o `apk.yml` exige autorização própria;
+- **`REV-07`** (revisão técnica independente externa): autorizada e ainda não executada ([`14`](./14-INSTRUCOES-ANTIGRAVITY.md));
 - **Teste funcional** da PoC e do app integrado no Galaxy S25 Ultra: **adiado, não aprovado**;
 - **Benchmarks físicos (02A e 02B):** adiados — a 02B não pode ser aprovada e a Etapa 03 segue bloqueada (ADR-012);
 - **Dois motores 3D:** mantidos temporariamente; decisão definitiva em aberto;
-- **Antes de um merge na `main`:** o `apk.yml` passará a compilar o motor nativo; conferir NDK e CMake no *runner* (o `simulador.yml` instala os dois explicitamente);
 - **`AGENTS.md` na `main`:** análise separada; não criar;
-- **Partes seguintes da V0.1:** 3D, *compute*, `SwappyVk`, ADPF, `DEVICE_LOST` completo;
-- **Revisão do código da Parte 2 e da integração:** feita em 2026-12-25 ([`11`](./11-REVISAO-INDEPENDENTE.md)); R-02: um PR para a `main` não tem validação automática;
+- **Partes seguintes da V0.1:** 3D, *compute*, `SwappyVk`, `APerformanceHint`;
+- **Revisão do código da Parte 2 e da integração:** feita em 2026-12-25 ([`11`](./11-REVISAO-INDEPENDENTE.md)); R-02 corrigida, com o disparo por PR ainda não observado na prática (nenhum PR para a `main` foi aberto);
 - **Segurança:** há uma pendência de segurança na publicação do APK, anterior a este projeto, comunicada ao proprietário em 2026-12-25; os detalhes não ficam no repositório público. Perguntar a ele antes de tratar de assinatura ou distribuição;
 - **Riscos:** fragmentação de drivers (mitigada por AVP 2022 + blocklist + fallback), aquecimento (ADPF), tamanho do APK.
 
@@ -144,9 +145,10 @@ Formalizadas em [`05-DECISOES-TECNICAS.md`](./05-DECISOES-TECNICAS.md) (ADR-001 
 
 ## 14. Próxima Ação Exata
 
-1. Nenhuma tarefa de código está autorizada. A Parte 3 só começa com nova autorização, pelo prompt revisado de [`12`](./12-ANALISE-PROXIMAS-ETAPAS.md) §9. As decisões pendentes do proprietário estão em `12` §10.
-2. Sem data: teste da PoC no aparelho e *benchmarks*.
-3. Antes de qualquer merge na `main`: R-02, A-08 (NDK e CMake no `apk.yml`), CI verde, teste no aparelho, `REV-07` e autorização expressa.
+1. **Antigravity:** executar a `REV-07` e depois as ferramentas de medição, pelas instruções prontas de [`14`](./14-INSTRUCOES-ANTIGRAVITY.md).
+2. **Claude Code:** com o `13-REV-07.md` entregue, reproduzir cada achado e corrigir os confirmados numa só passada.
+3. **Proprietário:** decidir sobre a parte seguinte da V0.1, o teste no aparelho (sem data) e o critério A-10.
+4. **Antes de qualquer merge na `main`:** A-08 no `apk.yml` (**obrigatória**), CI verde, teste no aparelho, `REV-07` fechada e autorização expressa.
 
 ---
 
@@ -191,18 +193,19 @@ No app de teste, desligar a atualização automática: um pacote web mais novo d
 
 ## 16. Restrições e Autorizações Vigentes
 
-- **AUTORIZADO:** documentação em `docs/simulador-vulkan/`; script de baseline 02A; **V0.1 — Partes 1 e 2** (ver ADR-011 sobre a autorização da Parte 2); **integração da `main` em branch de trabalho e CI de validação** (ADR-013), com commit, *push* e PR em rascunho; **revisão dos PRs 151 e 152** e **correção de G-01, G-02 e R-01** na branch do PR 152 (2026-12-25, concluídas, [`11`](./11-REVISAO-INDEPENDENTE.md)); **incorporação dos PRs 151 e 152 em `feat/simulador-vulkan`** com *merge commits* (2026-12-25, concluída).
+- **AUTORIZADO:** documentação em `docs/simulador-vulkan/`; script de baseline 02A; **V0.1 — Partes 1 e 2** (ver ADR-011 sobre a autorização da Parte 2); **integração da `main` em branch de trabalho e CI de validação** (ADR-013), com commit, *push* e PR em rascunho; **revisão dos PRs 151 e 152** e **correção de G-01, G-02 e R-01** na branch do PR 152 (2026-12-25, concluídas, [`11`](./11-REVISAO-INDEPENDENTE.md)); **incorporação dos PRs 151 e 152 em `feat/simulador-vulkan`** com *merge commits* (2026-12-25, concluída); **R-02, V0.1 Parte 3 com as condições do proprietário e encaminhamento da `REV-07` e das ferramentas de medição ao Antigravity** (2026-12-25; R-02 e Parte 3 concluídas).
 - **NÃO AUTORIZADO ATÉ NOVA AUTORIZAÇÃO EXPRESSA:**
   - reiniciar o projeto, simplificar a arquitetura ou descartar funcionalidades;
   - partes seguintes da V0.1, renderização avançada, **Vulkan Compute**, **motores científicos**;
-  - merge na `main`;
+  - merge na `main`, APK de produção e Releases;
+  - alterar o `apk.yml`;
   - alterar comportamento da BCCT, BLE ou Wear OS;
   - sobrescrever documentação histórica;
   - inventar medições;
   - registrar credenciais ou segredos.
 - **ADIADO PELO PROPRIETÁRIO:** benchmarks físicos (ADR-012) e teste funcional do APK no Galaxy S25 Ultra.
 - **DECIDIDO:** manter os dois motores 3D por enquanto; não criar arquivos na `main`; sem merge automático.
-- **ENCERRAMENTO (2026-12-25):** sem merges, sem Parte 3, sem novas implementações; PRs 151 e 152 em rascunho; revisão independente por outra IA. Depois disso, o proprietário autorizou a revisão (feita pelo Claude Code) e as correções; Em seguida autorizou incorporar os PRs 151 e 152 só em `feat/simulador-vulkan`; **`main`, publicação de APK, exclusão de branches e Parte 3 continuam sem autorização**.
+- **ENCERRAMENTO (2026-12-25):** sem merges, sem Parte 3, sem novas implementações; PRs 151 e 152 em rascunho; revisão independente por outra IA. Depois disso, o proprietário autorizou a revisão (feita pelo Claude Code) e as correções; Em seguida autorizou incorporar os PRs 151 e 152 só em `feat/simulador-vulkan`; `main`, publicação de APK e exclusão de branches continuam sem autorização. A Parte 3 foi autorizada depois, no mesmo dia.
 
 ---
 

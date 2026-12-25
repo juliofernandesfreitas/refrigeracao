@@ -46,3 +46,25 @@
 ## Correções de 2026-12-25 (G-01, G-02, R-01)
 
 Testes que falharam antes e passam depois: falhas injetadas em `vkGetSwapchainImagesKHR` e p95 publicado pelo motor (`vk_engine_surface_test`, 119/119), `vk_engine_logic_test` e `ActivityPodeReceberPocTest` (JVM, `testDebugUnitTest`). `ctest` 4/4 também com ASan/UBSan (`detect_leaks=0`). Validação completa e CI: [`11`](./11-REVISAO-INDEPENDENTE.md) §4.
+
+## Parte 3 de 2026-12-25 (`ccb541a`)
+
+| Verificação | Resultado |
+|---|---|
+| `ctest` (lavapipe + *Validation Layers*) | 5/5: lógica 184, desenho 51, superfície 126 e recuperação **241** verificações; zero mensagens das camadas |
+| Falhas injetadas | perda em cerca, aquisição, envio e apresentação; em pausa; em segundo plano; durante a recuperação; segunda perda; GPU presa; falta de memória; janela perdida |
+| Encerramento com a GPU presa (espera simulada de 1,5 s) | quem chama volta no limite de 250 ms; a janela só é solta no fim; uma espera em vez de duas |
+| Medidas desligadas | 0 `VkQueryPool` criados e 0 `vkCmdWriteTimestamp`, por contagem de chamadas |
+| Teste adversarial | 12 rodadas de 60 comandos em ordem aleatória, com falhas no meio: sem travamento e sem janela retida |
+| Três cópias do teste de recuperação ao mesmo tempo | 241/241 em cada uma |
+| ASan, UBSan e LeakSanitizer | sem erros nem vazamentos, com o *driver* mantido carregado (`LD_PRELOAD`); sem isso, o relatório acusa blocos do próprio *driver* |
+| ThreadSanitizer | 0 avisos com os acessos do `lavapipe`, das *Validation Layers* e da `libLLVM` suprimidos; uma corrida proposital, com as mesmas supressões, é detectada |
+| Vitest | 88 arquivos / 1106 testes |
+| Canvas no Chromium, com ponte nativa simulada | com a PoC aberta: 0 quadros agendados e 0 desenhos em 1 s (antes e depois: 60 quadros); zoom de 164% e cartão aberto preservados; redesenho correto após mudar o tamanho da janela; idem com "menos movimento". Conferência avulsa, fora do repositório |
+| Gradle | `assembleDebug`, `assembleRelease`, `testDebugUnitTest` (`:app`: 8), `:visualizador:testReleaseUnitTest` e `lintDebug`: aprovados |
+| Auditoria dos APKs | aprovada; reprova o APK de depuração renomeado para *release* e o contrário |
+| CI (`simulador.yml`) | aprovada em `ccb541a` ([execução 51719827500](https://github.com/juliofernandesfreitas/refrigeracao/actions/runs/51719827500)) |
+
+O teste de "sair da pausa devolve a taxa cheia" passou na primeira escrita mesmo sem a correção; foi refeito até falhar sem ela.
+
+**Não verificado:** JNI, `eventfd` no `Looper`, `SurfaceView`, aviso térmico e recuperação na Adreno. A camada JNI/Kotlin só foi compilada e passou no lint; nada rodou em aparelho ou emulador.

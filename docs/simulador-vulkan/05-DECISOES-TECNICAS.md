@@ -109,3 +109,18 @@ Este documento é **cumulativo e imutável**. Decisões anteriores nunca são ap
   5. CI própria (`simulador.yml`), só de validação; o `apk.yml` não muda.
 - **Consequências:** o APK de depuração passou de 52,4 MB (só `main`) para 54,3 MB. Quem mexer no Kotlin do `:app` usa a versão 2.4.
 
+---
+
+## ADR-014 — V0.1 Parte 3: Recuperação da GPU, Medidas sob Demanda e Ritmo Adaptativo
+- **Data:** 2026-12-25
+- **Status:** Implementada em `feat/simulador-vulkan`; autorizada pelo proprietário com condições ([plano](./planos/2026-12-25-v01-parte3.md)). **Não executada em aparelho**
+- **Decisão:**
+  1. **Atraso não é perda.** A espera pela GPU é feita em fatias de 100 ms; só 4 s seguidos sem resposta, ou `VK_ERROR_DEVICE_LOST`, contam como perda;
+  2. **Uma recuperação por processo.** O motor destrói tudo, cria um contexto novo e continua com a mesma câmera e o mesmo tempo de animação. Na segunda perda, ou se recriar falhar, o app volta ao Canvas 2D. Falta de memória e janela perdida têm motivo próprio e não gastam a tentativa;
+  3. **A interface não espera a GPU.** Abrir não bloqueia; soltar a superfície espera no máximo 250 ms; o motor termina numa *thread* própria, com a sua referência à janela. Só existe um motor por vez, porque os ponteiros do `volk` são globais;
+  4. **Aviso em vez de consulta.** O estado chega ao Kotlin por `eventfd` no `Looper` principal. Um vigia de 6 s existe só ao abrir e ao recuperar;
+  5. **Medidas separadas** (CPU, GPU, apresentação e fluidez), desligadas por padrão. A GPU é medida em 1 a cada 8 quadros, fora do *render pass*, sem espera nova;
+  6. **Ritmo:** taxa da tela no uso normal; 60 FPS após 30 s sem interação; pressão térmica moderada, 60 FPS; severa ou pior, 30 FPS, com volta só após 10 s mais frio. O cálculo científico não depende da taxa;
+  7. **Canvas suspenso** sob a PoC: nada desenhado nem agendado, com zoom, foco e tempo da animação preservados;
+  8. A simulação da perda da GPU só é compilada na depuração, e a auditoria do APK reprova um *release* que a tenha.
+- **Consequências:** a térmica usa o aviso do `PowerManager` (API 29+), não o ADPF por `dlsym`; `APerformanceHint` e `SwappyVk` continuam para partes seguintes. A segunda perda encerra a PoC mesmo que ocorra muito tempo depois da primeira; reabrir o app zera a conta. Os critérios numéricos da 02B separados por medida ([`12`](./12-ANALISE-PROXIMAS-ETAPAS.md) §6.1) ainda dependem do aceite do proprietário.

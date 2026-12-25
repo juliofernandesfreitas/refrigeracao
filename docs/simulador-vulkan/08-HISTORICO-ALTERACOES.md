@@ -146,3 +146,16 @@ Todas as alterações relevantes do projeto Simulador Vulkan são registradas aq
 - **Achados novos:** A-01 a A-10, parte reproduzida no computador por uma sonda descartável, fora do repositório.
 - **Prompt da Parte 3 revisado** (`12` §9): medição de GPU desligada por padrão e recuperação sem custo na operação normal. O de [`11`](./11-REVISAO-INDEPENDENTE.md) §7 fica como registro.
 - **Sem** alteração de código, merge, publicação ou início da Parte 3.
+
+---
+
+## [R-02 e V0.1 Parte 3] — 2026-12-25
+
+- **Autorizado pelo proprietário:** correção da R-02, Parte 3 com condições e encaminhamento da `REV-07` ao Antigravity.
+- **R-02 (`c78b4ab`):** o `simulador.yml` passa a validar também os PRs para a `main`.
+- **Parte 3 (`b8ebd6e` a `ccb541a`):** recuperação da GPU, esperas com limite, medidas separadas e sob demanda, ritmo adaptativo em repouso e sob calor, avisos em vez de consulta, Canvas suspenso sob a PoC (ADR-014). Corrige A-01 a A-07.
+- **Estágio nativo:** `V0.1-parte3-recuperacao`; ABI `1`, só com acréscimos.
+- **Arquivos novos:** `frame_governor.hpp`, `gpu_timer.*`, `vk_engine_recovery_test.cpp`, `vk_engine_test_support.hpp`, `PocMetrics.kt` e o seu teste.
+- **Instruções do Antigravity:** [`14`](./14-INSTRUCOES-ANTIGRAVITY.md) (`REV-07` e, depois, ferramentas de medição).
+- **Pendência obrigatória registrada:** `apk.yml` sem NDK e CMake do projeto (A-08), a resolver antes de qualquer integração à `main`.
+- **Sem** alteração na `main`, no `apk.yml`, na BCCT, no BLE ou no Wear OS; sem APK de produção, Release ou exclusão de branches.

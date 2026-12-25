@@ -194,6 +194,12 @@ Se quiser registrar uma primeira amostra sem conectar o PC:
 
 ---
 
+### 3.6 Medidas da própria PoC (Parte 3)
+
+O botão "Medidas" da PoC mostra CPU, GPU, apresentação e fluidez em separado e as grava no *logcat* (campos em [`14`](./14-INSTRUCOES-ANTIGRAVITY.md) §3). Desligado por padrão. As ferramentas de coleta e análise da 02B estão encomendadas ao Antigravity.
+
+---
+
 ## 4. Tabela de Medições Reais no Samsung Galaxy S25 Ultra (Preenchimento Exclusivo com Dados Coletados)
 
 | Data | Etapa / Commit | Motor / Cenário | Resolução / Hz | FPS Médio / 1% Low | Frame Time (P50 / P90 / P95 / P99 / Máx ms) | Jank (%) | Latência Toque (ms) | CPU / GPU (%) | Temp. Bat. (°C) / ThermalStatus | Consumo (mA / mW) | PSS Total / Graphics (MB) |

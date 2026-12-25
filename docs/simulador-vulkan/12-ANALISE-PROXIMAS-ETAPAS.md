@@ -4,6 +4,8 @@
 **Base analisada:** `316516d` (`feat/simulador-vulkan`)
 **Pedido do proprietário:** análise e planejamento. **Nenhum código foi alterado e nada aqui está autorizado para execução.**
 
+> **Atualização de 2026-12-25:** o proprietário autorizou a R-02, a Parte 3 (com condições) e a `REV-07`. R-02 e Parte 3 estão feitas (ADR-014, [`06`](./06-VALIDACAO-E-TESTES.md)); as instruções do Antigravity em vigor estão em [`14`](./14-INSTRUCOES-ANTIGRAVITY.md). O texto abaixo fica como registro da análise; seguem abertos A-08, A-09 e A-10.
+
 Origem de cada afirmação: **[medido]** no computador (lavapipe, x86; não vale como número do aparelho) · **[lido]** no código · **[fonte]** documentação externa · **[hipótese]** falta medir.
 
 ---
