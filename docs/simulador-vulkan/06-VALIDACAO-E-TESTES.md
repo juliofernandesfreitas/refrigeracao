@@ -33,4 +33,6 @@
 | 2026-12-25 | idem | `./gradlew assembleDebug assembleRelease testDebugUnitTest :visualizador:testReleaseUnitTest lintDebug` | BUILD SUCCESSFUL; `:app` 1 teste; visualizador 32 (debug) e 32 (release); lint sem itens novos (6 erros antigos ocultos por *baseline*) | Na primeira execução, `ZipSeguroTest.nomesComAcentoDoWindowsAntigo` **falhou**: o contêiner usava *locale* POSIX. Com `LANG=C.UTF-8` passou. |
 | 2026-12-25 | idem | `tools/simulador/auditar-apk.sh` e comparação com APK só da `main` | Aprovada: 12 `.so` de 64 bits com 16 KB em cada APK; mesmas permissões, SDKs e componentes da `main` | A comparação achou o APK integrado sem `armeabi-v7a`/`x86`/`x86_64`; corrigido em `ecfec5c`. O script reprova um APK sem `armeabi-v7a`. **Nada executado em aparelho ou emulador.** |
 
+| 2026-12-25 | idem (`f74f617`), GitHub Actions `ubuntu-24.04` | `.github/workflows/simulador.yml` | **Aprovado** | Primeira execução completa: testes web, `ctest` 4/4, HTML offline, `assembleDebug`/`assembleRelease`, testes unitários, lint e auditoria dos APKs. Sem aparelho. |
+
 *(Atualizar esta tabela obrigatoriamente a cada execução de testes a partir das Etapas 02A e 02B.)*

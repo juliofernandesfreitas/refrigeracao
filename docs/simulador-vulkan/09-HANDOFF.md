@@ -88,7 +88,7 @@ ANDROID_HOME=... tools/simulador/auditar-apk.sh android/app/build/outputs/apk/*/
 ## 9. Resultados dos Testes
 
 - **Executado e aprovado (ambiente remoto):** `npm test` 88 arquivos / 1104 testes; `ctest` 4/4; HTML offline; `assembleDebug` e `assembleRelease`; testes unitários (`:app` 1, visualizador 32+32); lint sem itens novos; auditoria dos APKs.
-- **CI no GitHub (`simulador.yml`):** resultado ainda não registrado; ver as checagens do PR 152.
+- **CI no GitHub (`simulador.yml`):** **aprovada** em `f74f617` (2026-12-25, [execução](https://github.com/juliofernandesfreitas/refrigeracao/actions/runs/51696286393), cerca de 5 min): todas as etapas, com `npm test` 88 arquivos, `ctest` 4/4, lint e auditoria dos APKs. Commits posteriores só de documentação são validados por nova execução.
 - **Não comprovado:** instalação e execução em aparelho (inclusive em 32 bits), JNI, `SurfaceView`, gestos, rotação, segundo plano, visualizador 3D, BLE, Wear OS em campo, desempenho.
 - *Sanitizers* rodaram na Parte 2 e não foram repetidos (código nativo do simulador inalterado).
 
