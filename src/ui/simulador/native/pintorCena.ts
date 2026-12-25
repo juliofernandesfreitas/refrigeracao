@@ -1,38 +1,71 @@
 /**
  * Formas e rótulos da cena do simulador em Vulkan, na ordem de desenho. O Pintor só acumula; um grupo
  * reposiciona e amplia o que foi desenhado dentro dele (arranjo de paisagem, compressor em corte).
+ *
+ * Cada forma sabe de que peça do modelo técnico é; o movimento de peças vem em tabela (src/mecanismos).
  */
+import type { Movimento } from '../../../mecanismos';
 import { LARGURA, type Ponto, type Retangulo } from '../canvas/desenho';
 
-export const FORMA = Object.freeze({ CAPSULA: 0, CAIXA: 1 });
+/** 2 é a letra, criada no motor. */
+export const FORMA = Object.freeze({ CAPSULA: 0, CAIXA: 1, ARCO: 3, QUADRILATERO: 4 });
 /**
- * FLUXO: pulsos no tempo de trânsito. HUNTING: frente de evaporação oscila. GIRA: roda em torno de f.
- * PISTAO, MANIVELA, BIELA e GAS: cinemática biela-manivela, tau = (rad/s, fase em ciclos), f = (manivela, biela).
- * VALVULA: lâmina que abre em torno de f na janela cor2 = (início, fim, ângulo). PERCURSO: vai do repouso
- * até f na janela cor2 = (início, fim).
+ * Efeitos gráficos fixos no shader. FLUXO: pulsos no tempo de trânsito. HUNTING: frente de evaporação
+ * oscila. GIRA: roda em torno de f. PERCURSO: vai do repouso até f na janela cor2 = (início, fim).
+ * Movimento de mecanismo não é marca: é tabela.
  */
-export const MARCA = Object.freeze({
-  FLUXO: 1, HUNTING: 2, GIRA: 4, PISTAO: 8, MANIVELA: 16, BIELA: 32, GAS: 64, VALVULA: 128, PERCURSO: 256,
+export const MARCA = Object.freeze({ FLUXO: 1, HUNTING: 2, GIRA: 4, PERCURSO: 256 });
+const MARCAS_COM_PONTO = MARCA.GIRA | MARCA.PERCURSO;
+/**
+ * Só aparência, sem propriedade física. PADRAO: luz de cima (caixa) e cilindro (cápsula). CHAPADO: cor lisa.
+ * HACHURA*: seção cortada, com linhas na segunda cor. METAL: brilho no sentido da largura.
+ */
+export const MATERIAL = Object.freeze({
+  PADRAO: 0, CHAPADO: 1, HACHURA: 2, HACHURA_INVERSA: 3, HACHURA_CRUZADA: 4, METAL: 5,
 });
-const MARCAS_CINEMATICA = MARCA.PISTAO | MARCA.MANIVELA | MARCA.BIELA | MARCA.GAS;
-const MARCAS_COM_PONTO = MARCA.GIRA | MARCA.VALVULA | MARCA.PERCURSO;
+const HACHURA_PADRAO = 0.008;
 
 export type Cor = readonly [number, number, number, number];
 type Quatro = readonly [number, number, number, number];
 
 export interface FormaCena {
   readonly tipo: number;
-  /** Cápsula: x0, y0, x1, y1. Caixa: centro x, y, meia largura, meia altura. */
+  /**
+   * Cápsula: x0, y0, x1, y1. Caixa: centro x, y, meia largura, meia altura. Arco: centro x, y, raio, raio.
+   * Quadrilátero: os dois primeiros vértices.
+   */
   readonly g: Quatro;
-  /** Cápsula: meia largura. Caixa: raio do canto. */
+  /** Cápsula: meia largura. Caixa: raio do canto. Arco: metade da espessura. */
   readonly raio: number;
-  /** Só caixa: espessura da borda; 0 = preenchida. */
+  /** Caixa e quadrilátero: espessura da borda; 0 = preenchida. */
   readonly borda: number;
   readonly marcas: number;
   readonly cor: Cor;
   readonly cor2: Cor;
   readonly tau: readonly [number, number];
   readonly f: readonly [number, number];
+  /** Caixa: ângulo do giro. Arco: início e varredura (radianos). Quadrilátero: os dois últimos vértices. */
+  readonly p: Quatro;
+  /** Índice (a partir de 1) do movimento na cena; 0 = parada. */
+  readonly movimento: number;
+  /** Amplia os deslocamentos da tabela (escala do grupo). */
+  readonly escalaMovimento: number;
+  /** Centro do giro que a tabela pede. */
+  readonly pivo: readonly [number, number];
+  readonly material: number;
+  /** Passo das linhas da hachura, em unidades do mundo. */
+  readonly hachura: number;
+  /** Índice (a partir de 1) em partes; 0 = sem identificação. */
+  readonly parte: number;
+}
+
+/** Região que identifica uma peça para a interação (ainda sem toque). */
+export interface AreaCena {
+  readonly parte: number;
+  readonly x: number;
+  readonly y: number;
+  readonly w: number;
+  readonly h: number;
 }
 
 export type Alinhamento = 'left' | 'center' | 'right';
@@ -74,26 +107,68 @@ const SEM_COR: Cor = [0, 0, 0, 0];
 export class Pintor {
   readonly formas: FormaCena[] = [];
   readonly rotulos: RotuloCena[] = [];
+  /** Identificadores do modelo técnico usados pela cena. */
+  readonly partes: string[] = [];
+  readonly areas: AreaCena[] = [];
+  readonly movimentos: Movimento[] = [];
+  private parteAtual = 0;
 
   /** `letra` amplia todos os textos (paisagem). */
   constructor(private readonly letra = 1) {}
 
   forma(p: Partial<FormaCena> & Pick<FormaCena, 'tipo' | 'g' | 'cor'>) {
-    this.formas.push({ raio: 0, borda: 0, marcas: 0, cor2: SEM_COR, tau: [0, 0], f: [0, 0], ...p });
+    this.formas.push({
+      raio: 0, borda: 0, marcas: 0, cor2: SEM_COR, tau: [0, 0], f: [0, 0], p: [0, 0, 0, 0],
+      movimento: 0, escalaMovimento: 1, pivo: [0, 0], material: MATERIAL.PADRAO, parte: this.parteAtual, ...p,
+      hachura: p.hachura ?? (p.material ? HACHURA_PADRAO : 0),
+    });
+  }
+
+  private indiceDaParte(id: string): number {
+    const i = this.partes.indexOf(id);
+    return i >= 0 ? i + 1 : this.partes.push(id);
+  }
+
+  /** O que for desenhado aqui dentro é da peça `id` do modelo técnico. */
+  identificar(id: string, desenhar: () => void) {
+    const antes = this.parteAtual;
+    this.parteAtual = this.indiceDaParte(id);
+    desenhar();
+    this.parteAtual = antes;
+  }
+
+  area(id: string, r: Retangulo) {
+    this.areas.push({ parte: this.indiceDaParte(id), x: r.x, y: r.y, w: r.w, h: r.h });
+  }
+
+  /** Liga uma forma à tabela do movimento; `pivo` é o centro dos giros. */
+  movimento(m: Movimento, pivo: Ponto = { x: 0, y: 0 }): Pick<FormaCena, 'movimento' | 'pivo'> {
+    const i = this.movimentos.indexOf(m);
+    return { movimento: i >= 0 ? i + 1 : this.movimentos.push(m), pivo: [pivo.x, pivo.y] };
   }
 
   grupo(g: Grupo, desenhar: () => void) {
-    const formas = this.formas.length, rotulos = this.rotulos.length;
+    const formas = this.formas.length, rotulos = this.rotulos.length, areas = this.areas.length;
     desenhar();
     const k = g.escala;
     for (let i = formas; i < this.formas.length; i++) {
       const s = this.formas[i];
-      const forma: Quatro = s.tipo === FORMA.CAPSULA
+      const doisPontos = s.tipo === FORMA.CAPSULA || s.tipo === FORMA.QUADRILATERO;
+      const forma: Quatro = doisPontos
         ? [...g.ponto(s.g[0], s.g[1]), ...g.ponto(s.g[2], s.g[3])]
         : [...g.ponto(s.g[0], s.g[1]), s.g[2] * k, s.g[3] * k];
-      const f: readonly [number, number] = s.marcas & MARCAS_CINEMATICA ? [s.f[0] * k, s.f[1] * k]
-        : s.marcas & MARCAS_COM_PONTO ? g.ponto(s.f[0], s.f[1]) : s.f;
-      this.formas[i] = { ...s, g: forma, f, raio: s.raio * k, borda: s.borda * k };
+      const p: Quatro = s.tipo === FORMA.QUADRILATERO
+        ? [...g.ponto(s.p[0], s.p[1]), ...g.ponto(s.p[2], s.p[3])] : s.p;
+      const f = s.marcas & MARCAS_COM_PONTO ? g.ponto(s.f[0], s.f[1]) : s.f;
+      this.formas[i] = {
+        ...s, g: forma, p, f, raio: s.raio * k, borda: s.borda * k, hachura: s.hachura * k,
+        escalaMovimento: s.escalaMovimento * k, pivo: s.movimento ? g.ponto(s.pivo[0], s.pivo[1]) : s.pivo,
+      };
+    }
+    for (let i = areas; i < this.areas.length; i++) {
+      const a = this.areas[i];
+      const [x, y] = g.ponto(a.x, a.y), [x1, y1] = g.ponto(a.x + a.w, a.y + a.h);
+      this.areas[i] = { parte: a.parte, x, y, w: x1 - x, h: y1 - y };
     }
     for (let i = rotulos; i < this.rotulos.length; i++) {
       const r = this.rotulos[i];
@@ -126,6 +201,21 @@ export class Pintor {
 
   circulo(c: Ponto, r: number, cor: string, borda = 0, extra: Partial<FormaCena> = {}) {
     this.forma({ tipo: FORMA.CAIXA, g: [c.x, c.y, r, r], raio: r, borda, cor: corRgba(cor), ...extra });
+  }
+
+  /** Arco de espessura `largura`, do ângulo `inicio` por `varredura` radianos (y para baixo: sentido horário). */
+  arco(c: Ponto, r: number, largura: number, inicio: number, varredura: number, cor: string, extra: Partial<FormaCena> = {}) {
+    this.forma({
+      tipo: FORMA.ARCO, g: [c.x, c.y, r, r], raio: largura / 2, p: [inicio, varredura, 0, 0], cor: corRgba(cor), ...extra,
+    });
+  }
+
+  /** Quatro vértices em ordem; para um triângulo, repita um. */
+  quadrilatero(v: readonly [Ponto, Ponto, Ponto, Ponto], cor: string, borda = 0, extra: Partial<FormaCena> = {}) {
+    this.forma({
+      tipo: FORMA.QUADRILATERO, g: [v[0].x, v[0].y, v[1].x, v[1].y], p: [v[2].x, v[2].y, v[3].x, v[3].y],
+      borda, cor: corRgba(cor), ...extra,
+    });
   }
 
   rotulo(texto: string, pos: Ponto, alinhamento: Alinhamento, escala: number, cor: string, halo = true) {

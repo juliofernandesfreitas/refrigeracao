@@ -301,12 +301,12 @@ describe('ponteSimuladorVulkan e fallback Canvas 2D', () => {
   it('so oferece o simulador em Vulkan quando o APK desenha a mesma versao de cena', () => {
     const contexto = { nativo: true, pluginDisponivel: true };
     const com = (parcial: Partial<CapacidadesVulkanNativas>) => avaliarMotorSimulador(capsBase(parcial), contexto);
-    expect(simuladorVulkanDisponivel(com({ simuladorVersao: 2 }))).toBe(true);
+    expect(simuladorVulkanDisponivel(com({ simuladorVersao: VERSAO_CENA }))).toBe(true);
     expect(simuladorVulkanDisponivel(com({ pocAvailable: true }))).toBe(false); // APK anterior, so com a PoC
-    expect(simuladorVulkanDisponivel(com({ simuladorVersao: 1 }))).toBe(false); // APK com a cena anterior
-    expect(simuladorVulkanDisponivel(com({ simuladorVersao: 2, supported: false }))).toBe(false);
+    expect(simuladorVulkanDisponivel(com({ simuladorVersao: VERSAO_CENA - 1 }))).toBe(false); // APK com a cena anterior
+    expect(simuladorVulkanDisponivel(com({ simuladorVersao: VERSAO_CENA, supported: false }))).toBe(false);
     expect(simuladorVulkanDisponivel(
-      avaliarMotorSimulador(capsBase({ simuladorVersao: 2 }), { ...contexto, forcarCanvas2d: true }))).toBe(false);
+      avaliarMotorSimulador(capsBase({ simuladorVersao: VERSAO_CENA }), { ...contexto, forcarCanvas2d: true }))).toBe(false);
   });
 
   it('abre o simulador com a cena e o titulo, e avisa quando ele fecha', async () => {
@@ -424,16 +424,16 @@ describe('o que mostrar no lugar do botão do simulador Vulkan', () => {
 
   it('com o APK certo, diz o motivo em vez de mandar instalar de novo', () => {
     const semPlugin = avaliarMotorSimulador(null, { nativo: true, pluginDisponivel: false });
-    for (const apk of [APK_COM_SIMULADOR_VULKAN, 182]) {
+    for (const apk of [APK_COM_SIMULADOR_VULKAN, APK_COM_SIMULADOR_VULKAN + 8]) {
       const r = situacaoSimuladorVulkan(semPlugin, apk);
       expect(r).toMatchObject({ tipo: 'indisponivel' });
       expect(r.tipo === 'indisponivel' && r.motivo).toContain(`0.1.${apk}`);
       expect(situacaoSimuladorVulkan(noApp(com({ simuladorVersao: VERSAO_CENA - 1 })), apk)).toMatchObject({ tipo: 'indisponivel' });
     }
-    const gpu = situacaoSimuladorVulkan(noApp(com({ supported: false, avp2022Compliant: false, simuladorVersao: 0, reason: 'sem_avp' })), 181);
+    const gpu = situacaoSimuladorVulkan(noApp(com({ supported: false, avp2022Compliant: false, simuladorVersao: 0, reason: 'sem_avp' })), APK_COM_SIMULADOR_VULKAN);
     expect(gpu).toMatchObject({ tipo: 'indisponivel' });
     expect(gpu.tipo === 'indisponivel' && gpu.motivo).toContain('sem_avp');
-    expect(situacaoSimuladorVulkan(noApp(null, { erroPonte: true }), 181)).toMatchObject({ tipo: 'indisponivel' });
-    expect(situacaoSimuladorVulkan(noApp(com(), { forcarCanvas2d: true }), 181)).toMatchObject({ tipo: 'indisponivel' });
+    expect(situacaoSimuladorVulkan(noApp(null, { erroPonte: true }), APK_COM_SIMULADOR_VULKAN)).toMatchObject({ tipo: 'indisponivel' });
+    expect(situacaoSimuladorVulkan(noApp(com(), { forcarCanvas2d: true }), APK_COM_SIMULADOR_VULKAN)).toMatchObject({ tipo: 'indisponivel' });
   });
 });

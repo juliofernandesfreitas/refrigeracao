@@ -1,7 +1,7 @@
 #pragma once
 
-// Base dos desenhos 2D: um render pass, um pipeline de quadrados instanciados, uma textura e o cache em disco.
-// Cada desenho informa a textura, as instancias, os atributos, o fundo e as constantes do quadro.
+// Base dos desenhos 2D: um render pass, um pipeline de quadrados instanciados, uma textura, uma tabela opcional
+// e o cache em disco. Cada desenho informa a textura, as instancias, os atributos, o fundo e as constantes do quadro.
 #include <cstddef>
 #include <span>
 #include <string>
@@ -75,6 +75,10 @@ protected:
     /** Troca as instancias sem recriar pipeline, textura nem render pass: espera os quadros em voo e reaproveita o
      *  buffer quando cabe. `false` = sem memoria ou GPU perdida, e as anteriores continuam. */
     bool replaceInstances(const void* data, std::uint32_t count);
+    /** Buffer de leitura do vertex shader (set 0, binding 1), de tamanho fixo `capacity`; opcional. */
+    bool createTable(const void* data, std::size_t bytes, std::size_t capacity);
+    /** Reescreve o buffer. So depois de replaceInstances, que ja esperou os quadros em voo. */
+    bool writeTable(const void* data, std::size_t bytes);
 
 private:
     /** Buffer de vertices mapeado, ja com `bytes` copiados de `data`. */
@@ -100,6 +104,10 @@ private:
     VkDeviceSize instancesSize_ = 0;
     std::uint32_t instanceCount_ = 0;
     std::uint32_t stride_ = 0;
+    VkBuffer table_ = VK_NULL_HANDLE;
+    VmaAllocation tableAlloc_ = VK_NULL_HANDLE;
+    void* tableData_ = nullptr;
+    VkDeviceSize tableSize_ = 0;
     std::vector<VkVertexInputAttributeDescription> attributes_;
     VkDescriptorSetLayout setLayout_ = VK_NULL_HANDLE;
     VkDescriptorPool descriptorPool_ = VK_NULL_HANDLE;

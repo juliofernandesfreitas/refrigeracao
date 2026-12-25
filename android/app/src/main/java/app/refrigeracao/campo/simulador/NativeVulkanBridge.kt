@@ -22,7 +22,7 @@ object NativeVulkanBridge {
     const val EXPECTED_ABI_VERSION: Int = 1
     const val STAGE: String = "V0.1-parte3-recuperacao"
     /** Igual a VERSAO_CENA (cenaVulkan.ts) e a cena.hpp. */
-    const val SCENE_VERSION: Int = 2
+    const val SCENE_VERSION: Int = 3
 
     val isLibraryLoaded: Boolean
     val loadError: String?

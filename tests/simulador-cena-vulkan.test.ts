@@ -38,7 +38,6 @@ const paisagem = (preset: PresetId = 'camara_fria_resfriados', cenario: Diagnost
 /** Centros de rotação (ventiladores e polias) distintos. */
 const eixos = (c: ReturnType<typeof cena>, filtro: (y: number) => boolean) => new Set(c.formas
   .filter((f) => (f.marcas & MARCA.GIRA) && filtro(f.f[1])).map((f) => `${f.f[0].toFixed(3)};${f.f[1].toFixed(3)}`));
-const animadas = MARCA.PISTAO | MARCA.MANIVELA | MARCA.BIELA | MARCA.GAS;
 /** Formas com número inválido. Um `expect` por número, em todas as cenas, estourava o tempo do teste na CI. */
 const formasInvalidas = (c: ReturnType<typeof cena>) => c.formas.filter((f) =>
   ![...f.g, f.raio, f.borda, ...f.cor, ...f.cor2, ...f.tau, ...f.f].every(Number.isFinite));
@@ -120,7 +119,7 @@ describe('cena do simulador Vulkan', () => {
     expect(v.getFloat32(8, true)).toBe(c.largura);
     expect(v.getUint32(72, true)).toBe(c.formas.length);
     expect(v.getUint32(76, true)).toBe(c.rotulos.length);
-    expect(v.getFloat32(80 + 16, true)).toBe(c.formas[0].tipo);
+    expect(v.getFloat32(92 + 16, true)).toBe(c.formas[0].tipo);
     expect(c.formas[0].tipo === FORMA.CAIXA || c.formas[0].tipo === FORMA.CAPSULA).toBe(true);
     expect(bytes.byteLength % 4).toBe(0);
     expect(atob(paraBase64(bytes)).length).toBe(bytes.length);
@@ -168,34 +167,6 @@ describe('cena do simulador Vulkan', () => {
     for (const c of [cena('camara_fria_resfriados', 'CONDENSADOR_SUJO'), paisagem('camara_fria_resfriados', 'CONDENSADOR_SUJO')]) {
       expect(eixos(c, (y) => y < 0.3).size).toBe(0);
       expect(eixos(c, (y) => y > 0.7).size).toBe(2);
-    }
-  });
-
-  it('o compressor alternativo semi-hermético tem dois pistões opostos, bielas, válvulas e gás', () => {
-    for (const c of [cena(), paisagem()]) {
-      for (const marca of [MARCA.PISTAO, MARCA.MANIVELA, MARCA.BIELA, MARCA.GAS, MARCA.VALVULA]) {
-        expect(c.formas.some((f) => f.marcas & marca)).toBe(true);
-      }
-      const bielas = c.formas.filter((f) => f.marcas & MARCA.BIELA);
-      expect(bielas.map((f) => f.tau[1])).toEqual([0, 0.5]);
-      for (const b of bielas) {
-        // Em repouso (ponto morto superior) a biela vai do pino da manivela ao pino do pistão.
-        const [manivela, comprimento] = b.f;
-        expect(manivela).toBeGreaterThan(0);
-        expect(comprimento).toBeCloseTo(b.g[1] - b.g[3], 6);
-      }
-    }
-    // As medidas da animação encolhem junto com o desenho no retrato.
-    const curso = (c: ReturnType<typeof cena>) => c.formas.find((f) => f.marcas & MARCA.BIELA)!.f[0];
-    expect(curso(cena())).toBeCloseTo(curso(paisagem()) * 0.45, 6);
-  });
-
-  it('os outros compressores mantêm o desenho anterior', () => {
-    for (const preset of PRESET_IDS) {
-      const { estado } = montagem(preset, 'NORMAL');
-      if (estado.compressor.principio === 'alternativo' && estado.compressor.construcao === 'semi_hermetico') continue;
-      expect(cena(preset).formas.some((f) => f.marcas & animadas)).toBe(false);
-      expect(paisagem(preset).formas.some((f) => f.marcas & animadas)).toBe(false);
     }
   });
 

@@ -161,23 +161,51 @@ bool Renderer::replaceInstances(const void* data, std::uint32_t count) {
     return true;
 }
 
+bool Renderer::createTable(const void* data, std::size_t bytes, std::size_t capacity) {
+    VkBufferCreateInfo create{VK_STRUCTURE_TYPE_BUFFER_CREATE_INFO};
+    create.size = capacity;
+    create.usage = VK_BUFFER_USAGE_STORAGE_BUFFER_BIT;
+    VmaAllocationCreateInfo host{};
+    host.usage = VMA_MEMORY_USAGE_AUTO;
+    host.flags = VMA_ALLOCATION_CREATE_HOST_ACCESS_SEQUENTIAL_WRITE_BIT | VMA_ALLOCATION_CREATE_MAPPED_BIT;
+    VmaAllocationInfo info{};
+    if (vmaCreateBuffer(context_->allocator(), &create, &host, &table_, &tableAlloc_, &info) != VK_SUCCESS) {
+        return false;
+    }
+    tableData_ = info.pMappedData;
+    tableSize_ = capacity;
+    return writeTable(data, bytes);
+}
+
+bool Renderer::writeTable(const void* data, std::size_t bytes) {
+    if (table_ == VK_NULL_HANDLE || bytes > tableSize_) return false;
+    if (bytes > 0) std::memcpy(tableData_, data, bytes);
+    return vmaFlushAllocation(context_->allocator(), tableAlloc_, 0, VK_WHOLE_SIZE) == VK_SUCCESS;
+}
+
 bool Renderer::createDescriptors() {
     const VkDevice device = context_->device();
-    VkDescriptorSetLayoutBinding binding{};
-    binding.binding = 0;
-    binding.descriptorType = VK_DESCRIPTOR_TYPE_COMBINED_IMAGE_SAMPLER;
-    binding.descriptorCount = 1;
-    binding.stageFlags = VK_SHADER_STAGE_FRAGMENT_BIT;
+    const bool hasTable = table_ != VK_NULL_HANDLE;
+    std::array<VkDescriptorSetLayoutBinding, 2> bindings{};
+    bindings[0].binding = 0;
+    bindings[0].descriptorType = VK_DESCRIPTOR_TYPE_COMBINED_IMAGE_SAMPLER;
+    bindings[0].descriptorCount = 1;
+    bindings[0].stageFlags = VK_SHADER_STAGE_FRAGMENT_BIT;
+    bindings[1].binding = 1;
+    bindings[1].descriptorType = VK_DESCRIPTOR_TYPE_STORAGE_BUFFER;
+    bindings[1].descriptorCount = 1;
+    bindings[1].stageFlags = VK_SHADER_STAGE_VERTEX_BIT;
     VkDescriptorSetLayoutCreateInfo layout{VK_STRUCTURE_TYPE_DESCRIPTOR_SET_LAYOUT_CREATE_INFO};
-    layout.bindingCount = 1;
-    layout.pBindings = &binding;
+    layout.bindingCount = hasTable ? 2U : 1U;
+    layout.pBindings = bindings.data();
     if (vkCreateDescriptorSetLayout(device, &layout, nullptr, &setLayout_) != VK_SUCCESS) return false;
 
-    const VkDescriptorPoolSize size{VK_DESCRIPTOR_TYPE_COMBINED_IMAGE_SAMPLER, 1};
+    const std::array<VkDescriptorPoolSize, 2> sizes{{{VK_DESCRIPTOR_TYPE_COMBINED_IMAGE_SAMPLER, 1},
+                                                     {VK_DESCRIPTOR_TYPE_STORAGE_BUFFER, 1}}};
     VkDescriptorPoolCreateInfo pool{VK_STRUCTURE_TYPE_DESCRIPTOR_POOL_CREATE_INFO};
     pool.maxSets = 1;
-    pool.poolSizeCount = 1;
-    pool.pPoolSizes = &size;
+    pool.poolSizeCount = layout.bindingCount;
+    pool.pPoolSizes = sizes.data();
     if (vkCreateDescriptorPool(device, &pool, nullptr, &descriptorPool_) != VK_SUCCESS) return false;
 
     VkDescriptorSetAllocateInfo allocate{VK_STRUCTURE_TYPE_DESCRIPTOR_SET_ALLOCATE_INFO};
@@ -187,12 +215,18 @@ bool Renderer::createDescriptors() {
     if (vkAllocateDescriptorSets(device, &allocate, &set_) != VK_SUCCESS) return false;
 
     const VkDescriptorImageInfo image{sampler_, textureView_, VK_IMAGE_LAYOUT_SHADER_READ_ONLY_OPTIMAL};
-    VkWriteDescriptorSet write{VK_STRUCTURE_TYPE_WRITE_DESCRIPTOR_SET};
-    write.dstSet = set_;
-    write.descriptorCount = 1;
-    write.descriptorType = VK_DESCRIPTOR_TYPE_COMBINED_IMAGE_SAMPLER;
-    write.pImageInfo = &image;
-    vkUpdateDescriptorSets(device, 1, &write, 0, nullptr);
+    const VkDescriptorBufferInfo buffer{table_, 0, VK_WHOLE_SIZE};
+    std::array<VkWriteDescriptorSet, 2> writes{};
+    for (std::uint32_t i = 0; i < layout.bindingCount; ++i) {
+        writes[i] = {VK_STRUCTURE_TYPE_WRITE_DESCRIPTOR_SET};
+        writes[i].dstSet = set_;
+        writes[i].dstBinding = i;
+        writes[i].descriptorCount = 1;
+        writes[i].descriptorType = bindings[i].descriptorType;
+    }
+    writes[0].pImageInfo = &image;
+    writes[1].pBufferInfo = &buffer;
+    vkUpdateDescriptorSets(device, layout.bindingCount, writes.data(), 0, nullptr);
     return true;
 }
 
@@ -406,6 +440,10 @@ void Renderer::destroy() {
     if (textureView_ != VK_NULL_HANDLE) vkDestroyImageView(device, textureView_, nullptr);
     if (texture_ != VK_NULL_HANDLE) vmaDestroyImage(context_->allocator(), texture_, textureAlloc_);
     if (instances_ != VK_NULL_HANDLE) vmaDestroyBuffer(context_->allocator(), instances_, instancesAlloc_);
+    if (table_ != VK_NULL_HANDLE) vmaDestroyBuffer(context_->allocator(), table_, tableAlloc_);
+    table_ = VK_NULL_HANDLE;
+    tableData_ = nullptr;
+    tableSize_ = 0;
     pipeline_ = VK_NULL_HANDLE;
     cache_ = VK_NULL_HANDLE;
     pipelineLayout_ = VK_NULL_HANDLE;

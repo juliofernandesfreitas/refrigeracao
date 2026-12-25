@@ -18,7 +18,16 @@ namespace refsim::render2d {
 
 inline constexpr float kShapeCapsule = 0.0F;
 inline constexpr float kShapeBox = 1.0F;
-inline constexpr float kShapeGlyph = 2.0F;
+inline constexpr float kShapeGlyph = 2.0F;  // criada no motor; nunca vem no arquivo
+inline constexpr float kShapeArc = 3.0F;
+inline constexpr float kShapeQuad = 4.0F;
+/** Acabamentos 0..5 (MATERIAL em pintorCena.ts): so aparencia. */
+inline constexpr float kLastMaterial = 5.0F;
+/** Tabela de movimentos (src/mecanismos): quadros por ciclo e numeros por quadro. */
+inline constexpr std::uint32_t kSamples = 128;
+inline constexpr std::uint32_t kChannels = 8;
+/** Niveis de fidelidade do modelo tecnico, na ordem do contrato. */
+inline constexpr std::uint32_t kLastLevel = 3;
 
 /** Uma instancia, no mesmo layout do arquivo e do buffer de vertices. */
 struct Shape {
@@ -27,8 +36,17 @@ struct Shape {
     float color[4];
     float color2[4];  // glifo: retangulo no atlas (u0, v0, u1, v1)
     float tau0, tau1, f0, f1;
+    float p[4];  // caixa: angulo; arco: inicio e varredura; quadrilatero: terceiro e quarto vertices
+    float movement, movementScale, pivotX, pivotY;  // movement: 1 + indice na tabela; 0 = parada
+    float material, hatch, part, reserved;          // part: 1 + indice em Scene::parts; 0 = sem identificacao
 };
-static_assert(sizeof(Shape) == 80);
+static_assert(sizeof(Shape) == 128);
+
+/** Regiao que identifica uma peca para a interacao (o toque e da interface, ainda por fazer). */
+struct Area {
+    std::uint32_t part = 0;  // 1 + indice em Scene::parts
+    float x = 0.0F, y = 0.0F, w = 0.0F, h = 0.0F;
+};
 
 struct Label {
     float x = 0.0F, y = 0.0F, size = 0.0F;
@@ -45,12 +63,19 @@ struct Scene {
     float huntEnd = 0.0F, huntAmplitude = 0.0F, huntPeriod = 0.0F;
     std::vector<Shape> shapes;
     std::vector<Label> labels;
+    std::vector<std::string> parts;  // identificadores do modelo tecnico
+    std::vector<Area> areas;
+    std::vector<std::uint32_t> levels;  // nivel de fidelidade de cada movimento
+    std::vector<float> table;           // movimentos x kSamples x kChannels
 };
 
-inline constexpr std::uint32_t kSceneVersion = 2;
+inline constexpr std::uint32_t kSceneVersion = 3;
 inline constexpr std::uint32_t kMaxShapes = 8000;
 inline constexpr std::uint32_t kMaxLabels = 200;
 inline constexpr std::uint32_t kMaxLabelBytes = 200;
+inline constexpr std::uint32_t kMaxParts = 200;
+inline constexpr std::uint32_t kMaxAreas = 200;
+inline constexpr std::uint32_t kMaxMovements = 64;
 
 /** `false` deixa `scene` vazia e explica em `error`. */
 inline bool decodeScene(std::span<const std::uint8_t> bytes, Scene& scene, std::string& error) {
@@ -75,13 +100,24 @@ inline bool decodeScene(std::span<const std::uint8_t> bytes, Scene& scene, std::
         return true;
     };
     auto word = [&](std::uint32_t& target) { return read(&target, sizeof(target)); };
+    // Texto precedido do tamanho e completado ate multiplo de 4.
+    auto text = [&](std::string& target, std::uint32_t length) {
+        const std::size_t padded = (static_cast<std::size_t>(length) + 3U) & ~std::size_t{3};
+        if (padded > bytes.size() - offset) return false;
+        target.assign(reinterpret_cast<const char*>(bytes.data() + offset), length);
+        offset += padded;
+        return true;
+    };
 
     char magic[4] = {};
-    std::uint32_t version = 0, shapeCount = 0, labelCount = 0;
+    std::uint32_t version = 0, shapeCount = 0, labelCount = 0, partCount = 0, areaCount = 0, movementCount = 0;
     if (!read(magic, 4) || std::memcmp(magic, "RSC1", 4) != 0) return fail("cena_sem_assinatura");
     if (!word(version) || version != kSceneVersion) return fail("cena_de_outra_versao");
     float head[16] = {};  // largura, altura, fundo, halo, periodo, hunting (3), volta, reservado
-    if (!floats(head, 16) || !word(shapeCount) || !word(labelCount)) return fail("cena_truncada");
+    if (!floats(head, 16) || !word(shapeCount) || !word(labelCount) || !word(partCount) || !word(areaCount) ||
+        !word(movementCount)) {
+        return fail("cena_truncada");
+    }
     scene.width = head[0];
     scene.height = head[1];
     std::copy_n(head + 2, 4, scene.background);
@@ -94,12 +130,24 @@ inline bool decodeScene(std::span<const std::uint8_t> bytes, Scene& scene, std::
         !(scene.pulsePeriod > 0.0F) || (scene.huntAmplitude != 0.0F && !(scene.huntPeriod > 0.0F))) {
         return fail("cena_com_medidas_invalidas");
     }
-    if (shapeCount > kMaxShapes || labelCount > kMaxLabels) return fail("cena_grande_demais");
+    if (shapeCount > kMaxShapes || labelCount > kMaxLabels || partCount > kMaxParts || areaCount > kMaxAreas ||
+        movementCount > kMaxMovements) {
+        return fail("cena_grande_demais");
+    }
     if (static_cast<std::size_t>(shapeCount) * sizeof(Shape) > bytes.size() - offset) return fail("cena_truncada");
     scene.shapes.resize(shapeCount);
     for (Shape& shape : scene.shapes) {
         if (!floats(shape.geom, sizeof(Shape) / sizeof(float))) return fail("cena_truncada");
-        if (shape.kind != kShapeCapsule && shape.kind != kShapeBox) return fail("cena_com_forma_desconhecida");
+        if (shape.kind != kShapeCapsule && shape.kind != kShapeBox && shape.kind != kShapeArc &&
+            shape.kind != kShapeQuad) {
+            return fail("cena_com_forma_desconhecida");
+        }
+        // Os indices vem como numero: precisam ser inteiros e apontar para algo que o arquivo declara.
+        auto index = [](float value, float last) { return value >= 0.0F && value <= last && value == std::floor(value); };
+        if (!index(shape.movement, static_cast<float>(movementCount)) || !index(shape.material, kLastMaterial) ||
+            !index(shape.part, static_cast<float>(partCount)) || !(shape.hatch >= 0.0F)) {
+            return fail("cena_com_indice_invalido");
+        }
     }
     scene.labels.resize(labelCount);
     for (Label& label : scene.labels) {
@@ -112,10 +160,34 @@ inline bool decodeScene(std::span<const std::uint8_t> bytes, Scene& scene, std::
         label.size = place[2];
         label.align = align & 0xFFU;
         label.halo = (align & 0x100U) != 0U;
-        const std::size_t padded = (static_cast<std::size_t>(length) + 3U) & ~std::size_t{3};
-        if (padded > bytes.size() - offset) return fail("cena_truncada");
-        label.text.assign(reinterpret_cast<const char*>(bytes.data() + offset), length);
-        offset += padded;
+        if (!text(label.text, length)) return fail("cena_truncada");
+    }
+    scene.parts.resize(partCount);
+    for (std::string& part : scene.parts) {
+        std::uint32_t length = 0;
+        if (!word(length)) return fail("cena_truncada");
+        if (length == 0 || length > kMaxLabelBytes) return fail("cena_com_parte_invalida");
+        if (!text(part, length)) return fail("cena_truncada");
+    }
+    scene.areas.resize(areaCount);
+    for (Area& area : scene.areas) {
+        float box[4] = {};
+        if (!word(area.part) || !floats(box, 4)) return fail("cena_truncada");
+        if (area.part == 0 || area.part > partCount || !(box[2] > 0.0F) || !(box[3] > 0.0F)) {
+            return fail("cena_com_area_invalida");
+        }
+        area.x = box[0];
+        area.y = box[1];
+        area.w = box[2];
+        area.h = box[3];
+    }
+    constexpr std::size_t kTrack = static_cast<std::size_t>(kSamples) * kChannels;
+    scene.levels.resize(movementCount);
+    scene.table.resize(movementCount * kTrack);
+    for (std::uint32_t i = 0; i < movementCount; ++i) {
+        if (!word(scene.levels[i])) return fail("cena_truncada");
+        if (scene.levels[i] > kLastLevel) return fail("cena_com_movimento_invalido");
+        if (!floats(scene.table.data() + i * kTrack, kTrack)) return fail("cena_truncada");
     }
     if (!finite) return fail("cena_com_numero_invalido");
     if (offset != bytes.size()) return fail("cena_com_sobra");

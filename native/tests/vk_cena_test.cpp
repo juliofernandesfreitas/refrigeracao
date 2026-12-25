@@ -1,4 +1,5 @@
 // Cena do simulador (RSC1): contrato com o TypeScript, entradas invalidas, leiaute do texto e camera.
+#include <algorithm>
 #include <cstring>
 #include <fstream>
 #include <iterator>
@@ -53,7 +54,7 @@ void testRejectsBadInput() {
     bad[0] = 'X';
     CHECK(rejected(bad));
     bad = good;
-    put(bad, 4, std::uint32_t{1});  // versao anterior
+    put(bad, 4, std::uint32_t{2});  // versao anterior
     CHECK(rejected(bad));
     bad = good;
     put(bad, 8, 0.0F);  // largura
@@ -62,8 +63,48 @@ void testRejectsBadInput() {
     put(bad, 72, std::uint32_t{0xFFFFFFFF});  // contagem que estouraria
     CHECK(rejected(bad));
     bad = good;
-    put(bad, 80, std::numeric_limits<float>::quiet_NaN());
+    put(bad, 92, std::numeric_limits<float>::quiet_NaN());  // primeiro numero da primeira forma
     CHECK(rejected(bad));
+    for (const std::size_t count : {80U, 84U, 88U}) {  // partes, areas, movimentos
+        bad = good;
+        put(bad, count, std::uint32_t{0xFFFFFFFF});
+        CHECK(rejected(bad));
+    }
+    // Indices que apontam para fora: tipo, movimento, material e parte da primeira forma.
+    for (const std::size_t field : {4U, 24U, 28U, 30U}) {
+        bad = good;
+        put(bad, 92 + field * 4, 999.0F);
+        CHECK(rejected(bad));
+        put(bad, 92 + field * 4, -1.0F);
+        CHECK(rejected(bad));
+    }
+    bad = good;
+    put(bad, 92 + 4 * 4, 2.0F);  // letra nao vem no arquivo
+    CHECK(rejected(bad));
+}
+
+void testDecodeIdentification() {
+    Scene scene;
+    std::string error;
+    CHECK(render2d::decodeScene(reference(), scene, error));
+    auto has = [&](const char* id) { return std::find(scene.parts.begin(), scene.parts.end(), id) != scene.parts.end(); };
+    CHECK(has("condensador"));
+    CHECK(has("compressor.pistao"));
+    CHECK(has("medicao.sc"));
+    CHECK(scene.areas.size() > 10);
+    for (const render2d::Area& area : scene.areas) {
+        CHECK(area.part >= 1 && area.part <= scene.parts.size());
+        CHECK(area.w > 0.0F && area.h > 0.0F);
+    }
+    // Compressor em corte: pistao, manivela, biela (cinematicos), gas e duas valvulas (ilustrativos).
+    CHECK(scene.levels == (std::vector<std::uint32_t>{1, 1, 1, 0, 0, 0}));
+    CHECK(scene.table.size() == 6U * render2d::kSamples * render2d::kChannels);
+    CHECK(sizeof(render2d::Shape) == 128);
+    // Nivel de fidelidade desconhecido recusa a cena.
+    auto bad = reference();
+    put(bad, bad.size() - (1U + render2d::kSamples * render2d::kChannels) * 4U, std::uint32_t{9});
+    CHECK(!render2d::decodeScene(bad, scene, error));
+    CHECK(scene.shapes.empty() && scene.parts.empty() && scene.areas.empty() && scene.table.empty());
 }
 
 void testLabelLayout() {
@@ -120,6 +161,7 @@ void testCameraWithSceneWorld() {
 int main() {
     testDecodeReference();
     testRejectsBadInput();
+    testDecodeIdentification();
     testLabelLayout();
     testCameraWithSceneWorld();
     return test::summary("vk_cena_test");

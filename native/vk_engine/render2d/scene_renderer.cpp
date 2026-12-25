@@ -18,6 +18,9 @@ struct Push {
 static_assert(sizeof(Push) <= Renderer::kMaxPushBytes);
 static_assert(sizeof(kFonteSdfAtlas) == static_cast<std::size_t>(fonte::kLargura) * fonte::kAltura);
 
+/** Tamanho do maior conjunto de movimentos: o buffer nasce com ele e nunca precisa ser trocado. */
+constexpr std::size_t kTableCapacity = std::size_t{kMaxMovements} * kSamples * kChannels * sizeof(float);
+
 /** Depois das formas, o texto de cada rotulo: primeiro o halo inteiro, depois as letras. */
 Scene withLetters(Scene scene) {
     std::vector<Shape> letters;
@@ -36,6 +39,7 @@ SceneRenderer::SceneRenderer(const Scene& scene) : scene_(withLetters(scene)) {}
 bool SceneRenderer::update(const Scene& scene) {
     Scene next = withLetters(scene);
     if (!replaceInstances(next.shapes.data(), static_cast<std::uint32_t>(next.shapes.size()))) return false;
+    if (!writeTable(next.table.data(), next.table.size() * sizeof(float))) return false;
     scene_ = std::move(next);  // fundo, halo, pulsos e hunting vao nas constantes de cada quadro
     return true;
 }
@@ -45,12 +49,16 @@ bool SceneRenderer::createResources() {
                         kFonteSdfAtlas, VK_SAMPLER_ADDRESS_MODE_CLAMP_TO_EDGE})) {
         return false;
     }
+    if (!createTable(scene_.table.data(), scene_.table.size() * sizeof(float), kTableCapacity)) return false;
     return createInstances({scene_.shapes.data(), sizeof(Shape), static_cast<std::uint32_t>(scene_.shapes.size()),
                             {{0, 0, VK_FORMAT_R32G32B32A32_SFLOAT, offsetof(Shape, geom)},
                              {1, 0, VK_FORMAT_R32G32B32A32_SFLOAT, offsetof(Shape, kind)},
                              {2, 0, VK_FORMAT_R32G32B32A32_SFLOAT, offsetof(Shape, color)},
                              {3, 0, VK_FORMAT_R32G32B32A32_SFLOAT, offsetof(Shape, color2)},
-                             {4, 0, VK_FORMAT_R32G32B32A32_SFLOAT, offsetof(Shape, tau0)}}});
+                             {4, 0, VK_FORMAT_R32G32B32A32_SFLOAT, offsetof(Shape, tau0)},
+                             {5, 0, VK_FORMAT_R32G32B32A32_SFLOAT, offsetof(Shape, p)},
+                             {6, 0, VK_FORMAT_R32G32B32A32_SFLOAT, offsetof(Shape, movement)},
+                             {7, 0, VK_FORMAT_R32G32B32A32_SFLOAT, offsetof(Shape, material)}}});
 }
 
 VkClearColorValue SceneRenderer::clearColor() const {
