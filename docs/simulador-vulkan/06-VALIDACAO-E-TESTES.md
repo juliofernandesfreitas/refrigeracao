@@ -236,3 +236,29 @@ Ambiente: contêiner remoto, Vulkan por *software* (lavapipe). **Nada executado 
 Os testes novos cobrem: peça sob o ponto (menor área, folga, fora de tudo); moldura no tema claro e escuro e com a mesma espessura em zoom 1 e 4; toque com zoom e deslocamento, depois de giro e de troca de cena; duplo toque sem escolher; inspeção guardando e devolvendo o enquadramento; PoC sem peças; toque simples, duplo, arrasto e cancelamento no Kotlin; posição do cartão em retrato e paisagem; cartão de toda peça tocável em 6 equipamentos e todos os cenários; cena de inspeção nos dois arranjos; eventos da ponte.
 
 **Não executado nesta sessão:** `assembleRelease` (a CI faz no *push*), a tela nativa em si (cartão, botões e voltar só foram compilados), leitor de tela, aparelho real e desempenho. A prévia enviada ao proprietário usa o renderizador real para o desenho; o cartão nela é uma simulação em HTML.
+
+---
+
+## APK de teste da V0.2 2A a 2B.3 (2026-12-25)
+
+Autorizado pelo proprietário. Montado de `00e3cd9` por `tools/simulador/apk-vulkan-teste.sh V0.2-Parte2B3`.
+
+| Item | Valor |
+|---|---|
+| Arquivo | `Refrigeração-Vulkan-V0.2-Parte2B3-TESTE.apk` (50 MB) |
+| Versão | `versionCode` 26122519, `versionName` 0.2.26122519 |
+| `applicationId` | `app.refrigeracao.campo.vulkanteste`, nome "Refrigeração Vulkan" |
+| Certificado | mesmo dos anteriores (SHA-256 `b5b57f1f…6190a`), assinatura v2 |
+| SHA-256 do arquivo | `3140f708b5f8f82272cc64056942c475ed53093fc7b7e9a9605618b6bd79516d` |
+
+Conferido no computador: identificador, versão, certificado, as cinco funções JNI da 2B.3 na `.so` `arm64-v8a`, textos do cartão no pacote web e `auditar-apk.sh` aprovada. A cena é a versão 3 na web e no motor, e o app de teste não se atualiza pela `main`. **Não instalado em aparelho por nós.**
+
+**Roteiro de teste no aparelho:**
+
+1. Instalar por cima do "Refrigeração Vulkan" anterior, sem desinstalar; o app oficial não muda.
+2. Consulta → Simulador → "Abrir simulador em Vulkan (Lab)": desenho e movimento do compressor.
+3. Tocar em compressor, condensador, filtro, VET, bulbo, pressostato e SH/SC: moldura e cartão; tocar fora fecha.
+4. Duplo toque dá zoom sem abrir cartão; arrasto e pinça não selecionam; com zoom, o toque continua certo.
+5. "Inspecionar" e "Voltar ao circuito"; voltar do Android: cartão, inspeção, tela.
+6. Girar com cartão e com inspeção abertos; "Centralizar"; ir para segundo plano e voltar.
+7. Mudar equipamento e cenário e reabrir; ligar "Explicar ao Cliente" e tocar numa peça.

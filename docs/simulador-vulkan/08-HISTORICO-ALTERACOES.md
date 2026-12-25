@@ -362,3 +362,13 @@ Autorizada pelo proprietário, **exclusivamente** a 2B.3. Decisão em ADR-021; d
 - **Conferir no futuro APK de teste:** acerto do toque em peças pequenas (bulbo, sondas, pressostatos); posição e altura do cartão em pé e deitado; demora do cartão em relação ao duplo toque; ordem do voltar do Android; enquadramento e legibilidade da inspeção; espessura da moldura; girar o aparelho com cartão ou inspeção abertos; segundo plano; TalkBack.
 - **Destaque:** o proprietário escolheu a moldura (opção A, a implementada) em 2026-12-25.
 - **Próximo passo:** 2B.4 só com autorização.
+
+---
+
+## [APK de teste da V0.2 2A a 2B.3] — 2026-12-25
+
+Autorizado pelo proprietário, exclusivamente o APK de teste independente. `versionCode` 26122519, de `00e3cd9`, mesma identidade e mesma chave dos anteriores; detalhes e roteiro em [`06`](./06-VALIDACAO-E-TESTES.md).
+
+- **Sem:** merge na `main`, publicação do app oficial, entrada em `novidades.ts` e 2B.4.
+- **Não verificado:** instalação e uso em aparelho.
+- **Próximo passo:** relato do proprietário sobre o roteiro de teste.

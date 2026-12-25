@@ -81,6 +81,7 @@ Telas do simulador entram no HTML offline: rodar `montar.mjs` antes do PR.
 
 ## 9. Resultados dos Testes
 
+- **APK de teste 26122519 (2026-12-25):** 2A a 2B.3, de `00e3cd9`; conferido no computador, entregue ao proprietário, aguarda teste no aparelho ([`06`](./06-VALIDACAO-E-TESTES.md)).
 - **V0.2 2B.3 (2026-12-25):** `npm test` 1311/1311, `npm run build`, `ctest` 8/8, testes Kotlin, lint e `assembleDebug` aprovados; `assembleRelease` só pela CI ([`06`](./06-VALIDACAO-E-TESTES.md)).
 - **V0.2 2B.2 (2026-12-25):** `npm test` 1292/1292, `npm run build` e `ctest` 8/8 aprovados; comparação de pixels com a versão 2 ([`06`](./06-VALIDACAO-E-TESTES.md)). Android montado só pela CI.
 - **V0.2 2B.1 (2026-12-25):** testes do modelo técnico e do simulador 339/339, `tsc` e `npm run build` aprovados; suíte inteira, `ctest` e Gradle não repetidos (código deles não mudou).
@@ -151,7 +152,7 @@ Formalizadas em [`05-DECISOES-TECNICAS.md`](./05-DECISOES-TECNICAS.md) (ADR-001 
 Nada em execução. Ficam com o **proprietário**, quando quiser:
 
 1. Conferir no aparelho a paisagem, o giro, as animações e o segundo plano.
-2. Autorizar ou não um **APK de teste** com o motor novo, para conferir a 2B.2 e a 2B.3 no aparelho.
+2. Instalar o **APK de teste 26122519** e relatar o roteiro de [`06`](./06-VALIDACAO-E-TESTES.md) (2B.2 e 2B.3 no aparelho).
 3. Decidir sobre o PR 157 (relatório da `REV-07`).
 4. Autorizar ou não a **2B.4**, que começa por prévia dos desenhos ([plano](./planos/2026-12-25-v02-parte2b.md) §7).
 
