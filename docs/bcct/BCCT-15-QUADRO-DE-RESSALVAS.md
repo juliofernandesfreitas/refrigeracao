@@ -1,10 +1,10 @@
 # BCCT-15 · Quadro de Ressalvas Científicas e Técnicas
 
-**Base de Conhecimento Científico e Técnico (BCCT)** · versão 1.6 · 2026-12-25
+**Base de Conhecimento Científico e Técnico (BCCT)** · versão 1.7 · 2026-12-25
 
 | Campo | Valor |
 |---|---|
-| Situação | **Aprovado pelo Júlio em 2026-12-23**, com as prioridades propostas. Auditoria externa concluída no mesmo dia, com aprovação condicionada aos ajustes da seção 8. Correções autorizadas: só as da seção 8. A etapa R não foi iniciada |
+| Situação | **Aprovado pelo Júlio em 2026-12-23**, com as prioridades propostas. Auditoria externa concluída no mesmo dia, com aprovação condicionada aos ajustes da seção 8. Correções autorizadas: só as da seção 8 e, na etapa R, a RSV-0077 e a RSV-0079. Etapa R: Fase 1 (contratos) encerrada |
 | Origem | Pedido do Júlio de 2026-12-23, com o documento “BCCT — Quadro de Ressalvas Científicas e Técnicas”, rev. 01 (consolidação das auditorias até a correção do ACH-27) |
 | Onde fica | Cartões em [`ressalvas/cartoes/`](ressalvas/cartoes/); quadro gerado em [`ressalvas/quadro.md`](ressalvas/quadro.md), [`ressalvas/quadro.json`](ressalvas/quadro.json) e [`ressalvas/painel.html`](ressalvas/painel.html); esquema em [`ressalvas/ressalva.schema.json`](ressalvas/ressalva.schema.json); código em `tools/bcct/ressalvas.ts`; testes em `tests/bcct/ressalvas.test.ts`, com o retrato entregue à auditoria em `tests/bcct/fixtures/ressalvas-entregues-a-auditoria.json` |
 | Código do app alterado | O quadro não entra no app. Na auditoria externa, mudou um título na tela do diagnóstico (RSV-0045, seção 8) |
@@ -240,3 +240,4 @@ O Júlio informou que a auditoria externa do quadro foi concluída, com aprovaç
 | 1.4 | 2026-12-25 | Fase 0 da etapa R: RSV-0077 (PRs da BCCT sem CI), RSV-0078 (documentos citam 26 fluidos) e RSV-0079 (rótulo da etapa L no Observatório) abertas; evento na RSV-0067. Nenhum estado mudou |
 | 1.5 | 2026-12-25 | Fase 1 da etapa R: RSV-0077 e RSV-0079 passam a “Corrigida — aguardando reverificação” |
 | 1.6 | 2026-12-25 | RSV-0072: alcance da auditoria externa confirmado pelo Júlio (`2640281`), sem reexecução independente da suíte. Título e condições ampliados para o pacote do quadro; o título era “Escopo da auditoria externa por IA nos pacotes L e ACH-27”. Nenhum estado mudou |
+| 1.7 | 2026-12-25 | Aceite dos contratos da etapa R: RSV-0080 a RSV-0087 abertas (GRZ que faltam, Wilson 1927, autoria e lacre declarados, casos de borda A1 a A7 da R-B, falhas esperadas no Observatório); evento na RSV-0067. Cabeçalho: antes, “A etapa R não foi iniciada” |

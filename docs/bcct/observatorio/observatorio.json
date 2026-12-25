@@ -10206,13 +10206,13 @@
     "fichas": 3
    },
    "testes": {
-    "total": 1447,
-    "passaram": 1447,
+    "total": 1624,
+    "passaram": 1624,
     "falharam": 0,
-    "bcct": 339,
+    "bcct": 516,
     "adversariais": 132,
-    "arquivos": 103,
-    "duracao_s": 28.59,
+    "arquivos": 108,
+    "duracao_s": 37.42,
     "procedencia": "npm test (vitest com o relatório JSON) medido por tools/bcct/gerar.mjs em 2026-12-25, neste computador; adversariais = tests/bcct/adversariais.test.ts, tests/bcct/complementacao.test.ts, tests/bcct/correcoes-l.test.ts; a duração é a do vitest e não descreve o celular"
    }
   }
@@ -10393,17 +10393,17 @@
     {
      "campo": "total",
      "antes": 1136,
-     "depois": 1447
+     "depois": 1624
     },
     {
      "campo": "bcct",
      "antes": 298,
-     "depois": 339
+     "depois": 516
     },
     {
      "campo": "arquivos",
      "antes": 82,
-     "depois": 103
+     "depois": 108
     }
    ]
   }

@@ -24,7 +24,7 @@ evidencias:
   local: docs/bcct/BCCT-14-RELATORIO-DA-FASE-1.md §6.3
   nota: 'continua: decisão da etapa R'
 criterio_de_encerramento: Oráculos e casos separados; versão, origem e critérios congelados antes de alterar algoritmo.
-proxima_acao: Aguardar a etapa R (não iniciada).
+proxima_acao: Lacrar o primeiro conjunto quando houver casos, com guarda do Júlio.
 etapa_prevista: Etapa R
 responsavel: Júlio (decisão); execução a definir
 dependencias: []
@@ -44,5 +44,8 @@ historico:
   estado: Planejada
 - data: '2026-12-25'
   evento: 'Planejamento da etapa R (BCCT-16 §5.2). O repositório é público e os agentes o leem inteiro, então caso reservado não pode ficar nele. Proposta de guarda fora do repositório, com lacre por hash; decisão do Júlio pendente.'
+  estado: Planejada
+- data: '2026-12-25'
+  evento: 'O Júlio aprovou a guarda fora do repositório, com o conjunto vazio no início, e aceitou o formato do lacre (contrato C7, versão 0.2). Nenhum lacre real foi criado. O estado não mudou.'
   estado: Planejada
 atualizado: '2026-12-25'

@@ -14,19 +14,19 @@
 
 | Grupo | Cartões |
 |---|---:|
-| Pendências abertas | 46 |
+| Pendências abertas | 54 |
 | Corrigidas, aguardando reverificação | 30 |
 | Limitações aceitas ou documentadas | 3 |
 | Histórico resolvido (corrigidas e reverificadas) | 0 |
-| **Cartões ativos** | **79** |
+| **Cartões ativos** | **87** |
 | Agrupados em outro cartão (fora da soma) | 0 |
 
-IDs históricos distintos vinculados aos cartões ativos: 85.
+IDs históricos distintos vinculados aos cartões ativos: 92.
 
 | Estado | Cartões |
 |---|---:|
 | A confirmar | 8 |
-| Aberta | 36 |
+| Aberta | 44 |
 | Em investigação | 0 |
 | Planejada | 2 |
 | Em correção | 0 |
@@ -37,18 +37,18 @@ IDs históricos distintos vinculados aos cartões ativos: 85.
 
 | Prioridade | Pendências abertas | Aguardando reverificação | Limitações aceitas | Resolvidas | Total |
 |---|---:|---:|---:|---:|---:|
-| alta | 14 | 16 | 0 | 0 | 30 |
-| média | 24 | 12 | 1 | 0 | 37 |
-| baixa | 8 | 2 | 2 | 0 | 12 |
+| alta | 15 | 16 | 0 | 0 | 31 |
+| média | 29 | 12 | 1 | 0 | 42 |
+| baixa | 10 | 2 | 2 | 0 | 14 |
 
 | Categoria | Pendências abertas | Aguardando reverificação | Limitações aceitas | Resolvidas | Total |
 |---|---:|---:|---:|---:|---:|
-| software/compilador | 6 | 10 | 1 | 0 | 17 |
-| metodologia de validação | 6 | 7 | 1 | 0 | 14 |
-| dados e fontes | 9 | 0 | 0 | 0 | 9 |
-| metrologia | 4 | 5 | 0 | 0 | 9 |
-| observatório | 6 | 2 | 1 | 0 | 9 |
-| revisão/governança | 4 | 3 | 0 | 0 | 7 |
+| software/compilador | 8 | 10 | 1 | 0 | 19 |
+| metodologia de validação | 7 | 7 | 1 | 0 | 15 |
+| dados e fontes | 11 | 0 | 0 | 0 | 11 |
+| metrologia | 5 | 5 | 0 | 0 | 10 |
+| observatório | 7 | 2 | 1 | 0 | 10 |
+| revisão/governança | 5 | 3 | 0 | 0 | 8 |
 | ciência | 5 | 1 | 0 | 0 | 6 |
 | diagnóstico | 4 | 0 | 0 | 0 | 4 |
 | interface | 1 | 2 | 0 | 0 | 3 |
@@ -56,7 +56,7 @@ IDs históricos distintos vinculados aos cartões ativos: 85.
 
 | Programa | Pendências abertas | Aguardando reverificação | Limitações aceitas | Resolvidas | Total |
 |---|---:|---:|---:|---:|---:|
-| Fase 1 (registro e ferramentas) | 22 | 27 | 3 | 0 | 52 |
+| Fase 1 (registro e ferramentas) | 30 | 27 | 3 | 0 | 60 |
 | Programa A | 19 | 0 | 0 | 0 | 19 |
 | App | 5 | 3 | 0 | 0 | 8 |
 
@@ -69,15 +69,15 @@ IDs históricos distintos vinculados aos cartões ativos: 85.
 | K+ final | 4 | 8 | 0 | 0 | 12 |
 | L | 10 | 4 | 1 | 0 | 15 |
 | ACH-27 | 3 | 2 | 0 | 0 | 5 |
-| R | 1 | 2 | 0 | 0 | 3 |
+| R | 9 | 2 | 0 | 0 | 11 |
 
 | Procedência | Pendências abertas | Aguardando reverificação | Limitações aceitas | Resolvidas | Total |
 |---|---:|---:|---:|---:|---:|
-| repositório | 29 | 18 | 2 | 0 | 49 |
+| repositório | 37 | 18 | 2 | 0 | 57 |
 | repositório e conversa | 8 | 12 | 1 | 0 | 21 |
 | conversa recuperada | 9 | 0 | 0 | 0 | 9 |
 
-## Pendências abertas (46)
+## Pendências abertas (54)
 
 | ID | Prioridade | Estado | Título | IDs históricos | Próxima ação |
 |---|---|---|---|---|---|
@@ -93,8 +93,9 @@ IDs históricos distintos vinculados aos cartões ativos: 85.
 | [RSV-0053](#rsv-0053) | alta | Aberta | 19 itens legados com confiabilidade D ou E usados pelo app | AL-01 | Pesquisa; depende de autorização. |
 | [RSV-0055](#rsv-0055) | alta | Aberta | TER-002 e TER-003 · Erro de interpolação e extrapolação não medido | TER-002, TER-003, MOD-0001, K-AUD-10 | Pesquisa; depende de autorização. |
 | [RSV-0066](#rsv-0066) | alta | Aberta | Revisão humana real e autorização: tudo em R0/A0 | K-AUD-07, AF-08, P-07 | Depende de revisores humanos. |
-| [RSV-0067](#rsv-0067) | alta | Planejada | Bancada reservada de casos CV | — | Aguardar a etapa R (não iniciada). |
+| [RSV-0067](#rsv-0067) | alta | Planejada | Bancada reservada de casos CV | — | Lacrar o primeiro conjunto quando houver casos, com guarda do Júlio. |
 | [RSV-0076](#rsv-0076) | alta | Aberta | ACH-02 · Na mesma tela, a lista de hipóteses e o simulador podem apontar causas diferentes | ACH-02 | Aguardar decisão do Júlio; não alterar regras de diagnóstico sem aprovação. |
+| [RSV-0080](#rsv-0080) | alta | Aberta | Faltam GRZ para congelar documentos da bancada | — | Decidir se a criação das GRZ entra na Fase 2, antes do primeiro congelamento. Criar GRZ cabe à R-A. |
 | [RSV-0002](#rsv-0002) | média | A confirmar | ACH-J02 · Promoção a E2 sem os requisitos documentais | ACH-J02 | Obter as sondas originais da auditoria da J e reexecutá-las contra o compilador atual (depende de autorização). |
 | [RSV-0005](#rsv-0005) | média | A confirmar | ACH-J05 · Experiência de campo sem método de confirmação | ACH-J05 | Obter as sondas originais da auditoria da J e reexecutá-las contra o compilador atual (depende de autorização). |
 | [RSV-0006](#rsv-0006) | média | A confirmar | ACH-J06 · Versões repetidas no histórico das entradas | ACH-J06 | Obter as sondas originais da auditoria da J e reexecutá-las contra o compilador atual (depende de autorização). |
@@ -119,6 +120,11 @@ IDs históricos distintos vinculados aos cartões ativos: 85.
 | [RSV-0064](#rsv-0064) | média | Aberta | Fontes citadas e ainda não consultadas diretamente | ASHRAE-SE-2004, CALLEN-1985, JCGM-101, GUILDNER-JOHNSON-JONES-1976, WAGNER-PRUSS-1993 | Pesquisa; depende de autorização. |
 | [RSV-0072](#rsv-0072) | média | Aberta | Escopo da auditoria externa por IA nos pacotes L, ACH-27 e do quadro | — | Definir quem reproduz (decisão do Júlio). |
 | [RSV-0078](#rsv-0078) | média | Aberta | Documentos da BCCT citam 26 fluidos; a tabela tem 240 | TER-001, ACH-15 | Aguardar autorização; decidir se entra na etapa R ou no Programa A. |
+| [RSV-0082](#rsv-0082) | média | Aberta | Autoria, transição do lacre e grau do oráculo reservado são declarados, não provados | — | Definir o procedimento antes de lacrar casos reais. |
+| [RSV-0083](#rsv-0083) | média | Aberta | Resultado superado: dois casos de borda (A1 e A3) | A1, A3 | Corrigir antes do primeiro documento real. |
+| [RSV-0085](#rsv-0085) | média | Aberta | Limite da métrica deduzido do nome erra em nomes compostos (A4 e A5) | A4, A5 | Propor o campo numa versão nova do C6, antes do primeiro resultado real. |
+| [RSV-0086](#rsv-0086) | média | Aberta | Comparação de unidades recusa pares corretos (A6 e A7) | A6, A7 | Corrigir junto com a RSV-0083. |
+| [RSV-0087](#rsv-0087) | média | Aberta | Observatório conta falha esperada como teste que passou | — | Corrigir junto com a RSV-0083. |
 | [RSV-0037](#rsv-0037) | baixa | Aberta | Tempo de execução medido em contêiner não descreve evolução nem o celular | — | Nenhuma até haver necessidade. |
 | [RSV-0054](#rsv-0054) | baixa | Aberta | CST-0001 e EQ-0002 · Classe dimensional genérica | CST-0001, EQ-0002, GRZ-0004 | Pesquisa; depende de autorização. |
 | [RSV-0058](#rsv-0058) | baixa | Aberta | IAPS Skeleton Tables 1985 não consultadas | IAPWS-SR1-86-1992 | Pesquisa; depende de autorização. |
@@ -127,6 +133,8 @@ IDs históricos distintos vinculados aos cartões ativos: 85.
 | [RSV-0065](#rsv-0065) | baixa | Aberta | Restrições e hipóteses em texto livre | KF-9 | Depende de autorização. |
 | [RSV-0068](#rsv-0068) | baixa | Planejada | Itens de aplicação sem esquema | J-12 | Não antecipar sem autorização. |
 | [RSV-0069](#rsv-0069) | baixa | Aberta | CAU com nomes curtos de sintomas e falhas | J-10 | Depende de autorização. |
+| [RSV-0081](#rsv-0081) | baixa | Aberta | Wilson (1927), fonte primária do intervalo, ainda não aberta | — | R-B abre a fonte quando houver acesso. |
+| [RSV-0084](#rsv-0084) | baixa | Aberta | Arquivo de contrato chamado só “-v1.yaml” é aceito (A2) | A2 | Corrigir junto com a RSV-0083. |
 
 ## Corrigidas, aguardando reverificação (30)
 
@@ -2215,7 +2223,7 @@ Nenhum cartão.
 | Condições de ocorrência | Casos com conjunto: reservado. |
 | Evidências | documento: docs/bcct/BCCT-14-RELATORIO-DA-FASE-1.md §2.7 (item 7); documento: docs/bcct/BCCT-14-RELATORIO-DA-FASE-1.md §6.3 (continua: decisão da etapa R) |
 | Critério de encerramento | Oráculos e casos separados; versão, origem e critérios congelados antes de alterar algoritmo. |
-| Próxima ação | Aguardar a etapa R (não iniciada). |
+| Próxima ação | Lacrar o primeiro conjunto quando houver casos, com guarda do Júlio. |
 | Etapa prevista | Etapa R |
 | Responsável | Júlio (decisão); execução a definir |
 | Dependências | — |
@@ -2225,7 +2233,7 @@ Nenhum cartão.
 | Autorização de uso | não se aplica |
 | Reverificação | nenhuma registrada |
 | Limitações residuais | — |
-| Histórico | 2026-12-23: Cartão criado na abertura do Quadro de Ressalvas, a partir do BCCT-Quadro-de-Ressalvas.md, rev. 01 (23/12/2026), conferido no repositório. [Planejada] · 2026-12-23: Prioridade proposta na criação do quadro aprovada pelo Júlio, junto com o quadro. O estado não mudou. [Planejada] · 2026-12-25: Planejamento da etapa R (BCCT-16 §5.2). O repositório é público e os agentes o leem inteiro, então caso reservado não pode ficar nele. Proposta de guarda fora do repositório, com lacre por hash; decisão do Júlio pendente. [Planejada] |
+| Histórico | 2026-12-23: Cartão criado na abertura do Quadro de Ressalvas, a partir do BCCT-Quadro-de-Ressalvas.md, rev. 01 (23/12/2026), conferido no repositório. [Planejada] · 2026-12-23: Prioridade proposta na criação do quadro aprovada pelo Júlio, junto com o quadro. O estado não mudou. [Planejada] · 2026-12-25: Planejamento da etapa R (BCCT-16 §5.2). O repositório é público e os agentes o leem inteiro, então caso reservado não pode ficar nele. Proposta de guarda fora do repositório, com lacre por hash; decisão do Júlio pendente. [Planejada] · 2026-12-25: O Júlio aprovou a guarda fora do repositório, com o conjunto vazio no início, e aceitou o formato do lacre (contrato C7, versão 0.2). Nenhum lacre real foi criado. O estado não mudou. [Planejada] |
 | Atualizado | 2026-12-25 |
 
 ### RSV-0068
@@ -2591,4 +2599,244 @@ Nenhum cartão.
 | Reverificação | nenhuma registrada |
 | Limitações residuais | O rótulo da etapa em andamento é fixo no código: esquecer de trocá-lo na etapa seguinte repete o defeito. |
 | Histórico | 2026-12-25: Aberto na Fase 0 da etapa R. [Aberta] · 2026-12-25: Corrigida no commit 4fa76ea, dentro da Fase 1 aberta pelo Júlio. [Corrigida — aguardando reverificação] |
+| Atualizado | 2026-12-25 |
+
+### RSV-0080
+
+**Faltam GRZ para congelar documentos da bancada**
+
+| Campo | Valor |
+|---|---|
+| IDs históricos e relacionados | — |
+| Origem | Contratos da Fase 1 da etapa R (guia, “Pendências de GRZ”) · 2026-12-25 · etapa R · procedência: repositório |
+| Categoria | dados e fontes |
+| Prioridade | alta (proposta na abertura do cartão) |
+| Estado | Aberta |
+| Programa | Fase 1 (registro e ferramentas) |
+| Descrição | O registro não tem GRZ para diferença de temperatura (superaquecimento, subresfriamento), pressão manométrica, diferença de pressão, corrente, tensão, potência elétrica, capacidade frigorífica, vazão mássica, COP e umidade. |
+| Impacto | Oráculo, incerteza ou resultado com esses eixos pode ser proposto, mas não congelado, e sem congelar não há resultado que valha. São as grandezas centrais do diagnóstico. |
+| Condições de ocorrência | Todo C2, C4 ou C6 com domínio nessas grandezas. |
+| Evidências | documento: docs/bcct/coordenacao/contratos.md (seção “Pendências de GRZ”); codigo: tools/bcct/bancada/contratos.ts (regra dominio-pendente) |
+| Critério de encerramento | GRZ necessárias à PQ-03 criadas no registro, com definição e fonte, e revisadas pela outra frente. |
+| Próxima ação | Decidir se a criação das GRZ entra na Fase 2, antes do primeiro congelamento. Criar GRZ cabe à R-A. |
+| Etapa prevista | Início da Fase 2 da etapa R, se o Júlio a liberar |
+| Responsável | Júlio (decisão) |
+| Dependências | — |
+| Verificação computacional | a regra dominio-pendente recusa o congelamento, com teste |
+| Validação empírica | nenhuma |
+| Revisão humana | nenhuma (R0) |
+| Autorização de uso | não se aplica |
+| Reverificação | nenhuma registrada |
+| Limitações residuais | — |
+| Histórico | 2026-12-25: Aberto no aceite dos contratos 0.2 (Fase 1 da etapa R). [Aberta] |
+| Atualizado | 2026-12-25 |
+
+### RSV-0081
+
+**Wilson (1927), fonte primária do intervalo, ainda não aberta**
+
+| Campo | Valor |
+|---|---|
+| IDs históricos e relacionados | — |
+| Origem | Resposta da R-A e revisões da R-B na Fase 1 da etapa R · 2026-12-25 · etapa R · procedência: repositório |
+| Categoria | dados e fontes |
+| Prioridade | baixa (proposta na abertura do cartão) |
+| Estado | Aberta |
+| Programa | Fase 1 (registro e ferramentas) |
+| Descrição | O intervalo de Wilson usado nos contratos cita a fonte primária como “a confirmar”. Nenhuma frente a abriu. |
+| Impacto | A citação não pode ser usada em documento congelado. A conta em si é conferida: os limites resolvem a equação que define o intervalo. |
+| Condições de ocorrência | Resultado C6 com intervalo de Wilson. |
+| Evidências | documento: docs/bcct/coordenacao/contratos.md (seção “Fundamentos conferidos”); documento: docs/bcct/coordenacao/revisoes/F1-contratos-v0.2-por-r-b.md (seção 4) |
+| Critério de encerramento | Fonte aberta e registrada em bcct/fontes/, com página conferida pela outra frente. |
+| Próxima ação | R-B abre a fonte quando houver acesso. |
+| Etapa prevista | Fase 2 da etapa R, se o Júlio a liberar |
+| Responsável | Júlio (decisão) |
+| Dependências | — |
+| Verificação computacional | teste confere a equação que define o intervalo, não a citação |
+| Validação empírica | nenhuma |
+| Revisão humana | nenhuma (R0) |
+| Autorização de uso | não se aplica |
+| Reverificação | nenhuma registrada |
+| Limitações residuais | — |
+| Histórico | 2026-12-25: Aberto no aceite dos contratos 0.2 (Fase 1 da etapa R). [Aberta] |
+| Atualizado | 2026-12-25 |
+
+### RSV-0082
+
+**Autoria, transição do lacre e grau do oráculo reservado são declarados, não provados**
+
+| Campo | Valor |
+|---|---|
+| IDs históricos e relacionados | — |
+| Origem | Contratos da Fase 1 da etapa R (guia, “Limites conhecidos”) · 2026-12-25 · etapa R · procedência: repositório |
+| Categoria | revisão/governança |
+| Prioridade | média (proposta na abertura do cartão) |
+| Estado | Aberta |
+| Programa | Fase 1 (registro e ferramentas) |
+| Descrição | O validador confere a forma do que o documento declara. Não prova quem o escreveu, que a versão 2 do lacre partiu da versão 1, quem viu os casos nem o grau de um oráculo reservado antes da abertura. |
+| Impacto | Uma declaração falsa, mas bem formada, passa. A independência do conjunto reservado depende do histórico do Git e da conferência na abertura. |
+| Condições de ocorrência | Documentos reais C2 a C7, sobretudo o lacre. |
+| Evidências | documento: docs/bcct/coordenacao/contratos.md (seção “Limites conhecidos”) |
+| Critério de encerramento | Procedimento de abertura do lacre definido, com conferência do arquivo e do histórico do Git, ou limitação aceita pelo Júlio. |
+| Próxima ação | Definir o procedimento antes de lacrar casos reais. |
+| Etapa prevista | Antes do primeiro lacre real |
+| Responsável | Júlio (decisão) |
+| Dependências | RSV-0067 |
+| Verificação computacional | nenhuma possível no documento isolado |
+| Validação empírica | nenhuma |
+| Revisão humana | nenhuma (R0) |
+| Autorização de uso | não se aplica |
+| Reverificação | nenhuma registrada |
+| Limitações residuais | Identificação documental não é autenticação criptográfica. |
+| Histórico | 2026-12-25: Aberto no aceite dos contratos 0.2 (Fase 1 da etapa R). [Aberta] |
+| Atualizado | 2026-12-25 |
+
+### RSV-0083
+
+**Resultado superado: dois casos de borda (A1 e A3)**
+
+| Campo | Valor |
+|---|---|
+| IDs históricos e relacionados | A1, A3 |
+| Origem | Checagem da R-B sobre os contratos 0.2 (commit 981cdfb) · 2026-12-25 · etapa R · procedência: repositório |
+| Categoria | software/compilador |
+| Prioridade | média (proposta na abertura do cartão) |
+| Estado | Aberta |
+| Programa | Fase 1 (registro e ferramentas) |
+| Descrição | A1: resultado superado com escore calibrado é recusado se a fonte do oráculo da calibração deixou de ser vigente, porque a tolerância não chega ao segundo nível. A3: resultado superado aceita domínio avaliado nulo, só com pendências, e não é comparado com o oráculo; o mesmo vale para local de fonte “a confirmar”. |
+| Impacto | A1 recusa documento correto. A3 deixa passar documento sem domínio, que não sustenta evidência vigente. |
+| Condições de ocorrência | C6 com situação superado. |
+| Evidências | teste: tests/bcct/adversariais-r/contratos.test.ts (A1 e A3, it.fails); documento: docs/bcct/coordenacao/revisoes/F1-checagem-n1-n7-por-r-b.md (seção 4) |
+| Critério de encerramento | Os dois casos corrigidos, com teste, e conferidos pela R-B. |
+| Próxima ação | Corrigir antes do primeiro documento real. |
+| Etapa prevista | Início da Fase 2 da etapa R, se o Júlio a liberar |
+| Responsável | Júlio (decisão) |
+| Dependências | — |
+| Verificação computacional | reproduzidos pela R-B e pela sessão integradora |
+| Validação empírica | nenhuma |
+| Revisão humana | nenhuma (R0) |
+| Autorização de uso | não se aplica |
+| Reverificação | nenhuma registrada |
+| Limitações residuais | — |
+| Histórico | 2026-12-25: Aberto no aceite dos contratos 0.2 (Fase 1 da etapa R). [Aberta] |
+| Atualizado | 2026-12-25 |
+
+### RSV-0084
+
+**Arquivo de contrato chamado só “-v1.yaml” é aceito (A2)**
+
+| Campo | Valor |
+|---|---|
+| IDs históricos e relacionados | A2 |
+| Origem | Checagem da R-B sobre os contratos 0.2 (commit 981cdfb) · 2026-12-25 · etapa R · procedência: repositório |
+| Categoria | software/compilador |
+| Prioridade | baixa (proposta na abertura do cartão) |
+| Estado | Aberta |
+| Programa | Fase 1 (registro e ferramentas) |
+| Descrição | A regra do nome exige o final “-v<versão>.yaml”, mas não um nome antes dele. |
+| Impacto | Nome que não identifica o documento. |
+| Condições de ocorrência | Documento real gravado sem nome-base. |
+| Evidências | teste: tests/bcct/adversariais-r/contratos.test.ts (A2, it.fails); documento: docs/bcct/coordenacao/revisoes/F1-checagem-n1-n7-por-r-b.md (seção 4) |
+| Critério de encerramento | Nome-base obrigatório, com teste. |
+| Próxima ação | Corrigir junto com a RSV-0083. |
+| Etapa prevista | Início da Fase 2 da etapa R, se o Júlio a liberar |
+| Responsável | Júlio (decisão) |
+| Dependências | — |
+| Verificação computacional | reproduzido pela R-B e pela sessão integradora |
+| Validação empírica | nenhuma |
+| Revisão humana | nenhuma (R0) |
+| Autorização de uso | não se aplica |
+| Reverificação | nenhuma registrada |
+| Limitações residuais | — |
+| Histórico | 2026-12-25: Aberto no aceite dos contratos 0.2 (Fase 1 da etapa R). [Aberta] |
+| Atualizado | 2026-12-25 |
+
+### RSV-0085
+
+**Limite da métrica deduzido do nome erra em nomes compostos (A4 e A5)**
+
+| Campo | Valor |
+|---|---|
+| IDs históricos e relacionados | A4, A5 |
+| Origem | Checagem da R-B sobre os contratos 0.2 (commit 981cdfb) · 2026-12-25 · etapa R · procedência: repositório |
+| Categoria | metodologia de validação |
+| Prioridade | média (proposta na abertura do cartão) |
+| Estado | Aberta |
+| Programa | Fase 1 (registro e ferramentas) |
+| Descrição | O validador deduz do nome se a métrica tem limite. A4: “brier-reducao-por-falha” e “rmse-reducao-relativa”, que podem ser negativas, são recusadas. A5: “rmse-razao” e “brier-multiclasse” negativos são aceitos. |
+| Impacto | Recusa resultado correto ou deixa passar valor impossível. A convenção de nomes do guia evita os casos, mas depende de quem escreve. |
+| Condições de ocorrência | C6 com métrica de nome composto. |
+| Evidências | teste: tests/bcct/adversariais-r/contratos.test.ts (A4 e A5, it.fails); codigo: tools/bcct/bancada/medidas.ts (limitesDaMetrica); documento: docs/bcct/coordenacao/revisoes/F1-checagem-n1-n7-por-r-b.md (seção 4) |
+| Critério de encerramento | Natureza da métrica declarada em campo próprio, e não deduzida do nome, com teste. |
+| Próxima ação | Propor o campo numa versão nova do C6, antes do primeiro resultado real. |
+| Etapa prevista | Início da Fase 2 da etapa R, se o Júlio a liberar |
+| Responsável | Júlio (decisão) |
+| Dependências | — |
+| Verificação computacional | reproduzidos pela R-B e pela sessão integradora |
+| Validação empírica | nenhuma |
+| Revisão humana | nenhuma (R0) |
+| Autorização de uso | não se aplica |
+| Reverificação | nenhuma registrada |
+| Limitações residuais | Até lá, seguir a convenção de nomes de contratos.md. |
+| Histórico | 2026-12-25: Aberto no aceite dos contratos 0.2 (Fase 1 da etapa R). [Aberta] |
+| Atualizado | 2026-12-25 |
+
+### RSV-0086
+
+**Comparação de unidades recusa pares corretos (A6 e A7)**
+
+| Campo | Valor |
+|---|---|
+| IDs históricos e relacionados | A6, A7 |
+| Origem | Checagem da R-B sobre os contratos 0.2 (commit 981cdfb) · 2026-12-25 · etapa R · procedência: repositório |
+| Categoria | metrologia |
+| Prioridade | média (proposta na abertura do cartão) |
+| Estado | Aberta |
+| Programa | Fase 1 (registro e ferramentas) |
+| Descrição | A6: g/cm3 com kg/L é recusado por arredondamento de ponto flutuante. A7: K com °C é recusado quando a grandeza não tem GRZ, embora passe com GRZ-0002. |
+| Impacto | Documento correto é recusado. Nenhum erro de escala passa por esta causa. |
+| Condições de ocorrência | C4 com unidade composta escrita de dois jeitos, ou temperatura sem GRZ. |
+| Evidências | teste: tests/bcct/adversariais-r/contratos.test.ts (A6 e A7, it.fails); codigo: tools/bcct/bancada/medidas.ts (mesmaEscala e problemaDaUnidade); documento: docs/bcct/coordenacao/revisoes/F1-checagem-n1-n7-por-r-b.md (seção 4) |
+| Critério de encerramento | Comparação com tolerância relativa e °C aceito na leitura de temperatura sem GRZ, com teste. |
+| Próxima ação | Corrigir junto com a RSV-0083. |
+| Etapa prevista | Início da Fase 2 da etapa R, se o Júlio a liberar |
+| Responsável | Júlio (decisão) |
+| Dependências | — |
+| Verificação computacional | reproduzidos pela R-B e pela sessão integradora |
+| Validação empírica | nenhuma |
+| Revisão humana | nenhuma (R0) |
+| Autorização de uso | não se aplica |
+| Reverificação | nenhuma registrada |
+| Limitações residuais | — |
+| Histórico | 2026-12-25: Aberto no aceite dos contratos 0.2 (Fase 1 da etapa R). [Aberta] |
+| Atualizado | 2026-12-25 |
+
+### RSV-0087
+
+**Observatório conta falha esperada como teste que passou**
+
+| Campo | Valor |
+|---|---|
+| IDs históricos e relacionados | — |
+| Origem | Regeneração do Observatório no aceite dos contratos 0.2 · 2026-12-25 · etapa R · procedência: repositório |
+| Categoria | observatório |
+| Prioridade | média (proposta na abertura do cartão) |
+| Estado | Aberta |
+| Programa | Fase 1 (registro e ferramentas) |
+| Descrição | A medição lê o relatório JSON do vitest, que marca it.fails como aprovado. Em 2026-12-25 o Observatório mostra 1624 testes que passaram; são 1617 e mais 7 falhas esperadas (A1 a A7). |
+| Impacto | O relatório parece sem pendência quando há lacunas conhecidas registradas em teste. |
+| Condições de ocorrência | Toda medição com it.fails na suíte. |
+| Evidências | documento: docs/bcct/observatorio/medicao-testes.json (campos total e passaram); codigo: tools/bcct/gerar.mjs (medição dos testes); teste: tests/bcct/adversariais-r/contratos.test.ts (sete it.fails) |
+| Critério de encerramento | Falhas esperadas contadas e mostradas à parte, com teste. |
+| Próxima ação | Corrigir junto com a RSV-0083. |
+| Etapa prevista | Início da Fase 2 da etapa R, se o Júlio a liberar |
+| Responsável | Júlio (decisão) |
+| Dependências | RSV-0083 |
+| Verificação computacional | comparado com a saída do npm test, que separa as duas contagens |
+| Validação empírica | nenhuma |
+| Revisão humana | nenhuma (R0) |
+| Autorização de uso | não se aplica |
+| Reverificação | nenhuma registrada |
+| Limitações residuais | — |
+| Histórico | 2026-12-25: Aberto no aceite dos contratos 0.2 (Fase 1 da etapa R). [Aberta] |
 | Atualizado | 2026-12-25 |

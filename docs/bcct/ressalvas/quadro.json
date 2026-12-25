@@ -4739,7 +4739,7 @@
     }
    ],
    "criterio_de_encerramento": "Oráculos e casos separados; versão, origem e critérios congelados antes de alterar algoritmo.",
-   "proxima_acao": "Aguardar a etapa R (não iniciada).",
+   "proxima_acao": "Lacrar o primeiro conjunto quando houver casos, com guarda do Júlio.",
    "etapa_prevista": "Etapa R",
    "responsavel": "Júlio (decisão); execução a definir",
    "dependencias": [],
@@ -4765,6 +4765,11 @@
     {
      "data": "2026-12-25",
      "evento": "Planejamento da etapa R (BCCT-16 §5.2). O repositório é público e os agentes o leem inteiro, então caso reservado não pode ficar nele. Proposta de guarda fora do repositório, com lacre por hash; decisão do Júlio pendente.",
+     "estado": "Planejada"
+    },
+    {
+     "data": "2026-12-25",
+     "evento": "O Júlio aprovou a guarda fora do repositório, com o conjunto vazio no início, e aceitou o formato do lacre (contrato C7, versão 0.2). Nenhum lacre real foi criado. O estado não mudou.",
      "estado": "Planejada"
     }
    ],
@@ -5564,22 +5569,471 @@
     }
    ],
    "atualizado": "2026-12-25"
+  },
+  {
+   "id": "RSV-0080",
+   "titulo": "Faltam GRZ para congelar documentos da bancada",
+   "ids_relacionados": [],
+   "origem": {
+    "fonte": "Contratos da Fase 1 da etapa R (guia, “Pendências de GRZ”)",
+    "data": "2026-12-25",
+    "etapa": "R",
+    "procedencia": "repositório"
+   },
+   "categoria": "dados e fontes",
+   "prioridade": "alta",
+   "prioridade_origem": "proposta na abertura do cartão",
+   "estado": "Aberta",
+   "programa": "Fase 1 (registro e ferramentas)",
+   "descricao": "O registro não tem GRZ para diferença de temperatura (superaquecimento, subresfriamento), pressão manométrica, diferença de pressão, corrente, tensão, potência elétrica, capacidade frigorífica, vazão mássica, COP e umidade.",
+   "impacto": "Oráculo, incerteza ou resultado com esses eixos pode ser proposto, mas não congelado, e sem congelar não há resultado que valha. São as grandezas centrais do diagnóstico.",
+   "condicoes": "Todo C2, C4 ou C6 com domínio nessas grandezas.",
+   "evidencias": [
+    {
+     "tipo": "documento",
+     "local": "docs/bcct/coordenacao/contratos.md",
+     "nota": "seção “Pendências de GRZ”"
+    },
+    {
+     "tipo": "codigo",
+     "local": "tools/bcct/bancada/contratos.ts",
+     "nota": "regra dominio-pendente"
+    }
+   ],
+   "criterio_de_encerramento": "GRZ necessárias à PQ-03 criadas no registro, com definição e fonte, e revisadas pela outra frente.",
+   "proxima_acao": "Decidir se a criação das GRZ entra na Fase 2, antes do primeiro congelamento. Criar GRZ cabe à R-A.",
+   "etapa_prevista": "Início da Fase 2 da etapa R, se o Júlio a liberar",
+   "responsavel": "Júlio (decisão)",
+   "dependencias": [],
+   "verificacao": {
+    "computacional": "a regra dominio-pendente recusa o congelamento, com teste",
+    "validacao_empirica": "nenhuma",
+    "revisao_humana": "nenhuma (R0)",
+    "autorizacao_uso": "não se aplica",
+    "reverificacao": "nenhuma registrada"
+   },
+   "limitacoes_residuais": [],
+   "historico": [
+    {
+     "data": "2026-12-25",
+     "evento": "Aberto no aceite dos contratos 0.2 (Fase 1 da etapa R).",
+     "estado": "Aberta"
+    }
+   ],
+   "atualizado": "2026-12-25"
+  },
+  {
+   "id": "RSV-0081",
+   "titulo": "Wilson (1927), fonte primária do intervalo, ainda não aberta",
+   "ids_relacionados": [],
+   "origem": {
+    "fonte": "Resposta da R-A e revisões da R-B na Fase 1 da etapa R",
+    "data": "2026-12-25",
+    "etapa": "R",
+    "procedencia": "repositório"
+   },
+   "categoria": "dados e fontes",
+   "prioridade": "baixa",
+   "prioridade_origem": "proposta na abertura do cartão",
+   "estado": "Aberta",
+   "programa": "Fase 1 (registro e ferramentas)",
+   "descricao": "O intervalo de Wilson usado nos contratos cita a fonte primária como “a confirmar”. Nenhuma frente a abriu.",
+   "impacto": "A citação não pode ser usada em documento congelado. A conta em si é conferida: os limites resolvem a equação que define o intervalo.",
+   "condicoes": "Resultado C6 com intervalo de Wilson.",
+   "evidencias": [
+    {
+     "tipo": "documento",
+     "local": "docs/bcct/coordenacao/contratos.md",
+     "nota": "seção “Fundamentos conferidos”"
+    },
+    {
+     "tipo": "documento",
+     "local": "docs/bcct/coordenacao/revisoes/F1-contratos-v0.2-por-r-b.md",
+     "nota": "seção 4"
+    }
+   ],
+   "criterio_de_encerramento": "Fonte aberta e registrada em bcct/fontes/, com página conferida pela outra frente.",
+   "proxima_acao": "R-B abre a fonte quando houver acesso.",
+   "etapa_prevista": "Fase 2 da etapa R, se o Júlio a liberar",
+   "responsavel": "Júlio (decisão)",
+   "dependencias": [],
+   "verificacao": {
+    "computacional": "teste confere a equação que define o intervalo, não a citação",
+    "validacao_empirica": "nenhuma",
+    "revisao_humana": "nenhuma (R0)",
+    "autorizacao_uso": "não se aplica",
+    "reverificacao": "nenhuma registrada"
+   },
+   "limitacoes_residuais": [],
+   "historico": [
+    {
+     "data": "2026-12-25",
+     "evento": "Aberto no aceite dos contratos 0.2 (Fase 1 da etapa R).",
+     "estado": "Aberta"
+    }
+   ],
+   "atualizado": "2026-12-25"
+  },
+  {
+   "id": "RSV-0082",
+   "titulo": "Autoria, transição do lacre e grau do oráculo reservado são declarados, não provados",
+   "ids_relacionados": [],
+   "origem": {
+    "fonte": "Contratos da Fase 1 da etapa R (guia, “Limites conhecidos”)",
+    "data": "2026-12-25",
+    "etapa": "R",
+    "procedencia": "repositório"
+   },
+   "categoria": "revisão/governança",
+   "prioridade": "média",
+   "prioridade_origem": "proposta na abertura do cartão",
+   "estado": "Aberta",
+   "programa": "Fase 1 (registro e ferramentas)",
+   "descricao": "O validador confere a forma do que o documento declara. Não prova quem o escreveu, que a versão 2 do lacre partiu da versão 1, quem viu os casos nem o grau de um oráculo reservado antes da abertura.",
+   "impacto": "Uma declaração falsa, mas bem formada, passa. A independência do conjunto reservado depende do histórico do Git e da conferência na abertura.",
+   "condicoes": "Documentos reais C2 a C7, sobretudo o lacre.",
+   "evidencias": [
+    {
+     "tipo": "documento",
+     "local": "docs/bcct/coordenacao/contratos.md",
+     "nota": "seção “Limites conhecidos”"
+    }
+   ],
+   "criterio_de_encerramento": "Procedimento de abertura do lacre definido, com conferência do arquivo e do histórico do Git, ou limitação aceita pelo Júlio.",
+   "proxima_acao": "Definir o procedimento antes de lacrar casos reais.",
+   "etapa_prevista": "Antes do primeiro lacre real",
+   "responsavel": "Júlio (decisão)",
+   "dependencias": [
+    "RSV-0067"
+   ],
+   "verificacao": {
+    "computacional": "nenhuma possível no documento isolado",
+    "validacao_empirica": "nenhuma",
+    "revisao_humana": "nenhuma (R0)",
+    "autorizacao_uso": "não se aplica",
+    "reverificacao": "nenhuma registrada"
+   },
+   "limitacoes_residuais": [
+    {
+     "texto": "Identificação documental não é autenticação criptográfica."
+    }
+   ],
+   "historico": [
+    {
+     "data": "2026-12-25",
+     "evento": "Aberto no aceite dos contratos 0.2 (Fase 1 da etapa R).",
+     "estado": "Aberta"
+    }
+   ],
+   "atualizado": "2026-12-25"
+  },
+  {
+   "id": "RSV-0083",
+   "titulo": "Resultado superado: dois casos de borda (A1 e A3)",
+   "ids_relacionados": [
+    "A1",
+    "A3"
+   ],
+   "origem": {
+    "fonte": "Checagem da R-B sobre os contratos 0.2 (commit 981cdfb)",
+    "data": "2026-12-25",
+    "etapa": "R",
+    "procedencia": "repositório"
+   },
+   "categoria": "software/compilador",
+   "prioridade": "média",
+   "prioridade_origem": "proposta na abertura do cartão",
+   "estado": "Aberta",
+   "programa": "Fase 1 (registro e ferramentas)",
+   "descricao": "A1: resultado superado com escore calibrado é recusado se a fonte do oráculo da calibração deixou de ser vigente, porque a tolerância não chega ao segundo nível. A3: resultado superado aceita domínio avaliado nulo, só com pendências, e não é comparado com o oráculo; o mesmo vale para local de fonte “a confirmar”.",
+   "impacto": "A1 recusa documento correto. A3 deixa passar documento sem domínio, que não sustenta evidência vigente.",
+   "condicoes": "C6 com situação superado.",
+   "evidencias": [
+    {
+     "tipo": "teste",
+     "local": "tests/bcct/adversariais-r/contratos.test.ts",
+     "nota": "A1 e A3, it.fails"
+    },
+    {
+     "tipo": "documento",
+     "local": "docs/bcct/coordenacao/revisoes/F1-checagem-n1-n7-por-r-b.md",
+     "nota": "seção 4"
+    }
+   ],
+   "criterio_de_encerramento": "Os dois casos corrigidos, com teste, e conferidos pela R-B.",
+   "proxima_acao": "Corrigir antes do primeiro documento real.",
+   "etapa_prevista": "Início da Fase 2 da etapa R, se o Júlio a liberar",
+   "responsavel": "Júlio (decisão)",
+   "dependencias": [],
+   "verificacao": {
+    "computacional": "reproduzidos pela R-B e pela sessão integradora",
+    "validacao_empirica": "nenhuma",
+    "revisao_humana": "nenhuma (R0)",
+    "autorizacao_uso": "não se aplica",
+    "reverificacao": "nenhuma registrada"
+   },
+   "limitacoes_residuais": [],
+   "historico": [
+    {
+     "data": "2026-12-25",
+     "evento": "Aberto no aceite dos contratos 0.2 (Fase 1 da etapa R).",
+     "estado": "Aberta"
+    }
+   ],
+   "atualizado": "2026-12-25"
+  },
+  {
+   "id": "RSV-0084",
+   "titulo": "Arquivo de contrato chamado só “-v1.yaml” é aceito (A2)",
+   "ids_relacionados": [
+    "A2"
+   ],
+   "origem": {
+    "fonte": "Checagem da R-B sobre os contratos 0.2 (commit 981cdfb)",
+    "data": "2026-12-25",
+    "etapa": "R",
+    "procedencia": "repositório"
+   },
+   "categoria": "software/compilador",
+   "prioridade": "baixa",
+   "prioridade_origem": "proposta na abertura do cartão",
+   "estado": "Aberta",
+   "programa": "Fase 1 (registro e ferramentas)",
+   "descricao": "A regra do nome exige o final “-v<versão>.yaml”, mas não um nome antes dele.",
+   "impacto": "Nome que não identifica o documento.",
+   "condicoes": "Documento real gravado sem nome-base.",
+   "evidencias": [
+    {
+     "tipo": "teste",
+     "local": "tests/bcct/adversariais-r/contratos.test.ts",
+     "nota": "A2, it.fails"
+    },
+    {
+     "tipo": "documento",
+     "local": "docs/bcct/coordenacao/revisoes/F1-checagem-n1-n7-por-r-b.md",
+     "nota": "seção 4"
+    }
+   ],
+   "criterio_de_encerramento": "Nome-base obrigatório, com teste.",
+   "proxima_acao": "Corrigir junto com a RSV-0083.",
+   "etapa_prevista": "Início da Fase 2 da etapa R, se o Júlio a liberar",
+   "responsavel": "Júlio (decisão)",
+   "dependencias": [],
+   "verificacao": {
+    "computacional": "reproduzido pela R-B e pela sessão integradora",
+    "validacao_empirica": "nenhuma",
+    "revisao_humana": "nenhuma (R0)",
+    "autorizacao_uso": "não se aplica",
+    "reverificacao": "nenhuma registrada"
+   },
+   "limitacoes_residuais": [],
+   "historico": [
+    {
+     "data": "2026-12-25",
+     "evento": "Aberto no aceite dos contratos 0.2 (Fase 1 da etapa R).",
+     "estado": "Aberta"
+    }
+   ],
+   "atualizado": "2026-12-25"
+  },
+  {
+   "id": "RSV-0085",
+   "titulo": "Limite da métrica deduzido do nome erra em nomes compostos (A4 e A5)",
+   "ids_relacionados": [
+    "A4",
+    "A5"
+   ],
+   "origem": {
+    "fonte": "Checagem da R-B sobre os contratos 0.2 (commit 981cdfb)",
+    "data": "2026-12-25",
+    "etapa": "R",
+    "procedencia": "repositório"
+   },
+   "categoria": "metodologia de validação",
+   "prioridade": "média",
+   "prioridade_origem": "proposta na abertura do cartão",
+   "estado": "Aberta",
+   "programa": "Fase 1 (registro e ferramentas)",
+   "descricao": "O validador deduz do nome se a métrica tem limite. A4: “brier-reducao-por-falha” e “rmse-reducao-relativa”, que podem ser negativas, são recusadas. A5: “rmse-razao” e “brier-multiclasse” negativos são aceitos.",
+   "impacto": "Recusa resultado correto ou deixa passar valor impossível. A convenção de nomes do guia evita os casos, mas depende de quem escreve.",
+   "condicoes": "C6 com métrica de nome composto.",
+   "evidencias": [
+    {
+     "tipo": "teste",
+     "local": "tests/bcct/adversariais-r/contratos.test.ts",
+     "nota": "A4 e A5, it.fails"
+    },
+    {
+     "tipo": "codigo",
+     "local": "tools/bcct/bancada/medidas.ts",
+     "nota": "limitesDaMetrica"
+    },
+    {
+     "tipo": "documento",
+     "local": "docs/bcct/coordenacao/revisoes/F1-checagem-n1-n7-por-r-b.md",
+     "nota": "seção 4"
+    }
+   ],
+   "criterio_de_encerramento": "Natureza da métrica declarada em campo próprio, e não deduzida do nome, com teste.",
+   "proxima_acao": "Propor o campo numa versão nova do C6, antes do primeiro resultado real.",
+   "etapa_prevista": "Início da Fase 2 da etapa R, se o Júlio a liberar",
+   "responsavel": "Júlio (decisão)",
+   "dependencias": [],
+   "verificacao": {
+    "computacional": "reproduzidos pela R-B e pela sessão integradora",
+    "validacao_empirica": "nenhuma",
+    "revisao_humana": "nenhuma (R0)",
+    "autorizacao_uso": "não se aplica",
+    "reverificacao": "nenhuma registrada"
+   },
+   "limitacoes_residuais": [
+    {
+     "texto": "Até lá, seguir a convenção de nomes de contratos.md."
+    }
+   ],
+   "historico": [
+    {
+     "data": "2026-12-25",
+     "evento": "Aberto no aceite dos contratos 0.2 (Fase 1 da etapa R).",
+     "estado": "Aberta"
+    }
+   ],
+   "atualizado": "2026-12-25"
+  },
+  {
+   "id": "RSV-0086",
+   "titulo": "Comparação de unidades recusa pares corretos (A6 e A7)",
+   "ids_relacionados": [
+    "A6",
+    "A7"
+   ],
+   "origem": {
+    "fonte": "Checagem da R-B sobre os contratos 0.2 (commit 981cdfb)",
+    "data": "2026-12-25",
+    "etapa": "R",
+    "procedencia": "repositório"
+   },
+   "categoria": "metrologia",
+   "prioridade": "média",
+   "prioridade_origem": "proposta na abertura do cartão",
+   "estado": "Aberta",
+   "programa": "Fase 1 (registro e ferramentas)",
+   "descricao": "A6: g/cm3 com kg/L é recusado por arredondamento de ponto flutuante. A7: K com °C é recusado quando a grandeza não tem GRZ, embora passe com GRZ-0002.",
+   "impacto": "Documento correto é recusado. Nenhum erro de escala passa por esta causa.",
+   "condicoes": "C4 com unidade composta escrita de dois jeitos, ou temperatura sem GRZ.",
+   "evidencias": [
+    {
+     "tipo": "teste",
+     "local": "tests/bcct/adversariais-r/contratos.test.ts",
+     "nota": "A6 e A7, it.fails"
+    },
+    {
+     "tipo": "codigo",
+     "local": "tools/bcct/bancada/medidas.ts",
+     "nota": "mesmaEscala e problemaDaUnidade"
+    },
+    {
+     "tipo": "documento",
+     "local": "docs/bcct/coordenacao/revisoes/F1-checagem-n1-n7-por-r-b.md",
+     "nota": "seção 4"
+    }
+   ],
+   "criterio_de_encerramento": "Comparação com tolerância relativa e °C aceito na leitura de temperatura sem GRZ, com teste.",
+   "proxima_acao": "Corrigir junto com a RSV-0083.",
+   "etapa_prevista": "Início da Fase 2 da etapa R, se o Júlio a liberar",
+   "responsavel": "Júlio (decisão)",
+   "dependencias": [],
+   "verificacao": {
+    "computacional": "reproduzidos pela R-B e pela sessão integradora",
+    "validacao_empirica": "nenhuma",
+    "revisao_humana": "nenhuma (R0)",
+    "autorizacao_uso": "não se aplica",
+    "reverificacao": "nenhuma registrada"
+   },
+   "limitacoes_residuais": [],
+   "historico": [
+    {
+     "data": "2026-12-25",
+     "evento": "Aberto no aceite dos contratos 0.2 (Fase 1 da etapa R).",
+     "estado": "Aberta"
+    }
+   ],
+   "atualizado": "2026-12-25"
+  },
+  {
+   "id": "RSV-0087",
+   "titulo": "Observatório conta falha esperada como teste que passou",
+   "ids_relacionados": [],
+   "origem": {
+    "fonte": "Regeneração do Observatório no aceite dos contratos 0.2",
+    "data": "2026-12-25",
+    "etapa": "R",
+    "procedencia": "repositório"
+   },
+   "categoria": "observatório",
+   "prioridade": "média",
+   "prioridade_origem": "proposta na abertura do cartão",
+   "estado": "Aberta",
+   "programa": "Fase 1 (registro e ferramentas)",
+   "descricao": "A medição lê o relatório JSON do vitest, que marca it.fails como aprovado. Em 2026-12-25 o Observatório mostra 1624 testes que passaram; são 1617 e mais 7 falhas esperadas (A1 a A7).",
+   "impacto": "O relatório parece sem pendência quando há lacunas conhecidas registradas em teste.",
+   "condicoes": "Toda medição com it.fails na suíte.",
+   "evidencias": [
+    {
+     "tipo": "documento",
+     "local": "docs/bcct/observatorio/medicao-testes.json",
+     "nota": "campos total e passaram"
+    },
+    {
+     "tipo": "codigo",
+     "local": "tools/bcct/gerar.mjs",
+     "nota": "medição dos testes"
+    },
+    {
+     "tipo": "teste",
+     "local": "tests/bcct/adversariais-r/contratos.test.ts",
+     "nota": "sete it.fails"
+    }
+   ],
+   "criterio_de_encerramento": "Falhas esperadas contadas e mostradas à parte, com teste.",
+   "proxima_acao": "Corrigir junto com a RSV-0083.",
+   "etapa_prevista": "Início da Fase 2 da etapa R, se o Júlio a liberar",
+   "responsavel": "Júlio (decisão)",
+   "dependencias": [
+    "RSV-0083"
+   ],
+   "verificacao": {
+    "computacional": "comparado com a saída do npm test, que separa as duas contagens",
+    "validacao_empirica": "nenhuma",
+    "revisao_humana": "nenhuma (R0)",
+    "autorizacao_uso": "não se aplica",
+    "reverificacao": "nenhuma registrada"
+   },
+   "limitacoes_residuais": [],
+   "historico": [
+    {
+     "data": "2026-12-25",
+     "evento": "Aberto no aceite dos contratos 0.2 (Fase 1 da etapa R).",
+     "estado": "Aberta"
+    }
+   ],
+   "atualizado": "2026-12-25"
   }
  ],
  "totais": {
-  "cartoes": 79,
-  "ativos": 79,
+  "cartoes": 87,
+  "ativos": 87,
   "agrupados": 0,
-  "idsHistoricos": 85,
+  "idsHistoricos": 92,
   "porGrupo": {
-   "pendentes": 46,
+   "pendentes": 54,
    "reverificacao": 30,
    "limitacoes": 3,
    "resolvidas": 0
   },
   "porEstado": {
    "A confirmar": 8,
-   "Aberta": 36,
+   "Aberta": 44,
    "Em investigação": 0,
    "Planejada": 2,
    "Em correção": 0,
@@ -5593,94 +6047,94 @@
   {
    "rotulo": "alta",
    "porGrupo": {
-    "pendentes": 14,
+    "pendentes": 15,
     "reverificacao": 16,
     "limitacoes": 0,
     "resolvidas": 0
    },
-   "total": 30
+   "total": 31
   },
   {
    "rotulo": "média",
    "porGrupo": {
-    "pendentes": 24,
+    "pendentes": 29,
     "reverificacao": 12,
     "limitacoes": 1,
     "resolvidas": 0
    },
-   "total": 37
+   "total": 42
   },
   {
    "rotulo": "baixa",
    "porGrupo": {
-    "pendentes": 8,
+    "pendentes": 10,
     "reverificacao": 2,
     "limitacoes": 2,
     "resolvidas": 0
    },
-   "total": 12
+   "total": 14
   }
  ],
  "porCategoria": [
   {
    "rotulo": "software/compilador",
    "porGrupo": {
-    "pendentes": 6,
+    "pendentes": 8,
     "reverificacao": 10,
     "limitacoes": 1,
     "resolvidas": 0
    },
-   "total": 17
+   "total": 19
   },
   {
    "rotulo": "metodologia de validação",
    "porGrupo": {
-    "pendentes": 6,
+    "pendentes": 7,
     "reverificacao": 7,
     "limitacoes": 1,
     "resolvidas": 0
    },
-   "total": 14
+   "total": 15
   },
   {
    "rotulo": "dados e fontes",
    "porGrupo": {
-    "pendentes": 9,
+    "pendentes": 11,
     "reverificacao": 0,
     "limitacoes": 0,
     "resolvidas": 0
    },
-   "total": 9
+   "total": 11
   },
   {
    "rotulo": "metrologia",
    "porGrupo": {
-    "pendentes": 4,
+    "pendentes": 5,
     "reverificacao": 5,
     "limitacoes": 0,
     "resolvidas": 0
    },
-   "total": 9
+   "total": 10
   },
   {
    "rotulo": "observatório",
    "porGrupo": {
-    "pendentes": 6,
+    "pendentes": 7,
     "reverificacao": 2,
     "limitacoes": 1,
     "resolvidas": 0
    },
-   "total": 9
+   "total": 10
   },
   {
    "rotulo": "revisão/governança",
    "porGrupo": {
-    "pendentes": 4,
+    "pendentes": 5,
     "reverificacao": 3,
     "limitacoes": 0,
     "resolvidas": 0
    },
-   "total": 7
+   "total": 8
   },
   {
    "rotulo": "ciência",
@@ -5727,12 +6181,12 @@
   {
    "rotulo": "Fase 1 (registro e ferramentas)",
    "porGrupo": {
-    "pendentes": 22,
+    "pendentes": 30,
     "reverificacao": 27,
     "limitacoes": 3,
     "resolvidas": 0
    },
-   "total": 52
+   "total": 60
   },
   {
    "rotulo": "Programa A",
@@ -5829,24 +6283,24 @@
   {
    "rotulo": "R",
    "porGrupo": {
-    "pendentes": 1,
+    "pendentes": 9,
     "reverificacao": 2,
     "limitacoes": 0,
     "resolvidas": 0
    },
-   "total": 3
+   "total": 11
   }
  ],
  "porProcedencia": [
   {
    "rotulo": "repositório",
    "porGrupo": {
-    "pendentes": 29,
+    "pendentes": 37,
     "reverificacao": 18,
     "limitacoes": 2,
     "resolvidas": 0
    },
-   "total": 49
+   "total": 57
   },
   {
    "rotulo": "repositório e conversa",

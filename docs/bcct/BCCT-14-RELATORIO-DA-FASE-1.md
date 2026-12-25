@@ -1,10 +1,10 @@
 # BCCT-14 · Relatório de execução da Fase 1
 
-**Base de Conhecimento Científico e Técnico (BCCT)** · versão 5.10 · 2026-12-25
+**Base de Conhecimento Científico e Técnico (BCCT)** · versão 5.11 · 2026-12-25
 
 | Campo | Valor |
 |---|---|
-| Situação | Etapas J, K, K+ (com a complementação final) e L executadas e apresentadas ao Júlio; etapa R só com a Fase 0 (base e protocolo), sem implementação |
+| Situação | Etapas J, K, K+ (com a complementação final) e L executadas e apresentadas ao Júlio; etapa R com a Fase 0 (base e protocolo) e a Fase 1 (contratos) encerradas, sem bancada nem oráculos novos |
 | Origem | Terceira mensagem do Júlio ([BCCT-00](BCCT-00-DIRETRIZ-CIENTIFICA-ESTRATEGICA.md), §7): autorização da Fase 1 do [BCCT-13](BCCT-13-RELATORIO-DA-SEGUNDA-REVISAO.md), §6.3 |
 | Código alterado | Na Fase 1, o código do app mudou na correção do ACH-27, aprovada pelo Júlio em 2026-12-23 (§6.10): `src/core/indiceHeuristico.ts` (novo), `src/core/debate.ts`, `src/ui/ResultadoDiagnostico.tsx`, `src/ui/Contestar.tsx`, `src/estilo/telas.css` e `netlify/ia/debate.ts`, só a apresentação, sem mudar o motor. Depois da auditoria externa do quadro, também mudou o título do cartão de resultado em `src/ui/ResultadoDiagnostico.tsx` (RSV-0045, §6.13). Etapa J: `bcct/`, `tools/bcct/`, `tests/bcct/`, `tests/fixtures/bcct/`; `yaml` nas devDependencies; script `npm run bcct`. Etapa K: entradas em `bcct/`, compilador e implementações de referência em `tools/bcct/`, testes em `tests/bcct/`. Etapa K+: compilador, implementações de referência e classes de erro em `tools/bcct/`; esquemas `cv` e `comum`, `CV-0001` a `CV-0004` e `MOD-0001` em `bcct/`; testes adversariais em `tests/bcct/`. Complementação final da K+: compilador, procedência, grandezas e domínios em `tools/bcct/`; esquemas `comum`, `grz`, `cv`, `prp`, `eq` e `mod`; as oito GRZ, `PRP-0001` e `CV-0004` em `bcct/`; testes em `tests/bcct/`. Etapa L: compilador, grandezas, domínios e procedência (correções AF), taxonomia, Observatório, painel e `gerar.mjs` em `tools/bcct/`; `bcct/taxonomia/`, esquema `tx` e `WAGNER-PRUSS-1993` em `bcct/`; `docs/bcct/observatorio/`; testes em `tests/bcct/`; script `bcct:gerar` |
 
@@ -1815,6 +1815,8 @@ No mesmo dia, o Júlio aceitou `f72a7dc` como base comum, **aprovou a etapa L** 
 
 *Confirmação do Júlio, também em 2026-12-25.* A auditoria externa contemplou o commit `2640281` (PR #115), e não somente o `e63e020` (PR #95). A etapa L está **aprovada com ressalvas**. A suíte completa **não foi reexecutada independentemente pelo ChatGPT**: os resultados de teste deste relatório são da execução do Claude Code (RSV-0072).
 
+*Fase 1 da etapa R encerrada em 2026-12-25.* O Júlio aceitou os contratos 0.2 (C2, C3, C4, C6 e C7), depois de três rodadas de revisão da R-B: 11 achados na 0.1, 7 lacunas (N1 a N7) e uma checagem com parecer “aceitar”. Seis brechas foram achadas pela sessão integradora no meio do caminho. Os casos de borda que ficaram estão nas RSV-0083 a RSV-0086. Guia em [`coordenacao/contratos.md`](coordenacao/contratos.md). As revisões são entre agentes de IA: não são validação científica nem revisão humana. A Fase 2 não foi aberta.
+
 ---
 
 ## 8. Histórico
@@ -1836,3 +1838,4 @@ No mesmo dia, o Júlio aceitou `f72a7dc` como base comum, **aprovou a etapa L** 
 | 5.8 | 2026-12-25 | §7: etapa L aprovada pelo Júlio; Fase 1 da etapa R aberta |
 | 5.9 | 2026-12-25 | §7: confirmado que a auditoria externa cobriu `2640281`; etapa L aprovada com ressalvas |
 | 5.10 | 2026-12-25 | §7: registrado que o ChatGPT não reexecutou a suíte completa de forma independente |
+| 5.11 | 2026-12-25 | §7: Fase 1 da etapa R encerrada com o aceite dos contratos 0.2. Situação anterior no cabeçalho: “etapa R só com a Fase 0 (base e protocolo), sem implementação” |

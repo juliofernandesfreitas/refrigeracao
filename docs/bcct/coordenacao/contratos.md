@@ -1,6 +1,6 @@
-# Contratos entre as frentes · versão 0.2 (proposta)
+# Contratos entre as frentes · versão 0.2 (aceita)
 
-Fase 1 da etapa R ([BCCT-16](../BCCT-16-PROTOCOLO-MULTIAGENTE.md) §5.5). Escritos pela frente R-A e corrigidos em 2026-12-25 depois da revisão da R-B sobre a 0.1 (commit `7d1c106`); a resposta a cada achado está em [`revisoes/F1-resposta-r-a.md`](revisoes/F1-resposta-r-a.md), junto com as seis brechas que a sessão integradora achou no commit `151d201`, também corrigidas, e com as sete lacunas (N1 a N7) da segunda revisão da R-B, sobre o `6d7729d`. **Esperam nova conferência da R-B e o aceite do Júlio.** Nenhum dado científico foi produzido: os exemplos são fictícios.
+Fase 1 da etapa R ([BCCT-16](../BCCT-16-PROTOCOLO-MULTIAGENTE.md) §5.5). Escritos pela frente R-A e corrigidos em 2026-12-25 depois da revisão da R-B sobre a 0.1 (commit `7d1c106`); a resposta a cada achado está em [`revisoes/F1-resposta-r-a.md`](revisoes/F1-resposta-r-a.md), junto com as seis brechas que a sessão integradora achou no commit `151d201`, também corrigidas, e com as sete lacunas (N1 a N7) da segunda revisão da R-B, sobre o `6d7729d`. **Aceitos pelo Júlio em 2026-12-25**, depois da checagem da R-B sobre o `981cdfb`. Mudança agora só com versão nova, aceite das duas frentes e registro ([BCCT-16](../BCCT-16-PROTOCOLO-MULTIAGENTE.md) §5.5). Nenhum dado científico foi produzido: os exemplos são fictícios.
 
 | Contrato | Esquema | Quem escreve o documento real |
 |---|---|---|
@@ -121,6 +121,7 @@ JCGM 100:2008, aberto em 2026-12-25 pelo endereço registrado em `bcct/fontes/JC
 - C4 soma as partes linearmente e não aceita distribuição assimétrica nem trapezoidal.
 - Referência de calibração igual só é percebida quando o texto é igual.
 - Bootstrap e intervalo estratificado têm a forma conferida, não os números: refazê-los exige os casos, que são da Fase 2.
+- Casos de borda conhecidos, achados pela R-B: RSV-0083 a RSV-0086 no [Quadro de Ressalvas](../ressalvas/quadro.md).
 - Documento que passa aqui está bem formado, não cientificamente certo.
 
 ## Histórico
@@ -131,3 +132,4 @@ JCGM 100:2008, aberto em 2026-12-25 pelo endereço registrado em `bcct/fontes/JC
 | 0.2 | 2026-12-25 | Resposta aos 11 achados da R-B: C7 novo; domínio estruturado, autoria, histórico de versão e situação das fontes em todos; seis classes de resultado; incerteza em função da leitura; vínculo do resultado com oráculo congelado e lacre. Documento 0.1 não é aceito pela 0.2 |
 | 0.2, corrigida | 2026-12-25 | Seis brechas achadas pela sessão integradora no `151d201`. Continua 0.2 porque a proposta ainda não foi aceita e não há documento real; o C7 ganhou o campo `oraculos`, e o intervalo do C6, `estimativa_fora_justificativa` |
 | 0.2, segunda correção | 2026-12-25 | Sete lacunas da segunda revisão da R-B (N1 a N7), sobre o `6d7729d`: guarda das versões, resultado superado, nome das métricas, acesso ao lacre, tolerância em °C, escala da leitura e limite do lacre na regressão. Nenhum campo novo |
+| 0.2, aceita | 2026-12-25 | Aceite do Júlio, com quatro decisões ([BCCT-16](../BCCT-16-PROTOCOLO-MULTIAGENTE.md) §8). Nenhuma regra mudou |

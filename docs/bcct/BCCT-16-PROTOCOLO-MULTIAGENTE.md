@@ -1,10 +1,10 @@
 # BCCT-16 · Protocolo multiagente e plano da etapa R
 
-**Base de Conhecimento Científico e Técnico (BCCT)** · versão 1.4 · 2026-12-25
+**Base de Conhecimento Científico e Técnico (BCCT)** · versão 1.5 · 2026-12-25
 
 | Campo | Valor |
 |---|---|
-| Situação | **Fase 0 aceita e Fase 1 aberta pelo Júlio em 2026-12-25**, com as recomendações 3 a 7 da seção 8. As fases 2 a 4 esperam aceite, uma por vez |
+| Situação | **Fase 0 aceita e Fase 1 encerrada em 2026-12-25**, com o aceite dos contratos 0.2 pelo Júlio (seção 8). As fases 2 a 4 não foram liberadas e esperam decisão, uma por vez |
 | Origem | Pedido do Júlio de 2026-12-25: Antigravity como segundo agente, ChatGPT na coordenação e auditoria |
 | Fase 0 | Branch `bcct/r-integracao`, criada de `2640281`; `main` (`e2c1af1`) incorporada no commit `01c8ed4`. **B0 = `f72a7dc`**, aceito pelo Júlio |
 | Estado corrente | [`coordenacao/ESTADO.md`](coordenacao/ESTADO.md) |
@@ -118,7 +118,7 @@ Regras da base:
 ### 5.1 Dependências
 
 ```text
-B0 ─► contratos C1–C6 ─┬─► R-A: bancada, com dados fictícios marcados ─┐
+B0 ─► contratos C1–C7 ─┬─► R-A: bancada, com dados fictícios marcados ─┐
                        └─► R-B: fontes, oráculos, tabela PQ-03 ────────┴─► congelamento ─► execução ─► relatório
 ```
 
@@ -133,13 +133,16 @@ B0 ─► contratos C1–C6 ─┬─► R-A: bancada, com dados fictícios marc
 - a abertura é decisão sua, registrada; caso aberto passa a “aberto” e não volta;
 - quem escreveu ou viu o caso não escreve regra do motor avaliado por ele. Se o Antigravity montar os casos, isso o exclui de escrever essas regras na etapa N.
 
+*Formato aceito em 2026-12-25 (contrato C7):* o lacre passa por vazio, lacrado e aberto, uma versão para cada estado; ao lacrar, declara o grau e a quantidade de casos de cada oráculo e quem viu os casos. O resultado sobre conjunto reservado cita o lacre, e o oráculo vai sem caminho e sem hash. A integração grava o vazio e o lacrado; só o Júlio abre.
+
 O critério da R aceita o conjunto reservado vazio, com a regra de sorteio. Recomendo **começar vazio**.
 
 ### 5.3 Arquivos
 
 | Arquivos | Quem escreve |
 |---|---|
-| `tools/bcct/bancada/` (nova) e `tests/bcct/bancada/` (nova) | R-A |
+| `tools/bcct/bancada/` (nova), com `resultados/`, e `tests/bcct/bancada/` (nova) | R-A |
+| `tools/bcct/bancada/lacres/` (ainda não existe) | Júlio ou integrador; o lacre aberto, só o Júlio |
 | `bcct/esquemas/`, `tools/bcct/*.ts`, `tools/bcct/referencia/` (com `executores.ts`), `gerar.mjs` | R-A |
 | `tools/bcct/oraculos/`, `tests/bcct/adversariais-r/` (nova) | R-B |
 | `bcct/fontes/`, `bcct/validacao/casos/`, `bcct/causais/`, `bcct/propriedades/` | R-B |
@@ -162,11 +165,14 @@ O critério da R aceita o conjunto reservado vazio, com a regra de sorteio. Reco
 | Contrato | Conteúdo | Existe? |
 |---|---|---|
 | C1 · Caso | `cv.schema.json`: propósito, independência, oráculo, conjunto, domínio, escopo | Sim; usar como está |
-| C2 · Oráculo | Script, versão, origem, data, saída, SHA-256; não importa nada da implementação | Parcial (`clapeyron_iapws.py`) |
-| C3 · Tabela de sentidos | Falha × grandeza × sentido, tipo de expansão, condições, fonte com página, evidência contrária | Novo |
-| C4 · Incerteza de entrada | Valor, incerteza-padrão, distribuição, fator k, correlação, unidade, fonte | Novo |
+| C2 · Oráculo | Script, versão, origem, data, saída, SHA-256, domínio e tolerâncias; não importa nada da implementação | Formato 0.2 aceito; `clapeyron_iapws.py` ainda sem o documento |
+| C3 · Tabela de sentidos | Falha × grandeza × sentido, tipo de expansão, condições, fonte com página, evidência contrária | Formato 0.2 aceito |
+| C4 · Incerteza de entrada | Valor constante ou em função da leitura, incerteza-padrão, distribuição, fator k, correlação, unidade, fonte | Formato 0.2 aceito |
 | C5 · Executor | Nome, portas com `GRZ` e unidade SI | Sim |
-| C6 · Resultado | Métrica, numerador, denominador, intervalo, grau de independência, versões | Novo |
+| C6 · Resultado | Métrica (proporção, contínua ou calibração), contagem, intervalo, classe, grau de independência, domínio, vínculo com o oráculo e o lacre | Formato 0.2 aceito |
+| C7 · Lacre | Estado, quantidade, hash com sal, oráculos lacrados, quem viu os casos, autorização de abertura | Formato 0.2 aceito; nenhum lacre real |
+
+Guia: [`coordenacao/contratos.md`](coordenacao/contratos.md).
 
 Contrato só muda com versão nova, aceite das duas frentes e registro. Oráculo congelado não muda para o teste passar: a diferença é investigada.
 
@@ -230,7 +236,7 @@ O que for reproduzível decide-se com teste. O que for científico decide-se com
 | Fase | Conteúdo | Termina com |
 |---|---|---|
 | 0 · Base | `bcct/r-integracao`, `main` incorporada, B0, BCCT-16, `ESTADO.md` | Seu aceite de B0 |
-| 1 · Contratos | C2, C3, C4 e C6, escritos por R-A e revisados por R-B | Seu aceite dos contratos |
+| 1 · Contratos | C2, C3, C4, C6 e C7, escritos por R-A e revisados por R-B | Seu aceite dos contratos, dado em 2026-12-25 |
 | 2 · Paralelo | R-A com dados fictícios marcados; R-B com fontes e oráculos | PRs revisados pela outra frente |
 | 3 · Congelamento e execução | Oráculos com hash; execução; ataques adversariais | Resultados, inclusive os ruins |
 | 4 · Encerramento | Quadro, Observatório, BCCT-14 §7, pacote de auditoria | Sua decisão; nenhuma etapa seguinte começa |
@@ -271,6 +277,15 @@ Aprovar este plano libera a **Fase 0**. As fases seguintes esperam o seu aceite 
 
 *Item 2 resolvido em 2026-12-25.* O Júlio confirmou, pela segunda vez: **a auditoria externa contemplou o commit `2640281` (PR #115), e não somente o `e63e020` (PR #95)**. A etapa L está **aprovada com ressalvas**. A questão está encerrada; o “pendente” acima é o registro da situação anterior e não deve ser perguntado de novo. A auditoria e a aprovação da etapa não reverificam cartões do quadro. **A suíte completa não foi reexecutada independentemente pelo ChatGPT**, segundo o Júlio; isso continua aberto na RSV-0072.
 
+*Aceite dos contratos, em 2026-12-25: “Aceitar e juntar”.* O Júlio aceitou os contratos 0.2 (`981cdfb`), autorizou juntar os PRs #155 e #156 em `bcct/r-integracao` e decidiu:
+
+1. documento com domínio sem GRZ pode ser proposto, mas não congelado;
+2. o lacre vazio ou fechado pode ser gravado pelo Júlio ou pela integração; o aberto, só pelo Júlio;
+3. fonte não vigente é aceita em documento congelado, com nota que diga por que serve;
+4. resultado e oráculo declaram os mesmos eixos e as mesmas categorias. Ressalva da R-B: um oráculo que valha para qualquer fluido teria de listar todos. Se isso ocorrer, propõe-se um marcador explícito, sem relaxar a regra.
+
+O aceite é do formato dos documentos. Não é validação científica e **não abre a Fase 2**, que é decisão à parte. Os casos de borda e as pendências estão nas RSV-0080 a RSV-0087.
+
 ---
 
 ## 9. Objetivo científico permanente e escopo operacional (regra permanente)
@@ -305,3 +320,4 @@ Registrar uma ideia não exige esperar a etapa atual terminar.
 | 1.2 | 2026-12-25 | §8: item 2 resolvido (auditoria externa sobre `2640281`) e etapa L aprovada com ressalvas. Situação anterior do item 2: “continua pendente” |
 | 1.3 | 2026-12-25 | §8: registrado que o ChatGPT não reexecutou a suíte completa de forma independente (RSV-0072) |
 | 1.4 | 2026-12-25 | §9: expansão científica sem limites artificiais e separação entre objetivo permanente e escopo operacional; notas no §4 (ajuste 5) e no §7 (riscos) |
+| 1.5 | 2026-12-25 | Contratos 0.2 aceitos pelo Júlio, com quatro decisões (§8), e Fase 1 encerrada. C7 em §5.1, §5.2, §5.3, §5.5 e §7. Antes: “contratos C1–C6”, “C2, C3, C4 e C6, escritos por R-A” e C3, C4 e C6 como “Novo” |

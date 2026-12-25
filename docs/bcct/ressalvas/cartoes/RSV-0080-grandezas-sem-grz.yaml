@@ -1,0 +1,42 @@
+# Quadro de Ressalvas Científicas e Técnicas (BCCT-15). Cartão permanente: edite à mão, mantenha o histórico e
+# regenere o quadro com npm run bcct:gerar. Esquema: docs/bcct/ressalvas/ressalva.schema.json
+id: RSV-0080
+titulo: 'Faltam GRZ para congelar documentos da bancada'
+ids_relacionados: []
+origem:
+  fonte: 'Contratos da Fase 1 da etapa R (guia, “Pendências de GRZ”)'
+  data: '2026-12-25'
+  etapa: R
+  procedencia: repositório
+categoria: dados e fontes
+prioridade: alta
+prioridade_origem: proposta na abertura do cartão
+estado: Aberta
+programa: Fase 1 (registro e ferramentas)
+descricao: 'O registro não tem GRZ para diferença de temperatura (superaquecimento, subresfriamento), pressão manométrica, diferença de pressão, corrente, tensão, potência elétrica, capacidade frigorífica, vazão mássica, COP e umidade.'
+impacto: 'Oráculo, incerteza ou resultado com esses eixos pode ser proposto, mas não congelado, e sem congelar não há resultado que valha. São as grandezas centrais do diagnóstico.'
+condicoes: 'Todo C2, C4 ou C6 com domínio nessas grandezas.'
+evidencias:
+- tipo: documento
+  local: docs/bcct/coordenacao/contratos.md
+  nota: 'seção “Pendências de GRZ”'
+- tipo: codigo
+  local: tools/bcct/bancada/contratos.ts
+  nota: 'regra dominio-pendente'
+criterio_de_encerramento: 'GRZ necessárias à PQ-03 criadas no registro, com definição e fonte, e revisadas pela outra frente.'
+proxima_acao: 'Decidir se a criação das GRZ entra na Fase 2, antes do primeiro congelamento. Criar GRZ cabe à R-A.'
+etapa_prevista: 'Início da Fase 2 da etapa R, se o Júlio a liberar'
+responsavel: Júlio (decisão)
+dependencias: []
+verificacao:
+  computacional: 'a regra dominio-pendente recusa o congelamento, com teste'
+  validacao_empirica: nenhuma
+  revisao_humana: nenhuma (R0)
+  autorizacao_uso: não se aplica
+  reverificacao: nenhuma registrada
+limitacoes_residuais: []
+historico:
+- data: '2026-12-25'
+  evento: Aberto no aceite dos contratos 0.2 (Fase 1 da etapa R).
+  estado: Aberta
+atualizado: '2026-12-25'

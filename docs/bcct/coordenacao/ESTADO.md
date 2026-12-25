@@ -4,10 +4,10 @@ Leia primeiro: [`CLAUDE.md`](../../../CLAUDE.md), este arquivo e o [BCCT-16](../
 
 | Item | Situação |
 |---|---|
-| Fase | **1 · Contratos**, aberta pelo Júlio em 2026-12-25 |
+| Fase | **1 · Contratos: encerrada** com o aceite do Júlio em 2026-12-25. A Fase 2 **não** foi aberta |
 | Base comum (B0) | `f72a7dc`, em `bcct/r-integracao`, aceita pelo Júlio |
-| Frente R-A (Claude Code) | Contratos C2, C3, C4, C6 e C7 (lacre) na versão **0.2**, commit `981cdfb` de `bcct/r-a-bancada` (PR #155, rascunho), com as lacunas N1 a N7 corrigidas. Espera o aceite do Júlio |
-| Frente R-B (Antigravity) | Primeira revisão entregue (`3288183`, PR #156): 11 achados, parecer “requer ajustes”. [Segunda revisão](tarefas/F1-segunda-revisao-dos-contratos.md) entregue (`6df1f75`, PR #156): parecer “aceitar com ajustes”, 7 achados resolvidos, 4 em parte e 7 lacunas novas (N1 a N7). [Checagem de N1 a N7](tarefas/F1-checagem-n1-n7.md) entregue (`843ac63`): parecer “aceitar”, com sete casos de borda (A1 a A7) propostos como ressalvas. A pesquisa e os oráculos são da Fase 2 e ainda não foram liberados |
+| Frente R-A (Claude Code) | Contratos C2, C3, C4, C6 e C7 (lacre), versão **0.2** (`981cdfb`), aceitos e integrados pelo PR #155. Sem tarefa aberta |
+| Frente R-B (Antigravity) | Três revisões entregues (`3288183`, `6df1f75`, `843ac63`), a última com parecer “aceitar”, integradas pelo PR #156. Sem tarefa aberta: a pesquisa e os oráculos são da Fase 2 |
 | Integração | Cada merge em `bcct/r-integracao` depende de autorização do Júlio |
 | Sessão integradora | Uma só publica em `bcct/r-integracao`: a do Claude Code que abriu os PRs #154 e #155 (`session_01AfHunu9yqKt9rb8g2SPfvS`), autorizada pelo Júlio em 2026-12-25. Outra sessão propõe a mudança ao Júlio e não faz push nesta branch |
 | CI | `.github/workflows/bcct.yml`: só valida |
@@ -18,17 +18,19 @@ Confirmado pelo Júlio em 2026-12-25: a auditoria externa contemplou o commit **
 
 ## Agora
 
-Os contratos 0.2 esperam o **aceite do Júlio**. A Fase 2 só começa depois disso.
+Espera a decisão do Júlio sobre a **Fase 2**. Se ela for aberta:
 
-- **Ordem dos merges, se autorizados:** PR #155 e depois #156, em `bcct/r-integracao`. A junção das três branches foi ensaiada e passa inteira.
-- **Para o aceite:** quatro decisões do Júlio, que ele deixou para o aceite, no fim de `revisoes/F1-resposta-r-a.md`, na branch `bcct/r-a-bancada`.
-- **Na integração:** o integrador atualiza o BCCT-16 (§5 e §7, por causa do C7) e abre no quadro as ressalvas propostas: grandezas sem GRZ, Wilson (1927) sem fonte aberta, autoria e lacre declarados, não provados, e os casos de borda A1 a A7 da R-B (`F1-checagem-n1-n7-por-r-b.md`, na branch `bcct/r-b-oraculos`).
+1. As duas frentes atualizam as branches a partir de `bcct/r-integracao`.
+2. A R-A corrige primeiro os casos de borda A1 a A7 (RSV-0083 a RSV-0086) e a contagem do Observatório (RSV-0087), antes do primeiro documento real, e a R-B confere e promove os `it.fails`.
+3. A criação das GRZ que faltam (RSV-0080) precisa vir antes do primeiro congelamento.
+
+As quatro decisões do aceite estão no [BCCT-16](../BCCT-16-PROTOCOLO-MULTIAGENTE.md), §8.
 
 ## Não fazer
 
 - Nenhum merge ou push na `main`: ele publica o app.
 - Não mexer nos PRs #92, #94, #95 e #115 nem em `feat/simulador-vulkan`.
-- Não começar a Fase 2 (bancada, oráculos, pesquisa) sem o aceite dos contratos pelo Júlio.
+- Não começar a Fase 2 (bancada, oráculos, pesquisa) sem a abertura da fase pelo Júlio: aceitar os contratos não a abriu.
 
 ## Histórico
 
@@ -48,3 +50,5 @@ Os contratos 0.2 esperam o **aceite do Júlio**. A Fase 2 só começa depois dis
 | 2026-12-25 | Claude Code, integração, a pedido do Júlio | Lacunas N1 a N7 corrigidas em `bcct/r-a-bancada` (`981cdfb`): `npm test` (1601), `npm run bcct` (493), `tsc` e build passam. Quem corrigiu também conferiu; a checagem de outra ferramenta é a da R-B |
 | 2026-12-25 | Antigravity | Checagem do `981cdfb`: “aceitar”; N1 a N7 fechadas nos casos relatados, A1 a A7 como ressalvas (`843ac63`, PR #156) |
 | 2026-12-25 | Claude Code, integração | A1 a A7 reproduzidos. Ensaio da junção de integração, R-A e R-B: 1617 testes passam, 7 falhas esperadas; `tsc` e build passam |
+| 2026-12-25 | Júlio | Aceitou os contratos 0.2 com as quatro decisões e autorizou juntar os PRs #155 e #156 |
+| 2026-12-25 | Claude Code, integração | PRs #155 e #156 integrados com commit de mesclagem; RSV-0080 a RSV-0087 abertas; BCCT-14, 15 e 16 atualizados |

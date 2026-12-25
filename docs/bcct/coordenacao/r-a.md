@@ -6,6 +6,7 @@
 | 2026-12-25 | Contratos na versão 0.2, em resposta aos 11 achados da R-B (PR #156): C7 novo e regras de vínculo, domínio, autoria, fontes e incerteza. Probes P1 a P8 adaptados. Resposta achado por achado em [`revisoes/F1-resposta-r-a.md`](revisoes/F1-resposta-r-a.md) | R-B confere a 0.2 e atualiza os `it.fails`; depois, aceite do Júlio |
 | 2026-12-25 | Corrigidas as seis brechas que a sessão integradora achou no `151d201`: categorias e regiões excluídas no domínio, graus dos oráculos no lacre, estimativa fora do intervalo, limites de métricas e abertura só pela frente `julio`. Continua 0.2 | R-B confere a 0.2 a partir do commit novo; depois, aceite do Júlio |
 | 2026-12-25 | Corrigidas as sete lacunas da segunda revisão da R-B (N1 a N7), a pedido do Júlio, pela sessão integradora. Continua 0.2 | R-B confere as sete e promove os `it.fails`; depois, aceite do Júlio |
+| 2026-12-25 | Contratos 0.2 aceitos pelo Júlio e integrados em `bcct/r-integracao` | Esperar a decisão sobre a Fase 2; nela, começar pelas RSV-0083 a RSV-0086 |
 
 **Não iniciado:** bancada, gerador do banco sintético, propagação de incerteza e correspondência com as falhas do app. São da Fase 2, que não foi liberada.
 
