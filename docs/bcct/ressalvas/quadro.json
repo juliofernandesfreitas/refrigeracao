@@ -6327,6 +6327,11 @@
    "evidencias": [
     {
      "tipo": "documento",
+     "local": "docs/bcct/coordenacao/tarefas/F2-rb-2-fila-acumulada.md",
+     "nota": "tudo o que espera a R-B"
+    },
+    {
+     "tipo": "documento",
      "local": "docs/bcct/coordenacao/tarefas/F2-rb-1-conferencia-e-fontes.md",
      "nota": "parte 3, não iniciada"
     },
@@ -6336,8 +6341,8 @@
      "nota": "seção 4"
     }
    ],
-   "criterio_de_encerramento": "Frente R-B com executor definido pelo Júlio, tabela de sentidos entregue e correções conferidas.",
-   "proxima_acao": "Júlio decide quem assume a frente R-B: esperar o Antigravity, ChatGPT ou outra ferramenta ou pessoa.",
+   "criterio_de_encerramento": "Fila F2-RB-2 conferida, tabela de sentidos entregue e correções conferidas.",
+   "proxima_acao": "O Antigravity confere a fila F2-RB-2 quando voltar; a integração a mantém atualizada.",
    "etapa_prevista": "Fase 2 da etapa R",
    "responsavel": "Júlio (decisão)",
    "dependencias": [],
@@ -6365,6 +6370,11 @@
     {
      "data": "2026-12-25",
      "evento": "PR 162 integrado sem revisão cruzada, por falta de executor na R-B.",
+     "estado": "Aberta"
+    },
+    {
+     "data": "2026-12-25",
+     "evento": "O Júlio decidiu manter a frente R-B com o Antigravity: o que depende dela é pulado e se acumula na fila F2-RB-2 até ele voltar.",
      "estado": "Aberta"
     }
    ],

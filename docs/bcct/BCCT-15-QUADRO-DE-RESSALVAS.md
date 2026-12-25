@@ -1,6 +1,6 @@
 # BCCT-15 · Quadro de Ressalvas Científicas e Técnicas
 
-**Base de Conhecimento Científico e Técnico (BCCT)** · versão 1.10 · 2026-12-25
+**Base de Conhecimento Científico e Técnico (BCCT)** · versão 1.11 · 2026-12-25
 
 | Campo | Valor |
 |---|---|
@@ -244,3 +244,4 @@ O Júlio informou que a auditoria externa do quadro foi concluída, com aprovaç
 | 1.8 | 2026-12-25 | Fase 2 da etapa R aberta: RSV-0080 e RSV-0083 a RSV-0087 passam a “Em correção” (PR 160) |
 | 1.9 | 2026-12-25 | Contratos 0.3 aceitos: RSV-0081 e RSV-0083 a RSV-0087 passam a “Corrigida — aguardando reverificação”; RSV-0080 continua em correção; RSV-0088 a RSV-0090 abertas (casos V1 a V6 e frente R-B sem executor) |
 | 1.10 | 2026-12-25 | PR 162 integrado: RSV-0080 passa a “Corrigida — aguardando reverificação”; RSV-0091 aberta (correlação fora da normal no Monte Carlo); eventos nas RSV-0048 e RSV-0090 |
+| 1.11 | 2026-12-25 | RSV-0090: decisão do Júlio de esperar o Antigravity, com fila acumulada. Critério de encerramento anterior: “Frente R-B com executor definido pelo Júlio, tabela de sentidos entregue e correções conferidas.” |

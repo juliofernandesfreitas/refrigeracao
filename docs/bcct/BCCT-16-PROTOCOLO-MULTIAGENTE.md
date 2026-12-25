@@ -1,6 +1,6 @@
 # BCCT-16 · Protocolo multiagente e plano da etapa R
 
-**Base de Conhecimento Científico e Técnico (BCCT)** · versão 1.8 · 2026-12-25
+**Base de Conhecimento Científico e Técnico (BCCT)** · versão 1.9 · 2026-12-25
 
 | Campo | Valor |
 |---|---|
@@ -290,7 +290,9 @@ O aceite é do formato dos documentos. Não é validação científica e **não 
 
 *Aceite da 0.3, em 2026-12-25: “Aceitar 0.3 e juntar”.* O Júlio aceitou os contratos 0.3 (`2ad5e96`, conferidos pela R-B) e autorizou juntar os PRs #160 e #161 em `bcct/r-integracao`. Antes, informou que o Antigravity acabou e mandou a sessão integradora corrigir a parte 2 da F2-RB-1. Essa ordem vale para aquela correção: **não passou a frente R-B ao Claude Code**. Quem assume a R-B, e com ela a tabela de sentidos, é decisão pendente do Júlio (RSV-0090).
 
-*PR #162, em 2026-12-25: “Juntar o PR 162”.* O Júlio autorizou juntar em `bcct/r-integracao` as GRZ-0016 a GRZ-0024 e a propagação de incerteza. Quem assume a frente R-B continua sem decisão (RSV-0090).
+*PR #162, em 2026-12-25: “Juntar o PR 162”.* O Júlio autorizou juntar em `bcct/r-integracao` as GRZ-0016 a GRZ-0024 e a propagação de incerteza. Naquele momento, quem assumiria a frente R-B seguia sem decisão.
+
+*Frente R-B, em 2026-12-25.* O Júlio decidiu esperar o Antigravity: “se puder pular, pra quando o Antigravity voltar ele vem olhando tudo que tem que olhar, se puder acumular”. A R-A segue no que não depende da R-B, e a conferência se acumula na fila [F2-RB-2](coordenacao/tarefas/F2-rb-2-fila-acumulada.md). A decisão não dispensa a revisão cruzada: adia. O que está na fila não conta como revisado, e as fases 3 e 4 continuam fechadas.
 
 ---
 
@@ -330,3 +332,4 @@ Registrar uma ideia não exige esperar a etapa atual terminar.
 | 1.6 | 2026-12-25 | Fase 2 aberta pelo Júlio (§8). Situação anterior: “As fases 2 a 4 não foram liberadas” |
 | 1.7 | 2026-12-25 | Contratos 0.3 aceitos e frente R-B sem executor (§8). No §5.5, antes: “Formato 0.2 aceito” |
 | 1.8 | 2026-12-25 | Autorização do PR #162 (§8) |
+| 1.9 | 2026-12-25 | Decisão sobre a frente R-B (§8). Antes: “Quem assume a frente R-B continua sem decisão” |
