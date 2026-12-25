@@ -6,7 +6,7 @@
 #include <cstdint>
 #include <string_view>
 
-#include "render2d/cena.hpp"
+#include "render2d/imagem.hpp"
 
 namespace refsim::render2d {
 
@@ -26,8 +26,17 @@ struct FocusColors {
 inline constexpr FocusColors kFocusDark{0x38BDF8, 0x38BDF8, 0.28F, false};
 inline constexpr FocusColors kFocusLight{0x0369A1, 0x0369A1, 0.20F, true};
 
-/** Peca (1 + indice em Scene::parts) sob o ponto do mundo: a menor area que o contem. 0 = nenhuma. */
-inline std::uint32_t partAt(const Scene& scene, float x, float y, float slack = kTapSlack) {
+/** Peca (1 + indice em Scene::parts) sob o ponto do mundo. Numa vista em camadas vale o pixel (no instante `time`);
+ *  no circuito, a menor area que contem o ponto. 0 = nenhuma. */
+inline std::uint32_t partAt(const Scene& scene, float x, float y, float slack = kTapSlack, float time = 0.0F) {
+    if (scene.atlas) {
+        std::uint32_t id = imageIdAt(scene, x, y, time);
+        for (int k = 0; id == 0 && slack > 0.0F && k < 8; ++k) {  // folga do dedo em volta do ponto
+            const float a = static_cast<float>(k) * 0.78539816F;
+            id = imageIdAt(scene, x + slack * std::cos(a), y + slack * std::sin(a), time);
+        }
+        return id <= scene.parts.size() ? id : 0;
+    }
     std::uint32_t best = 0;
     float size = 0.0F;
     for (const Area& a : scene.areas) {
@@ -51,7 +60,7 @@ inline std::uint32_t partIndex(const Scene& scene, std::string_view id) {
     return 0;
 }
 
-/** A cena com a moldura de foco (halo e cantos em colchete) em cada area da peca, por cima das formas. */
+/** A cena com a peca destacada: moldura (halo e colchetes) em cada area e, nas imagens, o contorno exato. */
 inline Scene highlighted(const Scene& scene, std::uint32_t part) {
     Scene shown = scene;
     const float luminance =
@@ -74,6 +83,20 @@ inline Scene highlighted(const Scene& scene, std::uint32_t part) {
         s.color[3] = alpha;
         shown.shapes.push_back(s);
     };
+    // Vista em camadas: o contorno exato, numa copia das camadas que tem a peca, por cima de tudo.
+    if (scene.atlas && part != 0) {
+        for (const Shape& layer : scene.shapes) {
+            if (layer.kind != kShapeImage || layer.color[3] <= 0.0F || !regionHas(*scene.atlas, layer, part)) continue;
+            Shape s = layer;
+            s.flags = static_cast<float>(static_cast<int>(layer.flags) | static_cast<int>(kFlagContour));
+            s.color[0] = static_cast<float>((colors.frame >> 16U) & 0xFFU) / 255.0F;
+            s.color[1] = static_cast<float>((colors.frame >> 8U) & 0xFFU) / 255.0F;
+            s.color[2] = static_cast<float>(colors.frame & 0xFFU) / 255.0F;
+            s.color[3] = 1.0F;
+            s.part = static_cast<float>(part);
+            shown.shapes.push_back(s);
+        }
+    }
     constexpr float kMargin = 0.01F;  // folga em volta da peca, como no Canvas
     for (const Area& a : scene.areas) {
         if (a.part != part) continue;

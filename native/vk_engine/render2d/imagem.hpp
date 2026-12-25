@@ -2,6 +2,8 @@
 
 // Vistas em camadas (2B.4-B): recortes de um atlas desenhados como formas da cena. As imagens saem do modelo
 // CadQuery/OCCT (modelagem/); o motor nao sabe o que mostram. So dados, sem Vulkan: testado no computador.
+#include <algorithm>
+#include <cmath>
 #include <cstdint>
 #include <vector>
 
@@ -12,6 +14,11 @@ namespace refsim::render2d {
 /** Forma criada no motor, nunca aceita no arquivo da cena: recorte do atlas num quadrilatero, que se desloca e
  *  gira pela tabela de movimentos (geom = centro e meia medida; color2 = retangulo no atlas; p[0] = angulo). */
 inline constexpr float kShapeImage = 5.0F;
+/** Marcas de scene.vert: giro continuo em torno de (f0, f1) e copia que so desenha o contorno de `part`. */
+inline constexpr float kFlagSpin = 4.0F;
+inline constexpr float kFlagContour = 1024.0F;
+/** Camada menos opaca que isto deixa o toque passar para a de baixo. */
+inline constexpr float kTouchOpacity = 0.5F;
 
 /** Retangulo em pixels dentro do atlas. Precisa de 1 pixel transparente em volta: a amostragem e linear. */
 struct Region {
@@ -45,6 +52,76 @@ inline Shape imageShape(const Atlas& atlas, Region r, float cx, float cy, float 
     s.tau0 = 6.28318530718F;
     s.movementScale = 1.0F;
     return s;
+}
+
+/** Onde a imagem esta no instante `time`: o mesmo que animar() e girar() de scene.vert. */
+struct Pose {
+    float x, y, halfW, halfH, angle, opacity;
+};
+
+inline Pose poseAt(const Scene& scene, const Shape& s, float time) {
+    constexpr float kTurn = 6.28318530718F;
+    Pose p{s.geom[0], s.geom[1], s.geom[2], s.geom[3], s.p[0], s.color[3]};
+    auto turn = [&](float pivotX, float pivotY, float angle) {
+        const float c = std::cos(angle), n = std::sin(angle), dx = p.x - pivotX, dy = p.y - pivotY;
+        p.x = pivotX + c * dx - n * dy;
+        p.y = pivotY + n * dx + c * dy;
+        p.angle += angle;
+    };
+    if (s.movement > 0.5F) {
+        const float cycle = time * s.tau0 / kTurn + s.tau1;
+        const float at = (cycle - std::floor(cycle)) * static_cast<float>(kSamples);
+        const auto i = static_cast<std::uint32_t>(at) % kSamples;
+        const float t = at - std::floor(at);
+        const std::size_t base = (static_cast<std::size_t>(s.movement) - 1) * kSamples * kChannels;
+        const float* a = scene.table.data() + base + i * kChannels;
+        const float* b = scene.table.data() + base + ((i + 1) % kSamples) * kChannels;
+        auto channel = [&](std::uint32_t c) { return a[c] + (b[c] - a[c]) * t; };
+        p.x += channel(0) * s.movementScale;
+        p.y += channel(1) * s.movementScale;
+        p.halfW = std::max(p.halfW + channel(2) * s.movementScale, 0.0F);
+        p.halfH = std::max(p.halfH + channel(3) * s.movementScale, 0.0F);
+        const float step = b[4] - a[4];  // pelo caminho curto da volta
+        const float angle = a[4] + (step - kTurn * std::floor(step / kTurn + 0.5F)) * t;
+        if (angle != 0.0F) turn(s.pivotX, s.pivotY, angle);
+        p.opacity *= channel(6);
+    }
+    if ((static_cast<int>(s.flags) & static_cast<int>(kFlagSpin)) != 0) turn(s.f0, s.f1, time * s.tau0);
+    return p;
+}
+
+/** Identificador no ponto do mundo, ou 0: procura de cima para baixo nas camadas que seguram o toque. */
+inline std::uint32_t imageIdAt(const Scene& scene, float x, float y, float time) {
+    const Atlas& atlas = *scene.atlas;
+    for (auto s = scene.shapes.rbegin(); s != scene.shapes.rend(); ++s) {
+        if (s->kind != kShapeImage || (static_cast<int>(s->flags) & static_cast<int>(kFlagContour)) != 0) continue;
+        const Pose p = poseAt(scene, *s, time);
+        if (p.opacity < kTouchOpacity || p.halfW <= 0.0F || p.halfH <= 0.0F) continue;
+        const float c = std::cos(p.angle), n = std::sin(p.angle), dx = x - p.x, dy = y - p.y;
+        const float u = (c * dx + n * dy) / p.halfW * 0.5F + 0.5F;  // o giro desfeito
+        const float v = (c * dy - n * dx) / p.halfH * 0.5F + 0.5F;
+        if (u < 0.0F || u >= 1.0F || v < 0.0F || v >= 1.0F) continue;
+        const float tx = (s->color2[0] + (s->color2[2] - s->color2[0]) * u) * static_cast<float>(atlas.width);
+        const float ty = (s->color2[1] + (s->color2[3] - s->color2[1]) * v) * static_cast<float>(atlas.height);
+        if (tx < 0.0F || ty < 0.0F || tx >= static_cast<float>(atlas.width) || ty >= static_cast<float>(atlas.height)) continue;
+        const std::uint8_t id = atlas.ids[static_cast<std::size_t>(ty) * atlas.width + static_cast<std::size_t>(tx)];
+        if (id != 0) return id;
+    }
+    return 0;
+}
+
+/** O recorte da forma tem algum pixel do identificador? */
+inline bool regionHas(const Atlas& atlas, const Shape& s, std::uint32_t id) {
+    auto pixel = [](float uv, std::uint32_t size) {
+        return std::min(static_cast<std::uint32_t>(std::max(uv * static_cast<float>(size) + 0.5F, 0.0F)), size);
+    };
+    const std::uint32_t x0 = pixel(s.color2[0], atlas.width), x1 = pixel(s.color2[2], atlas.width);
+    const std::uint32_t y0 = pixel(s.color2[1], atlas.height), y1 = pixel(s.color2[3], atlas.height);
+    for (std::uint32_t y = y0; y < y1; ++y) {
+        const auto row = atlas.ids.begin() + static_cast<std::ptrdiff_t>(y) * atlas.width;
+        if (std::find(row + x0, row + x1, static_cast<std::uint8_t>(id)) != row + x1) return true;
+    }
+    return false;
 }
 
 }  // namespace refsim::render2d

@@ -65,19 +65,23 @@ bool SceneRenderer::createResources() {
                              {7, 0, VK_FORMAT_R32G32B32A32_SFLOAT, offsetof(Shape, material)}}});
 }
 
-/** O atlas da cena; sem vista em camadas, um pixel vazio (o shader sempre declara o binding). */
+/** O atlas e o mapa de identificacao; sem vista em camadas, um pixel vazio (o shader sempre declara os dois). */
 bool SceneRenderer::createPictures() {
     static constexpr std::uint8_t kNothing[4] = {};
-    Texture texture{VK_IMAGE_TYPE_2D,       VK_IMAGE_VIEW_TYPE_2D, VK_FORMAT_R8G8B8A8_UNORM, 1, 1, kNothing,
-                    VK_SAMPLER_ADDRESS_MODE_CLAMP_TO_EDGE};
+    Texture colors{VK_IMAGE_TYPE_2D,       VK_IMAGE_VIEW_TYPE_2D, VK_FORMAT_R8G8B8A8_UNORM, 1, 1, kNothing,
+                   VK_SAMPLER_ADDRESS_MODE_CLAMP_TO_EDGE};
+    Texture ids = colors;
+    ids.format = VK_FORMAT_R8_UNORM;
+    ids.pixels = std::span<const std::uint8_t>(kNothing, 1);
     if (const Atlas* atlas = scene_.atlas.get()) {
         const std::uint32_t limit = context().properties().limits.maxImageDimension2D;
         if (!atlas->consistent() || atlas->width > limit || atlas->height > limit) return false;
-        texture.width = atlas->width;
-        texture.height = atlas->height;
-        texture.pixels = atlas->rgba;
+        colors.width = ids.width = atlas->width;
+        colors.height = ids.height = atlas->height;
+        colors.pixels = atlas->rgba;
+        ids.pixels = atlas->ids;
     }
-    return createAtlas(texture);
+    return createPicture(0, colors) && createPicture(1, ids);
 }
 
 VkClearColorValue SceneRenderer::clearColor() const {

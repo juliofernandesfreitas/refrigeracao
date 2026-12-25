@@ -35,6 +35,7 @@ const float VOLTA = 6.28318530718;
 // Efeitos fixos (MARCA em pintorCena.ts). Movimento de mecanismo vem da tabela.
 const int GIRA = 4, PERCURSO = 256;
 const int TELA = 512;  // moldura de foco: raio e borda em fracao do menor lado da janela (selecao.hpp)
+const int CONTORNO = 1024;  // copia de uma imagem que so desenha a divisa da peca (selecao.hpp)
 const int AMOSTRAS = 128;
 const int CAPSULA = 0, CAIXA = 1, ARCO = 3, QUADRILATERO = 4, IMAGEM = 5;
 
@@ -137,13 +138,19 @@ void main() {
         hi = geom.xy + meia + pad;
     }
     vec2 world = mix(lo, hi, corner);
-    if (kind == IMAGEM) world = geom.xy + rotacao(shape.x) * ((corner * 2.0 - 1.0) * geom.zw);  // gira o quadrado
+    vec2 recorte = corner;
+    if (kind == IMAGEM) {  // gira o quadrado; o do contorno cresce 2 pixels para a linha sair tambem por fora
+        vec2 meia = max(geom.zw, vec2(1e-6));
+        vec2 folga = (marcas & CONTORNO) != 0 ? vec2(margin) : vec2(0.0);
+        world = geom.xy + rotacao(shape.x) * ((corner * 2.0 - 1.0) * (meia + folga));
+        recorte = 0.5 + (corner - 0.5) * (meia + folga) / meia;
+    }
     vec2 screen = (world - pc.camera.xy) * pc.view.z + pc.view.xy * 0.5;
     vec2 ndc = screen / pc.view.xy * 2.0 - 1.0;
     // Pre-rotation so no clip space: camera e toques continuam em coordenadas logicas.
     gl_Position = vec4(dot(pc.preRot.xy, ndc), dot(pc.preRot.zw, ndc), 0.0, 1.0);
     outWorld = world;
-    outUv = mix(inColor2.xy, inColor2.zw, corner);
+    outUv = mix(inColor2.xy, inColor2.zw, recorte);
     outGeom = geom;
     outMeta = meta;
     outColor = cor;

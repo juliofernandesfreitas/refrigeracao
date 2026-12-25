@@ -21,6 +21,7 @@ layout(push_constant) uniform Push {
 
 layout(set = 0, binding = 0) uniform sampler2D atlas;
 layout(set = 0, binding = 2) uniform sampler2D imagens;  // cor ja multiplicada pelo alfa
+layout(set = 0, binding = 3) uniform sampler2D partes;   // 1 + indice da peca em cada pixel (texelFetch)
 
 layout(location = 0) out vec4 outColor;
 
@@ -66,6 +67,26 @@ vec3 hachurar(vec3 base, int material, vec2 local, float pixel) {
     return mix(base, inColor2.rgb, tinta * inColor2.a);
 }
 
+/** O pixel do recorte e da peca? Fora do recorte nao e. */
+bool daPeca(vec2 texel, int peca, vec4 recorte) {
+    if (any(lessThan(texel, recorte.xy)) || any(greaterThanEqual(texel, recorte.zw))) return false;
+    return int(texelFetch(partes, ivec2(texel), 0).r * 255.0 + 0.5) == peca;
+}
+
+/** Sobre a divisa da peca, a ate 1,5 pixel de tela para cada lado (a mesma largura em qualquer zoom). */
+bool naDivisa(int peca) {
+    vec2 tamanho = vec2(textureSize(partes, 0));
+    vec4 recorte = floor(inColor2 * tamanho.xyxy + 0.5);
+    vec2 texel = inUv * tamanho;
+    vec2 passo = fwidth(inUv) * tamanho * 1.5;
+    bool dentro = daPeca(texel, peca, recorte);
+    for (int i = 0; i < 8; i++) {
+        float a = float(i) * TAU / 8.0;
+        if (daPeca(texel + vec2(cos(a), sin(a)) * passo, peca, recorte) != dentro) return true;
+    }
+    return false;
+}
+
 void main() {
     int kind = int(inMeta.x);
     int marks = int(inMeta.w);
@@ -83,6 +104,11 @@ void main() {
     }
 
     if (kind == 5) {
+        if ((marks & 1024) != 0) {  // contorno da peca escolhida (selecao.hpp)
+            if (!naDivisa(int(inStyle.z))) discard;
+            outColor = inColor;
+            return;
+        }
         vec4 pixelDaImagem = texture(imagens, inUv);
         float alpha = pixelDaImagem.a * inColor.a;
         if (alpha <= 0.0) discard;

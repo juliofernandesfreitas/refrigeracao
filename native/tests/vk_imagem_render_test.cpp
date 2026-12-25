@@ -1,10 +1,12 @@
-// Vistas em camadas (imagens) no lavapipe, com Validation Layers: cor, transparencia, borda, movimento e zoom.
+// Vistas em camadas (imagens) no lavapipe, com Validation Layers: cor, transparencia, borda, movimento e zoom;
+// toque por pixel e contorno da peca.
 #include <algorithm>
 #include <iostream>
 #include <memory>
 
 #include "render2d/imagem.hpp"
 #include "render2d/scene_renderer.hpp"
+#include "render2d/selecao.hpp"
 #include "vk_imagem_test_support.hpp"
 
 using namespace refsim;
@@ -95,6 +97,135 @@ void testRecusas(rhi::Context& context, const test::Shaders& shaders) {
     CHECK(!renderer.update(test::whiteScene(atlas())));
 }
 
+constexpr render2d::Region kWhole{4, 4, 24, 24}, kLeft{36, 4, 24, 24};
+
+/** "a": quadrado vermelho inteiro; "b": so a metade esquerda do recorte, azul. */
+std::shared_ptr<const render2d::Atlas> partsAtlas() {
+    auto a = std::make_shared<render2d::Atlas>(test::emptyAtlas(64, 32));
+    test::fill(*a, kWhole, {255, 0, 0, 255}, 1);
+    test::fill(*a, {kLeft.x, kLeft.y, 12, 24}, {0, 0, 255, 255}, 2);
+    return a;
+}
+
+render2d::Scene partsScene() {
+    render2d::Scene scene = test::whiteScene(partsAtlas());
+    scene.parts = {"a", "b"};
+    scene.shapes.push_back(render2d::imageShape(*scene.atlas, kWhole, 0.40F, 0.40F, 0.20F, 0.20F));
+    scene.shapes.push_back(render2d::imageShape(*scene.atlas, kLeft, 0.50F, 0.40F, 0.20F, 0.20F));
+    return scene;
+}
+
+void testToque() {
+    render2d::Scene scene = partsScene();
+    CHECK(render2d::partAt(scene, 0.35F, 0.40F) == 2);  // a metade pintada de "b" fica por cima
+    CHECK(render2d::partAt(scene, 0.55F, 0.40F) == 1);  // na metade vazia o dedo alcanca "a"
+    CHECK(render2d::partAt(scene, 0.25F, 0.40F) == 1);
+    CHECK(render2d::partAt(scene, 0.85F, 0.85F) == 0);
+    CHECK(render2d::partAt(scene, 0.60F + render2d::kTapSlack * 0.5F, 0.40F) == 1);  // folga do dedo
+    CHECK(render2d::partAt(scene, 0.63F, 0.40F) == 0);
+    scene.shapes[1].color[3] = 0.3F;  // camada transparente nao segura o toque
+    CHECK(render2d::partAt(scene, 0.35F, 0.40F) == 1);
+}
+
+/** O toque tem de responder o mesmo que o desenho mostra, tambem em peca que anda e gira. */
+void testToqueMovel(rhi::Context& context, const test::Shaders& shaders) {
+    render2d::Scene scene = test::whiteScene(partsAtlas());
+    scene.parts = {"a"};
+    auto part = render2d::imageShape(*scene.atlas, kWhole, 0.40F, 0.40F, 0.20F, 0.08F);
+    part.movement = test::track(scene, 4, 0.9F);
+    part.pivotX = 0.30F;
+    part.pivotY = 0.45F;
+    scene.shapes.push_back(part);
+    auto moving = render2d::imageShape(*scene.atlas, kWhole, 0.65F, 0.70F, 0.06F, 0.06F);
+    moving.movement = test::track(scene, 0, -0.15F);
+    scene.shapes.push_back(moving);
+    auto spinning = render2d::imageShape(*scene.atlas, kWhole, 0.80F, 0.20F, 0.09F, 0.03F);
+    spinning.flags = 4.0F;  // GIRA em torno de (f0, f1)
+    spinning.f0 = 0.80F;
+    spinning.f1 = 0.20F;
+    spinning.tau0 = 1.3F;
+    scene.shapes.push_back(spinning);
+
+    const auto frames = test::pictures(context, shaders, scene, {0.0F, 0.5F, 0.9F});
+    CHECK(frames.size() == 3);
+    const float times[] = {0.0F, 0.5F, 0.9F};
+    for (std::size_t f = 0; f < frames.size(); ++f) {
+        int inside = 0, wrong = 0;
+        for (std::uint32_t y = 3; y < test::kSide - 3; y += 5) {
+            for (std::uint32_t x = 3; x < test::kSide - 3; x += 5) {
+                const bool red = frames[f].image.at(x, y)[1] < 128;
+                // Pixels sobre a borda ficam de fora: la o arredondamento decide.
+                bool border = false;
+                for (int dy = -2; dy <= 2; ++dy) {
+                    for (int dx = -2; dx <= 2; ++dx) {
+                        border = border || (frames[f].image.at(x + static_cast<std::uint32_t>(dx),
+                                                               y + static_cast<std::uint32_t>(dy))[1] < 128) != red;
+                    }
+                }
+                if (border) continue;
+                const auto world = frames[f].camera.screenToWorld(static_cast<float>(x) + 0.5F, static_cast<float>(y) + 0.5F);
+                inside += red ? 1 : 0;
+                wrong += (render2d::partAt(scene, world.x, world.y, 0.0F, times[f]) == 1) != red ? 1 : 0;
+            }
+        }
+        CHECK(inside > 80);
+        CHECK(wrong == 0);
+    }
+}
+
+bool isFocus(const std::uint8_t* p) { return std::abs(p[0] - 3) < 8 && std::abs(p[1] - 105) < 8 && std::abs(p[2] - 161) < 8; }
+
+/** Pixels da cor de foco numa linha horizontal de `half` pixels para cada lado do ponto. */
+int focusRun(const Picture& picture, float x, float y, int half = 12) {
+    const auto at = picture.camera.worldToScreen(x, y);
+    int lit = 0;
+    for (int dx = -half; dx <= half; ++dx) {
+        lit += isFocus(picture.image.at(static_cast<std::uint32_t>(static_cast<int>(at.x) + dx),
+                                        static_cast<std::uint32_t>(at.y)))
+                   ? 1
+                   : 0;
+    }
+    return lit;
+}
+
+void testContorno(rhi::Context& context, const test::Shaders& shaders) {
+    render2d::Scene scene = partsScene();
+    const render2d::Scene one = render2d::highlighted(scene, 1);
+    CHECK(one.shapes.size() == scene.shapes.size() + 1);  // so a camada que contem a peca
+    CHECK(render2d::highlighted(scene, 0).shapes.size() == scene.shapes.size());
+    const auto frames = test::pictures(context, shaders, one, {0.0F});
+    CHECK(frames.size() == 1);
+    if (frames.size() != 1) return;
+    const Picture& shown = frames[0];
+    const int right = focusRun(shown, 0.60F, 0.40F);
+    CHECK(right >= 2 && right <= 5);                   // contorno fino na borda direita de "a"
+    CHECK(focusRun(shown, 0.20F, 0.50F) >= 2);         // e na esquerda
+    CHECK(shown.is(0.55F, 0.40F, 255, 0, 0));          // o miolo continua como era
+    CHECK(shown.is(0.85F, 0.85F, 255, 255, 255));
+    CHECK(focusRun(shown, 0.30F, 0.50F) == 0);         // nada no meio da peca
+    CHECK(focusRun(shown, 0.50F, 0.40F) == 0);         // nem na borda de "b", que nao foi escolhida
+    // A borda de "b", escolhida, fica no meio do recorte (onde acaba a tinta), nao no quadrado da imagem.
+    const auto other = test::pictures(context, shaders, render2d::highlighted(scene, 2), {0.0F});
+    CHECK(other.size() == 1 && focusRun(other[0], 0.50F, 0.40F) >= 2 && focusRun(other[0], 0.70F, 0.40F) == 0);
+    // Largura constante na tela com zoom.
+    const auto zoomed = test::pictures(context, shaders, one, {0.0F}, 4.0F);
+    CHECK(zoomed.size() == 1);
+    if (zoomed.size() != 1) return;
+    const int close = focusRun(zoomed[0], 0.60F, 0.50F);
+    CHECK(close >= 2 && std::abs(close - right) <= 2);
+
+    // Peca que anda leva o contorno; camada escondida (opacidade 0) nao ganha contorno.
+    render2d::Scene moving = test::whiteScene(partsAtlas());
+    moving.parts = {"a"};
+    auto part = render2d::imageShape(*moving.atlas, kWhole, 0.30F, 0.50F, 0.10F, 0.10F);
+    part.movement = test::track(moving, 0, 0.30F);
+    moving.shapes.push_back(part);
+    const auto later = test::pictures(context, shaders, render2d::highlighted(moving, 1), {0.5F});
+    CHECK(later.size() == 1 && focusRun(later[0], 0.70F, 0.50F) >= 2 && focusRun(later[0], 0.40F, 0.50F) == 0);
+    moving.shapes[0].color[3] = 0.0F;
+    CHECK(render2d::highlighted(moving, 1).shapes.size() == 1);
+}
+
 }  // namespace
 
 int main() {
@@ -105,6 +236,9 @@ int main() {
     testDesenho(*context, shaders);
     testZoom(*context, shaders);
     testRecusas(*context, shaders);
+    testToque();
+    testToqueMovel(*context, shaders);
+    testContorno(*context, shaders);
     CHECK(messages == 0);
     return test::summary("vk_imagem_render_test");
 }

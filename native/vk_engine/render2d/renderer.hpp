@@ -1,7 +1,8 @@
 #pragma once
 
-// Base dos desenhos 2D: um render pass, um pipeline de quadrados instanciados, uma textura, um atlas e uma
+// Base dos desenhos 2D: um render pass, um pipeline de quadrados instanciados, uma textura, imagens e uma
 // tabela opcionais e o cache em disco. Cada desenho informa a textura, as instancias, os atributos, o fundo e as constantes do quadro.
+#include <array>
 #include <cstddef>
 #include <span>
 #include <string>
@@ -73,8 +74,8 @@ protected:
     [[nodiscard]] virtual std::uint32_t pushSize() const = 0;
 
     bool createTexture(const Texture& texture);
-    /** Segunda textura do fragment shader (set 0, binding 2), com o mesmo amostrador; opcional. */
-    bool createAtlas(const Texture& texture);
+    /** Mais texturas do fragment shader (set 0, binding 2 + slot), com o mesmo amostrador; opcionais. */
+    bool createPicture(std::uint32_t slot, const Texture& texture);
     bool createInstances(const Instances& instances);
     /** Troca as instancias sem recriar pipeline, textura nem render pass: espera os quadros em voo e reaproveita o
      *  buffer quando cabe. `false` = sem memoria ou GPU perdida, e as anteriores continuam. */
@@ -104,7 +105,8 @@ private:
     std::size_t loadedCacheHash_ = 0;  // 0 = nada valido em disco
     bool cacheSaved_ = false;
 
-    Picture texture_, atlas_;
+    Picture texture_;
+    std::array<Picture, 2> pictures_;
     VkSampler sampler_ = VK_NULL_HANDLE;
     VkBuffer instances_ = VK_NULL_HANDLE;
     VmaAllocation instancesAlloc_ = VK_NULL_HANDLE;
