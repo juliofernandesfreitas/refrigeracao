@@ -14,8 +14,8 @@
 
 | Grupo | Cartões |
 |---|---:|
-| Pendências abertas | 48 |
-| Corrigidas, aguardando reverificação | 28 |
+| Pendências abertas | 46 |
+| Corrigidas, aguardando reverificação | 30 |
 | Limitações aceitas ou documentadas | 3 |
 | Histórico resolvido (corrigidas e reverificadas) | 0 |
 | **Cartões ativos** | **79** |
@@ -26,11 +26,11 @@ IDs históricos distintos vinculados aos cartões ativos: 85.
 | Estado | Cartões |
 |---|---:|
 | A confirmar | 8 |
-| Aberta | 38 |
+| Aberta | 36 |
 | Em investigação | 0 |
 | Planejada | 2 |
 | Em correção | 0 |
-| Corrigida — aguardando reverificação | 28 |
+| Corrigida — aguardando reverificação | 30 |
 | Corrigida e reverificada | 0 |
 | Limitação aceita/documentada | 3 |
 | Superada/agrupada | 0 |
@@ -38,16 +38,16 @@ IDs históricos distintos vinculados aos cartões ativos: 85.
 | Prioridade | Pendências abertas | Aguardando reverificação | Limitações aceitas | Resolvidas | Total |
 |---|---:|---:|---:|---:|---:|
 | alta | 14 | 16 | 0 | 0 | 30 |
-| média | 26 | 10 | 1 | 0 | 37 |
+| média | 24 | 12 | 1 | 0 | 37 |
 | baixa | 8 | 2 | 2 | 0 | 12 |
 
 | Categoria | Pendências abertas | Aguardando reverificação | Limitações aceitas | Resolvidas | Total |
 |---|---:|---:|---:|---:|---:|
-| software/compilador | 7 | 9 | 1 | 0 | 17 |
+| software/compilador | 6 | 10 | 1 | 0 | 17 |
 | metodologia de validação | 6 | 7 | 1 | 0 | 14 |
 | dados e fontes | 9 | 0 | 0 | 0 | 9 |
 | metrologia | 4 | 5 | 0 | 0 | 9 |
-| observatório | 7 | 1 | 1 | 0 | 9 |
+| observatório | 6 | 2 | 1 | 0 | 9 |
 | revisão/governança | 4 | 3 | 0 | 0 | 7 |
 | ciência | 5 | 1 | 0 | 0 | 6 |
 | diagnóstico | 4 | 0 | 0 | 0 | 4 |
@@ -56,7 +56,7 @@ IDs históricos distintos vinculados aos cartões ativos: 85.
 
 | Programa | Pendências abertas | Aguardando reverificação | Limitações aceitas | Resolvidas | Total |
 |---|---:|---:|---:|---:|---:|
-| Fase 1 (registro e ferramentas) | 24 | 25 | 3 | 0 | 52 |
+| Fase 1 (registro e ferramentas) | 22 | 27 | 3 | 0 | 52 |
 | Programa A | 19 | 0 | 0 | 0 | 19 |
 | App | 5 | 3 | 0 | 0 | 8 |
 
@@ -69,15 +69,15 @@ IDs históricos distintos vinculados aos cartões ativos: 85.
 | K+ final | 4 | 8 | 0 | 0 | 12 |
 | L | 10 | 4 | 1 | 0 | 15 |
 | ACH-27 | 3 | 2 | 0 | 0 | 5 |
-| R | 3 | 0 | 0 | 0 | 3 |
+| R | 1 | 2 | 0 | 0 | 3 |
 
 | Procedência | Pendências abertas | Aguardando reverificação | Limitações aceitas | Resolvidas | Total |
 |---|---:|---:|---:|---:|---:|
-| repositório | 31 | 16 | 2 | 0 | 49 |
+| repositório | 29 | 18 | 2 | 0 | 49 |
 | repositório e conversa | 8 | 12 | 1 | 0 | 21 |
 | conversa recuperada | 9 | 0 | 0 | 0 | 9 |
 
-## Pendências abertas (48)
+## Pendências abertas (46)
 
 | ID | Prioridade | Estado | Título | IDs históricos | Próxima ação |
 |---|---|---|---|---|---|
@@ -118,9 +118,7 @@ IDs históricos distintos vinculados aos cartões ativos: 85.
 | [RSV-0063](#rsv-0063) | média | Aberta | Generalização causal de um só equipamento de laboratório | CAU-0001, CAU-0002, CAU-0003, CAU-0004, CAU-0005 | Pesquisa; depende de autorização. |
 | [RSV-0064](#rsv-0064) | média | Aberta | Fontes citadas e ainda não consultadas diretamente | ASHRAE-SE-2004, CALLEN-1985, JCGM-101, GUILDNER-JOHNSON-JONES-1976, WAGNER-PRUSS-1993 | Pesquisa; depende de autorização. |
 | [RSV-0072](#rsv-0072) | média | Aberta | Escopo da auditoria externa por IA nos pacotes L e ACH-27 | — | Definir quem reproduz (decisão do Júlio). |
-| [RSV-0077](#rsv-0077) | média | Aberta | PRs da BCCT sem integração contínua | — | Aguardar decisão do Júlio (BCCT-16 §8, item 6). |
 | [RSV-0078](#rsv-0078) | média | Aberta | Documentos da BCCT citam 26 fluidos; a tabela tem 240 | TER-001, ACH-15 | Aguardar autorização; decidir se entra na etapa R ou no Programa A. |
-| [RSV-0079](#rsv-0079) | média | Aberta | Observatório atribui à etapa L medições feitas depois dela | — | Aguardar autorização; proposta para a Fase 1 da etapa R. |
 | [RSV-0037](#rsv-0037) | baixa | Aberta | Tempo de execução medido em contêiner não descreve evolução nem o celular | — | Nenhuma até haver necessidade. |
 | [RSV-0054](#rsv-0054) | baixa | Aberta | CST-0001 e EQ-0002 · Classe dimensional genérica | CST-0001, EQ-0002, GRZ-0004 | Pesquisa; depende de autorização. |
 | [RSV-0058](#rsv-0058) | baixa | Aberta | IAPS Skeleton Tables 1985 não consultadas | IAPWS-SR1-86-1992 | Pesquisa; depende de autorização. |
@@ -130,7 +128,7 @@ IDs históricos distintos vinculados aos cartões ativos: 85.
 | [RSV-0068](#rsv-0068) | baixa | Planejada | Itens de aplicação sem esquema | J-12 | Não antecipar sem autorização. |
 | [RSV-0069](#rsv-0069) | baixa | Aberta | CAU com nomes curtos de sintomas e falhas | J-10 | Depende de autorização. |
 
-## Corrigidas, aguardando reverificação (28)
+## Corrigidas, aguardando reverificação (30)
 
 | ID | Prioridade | Estado | Título | IDs históricos | Próxima ação |
 |---|---|---|---|---|---|
@@ -160,6 +158,8 @@ IDs históricos distintos vinculados aos cartões ativos: 85.
 | [RSV-0041](#rsv-0041) | média | Corrigida — aguardando reverificação | ACH-27 · Exceções do AL-03 valiam para o arquivo inteiro | ACH-27, AL-03 | Aguardar reverificação. |
 | [RSV-0074](#rsv-0074) | média | Corrigida — aguardando reverificação | Testes do quadro congelam os estados iniciais e exigem que problemas conhecidos continuem no código | — | Reverificação independente. |
 | [RSV-0075](#rsv-0075) | média | Corrigida — aguardando reverificação | Teste do quadro falha em clone raso, como o da montagem do APK | — | Reverificação independente. Mesclar a cadeia de PRs com commit de mesclagem, sem squash. |
+| [RSV-0077](#rsv-0077) | média | Corrigida — aguardando reverificação | PRs da BCCT sem integração contínua | — | Reverificação independente. |
+| [RSV-0079](#rsv-0079) | média | Corrigida — aguardando reverificação | Observatório atribui à etapa L medições feitas depois dela | — | Reverificação independente. Ao encerrar a etapa R, congelar o instantâneo dela da mesma forma. |
 | [RSV-0045](#rsv-0045) | baixa | Corrigida — aguardando reverificação | Título “Diagnóstico provável” acima do índice | ACH-27 | Reverificação humana da tela. Registrar a nota de versão em src/ui/novidades.ts quando houver o número do APK. |
 | [RSV-0073](#rsv-0073) | baixa | Corrigida — aguardando reverificação | Prefixo RSV registrado no BCCT-04, mas fora dos prefixos reservados do validador | — | Reverificação independente. |
 
@@ -2511,24 +2511,25 @@ Nenhum cartão.
 | Origem | Planejamento da etapa R (BCCT-16) · 2026-12-25 · etapa R · procedência: repositório |
 | Categoria | software/compilador |
 | Prioridade | média (proposta na abertura do cartão) |
-| Estado | Aberta |
+| Estado | Corrigida — aguardando reverificação |
 | Programa | Fase 1 (registro e ferramentas) |
 | Descrição | Os fluxos do GitHub não rodam nos PRs da BCCT: os testes são informados por quem fez o trabalho, em execução local. |
 | Impacto | Com dois agentes, uma quebra pode ser integrada sem conferência automática. |
 | Condições de ocorrência | PRs entre branches da BCCT, fora da main. |
 | Evidências | documento: docs/bcct/BCCT-16-PROTOCOLO-MULTIAGENTE.md §6.5 (proposta de CI só de validação) |
+| Correção | commits 4fa76ea, PR #154; testes: tests/bcct/ressalvas.test.ts; Fluxo bcct.yml roda testes, tipos, build e conferência do dist/ na branch de integração e nos PRs para ela. |
 | Critério de encerramento | CI de validação rodando nas branches da BCCT, ou limitação aceita pelo Júlio. |
-| Próxima ação | Aguardar decisão do Júlio (BCCT-16 §8, item 6). |
+| Próxima ação | Reverificação independente. |
 | Etapa prevista | a definir pelo Júlio |
 | Responsável | Júlio (decisão) |
 | Dependências | — |
-| Verificação computacional | consulta ao GitHub em 2026-12-25: nenhuma execução nos commits e63e020 e 2640281 |
+| Verificação computacional | fluxo criado; a primeira execução fica registrada no PR 154 |
 | Validação empírica | nenhuma |
 | Revisão humana | nenhuma (R0) |
 | Autorização de uso | não se aplica |
 | Reverificação | nenhuma registrada |
-| Limitações residuais | — |
-| Histórico | 2026-12-25: Aberto na Fase 0 da etapa R. [Aberta] |
+| Limitações residuais | Só cobre bcct/r-integracao e os PRs para ela. Os PRs 94, 95 e 115 continuam sem CI. |
+| Histórico | 2026-12-25: Aberto na Fase 0 da etapa R. [Aberta] · 2026-12-25: CI de validação autorizada pelo Júlio e criada no commit 4fa76ea. [Corrigida — aguardando reverificação] |
 | Atualizado | 2026-12-25 |
 
 ### RSV-0078
@@ -2571,22 +2572,23 @@ Nenhum cartão.
 | Origem | Conferência do Observatório regenerado na Fase 0 da etapa R · 2026-12-25 · etapa R · procedência: repositório |
 | Categoria | observatório |
 | Prioridade | média (proposta na abertura do cartão) |
-| Estado | Aberta |
+| Estado | Corrigida — aguardando reverificação |
 | Programa | Fase 1 (registro e ferramentas) |
 | Descrição | O gerador grava sempre o instantâneo atual com o rótulo L. A cada regeneração, a linha da etapa L em resumo.md e a comparação em diferencas.md recebem a data e os testes do dia. |
 | Impacto | A comparação entre etapas fica errada: em 2026-12-25 a linha L mostra 1446 testes, que incluem os testes do app vindos da main. A última medição sem a main, no PR 115, era de 1192. |
 | Condições de ocorrência | Toda execução de npm run bcct:gerar depois do fim da etapa L. |
 | Evidências | codigo: tools/bcct/observatorio.ts (rotuloAtual vale L por padrão); documento: docs/bcct/observatorio/resumo.md (linha L com a data e a medição de 2026-12-25) |
+| Correção | commits 4fa76ea, PR #154; testes: tests/bcct/observatorio.test.ts; Etapa L congelada em historico.json com a medição do commit dc8cc5e (1136 testes); medições novas usam o rótulo R. |
 | Critério de encerramento | Instantâneo da etapa L congelado em historico.json e medições novas com rótulo próprio, com teste. |
-| Próxima ação | Aguardar autorização; proposta para a Fase 1 da etapa R. |
+| Próxima ação | Reverificação independente. Ao encerrar a etapa R, congelar o instantâneo dela da mesma forma. |
 | Etapa prevista | a definir pelo Júlio |
 | Responsável | Júlio (decisão) |
 | Dependências | — |
-| Verificação computacional | observado na diferença do resumo.md antes e depois da regeneração de 2026-12-25 |
+| Verificação computacional | tests/bcct/observatorio.test.ts confere que uma medição nova não altera a etapa L |
 | Validação empírica | nenhuma |
 | Revisão humana | nenhuma (R0) |
 | Autorização de uso | não se aplica |
 | Reverificação | nenhuma registrada |
-| Limitações residuais | — |
-| Histórico | 2026-12-25: Aberto na Fase 0 da etapa R. [Aberta] |
+| Limitações residuais | O rótulo da etapa em andamento é fixo no código: esquecer de trocá-lo na etapa seguinte repete o defeito. |
+| Histórico | 2026-12-25: Aberto na Fase 0 da etapa R. [Aberta] · 2026-12-25: Corrigida no commit 4fa76ea, dentro da Fase 1 aberta pelo Júlio. [Corrigida — aguardando reverificação] |
 | Atualizado | 2026-12-25 |

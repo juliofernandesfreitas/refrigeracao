@@ -1,6 +1,6 @@
 # BCCT-14 · Relatório de execução da Fase 1
 
-**Base de Conhecimento Científico e Técnico (BCCT)** · versão 5.7 · 2026-12-25
+**Base de Conhecimento Científico e Técnico (BCCT)** · versão 5.8 · 2026-12-25
 
 | Campo | Valor |
 |---|---|
@@ -1811,6 +1811,8 @@ A proposta mediu o efeito de reservar o prefixo `RSV` numa cópia isolada. Reser
 
 *Atualização de 2026-12-25.* O Júlio informou que a auditoria externa do pacote do quadro foi concluída, com aprovação para avançar à etapa R, e aprovou a **Fase 0** do [BCCT-16](BCCT-16-PROTOCOLO-MULTIAGENTE.md). A Fase 0 criou `bcct/r-integracao` a partir de `2640281`, incorporou a `main` (`e2c1af1`) no commit `01c8ed4` e registrou o protocolo. A bancada não foi iniciada.
 
+No mesmo dia, o Júlio aceitou `f72a7dc` como base comum, **aprovou a etapa L** e abriu a Fase 1 (contratos). A tabela acima fica como registro da situação em 2026-12-17.
+
 ---
 
 ## 8. Histórico
@@ -1829,3 +1831,4 @@ A proposta mediu o efeito de reservar o prefixo `RSV` numa cópia isolada. Reser
 | 5.5 | 2026-12-23 | §6.12 nova: pacote para a auditoria externa e proposta da RSV-0073, não implementada |
 | 5.6 | 2026-12-23 | §6.13 nova: ajustes aprovados depois da auditoria externa do quadro. Nota na §6.10 sobre o título, e o campo “Código alterado” passa a citar a RSV-0045 |
 | 5.7 | 2026-12-25 | §7: Fase 0 da etapa R. Situação anterior: “etapa R não iniciada” |
+| 5.8 | 2026-12-25 | §7: etapa L aprovada pelo Júlio; Fase 1 da etapa R aberta |

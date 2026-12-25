@@ -11,7 +11,7 @@ origem:
 categoria: observatório
 prioridade: média
 prioridade_origem: proposta na abertura do cartão
-estado: Aberta
+estado: Corrigida — aguardando reverificação
 programa: Fase 1 (registro e ferramentas)
 descricao: 'O gerador grava sempre o instantâneo atual com o rótulo L. A cada regeneração, a linha da etapa L em resumo.md e a comparação em diferencas.md recebem a data e os testes do dia.'
 impacto: 'A comparação entre etapas fica errada: em 2026-12-25 a linha L mostra 1446 testes, que incluem os testes do app vindos da main. A última medição sem a main, no PR 115, era de 1192.'
@@ -23,20 +23,31 @@ evidencias:
 - tipo: documento
   local: docs/bcct/observatorio/resumo.md
   nota: 'linha L com a data e a medição de 2026-12-25'
+correcao:
+  commits:
+  - '4fa76ea'
+  pr: 154
+  testes:
+  - tests/bcct/observatorio.test.ts
+  resultado: 'Etapa L congelada em historico.json com a medição do commit dc8cc5e (1136 testes); medições novas usam o rótulo R.'
 criterio_de_encerramento: 'Instantâneo da etapa L congelado em historico.json e medições novas com rótulo próprio, com teste.'
-proxima_acao: 'Aguardar autorização; proposta para a Fase 1 da etapa R.'
+proxima_acao: 'Reverificação independente. Ao encerrar a etapa R, congelar o instantâneo dela da mesma forma.'
 etapa_prevista: a definir pelo Júlio
 responsavel: Júlio (decisão)
 dependencias: []
 verificacao:
-  computacional: 'observado na diferença do resumo.md antes e depois da regeneração de 2026-12-25'
+  computacional: 'tests/bcct/observatorio.test.ts confere que uma medição nova não altera a etapa L'
   validacao_empirica: nenhuma
   revisao_humana: nenhuma (R0)
   autorizacao_uso: não se aplica
   reverificacao: nenhuma registrada
-limitacoes_residuais: []
+limitacoes_residuais:
+- texto: 'O rótulo da etapa em andamento é fixo no código: esquecer de trocá-lo na etapa seguinte repete o defeito.'
 historico:
 - data: '2026-12-25'
   evento: Aberto na Fase 0 da etapa R.
   estado: Aberta
+- data: '2026-12-25'
+  evento: 'Corrigida no commit 4fa76ea, dentro da Fase 1 aberta pelo Júlio.'
+  estado: Corrigida — aguardando reverificação
 atualizado: '2026-12-25'
