@@ -880,3 +880,13 @@ O proprietário autorizou só a análise documental e geométrica do Maneurop MT
 - **Não verificado:** S25 Ultra e APK.
 - **Não mudou:** Canvas 2D, compressor e BCCT.
 - **Próximo passo:** o proprietário escolher A ou B da solenoide; publicar tudo junto quando ele mandar.
+
+---
+
+## [APK 0.1.197 publicado] — 2026-12-26
+
+- **Autorização do proprietário:** "Não precisa de prévia não, só já pode publicar."
+- **Feito:** PR 188 (`50cd76c`) na `main`, com o tanque de líquido vertical. A solenoide não entrou, porque ainda não está no motor.
+- **Verificado:** testes do app e do motor; APK baixado, com a versão certa, a mesma assinatura do 0.1.195 e as imagens do tanque dentro. Uma das duas execuções da CI falhou ao empacotar o APK, sem causa no registro; a outra, do mesmo commit, passou, e a repetição também.
+- **Não verificado:** S25 Ultra.
+- **Próximo passo:** solenoide B no motor, só na branch.

@@ -1,13 +1,14 @@
 # 31 — Válvula solenoide
 
-**Situação (2026-12-26):** prévia interativa pronta, só fora do app. Motor Vulkan, Canvas 2D e BCCT não mudaram. Aguarda a escolha do proprietário.
+**Situação (2026-12-26):** prévia interativa pronta, só fora do app. Motor Vulkan, Canvas 2D e BCCT não mudaram. Próxima etapa: motor.
 
 ![Ligada, à esquerda, e desligada, à direita](propostas-31/ligada-e-desligada.jpg)
 
 ## 1. Autorização
 
 - "Pode começar a prévia da solenoide": vale só para a prévia.
-- **Publicação suspensa:** o proprietário está com outras frentes e quer "postar tudo junto". Nada de merge na `main` nem APK até ele mandar.
+- Perguntado sobre A ou B, ele respondeu "Não precisa de prévia não, só já pode publicar": não escolheu a letra. Segue a B, recomendada, no motor e só na branch.
+- Merge na `main` e APK com a solenoide pedem nova autorização.
 
 ## 2. Referência
 
