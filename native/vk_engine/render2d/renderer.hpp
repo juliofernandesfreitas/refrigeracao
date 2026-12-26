@@ -4,8 +4,10 @@
 // tabela opcionais e o cache em disco. Cada desenho informa a textura, as instancias, os atributos, o fundo e as constantes do quadro.
 #include <array>
 #include <cstddef>
+#include <functional>
 #include <span>
 #include <string>
+#include <utility>
 #include <vector>
 
 #include "render2d/camera2d.hpp"
@@ -35,6 +37,8 @@ public:
     bool init(rhi::Context& context, VkFormat format, VkImageLayout finalLayout, const ShaderCode& shaders,
               const std::string& pipelineCachePath, std::string& error);
     void destroy();
+    /** Recebe cada passo demorado de init(), antes de comecar (diario da abertura). */
+    void setStepListener(std::function<void(const char*)> listener) { step_ = std::move(listener); }
 
     /** Grava o quadro inteiro (abre e fecha o render pass). `camera` usa o tamanho logico da janela. */
     void record(VkCommandBuffer cmd, VkFramebuffer framebuffer, VkExtent2D swapchain,
@@ -110,6 +114,7 @@ private:
     bool createPipeline(const ShaderCode& shaders);
     void loadPipelineCache();
 
+    std::function<void(const char*)> step_;
     rhi::Context* context_ = nullptr;
     std::string cachePath_;
     std::size_t loadedCacheHash_ = 0;  // 0 = nada valido em disco

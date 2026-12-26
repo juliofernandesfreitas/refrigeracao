@@ -223,6 +223,11 @@
 .simulador-tela-cheia > .botao { flex: 1 1 170px; }
 .simulador-tela-cheia > .baixar-apk { flex: 1 1 100%; }
 .simulador-tela-cheia .ajuda { flex-basis: 100%; }
+.simulador-diagnostico { flex: 1 1 100%; min-width: 0; display: flex; flex-direction: column; gap: var(--e2); font-size: var(--fs-rotulo); line-height: 1.4; }
+.simulador-diagnostico-alerta { padding: var(--e3); border: 1.5px solid var(--cor-borda-campo); border-radius: var(--raio-cartao); }
+.simulador-diagnostico-acoes { display: flex; gap: var(--e2); }
+.simulador-diagnostico-acoes .botao:first-child { flex: 1; }
+.simulador-diagnostico-texto { max-height: 50vh; overflow: auto; margin: 0; padding: var(--e2); white-space: pre-wrap; overflow-wrap: anywhere; font-size: var(--fs-legenda); user-select: text; -webkit-user-select: text; }
 .simulador-tela-cheia > .simulador-o-que-abrir { flex: 1 1 100%; }
 .simulador-motor { display: inline-flex; flex: 1 1 200px; padding: 4px; border-radius: var(--raio-pilula); background: var(--cor-campo); box-shadow: inset 0 0 0 1.5px var(--cor-borda-campo); }
 .simulador-motor button {

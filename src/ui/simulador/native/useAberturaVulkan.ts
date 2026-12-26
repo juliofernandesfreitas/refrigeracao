@@ -100,8 +100,9 @@ export function useAberturaVulkan({ estado, acessorios, titulo, cliente, escala 
           // Um toque que não se resolve não derruba a tela: o desenho continua.
         }
       });
-    } catch {
+    } catch (e) {
       // A cena nao coube no formato: fica o Canvas 2D, com o motivo na tela.
+      r = { aberta: false, motivo: `cena_nao_montada: ${e instanceof Error ? e.message : String(e)}` };
     }
     // Saiu da aba enquanto abria: o fechar do desmonte pode ter chegado antes do pedido de abrir.
     if (!vivo.current) {

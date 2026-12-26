@@ -7,6 +7,7 @@ import {
   abrirSimuladorVulkan,
   atualizarSimuladorVulkan,
   abrirInspecaoVulkan,
+  lerDiarioVulkan,
   mostrarCartaoVulkan,
   simuladorVulkanDisponivel,
   avaliarMotorSimulador,
@@ -32,6 +33,7 @@ const estadoMock = {
   ouvintes: [] as Array<(e: { type: string; reason: string }) => void>,
   atualizacoes: [] as unknown[],
   respostaUpdate: null as ((pedido: unknown) => Promise<{ open: boolean; reason: string }>) | null,
+  respostaDiario: null as (() => Promise<{ status: string; text: string }>) | null,
   respostaInteracao: null as (() => Promise<{ open: boolean; reason: string }>) | null,
 };
 
@@ -47,6 +49,7 @@ vi.mock('@capacitor/core', () => {
         estadoMock.pedidos.push(args[0]);
         return estadoMock.respostaOpenPoc();
       }
+      if (chave === 'openingReport' && estadoMock.respostaDiario) return estadoMock.respostaDiario();
       if (chave === 'closePoc') return Promise.resolve({ open: false, reason: '' });
       if (chave === 'showCard' || chave === 'openInspection') {
         estadoMock.pedidos.push(args[0]);
@@ -299,7 +302,7 @@ describe('ponteSimuladorVulkan e fallback Canvas 2D', () => {
     expect(estadoMock.ouvintes).toHaveLength(0);
 
     estadoMock.respostaOpenPoc = () => Promise.reject(new Error('falha'));
-    expect(await abrirPocVulkan(() => {})).toEqual({ aberta: false, motivo: 'erro_ponte' });
+    expect(await abrirPocVulkan(() => {})).toEqual({ aberta: false, motivo: 'erro_ponte: falha' });
     expect(estadoMock.ouvintes).toHaveLength(0);
 
     await fecharPocVulkan();
@@ -483,5 +486,23 @@ describe('o que mostrar no lugar do botão do simulador Vulkan', () => {
     expect(gpu.tipo === 'indisponivel' && gpu.motivo).toContain('sem_avp');
     expect(situacaoSimuladorVulkan(noApp(null, { erroPonte: true }), APK_COM_SIMULADOR_VULKAN)).toMatchObject({ tipo: 'indisponivel' });
     expect(situacaoSimuladorVulkan(noApp(com(), { forcarCanvas2d: true }), APK_COM_SIMULADOR_VULKAN)).toMatchObject({ tipo: 'indisponivel' });
+  });
+});
+
+describe('diário da abertura', () => {
+  beforeEach(() => limparCacheSimuladorVulkanParaTestes());
+
+  it('APK sem o diário não mostra nada nem quebra a tela', async () => {
+    estadoMock.nativo = true;
+    estadoMock.disponivel = true;
+    estadoMock.respostaDiario = () => Promise.reject(new Error('not implemented'));
+    expect(await lerDiarioVulkan()).toBeNull();
+  });
+
+  it('devolve como a última abertura terminou', async () => {
+    estadoMock.nativo = true;
+    estadoMock.disponivel = true;
+    estadoMock.respostaDiario = async () => ({ status: 'interrompida', text: 'motor +5 ms: montando o programa de desenho' });
+    expect((await lerDiarioVulkan())?.status).toBe('interrompida');
   });
 });

@@ -239,6 +239,8 @@ export interface PonteSimuladorVulkan {
   closePoc(): Promise<RespostaPocVulkan>;
   showCard(cartao: CartaoVulkan): Promise<RespostaPocVulkan>;
   openInspection(pedido: PedidoInspecaoVulkan): Promise<RespostaPocVulkan>;
+  /** Diário da última abertura. APKs anteriores ao 0.1.200 rejeitam a chamada. */
+  openingReport(): Promise<DiarioAberturaVulkan>;
   aoEvento(ouvinte: (e: EventoPocVulkan) => void): Promise<{ remove(): Promise<void> }>;
 }
 
@@ -447,6 +449,7 @@ export function ponteSimuladorVulkan(): Promise<PonteSimuladorVulkan | null> {
         closePoc: () => p.closePoc(),
         showCard: (cartao) => p.showCard(cartao),
         openInspection: (pedido) => p.openInspection(pedido),
+        openingReport: () => p.openingReport(),
         aoEvento: (ouvinte) => p.addListener('event', ouvinte),
       };
       return ponte;
@@ -724,9 +727,26 @@ async function abrir(pedir: Abertura, aoFechar: (motivo: string) => void,
     const r = await pedir(ponte);
     if (!r.open) await soltarOuvintePoc();
     return { aberta: r.open, motivo: r.open ? '' : r.reason };
-  } catch {
+  } catch (e) {
     await soltarOuvintePoc().catch(() => {});
-    return { aberta: false, motivo: 'erro_ponte' };
+    const detalhe = e instanceof Error && e.message ? `: ${e.message}` : '';
+    return { aberta: false, motivo: `erro_ponte${detalhe}` };
+  }
+}
+
+/** Como terminou a última abertura no celular; `interrompida` = o app fechou no meio dela. */
+export interface DiarioAberturaVulkan {
+  status: 'nada' | 'abriu' | 'falhou' | 'interrompida';
+  text: string;
+}
+
+/** O diário da última abertura, gravado pela parte nativa. Nulo no navegador e nos APKs que não o têm. */
+export async function lerDiarioVulkan(): Promise<DiarioAberturaVulkan | null> {
+  try {
+    const ponte = await ponteSimuladorVulkan();
+    return (await ponte?.openingReport()) ?? null;
+  } catch {
+    return null; // APK anterior ao 0.1.200
   }
 }
 

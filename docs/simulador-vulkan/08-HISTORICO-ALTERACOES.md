@@ -924,3 +924,31 @@ O proprietário autorizou só a análise documental e geométrica do Maneurop MT
 - **Não verificado:** abertura em aparelho, e portanto se o defeito relatado some.
 - **Não mudou:** cena, desenho, Canvas 2D e BCCT.
 - **Próximo passo:** autorização para o APK 0.1.199 e o teste do proprietário; se não abrir, o motivo que o app mostra entre parênteses.
+
+---
+
+## [APK 0.1.199 publicado] — 2026-12-26
+
+- **Autorização do proprietário:** "Publicar o 0.1.199".
+- **Feito:** PR 190 (`d628de7`) na `main`, com as imagens fora da cota do Java, `largeHeap` e até 30 s para abrir.
+- **Verificado:** CI aprovada; APK baixado, com a versão certa, a mesma assinatura do 0.1.198, `largeHeap` no manifesto e as funções novas na biblioteca e no código.
+- **Não verificado:** abertura em aparelho; a causa do defeito do 0.1.198 segue sem confirmação.
+- **Próximo passo:** teste do proprietário; se não abrir, o motivo entre parênteses no aviso do app.
+
+---
+
+## [Relatório da atualização e da abertura] — 2026-12-26
+
+- **Relato do proprietário sobre o 0.1.199:** "não funcionou".
+- **Feito:** relatório em [`33`](./33-RELATORIO-ATUALIZACAO-E-ABERTURA.md). Causa da atualização confirmada no código; causa do simulador ainda desconhecida.
+- **Não mudou:** nenhum código. Nada publicado.
+- **Próximo passo:** autorização para o diagnóstico guardado e a atualização pelo próprio app.
+
+---
+
+## [Diagnóstico da abertura e atualização pelo próprio app] — 2026-12-26
+
+- **Autorização:** "Começar os dois", na branch e sem publicar.
+- **Feito:** o app grava cada passo da abertura do simulador e deixa copiar o texto; o app baixa e instala o próprio APK. Detalhes, testes e limites em [`33`](./33-RELATORIO-ATUALIZACAO-E-ABERTURA.md) §5.
+- **Não mudou:** desenho, cena, BCCT e Canvas 2D. A causa de o simulador não abrir no S25 Ultra continua desconhecida.
+- **Próximo passo:** autorização para publicar o 0.1.200.

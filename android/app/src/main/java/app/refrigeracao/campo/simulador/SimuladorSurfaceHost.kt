@@ -170,9 +170,11 @@ class SimuladorSurfaceHost(
         val cache = activity.cacheDir.resolve("${name}_${appVersion()}.bin").absolutePath
         val debuggable = activity.applicationInfo.flags and ApplicationInfo.FLAG_DEBUGGABLE != 0
         handle = NativeVulkanBridge.nativePocCreate(
-            vertex, fragment, cache, debuggable, scene, sceneLandscape, imagens?.imagens ?: 0L
+            vertex, fragment, cache, debuggable, scene, sceneLandscape, imagens?.imagens ?: 0L,
+            DiarioAbertura.caminho()
         )
         if (handle == 0L) return false
+        DiarioAbertura.passo("motor criado; montando os botões")
         if (!listenToEngine()) {
             NativeVulkanBridge.nativePocDestroy(handle)
             handle = 0L
@@ -186,11 +188,13 @@ class SimuladorSurfaceHost(
         activity.onBackPressedDispatcher.addCallback(activity, backCallback)
         activity.registerComponentCallbacks(this)
         listenToThermal()
+        DiarioAbertura.passo("botões prontos; esperando a superfície")
         return true
     }
 
     fun close() {
         if (handle == 0L) return
+        DiarioAbertura.passo(DiarioAbertura.FECHOU)
         release()
         listener.onClosed()
     }
@@ -748,6 +752,7 @@ class SimuladorSurfaceHost(
                 handler.removeCallbacks(watchdog)
                 if (!ready) {
                     ready = true
+                    DiarioAbertura.passo(DiarioAbertura.ABRIU)
                     preparando?.let { (it.parent as? ViewGroup)?.removeView(it) }
                     preparando = null
                     listener.onReady()
@@ -795,6 +800,7 @@ class SimuladorSurfaceHost(
 
     private fun fail(reason: String) {
         Log.w(TAG, "PoC 2D encerrada, fica o Canvas 2D: $reason")
+        DiarioAbertura.passo("${DiarioAbertura.FALHOU}: $reason")
         release()
         listener.onFallback(reason)
         listener.onClosed()
@@ -1094,6 +1100,7 @@ class SimuladorSurfaceHost(
 
     override fun surfaceChanged(holder: SurfaceHolder, format: Int, width: Int, height: Int) {
         if (handle == 0L) return
+        if (!attached) DiarioAbertura.passo("superfície recebida: $width x $height")
         if (!NativeVulkanBridge.nativePocSurfaceChanged(handle, holder.surface, width, height)) {
             // Fora do callback da superficie: retirar a tela aqui dentro seria reentrante.
             handler.post { if (handle != 0L) fail("surface_attach_failed") }

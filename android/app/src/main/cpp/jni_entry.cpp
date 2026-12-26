@@ -12,6 +12,7 @@
 #include <chrono>
 #include <cstring>
 #include <exception>
+#include <functional>
 #include <memory>
 #include <new>
 #include <optional>
@@ -48,6 +49,22 @@ constexpr std::chrono::milliseconds kDetachLimit{250};
 std::atomic<std::uint32_t> deviceLosses{0};
 // So um motor por vez: os ponteiros do volk sao globais, e o anterior pode ainda estar terminando.
 std::atomic<bool> engineAlive{false};
+
+/**
+ * Acrescenta cada passo da abertura ao diario (DiarioAbertura.kt). Abre e fecha o arquivo a cada linha: se o
+ * processo cair no passo seguinte, a ultima linha ja esta gravada e diz onde foi.
+ */
+std::function<void(const char*)> openingDiary(const std::string& path) {
+    if (path.empty()) return nullptr;
+    return [path, start = std::chrono::steady_clock::now()](const char* step) {
+        const auto ms = std::chrono::duration_cast<std::chrono::milliseconds>(std::chrono::steady_clock::now() - start);
+        const std::string line = "motor +" + std::to_string(ms.count()) + " ms: " + step + "\n";
+        const int fd = open(path.c_str(), O_WRONLY | O_APPEND | O_CREAT | O_CLOEXEC, 0600);
+        if (fd < 0) return;
+        [[maybe_unused]] const ssize_t written = write(fd, line.data(), line.size());
+        close(fd);
+    };
+}
 
 /** Aviso de mudanca de estado, lido pelo Looper principal: a interface nao precisa consultar o motor. */
 class StateEvent {
@@ -207,7 +224,7 @@ REFSIM_JNI(void, nativeImagensSoltar)(JNIEnv*, jobject, jlong images) {
 /** `images`: de nativeImagensNova, ou 0. O motor fica com o conteudo; quem criou ainda solta o objeto. */
 REFSIM_JNI(jlong, nativePocCreate)
 (JNIEnv* env, jobject, jbyteArray vertex, jbyteArray fragment, jstring cachePath, jboolean validation,
- jbyteArray scene, jbyteArray sceneLandscape, jlong images) {
+ jbyteArray scene, jbyteArray sceneLandscape, jlong images, jstring diaryPath) {
     if (engineAlive.exchange(true)) return 0;
     try {
         auto created = std::make_unique<PocSession>();
@@ -237,6 +254,7 @@ REFSIM_JNI(jlong, nativePocCreate)
         config.enableValidation = validation == JNI_TRUE;
         config.instanceExtensions = {VK_KHR_SURFACE_EXTENSION_NAME, VK_KHR_ANDROID_SURFACE_EXTENSION_NAME};
         config.deviceLosses = &deviceLosses;
+        config.onStep = openingDiary(utf8(env, diaryPath));
         config.onStateChange = [event = created->event] { event->signal(); };
         created->engine = std::make_unique<refsim::runtime::Engine>(std::move(config));
         return reinterpret_cast<jlong>(created.release());
