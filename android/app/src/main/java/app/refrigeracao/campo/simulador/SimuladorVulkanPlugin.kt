@@ -43,7 +43,10 @@ class SimuladorVulkanPlugin : Plugin() {
 
     /** Abre a PoC 2D de laboratorio. Nao muda o motor do simulador, que segue no Canvas 2D. */
     @PluginMethod
-    fun openPoc(call: PluginCall) = openNative(call, "tube", null, SimuladorSurfaceHost.POC_TITLE, null)
+    fun openPoc(call: PluginCall) {
+        if (host == null) DiarioAbertura.iniciar(context.applicationContext, "laboratório")
+        openNative(call, "tube", null, SimuladorSurfaceHost.POC_TITLE, null)
+    }
 
     /**
      * V0.2: desenha em Vulkan a cena montada pela interface a partir da BCCT (`scene` = RSC1 em base64).
@@ -51,14 +54,16 @@ class SimuladorVulkanPlugin : Plugin() {
      */
     @PluginMethod
     fun openSimulator(call: PluginCall) {
+        // Toque repetido com a tela aberta: o diario em curso continua.
+        if (host == null) DiarioAbertura.iniciar(context.applicationContext, "simulador")
         val scene = readScenes(call)
         if (scene == null) {
-            call.resolve(pocResult(false, "invalid_scene"))
+            recusar(call, "invalid_scene")
             return
         }
         val fullScreen = call.getObject("fullScreen")?.let { TelaEscala.ler(it) }
         if (fullScreen == null && call.getObject("fullScreen") != null) {
-            call.resolve(pocResult(false, "invalid_scene"))
+            recusar(call, "invalid_full_screen")
             return
         }
         openNative(call, "scene", scene, readTitle(call), fullScreen)
@@ -196,23 +201,27 @@ class SimuladorVulkanPlugin : Plugin() {
         val appContext = context.applicationContext
         val request = closeRequests.get()
         try {
+            DiarioAbertura.passo("cena recebida")
             probeExecutor.execute {
                 try {
                     val caps = NativeVulkanBridge.queryCapabilities(appContext, false)
                     if (!caps.optBoolean("pocAvailable", false)) {
-                        call.resolve(pocResult(false, caps.optString("reason", "unsupported")))
+                        recusar(call, caps.optString("reason", "unsupported"))
                         return@execute
                     }
+                    DiarioAbertura.passo("placa de vídeo aceita: ${caps.optString("deviceName")} ${caps.optString("driverVersion")}")
                     val vertex = appContext.assets.open("shaders/$shader.vert.spv").use { it.readBytes() }
                     val fragment = appContext.assets.open("shaders/$shader.frag.spv").use { it.readBytes() }
+                    DiarioAbertura.passo("programa de desenho lido (${fragment.size / 1024} kB); lendo as imagens")
                     val images = fullScreen?.let { ImagensEscala.carregar(appContext.assets, it.atlas) }
                     if (fullScreen != null && images == null) {
-                        call.resolve(pocResult(false, "images_unavailable"))
+                        recusar(call, "images_unavailable")
                         return@execute
                     }
+                    DiarioAbertura.passo("imagens lidas; montando a tela")
                     activity.runOnUiThread {
                         try {
-                            if (request != closeRequests.get()) call.resolve(pocResult(false, "cancelled"))
+                            if (request != closeRequests.get()) recusar(call, "cancelled")
                             else openOnUiThread(call, vertex, fragment, scene, title, fullScreen, images)
                         } finally {
                             images?.soltar()  // o motor ja ficou com o conteudo
@@ -220,12 +229,41 @@ class SimuladorVulkanPlugin : Plugin() {
                     }
                 } catch (t: Throwable) {
                     Log.e(TAG, "Falha ao abrir a tela nativa", t)
-                    call.resolve(pocResult(false, "${t.javaClass.simpleName}: ${t.message ?: "unknown"}"))
+                    DiarioAbertura.passo(DiarioAbertura.resumoDoErro(t))
+                    recusar(call, "${t.javaClass.simpleName}: ${t.message ?: "unknown"}")
                 }
             }
         } catch (t: Throwable) {
             Log.e(TAG, "Executor indisponivel ao abrir a tela nativa", t)
-            call.resolve(pocResult(false, "plugin_exception"))
+            recusar(call, "plugin_exception")
+        }
+    }
+
+    private fun recusar(call: PluginCall, motivo: String) {
+        DiarioAbertura.passo("${DiarioAbertura.FALHOU}: $motivo")
+        call.resolve(pocResult(false, motivo))
+    }
+
+    /** O texto da ultima abertura, para a pessoa copiar, e como ela terminou. */
+    @PluginMethod
+    fun openingReport(call: PluginCall) {
+        val appContext = context.applicationContext
+        val aberta = host != null
+        try {
+            probeExecutor.execute {
+                val ultima = DiarioAbertura.ultima(appContext)
+                val placa = try {
+                    val c = NativeVulkanBridge.queryCapabilities(appContext, false)
+                    "Placa: ${c.optString("deviceName")} · driver ${c.optString("driverVersion")} · ${c.optString("reason")}"
+                } catch (t: Throwable) {
+                    "Placa: consulta falhou (${t.javaClass.simpleName})"
+                }
+                call.resolve(JSObject()
+                    .put("status", if (aberta) "abriu" else DiarioAbertura.situacao(ultima))
+                    .put("text", DiarioAbertura.relatorio(appContext, placa)))
+            }
+        } catch (t: Throwable) {
+            call.reject("diario_indisponivel")
         }
     }
 
@@ -244,7 +282,7 @@ class SimuladorVulkanPlugin : Plugin() {
         }
         val componentActivity = activity as? ComponentActivity
         if (componentActivity == null || !activityPodeReceberPoc(componentActivity)) {
-            call.resolve(pocResult(false, "activity_unavailable"))
+            recusar(call, "activity_unavailable")
             return
         }
         try {
@@ -273,13 +311,14 @@ class SimuladorVulkanPlugin : Plugin() {
             } else {
                 host = null
                 val busy = NativeVulkanBridge.nativePocBusy()  // o motor anterior ainda esta terminando
-                call.resolve(pocResult(false, if (busy) "engine_busy" else "engine_creation_failed"))
+                recusar(call, if (busy) "engine_busy" else "engine_creation_failed")
             }
         } catch (t: Throwable) {
             Log.e(TAG, "Falha ao montar a tela da PoC 2D", t)
+            DiarioAbertura.passo(DiarioAbertura.resumoDoErro(t))
             host?.close()
             host = null
-            call.resolve(pocResult(false, "${t.javaClass.simpleName}: ${t.message ?: "unknown"}"))
+            recusar(call, "${t.javaClass.simpleName}: ${t.message ?: "unknown"}")
         }
     }
 

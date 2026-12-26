@@ -5,6 +5,7 @@
  *   { "versao": 1764862800, "data": "2026-12-04T15:40:00Z", "pacote": "atualizacao/app-1764862800.zip", "checksum": "<sha256>", "apkMinimo": 0 }
  * "versao" é a hora do commit (segundos), igual no site e no APK montados do mesmo commit.
  * "checksum" é o SHA-256 (hex) do .zip: o atualizador do APK (@capgo/capacitor-updater 8.5x) recusa baixar sem ele.
+ * "nativo" é a impressão da parte nativa do commit: diferente da do APK instalado = falta o APK novo.
  * "apkMinimo" é o número do APK (o N de 0.1.N) que o pacote precisa; sobe só quando muda algo nativo.
  */
 export interface InfoVersao {
@@ -14,6 +15,8 @@ export interface InfoVersao {
   /** SHA-256 do pacote em hexadecimal (minúsculo); '' quando o site é antigo e não publica. */
   checksum: string;
   apkMinimo: number;
+  /** Impressão da parte nativa; '' quando o site não publica. */
+  nativo: string;
 }
 
 export type Decisao = 'atual' | 'baixar' | 'precisa-apk';
@@ -30,6 +33,7 @@ export function lerInfoVersao(x: unknown): InfoVersao | null {
     pacote: o.pacote,
     checksum: typeof o.checksum === 'string' && /^[0-9a-f]{64}$/i.test(o.checksum) ? o.checksum.toLowerCase() : '',
     apkMinimo: typeof o.apkMinimo === 'number' && Number.isFinite(o.apkMinimo) ? o.apkMinimo : 0,
+    nativo: typeof o.nativo === 'string' ? o.nativo : '',
   };
 }
 
@@ -60,11 +64,8 @@ export const APK_COM_VISUALIZADOR = 139;
  */
 export const APK_COM_SIMULADOR_VULKAN = 186;
 
-/**
- * Primeiro APK com o desenho atual do simulador em Vulkan. Nos anteriores o simulador funciona com o desenho simples.
- * Só Atualizações usa: sem isto as telas mostravam a versão nova e o app dizia "em dia" com o APK velho.
- */
-export const APK_COM_DESENHO_ATUAL = 196;
+/** Primeiro APK que baixa e instala o próximo sozinho. Antes dele, instala-se à mão (BaixarApk). */
+export const APK_COM_ATUALIZADOR = 200;
 
 /**
  * APK que a pessoa precisa instalar (0 = nenhum) para continuar recebendo as telas: só vale o mínimo que a
@@ -85,9 +86,39 @@ export function apkDosRecursos(apk: number): number {
   return apkQueFalta(apk, Math.max(APK_COM_VISUALIZADOR, APK_COM_SIMULADOR_VULKAN));
 }
 
-/** APK que traz o desenho novo do simulador, quando só isso falta (0 = nada a mostrar). */
-export function apkDoDesenho(apk: number): number {
-  return apkDosRecursos(apk) > 0 ? 0 : apkQueFalta(apk, APK_COM_DESENHO_ATUAL);
+/** APK que passa a se atualizar sozinho, quando só isso falta (0 = nada a mostrar). */
+export function apkDoAtualizador(apk: number): number {
+  return apkDosRecursos(apk) > 0 ? 0 : apkQueFalta(apk, APK_COM_ATUALIZADOR);
+}
+
+/** APK publicado em Releases. `sha256` vazio quando o GitHub não informa. */
+export interface ApkPublicado { numero: number; sha256: string }
+
+/**
+ * APK novo a oferecer (null = nenhum). Só quando a parte nativa mudou: uma publicação só de telas ou de
+ * documentos também gera APK, mas quem já tem o motor certo não precisa instalar nada.
+ */
+export function apkParaInstalar(instalado: { apk: number; nativo: string }, nativoNovo: string, publicado: ApkPublicado | null): ApkPublicado | null {
+  if (!publicado || instalado.apk <= 0 || publicado.numero <= instalado.apk) return null;
+  if (!instalado.nativo || !nativoNovo || instalado.nativo === nativoNovo) return null;
+  return publicado;
+}
+
+const MOTIVO_APK: Readonly<Record<string, string>> = Object.freeze({
+  sem_permissao: 'Falta liberar o app para instalar atualizações. Toque de novo e ligue "Permitir desta fonte".',
+  sem_internet: 'O download parou. Confira a internet e tente de novo.',
+  sem_espaco: 'Falta espaço no celular para baixar a atualização.',
+  nao_publicado: 'O arquivo ainda não está publicado. Tente daqui a alguns minutos.',
+  cancelado: 'A instalação foi cancelada.',
+  bloqueado: 'O celular bloqueou a instalação. Confira o Bloqueador automático da Samsung.',
+  conflito: 'O Android recusou: a assinatura não é a do app instalado.',
+  ja_instalado: 'Este APK já está instalado.',
+  em_andamento: 'A atualização já está em andamento.',
+});
+
+/** Mensagem para a pessoa quando a instalação não termina. */
+export function textoFalhaApk(motivo: string): string {
+  return MOTIVO_APK[motivo] ?? `Não deu para instalar (${motivo || 'sem resposta'}).`;
 }
 
 /**
@@ -104,20 +135,28 @@ export function linkDoApk(n: number): string {
   return `https://github.com/juliofernandesfreitas/refrigeracao/releases/download/apk-${n}/Refrigeracao-${nomeApk(n)}.apk`;
 }
 
-/** Lista das Releases do app (a API pública do GitHub). */
-export const ENDERECO_RELEASES = 'https://api.github.com/repos/juliofernandesfreitas/refrigeracao/releases?per_page=30';
+/** Lista das Releases (a API pública do GitHub). As do relógio vêm na mesma lista: por isso 100, o máximo da API. */
+export const ENDERECO_RELEASES = 'https://api.github.com/repos/juliofernandesfreitas/refrigeracao/releases?per_page=100';
 
-/** Maior APK oficial publicado, pela lista das Releases (0 = não achou). Ramos de teste saem como pré-lançamento. */
-export function apkMaisNovo(releases: unknown): number {
-  if (!Array.isArray(releases)) return 0;
-  let maior = 0;
-  for (const r of releases as { tag_name?: unknown; prerelease?: unknown; draft?: unknown; assets?: { name?: unknown }[] }[]) {
+/** APK oficial mais novo, pela lista das Releases (null = não achou). Ramos de teste saem como pré-lançamento. */
+export function apkPublicado(releases: unknown): ApkPublicado | null {
+  if (!Array.isArray(releases)) return null;
+  let melhor: ApkPublicado | null = null;
+  for (const r of releases as { tag_name?: unknown; prerelease?: unknown; draft?: unknown; assets?: { name?: unknown; digest?: unknown }[] }[]) {
     const m = /^apk-(\d+)$/.exec(typeof r?.tag_name === 'string' ? r.tag_name : '');
     if (!m || r.prerelease || r.draft || !Array.isArray(r.assets)) continue;
-    const n = Number(m[1]);
-    if (n > maior && r.assets.some((a) => a?.name === `Refrigeracao-${nomeApk(n)}.apk`)) maior = n;
+    const numero = Number(m[1]);
+    const arquivo = r.assets.find((a) => a?.name === `Refrigeracao-${nomeApk(numero)}.apk`);
+    if (!arquivo || numero <= (melhor?.numero ?? 0)) continue;
+    const digest = /^sha256:([0-9a-f]{64})$/.exec(typeof arquivo.digest === 'string' ? arquivo.digest : '');
+    melhor = { numero, sha256: digest?.[1] ?? '' };
   }
-  return maior;
+  return melhor;
+}
+
+/** Número do APK oficial mais novo (0 = não achou). */
+export function apkMaisNovo(releases: unknown): number {
+  return apkPublicado(releases)?.numero ?? 0;
 }
 
 /** O que fazer com a versão publicada, dada a versão em uso e o APK instalado. */

@@ -79,6 +79,8 @@ struct EngineConfig {
 
     /** Chamada na thread de desenho a cada mudanca de estado; nao pode bloquear nem chamar o motor. */
     std::function<void()> onStateChange;
+    /** Diario da abertura: cada passo antes de comecar (`passo`), na thread de desenho, so ate o primeiro quadro. */
+    std::function<void(const char* step)> onStep;
     /** Perdas da GPU no processo inteiro: reabrir a tela nao devolve a tentativa. Nulo = conta por motor. */
     std::atomic<std::uint32_t>* deviceLosses = nullptr;
     /** Uma espera normal acaba muito antes; a fatia so limita o tempo ate notar um pedido de fechar. */
@@ -233,6 +235,10 @@ private:
     void loop();
     // Somente na thread de desenho:
     void execute(Command& command);
+    /** Escreve um passo no diario da abertura; nada depois que o primeiro quadro saiu. */
+    void step(const char* text) const {
+        if (config_.onStep && !opened_) config_.onStep(text);
+    }
     void attach();
     void release();
     void applyScene(std::shared_ptr<const render2d::Scene> scene,
@@ -319,6 +325,7 @@ private:
 
     // Estado exclusivo da thread de desenho.
     SurfaceFactory factory_;
+    bool opened_ = false;  // a placa de video ja terminou um quadro
     std::unique_ptr<rhi::Context> context_;
     std::unique_ptr<render2d::Renderer> renderer_;
     const render2d::Scene* shownScene_ = nullptr;  // a cena do enquadramento atual

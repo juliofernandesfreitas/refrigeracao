@@ -36,11 +36,19 @@ bool Renderer::init(rhi::Context& context, VkFormat format, VkImageLayout finalL
     destroy();
     context_ = &context;
     cachePath_ = pipelineCachePath;
+    const auto step = [this](const char* text) {
+        if (step_) step_(text);
+    };
+    step("enviando as imagens a placa de video");
     if (!createResources()) error = "resources_failed";
     else if (!createDescriptors()) error = "descriptor_failed";
     else if (!createRenderPass(format, finalLayout)) error = "render_pass_failed";
-    else if (loadPipelineCache(), !createPipeline(shaders)) error = "pipeline_failed";
-    else return true;
+    else if (loadPipelineCache(), step("montando o programa de desenho"), !createPipeline(shaders)) {
+        error = "pipeline_failed";
+    } else {
+        step("programa de desenho pronto");
+        return true;
+    }
     destroy();
     return false;
 }
@@ -445,7 +453,9 @@ bool Renderer::createPipeline(const ShaderCode& shaders) {
         info.pDynamicState = &states;
         info.layout = pipelineLayout_;
         info.renderPass = renderPass_;
-        ok = vkCreateGraphicsPipelines(device, cache_, 1, &info, nullptr, &pipeline_) == VK_SUCCESS;
+        const VkResult created = vkCreateGraphicsPipelines(device, cache_, 1, &info, nullptr, &pipeline_);
+        ok = created == VK_SUCCESS;
+        if (!ok && step_) step_(("erro do Vulkan " + std::to_string(static_cast<int>(created)) + " no programa de desenho").c_str());
     }
     if (vert != VK_NULL_HANDLE) vkDestroyShaderModule(device, vert, nullptr);
     if (frag != VK_NULL_HANDLE) vkDestroyShaderModule(device, frag, nullptr);

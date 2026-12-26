@@ -88,7 +88,8 @@ object NativeVulkanBridge {
         validation: Boolean,
         scene: ByteArray?,
         sceneLandscape: ByteArray?,
-        images: Long
+        images: Long,
+        diaryPath: String
     ): Long
 
     @Keep

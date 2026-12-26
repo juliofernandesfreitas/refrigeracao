@@ -780,6 +780,7 @@ void Engine::execute(Command& command) {
 void Engine::attach() {
     std::string error;
     if (!context_) {
+        step("ligando o Vulkan");
         rhi::ContextConfig config;
         config.enableValidation = config_.enableValidation;
         config.validationMessages = config_.validationMessages;
@@ -791,11 +792,13 @@ void Engine::attach() {
         }
     }
     if (interrupted()) return;
+    step("criando a superficie de desenho");
     surface_ = factory_ ? factory_(context_->instance()) : VK_NULL_HANDLE;
     if (surface_ == VK_NULL_HANDLE) {
         fail("surface_creation_failed");
         return;
     }
+    step("ligando a placa de video");
     if (!context_->initDevice(surface_, error) || !createFrames()) {
         onSetupError(error.empty() ? "frame_resources_failed" : error);
         return;
@@ -876,6 +879,7 @@ bool Engine::recreate(std::string& error) {
         }
         if (wanted) renderer_ = std::make_unique<render2d::SceneRenderer>(composed(*wanted));
         else renderer_ = std::make_unique<render2d::TubeRenderer>();
+        renderer_->setStepListener([this](const char* text) { step(text); });
         const render2d::ShaderCode shaders{config_.vertexShader, config_.fragmentShader};
         if (!renderer_->init(*context_, format.format, VK_IMAGE_LAYOUT_PRESENT_SRC_KHR, shaders,
                              config_.pipelineCachePath, error)) {
@@ -887,6 +891,7 @@ bool Engine::recreate(std::string& error) {
         rendererBuilds_.fetch_add(1, std::memory_order_acq_rel);
         worldWidth_.store(wanted ? wanted->width : 1.0F, std::memory_order_release);
     }
+    step("criando as imagens da tela");
     if (!swapchain_) swapchain_ = std::make_unique<rhi::Swapchain>();
     if (!swapchain_->create(*context_, surface_, capabilities, format, state, renderer_->renderPass(), error)) {
         return false;
@@ -937,6 +942,15 @@ void Engine::drawFrame() {
     if (context_->lost()) {
         lose("device_lost");
         return;
+    }
+
+    if (!opened_) {
+        const std::uint64_t sent = frames_.load(std::memory_order_relaxed);
+        if (sent == 0) step("desenhando o primeiro quadro");
+        else if (sent == kFramesInFlight) {  // waitForSlot() so passa aqui com o primeiro quadro terminado
+            step("primeiro quadro terminado pela placa de video");
+            opened_ = true;
+        }
     }
 
     std::uint32_t image = 0;
@@ -1101,6 +1115,9 @@ void Engine::drawFrame() {
 }
 
 void Engine::onError(VkResult result, const char* reason) {
+    if (config_.onStep) {
+        config_.onStep((std::string("erro do Vulkan ") + std::to_string(static_cast<int>(result)) + " em " + reason).c_str());
+    }
     if (result == VK_ERROR_DEVICE_LOST) lose("device_lost");
     else if (result == VK_ERROR_OUT_OF_HOST_MEMORY || result == VK_ERROR_OUT_OF_DEVICE_MEMORY) fail("out_of_memory");
     else fail(reason);
@@ -1114,6 +1131,7 @@ void Engine::onSetupError(const std::string& error) {
 
 /** GPU perdida: recomeca do zero uma vez; na proxima, desiste e o app volta ao Canvas 2D. */
 void Engine::lose(const char* reason) {
+    if (config_.onStep) config_.onStep((std::string("a placa de video parou: ") + reason).c_str());
     if (context_) context_->markLost();
     std::atomic<std::uint32_t>& losses = config_.deviceLosses != nullptr ? *config_.deviceLosses : ownLosses_;
     const std::uint32_t count = losses.fetch_add(1) + 1;

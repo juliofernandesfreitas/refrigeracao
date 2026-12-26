@@ -5,6 +5,7 @@ import { BaixarApk } from '../../BaixarApk';
 import type { AcaoSimulador, EscolhaTelaCheia, EstadoSimulador } from '../SimulatorViewModel';
 import type { AberturaVulkan } from '../native/useAberturaVulkan';
 import type { EscolhaCompressor } from './telaEscala';
+import { DiagnosticoAbertura } from './DiagnosticoAbertura';
 import { EscolhaMotor, SimuladorTelaCheia, motivoSemVulkan, type MotorTela } from './SimuladorTelaCheia';
 
 const CHAVE = 'simulador.motorTelaCheia';
@@ -60,6 +61,7 @@ export function EntradaTelaCheia({ vm, semMedidas, escolha, aoEscolher, despacha
       {motivo && vulkan.situacao.tipo !== 'precisa-apk' && <p class="ajuda" role="status">{motivo}</p>}
       {motor === 'vulkan' && vulkan.situacao.tipo === 'precisa-apk' && <BaixarApk instalado={vulkan.apk} preciso={vulkan.situacao.preciso} />}
       {vulkan.falha && !aberta && <p class="ajuda" role="alert">O simulador em Vulkan foi encerrado ({vulkan.falha}). Escolha Canvas 2D para continuar.</p>}
+      {motor === 'vulkan' && !aberta && <DiagnosticoAbertura falha={vulkan.falha} abrindo={vulkan.abrindo || vulkan.aberta} />}
       {aberta && <SimuladorTelaCheia vm={vm} despachar={despachar} cenarios={cenarios} vulkan={vulkan}
         compressor={compressor} aoEscolherCompressor={aoEscolherCompressor} aoFechar={() => aoMudar(false)} />}
     </div>

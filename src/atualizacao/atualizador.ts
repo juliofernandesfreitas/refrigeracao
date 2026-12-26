@@ -2,6 +2,7 @@ import { useEffect, useState } from 'preact/hooks';
 import { Capacitor } from '@capacitor/core';
 import { definirApkInstalado } from './apkInstalado';
 import { CHAVE_DO_APP } from './chave';
+import { procurarApkNovo } from './instalarApk';
 import { decidir, escolherMaisNova, lerInfoVersao, numeroApk, podeProcurar, type InfoVersao } from './regras';
 
 /** Versão deste pacote (hora do commit, em segundos), gravada na montagem. */
@@ -152,6 +153,7 @@ async function procurarNoApk(baixarSozinho: boolean) {
   try {
     const info = await buscarInfo();
     if (!info) { mudar({ fase: 'sem-acesso' }); return; }
+    void procurarApkNovo(info.nativo);
     const { native } = await atualizador.current();
     const decisao = decidir(VERSAO, info, numeroApk(native), __APK_DE_TESTE__);
     if (decisao !== 'baixar') { mudar({ fase: decisao, nova: info }); return; }

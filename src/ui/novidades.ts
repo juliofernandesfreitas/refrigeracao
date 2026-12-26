@@ -15,6 +15,17 @@ export interface Novidade {
 
 export const NOVIDADES: readonly Novidade[] = [
   {
+    id: '2026-12-26 23:00',
+    versao: '0.1.200',
+    titulo: 'O app instala a própria atualização, e o simulador diz por que não abriu',
+    itens: [
+      'Quando houver APK novo de verdade, aparece "Instalar" no topo e em Ajustes: o app baixa, confere e instala. Na primeira vez o Android pede para liberar.',
+      'Este APK ainda se instala à mão. Do próximo em diante, é pelo app.',
+      'O app agora sabe sozinho quando falta o APK novo. Antes dizia que estava em dia sem estar.',
+      'Simulador em Vulkan: se ele não abrir ou o app fechar, toque em "Copiar diagnóstico" e mande o texto. Ele mostra em que passo parou.',
+    ],
+  },
+  {
     id: '2026-12-26 22:00',
     versao: '0.1.199',
     titulo: 'Simulador em Vulkan: mais memória e mais tempo para abrir',

@@ -1,14 +1,14 @@
 import { readFileSync } from 'node:fs';
 import { describe, expect, it } from 'vitest';
 import { situacaoSimuladorVulkan, type DecisaoMotorSimulador } from '../src/ui/simulador/native/ponteVulkan';
-import { APK_COM_DESENHO_ATUAL, APK_COM_SIMULADOR_VULKAN, apkDoDesenho, apkDosRecursos, nomeApk, apkMaisNovo, linhaApkInstalado, apkQueFalta, linkDoApk, dataDaVersao, decidir, escolherMaisNova, lerInfoVersao, numeroApk, podeProcurar, type InfoVersao } from '../src/atualizacao/regras';
+import { apkParaInstalar, apkPublicado, ENDERECO_RELEASES, textoFalhaApk, APK_COM_ATUALIZADOR, APK_COM_SIMULADOR_VULKAN, apkDoAtualizador, apkDosRecursos, nomeApk, apkMaisNovo, linhaApkInstalado, apkQueFalta, linkDoApk, dataDaVersao, decidir, escolherMaisNova, lerInfoVersao, numeroApk, podeProcurar, type InfoVersao } from '../src/atualizacao/regras';
 
-const remoto = (versao: number, apkMinimo = 0): InfoVersao => ({ versao, data: '', pacote: `atualizacao/app-${versao}.zip`, checksum: 'a'.repeat(64), apkMinimo });
+const remoto = (versao: number, apkMinimo = 0): InfoVersao => ({ versao, data: '', pacote: `atualizacao/app-${versao}.zip`, checksum: 'a'.repeat(64), apkMinimo, nativo: '' });
 
 describe('atualização automática', () => {
   it('aceita o versao.json esperado', () => {
     expect(lerInfoVersao({ versao: 1764862800, data: '2026-12-04T15:40:00Z', pacote: 'atualizacao/app-1764862800.zip', apkMinimo: 3 }))
-      .toEqual({ versao: 1764862800, data: '2026-12-04T15:40:00Z', pacote: 'atualizacao/app-1764862800.zip', checksum: '', apkMinimo: 3 });
+      .toEqual({ versao: 1764862800, data: '2026-12-04T15:40:00Z', pacote: 'atualizacao/app-1764862800.zip', checksum: '', apkMinimo: 3, nativo: '' });
   });
 
   it('recusa resposta que não é o versao.json (página de login, lixo)', () => {
@@ -117,12 +117,39 @@ describe('APK antigo', () => {
     expect(yml).toContain('Refrigeracao-0.1.${{ github.run_number }}.apk');
   });
 
-  it('Atualizações avisa quando só falta o APK do desenho novo', () => {
-    expect(apkDoDesenho(192)).toBe(APK_COM_DESENHO_ATUAL);
-    expect(apkDoDesenho(182)).toBe(0); // aí o aviso é o do motor
-    expect(apkDoDesenho(194)).toBe(APK_COM_DESENHO_ATUAL);
-    expect(apkDoDesenho(196)).toBe(0);
-    expect(apkDoDesenho(0)).toBe(0); // navegador
+  it('o APK que ainda não se atualiza sozinho pede a última instalação à mão', () => {
+    expect(apkDoAtualizador(199)).toBe(APK_COM_ATUALIZADOR);
+    expect(apkDoAtualizador(182)).toBe(0); // aí o aviso é o do motor
+    expect(apkDoAtualizador(APK_COM_ATUALIZADOR)).toBe(0);
+    expect(apkDoAtualizador(0)).toBe(0); // navegador
+  });
+
+  it('só oferece APK novo quando a parte nativa mudou e ele já está publicado', () => {
+    const novo = { numero: 201, sha256: '' };
+    expect(apkParaInstalar({ apk: 200, nativo: 'a' }, 'b', novo)).toBe(novo);
+    expect(apkParaInstalar({ apk: 200, nativo: 'a' }, 'a', novo)).toBeNull(); // só telas ou documentos
+    expect(apkParaInstalar({ apk: 201, nativo: 'a' }, 'b', novo)).toBeNull(); // já instalado
+    expect(apkParaInstalar({ apk: 200, nativo: 'a' }, 'b', null)).toBeNull(); // montagem ainda não terminou
+    expect(apkParaInstalar({ apk: 200, nativo: '' }, 'b', novo)).toBeNull(); // não se sabe
+    expect(apkParaInstalar({ apk: 0, nativo: 'a' }, 'b', novo)).toBeNull();
+  });
+
+  it('toda recusa que o Android devolve tem texto para a pessoa', () => {
+    const kt = readFileSync(new URL('../android/app/src/main/java/app/refrigeracao/campo/atualizacao/AtualizadorApkPlugin.kt', import.meta.url), 'utf8');
+    for (const m of ['sem_permissao', 'sem_internet', 'sem_espaco', 'nao_publicado', 'cancelado', 'bloqueado', 'conflito', 'ja_instalado', 'em_andamento']) {
+      expect(kt).toContain(`"${m}"`);
+      expect(textoFalhaApk(m)).not.toContain(m);
+    }
+    expect(textoFalhaApk('outra')).toContain('outra');
+    expect(kt).toContain('https://github.com/juliofernandesfreitas/refrigeracao/releases/download');
+  });
+
+  it('a lista de publicações pede o máximo, porque o relógio divide a mesma lista', () => {
+    expect(ENDERECO_RELEASES).toMatch(/per_page=100$/);
+    const sha = 'c'.repeat(64);
+    const relogios = Array.from({ length: 60 }, (_, i) => ({ tag_name: `relogio-${i}`, assets: [] }));
+    expect(apkPublicado([...relogios, { tag_name: 'apk-201', prerelease: false, draft: false,
+      assets: [{ name: 'Refrigeracao-0.1.201.apk', digest: `sha256:${sha}` }] }])).toEqual({ numero: 201, sha256: sha });
   });
 
   it('o link é o arquivo publicado em Releases', () => {

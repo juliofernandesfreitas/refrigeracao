@@ -48,6 +48,11 @@
             android:exported="false"
             android:foregroundServiceType="connectedDevice" />
 
+        <!-- Resposta do instalador do Android à atualização pedida pelo próprio app (AtualizadorApkPlugin). -->
+        <receiver
+            android:name=".atualizacao.RespostaInstalador"
+            android:exported="false" />
+
         <provider
             android:name="androidx.core.content.FileProvider"
             android:authorities="${applicationId}.fileprovider"
@@ -70,6 +75,9 @@
     <!-- Permissions -->
 
     <uses-permission android:name="android.permission.INTERNET" />
+    <!-- Atualização pelo próprio app: a pessoa libera uma vez; no Android 12 ou mais novo as seguintes podem dispensar a confirmação. -->
+    <uses-permission android:name="android.permission.REQUEST_INSTALL_PACKAGES" />
+    <uses-permission android:name="android.permission.UPDATE_PACKAGES_WITHOUT_USER_ACTION" />
     <!-- Serviço em primeiro plano dos instrumentos Bluetooth (leituras com a tela bloqueada) -->
     <uses-permission android:name="android.permission.FOREGROUND_SERVICE" />
     <uses-permission android:name="android.permission.FOREGROUND_SERVICE_CONNECTED_DEVICE" />
