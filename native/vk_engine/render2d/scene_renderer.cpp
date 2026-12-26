@@ -79,12 +79,12 @@ bool SceneRenderer::createResources() {
 }
 
 /** O atlas e, ao lado, o mapa de identificacao (vista em camadas) ou os recortes do compressor (circuito em escala);
- *  depois, as tres do filtro secador e do visor. Sem alguma, um pixel vazio: o shader sempre declara todas. */
+ *  depois, as tres do filtro secador e do visor e as duas da valvula de expansao. Sem alguma, um pixel vazio: o shader sempre declara todas. */
 bool SceneRenderer::createPictures() {
     static constexpr std::uint8_t kNothing[4] = {};
     Texture colors{VK_IMAGE_TYPE_2D,       VK_IMAGE_VIEW_TYPE_2D, VK_FORMAT_R8G8B8A8_UNORM, 1, 1, kNothing,
                    VK_SAMPLER_ADDRESS_MODE_CLAMP_TO_EDGE};
-    Texture lineColors = colors, lineData = colors, lineField = colors;
+    Texture lineColors = colors, lineData = colors, lineField = colors, valveColors = colors, valveField = colors;
     Texture ids = colors;
     ids.format = VK_FORMAT_R8_UNORM;
     ids.pixels = std::span<const std::uint8_t>(kNothing, 1);
@@ -104,23 +104,29 @@ bool SceneRenderer::createPictures() {
             ids = {VK_IMAGE_TYPE_2D,  VK_IMAGE_VIEW_TYPE_2D, VK_FORMAT_R8G8B8A8_UNORM, atlas->maskWidth, atlas->maskHeight,
                    atlas->masks, VK_SAMPLER_ADDRESS_MODE_CLAMP_TO_EDGE};
         }
+        const auto fill = [](Texture& t, std::uint32_t w, std::uint32_t h, std::span<const std::uint8_t> pixels) {
+            t.width = w;
+            t.height = h;
+            t.pixels = pixels;
+        };
         if (const LiquidLinePictures* line = atlas->liquidLine ? &*atlas->liquidLine : nullptr) {
             const std::uint32_t fieldWidth = line->fieldSide(0), fieldHeight = line->fieldSide(1);
             if (std::max({line->width, line->height, line->dataWidth, line->dataHeight, fieldWidth, fieldHeight}) > limit) return false;
-            const auto fill = [](Texture& t, std::uint32_t w, std::uint32_t h, std::span<const std::uint8_t> pixels) {
-                t.width = w;
-                t.height = h;
-                t.pixels = pixels;
-            };
             fill(lineColors, line->width, line->height, line->rgba);
             fill(lineData, line->dataWidth, line->dataHeight, line->data);
             fill(lineField, fieldWidth, fieldHeight, std::span(line->field).subspan(8));
             lineColors.mips = lineData.mips = true;
             lineField.format = VK_FORMAT_R16G16B16A16_SFLOAT;
         }
+        if (const ValvePictures* valve = atlas->valve ? &*atlas->valve : nullptr) {
+            if (std::max({valve->width, valve->height, valve->fieldWidth, valve->fieldHeight}) > limit) return false;
+            fill(valveColors, valve->width, valve->height, valve->rgba);
+            fill(valveField, valve->fieldWidth, valve->fieldHeight, valve->field);
+            valveColors.mips = true;
+        }
     }
     return createPicture(0, colors) && createPicture(1, ids) && createPicture(2, lineColors) && createPicture(3, lineData) &&
-           createPicture(4, lineField);
+           createPicture(4, lineField) && createPicture(5, valveColors) && createPicture(6, valveField);
 }
 
 VkClearColorValue SceneRenderer::clearColor() const {

@@ -144,7 +144,8 @@ REFSIM_JNI(jlong, nativePocCreate)
 (JNIEnv* env, jobject, jbyteArray vertex, jbyteArray fragment, jstring cachePath, jboolean validation,
  jbyteArray scene, jbyteArray sceneLandscape, jbyteArray colors, jint width, jint height, jbyteArray masks,
  jint maskWidth, jint maskHeight, jbyteArray lineColors, jint lineWidth, jint lineHeight, jbyteArray lineData,
- jint lineDataWidth, jint lineDataHeight, jbyteArray lineField) {
+ jint lineDataWidth, jint lineDataHeight, jbyteArray lineField, jbyteArray valveColors, jint valveWidth, jint valveHeight,
+ jbyteArray valveField, jint valveFieldWidth, jint valveFieldHeight) {
     if (engineAlive.exchange(true)) return 0;
     try {
         auto created = std::make_unique<PocSession>();
@@ -168,6 +169,17 @@ REFSIM_JNI(jlong, nativePocCreate)
                 line.field = bytesOf(env, lineField);
                 if (line.consistent()) atlas->liquidLine = std::move(line);
                 else __android_log_print(ANDROID_LOG_WARN, kLogTag, "Imagens do filtro e do visor recusadas: desenho simples");
+            }
+            if (valveColors != nullptr && valveField != nullptr) {
+                refsim::render2d::ValvePictures valve;
+                valve.width = static_cast<std::uint32_t>(valveWidth);
+                valve.height = static_cast<std::uint32_t>(valveHeight);
+                valve.rgba = bytesOf(env, valveColors);
+                valve.fieldWidth = static_cast<std::uint32_t>(valveFieldWidth);
+                valve.fieldHeight = static_cast<std::uint32_t>(valveFieldHeight);
+                valve.field = bytesOf(env, valveField);
+                if (valve.consistent()) atlas->valve = std::move(valve);
+                else __android_log_print(ANDROID_LOG_WARN, kLogTag, "Imagens da valvula de expansao recusadas: desenho simples");
             }
             if (atlas->consistent()) created->atlas = std::move(atlas);
         }

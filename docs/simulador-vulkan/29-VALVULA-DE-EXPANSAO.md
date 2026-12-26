@@ -80,4 +80,41 @@ cp vet/previa/* P/
 
 **Limites conhecidos:** a linha de equalização entra por trás do corpo, então a chegada dela à câmara não aparece no corte; o encontro do tubo de saída com o do evaporador tem um pequeno degrau de diâmetro.
 
-**Próximo passo:** o proprietário escolher a proposta e apontar correções. Depois, com autorização, a etapa B no motor Vulkan pelo arranjo próprio (`arranjoVulkan.ts`), sem mexer no Canvas 2D.
+**Continuação:** a proposta B foi autorizada e está no motor (§8).
+
+## 8. Integração no Vulkan
+
+**Autorização do proprietário (2026-12-26):** "Pode", à pergunta de qual proposta levar ao motor, só na branch, sem APK nem merge. Seguiu a recomendada, a **B**: fechada de longe, em corte ao aproximar. O Canvas 2D não muda.
+
+![Circuito, válvula de perto, bulbo e falta de gás, desenhados pelo motor](propostas-29/no-simulador.jpg)
+
+**No circuito** (`arranjoVulkan.ts`): peças 1,8× maiores que o resto, como o filtro e o visor. O líquido entra por baixo e a mistura sai para o evaporador. O bulbo fica no trecho deitado da sucção, antes da tomada de equalização.
+
+**No motor:** as peças são imagens do modelo próprio, geradas por `modelagem/vet/motor.py`; o movimento e o fluido são calculados no shader (`native/shaders/valvula.glsl`). O corte abre entre os zooms 1,8 e 3.
+
+| O que varia | De onde vem | Nível |
+|---|---|---|
+| Abertura e oscilação | `aberturaVET`, a mesma do Canvas 2D | Qualitativo |
+| Vapor antes e depois da sede | Estado do cenário no modelo do app | Do modelo |
+| Diafragma, haste, agulha e molas | Função só da abertura | Cinemático; curso proposto |
+| Carga do bulbo | Equilíbrio carga = equalização + mola, sem unidade | Ilustrativo |
+| Setas das forças | O mesmo equilíbrio; somem no retorno de líquido | Ilustrativo |
+| Caminho do fluido | Campo-guia do §5 | Ilustrativo |
+
+A linha de equalização e o capilar não têm escoamento desenhado.
+
+**APK antigo:** as telas podem se atualizar antes do APK. O motor do 0.1.192 não tem as imagens e mostra o desenho simples no lugar; conferido abrindo a cena nova nesse motor.
+
+**Verificado (2026-12-26, no computador):** imagens de todos os trechos em zoom de 1 a 16, no cenário normal, com falta de gás e com retorno de líquido; `ctest` 10 de 10, com um teste próprio da válvula; `npm test` 1381; `npm run build`.
+
+**Não verificado:** S25 Ultra (aparência, toque, FPS, calor e memória). A imagem nova ocupa cerca de 31 MB a mais de memória de vídeo (calculado pelo tamanho, não medido).
+
+**Limites:**
+
+- No desenho, o capilar é mais longo que o 1,5 m da ficha, porque contorna o evaporador em escala.
+- A equalização entra por trás do corpo: a chegada à câmara não aparece no corte.
+- Montagem com equalização interna usa o mesmo corpo, sem a linha externa.
+- O toque identifica a válvula e o bulbo, mas ainda não cada peça interna.
+- Não há cálculo novo: a etapa D segue dependendo de fonte e ficha aprovada na BCCT (§5).
+
+**Próximo passo:** APK para o teste no aparelho, com autorização.

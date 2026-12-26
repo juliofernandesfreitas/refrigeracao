@@ -160,6 +160,7 @@ float geada(vec2 p, float raio, float lado) {
 }
 
 vec4 reta(vec4 cor) { return cor.a > 0.0 ? vec4(cor.rgb / cor.a, cor.a) : vec4(0.0); }
+#include "valvula.glsl"
 vec4 doAtlas(vec4 recorte, vec2 uv) { return texture(imagens, mix(recorte.xy, recorte.zw, uv)); }
 
 /** Pecas do compressor hermetico animado: o mesmo desenho de escala/mtz80/sombreadores.ts, em milimetros. As imagens
@@ -270,6 +271,8 @@ void main() {
     int marks = int(inMeta.w);
     float pixel = 1.0 / pc.view.z;
 
+    if ((marks & 4194304) != 0 && textureSize(vetCor, 0).x > 1) discard;  // desenho simples, para o APK antigo ou sem as imagens
+
     if (kind > 5) {
         outColor = compressor(kind);
         if (outColor.a <= 0.0) discard;
@@ -300,6 +303,19 @@ void main() {
                        16.2 * pc.extra.x / escala);
             vec2 q = (inWorld - inGeom.xy) * vec2(1000.0, -1000.0) / escala + vec2(128.0, 0.0);
             outColor = linhaLiquido(q, escala, inShape.y > 0.5, pc.halo.rgb);
+            if (outColor.a <= 0.0) discard;
+            return;
+        }
+        if ((marks & 2097152) != 0) {  // valvula de expansao ou bulbo (valvula.glsl)
+            bool noBulbo = inColor2.w > 0.5;
+            float escala = inShape.y;
+            vec2 q = (inWorld - inGeom.xy) * vec2(noBulbo ? 1000.0 : -1000.0, -1000.0) / escala + inShape.zw;  // a saida da valvula vai para a esquerda
+            float h = clamp(inColor2.x + inColor2.y * cos(TAU * pc.view.w / pc.hunt.z), 0.05, 1.0);
+            li.luz = clamp((pc.camera.xy - inGeom.xy) * vec2(2.5, -2.5), -0.7, 0.7);
+            li.raio = inExtra.x * pc.extra.x / escala;
+            vt = Vet(inColor.r, inColor.g, h, inColor.b + (h - inColor2.x) * 0.45, mod(pc.view.w * (0.35 + 1.1 * sqrt(inColor2.x)), 3600.0),
+                     1000.0 / (pc.view.z * escala), inColor2.z > 0.5);
+            outColor = noBulbo ? bulbo(q) : valvula(q, pc.halo.rgb);
             if (outColor.a <= 0.0) discard;
             return;
         }

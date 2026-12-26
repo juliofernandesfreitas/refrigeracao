@@ -19,12 +19,13 @@ import {
   ALTURAS, CENTROS_VENTILADOR, CHAO, CONEXAO, CORPO, EIXO_COMPRESSOR, MUNDO, PECAS, tomadaDoPressostato, type CurvaTracado, type Tracado, type Trecho,
 } from '../escala/arranjoEscala';
 import {
-  LARGURA_TUBO, NUCLEO, PASSO, TRECHOS, alertasEscala, montarTabela, planoSemi, preencherTabela, tubosFinosEscala,
-  type RotuloEscala, type Tabela,
+  LARGURA_TUBO, NUCLEO, PASSO, TRECHOS, montarTabela, planoSemi, preencherTabela,
+  type RotuloEscala, type Tabela, type alertasEscala,
 } from '../escala/conteudoEscala';
 import type { EscolhaCompressor } from '../escala/telaEscala';
 import {
-  FILTRO, LINHA_LIQUIDO, LONGE, PESCADOR, VISOR, alvosDe, alvosDosAlertas, rotulosDe, setasDe, sondasDe, tracadoDe,
+  BULBO, FILTRO, LINHA_LIQUIDO, LONGE, PESCADOR, VALVULA, VISOR, alertasDe, alvosDe, estadoDaValvula, rotulosDe, setasDe, sondasDe, tracadoDe,
+  tubosFinosDe,
 } from './arranjoVulkan';
 import ATLAS from './atlasEscala.json';
 import type { CenaVulkan } from './cenaVulkan';
@@ -341,6 +342,29 @@ function pintarLinhaLiquido(p: Pintor, linha: PlanoLinha, t: Tabela) {
   }
 }
 
+/** Desenha com a marca SO_ANTIGO: o motor novo não mostra estas formas. */
+function soNoAntigo(p: Pintor, desenhar: () => void) {
+  const de = p.formas.length;
+  desenhar();
+  for (let i = de; i < p.formas.length; i++) p.formas[i] = { ...p.formas[i], marcas: p.formas[i].marcas | MARCA.SO_ANTIGO };
+}
+
+/**
+ * Válvula de expansão e bulbo (docs/simulador-vulkan/29 §8): fechados de longe, em corte ao aproximar. Abertura, título e
+ * oscilação são os do cenário; curso, forças e caminho do fluido são ilustrativos.
+ */
+function pintarValvulaEBulbo(p: Pintor, estado: CircuitDiagramState, t: Tabela) {
+  const v = estadoDaValvula(estado.cenario), i = t.trecho.lastIndexOf(TRECHOS.indexOf('linha_liquido_apos_filtro')) - 4;
+  const forma = (centro: Ponto, k: number, meia: Ponto, origem: Ponto, tubo: Trecho, noBulbo: number) => p.forma({
+    tipo: FORMA.IMAGEM, g: [centro.x, centro.y, meia.x * k, meia.y * k], marcas: MARCA.VALVULA,
+    cor: [fracaoVaporVisual(t.fase[i], t.titulo[i]), v.titulo, v.calor, INVISIVEL_NO_APK_ANTIGO], cor2: [v.abertura, v.oscila, v.regula ? 1 : 0, noBulbo],
+    p: [0, k, origem.x, origem.y], tau: [LARGURA_TUBO[tubo] * 0.54, 0],  // meia largura do cobre no motor
+  });
+  const { escala: k, eixo, centro: c, meia } = VALVULA, b = BULBO;
+  forma({ x: eixo.x - c.x * k, y: eixo.y - c.y * k }, k, meia, c, 'linha_bifasica', 0);
+  forma({ x: b.zero.x + b.centro.x * b.escala, y: b.zero.y - (b.centro.y - b.eixoTubo) * b.escala }, b.escala, b.meia, b.centro, 'succao', 1);
+}
+
 function pintarPecas(p: Pintor, linha: PlanoLinha, estado: CircuitDiagramState, hermetico: boolean, tab: Tabela) {
   const tem = (id: IdPeca) => linha.pecas.some((x) => x.id === id);
   const na = (id: IdAlvo, desenhar: () => void) => p.identificar(elementoDoAlvo(id).id, desenhar);
@@ -356,18 +380,16 @@ function pintarPecas(p: Pintor, linha: PlanoLinha, estado: CircuitDiagramState, 
   if (tem('visor_liquido')) na('visor_liquido', () => p.grupo(pecaDeitada(GEOMETRIA.yVisor, VISOR, 1150), () => pintarVisor(p, linha)));
   pintarLinhaLiquido(p, linha, tab);
   if (tem('solenoide')) na('solenoide', () => p.grupo(naPeca(GEOMETRIA.ySolenoide, { x: 3390, y: 680 }, 1050), () => pintarSolenoide(p)));
-  na('expansao', () => {
-    p.grupo(expansaoDeitada(), () => pintarVET(p, linha, aberturaVET(estado.cenario, 0)));
-    const y = ALTURAS.evaporador[0], n = linha.expansao.cartucho;
-    if (!n) return;
-    p.caixa(ret(2938, y - 17, 46, 34), '#0B0F16', 7, 0, CHAPADO);
-    texto(p, String(n), { x: 2961, y: y + 1 }, String(n).length > 2 ? 22 : 30, '#FFFFFF');
+  // Desenhos simples, para o APK antigo: do 0.1.192 em diante, pintarValvulaEBulbo fica no lugar deles
+  soNoAntigo(p, () => {
+    na('expansao', () => p.grupo(expansaoDeitada(), () => pintarVET(p, linha, aberturaVET(estado.cenario, 0))));
+    const { zero, escala: k } = BULBO, b = ret(zero.x - 17 * k, zero.y - 25 * k, 50 * k, 14 * k);
+    na('bulbo', () => {
+      p.caixa(b, '#C9A26B', 10, 0, METAL);
+      p.caixa(b, '#6B4A24', 10, 3);
+    });
   });
-  const b = PECAS.bulbo;
-  na('bulbo', () => {
-    p.caixa(ret(b.x + 1, b.y, 21, b.h), '#C9A26B', 10, 0, METAL);
-    p.caixa(ret(b.x + 1, b.y, 21, b.h), '#6B4A24', 10, 3);
-  });
+  pintarValvulaEBulbo(p, estado, tab);
   for (const id of ['pressostato_alta', 'pressostato_baixa'] as const) {
     if (!tem(id)) continue;
     const c = PECAS[id];
@@ -481,7 +503,7 @@ export function montarCenaEscala(estado: CircuitDiagramState, acessorios: Acesso
       }
     });
     p.identificar('expansao', () => {
-      for (const l of tubosFinosEscala(linha)) p.polilinha(l.flatMap((q) => [q.x, q.y]), 8, T.tuboFino);
+      for (const l of tubosFinosDe(linha)) p.polilinha(l.pontos.flatMap((q) => [q.x, q.y]), l.largura, l.cor);
     });
     const caminho = pedacos(tracadoDe(hermetico));
     pintarCobre(p, caminho);
@@ -515,7 +537,7 @@ export function montarCenaEscala(estado: CircuitDiagramState, acessorios: Acesso
       luva(CONEXAO.descarga.x - 4, CONEXAO.descarga.x + 16, CONEXAO.descarga.y, 20, 18);
     }
     p.circulo({ x: 0, y: 0 }, 30, '#FFFFFF', 0, { ...CHAPADO, cor: [1, 1, 1, INVISIVEL_NO_APK_ANTIGO], marcas: MARCA.ALVO });
-    pintarAlertas(p, alertasEscala(estado, hermetico, alvosDosAlertas(alvos)));
+    pintarAlertas(p, alertasDe(estado, hermetico, alvos));
     pintarSondas(p, hermetico);
     pintarTextos(p, rotulosDe(estado, hermetico, linha));
     for (const a of alvos) p.area(elementoDoAlvo(a.id as IdAlvo).id, a.caixa);

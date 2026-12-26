@@ -8,7 +8,8 @@ import java.nio.ByteBuffer
 /**
  * Imagens do circuito em escala: o atlas de cor dos equipamentos e do compressor, e os recortes das pecas moveis
  * (geradas por modelagem/movel/atlas.py). A linha de liquido (filtro secador e visor) sai de
- * modelagem/linha_liquido/motor.py. Os nomes e os lugares de cada figura vem na cena.
+ * modelagem/linha_liquido/motor.py; a valvula de expansao e o bulbo, de modelagem/vet/motor.py.
+ * Os nomes e os lugares de cada figura vem na cena.
  */
 object ImagensEscala {
     private const val PASTA = "cenas"
@@ -18,7 +19,9 @@ object ImagensEscala {
     class Imagem(val pixels: ByteArray, val largura: Int, val altura: Int)
     /** Filtro secador e visor: cor, dados da superficie e campo-guia. */
     class Linha(val cores: Imagem, val dados: Imagem, val campo: ByteArray)
-    class Dados(val cores: Imagem, val mascaras: Imagem, val linha: Linha?)
+    /** Valvula de expansao e bulbo: cor e campo-guia. */
+    class Valvula(val cores: Imagem, val campo: Imagem)
+    class Dados(val cores: Imagem, val mascaras: Imagem, val linha: Linha?, val valvula: Valvula?)
 
     fun nomeValido(nome: String): Boolean = NOME.matches(nome)
 
@@ -27,7 +30,7 @@ object ImagensEscala {
         if (!nomeValido(nome)) return null
         return try {
             Dados(ler(assets, nome) ?: return null, ler(assets, "$nome-mascaras") ?: return null,
-                carregarLinha(assets, "$nome-linha"))
+                carregarLinha(assets, "$nome-linha"), carregarValvula(assets, "$nome-vet"))
         } catch (_: java.io.IOException) {
             null
         }
@@ -39,6 +42,15 @@ object ImagensEscala {
         val dados = ler(assets, "$nome-dados", multiplicar = false)
         if (cores == null || dados == null) null
         else Linha(cores, dados, assets.open("$PASTA/$nome-campo.bin").use { it.readBytes() })
+    } catch (_: java.io.IOException) {
+        null
+    }
+
+    /** `null` = o motor fica com o desenho simples da valvula e do bulbo. */
+    private fun carregarValvula(assets: AssetManager, nome: String): Valvula? = try {
+        val cores = ler(assets, nome)
+        val campo = ler(assets, "$nome-campo", multiplicar = false)
+        if (cores == null || campo == null) null else Valvula(cores, campo)
     } catch (_: java.io.IOException) {
         null
     }

@@ -82,7 +82,13 @@ object NativeVulkanBridge {
         lineData: ByteArray?,
         lineDataWidth: Int,
         lineDataHeight: Int,
-        lineField: ByteArray?
+        lineField: ByteArray?,
+        valveColors: ByteArray?,
+        valveWidth: Int,
+        valveHeight: Int,
+        valveField: ByteArray?,
+        valveFieldWidth: Int,
+        valveFieldHeight: Int
     ): Long
 
     @Keep

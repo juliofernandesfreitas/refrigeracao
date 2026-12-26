@@ -3,6 +3,7 @@
 // PPM; com mais <cena.bin>, a cena em escala inteira (avaliacao; os arquivos crus saem de modelagem/movel/atlas.py --cru).
 #include <algorithm>
 #include <array>
+#include <cstdio>
 #include <cstdlib>
 #include <cstring>
 #include <fstream>
@@ -221,6 +222,77 @@ void testLinhaLiquido(rhi::Context& context, const test::Shaders& shaders) {
     CHECK(lit(near, 220, 400) > 2000);
 }
 
+// Valvula e bulbo: so desenham com as imagens, cada um no seu lugar, e entao escondem o desenho simples (SO_ANTIGO).
+void testValvula(rhi::Context& context, const test::Shaders& shaders) {
+    render2d::Scene s = scene(nullptr);
+    auto bare = synthetic(*s.mechanism);
+    s.mechanism.reset();
+    const auto piece = [](float x, float bulb) {
+        render2d::Shape f{};
+        f.geom[0] = x;
+        f.geom[1] = 0.40F;
+        f.geom[2] = f.geom[3] = 0.09F;
+        f.kind = render2d::kShapeImage;
+        f.flags = 2097152.0F;  // MARCA.VALVULA
+        f.color2[0] = 0.5F;
+        f.color2[3] = bulb;
+        f.tau0 = 16.0F;
+        f.p[1] = 1.8F;
+        f.p[2] = bulb > 0.5F ? 16.5F : 14.0F;
+        f.p[3] = bulb > 0.5F ? 78.0F : -12.0F;
+        return f;
+    };
+    render2d::Shape simple{};
+    simple.geom[0] = 0.25F;
+    simple.geom[1] = 0.10F;
+    simple.geom[2] = simple.geom[3] = 0.03F;
+    simple.kind = 1.0F;
+    simple.flags = 4194304.0F;  // MARCA.SO_ANTIGO
+    simple.color[0] = simple.color[1] = simple.color[2] = simple.color[3] = 1.0F;
+    s.shapes = {simple, piece(0.13F, 0.0F), piece(0.37F, 1.0F)};
+    const auto draw = [&](std::shared_ptr<const render2d::Atlas> atlas) {
+        s.atlas = std::move(atlas);
+        render2d::SceneRenderer renderer(s);
+        std::string error;
+        CHECK(renderer.init(context, VK_FORMAT_R8G8B8A8_UNORM, VK_IMAGE_LAYOUT_TRANSFER_SRC_OPTIMAL, shaders.view(), std::string{}, error));
+        render2d::Camera2D camera;
+        camera.setWorld(s.width, s.height);
+        camera.resize(400.0F, 400.0F);
+        test::Offscreen target(context, renderer.renderPass(), {400, 400});
+        Image img;
+        img.width = img.height = 400;
+        img.rgba = target.draw([&](VkCommandBuffer cmd, VkFramebuffer fb) {
+            renderer.record(cmd, fb, target.extent, VK_SURFACE_TRANSFORM_IDENTITY_BIT_KHR, camera, 0.4F);
+        });
+        return img;
+    };
+    const auto lit = [](const Image& img, std::uint32_t x0, std::uint32_t x1, std::uint32_t y0, std::uint32_t y1) {
+        int n = 0;
+        for (std::uint32_t y = y0; y < y1; ++y) {
+            for (std::uint32_t x = x0; x < x1; ++x) n += img.at(x, y)[0] + img.at(x, y)[1] + img.at(x, y)[2] > 60;
+        }
+        return n;
+    };
+    const Image before = draw(bare);  // 800 px por metro
+    CHECK(lit(before, 0, 400, 150, 400) == 0);
+    CHECK(lit(before, 150, 250, 50, 110) > 1500);
+    auto full = std::make_shared<render2d::Atlas>(*bare);
+    render2d::ValvePictures valve;
+    valve.width = valve.height = 64;
+    valve.rgba.assign(64 * 64 * 4, 200);
+    valve.fieldWidth = valve.fieldHeight = 16;
+    valve.field.assign(16 * 16 * 4, 0);
+    CHECK(valve.consistent());
+    full->valve = valve;
+    CHECK(full->consistent());
+    valve.field.pop_back();
+    CHECK(!valve.consistent());
+    const Image after = draw(full);
+    CHECK(lit(after, 0, 400, 0, 200) == 0);
+    CHECK(lit(after, 30, 178, 245, 395) > 5000);
+    CHECK(lit(after, 222, 370, 245, 395) > 2000);
+}
+
 /** A cena inteira do app (cenaEscala.ts) com as imagens reais, em 1782x822 (S25 Ultra deitado). */
 int drawScene(rhi::Context& context, const test::Shaders& shaders, char** argv) {
     auto a = std::make_shared<render2d::Atlas>();
@@ -237,6 +309,13 @@ int drawScene(rhi::Context& context, const test::Shaders& shaders, char** argv) 
         line.field = readBytes(folder + "linha-campo.bin");
         a->liquidLine = std::move(line);
     }
+    if (std::ifstream sizes(folder + "vet.txt"); sizes) {  // valvula e bulbo (modelagem/vet/motor.py --cru)
+        render2d::ValvePictures valve;
+        sizes >> valve.width >> valve.height >> valve.fieldWidth >> valve.fieldHeight;
+        valve.rgba = readBytes(folder + "vet.rgba");
+        valve.field = readBytes(folder + "vet-campo.rgba");
+        a->valve = std::move(valve);
+    }
     CHECK(a->consistent());
     render2d::Scene s;
     std::string error;
@@ -251,7 +330,8 @@ int drawScene(rhi::Context& context, const test::Shaders& shaders, char** argv) 
     std::vector<render2d::Shape> shapes;
     const float views[][3] = {{1.0F, s.width * 0.5F, s.height * 0.5F}, {5.0F, 0.72F, 1.33F}, {4.5F, 3.2F, 0.95F},
                               {5.0F, 2.95F, 0.33F}, {4.0F, 0.45F, 0.65F}, {4.0F, 3.0F, 1.38F},
-                              {5.5F, 2.93F, 1.14F}, {7.0F, 3.2F, 1.14F}, {9.0F, 3.224F, 1.09F}, {2.4F, 2.95F, 1.15F}};
+                              {5.5F, 2.93F, 1.14F}, {7.0F, 3.2F, 1.14F}, {9.0F, 3.224F, 1.09F}, {2.4F, 2.95F, 1.15F},
+                              {7.0F, 2.95F, 0.255F}, {16.0F, 2.96F, 0.245F}, {8.0F, 0.245F, 0.68F}, {2.2F, 2.95F, 0.36F}, {1.6F, 0.6F, 0.6F}};
     // Depois das vistas, o caminho do refrigerante de perto, com as setas de calor; as duas ultimas com tubo grosso.
     std::vector<std::array<float, 5>> all;
     for (const auto& v : views) all.push_back({v[0], v[1], v[2], 1.0F, -1.0F});
@@ -262,8 +342,16 @@ int drawScene(rhi::Context& context, const test::Shaders& shaders, char** argv) 
     }
     all.push_back({1.0F, s.width * 0.5F, s.height * 0.5F, 2.4F, -1.0F});
     all.push_back({4.0F, 0.7F, 0.45F, 2.4F, 1.0F});
-    int i = 0;
+    all.push_back({5.0F, 2.95F, 0.3F, 2.4F, -1.0F});
+    all.push_back({5.0F, 0.3F, 0.69F, 2.4F, -1.0F});
+    // REFSIM_VISTAS=10-14: so essas vistas
+    int i = 0, from = 0, to = 1 << 20;
+    if (const char* only = std::getenv("REFSIM_VISTAS")) std::sscanf(only, "%d-%d", &from, &to);
     for (const auto& v : all) {
+        if (i < from || i > to) {
+            ++i;
+            continue;
+        }
         renderer.setFlow({v[3], v[4] > 0.0F ? 1.0F : 0.0F, v[4] > 0.0F ? v[1] : -1.0F, v[2]});
         render2d::Camera2D camera;
         camera.setWorld(s.width, s.height);
@@ -316,6 +404,7 @@ int main(int argc, char** argv) {
     if (argc == 6) return drawScene(*context, shaders, argv);
     testDesenho(*context, shaders);
     testLinhaLiquido(*context, shaders);
+    testValvula(*context, shaders);
     CHECK(messages == 0);
     return test::summary("vk_mecanismo_render_test");
 }

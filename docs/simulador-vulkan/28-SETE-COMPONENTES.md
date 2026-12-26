@@ -148,4 +148,6 @@ As entregas 4 e 5 pedem antes uma **segunda montagem em escala** no Vulkan (prop
 
 **Autorização (2026-12-26):** o proprietário respondeu "Pode ser" à entrega 1 em prévia, com os modelos-base do §6. A2 e A3 da VET, do bulbo e da equalização estão no [`29`](./29-VALVULA-DE-EXPANSAO.md).
 
-**Próximo passo:** ele escolher a proposta da entrega 1. As entregas 2 a 5 e as etapas B a E seguem sem autorização.
+**Autorização (2026-12-26):** "Pode", à proposta B da entrega 1 no motor, só na branch. Feita ([`29`](./29-VALVULA-DE-EXPANSAO.md) §8).
+
+**Próximo passo:** APK para o teste no aparelho, com autorização. As entregas 2 a 5 e a etapa D seguem sem autorização.
