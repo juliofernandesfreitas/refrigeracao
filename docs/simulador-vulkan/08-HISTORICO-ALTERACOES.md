@@ -901,3 +901,13 @@ O proprietário autorizou só a análise documental e geométrica do Maneurop MT
 - **Não verificado:** S25 Ultra e APK.
 - **Não mudou:** Canvas 2D e BCCT. Nada publicado.
 - **Próximo passo:** autorização para publicar; decidir se um cenário ou botão desliga a solenoide.
+
+---
+
+## [APK 0.1.198 publicado] — 2026-12-26
+
+- **Autorização do proprietário:** "Publicar o 0.1.198".
+- **Feito:** PR 189 (`e77ffa2`) na `main`, com a solenoide em corte.
+- **Verificado:** CI aprovada; APK baixado, com a versão certa, a mesma assinatura do 0.1.197 e as imagens da solenoide dentro.
+- **Não verificado:** S25 Ultra.
+- **Próximo passo:** teste do proprietário; decidir se um cenário ou botão desliga a solenoide.

@@ -63,7 +63,7 @@ O modo Ao vivo no Vulkan segue **adiado sem data**.
 
 **2026-12-26, separador de óleo, acumulador e reservatório**, com o menu "Peças" (PR 186) ligado ao desenho: no motor, só no Vulkan ([`30`](./30-SEPARADOR-ACUMULADOR-RESERVATORIO.md)), com publicação autorizada no APK 0.1.195. Publicado e conferido (PR 185, `7ea3638`). Sem teste em aparelho. Das sete peças falta a solenoide.
 
-**2026-12-26, solenoide:** prévia pronta, fora do app ([`31`](./31-SOLENOIDE.md)); perguntado sobre A ou B, o proprietário respondeu "Não precisa de prévia não, só já pode publicar" (publicado o 0.1.197, sem a solenoide). A B está no motor, só na branch e sempre ligada, porque nenhum cenário a desliga. Publicar (0.1.198 previsto em `novidades.ts`) pede nova autorização.
+**2026-12-26, solenoide:** prévia pronta, fora do app ([`31`](./31-SOLENOIDE.md)); perguntado sobre A ou B, o proprietário respondeu "Não precisa de prévia não, só já pode publicar" (publicado o 0.1.197, sem a solenoide). A B está no motor, sempre ligada, porque nenhum cenário a desliga. Publicada e conferida no APK 0.1.198 (PR 189, `e77ffa2`), sem teste em aparelho. Outra publicação pede nova autorização.
 
 **2026-12-26, tanque de líquido vertical:** no motor, só no Vulkan, entre o condensador e o filtro ([`32`](./32-TANQUE-DE-LIQUIDO-VERTICAL.md)). Trocou o deitado. Publicado e conferido no APK 0.1.197 (PR 188, `50cd76c`), sem teste em aparelho.
 
