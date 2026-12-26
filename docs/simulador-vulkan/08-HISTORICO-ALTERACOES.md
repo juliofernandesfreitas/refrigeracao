@@ -694,3 +694,14 @@ O proprietário autorizou só a análise documental e geométrica do Maneurop MT
 - **Relato do proprietário, depois da publicação e do roteiro de teste:** "Deu certo".
 - **Não detalhado no relato:** cada item do roteiro em separado, fluidez, FPS, memória e calor. Nada disso foi medido.
 - **Próximo passo:** o que mais mostrar ao tocar no tubo (o pedido dizia que líquido e vapor era só um exemplo); a definir pelo proprietário.
+
+---
+
+## [Propostas do visor de líquido e do filtro secador] — 2026-12-26
+
+- **Pedido do proprietário:** reformular integralmente o visor Danfoss SG/SGP e o filtro secador DML 083S, começando por propostas visuais interativas; reforçou que quer o visor funcionando.
+- **Feito:** etapas A1 a A3. Modelos próprios em `modelagem/linha_liquido/`, três propostas e vista explodida em prévia privada, com fluido contínuo, fase e umidade independentes. Tudo em [`27`](./27-VISOR-E-FILTRO.md).
+- **Verificado:** sólidos válidos, sem interferência; medidas externas e volume interno conferidos com o catálogo; prévia testada no Chromium.
+- **Não verificado:** celular real e desempenho.
+- **Não mudou:** app, motor Vulkan, Canvas 2D, compressor e BCCT. Sem APK, merge ou publicação do app.
+- **Próximo passo:** o proprietário escolher a proposta; a etapa B depende de autorização.
