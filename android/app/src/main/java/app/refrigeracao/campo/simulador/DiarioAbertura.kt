@@ -6,6 +6,7 @@ import android.content.Context
 import android.os.Build
 import android.os.SystemClock
 import android.util.Log
+import androidx.annotation.RequiresApi
 import java.io.File
 import java.text.SimpleDateFormat
 import java.util.Date
@@ -146,6 +147,7 @@ object DiarioAbertura {
         }
     }
 
+    @RequiresApi(Build.VERSION_CODES.R)
     private fun rastroNativo(s: ApplicationExitInfo): String {
         val bytes = s.traceInputStream?.use { entrada ->
             val lido = ByteArray(MAX_RASTRO)

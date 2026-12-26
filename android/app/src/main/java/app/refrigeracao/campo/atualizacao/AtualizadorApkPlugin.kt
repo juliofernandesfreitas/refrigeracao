@@ -5,6 +5,7 @@ import android.content.Context
 import android.content.Intent
 import android.content.pm.PackageInstaller
 import android.net.Uri
+import android.os.Build
 import android.provider.Settings
 import android.util.Log
 import androidx.activity.result.ActivityResult
@@ -88,7 +89,7 @@ class AtualizadorApkPlugin : Plugin() {
             call.reject("numero_invalido")
             return
         }
-        if (context.packageManager.canRequestPackageInstalls()) {
+        if (podeInstalar()) {
             comecar(call)
             return
         }
@@ -105,8 +106,12 @@ class AtualizadorApkPlugin : Plugin() {
     @ActivityCallback
     private fun aoVoltarDaPermissao(call: PluginCall?, @Suppress("UNUSED_PARAMETER") resultado: ActivityResult) {
         if (call == null) return
-        if (context.packageManager.canRequestPackageInstalls()) comecar(call) else call.reject("sem_permissao")
+        if (podeInstalar()) comecar(call) else call.reject("sem_permissao")
     }
+
+    /** Antes do Android 8 nao ha permissao por app: o proprio instalador avisa se fontes externas estao fechadas. */
+    private fun podeInstalar() =
+        Build.VERSION.SDK_INT < Build.VERSION_CODES.O || context.packageManager.canRequestPackageInstalls()
 
     private fun comecar(call: PluginCall) {
         val numero = call.getInt("numero") ?: 0

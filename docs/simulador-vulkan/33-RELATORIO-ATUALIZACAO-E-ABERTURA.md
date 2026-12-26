@@ -72,4 +72,6 @@ Na branch `feat/simulador-vulkan`, **sem publicar**. APK previsto: 0.1.200 (conf
 
 **Não verificado:** S25 Ultra e driver Adreno; a tela de liberar a instalação; o plugin dentro do app completo; o download pelo endereço real do GitHub; a pilha da queda entregue pelo Android ao app (no emulador não veio).
 
+**Corrigido pela CI:** o lint achou `canRequestPackageInstalls`, que não existe antes do Android 8. No Android 7 o botão de instalar não funcionaria. Agora, nesses aparelhos, quem avisa é o próprio instalador (não testado em aparelho).
+
 **Próximo passo:** publicar o 0.1.200 com autorização, ele instalar à mão pela última vez, tentar abrir o simulador e mandar o diagnóstico.
