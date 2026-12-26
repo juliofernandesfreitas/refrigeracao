@@ -315,6 +315,33 @@ A BMA450 foi escolhida por ter capacidade próxima à do compressor (13,6 kW em 
 
 - **Hermético só nesta tela.** O perfil da câmara fria continua semi-hermético na BCCT; o menu "Compressor" volta a ele, com o desenho antigo na caixa de 314 × 400 mm (a confirmar).
 - **Só a câmara fria tem escala.** As outras montagens abrem com o desenho quadrado e o aviso "Sem escala".
-- **"Vulkan" ainda abre a cena anterior** (sem escala e sem este compressor), até a P2.
+- **"Vulkan"** abre a mesma cena desde a P2 (§15). Exige APK novo; no APK atual a escolha avisa que falta instalar.
 - Sem WebGL2, o compressor aparece parado e a tela avisa.
 - Quadros por segundo e aparência no S25 Ultra: **não medidos**.
+
+## 15. A mesma tela no motor Vulkan (P2)
+
+![Tela em escala desenhada pelo motor Vulkan no computador](propostas-26/vulkan-tela-cheia.jpg)
+
+![Compressor aproximado pelo motor, na mesma cena](propostas-26/vulkan-tela-cheia-perto.jpg)
+
+As duas imagens saem do motor Vulkan rodando no computador (lavapipe), não do aparelho.
+
+**Como funciona**
+
+- **Mesmos dados da P1:** posições, medidas, cores, rótulos e textos vêm de `src/ui/simulador/escala/`. O TypeScript monta a cena versão 4 ([`16`](16-CENA-VULKAN.md) §6) e o motor só desenha.
+- **Compressor:** desenhado no motor pelo ângulo do virabrequim (`mecanismo.hpp`), com as mesmas contas da tela Canvas 2D; 48 posições são comparadas em teste.
+- **Toque:** a câmera aproxima e centraliza dentro da mesma cena. Trocar de cenário, compressor ou velocidade não reinicia nada.
+- **Controles nativos** sobre o desenho: cenário, compressor, velocidade, pausa, refrigerante, óleo, medidas, circuito inteiro, "Sobre a peça" e Sair. A ficha abre à direita e a peça vai para o meio do que sobra.
+- **Sempre deitada:** a tela trava na horizontal enquanto está aberta e devolve a posição ao sair.
+
+**Diferenças para o Canvas 2D**
+
+- Não tem "Nomes" das peças internas nem o giro à mão com o mecanismo pausado; a ficha não mostra a fase de cada cilindro.
+- O contorno dos alertas não anima. A VET é mais simples, com a abertura parada.
+- No semi-hermético, a velocidade do desenho antigo é comprimida, e o toque abre a ficha direto.
+- A velocidade escolhida em um motor não passa para o outro. Para trocar de motor, sai-se da tela.
+
+**Custo calculado, não medido:** imagens com cerca de 84 MB na memória gráfica e 64 MB na do aparelho enquanto a tela está aberta; 1,2 MB a mais no APK.
+
+**Não verificado:** S25 Ultra, 120 FPS, consumo, calor, pinça com dedos reais, controles nativos em execução (compilam e passam nos testes de unidade e no lint) e leitor de tela.

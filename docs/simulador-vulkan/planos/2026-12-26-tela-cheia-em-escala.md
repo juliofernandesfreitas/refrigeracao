@@ -30,7 +30,7 @@
 
 ## P2 · Vulkan
 
-- [ ] Cena versão 4: imagens no circuito (atlas por nome, no APK).
-- [ ] Arranjo da paisagem em escala, com as mesmas posições de P1.
-- [ ] Peças do compressor por tabela de movimento; toque que aproxima.
-- [ ] Testes nativos no lavapipe com Validation Layers.
+- [x] Cena versão 4: imagens no circuito (atlas por nome, no APK).
+- [x] Arranjo da paisagem em escala, com as mesmas posições de P1.
+- [x] Peças do compressor pelo ângulo do virabrequim, no motor (ADR-023); toque que aproxima.
+- [x] Testes nativos no lavapipe com Validation Layers.

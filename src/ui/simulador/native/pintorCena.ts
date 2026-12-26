@@ -7,21 +7,26 @@
 import type { Movimento } from '../../../mecanismos';
 import { LARGURA, type Ponto, type Retangulo } from '../canvas/desenho';
 
-/** 2 é a letra, criada no motor. */
-export const FORMA = Object.freeze({ CAPSULA: 0, CAIXA: 1, ARCO: 3, QUADRILATERO: 4 });
+/** 2 é a letra, criada no motor. IMAGEM: recorte do atlas da cena em cor2, tingido por cor. */
+export const FORMA = Object.freeze({ CAPSULA: 0, CAIXA: 1, ARCO: 3, QUADRILATERO: 4, IMAGEM: 5 });
 /**
  * Efeitos gráficos fixos no shader. FLUXO: pulsos no tempo de trânsito. HUNTING: frente de evaporação
  * oscila. GIRA: roda em torno de f. PERCURSO: vai do repouso até f na janela cor2 = (início, fim).
- * Movimento de mecanismo não é marca: é tabela.
+ * TELA: raio e borda em fração do menor lado da janela. FIXA: a forma inteira do mesmo tamanho na tela, em volta de f.
+ * LONGE: some ao aproximar. FLUIDO: bolhas, gotas e traços no tempo de trânsito; p = (parcela de vapor, vapor
+ * contínuo?), cor2 = gotas. GEADA: cristais na cápsula. Movimento de mecanismo não é marca: é tabela.
  */
-export const MARCA = Object.freeze({ FLUXO: 1, HUNTING: 2, GIRA: 4, PERCURSO: 256 });
-const MARCAS_COM_PONTO = MARCA.GIRA | MARCA.PERCURSO;
+export const MARCA = Object.freeze({
+  FLUXO: 1, HUNTING: 2, GIRA: 4, PERCURSO: 256, TELA: 512, FIXA: 2048, FLUIDO: 4096, LONGE: 8192, GEADA: 16384,
+});
+const MARCAS_COM_PONTO = MARCA.GIRA | MARCA.PERCURSO | MARCA.FIXA;
 /**
  * Só aparência, sem propriedade física. PADRAO: luz de cima (caixa) e cilindro (cápsula). CHAPADO: cor lisa.
- * HACHURA*: seção cortada, com linhas na segunda cor. METAL: brilho no sentido da largura.
+ * HACHURA*: seção cortada, com linhas na segunda cor. METAL: brilho no sentido da largura. DEGRADE: de cima (cor) para
+ * baixo (cor2).
  */
 export const MATERIAL = Object.freeze({
-  PADRAO: 0, CHAPADO: 1, HACHURA: 2, HACHURA_INVERSA: 3, HACHURA_CRUZADA: 4, METAL: 5,
+  PADRAO: 0, CHAPADO: 1, HACHURA: 2, HACHURA_INVERSA: 3, HACHURA_CRUZADA: 4, METAL: 5, DEGRADE: 6,
 });
 const HACHURA_PADRAO = 0.008;
 
@@ -79,12 +84,18 @@ export interface RotuloCena {
   readonly alinhamento: Alinhamento;
   readonly cor: Cor;
   readonly halo: boolean;
+  /** Mesmo tamanho na tela em qualquer zoom, em volta deste ponto. Ausente = cresce com o desenho. */
+  readonly ancora?: Ponto;
+  /** Some ao aproximar. */
+  readonly longe?: boolean;
 }
 
 /** Leva um ponto do desenho original ao lugar na cena; `escala` vale para espessuras, raios e medidas. */
 export interface Grupo {
   readonly ponto: (x: number, y: number) => readonly [number, number];
   readonly escala: number;
+  /** Giro que `ponto` já aplica (radianos): caixas, arcos e imagens giram também em torno de si. */
+  readonly giro?: number;
 }
 
 /** Amplia `k` vezes em torno de `de` e leva esse centro para `para`. */
@@ -157,8 +168,8 @@ export class Pintor {
       const forma: Quatro = doisPontos
         ? [...g.ponto(s.g[0], s.g[1]), ...g.ponto(s.g[2], s.g[3])]
         : [...g.ponto(s.g[0], s.g[1]), s.g[2] * k, s.g[3] * k];
-      const p: Quatro = s.tipo === FORMA.QUADRILATERO
-        ? [...g.ponto(s.p[0], s.p[1]), ...g.ponto(s.p[2], s.p[3])] : s.p;
+      const p: Quatro = s.tipo === FORMA.QUADRILATERO ? [...g.ponto(s.p[0], s.p[1]), ...g.ponto(s.p[2], s.p[3])]
+        : g.giro && s.tipo !== FORMA.CAPSULA ? [s.p[0] + g.giro, s.p[1], s.p[2], s.p[3]] : s.p;
       const f = s.marcas & MARCAS_COM_PONTO ? g.ponto(s.f[0], s.f[1]) : s.f;
       this.formas[i] = {
         ...s, g: forma, p, f, raio: s.raio * k, borda: s.borda * k, hachura: s.hachura * k,
@@ -215,6 +226,13 @@ export class Pintor {
     this.forma({
       tipo: FORMA.QUADRILATERO, g: [v[0].x, v[0].y, v[1].x, v[1].y], p: [v[2].x, v[2].y, v[3].x, v[3].y],
       borda, cor: corRgba(cor), ...extra,
+    });
+  }
+
+  /** Recorte do atlas (u0, v0, u1, v1 em 0..1) esticado na caixa. */
+  imagem(r: Retangulo, recorte: Quatro, extra: Partial<FormaCena> = {}) {
+    this.forma({
+      tipo: FORMA.IMAGEM, g: [r.x + r.w / 2, r.y + r.h / 2, r.w / 2, r.h / 2], cor: [1, 1, 1, 1], cor2: recorte, ...extra,
     });
   }
 

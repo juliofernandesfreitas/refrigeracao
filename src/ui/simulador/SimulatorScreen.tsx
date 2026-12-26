@@ -42,6 +42,9 @@ import { useMotorSimulador } from './native/ponteVulkan';
 import { TestePocVulkan } from './native/TestePocVulkan';
 import { useAberturaVulkan } from './native/useAberturaVulkan';
 import { EntradaTelaCheia } from './escala/EntradaTelaCheia';
+import { temEscala } from './escala/medidas';
+import type { EscolhaCompressor } from './escala/telaEscala';
+import { estadoEmEscala } from './native/pedidoEscala';
 
 /** Fração da altura do desenho que o cartão compacto de inspeção ocupa embaixo. */
 export const INSET_CARTAO = 0.3;
@@ -228,10 +231,18 @@ export function SimuladorLaboratorio({ cfg }: { cfg: Config }) {
   const [vm, despachar] = useSimulatorViewModel();
   const [telaNativaAberta, definirTelaNativaAberta] = useState(false);
   const [telaCheia, definirTelaCheia] = useState(false);
+  const [compressorEmEscala, escolherCompressorEmEscala] = useState<EscolhaCompressor>('hermetico');
   const estado = useMemo(() => circuitoDoExplorador(vm), [vm.cenario, vm.fluido, vm.expansao, vm.compressor]);
+  const emEscala = temEscala(vm);
+  const estadoVulkan = useMemo(() => (emEscala ? estadoEmEscala(vm, compressorEmEscala) : estado), [estado, emEscala, compressorEmEscala]);
+  const cenarios = useMemo(() => CENARIOS.map((id) => ({ id, nome: NOME_CURTO_CENARIO[id] })), []);
   const preset = vm.presetId ? EQUIPMENT_PRESETS[vm.presetId] : null;
   const vulkan = useAberturaVulkan({
-    estado, acessorios: vm.acessorios, cliente: vm.explicarCliente, aoMudar: definirTelaNativaAberta,
+    estado: estadoVulkan, acessorios: vm.acessorios, cliente: vm.explicarCliente, aoMudar: definirTelaNativaAberta,
+    escala: emEscala ? {
+      compressor: compressorEmEscala, cenarios, aoEscolherCompressor: escolherCompressorEmEscala,
+      aoEscolherCenario: (valor) => despachar({ tipo: 'cenario', valor }),
+    } : null,
     titulo: `Vulkan (Lab) · ${preset ? preset.nome : 'Montagem própria'} · ${NOME_CURTO_CENARIO[vm.cenario]}`,
   });
   const nomesPreset = Object.fromEntries(PRESET_IDS.map((id) => [id, EQUIPMENT_PRESETS[id].nome])) as Record<(typeof PRESET_IDS)[number], string>;
@@ -253,7 +264,7 @@ export function SimuladorLaboratorio({ cfg }: { cfg: Config }) {
           </label>
         </div>
         <EntradaTelaCheia vm={vm} despachar={despachar} vulkan={vulkan} aberta={telaCheia} aoMudar={definirTelaCheia}
-          cenarios={CENARIOS.map((id) => ({ id, nome: NOME_CURTO_CENARIO[id] }))} />
+          compressor={compressorEmEscala} aoEscolherCompressor={escolherCompressorEmEscala} cenarios={cenarios} />
         <PainelSimulador estado={estado} acessorios={vm.acessorios} vm={vm} despachar={despachar} cfg={cfg} modo="explorador"
           suspenso={telaNativaAberta || telaCheia} />
         <TestePocVulkan aoMudar={definirTelaNativaAberta} />

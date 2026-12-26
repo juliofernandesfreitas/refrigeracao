@@ -243,3 +243,17 @@ Este documento é **cumulativo e imutável**. Decisões anteriores nunca são ap
   3. As ferramentas ficam fora do app; no Android entraria só o resultado.
 - **Alternativa descartada:** modelar no Blender (sem cotas verificáveis, cortes exatos nem interferência); levar o OCCT para o Android (não autorizado e desnecessário agora).
 - **Consequências:** duas dependências de desenvolvimento (CadQuery e `bpy`), fora do `package.json`; limitações em [`20`](20-METODOLOGIA-GEOMETRICA.md) §7.
+
+---
+
+## ADR-023 — Tela em escala: um arranjo para os dois motores, imagens no circuito e compressor por ângulo
+- **Data:** 2026-12-26
+- **Status:** Implementada em `feat/simulador-vulkan`, autorizada pelo proprietário ("Aprovar e programar"). Sem APK e sem teste em aparelho
+- **Contexto:** o proprietário recusou a vista em camadas e os arranjos sem escala; pediu equipamentos em escala, compressor funcionando no circuito desde a abertura e toque que só aproxima, com escolha entre Canvas 2D e Vulkan.
+- **Decisão:**
+  1. Posições em milímetros em `src/ui/simulador/escala/`, usadas pelos dois motores;
+  2. Cena versão 4 com imagens de um atlas que vai no APK, citado por nome ([`16`](./16-CENA-VULKAN.md) §6);
+  3. O compressor MTZ80 é calculado no motor pelo ângulo do virabrequim, e não por tabela: velocidade contínua, pausa e troca de cena sem salto. As contas são as do Canvas 2D, conferidas por amostras geradas pelo TypeScript;
+  4. O toque move a câmera na mesma cena; não há segunda cena.
+- **Alternativa descartada:** as tabelas de 128 quadros da ADR-020 (as partículas de gás e as válvulas exigiriam dezenas de tabelas) e mandar as imagens pela ponte (lento e pesado a cada abertura).
+- **Consequências:** exige APK novo. Mudar a mecânica do MTZ80 ou as imagens também exige APK; arranjo, textos e cores chegam pela atualização das telas. Há duas versões da mesma conta (TypeScript e C++), presas pelo teste.

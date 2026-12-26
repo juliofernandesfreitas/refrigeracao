@@ -24,6 +24,9 @@ public:
     /** Maximo de bytes das constantes do quadro (o minimo garantido pelo Vulkan). */
     static constexpr std::size_t kMaxPushBytes = 128;
 
+    /** Quadros em voo que o desenho por quadro aceita (setDynamic). */
+    static constexpr std::uint32_t kMaxFrameSlots = 3;
+
     virtual ~Renderer() { destroy(); }
     Renderer(const Renderer&) = delete;
     Renderer& operator=(const Renderer&) = delete;
@@ -51,6 +54,7 @@ protected:
         std::uint32_t width, height;
         std::span<const std::uint8_t> pixels;
         VkSamplerAddressMode address;
+        bool mips = false;  // so RGBA8: niveis menores, para a imagem reduzida na tela nao cintilar
     };
     struct Instances {
         const void* data;
@@ -61,6 +65,7 @@ protected:
         float preRotation[4];
         float logicalWidth, logicalHeight, scale, timeSeconds;
         Point2 center;
+        float zoom;
     };
 
     Renderer() = default;
@@ -80,6 +85,11 @@ protected:
     /** Troca as instancias sem recriar pipeline, textura nem render pass: espera os quadros em voo e reaproveita o
      *  buffer quando cabe. `false` = sem memoria ou GPU perdida, e as anteriores continuam. */
     bool replaceInstances(const void* data, std::uint32_t count);
+    /** Reserva lugar para ate `capacity` instancias que mudam a cada quadro. */
+    bool createDynamic(std::uint32_t capacity);
+    /** As instancias do quadro `slot` (nenhum quadro em voo usa o mesmo), desenhadas depois das `before` primeiras
+     *  fixas. So muda memoria mapeada. */
+    void setDynamic(std::uint32_t slot, const void* data, std::uint32_t count, std::uint32_t before);
     /** Buffer de leitura do vertex shader (set 0, binding 1), de tamanho fixo `capacity`; opcional. */
     bool createTable(const void* data, std::size_t bytes, std::size_t capacity);
     /** Reescreve o buffer. So depois de replaceInstances, que ja esperou os quadros em voo. */
@@ -114,6 +124,10 @@ private:
     VkDeviceSize instancesSize_ = 0;
     std::uint32_t instanceCount_ = 0;
     std::uint32_t stride_ = 0;
+    VkBuffer dynamic_ = VK_NULL_HANDLE;
+    VmaAllocation dynamicAlloc_ = VK_NULL_HANDLE;
+    void* dynamicData_ = nullptr;
+    std::uint32_t dynamicCapacity_ = 0, dynamicSlot_ = 0, dynamicCount_ = 0, dynamicBefore_ = 0;
     VkBuffer table_ = VK_NULL_HANDLE;
     VmaAllocation tableAlloc_ = VK_NULL_HANDLE;
     void* tableData_ = nullptr;

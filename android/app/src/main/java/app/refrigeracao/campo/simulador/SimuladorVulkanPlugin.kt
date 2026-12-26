@@ -43,7 +43,7 @@ class SimuladorVulkanPlugin : Plugin() {
 
     /** Abre a PoC 2D de laboratorio. Nao muda o motor do simulador, que segue no Canvas 2D. */
     @PluginMethod
-    fun openPoc(call: PluginCall) = openNative(call, "tube", null, SimuladorSurfaceHost.POC_TITLE)
+    fun openPoc(call: PluginCall) = openNative(call, "tube", null, SimuladorSurfaceHost.POC_TITLE, null)
 
     /**
      * V0.2: desenha em Vulkan a cena montada pela interface a partir da BCCT (`scene` = RSC1 em base64).
@@ -56,7 +56,12 @@ class SimuladorVulkanPlugin : Plugin() {
             call.resolve(pocResult(false, "invalid_scene"))
             return
         }
-        openNative(call, "scene", scene, readTitle(call))
+        val fullScreen = call.getObject("fullScreen")?.let { TelaEscala.ler(it) }
+        if (fullScreen == null && call.getObject("fullScreen") != null) {
+            call.resolve(pocResult(false, "invalid_scene"))
+            return
+        }
+        openNative(call, "scene", scene, readTitle(call), fullScreen)
     }
 
     /**
@@ -71,12 +76,13 @@ class SimuladorVulkanPlugin : Plugin() {
             return
         }
         val title = readTitle(call)
+        val fullScreen = call.getObject("fullScreen")?.let { TelaEscala.ler(it) }
         activity.runOnUiThread {
             val current = host
             if (current == null) {
                 call.resolve(pocResult(false, "not_open"))
             } else {
-                val accepted = current.updateScene(scene.portrait, scene.landscape, title)
+                val accepted = current.updateScene(scene.portrait, scene.landscape, title, fullScreen)
                 call.resolve(pocResult(true, if (accepted) "" else "invalid_scene"))
             }
         }
@@ -176,7 +182,9 @@ class SimuladorVulkanPlugin : Plugin() {
     /** A cena de retrato e, quando a interface a manda, a de paisagem. */
     private class SceneBytes(val portrait: ByteArray, val landscape: ByteArray?)
 
-    private fun openNative(call: PluginCall, shader: String, scene: SceneBytes?, title: String) {
+    private fun openNative(
+        call: PluginCall, shader: String, scene: SceneBytes?, title: String, fullScreen: TelaEscala?
+    ) {
         val appContext = context.applicationContext
         val request = closeRequests.get()
         try {
@@ -189,9 +197,14 @@ class SimuladorVulkanPlugin : Plugin() {
                     }
                     val vertex = appContext.assets.open("shaders/$shader.vert.spv").use { it.readBytes() }
                     val fragment = appContext.assets.open("shaders/$shader.frag.spv").use { it.readBytes() }
+                    val images = fullScreen?.let { ImagensEscala.carregar(appContext.assets, it.atlas) }
+                    if (fullScreen != null && images == null) {
+                        call.resolve(pocResult(false, "images_unavailable"))
+                        return@execute
+                    }
                     activity.runOnUiThread {
                         if (request != closeRequests.get()) call.resolve(pocResult(false, "cancelled"))
-                        else openOnUiThread(call, vertex, fragment, scene, title)
+                        else openOnUiThread(call, vertex, fragment, scene, title, fullScreen, images)
                     }
                 } catch (t: Throwable) {
                     Log.e(TAG, "Falha ao abrir a tela nativa", t)
@@ -209,7 +222,9 @@ class SimuladorVulkanPlugin : Plugin() {
         vertex: ByteArray,
         fragment: ByteArray,
         scene: SceneBytes?,
-        title: String
+        title: String,
+        fullScreen: TelaEscala?,
+        images: ImagensEscala.Dados?
     ) {
         if (host != null) {
             call.resolve(pocResult(true, "already_open"))
@@ -234,10 +249,14 @@ class SimuladorVulkanPlugin : Plugin() {
                 override fun onSelected(part: String, view: Boolean) = emit("selected", "", part, view)
                 override fun onInspect(part: String) = emit("inspect", "", part)
                 override fun onInspectionClosed() = emit("inspectClosed", "")
-            }, scene?.portrait, title, scene?.landscape)
+                override fun onChoice(menu: String, option: String) {
+                    notifyListeners("event", JSObject().put("type", "choice").put("reason", "")
+                        .put("menu", menu).put("option", option))
+                }
+            }, scene?.portrait, title, scene?.landscape, fullScreen)
             // Guardado antes de abrir: uma falha durante a abertura ja passa por onClosed.
             host = created
-            if (created.open(vertex, fragment)) {
+            if (created.open(vertex, fragment, images)) {
                 call.resolve(pocResult(true, ""))
             } else {
                 host = null

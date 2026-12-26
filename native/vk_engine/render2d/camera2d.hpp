@@ -108,6 +108,12 @@ public:
         return {(x - a.x) / s + cx_, (y - a.y) / s + cy_};
     }
 
+    /** Zoom em que uma caixa `w` x `h` do mundo ocupa estas fracoes da area livre. */
+    [[nodiscard]] float zoomToFit(float w, float h, float fractionX, float fractionY) const {
+        const float whole = std::min(areaWidth() / worldW_, areaHeight() / worldH_);
+        return std::min(areaWidth() * fractionX / w, areaHeight() * fractionY / h) / whole;
+    }
+
     /** Centraliza e restaura o enquadramento. */
     void reset() {
         zoom_ = 1.0F;

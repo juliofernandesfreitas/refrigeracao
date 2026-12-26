@@ -1,0 +1,286 @@
+package app.refrigeracao.campo.simulador
+
+import android.app.Activity
+import android.graphics.Color
+import android.graphics.Typeface
+import android.graphics.drawable.GradientDrawable
+import android.graphics.drawable.InsetDrawable
+import android.util.TypedValue
+import android.view.Gravity
+import android.view.View
+import android.view.ViewGroup
+import android.widget.Button
+import android.widget.FrameLayout
+import android.widget.HorizontalScrollView
+import android.widget.LinearLayout
+import android.widget.RelativeLayout
+import android.widget.ScrollView
+import android.widget.SeekBar
+import android.widget.TextView
+import java.util.Locale
+
+/**
+ * Controles do circuito em escala, por cima do desenho: escolhas em cima, o que vale para a peca embaixo. Os mesmos
+ * da tela cheia em Canvas 2D (SimuladorTelaCheia.tsx). So a thread de interface.
+ */
+internal class ControlesEscala(
+    private val activity: Activity,
+    private var tela: TelaEscala,
+    private val saida: Saida
+) {
+    interface Saida {
+        fun sair()
+        fun escolher(menu: String, opcao: String)
+        fun circuitoInteiro()
+        fun sobreAPeca()
+        fun medidas(ligadas: Boolean)
+        fun pausar(pausada: Boolean)
+        fun mecanismo(voltas: Float, gas: Boolean, oleo: Boolean)
+    }
+
+    private val menus = linha()
+    private val inteiro = botao("Circuito inteiro") { saida.circuitoInteiro() }
+    private val sobre = botao("Sobre a peça") { saida.sobreAPeca() }
+    private val pausa = botao("Pausar") { definirPausa(!pausada) }
+    private val velocidades = botao("") { alternarLista(this, tela.velocidades.map { OpcaoMenu(it.nome, it.nome) }, nomeDaVelocidade()) { nome ->
+        tela.velocidades.firstOrNull { it.nome == nome }?.let { mudarVelocidade(it.voltas) }
+        definirPausa(false)
+    } }
+    private val refrigerante = botao("Refrigerante") { gas = !gas; aplicar() }
+    private val lubrificante = botao("Óleo") { oleo = !oleo; aplicar() }
+    private val rotulo = texto("")
+    private val regua = SeekBar(activity).apply {
+        max = PASSOS
+        contentDescription = "Velocidade do compressor"
+        setOnSeekBarChangeListener(object : SeekBar.OnSeekBarChangeListener {
+            override fun onProgressChanged(bar: SeekBar?, progresso: Int, doUsuario: Boolean) {
+                if (doUsuario) mudarVelocidade(TelaEscala.voltas(progresso / PASSOS.toFloat(), tela.minima, tela.maxima))
+            }
+            override fun onStartTrackingTouch(bar: SeekBar?) = Unit
+            override fun onStopTrackingTouch(bar: SeekBar?) = Unit
+        })
+    }
+    private val topo = RelativeLayout(activity)
+    private val base = linha()
+    /** Tela curta (dp, deitada): o valor de um menu dispensa o nome quando se explica sozinho. */
+    private val compacta = activity.resources.displayMetrics.let { maxOf(it.widthPixels, it.heightPixels) / it.density } < 940f
+    private var lista: View? = null
+    private var ancora: View? = null
+    private var gas = true
+    private var oleo = true
+    private var medidas = false
+    private var velocidade = tela.velocidade
+    var pausada = tela.pausada
+        private set
+
+    /** Ocupa a area livre da tela; os toques fora dos botoes passam para o desenho. */
+    val raiz = FrameLayout(activity)
+
+    init {
+        val escolhas = linha().apply {
+            addView(menus)
+            addView(velocidades)
+            addView(pausa)
+        }
+        val daTela = linha().apply {
+            id = View.generateViewId()
+            addView(botao("Medidas") {
+                medidas = !medidas
+                text = if (medidas) "Ocultar medidas" else "Medidas"
+                saida.medidas(medidas)
+            })
+            addView(botao("Sair") { saida.sair() })
+        }
+        // Letra grande ou tela pequena: as escolhas rolam para o lado, e "Sair" continua a vista.
+        val rolavel = HorizontalScrollView(activity).apply {
+            isHorizontalScrollBarEnabled = false
+            addView(escolhas)
+        }
+        topo.addView(daTela, RelativeLayout.LayoutParams(JUSTO, JUSTO).apply { addRule(RelativeLayout.ALIGN_PARENT_RIGHT) })
+        topo.addView(rolavel, RelativeLayout.LayoutParams(JUSTO, JUSTO).apply {
+            addRule(RelativeLayout.ALIGN_PARENT_LEFT)
+            addRule(RelativeLayout.LEFT_OF, daTela.id)
+        })
+        base.addView(inteiro)
+        base.addView(sobre)
+        base.addView(refrigerante)
+        base.addView(lubrificante)
+        base.addView(View(activity), LinearLayout.LayoutParams(0, 1, 1f))
+        base.addView(rotulo)
+        base.addView(regua, LinearLayout.LayoutParams(0, dp(48), 1.5f))
+        raiz.addView(topo, FrameLayout.LayoutParams(CHEIO, JUSTO, Gravity.TOP).apply { setMargins(dp(8), dp(2), dp(8), 0) })
+        raiz.addView(base, FrameLayout.LayoutParams(CHEIO, JUSTO, Gravity.BOTTOM).apply { setMargins(dp(8), 0, dp(8), dp(2)) })
+        montarMenus()
+        escolhida("", false, false)
+    }
+
+    /** Aplica ao motor, ja aberto, a velocidade e a pausa com que a tela comeca. */
+    fun iniciar() {
+        aplicar()
+        definirPausa(pausada)
+    }
+
+    fun atualizar(nova: TelaEscala) {
+        if (nova == tela) return
+        tela = nova
+        fecharLista()
+        montarMenus()
+    }
+
+    /** O que aparece embaixo depende da peca, do cartao e de a camera estar perto. */
+    fun escolhida(parte: String, comCartao: Boolean, perto: Boolean) {
+        val animada = parte.isNotEmpty() && parte == tela.parteAnimada
+        mostrar(inteiro, parte.isNotEmpty() || perto)
+        mostrar(sobre, parte.isNotEmpty() && !comCartao)
+        for (v in listOf(refrigerante, lubrificante, rotulo, regua)) mostrar(v, animada && !comCartao)
+        mostrar(velocidades, !animada || comCartao)
+    }
+
+    /** `true` = havia uma lista aberta. */
+    fun fecharLista(): Boolean {
+        val aberta = lista ?: return false
+        raiz.removeView(aberta)
+        ancora?.isActivated = false
+        lista = null
+        ancora = null
+        return true
+    }
+
+    private fun montarMenus() {
+        menus.removeAllViews()
+        for (menu in tela.menus) {
+            val nome = menu.opcoes.firstOrNull { it.id == menu.valor }?.nome ?: menu.valor
+            menus.addView(botao(if (compacta && nome.length > NOME_CURTO) nome else "${menu.rotulo}: $nome") {
+                alternarLista(this, menu.opcoes, menu.valor) { saida.escolher(menu.id, it) }
+            }.apply { contentDescription = "${menu.rotulo}: $nome" })
+        }
+    }
+
+    private fun alternarLista(de: View, opcoes: List<OpcaoMenu>, valor: String, aoEscolher: (String) -> Unit) {
+        val mesma = ancora === de
+        fecharLista()
+        if (mesma) return
+        val coluna = LinearLayout(activity).apply {
+            orientation = LinearLayout.VERTICAL
+            setPadding(dp(5), dp(5), dp(5), dp(5))
+        }
+        for (opcao in opcoes) {
+            coluna.addView(botao(opcao.nome) {
+                fecharLista()
+                if (opcao.id != valor) aoEscolher(opcao.id)
+            }.apply {
+                gravity = Gravity.CENTER_VERTICAL or Gravity.START
+                background = fundo(if (opcao.id == valor) AZUL else Color.TRANSPARENT, Color.TRANSPARENT, 10)
+                isSelected = opcao.id == valor
+            }, LinearLayout.LayoutParams(CHEIO, JUSTO))
+        }
+        val painel = ScrollView(activity).apply {
+            background = fundo(0xFF0F172A.toInt(), BORDA, 14)
+            isClickable = true
+            addView(coluna)
+        }
+        val lugar = IntArray(2)
+        val origem = IntArray(2)
+        de.getLocationInWindow(lugar)
+        raiz.getLocationInWindow(origem)
+        raiz.addView(painel, FrameLayout.LayoutParams(dp(230), JUSTO, Gravity.TOP or Gravity.LEFT).apply {
+            setMargins(lugar[0] - origem[0], lugar[1] - origem[1] + de.height, 0, dp(8))
+        })
+        painel.requestFocus()
+        de.isActivated = true
+        lista = painel
+        ancora = de
+    }
+
+    private fun definirPausa(nova: Boolean) {
+        pausada = nova
+        pausa.text = if (nova) "Continuar" else "Pausar"
+        saida.pausar(nova)
+    }
+
+    private fun mudarVelocidade(voltas: Float) {
+        velocidade = voltas
+        aplicar()
+    }
+
+    private fun nomeDaVelocidade() =
+        tela.velocidades.firstOrNull { kotlin.math.abs(it.voltas - velocidade) < 0.01f }?.nome ?: "Ajustada"
+
+    private fun aplicar() {
+        velocidades.text = "Velocidade: ${nomeDaVelocidade()}"
+        val casas = if (velocidade < 1f) "%.2f" else "%.1f"
+        rotulo.text = String.format(Locale("pt", "BR"), "$casas voltas/s", velocidade)
+        regua.progress = (TelaEscala.curso(velocidade, tela.minima, tela.maxima) * PASSOS).toInt()
+        ligado(refrigerante, gas, 0xFF67E8F9.toInt())
+        ligado(lubrificante, oleo, 0xFFE9B800.toInt())
+        saida.mecanismo(velocidade, gas, oleo)
+    }
+
+    private fun ligado(botao: Button, sim: Boolean, cor: Int) {
+        botao.background = pilula(if (sim) cor else BORDA)
+        botao.alpha = if (sim) 1f else 0.6f
+        botao.isSelected = sim
+        // Diz em voz alta o que a cor da borda mostra.
+        botao.contentDescription = "${botao.text}, ${if (sim) "ligado" else "desligado"}"
+    }
+
+    private fun mostrar(v: View, sim: Boolean) {
+        v.visibility = if (sim) View.VISIBLE else View.GONE
+    }
+
+    /** A barra de baixo termina onde o cartao comeca. */
+    fun reservarADireita(largura: Int) {
+        val margens = base.layoutParams as FrameLayout.LayoutParams
+        val direita = dp(8) + largura
+        if (margens.rightMargin == direita) return
+        margens.rightMargin = direita
+        base.layoutParams = margens
+    }
+
+    private fun linha() = LinearLayout(activity).apply { gravity = Gravity.CENTER_VERTICAL }
+
+    private fun texto(conteudo: String) = TextView(activity).apply {
+        text = conteudo
+        setTextColor(Color.WHITE)
+        setTextSize(TypedValue.COMPLEX_UNIT_SP, 13f)
+        typeface = Typeface.create(Typeface.DEFAULT, Typeface.BOLD)
+        setPadding(dp(8), 0, 0, 0)
+        setShadowLayer(4f, 0f, 1f, Color.BLACK)
+    }
+
+    private fun botao(texto: String, aoTocar: Button.() -> Unit) = Button(activity).apply {
+        text = texto
+        isAllCaps = false
+        maxLines = 1
+        setTextColor(Color.WHITE)
+        setTextSize(TypedValue.COMPLEX_UNIT_SP, 13f)
+        minWidth = 0
+        minimumWidth = 0
+        minHeight = dp(48)
+        minimumHeight = dp(48)
+        stateListAnimator = null
+        background = pilula(BORDA)
+        setPadding(dp(16), 0, dp(16), 0)
+        setOnClickListener { aoTocar() }
+    }
+
+    /** O desenho do botao e mais baixo que a area de toque (48 dp). */
+    private fun pilula(borda: Int) = InsetDrawable(fundo(0xE6111A2B.toInt(), borda, 20), dp(3), dp(6), dp(3), dp(6))
+
+    private fun fundo(cor: Int, borda: Int, raio: Int) = GradientDrawable().apply {
+        setColor(cor)
+        cornerRadius = dp(raio).toFloat()
+        if (borda != Color.TRANSPARENT) setStroke(dp(1), borda)
+    }
+
+    private fun dp(valor: Int) = (valor * activity.resources.displayMetrics.density).toInt()
+
+    private companion object {
+        const val PASSOS = 500
+        const val NOME_CURTO = 8
+        const val CHEIO = ViewGroup.LayoutParams.MATCH_PARENT
+        const val JUSTO = ViewGroup.LayoutParams.WRAP_CONTENT
+        val BORDA = 0xFF334155.toInt()
+        val AZUL = 0xFF1F6FD6.toInt()
+    }
+}

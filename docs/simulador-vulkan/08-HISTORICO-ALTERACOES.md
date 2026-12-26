@@ -560,3 +560,15 @@ O proprietário autorizou só a análise documental e geométrica do Maneurop MT
 - **Não verificado:** aparelho real, 120 FPS, consumo, pinça com dois dedos reais, abertura do Vulkan pela nova escolha no Android.
 - **Dívida:** a entrada em `src/ui/novidades.ts` fica para a integração à `main`, com o número do APK.
 - **Próximo passo:** P2 (a mesma cena no motor Vulkan).
+
+---
+
+## [Tela cheia horizontal em escala: motor Vulkan (P2)] — 2026-12-26
+
+- **Autor:** Claude Code, com autorização do proprietário ("Aprovar e programar"). Sem APK, sem merge, BCCT intacta.
+- **Entregue ([`26`](./26-REAVALIACAO-GRAFICA.md) §15, ADR-023):** cena versão 4 com imagens no circuito; compressor MTZ80 calculado no motor pelo ângulo do virabrequim; toque que aproxima na mesma cena; controles e ficha nativos na horizontal; escolha de cenário e compressor devolvida ao app, que remonta a cena.
+- **Corrigido de passagem:** falha antiga e intermitente do motor ao recriar a superfície logo depois de enviar um quadro (`markSubmitted()`), que derrubava às vezes o `vk_engine_surface_test`.
+- **Verificado:** `npm test` 1361/1361; `npm run build`; HTML offline; `ctest` 10/10 com *Validation Layers*; Android compilado (Kotlin, JNI e motor arm64), testes de unidade e lint; imagens do motor no computador para os dois compressores, normal e condensador sujo.
+- **Não verificado:** aparelho real, 120 FPS, memória e calor, controles nativos em execução, `assembleRelease` (só pela CI).
+- **Dívida:** entrada em `src/ui/novidades.ts` e número do APK na integração à `main`.
+- **Próximo passo:** teste no S25 Ultra, que depende de autorização para o APK de teste.

@@ -6,6 +6,16 @@ import org.junit.Assert.assertTrue
 import org.junit.Test
 
 class LayoutSimuladorTest {
+    @Test
+    fun cartaoEmEscalaFicaADireitaDentroDaAreaLivre() {
+        val sistema = Reserva(90, 0, 40, 20)
+        val c = LayoutSimulador.cartaoEmEscala(3120, 1440, sistema, 150)
+        assertFalse(c.aEsquerda)
+        assertTrue(c.largura in 1000..1100)  // perto de um terco: a peca fica no meio do resto
+        assertEquals(1440 - 20 - 150, c.alturaMaxima)
+        assertEquals(Reserva(90, 150, 40, 20), c.margens)
+    }
+
 
     @Test
     fun retratoReservaTituloEmCimaEBotoesEmbaixo() {

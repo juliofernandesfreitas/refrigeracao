@@ -19,6 +19,7 @@ data class QuadroCartao(
 object LayoutSimulador {
 
     private const val PARTE_DO_CARTAO = 45
+    private const val PARTE_EM_ESCALA = 35
 
     fun deitado(largura: Int, altura: Int): Boolean = largura * 5 > altura * 6
 
@@ -36,6 +37,13 @@ object LayoutSimulador {
             QuadroCartao(livreLargura, livreAltura * PARTE_DO_CARTAO / 100, toqueY > altura / 2f, true, area)
         }
     }
+
+    /** No circuito em escala o cartao fica sempre a direita, abaixo dos controles de cima (`topo`). */
+    fun cartaoEmEscala(largura: Int, altura: Int, sistema: Reserva, topo: Int): QuadroCartao = QuadroCartao(
+        (largura - sistema.esquerda - sistema.direita) * PARTE_EM_ESCALA / 100,
+        altura - sistema.topo - sistema.baixo - topo, true, false,
+        Reserva(sistema.esquerda, sistema.topo + topo, sistema.direita, sistema.baixo)
+    )
 
     fun reserva(
         largura: Int,

@@ -1,4 +1,4 @@
-# 16 — Cena do simulador Vulkan, versão 3 (V0.2 2B.2)
+# 16 — Cena do simulador Vulkan, versão 4
 
 A cena é a lista do que o motor nativo desenha: formas, rótulos, identificação de peças, áreas de interação e tabelas de movimento. O TypeScript monta a cena a partir do estado que a BCCT já entrega; o nativo não calcula refrigeração. Decisão em ADR-020 ([`05`](./05-DECISOES-TECNICAS.md)). O app só recebe a versão 3 quando um APK com o motor novo for publicado.
 
@@ -37,3 +37,13 @@ O polígono geral citado no plano não foi criado: formas maiores se compõem de
 ## 5. Recurso gráfico não é modelo físico
 
 Forma, acabamento e cor dizem como desenhar. Uma peça hachurada ou metálica não afirma material, espessura ou dimensão. O que o desenho afirma sobre movimento está só no nível de fidelidade da tabela; grandezas vêm do estado da BCCT.
+
+## 6. Versão 4: tela em escala
+
+Acréscimos à versão 3, que nunca chegou ao app oficial ([`26`](26-REAVALIACAO-GRAFICA.md) §15, ADR-023):
+
+- **Imagem no circuito:** forma nova que aponta para um recorte do atlas. A cena leva só o **nome** do atlas; o arquivo vai no APK (`assets/cenas/`), gerado por `modelagem/movel/atlas.py`.
+- **Bloco do compressor:** posição, escala, cores e ordem de desenho. O motor calcula as peças pelo ângulo do virabrequim; velocidade, pausa, gás e óleo chegam à parte, sem reenviar a cena.
+- **Aproximar ao tocar:** marca da cena que faz a câmera ir até a peça, com zoom até 6 vezes.
+- **Rótulos com âncora e tamanho limitado,** para não crescerem com o zoom.
+- Cena com imagens sem o atlas é recusada, e a tela volta ao Canvas 2D. Atlas de até 4096 pixels de lado, o mínimo que todo aparelho com Vulkan garante.

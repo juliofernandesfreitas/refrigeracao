@@ -1,5 +1,6 @@
 // Cena do simulador (RSC1): contrato com o TypeScript, entradas invalidas, leiaute do texto e camera.
 #include <algorithm>
+#include <cmath>
 #include <cstring>
 #include <fstream>
 #include <iterator>
@@ -7,8 +8,10 @@
 
 #include "render2d/camera2d.hpp"
 #include "render2d/cena.hpp"
+#include "render2d/mecanismo.hpp"
 #include "render2d/selecao.hpp"
 #include "render2d/vista.hpp"
+#include "dados/cinematica_mtz80.hpp"
 #include "test_check.hpp"
 
 using namespace refsim;
@@ -104,7 +107,7 @@ void testDecodeIdentification() {
     CHECK(sizeof(render2d::Shape) == 128);
     // Nivel de fidelidade desconhecido recusa a cena.
     auto bad = reference();
-    put(bad, bad.size() - (1U + render2d::kSamples * render2d::kChannels) * 4U, std::uint32_t{9});
+    put(bad, bad.size() - 8U - (1U + render2d::kSamples * render2d::kChannels) * 4U, std::uint32_t{9});
     CHECK(!render2d::decodeScene(bad, scene, error));
     CHECK(scene.shapes.empty() && scene.parts.empty() && scene.areas.empty() && scene.table.empty());
 }
@@ -304,9 +307,37 @@ void testView() {
     CHECK(rejects(view(), pixels, std::span(ids).first(10)));
 }
 
+// O mecanismo em C++ segue os mesmos numeros do Canvas 2D (amostras geradas pelo TypeScript).
+void testKinematics() {
+    for (const KinematicSample& s : kKinematicSamples) {
+        const float f = render2d::mechanism::phase(s.cylinder, s.angle);
+        CHECK(std::fabs(render2d::mechanism::pin(s.cylinder, s.angle) - s.pin) < 0.001F);
+        CHECK(std::fabs(f - s.phase) < 1e-4F);
+        CHECK(std::fabs(render2d::mechanism::suctionLift(f) - s.suction) < 0.002F);
+        CHECK(std::fabs(render2d::mechanism::dischargeLift(f) - s.discharge) < 0.002F);
+    }
+}
+
+void testDecodeScale() {
+    std::ifstream file(std::string(REFSIM_TEST_DATA) + "/cena_escala.bin", std::ios::binary);
+    const std::vector<std::uint8_t> bytes{std::istreambuf_iterator<char>(file), std::istreambuf_iterator<char>()};
+    Scene scene;
+    std::string error;
+    CHECK(render2d::decodeScene(bytes, scene, error));
+    CHECK(scene.approach && scene.atlasName == "camara-fria" && scene.mechanism.has_value());
+    CHECK(render2d::partName(scene, scene.mechanism->part) == "compressor");
+    CHECK(scene.mechanism->before > 0 && scene.mechanism->before < scene.shapes.size());
+    // Cortada em qualquer ponto do fim, e recusada.
+    for (std::size_t cut = 4; cut <= 256; cut += 4) {
+        CHECK(!render2d::decodeScene(std::span(bytes).first(bytes.size() - cut), scene, error));
+    }
+}
+
 }  // namespace
 
 int main() {
+    testKinematics();
+    testDecodeScale();
     testDecodeReference();
     testRejectsBadInput();
     testDecodeIdentification();

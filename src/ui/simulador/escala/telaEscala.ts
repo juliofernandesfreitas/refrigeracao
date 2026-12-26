@@ -5,24 +5,24 @@
  * O que não se mexe fica em duas camadas em cache (atrás e na frente dos ventiladores); a cada quadro entram só
  * hélices, fluido, compressor, válvula, alertas e textos.
  */
-import {
-  circuitPathSampler, compressor, type AcessoriosComerciais, type CircuitDiagramState, type ComponenteCircuito,
-} from '../../../core/simulador';
+import type { AcessoriosComerciais, CircuitDiagramState } from '../../../core/simulador';
 import { aleatorio, caminhoRetArredondado, expandir, ret, type Ctx2D, type Ponto, type Retangulo } from '../canvas/desenho';
 import {
-  aberturaVET, corParcelaLiquido, fatorVelocidade, fracaoVaporVisual, continuidadeVapor, type Camada,
+  aberturaVET, corParcelaLiquido, fracaoVaporVisual, continuidadeVapor, type Camada,
 } from '../canvas/RefrigerationCanvas';
-import {
-  COR, TOKENS_ESCURO, codigoFase, corDoAlerta, indiceCorFluido, paletaFluido, textoDoSelo, zonaTermica,
-} from '../canvas/SimulatorColorTokens';
+import { COR, TOKENS_ESCURO, indiceCorFluido, paletaFluido } from '../canvas/SimulatorColorTokens';
 import { desenharBolhasVisor, desenharPecas, desenharVETMovel, planoLinha, type IdPeca, type PlanoLinha } from '../canvas/LineComponentsRenderer';
-import { desenharCompressorFixo, desenharCompressorMovel, planoCompressor, prepararCompressor, type RecursosCompressor } from '../canvas/CompressorRenderer';
+import { desenharCompressorFixo, desenharCompressorMovel, prepararCompressor, type RecursosCompressor } from '../canvas/CompressorRenderer';
 import { alvoNoPonto, type AlvoToque } from '../canvas/ZoomSuave';
 import { GEOMETRIA } from '../../../core/simulador';
 import {
-  ALTURAS, CENTROS_VENTILADOR, CHAO, CONEXAO, CORPO, EIXO_COMPRESSOR, MUNDO, PECAS, TRACADO_HERMETICO, TRACADO_SEMI, Y_EQUALIZADOR,
-  sNoTrecho, sondasDe, tomadaDoPressostato, trechoEm, type SondaEscala, type Tracado, type Trecho,
+  ALTURAS, CENTROS_VENTILADOR, CHAO, CONEXAO, CORPO, EIXO_COMPRESSOR, MUNDO, PECAS, TRACADO_HERMETICO, TRACADO_SEMI,
+  sondasDe, tomadaDoPressostato, type SondaEscala, type Trecho,
 } from './arranjoEscala';
+import {
+  LARGURA_TUBO, NUCLEO, PASSO, TRECHOS, alertasEscala, alvosEscala, montarTabela, planoSemi, preencherTabela, rotulosEscala,
+  setasDe, tubosFinosEscala, type AlertaEscala, type RotuloEscala, type Tabela,
+} from './conteudoEscala';
 import { pintarGeadaNoTubo } from './geadaEscala';
 import type { ImagensCena } from './imagens';
 import { MEDIDAS } from './medidas';
@@ -33,21 +33,11 @@ import {
 } from './vistaEscala';
 
 const T = TOKENS_ESCURO, PALETA = paletaFluido(T);
-/** Passo da tabela do caminho (mm). */
-const PASSO = 8;
-/** Vapor da descarga, em mm/s na velocidade natural: comprimido para o olho acompanhar (ilustrativo). */
-const VELOCIDADE_VAPOR = 900;
 export const N_PARTICULAS_ESCALA = 480;
 /** Tempo com a câmera parada até repintar as camadas nítidas. */
 const ESPERA_NITIDO = 0.1;
 /** Lado de desenho das peças que vêm do simulador quadrado; a escala final é da transformação. */
 const LP = 1000;
-const LARGURA_TUBO: Readonly<Record<Trecho, number>> = Object.freeze({
-  descarga: 36, condensador: 36, linha_liquido: 30, linha_liquido_apos_filtro: 30, linha_bifasica: 30, evaporador: 36, succao: 40,
-});
-const TRECHOS = Object.keys(LARGURA_TUBO) as Trecho[];
-const NUCLEO = 0.58;
-
 export type EscolhaCompressor = 'hermetico' | 'semi_hermetico';
 
 export interface ConfigEscala {
@@ -55,72 +45,6 @@ export interface ConfigEscala {
   readonly acessorios: AcessoriosComerciais;
   readonly compressor: EscolhaCompressor;
 }
-
-/** Caminho em passos iguais, com o estado do fluido em cada ponto. */
-interface Tabela {
-  readonly n: number;
-  readonly x: Float32Array;
-  readonly y: Float32Array;
-  readonly dx: Float32Array;
-  readonly dy: Float32Array;
-  readonly trecho: Uint8Array;
-  readonly s: Float32Array;
-  readonly fase: Uint8Array;
-  readonly titulo: Float32Array;
-  readonly velocidade: Float32Array;
-}
-
-function montarTabela(t: Tracado): Tabela {
-  const n = Math.floor(t.total / PASSO), f = () => new Float32Array(n);
-  const tab: Tabela = { n, x: f(), y: f(), dx: f(), dy: f(), trecho: new Uint8Array(n), s: f(), fase: new Uint8Array(n), titulo: f(), velocidade: f() };
-  let k = 0;
-  for (let i = 0; i < n; i++) {
-    const l = (i + 0.5) * PASSO;
-    while (k + 2 < t.pontos.length && t.pontos[k + 1].l <= l) k++;
-    const a = t.pontos[k], b = t.pontos[k + 1], d = Math.max(1e-6, b.l - a.l), u = limitar((l - a.l) / d);
-    tab.x[i] = a.x + (b.x - a.x) * u;
-    tab.y[i] = a.y + (b.y - a.y) * u;
-    tab.dx[i] = (b.x - a.x) / d;
-    tab.dy[i] = (b.y - a.y) / d;
-    const nome = trechoEm(t, l);
-    tab.trecho[i] = TRECHOS.indexOf(nome);
-    tab.s[i] = sNoTrecho(t, nome, l);
-  }
-  return tab;
-}
-
-/** Trechos retos do caminho de uma linha, como caixas em volta do tubo. */
-export function caixasDaLinha(t: Tracado, trechos: readonly Trecho[], folga: number): readonly Retangulo[] {
-  const saida: Retangulo[] = [], pts = t.pontos.filter((p) => trechos.includes(p.trecho));
-  let ini = 0;
-  for (let i = 1; i <= pts.length; i++) {
-    const p = pts[i], a = pts[ini], b = pts[i - 1];
-    const segue = p && ((Math.abs(p.x - a.x) < 0.5 && Math.abs(b.x - a.x) < 0.5) || (Math.abs(p.y - a.y) < 0.5 && Math.abs(b.y - a.y) < 0.5));
-    if (segue) continue;
-    if (Math.hypot(b.x - a.x, b.y - a.y) > 1) {
-      saida.push(ret(Math.min(a.x, b.x) - folga, Math.min(a.y, b.y) - folga, Math.abs(b.x - a.x) + 2 * folga, Math.abs(b.y - a.y) + 2 * folga));
-    }
-    ini = i - 1;
-  }
-  return Object.freeze(saida);
-}
-
-interface Rotulo { readonly texto: string; readonly medida?: string; readonly x: number; readonly y: number; readonly lado: CanvasTextAlign; readonly k: number }
-
-interface Alerta {
-  readonly caixas: readonly Retangulo[];
-  readonly cor: string;
-  readonly corSelo: string;
-  readonly largura: number;
-  readonly traco: number[];
-  readonly velocidade: number;
-}
-
-/** Onde as setas do sentido ficam (o sentido vem do próprio caminho). */
-const SETAS_HERMETICO: readonly Ponto[] = [{ x: 200, y: 1190 }, { x: 560, y: CONEXAO.succao.y }, { x: 1200, y: 1060 }, { x: 3390, y: 440 }, { x: 3390, y: 1320 }];
-const SETAS_SEMI: readonly Ponto[] = [{ x: 200, y: 1250 }, { x: 640, y: CHAO - 38 }, { x: 1040, y: ALTURAS.condensador[0] }, { x: 3390, y: 440 }, { x: 3390, y: 1320 }];
-
-const n2 = (mm: number) => (mm / 1000).toLocaleString('pt-BR', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
 
 export class TelaEscala {
   readonly vista: VistaMm = vistaInteira();
@@ -150,8 +74,8 @@ export class TelaEscala {
   private linha: PlanoLinha | null = null;
   private semi: RecursosCompressor | null = null;
   private sondas: readonly SondaEscala[] = [];
-  private rotulos: readonly Rotulo[] = [];
-  private alertas: readonly Alerta[] = [];
+  private rotulos: readonly RotuloEscala[] = [];
+  private alertas: readonly AlertaEscala[] = [];
   private listaAlvos: readonly AlvoToque[] = [];
   private mascaras: readonly Retangulo[] = [];
   private foco: Retangulo | null = null;
@@ -175,7 +99,7 @@ export class TelaEscala {
 
   get hermetico(): boolean { return this.cfg?.compressor === 'hermetico'; }
   get alvos(): readonly AlvoToque[] { return this.listaAlvos; }
-  get alertasAtuais(): readonly Alerta[] { return this.alertas; }
+  get alertasAtuais(): readonly AlertaEscala[] { return this.alertas; }
   /** Pixels por milímetro agora. */
   get escala(): number { return escalaBase(this.w, this.h) * this.vista.zoom; }
 
@@ -206,13 +130,13 @@ export class TelaEscala {
       this.tab = montarTabela(tracado);
     }
     this.linha = planoLinha(e, cfg.acessorios);
-    this.semi = hermetico ? null : prepararCompressor(planoCompressor(compressor('alternativo', 'semi_hermetico'), e.efeitos), LP, T, PALETA);
+    this.semi = hermetico ? null : prepararCompressor(planoSemi(e), LP, T, PALETA);
     this.sondas = sondasDe(hermetico);
     this.preencherEstados();
     if (primeira) this.semear();
-    this.listaAlvos = this.montarAlvos();
-    this.alertas = this.montarAlertas();
-    this.rotulos = this.montarRotulos();
+    this.listaAlvos = alvosEscala(hermetico, this.linha, this.sondas);
+    this.alertas = alertasEscala(e, hermetico, this.listaAlvos);
+    this.rotulos = rotulosEscala(e, hermetico, this.linha);
     this.mascaras = this.linha.pecas.filter((p) => p.id !== 'expansao' && p.id in PECAS && !p.id.startsWith('pressostato'))
       .map((p) => PECAS[p.id as 'filtro_secador']).concat([PECAS.expansao, this.tem('tanque_liquido') ? CORPO.tanque : ret(0, 0, 0, 0)]);
     this.mecanismo?.definirCores({ succao: this.corSuccao(), compressao: PALETA.nucleo[COR.COMPRESSAO], descarga: PALETA.nucleo[COR.VAPOR_ALTA] });
@@ -242,14 +166,7 @@ export class TelaEscala {
   // ── Dados do cenário ──
 
   private preencherEstados(soEvaporador = false): void {
-    const cen = this.cfg!.estado.cenario, t = this.tab, ev = TRECHOS.indexOf('evaporador');
-    for (let i = 0; i < t.n; i++) {
-      if (soEvaporador && t.trecho[i] !== ev) continue;
-      const e = circuitPathSampler.amostrar(t.s[i], cen, this.tempo).estado;
-      t.fase[i] = codigoFase(e.fase);
-      t.titulo[i] = e.titulo;
-      t.velocidade[i] = VELOCIDADE_VAPOR * fatorVelocidade(t.fase[i], e.titulo);
-    }
+    preencherTabela(this.tab, this.cfg!.estado.cenario, this.tempo, soEvaporador);
   }
 
   /** Espalha as partículas como ficam em regime: mais juntas onde o fluido anda devagar. */
@@ -263,62 +180,6 @@ export class TelaEscala {
       while (k < t.n - 1 && soma + 1 / t.velocidade[k] < alvo) soma += 1 / t.velocidade[k++];
       this.particulas[i] = (k + 0.5) * PASSO;
     }
-  }
-
-  private montarAlvos(): readonly AlvoToque[] {
-    const a: AlvoToque[] = [], por = (id: string, caixa: Retangulo) => a.push({ id, caixa }), t = this.tracado;
-    por('compressor', this.hermetico ? CORPO.hermetico : CORPO.semi);
-    por('condensador', CORPO.condensador);
-    por('evaporador', CORPO.evaporador);
-    for (const p of this.linha!.pecas) {
-      if (p.id === 'tanque_liquido') por(p.id, CORPO.tanque);
-      else if (p.id in PECAS) por(p.id, PECAS[p.id as keyof typeof PECAS]);
-    }
-    por('bulbo', PECAS.bulbo);
-    for (const c of caixasDaLinha(t, ['descarga'], 26)) por('linha_descarga', c);
-    for (const c of caixasDaLinha(t, ['succao'], 26)) por('linha_succao', c);
-    for (const c of caixasDaLinha(t, ['linha_liquido', 'linha_liquido_apos_filtro'], 24)) por('linha_liquido', c);
-    for (const s of this.sondas) por(`sonda_${s.id}`, ret(s.etiqueta.x - 70, s.etiqueta.y - 40, 140, 80));
-    return Object.freeze(a);
-  }
-
-  private caixasDoComponente(c: ComponenteCircuito): readonly Retangulo[] {
-    if (c === 'linha_descarga') return caixasDaLinha(this.tracado, ['descarga'], 34);
-    if (c === 'linha_succao') return caixasDaLinha(this.tracado, ['succao'], 36);
-    return this.listaAlvos.filter((a) => a.id === c).map((a) => expandir(a.caixa, 18));
-  }
-
-  private montarAlertas(): readonly Alerta[] {
-    const e = this.cfg!.estado;
-    return e.destaques.map((d) => {
-      const zona = zonaTermica(d.componente, e.efeitos), critico = d.nivel === 'critico' && !d.secundario;
-      return {
-        caixas: this.caixasDoComponente(d.componente), cor: corDoAlerta(T, zona), corSelo: textoDoSelo(T, zona),
-        largura: d.secundario ? 6 : critico ? 11 : 8, traco: critico ? [36, 20] : [24, 18], velocidade: critico ? 130 : 70,
-      };
-    }).filter((a) => a.caixas.length > 0);
-  }
-
-  private montarRotulos(): readonly Rotulo[] {
-    const r: Rotulo[] = [], por = (texto: string, x: number, y: number, lado: CanvasTextAlign = 'left', medida?: string, k = 1.04) => r.push({ texto, x, y, lado, medida, k });
-    const { evaporador: ev, condensador: co, hermetico: he, semi } = CORPO;
-    const parado = this.cfg!.estado.cenario.id === 'CONDENSADOR_SUJO';
-    por('Evaporadora', 380, 895, 'left', `${n2(ev.w)} m`);
-    por('Condensador', co.x + co.w + 30, 905, 'left', `${n2(co.w)} m`);
-    if (parado) por('Ventilador parado', co.x + co.w + 30, 980, 'left', undefined, 0.86);
-    if (this.hermetico) por('Compressor', EIXO_COMPRESSOR, he.y - 58, 'center', `${Math.round(he.h / 10)} cm`);
-    else {
-      por('Compressor', semi.x - 20, semi.y + 130, 'right');
-      por('medida a confirmar', semi.x - 20, semi.y + 200, 'right', undefined, 0.8);
-    }
-    if (this.tem('tanque_liquido')) por('Tanque', 2950, 1282, 'center');
-    if (this.tem('filtro_secador')) por('Filtro secador', 3275, 1130, 'right');
-    if (this.tem('visor_liquido')) por('Visor', 3310, 900, 'right');
-    if (this.tem('solenoide')) por('Solenoide', 3280, 680, 'right');
-    por('VET', 2985, 345, 'center');
-    por('Bulbo', 140, 765, 'right', undefined, 0.8);
-    if (this.tem('pressostato_alta')) por('Pressostatos', 420, 1446, 'center', undefined, 0.9);
-    return r;
   }
 
   // ── Câmera e toque ──
@@ -554,7 +415,7 @@ export class TelaEscala {
       const c = ys === ALTURAS.evaporador ? ev : co;
       ys.forEach((y, i) => this.seta(ctx, c.x + c.w * (0.35 + 0.3 * (i % 2)), y, 0.6));
     }
-    for (const p of this.hermetico ? SETAS_HERMETICO : SETAS_SEMI) this.seta(ctx, p.x, p.y, 0.8);
+    for (const p of setasDe(this.hermetico)) this.seta(ctx, p.x, p.y, 0.8);
     if (this.tem('tanque_liquido')) this.pintarTanque(ctx, linha.nivelTanque ?? 0.6);
     if (this.tem('filtro_secador')) this.pecaFixa(ctx, 'filtro_secador');
     if (linha.geadaFiltro) {
@@ -606,15 +467,11 @@ export class TelaEscala {
 
   /** Capilar do bulbo e, com equalização externa, o tubo até a sucção depois do bulbo. */
   private pintarTubosFinos(ctx: Ctx2D): void {
-    const y = ALTURAS.evaporador[0];
     ctx.lineJoin = 'round';
     ctx.strokeStyle = T.tuboFino;
     ctx.lineWidth = 8;
     ctx.beginPath();
-    for (const [i, p] of [[2960, y - 55], [2960, 130], [2790, 130], [2790, 815], [172, 815], [172, 800]].entries()) (i ? ctx.lineTo : ctx.moveTo).call(ctx, p[0], p[1]);
-    if (this.linha!.expansao.equalizacao === 'EXTERNAL') {
-      for (const [i, p] of [[2925, y - 37], [2830, y - 37], [2830, Y_EQUALIZADOR], [200, Y_EQUALIZADOR]].entries()) (i ? ctx.lineTo : ctx.moveTo).call(ctx, p[0], p[1]);
-    }
+    for (const l of tubosFinosEscala(this.linha!)) l.forEach((p, i) => (i ? ctx.lineTo(p.x, p.y) : ctx.moveTo(p.x, p.y)));
     ctx.stroke();
   }
 

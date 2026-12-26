@@ -98,12 +98,16 @@ export interface EventoPocVulkan {
   /** `recovering` e `recovered`: a GPU foi perdida e o motor recomecou sozinho; a PoC continua aberta. */
   type: 'ready' | 'recovering' | 'recovered' | 'fallbackActivated' | 'closed'
     /** V0.2 2B.3: peça tocada, pedido de inspeção e saída dela. */
-    | 'selected' | 'inspect' | 'inspectClosed';
+    | 'selected' | 'inspect' | 'inspectClosed'
+    /** Tela em escala: escolha num menu (`menu` e `option`). */
+    | 'choice';
   reason: string;
   /** Identificador da peça no modelo técnico, em `selected` e `inspect`. */
   part?: string;
   /** `selected` dentro da vista em camadas (2B.4-B): `part` é o grupo de peças do modelo. */
   view?: boolean;
+  menu?: string;
+  option?: string;
 }
 
 export interface SecaoCartaoVulkan {
@@ -138,6 +142,28 @@ export interface PedidoInspecaoVulkan extends PedidoSimuladorVulkan {
   part: string;
 }
 
+export interface MenuVulkan {
+  readonly id: string;
+  readonly label: string;
+  readonly value: string;
+  readonly options: readonly { readonly id: string; readonly name: string }[];
+}
+
+/** Circuito em escala: a tela nativa deita, carrega as imagens da cena e mostra estes controles. */
+export interface TelaCheiaVulkan {
+  /** Nome das imagens da cena (assets/cenas). */
+  readonly atlas: string;
+  readonly menus: readonly MenuVulkan[];
+  /** Voltas por segundo do compressor desenhado. */
+  readonly speeds: readonly { readonly name: string; readonly speed: number }[];
+  readonly speed: number;
+  readonly minSpeed: number;
+  readonly maxSpeed: number;
+  /** Peça com o mecanismo em movimento; vazio = nenhuma. */
+  readonly animatedPart: string;
+  readonly paused: boolean;
+}
+
 export interface PedidoSimuladorVulkan {
   /** Cena RSC1 em base64 (ver cenaVulkan.ts). */
   scene: string;
@@ -145,6 +171,7 @@ export interface PedidoSimuladorVulkan {
   sceneLandscape?: string;
   /** Texto do cabecalho da tela nativa. */
   title: string;
+  fullScreen?: TelaCheiaVulkan;
 }
 
 export interface PonteSimuladorVulkan {
@@ -521,7 +548,8 @@ let cenaNoMotor: string | null = null;
 let proximaCena: PedidoSimuladorVulkan | null = null;
 let envioEmCurso: Promise<void> | null = null;
 
-const chaveDoPedido = (p: PedidoSimuladorVulkan): string => `${p.title}\n${p.scene}\n${p.sceneLandscape ?? ''}`;
+const chaveDoPedido = (p: PedidoSimuladorVulkan): string =>
+  `${p.title}\n${p.scene}\n${p.sceneLandscape ?? ''}\n${JSON.stringify(p.fullScreen ?? null)}`;
 
 function esquecerCena(): void {
   cenaNoMotor = null;
@@ -630,7 +658,7 @@ async function abrir(pedir: Abertura, aoFechar: (motivo: string) => void,
     await soltarOuvintePoc();
     let motivoFalha = '';
     ouvintePoc = await ponte.aoEvento((e) => {
-      if (e.type === 'selected' || e.type === 'inspect' || e.type === 'inspectClosed') aoInteragir?.(e);
+      if (e.type === 'selected' || e.type === 'inspect' || e.type === 'inspectClosed' || e.type === 'choice') aoInteragir?.(e);
       if (e.type === 'fallbackActivated') motivoFalha = e.reason;
       if (e.type === 'closed') {
         esquecerCena();

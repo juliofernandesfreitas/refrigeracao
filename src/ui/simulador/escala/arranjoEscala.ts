@@ -64,8 +64,19 @@ export interface PontoTracado extends Ponto {
   readonly trecho: Trecho;
 }
 
+/** Curva em U da serpentina: meia volta de `r` em torno de (x, y), do passe de cima para o de baixo. */
+export interface CurvaTracado extends Ponto {
+  readonly r: number;
+  /** 1 = a curva fica à direita dos passes; -1 = à esquerda. */
+  readonly lado: 1 | -1;
+  readonly l0: number;
+  readonly l1: number;
+  readonly trecho: Trecho;
+}
+
 export interface Tracado {
   readonly pontos: readonly PontoTracado[];
+  readonly curvas: readonly CurvaTracado[];
   readonly total: number;
   readonly faixa: Readonly<Record<Trecho, readonly [number, number]>>;
 }
@@ -119,7 +130,13 @@ function montar(hermetico: boolean): Tracado {
     });
     faixa[trecho] = Object.freeze([inicio, l] as const);
   }
-  return Object.freeze({ pontos: Object.freeze(pontos.map((x) => Object.freeze(x))), total: l, faixa: Object.freeze(faixa) });
+  const curvas = ([['condensador', co, yc, 1], ['evaporador', ev, ye, -1]] as const).flatMap(([trecho, c, ys, primeira]) => (
+    ys.slice(1).map((y, i): CurvaTracado => {
+      const lado = (i % 2 ? -primeira : primeira) as 1 | -1, x = lado > 0 ? c.x + c.w - RECUO_CURVA : c.x + RECUO_CURVA;
+      const em = (alvo: number) => pontos.find((q) => q.trecho === trecho && Math.abs(q.x - x) < 0.01 && Math.abs(q.y - alvo) < 0.01)!.l;
+      return Object.freeze({ x, y: (y + ys[i]) / 2, r: (y - ys[i]) / 2, lado, l0: em(ys[i]), l1: em(y), trecho });
+    })));
+  return Object.freeze({ curvas: Object.freeze(curvas), pontos: Object.freeze(pontos.map((x) => Object.freeze(x))), total: l, faixa: Object.freeze(faixa) });
 }
 
 export const TRACADO_HERMETICO = montar(true);

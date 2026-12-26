@@ -1,6 +1,7 @@
 #version 460
 
-// Um quadrado instanciado por forma da cena: capsula (tubo), caixa (peca), letra, arco, quadrilatero ou imagem.
+// Um quadrado instanciado por forma da cena: capsula (tubo), caixa (peca), letra, arco, quadrilatero, imagem ou uma
+// peca do compressor animado (tipos 6 em diante, em milimetros: mecanismo.hpp).
 layout(location = 0) in vec4 inGeom;    // capsula: a, b | caixa e letra: centro, meia largura e altura
 layout(location = 1) in vec4 inMeta;    // tipo, raio (letra: 1 = halo), borda, marcas
 layout(location = 2) in vec4 inColor;
@@ -16,9 +17,9 @@ layout(std430, set = 0, binding = 1) readonly buffer Movimentos { vec4 quadro[];
 layout(push_constant) uniform Push {
     vec4 preRot;  // matriz 2x2 por linhas
     vec4 view;    // largura logica, altura logica, escala (px por unidade), tempo
-    vec4 camera;  // centro x, centro y, periodo dos pulsos, 0
+    vec4 camera;  // centro x, centro y, periodo dos pulsos, zoom (1 = tudo na tela)
     vec4 halo;
-    vec4 hunt;    // fim, amplitude, periodo, 0
+    vec4 hunt;    // fim, amplitude, periodo, relogio do compressor animado
 } pc;
 
 layout(location = 0) out vec2 outWorld;
@@ -36,8 +37,11 @@ const float VOLTA = 6.28318530718;
 const int GIRA = 4, PERCURSO = 256;
 const int TELA = 512;  // moldura de foco: raio e borda em fracao do menor lado da janela (selecao.hpp)
 const int CONTORNO = 1024;  // copia de uma imagem que so desenha a divisa da peca (selecao.hpp)
+const int FIXA = 2048;   // mesmo tamanho na tela em qualquer zoom, em volta da ancora f
+const int LONGE = 8192;  // so com o circuito inteiro na tela
 const int AMOSTRAS = 128;
 const int CAPSULA = 0, CAIXA = 1, ARCO = 3, QUADRILATERO = 4, IMAGEM = 5;
+const int FACE = 12, TUBO = 14, PONTO = 15;
 
 mat2 rotacao(float a) { return mat2(cos(a), sin(a), -sin(a), cos(a)); }
 
@@ -99,10 +103,44 @@ void percorrer(int kind, inout vec4 geom, inout vec4 shape, inout vec4 cor, out 
     cor.a *= smoothstep(0.0, 0.18, janela) * (1.0 - smoothstep(0.75, 1.0, janela));
 }
 
+/** Peca do compressor animado: lugar em milimetros (x a partir do eixo, altura a partir da base) levado ao mundo. */
+void mecanismo(int kind, vec2 corner) {
+    vec2 m = mix(inGeom.xy, inGeom.zw, corner);
+    outUv = corner;
+    if (kind == FACE) {  // meio pixel a mais na borda solta, para ela sair suave
+        float folga = 0.5 / (pc.view.z * inMove.z);
+        int lados = int(inMeta.y);
+        if (corner.x < 0.5 && (lados & 1) != 0) m.x -= folga;
+        if (corner.x > 0.5 && (lados & 2) != 0) m.x += folga;
+    } else if (kind == TUBO) {  // pipa entre dois cortes: uv = (lado, comprimento)
+        m = corner.x < 0.5 ? (corner.y < 0.5 ? inGeom.xy : inGeom.zw) : (corner.y < 0.5 ? inShape.xy : inShape.zw);
+        outUv = vec2(1.0 - 2.0 * corner.y, corner.x < 0.5 ? inExtra.x : inExtra.y);
+    } else if (kind == PONTO) {
+        outUv = corner * 2.0 - 1.0;
+        vec2 d = vec2(cos(inExtra.x), sin(inExtra.x)), l = outUv * inGeom.zw;
+        m = inGeom.xy + d * l.x + vec2(-d.y, d.x) * l.y;
+    }
+    vec2 world = vec2(inMove.x + m.x * inMove.z, inMove.y - m.y * inMove.z);
+    vec2 ndc = (world - pc.camera.xy) * pc.view.z / pc.view.xy * 2.0;
+    gl_Position = vec4(dot(pc.preRot.xy, ndc), dot(pc.preRot.zw, ndc), 0.0, 1.0);
+    outWorld = m;
+    outGeom = inGeom;
+    outMeta = inMeta;
+    outColor = inColor;
+    outColor2 = inColor2;
+    outExtra = inExtra;
+    outShape = inShape;
+    outStyle = inStyle;
+}
+
 void main() {
     const vec2 corners[6] = vec2[](vec2(0, 0), vec2(1, 0), vec2(1, 1), vec2(0, 0), vec2(1, 1), vec2(0, 1));
     vec2 corner = corners[gl_VertexIndex];
     int kind = int(inMeta.x);
+    if (kind > IMAGEM) {
+        mecanismo(kind, corner);
+        return;
+    }
     int marcas = int(inMeta.w);
     vec4 geom = inGeom;
     vec4 shape = inShape;
@@ -115,6 +153,17 @@ void main() {
     }
     vec4 meta = inMeta;
     if ((marcas & TELA) != 0) meta.yz *= min(pc.view.x, pc.view.y) / pc.view.z;  // igual em qualquer zoom
+    if ((marcas & FIXA) != 0) {
+        float k = 1.0 / pc.camera.w;
+        geom.xy = inExtra.zw + (geom.xy - inExtra.zw) * k;
+        geom.zw = kind == CAPSULA || kind == QUADRILATERO ? inExtra.zw + (geom.zw - inExtra.zw) * k : geom.zw * k;
+        if (kind == QUADRILATERO) shape = inExtra.zwzw + (shape - inExtra.zwzw) * k;
+        if (kind != 2) meta.yz *= k;
+    }
+    if ((marcas & LONGE) != 0) {
+        cor.a *= 1.0 - smoothstep(1.15, 1.6, pc.camera.w);
+        oculto = oculto || cor.a <= 0.0;
+    }
     float margin = 2.0 / pc.view.z;
     vec2 lo;
     vec2 hi;

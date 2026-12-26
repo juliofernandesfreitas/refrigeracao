@@ -6,14 +6,18 @@
  *
  * Formato binário RSC1 (little-endian), lido por native/vk_engine/render2d/cena.hpp:
  *   "RSC1" u32 versão | f32 largura altura | f32 fundo[4] halo[4] | f32 períodoPulso
- *   f32 huntingFim huntingAmplitude huntingPeríodo | f32 tempoVolta reservado
+ *   f32 huntingFim huntingAmplitude huntingPeríodo | f32 tempoVolta | f32 aproxima ao tocar (0 ou 1)
  *   u32 nFormas nRótulos nPartes nÁreas nMovimentos
  *   formas:     32 f32 cada (g[4] tipo raio borda marcas cor[4] cor2[4] tau[2] f[2]
  *                            p[4] movimento escalaMovimento pivô[2] material hachura parte reservado)
- *   rótulos:    f32 x y tamanho | u32 alinhamento (+256 = com halo) | f32 cor[4] | u32 n | UTF-8 alinhado a 4
+ *   rótulos:    f32 x y tamanho âncora[2] | u32 alinhamento (+256 = com halo, +512 = tamanho fixo na tela, em volta da
+ *               âncora, +1024 = só de longe) | f32 cor[4] | u32 n | UTF-8 alinhado a 4
  *   partes:     u32 n | UTF-8 alinhado a 4 (identificador do modelo técnico)
  *   áreas:      u32 parte | f32 x y largura altura
  *   movimentos: u32 nível de fidelidade | 128 quadros x 8 f32 (src/mecanismos)
+ *   imagens:    u32 n | nome do atlas em assets/cenas, UTF-8 alinhado a 4 (vazio = cena sem imagens)
+ *   compressor: u32 há? | f32 x do eixo, y da base, unidades por mm | f32 cor[3] da sucção, da compressão e da descarga
+ *               u32 formas atrás dele | u32 parte | 11 recortes x f32[4] (mecanismo.hpp)
  */
 import { AMOSTRAS, CANAIS, type Movimento } from '../../../mecanismos';
 import type { NivelFidelidade } from '../../../modelo-tecnico';
@@ -48,7 +52,7 @@ import {
   desenharGabineteCondensador, temCorte,
 } from './equipamentosCena';
 
-export const VERSAO_CENA = 3;
+export const VERSAO_CENA = 4;
 /** Os mesmos limites do decodificador nativo. */
 export const CENA_MAX_FORMAS = 8000;
 export const CENA_MAX_ROTULOS = 200;
@@ -73,6 +77,25 @@ export interface CenaVulkan {
   readonly partes: readonly string[];
   readonly areas: readonly AreaCena[];
   readonly movimentos: readonly Movimento[];
+  /** Cena em escala: tocar numa peça leva a câmera até ela, e o fluido segue o ritmo do compressor. */
+  readonly aproxima?: boolean;
+  /** Imagens do APK (assets/cenas/<nome>.webp) que as formas IMAGEM e o compressor usam. */
+  readonly atlas?: string;
+  readonly compressorAnimado?: CompressorAnimado;
+}
+
+/** Compressor hermético em movimento, que o motor nativo desenha quadro a quadro (mecanismo.hpp). */
+export interface CompressorAnimado {
+  readonly eixo: number;
+  readonly base: number;
+  /** Unidades do mundo por milímetro. */
+  readonly escala: number;
+  readonly cores: { readonly succao: Cor; readonly compressao: Cor; readonly descarga: Cor };
+  /** Quantas formas da cena ficam atrás dele. */
+  readonly formasAtras: number;
+  readonly parte: number;
+  /** Na ordem de MechanismPicture: fundo, giro, barra, p1a, p1b, p2a, p2b, b1cabeca, b1haste, b2cabeca, b2haste. */
+  readonly recortes: readonly (readonly [number, number, number, number])[];
 }
 
 const SEM_COR: Cor = [0, 0, 0, 0];
@@ -473,9 +496,11 @@ export function codificarCena(c: CenaVulkan): Uint8Array {
   const partes = c.partes.map((id) => utf8.encode(id));
   const alinhar = (n: number) => (n + 3) & ~3;
   const quadros = AMOSTRAS * CANAIS.length;
+  const atlas = utf8.encode(c.atlas ?? ''), m = c.compressorAnimado;
   const total = CABECALHO + c.formas.length * FLOATS_POR_FORMA * 4
-    + textos.reduce((s, x) => s + 36 + alinhar(x.length), 0) + partes.reduce((s, x) => s + 4 + alinhar(x.length), 0)
-    + c.areas.length * 20 + c.movimentos.length * (4 + quadros * 4);
+    + textos.reduce((s, x) => s + 44 + alinhar(x.length), 0) + partes.reduce((s, x) => s + 4 + alinhar(x.length), 0)
+    + c.areas.length * 20 + c.movimentos.length * (4 + quadros * 4)
+    + 4 + alinhar(atlas.length) + 4 + (m ? 12 + 36 + 8 + m.recortes.length * 16 : 0);
   const bytes = new Uint8Array(total);
   const v = new DataView(bytes.buffer);
   let o = 0;
@@ -486,24 +511,32 @@ export function codificarCena(c: CenaVulkan): Uint8Array {
   bytes.set([0x52, 0x53, 0x43, 0x31]); o = 4; // "RSC1"
   u(VERSAO_CENA);
   f(c.largura, c.altura, ...c.fundo, ...c.halo, c.periodoPulso);
-  f(c.hunting?.fim ?? 0, c.hunting?.amplitude ?? 0, c.hunting?.periodoS ?? 0, c.tempoVolta, 0);
+  f(c.hunting?.fim ?? 0, c.hunting?.amplitude ?? 0, c.hunting?.periodoS ?? 0, c.tempoVolta, c.aproxima ? 1 : 0);
   for (const n of [c.formas.length, c.rotulos.length, c.partes.length, c.areas.length, c.movimentos.length]) u(n);
   for (const x of c.formas) {
     f(...x.g, x.tipo, x.raio, x.borda, x.marcas, ...x.cor, ...x.cor2, ...x.tau, ...x.f);
     f(...x.p, x.movimento, x.escalaMovimento, ...x.pivo, x.material, x.hachura, x.parte, 0);
   }
   c.rotulos.forEach((r, i) => {
-    f(r.x, r.y, r.tamanho);
-    u(ALINHAMENTOS[r.alinhamento] + (r.halo ? 256 : 0));
+    f(r.x, r.y, r.tamanho, r.ancora?.x ?? r.x, r.ancora?.y ?? r.y);
+    u(ALINHAMENTOS[r.alinhamento] + (r.halo ? 256 : 0) + (r.ancora ? 512 : 0) + (r.longe ? 1024 : 0));
     f(...r.cor);
     texto(textos[i]);
   });
   for (const b of partes) texto(b);
   for (const a of c.areas) { u(a.parte); f(a.x, a.y, a.w, a.h); }
-  for (const m of c.movimentos) {
-    if (m.amostras.length !== quadros) throw new Error(`Movimento de ${m.peca} com tabela de outro tamanho`);
-    u(NIVEIS[m.fidelidade.nivel]);
-    f(...m.amostras);
+  for (const mov of c.movimentos) {
+    if (mov.amostras.length !== quadros) throw new Error(`Movimento de ${mov.peca} com tabela de outro tamanho`);
+    u(NIVEIS[mov.fidelidade.nivel]);
+    f(...mov.amostras);
+  }
+  texto(atlas);
+  u(m ? 1 : 0);
+  if (m) {
+    f(m.eixo, m.base, m.escala, ...[m.cores.succao, m.cores.compressao, m.cores.descarga].flatMap((x) => x.slice(0, 3)));
+    u(m.formasAtras);
+    u(m.parte);
+    for (const x of m.recortes) f(...x);
   }
   return bytes;
 }

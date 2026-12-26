@@ -23,10 +23,10 @@ Arquitetura aprovada: **Alternativa C Refinada** ([`02`](./02-ARQUITETURA-VULKAN
 
 ## 3. Etapa Atual e Última Atividade Concluída
 
-**Atualizado em 2026-12-26 (UTC). Em execução: tela cheia em escala, autorizada pelo proprietário ("Aprovar e programar").**
+**Atualizado em 2026-12-26 (UTC). Tela cheia em escala concluída no código, nos dois motores; falta o teste no aparelho.**
 
 > [!IMPORTANT]
-> **Tela cheia horizontal em escala: P1 (Canvas 2D) implementada na branch; P2 (a mesma cena no Vulkan) em seguida** ([`26`](./26-REAVALIACAO-GRAFICA.md) §14; próxima ação no §14 deste arquivo). Sem APK, sem merge, sem teste em aparelho.
+> **Tela cheia horizontal em escala: P1 (Canvas 2D) e P2 (a mesma cena no Vulkan) implementadas na branch** ([`26`](./26-REAVALIACAO-GRAFICA.md) §14 e §15; próxima ação no §14 deste arquivo). Sem APK, sem merge, sem teste em aparelho.
 
 | Onde | O que tem |
 |---|---|
@@ -44,6 +44,7 @@ Arquitetura aprovada: **Alternativa C Refinada** ([`02`](./02-ARQUITETURA-VULKAN
 | 2B.4-B, vista em camadas do compressor de referência (M1 a M5) | implementada no motor e no app; **reprovada pelo proprietário na aparência** (2026-12-26); substituição proposta no [`26`](./26-REAVALIACAO-GRAFICA.md) | [`23`](./23-PREVIA-2B4B.md) a [`25`](./25-VISTA-EM-CAMADAS-NO-MOTOR.md) |
 | 2B.4-B M6, APK de teste 26122523 | testado no S25 Ultra: **não satisfez** na qualidade gráfica e na apresentação do compressor; desempenho não relatado | [`06`](./06-VALIDACAO-E-TESTES.md) |
 | Tela cheia em escala, P1 (Canvas 2D, escolha do motor, compressor hermético animado) | implementada; sem teste em aparelho | [`26`](./26-REAVALIACAO-GRAFICA.md) §14 |
+| Tela cheia em escala, P2 (a mesma cena no motor Vulkan, cena versão 4, controles nativos) | implementada; sem teste em aparelho; exige APK novo | [`26`](./26-REAVALIACAO-GRAFICA.md) §15 |
 | 2B.4-C a E, 2B.5 a 2B.9, 2C | não iniciadas, não autorizadas | [plano](./planos/2026-12-25-v02-parte2b.md) |
 
 O modo Ao vivo no Vulkan segue **adiado sem data**.
@@ -53,8 +54,8 @@ O modo Ao vivo no Vulkan segue **adiado sem data**.
 ## 4. Branch e Commit de Referência
 
 - **Base atual:** `main` (`c9ab3ff`, PR 174), já contida em `feat/simulador-vulkan` (conferido em 2026-12-26).
-- **Último commit de código:** `69978ba` (2B.4-B M5); é dele o APK de teste 26122523.
-- **Topo antes deste registro:** `ff88893` (só documentos). Depois dele, só o commit deste registro; confira com `git log`.
+- **Último commit de código:** o da P2 da tela em escala, junto com este registro (confira com `git log`); antes dele, `1449434` (P1).
+- **APK de teste 26122523:** de `69978ba`, anterior à tela em escala.
 - **PRs abertos da frente, todos em rascunho:** 176 (esta branch → `main`), 177 (`fix/vulkan-giro`, `69d4e60` → `main`) e 157 (relatório da `REV-07`).
 - **Branch da frente:** `feat/simulador-vulkan`; atualizar a partir da `main` antes de trabalhar.
 - **Preservar os *merge commits*:** nunca *squash* ou *rebase*.
@@ -101,16 +102,16 @@ Telas do simulador entram no HTML offline: rodar `montar.mjs` antes do PR.
 
 ## 9. Resultados dos Testes
 
-**Estado atual (código de `69978ba`):**
+**Estado atual (P2 da tela em escala):**
 
 | Verificação | Resultado |
 |---|---|
-| `npm test` | 1320/1320, 101 arquivos; repetido em 2026-12-26 sobre `ff88893` |
-| `npm run build` | aprovado em 2026-12-25 |
-| `ctest` (lavapipe, *Validation Layers*) | 9/9 em 2026-12-25 |
-| CI `simulador.yml` em `ff88893` | aprovada nas duas execuções ([51866336727](https://github.com/juliofernandesfreitas/refrigeracao/actions/runs/51866336727), [51866339252](https://github.com/juliofernandesfreitas/refrigeracao/actions/runs/51866339252)): testes web e nativos, HTML offline, Android (compilação, testes, lint) e auditoria das bibliotecas |
-| CI em `69978ba` | as duas execuções constam como **canceladas**; vale a de `ff88893`, que só muda documentos |
-| Aparelho | APK 26122523 testado pelo proprietário: não satisfez na aparência; sem medição de desempenho |
+| `npm test` | 1361/1361, 104 arquivos, em 2026-12-26 |
+| `npm run build` e HTML offline | aprovados em 2026-12-26 |
+| `ctest` (lavapipe, *Validation Layers*) | 10/10 em 2026-12-26 |
+| Android no computador | `externalNativeBuildDebug`, `testDebugUnitTest` e `lintDebug` aprovados; nenhum APK gerado |
+| CI | conferir no PR 176; antes: `ff88893` aprovada nas duas execuções |
+| Aparelho | **não testado**; o último relato é do APK 26122523 (não satisfez na aparência) |
 
 **APK de teste atual:** `Refrigeração-Vulkan-V0.2-Parte2B4B-TESTE.apk`, `versionCode` 26122523, de `69978ba`, "Refrigeração Vulkan" (`.vulkanteste`), SHA-256 `ec8b7b1fa2fafd11e9542f58b7c9a70f4180f0b0844c96bba7f0e3ace3b0e8ab`. Entregue ao proprietário; o arquivo não fica no repositório. Dados e roteiro no [`06`](./06-VALIDACAO-E-TESTES.md).
 
@@ -138,7 +139,7 @@ Telas do simulador entram no HTML offline: rodar `montar.mjs` antes do PR.
 
 ### 10.1 Limitações gráficas e de interação conhecidas
 
-Ponto de partida da reavaliação (§14). Vêm dos documentos e da leitura do código; **não são opinião do proprietário nem resultado de teste no aparelho**; o relato dele está no [`26`](./26-REAVALIACAO-GRAFICA.md) §1.
+Situação da tela **anterior** (cena versão 3), que segue nas montagens sem escala; a câmara fria usa a tela em escala, com limites próprios no [`26`](./26-REAVALIACAO-GRAFICA.md) §14 e §15. Vêm dos documentos e da leitura do código; **não são opinião do proprietário nem resultado de teste no aparelho**; o relato dele está no [`26`](./26-REAVALIACAO-GRAFICA.md) §1.
 
 **Circuito (cena versão 3)**
 
@@ -167,7 +168,7 @@ Ponto de partida da reavaliação (§14). Vêm dos documentos e da leitura do c�
 
 ## 11. Decisões Técnicas e Respectivas Justificativas
 
-Formalizadas em [`05-DECISOES-TECNICAS.md`](./05-DECISOES-TECNICAS.md) (ADR-001 a ADR-022; 011: Parte 2; 012: *benchmarks* adiados; 013: integração com a `main`; 014: Parte 3; 015: V0.2 Parte 1; 016: gestos; 017: paisagem e equipamentos; 018: atualização dinâmica da cena; 019: modelo técnico; 020: cena versão 3; 021: toque e inspeção; 022: geometria única em CadQuery/OCCT). Aplicadas na V0.1 Parte 1:
+Formalizadas em [`05-DECISOES-TECNICAS.md`](./05-DECISOES-TECNICAS.md) (ADR-001 a ADR-023; 011: Parte 2; 012: *benchmarks* adiados; 013: integração com a `main`; 014: Parte 3; 015: V0.2 Parte 1; 016: gestos; 017: paisagem e equipamentos; 018: atualização dinâmica da cena; 019: modelo técnico; 020: cena versão 3; 021: toque e inspeção; 022: geometria única em CadQuery/OCCT; 023: tela em escala e cena versão 4). Aplicadas na V0.1 Parte 1:
 - `dlopen` dinâmico de `libvulkan.so` e `dlsym` de ADPF (REV-01) — `minSdk 24` sem falha de carregamento;
 - Kotlin `2.2.21` + `c++_shared` (REV-02), ELF 16 KB verificado (REV-03);
 - Plugin opcional: a camada TypeScript cai no Canvas 2D se o plugin, a `.so` ou a ABI faltarem, ou em timeout de 3 s; opção manual de forçar Canvas 2D via `localStorage`;
@@ -199,7 +200,7 @@ Formalizadas em [`05-DECISOES-TECNICAS.md`](./05-DECISOES-TECNICAS.md) (ADR-001 
 - **2A, para quando houver aparelho e APK autorizados:** com a tela aberta, só o tema do aparelho muda a cena pela mão do usuário; o efeito completo só dá para ver com a 2B. O APK 0.1.182 não tem `updateScene`.
 - **2A, ao integrar à `main`:** acrescentar a entrada em `novidades.ts` com o número do APK que sair; o *push* na `main` publica o APK.
 - **2B.1, pendências:** nomes das sub-peças a confirmar com documentação; ventiladores, aletas, válvulas de serviço e lubrificação interna ainda fora do modelo; sem leitor em C++ ([`15`](./15-MODELO-TECNICO.md) §6).
-- **2B.2, antes de qualquer integração à `main`:** a cena 3 exige motor novo. `APK_COM_SIMULADOR_VULKAN = 186` é provisório: trocar pelo número da montagem que sair. O último APK oficial é o 0.1.185: se o PR 177 for publicado antes, o 186 será um APK ainda com a cena 2 e o valor terá de ser maior. No APK atual (cena 2), as telas novas deixam de oferecer o botão do Vulkan até instalar o APK novo; o Canvas 2D segue. Entrada em `novidades.ts` obrigatória.
+- **Antes de qualquer integração à `main`:** a cena 4 exige motor novo. `APK_COM_SIMULADOR_VULKAN = 186` é provisório: trocar pelo número da montagem que sair. O último APK oficial é o 0.1.185: se o PR 177 for publicado antes, o 186 será um APK ainda com a cena 2 e o valor terá de ser maior. No APK atual (cena 2), as telas novas deixam de oferecer o botão do Vulkan até instalar o APK novo; o Canvas 2D segue. Entrada em `novidades.ts` obrigatória.
 - **2B.2, para a 2B.4:** o compressor do Canvas tem ciclo próprio (válvulas pela pressão), diferente da tabela de `src/mecanismos/`; unificar.
 - **2B.4-B, pendências:** teste no aparelho; nitidez das imagens (1080, 1440 ou 2160) a decidir depois dele; verificação da marca antes de distribuir ([`24`](./24-TEXTOS-INSPECAO.md) §4); entrada em `novidades.ts` e número do APK ao integrar.
 - **2B.3, pendências:** destaque em moldura (opção A) escolhido pelo proprietário em 2026-12-25; tela nativa (cartão, voltar, leitor de tela) sem teste em execução; conferir no APK de teste a lista do [`08`](./08-HISTORICO-ALTERACOES.md) (entrada da 2B.3).
@@ -213,14 +214,13 @@ Formalizadas em [`05-DECISOES-TECNICAS.md`](./05-DECISOES-TECNICAS.md) (ADR-001 
 
 ## 14. Próxima Ação Exata
 
-**P2 da tela em escala: levar a mesma cena ao motor Vulkan** ([plano](./planos/2026-12-26-tela-cheia-em-escala.md)). Autorizada pelo proprietário em 2026-12-26 ("Aprovar e programar"), sem APK e sem merge.
+**Testar a tela em escala no S25 Ultra.** Depende de o proprietário autorizar um APK de teste (`tools/simulador/apk-vulkan-teste.sh`, §15).
 
 Para quem assumir:
 
-1. Ler este arquivo, o [`26`](./26-REAVALIACAO-GRAFICA.md) §13 e §14 e o plano. Conferir `git fetch`, `git log` e o PR 176.
-2. Os dados do arranjo já estão prontos em `src/ui/simulador/escala/` (`arranjoEscala.ts`, `medidas.ts`, `mtz80/cinematica.ts`): o Vulkan usa os mesmos, sem copiar números.
-3. O motor hoje entende imagem só na vista de inspeção: a cena passa para a versão 4 (imagens no circuito). A versão 3 ainda não foi publicada no app oficial.
-4. Até lá, a escolha "Vulkan" abre a cena anterior, sem escala.
+1. Ler este arquivo e o [`26`](./26-REAVALIACAO-GRAFICA.md) §13 a §15. Conferir `git fetch`, `git log` e a CI do PR 176.
+2. Com o APK autorizado, conferir no aparelho, nos dois motores: abrir e sair (a tela trava deitada e volta), toque e pinça, velocidade e pausa, troca de cenário e de compressor, ficha, botão Voltar, segundo plano, leitor de tela, memória e quadros por segundo.
+3. Corrigir o que ele relatar antes de levar a outras montagens.
 
 Decidido por ele: equipamentos em escala; hermético como **opção selecionável**, sem mudar os perfis da BCCT; sem CFD nem motor científico novo.
 

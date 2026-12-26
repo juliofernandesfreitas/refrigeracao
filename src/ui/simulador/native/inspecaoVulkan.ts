@@ -16,6 +16,9 @@ import type { Orientacao } from './arranjoCena';
 import { cartaoDoModelo } from './fichaMtz80';
 import { codificarCena, montarCenaVulkan, paraBase64, type CenaVulkan } from './cenaVulkan';
 import { Pintor, ampliar } from './pintorCena';
+import { montarCenaEscala } from './cenaEscala';
+import { textosDoDesenho } from '../escala/textosPeca';
+import type { EscolhaCompressor } from '../escala/telaEscala';
 import type { CartaoVulkan, EventoPocVulkan, PedidoInspecaoVulkan } from './ponteVulkan';
 
 /** A peça e as sub-peças dela ("compressor" leva "compressor.pistao"). */
@@ -25,10 +28,11 @@ const temInspecao = (parte: string) => !parte.startsWith('linha_') && !parte.sta
 
 const tocavel = (c: CenaVulkan, parte: string) => c.areas.some((a) => c.partes[a.parte - 1] === parte);
 
+/** `escala`: o compressor desenhado na tela em escala; nulo no circuito sem escala. */
 export function cartaoDaPeca(parte: string, estado: CircuitDiagramState, acessorios: AcessoriosComerciais | null,
-  cliente: boolean): CartaoVulkan | null {
+  cliente: boolean, escala: EscolhaCompressor | null = null): CartaoVulkan | null {
   const alvo = alvoDoElemento(parte);
-  const cena = montarCenaVulkan(estado, acessorios, 'clean');
+  const cena = escala && acessorios ? montarCenaEscala(estado, acessorios, escala) : montarCenaVulkan(estado, acessorios, 'clean');
   if (!alvo || !tocavel(cena, parte)) return null;
   const info = infoDoAlvo(alvo, estado, acessorios);
   if (!info) return null;
@@ -41,8 +45,9 @@ export function cartaoDaPeca(parte: string, estado: CircuitDiagramState, acessor
         text: s.texto,
       })),
       ...(info.aviso ? [{ label: 'Atenção', text: info.aviso }] : []),
+      ...(escala ? textosDoDesenho(alvo, escala).map((t) => ({ label: t.rotulo, text: t.texto })) : []),
     ];
-  const cinematico = cena.formas.some((f) => f.movimento && daPeca(cena.partes[f.parte - 1], parte)
+  const cinematico = (parte === 'compressor' && cena.compressorAnimado !== undefined) || cena.formas.some((f) => f.movimento && daPeca(cena.partes[f.parte - 1], parte)
     && cena.movimentos[f.movimento - 1].fidelidade.nivel === 'cinematico');
 
   return Object.freeze({
@@ -52,12 +57,13 @@ export function cartaoDaPeca(parte: string, estado: CircuitDiagramState, acessor
     alert: info.status ? `Cenário simulado · ${info.status.texto}` : '',
     critical: info.status?.nivel === 'critico',
     sections: Object.freeze(secoes),
-    footer: `Desenho ilustrativo${cinematico ? '; movimento cinemático, sem valores físicos' : ''}. `
+    footer: `Desenho ${escala ? 'em escala, ' : ''}ilustrativo${cinematico ? '; movimento cinemático, sem valores físicos' : ''}. `
       + `Cenário simulado: ${BANNERS_DIAGNOSTICO[estado.cenario.id].titulo}. Nada aqui é medição deste equipamento. `
       + 'Textos: catálogo da BCCT.',
-    canInspect: temInspecao(parte),
+    // Em escala, a própria tela aproxima a peça: não há outra vista para abrir.
+    canInspect: !escala && temInspecao(parte),
     // Opção a mais, ao lado da inspeção: um compressor de referência, que não é o desta montagem.
-    ...(parte === 'compressor'
+    ...(parte === 'compressor' && !escala
       ? { view: { label: 'Ver por dentro (modelo de referência)', title: 'Referência MTZ80-9VI' } } : {}),
   });
 }
@@ -118,6 +124,8 @@ export interface MontagemAtual {
   readonly tema: TemaCanvas;
   /** Modo "Explicar ao Cliente". */
   readonly cliente: boolean;
+  /** Compressor desenhado na tela em escala; nulo no circuito sem escala. */
+  readonly escala?: EscolhaCompressor | null;
 }
 
 /** Responde aos toques da tela nativa. `atual` devolve a montagem no momento do toque. */
@@ -143,7 +151,7 @@ export function criarInteracaoVulkan(atual: () => MontagemAtual, enviar: {
       if (e.type === 'selected') {
         const m = atual();
         const cartao = e.view
-          ? cartaoDoModelo(parte, m.cliente) : cartaoDaPeca(parte, m.estado, m.acessorios, m.cliente);
+          ? cartaoDoModelo(parte, m.cliente) : cartaoDaPeca(parte, m.estado, m.acessorios, m.cliente, m.escala ?? null);
         if (cartao) enviar.cartao(cartao);
       } else if (e.type === 'inspect') {
         if (inspecionar(parte, true)) inspecionada = parte;

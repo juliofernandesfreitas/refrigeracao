@@ -11,9 +11,6 @@
 
 namespace refsim::render2d {
 
-/** Forma criada no motor, nunca aceita no arquivo da cena: recorte do atlas num quadrilatero, que se desloca e
- *  gira pela tabela de movimentos (geom = centro e meia medida; color2 = retangulo no atlas; p[0] = angulo). */
-inline constexpr float kShapeImage = 5.0F;
 /** Marcas de scene.vert: giro continuo em torno de (f0, f1) e copia que so desenha o contorno de `part`. */
 inline constexpr float kFlagSpin = 4.0F;
 inline constexpr float kFlagContour = 1024.0F;
@@ -30,13 +27,21 @@ struct Region {
 struct Atlas {
     std::uint32_t width = 0, height = 0;
     std::vector<std::uint8_t> rgba;  // 4 bytes por pixel, cor ja multiplicada pelo alfa
-    std::vector<std::uint8_t> ids;   // 1 byte por pixel: 1 + indice em Scene::parts; 0 = nenhuma peca
+    /** 1 byte por pixel: 1 + indice em Scene::parts; 0 = nenhuma peca. Vazio = o toque vale pelas areas da cena. */
+    std::vector<std::uint8_t> ids;
+    /** Recortes do compressor animado (mecanismo.hpp), 4 bytes por pixel, no lugar do mapa de pecas. */
+    std::uint32_t maskWidth = 0, maskHeight = 0;
+    std::vector<std::uint8_t> masks;
 
     [[nodiscard]] bool consistent() const {
         const std::size_t pixels = static_cast<std::size_t>(width) * height;
-        return pixels != 0 && rgba.size() == pixels * 4 && ids.size() == pixels;
+        return pixels != 0 && rgba.size() == pixels * 4 && (ids.empty() || ids.size() == pixels) &&
+               masks.size() == static_cast<std::size_t>(maskWidth) * maskHeight * 4;
     }
 };
+
+/** Vista em camadas de uma peca: o atlas diz a peca de cada pixel. O circuito em escala tem imagens, mas nao isto. */
+inline bool layered(const Scene& scene) { return scene.atlas && !scene.atlas->ids.empty(); }
 
 /** A regiao centrada em (cx, cy), com meia largura hw e meia altura hh em unidades do mundo. 1 ciclo/s. */
 inline Shape imageShape(const Atlas& atlas, Region r, float cx, float cy, float hw, float hh) {

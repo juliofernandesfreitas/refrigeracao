@@ -8,6 +8,7 @@
 #include <cstring>
 #include <iterator>
 #include <memory>
+#include <optional>
 #include <span>
 #include <string>
 #include <string_view>
@@ -22,8 +23,15 @@ inline constexpr float kShapeBox = 1.0F;
 inline constexpr float kShapeGlyph = 2.0F;  // criada no motor; nunca vem no arquivo
 inline constexpr float kShapeArc = 3.0F;
 inline constexpr float kShapeQuad = 4.0F;
-/** Acabamentos 0..5 (MATERIAL em pintorCena.ts): so aparencia. */
-inline constexpr float kLastMaterial = 5.0F;
+/** Recorte do atlas num quadrilatero, que se desloca e gira pela tabela de movimentos (geom = centro e meia medida;
+ *  color2 = retangulo no atlas; p[0] = angulo). No arquivo, so numa cena que diz o nome do atlas. */
+inline constexpr float kShapeImage = 5.0F;
+/** Acabamentos 0..6 (MATERIAL em pintorCena.ts): so aparencia. */
+inline constexpr float kLastMaterial = 6.0F;
+/** Marcas das letras de um rotulo (MARCA em pintorCena.ts): mesmo tamanho em qualquer zoom, em volta da ancora
+ *  (f0, f1), e some quando a camera se aproxima. */
+inline constexpr float kFlagFixed = 2048.0F;
+inline constexpr float kFlagFar = 8192.0F;
 /** Tabela de movimentos (src/mecanismos): quadros por ciclo e numeros por quadro. */
 inline constexpr std::uint32_t kSamples = 128;
 inline constexpr std::uint32_t kChannels = 8;
@@ -53,11 +61,28 @@ struct Label {
     float x = 0.0F, y = 0.0F, size = 0.0F;
     std::uint32_t align = 0;  // 0 esquerda, 1 centro, 2 direita
     bool halo = false;
+    bool fixed = false;  // mesmo tamanho na tela em qualquer zoom
+    bool farOnly = false;  // so com o circuito inteiro na tela
+    float anchorX = 0.0F, anchorY = 0.0F;
     float color[4] = {0.0F, 0.0F, 0.0F, 1.0F};
     std::string text;
 };
 
 struct Atlas;  // imagem.hpp
+
+/** Imagens das pecas do compressor hermetico, na ordem em que o arquivo traz os recortes. */
+enum class MechanismPicture : std::uint32_t { Body, Shaft, RotorBars, Piston1a, Piston1b, Piston2a, Piston2b,
+                                              RodHead1, RodBar1, RodHead2, RodBar2, Count };
+
+/** Onde o compressor hermetico animado (mecanismo.hpp) entra na cena, e com que cores. */
+struct MechanismPlace {
+    float originX = 0.0F, base = 0.0F;  // eixo e apoio, em unidades do mundo
+    float scale = 0.0F;                 // unidades do mundo por milimetro
+    float low[3] = {}, middle[3] = {}, high[3] = {};  // cores da succao, da compressao e da descarga
+    std::uint32_t before = 0;  // quantas formas da cena ficam atras dele
+    std::uint32_t part = 0;    // 1 + indice em Scene::parts
+    float regions[static_cast<std::size_t>(MechanismPicture::Count)][4] = {};  // retangulos no atlas
+};
 
 struct Scene {
     float width = 1.0F, height = 1.0F;
@@ -70,11 +95,15 @@ struct Scene {
     std::vector<Area> areas;
     std::vector<std::uint32_t> levels;  // nivel de fidelidade de cada movimento
     std::vector<float> table;           // movimentos x kSamples x kChannels
-    /** Imagens das formas kShapeImage; nulo no circuito. Imutavel: trocar pede outro renderizador. */
+    /** O toque leva a camera ate a peca, sem trocar de cena. */
+    bool approach = false;
+    std::string atlasName;  // vazio = sem imagens
+    std::optional<MechanismPlace> mechanism;
+    /** Imagens das formas kShapeImage; nulo no circuito sem escala. Imutavel: trocar pede outro renderizador. */
     std::shared_ptr<const Atlas> atlas;
 };
 
-inline constexpr std::uint32_t kSceneVersion = 3;
+inline constexpr std::uint32_t kSceneVersion = 4;
 inline constexpr std::uint32_t kMaxShapes = 8000;
 inline constexpr std::uint32_t kMaxLabels = 200;
 inline constexpr std::uint32_t kMaxLabelBytes = 200;
@@ -118,7 +147,7 @@ inline bool decodeScene(std::span<const std::uint8_t> bytes, Scene& scene, std::
     std::uint32_t version = 0, shapeCount = 0, labelCount = 0, partCount = 0, areaCount = 0, movementCount = 0;
     if (!read(magic, 4) || std::memcmp(magic, "RSC1", 4) != 0) return fail("cena_sem_assinatura");
     if (!word(version) || version != kSceneVersion) return fail("cena_de_outra_versao");
-    float head[16] = {};  // largura, altura, fundo, halo, periodo, hunting (3), volta, reservado
+    float head[16] = {};  // largura, altura, fundo, halo, periodo, hunting (3), volta, aproxima
     if (!floats(head, 16) || !word(shapeCount) || !word(labelCount) || !word(partCount) || !word(areaCount) ||
         !word(movementCount)) {
         return fail("cena_truncada");
@@ -131,6 +160,7 @@ inline bool decodeScene(std::span<const std::uint8_t> bytes, Scene& scene, std::
     scene.huntEnd = head[11];
     scene.huntAmplitude = head[12];
     scene.huntPeriod = head[13];
+    scene.approach = head[15] != 0.0F;
     if (!finite || !(scene.width > 0.0F) || !(scene.height > 0.0F) || scene.width > 100.0F || scene.height > 100.0F ||
         !(scene.pulsePeriod > 0.0F) || (scene.huntAmplitude != 0.0F && !(scene.huntPeriod > 0.0F))) {
         return fail("cena_com_medidas_invalidas");
@@ -141,12 +171,14 @@ inline bool decodeScene(std::span<const std::uint8_t> bytes, Scene& scene, std::
     }
     if (static_cast<std::size_t>(shapeCount) * sizeof(Shape) > bytes.size() - offset) return fail("cena_truncada");
     scene.shapes.resize(shapeCount);
+    bool pictures = false;
     for (Shape& shape : scene.shapes) {
         if (!floats(shape.geom, sizeof(Shape) / sizeof(float))) return fail("cena_truncada");
         if (shape.kind != kShapeCapsule && shape.kind != kShapeBox && shape.kind != kShapeArc &&
-            shape.kind != kShapeQuad) {
+            shape.kind != kShapeQuad && shape.kind != kShapeImage) {
             return fail("cena_com_forma_desconhecida");
         }
+        pictures = pictures || shape.kind == kShapeImage;
         // Os indices vem como numero: precisam ser inteiros e apontar para algo que o arquivo declara.
         auto index = [](float value, float last) { return value >= 0.0F && value <= last && value == std::floor(value); };
         if (!index(shape.movement, static_cast<float>(movementCount)) || !index(shape.material, kLastMaterial) ||
@@ -156,15 +188,19 @@ inline bool decodeScene(std::span<const std::uint8_t> bytes, Scene& scene, std::
     }
     scene.labels.resize(labelCount);
     for (Label& label : scene.labels) {
-        float place[3] = {};
+        float place[5] = {};
         std::uint32_t align = 0, length = 0;
-        if (!floats(place, 3) || !word(align) || !floats(label.color, 4) || !word(length)) return fail("cena_truncada");
+        if (!floats(place, 5) || !word(align) || !floats(label.color, 4) || !word(length)) return fail("cena_truncada");
         if (length > kMaxLabelBytes || (align & 0xFFU) > 2U) return fail("cena_com_rotulo_invalido");
         label.x = place[0];
         label.y = place[1];
         label.size = place[2];
         label.align = align & 0xFFU;
         label.halo = (align & 0x100U) != 0U;
+        label.fixed = (align & 0x200U) != 0U;
+        label.farOnly = (align & 0x400U) != 0U;
+        label.anchorX = place[3];
+        label.anchorY = place[4];
         if (!text(label.text, length)) return fail("cena_truncada");
     }
     scene.parts.resize(partCount);
@@ -193,6 +229,25 @@ inline bool decodeScene(std::span<const std::uint8_t> bytes, Scene& scene, std::
         if (!word(scene.levels[i])) return fail("cena_truncada");
         if (scene.levels[i] > kLastLevel) return fail("cena_com_movimento_invalido");
         if (!floats(scene.table.data() + i * kTrack, kTrack)) return fail("cena_truncada");
+    }
+    std::uint32_t nameLength = 0, hasMechanism = 0;
+    if (!word(nameLength)) return fail("cena_truncada");
+    if (nameLength > kMaxLabelBytes) return fail("cena_com_atlas_invalido");
+    if (!text(scene.atlasName, nameLength) || !word(hasMechanism)) return fail("cena_truncada");
+    if (scene.atlasName.empty() && (pictures || hasMechanism != 0)) return fail("cena_sem_atlas");
+    if (hasMechanism != 0) {
+        MechanismPlace m;
+        if (!floats(&m.originX, 3) || !floats(m.low, 3) || !floats(m.middle, 3) || !floats(m.high, 3) ||
+            !word(m.before) || !word(m.part)) {
+            return fail("cena_truncada");
+        }
+        for (auto& region : m.regions) {
+            if (!floats(region, 4)) return fail("cena_truncada");
+        }
+        if (!(m.scale > 0.0F) || m.before > shapeCount || m.part == 0 || m.part > partCount) {
+            return fail("cena_com_mecanismo_invalido");
+        }
+        scene.mechanism = m;
     }
     if (!finite) return fail("cena_com_numero_invalido");
     if (offset != bytes.size()) return fail("cena_com_sobra");
@@ -246,6 +301,9 @@ inline void layoutLabel(const Label& label, std::vector<Shape>& out) {
                 shape.geom[3] = h * 0.5F;
                 shape.kind = kShapeGlyph;
                 shape.radius = pass == 0 ? 1.0F : 0.0F;
+                shape.flags = (label.fixed ? kFlagFixed : 0.0F) + (label.farOnly ? kFlagFar : 0.0F);
+                shape.f0 = label.anchorX;
+                shape.f1 = label.anchorY;
                 std::copy_n(label.color, 4, shape.color);
                 shape.color2[0] = static_cast<float>(g.x) / static_cast<float>(fonte::kLargura);
                 shape.color2[1] = static_cast<float>(g.y) / static_cast<float>(fonte::kAltura);

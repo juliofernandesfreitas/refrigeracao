@@ -8,6 +8,7 @@ import { useTemaCanvas } from '../canvas/RefrigerationCanvas';
 import { pedidoDoSimulador } from './cenaVulkan';
 import { useApkInstalado } from '../../../atualizacao/apkInstalado';
 import { criarInteracaoVulkan } from './inspecaoVulkan';
+import { aplicarEscolha, pedidoEmEscala, type EscalaVulkan } from './pedidoEscala';
 import {
   abrirInspecaoVulkan, abrirSimuladorVulkan, atualizarSimuladorVulkan, fecharPocVulkan, mostrarCartaoVulkan,
   situacaoSimuladorVulkan, useMotorSimulador, type SituacaoSimuladorVulkan,
@@ -19,6 +20,8 @@ interface Props {
   titulo: string;
   /** Modo "Explicar ao Cliente": o cartão da peça mostra só o texto simples. */
   cliente: boolean;
+  /** Montagem com medidas: abre o circuito em escala, com o compressor escolhido. Nulo = circuito sem escala. */
+  escala?: EscalaVulkan | null;
   aoMudar: (aberta: boolean) => void;
 }
 
@@ -33,7 +36,7 @@ export interface AberturaVulkan {
   readonly abrir: () => Promise<void>;
 }
 
-export function useAberturaVulkan({ estado, acessorios, titulo, cliente, aoMudar }: Props): AberturaVulkan {
+export function useAberturaVulkan({ estado, acessorios, titulo, cliente, escala = null, aoMudar }: Props): AberturaVulkan {
   const motor = useMotorSimulador();
   const apk = useApkInstalado();
   const [falha, definirFalha] = useState('');
@@ -42,8 +45,15 @@ export function useAberturaVulkan({ estado, acessorios, titulo, cliente, aoMudar
   const tema = useTemaCanvas();
   const vivo = useRef(true);
   // Os toques chegam depois de aberta: leem sempre a montagem atual.
-  const montagem = useRef({ estado, acessorios, tema, cliente });
-  montagem.current = { estado, acessorios, tema, cliente };
+  const atual = { estado, acessorios, tema, cliente, escala: escala?.compressor ?? null };
+  const montagem = useRef(atual);
+  montagem.current = atual;
+  const escalaAtual = useRef(escala);
+  escalaAtual.current = escala;
+  const compressorEmEscala = escala?.compressor ?? null;
+  const pedido = () => (escala && acessorios
+    ? pedidoEmEscala(estado, acessorios, escala, titulo, window.matchMedia('(prefers-reduced-motion: reduce)').matches)
+    : pedidoDoSimulador(estado, acessorios, tema, titulo));
   const interacao = useRef(criarInteracaoVulkan(() => montagem.current, {
     cartao: (c) => void mostrarCartaoVulkan(c),
     inspecao: (p) => void abrirInspecaoVulkan(p),
@@ -61,12 +71,12 @@ export function useAberturaVulkan({ estado, acessorios, titulo, cliente, aoMudar
   useEffect(() => {
     if (!aberta) return;
     try {
-      void atualizarSimuladorVulkan(pedidoDoSimulador(estado, acessorios, tema, titulo));
+      void atualizarSimuladorVulkan(pedido());
       interacao.current.aoMudar();
     } catch {
       // A cena nova não coube no formato: fica a anterior.
     }
-  }, [aberta, estado, acessorios, tema, titulo]);
+  }, [aberta, estado, acessorios, tema, titulo, compressorEmEscala]);
 
   const abrir = async () => {
     definirFalha('');
@@ -74,16 +84,16 @@ export function useAberturaVulkan({ estado, acessorios, titulo, cliente, aoMudar
     aoMudar(true);
     let r = { aberta: false, motivo: 'cena_nao_montada' };
     try {
-      const pedido = pedidoDoSimulador(estado, acessorios, tema, titulo);
       interacao.current.aoAbrir();
-      r = await abrirSimuladorVulkan(pedido, (motivo) => {
+      r = await abrirSimuladorVulkan(pedido(), (motivo) => {
         if (!vivo.current) return;
         definirAberta(false);
         definirFalha(motivo);
         aoMudar(false);
       }, (e) => {
         try {
-          interacao.current.aoEvento(e);
+          if (e.type !== 'choice') interacao.current.aoEvento(e);
+          else if (escalaAtual.current) aplicarEscolha(escalaAtual.current, e.menu ?? '', e.option ?? '');
         } catch {
           // Um toque que não se resolve não derruba a tela: o desenho continua.
         }

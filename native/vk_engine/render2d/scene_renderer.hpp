@@ -1,6 +1,7 @@
 #pragma once
 
 // Desenha a cena do simulador (RSC1): formas e letras num unico desenho instanciado.
+#include <span>
 #include <utility>
 #include <vector>
 
@@ -16,6 +17,9 @@ public:
     ~SceneRenderer() override { destroy(); }
     /** Troca a cena (ja decodificada) depois do init, sem recriar nada. `false` = fica a anterior. */
     bool update(const Scene& scene);
+    /** O compressor animado deste quadro (mecanismo.hpp), se a cena tiver um. Antes de record(), a cada quadro;
+     *  `slot` e o quadro em voo. */
+    void animate(std::uint32_t slot, std::span<const Shape> shapes, float mechanismTime);
     [[nodiscard]] Point2 worldSize() const override { return {scene_.width, scene_.height}; }
 
 private:
@@ -26,6 +30,7 @@ private:
     [[nodiscard]] std::uint32_t pushSize() const override;
 
     Scene scene_;
+    float mechanismTime_ = 0.0F;
 };
 
 }  // namespace refsim::render2d

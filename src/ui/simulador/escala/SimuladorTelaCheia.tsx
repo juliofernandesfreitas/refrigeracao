@@ -4,11 +4,12 @@
  */
 import { useEffect, useMemo, useRef, useState } from 'preact/hooks';
 import { createPortal } from 'preact/compat';
-import { compressor as montarCompressor, type DiagnosticScenarioId } from '../../../core/simulador';
+import type { DiagnosticScenarioId } from '../../../core/simulador';
 import { useCamada } from '../../comp/camadas';
 import { BaixarApk } from '../../BaixarApk';
 import { RefrigerationCanvas } from '../canvas/RefrigerationCanvas';
 import { circuitoDoExplorador, type AcaoSimulador, type EstadoSimulador } from '../SimulatorViewModel';
+import { COMPRESSORES_EM_ESCALA, estadoEmEscala } from '../native/pedidoEscala';
 import type { AberturaVulkan } from '../native/useAberturaVulkan';
 import { FichaPeca } from './FichaPeca';
 import { PalcoEscala } from './PalcoEscala';
@@ -75,10 +76,12 @@ interface Props {
   despachar: (a: AcaoSimulador) => void;
   cenarios: readonly { readonly id: DiagnosticScenarioId; readonly nome: string }[];
   vulkan: AberturaVulkan;
+  compressor: EscolhaCompressor;
+  aoEscolherCompressor: (c: EscolhaCompressor) => void;
   aoFechar: () => void;
 }
 
-export function SimuladorTelaCheia({ vm, despachar, cenarios, vulkan, aoFechar }: Props) {
+export function SimuladorTelaCheia({ vm, despachar, cenarios, vulkan, compressor: escolha, aoEscolherCompressor, aoFechar }: Props) {
   const raiz = useRef<HTMLDivElement>(null);
   const tela = useTelaDeitada();
   const calmo = useMemo(() => window.matchMedia('(prefers-reduced-motion: reduce)').matches, []);
@@ -86,7 +89,6 @@ export function SimuladorTelaCheia({ vm, despachar, cenarios, vulkan, aoFechar }
   const [ficha, definirFicha] = useState(false);
   const [perto, definirPerto] = useState(false);
   const [menu, definirMenu] = useState<'cenario' | 'compressor' | 'velocidade' | null>(null);
-  const [escolha, definirEscolha] = useState<EscolhaCompressor>('hermetico');
   const [rps, definirRps] = useState(RPS_PADRAO);
   const [pausado, definirPausado] = useState(calmo);
   const [aviso, definirAviso] = useState('');
@@ -94,8 +96,8 @@ export function SimuladorTelaCheia({ vm, despachar, cenarios, vulkan, aoFechar }
   const [camadas, definirCamadas] = useState({ gas: true, oleo: true, nomes: false });
   const [angulo, definirAngulo] = useState(0);
   const escala = temEscala(vm);
-  const estado = useMemo(() => circuitoDoExplorador(escala && escolha === 'hermetico'
-    ? { ...vm, compressor: montarCompressor('alternativo', 'hermetico') } : vm), [vm.cenario, vm.fluido, vm.expansao, vm.compressor, escala, escolha]);
+  const estado = useMemo(() => (escala ? estadoEmEscala(vm, escolha) : circuitoDoExplorador(vm)),
+    [vm.cenario, vm.fluido, vm.expansao, vm.compressor, escala, escolha]);
   const cfg = useMemo<ConfigEscala>(() => ({ estado, acessorios: vm.acessorios, compressor: escolha }), [estado, vm.acessorios, escolha]);
 
   const inteiro = () => {
@@ -183,7 +185,7 @@ export function SimuladorTelaCheia({ vm, despachar, cenarios, vulkan, aoFechar }
               aoEscolher={(valor) => despachar({ tipo: 'cenario', valor })} />
             {escala && (
               <Menu rotulo="Compressor" valor={escolha} aberto={menu === 'compressor'} aoAbrir={(a) => definirMenu(a ? 'compressor' : null)}
-                opcoes={[{ id: 'hermetico', nome: 'Hermético' }, { id: 'semi_hermetico', nome: 'Semi-hermético' }]} aoEscolher={definirEscolha} />
+                opcoes={COMPRESSORES_EM_ESCALA} aoEscolher={aoEscolherCompressor} />
             )}
             {!animado && (
               <Menu rotulo="Velocidade" sempre valor={VELOCIDADES.find((v) => Math.abs(v.rps - rps) < 0.01)?.nome ?? 'Ajustada'} aberto={menu === 'velocidade'}

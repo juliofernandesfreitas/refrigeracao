@@ -3,6 +3,7 @@
 
 #include <atomic>
 #include <chrono>
+#include <cmath>
 #include <cstdio>
 #include <filesystem>
 #include <fstream>
@@ -738,6 +739,74 @@ std::shared_ptr<render2d::Scene> layeredView(std::uint32_t side = 64) {
     return view;
 }
 
+/** O circuito em escala com imagens pequenas no lugar das de verdade. */
+std::shared_ptr<render2d::Scene> scaleScene() {
+    auto scene = loadScene("cena_escala.bin");
+    auto atlas = std::make_shared<render2d::Atlas>();
+    atlas->width = atlas->height = 64;
+    atlas->rgba.assign(64 * 64 * 4, 255);
+    atlas->maskWidth = 16;
+    atlas->maskHeight = 8;
+    atlas->masks.assign(16 * 8 * 4, 128);
+    scene->atlas = std::move(atlas);
+    return scene;
+}
+
+// O toque so aproxima: mesma cena, mesmo desenho, sem parar a animacao. Vale com o compressor em qualquer velocidade.
+void scaleSceneApproaches() {
+    const auto scene = scaleScene();
+    const auto [cx, cy] = areaCenter(*scene, "compressor");
+    runtime::EngineConfig c = sceneConfig();
+    c.scene = scene;
+    Engine engine(std::move(c));
+    engine.setMechanism(1.5F, true, true);
+    engine.setResumed(true);
+    CHECK(attach(engine, headlessSurface, {1782, 822}));
+    CHECK(advances(engine));
+    CHECK(engine.view().zoom == 1.0F);
+    auto closeTo = [&](float x, float y) {
+        return waitFor([&] {
+            const runtime::ViewState v = engine.view();
+            return v.zoom > 2.0F && std::fabs(v.x - x) < 0.02F && std::fabs(v.y - y) < 0.12F;
+        });
+    };
+    const auto [sx, sy] = onScreen(engine, *scene, cx, cy, 1782.0F, 822.0F);
+    engine.tap(sx, sy);
+    CHECK(selects(engine, "compressor"));
+    CHECK(closeTo(cx, cy));
+    CHECK(advances(engine));
+    CHECK(engine.rendererBuilds() == 1);
+
+    // Outro cenario ou velocidade com a camera perto: nada volta ao inicio.
+    auto other = std::make_shared<render2d::Scene>(*scene);
+    other->shapes.erase(other->shapes.begin());
+    --other->mechanism->before;
+    engine.updateScene(other, nullptr);
+    engine.setMechanism(8.0F, false, true);
+    CHECK(engine.waitCommands(5s));
+    CHECK(advances(engine));
+    CHECK(engine.selection() == "compressor" && engine.rendererBuilds() == 1 && engine.view().zoom > 2.0F);
+
+    // O cartao cobre a direita: a peca vai para o meio do que sobrou.
+    engine.setViewportInsets(1782, 822, {0.0F, 0.0F, 620.0F, 0.0F});
+    CHECK(advances(engine));
+    CHECK(closeTo(cx, cy));
+
+    engine.setViewportInsets(1782, 822, {});
+    engine.clearSelection();
+    CHECK(waitFor([&] { return engine.view().zoom == 1.0F; }));
+    CHECK(selects(engine, ""));
+
+    // Sem o compressor animado (semi-hermetico), o mesmo desenho continua valendo.
+    auto still = std::make_shared<render2d::Scene>(*scene);
+    still->mechanism.reset();
+    engine.updateScene(still, nullptr);
+    CHECK(engine.waitCommands(5s));
+    CHECK(advances(engine));
+    CHECK(engine.rendererBuilds() == 1);
+    CHECK(engine.failureReason().empty());
+}
+
 // 2B.4-B: a vista em camadas e uma inspecao com imagens e escolha propria; o circuito volta como estava.
 void layeredViewKeepsTheCircuit() {
     const auto base = loadScene("cena_referencia.bin");
@@ -859,6 +928,7 @@ int main() {
     gesturesKeepMoving();
     selectionFollowsTheTap();
     detailViewKeepsTheCircuitFraming();
+    scaleSceneApproaches();
     layeredViewKeepsTheCircuit();
     layeredViewOpenedInBackground();
     pocIgnoresSelection();

@@ -2,6 +2,7 @@ package app.refrigeracao.campo.simulador
 
 import android.annotation.SuppressLint
 import android.content.ComponentCallbacks2
+import android.content.pm.ActivityInfo
 import android.content.pm.ApplicationInfo
 import android.content.res.Configuration
 import android.graphics.Color
@@ -32,6 +33,7 @@ import androidx.activity.ComponentActivity
 import androidx.activity.OnBackPressedCallback
 import androidx.core.view.ViewCompat
 import androidx.core.view.WindowInsetsCompat
+import androidx.core.view.WindowInsetsControllerCompat
 import androidx.lifecycle.Lifecycle
 import com.getcapacitor.JSObject
 import java.nio.ByteBuffer
@@ -51,7 +53,9 @@ class SimuladorSurfaceHost(
     private val scene: ByteArray? = null,
     private var title: String = POC_TITLE,
     /** A mesma cena arranjada para a tela deitada. */
-    private val sceneLandscape: ByteArray? = null
+    private val sceneLandscape: ByteArray? = null,
+    /** Circuito em escala, sempre deitado e com controles proprios; nulo no simulador sem escala. */
+    private val escala: TelaEscala? = null
 ) : SurfaceHolder.Callback, ComponentCallbacks2 {
 
     interface Listener {
@@ -66,6 +70,8 @@ class SimuladorSurfaceHost(
         /** Pedido de inspecao da peca: a interface responde com [openInspection]. */
         fun onInspect(part: String)
         fun onInspectionClosed()
+        /** Escolha num menu da tela em escala: a interface responde com [updateScene]. */
+        fun onChoice(menu: String, option: String)
     }
 
     private var handle = 0L
@@ -100,6 +106,13 @@ class SimuladorSurfaceHost(
     private var toqueX = 0f
     private var toqueY = 0f
     private var gestos: GestosCircuito? = null
+    // Tela em escala: os controles, a faixa do sistema, e o que restaurar ao fechar.
+    private var controlesEscala: ControlesEscala? = null
+    private var sistema = Reserva(0, 0, 0, 0)
+    private var escolhida = ""
+    private var perto = false
+    private var orientacaoAntes: Int? = null
+    private var barrasAntes = false
     private val venceToque = Runnable { gestos?.vencerToque() }
     private var ready = false
     private var attached = false
@@ -117,6 +130,8 @@ class SimuladorSurfaceHost(
     private val backCallback = object : OnBackPressedCallback(true) {
         override fun handleOnBackPressed() {
             when {
+                controlesEscala?.fecharLista() == true -> Unit
+                escala != null && (escolhida.isNotEmpty() || perto) -> verInteiro()
                 cartao != null -> dispensarCartao()
                 inspecao != null -> sairDaInspecao()
                 else -> close()
@@ -137,11 +152,16 @@ class SimuladorSurfaceHost(
         if (handle != 0L) fail(if (recovering) "recovery_timeout" else "open_timeout")
     }
 
-    fun open(vertex: ByteArray, fragment: ByteArray): Boolean {
+    /** `imagens`: as do circuito em escala, ja decodificadas; o motor fica com uma copia. */
+    fun open(vertex: ByteArray, fragment: ByteArray, imagens: ImagensEscala.Dados? = null): Boolean {
         val name = if (scene == null) "vk_pipeline" else "vk_scene_pipeline"
         val cache = activity.cacheDir.resolve("${name}_${appVersion()}.bin").absolutePath
         val debuggable = activity.applicationInfo.flags and ApplicationInfo.FLAG_DEBUGGABLE != 0
-        handle = NativeVulkanBridge.nativePocCreate(vertex, fragment, cache, debuggable, scene, sceneLandscape)
+        handle = NativeVulkanBridge.nativePocCreate(
+            vertex, fragment, cache, debuggable, scene, sceneLandscape,
+            imagens?.cores?.pixels, imagens?.cores?.largura ?: 0, imagens?.cores?.altura ?: 0,
+            imagens?.mascaras?.pixels, imagens?.mascaras?.largura ?: 0, imagens?.mascaras?.altura ?: 0
+        )
         if (handle == 0L) return false
         if (!listenToEngine()) {
             NativeVulkanBridge.nativePocDestroy(handle)
@@ -150,7 +170,9 @@ class SimuladorSurfaceHost(
         }
         // O pedido de abrir chega depois, por outra thread: o app pode ja estar em segundo plano.
         setResumed(activity.lifecycle.currentState.isAtLeast(Lifecycle.State.RESUMED))
+        if (escala != null) deitarTela()
         buildViews(debuggable)
+        controlesEscala?.iniciar()
         activity.onBackPressedDispatcher.addCallback(activity, backCallback)
         activity.registerComponentCallbacks(this)
         listenToThermal()
@@ -167,7 +189,7 @@ class SimuladorSurfaceHost(
      * V0.2 2A: cena nova com a tela aberta. O motor troca so o desenho; camera, gestos, pausa e medidas continuam.
      * `false` = nada mudou (tela fechada, PoC ou bytes recusados).
      */
-    fun updateScene(portrait: ByteArray, landscape: ByteArray?, newTitle: String): Boolean {
+    fun updateScene(portrait: ByteArray, landscape: ByteArray?, newTitle: String, nova: TelaEscala? = null): Boolean {
         if (handle == 0L || scene == null) return false
         if (!NativeVulkanBridge.nativePocUpdateScene(handle, portrait, landscape)) return false
         if (newTitle != title) {
@@ -176,6 +198,9 @@ class SimuladorSurfaceHost(
             if (!diagnostics) hud?.text = tituloAtual()
             surfaceView?.contentDescription = descricao()
         }
+        nova?.let { controlesEscala?.atualizar(it) }
+        // O texto do cartao aberto depende do cenario e da montagem.
+        if (escala != null) cartaoDados?.let { listener.onSelected(it.parte, false) }
         return true
     }
 
@@ -321,12 +346,19 @@ class SimuladorSurfaceHost(
         if (handle == 0L || scene == null) return
         val parte = NativeVulkanBridge.nativePocSelection(handle)
         if (parte != cartaoDados?.parte) fecharCartao()
+        if (escala != null) {
+            escolhida = parte
+            atualizarEscala()
+            // O mecanismo se ve inteiro: o texto dele so vem a pedido ("Sobre a peca").
+            if (parte == escala.parteAnimada) return
+        }
         if (parte.isNotEmpty()) listener.onSelected(parte, vista != null)
     }
 
     /** "x" ou voltar: no circuito a moldura sai junto; na inspecao so o cartao. */
     private fun dispensarCartao() {
         fecharCartao()
+        if (escala != null) return atualizarEscala()  // a peca continua de perto
         if (handle != 0L && inspecao == null) NativeVulkanBridge.nativePocClearSelection(handle)
     }
 
@@ -340,7 +372,8 @@ class SimuladorSurfaceHost(
         val root = overlay ?: return
         val area = areaEnviada ?: return
         fecharCartao()
-        val quadro = LayoutSimulador.cartao(areaLargura, areaAltura, area, toqueX, toqueY)
+        val quadro = if (escala != null) LayoutSimulador.cartaoEmEscala(areaLargura, areaAltura, sistema, dp(50))
+                     else LayoutSimulador.cartao(areaLargura, areaAltura, area, toqueX, toqueY)
         fun texto(conteudo: String, cor: Int, tamanho: Float, negrito: Boolean = false) = TextView(activity).apply {
             text = conteudo
             setTextColor(cor)
@@ -456,7 +489,72 @@ class SimuladorSurfaceHost(
         })
         cartao = moldura
         cartaoDados = dados
+        if (escala != null) atualizarEscala()
     }
+
+    /** Peca, cartao ou camera mudaram: arruma os controles e diz ao motor o que o cartao cobre. */
+    private fun atualizarEscala() {
+        val controles = controlesEscala ?: return
+        val coberto = if (cartao == null || areaLargura == 0) 0
+                      else LayoutSimulador.cartaoEmEscala(areaLargura, areaAltura, sistema, dp(50)).largura
+        controles.reservarADireita(coberto)
+        controles.escolhida(escolhida, cartao != null, perto)
+        if (areaLargura > 0) enviarArea(sistema.copy(direita = sistema.direita + coberto), areaLargura, areaAltura)
+    }
+
+    private fun verInteiro() {
+        escolhida = ""
+        perto = false
+        fecharCartao()
+        if (handle != 0L) {
+            NativeVulkanBridge.nativePocClearSelection(handle)
+            NativeVulkanBridge.nativePocResetView(handle)
+        }
+        atualizarEscala()
+    }
+
+    /** Pinca, arrasto ou duplo toque: a camera saiu do circuito inteiro. */
+    private fun cameraMexida() {
+        if (escala == null || perto) return
+        perto = true
+        atualizarEscala()
+    }
+
+    /** O circuito em escala e largo: a tela deita e as barras do sistema saem enquanto ele estiver aberto. */
+    private fun deitarTela() {
+        orientacaoAntes = activity.requestedOrientation
+        activity.requestedOrientation = ActivityInfo.SCREEN_ORIENTATION_SENSOR_LANDSCAPE
+        val janela = activity.window
+        barrasAntes = ViewCompat.getRootWindowInsets(janela.decorView)
+            ?.isVisible(WindowInsetsCompat.Type.statusBars()) ?: true
+        WindowInsetsControllerCompat(janela, janela.decorView).apply {
+            systemBarsBehavior = WindowInsetsControllerCompat.BEHAVIOR_SHOW_TRANSIENT_BARS_BY_SWIPE
+            hide(WindowInsetsCompat.Type.systemBars())
+        }
+    }
+
+    private fun restaurarTela() {
+        val antes = orientacaoAntes ?: return
+        orientacaoAntes = null
+        activity.requestedOrientation = antes
+        val janela = activity.window
+        if (barrasAntes) WindowInsetsControllerCompat(janela, janela.decorView).show(WindowInsetsCompat.Type.systemBars())
+    }
+
+    private fun criarControlesEscala(tela: TelaEscala) = ControlesEscala(activity, tela, object : ControlesEscala.Saida {
+        override fun sair() = close()
+        override fun escolher(menu: String, opcao: String) = listener.onChoice(menu, opcao)
+        override fun circuitoInteiro() = verInteiro()
+        override fun sobreAPeca() { if (escolhida.isNotEmpty()) listener.onSelected(escolhida, false) }
+        override fun medidas(ligadas: Boolean) {
+            setDiagnostics(ligadas)
+            hud?.visibility = if (ligadas) View.VISIBLE else View.GONE
+        }
+        override fun pausar(pausada: Boolean) = setPaused(pausada)
+        override fun mecanismo(voltas: Float, gas: Boolean, oleo: Boolean) {
+            if (handle != 0L) NativeVulkanBridge.nativePocSetMechanism(handle, voltas, gas, oleo)
+        }
+    })
 
     private fun corDoAlerta(critico: Boolean): Int = if (critico) 0xFFF87171.toInt() else 0xFFFBBF24.toInt()
 
@@ -589,6 +687,7 @@ class SimuladorSurfaceHost(
         handler.removeCallbacks(watchdog)
         stopListening()
         backCallback.remove()
+        restaurarTela()
         activity.unregisterComponentCallbacks(this)
         // Retirar a tela chama surfaceDestroyed. O motor termina em segundo plano, com a sua referencia da janela.
         overlay?.let { (it.parent as? ViewGroup)?.removeView(it) }
@@ -609,6 +708,9 @@ class SimuladorSurfaceHost(
         barraAjuste = null
         pausada = false
         gestos = null
+        controlesEscala = null
+        escolhida = ""
+        perto = false
         hud = null
         surfaceView = null
         areaEnviada = null
@@ -668,7 +770,7 @@ class SimuladorSurfaceHost(
 
         val controls = object : FrameLayout(activity) {
             override fun onMeasure(widthMeasureSpec: Int, heightMeasureSpec: Int) {
-                arrumar(
+                if (escala == null) arrumar(
                     this, label, principais, buttons,
                     MeasureSpec.getSize(widthMeasureSpec), MeasureSpec.getSize(heightMeasureSpec)
                 )
@@ -682,9 +784,18 @@ class SimuladorSurfaceHost(
         }
         controls.addView(
             label,
-            FrameLayout.LayoutParams(wrap(), wrap(), Gravity.TOP or Gravity.START).apply { setMargins(dp(8), dp(8), 0, 0) }
+            FrameLayout.LayoutParams(wrap(), wrap(), Gravity.TOP or Gravity.START).apply {
+                setMargins(dp(8), if (escala == null) dp(8) else dp(54), 0, 0)
+            }
         )
-        controls.addView(buttons, FrameLayout.LayoutParams(wrap(), wrap()))
+        if (escala == null) {
+            controls.addView(buttons, FrameLayout.LayoutParams(wrap(), wrap()))
+        } else {
+            label.visibility = View.GONE  // so com as medidas ligadas
+            controlesEscala = criarControlesEscala(escala).also {
+                controls.addView(it.raiz, FrameLayout.LayoutParams(match(), match()))
+            }
+        }
         root.addView(surface, FrameLayout.LayoutParams(match(), match()))
         root.addView(controls, FrameLayout.LayoutParams(match(), match()))
 
@@ -728,20 +839,35 @@ class SimuladorSurfaceHost(
         val largura = controls.width
         val altura = controls.height
         if (handle == 0L || largura <= 0 || altura <= 0) return
+        if (escala != null) {
+            // Os controles ficam por cima do desenho, nas margens dele: so o sistema e o cartao ocupam lugar.
+            val nova = Reserva(controls.paddingLeft, controls.paddingTop, controls.paddingRight, controls.paddingBottom)
+            if (nova == sistema && largura == areaLargura && altura == areaAltura && areaEnviada != null) return
+            sistema = nova
+            enviarArea(nova, largura, altura)
+            handler.post { cartaoDados?.let { montarCartao(it) } ?: atualizarEscala() }
+            return
+        }
         val area = LayoutSimulador.reserva(
             largura, altura,
             Reserva(controls.paddingLeft, controls.paddingTop, controls.paddingRight, controls.paddingBottom),
             label.right, label.bottom, buttons.left, buttons.top, dp(8)
         )
-        if (area == areaEnviada && largura == areaLargura && altura == areaAltura) return
+        if (!enviarArea(area, largura, altura)) return
+        // Girou ou a area mudou com um cartao aberto: ele acompanha, fora do leiaute em curso.
+        cartaoDados?.let { dados -> handler.post { if (cartaoDados === dados) montarCartao(dados) } }
+    }
+
+    /** `false` = o motor ja tem esta area. */
+    private fun enviarArea(area: Reserva, largura: Int, altura: Int): Boolean {
+        if (handle == 0L || (area == areaEnviada && largura == areaLargura && altura == areaAltura)) return false
         areaEnviada = area
         areaLargura = largura
         areaAltura = altura
         NativeVulkanBridge.nativePocSetViewportInsets(
             handle, largura, altura, area.esquerda, area.topo, area.direita, area.baixo
         )
-        // Girou ou a area mudou com um cartao aberto: ele acompanha, fora do leiaute em curso.
-        cartaoDados?.let { dados -> handler.post { if (cartaoDados === dados) montarCartao(dados) } }
+        return true
     }
 
     /** Le os dedos na tela, menos o que esta saindo (`fora`). */
@@ -774,15 +900,18 @@ class SimuladorSurfaceHost(
                 }
                 override fun transformar(dx: Float, dy: Float, fator: Float, x: Float, y: Float) {
                     if (handle != 0L) NativeVulkanBridge.nativePocTransform(handle, dx, dy, fator, x, y)
+                    cameraMexida()
                 }
                 override fun lancar(vx: Float, vy: Float) {
                     if (handle != 0L) NativeVulkanBridge.nativePocFling(handle, vx, vy)
                 }
                 override fun duploToque(x: Float, y: Float) {
                     if (handle != 0L) NativeVulkanBridge.nativePocDoubleTap(handle, x, y)
+                    cameraMexida()
                 }
                 override fun tocar(x: Float, y: Float) {
                     if (handle == 0L || scene == null) return
+                    controlesEscala?.fecharLista()
                     toqueX = x
                     toqueY = y
                     NativeVulkanBridge.nativePocTap(handle, x, y)

@@ -1,0 +1,69 @@
+package app.refrigeracao.campo.simulador
+
+import kotlin.math.ln
+import kotlin.math.pow
+import org.json.JSONArray
+import org.json.JSONObject
+
+/** Uma escolha da tela em escala (cenario, compressor). Quem decide o que muda e a interface. */
+data class OpcaoMenu(val id: String, val nome: String)
+data class MenuEscala(val id: String, val rotulo: String, val valor: String, val opcoes: List<OpcaoMenu>)
+
+/** Velocidade pronta da animacao, em voltas por segundo. */
+data class Velocidade(val nome: String, val voltas: Float)
+
+/** O circuito em escala: as imagens da cena e os controles por cima dela. */
+data class TelaEscala(
+    val atlas: String,
+    val menus: List<MenuEscala>,
+    val velocidades: List<Velocidade>,
+    val velocidade: Float,
+    val minima: Float,
+    val maxima: Float,
+    /** Peca com mecanismo em movimento; vazio = nenhuma. */
+    val parteAnimada: String,
+    val pausada: Boolean
+) {
+    companion object {
+        private const val MAX_TEXTO = 60
+        private const val MAX_MENUS = 4
+        private const val MAX_OPCOES = 24
+
+        /** `null` = pedido invalido. */
+        fun ler(json: JSONObject): TelaEscala? {
+            val atlas = json.optString("atlas")
+            val minima = json.optDouble("minSpeed", 0.0).toFloat()
+            val maxima = json.optDouble("maxSpeed", 0.0).toFloat()
+            val velocidade = json.optDouble("speed", 0.0).toFloat()
+            if (!ImagensEscala.nomeValido(atlas) || !(minima > 0f && maxima > minima)) return null
+            if (!(velocidade in minima..maxima)) return null
+            val menus = lista(json.optJSONArray("menus"), MAX_MENUS) { m ->
+                MenuEscala(
+                    texto(m, "id"), texto(m, "label"), texto(m, "value"),
+                    lista(m.optJSONArray("options"), MAX_OPCOES) { OpcaoMenu(texto(it, "id"), texto(it, "name")) } ?: return null
+                )
+            } ?: return null
+            val velocidades = lista(json.optJSONArray("speeds"), MAX_OPCOES) {
+                Velocidade(texto(it, "name"), it.optDouble("speed", 0.0).toFloat())
+            } ?: return null
+            if (velocidades.any { !(it.voltas in minima..maxima) }) return null
+            return TelaEscala(atlas, menus, velocidades, velocidade, minima, maxima,
+                texto(json, "animatedPart"), json.optBoolean("paused", false))
+        }
+
+        private fun texto(json: JSONObject, chave: String) = json.optString(chave).take(MAX_TEXTO)
+
+        private inline fun <T> lista(json: JSONArray?, limite: Int, ler: (JSONObject) -> T): List<T>? {
+            if (json == null) return emptyList()
+            if (json.length() > limite) return null
+            return List(json.length()) { ler(json.optJSONObject(it) ?: return null) }
+        }
+
+        /** A regua anda em proporcao: o mesmo passo do dedo multiplica a velocidade pelo mesmo tanto. */
+        fun voltas(curso: Float, minima: Float, maxima: Float): Float =
+            (minima * (maxima / minima).pow(curso.coerceIn(0f, 1f))).coerceIn(minima, maxima)
+
+        fun curso(voltas: Float, minima: Float, maxima: Float): Float =
+            (ln(voltas / minima) / ln(maxima / minima)).coerceIn(0f, 1f)
+    }
+}

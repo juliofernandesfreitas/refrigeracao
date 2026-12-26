@@ -29,7 +29,7 @@ inline constexpr FocusColors kFocusLight{0x0369A1, 0x0369A1, 0.20F, true};
 /** Peca (1 + indice em Scene::parts) sob o ponto do mundo. Numa vista em camadas vale o pixel (no instante `time`);
  *  no circuito, a menor area que contem o ponto. 0 = nenhuma. */
 inline std::uint32_t partAt(const Scene& scene, float x, float y, float slack = kTapSlack, float time = 0.0F) {
-    if (scene.atlas) {
+    if (layered(scene)) {
         std::uint32_t id = imageIdAt(scene, x, y, time);
         for (int k = 0; id == 0 && slack > 0.0F && k < 8; ++k) {  // folga do dedo em volta do ponto
             const float a = static_cast<float>(k) * 0.78539816F;
@@ -37,15 +37,41 @@ inline std::uint32_t partAt(const Scene& scene, float x, float y, float slack = 
         }
         return id <= scene.parts.size() ? id : 0;
     }
-    std::uint32_t best = 0;
-    float size = 0.0F;
+    const auto smallest = [&](float margin, bool lines) {
+        std::uint32_t best = 0;
+        float size = 0.0F;
+        for (const Area& a : scene.areas) {
+            if (x < a.x - margin || x > a.x + a.w + margin || y < a.y - margin || y > a.y + a.h + margin) continue;
+            if (!lines && scene.parts[a.part - 1].starts_with("linha_")) continue;
+            if (best != 0 && a.w * a.h >= size) continue;
+            best = a.part;
+            size = a.w * a.h;
+        }
+        return best;
+    };
+    if (!scene.approach) return smallest(slack, true);
+    // Em escala, as linhas passam por dentro das pecas: a peca sob o dedo ganha; a folga so vale sem nada embaixo.
+    if (const std::uint32_t piece = smallest(0.0F, false)) return piece;
+    if (const std::uint32_t line = smallest(0.0F, true)) return line;
+    return smallest(slack, true);
+}
+
+/** A caixa em volta de todas as areas da peca; largura 0 se ela nao tem area. */
+inline Area bounds(const Scene& scene, std::uint32_t part) {
+    Area box{part};
     for (const Area& a : scene.areas) {
-        if (x < a.x - slack || x > a.x + a.w + slack || y < a.y - slack || y > a.y + a.h + slack) continue;
-        if (best != 0 && a.w * a.h >= size) continue;
-        best = a.part;
-        size = a.w * a.h;
+        if (a.part != part) continue;
+        if (box.w <= 0.0F) {
+            box = a;
+            continue;
+        }
+        const float x1 = std::max(box.x + box.w, a.x + a.w), y1 = std::max(box.y + box.h, a.y + a.h);
+        box.x = std::min(box.x, a.x);
+        box.y = std::min(box.y, a.y);
+        box.w = x1 - box.x;
+        box.h = y1 - box.y;
     }
-    return best;
+    return box;
 }
 
 inline std::string_view partName(const Scene& scene, std::uint32_t part) {
@@ -63,6 +89,7 @@ inline std::uint32_t partIndex(const Scene& scene, std::string_view id) {
 /** A cena com a peca destacada: moldura (halo e colchetes) em cada area e, nas imagens, o contorno exato. */
 inline Scene highlighted(const Scene& scene, std::uint32_t part) {
     Scene shown = scene;
+    if (scene.mechanism && scene.mechanism->part == part) return shown;  // aproximado e em movimento: sem moldura
     const float luminance =
         0.2126F * scene.background[0] + 0.7152F * scene.background[1] + 0.0722F * scene.background[2];
     const FocusColors& colors = luminance < 0.5F ? kFocusDark : kFocusLight;
@@ -84,7 +111,7 @@ inline Scene highlighted(const Scene& scene, std::uint32_t part) {
         shown.shapes.push_back(s);
     };
     // Vista em camadas: o contorno exato, numa copia das camadas que tem a peca, por cima de tudo.
-    if (scene.atlas && part != 0) {
+    if (layered(scene) && part != 0) {
         for (const Shape& layer : scene.shapes) {
             if (layer.kind != kShapeImage || layer.color[3] <= 0.0F || !regionHas(*scene.atlas, layer, part)) continue;
             Shape s = layer;

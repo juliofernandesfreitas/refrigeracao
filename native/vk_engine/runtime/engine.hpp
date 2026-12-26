@@ -19,6 +19,7 @@
 
 #include "render2d/camera_motion.hpp"
 #include "render2d/cena.hpp"
+#include "render2d/mecanismo.hpp"
 #include "render2d/renderer.hpp"
 #include "rhi/gpu_timer.hpp"
 #include "rhi/swapchain.hpp"
@@ -149,6 +150,9 @@ public:
     void closeDetail();
     /** Opacidade (0 a 1) das camadas de um papel da vista (vista.hpp); volta ao padrao ao sair. Thread dos gestos. */
     void setLayerOpacity(std::uint32_t role, float opacity);
+    /** Compressor em movimento da cena em escala: voltas por segundo (mechanism::kMinSpeed a kMaxSpeed) e o que se
+     *  mostra dele. O fluido e os ventiladores acompanham. Thread dos gestos. */
+    void setMechanism(float turnsPerSecond, bool gas, bool oil);
     /** Area da janela `width` x `height` ocupada por controles e barras: o enquadramento fica fora dela. */
     void setViewportInsets(std::uint32_t width, std::uint32_t height, const render2d::Insets& insets);
     void trimMemory();
@@ -173,7 +177,7 @@ public:
 private:
     using Clock = std::chrono::steady_clock;
     struct Input {
-        enum class Kind : std::uint8_t { Transform, Fling, Stop, DoubleTap, Reset, Tap, Deselect, Opacity };
+        enum class Kind : std::uint8_t { Transform, Fling, Stop, DoubleTap, Reset, Tap, Deselect, Opacity, Mechanism };
         Kind kind;
         float a, b, c, d, e;
     };
@@ -192,6 +196,8 @@ private:
     };
     static constexpr std::size_t kFramesInFlight = rhi::GpuTimer::kSlots;
     static constexpr std::uint64_t kGpuSampleEvery = 8;
+    /** Fracao do menor lado da janela. */
+    static constexpr float kTapSlackOnScreen = 0.025F;
 
     void send(const Input& input);
     std::uint64_t enqueue(CommandType type, SurfaceFactory factory = nullptr);
@@ -214,10 +220,16 @@ private:
     /** Entrega a cena atual ao desenho ja montado. `false` = a anterior continua. */
     bool present(const render2d::Scene& scene);
     void choose(std::string id);
+    /** Cena em escala: leva a camera ate a peca escolhida, ou de volta ao circuito inteiro. A animacao nao para. */
+    void approachSelection();
+    /** Remonta o desenho com outras imagens. `false` = as imagens sao as mesmas. */
+    bool dropRendererFor(const render2d::Scene& scene);
     void select(std::string id);
     bool recreate(std::string& error);
     bool recreateOrFail();
     void drawFrame();
+    /** Folga do toque em volta das pecas, em unidades do mundo. */
+    [[nodiscard]] float tapSlack() const;
     /** Aplica a camera os gestos pendentes. */
     void applyInputs();
     /** Aplica a area livre, se ela for da janela atual (no giro, uma chega antes da outra). */
@@ -307,6 +319,9 @@ private:
     EngineState published_ = EngineState::Idle;
     render2d::Camera2D camera_;
     render2d::CameraMotion motion_;
+    bool onSelection_ = false;  // a camera esta na peca escolhida: nenhum gesto depois do toque
+    render2d::Mechanism mechanism_;
+    std::vector<render2d::Shape> mechanismShapes_;
     Viewport activeViewport_;
     Clock::time_point lastMotion_{};
     FrameGovernor governor_{config_.idleAfter};

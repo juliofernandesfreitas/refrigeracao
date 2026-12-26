@@ -2,6 +2,7 @@
 
 #include <algorithm>
 #include <array>
+#include <bit>
 #include <cstdio>
 #include <cstring>
 #include <fstream>
@@ -52,10 +53,14 @@ bool Renderer::upload(const Texture& texture, Picture& out) {
     image.imageType = texture.type;
     image.format = texture.format;
     image.extent = {texture.width, texture.height, 1};
-    image.mipLevels = 1;
+    // Quatro reducoes: o recorte mais proximo do vizinho no atlas ainda guarda 1 pixel de folga.
+    const std::uint32_t levels =
+        texture.mips ? std::min(5U, static_cast<std::uint32_t>(std::bit_width(std::min(texture.width, texture.height)))) : 1U;
+    image.mipLevels = levels;
     image.arrayLayers = 1;
     image.samples = VK_SAMPLE_COUNT_1_BIT;
     image.usage = VK_IMAGE_USAGE_SAMPLED_BIT | VK_IMAGE_USAGE_TRANSFER_DST_BIT;
+    if (levels > 1) image.usage |= VK_IMAGE_USAGE_TRANSFER_SRC_BIT;
     VmaAllocationCreateInfo gpu{};
     gpu.usage = VMA_MEMORY_USAGE_AUTO;
     if (vmaCreateImage(allocator, &image, &gpu, &out.image, &out.allocation, nullptr) != VK_SUCCESS) return false;
@@ -77,7 +82,7 @@ bool Renderer::upload(const Texture& texture, Picture& out) {
         VkImageMemoryBarrier barrier{VK_STRUCTURE_TYPE_IMAGE_MEMORY_BARRIER};
         barrier.srcQueueFamilyIndex = barrier.dstQueueFamilyIndex = VK_QUEUE_FAMILY_IGNORED;
         barrier.image = out.image;
-        barrier.subresourceRange = {VK_IMAGE_ASPECT_COLOR_BIT, 0, 1, 0, 1};
+        barrier.subresourceRange = {VK_IMAGE_ASPECT_COLOR_BIT, 0, levels, 0, 1};
         barrier.oldLayout = VK_IMAGE_LAYOUT_UNDEFINED;
         barrier.newLayout = VK_IMAGE_LAYOUT_TRANSFER_DST_OPTIMAL;
         barrier.dstAccessMask = VK_ACCESS_TRANSFER_WRITE_BIT;
@@ -87,12 +92,37 @@ bool Renderer::upload(const Texture& texture, Picture& out) {
         copy.imageSubresource = {VK_IMAGE_ASPECT_COLOR_BIT, 0, 0, 1};
         copy.imageExtent = {texture.width, texture.height, 1};
         vkCmdCopyBufferToImage(cmd, staging, out.image, VK_IMAGE_LAYOUT_TRANSFER_DST_OPTIMAL, 1, &copy);
-        barrier.oldLayout = VK_IMAGE_LAYOUT_TRANSFER_DST_OPTIMAL;
-        barrier.newLayout = VK_IMAGE_LAYOUT_SHADER_READ_ONLY_OPTIMAL;
-        barrier.srcAccessMask = VK_ACCESS_TRANSFER_WRITE_BIT;
-        barrier.dstAccessMask = VK_ACCESS_SHADER_READ_BIT;
-        vkCmdPipelineBarrier(cmd, VK_PIPELINE_STAGE_TRANSFER_BIT, VK_PIPELINE_STAGE_FRAGMENT_SHADER_BIT, 0, 0, nullptr,
-                             0, nullptr, 1, &barrier);
+        // Cada nivel sai do anterior, pela metade
+        for (std::uint32_t level = 1; level < levels; ++level) {
+            barrier.subresourceRange.baseMipLevel = level - 1;
+            barrier.subresourceRange.levelCount = 1;
+            barrier.oldLayout = VK_IMAGE_LAYOUT_TRANSFER_DST_OPTIMAL;
+            barrier.newLayout = VK_IMAGE_LAYOUT_TRANSFER_SRC_OPTIMAL;
+            barrier.srcAccessMask = VK_ACCESS_TRANSFER_WRITE_BIT;
+            barrier.dstAccessMask = VK_ACCESS_TRANSFER_READ_BIT;
+            vkCmdPipelineBarrier(cmd, VK_PIPELINE_STAGE_TRANSFER_BIT, VK_PIPELINE_STAGE_TRANSFER_BIT, 0, 0, nullptr, 0,
+                                 nullptr, 1, &barrier);
+            const auto side = [&](std::uint32_t size, std::uint32_t l) { return static_cast<std::int32_t>(std::max(size >> l, 1U)); };
+            VkImageBlit blit{};
+            blit.srcSubresource = {VK_IMAGE_ASPECT_COLOR_BIT, level - 1, 0, 1};
+            blit.srcOffsets[1] = {side(texture.width, level - 1), side(texture.height, level - 1), 1};
+            blit.dstSubresource = {VK_IMAGE_ASPECT_COLOR_BIT, level, 0, 1};
+            blit.dstOffsets[1] = {side(texture.width, level), side(texture.height, level), 1};
+            vkCmdBlitImage(cmd, out.image, VK_IMAGE_LAYOUT_TRANSFER_SRC_OPTIMAL, out.image,
+                           VK_IMAGE_LAYOUT_TRANSFER_DST_OPTIMAL, 1, &blit, VK_FILTER_LINEAR);
+        }
+        const auto readable = [&](std::uint32_t base, std::uint32_t count, VkImageLayout from, VkAccessFlags access) {
+            barrier.subresourceRange.baseMipLevel = base;
+            barrier.subresourceRange.levelCount = count;
+            barrier.oldLayout = from;
+            barrier.newLayout = VK_IMAGE_LAYOUT_SHADER_READ_ONLY_OPTIMAL;
+            barrier.srcAccessMask = access;
+            barrier.dstAccessMask = VK_ACCESS_SHADER_READ_BIT;
+            vkCmdPipelineBarrier(cmd, VK_PIPELINE_STAGE_TRANSFER_BIT, VK_PIPELINE_STAGE_FRAGMENT_SHADER_BIT, 0, 0, nullptr,
+                                 0, nullptr, 1, &barrier);
+        };
+        if (levels > 1) readable(0, levels - 1, VK_IMAGE_LAYOUT_TRANSFER_SRC_OPTIMAL, VK_ACCESS_TRANSFER_READ_BIT);
+        readable(levels - 1, 1, VK_IMAGE_LAYOUT_TRANSFER_DST_OPTIMAL, VK_ACCESS_TRANSFER_WRITE_BIT);
     });
     vmaDestroyBuffer(allocator, staging, stagingAlloc);
     if (!uploaded) return false;
@@ -101,13 +131,15 @@ bool Renderer::upload(const Texture& texture, Picture& out) {
     view.image = out.image;
     view.viewType = texture.view;
     view.format = texture.format;
-    view.subresourceRange = {VK_IMAGE_ASPECT_COLOR_BIT, 0, 1, 0, 1};
+    view.subresourceRange = {VK_IMAGE_ASPECT_COLOR_BIT, 0, levels, 0, 1};
     return vkCreateImageView(device, &view, nullptr, &out.view) == VK_SUCCESS;
 }
 
 bool Renderer::createTexture(const Texture& texture) {
     VkSamplerCreateInfo sampler{VK_STRUCTURE_TYPE_SAMPLER_CREATE_INFO};
     sampler.magFilter = sampler.minFilter = VK_FILTER_LINEAR;
+    sampler.mipmapMode = VK_SAMPLER_MIPMAP_MODE_LINEAR;
+    sampler.maxLod = VK_LOD_CLAMP_NONE;  // quem tem um nivel so continua nele
     sampler.addressModeU = sampler.addressModeV = sampler.addressModeW = texture.address;
     return upload(texture, texture_) &&
            vkCreateSampler(context_->device(), &sampler, nullptr, &sampler_) == VK_SUCCESS;
@@ -137,7 +169,7 @@ bool Renderer::createInstanceBuffer(VkDeviceSize size, const void* data, std::si
         return false;
     }
     mapped = info.pMappedData;
-    std::memcpy(mapped, data, bytes);
+    if (bytes > 0) std::memcpy(mapped, data, bytes);
     return vmaFlushAllocation(context_->allocator(), allocation, 0, VK_WHOLE_SIZE) == VK_SUCCESS;
 }
 
@@ -165,6 +197,23 @@ bool Renderer::replaceInstances(const void* data, std::uint32_t count) {
     }
     instanceCount_ = count;
     return true;
+}
+
+bool Renderer::createDynamic(std::uint32_t capacity) {
+    dynamicCapacity_ = capacity;
+    return createInstanceBuffer(VkDeviceSize{capacity} * stride_ * kMaxFrameSlots, nullptr, 0, dynamic_, dynamicAlloc_,
+                                dynamicData_);
+}
+
+void Renderer::setDynamic(std::uint32_t slot, const void* data, std::uint32_t count, std::uint32_t before) {
+    if (dynamic_ == VK_NULL_HANDLE || slot >= kMaxFrameSlots) return;
+    dynamicSlot_ = slot;
+    dynamicCount_ = std::min(count, dynamicCapacity_);
+    dynamicBefore_ = before;
+    if (dynamicCount_ == 0) return;
+    const std::size_t offset = std::size_t{slot} * dynamicCapacity_ * stride_, bytes = std::size_t{dynamicCount_} * stride_;
+    std::memcpy(static_cast<std::byte*>(dynamicData_) + offset, data, bytes);
+    vmaFlushAllocation(context_->allocator(), dynamicAlloc_, offset, bytes);
 }
 
 bool Renderer::createTable(const void* data, std::size_t bytes, std::size_t capacity) {
@@ -432,11 +481,20 @@ void Renderer::record(VkCommandBuffer cmd, VkFramebuffer framebuffer, VkExtent2D
                       static_cast<float>(logical.height),
                       camera.scale(),
                       timeSeconds,
-                      camera.viewCenter()};
+                      camera.viewCenter(),
+                      camera.zoom()};
     alignas(16) std::byte push[kMaxPushBytes] = {};
     const std::uint32_t size = pushConstants(frame, push);
     vkCmdPushConstants(cmd, pipelineLayout_, VK_SHADER_STAGE_VERTEX_BIT | VK_SHADER_STAGE_FRAGMENT_BIT, 0, size, push);
-    vkCmdDraw(cmd, 6, instanceCount_, 0, 0);
+    // As formas do quadro entram no meio das fixas: a ordem do desenho e a da cena.
+    const std::uint32_t first = dynamicCount_ > 0 ? std::min(dynamicBefore_, instanceCount_) : instanceCount_;
+    if (first > 0) vkCmdDraw(cmd, 6, first, 0, 0);
+    if (dynamicCount_ > 0) {
+        vkCmdBindVertexBuffers(cmd, 0, 1, &dynamic_, &offset);
+        vkCmdDraw(cmd, 6, dynamicCount_, 0, dynamicSlot_ * dynamicCapacity_);
+        vkCmdBindVertexBuffers(cmd, 0, 1, &instances_, &offset);
+        if (instanceCount_ > first) vkCmdDraw(cmd, 6, instanceCount_ - first, 0, first);
+    }
     vkCmdEndRenderPass(cmd);
 }
 
@@ -457,6 +515,10 @@ void Renderer::destroy() {
         *picture = {};
     }
     if (instances_ != VK_NULL_HANDLE) vmaDestroyBuffer(context_->allocator(), instances_, instancesAlloc_);
+    if (dynamic_ != VK_NULL_HANDLE) vmaDestroyBuffer(context_->allocator(), dynamic_, dynamicAlloc_);
+    dynamic_ = VK_NULL_HANDLE;
+    dynamicData_ = nullptr;
+    dynamicCapacity_ = dynamicSlot_ = dynamicCount_ = dynamicBefore_ = 0;
     if (table_ != VK_NULL_HANDLE) vmaDestroyBuffer(context_->allocator(), table_, tableAlloc_);
     table_ = VK_NULL_HANDLE;
     tableData_ = nullptr;

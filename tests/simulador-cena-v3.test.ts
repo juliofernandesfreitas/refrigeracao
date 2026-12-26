@@ -184,13 +184,13 @@ describe('movimentos da cena', () => {
   });
 });
 
-describe('formato RSC1 versão 3', () => {
+describe('formato RSC1', () => {
   it('grava formas, rótulos, partes, áreas e movimentos, nesta ordem', () => {
-    expect(VERSAO_CENA).toBe(3);
+    expect(VERSAO_CENA).toBe(4);
     const c = cena();
     const bytes = codificarCena(c);
     const v = new DataView(bytes.buffer, bytes.byteOffset, bytes.byteLength);
-    expect(v.getUint32(4, true)).toBe(3);
+    expect(v.getUint32(4, true)).toBe(VERSAO_CENA);
     expect([72, 76, 80, 84, 88].map((o) => v.getUint32(o, true)))
       .toEqual([c.formas.length, c.rotulos.length, c.partes.length, c.areas.length, c.movimentos.length]);
     const f = c.formas.find((x) => x.movimento)!;
@@ -202,7 +202,7 @@ describe('formato RSC1 versão 3', () => {
     expect(v.getFloat32(o + 120, true)).toBe(f.parte);
     // O último movimento fecha o arquivo: nível de fidelidade e os quadros.
     const tabela = AMOSTRAS * CANAIS.length;
-    const fim = bytes.byteLength - (4 + tabela * 4);
+    const fim = bytes.byteLength - 8 - (4 + tabela * 4);
     expect(v.getUint32(fim, true)).toBe(0); // válvula de descarga: ilustrativo
     expect(v.getUint32(fim - 5 * (4 + tabela * 4), true)).toBe(1); // pistão: cinemático
     expect(bytes.byteLength % 4).toBe(0);
