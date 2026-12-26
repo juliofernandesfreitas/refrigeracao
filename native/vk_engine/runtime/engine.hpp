@@ -128,6 +128,10 @@ public:
     void fling(float vx, float vy);
     /** Dedo de volta a tela: o movimento para onde esta. */
     void stopMotion();
+    /**
+     * Na cena em escala: numa peca, ela fica escolhida e a camera vai ate ela; na que ja estava escolhida, amplia mais;
+     * no fundo, volta ao circuito inteiro; na linha, amplia o ponto. Nas outras cenas so amplia, sem escolher.
+     */
     void doubleTap(float x, float y);
     /**
      * Deslize rapido, na cena em escala: `step` 1 = proxima peca do circuito, -1 = anterior, 0 = circuito inteiro.
@@ -143,6 +147,9 @@ public:
      */
     void tap(float x, float y);
     void clearSelection();
+    /** Escolhe a peca pelo identificador e leva a camera ate ela, como o toque. So na cena em escala; nome que nao esta
+     *  na cena nao muda nada. Thread dos gestos. */
+    void selectPart(std::string id);
     /** Identificador da peca escolhida no modelo tecnico; vazio = nenhuma. */
     [[nodiscard]] std::string selection() const;
     /**
@@ -194,7 +201,7 @@ public:
 private:
     using Clock = std::chrono::steady_clock;
     struct Input {
-        enum class Kind : std::uint8_t { Transform, Fling, Stop, DoubleTap, Reset, Tap, Deselect, Swipe, Opacity, Mechanism, Tubes, Flow };
+        enum class Kind : std::uint8_t { Transform, Fling, Stop, DoubleTap, Reset, Tap, Deselect, Select, Swipe, Opacity, Mechanism, Tubes, Flow };
         Kind kind;
         float a, b, c, d, e;
     };
@@ -243,6 +250,7 @@ private:
     void choose(std::string id);
     /** Cena em escala: leva a camera ate a peca escolhida, ou de volta ao circuito inteiro. A animacao nao para. */
     void approachSelection();
+    void doubleTapOnScale(float x, float y);
     /** Remonta o desenho com outras imagens. `false` = as imagens sao as mesmas. */
     bool dropRendererFor(const render2d::Scene& scene);
     void select(std::string id);
@@ -296,6 +304,7 @@ private:
     Windows windows_;
     std::string failure_;
     std::string publishedSelection_;  // protegido por mutex_
+    std::string requestedPart_;       // idem: a peca de selectPart
     std::atomic<std::uint64_t> frames_{0};
     std::atomic<float> worldWidth_{0.0F};
     std::atomic<std::uint32_t> rendererBuilds_{0};
@@ -323,6 +332,8 @@ private:
     };
     SavedView circuitView_;
     std::string selected_, beforeTap_;
+    /** Peca sob o ultimo toque, tambem quando ele marcou o tubo em vez de escolher. */
+    std::string tapped_;
     std::string circuitSelected_;                      // a escolha do circuito enquanto a vista em camadas esta aberta
     std::array<float, 3> layerOpacity_{-1.0F, -1.0F, -1.0F};  // por papel; negativo = o da vista
     const render2d::Atlas* rendererAtlas_ = nullptr;   // as imagens com que o desenho foi montado

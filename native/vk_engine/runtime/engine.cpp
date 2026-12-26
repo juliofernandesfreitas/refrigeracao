@@ -125,6 +125,13 @@ void Engine::swipe(int step, float vx, float vy) {
 void Engine::resetView() { send({Input::Kind::Reset, 0.0F, 0.0F, 0.0F, 0.0F, 0.0F}); }
 
 void Engine::tap(float x, float y) { send({Input::Kind::Tap, x, y, 0.0F, 0.0F, 0.0F}); }
+void Engine::selectPart(std::string id) {
+    {
+        const std::lock_guard<std::mutex> lock(mutex_);
+        requestedPart_ = std::move(id);
+    }
+    send({Input::Kind::Select, 0.0F, 0.0F, 0.0F, 0.0F, 0.0F});
+}
 void Engine::clearSelection() { send({Input::Kind::Deselect, 0.0F, 0.0F, 0.0F, 0.0F, 0.0F}); }
 
 std::string Engine::selection() const {
@@ -201,6 +208,10 @@ void Engine::applyInputs() {
             case Input::Kind::Transform: camera_.transform(input.a, input.b, input.c, input.d, input.e); break;
             case Input::Kind::Fling: motion_.fling(input.a, input.b); break;
             case Input::Kind::DoubleTap:
+                if (shownScene_ && shownScene_->approach) {
+                    doubleTapOnScale(input.a, input.b);
+                    break;
+                }
                 choose(std::string(beforeTap_));  // o primeiro toque do par nao escolhe
                 motion_.doubleTap(camera_, input.a, input.b);
                 break;
@@ -214,6 +225,7 @@ void Engine::applyInputs() {
                                                           static_cast<float>(animationSeconds_))
                                        : render2d::partAt(*shownScene_, p.x, p.y, tapSlack());
                 const std::string_view name = render2d::partName(*shownScene_, part);
+                tapped_ = name;
                 // No tubo (serpentina ou linha; peca pequena por cima dele ganha) marca o ponto, sem mover a camera.
                 if (shownScene_->approach &&
                     (name.empty() || name == "evaporador" || name == "condensador" || name.starts_with("linha_"))) {
@@ -237,6 +249,20 @@ void Engine::applyInputs() {
                 approachSelection();
                 break;
             case Input::Kind::Reset: motion_.reset(camera_); break;
+            case Input::Kind::Select: {
+                if (!shownScene_ || !shownScene_->approach) continue;
+                std::string id;
+                {
+                    const std::lock_guard<std::mutex> lock(mutex_);
+                    id = requestedPart_;
+                }
+                if (render2d::partIndex(*shownScene_, id) == 0) continue;
+                beforeTap_.clear();
+                choose(std::move(id));
+                approachSelection();
+                framed_ = true;
+                break;
+            }
             case Input::Kind::Swipe: {
                 if (!swipeReady_ || !shownScene_ || !shownScene_->approach) {
                     motion_.fling(input.b, input.c);
@@ -669,6 +695,19 @@ void Engine::approachSelection() {
     }
     motion_.approach(box.x, box.y, box.w, box.h);
     onSelection_ = true;
+}
+
+void Engine::doubleTapOnScale(float x, float y) {
+    const bool line = tapped_.starts_with("linha_");
+    if (line || (!tapped_.empty() && tapped_ == beforeTap_)) {  // linha, ou a peca que ja estava escolhida
+        if (!line) choose(tapped_);
+        motion_.doubleTap(camera_, x, y, line);
+        return;
+    }
+    if (flowAt_ >= 0.0F) leaveFlow();  // o primeiro toque caiu na serpentina: vale a peca inteira
+    choose(tapped_);
+    approachSelection();  // sem peca, o circuito inteiro
+    framed_ = true;
 }
 
 const render2d::Scene* Engine::sceneFor(bool landscape) const {

@@ -12,9 +12,9 @@ import { fatorVelocidade, type IdAlvo } from '../canvas/RefrigerationCanvas';
 import { TOKENS_ESCURO, codigoFase, corDoAlerta, textoDoSelo, zonaTermica } from '../canvas/SimulatorColorTokens';
 import type { AlvoToque } from '../canvas/ZoomSuave';
 import {
-  ALTURAS, CHAO, CONEXAO, CORPO, EIXO_COMPRESSOR, PECAS, TRACADO_HERMETICO, TRACADO_SEMI, Y_EQUALIZADOR, sNoTrecho, trechoEm,
-  type SondaEscala, type Tracado, type Trecho,
+  ALTURAS, EIXO_COMPRESSOR, PECAS, REAL, Y_EQUALIZADOR, sNoTrecho, trechoEm, type ArranjoEscala, type SondaEscala, type Tracado, type Trecho,
 } from './arranjoEscala';
+import { MEDIDAS } from './medidas';
 import { limitar } from './mtz80/cinematica';
 
 const T = TOKENS_ESCURO;
@@ -102,8 +102,12 @@ export interface AlertaEscala {
 }
 
 /** Onde as setas do sentido ficam (o sentido vem do próprio caminho). */
-const SETAS_HERMETICO: readonly Ponto[] = [{ x: 200, y: 1190 }, { x: 560, y: CONEXAO.succao.y }, { x: 1200, y: 1060 }, { x: 3390, y: 440 }, { x: 3390, y: 1320 }];
-const SETAS_SEMI: readonly Ponto[] = [{ x: 200, y: 1250 }, { x: 640, y: CHAO - 38 }, { x: 1040, y: ALTURAS.condensador[0] }, { x: 3390, y: 440 }, { x: 3390, y: 1320 }];
+export function setasDe(hermetico: boolean, a: ArranjoEscala = REAL): readonly Ponto[] {
+  const { dy, X_LIQUIDO: x, k } = a, linha = [{ x, y: 440 }, { x, y: 1320 - dy }];
+  return hermetico
+    ? [{ x: 200, y: 1190 - dy }, { x: 560, y: a.CONEXAO.succao.y }, { x: 1200, y: k < 1 ? 1418 - dy : 1060 }, ...linha]
+    : [{ x: 200, y: 1250 - dy }, { x: 640, y: a.CHAO - 38 }, { x: 1040, y: a.Y_DESCARGA_SEMI }, ...linha];
+}
 
 const n2 = (mm: number) => (mm / 1000).toLocaleString('pt-BR', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
 
@@ -115,14 +119,12 @@ export function tubosFinosEscala(linha: PlanoLinha): readonly (readonly Ponto[])
     ? [capilar, em([[2945, y - 37], [2830, y - 37], [2830, Y_EQUALIZADOR], [200, Y_EQUALIZADOR]])] : [capilar];
 }
 
-export const setasDe = (hermetico: boolean): readonly Ponto[] => (hermetico ? SETAS_HERMETICO : SETAS_SEMI);
-
-export const tracadoDe = (hermetico: boolean): Tracado => (hermetico ? TRACADO_HERMETICO : TRACADO_SEMI);
+export const tracadoDe = (hermetico: boolean, a: ArranjoEscala = REAL): Tracado => (hermetico ? a.TRACADO_HERMETICO : a.TRACADO_SEMI);
 const tem = (linha: PlanoLinha, id: IdPeca) => linha.pecas.some((p) => p.id === id);
 
 /** Onde se toca, e em quê. */
-export function alvosEscala(hermetico: boolean, linha: PlanoLinha, sondas: readonly SondaEscala[]): readonly AlvoToque[] {
-  const a: AlvoToque[] = [], por = (id: IdAlvo, caixa: Retangulo) => a.push({ id, caixa }), t = tracadoDe(hermetico);
+export function alvosEscala(hermetico: boolean, linha: PlanoLinha, sondas: readonly SondaEscala[], { CORPO, PECAS, ...resto }: ArranjoEscala = REAL): readonly AlvoToque[] {
+  const a: AlvoToque[] = [], por = (id: IdAlvo, caixa: Retangulo) => a.push({ id, caixa }), t = hermetico ? resto.TRACADO_HERMETICO : resto.TRACADO_SEMI;
   por('compressor', hermetico ? CORPO.hermetico : CORPO.semi);
   por('condensador', CORPO.condensador);
   por('evaporador', CORPO.evaporador);
@@ -144,36 +146,37 @@ function caixasDoComponente(c: ComponenteCircuito, t: Tracado, alvos: readonly A
   return alvos.filter((a) => a.id === c).map((a) => expandir(a.caixa, 18));
 }
 
-export function alertasEscala(e: CircuitDiagramState, hermetico: boolean, alvos: readonly AlvoToque[]): readonly AlertaEscala[] {
+export function alertasEscala(e: CircuitDiagramState, hermetico: boolean, alvos: readonly AlvoToque[], a: ArranjoEscala = REAL): readonly AlertaEscala[] {
   return e.destaques.map((d) => {
     const zona = zonaTermica(d.componente, e.efeitos), critico = d.nivel === 'critico' && !d.secundario;
     return {
-      caixas: caixasDoComponente(d.componente, tracadoDe(hermetico), alvos), cor: corDoAlerta(T, zona), corSelo: textoDoSelo(T, zona),
+      caixas: caixasDoComponente(d.componente, tracadoDe(hermetico, a), alvos), cor: corDoAlerta(T, zona), corSelo: textoDoSelo(T, zona),
       largura: d.secundario ? 6 : critico ? 11 : 8, traco: critico ? [36, 20] : [24, 18], velocidade: critico ? 130 : 70,
     };
-  }).filter((a) => a.caixas.length > 0);
+  }).filter((x) => x.caixas.length > 0);
 }
 
-export function rotulosEscala(e: CircuitDiagramState, hermetico: boolean, linha: PlanoLinha): readonly RotuloEscala[] {
+export function rotulosEscala(e: CircuitDiagramState, hermetico: boolean, linha: PlanoLinha, a: ArranjoEscala = REAL): readonly RotuloEscala[] {
   const r: RotuloEscala[] = [], por = (texto: string, x: number, y: number, lado: RotuloEscala['lado'] = 'left', medida?: string, k = 1.04) => r.push({ texto, x, y, lado, medida, k });
-  const { evaporador: ev, condensador: co, hermetico: he, semi } = CORPO;
+  const { k: reducao, dx, dy } = a, { evaporador: ev, condensador: co, hermetico: he, semi } = a.CORPO, menor = reducao < 1;
   const parado = e.cenario.id === 'CONDENSADOR_SUJO';
-  por('Evaporadora', 380, 895, 'left', `${n2(ev.w)} m`);
-  por('Condensador', co.x + co.w + 30, 905, 'left', `${n2(co.w)} m`);
-  if (parado) por('Ventilador parado', co.x + co.w + 30, 980, 'left', undefined, 0.86);
-  if (hermetico) por('Compressor', EIXO_COMPRESSOR, he.y - 58, 'center', `${Math.round(he.h / 10)} cm`);
+  por('Evaporadora', 380, 895 - dy, 'left', `${n2(MEDIDAS.evaporador.largura)} m`);
+  const [xc, yc] = menor ? [co.x + 20, co.y - 48] : [co.x + co.w + 30, 905];
+  por('Condensador', xc, yc, 'left', `${n2(MEDIDAS.condensador.largura)} m`);
+  if (parado) por('Ventilador parado', xc, menor ? yc - 70 : 980, 'left', undefined, 0.86);
+  if (hermetico) por('Compressor', EIXO_COMPRESSOR - (menor ? 105 : 0), he.y - 58, 'center', `${Math.round(he.h / 10)} cm`);
   else {
     por('Compressor', semi.x - 45, semi.y + 130, 'right');
     por('medida a confirmar', semi.x - 45, semi.y + 200, 'right', undefined, 0.8);
   }
-  if (tem(linha, 'tanque_liquido')) por('Tanque', 2950, 1282, 'center');
-  if (tem(linha, 'filtro_secador')) por('Filtro secador', 3275, 1130, 'right');
-  if (tem(linha, 'visor_liquido')) por('Visor', 3310, 900, 'right');
-  if (tem(linha, 'solenoide')) por('Solenoide', 3280, 680, 'right');
-  por('VET', 2985, 345, 'center');
-  por('Bulbo', 140, 765, 'right', undefined, 0.8);
+  if (tem(linha, 'tanque_liquido')) por('Tanque', 2950 - dx, 1282 - dy, 'center');
+  if (tem(linha, 'filtro_secador')) por('Filtro secador', 3275 - dx, 1130 - dy, 'right');
+  if (tem(linha, 'visor_liquido')) por('Visor', 3310 - dx, 900 - dy, 'right');
+  if (tem(linha, 'solenoide')) por('Solenoide', 3280 - dx, a.Y_SOLENOIDE, 'right');
+  por('VET', 2985 - dx, 345, 'center');
+  por('Bulbo', 140, 765 - dy, 'right', undefined, 0.8);
   if (tem(linha, 'pressostato_alta')) {
-    if (hermetico) por('Pressostatos', 420, 1446, 'center', undefined, 0.9); else por('Pressostatos', 462, 1367, 'left', undefined, 0.8);
+    if (hermetico) por('Pressostatos', 420, 1446 - dy, 'center', undefined, 0.9); else por('Pressostatos', 462, 1367 - dy, 'left', undefined, 0.8);
   }
   return r;
 }

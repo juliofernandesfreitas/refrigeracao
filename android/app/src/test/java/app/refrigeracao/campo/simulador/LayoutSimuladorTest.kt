@@ -14,6 +14,10 @@ class LayoutSimuladorTest {
         assertTrue(c.largura in 1000..1100)  // perto de um terco: a peca fica no meio do resto
         assertEquals(1440 - 20 - 150, c.alturaMaxima)
         assertEquals(Reserva(90, 150, 40, 20), c.margens)
+        // Com a barra de pecas, o cartao termina acima dela.
+        val comBarra = LayoutSimulador.cartaoEmEscala(3120, 1440, sistema, 150, 260)
+        assertEquals(1440 - 20 - 150 - 260, comBarra.alturaMaxima)
+        assertEquals(280, comBarra.margens.baixo)
     }
 
 

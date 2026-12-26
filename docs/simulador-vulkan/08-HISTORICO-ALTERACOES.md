@@ -800,3 +800,15 @@ O proprietário autorizou só a análise documental e geométrica do Maneurop MT
 - **Verificado:** APK baixado, com a mesma assinatura do 0.1.192, o motor e as imagens novas dentro.
 - **Não verificado:** S25 Ultra.
 - **Decisão sobre as próximas peças:** separador de óleo, acumulador de sucção e reservatório ficam na câmara fria, sem segunda montagem ([`28`](./28-SETE-COMPONENTES.md) §7), com opção no menu para ligar e desligar. O menu será feito por outra sessão, em branch própria; o desenho, nesta frente, com prévia antes do motor.
+
+---
+
+## [Navegação nova e tamanho dos trocadores na tela em escala, só no Vulkan] — 2026-12-26
+
+- **Autorização do proprietário:** "pode começar"; depois, "Quando você terminar, você pode publicar e já começar o próximo sem pedir minha permissão".
+- **Feito:** barra de peças que se esconde, painel de ajustes, evaporadora e condensador em 100%, 80%, 60% e 50%, cartão curto, dois toques e pausa à vista ([`26`](./26-REAVALIACAO-GRAFICA.md) §18). O motor ganhou `selectPart` e a regra nova dos dois toques. Entrada 0.1.194 em `novidades.ts`.
+- **Verificado:** em 100%, a cena sai idêntica byte a byte à anterior, nos cenários e compressores comparados; testes do motor, do app e do Android; imagens do motor nos quatro tamanhos; telas nativas fotografadas no computador (Robolectric), também com tela pequena e letra grande.
+- **Não verificado:** S25 Ultra (toque, FPS e aparência).
+- **Não mudou:** Canvas 2D, compressor e BCCT.
+- **Recusado pelo proprietário:** "Descubra o defeito" (treino).
+- **Próximo passo:** seguir o refrigerante com botão próprio e mapa pequeno do circuito; depois, comparar o normal com o defeito.

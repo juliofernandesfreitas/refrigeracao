@@ -15,6 +15,20 @@ export interface Novidade {
 
 export const NOVIDADES: readonly Novidade[] = [
   {
+    id: '2026-12-26 16:30',
+    versao: '0.1.194',
+    titulo: 'Simulador em Vulkan: barra de peças, ajustes novos e tamanho da evaporadora',
+    itens: [
+      'Na tela cheia em Vulkan, a barra de baixo mostra as peças na ordem do refrigerante, com a cor dele entre uma e outra. Toque numa peça para ir até ela. A peça com problema ganha um "!".',
+      'A setinha no canto esconde a barra e traz de volta. O app lembra a sua escolha.',
+      'Em Ajustes, a evaporadora e o condensador podem aparecer com 100%, 80%, 60% ou 50% do tamanho. As medidas escritas continuam as reais.',
+      'O cartão da peça ficou curto: como o refrigerante entra, como sai e uma frase. "Ver detalhes" abre a ficha completa.',
+      'Dois toques na peça aproximam. Dois toques no fundo voltam ao circuito inteiro.',
+      'O botão de pausa fica sempre à vista, e o do olho esconde todos os botões.',
+      'O Canvas 2D não muda. Precisa do APK 0.1.194.',
+    ],
+  },
+  {
     id: '2026-12-26 15:00',
     versao: '0.1.193',
     titulo: 'Simulador em Vulkan: válvula de expansão e bulbo novos',

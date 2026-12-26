@@ -139,8 +139,16 @@ class SimuladorVulkanPlugin : Plugin() {
             part, title, text(call.getString("subtitle", ""), MAX_TITLE),
             text(call.getString("alert", ""), MAX_CARD_TEXT), call.getBoolean("critical", false) ?: false,
             parsed, text(call.getString("footer", ""), MAX_CARD_TEXT), call.getBoolean("canInspect", false) ?: false,
-            details, view
+            details, view, call.getObject("summary")?.let(::readSummary)
         )
+    }
+
+    private fun readSummary(json: JSObject): ResumoCartao {
+        fun fluid(key: String) = json.optJSONObject(key)?.let {
+            val name = text(it.optString("text"), MAX_TITLE)
+            if (name.isEmpty()) null else FluidoCartao(name, TelaEscala.corHex(it.optString("color")) ?: 0xFFCBD5E1.toInt())
+        }
+        return ResumoCartao(fluid("before"), fluid("after"), text(json.optString("text"), MAX_CARD_TEXT))
     }
 
     private fun readSections(sections: JSArray): List<SecaoCartao>? {

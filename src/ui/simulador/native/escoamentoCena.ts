@@ -118,6 +118,19 @@ function textoDe(fase: number, x: number): keyof typeof TEXTOS {
   }
 }
 
+/** Nome de campo, curto, do estado num ponto do caminho. */
+export function nomeDoEstado(fase: number, titulo: number): string {
+  switch (textoDe(fase, titulo)) {
+    case 'quente': return 'Vapor quente';
+    case 'comecaCondensar': case 'condensando': case 'ultimasBolhas': return 'Líquido + vapor';
+    case 'liquido': return 'Líquido';
+    case 'flash': return 'Líquido com bolhas';
+    case 'retorno': return 'Vapor com líquido';
+    case 'frio': return 'Vapor frio';
+    default: return 'Mistura fria';
+  }
+}
+
 export function estadosDoCaminho(t: Tabela): EstadosDoCaminho {
   const trechos: { -readonly [K in keyof EstadoNoCaminho]: EstadoNoCaminho[K] }[] = [];
   let antes = '';

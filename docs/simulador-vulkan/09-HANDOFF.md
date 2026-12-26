@@ -59,6 +59,8 @@ O modo Ao vivo no Vulkan segue **adiado sem data**.
 
 **2026-12-26, sete componentes** (VET, bulbo, equalização, acumulador, separador de óleo, reservatório e solenoide): inventário, lacunas e plano no [`28`](./28-SETE-COMPONENTES.md). **A mudança vale só para o Vulkan; o Canvas 2D não muda.** Entrega 1 (VET TE2, bulbo e equalização): proposta B no motor ([`29`](./29-VALVULA-DE-EXPANSAO.md) §8) e publicada no APK 0.1.193, sem teste em aparelho.
 
+**2026-12-26, navegação nova:** barra de peças, ajustes, tamanho dos trocadores, cartão curto, dois toques e pausa ([`26`](./26-REAVALIACAO-GRAFICA.md) §18), para o APK 0.1.194. **Para uma peça nova entrar na barra e nos ajustes, veja o fim daquela seção.** Próxima ação autorizada: seguir o refrigerante com botão próprio e mapa pequeno.
+
 ---
 
 ## 4. Branch e Commit de Referência

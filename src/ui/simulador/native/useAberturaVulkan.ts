@@ -45,12 +45,13 @@ export function useAberturaVulkan({ estado, acessorios, titulo, cliente, escala 
   const tema = useTemaCanvas();
   const vivo = useRef(true);
   // Os toques chegam depois de aberta: leem sempre a montagem atual.
-  const atual = { estado, acessorios, tema, cliente, escala: escala?.compressor ?? null };
+  const atual = { estado, acessorios, tema, cliente, escala: escala?.compressor ?? null, tamanho: escala?.tamanho ?? 1 };
   const montagem = useRef(atual);
   montagem.current = atual;
   const escalaAtual = useRef(escala);
   escalaAtual.current = escala;
   const compressorEmEscala = escala?.compressor ?? null;
+  const tamanhoEmEscala = escala?.tamanho ?? 1;
   const pedido = () => (escala && acessorios
     ? pedidoEmEscala(estado, acessorios, escala, titulo, window.matchMedia('(prefers-reduced-motion: reduce)').matches)
     : pedidoDoSimulador(estado, acessorios, tema, titulo));
@@ -76,7 +77,7 @@ export function useAberturaVulkan({ estado, acessorios, titulo, cliente, escala 
     } catch {
       // A cena nova não coube no formato: fica a anterior.
     }
-  }, [aberta, estado, acessorios, tema, titulo, compressorEmEscala]);
+  }, [aberta, estado, acessorios, tema, titulo, compressorEmEscala, tamanhoEmEscala]);
 
   const abrir = async () => {
     definirFalha('');
