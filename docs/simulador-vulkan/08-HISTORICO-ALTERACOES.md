@@ -924,3 +924,13 @@ O proprietário autorizou só a análise documental e geométrica do Maneurop MT
 - **Não verificado:** abertura em aparelho, e portanto se o defeito relatado some.
 - **Não mudou:** cena, desenho, Canvas 2D e BCCT.
 - **Próximo passo:** autorização para o APK 0.1.199 e o teste do proprietário; se não abrir, o motivo que o app mostra entre parênteses.
+
+---
+
+## [APK 0.1.199 publicado] — 2026-12-26
+
+- **Autorização do proprietário:** "Publicar o 0.1.199".
+- **Feito:** PR 190 (`d628de7`) na `main`, com as imagens fora da cota do Java, `largeHeap` e até 30 s para abrir.
+- **Verificado:** CI aprovada; APK baixado, com a versão certa, a mesma assinatura do 0.1.198, `largeHeap` no manifesto e as funções novas na biblioteca e no código.
+- **Não verificado:** abertura em aparelho; a causa do defeito do 0.1.198 segue sem confirmação.
+- **Próximo passo:** teste do proprietário; se não abrir, o motivo entre parênteses no aviso do app.
