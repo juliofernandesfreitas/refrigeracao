@@ -6,6 +6,7 @@ import android.content.pm.ActivityInfo
 import android.content.pm.ApplicationInfo
 import android.content.res.Configuration
 import android.graphics.Color
+import android.graphics.RectF
 import android.graphics.Typeface
 import android.graphics.drawable.GradientDrawable
 import android.os.Build
@@ -112,6 +113,8 @@ class SimuladorSurfaceHost(
     /** "Ver detalhes" tocado: o cartao da peca abre inteiro. */
     private var cartaoCompleto = false
     private var escolhida = ""
+    /** Zoom e o ponto do desenho (m) no meio da area livre. */
+    private val camera = FloatArray(3)
     private var perto = false
     private var pertoAntesDoToque = false
     private var orientacaoAntes: Int? = null
@@ -619,6 +622,15 @@ class SimuladorSurfaceHost(
         if (barrasAntes) WindowInsetsControllerCompat(janela, janela.decorView).show(WindowInsetsCompat.Type.systemBars())
     }
 
+    /** Le a camera do motor e diz quantos pixels vale um milimetro do desenho; 0 = ainda sem tela. */
+    private fun pixelsPorMm(mapa: MapaEscala): Float {
+        val area = areaEnviada
+        if (handle == 0L || area == null || !NativeVulkanBridge.nativePocCamera(handle, camera)) return 0f
+        val largura = (areaLargura - area.esquerda - area.direita).toFloat()
+        val altura = (areaAltura - area.topo - area.baixo).toFloat()
+        return minOf(largura / mapa.largura, altura / mapa.altura) * camera[0]
+    }
+
     private fun criarControlesEscala(tela: TelaEscala) = ControlesEscala(activity, tela, object : ControlesEscala.Saida {
         override fun sair() = close()
         override fun escolher(menu: String, opcao: String) = listener.onChoice(menu, opcao)
@@ -643,6 +655,21 @@ class SimuladorSurfaceHost(
             handler.removeCallbacks(lerDeslize)
             NativeVulkanBridge.nativePocShowFlow(handle, mm / 1000f, seguir)
             atualizarEscala()
+        }
+        override fun areaVisivel(mapa: MapaEscala, area: RectF): Boolean {
+            val k = pixelsPorMm(mapa)
+            if (k <= 0f) return false
+            val meiaLargura = (areaLargura - (areaEnviada?.let { it.esquerda + it.direita } ?: 0)) / 2f / k
+            val meiaAltura = (areaAltura - (areaEnviada?.let { it.topo + it.baixo } ?: 0)) / 2f / k
+            area.set(camera[1] * 1000 - meiaLargura, camera[2] * 1000 - meiaAltura, camera[1] * 1000 + meiaLargura, camera[2] * 1000 + meiaAltura)
+            return true
+        }
+        override fun irPara(mapa: MapaEscala, x: Float, y: Float) {
+            val k = pixelsPorMm(mapa)
+            if (k <= 0f) return
+            controlesEscala?.fecharLista()
+            NativeVulkanBridge.nativePocTransform(handle, (camera[1] * 1000 - x) * k, (camera[2] * 1000 - y) * k, 1f, 0f, 0f)
+            cameraMexida()
         }
         override fun soltarPonto() {
             if (handle != 0L) NativeVulkanBridge.nativePocShowFlow(handle, -1f, false)

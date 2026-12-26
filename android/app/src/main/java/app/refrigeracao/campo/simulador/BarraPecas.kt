@@ -29,6 +29,7 @@ internal class BarraPecas(contexto: Context, private val saida: Saida) : LinearL
         fun esconder()
         fun circuito()
         fun estados(de: View)
+        fun seguir()
         fun peca(id: String)
     }
 
@@ -40,6 +41,13 @@ internal class BarraPecas(contexto: Context, private val saida: Saida) : LinearL
     }
     private val circuito = lateral("Circuito", "Circuito inteiro") { saida.circuito() }
     private val estados: View = lateral("Estados", "Estados do refrigerante") { saida.estados(it) }
+    private val seguir = EstiloEscala.texto(contexto, "Seguir", 12f).apply {
+        gravity = Gravity.CENTER
+        maxLines = 1
+        setPadding(dp(contexto, 12), dp(contexto, 4), dp(contexto, 12), dp(contexto, 4))
+        isFocusable = true
+        setOnClickListener { saida.seguir() }
+    }
     private var pecas: List<PecaBarra> = emptyList()
     private var escolhida = ""
 
@@ -53,10 +61,13 @@ internal class BarraPecas(contexto: Context, private val saida: Saida) : LinearL
         addView(circuito, LayoutParams(JUSTO, dp(contexto, 56)))
         addView(rolavel, LayoutParams(0, CHEIO, 1f))
         addView(estados, LayoutParams(JUSTO, dp(contexto, 56)))
+        addView(seguir, LayoutParams(JUSTO, dp(contexto, 56)).apply { leftMargin = dp(contexto, 4) })
+        seguindo(false)
     }
 
     fun mostrar(novas: List<PecaBarra>, comEstados: Boolean) {
         estados.visibility = if (comEstados) View.VISIBLE else View.GONE
+        seguir.visibility = estados.visibility
         if (novas == pecas) return
         pecas = novas
         fila.removeAllViews()
@@ -66,6 +77,14 @@ internal class BarraPecas(contexto: Context, private val saida: Saida) : LinearL
                 setOnClickListener { saida.peca(p.id) }
             }, LayoutParams(0, CHEIO, 1f))
         }
+    }
+
+    /** O botao azul: comeca a acompanhar o refrigerante, ou para onde ele esta. */
+    fun seguindo(sim: Boolean) {
+        seguir.text = if (sim) "Parar" else "Seguir"
+        seguir.contentDescription = if (sim) "Parar de seguir o refrigerante" else "Seguir o refrigerante"
+        seguir.background = EstiloEscala.fundo(context, if (sim) EstiloEscala.CAIXA else EstiloEscala.AZUL, if (sim) EstiloEscala.ACESO else Color.TRANSPARENT, 12)
+        seguir.setCompoundDrawablesWithIntrinsicBounds(null, Icone(if (sim) Icone.Forma.PAUSA else Icone.Forma.TOCAR, dp(context, 18)), null, null)
     }
 
     /** `inteiro`: a tela ja mostra o circuito todo. */

@@ -121,7 +121,7 @@ describe('APK antigo', () => {
     expect(apkDoDesenho(192)).toBe(APK_COM_DESENHO_ATUAL);
     expect(apkDoDesenho(182)).toBe(0); // aí o aviso é o do motor
     expect(apkDoDesenho(194)).toBe(APK_COM_DESENHO_ATUAL);
-    expect(apkDoDesenho(195)).toBe(0);
+    expect(apkDoDesenho(196)).toBe(0);
     expect(apkDoDesenho(0)).toBe(0); // navegador
   });
 

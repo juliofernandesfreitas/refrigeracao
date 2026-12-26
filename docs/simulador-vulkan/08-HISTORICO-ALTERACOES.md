@@ -836,3 +836,14 @@ O proprietário autorizou só a análise documental e geométrica do Maneurop MT
 - **Não verificado:** S25 Ultra.
 - **Não mudou:** Canvas 2D, compressor, BCCT, perfis e acessórios.
 - **Próximo passo:** teste do proprietário no aparelho; depois, a solenoide, com autorização.
+
+---
+
+## [Seguir o refrigerante e mapa pequeno, só no Vulkan] — 2026-12-26
+
+- **Autorização do proprietário:** começar este item ("já começar o próximo sem pedir minha permissão"). Depois: "Pode publicar o 0.1.196 também quando terminar".
+- **Feito:** botão "Seguir" na barra e mapa pequeno ([`26`](./26-REAVALIACAO-GRAFICA.md) §19). Entrada 0.1.196 em `novidades.ts` (conferir o número ao publicar).
+- **Verificado:** testes do app e do motor; telas nativas fotografadas no computador, também com tela pequena e letra grande.
+- **Não verificado:** S25 Ultra (toque no mapa, FPS seguindo o refrigerante).
+- **Não mudou:** Canvas 2D, compressor e BCCT.
+- **Próximo passo:** comparar o normal com o defeito.

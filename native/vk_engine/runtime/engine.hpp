@@ -59,7 +59,7 @@ struct EngineMetrics {
     EngineState state = EngineState::Idle;
 };
 
-/** Enquadramento do ultimo quadro desenhado (para os testes). */
+/** Enquadramento do ultimo quadro desenhado (mapa pequeno e testes). */
 struct ViewState {
     float zoom = 1.0F;
     float x = 0.0F, y = 0.0F;  // ponto do mundo no meio da area livre
