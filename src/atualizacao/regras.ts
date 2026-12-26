@@ -5,7 +5,7 @@
  *   { "versao": 1764862800, "data": "2026-12-04T15:40:00Z", "pacote": "atualizacao/app-1764862800.zip", "checksum": "<sha256>", "apkMinimo": 0 }
  * "versao" é a hora do commit (segundos), igual no site e no APK montados do mesmo commit.
  * "checksum" é o SHA-256 (hex) do .zip: o atualizador do APK (@capgo/capacitor-updater 8.5x) recusa baixar sem ele.
- * "apkMinimo" é o número do APK (o N de 0.2.N; até o 192, 0.1.N) que o pacote precisa; sobe só quando muda algo nativo.
+ * "apkMinimo" é o número do APK (o N de 0.1.N) que o pacote precisa; sobe só quando muda algo nativo.
  */
 export interface InfoVersao {
   versao: number;
@@ -46,12 +46,9 @@ export function numeroApk(nomeNativo: string | undefined | null): number {
   return m ? Number(m[1]) : 0;
 }
 
-/** Primeiro APK com o nome 0.2.N (pedido do Júlio). O N continua o mesmo contador: o Android só atualiza se ele subir. */
-export const APK_0_2 = 193;
-
 /** Nome da versão do APK N, igual ao do arquivo publicado (apk.yml). */
 export function nomeApk(n: number): string {
-  return `0.${n >= APK_0_2 ? 2 : 1}.${n}`;
+  return `0.1.${n}`;
 }
 
 /** Primeiro APK que traz a parte nativa do visualizador de projetos. Abaixo dele, só instalando o APK novo. */

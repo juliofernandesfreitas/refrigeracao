@@ -229,7 +229,7 @@ Formalizadas em [`05-DECISOES-TECNICAS.md`](./05-DECISOES-TECNICAS.md) (ADR-001 
 
 **Atual (2026-12-26):** aguardar o proprietário conferir a vista definitiva do visor e do filtro e escolher a posição no circuito: ele decidiu por um trecho deitado, com três caminhos em imagem ([`27`](./27-VISOR-E-FILTRO.md) §2.1, §9.1 e §10). As etapas C a E só começam com autorização. O texto abaixo é da etapa anterior.
 
-**Frente dos sete componentes:** válvula, bulbo e equalização no motor ([`29`](./29-VALVULA-DE-EXPANSAO.md) §8). Aguardar a autorização do proprietário para o APK 0.2.193 e o teste no aparelho. As entregas 2 a 5 ([`28`](./28-SETE-COMPONENTES.md) §7) dependem de autorização própria.
+**Frente dos sete componentes:** válvula, bulbo e equalização no motor ([`29`](./29-VALVULA-DE-EXPANSAO.md) §8). Aguardar a autorização do proprietário para o APK 0.1.193 e o teste no aparelho. As entregas 2 a 5 ([`28`](./28-SETE-COMPONENTES.md) §7) dependem de autorização própria.
 
 **Testar o fluido novo no S25 Ultra, com o APK oficial 0.1.190**, publicado com autorização do proprietário.
 

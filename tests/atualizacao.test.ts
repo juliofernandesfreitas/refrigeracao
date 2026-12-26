@@ -109,13 +109,12 @@ describe('APK antigo', () => {
     expect(apkDosRecursos(0)).toBe(0); // navegador, ou número desconhecido
   });
 
-  it('da 193 em diante o nome é 0.2.N, igual ao do apk.yml, e o número continua sendo lido', () => {
-    expect([nomeApk(192), nomeApk(193)]).toEqual(['0.1.192', '0.2.193']);
-    expect(numeroApk('0.2.193')).toBe(193);
+  it('o nome do APK é igual ao do apk.yml', () => {
+    expect(nomeApk(193)).toBe('0.1.193');
+    expect(numeroApk(nomeApk(193))).toBe(193);
     const yml = readFileSync(new URL('../.github/workflows/apk.yml', import.meta.url), 'utf8');
-    expect(yml).toContain('VERSAO_NOME: 0.2.${{ github.run_number }}');
-    expect(yml).toContain('Refrigeracao-0.2.${{ github.run_number }}.apk');
-    expect(yml).not.toContain('0.1.${{');
+    expect(yml).toContain('VERSAO_NOME: 0.1.${{ github.run_number }}');
+    expect(yml).toContain('Refrigeracao-0.1.${{ github.run_number }}.apk');
   });
 
   it('Atualizações avisa quando só falta o APK do desenho novo', () => {
@@ -127,7 +126,7 @@ describe('APK antigo', () => {
 
   it('o link é o arquivo publicado em Releases', () => {
     expect(linkDoApk(139)).toBe('https://github.com/juliofernandesfreitas/refrigeracao/releases/download/apk-139/Refrigeracao-0.1.139.apk');
-    expect(linkDoApk(193)).toBe('https://github.com/juliofernandesfreitas/refrigeracao/releases/download/apk-193/Refrigeracao-0.2.193.apk');
+    expect(linkDoApk(193)).toBe('https://github.com/juliofernandesfreitas/refrigeracao/releases/download/apk-193/Refrigeracao-0.1.193.apk');
   });
 
   it('acha o APK oficial mais novo nas Releases, sem pegar ramo de teste nem o relógio', () => {

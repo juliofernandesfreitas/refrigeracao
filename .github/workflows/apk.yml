@@ -89,9 +89,8 @@ jobs:
       - name: Monta o APK
         working-directory: android
         env:
-          # O 0.2 também está em nomeApk (src/atualizacao/regras.ts); mudar os dois juntos.
           VERSAO_CODIGO: ${{ github.run_number }}
-          VERSAO_NOME: 0.2.${{ github.run_number }}
+          VERSAO_NOME: 0.1.${{ github.run_number }}
           # Chave própria do app (repositório privado; para a Play Store usar uma chave guardada nos segredos).
           ANDROID_CHAVE_ARQUIVO: chave-app.keystore
           ANDROID_CHAVE_APELIDO: refrigeracao
@@ -100,15 +99,15 @@ jobs:
           chmod +x gradlew
           set -o pipefail
           ./gradlew assembleRelease --no-daemon 2>&1 | tee -a "$RUNNER_TEMP/montagem.log"
-          cp app/build/outputs/apk/release/app-release.apk "../Refrigeracao-0.2.${{ github.run_number }}.apk"
+          cp app/build/outputs/apk/release/app-release.apk "../Refrigeracao-0.1.${{ github.run_number }}.apk"
 
       - name: Publica em Releases
         env:
           GH_TOKEN: ${{ github.token }}
         run: |
-          gh release create "apk-${{ github.run_number }}" "Refrigeracao-0.2.${{ github.run_number }}.apk" \
+          gh release create "apk-${{ github.run_number }}" "Refrigeracao-0.1.${{ github.run_number }}.apk" \
             --target "${{ github.sha }}" \
-            --title "Refrigeração 0.2.${{ github.run_number }}" \
+            --title "Refrigeração 0.1.${{ github.run_number }}" \
             --notes "APK gerado do commit ${{ github.sha }} (ramo ${{ github.ref_name }})." \
             ${{ github.ref_name != 'main' && '--prerelease' || '' }}
 
