@@ -34,7 +34,16 @@ RESERVATORIO = {
     'z_pescador': (24.0, 'P', 'ponta do pescador'), 'z_entrada': (88.0, 'P', 'entrada, na altura da saída do condensador do desenho'),
     'tubo': (40.0, 'P', 'tubos no dobro do tamanho, como os do circuito'), 'parede': (4.0, 'E', 'espessura'),
 }
+# Vertical, para unidade condensadora: Rotamil TLU140V05 (14 l), catálogo de tanques de líquido, p. 11.
+RESERVATORIO_VERTICAL = {
+    'A': (468.0, 'F', 'altura do corpo'), 'D': (219.0, 'F', 'diâmetro do corpo'), 'aba': (3.5, 'E', 'ressalto das tampas'),
+    'parede': (3.0, 'E', 'espessura'), 'z_entrada': (92.0, 'P', 'entrada lateral, embaixo'), 'entrada': (22.2, 'P', 'tubo de entrada'),
+    'saida': (22.2, 'P', 'tubo pescador e saída'), 'z_pescador': (16.0, 'P', 'ponta do pescador'), 'valvula': (1.35, 'P', 'aumento da válvula e do plugue para leitura'),
+}
 NOMES = {
+    'reservatorio_vertical.corpo': 'Corpo', 'reservatorio_vertical.pescador': 'Tubo pescador', 'reservatorio_vertical.valvula': 'Válvula de serviço (Rotalock)',
+    'reservatorio_vertical.capa': 'Capa da haste', 'reservatorio_vertical.tomada': 'Tomada de pressão', 'reservatorio_vertical.fusivel': 'Plugue fusível',
+    'reservatorio_vertical.entrada': 'Entrada de líquido', 'reservatorio_vertical.porca': 'Porca Rotalock',
     'separador.corpo': 'Carcaça', 'separador.camara': 'Câmara de óleo', 'separador.divisoria': 'Divisória', 'separador.malha': 'Concentrador de óleo',
     'separador.boia': 'Boia', 'separador.alavanca': 'Alavanca da boia', 'separador.agulha': 'Agulha', 'separador.sede': 'Sede do retorno de óleo',
     'separador.conexao_oleo': 'Conexão de retorno de óleo', 'separador.entrada': 'Entrada de vapor', 'separador.saida': 'Saída de vapor',
@@ -45,7 +54,8 @@ NOMES = {
     'reservatorio.entrada': 'Entrada de líquido', 'reservatorio.seguranca': 'Válvula de segurança', 'reservatorio.pes': 'Pés',
 }
 MOVEIS = ('separador.boia', 'separador.alavanca', 'separador.agulha')
-INTEIRAS = MOVEIS + ('separador.suporte_boia', 'separador.malha', 'reservatorio.seguranca', 'reservatorio.valvula')
+INTEIRAS = MOVEIS + ('separador.suporte_boia', 'separador.malha', 'reservatorio.seguranca', 'reservatorio.valvula') + tuple(
+    f'reservatorio_vertical.{n}' for n in ('valvula', 'capa', 'tomada', 'fusivel', 'porca'))
 PIVO = (42.0, 58.0)          # eixo da alavanca da boia (x, z)
 BOIA = (-12.0, 78.0)
 
@@ -159,6 +169,40 @@ def reservatorio():
     return m
 
 
+def reservatorio_vertical():
+    """Cilindro em pé, tampas com ressalto, válvula de serviço no centro da tampa e entrada de cobre na lateral."""
+    m = Montagem('reservatorio_vertical', RESERVATORIO_VERTICAL)
+    p = m.p
+    H, R, a, e, ze, k = p('A'), p('D') / 2, p('aba'), p('parede'), p('z_entrada'), p('valvula')
+    re, rs, topo = p('entrada') / 2, p('saida') / 2, H - 14
+    tampa = [(R, H - 40), (R + a, H - 38), (R + a, H - 16), (R + a - 3, H - 11), (R - 3, H - 9), (R - 14, H - 12), (R - 26, H - 13), (R - 34, H - 4), (R - 48, H), (0, H)]
+    base = [(0, 9), (R - 30, 9), (R - 22, 0), (R + a - 3, 0), (R + a, 4), (R + a, 26), (R, 28)]
+    fora = revolucao(base + tampa)
+    dentro = revolucao([(0, 9 + e), (R - 28, 9 + e), (R - 20, 4 + e), (R - e, 5 + e), (R - e, H - 15), (R - 14, H - 12 - e), (R - 26, H - 13 - e), (R - 36, H - 4 - e), (R - 50, H - e), (0, H - e)])
+    luva = cilindro(V(0, 0, H - 1), V(0, 0, H + 16), 17 * k)
+    bucha = cilindro(V(-R - 13, 0, ze), V(-R + 5, 0, ze), re + 7)
+    pf = V(52, 34, 0)
+    fus = cilindro(V(pf.x, pf.y, H - 3), V(pf.x, pf.y, H + 9), 9 * k)
+    corpo = fora.fuse(luva).fuse(bucha).fuse(fus).cut(dentro)
+    corpo = corpo.cut(cilindro(V(0, 0, H - 20), V(0, 0, H + 20), rs + 0.02)).cut(cilindro(V(-R - 20, 0, ze), V(-R + 20, 0, ze), re + 0.02))
+    m.juntar('reservatorio_vertical.corpo', corpo, 'preto', 'F')
+    m.juntar('reservatorio_vertical.entrada', cilindro(V(-R - 46, 0, ze), V(-R + 12, 0, ze), re, re - 1.6), 'cobre', 'P')
+    zp = p('z_pescador')
+    m.juntar('reservatorio_vertical.pescador', cilindro(V(0, 0, zp), V(0, 0, H + 15), rs, rs - 1.6), 'cobre', 'P')
+    z0 = H + 16.05
+    m.juntar('reservatorio_vertical.porca', poligono_regular(V(0, 0, z0), V(0, 0, z0 + 15 * k), 19 * k), 'aco', 'P')
+    z1 = z0 + 15 * k + 0.05
+    b = 15 * k
+    bloco = cq.Solid.makeBox(2 * b, 2 * b, 34 * k, V(-b, -b, z1)).fuse(cilindro(V(b - 1, 0, z1 + 20 * k), V(b + 20 * k, 0, z1 + 20 * k), 11.5 * k)) \
+        .fuse(cilindro(V(-b - 12 * k, 0, z1 + 20 * k), V(-b + 1, 0, z1 + 20 * k), 9 * k))
+    m.juntar('reservatorio_vertical.valvula', bloco, 'niquel', 'P')
+    m.juntar('reservatorio_vertical.capa', poligono_regular(V(-b - 12 * k - 0.05, 0, z1 + 20 * k), V(-b - 36 * k, 0, z1 + 20 * k), 11.5 * k, 8), 'borracha', 'P')
+    tz = z1 + 11 * k
+    m.juntar('reservatorio_vertical.tomada', poligono_regular(V(0, -b - 0.05, tz), V(0, -b - 9 * k, tz), 8.5 * k).fuse(cilindro(V(0, -b - 9 * k, tz), V(0, -b - 16 * k, tz), 5 * k)), 'latao_fosco', 'P')
+    m.juntar('reservatorio_vertical.fusivel', poligono_regular(V(pf.x, pf.y, H + 9.05), V(pf.x, pf.y, H + 9 + 9 * k), 9.5 * k).fuse(cilindro(V(pf.x, pf.y, H + 9 + 9 * k), V(pf.x, pf.y, H + 9 + 17 * k), 6 * k)), 'latao', 'P')
+    return m
+
+
 def acumulador_completo():
     m, xm = acumulador()
     cesto = revolucao([(0, 3.9), (6, 3.9), (6, 12.0), (5.4, 12.0), (5.4, 4.5), (0, 4.5)], (xm, 0)).cut(m.pecas['acumulador.tubo_u'].solido)
@@ -169,5 +213,5 @@ def acumulador_completo():
     return m
 
 
-CONSTROI = {'separador': separador, 'acumulador': acumulador_completo, 'reservatorio': reservatorio}
+CONSTROI = {'separador': separador, 'acumulador': acumulador_completo, 'reservatorio': reservatorio, 'reservatorio_vertical': reservatorio_vertical}
 MEIA = Corte(prisma([(-300, -300), (900, -300), (900, 0), (-300, 0)], -100, 500), [(V(0, 0, 0), V(0, 1, 0))])

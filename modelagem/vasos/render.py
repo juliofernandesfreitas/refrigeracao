@@ -19,10 +19,11 @@ from mathutils import Matrix, Vector
 import blender as b
 
 S, CENA, mat = b.S, b.CENA, b.material
-QUADRO, PX = {'separador': ((-100, 92, -6, 270), 6), 'acumulador': ((-72, 72, -24, 336), 6), 'reservatorio': ((-24, 552, -16, 258), 4), 'solenoide': ((-60, 76, -18, 82), 14)}[PECA]
+QUADRO, PX = {'separador': ((-100, 92, -6, 270), 6), 'acumulador': ((-72, 72, -24, 336), 6), 'reservatorio': ((-24, 552, -16, 258), 4), 'reservatorio_vertical': ((-160, 120, -6, 560), 4), 'solenoide': ((-60, 76, -18, 82), 14)}[PECA]
 M = {
     'pintura_sep': mat('p_sep', (0.012, 0.21, 0.19), 0.35, 0.28, verniz=0.6), 'pintura_acu': mat('p_acu', (0.035, 0.11, 0.40), 0.35, 0.28, verniz=0.6),
     'pintura_res': mat('p_res', (0.10, 0.13, 0.19), 0.45, 0.26, verniz=0.6),
+    'preto': mat('p_preto', (0.022, 0.024, 0.028), 0.25, 0.24, verniz=0.8), 'niquel': mat('v_niquel', (0.20, 0.205, 0.21), 0.75, 0.42), 'latao_fosco': mat('v_latao_f', (0.42, 0.24, 0.045), 0.8, 0.42),
     'latao': mat('v_latao', (0.83, 0.54, 0.15), 1.0, 0.27), 'cobre': mat('v_cobre', (0.90, 0.40, 0.20), 1.0, 0.22, bump=0.03, escala=50),
     'inox': mat('v_inox', (0.70, 0.73, 0.77), 1.0, 0.24), 'aco': mat('v_aco', (0.36, 0.45, 0.60), 1.0, 0.28), 'aco_escuro': mat('v_escuro', (0.10, 0.11, 0.13), 1.0, 0.35),
     'agulha': mat('v_agulha', (0.88, 0.80, 0.55), 1.0, 0.14), 'boia': mat('v_boia', (0.72, 0.78, 0.88), 1.0, 0.5),
@@ -31,7 +32,7 @@ M = {
     'capa': mat('v_capa', (0.16, 0.18, 0.21), 0.0, 0.42), 'azul': mat('v_azul', (0.01, 0.12, 0.55), 0.0, 0.32, verniz=0.4), 'escuro': mat('v_caixa', (0.035, 0.04, 0.05), 0.0, 0.42),
     'malha': mat('v_malha', (0.62, 0.66, 0.72), 1.0, 0.35), 'tela': mat('v_tela', (0.78, 0.74, 0.62), 1.0, 0.35),
 }
-CORTE = {'pintura': mat('w_aco', (0.30, 0.37, 0.48), 0.55, 0.45), 'cobre': mat('w_cobre', (0.62, 0.20, 0.07), 0.3, 0.5), 'inox': mat('w_inox', (0.42, 0.48, 0.57), 0.5, 0.45),
+CORTE = {'preto': mat('w_preto', (0.30, 0.37, 0.48), 0.55, 0.45), 'pintura': mat('w_aco', (0.30, 0.37, 0.48), 0.55, 0.45), 'cobre': mat('w_cobre', (0.62, 0.20, 0.07), 0.3, 0.5), 'inox': mat('w_inox', (0.42, 0.48, 0.57), 0.5, 0.45),
          'latao': mat('w_latao', (0.55, 0.30, 0.05), 0.3, 0.5), 'prato': mat('w_prato', (0.62, 0.68, 0.78), 0.4, 0.4), 'enrolamento': mat('w_enrol', (0.62, 0.17, 0.04), 0.5, 0.45),
          'capa': mat('w_capa', (0.30, 0.33, 0.38), 0.0, 0.5), 'escuro': mat('w_caixa', (0.10, 0.115, 0.14), 0.0, 0.5)}
 
