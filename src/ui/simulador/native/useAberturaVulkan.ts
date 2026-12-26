@@ -1,17 +1,16 @@
 /**
- * Entrada de laboratorio do simulador em Vulkan (V0.2). So aparece no APK que desenha a mesma versao de cena,
- * com GPU compativel; o simulador do app continua no Canvas 2D.
+ * Abertura do simulador em Vulkan, usada pela escolha da tela cheia. So abre no APK que desenha a mesma versao
+ * de cena, com GPU compativel; sem isso, o Canvas 2D continua valendo e a tela diz o motivo.
  */
 import { useEffect, useRef, useState } from 'preact/hooks';
 import type { AcessoriosComerciais, CircuitDiagramState } from '../../../core/simulador';
 import { useTemaCanvas } from '../canvas/RefrigerationCanvas';
 import { pedidoDoSimulador } from './cenaVulkan';
 import { useApkInstalado } from '../../../atualizacao/apkInstalado';
-import { BaixarApk } from '../../BaixarApk';
 import { criarInteracaoVulkan } from './inspecaoVulkan';
 import {
   abrirInspecaoVulkan, abrirSimuladorVulkan, atualizarSimuladorVulkan, fecharPocVulkan, mostrarCartaoVulkan,
-  situacaoSimuladorVulkan, useMotorSimulador,
+  situacaoSimuladorVulkan, useMotorSimulador, type SituacaoSimuladorVulkan,
 } from './ponteVulkan';
 
 interface Props {
@@ -23,7 +22,18 @@ interface Props {
   aoMudar: (aberta: boolean) => void;
 }
 
-export function AbrirSimuladorVulkan({ estado, acessorios, titulo, cliente, aoMudar }: Props) {
+export interface AberturaVulkan {
+  readonly situacao: SituacaoSimuladorVulkan;
+  /** Número do APK instalado (0 quando não se sabe). */
+  readonly apk: number;
+  readonly abrindo: boolean;
+  readonly aberta: boolean;
+  /** Por que a última abertura terminou; vazio sem falha. */
+  readonly falha: string;
+  readonly abrir: () => Promise<void>;
+}
+
+export function useAberturaVulkan({ estado, acessorios, titulo, cliente, aoMudar }: Props): AberturaVulkan {
   const motor = useMotorSimulador();
   const apk = useApkInstalado();
   const [falha, definirFalha] = useState('');
@@ -57,19 +67,6 @@ export function AbrirSimuladorVulkan({ estado, acessorios, titulo, cliente, aoMu
       // A cena nova não coube no formato: fica a anterior.
     }
   }, [aberta, estado, acessorios, tema, titulo]);
-
-  const situacao = situacaoSimuladorVulkan(motor, apk);
-  if (situacao.tipo === 'nada') return null;
-  if (situacao.tipo !== 'disponivel') {
-    return (
-      <div class="simulador-vulkan-lab">
-        <h3>Simulador em Vulkan (Lab)</h3>
-        {situacao.tipo === 'precisa-apk'
-          ? <BaixarApk instalado={apk} preciso={situacao.preciso} />
-          : <p class="ajuda">Não está disponível neste aparelho: {situacao.motivo}.</p>}
-      </div>
-    );
-  }
 
   const abrir = async () => {
     definirFalha('');
@@ -107,13 +104,5 @@ export function AbrirSimuladorVulkan({ estado, acessorios, titulo, cliente, aoMu
     }
   };
 
-  return (
-    <div class="simulador-vulkan-lab">
-      <button type="button" class="botao botao-secundario" disabled={abrindo} onClick={() => void abrir()}>Abrir simulador em Vulkan (Lab)</button>
-      <p class="ajuda">Mostra esta montagem e este cenário em tela cheia, desenhados pela placa de vídeo. Os dados são os mesmos do simulador.</p>
-      {falha && (
-        <p class="ajuda" role="alert">O simulador em Vulkan foi encerrado ({falha}). Continue no simulador desta tela.</p>
-      )}
-    </div>
-  );
+  return { situacao: situacaoSimuladorVulkan(motor, apk), apk, abrindo, aberta, falha, abrir };
 }

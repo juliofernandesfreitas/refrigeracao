@@ -288,4 +288,33 @@ A BMA450 foi escolhida por ter capacidade próxima à do compressor (13,6 kW em 
 
 **Outras montagens** (geladeira, parafuso, transporte): cada uma precisa das próprias medidas antes de receber escala. A escala da câmara fria não serve para elas.
 
-**Situação:** imagem para aprovação. Nada implementado no app. Os scripts da montagem são descartáveis.
+**Situação:** aprovada pelo proprietário em 2026-12-26 ("Aprovar e programar"); ver §14.
+
+---
+
+## 14. Tela cheia em escala no app (Canvas 2D)
+
+**Autorização:** "Aprovar e programar" (2026-12-26). Sem APK, sem merge. Plano: [`planos/2026-12-26-tela-cheia-em-escala.md`](planos/2026-12-26-tela-cheia-em-escala.md).
+
+![Tela cheia no app, captura do Chromium](propostas-26/app-tela-cheia.jpg)
+
+![Compressor aproximado, na mesma cena](propostas-26/app-tela-cheia-perto.jpg)
+
+**Onde fica:** Consulta → Simulador → Laboratório: escolha **Canvas 2D / Vulkan** e botão **Abrir em tela cheia**. O modo Ao vivo e o Diagnóstico não mudaram.
+
+**Como funciona**
+
+- **Escala:** posições em milímetros em `src/ui/simulador/escala/arranjoEscala.ts`; medidas, fonte e classe em `medidas.ts`. Nenhum equipamento é aumentado; só os tubos têm o dobro da grossura.
+- **Sempre deitada:** com o celular em pé ou o giro travado, a tela é girada 90° e o toque acompanha.
+- **Toque:** a câmera aproxima e centraliza; compressor, fluido e ventiladores não param nem recomeçam. Pinça, arrasto e "Circuito inteiro" também funcionam.
+- **Compressor hermético:** cada peça é posta pelo ângulo do virabrequim (WebGL2), sem sequência de quadros. Velocidade de 0,05 a 8 voltas por segundo; pausado, gira à mão. Refrigerante, óleo e nomes ligam e desligam.
+- **Fluido:** fase, título e cor vêm da BCCT para o mesmo trecho; a posição na tela é do simulador. As partículas são ilustrativas.
+- **Ficha da peça:** textos da BCCT, medida com a origem e o que é real ou ilustrativo na animação.
+
+**Limites**
+
+- **Hermético só nesta tela.** O perfil da câmara fria continua semi-hermético na BCCT; o menu "Compressor" volta a ele, com o desenho antigo na caixa de 314 × 400 mm (a confirmar).
+- **Só a câmara fria tem escala.** As outras montagens abrem com o desenho quadrado e o aviso "Sem escala".
+- **"Vulkan" ainda abre a cena anterior** (sem escala e sem este compressor), até a P2.
+- Sem WebGL2, o compressor aparece parado e a tela avisa.
+- Quadros por segundo e aparência no S25 Ultra: **não medidos**.

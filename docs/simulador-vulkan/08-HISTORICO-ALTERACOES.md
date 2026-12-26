@@ -549,3 +549,14 @@ O proprietário autorizou só a análise documental e geométrica do Maneurop MT
 - **Entregue ([`26`](./26-REAVALIACAO-GRAFICA.md) §13):** montagem em escala com medidas publicadas, fontes e lista do que é estimado.
 - **Não verificado:** altura da evaporadora e medida da serpentina do condensador no desenho do fabricante; nada roda no app.
 - **Próximo passo:** aprovação da imagem e autorização para implementar.
+
+---
+
+## [Tela cheia horizontal em escala: Canvas 2D no app (P1)] — 2026-12-26
+
+- **Autor:** Claude Code, com autorização do proprietário ("Aprovar e programar"). Sem APK, sem merge, BCCT intacta.
+- **Entregue ([`26`](./26-REAVALIACAO-GRAFICA.md) §14):** `src/ui/simulador/escala/` (medidas, arranjo, câmera, desenho, compressor MTZ80 por ângulo, tela cheia, ficha); escolha Canvas 2D / Vulkan no Laboratório; `AbrirSimuladorVulkan.tsx` virou `useAberturaVulkan.ts`, sem o botão antigo; imagens próprias e scripts em `modelagem/movel/` e `modelagem/render/trocador.py`.
+- **Verificado:** `npm test` 1348/1348; `npm run build` (tipos e Vite); no Chromium, tela em pé e deitada, os sete cenários por teste e cinco por captura, os dois compressores, toque, zoom, pausa, giro à mão, Voltar (primeiro volta ao circuito inteiro, depois fecha), nenhum desenho depois de fechar e aparelho sem WebGL2.
+- **Não verificado:** aparelho real, 120 FPS, consumo, pinça com dois dedos reais, abertura do Vulkan pela nova escolha no Android.
+- **Dívida:** a entrada em `src/ui/novidades.ts` fica para a integração à `main`, com o número do APK.
+- **Próximo passo:** P2 (a mesma cena no motor Vulkan).

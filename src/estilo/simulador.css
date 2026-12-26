@@ -217,3 +217,81 @@
     --proporcao-circuito: 25 / 27;
   }
 }
+
+/* ---------- Tela cheia horizontal, em escala ---------- */
+.simulador-tela-cheia { display: flex; flex-wrap: wrap; align-items: center; gap: var(--e2); padding: 0 6px var(--e3); }
+.simulador-tela-cheia .botao { flex: 1 1 170px; }
+.simulador-tela-cheia .ajuda { flex-basis: 100%; }
+.simulador-motor { display: inline-flex; flex: 1 1 200px; padding: 4px; border-radius: var(--raio-pilula); background: var(--cor-campo); box-shadow: inset 0 0 0 1.5px var(--cor-borda-campo); }
+.simulador-motor button {
+  flex: 1; min-height: 44px; padding: 0 12px; border: 0; border-radius: var(--raio-pilula); background: none; color: var(--cor-tinta);
+  font-size: var(--fs-legenda); font-weight: var(--fw-forte); white-space: nowrap;
+}
+.simulador-motor button[aria-pressed="true"] { background: var(--cor-tinta); color: var(--cor-sobre-tinta); }
+
+body.com-tela-cheia { overflow: hidden; }
+.tc-fundo { position: fixed; inset: 0; z-index: 1000; background: #000; overflow: hidden; outline: none; color: #E7ECF1; }
+/* As bordas seguras acompanham o giro: com a tela girada, o alto do celular fica à esquerda do desenho. */
+.tc {
+  --esq: env(safe-area-inset-left, 0px); --dir: env(safe-area-inset-right, 0px); --alto: env(safe-area-inset-top, 0px); --pe: env(safe-area-inset-bottom, 0px);
+  position: absolute; left: 0; top: 0; transform-origin: 0 0; font-size: 14px; user-select: none; -webkit-user-select: none;
+}
+.tc-girada { --esq: env(safe-area-inset-top, 0px); --dir: env(safe-area-inset-bottom, 0px); --alto: env(safe-area-inset-right, 0px); --pe: env(safe-area-inset-left, 0px); }
+.tc-canvas { position: absolute; inset: 0; width: 100%; height: 100%; touch-action: none; display: block; }
+.tc-carregando { position: absolute; inset: 0; display: grid; place-items: center; margin: 0; color: #A7B1BE; }
+.tc-topo, .tc-base {
+  position: absolute; left: calc(12px + var(--esq)); right: calc(12px + var(--dir)); display: flex; align-items: center; gap: 8px; pointer-events: none;
+}
+.tc-topo { top: calc(6px + var(--alto)); justify-content: space-between; z-index: 3; }
+.tc-base { bottom: calc(4px + var(--pe)); z-index: 2; }
+.tc-base-estreita { right: calc(36% + var(--dir)); }
+.tc-topo > *, .tc-base > * { pointer-events: auto; }
+/* Telas mais curtas: só o valor escolhido, sem o nome do menu */
+.tc-compacta .tc-menu-rotulo:not(.sempre) { display: none; }
+.tc-grupo { display: flex; gap: 8px; }
+.tc-botao, .tc-segmento {
+  border: 1px solid #334155; border-radius: 999px; background: rgba(17, 26, 43, 0.9); color: #E7ECF1; font-weight: 600; white-space: nowrap;
+}
+.tc-botao { position: relative; min-height: 34px; padding: 0 13px; font-size: 13.5px; }
+/* O botão é baixo para não cobrir o circuito; a área de toque passa dele. */
+.tc-botao::after, .tc-segmento button::after { content: ''; position: absolute; inset: -6px 0; }
+.tc-segmento { display: inline-flex; padding: 3px; }
+.tc-segmento button { position: relative; min-height: 28px; padding: 0 12px; border: 0; border-radius: 999px; background: none; color: #A7B1BE; font-size: 13.5px; font-weight: 600; }
+.tc-segmento button[aria-pressed="true"] { background: #1F6FD6; color: #fff; }
+.tc :is(button, input):focus-visible { outline: 2px solid #67E8F9; outline-offset: 2px; }
+.tc-menu { position: relative; }
+.tc-menu-rotulo { margin-right: 6px; color: #94A3B8; font-weight: 500; }
+.tc-lista { position: absolute; left: 0; top: calc(100% + 6px); margin: 0; padding: 5px; list-style: none; min-width: 210px; border: 1px solid #334155; border-radius: 14px; background: #0F172A; box-shadow: 0 12px 32px rgba(0, 0, 0, 0.6); }
+.tc-lista button { width: 100%; min-height: 40px; padding: 0 12px; border: 0; border-radius: 10px; background: none; color: #E7ECF1; text-align: left; font-size: 14.5px; }
+.tc-lista button[aria-pressed="true"] { background: #1F6FD6; color: #fff; font-weight: 700; }
+.tc-liga[aria-pressed="false"] { opacity: 0.55; }
+.tc-gas[aria-pressed="true"] { border-color: #67E8F9; }
+.tc-oleo[aria-pressed="true"] { border-color: #E9B800; }
+.tc-nomes[aria-pressed="true"] { border-color: #E7ECF1; }
+.tc-pausa { min-width: 88px; }
+.tc-regua { display: flex; align-items: center; gap: 10px; min-height: 34px; padding: 0 14px; border: 1px solid #334155; border-radius: 999px; background: rgba(17, 26, 43, 0.9); font-size: 13.5px; font-variant-numeric: tabular-nums; flex: 1 1 0; min-width: 0; max-width: 420px; margin-left: auto; }
+.tc-regua span { flex: none; min-width: 80px; }
+.tc-regua input { flex: 1; min-width: 60px; accent-color: #67E8F9; }
+.tc-ficha {
+  position: absolute; top: calc(50px + var(--alto)); right: calc(12px + var(--dir)); bottom: calc(12px + var(--pe)); width: 33%; z-index: 2;
+  display: flex; flex-direction: column; border: 1px solid #334155; border-radius: 16px; background: rgba(15, 23, 42, 0.96); overflow: hidden;
+}
+.tc-ficha-topo { display: flex; align-items: center; justify-content: space-between; gap: 8px; padding: 6px 6px 4px 14px; font-size: 16px; }
+.tc-x { flex: none; width: 40px; height: 40px; border: 0; border-radius: 20px; background: none; color: #E7ECF1; font-size: 24px; line-height: 1; }
+.tc-ficha-corpo { overflow-y: auto; overscroll-behavior: contain; touch-action: pan-x pan-y; padding: 0 14px 12px; user-select: text; -webkit-user-select: text; }
+.tc-ficha-corpo p { margin: 0 0 10px; line-height: 1.42; color: #CBD5E1; }
+.tc-ficha-corpo p > b { display: block; color: #fff; }
+.tc-status { padding: 8px 10px; border-radius: 10px; }
+.tc-ficha-corpo .tc-status.critico { background: #5B1420; color: #FFE1E4; }
+.tc-ficha-corpo .tc-status.atencao { background: #4A3205; color: #FFE8B0; }
+.tc-cilindro { display: grid; grid-template-columns: auto 1fr; align-items: center; gap: 2px 10px; margin-bottom: 8px; }
+.tc-cilindro > span:first-of-type { text-align: right; color: #67E8F9; }
+.tc-curso { grid-column: 1 / -1; height: 6px; border-radius: 3px; background: #1E293B; overflow: hidden; }
+.tc-curso i { display: block; height: 100%; background: #67E8F9; transform-origin: 0 0; }
+.tc-aviso { position: absolute; left: 50%; bottom: calc(52px + var(--pe)); transform: translateX(-50%); z-index: 4; max-width: 62%; padding: 10px 16px; border: 1px solid #475569; border-radius: 14px; background: #0F172A; box-shadow: 0 12px 32px rgba(0, 0, 0, 0.6); line-height: 1.4; }
+.tc-aviso p { margin: 0; }
+.tc-sem-escala { position: absolute; inset: 50px 0 0; display: flex; justify-content: center; }
+/* O canvas quadrado não sabe que a tela girou: aqui ele só mostra */
+.tc-quadrado { pointer-events: none; }
+.tc-nota { position: absolute; left: calc(16px + var(--esq)); top: 50%; transform: translateY(-50%); width: 20%; margin: 0; line-height: 1.4; color: #A7B1BE; }
+.tc-nota b { display: block; color: #E7ECF1; }

@@ -23,10 +23,10 @@ Arquitetura aprovada: **Alternativa C Refinada** ([`02`](./02-ARQUITETURA-VULKAN
 
 ## 3. Etapa Atual e Última Atividade Concluída
 
-**Atualizado em 2026-12-26 (UTC). Nada em execução; nenhuma implementação autorizada.**
+**Atualizado em 2026-12-26 (UTC). Em execução: tela cheia em escala, autorizada pelo proprietário ("Aprovar e programar").**
 
 > [!IMPORTANT]
-> **Reavaliação gráfica: prévia revisada (revisão 2) pronta, aguardando aprovação do proprietário** ([`26`](./26-REAVALIACAO-GRAFICA.md) §11; próxima ação no §14). Nada implementado.
+> **Tela cheia horizontal em escala: P1 (Canvas 2D) implementada na branch; P2 (a mesma cena no Vulkan) em seguida** ([`26`](./26-REAVALIACAO-GRAFICA.md) §14; próxima ação no §14 deste arquivo). Sem APK, sem merge, sem teste em aparelho.
 
 | Onde | O que tem |
 |---|---|
@@ -43,6 +43,7 @@ Arquitetura aprovada: **Alternativa C Refinada** ([`02`](./02-ARQUITETURA-VULKAN
 | 2B.4-A1 a A3, compressor MTZ80-9VI: análise, concepção e propostas | concluídas; proposta híbrida escolhida | [`18`](./18-COMPRESSOR-MTZ80-9VI.md) a [`21`](./21-PROPOSTAS-VISUAIS-A3.md) |
 | 2B.4-B, vista em camadas do compressor de referência (M1 a M5) | implementada no motor e no app; **reprovada pelo proprietário na aparência** (2026-12-26); substituição proposta no [`26`](./26-REAVALIACAO-GRAFICA.md) | [`23`](./23-PREVIA-2B4B.md) a [`25`](./25-VISTA-EM-CAMADAS-NO-MOTOR.md) |
 | 2B.4-B M6, APK de teste 26122523 | testado no S25 Ultra: **não satisfez** na qualidade gráfica e na apresentação do compressor; desempenho não relatado | [`06`](./06-VALIDACAO-E-TESTES.md) |
+| Tela cheia em escala, P1 (Canvas 2D, escolha do motor, compressor hermético animado) | implementada; sem teste em aparelho | [`26`](./26-REAVALIACAO-GRAFICA.md) §14 |
 | 2B.4-C a E, 2B.5 a 2B.9, 2C | não iniciadas, não autorizadas | [plano](./planos/2026-12-25-v02-parte2b.md) |
 
 O modo Ao vivo no Vulkan segue **adiado sem data**.
@@ -212,18 +213,20 @@ Formalizadas em [`05-DECISOES-TECNICAS.md`](./05-DECISOES-TECNICAS.md) (ADR-001 
 
 ## 14. Próxima Ação Exata
 
-**Aguardar a aprovação do proprietário para a prévia revisada ([`26`](./26-REAVALIACAO-GRAFICA.md) §11).** Ele testou o APK 26122523 no S25 Ultra e não ficou satisfeito com a qualidade gráfica nem com a apresentação do compressor. A análise, a arquitetura, as prévias e o plano (E1 a E8) estão prontos; **nada foi implementado**.
+**P2 da tela em escala: levar a mesma cena ao motor Vulkan** ([plano](./planos/2026-12-26-tela-cheia-em-escala.md)). Autorizada pelo proprietário em 2026-12-26 ("Aprovar e programar"), sem APK e sem merge.
 
 Para quem assumir:
 
-1. Ler este arquivo e o [`26`](./26-REAVALIACAO-GRAFICA.md). Conferir `git fetch`, `git log` e o PR 176.
-2. Em 2026-12-26 ele testou a primeira prévia, não ficou satisfeito e pediu a **revisão 2** (`26` §11), já entregue como prévia. Decidido por ele: o hermético é **opção selecionável** e os perfis padrão da BCCT não mudam; sem CFD nem motor científico novo. Conferir se ele aprovou a revisão 2 e se autorizou a E1.
-3. Fazer uma etapa por vez, cada uma com autorização própria. O traçado dos tubos do circuito está em `src/core/` (BCCT): ver `26` §11.4 antes da E4.
+1. Ler este arquivo, o [`26`](./26-REAVALIACAO-GRAFICA.md) §13 e §14 e o plano. Conferir `git fetch`, `git log` e o PR 176.
+2. Os dados do arranjo já estão prontos em `src/ui/simulador/escala/` (`arranjoEscala.ts`, `medidas.ts`, `mtz80/cinematica.ts`): o Vulkan usa os mesmos, sem copiar números.
+3. O motor hoje entende imagem só na vista de inspeção: a cena passa para a versão 4 (imagens no circuito). A versão 3 ainda não foi publicada no app oficial.
+4. Até lá, a escolha "Vulkan" abre a cena anterior, sem escala.
+
+Decidido por ele: equipamentos em escala; hermético como **opção selecionável**, sem mudar os perfis da BCCT; sem CFD nem motor científico novo.
 
 **Decisões que ficam com o proprietário:**
 
-0. Tela cheia horizontal **em escala real** ([`26`](./26-REAVALIACAO-GRAFICA.md) §13): aprovar a imagem. As opções A e B do §12 foram recusadas; nenhuma peça pode ser aumentada fora da escala.
-1. Aprovar a prévia da revisão 2 ([`26`](./26-REAVALIACAO-GRAFICA.md) §11) e autorizar a E1.
+1. APK de teste para ver a tela cheia no S25 Ultra.
 2. Merge do PR 177 (só a correção do giro; publica o app e o APK). Se sair antes do 176, subir `APK_COM_SIMULADOR_VULKAN` (§13).
 3. PR 157 (relatório da `REV-07`).
 4. Uso do nome Danfoss Maneurop MTZ80-9VI, a verificar antes de distribuir ([`24`](./24-TEXTOS-INSPECAO.md) §4).
@@ -264,7 +267,7 @@ allprojects { troca(buildscript.repositories); troca(repositories) }
 Regras gerais de autorização em [`AGENTS.md`](../../AGENTS.md). Autorizações anteriores, já cumpridas: [`10`](./10-COORDENACAO-CHATGPT.md) §6 e [`08`](./08-HISTORICO-ALTERACOES.md).
 
 **Sem autorização no momento:**
-- implementação decorrente da reavaliação gráfica (§14), V0.2 **2B.4-C a E**, **2B.5 a 2B.9** e **2C**, o modo Ao vivo no Vulkan (adiado sem data), partes seguintes da V0.1, renderização avançada, **Vulkan Compute**, 3D novo e **motores científicos**;
+- V0.2 **2B.4-C a E**, **2B.5 a 2B.9** e **2C**, o modo Ao vivo no Vulkan (adiado sem data), partes seguintes da V0.1, renderização avançada, **Vulkan Compute**, 3D novo e **motores científicos**;
 - merge na `main`, APK (de produção ou de teste) e Releases;
 - alterar o `apk.yml`, ou o comportamento da BCCT, do BLE ou do Wear OS;
 - reiniciar o projeto, simplificar a arquitetura ou descartar funcionalidades;
