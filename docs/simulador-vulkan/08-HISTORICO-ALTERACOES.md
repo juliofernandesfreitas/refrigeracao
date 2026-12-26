@@ -505,3 +505,15 @@ O proprietário autorizou só a análise documental e geométrica do Maneurop MT
 - **Não repetido:** `npm run build`, `ctest` e Gradle (o código não mudou; a CI os cobre).
 - **Atualizados:** `03` §1.1, `04`, `06`, `09` (estado, testes, limitações gráficas em §10.1, pendências e próxima ação), `10`, e a situação de `23`, `25` e dos planos da 2B e da 2B.4-B.
 - **Sem** código, APK, merge, publicação ou implementação nova.
+
+---
+
+## [Reavaliação gráfica: análise e proposta] — 2026-12-26
+
+- **Autor:** Claude Code, a pedido do proprietário: só análise, arquitetura, propostas visuais e plano. **Somente documentos e imagens.**
+- **Relato dele:** APK 26122523 testado no S25 Ultra; não satisfez na qualidade gráfica e na apresentação do compressor. Pediu o compressor funcionando no circuito desde a abertura e o toque que só aproxima.
+- **Proposta ([`26`](./26-REAVALIACAO-GRAFICA.md)):** corte em quarto visto pela bissetriz dos cilindros, em projeção ortográfica, com peças 2D independentes, luz pré-calculada e contorno vetorial, dentro da cena do circuito. Plano de E1 a E8.
+- **Verificado:** a geometria atual gera a vista; peças montadas contra o render completo em θ = 210° (posições coincidem; sombreado difere no topo dos pistões e no vão do rotor); protótipo no Chromium com o circuito e o toque do Canvas 2D, sem erros de página; `npm test` 1320/1320; CI de `53d384a` aprovada.
+- **Não verificado:** nada no motor Vulkan nem no aparelho; memória é cálculo; 120 FPS não medidos; só uma posição comparada.
+- **Scripts de prova:** descartáveis, fora do repositório. O `npm run build` não foi repetido (nenhum código mudou).
+- **Próximo passo:** as três decisões do proprietário (`26` §10).

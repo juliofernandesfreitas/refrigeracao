@@ -26,7 +26,7 @@ Arquitetura aprovada: **Alternativa C Refinada** ([`02`](./02-ARQUITETURA-VULKAN
 **Atualizado em 2026-12-26 (UTC). Nada em execução; nenhuma implementação autorizada.**
 
 > [!IMPORTANT]
-> **Próxima etapa, definida pelo proprietário: reavaliação da qualidade gráfica e da interação do simulador 2D em Vulkan** (§14). Não iniciada.
+> **Reavaliação gráfica: proposta pronta, aguardando aprovação do proprietário** ([`26`](./26-REAVALIACAO-GRAFICA.md), §14). Nada implementado.
 
 | Onde | O que tem |
 |---|---|
@@ -41,8 +41,8 @@ Arquitetura aprovada: **Alternativa C Refinada** ([`02`](./02-ARQUITETURA-VULKAN
 | 2B.3, toque, moldura, cartão e inspeção | implementada | [`17`](./17-TOQUE-E-INSPECAO.md) |
 | Correção do giro | implementada e **confirmada no aparelho**; também isolada no PR 177, para a `main` | [`06`](./06-VALIDACAO-E-TESTES.md) |
 | 2B.4-A1 a A3, compressor MTZ80-9VI: análise, concepção e propostas | concluídas; proposta híbrida escolhida | [`18`](./18-COMPRESSOR-MTZ80-9VI.md) a [`21`](./21-PROPOSTAS-VISUAIS-A3.md) |
-| 2B.4-B, vista em camadas do compressor de referência (M1 a M5) | implementada no motor e no app; **sem relato de aparelho** | [`23`](./23-PREVIA-2B4B.md) a [`25`](./25-VISTA-EM-CAMADAS-NO-MOTOR.md) |
-| 2B.4-B M6, APK de teste 26122523 | gerado e entregue; **sem relato registrado** | [`06`](./06-VALIDACAO-E-TESTES.md) |
+| 2B.4-B, vista em camadas do compressor de referência (M1 a M5) | implementada no motor e no app; **reprovada pelo proprietário na aparência** (2026-12-26); substituição proposta no [`26`](./26-REAVALIACAO-GRAFICA.md) | [`23`](./23-PREVIA-2B4B.md) a [`25`](./25-VISTA-EM-CAMADAS-NO-MOTOR.md) |
+| 2B.4-B M6, APK de teste 26122523 | testado no S25 Ultra: **não satisfez** na qualidade gráfica e na apresentação do compressor; desempenho não relatado | [`06`](./06-VALIDACAO-E-TESTES.md) |
 | 2B.4-C a E, 2B.5 a 2B.9, 2C | não iniciadas, não autorizadas | [plano](./planos/2026-12-25-v02-parte2b.md) |
 
 O modo Ao vivo no Vulkan segue **adiado sem data**.
@@ -109,7 +109,7 @@ Telas do simulador entram no HTML offline: rodar `montar.mjs` antes do PR.
 | `ctest` (lavapipe, *Validation Layers*) | 9/9 em 2026-12-25 |
 | CI `simulador.yml` em `ff88893` | aprovada nas duas execuções ([51866336727](https://github.com/juliofernandesfreitas/refrigeracao/actions/runs/51866336727), [51866339252](https://github.com/juliofernandesfreitas/refrigeracao/actions/runs/51866339252)): testes web e nativos, HTML offline, Android (compilação, testes, lint) e auditoria das bibliotecas |
 | CI em `69978ba` | as duas execuções constam como **canceladas**; vale a de `ff88893`, que só muda documentos |
-| Aparelho | **sem relato registrado** sobre o APK 26122523 |
+| Aparelho | APK 26122523 testado pelo proprietário: não satisfez na aparência; sem medição de desempenho |
 
 **APK de teste atual:** `Refrigeração-Vulkan-V0.2-Parte2B4B-TESTE.apk`, `versionCode` 26122523, de `69978ba`, "Refrigeração Vulkan" (`.vulkanteste`), SHA-256 `ec8b7b1fa2fafd11e9542f58b7c9a70f4180f0b0844c96bba7f0e3ace3b0e8ab`. Entregue ao proprietário; o arquivo não fica no repositório. Dados e roteiro no [`06`](./06-VALIDACAO-E-TESTES.md).
 
@@ -137,7 +137,7 @@ Telas do simulador entram no HTML offline: rodar `montar.mjs` antes do PR.
 
 ### 10.1 Limitações gráficas e de interação conhecidas
 
-Ponto de partida da reavaliação (§14). Vêm dos documentos e da leitura do código; **não são opinião do proprietário nem resultado de teste no aparelho**.
+Ponto de partida da reavaliação (§14). Vêm dos documentos e da leitura do código; **não são opinião do proprietário nem resultado de teste no aparelho**; o relato dele está no [`26`](./26-REAVALIACAO-GRAFICA.md) §1.
 
 **Circuito (cena versão 3)**
 
@@ -212,19 +212,17 @@ Formalizadas em [`05-DECISOES-TECNICAS.md`](./05-DECISOES-TECNICAS.md) (ADR-001 
 
 ## 14. Próxima Ação Exata
 
-**Reavaliação da qualidade gráfica e da interação do simulador 2D em Vulkan**, definida pelo proprietário em 2026-12-26 e **ainda não iniciada**. Ele não detalhou os critérios nem o motivo: não presumir.
+**Aguardar a aprovação do proprietário para a proposta do [`26`](./26-REAVALIACAO-GRAFICA.md).** Ele testou o APK 26122523 no S25 Ultra e não ficou satisfeito com a qualidade gráfica nem com a apresentação do compressor. A análise, a arquitetura, as prévias e o plano (E1 a E8) estão prontos; **nada foi implementado**.
 
-Para quem assumir, possivelmente outro modelo em outra conversa:
+Para quem assumir:
 
-1. Ler este arquivo; depois [`17`](./17-TOQUE-E-INSPECAO.md) e [`25`](./25-VISTA-EM-CAMADAS-NO-MOTOR.md), e outros só se precisar. Conferir `git fetch`, `git log` e o PR 176.
-2. Perguntar ao proprietário o que ele viu no APK 26122523 e o que quer melhorar primeiro: aparência do circuito, vista do compressor, toque, cartão, textos ou navegação.
-3. Avaliar o que existe, a partir da §10.1 e do relato dele, separando o que é visto no aparelho, o que é visto no computador e o que é leitura de código.
-4. Apresentar opções com prévia em imagem **antes** de mudar qualquer desenho, e esperar a escolha dele.
-5. Implementar só depois de autorização própria. A reavaliação não autoriza código, APK, merge nem a 2B.4-C em diante.
+1. Ler este arquivo e o [`26`](./26-REAVALIACAO-GRAFICA.md). Conferir `git fetch`, `git log` e o PR 176.
+2. Conferir o que ele decidiu: acabamento (A, B ou C), onde o MTZ80 aparece (§7 do `26`) e se autorizou a E1.
+3. Fazer uma etapa por vez, cada uma com autorização própria. Mudar a montagem da câmara fria mexe em `src/core/` (BCCT): só com aprovação expressa e teste.
 
 **Decisões que ficam com o proprietário:**
 
-1. Testar o APK 26122523 e relatar (roteiro no [`06`](./06-VALIDACAO-E-TESTES.md)).
+1. As três decisões do [`26`](./26-REAVALIACAO-GRAFICA.md) §10.
 2. Merge do PR 177 (só a correção do giro; publica o app e o APK). Se sair antes do 176, subir `APK_COM_SIMULADOR_VULKAN` (§13).
 3. PR 157 (relatório da `REV-07`).
 4. Uso do nome Danfoss Maneurop MTZ80-9VI, a verificar antes de distribuir ([`24`](./24-TEXTOS-INSPECAO.md) §4).

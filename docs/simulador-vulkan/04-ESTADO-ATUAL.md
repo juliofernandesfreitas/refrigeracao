@@ -1,7 +1,7 @@
 # 04 — Estado Atual do Projeto
 
 **Última atualização:** 2026-12-26 (passagem de coordenação)  
-**Agora (2026-12-26):** V0.2 2A, 2B.1 a 2B.3 e 2B.4-B (M1 a M6) em `feat/simulador-vulkan`, fora da `main`; último código `69978ba`; APK de teste 26122523 entregue, sem relato registrado do aparelho. **Próxima etapa: reavaliação da qualidade gráfica e da interação do simulador 2D em Vulkan**, não iniciada. Estado completo, limitações e pendências: [`09`](./09-HANDOFF.md) §3, §10.1, §13 e §14.  
+**Agora (2026-12-26):** V0.2 2A, 2B.1 a 2B.3 e 2B.4-B (M1 a M6) em `feat/simulador-vulkan`, fora da `main`; último código `69978ba`; APK de teste 26122523 testado pelo proprietário, que não ficou satisfeito com a aparência do compressor. **Proposta gráfica pronta, aguardando aprovação** ([`26`](./26-REAVALIACAO-GRAFICA.md)); nada implementado. Estado completo, limitações e pendências: [`09`](./09-HANDOFF.md) §3, §10.1, §13 e §14.  
 **Antes (2026-12-25):** V0.2 2A, atualização dinâmica da cena (ADR-018), em `feat/simulador-vulkan`; modo Ao vivo no Vulkan adiado sem data ([`03`](./03-PLANO-IMPLEMENTACAO.md) §1.1). Estado vigente: [`09`](./09-HANDOFF.md). O texto abaixo é o registro anterior.  
 **Agente responsável pelo checkpoint:** Claude Code  
 **Branch ativa:** `feat/simulador-vulkan`  

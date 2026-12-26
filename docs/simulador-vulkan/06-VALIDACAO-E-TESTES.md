@@ -336,4 +336,4 @@ Sobre `ff88893`, cujo código é o de `69978ba` (o do APK 26122523). Nenhum cód
 | CI `simulador.yml` | aprovada: [51866336727](https://github.com/juliofernandesfreitas/refrigeracao/actions/runs/51866336727) e [51866339252](https://github.com/juliofernandesfreitas/refrigeracao/actions/runs/51866339252) |
 | `npm run build` e `ctest` 9/9 | de 2026-12-25; não repetidos |
 
-**Não verificado:** a 2B.4-B em aparelho. Não há relato registrado sobre o APK 26122523.
+**Não verificado:** a 2B.4-B em aparelho. Não havia relato sobre o APK 26122523 até este registro. **Relato de 2026-12-26:** testado pelo proprietário no S25 Ultra; não satisfez na qualidade gráfica e na apresentação do compressor ([`26`](26-REAVALIACAO-GRAFICA.md)). Desempenho não relatado.

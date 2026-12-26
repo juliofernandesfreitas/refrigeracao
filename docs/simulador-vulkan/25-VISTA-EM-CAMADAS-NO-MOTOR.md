@@ -90,7 +90,7 @@ A meta de 120 FPS continua sendo a diretriz. Uma vista são de 3 a 10 quadrados 
 
 ## 4. O que falta
 
-1. **M6:** APK de teste 26122523 autorizado e entregue (2026-12-25); **falta o relato do aparelho** ([`06`](06-VALIDACAO-E-TESTES.md)).
+1. **M6:** APK de teste 26122523 autorizado e entregue (2026-12-25); testado pelo proprietário em 2026-12-26, que não ficou satisfeito com a aparência ([`26`](26-REAVALIACAO-GRAFICA.md)) ([`06`](06-VALIDACAO-E-TESTES.md)).
 2. Ao integrar à `main`: entrada em `novidades.ts` e número do APK.
 3. Marca: ver [`24`](24-TEXTOS-INSPECAO.md) §4 antes de distribuir.
 

@@ -1,0 +1,180 @@
+# 26 · Reavaliação gráfica: o compressor dentro do circuito
+
+**Data:** 2026-12-26 · **Situação:** proposta, **aguardando aprovação do proprietário**. Só documento e imagens: nenhum código, APK, merge ou publicação.
+**Origem:** o proprietário testou o APK 26122523 no S25 Ultra e **não ficou satisfeito com a qualidade gráfica nem com a apresentação do compressor**.
+
+## 1. O que ele pediu
+
+- Simulador 2D sofisticado, detalhado, realista e com fundamento científico.
+- Compressor funcionando **no circuito** desde a abertura.
+- Tocar no compressor só aproxima e centraliza a câmera, com suavidade, como no Canvas 2D.
+- O mesmo mecanismo segue em movimento: sem trocar de cena, parar a animação ou abrir outra representação. Sem depender de "Ver mecanismo".
+- Fim da aparência de fotografia ampliada: peças 2D animáveis independentes, nitidez, profundidade, materiais e acabamento industrial.
+- Reaproveitar a geometria própria do MTZ80 e deixar o caminho aberto para o 3D, sem antecipá-lo.
+- Não reformular agora toda a navegação e os gestos; BCCT intacta; meta de 120 FPS sem declarar o que não foi medido.
+
+## 2. Análise: por que ficou assim
+
+Leitura do código em `53d384a`. Nenhuma medição no aparelho.
+
+| O que se vê | Causa |
+|---|---|
+| Dois compressores que não conversam | O circuito desenha um compressor com cápsulas e caixas (`equipamentosCena.ts`); o MTZ80 detalhado vive em outra cena, aberta pelo cartão (`openDetail`) |
+| Aparência de fotografia | O conjunto em corte é **uma imagem só**, em perspectiva, com a luz pronta e congelada em θ = 75°. Nada dentro dela se move |
+| Mecanismo separado do compressor | As peças móveis só existem na vista de cima. Nessa vista não aparecem motor, óleo nem silenciosos |
+| Perde nitidez ao ampliar | Imagem de 1080 px numa tela de 1440, e nenhum contorno independente dela |
+| Pode cintilar quando pequena | As texturas têm um só nível de tamanho (`mipLevels = 1`): reduzir a imagem para o tamanho do circuito pula pixels |
+| O toque abre em vez de aproximar | O motor mostra moldura e cartão; "Inspecionar" e "Ver por dentro" trocam a cena (`applyDetail`) e reposicionam a câmera (`setWorld`) |
+| A câmera nativa não sabe focar uma peça | `CameraMotion` tem inércia, duplo toque e restaurar. Falta "ir até esta caixa", que o Canvas tem (`focarCaixa`) |
+
+**O que serve e fica:** sólidos com identificadores estáveis e `poses(θ)`; forma "imagem" com atlas, toque por pixel e contorno; tabela de movimentos (128 posições por volta); câmera, gestos e ciclo de vida. O problema está na **vista escolhida** e na **separação das cenas**, não no motor.
+
+## 3. A vista que resolve
+
+![Corte em quarto, estilo recomendado](propostas-26/a-industrial.jpg)
+
+**Corte em quarto, visto de frente pela bissetriz dos cilindros, em projeção ortográfica.** Os cilindros do MTZ80 formam um V a 90° na horizontal. Retirando só o quarto entre eles e olhando a 45°, aparecem juntos: motor, eixo, virabrequim, bielas, **os dois pistões**, válvulas, silenciosos, molas e óleo.
+
+Vantagem técnica: em projeção ortográfica, o que era movimento em 3D vira operação 2D simples.
+
+| Peça | No espaço | Na tela | Exato? |
+|---|---|---|---|
+| Pistões | deslizam na horizontal | andam na horizontal, com 0,707 do curso (cos 45°) | sim |
+| Moente | gira em torno do eixo | vai e volta na horizontal | sim |
+| Eixo | gira sobre si | parado; só o canal de óleo anda | sim |
+| Biela | gira e desloca | cabeça e pé andam na horizontal; a haste encurta e alonga | cabeça e pé sim; haste quase |
+| Rotor | gira sobre si | desenho das barras corre sobre o cilindro | sim |
+| Braços e contrapeso | giram em torno do eixo | sequência curta de quadros | por quadro |
+
+Não é preciso desenhar em 3D, e nada é inventado para "parecer" que se move: posição e ordem vêm de `poses(θ)`.
+
+## 4. Arquitetura gráfica: opções
+
+| | A. Tudo vetorial | B. Tudo iluminado em tempo real | **C. Peças pré-iluminadas + contorno vetorial (recomendada)** |
+|---|---|---|---|
+| Como é | seções do OCCT viram malha 2D com degradês | cada peça leva cor, relevo e material; o *shader* calcula a luz | cada peça é uma imagem do Cycles, com o contorno guardado como campo de distância |
+| Nitidez | máxima | a da imagem | contorno nítido em qualquer zoom; textura com dois níveis de detalhe |
+| Realismo | ilustração técnica | bom, mas perde reflexos e sombras suaves | o mais alto: metal, sombra e reflexo calculados com calma, no computador |
+| Custo por quadro | geometria nova e outro *pipeline* | 3 a 4 leituras de textura por pixel | 1 a 2 leituras; *pipeline* atual |
+| Risco | alto | médio | baixo: usa a forma "imagem" que já existe |
+
+**Por que a luz pronta não repete o erro:** o que dava cara de fotografia era a cena inteira numa imagem só. Aqui cada peça é separada, e a luz não gira junto com ela.
+
+**Conferência feita (θ = 210°):** peças montadas (esquerda) contra o render completo (direita).
+
+![Peças montadas contra render completo](propostas-26/conferencia-210.jpg)
+
+- **As posições coincidem** a olho em todas as peças.
+- **O sombreado não é idêntico:** diferença média de 10,7 em 255, com 8 % dos pixels acima de 40. Ela se concentra no topo polido dos pistões, que espelha o que está perto, e na sombra do vão do rotor. Parte é ruído das poucas amostras.
+- **Correção prevista na E1:** duas imagens por pistão (perto e longe da válvula) misturadas pela posição, e acabamento menos espelhado. O canal de mistura já existe na tabela de movimentos.
+
+Reflexo calculado na hora (relevo por pixel) fica como etapa opcional, só se o ganho for visível.
+
+### Como fica por dentro
+
+```text
+CadQuery/OCCT ── identificadores, poses(θ), corte em quarto
+      │
+Blender/Cycles ── cor de cada peça · contorno · mapa de toque
+      │
+atlas único (2 níveis de detalhe, versões reduzidas) ── no APK
+      │
+cena do circuito (RSC1 v4) ── formas de hoje + formas "imagem" do compressor
+      │
+mesma cena, mesmo relógio, mesma câmera ── o toque só move a câmera
+```
+
+| Mudança no motor | Por quê |
+|---|---|
+| Formas de imagem na cena do circuito, com atlas pelo nome (`RSC1` versão 4) | hoje o formato recusa imagens no circuito |
+| Versões reduzidas das texturas (*mipmaps*) | compressor pequeno sem cintilar |
+| Quadro da sequência na tabela de movimentos (há um canal reservado) | braços e contrapeso |
+| Desenho enrolado em cilindro | rotor e canal de óleo |
+| Contorno por campo de distância | nitidez no zoom; é a técnica já usada nas letras |
+| "Ir até a caixa" em `CameraMotion` | mesma suavidade do Canvas (aproximação exponencial, τ = 0,12 s) |
+
+**Memória estimada (cálculo, não medição):** a 4 px/mm, que é a escala do compressor focado numa tela de 1440, são cerca de 5,2 milhões de pixels: 27 MiB sem compressão ou 6,7 MiB em ASTC 4×4, com as versões reduzidas. O nível de detalhe do mecanismo (8 px/mm) soma cerca de 1,2 MiB em ASTC. O suporte a ASTC no aparelho será consultado na abertura; sem ele, vai sem compressão. As duas vistas de hoje (conjunto e mecanismo) somam cerca de 14 MiB de cor.
+
+**120 FPS:** a proposta acrescenta poucas formas, mas várias camadas sobrepostas quando o compressor enche a tela. **O custo é desconhecido até medir no S25 Ultra**; se passar do orçamento de 8,3 ms, o primeiro corte é juntar as camadas fixas.
+
+**3D futuro:** sólidos, identificadores, `poses(θ)`, materiais e parâmetros são os mesmos. O corte em quarto e as imagens são só mais uma saída. Nenhuma linha de 3D entra agora.
+
+## 5. Propostas visuais
+
+Mesma geometria e mesma vista; muda o acabamento.
+
+| A. Industrial realista (**recomendada**) | B. Peça didática cortada | C. Cor por função |
+|---|---|---|
+| ![A](propostas-26/a-industrial.jpg) | ![B](propostas-26/b-didatica.jpg) | ![C](propostas-26/c-funcao.jpg) |
+| cada corte com o aspecto do próprio material | faces cortadas em vermelho | laranja no mecanismo, azul no rotor, vermelho na descarga, magenta nas válvulas, verde na suspensão |
+| mais sofisticada; menos imediata para leigo | leitura rápida do que foi cortado; o vermelho domina | mais didática; menos realista |
+
+A proposta C pode virar, mais tarde, um modo "cores por função" sobre a A. Não entra no plano agora.
+
+![No circuito e aproximado](propostas-26/circuito.jpg)
+
+**Protótipo descartável:** circuito, toque e câmera do Canvas 2D, com o desenho do compressor trocado. Serve para julgar aparência e movimento; não é o motor Vulkan e não mede desempenho. Página privada do proprietário: https://claude.ai/artifact/26hKF2ySCmfHiCU4ybuF9P
+
+**Limites das prévias:** os tubos do circuito encontram a carcaça no topo e na base, mas no MTZ80 as conexões ficam atrás, a 265 mm (sucção) e 74 mm (descarga); as barras claras do rotor são ilustrativas; pressostatos e etiquetas de alta e baixa foram afastados para o compressor maior caber, o que na E4 precisa de arranjo próprio em retrato e paisagem; não há gás em movimento nem abertura das válvulas; a passagem entre quadros do virabrequim ainda se nota de perto. O perfil da carcaça foi suavizado só na cópia de prova.
+
+## 6. Ciência: o que se pode afirmar
+
+- **Cinemático:** pistões, bielas e virabrequim, pela relação biela-manivela ([`19`](19-CONCEPCAO-MECANICA-MTZ80.md) §6), sobre medidas em parte propostas.
+- **Ilustrativo:** válvulas, gás, óleo em movimento, barras do rotor e cores.
+- **Câmera lenta, sempre declarada:** a animação dá cerca de 1 volta por segundo; o compressor real gira a 3500 rpm a 60 Hz.
+- **Origem das medidas:** externas do fabricante; internas estimadas, inferidas ou propostas (`parametros.json`). O cartão continua dizendo isso.
+- **BCCT:** nenhuma mudança. O desenho lê o estado do cenário (óleo, retorno de líquido, descarga quente), como hoje.
+
+## 7. Onde o MTZ80 aparece
+
+O MTZ80 é **alternativo hermético** comercial (R-404A entre outros, [`18`](18-COMPRESSOR-MTZ80-9VI.md)). Nenhuma montagem pronta do app combina com ele:
+
+| Montagem | Compressor no app | MTZ80 serve? |
+|---|---|---|
+| Câmara fria de resfriados | alternativo semi-hermético | só se a construção mudar para hermético |
+| Geladeira doméstica | alternativo hermético | **não**: é um compressor de outro porte |
+| Demais | rotativo, parafuso, aberto, semi-hermético | não |
+
+Trocar o desenho sem trocar o compressor seria mostrar uma coisa e nomear outra. Opções:
+
+1. **Recomendada:** a câmara fria passa a abrir com alternativo **hermético**. É mudança de uma palavra em `src/core/simulador/model/equipmentPreset.ts`, que pertence à BCCT: **exige aprovação expressa e teste**. O semi-hermético continua disponível no seletor.
+2. Deixar a montagem como está: o MTZ80 só aparece quando a pessoa escolhe "Hermético" numa montagem comercial.
+
+A geladeira mantém o desenho atual nas duas opções.
+
+## 8. Toque
+
+| Gesto | Hoje | Proposta |
+|---|---|---|
+| Toque no compressor | moldura e cartão; "Inspecionar" e "Ver por dentro" abrem outra cena | a câmera aproxima e centraliza acima de um cartão compacto; o mecanismo continua |
+| Toque com o compressor aproximado | — | destaca a peça tocada (contorno) e o cartão mostra o texto dela |
+| Toque fora, "×" ou voltar | tira a moldura | fecha o cartão, como hoje; "Centralizar" volta ao circuito inteiro |
+| Pinça, arrasto, duplo toque | — | sem mudança |
+
+No compressor, os botões "Inspecionar" e "Ver por dentro" deixam de aparecer. Nas outras peças nada muda agora.
+
+## 9. Plano em etapas pequenas
+
+Cada etapa pede autorização própria, termina com teste e deixa o app funcionando.
+
+| Etapa | Entrega | Como se confere | Mexe em |
+|---|---|---|---|
+| **E1. Vista e peças** | corte em quarto no modelo, perfis suaves, peças separadas, atlas e mapa de toque | peças montadas comparadas com o render inteiro em 8 posições; movimento contra `poses(θ)` | `modelagem/` |
+| **E2. Imagens no circuito** | cena versão 4 com imagens, versões reduzidas das texturas | testes no lavapipe com Validation Layers; as cenas atuais idênticas | `native/`, serializador |
+| **E3. Movimento** | quadros do virabrequim e desenho enrolado do rotor | imagens do motor contra as do E1 | `native/` |
+| **E4. Compressor no circuito** | MTZ80 funcionando desde a abertura, tubos ligados nas conexões certas, óleo e alertas do cenário | testes da cena; imagens em retrato, paisagem, claro e escuro | `src/ui/simulador/native/` |
+| **E5. Toque que aproxima** | "ir até a caixa", cartão compacto, sem troca de cena | teste de que tempo e cena não mudam no foco | motor, Kotlin, TS |
+| **→ APK de teste** | com autorização | aparência, toque e **medição de quadros e memória no S25 Ultra** | |
+| **E6. Nitidez no zoom** | contorno por campo de distância e nível de detalhe do mecanismo | comparação a 4× e 8× | `modelagem/`, `native/` |
+| **E7. Vida** (opcional) | reflexo que corre no metal, gás e óleo ilustrativos | prévia antes; custo medido | a definir |
+| **E8. Limpeza** | retirar a vista separada do MTZ80 e as imagens antigas do APK | testes e tamanho do APK | app e motor |
+
+O APK vem antes de E6 e E7 de propósito: se a direção não agradar no aparelho, o que se perde é pouco.
+
+**Freitas04:** útil em E1 e E6, para renderizar com muitas amostras em CUDA. Não foi usado nesta análise: as prévias saíram na CPU do ambiente em nuvem, cerca de 9 s por quadro do mecanismo. A leitura das regras da estação ficou bloqueada nesta sessão, e nada foi executado lá além de listar pastas e consultar a placa de vídeo.
+
+## 10. Decisões do proprietário
+
+1. Aprovar a vista em corte e o acabamento (A, B ou C).
+2. Escolher onde o MTZ80 aparece (§7): opção 1 ou 2.
+3. Autorizar a E1.
