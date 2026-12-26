@@ -106,10 +106,10 @@ void main(){
    li=mix(li,mix(cl,cv,.7),mi*.55*k*raso);}
   // ebulicao: cada ponto da parede quente solta uma bolha, que cresce, e arrastada e sobe
   if(G.z>.01){float pa=g<.3?1.-ay:1.-h,ca2=smoothstep(.42,.05,pa)*smoothstep(-.02,.03,pa);
-   for(int kf=0;kf<2;kf++){float ff=float(kf),ce=.17+.09*ff,xx=lm-t*min(vl,2.6)*(.16+.14*ff),c=floor(xx/ce),s1=ac(vec2(c,3.+ff*7.));
-    if(s1<G.z*.9){float vi=.7+.9*ac(vec2(c,8.+ff)),q0=fract(t*vi+s1*37.),rr=(.035+.060*s1)*sqrt(q0)*(1.+ff*.4);
-     vec2 d=vec2((xx-(c+.5)*ce)/(rr*(1.3+1.6*q0)),(pa-rr*(.8+1.3*q0))/rr);
-     float m=smoothstep(1.15,.45,length(d))*(1.-smoothstep(.75,1.,q0))*smoothstep(.0,.05,liq);
+   for(int kf=0;kf<2;kf++){float ff=float(kf),ce=.17+.09*ff,xx=lm,c=floor(xx/ce),s1=ac(vec2(c,3.+ff*7.));
+    if(s1<G.z*.9){float vi=.7+.9*ac(vec2(c,8.+ff)),q0=fract(t*vi+s1*37.),so=smoothstep(.55,1.,q0),rr=(.035+.060*s1)*sqrt(min(1.,q0*1.7))*(1.+ff*.4);
+     vec2 d=vec2((xx-(c+.35)*ce-ce*.45*so*so)/(rr*(1.1+1.8*so)),(pa-rr*(.8+2.2*so))/rr);
+     float m=smoothstep(1.15,.45,length(d))*(1.-smoothstep(.62,.98,q0))*smoothstep(.0,.05,liq);
      li=mix(li,mix(cl,cv,.85)+.18,m*.75);}}
    float rol=smoothstep(.35,.72,ru(vec2(u*1.2,pa*7.-t*.5)));li=mix(li,mix(cl,cv,.6),rol*ca2*.60*G.z);}
   float mL=clamp(liq/w+.5,0.,1.);
@@ -117,12 +117,11 @@ void main(){
   if(cheio<.5){float bor=exp(-pow(liq/max(.04,w*.9),2.))*smoothstep(0.,.02,L+E.y);f=mix(f,mix(cl,vec3(1),.74),bor*.85);
    f=mix(f,li*.72,.35*exp(-pow((liq-.10)/.05,2.))*mL);
    float es=smoothstep(.12,.6,gol)*exp(-pow((liq-.05)/.10,2.));f=mix(f,mix(cl,vec3(1),.66),es*.55*smoothstep(.35,.8,ru(vec2(u*1.3,h*6.+t*.4))));}
-  // condensacao: gotas nascem na parede fria, crescem paradas e escorrem ate o liquido
-  if(G.w>.01){for(int kf=0;kf<2;kf++){float ff=float(kf),ce=.40+.17*ff,cx=floor(lm/ce);for(int k=-2;k<2;k++){float c=cx+float(k),s1=ac(vec2(c,21.+ff*5.));if(s1>G.w*.95)continue;
-    float id=t*(.22+.25*ac(vec2(c,2.+ff)))+s1*53.,q0=fract(id),jit=ac(vec2(c,floor(id)+.5)),pg=smoothstep(0.,.6,q0),de=smoothstep(.55,1.,q0);de*=de;
-    float rr=(.055+.085*jit)*pg+.002;vec2 ct=vec2((c+.5+.6*(jit-.5))*ce+.5*de,mix(-.86+1.1*ac(vec2(c,floor(id)+9.)),1.1,de));
-    vec2 d=vec2(lm,h)-ct;d.y*=d.y<0.?1./(1.+1.6*de):1.;d/=rr;float ab=length(d),m=clamp((1.-ab)*rr/w+.5,0.,1.)*(1.-mL)*(1.-.75*faixa);
-    vec2 z=d+vec2(.3,.38);vec3 gg=cl*(.95-.35*smoothstep(.3,.9,ab))+cv*.18+vec3(1)*exp(-dot(z,z)*16.)+cl*.5*exp(-dot(d-vec2(.25,.45),d-vec2(.25,.45))*8.);f=mix(f,gg,m*.95);}}}
+  // condensacao: pelicula fina na parede fria, sem gotas escorrendo
+  if(G.w>.01){float fi=ru(vec2(u*.55,y*3.2+2.)),fo=ru(vec2(u*1.7+5.,y*6.));
+   float ve=smoothstep(.30,.75,.65*fi+.35*fo)*(.35+.65*ay*ay)*(1.-mL)*(1.-.6*faixa);
+   f=mix(f,mix(cl,cv,.42)*(.72+.45*fo),ve*.50*G.w);
+   f+=mix(cl,vec3(1),.7)*.16*G.w*(1.-mL)*smoothstep(.62,.9,fo)*ci;}
   // saida da valvula: jato que abre em cone
   if(E.x<.5&&G.x<1.e5){float j=(G.x-JO)/K;if(j>-1.&&j<9.){float ab2=.24+.14*max(j,0.),ne=ru(vec2(j*1.6-t*11.,y*7.)),nf=ru(vec2(j*4.2-t*19.,y*15.));
     float co=smoothstep(ab2+.10,ab2-.14,ay+.16*(ne-.5))*smoothstep(9.,1.5,j);f=mix(f,mix(vec3(.72,.92,1.),vec3(1),nf)*(.70+.42*nf),min(1.,co*(.80+.5*ne)*mix(1.25,.7,j/9.)));}}
@@ -213,7 +212,7 @@ function malha(){const c=D.cen[est.cen],fa=des(c.fase),ti=des(c.titulo),v=des(c.
  gl.bindVertexArray(vao);gl.bindBuffer(gl.ARRAY_BUFFER,vbo);gl.bufferData(gl.ARRAY_BUFFER,new Float32Array(o),gl.STATIC_DRAW)}
 const FR=[[2925,165,85,58],[2938,222,50,56],[3322,655,92,48],[3358,868,64,66],[3336,1050,104,162],[2680,1329,542,206],[696,1252,74,48],[1040,1438,42,56]],CIR=[[200,985],[200,1095],[1200,1120],[3390,1040],[3390,1222],[2601,1441]];
 const CAP=(f,x)=>f===0?['Vapor superaquecido, alta pressão','Só vapor quente, sem nenhuma gota. Saiu do compressor e ainda vai esfriar antes de condensar.']
-:f===1?(x>.85?['Condensação: começo','O vapor perde calor para o ar. As primeiras gotas viram uma película de líquido na parede do tubo.']:x>.2?['Condensação: vapor virando líquido','O líquido corre embaixo e o vapor em cima. O calor que sai é o da mudança de estado, então a temperatura quase não muda.']:['Condensação: últimas bolhas','Quase tudo já é líquido. As bolhas encolhem até sumir.'])
+:f===1?(x>.85?['Condensação: começo','O vapor perde calor para o ar. O líquido se forma como uma película fina na parede do tubo.']:x>.2?['Condensação: vapor virando líquido','O líquido corre embaixo e o vapor em cima. O calor que sai é o da mudança de estado, então a temperatura quase não muda.']:['Condensação: últimas bolhas','Quase tudo já é líquido. As bolhas encolhem até sumir.'])
 :f===2?['Líquido sub-resfriado, alta pressão','Só líquido, sem bolhas. É assim que ele deve chegar à válvula de expansão.']
 :f===3?['Líquido com bolhas (flash)','Falta líquido cheio na linha: parte já virou vapor antes da válvula, e o visor mostra bolhas.']
 :f===4?(x<.37?['Expansão: líquido virando mistura','A válvula derruba a pressão. Parte do líquido ferve na hora e esfria o restante.']:x<.82?['Evaporação: líquido fervendo','O líquido recebe o calor da câmara e forma bolhas. O calor muda o estado, então a temperatura quase não muda.']:['Evaporação: últimas gotas','Sobram uma película fina e gotas soltas, que secam até virar só vapor.'])

@@ -360,6 +360,8 @@ As duas imagens saem do motor Vulkan rodando no computador (lavapipe), não do a
 
 **Correção pedida pelo Júlio (as bolhas pareciam refrigerante de garrafa):** saíram as bolhas redondas, soltas e com contorno. No lugar, bolhas miúdas coladas na parede, que deslizam e se juntam, e bolsões de vapor irregulares, esticados pelo fluxo. Não voltar às bolhas redondas. Continua ilustrativo.
 
+**Segunda correção pedida pelo Júlio (bolhas escorrendo):** saíram as gotas que desciam pela parede do condensador; no lugar, uma película fina que corre com o fluxo. No evaporador, as bolhas miúdas nascem em pontos fixos, crescem e se soltam, sem andar em fila pela parede.
+
 **O que muda no desenho:** hoje o tubo tem uma cor só por trecho, com círculos e traços. Na proposta, líquido e vapor ocupam lugares separados no tubo: líquido embaixo nos trechos horizontais e película na parede, com ondas, golfadas, bolhas, gotas e névoa conforme a fase e o título.
 
 | Caminho | Resultado | Custo | Situação |
