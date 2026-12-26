@@ -15,6 +15,16 @@ export interface Novidade {
 
 export const NOVIDADES: readonly Novidade[] = [
   {
+    id: '2026-12-26 01:10',
+    versao: '0.1.189',
+    titulo: 'Atualizações: volta o número da versão e some o "APK instalado" em dia',
+    itens: [
+      'A primeira linha volta a dizer "Telas do app: versão 0.1.N", com a data embaixo.',
+      'Com o APK em dia, a tela não mostra mais o número do APK. Ele só aparece quando falta instalar um APK novo.',
+      'Não precisa instalar APK novo para receber esta versão.',
+    ],
+  },
+  {
     id: '2026-12-26 01:00',
     versao: '0.1.188',
     titulo: 'Simulador em escala com qualquer montagem',
