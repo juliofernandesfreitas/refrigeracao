@@ -376,6 +376,15 @@ REFSIM_JNI(jfloat, nativePocFlowPosition)(JNIEnv*, jobject, jlong handle) {
     return poc != nullptr ? poc->engine->flowPosition() : -1.0F;
 }
 
+REFSIM_JNI(jboolean, nativePocCamera)(JNIEnv* env, jobject, jlong handle, jfloatArray out) {
+    PocSession* poc = session(handle);
+    if (poc == nullptr || out == nullptr || env->GetArrayLength(out) < 3) return JNI_FALSE;
+    const refsim::runtime::ViewState v = poc->engine->view();
+    const jfloat values[3] = {v.zoom, v.x, v.y};
+    env->SetFloatArrayRegion(out, 0, 3, values);
+    return JNI_TRUE;
+}
+
 REFSIM_JNI(void, nativePocCloseDetail)(JNIEnv*, jobject, jlong handle) {
     if (PocSession* poc = session(handle)) poc->engine->closeDetail();
 }

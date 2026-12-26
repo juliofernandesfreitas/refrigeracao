@@ -812,3 +812,14 @@ O proprietário autorizou só a análise documental e geométrica do Maneurop MT
 - **Não mudou:** Canvas 2D, compressor e BCCT.
 - **Recusado pelo proprietário:** "Descubra o defeito" (treino).
 - **Próximo passo:** seguir o refrigerante com botão próprio e mapa pequeno do circuito; depois, comparar o normal com o defeito.
+
+---
+
+## [Seguir o refrigerante e mapa pequeno, só no Vulkan] — 2026-12-26
+
+- **Autorização do proprietário:** começar este item ("já começar o próximo sem pedir minha permissão"). A publicação dele não foi nomeada e pede autorização.
+- **Feito:** botão "Seguir" na barra e mapa pequeno ([`26`](./26-REAVALIACAO-GRAFICA.md) §19). Entrada 0.1.195 em `novidades.ts` (conferir o número ao publicar).
+- **Verificado:** testes do app e do motor; telas nativas fotografadas no computador, também com tela pequena e letra grande.
+- **Não verificado:** S25 Ultra (toque no mapa, FPS seguindo o refrigerante).
+- **Não mudou:** Canvas 2D, compressor e BCCT.
+- **Próximo passo:** publicar, se autorizado; depois, comparar o normal com o defeito.

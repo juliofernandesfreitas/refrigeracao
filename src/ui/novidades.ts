@@ -15,6 +15,16 @@ export interface Novidade {
 
 export const NOVIDADES: readonly Novidade[] = [
   {
+    id: '2026-12-26 18:30',
+    versao: '0.1.195',
+    titulo: 'Simulador em Vulkan: seguir o refrigerante e mapa pequeno',
+    itens: [
+      'Na tela cheia em Vulkan, o botão azul "Seguir" acompanha o refrigerante pelo circuito e conta o que acontece com ele. Com uma peça escolhida, começa na saída dela.',
+      'De perto, um mapa pequeno mostra que parte do circuito está na tela e onde o refrigerante está. Toque no mapa para ir a outro lugar.',
+      'O Canvas 2D não muda. Precisa do APK 0.1.195.',
+    ],
+  },
+  {
     id: '2026-12-26 16:30',
     versao: '0.1.194',
     titulo: 'Simulador em Vulkan: barra de peças, ajustes novos e tamanho da evaporadora',

@@ -18,7 +18,9 @@ data class MenuEscala(val id: String, val rotulo: String, val valor: String, val
 enum class AlertaPeca { NENHUM, ATENCAO, CRITICO }
 
 /** Peca da barra de baixo, na ordem do refrigerante. As cores sao as dele antes e depois da peca. */
-data class PecaBarra(val id: String, val nome: String, val imagem: String, val antes: Int, val depois: Int, val alerta: AlertaPeca)
+data class PecaBarra(val id: String, val nome: String, val imagem: String, val antes: Int, val depois: Int, val alerta: AlertaPeca,
+    /** Onde o refrigerante sai dela, em mm desde o compressor; negativo = a interface nao mandou. */
+    val saida: Float = -1f)
 
 /** Velocidade pronta da animacao, em voltas por segundo. */
 data class Velocidade(val nome: String, val voltas: Float)
@@ -36,7 +38,8 @@ data class TelaEscala(
     val pausada: Boolean,
     /** Mudancas de estado do refrigerante; nulo = a interface nao mandou. */
     val estados: EstadosEscala? = null,
-    val pecas: List<PecaBarra> = emptyList()
+    val pecas: List<PecaBarra> = emptyList(),
+    val mapa: MapaEscala? = null
 ) {
     companion object {
         private const val MAX_TEXTO = 60
@@ -71,11 +74,11 @@ data class TelaEscala(
                         "critical" -> AlertaPeca.CRITICO
                         "warning" -> AlertaPeca.ATENCAO
                         else -> AlertaPeca.NENHUM
-                    })
+                    }, it.optDouble("at", -1.0).toFloat())
             } ?: return null
             return TelaEscala(atlas, menus, velocidades, velocidade, minima, maxima,
                 texto(json, "animatedPart"), json.optBoolean("paused", false),
-                EstadosEscala.ler(json.optJSONObject("states")), pecas)
+                EstadosEscala.ler(json.optJSONObject("states")), pecas, MapaEscala.ler(json.optJSONObject("map")))
         }
 
         private fun cor(json: JSONObject, chave: String) = corHex(json.optString(chave)) ?: 0xFF94A3B8.toInt()

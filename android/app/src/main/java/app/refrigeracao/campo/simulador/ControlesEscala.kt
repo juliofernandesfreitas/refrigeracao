@@ -2,6 +2,7 @@ package app.refrigeracao.campo.simulador
 
 import android.app.Activity
 import android.graphics.Color
+import android.graphics.RectF
 import android.graphics.drawable.InsetDrawable
 import android.text.SpannableString
 import android.text.Spanned
@@ -39,6 +40,10 @@ internal class ControlesEscala(
         fun mostrarEstado(mm: Float, seguir: Boolean)
         /** Onde esta o ponto mostrado, em mm; negativo = nenhum. */
         fun pontoMostrado(): Float
+        /** O que a camera mostra, em mm do desenho; falso = a tela ainda nao tem medidas. */
+        fun areaVisivel(mapa: MapaEscala, area: RectF): Boolean
+        /** Leva o meio da tela a um lugar do desenho, em mm. */
+        fun irPara(mapa: MapaEscala, x: Float, y: Float)
         /** Tira o ponto marcado, sem mover a camera. */
         fun soltarPonto()
         /** Os ajustes vao abrir: o cartao, no mesmo lugar, sai. */
@@ -65,6 +70,7 @@ internal class ControlesEscala(
         override fun esconder() = abrirBarra(false)
         override fun circuito() = saida.circuitoInteiro()
         override fun estados(de: View) = alternarEstados(de)
+        override fun seguir() = alternarSeguir()
         override fun peca(id: String) = saida.irParaPeca(id)
     })
     private val subirBarra = EstiloEscala.redondo(activity, Icone.Forma.CIMA, "Mostrar a barra de peças", EstiloEscala.AZUL) { abrirBarra(true) }
@@ -87,6 +93,10 @@ internal class ControlesEscala(
     /** A faixa mostra o ponto que a pessoa tocou no tubo, e nao uma etapa dos estados. */
     private var pontual = false
     private var escondido = false
+    private var mapa: MapaCircuito? = null
+    private val visivel = RectF()
+    private val lerMapa = Runnable { acompanharMapa() }
+    private var parteEscolhida = ""
     private var deLonge = true
     private var grossura = 1f
     private val lerPonto = Runnable { atualizarLegenda() }
@@ -133,6 +143,7 @@ internal class ControlesEscala(
     /** A peca escolhida acende na barra; `perto` = a camera saiu do circuito inteiro. */
     fun escolhida(parte: String, perto: Boolean) {
         deLonge = parte.isEmpty() && !perto
+        parteEscolhida = parte
         barra.escolher(parte, deLonge)
         arrumar()
     }
@@ -187,6 +198,7 @@ internal class ControlesEscala(
         val mm = saida.pontoMostrado()
         if (mm < 0f) return false
         seguindo = false
+        barra.seguindo(false)
         abrirFaixa(true).mostrar(e.trechoEm(mm), e.liquidoEm(mm))
         acompanharPonto()
         return true
@@ -202,6 +214,34 @@ internal class ControlesEscala(
         mostrar(canto, !barraAberta && !escondido && !aberto)
         mostrar(voltarInteiro, !deLonge)
         legenda?.layoutParams = lugarDaFaixa()
+        arrumarMapa()
+    }
+
+    /** O mapa so aparece de perto: no circuito inteiro ele nao diz nada. */
+    private fun arrumarMapa() {
+        val dados = tela.mapa
+        val sim = dados != null && !deLonge && !escondido && ajuda == null
+        if (!sim) {
+            raiz.removeCallbacks(lerMapa)
+            mapa?.let { raiz.removeView(it) }
+            mapa = null
+            return
+        }
+        if (mapa != null) return
+        mapa = MapaCircuito(activity, dados!!) { x, y -> tela.mapa?.let { saida.irPara(it, x, y) } }.also {
+            // Por baixo das listas e do cartao, que abrem depois.
+            raiz.addView(it, 0, FrameLayout.LayoutParams(dp(LARGURA_MAPA), JUSTO, Gravity.TOP or Gravity.LEFT).apply { setMargins(dp(10), dp(54), 0, 0) })
+        }
+        acompanharMapa()
+    }
+
+    /** A camera anda sozinha (aproximar, seguir, inercia): enquanto o mapa esta aberto, ele pergunta onde ela esta. */
+    private fun acompanharMapa() {
+        val v = mapa ?: return
+        val dados = tela.mapa ?: return
+        if (saida.areaVisivel(dados, visivel)) v.mostrar(visivel, saida.pontoMostrado())
+        raiz.removeCallbacks(lerMapa)
+        raiz.postDelayed(lerMapa, LER_MAPA_MS)
     }
 
     private fun esconderTudo(sim: Boolean) {
@@ -299,6 +339,8 @@ internal class ControlesEscala(
             pilula(cenario, if (pior == AlertaPeca.NENHUM) EstiloEscala.BORDA else cor)
         }
         barra.mostrar(tela.pecas, tela.estados != null)
+        tela.mapa?.let { mapa?.trocar(it) }
+        arrumarMapa()
         mostrarAjustes()
     }
 
@@ -350,6 +392,15 @@ internal class ControlesEscala(
         }
     }
 
+    /** Comeca na peca escolhida (de onde o refrigerante sai dela), no ponto marcado ou no compressor. */
+    private fun alternarSeguir() {
+        fecharLista()
+        if (seguindo) return mostrarEstado(saida.pontoMostrado().coerceAtLeast(0f), false)
+        if (pausada) definirPausa(false)
+        val daPeca = tela.pecas.firstOrNull { it.id == parteEscolhida }?.saida ?: -1f
+        mostrarEstado(if (daPeca >= 0f) daPeca else saida.pontoMostrado().coerceAtLeast(0f), true)
+    }
+
     /** Deslize ou setas da legenda: etapa seguinte (1) ou anterior (-1). */
     fun etapaVizinha(sentido: Int) {
         val e = tela.estados ?: return
@@ -359,6 +410,7 @@ internal class ControlesEscala(
     private fun mostrarEstado(mm: Float, seguir: Boolean) {
         val e = tela.estados ?: return
         seguindo = seguir
+        barra.seguindo(seguir)
         abrirFaixa(false).mostrar(e.trechoEm(mm), e.liquidoEm(mm))
         saida.mostrarEstado(mm, seguir)
         acompanharPonto()
@@ -381,6 +433,7 @@ internal class ControlesEscala(
         legenda = null
         alturaLegenda = 0
         seguindo = false
+        barra.seguindo(false)
         saida.areaMudou()
     }
 
@@ -491,6 +544,8 @@ internal class ControlesEscala(
     private companion object {
         const val SEGUIR = "seguir"
         const val LER_PONTO_MS = 150L
+        const val LER_MAPA_MS = 80L
+        const val LARGURA_MAPA = 150
         /** Distancia, no curso da barra (0 a 1), em que uma velocidade com nome puxa o dedo. */
         const val IMA = 0.02f
         const val BARRA_ABERTA = "barraDePecas"
@@ -503,7 +558,8 @@ internal class ControlesEscala(
             "Deslize para o lado: próxima peça ou anterior\n" +
             "Deslize para baixo: circuito inteiro\n" +
             "Dois dedos: zoom livre. Um dedo devagar: arrasta\n" +
-            "Setinhas embaixo: escondem e mostram a barra de peças\n\n" +
+            "Setinhas embaixo: escondem e mostram a barra de peças\n" +
+            "Mapa pequeno: toque para ir a outro lugar\n\n" +
             "Toque aqui para fechar"
         const val CHEIO = ViewGroup.LayoutParams.MATCH_PARENT
         const val JUSTO = ViewGroup.LayoutParams.WRAP_CONTENT

@@ -173,6 +173,11 @@ object NativeVulkanBridge {
     @JvmStatic
     external fun nativePocFlowPosition(handle: Long): Float
 
+    /** Camera do ultimo quadro, em `out`: zoom e o ponto do desenho (metros) no meio da area livre. */
+    @Keep
+    @JvmStatic
+    external fun nativePocCamera(handle: Long, out: FloatArray): Boolean
+
     @Keep
     @JvmStatic
     external fun nativePocDoubleTap(handle: Long, x: Float, y: Float)

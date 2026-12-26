@@ -18,7 +18,7 @@ import { codificarCena } from '../src/ui/simulador/native/cenaVulkan';
 import { PASSO_ESCOAMENTO } from '../src/ui/simulador/native/escoamentoCena';
 import { cartaoDaPeca } from '../src/ui/simulador/native/inspecaoVulkan';
 import { aplicarEscolha, estadoEmEscala, pedidoEmEscala, type EscalaVulkan } from '../src/ui/simulador/native/pedidoEscala';
-import { PECAS_DA_BARRA, barraDePecas } from '../src/ui/simulador/native/barraPecas';
+import { PECAS_DA_BARRA, barraDePecas, mapaDoCircuito } from '../src/ui/simulador/native/barraPecas';
 import { FORMA, MARCA } from '../src/ui/simulador/native/pintorCena';
 
 const COMPRESSORES = ['hermetico', 'semi_hermetico'] as const;
@@ -388,6 +388,29 @@ describe('barra de peças e cartão curto', () => {
       }
       // A cor com que o refrigerante sai de uma peça é a de entrada da seguinte.
       pecas.forEach((p, i) => { if (i) expect(p.from, p.id).toBe(pecas[i - 1].to); });
+    }
+  });
+
+  it('"Seguir" começa onde o refrigerante sai da peça, na ordem do caminho', () => {
+    for (const k of TAMANHOS) for (const c of COMPRESSORES) {
+      const de = barraDePecas(estado('NORMAL', c), acessorios, c, k).map((p) => p.at!), total = arranjoVulkan(k).tracadoDe(c === 'hermetico').total;
+      expect([...de].sort((a, b) => a - b), `${k} ${c}`).toEqual(de);
+      expect(de[0]).toBeGreaterThanOrEqual(0);
+      expect(de[de.length - 1]).toBeLessThan(total);
+    }
+  });
+
+  it('o mapa pequeno tem o caminho inteiro dentro do desenho, com a cor de cada ponto', () => {
+    for (const k of TAMANHOS) for (const c of COMPRESSORES) for (const id of CENARIOS) {
+      const m = mapaDoCircuito(estado(id, c), c, k), t = arranjoVulkan(k).tracadoDe(c === 'hermetico');
+      // O Android recusa mais de 1000 pontos.
+      expect(m.colors.length).toBeLessThan(1000);
+      expect(m.points).toHaveLength(m.colors.length * 2);
+      expect(Math.abs(m.colors.length * m.step - t.total)).toBeLessThan(2 * m.step);
+      expect(m.points.every((v, i) => v >= 0 && v <= (i % 2 ? m.height : m.width)), `${k} ${id} ${c}`).toBe(true);
+      expect(m.colors.every((i) => m.palette[i] !== undefined)).toBe(true);
+      expect(m.palette.every((cor) => /^#[0-9A-Fa-f]{6}$/.test(cor))).toBe(true);
+      expect(m.boxes).toHaveLength(4);
     }
   });
 

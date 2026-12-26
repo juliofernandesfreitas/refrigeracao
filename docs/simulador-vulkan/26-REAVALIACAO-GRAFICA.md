@@ -417,3 +417,11 @@ Pedido do proprietário: navegação menos rústica e poder reduzir a evaporador
 - **Tamanho reduzido é só desenho:** o texto da barra de escala avisa, e as medidas escritas são as reais. O tempo do refrigerante no trecho reduzido segue o comprimento desenhado, que já é ilustrativo.
 - **Para uma peça nova entrar** (separador, acumulador, reservatório): uma linha em `PECAS_DA_BARRA`, uma miniatura 192×132 em `assets/cenas/pecas/` e, se tiver liga/desliga, um menu em `pedidoEmEscala`. Todo menu depois do primeiro aparece sozinho em Ajustes (até 8 menus). Sem miniatura, a peça aparece só com o nome.
 - **APK antigo:** ignora a barra e o cartão curto e mostra o tamanho como mais um menu.
+
+## 19. Seguir o refrigerante e mapa pequeno (2026-12-26)
+
+![Seguindo o refrigerante, com o mapa no canto](propostas-26/seguir-e-mapa.webp)
+
+- **Seguir / Parar:** botão azul no fim da barra de peças. Começa na saída da peça escolhida (`parts[].at`), no ponto já marcado ou no compressor. Usa o acompanhamento que já existia em Estados; se a animação estiver pausada, ela volta a andar.
+- **Mapa pequeno** (`MapaCircuito.kt`): aparece só de perto. Mostra o caminho com a cor do refrigerante, o retângulo do que está na tela e o ponto acompanhado. Tocar ou arrastar nele leva a câmera.
+- **Dados:** `mapaDoCircuito` manda um ponto a cada 50 mm do desenho, tirado da mesma tabela do caminho. O motor informa a câmera por `nativePocCamera`. Peça grande nova (separador, acumulador) entra em `caixas`, nessa função; o caminho entra sozinho.

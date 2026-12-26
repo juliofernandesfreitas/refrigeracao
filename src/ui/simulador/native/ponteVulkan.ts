@@ -159,6 +159,22 @@ export interface PecaBarraVulkan {
   readonly from: string;
   readonly to: string;
   readonly alert: '' | 'warning' | 'critical';
+  /** Onde o refrigerante sai dela, em mm desde o compressor: "Seguir" começa daí. */
+  readonly at?: number;
+}
+
+/** Mapa pequeno do circuito, em mm do desenho: o caminho do refrigerante a cada `step` e as caixas das peças. */
+export interface MapaVulkan {
+  readonly width: number;
+  readonly height: number;
+  readonly step: number;
+  /** x0, y0, x1, y1… */
+  readonly points: readonly number[];
+  /** Cor do refrigerante em cada ponto, como índice de `palette`. */
+  readonly colors: readonly number[];
+  readonly palette: readonly string[];
+  /** x, y, largura e altura de cada peça grande. */
+  readonly boxes: readonly (readonly [number, number, number, number])[];
 }
 
 /** Cena de inspeção de uma peça, nos dois arranjos. */
@@ -191,6 +207,8 @@ export interface TelaCheiaVulkan {
   readonly states?: EstadosVulkan;
   /** Barra de peças. APK que não a conhece ignora. */
   readonly parts?: readonly PecaBarraVulkan[];
+  /** Mapa pequeno. APK que não o conhece ignora. */
+  readonly map?: MapaVulkan;
 }
 
 export interface EstadosVulkan {

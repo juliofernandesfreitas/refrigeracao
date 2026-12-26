@@ -6,7 +6,7 @@ import { RPS_MAX, RPS_MIN, RPS_PADRAO, VELOCIDADES } from '../escala/mtz80/cinem
 import type { EscolhaCompressor } from '../escala/telaEscala';
 import { circuitoDoExplorador, type EstadoSimulador } from '../SimulatorViewModel';
 import { TAMANHOS, type TamanhoTrocadores } from './arranjoVulkan';
-import { barraDePecas } from './barraPecas';
+import { barraDePecas, mapaDoCircuito } from './barraPecas';
 import { montarCenaEscala, tabelaDaCena } from './cenaEscala';
 import { codificarCena, paraBase64 } from './cenaVulkan';
 import { estadosDoCaminho } from './escoamentoCena';
@@ -87,6 +87,7 @@ export function pedidoEmEscala(estado: CircuitDiagramState, acessorios: Acessori
       paused: parado,
       states: estadosEmEscala(estado, escala.compressor, escala.tamanho),
       parts: barraDePecas(estado, acessorios, escala.compressor, escala.tamanho),
+      map: mapaDoCircuito(estado, escala.compressor, escala.tamanho),
     },
   };
 }
