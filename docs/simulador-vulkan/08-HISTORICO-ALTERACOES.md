@@ -594,3 +594,17 @@ O proprietário autorizou só a análise documental e geométrica do Maneurop MT
 - **Defeito confirmado, seja qual for o caso:** telas e APK usam a mesma numeração 0.1.N, e as duas telas do app se contradizem. Desde o 0.1.187, Atualizações diz "versão mais nova" sem citar o APK, mesmo quando o Simulador pede um novo.
 - **Correção proposta, sem autorização ainda:** as duas telas darem a mesma resposta, com o APK sempre citado em Atualizações, e as telas identificadas pela data em vez de um número igual ao do APK.
 - **Corrigido na branch, sem publicar:** botão "Baixar o APK" com altura exagerada no aviso do Simulador.
+
+---
+
+## [Tela cheia em escala com qualquer montagem; resposta única sobre o APK] — 2026-12-26
+
+- **Relato do proprietário:** "o simulador não funciona", com vídeo do celular (00:27, horário de Brasília).
+- **O que o vídeo mostra:** equipamento "Personalizado" (scroll semi-hermético, VET orifício 05, R-404A); "Abrir em tela cheia" em Vulkan abre o desenho antigo, em pé. A chave Canvas 2D/Vulkan é tocada várias vezes sem efeito na página.
+- **O que ele prova sobre o APK:** às 00:27 o motor Vulkan abriu, e as telas só liberam isso com a cena 4, que vem do APK 0.1.186 em diante. Às 00:23 o aviso dizia 0.1.182. Uma instalação entre os dois horários explicaria a diferença; não está confirmado, nem explica as três vezes anteriores.
+- **Causa:** `temEscala` só aceita compressor alternativo com as medidas da câmara fria. Fora disso a tela cheia caía no desenho sem escala; em Vulkan, sem nenhum aviso.
+- **Correção:** `montagemDaTelaCheia` abre a câmara fria em escala quando a montagem não tem medidas, com o mesmo cenário e sem alterar a montagem salva. A página oferece "Câmara fria em escala" ou "Minha montagem" e diz que Canvas 2D/Vulkan vale só para a tela cheia.
+- **APK:** Atualizações mostra sempre "APK instalado: 0.1.N (em dia / falta o novo)" pela mesma regra do Simulador (`apkDosRecursos`); no Android as telas aparecem pela data. Sem aviso geral no alto do app por recurso novo.
+- **Verificado:** testes novos com a montagem do vídeo e com a comparação Atualizações × Simulador (falhavam antes); `npm test` 1365/1365; `npm run build`; no Chromium, com a montagem do vídeo, abrem a câmara fria em escala e "Minha montagem", e a montagem salva não muda.
+- **Não verificado:** a tela em escala em Vulkan no celular; a nova tela Atualizações no Android.
+- **Próximo passo:** publicar como 0.1.188 só com autorização. São mudanças de tela: quem tem o APK 0.1.186 ou 0.1.187 não precisa instalar outro.

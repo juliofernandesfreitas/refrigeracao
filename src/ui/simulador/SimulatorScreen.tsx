@@ -36,7 +36,8 @@ import { MiniManifoldBar } from './components/MiniManifoldBar';
 import { PhaseLegendSummary } from './components/PhaseLegendSummary';
 import { ComponentInspectionSheet, NOME_ALVO } from './components/ComponentInspectionSheet';
 import {
-  circuitoDoDiagnostico, circuitoDoExplorador, useSimulatorViewModel, type AcaoSimulador, type EstadoSimulador,
+  circuitoDoDiagnostico, circuitoDoExplorador, montagemDaTelaCheia, useSimulatorViewModel,
+  type AcaoSimulador, type EscolhaTelaCheia, type EstadoSimulador,
 } from './SimulatorViewModel';
 import { useMotorSimulador } from './native/ponteVulkan';
 import { TestePocVulkan } from './native/TestePocVulkan';
@@ -233,17 +234,21 @@ export function SimuladorLaboratorio({ cfg }: { cfg: Config }) {
   const [telaCheia, definirTelaCheia] = useState(false);
   const [compressorEmEscala, escolherCompressorEmEscala] = useState<EscolhaCompressor>('hermetico');
   const estado = useMemo(() => circuitoDoExplorador(vm), [vm.cenario, vm.fluido, vm.expansao, vm.compressor]);
-  const emEscala = temEscala(vm);
-  const estadoVulkan = useMemo(() => (emEscala ? estadoEmEscala(vm, compressorEmEscala) : estado), [estado, emEscala, compressorEmEscala]);
+  const [escolhaTela, escolherTela] = useState<EscolhaTelaCheia>('escala');
+  const vmTela = useMemo(() => montagemDaTelaCheia(vm, escolhaTela), [vm, escolhaTela]);
+  const emEscala = temEscala(vmTela);
+  const estadoVulkan = useMemo(() => (emEscala ? estadoEmEscala(vmTela, compressorEmEscala) : estado),
+    [estado, emEscala, compressorEmEscala, vmTela.presetId]);
   const cenarios = useMemo(() => CENARIOS.map((id) => ({ id, nome: NOME_CURTO_CENARIO[id] })), []);
   const preset = vm.presetId ? EQUIPMENT_PRESETS[vm.presetId] : null;
+  const presetTela = vmTela.presetId ? EQUIPMENT_PRESETS[vmTela.presetId] : null;
   const vulkan = useAberturaVulkan({
-    estado: estadoVulkan, acessorios: vm.acessorios, cliente: vm.explicarCliente, aoMudar: definirTelaNativaAberta,
+    estado: estadoVulkan, acessorios: vmTela.acessorios, cliente: vm.explicarCliente, aoMudar: definirTelaNativaAberta,
     escala: emEscala ? {
       compressor: compressorEmEscala, cenarios, aoEscolherCompressor: escolherCompressorEmEscala,
       aoEscolherCenario: (valor) => despachar({ tipo: 'cenario', valor }),
     } : null,
-    titulo: `Vulkan (Lab) · ${preset ? preset.nome : 'Montagem própria'} · ${NOME_CURTO_CENARIO[vm.cenario]}`,
+    titulo: `Vulkan (Lab) · ${presetTela ? presetTela.nome : 'Montagem própria'} · ${NOME_CURTO_CENARIO[vm.cenario]}`,
   });
   const nomesPreset = Object.fromEntries(PRESET_IDS.map((id) => [id, EQUIPMENT_PRESETS[id].nome])) as Record<(typeof PRESET_IDS)[number], string>;
   const e = vm.expansao;
@@ -263,7 +268,7 @@ export function SimuladorLaboratorio({ cfg }: { cfg: Config }) {
             </select>
           </label>
         </div>
-        <EntradaTelaCheia vm={vm} despachar={despachar} vulkan={vulkan} aberta={telaCheia} aoMudar={definirTelaCheia}
+        <EntradaTelaCheia vm={vmTela} semMedidas={!temEscala(vm)} escolha={escolhaTela} aoEscolher={escolherTela} despachar={despachar} vulkan={vulkan} aberta={telaCheia} aoMudar={definirTelaCheia}
           compressor={compressorEmEscala} aoEscolherCompressor={escolherCompressorEmEscala} cenarios={cenarios} />
         <PainelSimulador estado={estado} acessorios={vm.acessorios} vm={vm} despachar={despachar} cfg={cfg} modo="explorador"
           suspenso={telaNativaAberta || telaCheia} />

@@ -1,6 +1,6 @@
 import { beforeAll, describe, expect, it } from 'vitest';
 import { CENARIOS, EQUIPMENT_PRESETS, circuitPathSampler, compressor, type DiagnosticScenarioId } from '../src/core/simulador';
-import { circuitoDoExplorador, estadoInicialSimulador, reduzirSimulador, type EstadoSimulador } from '../src/ui/simulador/SimulatorViewModel';
+import { circuitoDoExplorador, estadoInicialSimulador, montagemDaTelaCheia, reduzirSimulador, type EstadoSimulador } from '../src/ui/simulador/SimulatorViewModel';
 import {
   CONEXAO, CORPO, MUNDO, PECAS, TRACADO_HERMETICO, TRACADO_SEMI, sNoTrecho, sondasDe, trechoEm,
 } from '../src/ui/simulador/escala/arranjoEscala';
@@ -41,6 +41,34 @@ function tela(cenario: DiagnosticScenarioId = 'NORMAL', escolha: EscolhaCompress
 
 beforeAll(() => {
   (globalThis as { Path2D?: unknown }).Path2D ??= class { moveTo() {} lineTo() {} arc() {} closePath() {} };
+});
+
+describe('tela cheia: qual montagem abre', () => {
+  // Montagem do vídeo do proprietário: ele abria em Vulkan e via o desenho antigo, sem aviso.
+  const doVideo = [
+    { tipo: 'principio', valor: 'scroll' }, { tipo: 'orificio', valor: '05' }, { tipo: 'cenario', valor: 'FALTA_DE_GAS' },
+  ] as const;
+  const personalizada = doVideo.reduce<EstadoSimulador>((s, a) => reduzirSimulador(s, a), vm());
+
+  it('montagem sem medidas abre a câmara fria em escala, com o mesmo cenário, sem mexer na montagem', () => {
+    expect(personalizada.presetId).toBeNull();
+    expect(temEscala(personalizada)).toBe(false);
+    const antes = JSON.stringify(personalizada);
+    const t = montagemDaTelaCheia(personalizada, 'escala');
+    expect(temEscala(t)).toBe(true);
+    expect(t.presetId).toBe('camara_fria_resfriados');
+    expect(t.cenario).toBe('FALTA_DE_GAS');
+    expect(JSON.stringify(personalizada)).toBe(antes);
+  });
+
+  it('a própria montagem continua disponível, sem escala', () => {
+    expect(montagemDaTelaCheia(personalizada, 'minha')).toBe(personalizada);
+  });
+
+  it('montagem que já tem medidas não é trocada', () => {
+    const comMedidas = reduzirSimulador(vm(), { tipo: 'orificio', valor: '03' });
+    expect(montagemDaTelaCheia(comMedidas, 'escala')).toBe(comMedidas);
+  });
 });
 
 describe('tela em escala: tamanhos', () => {

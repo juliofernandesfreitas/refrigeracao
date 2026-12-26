@@ -193,7 +193,8 @@ Formalizadas em [`05-DECISOES-TECNICAS.md`](./05-DECISOES-TECNICAS.md) (ADR-001 
 
 ## 13. Pendências e Riscos
 
-- **Aviso de APK antigo, quarta reclamação do proprietário (2026-12-26), em aberto:** o app manda instalar um APK que ele tem como já instalado. Ver a última entrada do [`08`](./08-HISTORICO-ALTERACOES.md) antes de mexer; não responder só repetindo o aviso do app.
+- **Aviso de APK antigo, quarta reclamação do proprietário (2026-12-26), em aberto:** o app manda instalar um APK que ele tem como já instalado. Ver a última entrada do [`08`](./08-HISTORICO-ALTERACOES.md) antes de mexer; não responder só repetindo o aviso do app. Atualizações e Simulador passaram a usar a mesma regra (na branch, sem publicar).
+- **Tela cheia com montagem sem medidas:** abria o desenho antigo sem aviso; corrigido na branch, sem publicar. Falta ver a tela em escala em Vulkan no S25 Ultra.
 - **Ao mudar `VERSAO_CENA`:** subir também `APK_COM_SIMULADOR_VULKAN` (`src/atualizacao/regras.ts`).
 - **`apk.yml`:** não roda `auditar-apk.sh` antes de publicar; a proteção é a CI do PR. Depois da mudança do NDK e CMake, conferir se a branch `claude/publicar` (prévia do PR 23) se atualiza.
 - **`REV-07`:** corrigida, salvo 08-B (soltar a *swapchain* em `onPause` na multijanela, a decidir com o aparelho). O relatório `13` está no PR 157, em rascunho.

@@ -15,6 +15,18 @@ export interface Novidade {
 
 export const NOVIDADES: readonly Novidade[] = [
   {
+    id: '2026-12-26 01:00',
+    versao: '0.1.188',
+    titulo: 'Simulador em escala com qualquer montagem',
+    itens: [
+      'Com uma montagem sem medidas, "Abrir em tela cheia" abre a câmara fria em escala, em vez do desenho antigo. Sua montagem não muda, e dá para escolher "Minha montagem".',
+      'O Simulador explica que Canvas 2D ou Vulkan vale para a tela cheia, não para o desenho da página.',
+      'Atualizações mostra sempre o número do APK instalado e dá a mesma resposta que o Simulador. As telas do app aparecem pela data, para não confundir com o APK.',
+      'Corrigido o botão "Baixar o APK", que aparecia grande demais no Simulador.',
+      'Não precisa instalar APK novo se o seu já for o 0.1.186 ou o 0.1.187.',
+    ],
+  },
+  {
     id: '2026-12-25 23:59',
     versao: '0.1.187',
     titulo: 'Atualizações: menos avisos de APK antigo',

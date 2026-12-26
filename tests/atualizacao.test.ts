@@ -1,5 +1,6 @@
 import { describe, expect, it } from 'vitest';
-import { apkMaisNovo, apkQueFalta, linkDoApk, dataDaVersao, decidir, escolherMaisNova, lerInfoVersao, numeroApk, podeProcurar, type InfoVersao } from '../src/atualizacao/regras';
+import { situacaoSimuladorVulkan, type DecisaoMotorSimulador } from '../src/ui/simulador/native/ponteVulkan';
+import { APK_COM_SIMULADOR_VULKAN, apkDosRecursos, apkMaisNovo, apkQueFalta, linkDoApk, dataDaVersao, decidir, escolherMaisNova, lerInfoVersao, numeroApk, podeProcurar, type InfoVersao } from '../src/atualizacao/regras';
 
 const remoto = (versao: number, apkMinimo = 0): InfoVersao => ({ versao, data: '', pacote: `atualizacao/app-${versao}.zip`, checksum: 'a'.repeat(64), apkMinimo });
 
@@ -78,6 +79,16 @@ describe('APK antigo', () => {
     expect(apkQueFalta(133, 150)).toBe(150);
     expect(apkQueFalta(150, 150)).toBe(0);
     expect(apkQueFalta(0, 150)).toBe(0); // navegador
+  });
+
+  it('Atualizações e Simulador respondem o mesmo sobre o APK', () => {
+    const semMotor = { motivoFallback: 'plugin_ausente_apk_antigo', vulkanCompativel: false, resumo: '' } as unknown as DecisaoMotorSimulador;
+    for (const apk of [133, 182, 185, 186, 187, 200]) {
+      const simulador = situacaoSimuladorVulkan(semMotor, apk).tipo === 'precisa-apk';
+      expect(apkDosRecursos(apk) > 0, `APK ${apk}`).toBe(simulador);
+    }
+    expect(apkDosRecursos(182)).toBe(APK_COM_SIMULADOR_VULKAN);
+    expect(apkDosRecursos(0)).toBe(0); // navegador, ou número desconhecido
   });
 
   it('o link é o arquivo publicado em Releases', () => {
