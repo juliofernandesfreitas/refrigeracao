@@ -56,13 +56,14 @@ export const APK_COM_VISUALIZADOR = 139;
 export const APK_COM_SIMULADOR_VULKAN = 186;
 
 /**
- * APK que a pessoa precisa instalar (0 = nenhum). A atualização automática só troca a parte web,
- * então um APK antigo fica "na versão mais nova" sem ter o que é nativo.
+ * APK que a pessoa precisa instalar (0 = nenhum) para continuar recebendo as telas: só vale o mínimo que a
+ * própria atualização exige (apkMinimo). A atualização automática só troca a parte web, então um APK antigo
+ * fica "na versão mais nova" sem o que é nativo; mas isso só atrapalha dentro de cada recurso nativo
+ * (Vulkan, visualizador de projetos), que avisam por conta própria. Aviso geral a cada recurso novo irrita.
  */
 export function apkQueFalta(apk: number, apkMinimo = 0): number {
   if (apk <= 0) return 0; // navegador, ou número desconhecido
-  const preciso = Math.max(APK_COM_VISUALIZADOR, APK_COM_SIMULADOR_VULKAN, apkMinimo);
-  return apk < preciso ? preciso : 0;
+  return apk < apkMinimo ? apkMinimo : 0;
 }
 
 /** Endereço do APK N publicado em Releases: o navegador do celular baixa direto. */

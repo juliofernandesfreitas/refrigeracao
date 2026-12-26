@@ -20,11 +20,25 @@ const TEXTO: Record<Fase, string> = {
   'erro-baixar': 'Achou a versão nova, mas não deu para baixar. Toque em "Procurar atualização" para tentar de novo.',
 };
 
+const CHAVE_APK_FECHADO = 'refrigeracao.avisoApkFechado.v1';
+function lerApkFechado(): number {
+  try { return Number(localStorage.getItem(CHAVE_APK_FECHADO)) || 0; } catch { return 0; }
+}
+function guardarApkFechado(n: number): void {
+  try { localStorage.setItem(CHAVE_APK_FECHADO, String(n)); } catch { /* sem armazenamento: vale só nesta tela */ }
+}
+
 /** Faixa no topo da tela quando há atualização nova. */
 export function AvisoAtualizacao() {
   const a = useAtualizacao();
-  const [fechado, setFechado] = useState(false);
   const falta = apkQueFalta(a.apk, a.fase === 'precisa-apk' ? a.nova?.apkMinimo : 0);
+  // O X vale para aquele APK pedido (lembrado no aparelho): só volta se o APK pedido for outro.
+  const [fechadoApk, setFechadoApk] = useState(() => lerApkFechado());
+  const [fechadoTela, setFechadoTela] = useState(false);
+  const fechado = falta > 0 ? fechadoApk === falta : fechadoTela;
+  const setFechado = (_: boolean) => {
+    if (falta > 0) { guardarApkFechado(falta); setFechadoApk(falta); } else setFechadoTela(true);
+  };
   const apkNovo = useApkParaBaixar(fechado ? 0 : falta);
   if (fechado) return null;
   if (falta > 0 && a.fase !== 'disponivel' && a.fase !== 'pronta') {
@@ -60,10 +74,8 @@ export function CartaoAtualizacoes() {
       <h2 class="cartao-titulo">Atualizações</h2>
       <p class="atualizacoes-versao">{a.nativo ? 'Telas do app: versão' : 'Versão'} {VERSAO_ATUAL}</p>
       <p class="atualizacoes-data">De {dataDaVersao(VERSAO)}{a.nativo ? ' · app Android' : ' · web'}</p>
-      {a.apk > 0 && <p class="atualizacoes-versao">APK instalado: 0.1.{a.apk}{falta > 0 ? ' (antigo)' : ' (em dia)'}</p>}
-      {a.apk > 0 && falta === 0 && (
-        <p class="atualizacoes-data">Nada a instalar. As telas se atualizam sozinhas, por isso o número delas pode ser maior.</p>
-      )}
+      {/* Só aparece quando falta instalar um APK: com o APK em dia, dois números só confundem. */}
+      {a.apk > 0 && falta > 0 && <p class="atualizacoes-versao">APK instalado: 0.1.{a.apk} (antigo)</p>}
 
       <div class="linha-auto">
         <span class="linha-auto-texto">

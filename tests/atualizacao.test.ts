@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { APK_COM_SIMULADOR_VULKAN, apkMaisNovo, apkQueFalta, linkDoApk, dataDaVersao, decidir, escolherMaisNova, lerInfoVersao, numeroApk, podeProcurar, type InfoVersao } from '../src/atualizacao/regras';
+import { apkMaisNovo, apkQueFalta, linkDoApk, dataDaVersao, decidir, escolherMaisNova, lerInfoVersao, numeroApk, podeProcurar, type InfoVersao } from '../src/atualizacao/regras';
 
 const remoto = (versao: number, apkMinimo = 0): InfoVersao => ({ versao, data: '', pacote: `atualizacao/app-${versao}.zip`, checksum: 'a'.repeat(64), apkMinimo });
 
@@ -72,11 +72,11 @@ describe('atualização automática', () => {
 });
 
 describe('APK antigo', () => {
-  it('pede o APK do motor Vulkan a quem tem um mais velho, e o mínimo quando for maior', () => {
-    expect(apkQueFalta(133)).toBe(APK_COM_SIMULADOR_VULKAN);
-    expect(apkQueFalta(APK_COM_SIMULADOR_VULKAN - 1)).toBe(APK_COM_SIMULADOR_VULKAN);
-    expect(apkQueFalta(APK_COM_SIMULADOR_VULKAN)).toBe(0);
-    expect(apkQueFalta(APK_COM_SIMULADOR_VULKAN, APK_COM_SIMULADOR_VULKAN + 4)).toBe(APK_COM_SIMULADOR_VULKAN + 4);
+  it('só pede APK quando a própria atualização exige (apkMinimo), nunca por recurso novo', () => {
+    expect(apkQueFalta(133)).toBe(0);
+    expect(apkQueFalta(182)).toBe(0);
+    expect(apkQueFalta(133, 150)).toBe(150);
+    expect(apkQueFalta(150, 150)).toBe(0);
     expect(apkQueFalta(0, 150)).toBe(0); // navegador
   });
 
