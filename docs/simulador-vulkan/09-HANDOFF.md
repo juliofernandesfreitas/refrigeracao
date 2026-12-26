@@ -55,6 +55,8 @@ O modo Ao vivo no Vulkan segue **adiado sem data**.
 
 **2026-12-26, visor e filtro secador:** o proprietário respondeu "Deu certo" ao APK 0.1.191. Do visor SGP 10s N e do filtro DML 083S, ele aprovou a proposta C com a transparência da B, e a etapa B está construída em prévia privada, à espera da conferência dele ([`27`](./27-VISOR-E-FILTRO.md)). Nada foi integrado ao app nem ao motor.
 
+**2026-12-26, sete componentes** (VET, bulbo, equalização, acumulador, separador de óleo, reservatório e solenoide): inventário, lacunas e plano no [`28`](./28-SETE-COMPONENTES.md). Nada desenhado nem programado. **A mudança vale só para o Vulkan; o Canvas 2D não muda.**
+
 ---
 
 ## 4. Branch e Commit de Referência
@@ -224,6 +226,8 @@ Formalizadas em [`05-DECISOES-TECNICAS.md`](./05-DECISOES-TECNICAS.md) (ADR-001 
 ## 14. Próxima Ação Exata
 
 **Atual (2026-12-26):** aguardar o proprietário conferir a vista definitiva do visor e do filtro e escolher a posição no circuito: ele decidiu por um trecho deitado, com três caminhos em imagem ([`27`](./27-VISOR-E-FILTRO.md) §2.1, §9.1 e §10). As etapas C a E só começam com autorização. O texto abaixo é da etapa anterior.
+
+**Frente dos sete componentes:** aguardar o proprietário aprovar os modelos-base e a entrega 1 ([`28`](./28-SETE-COMPONENTES.md) §6 e §8).
 
 **Testar o fluido novo no S25 Ultra, com o APK oficial 0.1.190**, publicado com autorização do proprietário.
 

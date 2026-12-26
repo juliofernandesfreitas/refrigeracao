@@ -141,6 +141,8 @@ Montagem sobre uma imagem do simulador, só para escolher a posição. Não é a
 - Rótulos, setas e toque em `conteudoEscala.ts`, `telaEscala.ts` e `cenaEscala.ts`.
 - **Não muda:** ordem dos componentes, trechos e estados da BCCT; só o caminho desenhado.
 
+**Só no Vulkan (proprietário, 2026-12-26):** o Canvas 2D não muda. Como `arranjoEscala.ts`, `conteudoEscala.ts` e `telaEscala.ts` também servem ao Canvas, o caminho novo entra por um arranjo próprio do Vulkan ([`28`](./28-SETE-COMPONENTES.md) §5).
+
 **A confirmar:** o DML 083S e o visor são de 3/8 pol.; a bitola real da linha de líquido deste cenário não foi conferida.
 
 ## 10. Próximos passos
