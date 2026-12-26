@@ -20,7 +20,7 @@ import { PECAS_PADRAO, idDasPecas, type PecasOpcionais } from './pecasOpcionais'
 
 const p = (x: number, y: number): Ponto => ({ x, y });
 /** Rótulos no lugar novo; os do filtro e do visor somem ao aproximar, porque o corte aparece ali. */
-export const LONGE: ReadonlySet<string> = new Set(['Compressor', 'Filtro secador', 'Visor', 'VET', 'Bulbo', 'Reservatório', 'Separador', 'Acumulador']);
+export const LONGE: ReadonlySet<string> = new Set(['Compressor', 'Filtro secador', 'Visor', 'VET', 'Bulbo', 'Tanque de líquido', 'Separador', 'Acumulador']);
 /**
  * O que a válvula mostra em cada cenário, sem unidade. `abertura` e `oscila`: as mesmas do Canvas 2D (aberturaVET).
  * `calor` do bulbo: o que equilibra carga = equalização + mola nessa abertura (0,125 + 0,2·h) / 0,45, como na prévia (29 §6).
@@ -50,15 +50,21 @@ function criarArranjoVulkan(k: TamanhoTrocadores, pecas: PecasOpcionais) {
 
   /** Os tubos das serpentinas encolhem com os trocadores; os das linhas, não. */
   const larguraTubo = (t: Trecho) => LARGURA_TUBO[t] * (t === 'evaporador' || t === 'condensador' ? k : 1);
+  /**
+   * Tanque de líquido vertical (referência Rotamil TLU140V05), entre a saída do condensador e o filtro. Só no Vulkan; o
+   * Canvas 2D fica com o deitado. `entra` e `sai`: alturas da entrada lateral e da saída da válvula, no desenho da peça.
+   */
+  const TANQUE = Object.freeze({ x: 2715 - dx, base: CHAO, escala: 1, corpo: [-113, 113, 0, 562] as const, entra: 100, sai: 535.3 });
   /** Tubo pescador: onde ele desce no tanque e até que altura (mm). */
-  const PESCADOR = Object.freeze({ x: 2752 - dx, fundo: 1484 - dy, topo: CORPO.tanque.y - 14 });
-  const Y = 1075 - dy;
+  const PESCADOR = Object.freeze({ x: TANQUE.x, fundo: CHAO - 16, topo: CHAO - 484 });
+  /** A linha de líquido sai deitada da válvula de serviço do tanque e segue reta pelo filtro e pelo visor. */
+  const Y = CHAO - TANQUE.sai;
 
   /**
    * Filtro e visor numa forma só (native/shaders/linha_liquido.glsl). `escala`: quantas vezes maiores que o real; `centro`
    * é o ponto x = 128 mm do desenho das peças, no meio dos `comprimento` mm que ele cobre. `corte`: a vista de baixo.
    */
-  const LINHA_LIQUIDO = Object.freeze({ escala: 1.8, centro: Object.freeze({ x: 3070 - dx, y: Y }), corte: Y + 132, comprimento: 320, meiaAltura: 31 });
+  const LINHA_LIQUIDO = Object.freeze({ escala: 1.8, centro: Object.freeze({ x: 3080 - dx, y: Y }), corte: Y + 132, comprimento: 320, meiaAltura: 31 });
   /** Posições no desenho das peças (mm reais): zero na face de entrada do filtro. */
   const naPeca = (mm: number) => LINHA_LIQUIDO.centro.x + (mm - 128) * LINHA_LIQUIDO.escala;
   const FILTRO: Ponto = Object.freeze({ x: naPeca(50.7), y: Y });
@@ -86,13 +92,12 @@ function criarArranjoVulkan(k: TamanhoTrocadores, pecas: PecasOpcionais) {
   }
 
   /**
-   * Separador (referência OUB 4), acumulador (referência ACM) e reservatório em corte. `x`: eixo (no reservatório, a ponta
-   * esquerda); `base`: zero da altura da peça; `escala`: vezes o tamanho real; `corpo`: x0, x1, z0, z1 da peça, para o toque.
+   * Separador (referência OUB 4), acumulador (referência ACM) e tanque de líquido em corte. `x`: eixo; `base`: zero da altura da peça; `escala`: vezes o tamanho real; `corpo`: x0, x1, z0, z1 da peça, para o toque.
    */
   const VASOS = Object.freeze({
     separador_oleo: Object.freeze({ x: 1233, base: 1420 - dy, escala: 1.25, corpo: [-92, 82, 0, 263] as const }),
     acumulador: Object.freeze({ x: 190, base: 1500 - dy, escala: 1.25, corpo: [-64, 64, -20, 320] as const }),
-    tanque_liquido: Object.freeze({ x: CORPO.tanque.x, base: CORPO.tanque.y + CORPO.tanque.h, escala: 1, corpo: [-20, 541, -12, 250] as const }),
+    tanque_liquido: TANQUE,
   });
   /** Do desenho da peça (mm reais, z para cima) para o mundo. */
   const noVaso = (id: IdVaso, x: number, z: number): Ponto => p(VASOS[id].x + x * VASOS[id].escala, VASOS[id].base - z * VASOS[id].escala);
@@ -120,9 +125,14 @@ function criarArranjoVulkan(k: TamanhoTrocadores, pecas: PecasOpcionais) {
       : [p(x, CHAO - 38), p(EIXO_COMPRESSOR, CHAO - 38), p(EIXO_COMPRESSOR, CORPO.semi.y + CORPO.semi.h)])];
   }
 
+  /** Do condensador ao tanque: reto no tamanho real; com o condensador reduzido, a saída fica mais baixa e o tubo sobe até a entrada. */
+  const SAI_COND = p(CORPO.condensador.x + CORPO.condensador.w, ALTURAS.condensador[4]), ENTRA_TANQUE = CHAO - TANQUE.entra, X_DEGRAU = SAI_COND.x + 24;
+  const ateOTanque = Math.abs(SAI_COND.y - ENTRA_TANQUE) < 1 ? [SAI_COND, p(TANQUE.x, SAI_COND.y)]
+    : [SAI_COND, p(X_DEGRAU, SAI_COND.y), p(X_DEGRAU, ENTRA_TANQUE), p(TANQUE.x, ENTRA_TANQUE)];
+
   const montar = (hermetico: boolean) => montarTracado(hermetico, {
     ...(pecas.separadorOleo ? { descarga: descargaComSeparador(hermetico) } : {}),
-    linha_liquido: [p(CORPO.condensador.x + CORPO.condensador.w, ALTURAS.condensador[4]), p(PESCADOR.x, ALTURAS.condensador[4]), p(PESCADOR.x, Y), FILTRO],
+    linha_liquido: [...ateOTanque, p(TANQUE.x, Y), FILTRO],
     linha_liquido_apos_filtro: [FILTRO, p(X_LIQUIDO, Y), p(X_LIQUIDO, VALVULA.baixo), p(VALVULA.eixo.x, VALVULA.baixo), VALVULA.eixo],
     linha_bifasica: [VALVULA.eixo, p(CORPO.evaporador.x + CORPO.evaporador.w, VALVULA.eixo.y)],
     succao: pecas.acumuladorSuccao ? succaoComAcumulador(hermetico) : [p(CORPO.evaporador.x, ALTURAS.evaporador[4]), p(X_SUCCAO, ALTURAS.evaporador[4]), ...(hermetico
@@ -140,11 +150,12 @@ function criarArranjoVulkan(k: TamanhoTrocadores, pecas: PecasOpcionais) {
       .map((q) => (q.x === X_SUCCAO_CANVAS ? p(X_SUCCAO, q.y) : q)),
     ...(pecas.acumuladorSuccao ? [p(X_SUCCAO, 1010 - dy), ...(hermetico ? [p(450, Y_SOBE), p(X_ACU[0], 1210 - dy)] : [p(X_ACU[1], 1200 - dy), p(640, CHAO - 38)])] : []),
     ...(pecas.separadorOleo ? [p(1290, Y_SEP), hermetico ? p(X_SEP.entra[0], 1390 - dy) : p(X_SEP.entra[1], 1190 - dy)] : []),
-    p(3200 - dx, VALVULA.baixo), p(X_LIQUIDO, 900 - dy * 0.75), p(PESCADOR.x, 1220 - dy),
+    p(3200 - dx, VALVULA.baixo), p(X_LIQUIDO, 900 - dy * 0.75),
   ];
 
   const sondasDe = (hermetico: boolean): readonly SondaEscala[] => arranjo.sondasDe(hermetico).map((s) => {
     const em = (contato: Ponto, etiqueta: Ponto) => ({ ...s, contatos: [contato], etiqueta });
+    if (s.id === 'SC') return em(p(X_DEGRAU, (SAI_COND.y + ENTRA_TANQUE) / 2), p(X_DEGRAU, ENTRA_TANQUE - 110));
     if (s.id === 'DT') return { ...s, contatos: [p(naPeca(-26), Y), p(naPeca(139.7), Y)], etiqueta: p(3172 - dx, Y - 63) };
     if (s.id === 'SH' && pecas.acumuladorSuccao) return em(p(X_SUCCAO, 930 - dy), p(62, 930 - dy));
     if (s.id === 'PB' && pecas.acumuladorSuccao) return hermetico ? em(p(X_ACU[0], 1120 - dy), p(470, 1120 - dy)) : em(p(X_ACU[1], 1345 - dy), p(470, 1345 - dy));
@@ -209,16 +220,16 @@ function criarArranjoVulkan(k: TamanhoTrocadores, pecas: PecasOpcionais) {
       d.componente === 'linha_succao' ? { ...a, caixas: caixasPorFora(hermetico, 'succao', 36) }
         : d.componente === 'linha_descarga' ? { ...a, caixas: caixasPorFora(hermetico, 'descarga', 34) } : a))));
 
-  const LUGAR: Readonly<Record<string, Pick<RotuloEscala, 'x' | 'y' | 'lado'>>> = Object.freeze({
-    'Filtro secador': { x: FILTRO.x + 18, y: Y + 90, lado: 'center' }, Visor: { x: VISOR.x, y: Y + 66, lado: 'center' },
-    Tanque: { x: 2925 - dx, y: 1308 - dy, lado: 'center' }, VET: { x: 3090 - dx, y: 190, lado: 'left' }, Bulbo: { x: 236, y: ALTURAS.evaporador[4] - 82, lado: 'center' },
+  const LUGAR: Readonly<Record<string, Pick<RotuloEscala, 'x' | 'y' | 'lado'> & Partial<Pick<RotuloEscala, 'k'>>>> = Object.freeze({
+    'Filtro secador': { x: FILTRO.x + 32, y: Y + 90, lado: 'center', k: 0.86 }, Visor: { x: VISOR.x, y: Y + 66, lado: 'center' },
+    Tanque: { x: 3115 - dx, y: 1330 - dy, lado: 'center' }, VET: { x: 3090 - dx, y: 190, lado: 'left' }, Bulbo: { x: 236, y: ALTURAS.evaporador[4] - 82, lado: 'center' },
   });
   function rotulosDe(...x: DoRotulo): readonly RotuloEscala[] {
     const hermetico = x[1], cartucho = x[2].expansao.cartucho;
     const r = rotulosEscala(...x, arranjo).map((q): RotuloEscala => ({
       ...q, ...LUGAR[q.texto], ...(q.texto === 'VET' && cartucho ? { medida: `orifício ${cartucho}` } : {}),
       ...(q.texto === 'medida a confirmar' && pecas.acumuladorSuccao ? { k: 0.68 } : {}),
-      ...(q.texto === 'Tanque' ? { texto: 'Reservatório', k: 0.78 } : {}),
+      ...(q.texto === 'Tanque' ? { texto: 'Tanque de líquido', medida: '47 cm', k: 0.9 } : {}),
       ...(q.texto === 'Compressor' && hermetico && pecas.separadorOleo ? { x: 838, y: 1092 - dy, k: 0.96 } : {}),
     })).filter((q) => q.texto !== 'Pressostatos' || !pecas.acumuladorSuccao);  // o tubo passa onde ficava o nome; as letras A e B continuam
     if (pecas.separadorOleo) r.push({ texto: 'Separador', x: desce ? 1245 : 1237, y: (desce ? 988 : 1058) - dy, lado: 'center', k: 0.78 });
@@ -276,8 +287,10 @@ const TEXTOS: Readonly<Record<string, readonly TextoPeca[]>> = Object.freeze({
     { rotulo: 'O que é real nesta animação', texto: 'O estado do refrigerante vem do cenário. O nível, o movimento e a posição dos tubos por dentro são ilustrativos ou propostos.' },
   ],
   tanque_liquido: [
+    { rotulo: 'Tamanho real', texto: '46,8 cm de altura e 21,9 cm de diâmetro, 14 litros. Publicado pelo fabricante (referência Rotamil TLU140V05). A válvula em cima e os tubos estão maiores, para dar para ver. O modelo certo para esta instalação é a confirmar.' },
+    { rotulo: 'Onde ele fica', texto: 'Sempre entre a saída do condensador e o filtro secador. O líquido escorre do condensador para dentro dele. Na unidade condensadora ele costuma ficar de pé na mesma base do compressor.' },
     { rotulo: 'Como funciona', texto: 'Guarda o líquido que sai do condensador. O tubo pescador puxa o líquido perto do fundo, para não levar vapor. Se o nível cai até a ponta dele, começa a passar vapor para a linha.' },
-    { rotulo: 'O que é real nesta animação', texto: 'O nível é ilustrativo e segue o cenário: médio no normal e baixo na falta de gás. O formato e as medidas internas são propostos. Válvula de serviço e válvula de segurança mostram só onde ficam.' },
+    { rotulo: 'O que é real nesta animação', texto: 'O nível é ilustrativo e segue o cenário: médio no normal e baixo na falta de gás. As medidas internas, a altura da entrada e o tubo pescador são propostos. A válvula de serviço e o plugue fusível mostram só onde ficam.' },
   ],
   visor_liquido: [
     { rotulo: 'Tamanho real', texto: `11,9 cm de comprimento, com a cabeça de 2,7 cm. Publicado pelo fabricante (referência Danfoss SGP 10s N). ${NO_DESENHO}` },

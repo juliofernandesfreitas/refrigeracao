@@ -15,6 +15,17 @@ export interface Novidade {
 
 export const NOVIDADES: readonly Novidade[] = [
   {
+    id: '2026-12-26 19:00',
+    versao: '0.1.197',
+    titulo: 'Simulador em Vulkan: tanque de líquido vertical',
+    itens: [
+      'Na câmara fria em tela cheia, o tanque de líquido agora é o vertical, como o das unidades condensadoras: válvula de serviço e plugue fusível em cima, entrada de líquido na lateral, embaixo.',
+      'Ele fica entre a saída do condensador e o filtro secador. Em corte, dá para ver o nível e o tubo pescador. Na falta de gás o nível cai e passa vapor para a linha.',
+      'Toque no tanque para ver o tamanho real e o que é ilustrativo.',
+      'O Canvas 2D não muda. Precisa do APK novo para ver o desenho completo.',
+    ],
+  },
+  {
     id: '2026-12-26 18:30',
     versao: '0.1.196',
     titulo: 'Simulador em Vulkan: seguir o refrigerante e mapa pequeno',

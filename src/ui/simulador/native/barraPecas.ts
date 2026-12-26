@@ -29,7 +29,7 @@ export const PECAS_DA_BARRA: readonly PecaBarra[] = Object.freeze([
   peca('compressor', 'Compressor', ['succao', 1], ['descarga', 0]),
   peca('separador_oleo', 'Separador', ['descarga', 0.3], ['descarga', 0.7]),
   peca('condensador', 'Condensador', ['descarga', 1], ['linha_liquido', 0]),
-  peca('tanque_liquido', 'Reservatório', ['linha_liquido', 0], ['linha_liquido', 1]),
+  peca('tanque_liquido', 'Tanque', ['linha_liquido', 0], ['linha_liquido', 1]),
   peca('filtro_secador', 'Filtro', ['linha_liquido', 1], ['linha_liquido_apos_filtro', 0]),
   peca('visor_liquido', 'Visor', ['linha_liquido_apos_filtro', 0.1], ['linha_liquido_apos_filtro', 0.3]),
   peca('solenoide', 'Solenoide', ['linha_liquido_apos_filtro', 0.4], ['linha_liquido_apos_filtro', 0.6]),
@@ -83,7 +83,7 @@ export function mapaDoCircuito(estado: CircuitDiagramState, escolha: EscolhaComp
     points.push(Math.round(t.x[i]), Math.round(t.y[i]));
     colors.push(palette.indexOf(cor));
   }
-  const caixas = [CORPO.evaporador, CORPO.condensador, CORPO.tanque, escolha === 'hermetico' ? CORPO.hermetico : CORPO.semi,
+  const caixas = [CORPO.evaporador, CORPO.condensador, caixaDoVaso('tanque_liquido'), escolha === 'hermetico' ? CORPO.hermetico : CORPO.semi,
     ...(pecas.separadorOleo ? [caixaDoVaso('separador_oleo')] : []), ...(pecas.acumuladorSuccao ? [caixaDoVaso('acumulador')] : [])];
   return Object.freeze({
     width: MUNDO.largura, height: MUNDO.altura, step: PASSO_MAPA, points, colors, palette,

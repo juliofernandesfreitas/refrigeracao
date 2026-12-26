@@ -77,7 +77,7 @@ describe('cena em escala no Vulkan', () => {
 
   it('os recortes ficam dentro das imagens que vão no APK', () => {
     const x = cena();
-    const figuras = x.formas.filter((f) => f.tipo === FORMA.IMAGEM && !(f.marcas & (MARCA.LINHA_LIQUIDO | MARCA.VALVULA | MARCA.VASO))).map((f) => f.cor2);
+    const figuras = x.formas.filter((f) => f.tipo === FORMA.IMAGEM && !(f.marcas & (MARCA.LINHA_LIQUIDO | MARCA.VALVULA | MARCA.VASO | MARCA.TANQUE))).map((f) => f.cor2);
     expect(figuras.length).toBeGreaterThan(4);
     for (const r of [...figuras, ...x.compressorAnimado!.recortes]) {
       expect(Math.min(...r)).toBeGreaterThanOrEqual(0);
@@ -114,8 +114,10 @@ describe('linha de líquido deitada (só no Vulkan)', () => {
   it('sobe do tanque, passa pelo filtro e depois pelo visor, com o estado do trecho certo em cada ponto', () => {
     for (const h of [true, false]) {
       const t = tracadoDe(h), em = (x: number, y: number) => t.pontos.find((q) => Math.hypot(q.x - x, q.y - y) < 13)!.l;
-      expect(PESCADOR.x).toBeGreaterThan(CORPO.tanque.x);
-      expect(PESCADOR.fundo).toBeLessThan(CORPO.tanque.y + CORPO.tanque.h);
+      const v = caixaDoVaso('tanque_liquido');
+      expect(PESCADOR.x).toBeCloseTo(v.x + v.w / 2, 6);
+      expect(PESCADOR.fundo).toBeLessThan(v.y + v.h);
+      expect(em(PESCADOR.x, PESCADOR.fundo - 200)).toBeLessThan(em(FILTRO.x, FILTRO.y));
       const filtro = em(FILTRO.x, FILTRO.y), visor = em(VISOR.x, VISOR.y);
       expect(filtro).toBeLessThan(visor);
       expect(t.faixa.linha_liquido[1]).toBeCloseTo(filtro, 6);
@@ -163,7 +165,7 @@ describe('linha de líquido deitada (só no Vulkan)', () => {
   it('sem o acumulador e o separador, todos os rótulos do Canvas 2D continuam na tela', () => {
     const e = estado('NORMAL', 'hermetico'), linha = planoLinha(e, acessorios);
     expect(arranjoVulkan(1, SEM_PECAS).rotulosDe(e, true, linha).map((r) => r.texto))
-      .toEqual(rotulosEscala(e, true, linha).map((r) => (r.texto === 'Tanque' ? 'Reservatório' : r.texto)));
+      .toEqual(rotulosEscala(e, true, linha).map((r) => (r.texto === 'Tanque' ? 'Tanque de líquido' : r.texto)));
   });
 });
 
@@ -220,10 +222,10 @@ describe('válvula de expansão e bulbo (só no Vulkan)', () => {
 });
 
 describe('separador, acumulador e reservatório (só no Vulkan)', () => {
-  const vasos = (x: ReturnType<typeof cena>) => x.formas.filter((f) => f.marcas & MARCA.VASO && f.tipo === FORMA.IMAGEM);
+  const vasos = (x: ReturnType<typeof cena>) => x.formas.filter((f) => f.marcas & (MARCA.VASO | MARCA.TANQUE) && f.tipo === FORMA.IMAGEM);
   const partes = (x: ReturnType<typeof cena>) => new Set(x.areas.map((a) => x.partes[a.parte - 1]));
 
-  it('o menu liga e desliga cada peça no desenho, no toque e no caminho; o reservatório fica sempre', () => {
+  it('o menu liga e desliga cada peça no desenho, no toque e no caminho; o tanque fica sempre', () => {
     for (const c of COMPRESSORES) for (const { pecas } of OPCOES_PECAS) {
       const x = cena('NORMAL', c, pecas), h = c === 'hermetico', { acumuladorSuccao: a, separadorOleo: s } = pecas;
       expect(vasos(x).map((f) => f.cor2[0])).toEqual([...(s ? [0] : []), ...(a ? [1] : []), 2]);
@@ -245,7 +247,7 @@ describe('separador, acumulador e reservatório (só no Vulkan)', () => {
     }
   });
 
-  it('nível e vapor seguem o cenário: acumulador cheio no retorno de líquido, reservatório baixo na falta de gás', () => {
+  it('nível e vapor seguem o cenário: acumulador cheio no retorno de líquido, tanque baixo na falta de gás', () => {
     const de = (c: DiagnosticScenarioId) => { const [, acu, res] = vasos(cena(c)); return { acu: acu.cor, res: res.cor }; };
     const normal = de('NORMAL'), retorno = de('RETORNO_DE_LIQUIDO'), falta = de('FALTA_DE_GAS');
     expect(normal.acu.slice(0, 2)).toEqual([1, 1]);
@@ -260,16 +262,17 @@ describe('separador, acumulador e reservatório (só no Vulkan)', () => {
   it('o APK sem as imagens recebe um desenho simples de cada peça', () => {
     const x = cena();
     for (const id of ['acumulador_succao', 'separador_oleo', 'tanque_liquido']) {
-      expect(x.formas.some((f) => f.tipo !== FORMA.IMAGEM && f.marcas & MARCA.VASO && x.partes[f.parte - 1] === id), id).toBe(true);
+      expect(x.formas.some((f) => f.tipo !== FORMA.IMAGEM && f.marcas & (MARCA.VASO | MARCA.TANQUE) && x.partes[f.parte - 1] === id), id).toBe(true);
     }
-    expect(x.formas.every((f) => f.marcas < 2 ** 24)).toBe(true);  // cabe exato no número do motor
+    expect(x.formas.every((f) => Math.fround(f.marcas) === f.marcas)).toBe(true);  // cabe exato no número do motor
   });
 
   it('a ficha diz o tamanho real, a referência e o que é ilustrativo', () => {
     const texto = (parte: string) => cartaoDaPeca(parte, estado('NORMAL', 'hermetico'), acessorios, false, 'hermetico')!.sections.map((x) => x.text).join(' ');
     expect(texto('separador_oleo')).toMatch(/26,3 cm[\s\S]*OUB 4[\s\S]*ilustrativos ou propostos/);
     expect(texto('acumulador_succao')).toMatch(/32,7 cm[\s\S]*a confirmar[\s\S]*não corrige a causa/);
-    expect(texto('tanque_liquido')).toMatch(/pescador[\s\S]*ilustrativo/);
+    expect(texto('tanque_liquido')).toMatch(/46,8 cm[\s\S]*Rotamil[\s\S]*condensador e o filtro[\s\S]*pescador[\s\S]*ilustrativo/);
+    expect(texto('tanque_liquido')).not.toMatch(/54,1/);
   });
 });
 
@@ -450,7 +453,7 @@ describe('barra de peças e cartão curto', () => {
   it('traz as peças na ordem do refrigerante, todas tocáveis e com miniatura no APK', () => {
     for (const c of COMPRESSORES) {
       const pecas = barraDePecas(estado('NORMAL', c), acessorios, c, 1);
-      expect(pecas.map((p) => p.name)).toEqual(['Compressor', 'Separador', 'Condensador', 'Reservatório', 'Filtro', 'Visor', 'Solenoide', 'Válvula', 'Evaporadora', 'Acumulador']);
+      expect(pecas.map((p) => p.name)).toEqual(['Compressor', 'Separador', 'Condensador', 'Tanque', 'Filtro', 'Visor', 'Solenoide', 'Válvula', 'Evaporadora', 'Acumulador']);
       const partes = new Set(cena('NORMAL', c).partes);
       for (const p of pecas) {
         expect(partes.has(p.id), p.id).toBe(true);

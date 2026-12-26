@@ -12,8 +12,8 @@ from scipy import ndimage as nd
 
 from vet.campo import gravar, laplace, raster
 
-QUADRO = {'separador': (-100, 92, -6, 270), 'acumulador': (-72, 72, -24, 336), 'reservatorio': (-24, 552, -16, 258)}
-PX = {'separador': 4, 'acumulador': 4, 'reservatorio': 2}
+QUADRO = {'separador': (-100, 92, -6, 270), 'acumulador': (-72, 72, -24, 336), 'tanque': (-146, 118, -6, 566)}
+PX = {'separador': 4, 'acumulador': 4, 'tanque': 2}
 
 
 def guiar(livre, entra, sai):
@@ -29,7 +29,7 @@ def main():
     s, q, px = json.load(open(f'{malhas}/{nome}_secao.json')), QUADRO[nome], PX[nome]
     s = {k.split('.')[1]: v for k, v in s.items()}
     x0, x1, z0, z1 = q
-    fora = {'separador': ('malha', 'boia', 'alavanca', 'agulha', 'suporte_boia'), 'acumulador': ('tela',), 'reservatorio': ()}[nome]
+    fora = {'separador': ('malha', 'boia', 'alavanca', 'agulha', 'suporte_boia'), 'acumulador': ('tela',), 'tanque': ()}[nome]
     solido = raster([v for k, v in s.items() if k not in fora], q, px)
     h, l = solido.shape
     X, Z = np.meshgrid(x0 + (np.arange(l) + 0.5) / px, z1 - (np.arange(h) + 0.5) / px)
@@ -67,12 +67,12 @@ def main():
         prog, livre = 1 - fi, fluxo
         regiao = np.where(vaso, 1, np.where(fluxo, 2, 0))
     else:
-        solido |= (X < -15.6) & (abs(Z - 88) < 21) | (Z > 249.4) & (abs(X - 72) < 21)
-        fluxo = em(solido, 300, 60)
-        assert fluxo[int((z1 - 240) * px), int((72 - x0) * px)], 'a entrada não chega ao pescador'
-        fi, u, w = guiar(fluxo, fluxo & (X < -14.6), fluxo & (Z > 248.4))
+        solido |= (X < -139) & (abs(Z - 100) < 21) | (Z > 482.4) & (abs(X) < 21)
+        fluxo = em(solido, 60, 200)
+        assert fluxo[int((z1 - 470) * px), int((0 - x0) * px)], 'a entrada não chega ao pescador'
+        fi, u, w = guiar(fluxo, fluxo & (X < -138), fluxo & (Z > 481.4))
         prog, livre = 1 - fi, fluxo
-        regiao = np.where(fluxo & (abs(X - 72) < 18) & (Z > 19.5 + (X - 72) * 0.25), 2, np.where(fluxo, 1, 0))
+        regiao = np.where(fluxo & (abs(X) < 18.6) & (Z > 16), 2, np.where(fluxo, 1, 0))
     gravar(f'{sai}/campo_{nome}.png', livre, u, w, regiao, np.clip(prog, 0, 1), px)
     print(nome, {k: int((regiao == k).sum() / px ** 2) for k in range(1, 5)})
 

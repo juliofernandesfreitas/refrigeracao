@@ -59,9 +59,13 @@ O modo Ao vivo no Vulkan segue **adiado sem data**.
 
 **2026-12-26, sete componentes** (VET, bulbo, equalização, acumulador, separador de óleo, reservatório e solenoide): inventário, lacunas e plano no [`28`](./28-SETE-COMPONENTES.md). **A mudança vale só para o Vulkan; o Canvas 2D não muda.** Entrega 1 (VET TE2, bulbo e equalização): proposta B no motor ([`29`](./29-VALVULA-DE-EXPANSAO.md) §8) e publicada no APK 0.1.193, sem teste em aparelho.
 
-**2026-12-26, navegação nova:** barra de peças, ajustes, tamanho dos trocadores, cartão curto, dois toques e pausa ([`26`](./26-REAVALIACAO-GRAFICA.md) §18), para o APK 0.1.195. **Para uma peça nova entrar na barra e nos ajustes, veja o fim daquela seção.** Seguir o refrigerante e mapa pequeno (§19) prontos para o 0.1.196, com publicação autorizada.
+**2026-12-26, navegação nova:** barra de peças, ajustes, tamanho dos trocadores, cartão curto, dois toques e pausa ([`26`](./26-REAVALIACAO-GRAFICA.md) §18), para o APK 0.1.195. **Para uma peça nova entrar na barra e nos ajustes, veja o fim daquela seção.** Seguir o refrigerante e mapa pequeno (§19) publicados no APK 0.1.196 (PR 187), sem teste em aparelho.
 
-**2026-12-26, separador de óleo, acumulador e reservatório**, com o menu "Peças" (PR 186) ligado ao desenho: no motor, só no Vulkan ([`30`](./30-SEPARADOR-ACUMULADOR-RESERVATORIO.md)), com publicação autorizada no APK 0.1.195. Sem teste em aparelho. Das sete peças falta a solenoide.
+**2026-12-26, separador de óleo, acumulador e reservatório**, com o menu "Peças" (PR 186) ligado ao desenho: no motor, só no Vulkan ([`30`](./30-SEPARADOR-ACUMULADOR-RESERVATORIO.md)), com publicação autorizada no APK 0.1.195. Publicado e conferido (PR 185, `7ea3638`). Sem teste em aparelho. Das sete peças falta a solenoide.
+
+**2026-12-26, solenoide:** prévia pronta, fora do app ([`31`](./31-SOLENOIDE.md)); falta o proprietário escolher entre A e B. **Publicações suspensas a pedido dele, feito depois do 0.1.195:** está com outras frentes e quer "postar tudo junto". Confirme com ele antes de qualquer merge na `main` ou APK. O 0.1.196 (PR 187) já tinha entrado na `main` por outra sessão.
+
+**2026-12-26, tanque de líquido vertical:** no motor, só no Vulkan e só na branch, entre o condensador e o filtro ([`32`](./32-TANQUE-DE-LIQUIDO-VERTICAL.md)). Trocou o deitado. Não publicado; continua valendo "postar tudo junto". Se outra frente publicar antes, acerte o número 0.1.197 em `novidades.ts`.
 
 ---
 

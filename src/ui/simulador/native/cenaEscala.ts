@@ -217,29 +217,6 @@ function pintarSetas(p: Pintor, a: ArranjoVulkan, t: Tabela, hermetico: boolean)
 
 // ── Peças da linha ──────────────────────────────────────────────────────────
 
-function pintarTanque(p: Pintor, { CORPO, CHAO }: ArranjoVulkan, nivel: number) {
-  const c = CORPO.tanque, j = ret(c.x + 32, c.y + 28, c.w - 64, c.h - 56), raio = 58;
-  for (const x of [c.x + 110, c.x + 390]) p.caixa(ret(x, c.y + c.h - 12, 40, CHAO - c.y - c.h + 12), '#334155', 0, 0, CHAPADO);
-  p.caixa(c, '#94A3B8', 78, 0, METAL);
-  p.caixa(j, '#3b2a22', raio, 0, degrade('#8f6f5a'));
-  // O líquido em faixas que acompanham o fundo arredondado, escurecendo para baixo
-  const y0 = j.y + j.h * (1 - nivel), n = 24, h = (j.y + j.h - y0) / n, base = corRgba(PALETA.nucleo[COR.LIQUIDO_ALTA]);
-  const recuo = (y: number) => {
-    const d = Math.max(0, raio - Math.min(y - j.y, j.y + j.h - y));
-    return raio - Math.sqrt(Math.max(0, raio * raio - d * d));
-  };
-  for (let i = 0; i < n; i++) {
-    const y = y0 + i * h, fim = Math.min(j.y + j.h, y + h + 1), a = recuo(y), b = recuo(fim), u = i / n;
-    const tom = (v: number) => Math.min(1, u < 0.3 ? v + (1 - v) * 0.16 * (1 - u / 0.3) : v * (1 - 0.35 * ((u - 0.3) / 0.7)));
-    p.quadrilatero([{ x: j.x + a, y }, { x: j.x + j.w - a, y }, { x: j.x + j.w - b, y: fim }, { x: j.x + b, y: fim }], '#000000', 0,
-      { cor: [tom(base[0]), tom(base[1]), tom(base[2]), 1] });
-  }
-  p.linha(j.x + recuo(y0) + 3, y0, j.x + j.w - recuo(y0) - 3, y0, 5, '#FFFFFF', CHAPADO);
-  // Por cima, do APK 0.1.190 em diante: o mesmo nível, com a superfície e a entrada em movimento
-  p.caixa(j, '#000000', raio, 0, { ...CHAPADO, cor: [0, 0, 0, INVISIVEL_NO_APK_ANTIGO], marcas: MARCA.ESCOAMENTO, p: [0, (y0 - j.y - j.h / 2) / 1000, 0, 0] });
-  p.linha(c.x + 62, c.y + 16, c.x + c.w - 62, c.y + 16, 7, 'rgba(255, 255, 255, 0.5)', CHAPADO);
-}
-
 /** Corpo usinado: borda clara, metal com brilho no meio e um reflexo. Coordenadas do desenho quadrado. */
 function metal(p: Pintor, r: Retangulo, raio: number, cor = '#5B6B82') {
   p.caixa(r, cor, raio, 0, METAL);
@@ -323,19 +300,6 @@ function expansaoDeitada({ VALVULA }: ArranjoVulkan): Grupo {  // a válvula fic
 const pecaDeitada = (y: number, para: Ponto, k: number): Grupo => (
   { ponto: (px, py) => [para.x + (py - y) * k, para.y - (px - GEOMETRIA.xEsquerda) * k], escala: k, giro: -PI / 2 });
 
-/** O tubo pescador à frente do líquido do tanque: o mesmo trecho do caminho, até perto do fundo. */
-function pintarPescador(p: Pintor, a: ArranjoVulkan, hermetico: boolean) {
-  const { x, fundo, topo } = a.PESCADOR, largura = a.larguraTubo('linha_liquido'), t = a.tracadoDe(hermetico), y1 = t.pontos.find((q) => q.x === x)!.y;
-  const canto = t.pontos.find((q) => q.x === x)!.l, i = p.formas.findIndex((f) => f.marcas & MARCA.ESCOAMENTO && f.escalaMovimento >= canto);
-  const f = p.formas[i], l0 = canto - (fundo - y1), porMm = (f.tau[1] - f.tau[0]) / Math.hypot(f.g[2] - f.g[0], f.g[3] - f.g[1]);
-  for (const [cor, k] of COBRE) p.caixa(ret(x - (largura * k) / 2, topo, largura * k, fundo - topo), cor, 0, 0, CHAPADO);
-  p.formas.push({
-    ...f, g: [x, fundo, x, topo], marcas: f.marcas | MARCA.REPETE, escalaMovimento: l0, pivo: [0, 0],
-    tau: [f.tau[0] - porMm * (fundo - y1), f.tau[0] + porMm * (y1 - topo)],
-  });
-  p.identificar('tanque_liquido', () => p.caixa(ret(x - 26, topo - 10, 52, 34), '#94A3B8', 6, 0, METAL));  // conexão do pescador
-}
-
 /**
  * Filtro secador e visor (docs/simulador-vulkan/27): a vista do técnico e, embaixo, o corte, que surge ao aproximar. A
  * fase antes e depois do filtro, a umidade e a obstrução são as do cenário; o resto do desenho é ilustrativo.
@@ -387,15 +351,26 @@ function pintarVasoSimples(p: Pintor, { caixaDoVaso }: ArranjoVulkan, id: 'separ
   p.caixa(ret(j.x, j.y + j.h * (1 - cheio), j.w, j.h * cheio), cor, 20, 0, CHAPADO);
 }
 
+/** Tanque de líquido para o APK sem a imagem dele: corpo, nível, tubo pescador e válvula. */
+function pintarTanqueSimples(p: Pintor, { VASOS, PESCADOR, noVaso }: ArranjoVulkan, cheio: number) {
+  const { x, base } = VASOS.tanque_liquido, c = ret(x - 113, base - 468, 226, 468), j = ret(x - 100, base - 455, 200, 443), sai = noVaso('tanque_liquido', 0, VASOS.tanque_liquido.sai).y;
+  p.caixa(c, '#475569', 34, 0, METAL);
+  p.caixa(j, '#3b2a22', 24, 0, CHAPADO);
+  p.caixa(ret(j.x, j.y + j.h * (1 - cheio), j.w, j.h * cheio), PALETA.nucleo[COR.LIQUIDO_ALTA], 20, 0, CHAPADO);
+  p.linha(x, PESCADOR.fundo, x, sai, 40, '#B87348', CHAPADO);
+  p.linha(x, PESCADOR.fundo, x, sai, 30, PALETA.nucleo[COR.LIQUIDO_ALTA], CHAPADO);
+  p.caixa(ret(x - 26, sai - 28, 52, 72), '#94A3B8', 6, 0, METAL);
+}
+
 /** Nível do acumulador: só um pouco de óleo no fundo ou, no retorno de líquido, cheio até a boca do tubo em U. Ilustrativo. */
 const nivelDoAcumulador = (estado: CircuitDiagramState) => (estado.efeitos.includes('liquido_na_succao') ? 1 : 0.06);
 
 /**
- * Separador, acumulador e reservatório (docs/simulador-vulkan/30), sempre em corte. A parcela de vapor é a do cenário;
+ * Separador, acumulador (docs/simulador-vulkan/30) e tanque de líquido (32), sempre em corte. A parcela de vapor é a do cenário;
  * níveis, ciclo da boia e caminho do fluido são ilustrativos.
  */
 function pintarVasos(p: Pintor, a: ArranjoVulkan, t: Tabela, estado: CircuitDiagramState, hermetico: boolean, pecas: PecasOpcionais, nivelTanque: number | null) {
-  const { ALTURAS, CORPO, PESCADOR, VASOS, dy, noVaso } = a;
+  const { CORPO, VASOS, dy, noVaso } = a;
   const na = (id: IdVaso, desenhar: () => void) => p.identificar(elementoDoAlvo(id).id, desenhar);
   const vapor = (x: number, y: number) => {
     let m = 0, menor = Infinity;
@@ -403,10 +378,10 @@ function pintarVasos(p: Pintor, a: ArranjoVulkan, t: Tabela, estado: CircuitDiag
     return fracaoVaporVisual(t.fase[m], t.titulo[m]);
   };
   /** `z`: o que a forma cobre no desenho da peça (x0, x1, z0, z1). */
-  const forma = (id: IdVaso, ordem: number, z: Recorte, estadoDela: readonly [number, number, number], tubo: Trecho, ralo: readonly [number, number] = [0, 0]) => {
+  const forma = (id: IdVaso, ordem: number, z: Recorte, estadoDela: readonly [number, number, number], tubo: Trecho, ralo: readonly [number, number] = [0, 0], marca: number = MARCA.VASO) => {
     const k = VASOS[id].escala, meio = { x: (z[0] + z[1]) / 2, y: (z[2] + z[3]) / 2 }, c = noVaso(id, meio.x, meio.y);
     na(id, () => p.forma({
-      tipo: FORMA.IMAGEM, g: [c.x, c.y, ((z[1] - z[0]) / 2) * k, ((z[3] - z[2]) / 2) * k], marcas: MARCA.VASO, cor: [...estadoDela, INVISIVEL_NO_APK_ANTIGO],
+      tipo: FORMA.IMAGEM, g: [c.x, c.y, ((z[1] - z[0]) / 2) * k, ((z[3] - z[2]) / 2) * k], marcas: marca, cor: [...estadoDela, INVISIVEL_NO_APK_ANTIGO],
       cor2: [ordem, ...ralo, 0], p: [0, k, meio.x, meio.y], tau: [a.larguraTubo(tubo) * 0.54, 0],
     }));
   };
@@ -423,8 +398,9 @@ function pintarVasos(p: Pintor, a: ArranjoVulkan, t: Tabela, estado: CircuitDiag
     forma('acumulador', 1, [-72, 72, -24, 336], [vapor(noVaso('acumulador', -40, 0).x, y), vapor(noVaso('acumulador', 40, 0).x, y), nivel], 'succao');
   }
   if (nivelTanque !== null) {
-    const v = vapor(PESCADOR.x, 1200 - dy);
-    forma('tanque_liquido', 2, [-24, 552, -16, 258], [vapor(CORPO.tanque.x - 60, ALTURAS.condensador[4]), v, v > 0.01 ? 0.08 : nivelTanque], 'linha_liquido');
+    const { x, base, entra } = VASOS.tanque_liquido, v = vapor(x, base - 300), nivel = v > 0.01 ? 0.015 : nivelTanque;  // com vapor na linha, o nível está na ponta do pescador
+    soNoAntigo(p, () => na('tanque_liquido', () => pintarTanqueSimples(p, a, nivel)), MARCA.TANQUE);
+    forma('tanque_liquido', 2, [-146, 118, -6, 566], [vapor(CORPO.condensador.x + CORPO.condensador.w + 20, base - entra), v, nivel], 'linha_liquido', [0, 0], MARCA.TANQUE);
   }
 }
 
@@ -432,11 +408,6 @@ function pintarPecas(p: Pintor, a: ArranjoVulkan, linha: PlanoLinha, estado: Cir
   const { BULBO, FILTRO, VISOR, X_LIQUIDO, Y_SOLENOIDE, pressostatoDe } = a;
   const tem = (id: IdPeca) => linha.pecas.some((x) => x.id === id);
   const na = (id: IdAlvo, desenhar: () => void) => p.identificar(elementoDoAlvo(id).id, desenhar);
-  if (tem('tanque_liquido')) soNoAntigo(p, () => na('tanque_liquido', () => {
-    pintarTanque(p, a, linha.nivelTanque ?? 0.6);
-    pintarPescador(p, a, hermetico);
-  }), MARCA.VASO);
-  pintarVasos(p, a, tab, estado, hermetico, pecas, tem('tanque_liquido') ? linha.nivelTanque ?? 0.6 : null);
   // Estes dois desenhos simples ficam para o APK antigo: do 0.1.192 em diante, pintarLinhaLiquido os cobre
   if (tem('filtro_secador')) na('filtro_secador', () => {
     p.grupo(pecaDeitada(GEOMETRIA.yFiltro, FILTRO, 1500), () => pintarFiltro(p));
@@ -444,6 +415,7 @@ function pintarPecas(p: Pintor, a: ArranjoVulkan, linha: PlanoLinha, estado: Cir
   });
   if (tem('visor_liquido')) na('visor_liquido', () => p.grupo(pecaDeitada(GEOMETRIA.yVisor, VISOR, 1150), () => pintarVisor(p, linha)));
   pintarLinhaLiquido(p, a, linha, tab);
+  pintarVasos(p, a, tab, estado, hermetico, pecas, tem('tanque_liquido') ? linha.nivelTanque ?? 0.6 : null);  // depois da linha: o corte do filtro passa por trás do tanque
   if (tem('solenoide')) na('solenoide', () => p.grupo(naPeca(GEOMETRIA.ySolenoide, { x: X_LIQUIDO, y: Y_SOLENOIDE }, 1050), () => pintarSolenoide(p)));
   // Desenhos simples, para o APK antigo: do 0.1.192 em diante, pintarValvulaEBulbo fica no lugar deles
   soNoAntigo(p, () => {

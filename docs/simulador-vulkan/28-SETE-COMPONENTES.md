@@ -152,4 +152,4 @@ Uma entrega por vez. Em cada uma, a prévia vem antes do motor.
 
 **Entregas do separador, do acumulador e do reservatório (2026-12-26):** no motor, com publicação autorizada ([`30`](./30-SEPARADOR-ACUMULADOR-RESERVATORIO.md)).
 
-**Próximo passo:** solenoide, que segue sem autorização, como a etapa D.
+**Próximo passo:** solenoide, com prévia pronta ([`31`](./31-SOLENOIDE.md)); falta a escolha do proprietário. A etapa D segue sem autorização.

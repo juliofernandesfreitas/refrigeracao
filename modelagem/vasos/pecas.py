@@ -1,10 +1,10 @@
-"""Separador de óleo, acumulador de sucção e reservatório de líquido. Geometria própria.
+"""Separador de óleo, acumulador de sucção e tanque de líquido. Geometria própria.
 
 Eixos em mm: x = direita, z = para cima (zero na base de cada peça), y = profundidade (o observador está em -y).
 Origens: F cota de fabricante; I inferida do corte publicado; E estimada; P proposta.
   Separador: Danfoss OUB 4, ficha AI213886423775en-000801 (p. 2, corte; p. 3 a 5, cotas).
   Acumulador: Sanhua ACM-P00127-181, catálogo da série P (p. 2, corte e tabela).
-  Reservatório: 17 l, volume publicado da unidade Danfoss 114N3626; formato proposto (docs/simulador-vulkan/26).
+  Tanque de líquido vertical: Rotamil TLU140V05, 14 l, catálogo de tanques de líquido, p. 11 (docs/simulador-vulkan/32).
 """
 import cadquery as cq
 
@@ -29,23 +29,26 @@ ACUMULADOR = {
     'x_u': (-4.0, 'P', 'perna do U que recebe o vapor'), 'parede': (3.0, 'E', 'espessura do corpo'), 'tubo_e': (1.2, 'E', 'espessura dos tubos'),
     'z_equilibrio': (262.0, 'I', 'furo de equilíbrio, no alto da perna de saída'),
 }
-RESERVATORIO = {
-    'L': (541.0, 'E', 'comprimento'), 'D': (200.0, 'E', 'diâmetro, para cerca de 17 l'), 'x_pescador': (72.0, 'P', 'tubo pescador'),
-    'z_pescador': (24.0, 'P', 'ponta do pescador'), 'z_entrada': (88.0, 'P', 'entrada, na altura da saída do condensador do desenho'),
-    'tubo': (40.0, 'P', 'tubos no dobro do tamanho, como os do circuito'), 'parede': (4.0, 'E', 'espessura'),
+# Vertical, para unidade condensadora: Rotamil TLU140V05 (14 l), catálogo de tanques de líquido, p. 11.
+TANQUE = {
+    'A': (468.0, 'F', 'altura do corpo'), 'D': (219.0, 'F', 'diâmetro do corpo'), 'aba': (3.5, 'E', 'ressalto das tampas'),
+    'parede': (3.0, 'E', 'espessura'), 'z_entrada': (100.0, 'P', 'entrada lateral, na altura da saída do condensador do desenho'), 'entrada': (40.0, 'P', 'tubo de entrada no dobro do tamanho, como os do circuito'),
+    'saida': (40.0, 'P', 'tubo pescador e saída, também no dobro'), 'z_pescador': (16.0, 'P', 'ponta do pescador'), 'valvula': (1.6, 'P', 'aumento da válvula e do plugue para leitura'),
 }
 NOMES = {
+    'tanque.corpo': 'Corpo', 'tanque.pescador': 'Tubo pescador', 'tanque.valvula': 'Válvula de serviço (Rotalock)',
+    'tanque.capa': 'Capa da haste', 'tanque.tomada': 'Tomada de pressão', 'tanque.fusivel': 'Plugue fusível',
+    'tanque.entrada': 'Entrada de líquido', 'tanque.porca': 'Porca Rotalock',
     'separador.corpo': 'Carcaça', 'separador.camara': 'Câmara de óleo', 'separador.divisoria': 'Divisória', 'separador.malha': 'Concentrador de óleo',
     'separador.boia': 'Boia', 'separador.alavanca': 'Alavanca da boia', 'separador.agulha': 'Agulha', 'separador.sede': 'Sede do retorno de óleo',
     'separador.conexao_oleo': 'Conexão de retorno de óleo', 'separador.entrada': 'Entrada de vapor', 'separador.saida': 'Saída de vapor',
     'separador.cinta': 'Cinta de fixação', 'separador.suporte_boia': 'Apoio da alavanca',
     'acumulador.corpo': 'Corpo', 'acumulador.tubo_entrada': 'Entrada', 'acumulador.defletor': 'Defletor', 'acumulador.tubo_u': 'Tubo em U',
     'acumulador.tela': 'Tela do furo de óleo', 'acumulador.prisioneiro': 'Prisioneiro de fixação',
-    'reservatorio.corpo': 'Corpo', 'reservatorio.pescador': 'Tubo pescador', 'reservatorio.valvula': 'Válvula de serviço',
-    'reservatorio.entrada': 'Entrada de líquido', 'reservatorio.seguranca': 'Válvula de segurança', 'reservatorio.pes': 'Pés',
 }
 MOVEIS = ('separador.boia', 'separador.alavanca', 'separador.agulha')
-INTEIRAS = MOVEIS + ('separador.suporte_boia', 'separador.malha', 'reservatorio.seguranca', 'reservatorio.valvula')
+INTEIRAS = MOVEIS + ('separador.suporte_boia', 'separador.malha') + tuple(
+    f'tanque.{n}' for n in ('valvula', 'capa', 'tomada', 'fusivel', 'porca'))
 PIVO = (42.0, 58.0)          # eixo da alavanca da boia (x, z)
 BOIA = (-12.0, 78.0)
 
@@ -133,29 +136,37 @@ def acumulador():
     return m, xm
 
 
-def reservatorio():
-    m = Montagem('reservatorio', RESERVATORIO)
+def tanque():
+    """Cilindro em pé, tampas com ressalto, válvula de serviço no centro da tampa e entrada de cobre na lateral."""
+    m = Montagem('tanque', TANQUE)
     p = m.p
-    L, R, e, r = p('L'), p('D') / 2, p('parede'), p('tubo') / 2
-    na = lambda s: deitar(s).moved(cq.Location(V(0, 0, R)))
-    fora, dentro = casca(R, 52, L - 52, 52, 52, e)
-    fora, dentro = na(fora), na(dentro)
-    xp, ze = p('x_pescador'), p('z_entrada')
-    corpo = fora.fuse(cilindro(V(xp, 0, 180), V(xp, 0, 212), r + 7)).cut(dentro).cut(cilindro(V(xp, 0, 150), V(xp, 0, 215), r + 0.02))
-    corpo = corpo.cut(cilindro(V(-5, 0, ze), V(40, 0, ze), r + 0.02))
-    m.juntar('reservatorio.corpo', corpo, 'pintura_res', 'E')
-    m.juntar('reservatorio.entrada', cilindro(V(-16, 0, ze), V(16, 0, ze), r, r - 2.5), 'cobre', 'P')
-    chanfro = prisma([(xp - 40, -40), (xp + 40, -40), (xp + 40, 40), (xp - 40, 40)], 0, p('z_pescador')).rotate(V(xp - r, 0, p('z_pescador')), V(xp - r, 1, p('z_pescador')), -14)
-    m.juntar('reservatorio.pescador', cilindro(V(xp, 0, 10), V(xp, 0, 250), r, r - 2.5).cut(chanfro), 'cobre', 'P')
-    val = revolucao([(r + 0.05, 212.05), (r + 9, 212.05), (r + 9, 224), (r + 5, 227), (r + 5, 240), (r + 0.05, 240)], (xp, 0))
-    val = val.fuse(poligono_regular(V(xp + r + 3, 0, 232), V(xp + r + 26, 0, 232), 9)).fuse(cilindro(V(xp + r + 26, 0, 232), V(xp + r + 38, 0, 232), 4.5)).cut(cilindro(V(xp, 0, 200), V(xp, 0, 250), r + 0.05))
-    m.juntar('reservatorio.valvula', val, 'latao', 'P')
-    xs = 400
-    seg = revolucao([(0, 198.6), (8, 198.6), (8, 208), (13, 208), (13, 220), (9, 223), (9, 246), (6, 250), (0, 250)], (xs, 0)).cut(fora)
-    m.juntar('reservatorio.seguranca', seg, 'latao', 'P')
-    for x in (130, 405):
-        pe = cq.Solid.makeBox(26, 130, 40, V(x - 13, -65, -12)).cut(fora)
-        m.juntar('reservatorio.pes', max(pe.Solids(), key=lambda s: s.Volume()), 'aco_escuro', 'P')
+    H, R, a, e, ze, k = p('A'), p('D') / 2, p('aba'), p('parede'), p('z_entrada'), p('valvula')
+    re, rs, topo = p('entrada') / 2, p('saida') / 2, H - 14
+    tampa = [(R, H - 40), (R + a, H - 38), (R + a, H - 16), (R + a - 3, H - 11), (R - 3, H - 9), (R - 14, H - 12), (R - 26, H - 13), (R - 34, H - 4), (R - 48, H), (0, H)]
+    base = [(0, 9), (R - 30, 9), (R - 22, 0), (R + a - 3, 0), (R + a, 4), (R + a, 26), (R, 28)]
+    fora = revolucao(base + tampa)
+    dentro = revolucao([(0, 9 + e), (R - 28, 9 + e), (R - 20, 4 + e), (R - e, 5 + e), (R - e, H - 15), (R - 14, H - 12 - e), (R - 26, H - 13 - e), (R - 36, H - 4 - e), (R - 50, H - e), (0, H - e)])
+    luva = cilindro(V(0, 0, H - 1), V(0, 0, H + 16), 17 * k)
+    bucha = cilindro(V(-R - 13, 0, ze), V(-R + 5, 0, ze), re + 7)
+    pf = V(52, 34, 0)
+    fus = cilindro(V(pf.x, pf.y, H - 3), V(pf.x, pf.y, H + 9), 9 * k)
+    corpo = fora.fuse(luva).fuse(bucha).fuse(fus).cut(dentro)
+    corpo = corpo.cut(cilindro(V(0, 0, H - 20), V(0, 0, H + 20), rs + 0.02)).cut(cilindro(V(-R - 20, 0, ze), V(-R + 20, 0, ze), re + 0.02))
+    m.juntar('tanque.corpo', corpo, 'preto', 'F')
+    m.juntar('tanque.entrada', cilindro(V(-R - 30, 0, ze), V(-R + 12, 0, ze), re, re - 1.6), 'cobre', 'P')
+    zp = p('z_pescador')
+    m.juntar('tanque.pescador', cilindro(V(0, 0, zp), V(0, 0, H + 15), rs, rs - 1.6), 'cobre', 'P')
+    z0 = H + 16.05
+    m.juntar('tanque.porca', poligono_regular(V(0, 0, z0), V(0, 0, z0 + 15 * k), 19 * k), 'aco', 'P')
+    z1 = z0 + 15 * k + 0.05
+    b, za = 15 * k, z1 + 17 * k      # za: eixo da saída
+    bloco = cq.Solid.makeBox(2 * b, 2 * b, 34 * k, V(-b, -b, z1)).fuse(cilindro(V(b - 1, 0, za), V(b + 20 * k, 0, za), 23)) \
+        .fuse(cilindro(V(-b - 12 * k, 0, za), V(-b + 1, 0, za), 9 * k))
+    m.juntar('tanque.valvula', bloco, 'niquel', 'P')
+    m.juntar('tanque.capa', poligono_regular(V(-b - 12 * k - 0.05, 0, za), V(-b - 36 * k, 0, za), 11.5 * k, 8), 'borracha', 'P')
+    tz = za
+    m.juntar('tanque.tomada', poligono_regular(V(0, -b - 0.05, tz), V(0, -b - 9 * k, tz), 8.5 * k).fuse(cilindro(V(0, -b - 9 * k, tz), V(0, -b - 16 * k, tz), 5 * k)), 'latao_fosco', 'P')
+    m.juntar('tanque.fusivel', poligono_regular(V(pf.x, pf.y, H + 9.05), V(pf.x, pf.y, H + 9 + 9 * k), 9.5 * k).fuse(cilindro(V(pf.x, pf.y, H + 9 + 9 * k), V(pf.x, pf.y, H + 9 + 17 * k), 6 * k)), 'latao', 'P')
     return m
 
 
@@ -169,5 +180,5 @@ def acumulador_completo():
     return m
 
 
-CONSTROI = {'separador': separador, 'acumulador': acumulador_completo, 'reservatorio': reservatorio}
+CONSTROI = {'separador': separador, 'acumulador': acumulador_completo, 'tanque': tanque}
 MEIA = Corte(prisma([(-300, -300), (900, -300), (900, 0), (-300, 0)], -100, 500), [(V(0, 0, 0), V(0, 1, 0))])

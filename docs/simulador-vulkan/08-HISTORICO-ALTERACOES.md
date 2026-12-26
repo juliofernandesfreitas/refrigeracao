@@ -847,3 +847,36 @@ O proprietário autorizou só a análise documental e geométrica do Maneurop MT
 - **Não verificado:** S25 Ultra (toque no mapa, FPS seguindo o refrigerante).
 - **Não mudou:** Canvas 2D, compressor e BCCT.
 - **Próximo passo:** comparar o normal com o defeito.
+
+---
+
+## [APK 0.1.195 conferido e prévia da solenoide] — 2026-12-26
+
+- **APK 0.1.195:** publicado a partir de `7ea3638`; mesma assinatura do 0.1.193, `versionCode` 195, imagens novas dentro.
+- **Autorização do proprietário:** só a prévia da solenoide. Ele pediu para segurar as próximas publicações e "postar tudo junto".
+- **Feito:** modelo, imagens e prévia interativa da solenoide pilotada ([`31`](./31-SOLENOIDE.md)).
+- **Verificado:** sólidos válidos e sem interferência; prévia nas três situações, em tela larga e de celular, no computador.
+- **Não verificado:** aparelho.
+- **Não mudou:** motor, app, Canvas 2D e BCCT.
+- **Próximo passo:** o proprietário escolher entre as propostas A e B.
+
+---
+
+## [APKs 0.1.195 e 0.1.196 publicados] — 2026-12-26
+
+- **Autorização do proprietário:** "Pode publicar tudo junto quando passar" (0.1.195) e "Pode publicar o 0.1.196 também quando terminar".
+- **Feito:** PR 185 (`7ea3638`): navegação nova, tamanho dos trocadores, separador, acumulador e reservatório. PR 187 (`c3cc334`): seguir o refrigerante e mapa pequeno.
+- **Verificado:** CI aprovada nos dois; APKs baixados, com a versão certa, a mesma assinatura do 0.1.194 e as miniaturas das peças dentro.
+- **Não verificado:** S25 Ultra.
+- **Próximo passo:** teste do proprietário; depois, comparar o normal com o defeito, com autorização.
+
+---
+
+## [Tanque de líquido vertical no motor] — 2026-12-26
+
+- **Pedido do proprietário:** tanque vertical, chamado "tanque de líquido", no lugar certo do circuito.
+- **Feito:** modelo, imagens, traçado, rótulos, ficha e miniatura, só no Vulkan ([`32`](./32-TANQUE-DE-LIQUIDO-VERTICAL.md)). O filtro e o visor subiram.
+- **Verificado:** no computador, a cena no motor com os dois compressores, na falta de gás e com os trocadores a 50% e 60%; testes do app e do motor.
+- **Não verificado:** S25 Ultra e APK.
+- **Não mudou:** Canvas 2D, compressor e BCCT.
+- **Próximo passo:** o proprietário escolher A ou B da solenoide; publicar tudo junto quando ele mandar.

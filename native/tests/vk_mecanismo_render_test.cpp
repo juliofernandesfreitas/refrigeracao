@@ -293,7 +293,7 @@ void testValvula(rhi::Context& context, const test::Shaders& shaders) {
     CHECK(lit(after, 222, 370, 245, 395) > 2000);
 }
 
-// Separador, acumulador e reservatorio: so desenham com as imagens, e entao escondem o desenho simples (marca VASO fora de imagem).
+// Separador, acumulador e tanque de liquido: so desenham com as imagens, e entao escondem o desenho simples (marca VASO fora de imagem).
 void testVasos(rhi::Context& context, const test::Shaders& shaders) {
     render2d::Scene s = scene(nullptr);
     auto bare = synthetic(*s.mechanism);
@@ -304,14 +304,13 @@ void testVasos(rhi::Context& context, const test::Shaders& shaders) {
         f.geom[1] = 0.40F;
         f.geom[2] = f.geom[3] = 0.06F;
         f.kind = render2d::kShapeImage;
-        f.flags = 8388608.0F;  // MARCA.VASO
+        f.flags = which > 1.5F ? 16777216.0F : 8388608.0F;  // MARCA.TANQUE e MARCA.VASO
         f.color2[0] = which;
         f.color2[1] = -157.6F;
         f.color2[2] = -100.0F;
         f.tau0 = 21.6F;
         f.p[1] = 1.0F;
         f.p[3] = 130.0F;
-        f.p[2] = which > 1.5F ? 100.0F : 0.0F;
         return f;
     };
     render2d::Shape simple{};
@@ -321,7 +320,10 @@ void testVasos(rhi::Context& context, const test::Shaders& shaders) {
     simple.kind = 1.0F;
     simple.flags = 8388608.0F;
     simple.color[0] = simple.color[1] = simple.color[2] = simple.color[3] = 1.0F;
-    s.shapes = {simple, piece(0.0F, 0.09F), piece(1.0F, 0.25F), piece(2.0F, 0.41F)};
+    render2d::Shape simpleTank = simple;
+    simpleTank.geom[0] = 0.40F;
+    simpleTank.flags = 16777216.0F;
+    s.shapes = {simple, simpleTank, piece(0.0F, 0.09F), piece(1.0F, 0.25F), piece(2.0F, 0.41F)};
     const auto draw = [&](std::shared_ptr<const render2d::Atlas> atlas) {
         s.atlas = std::move(atlas);
         render2d::SceneRenderer renderer(s);
@@ -348,6 +350,7 @@ void testVasos(rhi::Context& context, const test::Shaders& shaders) {
     const Image before = draw(bare);
     CHECK(lit(before, 0, 400, 150, 400) == 0);
     CHECK(lit(before, 150, 250, 50, 110) > 1500);
+    CHECK(lit(before, 300, 400, 50, 110) > 1500);
     auto full = std::make_shared<render2d::Atlas>(*bare);
     render2d::ValvePictures p;
     p.width = p.height = 64;
@@ -387,7 +390,7 @@ int drawScene(rhi::Context& context, const test::Shaders& shaders, char** argv) 
         valve.field = readBytes(folder + "vet-campo.rgba");
         a->valve = std::move(valve);
     }
-    if (std::ifstream sizes(folder + "vasos.txt"); sizes) {  // separador, acumulador e reservatorio (modelagem/vasos/motor.py --cru)
+    if (std::ifstream sizes(folder + "vasos.txt"); sizes) {  // separador, acumulador e tanque de liquido (modelagem/vasos/motor.py --cru)
         render2d::ValvePictures vessels;
         sizes >> vessels.width >> vessels.height >> vessels.fieldWidth >> vessels.fieldHeight;
         vessels.rgba = readBytes(folder + "vasos.rgba");

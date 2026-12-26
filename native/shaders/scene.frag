@@ -274,7 +274,7 @@ void main() {
 
     if ((marks & 4194304) != 0 && textureSize(vetCor, 0).x > 1) discard;  // desenho simples, para o APK antigo ou sem as imagens
 
-    if ((marks & 8388608) != 0 && kind != 5 && textureSize(vasoCor, 0).x > 1) discard;
+    if ((marks & (8388608 | 16777216)) != 0 && kind != 5 && textureSize(vasoCor, 0).x > 1) discard;
 
     if (kind > 5) {
         outColor = compressor(kind);
@@ -322,7 +322,7 @@ void main() {
             if (outColor.a <= 0.0) discard;
             return;
         }
-        if ((marks & 8388608) != 0) {  // separador, acumulador ou reservatorio (vasos.glsl)
+        if ((marks & (8388608 | 16777216)) != 0) {  // separador, acumulador ou tanque de liquido (vasos.glsl)
             float escala = inShape.y;
             vec2 q = (inWorld - inGeom.xy) * vec2(1000.0, -1000.0) / escala + inShape.zw;
             li.luz = clamp((pc.camera.xy - inGeom.xy) * vec2(2.5, -2.5), -0.7, 0.7);
