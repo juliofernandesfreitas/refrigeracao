@@ -74,6 +74,15 @@ export function apkDosRecursos(apk: number): number {
   return apkQueFalta(apk, Math.max(APK_COM_VISUALIZADOR, APK_COM_SIMULADOR_VULKAN));
 }
 
+/**
+ * Linha "APK instalado" de Atualizações: só existe quando falta instalar algum APK. Com o APK em dia dois
+ * números só confundem (o Júlio pediu para tirar; já voltou uma vez). Em dia, navegador ou desconhecido: null.
+ */
+export function linhaApkInstalado(apk: number, falta: number, recursos: number): string | null {
+  if (apk <= 0 || (falta <= 0 && recursos <= 0)) return null;
+  return `APK instalado: 0.1.${apk} (falta o novo)`;
+}
+
 /** Endereço do APK N publicado em Releases: o navegador do celular baixa direto. */
 export function linkDoApk(n: number): string {
   return `https://github.com/juliofernandesfreitas/refrigeracao/releases/download/apk-${n}/Refrigeracao-0.1.${n}.apk`;
