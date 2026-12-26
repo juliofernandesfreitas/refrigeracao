@@ -195,6 +195,7 @@ Formalizadas em [`05-DECISOES-TECNICAS.md`](./05-DECISOES-TECNICAS.md) (ADR-001 
 
 - **Aviso de APK antigo, quarta reclamação do proprietário (2026-12-26), em aberto:** o app manda instalar um APK que ele tem como já instalado. Ver a última entrada do [`08`](./08-HISTORICO-ALTERACOES.md) antes de mexer; não responder só repetindo o aviso do app. Atualizações e Simulador passaram a usar a mesma regra (0.1.188).
 - **Tela cheia com montagem sem medidas:** abria o desenho antigo sem aviso; corrigido no 0.1.188.
+- **Fluido e escala ajustável:** proposta em [`26`](./26-REAVALIACAO-GRAFICA.md) §16, aguardando aprovação do proprietário. Não implementar antes.
 - **Navegação por gestos em Vulkan (publicada no APK 0.1.188, PR 179, `82256fc`):** deslize passa de peça ou volta ao circuito inteiro. O proprietário testou em 2026-12-26 e relatou: "Funcionou". Sensibilidade, fluidez e FPS não foram detalhados nem medidos. O proprietário pediu para mexer só no Vulkan: o Canvas 2D fica como está.
 - **Ao mudar `VERSAO_CENA`:** subir também `APK_COM_SIMULADOR_VULKAN` (`src/atualizacao/regras.ts`).
 - **`apk.yml`:** não roda `auditar-apk.sh` antes de publicar; a proteção é a CI do PR. Depois da mudança do NDK e CMake, conferir se a branch `claude/publicar` (prévia do PR 23) se atualiza.

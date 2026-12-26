@@ -637,3 +637,12 @@ O proprietário autorizou só a análise documental e geométrica do Maneurop MT
 - **Relato do proprietário, depois da publicação e do pedido de teste dos gestos:** "Funcionou".
 - **Não detalhado no relato:** sensibilidade e sentido do deslize, fluidez, FPS, memória e cada controle em separado. Nada disso foi medido.
 - **Próximo passo:** a definir pelo proprietário.
+
+---
+
+## [Proposta: fluido e escala ajustável] — 2026-12-26
+
+- **Pedido do proprietário:** mudar a escala e melhorar muito o comportamento do fluido no Vulkan.
+- **Entregue:** só a prévia e a proposta ([`26`](./26-REAVALIACAO-GRAFICA.md) §16). App e motor não mudaram.
+- **Verificado:** prévia aberta no Chromium, em tela larga e de celular. **Não verificado:** desempenho em aparelho.
+- **Próximo passo:** aprovação do desenho e confirmação de qual escala mudar; depois, implementar no motor Vulkan.

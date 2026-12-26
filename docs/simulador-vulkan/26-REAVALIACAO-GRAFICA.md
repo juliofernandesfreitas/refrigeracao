@@ -345,3 +345,23 @@ As duas imagens saem do motor Vulkan rodando no computador (lavapipe), não do a
 **Custo calculado, não medido:** imagens com cerca de 84 MB na memória gráfica e 64 MB na do aparelho enquanto a tela está aberta; 1,2 MB a mais no APK.
 
 **Não verificado:** S25 Ultra, 120 FPS, consumo, calor, pinça com dedos reais, controles nativos em execução (compilam e passam nos testes de unidade e no lint) e leitor de tela.
+
+## 16. Proposta: comportamento do fluido e escala ajustável (2026-12-26)
+
+**Pedido do proprietário:** poder mudar a escala; e melhorar muito o comportamento do fluido, "o máximo possível com o que temos hoje". **Situação:** prévia pronta, aguardando aprovação. Nada mudou no app nem no motor.
+
+![Prévia do fluido: circuito, entrada do evaporador, fim da evaporação e fim da condensação](propostas-26/fluido-proposta.jpg)
+
+**O que muda no desenho:** hoje o tubo tem uma cor só por trecho, com círculos e traços. Na proposta, líquido e vapor ocupam lugares separados no tubo: líquido embaixo nos trechos horizontais e película na parede, com ondas, golfadas, bolhas, gotas e névoa conforme a fase e o título.
+
+| Caminho | Resultado | Custo | Situação |
+|---|---|---|---|
+| A. Desenho por pixel no sombreador, guiado por fase e título | o da prévia | só os pixels dos tubos; a medir no aparelho | **recomendado** |
+| B. Partículas em Vulkan Compute | mais gotas soltas, pouca diferença na tela inteira | mais bateria e código; pede autorização | depois, se A não bastar |
+| C. CFD | escoamento calculado | inviável no circuito inteiro em tempo real no celular; não autorizado | descartado |
+
+**Origem:** fase e título vêm da BCCT, ponto a ponto. Quantidade de líquido desenhada, espessura da película, forma e tamanho de ondas, bolhas e gotas, e velocidade são **ilustrativos**. Calcular a fração de vazio e o regime de escoamento seria motor científico novo: pede autorização, fonte e teste.
+
+**Escala:** a prévia muda a grossura dos tubos (1 a 2,4 vezes a atual, que já é cerca de 2 vezes a real) sem mexer nos equipamentos. Falta o proprietário confirmar se é essa a escala que quer mudar.
+
+**Não verificado:** quadros por segundo e consumo no S25 Ultra.
