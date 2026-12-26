@@ -342,6 +342,21 @@ function pintarValvulaEBulbo(p: Pintor, a: ArranjoVulkan, estado: CircuitDiagram
   forma({ x: b.zero.x + b.centro.x * b.escala, y: b.zero.y - (b.centro.y - b.eixoTubo) * b.escala }, b.escala, b.meia, b.centro, 'succao', 1);
 }
 
+/**
+ * Solenoide (docs/simulador-vulkan/31): fechada de longe, em corte ao aproximar. A parcela de vapor é a do cenário. Nenhum
+ * cenário a desliga: a bobina e o diafragma vão sempre abertos.
+ */
+function pintarSolenoideEmCorte(p: Pintor, a: ArranjoVulkan, t: Tabela) {
+  const { escala: k, eixo, centro: c, meia } = a.SOLENOIDE, trecho = TRECHOS.indexOf('linha_liquido_apos_filtro');
+  let m = 0, menor = Infinity;
+  for (let i = 0; i < t.n; i++) { const d = t.trecho[i] === trecho ? Math.hypot(t.x[i] - eixo.x, t.y[i] - eixo.y) : Infinity; if (d < menor) { menor = d; m = i; } }
+  const v = fracaoVaporVisual(t.fase[m], t.titulo[m]);
+  p.forma({
+    tipo: FORMA.IMAGEM, g: [eixo.x - c.y * k, eixo.y - c.x * k, meia.y * k, meia.x * k], marcas: MARCA.SOLENOIDE,
+    cor: [v, v, 0, INVISIVEL_NO_APK_ANTIGO], cor2: [1, 1, 0, 0], p: [0, k, c.x, c.y], tau: [a.larguraTubo('linha_liquido_apos_filtro') * 0.54, 0],
+  });
+}
+
 /** Separador ou acumulador para o APK sem as imagens: corpo, nível e, no separador, a linha de óleo. */
 function pintarVasoSimples(p: Pintor, { caixaDoVaso }: ArranjoVulkan, id: 'separador_oleo' | 'acumulador', cheio: number, cor: string, ralo: readonly Ponto[]) {
   if (ralo.length) p.polilinha(ralo.flatMap((q) => [q.x, q.y]), 14, '#E0B020');
@@ -405,7 +420,7 @@ function pintarVasos(p: Pintor, a: ArranjoVulkan, t: Tabela, estado: CircuitDiag
 }
 
 function pintarPecas(p: Pintor, a: ArranjoVulkan, linha: PlanoLinha, estado: CircuitDiagramState, hermetico: boolean, tab: Tabela, pecas: PecasOpcionais) {
-  const { BULBO, FILTRO, VISOR, X_LIQUIDO, Y_SOLENOIDE, pressostatoDe } = a;
+  const { BULBO, FILTRO, SOLENOIDE, VISOR, pressostatoDe } = a;
   const tem = (id: IdPeca) => linha.pecas.some((x) => x.id === id);
   const na = (id: IdAlvo, desenhar: () => void) => p.identificar(elementoDoAlvo(id).id, desenhar);
   // Estes dois desenhos simples ficam para o APK antigo: do 0.1.192 em diante, pintarLinhaLiquido os cobre
@@ -416,7 +431,10 @@ function pintarPecas(p: Pintor, a: ArranjoVulkan, linha: PlanoLinha, estado: Cir
   if (tem('visor_liquido')) na('visor_liquido', () => p.grupo(pecaDeitada(GEOMETRIA.yVisor, VISOR, 1150), () => pintarVisor(p, linha)));
   pintarLinhaLiquido(p, a, linha, tab);
   pintarVasos(p, a, tab, estado, hermetico, pecas, tem('tanque_liquido') ? linha.nivelTanque ?? 0.6 : null);  // depois da linha: o corte do filtro passa por trás do tanque
-  if (tem('solenoide')) na('solenoide', () => p.grupo(naPeca(GEOMETRIA.ySolenoide, { x: X_LIQUIDO, y: Y_SOLENOIDE }, 1050), () => pintarSolenoide(p)));
+  if (tem('solenoide')) na('solenoide', () => {
+    soNoAntigo(p, () => p.grupo(naPeca(GEOMETRIA.ySolenoide, SOLENOIDE.eixo, 1050), () => pintarSolenoide(p)), MARCA.SOLENOIDE);
+    pintarSolenoideEmCorte(p, a, tab);
+  });
   // Desenhos simples, para o APK antigo: do 0.1.192 em diante, pintarValvulaEBulbo fica no lugar deles
   soNoAntigo(p, () => {
     na('expansao', () => p.grupo(expansaoDeitada(a), () => pintarVET(p, linha, aberturaVET(estado.cenario, 0))));

@@ -162,6 +162,7 @@ float geada(vec2 p, float raio, float lado) {
 vec4 reta(vec4 cor) { return cor.a > 0.0 ? vec4(cor.rgb / cor.a, cor.a) : vec4(0.0); }
 #include "valvula.glsl"
 #include "vasos.glsl"
+#include "solenoide.glsl"
 vec4 doAtlas(vec4 recorte, vec2 uv) { return texture(imagens, mix(recorte.xy, recorte.zw, uv)); }
 
 /** Pecas do compressor hermetico animado: o mesmo desenho de escala/mtz80/sombreadores.ts, em milimetros. As imagens
@@ -274,7 +275,7 @@ void main() {
 
     if ((marks & 4194304) != 0 && textureSize(vetCor, 0).x > 1) discard;  // desenho simples, para o APK antigo ou sem as imagens
 
-    if ((marks & (8388608 | 16777216)) != 0 && kind != 5 && textureSize(vasoCor, 0).x > 1) discard;
+    if ((marks & (8388608 | 16777216 | 33554432)) != 0 && kind != 5 && textureSize(vasoCor, 0).x > 1) discard;
 
     if (kind > 5) {
         outColor = compressor(kind);
@@ -330,6 +331,17 @@ void main() {
             vt.ponto = 1000.0 / (pc.view.z * escala);
             vs = Vaso(inColor.r, inColor.g, inColor.b, mod(pc.view.w, 3600.0), vt.ponto, inColor2.yz);
             outColor = vaso(int(inColor2.x + 0.5), q, pc.halo.rgb);
+            if (outColor.a <= 0.0) discard;
+            return;
+        }
+        if ((marks & 33554432) != 0) {  // valvula solenoide (solenoide.glsl): em pe, com a bobina para a esquerda
+            float escala = inShape.y;
+            vec2 q = (inGeom.yx - inWorld.yx) * 1000.0 / escala + inShape.zw;
+            li.luz = clamp((pc.camera.xy - inGeom.xy) * vec2(2.5, -2.5), -0.7, 0.7);
+            li.raio = inExtra.x * pc.extra.x / escala;
+            vt.ponto = 1000.0 / (pc.view.z * escala);
+            vs = Vaso(inColor.r, inColor.g, 0.0, mod(pc.view.w, 3600.0), vt.ponto, vec2(0.0));
+            outColor = solenoide(q, pc.halo.rgb, inColor2.x, inColor2.y);
             if (outColor.a <= 0.0) discard;
             return;
         }

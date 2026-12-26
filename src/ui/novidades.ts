@@ -15,6 +15,17 @@ export interface Novidade {
 
 export const NOVIDADES: readonly Novidade[] = [
   {
+    id: '2026-12-26 20:00',
+    versao: '0.1.198',
+    titulo: 'Simulador em Vulkan: válvula solenoide por dentro',
+    itens: [
+      'Na câmara fria em tela cheia, a solenoide foi redesenhada. De longe ela aparece fechada, com a bobina para o lado; ao aproximar, abre em corte.',
+      'Dá para ver a bobina, o núcleo, a mola, o furo piloto e o diafragma levantado, com o líquido passando. Na falta de gás aparece o vapor.',
+      'Toque nela para ver o tamanho real, como funciona e o que é ilustrativo.',
+      'O Canvas 2D não muda. Precisa do APK novo para ver o desenho completo.',
+    ],
+  },
+  {
     id: '2026-12-26 19:00',
     versao: '0.1.197',
     titulo: 'Simulador em Vulkan: tanque de líquido vertical',
