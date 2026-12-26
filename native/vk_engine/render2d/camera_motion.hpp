@@ -19,6 +19,11 @@ public:
     static constexpr float kDoubleTapZoom = 2.5F;
     /** Deste zoom para cima, o duplo toque volta ao enquadramento em vez de ampliar mais. */
     static constexpr float kDoubleTapResetAt = 6.0F;
+    /** Aproximacao de uma peca (os mesmos numeros de vistaEscala.ts): constante de tempo, quanto da area livre a peca
+     *  ocupa e faixa do zoom. */
+    static constexpr float kApproachSeconds = 0.13F;
+    static constexpr float kApproachWidth = 0.82F, kApproachHeight = 0.78F;
+    static constexpr float kApproachMin = 1.35F, kApproachMax = 6.0F;
 
     [[nodiscard]] bool active() const { return mode_ != Mode::Idle; }
 
@@ -48,6 +53,14 @@ public:
         start(Mode::Zoom);
     }
 
+    /** Aproxima e centraliza a caixa do mundo na area livre. Se a area livre mudar no caminho (o cartao abriu), o
+     *  destino muda junto. */
+    void approach(float x, float y, float w, float h) {
+        if (!(w > 0.0F) || !(h > 0.0F)) return;
+        box_ = {x + w * 0.5F, y + h * 0.5F, w, h};
+        start(Mode::Approach);
+    }
+
     void reset(const Camera2D& camera) {
         fromZoom_ = camera.zoom();
         fromCenter_ = camera.center();
@@ -59,6 +72,7 @@ public:
         if (mode_ == Mode::Idle || !(dtSeconds > 0.0F)) return false;
         const float dt = std::min(dtSeconds, 0.05F);  // um quadro atrasado nao vira um salto
         if (mode_ == Mode::Fling) return stepFling(dt, camera);
+        if (mode_ == Mode::Approach) return stepApproach(dt, camera);
 
         const float before = progress_;
         elapsed_ += dt;
@@ -83,7 +97,7 @@ public:
     }
 
 private:
-    enum class Mode { Idle, Fling, Zoom, Reset };
+    enum class Mode { Idle, Fling, Zoom, Reset, Approach };
 
     void start(Mode mode) {
         mode_ = mode;
@@ -108,6 +122,32 @@ private:
         return true;
     }
 
+    bool stepApproach(float dt, Camera2D& camera) {
+        const float target = std::clamp(camera.zoomToFit(box_.w, box_.h, kApproachWidth, kApproachHeight), kApproachMin,
+                                        kApproachMax);
+        const float k = 1.0F - std::exp(-dt / kApproachSeconds);
+        const float zoom = camera.zoom() * std::pow(target / camera.zoom(), k);
+        const Point2 from = camera.center();
+        const Point2 to{from.x + (box_.x - from.x) * k, from.y + (box_.y - from.y) * k};
+        const float left = std::hypot(box_.x - to.x, box_.y - to.y) * camera.scale();
+        const bool done = std::fabs(zoom / target - 1.0F) < 0.0008F && left < 0.5F;
+        const Point2 before = camera.center();
+        const float zoomBefore = camera.zoom();
+        if (done) camera.setView(target, {box_.x, box_.y});
+        else camera.setView(zoom, to);
+        // Perto da borda do mundo o centro para antes: tambem e chegada.
+        const Point2 after = camera.center();
+        const bool stuck = std::fabs(zoom / target - 1.0F) < 0.0008F && camera.zoom() == zoomBefore &&
+                           after.x == before.x && after.y == before.y;
+        elapsed_ += dt;
+        if (done || stuck || elapsed_ > 2.0F) mode_ = Mode::Idle;
+        return true;
+    }
+
+    struct Box {
+        float x = 0.0F, y = 0.0F, w = 1.0F, h = 1.0F;  // centro e medidas
+    };
+    Box box_{};
     Mode mode_ = Mode::Idle;
     float vx_ = 0.0F, vy_ = 0.0F;
     float x_ = 0.0F, y_ = 0.0F, logFactor_ = 0.0F;

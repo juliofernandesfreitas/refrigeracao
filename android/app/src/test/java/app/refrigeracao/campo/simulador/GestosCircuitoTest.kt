@@ -23,6 +23,14 @@ class GestosCircuitoTest {
         override fun duploToque(x: Float, y: Float) {
             duplos += floatArrayOf(x, y)
         }
+        /** Ordem das escolhas: "tocar x,y" e "confirmar". */
+        val escolhas = mutableListOf<String>()
+        override fun tocar(x: Float, y: Float) {
+            escolhas += "tocar ${x.toInt()},${y.toInt()}"
+        }
+        override fun confirmarToque() {
+            escolhas += "confirmar"
+        }
     }
 
     private val registro = Registro()
@@ -175,6 +183,74 @@ class GestosCircuitoTest {
         dedos(1020, 400f, 100f)
         gestos.soltar(400f, 100f, 1030)
         assertTrue(registro.duplos.isEmpty())
+    }
+
+    private fun toque(x: Float, y: Float, t: Long) {
+        gestos.baixar(x, y, t)
+        gestos.soltar(x, y, t + 50)
+    }
+
+    @Test
+    fun umToqueEscolheNaHoraEConfirmaDepoisDaJanela() {
+        toque(100f, 100f, 0)
+        assertEquals(listOf("tocar 100,100"), registro.escolhas)
+        gestos.vencerToque()
+        gestos.vencerToque()  // um aviso atrasado nao confirma de novo
+        assertEquals(listOf("tocar 100,100", "confirmar"), registro.escolhas)
+    }
+
+    @Test
+    fun oDuploToqueNaoConfirmaOPrimeiro() {
+        toque(100f, 100f, 0)
+        toque(105f, 100f, 200)
+        gestos.vencerToque()
+        assertEquals(listOf("tocar 100,100"), registro.escolhas)
+        assertEquals(1, registro.duplos.size)
+    }
+
+    @Test
+    fun comODedoDeVoltaATelaAConfirmacaoEsperaOGestoAcabar() {
+        toque(100f, 100f, 0)
+        gestos.baixar(100f, 100f, 200)
+        gestos.vencerToque()  // pode ser o segundo toque de um duplo
+        assertEquals(listOf("tocar 100,100"), registro.escolhas)
+        mover(220, 160f, 100f)
+        mover(240, 220f, 100f)
+        gestos.soltar(220f, 100f, 260)  // era um arrasto: confirma o toque anterior
+        gestos.vencerToque()
+        assertEquals(listOf("tocar 100,100", "confirmar"), registro.escolhas)
+    }
+
+    @Test
+    fun outroToqueLongeConfirmaOAnteriorAntesDeEscolher() {
+        toque(100f, 100f, 0)
+        toque(500f, 500f, 150)
+        gestos.vencerToque()
+        assertEquals(listOf("tocar 100,100", "confirmar", "tocar 500,500", "confirmar"), registro.escolhas)
+    }
+
+    @Test
+    fun arrastarPincarESegurarNaoEscolhemNada() {
+        gestos.baixar(100f, 100f, 0)
+        mover(10, 150f, 100f)
+        gestos.soltar(150f, 100f, 40)
+        gestos.baixar(100f, 100f, 500)
+        dedos(505, 100f, 100f, 300f, 100f)
+        dedos(520, 100f, 100f)
+        gestos.soltar(100f, 100f, 530)
+        gestos.baixar(100f, 100f, 1000)
+        gestos.soltar(100f, 100f, 1700)
+        gestos.vencerToque()
+        assertTrue(registro.escolhas.isEmpty())
+    }
+
+    @Test
+    fun gestoTomadoPeloSistemaNaoPerdeOToqueJaFeito() {
+        toque(100f, 100f, 0)
+        gestos.baixar(100f, 100f, 100)
+        gestos.cancelar()
+        gestos.vencerToque()
+        assertEquals(listOf("tocar 100,100", "confirmar"), registro.escolhas)
     }
 
     @Test

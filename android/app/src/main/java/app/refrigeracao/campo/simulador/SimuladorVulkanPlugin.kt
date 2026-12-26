@@ -5,6 +5,7 @@ import android.util.Base64
 import android.util.Log
 import androidx.activity.ComponentActivity
 import androidx.annotation.Keep
+import com.getcapacitor.JSArray
 import com.getcapacitor.JSObject
 import com.getcapacitor.Plugin
 import com.getcapacitor.PluginCall
@@ -42,7 +43,7 @@ class SimuladorVulkanPlugin : Plugin() {
 
     /** Abre a PoC 2D de laboratorio. Nao muda o motor do simulador, que segue no Canvas 2D. */
     @PluginMethod
-    fun openPoc(call: PluginCall) = openNative(call, "tube", null, SimuladorSurfaceHost.POC_TITLE)
+    fun openPoc(call: PluginCall) = openNative(call, "tube", null, SimuladorSurfaceHost.POC_TITLE, null)
 
     /**
      * V0.2: desenha em Vulkan a cena montada pela interface a partir da BCCT (`scene` = RSC1 em base64).
@@ -50,16 +51,124 @@ class SimuladorVulkanPlugin : Plugin() {
      */
     @PluginMethod
     fun openSimulator(call: PluginCall) {
-        val scene = decodeScene(call.getString("scene", ""))
-        val landscape = call.getString("sceneLandscape", "")
-        val sceneLandscape = if (landscape.isNullOrEmpty()) null else decodeScene(landscape)
-        if (scene == null || (!landscape.isNullOrEmpty() && sceneLandscape == null)) {
+        val scene = readScenes(call)
+        if (scene == null) {
             call.resolve(pocResult(false, "invalid_scene"))
             return
         }
-        val title = (call.getString("title", "") ?: "").take(MAX_TITLE).ifBlank { "Simulador em Vulkan (Lab)" }
-        openNative(call, "scene", SceneBytes(scene, sceneLandscape), title)
+        val fullScreen = call.getObject("fullScreen")?.let { TelaEscala.ler(it) }
+        if (fullScreen == null && call.getObject("fullScreen") != null) {
+            call.resolve(pocResult(false, "invalid_scene"))
+            return
+        }
+        openNative(call, "scene", scene, readTitle(call), fullScreen)
     }
+
+    /**
+     * V0.2 2A: troca a cena da tela ja aberta, sem recriar o motor. `reason` vazio = cena aceita;
+     * senao, a anterior continua na tela.
+     */
+    @PluginMethod
+    fun updateScene(call: PluginCall) {
+        val scene = readScenes(call)
+        if (scene == null) {
+            call.resolve(pocResult(false, "invalid_scene"))
+            return
+        }
+        val title = readTitle(call)
+        val fullScreen = call.getObject("fullScreen")?.let { TelaEscala.ler(it) }
+        activity.runOnUiThread {
+            val current = host
+            if (current == null) {
+                call.resolve(pocResult(false, "not_open"))
+            } else {
+                val accepted = current.updateScene(scene.portrait, scene.landscape, title, fullScreen)
+                call.resolve(pocResult(true, if (accepted) "" else "invalid_scene"))
+            }
+        }
+    }
+
+    /** V0.2 2B.3: cartao da peca tocada, com os textos ja prontos pela interface. */
+    @PluginMethod
+    fun showCard(call: PluginCall) {
+        val card = readCard(call)
+        if (card == null) {
+            call.resolve(pocResult(false, "invalid_card"))
+            return
+        }
+        activity.runOnUiThread {
+            val current = host
+            if (current == null) call.resolve(pocResult(false, "not_open"))
+            else call.resolve(pocResult(true, if (current.showCard(card)) "" else "not_selected"))
+        }
+    }
+
+    /** V0.2 2B.3: desenho de inspecao de uma peca (entra na vista ou atualiza a que esta aberta). */
+    @PluginMethod
+    fun openInspection(call: PluginCall) {
+        val part = text(call.getString("part", ""), MAX_PART)
+        val scene = readScenes(call)
+        if (part.isEmpty() || scene == null) {
+            call.resolve(pocResult(false, "invalid_scene"))
+            return
+        }
+        val title = readTitle(call)
+        activity.runOnUiThread {
+            val current = host
+            if (current == null) {
+                call.resolve(pocResult(false, "not_open"))
+            } else {
+                val accepted = current.openInspection(part, scene.portrait, scene.landscape, title)
+                call.resolve(pocResult(true, if (accepted) "" else "invalid_scene"))
+            }
+        }
+    }
+
+    private fun readCard(call: PluginCall): CartaoPeca? {
+        val part = text(call.getString("part", ""), MAX_PART)
+        val title = text(call.getString("title", ""), MAX_TITLE)
+        val sections = call.getArray("sections") ?: return null
+        if (part.isEmpty() || title.isEmpty()) return null
+        val parsed = readSections(sections) ?: return null
+        val details = call.getArray("details")?.let { readSections(it) ?: return null } ?: emptyList()
+        val view = call.getObject("view")?.let {
+            val label = text(it.optString("label"), MAX_TITLE)
+            if (label.isEmpty()) null else OutraVista(label, text(it.optString("title"), MAX_TITLE))
+        }
+        return CartaoPeca(
+            part, title, text(call.getString("subtitle", ""), MAX_TITLE),
+            text(call.getString("alert", ""), MAX_CARD_TEXT), call.getBoolean("critical", false) ?: false,
+            parsed, text(call.getString("footer", ""), MAX_CARD_TEXT), call.getBoolean("canInspect", false) ?: false,
+            details, view
+        )
+    }
+
+    private fun readSections(sections: JSArray): List<SecaoCartao>? {
+        if (sections.length() > MAX_SECTIONS) return null
+        val parsed = ArrayList<SecaoCartao>(sections.length())
+        for (i in 0 until sections.length()) {
+            val section = sections.optJSONObject(i) ?: return null
+            val origin = section.optJSONObject("origin")?.let {
+                Origem(text(it.optString("label"), MAX_TITLE), text(it.optString("color"), MAX_COLOR))
+            }
+            parsed.add(SecaoCartao(
+                text(section.optString("label"), MAX_TITLE), text(section.optString("text"), MAX_CARD_TEXT), origin,
+                text(section.optString("source"), MAX_SOURCE), text(section.optString("note"), MAX_SOURCE)))
+        }
+        return parsed
+    }
+
+    private fun text(value: String?, limit: Int): String = (value ?: "").take(limit)
+
+    private fun readScenes(call: PluginCall): SceneBytes? {
+        val portrait = decodeScene(call.getString("scene", "")) ?: return null
+        val landscape = call.getString("sceneLandscape", "")
+        if (landscape.isNullOrEmpty()) return SceneBytes(portrait, null)
+        return SceneBytes(portrait, decodeScene(landscape) ?: return null)
+    }
+
+    private fun readTitle(call: PluginCall): String =
+        (call.getString("title", "") ?: "").take(MAX_TITLE).ifBlank { "Simulador em Vulkan (Lab)" }
 
     private fun decodeScene(encoded: String?): ByteArray? {
         if (encoded == null || encoded.length !in 1..MAX_SCENE_BASE64) return null
@@ -73,7 +182,9 @@ class SimuladorVulkanPlugin : Plugin() {
     /** A cena de retrato e, quando a interface a manda, a de paisagem. */
     private class SceneBytes(val portrait: ByteArray, val landscape: ByteArray?)
 
-    private fun openNative(call: PluginCall, shader: String, scene: SceneBytes?, title: String) {
+    private fun openNative(
+        call: PluginCall, shader: String, scene: SceneBytes?, title: String, fullScreen: TelaEscala?
+    ) {
         val appContext = context.applicationContext
         val request = closeRequests.get()
         try {
@@ -86,9 +197,14 @@ class SimuladorVulkanPlugin : Plugin() {
                     }
                     val vertex = appContext.assets.open("shaders/$shader.vert.spv").use { it.readBytes() }
                     val fragment = appContext.assets.open("shaders/$shader.frag.spv").use { it.readBytes() }
+                    val images = fullScreen?.let { ImagensEscala.carregar(appContext.assets, it.atlas) }
+                    if (fullScreen != null && images == null) {
+                        call.resolve(pocResult(false, "images_unavailable"))
+                        return@execute
+                    }
                     activity.runOnUiThread {
                         if (request != closeRequests.get()) call.resolve(pocResult(false, "cancelled"))
-                        else openOnUiThread(call, vertex, fragment, scene, title)
+                        else openOnUiThread(call, vertex, fragment, scene, title, fullScreen, images)
                     }
                 } catch (t: Throwable) {
                     Log.e(TAG, "Falha ao abrir a tela nativa", t)
@@ -106,7 +222,9 @@ class SimuladorVulkanPlugin : Plugin() {
         vertex: ByteArray,
         fragment: ByteArray,
         scene: SceneBytes?,
-        title: String
+        title: String,
+        fullScreen: TelaEscala?,
+        images: ImagensEscala.Dados?
     ) {
         if (host != null) {
             call.resolve(pocResult(true, "already_open"))
@@ -128,10 +246,17 @@ class SimuladorVulkanPlugin : Plugin() {
                     emit("closed", "")
                 }
                 override fun onMetrics(metrics: JSObject) = notifyListeners("metrics", metrics)
-            }, scene?.portrait, title, scene?.landscape)
+                override fun onSelected(part: String, view: Boolean) = emit("selected", "", part, view)
+                override fun onInspect(part: String) = emit("inspect", "", part)
+                override fun onInspectionClosed() = emit("inspectClosed", "")
+                override fun onChoice(menu: String, option: String) {
+                    notifyListeners("event", JSObject().put("type", "choice").put("reason", "")
+                        .put("menu", menu).put("option", option))
+                }
+            }, scene?.portrait, title, scene?.landscape, fullScreen)
             // Guardado antes de abrir: uma falha durante a abertura ja passa por onClosed.
             host = created
-            if (created.open(vertex, fragment)) {
+            if (created.open(vertex, fragment, images)) {
                 call.resolve(pocResult(true, ""))
             } else {
                 host = null
@@ -193,8 +318,8 @@ class SimuladorVulkanPlugin : Plugin() {
         host?.setResumed(true)
     }
 
-    private fun emit(type: String, reason: String) {
-        notifyListeners("event", JSObject().put("type", type).put("reason", reason))
+    private fun emit(type: String, reason: String, part: String = "", view: Boolean = false) {
+        notifyListeners("event", JSObject().put("type", type).put("reason", reason).put("part", part).put("view", view))
     }
 
     private fun pocResult(open: Boolean, reason: String): JSObject =
@@ -264,5 +389,10 @@ class SimuladorVulkanPlugin : Plugin() {
         // Folga sobre o maior caso de uma cena dentro dos limites de cena.hpp (perto de 1 MB em base64).
         private const val MAX_SCENE_BASE64 = 2 * 1024 * 1024
         private const val MAX_TITLE = 120
+        private const val MAX_PART = 64
+        private const val MAX_SECTIONS = 24
+        private const val MAX_SOURCE = 240
+        private const val MAX_COLOR = 9
+        private const val MAX_CARD_TEXT = 2000
     }
 }

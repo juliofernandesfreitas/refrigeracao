@@ -19,6 +19,7 @@
 
 #include "render2d/camera_motion.hpp"
 #include "render2d/cena.hpp"
+#include "render2d/mecanismo.hpp"
 #include "render2d/renderer.hpp"
 #include "rhi/gpu_timer.hpp"
 #include "rhi/swapchain.hpp"
@@ -55,6 +56,12 @@ struct EngineMetrics {
     std::uint32_t deviceLosses = 0;  // no processo
     std::uint32_t stalls = 0;        // atrasos da GPU que passaram sozinhos ou viraram perda
     EngineState state = EngineState::Idle;
+};
+
+/** Enquadramento do ultimo quadro desenhado (para os testes). */
+struct ViewState {
+    float zoom = 1.0F;
+    float x = 0.0F, y = 0.0F;  // ponto do mundo no meio da area livre
 };
 
 struct EngineConfig {
@@ -103,6 +110,12 @@ public:
     /** Espera os comandos ja enviados (testes). */
     bool waitCommands(std::chrono::milliseconds limit);
 
+    /**
+     * Troca a cena com o motor aberto, sem recriar contexto, swapchain nem pipeline: camera, gestos, pausa e tempo
+     * da animacao continuam. Nao bloqueia; de varias pendentes vale a ultima. Ignorado na PoC (sem cena).
+     */
+    void updateScene(std::shared_ptr<const render2d::Scene> scene,
+                     std::shared_ptr<const render2d::Scene> sceneLandscape);
     void resize(std::uint32_t width, std::uint32_t height);
     void setResumed(bool resumed);
     void setPaused(bool paused);
@@ -117,6 +130,29 @@ public:
     void doubleTap(float x, float y);
     /** Centraliza e restaura o enquadramento. */
     void resetView();
+    /**
+     * V0.2 2B.3. Toque simples: escolhe a peca sob o ponto (ou nenhuma) e desenha a moldura de foco. O duplo toque
+     * que vier em seguida desfaz a escolha. Mesma thread dos gestos. Sem cena (PoC), nada muda.
+     */
+    void tap(float x, float y);
+    void clearSelection();
+    /** Identificador da peca escolhida no modelo tecnico; vazio = nenhuma. */
+    [[nodiscard]] std::string selection() const;
+    /**
+     * Inspecao de uma peca: outra cena no mesmo motor. A primeira chamada guarda o enquadramento do circuito; as
+     * seguintes so trocam o desenho. Nao bloqueia. Ignorado na PoC.
+     *
+     * 2B.4-B: uma cena com imagens (vista.hpp) e uma vista em camadas: tem escolha propria, destacada pelo
+     * contorno, e a do circuito volta ao sair. Imagens maiores que o aparelho aceita sao ignoradas.
+     */
+    void openDetail(std::shared_ptr<const render2d::Scene> scene,
+                    std::shared_ptr<const render2d::Scene> sceneLandscape);
+    void closeDetail();
+    /** Opacidade (0 a 1) das camadas de um papel da vista (vista.hpp); volta ao padrao ao sair. Thread dos gestos. */
+    void setLayerOpacity(std::uint32_t role, float opacity);
+    /** Compressor em movimento da cena em escala: voltas por segundo (mechanism::kMinSpeed a kMaxSpeed) e o que se
+     *  mostra dele. O fluido e os ventiladores acompanham. Thread dos gestos. */
+    void setMechanism(float turnsPerSecond, bool gas, bool oil);
     /** Area da janela `width` x `height` ocupada por controles e barras: o enquadramento fica fora dela. */
     void setViewportInsets(std::uint32_t width, std::uint32_t height, const render2d::Insets& insets);
     void trimMemory();
@@ -131,6 +167,9 @@ public:
 
     /** Largura do mundo em desenho (muda quando o motor troca de cena ao girar); 0 antes da primeira janela. */
     [[nodiscard]] float worldWidth() const { return worldWidth_.load(std::memory_order_acquire); }
+    /** Quantas vezes o desenho (pipeline) foi montado: trocar a cena nao conta. */
+    [[nodiscard]] std::uint32_t rendererBuilds() const { return rendererBuilds_.load(std::memory_order_acquire); }
+    [[nodiscard]] ViewState view() const;
     [[nodiscard]] EngineMetrics metrics() const;
     [[nodiscard]] EngineState state() const;
     [[nodiscard]] std::string failureReason() const;
@@ -138,7 +177,7 @@ public:
 private:
     using Clock = std::chrono::steady_clock;
     struct Input {
-        enum class Kind : std::uint8_t { Transform, Fling, Stop, DoubleTap, Reset };
+        enum class Kind : std::uint8_t { Transform, Fling, Stop, DoubleTap, Reset, Tap, Deselect, Opacity, Mechanism };
         Kind kind;
         float a, b, c, d, e;
     };
@@ -146,16 +185,19 @@ private:
         std::uint32_t width = 0, height = 0;
         render2d::Insets insets;
     };
-    enum class CommandType { Attach, Detach, Stop };
+    enum class CommandType { Attach, Detach, Stop, Scene, Detail };
     struct Command {
         CommandType type;
         SurfaceFactory factory;
+        std::shared_ptr<const render2d::Scene> scene, sceneLandscape;  // Scene e Detail (nulas = sair)
     };
     struct Windows {
         FrameStats interval, cpu, wait, gpu;
     };
     static constexpr std::size_t kFramesInFlight = rhi::GpuTimer::kSlots;
     static constexpr std::uint64_t kGpuSampleEvery = 8;
+    /** Fracao do menor lado da janela. */
+    static constexpr float kTapSlackOnScreen = 0.025F;
 
     void send(const Input& input);
     std::uint64_t enqueue(CommandType type, SurfaceFactory factory = nullptr);
@@ -165,9 +207,29 @@ private:
     void execute(Command& command);
     void attach();
     void release();
+    void applyScene(std::shared_ptr<const render2d::Scene> scene,
+                    std::shared_ptr<const render2d::Scene> sceneLandscape);
+    void applyDetail(std::shared_ptr<const render2d::Scene> scene,
+                     std::shared_ptr<const render2d::Scene> sceneLandscape);
+    /** A cena que a janela atual pede: inspecao ou circuito, em pe ou deitada. Nula = PoC. */
+    [[nodiscard]] const render2d::Scene* sceneFor(bool landscape) const;
+    /** A vista em camadas com as opacidades pedidas; o circuito como veio. */
+    [[nodiscard]] render2d::Scene withOpacities(const render2d::Scene& scene) const;
+    /** O que se desenha de `scene`: com a peca escolhida destacada (circuito e vista em camadas). */
+    [[nodiscard]] render2d::Scene composed(const render2d::Scene& scene) const;
+    /** Entrega a cena atual ao desenho ja montado. `false` = a anterior continua. */
+    bool present(const render2d::Scene& scene);
+    void choose(std::string id);
+    /** Cena em escala: leva a camera ate a peca escolhida, ou de volta ao circuito inteiro. A animacao nao para. */
+    void approachSelection();
+    /** Remonta o desenho com outras imagens. `false` = as imagens sao as mesmas. */
+    bool dropRendererFor(const render2d::Scene& scene);
+    void select(std::string id);
     bool recreate(std::string& error);
     bool recreateOrFail();
     void drawFrame();
+    /** Folga do toque em volta das pecas, em unidades do mundo. */
+    [[nodiscard]] float tapSlack() const;
     /** Aplica a camera os gestos pendentes. */
     void applyInputs();
     /** Aplica a area livre, se ela for da janela atual (no giro, uma chega antes da outra). */
@@ -207,8 +269,11 @@ private:
     EngineMetrics metrics_{};
     Windows windows_;
     std::string failure_;
+    std::string publishedSelection_;  // protegido por mutex_
     std::atomic<std::uint64_t> frames_{0};
     std::atomic<float> worldWidth_{0.0F};
+    std::atomic<std::uint32_t> rendererBuilds_{0};
+    ViewState view_;  // protegido por mutex_
     SpscQueue<Input, 256> inputs_;
     Viewport viewport_;  // protegido por mutex_
     bool viewportChanged_ = false;
@@ -221,6 +286,19 @@ private:
     std::unique_ptr<rhi::Context> context_;
     std::unique_ptr<render2d::Renderer> renderer_;
     const render2d::Scene* shownScene_ = nullptr;  // a cena do enquadramento atual
+    std::shared_ptr<const render2d::Scene> detail_, detailLandscape_;  // nulas fora da inspecao
+    /** Enquadramento do circuito enquanto a inspecao esta na tela. */
+    struct SavedView {
+        float zoom = 1.0F;
+        render2d::Point2 center{};
+        render2d::Point2 world{};
+        bool framed = true;
+    };
+    SavedView circuitView_;
+    std::string selected_, beforeTap_;
+    std::string circuitSelected_;                      // a escolha do circuito enquanto a vista em camadas esta aberta
+    std::array<float, 3> layerOpacity_{-1.0F, -1.0F, -1.0F};  // por papel; negativo = o da vista
+    const render2d::Atlas* rendererAtlas_ = nullptr;   // as imagens com que o desenho foi montado
     VkFormat rendererFormat_ = VK_FORMAT_UNDEFINED;
     std::unique_ptr<rhi::Swapchain> swapchain_;
     std::unique_ptr<rhi::GpuTimer> gpuTimer_;
@@ -241,6 +319,9 @@ private:
     EngineState published_ = EngineState::Idle;
     render2d::Camera2D camera_;
     render2d::CameraMotion motion_;
+    bool onSelection_ = false;  // a camera esta na peca escolhida: nenhum gesto depois do toque
+    render2d::Mechanism mechanism_;
+    std::vector<render2d::Shape> mechanismShapes_;
     Viewport activeViewport_;
     Clock::time_point lastMotion_{};
     FrameGovernor governor_{config_.idleAfter};

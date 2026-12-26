@@ -1,0 +1,4 @@
+# Ambiente de modelagem (Python 3.13), separado do aplicativo.
+cadquery==2.8.0   # traz o OCP (Open CASCADE); numpy vem junto
+# O Blender entra como módulo Python, em um ambiente próprio:
+#   uv venv blvenv --python 3.13 && uv pip install --python blvenv bpy==5.3.1

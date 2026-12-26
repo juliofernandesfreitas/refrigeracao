@@ -16,12 +16,25 @@ export interface Novidade {
 export const NOVIDADES: readonly Novidade[] = [
   {
     id: '2026-12-25 23:59',
-    versao: '0.1.186',
+    versao: '0.1.187',
     titulo: 'Atualizações: some o "APK instalado" quando está tudo em dia',
     itens: [
       'Com o APK em dia, a tela mostra só a versão das telas e "Você está na versão mais nova".',
       'O número do APK instalado só aparece quando há um APK novo para instalar.',
       'Não precisa instalar APK novo para receber esta versão.',
+    ],
+  },
+  {
+    id: '2026-12-25 23:48',
+    versao: '0.1.186',
+    titulo: 'Simulador em tela cheia, com os equipamentos em escala',
+    itens: [
+      'Consulta › Simulador › Laboratório: escolha entre Canvas 2D e Vulkan e toque em "Abrir em tela cheia".',
+      'Na câmara fria, evaporadora, condensador, tanque e compressor aparecem no tamanho certo um em relação ao outro. As outras montagens ainda abrem sem escala.',
+      'O compressor hermético já abre funcionando no circuito. Toque numa peça para aproximar, sem parar a animação.',
+      'Controles de velocidade e pausa, com refrigerante, óleo e medidas que ligam e desligam. O compressor semi-hermético continua na lista.',
+      'No Vulkan, corrigido o desenho que às vezes ficava esticado ao girar o celular.',
+      'O Vulkan pede o APK novo; o Canvas 2D funciona só com a atualização das telas.',
     ],
   },
   {

@@ -1,6 +1,8 @@
 # 04 — Estado Atual do Projeto
 
-**Última atualização:** 2026-12-25 (V0.2 Parte 1)  
+**Última atualização:** 2026-12-26 (passagem de coordenação)  
+**Agora (2026-12-26):** V0.2 2A, 2B.1 a 2B.3 e 2B.4-B (M1 a M6) em `feat/simulador-vulkan`, fora da `main`; último código `69978ba`; APK de teste 26122523 testado pelo proprietário, que não ficou satisfeito com a aparência do compressor. **Tela cheia em escala implementada no Canvas 2D e no Vulkan** ([`26`](./26-REAVALIACAO-GRAFICA.md) §14 e §15), sem teste em aparelho. Estado completo, limitações e pendências: [`09`](./09-HANDOFF.md) §3, §10.1, §13 e §14.  
+**Antes (2026-12-25):** V0.2 2A, atualização dinâmica da cena (ADR-018), em `feat/simulador-vulkan`; modo Ao vivo no Vulkan adiado sem data ([`03`](./03-PLANO-IMPLEMENTACAO.md) §1.1). Estado vigente: [`09`](./09-HANDOFF.md). O texto abaixo é o registro anterior.  
 **Agente responsável pelo checkpoint:** Claude Code  
 **Branch ativa:** `feat/simulador-vulkan`  
 **Commit da `main` integrado:** `e2c1af1` (base original do simulador: `3cd7f5e`)  
