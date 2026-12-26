@@ -629,3 +629,11 @@ O proprietário autorizou só a análise documental e geométrica do Maneurop MT
 - **Verificado:** CI aprovada; montagem 188 aprovada; APK baixado e conferido (`versionCode` 188, mesma assinatura, imagens da cena e motor com `nativePocSwipe`); telas publicadas.
 - **Não verificado:** uso no celular. Gestos e tela em escala em Vulkan aguardam o teste do proprietário no S25 Ultra.
 - **Próximo passo:** ajustar a sensibilidade do deslize pelo relato dele. Outra publicação pede nova autorização.
+
+---
+
+## [Teste do proprietário no APK 0.1.188] — 2026-12-26
+
+- **Relato do proprietário, depois da publicação e do pedido de teste dos gestos:** "Funcionou".
+- **Não detalhado no relato:** sensibilidade e sentido do deslize, fluidez, FPS, memória e cada controle em separado. Nada disso foi medido.
+- **Próximo passo:** a definir pelo proprietário.
