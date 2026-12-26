@@ -943,3 +943,12 @@ O proprietário autorizou só a análise documental e geométrica do Maneurop MT
 - **Feito:** relatório em [`33`](./33-RELATORIO-ATUALIZACAO-E-ABERTURA.md). Causa da atualização confirmada no código; causa do simulador ainda desconhecida.
 - **Não mudou:** nenhum código. Nada publicado.
 - **Próximo passo:** autorização para o diagnóstico guardado e a atualização pelo próprio app.
+
+---
+
+## [Diagnóstico da abertura e atualização pelo próprio app] — 2026-12-26
+
+- **Autorização:** "Começar os dois", na branch e sem publicar.
+- **Feito:** o app grava cada passo da abertura do simulador e deixa copiar o texto; o app baixa e instala o próprio APK. Detalhes, testes e limites em [`33`](./33-RELATORIO-ATUALIZACAO-E-ABERTURA.md) §5.
+- **Não mudou:** desenho, cena, BCCT e Canvas 2D. A causa de o simulador não abrir no S25 Ultra continua desconhecida.
+- **Próximo passo:** autorização para publicar o 0.1.200.

@@ -135,7 +135,7 @@ describe('APK antigo', () => {
   });
 
   it('toda recusa que o Android devolve tem texto para a pessoa', () => {
-    const kt = readFileSync(new URL('../android/app/src/main/java/app/refrigeracao/campo/atualizacao/AtualizadorApkPlugin.kt', import.meta.url), 'utf8');
+    const kt = ['AtualizadorApkPlugin', 'InstaladorApk'].map((n) => readFileSync(new URL(`../android/app/src/main/java/app/refrigeracao/campo/atualizacao/${n}.kt`, import.meta.url), 'utf8')).join('\n');
     for (const m of ['sem_permissao', 'sem_internet', 'sem_espaco', 'nao_publicado', 'cancelado', 'bloqueado', 'conflito', 'ja_instalado', 'em_andamento']) {
       expect(kt).toContain(`"${m}"`);
       expect(textoFalhaApk(m)).not.toContain(m);

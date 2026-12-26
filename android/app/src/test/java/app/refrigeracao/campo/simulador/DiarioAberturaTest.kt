@@ -17,12 +17,20 @@ class DiarioAberturaTest {
         assertEquals("abriu", DiarioAbertura.situacao(comeco + "app +9 ms: FECHADO\n"))
     }
 
+    private fun campo(n: Int, corpo: ByteArray) = byteArrayOf(((n shl 3) or 2).toByte(), corpo.size.toByte()) + corpo
+    private fun numero(n: Int, v: Int) = byteArrayOf((n shl 3).toByte(), v.toByte())
+    private fun thread(id: Int, nome: String, arquivo: String, funcao: String) =
+        // Campo 16: a chave ocupa dois bytes.
+        (numero(1, id) + campo(2, campo(2, nome.toByteArray()) + campo(4, numero(1, 0x1f) + campo(4, funcao.toByteArray()) + campo(6, arquivo.toByteArray()))))
+            .let { byteArrayOf(0x82.toByte(), 1, it.size.toByte()) + it }
+
     @Test
-    fun tiraDoRastroSoOsTextosQueAjudam() {
-        val bytes = "\u0001SIGSEGV\u0000/vendor/lib64/hw/vulkan.adreno.so\u0002abcdefgh\u0000vkCreateGraphicsPipelines\u0000".toByteArray()
-        assertEquals(
-            listOf("SIGSEGV", "/vendor/lib64/hw/vulkan.adreno.so", "vkCreateGraphicsPipelines"),
-            DiarioAbertura.trechosUteis(bytes)
-        )
+    fun tiraDoRastroSoAPilhaDaThreadQueCaiu() {
+        val bytes = numero(6, 7) + campo(10, numero(1, 11) + campo(2, "SIGSEGV".toByteArray())) +
+            thread(3, "main", "/system/lib64/libc.so", "poll") +
+            thread(7, "desenho", "/vendor/lib64/hw/vulkan.adreno.so", "compilar")
+        assertEquals(listOf("SIGSEGV", "thread desenho", "vulkan.adreno.so 1f compilar"), RastroNativo.resumir(bytes))
+        assertEquals(emptyList<String>(), RastroNativo.resumir(bytes.copyOf(bytes.size - 5)))
+        assertEquals(emptyList<String>(), RastroNativo.resumir("lixo qualquer".toByteArray()))
     }
 }

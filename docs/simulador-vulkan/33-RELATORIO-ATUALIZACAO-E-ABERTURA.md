@@ -44,3 +44,32 @@ Também não se sabe qual foi o último APK em que ele abriu. O último com conf
 3. **Atualização pelo próprio app:** baixar o APK e instalar. Pelas regras do Android 12 em diante, um app pode atualizar a si mesmo sem nova confirmação, depois de liberado uma vez. A confirmar no S25 Ultra. O primeiro APK com isso ainda se instala à mão.
 4. **Aviso sem número manual:** comparar o APK instalado com o mais novo publicado.
 5. **Nenhuma peça nova** até o simulador abrir no aparelho.
+
+## 5. O que foi feito (2026-12-26, autorizado: "Começar os dois")
+
+Na branch `feat/simulador-vulkan`, **sem publicar**. APK previsto: 0.1.200 (conferir o número antes de publicar).
+
+**Diagnóstico da abertura**
+- `DiarioAbertura.kt` e o motor (`onStep` em `engine.hpp`) gravam cada passo antes de começar. Se o app cair, a última linha diz onde foi.
+- O texto traz aparelho, driver, memória, as duas últimas aberturas, o motivo de fechamento dado pelo Android e, em queda nativa, o sinal e a pilha da thread que caiu (`RastroNativo.kt`).
+- Fica no aparelho e só sai se a pessoa copiar: Consulta › Simulador › "Copiar diagnóstico".
+- **Isto não corrige a abertura.** Serve para descobrir a causa.
+
+**Atualização pelo próprio app**
+- `InstaladorApk.kt` monta o endereço a partir do número, baixa, confere SHA-256, pacote e versão, e entrega ao instalador. A assinatura quem confere é o Android.
+- A falta de APK sai da impressão das pastas `android/` e `native/`, gravada em `versao.json` (site e APK). Acabou o número ajustado à mão. Publicação só de telas ou documentos não pede APK.
+- Permissões novas: `REQUEST_INSTALL_PACKAGES` e `UPDATE_PACKAGES_WITHOUT_USER_ACTION`.
+- A lista de publicações passou de 30 para 100 itens: as do relógio dividem a mesma lista e empurrariam as do app para fora.
+
+**Verificado em Android 14 simulado** (sem aceleração, placa de vídeo por software, numa cópia de teste com tela própria, porque o navegador interno do emulador caía)
+
+| Teste | Resultado |
+|---|---|
+| Abrir o simulador com a cena real | Abriu e desenhou o circuito |
+| Atualizar do 199 de teste para o 200 de teste | Baixou, conferiu e instalou sem confirmação |
+| Erro do app e queda nativa provocada | Os dois ficaram no diagnóstico, com o passo |
+| Leitura da pilha de uma queda real | Certa, lendo o arquivo à parte |
+
+**Não verificado:** S25 Ultra e driver Adreno; a tela de liberar a instalação; o plugin dentro do app completo; o download pelo endereço real do GitHub; a pilha da queda entregue pelo Android ao app (no emulador não veio).
+
+**Próximo passo:** publicar o 0.1.200 com autorização, ele instalar à mão pela última vez, tentar abrir o simulador e mandar o diagnóstico.

@@ -22,7 +22,6 @@ object DiarioAbertura {
     private const val MAX_TEXTO = 24_000
     private const val MAX_LINHAS_ERRO = 25
     private const val MAX_SAIDAS = 3
-    private const val MAX_TRECHOS = 14
     private const val MAX_RASTRO = 4 * 1024 * 1024
 
     const val ABRIU = "ABRIU"
@@ -133,7 +132,9 @@ object DiarioAbertura {
         if (Build.VERSION.SDK_INT < Build.VERSION_CODES.R) return ""
         return try {
             val am = context.getSystemService(ActivityManager::class.java) ?: return ""
-            am.getHistoricalProcessExitReasons(null, 0, MAX_SAIDAS).joinToString("") { s ->
+            // So o processo do app: o Android tambem lista os do navegador interno, que nao interessam aqui.
+            am.getHistoricalProcessExitReasons(null, 0, 0).filter { it.processName == context.packageName }
+                .take(MAX_SAIDAS).joinToString("") { s ->
                 val trechos = if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.S &&
                     s.reason == ApplicationExitInfo.REASON_CRASH_NATIVE
                 ) rastroNativo(s) else ""
@@ -145,7 +146,6 @@ object DiarioAbertura {
         }
     }
 
-    /** O rastro nativo vem em protobuf; bastam os textos que dizem o sinal e as bibliotecas da pilha. */
     private fun rastroNativo(s: ApplicationExitInfo): String {
         val bytes = s.traceInputStream?.use { entrada ->
             val lido = ByteArray(MAX_RASTRO)
@@ -157,24 +157,7 @@ object DiarioAbertura {
             }
             lido.copyOf(n)
         } ?: return ""
-        return trechosUteis(bytes).joinToString("") { "    $it\n" }
-    }
-
-    fun trechosUteis(bytes: ByteArray): List<String> {
-        val achados = LinkedHashSet<String>()
-        val atual = StringBuilder()
-        for (i in 0..bytes.size) {
-            val c = if (i < bytes.size) bytes[i].toInt() else 0
-            if (c in 32..126) {
-                atual.append(c.toChar())
-                continue
-            }
-            val t = atual.toString()
-            atual.setLength(0)
-            if (t.length in 6..200 && (t.contains(".so") || t.startsWith("SIG") || t.contains("vk", true))) achados += t
-            if (achados.size >= MAX_TRECHOS) break
-        }
-        return achados.toList()
+        return RastroNativo.resumir(bytes).joinToString("") { "    $it\n" }
     }
 
     private fun nomeDaSaida(r: Int): String = when (r) {
@@ -186,6 +169,7 @@ object DiarioAbertura {
         ApplicationExitInfo.REASON_EXCESSIVE_RESOURCE_USAGE -> "uso excessivo"
         ApplicationExitInfo.REASON_USER_REQUESTED -> "fechado pela pessoa"
         ApplicationExitInfo.REASON_EXIT_SELF -> "saiu sozinho"
+        ApplicationExitInfo.REASON_PACKAGE_UPDATED -> "app atualizado"
         else -> "motivo $r"
     }
 
