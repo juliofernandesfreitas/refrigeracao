@@ -16,17 +16,17 @@ export interface Novidade {
 export const NOVIDADES: readonly Novidade[] = [
   {
     id: '2026-12-26 18:30',
-    versao: '0.1.195',
+    versao: '0.1.196',
     titulo: 'Simulador em Vulkan: seguir o refrigerante e mapa pequeno',
     itens: [
       'Na tela cheia em Vulkan, o botão azul "Seguir" acompanha o refrigerante pelo circuito e conta o que acontece com ele. Com uma peça escolhida, começa na saída dela.',
       'De perto, um mapa pequeno mostra que parte do circuito está na tela e onde o refrigerante está. Toque no mapa para ir a outro lugar.',
-      'O Canvas 2D não muda. Precisa do APK 0.1.195.',
+      'O Canvas 2D não muda. Precisa do APK 0.1.196.',
     ],
   },
   {
     id: '2026-12-26 16:30',
-    versao: '0.1.194',
+    versao: '0.1.195',
     titulo: 'Simulador em Vulkan: barra de peças, ajustes novos e tamanho da evaporadora',
     itens: [
       'Na tela cheia em Vulkan, a barra de baixo mostra as peças na ordem do refrigerante, com a cor dele entre uma e outra. Toque numa peça para ir até ela. A peça com problema ganha um "!".',
@@ -35,7 +35,17 @@ export const NOVIDADES: readonly Novidade[] = [
       'O cartão da peça ficou curto: como o refrigerante entra, como sai e uma frase. "Ver detalhes" abre a ficha completa.',
       'Dois toques na peça aproximam. Dois toques no fundo voltam ao circuito inteiro.',
       'O botão de pausa fica sempre à vista, e o do olho esconde todos os botões.',
-      'O Canvas 2D não muda. Precisa do APK 0.1.194.',
+      'O Canvas 2D não muda. Precisa do APK 0.1.195.',
+    ],
+  },
+  {
+    id: '2026-12-26 15:05',
+    versao: '0.1.194',
+    titulo: 'Simulador em Vulkan: menu Peças',
+    itens: [
+      'Na tela cheia em Vulkan da câmara fria, o menu Peças escolhe: acumulador e separador, só acumulador, só separador ou nenhum. A escolha fica guardada.',
+      'Por enquanto o desenho não muda: o acumulador de sucção e o separador de óleo chegam em outra atualização.',
+      'O Canvas 2D não muda. Não pede APK novo para quem já tem o 0.1.193.',
     ],
   },
   {
