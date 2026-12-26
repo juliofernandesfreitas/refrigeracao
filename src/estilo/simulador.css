@@ -220,7 +220,8 @@
 
 /* ---------- Tela cheia horizontal, em escala ---------- */
 .simulador-tela-cheia { display: flex; flex-wrap: wrap; align-items: center; gap: var(--e2); padding: 0 6px var(--e3); }
-.simulador-tela-cheia .botao { flex: 1 1 170px; }
+.simulador-tela-cheia > .botao { flex: 1 1 170px; }
+.simulador-tela-cheia > .baixar-apk { flex: 1 1 100%; }
 .simulador-tela-cheia .ajuda { flex-basis: 100%; }
 .simulador-motor { display: inline-flex; flex: 1 1 200px; padding: 4px; border-radius: var(--raio-pilula); background: var(--cor-campo); box-shadow: inset 0 0 0 1.5px var(--cor-borda-campo); }
 .simulador-motor button {
