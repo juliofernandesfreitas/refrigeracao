@@ -1,6 +1,6 @@
 # 32 — Tanque de líquido vertical
 
-**Situação (2026-12-26):** posição A no motor Vulkan, na branch `feat/simulador-vulkan`. Não publicado. Canvas 2D e BCCT não mudaram.
+**Situação (2026-12-26):** posição A no motor Vulkan, publicada no APK 0.1.197 (PR 188). Sem teste em aparelho. Canvas 2D e BCCT não mudaram.
 
 ![No motor](propostas-32/no-simulador.jpg)
 
@@ -11,7 +11,7 @@
 
 - O tanque deitado do [`30`](./30-SEPARADOR-ACUMULADOR-RESERVATORIO.md) não é o que ele encontra em campo: ele quer o **vertical**, perto do compressor, que ocupa pouco lugar.
 - O nome da peça é **tanque de líquido**, não "reservatório".
-- Publicações continuam suspensas até ele mandar.
+- Publicação autorizada em 2026-12-26: "só já pode publicar".
 
 ## Medidas
 

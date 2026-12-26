@@ -293,7 +293,7 @@ void testValvula(rhi::Context& context, const test::Shaders& shaders) {
     CHECK(lit(after, 222, 370, 245, 395) > 2000);
 }
 
-// Separador, acumulador e tanque de liquido: so desenham com as imagens, e entao escondem o desenho simples (marca VASO fora de imagem).
+// Separador, acumulador, tanque de liquido e solenoide: so desenham com as imagens, e entao escondem o desenho simples (marca VASO fora de imagem).
 void testVasos(rhi::Context& context, const test::Shaders& shaders) {
     render2d::Scene s = scene(nullptr);
     auto bare = synthetic(*s.mechanism);
@@ -304,7 +304,7 @@ void testVasos(rhi::Context& context, const test::Shaders& shaders) {
         f.geom[1] = 0.40F;
         f.geom[2] = f.geom[3] = 0.06F;
         f.kind = render2d::kShapeImage;
-        f.flags = which > 1.5F ? 16777216.0F : 8388608.0F;  // MARCA.TANQUE e MARCA.VASO
+        f.flags = which > 2.5F ? 33554432.0F : which > 1.5F ? 16777216.0F : 8388608.0F;  // MARCA.SOLENOIDE, TANQUE e VASO
         f.color2[0] = which;
         f.color2[1] = -157.6F;
         f.color2[2] = -100.0F;
@@ -323,7 +323,14 @@ void testVasos(rhi::Context& context, const test::Shaders& shaders) {
     render2d::Shape simpleTank = simple;
     simpleTank.geom[0] = 0.40F;
     simpleTank.flags = 16777216.0F;
-    s.shapes = {simple, simpleTank, piece(0.0F, 0.09F), piece(1.0F, 0.25F), piece(2.0F, 0.41F)};
+    render2d::Shape simpleValve = simple;
+    simpleValve.geom[0] = 0.10F;
+    simpleValve.flags = 33554432.0F;
+    render2d::Shape valve = piece(3.0F, 0.25F);
+    valve.geom[1] = 0.22F;
+    valve.p[3] = 32.0F;
+    valve.color2[0] = valve.color2[1] = 1.0F;
+    s.shapes = {simple, simpleTank, simpleValve, piece(0.0F, 0.09F), piece(1.0F, 0.25F), piece(2.0F, 0.41F), valve};
     const auto draw = [&](std::shared_ptr<const render2d::Atlas> atlas) {
         s.atlas = std::move(atlas);
         render2d::SceneRenderer renderer(s);
@@ -351,6 +358,7 @@ void testVasos(rhi::Context& context, const test::Shaders& shaders) {
     CHECK(lit(before, 0, 400, 150, 400) == 0);
     CHECK(lit(before, 150, 250, 50, 110) > 1500);
     CHECK(lit(before, 300, 400, 50, 110) > 1500);
+    CHECK(lit(before, 30, 130, 50, 110) > 1500);
     auto full = std::make_shared<render2d::Atlas>(*bare);
     render2d::ValvePictures p;
     p.width = p.height = 64;
@@ -360,7 +368,8 @@ void testVasos(rhi::Context& context, const test::Shaders& shaders) {
     full->vessels = p;
     CHECK(full->consistent());
     const Image after = draw(full);
-    CHECK(lit(after, 0, 400, 0, 200) == 0);
+    CHECK(lit(after, 0, 400, 0, 125) == 0);
+    CHECK(lit(after, 150, 250, 130, 225) > 3000);
     for (const std::uint32_t x : {24U, 152U, 280U}) CHECK(lit(after, x, x + 96, 272, 368) > 5000);
     p.rgba.pop_back();
     full->vessels = p;
@@ -426,6 +435,10 @@ int drawScene(rhi::Context& context, const test::Shaders& shaders, char** argv) 
     all.push_back({4.0F, 0.7F, 0.45F, 2.4F, 1.0F});
     all.push_back({5.0F, 2.95F, 0.3F, 2.4F, -1.0F});
     all.push_back({5.0F, 0.3F, 0.69F, 2.4F, -1.0F});
+    // Solenoide: perto, o diafragma e longe
+    all.push_back({8.0F, 3.33F, 0.68F, 1.0F, -1.0F});
+    all.push_back({30.0F, 3.365F, 0.68F, 1.0F, -1.0F});
+    all.push_back({1.7F, 2.7F, 0.6F, 1.0F, -1.0F});
     // REFSIM_VISTAS=10-14: so essas vistas
     int i = 0, from = 0, to = 1 << 20;
     if (const char* only = std::getenv("REFSIM_VISTAS")) std::sscanf(only, "%d-%d", &from, &to);

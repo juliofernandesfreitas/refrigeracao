@@ -77,7 +77,7 @@ describe('cena em escala no Vulkan', () => {
 
   it('os recortes ficam dentro das imagens que vão no APK', () => {
     const x = cena();
-    const figuras = x.formas.filter((f) => f.tipo === FORMA.IMAGEM && !(f.marcas & (MARCA.LINHA_LIQUIDO | MARCA.VALVULA | MARCA.VASO | MARCA.TANQUE))).map((f) => f.cor2);
+    const figuras = x.formas.filter((f) => f.tipo === FORMA.IMAGEM && !(f.marcas & (MARCA.LINHA_LIQUIDO | MARCA.VALVULA | MARCA.VASO | MARCA.TANQUE | MARCA.SOLENOIDE))).map((f) => f.cor2);
     expect(figuras.length).toBeGreaterThan(4);
     for (const r of [...figuras, ...x.compressorAnimado!.recortes]) {
       expect(Math.min(...r)).toBeGreaterThanOrEqual(0);
@@ -264,6 +264,7 @@ describe('separador, acumulador e reservatório (só no Vulkan)', () => {
     for (const id of ['acumulador_succao', 'separador_oleo', 'tanque_liquido']) {
       expect(x.formas.some((f) => f.tipo !== FORMA.IMAGEM && f.marcas & (MARCA.VASO | MARCA.TANQUE) && x.partes[f.parte - 1] === id), id).toBe(true);
     }
+    expect(x.formas.some((f) => f.tipo !== FORMA.IMAGEM && f.marcas & MARCA.SOLENOIDE && x.partes[f.parte - 1] === 'solenoide')).toBe(true);
     expect(x.formas.every((f) => Math.fround(f.marcas) === f.marcas)).toBe(true);  // cabe exato no número do motor
   });
 
@@ -273,6 +274,21 @@ describe('separador, acumulador e reservatório (só no Vulkan)', () => {
     expect(texto('acumulador_succao')).toMatch(/32,7 cm[\s\S]*a confirmar[\s\S]*não corrige a causa/);
     expect(texto('tanque_liquido')).toMatch(/46,8 cm[\s\S]*Rotamil[\s\S]*condensador e o filtro[\s\S]*pescador[\s\S]*ilustrativo/);
     expect(texto('tanque_liquido')).not.toMatch(/54,1/);
+    expect(texto('solenoide')).toMatch(/11,1 cm[\s\S]*EVR 6[\s\S]*a confirmar[\s\S]*nenhum cenário a desliga[\s\S]*ilustrativos ou propostos/);
+  });
+
+  it('a solenoide fica na subida da linha de líquido, cabe entre as curvas em qualquer tamanho e mostra o vapor do cenário', () => {
+    for (const k of TAMANHOS) {
+      const { SOLENOIDE: s, VALVULA, LINHA_LIQUIDO, setasDe } = arranjoVulkan(k), pontos = arranjoVulkan(k).tracadoDe(true).pontos;
+      expect(pontos.some((q) => Math.abs(q.x - s.eixo.x) < 1 && Math.abs(q.y - s.eixo.y) < 25), `${k}`).toBe(true);
+      expect(s.eixo.y - 72 * s.escala - 22, `${k}`).toBeGreaterThanOrEqual(VALVULA.baixo);
+      expect(s.eixo.y + 67 * s.escala + 22, `${k}`).toBeLessThanOrEqual(LINHA_LIQUIDO.centro.y);
+      expect(setasDe(true).some((q) => q.x === s.eixo.x && Math.abs(q.y - s.eixo.y) < 67 * s.escala), `${k}`).toBe(false);
+    }
+    const de = (c: DiagnosticScenarioId) => cena(c).formas.find((f) => f.marcas & MARCA.SOLENOIDE && f.tipo === FORMA.IMAGEM)!;
+    expect(de('NORMAL').cor.slice(0, 2)).toEqual([0, 0]);
+    expect(de('FALTA_DE_GAS').cor[1]).toBeGreaterThan(0);
+    expect(de('NORMAL').cor2.slice(0, 2)).toEqual([1, 1]);
   });
 });
 

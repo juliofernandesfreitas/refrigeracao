@@ -1,13 +1,16 @@
 # 31 — Válvula solenoide
 
-**Situação (2026-12-26):** prévia interativa pronta, só fora do app. Motor Vulkan, Canvas 2D e BCCT não mudaram. Aguarda a escolha do proprietário.
+**Situação (2026-12-26):** proposta B no motor Vulkan, só na branch `feat/simulador-vulkan`; não publicada. Canvas 2D e BCCT não mudaram.
+
+![No motor](propostas-31/no-simulador.jpg)
 
 ![Ligada, à esquerda, e desligada, à direita](propostas-31/ligada-e-desligada.jpg)
 
 ## 1. Autorização
 
 - "Pode começar a prévia da solenoide": vale só para a prévia.
-- **Publicação suspensa:** o proprietário está com outras frentes e quer "postar tudo junto". Nada de merge na `main` nem APK até ele mandar.
+- Perguntado sobre A ou B, ele respondeu "Não precisa de prévia não, só já pode publicar": não escolheu a letra. Segue a B, recomendada, no motor e só na branch.
+- Merge na `main` e APK com a solenoide pedem nova autorização.
 
 ## 2. Referência
 
@@ -40,12 +43,19 @@ Tempos, linhas do campo magnético, cores do fluido e caminho por Laplace são i
 
 Nas duas, a peça fica 1,8 vez maior que o resto, na subida da linha de líquido, com a bobina para o lado. A posição de montagem permitida não consta na ficha consultada: **a confirmar**.
 
-## 6. Como refazer
+## 6. No motor
 
-A partir de `modelagem/`: `python -m solenoide.gerar <malhas>`; `python vasos/render.py <malhas> <renders> solenoide <fora|corte|nucleo|diafragma|mola> 32`; `python -m solenoide.campo <malhas> <previa>`; `python -m vasos.empacotar <renders> <previa>`. O fundo `circuito.webp` é a vista geral do motor.
+- Shader [`solenoide.glsl`](../../native/shaders/solenoide.glsl); as imagens e o campo-guia ficam no atlas dos vasos (`modelagem/vasos/motor.py`). Marca `SOLENOIDE`, para o APK 0.1.198 em diante; os anteriores mostram o desenho simples.
+- Fica na subida da linha de líquido. Com os trocadores reduzidos, o ponto muda para ela caber entre as curvas.
+- **Sempre ligada:** nenhum cenário a desliga. O shader já aceita bobina e diafragma fechados (conferido em imagem); criar o estado no app depende de aprovação.
+- A parcela de vapor vem do cenário, no ponto do circuito em que ela está.
 
-## 7. Pendências
+## 7. Como refazer
 
-- Escolha entre A e B e autorização para levar ao motor.
-- No motor: qual estado do app fecha a solenoide. Hoje nenhum cenário da câmara fria a desliga; criar um depende de aprovação.
+A partir de `modelagem/`: `python -m solenoide.gerar <malhas>`; `python vasos/render.py <malhas> <renders> solenoide <fora|corte|nucleo|diafragma|mola> 32`; `python -m solenoide.campo <malhas> <previa>`; `python -m vasos.empacotar <renders> <previa>`. O fundo `circuito.webp` é a vista geral do motor. Para o motor: copie os renders e o `campo_solenoide.png` para as pastas dos vasos e rode `python -m vasos.motor <renders> <previa>`.
+
+## 8. Pendências
+
+- Autorização para publicar.
+- Qual estado do app fecha a solenoide; criar um depende de aprovação.
 - S25 Ultra: nada testado.

@@ -20,7 +20,7 @@ import { PECAS_PADRAO, idDasPecas, type PecasOpcionais } from './pecasOpcionais'
 
 const p = (x: number, y: number): Ponto => ({ x, y });
 /** Rótulos no lugar novo; os do filtro e do visor somem ao aproximar, porque o corte aparece ali. */
-export const LONGE: ReadonlySet<string> = new Set(['Compressor', 'Filtro secador', 'Visor', 'VET', 'Bulbo', 'Tanque de líquido', 'Separador', 'Acumulador']);
+export const LONGE: ReadonlySet<string> = new Set(['Compressor', 'Filtro secador', 'Visor', 'VET', 'Bulbo', 'Tanque de líquido', 'Separador', 'Acumulador', 'Solenoide']);
 /**
  * O que a válvula mostra em cada cenário, sem unidade. `abertura` e `oscila`: as mesmas do Canvas 2D (aberturaVET).
  * `calor` do bulbo: o que equilibra carga = equalização + mola nessa abertura (0,125 + 0,2·h) / 0,45, como na prévia (29 §6).
@@ -77,11 +77,15 @@ function criarArranjoVulkan(k: TamanhoTrocadores, pecas: PecasOpcionais) {
    * forma cobre, em mm da peça a partir do eixo (x no sentido da saída, que no desenho aponta para a esquerda; y para cima).
    */
   const VALVULA = Object.freeze({
-    escala: 1.8, eixo: p(2960 - dx, ALTURAS.evaporador[0]), centro: p(14, -12), meia: p(52, 62), baixo: ALTURAS.evaporador[0] + 205,
+    escala: 1.8, eixo: p(2960 - dx, ALTURAS.evaporador[0]), centro: p(14, -12), meia: p(52, 62), baixo: Math.min(ALTURAS.evaporador[0] + 205, Y - 305),  // a solenoide precisa caber na subida
   });
   /** Bulbo e cintas por cima da sucção. `centro` no desenho das peças: o eixo do tubo fica em y = 78. */
   const BULBO = Object.freeze({ escala: 1.8, zero: p(232, ALTURAS.evaporador[4]), eixoTubo: 78, centro: p(16.5, 78), meia: p(37.5, 46) });
   const doBulbo = (x: number, y: number) => p(BULBO.zero.x + x * BULBO.escala, BULBO.zero.y - (y - BULBO.eixoTubo) * BULBO.escala);
+
+  /** Solenoide na subida da linha de líquido, com a bobina para a esquerda. `centro` e `meia`: o que a forma cobre, em mm da peça (x no sentido do líquido, z no eixo da bobina). */
+  const Y_SOLENOIDE = Math.min(Math.max(arranjo.Y_SOLENOIDE, VALVULA.baixo + 155), Y - 145);  // com os trocadores reduzidos, a subida é curta
+  const SOLENOIDE = Object.freeze({ escala: 1.8, eixo: p(X_LIQUIDO, Y_SOLENOIDE), centro: p(0, 32), meia: p(68, 50) });
 
   /** Capilar (até o capilar enrolado) e equalização externa (da sucção, depois do bulbo, até atrás do corpo da válvula). */
   function tubosFinosDe(linha: PlanoLinha): readonly { readonly largura: number; readonly cor: string; readonly pontos: readonly Ponto[] }[] {
@@ -150,7 +154,7 @@ function criarArranjoVulkan(k: TamanhoTrocadores, pecas: PecasOpcionais) {
       .map((q) => (q.x === X_SUCCAO_CANVAS ? p(X_SUCCAO, q.y) : q)),
     ...(pecas.acumuladorSuccao ? [p(X_SUCCAO, 1010 - dy), ...(hermetico ? [p(450, Y_SOBE), p(X_ACU[0], 1210 - dy)] : [p(X_ACU[1], 1200 - dy), p(640, CHAO - 38)])] : []),
     ...(pecas.separadorOleo ? [p(1290, Y_SEP), hermetico ? p(X_SEP.entra[0], 1390 - dy) : p(X_SEP.entra[1], 1190 - dy)] : []),
-    p(3200 - dx, VALVULA.baixo), p(X_LIQUIDO, 900 - dy * 0.75),
+    p(3200 - dx, VALVULA.baixo), ...(Y - Y_SOLENOIDE > 215 ? [p(X_LIQUIDO, (Y_SOLENOIDE + 122 + Y) / 2)] : []),
   ];
 
   const sondasDe = (hermetico: boolean): readonly SondaEscala[] => arranjo.sondasDe(hermetico).map((s) => {
@@ -183,6 +187,7 @@ function criarArranjoVulkan(k: TamanhoTrocadores, pecas: PecasOpcionais) {
     // Corpo, elemento e porca da válvula; do bulbo, só ele e as cintas
     expansao: [ret(VALVULA.eixo.x - 56 * VALVULA.escala, VALVULA.eixo.y - 50 * VALVULA.escala, 94 * VALVULA.escala, 112 * VALVULA.escala)],
     bulbo: [ret(doBulbo(-20, 104).x, doBulbo(-20, 104).y, 56 * BULBO.escala, 40 * BULBO.escala)],
+    solenoide: [ret(SOLENOIDE.eixo.x - 79 * SOLENOIDE.escala, SOLENOIDE.eixo.y - 73 * SOLENOIDE.escala, 94 * SOLENOIDE.escala, 129 * SOLENOIDE.escala)],
     filtro_secador: caixaDaPeca(FILTRO, 127, 53, 53), visor_liquido: caixaDaPeca(VISOR, 108, 29, 27),
   });
 
@@ -222,6 +227,7 @@ function criarArranjoVulkan(k: TamanhoTrocadores, pecas: PecasOpcionais) {
 
   const LUGAR: Readonly<Record<string, Pick<RotuloEscala, 'x' | 'y' | 'lado'> & Partial<Pick<RotuloEscala, 'k'>>>> = Object.freeze({
     'Filtro secador': { x: FILTRO.x + 32, y: Y + 90, lado: 'center', k: 0.86 }, Visor: { x: VISOR.x, y: Y + 66, lado: 'center' },
+    Solenoide: { x: X_LIQUIDO - 162, y: Y_SOLENOIDE, lado: 'right' },
     Tanque: { x: 3115 - dx, y: 1330 - dy, lado: 'center' }, VET: { x: 3090 - dx, y: 190, lado: 'left' }, Bulbo: { x: 236, y: ALTURAS.evaporador[4] - 82, lado: 'center' },
   });
   function rotulosDe(...x: DoRotulo): readonly RotuloEscala[] {
@@ -238,7 +244,7 @@ function criarArranjoVulkan(k: TamanhoTrocadores, pecas: PecasOpcionais) {
   }
 
   return Object.freeze({
-    ...arranjo, larguraTubo, PESCADOR, LINHA_LIQUIDO, FILTRO, VISOR, VALVULA, BULBO, VASOS, noVaso, caixaDoVaso, pressostatoDe, tubosFinosDe, tracadoDe, setasDe, sondasDe,
+    ...arranjo, larguraTubo, PESCADOR, LINHA_LIQUIDO, FILTRO, VISOR, VALVULA, BULBO, SOLENOIDE, VASOS, noVaso, caixaDoVaso, pressostatoDe, tubosFinosDe, tracadoDe, setasDe, sondasDe,
     alvosDe, alvosDosAlertas, alertasDe, rotulosDe,
   });
 }
@@ -274,6 +280,11 @@ const TEXTOS: Readonly<Record<string, readonly TextoPeca[]>> = Object.freeze({
     { rotulo: 'Tamanho real', texto: `5 cm de comprimento e 1,45 cm de diâmetro. Publicado pelo fabricante (referência Danfoss TE2 068Z3445). ${NO_DESENHO}` },
     { rotulo: 'O que tem dentro', texto: 'Um fluido próprio, separado do refrigerante do sistema (rosa no desenho). Quando a sucção esquenta, mais dele vira vapor e a pressão sobe pelo capilar até o diafragma.' },
     { rotulo: 'O que é real nesta animação', texto: 'O nível dentro do bulbo é ilustrativo. O bulbo está preso à 1 hora no trecho deitado, antes da tomada de equalização. O capilar está mais comprido que o real, que tem 1,5 m, para alcançar a válvula neste desenho.' },
+  ],
+  solenoide: [
+    { rotulo: 'Tamanho real', texto: `11,1 cm de comprimento e 7,8 cm do tubo ao topo da bobina. Publicado pelo fabricante (referência Danfoss EVR 6, 10 mm). ${NO_DESENHO} O modelo certo e a posição de montagem para esta instalação são a confirmar.` },
+    { rotulo: 'Como funciona', texto: 'Com a bobina ligada, o campo magnético puxa o núcleo e abre um furo pequeno, o piloto. A pressão em cima do diafragma escapa para a saída, e a pressão da entrada levanta o diafragma. Sem energia, a mola fecha o piloto e o diafragma fecha a passagem.' },
+    { rotulo: 'O que é real nesta animação', texto: 'Ela aparece sempre ligada, porque nenhum cenário a desliga. O estado do refrigerante vem do cenário. O curso das peças, as linhas do campo magnético e o caminho do líquido são ilustrativos ou propostos.' },
   ],
   separador_oleo: [
     { rotulo: 'Tamanho real', texto: '26,3 cm de altura e 13,1 cm de diâmetro no flange. Publicado pelo fabricante (referência Danfoss OUB 4). Está 1,25 vez maior que os outros equipamentos. O modelo certo para este compressor é a confirmar.' },
