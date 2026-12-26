@@ -15,6 +15,16 @@ export interface Novidade {
 
 export const NOVIDADES: readonly Novidade[] = [
   {
+    id: '2026-12-26 15:05',
+    versao: '0.1.194',
+    titulo: 'Simulador em Vulkan: menu Peças',
+    itens: [
+      'Na tela cheia em Vulkan da câmara fria, o menu Peças escolhe: acumulador e separador, só acumulador, só separador ou nenhum. A escolha fica guardada.',
+      'Por enquanto o desenho não muda: o acumulador de sucção e o separador de óleo chegam em outra atualização.',
+      'O Canvas 2D não muda. Não pede APK novo para quem já tem o 0.1.193.',
+    ],
+  },
+  {
     id: '2026-12-26 15:00',
     versao: '0.1.193',
     titulo: 'Simulador em Vulkan: válvula de expansão e bulbo novos',

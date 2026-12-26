@@ -799,5 +799,6 @@ O proprietário autorizou só a análise documental e geométrica do Maneurop MT
 - **Feito:** menu "Peças" com quatro opções (padrão: as duas ligadas), escolha guardada no aparelho (`src/ui/simulador/native/pecasOpcionais.ts`) e entregue ao desenho no campo `pecas` de `EscalaVulkan`. O menu não muda `vm.acessorios` nem os perfis.
 - **Verificado:** `npm test` 1393/1393, `npm run build` e HTML offline.
 - **Não verificado:** aparelho (o menu nativo não foi visto em execução).
-- **Não mudou:** BCCT, Canvas 2D, motor nativo, Android, `novidades.ts`.
-- **Próximo passo:** o desenho das peças ler `pecas`; só juntar à `main` depois disso, com a entrada em `novidades.ts`. Sem merge nem APK.
+- **Não mudou:** BCCT, Canvas 2D, motor nativo, Android.
+- **Autorização do proprietário para publicar:** depois de avisado de que o menu ainda não muda o desenho, respondeu "Tá, adiciona o menu primeiro". Entrada 0.1.194 em `novidades.ts`; PR 186 para a `main`.
+- **Próximo passo:** o desenho das peças ler `pecas`.
