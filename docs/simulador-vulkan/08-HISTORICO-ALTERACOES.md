@@ -582,3 +582,15 @@ O proprietário autorizou só a análise documental e geométrica do Maneurop MT
 - **Verificado:** pacote `app.refrigeracao.campo`, `versionCode` 186, imagens da cena e biblioteca nativa presentes, mesma assinatura do 0.1.185; SHA-256 `a7e44122025364718a3fb976b02776984c2722a8a71be8d0309238f596a0d434`.
 - **Não verificado:** instalação e uso no aparelho, 120 FPS, memória e calor.
 - **Próximo passo:** relato do proprietário no S25 Ultra.
+
+---
+
+## [Relato: o app manda baixar o APK que já estaria instalado] — 2026-12-26
+
+- **Relato do proprietário, pela quarta vez:** já estava na última atualização, o aviso dizia que ele estava em outra versão e mandava baixar.
+- **O que as telas dele mostravam (horário de Brasília):** às 00:23, no Simulador, "APK instalado neste celular: 0.1.182 (antigo)" e "Baixar o APK 0.1.187"; às 00:24, em Atualizações, "Telas do app: versão 0.1.187" e "Você está na versão mais nova".
+- **Verificado:** o APK 0.1.187 publicado está correto (`versionCode` 187, mesma assinatura, imagens da cena presentes). O número do aviso é o que o Android informa sobre o app ao abrir (`getPackageInfo`, pelo plugin de atualização), sem valor guardado de antes.
+- **Não verificado:** qual APK estava de fato no celular. Só dá para confirmar no aparelho, em Mais › Sobre ("APK instalado") ou nas informações do app no Android.
+- **Defeito confirmado, seja qual for o caso:** telas e APK usam a mesma numeração 0.1.N, e as duas telas do app se contradizem. Desde o 0.1.187, Atualizações diz "versão mais nova" sem citar o APK, mesmo quando o Simulador pede um novo.
+- **Correção proposta, sem autorização ainda:** as duas telas darem a mesma resposta, com o APK sempre citado em Atualizações, e as telas identificadas pela data em vez de um número igual ao do APK.
+- **Corrigido na branch, sem publicar:** botão "Baixar o APK" com altura exagerada no aviso do Simulador.

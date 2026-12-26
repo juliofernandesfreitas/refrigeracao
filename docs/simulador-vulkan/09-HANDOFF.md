@@ -193,7 +193,7 @@ Formalizadas em [`05-DECISOES-TECNICAS.md`](./05-DECISOES-TECNICAS.md) (ADR-001 
 
 ## 13. Pendências e Riscos
 
-- **Sem explicação:** o app chegou a pedir o mesmo número de APK que o proprietário via como instalado ([`08`](./08-HISTORICO-ALTERACOES.md)).
+- **Aviso de APK antigo, quarta reclamação do proprietário (2026-12-26), em aberto:** o app manda instalar um APK que ele tem como já instalado. Ver a última entrada do [`08`](./08-HISTORICO-ALTERACOES.md) antes de mexer; não responder só repetindo o aviso do app.
 - **Ao mudar `VERSAO_CENA`:** subir também `APK_COM_SIMULADOR_VULKAN` (`src/atualizacao/regras.ts`).
 - **`apk.yml`:** não roda `auditar-apk.sh` antes de publicar; a proteção é a CI do PR. Depois da mudança do NDK e CMake, conferir se a branch `claude/publicar` (prévia do PR 23) se atualiza.
 - **`REV-07`:** corrigida, salvo 08-B (soltar a *swapchain* em `onPause` na multijanela, a decidir com o aparelho). O relatório `13` está no PR 157, em rascunho.
