@@ -77,6 +77,7 @@ class SimuladorSurfaceHost(
 
     private var handle = 0L
     private var overlay: FrameLayout? = null
+    private var preparando: TextView? = null
     // Posicoes dos dedos, reaproveitadas a cada evento: nada e alocado durante o gesto.
     private val dedosX = FloatArray(MAX_DEDOS)
     private val dedosY = FloatArray(MAX_DEDOS)
@@ -163,24 +164,13 @@ class SimuladorSurfaceHost(
         if (handle != 0L) fail(if (recovering) "recovery_timeout" else "open_timeout")
     }
 
-    /** `imagens`: as do circuito em escala, ja decodificadas; o motor fica com uma copia. */
+    /** `imagens`: as do circuito em escala, ja carregadas; o motor fica com o conteudo. */
     fun open(vertex: ByteArray, fragment: ByteArray, imagens: ImagensEscala.Dados? = null): Boolean {
         val name = if (scene == null) "vk_pipeline" else "vk_scene_pipeline"
         val cache = activity.cacheDir.resolve("${name}_${appVersion()}.bin").absolutePath
         val debuggable = activity.applicationInfo.flags and ApplicationInfo.FLAG_DEBUGGABLE != 0
-        val linha = imagens?.linha
-        val valvula = imagens?.valvula
-        val vasos = imagens?.vasos
         handle = NativeVulkanBridge.nativePocCreate(
-            vertex, fragment, cache, debuggable, scene, sceneLandscape,
-            imagens?.cores?.pixels, imagens?.cores?.largura ?: 0, imagens?.cores?.altura ?: 0,
-            imagens?.mascaras?.pixels, imagens?.mascaras?.largura ?: 0, imagens?.mascaras?.altura ?: 0,
-            linha?.cores?.pixels, linha?.cores?.largura ?: 0, linha?.cores?.altura ?: 0,
-            linha?.dados?.pixels, linha?.dados?.largura ?: 0, linha?.dados?.altura ?: 0, linha?.campo,
-            valvula?.cores?.pixels, valvula?.cores?.largura ?: 0, valvula?.cores?.altura ?: 0,
-            valvula?.campo?.pixels, valvula?.campo?.largura ?: 0, valvula?.campo?.altura ?: 0,
-            vasos?.cores?.pixels, vasos?.cores?.largura ?: 0, vasos?.cores?.altura ?: 0,
-            vasos?.campo?.pixels, vasos?.campo?.largura ?: 0, vasos?.campo?.altura ?: 0
+            vertex, fragment, cache, debuggable, scene, sceneLandscape, imagens?.imagens ?: 0L
         )
         if (handle == 0L) return false
         if (!listenToEngine()) {
@@ -758,6 +748,8 @@ class SimuladorSurfaceHost(
                 handler.removeCallbacks(watchdog)
                 if (!ready) {
                     ready = true
+                    preparando?.let { (it.parent as? ViewGroup)?.removeView(it) }
+                    preparando = null
                     listener.onReady()
                 }
                 if (recovering) {
@@ -822,6 +814,7 @@ class SimuladorSurfaceHost(
         handler.removeCallbacks(lerDuplo)
         handler.removeCallbacks(pedirCartao)
         overlay = null
+        preparando = null
         cartao = null
         cartaoDados = null
         inspecao = null
@@ -926,6 +919,14 @@ class SimuladorSurfaceHost(
             }
         }
         root.addView(surface, FrameLayout.LayoutParams(match(), match()))
+        val aviso = TextView(activity).apply {
+            setTextColor(Color.WHITE)
+            setTextSize(TypedValue.COMPLEX_UNIT_SP, 16f)
+            gravity = Gravity.CENTER
+            text = "Preparando o simulador…\nNa primeira vez depois de atualizar, demora mais."
+        }
+        root.addView(aviso, FrameLayout.LayoutParams(wrap(), wrap(), Gravity.CENTER))
+        preparando = aviso
         root.addView(controls, FrameLayout.LayoutParams(match(), match()))
 
         // REV-04: controles fora da barra de status, da navegacao e do recorte da camera.
@@ -1099,7 +1100,7 @@ class SimuladorSurfaceHost(
         } else if (!attached) {
             attached = true
             handler.removeCallbacks(watchdog)
-            handler.postDelayed(watchdog, WATCHDOG_MS)
+            handler.postDelayed(watchdog, if (ready) WATCHDOG_MS else ABERTURA_MS)
         }
     }
 
@@ -1150,6 +1151,8 @@ class SimuladorSurfaceHost(
         private const val TAG = "RefrigeracaoVulkan"
         private const val METRICS_PERIOD_MS = 1000L
         private const val WATCHDOG_MS = 6000L
+        // A primeira abertura de cada APK compila o programa de desenho no aparelho.
+        private const val ABERTURA_MS = 30000L
         private const val TAG_METRICS = "RefSimMedidas"
         private const val MAX_DEDOS = 10
         private const val FOLGA_CONFIRMAR_MS = 30L

@@ -211,8 +211,12 @@ class SimuladorVulkanPlugin : Plugin() {
                         return@execute
                     }
                     activity.runOnUiThread {
-                        if (request != closeRequests.get()) call.resolve(pocResult(false, "cancelled"))
-                        else openOnUiThread(call, vertex, fragment, scene, title, fullScreen, images)
+                        try {
+                            if (request != closeRequests.get()) call.resolve(pocResult(false, "cancelled"))
+                            else openOnUiThread(call, vertex, fragment, scene, title, fullScreen, images)
+                        } finally {
+                            images?.soltar()  // o motor ja ficou com o conteudo
+                        }
                     }
                 } catch (t: Throwable) {
                     Log.e(TAG, "Falha ao abrir a tela nativa", t)

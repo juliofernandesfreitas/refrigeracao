@@ -901,3 +901,26 @@ O proprietário autorizou só a análise documental e geométrica do Maneurop MT
 - **Não verificado:** S25 Ultra e APK.
 - **Não mudou:** Canvas 2D e BCCT. Nada publicado.
 - **Próximo passo:** autorização para publicar; decidir se um cenário ou botão desliga a solenoide.
+
+---
+
+## [APK 0.1.198 publicado] — 2026-12-26
+
+- **Autorização do proprietário:** "Publicar o 0.1.198".
+- **Feito:** PR 189 (`e77ffa2`) na `main`, com a solenoide em corte.
+- **Verificado:** CI aprovada; APK baixado, com a versão certa, a mesma assinatura do 0.1.197 e as imagens da solenoide dentro.
+- **Não verificado:** S25 Ultra.
+- **Próximo passo:** teste do proprietário; decidir se um cenário ou botão desliga a solenoide.
+
+---
+
+## [Memória e tempo de abertura] — 2026-12-26
+
+- **Relato do proprietário:** no APK 0.1.198, "o simulador nem abre". Falta o texto do erro, então **a causa não está confirmada**. Duas suspeitas, lidas no código:
+  - Memória: as imagens abertas somavam 181 MiB em `ByteArray`, que contam na cota do Java (167 MiB no 0.1.197). A cota do aparelho não foi medida.
+  - Tempo: o app desistia após 6 s, e cada APK novo recompila o programa de desenho (`scene.frag.spv`: 529 kB no 0.1.193, 638 kB no 0.1.198).
+- **Feito:** cada imagem é decodificada e copiada, uma por vez, para a memória do motor (`nativeImagensGuardar`), fora da cota do Java (no Android 7, o `Bitmap` temporário ainda conta); `largeHeap` no manifesto; primeira abertura com até 30 s e o aviso "Preparando o simulador"; falta de memória em um conjunto opcional deixa só o desenho simples dele. A recuperação da GPU segue com 6 s.
+- **Verificado:** `npm test` 1410/1410, `npm run build`, `ctest` 10/10; motor e JNI compilados para arm64; Kotlin e testes de unidade do Android.
+- **Não verificado:** abertura em aparelho, e portanto se o defeito relatado some.
+- **Não mudou:** cena, desenho, Canvas 2D e BCCT.
+- **Próximo passo:** autorização para o APK 0.1.199 e o teste do proprietário; se não abrir, o motivo que o app mostra entre parênteses.

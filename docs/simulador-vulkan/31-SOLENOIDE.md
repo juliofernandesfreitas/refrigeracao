@@ -1,6 +1,6 @@
 # 31 — Válvula solenoide
 
-**Situação (2026-12-26):** proposta B no motor Vulkan, só na branch `feat/simulador-vulkan`; não publicada. Canvas 2D e BCCT não mudaram.
+**Situação (2026-12-26):** proposta B no motor Vulkan, publicada no APK 0.1.198 (PR 189). Sem teste em aparelho. Canvas 2D e BCCT não mudaram.
 
 ![No motor](propostas-31/no-simulador.jpg)
 
@@ -10,7 +10,7 @@
 
 - "Pode começar a prévia da solenoide": vale só para a prévia.
 - Perguntado sobre A ou B, ele respondeu "Não precisa de prévia não, só já pode publicar": não escolheu a letra. Segue a B, recomendada, no motor e só na branch.
-- Merge na `main` e APK com a solenoide pedem nova autorização.
+- Publicação autorizada em 2026-12-26: "Publicar o 0.1.198".
 
 ## 2. Referência
 
@@ -56,6 +56,5 @@ A partir de `modelagem/`: `python -m solenoide.gerar <malhas>`; `python vasos/re
 
 ## 8. Pendências
 
-- Autorização para publicar.
 - Qual estado do app fecha a solenoide; criar um depende de aprovação.
 - S25 Ultra: nada testado.

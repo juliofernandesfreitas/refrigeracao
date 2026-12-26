@@ -15,6 +15,16 @@ export interface Novidade {
 
 export const NOVIDADES: readonly Novidade[] = [
   {
+    id: '2026-12-26 22:00',
+    versao: '0.1.199',
+    titulo: 'Simulador em Vulkan: mais memória e mais tempo para abrir',
+    itens: [
+      'As imagens do simulador agora são carregadas uma de cada vez e gastam menos da memória que o Android reserva para o app.',
+      'Na primeira vez depois de atualizar, aparece "Preparando o simulador" e o app espera até 30 segundos, no lugar de 6.',
+      'O desenho não muda. Precisa do APK novo.',
+    ],
+  },
+  {
     id: '2026-12-26 20:00',
     versao: '0.1.198',
     titulo: 'Simulador em Vulkan: válvula solenoide por dentro',

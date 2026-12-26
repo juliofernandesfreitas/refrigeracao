@@ -131,6 +131,7 @@ if(ANDROID)
     target_link_libraries(refrigeracao_sim PRIVATE
         refsim_engine
         android
+        jnigraphics
         log
         dl
     )

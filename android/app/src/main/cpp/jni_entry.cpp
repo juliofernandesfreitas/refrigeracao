@@ -1,5 +1,6 @@
 #include <jni.h>
 
+#include <android/bitmap.h>
 #include <android/log.h>
 #include <android/native_window.h>
 #include <android/native_window_jni.h>
@@ -12,6 +13,7 @@
 #include <cstring>
 #include <exception>
 #include <memory>
+#include <new>
 #include <optional>
 #include <string>
 #include <thread>
@@ -141,54 +143,88 @@ std::string utf8(JNIEnv* env, jstring value) {
 #define REFSIM_JNI(ret, name) \
     extern "C" JNIEXPORT ret JNICALL Java_app_refrigeracao_campo_simulador_NativeVulkanBridge_##name
 
+// Imagens do circuito em escala: entram uma a uma, direto do Bitmap, sem passar por um ByteArray. O ByteArray conta na
+// cota de memoria do Java, que e pequena; esta memoria, nao. Os lugares sao os de ImagensEscala.kt.
+REFSIM_JNI(jlong, nativeImagensNova)(JNIEnv*, jobject) {
+    return reinterpret_cast<jlong>(new (std::nothrow) refsim::render2d::Atlas());
+}
+
+REFSIM_JNI(jboolean, nativeImagensGuardar)(JNIEnv* env, jobject, jlong images, jint slot, jobject bitmap) {
+    auto* atlas = reinterpret_cast<refsim::render2d::Atlas*>(images);
+    AndroidBitmapInfo info{};
+    if (atlas == nullptr || bitmap == nullptr || AndroidBitmap_getInfo(env, bitmap, &info) != ANDROID_BITMAP_RESULT_SUCCESS ||
+        info.format != ANDROID_BITMAP_FORMAT_RGBA_8888 || info.width == 0 || info.height == 0) {
+        return JNI_FALSE;
+    }
+    try {
+        const std::size_t row = static_cast<std::size_t>(info.width) * 4U;
+        std::vector<std::uint8_t> pixels(row * info.height);
+        void* source = nullptr;
+        if (AndroidBitmap_lockPixels(env, bitmap, &source) != ANDROID_BITMAP_RESULT_SUCCESS) return JNI_FALSE;
+        for (std::size_t y = 0; y < info.height; ++y) {
+            std::memcpy(pixels.data() + y * row, static_cast<const std::uint8_t*>(source) + y * info.stride, row);
+        }
+        AndroidBitmap_unlockPixels(env, bitmap);
+        const auto put = [&](std::uint32_t& width, std::uint32_t& height, std::vector<std::uint8_t>& out) {
+            width = info.width;
+            height = info.height;
+            out = std::move(pixels);
+        };
+        const auto of = [](auto& set) -> auto& { return set ? *set : set.emplace(); };
+        switch (slot) {
+            case 0: put(atlas->width, atlas->height, atlas->rgba); break;
+            case 1: put(atlas->maskWidth, atlas->maskHeight, atlas->masks); break;
+            case 2: put(of(atlas->liquidLine).width, of(atlas->liquidLine).height, of(atlas->liquidLine).rgba); break;
+            case 3: put(of(atlas->liquidLine).dataWidth, of(atlas->liquidLine).dataHeight, of(atlas->liquidLine).data); break;
+            case 4: put(of(atlas->valve).width, of(atlas->valve).height, of(atlas->valve).rgba); break;
+            case 5: put(of(atlas->valve).fieldWidth, of(atlas->valve).fieldHeight, of(atlas->valve).field); break;
+            case 6: put(of(atlas->vessels).width, of(atlas->vessels).height, of(atlas->vessels).rgba); break;
+            case 7: put(of(atlas->vessels).fieldWidth, of(atlas->vessels).fieldHeight, of(atlas->vessels).field); break;
+            default: return JNI_FALSE;
+        }
+        return JNI_TRUE;
+    } catch (const std::exception& ex) {
+        __android_log_print(ANDROID_LOG_ERROR, kLogTag, "Imagem %d nao guardada: %s", static_cast<int>(slot), ex.what());
+        return JNI_FALSE;
+    }
+}
+
+REFSIM_JNI(jboolean, nativeImagensCampoDaLinha)(JNIEnv* env, jobject, jlong images, jbyteArray field) {
+    auto* atlas = reinterpret_cast<refsim::render2d::Atlas*>(images);
+    if (atlas == nullptr || field == nullptr || !atlas->liquidLine) return JNI_FALSE;
+    try {
+        atlas->liquidLine->field = bytesOf(env, field);
+        return JNI_TRUE;
+    } catch (const std::exception&) {
+        return JNI_FALSE;
+    }
+}
+
+REFSIM_JNI(void, nativeImagensSoltar)(JNIEnv*, jobject, jlong images) {
+    delete reinterpret_cast<refsim::render2d::Atlas*>(images);
+}
+
+/** `images`: de nativeImagensNova, ou 0. O motor fica com o conteudo; quem criou ainda solta o objeto. */
 REFSIM_JNI(jlong, nativePocCreate)
 (JNIEnv* env, jobject, jbyteArray vertex, jbyteArray fragment, jstring cachePath, jboolean validation,
- jbyteArray scene, jbyteArray sceneLandscape, jbyteArray colors, jint width, jint height, jbyteArray masks,
- jint maskWidth, jint maskHeight, jbyteArray lineColors, jint lineWidth, jint lineHeight, jbyteArray lineData,
- jint lineDataWidth, jint lineDataHeight, jbyteArray lineField, jbyteArray valveColors, jint valveWidth, jint valveHeight,
- jbyteArray valveField, jint valveFieldWidth, jint valveFieldHeight,
- jbyteArray vesselColors, jint vesselWidth, jint vesselHeight, jbyteArray vesselField, jint vesselFieldWidth, jint vesselFieldHeight) {
+ jbyteArray scene, jbyteArray sceneLandscape, jlong images) {
     if (engineAlive.exchange(true)) return 0;
     try {
         auto created = std::make_unique<PocSession>();
         refsim::runtime::EngineConfig config;
-        if (colors != nullptr && masks != nullptr && width > 0 && height > 0 && maskWidth > 0 && maskHeight > 0) {
-            auto atlas = std::make_shared<refsim::render2d::Atlas>();
-            atlas->width = static_cast<std::uint32_t>(width);
-            atlas->height = static_cast<std::uint32_t>(height);
-            atlas->rgba = bytesOf(env, colors);
-            atlas->maskWidth = static_cast<std::uint32_t>(maskWidth);
-            atlas->maskHeight = static_cast<std::uint32_t>(maskHeight);
-            atlas->masks = bytesOf(env, masks);
-            if (lineColors != nullptr && lineData != nullptr && lineField != nullptr) {
-                refsim::render2d::LiquidLinePictures line;
-                line.width = static_cast<std::uint32_t>(lineWidth);
-                line.height = static_cast<std::uint32_t>(lineHeight);
-                line.rgba = bytesOf(env, lineColors);
-                line.dataWidth = static_cast<std::uint32_t>(lineDataWidth);
-                line.dataHeight = static_cast<std::uint32_t>(lineDataHeight);
-                line.data = bytesOf(env, lineData);
-                line.field = bytesOf(env, lineField);
-                if (line.consistent()) atlas->liquidLine = std::move(line);
-                else __android_log_print(ANDROID_LOG_WARN, kLogTag, "Imagens do filtro e do visor recusadas: desenho simples");
-            }
-            const auto cut = [env](jbyteArray cor, jint w, jint h, jbyteArray campo, jint cw, jint ch, const char* nome) {
-                std::optional<refsim::render2d::ValvePictures> out;
-                if (cor == nullptr || campo == nullptr) return out;
-                refsim::render2d::ValvePictures p;
-                p.width = static_cast<std::uint32_t>(w);
-                p.height = static_cast<std::uint32_t>(h);
-                p.rgba = bytesOf(env, cor);
-                p.fieldWidth = static_cast<std::uint32_t>(cw);
-                p.fieldHeight = static_cast<std::uint32_t>(ch);
-                p.field = bytesOf(env, campo);
-                if (p.consistent()) out = std::move(p);
-                else __android_log_print(ANDROID_LOG_WARN, kLogTag, "Imagens recusadas (%s): desenho simples", nome);
-                return out;
+        if (auto* loaded = reinterpret_cast<refsim::render2d::Atlas*>(images)) {
+            // Conjunto incompleto: as pecas dele ficam no desenho simples.
+            const auto check = [](auto& set, const char* name) {
+                if (!set || set->consistent()) return;
+                set.reset();
+                __android_log_print(ANDROID_LOG_WARN, kLogTag, "Imagens recusadas (%s): desenho simples", name);
             };
-            atlas->valve = cut(valveColors, valveWidth, valveHeight, valveField, valveFieldWidth, valveFieldHeight, "valvula de expansao");
-            atlas->vessels = cut(vesselColors, vesselWidth, vesselHeight, vesselField, vesselFieldWidth, vesselFieldHeight, "vasos");
-            if (atlas->consistent()) created->atlas = std::move(atlas);
+            check(loaded->liquidLine, "filtro e visor");
+            check(loaded->valve, "valvula de expansao");
+            check(loaded->vessels, "vasos");
+            if (!loaded->masks.empty() && loaded->consistent()) {
+                created->atlas = std::make_shared<const refsim::render2d::Atlas>(std::move(*loaded));
+            }
         }
         if (!readScene(env, scene, created->atlas, config.scene) ||
             !readScene(env, sceneLandscape, created->atlas, config.sceneLandscape)) {
