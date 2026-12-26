@@ -1,6 +1,6 @@
 # 26 · Reavaliação gráfica: o compressor dentro do circuito
 
-**Data:** 2026-12-26 · **Situação:** proposta, **aguardando aprovação do proprietário**. Só documento e imagens: nenhum código, APK, merge ou publicação.
+**Data:** 2026-12-26 · **Situação:** proposta, revisão 2 **aguardando aprovação do proprietário**. O §11 traz a revisão e **vale sobre o que for diferente nos §§3 a 10**. Só documento e imagens: nenhum código, APK, merge ou publicação.
 **Origem:** o proprietário testou o APK 26122523 no S25 Ultra e **não ficou satisfeito com a qualidade gráfica nem com a apresentação do compressor**.
 
 ## 1. O que ele pediu
@@ -175,6 +175,65 @@ O APK vem antes de E6 e E7 de propósito: se a direção não agradar no aparelh
 
 ## 10. Decisões do proprietário
 
-1. Aprovar a vista em corte e o acabamento (A, B ou C).
-2. Escolher onde o MTZ80 aparece (§7): opção 1 ou 2.
+1. Aprovar a prévia revisada (§11).
+2. ~~Onde o MTZ80 aparece~~: **decidido em 2026-12-26**. O hermético continua opção selecionável e os perfis padrão da BCCT não mudam (opção 2 do §7).
 3. Autorizar a E1.
+
+## 11. Revisão 2 (2026-12-26)
+
+O proprietário testou a primeira prévia e **ainda não ficou satisfeito**. Pediu ajustes antes de aprovar a E1, uma nova prévia antes de mexer no Vulkan, e nada de CFD, motores científicos novos, APK ou merge.
+
+Prévia revisada, na mesma página privada: https://claude.ai/artifact/26hKF2ySCmfHiCU4ybuF9P
+
+![Circuito e compressor aproximado, revisão 2](propostas-26/rev2-circuito.jpg)
+
+### 11.1 O que mudou em cada pedido
+
+| Pedido | Na prévia revisada |
+|---|---|
+| Velocidade e controle | abre em 1,5 volta por segundo (antes 0,4); controle contínuo de 0,05 a 8, quatro atalhos, pausa e giro à mão, grau a grau |
+| Sem cara de vídeo em *loop* | **não há mais sequência de quadros**: a posição de cada peça é calculada no instante; gás e óleo não se repetem a cada volta |
+| Peças independentes e sincronizadas | pistões, bielas (cabeça e haste), moente, braços, contrapeso, eixo, rotor e válvulas são elementos próprios, comandados por **um único ângulo** |
+| Integração ao circuito | os tubos terminam nas conexões, cortadas ao meio; o fluido entra pela parede da carcaça e sai por ela. Nada passa por trás |
+| Percurso interno | sucção → carcaça e motor → válvula de sucção → câmara → válvula de descarga → cabeçote → silencioso → coletor → tubo → conexão |
+| Refrigerante, óleo e metal | refrigerante nas cores que o app já usa (ciano, violeta, laranja), óleo amarelo com superfície móvel, metal neutro; cobre só em fios e tubos |
+| Profundidade e acabamento | carcaça mais aberta, quinas chanfradas, marcas de usinagem, oclusão nos cantos, duas faixas de luz, fundo a 6 px/mm |
+| Movimento contínuo | mesmo ângulo e mesma cena durante toque, pinça e arrasto |
+| Ilustrativo, estimado, calculado | quadro na própria página; legenda de cores; o painel mostra fase e curso de cada cilindro |
+
+### 11.2 Como o mecanismo é desenhado
+
+Substitui a "sequência curta de quadros" do §3 e dos passos E1 e E3.
+
+- **Pistões e cabeças de biela:** imagens que andam na horizontal. Cada pistão mistura duas luzes, perto e longe da válvula.
+- **Haste:** imagem esticada entre o moente e o pino.
+- **Braços e contrapeso:** contornos em planta, girados pelo ângulo; só as faces voltadas para quem olha viram retângulos. A cor vem de uma faixa pré-iluminada, consultada pela direção da face, e por isso **a luz fica parada e a peça gira**.
+- **Eixo e rotor:** imagem parada; o canal de óleo e as barras correm sobre ela.
+- **Gás na câmara:** a espessura vista é a do volume entre pistão e válvula; cor e densidade são ilustrativas.
+
+No Vulkan isso cabe em retângulos, uma faixa de cor e poucas máscaras, sem 3D em tempo real. Custo no S25 Ultra: **a medir**.
+
+### 11.3 Calculado, estimado, ilustrativo
+
+| Classe | O quê |
+|---|---|
+| Calculado | posição de pistões, bielas e virabrequim; defasagem de 90°; porcentagem do curso |
+| Do fabricante | corpo externo, alturas das conexões, 3500 rpm a 60 Hz |
+| Estimado | medidas internas; curso obtido da cilindrada publicada e do diâmetro proposto; nível de óleo |
+| Ilustrativo | partículas, cores, velocidade e densidade do gás; momento e curso das válvulas (ampliado); óleo em movimento; barras do rotor; sentido de giro |
+| A confirmar | entrada do gás de sucção no cabeçote ([`19`](19-CONCEPCAO-MECANICA-MTZ80.md) §4.6) |
+
+**Simplificações declaradas:** as duas conexões foram rebatidas para o plano do desenho (na peça ficam atrás), nas alturas reais; parte do laço de descarga no óleo some no corte.
+
+### 11.4 Verificado e não verificado
+
+- **Verificado no Chromium** (430 × 1000, toque simulado): abre sem erros; o curso dos pistões continua mudando durante toque e pinça; sem rolagem lateral. A posição dos pinos dos pistões é igual à do modelo CAD (`posicao_pino`) nos 360 graus.
+- **Não verificado:** motor Vulkan, S25 Ultra, quadros por segundo e consumo. O contêiner não tem placa de vídeo.
+- **Arranjo:** as linhas de sucção e descarga mudaram de caminho **só na cópia da prévia**; os rótulos dos pressostatos foram encurtados. A E4 precisa resolver isso no app, em retrato e paisagem. O traçado fica em `src/core/simulador/physics/CircuitPathSampler.ts`, da BCCT: a E4 deve usar um traçado próprio do simulador nativo **ou** pedir aprovação.
+- Os scripts da prévia são descartáveis e não estão no repositório.
+
+### 11.5 Plano ajustado
+
+- **E1:** corte composto, peças separadas, faixa de cor do conjunto girante, máscaras e trajetos do gás; sem quadros do mecanismo.
+- **E3:** passa a incluir faces giratórias e a relação biela-manivela no motor, além de velocidade ajustável e pausa.
+- **E4:** passa a incluir as conexões ligadas e o percurso interno do refrigerante e do óleo, ilustrativos. A antiga E7 fica só com reflexos que correm no metal.

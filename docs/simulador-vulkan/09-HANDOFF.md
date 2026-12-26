@@ -26,7 +26,7 @@ Arquitetura aprovada: **Alternativa C Refinada** ([`02`](./02-ARQUITETURA-VULKAN
 **Atualizado em 2026-12-26 (UTC). Nada em execução; nenhuma implementação autorizada.**
 
 > [!IMPORTANT]
-> **Reavaliação gráfica: proposta pronta, aguardando aprovação do proprietário** ([`26`](./26-REAVALIACAO-GRAFICA.md), §14). Nada implementado.
+> **Reavaliação gráfica: prévia revisada (revisão 2) pronta, aguardando aprovação do proprietário** ([`26`](./26-REAVALIACAO-GRAFICA.md) §11; próxima ação no §14). Nada implementado.
 
 | Onde | O que tem |
 |---|---|
@@ -212,17 +212,17 @@ Formalizadas em [`05-DECISOES-TECNICAS.md`](./05-DECISOES-TECNICAS.md) (ADR-001 
 
 ## 14. Próxima Ação Exata
 
-**Aguardar a aprovação do proprietário para a proposta do [`26`](./26-REAVALIACAO-GRAFICA.md).** Ele testou o APK 26122523 no S25 Ultra e não ficou satisfeito com a qualidade gráfica nem com a apresentação do compressor. A análise, a arquitetura, as prévias e o plano (E1 a E8) estão prontos; **nada foi implementado**.
+**Aguardar a aprovação do proprietário para a prévia revisada ([`26`](./26-REAVALIACAO-GRAFICA.md) §11).** Ele testou o APK 26122523 no S25 Ultra e não ficou satisfeito com a qualidade gráfica nem com a apresentação do compressor. A análise, a arquitetura, as prévias e o plano (E1 a E8) estão prontos; **nada foi implementado**.
 
 Para quem assumir:
 
 1. Ler este arquivo e o [`26`](./26-REAVALIACAO-GRAFICA.md). Conferir `git fetch`, `git log` e o PR 176.
-2. Conferir o que ele decidiu: acabamento (A, B ou C), onde o MTZ80 aparece (§7 do `26`) e se autorizou a E1.
-3. Fazer uma etapa por vez, cada uma com autorização própria. Mudar a montagem da câmara fria mexe em `src/core/` (BCCT): só com aprovação expressa e teste.
+2. Em 2026-12-26 ele testou a primeira prévia, não ficou satisfeito e pediu a **revisão 2** (`26` §11), já entregue como prévia. Decidido por ele: o hermético é **opção selecionável** e os perfis padrão da BCCT não mudam; sem CFD nem motor científico novo. Conferir se ele aprovou a revisão 2 e se autorizou a E1.
+3. Fazer uma etapa por vez, cada uma com autorização própria. O traçado dos tubos do circuito está em `src/core/` (BCCT): ver `26` §11.4 antes da E4.
 
 **Decisões que ficam com o proprietário:**
 
-1. As três decisões do [`26`](./26-REAVALIACAO-GRAFICA.md) §10.
+1. Aprovar a prévia da revisão 2 ([`26`](./26-REAVALIACAO-GRAFICA.md) §11) e autorizar a E1.
 2. Merge do PR 177 (só a correção do giro; publica o app e o APK). Se sair antes do 176, subir `APK_COM_SIMULADOR_VULKAN` (§13).
 3. PR 157 (relatório da `REV-07`).
 4. Uso do nome Danfoss Maneurop MTZ80-9VI, a verificar antes de distribuir ([`24`](./24-TEXTOS-INSPECAO.md) §4).

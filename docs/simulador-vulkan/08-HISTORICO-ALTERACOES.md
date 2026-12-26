@@ -517,3 +517,15 @@ O proprietário autorizou só a análise documental e geométrica do Maneurop MT
 - **Não verificado:** nada no motor Vulkan nem no aparelho; memória é cálculo; 120 FPS não medidos; só uma posição comparada.
 - **Scripts de prova:** descartáveis, fora do repositório. O `npm run build` não foi repetido (nenhum código mudou).
 - **Próximo passo:** as três decisões do proprietário (`26` §10).
+
+---
+
+## [Reavaliação gráfica: prévia revisada] — 2026-12-26
+
+- **Autor:** Claude Code, a pedido do proprietário. **Somente documentos e imagens.**
+- **Relato dele:** testou a primeira prévia e ainda não ficou satisfeito. Pediu velocidade maior e ajustável, fim da cara de vídeo em *loop*, peças independentes, compressor ligado ao circuito, percurso interno do refrigerante, óleo e metal bem distintos, mais acabamento, animação contínua no toque e a separação entre ilustrativo, estimado e calculado.
+- **Decisão dele:** hermético como opção selecionável, sem alterar os perfis padrão da BCCT; sem CFD nem motor científico novo; prévia antes do Vulkan; sem APK nem merge.
+- **Entregue ([`26`](./26-REAVALIACAO-GRAFICA.md) §11):** prévia com cada peça calculada pelo ângulo do virabrequim, sem sequência de quadros, e o plano ajustado.
+- **Verificado:** Chromium com toque e pinça simulados, sem erros; pinos dos pistões iguais aos do modelo CAD nos 360 graus.
+- **Não verificado:** motor Vulkan, aparelho, quadros por segundo.
+- **Próximo passo:** aprovação da prévia e autorização da E1.
