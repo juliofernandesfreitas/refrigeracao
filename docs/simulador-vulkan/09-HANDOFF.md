@@ -59,9 +59,9 @@ O modo Ao vivo no Vulkan segue **adiado sem data**.
 
 **2026-12-26, sete componentes** (VET, bulbo, equalização, acumulador, separador de óleo, reservatório e solenoide): inventário, lacunas e plano no [`28`](./28-SETE-COMPONENTES.md). **A mudança vale só para o Vulkan; o Canvas 2D não muda.** Entrega 1 (VET TE2, bulbo e equalização): proposta B no motor ([`29`](./29-VALVULA-DE-EXPANSAO.md) §8) e publicada no APK 0.1.193, sem teste em aparelho.
 
-**2026-12-26, navegação nova:** barra de peças, ajustes, tamanho dos trocadores, cartão curto, dois toques e pausa ([`26`](./26-REAVALIACAO-GRAFICA.md) §18), para o APK 0.1.195. **Para uma peça nova entrar na barra e nos ajustes, veja o fim daquela seção.** Seguir o refrigerante e mapa pequeno (§19) prontos para o 0.1.196, **sem autorização de publicação**.
+**2026-12-26, navegação nova:** barra de peças, ajustes, tamanho dos trocadores, cartão curto, dois toques e pausa ([`26`](./26-REAVALIACAO-GRAFICA.md) §18), para o APK 0.1.195. **Para uma peça nova entrar na barra e nos ajustes, veja o fim daquela seção.** Seguir o refrigerante e mapa pequeno (§19) prontos para o 0.1.196, com publicação autorizada.
 
-**2026-12-26, menu "Peças"** (acumulador de sucção e separador de óleo, ligar e desligar): só o menu e a escolha (PR 186), publicado com autorização do proprietário antes do desenho (entrada 0.1.194). O desenho ainda precisa ler o campo `pecas` de `EscalaVulkan` ([`08`](./08-HISTORICO-ALTERACOES.md)).
+**2026-12-26, separador de óleo, acumulador e reservatório**, com o menu "Peças" (PR 186) ligado ao desenho: no motor, só no Vulkan ([`30`](./30-SEPARADOR-ACUMULADOR-RESERVATORIO.md)), com publicação autorizada no APK 0.1.195. Sem teste em aparelho. Das sete peças falta a solenoide.
 
 ---
 

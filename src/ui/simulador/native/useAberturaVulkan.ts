@@ -51,8 +51,8 @@ export function useAberturaVulkan({ estado, acessorios, titulo, cliente, escala 
   const escalaAtual = useRef(escala);
   escalaAtual.current = escala;
   const compressorEmEscala = escala?.compressor ?? null;
-  const tamanhoEmEscala = escala?.tamanho ?? 1;
   const pecas = escala?.pecas ?? null;
+  const tamanhoEmEscala = escala?.tamanho ?? 1;
   const pedido = () => (escala && acessorios
     ? pedidoEmEscala(estado, acessorios, escala, titulo, window.matchMedia('(prefers-reduced-motion: reduce)').matches)
     : pedidoDoSimulador(estado, acessorios, tema, titulo));

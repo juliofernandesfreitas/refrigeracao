@@ -53,17 +53,17 @@ export function aplicarEscolha(e: EscalaVulkan, menu: string, opcao: string): vo
   } else if (menu === 'cenario') {
     const c = e.cenarios.find((x) => x.id === opcao);
     if (c) e.aoEscolherCenario(c.id);
-  } else if (menu === 'tamanho') {
-    const t = OPCOES_TAMANHO.find((x) => x.id === opcao);
-    if (t) e.aoEscolherTamanho(t.k);
   } else if (menu === 'pecas') {
     const o = OPCOES_PECAS.find((x) => x.id === opcao);
     if (o) e.aoEscolherPecas(o.pecas);
+  } else if (menu === 'tamanho') {
+    const t = OPCOES_TAMANHO.find((x) => x.id === opcao);
+    if (t) e.aoEscolherTamanho(t.k);
   }
 }
 
-function estadosEmEscala(estado: CircuitDiagramState, escolha: EscolhaCompressor, tamanho: TamanhoTrocadores): EstadosVulkan {
-  const e = estadosDoCaminho(tabelaDaCena(estado, escolha, tamanho));
+function estadosEmEscala(estado: CircuitDiagramState, escolha: EscolhaCompressor, tamanho: TamanhoTrocadores, pecas: PecasOpcionais): EstadosVulkan {
+  const e = estadosDoCaminho(tabelaDaCena(estado, escolha, tamanho, pecas));
   return {
     step: e.passo, liquid: e.liquido,
     spans: e.trechos.map((t) => ({ from: t.l0, to: t.l1, title: t.titulo, text: t.texto, high: t.alta })),
@@ -73,7 +73,7 @@ function estadosEmEscala(estado: CircuitDiagramState, escolha: EscolhaCompressor
 
 export function pedidoEmEscala(estado: CircuitDiagramState, acessorios: AcessoriosComerciais, escala: EscalaVulkan,
   titulo: string, parado: boolean): PedidoSimuladorVulkan {
-  const cena = montarCenaEscala(estado, acessorios, escala.compressor, escala.tamanho);
+  const cena = montarCenaEscala(estado, acessorios, escala.compressor, escala.tamanho, escala.pecas);
   const menu = (id: string, label: string, value: string, opcoes: readonly { id: string; nome: string; imagem?: string; k?: number }[]): MenuVulkan =>
     ({ id, label, value, options: opcoes.map((o) => ({ id: o.id, name: o.nome, ...(o.imagem ? { image: o.imagem, scale: o.k ?? 1 } : {}) })) });
   return {
@@ -93,9 +93,9 @@ export function pedidoEmEscala(estado: CircuitDiagramState, acessorios: Acessori
       maxSpeed: RPS_MAX,
       animatedPart: cena.compressorAnimado ? 'compressor' : '',
       paused: parado,
-      states: estadosEmEscala(estado, escala.compressor, escala.tamanho),
-      parts: barraDePecas(estado, acessorios, escala.compressor, escala.tamanho),
-      map: mapaDoCircuito(estado, escala.compressor, escala.tamanho),
+      states: estadosEmEscala(estado, escala.compressor, escala.tamanho, escala.pecas),
+      parts: barraDePecas(estado, acessorios, escala.compressor, escala.tamanho, escala.pecas),
+      map: mapaDoCircuito(estado, escala.compressor, escala.tamanho, escala.pecas),
     },
   };
 }

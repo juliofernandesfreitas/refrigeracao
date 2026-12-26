@@ -24,12 +24,13 @@ import {
 } from '../escala/conteudoEscala';
 import type { EscolhaCompressor } from '../escala/telaEscala';
 import {
-  LONGE, arranjoVulkan, estadoDaValvula, type ArranjoVulkan, type TamanhoTrocadores,
+  LONGE, arranjoVulkan, estadoDaValvula, type ArranjoVulkan, type IdVaso, type TamanhoTrocadores,
 } from './arranjoVulkan';
 import ATLAS from './atlasEscala.json';
 import type { CenaVulkan } from './cenaVulkan';
 import { ladoDeAlta, tabelasDoEscoamento } from './escoamentoCena';
 import { ORIGEM_COMPRESSOR, desenharCompressorEmCorte } from './equipamentosCena';
+import { PECAS_PADRAO, type PecasOpcionais } from './pecasOpcionais';
 import { FORMA, MARCA, MATERIAL, Pintor, ampliar, corRgba, type Cor, type FormaCena, type Grupo } from './pintorCena';
 
 const T = TOKENS_ESCURO, PALETA = paletaFluido(T), PI = Math.PI;
@@ -354,11 +355,11 @@ function pintarLinhaLiquido(p: Pintor, { LINHA_LIQUIDO }: ArranjoVulkan, linha: 
   }
 }
 
-/** Desenha com a marca SO_ANTIGO: o motor novo não mostra estas formas. */
-function soNoAntigo(p: Pintor, desenhar: () => void) {
+/** Desenha com a marca que esconde estas formas no motor que já tem as imagens da peça. */
+function soNoAntigo(p: Pintor, desenhar: () => void, marca: number = MARCA.SO_ANTIGO) {
   const de = p.formas.length;
   desenhar();
-  for (let i = de; i < p.formas.length; i++) p.formas[i] = { ...p.formas[i], marcas: p.formas[i].marcas | MARCA.SO_ANTIGO };
+  for (let i = de; i < p.formas.length; i++) p.formas[i] = { ...p.formas[i], marcas: p.formas[i].marcas | marca };
 }
 
 /**
@@ -377,14 +378,65 @@ function pintarValvulaEBulbo(p: Pintor, a: ArranjoVulkan, estado: CircuitDiagram
   forma({ x: b.zero.x + b.centro.x * b.escala, y: b.zero.y - (b.centro.y - b.eixoTubo) * b.escala }, b.escala, b.meia, b.centro, 'succao', 1);
 }
 
-function pintarPecas(p: Pintor, a: ArranjoVulkan, linha: PlanoLinha, estado: CircuitDiagramState, hermetico: boolean, tab: Tabela) {
-  const { BULBO, FILTRO, PECAS, VISOR, X_LIQUIDO, Y_SOLENOIDE, tomadaDoPressostato } = a;
+/** Separador ou acumulador para o APK sem as imagens: corpo, nível e, no separador, a linha de óleo. */
+function pintarVasoSimples(p: Pintor, { caixaDoVaso }: ArranjoVulkan, id: 'separador_oleo' | 'acumulador', cheio: number, cor: string, ralo: readonly Ponto[]) {
+  if (ralo.length) p.polilinha(ralo.flatMap((q) => [q.x, q.y]), 14, '#E0B020');
+  const v = caixaDoVaso(id), m = id === 'separador_oleo' ? 14 : 0, c = ret(v.x + 4 * m, v.y + (m ? 0 : 40), v.w - 6 * m, v.h - (m ? 0 : 65)), j = ret(c.x + 9, c.y + 9, c.w - 18, c.h - 18);
+  p.caixa(c, '#94A3B8', 40, 0, METAL);
+  p.caixa(j, '#1E293B', 32, 0, CHAPADO);
+  p.caixa(ret(j.x, j.y + j.h * (1 - cheio), j.w, j.h * cheio), cor, 20, 0, CHAPADO);
+}
+
+/** Nível do acumulador: só um pouco de óleo no fundo ou, no retorno de líquido, cheio até a boca do tubo em U. Ilustrativo. */
+const nivelDoAcumulador = (estado: CircuitDiagramState) => (estado.efeitos.includes('liquido_na_succao') ? 1 : 0.06);
+
+/**
+ * Separador, acumulador e reservatório (docs/simulador-vulkan/30), sempre em corte. A parcela de vapor é a do cenário;
+ * níveis, ciclo da boia e caminho do fluido são ilustrativos.
+ */
+function pintarVasos(p: Pintor, a: ArranjoVulkan, t: Tabela, estado: CircuitDiagramState, hermetico: boolean, pecas: PecasOpcionais, nivelTanque: number | null) {
+  const { ALTURAS, CORPO, PESCADOR, VASOS, dy, noVaso } = a;
+  const na = (id: IdVaso, desenhar: () => void) => p.identificar(elementoDoAlvo(id).id, desenhar);
+  const vapor = (x: number, y: number) => {
+    let m = 0, menor = Infinity;
+    for (let i = 0; i < t.n; i++) { const d = Math.hypot(t.x[i] - x, t.y[i] - y); if (d < menor) { menor = d; m = i; } }
+    return fracaoVaporVisual(t.fase[m], t.titulo[m]);
+  };
+  /** `z`: o que a forma cobre no desenho da peça (x0, x1, z0, z1). */
+  const forma = (id: IdVaso, ordem: number, z: Recorte, estadoDela: readonly [number, number, number], tubo: Trecho, ralo: readonly [number, number] = [0, 0]) => {
+    const k = VASOS[id].escala, meio = { x: (z[0] + z[1]) / 2, y: (z[2] + z[3]) / 2 }, c = noVaso(id, meio.x, meio.y);
+    na(id, () => p.forma({
+      tipo: FORMA.IMAGEM, g: [c.x, c.y, ((z[1] - z[0]) / 2) * k, ((z[3] - z[2]) / 2) * k], marcas: MARCA.VASO, cor: [...estadoDela, INVISIVEL_NO_APK_ANTIGO],
+      cor2: [ordem, ...ralo, 0], p: [0, k, meio.x, meio.y], tau: [a.larguraTubo(tubo) * 0.54, 0],
+    }));
+  };
+  if (pecas.separadorOleo) {
+    // No semi-hermético a linha sobe até o corpo; no hermético passa por trás dele. O ponto exato é a confirmar
+    const s = VASOS.separador_oleo, fim = hermetico ? 1036 : 1000, sobe = hermetico ? -100 : (s.base - 1440 + dy) / s.escala, sai = noVaso('separador_oleo', 68, 9), y = 1514 - dy;
+    soNoAntigo(p, () => na('separador_oleo', () => pintarVasoSimples(p, a, 'separador_oleo', 0.3, '#E0B020',
+      [sai, { x: sai.x, y }, { x: fim, y }, ...(hermetico ? [] : [{ x: fim, y: 1440 - dy }])])), MARCA.VASO);
+    forma('separador_oleo', 0, [(fim - s.x) / s.escala - 9, 92, -84, 270], [1, 1, 0], 'descarga', [(fim - s.x) / s.escala, sobe]);
+  }
+  if (pecas.acumuladorSuccao) {
+    const nivel = nivelDoAcumulador(estado), y = 1060 - dy;
+    soNoAntigo(p, () => na('acumulador', () => pintarVasoSimples(p, a, 'acumulador', 0.08 + 0.7 * nivel, nivel > 0.5 ? '#1D4ED8' : '#E0B020', [])), MARCA.VASO);
+    forma('acumulador', 1, [-72, 72, -24, 336], [vapor(noVaso('acumulador', -40, 0).x, y), vapor(noVaso('acumulador', 40, 0).x, y), nivel], 'succao');
+  }
+  if (nivelTanque !== null) {
+    const v = vapor(PESCADOR.x, 1200 - dy);
+    forma('tanque_liquido', 2, [-24, 552, -16, 258], [vapor(CORPO.tanque.x - 60, ALTURAS.condensador[4]), v, v > 0.01 ? 0.08 : nivelTanque], 'linha_liquido');
+  }
+}
+
+function pintarPecas(p: Pintor, a: ArranjoVulkan, linha: PlanoLinha, estado: CircuitDiagramState, hermetico: boolean, tab: Tabela, pecas: PecasOpcionais) {
+  const { BULBO, FILTRO, VISOR, X_LIQUIDO, Y_SOLENOIDE, pressostatoDe } = a;
   const tem = (id: IdPeca) => linha.pecas.some((x) => x.id === id);
   const na = (id: IdAlvo, desenhar: () => void) => p.identificar(elementoDoAlvo(id).id, desenhar);
-  if (tem('tanque_liquido')) na('tanque_liquido', () => {
+  if (tem('tanque_liquido')) soNoAntigo(p, () => na('tanque_liquido', () => {
     pintarTanque(p, a, linha.nivelTanque ?? 0.6);
     pintarPescador(p, a, hermetico);
-  });
+  }), MARCA.VASO);
+  pintarVasos(p, a, tab, estado, hermetico, pecas, tem('tanque_liquido') ? linha.nivelTanque ?? 0.6 : null);
   // Estes dois desenhos simples ficam para o APK antigo: do 0.1.192 em diante, pintarLinhaLiquido os cobre
   if (tem('filtro_secador')) na('filtro_secador', () => {
     p.grupo(pecaDeitada(GEOMETRIA.yFiltro, FILTRO, 1500), () => pintarFiltro(p));
@@ -405,9 +457,9 @@ function pintarPecas(p: Pintor, a: ArranjoVulkan, linha: PlanoLinha, estado: Cir
   pintarValvulaEBulbo(p, a, estado, tab);
   for (const id of ['pressostato_alta', 'pressostato_baixa'] as const) {
     if (!tem(id)) continue;
-    const c = PECAS[id];
+    const { caixa: c, tomada } = pressostatoDe(id, hermetico);
     na(id, () => {
-      p.polilinha(tomadaDoPressostato(id, hermetico).flatMap((q) => [q.x, q.y]), 7, T.tuboFino);
+      p.polilinha(tomada.flatMap((q) => [q.x, q.y]), 7, T.tuboFino);
       p.caixa(c, '#94A3B8', 9, 0, METAL);
       p.caixa(c, '#0F172A', 9, 3);
       texto(p, id === 'pressostato_alta' ? 'A' : 'B', { x: c.x + c.w / 2, y: c.y + c.h / 2 + 2 }, 38, '#0F172A');
@@ -478,18 +530,19 @@ function pintarTextos(p: Pintor, a: ArranjoVulkan, rotulos: readonly RotuloEscal
 const GIRO_VENTILADOR = 9;
 
 /** O caminho do refrigerante com o estado que a BCCT dá a cada ponto. */
-export function tabelaDaCena(estado: CircuitDiagramState, escolha: EscolhaCompressor, tamanho: TamanhoTrocadores = 1): Tabela {
-  const tab = montarTabela(arranjoVulkan(tamanho).tracadoDe(escolha === 'hermetico'));
+export function tabelaDaCena(estado: CircuitDiagramState, escolha: EscolhaCompressor, tamanho: TamanhoTrocadores = 1,
+  pecas: PecasOpcionais = PECAS_PADRAO): Tabela {
+  const tab = montarTabela(arranjoVulkan(tamanho, pecas).tracadoDe(escolha === 'hermetico'));
   preencherTabela(tab, estado.cenario, 0);
   return tab;
 }
 
-/** `tamanho`: a evaporadora e o condensador no desenho, em fração do real; o resto continua em escala. */
+/** `tamanho`: a evaporadora e o condensador no desenho, em fração do real; o resto continua em escala. `pecas`: a escolha do menu "Peças". */
 export function montarCenaEscala(estado: CircuitDiagramState, acessorios: AcessoriosComerciais, escolha: EscolhaCompressor,
-  tamanho: TamanhoTrocadores = 1): CenaVulkan {
-  const a = arranjoVulkan(tamanho), { k, ALTURAS, CENTROS_VENTILADOR, CHAO, CONEXAO, CORPO, MUNDO, alvosDe, tracadoDe } = a;
+  tamanho: TamanhoTrocadores = 1, pecas: PecasOpcionais = PECAS_PADRAO): CenaVulkan {
+  const a = arranjoVulkan(tamanho, pecas), { k, ALTURAS, CENTROS_VENTILADOR, CHAO, CONEXAO, CORPO, MUNDO, alvosDe, tracadoDe } = a;
   const hermetico = escolha === 'hermetico', p = new Pintor(), linha = planoLinha(estado, acessorios);
-  const tab = tabelaDaCena(estado, escolha, tamanho);
+  const tab = tabelaDaCena(estado, escolha, tamanho, pecas);
   const alvos = alvosDe(hermetico, linha);
   const { evaporador: ev, condensador: co } = CORPO, sujo = estado.cenario.id === 'CONDENSADOR_SUJO';
   let volta = 0, formasAtras = 0;
@@ -529,12 +582,18 @@ export function montarCenaEscala(estado: CircuitDiagramState, acessorios: Acesso
       p.identificar('evaporador', () => pintarGeada(p, [{ x: ev.x + ev.w, y }, { x: ev.x + 135 * k, y }], a.larguraTubo('evaporador'), true));
     }
     if (estado.efeitos.includes('geada_succao')) {
-      p.identificar('linha_succao', () => pintarGeada(p, tracadoDe(hermetico).pontos.filter((q) => q.trecho === 'succao'), a.larguraTubo('succao'), true));
+      // Com o acumulador, a geada para nas luvas dele e recomeça depois
+      const s = tracadoDe(hermetico).pontos.filter((q) => q.trecho === 'succao'), v = a.caixaDoVaso('acumulador'), luva = a.noVaso('acumulador', 0, 340).y;
+      const dentro = (q: Ponto) => pecas.acumuladorSuccao && q.x > v.x && q.x < v.x + v.w && q.y > luva && q.y < v.y + v.h;
+      const entra = s.findIndex(dentro);
+      p.identificar('linha_succao', () => {
+        for (const parte of entra < 0 ? [s] : [s.slice(0, entra), s.slice(entra).filter((q) => !dentro(q))]) pintarGeada(p, parte, a.larguraTubo('succao'), true);
+      });
     }
     pintarLuvas(p, a);
     pintarSetas(p, a, tab, hermetico);
     pintarCalor(p, a, tab);
-    pintarPecas(p, a, linha, estado, hermetico, tab);
+    pintarPecas(p, a, linha, estado, hermetico, tab, pecas);
     if (!hermetico) {
       const plano = planoSemi(estado), c = CORPO.semi;
       // CAIXA_CORTE tem 0,366 de altura: aqui ela mede o que a tabela de medidas manda

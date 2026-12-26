@@ -17,6 +17,7 @@ troca e as limitações estão em [`docs/simulador-vulkan/20-METODOLOGIA-GEOMETR
 | `movel/` | Peças móveis do compressor da tela em escala: `malha.py`, `render.py <parte> <escala> <amostras>` (partes `fundo`, `giro`, `pistoes`, `bielas`, `masc`, `masc2`) e `imagens.py`, nesta ordem, na mesma pasta de trabalho, com `n/`, `n/o/` e `n/pub/` criadas antes. `atlas.py` junta as imagens da tela em escala num arquivo só para o motor Vulkan (não precisa de Blender); rodar de novo sempre que uma delas mudar |
 | `linha_liquido/` | Visor SGP 10s N e filtro DML 083S: modelos, renders, campo-guia ilustrativo, prévia e imagens do motor Vulkan (`motor.py`, depois de `campo.py`) ([`27`](../docs/simulador-vulkan/27-VISOR-E-FILTRO.md)) |
 | `vet/` | Válvula de expansão TE2, bulbo, capilar e equalização: modelo, renders, campo-guia ilustrativo, prévia e as imagens do motor (`motor.py`) ([`29`](../docs/simulador-vulkan/29-VALVULA-DE-EXPANSAO.md)) |
+| `vasos/` | Separador de óleo, acumulador de sucção e reservatório: modelo, renders, campo-guia ilustrativo, prévia e as imagens do motor (`motor.py`) ([`30`](../docs/simulador-vulkan/30-SEPARADOR-ACUMULADOR-RESERVATORIO.md)) |
 | `pecas.json` | Grupos de peças: padrão do identificador, nome, princípio e afirmações com origem e fonte (lido também pelo app) |
 | `parametros.json` | Medidas do modelo com origem, fonte e dependências (lido pelo modelo, pela prévia e pelo app) |
 | `previa/` | Prévia da interface (protótipo em navegador; comandos em [`23`](../docs/simulador-vulkan/23-PREVIA-2B4B.md) §7) |

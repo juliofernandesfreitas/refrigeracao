@@ -70,17 +70,18 @@ function ventiladores(c: Retangulo, n: number, k: number): readonly Ponto[] {
 /**
  * O arranjo com a evaporadora e o condensador em `k` do tamanho real (1 = em escala). Só o Vulkan usa outro valor
  * (native/arranjoVulkan.ts); o Canvas 2D fica com o real. O que está à direita do condensador ou abaixo da evaporadora
- * acompanha o espaço que sobra, `dx` e `dy`, e as outras peças aparecem maiores na tela.
+ * acompanha o espaço que sobra, `dx` e `dy`, e as outras peças aparecem maiores na tela. `folga`: quanto o condensador, e o
+ * que vem depois dele, vai para a direita.
  */
-export function criarArranjo(k: number) {
-  const dx = MEDIDAS.condensador.largura * (1 - k), dy = MEDIDAS.evaporador.altura * (1 - k);
+export function criarArranjo(k: number, folga = 0) {
+  const dx = MEDIDAS.condensador.largura * (1 - k) - folga, dy = MEDIDAS.evaporador.altura * (1 - k);
   const MUNDO = Object.freeze({ largura: 3500 - dx, altura: 1613 - dy });
   /** Altura do chão: compressor, condensador e tanque se apoiam nele. */
   const CHAO = 1541 - dy;
 
   const CORPO = Object.freeze({
     evaporador: caixa(330, 150, MEDIDAS.evaporador.largura * k, MEDIDAS.evaporador.altura * k),
-    condensador: caixa(1330, CHAO - MEDIDAS.condensador.altura * k, MEDIDAS.condensador.largura * k, MEDIDAS.condensador.altura * k),
+    condensador: caixa(1330 + folga, CHAO - MEDIDAS.condensador.altura * k, MEDIDAS.condensador.largura * k, MEDIDAS.condensador.altura * k),
     hermetico: caixa(EIXO_COMPRESSOR - MEDIDAS.compressorHermetico.largura / 2, CHAO - MEDIDAS.compressorHermetico.altura,
       MEDIDAS.compressorHermetico.largura, MEDIDAS.compressorHermetico.altura),
     semi: caixa(EIXO_COMPRESSOR - MEDIDAS.compressorSemiHermetico.largura / 2, CHAO - 76 - MEDIDAS.compressorSemiHermetico.altura,

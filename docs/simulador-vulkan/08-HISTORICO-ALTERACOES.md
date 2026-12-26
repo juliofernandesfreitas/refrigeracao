@@ -793,18 +793,6 @@ O proprietário autorizou só a análise documental e geométrica do Maneurop MT
 
 ---
 
-## [Menu "Peças": acumulador de sucção e separador de óleo] — 2026-12-26
-
-- **Pedido do proprietário:** opção de ligar e desligar as duas peças na câmara fria em escala no Vulkan; só o menu e a escolha, porque o desenho é de outra sessão. Branch `feat/menu-pecas-vulkan`, a partir da `main`.
-- **Feito:** menu "Peças" com quatro opções (padrão: as duas ligadas), escolha guardada no aparelho (`src/ui/simulador/native/pecasOpcionais.ts`) e entregue ao desenho no campo `pecas` de `EscalaVulkan`. O menu não muda `vm.acessorios` nem os perfis.
-- **Verificado:** `npm test` 1393/1393, `npm run build` e HTML offline.
-- **Não verificado:** aparelho (o menu nativo não foi visto em execução).
-- **Não mudou:** BCCT, Canvas 2D, motor nativo, Android.
-- **Autorização do proprietário para publicar:** depois de avisado de que o menu ainda não muda o desenho, respondeu "Tá, adiciona o menu primeiro". Entrada 0.1.194 em `novidades.ts`; PR 186 para a `main`.
-- **Próximo passo:** o desenho das peças ler `pecas`.
-
----
-
 ## [APK 0.1.193 publicado: válvula de expansão, bulbo e equalização] — 2026-12-26
 
 - **Autorização do proprietário:** publicar como versão oficial, seguindo a numeração, se a CI passasse. Passou.
@@ -827,11 +815,35 @@ O proprietário autorizou só a análise documental e geométrica do Maneurop MT
 
 ---
 
+## [Menu "Peças": acumulador de sucção e separador de óleo] — 2026-12-26
+
+- **Pedido do proprietário:** opção de ligar e desligar as duas peças na câmara fria em escala no Vulkan; só o menu e a escolha, porque o desenho é de outra sessão. Branch `feat/menu-pecas-vulkan`, a partir da `main`.
+- **Feito:** menu "Peças" com quatro opções (padrão: as duas ligadas), escolha guardada no aparelho (`src/ui/simulador/native/pecasOpcionais.ts`) e entregue ao desenho no campo `pecas` de `EscalaVulkan`. O menu não muda `vm.acessorios` nem os perfis.
+- **Verificado:** `npm test` 1393/1393, `npm run build` e HTML offline.
+- **Não verificado:** aparelho (o menu nativo não foi visto em execução).
+- **Não mudou:** BCCT, Canvas 2D, motor nativo, Android.
+- **Autorização do proprietário para publicar:** depois de avisado de que o menu ainda não muda o desenho, respondeu "Tá, adiciona o menu primeiro". Entrada 0.1.194 em `novidades.ts`; PR 186 para a `main`.
+- **Próximo passo:** o desenho das peças ler `pecas`.
+
+---
+
+## [Separador de óleo, acumulador e reservatório no circuito, só no Vulkan] — 2026-12-26
+
+- **Autorização do proprietário:** publicar e mesclar esta entrega sem novo pedido ([`30`](./30-SEPARADOR-ACUMULADOR-RESERVATORIO.md) §1).
+- **Feito:** as três peças em corte, com boia, óleo, líquido e vapor em movimento; o menu "Peças" passa a mudar o desenho, o caminho, as sondas e o toque. Entrada 0.1.195 em `novidades.ts`, porque o menu sozinho (PR 186) gastou o 0.1.194; Atualizações pede o APK 0.1.195.
+- **Junção com a navegação nova (acima):** as peças valem nos quatro tamanhos dos trocadores; com o condensador reduzido, a descarga passa por cima do separador e desce entre os dois. Separador e acumulador entraram na barra de peças, e "Tanque" virou "Reservatório".
+- **Verificado:** `ctest` 10 de 10, `npm test`, `npm run build` e imagens do motor no computador.
+- **Não verificado:** S25 Ultra.
+- **Não mudou:** Canvas 2D, compressor, BCCT, perfis e acessórios.
+- **Próximo passo:** teste do proprietário no aparelho; depois, a solenoide, com autorização.
+
+---
+
 ## [Seguir o refrigerante e mapa pequeno, só no Vulkan] — 2026-12-26
 
-- **Autorização do proprietário:** começar este item ("já começar o próximo sem pedir minha permissão"). A publicação dele não foi nomeada e pede autorização.
+- **Autorização do proprietário:** começar este item ("já começar o próximo sem pedir minha permissão"). Depois: "Pode publicar o 0.1.196 também quando terminar".
 - **Feito:** botão "Seguir" na barra e mapa pequeno ([`26`](./26-REAVALIACAO-GRAFICA.md) §19). Entrada 0.1.196 em `novidades.ts` (conferir o número ao publicar).
 - **Verificado:** testes do app e do motor; telas nativas fotografadas no computador, também com tela pequena e letra grande.
 - **Não verificado:** S25 Ultra (toque no mapa, FPS seguindo o refrigerante).
 - **Não mudou:** Canvas 2D, compressor e BCCT.
-- **Próximo passo:** publicar, se autorizado; depois, comparar o normal com o defeito.
+- **Próximo passo:** comparar o normal com o defeito.

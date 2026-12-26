@@ -12,6 +12,7 @@
 #include <cstring>
 #include <exception>
 #include <memory>
+#include <optional>
 #include <string>
 #include <thread>
 #include <vector>
@@ -145,7 +146,8 @@ REFSIM_JNI(jlong, nativePocCreate)
  jbyteArray scene, jbyteArray sceneLandscape, jbyteArray colors, jint width, jint height, jbyteArray masks,
  jint maskWidth, jint maskHeight, jbyteArray lineColors, jint lineWidth, jint lineHeight, jbyteArray lineData,
  jint lineDataWidth, jint lineDataHeight, jbyteArray lineField, jbyteArray valveColors, jint valveWidth, jint valveHeight,
- jbyteArray valveField, jint valveFieldWidth, jint valveFieldHeight) {
+ jbyteArray valveField, jint valveFieldWidth, jint valveFieldHeight,
+ jbyteArray vesselColors, jint vesselWidth, jint vesselHeight, jbyteArray vesselField, jint vesselFieldWidth, jint vesselFieldHeight) {
     if (engineAlive.exchange(true)) return 0;
     try {
         auto created = std::make_unique<PocSession>();
@@ -170,17 +172,22 @@ REFSIM_JNI(jlong, nativePocCreate)
                 if (line.consistent()) atlas->liquidLine = std::move(line);
                 else __android_log_print(ANDROID_LOG_WARN, kLogTag, "Imagens do filtro e do visor recusadas: desenho simples");
             }
-            if (valveColors != nullptr && valveField != nullptr) {
-                refsim::render2d::ValvePictures valve;
-                valve.width = static_cast<std::uint32_t>(valveWidth);
-                valve.height = static_cast<std::uint32_t>(valveHeight);
-                valve.rgba = bytesOf(env, valveColors);
-                valve.fieldWidth = static_cast<std::uint32_t>(valveFieldWidth);
-                valve.fieldHeight = static_cast<std::uint32_t>(valveFieldHeight);
-                valve.field = bytesOf(env, valveField);
-                if (valve.consistent()) atlas->valve = std::move(valve);
-                else __android_log_print(ANDROID_LOG_WARN, kLogTag, "Imagens da valvula de expansao recusadas: desenho simples");
-            }
+            const auto cut = [env](jbyteArray cor, jint w, jint h, jbyteArray campo, jint cw, jint ch, const char* nome) {
+                std::optional<refsim::render2d::ValvePictures> out;
+                if (cor == nullptr || campo == nullptr) return out;
+                refsim::render2d::ValvePictures p;
+                p.width = static_cast<std::uint32_t>(w);
+                p.height = static_cast<std::uint32_t>(h);
+                p.rgba = bytesOf(env, cor);
+                p.fieldWidth = static_cast<std::uint32_t>(cw);
+                p.fieldHeight = static_cast<std::uint32_t>(ch);
+                p.field = bytesOf(env, campo);
+                if (p.consistent()) out = std::move(p);
+                else __android_log_print(ANDROID_LOG_WARN, kLogTag, "Imagens recusadas (%s): desenho simples", nome);
+                return out;
+            };
+            atlas->valve = cut(valveColors, valveWidth, valveHeight, valveField, valveFieldWidth, valveFieldHeight, "valvula de expansao");
+            atlas->vessels = cut(vesselColors, vesselWidth, vesselHeight, vesselField, vesselFieldWidth, vesselFieldHeight, "vasos");
             if (atlas->consistent()) created->atlas = std::move(atlas);
         }
         if (!readScene(env, scene, created->atlas, config.scene) ||

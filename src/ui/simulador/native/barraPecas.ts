@@ -12,6 +12,7 @@ import type { EscolhaCompressor } from '../escala/telaEscala';
 import { arranjoVulkan, type TamanhoTrocadores } from './arranjoVulkan';
 import { montarCenaEscala, tabelaDaCena } from './cenaEscala';
 import { nomeDoEstado } from './escoamentoCena';
+import { PECAS_PADRAO, type PecasOpcionais } from './pecasOpcionais';
 import type { FluidoVulkan, MapaVulkan, PecaBarraVulkan } from './ponteVulkan';
 
 const PALETA = paletaFluido(TOKENS_ESCURO);
@@ -26,13 +27,15 @@ const peca = (id: string, nome: string, entra: Onde, sai: Onde): PecaBarra => Ob
 
 export const PECAS_DA_BARRA: readonly PecaBarra[] = Object.freeze([
   peca('compressor', 'Compressor', ['succao', 1], ['descarga', 0]),
+  peca('separador_oleo', 'Separador', ['descarga', 0.3], ['descarga', 0.7]),
   peca('condensador', 'Condensador', ['descarga', 1], ['linha_liquido', 0]),
-  peca('tanque_liquido', 'Tanque', ['linha_liquido', 0], ['linha_liquido', 1]),
+  peca('tanque_liquido', 'Reservatório', ['linha_liquido', 0], ['linha_liquido', 1]),
   peca('filtro_secador', 'Filtro', ['linha_liquido', 1], ['linha_liquido_apos_filtro', 0]),
   peca('visor_liquido', 'Visor', ['linha_liquido_apos_filtro', 0.1], ['linha_liquido_apos_filtro', 0.3]),
   peca('solenoide', 'Solenoide', ['linha_liquido_apos_filtro', 0.4], ['linha_liquido_apos_filtro', 0.6]),
   peca('expansao', 'Válvula', ['linha_liquido_apos_filtro', 1], ['linha_bifasica', 0]),
   peca('evaporador', 'Evaporadora', ['linha_bifasica', 1], ['succao', 0]),
+  peca('acumulador_succao', 'Acumulador', ['succao', 0.2], ['succao', 0.6]),
 ]);
 
 /** Passo da tabela em que o ponto cai. */
@@ -53,8 +56,8 @@ export function entraESai(parte: string, t: Tabela): { readonly before: FluidoVu
 }
 
 export function barraDePecas(estado: CircuitDiagramState, acessorios: AcessoriosComerciais, escolha: EscolhaCompressor,
-  tamanho: TamanhoTrocadores): readonly PecaBarraVulkan[] {
-  const t = tabelaDaCena(estado, escolha, tamanho), cena = montarCenaEscala(estado, acessorios, escolha, tamanho);
+  tamanho: TamanhoTrocadores, pecas: PecasOpcionais = PECAS_PADRAO): readonly PecaBarraVulkan[] {
+  const t = tabelaDaCena(estado, escolha, tamanho, pecas), cena = montarCenaEscala(estado, acessorios, escolha, tamanho, pecas);
   return PECAS_DA_BARRA.filter((p) => cena.areas.some((a) => cena.partes[a.parte - 1] === p.id)).map((p) => {
     const status = infoDoAlvo(alvoDoElemento(p.id)!, estado, acessorios)?.status;
     return Object.freeze({
@@ -69,8 +72,9 @@ export function barraDePecas(estado: CircuitDiagramState, acessorios: Acessorios
 /** Distância entre os pontos do mapa pequeno, em mm: fina o bastante para as curvas da serpentina. */
 const PASSO_MAPA = 50;
 
-export function mapaDoCircuito(estado: CircuitDiagramState, escolha: EscolhaCompressor, tamanho: TamanhoTrocadores): MapaVulkan {
-  const t = tabelaDaCena(estado, escolha, tamanho), { MUNDO, CORPO } = arranjoVulkan(tamanho);
+export function mapaDoCircuito(estado: CircuitDiagramState, escolha: EscolhaCompressor, tamanho: TamanhoTrocadores,
+  pecas: PecasOpcionais = PECAS_PADRAO): MapaVulkan {
+  const t = tabelaDaCena(estado, escolha, tamanho, pecas), { MUNDO, CORPO, caixaDoVaso } = arranjoVulkan(tamanho, pecas);
   const points: number[] = [], colors: number[] = [], palette: string[] = [];
   for (let k = 0; k * PASSO_MAPA < t.n * PASSO; k++) {
     const i = Math.min(t.n - 1, Math.round((k * PASSO_MAPA) / PASSO));
@@ -79,7 +83,8 @@ export function mapaDoCircuito(estado: CircuitDiagramState, escolha: EscolhaComp
     points.push(Math.round(t.x[i]), Math.round(t.y[i]));
     colors.push(palette.indexOf(cor));
   }
-  const caixas = [CORPO.evaporador, CORPO.condensador, CORPO.tanque, escolha === 'hermetico' ? CORPO.hermetico : CORPO.semi];
+  const caixas = [CORPO.evaporador, CORPO.condensador, CORPO.tanque, escolha === 'hermetico' ? CORPO.hermetico : CORPO.semi,
+    ...(pecas.separadorOleo ? [caixaDoVaso('separador_oleo')] : []), ...(pecas.acumuladorSuccao ? [caixaDoVaso('acumulador')] : [])];
   return Object.freeze({
     width: MUNDO.largura, height: MUNDO.altura, step: PASSO_MAPA, points, colors, palette,
     boxes: caixas.map((c) => [Math.round(c.x), Math.round(c.y), Math.round(c.w), Math.round(c.h)] as const),

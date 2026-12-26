@@ -234,12 +234,12 @@ export function SimuladorLaboratorio({ cfg }: { cfg: Config }) {
   const [telaNativaAberta, definirTelaNativaAberta] = useState(false);
   const [telaCheia, definirTelaCheia] = useState(false);
   const [compressorEmEscala, escolherCompressorEmEscala] = useState<EscolhaCompressor>('hermetico');
-  const [tamanho, definirTamanho] = useState(lerTamanho);
   const [pecas, definirPecas] = useState<PecasOpcionais>(lerPecas);
   const escolherPecas = (p: PecasOpcionais) => {
     definirPecas(p);
     gravarPecas(p);
   };
+  const [tamanho, definirTamanho] = useState(lerTamanho);
   const estado = useMemo(() => circuitoDoExplorador(vm), [vm.cenario, vm.fluido, vm.expansao, vm.compressor]);
   const [escolhaTela, escolherTela] = useState<EscolhaTelaCheia>('escala');
   const vmTela = useMemo(() => montagemDaTelaCheia(vm, escolhaTela), [vm, escolhaTela]);
@@ -253,8 +253,8 @@ export function SimuladorLaboratorio({ cfg }: { cfg: Config }) {
     estado: estadoVulkan, acessorios: vmTela.acessorios, cliente: vm.explicarCliente, aoMudar: definirTelaNativaAberta,
     escala: emEscala ? {
       compressor: compressorEmEscala, tamanho, cenarios, aoEscolherCompressor: escolherCompressorEmEscala,
-      aoEscolherTamanho: (k) => { definirTamanho(k); guardarTamanho(k); },
       pecas, aoEscolherPecas: escolherPecas,
+      aoEscolherTamanho: (k) => { definirTamanho(k); guardarTamanho(k); },
       aoEscolherCenario: (valor) => despachar({ tipo: 'cenario', valor }),
     } : null,
     titulo: `Vulkan (Lab) · ${presetTela ? presetTela.nome : 'Montagem própria'} · ${NOME_CURTO_CENARIO[vm.cenario]}`,
