@@ -162,6 +162,16 @@ export interface TelaCheiaVulkan {
   /** Peça com o mecanismo em movimento; vazio = nenhuma. */
   readonly animatedPart: string;
   readonly paused: boolean;
+  /** Mudanças de estado ao longo do caminho (mm desde o compressor). APK anterior ao 0.1.190 ignora. */
+  readonly states?: EstadosVulkan;
+}
+
+export interface EstadosVulkan {
+  readonly step: number;
+  /** Líquido em massa (%), a cada `step` mm. */
+  readonly liquid: readonly number[];
+  readonly spans: readonly { readonly from: number; readonly to: number; readonly title: string; readonly text: string; readonly high: boolean }[];
+  readonly stages: readonly { readonly name: string; readonly at: number }[];
 }
 
 export interface PedidoSimuladorVulkan {

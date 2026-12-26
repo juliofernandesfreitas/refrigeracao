@@ -807,6 +807,52 @@ void scaleSceneApproaches() {
     CHECK(engine.failureReason().empty());
 }
 
+// Mudancas de estado: a camera vai ao ponto do caminho, acompanha o fluido, e o gesto a devolve a pessoa.
+void flowIsShown() {
+    const auto scene = scaleScene();
+    runtime::EngineConfig c = sceneConfig();
+    c.scene = scene;
+    Engine engine(std::move(c));
+    engine.setResumed(true);
+    CHECK(attach(engine, headlessSurface, {1782, 822}));
+    CHECK(advances(engine));
+    CHECK(engine.flowPosition() < 0.0F);
+    const float at = render2d::flowLength(*scene) * 0.3F;
+    const render2d::FlowPoint target = render2d::flowPoint(*scene, at);
+    engine.setTubes(2.0F);
+    engine.showFlow(at, false);
+    CHECK(waitFor([&] {
+        const runtime::ViewState v = engine.view();
+        return v.zoom > 6.0F && std::fabs(v.x - target.x) < 0.02F && std::fabs(v.y - target.y) < 0.02F;
+    }));
+    CHECK(engine.flowPosition() == at);
+
+    engine.showFlow(at, true);  // acompanha: anda no caminho, e parado na pausa
+    CHECK(waitFor([&] { return engine.flowPosition() > at + 0.05F; }));
+    engine.setPaused(true);
+    CHECK(waitFor([&] { return engine.state() == runtime::EngineState::Paused; }));
+    const float held = engine.flowPosition();
+    std::this_thread::sleep_for(100ms);
+    CHECK(engine.flowPosition() == held);
+    engine.setPaused(false);
+
+    engine.stopMotion();
+    engine.pan(-60.0F, 0.0F);  // levou a camera: o ponto fica marcado, parado
+    CHECK(engine.waitCommands(5s));
+    CHECK(advances(engine));
+    const float marked = engine.flowPosition();
+    CHECK(marked >= held);
+    CHECK(advances(engine));
+    CHECK(engine.flowPosition() == marked);
+
+    engine.clearSelection();
+    CHECK(waitFor([&] { return engine.flowPosition() < 0.0F && engine.view().zoom == 1.0F; }));
+    engine.showFlow(-1.0F, true);
+    engine.showFlow(std::nanf(""), true);
+    CHECK(advances(engine));
+    CHECK(engine.flowPosition() < 0.0F && engine.failureReason().empty());
+}
+
 // Deslize: passa de peca pelo caminho do refrigerante, volta ao inteiro, e vira inercia com a camera levada a mao.
 void swipeWalksTheCircuit() {
     const auto scene = scaleScene();
@@ -988,6 +1034,7 @@ int main() {
     detailViewKeepsTheCircuitFraming();
     scaleSceneApproaches();
     swipeWalksTheCircuit();
+    flowIsShown();
     layeredViewKeepsTheCircuit();
     layeredViewOpenedInBackground();
     pocIgnoresSelection();

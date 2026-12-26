@@ -47,3 +47,20 @@ Acréscimos à versão 3, que nunca chegou ao app oficial ([`26`](26-REAVALIACAO
 - **Aproximar ao tocar:** marca da cena que faz a câmera ir até a peça, com zoom até 6 vezes.
 - **Rótulos com âncora e tamanho limitado,** para não crescerem com o zoom.
 - Cena com imagens sem o atlas é recusada, e a tela volta ao Canvas 2D. Atlas de até 4096 pixels de lado, o mínimo que todo aparelho com Vulkan garante.
+
+## 7. Fluido por pixel (extensão compatível da versão 4)
+
+O tamanho dos registros e o número da versão não mudaram. O motor do APK 0.1.188 ignora as marcas novas; as formas que ele não deve mostrar têm cor com alfa 0.
+
+| Marca | Valor | Uso |
+|---|---|---|
+| `ESCOAMENTO` | 32768 | cápsula ou arco do caminho: tubo inteiro com o fluido; caixa: líquido do tanque (`p[1]` = altura da superfície) |
+| `CALOR` | 65536 | seta de calor (`p` = fase da animação, sentido) |
+| `ALVO` | 131072 | anel do ponto acompanhado |
+| `ALTA` | 262144 | lado de alta pressão |
+
+Nas formas `ESCOAMENTO` do caminho: `hachura` = 1 + índice da primeira tabela; `escalaMovimento` = distância do início do pedaço desde o compressor (m); `pivo` = esquadria das duas pontas; `reserva` = distância da válvula (m); com hunting, `f[1]` = início do evaporador (m).
+
+**Tabela:** faixas de 128 amostras no buffer de movimentos, uma amostra a cada 40 mm, com os canais líquido, golfada, bolhas, gotas, película, névoa, nucleação e condensação. O motor não mistura amostras dos dois lados da válvula.
+
+**Pedido (`fullScreen.states`):** `step`, `liquid`, `spans` e `stages`, opcionais. Sem eles, o botão Estados não aparece.

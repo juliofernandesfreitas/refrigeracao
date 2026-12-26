@@ -619,3 +619,40 @@ O proprietário autorizou só a análise documental e geométrica do Maneurop MT
 - **Verificado:** `ctest` 10/10, com teste novo que percorre as oito peças; testes, lint e compilação nativa do Android; `npm test` e `npm run build`.
 - **Não verificado:** nada disso rodou em celular. As distâncias e os tempos do deslize são escolhas de projeto, a ajustar pelo teste no aparelho.
 - **Próximo passo:** APK com autorização do proprietário e teste no S25 Ultra.
+
+---
+
+## [Publicação do APK 0.1.188] — 2026-12-26
+
+- **Autorização do proprietário:** "Publicar 0.1.188". PR 179 incorporado na `main` (`82256fc`).
+- **Conteúdo:** gestos na tela cheia em Vulkan, tela cheia em escala com qualquer montagem, resposta única sobre o APK e botão "Baixar o APK" corrigido.
+- **Verificado:** CI aprovada; montagem 188 aprovada; APK baixado e conferido (`versionCode` 188, mesma assinatura, imagens da cena e motor com `nativePocSwipe`); telas publicadas.
+- **Não verificado:** uso no celular. Gestos e tela em escala em Vulkan aguardam o teste do proprietário no S25 Ultra.
+- **Próximo passo:** ajustar a sensibilidade do deslize pelo relato dele. Outra publicação pede nova autorização.
+
+---
+
+## [Teste do proprietário no APK 0.1.188] — 2026-12-26
+
+- **Relato do proprietário, depois da publicação e do pedido de teste dos gestos:** "Funcionou".
+- **Não detalhado no relato:** sensibilidade e sentido do deslize, fluidez, FPS, memória e cada controle em separado. Nada disso foi medido.
+- **Próximo passo:** a definir pelo proprietário.
+
+---
+
+## [Proposta: fluido e escala ajustável] — 2026-12-26
+
+- **Pedido do proprietário:** mudar a escala e melhorar muito o comportamento do fluido no Vulkan.
+- **Entregue:** só a prévia e a proposta ([`26`](./26-REAVALIACAO-GRAFICA.md) §16). App e motor não mudaram.
+- **Verificado:** prévia aberta no Chromium, em tela larga e de celular. **Não verificado:** desempenho em aparelho.
+- **Próximo passo:** aprovação do desenho e confirmação de qual escala mudar; depois, implementar no motor Vulkan.
+
+---
+
+## [Fluido, mudanças de estado e grossura dos tubos no Vulkan] — 2026-12-26
+
+- **Autorização do proprietário:** "Programar no Vulkan", sem publicar nem gerar APK.
+- **Feito:** fluido por pixel em cada estado físico, tanque com superfície viva, botão Estados (seguir o refrigerante ou ir a uma etapa, com legenda e setas de calor) e botão Tubos (1× a 2,4×). Detalhes em [`26`](./26-REAVALIACAO-GRAFICA.md) §17 e [`16`](./16-CENA-VULKAN.md) §7. BCCT e Canvas 2D não mudaram.
+- **Verificado:** `ctest` 10/10 (com testes novos do caminho, da câmera e do acompanhamento), testes e lint do Android, compilação nativa, `npm test`, `npm run build` e HTML offline; imagens do motor nos sete cenários e vídeo de trechos, no computador.
+- **Não verificado:** nada rodou em celular. Botões e legenda nativos só compilam e passam nos testes de unidade; FPS, consumo e calor não foram medidos.
+- **Próximo passo:** autorização do proprietário para publicar o APK (previsto 0.1.190) e teste no S25 Ultra.

@@ -142,6 +142,21 @@ object NativeVulkanBridge {
     @JvmStatic
     external fun nativePocSetMechanism(handle: Long, turnsPerSecond: Float, gas: Boolean, oil: Boolean)
 
+    /** Grossura dos tubos na cena em escala: 1 = medida real. */
+    @Keep
+    @JvmStatic
+    external fun nativePocSetTubes(handle: Long, scale: Float)
+
+    /** Mostra o ponto do caminho a `at` metros do compressor (negativo = nenhum) e, com `follow`, acompanha o fluido. */
+    @Keep
+    @JvmStatic
+    external fun nativePocShowFlow(handle: Long, at: Float, follow: Boolean)
+
+    /** Onde esta o ponto mostrado, em metros desde o compressor; negativo = nenhum. */
+    @Keep
+    @JvmStatic
+    external fun nativePocFlowPosition(handle: Long): Float
+
     @Keep
     @JvmStatic
     external fun nativePocDoubleTap(handle: Long, x: Float, y: Float)

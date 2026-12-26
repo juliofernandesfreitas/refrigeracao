@@ -15,6 +15,18 @@ export interface Novidade {
 
 export const NOVIDADES: readonly Novidade[] = [
   {
+    id: '2026-12-26 02:00',
+    versao: '0.1.190',
+    titulo: 'Simulador em Vulkan: o refrigerante mudando de estado',
+    itens: [
+      'Na tela cheia em Vulkan, líquido e vapor aparecem separados dentro do tubo: película no condensador, líquido cheio, jato na saída da válvula, fervura no evaporador e as últimas gotas.',
+      'Botão "Estados": siga o refrigerante pelo circuito ou vá direto a uma etapa. A legenda explica o que acontece e mostra quanto é líquido e quanto é vapor.',
+      'Botão "Tubos": deixe os tubos até 2,4 vezes mais grossos para ver melhor o fluido. Os equipamentos continuam em escala.',
+      'Fase e parcela de líquido vêm do modelo do app. Ondas, bolhas, gotas e setas de calor são ilustrativas.',
+      'Precisa do APK 0.1.190.',
+    ],
+  },
+  {
     id: '2026-12-26 01:10',
     versao: '0.1.189',
     titulo: 'Atualizações: volta o número da versão e some o "APK instalado" em dia',

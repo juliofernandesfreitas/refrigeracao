@@ -36,6 +36,14 @@ internal class ControlesEscala(
         fun medidas(ligadas: Boolean)
         fun pausar(pausada: Boolean)
         fun mecanismo(voltas: Float, gas: Boolean, oleo: Boolean)
+        /** Grossura dos tubos no desenho: 1 = em escala. */
+        fun tubos(grossura: Float)
+        /** Leva a camera a `mm` da saida do compressor e, com `seguir`, acompanha o fluido dali em diante. */
+        fun mostrarEstado(mm: Float, seguir: Boolean)
+        /** Onde esta o ponto mostrado, em mm; negativo = nenhum. */
+        fun pontoMostrado(): Float
+        /** A legenda dos estados abriu, mudou de altura ou fechou (0). */
+        fun legendaMudou(altura: Int)
     }
 
     private val menus = linha()
@@ -45,6 +53,12 @@ internal class ControlesEscala(
     private val velocidades = botao("") { alternarLista(this, tela.velocidades.map { OpcaoMenu(it.nome, it.nome) }, nomeDaVelocidade()) { nome ->
         tela.velocidades.firstOrNull { it.nome == nome }?.let { mudarVelocidade(it.voltas) }
         definirPausa(false)
+    } }
+    private val estados = botao("Estados") { alternarEstados(this) }
+    private val tubos = botao("Tubos: 1×") { alternarLista(this, GROSSURAS.map { (nome, k) -> OpcaoMenu(k.toString(), nome) }, grossura.toString()) { escolhido ->
+        grossura = escolhido.toFloat()
+        aplicarGrossura()
+        saida.tubos(grossura)
     } }
     private val refrigerante = botao("Refrigerante") { gas = !gas; aplicar() }
     private val lubrificante = botao("Óleo") { oleo = !oleo; aplicar() }
@@ -68,6 +82,10 @@ internal class ControlesEscala(
     private var ajuda: View? = null
     private var lista: View? = null
     private var ancora: View? = null
+    private var legenda: PainelEstados? = null
+    private var seguindo = false
+    private var grossura = 1f
+    private val lerPonto = Runnable { atualizarLegenda() }
     private var gas = true
     private var oleo = true
     private var medidas = false
@@ -81,6 +99,8 @@ internal class ControlesEscala(
     init {
         val escolhas = linha().apply {
             addView(menus)
+            addView(estados)
+            addView(tubos)
             addView(velocidades)
             addView(pausa)
         }
@@ -114,6 +134,7 @@ internal class ControlesEscala(
         raiz.addView(topo, FrameLayout.LayoutParams(CHEIO, JUSTO, Gravity.TOP).apply { setMargins(dp(8), dp(2), dp(8), 0) })
         raiz.addView(base, FrameLayout.LayoutParams(CHEIO, JUSTO, Gravity.BOTTOM).apply { setMargins(dp(8), 0, dp(8), dp(2)) })
         montarMenus()
+        aplicarGrossura()
         escolhida("", false, false)
         if (!preferencias.getBoolean(VIU_GESTOS, false)) alternarAjuda()
     }
@@ -129,6 +150,7 @@ internal class ControlesEscala(
         tela = nova
         fecharLista()
         montarMenus()
+        if (nova.estados == null) fecharEstados()
     }
 
     /** O que aparece embaixo depende da peca, do cartao e de a camera estar perto. */
@@ -136,6 +158,7 @@ internal class ControlesEscala(
         val animada = parte.isNotEmpty() && parte == tela.parteAnimada
         mostrar(inteiro, parte.isNotEmpty() || perto)
         mostrar(sobre, parte.isNotEmpty() && !comCartao)
+        mostrar(estados, tela.estados != null)
         for (v in listOf(refrigerante, lubrificante, rotulo, regua)) mostrar(v, animada && !comCartao)
         mostrar(velocidades, !animada || comCartao)
     }
@@ -152,6 +175,76 @@ internal class ControlesEscala(
         lista = null
         ancora = null
         return true
+    }
+
+    val comEstados get() = legenda != null
+
+    private fun alternarEstados(de: View) {
+        val e = tela.estados ?: return
+        val opcoes = listOf(OpcaoMenu(SEGUIR, "Seguir o refrigerante")) + e.etapas.mapIndexed { i, etapa -> OpcaoMenu(i.toString(), etapa.nome) }
+        alternarLista(de, opcoes, if (seguindo) SEGUIR else "") { id ->
+            val ponto = if (legenda == null) 0f else saida.pontoMostrado().coerceAtLeast(0f)
+            if (id == SEGUIR) mostrarEstado(ponto, true) else mostrarEstado(e.etapas[id.toInt()].em, false)
+        }
+    }
+
+    /** Deslize ou setas da legenda: etapa seguinte (1) ou anterior (-1). */
+    fun etapaVizinha(sentido: Int) {
+        val e = tela.estados ?: return
+        mostrarEstado(e.vizinha(saida.pontoMostrado().coerceAtLeast(0f), sentido).em, false)
+    }
+
+    private fun mostrarEstado(mm: Float, seguir: Boolean) {
+        val e = tela.estados ?: return
+        seguindo = seguir
+        val nova = legenda == null
+        val painel = legenda ?: PainelEstados(activity, listOf(
+            botaoDaLegenda("‹", "Etapa anterior") { etapaVizinha(-1) },
+            botaoDaLegenda("›", "Próxima etapa") { etapaVizinha(1) },
+            botaoDaLegenda("×", "Fechar os estados") { saida.circuitoInteiro() }
+        )).also {
+            legenda = it
+            val largura = minOf(dp(640), (raiz.width - dp(16)).coerceAtLeast(dp(280)))
+            raiz.addView(it, FrameLayout.LayoutParams(largura, JUSTO, Gravity.BOTTOM or Gravity.CENTER_HORIZONTAL).apply { setMargins(0, dp(50), 0, dp(52)) })
+        }
+        painel.mostrar(e.trechoEm(mm), e.liquidoEm(mm))
+        saida.mostrarEstado(mm, seguir)
+        if (nova) painel.post { if (legenda === painel) saida.legendaMudou(painel.height) }
+        raiz.removeCallbacks(lerPonto)
+        raiz.postDelayed(lerPonto, LER_PONTO_MS)
+    }
+
+    /** O motor diz onde o ponto esta; sem ponto (um toque ou o deslize encerrou), a legenda sai. */
+    private fun atualizarLegenda() {
+        val painel = legenda ?: return
+        val e = tela.estados
+        val mm = saida.pontoMostrado()
+        if (e == null || mm < 0f) return fecharEstados()
+        painel.mostrar(e.trechoEm(mm), e.liquidoEm(mm))
+        raiz.postDelayed(lerPonto, LER_PONTO_MS)
+    }
+
+    fun fecharEstados() {
+        val painel = legenda ?: return
+        raiz.removeCallbacks(lerPonto)
+        raiz.removeView(painel)
+        legenda = null
+        seguindo = false
+        saida.legendaMudou(0)
+    }
+
+    private fun botaoDaLegenda(simbolo: String, descricao: String, aoTocar: () -> Unit) = botao(simbolo) { aoTocar() }.apply {
+        contentDescription = descricao
+        setTextSize(TypedValue.COMPLEX_UNIT_SP, 18f)
+        minWidth = dp(48)
+        minimumWidth = dp(48)
+        setPadding(0, 0, 0, 0)
+    }
+
+    private fun aplicarGrossura() {
+        val nome = GROSSURAS.firstOrNull { it.second == grossura }?.first ?: ""
+        tubos.text = "Tubos: ${nome.substringBefore(' ')}"
+        tubos.contentDescription = "Grossura dos tubos no desenho: $nome"
     }
 
     /** O que cada gesto faz. Abre sozinha na primeira vez; depois, pelo botao. Um toque nela fecha. */
@@ -308,12 +401,16 @@ internal class ControlesEscala(
 
     private companion object {
         const val PASSOS = 500
+        const val SEGUIR = "seguir"
+        const val LER_PONTO_MS = 150L
+        val GROSSURAS = listOf("1× (em escala)" to 1f, "1,5×" to 1.5f, "2×" to 2f, "2,4×" to 2.4f)
         const val VIU_GESTOS = "viuGestos"
         const val GESTOS = "Deslize para o lado: próxima peça ou anterior\n" +
             "Deslize para baixo: circuito inteiro\n" +
             "Toque na peça: aproxima e mostra as informações\n" +
             "Dois toques: aproxima; de perto, volta ao inteiro\n" +
-            "Dois dedos: zoom livre. Um dedo devagar: arrasta\n\n" +
+            "Dois dedos: zoom livre. Um dedo devagar: arrasta\n" +
+            "Em Estados, o deslize passa de etapa em etapa\n\n" +
             "Toque aqui para fechar"
         const val NOME_CURTO = 8
         const val CHEIO = ViewGroup.LayoutParams.MATCH_PARENT

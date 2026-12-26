@@ -324,6 +324,21 @@ REFSIM_JNI(void, nativePocSetMechanism)
     if (PocSession* poc = session(handle)) poc->engine->setMechanism(turnsPerSecond, gas == JNI_TRUE, oil == JNI_TRUE);
 }
 
+/** Grossura dos tubos na cena em escala: 1 = medida real. */
+REFSIM_JNI(void, nativePocSetTubes)(JNIEnv*, jobject, jlong handle, jfloat scale) {
+    if (PocSession* poc = session(handle)) poc->engine->setTubes(scale);
+}
+
+/** Mostra o ponto do caminho a `at` metros do compressor (negativo = nenhum) e, com `follow`, acompanha o fluido. */
+REFSIM_JNI(void, nativePocShowFlow)(JNIEnv*, jobject, jlong handle, jfloat at, jboolean follow) {
+    if (PocSession* poc = session(handle)) poc->engine->showFlow(at, follow == JNI_TRUE);
+}
+
+REFSIM_JNI(jfloat, nativePocFlowPosition)(JNIEnv*, jobject, jlong handle) {
+    PocSession* poc = session(handle);
+    return poc != nullptr ? poc->engine->flowPosition() : -1.0F;
+}
+
 REFSIM_JNI(void, nativePocCloseDetail)(JNIEnv*, jobject, jlong handle) {
     if (PocSession* poc = session(handle)) poc->engine->closeDetail();
 }

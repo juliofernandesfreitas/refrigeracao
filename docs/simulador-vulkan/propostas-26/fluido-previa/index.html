@@ -1,0 +1,255 @@
+<!DOCTYPE html><html lang="pt-BR"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Prévia do fluido no simulador</title>
+<meta name="claude:search" content="Prévia animada de um circuito de refrigeração em escala, mostrando o refrigerante mudar de estado, com líquido e vapor separados dentro dos tubos: película, ondas, golfadas, bolhas e gotas. Compara o desenho atual com o proposto, aproxima cada parte segue uma porção do gás pelo circuito e muda a grossura dos tubos e a velocidade. Fundo preto, controles embaixo.">
+<style>
+:root{color-scheme:dark}*{box-sizing:border-box;min-width:0}
+body{margin:0;background:#000;color:#eef2f7;font:16px/1.5 "Atkinson Hyperlegible",system-ui,sans-serif;overflow-x:clip}
+#palco{position:relative;width:100%;aspect-ratio:3500/1613;max-height:78vh;background:#000;touch-action:none;overflow:hidden}
+canvas{width:100%;height:100%;display:block}
+#aviso{position:absolute;inset:auto 0 0;padding:6px 16px;background:#000b;font-size:15px}
+main{max-width:1240px;margin:auto;padding:12px 16px 32px;display:grid;gap:14px}
+h1{font-size:22px;line-height:1.15;margin:0}p{margin:0;max-width:70ch;color:#c4cedb}
+#ov{position:absolute;inset:0;pointer-events:none}#cap{max-width:1240px;margin:auto;padding:8px 16px 10px;display:grid;grid-template-columns:minmax(0,1fr) auto;gap:4px 14px;border-bottom:1px solid #2b3646}
+#cap[hidden]{display:none}#cap h2{margin:0;font-size:23px;line-height:1.15}#pc{font-size:15px;align-self:end}#barra{grid-column:1/-1;grid-row:2;height:12px;border-radius:6px;overflow:hidden;background:var(--v)}#bl{display:block;height:100%;background:var(--l)}#ex{grid-column:1/-1;min-height:3em}
+.f{display:flex;flex-wrap:wrap;gap:8px;align-items:center}.f>span{flex:0 0 92px;color:#9fb0c4}
+button{min-height:44px;padding:0 15px;border:1px solid #3c4a5e;border-radius:22px;background:#111a28;color:inherit;font:inherit;cursor:pointer}
+button[aria-pressed=true]{background:#1f6fe0;border-color:#1f6fe0;color:#fff}button:focus-visible,input:focus-visible{outline:3px solid #ffd54a;outline-offset:2px}
+input{flex:1 1 180px;max-width:420px;height:44px;accent-color:#1f6fe0}output{min-width:5em}
+@media(max-width:700px){#topo{position:sticky;top:0;z-index:1;background:#000}#palco{aspect-ratio:4/3}#cap{grid-template-columns:minmax(0,1fr)}#cap h2{font-size:20px}#barra{grid-row:auto;order:3}#ex{order:4}#ex{font-size:15px;min-height:4.5em}.f{flex-wrap:nowrap;overflow-x:auto}.f>*{flex-shrink:0}.f>span{flex-basis:84px}.f>input{flex:1 1 120px}}
+</style></head><body>
+<div id="topo"><div id="palco"><canvas id="c"></canvas><canvas id="ov"></canvas><div id="aviso" role="status">Carregando a cena…</div></div>
+<section id="cap" hidden><h2 id="et"></h2><div id="barra"><i id="bl"></i></div><b id="pc"></b><p id="ex"></p></section></div>
+<main><h1>O refrigerante mudando de estado</h1>
+<div class="f" id="est"><span>Estados</span></div>
+<div class="f" id="modo"><span>Desenho</span></div><div class="f" id="vista"><span>Ver</span></div><div class="f" id="cen"><span>Situação</span></div>
+<div class="f"><span>Tubos</span><input id="esc" type="range" min="1" max="2.4" step=".05" value="1" aria-label="Grossura dos tubos"><output id="escv"></output></div>
+<div class="f"><span>Velocidade</span><input id="vel" type="range" min="0" max="2" step=".05" value=".6" aria-label="Velocidade do fluido"><output id="velv"></output></div>
+<p id="fps" role="status"></p>
+<p>Onde há líquido, mistura ou vapor vem da base do app, ponto a ponto. As setas amarelas mostram o calor saindo no condensador e entrando no evaporador. A porcentagem de líquido e vapor é a parte em massa do modelo do app, não uma medição. O formato das ondas, bolhas e gotas, a espessura da película, as setas e a velocidade são ilustrativos: não são simulação de escoamento. Compressor e ventiladores estão parados só nesta prévia.</p>
+</main>
+<script>
+{
+const $=i=>document.getElementById(i),VS=`#version 300 es
+layout(location=0)in vec2 p;layout(location=1)in vec4 a;layout(location=2)in vec4 b;layout(location=3)in vec4 e;layout(location=4)in vec2 n;layout(location=5)in vec4 g;
+uniform vec4 cam;uniform float esc;out vec4 A,B,E,G;out vec2 W;
+void main(){vec2 w=p+n*a.y*a.z*esc;W=w;G=g;A=a;B=b;E=e;gl_Position=vec4((w-cam.xy)*cam.zw,0,1);}`;
+const FS=`#version 300 es
+precision highp float;in vec4 A,B,E,G;in vec2 W;out vec4 o;uniform float t,novo,esc,px,JO;
+// A: tempo de transito, lado, raio externo(mm), gravidade no lado. B: liquido 0..1, golfada, bolhas, gotas. E: alta?, pelicula, nevoa, titulo
+float ac(vec2 p){p=fract(p*vec2(.1031,.1030));p+=dot(p,p.yx+33.33);return fract((p.x+p.y)*p.x*7.13);}
+float ru(vec2 p){vec2 i=floor(p),f=fract(p);f=f*f*(3.-2.*f);return mix(mix(ac(i),ac(i+vec2(1,0)),f.x),mix(ac(i+vec2(0,1)),ac(i+vec2(1,1)),f.x),f.y);}
+float nu(vec2 p){return ru(p)*.55+ru(p*2.1+7.)*.3+ru(p*4.3+3.)*.15;}
+float smx(float a,float b,float k){float h=clamp(.5+.5*(a-b)/k,0.,1.);return mix(b,a,h)+k*h*(1.-h);}
+// menor distancia a circulos sorteados numa grade que anda com o fluido
+vec3 bola(vec2 q,float cel,float dens,float r0,float r1,float sobe){vec2 g=q/cel,i=floor(g);vec3 m=vec3(9.,0.,0.);
+ for(int x=-1;x<2;x++)for(int y=-1;y<2;y++){vec2 c=i+vec2(x,y);float s=ac(c+3.1);if(s>dens)continue;
+ vec2 f=vec2(ac(c+9.7),ac(c+17.3))*.6+.2;f.y+=.12*sin(t*3.+s*40.);float r=mix(r0,r1,ac(c+5.5)*ac(c+1.5));vec2 d=(g-c-f)*cel;float l=length(d)-r;if(l<m.x)m=vec3(l,d/r);}return m;}
+void main(){
+ float R=A.z*esc,s=A.y,as=abs(s),nuc=novo>.5?.82:.58,p1=px/R;
+ float al=clamp((1.-as)/p1+.5,0.,1.),c=sqrt(max(0.,1.-s*s));
+ vec3 cu=vec3(.80,.46,.25)*(.35+.75*c)+vec3(.45,.36,.28)*pow(max(0.,1.-abs(s+.72)*5.),2.);
+ float y=s/nuc,ay=abs(y),dentro=clamp((1.-ay)*nuc/p1+.5,0.,1.);
+ bool alta=E.x>.5;vec3 cl=alta?vec3(.90,.10,.10):vec3(.13,.38,.98),cv=alta?vec3(1.,.55,.20):vec3(.40,.93,1.),f;
+ float r=R*nuc; // raio interno em mm
+ float u=(A.x-t)*430./(14.*esc); // mm equivalentes / raio
+ if(novo<.5){
+  float k=E.w;f=mix(cl*vec3(1.,1.4,1.),cv,k);
+  float lig=step(.35,fract(u*.22)),d=abs(y+.25*sin(floor(u*.22)*9.))-.1;
+  if(B.x<.97&&k<.95){vec2 q=vec2((fract(u*.2)-.5)*5.,y-.4*sin(floor(u*.2)*7.));f=mix(f,vec3(1),.85*clamp((.26-length(q))/(p1*2.)+.5,0.,1.));}
+  else f=mix(f,vec3(1),.7*lig*clamp(-d/(p1*2.)+.5,0.,1.));
+ }else if(novo>1.5){
+  // --- versao 3: profundidade, nucleacao, gotas na parede, vapor mais rapido, jato
+  float h=y*sign(A.w),g=abs(A.w),L=B.x,ci=sqrt(max(0.,1.-y*y)),w=p1/nuc,K=14.*esc;
+  float uv=(A.x*.58-t)*430./K,lm=G.x/K,vl=G.y/K; // vapor ~1,7x mais rapido; posicao fixa no tubo; velocidade local
+  float o1=nu(vec2(u*.42,2.))-.5,o2=ru(vec2(u*1.5-t*.6,8.))-.5,o3=ru(vec2(u*3.9+t*1.3,4.))-.5,ov=ru(vec2(uv*1.7,6.))-.5;
+  float viva=smoothstep(.0,.25,L)*(1.-smoothstep(.93,1.,L));
+  float gol=smoothstep(.50,.80,ru(vec2(u*.16,11.)))*B.y;
+  float fundo=mix(-1.,1.,L*g)+(o1*.75+o2*.22+o3*.08+ov*.10)*viva*g+gol*1.5*g;
+  float cheio=step(.985,L),seco=1.-step(.004,L);
+  float pool=h+fundo-seco*3.;
+  float pel=E.y*(1.+1.4*o2+.9*o3+.8*o1)+(1.-g)*L*.5*(1.+1.2*o1+.6*o2);
+  float par=pel-(1.-ay),liq=cheio>.5?1.:(L<.004&&E.y<.004?-1.:smx(pool,par,.12));
+  // parede de tras do tubo, vista atraves do vapor
+  vec3 tras=vec3(.50,.25,.13)*(.25+.65*ci)*(.85+.3*ru(vec2(lm*.9,y*2.)));
+  float n1=nu(vec2(uv*.23,y*1.7+3.)),n2=nu(vec2(uv*.6,y*3.2+9.)),n3=ru(vec2(uv*.33,y*7.)),n4=ru(vec2((A.x*.72-t)*430./K*.30,y*9.+4.));
+  float dens=clamp(.62+.42*n1+.22*n2-.10,0.,1.);
+  vec3 va=mix(tras,cv*(.70+.42*n2)*(.62+.50*ci),dens);
+  va+=mix(cv,vec3(1),.55)*(.20*smoothstep(.55,.9,n3)+.14*smoothstep(.6,.92,n4))*ci;
+  va=mix(va,mix(cv,vec3(1),.6)*(.62+.5*n2),E.z*.55*(.35+.9*n1));
+  // gotas arrastadas pelo vapor, em dois planos
+  if(B.w>.01){vec3 g2=bola(vec2(uv*1.05,y)+vec2(3.,19.),.2,B.w*.7,.015,.05,0.);va=mix(va,mix(cl,vec3(1),.35),.7*clamp(-g2.x/w+.5,0.,1.));
+   vec3 g1=bola(vec2(uv*.85,y)+7.,.42,B.w*.62,.03,.12,0.);vec2 z=g1.yz+vec2(.25,.35);
+   va=mix(va,cl*(.75+.5*smoothstep(.2,1.,length(g1.yz)))+vec3(1)*exp(-dot(z,z)*11.)+cv*.25,clamp(-g1.x/w+.5,0.,1.));}
+  // superficie livre em profundidade: a linha de tras fica mais alta que a da frente
+  float faixa=.0;
+  if(cheio<.5&&g>.05){float ch=sqrt(max(0.,1.-pow(clamp(fundo,-1.,1.),2.)));
+   float atras=pool+(.30*ch+.05*(ru(vec2(u*2.1+5.,1.))-.5))*g*viva;
+   faixa=clamp(atras/w+.5,0.,1.)*(1.-seco);
+   float bri=smoothstep(.55,.95,ru(vec2(u*2.6+h*3.,t*1.2+h*6.)));
+   vec3 su=mix(cl,mix(cv,vec3(1),.35),.42)*(.95+.25*o2)+vec3(1)*bri*.38;
+   su=mix(su,vec3(1),.55*exp(-pow(atras/max(.03,w),2.)));
+   va=mix(va,su,faixa);}
+  // liquido: escurece no fundo, veios claros e a luz que atravessa
+  float pr=clamp(liq,0.,1.);
+  float ca=pow(1.-abs(nu(vec2(u*.34+.6*o2,y*1.3-t*.07))-.5)*2.,5.);
+  vec3 li=cl*(.58+.62*ci)*(1.10-.34*pr)*(1.-.16*max(h,0.)*g)+mix(cl,vec3(1),.4)*(ca*.05*(1.-cheio)+.15*smoothstep(.5,.92,ru(vec2(u*.45,y*5.+9.)))*ci+.09*smoothstep(.55,.95,ru(vec2(u*.62+7.,y*8.))));
+  li+=mix(cl,vec3(1),.25)*.22*exp(-pow((h-.55)/.22,2.))*ci;
+  float raso=smoothstep(.0,.12,liq);
+  if(B.z>.01){float k=B.z;
+   vec2 q=vec2(u*.50,h*1.5)+.42*vec2(ru(vec2(u*1.1,h*2.+t*.3))-.5,ru(vec2(u*.9+9.,h*2.-t*.25))-.5);
+   float n=.62*nu(q*vec2(1.,1.7)+vec2(0.,t*.10))+.38*ru(q*vec2(2.6,3.6)+vec2(3.,t*.16));
+   float sobe=.10*(-h)*g,lim=mix(.74,.50,k)-sobe;
+   float bo=smoothstep(lim,lim+.11,n)*raso,bd=bo*(1.-bo)*4.;
+   li=mix(li,mix(cl,cv,.62)*(.80+.35*n),bo*.72);
+   li+=mix(cl,vec3(1),.5)*bd*.13*smoothstep(-.1,.5,-h+.35);
+   // borbulho miudo, borrado pela velocidade
+   float mi=smoothstep(.45,.80,ru(vec2(u*1.5,h*8.+t*.2)))*smoothstep(.25,.6,nu(vec2(u*.33+4.,h*1.3)));
+   li=mix(li,mix(cl,cv,.7),mi*.55*k*raso);}
+  // ebulicao: cada ponto da parede quente solta uma bolha, que cresce, e arrastada e sobe
+  if(G.z>.01){float pa=g<.3?1.-ay:1.-h,ca2=smoothstep(.42,.05,pa)*smoothstep(-.02,.03,pa);
+   for(int kf=0;kf<2;kf++){float ff=float(kf),ce=.17+.09*ff,xx=lm,c=floor(xx/ce),s1=ac(vec2(c,3.+ff*7.));
+    if(s1<G.z*.9){float vi=.7+.9*ac(vec2(c,8.+ff)),q0=fract(t*vi+s1*37.),so=smoothstep(.55,1.,q0),rr=(.035+.060*s1)*sqrt(min(1.,q0*1.7))*(1.+ff*.4);
+     vec2 d=vec2((xx-(c+.35)*ce-ce*.45*so*so)/(rr*(1.1+1.8*so)),(pa-rr*(.8+2.2*so))/rr);
+     float m=smoothstep(1.15,.45,length(d))*(1.-smoothstep(.62,.98,q0))*smoothstep(.0,.05,liq);
+     li=mix(li,mix(cl,cv,.85)+.18,m*.75);}}
+   float rol=smoothstep(.35,.72,ru(vec2(u*1.2,pa*7.-t*.5)));li=mix(li,mix(cl,cv,.6),rol*ca2*.60*G.z);}
+  float mL=clamp(liq/w+.5,0.,1.);
+  f=mix(va,li,mL);
+  if(cheio<.5){float bor=exp(-pow(liq/max(.04,w*.9),2.))*smoothstep(0.,.02,L+E.y);f=mix(f,mix(cl,vec3(1),.74),bor*.85);
+   f=mix(f,li*.72,.35*exp(-pow((liq-.10)/.05,2.))*mL);
+   float es=smoothstep(.12,.6,gol)*exp(-pow((liq-.05)/.10,2.));f=mix(f,mix(cl,vec3(1),.66),es*.55*smoothstep(.35,.8,ru(vec2(u*1.3,h*6.+t*.4))));}
+  // condensacao: pelicula fina na parede fria, sem gotas escorrendo
+  if(G.w>.01){float fi=ru(vec2(u*.55,y*3.2+2.)),fo=ru(vec2(u*1.7+5.,y*6.));
+   float ve=smoothstep(.30,.75,.65*fi+.35*fo)*(.35+.65*ay*ay)*(1.-mL)*(1.-.6*faixa);
+   f=mix(f,mix(cl,cv,.42)*(.72+.45*fo),ve*.50*G.w);
+   f+=mix(cl,vec3(1),.7)*.16*G.w*(1.-mL)*smoothstep(.62,.9,fo)*ci;}
+  // saida da valvula: jato que abre em cone
+  if(E.x<.5&&G.x<1.e5){float j=(G.x-JO)/K;if(j>-1.&&j<9.){float ab2=.24+.14*max(j,0.),ne=ru(vec2(j*1.6-t*11.,y*7.)),nf=ru(vec2(j*4.2-t*19.,y*15.));
+    float co=smoothstep(ab2+.10,ab2-.14,ay+.16*(ne-.5))*smoothstep(9.,1.5,j);f=mix(f,mix(vec3(.72,.92,1.),vec3(1),nf)*(.70+.42*nf),min(1.,co*(.80+.5*ne)*mix(1.25,.7,j/9.)));}}
+  // vidro: borda escura, reflexo e contraluz
+  f*=mix(.50,1.,smoothstep(1.,.74,ay));
+  f+=vec3(.60)*pow(max(0.,1.-abs(s+.54)*9.),2.)*(.5+.12*ru(vec2(lm*.2,2.)))+vec3(.9,.95,1.)*.16*pow(max(0.,1.-abs(s-.66)*10.),2.);
+ }else{
+  float h=y*sign(A.w),g=abs(A.w),L=B.x; // h=+1 no fundo do tubo
+  float o1=(nu(vec2(u*.42,2.))-.5),o2=(ru(vec2(u*1.5-t*.6,8.))-.5),o3=(ru(vec2(u*3.7+t,4.))-.5);
+  float viva=smoothstep(.0,.25,L)*(1.-smoothstep(.93,1.,L));
+  float gol=smoothstep(.52,.80,ru(vec2(u*.16,11.))) *B.y;
+  float fundo=mix(-1.,1.,L*g)+(o1*.75+o2*.24+o3*.09)*viva*g+gol*1.5*g;
+  float pool=h-(1.-(fundo+1.))+.0; // positivo = liquido
+  pool=(h+fundo);
+  float pel=E.y*(1.+1.4*o2+.9*o3+.8*o1)+(1.-g)*L*.5*(1.+1.2*o1+.6*o2)*(1.-B.y*.3);
+  float par=pel-(1.-ay);
+  float liq=L>.985?1.:(L<.004&&E.y<.004?-1.:smx(pool-(1.-step(.004,L))*3.,par,.12));
+  // bolhas no liquido
+  vec3 bo=vec3(9.,0.,0.);float isB=0.;vec2 q=vec2(u,h);
+  if(B.z>.01){vec3 b1=bola(q+vec2(0.,t*.10),.62,B.z*.85,.07,.27,1.),b2=bola(q*1.0+vec2(31.,t*.16),.30,B.z*.9,.03,.12,1.);bo=b1.x<b2.x?b1:b2;}
+  // gotas no vapor
+  vec3 go=vec3(9.,0.,0.);vec2 qg=vec2(u*.62,y);
+  if(B.w>.01){vec3 g1=bola(qg+7.,.42,B.w*.62,.03,.11,0.),g2=bola(qg*1.+vec2(3.,19.),.2,B.w*.7,.015,.05,0.);go=g1.x<g2.x?g1:g2;}
+  float w=p1/nuc,mL=clamp(liq/w+.5,0.,1.);
+  // vapor
+  float n1=nu(vec2(u*.23,y*1.7+3.)),n2=nu(vec2(u*.55-t*.4,y*3.2)),ris=smoothstep(.45,.85,ru(vec2(u*.35,y*6.)));
+  float ci=sqrt(max(0.,1.-y*y));
+  vec3 va=cv*(.46+.38*n1+.28*n2)*(.55+.55*ci)+mix(cv,vec3(1),.4)*.22*ris*ci;
+  va=mix(va,mix(cv,vec3(1),.55)*(.55+.5*n2),E.z*.62*(.4+.9*n1));
+  float mg=clamp(-go.x/w+.5,0.,1.);
+  va=mix(va,mix(cl,vec3(1),.18+.75*exp(-dot(go.yz+vec2(.1,.35),go.yz+vec2(.1,.35))*5.)),mg);
+  // liquido
+  float pr=clamp(liq,0.,1.),ca=pow(1.-abs(nu(vec2(u*.30,y*1.4-t*.05))-.5)*2.,3.);
+  vec3 li=cl*(.50+.62*ci)*(1.05-.22*pr)+mix(cl,vec3(1),.45)*(ca*.05+.16*smoothstep(.45,.9,ru(vec2(u*.45,y*5.+9.)))*ci);
+  float mb=clamp(-bo.x/w+.5,0.,1.)*step(.03,liq);
+  float ab=length(bo.yz);vec2 lz=bo.yz+vec2(.28,.36);
+  vec3 bb=mix(cv*.75+cl*.1,mix(cv,vec3(1),.75),smoothstep(.55,1.,ab))+vec3(1)*exp(-dot(lz,lz)*14.);
+  li=mix(li,bb,mb*.95);
+  f=mix(va,li,mL);
+  float bor=exp(-pow(liq/max(.045,w*.9),2.))*step(-.9,-L)*(L<.985?1.:0.);
+  f=mix(f,mix(cl,vec3(1),.72),bor*.85*smoothstep(0.,.02,L+E.y));
+  // espuma perto da frente das golfadas
+  f=mix(f,vec3(1),.35*smoothstep(.55,.9,ru(vec2(u*5.,h*5.)))*smoothstep(.15,.6,gol)*mL*smoothstep(.45,.0,liq));
+  // vidro
+  f*=mix(.62,1.,smoothstep(1.,.80,ay));
+  f+=vec3(.55)*pow(max(0.,1.-abs(s+.50)*7.),2.)*.55+vec3(.25)*pow(max(0.,1.-abs(s-.62)*9.),2.)*.4;
+ }
+ o=vec4(mix(cu,f,dentro)*al,al);}`;
+const V2=`#version 300 es
+layout(location=0)in vec2 p;uniform vec4 r,cam;out vec2 U,Q;void main(){vec2 w=r.xy+p*r.zw;U=w/vec2(3500.,1613.);Q=p*2.-1.;gl_Position=vec4((w-cam.xy)*cam.zw,0,1);}`;
+const F2=`#version 300 es
+precision highp float;in vec2 U,Q;out vec4 o;uniform sampler2D im;uniform float red;void main(){if(red>.5&&length(Q)>1.)discard;o=vec4(texture(im,U).rgb,1);}`;
+const F3=`#version 300 es
+precision highp float;in vec2 U,Q;out vec4 o;uniform float t,px,niv,bol;
+float ac(vec2 p){p=fract(p*vec2(.1031,.1030));p+=dot(p,p.yx+33.33);return fract((p.x+p.y)*p.x*7.13);}
+float ru(vec2 p){vec2 i=floor(p),f=fract(p);f=f*f*(3.-2.*f);return mix(mix(ac(i),ac(i+vec2(1,0)),f.x),mix(ac(i+vec2(0,1)),ac(i+vec2(1,1)),f.x),f.y);}
+void main(){vec2 m=Q*vec2(239.,72.);vec2 d=abs(m)-vec2(239.,72.)+58.;float e=length(max(d,0.))-58.;float al=clamp(.5-e/px,0.,1.);
+ float x=m.x,q=exp(-pow((x+215.)/70.,2.));
+ float s=niv+3.2*sin(x*.045-t*2.2)*(.35+q)+1.8*sin(x*.11+t*3.1)*(.3+q)+7.*q*(ru(vec2(x*.07,t*3.))-.5);
+ float l=m.y-s;float ma=clamp(l/px+.5,0.,1.);
+ float n=ru(vec2(x*.02+t*.15,m.y*.04))*.6+ru(vec2(x*.05-t*.1,m.y*.08+t*.2))*.4;
+ vec3 v=vec3(1.,.55,.2)*(.30+.30*n);
+ float ca=pow(1.-abs(ru(vec2(x*.035-t*.35,m.y*.05+t*.1))-.5)*2.,2.);
+ vec3 li=vec3(.9,.1,.1)*(1.12-.0055*max(l,0.))+vec3(1.,.5,.45)*ca*.05;
+ float jato=exp(-pow((m.y-40.-6.*(ru(vec2(x*.04-t*3.,1.))-.5))/13.,2.))*smoothstep(-60.,-235.,x);li+=vec3(1.,.35,.3)*jato*.3*(.5+ru(vec2(x*.09-t*5.,m.y*.15)));
+ vec3 f=mix(v,li,ma);f=mix(f,vec3(1.,.86,.82),.9*exp(-pow(l/max(2.2,px),2.)));
+ float at=l+13.+2.*sin(x*.06-t*1.7);f=mix(f,mix(vec3(1.,.42,.30),vec3(1.,.8,.7),.35*smoothstep(.5,.9,ru(vec2(x*.09,m.y*.3+t*1.4)))),clamp(at/px+.5,0.,1.)*(1.-ma)*.85);f=mix(f,vec3(1.,.86,.82),.5*exp(-pow(at/max(1.6,px),2.)));
+ f*=mix(.6,1.,smoothstep(0.,-20.,e));f+=vec3(.28)*exp(-pow((m.y+58.)/5.,2.))*smoothstep(-8.,-30.,e);o=vec4(f*al,al);}`;
+const gl=$('c').getContext('webgl2',{antialias:true,premultipliedAlpha:true,preserveDrawingBuffer:false});
+const prog=(v,f)=>{const p=gl.createProgram();for(const[k,s]of[[gl.VERTEX_SHADER,v],[gl.FRAGMENT_SHADER,f]]){const h=gl.createShader(k);gl.shaderSource(h,s);gl.compileShader(h);if(!gl.getShaderParameter(h,gl.COMPILE_STATUS))throw Error(gl.getShaderInfoLog(h));gl.attachShader(p,h)}gl.linkProgram(p);return p};
+const U=(p,n)=>gl.getUniformLocation(p,n),des=r=>r.flatMap(([v,n])=>Array(n).fill(v)),ss=(a,b,x)=>{x=Math.min(1,Math.max(0,(x-a)/(b-a)));return x*x*(3-2*x)};
+const VIS={'Circuito inteiro':[1750,806,3500],'Entrada do evaporador':[2560,300,900],'Fim da evaporação':[640,570,900],'Começo da condensação':[2100,1090,900],'Fim da condensação':[1720,1390,760],'Tanque':[2890,1400,760],'Tubo de perto':[1500,322,330]};
+let segue=-1,ponto=-1;const est={novo:2,vis:'Circuito inteiro',cen:'NORMAL'};let D,n,alvo=[...VIS[est.vis]],cam=[...alvo],T=0,vao,vbo;
+// O que cada fase mostra. So a aparencia: a fase e o titulo vem do app.
+function linha(f,x){ // liquido, golfada, bolhas, gotas, alta, pelicula, nevoa
+ if(f===0||f===7)return[0,0,0,0,1,0,.25];
+ if(f===1)return[Math.pow(1-x,1.25)*(x<.02?1:.97),.95*ss(.62,.40,x)*ss(.02,.15,x),.55*ss(.45,.12,x)*ss(0,.03,x),.30*ss(.98,.80,x)*ss(.3,.6,x),1,.17*ss(1,.86,x)*(1-.4*ss(.5,.1,x)),.12];
+ if(f===2)return[1,0,0,0,1,0,0];
+ if(f===3)return[.93,.2,.75,0,1,.05,.1];
+ if(f===4)return[.60*Math.pow(1-x,.85)+.10*ss(1,.8,x)*ss(.3,.7,x)*(1-x),.95*ss(.70,.42,x),.75*ss(.85,.35,x),.15+.65*ss(.35,.75,x)*ss(1,.93,x),0,.20*ss(.97,.70,x),.6*ss(.30,.2,x)+.12];
+ if(f===6)return[.20,.35,.15,.8,0,.10,.3];
+ return[0,0,0,0,0,0,.18]}
+function malha(){const c=D.cen[est.cen],fa=des(c.fase),ti=des(c.titulo),v=des(c.v),tr=des(D.tr);FA=fa;TI=ti;VE=v;let P=fa.map((f,i)=>[...linha(f,ti[i]),ti[i]]);
+ for(let k=0;k<2;k++){const Q=P.map(a=>[...a]);P=P.map((a,i)=>a.map((_,j)=>{if(j===4)return a[4];let s=0,m=0;for(let d=-9;d<=9;d++){const b=Q[i+d];if(b&&b[4]===a[4]){s+=b[j];m++}}return s/m}))}
+ const ex=P.map((a,i)=>[fa[i]===4||fa[i]===3||fa[i]===6?a[2]*(fa[i]===4?1.25:.35):0,fa[i]===1?ss(1,.9,ti[i])*ss(.12,.45,ti[i]):0]);JO=Math.max(0,fa.indexOf(4)*D.passo+14);
+ let tau=0;const o=[];for(let i=0;i<n;i++){tau+=D.passo/v[i];const a=Math.max(0,i-1),b=Math.min(n-1,i+1),nor=(p,q)=>{const x=D.x[q]-D.x[p],y=D.y[q]-D.y[p],l=Math.hypot(x,y)||1;return[-y/l,x/l]},n1=nor(a,i===a?b:i),n2=nor(i===b?a:i,b);let mx=n1[0]+n2[0],my=n1[1]+n2[1],l=Math.hypot(mx,my);mx/=l;my/=l;const k=1/Math.max(.6,mx*n1[0]+my*n1[1]);
+  const q=P[i],R=D.larg[tr[i]]/2*1.08;for(const s of[-1,1])o.push(D.x[i],D.y[i],tau,s,R,Math.abs(my)<.02?.0001:my,q[0],q[1],q[2],q[3],q[4],q[5],q[6],q[7],mx*k,my*k,i*D.passo,v[i],Math.min(1,ex[i][0]),ex[i][1])}
+ gl.bindVertexArray(vao);gl.bindBuffer(gl.ARRAY_BUFFER,vbo);gl.bufferData(gl.ARRAY_BUFFER,new Float32Array(o),gl.STATIC_DRAW)}
+const FR=[[2925,165,85,58],[2938,222,50,56],[3322,655,92,48],[3358,868,64,66],[3336,1050,104,162],[2680,1329,542,206],[696,1252,74,48],[1040,1438,42,56]],CIR=[[200,985],[200,1095],[1200,1120],[3390,1040],[3390,1222],[2601,1441]];
+const CAP=(f,x)=>f===0?['Vapor superaquecido, alta pressão','Só vapor quente, sem nenhuma gota. Saiu do compressor e ainda vai esfriar antes de condensar.']
+:f===1?(x>.85?['Condensação: começo','O vapor perde calor para o ar. O líquido se forma como uma película fina na parede do tubo.']:x>.2?['Condensação: vapor virando líquido','O líquido corre embaixo e o vapor em cima. O calor que sai é o da mudança de estado, então a temperatura quase não muda.']:['Condensação: últimas bolhas','Quase tudo já é líquido. As bolhas encolhem até sumir.'])
+:f===2?['Líquido sub-resfriado, alta pressão','Só líquido, sem bolhas. É assim que ele deve chegar à válvula de expansão.']
+:f===3?['Líquido com bolhas (flash)','Falta líquido cheio na linha: parte já virou vapor antes da válvula, e o visor mostra bolhas.']
+:f===4?(x<.37?['Expansão: líquido virando mistura','A válvula derruba a pressão. Parte do líquido ferve na hora e esfria o restante.']:x<.82?['Evaporação: líquido fervendo','O líquido recebe o calor da câmara e forma bolhas. O calor muda o estado, então a temperatura quase não muda.']:['Evaporação: últimas gotas','Sobram uma película fina e gotas soltas, que secam até virar só vapor.'])
+:f===6?['Líquido na sucção: perigo','A mistura não terminou de evaporar, e o líquido está indo para o compressor.']
+:['Vapor superaquecido, baixa pressão','Só vapor. É assim que o refrigerante deve chegar ao compressor.'];
+let FA,TI,VE,JO=0;const acha=(f,x)=>{let m=-1,d=9;for(let i=0;i<n;i++)if(FA[i]===f&&Math.abs(TI[i]-x)<d){d=Math.abs(TI[i]-x);m=i}return m};
+const meio=f=>{const a=FA.indexOf(f),b=FA.lastIndexOf(f);return a<0?-1:(a+b)>>1};
+const ETA=[['Vapor quente',()=>meio(0)],['Começa a condensar',()=>acha(1,.92)],['Condensando',()=>acha(1,.5)],['Últimas bolhas',()=>acha(1,.07)],['Líquido',()=>meio(2)<0?meio(3):meio(2)],['Expansão',()=>FA.indexOf(4)+14],['Fervendo',()=>acha(4,.55)],['Últimas gotas',()=>acha(4,.93)],['Vapor frio',()=>meio(5)<0?meio(6):meio(5)]];
+const legenda=i=>{const f=FA[i],x=f===6?TI[i]:f===0||f===5||f===7?1:f===2?0:TI[i],[a,b]=CAP(f,x),alta=f<4;$('cap').hidden=false;if($('et').textContent!==a){$('et').textContent=a;$('ex').textContent=b}const l=Math.round((1-x)*100);$('bl').style.width=l+'%';$('barra').style.setProperty('--l',alta?'#e61a1a':'#2161fa');$('barra').style.setProperty('--v',alta?'#ff8c33':'#66edff');$('pc').textContent='Líquido '+l+'% · Vapor '+(100-l)+'%'};
+const parar=()=>{segue=-1;est.et=''},vai=i=>{ponto=i;alvo=[D.x[i],D.y[i],340]};
+const op=(id,ls,fn)=>{for(const[r,v]of ls){const b=document.createElement('button');b.textContent=r;b.dataset.v=v;b.onclick=()=>{fn(v);mar()};$(id).append(b)}};
+const mar=()=>{for(const[i,k]of[['modo','novo'],['vista','vis'],['cen','cen'],['est','et']])for(const b of $(i).querySelectorAll('button'))b.setAttribute('aria-pressed',b.dataset.v===String(est[k]));$('escv').textContent=(+$('esc').value).toLocaleString('pt-BR')+'×';$('velv').textContent=+$('vel').value?(+$('vel').value).toLocaleString('pt-BR')+'×':'Parado'};
+(async()=>{D=await(await fetch('dados.json')).json();n=D.x.length;const im=new Image;im.src='fundo.webp';await im.decode();
+ const pt=prog(VS,FS),pi=prog(V2,F2),pk=prog(V2,F3),tex=gl.createTexture();gl.bindTexture(gl.TEXTURE_2D,tex);gl.texImage2D(gl.TEXTURE_2D,0,gl.RGBA,gl.RGBA,gl.UNSIGNED_BYTE,im);gl.generateMipmap(gl.TEXTURE_2D);gl.texParameteri(gl.TEXTURE_2D,gl.TEXTURE_MIN_FILTER,gl.LINEAR_MIPMAP_LINEAR);
+ vao=gl.createVertexArray();vbo=gl.createBuffer();malha();[[2,0],[4,8],[4,24],[4,40],[2,56],[4,64]].forEach(([q,f],i)=>{gl.enableVertexAttribArray(i);gl.vertexAttribPointer(i,q,gl.FLOAT,false,80,f)});
+ const vq=gl.createVertexArray();gl.bindVertexArray(vq);gl.bindBuffer(gl.ARRAY_BUFFER,gl.createBuffer());gl.bufferData(gl.ARRAY_BUFFER,new Float32Array([0,0,1,0,0,1,1,1]),gl.STATIC_DRAW);gl.enableVertexAttribArray(0);gl.vertexAttribPointer(0,2,gl.FLOAT,false,0,0);
+ op('modo',[['Nova versão',2],['Prévia anterior',1],['Como é hoje (aproximado)',0]],v=>est.novo=v);op('vista',Object.keys(VIS).map(k=>[k,k]),v=>{parar();ponto=-1;$('cap').hidden=true;est.vis=v;alvo=[...VIS[v]]});op('cen',Object.entries(D.cen).map(([k,c])=>[c.nome,k]),v=>{est.cen=v;malha();if(est.et&&est.et!=='s')est.fe(est.et)});est.fe=v=>{est.vis='';est.et=v;if(v==='s'){segue=ponto<0?0:ponto}else{segue=-1;vai(Math.max(0,ETA[v][1]()))}};op('est',[['▶ Seguir o gás','s'],...ETA.map(([a],i)=>[a,String(i)])],v=>est.fe(v));
+ $('esc').oninput=$('vel').oninput=mar;mar();$('aviso').hidden=true;gl.enable(gl.BLEND);gl.blendFunc(gl.ONE,gl.ONE_MINUS_SRC_ALPHA);
+ const quad=(p,r,c,ro)=>{gl.useProgram(p);gl.uniform4f(U(p,'r'),...r);gl.uniform4f(U(p,'cam'),...c);if(ro!==undefined)gl.uniform1f(U(p,'red'),ro);gl.drawArrays(gl.TRIANGLE_STRIP,0,4)};
+ // Por cima: o calor que sai do condensador e entra no evaporador, e a marca da porcao acompanhada.
+ const ctx=$('ov').getContext('2d'),TR=des(D.tr);const sobre=(w,h,mpp,r)=>{const o=$('ov');if(o.width!==w||o.height!==h){o.width=w;o.height=h;o.style.width='100%';o.style.height='100%'}ctx.clearRect(0,0,w,h);if(ponto<0||mpp>2.6)return;
+  const X=x=>(x-cam[0])/mpp+w/2,Y=y=>(y-cam[1])/mpp+h/2,e=+$('esc').value;ctx.lineCap='round';
+  for(let i=6;i<n-1;i+=9){const f=FA[i];if((f!==1&&f!==4)||(TR[i]!==1&&TR[i]!==5))continue;const x=X(D.x[i]),y=Y(D.y[i]);if(x<-90||x>w+90||y<-90||y>h+90)continue;
+   const dx=D.x[i+1]-D.x[i],dy=D.y[i+1]-D.y[i],l=Math.hypot(dx,dy)||1,R=D.larg[TR[i]]/2*1.08*e+3;for(const s of[-1,1]){const nx=-dy/l*s,ny=dx/l*s,fa=(T*.9+i*.37)%1,g=f===1?fa:1-fa,a0=(R+g*13)/mpp,L=9/mpp,sg=f===1?1:-1;
+    const q=(d,t)=>[x+nx*d+dx/l*t,y+ny*d+dy/l*t];ctx.globalAlpha=Math.sin(Math.PI*fa)*.95;ctx.strokeStyle=f===1?'#ffd23c':'#ffb43c';ctx.lineWidth=Math.max(1.5*r,1.7/mpp);ctx.beginPath();ctx.moveTo(...q(a0,0));ctx.lineTo(...q(a0+L,0));const pt=sg>0?a0+L:a0,k=3.4/mpp;ctx.moveTo(...q(pt-sg*k,-k));ctx.lineTo(...q(pt,0));ctx.lineTo(...q(pt-sg*k,k));ctx.stroke()}}
+  ctx.globalAlpha=1;if(segue>=0){ctx.strokeStyle='#fff';ctx.lineWidth=2.5*r;ctx.beginPath();ctx.arc(X(D.x[ponto]),Y(D.y[ponto]),(D.larg[TR[ponto]]/2*1.08*e+7)/mpp,0,7);ctx.stroke()}};
+ let ant=0,qn=0,q0=0;const des1=ms=>{if(!q0)q0=ms;if(++qn&&ms-q0>1500){$('fps').textContent='Neste aparelho: '+Math.round(qn*1000/(ms-q0))+' quadros por segundo.';qn=0;q0=ms}const dt=Math.min(.05,(ms-ant)/1000);ant=ms;T+=dt*$('vel').value;if(segue>=0){segue+=dt*$('vel').value*VE[segue|0]/D.passo;if(segue>=n){segue=0;cam[0]=D.x[0];cam[1]=D.y[0]}vai(segue|0)}if(ponto>=0)legenda(ponto);
+  for(let i=0;i<3;i++)cam[i]+=(alvo[i]-cam[i])*Math.min(1,dt*6);
+  const c=$('c'),r=Math.min(2,devicePixelRatio||1),w=c.clientWidth*r|0,h=c.clientHeight*r|0;if(c.width!==w||c.height!==h){c.width=w;c.height=h}gl.viewport(0,0,w,h);gl.clearColor(0,0,0,1);gl.clear(gl.COLOR_BUFFER_BIT);
+  const mpp=Math.max(cam[2]/w,cam[2]*.4609/h),C=[cam[0],cam[1],2/(w*mpp),-2/(h*mpp)];gl.bindVertexArray(vq);quad(pi,[0,0,3500,1613],C,0);
+  gl.bindVertexArray(vao);gl.useProgram(pt);gl.uniform4f(U(pt,'cam'),...C);for(const[k,v]of[['t',T],['novo',+est.novo],['esc',+$('esc').value],['px',mpp],['JO',JO]])gl.uniform1f(U(pt,k),v);gl.drawArrays(gl.TRIANGLE_STRIP,0,n*2);
+  gl.bindVertexArray(vq);for(const f of FR)quad(pi,f,C,0);for(const[x,y]of CIR)quad(pi,[x-17,y-17,34,34],C,1);
+  if(+est.novo){gl.useProgram(pk);gl.uniform1f(U(pk,'t'),T);gl.uniform1f(U(pk,'px'),mpp);gl.uniform1f(U(pk,'niv'),est.cen==='FALTA_DE_GAS'?46:-17);quad(pk,[2712,1356,478,144],C)}
+  sobre(w,h,mpp,r);requestAnimationFrame(des1)};window.__est=(e,t)=>{Object.assign(est,e);if(e.vis){alvo=[...VIS[e.vis]];cam=[...alvo]}if(e.cen)malha();if(e.et!==undefined)est.fe(e.et);if(e.i)segue=e.i;T=t??T;mar()};est.fe('s');mar();requestAnimationFrame(des1)})().catch(e=>{$('aviso').hidden=false;$('aviso').textContent='Não foi possível abrir a prévia neste aparelho: '+e.message;console.error(e)});
+// arrastar e pinçar
+const pts=new Map;const solta=()=>{if(segue>=0){segue=-1;for(const b of $('est').querySelectorAll('button'))b.setAttribute('aria-pressed',false)}};const pal=$('palco');pal.onpointerdown=e=>{solta();pts.set(e.pointerId,[e.clientX,e.clientY]);pal.setPointerCapture(e.pointerId)};pal.onpointerup=pal.onpointercancel=e=>pts.delete(e.pointerId);
+pal.onpointermove=e=>{const a=pts.get(e.pointerId);if(!a)return;const k=alvo[2]/pal.clientWidth,o=[...pts].find(([i])=>i!==e.pointerId)?.[1],b=[e.clientX,e.clientY];if(o){const z=Math.hypot(a[0]-o[0],a[1]-o[1])/Math.max(1,Math.hypot(b[0]-o[0],b[1]-o[1]));alvo[2]=Math.min(3500,Math.max(160,alvo[2]*z))}else{alvo[0]-=(b[0]-a[0])*k;alvo[1]-=(b[1]-a[1])*k}pts.set(e.pointerId,b)};
+pal.onwheel=e=>{e.preventDefault();alvo[2]=Math.min(3500,Math.max(160,alvo[2]*(e.deltaY>0?1.12:.89)))};
+}
+</script></body></html>

@@ -5,9 +5,10 @@ import {
 import { RPS_MAX, RPS_MIN, RPS_PADRAO, VELOCIDADES } from '../escala/mtz80/cinematica';
 import type { EscolhaCompressor } from '../escala/telaEscala';
 import { circuitoDoExplorador, type EstadoSimulador } from '../SimulatorViewModel';
-import { montarCenaEscala } from './cenaEscala';
+import { montarCenaEscala, tabelaDaCena } from './cenaEscala';
 import { codificarCena, paraBase64 } from './cenaVulkan';
-import type { MenuVulkan, PedidoSimuladorVulkan } from './ponteVulkan';
+import { estadosDoCaminho } from './escoamentoCena';
+import type { EstadosVulkan, MenuVulkan, PedidoSimuladorVulkan } from './ponteVulkan';
 
 export const COMPRESSORES_EM_ESCALA = Object.freeze([
   Object.freeze({ id: 'hermetico' as const, nome: 'Hermético' }), Object.freeze({ id: 'semi_hermetico' as const, nome: 'Semi-hermético' }),
@@ -36,6 +37,15 @@ export function aplicarEscolha(e: EscalaVulkan, menu: string, opcao: string): vo
   }
 }
 
+function estadosEmEscala(estado: CircuitDiagramState, escolha: EscolhaCompressor): EstadosVulkan {
+  const e = estadosDoCaminho(tabelaDaCena(estado, escolha));
+  return {
+    step: e.passo, liquid: e.liquido,
+    spans: e.trechos.map((t) => ({ from: t.l0, to: t.l1, title: t.titulo, text: t.texto, high: t.alta })),
+    stages: e.etapas.map((x) => ({ name: x.nome, at: x.l })),
+  };
+}
+
 export function pedidoEmEscala(estado: CircuitDiagramState, acessorios: AcessoriosComerciais, escala: EscalaVulkan,
   titulo: string, parado: boolean): PedidoSimuladorVulkan {
   const cena = montarCenaEscala(estado, acessorios, escala.compressor);
@@ -56,6 +66,7 @@ export function pedidoEmEscala(estado: CircuitDiagramState, acessorios: Acessori
       maxSpeed: RPS_MAX,
       animatedPart: cena.compressorAnimado ? 'compressor' : '',
       paused: parado,
+      states: estadosEmEscala(estado, escala.compressor),
     },
   };
 }

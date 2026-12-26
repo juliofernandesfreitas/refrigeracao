@@ -15,9 +15,16 @@ export const FORMA = Object.freeze({ CAPSULA: 0, CAIXA: 1, ARCO: 3, QUADRILATERO
  * TELA: raio e borda em fração do menor lado da janela. FIXA: a forma inteira do mesmo tamanho na tela, em volta de f.
  * LONGE: some ao aproximar. FLUIDO: bolhas, gotas e traços no tempo de trânsito; p = (parcela de vapor, vapor
  * contínuo?), cor2 = gotas. GEADA: cristais na cápsula. Movimento de mecanismo não é marca: é tabela.
+ *
+ * Do APK 0.1.190 em diante (os anteriores ignoram a marca e desenham como antes; por isso a cor das formas novas tem
+ * alfa 0). ESCOAMENTO: tubo inteiro, com o refrigerante em cada estado (escoamentoCena.ts); hachura = 1 + primeira
+ * tabela dele, escalaMovimento = distância do início desde o compressor, pivo = esquadria das duas pontas, reserva =
+ * distância da válvula; numa caixa, o líquido do tanque, com p[1] = altura da superfície. ALTA: lado de alta pressão.
+ * CALOR: seta do calor na parede do tubo. ALVO: anel do ponto acompanhado.
  */
 export const MARCA = Object.freeze({
   FLUXO: 1, HUNTING: 2, GIRA: 4, PERCURSO: 256, TELA: 512, FIXA: 2048, FLUIDO: 4096, LONGE: 8192, GEADA: 16384,
+  ESCOAMENTO: 32768, CALOR: 65536, ALVO: 131072, ALTA: 262144,
 });
 const MARCAS_COM_PONTO = MARCA.GIRA | MARCA.PERCURSO | MARCA.FIXA;
 /**
@@ -62,6 +69,8 @@ export interface FormaCena {
   readonly hachura: number;
   /** Índice (a partir de 1) em partes; 0 = sem identificação. */
   readonly parte: number;
+  /** Só com a marca ESCOAMENTO. */
+  readonly reserva: number;
 }
 
 /** Região que identifica uma peça para a interação (ainda sem toque). */
@@ -130,7 +139,7 @@ export class Pintor {
   forma(p: Partial<FormaCena> & Pick<FormaCena, 'tipo' | 'g' | 'cor'>) {
     this.formas.push({
       raio: 0, borda: 0, marcas: 0, cor2: SEM_COR, tau: [0, 0], f: [0, 0], p: [0, 0, 0, 0],
-      movimento: 0, escalaMovimento: 1, pivo: [0, 0], material: MATERIAL.PADRAO, parte: this.parteAtual, ...p,
+      movimento: 0, escalaMovimento: 1, pivo: [0, 0], material: MATERIAL.PADRAO, parte: this.parteAtual, reserva: 0, ...p,
       hachura: p.hachura ?? (p.material ? HACHURA_PADRAO : 0),
     });
   }
@@ -172,7 +181,8 @@ export class Pintor {
         : g.giro && s.tipo !== FORMA.CAPSULA ? [s.p[0] + g.giro, s.p[1], s.p[2], s.p[3]] : s.p;
       const f = s.marcas & MARCAS_COM_PONTO ? g.ponto(s.f[0], s.f[1]) : s.f;
       this.formas[i] = {
-        ...s, g: forma, p, f, raio: s.raio * k, borda: s.borda * k, hachura: s.hachura * k,
+        ...s, g: forma, p, f, raio: s.raio * k, borda: s.borda * k, hachura: s.marcas & MARCA.ESCOAMENTO ? s.hachura : s.hachura * k,
+        reserva: s.reserva * k,
         escalaMovimento: s.escalaMovimento * k, pivo: s.movimento ? g.ponto(s.pivo[0], s.pivo[1]) : s.pivo,
       };
     }

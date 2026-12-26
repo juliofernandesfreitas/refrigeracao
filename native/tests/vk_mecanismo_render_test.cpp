@@ -2,6 +2,7 @@
 // Com argumentos <atlas.rgba> <mascaras.rgba> <recortes.txt> <pasta de saida>, desenha tambem as imagens reais em
 // PPM; com mais <cena.bin>, a cena em escala inteira (avaliacao; os arquivos crus saem de modelagem/movel/atlas.py --cru).
 #include <algorithm>
+#include <array>
 #include <cstdlib>
 #include <fstream>
 #include <iostream>
@@ -176,8 +177,19 @@ int drawScene(rhi::Context& context, const test::Shaders& shaders, char** argv) 
     std::vector<render2d::Shape> shapes;
     const float views[][3] = {{1.0F, s.width * 0.5F, s.height * 0.5F}, {5.0F, 0.72F, 1.33F}, {4.5F, 3.2F, 0.95F},
                               {5.0F, 2.95F, 0.33F}, {4.0F, 0.45F, 0.65F}, {4.0F, 3.0F, 1.38F}};
+    // Depois das vistas, o caminho do refrigerante de perto, com as setas de calor; as duas ultimas com tubo grosso.
+    std::vector<std::array<float, 5>> all;
+    for (const auto& v : views) all.push_back({v[0], v[1], v[2], 1.0F, -1.0F});
+    const float path = render2d::flowLength(s);
+    for (int k = 0; k < 24; ++k) {
+        const render2d::FlowPoint p = render2d::flowPoint(s, path * (static_cast<float>(k) + 0.5F) / 24.0F);
+        all.push_back({9.0F, p.x, p.y, 1.0F, 1.0F});
+    }
+    all.push_back({1.0F, s.width * 0.5F, s.height * 0.5F, 2.4F, -1.0F});
+    all.push_back({4.0F, 0.7F, 0.45F, 2.4F, 1.0F});
     int i = 0;
-    for (const auto& v : views) {
+    for (const auto& v : all) {
+        renderer.setFlow({v[3], v[4] > 0.0F ? 1.0F : 0.0F, v[4] > 0.0F ? v[1] : -1.0F, v[2]});
         render2d::Camera2D camera;
         camera.setWorld(s.width, s.height);
         camera.resize(static_cast<float>(kSize.width), static_cast<float>(kSize.height));

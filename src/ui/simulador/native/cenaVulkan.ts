@@ -515,7 +515,7 @@ export function codificarCena(c: CenaVulkan): Uint8Array {
   for (const n of [c.formas.length, c.rotulos.length, c.partes.length, c.areas.length, c.movimentos.length]) u(n);
   for (const x of c.formas) {
     f(...x.g, x.tipo, x.raio, x.borda, x.marcas, ...x.cor, ...x.cor2, ...x.tau, ...x.f);
-    f(...x.p, x.movimento, x.escalaMovimento, ...x.pivo, x.material, x.hachura, x.parte, 0);
+    f(...x.p, x.movimento, x.escalaMovimento, ...x.pivo, x.material, x.hachura, x.parte, x.reserva);
   }
   c.rotulos.forEach((r, i) => {
     f(r.x, r.y, r.tamanho, r.ancora?.x ?? r.x, r.ancora?.y ?? r.y);

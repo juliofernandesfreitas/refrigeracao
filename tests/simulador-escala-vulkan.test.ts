@@ -12,6 +12,7 @@ import type { IdAlvo } from '../src/ui/simulador/canvas/RefrigerationCanvas';
 import ATLAS from '../src/ui/simulador/native/atlasEscala.json';
 import { montarCenaEscala } from '../src/ui/simulador/native/cenaEscala';
 import { codificarCena } from '../src/ui/simulador/native/cenaVulkan';
+import { PASSO_ESCOAMENTO } from '../src/ui/simulador/native/escoamentoCena';
 import { cartaoDaPeca } from '../src/ui/simulador/native/inspecaoVulkan';
 import { aplicarEscolha, estadoEmEscala, pedidoEmEscala, type EscalaVulkan } from '../src/ui/simulador/native/pedidoEscala';
 import { FORMA, MARCA } from '../src/ui/simulador/native/pintorCena';
@@ -95,6 +96,52 @@ describe('cena em escala no Vulkan', () => {
     const caminho = 'native/tests/dados/cena_escala.bin', bytes = codificarCena(cena());
     if (process.env.ATUALIZAR_CENA) writeFileSync(caminho, bytes);
     expect(Buffer.compare(readFileSync(caminho), Buffer.from(bytes))).toBe(0);
+  });
+});
+
+describe('mudanças de estado do refrigerante', () => {
+  const fluidoDe = (cenario: DiagnosticScenarioId, c: EscolhaCompressor) => cena(cenario, c).formas.filter((f) => f.marcas & MARCA.ESCOAMENTO && f.tipo !== FORMA.CAIXA);
+  const comprimento = (f: ReturnType<typeof fluidoDe>[number]) =>
+    f.tipo === FORMA.ARCO ? Math.abs(f.p[1]) * f.g[2] : Math.hypot(f.g[2] - f.g[0], f.g[3] - f.g[1]);
+
+  it('cada pedaço começa onde o anterior acaba, e a tabela cobre o caminho todo', () => {
+    for (const id of CENARIOS) for (const c of COMPRESSORES) {
+      const x = cena(id, c), fluido = fluidoDe(id, c), primeira = Math.round(fluido[0].hachura) - 1;
+      let l = 0;
+      for (const f of fluido) {
+        expect(f.escalaMovimento).toBeCloseTo(l, 2);
+        expect(Math.round(f.hachura) - 1).toBe(primeira);
+        l += comprimento(f);
+      }
+      const amostras = (x.movimentos.length - primeira) * 128;
+      expect((l * 1000) / PASSO_ESCOAMENTO).toBeLessThan(amostras);
+    }
+  });
+
+  it('as formas novas não aparecem no motor antigo', () => {
+    const novas = cena().formas.filter((f) => f.marcas & (MARCA.CALOR | MARCA.ALVO) || (f.marcas & MARCA.ESCOAMENTO && f.tipo === FORMA.CAIXA));
+    expect(novas.length).toBeGreaterThan(20);
+    for (const f of novas) expect(f.cor[3]).toBe(0);
+  });
+
+  it('os estados cobrem o caminho em ordem, com a parcela de líquido da BCCT', () => {
+    for (const id of CENARIOS) for (const c of COMPRESSORES) {
+      const s = pedidoEmEscala(estado(id, c), acessorios, escala(c), 'Título', false).fullScreen!.states!;
+      expect(s.spans[0].from).toBe(0);
+      s.spans.forEach((t, i) => {
+        expect(t.title && t.text).toBeTruthy();
+        if (i) expect(t.from).toBeGreaterThanOrEqual(s.spans[i - 1].from);
+      });
+      expect(s.liquid.every((v) => Number.isInteger(v) && v >= 0 && v <= 100)).toBe(true);
+      const lugares = s.stages.map((e) => e.at);
+      expect(lugares).toEqual([...lugares].sort((a, b) => a - b));
+      expect(s.stages.length).toBeGreaterThan(3);
+    }
+    const normal = pedidoEmEscala(estado('NORMAL', 'hermetico'), acessorios, escala(), 'Título', false).fullScreen!.states!;
+    expect(normal.stages).toHaveLength(9);
+    expect(normal.liquid[0]).toBe(0);
+    expect(Math.max(...normal.liquid)).toBe(100);
+    expect(normal.liquid[normal.liquid.length - 1]).toBe(0);
   });
 });
 

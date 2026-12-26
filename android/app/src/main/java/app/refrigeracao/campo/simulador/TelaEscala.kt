@@ -22,7 +22,9 @@ data class TelaEscala(
     val maxima: Float,
     /** Peca com mecanismo em movimento; vazio = nenhuma. */
     val parteAnimada: String,
-    val pausada: Boolean
+    val pausada: Boolean,
+    /** Mudancas de estado do refrigerante; nulo = a interface nao mandou. */
+    val estados: EstadosEscala? = null
 ) {
     companion object {
         private const val MAX_TEXTO = 60
@@ -48,7 +50,8 @@ data class TelaEscala(
             } ?: return null
             if (velocidades.any { !(it.voltas in minima..maxima) }) return null
             return TelaEscala(atlas, menus, velocidades, velocidade, minima, maxima,
-                texto(json, "animatedPart"), json.optBoolean("paused", false))
+                texto(json, "animatedPart"), json.optBoolean("paused", false),
+                EstadosEscala.ler(json.optJSONObject("states")))
         }
 
         private fun texto(json: JSONObject, chave: String) = json.optString(chave).take(MAX_TEXTO)

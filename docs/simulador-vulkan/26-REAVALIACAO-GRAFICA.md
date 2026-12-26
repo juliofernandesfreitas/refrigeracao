@@ -345,3 +345,55 @@ As duas imagens saem do motor Vulkan rodando no computador (lavapipe), não do a
 **Custo calculado, não medido:** imagens com cerca de 84 MB na memória gráfica e 64 MB na do aparelho enquanto a tela está aberta; 1,2 MB a mais no APK.
 
 **Não verificado:** S25 Ultra, 120 FPS, consumo, calor, pinça com dedos reais, controles nativos em execução (compilam e passam nos testes de unidade e no lint) e leitor de tela.
+
+## 16. Proposta: comportamento do fluido e escala ajustável (2026-12-26)
+
+**Pedido do proprietário:** poder mudar a escala; e melhorar muito o comportamento do fluido, "o máximo possível com o que temos hoje". **Situação:** prévia aprovada ("Programar no Vulkan", 2026-12-26) e implementada no motor (§17).
+
+![Prévia do fluido: circuito, entrada do evaporador, fim da evaporação e fim da condensação](propostas-26/fluido-proposta.jpg)
+
+**Mudanças de estado (pedido seguinte do proprietário):** a prévia acompanha uma porção do gás pelo circuito, ou para em nove etapas: vapor quente, começo da condensação, condensando, últimas bolhas, líquido, expansão, fervendo, últimas gotas e vapor frio. Mostra o nome do estado, a proporção em massa de líquido e vapor do modelo do app e setas ilustrativas de calor saindo no condensador e entrando no evaporador.
+
+![Mudanças de estado: condensando, últimas bolhas, expansão e fervendo](propostas-26/fluido-estados.jpg)
+
+**Segunda versão ("consegue melhorar ainda mais?"):** profundidade no tubo e no tanque (parede de trás e superfície do líquido); bolhas que nascem na parede, crescem e sobem; gotas que se formam na parede do condensador e escorrem; vapor desenhado mais rápido que o líquido; espuma nas golfadas; jato na saída da válvula. Tudo ilustrativo. O código está em [`propostas-26/fluido-previa/`](propostas-26/fluido-previa/index.html) (abrir por um servidor local) e compara as três versões.
+
+**Correção pedida pelo Júlio (as bolhas pareciam refrigerante de garrafa):** saíram as bolhas redondas, soltas e com contorno. No lugar, bolhas miúdas coladas na parede, que deslizam e se juntam, e bolsões de vapor irregulares, esticados pelo fluxo. Não voltar às bolhas redondas. Continua ilustrativo.
+
+**Segunda correção pedida pelo Júlio (bolhas escorrendo):** saíram as gotas que desciam pela parede do condensador; no lugar, uma película fina que corre com o fluxo. No evaporador, as bolhas miúdas nascem em pontos fixos, crescem e se soltam, sem andar em fila pela parede.
+
+**O que muda no desenho:** hoje o tubo tem uma cor só por trecho, com círculos e traços. Na proposta, líquido e vapor ocupam lugares separados no tubo: líquido embaixo nos trechos horizontais e película na parede, com ondas, golfadas, bolhas, gotas e névoa conforme a fase e o título.
+
+| Caminho | Resultado | Custo | Situação |
+|---|---|---|---|
+| A. Desenho por pixel no sombreador, guiado por fase e título | o da prévia | só os pixels dos tubos; a medir no aparelho | **recomendado** |
+| B. Partículas em Vulkan Compute | mais gotas soltas, pouca diferença na tela inteira | mais bateria e código; pede autorização | depois, se A não bastar |
+| C. CFD | escoamento calculado | inviável no circuito inteiro em tempo real no celular; não autorizado | descartado |
+
+**Origem:** fase e título vêm da BCCT, ponto a ponto. Quantidade de líquido desenhada, espessura da película, forma e tamanho de ondas, bolhas e gotas, e velocidade são **ilustrativos**. Calcular a fração de vazio e o regime de escoamento seria motor científico novo: pede autorização, fonte e teste.
+
+**Escala:** a prévia muda a grossura dos tubos (1 a 2,4 vezes a atual, que já é cerca de 2 vezes a real) sem mexer nos equipamentos. Falta o proprietário confirmar se é essa a escala que quer mudar.
+
+**Não verificado:** quadros por segundo e consumo no S25 Ultra.
+
+## 17. O fluido no motor Vulkan (2026-12-26)
+
+![Tela em escala e detalhes do fluido, desenhados pelo motor Vulkan no computador](propostas-26/fluido-no-motor.jpg)
+
+Imagem do motor rodando no computador (lavapipe), não do aparelho. O Canvas 2D não mudou.
+
+**O que há na tela**
+
+- **Fluido:** o desenho do caminho A da §16, por pixel, em `native/shaders/escoamento.glsl`. As duas correções do Júlio valem: sem bolhas redondas soltas e sem gotas escorrendo.
+- **Estados:** botão com "Seguir o refrigerante" e as etapas do cenário (nove no Normal). A câmera vai ao ponto, um anel o marca, e a legenda mostra o estado, a explicação e a parcela de líquido e vapor em massa. Deslizar para o lado troca de etapa; para baixo, volta ao circuito inteiro.
+- **Tubos:** 1×, 1,5×, 2× e 2,4×. Só o desenho dos tubos engrossa; equipamentos e medidas ficam como estão.
+- **Setas de calor:** saem no condensador e entram no evaporador, só com Estados aberto.
+
+**Como funciona**
+
+- `escoamentoCena.ts` transforma a fase e o título da BCCT em oito canais de aparência, um conjunto a cada 40 mm do caminho, no buffer de movimentos que já existia ([`16`](16-CENA-VULKAN.md) §7).
+- A cena continua na **versão 4**: o APK 0.1.188 ignora os campos novos e desenha como antes. O fluido novo só aparece com APK novo.
+
+**Origem:** fase, título e parcela em massa vêm da BCCT. Ondas, golfadas, bolhas, gotas, película, névoa, jato, setas de calor e velocidade são **ilustrativos**.
+
+**Não verificado:** S25 Ultra, FPS, consumo e calor. O custo por pixel é maior que o do desenho anterior e precisa ser medido no aparelho.

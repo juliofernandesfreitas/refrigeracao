@@ -23,7 +23,10 @@ Arquitetura aprovada: **Alternativa C Refinada** ([`02`](./02-ARQUITETURA-VULKAN
 
 ## 3. Etapa Atual e Última Atividade Concluída
 
-**Atualizado em 2026-12-26 (UTC). Tela cheia em escala publicada no app oficial, APK 0.1.186 (PR 176, `8721b6b`); falta o teste no aparelho.**
+**Atualizado em 2026-12-26 (UTC). No app oficial: tela cheia em escala e gestos, APK 0.1.188 (testado pelo proprietário: "Funcionou").**
+
+> [!IMPORTANT]
+> **Pronto na branch, sem publicar (PR 180):** fluido por pixel em cada estado físico, botão Estados e grossura dos tubos no Vulkan ([`26`](./26-REAVALIACAO-GRAFICA.md) §17). Exige APK novo, previsto 0.1.190. **Próxima ação:** autorização do proprietário para publicar; depois, teste e medição de FPS no S25 Ultra.
 
 > [!IMPORTANT]
 > **Tela cheia horizontal em escala: P1 (Canvas 2D) e P2 (a mesma cena no Vulkan) na `main` e no APK 0.1.186** ([`26`](./26-REAVALIACAO-GRAFICA.md) §14 e §15; próxima ação no §14 deste arquivo). Sem teste em aparelho.
@@ -193,9 +196,10 @@ Formalizadas em [`05-DECISOES-TECNICAS.md`](./05-DECISOES-TECNICAS.md) (ADR-001 
 
 ## 13. Pendências e Riscos
 
-- **Aviso de APK antigo, quarta reclamação do proprietário (2026-12-26), em aberto:** o app manda instalar um APK que ele tem como já instalado. Ver a última entrada do [`08`](./08-HISTORICO-ALTERACOES.md) antes de mexer; não responder só repetindo o aviso do app. Atualizações e Simulador passaram a usar a mesma regra (na branch, sem publicar).
-- **Tela cheia com montagem sem medidas:** abria o desenho antigo sem aviso; corrigido na branch, sem publicar. Falta ver a tela em escala em Vulkan no S25 Ultra.
-- **Navegação por gestos em Vulkan (na branch, sem publicar):** deslize passa de peça ou volta ao circuito inteiro; pede APK novo e teste no aparelho. O proprietário pediu para mexer só no Vulkan: o Canvas 2D fica como está.
+- **Aviso de APK antigo, quarta reclamação do proprietário (2026-12-26), em aberto:** o app manda instalar um APK que ele tem como já instalado. Ver a última entrada do [`08`](./08-HISTORICO-ALTERACOES.md) antes de mexer; não responder só repetindo o aviso do app. Atualizações e Simulador passaram a usar a mesma regra (0.1.188).
+- **Tela cheia com montagem sem medidas:** abria o desenho antigo sem aviso; corrigido no 0.1.188.
+- **Fluido e escala ajustável:** proposta em [`26`](./26-REAVALIACAO-GRAFICA.md) §16, aguardando aprovação do proprietário. Não implementar antes.
+- **Navegação por gestos em Vulkan (publicada no APK 0.1.188, PR 179, `82256fc`):** deslize passa de peça ou volta ao circuito inteiro. O proprietário testou em 2026-12-26 e relatou: "Funcionou". Sensibilidade, fluidez e FPS não foram detalhados nem medidos. O proprietário pediu para mexer só no Vulkan: o Canvas 2D fica como está.
 - **Ao mudar `VERSAO_CENA`:** subir também `APK_COM_SIMULADOR_VULKAN` (`src/atualizacao/regras.ts`).
 - **`apk.yml`:** não roda `auditar-apk.sh` antes de publicar; a proteção é a CI do PR. Depois da mudança do NDK e CMake, conferir se a branch `claude/publicar` (prévia do PR 23) se atualiza.
 - **`REV-07`:** corrigida, salvo 08-B (soltar a *swapchain* em `onPause` na multijanela, a decidir com o aparelho). O relatório `13` está no PR 157, em rascunho.
@@ -216,13 +220,13 @@ Formalizadas em [`05-DECISOES-TECNICAS.md`](./05-DECISOES-TECNICAS.md) (ADR-001 
 
 ## 14. Próxima Ação Exata
 
-**Testar a tela em escala no S25 Ultra, com o APK oficial 0.1.186.** Publicado em 2026-12-26 com autorização do proprietário, que preferiu a versão final a um APK de teste separado.
+**Pedir autorização ao proprietário para publicar o fluido novo (PR 180, APK previsto 0.1.190).** A autorização "Programar no Vulkan" não incluiu publicar nem gerar APK.
 
 Para quem assumir:
 
-1. Ler este arquivo e o [`26`](./26-REAVALIACAO-GRAFICA.md) §13 a §15. Conferir `git fetch`, `git log` e a CI do PR 176.
-2. Conferir no aparelho, nos dois motores: abrir e sair (a tela trava deitada e volta), toque e pinça, velocidade e pausa, troca de cenário e de compressor, ficha, botão Voltar, segundo plano, leitor de tela, memória e quadros por segundo.
-3. Corrigir o que ele relatar antes de levar a outras montagens.
+1. Ler este arquivo e o [`26`](./26-REAVALIACAO-GRAFICA.md) §16 e §17. Conferir `git fetch`, `git log` e a CI do PR 180.
+2. Conferir o número do próximo APK em `apk.yml` e acertar `src/ui/novidades.ts` se outra frente tiver publicado antes.
+3. Depois de publicado, conferir no aparelho: FPS e calor com o circuito inteiro e de perto, botões Estados e Tubos, legenda, deslize entre etapas, botão Voltar e troca de cenário com a legenda aberta.
 
 Decidido por ele: equipamentos em escala; hermético como **opção selecionável**, sem mudar os perfis da BCCT; sem CFD nem motor científico novo.
 
