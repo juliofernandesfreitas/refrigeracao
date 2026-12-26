@@ -676,3 +676,13 @@ O proprietário autorizou só a análise documental e geométrica do Maneurop MT
 - **Verificado:** `ctest` 10/10, com testes novos do toque no tubo; `npm test` 1371/1371; `npm run build`; testes, lint e `assembleDebug` do Android; anel conferido em imagem do motor no computador.
 - **Não verificado:** nada rodou em celular. A faixa e os botões nativos só compilam e passam no lint; o `assembleRelease` fica com a CI.
 - **Próximo passo:** APK só com autorização do proprietário (mudança nativa: exige APK novo e entrada em `novidades.ts`) e teste no S25 Ultra.
+
+---
+
+## [Publicação do APK 0.1.191] — 2026-12-26
+
+- **Autorização do proprietário:** "Publicar versão nova". PR 182 incorporado na `main` (`2f2b3f1`) depois das validações aprovadas.
+- **Conteúdo:** esconder o menu e tocar no tubo na tela em escala em Vulkan.
+- **Verificado:** montagem 191 aprovada; APK baixado e conferido (`versionCode` 191, mesma assinatura do 0.1.190, biblioteca nativa presente); SHA-256 `8c4623d5baa5758659bc1575177802c1daf66a04e5376e139d874ba38c951b42`.
+- **Não verificado:** instalação e uso no aparelho.
+- **Próximo passo:** relato do proprietário no S25 Ultra, e o que mais ele quer ver ao tocar no tubo.
