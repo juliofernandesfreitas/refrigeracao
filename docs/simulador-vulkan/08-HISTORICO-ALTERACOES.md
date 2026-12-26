@@ -847,3 +847,15 @@ O proprietário autorizou só a análise documental e geométrica do Maneurop MT
 - **Não verificado:** S25 Ultra (toque no mapa, FPS seguindo o refrigerante).
 - **Não mudou:** Canvas 2D, compressor e BCCT.
 - **Próximo passo:** comparar o normal com o defeito.
+
+---
+
+## [APK 0.1.195 conferido e prévia da solenoide] — 2026-12-26
+
+- **APK 0.1.195:** publicado a partir de `7ea3638`; mesma assinatura do 0.1.193, `versionCode` 195, imagens novas dentro.
+- **Autorização do proprietário:** só a prévia da solenoide. Ele pediu para segurar as próximas publicações e "postar tudo junto".
+- **Feito:** modelo, imagens e prévia interativa da solenoide pilotada ([`31`](./31-SOLENOIDE.md)).
+- **Verificado:** sólidos válidos e sem interferência; prévia nas três situações, em tela larga e de celular, no computador.
+- **Não verificado:** aparelho.
+- **Não mudou:** motor, app, Canvas 2D e BCCT.
+- **Próximo passo:** o proprietário escolher entre as propostas A e B.
