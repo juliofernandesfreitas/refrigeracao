@@ -79,12 +79,12 @@ bool SceneRenderer::createResources() {
 }
 
 /** O atlas e, ao lado, o mapa de identificacao (vista em camadas) ou os recortes do compressor (circuito em escala);
- *  depois, as tres do filtro secador e do visor e as duas da valvula de expansao. Sem alguma, um pixel vazio: o shader sempre declara todas. */
+ *  depois, as tres do filtro secador e do visor e as duas da valvula de expansao e as duas dos vasos. Sem alguma, um pixel vazio: o shader sempre declara todas. */
 bool SceneRenderer::createPictures() {
     static constexpr std::uint8_t kNothing[4] = {};
     Texture colors{VK_IMAGE_TYPE_2D,       VK_IMAGE_VIEW_TYPE_2D, VK_FORMAT_R8G8B8A8_UNORM, 1, 1, kNothing,
                    VK_SAMPLER_ADDRESS_MODE_CLAMP_TO_EDGE};
-    Texture lineColors = colors, lineData = colors, lineField = colors, valveColors = colors, valveField = colors;
+    Texture lineColors = colors, lineData = colors, lineField = colors, valveColors = colors, valveField = colors, vesselColors = colors, vesselField = colors;
     Texture ids = colors;
     ids.format = VK_FORMAT_R8_UNORM;
     ids.pixels = std::span<const std::uint8_t>(kNothing, 1);
@@ -118,15 +118,19 @@ bool SceneRenderer::createPictures() {
             lineColors.mips = lineData.mips = true;
             lineField.format = VK_FORMAT_R16G16B16A16_SFLOAT;
         }
-        if (const ValvePictures* valve = atlas->valve ? &*atlas->valve : nullptr) {
-            if (std::max({valve->width, valve->height, valve->fieldWidth, valve->fieldHeight}) > limit) return false;
-            fill(valveColors, valve->width, valve->height, valve->rgba);
-            fill(valveField, valve->fieldWidth, valve->fieldHeight, valve->field);
-            valveColors.mips = true;
-        }
+        const auto cut = [&](const std::optional<ValvePictures>& p, Texture& pieces, Texture& field) {
+            if (!p) return true;
+            if (std::max({p->width, p->height, p->fieldWidth, p->fieldHeight}) > limit) return false;
+            fill(pieces, p->width, p->height, p->rgba);
+            fill(field, p->fieldWidth, p->fieldHeight, p->field);
+            pieces.mips = true;
+            return true;
+        };
+        if (!cut(atlas->valve, valveColors, valveField) || !cut(atlas->vessels, vesselColors, vesselField)) return false;
     }
     return createPicture(0, colors) && createPicture(1, ids) && createPicture(2, lineColors) && createPicture(3, lineData) &&
-           createPicture(4, lineField) && createPicture(5, valveColors) && createPicture(6, valveField);
+           createPicture(4, lineField) && createPicture(5, valveColors) && createPicture(6, valveField) &&
+           createPicture(7, vesselColors) && createPicture(8, vesselField);
 }
 
 VkClearColorValue SceneRenderer::clearColor() const {

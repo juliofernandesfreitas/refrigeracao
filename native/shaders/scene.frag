@@ -161,6 +161,7 @@ float geada(vec2 p, float raio, float lado) {
 
 vec4 reta(vec4 cor) { return cor.a > 0.0 ? vec4(cor.rgb / cor.a, cor.a) : vec4(0.0); }
 #include "valvula.glsl"
+#include "vasos.glsl"
 vec4 doAtlas(vec4 recorte, vec2 uv) { return texture(imagens, mix(recorte.xy, recorte.zw, uv)); }
 
 /** Pecas do compressor hermetico animado: o mesmo desenho de escala/mtz80/sombreadores.ts, em milimetros. As imagens
@@ -273,6 +274,8 @@ void main() {
 
     if ((marks & 4194304) != 0 && textureSize(vetCor, 0).x > 1) discard;  // desenho simples, para o APK antigo ou sem as imagens
 
+    if ((marks & 8388608) != 0 && kind != 5 && textureSize(vasoCor, 0).x > 1) discard;
+
     if (kind > 5) {
         outColor = compressor(kind);
         if (outColor.a <= 0.0) discard;
@@ -316,6 +319,17 @@ void main() {
             vt = Vet(inColor.r, inColor.g, h, inColor.b + (h - inColor2.x) * 0.45, mod(pc.view.w * (0.35 + 1.1 * sqrt(inColor2.x)), 3600.0),
                      1000.0 / (pc.view.z * escala), inColor2.z > 0.5);
             outColor = noBulbo ? bulbo(q) : valvula(q, pc.halo.rgb);
+            if (outColor.a <= 0.0) discard;
+            return;
+        }
+        if ((marks & 8388608) != 0) {  // separador, acumulador ou reservatorio (vasos.glsl)
+            float escala = inShape.y;
+            vec2 q = (inWorld - inGeom.xy) * vec2(1000.0, -1000.0) / escala + inShape.zw;
+            li.luz = clamp((pc.camera.xy - inGeom.xy) * vec2(2.5, -2.5), -0.7, 0.7);
+            li.raio = inExtra.x * pc.extra.x / escala;
+            vt.ponto = 1000.0 / (pc.view.z * escala);
+            vs = Vaso(inColor.r, inColor.g, inColor.b, mod(pc.view.w, 3600.0), vt.ponto, inColor2.yz);
+            outColor = vaso(int(inColor2.x + 0.5), q, pc.halo.rgb);
             if (outColor.a <= 0.0) discard;
             return;
         }

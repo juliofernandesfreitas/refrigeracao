@@ -162,6 +162,7 @@ class SimuladorSurfaceHost(
         val debuggable = activity.applicationInfo.flags and ApplicationInfo.FLAG_DEBUGGABLE != 0
         val linha = imagens?.linha
         val valvula = imagens?.valvula
+        val vasos = imagens?.vasos
         handle = NativeVulkanBridge.nativePocCreate(
             vertex, fragment, cache, debuggable, scene, sceneLandscape,
             imagens?.cores?.pixels, imagens?.cores?.largura ?: 0, imagens?.cores?.altura ?: 0,
@@ -169,7 +170,9 @@ class SimuladorSurfaceHost(
             linha?.cores?.pixels, linha?.cores?.largura ?: 0, linha?.cores?.altura ?: 0,
             linha?.dados?.pixels, linha?.dados?.largura ?: 0, linha?.dados?.altura ?: 0, linha?.campo,
             valvula?.cores?.pixels, valvula?.cores?.largura ?: 0, valvula?.cores?.altura ?: 0,
-            valvula?.campo?.pixels, valvula?.campo?.largura ?: 0, valvula?.campo?.altura ?: 0
+            valvula?.campo?.pixels, valvula?.campo?.largura ?: 0, valvula?.campo?.altura ?: 0,
+            vasos?.cores?.pixels, vasos?.cores?.largura ?: 0, vasos?.cores?.altura ?: 0,
+            vasos?.campo?.pixels, vasos?.campo?.largura ?: 0, vasos?.campo?.altura ?: 0
         )
         if (handle == 0L) return false
         if (!listenToEngine()) {

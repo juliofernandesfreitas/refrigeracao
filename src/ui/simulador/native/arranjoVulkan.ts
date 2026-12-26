@@ -1,7 +1,8 @@
 /**
  * O que a tela em escala tem de diferente no Vulkan: a linha de líquido sobe de dentro do tanque, segue deitada com o
  * filtro secador e o visor e só depois sobe para a válvula (docs/simulador-vulkan/27 §11). A válvula de expansão recebe o
- * líquido por baixo e o bulbo fica no trecho deitado da sucção (29 §8). O Canvas 2D continua com o arranjo de
+ * líquido por baixo e o bulbo fica no trecho deitado da sucção (29 §8). O acumulador entra na sucção e o separador de óleo na
+ * descarga, conforme a escolha do menu "Peças" (30 §5). O Canvas 2D continua com o arranjo de
  * escala/arranjoEscala.ts; tudo o que não está aqui vem de lá.
  */
 import { ret, type Ponto, type Retangulo } from '../canvas/desenho';
@@ -11,11 +12,13 @@ import type { AlvoToque } from '../canvas/ZoomSuave';
 import type { CircuitDiagramState, DiagnosticScenario } from '../../../core/simulador';
 import { aberturaVET } from '../canvas/RefrigerationCanvas';
 import {
-  ALTURAS, CHAO, CONEXAO, CORPO, EIXO_COMPRESSOR, X_LIQUIDO, Y_EQUALIZADOR, montarTracado, sondasDe as sondasDoCanvas, type SondaEscala, type Tracado,
+  ALTURAS, CHAO, CONEXAO, CORPO, EIXO_COMPRESSOR, PECAS as PECAS_CANVAS, X_LIQUIDO, Y_EQUALIZADOR, montarTracado, sondasDe as sondasDoCanvas,
+  tomadaDoPressostato, type SondaEscala, type Tracado,
 } from '../escala/arranjoEscala';
 import {
   alertasEscala, alvosEscala, caixasDaLinha, rotulosEscala, setasDe as setasDoCanvas, type AlertaEscala, type RotuloEscala,
 } from '../escala/conteudoEscala';
+import { PECAS_PADRAO, idDasPecas, type PecasOpcionais } from './pecasOpcionais';
 
 /** Tubo pescador: onde ele desce no tanque e até que altura (mm). */
 export const PESCADOR = Object.freeze({ x: 2752, fundo: 1484, topo: CORPO.tanque.y - 14 });
@@ -67,26 +70,86 @@ export function estadoDaValvula(cenario: DiagnosticScenario) {
   });
 }
 
-const montar = (hermetico: boolean) => montarTracado(hermetico, {
+/**
+ * Separador (referência OUB 4), acumulador (referência ACM) e reservatório em corte. `x`: eixo (no reservatório, a ponta
+ * esquerda); `base`: zero da altura da peça; `escala`: vezes o tamanho real; `corpo`: x0, x1, z0, z1 da peça, para o toque.
+ */
+export const VASOS = Object.freeze({
+  separador_oleo: Object.freeze({ x: 1233, base: 1420, escala: 1.25, corpo: [-92, 82, 0, 263] as const }),
+  acumulador: Object.freeze({ x: 190, base: 1500, escala: 1.25, corpo: [-64, 64, -20, 320] as const }),
+  tanque_liquido: Object.freeze({ x: CORPO.tanque.x, base: CORPO.tanque.y + CORPO.tanque.h, escala: 1, corpo: [-20, 541, -12, 250] as const }),
+});
+export type IdVaso = keyof typeof VASOS;
+/** Do desenho da peça (mm reais, z para cima) para o mundo. */
+export const noVaso = (id: IdVaso, x: number, z: number): Ponto => p(VASOS[id].x + x * VASOS[id].escala, VASOS[id].base - z * VASOS[id].escala);
+export function caixaDoVaso(id: IdVaso): Retangulo {
+  const [x0, x1, z0, z1] = VASOS[id].corpo, a = noVaso(id, x0, z1), b = noVaso(id, x1, z0);
+  return ret(a.x, a.y, b.x - a.x, b.y - a.y);
+}
+const ENTRA_SEP = noVaso('separador_oleo', 0, 76).y, SAI_SEP = noVaso('separador_oleo', 0, 202).y;
+/** Colunas da descarga ao lado do separador e da sucção que sai do acumulador; o semi-hermético pede outro caminho. */
+const X_SEP = { entra: [1106, 1074], sai: [1106, 1118] } as const, Y_SOBE = 985, X_ACU = [600, 318] as const;
+
+/** A descarga passando pelo separador: entra embaixo, atravessa a peça e sai em cima. */
+function descargaComSeparador(h: boolean): readonly Ponto[] {
+  const i = h ? 0 : 1, xe = X_SEP.entra[i], xs = X_SEP.sai[i], x = VASOS.separador_oleo.x, y = ALTURAS.condensador[0];
+  const antes = h ? [p(CONEXAO.descarga.x, CONEXAO.descarga.y), p(xe, CONEXAO.descarga.y)] : [p(EIXO_COMPRESSOR, CORPO.semi.y), p(EIXO_COMPRESSOR, 1012), p(xe, 1012)];
+  return [...antes, p(xe, ENTRA_SEP), p(x, ENTRA_SEP), p(x, SAI_SEP), p(xs, SAI_SEP), p(xs, y), p(CORPO.condensador.x, y)];
+}
+/** A sucção passando pelo acumulador: desce de um lado, sai pelo outro e segue por cima. */
+function succaoComAcumulador(h: boolean): readonly Ponto[] {
+  const fundo = 1470, sai = noVaso('acumulador', 40, 0).x, x = X_ACU[h ? 0 : 1];
+  return [p(CORPO.evaporador.x, ALTURAS.evaporador[4]), p(X_SUCCAO, ALTURAS.evaporador[4]), p(X_SUCCAO, fundo), p(sai, fundo), p(sai, Y_SOBE), p(x, Y_SOBE), ...(h
+    ? [p(x, CONEXAO.succao.y), p(CONEXAO.succao.x, CONEXAO.succao.y)]
+    : [p(x, CHAO - 38), p(EIXO_COMPRESSOR, CHAO - 38), p(EIXO_COMPRESSOR, CORPO.semi.y + CORPO.semi.h)])];
+}
+
+const montar = (hermetico: boolean, pecas: PecasOpcionais) => montarTracado(hermetico, {
+  ...(pecas.separadorOleo ? { descarga: descargaComSeparador(hermetico) } : {}),
   linha_liquido: [p(CORPO.condensador.x + CORPO.condensador.w, ALTURAS.condensador[4]), p(PESCADOR.x, ALTURAS.condensador[4]), p(PESCADOR.x, Y), FILTRO],
   linha_liquido_apos_filtro: [FILTRO, p(X_LIQUIDO, Y), p(X_LIQUIDO, VALVULA.baixo), p(VALVULA.eixo.x, VALVULA.baixo), VALVULA.eixo],
   linha_bifasica: [VALVULA.eixo, p(CORPO.evaporador.x + CORPO.evaporador.w, VALVULA.eixo.y)],
-  succao: [p(CORPO.evaporador.x, ALTURAS.evaporador[4]), p(X_SUCCAO, ALTURAS.evaporador[4]), ...(hermetico
+  succao: pecas.acumuladorSuccao ? succaoComAcumulador(hermetico) : [p(CORPO.evaporador.x, ALTURAS.evaporador[4]), p(X_SUCCAO, ALTURAS.evaporador[4]), ...(hermetico
     ? [p(X_SUCCAO, CONEXAO.succao.y), p(CONEXAO.succao.x, CONEXAO.succao.y)]
     : [p(X_SUCCAO, CHAO - 38), p(EIXO_COMPRESSOR, CHAO - 38), p(EIXO_COMPRESSOR, CORPO.semi.y + CORPO.semi.h)])],
 });
-const HERMETICO = montar(true), SEMI = montar(false);
-export const tracadoDe = (hermetico: boolean): Tracado => (hermetico ? HERMETICO : SEMI);
+const prontos = new Map<string, Tracado>();
+export function tracadoDe(hermetico: boolean, pecas: PecasOpcionais = PECAS_PADRAO): Tracado {
+  const chave = `${hermetico} ${idDasPecas(pecas)}`, t = prontos.get(chave) ?? montar(hermetico, pecas);
+  prontos.set(chave, t);
+  return t;
+}
 
 const naLinhaDeLiquido = (q: Ponto) => q.x === X_LIQUIDO;
-export const setasDe = (hermetico: boolean): readonly Ponto[] => [
-  ...setasDoCanvas(hermetico).filter((q) => !naLinhaDeLiquido(q)).map((q) => (q.x === X_SUCCAO_CANVAS ? p(X_SUCCAO, q.y) : q)),
+/** Onde o Canvas põe a seta ou a sonda da sucção: à esquerda do compressor. */
+const naSuccao = (q: Ponto) => q.x < CORPO.semi.x;
+export const setasDe = (hermetico: boolean, pecas: PecasOpcionais = PECAS_PADRAO): readonly Ponto[] => [
+  ...setasDoCanvas(hermetico).filter((q) => !naLinhaDeLiquido(q) && !(naSuccao(q) ? pecas.acumuladorSuccao : pecas.separadorOleo))
+    .map((q) => (q.x === X_SUCCAO_CANVAS ? p(X_SUCCAO, q.y) : q)),
+  ...(pecas.acumuladorSuccao ? [p(X_SUCCAO, 1010), ...(hermetico ? [p(450, Y_SOBE), p(X_ACU[0], 1210)] : [p(X_ACU[1], 1200), p(640, CHAO - 38)])] : []),
+  ...(pecas.separadorOleo ? [p(1290, ALTURAS.condensador[0]), hermetico ? p(X_SEP.entra[0], 1390) : p(X_SEP.entra[1], 1190)] : []),
   p(3200, VALVULA.baixo), p(X_LIQUIDO, 900), p(PESCADOR.x, 1220),
 ];
 
-export const sondasDe = (hermetico: boolean): readonly SondaEscala[] => sondasDoCanvas(hermetico).map((s) => (
-  s.id === 'DT' ? { ...s, contatos: [p(naPeca(-26), Y), p(naPeca(139.7), Y)], etiqueta: p(3172, Y - 63) }
-    : { ...s, contatos: s.contatos.map((q) => (q.x === X_SUCCAO_CANVAS ? p(X_SUCCAO, q.y) : q)) }));
+export const sondasDe = (hermetico: boolean, pecas: PecasOpcionais = PECAS_PADRAO): readonly SondaEscala[] => sondasDoCanvas(hermetico).map((s) => {
+  const em = (contato: Ponto, etiqueta: Ponto) => ({ ...s, contatos: [contato], etiqueta });
+  if (s.id === 'DT') return { ...s, contatos: [p(naPeca(-26), Y), p(naPeca(139.7), Y)], etiqueta: p(3172, Y - 63) };
+  if (s.id === 'SH' && pecas.acumuladorSuccao) return em(p(X_SUCCAO, 930), p(62, 930));
+  if (s.id === 'PB' && pecas.acumuladorSuccao) return hermetico ? em(p(X_ACU[0], 1120), p(470, 1120)) : em(p(X_ACU[1], 1345), p(470, 1345));
+  if (s.id === 'PA' && pecas.separadorOleo) return hermetico ? em(p(X_SEP.sai[0], 1010), p(976, 1010)) : em(p(1160, ALTURAS.condensador[0]), p(1100, 890));
+  return { ...s, contatos: s.contatos.map((q) => (q.x === X_SUCCAO_CANVAS ? p(X_SUCCAO, q.y) : q)) };
+});
+
+/** Caixa e tomada de cada pressostato: saem do caminho das duas peças. */
+export function pressostatoDe(id: 'pressostato_alta' | 'pressostato_baixa', hermetico: boolean, pecas: PecasOpcionais = PECAS_PADRAO):
+{ readonly caixa: Retangulo; readonly tomada: readonly Ponto[] } {
+  if (id === 'pressostato_alta' && pecas.separadorOleo) return { caixa: ret(1207, 861, 56, 68), tomada: [p(1235, 929), p(1235, ALTURAS.condensador[0])] };
+  if (id === 'pressostato_baixa' && pecas.acumuladorSuccao) {
+    return hermetico ? { caixa: ret(302, 1048, 56, 68), tomada: [p(330, 1048), p(330, Y_SOBE)] }
+      : { caixa: ret(420, 1046, 56, 68), tomada: [p(420, 1080), p(X_ACU[1], 1080)] };
+  }
+  return { caixa: PECAS_CANVAS[id], tomada: tomadaDoPressostato(id, hermetico) };
+}
 
 /** Caixas das peças; a segunda de cada uma é o corte, para o toque enquadrar as duas vistas. */
 const caixaDaPeca = (c: Ponto, meia: number, cima: number, baixo: number): readonly Retangulo[] => [Y, LINHA_LIQUIDO.corte].map((y) => (
@@ -98,31 +161,57 @@ const CAIXAS: Readonly<Record<string, readonly Retangulo[]>> = Object.freeze({
   filtro_secador: caixaDaPeca(FILTRO, 127, 53, 53), visor_liquido: caixaDaPeca(VISOR, 108, 29, 27),
 });
 
-export function alvosDe(hermetico: boolean, linha: PlanoLinha): readonly AlvoToque[] {
-  const a = alvosEscala(hermetico, linha, sondasDe(hermetico));
-  const linhas = caixasDaLinha(tracadoDe(hermetico), ['linha_liquido', 'linha_liquido_apos_filtro'], 24).map((caixa) => ({ id: 'linha_liquido' as const, caixa }));
-  const succao = caixasDaLinha(tracadoDe(hermetico), ['succao'], 26).map((caixa) => ({ id: 'linha_succao' as const, caixa }));
-  return a.filter((x) => x.id !== 'linha_liquido' && x.id !== 'linha_succao').flatMap((x) => (CAIXAS[x.id]?.map((caixa) => ({ id: x.id, caixa })) ?? [x])).concat(succao, linhas);
+/** As caixas dos trechos retos, sem a parte do tubo que passa por dentro do separador ou do acumulador. */
+export function caixasPorFora(hermetico: boolean, trecho: 'descarga' | 'succao', folga: number, pecas: PecasOpcionais = PECAS_PADRAO): readonly Retangulo[] {
+  const caixas = caixasDaLinha(tracadoDe(hermetico, pecas), [trecho], folga);
+  if (!(trecho === 'descarga' ? pecas.separadorOleo : pecas.acumuladorSuccao)) return caixas;
+  const v = caixaDoVaso(trecho === 'descarga' ? 'separador_oleo' : 'acumulador'), dentro = (x: number, y: number) => x > v.x && x < v.x + v.w && y > v.y && y < v.y + v.h;
+  return caixas.flatMap((c) => {
+    const x0 = c.x + folga, x1 = c.x + c.w - folga, y0 = c.y + folga, y1 = c.y + c.h - folga;
+    if (dentro(x0, y0) && dentro(x1, y1)) return [];
+    if (dentro(x1, y1)) return [x1 - x0 > y1 - y0 ? ret(c.x, c.y, v.x - c.x, c.h) : ret(c.x, c.y, c.w, v.y - c.y)];
+    return [c];
+  });
+}
+
+export function alvosDe(hermetico: boolean, linha: PlanoLinha, pecas: PecasOpcionais = PECAS_PADRAO): readonly AlvoToque[] {
+  const a = alvosEscala(hermetico, linha, sondasDe(hermetico, pecas)), tubos = ['linha_liquido', 'linha_succao', 'linha_descarga'];
+  const em = (id: AlvoToque['id'], caixas: readonly Retangulo[]) => caixas.map((caixa) => ({ id, caixa }));
+  return a.filter((x) => !tubos.includes(x.id)).flatMap((x) => {
+    if (x.id === 'pressostato_alta' || x.id === 'pressostato_baixa') return em(x.id, [pressostatoDe(x.id, hermetico, pecas).caixa]);
+    return em(x.id, x.id === 'tanque_liquido' ? [caixaDoVaso(x.id)] : CAIXAS[x.id] ?? [x.caixa]);
+  }).concat(
+    pecas.separadorOleo ? em('separador_oleo', [caixaDoVaso('separador_oleo')]) : [], pecas.acumuladorSuccao ? em('acumulador', [caixaDoVaso('acumulador')]) : [],
+    em('linha_descarga', caixasPorFora(hermetico, 'descarga', 26, pecas)), em('linha_succao', caixasPorFora(hermetico, 'succao', 26, pecas)),
+    em('linha_liquido', caixasDaLinha(tracadoDe(hermetico, pecas), ['linha_liquido', 'linha_liquido_apos_filtro'], 24)));
 }
 
 /** Os alertas contornam só a peça, não o corte. */
 export const alvosDosAlertas = (alvos: readonly AlvoToque[]): readonly AlvoToque[] => alvos.filter((a) => a.caixa !== CAIXAS[a.id]?.[1]);
 
-/** Os alertas do Canvas 2D, com o contorno da sucção no caminho daqui. */
-export const alertasDe = (e: CircuitDiagramState, hermetico: boolean, alvos: readonly AlvoToque[]): readonly AlertaEscala[] => e.destaques.flatMap((d) => (
+/** Os alertas do Canvas 2D, com o contorno da sucção e da descarga no caminho daqui. */
+export const alertasDe = (e: CircuitDiagramState, hermetico: boolean, alvos: readonly AlvoToque[], pecas: PecasOpcionais = PECAS_PADRAO): readonly AlertaEscala[] => e.destaques.flatMap((d) => (
   alertasEscala({ ...e, destaques: [d] }, hermetico, alvosDosAlertas(alvos)).map((a) => (
-    d.componente === 'linha_succao' ? { ...a, caixas: caixasDaLinha(tracadoDe(hermetico), ['succao'], 36) } : a))));
+    d.componente === 'linha_succao' ? { ...a, caixas: caixasPorFora(hermetico, 'succao', 36, pecas) }
+      : d.componente === 'linha_descarga' ? { ...a, caixas: caixasPorFora(hermetico, 'descarga', 34, pecas) } : a))));
 
 /** Rótulos no lugar novo; os do filtro e do visor somem ao aproximar, porque o corte aparece ali. */
-export const LONGE: ReadonlySet<string> = new Set(['Compressor', 'Filtro secador', 'Visor', 'VET', 'Bulbo']);
+export const LONGE: ReadonlySet<string> = new Set(['Compressor', 'Filtro secador', 'Visor', 'VET', 'Bulbo', 'Reservatório', 'Separador', 'Acumulador']);
 const LUGAR: Readonly<Record<string, Pick<RotuloEscala, 'x' | 'y' | 'lado'>>> = Object.freeze({
   'Filtro secador': { x: FILTRO.x + 18, y: Y + 90, lado: 'center' }, Visor: { x: VISOR.x, y: Y + 66, lado: 'center' },
-  Tanque: { x: 3000, y: 1290, lado: 'center' }, VET: { x: 3090, y: 190, lado: 'left' }, Bulbo: { x: 236, y: 608, lado: 'center' },
+  Tanque: { x: 2925, y: 1308, lado: 'center' }, VET: { x: 3090, y: 190, lado: 'left' }, Bulbo: { x: 236, y: 608, lado: 'center' },
 });
-export const rotulosDe = (...x: Parameters<typeof rotulosEscala>): readonly RotuloEscala[] => (
-  rotulosEscala(...x).map((r) => ({
-    ...r, ...LUGAR[r.texto], ...(r.texto === 'VET' && x[2].expansao.cartucho ? { medida: `orifício ${x[2].expansao.cartucho}` } : {}),
-  })));
+export function rotulosDe(e: CircuitDiagramState, hermetico: boolean, linha: PlanoLinha, pecas: PecasOpcionais = PECAS_PADRAO): readonly RotuloEscala[] {
+  const r = rotulosEscala(e, hermetico, linha).map((q): RotuloEscala => ({
+    ...q, ...LUGAR[q.texto], ...(q.texto === 'VET' && linha.expansao.cartucho ? { medida: `orifício ${linha.expansao.cartucho}` } : {}),
+    ...(q.texto === 'medida a confirmar' && pecas.acumuladorSuccao ? { k: 0.68 } : {}),
+    ...(q.texto === 'Tanque' ? { texto: 'Reservatório', k: 0.78 } : {}),
+    ...(q.texto === 'Compressor' && hermetico && pecas.separadorOleo ? { x: 838, y: 1092, k: 0.96 } : {}),
+  })).filter((q) => q.texto !== 'Pressostatos' || !pecas.acumuladorSuccao);  // o tubo passa onde ficava o nome; as letras A e B continuam
+  if (pecas.separadorOleo) r.push({ texto: 'Separador', x: 1237, y: 1058, lado: 'center', k: 0.78 });
+  if (pecas.acumuladorSuccao) r.push(hermetico ? { texto: 'Acumulador', x: 292, y: 1330, lado: 'left', k: 0.84 } : { texto: 'Acumulador', x: 380, y: 1425, lado: 'left', k: 0.84 });
+  return r;
+}
 
 const NO_DESENHO = `Está ${LINHA_LIQUIDO.escala.toLocaleString('pt-BR')} vez maior que os outros equipamentos, para dar para ver por dentro.`;
 const ILUSTRATIVO = 'O estado do refrigerante, antes e depois do filtro, vem do cenário. Cores e movimento do fluido são ilustrativos.';
@@ -141,6 +230,21 @@ const TEXTOS: Readonly<Record<string, readonly TextoPeca[]>> = Object.freeze({
     { rotulo: 'Tamanho real', texto: `5 cm de comprimento e 1,45 cm de diâmetro. Publicado pelo fabricante (referência Danfoss TE2 068Z3445). ${NO_DESENHO}` },
     { rotulo: 'O que tem dentro', texto: 'Um fluido próprio, separado do refrigerante do sistema (rosa no desenho). Quando a sucção esquenta, mais dele vira vapor e a pressão sobe pelo capilar até o diafragma.' },
     { rotulo: 'O que é real nesta animação', texto: 'O nível dentro do bulbo é ilustrativo. O bulbo está preso à 1 hora no trecho deitado, antes da tomada de equalização. O capilar está mais comprido que o real, que tem 1,5 m, para alcançar a válvula neste desenho.' },
+  ],
+  separador_oleo: [
+    { rotulo: 'Tamanho real', texto: '26,3 cm de altura e 13,1 cm de diâmetro no flange. Publicado pelo fabricante (referência Danfoss OUB 4). Está 1,25 vez maior que os outros equipamentos. O modelo certo para este compressor é a confirmar.' },
+    { rotulo: 'Como funciona', texto: 'O vapor quente entra por baixo, contorna a câmara de óleo e atravessa a malha, que segura o óleo. O óleo desce para a câmara. Quando a boia sobe, a agulha abre e a pressão da descarga empurra o óleo de volta ao compressor. Depois a agulha fecha.' },
+    { rotulo: 'O que é real nesta animação', texto: 'Boia, alavanca e agulha se movem juntas. O tempo do ciclo, o nível, o curso e as medidas internas são ilustrativos ou propostos. O ponto onde a linha de óleo chega ao compressor é a confirmar no manual dele.' },
+  ],
+  acumulador: [
+    { rotulo: 'Tamanho real', texto: '32,7 cm de altura e 12,7 cm de diâmetro, com tubos de 22,4 mm. Publicado pelo fabricante (referência Sanhua ACM-P00127-181). Está 1,25 vez maior que os outros equipamentos. O modelo certo para esta instalação é a confirmar.' },
+    { rotulo: 'Como funciona', texto: 'O que volta do evaporador bate no defletor. O líquido fica no fundo e o vapor sai pelo alto do tubo em U. O óleo volta aos poucos pelo furo na curva de baixo.' },
+    { rotulo: 'No retorno de líquido', texto: 'O cenário mostra líquido chegando ao compressor. Por isso o acumulador aparece cheio: quando enche, ele deixa de segurar. O acumulador protege, mas não corrige a causa do retorno.' },
+    { rotulo: 'O que é real nesta animação', texto: 'O estado do refrigerante vem do cenário. O nível, o movimento e a posição dos tubos por dentro são ilustrativos ou propostos.' },
+  ],
+  tanque_liquido: [
+    { rotulo: 'Como funciona', texto: 'Guarda o líquido que sai do condensador. O tubo pescador puxa o líquido perto do fundo, para não levar vapor. Se o nível cai até a ponta dele, começa a passar vapor para a linha.' },
+    { rotulo: 'O que é real nesta animação', texto: 'O nível é ilustrativo e segue o cenário: médio no normal e baixo na falta de gás. O formato e as medidas internas são propostos. Válvula de serviço e válvula de segurança mostram só onde ficam.' },
   ],
   visor_liquido: [
     { rotulo: 'Tamanho real', texto: `11,9 cm de comprimento, com a cabeça de 2,7 cm. Publicado pelo fabricante (referência Danfoss SGP 10s N). ${NO_DESENHO}` },

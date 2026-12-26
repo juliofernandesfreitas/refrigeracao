@@ -810,3 +810,14 @@ O proprietário autorizou só a análise documental e geométrica do Maneurop MT
 - **Não mudou:** BCCT, Canvas 2D, motor nativo, Android.
 - **Autorização do proprietário para publicar:** depois de avisado de que o menu ainda não muda o desenho, respondeu "Tá, adiciona o menu primeiro". Entrada 0.1.194 em `novidades.ts`; PR 186 para a `main`.
 - **Próximo passo:** o desenho das peças ler `pecas`.
+
+---
+
+## [Separador de óleo, acumulador e reservatório no circuito, só no Vulkan] — 2026-12-26
+
+- **Autorização do proprietário:** publicar e mesclar esta entrega sem novo pedido ([`30`](./30-SEPARADOR-ACUMULADOR-RESERVATORIO.md) §1).
+- **Feito:** as três peças em corte, com boia, óleo, líquido e vapor em movimento; o menu "Peças" passa a mudar o desenho, o caminho, as sondas e o toque. Entrada 0.1.194 em `novidades.ts`, juntando o menu (PR 186); Atualizações pede o APK 0.1.194.
+- **Verificado:** `ctest` 10 de 10, `npm test`, `npm run build` e imagens do motor no computador.
+- **Não verificado:** S25 Ultra.
+- **Não mudou:** Canvas 2D, compressor, BCCT, perfis e acessórios.
+- **Próximo passo:** teste do proprietário no aparelho; depois, a solenoide, com autorização.

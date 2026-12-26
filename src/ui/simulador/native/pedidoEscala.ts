@@ -44,8 +44,8 @@ export function aplicarEscolha(e: EscalaVulkan, menu: string, opcao: string): vo
   }
 }
 
-function estadosEmEscala(estado: CircuitDiagramState, escolha: EscolhaCompressor): EstadosVulkan {
-  const e = estadosDoCaminho(tabelaDaCena(estado, escolha));
+function estadosEmEscala(estado: CircuitDiagramState, escolha: EscolhaCompressor, pecas: PecasOpcionais): EstadosVulkan {
+  const e = estadosDoCaminho(tabelaDaCena(estado, escolha, pecas));
   return {
     step: e.passo, liquid: e.liquido,
     spans: e.trechos.map((t) => ({ from: t.l0, to: t.l1, title: t.titulo, text: t.texto, high: t.alta })),
@@ -55,7 +55,7 @@ function estadosEmEscala(estado: CircuitDiagramState, escolha: EscolhaCompressor
 
 export function pedidoEmEscala(estado: CircuitDiagramState, acessorios: AcessoriosComerciais, escala: EscalaVulkan,
   titulo: string, parado: boolean): PedidoSimuladorVulkan {
-  const cena = montarCenaEscala(estado, acessorios, escala.compressor);
+  const cena = montarCenaEscala(estado, acessorios, escala.compressor, escala.pecas);
   const menu = (id: string, label: string, value: string, opcoes: readonly { id: string; nome: string }[]): MenuVulkan =>
     ({ id, label, value, options: opcoes.map((o) => ({ id: o.id, name: o.nome })) });
   return {
@@ -74,7 +74,7 @@ export function pedidoEmEscala(estado: CircuitDiagramState, acessorios: Acessori
       maxSpeed: RPS_MAX,
       animatedPart: cena.compressorAnimado ? 'compressor' : '',
       paused: parado,
-      states: estadosEmEscala(estado, escala.compressor),
+      states: estadosEmEscala(estado, escala.compressor, escala.pecas),
     },
   };
 }
