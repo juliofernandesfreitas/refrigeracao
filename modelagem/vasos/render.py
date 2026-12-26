@@ -19,7 +19,7 @@ from mathutils import Matrix, Vector
 import blender as b
 
 S, CENA, mat = b.S, b.CENA, b.material
-QUADRO, PX = {'separador': ((-100, 92, -6, 270), 6), 'acumulador': ((-72, 72, -24, 336), 6), 'reservatorio': ((-24, 552, -16, 258), 4), 'reservatorio_vertical': ((-160, 120, -6, 560), 4), 'solenoide': ((-60, 76, -18, 82), 14)}[PECA]
+QUADRO, PX = {'separador': ((-100, 92, -6, 270), 6), 'acumulador': ((-72, 72, -24, 336), 6), 'tanque': ((-146, 118, -6, 566), 4), 'solenoide': ((-60, 76, -18, 82), 14)}[PECA]
 M = {
     'pintura_sep': mat('p_sep', (0.012, 0.21, 0.19), 0.35, 0.28, verniz=0.6), 'pintura_acu': mat('p_acu', (0.035, 0.11, 0.40), 0.35, 0.28, verniz=0.6),
     'pintura_res': mat('p_res', (0.10, 0.13, 0.19), 0.45, 0.26, verniz=0.6),

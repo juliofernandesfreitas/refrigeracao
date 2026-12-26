@@ -9,7 +9,7 @@ import java.nio.ByteBuffer
  * Imagens do circuito em escala: o atlas de cor dos equipamentos e do compressor, e os recortes das pecas moveis
  * (geradas por modelagem/movel/atlas.py). A linha de liquido (filtro secador e visor) sai de
  * modelagem/linha_liquido/motor.py; a valvula de expansao e o bulbo, de modelagem/vet/motor.py; o separador, o
- * acumulador e o reservatorio, de modelagem/vasos/motor.py.
+ * acumulador e o tanque de liquido, de modelagem/vasos/motor.py.
  * Os nomes e os lugares de cada figura vem na cena.
  */
 object ImagensEscala {

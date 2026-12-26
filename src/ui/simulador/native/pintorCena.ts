@@ -24,13 +24,14 @@ export const FORMA = Object.freeze({ CAPSULA: 0, CAIXA: 1, ARCO: 3, QUADRILATERO
  *
  * Do APK 0.1.192 em diante. LINHA_LIQUIDO: filtro secador e visor numa imagem só (linha_liquido.glsl); cor = parcela de
  * vapor antes e depois do filtro e umidade, cor2 = (dessecante saturado, obstrução, tem filtro?, tem visor?), p = (0,
- * corte?, geada, 0). VASO (do 0.1.195 em diante): numa imagem, separador, acumulador ou reservatório (vasos.glsl); em outra
- * forma, o desenho simples, que some quando há as imagens. REPETE: desenho repetido de um pedaço do caminho, que não conta para o toque nem para os estados.
+ * corte?, geada, 0). VASO (do 0.1.195 em diante): numa imagem, separador ou acumulador (vasos.glsl); em outra
+ * forma, o desenho simples, que some quando há as imagens. TANQUE (do 0.1.197 em diante): o mesmo
+ * para o tanque de líquido vertical; marca própria porque as imagens do 0.1.195 e do 0.1.196 têm o deitado. REPETE: desenho repetido de um pedaço do caminho, que não conta para o toque nem para os estados.
  */
 export const MARCA = Object.freeze({
   FLUXO: 1, HUNTING: 2, GIRA: 4, PERCURSO: 256, TELA: 512, FIXA: 2048, FLUIDO: 4096, LONGE: 8192, GEADA: 16384,
   ESCOAMENTO: 32768, CALOR: 65536, ALVO: 131072, ALTA: 262144, LINHA_LIQUIDO: 524288, REPETE: 1048576,
-  VALVULA: 2097152, SO_ANTIGO: 4194304, VASO: 8388608,
+  VALVULA: 2097152, SO_ANTIGO: 4194304, VASO: 8388608, TANQUE: 16777216,
 });
 const MARCAS_COM_PONTO = MARCA.GIRA | MARCA.PERCURSO | MARCA.FIXA;
 /**

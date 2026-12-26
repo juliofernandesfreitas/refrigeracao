@@ -65,6 +65,8 @@ O modo Ao vivo no Vulkan segue **adiado sem data**.
 
 **2026-12-26, solenoide:** prévia pronta, fora do app ([`31`](./31-SOLENOIDE.md)); falta o proprietário escolher entre A e B. **Publicações suspensas a pedido dele, feito depois do 0.1.195:** está com outras frentes e quer "postar tudo junto". Confirme com ele antes de qualquer merge na `main` ou APK. O 0.1.196 (PR 187) já tinha entrado na `main` por outra sessão.
 
+**2026-12-26, tanque de líquido vertical:** no motor, só no Vulkan e só na branch, entre o condensador e o filtro ([`32`](./32-TANQUE-DE-LIQUIDO-VERTICAL.md)). Trocou o deitado. Não publicado; continua valendo "postar tudo junto". Se outra frente publicar antes, acerte o número 0.1.197 em `novidades.ts`.
+
 ---
 
 ## 4. Branch e Commit de Referência

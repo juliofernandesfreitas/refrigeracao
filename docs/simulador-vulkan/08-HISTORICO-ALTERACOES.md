@@ -869,3 +869,14 @@ O proprietário autorizou só a análise documental e geométrica do Maneurop MT
 - **Verificado:** CI aprovada nos dois; APKs baixados, com a versão certa, a mesma assinatura do 0.1.194 e as miniaturas das peças dentro.
 - **Não verificado:** S25 Ultra.
 - **Próximo passo:** teste do proprietário; depois, comparar o normal com o defeito, com autorização.
+
+---
+
+## [Tanque de líquido vertical no motor] — 2026-12-26
+
+- **Pedido do proprietário:** tanque vertical, chamado "tanque de líquido", no lugar certo do circuito.
+- **Feito:** modelo, imagens, traçado, rótulos, ficha e miniatura, só no Vulkan ([`32`](./32-TANQUE-DE-LIQUIDO-VERTICAL.md)). O filtro e o visor subiram.
+- **Verificado:** no computador, a cena no motor com os dois compressores, na falta de gás e com os trocadores a 50% e 60%; testes do app e do motor.
+- **Não verificado:** S25 Ultra e APK.
+- **Não mudou:** Canvas 2D, compressor e BCCT.
+- **Próximo passo:** o proprietário escolher A ou B da solenoide; publicar tudo junto quando ele mandar.

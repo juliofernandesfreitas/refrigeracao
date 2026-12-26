@@ -1,5 +1,7 @@
 # 30 — Separador de óleo, acumulador de sucção e reservatório de líquido
 
+> O reservatório deitado foi trocado pelo **tanque de líquido vertical** ([`32`](./32-TANQUE-DE-LIQUIDO-VERTICAL.md)). O que está aqui sobre ele vale para os APKs 0.1.195 e 0.1.196.
+
 **Situação (2026-12-26):** no motor Vulkan, na câmara fria em escala, sempre em corte. Publicação autorizada pelo proprietário (§1), prevista no APK 0.1.195. Sem teste em aparelho. Canvas 2D, compressor e BCCT não mudaram.
 
 ![Circuito e as três peças de perto, desenhados pelo motor](propostas-30/no-simulador.jpg)
@@ -61,9 +63,9 @@ Todos os sólidos são válidos e não há interferência acima de 1 mm³, com u
 A partir de `modelagem/`, com as pastas de saída já criadas (`M` malhas, `R` renders, `P` prévia):
 
 ```bash
-for p in separador acumulador reservatorio; do python -m vasos.gerar M $p; done
+for p in separador acumulador tanque; do python -m vasos.gerar M $p; done
 python vasos/render.py M R separador corte    # com o python do bpy; vistas e peças em render.py
-for p in separador acumulador reservatorio; do python -m vasos.campo M P $p; done
+for p in separador acumulador tanque; do python -m vasos.campo M P $p; done
 python -m vasos.motor R P
 ```
 

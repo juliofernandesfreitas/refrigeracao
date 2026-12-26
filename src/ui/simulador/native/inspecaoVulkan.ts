@@ -50,7 +50,8 @@ export function cartaoDaPeca(parte: string, estado: CircuitDiagramState, acessor
         text: s.texto,
       })),
       ...(info.aviso ? [{ label: 'Atenção', text: info.aviso }] : []),
-      ...(escala ? [...textosDoDesenho(alvo, escala), ...textosDaLinhaLiquido(alvo), ...reducao].map((t) => ({ label: t.rotulo, text: t.texto })) : []),
+      // O tanque daqui é o vertical; a medida do deitado é só do Canvas 2D
+      ...(escala ? [...(alvo === 'tanque_liquido' ? [] : textosDoDesenho(alvo, escala)), ...textosDaLinhaLiquido(alvo), ...reducao].map((t) => ({ label: t.rotulo, text: t.texto })) : []),
     ];
   const cinematico = (parte === 'compressor' && cena.compressorAnimado !== undefined) || cena.formas.some((f) => f.movimento && daPeca(cena.partes[f.parte - 1], parte)
     && cena.movimentos[f.movimento - 1].fidelidade.nivel === 'cinematico');

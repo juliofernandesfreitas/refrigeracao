@@ -1,5 +1,5 @@
-// Separador de oleo (referencia OUB 4), acumulador de succao (referencia ACM) e reservatorio de liquido da tela em escala,
-// sempre em corte. As imagens saem dos modelos em CadQuery/Blender (modelagem/vasos). O nivel do reservatorio e do
+// Separador de oleo (referencia OUB 4), acumulador de succao (referencia ACM) e tanque de liquido da tela em escala,
+// sempre em corte. As imagens saem dos modelos em CadQuery/Blender (modelagem/vasos). O nivel do tanque e do
 // acumulador e a parcela de vapor vem da cena. O ciclo da boia, o nivel de oleo e o caminho do fluido (campo-guia) sao
 // ILUSTRATIVOS: sem unidade, vazao ou tempo real. Medidas em milimetros da peca: x para a direita, y para cima, zero na base.
 #include "vasos_atlas.glsl"
@@ -152,28 +152,31 @@ vec4 acumulador(vec2 p, vec3 fundo) {
     return vec4(mix(c, luva.rgb, luva.a), alfa);
 }
 
-vec4 reservatorio(vec2 p, vec3 fundo) {
-    vec4 q = vasoImagem(p, Q_RES, U_RES, PX_RES);
+vec4 tanqueVertical(vec2 p, vec3 fundo) {
+    vec4 q = vasoImagem(p, Q_TAN, U_TAN, PX_TAN);
     if (q.a <= 0.0) return vec4(0.0);
     vec3 c = vetSobre(fundo, q);
-    vec4 g = vasoGuia(p, Q_RES, C_RES);
+    vec4 g = vasoGuia(p, Q_TAN, C_TAN);
     float d = (g.b * 255.0 - 128.0) / 127.0 * 3.0, onde = smoothstep(-0.3, 0.5, d);
     if (onde > 0.0) {
-        float nivel = 6.0 + 186.0 * vs.nivel + 0.9 * sin(p.x * 0.035 + vs.t * 1.4) + 0.6 * sin(p.x * 0.08 - vs.t * 2.0);
+        float nivel = 12.0 + 440.0 * vs.nivel + 0.9 * sin(p.x * 0.05 + vs.t * 1.4) + 0.6 * sin(p.x * 0.11 - vs.t * 2.0);
         vec3 o;
-        if (int(g.a * 255.0 / 40.0 + 0.5) == V_TUBO) {
+        if (int(g.a * 255.0 / 40.0 + 0.5) == V_TUBO) {  // pescador: sobe
             vec2 u = vec2(p.x * 0.09, (p.y - vs.t * 95.0) * 0.02);
             float n = onda(u) * 0.6 + onda(u * 2.3) * 0.4;
             vec3 cor = mix(LIQ_ALTA, QUENTE, smoothstep(0.0, 0.06, vs.depois) * smoothstep(0.42, 0.60, onda(u * vec2(1.0, 1.6) + 7.0)));
             o = vetVolume(c, cor, d, 3.0, 0.9) * (0.65 + 0.65 * n);
-        } else if (p.x < 16.0 && p.y > 70.0 && p.y < 106.0) {
+        } else if (p.x < -95.0 && abs(p.y - 100.0) < 18.5) {  // entrada lateral
             vec2 u = vec2((p.x - vs.t * 80.0) * 0.03, p.y * 0.1);
             o = vasoLiquido(c, mix(LIQ_ALTA, QUENTE, smoothstep(0.0, 0.06, vs.antes) * smoothstep(0.42, 0.60, onda(u + 7.0))), vec3(onda(u), onda(u * 2.0), 0.0), d);
         } else if (p.y < nivel) {
-            float w = onda(vec2(p.x * 0.018 - vs.t * 0.25, p.y * 0.03)) * 0.6 + onda(vec2(p.x * 0.05 - vs.t * 0.4, p.y * 0.07)) * 0.4;
+            float w = onda(vec2(p.x * 0.030 - vs.t * 0.22, p.y * 0.022 + vs.t * 0.10)) * 0.6 + onda(vec2(p.x * 0.07 - vs.t * 0.35, p.y * 0.05)) * 0.4;
             o = vasoLiquido(c, LIQ_ALTA, vec3(w, w * 0.7, 0.0), d) + vec3(1.0, 0.6, 0.5) * (1.0 - smoothstep(0.6, 2.6, nivel - p.y)) * 0.5;
         } else {
             o = vetVolume(c, QUENTE, d, 3.0, 0.24) * (0.85 + 0.3 * onda(vec2(p.x * 0.02 - vs.t * 0.1, p.y * 0.03)));
+            // Nivel abaixo da entrada: o liquido que chega cai junto da parede
+            float fio = smoothstep(9.0, 4.0, abs(p.x + 88.0 + 2.0 * sin(p.y * 0.05 + vs.t * 4.0))) * step(p.y, 98.0);
+            o = mix(o, LIQ_ALTA * (0.75 + 0.5 * onda(vec2(p.x * 0.2, p.y * 0.04 + vs.t * 3.0))), fio * 0.85);
         }
         c = mix(c, o, onde);
     }
@@ -182,5 +185,5 @@ vec4 reservatorio(vec2 p, vec3 fundo) {
 
 vec4 vaso(int qual, vec2 p, vec3 fundo) {
     if (textureSize(vasoCor, 0).x < 2) return vec4(0.0);
-    return qual == 0 ? separador(p, fundo) : qual == 1 ? acumulador(p, fundo) : reservatorio(p, fundo);
+    return qual == 0 ? separador(p, fundo) : qual == 1 ? acumulador(p, fundo) : tanqueVertical(p, fundo);
 }

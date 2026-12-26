@@ -1,4 +1,4 @@
-"""Verificação, malhas e seções do separador, do acumulador e do reservatório.
+"""Verificação, malhas e seções do separador, do acumulador e do tanque de líquido.
 
 uso (a partir de modelagem/; a pasta de saída já deve existir): python -m vasos.gerar <pasta_de_saida> <peça>
 """
