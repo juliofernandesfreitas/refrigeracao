@@ -676,3 +676,85 @@ O proprietário autorizou só a análise documental e geométrica do Maneurop MT
 - **Verificado:** `ctest` 10/10, com testes novos do toque no tubo; `npm test` 1371/1371; `npm run build`; testes, lint e `assembleDebug` do Android; anel conferido em imagem do motor no computador.
 - **Não verificado:** nada rodou em celular. A faixa e os botões nativos só compilam e passam no lint; o `assembleRelease` fica com a CI.
 - **Próximo passo:** APK só com autorização do proprietário (mudança nativa: exige APK novo e entrada em `novidades.ts`) e teste no S25 Ultra.
+
+---
+
+## [Publicação do APK 0.1.191] — 2026-12-26
+
+- **Autorização do proprietário:** "Publicar versão nova". PR 182 incorporado na `main` (`2f2b3f1`) depois das validações aprovadas.
+- **Conteúdo:** esconder o menu e tocar no tubo na tela em escala em Vulkan.
+- **Verificado:** montagem 191 aprovada; APK baixado e conferido (`versionCode` 191, mesma assinatura do 0.1.190, biblioteca nativa presente); SHA-256 `8c4623d5baa5758659bc1575177802c1daf66a04e5376e139d874ba38c951b42`.
+- **Não verificado:** instalação e uso no aparelho.
+- **Próximo passo:** relato do proprietário no S25 Ultra, e o que mais ele quer ver ao tocar no tubo.
+
+---
+
+## [Teste do proprietário no APK 0.1.191] — 2026-12-26
+
+- **Relato do proprietário, depois da publicação e do roteiro de teste:** "Deu certo".
+- **Não detalhado no relato:** cada item do roteiro em separado, fluidez, FPS, memória e calor. Nada disso foi medido.
+- **Próximo passo:** o que mais mostrar ao tocar no tubo (o pedido dizia que líquido e vapor era só um exemplo); a definir pelo proprietário.
+
+---
+
+## [Propostas do visor de líquido e do filtro secador] — 2026-12-26
+
+- **Pedido do proprietário:** reformular integralmente o visor Danfoss SG/SGP e o filtro secador DML 083S, começando por propostas visuais interativas; reforçou que quer o visor funcionando.
+- **Feito:** etapas A1 a A3. Modelos próprios em `modelagem/linha_liquido/`, três propostas e vista explodida em prévia privada, com fluido contínuo, fase e umidade independentes. Tudo em [`27`](./27-VISOR-E-FILTRO.md).
+- **Verificado:** sólidos válidos, sem interferência; medidas externas e volume interno conferidos com o catálogo; prévia testada no Chromium.
+- **Não verificado:** celular real e desempenho.
+- **Não mudou:** app, motor Vulkan, Canvas 2D, compressor e BCCT. Sem APK, merge ou publicação do app.
+- **Próximo passo:** o proprietário escolher a proposta; a etapa B depende de autorização.
+
+---
+
+## [Visor e filtro secador: vista definitiva, etapa B] — 2026-12-26
+
+- **Autorização do proprietário:** "Aprovar C com B".
+- **Feito:** na prévia, uma vista única: em cima o que o técnico vê, com a carcaça que abre ao aproximar; embaixo o corte alinhado. Seis vistas num atlas só e nova vista `base` do visor. Corrigido o degrau do líquido no encaixe da saída do visor. Plano de integração no [`27`](./27-VISOR-E-FILTRO.md) §9.
+- **Verificado:** prévia no Chromium em três tamanhos, sem erro; toque, aproximação e abertura da carcaça; condições líquida, bifásica e vapor.
+- **Não verificado:** celular real, FPS, calor e memória.
+- **Não mudou:** app, motor Vulkan, Canvas 2D, compressor e BCCT. Sem APK nem merge.
+- **Próximo passo:** o proprietário conferir a vista e decidir a posição dos componentes no circuito.
+
+---
+
+## [Visor e filtro secador: posição no circuito] — 2026-12-26
+
+- **Decisão do proprietário:** "Usar trecho deitado".
+- **Feito:** três posições comparadas em imagem e lista do que cada uma muda ([`27`](./27-VISOR-E-FILTRO.md) §9.1). Só planejamento.
+- **Não verificado:** a imagem é montagem, não a tela do simulador; bitola da linha a confirmar.
+- **Próximo passo:** o proprietário escolher a posição e autorizar, ou não, a integração.
+
+---
+
+## [Sete componentes: inventário, lacunas e plano] — 2026-12-26
+
+- **Pedido do proprietário:** reformular VET, bulbo, equalização externa, acumulador, separador de óleo, reservatório e solenoide, com funcionamento real; primeiro o inventário, as lacunas, as dependências científicas e o plano. Durante o trabalho definiu: a mudança é **só no Vulkan; o Canvas 2D não muda**.
+- **Feito:** documento [`28`](./28-SETE-COMPONENTES.md), com fontes, modelos-base propostos, ordem das entregas e provas de funcionamento.
+- **Verificado:** fichas lidas; CAD da TE2 e do OUB 1 abertos no OCCT (só exterior); dados da TE2 068Z3445 e da EVR 6 na página do fabricante; ficha de 2025 do EVR, com o corte das versões direta e pilotada.
+- **Não verificado:** medidas internas, licenças e desempenho.
+- **Não mudou:** app, motor Vulkan, Canvas 2D, compressor e BCCT. Sem APK nem merge.
+- **Próximo passo:** aprovação dos modelos-base e da entrega 1 (VET, bulbo e equalização).
+
+---
+
+## [Visor e filtro secador: integrados ao circuito, só no Vulkan] — 2026-12-26
+
+- **Autorização do proprietário:** "Integrar na posição 1", na branch, sem APK nem merge; durante o trabalho, "A modificação é para ser executada só no Vulkan".
+- **Feito:** a linha de líquido sai do tanque pelo tubo pescador e passa deitada pelo filtro e pelo visor. Ao aproximar, a carcaça fica transparente e o corte aparece embaixo. Fase, geada e obstrução vêm do cenário. Detalhes no [`27`](./27-VISOR-E-FILTRO.md) §11.
+- **Verificado:** 1376 testes do app (um estourou o tempo com tudo rodando junto e passou sozinho), `npm run build`, 10 testes nativos com as camadas de validação do Vulkan e imagens do motor no computador: cenários normal, falta de gás, filtro obstruído e condensador sujo; hermético e semi-hermético; tubos 1× e 2,4×.
+- **Não verificado:** celular real, FPS, calor, memória e bitola da linha.
+- **Não mudou:** Canvas 2D, compressor e BCCT. Sem APK nem merge.
+- **Próximo passo:** autorização do proprietário para um APK de teste.
+
+---
+
+## [Válvula de expansão TE2, bulbo e equalização: prévia] — 2026-12-26
+
+- **Autorização do proprietário:** "Pode ser" à entrega 1 em prévia ([`28`](./28-SETE-COMPONENTES.md) §7). Só no Vulkan; o Canvas 2D não muda.
+- **Feito:** modelo paramétrico próprio em `modelagem/vet/`, com origem em cada medida; circuito reduzido com evaporador, sucção, bulbo, capilar e linha de equalização; prévia interativa com três propostas ([`29`](./29-VALVULA-DE-EXPANSAO.md)).
+- **Verificado:** sólidos válidos e sem interferência, com a válvula fechada e aberta; cotas externas da ficha; sentido das três forças; prévia no navegador do computador, em tamanho de computador e de celular.
+- **Não verificado:** celular real e desempenho. Curso, sede, cone e forças não têm fonte: são propostas, e a abertura é qualitativa.
+- **Não mudou:** app, motor Vulkan, Canvas 2D, compressor e BCCT. Sem APK nem merge.
+- **Próximo passo:** o proprietário escolher a proposta.

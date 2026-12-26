@@ -1,7 +1,7 @@
 /**
  * Cena da tela cheia em escala para o motor Vulkan: os mesmos equipamentos, medidas, estados e textos do Canvas 2D
  * (escala/conteudoEscala.ts), em metros. O compressor hermético é só um lugar na cena: quem o desenha e move, quadro a
- * quadro, é o motor nativo (mecanismo.hpp).
+ * quadro, é o motor nativo (mecanismo.hpp). O caminho da linha de líquido é próprio do Vulkan (arranjoVulkan.ts).
  */
 import {
   GEOMETRIA, circuitPathSampler, type AcessoriosComerciais, type CircuitDiagramState,
@@ -16,19 +16,21 @@ import {
 import { elementoDoAlvo } from '../canvas/alvosDoModelo';
 import { COR, TOKENS_ESCURO, codigoFase, indiceCorFluido, paletaFluido } from '../canvas/SimulatorColorTokens';
 import {
-  ALTURAS, CENTROS_VENTILADOR, CHAO, CONEXAO, CORPO, EIXO_COMPRESSOR, MUNDO, PECAS, sondasDe, tomadaDoPressostato, type CurvaTracado, type Tracado,
-  type Trecho,
+  ALTURAS, CENTROS_VENTILADOR, CHAO, CONEXAO, CORPO, EIXO_COMPRESSOR, MUNDO, PECAS, tomadaDoPressostato, type CurvaTracado, type Tracado, type Trecho,
 } from '../escala/arranjoEscala';
 import {
-  LARGURA_TUBO, NUCLEO, PASSO, TRECHOS, alertasEscala, alvosEscala, montarTabela, planoSemi, preencherTabela, rotulosEscala,
-  setasDe, tracadoDe, tubosFinosEscala, type Tabela,
+  LARGURA_TUBO, NUCLEO, PASSO, TRECHOS, alertasEscala, montarTabela, planoSemi, preencherTabela, tubosFinosEscala,
+  type RotuloEscala, type Tabela,
 } from '../escala/conteudoEscala';
 import type { EscolhaCompressor } from '../escala/telaEscala';
+import {
+  FILTRO, LINHA_LIQUIDO, LONGE, PESCADOR, VISOR, alvosDe, alvosDosAlertas, rotulosDe, setasDe, sondasDe, tracadoDe,
+} from './arranjoVulkan';
 import ATLAS from './atlasEscala.json';
 import type { CenaVulkan } from './cenaVulkan';
 import { ladoDeAlta, tabelasDoEscoamento } from './escoamentoCena';
 import { ORIGEM_COMPRESSOR, desenharCompressorEmCorte } from './equipamentosCena';
-import { MARCA, MATERIAL, Pintor, ampliar, corRgba, type Cor, type FormaCena, type Grupo } from './pintorCena';
+import { FORMA, MARCA, MATERIAL, Pintor, ampliar, corRgba, type Cor, type FormaCena, type Grupo } from './pintorCena';
 
 const T = TOKENS_ESCURO, PALETA = paletaFluido(T), PI = Math.PI;
 const CHAPADO = Object.freeze({ material: MATERIAL.CHAPADO }), METAL = Object.freeze({ material: MATERIAL.METAL });
@@ -303,16 +305,56 @@ function expansaoDeitada(): Grupo {  // a válvula fica na horizontal: um quarto
   return { ponto: (x, y) => [para.x - (y - de.y) * k, para.y + (x - de.x) * k], escala: k, giro: PI / 2 };
 }
 
-function pintarPecas(p: Pintor, linha: PlanoLinha, estado: CircuitDiagramState, hermetico: boolean) {
+/** Filtro e visor nasceram na vertical, com o fluxo para baixo: um quarto de volta leva o fluxo para a direita. */
+const pecaDeitada = (y: number, para: Ponto, k: number): Grupo => (
+  { ponto: (px, py) => [para.x + (py - y) * k, para.y - (px - GEOMETRIA.xEsquerda) * k], escala: k, giro: -PI / 2 });
+
+/** O tubo pescador à frente do líquido do tanque: o mesmo trecho do caminho, até perto do fundo. */
+function pintarPescador(p: Pintor, t: Tracado) {
+  const { x, fundo, topo } = PESCADOR, largura = LARGURA_TUBO.linha_liquido, y1 = t.pontos.find((q) => q.x === x)!.y;
+  const canto = t.pontos.find((q) => q.x === x)!.l, i = p.formas.findIndex((f) => f.marcas & MARCA.ESCOAMENTO && f.escalaMovimento >= canto);
+  const f = p.formas[i], l0 = canto - (fundo - y1), porMm = (f.tau[1] - f.tau[0]) / Math.hypot(f.g[2] - f.g[0], f.g[3] - f.g[1]);
+  for (const [cor, k] of COBRE) p.caixa(ret(x - (largura * k) / 2, topo, largura * k, fundo - topo), cor, 0, 0, CHAPADO);
+  p.formas.push({
+    ...f, g: [x, fundo, x, topo], marcas: f.marcas | MARCA.REPETE, escalaMovimento: l0, pivo: [0, 0],
+    tau: [f.tau[0] - porMm * (fundo - y1), f.tau[0] + porMm * (y1 - topo)],
+  });
+  p.identificar('tanque_liquido', () => p.caixa(ret(x - 26, topo - 10, 52, 34), '#94A3B8', 6, 0, METAL));  // conexão do pescador
+}
+
+/**
+ * Filtro secador e visor (docs/simulador-vulkan/27): a vista do técnico e, embaixo, o corte, que surge ao aproximar. A
+ * fase antes e depois do filtro, a umidade e a obstrução são as do cenário; o resto do desenho é ilustrativo.
+ */
+function pintarLinhaLiquido(p: Pintor, linha: PlanoLinha, t: Tabela) {
+  const { escala: k, centro: c, corte, comprimento, meiaAltura } = LINHA_LIQUIDO, tem = (id: IdPeca) => (linha.pecas.some((x) => x.id === id) ? 1 : 0);
+  const filtro = tem('filtro_secador'), visor = tem('visor_liquido');
+  if (!filtro && !visor) return;
+  const vapor = (trecho: Trecho) => { const i = t.trecho.indexOf(TRECHOS.indexOf(trecho)) + 4; return fracaoVaporVisual(t.fase[i], t.titulo[i]); };
+  const umido = linha.visor?.umido ? 1 : 0, ruim = linha.geadaFiltro ? 1 : 0;
+  for (const [y, emCorte] of [[c.y, 0], [corte, 1]]) {
+    p.forma({
+      tipo: FORMA.IMAGEM, g: [c.x, y, (comprimento / 2) * k, meiaAltura * k], marcas: MARCA.LINHA_LIQUIDO,
+      cor: [vapor('linha_liquido'), vapor('linha_liquido_apos_filtro'), umido, INVISIVEL_NO_APK_ANTIGO], cor2: [umido, ruim * 0.85, filtro, visor],
+      p: [0, emCorte, ruim, 0],
+    });
+  }
+}
+
+function pintarPecas(p: Pintor, linha: PlanoLinha, estado: CircuitDiagramState, hermetico: boolean, tab: Tabela) {
   const tem = (id: IdPeca) => linha.pecas.some((x) => x.id === id);
   const na = (id: IdAlvo, desenhar: () => void) => p.identificar(elementoDoAlvo(id).id, desenhar);
-  if (tem('tanque_liquido')) na('tanque_liquido', () => pintarTanque(p, linha.nivelTanque ?? 0.6));
-  if (tem('filtro_secador')) na('filtro_secador', () => {
-    p.grupo(naPeca(GEOMETRIA.yFiltro, { x: 3390, y: 1130 }, 1900), () => pintarFiltro(p));
-    const f = PECAS.filtro_secador, x = f.x + f.w / 2;
-    if (linha.geadaFiltro) pintarGeada(p, [{ x, y: f.y + 40 }, { x, y: f.y + f.h - 40 }], f.w * 0.52);
+  if (tem('tanque_liquido')) na('tanque_liquido', () => {
+    pintarTanque(p, linha.nivelTanque ?? 0.6);
+    pintarPescador(p, tracadoDe(hermetico));
   });
-  if (tem('visor_liquido')) na('visor_liquido', () => p.grupo(naPeca(GEOMETRIA.yVisor, { x: 3390, y: 900 }, 1150), () => pintarVisor(p, linha)));
+  // Estes dois desenhos simples ficam para o APK antigo: do 0.1.192 em diante, pintarLinhaLiquido os cobre
+  if (tem('filtro_secador')) na('filtro_secador', () => {
+    p.grupo(pecaDeitada(GEOMETRIA.yFiltro, FILTRO, 1500), () => pintarFiltro(p));
+    if (linha.geadaFiltro) pintarGeada(p, [{ x: FILTRO.x - 25, y: FILTRO.y }, { x: FILTRO.x + 25, y: FILTRO.y }], 52);
+  });
+  if (tem('visor_liquido')) na('visor_liquido', () => p.grupo(pecaDeitada(GEOMETRIA.yVisor, VISOR, 1150), () => pintarVisor(p, linha)));
+  pintarLinhaLiquido(p, linha, tab);
   if (tem('solenoide')) na('solenoide', () => p.grupo(naPeca(GEOMETRIA.ySolenoide, { x: 3390, y: 680 }, 1050), () => pintarSolenoide(p)));
   na('expansao', () => {
     p.grupo(expansaoDeitada(), () => pintarVET(p, linha, aberturaVET(estado.cenario, 0)));
@@ -365,8 +407,7 @@ function pintarSondas(p: Pintor, hermetico: boolean) {
   for (const s of sondasDe(hermetico)) {
     const e = s.etiqueta, id = elementoDoAlvo(`sonda_${s.id}`).id, [a, b] = s.contatos;
     p.identificar(id, () => {
-      const x = a.x - 92;
-      const haste = b ? [a.x, a.y, x, a.y, x, b.y, b.x, b.y, x, b.y, e.x, e.y] : [a.x, a.y, e.x, e.y];
+      const haste = b ? [a.x, a.y, a.x, e.y, b.x, e.y, b.x, b.y, b.x, e.y, e.x, e.y] : [a.x, a.y, e.x, e.y];
       for (let i = 0; i + 3 < haste.length; i += 2) {
         p.linha(haste[i], haste[i + 1], haste[i + 2], haste[i + 3], 2 * naTela(3), T.sonda.pino, { ...CHAPADO, marcas: MARCA.TELA });
       }
@@ -382,11 +423,11 @@ function pintarSondas(p: Pintor, hermetico: boolean) {
   }
 }
 
-function pintarTextos(p: Pintor, rotulos: ReturnType<typeof rotulosEscala>) {
+function pintarTextos(p: Pintor, rotulos: readonly RotuloEscala[]) {
   for (const r of rotulos) {
     p.rotulos.push({
       texto: r.medida ? `${r.texto} ${r.medida}` : r.texto, x: r.x, y: r.y, tamanho: 50 * r.k, alinhamento: r.lado, cor: corRgba(T.texto),
-      halo: true, ancora: { x: r.x, y: r.y }, longe: r.texto === 'Compressor',
+      halo: true, ancora: { x: r.x, y: r.y }, longe: LONGE.has(r.texto),
     });
   }
   const y = 1586, longe = { ...CHAPADO, marcas: MARCA.LONGE };
@@ -411,7 +452,7 @@ export function tabelaDaCena(estado: CircuitDiagramState, escolha: EscolhaCompre
 export function montarCenaEscala(estado: CircuitDiagramState, acessorios: AcessoriosComerciais, escolha: EscolhaCompressor): CenaVulkan {
   const hermetico = escolha === 'hermetico', p = new Pintor(), linha = planoLinha(estado, acessorios);
   const tab = tabelaDaCena(estado, escolha);
-  const alvos = alvosEscala(hermetico, linha, sondasDe(hermetico));
+  const alvos = alvosDe(hermetico, linha);
   const { evaporador: ev, condensador: co } = CORPO, sujo = estado.cenario.id === 'CONDENSADOR_SUJO';
   let volta = 0, formasAtras = 0;
 
@@ -454,7 +495,7 @@ export function montarCenaEscala(estado: CircuitDiagramState, acessorios: Acesso
     }
     pintarSetas(p, tab, hermetico);
     pintarCalor(p, tab);
-    pintarPecas(p, linha, estado, hermetico);
+    pintarPecas(p, linha, estado, hermetico, tab);
     if (!hermetico) {
       const plano = planoSemi(estado), c = CORPO.semi;
       // CAIXA_CORTE tem 0,366 de altura: aqui ela mede o que a tabela de medidas manda
@@ -474,9 +515,9 @@ export function montarCenaEscala(estado: CircuitDiagramState, acessorios: Acesso
       luva(CONEXAO.descarga.x - 4, CONEXAO.descarga.x + 16, CONEXAO.descarga.y, 20, 18);
     }
     p.circulo({ x: 0, y: 0 }, 30, '#FFFFFF', 0, { ...CHAPADO, cor: [1, 1, 1, INVISIVEL_NO_APK_ANTIGO], marcas: MARCA.ALVO });
-    pintarAlertas(p, alertasEscala(estado, hermetico, alvos));
+    pintarAlertas(p, alertasEscala(estado, hermetico, alvosDosAlertas(alvos)));
     pintarSondas(p, hermetico);
-    pintarTextos(p, rotulosEscala(estado, hermetico, linha));
+    pintarTextos(p, rotulosDe(estado, hermetico, linha));
     for (const a of alvos) p.area(elementoDoAlvo(a.id as IdAlvo).id, a.caixa);
   });
 

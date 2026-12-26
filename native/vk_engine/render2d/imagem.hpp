@@ -5,6 +5,8 @@
 #include <algorithm>
 #include <cmath>
 #include <cstdint>
+#include <cstring>
+#include <optional>
 #include <vector>
 
 #include "render2d/cena.hpp"
@@ -24,6 +26,28 @@ struct Region {
     std::uint32_t x = 0, y = 0, w = 0, h = 0;
 };
 
+/** Imagens do filtro secador e do visor (modelagem/linha_liquido/motor.py), para linha_liquido.glsl. */
+struct LiquidLinePictures {
+    std::uint32_t width = 0, height = 0;
+    std::vector<std::uint8_t> rgba;  // cor ja multiplicada pelo alfa
+    std::uint32_t dataWidth = 0, dataHeight = 0;
+    std::vector<std::uint8_t> data;  // normal x, normal z, espessura livre, grupo da peca: sem multiplicar
+    std::vector<std::uint8_t> field;  // campo-guia: largura e altura (uint32) e RGBA em meia precisao
+
+    [[nodiscard]] std::uint32_t fieldSide(std::size_t axis) const {
+        std::uint32_t v = 0;
+        if (field.size() >= 8) std::memcpy(&v, field.data() + axis * 4, sizeof(v));
+        return v;
+    }
+    [[nodiscard]] bool consistent() const {
+        const auto area = [](std::uint32_t w, std::uint32_t h) { return static_cast<std::size_t>(w) * h; };
+        const std::size_t cells = area(fieldSide(0), fieldSide(1));
+        return width > 1 && height > 1 && rgba.size() == area(width, height) * 4 && dataWidth > 1 && dataHeight > 1 &&
+               data.size() == area(dataWidth, dataHeight) * 4 && cells > 1 && cells < (1U << 24U) &&
+               field.size() == 8 + cells * 8;
+    }
+};
+
 struct Atlas {
     std::uint32_t width = 0, height = 0;
     std::vector<std::uint8_t> rgba;  // 4 bytes por pixel, cor ja multiplicada pelo alfa
@@ -32,11 +56,14 @@ struct Atlas {
     /** Recortes do compressor animado (mecanismo.hpp), 4 bytes por pixel, no lugar do mapa de pecas. */
     std::uint32_t maskWidth = 0, maskHeight = 0;
     std::vector<std::uint8_t> masks;
+    /** Opcional: sem elas, o filtro e o visor ficam no desenho simples da cena. */
+    std::optional<LiquidLinePictures> liquidLine;
 
     [[nodiscard]] bool consistent() const {
         const std::size_t pixels = static_cast<std::size_t>(width) * height;
         return pixels != 0 && rgba.size() == pixels * 4 && (ids.empty() || ids.size() == pixels) &&
-               masks.size() == static_cast<std::size_t>(maskWidth) * maskHeight * 4;
+               masks.size() == static_cast<std::size_t>(maskWidth) * maskHeight * 4 &&
+               (!liquidLine || liquidLine->consistent());
     }
 };
 

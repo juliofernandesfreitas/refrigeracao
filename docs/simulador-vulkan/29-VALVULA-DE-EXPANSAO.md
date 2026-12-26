@@ -1,0 +1,83 @@
+# 29 — Válvula de expansão TE2, bulbo e equalização externa
+
+**Situação (2026-12-26):** etapas A2 (concepção mecânica) e A3 (propostas gráficas) prontas **em prévia**, à espera da escolha do proprietário. Etapas B a E **não autorizadas**. Nada mudou no app, no motor Vulkan, no Canvas 2D, no compressor nem na BCCT.
+
+**Prévia interativa (privada do proprietário):** <https://claude.ai/artifact/KK44K7zWjMw14AVgkzGYQK>. Fonte em [`modelagem/vet/`](../../modelagem/vet/).
+
+**Autorização:** à pergunta "Começo pela VET TE2 com bulbo e equalização, em prévia?", o proprietário respondeu "Pode ser" (entrega 1 do [`28`](./28-SETE-COMPONENTES.md) §7). Vale só para a prévia.
+
+## 1. Referência
+
+Danfoss **TE2 068Z3445** (R404A/R507A, equalização externa), fichas AI556829249127en-000101 (corte da p. 11 e cotas da p. 16) e AI241486443133en-001404. Geometria própria; nenhum CAD, figura ou logotipo do fabricante entra no repositório.
+
+O corte da ficha é da T2, com equalização interna. Ele está em escala: 9,49 px/mm conferem com as cotas de 30, 35 e 50 mm. Na TE2, a câmara da mola é separada da saída e recebe a tomada externa; por isso o piso dessa câmara é **proposto** (P).
+
+## 2. Origem das medidas
+
+Lista completa, com origem por medida, em `PARAMETROS` de [`te2.py`](../../modelagem/vet/te2.py).
+
+| Origem | O que |
+|---|---|
+| Ficha (F) | 30, 35, 35, 54 e 34 mm do eixo às pontas; conexões de 3/8", 1/2" e 1/4"; bulbo de 50 × 14,5 mm |
+| Medido no corte (I) | Corpo, câmara, guia, haste, cartucho, filtro, parafuso, elemento, diafragma, capilar enrolado |
+| Estimado (E) | Espiras das molas, espessura do diafragma, porca e flange |
+| Proposto (P) | Curso de 0,9 mm, furo e aresta da sede, cone, guias da agulha, piso da câmara, tubo de sucção de 7/8", evaporador reduzido |
+
+## 3. Verificação dos sólidos
+
+- 27 grupos de peças na válvula e 9 no circuito, todos sólidos válidos.
+- Nenhuma interferência acima de 0,02 mm³, com a válvula fechada e aberta, dentro do circuito e entre circuito e válvula. Na posição aberta, diafragma e molas ficam fora da conta, porque se deformam.
+- Envoltória do corpo: x de −34,9 a 54,0; y de −20,5 a 34,0; z de −35,0 a 30,0 mm. Confere com as cotas (0,1 mm a menos na tampa).
+- Regiões de fluido separadas por cálculo sobre a seção: líquido, expandido, câmara de equalização e carga. A entrada chega à saída só pela sede; a câmara e a carga não tocam o escoamento.
+
+## 4. Propostas
+
+| Proposta | O que mostra | Imagem |
+|---|---|---|
+| **A · Sempre em corte** | Tudo cortado o tempo todo | ![A](propostas-29/a-corte.jpg) |
+| **B · Abre ao aproximar** | Fechado de longe; o corte aparece ao aproximar | ![B](propostas-29/b-abre.jpg) |
+| **C · Externa ao lado do corte** | Corte no circuito e válvula fechada ao lado, na mesma escala | ![C](propostas-29/c-lado.jpg) |
+
+**Recomendação: B**, a mesma ideia já escolhida no visor e no filtro.
+
+![Válvula em corte](propostas-29/valvula.jpg)
+![Orifício](propostas-29/orificio.jpg)
+
+## 5. O que se move e com que fundamento
+
+| Parte | Nível | Regra |
+|---|---|---|
+| Diafragma, apoio, haste, agulha e molas | Cinemático | Posição é função só da abertura e do ajuste |
+| Abertura | Ilustrativo, com sentido correto | carga − equalização − mola, **sem unidade**. Bulbo mais quente abre; pressão de equalização maior ou mola mais apertada fecha |
+| Escoamento | Ilustrativo | Caminho por Laplace sobre a seção; não é velocidade nem vazão |
+| Fim da evaporação no tubo | Ilustrativo | Recua quando o superaquecimento sobe |
+| Resposta do bulbo | Ilustrativo | Mais lenta que a da pressão; tempo escolhido para a tela |
+| Equalização e capilar | Só pressão | **Nenhum escoamento**; muda apenas o tom |
+
+A carga do bulbo tem cor própria (magenta). O refrigerante segue o padrão do simulador: vermelho no líquido de alta, azul na mistura e ciano no vapor de baixa.
+
+**Falta para um cálculo de verdade (etapa D):** área efetiva do diafragma, rigidez das molas, curso, curva de pressão da carga e constante de tempo do bulbo. Nada disso está nas fichas consultadas; exige fonte e ficha aprovada na BCCT.
+
+## 6. Como refazer
+
+A partir de `modelagem/`, com as pastas de saída já criadas (`M` malhas, `R` renders, `P` prévia):
+
+```bash
+python -m vet.gerar M verificar
+for v in fundo moveis fora det_fundo det_moveis circuito_corte circuito_fora; do python vet/render.py M R $v 28; done   # com o python do bpy
+python -m vet.campo M R P
+python -m vet.empacotar R P
+cp vet/previa/* P/
+```
+
+`requisitos.txt` mais `scipy` e `pillow`. Imagens geradas não são versionadas, salvo as desta página.
+
+## 7. Verificado e não verificado
+
+**Verificado:** sólidos, interferências e cotas (§3); sentido de cada força em toda a faixa dos controles (bulbo mais quente nunca fecha; equalização ou mola maior nunca abre) e soma das forças igual a zero; toque identifica a peça certa; prévia aberta no Chromium do computador em 1100 e 390 px de largura, sem rolagem lateral; `npm test` (1376 testes).
+
+**Não verificado:** celular real, FPS e calor. `npm run build` não foi rodado: nada em `src/` ou `native/` mudou.
+
+**Limites conhecidos:** a linha de equalização entra por trás do corpo, então a chegada dela à câmara não aparece no corte; o encontro do tubo de saída com o do evaporador tem um pequeno degrau de diâmetro.
+
+**Próximo passo:** o proprietário escolher a proposta e apontar correções. Depois, com autorização, a etapa B no motor Vulkan pelo arranjo próprio (`arranjoVulkan.ts`), sem mexer no Canvas 2D.

@@ -1,0 +1,111 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<title>Visor e filtro secador</title>
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="claude:search" content="Visão do técnico, interativa, do visor de líquido SGP 10s N e do filtro secador DML 083S para o simulador de refrigeração">
+<style>
+:root{--bg:#f3f5f8;--sup:#fff;--tx:#141a24;--tx2:#4b5768;--li:#d3dae4;--ac:#c8231f;--ac-tx:#fff;--foco:#0b62d6;color-scheme:light dark}
+@media (prefers-color-scheme:dark){:root{--bg:#0b0f16;--sup:#151b26;--tx:#eef2f8;--tx2:#a6b2c4;--li:#2b3546;--ac:#e8413b;--foco:#6db0ff}}
+:root[data-theme=light]{--bg:#f3f5f8;--sup:#fff;--tx:#141a24;--tx2:#4b5768;--li:#d3dae4;--ac:#c8231f;--foco:#0b62d6}
+:root[data-theme=dark]{--bg:#0b0f16;--sup:#151b26;--tx:#eef2f8;--tx2:#a6b2c4;--li:#2b3546;--ac:#e8413b;--foco:#6db0ff}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--tx);font:16px/1.5 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif}
+main{max-width:1240px;margin:auto;padding:12px 16px 48px}
+h1{font-size:1.45rem;line-height:1.2;margin:.3rem 0 .7rem;text-wrap:balance}
+h2{font-size:1.15rem;margin:0 0 .5rem}
+p{margin:.35rem 0;max-width:70ch}
+button,input{font:inherit;color:inherit}
+button{min-height:44px;padding:8px 14px;border:1px solid var(--li);border-radius:10px;background:var(--sup);cursor:pointer}
+button[aria-pressed=true]{background:var(--ac);border-color:var(--ac);color:var(--ac-tx);font-weight:600}
+:focus-visible{outline:3px solid var(--foco);outline-offset:2px}
+.fila{display:flex;flex-wrap:wrap;gap:8px}
+#abas{margin-bottom:10px}
+#palco{position:relative;height:min(58vh,620px);min-height:300px;border-radius:14px;overflow:hidden;background:#070a10}
+#palco canvas{position:absolute;inset:0;width:100%;height:100%;display:block}
+#sobre{touch-action:none;cursor:grab}
+#cam{position:absolute;right:10px;bottom:10px;display:flex;gap:6px}
+#cam button,#vista button{background:rgba(16,22,33,.82);color:#eef2f8;border-color:#3a475c}
+#cam button{min-width:44px;padding:8px}
+#vista{position:absolute;left:10px;bottom:10px;display:flex;gap:6px}
+#vista button[aria-pressed=true]{background:#eef2f8;color:#10151e}
+#oque{margin:8px 0 14px;color:var(--tx2)}
+.grade{display:grid;gap:14px;grid-template-columns:repeat(auto-fit,minmax(min(100%,330px),1fr));align-items:start}
+.painel{background:var(--sup);border:1px solid var(--li);border-radius:14px;padding:14px 16px;min-width:0}
+.campo{margin:12px 0}
+.campo>span,.campo label{display:flex;justify-content:space-between;gap:10px;font-weight:600;margin-bottom:4px}
+.campo output{font-weight:400;color:var(--tx2);text-align:right}
+input[type=range]{width:100%;height:44px;margin:0;accent-color:var(--ac)}
+dl{margin:.4rem 0 0;display:grid;grid-template-columns:auto 1fr;gap:4px 12px}
+dt{color:var(--tx2)}dd{margin:0}
+.rolar{overflow-x:auto}
+table{border-collapse:collapse;width:100%;font-variant-numeric:tabular-nums}
+th,td{text-align:left;padding:7px 10px 7px 0;border-bottom:1px solid var(--li);white-space:nowrap}
+td.l{white-space:normal}
+.am{display:inline-block;width:.8em;height:.8em;border-radius:50%;margin-right:.35em;vertical-align:-.05em}
+section{margin-top:26px}
+.nota{color:var(--tx2);font-size:.93rem}
+@media (max-width:480px){#cam{bottom:auto;top:10px;flex-direction:column}td:first-child:not(:only-child){white-space:normal}}
+#erro{position:absolute;inset:0;display:none;place-items:center;color:#eef2f8;padding:20px;text-align:center}
+@media (max-height:480px) and (orientation:landscape){#palco{height:82vh;min-height:240px}}
+</style>
+</head>
+<body>
+<main>
+<h1>Visor de líquido e filtro secador</h1>
+<div class="fila" id="abas" role="group" aria-label="Vista">
+<button data-p="2" aria-pressed="true">Visão do técnico</button>
+<button data-p="3" aria-pressed="false">Peças</button>
+</div>
+<div id="palco">
+<canvas id="gl"></canvas><canvas id="sobre" tabindex="0" role="img" aria-label="Linha de líquido com filtro secador e visor. Arraste para mover, use dois dedos ou a roda para aproximar, toque numa peça para identificá-la."></canvas>
+<div id="vista"><button data-v="visor" aria-pressed="true">Visor</button><button data-v="filtro" aria-pressed="false">Filtro</button><button data-v="linha" aria-pressed="false">Linha</button></div>
+<div id="cam"><button id="menos" aria-label="Afastar">−</button><button id="mais" aria-label="Aproximar">+</button><button id="pausa" aria-label="Pausar">❚❚</button></div>
+<div id="erro"></div>
+</div>
+<p id="oque"></p>
+<div class="grade">
+<div class="painel">
+<h2>Condição da linha</h2>
+<div class="fila" id="casos" role="group" aria-label="Condição"></div>
+<p id="caso" aria-live="polite"></p>
+</div>
+<div class="painel">
+<h2>Ajustes</h2>
+<div class="campo"><span>Refrigerante no visor</span><div class="fila" id="fase" role="group" aria-label="Fase no visor"><button data-f="0">Líquido</button><button data-f="1">Bifásico</button><button data-f="2">Vapor</button></div></div>
+<div class="campo"><label for="umid">Umidade que chega ao visor <output id="o-umid"></output></label><input type="range" id="umid" min="0" max="100"></div>
+<div class="campo"><label for="sat">Dessecante já usado <output id="o-sat"></output></label><input type="range" id="sat" min="0" max="100"></div>
+<div class="campo"><label for="obs">Sujeira retida <output id="o-obs"></output></label><input type="range" id="obs" min="0" max="100"></div>
+<div class="campo"><label for="vel">Velocidade da animação <output id="o-vel"></output></label><input type="range" id="vel" min="10" max="300"></div>
+<div class="campo" id="c-transp"><label for="transp">Transparência da carcaça <output id="o-transp"></output></label><input type="range" id="transp" min="0" max="100"><button id="auto" aria-pressed="true">Abrir ao aproximar</button></div>
+<div class="campo" id="c-expl"><label for="expl">Peças afastadas <output id="o-expl"></output></label><input type="range" id="expl" min="0" max="100"></div>
+<button id="nomes" aria-pressed="false">Mostrar nomes</button>
+</div>
+<div class="painel" id="ficha" aria-live="polite"><h2>Peça</h2><p>Toque numa peça do desenho para saber o nome, a função, o material e de onde vieram as medidas.</p></div>
+</div>
+<section>
+<h2>Como ler o visor</h2>
+<p>São duas leituras separadas. O <b>disco central</b> muda de cor com a umidade. O <b>que passa ao redor dele</b> mostra a fase. Um visor amarelo pode estar sem nenhuma bolha, e um visor com bolhas pode estar verde.</p>
+<p>Bolha no visor não prova falta de refrigerante. As causas citadas pelo fabricante são queda de pressão alta no filtro, falta de sub-resfriamento e falta de refrigerante no sistema. Meça antes de concluir.</p>
+<h2 style="margin-top:16px">Umidade que muda a cor (tipo N, ppm)</h2>
+<div class="rolar"><table><thead><tr><th>Refrigerante</th><th><i class="am" style="background:#1f9d3a"></i>Verde a 25 °C</th><th><i class="am" style="background:#e9c400"></i>Amarelo a 25 °C</th><th><i class="am" style="background:#1f9d3a"></i>Verde a 43 °C</th><th><i class="am" style="background:#e9c400"></i>Amarelo a 43 °C</th></tr></thead><tbody id="ppm"></tbody></table></div>
+<p class="nota">Ficha AI556919029172en-000201, p. 8. Entre os dois limites a cor é intermediária.</p>
+</section>
+<section>
+<h2>O que é fiel e o que é só desenho</h2>
+<div class="rolar"><table><tbody>
+<tr><td>Medidas externas</td><td class="l">Do catálogo, conferidas com o CAD do fabricante.</td></tr>
+<tr><td>Interior do visor</td><td class="l">Vidro, etiqueta e disco medidos no CAD. Câmara, guia e suporte inferidos do corte da ficha. Mola estimada.</td></tr>
+<tr><td>Interior do filtro</td><td class="l">Inferido do corte em escala do catálogo. A forma da mola vista de frente é proposta minha.</td></tr>
+<tr><td>Movimento do refrigerante</td><td class="l">Ilustrativo. Segue o caminho certo entre as peças, mas não calcula velocidade, pressão nem título.</td></tr>
+<tr><td>Cores do fluido</td><td class="l">Padrão do simulador para alta pressão: líquido vermelho, vapor laranja. O líquido real é quase transparente.</td></tr>
+<tr><td>Umidade, sujeira e dessecante</td><td class="l">Ilustrativos. Os controles não representam ppm nem gramas.</td></tr>
+</tbody></table></div>
+<p class="nota">Referências: Danfoss SGP 10s N (014L0182) e DML 083S (023Z5058). Desenho próprio, sem vínculo com o fabricante nem aprovação dele.</p>
+</section>
+</main>
+<script src="campo.js"></script>
+<script src="cena.js"></script>
+</body>
+</html>

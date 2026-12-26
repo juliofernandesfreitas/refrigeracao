@@ -18,6 +18,7 @@ import { codificarCena, montarCenaVulkan, paraBase64, type CenaVulkan } from './
 import { Pintor, ampliar } from './pintorCena';
 import { montarCenaEscala } from './cenaEscala';
 import { textosDoDesenho } from '../escala/textosPeca';
+import { textosDaLinhaLiquido } from './arranjoVulkan';
 import type { EscolhaCompressor } from '../escala/telaEscala';
 import type { CartaoVulkan, EventoPocVulkan, PedidoInspecaoVulkan } from './ponteVulkan';
 
@@ -45,7 +46,7 @@ export function cartaoDaPeca(parte: string, estado: CircuitDiagramState, acessor
         text: s.texto,
       })),
       ...(info.aviso ? [{ label: 'Atenção', text: info.aviso }] : []),
-      ...(escala ? textosDoDesenho(alvo, escala).map((t) => ({ label: t.rotulo, text: t.texto })) : []),
+      ...(escala ? [...textosDoDesenho(alvo, escala), ...textosDaLinhaLiquido(alvo)].map((t) => ({ label: t.rotulo, text: t.texto })) : []),
     ];
   const cinematico = (parte === 'compressor' && cena.compressorAnimado !== undefined) || cena.formas.some((f) => f.movimento && daPeca(cena.partes[f.parte - 1], parte)
     && cena.movimentos[f.movimento - 1].fidelidade.nivel === 'cinematico');

@@ -304,7 +304,7 @@ A BMA450 foi escolhida por ter capacidade próxima à do compressor (13,6 kW em 
 
 **Como funciona**
 
-- **Escala:** posições em milímetros em `src/ui/simulador/escala/arranjoEscala.ts`; medidas, fonte e classe em `medidas.ts`. Nenhum equipamento é aumentado; só os tubos têm o dobro da grossura.
+- **Escala:** posições em milímetros em `src/ui/simulador/escala/arranjoEscala.ts`; medidas, fonte e classe em `medidas.ts`. Nenhum equipamento é aumentado; só os tubos têm o dobro da grossura. Exceção, só no Vulkan: filtro secador e visor, 1,8× ([`27`](./27-VISOR-E-FILTRO.md) §11).
 - **Sempre deitada:** com o celular em pé ou o giro travado, a tela é girada 90° e o toque acompanha.
 - **Toque:** a câmera aproxima e centraliza; compressor, fluido e ventiladores não param nem recomeçam. Pinça, arrasto e "Circuito inteiro" também funcionam.
 - **Compressor hermético:** cada peça é posta pelo ângulo do virabrequim (WebGL2), sem sequência de quadros. Velocidade de 0,05 a 8 voltas por segundo; pausado, gira à mão. Refrigerante, óleo e nomes ligam e desligam.

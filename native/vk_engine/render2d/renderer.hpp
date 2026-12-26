@@ -116,7 +116,8 @@ private:
     bool cacheSaved_ = false;
 
     Picture texture_;
-    std::array<Picture, 2> pictures_;
+    static constexpr std::size_t kPictures = 5;
+    std::array<Picture, kPictures> pictures_;
     VkSampler sampler_ = VK_NULL_HANDLE;
     VkBuffer instances_ = VK_NULL_HANDLE;
     VmaAllocation instancesAlloc_ = VK_NULL_HANDLE;

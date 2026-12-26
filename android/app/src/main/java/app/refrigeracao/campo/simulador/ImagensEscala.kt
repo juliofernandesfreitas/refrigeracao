@@ -7,7 +7,8 @@ import java.nio.ByteBuffer
 
 /**
  * Imagens do circuito em escala: o atlas de cor dos equipamentos e do compressor, e os recortes das pecas moveis
- * (geradas por modelagem/movel/atlas.py). Os nomes e os lugares de cada figura vem na cena.
+ * (geradas por modelagem/movel/atlas.py). A linha de liquido (filtro secador e visor) sai de
+ * modelagem/linha_liquido/motor.py. Os nomes e os lugares de cada figura vem na cena.
  */
 object ImagensEscala {
     private const val PASTA = "cenas"
@@ -15,7 +16,9 @@ object ImagensEscala {
     private val NOME = Regex("[a-z0-9-]{1,40}")
 
     class Imagem(val pixels: ByteArray, val largura: Int, val altura: Int)
-    class Dados(val cores: Imagem, val mascaras: Imagem)
+    /** Filtro secador e visor: cor, dados da superficie e campo-guia. */
+    class Linha(val cores: Imagem, val dados: Imagem, val campo: ByteArray)
+    class Dados(val cores: Imagem, val mascaras: Imagem, val linha: Linha?)
 
     fun nomeValido(nome: String): Boolean = NOME.matches(nome)
 
@@ -23,16 +26,29 @@ object ImagensEscala {
     fun carregar(assets: AssetManager, nome: String): Dados? {
         if (!nomeValido(nome)) return null
         return try {
-            Dados(ler(assets, nome) ?: return null, ler(assets, "$nome-mascaras") ?: return null)
+            Dados(ler(assets, nome) ?: return null, ler(assets, "$nome-mascaras") ?: return null,
+                carregarLinha(assets, "$nome-linha"))
         } catch (_: java.io.IOException) {
             null
         }
     }
 
-    private fun ler(assets: AssetManager, nome: String): Imagem? {
+    /** `null` = o motor fica com o desenho simples das duas pecas. */
+    private fun carregarLinha(assets: AssetManager, nome: String): Linha? = try {
+        val cores = ler(assets, nome)
+        val dados = ler(assets, "$nome-dados", multiplicar = false)
+        if (cores == null || dados == null) null
+        else Linha(cores, dados, assets.open("$PASTA/$nome-campo.bin").use { it.readBytes() })
+    } catch (_: java.io.IOException) {
+        null
+    }
+
+    /** `multiplicar`: cor pelo alfa. Falso quando os quatro canais sao numeros independentes. */
+    private fun ler(assets: AssetManager, nome: String, multiplicar: Boolean = true): Imagem? {
         val opcoes = BitmapFactory.Options().apply {
             inScaled = false
-            inPreferredConfig = Bitmap.Config.ARGB_8888  // pre-multiplicado, na ordem R, G, B, A
+            inPreferredConfig = Bitmap.Config.ARGB_8888  // na ordem R, G, B, A
+            inPremultiplied = multiplicar
         }
         val imagem = assets.open("$PASTA/$nome.webp").use { BitmapFactory.decodeStream(it, null, opcoes) } ?: return null
         try {

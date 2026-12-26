@@ -32,7 +32,8 @@ export const CONEXAO = Object.freeze({
   descarga: Object.freeze({ x: EIXO_COMPRESSOR + 171, y: CHAO - 74 }),
 });
 
-const X_SUCCAO = 200, X_DESCARGA = 1200, X_LIQUIDO = 3390;
+const X_SUCCAO = 200, X_DESCARGA = 1200;
+export const X_LIQUIDO = 3390;
 /** Recuo das curvas da serpentina e da moldura do gabinete. */
 export const RECUO_CURVA = 135, MOLDURA = 34;
 const PASSES = [95, 206, 317, 429, 540].map((y) => y / 635);
@@ -102,7 +103,8 @@ function serpentina(c: Retangulo, ys: readonly number[], entraPelaDireita: boole
 
 const p = (x: number, y: number): Ponto => ({ x, y });
 
-function montar(hermetico: boolean): Tracado {
+/** `outros`: trechos com caminho próprio (o Vulkan muda a linha de líquido: native/arranjoVulkan.ts). */
+export function montarTracado(hermetico: boolean, outros: Partial<Record<Trecho, readonly Ponto[]>> = {}): Tracado {
   const { evaporador: ev, condensador: co } = CORPO, ye = ALTURAS.evaporador, yc = ALTURAS.condensador;
   const semi = CORPO.semi;
   const trechos: readonly (readonly [Trecho, readonly Ponto[]])[] = [
@@ -120,8 +122,8 @@ function montar(hermetico: boolean): Tracado {
   ];
   const pontos: PontoTracado[] = [], faixa = {} as Record<Trecho, readonly [number, number]>;
   let l = 0;
-  for (const [trecho, lista] of trechos) {
-    const inicio = l;
+  for (const [trecho, padrao] of trechos) {
+    const inicio = l, lista = outros[trecho] ?? padrao;
     lista.forEach((q, i) => {
       if (i === 0) { pontos.push({ ...q, l, trecho }); return; }
       const de = lista[i - 1], dist = Math.hypot(q.x - de.x, q.y - de.y), n = Math.max(1, Math.ceil(dist / 24));
@@ -139,8 +141,8 @@ function montar(hermetico: boolean): Tracado {
   return Object.freeze({ curvas: Object.freeze(curvas), pontos: Object.freeze(pontos.map((x) => Object.freeze(x))), total: l, faixa: Object.freeze(faixa) });
 }
 
-export const TRACADO_HERMETICO = montar(true);
-export const TRACADO_SEMI = montar(false);
+export const TRACADO_HERMETICO = montarTracado(true);
+export const TRACADO_SEMI = montarTracado(false);
 
 const SEGMENTOS: Readonly<Record<Trecho, readonly PipeSegment[]>> = Object.freeze({
   descarga: ['descarga'],

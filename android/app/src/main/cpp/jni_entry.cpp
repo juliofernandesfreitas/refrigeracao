@@ -143,7 +143,8 @@ std::string utf8(JNIEnv* env, jstring value) {
 REFSIM_JNI(jlong, nativePocCreate)
 (JNIEnv* env, jobject, jbyteArray vertex, jbyteArray fragment, jstring cachePath, jboolean validation,
  jbyteArray scene, jbyteArray sceneLandscape, jbyteArray colors, jint width, jint height, jbyteArray masks,
- jint maskWidth, jint maskHeight) {
+ jint maskWidth, jint maskHeight, jbyteArray lineColors, jint lineWidth, jint lineHeight, jbyteArray lineData,
+ jint lineDataWidth, jint lineDataHeight, jbyteArray lineField) {
     if (engineAlive.exchange(true)) return 0;
     try {
         auto created = std::make_unique<PocSession>();
@@ -156,6 +157,18 @@ REFSIM_JNI(jlong, nativePocCreate)
             atlas->maskWidth = static_cast<std::uint32_t>(maskWidth);
             atlas->maskHeight = static_cast<std::uint32_t>(maskHeight);
             atlas->masks = bytesOf(env, masks);
+            if (lineColors != nullptr && lineData != nullptr && lineField != nullptr) {
+                refsim::render2d::LiquidLinePictures line;
+                line.width = static_cast<std::uint32_t>(lineWidth);
+                line.height = static_cast<std::uint32_t>(lineHeight);
+                line.rgba = bytesOf(env, lineColors);
+                line.dataWidth = static_cast<std::uint32_t>(lineDataWidth);
+                line.dataHeight = static_cast<std::uint32_t>(lineDataHeight);
+                line.data = bytesOf(env, lineData);
+                line.field = bytesOf(env, lineField);
+                if (line.consistent()) atlas->liquidLine = std::move(line);
+                else __android_log_print(ANDROID_LOG_WARN, kLogTag, "Imagens do filtro e do visor recusadas: desenho simples");
+            }
             if (atlas->consistent()) created->atlas = std::move(atlas);
         }
         if (!readScene(env, scene, created->atlas, config.scene) ||

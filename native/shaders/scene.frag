@@ -137,6 +137,7 @@ vec3 fluido(vec3 color, float along, float lado, float raio, float comprimento, 
 }
 
 #include "escoamento.glsl"
+#include "linha_liquido.glsl"
 
 /** O ponto do tubo em `u` (0 a 1 ao longo do pedaco) e `s` (lado). */
 vec4 trecho(float u, float s, float raio, float baixo, int marcas) {
@@ -290,6 +291,16 @@ void main() {
         if ((marks & 1024) != 0) {  // contorno da peca escolhida (selecao.hpp)
             if (!naDivisa(int(inStyle.z))) discard;
             outColor = inColor;
+            return;
+        }
+        if ((marks & 524288) != 0) {  // filtro secador e visor (linha_liquido.glsl); a cor e o recorte levam o estado
+            float escala = inGeom.z * 1000.0 / 160.0;  // a forma cobre 320 mm da peca
+            li = Linha(inColor.r, inColor.g, inColor.b, inColor2.x, inColor2.y, inShape.z, inColor2.z > 0.5, inColor2.w > 0.5,
+                       clamp((pc.camera.xy - inGeom.xy) * vec2(2.5, -2.5), -0.7, 0.7), 0.0, 1.0, 0.0, 0.0,
+                       16.2 * pc.extra.x / escala);
+            vec2 q = (inWorld - inGeom.xy) * vec2(1000.0, -1000.0) / escala + vec2(128.0, 0.0);
+            outColor = linhaLiquido(q, escala, inShape.y > 0.5, pc.halo.rgb);
+            if (outColor.a <= 0.0) discard;
             return;
         }
         vec4 pixelDaImagem = texture(imagens, inUv);
