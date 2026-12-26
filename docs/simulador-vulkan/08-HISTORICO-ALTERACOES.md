@@ -686,3 +686,11 @@ O proprietário autorizou só a análise documental e geométrica do Maneurop MT
 - **Verificado:** montagem 191 aprovada; APK baixado e conferido (`versionCode` 191, mesma assinatura do 0.1.190, biblioteca nativa presente); SHA-256 `8c4623d5baa5758659bc1575177802c1daf66a04e5376e139d874ba38c951b42`.
 - **Não verificado:** instalação e uso no aparelho.
 - **Próximo passo:** relato do proprietário no S25 Ultra, e o que mais ele quer ver ao tocar no tubo.
+
+---
+
+## [Teste do proprietário no APK 0.1.191] — 2026-12-26
+
+- **Relato do proprietário, depois da publicação e do roteiro de teste:** "Deu certo".
+- **Não detalhado no relato:** cada item do roteiro em separado, fluidez, FPS, memória e calor. Nada disso foi medido.
+- **Próximo passo:** o que mais mostrar ao tocar no tubo (o pedido dizia que líquido e vapor era só um exemplo); a definir pelo proprietário.
