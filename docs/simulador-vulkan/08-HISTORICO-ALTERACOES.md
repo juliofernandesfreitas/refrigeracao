@@ -859,3 +859,13 @@ O proprietário autorizou só a análise documental e geométrica do Maneurop MT
 - **Não verificado:** aparelho.
 - **Não mudou:** motor, app, Canvas 2D e BCCT.
 - **Próximo passo:** o proprietário escolher entre as propostas A e B.
+
+---
+
+## [APKs 0.1.195 e 0.1.196 publicados] — 2026-12-26
+
+- **Autorização do proprietário:** "Pode publicar tudo junto quando passar" (0.1.195) e "Pode publicar o 0.1.196 também quando terminar".
+- **Feito:** PR 185 (`7ea3638`): navegação nova, tamanho dos trocadores, separador, acumulador e reservatório. PR 187 (`c3cc334`): seguir o refrigerante e mapa pequeno.
+- **Verificado:** CI aprovada nos dois; APKs baixados, com a versão certa, a mesma assinatura do 0.1.194 e as miniaturas das peças dentro.
+- **Não verificado:** S25 Ultra.
+- **Próximo passo:** teste do proprietário; depois, comparar o normal com o defeito, com autorização.
