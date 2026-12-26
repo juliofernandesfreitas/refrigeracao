@@ -51,6 +51,7 @@ export function useAberturaVulkan({ estado, acessorios, titulo, cliente, escala 
   const escalaAtual = useRef(escala);
   escalaAtual.current = escala;
   const compressorEmEscala = escala?.compressor ?? null;
+  const pecas = escala?.pecas ?? null;
   const pedido = () => (escala && acessorios
     ? pedidoEmEscala(estado, acessorios, escala, titulo, window.matchMedia('(prefers-reduced-motion: reduce)').matches)
     : pedidoDoSimulador(estado, acessorios, tema, titulo));
@@ -67,7 +68,7 @@ export function useAberturaVulkan({ estado, acessorios, titulo, cliente, escala 
     };
   }, []);
 
-  // Com a tela aberta, o que mudar na montagem, no cenário, no título ou no tema vai para o motor.
+  // Com a tela aberta, o que mudar na montagem, no cenário, nas peças, no título ou no tema vai para o motor.
   useEffect(() => {
     if (!aberta) return;
     try {
@@ -76,7 +77,7 @@ export function useAberturaVulkan({ estado, acessorios, titulo, cliente, escala 
     } catch {
       // A cena nova não coube no formato: fica a anterior.
     }
-  }, [aberta, estado, acessorios, tema, titulo, compressorEmEscala]);
+  }, [aberta, estado, acessorios, tema, titulo, compressorEmEscala, pecas]);
 
   const abrir = async () => {
     definirFalha('');

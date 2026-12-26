@@ -800,3 +800,13 @@ O proprietário autorizou só a análise documental e geométrica do Maneurop MT
 - **Verificado:** APK baixado, com a mesma assinatura do 0.1.192, o motor e as imagens novas dentro.
 - **Não verificado:** S25 Ultra.
 - **Decisão sobre as próximas peças:** separador de óleo, acumulador de sucção e reservatório ficam na câmara fria, sem segunda montagem ([`28`](./28-SETE-COMPONENTES.md) §7), com opção no menu para ligar e desligar. O menu será feito por outra sessão, em branch própria; o desenho, nesta frente, com prévia antes do motor.
+
+## [Menu "Peças": acumulador de sucção e separador de óleo] — 2026-12-26
+
+- **Pedido do proprietário:** opção de ligar e desligar as duas peças na câmara fria em escala no Vulkan; só o menu e a escolha, porque o desenho é de outra sessão. Branch `feat/menu-pecas-vulkan`, a partir da `main`.
+- **Feito:** menu "Peças" com quatro opções (padrão: as duas ligadas), escolha guardada no aparelho (`src/ui/simulador/native/pecasOpcionais.ts`) e entregue ao desenho no campo `pecas` de `EscalaVulkan`. O menu não muda `vm.acessorios` nem os perfis.
+- **Verificado:** `npm test` 1393/1393, `npm run build` e HTML offline.
+- **Não verificado:** aparelho (o menu nativo não foi visto em execução).
+- **Não mudou:** BCCT, Canvas 2D, motor nativo, Android.
+- **Autorização do proprietário para publicar:** depois de avisado de que o menu ainda não muda o desenho, respondeu "Tá, adiciona o menu primeiro". Entrada 0.1.194 em `novidades.ts`; PR 186 para a `main`.
+- **Próximo passo:** o desenho das peças ler `pecas`.
