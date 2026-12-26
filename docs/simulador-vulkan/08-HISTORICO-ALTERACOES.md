@@ -747,3 +747,14 @@ O proprietário autorizou só a análise documental e geométrica do Maneurop MT
 - **Não verificado:** celular real, FPS, calor, memória e bitola da linha.
 - **Não mudou:** Canvas 2D, compressor e BCCT. Sem APK nem merge.
 - **Próximo passo:** autorização do proprietário para um APK de teste.
+
+---
+
+## [Válvula de expansão TE2, bulbo e equalização: prévia] — 2026-12-26
+
+- **Autorização do proprietário:** "Pode ser" à entrega 1 em prévia ([`28`](./28-SETE-COMPONENTES.md) §7). Só no Vulkan; o Canvas 2D não muda.
+- **Feito:** modelo paramétrico próprio em `modelagem/vet/`, com origem em cada medida; circuito reduzido com evaporador, sucção, bulbo, capilar e linha de equalização; prévia interativa com três propostas ([`29`](./29-VALVULA-DE-EXPANSAO.md)).
+- **Verificado:** sólidos válidos e sem interferência, com a válvula fechada e aberta; cotas externas da ficha; sentido das três forças; prévia no navegador do computador, em tamanho de computador e de celular.
+- **Não verificado:** celular real e desempenho. Curso, sede, cone e forças não têm fonte: são propostas, e a abertura é qualitativa.
+- **Não mudou:** app, motor Vulkan, Canvas 2D, compressor e BCCT. Sem APK nem merge.
+- **Próximo passo:** o proprietário escolher a proposta.

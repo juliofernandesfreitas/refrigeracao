@@ -91,7 +91,7 @@ A tela em escala usa arquivos comuns aos dois desenhos: `arranjoEscala.ts`, `con
 
 - **Não se editam** `src/ui/simulador/canvas/` nem o que o Canvas usa em `escala/`.
 - **Arranjo próprio do Vulkan** em `src/ui/simulador/native/`: parte do comum e troca só o necessário (bulbo em trecho horizontal, peças novas).
-- **Vale também para o visor e o filtro:** o [`27`](./27-VISOR-E-FILTRO.md) §9.1 previa mudar `arranjoEscala.ts`; o trecho deitado deve entrar pelo arranjo próprio.
+- **Vale também para o visor e o filtro:** o [`27`](./27-VISOR-E-FILTRO.md) §9.1 previa mudar `arranjoEscala.ts`; o trecho deitado entrou pelo arranjo próprio, já existente em `src/ui/simulador/native/arranjoVulkan.ts` ([`27`](./27-VISOR-E-FILTRO.md) §11).
 - **Mecanismos** em módulos novos de `src/mecanismos/`, como funções do estado, fora da interface.
 - **Modelo técnico:** só acréscimos, sem renomear identificador. O Canvas não pode mudar de aparência, e isso será conferido por comparação de imagens.
 - **APK antigo** ignora o que não conhece; o desenho novo exige APK novo, com autorização.
@@ -102,7 +102,7 @@ A tela em escala usa arquivos comuns aos dois desenhos: `arranjoEscala.ts`, `con
 |---|---|---|
 | VET, bulbo e equalização | TE2 068Z3445 | Mesmo fluido e equalização da câmara fria; corte disponível |
 | Solenoide | EVR 6 (pilotada) e EVR 3 (ação direta), para mostrar a diferença | As duas têm corte e medidas na mesma ficha |
-| Reservatório | O tanque horizontal de 17 l já em escala, com pescador proposto | Mantém a unidade de referência ([`26`](./26-REAVALIACAO-GRAFICA.md)) |
+| Reservatório | O tanque horizontal de 17 l já em escala; no Vulkan, a saída já é por tubo pescador ([`27`](./27-VISOR-E-FILTRO.md) §11) | Mantém a unidade de referência ([`26`](./26-REAVALIACAO-GRAFICA.md)) |
 | Acumulador | Sanhua série P, tamanho a definir | Única fonte com medidas internas |
 | Separador | OUB 4, com os detalhes do corte da ficha | OUB 1 parece pequeno; confirmar em L7 |
 
@@ -146,4 +146,6 @@ As entregas 4 e 5 pedem antes uma **segunda montagem em escala** no Vulkan (prop
 **Verificado:** fichas principais lidas; dois CAD abertos no OCCT; páginas da TE2 068Z3445 e da EVR 6 e ficha do EVR consultadas; código lido na branch.
 **Não verificado:** medidas internas, licenças, desempenho e qualquer comportamento em tela.
 
-**Próximo passo:** o proprietário aprovar os modelos-base (§6) e a entrega 1, começando pela A2 e A3 da VET em prévia.
+**Autorização (2026-12-26):** o proprietário respondeu "Pode ser" à entrega 1 em prévia, com os modelos-base do §6. A2 e A3 da VET, do bulbo e da equalização estão no [`29`](./29-VALVULA-DE-EXPANSAO.md).
+
+**Próximo passo:** ele escolher a proposta da entrega 1. As entregas 2 a 5 e as etapas B a E seguem sem autorização.
