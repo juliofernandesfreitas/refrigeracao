@@ -59,6 +59,8 @@ O modo Ao vivo no Vulkan segue **adiado sem data**.
 
 **2026-12-26, sete componentes** (VET, bulbo, equalização, acumulador, separador de óleo, reservatório e solenoide): inventário, lacunas e plano no [`28`](./28-SETE-COMPONENTES.md). **A mudança vale só para o Vulkan; o Canvas 2D não muda.** Entrega 1 (VET TE2, bulbo e equalização): proposta B integrada ao motor na branch `feat/simulador-vulkan` ([`29`](./29-VALVULA-DE-EXPANSAO.md) §8), sem APK, merge nem teste em aparelho.
 
+**2026-12-26, menu "Peças"** (acumulador de sucção e separador de óleo, ligar e desligar): só o menu e a escolha, na branch `feat/menu-pecas-vulkan`; o desenho ainda precisa ler o campo `pecas` de `EscalaVulkan`. Juntar à `main` só depois do desenho ([`08`](./08-HISTORICO-ALTERACOES.md)).
+
 ---
 
 ## 4. Branch e Commit de Referência

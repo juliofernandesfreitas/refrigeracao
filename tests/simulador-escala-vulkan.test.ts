@@ -17,6 +17,7 @@ import { montarCenaEscala } from '../src/ui/simulador/native/cenaEscala';
 import { codificarCena } from '../src/ui/simulador/native/cenaVulkan';
 import { PASSO_ESCOAMENTO } from '../src/ui/simulador/native/escoamentoCena';
 import { cartaoDaPeca } from '../src/ui/simulador/native/inspecaoVulkan';
+import { PECAS_PADRAO } from '../src/ui/simulador/native/pecasOpcionais';
 import { aplicarEscolha, estadoEmEscala, pedidoEmEscala, type EscalaVulkan } from '../src/ui/simulador/native/pedidoEscala';
 import { FORMA, MARCA } from '../src/ui/simulador/native/pintorCena';
 
@@ -28,7 +29,8 @@ const estado = (cenario: DiagnosticScenarioId, c: EscolhaCompressor) => estadoEm
 const cena = (cenario: DiagnosticScenarioId = 'NORMAL', c: EscolhaCompressor = 'hermetico') => montarCenaEscala(estado(cenario, c), acessorios, c);
 
 const escala = (c: EscolhaCompressor = 'hermetico'): EscalaVulkan => ({
-  compressor: c, cenarios: CENARIOS.map((id) => ({ id, nome: `Cenário ${id}` })), aoEscolherCompressor: vi.fn(), aoEscolherCenario: vi.fn(),
+  compressor: c, cenarios: CENARIOS.map((id) => ({ id, nome: `Cenário ${id}` })), pecas: PECAS_PADRAO,
+  aoEscolherCompressor: vi.fn(), aoEscolherCenario: vi.fn(), aoEscolherPecas: vi.fn(),
 });
 
 describe('cena em escala no Vulkan', () => {
@@ -264,7 +266,9 @@ describe('controles da tela em escala', () => {
   it('leva os cenários, os compressores e as velocidades do Canvas 2D', () => {
     const p = pedidoEmEscala(estado('FALTA_DE_GAS', 'semi_hermetico'), acessorios, escala('semi_hermetico'), 'Título', false);
     const t = p.fullScreen!;
-    expect(t.menus.map((m) => [m.id, m.value, m.options.length])).toEqual([['cenario', 'FALTA_DE_GAS', CENARIOS.length], ['compressor', 'semi_hermetico', 2]]);
+    expect(t.menus.map((m) => [m.id, m.value, m.options.length])).toEqual([
+      ['cenario', 'FALTA_DE_GAS', CENARIOS.length], ['compressor', 'semi_hermetico', 2], ['pecas', 'acumulador_e_separador', 4],
+    ]);
     expect(t.speeds.map((v) => v.name)).toEqual(['Didático', 'Lento', 'Natural', 'Rápido']);
     for (const v of [t.speed, ...t.speeds.map((x) => x.speed)]) {
       expect(v).toBeGreaterThanOrEqual(t.minSpeed);

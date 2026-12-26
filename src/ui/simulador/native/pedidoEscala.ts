@@ -8,6 +8,7 @@ import { circuitoDoExplorador, type EstadoSimulador } from '../SimulatorViewMode
 import { montarCenaEscala, tabelaDaCena } from './cenaEscala';
 import { codificarCena, paraBase64 } from './cenaVulkan';
 import { estadosDoCaminho } from './escoamentoCena';
+import { OPCOES_PECAS, idDasPecas, type PecasOpcionais } from './pecasOpcionais';
 import type { EstadosVulkan, MenuVulkan, PedidoSimuladorVulkan } from './ponteVulkan';
 
 export const COMPRESSORES_EM_ESCALA = Object.freeze([
@@ -22,8 +23,11 @@ export function estadoEmEscala(vm: EstadoSimulador, escolha: EscolhaCompressor):
 export interface EscalaVulkan {
   readonly compressor: EscolhaCompressor;
   readonly cenarios: readonly { readonly id: DiagnosticScenarioId; readonly nome: string }[];
+  /** Acumulador de sucção e separador de óleo ligados ou desligados no desenho. */
+  readonly pecas: PecasOpcionais;
   readonly aoEscolherCompressor: (c: EscolhaCompressor) => void;
   readonly aoEscolherCenario: (id: DiagnosticScenarioId) => void;
+  readonly aoEscolherPecas: (p: PecasOpcionais) => void;
 }
 
 /** Aplica a escolha feita num menu nativo; o que não estiver nas opções é ignorado. */
@@ -34,6 +38,9 @@ export function aplicarEscolha(e: EscalaVulkan, menu: string, opcao: string): vo
   } else if (menu === 'cenario') {
     const c = e.cenarios.find((x) => x.id === opcao);
     if (c) e.aoEscolherCenario(c.id);
+  } else if (menu === 'pecas') {
+    const o = OPCOES_PECAS.find((x) => x.id === opcao);
+    if (o) e.aoEscolherPecas(o.pecas);
   }
 }
 
@@ -59,6 +66,7 @@ export function pedidoEmEscala(estado: CircuitDiagramState, acessorios: Acessori
       menus: [
         menu('cenario', 'Cenário', estado.cenario.id, escala.cenarios),
         menu('compressor', 'Compressor', escala.compressor, COMPRESSORES_EM_ESCALA),
+        menu('pecas', 'Peças', idDasPecas(escala.pecas), OPCOES_PECAS),
       ],
       speeds: VELOCIDADES.map((v) => ({ name: v.nome, speed: v.rps })),
       speed: RPS_PADRAO,
