@@ -51,8 +51,7 @@ export const APK_COM_VISUALIZADOR = 139;
 
 /**
  * Primeiro APK oficial com o motor Vulkan que desenha a cena atual (ao mudar VERSAO_CENA, subir junto).
- * 186 é PROVISÓRIO (cena 3, ainda não publicada): antes de integrar à main, trocar pelo número da montagem
- * que vai levar o motor novo.
+ * 186 traz a cena 4. Antes de integrar à main, conferir se é mesmo o número da próxima montagem.
  */
 export const APK_COM_SIMULADOR_VULKAN = 186;
 

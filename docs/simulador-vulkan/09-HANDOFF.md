@@ -214,19 +214,19 @@ Formalizadas em [`05-DECISOES-TECNICAS.md`](./05-DECISOES-TECNICAS.md) (ADR-001 
 
 ## 14. Próxima Ação Exata
 
-**Testar a tela em escala no S25 Ultra.** Depende de o proprietário autorizar um APK de teste (`tools/simulador/apk-vulkan-teste.sh`, §15).
+**Levar a tela em escala à versão final e testar no S25 Ultra.** Em 2026-12-26 o proprietário preferiu a versão final ao APK de teste separado. A entrada em `novidades.ts` está pronta para o APK 0.1.186; o merge do PR 176 na `main`, que publica o app, só com o "sim" dele e a CI aprovada.
 
 Para quem assumir:
 
 1. Ler este arquivo e o [`26`](./26-REAVALIACAO-GRAFICA.md) §13 a §15. Conferir `git fetch`, `git log` e a CI do PR 176.
-2. Com o APK autorizado, conferir no aparelho, nos dois motores: abrir e sair (a tela trava deitada e volta), toque e pinça, velocidade e pausa, troca de cenário e de compressor, ficha, botão Voltar, segundo plano, leitor de tela, memória e quadros por segundo.
+2. Antes do merge, conferir que o próximo número de montagem do `apk.yml` é mesmo o 186 (último publicado: 185). Depois, conferir no aparelho, nos dois motores: abrir e sair (a tela trava deitada e volta), toque e pinça, velocidade e pausa, troca de cenário e de compressor, ficha, botão Voltar, segundo plano, leitor de tela, memória e quadros por segundo.
 3. Corrigir o que ele relatar antes de levar a outras montagens.
 
 Decidido por ele: equipamentos em escala; hermético como **opção selecionável**, sem mudar os perfis da BCCT; sem CFD nem motor científico novo.
 
 **Decisões que ficam com o proprietário:**
 
-1. APK de teste para ver a tela cheia no S25 Ultra.
+1. Merge do PR 176 na `main` (publica o app e o APK 0.1.186).
 2. Merge do PR 177 (só a correção do giro; publica o app e o APK). Se sair antes do 176, subir `APK_COM_SIMULADOR_VULKAN` (§13).
 3. PR 157 (relatório da `REV-07`).
 4. Uso do nome Danfoss Maneurop MTZ80-9VI, a verificar antes de distribuir ([`24`](./24-TEXTOS-INSPECAO.md) §4).

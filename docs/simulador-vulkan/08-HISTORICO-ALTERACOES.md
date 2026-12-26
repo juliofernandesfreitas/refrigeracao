@@ -570,5 +570,5 @@ O proprietário autorizou só a análise documental e geométrica do Maneurop MT
 - **Corrigido de passagem:** falha antiga e intermitente do motor ao recriar a superfície logo depois de enviar um quadro (`markSubmitted()`), que derrubava às vezes o `vk_engine_surface_test`.
 - **Verificado:** `npm test` 1361/1361; `npm run build`; HTML offline; `ctest` 10/10 com *Validation Layers*; Android compilado (Kotlin, JNI e motor arm64), testes de unidade e lint; imagens do motor no computador para os dois compressores, normal e condensador sujo.
 - **Não verificado:** aparelho real, 120 FPS, memória e calor, controles nativos em execução, `assembleRelease` (só pela CI).
-- **Dívida:** entrada em `src/ui/novidades.ts` e número do APK na integração à `main`.
-- **Próximo passo:** teste no S25 Ultra, que depende de autorização para o APK de teste.
+- **Depois:** o proprietário preferiu a versão final ao APK de teste separado; entrada em `src/ui/novidades.ts` preparada para o APK 0.1.186.
+- **Próximo passo:** merge do PR 176 na `main`, que depende da confirmação dele, e teste no S25 Ultra.
