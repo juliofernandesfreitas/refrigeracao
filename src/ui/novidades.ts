@@ -15,6 +15,16 @@ export interface Novidade {
 
 export const NOVIDADES: readonly Novidade[] = [
   {
+    id: '2026-12-25 23:59',
+    versao: '0.1.186',
+    titulo: 'Atualizações: some o "APK instalado" quando está tudo em dia',
+    itens: [
+      'Com o APK em dia, a tela mostra só a versão das telas e "Você está na versão mais nova".',
+      'O número do APK instalado só aparece quando há um APK novo para instalar.',
+      'Não precisa instalar APK novo para receber esta versão.',
+    ],
+  },
+  {
     id: '2026-12-25 13:40',
     versao: '0.1.184',
     titulo: 'Atualizações diz quando o APK está em dia',

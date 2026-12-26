@@ -60,10 +60,8 @@ export function CartaoAtualizacoes() {
       <h2 class="cartao-titulo">Atualizações</h2>
       <p class="atualizacoes-versao">{a.nativo ? 'Telas do app: versão' : 'Versão'} {VERSAO_ATUAL}</p>
       <p class="atualizacoes-data">De {dataDaVersao(VERSAO)}{a.nativo ? ' · app Android' : ' · web'}</p>
-      {a.apk > 0 && <p class="atualizacoes-versao">APK instalado: 0.1.{a.apk}{falta > 0 ? ' (antigo)' : ' (em dia)'}</p>}
-      {a.apk > 0 && falta === 0 && (
-        <p class="atualizacoes-data">Nada a instalar. As telas se atualizam sozinhas, por isso o número delas pode ser maior.</p>
-      )}
+      {/* Só aparece quando falta instalar um APK: com o APK em dia, dois números só confundem. */}
+      {a.apk > 0 && falta > 0 && <p class="atualizacoes-versao">APK instalado: 0.1.{a.apk} (antigo)</p>}
 
       <div class="linha-auto">
         <span class="linha-auto-texto">
