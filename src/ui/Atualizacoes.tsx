@@ -2,7 +2,7 @@ import { useState } from 'preact/hooks';
 import {
   atualizarAgora, definirAutomatica, procurarAtualizacao, useAtualizacao, VERSAO, type Fase,
 } from '../atualizacao/atualizador';
-import { apkDosRecursos, apkQueFalta, dataDaVersao, linhaApkInstalado, linkDoApk } from '../atualizacao/regras';
+import { apkDoDesenho, apkDosRecursos, apkQueFalta, dataDaVersao, linhaApkInstalado, linkDoApk, nomeApk } from '../atualizacao/regras';
 import { BaixarApk, useApkParaBaixar } from './BaixarApk';
 import { Chave } from './comp/Chave';
 import { Icone } from './comp/Icone';
@@ -45,7 +45,7 @@ export function AvisoAtualizacao() {
     return (
       <div class="aviso-atualizacao" role="status">
         <Icone nome="alerta" />
-        <p>O APK deste celular é antigo (0.1.{a.apk}). Falta instalar o 0.1.{apkNovo}.</p>
+        <p>O APK deste celular é antigo ({nomeApk(a.apk)}). Falta instalar o {nomeApk(apkNovo)}.</p>
         <a class="botao botao-pilula botao-principal" href={linkDoApk(apkNovo)} target="_blank" rel="noopener">Baixar</a>
         <button type="button" class="aviso-fechar" aria-label="Fechar aviso" onClick={() => setFechado(true)}>×</button>
       </div>
@@ -70,13 +70,14 @@ export function CartaoAtualizacoes() {
   const temNova = a.fase === 'disponivel' || a.fase === 'pronta' || (a.fase === 'baixando' && !a.automatica);
   const falta = apkQueFalta(a.apk, a.fase === 'precisa-apk' ? a.nova?.apkMinimo : 0);
   const recursos = falta > 0 ? 0 : apkDosRecursos(a.apk);
+  const desenho = falta > 0 ? 0 : apkDoDesenho(a.apk);
   return (
     <section class="cartao atualizacoes">
       <h2 class="cartao-titulo">Atualizações</h2>
       <p class="atualizacoes-versao">{a.nativo ? 'Telas do app: versão' : 'Versão'} {VERSAO_ATUAL}</p>
       <p class="atualizacoes-data">De {dataDaVersao(VERSAO)}{a.nativo ? ' · app Android' : ' · web'}</p>
       {/* Com o APK em dia não mostra nada do APK: dois números só confundem. */}
-      {linhaApkInstalado(a.apk, falta, recursos) && <p class="atualizacoes-versao">{linhaApkInstalado(a.apk, falta, recursos)}</p>}
+      {linhaApkInstalado(a.apk, falta, recursos || desenho) && <p class="atualizacoes-versao">{linhaApkInstalado(a.apk, falta, recursos || desenho)}</p>}
 
       <div class="linha-auto">
         <span class="linha-auto-texto">
@@ -87,15 +88,22 @@ export function CartaoAtualizacoes() {
       </div>
 
       <p class={`atualizacoes-estado${temNova ? ' nova' : ''}`} aria-live="polite">
-        {(falta || recursos) && a.fase === 'atual' ? 'As telas estão em dia. O APK, não.' : TEXTO[a.fase]}
+        {(falta || recursos || desenho) && a.fase === 'atual' ? 'As telas estão em dia. O APK, não.' : TEXTO[a.fase]}
         {temNova && a.nova && <> Versão de {dataDaVersao(a.nova.versao)}.</>}
       </p>
 
       {falta > 0 && <BaixarApk instalado={a.apk} preciso={falta} />}
       {recursos > 0 && (
         <>
-          <p class="nota">O app funciona com este APK. Só o simulador em Vulkan precisa do 0.1.{recursos} ou mais novo.</p>
+          <p class="nota">O app funciona com este APK. Só o simulador em Vulkan precisa do {nomeApk(recursos)} ou mais novo.</p>
           <BaixarApk instalado={a.apk} preciso={recursos} />
+        </>
+      )}
+
+      {desenho > 0 && (
+        <>
+          <p class="nota">O app funciona com este APK, mas o simulador em Vulkan ainda mostra o desenho antigo. O novo vem no APK {nomeApk(desenho)}.</p>
+          <BaixarApk instalado={a.apk} preciso={desenho} />
         </>
       )}
 

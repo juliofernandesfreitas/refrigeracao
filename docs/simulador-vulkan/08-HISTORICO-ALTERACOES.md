@@ -758,3 +758,35 @@ O proprietário autorizou só a análise documental e geométrica do Maneurop MT
 - **Não verificado:** celular real e desempenho. Curso, sede, cone e forças não têm fonte: são propostas, e a abertura é qualitativa.
 - **Não mudou:** app, motor Vulkan, Canvas 2D, compressor e BCCT. Sem APK nem merge.
 - **Próximo passo:** o proprietário escolher a proposta.
+
+---
+
+## [APK 0.1.192 publicado: filtro secador e visor no circuito, só no Vulkan] — 2026-12-26
+
+- **Autorização do proprietário:** "Pode gerar o apk na versao final", que possa atualizar automaticamente.
+- **Feito:** PR 183 incorporado na `main` (`89ac3ca`); APK 0.1.192 publicado. Junto foram os documentos e a prévia da válvula TE2, que não entram no app.
+- **Verificado:** montagem sem falha; APK baixado, com o mesmo certificado de assinatura do 0.1.191, o motor nativo e as três imagens novas; telas publicadas no ramo `atualizacoes`.
+- **Limite:** a atualização automática troca só as telas. O motor Vulkan vem no APK, que precisa ser instalado à mão.
+- **Não verificado:** S25 Ultra (aparência, toque, FPS, calor e memória).
+- **Próximo passo:** teste do proprietário no aparelho. Nova publicação pede nova autorização.
+
+---
+
+## [Válvula de expansão TE2, bulbo e equalização no circuito, só no Vulkan] — 2026-12-26
+
+- **Autorização do proprietário:** "Pode", à integração da proposta B no motor, só na branch, sem APK nem merge.
+- **Feito:** válvula em corte ao aproximar, com diafragma, haste, agulha, molas, fluido e setas das forças; bulbo com carga em cor própria; capilar e equalização sem escoamento ([`29`](./29-VALVULA-DE-EXPANSAO.md) §8). Entrada 0.1.193 em `novidades.ts`.
+- **Verificado:** `ctest` 10 de 10, `npm test` 1381, `npm run build`, imagens do motor no computador e a cena nova no motor do 0.1.192.
+- **Não verificado:** S25 Ultra. O Android é compilado pela CI do PR.
+- **Não mudou:** Canvas 2D, compressor e BCCT. Sem APK nem merge.
+- **Próximo passo:** autorização do proprietário para publicar o APK 0.1.193 e testar.
+
+---
+
+## [Aviso de APK antigo em Atualizações] — 2026-12-26
+
+- **Relato do proprietário:** desde o Vulkan, a atualização automática "atualiza, mas o que veio de novo não funciona"; ele precisa baixar e instalar cada APK à mão.
+- **Causa:** a atualização automática troca só as telas. O motor Vulkan e as imagens dele vêm no APK. Além disso, o app só cobrava o APK 0.1.186 e dizia estar em dia com o APK velho.
+- **Feito:** Mais › Atualizações avisa quando falta o APK com o desenho novo e traz o botão para baixar. A instalação continua manual.
+- **Decisão do proprietário:** publicar como versão oficial, seguindo a numeração (0.1.193), se a CI passar.
+- **Próximo passo proposto, sem autorização:** o próprio app baixar o APK e abrir o instalador do Android.

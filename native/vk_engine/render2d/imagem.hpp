@@ -48,6 +48,20 @@ struct LiquidLinePictures {
     }
 };
 
+/** Imagens da valvula de expansao e do bulbo (modelagem/vet/motor.py), para valvula.glsl. */
+struct ValvePictures {
+    std::uint32_t width = 0, height = 0;
+    std::vector<std::uint8_t> rgba;  // cor ja multiplicada pelo alfa
+    std::uint32_t fieldWidth = 0, fieldHeight = 0;
+    std::vector<std::uint8_t> field;  // campo-guia: direcao x e y, distancia a parede, regiao: sem multiplicar
+
+    [[nodiscard]] bool consistent() const {
+        const auto bytes = [](std::uint32_t w, std::uint32_t h) { return static_cast<std::size_t>(w) * h * 4; };
+        return width > 1 && height > 1 && rgba.size() == bytes(width, height) && fieldWidth > 1 && fieldHeight > 1 &&
+               field.size() == bytes(fieldWidth, fieldHeight);
+    }
+};
+
 struct Atlas {
     std::uint32_t width = 0, height = 0;
     std::vector<std::uint8_t> rgba;  // 4 bytes por pixel, cor ja multiplicada pelo alfa
@@ -58,12 +72,14 @@ struct Atlas {
     std::vector<std::uint8_t> masks;
     /** Opcional: sem elas, o filtro e o visor ficam no desenho simples da cena. */
     std::optional<LiquidLinePictures> liquidLine;
+    /** Opcional: sem elas, a valvula de expansao e o bulbo ficam no desenho simples da cena. */
+    std::optional<ValvePictures> valve;
 
     [[nodiscard]] bool consistent() const {
         const std::size_t pixels = static_cast<std::size_t>(width) * height;
         return pixels != 0 && rgba.size() == pixels * 4 && (ids.empty() || ids.size() == pixels) &&
                masks.size() == static_cast<std::size_t>(maskWidth) * maskHeight * 4 &&
-               (!liquidLine || liquidLine->consistent());
+               (!liquidLine || liquidLine->consistent()) && (!valve || valve->consistent());
     }
 };
 

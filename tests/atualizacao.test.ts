@@ -1,7 +1,7 @@
 import { readFileSync } from 'node:fs';
 import { describe, expect, it } from 'vitest';
 import { situacaoSimuladorVulkan, type DecisaoMotorSimulador } from '../src/ui/simulador/native/ponteVulkan';
-import { APK_COM_SIMULADOR_VULKAN, apkDosRecursos, apkMaisNovo, linhaApkInstalado, apkQueFalta, linkDoApk, dataDaVersao, decidir, escolherMaisNova, lerInfoVersao, numeroApk, podeProcurar, type InfoVersao } from '../src/atualizacao/regras';
+import { APK_COM_DESENHO_ATUAL, APK_COM_SIMULADOR_VULKAN, apkDoDesenho, apkDosRecursos, nomeApk, apkMaisNovo, linhaApkInstalado, apkQueFalta, linkDoApk, dataDaVersao, decidir, escolherMaisNova, lerInfoVersao, numeroApk, podeProcurar, type InfoVersao } from '../src/atualizacao/regras';
 
 const remoto = (versao: number, apkMinimo = 0): InfoVersao => ({ versao, data: '', pacote: `atualizacao/app-${versao}.zip`, checksum: 'a'.repeat(64), apkMinimo });
 
@@ -109,14 +109,31 @@ describe('APK antigo', () => {
     expect(apkDosRecursos(0)).toBe(0); // navegador, ou número desconhecido
   });
 
+  it('o nome do APK é igual ao do apk.yml', () => {
+    expect(nomeApk(193)).toBe('0.1.193');
+    expect(numeroApk(nomeApk(193))).toBe(193);
+    const yml = readFileSync(new URL('../.github/workflows/apk.yml', import.meta.url), 'utf8');
+    expect(yml).toContain('VERSAO_NOME: 0.1.${{ github.run_number }}');
+    expect(yml).toContain('Refrigeracao-0.1.${{ github.run_number }}.apk');
+  });
+
+  it('Atualizações avisa quando só falta o APK do desenho novo', () => {
+    expect(apkDoDesenho(192)).toBe(APK_COM_DESENHO_ATUAL);
+    expect(apkDoDesenho(182)).toBe(0); // aí o aviso é o do motor
+    expect(apkDoDesenho(193)).toBe(0);
+    expect(apkDoDesenho(0)).toBe(0); // navegador
+  });
+
   it('o link é o arquivo publicado em Releases', () => {
     expect(linkDoApk(139)).toBe('https://github.com/juliofernandesfreitas/refrigeracao/releases/download/apk-139/Refrigeracao-0.1.139.apk');
+    expect(linkDoApk(193)).toBe('https://github.com/juliofernandesfreitas/refrigeracao/releases/download/apk-193/Refrigeracao-0.1.193.apk');
   });
 
   it('acha o APK oficial mais novo nas Releases, sem pegar ramo de teste nem o relógio', () => {
-    const r = (tag_name: string, prerelease = false, arquivo = `Refrigeracao-0.1.${tag_name.slice(4)}.apk`) =>
+    const r = (tag_name: string, prerelease = false, arquivo = `Refrigeracao-${nomeApk(Number(tag_name.slice(4)))}.apk`) =>
       ({ tag_name, prerelease, draft: false, assets: [{ name: arquivo }] });
     expect(apkMaisNovo([r('relogio-34'), r('apk-139'), r('apk-142'), r('apk-150', true), r('apk-151', false, 'captura.png')])).toBe(142);
+    expect(apkMaisNovo([r('apk-192'), r('apk-193')])).toBe(193);
     expect(apkMaisNovo({ message: 'API rate limit exceeded' })).toBe(0);
     expect(apkMaisNovo([null, {}, { tag_name: 'apk-143' }])).toBe(0);
   });

@@ -1,5 +1,5 @@
 import { useEffect, useState } from 'preact/hooks';
-import { apkMaisNovo, ENDERECO_RELEASES, linkDoApk } from '../atualizacao/regras';
+import { apkMaisNovo, ENDERECO_RELEASES, linkDoApk, nomeApk } from '../atualizacao/regras';
 
 /** APK a oferecer: o mais novo publicado; sem resposta do GitHub, o mínimo que resolve. */
 export function useApkParaBaixar(preciso: number): number {
@@ -25,15 +25,15 @@ export function BaixarApk({ instalado, preciso }: { instalado: number; preciso: 
   const n = useApkParaBaixar(preciso);
   return (
     <div class="baixar-apk">
-      {instalado > 0 && <p><strong>APK instalado neste celular: 0.1.{instalado}.</strong> É preciso o 0.1.{preciso} ou mais novo.</p>}
-      <p class="nota">O botão "Atualizar" do app troca só as telas. O APK 0.1.{n} se instala à parte, uma vez:</p>
+      {instalado > 0 && <p><strong>APK instalado neste celular: {nomeApk(instalado)}.</strong> É preciso o {nomeApk(preciso)} ou mais novo.</p>}
+      <p class="nota">O botão "Atualizar" do app troca só as telas. O APK {nomeApk(n)} se instala à parte, uma vez:</p>
       <ol class="nota baixar-apk-passos">
         <li>Toque em "Baixar o APK". O navegador abre e baixa o arquivo.</li>
         <li>Abra o arquivo baixado, pela notificação ou em Arquivos › Downloads.</li>
         <li>Toque em "Atualizar" na janela do Android. Seus dados continuam.</li>
       </ol>
       <a class="botao botao-principal" href={linkDoApk(n)} target="_blank" rel="noopener">
-        Baixar o APK 0.1.{n}
+        Baixar o APK {nomeApk(n)}
       </a>
       <p class="nota">Já instalou? Feche o app por completo e abra de novo. Se este aviso continuar, confira o número em Ajustes › Sobre o app.</p>
     </div>

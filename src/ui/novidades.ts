@@ -15,6 +15,19 @@ export interface Novidade {
 
 export const NOVIDADES: readonly Novidade[] = [
   {
+    id: '2026-12-26 15:00',
+    versao: '0.1.193',
+    titulo: 'Simulador em Vulkan: válvula de expansão e bulbo novos',
+    itens: [
+      'Na tela cheia em Vulkan, a válvula de expansão recebe o líquido por baixo. Ao aproximar, ela abre em corte: diafragma, haste, agulha e mola se movem juntos, e o líquido vira mistura na sede.',
+      'As setas mostram quem abre e quem fecha a válvula. O movimento e as forças são ilustrativos.',
+      'O bulbo fica no trecho deitado da sucção, com a carga dele em cor própria. A linha de equalização só leva pressão, sem refrigerante passando.',
+      'As peças estão 1,8 vez maiores que o resto. A ficha de cada uma traz o tamanho real.',
+      'Em Mais > Atualizações, o app avisa quando as telas são novas e o APK ainda é o antigo.',
+      'O Canvas 2D não muda. Precisa do APK 0.1.193.',
+    ],
+  },
+  {
     id: '2026-12-26 05:00',
     versao: '0.1.192',
     titulo: 'Simulador em Vulkan: filtro secador e visor de líquido novos',

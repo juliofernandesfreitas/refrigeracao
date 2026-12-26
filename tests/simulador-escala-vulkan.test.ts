@@ -6,7 +6,7 @@ import { estadoInicialSimulador, reduzirSimulador } from '../src/ui/simulador/Si
 import { CORPO, MUNDO, TRACADO_HERMETICO, sNoTrecho, trechoEm } from '../src/ui/simulador/escala/arranjoEscala';
 import { rotulosEscala } from '../src/ui/simulador/escala/conteudoEscala';
 import {
-  FILTRO, LINHA_LIQUIDO, PESCADOR, VISOR, alvosDe, alvosDosAlertas, rotulosDe, sondasDe, tracadoDe,
+  BULBO, FILTRO, LINHA_LIQUIDO, PESCADOR, VALVULA, VISOR, alertasDe, alvosDe, alvosDosAlertas, estadoDaValvula, rotulosDe, sondasDe, tracadoDe, tubosFinosDe,
 } from '../src/ui/simulador/native/arranjoVulkan';
 import { planoLinha } from '../src/ui/simulador/canvas/LineComponentsRenderer';
 import type { EscolhaCompressor } from '../src/ui/simulador/escala/telaEscala';
@@ -73,7 +73,7 @@ describe('cena em escala no Vulkan', () => {
 
   it('os recortes ficam dentro das imagens que vão no APK', () => {
     const x = cena();
-    const figuras = x.formas.filter((f) => f.tipo === FORMA.IMAGEM && !(f.marcas & MARCA.LINHA_LIQUIDO)).map((f) => f.cor2);
+    const figuras = x.formas.filter((f) => f.tipo === FORMA.IMAGEM && !(f.marcas & (MARCA.LINHA_LIQUIDO | MARCA.VALVULA))).map((f) => f.cor2);
     expect(figuras.length).toBeGreaterThan(4);
     for (const r of [...figuras, ...x.compressorAnimado!.recortes]) {
       expect(Math.min(...r)).toBeGreaterThanOrEqual(0);
@@ -84,7 +84,7 @@ describe('cena em escala no Vulkan', () => {
     expect(x.atlas).toBe(ATLAS.nome);
     // 4096 é o maior lado que todo aparelho com Vulkan garante
     expect(Math.max(ATLAS.largura, ATLAS.altura)).toBeLessThanOrEqual(4096);
-    for (const n of ['.webp', '-mascaras.webp', '-linha.webp', '-linha-dados.webp', '-linha-campo.bin']) {
+    for (const n of ['.webp', '-mascaras.webp', '-linha.webp', '-linha-dados.webp', '-linha-campo.bin', '-vet.webp', '-vet-campo.webp']) {
       expect(existsSync(`android/app/src/main/assets/cenas/${ATLAS.nome}${n}`), n).toBe(true);
     }
   });
@@ -162,6 +162,58 @@ describe('linha de líquido deitada (só no Vulkan)', () => {
   });
 });
 
+describe('válvula de expansão e bulbo (só no Vulkan)', () => {
+  const formas = (c: DiagnosticScenarioId) => cena(c).formas.filter((f) => f.marcas & MARCA.VALVULA);
+  const perto = (h: boolean, x: number, y: number) => tracadoDe(h).pontos.find((q) => Math.hypot(q.x - x, q.y - y) < 13);
+
+  it('o líquido entra por baixo e a mistura sai para o evaporador; o bulbo fica no trecho deitado, antes da equalização', () => {
+    for (const h of [true, false]) {
+      const t = tracadoDe(h), { eixo, baixo } = VALVULA, zero = BULBO.zero;
+      expect(perto(h, eixo.x, (eixo.y + baixo) / 2)!.trecho).toBe('linha_liquido_apos_filtro');
+      expect(t.faixa.linha_bifasica[0]).toBeCloseTo(perto(h, eixo.x, eixo.y)!.l, 6);
+      const bulbo = perto(h, zero.x, zero.y)!, tomada = tubosFinosDe(planoLinha(estado('NORMAL', 'hermetico'), acessorios))[1].pontos[0];
+      expect(bulbo.trecho).toBe('succao');
+      expect(perto(h, tomada.x, tomada.y)!.l).toBeGreaterThan(bulbo.l);
+    }
+    expect(TRACADO_HERMETICO.pontos.some((q) => q.trecho === 'succao' && q.x === 140)).toBe(false);  // o Canvas 2D não muda
+  });
+
+  it('a abertura é a do cenário; o bulbo esquenta com ela; no retorno de líquido não há equilíbrio', () => {
+    const de = (c: DiagnosticScenarioId) => estadoDaValvula(estado(c, 'hermetico').cenario);
+    const normal = de('NORMAL'), falta = de('FALTA_DE_GAS'), retorno = de('RETORNO_DE_LIQUIDO'), oscila = de('EFEITO_HUNTING');
+    expect(falta.abertura).toBeGreaterThan(normal.abertura);
+    expect(falta.calor).toBeGreaterThan(normal.calor);
+    expect(normal.oscila).toBe(0);
+    expect(oscila.oscila).toBeGreaterThan(0.2);
+    expect(retorno).toMatchObject({ regula: false });
+    expect(retorno.calor).toBeLessThan(normal.calor);
+    // carga = equalização + mola: 0,575 + 0,45·calor = 0,40 + 0,30 + 0,20·abertura
+    for (const v of [normal, falta, oscila]) expect(0.575 + 0.45 * v.calor).toBeCloseTo(0.7 + 0.2 * v.abertura, 9);
+    expect(formas('NORMAL')[0].cor[0]).toBe(0);
+    expect(formas('FALTA_DE_GAS')[0].cor[0]).toBeGreaterThan(0);
+    expect(formas('NORMAL').map((f) => f.cor2[3])).toEqual([0, 1]);
+  });
+
+  it('os desenhos simples só valem para o APK antigo, e o alerta da sucção segue o caminho novo', () => {
+    expect(cena().formas.filter((f) => f.marcas & MARCA.SO_ANTIGO).length).toBeGreaterThan(5);
+    const e = estado('RETORNO_DE_LIQUIDO', 'hermetico'), a = alertasDe(e, true, alvosDe(true, planoLinha(e, acessorios)));
+    expect(a).toHaveLength(e.destaques.length);
+    expect(a.some((x) => x.caixas.some((c) => c.x < 140 && c.x + c.w > 140 && c.h > 400))).toBe(true);
+  });
+
+  it('com equalização interna não há linha externa', () => {
+    const linha = planoLinha(estado('NORMAL', 'hermetico'), acessorios);
+    expect(tubosFinosDe(linha)).toHaveLength(2);
+    expect(tubosFinosDe({ ...linha, expansao: { ...linha.expansao, equalizacao: 'INTERNAL' } })).toHaveLength(1);
+  });
+
+  it('a ficha diz o tamanho real e o que é proposto', () => {
+    const texto = (parte: string) => cartaoDaPeca(parte, estado('NORMAL', 'hermetico'), acessorios, false, 'hermetico')!.sections.map((x) => x.text).join(' ');
+    expect(texto('expansao')).toMatch(/068Z3445[\s\S]*1,8 vez maior[\s\S]*são propostos/);
+    expect(texto('expansao.bulbo')).toMatch(/1,45 cm[\s\S]*separado do refrigerante/);
+  });
+});
+
 describe('mudanças de estado do refrigerante', () => {
   const fluidoDe = (cenario: DiagnosticScenarioId, c: EscolhaCompressor) => cena(cenario, c).formas.filter((f) => f.marcas & MARCA.ESCOAMENTO && !(f.marcas & MARCA.REPETE) && f.tipo !== FORMA.CAIXA);
   const comprimento = (f: ReturnType<typeof fluidoDe>[number]) =>
@@ -182,7 +234,7 @@ describe('mudanças de estado do refrigerante', () => {
   });
 
   it('as formas novas não aparecem no motor antigo', () => {
-    const novas = cena().formas.filter((f) => f.marcas & (MARCA.CALOR | MARCA.ALVO | MARCA.LINHA_LIQUIDO) || (f.marcas & MARCA.ESCOAMENTO && f.tipo === FORMA.CAIXA));
+    const novas = cena().formas.filter((f) => f.marcas & (MARCA.CALOR | MARCA.ALVO | MARCA.LINHA_LIQUIDO | MARCA.VALVULA) || (f.marcas & MARCA.ESCOAMENTO && f.tipo === FORMA.CAIXA));
     expect(novas.length).toBeGreaterThan(20);
     for (const f of novas) expect(f.cor[3]).toBe(0);
   });

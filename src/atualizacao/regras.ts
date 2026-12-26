@@ -46,6 +46,11 @@ export function numeroApk(nomeNativo: string | undefined | null): number {
   return m ? Number(m[1]) : 0;
 }
 
+/** Nome da versão do APK N, igual ao do arquivo publicado (apk.yml). */
+export function nomeApk(n: number): string {
+  return `0.1.${n}`;
+}
+
 /** Primeiro APK que traz a parte nativa do visualizador de projetos. Abaixo dele, só instalando o APK novo. */
 export const APK_COM_VISUALIZADOR = 139;
 
@@ -54,6 +59,12 @@ export const APK_COM_VISUALIZADOR = 139;
  * 186 traz a cena 4. Antes de integrar à main, conferir se é mesmo o número da próxima montagem.
  */
 export const APK_COM_SIMULADOR_VULKAN = 186;
+
+/**
+ * Primeiro APK com o desenho atual do simulador em Vulkan. Nos anteriores o simulador funciona com o desenho simples.
+ * Só Atualizações usa: sem isto as telas mostravam a versão nova e o app dizia "em dia" com o APK velho.
+ */
+export const APK_COM_DESENHO_ATUAL = 193;
 
 /**
  * APK que a pessoa precisa instalar (0 = nenhum) para continuar recebendo as telas: só vale o mínimo que a
@@ -74,18 +85,23 @@ export function apkDosRecursos(apk: number): number {
   return apkQueFalta(apk, Math.max(APK_COM_VISUALIZADOR, APK_COM_SIMULADOR_VULKAN));
 }
 
+/** APK que traz o desenho novo do simulador, quando só isso falta (0 = nada a mostrar). */
+export function apkDoDesenho(apk: number): number {
+  return apkDosRecursos(apk) > 0 ? 0 : apkQueFalta(apk, APK_COM_DESENHO_ATUAL);
+}
+
 /**
  * Linha "APK instalado" de Atualizações: só existe quando falta instalar algum APK. Com o APK em dia dois
  * números só confundem (o Júlio pediu para tirar; já voltou uma vez). Em dia, navegador ou desconhecido: null.
  */
 export function linhaApkInstalado(apk: number, falta: number, recursos: number): string | null {
   if (apk <= 0 || (falta <= 0 && recursos <= 0)) return null;
-  return `APK instalado: 0.1.${apk} (falta o novo)`;
+  return `APK instalado: ${nomeApk(apk)} (falta o novo)`;
 }
 
 /** Endereço do APK N publicado em Releases: o navegador do celular baixa direto. */
 export function linkDoApk(n: number): string {
-  return `https://github.com/juliofernandesfreitas/refrigeracao/releases/download/apk-${n}/Refrigeracao-0.1.${n}.apk`;
+  return `https://github.com/juliofernandesfreitas/refrigeracao/releases/download/apk-${n}/Refrigeracao-${nomeApk(n)}.apk`;
 }
 
 /** Lista das Releases do app (a API pública do GitHub). */
@@ -99,7 +115,7 @@ export function apkMaisNovo(releases: unknown): number {
     const m = /^apk-(\d+)$/.exec(typeof r?.tag_name === 'string' ? r.tag_name : '');
     if (!m || r.prerelease || r.draft || !Array.isArray(r.assets)) continue;
     const n = Number(m[1]);
-    if (n > maior && r.assets.some((a) => a?.name === `Refrigeracao-0.1.${n}.apk`)) maior = n;
+    if (n > maior && r.assets.some((a) => a?.name === `Refrigeracao-${nomeApk(n)}.apk`)) maior = n;
   }
   return maior;
 }
