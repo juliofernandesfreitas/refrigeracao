@@ -529,3 +529,13 @@ O proprietário autorizou só a análise documental e geométrica do Maneurop MT
 - **Verificado:** Chromium com toque e pinça simulados, sem erros; pinos dos pistões iguais aos do modelo CAD nos 360 graus.
 - **Não verificado:** motor Vulkan, aparelho, quadros por segundo.
 - **Próximo passo:** aprovação da prévia e autorização da E1.
+
+---
+
+## [Tela cheia horizontal: propostas de arranjo] — 2026-12-26
+
+- **Autor:** Claude Code, a pedido do proprietário. **Somente documentos e imagens.**
+- **Pedido:** escolha entre Canvas 2D e Vulkan, tela cheia com redimensionamento das peças, começando pela horizontal.
+- **Entregue ([`26`](./26-REAVALIACAO-GRAFICA.md) §12):** duas montagens em imagem, A (em volta) e B (lado a lado).
+- **Não verificado:** nada roda no app ainda; sem teste em aparelho.
+- **Próximo passo:** ele escolher o arranjo e autorizar a implementação.

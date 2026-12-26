@@ -237,3 +237,20 @@ No Vulkan isso cabe em retângulos, uma faixa de cor e poucas máscaras, sem 3D 
 - **E1:** corte composto, peças separadas, faixa de cor do conjunto girante, máscaras e trajetos do gás; sem quadros do mecanismo.
 - **E3:** passa a incluir faces giratórias e a relação biela-manivela no motor, além de velocidade ajustável e pausa.
 - **E4:** passa a incluir as conexões ligadas e o percurso interno do refrigerante e do óleo, ilustrativos. A antiga E7 fica só com reflexos que correm no metal.
+
+## 12. Pedido novo: escolha do motor e tela cheia horizontal (2026-12-26)
+
+**Pedido do proprietário:** no app, poder escolher entre **Canvas 2D** e **Vulkan**; ter opção de **tela cheia**; na tela cheia, **redimensionar as peças**; começar pela versão **horizontal**. Ele não respondeu, nessa mensagem, à aprovação da revisão 2 nem à autorização da E1.
+
+**Hoje:** o Vulkan só abre em tela cheia, por um botão separado, e já tem um arranjo horizontal próprio (`arranjoCena.ts`). O Canvas 2D não tem tela cheia: é sempre o quadrado do circuito dentro da página.
+
+**Entendimento proposto, a confirmar:** as peças mudam de tamanho e de lugar sozinhas para ocupar a tela deitada, com o mesmo arranjo nos dois motores. Tocar numa peça aproxima a câmera, como no §8.
+
+| Opção A: em volta | Opção B: lado a lado (recomendada) |
+|---|---|
+| ![A](propostas-26/horizontal-a-em-volta.jpg) | ![B](propostas-26/horizontal-b-lado-a-lado.jpg) |
+| Mesma ordem da tela em pé: condensador em cima, evaporador embaixo, compressor à direita | Evaporador, compressor e condensador da esquerda para a direita; linha de líquido embaixo |
+
+As imagens são montagens para escolha, na proporção aproximada do S25 Ultra. Não são o app funcionando.
+
+**Limites:** nada implementado. O traçado de qualquer das opções deve ficar no simulador, sem mudar `CircuitPathSampler.ts` (BCCT). O Vulkan continua dependendo de APK e placa de vídeo compatíveis; sem isso, só o Canvas 2D fica disponível. A versão em pé fica para depois.
