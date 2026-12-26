@@ -128,7 +128,9 @@ internal class PainelAjustes(contexto: Context, largura: Int, private var estado
     private class Opcao(val nome: String, val descricao: String, val atual: Boolean, val figura: Figura?, val aoTocar: () -> Unit)
 
     private fun opcoes(lista: List<Opcao>) = coluna().apply {
-        for (grupo in lista.chunked(POR_FILA)) {
+        // Nome comprido e sem figura ("Acumulador e separador"): duas por fila, para caber inteiro.
+        val porFila = if (lista.any { it.nome.length > NOME_CURTO }) 2 else POR_FILA
+        for (grupo in lista.chunked(porFila)) {
             addView(LinearLayout(context).apply {
                 for (o in grupo) addView(OpcaoView(context, o), LayoutParams(0, dp(context, if (o.figura == null) 48 else 60), 1f).apply {
                     setMargins(dp(context, 3), 0, dp(context, 3), 0)
@@ -232,6 +234,7 @@ internal class PainelAjustes(contexto: Context, largura: Int, private var estado
     companion object {
         val GROSSURAS = listOf("1×" to 1f, "1,5×" to 1.5f, "2×" to 2f, "2,4×" to 2.4f)
         private const val POR_FILA = 4
+        private const val NOME_CURTO = 10
         private const val PASSOS = 500
         private const val CHEIO = ViewGroup.LayoutParams.MATCH_PARENT
         private const val JUSTO = ViewGroup.LayoutParams.WRAP_CONTENT
