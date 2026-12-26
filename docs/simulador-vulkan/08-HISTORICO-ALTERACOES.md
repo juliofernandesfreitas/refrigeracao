@@ -934,3 +934,12 @@ O proprietário autorizou só a análise documental e geométrica do Maneurop MT
 - **Verificado:** CI aprovada; APK baixado, com a versão certa, a mesma assinatura do 0.1.198, `largeHeap` no manifesto e as funções novas na biblioteca e no código.
 - **Não verificado:** abertura em aparelho; a causa do defeito do 0.1.198 segue sem confirmação.
 - **Próximo passo:** teste do proprietário; se não abrir, o motivo entre parênteses no aviso do app.
+
+---
+
+## [Relatório da atualização e da abertura] — 2026-12-26
+
+- **Relato do proprietário sobre o 0.1.199:** "não funcionou".
+- **Feito:** relatório em [`33`](./33-RELATORIO-ATUALIZACAO-E-ABERTURA.md). Causa da atualização confirmada no código; causa do simulador ainda desconhecida.
+- **Não mudou:** nenhum código. Nada publicado.
+- **Próximo passo:** autorização para o diagnóstico guardado e a atualização pelo próprio app.
