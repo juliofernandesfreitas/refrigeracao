@@ -19,6 +19,7 @@
 
 #include "render2d/camera_motion.hpp"
 #include "render2d/cena.hpp"
+#include "render2d/escoamento.hpp"
 #include "render2d/mecanismo.hpp"
 #include "render2d/renderer.hpp"
 #include "rhi/gpu_timer.hpp"
@@ -159,6 +160,16 @@ public:
     /** Compressor em movimento da cena em escala: voltas por segundo (mechanism::kMinSpeed a kMaxSpeed) e o que se
      *  mostra dele. O fluido e os ventiladores acompanham. Thread dos gestos. */
     void setMechanism(float turnsPerSecond, bool gas, bool oil);
+    /** Grossura dos tubos na cena em escala (render2d::kMinTubes a kMaxTubes). Thread dos gestos. */
+    void setTubes(float scale);
+    /**
+     * Mudancas de estado, na cena em escala: leva a camera ao ponto do caminho a `at` (unidades do mundo) da saida do
+     * compressor e mostra as setas de calor. `follow` acompanha dali em diante a porcao do fluido. Mexer na camera para
+     * de acompanhar; tocar, navegar ou `at` negativo encerra. Thread dos gestos.
+     */
+    void showFlow(float at, bool follow);
+    /** Onde esta o ponto mostrado, em unidades do mundo desde o compressor; negativo = nenhum. */
+    [[nodiscard]] float flowPosition() const { return publishedFlow_.load(std::memory_order_acquire); }
     /** Area da janela `width` x `height` ocupada por controles e barras: o enquadramento fica fora dela. */
     void setViewportInsets(std::uint32_t width, std::uint32_t height, const render2d::Insets& insets);
     void trimMemory();
@@ -183,7 +194,7 @@ public:
 private:
     using Clock = std::chrono::steady_clock;
     struct Input {
-        enum class Kind : std::uint8_t { Transform, Fling, Stop, DoubleTap, Reset, Tap, Deselect, Swipe, Opacity, Mechanism };
+        enum class Kind : std::uint8_t { Transform, Fling, Stop, DoubleTap, Reset, Tap, Deselect, Swipe, Opacity, Mechanism, Tubes, Flow };
         Kind kind;
         float a, b, c, d, e;
     };
@@ -206,6 +217,8 @@ private:
     static constexpr float kTapSlackOnScreen = 0.025F;
     /** Ate aqui a tela ainda mostra o circuito inteiro. */
     static constexpr float kFramedZoom = 1.02F;
+    /** Parte do circuito que se ve ao mostrar um estado (unidades do mundo). */
+    static constexpr float kFlowWidth = 0.34F, kFlowHeight = 0.12F;
 
     void send(const Input& input);
     std::uint64_t enqueue(CommandType type, SurfaceFactory factory = nullptr);
@@ -240,6 +253,10 @@ private:
     [[nodiscard]] float tapSlack() const;
     /** Aplica a camera os gestos pendentes. */
     void applyInputs();
+    /** Move o ponto mostrado e leva a camera ate ele; as setas de calor aparecem e somem aos poucos. */
+    void stepFlow(float seconds, float fluidSeconds);
+    void leaveFlow();
+    [[nodiscard]] bool flowMoving() const { return flowCamera_ || flowLook_.heat != (flowAt_ >= 0.0F ? 1.0F : 0.0F); }
     /** Aplica a area livre, se ela for da janela atual (no giro, uma chega antes da outra). */
     void applyViewport();
     bool waitForSlot();
@@ -281,6 +298,7 @@ private:
     std::atomic<std::uint64_t> frames_{0};
     std::atomic<float> worldWidth_{0.0F};
     std::atomic<std::uint32_t> rendererBuilds_{0};
+    std::atomic<float> publishedFlow_{-1.0F};
     ViewState view_;  // protegido por mutex_
     SpscQueue<Input, 256> inputs_;
     Viewport viewport_;  // protegido por mutex_
@@ -332,6 +350,12 @@ private:
     bool onSelection_ = false;  // a camera esta na peca escolhida: nenhum gesto depois do toque
     render2d::Mechanism mechanism_;
     std::vector<render2d::Shape> mechanismShapes_;
+    render2d::FlowLook flowLook_;
+    float flowAt_ = -1.0F;      // ponto mostrado; negativo = nenhum
+    bool flowFollow_ = false;   // acompanha a porcao do fluido
+    bool flowCamera_ = false;   // a camera ainda vai ate o ponto
+    bool flowHeld_ = false;     // nenhum gesto levou a camera embora
+    Clock::time_point lastFlow_{};
     Viewport activeViewport_;
     Clock::time_point lastMotion_{};
     FrameGovernor governor_{config_.idleAfter};

@@ -20,6 +20,7 @@ layout(push_constant) uniform Push {
     vec4 camera;  // centro x, centro y, periodo dos pulsos, zoom (1 = tudo na tela)
     vec4 halo;
     vec4 hunt;    // fim, amplitude, periodo, relogio do compressor animado
+    vec4 extra;   // grossura dos tubos, setas de calor (0 a 1), ponto acompanhado (x negativo = nenhum)
 } pc;
 
 layout(location = 0) out vec2 outWorld;
@@ -31,6 +32,11 @@ layout(location = 5) flat out vec4 outColor2;
 layout(location = 6) flat out vec4 outExtra;
 layout(location = 7) flat out vec4 outShape;
 layout(location = 8) flat out vec4 outStyle;
+layout(location = 9) flat out vec4 outInicioA;
+layout(location = 10) flat out vec4 outInicioB;
+layout(location = 11) flat out vec4 outFimA;
+layout(location = 12) flat out vec4 outFimB;
+layout(location = 13) flat out vec4 outTrecho;  // inicio, fim (mm), esquadria das pontas
 
 const float VOLTA = 6.28318530718;
 // Efeitos fixos (MARCA em pintorCena.ts). Movimento de mecanismo vem da tabela.
@@ -40,6 +46,10 @@ const int CONTORNO = 1024;  // copia de uma imagem que so desenha a divisa da pe
 const int FIXA = 2048;   // mesmo tamanho na tela em qualquer zoom, em volta da ancora f
 const int LONGE = 8192;  // so com o circuito inteiro na tela
 const int AMOSTRAS = 128;
+const int GEADA = 16384;
+const int ESCOAMENTO = 32768, CALOR = 65536, ALVO = 131072, ALTA = 262144;  // tela em escala (escoamentoCena.ts)
+const float PASSO_ESCOAMENTO = 40.0;  // mm entre duas amostras
+const float TUBO_POR_NUCLEO = 1.08 / 0.58;  // a cena traz o raio do nucleo antigo; o tubo novo vai ate o cobre
 const int CAPSULA = 0, CAIXA = 1, ARCO = 3, QUADRILATERO = 4, IMAGEM = 5;
 const int FACE = 12, TUBO = 14, PONTO = 15;
 
@@ -103,6 +113,56 @@ void percorrer(int kind, inout vec4 geom, inout vec4 shape, inout vec4 cor, out 
     cor.a *= smoothstep(0.0, 0.18, janela) * (1.0 - smoothstep(0.75, 1.0, janela));
 }
 
+/** Os oito canais do refrigerante a `mm` do compressor, pela tabela (escoamentoCena.ts). */
+void amostrarEscoamento(float mm, bool alta, out vec4 a, out vec4 b) {
+    float x = max(mm, 0.0) / PASSO_ESCOAMENTO;
+    // Nao mistura os dois lados da valvula: ali o estado muda de uma vez.
+    int primeira = int(ceil((inStyle.w * 1000.0 - 14.0) / PASSO_ESCOAMENTO));
+    int i = int(x), j = i + 1;
+    if (alta) {
+        i = min(i, primeira - 1);
+        j = min(j, primeira - 1);
+    } else {
+        i = max(i, primeira);
+        j = max(j, primeira);
+    }
+    int base = (int(inStyle.y + 0.5) - 1) * AMOSTRAS, fim = tabela.quadro.length() / 2 - 1;
+    i = min(base + i, fim);
+    j = min(base + j, fim);
+    a = mix(tabela.quadro[i * 2], tabela.quadro[j * 2], fract(x));
+    b = mix(tabela.quadro[i * 2 + 1], tabela.quadro[j * 2 + 1], fract(x));
+}
+
+/** Refrigerante de perto: raio do tubo inteiro e a aparencia nas duas pontas do pedaco. */
+void escoar(int kind, int marcas, vec4 geom, inout vec4 meta) {
+    meta.y *= TUBO_POR_NUCLEO * pc.extra.x;
+    float mm0 = inMove.y * 1000.0, mm1 = mm0 + 1000.0 * (kind == ARCO ? inShape.y * geom.z : distance(geom.xy, geom.zw));
+    if (kind == ARCO && inExtra.y < inExtra.x) {  // o fluido vai contra o angulo: o arco comeca pela saida
+        float troca = mm0;
+        mm0 = mm1;
+        mm1 = troca;
+    }
+    outTrecho = vec4(mm0, mm1, inMove.zw);
+    bool alta = (marcas & ALTA) != 0;
+    float inicio = inExtra.w * 1000.0, estica = 1.0;
+    if ((marcas & 2) != 0) {  // hunting: a evaporacao inteira estica e encolhe com a frente
+        float frente = pc.hunt.x + pc.hunt.y * sin(VOLTA * pc.view.w / pc.hunt.z);
+        estica = pc.hunt.x / max(frente, 0.05);
+    } else inicio = 0.0;
+    amostrarEscoamento(inicio + (mm0 - inicio) * estica, alta, outInicioA, outInicioB);
+    amostrarEscoamento(inicio + (mm1 - inicio) * estica, alta, outFimA, outFimB);
+}
+
+/** Seta do calor: do centro do tubo (geom.xy) para o lado (geom.zw), indo e vindo com o tempo. */
+void aquecer(inout vec4 geom, inout vec4 meta, inout vec4 cor) {
+    float fase = fract(pc.view.w * 0.9 + inShape.x), anda = inShape.y > 0.0 ? fase : 1.0 - fase;
+    vec2 dir = normalize(geom.zw - geom.xy);
+    vec2 a = geom.xy + dir * (meta.y * 1.08 * pc.extra.x + 0.003 + anda * 0.013);
+    geom = vec4(a, a + dir * 0.009);
+    meta.y = 0.005;
+    cor.a = sin(3.14159265 * fase) * 0.95 * pc.extra.y;
+}
+
 /** Peca do compressor animado: lugar em milimetros (x a partir do eixo, altura a partir da base) levado ao mundo. */
 void mecanismo(int kind, vec2 corner) {
     vec2 m = mix(inGeom.xy, inGeom.zw, corner);
@@ -123,6 +183,7 @@ void mecanismo(int kind, vec2 corner) {
     vec2 world = vec2(inMove.x + m.x * inMove.z, inMove.y - m.y * inMove.z);
     vec2 ndc = (world - pc.camera.xy) * pc.view.z / pc.view.xy * 2.0;
     gl_Position = vec4(dot(pc.preRot.xy, ndc), dot(pc.preRot.zw, ndc), 0.0, 1.0);
+    outInicioA = outInicioB = outFimA = outFimB = outTrecho = vec4(0.0);
     outWorld = m;
     outGeom = inGeom;
     outMeta = inMeta;
@@ -163,6 +224,19 @@ void main() {
     if ((marcas & LONGE) != 0) {
         cor.a *= 1.0 - smoothstep(1.15, 1.6, pc.camera.w);
         oculto = oculto || cor.a <= 0.0;
+    }
+    outInicioA = outInicioB = outFimA = outFimB = outTrecho = vec4(0.0);
+    if ((marcas & ESCOAMENTO) != 0 && kind != CAIXA) escoar(kind, marcas, geom, meta);
+    if ((marcas & GEADA) != 0 && shape.x > 0.5) meta.y *= pc.extra.x;  // geada no tubo engrossa com ele
+    if ((marcas & CALOR) != 0) {
+        aquecer(geom, meta, cor);
+        oculto = cor.a <= 0.0;
+    }
+    if ((marcas & ALVO) != 0) {  // anel em volta do ponto acompanhado
+        geom = vec4(pc.extra.zw, vec2(0.0194 * pc.extra.x + 0.008));
+        meta.yz = vec2(geom.z, max(0.0012, 2.5 / pc.view.z));
+        cor.a = 0.9;
+        oculto = pc.extra.z < 0.0;
     }
     float margin = 2.0 / pc.view.z;
     vec2 lo;

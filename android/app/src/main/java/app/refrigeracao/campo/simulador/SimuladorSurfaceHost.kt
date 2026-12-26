@@ -109,6 +109,7 @@ class SimuladorSurfaceHost(
     // Tela em escala: os controles, a faixa do sistema, e o que restaurar ao fechar.
     private var controlesEscala: ControlesEscala? = null
     private var sistema = Reserva(0, 0, 0, 0)
+    private var alturaLegenda = 0
     private var escolhida = ""
     private var perto = false
     private var pertoAntesDoToque = false
@@ -133,7 +134,7 @@ class SimuladorSurfaceHost(
         override fun handleOnBackPressed() {
             when {
                 controlesEscala?.fecharLista() == true -> Unit
-                escala != null && (escolhida.isNotEmpty() || perto) -> verInteiro()
+                escala != null && (escolhida.isNotEmpty() || perto || controlesEscala?.comEstados == true) -> verInteiro()
                 cartao != null -> dispensarCartao()
                 inspecao != null -> sairDaInspecao()
                 else -> close()
@@ -514,10 +515,13 @@ class SimuladorSurfaceHost(
                       else LayoutSimulador.cartaoEmEscala(areaLargura, areaAltura, sistema, dp(50)).largura
         controles.reservarADireita(coberto)
         controles.escolhida(escolhida, cartao != null, perto)
-        if (areaLargura > 0) enviarArea(sistema.copy(direita = sistema.direita + coberto), areaLargura, areaAltura)
+        if (areaLargura > 0) {
+            enviarArea(sistema.copy(direita = sistema.direita + coberto, baixo = sistema.baixo + alturaLegenda), areaLargura, areaAltura)
+        }
     }
 
     private fun verInteiro() {
+        controlesEscala?.fecharEstados()
         escolhida = ""
         perto = false
         fecharCartao()
@@ -568,6 +572,23 @@ class SimuladorSurfaceHost(
         override fun pausar(pausada: Boolean) = setPaused(pausada)
         override fun mecanismo(voltas: Float, gas: Boolean, oleo: Boolean) {
             if (handle != 0L) NativeVulkanBridge.nativePocSetMechanism(handle, voltas, gas, oleo)
+        }
+        override fun tubos(grossura: Float) {
+            if (handle != 0L) NativeVulkanBridge.nativePocSetTubes(handle, grossura)
+        }
+        override fun mostrarEstado(mm: Float, seguir: Boolean) {
+            if (handle == 0L) return
+            escolhida = ""
+            perto = true
+            fecharCartao()
+            handler.removeCallbacks(lerDeslize)
+            NativeVulkanBridge.nativePocShowFlow(handle, mm / 1000f, seguir)
+            atualizarEscala()
+        }
+        override fun pontoMostrado() = if (handle == 0L) -1f else NativeVulkanBridge.nativePocFlowPosition(handle) * 1000f
+        override fun legendaMudou(altura: Int) {
+            alturaLegenda = altura
+            atualizarEscala()
         }
     })
 
@@ -924,6 +945,8 @@ class SimuladorSurfaceHost(
                 }
                 override fun deslizar(passo: Int, vx: Float, vy: Float) {
                     if (handle == 0L) return
+                    val estados = controlesEscala?.takeIf { it.comEstados }
+                    if (estados != null) return if (passo == 0) verInteiro() else estados.etapaVizinha(passo)
                     NativeVulkanBridge.nativePocSwipe(handle, passo, vx, vy)
                     if (escala == null) return
                     controlesEscala?.fecharLista()
@@ -939,6 +962,7 @@ class SimuladorSurfaceHost(
                 override fun tocar(x: Float, y: Float) {
                     if (handle == 0L || scene == null) return
                     controlesEscala?.fecharLista()
+                    controlesEscala?.fecharEstados()
                     pertoAntesDoToque = perto || escolhida.isNotEmpty()
                     perto = false  // o toque escolhe uma peca ou volta ao inteiro
                     toqueX = x

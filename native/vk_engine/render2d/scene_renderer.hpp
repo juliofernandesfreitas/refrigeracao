@@ -6,6 +6,7 @@
 #include <vector>
 
 #include "render2d/cena.hpp"
+#include "render2d/escoamento.hpp"
 #include "render2d/renderer.hpp"
 
 namespace refsim::render2d {
@@ -20,6 +21,8 @@ public:
     /** O compressor animado deste quadro (mecanismo.hpp), se a cena tiver um. Antes de record(), a cada quadro;
      *  `slot` e o quadro em voo. */
     void animate(std::uint32_t slot, std::span<const Shape> shapes, float mechanismTime);
+    /** Grossura dos tubos, setas de calor e ponto acompanhado, na tela em escala. Antes de record(). */
+    void setFlow(const FlowLook& flow) { flow_ = flow; }
     [[nodiscard]] Point2 worldSize() const override { return {scene_.width, scene_.height}; }
 
 private:
@@ -31,6 +34,7 @@ private:
 
     Scene scene_;
     float mechanismTime_ = 0.0F;
+    FlowLook flow_;
 };
 
 }  // namespace refsim::render2d

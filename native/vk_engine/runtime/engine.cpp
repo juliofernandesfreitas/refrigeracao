@@ -156,6 +156,12 @@ void Engine::setMechanism(float turnsPerSecond, bool gas, bool oil) {
     send({Input::Kind::Mechanism, turnsPerSecond, gas ? 1.0F : 0.0F, oil ? 1.0F : 0.0F, 0.0F, 0.0F});
 }
 
+void Engine::setTubes(float scale) { send({Input::Kind::Tubes, scale, 0.0F, 0.0F, 0.0F, 0.0F}); }
+void Engine::showFlow(float at, bool follow) {
+    if (at >= 0.0F && std::isfinite(at)) publishedFlow_.store(at, std::memory_order_release);  // quem consulta ja ve o pedido
+    send({Input::Kind::Flow, at, follow ? 1.0F : 0.0F, 0.0F, 0.0F, 0.0F});
+}
+
 void Engine::setViewportInsets(std::uint32_t width, std::uint32_t height, const render2d::Insets& insets) {
     const std::lock_guard<std::mutex> lock(mutex_);
     viewport_ = {width, height, insets};
@@ -175,7 +181,18 @@ void Engine::applyInputs() {
             dirty_ = true;
             continue;
         }
+        if (input.kind == Input::Kind::Tubes) {
+            if (std::isfinite(input.a)) flowLook_.tubes = std::clamp(input.a, render2d::kMinTubes, render2d::kMaxTubes);
+            dirty_ = true;
+            continue;
+        }
         motion_.stop();  // qualquer comando novo substitui o movimento em curso
+        if (input.kind == Input::Kind::Transform || input.kind == Input::Kind::Fling || input.kind == Input::Kind::DoubleTap) {
+            flowFollow_ = flowCamera_ = flowHeld_ = false;  // a pessoa levou a camera; o ponto continua marcado
+        } else if (input.kind != Input::Kind::Stop && input.kind != Input::Kind::Opacity && input.kind != Input::Kind::Mechanism &&
+                   input.kind != Input::Kind::Flow) {
+            leaveFlow();
+        }
         if (input.kind != Input::Kind::Opacity) onSelection_ = false;
         if (input.kind == Input::Kind::Stop) swipeReady_ = framed_ || camera_.zoom() <= kFramedZoom;
         else if (input.kind == Input::Kind::Transform || input.kind == Input::Kind::DoubleTap) framed_ = false;
@@ -218,7 +235,20 @@ void Engine::applyInputs() {
                 framed_ = true;
                 break;
             }
+            case Input::Kind::Flow:
+                if (!shownScene_ || !shownScene_->approach || !(input.a >= 0.0F) || !(render2d::flowLength(*shownScene_) > 0.0F)) {
+                    leaveFlow();
+                    break;
+                }
+                beforeTap_.clear();
+                choose({});
+                flowAt_ = input.a;
+                flowFollow_ = input.b != 0.0F;
+                flowCamera_ = flowHeld_ = true;
+                lastFlow_ = now;
+                break;
             case Input::Kind::Mechanism:
+            case Input::Kind::Tubes:
             case Input::Kind::Stop: continue;  // nada mudou na tela
             case Input::Kind::Opacity: {
                 const auto role = static_cast<std::size_t>(std::max(input.a, 0.0F));
@@ -246,6 +276,7 @@ void Engine::applyViewport() {
         std::fabs(static_cast<float>(activeViewport_.height) - window.y) <= 2.0F) {
         const bool inPlace = onSelection_ && !motion_.active();
         camera_.setInsets(activeViewport_.insets);
+        flowCamera_ = flowCamera_ || flowHeld_;
         if (inPlace) approachSelection();  // o cartao abriu ou fechou: a peca vai para o meio do que sobrou
     }
 }
@@ -359,7 +390,7 @@ void Engine::loop() {
         bool fault = false;
 #endif
         // Ritmo reduzido (repouso ou calor): dorme ate a hora do proximo quadro. Sem reducao, segue a tela.
-        const bool wantsFrame = wantsAnimation() || ((dirty_ || motion_.active()) && canDraw());
+        const bool wantsFrame = wantsAnimation() || ((dirty_ || motion_.active() || flowMoving()) && canDraw());
         const Pace pace = wantsFrame ? governor_.pace(Clock::now()) : Pace{};
         {
             std::unique_lock<std::mutex> lock(mutex_);
@@ -458,7 +489,7 @@ void Engine::loop() {
             stalled_ = false;  // parado de proposito nao conta como GPU presa
             dirty_ = false;  // nada para mostrar agora; recriar a swapchain volta a marcar
             motion_.stop();
-        } else if (wantsAnimation() || dirty_ || motion_.active()) {
+        } else if (wantsAnimation() || dirty_ || motion_.active() || flowMoving()) {
             // Um gesto tira do repouso na hora, mas nao fura o limite por calor: espera a vez do quadro.
             if (governor_.pace(now).periodSeconds <= 0.0 || now >= nextDue_) drawFrame();
         }
@@ -565,6 +596,51 @@ bool Engine::dropRendererFor(const render2d::Scene& scene) {
     if (swapchain_) swapchain_->destroy();
     renderer_.reset();
     return true;
+}
+
+void Engine::leaveFlow() {
+    flowAt_ = -1.0F;
+    flowFollow_ = flowCamera_ = flowHeld_ = false;
+    lastFlow_ = Clock::now();
+    publishedFlow_.store(-1.0F, std::memory_order_release);
+}
+
+void Engine::stepFlow(float seconds, float fluidSeconds) {
+    seconds = std::clamp(seconds, 0.0F, 0.05F);  // um quadro atrasado nao vira um salto
+    const float target = flowAt_ >= 0.0F ? 1.0F : 0.0F, change = seconds * 4.0F;
+    flowLook_.heat = target > flowLook_.heat ? std::min(target, flowLook_.heat + change) : std::max(target, flowLook_.heat - change);
+    flowLook_.markX = flowLook_.markY = -1.0F;
+    if (flowAt_ >= 0.0F) {
+        const float length = shownScene_ && shownScene_->approach ? render2d::flowLength(*shownScene_) : 0.0F;
+        render2d::FlowPoint point = render2d::flowPoint(*shownScene_, std::min(flowAt_, length));
+        if (!(length > 0.0F) || !point.valid) {
+            leaveFlow();
+        } else {
+            bool again = false;
+            if (flowFollow_) {
+                flowAt_ += fluidSeconds * point.speed;
+                again = flowAt_ >= length;  // entrou no compressor: recomeca na descarga
+                if (again) flowAt_ = 0.0F;
+            }
+            flowAt_ = std::min(flowAt_, length);
+            point = render2d::flowPoint(*shownScene_, flowAt_);
+            flowLook_.markX = point.x;
+            flowLook_.markY = point.y;
+            if (flowCamera_ || flowFollow_) {
+                const float zoom = std::clamp(camera_.zoomToFit(kFlowWidth, kFlowHeight, 1.0F, 1.0F), render2d::Camera2D::kMinZoom,
+                                              render2d::Camera2D::kMaxZoom);
+                const float k = again ? 1.0F : 1.0F - std::exp(-seconds * 6.0F);
+                const render2d::Point2 from = camera_.center();
+                const float to = camera_.zoom() * std::pow(zoom / camera_.zoom(), k);
+                camera_.setView(to, {from.x + (point.x - from.x) * k, from.y + (point.y - from.y) * k});
+                const render2d::Point2 after = camera_.center();
+                const float moved = std::hypot(after.x - from.x, after.y - from.y) * camera_.scale();
+                // Perto da borda do mundo a camera para antes do ponto: tambem e chegada.
+                if (!flowFollow_ && seconds > 0.0F && moved < 0.05F && std::fabs(to / zoom - 1.0F) < 0.001F) flowCamera_ = false;
+            }
+        }
+    }
+    publishedFlow_.store(flowAt_, std::memory_order_release);
 }
 
 void Engine::approachSelection() {
@@ -834,6 +910,7 @@ void Engine::drawFrame() {
     const Clock::time_point start = Clock::now();
     const bool animating = wantsAnimation();
     const double interval = continuous_ ? std::chrono::duration<double>(start - lastFrame_).count() : 0.0;
+    const double before = animationSeconds_;
     if (animating) {
         double step = std::min(interval, 0.1);
         if (shownScene_ && shownScene_->approach) {  // o circuito segue o ritmo do compressor
@@ -870,6 +947,14 @@ void Engine::drawFrame() {
         if (motion_.step(std::chrono::duration<float>(moment - lastMotion_).count(), camera_)) governor_.touch(moment);
         lastMotion_ = moment;
     }
+    if (flowAt_ >= 0.0F || flowLook_.heat > 0.0F) {
+        const Clock::time_point moment = Clock::now();
+        const float elapsed = std::chrono::duration<float>(moment - lastFlow_).count();
+        lastFlow_ = moment;
+        stepFlow(elapsed, animating ? static_cast<float>(animationSeconds_ - before) : 0.0F);
+        if (flowCamera_ || flowFollow_) governor_.touch(moment);
+    }
+    if (shownScene_ && shownScene_->approach) static_cast<render2d::SceneRenderer&>(*renderer_).setFlow(flowLook_);
     if (shownScene_ && shownScene_->atlas && !render2d::layered(*shownScene_)) {
         mechanismShapes_.clear();
         if (shownScene_->mechanism) {

@@ -6,6 +6,7 @@
 #include <iterator>
 #include <vector>
 
+#include "render2d/escoamento.hpp"
 #include "render2d/camera2d.hpp"
 #include "render2d/cena.hpp"
 #include "render2d/mecanismo.hpp"
@@ -327,6 +328,21 @@ void testDecodeScale() {
     CHECK(scene.approach && scene.atlasName == "camara-fria" && scene.mechanism.has_value());
     CHECK(render2d::partName(scene, scene.mechanism->part) == "compressor");
     CHECK(scene.mechanism->before > 0 && scene.mechanism->before < scene.shapes.size());
+    // O caminho do refrigerante sai das proprias formas: emendado do compressor a succao, e com a tabela da aparencia.
+    const float path = render2d::flowLength(scene);
+    CHECK(path > 15.0F && path < 30.0F && scene.levels.size() >= 5);
+    render2d::FlowPoint before = render2d::flowPoint(scene, 0.0F);
+    CHECK(before.valid && before.speed > 0.0F);
+    float along = 0.0F;
+    for (float at = 0.01F; at < path; at += 0.01F) {
+        const render2d::FlowPoint p = render2d::flowPoint(scene, at);
+        const float step = std::hypot(p.x - before.x, p.y - before.y);
+        CHECK(p.valid && step < 0.02F);
+        along += step;
+        before = p;
+    }
+    CHECK(std::fabs(along - path) < 0.2F);
+    CHECK(!render2d::flowPoint(Scene{}, 1.0F).valid && render2d::flowLength(Scene{}) == 0.0F);
     // Cortada em qualquer ponto do fim, e recusada.
     for (std::size_t cut = 4; cut <= 256; cut += 4) {
         CHECK(!render2d::decodeScene(std::span(bytes).first(bytes.size() - cut), scene, error));

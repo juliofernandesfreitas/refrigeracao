@@ -1,4 +1,5 @@
 #version 460
+#extension GL_GOOGLE_include_directive : require
 
 // Formas por distancia assinada (nitidas em qualquer zoom) e texto por atlas SDF.
 layout(location = 0) in vec2 inWorld;
@@ -10,6 +11,12 @@ layout(location = 5) flat in vec4 inColor2;
 layout(location = 6) flat in vec4 inExtra;
 layout(location = 7) flat in vec4 inShape;
 layout(location = 8) flat in vec4 inStyle;
+// So nas formas ESCOAMENTO: os oito canais em cada ponta do pedaco e (inicio, fim em mm, esquadria das pontas)
+layout(location = 9) flat in vec4 inInicioA;
+layout(location = 10) flat in vec4 inInicioB;
+layout(location = 11) flat in vec4 inFimA;
+layout(location = 12) flat in vec4 inFimB;
+layout(location = 13) flat in vec4 inTrecho;
 
 layout(push_constant) uniform Push {
     vec4 preRot;
@@ -17,6 +24,7 @@ layout(push_constant) uniform Push {
     vec4 camera;
     vec4 halo;
     vec4 hunt;
+    vec4 extra;  // grossura dos tubos, setas de calor (0 a 1), ponto acompanhado
 } pc;
 
 layout(set = 0, binding = 0) uniform sampler2D atlas;
@@ -126,6 +134,15 @@ vec3 fluido(vec3 color, float along, float lado, float raio, float comprimento, 
         saida = mix(saida, tinta, alfa * clamp(0.5 - (length(q) - r) / pixel, 0.0, 1.0));
     }
     return saida;
+}
+
+#include "escoamento.glsl"
+
+/** O ponto do tubo em `u` (0 a 1 ao longo do pedaco) e `s` (lado). */
+vec4 trecho(float u, float s, float raio, float baixo, int marcas) {
+    float mm = mix(inTrecho.x, inTrecho.y, u);
+    return escoamento(mix(inExtra.x, inExtra.y, u), s, raio * 1000.0, baixo, mm, mm - inStyle.w * 1000.0,
+                      (marcas & 262144) != 0, mix(inInicioA, inFimA, u), mix(inInicioB, inFimB, u));
 }
 
 /** Hunting: a frente de evaporacao vai e volta. */
@@ -280,6 +297,47 @@ void main() {
         if (alpha <= 0.0) discard;
         // Amostrada ja multiplicada (sem franja nas bordas) e devolvida reta, como a mistura espera.
         outColor = vec4(pixelDaImagem.rgb / pixelDaImagem.a * inColor.rgb, alpha);
+        return;
+    }
+
+    if ((marks & 32768) != 0) {  // refrigerante de perto (escoamento.glsl)
+        vec2 rel = inWorld - inGeom.xy;
+        vec4 cor;
+        if (kind == 1) {
+            cor = tanque(rel * 1000.0, inGeom.zw * 1000.0, inMeta.y * 1000.0, inShape.y * 1000.0);
+        } else if (kind == 0) {
+            vec2 ab = inGeom.zw - inGeom.xy;
+            float comprimento = max(length(ab), 1e-6);
+            vec2 dir = ab / comprimento;
+            float x = dot(rel, dir), lado = dir.x * rel.y - dir.y * rel.x;
+            if (abs(lado) > inMeta.y + pixel) discard;
+            // Cada ponta e cortada na esquadria: os pedacos emendam sem gomo nem degrau no canto.
+            float x0 = inTrecho.z * lado, x1 = comprimento + inTrecho.w * lado, folga = 0.6 * pixel;
+            if (x < x0 - folga || x > x1 + folga) discard;
+            cor = trecho(clamp((x - x0) / max(x1 - x0, 1e-6), 0.0, 1.0), lado / inMeta.y, inMeta.y, dir.x, marks);
+        } else {
+            float raio = length(rel), vai = inExtra.y < inExtra.x ? -1.0 : 1.0;
+            if (abs(raio - inGeom.z) > inMeta.y + pixel) discard;
+            float a = mod(atan(rel.y, rel.x) - inShape.x - inShape.y * 0.5 + PI, TAU) - PI;
+            float u = a / inShape.y + 0.5, folga = 0.6 * pixel / (inShape.y * raio);
+            if (u < -folga || u > 1.0 + folga) discard;
+            cor = trecho(clamp(u, 0.0, 1.0), (inGeom.z - raio) / inMeta.y * vai, inMeta.y, -rel.y / raio * vai, marks);
+        }
+        if (cor.a <= 0.0) discard;
+        outColor = cor;
+        return;
+    }
+    if ((marks & 65536) != 0) {  // calor: seta que sai do tubo ou entra nele; inShape.y = sentido
+        vec2 ab = inGeom.zw - inGeom.xy, dir = normalize(ab), rel = inWorld - inGeom.xy;
+        float fim = length(ab);
+        vec2 q = vec2(dot(rel, dir), abs(dir.x * rel.y - dir.y * rel.x));
+        float ponta = inShape.y > 0.0 ? fim : 0.0;
+        float d = length(q - vec2(clamp(q.x, 0.0, fim), 0.0));
+        vec2 cabeca = vec2(-inShape.y, 1.0) * 0.0034, v = q - vec2(ponta, 0.0);
+        d = min(d, length(v - cabeca * clamp(dot(v, cabeca) / dot(cabeca, cabeca), 0.0, 1.0)));
+        float alfa = clamp(0.5 - (d - max(0.00085, 0.75 * pixel)) / pixel, 0.0, 1.0) * inColor.a;
+        if (alfa <= 0.0) discard;
+        outColor = vec4(inColor.rgb, alfa);
         return;
     }
 

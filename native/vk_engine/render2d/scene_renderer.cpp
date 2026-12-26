@@ -17,6 +17,7 @@ struct Push {
     float camera[4];
     float halo[4];
     float hunt[4];
+    float extra[4];
 };
 static_assert(sizeof(Push) <= Renderer::kMaxPushBytes);
 static_assert(sizeof(kFonteSdfAtlas) == static_cast<std::size_t>(fonte::kLargura) * fonte::kAltura);
@@ -116,7 +117,8 @@ std::uint32_t SceneRenderer::pushConstants(const Frame& frame, void* out) const 
                     {frame.logicalWidth, frame.logicalHeight, frame.scale, frame.timeSeconds},
                     {frame.center.x, frame.center.y, scene_.pulsePeriod, frame.zoom},
                     {scene_.halo[0], scene_.halo[1], scene_.halo[2], scene_.halo[3]},
-                    {scene_.huntEnd, scene_.huntAmplitude, scene_.huntAmplitude != 0.0F ? scene_.huntPeriod : 1.0F, mechanismTime_}};
+                    {scene_.huntEnd, scene_.huntAmplitude, scene_.huntAmplitude != 0.0F ? scene_.huntPeriod : 1.0F, mechanismTime_},
+                    {flow_.tubes, flow_.heat, flow_.markX, flow_.markY}};
     std::memcpy(out, &push, sizeof(push));
     return sizeof(push);
 }
