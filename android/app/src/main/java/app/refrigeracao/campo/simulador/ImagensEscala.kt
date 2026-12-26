@@ -8,7 +8,8 @@ import java.nio.ByteBuffer
 /**
  * Imagens do circuito em escala: o atlas de cor dos equipamentos e do compressor, e os recortes das pecas moveis
  * (geradas por modelagem/movel/atlas.py). A linha de liquido (filtro secador e visor) sai de
- * modelagem/linha_liquido/motor.py; a valvula de expansao e o bulbo, de modelagem/vet/motor.py.
+ * modelagem/linha_liquido/motor.py; a valvula de expansao e o bulbo, de modelagem/vet/motor.py; o separador, o
+ * acumulador e o reservatorio, de modelagem/vasos/motor.py.
  * Os nomes e os lugares de cada figura vem na cena.
  */
 object ImagensEscala {
@@ -19,9 +20,9 @@ object ImagensEscala {
     class Imagem(val pixels: ByteArray, val largura: Int, val altura: Int)
     /** Filtro secador e visor: cor, dados da superficie e campo-guia. */
     class Linha(val cores: Imagem, val dados: Imagem, val campo: ByteArray)
-    /** Valvula de expansao e bulbo: cor e campo-guia. */
-    class Valvula(val cores: Imagem, val campo: Imagem)
-    class Dados(val cores: Imagem, val mascaras: Imagem, val linha: Linha?, val valvula: Valvula?)
+    /** Pecas em corte: cor e campo-guia. */
+    class Corte(val cores: Imagem, val campo: Imagem)
+    class Dados(val cores: Imagem, val mascaras: Imagem, val linha: Linha?, val valvula: Corte?, val vasos: Corte?)
 
     fun nomeValido(nome: String): Boolean = NOME.matches(nome)
 
@@ -30,7 +31,7 @@ object ImagensEscala {
         if (!nomeValido(nome)) return null
         return try {
             Dados(ler(assets, nome) ?: return null, ler(assets, "$nome-mascaras") ?: return null,
-                carregarLinha(assets, "$nome-linha"), carregarValvula(assets, "$nome-vet"))
+                carregarLinha(assets, "$nome-linha"), carregarCorte(assets, "$nome-vet"), carregarCorte(assets, "$nome-vasos"))
         } catch (_: java.io.IOException) {
             null
         }
@@ -46,11 +47,11 @@ object ImagensEscala {
         null
     }
 
-    /** `null` = o motor fica com o desenho simples da valvula e do bulbo. */
-    private fun carregarValvula(assets: AssetManager, nome: String): Valvula? = try {
+    /** `null` = o motor fica com o desenho simples dessas pecas. */
+    private fun carregarCorte(assets: AssetManager, nome: String): Corte? = try {
         val cores = ler(assets, nome)
         val campo = ler(assets, "$nome-campo", multiplicar = false)
-        if (cores == null || campo == null) null else Valvula(cores, campo)
+        if (cores == null || campo == null) null else Corte(cores, campo)
     } catch (_: java.io.IOException) {
         null
     }

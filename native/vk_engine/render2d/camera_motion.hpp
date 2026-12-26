@@ -41,9 +41,10 @@ public:
         mode_ = Mode::Fling;
     }
 
-    void doubleTap(const Camera2D& camera, float x, float y) {
+    /** `back`: ja muito perto, volta ao enquadramento inteiro; sem ele, para no zoom maximo. */
+    void doubleTap(const Camera2D& camera, float x, float y, bool back = true) {
         if (!std::isfinite(x) || !std::isfinite(y)) return;
-        if (camera.zoom() >= kDoubleTapResetAt) {
+        if (back && camera.zoom() >= kDoubleTapResetAt) {
             reset(camera);
             return;
         }

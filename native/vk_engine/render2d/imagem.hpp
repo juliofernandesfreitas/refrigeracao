@@ -48,7 +48,8 @@ struct LiquidLinePictures {
     }
 };
 
-/** Imagens da valvula de expansao e do bulbo (modelagem/vet/motor.py), para valvula.glsl. */
+/** Cor e campo-guia de um grupo de pecas em corte: valvula e bulbo (modelagem/vet/motor.py, valvula.glsl) ou separador,
+ *  acumulador e reservatorio (modelagem/vasos/motor.py, vasos.glsl). */
 struct ValvePictures {
     std::uint32_t width = 0, height = 0;
     std::vector<std::uint8_t> rgba;  // cor ja multiplicada pelo alfa
@@ -74,12 +75,14 @@ struct Atlas {
     std::optional<LiquidLinePictures> liquidLine;
     /** Opcional: sem elas, a valvula de expansao e o bulbo ficam no desenho simples da cena. */
     std::optional<ValvePictures> valve;
+    /** Opcional: sem elas, separador, acumulador e reservatorio ficam no desenho simples da cena. */
+    std::optional<ValvePictures> vessels;
 
     [[nodiscard]] bool consistent() const {
         const std::size_t pixels = static_cast<std::size_t>(width) * height;
         return pixels != 0 && rgba.size() == pixels * 4 && (ids.empty() || ids.size() == pixels) &&
                masks.size() == static_cast<std::size_t>(maskWidth) * maskHeight * 4 &&
-               (!liquidLine || liquidLine->consistent()) && (!valve || valve->consistent());
+               (!liquidLine || liquidLine->consistent()) && (!valve || valve->consistent()) && (!vessels || vessels->consistent());
     }
 };
 

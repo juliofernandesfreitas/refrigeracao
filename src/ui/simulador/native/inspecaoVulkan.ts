@@ -16,9 +16,10 @@ import type { Orientacao } from './arranjoCena';
 import { cartaoDoModelo } from './fichaMtz80';
 import { codificarCena, montarCenaVulkan, paraBase64, type CenaVulkan } from './cenaVulkan';
 import { Pintor, ampliar } from './pintorCena';
-import { montarCenaEscala } from './cenaEscala';
+import { montarCenaEscala, tabelaDaCena } from './cenaEscala';
 import { textosDoDesenho } from '../escala/textosPeca';
-import { textosDaLinhaLiquido } from './arranjoVulkan';
+import { textosDaLinhaLiquido, type TamanhoTrocadores } from './arranjoVulkan';
+import { entraESai } from './barraPecas';
 import type { EscolhaCompressor } from '../escala/telaEscala';
 import type { CartaoVulkan, EventoPocVulkan, PedidoInspecaoVulkan } from './ponteVulkan';
 
@@ -31,13 +32,16 @@ const tocavel = (c: CenaVulkan, parte: string) => c.areas.some((a) => c.partes[a
 
 /** `escala`: o compressor desenhado na tela em escala; nulo no circuito sem escala. */
 export function cartaoDaPeca(parte: string, estado: CircuitDiagramState, acessorios: AcessoriosComerciais | null,
-  cliente: boolean, escala: EscolhaCompressor | null = null): CartaoVulkan | null {
+  cliente: boolean, escala: EscolhaCompressor | null = null, tamanho: TamanhoTrocadores = 1): CartaoVulkan | null {
   const alvo = alvoDoElemento(parte);
-  const cena = escala && acessorios ? montarCenaEscala(estado, acessorios, escala) : montarCenaVulkan(estado, acessorios, 'clean');
+  const cena = escala && acessorios ? montarCenaEscala(estado, acessorios, escala, tamanho) : montarCenaVulkan(estado, acessorios, 'clean');
   if (!alvo || !tocavel(cena, parte)) return null;
   const info = infoDoAlvo(alvo, estado, acessorios);
   if (!info) return null;
 
+  const reducao = tamanho < 1 && (alvo === 'evaporador' || alvo === 'condensador') ? [{
+    rotulo: 'Desenho reduzido', texto: `Aparece com ${tamanho * 100}% do tamanho real, escolhido em Ajustes. As medidas escritas são as reais.`,
+  }] : [];
   const secoes = cliente
     ? [{ label: '', text: info.cliente }]
     : [
@@ -46,7 +50,7 @@ export function cartaoDaPeca(parte: string, estado: CircuitDiagramState, acessor
         text: s.texto,
       })),
       ...(info.aviso ? [{ label: 'Atenção', text: info.aviso }] : []),
-      ...(escala ? [...textosDoDesenho(alvo, escala), ...textosDaLinhaLiquido(alvo)].map((t) => ({ label: t.rotulo, text: t.texto })) : []),
+      ...(escala ? [...textosDoDesenho(alvo, escala), ...textosDaLinhaLiquido(alvo), ...reducao].map((t) => ({ label: t.rotulo, text: t.texto })) : []),
     ];
   const cinematico = (parte === 'compressor' && cena.compressorAnimado !== undefined) || cena.formas.some((f) => f.movimento && daPeca(cena.partes[f.parte - 1], parte)
     && cena.movimentos[f.movimento - 1].fidelidade.nivel === 'cinematico');
@@ -62,6 +66,7 @@ export function cartaoDaPeca(parte: string, estado: CircuitDiagramState, acessor
       + `Cenário simulado: ${BANNERS_DIAGNOSTICO[estado.cenario.id].titulo}. Nada aqui é medição deste equipamento. `
       + 'Textos: catálogo da BCCT.',
     // Em escala, a própria tela aproxima a peça: não há outra vista para abrir.
+    ...(escala ? { summary: { ...entraESai(parte, tabelaDaCena(estado, escala, tamanho)), text: cliente ? info.cliente : info.resumo } } : {}),
     canInspect: !escala && temInspecao(parte),
     // Opção a mais, ao lado da inspeção: um compressor de referência, que não é o desta montagem.
     ...(parte === 'compressor' && !escala
@@ -127,6 +132,8 @@ export interface MontagemAtual {
   readonly cliente: boolean;
   /** Compressor desenhado na tela em escala; nulo no circuito sem escala. */
   readonly escala?: EscolhaCompressor | null;
+  /** Evaporadora e condensador no desenho em escala. */
+  readonly tamanho?: TamanhoTrocadores;
 }
 
 /** Responde aos toques da tela nativa. `atual` devolve a montagem no momento do toque. */
@@ -152,7 +159,7 @@ export function criarInteracaoVulkan(atual: () => MontagemAtual, enviar: {
       if (e.type === 'selected') {
         const m = atual();
         const cartao = e.view
-          ? cartaoDoModelo(parte, m.cliente) : cartaoDaPeca(parte, m.estado, m.acessorios, m.cliente, m.escala ?? null);
+          ? cartaoDoModelo(parte, m.cliente) : cartaoDaPeca(parte, m.estado, m.acessorios, m.cliente, m.escala ?? null, m.tamanho);
         if (cartao) enviar.cartao(cartao);
       } else if (e.type === 'inspect') {
         if (inspecionar(parte, true)) inspecionada = parte;

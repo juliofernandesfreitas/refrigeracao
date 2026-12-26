@@ -88,7 +88,13 @@ object NativeVulkanBridge {
         valveHeight: Int,
         valveField: ByteArray?,
         valveFieldWidth: Int,
-        valveFieldHeight: Int
+        valveFieldHeight: Int,
+        vesselColors: ByteArray?,
+        vesselWidth: Int,
+        vesselHeight: Int,
+        vesselField: ByteArray?,
+        vesselFieldWidth: Int,
+        vesselFieldHeight: Int
     ): Long
 
     @Keep
@@ -132,6 +138,9 @@ object NativeVulkanBridge {
     /** Toque simples: o motor escolhe a peca sob o ponto e desenha a moldura. */
     external fun nativePocTap(handle: Long, x: Float, y: Float)
     external fun nativePocClearSelection(handle: Long)
+
+    /** Escolhe a peca da cena em escala pelo identificador, e a camera vai ate ela. */
+    external fun nativePocSelectPart(handle: Long, part: String)
 
     /** Identificador da peca escolhida; vazio = nenhuma. */
     external fun nativePocSelection(handle: Long): String

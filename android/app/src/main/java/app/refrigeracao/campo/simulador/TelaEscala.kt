@@ -6,8 +6,19 @@ import org.json.JSONArray
 import org.json.JSONObject
 
 /** Uma escolha da tela em escala (cenario, compressor). Quem decide o que muda e a interface. */
-data class OpcaoMenu(val id: String, val nome: String)
+data class OpcaoMenu(
+    val id: String, val nome: String,
+    /** Miniatura em assets/cenas/pecas; vazio = so o nome. */
+    val imagem: String = "",
+    /** Em que fracao do tamanho a miniatura aparece. */
+    val escala: Float = 1f
+)
 data class MenuEscala(val id: String, val rotulo: String, val valor: String, val opcoes: List<OpcaoMenu>)
+
+enum class AlertaPeca { NENHUM, ATENCAO, CRITICO }
+
+/** Peca da barra de baixo, na ordem do refrigerante. As cores sao as dele antes e depois da peca. */
+data class PecaBarra(val id: String, val nome: String, val imagem: String, val antes: Int, val depois: Int, val alerta: AlertaPeca)
 
 /** Velocidade pronta da animacao, em voltas por segundo. */
 data class Velocidade(val nome: String, val voltas: Float)
@@ -24,12 +35,14 @@ data class TelaEscala(
     val parteAnimada: String,
     val pausada: Boolean,
     /** Mudancas de estado do refrigerante; nulo = a interface nao mandou. */
-    val estados: EstadosEscala? = null
+    val estados: EstadosEscala? = null,
+    val pecas: List<PecaBarra> = emptyList()
 ) {
     companion object {
         private const val MAX_TEXTO = 60
-        private const val MAX_MENUS = 4
+        private const val MAX_MENUS = 8
         private const val MAX_OPCOES = 24
+        private const val MAX_PECAS = 16
 
         /** `null` = pedido invalido. */
         fun ler(json: JSONObject): TelaEscala? {
@@ -42,17 +55,36 @@ data class TelaEscala(
             val menus = lista(json.optJSONArray("menus"), MAX_MENUS) { m ->
                 MenuEscala(
                     texto(m, "id"), texto(m, "label"), texto(m, "value"),
-                    lista(m.optJSONArray("options"), MAX_OPCOES) { OpcaoMenu(texto(it, "id"), texto(it, "name")) } ?: return null
+                    lista(m.optJSONArray("options"), MAX_OPCOES) {
+                        OpcaoMenu(texto(it, "id"), texto(it, "name"), texto(it, "image"),
+                            it.optDouble("scale", 1.0).toFloat().coerceIn(0.2f, 1f))
+                    } ?: return null
                 )
             } ?: return null
             val velocidades = lista(json.optJSONArray("speeds"), MAX_OPCOES) {
                 Velocidade(texto(it, "name"), it.optDouble("speed", 0.0).toFloat())
             } ?: return null
             if (velocidades.any { !(it.voltas in minima..maxima) }) return null
+            val pecas = lista(json.optJSONArray("parts"), MAX_PECAS) {
+                PecaBarra(texto(it, "id"), texto(it, "name"), texto(it, "image"), cor(it, "from"), cor(it, "to"),
+                    when (it.optString("alert")) {
+                        "critical" -> AlertaPeca.CRITICO
+                        "warning" -> AlertaPeca.ATENCAO
+                        else -> AlertaPeca.NENHUM
+                    })
+            } ?: return null
             return TelaEscala(atlas, menus, velocidades, velocidade, minima, maxima,
                 texto(json, "animatedPart"), json.optBoolean("paused", false),
-                EstadosEscala.ler(json.optJSONObject("states")))
+                EstadosEscala.ler(json.optJSONObject("states")), pecas)
         }
+
+        private fun cor(json: JSONObject, chave: String) = corHex(json.optString(chave)) ?: 0xFF94A3B8.toInt()
+
+        /** `#rrggbb` opaco; nulo = nao e uma cor. */
+        fun corHex(texto: String): Int? =
+            if (HEX.matches(texto)) texto.substring(1).toInt(16) or (0xFF shl 24) else null
+
+        private val HEX = Regex("#[0-9a-fA-F]{6}")
 
         private fun texto(json: JSONObject, chave: String) = json.optString(chave).take(MAX_TEXTO)
 

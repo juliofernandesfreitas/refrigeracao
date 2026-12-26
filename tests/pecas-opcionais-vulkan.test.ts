@@ -11,8 +11,8 @@ const { acessorios } = EQUIPMENT_PRESETS.camara_fria_resfriados;
 const estado = () => estadoEmEscala(reduzirSimulador(estadoInicialSimulador(), { tipo: 'preset', id: 'camara_fria_resfriados' }), 'hermetico');
 
 const escala = (pecas: PecasOpcionais = PECAS_PADRAO): EscalaVulkan => ({
-  compressor: 'hermetico', cenarios: CENARIOS.map((id) => ({ id, nome: `Cenário ${id}` })), pecas,
-  aoEscolherCompressor: vi.fn(), aoEscolherCenario: vi.fn(), aoEscolherPecas: vi.fn(),
+  compressor: 'hermetico', tamanho: 1, cenarios: CENARIOS.map((id) => ({ id, nome: `Cenário ${id}` })), pecas,
+  aoEscolherCompressor: vi.fn(), aoEscolherTamanho: vi.fn(), aoEscolherCenario: vi.fn(), aoEscolherPecas: vi.fn(),
 });
 
 const menus = (pecas?: PecasOpcionais) => pedidoEmEscala(estado(), acessorios, escala(pecas), 'Título', false).fullScreen!.menus;
@@ -48,23 +48,24 @@ describe('opções do menu de peças', () => {
 });
 
 describe('menu "Peças" nos controles da tela em escala', () => {
-  it('vem depois de cenário e compressor, que continuam como antes', () => {
-    const [cenario, compressor, pecas, ...resto] = menus();
+  it('vem depois de cenário, compressor e tamanho, que continuam como antes', () => {
+    const [cenario, compressor, tamanho, pecas, ...resto] = menus();
     expect(resto).toEqual([]);
     expect(cenario).toEqual({
       id: 'cenario', label: 'Cenário', value: 'NORMAL', options: CENARIOS.map((id) => ({ id, name: `Cenário ${id}` })),
     });
     expect(compressor).toEqual({
       id: 'compressor', label: 'Compressor', value: 'hermetico',
-      options: [{ id: 'hermetico', name: 'Hermético' }, { id: 'semi_hermetico', name: 'Semi-hermético' }],
+      options: [{ id: 'hermetico', name: 'Hermético', image: 'compressor', scale: 1 }, { id: 'semi_hermetico', name: 'Semi-hermético', image: 'compressor-semi', scale: 1 }],
     });
+    expect(tamanho.id).toBe('tamanho');
     expect(pecas).toEqual({
       id: 'pecas', label: 'Peças', value: OPCOES_PECAS[0].id, options: OPCOES_PECAS.map((o) => ({ id: o.id, name: o.nome })),
     });
   });
 
   it('mostra a escolha atual', () => {
-    for (const o of OPCOES_PECAS) expect(menus(o.pecas)[2].value).toBe(o.id);
+    for (const o of OPCOES_PECAS) expect(menus(o.pecas)[3].value).toBe(o.id);
   });
 
   it('aplica cada uma das quatro escolhas, sem mexer nos outros menus', () => {

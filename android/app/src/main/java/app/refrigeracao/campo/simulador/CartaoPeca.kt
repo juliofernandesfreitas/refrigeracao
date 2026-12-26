@@ -16,6 +16,12 @@ data class SecaoCartao(
 /** Oferta da vista em camadas no cartao. */
 data class OutraVista(val rotulo: String, val titulo: String)
 
+/** O refrigerante num ponto: nome do estado e cor. */
+data class FluidoCartao(val nome: String, val cor: Int)
+
+/** Cartao curto da tela em escala. Sem `antes` e `depois` no que nao esta no caminho do refrigerante. */
+data class ResumoCartao(val antes: FluidoCartao?, val depois: FluidoCartao?, val texto: String)
+
 /** O que o cartao de uma peca mostra. Os textos vem prontos da interface. */
 data class CartaoPeca(
     /** Identificador no modelo tecnico. */
@@ -31,5 +37,7 @@ data class CartaoPeca(
     val podeInspecionar: Boolean,
     /** Aprofundamento tecnico, mostrado a pedido. */
     val detalhes: List<SecaoCartao> = emptyList(),
-    val outraVista: OutraVista? = null
+    val outraVista: OutraVista? = null,
+    /** Nulo = a interface nao mandou: o cartao abre completo. */
+    val resumo: ResumoCartao? = null
 )

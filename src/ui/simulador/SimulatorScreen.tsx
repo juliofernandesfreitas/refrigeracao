@@ -45,7 +45,7 @@ import { useAberturaVulkan } from './native/useAberturaVulkan';
 import { EntradaTelaCheia } from './escala/EntradaTelaCheia';
 import { temEscala } from './escala/medidas';
 import type { EscolhaCompressor } from './escala/telaEscala';
-import { estadoEmEscala } from './native/pedidoEscala';
+import { estadoEmEscala, guardarTamanho, lerTamanho } from './native/pedidoEscala';
 import { gravarPecas, lerPecas, type PecasOpcionais } from './native/pecasOpcionais';
 
 /** Fração da altura do desenho que o cartão compacto de inspeção ocupa embaixo. */
@@ -239,6 +239,7 @@ export function SimuladorLaboratorio({ cfg }: { cfg: Config }) {
     definirPecas(p);
     gravarPecas(p);
   };
+  const [tamanho, definirTamanho] = useState(lerTamanho);
   const estado = useMemo(() => circuitoDoExplorador(vm), [vm.cenario, vm.fluido, vm.expansao, vm.compressor]);
   const [escolhaTela, escolherTela] = useState<EscolhaTelaCheia>('escala');
   const vmTela = useMemo(() => montagemDaTelaCheia(vm, escolhaTela), [vm, escolhaTela]);
@@ -251,8 +252,9 @@ export function SimuladorLaboratorio({ cfg }: { cfg: Config }) {
   const vulkan = useAberturaVulkan({
     estado: estadoVulkan, acessorios: vmTela.acessorios, cliente: vm.explicarCliente, aoMudar: definirTelaNativaAberta,
     escala: emEscala ? {
-      compressor: compressorEmEscala, cenarios, aoEscolherCompressor: escolherCompressorEmEscala,
+      compressor: compressorEmEscala, tamanho, cenarios, aoEscolherCompressor: escolherCompressorEmEscala,
       pecas, aoEscolherPecas: escolherPecas,
+      aoEscolherTamanho: (k) => { definirTamanho(k); guardarTamanho(k); },
       aoEscolherCenario: (valor) => despachar({ tipo: 'cenario', valor }),
     } : null,
     titulo: `Vulkan (Lab) · ${presetTela ? presetTela.nome : 'Montagem própria'} · ${NOME_CURTO_CENARIO[vm.cenario]}`,

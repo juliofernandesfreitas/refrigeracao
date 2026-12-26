@@ -135,6 +135,30 @@ export interface CartaoVulkan {
   /** Fidelidade e origem do que se vê. */
   readonly footer: string;
   readonly canInspect: boolean;
+  /** Cartão curto da tela em escala: o resto só em "Ver detalhes". APK anterior à barra de peças ignora. */
+  readonly summary?: ResumoVulkan;
+}
+
+/** O refrigerante num ponto: nome do estado e cor (`#rrggbb`). */
+export interface FluidoVulkan {
+  readonly text: string;
+  readonly color: string;
+}
+
+export interface ResumoVulkan {
+  readonly before?: FluidoVulkan;
+  readonly after?: FluidoVulkan;
+  readonly text: string;
+}
+
+/** Peça da barra de baixo, na ordem do refrigerante. `image`: miniatura em assets/cenas/pecas. */
+export interface PecaBarraVulkan {
+  readonly id: string;
+  readonly name: string;
+  readonly image: string;
+  readonly from: string;
+  readonly to: string;
+  readonly alert: '' | 'warning' | 'critical';
 }
 
 /** Cena de inspeção de uma peça, nos dois arranjos. */
@@ -146,7 +170,8 @@ export interface MenuVulkan {
   readonly id: string;
   readonly label: string;
   readonly value: string;
-  readonly options: readonly { readonly id: string; readonly name: string }[];
+  /** `image`: miniatura em assets/cenas/pecas; `scale`: em que fração do tamanho ela aparece. */
+  readonly options: readonly { readonly id: string; readonly name: string; readonly image?: string; readonly scale?: number }[];
 }
 
 /** Circuito em escala: a tela nativa deita, carrega as imagens da cena e mostra estes controles. */
@@ -164,6 +189,8 @@ export interface TelaCheiaVulkan {
   readonly paused: boolean;
   /** Mudanças de estado ao longo do caminho (mm desde o compressor). APK anterior ao 0.1.190 ignora. */
   readonly states?: EstadosVulkan;
+  /** Barra de peças. APK que não a conhece ignora. */
+  readonly parts?: readonly PecaBarraVulkan[];
 }
 
 export interface EstadosVulkan {
