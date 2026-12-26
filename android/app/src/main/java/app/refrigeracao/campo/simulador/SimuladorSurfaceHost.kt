@@ -134,7 +134,7 @@ class SimuladorSurfaceHost(
         override fun handleOnBackPressed() {
             when {
                 controlesEscala?.fecharLista() == true -> Unit
-                escala != null && (escolhida.isNotEmpty() || perto || controlesEscala?.comEstados == true) -> verInteiro()
+                escala != null && (escolhida.isNotEmpty() || perto || controlesEscala?.comFaixa == true) -> verInteiro()
                 cartao != null -> dispensarCartao()
                 inspecao != null -> sairDaInspecao()
                 else -> close()
@@ -351,6 +351,9 @@ class SimuladorSurfaceHost(
         if (parte != cartaoDados?.parte) fecharCartao()
         if (escala != null) {
             escolhida = parte
+            // Toque no tubo: a camera fica onde estava e a faixa mostra o ponto.
+            if (parte.isEmpty() && controlesEscala?.mostrarPonto() == true) perto = pertoAntesDoToque
+            else controlesEscala?.fecharEstados()
             atualizarEscala()
             // O mecanismo se ve inteiro: o texto dele so vem a pedido ("Sobre a peca").
             if (parte == escala.parteAnimada) return
@@ -584,6 +587,9 @@ class SimuladorSurfaceHost(
             handler.removeCallbacks(lerDeslize)
             NativeVulkanBridge.nativePocShowFlow(handle, mm / 1000f, seguir)
             atualizarEscala()
+        }
+        override fun soltarPonto() {
+            if (handle != 0L) NativeVulkanBridge.nativePocShowFlow(handle, -1f, false)
         }
         override fun pontoMostrado() = if (handle == 0L) -1f else NativeVulkanBridge.nativePocFlowPosition(handle) * 1000f
         override fun legendaMudou(altura: Int) {
@@ -958,11 +964,12 @@ class SimuladorSurfaceHost(
                     if (escala != null && pertoAntesDoToque) return verInteiro()
                     if (handle != 0L) NativeVulkanBridge.nativePocDoubleTap(handle, x, y)
                     cameraMexida()
+                    controlesEscala?.mostrarPonto()  // o primeiro toque do par pode ter marcado o tubo
                 }
                 override fun tocar(x: Float, y: Float) {
                     if (handle == 0L || scene == null) return
+                    // A faixa nao fecha aqui: mudar a area agora deslocaria o desenho debaixo do toque.
                     controlesEscala?.fecharLista()
-                    controlesEscala?.fecharEstados()
                     pertoAntesDoToque = perto || escolhida.isNotEmpty()
                     perto = false  // o toque escolhe uma peca ou volta ao inteiro
                     toqueX = x

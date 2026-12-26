@@ -51,6 +51,10 @@ O modo Ao vivo no Vulkan segue **adiado sem data**.
 
 ---
 
+**2026-12-26, em `feat/simulador-vulkan`, sem APK:** esconder o menu e tocar no tubo na tela em escala em Vulkan (última entrada do [`08`](./08-HISTORICO-ALTERACOES.md)). Publicar depende de autorização. Onde esta seção divergir do `08`, vale o `08`.
+
+---
+
 ## 4. Branch e Commit de Referência
 
 - **Base atual:** `main` (`8721b6b`, PR 176), já contida em `feat/simulador-vulkan` (conferido em 2026-12-26).

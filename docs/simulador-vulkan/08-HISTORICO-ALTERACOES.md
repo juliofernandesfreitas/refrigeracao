@@ -666,3 +666,13 @@ O proprietário autorizou só a análise documental e geométrica do Maneurop MT
 - **Verificado:** CI aprovada; montagem 190 aprovada; APK baixado e conferido (`versionCode` 190, mesma assinatura do 189, sombreador e funções nativas novas presentes).
 - **Não verificado:** uso no celular, FPS, consumo e calor.
 - **Próximo passo:** teste do proprietário no S25 Ultra. Outra publicação pede nova autorização.
+
+---
+
+## [Esconder o menu e tocar no tubo (Vulkan)] — 2026-12-26
+
+- **Pedido do proprietário:** poder esconder o menu e tocar num ponto do tubo para ver líquido e vapor. Sobre prévia, escolheu a faixa fixa embaixo. Plano: [`planos/2026-12-26-esconder-menu-e-tocar-no-tubo.md`](planos/2026-12-26-esconder-menu-e-tocar-no-tubo.md).
+- **Feito:** botão "Esconder" (sobra "Menu"); toque no tubo marca o ponto com um anel, sem mover a câmera, e abre uma faixa com o trecho, líquido e vapor em massa e alta ou baixa pressão. Peça pequena por cima do tubo continua abrindo a peça. Os dados são os dos estados, vindos da BCCT. Canvas 2D e BCCT não mudaram.
+- **Verificado:** `ctest` 10/10, com testes novos do toque no tubo; `npm test` 1371/1371; `npm run build`; testes, lint e `assembleDebug` do Android; anel conferido em imagem do motor no computador.
+- **Não verificado:** nada rodou em celular. A faixa e os botões nativos só compilam e passam no lint; o `assembleRelease` fica com a CI.
+- **Próximo passo:** APK só com autorização do proprietário (mudança nativa: exige APK novo e entrada em `novidades.ts`) e teste no S25 Ultra.

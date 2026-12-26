@@ -70,4 +70,32 @@ struct FlowPoint {
     return p;
 }
 
+/** Posicao no caminho do tubo sob o ponto do mundo (a folga e a do dedo); negativo = nenhum tubo ali.
+ *  `tubes` e a grossura escolhida do desenho. */
+[[nodiscard]] inline float flowNear(const Scene& scene, float x, float y, float slack, float tubes) {
+    constexpr float kTurn = 6.28318531F;
+    float best = -1.0F, nearest = 0.0F;
+    for (const Shape& s : scene.shapes) {
+        if (!isFlow(s)) continue;
+        float u = 0.0F, distance = 0.0F;
+        if (s.kind == kShapeArc) {
+            const float sweep = s.p[1];
+            float delta = std::fmod(std::atan2(y - s.geom[1], x - s.geom[0]) - s.p[0], kTurn);
+            if (delta < 0.0F) delta += kTurn;
+            if (!(sweep > 0.0F) || delta > sweep) continue;  // fora da curva: a reta vizinha cobre a ponta
+            u = delta / sweep;
+            if (s.tau1 < s.tau0) u = 1.0F - u;
+            distance = std::fabs(std::hypot(x - s.geom[0], y - s.geom[1]) - s.geom[2]);
+        } else {
+            const float dx = s.geom[2] - s.geom[0], dy = s.geom[3] - s.geom[1];
+            u = std::clamp(((x - s.geom[0]) * dx + (y - s.geom[1]) * dy) / std::max(dx * dx + dy * dy, 1e-12F), 0.0F, 1.0F);
+            distance = std::hypot(x - s.geom[0] - dx * u, y - s.geom[1] - dy * u);
+        }
+        if (distance > s.radius * tubes + slack || (best >= 0.0F && distance >= nearest)) continue;
+        nearest = distance;
+        best = s.movementScale + u * flowPieceLength(s);
+    }
+    return best;
+}
+
 }  // namespace refsim::render2d

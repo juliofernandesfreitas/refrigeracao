@@ -213,7 +213,21 @@ void Engine::applyInputs() {
                     render2d::layered(*shownScene_) ? render2d::partAt(withOpacities(*shownScene_), p.x, p.y, render2d::kTapSlack,
                                                           static_cast<float>(animationSeconds_))
                                        : render2d::partAt(*shownScene_, p.x, p.y, tapSlack());
-                choose(std::string(render2d::partName(*shownScene_, part)));
+                const std::string_view name = render2d::partName(*shownScene_, part);
+                // No tubo (serpentina ou linha; peca pequena por cima dele ganha) marca o ponto, sem mover a camera.
+                if (shownScene_->approach &&
+                    (name.empty() || name == "evaporador" || name == "condensador" || name.starts_with("linha_"))) {
+                    const float at = render2d::flowNear(*shownScene_, p.x, p.y, tapSlack(), flowLook_.tubes);
+                    if (at >= 0.0F) {
+                        choose({});
+                        flowAt_ = at;
+                        flowArrows_ = false;
+                        lastFlow_ = now;
+                        publishedFlow_.store(at, std::memory_order_release);
+                        break;
+                    }
+                }
+                choose(std::string(name));
                 approachSelection();
                 break;
             }
@@ -245,6 +259,7 @@ void Engine::applyInputs() {
                 flowAt_ = input.a;
                 flowFollow_ = input.b != 0.0F;
                 flowCamera_ = flowHeld_ = true;
+                flowArrows_ = true;
                 lastFlow_ = now;
                 break;
             case Input::Kind::Mechanism:
@@ -607,7 +622,7 @@ void Engine::leaveFlow() {
 
 void Engine::stepFlow(float seconds, float fluidSeconds) {
     seconds = std::clamp(seconds, 0.0F, 0.05F);  // um quadro atrasado nao vira um salto
-    const float target = flowAt_ >= 0.0F ? 1.0F : 0.0F, change = seconds * 4.0F;
+    const float target = heatTarget(), change = seconds * 4.0F;
     flowLook_.heat = target > flowLook_.heat ? std::min(target, flowLook_.heat + change) : std::max(target, flowLook_.heat - change);
     flowLook_.markX = flowLook_.markY = -1.0F;
     if (flowAt_ >= 0.0F) {

@@ -349,9 +349,39 @@ void testDecodeScale() {
     }
 }
 
+// Toque no tubo: o ponto do caminho sob o dedo, em reta e em curva; longe do tubo, nenhum.
+void testFlowNear() {
+    std::ifstream file(std::string(REFSIM_TEST_DATA) + "/cena_escala.bin", std::ios::binary);
+    const std::vector<std::uint8_t> bytes{std::istreambuf_iterator<char>(file), std::istreambuf_iterator<char>()};
+    Scene scene;
+    std::string error;
+    CHECK(render2d::decodeScene(bytes, scene, error));
+    const float path = render2d::flowLength(scene);
+    for (float at = 0.05F; at < path; at += 0.137F) {
+        const render2d::FlowPoint p = render2d::flowPoint(scene, at);
+        const float found = render2d::flowNear(scene, p.x, p.y, 0.008F, 1.0F);
+        CHECK(found >= 0.0F);
+        const render2d::FlowPoint q = render2d::flowPoint(scene, found);
+        CHECK(std::hypot(q.x - p.x, q.y - p.y) < 0.005F);  // no cruzamento de dois trechos vale o lugar, nao a ordem
+    }
+    // Ao lado do primeiro pedaco reto: fora do tubo em escala, dentro com o tubo grosso.
+    for (const render2d::Shape& s : scene.shapes) {
+        if (!render2d::isFlow(s) || s.kind == render2d::kShapeArc) continue;
+        const float dx = s.geom[2] - s.geom[0], dy = s.geom[3] - s.geom[1], n = std::hypot(dx, dy);
+        if (n < 0.2F) continue;
+        const float off = s.radius * 1.8F, x = (s.geom[0] + s.geom[2]) / 2 - dy / n * off, y = (s.geom[1] + s.geom[3]) / 2 + dx / n * off;
+        CHECK(render2d::flowNear(scene, x, y, 0.0F, 1.0F) < 0.0F);
+        CHECK(render2d::flowNear(scene, x, y, 0.0F, 2.4F) >= 0.0F);
+        break;
+    }
+    CHECK(render2d::flowNear(scene, -50.0F, -50.0F, 0.02F, 2.4F) < 0.0F);
+    CHECK(render2d::flowNear(Scene{}, 0.0F, 0.0F, 1.0F, 1.0F) < 0.0F);
+}
+
 }  // namespace
 
 int main() {
+    testFlowNear();
     testKinematics();
     testDecodeScale();
     testDecodeReference();
