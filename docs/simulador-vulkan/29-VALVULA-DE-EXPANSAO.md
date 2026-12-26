@@ -1,10 +1,10 @@
 # 29 — Válvula de expansão TE2, bulbo e equalização externa
 
-**Situação (2026-12-26):** etapas A2 (concepção mecânica) e A3 (propostas gráficas) prontas **em prévia**, à espera da escolha do proprietário. Etapas B a E **não autorizadas**. Nada mudou no app, no motor Vulkan, no Canvas 2D, no compressor nem na BCCT.
+**Situação (2026-12-26):** a proposta B está integrada ao motor Vulkan na branch `feat/simulador-vulkan` (§8), sem APK, merge nem teste em aparelho. O cálculo físico (etapa D) **não está autorizado**. Canvas 2D, compressor e BCCT não mudaram. As seções 1 a 7 descrevem a prévia.
 
 **Prévia interativa (privada do proprietário):** <https://claude.ai/artifact/KK44K7zWjMw14AVgkzGYQK>. Fonte em [`modelagem/vet/`](../../modelagem/vet/).
 
-**Autorização:** à pergunta "Começo pela VET TE2 com bulbo e equalização, em prévia?", o proprietário respondeu "Pode ser" (entrega 1 do [`28`](./28-SETE-COMPONENTES.md) §7). Vale só para a prévia.
+**Autorização:** à pergunta "Começo pela VET TE2 com bulbo e equalização, em prévia?", o proprietário respondeu "Pode ser" (entrega 1 do [`28`](./28-SETE-COMPONENTES.md) §7). Vale só para a prévia; a do motor está no §8.
 
 ## 1. Referência
 
