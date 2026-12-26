@@ -15,6 +15,18 @@ export interface Novidade {
 
 export const NOVIDADES: readonly Novidade[] = [
   {
+    id: '2026-12-25 23:59',
+    versao: '0.1.187',
+    titulo: 'Atualizações: menos avisos de APK antigo',
+    itens: [
+      'Com o APK em dia, Atualizações mostra só a versão das telas e "Você está na versão mais nova".',
+      'O número do APK instalado só aparece quando há um APK novo para instalar.',
+      'O aviso verde "O APK deste celular é antigo" no Diagnóstico não aparece mais a cada recurso novo: só quando a atualização das telas exige mesmo um APK novo. O simulador Vulkan e o visualizador de projetos avisam dentro da própria tela.',
+      'Ao tocar no X do aviso, ele fica fechado para aquele APK e não volta ao abrir o app.',
+      'Não precisa instalar APK novo para receber esta versão.',
+    ],
+  },
+  {
     id: '2026-12-25 23:48',
     versao: '0.1.186',
     titulo: 'Simulador em tela cheia, com os equipamentos em escala',
