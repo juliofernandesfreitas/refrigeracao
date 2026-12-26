@@ -790,3 +790,15 @@ O proprietário autorizou só a análise documental e geométrica do Maneurop MT
 - **Feito:** Mais › Atualizações avisa quando falta o APK com o desenho novo e traz o botão para baixar. A instalação continua manual.
 - **Decisão do proprietário:** publicar como versão oficial, seguindo a numeração (0.1.193), se a CI passar.
 - **Próximo passo proposto, sem autorização:** o próprio app baixar o APK e abrir o instalador do Android.
+
+---
+
+## [Menu "Peças": acumulador de sucção e separador de óleo] — 2026-12-26
+
+- **Pedido do proprietário:** opção de ligar e desligar as duas peças na câmara fria em escala no Vulkan; só o menu e a escolha, porque o desenho é de outra sessão. Branch `feat/menu-pecas-vulkan`, a partir da `main`.
+- **Feito:** menu "Peças" com quatro opções (padrão: as duas ligadas), escolha guardada no aparelho (`src/ui/simulador/native/pecasOpcionais.ts`) e entregue ao desenho no campo `pecas` de `EscalaVulkan`. O menu não muda `vm.acessorios` nem os perfis.
+- **Verificado:** `npm test` 1393/1393, `npm run build` e HTML offline.
+- **Não verificado:** aparelho (o menu nativo não foi visto em execução).
+- **Não mudou:** BCCT, Canvas 2D, motor nativo, Android.
+- **Autorização do proprietário para publicar:** depois de avisado de que o menu ainda não muda o desenho, respondeu "Tá, adiciona o menu primeiro". Entrada 0.1.194 em `novidades.ts`; PR 186 para a `main`.
+- **Próximo passo:** o desenho das peças ler `pecas`.
