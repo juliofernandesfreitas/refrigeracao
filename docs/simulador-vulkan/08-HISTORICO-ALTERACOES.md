@@ -716,3 +716,12 @@ O proprietário autorizou só a análise documental e geométrica do Maneurop MT
 - **Não verificado:** celular real, FPS, calor e memória.
 - **Não mudou:** app, motor Vulkan, Canvas 2D, compressor e BCCT. Sem APK nem merge.
 - **Próximo passo:** o proprietário conferir a vista e decidir a posição dos componentes no circuito.
+
+---
+
+## [Visor e filtro secador: posição no circuito] — 2026-12-26
+
+- **Decisão do proprietário:** "Usar trecho deitado".
+- **Feito:** três posições comparadas em imagem e lista do que cada uma muda ([`27`](./27-VISOR-E-FILTRO.md) §9.1). Só planejamento.
+- **Não verificado:** a imagem é montagem, não a tela do simulador; bitola da linha a confirmar.
+- **Próximo passo:** o proprietário escolher a posição e autorizar, ou não, a integração.

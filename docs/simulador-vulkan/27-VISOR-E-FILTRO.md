@@ -113,7 +113,7 @@ Crie `$O/m` antes. Sirva `$O/p` por HTTP para abrir a prévia. Os renders saem d
 
 | Assunto | Situação | Proposta |
 |---|---|---|
-| Posição no circuito | Na tela em escala a linha de líquido passa **em pé** por filtro e visor (`arranjoEscala.ts`); a vista aprovada é **deitada** | Levar os dois a um trecho horizontal. Girar o desenho não serve: a separação entre líquido e vapor depende da gravidade. **Decisão do proprietário** |
+| Posição no circuito | Hoje a linha passa **em pé** por filtro e visor (`arranjoEscala.ts`); a vista aprovada é **deitada** | **Decidido pelo proprietário (2026-12-26): trecho deitado.** Caminhos na §9.1 |
 | Vista dupla | No circuito cabe uma peça, não duas vistas | Circuito inteiro: só a de cima. Ao aproximar, o corte aparece embaixo |
 | Fase | `a0` e `a1` são controles da prévia | Receber da BCCT, pelos canais que `escoamentoCena.ts` já calcula |
 | Umidade | O visor da cena já tem `umido` | Usar esse estado. Sujeira e dessecante só com origem no cenário |
@@ -122,8 +122,29 @@ Crie `$O/m` antes. Sirva `$O/p` por HTTP para abrir a prévia. Os renders saem d
 | Compatibilidade | APK antigo ignora campos novos da cena | Manter essa regra; o desenho novo exige APK novo |
 | Arquivos compartilhados | Shaders, montador da cena, atlas e telas | Só com autorização |
 
+### 9.1 Trecho deitado: caminhos possíveis
+
+![Três posições do filtro e do visor no circuito](propostas-27/posicao-no-circuito.jpg)
+
+Montagem sobre uma imagem do simulador, só para escolher a posição. Não é a tela nova.
+
+| Opção | A favor | Contra |
+|---|---|---|
+| **1. Embaixo, saindo por cima do tanque, peças 1,8×** (recomendada) | Fluxo para a direita, como na vista aprovada; peças proporcionais ao tubo, que já é desenhado 2×; espaço livre para o corte ao aproximar | Abre exceção à regra "nenhum equipamento é aumentado" ([`26`](./26-REAVALIACAO-GRAFICA.md) §14): a ficha deve dizer o tamanho real |
+| 2. Mesmo caminho, tamanho real | Mantém a regra da escala | As conexões ficam mais finas que o tubo ampliado e o visor fica muito pequeno |
+| 3. Em cima, antes da válvula, tamanho real | Não mexe na saída do tanque; visor junto da válvula | Fluxo para a esquerda, que obriga a espelhar a vista e o corte; aperta a válvula; o solenoide passa a ficar antes do filtro |
+
+**Mudanças que as opções 1 e 2 pedem** (todas em arquivos compartilhados, **não autorizadas**):
+
+- `arranjoEscala.ts`: `linha_liquido` sobe em x ≈ 2745 até y ≈ 1075 e segue à direita até o filtro; `linha_liquido_apos_filtro` passa pelo visor, vai a x = 3390 e sobe. Mudam as caixas do filtro e do visor e os contatos do ΔT.
+- Tanque: a saída passa para cima, com tubo que busca o líquido perto do fundo. Sem tanque no cenário, o mesmo caminho vira só uma curva.
+- Rótulos, setas e toque em `conteudoEscala.ts`, `telaEscala.ts` e `cenaEscala.ts`.
+- **Não muda:** ordem dos componentes, trechos e estados da BCCT; só o caminho desenhado.
+
+**A confirmar:** o DML 083S e o visor são de 3/8 pol.; a bitola real da linha de líquido deste cenário não foi conferida.
+
 ## 10. Próximos passos
 
 1. Proprietário confere a vista definitiva, de preferência no S25 Ultra, e aponta ajustes.
-2. Ele decide a posição dos componentes no circuito (§9).
+2. Ele escolhe entre as posições da §9.1.
 3. Etapas C (animações), D (física, com a BCCT) e E (integração e validação no aparelho), cada uma com autorização própria.

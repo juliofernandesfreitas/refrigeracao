@@ -223,7 +223,7 @@ Formalizadas em [`05-DECISOES-TECNICAS.md`](./05-DECISOES-TECNICAS.md) (ADR-001 
 
 ## 14. Próxima Ação Exata
 
-**Atual (2026-12-26):** aguardar o proprietário conferir a vista definitiva do visor e do filtro e decidir a posição deles no circuito ([`27`](./27-VISOR-E-FILTRO.md) §2.1, §9 e §10). As etapas C a E só começam com autorização. O texto abaixo é da etapa anterior.
+**Atual (2026-12-26):** aguardar o proprietário conferir a vista definitiva do visor e do filtro e escolher a posição no circuito: ele decidiu por um trecho deitado, com três caminhos em imagem ([`27`](./27-VISOR-E-FILTRO.md) §2.1, §9.1 e §10). As etapas C a E só começam com autorização. O texto abaixo é da etapa anterior.
 
 **Testar o fluido novo no S25 Ultra, com o APK oficial 0.1.190**, publicado com autorização do proprietário.
 
