@@ -2,6 +2,7 @@ package app.refrigeracao.campo.simulador
 
 import android.content.Context
 import android.content.pm.PackageManager
+import android.graphics.Bitmap
 import android.os.Build
 import android.util.Log
 import android.view.Surface
@@ -59,7 +60,24 @@ object NativeVulkanBridge {
     @JvmStatic
     private external fun nativeDetectCapabilitiesJson(): String
 
-    // As imagens do circuito em escala (ImagensEscala) valem para todas as cenas ate fechar; nulas sem ele.
+    // Imagens do circuito em escala, fora da cota de memoria do Java (ImagensEscala).
+    @Keep
+    @JvmStatic
+    external fun nativeImagensNova(): Long
+
+    @Keep
+    @JvmStatic
+    external fun nativeImagensGuardar(images: Long, slot: Int, bitmap: Bitmap): Boolean
+
+    @Keep
+    @JvmStatic
+    external fun nativeImagensCampoDaLinha(images: Long, field: ByteArray): Boolean
+
+    @Keep
+    @JvmStatic
+    external fun nativeImagensSoltar(images: Long)
+
+    // `images` vale para todas as cenas ate fechar; 0 sem o circuito em escala.
     // PoC 2D: chamadas apenas pela thread de interface, atraves do SimuladorSurfaceHost.
     @Keep
     @JvmStatic
@@ -70,31 +88,7 @@ object NativeVulkanBridge {
         validation: Boolean,
         scene: ByteArray?,
         sceneLandscape: ByteArray?,
-        colors: ByteArray?,
-        width: Int,
-        height: Int,
-        masks: ByteArray?,
-        maskWidth: Int,
-        maskHeight: Int,
-        lineColors: ByteArray?,
-        lineWidth: Int,
-        lineHeight: Int,
-        lineData: ByteArray?,
-        lineDataWidth: Int,
-        lineDataHeight: Int,
-        lineField: ByteArray?,
-        valveColors: ByteArray?,
-        valveWidth: Int,
-        valveHeight: Int,
-        valveField: ByteArray?,
-        valveFieldWidth: Int,
-        valveFieldHeight: Int,
-        vesselColors: ByteArray?,
-        vesselWidth: Int,
-        vesselHeight: Int,
-        vesselField: ByteArray?,
-        vesselFieldWidth: Int,
-        vesselFieldHeight: Int
+        images: Long
     ): Long
 
     @Keep
