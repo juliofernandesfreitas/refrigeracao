@@ -2,7 +2,7 @@ import { useState } from 'preact/hooks';
 import {
   atualizarAgora, definirAutomatica, procurarAtualizacao, useAtualizacao, VERSAO, type Fase,
 } from '../atualizacao/atualizador';
-import { apkQueFalta, dataDaVersao, linkDoApk } from '../atualizacao/regras';
+import { apkDosRecursos, apkQueFalta, dataDaVersao, linkDoApk } from '../atualizacao/regras';
 import { BaixarApk, useApkParaBaixar } from './BaixarApk';
 import { Chave } from './comp/Chave';
 import { Icone } from './comp/Icone';
@@ -69,13 +69,14 @@ export function CartaoAtualizacoes() {
   const ocupado = a.fase === 'procurando' || a.fase === 'baixando';
   const temNova = a.fase === 'disponivel' || a.fase === 'pronta' || (a.fase === 'baixando' && !a.automatica);
   const falta = apkQueFalta(a.apk, a.fase === 'precisa-apk' ? a.nova?.apkMinimo : 0);
+  const recursos = falta > 0 ? 0 : apkDosRecursos(a.apk);
   return (
     <section class="cartao atualizacoes">
       <h2 class="cartao-titulo">Atualizações</h2>
-      <p class="atualizacoes-versao">{a.nativo ? 'Telas do app: versão' : 'Versão'} {VERSAO_ATUAL}</p>
-      <p class="atualizacoes-data">De {dataDaVersao(VERSAO)}{a.nativo ? ' · app Android' : ' · web'}</p>
-      {/* Só aparece quando falta instalar um APK: com o APK em dia, dois números só confundem. */}
-      {a.apk > 0 && falta > 0 && <p class="atualizacoes-versao">APK instalado: 0.1.{a.apk} (antigo)</p>}
+      {/* No Android, só o APK leva número: telas e APK com números parecidos pareciam a mesma coisa. */}
+      <p class="atualizacoes-versao">{a.nativo ? `Telas do app: de ${dataDaVersao(VERSAO)}` : `Versão ${VERSAO_ATUAL}`}</p>
+      {!a.nativo && <p class="atualizacoes-data">De {dataDaVersao(VERSAO)} · web</p>}
+      {a.apk > 0 && <p class="atualizacoes-versao">APK instalado: 0.1.{a.apk} ({falta || recursos ? 'falta o novo' : 'em dia'})</p>}
 
       <div class="linha-auto">
         <span class="linha-auto-texto">
@@ -86,11 +87,17 @@ export function CartaoAtualizacoes() {
       </div>
 
       <p class={`atualizacoes-estado${temNova ? ' nova' : ''}`} aria-live="polite">
-        {falta && a.fase === 'atual' ? 'A parte que atualiza sozinha está em dia.' : TEXTO[a.fase]}
+        {(falta || recursos) && a.fase === 'atual' ? 'As telas estão em dia. O APK, não.' : TEXTO[a.fase]}
         {temNova && a.nova && <> Versão de {dataDaVersao(a.nova.versao)}.</>}
       </p>
 
       {falta > 0 && <BaixarApk instalado={a.apk} preciso={falta} />}
+      {recursos > 0 && (
+        <>
+          <p class="nota">O app funciona com este APK. Só o simulador em Vulkan precisa do 0.1.{recursos} ou mais novo.</p>
+          <BaixarApk instalado={a.apk} preciso={recursos} />
+        </>
+      )}
 
       <div class="atualizacoes-acoes">
         {temNova

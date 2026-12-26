@@ -64,6 +64,8 @@ internal class ControlesEscala(
     private val base = linha()
     /** Tela curta (dp, deitada): o valor de um menu dispensa o nome quando se explica sozinho. */
     private val compacta = activity.resources.displayMetrics.let { maxOf(it.widthPixels, it.heightPixels) / it.density } < 940f
+    private val preferencias = activity.getSharedPreferences("simulador", Activity.MODE_PRIVATE)
+    private var ajuda: View? = null
     private var lista: View? = null
     private var ancora: View? = null
     private var gas = true
@@ -89,6 +91,7 @@ internal class ControlesEscala(
                 text = if (medidas) "Ocultar medidas" else "Medidas"
                 saida.medidas(medidas)
             })
+            addView(botao("Gestos") { alternarAjuda() })
             addView(botao("Sair") { saida.sair() })
         }
         // Letra grande ou tela pequena: as escolhas rolam para o lado, e "Sair" continua a vista.
@@ -112,6 +115,7 @@ internal class ControlesEscala(
         raiz.addView(base, FrameLayout.LayoutParams(CHEIO, JUSTO, Gravity.BOTTOM).apply { setMargins(dp(8), 0, dp(8), dp(2)) })
         montarMenus()
         escolhida("", false, false)
+        if (!preferencias.getBoolean(VIU_GESTOS, false)) alternarAjuda()
     }
 
     /** Aplica ao motor, ja aberto, a velocidade e a pausa com que a tela comeca. */
@@ -136,14 +140,41 @@ internal class ControlesEscala(
         mostrar(velocidades, !animada || comCartao)
     }
 
-    /** `true` = havia uma lista aberta. */
+    /** `true` = havia uma lista (ou a ajuda dos gestos) aberta. */
     fun fecharLista(): Boolean {
+        if (ajuda != null) {
+            alternarAjuda()
+            return true
+        }
         val aberta = lista ?: return false
         raiz.removeView(aberta)
         ancora?.isActivated = false
         lista = null
         ancora = null
         return true
+    }
+
+    /** O que cada gesto faz. Abre sozinha na primeira vez; depois, pelo botao. Um toque nela fecha. */
+    private fun alternarAjuda() {
+        ajuda?.let {
+            raiz.removeView(it)
+            ajuda = null
+            preferencias.edit().putBoolean(VIU_GESTOS, true).apply()
+            return
+        }
+        fecharLista()
+        val painel = ScrollView(activity).apply {
+            background = fundo(0xF50F172A.toInt(), BORDA, 18)
+            addView(texto(GESTOS).apply {
+                typeface = Typeface.DEFAULT
+                setTextSize(TypedValue.COMPLEX_UNIT_SP, 15f)
+                setLineSpacing(dp(5).toFloat(), 1f)
+                setPadding(dp(20), dp(14), dp(20), dp(14))
+                setOnClickListener { alternarAjuda() }
+            })
+        }
+        raiz.addView(painel, FrameLayout.LayoutParams(JUSTO, JUSTO, Gravity.CENTER).apply { setMargins(dp(16), dp(52), dp(16), dp(52)) })
+        ajuda = painel
     }
 
     private fun montarMenus() {
@@ -277,6 +308,13 @@ internal class ControlesEscala(
 
     private companion object {
         const val PASSOS = 500
+        const val VIU_GESTOS = "viuGestos"
+        const val GESTOS = "Deslize para o lado: próxima peça ou anterior\n" +
+            "Deslize para baixo: circuito inteiro\n" +
+            "Toque na peça: aproxima e mostra as informações\n" +
+            "Dois toques: aproxima; de perto, volta ao inteiro\n" +
+            "Dois dedos: zoom livre. Um dedo devagar: arrasta\n\n" +
+            "Toque aqui para fechar"
         const val NOME_CURTO = 8
         const val CHEIO = ViewGroup.LayoutParams.MATCH_PARENT
         const val JUSTO = ViewGroup.LayoutParams.WRAP_CONTENT

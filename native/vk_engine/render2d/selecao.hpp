@@ -4,6 +4,7 @@
 // aparencia, sem Vulkan: testado no computador. O que a peca e, e o que mostrar, decide a interface.
 #include <algorithm>
 #include <cstdint>
+#include <iterator>
 #include <string_view>
 
 #include "render2d/imagem.hpp"
@@ -144,6 +145,25 @@ inline Scene highlighted(const Scene& scene, std::uint32_t part) {
         for (const auto& l : arms) add(kShapeCapsule, l[0], l[1], l[2], l[3], 0.0025F, 0.0F, colors.frame, 1.0F);
     }
     return shown;
+}
+
+/** Passeio pelas pecas: o caminho do refrigerante a partir do compressor. Linhas e pontos de medicao ficam de fora. */
+inline constexpr std::string_view kTour[] = {"compressor", "condensador", "tanque_liquido", "filtro_secador",
+                                             "visor_liquido", "solenoide", "expansao", "evaporador"};
+
+/** Peca seguinte (`step` 1) ou anterior (-1) no passeio, so entre as que a cena desenha. O circuito e fechado: depois
+ *  do evaporador vem o compressor. Escolhida fora do passeio, ou nenhuma: comeca pela primeira (ou pela ultima). */
+[[nodiscard]] inline std::string_view tourNeighbor(const Scene& scene, std::string_view selected, int step) {
+    constexpr int count = static_cast<int>(std::size(kTour));
+    int at = step > 0 ? -1 : count;
+    for (int i = 0; i < count; ++i) {
+        if (kTour[i] == selected) at = i;
+    }
+    for (int tried = 0; tried < count; ++tried) {
+        at = (at + (step > 0 ? 1 : -1) + count) % count;
+        if (bounds(scene, partIndex(scene, kTour[at])).w > 0.0F) return kTour[at];
+    }
+    return {};
 }
 
 }  // namespace refsim::render2d

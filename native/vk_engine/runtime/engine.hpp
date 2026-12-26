@@ -128,6 +128,12 @@ public:
     /** Dedo de volta a tela: o movimento para onde esta. */
     void stopMotion();
     void doubleTap(float x, float y);
+    /**
+     * Deslize rapido, na cena em escala: `step` 1 = proxima peca do circuito, -1 = anterior, 0 = circuito inteiro.
+     * So navega se, ao encostar o dedo, a camera estava enquadrada (circuito inteiro ou peca escolhida). Com a camera
+     * levada a mao, ou noutra cena, vira inercia com a velocidade `vx`, `vy` (px/s).
+     */
+    void swipe(int step, float vx, float vy);
     /** Centraliza e restaura o enquadramento. */
     void resetView();
     /**
@@ -177,7 +183,7 @@ public:
 private:
     using Clock = std::chrono::steady_clock;
     struct Input {
-        enum class Kind : std::uint8_t { Transform, Fling, Stop, DoubleTap, Reset, Tap, Deselect, Opacity, Mechanism };
+        enum class Kind : std::uint8_t { Transform, Fling, Stop, DoubleTap, Reset, Tap, Deselect, Swipe, Opacity, Mechanism };
         Kind kind;
         float a, b, c, d, e;
     };
@@ -198,6 +204,8 @@ private:
     static constexpr std::uint64_t kGpuSampleEvery = 8;
     /** Fracao do menor lado da janela. */
     static constexpr float kTapSlackOnScreen = 0.025F;
+    /** Ate aqui a tela ainda mostra o circuito inteiro. */
+    static constexpr float kFramedZoom = 1.02F;
 
     void send(const Input& input);
     std::uint64_t enqueue(CommandType type, SurfaceFactory factory = nullptr);
@@ -319,6 +327,8 @@ private:
     EngineState published_ = EngineState::Idle;
     render2d::Camera2D camera_;
     render2d::CameraMotion motion_;
+    bool framed_ = true;        // nenhum gesto tirou a camera do circuito inteiro ou da peca escolhida
+    bool swipeReady_ = true;    // `framed_` quando o dedo encostou: o proprio deslize ja move a camera
     bool onSelection_ = false;  // a camera esta na peca escolhida: nenhum gesto depois do toque
     render2d::Mechanism mechanism_;
     std::vector<render2d::Shape> mechanismShapes_;

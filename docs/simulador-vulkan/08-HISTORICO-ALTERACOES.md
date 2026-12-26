@@ -572,3 +572,50 @@ O proprietário autorizou só a análise documental e geométrica do Maneurop MT
 - **Não verificado:** aparelho real, 120 FPS, memória e calor, controles nativos em execução, `assembleRelease` (só pela CI).
 - **Depois:** o proprietário preferiu a versão final ao APK de teste separado; entrada em `src/ui/novidades.ts` preparada para o APK 0.1.186.
 - **Próximo passo:** merge do PR 176 na `main`, que depende da confirmação dele, e teste no S25 Ultra.
+
+---
+
+## [Tela em escala no app oficial: APK 0.1.186] — 2026-12-26
+
+- **Autor:** Claude Code, com autorização do proprietário ("Pode publicar").
+- **Feito:** PR 176 incorporado na `main` com *merge commit* (`8721b6b`) depois da CI aprovada; `apk.yml` 186 aprovado; PR 177 fechado sem merge, a pedido dele, por já estar contido.
+- **Verificado:** pacote `app.refrigeracao.campo`, `versionCode` 186, imagens da cena e biblioteca nativa presentes, mesma assinatura do 0.1.185; SHA-256 `a7e44122025364718a3fb976b02776984c2722a8a71be8d0309238f596a0d434`.
+- **Não verificado:** instalação e uso no aparelho, 120 FPS, memória e calor.
+- **Próximo passo:** relato do proprietário no S25 Ultra.
+
+---
+
+## [Relato: o app manda baixar o APK que já estaria instalado] — 2026-12-26
+
+- **Relato do proprietário, pela quarta vez:** já estava na última atualização, o aviso dizia que ele estava em outra versão e mandava baixar.
+- **O que as telas dele mostravam (horário de Brasília):** às 00:23, no Simulador, "APK instalado neste celular: 0.1.182 (antigo)" e "Baixar o APK 0.1.187"; às 00:24, em Atualizações, "Telas do app: versão 0.1.187" e "Você está na versão mais nova".
+- **Verificado:** o APK 0.1.187 publicado está correto (`versionCode` 187, mesma assinatura, imagens da cena presentes). O número do aviso é o que o Android informa sobre o app ao abrir (`getPackageInfo`, pelo plugin de atualização), sem valor guardado de antes.
+- **Não verificado:** qual APK estava de fato no celular. Só dá para confirmar no aparelho, em Mais › Sobre ("APK instalado") ou nas informações do app no Android.
+- **Defeito confirmado, seja qual for o caso:** telas e APK usam a mesma numeração 0.1.N, e as duas telas do app se contradizem. Desde o 0.1.187, Atualizações diz "versão mais nova" sem citar o APK, mesmo quando o Simulador pede um novo.
+- **Correção proposta, sem autorização ainda:** as duas telas darem a mesma resposta, com o APK sempre citado em Atualizações, e as telas identificadas pela data em vez de um número igual ao do APK.
+- **Corrigido na branch, sem publicar:** botão "Baixar o APK" com altura exagerada no aviso do Simulador.
+
+---
+
+## [Tela cheia em escala com qualquer montagem; resposta única sobre o APK] — 2026-12-26
+
+- **Relato do proprietário:** "o simulador não funciona", com vídeo do celular (00:27, horário de Brasília).
+- **O que o vídeo mostra:** equipamento "Personalizado" (scroll semi-hermético, VET orifício 05, R-404A); "Abrir em tela cheia" em Vulkan abre o desenho antigo, em pé. A chave Canvas 2D/Vulkan é tocada várias vezes sem efeito na página.
+- **O que ele prova sobre o APK:** às 00:27 o motor Vulkan abriu, e as telas só liberam isso com a cena 4, que vem do APK 0.1.186 em diante. Às 00:23 o aviso dizia 0.1.182. Uma instalação entre os dois horários explicaria a diferença; não está confirmado, nem explica as três vezes anteriores.
+- **Causa:** `temEscala` só aceita compressor alternativo com as medidas da câmara fria. Fora disso a tela cheia caía no desenho sem escala; em Vulkan, sem nenhum aviso.
+- **Correção:** `montagemDaTelaCheia` abre a câmara fria em escala quando a montagem não tem medidas, com o mesmo cenário e sem alterar a montagem salva. A página oferece "Câmara fria em escala" ou "Minha montagem" e diz que Canvas 2D/Vulkan vale só para a tela cheia.
+- **APK:** Atualizações mostra sempre "APK instalado: 0.1.N (em dia / falta o novo)" pela mesma regra do Simulador (`apkDosRecursos`); no Android as telas aparecem pela data. Sem aviso geral no alto do app por recurso novo.
+- **Verificado:** testes novos com a montagem do vídeo e com a comparação Atualizações × Simulador (falhavam antes); `npm test` 1365/1365; `npm run build`; no Chromium, com a montagem do vídeo, abrem a câmara fria em escala e "Minha montagem", e a montagem salva não muda.
+- **Não verificado:** a tela em escala em Vulkan no celular; a nova tela Atualizações no Android.
+- **Próximo passo:** publicar como 0.1.188 só com autorização. São mudanças de tela: quem tem o APK 0.1.186 ou 0.1.187 não precisa instalar outro.
+
+---
+
+## [Navegação por gestos na tela cheia em Vulkan] — 2026-12-26
+
+- **Pedido do proprietário:** navegar por gestos na tela cheia, porque a navegação "está bem ruim"; depois, mexer só no Vulkan. O Canvas 2D não mudou.
+- **Entregue (só na cena em escala):** deslize rápido para o lado passa à próxima peça ou à anterior, pelo caminho do refrigerante (compressor, condensador, tanque, filtro, visor, solenoide, expansão, evaporador), em ciclo; para baixo, volta ao circuito inteiro; dois toques de perto também voltam (antes ampliavam mais). Botão "Gestos" com a lista, que abre sozinha na primeira vez.
+- **Como funciona:** o Android reconhece o deslize (rápido, reto e com um dedo só) e o motor decide (`Engine::swipe`, `render2d::tourNeighbor`). Só navega se a câmera estava enquadrada quando o dedo encostou; levada à mão, o deslize continua sendo arrasto com inércia. A ficha acompanha a peça nova se já estava aberta.
+- **Verificado:** `ctest` 10/10, com teste novo que percorre as oito peças; testes, lint e compilação nativa do Android; `npm test` e `npm run build`.
+- **Não verificado:** nada disso rodou em celular. As distâncias e os tempos do deslize são escolhas de projeto, a ajustar pelo teste no aparelho.
+- **Próximo passo:** APK com autorização do proprietário e teste no S25 Ultra.

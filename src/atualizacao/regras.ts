@@ -66,6 +66,14 @@ export function apkQueFalta(apk: number, apkMinimo = 0): number {
   return apk < apkMinimo ? apkMinimo : 0;
 }
 
+/**
+ * APK que falta para usar todos os recursos nativos (0 = em dia, navegador ou número desconhecido).
+ * Atualizações mostra isto ao lado do número do APK, para responder o mesmo que o Simulador; não gera aviso geral.
+ */
+export function apkDosRecursos(apk: number): number {
+  return apkQueFalta(apk, Math.max(APK_COM_VISUALIZADOR, APK_COM_SIMULADOR_VULKAN));
+}
+
 /** Endereço do APK N publicado em Releases: o navegador do celular baixa direto. */
 export function linkDoApk(n: number): string {
   return `https://github.com/juliofernandesfreitas/refrigeracao/releases/download/apk-${n}/Refrigeracao-0.1.${n}.apk`;

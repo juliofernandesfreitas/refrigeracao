@@ -142,7 +142,14 @@ object NativeVulkanBridge {
     @JvmStatic
     external fun nativePocSetMechanism(handle: Long, turnsPerSecond: Float, gas: Boolean, oil: Boolean)
 
+    @Keep
+    @JvmStatic
     external fun nativePocDoubleTap(handle: Long, x: Float, y: Float)
+
+    /** Deslize rapido: 1 = proxima peca, -1 = anterior, 0 = circuito inteiro. Sem o que navegar, vira inercia. */
+    @Keep
+    @JvmStatic
+    external fun nativePocSwipe(handle: Long, step: Int, vx: Float, vy: Float)
 
     /** Centraliza e restaura o enquadramento. */
     @Keep

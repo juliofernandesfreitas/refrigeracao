@@ -25,7 +25,7 @@ export function BaixarApk({ instalado, preciso }: { instalado: number; preciso: 
   const n = useApkParaBaixar(preciso);
   return (
     <div class="baixar-apk">
-      {instalado > 0 && <p><strong>APK instalado neste celular: 0.1.{instalado} (antigo).</strong></p>}
+      {instalado > 0 && <p><strong>APK instalado neste celular: 0.1.{instalado}.</strong> É preciso o 0.1.{preciso} ou mais novo.</p>}
       <p class="nota">O botão "Atualizar" do app troca só as telas. O APK 0.1.{n} se instala à parte, uma vez:</p>
       <ol class="nota baixar-apk-passos">
         <li>Toque em "Baixar o APK". O navegador abre e baixa o arquivo.</li>
@@ -35,6 +35,7 @@ export function BaixarApk({ instalado, preciso }: { instalado: number; preciso: 
       <a class="botao botao-principal" href={linkDoApk(n)} target="_blank" rel="noopener">
         Baixar o APK 0.1.{n}
       </a>
+      <p class="nota">Já instalou? Feche o app por completo e abra de novo. Se este aviso continuar, confira o número em Ajustes › Sobre o app.</p>
     </div>
   );
 }

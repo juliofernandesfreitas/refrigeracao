@@ -23,15 +23,15 @@ Arquitetura aprovada: **Alternativa C Refinada** ([`02`](./02-ARQUITETURA-VULKAN
 
 ## 3. Etapa Atual e Última Atividade Concluída
 
-**Atualizado em 2026-12-26 (UTC). Tela cheia em escala concluída no código, nos dois motores; falta o teste no aparelho.**
+**Atualizado em 2026-12-26 (UTC). Tela cheia em escala publicada no app oficial, APK 0.1.186 (PR 176, `8721b6b`); falta o teste no aparelho.**
 
 > [!IMPORTANT]
-> **Tela cheia horizontal em escala: P1 (Canvas 2D) e P2 (a mesma cena no Vulkan) implementadas na branch** ([`26`](./26-REAVALIACAO-GRAFICA.md) §14 e §15; próxima ação no §14 deste arquivo). Sem APK, sem merge, sem teste em aparelho.
+> **Tela cheia horizontal em escala: P1 (Canvas 2D) e P2 (a mesma cena no Vulkan) na `main` e no APK 0.1.186** ([`26`](./26-REAVALIACAO-GRAFICA.md) §14 e §15; próxima ação no §14 deste arquivo). Sem teste em aparelho.
 
 | Onde | O que tem |
 |---|---|
-| **`main` e app oficial** (APK 0.1.185) | V0.1 Partes 1 a 3; V0.2 Parte 1, no Laboratório (Consulta → Simulador → "Abrir simulador em Vulkan (Lab)"); gestos (ADR-016); paisagem e equipamentos da cena versão 2 (ADR-017). Ainda **com** a falha do desenho esticado ao girar |
-| **Só em `feat/simulador-vulkan`** (PR 176, rascunho) | tudo o que segue abaixo |
+| **`main` e app oficial desde o APK 0.1.186** | tudo desta tabela e da seguinte |
+| **App oficial até o APK 0.1.185** | V0.1 Partes 1 a 3; V0.2 Parte 1, no Laboratório (Consulta → Simulador → "Abrir simulador em Vulkan (Lab)"); gestos (ADR-016); paisagem e equipamentos da cena versão 2 (ADR-017). Ainda **com** a falha do desenho esticado ao girar |
 
 | Entrega na branch | Situação | Documento |
 |---|---|---|
@@ -53,10 +53,10 @@ O modo Ao vivo no Vulkan segue **adiado sem data**.
 
 ## 4. Branch e Commit de Referência
 
-- **Base atual:** `main` (`c9ab3ff`, PR 174), já contida em `feat/simulador-vulkan` (conferido em 2026-12-26).
+- **Base atual:** `main` (`8721b6b`, PR 176), já contida em `feat/simulador-vulkan` (conferido em 2026-12-26).
 - **Último commit de código:** o da P2 da tela em escala, junto com este registro (confira com `git log`); antes dele, `1449434` (P1).
 - **APK de teste 26122523:** de `69978ba`, anterior à tela em escala.
-- **PRs abertos da frente, todos em rascunho:** 176 (esta branch → `main`), 177 (`fix/vulkan-giro`, `69d4e60` → `main`) e 157 (relatório da `REV-07`).
+- **PRs:** 176 incorporado; 177 fechado sem merge (a correção do giro entrou pelo 176); 157 (relatório da `REV-07`) aberto em rascunho.
 - **Branch da frente:** `feat/simulador-vulkan`; atualizar a partir da `main` antes de trabalhar.
 - **Preservar os *merge commits*:** nunca *squash* ou *rebase*.
 - **Branches antigas** (`claude/zealous-maxwell-3om0h6`, `claude/simulador-integracao-main`): não apagar sem autorização.
@@ -122,7 +122,7 @@ Telas do simulador entram no HTML offline: rodar `montar.mjs` antes do PR.
 - **V0.2 2B.2 (2026-12-25):** `npm test` 1292/1292, `npm run build` e `ctest` 8/8 aprovados; comparação de pixels com a versão 2 ([`06`](./06-VALIDACAO-E-TESTES.md)). Android montado só pela CI.
 - **V0.2 2B.1 (2026-12-25):** testes do modelo técnico e do simulador 339/339, `tsc` e `npm run build` aprovados; suíte inteira, `ctest` e Gradle não repetidos (código deles não mudou).
 - **V0.2 2A (2026-12-25):** Vitest 1242/1242, `ctest` 8/8, Kotlin e JNI compilados com 25 testes, sem montar APK ([`06`](./06-VALIDACAO-E-TESTES.md)). A CI roda a cada *push* na branch.
-- **Último APK oficial publicado:** 0.1.185, da `main` em `c9ab3ff`; não contém nada da 2A em diante.
+- **Último APK oficial publicado:** 0.1.186, da `main` em `8721b6b`, com tudo até a tela em escala; mesma assinatura do 0.1.185, conferida.
 - **Em aparelho (relatos do proprietário):** o simulador abre no app oficial (§3) e os gestos ficaram bons no APK de teste `versionCode` 26122507.
 - **Não comprovado em aparelho (sem relato item a item):** vista em camadas do compressor, paisagem, animações, segundo plano, "Centralizar", atualização da cena (2A), leitor de tela, 32 bits, desempenho, calor e bateria.
 
@@ -134,7 +134,7 @@ Telas do simulador entram no HTML offline: rodar `montar.mjs` antes do PR.
 - Os testes do visualizador exigem *locale* UTF-8 (`LANG=C.UTF-8`).
 - Limitações conhecidas da PoC: se a GPU travar durante uma mudança de tamanho da janela, a tela congela até o *driver* responder, mas "Fechar" funciona; se o motor anterior nunca terminar, a PoC só reabre depois de reiniciar o app (`engine_busy`); o APK não empacota *Validation Layers*; o leitor de tela ainda alcança a WebView atrás da PoC.
 - Avisos pré-existentes (não introduzidos): depreciações Kotlin do plugin BLE, `flatDir`, depreciações Gradle 9, *chunk* Vite > 500 kB.
-- **Só na `main`:** o desenho pode ficar esticado ao girar; a correção está nesta branch e no PR 177.
+- **Até o APK 0.1.185:** o desenho pode ficar esticado ao girar; corrigido no 0.1.186.
 - Corrigidos na Parte 1: mistura de cabeçalhos Bionic/glibc no teste de host; `./gradlew` deve ser executado dentro de `android/`.
 
 ### 10.1 Limitações gráficas e de interação conhecidas
@@ -193,7 +193,9 @@ Formalizadas em [`05-DECISOES-TECNICAS.md`](./05-DECISOES-TECNICAS.md) (ADR-001 
 
 ## 13. Pendências e Riscos
 
-- **Sem explicação:** o app chegou a pedir o mesmo número de APK que o proprietário via como instalado ([`08`](./08-HISTORICO-ALTERACOES.md)).
+- **Aviso de APK antigo, quarta reclamação do proprietário (2026-12-26), em aberto:** o app manda instalar um APK que ele tem como já instalado. Ver a última entrada do [`08`](./08-HISTORICO-ALTERACOES.md) antes de mexer; não responder só repetindo o aviso do app. Atualizações e Simulador passaram a usar a mesma regra (na branch, sem publicar).
+- **Tela cheia com montagem sem medidas:** abria o desenho antigo sem aviso; corrigido na branch, sem publicar. Falta ver a tela em escala em Vulkan no S25 Ultra.
+- **Navegação por gestos em Vulkan (na branch, sem publicar):** deslize passa de peça ou volta ao circuito inteiro; pede APK novo e teste no aparelho. O proprietário pediu para mexer só no Vulkan: o Canvas 2D fica como está.
 - **Ao mudar `VERSAO_CENA`:** subir também `APK_COM_SIMULADOR_VULKAN` (`src/atualizacao/regras.ts`).
 - **`apk.yml`:** não roda `auditar-apk.sh` antes de publicar; a proteção é a CI do PR. Depois da mudança do NDK e CMake, conferir se a branch `claude/publicar` (prévia do PR 23) se atualiza.
 - **`REV-07`:** corrigida, salvo 08-B (soltar a *swapchain* em `onPause` na multijanela, a decidir com o aparelho). O relatório `13` está no PR 157, em rascunho.
@@ -214,22 +216,21 @@ Formalizadas em [`05-DECISOES-TECNICAS.md`](./05-DECISOES-TECNICAS.md) (ADR-001 
 
 ## 14. Próxima Ação Exata
 
-**Levar a tela em escala à versão final e testar no S25 Ultra.** Em 2026-12-26 o proprietário preferiu a versão final ao APK de teste separado. A entrada em `novidades.ts` está pronta para o APK 0.1.186; o merge do PR 176 na `main`, que publica o app, só com o "sim" dele e a CI aprovada.
+**Testar a tela em escala no S25 Ultra, com o APK oficial 0.1.186.** Publicado em 2026-12-26 com autorização do proprietário, que preferiu a versão final a um APK de teste separado.
 
 Para quem assumir:
 
 1. Ler este arquivo e o [`26`](./26-REAVALIACAO-GRAFICA.md) §13 a §15. Conferir `git fetch`, `git log` e a CI do PR 176.
-2. Antes do merge, conferir que o próximo número de montagem do `apk.yml` é mesmo o 186 (último publicado: 185). Depois, conferir no aparelho, nos dois motores: abrir e sair (a tela trava deitada e volta), toque e pinça, velocidade e pausa, troca de cenário e de compressor, ficha, botão Voltar, segundo plano, leitor de tela, memória e quadros por segundo.
+2. Conferir no aparelho, nos dois motores: abrir e sair (a tela trava deitada e volta), toque e pinça, velocidade e pausa, troca de cenário e de compressor, ficha, botão Voltar, segundo plano, leitor de tela, memória e quadros por segundo.
 3. Corrigir o que ele relatar antes de levar a outras montagens.
 
 Decidido por ele: equipamentos em escala; hermético como **opção selecionável**, sem mudar os perfis da BCCT; sem CFD nem motor científico novo.
 
 **Decisões que ficam com o proprietário:**
 
-1. Merge do PR 176 na `main` (publica o app e o APK 0.1.186).
-2. Merge do PR 177 (só a correção do giro; publica o app e o APK). Se sair antes do 176, subir `APK_COM_SIMULADOR_VULKAN` (§13).
-3. PR 157 (relatório da `REV-07`).
-4. Uso do nome Danfoss Maneurop MTZ80-9VI, a verificar antes de distribuir ([`24`](./24-TEXTOS-INSPECAO.md) §4).
+1. Relato do teste no S25 Ultra e o que corrigir primeiro.
+2. PR 157 (relatório da `REV-07`).
+3. Uso do nome Danfoss Maneurop MTZ80-9VI, a verificar antes de distribuir ([`24`](./24-TEXTOS-INSPECAO.md) §4).
 
 ---
 
