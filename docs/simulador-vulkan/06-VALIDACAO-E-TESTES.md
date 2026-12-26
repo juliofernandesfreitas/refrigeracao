@@ -323,3 +323,17 @@ Conferido no computador: identificador, versão, certificado, imagens da vista, 
 4. "Ver mecanismo"/"Ver conjunto", "Pausar", "Ocultar setas" e a barra de opacidade.
 5. Zoom, arrasto, giro da tela (vista e cartão abertos), segundo plano e "Voltar ao circuito".
 6. "Inspecionar" do compressor continua como antes.
+
+---
+
+## Conferência na passagem de coordenação (2026-12-26)
+
+Sobre `ff88893`, cujo código é o de `69978ba` (o do APK 26122523). Nenhum código mudou.
+
+| Verificação | Resultado |
+|---|---|
+| `npm test` | 1320/1320 (101 arquivos) |
+| CI `simulador.yml` | aprovada: [51866336727](https://github.com/juliofernandesfreitas/refrigeracao/actions/runs/51866336727) e [51866339252](https://github.com/juliofernandesfreitas/refrigeracao/actions/runs/51866339252) |
+| `npm run build` e `ctest` 9/9 | de 2026-12-25; não repetidos |
+
+**Não verificado:** a 2B.4-B em aparelho. Não há relato registrado sobre o APK 26122523.

@@ -85,11 +85,12 @@ A meta de 120 FPS continua sendo a diretriz. Uma vista são de 3 a 10 quadrados 
 
 - `ctest` nativo: 9 testes, incluindo `vk_imagem_render_test` (cor, transparência, borda, giro, translação, zoom, toque, contorno), o formato `RSI1` em `vk_cena_test` e o ciclo de vida da vista em `vk_engine_surface_test` (abrir, tocar, trocar de vista, segundo plano, sem superfície, GPU perdida, imagem grande demais).
 - Nenhuma mensagem das Validation Layers.
-- **Não verificado:** aparelho; compilação Android fica por conta da CI.
+- Android compilado e CI aprovada (`ff88893`).
+- **Não verificado:** aparelho.
 
 ## 4. O que falta
 
-1. **M6:** APK de teste, **só com autorização própria**.
+1. **M6:** APK de teste 26122523 autorizado e entregue (2026-12-25); **falta o relato do aparelho** ([`06`](06-VALIDACAO-E-TESTES.md)).
 2. Ao integrar à `main`: entrada em `novidades.ts` e número do APK.
 3. Marca: ver [`24`](24-TEXTOS-INSPECAO.md) §4 antes de distribuir.
 

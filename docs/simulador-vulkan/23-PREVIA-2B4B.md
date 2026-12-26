@@ -1,6 +1,8 @@
 # 23 — 2B.4-B: prévia da interface para celular e avaliação técnica
 
-**Situação (2026-12-25):** prévia entregue. **Aguarda aprovação do proprietário antes de qualquer mudança no motor Vulkan.** Sem código do app, APK, merge na `main` ou publicação.
+**Depois (2026-12-25):** prévia aprovada e implementada no motor e no app, na branch ([`25`](25-VISTA-EM-CAMADAS-NO-MOTOR.md)). O texto abaixo é o registro da prévia.
+
+**Situação na entrega (2026-12-25):** prévia entregue. **Aguarda aprovação do proprietário antes de qualquer mudança no motor Vulkan.** Sem código do app, APK, merge na `main` ou publicação.
 
 ## 1. Autorização
 

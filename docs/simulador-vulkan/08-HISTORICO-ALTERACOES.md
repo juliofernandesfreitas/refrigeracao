@@ -492,3 +492,16 @@ O proprietário autorizou só a análise documental e geométrica do Maneurop MT
 ## [APK de teste da 2B.4-B] — 2026-12-25
 
 - APK `versionCode` 26122523, de `69978ba`, autorizado pelo proprietário; detalhes e roteiro no [`06`](06-VALIDACAO-E-TESTES.md). Sem merge nem publicação. Aguarda teste no aparelho.
+
+---
+
+## [Passagem de coordenação e próxima etapa] — 2026-12-26
+
+- **Autor:** Claude Code, a pedido do proprietário, que pode seguir em outra conversa e com outro modelo. **Somente documentação.**
+- **Próxima etapa, definida por ele:** reavaliação da qualidade gráfica e da interação do simulador 2D em Vulkan. Não iniciada; critérios a combinar com ele ([`09`](./09-HANDOFF.md) §14).
+- **Estado:** último código em `69978ba`; topo `ff88893`; `main` em `c9ab3ff`, contida na branch; APK oficial 0.1.185; PRs 176, 177 e 157 em rascunho.
+- **APK de teste atual:** 26122523, de `69978ba`, entregue; sem relato do aparelho registrado.
+- **Verificado agora:** `npm test` 1320/1320; CI aprovada em `ff88893` nas duas execuções. As de `69978ba` constam como canceladas; a diferença entre os dois commits é só de documentos.
+- **Não repetido:** `npm run build`, `ctest` e Gradle (o código não mudou; a CI os cobre).
+- **Atualizados:** `03` §1.1, `04`, `06`, `09` (estado, testes, limitações gráficas em §10.1, pendências e próxima ação), `10`, e a situação de `23`, `25` e dos planos da 2B e da 2B.4-B.
+- **Sem** código, APK, merge, publicação ou implementação nova.
