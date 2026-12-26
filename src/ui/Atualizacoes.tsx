@@ -2,7 +2,7 @@ import { useState } from 'preact/hooks';
 import {
   atualizarAgora, definirAutomatica, procurarAtualizacao, useAtualizacao, VERSAO, type Fase,
 } from '../atualizacao/atualizador';
-import { apkDosRecursos, apkQueFalta, dataDaVersao, linkDoApk } from '../atualizacao/regras';
+import { apkDosRecursos, apkQueFalta, dataDaVersao, linhaApkInstalado, linkDoApk } from '../atualizacao/regras';
 import { BaixarApk, useApkParaBaixar } from './BaixarApk';
 import { Chave } from './comp/Chave';
 import { Icone } from './comp/Icone';
@@ -73,10 +73,10 @@ export function CartaoAtualizacoes() {
   return (
     <section class="cartao atualizacoes">
       <h2 class="cartao-titulo">Atualizações</h2>
-      {/* No Android, só o APK leva número: telas e APK com números parecidos pareciam a mesma coisa. */}
-      <p class="atualizacoes-versao">{a.nativo ? `Telas do app: de ${dataDaVersao(VERSAO)}` : `Versão ${VERSAO_ATUAL}`}</p>
-      {!a.nativo && <p class="atualizacoes-data">De {dataDaVersao(VERSAO)} · web</p>}
-      {a.apk > 0 && <p class="atualizacoes-versao">APK instalado: 0.1.{a.apk} ({falta || recursos ? 'falta o novo' : 'em dia'})</p>}
+      <p class="atualizacoes-versao">{a.nativo ? 'Telas do app: versão' : 'Versão'} {VERSAO_ATUAL}</p>
+      <p class="atualizacoes-data">De {dataDaVersao(VERSAO)}{a.nativo ? ' · app Android' : ' · web'}</p>
+      {/* Com o APK em dia não mostra nada do APK: dois números só confundem. */}
+      {linhaApkInstalado(a.apk, falta, recursos) && <p class="atualizacoes-versao">{linhaApkInstalado(a.apk, falta, recursos)}</p>}
 
       <div class="linha-auto">
         <span class="linha-auto-texto">

@@ -1,6 +1,7 @@
+import { readFileSync } from 'node:fs';
 import { describe, expect, it } from 'vitest';
 import { situacaoSimuladorVulkan, type DecisaoMotorSimulador } from '../src/ui/simulador/native/ponteVulkan';
-import { APK_COM_SIMULADOR_VULKAN, apkDosRecursos, apkMaisNovo, apkQueFalta, linkDoApk, dataDaVersao, decidir, escolherMaisNova, lerInfoVersao, numeroApk, podeProcurar, type InfoVersao } from '../src/atualizacao/regras';
+import { APK_COM_SIMULADOR_VULKAN, apkDosRecursos, apkMaisNovo, linhaApkInstalado, apkQueFalta, linkDoApk, dataDaVersao, decidir, escolherMaisNova, lerInfoVersao, numeroApk, podeProcurar, type InfoVersao } from '../src/atualizacao/regras';
 
 const remoto = (versao: number, apkMinimo = 0): InfoVersao => ({ versao, data: '', pacote: `atualizacao/app-${versao}.zip`, checksum: 'a'.repeat(64), apkMinimo });
 
@@ -69,6 +70,23 @@ describe('atualização automática', () => {
     expect(podeProcurar(1000, null, 500)).toBe(true);
     expect(podeProcurar(1000, 600, 500)).toBe(false);
     expect(podeProcurar(1100, 600, 500)).toBe(true);
+  });
+});
+
+describe('Linha "APK instalado" em Atualizações', () => {
+  it('some com o APK em dia, no navegador ou sem número', () => {
+    expect(linhaApkInstalado(187, 0, 0)).toBeNull();
+    expect(linhaApkInstalado(0, 150, 150)).toBeNull();
+  });
+  it('aparece só quando falta instalar APK', () => {
+    expect(linhaApkInstalado(182, 0, 186)).toBe('APK instalado: 0.1.182 (falta o novo)');
+    expect(linhaApkInstalado(100, 150, 0)).toBe('APK instalado: 0.1.100 (falta o novo)');
+  });
+  it('a tela usa essa regra e não escreve "em dia" ao lado do APK', () => {
+    const fonte = readFileSync(new URL('../src/ui/Atualizacoes.tsx', import.meta.url), 'utf8');
+    expect(fonte).toContain('linhaApkInstalado(');
+    expect(fonte).not.toMatch(/APK instalado[^\n]*em dia/);
+    expect(fonte).toContain("'Telas do app: versão'"); // o número da versão das telas fica na primeira linha
   });
 });
 
