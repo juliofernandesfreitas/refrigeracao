@@ -572,3 +572,13 @@ O proprietário autorizou só a análise documental e geométrica do Maneurop MT
 - **Não verificado:** aparelho real, 120 FPS, memória e calor, controles nativos em execução, `assembleRelease` (só pela CI).
 - **Depois:** o proprietário preferiu a versão final ao APK de teste separado; entrada em `src/ui/novidades.ts` preparada para o APK 0.1.186.
 - **Próximo passo:** merge do PR 176 na `main`, que depende da confirmação dele, e teste no S25 Ultra.
+
+---
+
+## [Tela em escala no app oficial: APK 0.1.186] — 2026-12-26
+
+- **Autor:** Claude Code, com autorização do proprietário ("Pode publicar").
+- **Feito:** PR 176 incorporado na `main` com *merge commit* (`8721b6b`) depois da CI aprovada; `apk.yml` 186 aprovado; PR 177 fechado sem merge, a pedido dele, por já estar contido.
+- **Verificado:** pacote `app.refrigeracao.campo`, `versionCode` 186, imagens da cena e biblioteca nativa presentes, mesma assinatura do 0.1.185; SHA-256 `a7e44122025364718a3fb976b02776984c2722a8a71be8d0309238f596a0d434`.
+- **Não verificado:** instalação e uso no aparelho, 120 FPS, memória e calor.
+- **Próximo passo:** relato do proprietário no S25 Ultra.
