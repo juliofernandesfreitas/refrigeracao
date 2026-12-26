@@ -801,6 +801,20 @@ O proprietário autorizou só a análise documental e geométrica do Maneurop MT
 - **Não verificado:** S25 Ultra.
 - **Decisão sobre as próximas peças:** separador de óleo, acumulador de sucção e reservatório ficam na câmara fria, sem segunda montagem ([`28`](./28-SETE-COMPONENTES.md) §7), com opção no menu para ligar e desligar. O menu será feito por outra sessão, em branch própria; o desenho, nesta frente, com prévia antes do motor.
 
+---
+
+## [Navegação nova e tamanho dos trocadores na tela em escala, só no Vulkan] — 2026-12-26
+
+- **Autorização do proprietário:** "pode começar"; depois, "Quando você terminar, você pode publicar e já começar o próximo sem pedir minha permissão".
+- **Feito:** barra de peças que se esconde, painel de ajustes, evaporadora e condensador em 100%, 80%, 60% e 50%, cartão curto, dois toques e pausa à vista ([`26`](./26-REAVALIACAO-GRAFICA.md) §18). O motor ganhou `selectPart` e a regra nova dos dois toques. Entrada 0.1.194 em `novidades.ts`.
+- **Verificado:** em 100%, a cena sai idêntica byte a byte à anterior, nos cenários e compressores comparados; testes do motor, do app e do Android; imagens do motor nos quatro tamanhos; telas nativas fotografadas no computador (Robolectric), também com tela pequena e letra grande.
+- **Não verificado:** S25 Ultra (toque, FPS e aparência).
+- **Não mudou:** Canvas 2D, compressor e BCCT.
+- **Recusado pelo proprietário:** "Descubra o defeito" (treino).
+- **Próximo passo:** seguir o refrigerante com botão próprio e mapa pequeno do circuito; depois, comparar o normal com o defeito.
+
+---
+
 ## [Menu "Peças": acumulador de sucção e separador de óleo] — 2026-12-26
 
 - **Pedido do proprietário:** opção de ligar e desligar as duas peças na câmara fria em escala no Vulkan; só o menu e a escolha, porque o desenho é de outra sessão. Branch `feat/menu-pecas-vulkan`, a partir da `main`.
@@ -816,7 +830,8 @@ O proprietário autorizou só a análise documental e geométrica do Maneurop MT
 ## [Separador de óleo, acumulador e reservatório no circuito, só no Vulkan] — 2026-12-26
 
 - **Autorização do proprietário:** publicar e mesclar esta entrega sem novo pedido ([`30`](./30-SEPARADOR-ACUMULADOR-RESERVATORIO.md) §1).
-- **Feito:** as três peças em corte, com boia, óleo, líquido e vapor em movimento; o menu "Peças" passa a mudar o desenho, o caminho, as sondas e o toque. Entrada 0.1.194 em `novidades.ts`, juntando o menu (PR 186); Atualizações pede o APK 0.1.194.
+- **Feito:** as três peças em corte, com boia, óleo, líquido e vapor em movimento; o menu "Peças" passa a mudar o desenho, o caminho, as sondas e o toque. Entrada 0.1.195 em `novidades.ts`, porque o menu sozinho (PR 186) gastou o 0.1.194; Atualizações pede o APK 0.1.195.
+- **Junção com a navegação nova (acima):** as peças valem nos quatro tamanhos dos trocadores; com o condensador reduzido, a descarga passa por cima do separador e desce entre os dois. Separador e acumulador entraram na barra de peças, e "Tanque" virou "Reservatório".
 - **Verificado:** `ctest` 10 de 10, `npm test`, `npm run build` e imagens do motor no computador.
 - **Não verificado:** S25 Ultra.
 - **Não mudou:** Canvas 2D, compressor, BCCT, perfis e acessórios.

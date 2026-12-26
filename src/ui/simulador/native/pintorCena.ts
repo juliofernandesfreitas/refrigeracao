@@ -24,7 +24,7 @@ export const FORMA = Object.freeze({ CAPSULA: 0, CAIXA: 1, ARCO: 3, QUADRILATERO
  *
  * Do APK 0.1.192 em diante. LINHA_LIQUIDO: filtro secador e visor numa imagem só (linha_liquido.glsl); cor = parcela de
  * vapor antes e depois do filtro e umidade, cor2 = (dessecante saturado, obstrução, tem filtro?, tem visor?), p = (0,
- * corte?, geada, 0). VASO (do 0.1.194 em diante): numa imagem, separador, acumulador ou reservatório (vasos.glsl); em outra
+ * corte?, geada, 0). VASO (do 0.1.195 em diante): numa imagem, separador, acumulador ou reservatório (vasos.glsl); em outra
  * forma, o desenho simples, que some quando há as imagens. REPETE: desenho repetido de um pedaço do caminho, que não conta para o toque nem para os estados.
  */
 export const MARCA = Object.freeze({

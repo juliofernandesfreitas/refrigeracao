@@ -5,6 +5,8 @@ import {
 import { RPS_MAX, RPS_MIN, RPS_PADRAO, VELOCIDADES } from '../escala/mtz80/cinematica';
 import type { EscolhaCompressor } from '../escala/telaEscala';
 import { circuitoDoExplorador, type EstadoSimulador } from '../SimulatorViewModel';
+import { TAMANHOS, type TamanhoTrocadores } from './arranjoVulkan';
+import { barraDePecas } from './barraPecas';
 import { montarCenaEscala, tabelaDaCena } from './cenaEscala';
 import { codificarCena, paraBase64 } from './cenaVulkan';
 import { estadosDoCaminho } from './escoamentoCena';
@@ -12,8 +14,19 @@ import { OPCOES_PECAS, idDasPecas, type PecasOpcionais } from './pecasOpcionais'
 import type { EstadosVulkan, MenuVulkan, PedidoSimuladorVulkan } from './ponteVulkan';
 
 export const COMPRESSORES_EM_ESCALA = Object.freeze([
-  Object.freeze({ id: 'hermetico' as const, nome: 'Hermético' }), Object.freeze({ id: 'semi_hermetico' as const, nome: 'Semi-hermético' }),
+  Object.freeze({ id: 'hermetico' as const, nome: 'Hermético', imagem: 'compressor' }), Object.freeze({ id: 'semi_hermetico' as const, nome: 'Semi-hermético', imagem: 'compressor-semi' }),
 ]);
+
+/** Tamanho da evaporadora e do condensador no desenho. Só muda o desenho, e só no Vulkan. */
+const OPCOES_TAMANHO = Object.freeze(TAMANHOS.map((k) => Object.freeze({ id: String(k), nome: k === 1 ? 'Real' : `${k * 100}%`, k, imagem: 'evaporador' })));
+
+const CHAVE_TAMANHO = 'simulador.tamanhoTrocadores';
+export function lerTamanho(): TamanhoTrocadores {
+  try { return OPCOES_TAMANHO.find((x) => x.id === localStorage.getItem(CHAVE_TAMANHO))?.k ?? 1; } catch { return 1; }
+}
+export function guardarTamanho(k: TamanhoTrocadores): void {
+  try { localStorage.setItem(CHAVE_TAMANHO, String(k)); } catch { /* sem armazenamento: vale só até fechar */ }
+}
 
 /** O circuito com o compressor escolhido para o desenho. O perfil da câmara fria não muda. */
 export function estadoEmEscala(vm: EstadoSimulador, escolha: EscolhaCompressor): CircuitDiagramState {
@@ -22,10 +35,12 @@ export function estadoEmEscala(vm: EstadoSimulador, escolha: EscolhaCompressor):
 
 export interface EscalaVulkan {
   readonly compressor: EscolhaCompressor;
+  readonly tamanho: TamanhoTrocadores;
   readonly cenarios: readonly { readonly id: DiagnosticScenarioId; readonly nome: string }[];
   /** Acumulador de sucção e separador de óleo ligados ou desligados no desenho. */
   readonly pecas: PecasOpcionais;
   readonly aoEscolherCompressor: (c: EscolhaCompressor) => void;
+  readonly aoEscolherTamanho: (k: TamanhoTrocadores) => void;
   readonly aoEscolherCenario: (id: DiagnosticScenarioId) => void;
   readonly aoEscolherPecas: (p: PecasOpcionais) => void;
 }
@@ -41,11 +56,14 @@ export function aplicarEscolha(e: EscalaVulkan, menu: string, opcao: string): vo
   } else if (menu === 'pecas') {
     const o = OPCOES_PECAS.find((x) => x.id === opcao);
     if (o) e.aoEscolherPecas(o.pecas);
+  } else if (menu === 'tamanho') {
+    const t = OPCOES_TAMANHO.find((x) => x.id === opcao);
+    if (t) e.aoEscolherTamanho(t.k);
   }
 }
 
-function estadosEmEscala(estado: CircuitDiagramState, escolha: EscolhaCompressor, pecas: PecasOpcionais): EstadosVulkan {
-  const e = estadosDoCaminho(tabelaDaCena(estado, escolha, pecas));
+function estadosEmEscala(estado: CircuitDiagramState, escolha: EscolhaCompressor, tamanho: TamanhoTrocadores, pecas: PecasOpcionais): EstadosVulkan {
+  const e = estadosDoCaminho(tabelaDaCena(estado, escolha, tamanho, pecas));
   return {
     step: e.passo, liquid: e.liquido,
     spans: e.trechos.map((t) => ({ from: t.l0, to: t.l1, title: t.titulo, text: t.texto, high: t.alta })),
@@ -55,9 +73,9 @@ function estadosEmEscala(estado: CircuitDiagramState, escolha: EscolhaCompressor
 
 export function pedidoEmEscala(estado: CircuitDiagramState, acessorios: AcessoriosComerciais, escala: EscalaVulkan,
   titulo: string, parado: boolean): PedidoSimuladorVulkan {
-  const cena = montarCenaEscala(estado, acessorios, escala.compressor, escala.pecas);
-  const menu = (id: string, label: string, value: string, opcoes: readonly { id: string; nome: string }[]): MenuVulkan =>
-    ({ id, label, value, options: opcoes.map((o) => ({ id: o.id, name: o.nome })) });
+  const cena = montarCenaEscala(estado, acessorios, escala.compressor, escala.tamanho, escala.pecas);
+  const menu = (id: string, label: string, value: string, opcoes: readonly { id: string; nome: string; imagem?: string; k?: number }[]): MenuVulkan =>
+    ({ id, label, value, options: opcoes.map((o) => ({ id: o.id, name: o.nome, ...(o.imagem ? { image: o.imagem, scale: o.k ?? 1 } : {}) })) });
   return {
     scene: paraBase64(codificarCena(cena)),
     title: titulo,
@@ -67,6 +85,7 @@ export function pedidoEmEscala(estado: CircuitDiagramState, acessorios: Acessori
         menu('cenario', 'Cenário', estado.cenario.id, escala.cenarios),
         menu('compressor', 'Compressor', escala.compressor, COMPRESSORES_EM_ESCALA),
         menu('pecas', 'Peças', idDasPecas(escala.pecas), OPCOES_PECAS),
+        menu('tamanho', 'Evaporadora e condensador', String(escala.tamanho), OPCOES_TAMANHO),
       ],
       speeds: VELOCIDADES.map((v) => ({ name: v.nome, speed: v.rps })),
       speed: RPS_PADRAO,
@@ -74,7 +93,8 @@ export function pedidoEmEscala(estado: CircuitDiagramState, acessorios: Acessori
       maxSpeed: RPS_MAX,
       animatedPart: cena.compressorAnimado ? 'compressor' : '',
       paused: parado,
-      states: estadosEmEscala(estado, escala.compressor, escala.pecas),
+      states: estadosEmEscala(estado, escala.compressor, escala.tamanho, escala.pecas),
+      parts: barraDePecas(estado, acessorios, escala.compressor, escala.tamanho, escala.pecas),
     },
   };
 }

@@ -1,6 +1,6 @@
 # 30 — Separador de óleo, acumulador de sucção e reservatório de líquido
 
-**Situação (2026-12-26):** no motor Vulkan, na câmara fria em escala, sempre em corte. Publicação autorizada pelo proprietário (§1), prevista no APK 0.1.194. Sem teste em aparelho. Canvas 2D, compressor e BCCT não mudaram.
+**Situação (2026-12-26):** no motor Vulkan, na câmara fria em escala, sempre em corte. Publicação autorizada pelo proprietário (§1), prevista no APK 0.1.195. Sem teste em aparelho. Canvas 2D, compressor e BCCT não mudaram.
 
 ![Circuito e as três peças de perto, desenhados pelo motor](propostas-30/no-simulador.jpg)
 
@@ -40,7 +40,8 @@ Todos os sólidos são válidos e não há interferência acima de 1 mm³, com u
 
 - Separador e acumulador aparecem 1,25 vez maiores que o resto; o reservatório, na escala do circuito.
 - As imagens saem de [`motor.py`](../../modelagem/vasos/motor.py); movimento e fluido são calculados em `native/shaders/vasos.glsl`.
-- Caminhos, sondas, pressostatos, setas e áreas de toque mudam com a escolha do menu (`arranjoVulkan.ts`).
+- Caminhos, sondas, pressostatos, setas e áreas de toque mudam com a escolha do menu (`arranjoVulkan.ts`), nos quatro tamanhos dos trocadores ([`26`](./26-REAVALIACAO-GRAFICA.md) §18). Com o condensador reduzido, a descarga passa por cima do separador e desce entre os dois.
+- Separador e acumulador entram na barra de peças quando ligados.
 
 | O que varia | De onde vem | Nível |
 |---|---|---|
@@ -68,7 +69,7 @@ python -m vasos.motor R P
 
 ## 7. Verificado e não verificado
 
-**Verificado no computador (2026-12-26):** imagens das quatro escolhas do menu com os dois compressores (menos o semi-hermético sem as peças) e das peças de perto; cenários normal, falta de gás e retorno de líquido; `ctest` 10 de 10, com um teste próprio das peças; `npm test`; `npm run build`.
+**Verificado no computador (2026-12-26):** imagens das quatro escolhas do menu com os dois compressores (menos o semi-hermético sem as peças) e das peças de perto; trocadores em 80%, 60% e 50%; cenários normal, falta de gás e retorno de líquido; `ctest` 10 de 10, com um teste próprio das peças; `npm test`; `npm run build`.
 
 **Não verificado:** S25 Ultra (aparência, toque, FPS, calor e memória). As imagens novas ocupam cerca de 56 MB de memória de vídeo (calculado pelo tamanho, não medido).
 

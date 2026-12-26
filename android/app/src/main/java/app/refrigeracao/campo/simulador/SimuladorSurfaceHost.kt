@@ -109,13 +109,16 @@ class SimuladorSurfaceHost(
     // Tela em escala: os controles, a faixa do sistema, e o que restaurar ao fechar.
     private var controlesEscala: ControlesEscala? = null
     private var sistema = Reserva(0, 0, 0, 0)
-    private var alturaLegenda = 0
+    /** "Ver detalhes" tocado: o cartao da peca abre inteiro. */
+    private var cartaoCompleto = false
     private var escolhida = ""
     private var perto = false
     private var pertoAntesDoToque = false
     private var orientacaoAntes: Int? = null
     private var barrasAntes = false
     private val lerDeslize = Runnable { confirmarDeslize() }
+    private val lerDuplo = Runnable { confirmarDuplo() }
+    private val pedirCartao = Runnable { if (escolhida.isNotEmpty()) listener.onSelected(escolhida, false) }
     private val venceToque = Runnable { gestos?.vencerToque() }
     private var ready = false
     private var attached = false
@@ -134,6 +137,8 @@ class SimuladorSurfaceHost(
         override fun handleOnBackPressed() {
             when {
                 controlesEscala?.fecharLista() == true -> Unit
+                controlesEscala?.fecharAjustes() == true -> Unit
+                controlesEscala?.mostrarBotoes() == true -> Unit
                 escala != null && (escolhida.isNotEmpty() || perto || controlesEscala?.comFaixa == true) -> verInteiro()
                 cartao != null -> dispensarCartao()
                 inspecao != null -> sairDaInspecao()
@@ -360,12 +365,11 @@ class SimuladorSurfaceHost(
         if (parte != cartaoDados?.parte) fecharCartao()
         if (escala != null) {
             escolhida = parte
+            controlesEscala?.fecharAjustes()  // o cartao ocupa o lugar deles
             // Toque no tubo: a camera fica onde estava e a faixa mostra o ponto.
             if (parte.isEmpty() && controlesEscala?.mostrarPonto() == true) perto = pertoAntesDoToque
             else controlesEscala?.fecharEstados()
             atualizarEscala()
-            // O mecanismo se ve inteiro: o texto dele so vem a pedido ("Sobre a peca").
-            if (parte == escala.parteAnimada) return
         }
         if (parte.isNotEmpty()) listener.onSelected(parte, vista != null)
     }
@@ -380,7 +384,36 @@ class SimuladorSurfaceHost(
         perto = false
         fecharCartao()
         atualizarEscala()
-        if (comCartao && parte.isNotEmpty() && parte != escala.parteAnimada) listener.onSelected(parte, false)
+        if (comCartao && parte.isNotEmpty()) listener.onSelected(parte, false)
+    }
+
+    /** O motor ja decidiu o que os dois toques fizeram: peca escolhida, ponto no tubo ou circuito inteiro. */
+    private fun confirmarDuplo() {
+        if (handle == 0L || escala == null) return
+        val parte = NativeVulkanBridge.nativePocSelection(handle)
+        val noTubo = parte.isEmpty() && controlesEscala?.mostrarPonto() == true
+        if (!noTubo) controlesEscala?.fecharEstados()
+        if (parte != cartaoDados?.parte) fecharCartao()
+        escolhida = parte
+        perto = noTubo
+        if (parte.isNotEmpty()) controlesEscala?.fecharAjustes()
+        atualizarEscala()
+        if (parte.isNotEmpty() && cartao == null) listener.onSelected(parte, false)
+    }
+
+    /** Peca tocada na barra: o mesmo que tocar nela no desenho. */
+    private fun irParaPeca(id: String) {
+        if (handle == 0L) return
+        controlesEscala?.fecharLista()
+        controlesEscala?.fecharEstados()
+        if (id != cartaoDados?.parte) fecharCartao()
+        NativeVulkanBridge.nativePocSelectPart(handle, id)
+        escolhida = id
+        perto = false
+        atualizarEscala()
+        // O motor aplica a escolha no proximo quadro; o cartao so vale para a peca escolhida.
+        handler.removeCallbacks(pedirCartao)
+        handler.postDelayed(pedirCartao, ESPERA_DESLIZE_MS)
     }
 
     /** "x" ou voltar: no circuito a moldura sai junto; na inspecao so o cartao. */
@@ -399,14 +432,23 @@ class SimuladorSurfaceHost(
     private fun montarCartao(dados: CartaoPeca) {
         val root = overlay ?: return
         val area = areaEnviada ?: return
+        if (dados.parte != cartaoDados?.parte) cartaoCompleto = false
         fecharCartao()
-        val quadro = if (escala != null) LayoutSimulador.cartaoEmEscala(areaLargura, areaAltura, sistema, dp(50))
+        val quadro = if (escala != null) quadroEmEscala()
                      else LayoutSimulador.cartao(areaLargura, areaAltura, area, toqueX, toqueY)
         fun texto(conteudo: String, cor: Int, tamanho: Float, negrito: Boolean = false) = TextView(activity).apply {
             text = conteudo
             setTextColor(cor)
             setTextSize(TypedValue.COMPLEX_UNIT_SP, tamanho)
             if (negrito) setTypeface(typeface, Typeface.BOLD)
+        }
+
+        if (escala != null && dados.resumo != null && !cartaoCompleto) {
+            colocarCartao(root, quadro, dados, CartaoCurto(activity, dados, dados.resumo, quadro.alturaMaxima - dp(16), ::dispensarCartao) {
+                cartaoCompleto = true
+                montarCartao(dados)
+            })
+            return
         }
 
         val painel = object : LinearLayout(activity) {
@@ -506,6 +548,13 @@ class SimuladorSurfaceHost(
             }
         }
 
+        colocarCartao(root, quadro, dados, painel)
+    }
+
+    /** No circuito em escala: abaixo dos botoes de cima e acima do que houver embaixo. */
+    private fun quadroEmEscala() = LayoutSimulador.cartaoEmEscala(areaLargura, areaAltura, sistema, dp(50), controlesEscala?.embaixo ?: 0)
+
+    private fun colocarCartao(root: FrameLayout, quadro: QuadroCartao, dados: CartaoPeca, painel: View) {
         val moldura = FrameLayout(activity).apply {
             setPadding(dp(8), dp(8), dp(8), dp(8))
             addView(painel, FrameLayout.LayoutParams(match(), wrap()))
@@ -523,12 +572,10 @@ class SimuladorSurfaceHost(
     /** Peca, cartao ou camera mudaram: arruma os controles e diz ao motor o que o cartao cobre. */
     private fun atualizarEscala() {
         val controles = controlesEscala ?: return
-        val coberto = if (cartao == null || areaLargura == 0) 0
-                      else LayoutSimulador.cartaoEmEscala(areaLargura, areaAltura, sistema, dp(50)).largura
-        controles.reservarADireita(coberto)
-        controles.escolhida(escolhida, cartao != null, perto)
+        val coberto = if (cartao == null || areaLargura == 0) controles.aDireita else quadroEmEscala().largura
+        controles.escolhida(escolhida, perto)
         if (areaLargura > 0) {
-            enviarArea(sistema.copy(direita = sistema.direita + coberto, baixo = sistema.baixo + alturaLegenda), areaLargura, areaAltura)
+            enviarArea(sistema.copy(direita = sistema.direita + coberto, baixo = sistema.baixo + controles.embaixo), areaLargura, areaAltura)
         }
     }
 
@@ -576,7 +623,7 @@ class SimuladorSurfaceHost(
         override fun sair() = close()
         override fun escolher(menu: String, opcao: String) = listener.onChoice(menu, opcao)
         override fun circuitoInteiro() = verInteiro()
-        override fun sobreAPeca() { if (escolhida.isNotEmpty()) listener.onSelected(escolhida, false) }
+        override fun irParaPeca(id: String) = this@SimuladorSurfaceHost.irParaPeca(id)
         override fun medidas(ligadas: Boolean) {
             setDiagnostics(ligadas)
             hud?.visibility = if (ligadas) View.VISIBLE else View.GONE
@@ -601,9 +648,10 @@ class SimuladorSurfaceHost(
             if (handle != 0L) NativeVulkanBridge.nativePocShowFlow(handle, -1f, false)
         }
         override fun pontoMostrado() = if (handle == 0L) -1f else NativeVulkanBridge.nativePocFlowPosition(handle) * 1000f
-        override fun legendaMudou(altura: Int) {
-            alturaLegenda = altura
-            atualizarEscala()
+        override fun ajustesAbertos() = fecharCartao()
+        override fun areaMudou() {
+            // A barra ou a faixa mudou: o cartao aberto acompanha (e ele mesmo arruma o resto).
+            cartaoDados?.let { montarCartao(it) } ?: atualizarEscala()
         }
     })
 
@@ -744,6 +792,8 @@ class SimuladorSurfaceHost(
         overlay?.let { (it.parent as? ViewGroup)?.removeView(it) }
         handler.removeCallbacks(venceToque)
         handler.removeCallbacks(lerDeslize)
+        handler.removeCallbacks(lerDuplo)
+        handler.removeCallbacks(pedirCartao)
         overlay = null
         cartao = null
         cartaoDados = null
@@ -969,11 +1019,11 @@ class SimuladorSurfaceHost(
                     handler.postDelayed(lerDeslize, ESPERA_DESLIZE_MS)
                 }
                 override fun duploToque(x: Float, y: Float) {
-                    // Ja de perto antes do primeiro toque: o duplo volta, em vez de ampliar mais.
-                    if (escala != null && pertoAntesDoToque) return verInteiro()
-                    if (handle != 0L) NativeVulkanBridge.nativePocDoubleTap(handle, x, y)
-                    cameraMexida()
-                    controlesEscala?.mostrarPonto()  // o primeiro toque do par pode ter marcado o tubo
+                    if (handle == 0L) return
+                    NativeVulkanBridge.nativePocDoubleTap(handle, x, y)
+                    if (escala == null) return
+                    handler.removeCallbacks(lerDuplo)
+                    handler.postDelayed(lerDuplo, ESPERA_DESLIZE_MS)
                 }
                 override fun tocar(x: Float, y: Float) {
                     if (handle == 0L || scene == null) return

@@ -938,6 +938,100 @@ void swipeWalksTheCircuit() {
     CHECK(engine.rendererBuilds() == 1 && engine.failureReason().empty());
 }
 
+// Dois toques: na peca, ela fica escolhida e de perto; de novo nela, amplia mais; no fundo, volta ao circuito inteiro.
+// A barra de pecas escolhe pelo identificador.
+void doubleTapAndPartsBar() {
+    const auto scene = scaleScene();
+    runtime::EngineConfig c = sceneConfig();
+    c.scene = scene;
+    Engine engine(std::move(c));
+    engine.setResumed(true);
+    CHECK(attach(engine, headlessSurface, {1782, 822}));
+    CHECK(advances(engine));
+    auto twice = [&](float x, float y) {
+        const auto [sx, sy] = onScreen(engine, *scene, x, y, 1782.0F, 822.0F);
+        engine.tap(sx, sy);
+        engine.doubleTap(sx, sy);
+    };
+    auto near = [&](const char* id, float zoom) {
+        const auto [x, y] = areaCenter(*scene, id);
+        return waitFor([&, x = x, y = y] {
+            const runtime::ViewState v = engine.view();
+            return v.zoom > zoom && std::fabs(v.x - x) < 0.3F && std::fabs(v.y - y) < 0.3F;
+        });
+    };
+    const auto [tx, ty] = areaCenter(*scene, "tanque_liquido");
+    twice(tx, ty);
+    CHECK(selects(engine, "tanque_liquido"));
+    CHECK(near("tanque_liquido", 1.5F));
+    std::this_thread::sleep_for(700ms);  // a aproximacao termina
+    const float before = engine.view().zoom;
+    twice(tx, ty);
+    CHECK(waitFor([&] { return engine.view().zoom > before * 1.5F; }));
+    CHECK(engine.selection() == "tanque_liquido");
+    engine.tap(1.0F, 1.0F);
+    engine.doubleTap(1.0F, 1.0F);
+    engine.clearSelection();
+    engine.resetView();
+    CHECK(waitFor([&] { return engine.view().zoom == 1.0F; }));
+
+    // Na serpentina o primeiro toque marca o tubo; o segundo escolhe a peca inteira e tira a marca.
+    float at = 0.3F;
+    render2d::FlowPoint p;
+    for (; at < render2d::flowLength(*scene); at += 0.05F) {
+        p = render2d::flowPoint(*scene, at);
+        if (render2d::partName(*scene, render2d::partAt(*scene, p.x, p.y, 0.0F)) == "evaporador") break;
+    }
+    twice(p.x, p.y);
+    CHECK(selects(engine, "evaporador"));
+    CHECK(waitFor([&] { return engine.flowPosition() < 0.0F; }));
+
+    engine.selectPart("visor_liquido");
+    CHECK(selects(engine, "visor_liquido"));
+    CHECK(near("visor_liquido", 1.3F));
+    engine.selectPart("nao_existe");
+    CHECK(advances(engine));
+    CHECK(engine.selection() == "visor_liquido");
+    // Escolhida pela barra, o deslize segue dela.
+    engine.stopMotion();
+    engine.swipe(1, -1600.0F, 0.0F);
+    CHECK(selects(engine, "solenoide"));
+    CHECK(engine.failureReason().empty());
+}
+
+// Fundo: dois toques voltam ao circuito inteiro, com a camera levada a mao.
+void doubleTapOnTheBackground() {
+    const auto scene = scaleScene();
+    runtime::EngineConfig c = sceneConfig();
+    c.scene = scene;
+    Engine engine(std::move(c));
+    engine.setResumed(true);
+    CHECK(attach(engine, headlessSurface, {1782, 822}));
+    CHECK(advances(engine));
+    // Um canto do mundo sem peca nem tubo.
+    float ex = -1.0F, ey = -1.0F;
+    for (float y = 0.05F; y < scene->height && ex < 0.0F; y += 0.05F) {
+        for (float x = 0.05F; x < scene->width; x += 0.05F) {
+            if (render2d::partAt(*scene, x, y, 0.08F) == 0 && render2d::flowNear(*scene, x, y, 0.08F, 1.0F) < 0.0F) {
+                ex = x;
+                ey = y;
+                break;
+            }
+        }
+    }
+    CHECK(ex > 0.0F);
+    {
+        const auto [sx, sy] = onScreen(engine, *scene, ex, ey, 1782.0F, 822.0F);
+        engine.zoom(2.0F, sx, sy);
+    }
+    CHECK(waitFor([&] { return engine.view().zoom > 1.9F; }));
+    const auto [sx, sy] = onScreen(engine, *scene, ex, ey, 1782.0F, 822.0F);
+    engine.tap(sx, sy);
+    engine.doubleTap(sx, sy);
+    CHECK(waitFor([&] { return engine.view().zoom == 1.0F; }));
+    CHECK(engine.selection().empty());
+}
+
 // 2B.4-B: a vista em camadas e uma inspecao com imagens e escolha propria; o circuito volta como estava.
 void layeredViewKeepsTheCircuit() {
     const auto base = loadScene("cena_referencia.bin");
@@ -1061,6 +1155,8 @@ int main() {
     detailViewKeepsTheCircuitFraming();
     scaleSceneApproaches();
     swipeWalksTheCircuit();
+    doubleTapAndPartsBar();
+    doubleTapOnTheBackground();
     flowIsShown();
     tapOnTube();
     layeredViewKeepsTheCircuit();

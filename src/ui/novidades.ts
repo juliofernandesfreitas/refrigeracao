@@ -15,15 +15,31 @@ export interface Novidade {
 
 export const NOVIDADES: readonly Novidade[] = [
   {
-    id: '2026-12-26 15:05',
-    versao: '0.1.194',
-    titulo: 'Simulador em Vulkan: separador de óleo, acumulador e reservatório',
+    id: '2026-12-26 16:45',
+    versao: '0.1.195',
+    titulo: 'Simulador em Vulkan: separador, acumulador e reservatório em corte, barra de peças e ajustes novos',
     itens: [
-      'Na tela cheia em Vulkan da câmara fria, o menu Peças escolhe: acumulador e separador, só acumulador, só separador ou nenhum. A escolha fica guardada.',
+      'Na câmara fria em tela cheia, o menu Peças agora muda o desenho: acumulador e separador, só um deles ou nenhum. O reservatório fica sempre.',
       'As três peças aparecem em corte, funcionando no circuito: a boia do separador devolve o óleo ao compressor, o acumulador segura o líquido e o reservatório mostra o nível e o tubo pescador.',
       'No retorno de líquido o acumulador aparece cheio; na falta de gás o nível do reservatório cai e passa vapor para a linha.',
       'Toque em cada peça para ver o tamanho real e o que é ilustrativo.',
-      'O Canvas 2D não muda. Pede o APK 0.1.194: baixe em Mais › Atualizações e instale.',
+      'Na tela cheia em Vulkan, a barra de baixo mostra as peças na ordem do refrigerante, com a cor dele entre uma e outra. Toque numa peça para ir até ela. A peça com problema ganha um "!".',
+      'A setinha no canto esconde a barra e traz de volta. O app lembra a sua escolha.',
+      'Em Ajustes, a evaporadora e o condensador podem aparecer com 100%, 80%, 60% ou 50% do tamanho. As medidas escritas continuam as reais.',
+      'O cartão da peça ficou curto: como o refrigerante entra, como sai e uma frase. "Ver detalhes" abre a ficha completa.',
+      'Dois toques na peça aproximam. Dois toques no fundo voltam ao circuito inteiro.',
+      'O botão de pausa fica sempre à vista, e o do olho esconde todos os botões.',
+      'O Canvas 2D não muda. Pede o APK 0.1.195: baixe em Mais › Atualizações e instale.',
+    ],
+  },
+  {
+    id: '2026-12-26 15:05',
+    versao: '0.1.194',
+    titulo: 'Simulador em Vulkan: menu Peças',
+    itens: [
+      'Na tela cheia em Vulkan da câmara fria, o menu Peças escolhe: acumulador e separador, só acumulador, só separador ou nenhum. A escolha fica guardada.',
+      'Por enquanto o desenho não muda: o acumulador de sucção e o separador de óleo chegam em outra atualização.',
+      'O Canvas 2D não muda. Não pede APK novo para quem já tem o 0.1.193.',
     ],
   },
   {

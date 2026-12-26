@@ -23,4 +23,17 @@ class TelaEscalaTest {
         for (nome in listOf("", "../vistas/x", "a/b", "a.webp", "A", "x".repeat(41))) assertFalse(ImagensEscala.nomeValido(nome))
         for (nome in listOf("camara-fria", "camara-fria-mascaras")) assertTrue(File("src/main/assets/cenas/$nome.webp").exists())
     }
+
+    @Test
+    fun corVemEmHexadecimal() {
+        assertEquals(0xFFDC2626.toInt(), TelaEscala.corHex("#DC2626"))
+        for (ruim in listOf("", "DC2626", "#DC26", "#GG2626", "rgb(1,2,3)")) assertEquals(null, TelaEscala.corHex(ruim))
+    }
+
+    @Test
+    fun cadaPecaDaBarraTemMiniatura() {
+        val nomes = listOf("compressor", "compressor-semi", "condensador", "tanque-liquido", "filtro-secador", "visor-liquido",
+            "solenoide", "expansao", "evaporador")
+        for (nome in nomes) assertTrue(nome, ImagensEscala.nomeValido(nome) && File("src/main/assets/cenas/pecas/$nome.webp").exists())
+    }
 }

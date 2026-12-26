@@ -302,6 +302,18 @@ REFSIM_JNI(void, nativePocClearSelection)(JNIEnv*, jobject, jlong handle) {
     if (PocSession* poc = session(handle)) poc->engine->clearSelection();
 }
 
+REFSIM_JNI(void, nativePocSelectPart)(JNIEnv* env, jobject, jlong handle, jstring part) {
+    PocSession* poc = session(handle);
+    if (poc == nullptr || part == nullptr) return;
+    const char* text = env->GetStringUTFChars(part, nullptr);
+    if (text == nullptr) return;
+    try {
+        poc->engine->selectPart(text);
+    } catch (const std::exception&) {  // sem memoria: a escolha fica como estava
+    }
+    env->ReleaseStringUTFChars(part, text);
+}
+
 /** Os identificadores do modelo tecnico sao ASCII. */
 REFSIM_JNI(jstring, nativePocSelection)(JNIEnv* env, jobject, jlong handle) {
     PocSession* poc = session(handle);

@@ -397,3 +397,23 @@ Imagem do motor rodando no computador (lavapipe), não do aparelho. O Canvas 2D 
 **Origem:** fase, título e parcela em massa vêm da BCCT. Ondas, golfadas, bolhas, gotas, película, névoa, jato, setas de calor e velocidade são **ilustrativos**.
 
 **Não verificado:** S25 Ultra, FPS, consumo e calor. O custo por pixel é maior que o do desenho anterior e precisa ser medido no aparelho.
+
+## 18. Navegação nova e tamanho dos trocadores (2026-12-26)
+
+Pedido do proprietário: navegação menos rústica e poder reduzir a evaporadora e o condensador. Desenho aprovado antes em imagem. **Só no Vulkan; o Canvas 2D não muda.**
+
+![Barra aberta, barra escondida, cartão curto e ajustes](propostas-26/navegacao.webp)
+
+| Item | Como ficou | Onde |
+|---|---|---|
+| Barra de peças | ordem do refrigerante, linha com a cor dele, "!" na peça com alerta; a setinha esconde e mostra, e a escolha fica guardada | `BarraPecas.kt`, `barraPecas.ts` |
+| Ajustes | painel à direita: compressor, tamanho, grossura dos tubos, velocidade, refrigerante, óleo, medidas, gestos e "Voltar ao padrão" | `PainelAjustes.kt` |
+| Tamanho | 100%, 80%, 60% e 50% para os dois trocadores e os tubos deles; o resto continua em escala | `arranjoVulkan(k)` |
+| Cartão curto | alerta, como o refrigerante entra e sai, uma frase; "Ver detalhes" abre a ficha | `CartaoCurto.kt` |
+| Dois toques | na peça, aproxima; de novo nela, amplia mais; na serpentina, vale a peça inteira; no fundo, circuito inteiro | `Engine::doubleTapOnScale` |
+| Pausa e olho | sempre à vista; o olho esconde todos os botões | `ControlesEscala.kt` |
+
+- **De onde vêm os dados:** fase, cor e alerta vêm do estado da BCCT, pela mesma tabela do caminho. A frase é a da ficha da peça.
+- **Tamanho reduzido é só desenho:** o texto da barra de escala avisa, e as medidas escritas são as reais. O tempo do refrigerante no trecho reduzido segue o comprimento desenhado, que já é ilustrativo.
+- **Para uma peça nova entrar** (separador, acumulador, reservatório): uma linha em `PECAS_DA_BARRA`, uma miniatura 192×132 em `assets/cenas/pecas/` e, se tiver liga/desliga, um menu em `pedidoEmEscala`. Todo menu depois do primeiro aparece sozinho em Ajustes (até 8 menus). Sem miniatura, a peça aparece só com o nome.
+- **APK antigo:** ignora a barra e o cartão curto e mostra o tamanho como mais um menu.

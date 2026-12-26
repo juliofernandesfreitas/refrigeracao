@@ -38,11 +38,11 @@ object LayoutSimulador {
         }
     }
 
-    /** No circuito em escala o cartao fica sempre a direita, abaixo dos controles de cima (`topo`). */
-    fun cartaoEmEscala(largura: Int, altura: Int, sistema: Reserva, topo: Int): QuadroCartao = QuadroCartao(
+    /** No circuito em escala o cartao fica sempre a direita, abaixo dos controles de cima (`topo`) e acima da barra de pecas (`base`). */
+    fun cartaoEmEscala(largura: Int, altura: Int, sistema: Reserva, topo: Int, base: Int = 0): QuadroCartao = QuadroCartao(
         (largura - sistema.esquerda - sistema.direita) * PARTE_EM_ESCALA / 100,
-        altura - sistema.topo - sistema.baixo - topo, true, false,
-        Reserva(sistema.esquerda, sistema.topo + topo, sistema.direita, sistema.baixo)
+        altura - sistema.topo - sistema.baixo - topo - base, true, false,
+        Reserva(sistema.esquerda, sistema.topo + topo, sistema.direita, sistema.baixo + base)
     )
 
     fun reserva(
