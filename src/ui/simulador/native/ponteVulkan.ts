@@ -8,7 +8,7 @@
  * permanece 100% no Canvas 2D sem erro nem interrupcao.
  */
 import { useEffect, useState } from 'preact/hooks';
-import { APK_COM_SIMULADOR_VULKAN } from '../../../atualizacao/regras';
+import { APK_COM_SIMULADOR_VULKAN, nomeApk } from '../../../atualizacao/regras';
 import { VERSAO_CENA } from './cenaVulkan';
 
 /** Versao de ABI esperada pelo codigo TypeScript atual (sincronizada com native/include/refrigeracao/abi_version.hpp). */
@@ -536,7 +536,7 @@ export function situacaoSimuladorVulkan(d: DecisaoMotorSimulador, apk: number): 
   if (d.motivoFallback === 'plugin_ausente_apk_antigo') {
     // Com o APK certo já instalado, mandar instalar o mesmo de novo não resolve nada.
     return apk > 0
-      ? { tipo: 'indisponivel', motivo: `o APK 0.1.${apk} está instalado, mas o motor do Vulkan não respondeu; feche o app por completo e abra de novo` }
+      ? { tipo: 'indisponivel', motivo: `o APK ${nomeApk(apk)} está instalado, mas o motor do Vulkan não respondeu; feche o app por completo e abra de novo` }
       : precisaApk;
   }
   if (d.motivoFallback === 'erro_ponte') {
@@ -545,7 +545,7 @@ export function situacaoSimuladorVulkan(d: DecisaoMotorSimulador, apk: number): 
   if (d.motivoFallback === 'forcado_pelo_usuario' || !d.vulkanCompativel) return { tipo: 'indisponivel', motivo: d.resumo };
   if ((d.capacidades?.simuladorVersao ?? 0) < VERSAO_CENA) {
     return apk > 0
-      ? { tipo: 'indisponivel', motivo: `o motor do APK 0.1.${apk} é de outra versão do simulador` }
+      ? { tipo: 'indisponivel', motivo: `o motor do APK ${nomeApk(apk)} é de outra versão do simulador` }
       : precisaApk;
   }
   return { tipo: 'indisponivel', motivo: 'o APK é mais novo que esta parte do app; procure atualização' };

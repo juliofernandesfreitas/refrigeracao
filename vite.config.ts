@@ -31,7 +31,7 @@ const APK_DE_TESTE = process.env.APK_VULKAN_TESTE === 'true'
   || (process.env.GITHUB_ACTIONS === 'true' && process.env.GITHUB_REF_NAME !== 'main');
 
 /**
- * Número do APK que o pacote web precisa (o N de 0.1.N). Suba só quando entrar plugin ou permissão nova
+ * Número do APK que o pacote web precisa (o N de 0.2.N). Suba só quando entrar plugin ou permissão nova
  * no Android: APKs mais antigos deixam de baixar pacotes e mostram "instale o APK novo".
  */
 // 25: o plugin @capacitor/app (botão Voltar do Android) entrou no APK 0.1.25; sem ele o duplo Voltar não funciona.

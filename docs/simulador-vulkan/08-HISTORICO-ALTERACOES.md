@@ -775,8 +775,17 @@ O proprietário autorizou só a análise documental e geométrica do Maneurop MT
 ## [Válvula de expansão TE2, bulbo e equalização no circuito, só no Vulkan] — 2026-12-26
 
 - **Autorização do proprietário:** "Pode", à integração da proposta B no motor, só na branch, sem APK nem merge.
-- **Feito:** válvula em corte ao aproximar, com diafragma, haste, agulha, molas, fluido e setas das forças; bulbo com carga em cor própria; capilar e equalização sem escoamento ([`29`](./29-VALVULA-DE-EXPANSAO.md) §8). Entrada 0.1.193 em `novidades.ts`.
+- **Feito:** válvula em corte ao aproximar, com diafragma, haste, agulha, molas, fluido e setas das forças; bulbo com carga em cor própria; capilar e equalização sem escoamento ([`29`](./29-VALVULA-DE-EXPANSAO.md) §8). Entrada 0.2.193 em `novidades.ts`.
 - **Verificado:** `ctest` 10 de 10, `npm test` 1381, `npm run build`, imagens do motor no computador e a cena nova no motor do 0.1.192.
 - **Não verificado:** S25 Ultra. O Android é compilado pela CI do PR.
 - **Não mudou:** Canvas 2D, compressor e BCCT. Sem APK nem merge.
-- **Próximo passo:** autorização do proprietário para publicar o APK 0.1.193 e testar.
+- **Próximo passo:** autorização do proprietário para publicar o APK 0.2.193 e testar.
+
+---
+
+## [Numeração 0.2 e aviso de APK antigo] — 2026-12-26
+
+- **Pedido do proprietário:** ao autorizar a publicação, "cria com outra versão", porque o sistema de atualização confunde.
+- **Causa encontrada:** as telas se atualizam sozinhas e mostram o número novo; o app só cobrava o APK 0.1.186, então dizia estar em dia com o APK velho.
+- **Feito:** o APK passa a se chamar 0.2.N. O N segue o mesmo contador, porque o Android só atualiza se ele subir. Mais › Atualizações avisa quando falta o APK com o desenho novo.
+- **Efeito colateral conhecido:** o `apk.yml` mudou, então o ramo `claude/publicar` (endereço reserva da atualização) deixa de ser renovado até ser refeito à mão. O endereço principal, o ramo `atualizacoes`, não depende dele.

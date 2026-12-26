@@ -1,4 +1,5 @@
 import { beforeEach, describe, expect, it, vi } from 'vitest';
+import { nomeApk } from '../src/atualizacao/regras';
 import {
   ABI_SIMULADOR_VULKAN,
   CHAVE_FORCAR_CANVAS2D,
@@ -474,7 +475,7 @@ describe('o que mostrar no lugar do botão do simulador Vulkan', () => {
     for (const apk of [APK_COM_SIMULADOR_VULKAN, APK_COM_SIMULADOR_VULKAN + 8]) {
       const r = situacaoSimuladorVulkan(semPlugin, apk);
       expect(r).toMatchObject({ tipo: 'indisponivel' });
-      expect(r.tipo === 'indisponivel' && r.motivo).toContain(`0.1.${apk}`);
+      expect(r.tipo === 'indisponivel' && r.motivo).toContain(nomeApk(apk));
       expect(situacaoSimuladorVulkan(noApp(com({ simuladorVersao: VERSAO_CENA - 1 })), apk)).toMatchObject({ tipo: 'indisponivel' });
     }
     const gpu = situacaoSimuladorVulkan(noApp(com({ supported: false, avp2022Compliant: false, simuladorVersao: 0, reason: 'sem_avp' })), APK_COM_SIMULADOR_VULKAN);
