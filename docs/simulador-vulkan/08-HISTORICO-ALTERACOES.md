@@ -732,7 +732,7 @@ O proprietário autorizou só a análise documental e geométrica do Maneurop MT
 
 - **Pedido do proprietário:** reformular VET, bulbo, equalização externa, acumulador, separador de óleo, reservatório e solenoide, com funcionamento real; primeiro o inventário, as lacunas, as dependências científicas e o plano. Durante o trabalho definiu: a mudança é **só no Vulkan; o Canvas 2D não muda**.
 - **Feito:** documento [`28`](./28-SETE-COMPONENTES.md), com fontes, modelos-base propostos, ordem das entregas e provas de funcionamento.
-- **Verificado:** fichas lidas; CAD da TE2 e do OUB 1 abertos no OCCT (só exterior); dados da TE2 068Z3445 e da EVR 6 na página do fabricante.
+- **Verificado:** fichas lidas; CAD da TE2 e do OUB 1 abertos no OCCT (só exterior); dados da TE2 068Z3445 e da EVR 6 na página do fabricante; ficha de 2025 do EVR, com o corte das versões direta e pilotada.
 - **Não verificado:** medidas internas, licenças e desempenho.
 - **Não mudou:** app, motor Vulkan, Canvas 2D, compressor e BCCT. Sem APK nem merge.
 - **Próximo passo:** aprovação dos modelos-base e da entrega 1 (VET, bulbo e equalização).

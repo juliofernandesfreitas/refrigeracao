@@ -23,7 +23,7 @@ Os arquivos de fabricante estão na biblioteca técnica privada do proprietário
 | **Acumulador** | Sanhua série P (corte e tabela de medidas); Frigomec FAS; Rotamil p. 9; RVS; patentes US5471854A e US5689880A (só princípio) | Tubo em U, furo de óleo, tela e furo de equilíbrio com medidas de fabricante |
 | **Separador** Danfoss OUB | Ficha AI213886423775en-000801 (p. 2, corte com peças numeradas); CAD externo e desenho dimensional do OUB 1 | Exterior medido; boia, agulha e concentrador redesenhados a partir do corte |
 | **Reservatório** | Frigomec verticais, Rotamil p. 10 a 13, Henry, RVS 510D, Copeland AE102 | Corpo e volumes; pescador só como princípio |
-| **Solenoide** Danfoss EVR | Página do produto 032L1212 (dados na §2.1); guia de instalação AF371473195263en-010703, p. 26 | Dados de operação; **falta o corte interno** |
+| **Solenoide** Danfoss EVR | Ficha [AI249086497583en-001401](https://assets.danfoss.com/documents/latest/527514/AI249086497583en-001401.pdf) (2025.09): princípio de funcionamento, cortes com peças e materiais (p. 24 e 25) e medidas (p. 28 e 29); página do produto 032L1212; guia AF371473195263en-010703 | Exterior com medidas de fabricante; interior redesenhado a partir do corte |
 
 **Ferramentas:** CadQuery 2.8.0 com OCCT e Blender 4.5.10 (GTX 1050 Ti) na estação do proprietário; motor Vulkan em computador (lavapipe) e Chromium no ambiente em nuvem. O modelo do que fazer está pronto: [`27`](./27-VISOR-E-FILTRO.md) e `modelagem/linha_liquido/`.
 
@@ -36,6 +36,9 @@ Os arquivos de fabricante estão na biblioteca técnica privada do proprietário
 | OUB 1 (040B0010) | 0,52 l, óleo 0,1 l; retorno de 1/4 pol. ou 6 mm; 28 bar; 3,5 kW em R404A | Ficha AI213886423775en-000801 |
 | OUB 4 | 2,46 l, óleo 0,5 l; 12,8 kW em R404A | Idem |
 | EVR 6 (032L1212) | Normalmente fechada; orifício 6 mm; Kv 1,0 m³/h; **ΔP mínimo 0,03 bar**; ΔP máximo 38 bar (bobina 10 W CA) e 28 bar (20 W CC); 45,2 bar; −40 a 105 °C | Página do produto, Danfoss Design Center, 2026-12-26 |
+| EVR 2 e 3 | **Ação direta**, normalmente fechada: a armadura abre a passagem inteira; ΔP mínimo **0 bar** | Ficha AI249086497583en-001401 |
+| EVR 4 a 22 | **Pilotada**, com diafragma: a armadura abre só o piloto, alivia a pressão acima do diafragma e o ΔP o levanta; ΔP mínimo **0,03 bar**. Ao desligar, os furos de equalização igualam a pressão e o diafragma fecha | Idem |
+| EVR 25 a 40 | Pilotada com pistão; ΔP mínimo 0,2 bar | Idem |
 | Sanhua ACM-P00101-063 | L 320, D 101,6 mm; tubo 19,2 mm; furo de óleo 1,4 mm com tela de 60 malhas | Catálogo da série P |
 
 A TE2 068Z3445 combina com a câmara fria do app (R-404A, equalização externa).
@@ -55,7 +58,7 @@ Abertos no OCCT: o da TE2 (76,7 × 86,4 × 90,3 mm) e o do OUB 1 (101 × 176,3 �
 
 | # | Lacuna | Efeito | Como resolver |
 |---|---|---|---|
-| L1 | Corte interno, desenho e CAD do EVR | Trava a A2 da solenoide | Ficha no site de documentos da Danfoss ou enviada pelo proprietário |
+| L1 | CAD do EVR; o corte e as medidas externas já foram encontrados (§2) | Não trava a A2: as medidas internas saem do corte | Declarar como inferidas, ou CAD por código na loja da Danfoss |
 | L2 | Rigidez da mola, área do diafragma, curso e curva da carga do bulbo da TE2: não encontrados | A VET não pode ser quantitativa | Sentido e equilíbrio qualitativos, com a hipótese declarada |
 | L3 | Constante de tempo do bulbo | Atraso só ilustrativo | Fonte ou medição |
 | L4 | Eficiência do separador e níveis em que a boia abre e fecha | Ciclo de óleo só cinemático | Fonte ou medição |
@@ -98,7 +101,7 @@ A tela em escala usa arquivos comuns aos dois desenhos: `arranjoEscala.ts`, `con
 | Conjunto | Proposta | Motivo |
 |---|---|---|
 | VET, bulbo e equalização | TE2 068Z3445 | Mesmo fluido e equalização da câmara fria; corte disponível |
-| Solenoide | EVR 6 (pilotada) e EVR 3 (ação direta), para mostrar a diferença | Família de fluorados; EVR 6 já com dados; falta o corte |
+| Solenoide | EVR 6 (pilotada) e EVR 3 (ação direta), para mostrar a diferença | As duas têm corte e medidas na mesma ficha |
 | Reservatório | O tanque horizontal de 17 l já em escala, com pescador proposto | Mantém a unidade de referência ([`26`](./26-REAVALIACAO-GRAFICA.md)) |
 | Acumulador | Sanhua série P, tamanho a definir | Única fonte com medidas internas |
 | Separador | OUB 4, com os detalhes do corte da ficha | OUB 1 parece pequeno; confirmar em L7 |
@@ -110,7 +113,7 @@ Uma entrega por vez. Em cada uma, a prévia vem antes do motor.
 | Ordem | Entrega | Por quê |
 |---|---|---|
 | **1** | VET + bulbo + equalização, um só mecanismo | Melhor documentada; é o centro do pedido |
-| **2** | Solenoide | Prepara o pump-down; depende de L1 |
+| **2** | Solenoide | Prepara o pump-down; documentação suficiente |
 | **3** | Reservatório | Nível reage à solenoide fechada; junto do trecho deitado do visor e do filtro |
 | **4** | Acumulador | Pede equipamento em escala que o use |
 | **5** | Separador e retorno de óleo | Idem; liga ao compressor sem mudar o desenho dele |
@@ -131,7 +134,7 @@ As entregas 4 e 5 pedem antes uma **segunda montagem em escala** no Vulkan (prop
 
 - **VET:** bulbo mais quente abre; pressão de equalização maior ou mola mais apertada fecha.
 - **Equalização:** nenhuma partícula circulando; só a pressão muda.
-- **Solenoide:** sem energia, fecha; a pilotada só abre por completo com ΔP suficiente (0,03 bar na EVR 6).
+- **Solenoide:** sem energia, fecha; a pilotada só abre por completo com ΔP suficiente (0,03 bar na EVR 6; na EVR 3, de ação direta, 0 bar).
 - **Reservatório:** com a solenoide fechada e o compressor ligado, o nível sobe; a saída puxa líquido enquanto o pescador estiver coberto.
 - **Acumulador:** o líquido fica no fundo, o vapor sai pelo alto do U e o óleo volta pelo furo.
 - **Separador:** o óleo acumula, a boia abre a agulha, o óleo volta e a agulha fecha.
@@ -140,7 +143,7 @@ As entregas 4 e 5 pedem antes uma **segunda montagem em escala** no Vulkan (prop
 
 ## 8. Verificação e próximo passo
 
-**Verificado:** fichas principais lidas; dois CAD abertos no OCCT; páginas da TE2 068Z3445 e da EVR 6 consultadas; código lido na branch.
+**Verificado:** fichas principais lidas; dois CAD abertos no OCCT; páginas da TE2 068Z3445 e da EVR 6 e ficha do EVR consultadas; código lido na branch.
 **Não verificado:** medidas internas, licenças, desempenho e qualquer comportamento em tela.
 
 **Próximo passo:** o proprietário aprovar os modelos-base (§6) e a entrega 1, começando pela A2 e A3 da VET em prévia.
