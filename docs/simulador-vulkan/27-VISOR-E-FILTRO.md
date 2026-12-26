@@ -109,7 +109,7 @@ python linha_liquido/campo.py $O/r $O/p && cp linha_liquido/previa/* $O/p/
 
 Crie `$O/m` antes. Sirva `$O/p` por HTTP para abrir a prévia. Os renders saem do Cycles na CPU.
 
-## 9. Plano de integração (etapa E, não autorizada)
+## 9. Plano de integração (executado: ver §11)
 
 | Assunto | Situação | Proposta |
 |---|---|---|
@@ -134,7 +134,7 @@ Montagem sobre uma imagem do simulador, só para escolher a posição. Não é a
 | 2. Mesmo caminho, tamanho real | Mantém a regra da escala | As conexões ficam mais finas que o tubo ampliado e o visor fica muito pequeno |
 | 3. Em cima, antes da válvula, tamanho real | Não mexe na saída do tanque; visor junto da válvula | Fluxo para a esquerda, que obriga a espelhar a vista e o corte; aperta a válvula; o solenoide passa a ficar antes do filtro |
 
-**Mudanças que as opções 1 e 2 pedem** (todas em arquivos compartilhados, **não autorizadas**):
+**Mudanças que as opções 1 e 2 pedem** (plano original; a execução está na §11):
 
 - `arranjoEscala.ts`: `linha_liquido` sobe em x ≈ 2745 até y ≈ 1075 e segue à direita até o filtro; `linha_liquido_apos_filtro` passa pelo visor, vai a x = 3390 e sobe. Mudam as caixas do filtro e do visor e os contatos do ΔT.
 - Tanque: a saída passa para cima, com tubo que busca o líquido perto do fundo. Sem tanque no cenário, o mesmo caminho vira só uma curva.
@@ -147,6 +147,27 @@ Montagem sobre uma imagem do simulador, só para escolher a posição. Não é a
 
 ## 10. Próximos passos
 
-1. Proprietário confere a vista definitiva, de preferência no S25 Ultra, e aponta ajustes.
-2. Ele escolhe entre as posições da §9.1.
-3. Etapas C (animações), D (física, com a BCCT) e E (integração e validação no aparelho), cada uma com autorização própria.
+1. Teste no S25 Ultra, com APK autorizado à parte: aparência, toque, FPS, calor e memória.
+2. Conferir a bitola real da linha de líquido do cenário (as peças são de 3/8 pol.).
+3. Umidade e dessecante saturado: o shader já desenha, mas nenhum cenário da BCCT liga esses estados. Criar um pede aprovação.
+
+## 11. Integração no Vulkan (2026-12-26)
+
+![Circuito, filtro de perto e filtro obstruído, desenhados pelo motor no computador](propostas-27/no-simulador.jpg)
+
+**Autorização do proprietário:** "Integrar na posição 1", só na branch, sem APK nem merge; e "A modificação é para ser executada só no Vulkan". O Canvas 2D não muda.
+
+| Parte | Onde |
+|---|---|
+| Caminho, caixas, ΔT, setas, rótulos e textos da ficha, só do Vulkan | `src/ui/simulador/native/arranjoVulkan.ts` |
+| Formas da cena | `cenaEscala.ts`: `pintarPescador`, `pintarLinhaLiquido` |
+| Desenho das peças e do fluido | `native/shaders/linha_liquido.glsl` |
+| Imagens e constantes geradas | `modelagem/linha_liquido/motor.py` → `camara-fria-linha*` e `linha_liquido_atlas.glsl` |
+| Três texturas novas (bindings 4 a 6) | `imagem.hpp` (`LiquidLinePictures`), `scene_renderer.cpp`, `renderer.*`, JNI e `ImagensEscala.kt` |
+
+- **Compartilhado com o Canvas:** `arranjoEscala.ts` só passou a exportar `montarTracado` (com trechos opcionais) e `X_LIQUIDO`. O traçado do Canvas é o mesmo, e um teste confere.
+- **Marcas novas da cena** (versão 4 mantida): `LINHA_LIQUIDO` 524288 e `REPETE` 1048576. No APK antigo a forma nova tem alfa zero e aparecem os desenhos simples, no lugar novo.
+- **Origem de cada estado:** vapor antes e depois do filtro, geada e obstrução vêm do cenário. Quanto de sujeira aparece, manchas, veios e o caminho interno são ilustrativos.
+- **Toque:** enquadra a peça e o corte. A carcaça abre e o corte surge entre 1,8× e 3× de aproximação, sem parar a animação.
+- **Exceção de escala:** as duas peças ficam 1,8 vez maiores que o resto; a ficha diz o tamanho real.
+- **Memória (calculada):** cerca de 32 MB de cor, 8 MB de dados e 0,4 MB de campo-guia, com as versões reduzidas. Cerca de 0,95 MB a mais no APK.

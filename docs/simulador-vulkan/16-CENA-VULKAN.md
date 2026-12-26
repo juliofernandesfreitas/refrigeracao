@@ -58,6 +58,8 @@ O tamanho dos registros e o número da versão não mudaram. O motor do APK 0.1.
 | `CALOR` | 65536 | seta de calor (`p` = fase da animação, sentido) |
 | `ALVO` | 131072 | anel do ponto acompanhado |
 | `ALTA` | 262144 | lado de alta pressão |
+| `LINHA_LIQUIDO` | 524288 | filtro secador e visor numa forma só ([`27`](./27-VISOR-E-FILTRO.md) §11) |
+| `REPETE` | 1048576 | desenho repetido de um pedaço do caminho; não conta para o toque |
 
 Nas formas `ESCOAMENTO` do caminho: `hachura` = 1 + índice da primeira tabela; `escalaMovimento` = distância do início do pedaço desde o compressor (m); `pivo` = esquadria das duas pontas; `reserva` = distância da válvula (m); com hunting, `f[1]` = início do evaporador (m).
 

@@ -160,10 +160,13 @@ class SimuladorSurfaceHost(
         val name = if (scene == null) "vk_pipeline" else "vk_scene_pipeline"
         val cache = activity.cacheDir.resolve("${name}_${appVersion()}.bin").absolutePath
         val debuggable = activity.applicationInfo.flags and ApplicationInfo.FLAG_DEBUGGABLE != 0
+        val linha = imagens?.linha
         handle = NativeVulkanBridge.nativePocCreate(
             vertex, fragment, cache, debuggable, scene, sceneLandscape,
             imagens?.cores?.pixels, imagens?.cores?.largura ?: 0, imagens?.cores?.altura ?: 0,
-            imagens?.mascaras?.pixels, imagens?.mascaras?.largura ?: 0, imagens?.mascaras?.altura ?: 0
+            imagens?.mascaras?.pixels, imagens?.mascaras?.largura ?: 0, imagens?.mascaras?.altura ?: 0,
+            linha?.cores?.pixels, linha?.cores?.largura ?: 0, linha?.cores?.altura ?: 0,
+            linha?.dados?.pixels, linha?.dados?.largura ?: 0, linha?.dados?.altura ?: 0, linha?.campo
         )
         if (handle == 0L) return false
         if (!listenToEngine()) {

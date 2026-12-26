@@ -11,6 +11,8 @@ namespace refsim::render2d {
 
 /** MARCA.ESCOAMENTO em pintorCena.ts. */
 inline constexpr int kFlagFlow = 32768;
+/** MARCA.REPETE: desenho repetido de um pedaco do caminho; nao conta. */
+inline constexpr int kFlagRepeat = 1048576;
 /** Grossura dos tubos no desenho: 1 = em escala. */
 inline constexpr float kMinTubes = 1.0F, kMaxTubes = 2.4F;
 
@@ -28,7 +30,7 @@ struct FlowPoint {
 };
 
 [[nodiscard]] inline bool isFlow(const Shape& s) {
-    return (static_cast<int>(s.flags) & kFlagFlow) != 0 && (s.kind == kShapeCapsule || s.kind == kShapeArc);
+    return (static_cast<int>(s.flags) & (kFlagFlow | kFlagRepeat)) == kFlagFlow && (s.kind == kShapeCapsule || s.kind == kShapeArc);
 }
 
 [[nodiscard]] inline float flowPieceLength(const Shape& s) {

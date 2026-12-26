@@ -21,10 +21,14 @@ export const FORMA = Object.freeze({ CAPSULA: 0, CAIXA: 1, ARCO: 3, QUADRILATERO
  * tabela dele, escalaMovimento = distância do início desde o compressor, pivo = esquadria das duas pontas, reserva =
  * distância da válvula; numa caixa, o líquido do tanque, com p[1] = altura da superfície. ALTA: lado de alta pressão.
  * CALOR: seta do calor na parede do tubo. ALVO: anel do ponto acompanhado.
+ *
+ * Do APK 0.1.192 em diante. LINHA_LIQUIDO: filtro secador e visor numa imagem só (linha_liquido.glsl); cor = parcela de
+ * vapor antes e depois do filtro e umidade, cor2 = (dessecante saturado, obstrução, tem filtro?, tem visor?), p = (0,
+ * corte?, geada, 0). REPETE: desenho repetido de um pedaço do caminho, que não conta para o toque nem para os estados.
  */
 export const MARCA = Object.freeze({
   FLUXO: 1, HUNTING: 2, GIRA: 4, PERCURSO: 256, TELA: 512, FIXA: 2048, FLUIDO: 4096, LONGE: 8192, GEADA: 16384,
-  ESCOAMENTO: 32768, CALOR: 65536, ALVO: 131072, ALTA: 262144,
+  ESCOAMENTO: 32768, CALOR: 65536, ALVO: 131072, ALTA: 262144, LINHA_LIQUIDO: 524288, REPETE: 1048576,
 });
 const MARCAS_COM_PONTO = MARCA.GIRA | MARCA.PERCURSO | MARCA.FIXA;
 /**

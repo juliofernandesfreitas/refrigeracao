@@ -736,3 +736,14 @@ O proprietário autorizou só a análise documental e geométrica do Maneurop MT
 - **Não verificado:** medidas internas, licenças e desempenho.
 - **Não mudou:** app, motor Vulkan, Canvas 2D, compressor e BCCT. Sem APK nem merge.
 - **Próximo passo:** aprovação dos modelos-base e da entrega 1 (VET, bulbo e equalização).
+
+---
+
+## [Visor e filtro secador: integrados ao circuito, só no Vulkan] — 2026-12-26
+
+- **Autorização do proprietário:** "Integrar na posição 1", na branch, sem APK nem merge; durante o trabalho, "A modificação é para ser executada só no Vulkan".
+- **Feito:** a linha de líquido sai do tanque pelo tubo pescador e passa deitada pelo filtro e pelo visor. Ao aproximar, a carcaça fica transparente e o corte aparece embaixo. Fase, geada e obstrução vêm do cenário. Detalhes no [`27`](./27-VISOR-E-FILTRO.md) §11.
+- **Verificado:** 1376 testes do app (um estourou o tempo com tudo rodando junto e passou sozinho), `npm run build`, 10 testes nativos com as camadas de validação do Vulkan e imagens do motor no computador: cenários normal, falta de gás, filtro obstruído e condensador sujo; hermético e semi-hermético; tubos 1× e 2,4×.
+- **Não verificado:** celular real, FPS, calor, memória e bitola da linha.
+- **Não mudou:** Canvas 2D, compressor e BCCT. Sem APK nem merge.
+- **Próximo passo:** autorização do proprietário para um APK de teste.

@@ -53,7 +53,9 @@ O modo Ao vivo no Vulkan segue **adiado sem data**.
 
 **2026-12-26:** esconder o menu e tocar no tubo na tela em escala em Vulkan, publicado no APK 0.1.191 (última entrada do [`08`](./08-HISTORICO-ALTERACOES.md)), aguardando teste no aparelho. Nova publicação pede nova autorização. Onde esta seção divergir do `08`, vale o `08`.
 
-**2026-12-26, visor e filtro secador:** o proprietário respondeu "Deu certo" ao APK 0.1.191. Do visor SGP 10s N e do filtro DML 083S, ele aprovou a proposta C com a transparência da B, e a etapa B está construída em prévia privada, à espera da conferência dele ([`27`](./27-VISOR-E-FILTRO.md)). Nada foi integrado ao app nem ao motor.
+**2026-12-26, visor e filtro secador:** o proprietário respondeu "Deu certo" ao APK 0.1.191. Do visor SGP 10s N e do filtro DML 083S, ele aprovou a proposta C com a transparência da B, e a etapa B está construída em prévia privada, à espera da conferência dele ([`27`](./27-VISOR-E-FILTRO.md)). A integração está na entrada seguinte.
+
+**2026-12-26, visor e filtro no circuito:** integrados na posição 1, **só no Vulkan**, na branch `feat/simulador-vulkan` ([`27`](./27-VISOR-E-FILTRO.md) §11). Posições próprias do Vulkan ficam em `src/ui/simulador/native/arranjoVulkan.ts`; o Canvas 2D não muda. Sem APK, merge nem teste em aparelho. Próxima ação: APK de teste, com autorização.
 
 **2026-12-26, sete componentes** (VET, bulbo, equalização, acumulador, separador de óleo, reservatório e solenoide): inventário, lacunas e plano no [`28`](./28-SETE-COMPONENTES.md). Nada desenhado nem programado. **A mudança vale só para o Vulkan; o Canvas 2D não muda.**
 

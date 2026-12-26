@@ -15,7 +15,7 @@ troca e as limitações estão em [`docs/simulador-vulkan/20-METODOLOGIA-GEOMETR
 | `render/vista.py` | Empacota as camadas numa vista para o motor Vulkan ([`25`](../docs/simulador-vulkan/25-VISTA-EM-CAMADAS-NO-MOTOR.md)) |
 | `render/trocador.py` | Condensador e evaporadora da tela em escala, em três imagens (corpo, hélice, grade): `python render/trocador.py <nome> <largura> <altura> <ventiladores> <diametro> <amostras> <saida>` |
 | `movel/` | Peças móveis do compressor da tela em escala: `malha.py`, `render.py <parte> <escala> <amostras>` (partes `fundo`, `giro`, `pistoes`, `bielas`, `masc`, `masc2`) e `imagens.py`, nesta ordem, na mesma pasta de trabalho, com `n/`, `n/o/` e `n/pub/` criadas antes. `atlas.py` junta as imagens da tela em escala num arquivo só para o motor Vulkan (não precisa de Blender); rodar de novo sempre que uma delas mudar |
-| `linha_liquido/` | Visor SGP 10s N e filtro DML 083S: modelos, renders, campo-guia ilustrativo e prévia ([`27`](../docs/simulador-vulkan/27-VISOR-E-FILTRO.md)) |
+| `linha_liquido/` | Visor SGP 10s N e filtro DML 083S: modelos, renders, campo-guia ilustrativo, prévia e imagens do motor Vulkan (`motor.py`, depois de `campo.py`) ([`27`](../docs/simulador-vulkan/27-VISOR-E-FILTRO.md)) |
 | `pecas.json` | Grupos de peças: padrão do identificador, nome, princípio e afirmações com origem e fonte (lido também pelo app) |
 | `parametros.json` | Medidas do modelo com origem, fonte e dependências (lido pelo modelo, pela prévia e pelo app) |
 | `previa/` | Prévia da interface (protótipo em navegador; comandos em [`23`](../docs/simulador-vulkan/23-PREVIA-2B4B.md) §7) |

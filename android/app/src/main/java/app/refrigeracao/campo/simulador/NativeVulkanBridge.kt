@@ -75,7 +75,14 @@ object NativeVulkanBridge {
         height: Int,
         masks: ByteArray?,
         maskWidth: Int,
-        maskHeight: Int
+        maskHeight: Int,
+        lineColors: ByteArray?,
+        lineWidth: Int,
+        lineHeight: Int,
+        lineData: ByteArray?,
+        lineDataWidth: Int,
+        lineDataHeight: Int,
+        lineField: ByteArray?
     ): Long
 
     @Keep

@@ -15,6 +15,18 @@ export interface Novidade {
 
 export const NOVIDADES: readonly Novidade[] = [
   {
+    id: '2026-12-26 05:00',
+    versao: '0.1.192',
+    titulo: 'Simulador em Vulkan: filtro secador e visor de líquido novos',
+    itens: [
+      'Na tela cheia em Vulkan, a linha de líquido sai de dentro do tanque e passa deitada pelo filtro secador e pelo visor.',
+      'Toque no filtro ou no visor para aproximar: a carcaça fica transparente e o corte aparece embaixo, com o refrigerante passando.',
+      'O filtro obstruído mostra a geada, a sujeira na entrada e o vapor que surge depois dele. No visor, a cor indica umidade e as bolhas indicam vapor.',
+      'As duas peças estão 1,8 vez maiores que o resto. A ficha de cada uma traz o tamanho real.',
+      'O Canvas 2D não muda. Precisa do APK 0.1.192.',
+    ],
+  },
+  {
     id: '2026-12-26 02:40',
     versao: '0.1.191',
     titulo: 'Simulador em Vulkan: esconder o menu e tocar no tubo',

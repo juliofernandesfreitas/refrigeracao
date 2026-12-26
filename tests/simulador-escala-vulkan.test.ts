@@ -3,8 +3,11 @@ import { existsSync, readFileSync, writeFileSync } from 'node:fs';
 import { describe, expect, it, vi } from 'vitest';
 import { CENARIOS, EQUIPMENT_PRESETS, type DiagnosticScenarioId } from '../src/core/simulador';
 import { estadoInicialSimulador, reduzirSimulador } from '../src/ui/simulador/SimulatorViewModel';
-import { MUNDO, sondasDe } from '../src/ui/simulador/escala/arranjoEscala';
-import { alvosEscala } from '../src/ui/simulador/escala/conteudoEscala';
+import { CORPO, MUNDO, TRACADO_HERMETICO, sNoTrecho, trechoEm } from '../src/ui/simulador/escala/arranjoEscala';
+import { rotulosEscala } from '../src/ui/simulador/escala/conteudoEscala';
+import {
+  FILTRO, LINHA_LIQUIDO, PESCADOR, VISOR, alvosDe, alvosDosAlertas, rotulosDe, sondasDe, tracadoDe,
+} from '../src/ui/simulador/native/arranjoVulkan';
 import { planoLinha } from '../src/ui/simulador/canvas/LineComponentsRenderer';
 import type { EscolhaCompressor } from '../src/ui/simulador/escala/telaEscala';
 import { elementoDoAlvo } from '../src/ui/simulador/canvas/alvosDoModelo';
@@ -43,10 +46,10 @@ describe('cena em escala no Vulkan', () => {
     }
   });
 
-  it('as peças que o toque acha são as mesmas do Canvas 2D, dentro do desenho', () => {
+  it('as peças que o toque acha são as do arranjo, dentro do desenho', () => {
     for (const c of COMPRESSORES) {
       const e = estado('NORMAL', c), x = cena('NORMAL', c);
-      const esperadas = alvosEscala(c === 'hermetico', planoLinha(e, acessorios), sondasDe(c === 'hermetico')).map((a) => elementoDoAlvo(a.id as IdAlvo).id);
+      const esperadas = alvosDe(c === 'hermetico', planoLinha(e, acessorios)).map((a) => elementoDoAlvo(a.id as IdAlvo).id);
       const achadas = new Set(x.areas.map((a) => x.partes[a.parte - 1]));
       expect([...achadas].sort()).toEqual([...new Set(esperadas)].sort());
       for (const a of x.areas) {
@@ -59,7 +62,7 @@ describe('cena em escala no Vulkan', () => {
 
   it('o fluido passa de um trecho ao outro sem salto no tempo', () => {
     for (const c of COMPRESSORES) {
-      const fluido = cena('NORMAL', c).formas.filter((f) => f.marcas & MARCA.FLUIDO);
+      const fluido = cena('NORMAL', c).formas.filter((f) => f.marcas & MARCA.FLUIDO && !(f.marcas & MARCA.REPETE));
       expect(fluido.length).toBeGreaterThan(50);
       for (let i = 1; i < fluido.length; i++) {
         const antes = Math.max(...fluido[i - 1].tau), agora = Math.min(...fluido[i].tau);
@@ -70,7 +73,7 @@ describe('cena em escala no Vulkan', () => {
 
   it('os recortes ficam dentro das imagens que vão no APK', () => {
     const x = cena();
-    const figuras = x.formas.filter((f) => f.tipo === FORMA.IMAGEM).map((f) => f.cor2);
+    const figuras = x.formas.filter((f) => f.tipo === FORMA.IMAGEM && !(f.marcas & MARCA.LINHA_LIQUIDO)).map((f) => f.cor2);
     expect(figuras.length).toBeGreaterThan(4);
     for (const r of [...figuras, ...x.compressorAnimado!.recortes]) {
       expect(Math.min(...r)).toBeGreaterThanOrEqual(0);
@@ -81,7 +84,9 @@ describe('cena em escala no Vulkan', () => {
     expect(x.atlas).toBe(ATLAS.nome);
     // 4096 é o maior lado que todo aparelho com Vulkan garante
     expect(Math.max(ATLAS.largura, ATLAS.altura)).toBeLessThanOrEqual(4096);
-    for (const n of [ATLAS.nome, `${ATLAS.nome}-mascaras`]) expect(existsSync(`android/app/src/main/assets/cenas/${n}.webp`)).toBe(true);
+    for (const n of ['.webp', '-mascaras.webp', '-linha.webp', '-linha-dados.webp', '-linha-campo.bin']) {
+      expect(existsSync(`android/app/src/main/assets/cenas/${ATLAS.nome}${n}`), n).toBe(true);
+    }
   });
 
   it('só o hermético tem o mecanismo animado, atrás dos textos e à frente do circuito', () => {
@@ -99,8 +104,66 @@ describe('cena em escala no Vulkan', () => {
   });
 });
 
+describe('linha de líquido deitada (só no Vulkan)', () => {
+  const pecas = (cenario: DiagnosticScenarioId) => cena(cenario).formas.filter((f) => f.marcas & MARCA.LINHA_LIQUIDO);
+
+  it('sobe do tanque, passa pelo filtro e depois pelo visor, com o estado do trecho certo em cada ponto', () => {
+    for (const h of [true, false]) {
+      const t = tracadoDe(h), em = (x: number, y: number) => t.pontos.find((q) => Math.hypot(q.x - x, q.y - y) < 13)!.l;
+      expect(PESCADOR.x).toBeGreaterThan(CORPO.tanque.x);
+      expect(PESCADOR.fundo).toBeLessThan(CORPO.tanque.y + CORPO.tanque.h);
+      const filtro = em(FILTRO.x, FILTRO.y), visor = em(VISOR.x, VISOR.y);
+      expect(filtro).toBeLessThan(visor);
+      expect(t.faixa.linha_liquido[1]).toBeCloseTo(filtro, 6);
+      expect(visor).toBeLessThan(t.faixa.linha_liquido_apos_filtro[1]);
+      t.pontos.forEach((q, i) => i && expect(Math.hypot(q.x - t.pontos[i - 1].x, q.y - t.pontos[i - 1].y)).toBeLessThanOrEqual(24.01));
+      for (let l = 5; l < t.total; l += 37) expect(Number.isFinite(sNoTrecho(t, trechoEm(t, l), l))).toBe(true);
+    }
+    // O Canvas 2D continua com a linha subindo direto pela direita
+    expect(TRACADO_HERMETICO.pontos.some((q) => Math.abs(q.y - LINHA_LIQUIDO.centro.y) < 1 && q.x > 2700 && q.x < 3300)).toBe(false);
+  });
+
+  it('a fase antes e depois do filtro e a obstrução são as do cenário; bolha no visor não muda a umidade', () => {
+    const de = (c: DiagnosticScenarioId) => { const f = pecas(c)[0]; return { vapor: f.cor.slice(0, 2), umido: f.cor[2], saturado: f.cor2[0], obstruido: f.cor2[1], geada: f.p[2] }; };
+    expect(de('NORMAL')).toEqual({ vapor: [0, 0], umido: 0, saturado: 0, obstruido: 0, geada: 0 });
+    const falta = de('FALTA_DE_GAS'), entupido = de('FILTRO_SECADOR_OBSTRUIDO');
+    expect(falta.vapor[0]).toBeGreaterThan(0);
+    expect(falta).toMatchObject({ umido: 0, obstruido: 0, geada: 0 });
+    expect(entupido.vapor[0]).toBe(0);
+    expect(entupido.vapor[1]).toBeGreaterThan(0);
+    expect(entupido.obstruido).toBeGreaterThan(0.5);
+    expect(entupido.geada).toBe(1);
+    expect(pecas('NORMAL').map((f) => f.p[1])).toEqual([0, 1]);
+  });
+
+  it('o toque enquadra a peça e o corte; o alerta contorna só a peça', () => {
+    const linha = planoLinha(estado('NORMAL', 'hermetico'), acessorios), a = alvosDe(true, linha);
+    for (const id of ['filtro_secador', 'visor_liquido']) {
+      expect(a.filter((x) => x.id === id)).toHaveLength(2);
+      expect(alvosDosAlertas(a).filter((x) => x.id === id)).toHaveLength(1);
+    }
+    const dt = sondasDe(true).find((s) => s.id === 'DT')!, f = a.find((x) => x.id === 'filtro_secador')!.caixa, v = a.find((x) => x.id === 'visor_liquido')!.caixa;
+    expect(dt.contatos[0].x).toBeLessThan(f.x);
+    expect(dt.contatos[1].x).toBeGreaterThan(f.x + f.w);
+    expect(dt.contatos[1].x).toBeLessThan(v.x);
+  });
+
+  it('a ficha diz o tamanho real e que o desenho está ampliado', () => {
+    for (const [parte, medida] of [['filtro_secador', /13,9 × 5,8 cm/], ['visor_liquido', /11,9 cm/]] as const) {
+      const texto = cartaoDaPeca(parte, estado('NORMAL', 'hermetico'), acessorios, false, 'hermetico')!.sections.map((x) => x.text).join(' ');
+      expect(texto).toMatch(medida);
+      expect(texto).toMatch(/1,8 vez maior/);
+    }
+  });
+
+  it('todos os rótulos do Canvas 2D continuam na tela', () => {
+    const e = estado('NORMAL', 'hermetico'), linha = planoLinha(e, acessorios);
+    expect(rotulosDe(e, true, linha).map((r) => r.texto)).toEqual(rotulosEscala(e, true, linha).map((r) => r.texto));
+  });
+});
+
 describe('mudanças de estado do refrigerante', () => {
-  const fluidoDe = (cenario: DiagnosticScenarioId, c: EscolhaCompressor) => cena(cenario, c).formas.filter((f) => f.marcas & MARCA.ESCOAMENTO && f.tipo !== FORMA.CAIXA);
+  const fluidoDe = (cenario: DiagnosticScenarioId, c: EscolhaCompressor) => cena(cenario, c).formas.filter((f) => f.marcas & MARCA.ESCOAMENTO && !(f.marcas & MARCA.REPETE) && f.tipo !== FORMA.CAIXA);
   const comprimento = (f: ReturnType<typeof fluidoDe>[number]) =>
     f.tipo === FORMA.ARCO ? Math.abs(f.p[1]) * f.g[2] : Math.hypot(f.g[2] - f.g[0], f.g[3] - f.g[1]);
 
@@ -119,7 +182,7 @@ describe('mudanças de estado do refrigerante', () => {
   });
 
   it('as formas novas não aparecem no motor antigo', () => {
-    const novas = cena().formas.filter((f) => f.marcas & (MARCA.CALOR | MARCA.ALVO) || (f.marcas & MARCA.ESCOAMENTO && f.tipo === FORMA.CAIXA));
+    const novas = cena().formas.filter((f) => f.marcas & (MARCA.CALOR | MARCA.ALVO | MARCA.LINHA_LIQUIDO) || (f.marcas & MARCA.ESCOAMENTO && f.tipo === FORMA.CAIXA));
     expect(novas.length).toBeGreaterThan(20);
     for (const f of novas) expect(f.cor[3]).toBe(0);
   });

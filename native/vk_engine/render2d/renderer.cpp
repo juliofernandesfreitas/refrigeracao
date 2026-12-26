@@ -241,12 +241,12 @@ bool Renderer::writeTable(const void* data, std::size_t bytes) {
 bool Renderer::createDescriptors() {
     const VkDevice device = context_->device();
     const VkDescriptorImageInfo font{sampler_, texture_.view, VK_IMAGE_LAYOUT_SHADER_READ_ONLY_OPTIMAL};
-    std::array<VkDescriptorImageInfo, 2> pictures{};
+    std::array<VkDescriptorImageInfo, kPictures> pictures{};
     const VkDescriptorBufferInfo movements{table_, 0, VK_WHOLE_SIZE};
 
-    // Binding 0: textura; 1: tabela; 2 e 3: imagens. So entram os que o desenho criou.
-    std::array<VkDescriptorSetLayoutBinding, 4> bindings{};
-    std::array<VkWriteDescriptorSet, 4> writes{};
+    // Binding 0: textura; 1: tabela; 2 em diante: imagens. So entram os que o desenho criou.
+    std::array<VkDescriptorSetLayoutBinding, 2 + kPictures> bindings{};
+    std::array<VkWriteDescriptorSet, 2 + kPictures> writes{};
     std::uint32_t count = 0, samplers = 0;
     auto add = [&](std::uint32_t binding, VkDescriptorType type, VkShaderStageFlags stage,
                    const VkDescriptorImageInfo* image, const VkDescriptorBufferInfo* buffer) {
@@ -509,11 +509,13 @@ void Renderer::destroy() {
     if (descriptorPool_ != VK_NULL_HANDLE) vkDestroyDescriptorPool(device, descriptorPool_, nullptr);
     if (setLayout_ != VK_NULL_HANDLE) vkDestroyDescriptorSetLayout(device, setLayout_, nullptr);
     if (sampler_ != VK_NULL_HANDLE) vkDestroySampler(device, sampler_, nullptr);
-    for (Picture* picture : {&texture_, &pictures_[0], &pictures_[1]}) {
-        if (picture->view != VK_NULL_HANDLE) vkDestroyImageView(device, picture->view, nullptr);
-        if (picture->image != VK_NULL_HANDLE) vmaDestroyImage(context_->allocator(), picture->image, picture->allocation);
-        *picture = {};
-    }
+    const auto release = [&](Picture& picture) {
+        if (picture.view != VK_NULL_HANDLE) vkDestroyImageView(device, picture.view, nullptr);
+        if (picture.image != VK_NULL_HANDLE) vmaDestroyImage(context_->allocator(), picture.image, picture.allocation);
+        picture = {};
+    };
+    release(texture_);
+    for (Picture& picture : pictures_) release(picture);
     if (instances_ != VK_NULL_HANDLE) vmaDestroyBuffer(context_->allocator(), instances_, instancesAlloc_);
     if (dynamic_ != VK_NULL_HANDLE) vmaDestroyBuffer(context_->allocator(), dynamic_, dynamicAlloc_);
     dynamic_ = VK_NULL_HANDLE;

@@ -4,6 +4,7 @@
 #include <algorithm>
 #include <array>
 #include <cstdlib>
+#include <cstring>
 #include <fstream>
 #include <iostream>
 #include <memory>
@@ -157,12 +158,85 @@ void testDesenho(rhi::Context& context, const test::Shaders& shaders) {
     CHECK(reddish(cut[0]) == 0);
 }
 
+// Filtro e visor: sem as imagens a forma nao desenha nada; com elas, cobre so o proprio lugar, e o corte so ao aproximar.
+void testLinhaLiquido(rhi::Context& context, const test::Shaders& shaders) {
+    render2d::Scene s = scene(nullptr);
+    auto bare = synthetic(*s.mechanism);
+    s.mechanism.reset();
+    const auto piece = [](float y, float cut) {
+        render2d::Shape f{};
+        f.geom[0] = 0.25F;
+        f.geom[1] = y;
+        f.geom[2] = 0.16F;
+        f.geom[3] = 0.031F;
+        f.kind = render2d::kShapeImage;
+        f.flags = 524288.0F;  // MARCA.LINHA_LIQUIDO
+        f.color2[2] = f.color2[3] = 1.0F;
+        f.p[1] = cut;
+        return f;
+    };
+    s.shapes = {piece(0.36F, 0.0F), piece(0.44F, 1.0F)};
+    const auto draw = [&](std::shared_ptr<const render2d::Atlas> atlas, float zoom) {
+        s.atlas = std::move(atlas);
+        render2d::SceneRenderer renderer(s);
+        std::string error;
+        CHECK(renderer.init(context, VK_FORMAT_R8G8B8A8_UNORM, VK_IMAGE_LAYOUT_TRANSFER_SRC_OPTIMAL, shaders.view(), std::string{}, error));
+        render2d::Camera2D camera;
+        camera.setWorld(s.width, s.height);
+        camera.resize(400.0F, 400.0F);
+        if (zoom > 1.0F) camera.setView(zoom, {0.25F, 0.40F});
+        test::Offscreen target(context, renderer.renderPass(), {400, 400});
+        Image img;
+        img.width = img.height = 400;
+        img.rgba = target.draw([&](VkCommandBuffer cmd, VkFramebuffer fb) {
+            renderer.record(cmd, fb, target.extent, VK_SURFACE_TRANSFORM_IDENTITY_BIT_KHR, camera, 0.4F);
+        });
+        return img;
+    };
+    const auto lit = [](const Image& img, std::uint32_t y0, std::uint32_t y1) {
+        int n = 0;
+        for (std::uint32_t y = y0; y < y1; ++y) {
+            for (std::uint32_t x = 0; x < img.width; ++x) n += img.at(x, y)[0] + img.at(x, y)[1] + img.at(x, y)[2] > 60;
+        }
+        return n;
+    };
+    CHECK(lit(draw(bare, 1.0F), 0, 400) == 0);
+    auto full = std::make_shared<render2d::Atlas>(*bare);
+    render2d::LiquidLinePictures line;
+    line.width = line.height = 64;
+    line.rgba.assign(64 * 64 * 4, 200);
+    line.dataWidth = line.dataHeight = 32;
+    line.data.assign(32 * 32 * 4, 128);
+    const std::uint32_t side[2] = {4, 4};
+    line.field.assign(8 + 16 * 8, 0);
+    std::memcpy(line.field.data(), side, 8);
+    CHECK(line.consistent());
+    full->liquidLine = line;
+    CHECK(full->consistent());
+    line.field.pop_back();
+    CHECK(!line.consistent());
+    const Image far = draw(full, 1.0F), near = draw(full, 3.2F);
+    CHECK(lit(far, 262, 314) > 2000);  // y = 0,36 m a 800 px por metro
+    CHECK(lit(far, 0, 255) == 0 && lit(far, 325, 400) == 0);  // fora dela nada, e o corte ainda nao apareceu
+    CHECK(lit(near, 220, 400) > 2000);
+}
+
 /** A cena inteira do app (cenaEscala.ts) com as imagens reais, em 1782x822 (S25 Ultra deitado). */
 int drawScene(rhi::Context& context, const test::Shaders& shaders, char** argv) {
     auto a = std::make_shared<render2d::Atlas>();
     std::ifstream(argv[3]) >> a->width >> a->height >> a->maskWidth >> a->maskHeight;
     a->rgba = readBytes(argv[1]);
     a->masks = readBytes(argv[2]);
+    // Filtro e visor, da mesma pasta do atlas (modelagem/linha_liquido/motor.py --cru)
+    const std::string folder = std::string(argv[1]).substr(0, std::string(argv[1]).find_last_of('/') + 1);
+    if (std::ifstream sizes(folder + "linha.txt"); sizes) {
+        render2d::LiquidLinePictures line;
+        sizes >> line.width >> line.height >> line.dataWidth >> line.dataHeight;
+        line.rgba = readBytes(folder + "linha.rgba");
+        line.data = readBytes(folder + "linha-dados.rgba");
+        line.field = readBytes(folder + "linha-campo.bin");
+        a->liquidLine = std::move(line);
+    }
     CHECK(a->consistent());
     render2d::Scene s;
     std::string error;
@@ -176,7 +250,8 @@ int drawScene(rhi::Context& context, const test::Shaders& shaders, char** argv) 
     render2d::Mechanism mechanism;
     std::vector<render2d::Shape> shapes;
     const float views[][3] = {{1.0F, s.width * 0.5F, s.height * 0.5F}, {5.0F, 0.72F, 1.33F}, {4.5F, 3.2F, 0.95F},
-                              {5.0F, 2.95F, 0.33F}, {4.0F, 0.45F, 0.65F}, {4.0F, 3.0F, 1.38F}};
+                              {5.0F, 2.95F, 0.33F}, {4.0F, 0.45F, 0.65F}, {4.0F, 3.0F, 1.38F},
+                              {5.5F, 2.93F, 1.14F}, {7.0F, 3.2F, 1.14F}, {9.0F, 3.224F, 1.09F}, {2.4F, 2.95F, 1.15F}};
     // Depois das vistas, o caminho do refrigerante de perto, com as setas de calor; as duas ultimas com tubo grosso.
     std::vector<std::array<float, 5>> all;
     for (const auto& v : views) all.push_back({v[0], v[1], v[2], 1.0F, -1.0F});
@@ -240,6 +315,7 @@ int main(int argc, char** argv) {
     if (argc == 5) return drawReal(*context, shaders, argv);
     if (argc == 6) return drawScene(*context, shaders, argv);
     testDesenho(*context, shaders);
+    testLinhaLiquido(*context, shaders);
     CHECK(messages == 0);
     return test::summary("vk_mecanismo_render_test");
 }
