@@ -358,6 +358,8 @@ As duas imagens saem do motor Vulkan rodando no computador (lavapipe), não do a
 
 **Segunda versão ("consegue melhorar ainda mais?"):** profundidade no tubo e no tanque (parede de trás e superfície do líquido); bolhas que nascem na parede, crescem e sobem; gotas que se formam na parede do condensador e escorrem; vapor desenhado mais rápido que o líquido; espuma nas golfadas; jato na saída da válvula. Tudo ilustrativo. O código está em [`propostas-26/fluido-previa/`](propostas-26/fluido-previa/index.html) (abrir por um servidor local) e compara as três versões.
 
+**Correção pedida pelo Júlio (as bolhas pareciam refrigerante de garrafa):** saíram as bolhas redondas, soltas e com contorno. No lugar, bolhas miúdas coladas na parede, que deslizam e se juntam, e bolsões de vapor irregulares, esticados pelo fluxo. Não voltar às bolhas redondas. Continua ilustrativo.
+
 **O que muda no desenho:** hoje o tubo tem uma cor só por trecho, com círculos e traços. Na proposta, líquido e vapor ocupam lugares separados no tubo: líquido embaixo nos trechos horizontais e película na parede, com ondas, golfadas, bolhas, gotas e névoa conforme a fase e o título.
 
 | Caminho | Resultado | Custo | Situação |

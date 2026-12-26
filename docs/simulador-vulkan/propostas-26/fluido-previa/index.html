@@ -94,25 +94,29 @@ void main(){
   vec3 li=cl*(.58+.62*ci)*(1.10-.34*pr)*(1.-.16*max(h,0.)*g)+mix(cl,vec3(1),.4)*(ca*.05*(1.-cheio)+.15*smoothstep(.5,.92,ru(vec2(u*.45,y*5.+9.)))*ci+.09*smoothstep(.55,.95,ru(vec2(u*.62+7.,y*8.))));
   li+=mix(cl,vec3(1),.25)*.22*exp(-pow((h-.55)/.22,2.))*ci;
   float raso=smoothstep(.0,.12,liq);
-  if(B.z>.01){float k=mix(.5,1.,B.z);
-   vec3 b2=bola(vec2(u*.92,h)+vec2(31.,t*.14),.30,B.z*.85,.03*k,.11*k,1.);
-   li=mix(li,mix(cl,cv,.55)*(.7+.5*length(b2.yz)),.75*clamp(-b2.x/w+.5,0.,1.)*raso);
-   vec3 b1=bola(vec2(u*1.06,h)+vec2(0.,t*.10),.66,B.z*.85,.07*k,.30*k,1.);float ab=length(b1.yz),m1=clamp(-b1.x/w+.5,0.,1.)*raso;
-   vec2 z=b1.yz+vec2(.32,.40),z2=b1.yz-vec2(.35,.42);
-   vec3 bb=mix(mix(li,cv,.50),cl*.45,smoothstep(.62,.90,ab)*.75);bb=mix(bb,mix(cv,vec3(1),.65),smoothstep(.86,1.,ab));
-   bb+=vec3(1)*exp(-dot(z,z)*20.)+cv*.55*exp(-dot(z2,z2)*9.);li=mix(li,bb,m1);}
+  if(B.z>.01){float k=B.z;
+   vec2 q=vec2(u*.50,h*1.5)+.42*vec2(ru(vec2(u*1.1,h*2.+t*.3))-.5,ru(vec2(u*.9+9.,h*2.-t*.25))-.5);
+   float n=.62*nu(q*vec2(1.,1.7)+vec2(0.,t*.10))+.38*ru(q*vec2(2.6,3.6)+vec2(3.,t*.16));
+   float sobe=.10*(-h)*g,lim=mix(.74,.50,k)-sobe;
+   float bo=smoothstep(lim,lim+.11,n)*raso,bd=bo*(1.-bo)*4.;
+   li=mix(li,mix(cl,cv,.62)*(.80+.35*n),bo*.72);
+   li+=mix(cl,vec3(1),.5)*bd*.13*smoothstep(-.1,.5,-h+.35);
+   // borbulho miudo, borrado pela velocidade
+   float mi=smoothstep(.45,.80,ru(vec2(u*1.5,h*8.+t*.2)))*smoothstep(.25,.6,nu(vec2(u*.33+4.,h*1.3)));
+   li=mix(li,mix(cl,cv,.7),mi*.55*k*raso);}
   // ebulicao: cada ponto da parede quente solta uma bolha, que cresce, e arrastada e sobe
-  if(G.z>.01){for(int kf=0;kf<2;kf++){float ff=float(kf),ce=.52+.2*ff,cx=floor(lm/ce);for(int k=-3;k<2;k++){float c=cx+float(k);float s1=ac(vec2(c,3.+ff*7.));if(s1>G.z*.95)continue;
-    float vi=.55+.6*ac(vec2(c,8.+ff)),id=t*vi+s1*37.,q0=fract(id),jit=ac(vec2(c,floor(id)));
-    float pg=smoothstep(.0,.38,q0),so=smoothstep(.34,1.,q0),rr=(.05+.10*jit)*(.25+.75*pg)*(1.+.8*so);
-    vec2 ct=vec2((c+.5+.5*(jit-.5))*ce+min(vl,2.6)*.55*so,mix(1.-rr*.8,-.35,so*so)); if(g<.3)ct.y=(s1>.5*G.z?1.:-1.)*(1.-rr-.7*so);
-    vec2 d=(vec2(lm,g<.3?y:h)-ct)/rr;float ab=length(d),m=clamp((1.-ab)*rr/w+.5,0.,1.)*smoothstep(.0,.05,liq)*(1.-smoothstep(.92,1.,q0));
-    vec2 z=d+vec2(.32,.4);vec3 bb=mix(mix(cl,cv,.6),mix(cv,vec3(1),.8),smoothstep(.55,1.,ab))+vec3(1)*exp(-dot(z,z)*16.);li=mix(li,bb,m);}}}
+  if(G.z>.01){float pa=g<.3?1.-ay:1.-h,ca2=smoothstep(.42,.05,pa)*smoothstep(-.02,.03,pa);
+   for(int kf=0;kf<2;kf++){float ff=float(kf),ce=.17+.09*ff,xx=lm-t*min(vl,2.6)*(.16+.14*ff),c=floor(xx/ce),s1=ac(vec2(c,3.+ff*7.));
+    if(s1<G.z*.9){float vi=.7+.9*ac(vec2(c,8.+ff)),q0=fract(t*vi+s1*37.),rr=(.035+.060*s1)*sqrt(q0)*(1.+ff*.4);
+     vec2 d=vec2((xx-(c+.5)*ce)/(rr*(1.3+1.6*q0)),(pa-rr*(.8+1.3*q0))/rr);
+     float m=smoothstep(1.15,.45,length(d))*(1.-smoothstep(.75,1.,q0))*smoothstep(.0,.05,liq);
+     li=mix(li,mix(cl,cv,.85)+.18,m*.75);}}
+   float rol=smoothstep(.35,.72,ru(vec2(u*1.2,pa*7.-t*.5)));li=mix(li,mix(cl,cv,.6),rol*ca2*.60*G.z);}
   float mL=clamp(liq/w+.5,0.,1.);
   f=mix(va,li,mL);
   if(cheio<.5){float bor=exp(-pow(liq/max(.04,w*.9),2.))*smoothstep(0.,.02,L+E.y);f=mix(f,mix(cl,vec3(1),.74),bor*.85);
    f=mix(f,li*.72,.35*exp(-pow((liq-.10)/.05,2.))*mL);
-   float es=smoothstep(.12,.6,gol)*smoothstep(.5,.0,abs(liq-.12));vec3 e1=bola(vec2(u*1.02,h)+13.,.13,.8*es,.02,.075,0.);f=mix(f,mix(cl,vec3(1),.72+.2*length(e1.yz)),clamp(-e1.x/w+.5,0.,1.)*es);}
+   float es=smoothstep(.12,.6,gol)*exp(-pow((liq-.05)/.10,2.));f=mix(f,mix(cl,vec3(1),.66),es*.55*smoothstep(.35,.8,ru(vec2(u*1.3,h*6.+t*.4))));}
   // condensacao: gotas nascem na parede fria, crescem paradas e escorrem ate o liquido
   if(G.w>.01){for(int kf=0;kf<2;kf++){float ff=float(kf),ce=.40+.17*ff,cx=floor(lm/ce);for(int k=-2;k<2;k++){float c=cx+float(k),s1=ac(vec2(c,21.+ff*5.));if(s1>G.w*.95)continue;
     float id=t*(.22+.25*ac(vec2(c,2.+ff)))+s1*53.,q0=fract(id),jit=ac(vec2(c,floor(id)+.5)),pg=smoothstep(0.,.6,q0),de=smoothstep(.55,1.,q0);de*=de;
