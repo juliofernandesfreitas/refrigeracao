@@ -74,4 +74,6 @@ Na branch `feat/simulador-vulkan`, **sem publicar**. APK previsto: 0.1.200 (conf
 
 **Corrigido pela CI:** o lint achou `canRequestPackageInstalls`, que não existe antes do Android 8. No Android 7 o botão de instalar não funcionaria. Agora, nesses aparelhos, quem avisa é o próprio instalador (não testado em aparelho).
 
-**Próximo passo:** publicar o 0.1.200 com autorização, ele instalar à mão pela última vez, tentar abrir o simulador e mandar o diagnóstico.
+**Publicado:** 0.1.200 em 2026-12-26 ("Pode publicar o 0.1.200 quando a CI passar"). APK conferido: número, assinatura igual à do 0.1.199 e SHA-256.
+
+**Próximo passo:** ele instalar à mão pela última vez, tentar abrir o simulador e mandar o diagnóstico.
