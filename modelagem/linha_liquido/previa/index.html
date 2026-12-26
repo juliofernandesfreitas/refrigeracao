@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <title>Visor e filtro secador</title>
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<meta name="claude:search" content="Propostas visuais interativas do visor de líquido SGP 10s N e do filtro secador DML 083S para o simulador de refrigeração">
+<meta name="claude:search" content="Visão do técnico, interativa, do visor de líquido SGP 10s N e do filtro secador DML 083S para o simulador de refrigeração">
 <style>
 :root{--bg:#f3f5f8;--sup:#fff;--tx:#141a24;--tx2:#4b5768;--li:#d3dae4;--ac:#c8231f;--ac-tx:#fff;--foco:#0b62d6;color-scheme:light dark}
 @media (prefers-color-scheme:dark){:root{--bg:#0b0f16;--sup:#151b26;--tx:#eef2f8;--tx2:#a6b2c4;--li:#2b3546;--ac:#e8413b;--foco:#6db0ff}}
@@ -53,11 +53,9 @@ section{margin-top:26px}
 </head>
 <body>
 <main>
-<h1>Visor de líquido e filtro secador: propostas visuais</h1>
-<div class="fila" id="abas" role="group" aria-label="Proposta">
-<button data-p="0" aria-pressed="false">A · Corte vivo</button>
-<button data-p="1" aria-pressed="false">B · Transparência</button>
-<button data-p="2" aria-pressed="true">C · Visão do técnico</button>
+<h1>Visor de líquido e filtro secador</h1>
+<div class="fila" id="abas" role="group" aria-label="Vista">
+<button data-p="2" aria-pressed="true">Visão do técnico</button>
 <button data-p="3" aria-pressed="false">Peças</button>
 </div>
 <div id="palco">
@@ -80,7 +78,7 @@ section{margin-top:26px}
 <div class="campo"><label for="sat">Dessecante já usado <output id="o-sat"></output></label><input type="range" id="sat" min="0" max="100"></div>
 <div class="campo"><label for="obs">Sujeira retida <output id="o-obs"></output></label><input type="range" id="obs" min="0" max="100"></div>
 <div class="campo"><label for="vel">Velocidade da animação <output id="o-vel"></output></label><input type="range" id="vel" min="10" max="300"></div>
-<div class="campo" id="c-transp"><label for="transp">Transparência da carcaça <output id="o-transp"></output></label><input type="range" id="transp" min="0" max="100"></div>
+<div class="campo" id="c-transp"><label for="transp">Transparência da carcaça <output id="o-transp"></output></label><input type="range" id="transp" min="0" max="100"><button id="auto" aria-pressed="true">Abrir ao aproximar</button></div>
 <div class="campo" id="c-expl"><label for="expl">Peças afastadas <output id="o-expl"></output></label><input type="range" id="expl" min="0" max="100"></div>
 <button id="nomes" aria-pressed="false">Mostrar nomes</button>
 </div>

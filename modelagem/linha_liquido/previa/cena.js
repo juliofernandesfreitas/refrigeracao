@@ -9,10 +9,12 @@ const VS = `#version 300 es
 void main(){vec2 p=vec2(gl_VertexID%2,gl_VertexID/2)*4.-1.;gl_Position=vec4(p,0,1);}`;
 const FS = `#version 300 es
 precision highp float; precision highp sampler2D;
-uniform sampler2D f1c,f1d,f1i,f2c,f2d,f2i,v1c,v1d,v1i,v2c,v2d,v2i,cf,cv,ct,rot;
-uniform vec2 cam,res; uniform float sobe,mmpx,t,transp,a0,a1,umid,sat,obs; uniform int modo; uniform vec2 luz; uniform vec3 sel;
+uniform sampler2D ac,ad,ai,cf,cv,ct,rot;   // atlas: cor, dados e peça; campos-guia; etiqueta
+uniform vec2 cam,res; uniform float sobe,mmpx,t,transp,a0,a1,umid,sat,obs; uniform vec2 luz; uniform vec3 sel;
 out vec4 sai;
 const vec4 QF=vec4(-20.,121.4,-30.,30.), QV=vec4(-60.,60.,-10.5,16.5), QT=vec4(-60.,60.,-15.,15.);
+${Object.entries({FC:'filtro_corte',FM:'filtro_miolo',FF:'filtro_fechado',VC:'visor_corte',VT:'visor_topo',VB:'visor_base'}).map(([k,n])=>{const a=V.atlas,q=a.vistas[n];return `const vec4 ${k}=vec4(${[q[0]/a.w,q[1]/a.h,q[2]/a.w,q[3]/a.h].map(v=>v.toFixed(7)).join()});`}).join('')}
+vec4 RF;   // vista do filtro em uso: cortada embaixo, inteira por dentro da carcaça transparente em cima
 const float XV=${XV.toFixed(1)},T1=${T1.toFixed(3)},T2=${T2.toFixed(3)},T3=${T3.toFixed(3)},TT=${C.visor_topo.tau.toFixed(3)};
 const vec3 LIQ=vec3(.90,.07,.06),VAP=vec3(1.,.55,.20),FUNDO=vec3(.027,.039,.063);
 float sorteio(vec2 p){p=fract(p*vec2(.1031,.1030));p+=dot(p,p.yx+33.33);return fract((p.x+p.y)*p.x*7.13+p.y);}
@@ -20,14 +22,16 @@ float onda(vec2 p){vec2 i=floor(p),f=fract(p);f=f*f*(3.-2.*f);return mix(mix(sor
 float ondas(vec2 p){return onda(p)*.55+onda(p*2.03+7.1)*.3+onda(p*4.1+3.7)*.15;}
 vec2 uvde(vec2 p,vec4 q){return vec2((p.x-q.x)/(q.y-q.x),1.-(p.y-q.z)/(q.w-q.z));}
 bool dentro(vec2 u){return u.x>.002&&u.x<.998&&u.y>.004&&u.y<.996;}
-int id(sampler2D s,vec2 u){return dentro(u)?int(texture(s,u).r*255./16.+.5):0;}
+vec4 cor(vec4 v,vec2 u,float l){return textureLod(ac,v.xy+u*v.zw,l);}
+vec3 dad(vec4 v,vec2 u,float l){return textureLod(ad,v.xy+u*v.zw,l).rgb;}
+int id(vec4 v,vec2 u){return dentro(u)?int(textureLod(ai,v.xy+u*v.zw,0.).r*255./16.+.5):0;}
 // brilho que acompanha a luz móvel, somado à luz fixa do render
 float lodF,lodV,gX;
 vec3 brilho(vec3 cor,vec3 d,float forca){vec2 n=(d.xy-.502)*2.;vec3 N=vec3(n,sqrt(max(0.,1.-dot(n,n))));
  vec3 H=normalize(normalize(vec3(luz.x*.9,.45+luz.y*.7,.8))+vec3(0,0,1));float e=max(dot(N,H),0.);
  float liso=smoothstep(.0,.10,dot(n,n));   // face plana de corte não brilha
  return cor*(1.+liso*forca*(.16*pow(e,9.)-.04))+liso*forca*(cor*.55*pow(e,60.)+.07*pow(e,220.));}
-float contorno(sampler2D s,vec2 u,vec4 q,int k){vec2 e=vec2(1./(q.y-q.x),1./(q.w-q.z))*mmpx*2.2;
+float contorno(vec4 s,vec2 u,vec4 q,int k){vec2 e=vec2(1./(q.y-q.x),1./(q.w-q.z))*mmpx*2.2;
  bool a=id(s,u)==k;int n=int(id(s,u+vec2(e.x,0))==k)+int(id(s,u-vec2(e.x,0))==k)+int(id(s,u+vec2(0,e.y))==k)+int(id(s,u-vec2(0,e.y))==k);
  return (a&&n<4)||(!a&&n>0)?1.:0.;}
 // vazio local: bolsões irregulares que nascem do ruído esticado no sentido do fluxo, nunca bolhas redondas
@@ -61,7 +65,7 @@ vec3 secao(vec2 p,vec3 base){ // meia seção com o fluido; p no mundo
  gX=p.x; vec3 col=base; vec2 pf=p,pv=vec2(p.x-XV,p.y); vec2 uf=uvde(pf,QF),uv=uvde(pv,QV);
  bool emT=p.x<-9.5||(p.x>111.9&&p.x<XV-51.5)||p.x>XV+51.5; float flu=0.;
  float tau=0.,psi=0.,bx=-3.95,tp=3.95,esp=0.,a=a1,raio=3.95;
- if(dentro(uf)){vec4 c=textureLod(f1c,uf,lodF);int i=id(f1i,uf);vec3 d=textureLod(f1d,uf,lodF).rgb;vec4 k=texture(cf,vec2(uf.x,1.-uf.y));
+ if(dentro(uf)){vec4 c=cor(RF,uf,lodF);int i=id(RF,uf);vec3 d=dad(RF,uf,lodF);vec4 k=texture(cf,vec2(uf.x,1.-uf.y));
   col=mix(col,brilho(c.rgb,d,i==6?0.:i==7?.15:.8),c.a);
   float q=k.b,lado=p.y<0.?-1.:1.;
   a=mix(a0,a1,smoothstep(.15,.95,q)); tau=k.r+20.;psi=k.g*lado;tp=k.a;bx=-k.a;esp=d.b*25.5;raio=25.;
@@ -81,12 +85,12 @@ vec3 secao(vec2 p,vec3 base){ // meia seção com o fluido; p no mundo
   else if(i==7&&flu<.5){float g=ondas(p*vec2(5.,1.4));vec3 mol=mix(LIQ,VAP,step(.004,a)*smoothstep(-2.,2.,p.y-mix(-23.,23.,1.-a)));
    col*=mix(vec3(1),mol+.25,.42);col=mix(col,vec3(.12,.09,.07),smoothstep(.62,.40,g)*obs*.55);}
  }
- if(dentro(uv)){vec4 c=textureLod(v1c,uv,lodV);int i=id(v1i,uv);vec3 d=textureLod(v1d,uv,lodV).rgb;vec4 k=texture(cv,vec2(uv.x,1.-uv.y));
+ if(dentro(uv)){vec4 c=cor(VC,uv,lodV);int i=id(VC,uv);vec3 d=dad(VC,uv,lodV);vec4 k=texture(cv,vec2(uv.x,1.-uv.y));
   vec3 b=brilho(c.rgb,d,i==6||i==7||i==10?.1:.9);
   if(i==7)b=mix(vec3(.16,.72,.20),vec3(.98,.80,.05),umid)*(.55+.5*c.g);
   if(i==11){float s=smoothstep(.55,0.,abs(fract((pv.x+pv.y*.7)/19.-luz.x*.35+.2)-.5));b=b*vec3(.86,.96,1.)*.80+vec3(.45,.62,.75)*s*.12;
    float hv=1.-smoothstep(6.6,9.4,pv.y);b+=mix(LIQ,VAP,a1)*hv*.14;}
-  col=mix(col,b,c.a); tau=T2+k.r;psi=k.g;bx=k.b;tp=k.a;esp=d.b*25.5;raio=abs(pv.x)<7.?7.:3.95;a=a1;
+  col=mix(col,b,c.a); tau=mix(T2+k.r,T3+pv.x-60.,smoothstep(16.,48.,pv.x));psi=k.g;bx=k.b;tp=k.a;esp=d.b*25.5;raio=abs(pv.x)<7.?7.:3.95;a=a1;
   flu=smoothstep(.08,.26,esp)*step(pv.y,6.6)*step(-7.1,pv.y)*(abs(pv.x)<7.?1.:smoothstep(.12,.02,abs(pv.y)-(abs(pv.x)<16.2?3.9:tp)));
  }
  if(emT){col=tubo(col,p,true,1.);esp=sqrt(max(0.,15.6-p.y*p.y));if(abs(p.y)<3.95){flu=1.;psi=p.y/3.95;bx=-3.95;tp=3.95;raio=3.95;
@@ -96,11 +100,11 @@ vec3 secao(vec2 p,vec3 base){ // meia seção com o fluido; p no mundo
  if(flu>0.)col=mix(col,fluido(col,tau,psi,p.y,bx,tp,max(esp,.4),a,raio),flu);
  return col;}
 vec3 fechado(vec2 p,vec3 base,float op){ // por fora, com transparência seletiva
- vec3 col=base;vec2 pv=vec2(p.x-XV,p.y),uf=uvde(p,QF),uv=uvde(pv,QV);
- float z=sqrt(max(0.,1.-p.y*p.y/22.7));bool peca=p.x>-19.&&p.x<120.4||abs(pv.x)<59.5;
+ vec3 col=base;vec2 uf=uvde(p,QF);
+ float z=sqrt(max(0.,1.-p.y*p.y/22.7));bool peca=p.x>-19.&&p.x<120.4;
  if(!peca)return tubo(col,p,false,1.-op*(1.-.55*pow(1.-z,2.)));
  vec4 c=vec4(0);vec3 d=vec3(.5,.5,0);
- if(dentro(uf)){c=textureLod(f2c,uf,lodF);d=textureLod(f2d,uf,lodF).rgb;}else if(dentro(uv)){c=textureLod(v2c,uv,lodV);d=textureLod(v2d,uv,lodV).rgb;}
+ if(dentro(uf)){c=cor(FF,uf,lodF);d=dad(FF,uf,lodF);}
  vec2 n=(d.xy-.502)*2.;float nz=sqrt(max(0.,1.-dot(n,n)));
  vec3 b=brilho(c.rgb,d,.9);
  if(dentro(uf)&&p.x>17.&&p.x<43.){ // seta do sentido do fluxo
@@ -108,32 +112,43 @@ vec3 fechado(vec2 p,vec3 base,float op){ // por fora, com transparência seletiv
   b=mix(b,vec3(.86,.89,.93)*(.55+.45*nz),smoothstep(.12,-.12,min(g,k)));}
  float al=c.a*(1.-op*(1.-.60*pow(1.-nz,1.6)));
  return mix(col,b,al);}
-vec3 pelovidro(vec2 p,vec3 base){ // o que o técnico vê, olhando de cima pelo vidro
- vec2 q=vec2(p.x-XV,p.y);float r=length(q);vec2 inc=luz*vec2(1.,.8);
- if(abs(q.x)>59.5)return tubo(base,p,false,1.);
- vec2 u=uvde(q,QT);vec4 c=textureLod(v2c,u,lodV);int i0=id(v2i,u);vec3 col=mix(base,brilho(c.rgb,textureLod(v2d,u,lodV).rgb,.9),c.a);
+vec3 decima(vec3 fundo,float tr,float psi,vec2 q,float lz){ // fluido olhado de cima: o vapor aparece em manchas
+ float us=T2+tr-t,n=ondas(vec2(us/10.,psi*2.6)),fio=onda(vec2(us/15.+n,psi*6.));
+ vec3 liq=(fundo*vec3(1.05,.20,.13)+LIQ*.24)*(.62+.62*n)*lz+vec3(1.,.42,.30)*pow(fio,4.)*.55*lz;
+ if(a1<=.004)return liq;
+ vec3 vap=fundo*vec3(1.08,.74,.44)*lz+VAP*.16+vec3(1.,.72,.40)*(ondas(vec2(us/7.,psi*3.+n))-.48)*.40;
+ float al=min(1.,vazio(a1,us)*.75+a1*.55);
+ vec2 w=vec2(us/6.2,q.y/3.1);w+=(vec2(ondas(w*1.3+3.),ondas(w*1.3+9.))-.5)*1.1;
+ float g=ondas(w)+(al-.50)*.62,m=smoothstep(.50,.54,g);if(a1>.97){m=1.;g=2.;}
+ vec3 col=mix(liq,vap,m);float bd=exp(-abs(g-.52)*30.),lado=onda(w+vec2(.18,.22))-onda(w-vec2(.18,.22));
+ return (col+vec3(1.,.90,.74)*bd*(.45+.9*clamp(lado*2.,0.,1.)))*(1.-.35*exp(-abs(g-.47)*26.)*step(a1,.97));}
+vec3 porbaixo(vec2 q,vec3 base){ // dentro do corpo, com a metade de cima retirada
+ float z=sqrt(max(0.,1.-q.y*q.y/15.6)),flu,tr,psi=q.y/3.95;vec3 col;
+ if(abs(q.x)>59.5){col=tubo(base,q,true,1.);flu=step(abs(q.y),3.95);tr=q.x<0.?q.x+60.:TT+q.x-60.;}
+ else{vec2 u=uvde(q,QT);vec4 c=cor(VB,u,lodV);vec3 d=dad(VB,u,lodV);col=mix(base,brilho(c.rgb,d,.8),c.a);
+  vec4 k=texture(ct,vec2(.5+q.x/120.,.5+q.y/30.));tr=mix(k.r,TT+q.x-60.,smoothstep(16.,48.,q.x));psi=k.g;flu=smoothstep(.02,.10,d.b*25.5)*c.a;}
+ return mix(col,decima(col*.9+.05,tr,psi,q,.62+.42*z),flu);}
+vec3 pelovidro(vec2 p,vec3 base,float op){ // o que o técnico vê, olhando de cima pelo vidro
+ vec2 q=vec2(p.x-XV,p.y);float r=length(q);vec2 inc=luz*vec2(1.,.8);vec3 den=base;
+ if(abs(q.y)>14.8)return base;
+ if(op>.01&&r>8.)den=porbaixo(q,base);
+ if(abs(q.x)>59.5){float z=sqrt(max(0.,1.-q.y*q.y/22.7));return tubo(den,p,false,1.-op*(1.-.55*pow(1.-z,2.)));}
+ vec2 u=uvde(q,QT);vec4 c=cor(VT,u,lodV);vec3 d=dad(VT,u,lodV);vec2 nn=(d.xy-.502)*2.;
+ float al=c.a*(1.-op*(1.-.60*pow(1.-sqrt(max(0.,1.-dot(nn,nn))),1.6))*smoothstep(8.8,10.6,r));   // o aro que segura o vidro fica
+ vec3 col=mix(den,brilho(c.rgb,d,.9),al);
  if(r>8.86)return col;
  // refração simplificada: cada profundidade desliza conforme o ângulo de visada (deslocamento ilustrativo)
  vec2 qi=q+inc*.55,qf=q+inc*1.9;float ri=length(qi),rf=length(qf);
  if(ri>7.02){vec4 e=texture(rot,qi/20.4*vec2(1,-1)+.5);col=e.rgb*(.80+.25*smoothstep(10.,7.,ri));}
  else{
-  vec3 fundo=textureLod(v2c,uvde(normalize(qf+1e-5)*clamp(rf,3.7,6.9),QT),lodV).rgb;
-  vec4 k=texture(ct,vec2(.5+qf.x/120.,.5+qf.y/30.));float us=T2+k.r-t;
+  vec3 fundo=cor(VT,uvde(normalize(qf+1e-5)*clamp(rf,3.7,6.9),QT),lodV).rgb;
+  vec4 k=texture(ct,vec2(.5+qf.x/120.,.5+qf.y/30.));
   // canal do tubo: mais fundo no centro, mais claro onde o fluido passa
   fundo*=.55+.45*smoothstep(5.2,3.2,abs(qf.y));
-  float n=ondas(vec2(us/10.,k.g*2.6)),fio=onda(vec2(us/15.+n,k.g*6.));
   float lz=.55+.6*smoothstep(-6.,6.,qi.y+qi.x*-.4);
-  vec3 liq=(fundo*vec3(1.05,.20,.13)+LIQ*.24)*(.62+.62*n)*lz+vec3(1.,.42,.30)*pow(fio,4.)*.55*lz;
-  vec3 vap=fundo*vec3(1.08,.74,.44)*lz+VAP*.16+vec3(1.,.72,.40)*(ondas(vec2(us/7.,k.g*3.+n))-.48)*.40;
-  col=liq;
-  if(a1>.004){float ut=T2+k.r-t,al=min(1.,vazio(a1,ut)*.75+a1*.55);
-   vec2 w=vec2(ut/6.2,qi.y/3.1);w+=(vec2(ondas(w*1.3+3.),ondas(w*1.3+9.))-.5)*1.1;
-   float g=ondas(w)+(al-.50)*.62,m=smoothstep(.50,.54,g);if(a1>.97){m=1.;g=2.;}
-   col=mix(liq,vap,m);float bd=exp(-abs(g-.52)*30.);
-   float lado=onda(w+vec2(.18,.22))-onda(w-vec2(.18,.22));
-   col+=vec3(1.,.90,.74)*bd*(.45+.9*clamp(lado*2.,0.,1.));col*=1.-.35*exp(-abs(g-.47)*26.)*step(a1,.97);}
+  col=decima(fundo,k.r,k.g,qi,lz);
   col*=mix(.45,1.,smoothstep(7.,5.7,ri));                       // sombra da borda da câmara
-  if(ri<3.37){vec3 s=textureLod(v2c,uvde(qi,QT),lodV).rgb;if(ri<2.5){float g=ondas(qi*7.);s=mix(vec3(.10,.66,.20),vec3(.99,.80,.04),umid)*(.82+.28*g)*(.82+.18*smoothstep(2.5,1.4,ri));}else s*=.92;
+  if(ri<3.37){vec3 s=cor(VT,uvde(qi,QT),lodV).rgb;if(ri<2.5){float g=ondas(qi*7.);s=mix(vec3(.10,.66,.20),vec3(.99,.80,.04),umid)*(.82+.28*g)*(.82+.18*smoothstep(2.5,1.4,ri));}else s*=.92;
    col=s;}
   else col*=1.-.45*exp(-(ri-3.37)*2.2);}
  // vidro: reflexos de janela que andam, aro escuro e brilho na borda
@@ -143,20 +158,21 @@ vec3 pelovidro(vec2 p,vec3 base){ // o que o técnico vê, olhando de cima pelo 
  col*=mix(1.,.35,smoothstep(8.45,8.86,r));
  return col;}
 void main(){
- lodF=max(0.,log2(14.*mmpx));lodV=max(0.,log2(20.*mmpx));   // nível explícito: a emenda das vistas não borra
+ lodF=max(0.,log2(12.*mmpx));lodV=max(0.,log2(19.*mmpx));   // nível explícito: a emenda das vistas não borra
  vec2 p=cam+(gl_FragCoord.xy-res*.5)*mmpx;vec2 e=(gl_FragCoord.xy/res-.5);
  vec3 base=FUNDO*(1.5-dot(e,e)*1.6)+vec3(.02,.03,.05)*smoothstep(.6,0.,length(e-vec2(-.2,.3)));vec3 col;
- vec2 q=p;bool alto=modo==2&&p.y>sobe*.5+1.;if(alto)q.y-=sobe;
- if(alto)col=q.x<XV-75.?fechado(q,base,0.):pelovidro(q,base);
- else{col=secao(q,base);if(modo==1)col=fechado(q,col,transp);}
- if(sel.y>.5){vec2 lv=vec2(q.x-XV,q.y);float k=0.;int n=int(sel.y);
-  if(sel.x<.5){k=alto||(modo==1&&transp<.5)?contorno(f2i,uvde(q,QF),QF,n):contorno(f1i,uvde(q,QF),QF,n);}
-  else k=alto?contorno(v2i,uvde(lv,QT),QT,n):modo==1&&transp<.5?contorno(v2i,uvde(lv,QV),QV,n):contorno(v1i,uvde(lv,QV),QV,n);
+ vec2 q=p;bool alto=p.y>sobe*.5+1.;RF=FC;
+ if(alto){q.y-=sobe;RF=FM;float op=transp*smoothstep(3.,14.,abs(q.x-XV+75.));   // o cobre fica opaco onde a vista gira de lado para cima
+  if(q.x<XV-75.)col=fechado(q,op>.01?secao(q,base):base,op);else col=pelovidro(q,base,op);}
+ else col=secao(q,base);
+ if(sel.y>.5){vec2 lv=vec2(q.x-XV,q.y);float k=0.;int n=int(sel.y);bool f=alto&&transp<.5;
+  if(sel.x<.5)k=contorno(f?FF:RF,uvde(q,QF),QF,n);
+  else k=alto?contorno(f||length(lv)<8.86?VT:VB,uvde(lv,QT),QT,n):contorno(VC,uvde(lv,QV),QV,n);
   col=mix(col,vec3(.35,1.,.95),k);}
  sai=vec4(col,1.);}`;
 
 // ---------------------------------------------------------------- estado
-const E = { p: 2, foco: 'visor', a0: 0, a1: 0, umid: .04, sat: .15, obs: .05, transp: .8, expl: .75, vel: 1, sel: null, nomes: false, pausa: matchMedia('(prefers-reduced-motion:reduce)').matches };
+const E = { p: 2, foco: 'visor', a0: 0, a1: 0, umid: .04, sat: .15, obs: .05, transp: .85, auto: true, expl: .75, vel: 1, sel: null, nomes: false, pausa: matchMedia('(prefers-reduced-motion:reduce)').matches };
 const S = { ...E, sobe: 62, cx: XV, cy: 0, mm: .1 };          // valores mostrados, que perseguem os pedidos
 let alvo = { cx: XV, cy: 0, mm: .1, sobe: 62 }, relogio = 0, tempo = 0;
 const CASOS = [
@@ -167,10 +183,8 @@ const CASOS = [
  ['Dessecante saturado', { a0: 0, a1: 0, umid: 1, sat: 1, obs: .3 }, 'O núcleo não prende mais água, e ela segue até o visor. É hora de trocar o filtro e achar por onde a umidade entrou.'],
  ['Só vapor', { a0: 1, a1: 1, umid: .04, sat: .15, obs: .05 }, 'Não há líquido na linha. O visor parece vazio, e isso pode ser confundido com líquido limpo: confira pressão e temperatura.'],
 ];
-const OQUE = ['A peça aberta ao meio, com o refrigerante passando por dentro. Mostra o caminho inteiro e a retenção no núcleo.',
- 'A carcaça fica inteira e some aos poucos. Bom para reconhecer a peça real e depois ver o interior.',
- 'Em cima, o que o técnico vê em campo: o filtro por fora e o visor pelo vidro. Embaixo, no mesmo alinhamento, o corte que explica o que ele vê. Eu recomendo esta, com a transparência da B ao aproximar.',
- 'Todas as peças separadas. Arraste o controle para montar e desmontar; toque numa peça para identificá-la.'];
+const OQUE = { 2: 'Em cima, o que o técnico vê em campo: o filtro por fora e o visor pelo vidro. Embaixo, no mesmo alinhamento, o corte que explica o que ele vê. Em "Linha", toque num componente para aproximar: a carcaça fica transparente sozinha.',
+ 3: 'Todas as peças separadas. Arraste o controle para montar e desmontar; toque numa peça para identificá-la.' };
 const PPM = { R134a: '30 100 45 170', R22: '30 120 50 200', R32: '64 289 116 459', R404A: '20 70 25 100', R407C: '30 140 60 225', R410A: '66 266 135 540', R448A: '28 110 70 227', R449A: '29 105 53 200', R507: '15 60 30 110', R1234yf: '20 43 20 63', R744: '80 195 – –' };
 const M = 'medido no CAD', I = 'inferido do corte do catálogo', EE = 'estimado';
 const FICHA = {
@@ -196,7 +210,6 @@ const FICHA = {
  'filtro_secador.placa': ['Placa perfurada', 'Apoia a manta e o núcleo contra o fluxo.', 'Aço', I + '; tamanho dos furos, ' + EE],
  'filtro_secador.mola': ['Mola', 'Aperta o núcleo contra a manta.', 'Aço', 'perfil ' + I + '; forma em cruz proposta'],
 };
-const nomeVista = { filtro: 'filtro_corte', visor: 'visor_corte', topo: 'visor_topo' };
 
 // ---------------------------------------------------------------- WebGL
 const glc = $('#gl'), cv = $('#sobre'), g2 = cv.getContext('2d');
@@ -225,8 +238,8 @@ function rotulo() { // etiqueta: anel branco, arcos verde e amarelo e textos em 
  curvo('DRY', 0, '#fff', 1.35); curvo('WET', Math.PI, '#3b3200', 1.35, true); curvo('max. 80 °C', -Math.PI / 2, '#20262e', .95); curvo('175 °F', Math.PI / 2, '#20262e', .95);
  const t = gl.createTexture(); gl.bindTexture(gl.TEXTURE_2D, t); gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA8, gl.RGBA, gl.UNSIGNED_BYTE, c); filtroTex(gl.LINEAR, true); return t;
 }
-function guardarIds(nome, im) { // para reconhecer o toque e ancorar os nomes
- const w = im.naturalWidth >> 1, h = im.naturalHeight >> 1, c = document.createElement('canvas'); c.width = w; c.height = h; const x = c.getContext('2d', { willReadFrequently: true }); x.imageSmoothingEnabled = false; x.drawImage(im, 0, 0, w, h);
+function guardarIds(nome, im, q) { // para reconhecer o toque e ancorar os nomes
+ const w = q[2] >> 1, h = q[3] >> 1, c = document.createElement('canvas'); c.width = w; c.height = h; const x = c.getContext('2d', { willReadFrequently: true }); x.imageSmoothingEnabled = false; x.drawImage(im, ...q, 0, 0, w, h);
  const d = x.getImageData(0, 0, w, h).data, a = new Uint8Array(w * h), s = {};
  for (let i = 0; i < a.length; i++) { const n = a[i] = Math.round(d[i * 4] / 16); if (n && i % 3 == 0) { const q = s[n] ??= [0, 0, 0]; q[0] += i % w; q[1] += i / w | 0; q[2]++; } }
  IDS[nome] = { w, h, a };
@@ -239,18 +252,18 @@ async function preparar() {
  if (!gl.getProgramParameter(prog, gl.LINK_STATUS)) throw Error(gl.getProgramInfoLog(prog));
  gl.useProgram(prog); gl.bindVertexArray(gl.createVertexArray());
  const n = gl.getProgramParameter(prog, gl.ACTIVE_UNIFORMS); for (let i = 0; i < n; i++) { const a = gl.getActiveUniform(prog, i); U[a.name] = gl.getUniformLocation(prog, a.name); }
- ['f1c', 'f1d', 'f1i', 'f2c', 'f2d', 'f2i', 'v1c', 'v1d', 'v1i', 'v2c', 'v2d', 'v2i', 'cf', 'cv', 'ct', 'rot'].forEach((s, i) => gl.uniform1i(U[s], i));
- await Promise.all(['filtro_corte', 'filtro_miolo', 'filtro_fechado', 'visor_corte', 'visor_miolo', 'visor_fechado', 'visor_topo'].map(async b => {
-  const [c, d, i] = await Promise.all([texImagem(b + '.webp'), texImagem(b + '_dados.webp'), texImagem(b + '_ids.png', true)]); TEX[b] = [c[0], d[0], i[0]]; guardarIds(b, i[1]); }));
+ ['ac', 'ad', 'ai', 'cf', 'cv', 'ct', 'rot'].forEach((s, i) => gl.uniform1i(U[s], i));
+ const [c, d, i] = await Promise.all([texImagem('atlas_cor.webp'), texImagem('atlas_dados.webp'), texImagem('atlas_pecas.png', true)]);
+ [TEX.ac, TEX.ad, TEX.ai] = [c[0], d[0], i[0]]; for (const [n, q] of Object.entries(V.atlas.vistas)) guardarIds(n, i[1], q);
  TEX.cf = texCampo(C.filtro); TEX.cv = texCampo(C.visor); TEX.ct = texCampo(C.visor_topo); TEX.rot = rotulo(); pronto = true;
 }
-const conj = m => [m == 1 ? 'filtro_miolo' : 'filtro_corte', 'filtro_fechado', m == 1 ? 'visor_miolo' : 'visor_corte', m == 2 ? 'visor_topo' : 'visor_fechado'];
+// vista em uso num ponto: em cima, por fora ou por dentro da carcaça; embaixo, o corte
+const vista = (visor, alto, r) => visor ? (!alto ? 'visor_corte' : S.transp < .5 || r < 8.86 ? 'visor_topo' : 'visor_base') : !alto ? 'filtro_corte' : S.transp < .5 ? 'filtro_fechado' : 'filtro_miolo';
 function pintarGL() {
- gl.viewport(0, 0, glc.width, glc.height); const m = Math.min(E.p, 2); let k = 0;
- for (const b of conj(m)) for (const t of TEX[b]) { gl.activeTexture(gl.TEXTURE0 + k++); gl.bindTexture(gl.TEXTURE_2D, t); }
- for (const t of [TEX.cf, TEX.cv, TEX.ct, TEX.rot]) { gl.activeTexture(gl.TEXTURE0 + k++); gl.bindTexture(gl.TEXTURE_2D, t); }
+ gl.viewport(0, 0, glc.width, glc.height); let k = 0;
+ for (const t of [TEX.ac, TEX.ad, TEX.ai, TEX.cf, TEX.cv, TEX.ct, TEX.rot]) { gl.activeTexture(gl.TEXTURE0 + k++); gl.bindTexture(gl.TEXTURE_2D, t); }
  gl.uniform2f(U.cam, S.cx, S.cy); gl.uniform2f(U.res, glc.width, glc.height); gl.uniform1f(U.mmpx, S.mm * cv.clientWidth / glc.width);
- gl.uniform1f(U.sobe, S.sobe); gl.uniform1f(U.t, relogio % 26000); gl.uniform1i(U.modo, m); gl.uniform1f(U.transp, S.transp);
+ gl.uniform1f(U.sobe, S.sobe); gl.uniform1f(U.t, relogio % 26000); gl.uniform1f(U.transp, S.transp);
  for (const q of ['a0', 'a1', 'umid', 'sat', 'obs']) gl.uniform1f(U[q], S[q]);
  gl.uniform2f(U.luz, luz.x, luz.y); let s = [0, 0, 0]; if (E.sel) { const [c] = E.sel.split('_'); s = [c == 'visor' ? 1 : 0, numero(E.sel), 0]; } gl.uniform3f(U.sel, ...s);
  gl.drawArrays(gl.TRIANGLES, 0, 3);
@@ -260,9 +273,10 @@ const numero = ident => +(Object.entries(V[ident.startsWith('visor') ? 'visor_co
 // ---------------------------------------------------------------- partículas: posição só depende do relógio, sem estado
 const sorte = n => { const s = Math.sin(n * 127.1 + 311.7) * 43758.5453; return s - Math.floor(s); };
 function naLinha(l, t) { let a = 0, b = l.length - 1; if (t >= l[b][2]) return l[b]; while (b - a > 1) { const m = a + b >> 1; l[m][2] > t ? b = m : a = m; } const f = (t - l[a][2]) / (l[b][2] - l[a][2] || 1); return [l[a][0] + (l[b][0] - l[a][0]) * f, l[a][1] + (l[b][1] - l[a][1]) * f]; }
-const tela = (x, y) => [cv.clientWidth / 2 + (x - S.cx) / S.mm, cv.clientHeight / 2 - (y - S.cy) / S.mm];
-function particulas() {
- const F = C.filtro, esc = 1 / S.mm; if (E.p == 1 && S.transp < .3) return; g2.save(); if (E.p == 1) g2.globalAlpha = S.transp;
+const naTela = (x, y) => [cv.clientWidth / 2 + (x - S.cx) / S.mm, cv.clientHeight / 2 - (y - S.cy) / S.mm];
+function particulas() { serie(0, 1); if (S.transp > .3) serie(S.sobe, S.transp); }
+function serie(alto, forca) {
+ const F = C.filtro, esc = 1 / S.mm, tela = (x, y) => naTela(x, y + alto); g2.save(); g2.globalAlpha = forca;
  for (let n = 0; n < 130; n++) {
   const l = Math.floor(sorte(n) * F.linhas.length), L = F.linhas[l], m = F.marcos[l], sinal = n % 2 ? 1 : -1, agua = n % 5 < 3;
   if (!agua && sorte(n + 900) > .25 + S.obs) continue;
@@ -270,7 +284,7 @@ function particulas() {
   if (tt < 0) { const [x, y] = tela(-20 + tt, L[0][1] * sinal * .85); ponto(x, y, n, agua, 1, esc); continue; }
   if (agua) { const passa = sorte(n + volta * 13.7) < S.umid * .8;
    if (!passa && m[0] != null && tt > m[0]) { al = 1 - (tt - m[0]) / (20 + 120 * S.sat + 50 * sorte(n + 7)); if (al <= 0) continue; }
-   if (tt > TF) { const x = 121.4 + tt - TF; if (x > XV - 24) continue; const [a, b] = tela(x, L[0][1] * sinal * .8); ponto(a, b, n, true, Math.min(1, (XV - 24 - x) / 8), esc); continue; }
+   if (tt > TF) { const x = 121.4 + tt - TF; if (x > (alto ? XV - 90 : XV - 24)) continue; const [a, b] = tela(x, L[0][1] * sinal * .8); ponto(a, b, n, true, Math.min(1, (XV - 24 - x) / 8), esc); continue; }
   } else { const fina = n % 5 == 4, para = fina ? m[2] : m[0]; if (para != null && tt > para + (fina ? 2 : 1.5) * sorte(n + 3)) { al = 1 - (tt - para) / 300; tt = para + (fina ? 2 : 1.5) * sorte(n + 3); if (al <= 0) continue; } }
   const [x, y] = naLinha(L, tt), [a, b] = tela(x, y * sinal); ponto(a, b, n, agua, al, esc);
  } g2.restore();
@@ -289,8 +303,8 @@ function texto(t, x, y, ax, ay, forte) {
 }
 function nomes() {
  const lista = []; const todos = E.nomes ? Object.keys(FICHA).filter(k => !/solda_|tubo_|conexao_|cordao/.test(k)) : E.sel ? [E.sel] : [];
- for (const k of todos) { const c = k.startsWith('visor') ? 'visor' : 'filtro', q = V[c + '_corte'].quadro, a = ANC[conj(Math.min(E.p, 2))[c == 'visor' ? 2 : 0]]?.[numero(k)]; if (!a) continue;
-  const [x, y] = tela(q[0] + a[1] * (q[1] - q[0]) + (c == 'visor' ? XV : 0), q[3] - a[2] * (q[3] - q[2])); if (x < 0 || x > cv.clientWidth || y < 0 || y > cv.clientHeight) continue; lista.push([k, x, y]); }
+ for (const k of todos) { const c = k.startsWith('visor') ? 'visor' : 'filtro', q = V[c + '_corte'].quadro, a = ANC[c + '_corte']?.[numero(k)]; if (!a) continue;
+  const [x, y] = naTela(q[0] + a[1] * (q[1] - q[0]) + (c == 'visor' ? XV : 0), q[3] - a[2] * (q[3] - q[2])); if (x < 0 || x > cv.clientWidth || y < 0 || y > cv.clientHeight) continue; lista.push([k, x, y]); }
  lista.sort((a, b) => a[1] - b[1]); const linhas = [[], []];
  for (const [k, x, y] of lista) { const t = FICHA[k][0]; g2.font = '600 13px system-ui,sans-serif'; const w = g2.measureText(t).width + 20; let lado = lista.length == 1 ? 0 : -1, nivel = 0;
   const cabe = (s, n) => !(linhas[s][n] || []).some(([a, b]) => x - w / 2 < b && x + w / 2 > a);
@@ -322,19 +336,23 @@ function pintarPecas() {
 }
 // ---------------------------------------------------------------- câmera, toque e luz
 const luz = { x: 0, y: 0 }; let dedoLuz = null;
-function enquadrar(f, ja) {
- E.foco = f; const W = cv.clientWidth, H = cv.clientHeight - 56, duas = E.p == 2, r = W / H;
- let q = f == 'visor' ? [XV, 0, r < 1 ? 64 : 96, 34] : f == 'filtro' ? [50.7, 0, 146, 62] : [(XV + 60 - 24) / 2, 0, XV + 60 + 28, 62];
- const sobe = f == 'visor' ? 30 : 62; if (duas) q = f == 'visor' ? [XV, 17, 44, 56] : [q[0], 31, q[2], 122];
- alvo = { sobe, cx: q[0], cy: q[1], mm: Math.max(q[2] / W, q[3] / H) }; alvo.cy -= 26 * alvo.mm; VP.x = VP.y = 0; VP.z = 1; if (ja) Object.assign(S, alvo); botoes();
+function moldura(f) { // centro e tamanho em mm, separação entre as vistas e escala da câmera
+ const W = cv.clientWidth, H = cv.clientHeight - 56, sobe = f == 'visor' ? 30 : 62;
+ const q = f == 'visor' ? [XV, 17, 44, 56] : f == 'filtro' ? [50.7, 31, 146, 122] : [(XV + 36) / 2, 31, XV + 88, 122], mm = Math.max(q[2] / W, q[3] / H);
+ return { sobe, cx: q[0], cy: q[1] - 26 * mm, mm };
 }
+function enquadrar(f, ja) { E.foco = f; alvo = moldura(f); VP.x = VP.y = 0; VP.z = 1; if (ja) Object.assign(S, alvo); botoes(); }
+// a carcaça abre sozinha quando a peça é aproximada e fecha na linha inteira
+const abertura = () => { if (!E.auto) return E.transp; if (E.foco != 'linha') return .85; const k = Math.max(0, Math.min(1, (moldura('linha').mm / S.mm - 1.25) / .9)); return .85 * k * k * (3 - 2 * k); };
 const zoom = (f, x = cv.clientWidth / 2, y = cv.clientHeight / 2) => { if (E.p == 3) { VP.z = Math.max(.5, Math.min(8, VP.z / f)); return; } const m = Math.max(.012, Math.min(1.2, alvo.mm * f)), d = alvo.mm - m; alvo.cx += (x - cv.clientWidth / 2) * d; alvo.cy -= (y - cv.clientHeight / 2) * d; alvo.mm = m; };
 const mover = (dx, dy) => { if (E.p == 3) { VP.x += dx; VP.y += dy; return; } alvo.cx = S.cx = Math.max(-60, Math.min(XV + 100, alvo.cx - dx * S.mm)); alvo.cy = S.cy = Math.max(-40, Math.min(100, alvo.cy + dy * S.mm)); alvo.mm = S.mm; };
 function tocar(x, y) {
  let achou = null;
  if (E.p == 3) { for (const [q, r] of [...postas].reverse()) { const i = Math.floor((x - r[0]) / r[2] * q.al.width), j = Math.floor((y - r[1]) / r[3] * q.al.height); if (i >= 0 && j >= 0 && i < q.al.width && j < q.al.height && q.al.data[(j * q.al.width + i) * 4 + 3] > 90) { achou = q.id; break; } } }
- else if (pronto) { let mx = S.cx + (x - cv.clientWidth / 2) * S.mm, my = S.cy - (y - cv.clientHeight / 2) * S.mm, alto = E.p == 2 && my > S.sobe / 2 + 1; if (alto) my -= S.sobe; const vis = mx > 140; if (vis) mx -= XV; const cj = conj(E.p), fora = alto || (E.p == 1 && S.transp < .5), b = cj[(vis ? 2 : 0) + (fora ? 1 : 0)], q = (b == 'visor_topo' ? V.visor_topo : vis ? V.visor_corte : V.filtro_corte).quadro, I2 = IDS[b];
-  const i = Math.floor((mx - q[0]) / (q[1] - q[0]) * I2.w), j = Math.floor((q[3] - my) / (q[3] - q[2]) * I2.h); if (i >= 0 && j >= 0 && i < I2.w && j < I2.h) { let n = I2.a[j * I2.w + i]; const mapa = V[vis ? 'visor_corte' : 'filtro_corte'].pecas; if (b == 'visor_topo' && Math.hypot(mx, my) < 8.8 && !n) n = numero('visor_liquido.vidro'); achou = mapa[n] || null; } }
+ else if (pronto) { let mx = S.cx + (x - cv.clientWidth / 2) * S.mm, my = S.cy - (y - cv.clientHeight / 2) * S.mm; const alto = my > S.sobe / 2 + 1; if (alto) my -= S.sobe; const vis = mx > 140; if (vis) mx -= XV;
+  const b = vista(vis, alto, Math.hypot(mx, my)), q = V[b == 'visor_corte' ? b : vis ? 'visor_topo' : 'filtro_corte'].quadro, I2 = IDS[b], i = Math.floor((mx - q[0]) / (q[1] - q[0]) * I2.w), j = Math.floor((q[3] - my) / (q[3] - q[2]) * I2.h);
+  if (i >= 0 && j >= 0 && i < I2.w && j < I2.h) { let n = I2.a[j * I2.w + i]; if (b == 'visor_topo' && Math.hypot(mx, my) < 8.8 && !n) n = numero('visor_liquido.vidro'); achou = V[vis ? 'visor_corte' : 'filtro_corte'].pecas[n] || null; }
+  if (E.foco == 'linha' && achou && abertura() < .4) return enquadrar(vis ? 'visor' : 'filtro'); }
  escolher(achou == E.sel ? null : achou);
 }
 function escolher(k) { E.sel = k; const f = $('#ficha'); f.innerHTML = k ? `<h2>${FICHA[k][0]}</h2><p>${FICHA[k][1]}</p><dl><dt>Material</dt><dd>${FICHA[k][2]}</dd><dt>Medidas</dt><dd>${FICHA[k][3]}</dd><dt>Id no modelo</dt><dd><code style="overflow-wrap:anywhere">${k}</code></dd></dl>` : '<h2>Peça</h2><p>Toque numa peça do desenho para saber o nome, a função, o material e de onde vieram as medidas.</p>'; }
@@ -349,14 +367,15 @@ cv.addEventListener('wheel', e => { e.preventDefault(); zoom(Math.exp(e.deltaY *
 cv.addEventListener('keydown', e => { const k = { ArrowLeft: [40, 0], ArrowRight: [-40, 0], ArrowUp: [0, 40], ArrowDown: [0, -40] }[e.key]; if (k) { e.preventDefault(); mover(...k); } else if (e.key == '+' || e.key == '=') zoom(.8); else if (e.key == '-') zoom(1.25); });
 
 // ---------------------------------------------------------------- controles
+const mostrarTransp = () => { const v = E.auto ? S.transp : E.transp; $('#transp').value = v * 100; $('#o-transp').value = pct(v); };
 const pct = v => Math.round(v * 100) + '%', L3 = (v, a, b, c) => v < .34 ? a : v < .67 ? b : c;
 function botoes() {
  $$('#abas button').forEach(b => b.setAttribute('aria-pressed', b.dataset.p == E.p)); $$('#vista button').forEach(b => { b.setAttribute('aria-pressed', b.dataset.v == E.foco); b.hidden = E.p == 3 && b.dataset.v == 'linha'; });
  const f = E.a1 > .97 ? 2 : E.a1 > .004 ? 1 : 0; $$('#fase button').forEach(b => b.setAttribute('aria-pressed', b.dataset.f == f));
- for (const k of ['umid', 'sat', 'obs', 'transp', 'expl']) $('#' + k).value = E[k] * 100; $('#vel').value = E.vel * 100;
+ for (const k of ['umid', 'sat', 'obs', 'expl']) $('#' + k).value = E[k] * 100; mostrarTransp(); $('#vel').value = E.vel * 100;
  $('#o-umid').value = L3(E.umid, 'seco (verde)', 'intermediário', 'úmido (amarelo)'); $('#o-sat').value = L3(E.sat, 'pouco', 'parte', E.sat > .97 ? 'todo' : 'quase todo'); $('#o-obs').value = L3(E.obs, 'pouca', 'média', 'muita');
- $('#o-vel').value = E.vel.toFixed(1).replace('.', ',') + '×'; $('#o-transp').value = pct(E.transp); $('#o-expl').value = pct(E.expl);
- $('#c-transp').hidden = E.p != 1; $('#c-expl').hidden = E.p != 3; $('#oque').textContent = OQUE[E.p]; $('#nomes').setAttribute('aria-pressed', E.nomes);
+ $('#o-vel').value = E.vel.toFixed(1).replace('.', ',') + '×'; $('#o-expl').value = pct(E.expl);
+ $('#c-transp').hidden = E.p == 3; $('#auto').setAttribute('aria-pressed', E.auto); $('#c-expl').hidden = E.p != 3; $('#oque').textContent = OQUE[E.p]; $('#nomes').setAttribute('aria-pressed', E.nomes);
  const p = $('#pausa'); p.textContent = E.pausa ? '▶' : '❚❚'; p.setAttribute('aria-label', E.pausa ? 'Continuar' : 'Pausar');
  const c = CASOS.findIndex(([, v]) => Object.keys(v).every(k => Math.abs(v[k] - E[k]) < .011)); $$('#casos button').forEach((b, i) => b.setAttribute('aria-pressed', i == c)); $('#caso').textContent = c < 0 ? 'Ajuste livre: a fase e a umidade não dependem uma da outra.' : CASOS[c][2];
 }
@@ -364,7 +383,8 @@ CASOS.forEach(([n, v]) => { const b = document.createElement('button'); b.textCo
 $$('#abas button').forEach(b => b.onclick = () => { E.p = +b.dataset.p; if (E.p == 3) { carregarPecas(); if (E.foco == 'linha') E.foco = 'visor'; } enquadrar(E.foco); });
 $$('#vista button').forEach(b => b.onclick = () => enquadrar(b.dataset.v));
 $$('#fase button').forEach(b => b.onclick = () => { const f = +b.dataset.f; E.a1 = [0, .42, 1][f]; E.a0 = f == 2 ? 1 : f == 0 ? 0 : E.a0 > .97 ? .28 : E.a0; botoes(); });
-for (const k of ['umid', 'sat', 'obs', 'transp', 'expl', 'vel']) $('#' + k).oninput = e => { E[k] = e.target.value / 100; botoes(); };
+for (const k of ['umid', 'sat', 'obs', 'transp', 'expl', 'vel']) $('#' + k).oninput = e => { E[k] = e.target.value / 100; if (k == 'transp') E.auto = false; botoes(); };
+$('#auto').onclick = () => { E.auto = !E.auto; if (!E.auto) E.transp = S.transp; botoes(); };
 $('#nomes').onclick = () => { E.nomes = !E.nomes; botoes(); }; $('#mais').onclick = () => zoom(.7); $('#menos').onclick = () => zoom(1.43); $('#pausa').onclick = () => { E.pausa = !E.pausa; botoes(); };
 $('#ppm').innerHTML = Object.entries(PPM).map(([k, v]) => { const n = v.split(' '); return `<tr><td>${k}</td>${[0, 1, 2, 3].map(i => `<td>${n[i] == '–' ? '–' : (i % 2 ? '&gt; ' : '&lt; ') + n[i]}</td>`).join('')}</tr>`; }).join('');
 
@@ -377,10 +397,10 @@ function quadro(agora) {
  requestAnimationFrame(quadro); const bruto = agora - tempo, dt = Math.min(.05, bruto / 1000); tempo = agora; if (!visivel || !pronto) return;
  if (bruto > 24 && bruto < 200) lento++; else lento = Math.max(0, lento - 1); if (lento > 50 && escala > .5) { escala *= .8; lento = 0; medir(); }   // aparelho lento: menos pixels, mesmo movimento
  if (!E.pausa) relogio += dt * 34 * E.vel; const s = 1 - Math.exp(-dt * 7), l = 1 - Math.exp(-dt * 1.6);
- for (const k of ['cx', 'cy', 'mm', 'sobe']) S[k] += (alvo[k] - S[k]) * s; for (const k of ['transp', 'expl']) S[k] += (E[k] - S[k]) * s; for (const k of ['a0', 'a1', 'umid', 'sat', 'obs']) { S[k] += (E[k] - S[k]) * l; if (Math.abs(E[k] - S[k]) < .003) S[k] = E[k]; }
+ for (const k of ['cx', 'cy', 'mm', 'sobe']) S[k] += (alvo[k] - S[k]) * s; const ab = abertura(), muda = Math.abs(ab - S.transp) > .004; S.transp = muda ? S.transp + (ab - S.transp) * (1 - Math.exp(-dt * 3.5)) : ab; if (E.auto && muda) mostrarTransp(); S.expl += (E.expl - S.expl) * s; for (const k of ['a0', 'a1', 'umid', 'sat', 'obs']) { S[k] += (E[k] - S[k]) * l; if (Math.abs(E[k] - S[k]) < .003) S[k] = E[k]; }
  const at = dedoLuz || (E.pausa ? [luz.x, luz.y] : [Math.sin(agora / 3100) * .55, Math.sin(agora / 4300 + 1) * .4]); luz.x += (at[0] - luz.x) * l; luz.y += (at[1] - luz.y) * l;
  g2.clearRect(0, 0, cv.clientWidth, cv.clientHeight); if (E.p == 3) return pintarPecas(); pintarGL(); particulas(); if (E.nomes || E.sel) nomes();
 }
-const guarda = window.claude?.hot; guarda?.snapshot?.(() => ({ ...E })); guarda?.ready?.(d => { if (d && 'p' in d) { Object.assign(E, d); if (E.p == 3) carregarPecas(); enquadrar(E.foco, true); } });
+const guarda = window.claude?.hot; guarda?.snapshot?.(() => ({ ...E })); guarda?.ready?.(d => { if (d && 'p' in d) { Object.assign(E, d); if (E.p != 3) E.p = 2; if (E.p == 3) carregarPecas(); enquadrar(E.foco, true); } });
 medir(); enquadrar('visor', true); botoes(); preparar().then(() => requestAnimationFrame(quadro)).catch(e => { console.error(e); falha('Não consegui abrir a animação neste aparelho: ' + e.message); });
 window.__previa = { E, S, enquadrar, botoes, escolher, carregarPecas, ir: v => relogio = v };

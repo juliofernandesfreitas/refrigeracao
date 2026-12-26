@@ -1,6 +1,6 @@
 """Imagens dos componentes da linha de líquido para a prévia (Blender Cycles sobre as malhas do OCCT).
 
-uso (com o python do bpy): python linha_liquido/render.py <malhas> <saida> <visor|filtro> <corte|miolo|fechado|topo|pecas> [amostras]
+uso (com o python do bpy): python linha_liquido/render.py <malhas> <saida> <visor|filtro> <corte|miolo|fechado|topo|base|pecas> [amostras]
 Cada vista sai em PNG com fundo transparente, na escala fixa de PX px/mm, mais um .npz com os passes técnicos
 (normal, profundidade e número da peça por pixel). Aqui não se cria nem se move peça, salvo na vista 'pecas'.
 """
@@ -11,7 +11,7 @@ import sys
 
 MALHAS_DIR, SAIDA, COMP, VISTA = sys.argv[1:5]
 AMOSTRAS = int(sys.argv[5]) if len(sys.argv) > 5 else 64
-ARQ = {'corte': 'corte', 'miolo': 'miolo'}.get(VISTA, 'inteiro')
+ARQ = {'corte': 'corte', 'miolo': 'miolo', 'base': 'base'}.get(VISTA, 'inteiro')
 sys.argv = ['', os.path.join(MALHAS_DIR, f'{COMP}_{ARQ}'), os.path.join(SAIDA, 'x.png'), 'realista']
 sys.path.insert(0, os.path.join(os.path.dirname(os.path.abspath(__file__)), '..', 'render'))
 sys.dont_write_bytecode = True
@@ -25,7 +25,7 @@ import blender as b
 S, CENA = b.S, b.CENA
 PX = {'visor': 20, 'filtro': 14}[COMP]
 QUADRO = {'visor': (-60, 60, -10.5, 16.5), 'filtro': (-20, 121.4, -30, 30)}[COMP]   # x0, x1, z0, z1 em mm
-if VISTA == 'topo':
+if VISTA in ('topo', 'base'):
     QUADRO, PX = (-60, 60, -15, 15), 24
 os.makedirs(SAIDA, exist_ok=True)
 
@@ -237,7 +237,7 @@ def passes(nome, objs, eixos, alvo):
 
 def vista():
     x0, x1, a0, a1 = QUADRO
-    topo = VISTA == 'topo'
+    topo = VISTA in ('topo', 'base')
     alvo = Vector(((x0 + x1) / 2, (a0 + a1) / 2 if topo else 0, 0 if topo else (a0 + a1) / 2)) * S
     eixos = camera(alvo, (0, 0, 1) if topo else (0, -1, 0), (x1 - x0) * S)
     luzes(alvo, eixos, 1.0)

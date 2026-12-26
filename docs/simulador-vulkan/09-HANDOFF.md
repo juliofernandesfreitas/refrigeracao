@@ -53,7 +53,7 @@ O modo Ao vivo no Vulkan segue **adiado sem data**.
 
 **2026-12-26:** esconder o menu e tocar no tubo na tela em escala em Vulkan, publicado no APK 0.1.191 (última entrada do [`08`](./08-HISTORICO-ALTERACOES.md)), aguardando teste no aparelho. Nova publicação pede nova autorização. Onde esta seção divergir do `08`, vale o `08`.
 
-**2026-12-26, visor e filtro secador:** o proprietário respondeu "Deu certo" ao APK 0.1.191. Propostas visuais do visor SGP 10s N e do filtro DML 083S (etapas A1 a A3) entregues em prévia privada, à espera da escolha dele ([`27`](./27-VISOR-E-FILTRO.md)). Nada foi integrado ao app nem ao motor.
+**2026-12-26, visor e filtro secador:** o proprietário respondeu "Deu certo" ao APK 0.1.191. Do visor SGP 10s N e do filtro DML 083S, ele aprovou a proposta C com a transparência da B, e a etapa B está construída em prévia privada, à espera da conferência dele ([`27`](./27-VISOR-E-FILTRO.md)). Nada foi integrado ao app nem ao motor.
 
 ---
 
@@ -223,7 +223,7 @@ Formalizadas em [`05-DECISOES-TECNICAS.md`](./05-DECISOES-TECNICAS.md) (ADR-001 
 
 ## 14. Próxima Ação Exata
 
-**Atual (2026-12-26):** aguardar a escolha do proprietário entre as propostas do visor e do filtro ([`27`](./27-VISOR-E-FILTRO.md) §2 e §9). A etapa B só começa com autorização. O texto abaixo é da etapa anterior.
+**Atual (2026-12-26):** aguardar o proprietário conferir a vista definitiva do visor e do filtro e decidir a posição deles no circuito ([`27`](./27-VISOR-E-FILTRO.md) §2.1, §9 e §10). As etapas C a E só começam com autorização. O texto abaixo é da etapa anterior.
 
 **Testar o fluido novo no S25 Ultra, com o APK oficial 0.1.190**, publicado com autorização do proprietário.
 

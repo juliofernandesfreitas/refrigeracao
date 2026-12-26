@@ -705,3 +705,14 @@ O proprietário autorizou só a análise documental e geométrica do Maneurop MT
 - **Não verificado:** celular real e desempenho.
 - **Não mudou:** app, motor Vulkan, Canvas 2D, compressor e BCCT. Sem APK, merge ou publicação do app.
 - **Próximo passo:** o proprietário escolher a proposta; a etapa B depende de autorização.
+
+---
+
+## [Visor e filtro secador: vista definitiva, etapa B] — 2026-12-26
+
+- **Autorização do proprietário:** "Aprovar C com B".
+- **Feito:** na prévia, uma vista única: em cima o que o técnico vê, com a carcaça que abre ao aproximar; embaixo o corte alinhado. Seis vistas num atlas só e nova vista `base` do visor. Corrigido o degrau do líquido no encaixe da saída do visor. Plano de integração no [`27`](./27-VISOR-E-FILTRO.md) §9.
+- **Verificado:** prévia no Chromium em três tamanhos, sem erro; toque, aproximação e abertura da carcaça; condições líquida, bifásica e vapor.
+- **Não verificado:** celular real, FPS, calor e memória.
+- **Não mudou:** app, motor Vulkan, Canvas 2D, compressor e BCCT. Sem APK nem merge.
+- **Próximo passo:** o proprietário conferir a vista e decidir a posição dos componentes no circuito.

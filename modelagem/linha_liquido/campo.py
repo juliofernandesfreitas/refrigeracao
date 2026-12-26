@@ -216,23 +216,43 @@ def visor(plano):
     print('visor', plano, 'trânsito', CAMPOS['visor' if plano == 'xz' else 'visor_topo']['tau'])
 
 
-def texturas():
-    for n in ('visor_corte', 'visor_miolo', 'visor_topo', 'visor_fechado', 'filtro_corte', 'filtro_miolo', 'filtro_fechado'):
-        if not os.path.exists(f'{R}/{n}.npz'):
-            print('falta', n)
-            continue
-        cor = Image.open(f'{R}/{n}.png').convert('RGBA')
-        a = np.asarray(cor).astype(np.float32)
-        # a cor continua um pouco além da borda, para não haver halo escuro
-        cor.save(f'{D}/{n}.webp', quality=88, method=6, exact=False)
+# As seis vistas aprovadas, com a escala de cada uma no atlas (px/mm): cabe em 4096 de largura, como o atlas da tela em escala
+ATLAS = {'filtro_fechado': 12, 'filtro_miolo': 12, 'filtro_corte': 12, 'visor_topo': 19, 'visor_base': 19, 'visor_corte': 19}
+MARGEM = 16     # borda repetida: sem ela as versões reduzidas misturariam a vista vizinha
+
+
+def atlas():
+    """Junta as vistas em três imagens com o mesmo arranjo: cor, dados (normal x, normal z, espessura livre) e peça."""
+    lugar, y = {}, [0, 0]
+    for n, e in ATLAS.items():
+        x0, x1, z0, z1 = json.load(open(f'{R}/{n}.json'))['quadro']
+        c = 0 if n.startswith('filtro') else 1
+        lugar[n] = [c, y[c] + MARGEM, round((x1 - x0) * e), round((z1 - z0) * e)]
+        y[c] += lugar[n][3] + 2 * MARGEM
+    coluna = max(v[2] for v in lugar.values() if v[0] == 0) + 2 * MARGEM
+    for v in lugar.values():
+        v[0] = v[0] * coluna + MARGEM
+    W, H = max(v[0] + v[2] for v in lugar.values()) + MARGEM, (max(y) + 3) // 4 * 4
+    assert max(W, H) <= 4096, (W, H)
+    cor, dados, peca = np.zeros((H, W, 4), np.uint8), np.zeros((H, W, 3), np.uint8), np.zeros((H, W), np.uint8)
+    dados[..., :2] = 128
+    for n, (x, y0, w, h) in lugar.items():
         d = np.load(f'{R}/{n}.npz')
-        esp = np.clip(-d['prof'], 0, 25.5) / 25.5
-        if n == 'visor_topo':
-            esp = np.clip((14.8 - d['prof']) / 25.5, 0, 1)            # profundidade abaixo do topo do corpo
-        normal = np.rint(np.dstack([d['normal'][..., 0], d['normal'][..., 1], esp]) * 255).astype(np.uint8)
-        normal[d['peca'] == 0] = (128, 128, 0)
-        Image.fromarray(normal).save(f'{D}/{n}_dados.webp', lossless=True, method=6)
-        Image.fromarray((d['peca'] * 16).astype(np.uint8)).save(f'{D}/{n}_ids.png', optimize=True)
+        esp = (14.8 - d['prof'] if n == 'visor_topo' else -d['prof']) / 25.5      # no topo, profundidade abaixo do corpo
+        nor = np.dstack([d['normal'][..., 0], d['normal'][..., 1], np.clip(esp, 0, 1)])
+        nor[d['peca'] == 0] = (128 / 255, 128 / 255, 0)
+        nor = Image.fromarray(np.rint(nor * 255).astype(np.uint8)).resize((w, h), Image.BOX)
+        tudo = ((cor, Image.open(f'{R}/{n}.png').convert('RGBA').resize((w, h), Image.LANCZOS)), (dados, nor),
+                (peca, Image.fromarray((d['peca'] * 16).astype(np.uint8)).resize((w, h), Image.NEAREST)))
+        m = MARGEM
+        for destino, im in tudo:
+            a = np.asarray(im)
+            destino[y0 - m:y0 + h + m, x - m:x + w + m] = np.pad(a, ((m, m), (m, m)) + ((0, 0),) * (a.ndim - 2), 'edge')
+    Image.fromarray(cor).save(f'{D}/atlas_cor.webp', quality=90, method=4)
+    Image.fromarray(dados).save(f'{D}/atlas_dados.webp', lossless=True, method=3)
+    Image.fromarray(peca).save(f'{D}/atlas_pecas.png')
+    print('atlas', W, H, lugar)
+    return {'w': W, 'h': H, 'vistas': lugar}
 
 
 def pecas():
@@ -255,7 +275,8 @@ def pecas():
 filtro()
 visor('xz')
 visor('xy')
-texturas()
+ATLAS_JSON = atlas()
 PECAS = pecas()
 VISTAS = {n: json.load(open(f'{R}/{n}.json')) for n in ('visor_corte', 'visor_topo', 'filtro_corte')}
+VISTAS['atlas'] = ATLAS_JSON
 open(f'{D}/campo.js', 'w').write('window.CAMPO=' + json.dumps(CAMPOS, separators=(',', ':')) + ';window.PECAS=' + json.dumps(PECAS) + ';window.VISTAS=' + json.dumps(VISTAS) + ';')

@@ -1,6 +1,6 @@
 # 27 — Visor de líquido SGP 10s N e filtro secador DML 083S
 
-**Situação (2026-12-26):** etapas A1 (análise), A2 (geometria) e A3 (propostas gráficas) entregues para avaliação do proprietário. Etapas B a E **não autorizadas**. Nada mudou no app, no motor Vulkan, no Canvas 2D, no compressor nem na BCCT.
+**Situação (2026-12-26):** etapas A1 a A3 aprovadas pelo proprietário ("Aprovar C com B") e **etapa B construída na prévia** (§2.1), à espera da conferência dele. Etapas C a E **não autorizadas**. Nada mudou no app, no motor Vulkan, no Canvas 2D, no compressor nem na BCCT.
 
 **Prévia interativa (privada do proprietário):** <https://claude.ai/artifact/3HtQtg7Ci4XQQ6qyM9wiTy>. Fonte versionada em [`modelagem/linha_liquido/`](../../modelagem/linha_liquido/).
 
@@ -17,7 +17,22 @@ Reformular integralmente os dois componentes, com fidelidade construtiva, cortes
 | **C · Visão do técnico** | Em cima, o visor pelo vidro e o filtro por fora; embaixo, o corte no mesmo alinhamento | ![C](propostas-27/c-visao-do-tecnico-visor.jpg) |
 | **Peças** (complemento) | Vista explodida, peça por peça | ![Peças](propostas-27/pecas-visor.jpg) |
 
-**Recomendação:** C como vista de aproximação, com a transparência da B ao abrir a peça, e A no circuito inteiro. **A escolha é do proprietário.**
+**Escolha do proprietário (2026-12-26):** C com a transparência da B. A prévia agora só tem a vista final e as peças; as propostas A e B separadas ficam nestas imagens e no histórico do Git.
+
+### 2.1 Vista definitiva (etapa B)
+
+![Linha inteira, carcaças fechadas](propostas-27/final-linha.jpg)
+
+![Filtro aproximado e obstruído](propostas-27/final-filtro.jpg)
+
+![Visor aproximado, bifásico](propostas-27/final-visor.jpg)
+
+- **Em cima, o que o técnico vê:** filtro de lado e visor pelo vidro. **Embaixo, o corte**, no mesmo alinhamento.
+- **Abre ao aproximar:** com a linha inteira a carcaça fica fechada; ao aproximar, fica 85% transparente. O controle permite fixar outro valor.
+- **O vidro não abre:** aro, etiqueta e disco continuam como em campo. Só o corpo e os tubos ficam transparentes.
+- **Troca de ângulo:** entre as duas peças o tubo de cima fica opaco, porque ali a vista passa de lateral para superior.
+- **Toque:** na linha inteira, aproxima o componente; de perto, identifica a peça.
+- **Imagens:** seis vistas num atlas só (cor, dados e peça), no mesmo arranjo com margem que o atlas da tela em escala. O visor ganhou a vista `base`, o corpo sem a metade de cima.
 
 ## 3. Fontes e correspondência (A1)
 
@@ -73,7 +88,7 @@ Regras de leitura mantidas: fase e umidade são **controles independentes**; bol
 
 ## 7. Verificação
 
-- **Verificado:** validade dos sólidos, interferências e medidas acima; página aberta no Chromium em 412, 860 e 1200 px, sem rolagem lateral nem erro; toque identificando peça, zoom, arraste, pausa e condições; quadros em instantes diferentes mostram o fluido em movimento.
+- **Verificado:** validade dos sólidos, interferências e medidas acima; página aberta no Chromium em 412, 860 e 1200 px, sem rolagem lateral nem erro; toque identificando peça e aproximando o componente, abertura da carcaça, zoom, arraste, pausa e condições; quadros em instantes diferentes mostram o fluido em movimento.
 - **Não verificado:** celular real, FPS, calor e memória. A meta de 120 FPS no S25 Ultra depende de medição depois da etapa B.
 
 ## 8. Como refazer
@@ -85,7 +100,7 @@ python -m linha_liquido.gerar $O/m verificar
 ```
 
 ```bash
-for a in "visor corte" "visor miolo" "visor topo" "visor fechado" "visor pecas" "filtro corte" "filtro miolo" "filtro fechado" "filtro pecas"; do python linha_liquido/render.py $O/m $O/r $a 64; done
+for a in "visor corte" "visor topo" "visor base" "visor pecas" "filtro corte" "filtro miolo" "filtro fechado" "filtro pecas"; do python linha_liquido/render.py $O/m $O/r $a 64; done
 ```
 
 ```bash
@@ -94,8 +109,21 @@ python linha_liquido/campo.py $O/r $O/p && cp linha_liquido/previa/* $O/p/
 
 Crie `$O/m` antes. Sirva `$O/p` por HTTP para abrir a prévia. Os renders saem do Cycles na CPU.
 
-## 9. Próximos passos
+## 9. Plano de integração (etapa E, não autorizada)
 
-1. Proprietário avalia a prévia e escolhe A, B, C ou combinação, com os ajustes que quiser.
-2. **Etapa B** (só com autorização): construção gráfica definitiva e plano de integração à cena em escala do Vulkan, mantendo o toque que só aproxima a câmera.
+| Assunto | Situação | Proposta |
+|---|---|---|
+| Posição no circuito | Na tela em escala a linha de líquido passa **em pé** por filtro e visor (`arranjoEscala.ts`); a vista aprovada é **deitada** | Levar os dois a um trecho horizontal. Girar o desenho não serve: a separação entre líquido e vapor depende da gravidade. **Decisão do proprietário** |
+| Vista dupla | No circuito cabe uma peça, não duas vistas | Circuito inteiro: só a de cima. Ao aproximar, o corte aparece embaixo |
+| Fase | `a0` e `a1` são controles da prévia | Receber da BCCT, pelos canais que `escoamentoCena.ts` já calcula |
+| Umidade | O visor da cena já tem `umido` | Usar esse estado. Sujeira e dessecante só com origem no cenário |
+| Memória | Calculado: cor 49 MB e dados 49 MB com versões reduzidas, 9 MB para as peças | Dados em meia resolução e peça no canal livre: cerca de 61 MB. O atlas atual do motor já usa cerca de 84 MB |
+| Desempenho | Não medido | Medir no S25 Ultra antes de aprovar |
+| Compatibilidade | APK antigo ignora campos novos da cena | Manter essa regra; o desenho novo exige APK novo |
+| Arquivos compartilhados | Shaders, montador da cena, atlas e telas | Só com autorização |
+
+## 10. Próximos passos
+
+1. Proprietário confere a vista definitiva, de preferência no S25 Ultra, e aponta ajustes.
+2. Ele decide a posição dos componentes no circuito (§9).
 3. Etapas C (animações), D (física, com a BCCT) e E (integração e validação no aparelho), cada uma com autorização própria.

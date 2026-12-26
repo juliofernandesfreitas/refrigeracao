@@ -36,6 +36,8 @@ def main():
         exportar_malhas(m, {}, lambda i: [], f'{pasta}/{nome}_inteiro', extra, 0.03)
         exportar_malhas(m, {}, lambda i: [] if i.endswith('.mola') and nome == 'visor' else [mod.MEIA], f'{pasta}/{nome}_corte', extra, 0.03)
         exportar_malhas(m, {}, lambda i: [] if any(k in i.split('.')[1] for k in INTERNAS_INTEIRAS) else [mod.MEIA], f'{pasta}/{nome}_miolo', extra, 0.03)
+        if nome == 'visor':   # fundo do corpo visto pelo lado do vidro, para a carcaça transparente
+            exportar_malhas(m, {}, lambda i: [visor_sgp10s.BASE] if any(k in i for k in ('corpo', 'tubo', 'solda', 'guia')) else None, f'{pasta}/visor_base', extra, 0.03)
         if 'verificar' in sys.argv:
             rel[nome] = verificar(m)
     if rel:
