@@ -23,10 +23,7 @@ Arquitetura aprovada: **Alternativa C Refinada** ([`02`](./02-ARQUITETURA-VULKAN
 
 ## 3. Etapa Atual e Última Atividade Concluída
 
-**Atualizado em 2026-12-26 (UTC). No app oficial: tela cheia em escala e gestos, APK 0.1.188 (testado pelo proprietário: "Funcionou").**
-
-> [!IMPORTANT]
-> **Pronto na branch, sem publicar (PR 180):** fluido por pixel em cada estado físico, botão Estados e grossura dos tubos no Vulkan ([`26`](./26-REAVALIACAO-GRAFICA.md) §17). Exige APK novo, previsto 0.1.190. **Próxima ação:** autorização do proprietário para publicar; depois, teste e medição de FPS no S25 Ultra.
+**Atualizado em 2026-12-26 (UTC). No app oficial: APK 0.1.190 (PR 180, `bdd3ce6`), com o fluido por estado físico, Estados e Tubos no Vulkan ([`26`](./26-REAVALIACAO-GRAFICA.md) §17). Falta o teste no aparelho.** Os gestos do 0.1.188 foram testados pelo proprietário ("Funcionou").
 
 > [!IMPORTANT]
 > **Tela cheia horizontal em escala: P1 (Canvas 2D) e P2 (a mesma cena no Vulkan) na `main` e no APK 0.1.186** ([`26`](./26-REAVALIACAO-GRAFICA.md) §14 e §15; próxima ação no §14 deste arquivo). Sem teste em aparelho.
@@ -220,13 +217,13 @@ Formalizadas em [`05-DECISOES-TECNICAS.md`](./05-DECISOES-TECNICAS.md) (ADR-001 
 
 ## 14. Próxima Ação Exata
 
-**Pedir autorização ao proprietário para publicar o fluido novo (PR 180, APK previsto 0.1.190).** A autorização "Programar no Vulkan" não incluiu publicar nem gerar APK.
+**Testar o fluido novo no S25 Ultra, com o APK oficial 0.1.190**, publicado com autorização do proprietário.
 
 Para quem assumir:
 
-1. Ler este arquivo e o [`26`](./26-REAVALIACAO-GRAFICA.md) §16 e §17. Conferir `git fetch`, `git log` e a CI do PR 180.
-2. Conferir o número do próximo APK em `apk.yml` e acertar `src/ui/novidades.ts` se outra frente tiver publicado antes.
-3. Depois de publicado, conferir no aparelho: FPS e calor com o circuito inteiro e de perto, botões Estados e Tubos, legenda, deslize entre etapas, botão Voltar e troca de cenário com a legenda aberta.
+1. Ler este arquivo e o [`26`](./26-REAVALIACAO-GRAFICA.md) §16 e §17. Conferir `git fetch` e `git log`.
+2. Conferir no aparelho: FPS e calor com o circuito inteiro e de perto, botões Estados e Tubos, legenda, deslize entre etapas, botão Voltar e troca de cenário com a legenda aberta.
+3. Corrigir o que ele relatar. Outra publicação pede nova autorização.
 
 Decidido por ele: equipamentos em escala; hermético como **opção selecionável**, sem mudar os perfis da BCCT; sem CFD nem motor científico novo.
 

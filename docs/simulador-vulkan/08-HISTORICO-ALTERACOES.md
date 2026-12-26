@@ -656,3 +656,13 @@ O proprietário autorizou só a análise documental e geométrica do Maneurop MT
 - **Verificado:** `ctest` 10/10 (com testes novos do caminho, da câmera e do acompanhamento), testes e lint do Android, compilação nativa, `npm test`, `npm run build` e HTML offline; imagens do motor nos sete cenários e vídeo de trechos, no computador.
 - **Não verificado:** nada rodou em celular. Botões e legenda nativos só compilam e passam nos testes de unidade; FPS, consumo e calor não foram medidos.
 - **Próximo passo:** autorização do proprietário para publicar o APK (previsto 0.1.190) e teste no S25 Ultra.
+
+---
+
+## [Publicação do APK 0.1.190] — 2026-12-26
+
+- **Autorização do proprietário:** "Publicar 0.1.190". PR 180 incorporado na `main` (`bdd3ce6`).
+- **Conteúdo:** fluido por estado físico, botões Estados e Tubos na tela cheia em Vulkan.
+- **Verificado:** CI aprovada; montagem 190 aprovada; APK baixado e conferido (`versionCode` 190, mesma assinatura do 189, sombreador e funções nativas novas presentes).
+- **Não verificado:** uso no celular, FPS, consumo e calor.
+- **Próximo passo:** teste do proprietário no S25 Ultra. Outra publicação pede nova autorização.
