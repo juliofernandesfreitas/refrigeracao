@@ -233,8 +233,9 @@ void main() {
         oculto = cor.a <= 0.0;
     }
     if ((marcas & ALVO) != 0) {  // anel em volta do ponto acompanhado
-        geom = vec4(pc.extra.zw, vec2(0.0194 * pc.extra.x + 0.008));
-        meta.yz = vec2(geom.z, max(0.0012, 2.5 / pc.view.z));
+        // Com o circuito inteiro na tela o anel nao encolhe alem do que o dedo enxerga.
+        geom = vec4(pc.extra.zw, vec2(max(0.0194 * pc.extra.x + 0.008, 0.024 * min(pc.view.x, pc.view.y) / pc.view.z)));
+        meta.yz = vec2(geom.z, max(0.0012, 4.0 / pc.view.z));
         cor.a = 0.9;
         oculto = pc.extra.z < 0.0;
     }

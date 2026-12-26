@@ -12,7 +12,7 @@ import android.widget.LinearLayout
 import android.widget.TextView
 
 /** Legenda do ponto mostrado: o estado, por que muda e quanto e liquido ou vapor. So a thread de interface. */
-internal class PainelEstados(activity: Activity, botoes: List<View>) : LinearLayout(activity) {
+internal class PainelEstados(activity: Activity, botoes: List<View>, private val curto: Boolean = false) : LinearLayout(activity) {
     private val titulo = texto(16f, Color.WHITE, true)
     private val explicacao = texto(13f, 0xFFE2E8F0.toInt()).apply {
         minLines = 2
@@ -20,7 +20,7 @@ internal class PainelEstados(activity: Activity, botoes: List<View>) : LinearLay
     }
     private val liquido = View(activity)
     private val vapor = View(activity)
-    private val parcela = texto(12f, 0xFFCBD5E1.toInt())
+    private val parcela = if (curto) texto(16f, Color.WHITE, true) else texto(12f, 0xFFCBD5E1.toInt())
     private var trecho: TrechoEstado? = null
     private var porcento = -1
 
@@ -38,7 +38,7 @@ internal class PainelEstados(activity: Activity, botoes: List<View>) : LinearLay
             addView(titulo, LayoutParams(0, JUSTO, 1f))
             for (b in botoes) addView(b)
         }, LayoutParams(CHEIO, JUSTO))
-        addView(explicacao, LayoutParams(CHEIO, JUSTO).apply { rightMargin = dp(8) })
+        if (!curto) addView(explicacao, LayoutParams(CHEIO, JUSTO).apply { rightMargin = dp(8) })
         addView(LinearLayout(activity).apply {
             addView(liquido, LayoutParams(0, CHEIO, 1f))
             addView(vapor, LayoutParams(0, CHEIO, 1f))
@@ -49,6 +49,7 @@ internal class PainelEstados(activity: Activity, botoes: List<View>) : LinearLay
     fun mostrar(novo: TrechoEstado, porcentoLiquido: Int) {
         if (novo != trecho) {
             trecho = novo
+            porcento = -1  // o lado de pressao tambem vai no texto da parcela
             titulo.text = novo.titulo
             explicacao.text = novo.texto
             liquido.setBackgroundColor(if (novo.alta) 0xFFE61A1A.toInt() else 0xFF2161FA.toInt())
@@ -58,7 +59,9 @@ internal class PainelEstados(activity: Activity, botoes: List<View>) : LinearLay
         porcento = porcentoLiquido
         liquido.layoutParams = LayoutParams(0, CHEIO, porcento.toFloat())
         vapor.layoutParams = LayoutParams(0, CHEIO, 100f - porcento)
-        parcela.text = "Líquido $porcento% · Vapor ${100 - porcento}% em massa, do modelo do app. Ondas, bolhas, gotas e setas de calor são ilustrativas."
+        val partes = "Líquido $porcento% · Vapor ${100 - porcento}% em massa"
+        parcela.text = if (curto) "$partes · ${if (novo.alta) "alta" else "baixa"} pressão"
+                       else "$partes, do modelo do app. Ondas, bolhas, gotas e setas de calor são ilustrativas."
     }
 
     private fun texto(tamanho: Float, cor: Int, negrito: Boolean = false) = TextView(context).apply {

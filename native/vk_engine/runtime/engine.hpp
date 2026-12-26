@@ -256,7 +256,8 @@ private:
     /** Move o ponto mostrado e leva a camera ate ele; as setas de calor aparecem e somem aos poucos. */
     void stepFlow(float seconds, float fluidSeconds);
     void leaveFlow();
-    [[nodiscard]] bool flowMoving() const { return flowCamera_ || flowLook_.heat != (flowAt_ >= 0.0F ? 1.0F : 0.0F); }
+    [[nodiscard]] bool flowMoving() const { return flowCamera_ || flowLook_.heat != heatTarget(); }
+    [[nodiscard]] float heatTarget() const { return flowAt_ >= 0.0F && flowArrows_ ? 1.0F : 0.0F; }
     /** Aplica a area livre, se ela for da janela atual (no giro, uma chega antes da outra). */
     void applyViewport();
     bool waitForSlot();
@@ -355,6 +356,7 @@ private:
     bool flowFollow_ = false;   // acompanha a porcao do fluido
     bool flowCamera_ = false;   // a camera ainda vai ate o ponto
     bool flowHeld_ = false;     // nenhum gesto levou a camera embora
+    bool flowArrows_ = false;   // setas de calor: so nos estados, nao no ponto tocado
     Clock::time_point lastFlow_{};
     Viewport activeViewport_;
     Clock::time_point lastMotion_{};

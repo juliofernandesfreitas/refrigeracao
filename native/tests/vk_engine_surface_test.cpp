@@ -853,6 +853,33 @@ void flowIsShown() {
     CHECK(engine.flowPosition() < 0.0F && engine.failureReason().empty());
 }
 
+// Toque no tubo: marca o ponto, sem escolher peca e sem mover a camera; no canto vazio o ponto sai.
+void tapOnTube() {
+    const auto scene = scaleScene();
+    runtime::EngineConfig c = sceneConfig();
+    c.scene = scene;
+    Engine engine(std::move(c));
+    engine.setResumed(true);
+    CHECK(attach(engine, headlessSurface, {1782, 822}));
+    CHECK(advances(engine));
+    float at = 0.0F;
+    render2d::FlowPoint p;
+    for (at = 0.3F; at < render2d::flowLength(*scene); at += 0.05F) {
+        p = render2d::flowPoint(*scene, at);
+        if (render2d::partName(*scene, render2d::partAt(*scene, p.x, p.y, 0.0F)) == "evaporador") break;
+    }
+    CHECK(at < render2d::flowLength(*scene));
+    const auto [sx, sy] = onScreen(engine, *scene, p.x, p.y, 1782.0F, 822.0F);
+    engine.tap(sx, sy);
+    CHECK(waitFor([&] { return engine.flowPosition() >= 0.0F; }));
+    const render2d::FlowPoint q = render2d::flowPoint(*scene, engine.flowPosition());
+    CHECK(std::hypot(q.x - p.x, q.y - p.y) < 0.02F);
+    CHECK(advances(engine));
+    CHECK(engine.selection().empty() && engine.view().zoom == 1.0F);
+    engine.tap(1.0F, 1.0F);
+    CHECK(waitFor([&] { return engine.flowPosition() < 0.0F; }));
+}
+
 // Deslize: passa de peca pelo caminho do refrigerante, volta ao inteiro, e vira inercia com a camera levada a mao.
 void swipeWalksTheCircuit() {
     const auto scene = scaleScene();
@@ -1035,6 +1062,7 @@ int main() {
     scaleSceneApproaches();
     swipeWalksTheCircuit();
     flowIsShown();
+    tapOnTube();
     layeredViewKeepsTheCircuit();
     layeredViewOpenedInBackground();
     pocIgnoresSelection();

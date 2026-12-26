@@ -42,6 +42,8 @@ internal class ControlesEscala(
         fun mostrarEstado(mm: Float, seguir: Boolean)
         /** Onde esta o ponto mostrado, em mm; negativo = nenhum. */
         fun pontoMostrado(): Float
+        /** Tira o ponto marcado, sem mover a camera. */
+        fun soltarPonto()
         /** A legenda dos estados abriu, mudou de altura ou fechou (0). */
         fun legendaMudou(altura: Int)
     }
@@ -84,6 +86,10 @@ internal class ControlesEscala(
     private var ancora: View? = null
     private var legenda: PainelEstados? = null
     private var seguindo = false
+    /** A faixa mostra o ponto que a pessoa tocou no tubo, e nao uma etapa dos estados. */
+    private var pontual = false
+    private var escondido = false
+    private val abrirMenu = botao("▼ Menu") { esconderMenu(false) }.apply { contentDescription = "Mostrar o menu" }
     private var grossura = 1f
     private val lerPonto = Runnable { atualizarLegenda() }
     private var gas = true
@@ -113,6 +119,7 @@ internal class ControlesEscala(
             })
             addView(botao("Gestos") { alternarAjuda() })
             addView(botao("Sair") { saida.sair() })
+            addView(botao("▲ Esconder") { esconderMenu(true) }.apply { contentDescription = "Esconder o menu" })
         }
         // Letra grande ou tela pequena: as escolhas rolam para o lado, e "Sair" continua a vista.
         val rolavel = HorizontalScrollView(activity).apply {
@@ -133,6 +140,8 @@ internal class ControlesEscala(
         base.addView(regua, LinearLayout.LayoutParams(0, dp(48), 1.5f))
         raiz.addView(topo, FrameLayout.LayoutParams(CHEIO, JUSTO, Gravity.TOP).apply { setMargins(dp(8), dp(2), dp(8), 0) })
         raiz.addView(base, FrameLayout.LayoutParams(CHEIO, JUSTO, Gravity.BOTTOM).apply { setMargins(dp(8), 0, dp(8), dp(2)) })
+        abrirMenu.visibility = View.GONE
+        raiz.addView(abrirMenu, FrameLayout.LayoutParams(JUSTO, JUSTO, Gravity.TOP or Gravity.RIGHT).apply { setMargins(0, dp(2), dp(8), 0) })
         montarMenus()
         aplicarGrossura()
         escolhida("", false, false)
@@ -177,7 +186,60 @@ internal class ControlesEscala(
         return true
     }
 
-    val comEstados get() = legenda != null
+    /** Os estados estao abertos: o deslize passa de etapa. */
+    val comEstados get() = legenda != null && !pontual
+
+    /** Ha uma faixa embaixo (estados ou ponto tocado). */
+    val comFaixa get() = legenda != null
+
+    /** Faixa do ponto tocado no tubo; `false` = o toque nao marcou nenhum ponto. */
+    fun mostrarPonto(): Boolean {
+        val e = tela.estados ?: return false
+        val mm = saida.pontoMostrado()
+        if (mm < 0f) return false
+        seguindo = false
+        abrirFaixa(true).mostrar(e.trechoEm(mm), e.liquidoEm(mm))
+        acompanharPonto()
+        return true
+    }
+
+    private fun esconderMenu(sim: Boolean) {
+        fecharLista()
+        escondido = sim
+        mostrar(topo, !sim)
+        mostrar(base, !sim)
+        mostrar(abrirMenu, sim)
+        legenda?.let { it.layoutParams = lugarDaFaixa() }
+    }
+
+    /** Sem o menu, a faixa desce ate a borda. */
+    private fun lugarDaFaixa() = FrameLayout.LayoutParams(
+        minOf(dp(640), (raiz.width - dp(16)).coerceAtLeast(dp(280))), JUSTO, Gravity.BOTTOM or Gravity.CENTER_HORIZONTAL
+    ).apply { setMargins(0, dp(50), 0, if (escondido) dp(6) else dp(52)) }
+
+    private fun abrirFaixa(doPonto: Boolean): PainelEstados {
+        legenda?.let {
+            if (pontual == doPonto) return it
+            raiz.removeView(it)
+            legenda = null
+        }
+        pontual = doPonto
+        val botoes = if (doPonto) listOf(botaoDaLegenda("×", "Fechar") { saida.soltarPonto(); fecharEstados() }) else listOf(
+            botaoDaLegenda("‹", "Etapa anterior") { etapaVizinha(-1) },
+            botaoDaLegenda("›", "Próxima etapa") { etapaVizinha(1) },
+            botaoDaLegenda("×", "Fechar os estados") { saida.circuitoInteiro() }
+        )
+        val painel = PainelEstados(activity, botoes, doPonto)
+        legenda = painel
+        raiz.addView(painel, lugarDaFaixa())
+        painel.post { if (legenda === painel) saida.legendaMudou(painel.height) }
+        return painel
+    }
+
+    private fun acompanharPonto() {
+        raiz.removeCallbacks(lerPonto)
+        raiz.postDelayed(lerPonto, LER_PONTO_MS)
+    }
 
     private fun alternarEstados(de: View) {
         val e = tela.estados ?: return
@@ -197,21 +259,9 @@ internal class ControlesEscala(
     private fun mostrarEstado(mm: Float, seguir: Boolean) {
         val e = tela.estados ?: return
         seguindo = seguir
-        val nova = legenda == null
-        val painel = legenda ?: PainelEstados(activity, listOf(
-            botaoDaLegenda("‹", "Etapa anterior") { etapaVizinha(-1) },
-            botaoDaLegenda("›", "Próxima etapa") { etapaVizinha(1) },
-            botaoDaLegenda("×", "Fechar os estados") { saida.circuitoInteiro() }
-        )).also {
-            legenda = it
-            val largura = minOf(dp(640), (raiz.width - dp(16)).coerceAtLeast(dp(280)))
-            raiz.addView(it, FrameLayout.LayoutParams(largura, JUSTO, Gravity.BOTTOM or Gravity.CENTER_HORIZONTAL).apply { setMargins(0, dp(50), 0, dp(52)) })
-        }
-        painel.mostrar(e.trechoEm(mm), e.liquidoEm(mm))
+        abrirFaixa(false).mostrar(e.trechoEm(mm), e.liquidoEm(mm))
         saida.mostrarEstado(mm, seguir)
-        if (nova) painel.post { if (legenda === painel) saida.legendaMudou(painel.height) }
-        raiz.removeCallbacks(lerPonto)
-        raiz.postDelayed(lerPonto, LER_PONTO_MS)
+        acompanharPonto()
     }
 
     /** O motor diz onde o ponto esta; sem ponto (um toque ou o deslize encerrou), a legenda sai. */
@@ -408,6 +458,7 @@ internal class ControlesEscala(
         const val GESTOS = "Deslize para o lado: próxima peça ou anterior\n" +
             "Deslize para baixo: circuito inteiro\n" +
             "Toque na peça: aproxima e mostra as informações\n" +
+            "Toque no tubo: líquido e vapor naquele ponto\n" +
             "Dois toques: aproxima; de perto, volta ao inteiro\n" +
             "Dois dedos: zoom livre. Um dedo devagar: arrasta\n" +
             "Em Estados, o deslize passa de etapa em etapa\n\n" +
