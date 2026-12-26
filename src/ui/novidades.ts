@@ -23,7 +23,8 @@ export const NOVIDADES: readonly Novidade[] = [
       'O Simulador explica que Canvas 2D ou Vulkan vale para a tela cheia, não para o desenho da página.',
       'Atualizações mostra sempre o número do APK instalado e dá a mesma resposta que o Simulador. As telas do app aparecem pela data, para não confundir com o APK.',
       'Corrigido o botão "Baixar o APK", que aparecia grande demais no Simulador.',
-      'Não precisa instalar APK novo se o seu já for o 0.1.186 ou o 0.1.187.',
+      'Tela cheia em Vulkan, na câmara fria em escala: deslize para o lado para passar de peça em peça, no caminho do refrigerante, e para baixo para voltar ao circuito inteiro. De perto, dois toques também voltam. O botão "Gestos" mostra a lista.',
+      'Os gestos novos pedem o APK 0.1.188. O resto chega com a atualização das telas.',
     ],
   },
   {

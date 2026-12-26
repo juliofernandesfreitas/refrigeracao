@@ -258,6 +258,10 @@ REFSIM_JNI(void, nativePocDoubleTap)(JNIEnv*, jobject, jlong handle, jfloat x, j
     if (PocSession* poc = session(handle)) poc->engine->doubleTap(x, y);
 }
 
+REFSIM_JNI(void, nativePocSwipe)(JNIEnv*, jobject, jlong handle, jint step, jfloat vx, jfloat vy) {
+    if (PocSession* poc = session(handle)) poc->engine->swipe(step, vx, vy);
+}
+
 REFSIM_JNI(void, nativePocTap)(JNIEnv*, jobject, jlong handle, jfloat x, jfloat y) {
     if (PocSession* poc = session(handle)) poc->engine->tap(x, y);
 }

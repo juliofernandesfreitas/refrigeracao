@@ -111,8 +111,10 @@ class SimuladorSurfaceHost(
     private var sistema = Reserva(0, 0, 0, 0)
     private var escolhida = ""
     private var perto = false
+    private var pertoAntesDoToque = false
     private var orientacaoAntes: Int? = null
     private var barrasAntes = false
+    private val lerDeslize = Runnable { confirmarDeslize() }
     private val venceToque = Runnable { gestos?.vencerToque() }
     private var ready = false
     private var attached = false
@@ -353,6 +355,19 @@ class SimuladorSurfaceHost(
             if (parte == escala.parteAnimada) return
         }
         if (parte.isNotEmpty()) listener.onSelected(parte, vista != null)
+    }
+
+    /** O motor ja aplicou o deslize: os controles seguem a peca nova, e o cartao so continua se estava aberto. */
+    private fun confirmarDeslize() {
+        if (handle == 0L || escala == null || inspecao != null) return
+        val parte = NativeVulkanBridge.nativePocSelection(handle)
+        if (parte == escolhida) return  // virou inercia, ou ja estava no inteiro
+        val comCartao = cartao != null
+        escolhida = parte
+        perto = false
+        fecharCartao()
+        atualizarEscala()
+        if (comCartao && parte.isNotEmpty() && parte != escala.parteAnimada) listener.onSelected(parte, false)
     }
 
     /** "x" ou voltar: no circuito a moldura sai junto; na inspecao so o cartao. */
@@ -692,6 +707,7 @@ class SimuladorSurfaceHost(
         // Retirar a tela chama surfaceDestroyed. O motor termina em segundo plano, com a sua referencia da janela.
         overlay?.let { (it.parent as? ViewGroup)?.removeView(it) }
         handler.removeCallbacks(venceToque)
+        handler.removeCallbacks(lerDeslize)
         overlay = null
         cartao = null
         cartaoDados = null
@@ -892,7 +908,8 @@ class SimuladorSurfaceHost(
                 tempoToqueMs = ViewConfiguration.getDoubleTapTimeout().toLong(),
                 velocidadeMinima = config.scaledMinimumFlingVelocity.toFloat(),
                 velocidadeMaxima = config.scaledMaximumFlingVelocity.toFloat(),
-                envergaduraMinima = dp(16).toFloat()
+                envergaduraMinima = dp(16).toFloat(),
+                deslizeMinimo = dp(48).toFloat()
             ),
             object : GestosCircuito.Saida {
                 override fun parar() {
@@ -905,13 +922,25 @@ class SimuladorSurfaceHost(
                 override fun lancar(vx: Float, vy: Float) {
                     if (handle != 0L) NativeVulkanBridge.nativePocFling(handle, vx, vy)
                 }
+                override fun deslizar(passo: Int, vx: Float, vy: Float) {
+                    if (handle == 0L) return
+                    NativeVulkanBridge.nativePocSwipe(handle, passo, vx, vy)
+                    if (escala == null) return
+                    controlesEscala?.fecharLista()
+                    handler.removeCallbacks(lerDeslize)
+                    handler.postDelayed(lerDeslize, ESPERA_DESLIZE_MS)
+                }
                 override fun duploToque(x: Float, y: Float) {
+                    // Ja de perto antes do primeiro toque: o duplo volta, em vez de ampliar mais.
+                    if (escala != null && pertoAntesDoToque) return verInteiro()
                     if (handle != 0L) NativeVulkanBridge.nativePocDoubleTap(handle, x, y)
                     cameraMexida()
                 }
                 override fun tocar(x: Float, y: Float) {
                     if (handle == 0L || scene == null) return
                     controlesEscala?.fecharLista()
+                    pertoAntesDoToque = perto || escolhida.isNotEmpty()
+                    perto = false  // o toque escolhe uma peca ou volta ao inteiro
                     toqueX = x
                     toqueY = y
                     NativeVulkanBridge.nativePocTap(handle, x, y)
@@ -1007,6 +1036,8 @@ class SimuladorSurfaceHost(
         private const val TAG_METRICS = "RefSimMedidas"
         private const val MAX_DEDOS = 10
         private const val FOLGA_CONFIRMAR_MS = 30L
+        /** Tempo para o motor aplicar o deslize antes de ler a peca nova. */
+        const val ESPERA_DESLIZE_MS = 60L
 
         // EngineState em engine.hpp.
         private const val STATE_IDLE = 0

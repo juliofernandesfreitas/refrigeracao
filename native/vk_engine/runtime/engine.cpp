@@ -119,6 +119,9 @@ void Engine::transform(float dx, float dy, float factor, float focusX, float foc
 void Engine::fling(float vx, float vy) { send({Input::Kind::Fling, vx, vy, 0.0F, 0.0F, 0.0F}); }
 void Engine::stopMotion() { send({Input::Kind::Stop, 0.0F, 0.0F, 0.0F, 0.0F, 0.0F}); }
 void Engine::doubleTap(float x, float y) { send({Input::Kind::DoubleTap, x, y, 0.0F, 0.0F, 0.0F}); }
+void Engine::swipe(int step, float vx, float vy) {
+    send({Input::Kind::Swipe, static_cast<float>(step), vx, vy, 0.0F, 0.0F});
+}
 void Engine::resetView() { send({Input::Kind::Reset, 0.0F, 0.0F, 0.0F, 0.0F, 0.0F}); }
 
 void Engine::tap(float x, float y) { send({Input::Kind::Tap, x, y, 0.0F, 0.0F, 0.0F}); }
@@ -174,6 +177,9 @@ void Engine::applyInputs() {
         }
         motion_.stop();  // qualquer comando novo substitui o movimento em curso
         if (input.kind != Input::Kind::Opacity) onSelection_ = false;
+        if (input.kind == Input::Kind::Stop) swipeReady_ = framed_ || camera_.zoom() <= kFramedZoom;
+        else if (input.kind == Input::Kind::Transform || input.kind == Input::Kind::DoubleTap) framed_ = false;
+        else if (input.kind == Input::Kind::Tap || input.kind == Input::Kind::Deselect || input.kind == Input::Kind::Reset) framed_ = true;
         switch (input.kind) {
             case Input::Kind::Transform: camera_.transform(input.a, input.b, input.c, input.d, input.e); break;
             case Input::Kind::Fling: motion_.fling(input.a, input.b); break;
@@ -200,6 +206,18 @@ void Engine::applyInputs() {
                 approachSelection();
                 break;
             case Input::Kind::Reset: motion_.reset(camera_); break;
+            case Input::Kind::Swipe: {
+                if (!swipeReady_ || !shownScene_ || !shownScene_->approach) {
+                    motion_.fling(input.b, input.c);
+                    break;
+                }
+                beforeTap_.clear();
+                choose(input.a == 0.0F ? std::string{}
+                                       : std::string(render2d::tourNeighbor(*shownScene_, selected_, input.a > 0.0F ? 1 : -1)));
+                approachSelection();
+                framed_ = true;
+                break;
+            }
             case Input::Kind::Mechanism:
             case Input::Kind::Stop: continue;  // nada mudou na tela
             case Input::Kind::Opacity: {
@@ -723,6 +741,7 @@ bool Engine::recreate(std::string& error) {
             shownScene_ = wanted;
             motion_.stop();
             onSelection_ = false;
+            framed_ = swipeReady_ = true;
             camera_.setWorld(wanted->width, wanted->height);
         }
         if (wanted) renderer_ = std::make_unique<render2d::SceneRenderer>(composed(*wanted));

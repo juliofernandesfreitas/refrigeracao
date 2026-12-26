@@ -20,6 +20,12 @@ class GestosCircuitoTest {
         override fun lancar(vx: Float, vy: Float) {
             lancamentos += floatArrayOf(vx, vy)
         }
+        val deslizes = mutableListOf<Int>()
+        val velocidadesDoDeslize = mutableListOf<FloatArray>()
+        override fun deslizar(passo: Int, vx: Float, vy: Float) {
+            deslizes += passo
+            velocidadesDoDeslize += floatArrayOf(vx, vy)
+        }
         override fun duploToque(x: Float, y: Float) {
             duplos += floatArrayOf(x, y)
         }
@@ -37,7 +43,8 @@ class GestosCircuitoTest {
     private val gestos = GestosCircuito(
         GestosCircuito.Limites(
             folgaToque = 10f, folgaDuplo = 50f, tempoToqueMs = 300L,
-            velocidadeMinima = 50f, velocidadeMaxima = 8000f, envergaduraMinima = 20f
+            velocidadeMinima = 50f, velocidadeMaxima = 8000f, envergaduraMinima = 20f,
+            deslizeMinimo = 48f
         ),
         registro
     )
@@ -125,7 +132,18 @@ class GestosCircuitoTest {
     fun soltarEmMovimentoLancaNaVelocidadeDoDedo() {
         val t = arrasto(0)
         gestos.soltar(260f, 100f, t + 5)
-        igual(floatArrayOf(2000f, 0f), registro.lancamentos.single())
+        // Rapido e reto: chega como deslize, com a velocidade para o motor lancar se nao houver para onde navegar.
+        igual(floatArrayOf(2000f, 0f), registro.velocidadesDoDeslize.single())
+        assertTrue(registro.lancamentos.isEmpty())
+    }
+
+    @Test
+    fun arrastoLongoSoLancaNaVelocidadeDoDedo() {
+        gestos.baixar(100f, 100f, 0)
+        for (i in 1..60) mover(i * 10L, 100f + i * 10f, 100f)
+        gestos.soltar(700f, 100f, 605)
+        igual(floatArrayOf(1000f, 0f), registro.lancamentos.single())
+        assertTrue(registro.deslizes.isEmpty())
     }
 
     @Test
@@ -133,6 +151,7 @@ class GestosCircuitoTest {
         val t = arrasto(0)
         gestos.soltar(260f, 100f, t + 100)
         assertTrue(registro.lancamentos.isEmpty())
+        assertTrue(registro.deslizes.isEmpty())
     }
 
     @Test
@@ -142,6 +161,7 @@ class GestosCircuitoTest {
         gestos.soltar(260f, 100f, 90)
         mover(100, 500f, 500f)
         assertTrue(registro.lancamentos.isEmpty())
+        assertTrue(registro.deslizes.isEmpty())
         assertTrue(registro.duplos.isEmpty())
         assertEquals(7, registro.transformacoes.size)  // so o que o arrasto ja tinha feito
     }
@@ -156,6 +176,7 @@ class GestosCircuitoTest {
         mover(40, 0f, 100f)
         gestos.soltar(0f, 100f, 45)
         assertTrue(registro.lancamentos.isEmpty())
+        assertTrue(registro.deslizes.isEmpty())
     }
 
     @Test
@@ -251,6 +272,41 @@ class GestosCircuitoTest {
         gestos.cancelar()
         gestos.vencerToque()
         assertEquals(listOf("tocar 100,100", "confirmar"), registro.escolhas)
+    }
+
+    private fun traco(dx: Float, dy: Float, duracao: Long) {
+        gestos.baixar(400f, 300f, 0)
+        for (i in 1..10) mover(duracao * i / 10, 400f + dx * i / 10, 300f + dy * i / 10)
+        gestos.soltar(400f + dx, 300f + dy, duracao)
+    }
+
+    @Test
+    fun deslizeRapidoERetoNavega() {
+        traco(-160f, 10f, 150)
+        traco(160f, 10f, 150)
+        traco(5f, 160f, 150)
+        assertEquals(listOf(1, -1, 0), registro.deslizes)
+        assertTrue(registro.lancamentos.isEmpty())
+    }
+
+    @Test
+    fun diagonalDevagarCurtoOuParaCimaSoLanca() {
+        traco(-160f, 140f, 150)
+        traco(-160f, 0f, 900)
+        traco(-40f, 0f, 100)
+        traco(0f, -160f, 150)
+        assertTrue(registro.deslizes.isEmpty())
+        assertEquals(4, registro.lancamentos.size)
+    }
+
+    @Test
+    fun depoisDaPincaODeslizeNaoNavega() {
+        gestos.baixar(100f, 100f, 0)
+        dedos(5, 100f, 100f, 300f, 100f)
+        dedos(20, 100f, 100f)
+        for (i in 1..10) mover(20L + i * 20, 100f - i * 20, 100f)
+        gestos.soltar(-100f, 100f, 220)
+        assertTrue(registro.deslizes.isEmpty())
     }
 
     @Test

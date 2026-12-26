@@ -807,6 +807,64 @@ void scaleSceneApproaches() {
     CHECK(engine.failureReason().empty());
 }
 
+// Deslize: passa de peca pelo caminho do refrigerante, volta ao inteiro, e vira inercia com a camera levada a mao.
+void swipeWalksTheCircuit() {
+    const auto scene = scaleScene();
+    CHECK(render2d::tourNeighbor(*scene, "", 1) == "compressor");
+    CHECK(render2d::tourNeighbor(*scene, "", -1) == "evaporador");
+    CHECK(render2d::tourNeighbor(*scene, "linha_succao", 1) == "compressor");
+    runtime::EngineConfig c = sceneConfig();
+    c.scene = scene;
+    Engine engine(std::move(c));
+    engine.setResumed(true);
+    CHECK(attach(engine, headlessSurface, {1782, 822}));
+    CHECK(advances(engine));
+    // Como o dedo faz: encosta, arrasta um pouco e solta depressa.
+    auto swipe = [&](int step, float dx, float dy) {
+        engine.stopMotion();
+        engine.pan(dx, dy);
+        engine.swipe(step, dx * 10.0F, dy * 10.0F);
+    };
+    auto at = [&](const char* id) {
+        const auto [x, y] = areaCenter(*scene, id);
+        return waitFor([&, x = x, y = y] {
+            const runtime::ViewState v = engine.view();
+            return v.zoom > 1.3F && std::fabs(v.x - x) < 0.25F && std::fabs(v.y - y) < 0.25F;
+        });
+    };
+    for (const char* id : {"compressor", "condensador", "tanque_liquido", "filtro_secador", "visor_liquido", "solenoide",
+                           "expansao", "evaporador", "compressor"}) {
+        swipe(1, -160.0F, 4.0F);
+        CHECK(selects(engine, id));
+        if (std::string_view(id) == "tanque_liquido" || std::string_view(id) == "visor_liquido") CHECK(at(id));
+    }
+    swipe(-1, 160.0F, 0.0F);
+    CHECK(selects(engine, "evaporador"));
+    swipe(-1, 160.0F, 0.0F);
+    CHECK(selects(engine, "expansao"));
+
+    // A pessoa levou a camera a mao: o deslize move, nao troca de peca.
+    engine.stopMotion();
+    engine.pan(-40.0F, 0.0F);
+    swipe(1, -160.0F, 0.0F);
+    CHECK(engine.waitCommands(5s));
+    CHECK(advances(engine));
+    CHECK(engine.selection() == "expansao" && engine.view().zoom > 1.3F);
+
+    // Um toque enquadra de novo; para baixo volta ao circuito inteiro.
+    {
+        const auto [x, y] = areaCenter(*scene, "expansao");
+        const auto [sx, sy] = onScreen(engine, *scene, x, y, 1782.0F, 822.0F);
+        engine.tap(sx, sy);
+    }
+    CHECK(waitFor([&] { return !engine.selection().empty(); }));
+    CHECK(advances(engine));
+    swipe(0, 0.0F, 160.0F);
+    CHECK(selects(engine, ""));
+    CHECK(waitFor([&] { return engine.view().zoom == 1.0F; }));
+    CHECK(engine.rendererBuilds() == 1 && engine.failureReason().empty());
+}
+
 // 2B.4-B: a vista em camadas e uma inspecao com imagens e escolha propria; o circuito volta como estava.
 void layeredViewKeepsTheCircuit() {
     const auto base = loadScene("cena_referencia.bin");
@@ -929,6 +987,7 @@ int main() {
     selectionFollowsTheTap();
     detailViewKeepsTheCircuitFraming();
     scaleSceneApproaches();
+    swipeWalksTheCircuit();
     layeredViewKeepsTheCircuit();
     layeredViewOpenedInBackground();
     pocIgnoresSelection();

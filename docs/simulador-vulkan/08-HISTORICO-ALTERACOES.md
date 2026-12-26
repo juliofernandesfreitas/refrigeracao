@@ -608,3 +608,14 @@ O proprietário autorizou só a análise documental e geométrica do Maneurop MT
 - **Verificado:** testes novos com a montagem do vídeo e com a comparação Atualizações × Simulador (falhavam antes); `npm test` 1365/1365; `npm run build`; no Chromium, com a montagem do vídeo, abrem a câmara fria em escala e "Minha montagem", e a montagem salva não muda.
 - **Não verificado:** a tela em escala em Vulkan no celular; a nova tela Atualizações no Android.
 - **Próximo passo:** publicar como 0.1.188 só com autorização. São mudanças de tela: quem tem o APK 0.1.186 ou 0.1.187 não precisa instalar outro.
+
+---
+
+## [Navegação por gestos na tela cheia em Vulkan] — 2026-12-26
+
+- **Pedido do proprietário:** navegar por gestos na tela cheia, porque a navegação "está bem ruim"; depois, mexer só no Vulkan. O Canvas 2D não mudou.
+- **Entregue (só na cena em escala):** deslize rápido para o lado passa à próxima peça ou à anterior, pelo caminho do refrigerante (compressor, condensador, tanque, filtro, visor, solenoide, expansão, evaporador), em ciclo; para baixo, volta ao circuito inteiro; dois toques de perto também voltam (antes ampliavam mais). Botão "Gestos" com a lista, que abre sozinha na primeira vez.
+- **Como funciona:** o Android reconhece o deslize (rápido, reto e com um dedo só) e o motor decide (`Engine::swipe`, `render2d::tourNeighbor`). Só navega se a câmera estava enquadrada quando o dedo encostou; levada à mão, o deslize continua sendo arrasto com inércia. A ficha acompanha a peça nova se já estava aberta.
+- **Verificado:** `ctest` 10/10, com teste novo que percorre as oito peças; testes, lint e compilação nativa do Android; `npm test` e `npm run build`.
+- **Não verificado:** nada disso rodou em celular. As distâncias e os tempos do deslize são escolhas de projeto, a ajustar pelo teste no aparelho.
+- **Próximo passo:** APK com autorização do proprietário e teste no S25 Ultra.
