@@ -18,6 +18,8 @@
 
 #include "refrigeracao/abi_version.hpp"
 #include "render2d/cena.hpp"
+#include "render2d/imagem.hpp"
+#include "render2d/vista.hpp"
 #include "runtime/engine.hpp"
 #include "vk_capabilities.hpp"
 
@@ -70,6 +72,7 @@ private:
 /** Uma PoC aberta. Acesso apenas pela thread de interface. */
 struct PocSession {
     std::shared_ptr<StateEvent> event = std::make_shared<StateEvent>();
+    std::shared_ptr<const refsim::render2d::Atlas> atlas;  // imagens do circuito em escala; as mesmas ate fechar
     std::unique_ptr<refsim::runtime::Engine> engine;
     bool attached = false;
 
@@ -93,16 +96,31 @@ std::vector<std::uint32_t> spirv(JNIEnv* env, jbyteArray bytes) {
     return words;
 }
 
-/** Cena vinda da interface (RSC1). Nulo = PoC; bytes invalidos = `false`, e nada abre. */
-bool readScene(JNIEnv* env, jbyteArray bytes, std::shared_ptr<const refsim::render2d::Scene>& out) {
-    if (bytes == nullptr) return true;
+std::vector<std::uint8_t> bytesOf(JNIEnv* env, jbyteArray bytes) {
     std::vector<std::uint8_t> data(static_cast<std::size_t>(env->GetArrayLength(bytes)));
     env->GetByteArrayRegion(bytes, 0, static_cast<jsize>(data.size()), reinterpret_cast<jbyte*>(data.data()));
+    return data;
+}
+
+/**
+ * Cena vinda da interface (RSC1). Nulo = PoC; bytes invalidos = `false`, e nada abre. A cena que usa imagens
+ * recebe `atlas`; sem ele, e recusada.
+ */
+bool readScene(JNIEnv* env, jbyteArray bytes, const std::shared_ptr<const refsim::render2d::Atlas>& atlas,
+               std::shared_ptr<const refsim::render2d::Scene>& out) {
+    if (bytes == nullptr) return true;
     auto scene = std::make_shared<refsim::render2d::Scene>();
     std::string error;
-    if (!refsim::render2d::decodeScene(data, *scene, error)) {
+    if (!refsim::render2d::decodeScene(bytesOf(env, bytes), *scene, error)) {
         __android_log_print(ANDROID_LOG_ERROR, kLogTag, "Cena recusada: %s", error.c_str());
         return false;
+    }
+    if (!scene->atlasName.empty()) {
+        if (!atlas) {
+            __android_log_print(ANDROID_LOG_ERROR, kLogTag, "Cena recusada: sem as imagens %s", scene->atlasName.c_str());
+            return false;
+        }
+        scene->atlas = atlas;
     }
     out = std::move(scene);
     return true;
@@ -124,12 +142,24 @@ std::string utf8(JNIEnv* env, jstring value) {
 
 REFSIM_JNI(jlong, nativePocCreate)
 (JNIEnv* env, jobject, jbyteArray vertex, jbyteArray fragment, jstring cachePath, jboolean validation,
- jbyteArray scene, jbyteArray sceneLandscape) {
+ jbyteArray scene, jbyteArray sceneLandscape, jbyteArray colors, jint width, jint height, jbyteArray masks,
+ jint maskWidth, jint maskHeight) {
     if (engineAlive.exchange(true)) return 0;
     try {
         auto created = std::make_unique<PocSession>();
         refsim::runtime::EngineConfig config;
-        if (!readScene(env, scene, config.scene) || !readScene(env, sceneLandscape, config.sceneLandscape)) {
+        if (colors != nullptr && masks != nullptr && width > 0 && height > 0 && maskWidth > 0 && maskHeight > 0) {
+            auto atlas = std::make_shared<refsim::render2d::Atlas>();
+            atlas->width = static_cast<std::uint32_t>(width);
+            atlas->height = static_cast<std::uint32_t>(height);
+            atlas->rgba = bytesOf(env, colors);
+            atlas->maskWidth = static_cast<std::uint32_t>(maskWidth);
+            atlas->maskHeight = static_cast<std::uint32_t>(maskHeight);
+            atlas->masks = bytesOf(env, masks);
+            if (atlas->consistent()) created->atlas = std::move(atlas);
+        }
+        if (!readScene(env, scene, created->atlas, config.scene) ||
+            !readScene(env, sceneLandscape, created->atlas, config.sceneLandscape)) {
             engineAlive = false;
             return 0;
         }
@@ -180,6 +210,25 @@ REFSIM_JNI(jboolean, nativePocSurfaceChanged)
     return JNI_TRUE;
 }
 
+/** Cena nova com a tela aberta. `false` = bytes recusados; a cena anterior fica. */
+REFSIM_JNI(jboolean, nativePocUpdateScene)
+(JNIEnv* env, jobject, jlong handle, jbyteArray scene, jbyteArray sceneLandscape) {
+    PocSession* poc = session(handle);
+    if (poc == nullptr || scene == nullptr) return JNI_FALSE;
+    try {
+        std::shared_ptr<const refsim::render2d::Scene> portrait;
+        std::shared_ptr<const refsim::render2d::Scene> landscape;
+        if (!readScene(env, scene, poc->atlas, portrait) || !readScene(env, sceneLandscape, poc->atlas, landscape)) {
+            return JNI_FALSE;
+        }
+        poc->engine->updateScene(std::move(portrait), std::move(landscape));
+        return JNI_TRUE;
+    } catch (const std::exception& ex) {
+        __android_log_print(ANDROID_LOG_ERROR, kLogTag, "Falha ao trocar a cena: %s", ex.what());
+        return JNI_FALSE;
+    }
+}
+
 REFSIM_JNI(void, nativePocSurfaceDestroyed)(JNIEnv*, jobject, jlong handle) {
     if (PocSession* poc = session(handle)) poc->detach();
 }
@@ -207,6 +256,72 @@ REFSIM_JNI(void, nativePocStopMotion)(JNIEnv*, jobject, jlong handle) {
 
 REFSIM_JNI(void, nativePocDoubleTap)(JNIEnv*, jobject, jlong handle, jfloat x, jfloat y) {
     if (PocSession* poc = session(handle)) poc->engine->doubleTap(x, y);
+}
+
+REFSIM_JNI(void, nativePocTap)(JNIEnv*, jobject, jlong handle, jfloat x, jfloat y) {
+    if (PocSession* poc = session(handle)) poc->engine->tap(x, y);
+}
+
+REFSIM_JNI(void, nativePocClearSelection)(JNIEnv*, jobject, jlong handle) {
+    if (PocSession* poc = session(handle)) poc->engine->clearSelection();
+}
+
+/** Os identificadores do modelo tecnico sao ASCII. */
+REFSIM_JNI(jstring, nativePocSelection)(JNIEnv* env, jobject, jlong handle) {
+    PocSession* poc = session(handle);
+    return env->NewStringUTF(poc != nullptr ? poc->engine->selection().c_str() : "");
+}
+
+REFSIM_JNI(jboolean, nativePocOpenDetail)
+(JNIEnv* env, jobject, jlong handle, jbyteArray scene, jbyteArray sceneLandscape) {
+    PocSession* poc = session(handle);
+    if (poc == nullptr || scene == nullptr) return JNI_FALSE;
+    try {
+        std::shared_ptr<const refsim::render2d::Scene> portrait;
+        std::shared_ptr<const refsim::render2d::Scene> landscape;
+        if (!readScene(env, scene, poc->atlas, portrait) || !readScene(env, sceneLandscape, poc->atlas, landscape)) {
+            return JNI_FALSE;
+        }
+        poc->engine->openDetail(std::move(portrait), std::move(landscape));
+        return JNI_TRUE;
+    } catch (const std::exception& ex) {
+        __android_log_print(ANDROID_LOG_ERROR, kLogTag, "Falha ao abrir a inspecao: %s", ex.what());
+        return JNI_FALSE;
+    }
+}
+
+REFSIM_JNI(jboolean, nativePocOpenView)
+(JNIEnv* env, jobject, jlong handle, jbyteArray manifest, jbyteArray color, jbyteArray ids) {
+    PocSession* poc = session(handle);
+    if (poc == nullptr || manifest == nullptr || color == nullptr || ids == nullptr) return JNI_FALSE;
+    try {
+        auto view = std::make_shared<refsim::render2d::Scene>();
+        std::string error;
+        if (!refsim::render2d::decodeView(bytesOf(env, manifest), bytesOf(env, color), bytesOf(env, ids), *view, error)) {
+            __android_log_print(ANDROID_LOG_ERROR, kLogTag, "Vista recusada: %s", error.c_str());
+            return JNI_FALSE;
+        }
+        poc->engine->openDetail(std::move(view), nullptr);
+        return JNI_TRUE;
+    } catch (const std::exception& ex) {
+        __android_log_print(ANDROID_LOG_ERROR, kLogTag, "Falha ao abrir a vista: %s", ex.what());
+        return JNI_FALSE;
+    }
+}
+
+REFSIM_JNI(void, nativePocSetLayerOpacity)(JNIEnv*, jobject, jlong handle, jint role, jfloat opacity) {
+    PocSession* poc = session(handle);
+    if (poc != nullptr && role >= 0) poc->engine->setLayerOpacity(static_cast<std::uint32_t>(role), opacity);
+}
+
+/** Compressor animado da cena em escala: voltas por segundo e o que se mostra dentro dele. */
+REFSIM_JNI(void, nativePocSetMechanism)
+(JNIEnv*, jobject, jlong handle, jfloat turnsPerSecond, jboolean gas, jboolean oil) {
+    if (PocSession* poc = session(handle)) poc->engine->setMechanism(turnsPerSecond, gas == JNI_TRUE, oil == JNI_TRUE);
+}
+
+REFSIM_JNI(void, nativePocCloseDetail)(JNIEnv*, jobject, jlong handle) {
+    if (PocSession* poc = session(handle)) poc->engine->closeDetail();
 }
 
 REFSIM_JNI(void, nativePocResetView)(JNIEnv*, jobject, jlong handle) {

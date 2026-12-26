@@ -37,6 +37,15 @@ public:
         reset();
     }
 
+    /** Cena trocada com a tela aberta: enquadrado continua enquadrado; senao, mesmo zoom e mesmo ponto no meio. */
+    void changeWorld(float width, float height) {
+        if (!(width > 0.0F) || !(height > 0.0F) || (width == worldW_ && height == worldH_)) return;
+        worldW_ = width;
+        worldH_ = height;
+        if (framed_) reset();
+        else clampCenter();
+    }
+
     /** Janela nova (abertura ou giro): enquadrado continua enquadrado; senao, mesmo zoom e mesmo ponto no meio. */
     void resize(float width, float height) {
         if (!(width > 0.0F) || !(height > 0.0F) || (width == width_ && height == height_)) return;
@@ -97,6 +106,12 @@ public:
         const float s = scale();
         const Point2 a = anchor();
         return {(x - a.x) / s + cx_, (y - a.y) / s + cy_};
+    }
+
+    /** Zoom em que uma caixa `w` x `h` do mundo ocupa estas fracoes da area livre. */
+    [[nodiscard]] float zoomToFit(float w, float h, float fractionX, float fractionY) const {
+        const float whole = std::min(areaWidth() / worldW_, areaHeight() / worldH_);
+        return std::min(areaWidth() * fractionX / w, areaHeight() * fractionY / h) / whole;
     }
 
     /** Centraliza e restaura o enquadramento. */

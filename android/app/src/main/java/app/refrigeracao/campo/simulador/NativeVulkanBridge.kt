@@ -22,7 +22,7 @@ object NativeVulkanBridge {
     const val EXPECTED_ABI_VERSION: Int = 1
     const val STAGE: String = "V0.1-parte3-recuperacao"
     /** Igual a VERSAO_CENA (cenaVulkan.ts) e a cena.hpp. */
-    const val SCENE_VERSION: Int = 2
+    const val SCENE_VERSION: Int = 4
 
     val isLibraryLoaded: Boolean
     val loadError: String?
@@ -59,6 +59,7 @@ object NativeVulkanBridge {
     @JvmStatic
     private external fun nativeDetectCapabilitiesJson(): String
 
+    // As imagens do circuito em escala (ImagensEscala) valem para todas as cenas ate fechar; nulas sem ele.
     // PoC 2D: chamadas apenas pela thread de interface, atraves do SimuladorSurfaceHost.
     @Keep
     @JvmStatic
@@ -68,12 +69,23 @@ object NativeVulkanBridge {
         cachePath: String,
         validation: Boolean,
         scene: ByteArray?,
-        sceneLandscape: ByteArray?
+        sceneLandscape: ByteArray?,
+        colors: ByteArray?,
+        width: Int,
+        height: Int,
+        masks: ByteArray?,
+        maskWidth: Int,
+        maskHeight: Int
     ): Long
 
     @Keep
     @JvmStatic
     external fun nativePocSurfaceChanged(handle: Long, surface: Surface, width: Int, height: Int): Boolean
+
+    /** Troca a cena sem recriar o motor. `false` = bytes recusados; fica a anterior. */
+    @Keep
+    @JvmStatic
+    external fun nativePocUpdateScene(handle: Long, scene: ByteArray, sceneLandscape: ByteArray?): Boolean
 
     @Keep
     @JvmStatic
@@ -104,6 +116,32 @@ object NativeVulkanBridge {
 
     @Keep
     @JvmStatic
+    /** Toque simples: o motor escolhe a peca sob o ponto e desenha a moldura. */
+    external fun nativePocTap(handle: Long, x: Float, y: Float)
+    external fun nativePocClearSelection(handle: Long)
+
+    /** Identificador da peca escolhida; vazio = nenhuma. */
+    external fun nativePocSelection(handle: Long): String
+
+    /** Cena de inspecao de uma peca; `false` = bytes recusados. */
+    external fun nativePocOpenDetail(handle: Long, scene: ByteArray, sceneLandscape: ByteArray?): Boolean
+    external fun nativePocCloseDetail(handle: Long)
+
+    /** Vista em camadas (manifesto, atlas pre-multiplicado e mapa de identificacao); `false` = recusada. */
+    @Keep
+    @JvmStatic
+    external fun nativePocOpenView(handle: Long, manifest: ByteArray, color: ByteArray, ids: ByteArray): Boolean
+
+    /** Opacidade (0 a 1) das camadas de um papel da vista. */
+    @Keep
+    @JvmStatic
+    external fun nativePocSetLayerOpacity(handle: Long, role: Int, opacity: Float)
+
+    /** Compressor animado da cena em escala: voltas por segundo, e se o refrigerante e o oleo aparecem. */
+    @Keep
+    @JvmStatic
+    external fun nativePocSetMechanism(handle: Long, turnsPerSecond: Float, gas: Boolean, oil: Boolean)
+
     external fun nativePocDoubleTap(handle: Long, x: Float, y: Float)
 
     /** Centraliza e restaura o enquadramento. */

@@ -1,0 +1,61 @@
+/** O que a tela cheia em Vulkan recebe: a cena em escala e os menus e velocidades dos controles nativos. */
+import {
+  compressor as montarCompressor, type AcessoriosComerciais, type CircuitDiagramState, type DiagnosticScenarioId,
+} from '../../../core/simulador';
+import { RPS_MAX, RPS_MIN, RPS_PADRAO, VELOCIDADES } from '../escala/mtz80/cinematica';
+import type { EscolhaCompressor } from '../escala/telaEscala';
+import { circuitoDoExplorador, type EstadoSimulador } from '../SimulatorViewModel';
+import { montarCenaEscala } from './cenaEscala';
+import { codificarCena, paraBase64 } from './cenaVulkan';
+import type { MenuVulkan, PedidoSimuladorVulkan } from './ponteVulkan';
+
+export const COMPRESSORES_EM_ESCALA = Object.freeze([
+  Object.freeze({ id: 'hermetico' as const, nome: 'Hermético' }), Object.freeze({ id: 'semi_hermetico' as const, nome: 'Semi-hermético' }),
+]);
+
+/** O circuito com o compressor escolhido para o desenho. O perfil da câmara fria não muda. */
+export function estadoEmEscala(vm: EstadoSimulador, escolha: EscolhaCompressor): CircuitDiagramState {
+  return circuitoDoExplorador(escolha === 'hermetico' ? { ...vm, compressor: montarCompressor('alternativo', 'hermetico') } : vm);
+}
+
+export interface EscalaVulkan {
+  readonly compressor: EscolhaCompressor;
+  readonly cenarios: readonly { readonly id: DiagnosticScenarioId; readonly nome: string }[];
+  readonly aoEscolherCompressor: (c: EscolhaCompressor) => void;
+  readonly aoEscolherCenario: (id: DiagnosticScenarioId) => void;
+}
+
+/** Aplica a escolha feita num menu nativo; o que não estiver nas opções é ignorado. */
+export function aplicarEscolha(e: EscalaVulkan, menu: string, opcao: string): void {
+  if (menu === 'compressor') {
+    const c = COMPRESSORES_EM_ESCALA.find((x) => x.id === opcao);
+    if (c) e.aoEscolherCompressor(c.id);
+  } else if (menu === 'cenario') {
+    const c = e.cenarios.find((x) => x.id === opcao);
+    if (c) e.aoEscolherCenario(c.id);
+  }
+}
+
+export function pedidoEmEscala(estado: CircuitDiagramState, acessorios: AcessoriosComerciais, escala: EscalaVulkan,
+  titulo: string, parado: boolean): PedidoSimuladorVulkan {
+  const cena = montarCenaEscala(estado, acessorios, escala.compressor);
+  const menu = (id: string, label: string, value: string, opcoes: readonly { id: string; nome: string }[]): MenuVulkan =>
+    ({ id, label, value, options: opcoes.map((o) => ({ id: o.id, name: o.nome })) });
+  return {
+    scene: paraBase64(codificarCena(cena)),
+    title: titulo,
+    fullScreen: {
+      atlas: cena.atlas ?? '',
+      menus: [
+        menu('cenario', 'Cenário', estado.cenario.id, escala.cenarios),
+        menu('compressor', 'Compressor', escala.compressor, COMPRESSORES_EM_ESCALA),
+      ],
+      speeds: VELOCIDADES.map((v) => ({ name: v.nome, speed: v.rps })),
+      speed: RPS_PADRAO,
+      minSpeed: RPS_MIN,
+      maxSpeed: RPS_MAX,
+      animatedPart: cena.compressorAnimado ? 'compressor' : '',
+      paused: parado,
+    },
+  };
+}

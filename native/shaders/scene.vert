@@ -1,18 +1,25 @@
 #version 460
 
-// Um quadrado instanciado por forma da cena: capsula (tubo), caixa (peca) ou letra.
+// Um quadrado instanciado por forma da cena: capsula (tubo), caixa (peca), letra, arco, quadrilatero, imagem ou uma
+// peca do compressor animado (tipos 6 em diante, em milimetros: mecanismo.hpp).
 layout(location = 0) in vec4 inGeom;    // capsula: a, b | caixa e letra: centro, meia largura e altura
 layout(location = 1) in vec4 inMeta;    // tipo, raio (letra: 1 = halo), borda, marcas
 layout(location = 2) in vec4 inColor;
-layout(location = 3) in vec4 inColor2;  // letra: retangulo no atlas
+layout(location = 3) in vec4 inColor2;  // letra e imagem: retangulo no atlas
 layout(location = 4) in vec4 inExtra;   // tau0, tau1, f0, f1
+layout(location = 5) in vec4 inShape;   // caixa e imagem: angulo | arco: inicio, varredura | quadrilatero: vertices 3 e 4
+layout(location = 6) in vec4 inMove;    // 1 + movimento, escala, pivo
+layout(location = 7) in vec4 inStyle;   // material, passo da hachura, 1 + parte, 0
+
+// Tabela de movimentos (src/mecanismos): 128 quadros de 8 numeros por movimento, dois vec4 por quadro.
+layout(std430, set = 0, binding = 1) readonly buffer Movimentos { vec4 quadro[]; } tabela;
 
 layout(push_constant) uniform Push {
     vec4 preRot;  // matriz 2x2 por linhas
     vec4 view;    // largura logica, altura logica, escala (px por unidade), tempo
-    vec4 camera;  // centro x, centro y, periodo dos pulsos, 0
+    vec4 camera;  // centro x, centro y, periodo dos pulsos, zoom (1 = tudo na tela)
     vec4 halo;
-    vec4 hunt;    // fim, amplitude, periodo, 0
+    vec4 hunt;    // fim, amplitude, periodo, relogio do compressor animado
 } pc;
 
 layout(location = 0) out vec2 outWorld;
@@ -22,94 +29,183 @@ layout(location = 3) flat out vec4 outMeta;
 layout(location = 4) flat out vec4 outColor;
 layout(location = 5) flat out vec4 outColor2;
 layout(location = 6) flat out vec4 outExtra;
+layout(location = 7) flat out vec4 outShape;
+layout(location = 8) flat out vec4 outStyle;
 
 const float VOLTA = 6.28318530718;
-// Marcas de movimento (MARCA em pintorCena.ts).
-const int GIRA = 4, PISTAO = 8, MANIVELA = 16, BIELA = 32, GAS = 64, VALVULA = 128, PERCURSO = 256;
+// Efeitos fixos (MARCA em pintorCena.ts). Movimento de mecanismo vem da tabela.
+const int GIRA = 4, PERCURSO = 256;
+const int TELA = 512;  // moldura de foco: raio e borda em fracao do menor lado da janela (selecao.hpp)
+const int CONTORNO = 1024;  // copia de uma imagem que so desenha a divisa da peca (selecao.hpp)
+const int FIXA = 2048;   // mesmo tamanho na tela em qualquer zoom, em volta da ancora f
+const int LONGE = 8192;  // so com o circuito inteiro na tela
+const int AMOSTRAS = 128;
+const int CAPSULA = 0, CAIXA = 1, ARCO = 3, QUADRILATERO = 4, IMAGEM = 5;
+const int FACE = 12, TUBO = 14, PONTO = 15;
 
 mat2 rotacao(float a) { return mat2(cos(a), sin(a), -sin(a), cos(a)); }
 
+vec2 emTorno(vec2 ponto, vec2 centro, mat2 giro) { return centro + giro * (ponto - centro); }
+
+/** Gira a forma inteira em torno de `pivo`; caixa e arco giram tambem em torno de si. */
+void girar(int kind, inout vec4 geom, inout vec4 shape, vec2 pivo, float angulo) {
+    mat2 giro = rotacao(angulo);
+    geom.xy = emTorno(geom.xy, pivo, giro);
+    if (kind == CAPSULA || kind == QUADRILATERO) geom.zw = emTorno(geom.zw, pivo, giro);
+    if (kind == QUADRILATERO) shape = vec4(emTorno(shape.xy, pivo, giro), emTorno(shape.zw, pivo, giro));
+    else if (kind != CAPSULA) shape.x += angulo;
+}
+
 /**
- * Movimento ciclico: tau = (rad/s, fase em ciclos). Pecas do compressor usam f = (manivela, biela) e a
- * geometria em repouso no ponto morto superior; valvula e percurso usam f = ponto e color2 = janela do ciclo.
+ * Le a tabela na fase do ciclo (tau = rad/s e fase em ciclos) e aplica: translacao, segundo ponto, giro em
+ * torno do pivo, mistura de cor e opacidade. O mesmo que valorEm() em src/mecanismos.
  */
-void mover(int marcas, int kind, inout vec4 geom, inout vec4 cor, out bool oculto) {
+void animar(int kind, inout vec4 geom, inout vec4 shape, inout vec4 cor) {
+    float x = fract(pc.view.w * inExtra.x / VOLTA + inExtra.y) * float(AMOSTRAS);
+    int i = int(x) % AMOSTRAS;
+    float t = fract(x);
+    int base = (int(inMove.x) - 1) * AMOSTRAS * 2;
+    int proximo = base + ((i + 1) % AMOSTRAS) * 2;
+    vec4 a = tabela.quadro[base + i * 2], b = tabela.quadro[proximo];
+    vec4 c = tabela.quadro[base + i * 2 + 1], d = tabela.quadro[proximo + 1];
+    vec4 passo = mix(a, b, t) * inMove.y;  // tx, ty, ex, ey
+    float angulo = d.x - c.x;
+    angulo = c.x + (angulo - VOLTA * floor(angulo / VOLTA + 0.5)) * t;
+    float mistura = mix(c.y, d.y, t);
+    float opacidade = mix(c.z, d.z, t);
+
+    geom.xy += passo.xy;
+    if (kind == CAPSULA) {
+        geom.zw += passo.xy + passo.zw;
+    } else if (kind == QUADRILATERO) {
+        geom.zw += passo.xy;
+        shape += vec4(passo.xy + passo.zw, passo.xy + passo.zw);
+    } else if (kind == ARCO) {
+        geom.zw += passo.z;
+        shape.y += passo.w / max(inMove.y, 1e-6);  // varredura e angulo: a escala do grupo nao vale
+    } else {
+        geom.zw = max(geom.zw + passo.zw, vec2(0.0));
+    }
+    if (angulo != 0.0) girar(kind, geom, shape, inMove.zw, angulo);
+    if (kind != IMAGEM) cor = mix(cor, inColor2, mistura);  // na imagem, inColor2 e o recorte
+    cor.a *= opacidade;
+}
+
+/** Vai do repouso ate f na janela color2.xy do ciclo, surgindo e sumindo (particulas e ar). */
+void percorrer(int kind, inout vec4 geom, inout vec4 shape, inout vec4 cor, out bool oculto) {
     float ciclo = fract(pc.view.w * inExtra.x / VOLTA + inExtra.y);
-    float th = ciclo * VOLTA;
-    float r = inExtra.z, L = inExtra.w;
-    float manivela = r * (1.0 - cos(th));
-    float pistao = manivela + L - sqrt(max(L * L - r * r * sin(th) * sin(th), 0.0));
     float janela = (ciclo - inColor2.x) / max(inColor2.y - inColor2.x, 1e-4);
-    oculto = false;
-    if ((marcas & PISTAO) != 0) {
-        geom.y += pistao;
-        if (kind == 0) geom.w += pistao;
+    oculto = janela < 0.0 || janela > 1.0;
+    vec2 passo = (inExtra.zw - inGeom.xy) * clamp(janela, 0.0, 1.0);
+    geom.xy += passo;
+    if (kind == CAPSULA || kind == QUADRILATERO) geom.zw += passo;
+    if (kind == QUADRILATERO) shape += vec4(passo, passo);
+    cor.a *= smoothstep(0.0, 0.18, janela) * (1.0 - smoothstep(0.75, 1.0, janela));
+}
+
+/** Peca do compressor animado: lugar em milimetros (x a partir do eixo, altura a partir da base) levado ao mundo. */
+void mecanismo(int kind, vec2 corner) {
+    vec2 m = mix(inGeom.xy, inGeom.zw, corner);
+    outUv = corner;
+    if (kind == FACE) {  // meio pixel a mais na borda solta, para ela sair suave
+        float folga = 0.5 / (pc.view.z * inMove.z);
+        int lados = int(inMeta.y);
+        if (corner.x < 0.5 && (lados & 1) != 0) m.x -= folga;
+        if (corner.x > 0.5 && (lados & 2) != 0) m.x += folga;
+    } else if (kind == TUBO) {  // pipa entre dois cortes: uv = (lado, comprimento)
+        m = corner.x < 0.5 ? (corner.y < 0.5 ? inGeom.xy : inGeom.zw) : (corner.y < 0.5 ? inShape.xy : inShape.zw);
+        outUv = vec2(1.0 - 2.0 * corner.y, corner.x < 0.5 ? inExtra.x : inExtra.y);
+    } else if (kind == PONTO) {
+        outUv = corner * 2.0 - 1.0;
+        vec2 d = vec2(cos(inExtra.x), sin(inExtra.x)), l = outUv * inGeom.zw;
+        m = inGeom.xy + d * l.x + vec2(-d.y, d.x) * l.y;
     }
-    if ((marcas & MANIVELA) != 0) {
-        geom.y += manivela;
-        if (kind == 0) geom.w += manivela;
-    }
-    if ((marcas & BIELA) != 0) {  // uma ponta na manivela, a outra no pistao
-        geom.y += manivela;
-        geom.w += pistao;
-    }
-    if ((marcas & GAS) != 0) {  // o fundo acompanha o pistao; a cor vai a da descarga na compressao
-        geom.y += pistao * 0.5;
-        geom.w += pistao * 0.5;
-        float k = ciclo < 0.5 ? 1.0 - smoothstep(0.0, 0.12, ciclo) : smoothstep(0.55, 0.95, ciclo);
-        cor = mix(inColor, inColor2, k);
-    }
-    if ((marcas & VALVULA) != 0) {  // lamina que abre em torno de f ate o angulo color2.z
-        float aberta = janela > 0.0 && janela < 1.0 ? smoothstep(0.0, 0.2, janela) * (1.0 - smoothstep(0.8, 1.0, janela)) : 0.0;
-        mat2 giro = rotacao(inColor2.z * aberta);
-        geom.xy = inExtra.zw + giro * (inGeom.xy - inExtra.zw);
-        geom.zw = inExtra.zw + giro * (inGeom.zw - inExtra.zw);
-    }
-    if ((marcas & PERCURSO) != 0) {  // vai do repouso ate f, surgindo e sumindo
-        oculto = janela < 0.0 || janela > 1.0;
-        vec2 passo = (inExtra.zw - inGeom.xy) * clamp(janela, 0.0, 1.0);
-        geom.xy += passo;
-        if (kind == 0) geom.zw += passo;
-        cor.a *= smoothstep(0.0, 0.18, janela) * (1.0 - smoothstep(0.75, 1.0, janela));
-    }
+    vec2 world = vec2(inMove.x + m.x * inMove.z, inMove.y - m.y * inMove.z);
+    vec2 ndc = (world - pc.camera.xy) * pc.view.z / pc.view.xy * 2.0;
+    gl_Position = vec4(dot(pc.preRot.xy, ndc), dot(pc.preRot.zw, ndc), 0.0, 1.0);
+    outWorld = m;
+    outGeom = inGeom;
+    outMeta = inMeta;
+    outColor = inColor;
+    outColor2 = inColor2;
+    outExtra = inExtra;
+    outShape = inShape;
+    outStyle = inStyle;
 }
 
 void main() {
     const vec2 corners[6] = vec2[](vec2(0, 0), vec2(1, 0), vec2(1, 1), vec2(0, 0), vec2(1, 1), vec2(0, 1));
     vec2 corner = corners[gl_VertexIndex];
     int kind = int(inMeta.x);
+    if (kind > IMAGEM) {
+        mecanismo(kind, corner);
+        return;
+    }
     int marcas = int(inMeta.w);
     vec4 geom = inGeom;
+    vec4 shape = inShape;
     vec4 cor = inColor;
     bool oculto = false;
-    if (kind != 2 && marcas >= PISTAO) mover(marcas, kind, geom, cor, oculto);
+    if (kind != 2) {
+        if (inMove.x > 0.5) animar(kind, geom, shape, cor);
+        if ((marcas & PERCURSO) != 0 && kind != IMAGEM) percorrer(kind, geom, shape, cor, oculto);
+        if ((marcas & GIRA) != 0) girar(kind, geom, shape, inExtra.zw, pc.view.w * inExtra.x);  // em torno de f
+    }
+    vec4 meta = inMeta;
+    if ((marcas & TELA) != 0) meta.yz *= min(pc.view.x, pc.view.y) / pc.view.z;  // igual em qualquer zoom
+    if ((marcas & FIXA) != 0) {
+        float k = 1.0 / pc.camera.w;
+        geom.xy = inExtra.zw + (geom.xy - inExtra.zw) * k;
+        geom.zw = kind == CAPSULA || kind == QUADRILATERO ? inExtra.zw + (geom.zw - inExtra.zw) * k : geom.zw * k;
+        if (kind == QUADRILATERO) shape = inExtra.zwzw + (shape - inExtra.zwzw) * k;
+        if (kind != 2) meta.yz *= k;
+    }
+    if ((marcas & LONGE) != 0) {
+        cor.a *= 1.0 - smoothstep(1.15, 1.6, pc.camera.w);
+        oculto = oculto || cor.a <= 0.0;
+    }
     float margin = 2.0 / pc.view.z;
     vec2 lo;
     vec2 hi;
     if (kind == 0) {
-        if ((marcas & GIRA) != 0) {  // gira em torno de (f0, f1) a tau0 rad/s
-            mat2 turn = rotacao(pc.view.w * inExtra.x);
-            geom.xy = inExtra.zw + turn * (inGeom.xy - inExtra.zw);
-            geom.zw = inExtra.zw + turn * (inGeom.zw - inExtra.zw);
-        }
-        lo = min(geom.xy, geom.zw) - inMeta.y - margin;
-        hi = max(geom.xy, geom.zw) + inMeta.y + margin;
+        lo = min(geom.xy, geom.zw) - meta.y - margin;
+        hi = max(geom.xy, geom.zw) + meta.y + margin;
+    } else if (kind == ARCO) {
+        lo = geom.xy - geom.z - meta.y - margin;
+        hi = geom.xy + geom.z + meta.y + margin;
+    } else if (kind == QUADRILATERO) {
+        lo = min(min(geom.xy, geom.zw), min(shape.xy, shape.zw)) - margin;
+        hi = max(max(geom.xy, geom.zw), max(shape.xy, shape.zw)) + margin;
     } else {
-        float pad = kind == 1 ? margin : 0.0;
-        lo = geom.xy - geom.zw - pad;
-        hi = geom.xy + geom.zw + pad;
+        float pad = kind == CAIXA ? margin : 0.0;
+        vec2 meia = geom.zw;
+        if (kind == CAIXA && shape.x != 0.0) {  // o quadrado cobre a caixa girada
+            vec2 c = abs(vec2(cos(shape.x), sin(shape.x)));
+            meia = vec2(c.x * geom.z + c.y * geom.w, c.y * geom.z + c.x * geom.w);
+        }
+        lo = geom.xy - meia - pad;
+        hi = geom.xy + meia + pad;
     }
     vec2 world = mix(lo, hi, corner);
+    vec2 recorte = corner;
+    if (kind == IMAGEM) {  // gira o quadrado; o do contorno cresce 2 pixels para a linha sair tambem por fora
+        vec2 meia = max(geom.zw, vec2(1e-6));
+        vec2 folga = (marcas & CONTORNO) != 0 ? vec2(meta.y + margin) : vec2(0.0);
+        world = geom.xy + rotacao(shape.x) * ((corner * 2.0 - 1.0) * (meia + folga));
+        recorte = 0.5 + (corner - 0.5) * (meia + folga) / meia;
+    }
     vec2 screen = (world - pc.camera.xy) * pc.view.z + pc.view.xy * 0.5;
     vec2 ndc = screen / pc.view.xy * 2.0 - 1.0;
     // Pre-rotation so no clip space: camera e toques continuam em coordenadas logicas.
     gl_Position = vec4(dot(pc.preRot.xy, ndc), dot(pc.preRot.zw, ndc), 0.0, 1.0);
     outWorld = world;
-    outUv = mix(inColor2.xy, inColor2.zw, corner);
+    outUv = mix(inColor2.xy, inColor2.zw, recorte);
     outGeom = geom;
-    outMeta = inMeta;
+    outMeta = meta;
     outColor = cor;
     outColor2 = inColor2;
     if (oculto) gl_Position = vec4(3.0, 3.0, 0.0, 1.0);  // fora do quadro
     outExtra = inExtra;
+    outShape = shape;
+    outStyle = inStyle;
 }

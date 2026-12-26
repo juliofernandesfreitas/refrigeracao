@@ -165,3 +165,95 @@ Este documento é **cumulativo e imutável**. Decisões anteriores nunca são ap
   3. **Compressor alternativo semi-hermético** em corte, com motor, virabrequim, dois pistões em oposição, válvulas, gás que muda de cor ao comprimir e óleo. Os demais tipos e construções (inclusive o alternativo hermético e o aberto) mantêm o desenho anterior;
   4. **Animação no *shader*** (`scene.vert`): a cinemática biela-manivela e as partículas saem de marcas por forma e do relógio; a cena continua estática na memória.
 - **Consequências:** o formato continua `RSC1`, com novas marcas e **versão 2** (`VERSAO_CENA`, `kSceneVersion`, `SCENE_VERSION`). Um APK com a versão 1 (até o `versionCode` 26122507) não oferece o simulador Vulkan para uma interface nova e fica no Canvas 2D. O compressor acompanha a frequência até 2 Hz visíveis (didático, não é a rotação real).
+
+---
+
+## ADR-018 — V0.2 2A: a cena troca com a tela aberta, sem recriar o motor
+- **Data:** 2026-12-25
+- **Status:** Implementada em `feat/simulador-vulkan`, autorizada pelo proprietário ([plano](./planos/2026-12-25-v02-parte2a.md)). **Não executada em aparelho**
+- **Decisão:**
+  1. A interface continua montando a cena inteira a partir da BCCT (ADR-015) e a manda por `updateScene`; formato `RSC1` e versão 2 sem mudança;
+  2. O motor troca **só as instâncias** (formas e letras) e as constantes da cena. Contexto, *swapchain*, *render pass*, *pipeline*, textura e câmera ficam. O *buffer* é reaproveitado quando a cena cabe nele;
+  3. A troca é um comando na fila da *thread* de desenho, que espera os quadros em voo antes de escrever. Pedidos ainda não aplicados são substituídos pelo mais novo. A interface não espera a GPU;
+  4. Câmera: com o mesmo mundo, nada muda. Com outro mundo, enquadrado continua enquadrado e aproximado mantém zoom e ponto no meio (`Camera2D::changeWorld`);
+  5. Cena recusada ou sem memória deixa a anterior. GPU perdida durante a troca: a recuperação da V0.1 recomeça já com a cena nova;
+  6. APK anterior rejeita `updateScene` e fica com a cena da abertura; o botão continua aparecendo.
+- **Consequências:** é a base para a 2B e, se um dia retomado, para o Ao vivo. Até a 2B, com a tela nativa aberta só o tema do aparelho muda a cena pela mão do usuário. Se vierem trocas muito frequentes, avaliar um *buffer* por quadro em voo para não esperar a GPU.
+
+---
+
+## ADR-019 — V0.2 2B.1: modelo técnico em módulo próprio, com contrato em JSON
+- **Data:** 2026-12-25
+- **Status:** Implementada em `feat/simulador-vulkan`, autorizada pelo proprietário (só a 2B.1). Sem uso pelo app e sem teste em aparelho
+- **Contexto:** o proprietário condicionou `src/core/simulador/` a não misturar o modelo técnico com as contas científicas. Essa pasta já consome saturação e diagnóstico (`estadoCircuito.ts`, `DiagnosticToCircuitMapper.ts`) e `src/core/` é a área da BCCT, onde outra frente trabalha.
+- **Decisão:**
+  1. Módulo independente `src/modelo-tecnico/`, que de fora só importa **tipos** de `src/core/simulador` (conferido por teste). Nenhum arquivo de `src/core/` ou `src/data/` mudou;
+  2. Contrato em dados JSON com esquema (`modelo-tecnico.schema.json`, versão 1); o TypeScript é a primeira implementação, e C++ ou o 3D podem ler o mesmo;
+  3. Estrutura (peças, portas, ligações) separada do estado (alerta, geada, fluxo, grandezas); movimento e desenho ficam fora;
+  4. Grafo de portas, com ligações externas e passagens internas, para suportar ramais, distribuidor, coletor, equalização externa e retorno de óleo;
+  5. Fidelidade (o que a representação afirma) separada da origem do dado (de onde veio o número). Detalhes em [`15`](./15-MODELO-TECNICO.md).
+- **Relação com N0–N3 (ADR-003):**
+
+  | ADR-003 | No modelo técnico |
+  |---|---|
+  | N0, ilustrativo | nível `ilustrativo` ou `cinematico` (geometria fiel, sem afirmar física) |
+  | N1, medido / BCCT | **origem** `medido`, `tabela_bcct` ou `calculado_bcct`, não é nível |
+  | N2, simulação 0D/1D | nível `fisico_simplificado`; `quantitativo_validado` só depois de conferido |
+  | N3, CFD externo | sem representação na versão 1; entra como origem nova quando existir |
+
+- **Consequências:** as regras de presença das peças existem no modelo e no `planoLinha` do Canvas; um teste exige que sejam iguais até o desenho passar a ler o modelo. Identificadores passam a ser compromisso: renomear sobe a versão.
+
+---
+
+## ADR-020 — V0.2 2B.2: cena versão 3, com o movimento em tabelas
+- **Data:** 2026-12-25
+- **Status:** Implementada em `feat/simulador-vulkan`, autorizada pelo proprietário (só a 2B.2). Sem APK e sem teste em aparelho
+- **Contexto:** os cortes técnicos da 2B pedem formas, materiais, identificação e movimentos. Na versão 2 a cinemática do compressor ficava escrita no *shader*, o que obrigaria um APK a cada mecanismo novo.
+- **Decisão:**
+  1. Formato RSC1 versão 3, em uma só mudança: arco, quadrilátero, caixa girada, acabamentos, identificação por peça, áreas de interação e tabelas de movimento ([`16`](./16-CENA-VULKAN.md));
+  2. Movimento como tabela em `src/mecanismos/`, com nível de fidelidade; o motor só interpola. Um mecanismo novo que caiba nos 8 canais chega pela atualização das telas, sem APK;
+  3. Identificadores são os do modelo técnico (ADR-019) e as áreas são as caixas do Canvas, sem lista nova de peças ou estados;
+  4. Materiais são só aparência; nada deles entra em cálculo.
+- **Alternativa descartada:** manter contas de mecanismo no *shader* (rápida, mas cria uma segunda definição do movimento e exige APK a cada mudança).
+- **Consequências:** exige APK novo (`APK_COM_SIMULADOR_VULKAN`, provisório em 186). O compressor do Canvas 2D ainda tem ciclo próprio (válvulas pela pressão); unificar na 2B.4. Valores entre quadros são interpolados: o desenho difere do anterior em até 7/255 nas bordas das peças móveis.
+
+---
+
+## ADR-021 — V0.2 2B.3: o motor acha a peça, a interface decide o que mostrar
+- **Data:** 2026-12-25
+- **Status:** Implementada em `feat/simulador-vulkan`, autorizada pelo proprietário (só a 2B.3). Sem APK e sem teste em aparelho
+- **Contexto:** a cena 3 já traz áreas e identificadores; faltava o toque. O texto técnico existe no TypeScript (BCCT) e não pode ser duplicado no Kotlin nem no C++.
+- **Decisão:**
+  1. O Kotlin reconhece o toque; o C++ converte o ponto pela câmera e escolhe a menor área que o contém; o TypeScript monta cartão e inspeção ([`17`](./17-TOQUE-E-INSPECAO.md));
+  2. Moldura acrescentada pelo motor sobre a cena recebida, com raio e borda em fração da janela;
+  3. Inspeção é uma segunda cena (as formas da peça, ampliadas), aberta no mesmo motor; o enquadramento do circuito é guardado e devolvido;
+  4. Cartão nativo, porque a WebView fica atrás da tela do simulador.
+- **Alternativa descartada:** escolher a peça e escrever o cartão no Kotlin (criaria uma segunda cópia dos textos da BCCT e da geometria da câmera).
+- **Consequências:** exige APK novo (o mesmo já exigido pela cena 3). Mudar só texto de cartão ou enquadramento da inspeção chega pela atualização das telas; mudar a moldura ou o cartão nativo exige APK.
+
+---
+
+## ADR-022 — Geometria única em CadQuery/OCCT; Blender só para aparência
+- **Data:** 2026-12-25
+- **Status:** Adotada na 2B.4-A3, a pedido do proprietário
+- **Contexto:** o compressor precisa de corte técnico, imagens realistas e, no futuro, 2D e 3D no app, sem modelar três vezes. As primeiras tentativas foram feitas só no Blender.
+- **Decisão:**
+  1. Cada equipamento é um módulo em `modelagem/` que devolve sólidos OCCT com os identificadores do modelo técnico; movimento é pose, corte é vista;
+  2. O Blender recebe malhas e um manifesto e não cria peça mecânica;
+  3. As ferramentas ficam fora do app; no Android entraria só o resultado.
+- **Alternativa descartada:** modelar no Blender (sem cotas verificáveis, cortes exatos nem interferência); levar o OCCT para o Android (não autorizado e desnecessário agora).
+- **Consequências:** duas dependências de desenvolvimento (CadQuery e `bpy`), fora do `package.json`; limitações em [`20`](20-METODOLOGIA-GEOMETRICA.md) §7.
+
+---
+
+## ADR-023 — Tela em escala: um arranjo para os dois motores, imagens no circuito e compressor por ângulo
+- **Data:** 2026-12-26
+- **Status:** Implementada em `feat/simulador-vulkan`, autorizada pelo proprietário ("Aprovar e programar"). Sem APK e sem teste em aparelho
+- **Contexto:** o proprietário recusou a vista em camadas e os arranjos sem escala; pediu equipamentos em escala, compressor funcionando no circuito desde a abertura e toque que só aproxima, com escolha entre Canvas 2D e Vulkan.
+- **Decisão:**
+  1. Posições em milímetros em `src/ui/simulador/escala/`, usadas pelos dois motores;
+  2. Cena versão 4 com imagens de um atlas que vai no APK, citado por nome ([`16`](./16-CENA-VULKAN.md) §6);
+  3. O compressor MTZ80 é calculado no motor pelo ângulo do virabrequim, e não por tabela: velocidade contínua, pausa e troca de cena sem salto. As contas são as do Canvas 2D, conferidas por amostras geradas pelo TypeScript;
+  4. O toque move a câmera na mesma cena; não há segunda cena.
+- **Alternativa descartada:** as tabelas de 128 quadros da ADR-020 (as partículas de gás e as válvulas exigiriam dezenas de tabelas) e mandar as imagens pela ponte (lento e pesado a cada abertura).
+- **Consequências:** exige APK novo. Mudar a mecânica do MTZ80 ou as imagens também exige APK; arranjo, textos e cores chegam pela atualização das telas. Há duas versões da mesma conta (TypeScript e C++), presas pelo teste.

@@ -3,6 +3,7 @@
 
 #include <atomic>
 #include <chrono>
+#include <cmath>
 #include <cstdio>
 #include <filesystem>
 #include <fstream>
@@ -16,6 +17,8 @@
 #include "rhi/swapchain.hpp"
 #include "runtime/engine.hpp"
 #include "test_check.hpp"
+#include "render2d/selecao.hpp"
+#include "render2d/vista.hpp"
 #include "vk_engine_test_support.hpp"
 
 using namespace refsim;
@@ -186,6 +189,25 @@ VKAPI_ATTR VkResult VKAPI_CALL slowPresent(VkQueue queue, const VkPresentInfoKHR
     return realPresent(queue, info);
 }
 
+PFN_vkGetPhysicalDeviceSurfaceCapabilitiesKHR realCapabilities = nullptr;
+
+/** Sistema atrasado depois do giro: ainda informa o tamanho da tela em pe. */
+VKAPI_ATTR VkResult VKAPI_CALL staleCapabilities(VkPhysicalDevice device, VkSurfaceKHR surface,
+                                                 VkSurfaceCapabilitiesKHR* capabilities) {
+    const VkResult result = realCapabilities(device, surface, capabilities);
+    capabilities->currentExtent = {360, 780};
+    return result;
+}
+
+std::atomic<bool> holding{false};
+
+/** Todo quadro demora 100 ms: o que chegar nesse tempo e lido de uma vez so. */
+VKAPI_ATTR VkResult VKAPI_CALL heldPresent(VkQueue queue, const VkPresentInfoKHR* info) {
+    holding = true;
+    std::this_thread::sleep_for(100ms);
+    return realPresent(queue, info);
+}
+
 void breakSwapchainImages(Images how) {
     mode = how;
     viewsRequested = 0;
@@ -267,6 +289,26 @@ void swapchainImagesFailureInEngine() {
     CHECK(engine.detachSurface(5s));
     injected::restoreSwapchainImages();
     CHECK(!attach(engine));
+}
+
+/** Giro com o sistema atrasado: vale o tamanho que a tela informou, senao o desenho fica esticado. */
+void rotationWithStaleSystemSize() {
+    Engine engine(config());
+    engine.setResumed(true);
+    CHECK(attach(engine));
+    CHECK(advances(engine, 1));
+    engine.setPaused(true);
+    CHECK(waitFor([&] { return engine.state() == EngineState::Paused; }));
+    CHECK(framesWhileIdle(engine) == 0);
+    injected::realCapabilities = vkGetPhysicalDeviceSurfaceCapabilitiesKHR;
+    vkGetPhysicalDeviceSurfaceCapabilitiesKHR = injected::staleCapabilities;
+    engine.resize(780, 360);
+    CHECK(waitFor([&] { return engine.metrics().width == 780 && engine.metrics().height == 360; }));
+    engine.resize(360, 780);
+    CHECK(waitFor([&] { return engine.metrics().width == 360 && engine.metrics().height == 780; }));
+    CHECK(engine.failureReason().empty());
+    CHECK(engine.detachSurface(5s));
+    vkGetPhysicalDeviceSurfaceCapabilitiesKHR = injected::realCapabilities;
 }
 
 /** R-01: o p95 publicado pelo motor tem de ser o dos quadros lentos, nao o dos rapidos. */
@@ -389,7 +431,483 @@ void sceneFollowsOrientation() {
     }
 }
 
+std::shared_ptr<render2d::Scene> loadScene(const char* name) {
+    std::ifstream file(std::string(REFSIM_TEST_DATA) + "/" + name, std::ios::binary);
+    const std::vector<std::uint8_t> bytes{std::istreambuf_iterator<char>(file), std::istreambuf_iterator<char>()};
+    auto scene = std::make_shared<render2d::Scene>();
+    std::string error;
+    CHECK(render2d::decodeScene(bytes, *scene, error));
+    return scene;
+}
+
+/** A mesma cena com outra largura de mundo (para saber qual esta na tela) e, se pedido, mais formas. */
+std::shared_ptr<const render2d::Scene> variant(const render2d::Scene& base, float width, std::size_t extra = 0) {
+    auto scene = std::make_shared<render2d::Scene>(base);
+    scene->width = width;
+    for (std::size_t i = 0; i < extra; ++i) scene->shapes.push_back(base.shapes[i % base.shapes.size()]);
+    return scene;
+}
+
+runtime::EngineConfig sceneConfig() {
+    runtime::EngineConfig c = config();
+    const Shaders shaders = loadShaders("scene");
+    c.vertexShader = shaders.vert;
+    c.fragmentShader = shaders.frag;
+    c.scene = loadScene("cena_referencia.bin");
+    return c;
+}
+
+// 2A: a cena troca com a tela aberta, sem recriar o desenho e sem mexer no zoom nem na posicao.
+void sceneUpdatesInPlace() {
+    const auto base = loadScene("cena_referencia.bin");
+    Engine engine(sceneConfig());
+    engine.setResumed(true);
+    CHECK(attach(engine));
+    CHECK(advances(engine));
+    CHECK(engine.rendererBuilds() == 1);
+
+    engine.setPaused(true);
+    CHECK(waitFor([&] { return engine.state() == EngineState::Paused; }));
+    engine.zoom(3.0F, 100.0F, 300.0F);
+    engine.pan(25.0F, -40.0F);
+    CHECK(waitFor([&] { return framesWhileIdle(engine) == 0; }));
+    const runtime::ViewState view = engine.view();
+    CHECK(view.zoom > 2.9F);
+
+    std::uint64_t before = engine.metrics().frames;
+    engine.updateScene(variant(*base, base->width, 500), nullptr);
+    CHECK(engine.waitCommands(5s));
+    CHECK(waitFor([&] { return engine.metrics().frames > before; }));  // pausado: redesenha a cena nova
+    CHECK(framesWhileIdle(engine) == 0);
+    CHECK(engine.rendererBuilds() == 1);
+    CHECK(engine.view().zoom == view.zoom && engine.view().x == view.x && engine.view().y == view.y);
+    CHECK(engine.state() == EngineState::Paused);
+
+    // Com a animacao rodando: muitas trocas seguidas, crescendo e encolhendo, com quadros em voo.
+    engine.setPaused(false);
+    CHECK(advances(engine));
+    for (std::size_t i = 0; i < 100; ++i) {
+        engine.updateScene(variant(*base, base->width, (i % 7) * 200), nullptr);
+        if (i % 9 == 0) CHECK(engine.waitCommands(5s));
+    }
+    CHECK(engine.waitCommands(5s));
+    CHECK(advances(engine));
+    CHECK(engine.rendererBuilds() == 1);
+    CHECK(engine.view().zoom == view.zoom);
+
+    CHECK(engine.failureReason().empty());
+}
+
+// Um giro que chega junto com a cena nao se perde: a thread fica presa num quadro lento enquanto os dois chegam.
+void sceneUpdateKeepsResize() {
+    const auto base = loadScene("cena_referencia.bin");
+    Engine engine(sceneConfig());
+    engine.setResumed(true);
+    CHECK(attach(engine));
+    CHECK(advances(engine, 1));
+    engine.setPaused(true);
+    CHECK(waitFor([&] { return engine.state() == EngineState::Paused; }));
+    CHECK(framesWhileIdle(engine) == 0);
+    injected::realPresent = vkQueuePresentKHR;
+    vkQueuePresentKHR = injected::heldPresent;
+    injected::holding = false;
+    engine.setPaused(false);
+    CHECK(waitFor([] { return injected::holding.load(); }));
+    engine.updateScene(variant(*base, base->width, 10), nullptr);
+    engine.resize(500, 900);
+    CHECK(waitFor([&] { return engine.metrics().width == 500 && engine.metrics().height == 900; }));
+    CHECK(engine.detachSurface(5s));
+    vkQueuePresentKHR = injected::realPresent;
+    CHECK(engine.failureReason().empty());
+}
+
+// A cena nova vale tambem em segundo plano, sem superficie, na outra posicao da tela e depois de reanexar.
+void sceneUpdatesAcrossLifecycle() {
+    const auto base = loadScene("cena_referencia.bin");
+    runtime::EngineConfig c = sceneConfig();
+    c.sceneLandscape = loadScene("cena_paisagem.bin");
+    Engine engine(std::move(c));
+    auto shows = [&](float width) { return waitFor([&] { return engine.worldWidth() == width; }) && advances(engine); };
+
+    engine.updateScene(variant(*base, 1.05F), variant(*base, 1.5F));  // antes da superficie
+    engine.setResumed(true);
+    CHECK(attach(engine));
+    CHECK(shows(1.05F));
+
+    engine.resize(780, 360);
+    CHECK(shows(1.5F));
+    engine.updateScene(variant(*base, 1.06F), variant(*base, 1.6F));  // deitado: troca a de paisagem
+    CHECK(shows(1.6F));
+    engine.resize(360, 780);
+    CHECK(shows(1.06F));
+
+    engine.setResumed(false);
+    engine.updateScene(variant(*base, 1.07F), nullptr);
+    CHECK(engine.waitCommands(5s));
+    CHECK(framesWhileIdle(engine) == 0);
+    engine.setResumed(true);
+    CHECK(shows(1.07F));
+    engine.resize(780, 360);  // sem cena de paisagem, a de retrato serve as duas posicoes
+    CHECK(shows(1.07F));
+
+    CHECK(engine.detachSurface(5s));
+    engine.updateScene(variant(*base, 1.08F), nullptr);
+    CHECK(attach(engine, headlessSurface, {360, 780}));
+    CHECK(shows(1.08F));
+    CHECK(engine.failureReason().empty());
+}
+
+// A PoC nao tem cena: o pedido e ignorado.
+void pocIgnoresSceneUpdate() {
+    Engine engine(config());
+    engine.setResumed(true);
+    CHECK(attach(engine));
+    CHECK(advances(engine));
+    engine.updateScene(loadScene("cena_referencia.bin"), nullptr);
+    CHECK(engine.waitCommands(5s));
+    CHECK(advances(engine));
+    CHECK(engine.rendererBuilds() == 1);
+    CHECK(engine.failureReason().empty());
+}
+
 }  // namespace
+
+// Ponto da tela (janela de `w` x `h`, sem margens) onde esta o ponto (x, y) do mundo, pelo quadro atual.
+std::pair<float, float> onScreen(const Engine& engine, const render2d::Scene& scene, float x, float y, float w = 360.0F,
+                                 float h = 780.0F) {
+    const runtime::ViewState view = engine.view();
+    const float scale = std::min(w / scene.width, h / scene.height) * view.zoom;
+    return {(x - view.x) * scale + w * 0.5F, (y - view.y) * scale + h * 0.5F};
+}
+
+/** Centro da area da peca `id` na cena, em coordenadas do mundo. */
+std::pair<float, float> areaCenter(const render2d::Scene& scene, const char* id) {
+    const std::uint32_t part = render2d::partIndex(scene, id);
+    for (const auto& area : scene.areas) {
+        if (area.part == part) return {area.x + area.w * 0.5F, area.y + area.h * 0.5F};
+    }
+    CHECK(false);
+    return {0.0F, 0.0F};
+}
+
+bool selects(const Engine& engine, const std::string& id) {
+    return waitFor([&] { return engine.selection() == id; });
+}
+
+// 2B.3: tocar escolhe a peca sob o dedo, tambem com zoom e deslocamento; tocar fora solta; o duplo toque nao escolhe.
+void selectionFollowsTheTap() {
+    const auto base = loadScene("cena_referencia.bin");
+    const auto [cx, cy] = areaCenter(*base, "compressor");
+    const auto [ex, ey] = areaCenter(*base, "evaporador");
+    const std::string first = std::string(render2d::partName(*base, render2d::partAt(*base, cx, cy)));
+    const std::string second = std::string(render2d::partName(*base, render2d::partAt(*base, ex, ey)));
+    CHECK(!first.empty() && !second.empty() && first != second);
+
+    Engine engine(sceneConfig());
+    engine.setResumed(true);
+    CHECK(attach(engine));
+    CHECK(advances(engine));
+    CHECK(engine.selection().empty());
+    auto tapOn = [&](float x, float y) {
+        const auto [sx, sy] = onScreen(engine, *base, x, y);
+        engine.tap(sx, sy);
+    };
+    tapOn(cx, cy);
+    CHECK(selects(engine, first));
+    engine.tap(1.0F, 1.0F);  // canto vazio
+    CHECK(selects(engine, ""));
+
+    engine.zoom(3.0F, 100.0F, 500.0F);
+    engine.pan(20.0F, -35.0F);
+    CHECK(advances(engine));
+    tapOn(cx, cy);
+    CHECK(selects(engine, first));
+
+    // O primeiro toque de um duplo toque ja escolheu: o duplo toque desfaz e so amplia.
+    tapOn(ex, ey);
+    CHECK(selects(engine, second));
+    const auto [sx, sy] = onScreen(engine, *base, ex, ey);
+    engine.doubleTap(sx, sy);
+    CHECK(selects(engine, first));
+
+    engine.clearSelection();
+    CHECK(selects(engine, ""));
+
+    // Parado: o toque ainda redesenha (a moldura aparece) e depois o motor volta a dormir.
+    engine.resetView();
+    engine.setPaused(true);
+    CHECK(waitFor([&] { return engine.state() == EngineState::Paused; }));
+    CHECK(waitFor([&] { return framesWhileIdle(engine) == 0; }));
+    const std::uint64_t before = engine.metrics().frames;
+    tapOn(cx, cy);
+    CHECK(selects(engine, first));
+    CHECK(waitFor([&] { return engine.metrics().frames > before; }));
+    CHECK(framesWhileIdle(engine) == 0);
+
+    // A escolha sobrevive a uma troca de cena que tem a peca, e cai quando ela some.
+    engine.updateScene(variant(*base, base->width, 100), nullptr);
+    CHECK(engine.waitCommands(5s));
+    CHECK(engine.selection() == first);
+    auto without = std::make_shared<render2d::Scene>(*base);
+    without->areas.clear();
+    without->parts.assign(without->parts.size(), "outra");
+    engine.updateScene(without, nullptr);
+    CHECK(engine.waitCommands(5s));
+    CHECK(engine.selection().empty());
+    CHECK(engine.rendererBuilds() == 1);
+    CHECK(engine.failureReason().empty());
+}
+
+// 2B.3: a inspecao e outra cena no mesmo motor; ao sair, o circuito volta no mesmo enquadramento.
+void detailViewKeepsTheCircuitFraming() {
+    const auto base = loadScene("cena_referencia.bin");
+    const auto [cx, cy] = areaCenter(*base, "compressor");
+    Engine engine(sceneConfig());
+    engine.setResumed(true);
+    CHECK(attach(engine));
+    CHECK(advances(engine));
+    engine.setPaused(true);
+    engine.zoom(3.0F, 100.0F, 500.0F);
+    CHECK(waitFor([&] { return engine.view().zoom > 2.9F && framesWhileIdle(engine) == 0; }));
+    const auto [sx, sy] = onScreen(engine, *base, cx, cy);
+    engine.tap(sx, sy);
+    CHECK(waitFor([&] { return !engine.selection().empty(); }));
+    const std::string chosen = engine.selection();
+    const runtime::ViewState circuit = engine.view();
+
+    const float detailWidth = base->width * 2.0F;
+    engine.openDetail(variant(*base, detailWidth), nullptr);
+    CHECK(engine.waitCommands(5s));
+    CHECK(waitFor([&] { return engine.worldWidth() == detailWidth && engine.view().zoom == 1.0F; }));
+
+    // Cena nova do circuito durante a inspecao: fica guardada, sem tirar a inspecao da tela.
+    engine.updateScene(variant(*base, base->width, 50), nullptr);
+    CHECK(engine.waitCommands(5s));
+    CHECK(engine.worldWidth() == detailWidth);
+    // Cena nova da propria inspecao: mesma vista, sem recomecar o enquadramento.
+    engine.zoom(2.0F, 180.0F, 390.0F);
+    CHECK(waitFor([&] { return engine.view().zoom > 1.9F; }));
+    engine.openDetail(variant(*base, detailWidth, 10), nullptr);
+    CHECK(engine.waitCommands(5s));
+    CHECK(engine.view().zoom > 1.9F);
+
+    engine.closeDetail();
+    CHECK(engine.waitCommands(5s));
+    CHECK(waitFor([&] { return engine.worldWidth() == base->width && engine.view().zoom == circuit.zoom; }));
+    CHECK_NEAR(engine.view().x, circuit.x, 1e-5);
+    CHECK_NEAR(engine.view().y, circuit.y, 1e-5);
+    CHECK(engine.selection() == chosen);
+    CHECK(engine.rendererBuilds() == 1);
+
+    // Sair sem estar na inspecao nao faz nada.
+    engine.closeDetail();
+    CHECK(engine.waitCommands(5s));
+    CHECK(engine.view().zoom == circuit.zoom);
+
+    // Girar durante a inspecao: ao sair, o circuito aparece inteiro, sem falha.
+    engine.setPaused(false);
+    engine.openDetail(variant(*base, detailWidth), nullptr);
+    engine.resize(780, 360);
+    CHECK(advances(engine));
+    engine.closeDetail();
+    CHECK(engine.waitCommands(5s));
+    CHECK(waitFor([&] { return engine.worldWidth() == base->width; }) && advances(engine));
+    CHECK(engine.detachSurface(5s));
+    CHECK(attach(engine));
+    CHECK(advances(engine));
+    CHECK(engine.failureReason().empty());
+}
+
+/** Vista em camadas de teste, mundo 1x1: "biela" no meio e uma carcaca opaca (papel 1) sobre a metade esquerda. */
+std::shared_ptr<render2d::Scene> layeredView(std::uint32_t side = 64) {
+    auto atlas = std::make_shared<render2d::Atlas>();
+    atlas->width = side;
+    atlas->height = 32;
+    atlas->rgba.assign(static_cast<std::size_t>(side) * 32 * 4, 255);
+    atlas->ids.assign(static_cast<std::size_t>(side) * 32, 0);
+    for (std::uint32_t y = 0; y < 32; ++y) {
+        for (std::uint32_t x = 0; x < 32 && x < side; ++x) atlas->ids[y * side + x] = x < 16 ? 1 : 2;
+    }
+    auto view = std::make_shared<render2d::Scene>();
+    view->background[3] = 1.0F;
+    view->parts = {"biela", "carcaca"};
+    view->shapes.push_back(render2d::imageShape(*atlas, {0, 0, 16, 32}, 0.5F, 0.5F, 0.3F, 0.3F));
+    auto casing = render2d::imageShape(*atlas, {16, 0, 16, 32}, 0.35F, 0.5F, 0.15F, 0.3F);
+    casing.reserved = 1.0F;
+    view->shapes.push_back(casing);
+    view->atlas = atlas;
+    return view;
+}
+
+/** O circuito em escala com imagens pequenas no lugar das de verdade. */
+std::shared_ptr<render2d::Scene> scaleScene() {
+    auto scene = loadScene("cena_escala.bin");
+    auto atlas = std::make_shared<render2d::Atlas>();
+    atlas->width = atlas->height = 64;
+    atlas->rgba.assign(64 * 64 * 4, 255);
+    atlas->maskWidth = 16;
+    atlas->maskHeight = 8;
+    atlas->masks.assign(16 * 8 * 4, 128);
+    scene->atlas = std::move(atlas);
+    return scene;
+}
+
+// O toque so aproxima: mesma cena, mesmo desenho, sem parar a animacao. Vale com o compressor em qualquer velocidade.
+void scaleSceneApproaches() {
+    const auto scene = scaleScene();
+    const auto [cx, cy] = areaCenter(*scene, "compressor");
+    runtime::EngineConfig c = sceneConfig();
+    c.scene = scene;
+    Engine engine(std::move(c));
+    engine.setMechanism(1.5F, true, true);
+    engine.setResumed(true);
+    CHECK(attach(engine, headlessSurface, {1782, 822}));
+    CHECK(advances(engine));
+    CHECK(engine.view().zoom == 1.0F);
+    auto closeTo = [&](float x, float y) {
+        return waitFor([&] {
+            const runtime::ViewState v = engine.view();
+            return v.zoom > 2.0F && std::fabs(v.x - x) < 0.02F && std::fabs(v.y - y) < 0.12F;
+        });
+    };
+    const auto [sx, sy] = onScreen(engine, *scene, cx, cy, 1782.0F, 822.0F);
+    engine.tap(sx, sy);
+    CHECK(selects(engine, "compressor"));
+    CHECK(closeTo(cx, cy));
+    CHECK(advances(engine));
+    CHECK(engine.rendererBuilds() == 1);
+
+    // Outro cenario ou velocidade com a camera perto: nada volta ao inicio.
+    auto other = std::make_shared<render2d::Scene>(*scene);
+    other->shapes.erase(other->shapes.begin());
+    --other->mechanism->before;
+    engine.updateScene(other, nullptr);
+    engine.setMechanism(8.0F, false, true);
+    CHECK(engine.waitCommands(5s));
+    CHECK(advances(engine));
+    CHECK(engine.selection() == "compressor" && engine.rendererBuilds() == 1 && engine.view().zoom > 2.0F);
+
+    // O cartao cobre a direita: a peca vai para o meio do que sobrou.
+    engine.setViewportInsets(1782, 822, {0.0F, 0.0F, 620.0F, 0.0F});
+    CHECK(advances(engine));
+    CHECK(closeTo(cx, cy));
+
+    engine.setViewportInsets(1782, 822, {});
+    engine.clearSelection();
+    CHECK(waitFor([&] { return engine.view().zoom == 1.0F; }));
+    CHECK(selects(engine, ""));
+
+    // Sem o compressor animado (semi-hermetico), o mesmo desenho continua valendo.
+    auto still = std::make_shared<render2d::Scene>(*scene);
+    still->mechanism.reset();
+    engine.updateScene(still, nullptr);
+    CHECK(engine.waitCommands(5s));
+    CHECK(advances(engine));
+    CHECK(engine.rendererBuilds() == 1);
+    CHECK(engine.failureReason().empty());
+}
+
+// 2B.4-B: a vista em camadas e uma inspecao com imagens e escolha propria; o circuito volta como estava.
+void layeredViewKeepsTheCircuit() {
+    const auto base = loadScene("cena_referencia.bin");
+    const auto [cx, cy] = areaCenter(*base, "compressor");
+    Engine engine(sceneConfig());
+    engine.setResumed(true);
+    CHECK(attach(engine));
+    CHECK(advances(engine));
+    {
+        const auto [sx, sy] = onScreen(engine, *base, cx, cy);
+        engine.tap(sx, sy);
+    }
+    CHECK(waitFor([&] { return !engine.selection().empty(); }));
+    const std::string circuitPart = engine.selection();
+
+    const auto view = layeredView();
+    engine.openDetail(view, nullptr);
+    CHECK(engine.waitCommands(5s));
+    CHECK(waitFor([&] { return engine.worldWidth() == 1.0F && engine.selection().empty(); }));
+    CHECK(engine.rendererBuilds() == 2);  // outras imagens: outro desenho
+    CHECK(advances(engine));
+    auto tapOn = [&](float x, float y) {
+        const auto [sx, sy] = onScreen(engine, *view, x, y);
+        engine.tap(sx, sy);
+    };
+    tapOn(0.30F, 0.50F);  // a carcaca, opaca, segura o toque
+    CHECK(selects(engine, "carcaca"));
+    engine.setLayerOpacity(1, 0.2F);
+    tapOn(0.30F, 0.50F);  // transparente: o dedo alcanca a biela
+    CHECK(selects(engine, "biela"));
+    engine.tap(1.0F, 1.0F);
+    CHECK(selects(engine, ""));
+    tapOn(0.60F, 0.50F);
+    CHECK(selects(engine, "biela"));
+
+    // Cena nova do circuito enquanto a vista esta na tela: fica guardada e nao solta a escolha da vista.
+    engine.updateScene(variant(*base, base->width, 100), nullptr);
+    CHECK(engine.waitCommands(5s));
+    CHECK(engine.selection() == "biela" && engine.worldWidth() == 1.0F);
+
+    // Outra vista com a mesma peca: a escolha continua; o desenho e remontado pelas imagens novas.
+    engine.openDetail(layeredView(96), nullptr);
+    CHECK(engine.waitCommands(5s));
+    CHECK(engine.selection() == "biela" && engine.rendererBuilds() == 3);
+    CHECK(advances(engine));
+
+    // Em segundo plano e sem superficie a vista continua sendo a vista.
+    engine.setResumed(false);
+    CHECK(framesWhileIdle(engine) == 0);
+    engine.setResumed(true);
+    CHECK(advances(engine));
+    CHECK(engine.detachSurface(5s));
+    CHECK(attach(engine));
+    CHECK(advances(engine) && engine.worldWidth() == 1.0F);
+
+    engine.closeDetail();
+    CHECK(engine.waitCommands(5s));
+    CHECK(waitFor([&] { return engine.worldWidth() == base->width; }) && advances(engine));
+    CHECK(engine.selection() == circuitPart);
+
+    // Imagem maior que o aparelho aceita: o pedido e ignorado e o circuito continua.
+    auto huge = layeredView(8192 * 4);
+    engine.openDetail(huge, nullptr);
+    CHECK(engine.waitCommands(5s));
+    CHECK(engine.worldWidth() == base->width && advances(engine));
+    CHECK(engine.failureReason().empty());
+}
+
+// Vista aberta em segundo plano: o desenho so e montado na volta.
+void layeredViewOpenedInBackground() {
+    Engine engine(sceneConfig());
+    engine.setResumed(true);
+    CHECK(attach(engine));
+    CHECK(advances(engine));
+    engine.setResumed(false);
+    engine.openDetail(layeredView(), nullptr);
+    CHECK(engine.waitCommands(5s));
+    CHECK(framesWhileIdle(engine) == 0);
+    engine.setResumed(true);
+    CHECK(advances(engine) && engine.worldWidth() == 1.0F);
+    // GPU perdida com a vista aberta: a recuperacao remonta a vista, nao o circuito.
+    const std::uint32_t builds = engine.rendererBuilds();
+    engine.simulateDeviceLost();
+    CHECK(waitFor([&] { return engine.rendererBuilds() > builds; }) && advances(engine));
+    CHECK(engine.worldWidth() == 1.0F && engine.metrics().deviceLosses == 1);
+    CHECK(engine.failureReason().empty());
+}
+
+// A PoC nao tem pecas: toque e inspecao nao fazem nada.
+void pocIgnoresSelection() {
+    Engine engine(config());
+    engine.setResumed(true);
+    CHECK(attach(engine));
+    engine.tap(100.0F, 100.0F);
+    engine.openDetail(loadScene("cena_referencia.bin"), nullptr);
+    engine.closeDetail();
+    CHECK(engine.waitCommands(5s));
+    CHECK(advances(engine));
+    CHECK(engine.selection().empty());
+    CHECK(engine.failureReason().empty());
+}
 
 int main() {
     lifecycle();
@@ -399,10 +917,21 @@ int main() {
     pipelineCache();
     swapchainImagesFailure();
     swapchainImagesFailureInEngine();
+    rotationWithStaleSystemSize();
     engineReportsSlowFramesInP95();
     sceneLifecycle();
     sceneFollowsOrientation();
+    sceneUpdatesInPlace();
+    sceneUpdateKeepsResize();
+    sceneUpdatesAcrossLifecycle();
+    pocIgnoresSceneUpdate();
     gesturesKeepMoving();
+    selectionFollowsTheTap();
+    detailViewKeepsTheCircuitFraming();
+    scaleSceneApproaches();
+    layeredViewKeepsTheCircuit();
+    layeredViewOpenedInBackground();
+    pocIgnoresSelection();
     CHECK(surfacesCreated > 20);
     CHECK(validationMessages == 0);
     return test::summary("vk_engine_surface_test");

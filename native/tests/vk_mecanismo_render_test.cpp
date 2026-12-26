@@ -1,0 +1,233 @@
+// Compressor hermetico animado no lavapipe, com Validation Layers: ordem do desenho, recortes, movimento e lugar.
+// Com argumentos <atlas.rgba> <mascaras.rgba> <recortes.txt> <pasta de saida>, desenha tambem as imagens reais em
+// PPM; com mais <cena.bin>, a cena em escala inteira (avaliacao; os arquivos crus saem de modelagem/movel/atlas.py --cru).
+#include <algorithm>
+#include <cstdlib>
+#include <fstream>
+#include <iostream>
+#include <memory>
+#include <string>
+
+#include "render2d/imagem.hpp"
+#include "render2d/mecanismo.hpp"
+#include "render2d/scene_renderer.hpp"
+#include "vk_imagem_test_support.hpp"
+
+using namespace refsim;
+using render2d::MechanismPicture;
+using test::Image;
+
+namespace {
+
+constexpr std::uint32_t kPictures = static_cast<std::uint32_t>(MechanismPicture::Count);
+
+std::vector<std::uint8_t> readBytes(const std::string& path) {
+    std::ifstream file(path, std::ios::binary);
+    return {std::istreambuf_iterator<char>(file), std::istreambuf_iterator<char>()};
+}
+
+void dump(const Image& img, const std::string& path) {
+    std::ofstream out(path, std::ios::binary);
+    out << "P6\n" << img.width << ' ' << img.height << "\n255\n";
+    for (std::size_t i = 0; i < img.rgba.size(); i += 4) out.write(reinterpret_cast<const char*>(&img.rgba[i]), 3);
+}
+
+/** Um metro de lado, com o compressor em (0,5; 0,9) e duas formas: uma atras e outra na frente dele. */
+render2d::Scene scene(std::shared_ptr<const render2d::Atlas> atlas) {
+    render2d::Scene s;
+    s.width = s.height = 0.5F;
+    s.background[3] = 1.0F;
+    s.atlasName = "teste";
+    s.atlas = std::move(atlas);
+    s.parts = {"compressor"};
+    render2d::MechanismPlace m;
+    m.originX = 0.25F;
+    m.base = 0.46F;
+    m.scale = 0.001F;
+    const float low[3] = {0.40F, 0.91F, 0.98F}, middle[3] = {0.75F, 0.52F, 0.99F}, high[3] = {0.98F, 0.57F, 0.24F};
+    std::copy_n(low, 3, m.low);
+    std::copy_n(middle, 3, m.middle);
+    std::copy_n(high, 3, m.high);
+    m.part = 1;
+    s.mechanism = m;
+    return s;
+}
+
+/** `side` pixels; um quadro por passo de `dt`, com o mecanismo avancando de verdade. */
+std::vector<Image> frames(rhi::Context& context, const test::Shaders& shaders, const render2d::Scene& s, int count, float dt,
+                          std::uint32_t side, float zoom = 1.0F, float speed = 1.5F) {
+    render2d::SceneRenderer renderer(s);
+    std::string error;
+    const bool ok = renderer.init(context, VK_FORMAT_R8G8B8A8_UNORM, VK_IMAGE_LAYOUT_TRANSFER_SRC_OPTIMAL, shaders.view(),
+                                  std::string{}, error);
+    CHECK(ok);
+    if (!ok) return {};
+    render2d::Camera2D camera;
+    camera.setWorld(s.width, s.height);
+    camera.resize(static_cast<float>(side), static_cast<float>(side));
+    if (zoom != 1.0F) camera.setView(zoom, {0.25F, 0.36F});
+    test::Offscreen target(context, renderer.renderPass(), {side, side});
+    render2d::Mechanism mechanism;
+    mechanism.setSpeed(speed);
+    std::vector<render2d::Shape> shapes;
+    std::vector<Image> out;
+    for (int i = 0; i < count; ++i) {
+        mechanism.advance(dt);
+        mechanism.build(*s.mechanism, camera.scale() * s.mechanism->scale, shapes);
+        CHECK(shapes.size() <= render2d::Mechanism::kMaxShapes);
+        renderer.animate(static_cast<std::uint32_t>(i) % render2d::Renderer::kMaxFrameSlots, shapes, mechanism.time());
+        Image img;
+        img.width = img.height = side;
+        img.rgba = target.draw([&](VkCommandBuffer cmd, VkFramebuffer fb) {
+            renderer.record(cmd, fb, target.extent, VK_SURFACE_TRANSFORM_IDENTITY_BIT_KHR, camera, 0.0F);
+        });
+        out.push_back(std::move(img));
+    }
+    return out;
+}
+
+/** Cada imagem e um quadrado de cor lisa; as mascaras deixam passar tudo, menos os tubos e o oleo. */
+std::shared_ptr<const render2d::Atlas> synthetic(render2d::MechanismPlace& place) {
+    auto a = std::make_shared<render2d::Atlas>();
+    constexpr std::uint32_t kCell = 64;
+    a->width = kCell * kPictures;
+    a->height = kCell;
+    a->rgba.resize(static_cast<std::size_t>(a->width) * a->height * 4, 255);
+    const std::uint8_t colors[kPictures][3] = {{40, 44, 52},   {150, 150, 150}, {90, 90, 90},   {200, 40, 40},
+                                               {200, 40, 40},  {40, 200, 40},   {40, 200, 40},  {40, 40, 220},
+                                               {40, 40, 220}, {220, 220, 40},  {220, 220, 40}};
+    for (std::uint32_t y = 0; y < a->height; ++y) {
+        for (std::uint32_t x = 0; x < a->width; ++x) {
+            std::copy_n(colors[x / kCell], 3, a->rgba.begin() + static_cast<std::ptrdiff_t>((y * a->width + x) * 4));
+        }
+    }
+    for (std::uint32_t i = 0; i < kPictures; ++i) {
+        const float x = static_cast<float>(i) / static_cast<float>(kPictures), margin = 0.25F / static_cast<float>(kPictures);
+        const float region[4] = {x + margin, 0.25F, x + 1.0F / static_cast<float>(kPictures) - margin, 0.75F};
+        std::copy_n(region, 4, place.regions[i]);
+    }
+    a->maskWidth = 8;
+    a->maskHeight = 4;
+    a->masks.assign(static_cast<std::size_t>(a->maskWidth) * a->maskHeight * 4, 255);
+    return a;
+}
+
+void testDesenho(rhi::Context& context, const test::Shaders& shaders) {
+    render2d::Scene s = scene(nullptr);
+    s.atlas = synthetic(*s.mechanism);
+    const auto box = [](float x, float y, float r, float g, float b) {
+        render2d::Shape f{};
+        f.geom[0] = x;
+        f.geom[1] = y;
+        f.geom[2] = f.geom[3] = 0.012F;
+        f.kind = render2d::kShapeBox;
+        f.material = 1.0F;
+        f.color[0] = r;
+        f.color[1] = g;
+        f.color[2] = b;
+        f.color[3] = 1.0F;
+        return f;
+    };
+    // As duas no canto de cima do corpo, longe das pecas: a primeira fica atras da imagem, a segunda na frente.
+    s.shapes = {box(0.09F, 0.05F, 1.0F, 0.0F, 0.0F), box(0.41F, 0.05F, 0.0F, 1.0F, 0.0F)};
+    s.mechanism->before = 1;
+    const auto shown = frames(context, shaders, s, 3, 0.05F, 500);
+    if (shown.size() != 3) return;
+    const std::uint8_t* behind = shown[0].at(90, 50);
+    const std::uint8_t* front = shown[0].at(410, 50);
+    CHECK(behind[0] < 80);                       // tapada pelo corpo
+    CHECK(front[1] > 240 && front[0] < 10);      // por cima do corpo
+    CHECK(shown[0].at(20, 250)[0] < 5);          // fora do corpo: fundo
+    CHECK(shown[0].rgba != shown[1].rgba && shown[1].rgba != shown[2].rgba);
+
+    // Recorte vazio: as pecas moveis somem e o corpo fica.
+    auto hidden = std::make_shared<render2d::Atlas>(*s.atlas);
+    std::fill(hidden->masks.begin(), hidden->masks.end(), std::uint8_t{0});
+    render2d::Scene masked = s;
+    masked.atlas = hidden;
+    const auto cut = frames(context, shaders, masked, 1, 0.05F, 500);
+    if (cut.empty()) return;
+    const auto reddish = [](const Image& img) {  // o pistao 1 e a unica peca vermelha
+        int n = 0;
+        for (std::size_t i = 0; i < img.rgba.size(); i += 4) n += std::abs(img.rgba[i] - 200) < 20 && img.rgba[i + 1] < 60 && img.rgba[i + 2] < 60;
+        return n;
+    };
+    CHECK(reddish(shown[0]) > 100);
+    CHECK(reddish(cut[0]) == 0);
+}
+
+/** A cena inteira do app (cenaEscala.ts) com as imagens reais, em 1782x822 (S25 Ultra deitado). */
+int drawScene(rhi::Context& context, const test::Shaders& shaders, char** argv) {
+    auto a = std::make_shared<render2d::Atlas>();
+    std::ifstream(argv[3]) >> a->width >> a->height >> a->maskWidth >> a->maskHeight;
+    a->rgba = readBytes(argv[1]);
+    a->masks = readBytes(argv[2]);
+    CHECK(a->consistent());
+    render2d::Scene s;
+    std::string error;
+    CHECK(render2d::decodeScene(readBytes(argv[5]), s, error));
+    s.atlas = a;
+    render2d::SceneRenderer renderer(s);
+    CHECK(renderer.init(context, VK_FORMAT_R8G8B8A8_UNORM, VK_IMAGE_LAYOUT_TRANSFER_SRC_OPTIMAL, shaders.view(), std::string{},
+                        error));
+    constexpr VkExtent2D kSize{1782, 822};
+    test::Offscreen target(context, renderer.renderPass(), kSize);
+    render2d::Mechanism mechanism;
+    std::vector<render2d::Shape> shapes;
+    const float views[][3] = {{1.0F, s.width * 0.5F, s.height * 0.5F}, {5.0F, 0.72F, 1.33F}, {4.5F, 3.2F, 0.95F},
+                              {5.0F, 2.95F, 0.33F}, {4.0F, 0.45F, 0.65F}, {4.0F, 3.0F, 1.38F}};
+    int i = 0;
+    for (const auto& v : views) {
+        render2d::Camera2D camera;
+        camera.setWorld(s.width, s.height);
+        camera.resize(static_cast<float>(kSize.width), static_cast<float>(kSize.height));
+        if (v[0] > 1.0F) camera.setView(v[0], {v[1], v[2]});
+        shapes.clear();
+        if (s.mechanism) {
+            for (int k = 0; k < 6; ++k) mechanism.advance(0.09F);
+            mechanism.build(*s.mechanism, camera.scale() * s.mechanism->scale, shapes);
+        }
+        renderer.animate(0, shapes, mechanism.time());
+        Image img;
+        img.width = kSize.width;
+        img.height = kSize.height;
+        img.rgba = target.draw([&](VkCommandBuffer cmd, VkFramebuffer fb) {
+            renderer.record(cmd, fb, target.extent, VK_SURFACE_TRANSFORM_IDENTITY_BIT_KHR, camera, 0.7F);
+        });
+        dump(img, std::string(argv[4]) + "/v" + std::to_string(i++) + ".ppm");
+    }
+    return 0;
+}
+
+int drawReal(rhi::Context& context, const test::Shaders& shaders, char** argv) {
+    auto a = std::make_shared<render2d::Atlas>();
+    render2d::Scene s = scene(nullptr);
+    std::ifstream list(argv[3]);
+    list >> a->width >> a->height >> a->maskWidth >> a->maskHeight;
+    for (auto& region : s.mechanism->regions) {
+        for (float& v : region) list >> v;
+    }
+    a->rgba = readBytes(argv[1]);
+    a->masks = readBytes(argv[2]);
+    CHECK(a->consistent());
+    s.atlas = a;
+    int i = 0;
+    for (const Image& img : frames(context, shaders, s, 3, 0.09F, 1000)) dump(img, std::string(argv[4]) + "/inteiro-" + std::to_string(i++) + ".ppm");
+    i = 0;
+    for (const Image& img : frames(context, shaders, s, 2, 0.12F, 1000, 2.6F, 0.7F)) dump(img, std::string(argv[4]) + "/perto-" + std::to_string(i++) + ".ppm");
+    return 0;
+}
+
+}  // namespace
+
+int main(int argc, char** argv) {
+    std::atomic<std::uint32_t> messages{0};
+    auto context = test::offscreenContext(messages);
+    if (!context) return test::summary("vk_mecanismo_render_test");
+    const test::Shaders shaders = test::loadShaders("scene");
+    if (argc == 5) return drawReal(*context, shaders, argv);
+    if (argc == 6) return drawScene(*context, shaders, argv);
+    testDesenho(*context, shaders);
+    CHECK(messages == 0);
+    return test::summary("vk_mecanismo_render_test");
+}

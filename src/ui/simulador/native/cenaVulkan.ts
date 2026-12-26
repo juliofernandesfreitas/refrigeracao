@@ -6,13 +6,24 @@
  *
  * Formato binário RSC1 (little-endian), lido por native/vk_engine/render2d/cena.hpp:
  *   "RSC1" u32 versão | f32 largura altura | f32 fundo[4] halo[4] | f32 períodoPulso
- *   f32 huntingFim huntingAmplitude huntingPeríodo | f32 tempoVolta reservado | u32 nFormas nRótulos
- *   formas:  20 f32 cada (g[4] tipo raio borda marcas cor[4] cor2[4] tau[2] f[2])
- *   rótulos: f32 x y tamanho | u32 alinhamento (+256 = com halo) | f32 cor[4] | u32 n | UTF-8 alinhado a 4
+ *   f32 huntingFim huntingAmplitude huntingPeríodo | f32 tempoVolta | f32 aproxima ao tocar (0 ou 1)
+ *   u32 nFormas nRótulos nPartes nÁreas nMovimentos
+ *   formas:     32 f32 cada (g[4] tipo raio borda marcas cor[4] cor2[4] tau[2] f[2]
+ *                            p[4] movimento escalaMovimento pivô[2] material hachura parte reservado)
+ *   rótulos:    f32 x y tamanho âncora[2] | u32 alinhamento (+256 = com halo, +512 = tamanho fixo na tela, em volta da
+ *               âncora, +1024 = só de longe) | f32 cor[4] | u32 n | UTF-8 alinhado a 4
+ *   partes:     u32 n | UTF-8 alinhado a 4 (identificador do modelo técnico)
+ *   áreas:      u32 parte | f32 x y largura altura
+ *   movimentos: u32 nível de fidelidade | 128 quadros x 8 f32 (src/mecanismos)
+ *   imagens:    u32 n | nome do atlas em assets/cenas, UTF-8 alinhado a 4 (vazio = cena sem imagens)
+ *   compressor: u32 há? | f32 x do eixo, y da base, unidades por mm | f32 cor[3] da sucção, da compressão e da descarga
+ *               u32 formas atrás dele | u32 parte | 11 recortes x f32[4] (mecanismo.hpp)
  */
+import { AMOSTRAS, CANAIS, type Movimento } from '../../../mecanismos';
+import type { NivelFidelidade } from '../../../modelo-tecnico';
 import {
   GEOMETRIA, circuitPathSampler,
-  type AcessoriosComerciais, type CircuitDiagramState, type ComponenteCircuito, type FaseFluido,
+  type AcessoriosComerciais, type CircuitDiagramState, type ComponenteCircuito, type FaseFluido, type PipeSegment,
 } from '../../../core/simulador';
 import { LARGURA, type Ponto, type Retangulo } from '../canvas/desenho';
 import {
@@ -20,13 +31,19 @@ import {
 } from '../canvas/SerpentineRenderer';
 import { CAIXAS, planoLinha, type IdPeca, type PlanoLinha } from '../canvas/LineComponentsRenderer';
 import { planoCompressor, type PlanoCompressor } from '../canvas/CompressorRenderer';
-import { VELOCIDADE_BASE, caixasDoComponente, fatorVelocidade, montarAlertas } from '../canvas/RefrigerationCanvas';
+import {
+  VELOCIDADE_BASE, caixasDoComponente, fatorVelocidade, montarAlertas, montarAlvos, type IdAlvo,
+} from '../canvas/RefrigerationCanvas';
+import { elementoDoAlvo } from '../canvas/alvosDoModelo';
 import {
   codigoFase, indiceCorFluido, paletaFluido, tokensDoTema,
   type PaletaFluido, type SimulatorColorTokens, type TemaCanvas,
 } from '../canvas/SimulatorColorTokens';
-import { expandir } from '../canvas/desenho';
-import { FORMA, MARCA, Pintor, ampliar, corRgba, type Alinhamento, type Cor, type FormaCena, type Grupo, type RotuloCena } from './pintorCena';
+import { expandir, ret } from '../canvas/desenho';
+import {
+  FORMA, MARCA, MATERIAL, Pintor, ampliar, corRgba,
+  type Alinhamento, type AreaCena, type Cor, type FormaCena, type Grupo, type RotuloCena,
+} from './pintorCena';
 import {
   arranjoDe, deslocamentoDaPeca, grupoDaPeca, grupoDasLinhas, type Arranjo, type Orientacao,
 } from './arranjoCena';
@@ -35,13 +52,16 @@ import {
   desenharGabineteCondensador, temCorte,
 } from './equipamentosCena';
 
-export const VERSAO_CENA = 2;
+export const VERSAO_CENA = 4;
 /** Os mesmos limites do decodificador nativo. */
 export const CENA_MAX_FORMAS = 8000;
 export const CENA_MAX_ROTULOS = 200;
+export const CENA_MAX_PARTES = 200;
+export const CENA_MAX_AREAS = 200;
+export const CENA_MAX_MOVIMENTOS = 64;
 
-export { FORMA, MARCA, corRgba };
-export type { Alinhamento, Cor, FormaCena, RotuloCena, Orientacao };
+export { FORMA, MARCA, MATERIAL, corRgba };
+export type { Alinhamento, AreaCena, Cor, FormaCena, RotuloCena, Orientacao };
 
 export interface CenaVulkan {
   readonly largura: number;
@@ -53,6 +73,29 @@ export interface CenaVulkan {
   readonly hunting: { readonly fim: number; readonly amplitude: number; readonly periodoS: number } | null;
   readonly formas: readonly FormaCena[];
   readonly rotulos: readonly RotuloCena[];
+  /** Identificadores do modelo técnico; formas e áreas apontam para eles (índice a partir de 1). */
+  readonly partes: readonly string[];
+  readonly areas: readonly AreaCena[];
+  readonly movimentos: readonly Movimento[];
+  /** Cena em escala: tocar numa peça leva a câmera até ela, e o fluido segue o ritmo do compressor. */
+  readonly aproxima?: boolean;
+  /** Imagens do APK (assets/cenas/<nome>.webp) que as formas IMAGEM e o compressor usam. */
+  readonly atlas?: string;
+  readonly compressorAnimado?: CompressorAnimado;
+}
+
+/** Compressor hermético em movimento, que o motor nativo desenha quadro a quadro (mecanismo.hpp). */
+export interface CompressorAnimado {
+  readonly eixo: number;
+  readonly base: number;
+  /** Unidades do mundo por milímetro. */
+  readonly escala: number;
+  readonly cores: { readonly succao: Cor; readonly compressao: Cor; readonly descarga: Cor };
+  /** Quantas formas da cena ficam atrás dele. */
+  readonly formasAtras: number;
+  readonly parte: number;
+  /** Na ordem de MechanismPicture: fundo, giro, barra, p1a, p1b, p2a, p2b, b1cabeca, b1haste, b2cabeca, b2haste. */
+  readonly recortes: readonly (readonly [number, number, number, number])[];
 }
 
 const SEM_COR: Cor = [0, 0, 0, 0];
@@ -88,6 +131,17 @@ interface Trecho {
   readonly titulo: number;
   readonly tau: readonly [number, number];
   readonly compressor: boolean;
+  /** Linha ou trocador do modelo técnico a que o pedaço pertence. */
+  readonly parte: string;
+}
+
+function parteDoSegmento(s: PipeSegment): string {
+  if (s === 'compressor') return 'compressor';
+  if (s === 'descarga') return 'linha_descarga';
+  if (s === 'succao') return 'linha_succao';
+  if (s === 'linha_bifasica') return 'linha_bifasica';
+  if (s.startsWith('condensador')) return 'condensador';
+  return s.startsWith('evaporador') ? 'evaporador' : 'linha_liquido';
 }
 
 /** Trechos curtos do circuito com o estado do fluido e o tempo de trânsito (mesma velocidade do Canvas). */
@@ -103,7 +157,7 @@ function trechosDoCircuito(estado: CircuitDiagramState): readonly Trecho[] {
     saida.push({
       a: { x: a.x, y: a.y }, b: { x: b.x, y: b.y }, meio,
       fase: am.estado.fase, titulo: am.estado.titulo,
-      tau: [tau, tau + dt], compressor: am.segmento === 'compressor',
+      tau: [tau, tau + dt], compressor: am.segmento === 'compressor', parte: parteDoSegmento(am.segmento),
     });
     tau += dt;
   }
@@ -112,7 +166,7 @@ function trechosDoCircuito(estado: CircuitDiagramState): readonly Trecho[] {
 
 function desenharTubos(p: Pintor, estado: CircuitDiagramState, trechos: readonly Trecho[], t: SimulatorColorTokens, paleta: PaletaFluido) {
   const tubos = trechos.filter((x) => !x.compressor);
-  for (const x of tubos) p.linha(x.a.x, x.a.y, x.b.x, x.b.y, LARGURA.parede, t.tuboParede);
+  for (const x of tubos) p.identificar(x.parte, () => p.linha(x.a.x, x.a.y, x.b.x, x.b.y, LARGURA.parede, t.tuboParede));
 
   const perfil = estado.cenario.perfil;
   const hunting = perfil.oscilacao !== null && perfil.oscilacao !== undefined;
@@ -127,7 +181,7 @@ function desenharTubos(p: Pintor, estado: CircuitDiagramState, trechos: readonly
       marcas |= MARCA.HUNTING;
       f = [evap.fracao, evap.fracao];
     }
-    p.linha(x.a.x, x.a.y, x.b.x, x.b.y, LARGURA.nucleo, cor, { marcas, cor2, tau: x.tau, f });
+    p.identificar(x.parte, () => p.linha(x.a.x, x.a.y, x.b.x, x.b.y, LARGURA.nucleo, cor, { marcas, cor2, tau: x.tau, f }));
   }
 }
 
@@ -135,7 +189,8 @@ function desenharTubos(p: Pintor, estado: CircuitDiagramState, trechos: readonly
 
 function desenharLinha(p: Pintor, linha: PlanoLinha, t: SimulatorColorTokens, paleta: PaletaFluido, a: Arranjo) {
   const tem = (id: IdPeca) => linha.pecas.some((x) => x.id === id);
-  const em = (id: IdPeca, desenhar: () => void) => p.grupo(grupoDaPeca(a, id), desenhar);
+  const em = (id: IdPeca, desenhar: () => void) =>
+    p.identificar(elementoDoAlvo(id).id, () => p.grupo(grupoDaPeca(a, id), desenhar));
   const linhas = (desenhar: () => void) => p.grupo(grupoDasLinhas(a), desenhar);
   const x = GEOMETRIA.xEsquerda;
 
@@ -172,19 +227,19 @@ function desenharLinha(p: Pintor, linha: PlanoLinha, t: SimulatorColorTokens, pa
 
   const e = linha.expansao;
   if (e.espiral) em('expansao', () => p.polilinha(e.espiral!, 0.008, t.tuboParede));
-  linhas(() => {
+  p.identificar('expansao', () => linhas(() => {
     if (e.equalizador) p.polilinha(e.equalizador, LARGURA.tuboFino, t.tuboFino);
     if (e.tuboBulbo) p.polilinha(e.tuboBulbo, LARGURA.tuboFino, t.tuboFino);
     if (e.fioS2) p.polilinha(e.fioS2, LARGURA.fio, t.sinalEletrico);
-  });
+  }));
   em('expansao', () => {
     if (e.corpo) p.peca(e.corpo, t.pecaCorpo, t.pecaBorda);
     if (e.cabeca) p.peca(e.cabeca, t.pecaCorpo, t.pecaBorda, 0.017);
-    if (e.motorPasso) p.peca(e.motorPasso, t.sinalEletrico, t.pecaBorda);
+    if (e.motorPasso) p.identificar('expansao.motor_passo', () => p.peca(e.motorPasso!, t.sinalEletrico, t.pecaBorda));
   });
   linhas(() => {
-    if (e.bulbo) p.peca(e.bulbo, t.pecaCorpo, t.pecaBorda, 0.0075);
-    if (e.sensorS2) p.peca(e.sensorS2, t.sinalEletrico, t.pecaBorda, 0.006);
+    if (e.bulbo) p.identificar('expansao.bulbo', () => p.peca(e.bulbo!, t.pecaCorpo, t.pecaBorda, 0.0075));
+    if (e.sensorS2) p.identificar('expansao.sensor_s2', () => p.peca(e.sensorS2!, t.sinalEletrico, t.pecaBorda, 0.006));
   });
 
   if (tem('separador_oleo')) em('separador_oleo', () => p.peca(CAIXAS.separador, t.pecaCorpo, t.pecaBorda, 0.026));
@@ -192,9 +247,9 @@ function desenharLinha(p: Pintor, linha: PlanoLinha, t: SimulatorColorTokens, pa
   for (const [id, c] of [['pressostato_alta', CAIXAS.pressostatoAlta], ['pressostato_baixa', CAIXAS.pressostatoBaixa]] as const) {
     if (!tem(id)) continue;
     // A tomada acompanha o pressostato na altura e termina na linha da direita.
-    p.grupo(grupoDasLinhas(a, deslocamentoDaPeca(a, id)), () => {
+    p.identificar(elementoDoAlvo(id).id, () => p.grupo(grupoDasLinhas(a, deslocamentoDaPeca(a, id)), () => {
       p.linha(c.x + c.w / 2, c.y + c.h / 2, GEOMETRIA.xDireita, c.y + c.h / 2, LARGURA.tuboFino, t.tuboFino);
-    });
+    }));
     em(id, () => p.peca(c, t.pecaCorpo, t.pecaBorda));
   }
 }
@@ -280,6 +335,26 @@ function caixasNoArranjo(c: ComponenteCircuito, linha: PlanoLinha, a: Arranjo, c
   return originais.map((r) => levar(grupoDaPeca(a, c as IdPeca), r));
 }
 
+/**
+ * As mesmas caixas que se tocam no Canvas (montarAlvos), levadas ao lugar de cada coisa nesta cena.
+ * As etiquetas das sondas já entram com o desenho delas. A escolha da área é da interface (2B.3).
+ */
+function areasDeInteracao(p: Pintor, linha: PlanoLinha, compressor: PlanoCompressor, a: Arranjo) {
+  for (const alvo of montarAlvos(linha, compressor)) {
+    const c = alvo.id as IdAlvo;
+    if (c.startsWith('sonda_')) continue;
+    const id = elementoDoAlvo(c).id;
+    const em = (g: Grupo) => p.grupo(g, () => p.area(id, alvo.caixa));
+    if (c === 'condensador' || c === 'evaporador') p.area(id, a.cascos[c]);
+    else if (c === 'compressor') {
+      const g = grupoDoCompressor(a, compressor);
+      p.area(id, levar(g, temCorte(compressor) ? CAIXA_CORTE : alvo.caixa));
+    } else if (c === 'linha_descarga' || c === 'linha_succao' || c === 'linha_liquido') em(grupoDasLinhas(a));
+    else if (c === 'bulbo' || c === 'sensor_s2') em(grupoDasLinhas(a));
+    else em(grupoDaPeca(a, c as IdPeca));
+  }
+}
+
 export function montarCenaVulkan(estado: CircuitDiagramState, acessorios: AcessoriosComerciais | null,
   tema: TemaCanvas, orientacao: Orientacao = 'retrato'): CenaVulkan {
   const a = arranjoDe(orientacao);
@@ -294,23 +369,25 @@ export function montarCenaVulkan(estado: CircuitDiagramState, acessorios: Acesso
   const xDireita = a.x(GEOMETRIA.xDireita);
   const linhas = grupoDasLinhas(a);
 
-  desenharGabineteCondensador(p, a.cascos.condensador, condensador, t);
-  desenharEvaporador(p, a.cascos.evaporador, evaporador, t, xDireita - 0.02);
+  p.identificar('condensador', () => desenharGabineteCondensador(p, a.cascos.condensador, condensador, t));
+  p.identificar('evaporador', () => desenharEvaporador(p, a.cascos.evaporador, evaporador, t, xDireita - 0.02));
   p.grupo(linhas, () => desenharTubos(p, estado, trechos, t, paleta));
-  desenharFrenteCondensador(p, a.cascos.condensador, condensador, t, xDireita - 0.02);
+  p.identificar('condensador', () => desenharFrenteCondensador(p, a.cascos.condensador, condensador, t, xDireita - 0.02));
 
   const geada = planoGeada(estado.efeitos);
   p.grupo(linhas, () => {
-    if (geada.evaporadorPrimeiroPasse) p.polilinha(TRECHOS_GEADA.evaporadorPrimeiroPasse, LARGURA.parede * 1.3, t.geada.base);
-    if (geada.succao) p.polilinha(TRECHOS_GEADA.succao, LARGURA.parede * 1.3, t.geada.base);
+    if (geada.evaporadorPrimeiroPasse) {
+      p.identificar('evaporador', () => p.polilinha(TRECHOS_GEADA.evaporadorPrimeiroPasse, LARGURA.parede * 1.3, t.geada.base));
+    }
+    if (geada.succao) p.identificar('linha_succao', () => p.polilinha(TRECHOS_GEADA.succao, LARGURA.parede * 1.3, t.geada.base));
   });
 
   desenharLinha(p, linha, t, paleta, a);
   const corte = temCorte(compressor);
-  p.grupo(grupoDoCompressor(a, compressor), () => {
+  p.identificar('compressor', () => p.grupo(grupoDoCompressor(a, compressor), () => {
     if (corte) desenharCompressorEmCorte(p, compressor, t, paleta);
     else desenharCompressor(p, compressor, t);
-  });
+  }));
 
   for (const alerta of montarAlertas(estado, linha, t)) {
     for (const c of caixasNoArranjo(alerta.componente, linha, a, compressor)) p.caixa(c, alerta.cor, 0.018, alerta.largura);
@@ -321,7 +398,7 @@ export function montarCenaVulkan(estado: CircuitDiagramState, acessorios: Acesso
     const e = s.etiqueta;
     const noFiltro = s.contatos.length === 2;
     const g = noFiltro ? grupoDaPeca(a, 'filtro_secador') : grupoDasLinhas(a, (a.ySonda[s.texto] ?? e.y) - e.y);
-    p.grupo(g, () => {
+    p.identificar(elementoDoAlvo(`sonda_${s.id}` as IdAlvo).id, () => p.grupo(g, () => {
       if (noFiltro) {
         const xb = e.x + 0.03, [c0, c1] = s.contatos;
         p.polilinha([c0.x, c0.y, xb, c0.y, xb, c1.y, c1.x, c1.y], LARGURA.fio, t.sonda.pino);
@@ -330,10 +407,12 @@ export function montarCenaVulkan(estado: CircuitDiagramState, acessorios: Acesso
         p.linha(s.contatos[0].x, s.contatos[0].y, e.x, e.y, LARGURA.fio, t.sonda.pino);
       }
       for (const c of s.contatos) p.circulo(c, 0.006, t.sonda.pino);
-    });
+    }));
     const [ex, ey] = g.ponto(e.x, e.y);
     const w = (0.014 + 0.014 * s.texto.length) * a.letra, h = 0.032 * a.letra;
-    p.caixa({ x: ex - w / 2, y: ey - h / 2, w, h }, t.sonda.etiqueta, h / 2);
+    const id = elementoDoAlvo(`sonda_${s.id}` as IdAlvo).id;
+    p.identificar(id, () => p.caixa({ x: ex - w / 2, y: ey - h / 2, w, h }, t.sonda.etiqueta, h / 2));
+    p.area(id, { x: ex - w / 2, y: ey - h / 2, w, h });
     p.rotulo(s.texto, { x: ex, y: ey }, 'center', 0.72, t.sonda.texto, false);
   }
 
@@ -378,6 +457,8 @@ export function montarCenaVulkan(estado: CircuitDiagramState, acessorios: Acesso
     });
   }
 
+  areasDeInteracao(p, linha, compressor, a);
+
   const volta = trechos[trechos.length - 1].tau[1];
   const perfil = estado.cenario.perfil;
   return Object.freeze({
@@ -392,41 +473,71 @@ export function montarCenaVulkan(estado: CircuitDiagramState, acessorios: Acesso
       : null,
     formas: p.formas,
     rotulos: p.rotulos,
+    partes: p.partes,
+    areas: p.areas,
+    movimentos: p.movimentos,
   });
 }
 
 // ── Formato binário ─────────────────────────────────────────────────────────
 
 const ALINHAMENTOS: Readonly<Record<Alinhamento, number>> = { left: 0, center: 1, right: 2 };
-const FLOATS_POR_FORMA = 20;
-const CABECALHO = 80;
+const NIVEIS: Readonly<Record<NivelFidelidade, number>> = {
+  ilustrativo: 0, cinematico: 1, fisico_simplificado: 2, quantitativo_validado: 3,
+};
+const FLOATS_POR_FORMA = 32;
+const CABECALHO = 92;
 
 export function codificarCena(c: CenaVulkan): Uint8Array {
-  if (c.formas.length > CENA_MAX_FORMAS || c.rotulos.length > CENA_MAX_ROTULOS) throw new Error('Cena grande demais');
-  const textos = c.rotulos.map((r) => new TextEncoder().encode(r.texto));
+  if (c.formas.length > CENA_MAX_FORMAS || c.rotulos.length > CENA_MAX_ROTULOS || c.partes.length > CENA_MAX_PARTES
+    || c.areas.length > CENA_MAX_AREAS || c.movimentos.length > CENA_MAX_MOVIMENTOS) throw new Error('Cena grande demais');
+  const utf8 = new TextEncoder();
+  const textos = c.rotulos.map((r) => utf8.encode(r.texto));
+  const partes = c.partes.map((id) => utf8.encode(id));
   const alinhar = (n: number) => (n + 3) & ~3;
-  const total = CABECALHO + c.formas.length * FLOATS_POR_FORMA * 4 + textos.reduce((s, x) => s + 36 + alinhar(x.length), 0);
+  const quadros = AMOSTRAS * CANAIS.length;
+  const atlas = utf8.encode(c.atlas ?? ''), m = c.compressorAnimado;
+  const total = CABECALHO + c.formas.length * FLOATS_POR_FORMA * 4
+    + textos.reduce((s, x) => s + 44 + alinhar(x.length), 0) + partes.reduce((s, x) => s + 4 + alinhar(x.length), 0)
+    + c.areas.length * 20 + c.movimentos.length * (4 + quadros * 4)
+    + 4 + alinhar(atlas.length) + 4 + (m ? 12 + 36 + 8 + m.recortes.length * 16 : 0);
   const bytes = new Uint8Array(total);
   const v = new DataView(bytes.buffer);
   let o = 0;
   const f = (...ns: readonly number[]) => { for (const n of ns) { v.setFloat32(o, n, true); o += 4; } };
   const u = (n: number) => { v.setUint32(o, n, true); o += 4; };
+  const texto = (b: Uint8Array) => { u(b.length); bytes.set(b, o); o += alinhar(b.length); };
 
   bytes.set([0x52, 0x53, 0x43, 0x31]); o = 4; // "RSC1"
   u(VERSAO_CENA);
   f(c.largura, c.altura, ...c.fundo, ...c.halo, c.periodoPulso);
-  f(c.hunting?.fim ?? 0, c.hunting?.amplitude ?? 0, c.hunting?.periodoS ?? 0, c.tempoVolta, 0);
-  u(c.formas.length);
-  u(c.rotulos.length);
-  for (const x of c.formas) f(...x.g, x.tipo, x.raio, x.borda, x.marcas, ...x.cor, ...x.cor2, ...x.tau, ...x.f);
+  f(c.hunting?.fim ?? 0, c.hunting?.amplitude ?? 0, c.hunting?.periodoS ?? 0, c.tempoVolta, c.aproxima ? 1 : 0);
+  for (const n of [c.formas.length, c.rotulos.length, c.partes.length, c.areas.length, c.movimentos.length]) u(n);
+  for (const x of c.formas) {
+    f(...x.g, x.tipo, x.raio, x.borda, x.marcas, ...x.cor, ...x.cor2, ...x.tau, ...x.f);
+    f(...x.p, x.movimento, x.escalaMovimento, ...x.pivo, x.material, x.hachura, x.parte, 0);
+  }
   c.rotulos.forEach((r, i) => {
-    f(r.x, r.y, r.tamanho);
-    u(ALINHAMENTOS[r.alinhamento] + (r.halo ? 256 : 0));
+    f(r.x, r.y, r.tamanho, r.ancora?.x ?? r.x, r.ancora?.y ?? r.y);
+    u(ALINHAMENTOS[r.alinhamento] + (r.halo ? 256 : 0) + (r.ancora ? 512 : 0) + (r.longe ? 1024 : 0));
     f(...r.cor);
-    u(textos[i].length);
-    bytes.set(textos[i], o);
-    o += alinhar(textos[i].length);
+    texto(textos[i]);
   });
+  for (const b of partes) texto(b);
+  for (const a of c.areas) { u(a.parte); f(a.x, a.y, a.w, a.h); }
+  for (const mov of c.movimentos) {
+    if (mov.amostras.length !== quadros) throw new Error(`Movimento de ${mov.peca} com tabela de outro tamanho`);
+    u(NIVEIS[mov.fidelidade.nivel]);
+    f(...mov.amostras);
+  }
+  texto(atlas);
+  u(m ? 1 : 0);
+  if (m) {
+    f(m.eixo, m.base, m.escala, ...[m.cores.succao, m.cores.compressao, m.cores.descarga].flatMap((x) => x.slice(0, 3)));
+    u(m.formasAtras);
+    u(m.parte);
+    for (const x of m.recortes) f(...x);
+  }
   return bytes;
 }
 

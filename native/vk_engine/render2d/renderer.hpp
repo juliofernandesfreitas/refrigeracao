@@ -1,7 +1,8 @@
 #pragma once
 
-// Base dos desenhos 2D: um render pass, um pipeline de quadrados instanciados, uma textura e o cache em disco.
-// Cada desenho informa a textura, as instancias, os atributos, o fundo e as constantes do quadro.
+// Base dos desenhos 2D: um render pass, um pipeline de quadrados instanciados, uma textura, imagens e uma
+// tabela opcionais e o cache em disco. Cada desenho informa a textura, as instancias, os atributos, o fundo e as constantes do quadro.
+#include <array>
 #include <cstddef>
 #include <span>
 #include <string>
@@ -22,6 +23,9 @@ class Renderer {
 public:
     /** Maximo de bytes das constantes do quadro (o minimo garantido pelo Vulkan). */
     static constexpr std::size_t kMaxPushBytes = 128;
+
+    /** Quadros em voo que o desenho por quadro aceita (setDynamic). */
+    static constexpr std::uint32_t kMaxFrameSlots = 3;
 
     virtual ~Renderer() { destroy(); }
     Renderer(const Renderer&) = delete;
@@ -50,6 +54,7 @@ protected:
         std::uint32_t width, height;
         std::span<const std::uint8_t> pixels;
         VkSamplerAddressMode address;
+        bool mips = false;  // so RGBA8: niveis menores, para a imagem reduzida na tela nao cintilar
     };
     struct Instances {
         const void* data;
@@ -60,9 +65,12 @@ protected:
         float preRotation[4];
         float logicalWidth, logicalHeight, scale, timeSeconds;
         Point2 center;
+        float zoom;
     };
 
     Renderer() = default;
+    /** Valido de dentro de createResources em diante. */
+    [[nodiscard]] const rhi::Context& context() const { return *context_; }
     /** Cria textura e instancias; chamado por init. */
     virtual bool createResources() = 0;
     [[nodiscard]] virtual VkClearColorValue clearColor() const = 0;
@@ -71,9 +79,32 @@ protected:
     [[nodiscard]] virtual std::uint32_t pushSize() const = 0;
 
     bool createTexture(const Texture& texture);
+    /** Mais texturas do fragment shader (set 0, binding 2 + slot), com o mesmo amostrador; opcionais. */
+    bool createPicture(std::uint32_t slot, const Texture& texture);
     bool createInstances(const Instances& instances);
+    /** Troca as instancias sem recriar pipeline, textura nem render pass: espera os quadros em voo e reaproveita o
+     *  buffer quando cabe. `false` = sem memoria ou GPU perdida, e as anteriores continuam. */
+    bool replaceInstances(const void* data, std::uint32_t count);
+    /** Reserva lugar para ate `capacity` instancias que mudam a cada quadro. */
+    bool createDynamic(std::uint32_t capacity);
+    /** As instancias do quadro `slot` (nenhum quadro em voo usa o mesmo), desenhadas depois das `before` primeiras
+     *  fixas. So muda memoria mapeada. */
+    void setDynamic(std::uint32_t slot, const void* data, std::uint32_t count, std::uint32_t before);
+    /** Buffer de leitura do vertex shader (set 0, binding 1), de tamanho fixo `capacity`; opcional. */
+    bool createTable(const void* data, std::size_t bytes, std::size_t capacity);
+    /** Reescreve o buffer. So depois de replaceInstances, que ja esperou os quadros em voo. */
+    bool writeTable(const void* data, std::size_t bytes);
 
 private:
+    /** Buffer de vertices mapeado, ja com `bytes` copiados de `data`. */
+    struct Picture {
+        VkImage image = VK_NULL_HANDLE;
+        VmaAllocation allocation = VK_NULL_HANDLE;
+        VkImageView view = VK_NULL_HANDLE;
+    };
+    bool upload(const Texture& texture, Picture& out);
+    bool createInstanceBuffer(VkDeviceSize size, const void* data, std::size_t bytes, VkBuffer& buffer,
+                              VmaAllocation& allocation, void*& mapped);
     bool createDescriptors();
     bool createRenderPass(VkFormat format, VkImageLayout finalLayout);
     bool createPipeline(const ShaderCode& shaders);
@@ -84,14 +115,23 @@ private:
     std::size_t loadedCacheHash_ = 0;  // 0 = nada valido em disco
     bool cacheSaved_ = false;
 
-    VkImage texture_ = VK_NULL_HANDLE;
-    VmaAllocation textureAlloc_ = VK_NULL_HANDLE;
-    VkImageView textureView_ = VK_NULL_HANDLE;
+    Picture texture_;
+    std::array<Picture, 2> pictures_;
     VkSampler sampler_ = VK_NULL_HANDLE;
     VkBuffer instances_ = VK_NULL_HANDLE;
     VmaAllocation instancesAlloc_ = VK_NULL_HANDLE;
+    void* instancesData_ = nullptr;
+    VkDeviceSize instancesSize_ = 0;
     std::uint32_t instanceCount_ = 0;
     std::uint32_t stride_ = 0;
+    VkBuffer dynamic_ = VK_NULL_HANDLE;
+    VmaAllocation dynamicAlloc_ = VK_NULL_HANDLE;
+    void* dynamicData_ = nullptr;
+    std::uint32_t dynamicCapacity_ = 0, dynamicSlot_ = 0, dynamicCount_ = 0, dynamicBefore_ = 0;
+    VkBuffer table_ = VK_NULL_HANDLE;
+    VmaAllocation tableAlloc_ = VK_NULL_HANDLE;
+    void* tableData_ = nullptr;
+    VkDeviceSize tableSize_ = 0;
     std::vector<VkVertexInputAttributeDescription> attributes_;
     VkDescriptorSetLayout setLayout_ = VK_NULL_HANDLE;
     VkDescriptorPool descriptorPool_ = VK_NULL_HANDLE;

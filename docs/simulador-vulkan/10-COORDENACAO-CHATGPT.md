@@ -12,6 +12,9 @@
 
 ---
 
+> [!IMPORTANT]
+> **Passagem de coordenação (2026-12-26):** o desenvolvimento pode seguir em outra conversa, com outro modelo. **Próxima etapa: reavaliação da qualidade gráfica e da interação do simulador 2D em Vulkan**, não iniciada e sem implementação autorizada. Começar pelo [`09`](./09-HANDOFF.md), §3, §10.1 e §14.
+
 ## 1. Mapa de Entregas Incrementais (`V0.1` a `V1.0`)
 
 | Versão | Marco de Entrega | Escopo Funcional | Dependência Científica | Relação com o Plano ([`03-PLANO-IMPLEMENTACAO.md`](./03-PLANO-IMPLEMENTACAO.md)) |
@@ -21,6 +24,9 @@
 | **V0.3** | **Expansão gráfica 3D** | Ativação do motor 3D PBR (`gfx::render3d`: GGX + IBL + KTX2/ASTC + `fastgltf` + `meshoptimizer`), corte seccional e termografia 3D nos componentes prioritários (ex.: Compressor Alternativo e VET em corte) com expansão gradual do parque 3D. | **BCCT existente** (e eventuais módulos científicos já disponíveis), mantendo compatibilidade total com BLE/Wear OS. | Evolução gráfica 3D sobre a base validada em V0.1/V0.2. |
 | **V0.4** | **Integração progressiva dos motores científicos** | Introdução incremental dos motores científicos portáteis em C++20/WASM (`sci::thermo`, `sci::heat`, `sci::fluid`, `sci::numerics`, `sci::geom` + `ciclo-props.bin`) por trás de `abi_v1.hpp`, com validação de paridade ($\le 10^{-4}\text{ K}$ vs. [`saturacao.ts`](../../src/core/saturacao.ts)) e erro $< 0{,}3\%$ vs. CoolProp. | Transição gradual e verificada da BCCT TypeScript para `refrigeracao_sci_core` (sem interromper V0.2/V0.3). | Execução progressiva da **Etapa 03** integrada às entregas V0.2/V0.3. |
 | **V1.0** | **Consolidação dos sete motores** | Plataforma completa unificando os **7 motores especializados** (`sci::thermo`, `sci::heat`, `sci::fluid`, `sci::numerics`, `sci::geom`, `gfx::render2d`, `gfx::render3d`), 2D MSDF + gráficos $\log(P)\text{–}h$ e $P\text{–}V$ em tempo real, parque 3D PBR completo, níveis N0/N1/N2 consolidados e extensibilidade pronta para N3. | **7 motores consolidados** (núcleo C++20/WASM + `ciclo-props.bin` + BCCT preservada como referência soberana). | Consolidação das **Etapas 03 a 06** e preparação para **Etapa 07**. |
+
+> [!NOTE]
+> **2026-12-25:** o modo Ao vivo no Vulkan saiu do escopo da V0.2 (adiado sem data) e a Parte 2 virou 2A, 2B e 2C. Cronograma vigente em [`03`](./03-PLANO-IMPLEMENTACAO.md) §1.1.
 
 ---
 
@@ -104,6 +110,17 @@ Em caso de divergência: **o repositório vale mais que qualquer conversa**; o r
 | 2026-12-25 | Sem alteração na `main`, sem APK de produção e sem Releases | Proprietário |
 | 2026-12-25 | Autorizar a correção do `apk.yml` (NDK e CMake) em `feat/simulador-vulkan`, sem tocar na `main` | Proprietário |
 | 2026-12-25 | Autorizar o `simulador.yml` a usar a mesma imagem da publicação | Proprietário |
+| 2026-12-25 | Adiar sem data o modo Ao vivo no Vulkan; dividir a V0.2 Parte 2 em 2A, 2B e 2C; autorizar só a 2A, sem APK e sem merge na `main` | Proprietário |
+| 2026-12-25 | Diretrizes de fidelidade para a V0.2 2B; autorizar só o planejamento e o registro do [plano](./planos/2026-12-25-v02-parte2b.md), sem implementação | Proprietário |
+| 2026-12-25 | Aprovar as nove entregas da 2B e autorizar **exclusivamente** a 2B.1: BCCT intacta, responsabilidades separadas, contratos independentes de linguagem; sem 3D, Vulkan Compute, APK ou merge na `main` | Proprietário |
+| 2026-12-25 | Autorizar **exclusivamente** a 2B.2 (cena versão 3), sem toque, desenhos definitivos, 3D, Vulkan Compute, APK, publicação ou merge na `main` | Proprietário |
+| 2026-12-25 | Autorizar a 2B.3; destaque do circuito em moldura (opção A) | Proprietário |
+| 2026-12-25 | Autorizar os APKs de teste 26122519, 26122520 e 26122523 | Proprietário |
+| 2026-12-25 | Primeiro compressor: Danfoss Maneurop MTZ80-9VI, no lugar do semi-hermético; 2B.4 dividida em A1, A2, A3, B, C, D e E | Proprietário |
+| 2026-12-25 | Proposta visual híbrida; método CadQuery/OCCT/Blender, sem OCCT no Android (ADR-022) | Proprietário |
+| 2026-12-25 | Diretriz permanente do refrigerante ([`22`](./22-DIRETRIZ-REFRIGERANTE.md)) | Proprietário |
+| 2026-12-25 | 2B.4-B no motor e no app: contorno preciso da peça, textos com origem, inspeção nova como opção a mais | Proprietário |
+| 2026-12-26 | Próxima etapa: reavaliar a qualidade gráfica e a interação do simulador 2D em Vulkan; por ora só o registro, sem código, APK ou merge | Proprietário |
 | 2026-12-25 | `REV-07` sobre `ccb541a` em vez de `316516d`, para uma só passada cobrir a Parte 3 | Agente (o proprietário pode revisar) |
 
 ### 4.3 Decisões em aberto (do proprietário)
@@ -137,19 +154,28 @@ Em caso de divergência: **o repositório vale mais que qualquer conversa**; o r
 | **Pendente** | Critérios de aprovação da 02B ([`03-PLANO-IMPLEMENTACAO.md`](./03-PLANO-IMPLEMENTACAO.md) §3.2) |
 | **Implementada, sem validação em aparelho** | V0.2 Parte 1: simulador 2D em Vulkan a partir da BCCT, no Laboratório (ADR-015) |
 | **Implementada, sem validação em aparelho** | Navegação por gestos e tela adaptativa (ADR-016) |
-| **Pendente** | Resto da V0.2 → V0.3 → V0.4 → V1.0 (seção 1) |
+| **Implementada, sem validação em aparelho** | V0.2 2A: atualização dinâmica da cena (ADR-018) |
+| **Implementada, sem uso pelo app** | V0.2 2B.1: modelo técnico compartilhado (ADR-019) |
+| **Implementada; testada no APK 26122519, sem relato item a item** | V0.2 2B.2: cena versão 3 (ADR-020) |
+| **Implementada; testada no APK 26122519, sem relato item a item** | V0.2 2B.3: toque, cartão e inspeção (ADR-021) |
+| **Concluída** | V0.2 2B.4-A1 a A3: análise, concepção e propostas do compressor MTZ80-9VI |
+| **Implementada, com APK de teste e sem relato de aparelho** | V0.2 2B.4-B: vista em camadas do compressor de referência ([`25`](./25-VISTA-EM-CAMADAS-NO-MOTOR.md)) |
+| **Próxima, não iniciada** | Reavaliação da qualidade gráfica e da interação do simulador 2D em Vulkan ([`09`](./09-HANDOFF.md) §14) |
+| **Aguardando o proprietário** | V0.2 2B.4-C a E, 2B.5 a 2B.9 ([plano](./planos/2026-12-25-v02-parte2b.md)) e 2C (integração, refinamento e validação final) |
+| **Adiado sem data** | Modo Ao vivo no Vulkan |
+| **Pendente** | V0.3 → V0.4 → V1.0 (seção 1) |
 
 ---
 
 ## 6. Autorizações e Restrições do Proprietário
 
-**Autorizado:** correção da interface em paisagem e nova navegação por gestos (2026-12-25, concluída, ADR-016); APK de teste com essas mudanças (`versionCode` 26122507, entregue); APK experimental "Refrigeração Vulkan" nas versões de teste do Vulkan (2026-12-25); V0.2 Parte 1 (2026-12-25, concluída); R-02, V0.1 Parte 3 com condições (concluídas) e tarefas do Antigravity de [`14`](./14-INSTRUCOES-ANTIGRAVITY.md) (2026-12-25); incorporação dos PRs 151 e 152 em `feat/simulador-vulkan` (2026-12-25, concluída); correção de G-01, G-02 e R-01 (2026-12-25, concluída); documentação em `docs/simulador-vulkan/`; script de baseline 02A; V0.1 Partes 1 e 2; integração da `main` em branch de trabalho e CI de validação (commit, *push* e PR em rascunho, sem merge); revisão independente do código por outra IA, só leitura do código e registro dos achados.
+**Autorizado:** só o registro da próxima etapa e a atualização destes documentos (2026-12-26); 2B.4-A1 a A3 e 2B.4-B, com o APK de teste 26122523 (2026-12-25, concluídas); APK de teste da V0.2 2A a 2B.3, `versionCode` 26122519 (2026-12-25, testado; achado o desenho esticado ao girar, corrigido no motor) e o 26122520 com essa correção (giro confirmado no aparelho); correção da interface em paisagem e nova navegação por gestos (2026-12-25, concluída, ADR-016); APK de teste com essas mudanças (`versionCode` 26122507, entregue); APK experimental "Refrigeração Vulkan" nas versões de teste do Vulkan (2026-12-25); V0.2 Parte 1 (2026-12-25, concluída); R-02, V0.1 Parte 3 com condições (concluídas) e tarefas do Antigravity de [`14`](./14-INSTRUCOES-ANTIGRAVITY.md) (2026-12-25); incorporação dos PRs 151 e 152 em `feat/simulador-vulkan` (2026-12-25, concluída); correção de G-01, G-02 e R-01 (2026-12-25, concluída); documentação em `docs/simulador-vulkan/`; script de baseline 02A; V0.1 Partes 1 e 2; integração da `main` em branch de trabalho e CI de validação (commit, *push* e PR em rascunho, sem merge); revisão independente do código por outra IA, só leitura do código e registro dos achados.
 
 **Proibido sem nova autorização expressa:**
 - reiniciar o projeto, simplificar a arquitetura ou descartar funcionalidades existentes;
 - merge na `main`, APK de produção e Releases;
 - alterar o `apk.yml` além da etapa do NDK e do CMake;
-- partes seguintes da V0.1, renderização avançada, Vulkan Compute, motores científicos;
+- implementação decorrente da reavaliação gráfica, 2B.4-C em diante, partes seguintes da V0.1, renderização avançada, Vulkan Compute, motores científicos;
 - alterar o comportamento da BCCT, do BLE ou do Wear OS;
 - sobrescrever documentação histórica;
 - inventar medições;
@@ -192,6 +218,12 @@ Regras práticas:
 ---
 
 ## 9. Próxima Etapa Recomendada
+
+> [!IMPORTANT]
+> **2026-12-26, vale sobre as notas abaixo:** a próxima etapa é a **reavaliação da qualidade gráfica e da interação do simulador 2D em Vulkan**, definida pelo proprietário. Passos em [`09`](./09-HANDOFF.md) §14; limitações conhecidas em §10.1. Mudança de código só com autorização própria.
+
+> [!NOTE]
+> **2026-12-25 (registro anterior):** V0.2 2A, 2B.1, 2B.2 e 2B.3 implementadas. Próximo passo, só com autorização: **V0.2 2B.4**. O Ao vivo citado abaixo está adiado sem data.
 
 > [!NOTE]
 > **Atualização mais recente (2026-12-25):** gestos e tela adaptativa implementados (ADR-016). O proprietário relatou que os gestos ficaram bons no `versionCode` 26122507. Próxima ação: ele decidir o passo seguinte.
@@ -252,7 +284,7 @@ estão adiados e não aprovados.
 
 ## 10. Transferência de Coordenação entre IAs
 
-Vale para **ChatGPT, Gemini, Claude Code, Antigravity e Codex**. Não presuma que alguma ferramenta carregue estes documentos sozinha: o repositório não tem `CLAUDE.md`, `AGENTS.md` nem `GEMINI.md`.
+Vale para **ChatGPT, Gemini, Claude Code, Antigravity e Codex**. O repositório tem `AGENTS.md`, `CLAUDE.md` e `GEMINI.md`, que apontam para cá, mas não presuma que toda ferramenta os carregue sozinha.
 
 ### 10.1 Quem entrega (antes de parar ou quando a cota estiver acabando)
 1. Fazer commit e *push* de tudo; conferir `git status` limpo e a branch remota igual à local.
@@ -272,8 +304,8 @@ Vale para **ChatGPT, Gemini, Claude Code, Antigravity e Codex**. Não presuma qu
 ```text
 Assuma a coordenação do simulador Vulkan do repositório
 juliofernandesfreitas/refrigeracao. Leia docs/simulador-vulkan/09-HANDOFF.md e
-10-COORDENACAO-CHATGPT.md na branch feat/simulador-vulkan. A pasta não está
-na main. Antes de alterar qualquer coisa, diga em poucas linhas
+10-COORDENACAO-CHATGPT.md na branch feat/simulador-vulkan (a cópia da
+main está desatualizada). Antes de alterar qualquer coisa, diga em poucas linhas
 o estado atual, o que está autorizado e o que você propõe fazer.
 ```
 

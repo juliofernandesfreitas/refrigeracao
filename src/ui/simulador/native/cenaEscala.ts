@@ -1,0 +1,470 @@
+/**
+ * Cena da tela cheia em escala para o motor Vulkan: os mesmos equipamentos, medidas, estados e textos do Canvas 2D
+ * (escala/conteudoEscala.ts), em metros. O compressor hermético é só um lugar na cena: quem o desenha e move, quadro a
+ * quadro, é o motor nativo (mecanismo.hpp).
+ */
+import {
+  GEOMETRIA, circuitPathSampler, type AcessoriosComerciais, type CircuitDiagramState,
+} from '../../../core/simulador';
+import { aleatorio, ret, type Ponto, type Retangulo } from '../canvas/desenho';
+import {
+  CAIXAS, CARTUCHO_VET, SEDE_VET_X, planoLinha, posicaoVET, type IdPeca, type PlanoLinha,
+} from '../canvas/LineComponentsRenderer';
+import {
+  aberturaVET, continuidadeVapor, corParcelaLiquido, fracaoVaporVisual, type IdAlvo,
+} from '../canvas/RefrigerationCanvas';
+import { elementoDoAlvo } from '../canvas/alvosDoModelo';
+import { COR, TOKENS_ESCURO, codigoFase, indiceCorFluido, paletaFluido } from '../canvas/SimulatorColorTokens';
+import {
+  ALTURAS, CENTROS_VENTILADOR, CHAO, CONEXAO, CORPO, EIXO_COMPRESSOR, MUNDO, PECAS, sondasDe, tomadaDoPressostato, type CurvaTracado, type Tracado,
+  type Trecho,
+} from '../escala/arranjoEscala';
+import {
+  LARGURA_TUBO, NUCLEO, PASSO, TRECHOS, alertasEscala, alvosEscala, montarTabela, planoSemi, preencherTabela, rotulosEscala,
+  setasDe, tracadoDe, tubosFinosEscala, type Tabela,
+} from '../escala/conteudoEscala';
+import type { EscolhaCompressor } from '../escala/telaEscala';
+import ATLAS from './atlasEscala.json';
+import type { CenaVulkan } from './cenaVulkan';
+import { ORIGEM_COMPRESSOR, desenharCompressorEmCorte } from './equipamentosCena';
+import { MARCA, MATERIAL, Pintor, ampliar, corRgba, type Cor, type FormaCena, type Grupo } from './pintorCena';
+
+const T = TOKENS_ESCURO, PALETA = paletaFluido(T), PI = Math.PI;
+const CHAPADO = Object.freeze({ material: MATERIAL.CHAPADO }), METAL = Object.freeze({ material: MATERIAL.METAL });
+/** O mundo da cena é em metros; o arranjo, em milímetros. */
+const EM_METROS: Grupo = Object.freeze({ ponto: (x: number, y: number) => [x / 1000, y / 1000] as const, escala: 0.001 });
+/** Traço da mesma grossura em qualquer zoom: a marca TELA mede em fração do menor lado da janela, e o grupo divide por mil. */
+const naTela = (mm: number) => (mm / MUNDO.altura) * 1000;
+const degrade = (baixo: string): Partial<FormaCena> => ({ material: MATERIAL.DEGRADE, cor2: corRgba(baixo) });
+const PARTE_DO_TRECHO: Readonly<Record<Trecho, string>> = Object.freeze({
+  descarga: 'linha_descarga', condensador: 'condensador', linha_liquido: 'linha_liquido', linha_liquido_apos_filtro: 'linha_liquido',
+  linha_bifasica: 'linha_bifasica', evaporador: 'evaporador', succao: 'linha_succao',
+});
+
+type Recorte = readonly [number, number, number, number];
+function recorte(nome: keyof typeof ATLAS.recortes): Recorte {
+  const [x, y, w, h] = ATLAS.recortes[nome];
+  return [x / ATLAS.largura, y / ATLAS.altura, (x + w) / ATLAS.largura, (y + h) / ATLAS.altura];
+}
+/** A ordem é a de MechanismPicture (cena.hpp). */
+const RECORTES_MTZ80 = Object.freeze(
+  (['fundo', 'giro', 'barra', 'p1a', 'p1b', 'p2a', 'p2b', 'b1cabeca', 'b1haste', 'b2cabeca', 'b2haste'] as const).map(recorte));
+
+// ── Tubos e fluido ──────────────────────────────────────────────────────────
+
+/** Pedaço do caminho: reta de `a` a `b` ou curva em U da serpentina. */
+interface Pedaco {
+  readonly trecho: Trecho;
+  readonly l0: number;
+  readonly l1: number;
+  readonly a: Ponto;
+  readonly b: Ponto;
+  readonly curva: CurvaTracado | null;
+}
+
+function pedacos(t: Tracado): readonly Pedaco[] {
+  const saida: { -readonly [K in keyof Pedaco]: Pedaco[K] }[] = [];
+  for (let i = 1; i < t.pontos.length; i++) {
+    const a = t.pontos[i - 1], b = t.pontos[i], meio = (a.l + b.l) / 2, u = saida[saida.length - 1];
+    if (b.l - a.l < 1e-6) continue;
+    const curva = t.curvas.find((c) => meio > c.l0 && meio < c.l1) ?? null;
+    const segue = u && u.trecho === b.trecho && u.curva === curva
+      && (curva || Math.abs((u.b.x - u.a.x) * (b.y - a.y) - (u.b.y - u.a.y) * (b.x - a.x)) < 1e-3);
+    if (segue) { u.b = b; u.l1 = b.l; } else saida.push({ trecho: b.trecho, l0: a.l, l1: b.l, a, b, curva });
+  }
+  return saida;
+}
+
+/** Desenha a parte de `l0` a `l1` do pedaço; na curva, o arco vai sempre no sentido do ângulo. */
+function tubo(p: Pintor, q: Pedaco, l0: number, l1: number, largura: number, cor: string, extra: Partial<FormaCena> = {}, dx = 0, dy = 0) {
+  const u0 = (l0 - q.l0) / (q.l1 - q.l0), u1 = (l1 - q.l0) / (q.l1 - q.l0);
+  if (!q.curva) {
+    const em = (u: number) => ({ x: q.a.x + (q.b.x - q.a.x) * u + dx, y: q.a.y + (q.b.y - q.a.y) * u + dy }), a = em(u0), b = em(u1);
+    p.linha(a.x, a.y, b.x, b.y, largura, cor, extra);
+    return;
+  }
+  const c = q.curva, inicio = c.lado > 0 ? -PI / 2 + PI * u0 : 1.5 * PI - PI * u1, vapor = extra.p ?? [0, 0, 0, 0];
+  p.arco({ x: c.x + dx, y: c.y + dy }, c.r, largura, inicio, PI * (u1 - u0), cor, {
+    ...extra, p: [inicio, PI * (u1 - u0), vapor[0], vapor[1]], ...(extra.tau && c.lado < 0 ? { tau: [extra.tau[1], extra.tau[0]] } : {}),
+  });
+}
+
+const COBRE = [['#3f2517', 1], ['#a4643a', 0.94], ['#dca172', 0.82], ['#7a4529', 0.72]] as const;
+
+/** Uma cor de cada vez no circuito inteiro: assim a ponta redonda de um trecho não cobre o fluido do vizinho. */
+function pintarCobre(p: Pintor, lista: readonly Pedaco[]) {
+  for (const q of lista) {
+    if (q.trecho !== 'evaporador' && q.trecho !== 'condensador') continue;
+    p.identificar(PARTE_DO_TRECHO[q.trecho], () => tubo(p, q, q.l0, q.l1, LARGURA_TUBO[q.trecho] + 8, 'rgba(0, 0, 0, 0.45)', CHAPADO, 5, 9));
+  }
+  for (const [cor, k] of COBRE) {
+    for (const q of lista) p.identificar(PARTE_DO_TRECHO[q.trecho], () => tubo(p, q, q.l0, q.l1, LARGURA_TUBO[q.trecho] * k, cor, CHAPADO));
+  }
+}
+
+/** Comprimento máximo de um pedaço de fluido (mm): curto o bastante para a parcela de vapor mudar aos poucos. */
+const PASSO_FLUIDO = 120;
+
+/** Núcleo com a cor da fase e as bolhas, gotas ou traços presos ao tempo de trânsito. Devolve o tempo da volta (s). */
+function pintarFluido(p: Pintor, t: Tabela, lista: readonly Pedaco[], estado: CircuitDiagramState): number {
+  const perfil = estado.cenario.perfil, noPasso = (l: number) => Math.min(t.n - 1, Math.max(0, Math.floor(l / PASSO)));
+  const corDe = (i: number) => indiceCorFluido(t.fase[i], t.titulo[i]);
+  const ate = [0];
+  for (let i = 0; i < t.n; i++) ate.push(ate[i] + PASSO / t.velocidade[i]);
+  const tauEm = (l: number) => { const i = noPasso(l); return ate[i] + ((l - i * PASSO) / PASSO) * (ate[i + 1] - ate[i]); };
+  for (const q of lista) {
+    for (let l0 = q.l0; q.l1 - l0 > 1e-6;) {
+      // Segue enquanto a fase e a cor não mudam
+      const i = noPasso(l0 + PASSO / 2);
+      let l1 = l0;
+      do l1 = Math.min(q.l1, (Math.floor(l1 / PASSO + 1e-6) + 1) * PASSO);
+      while (l1 < q.l1 && l1 - l0 < PASSO_FLUIDO && t.fase[noPasso(l1)] === t.fase[i] && corDe(noPasso(l1)) === corDe(i));
+      const m = noPasso((l0 + l1) / 2), fase = t.fase[m], titulo = t.titulo[m];
+      let cor = PALETA.nucleo[corDe(m)], marcas = MARCA.FLUIDO, cor2 = corRgba(PALETA.particula[corParcelaLiquido(fase)]);
+      let f: readonly [number, number] = [0, 0];
+      const evap = perfil.oscilacao ? circuitPathSampler.fracaoNoTrocador(t.s[m]) : null;
+      if (evap?.trocador === 'evaporador') {  // hunting: a frente vai e volta, a cada quadro, no motor
+        const x = perfil.tituloEntradaEvaporador;
+        cor = PALETA.nucleo[indiceCorFluido(codigoFase('bifasico_evaporando'), x + (1 - x) * Math.min(1, evap.fracao / perfil.fimEvaporacao))];
+        cor2 = corRgba(PALETA.nucleo[indiceCorFluido(codigoFase('vapor_superaquecido_baixa'), 1)]);
+        marcas |= MARCA.HUNTING;
+        f = [evap.fracao, evap.fracao];
+      }
+      const quadro: Partial<FormaCena> = {
+        marcas, cor2, f, tau: [tauEm(l0), tauEm(l1)], material: MATERIAL.CHAPADO,
+        p: [fracaoVaporVisual(fase, titulo), continuidadeVapor(fase, titulo) > 0.5 ? 1 : 0, 0, 0],
+      };
+      p.identificar(PARTE_DO_TRECHO[q.trecho], () => tubo(p, q, l0, l1, LARGURA_TUBO[q.trecho] * NUCLEO, cor, quadro));
+      l0 = l1;
+    }
+  }
+  return ate[t.n];
+}
+
+function pintarGeada(p: Pintor, pontos: readonly Ponto[], largura: number) {
+  const visto: { a: Ponto; b: Ponto }[] = [];
+  for (let i = 1; i < pontos.length; i++) {
+    const a = pontos[i - 1], b = pontos[i], u = visto[visto.length - 1];
+    if (Math.hypot(b.x - a.x, b.y - a.y) < 0.5) continue;
+    if (u && Math.abs((u.b.x - u.a.x) * (b.y - a.y) - (u.b.y - u.a.y) * (b.x - a.x)) < 1e-3) u.b = b; else visto.push({ a, b });
+  }
+  for (const { a, b } of visto) p.linha(a.x, a.y, b.x, b.y, largura + 12, '#EEF7FF', { ...CHAPADO, marcas: MARCA.GEADA });
+}
+
+function pintarSetas(p: Pintor, t: Tabela, hermetico: boolean) {
+  const seta = (x: number, y: number, k: number) => {
+    let m = 0, d = Infinity;
+    for (let i = 0; i < t.n; i++) { const q = Math.hypot(t.x[i] - x, t.y[i] - y); if (q < d) { d = q; m = i; } }
+    const dx = t.dx[m], dy = t.dy[m], px = t.x[m], py = t.y[m], base = { x: px - (dx * 15 + dy * 15) * k, y: py - (dy * 15 - dx * 15) * k };
+    p.quadrilatero([{ x: px + dx * 18 * k, y: py + dy * 18 * k }, { x: px - (dx * 15 - dy * 15) * k, y: py - (dy * 15 + dx * 15) * k }, base, base], '#FFFFFF');
+  };
+  for (const [ys, c] of [[ALTURAS.evaporador, CORPO.evaporador], [ALTURAS.condensador, CORPO.condensador]] as const) {
+    ys.forEach((y, i) => seta(c.x + c.w * (0.35 + 0.3 * (i % 2)), y, 0.6));
+  }
+  for (const q of setasDe(hermetico)) seta(q.x, q.y, 0.8);
+}
+
+// ── Peças da linha ──────────────────────────────────────────────────────────
+
+function pintarTanque(p: Pintor, nivel: number) {
+  const c = CORPO.tanque, j = ret(c.x + 32, c.y + 28, c.w - 64, c.h - 56), raio = 58;
+  for (const x of [c.x + 110, c.x + 390]) p.caixa(ret(x, c.y + c.h - 12, 40, CHAO - c.y - c.h + 12), '#334155', 0, 0, CHAPADO);
+  p.caixa(c, '#94A3B8', 78, 0, METAL);
+  p.caixa(j, '#3b2a22', raio, 0, degrade('#8f6f5a'));
+  // O líquido em faixas que acompanham o fundo arredondado, escurecendo para baixo
+  const y0 = j.y + j.h * (1 - nivel), n = 24, h = (j.y + j.h - y0) / n, base = corRgba(PALETA.nucleo[COR.LIQUIDO_ALTA]);
+  const recuo = (y: number) => {
+    const d = Math.max(0, raio - Math.min(y - j.y, j.y + j.h - y));
+    return raio - Math.sqrt(Math.max(0, raio * raio - d * d));
+  };
+  for (let i = 0; i < n; i++) {
+    const y = y0 + i * h, fim = Math.min(j.y + j.h, y + h + 1), a = recuo(y), b = recuo(fim), u = i / n;
+    const tom = (v: number) => Math.min(1, u < 0.3 ? v + (1 - v) * 0.16 * (1 - u / 0.3) : v * (1 - 0.35 * ((u - 0.3) / 0.7)));
+    p.quadrilatero([{ x: j.x + a, y }, { x: j.x + j.w - a, y }, { x: j.x + j.w - b, y: fim }, { x: j.x + b, y: fim }], '#000000', 0,
+      { cor: [tom(base[0]), tom(base[1]), tom(base[2]), 1] });
+  }
+  p.linha(j.x + recuo(y0) + 3, y0, j.x + j.w - recuo(y0) - 3, y0, 5, '#FFFFFF', CHAPADO);
+  p.linha(c.x + 62, c.y + 16, c.x + c.w - 62, c.y + 16, 7, 'rgba(255, 255, 255, 0.5)', CHAPADO);
+}
+
+/** Corpo usinado: borda clara, metal com brilho no meio e um reflexo. Coordenadas do desenho quadrado. */
+function metal(p: Pintor, r: Retangulo, raio: number, cor = '#5B6B82') {
+  p.caixa(r, cor, raio, 0, METAL);
+  p.caixa(r, T.pecaBorda, raio, 0.0032);
+}
+
+function pintarFiltro(p: Pintor) {
+  const r = CAIXAS.filtro, w = r.w * 0.47, x = r.x + r.w / 2, y = r.y + r.h / 2;
+  for (const ponta of [r.y - 0.007, r.y + r.h - 0.002]) p.caixa(ret(x - w / 2, ponta, w, 0.009), '#D79A6C', 0.001, 0, METAL);
+  metal(p, r, 0.014);
+  for (const v of [r.y + 0.012, r.y + r.h - 0.012]) p.linha(r.x + 0.006, v, r.x + r.w - 0.006, v, 0.0026, T.pecaBorda, CHAPADO);
+  for (const s of [-1, 1]) p.linha(x + s * 0.009, y - 0.0054, x, y + 0.0054, 0.004, '#F8FAFC', CHAPADO);
+  p.linha(r.x + r.w * 0.28, r.y + r.h * 0.22, r.x + r.w * 0.28, r.y + r.h * 0.78, r.w * 0.1, 'rgba(255, 255, 255, 0.2)', CHAPADO);
+}
+
+function pintarVisor(p: Pintor, linha: PlanoLinha) {
+  const v = linha.visor!, c = v.centro;
+  const canto = (k: number, r: number): Ponto => ({ x: c.x + Math.cos(PI / 6 + (k * PI) / 3) * r, y: c.y + Math.sin(PI / 6 + (k * PI) / 3) * r });
+  for (const [r, cor] of [[v.raio, T.pecaBorda], [v.raio - 0.0028, '#5B6B82']] as const) {
+    p.quadrilatero([canto(0, r), canto(1, r), canto(2, r), canto(3, r)], cor);
+    p.quadrilatero([canto(3, r), canto(4, r), canto(5, r), canto(0, r)], cor);
+  }
+  p.circulo(c, v.raioJanela + 0.002, T.pecaBorda, 0, METAL);
+  p.circulo(c, v.raioJanela, PALETA.nucleo[linha.corVisor], 0, CHAPADO);
+  p.circulo(c, v.raioJanela, T.vidro, 0, CHAPADO);
+  if (v.bolhas) {  // descem com o fluxo, cada uma na sua faixa
+    for (let k = 0; k < 6; k++) {
+      const x = c.x + (((k * 0.618) % 1) - 0.5) * v.raioJanela * 1.1, r = 0.0022 + 0.0011 * (k % 3);
+      const alto = Math.sqrt(Math.max(0, (v.raioJanela - r) ** 2 - (x - c.x) ** 2));
+      p.circulo({ x, y: c.y - alto }, r, T.bolha, 0, {
+        ...CHAPADO, marcas: MARCA.PERCURSO, cor2: [0, 1, 0, 0], tau: [2 * PI * (0.55 + 0.11 * k), k * 0.37], f: [x, c.y + alto],
+      });
+    }
+  }
+  p.circulo(c, 0.0062, v.umido ? T.visorUmido : T.visorSeco, 0, CHAPADO);
+  p.circulo(c, 0.0062, T.bolha, 0.002);
+}
+
+function pintarSolenoide(p: Pintor) {
+  const corpo = CAIXAS.solenoideCorpo, b = CAIXAS.solenoideBobina;
+  p.linha(b.x + b.w, GEOMETRIA.ySolenoide, corpo.x, GEOMETRIA.ySolenoide, 0.008, T.pecaBorda);
+  metal(p, corpo, 0.006, '#B08A4A');
+  metal(p, b, 0.006, '#3B4A60');
+  for (let k = 1; k <= 4; k++) p.linha(b.x + (b.w * k) / 5, b.y + 0.007, b.x + (b.w * k) / 5, b.y + b.h - 0.007, 0.0026, T.compressor.cobre, CHAPADO);
+}
+
+/** Corpo, câmara do bulbo, diafragma, haste, agulha na sede, mola e cartucho; a abertura é a do cenário. */
+function pintarVET(p: Pintor, linha: PlanoLinha, abertura: number) {
+  const e = linha.expansao, c = e.cabeca, corpo = e.corpo;
+  if (!c || !corpo) return;
+  const y = GEOMETRIA.yExpansao, pos = posicaoVET(c, abertura), eixo = T.compressor.eixo;
+  metal(p, corpo, 0.006, '#B08A4A');
+  metal(p, c, 0.014);
+  p.caixa(ret(c.x + 0.004, c.y + 0.005, c.w * 0.6 - 0.004, c.h - 0.01), PALETA.nucleo[COR.VAPOR_BAIXA], 0.011, 0, CHAPADO);
+  p.caixa(ret(c.x + 0.004, c.y + 0.005, c.w * 0.6 - 0.004, c.h - 0.01), PALETA.nucleo[COR.VAPOR_ALTA], 0.011, 0,
+    { ...CHAPADO, cor: [...corRgba(PALETA.nucleo[COR.VAPOR_ALTA]).slice(0, 3), 0.65 * abertura] as unknown as Cor });
+  p.caixa(ret(c.x + c.w - 0.002, y - 0.0025, SEDE_VET_X - c.x - c.w + 0.002, 0.005), '#0B0F16', 0, 0, CHAPADO);
+  for (const s of [-0.009, 0.0035]) p.caixa(ret(SEDE_VET_X - 0.0015, y + s, 0.003, 0.0055), '#E2E8F0', 0, 0, CHAPADO);
+  const borda = c.x + c.w * 0.6, meia = c.h / 2 - 0.0045;
+  for (const s of [-1, 1]) p.linha(borda, y + s * meia, pos.diafragma, y + s * 0.006, 0.0032, '#E2E8F0');
+  p.linha(pos.diafragma, y - 0.006, pos.diafragma, y + 0.006, 0.0036, '#E2E8F0');
+  p.linha(pos.diafragma, y, pos.agulha + 0.001, y, 0.0024, eixo, CHAPADO);
+  p.caixa(ret(SEDE_VET_X, y - 0.0035, pos.folga, 0.007), PALETA.nucleo[COR.EVAPORANDO_0 + 3], 0, 0, CHAPADO);
+  const base = pos.agulha + 0.0055, k = CARTUCHO_VET, ponta = { x: pos.agulha, y };
+  p.quadrilatero([ponta, { x: base, y: y - 0.0045 }, { x: base, y: y + 0.0045 }, ponta], eixo);
+  for (let i = 0; i < 6; i++) {
+    const em = (n: number) => ({ x: base + ((k.x - base) * n) / 6, y: y + (n > 0 && n < 6 ? (n % 2 ? 1 : -1) * 0.0035 : 0) }), a = em(i), b = em(i + 1);
+    p.linha(a.x, a.y, b.x, b.y, 0.0014, T.compressor.cobre, CHAPADO);
+  }
+  if (!e.cartucho) p.caixa(k, '#0B0F16', 0.004, 0, CHAPADO);
+}
+
+/** Leva o desenho de uma peça do simulador quadrado para o lugar e o tamanho dela, em milímetros. */
+const naPeca = (y: number, para: Ponto, escala: number): Grupo => ampliar({ x: GEOMETRIA.xEsquerda, y }, para, escala);
+function expansaoDeitada(): Grupo {  // a válvula fica na horizontal: um quarto de volta
+  const de = { x: GEOMETRIA.xEsquerda, y: GEOMETRIA.yExpansao }, para = { x: 2960, y: ALTURAS.evaporador[0] }, k = 1150;
+  return { ponto: (x, y) => [para.x - (y - de.y) * k, para.y + (x - de.x) * k], escala: k, giro: PI / 2 };
+}
+
+function pintarPecas(p: Pintor, linha: PlanoLinha, estado: CircuitDiagramState, hermetico: boolean) {
+  const tem = (id: IdPeca) => linha.pecas.some((x) => x.id === id);
+  const na = (id: IdAlvo, desenhar: () => void) => p.identificar(elementoDoAlvo(id).id, desenhar);
+  if (tem('tanque_liquido')) na('tanque_liquido', () => pintarTanque(p, linha.nivelTanque ?? 0.6));
+  if (tem('filtro_secador')) na('filtro_secador', () => {
+    p.grupo(naPeca(GEOMETRIA.yFiltro, { x: 3390, y: 1130 }, 1900), () => pintarFiltro(p));
+    const f = PECAS.filtro_secador, x = f.x + f.w / 2;
+    if (linha.geadaFiltro) pintarGeada(p, [{ x, y: f.y + 40 }, { x, y: f.y + f.h - 40 }], f.w * 0.52);
+  });
+  if (tem('visor_liquido')) na('visor_liquido', () => p.grupo(naPeca(GEOMETRIA.yVisor, { x: 3390, y: 900 }, 1150), () => pintarVisor(p, linha)));
+  if (tem('solenoide')) na('solenoide', () => p.grupo(naPeca(GEOMETRIA.ySolenoide, { x: 3390, y: 680 }, 1050), () => pintarSolenoide(p)));
+  na('expansao', () => {
+    p.grupo(expansaoDeitada(), () => pintarVET(p, linha, aberturaVET(estado.cenario, 0)));
+    const y = ALTURAS.evaporador[0], n = linha.expansao.cartucho;
+    if (!n) return;
+    p.caixa(ret(2938, y - 17, 46, 34), '#0B0F16', 7, 0, CHAPADO);
+    texto(p, String(n), { x: 2961, y: y + 1 }, String(n).length > 2 ? 22 : 30, '#FFFFFF');
+  });
+  const b = PECAS.bulbo;
+  na('bulbo', () => {
+    p.caixa(ret(b.x + 1, b.y, 21, b.h), '#C9A26B', 10, 0, METAL);
+    p.caixa(ret(b.x + 1, b.y, 21, b.h), '#6B4A24', 10, 3);
+  });
+  for (const id of ['pressostato_alta', 'pressostato_baixa'] as const) {
+    if (!tem(id)) continue;
+    const c = PECAS[id];
+    na(id, () => {
+      p.polilinha(tomadaDoPressostato(id, hermetico).flatMap((q) => [q.x, q.y]), 7, T.tuboFino);
+      p.caixa(c, '#94A3B8', 9, 0, METAL);
+      p.caixa(c, '#0F172A', 9, 3);
+      texto(p, id === 'pressostato_alta' ? 'A' : 'B', { x: c.x + c.w / 2, y: c.y + c.h / 2 + 2 }, 38, '#0F172A');
+    });
+  }
+}
+
+// ── Textos, sondas e alertas ────────────────────────────────────────────────
+
+/** Texto preso ao desenho, sem halo: letras gravadas nas peças. `tamanho` em mm. */
+function texto(p: Pintor, t: string, pos: Ponto, tamanho: number, cor: string) {
+  p.rotulos.push({ texto: t, x: pos.x, y: pos.y, tamanho, alinhamento: 'center', cor: corRgba(cor), halo: false });
+}
+
+/** Contorno e selo "!" de cada alerta, por cima de tudo. O selo não muda de tamanho com o zoom. */
+function pintarAlertas(p: Pintor, alertas: ReturnType<typeof alertasEscala>) {
+  for (const a of alertas) {
+    for (const c of a.caixas) {
+      // Raio e borda em fração da tela: a caixa do Pintor os limitaria à medida da peça
+      p.forma({
+        tipo: 1, g: [c.x + c.w / 2, c.y + c.h / 2, c.w / 2, c.h / 2], raio: naTela(22), borda: naTela(a.largura), marcas: MARCA.TELA, cor: corRgba(a.cor),
+      });
+    }
+    const c = a.caixas[0], x = c.x + c.w, y = c.y, fixo = { ...CHAPADO, marcas: MARCA.FIXA, f: [x, y] as const };
+    p.circulo({ x, y }, 33, '#000000', 0, fixo);
+    p.circulo({ x, y }, 28, a.cor, 0, fixo);
+    p.rotulos.push({ texto: '!', x, y: y + 2, tamanho: 46, alinhamento: 'center', cor: corRgba(a.corSelo), halo: false, ancora: { x, y } });
+  }
+}
+
+function pintarSondas(p: Pintor, hermetico: boolean) {
+  for (const s of sondasDe(hermetico)) {
+    const e = s.etiqueta, id = elementoDoAlvo(`sonda_${s.id}`).id, [a, b] = s.contatos;
+    p.identificar(id, () => {
+      const x = a.x - 92;
+      const haste = b ? [a.x, a.y, x, a.y, x, b.y, b.x, b.y, x, b.y, e.x, e.y] : [a.x, a.y, e.x, e.y];
+      for (let i = 0; i + 3 < haste.length; i += 2) {
+        p.linha(haste[i], haste[i + 1], haste[i + 2], haste[i + 3], 2 * naTela(3), T.sonda.pino, { ...CHAPADO, marcas: MARCA.TELA });
+      }
+      for (const c of s.contatos) {
+        const fixo = { ...CHAPADO, marcas: MARCA.FIXA, f: [c.x, c.y] as const };
+        p.circulo(c, 17, '#000000', 0, fixo);
+        p.circulo(c, 11, T.sonda.pino, 0, fixo);
+      }
+      const w = 27 * s.texto.length + 44;
+      p.caixa(ret(e.x - w / 2, e.y - 35, w, 70), T.sonda.etiqueta, 35, 0, { ...CHAPADO, marcas: MARCA.FIXA, f: [e.x, e.y] });
+    });
+    p.rotulos.push({ texto: s.texto, x: e.x, y: e.y + 2, tamanho: 48, alinhamento: 'center', cor: corRgba(T.sonda.texto), halo: false, ancora: e });
+  }
+}
+
+function pintarTextos(p: Pintor, rotulos: ReturnType<typeof rotulosEscala>) {
+  for (const r of rotulos) {
+    p.rotulos.push({
+      texto: r.medida ? `${r.texto} ${r.medida}` : r.texto, x: r.x, y: r.y, tamanho: 50 * r.k, alinhamento: r.lado, cor: corRgba(T.texto),
+      halo: true, ancora: { x: r.x, y: r.y }, longe: r.texto === 'Compressor',
+    });
+  }
+  const y = 1586, longe = { ...CHAPADO, marcas: MARCA.LONGE };
+  for (const [x0, y0, x1, y1] of [[110, y - 16, 110, y + 16], [110, y, 1110, y], [1110, y - 16, 1110, y + 16]]) p.linha(x0, y0, x1, y1, 6, T.texto, longe);
+  p.rotulos.push({
+    texto: '1 metro', x: 1135, y, tamanho: 45, alinhamento: 'left', cor: corRgba(T.texto), halo: true, ancora: { x: 1135, y }, longe: true,
+  });
+}
+
+// ── Cena ────────────────────────────────────────────────────────────────────
+
+/** Voltas por segundo da velocidade "Natural" da animação (cinematica.ts): o fluido e os ventiladores usam a mesma base. */
+const GIRO_VENTILADOR = 9;
+
+export function montarCenaEscala(estado: CircuitDiagramState, acessorios: AcessoriosComerciais, escolha: EscolhaCompressor): CenaVulkan {
+  const hermetico = escolha === 'hermetico', p = new Pintor(), linha = planoLinha(estado, acessorios);
+  const tab = montarTabela(tracadoDe(hermetico));
+  preencherTabela(tab, estado.cenario, 0);
+  const alvos = alvosEscala(hermetico, linha, sondasDe(hermetico));
+  const { evaporador: ev, condensador: co } = CORPO, sujo = estado.cenario.id === 'CONDENSADOR_SUJO';
+  let volta = 0, formasAtras = 0;
+
+  p.grupo(EM_METROS, () => {
+    p.caixa(ret(-2000, CHAO, MUNDO.largura + 4000, MUNDO.altura - CHAO), '#1E293B', 0, 0, degrade('#000000'));
+    p.identificar('evaporador', () => p.imagem(ev, recorte('evaporador-corpo')));
+    p.identificar('condensador', () => p.imagem(co, recorte('condensador-corpo')));
+    const helices = (id: 'evaporador' | 'condensador', d: number, sentido: number, parada: boolean) => p.identificar(id, () => {
+      CENTROS_VENTILADOR[id].forEach((c, i) => {
+        const lado = d * 1.02;
+        p.imagem(ret(c.x - lado / 2, c.y - lado / 2, lado, lado), recorte(`${id}-helice`), {
+          p: [i * 0.5 + (parada ? 0.3 : 0), 0, 0, 0], ...(parada ? {} : { marcas: MARCA.GIRA, tau: [GIRO_VENTILADOR * sentido, 0], f: [c.x, c.y] }),
+        });
+      });
+    });
+    helices('evaporador', 457, -1, false);
+    helices('condensador', 450, 1, sujo);
+    p.identificar('evaporador', () => p.imagem(ev, recorte('evaporador-grade')));
+    p.identificar('condensador', () => {
+      p.imagem(co, recorte('condensador-grade'));
+      if (!sujo) return;
+      const r = aleatorio(4711), base = corRgba(T.sujeira);
+      for (let i = 0; i < 520; i++) {
+        const alfa = 0.25 + 0.5 * r(), x = co.x + 90 + r() * (co.w - 180), y = co.y + 40 + r() * (co.h - 80);
+        p.circulo({ x, y }, 2 + r() * 7, '#000000', 0, { ...CHAPADO, cor: [base[0], base[1], base[2], base[3] * alfa] });
+      }
+    });
+    p.identificar('expansao', () => {
+      for (const l of tubosFinosEscala(linha)) p.polilinha(l.flatMap((q) => [q.x, q.y]), 8, T.tuboFino);
+    });
+    const caminho = pedacos(tracadoDe(hermetico));
+    pintarCobre(p, caminho);
+    volta = pintarFluido(p, tab, caminho, estado);
+    if (estado.efeitos.includes('geada_entrada_evaporador')) {
+      const y = ALTURAS.evaporador[0];
+      p.identificar('evaporador', () => pintarGeada(p, [{ x: ev.x + ev.w, y }, { x: ev.x + 135, y }], LARGURA_TUBO.evaporador));
+    }
+    if (estado.efeitos.includes('geada_succao')) {
+      p.identificar('linha_succao', () => pintarGeada(p, tracadoDe(hermetico).pontos.filter((q) => q.trecho === 'succao'), LARGURA_TUBO.succao));
+    }
+    pintarSetas(p, tab, hermetico);
+    pintarPecas(p, linha, estado, hermetico);
+    if (!hermetico) {
+      const plano = planoSemi(estado), c = CORPO.semi;
+      // CAIXA_CORTE tem 0,366 de altura: aqui ela mede o que a tabela de medidas manda
+      p.identificar('compressor', () => p.grupo(ampliar({ x: ORIGEM_COMPRESSOR.x, y: 0.503 }, { x: EIXO_COMPRESSOR, y: c.y + c.h / 2 }, c.h / 0.366),
+        () => desenharCompressorEmCorte(p, plano, T, PALETA)));
+    }
+    p.linha(-2000, CHAO, MUNDO.largura + 2000, CHAO, 4, '#475569', CHAPADO);
+    formasAtras = p.formas.length;
+    if (hermetico) {
+      const luva = (x0: number, x1: number, y: number, a: number, b: number) => p.identificar('compressor', () => {
+        for (const [k, cor] of [[1, '#6B5828'], [0.8, '#B99B58'], [0.45, '#E8D49A']] as const) {
+          const d = k === 1 ? 0 : -0.15;
+          p.quadrilatero([{ x: x0, y: y + (d - k) * a }, { x: x1, y: y + (d - k) * b }, { x: x1, y: y + (d + k) * b }, { x: x0, y: y + (d + k) * a }], cor);
+        }
+      });
+      luva(CONEXAO.succao.x + 4, CONEXAO.succao.x - 18, CONEXAO.succao.y, 20, 20);
+      luva(CONEXAO.descarga.x - 4, CONEXAO.descarga.x + 16, CONEXAO.descarga.y, 20, 18);
+    }
+    pintarAlertas(p, alertasEscala(estado, hermetico, alvos));
+    pintarSondas(p, hermetico);
+    pintarTextos(p, rotulosEscala(estado, hermetico, linha));
+    for (const a of alvos) p.area(elementoDoAlvo(a.id as IdAlvo).id, a.caixa);
+  });
+
+  // O grupo leva o lugar dos textos para metros; o tamanho e a âncora vão aqui
+  const rotulos = p.rotulos.map((r) => ({ ...r, tamanho: r.tamanho / 1000, ...(r.ancora ? { ancora: { x: r.ancora.x / 1000, y: r.ancora.y / 1000 } } : {}) }));
+  const perfil = estado.cenario.perfil, retorno = estado.efeitos.includes('liquido_na_succao');
+  return Object.freeze({
+    largura: MUNDO.largura / 1000,
+    altura: MUNDO.altura / 1000,
+    fundo: corRgba(T.fundo),
+    halo: corRgba(T.fundo),
+    periodoPulso: volta / Math.max(1, Math.round(volta / 0.8)),
+    tempoVolta: volta,
+    hunting: perfil.oscilacao
+      ? Object.freeze({ fim: perfil.fimEvaporacao, amplitude: perfil.oscilacao.amplitude, periodoS: perfil.oscilacao.periodoS })
+      : null,
+    formas: p.formas,
+    rotulos,
+    partes: p.partes,
+    areas: p.areas,
+    movimentos: p.movimentos,
+    aproxima: true,
+    atlas: ATLAS.nome,
+    ...(hermetico ? {
+      compressorAnimado: Object.freeze({
+        eixo: EIXO_COMPRESSOR / 1000, base: CHAO / 1000, escala: 0.001, formasAtras, parte: p.partes.indexOf('compressor') + 1,
+        cores: Object.freeze({
+          succao: corRgba(PALETA.nucleo[retorno ? COR.LIQUIDO_SUCCAO : COR.VAPOR_BAIXA]),
+          compressao: corRgba(PALETA.nucleo[COR.COMPRESSAO]), descarga: corRgba(PALETA.nucleo[COR.VAPOR_ALTA]),
+        }),
+        recortes: RECORTES_MTZ80,
+      }),
+    } : {}),
+  });
+}
+

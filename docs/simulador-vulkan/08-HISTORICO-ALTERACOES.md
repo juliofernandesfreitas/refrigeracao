@@ -296,3 +296,279 @@ Pedida pelo proprietário. Só documentos; sem código, APK nem merge na `main`.
 - **Criados:** `AGENTS.md` (regras comuns e o que ler por tarefa), `CLAUDE.md` e `GEMINI.md` (entradas curtas).
 - **Atualizados:** `09` passa a dizer só o estado atual (o texto anterior está no Git, em `beb0127`); nota no início do `10`.
 - **A resolver depois:** as branches `bcct/**` têm `AGENTS.md` e `CLAUDE.md` próprios. Quando a BCCT for integrada à `main`, juntar os dois pares sem perder regra.
+
+
+---
+
+## [V0.2 2A — atualização dinâmica da cena] — 2026-12-25
+
+Autorizada pelo proprietário ("Autorizo exclusivamente a implementação da etapa 2A"). Decisão em ADR-018; resultados em [`06`](./06-VALIDACAO-E-TESTES.md).
+
+- **Cronograma:** modo Ao vivo no Vulkan adiado sem data; a Parte 2 passou a 2A, 2B e 2C ([`03`](./03-PLANO-IMPLEMENTACAO.md) §1.1).
+- **Motor:** `Engine::updateScene`, `SceneRenderer::update`, `Renderer::replaceInstances`, `Camera2D::changeWorld`; a troca de cena não interrompe o ciclo do laço, para não perder um giro que chegue junto.
+- **Android:** `nativePocUpdateScene` (JNI e Kotlin), `updateScene` no plugin, título da tela nativa atualizado.
+- **Interface:** `atualizarSimuladorVulkan` na ponte; a tela do Laboratório envia a cena quando montagem, cenário, título ou tema mudam; `useTemaCanvas` passou a ser exportado.
+- **Sem mudança:** BCCT, Bluetooth, Wear OS, gestos, formato da cena, Canvas 2D. Nenhum código removido; só reorganização interna (leitura da cena no plugin e criação do *buffer* de instâncias em funções próprias).
+- **Sem:** APK, merge na `main`, entrada em `novidades.ts` (a mudança ainda não chega ao app).
+
+---
+
+## [V0.2 2B — plano registrado] — 2026-12-25
+
+O proprietário enviou as diretrizes de fidelidade e autorizou só o planejamento e, depois, só o registro ("Registrar plano apenas"). Só documentos; sem código, testes, APK nem merge na `main`.
+
+- **Criado:** [plano](./planos/2026-12-25-v02-parte2b.md) da 2B, com diretrizes, estado do código em `99d68fb`, arquitetura proposta, níveis de fidelidade, nove entregas, riscos e decisões pendentes.
+- **Atualizados:** `03` §1.1, `09` e `10`.
+- **Não verificado:** nada foi testado em aparelho; o efeito das propostas no desempenho não foi medido.
+- **Próximo passo:** decisões do proprietário no §9 do plano.
+
+---
+
+## [V0.2 2B.1 — modelo técnico compartilhado] — 2026-12-25
+
+Autorizada pelo proprietário, que aprovou a sequência de nove entregas do [plano](./planos/2026-12-25-v02-parte2b.md) e autorizou **exclusivamente** a 2B.1. Decisão em ADR-019; contrato em [`15`](./15-MODELO-TECNICO.md); resultados em [`06`](./06-VALIDACAO-E-TESTES.md).
+
+- **Criados:** `src/modelo-tecnico/` (`contrato.ts`, `montagem.ts`, `estado.ts`, `validar.ts`, `index.ts`, `modelo-tecnico.schema.json`), `src/ui/simulador/canvas/alvosDoModelo.ts`, `tests/modelo-tecnico.test.ts` e o documento `15`.
+- **Onde ficou:** módulo próprio, e não `src/core/simulador/`, para não misturar com a BCCT.
+- **Sem mudança:** BCCT, Canvas 2D (só ganhou o arquivo de conversão dos alvos, ainda sem uso), Vulkan, gestos, formato da cena, atualização da 2A, Android.
+- **Sem:** APK, merge na `main`, entrada em `novidades.ts` (nada chega ao app).
+- **Não verificado:** nenhum leitor em C++ do contrato; nomes das sub-peças sem conferência em documentação de fabricante.
+- **Próximo passo:** só com autorização, 2B.2.
+
+---
+
+## [V0.2 2B.2 — cena versão 3] — 2026-12-25
+
+Autorizada pelo proprietário, **exclusivamente** a 2B.2. Decisão em ADR-020; formato em [`16`](./16-CENA-VULKAN.md); resultados em [`06`](./06-VALIDACAO-E-TESTES.md).
+
+- **Criados:** `src/mecanismos/` (`contrato.ts`, `alternativo.ts`, `index.ts`), `tests/mecanismos.test.ts`, `tests/simulador-cena-v3.test.ts` e o documento `16`.
+- **Alterados:** montagem e codificação da cena (`cenaVulkan.ts`, `pintorCena.ts`, `equipamentosCena.ts`), motor nativo (`cena.hpp`, `renderer`, `scene_renderer`, `scene.vert`, `scene.frag`, testes e cenas de referência), `SCENE_VERSION` no Kotlin e `APK_COM_SIMULADOR_VULKAN` (174 → 186, provisório).
+- **Sem mudança:** BCCT, Canvas 2D, câmera, gestos, atualização da 2A e modelo técnico.
+- **Sem:** toque, novos desenhos, 3D, Vulkan Compute, APK, merge na `main` e entrada em `novidades.ts` (nada chega ao app).
+- **Não verificado:** aparelho real e desempenho.
+- **Próximo passo:** só com autorização, 2B.3.
+
+---
+
+## [V0.2 2B.3 — toque e inspeção de componentes] — 2026-12-25
+
+Autorizada pelo proprietário, **exclusivamente** a 2B.3. Decisão em ADR-021; descrição em [`17`](./17-TOQUE-E-INSPECAO.md); resultados em [`06`](./06-VALIDACAO-E-TESTES.md).
+
+- **Criados:** `native/vk_engine/render2d/selecao.hpp`, `CartaoPeca.kt`, `src/ui/simulador/native/inspecaoVulkan.ts`, `tests/simulador-inspecao-vulkan.test.ts` e o documento `17`.
+- **Alterados:** `scene.vert` (marca de tamanho em tela), `engine.{hpp,cpp}`, `jni_entry.cpp`, testes nativos; `GestosCircuito.kt`, `LayoutSimulador.kt`, `SimuladorSurfaceHost.kt`, `SimuladorVulkanPlugin.kt`, `NativeVulkanBridge.kt` e testes Kotlin; `ponteVulkan.ts`, `AbrirSimuladorVulkan.tsx`, `SimulatorScreen.tsx` (passa o modo cliente), `alvosDoModelo.ts`.
+- **Sem mudança:** BCCT, Canvas 2D (só o caminho de volta dos identificadores), formato RSC1, desenhos dos equipamentos e gestos existentes.
+- **Sem:** 2B.4, 3D, Vulkan Compute, motores científicos, APK, publicação, merge na `main` e entrada em `novidades.ts` (nada chega ao app).
+- **Não verificado:** aparelho real; ver a lista abaixo.
+- **Conferir no futuro APK de teste:** acerto do toque em peças pequenas (bulbo, sondas, pressostatos); posição e altura do cartão em pé e deitado; demora do cartão em relação ao duplo toque; ordem do voltar do Android; enquadramento e legibilidade da inspeção; espessura da moldura; girar o aparelho com cartão ou inspeção abertos; segundo plano; TalkBack.
+- **Destaque:** o proprietário escolheu a moldura (opção A, a implementada) em 2026-12-25.
+- **Próximo passo:** 2B.4 só com autorização.
+
+---
+
+## [APK de teste da V0.2 2A a 2B.3] — 2026-12-25
+
+Autorizado pelo proprietário, exclusivamente o APK de teste independente. `versionCode` 26122519, de `00e3cd9`, mesma identidade e mesma chave dos anteriores; detalhes e roteiro em [`06`](./06-VALIDACAO-E-TESTES.md).
+
+- **Sem:** merge na `main`, publicação do app oficial, entrada em `novidades.ts` e 2B.4.
+- **Não verificado:** instalação e uso em aparelho.
+- **Próximo passo:** relato do proprietário sobre o roteiro de teste.
+
+---
+
+## [Correção: desenho esticado ao girar] — 2026-12-25
+
+Relatada pelo proprietário no APK de teste 26122519. `rhi::surfaceState` usa o tamanho informado pela tela em vez do `currentExtent`; teste nativo novo ([`06`](./06-VALIDACAO-E-TESTES.md)).
+
+- **Sem:** APK novo, merge na `main`, publicação e 2B.4.
+- **Não verificado:** no aparelho. O app oficial (`main`) tem o mesmo trecho antigo.
+- **Próximo passo:** APK de teste com a correção, se o proprietário autorizar.
+
+---
+
+## [APK de teste 26122520: correção do giro] — 2026-12-25
+
+Autorizado pelo proprietário; de `624d50c`, mesma identidade e chave ([`06`](./06-VALIDACAO-E-TESTES.md)).
+
+- **Sem:** merge na `main`, publicação e 2B.4.
+- **Não verificado:** no aparelho.
+- **Próximo passo:** o proprietário virar o aparelho várias vezes e relatar.
+
+---
+
+## [Giro confirmado no aparelho] — 2026-12-25
+
+O proprietário confirmou o APK de teste 26122520 ("deu certo", [`06`](./06-VALIDACAO-E-TESTES.md)).
+
+- **Sem:** merge na `main`, publicação e 2B.4.
+- **Próximo passo:** o proprietário decide se a correção vai para o app oficial e se autoriza a 2B.4.
+
+---
+
+## [PR 177: correção do giro para o app oficial] — 2026-12-25
+
+Autorizado pelo proprietário: PR em rascunho, sem merge, só com a correção do giro, na branch `fix/vulkan-giro` (a partir da `main`, `69d4e60`). Ao incorporá-la e depois este PR, rever o `APK_COM_SIMULADOR_VULKAN` e juntar as entradas de `08`, `09` e `novidades.ts`.
+
+---
+
+## [2B.4-A1 autorizada: planejamento registrado] — 2026-12-25
+
+O proprietário autorizou só a análise documental e geométrica do Maneurop MTZ80-9VI e a subdivisão da 2B.4 em A1, A2, A3, B, C, D e E ([plano](./planos/2026-12-25-v02-parte2b.md)).
+
+- **Feito:** planejamento registrado.
+- **Não feito:** a análise. O `MTZ80-9VI.zip` não chegou à sessão nem foi achado no repositório ou no Drive.
+- **Próximo passo:** o proprietário reenviar o ZIP. A2 não está autorizada.
+
+---
+
+## [2B.4-A1 concluída: análise documental e geométrica do MTZ80-9VI] — 2026-12-25
+
+- **Autor:** Claude Code, com autorização do Júlio só para a 2B.4-A1.
+- **Entrada:** `MTZ80-9VI.zip` recebido (6 arquivos) e página oficial da Danfoss. Os arquivos ficaram fora do repositório.
+- **Resultado:** relatório em [`18-COMPRESSOR-MTZ80-9VI.md`](18-COMPRESSOR-MTZ80-9VI.md). Os dois CAD são envelopes sem mecanismo interno; diâmetro e curso não são publicados.
+- **Verificado:** validade, hierarquia, cortes e cotas principais dos CAD contra o desenho `8502012 G`.
+- **Não verificado:** envelopes (não digitalizados), aplicação dos dados de desempenho do -4 ao -9 e função de várias peças.
+- **Sem** código, renderizador, BCCT, APK ou merge. Próximo passo: 2B.4-A2, só com autorização.
+
+---
+
+## [2B.4-A2 concluída: concepção construtiva e mecânica do MTZ80-9VI] — 2026-12-25
+
+- **Autor:** Claude Code, com autorização do Júlio só para a 2B.4-A2.
+- **Resultado:** [`19-CONCEPCAO-MECANICA-MTZ80.md`](19-CONCEPCAO-MECANICA-MTZ80.md) e dois diagramas próprios em [`diagramas/`](diagramas/). Motor em cima, dois cilindros em V a 90° embaixo, um moente, três molas; hierarquia com identificadores (peças novas numeradas, nenhum identificador publicado renomeado), juntas, graus de liberdade e cinemática; plano de reuso 2D/3D sem tocar na BCCT.
+- **Dimensões internas:** propostas ou estimadas (D nominal 50 mm, faixa 46 a 54; curso pela cilindrada). Não são especificações da Danfoss.
+- **Verificado:** cilindros, cabeçotes e molas simplificados contra as peças dos CAD (D = 46, 50 e 54); restrições geométricas e velocidades por cálculo.
+- **Não verificado:** motor, silenciosos, suporte e contrapeso contra colisão; arranjo interno real (só ilustrações do fabricante); sentido de giro.
+- **Sem** código, renderizador, BCCT, APK ou merge. Próximo passo: 2B.4-A3, só com autorização.
+
+---
+
+## [2B.4-A3 entregue: três propostas visuais do MTZ80-9VI] — 2026-12-25
+
+- **Autor:** Claude Code, com autorização do Júlio só para a 2B.4-A3, mais o pedido da metodologia CadQuery/OCCT/Blender.
+- **Resultado:** [`21`](21-PROPOSTAS-VISUAIS-A3.md) com três pranchas em [`propostas-a3/`](propostas-a3/); ferramentas em [`modelagem/`](../../modelagem/) e método em [`20`](20-METODOLOGIA-GEOMETRICA.md) (ADR-022).
+- **Verificado:** 118 sólidos válidos; nenhuma interferência entre peça móvel e as demais, a cada 15° de um giro (formas ilustrativas); pranchas conferidas visualmente.
+- **Não verificado:** viabilidade no aparelho (só análise de código); dimensões internas reais; sentido de giro; peças fixas entre si.
+- **Sem** código do app, renderizador, BCCT, APK ou merge; `npm test` não foi rodado porque nenhum código do app mudou. Próximo passo: o Júlio escolhe a proposta; a 2B.4-B pede autorização própria.
+
+---
+
+## [2B.4-A3: proposta escolhida] — 2026-12-25
+
+- O Júlio escolheu a **proposta 3, visualização híbrida** ([`21`](21-PROPOSTAS-VISUAIS-A3.md)). A escolha não autoriza a 2B.4-B. Só documentos mudaram.
+
+---
+
+## [2B.4-B: prévia para celular] — 2026-12-25
+
+- **Autor:** Claude Code, com autorização do Júlio só para o início da 2B.4-B, começando pela prévia, antes de mudar o motor Vulkan.
+- **Resultado:** protótipo em navegador com conjunto em corte, toque nas peças, transparência ajustável e mecanismo animado; avaliação técnica em [`23`](23-PREVIA-2B4B.md). Diretriz permanente do refrigerante registrada em [`22`](22-DIRETRIZ-REFRIGERANTE.md). Ferramentas novas: `modelagem/render/camadas.py`, `modelagem/previa/`, vista `mecanismo` e comando `gerar.py movimento`.
+- **Correção:** o exportador das pranchas da A3 não rodava de dentro do repositório; renomeado para `exportar.cjs`.
+- **Verificado:** prévia aberta em Chromium com tela de celular (retrato e paisagem), toques selecionando peças, sem erros de script; biela, pino e pistão ligados em quatro posições do giro.
+- **Não verificado:** desempenho, memória e toque no aparelho; nada foi implementado no motor Vulkan.
+- **Sem** código do app, renderizador, BCCT, Canvas, APK, publicação ou merge. Próximo passo: o Júlio avalia a prévia e aprova, ou não, a mudança no motor.
+
+---
+
+## [2B.4-B: vista em camadas no motor Vulkan, M1 a M3] — 2026-12-25
+
+- **Autor:** Claude Code, com autorização do Júlio para a implementação incremental no motor, sem APK, merge ou publicação.
+- **Resultado:** forma “imagem” e atlas, toque por mapa de identificação, contorno da peça, arquivo `RSI1` com gerador (`modelagem/render/vista.py`) e vista no ciclo de vida do motor ([`25`](25-VISTA-EM-CAMADAS-NO-MOTOR.md)). Grupos de peças movidos para `modelagem/pecas.json`, com os textos revisados para aprovação ([`24`](24-TEXTOS-INSPECAO.md)).
+- **Verificado:** 9 testes nativos no lavapipe, sem mensagens das Validation Layers; vistas reais desenhadas pelo motor e conferidas visualmente; prévia reaberta em Chromium sem erros.
+- **Não verificado:** nada no aparelho (quadros, memória, toque, zoom); compilação Android local.
+- **Sem** código do app, BCCT, Canvas, APK, publicação ou merge. Próximo passo: revisão dos textos; depois a integração no app.
+
+---
+
+## [2B.4-B: textos e vista no aplicativo, M5] — 2026-12-25
+
+- **Autor:** Claude Code, com autorização do Júlio para incluir os textos no app com ajustes, sem APK, merge ou publicação.
+- **Resultado:** classificação de origem por extenso e em cores, fonte em cada item, dependência dos cálculos, “Aprofundar”; vista do compressor de referência pelo cartão do compressor, com as imagens no APK. `modelagem/parametros.json` passou a ser a fonte única das medidas (o modelo 3D gera o mesmo resultado). Retirada a margem “±20 %”, que não tinha fundamento.
+- **Marca:** termos do fabricante não licenciam o nome nem o conteúdo; verificar antes de distribuir ([`24`](24-TEXTOS-INSPECAO.md) §4).
+- **Verificado:** `npm test` 1320/1320, `npm run build`, `ctest` 9/9; Kotlin, testes de unidade, lint e biblioteca nativa do Android compilados, sem gerar APK.
+- **Não verificado:** aparência e uso no aparelho (cartão, etiquetas, controles, imagens, desempenho).
+
+---
+
+## [APK de teste da 2B.4-B] — 2026-12-25
+
+- APK `versionCode` 26122523, de `69978ba`, autorizado pelo proprietário; detalhes e roteiro no [`06`](06-VALIDACAO-E-TESTES.md). Sem merge nem publicação. Aguarda teste no aparelho.
+
+---
+
+## [Passagem de coordenação e próxima etapa] — 2026-12-26
+
+- **Autor:** Claude Code, a pedido do proprietário, que pode seguir em outra conversa e com outro modelo. **Somente documentação.**
+- **Próxima etapa, definida por ele:** reavaliação da qualidade gráfica e da interação do simulador 2D em Vulkan. Não iniciada; critérios a combinar com ele ([`09`](./09-HANDOFF.md) §14).
+- **Estado:** último código em `69978ba`; topo `ff88893`; `main` em `c9ab3ff`, contida na branch; APK oficial 0.1.185; PRs 176, 177 e 157 em rascunho.
+- **APK de teste atual:** 26122523, de `69978ba`, entregue; sem relato do aparelho registrado.
+- **Verificado agora:** `npm test` 1320/1320; CI aprovada em `ff88893` nas duas execuções. As de `69978ba` constam como canceladas; a diferença entre os dois commits é só de documentos.
+- **Não repetido:** `npm run build`, `ctest` e Gradle (o código não mudou; a CI os cobre).
+- **Atualizados:** `03` §1.1, `04`, `06`, `09` (estado, testes, limitações gráficas em §10.1, pendências e próxima ação), `10`, e a situação de `23`, `25` e dos planos da 2B e da 2B.4-B.
+- **Sem** código, APK, merge, publicação ou implementação nova.
+
+---
+
+## [Reavaliação gráfica: análise e proposta] — 2026-12-26
+
+- **Autor:** Claude Code, a pedido do proprietário: só análise, arquitetura, propostas visuais e plano. **Somente documentos e imagens.**
+- **Relato dele:** APK 26122523 testado no S25 Ultra; não satisfez na qualidade gráfica e na apresentação do compressor. Pediu o compressor funcionando no circuito desde a abertura e o toque que só aproxima.
+- **Proposta ([`26`](./26-REAVALIACAO-GRAFICA.md)):** corte em quarto visto pela bissetriz dos cilindros, em projeção ortográfica, com peças 2D independentes, luz pré-calculada e contorno vetorial, dentro da cena do circuito. Plano de E1 a E8.
+- **Verificado:** a geometria atual gera a vista; peças montadas contra o render completo em θ = 210° (posições coincidem; sombreado difere no topo dos pistões e no vão do rotor); protótipo no Chromium com o circuito e o toque do Canvas 2D, sem erros de página; `npm test` 1320/1320; CI de `53d384a` aprovada.
+- **Não verificado:** nada no motor Vulkan nem no aparelho; memória é cálculo; 120 FPS não medidos; só uma posição comparada.
+- **Scripts de prova:** descartáveis, fora do repositório. O `npm run build` não foi repetido (nenhum código mudou).
+- **Próximo passo:** as três decisões do proprietário (`26` §10).
+
+---
+
+## [Reavaliação gráfica: prévia revisada] — 2026-12-26
+
+- **Autor:** Claude Code, a pedido do proprietário. **Somente documentos e imagens.**
+- **Relato dele:** testou a primeira prévia e ainda não ficou satisfeito. Pediu velocidade maior e ajustável, fim da cara de vídeo em *loop*, peças independentes, compressor ligado ao circuito, percurso interno do refrigerante, óleo e metal bem distintos, mais acabamento, animação contínua no toque e a separação entre ilustrativo, estimado e calculado.
+- **Decisão dele:** hermético como opção selecionável, sem alterar os perfis padrão da BCCT; sem CFD nem motor científico novo; prévia antes do Vulkan; sem APK nem merge.
+- **Entregue ([`26`](./26-REAVALIACAO-GRAFICA.md) §11):** prévia com cada peça calculada pelo ângulo do virabrequim, sem sequência de quadros, e o plano ajustado.
+- **Verificado:** Chromium com toque e pinça simulados, sem erros; pinos dos pistões iguais aos do modelo CAD nos 360 graus.
+- **Não verificado:** motor Vulkan, aparelho, quadros por segundo.
+- **Próximo passo:** aprovação da prévia e autorização da E1.
+
+---
+
+## [Tela cheia horizontal: propostas de arranjo] — 2026-12-26
+
+- **Autor:** Claude Code, a pedido do proprietário. **Somente documentos e imagens.**
+- **Pedido:** escolha entre Canvas 2D e Vulkan, tela cheia com redimensionamento das peças, começando pela horizontal.
+- **Entregue ([`26`](./26-REAVALIACAO-GRAFICA.md) §12):** duas montagens em imagem, A (em volta) e B (lado a lado).
+- **Não verificado:** nada roda no app ainda; sem teste em aparelho.
+- **Próximo passo:** ele escolher o arranjo e autorizar a implementação.
+
+---
+
+## [Tela cheia horizontal em escala] — 2026-12-26
+
+- **Autor:** Claude Code, a pedido do proprietário. **Somente documentos e imagens.**
+- **Decisão dele:** recusou os arranjos A e B; quer os equipamentos **em escala** (o compressor não pode ser maior que a evaporadora).
+- **Entregue ([`26`](./26-REAVALIACAO-GRAFICA.md) §13):** montagem em escala com medidas publicadas, fontes e lista do que é estimado.
+- **Não verificado:** altura da evaporadora e medida da serpentina do condensador no desenho do fabricante; nada roda no app.
+- **Próximo passo:** aprovação da imagem e autorização para implementar.
+
+---
+
+## [Tela cheia horizontal em escala: Canvas 2D no app (P1)] — 2026-12-26
+
+- **Autor:** Claude Code, com autorização do proprietário ("Aprovar e programar"). Sem APK, sem merge, BCCT intacta.
+- **Entregue ([`26`](./26-REAVALIACAO-GRAFICA.md) §14):** `src/ui/simulador/escala/` (medidas, arranjo, câmera, desenho, compressor MTZ80 por ângulo, tela cheia, ficha); escolha Canvas 2D / Vulkan no Laboratório; `AbrirSimuladorVulkan.tsx` virou `useAberturaVulkan.ts`, sem o botão antigo; imagens próprias e scripts em `modelagem/movel/` e `modelagem/render/trocador.py`.
+- **Verificado:** `npm test` 1348/1348; `npm run build` (tipos e Vite); no Chromium, tela em pé e deitada, os sete cenários por teste e cinco por captura, os dois compressores, toque, zoom, pausa, giro à mão, Voltar (primeiro volta ao circuito inteiro, depois fecha), nenhum desenho depois de fechar e aparelho sem WebGL2.
+- **Não verificado:** aparelho real, 120 FPS, consumo, pinça com dois dedos reais, abertura do Vulkan pela nova escolha no Android.
+- **Dívida:** a entrada em `src/ui/novidades.ts` fica para a integração à `main`, com o número do APK.
+- **Próximo passo:** P2 (a mesma cena no motor Vulkan).
+
+---
+
+## [Tela cheia horizontal em escala: motor Vulkan (P2)] — 2026-12-26
+
+- **Autor:** Claude Code, com autorização do proprietário ("Aprovar e programar"). Sem APK, sem merge, BCCT intacta.
+- **Entregue ([`26`](./26-REAVALIACAO-GRAFICA.md) §15, ADR-023):** cena versão 4 com imagens no circuito; compressor MTZ80 calculado no motor pelo ângulo do virabrequim; toque que aproxima na mesma cena; controles e ficha nativos na horizontal; escolha de cenário e compressor devolvida ao app, que remonta a cena.
+- **Corrigido de passagem:** falha antiga e intermitente do motor ao recriar a superfície logo depois de enviar um quadro (`markSubmitted()`), que derrubava às vezes o `vk_engine_surface_test`.
+- **Verificado:** `npm test` 1361/1361; `npm run build`; HTML offline; `ctest` 10/10 com *Validation Layers*; Android compilado (Kotlin, JNI e motor arm64), testes de unidade e lint; imagens do motor no computador para os dois compressores, normal e condensador sujo.
+- **Não verificado:** aparelho real, 120 FPS, memória e calor, controles nativos em execução, `assembleRelease` (só pela CI).
+- **Depois:** o proprietário preferiu a versão final ao APK de teste separado; entrada em `src/ui/novidades.ts` preparada para o APK 0.1.186.
+- **Próximo passo:** merge do PR 176 na `main`, que depende da confirmação dele, e teste no S25 Ultra.

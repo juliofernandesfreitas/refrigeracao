@@ -160,3 +160,180 @@ Testes escritos antes da implementação e vistos falhar. Linux com `lavapipe`; 
 | Prévia renderizada no computador pelo código real (paisagem e retrato, temas escuro e claro, seis equipamentos, cenários com alerta) | conferida a olho e enviada ao proprietário |
 
 **Não verificado:** tudo o que depende de aparelho — a paisagem real, a fluidez das animações, a troca de cena ao girar, o consumo e a temperatura. Nenhum APK foi gerado.
+
+
+---
+
+## V0.2 2A — atualização dinâmica da cena (2026-12-25)
+
+Ambiente: contêiner remoto, lavapipe com *Validation Layers*. **Nada executado em aparelho ou emulador.**
+
+| Verificação | Resultado |
+|---|---|
+| `npm test` | 1242/1242 |
+| `ctest` (host) | 8/8, sem mensagens das *Validation Layers* |
+| `npm run android` e `montar.mjs` | Concluídos |
+| `./gradlew :app:compileDebugKotlin :app:externalNativeBuildDebug :app:testDebugUnitTest` (espelho do Maven Central, [`09`](./09-HANDOFF.md) §15) | Aprovado, 25 testes; **nenhum APK montado** |
+| `llvm-nm` na `.so` | `nativePocUpdateScene` exportada |
+| Navegador com a ponte do Capacitor imitada | Cenário e tema novos enviados; igual não reenviado; rejeição sem erro; nada depois de fechar |
+
+O que os testes novos cobrem:
+
+- imagem idêntica entre trocar a cena no mesmo desenho (menor, maior que o *buffer*, original) e desenhar do zero;
+- uma só montagem do *pipeline* depois de mais de 100 trocas, com quadros em voo;
+- zoom e posição iguais antes e depois; pausado redesenha e volta a parar;
+- troca antes da superfície, deitado, em segundo plano e sem superfície;
+- giro que chega junto com a cena (o teste falha sem a correção no laço do motor);
+- ponte: um envio por vez, só o mais novo, APK sem `updateScene`, nada depois de fechar.
+
+**Não verificado:** aparelho real, desempenho e a recuperação de uma GPU perdida no instante da troca (só leitura de código).
+## V0.2 2B.1 — modelo técnico (2026-12-25)
+
+Ambiente: contêiner remoto. **Nada executado em aparelho ou emulador.** Só os testes relevantes, a pedido do proprietário.
+
+| Verificação | Resultado |
+|---|---|
+| `npx vitest run tests/modelo-tecnico.test.ts tests/simulador` | 339/339 (16 arquivos) |
+| `npx tsc --noEmit` e `npm run build` | Aprovados |
+| `git diff` em `src/core/`, `src/data/`, `native/`, `android/` | Vazio |
+
+Os testes do modelo cobrem: esquema e topologia em 144 montagens (6 equipamentos × 6 expansões × 4 conjuntos de acessórios) e nas 21 combinações de compressor × 5 expansões; identificadores congelados; equalização, VEE, distribuidor e coletor, ramal aberto e percursos de óleo; alertas iguais aos do estado do circuito; origem das grandezas; e que toda peça tocável do Canvas tem identificador.
+
+**Não executado:** a suíte inteira (`npm test`), `ctest` e Gradle — nenhum código deles mudou; a CI roda no *push*.
+
+## V0.2 2B.2 — cena versão 3 (2026-12-25)
+
+Ambiente: contêiner remoto, Vulkan por *software* (lavapipe). **Nada executado em aparelho ou emulador.**
+
+| Verificação | Resultado |
+|---|---|
+| `npm test` | 1292/1292 (99 arquivos) |
+| `npm run build` | Aprovado |
+| `ctest` (host) | 8/8 |
+| Comparação de pixels com a versão 2 | 48 cenas (6 equipamentos × 4 cenários × retrato e paisagem) × 6 instantes, sem mensagens das *Validation Layers* |
+| `git diff` em `src/core/`, `src/data/` e no Canvas 2D | Vazio |
+
+**Comparação de pixels:** em t = 0, todos os pixels iguais. Nos outros cinco instantes, 77 120 de 510 312 960 pixels diferem (0,015% do total), no máximo 7/255, em 16 das 48 cenas. A causa atribuída é a interpolação da tabela no lugar da conta direta nas peças móveis do compressor; não foi conferido pixel a pixel que só elas diferem.
+
+Os testes novos cobrem: formas, partes, áreas e movimentos da cena; peças tocáveis do Canvas com área; *layout* binário; recusa de índices e tipos inválidos; arco, quadrilátero, caixa girada, acabamentos, movimentos por tabela, giro e percurso de quadrilátero.
+
+**Não executado:** montagem do Android (a CI faz no *push*), aparelho real, desempenho (inclusive o custo do *buffer* e do *fragment shader* maior) e a aparência dos acabamentos novos em uma tela real: nenhum desenho do app os usa ainda.
+
+---
+
+## V0.2 2B.3 — toque e inspeção (2026-12-25)
+
+Ambiente: contêiner remoto, Vulkan por *software* (lavapipe). **Nada executado em aparelho ou emulador.**
+
+| Verificação | Resultado |
+|---|---|
+| `npm test` | 1311/1311 (100 arquivos) |
+| `npm run build` | Aprovado |
+| `ctest` (host) | 8/8 |
+| `:app:testDebugUnitTest lintDebug assembleDebug` | Aprovado; lint sem aviso novo |
+| `git diff` em `src/core/`, `src/data/` e `docs/teoria/` | Vazio |
+
+Os testes novos cobrem: peça sob o ponto (menor área, folga, fora de tudo); moldura no tema claro e escuro e com a mesma espessura em zoom 1 e 4; toque com zoom e deslocamento, depois de giro e de troca de cena; duplo toque sem escolher; inspeção guardando e devolvendo o enquadramento; PoC sem peças; toque simples, duplo, arrasto e cancelamento no Kotlin; posição do cartão em retrato e paisagem; cartão de toda peça tocável em 6 equipamentos e todos os cenários; cena de inspeção nos dois arranjos; eventos da ponte.
+
+**Não executado nesta sessão:** `assembleRelease` (a CI faz no *push*), a tela nativa em si (cartão, botões e voltar só foram compilados), leitor de tela, aparelho real e desempenho. A prévia enviada ao proprietário usa o renderizador real para o desenho; o cartão nela é uma simulação em HTML.
+
+---
+
+## APK de teste da V0.2 2A a 2B.3 (2026-12-25)
+
+Autorizado pelo proprietário. Montado de `00e3cd9` por `tools/simulador/apk-vulkan-teste.sh V0.2-Parte2B3`.
+
+| Item | Valor |
+|---|---|
+| Arquivo | `Refrigeração-Vulkan-V0.2-Parte2B3-TESTE.apk` (50 MB) |
+| Versão | `versionCode` 26122519, `versionName` 0.2.26122519 |
+| `applicationId` | `app.refrigeracao.campo.vulkanteste`, nome "Refrigeração Vulkan" |
+| Certificado | mesmo dos anteriores (SHA-256 `b5b57f1f…6190a`), assinatura v2 |
+| SHA-256 do arquivo | `3140f708b5f8f82272cc64056942c475ed53093fc7b7e9a9605618b6bd79516d` |
+
+Conferido no computador: identificador, versão, certificado, as cinco funções JNI da 2B.3 na `.so` `arm64-v8a`, textos do cartão no pacote web e `auditar-apk.sh` aprovada. A cena é a versão 3 na web e no motor, e o app de teste não se atualiza pela `main`. **Não instalado em aparelho por nós.**
+
+**Roteiro de teste no aparelho:**
+
+1. Instalar por cima do "Refrigeração Vulkan" anterior, sem desinstalar; o app oficial não muda.
+2. Consulta → Simulador → "Abrir simulador em Vulkan (Lab)": desenho e movimento do compressor.
+3. Tocar em compressor, condensador, filtro, VET, bulbo, pressostato e SH/SC: moldura e cartão; tocar fora fecha.
+4. Duplo toque dá zoom sem abrir cartão; arrasto e pinça não selecionam; com zoom, o toque continua certo.
+5. "Inspecionar" e "Voltar ao circuito"; voltar do Android: cartão, inspeção, tela.
+6. Girar com cartão e com inspeção abertos; "Centralizar"; ir para segundo plano e voltar.
+7. Mudar equipamento e cenário e reabrir; ligar "Explicar ao Cliente" e tocar numa peça.
+
+---
+
+## Retorno do aparelho (26122519) e correção do giro (2026-12-25)
+
+O proprietário testou no Galaxy S25 Ultra e relatou que quase tudo funcionou. **Falha:** ao virar para a horizontal, o desenho às vezes ficava esticado na largura e achatado, por baixo dos botões; virar de novo corrigia, e a falha voltava em outra virada.
+
+**Causa mais provável:** o motor usava o `currentExtent` do Vulkan como tamanho da janela. Se o Android ainda informava o tamanho antigo logo após o giro, a imagem era criada na medida da tela em pé e nada pedia outra depois (o Android não avisa diferença só de tamanho). A captura é compatível: margens não aplicadas e proporção de retrato esticada.
+
+**Correção:** `rhi::surfaceState` passa a usar o tamanho informado pela tela (`surfaceChanged`). Teste `rotationWithStaleSystemSize` em `vk_engine_surface_test`: falhou antes e passou depois; `ctest` 8/8. O trecho é o mesmo do app oficial na `main`, que não recebeu a correção.
+
+**Não verificado no aparelho:** depende de um novo APK de teste. Se a falha aparecer no 26122519, "Medidas" mostra o tamanho usado pelo motor; `1440×3120` com o aparelho deitado confirma a causa.
+
+---
+
+## APK de teste com a correção do giro (2026-12-25)
+
+Autorizado pelo proprietário. Montado de `624d50c` por `tools/simulador/apk-vulkan-teste.sh V0.2-Parte2B3-giro`.
+
+| Item | Valor |
+|---|---|
+| Arquivo | `Refrigeração-Vulkan-V0.2-Parte2B3-giro-TESTE.apk` (50 MB) |
+| Versão | `versionCode` 26122520, `versionName` 0.2.26122520 |
+| `applicationId` | `app.refrigeracao.campo.vulkanteste` |
+| Certificado | o mesmo (SHA-256 `b5b57f1f…6190a`) |
+| SHA-256 do arquivo | `873c2834fdb621082c8b457684fd0d75f84a56754b1c20f666cc226c6d8ed44f` |
+
+Conferido no computador: identificador, versão, certificado, `.so` `arm64-v8a` diferente da do 26122519 e `auditar-apk.sh` aprovada. **Não instalado em aparelho por nós.**
+
+**Teste no aparelho:** abrir o simulador em Vulkan e virar entre vertical e horizontal várias vezes, inclusive rápido, com cartão e com inspeção abertos, e voltando do segundo plano. O desenho não pode esticar nem passar por baixo dos botões; se passar, tocar em "Medidas" e enviar a captura.
+
+---
+
+## Giro confirmado no aparelho (2026-12-25)
+
+Depois de receber o APK de teste 26122520 e o roteiro do giro, o proprietário relatou: "deu certo". O desenho esticado ao virar o aparelho fica dado por corrigido na `feat/simulador-vulkan`. O relato não detalha item por item do roteiro, e o desempenho não foi medido. O app oficial (`main`) segue sem a correção.
+
+---
+
+## APK de teste da 2B.4-B (2026-12-25)
+
+Autorizado pelo proprietário (APK e leitura da chave). Montado de `69978ba` por `tools/simulador/apk-vulkan-teste.sh V0.2-Parte2B4B`.
+
+| Item | Valor |
+|---|---|
+| Arquivo | `Refrigeração-Vulkan-V0.2-Parte2B4B-TESTE.apk` |
+| Versão | `versionCode` 26122523, `versionName` 0.2.26122523 |
+| `applicationId` | `app.refrigeracao.campo.vulkanteste` |
+| Certificado | o mesmo (SHA-256 `b5b57f1f…6190a`), assinatura v2 |
+| SHA-256 do arquivo | `ec8b7b1fa2fafd11e9542f58b7c9a70f4180f0b0844c96bba7f0e3ace3b0e8ab` |
+
+Conferido no computador: identificador, versão, certificado, imagens da vista, funções JNI novas, texto do botão no pacote web e `auditar-apk.sh` aprovada. **Não instalado em aparelho por nós.** Uso só para teste do proprietário; a marca segue a verificar antes de distribuir ([`24`](24-TEXTOS-INSPECAO.md) §4).
+
+**Roteiro no aparelho:**
+
+1. Instalar por cima do "Refrigeração Vulkan", sem desinstalar.
+2. Simulador em Vulkan → tocar no compressor → "Ver por dentro (modelo de referência)".
+3. Tocar em peças: contorno, etiquetas de origem legíveis, fontes e "Aprofundar".
+4. "Ver mecanismo"/"Ver conjunto", "Pausar", "Ocultar setas" e a barra de opacidade.
+5. Zoom, arrasto, giro da tela (vista e cartão abertos), segundo plano e "Voltar ao circuito".
+6. "Inspecionar" do compressor continua como antes.
+
+---
+
+## Conferência na passagem de coordenação (2026-12-26)
+
+Sobre `ff88893`, cujo código é o de `69978ba` (o do APK 26122523). Nenhum código mudou.
+
+| Verificação | Resultado |
+|---|---|
+| `npm test` | 1320/1320 (101 arquivos) |
+| CI `simulador.yml` | aprovada: [51866336727](https://github.com/juliofernandesfreitas/refrigeracao/actions/runs/51866336727) e [51866339252](https://github.com/juliofernandesfreitas/refrigeracao/actions/runs/51866339252) |
+| `npm run build` e `ctest` 9/9 | de 2026-12-25; não repetidos |
+
+**Não verificado:** a 2B.4-B em aparelho. Não havia relato sobre o APK 26122523 até este registro. **Relato de 2026-12-26:** testado pelo proprietário no S25 Ultra; não satisfez na qualidade gráfica e na apresentação do compressor ([`26`](26-REAVALIACAO-GRAFICA.md)). Desempenho não relatado.
