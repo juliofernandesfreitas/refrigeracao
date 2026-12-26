@@ -793,6 +793,18 @@ O proprietário autorizou só a análise documental e geométrica do Maneurop MT
 
 ---
 
+## [Menu "Peças": acumulador de sucção e separador de óleo] — 2026-12-26
+
+- **Pedido do proprietário:** opção de ligar e desligar as duas peças na câmara fria em escala no Vulkan; só o menu e a escolha, porque o desenho é de outra sessão. Branch `feat/menu-pecas-vulkan`, a partir da `main`.
+- **Feito:** menu "Peças" com quatro opções (padrão: as duas ligadas), escolha guardada no aparelho (`src/ui/simulador/native/pecasOpcionais.ts`) e entregue ao desenho no campo `pecas` de `EscalaVulkan`. O menu não muda `vm.acessorios` nem os perfis.
+- **Verificado:** `npm test` 1393/1393, `npm run build` e HTML offline.
+- **Não verificado:** aparelho (o menu nativo não foi visto em execução).
+- **Não mudou:** BCCT, Canvas 2D, motor nativo, Android.
+- **Autorização do proprietário para publicar:** depois de avisado de que o menu ainda não muda o desenho, respondeu "Tá, adiciona o menu primeiro". Entrada 0.1.194 em `novidades.ts`; PR 186 para a `main`.
+- **Próximo passo:** o desenho das peças ler `pecas`.
+
+---
+
 ## [APK 0.1.193 publicado: válvula de expansão, bulbo e equalização] — 2026-12-26
 
 - **Autorização do proprietário:** publicar como versão oficial, seguindo a numeração, se a CI passasse. Passou.
@@ -806,7 +818,7 @@ O proprietário autorizou só a análise documental e geométrica do Maneurop MT
 ## [Navegação nova e tamanho dos trocadores na tela em escala, só no Vulkan] — 2026-12-26
 
 - **Autorização do proprietário:** "pode começar"; depois, "Quando você terminar, você pode publicar e já começar o próximo sem pedir minha permissão".
-- **Feito:** barra de peças que se esconde, painel de ajustes, evaporadora e condensador em 100%, 80%, 60% e 50%, cartão curto, dois toques e pausa à vista ([`26`](./26-REAVALIACAO-GRAFICA.md) §18). O motor ganhou `selectPart` e a regra nova dos dois toques. Entrada 0.1.194 em `novidades.ts`.
+- **Feito:** barra de peças que se esconde, painel de ajustes, evaporadora e condensador em 100%, 80%, 60% e 50%, cartão curto, dois toques e pausa à vista ([`26`](./26-REAVALIACAO-GRAFICA.md) §18). O motor ganhou `selectPart` e a regra nova dos dois toques. Entrada 0.1.195 em `novidades.ts`.
 - **Verificado:** em 100%, a cena sai idêntica byte a byte à anterior, nos cenários e compressores comparados; testes do motor, do app e do Android; imagens do motor nos quatro tamanhos; telas nativas fotografadas no computador (Robolectric), também com tela pequena e letra grande.
 - **Não verificado:** S25 Ultra (toque, FPS e aparência).
 - **Não mudou:** Canvas 2D, compressor e BCCT.

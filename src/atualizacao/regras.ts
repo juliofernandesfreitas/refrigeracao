@@ -64,7 +64,7 @@ export const APK_COM_SIMULADOR_VULKAN = 186;
  * Primeiro APK com o desenho atual do simulador em Vulkan. Nos anteriores o simulador funciona com o desenho simples.
  * Só Atualizações usa: sem isto as telas mostravam a versão nova e o app dizia "em dia" com o APK velho.
  */
-export const APK_COM_DESENHO_ATUAL = 194;
+export const APK_COM_DESENHO_ATUAL = 195;
 
 /**
  * APK que a pessoa precisa instalar (0 = nenhum) para continuar recebendo as telas: só vale o mínimo que a
