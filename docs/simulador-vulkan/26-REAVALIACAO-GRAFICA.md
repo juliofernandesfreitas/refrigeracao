@@ -352,6 +352,10 @@ As duas imagens saem do motor Vulkan rodando no computador (lavapipe), não do a
 
 ![Prévia do fluido: circuito, entrada do evaporador, fim da evaporação e fim da condensação](propostas-26/fluido-proposta.jpg)
 
+**Mudanças de estado (pedido seguinte do proprietário):** a prévia acompanha uma porção do gás pelo circuito, ou para em nove etapas: vapor quente, começo da condensação, condensando, últimas bolhas, líquido, expansão, fervendo, últimas gotas e vapor frio. Mostra o nome do estado, a proporção em massa de líquido e vapor do modelo do app e setas ilustrativas de calor saindo no condensador e entrando no evaporador.
+
+![Mudanças de estado: condensando, últimas bolhas, expansão e fervendo](propostas-26/fluido-estados.jpg)
+
 **O que muda no desenho:** hoje o tubo tem uma cor só por trecho, com círculos e traços. Na proposta, líquido e vapor ocupam lugares separados no tubo: líquido embaixo nos trechos horizontais e película na parede, com ondas, golfadas, bolhas, gotas e névoa conforme a fase e o título.
 
 | Caminho | Resultado | Custo | Situação |
