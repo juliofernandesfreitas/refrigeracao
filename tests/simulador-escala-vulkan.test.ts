@@ -324,7 +324,7 @@ describe('controles da tela em escala', () => {
     const p = pedidoEmEscala(estado('FALTA_DE_GAS', 'semi_hermetico'), acessorios, escala('semi_hermetico'), 'Título', false);
     const t = p.fullScreen!;
     expect(t.menus.map((m) => [m.id, m.value, m.options.length])).toEqual([
-      ['cenario', 'FALTA_DE_GAS', CENARIOS.length], ['compressor', 'semi_hermetico', 2], ['pecas', 'acumulador_e_separador', 4], ['tamanho', '1', 4],
+      ['cenario', 'FALTA_DE_GAS', CENARIOS.length], ['compressor', 'semi_hermetico', 2], ['tamanho', '1', 4], ['pecas', 'acumulador_e_separador', 4],
     ]);
     expect(t.speeds.map((v) => v.name)).toEqual(['Didático', 'Lento', 'Natural', 'Rápido']);
     for (const v of [t.speed, ...t.speeds.map((x) => x.speed)]) {

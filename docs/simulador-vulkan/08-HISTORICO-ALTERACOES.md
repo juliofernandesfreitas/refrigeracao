@@ -806,7 +806,7 @@ O proprietário autorizou só a análise documental e geométrica do Maneurop MT
 ## [Navegação nova e tamanho dos trocadores na tela em escala, só no Vulkan] — 2026-12-26
 
 - **Autorização do proprietário:** "pode começar"; depois, "Quando você terminar, você pode publicar e já começar o próximo sem pedir minha permissão".
-- **Feito:** barra de peças que se esconde, painel de ajustes, evaporadora e condensador em 100%, 80%, 60% e 50%, cartão curto, dois toques e pausa à vista ([`26`](./26-REAVALIACAO-GRAFICA.md) §18). O motor ganhou `selectPart` e a regra nova dos dois toques. Entrada 0.1.194 em `novidades.ts`.
+- **Feito:** barra de peças que se esconde, painel de ajustes, evaporadora e condensador em 100%, 80%, 60% e 50%, cartão curto, dois toques e pausa à vista ([`26`](./26-REAVALIACAO-GRAFICA.md) §18). O motor ganhou `selectPart` e a regra nova dos dois toques. Entrada 0.1.195 em `novidades.ts`.
 - **Verificado:** em 100%, a cena sai idêntica byte a byte à anterior, nos cenários e compressores comparados; testes do motor, do app e do Android; imagens do motor nos quatro tamanhos; telas nativas fotografadas no computador (Robolectric), também com tela pequena e letra grande.
 - **Não verificado:** S25 Ultra (toque, FPS e aparência).
 - **Não mudou:** Canvas 2D, compressor e BCCT.

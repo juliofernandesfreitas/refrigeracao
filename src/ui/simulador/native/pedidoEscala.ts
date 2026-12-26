@@ -84,8 +84,8 @@ export function pedidoEmEscala(estado: CircuitDiagramState, acessorios: Acessori
       menus: [
         menu('cenario', 'Cenário', estado.cenario.id, escala.cenarios),
         menu('compressor', 'Compressor', escala.compressor, COMPRESSORES_EM_ESCALA),
-        menu('pecas', 'Peças', idDasPecas(escala.pecas), OPCOES_PECAS),
         menu('tamanho', 'Evaporadora e condensador', String(escala.tamanho), OPCOES_TAMANHO),
+        menu('pecas', 'Peças', idDasPecas(escala.pecas), OPCOES_PECAS),
       ],
       speeds: VELOCIDADES.map((v) => ({ name: v.nome, speed: v.rps })),
       speed: RPS_PADRAO,
