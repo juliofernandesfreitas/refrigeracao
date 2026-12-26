@@ -758,3 +758,14 @@ O proprietário autorizou só a análise documental e geométrica do Maneurop MT
 - **Não verificado:** celular real e desempenho. Curso, sede, cone e forças não têm fonte: são propostas, e a abertura é qualitativa.
 - **Não mudou:** app, motor Vulkan, Canvas 2D, compressor e BCCT. Sem APK nem merge.
 - **Próximo passo:** o proprietário escolher a proposta.
+
+---
+
+## [APK 0.1.192 publicado: filtro secador e visor no circuito, só no Vulkan] — 2026-12-26
+
+- **Autorização do proprietário:** "Pode gerar o apk na versao final", que possa atualizar automaticamente.
+- **Feito:** PR 183 incorporado na `main` (`89ac3ca`); APK 0.1.192 publicado. Junto foram os documentos e a prévia da válvula TE2, que não entram no app.
+- **Verificado:** montagem sem falha; APK baixado, com o mesmo certificado de assinatura do 0.1.191, o motor nativo e as três imagens novas; telas publicadas no ramo `atualizacoes`.
+- **Limite:** a atualização automática troca só as telas. O motor Vulkan vem no APK, que precisa ser instalado à mão.
+- **Não verificado:** S25 Ultra (aparência, toque, FPS, calor e memória).
+- **Próximo passo:** teste do proprietário no aparelho. Nova publicação pede nova autorização.

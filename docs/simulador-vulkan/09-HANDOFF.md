@@ -55,7 +55,7 @@ O modo Ao vivo no Vulkan segue **adiado sem data**.
 
 **2026-12-26, visor e filtro secador:** o proprietário respondeu "Deu certo" ao APK 0.1.191. Do visor SGP 10s N e do filtro DML 083S, ele aprovou a proposta C com a transparência da B, e a etapa B está construída em prévia privada, à espera da conferência dele ([`27`](./27-VISOR-E-FILTRO.md)). A integração está na entrada seguinte.
 
-**2026-12-26, visor e filtro no circuito:** integrados na posição 1, **só no Vulkan**, na branch `feat/simulador-vulkan` ([`27`](./27-VISOR-E-FILTRO.md) §11). Posições próprias do Vulkan ficam em `src/ui/simulador/native/arranjoVulkan.ts`; o Canvas 2D não muda. Sem APK, merge nem teste em aparelho. Próxima ação: APK de teste, com autorização.
+**2026-12-26, visor e filtro no circuito:** integrados na posição 1, **só no Vulkan**, na branch `feat/simulador-vulkan` ([`27`](./27-VISOR-E-FILTRO.md) §11). Posições próprias do Vulkan ficam em `src/ui/simulador/native/arranjoVulkan.ts`; o Canvas 2D não muda. Na `main` (`89ac3ca`, PR 183) e publicado no APK 0.1.192, com autorização. Próxima ação: teste do proprietário no S25 Ultra.
 
 **2026-12-26, sete componentes** (VET, bulbo, equalização, acumulador, separador de óleo, reservatório e solenoide): inventário, lacunas e plano no [`28`](./28-SETE-COMPONENTES.md). **A mudança vale só para o Vulkan; o Canvas 2D não muda.** Entrega 1 (VET TE2, bulbo e equalização): A2 e A3 prontas em prévia privada, com três propostas, no [`29`](./29-VALVULA-DE-EXPANSAO.md). Nada no app nem no motor.
 
