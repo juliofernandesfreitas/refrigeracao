@@ -222,7 +222,7 @@ Para quem assumir:
 
 **Decisões que ficam com o proprietário:**
 
-0. Arranjo da tela cheia horizontal, A ou B, e o sentido de "redimensionar as peças" ([`26`](./26-REAVALIACAO-GRAFICA.md) §12).
+0. Tela cheia horizontal **em escala real** ([`26`](./26-REAVALIACAO-GRAFICA.md) §13): aprovar a imagem. As opções A e B do §12 foram recusadas; nenhuma peça pode ser aumentada fora da escala.
 1. Aprovar a prévia da revisão 2 ([`26`](./26-REAVALIACAO-GRAFICA.md) §11) e autorizar a E1.
 2. Merge do PR 177 (só a correção do giro; publica o app e o APK). Se sair antes do 176, subir `APK_COM_SIMULADOR_VULKAN` (§13).
 3. PR 157 (relatório da `REV-07`).

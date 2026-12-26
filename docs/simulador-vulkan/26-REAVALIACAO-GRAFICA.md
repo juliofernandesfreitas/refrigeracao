@@ -240,6 +240,8 @@ No Vulkan isso cabe em retângulos, uma faixa de cor e poucas máscaras, sem 3D 
 
 ## 12. Pedido novo: escolha do motor e tela cheia horizontal (2026-12-26)
 
+> **As opções A e B abaixo foram recusadas pelo proprietário**: o compressor aparecia maior que a evaporadora. Ele quer o desenho **em escala**. Vale o §13.
+
 **Pedido do proprietário:** no app, poder escolher entre **Canvas 2D** e **Vulkan**; ter opção de **tela cheia**; na tela cheia, **redimensionar as peças**; começar pela versão **horizontal**. Ele não respondeu, nessa mensagem, à aprovação da revisão 2 nem à autorização da E1.
 
 **Hoje:** o Vulkan só abre em tela cheia, por um botão separado, e já tem um arranjo horizontal próprio (`arranjoCena.ts`). O Canvas 2D não tem tela cheia: é sempre o quadrado do circuito dentro da página.
@@ -254,3 +256,36 @@ No Vulkan isso cabe em retângulos, uma faixa de cor e poucas máscaras, sem 3D 
 As imagens são montagens para escolha, na proporção aproximada do S25 Ultra. Não são o app funcionando.
 
 **Limites:** nada implementado. O traçado de qualquer das opções deve ficar no simulador, sem mudar `CircuitPathSampler.ts` (BCCT). O Vulkan continua dependendo de APK e placa de vídeo compatíveis; sem isso, só o Canvas 2D fica disponível. A versão em pé fica para depois.
+
+## 13. Tela cheia horizontal em escala (2026-12-26)
+
+**Correção do proprietário:** "eu quero em escala; não tem como um motor ser maior que uma evaporadora". Vira requisito: **nenhuma peça é aumentada para mostrar detalhe**. Para ver o mecanismo, a câmera aproxima.
+
+![Tela inteira, em escala](propostas-26/horizontal-escala.jpg)
+
+![Mesma cena, aproximada](propostas-26/horizontal-escala-perto.jpg)
+
+### Medidas usadas
+
+| Peça | Medida (mm) | Origem |
+|---|---|---|
+| Compressor MTZ80 | 413 de altura, Ø 288 | Danfoss ([`18`](18-COMPRESSOR-MTZ80-9VI.md) §4) |
+| Unidade condensadora Danfoss Optyma OP-HGZC0700UWJ300Q (compressor MTZ80-3VM) | 1199 × 800 × 671; 2 ventiladores Ø 450; tanque de 17 L; sucção 7/8", líquido 1/2"; 13,4 kW em R-449A, média temperatura | [Danfoss Design Center, 114N3626](https://designcenter.danfoss.com/products/climate-solutions-for-cooling/condensing-units/optyma/optyma/p/114N3626) |
+| Evaporadora Bohn BMA450 | comprimento 2420; 3 ventiladores Ø 457; 45 000 BTU/h (13,2 kW) com 10 °F de diferença | [manual Bohn BMA, 2008](https://www.manualslib.com/manual/67166/Bohn-Bma.html), p. 4, 10 e 12, lido por extração de texto |
+| Altura da evaporadora | 635 (25") | anúncio de distribuidor ([URI](https://www.uri.com/retired-and-closeouts/bma450ba-zidBMA450BA-product)), visto só no resultado da busca; **a confirmar** no desenho do fabricante |
+
+A BMA450 foi escolhida por ter capacidade próxima à do compressor (13,6 kW em R-404A a −6,7 °C, no [`18`](18-COMPRESSOR-MTZ80-9VI.md) §3.4). É referência de **tamanho**, não seleção de equipamento: as condições dos catálogos são diferentes.
+
+**Estimado ou simplificado:**
+
+- o condensador ocupa toda a frente da unidade (1199 × 671); a medida só da serpentina não foi encontrada;
+- a unidade foi "aberta": na máquina real, compressor e tanque ficam na mesma base, junto do condensador;
+- tanque com Ø 200 × 541, calculado para cerca de 17 L;
+- filtro, visor, solenoide e VET com tamanho aproximado, a confirmar no catálogo;
+- tubos cerca de 2 vezes mais grossos que o real, para o fluido aparecer; número de passes ilustrativo;
+- distâncias entre os equipamentos encurtadas;
+- pressostatos ainda fora desta imagem.
+
+**Outras montagens** (geladeira, parafuso, transporte): cada uma precisa das próprias medidas antes de receber escala. A escala da câmara fria não serve para elas.
+
+**Situação:** imagem para aprovação. Nada implementado no app. Os scripts da montagem são descartáveis.

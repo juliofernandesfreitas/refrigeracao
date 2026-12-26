@@ -539,3 +539,13 @@ O proprietário autorizou só a análise documental e geométrica do Maneurop MT
 - **Entregue ([`26`](./26-REAVALIACAO-GRAFICA.md) §12):** duas montagens em imagem, A (em volta) e B (lado a lado).
 - **Não verificado:** nada roda no app ainda; sem teste em aparelho.
 - **Próximo passo:** ele escolher o arranjo e autorizar a implementação.
+
+---
+
+## [Tela cheia horizontal em escala] — 2026-12-26
+
+- **Autor:** Claude Code, a pedido do proprietário. **Somente documentos e imagens.**
+- **Decisão dele:** recusou os arranjos A e B; quer os equipamentos **em escala** (o compressor não pode ser maior que a evaporadora).
+- **Entregue ([`26`](./26-REAVALIACAO-GRAFICA.md) §13):** montagem em escala com medidas publicadas, fontes e lista do que é estimado.
+- **Não verificado:** altura da evaporadora e medida da serpentina do condensador no desenho do fabricante; nada roda no app.
+- **Próximo passo:** aprovação da imagem e autorização para implementar.
