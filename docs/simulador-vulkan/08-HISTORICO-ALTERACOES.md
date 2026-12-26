@@ -646,3 +646,13 @@ O proprietário autorizou só a análise documental e geométrica do Maneurop MT
 - **Entregue:** só a prévia e a proposta ([`26`](./26-REAVALIACAO-GRAFICA.md) §16). App e motor não mudaram.
 - **Verificado:** prévia aberta no Chromium, em tela larga e de celular. **Não verificado:** desempenho em aparelho.
 - **Próximo passo:** aprovação do desenho e confirmação de qual escala mudar; depois, implementar no motor Vulkan.
+
+---
+
+## [Fluido, mudanças de estado e grossura dos tubos no Vulkan] — 2026-12-26
+
+- **Autorização do proprietário:** "Programar no Vulkan", sem publicar nem gerar APK.
+- **Feito:** fluido por pixel em cada estado físico, tanque com superfície viva, botão Estados (seguir o refrigerante ou ir a uma etapa, com legenda e setas de calor) e botão Tubos (1× a 2,4×). Detalhes em [`26`](./26-REAVALIACAO-GRAFICA.md) §17 e [`16`](./16-CENA-VULKAN.md) §7. BCCT e Canvas 2D não mudaram.
+- **Verificado:** `ctest` 10/10 (com testes novos do caminho, da câmera e do acompanhamento), testes e lint do Android, compilação nativa, `npm test`, `npm run build` e HTML offline; imagens do motor nos sete cenários e vídeo de trechos, no computador.
+- **Não verificado:** nada rodou em celular. Botões e legenda nativos só compilam e passam nos testes de unidade; FPS, consumo e calor não foram medidos.
+- **Próximo passo:** autorização do proprietário para publicar o APK (previsto 0.1.190) e teste no S25 Ultra.

@@ -348,7 +348,7 @@ As duas imagens saem do motor Vulkan rodando no computador (lavapipe), não do a
 
 ## 16. Proposta: comportamento do fluido e escala ajustável (2026-12-26)
 
-**Pedido do proprietário:** poder mudar a escala; e melhorar muito o comportamento do fluido, "o máximo possível com o que temos hoje". **Situação:** prévia pronta, aguardando aprovação. Nada mudou no app nem no motor.
+**Pedido do proprietário:** poder mudar a escala; e melhorar muito o comportamento do fluido, "o máximo possível com o que temos hoje". **Situação:** prévia aprovada ("Programar no Vulkan", 2026-12-26) e implementada no motor (§17).
 
 ![Prévia do fluido: circuito, entrada do evaporador, fim da evaporação e fim da condensação](propostas-26/fluido-proposta.jpg)
 
@@ -375,3 +375,25 @@ As duas imagens saem do motor Vulkan rodando no computador (lavapipe), não do a
 **Escala:** a prévia muda a grossura dos tubos (1 a 2,4 vezes a atual, que já é cerca de 2 vezes a real) sem mexer nos equipamentos. Falta o proprietário confirmar se é essa a escala que quer mudar.
 
 **Não verificado:** quadros por segundo e consumo no S25 Ultra.
+
+## 17. O fluido no motor Vulkan (2026-12-26)
+
+![Tela em escala e detalhes do fluido, desenhados pelo motor Vulkan no computador](propostas-26/fluido-no-motor.jpg)
+
+Imagem do motor rodando no computador (lavapipe), não do aparelho. O Canvas 2D não mudou.
+
+**O que há na tela**
+
+- **Fluido:** o desenho do caminho A da §16, por pixel, em `native/shaders/escoamento.glsl`. As duas correções do Júlio valem: sem bolhas redondas soltas e sem gotas escorrendo.
+- **Estados:** botão com "Seguir o refrigerante" e as etapas do cenário (nove no Normal). A câmera vai ao ponto, um anel o marca, e a legenda mostra o estado, a explicação e a parcela de líquido e vapor em massa. Deslizar para o lado troca de etapa; para baixo, volta ao circuito inteiro.
+- **Tubos:** 1×, 1,5×, 2× e 2,4×. Só o desenho dos tubos engrossa; equipamentos e medidas ficam como estão.
+- **Setas de calor:** saem no condensador e entram no evaporador, só com Estados aberto.
+
+**Como funciona**
+
+- `escoamentoCena.ts` transforma a fase e o título da BCCT em oito canais de aparência, um conjunto a cada 40 mm do caminho, no buffer de movimentos que já existia ([`16`](16-CENA-VULKAN.md) §7).
+- A cena continua na **versão 4**: o APK 0.1.188 ignora os campos novos e desenha como antes. O fluido novo só aparece com APK novo.
+
+**Origem:** fase, título e parcela em massa vêm da BCCT. Ondas, golfadas, bolhas, gotas, película, névoa, jato, setas de calor e velocidade são **ilustrativos**.
+
+**Não verificado:** S25 Ultra, FPS, consumo e calor. O custo por pixel é maior que o do desenho anterior e precisa ser medido no aparelho.
