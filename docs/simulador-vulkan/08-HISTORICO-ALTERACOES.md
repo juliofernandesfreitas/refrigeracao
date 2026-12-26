@@ -790,3 +790,13 @@ O proprietário autorizou só a análise documental e geométrica do Maneurop MT
 - **Feito:** Mais › Atualizações avisa quando falta o APK com o desenho novo e traz o botão para baixar. A instalação continua manual.
 - **Decisão do proprietário:** publicar como versão oficial, seguindo a numeração (0.1.193), se a CI passar.
 - **Próximo passo proposto, sem autorização:** o próprio app baixar o APK e abrir o instalador do Android.
+
+---
+
+## [APK 0.1.193 publicado: válvula de expansão, bulbo e equalização] — 2026-12-26
+
+- **Autorização do proprietário:** publicar como versão oficial, seguindo a numeração, se a CI passasse. Passou.
+- **Feito:** PR 184 na `main` (`855a679`); APK 0.1.193 e telas publicados.
+- **Verificado:** APK baixado, com a mesma assinatura do 0.1.192, o motor e as imagens novas dentro.
+- **Não verificado:** S25 Ultra.
+- **Decisão sobre as próximas peças:** separador de óleo, acumulador de sucção e reservatório ficam na câmara fria, sem segunda montagem ([`28`](./28-SETE-COMPONENTES.md) §7), com opção no menu para ligar e desligar. O menu será feito por outra sessão, em branch própria; o desenho, nesta frente, com prévia antes do motor.

@@ -1,6 +1,6 @@
 # 29 — Válvula de expansão TE2, bulbo e equalização externa
 
-**Situação (2026-12-26):** a proposta B está integrada ao motor Vulkan na branch `feat/simulador-vulkan` (§8), sem APK, merge nem teste em aparelho. O cálculo físico (etapa D) **não está autorizado**. Canvas 2D, compressor e BCCT não mudaram. As seções 1 a 7 descrevem a prévia.
+**Situação (2026-12-26):** a proposta B está no motor Vulkan (§8) e no APK 0.1.193, sem teste em aparelho. O cálculo físico (etapa D) **não está autorizado**. Canvas 2D, compressor e BCCT não mudaram. As seções 1 a 7 descrevem a prévia.
 
 **Prévia interativa (privada do proprietário):** <https://claude.ai/artifact/KK44K7zWjMw14AVgkzGYQK>. Fonte em [`modelagem/vet/`](../../modelagem/vet/).
 
@@ -117,4 +117,4 @@ A linha de equalização e o capilar não têm escoamento desenhado.
 - O toque identifica a válvula e o bulbo, mas ainda não cada peça interna.
 - Não há cálculo novo: a etapa D segue dependendo de fonte e ficha aprovada na BCCT (§5).
 
-**Próximo passo:** APK para o teste no aparelho, com autorização.
+**Próximo passo:** teste do proprietário no aparelho, com o APK 0.1.193.

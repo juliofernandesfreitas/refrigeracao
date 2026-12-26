@@ -118,7 +118,7 @@ Uma entrega por vez. Em cada uma, a prévia vem antes do motor.
 | **4** | Acumulador | Pede equipamento em escala que o use |
 | **5** | Separador e retorno de óleo | Idem; liga ao compressor sem mudar o desenho dele |
 
-As entregas 4 e 5 pedem antes uma **segunda montagem em escala** no Vulkan (proposta: túnel de congelamento, que usa os dois), com medidas a pesquisar.
+**Decisão do proprietário (2026-12-26):** separador, acumulador e reservatório entram na **câmara fria**, porque é o que ele encontra em campo, com opção no menu para ligar e desligar. Não haverá segunda montagem em escala. Estas três peças passam na frente da solenoide. O perfil da BCCT não muda: a escolha é só do desenho.
 
 | Etapa | Pronta quando |
 |---|---|
@@ -150,4 +150,4 @@ As entregas 4 e 5 pedem antes uma **segunda montagem em escala** no Vulkan (prop
 
 **Autorização (2026-12-26):** "Pode", à proposta B da entrega 1 no motor, só na branch. Feita ([`29`](./29-VALVULA-DE-EXPANSAO.md) §8).
 
-**Próximo passo:** APK para o teste no aparelho, com autorização. As entregas 2 a 5 e a etapa D seguem sem autorização.
+**Próximo passo:** prévia do separador, do acumulador e do reservatório na câmara fria (§7). A solenoide e a etapa D seguem sem autorização.

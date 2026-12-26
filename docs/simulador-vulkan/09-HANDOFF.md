@@ -57,7 +57,7 @@ O modo Ao vivo no Vulkan segue **adiado sem data**.
 
 **2026-12-26, visor e filtro no circuito:** integrados na posição 1, **só no Vulkan**, na branch `feat/simulador-vulkan` ([`27`](./27-VISOR-E-FILTRO.md) §11). Posições próprias do Vulkan ficam em `src/ui/simulador/native/arranjoVulkan.ts`; o Canvas 2D não muda. Na `main` (`89ac3ca`, PR 183) e publicado no APK 0.1.192, com autorização. Próxima ação: teste do proprietário no S25 Ultra.
 
-**2026-12-26, sete componentes** (VET, bulbo, equalização, acumulador, separador de óleo, reservatório e solenoide): inventário, lacunas e plano no [`28`](./28-SETE-COMPONENTES.md). **A mudança vale só para o Vulkan; o Canvas 2D não muda.** Entrega 1 (VET TE2, bulbo e equalização): proposta B integrada ao motor na branch `feat/simulador-vulkan` ([`29`](./29-VALVULA-DE-EXPANSAO.md) §8), sem APK, merge nem teste em aparelho.
+**2026-12-26, sete componentes** (VET, bulbo, equalização, acumulador, separador de óleo, reservatório e solenoide): inventário, lacunas e plano no [`28`](./28-SETE-COMPONENTES.md). **A mudança vale só para o Vulkan; o Canvas 2D não muda.** Entrega 1 (VET TE2, bulbo e equalização): proposta B no motor ([`29`](./29-VALVULA-DE-EXPANSAO.md) §8) e publicada no APK 0.1.193, sem teste em aparelho.
 
 ---
 
@@ -229,7 +229,7 @@ Formalizadas em [`05-DECISOES-TECNICAS.md`](./05-DECISOES-TECNICAS.md) (ADR-001 
 
 **Atual (2026-12-26):** aguardar o proprietário conferir a vista definitiva do visor e do filtro e escolher a posição no circuito: ele decidiu por um trecho deitado, com três caminhos em imagem ([`27`](./27-VISOR-E-FILTRO.md) §2.1, §9.1 e §10). As etapas C a E só começam com autorização. O texto abaixo é da etapa anterior.
 
-**Frente dos sete componentes:** válvula, bulbo e equalização no motor ([`29`](./29-VALVULA-DE-EXPANSAO.md) §8). Aguardar a autorização do proprietário para o APK 0.1.193 e o teste no aparelho. As entregas 2 a 5 ([`28`](./28-SETE-COMPONENTES.md) §7) dependem de autorização própria.
+**Frente dos sete componentes:** válvula, bulbo e equalização publicados no APK 0.1.193. Próximo: prévia do separador de óleo, do acumulador e do reservatório na câmara fria ([`28`](./28-SETE-COMPONENTES.md) §7). O menu para ligar e desligar as peças fica com outra sessão, na branch `feat/menu-pecas-vulkan`.
 
 **Testar o fluido novo no S25 Ultra, com o APK oficial 0.1.190**, publicado com autorização do proprietário.
 
