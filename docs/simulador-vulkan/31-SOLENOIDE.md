@@ -11,7 +11,7 @@
 
 ## 2. Referência
 
-Solenoide pilotada, normalmente fechada, no porte da Danfoss EVR 6 de 10 mm: [ficha AI249086497583en-001401](https://assets.danfoss.com/documents/latest/527514/AI249086497583en-001401.pdf), p. 20 (funcionamento), 24 (corte) e 29 (cotas). Geometria própria; nenhum CAD, figura ou logotipo do fabricante no repositório. O modelo certo para esta instalação é **a confirmar**.
+Solenoide pilotada, normalmente fechada, no porte da Danfoss EVR 6 de 10 mm: [ficha AI249086497583en-001401](https://assets.danfoss.com/documents/latest/527514/AI249086497583en-001401.pdf), p. 18 (funcionamento), 24 (corte) e 29 (cotas). Geometria própria; nenhum CAD, figura ou logotipo do fabricante no repositório. O modelo certo para esta instalação é **a confirmar**.
 
 ## 3. Origem das medidas
 
