@@ -15,6 +15,17 @@ export interface Novidade {
 
 export const NOVIDADES: readonly Novidade[] = [
   {
+    id: '2026-12-26 02:40',
+    versao: '0.1.191',
+    titulo: 'Simulador em Vulkan: esconder o menu e tocar no tubo',
+    itens: [
+      'Na tela cheia em Vulkan, o botão "Esconder" tira o menu e deixa o circuito limpo. "Menu" traz de volta.',
+      'Toque em qualquer ponto de um tubo: a faixa embaixo mostra o trecho, quanto é líquido e quanto é vapor em massa e se é alta ou baixa pressão.',
+      'Os valores vêm do modelo do app.',
+      'Precisa do APK 0.1.191.',
+    ],
+  },
+  {
     id: '2026-12-26 02:00',
     versao: '0.1.190',
     titulo: 'Simulador em Vulkan: o refrigerante mudando de estado',
