@@ -969,4 +969,5 @@ O proprietário autorizou só a análise documental e geométrica do Maneurop MT
 - **Origem:** o texto do "Copiar diagnóstico" enviado pelo proprietário. O driver Adreno 830 recusa o programa único (`-13`).
 - **Feito:** um programa por família de forma, com limite de tamanho na montagem. Detalhes e testes em [`33`](./33-RELATORIO-ATUALIZACAO-E-ABERTURA.md) §6.
 - **Não mudou:** desenho (zero pixels de diferença), cena, BCCT, Canvas 2D e a parte Kotlin.
-- **Não verificado:** S25 Ultra. Publicar o 0.1.201 depende de autorização.
+- **Publicado:** APK 0.1.201 em 2026-12-27, com autorização do proprietário (PR 192, `a72f452`); número, assinatura e programas de desenho conferidos no arquivo publicado.
+- **Não verificado:** abertura no S25 Ultra e instalação pelo próprio app a partir do 0.1.200.
