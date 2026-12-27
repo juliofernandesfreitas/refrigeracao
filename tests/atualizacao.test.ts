@@ -62,6 +62,18 @@ describe('atualização automática', () => {
     expect(decidir(100, remoto(101, 6), 5, true)).toBe('atual');
   });
 
+  it('não aplica OTA incompatível nem anuncia versão atual quando o APK físico diverge', () => {
+    const info = { ...remoto(101), nativo: 'novo' };
+    expect(decidir(100, info, 200, false, 'antigo')).toBe('precisa-apk');
+    expect(decidir(101, info, 200, false, 'antigo')).toBe('precisa-apk');
+    expect(decidir(100, info, 200, false, 'novo')).toBe('baixar');
+    expect(decidir(101, info, 200, false, 'novo')).toBe('atual');
+    expect(decidir(100, info, 200, false, null)).toBe('nao-verificado');
+    expect(decidir(100, remoto(101), 200, false, 'novo')).toBe('nao-verificado');
+    expect(decidir(101, info, 199, false, null)).toBe('precisa-apk');
+    expect(decidir(100, info, 200, true, 'antigo')).toBe('atual');
+  });
+
   it('formata a data da versão', () => {
     expect(dataDaVersao(0)).toMatch(/^\d{2}\/\d{2}\/19(69|70) \d{2}:\d{2}$/);
   });

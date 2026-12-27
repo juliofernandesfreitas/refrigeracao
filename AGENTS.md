@@ -24,3 +24,5 @@ App de campo para refrigeração e ar-condicionado: Preact + Vite + TypeScript, 
 6. **Repositório público:** nunca registre chaves, senhas nem dados pessoais.
 7. **Português do Brasil** em commits e documentos. Ao fechar uma tarefa, registre o que mudou, o que foi e o que não foi verificado, e o próximo passo (no simulador, `08` e `09`). Nada essencial pode ficar só na conversa.
 8. **Antes de dizer que está pronto:** `npm test` e, se o código mudou, `npm run build`.
+
+9. **Atualização e publicação:** antes de liberar qualquer versão, siga [`docs/atualizacao/PROTOCOLO-PUBLICACAO.md`](docs/atualizacao/PROTOCOLO-PUBLICACAO.md). Histórico, build aprovado e download não comprovam instalação. Não declare atualização concluída sem evidência da versão efetivamente executada; se faltar teste de ponta a ponta, informe a restrição e peça autorização para publicar.

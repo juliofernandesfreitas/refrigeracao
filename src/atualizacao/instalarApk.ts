@@ -57,6 +57,18 @@ function ligar(): Promise<{ plugin: PluginAtualizador } | null> {
   return ponte;
 }
 
+/** Identidade do APK físico, não do bundle web em execução. */
+export async function impressaoApkInstalado(): Promise<string | null> {
+  const p = await ligar();
+  if (!p) return null;
+  try {
+    const info = await p.plugin.info();
+    return info.nativo || null;
+  } catch {
+    return null;
+  }
+}
+
 /** Procura APK novo. `nativoPublicado`: a impressão nativa do versao.json do site ('' = usa a destas telas). */
 export async function procurarApkNovo(nativoPublicado = ''): Promise<void> {
   if (__APK_DE_TESTE__ || estado.fase === 'baixando' || estado.fase === 'instalando') return;

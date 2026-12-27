@@ -2,7 +2,7 @@ import { useEffect, useState } from 'preact/hooks';
 import { Capacitor } from '@capacitor/core';
 import { definirApkInstalado } from './apkInstalado';
 import { CHAVE_DO_APP } from './chave';
-import { procurarApkNovo } from './instalarApk';
+import { impressaoApkInstalado, procurarApkNovo } from './instalarApk';
 import { decidir, escolherMaisNova, lerInfoVersao, numeroApk, podeProcurar, type InfoVersao } from './regras';
 
 /** Versão deste pacote (hora do commit, em segundos), gravada na montagem. */
@@ -37,6 +37,7 @@ export type Fase =
   | 'baixando'
   | 'pronta' // baixada; entra ao reabrir o app (ou no toque em "Atualizar agora")
   | 'precisa-apk' // a versão nova precisa de um APK novo
+  | 'nao-verificado' // não foi possível confirmar compatibilidade nativa
   | 'sem-acesso' // sem internet ou site fora do ar / privado
   | 'erro-baixar'; // achou a versão nova, mas o download (ou a troca) falhou
 
@@ -155,7 +156,8 @@ async function procurarNoApk(baixarSozinho: boolean) {
     if (!info) { mudar({ fase: 'sem-acesso' }); return; }
     void procurarApkNovo(info.nativo);
     const { native } = await atualizador.current();
-    const decisao = decidir(VERSAO, info, numeroApk(native), __APK_DE_TESTE__);
+    const impressao = await impressaoApkInstalado();
+    const decisao = decidir(VERSAO, info, numeroApk(native), __APK_DE_TESTE__, impressao);
     if (decisao !== 'baixar') { mudar({ fase: decisao, nova: info }); return; }
     if (!baixarSozinho) { mudar({ fase: 'disponivel', nova: info }); return; }
     try {
@@ -175,6 +177,7 @@ async function procurarNoApk(baixarSozinho: boolean) {
 /** Toque em "Atualizar": baixa (se ainda não baixou) e troca já; o app recarrega. */
 async function atualizarApk() {
   if (!atualizador || ocupado) return;
+  if (estado.fase !== 'disponivel' && estado.fase !== 'pronta' && estado.fase !== 'erro-baixar') return;
   const info = estado.nova;
   if (!pacotePronto && !info) return;
   ocupado = true;

@@ -19,7 +19,7 @@ export interface InfoVersao {
   nativo: string;
 }
 
-export type Decisao = 'atual' | 'baixar' | 'precisa-apk';
+export type Decisao = 'atual' | 'baixar' | 'precisa-apk' | 'nao-verificado';
 
 /** Confere o versao.json recebido; devolve null se não for o arquivo esperado (ex.: página de login). */
 export function lerInfoVersao(x: unknown): InfoVersao | null {
@@ -160,8 +160,15 @@ export function apkMaisNovo(releases: unknown): number {
 }
 
 /** O que fazer com a versão publicada, dada a versão em uso e o APK instalado. */
-export function decidir(local: number, remoto: InfoVersao, apk: number, apkDeTeste = false): Decisao {
+export function decidir(local: number, remoto: InfoVersao, apk: number, apkDeTeste = false, nativoInstalado?: string | null): Decisao {
   if (apkDeTeste) return 'atual'; // APK de um ramo de teste: fica com a própria parte web até instalar outro APK
+  // A versão das telas não comprova a presença da parte nativa. Verificar antes de anunciar sucesso ou baixar.
+  // undefined mantém a decisão histórica para consumidores que não consultam a ponte nativa.
+  if (nativoInstalado !== undefined) {
+    if (apk > 0 && apk < APK_COM_ATUALIZADOR) return 'precisa-apk';
+    if (!nativoInstalado || !remoto.nativo) return 'nao-verificado';
+    if (nativoInstalado !== remoto.nativo) return 'precisa-apk';
+  }
   if (remoto.versao <= local) return 'atual';
   if (remoto.apkMinimo > apk) return 'precisa-apk';
   return 'baixar';

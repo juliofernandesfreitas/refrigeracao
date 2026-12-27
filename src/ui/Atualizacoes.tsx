@@ -16,7 +16,8 @@ const TEXTO: Record<Fase, string> = {
   disponivel: 'Nova atualização disponível.',
   baixando: 'Baixando a atualização…',
   pronta: 'Atualização baixada. Entra sozinha quando você sair e voltar ao app, ou toque em "Atualizar agora".',
-  'precisa-apk': 'A nova versão precisa do APK novo. Instale o APK mais recente.',
+  'precisa-apk': 'A nova versão precisa do APK novo. Aguarde a publicação do APK ou use o botão de instalação quando disponível.',
+  'nao-verificado': 'Não foi possível confirmar a compatibilidade do APK com a atualização. Nenhuma atualização das telas foi aplicada.',
   'sem-acesso': 'Não deu para procurar agora (sem internet ou site fora do ar).',
   'erro-baixar': 'Achou a versão nova, mas não deu para baixar. Toque em "Procurar atualização" para tentar de novo.',
 };
@@ -58,7 +59,7 @@ function ApkNovo({ curto = false }: { curto?: boolean }) {
 /** Faixa no topo da tela quando há atualização nova. */
 export function AvisoAtualizacao() {
   const a = useAtualizacao();
-  const falta = apkQueFalta(a.apk, a.fase === 'precisa-apk' ? a.nova?.apkMinimo : 0);
+  const falta = apkQueFalta(a.apk, a.fase === 'precisa-apk' ? Math.max(a.nova?.apkMinimo ?? 0, APK_COM_ATUALIZADOR) : 0);
   // O X vale para aquele APK pedido (lembrado no aparelho): só volta se o APK pedido for outro.
   const [fechadoApk, setFechadoApk] = useState(() => lerApkFechado());
   const [fechadoTela, setFechadoTela] = useState(false);
@@ -107,7 +108,7 @@ export function CartaoAtualizacoes() {
   const a = useAtualizacao();
   const ocupado = a.fase === 'procurando' || a.fase === 'baixando';
   const temNova = a.fase === 'disponivel' || a.fase === 'pronta' || (a.fase === 'baixando' && !a.automatica);
-  const falta = apkQueFalta(a.apk, a.fase === 'precisa-apk' ? a.nova?.apkMinimo : 0);
+  const falta = apkQueFalta(a.apk, a.fase === 'precisa-apk' ? Math.max(a.nova?.apkMinimo ?? 0, APK_COM_ATUALIZADOR) : 0);
   const recursos = falta > 0 ? 0 : apkDosRecursos(a.apk);
   const manual = falta > 0 ? 0 : apkDoAtualizador(a.apk);
   const instalar = useApkNovo();
