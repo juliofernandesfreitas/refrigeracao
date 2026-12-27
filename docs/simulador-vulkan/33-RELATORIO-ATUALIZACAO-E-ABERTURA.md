@@ -86,5 +86,5 @@ Na branch `feat/simulador-vulkan`, **sem publicar**. APK previsto: 0.1.200 (conf
 
 **Correção:** o `scene.frag` é compilado uma vez por família de forma, em 7 programas; o maior tem 228 kB. Vão emendados no mesmo arquivo; o motor separa (`splitModules`), monta um por um e troca de programa conforme a forma, na mesma ordem de desenho. A montagem falha se um programa passar de 300 kB (`native/cmake/JoinShaders.cmake`). O diário diz qual dos 7 falhou, se algum falhar.
 
-**Verificado:** 71 vistas (normal, hunting e filtro obstruído) sem um pixel de diferença entre o motor antigo e o novo, com placa por software; testes nativos com as Validation Layers; APK de publicação montado para as quatro arquiteturas.
+**Verificado:** 71 vistas (normal, hunting e filtro obstruído) sem um pixel de diferença entre o motor antigo e o novo, com placa por software; testes nativos com as Validation Layers; APK de publicação montado (arm64).
 **Não verificado:** o S25 Ultra, que é o que decide; desempenho.
