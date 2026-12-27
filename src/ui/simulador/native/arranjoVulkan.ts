@@ -48,7 +48,7 @@ export type IdVaso = 'separador_oleo' | 'acumulador' | 'tanque_liquido';
 const FOLGA_SEPARADOR = 75;
 /** "Fora de escala": onde fica cada peça (mm) e quantas vezes o separador e o acumulador são maiores que o real. */
 const LUGARES_FORA = Object.freeze({ dx: -50, dy: 0, eixo: EIXO_COMPRESSOR + 90, evaporador: 620, condensador: 1830 });
-const SEPARADOR_FORA = 210, ESCALA_VASOS = 1.25, ESCALA_VASOS_FORA = 1.1;
+const SEPARADOR_FORA = 210, ESCALA_VASOS = 1.25, ESCALA_VASOS_FORA = 1.1, ESCALA_TANQUE_FORA = 0.8;
 
 function criarArranjoVulkan(tamanho: TamanhoTrocadores, pecas: PecasOpcionais) {
   const fora = tamanho === 'fora', k = fora ? 0.5 : tamanho, aoLado = fora ? SEPARADOR_FORA : 0, escalaVasos = fora ? ESCALA_VASOS_FORA : ESCALA_VASOS;
@@ -61,11 +61,12 @@ function criarArranjoVulkan(tamanho: TamanhoTrocadores, pecas: PecasOpcionais) {
    * Tanque de líquido vertical (referência Rotamil TLU140V05), entre a saída do condensador e o filtro. Só no Vulkan; o
    * Canvas 2D fica com o deitado. `entra` e `sai`: alturas da entrada lateral e da saída da válvula, no desenho da peça.
    */
-  const TANQUE = Object.freeze({ x: 2715 - dx, base: CHAO, escala: 1, corpo: [-113, 113, 0, 562] as const, entra: 100, sai: 535.3 });
+  const ESCALA_TANQUE = fora ? ESCALA_TANQUE_FORA : 1;
+  const TANQUE = Object.freeze({ x: 2715 - dx, base: CHAO, escala: ESCALA_TANQUE, corpo: [-113, 113, 0, 562] as const, entra: 100, sai: 535.3 });
   /** Tubo pescador: onde ele desce no tanque e até que altura (mm). */
-  const PESCADOR = Object.freeze({ x: TANQUE.x, fundo: CHAO - 16, topo: CHAO - 484 });
+  const PESCADOR = Object.freeze({ x: TANQUE.x, fundo: CHAO - 16 * ESCALA_TANQUE, topo: CHAO - 484 * ESCALA_TANQUE });
   /** A linha de líquido sai deitada da válvula de serviço do tanque e segue reta pelo filtro e pelo visor. */
-  const Y = CHAO - TANQUE.sai;
+  const Y = CHAO - TANQUE.sai * ESCALA_TANQUE;
 
   /**
    * Filtro e visor numa forma só (native/shaders/linha_liquido.glsl). `escala`: quantas vezes maiores que o real; `centro`
@@ -138,7 +139,7 @@ function criarArranjoVulkan(tamanho: TamanhoTrocadores, pecas: PecasOpcionais) {
   }
 
   /** Do condensador ao tanque: reto no tamanho real; com o condensador reduzido, a saída fica mais baixa e o tubo sobe até a entrada. */
-  const SAI_COND = p(CORPO.condensador.x + CORPO.condensador.w, ALTURAS.condensador[4]), ENTRA_TANQUE = CHAO - TANQUE.entra, X_DEGRAU = SAI_COND.x + 24;
+  const SAI_COND = p(CORPO.condensador.x + CORPO.condensador.w, ALTURAS.condensador[4]), ENTRA_TANQUE = CHAO - TANQUE.entra * ESCALA_TANQUE, X_DEGRAU = SAI_COND.x + 24;
   const ateOTanque = Math.abs(SAI_COND.y - ENTRA_TANQUE) < 1 ? [SAI_COND, p(TANQUE.x, SAI_COND.y)]
     : [SAI_COND, p(X_DEGRAU, SAI_COND.y), p(X_DEGRAU, ENTRA_TANQUE), p(TANQUE.x, ENTRA_TANQUE)];
 
@@ -321,5 +322,7 @@ const TEXTOS: Readonly<Record<string, readonly TextoPeca[]>> = Object.freeze({
 /** Para a ficha da peça no Vulkan. */
 export function textosDaLinhaLiquido(alvo: string, tamanho: TamanhoTrocadores = 1): readonly TextoPeca[] {
   const t = TEXTOS[alvo] ?? [], br = (n: number) => `${n.toLocaleString('pt-BR')} vez maior`;
-  return tamanho === 'fora' ? t.map((x) => ({ ...x, texto: x.texto.replace(br(ESCALA_VASOS), br(ESCALA_VASOS_FORA)) })) : t;
+  if (tamanho !== 'fora') return t;
+  if (alvo === 'tanque_liquido') return [...t, { rotulo: 'Desenho reduzido', texto: `Aparece com ${ESCALA_TANQUE_FORA * 100}% do tamanho das outras peças, no desenho "Fora de escala". A medida escrita é a real.` }];
+  return t.map((x) => ({ ...x, texto: x.texto.replace(br(ESCALA_VASOS), br(ESCALA_VASOS_FORA)) }));
 }

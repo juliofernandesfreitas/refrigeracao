@@ -977,6 +977,6 @@ O proprietário autorizou só a análise documental e geométrica do Maneurop MT
 ## [Desenho "Fora de escala" no Vulkan] — 2026-12-27
 
 - **Origem:** no tamanho 50%, o proprietário achou a tela "muito embolada". Sobre prévia, escolheu a opção B e pediu que ela fosse uma opção à parte, sem mexer nas que já existem.
-- **Feito:** em Ajustes, o grupo passou a se chamar "Escala do desenho" e ganhou "Fora de escala": evaporadora e condensador pela metade, as outras peças cerca de 16% menores na tela que em 50% (separador e acumulador, 26%), mais espaço entre elas, sem a régua de 1 metro. Posições em `LUGARES_FORA` (`native/arranjoVulkan.ts`).
+- **Feito:** em Ajustes, o grupo passou a se chamar "Escala do desenho" e ganhou "Fora de escala": evaporadora e condensador pela metade, as outras peças cerca de 16% menores na tela que em 50% (separador e acumulador, 26%; tanque de líquido, 33%, reduzido depois a pedido dele), mais espaço entre elas, sem a régua de 1 metro. Posições em `LUGARES_FORA` (`native/arranjoVulkan.ts`).
 - **Não mudou:** Real, 80%, 60% e 50% (cenas idênticas byte a byte), Canvas 2D, BCCT, motor nativo.
 - **Verificado:** imagens geradas pelo motor com os dois compressores e o menu "Peças"; testes e montagem do app. **Não verificado:** aparelho.

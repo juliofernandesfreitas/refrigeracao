@@ -452,6 +452,12 @@ describe('evaporadora e condensador reduzidos (só no Vulkan)', () => {
     expect(fora.CORPO.evaporador.w).toBe(metade.CORPO.evaporador.w);
     expect(fora.CORPO.hermetico.w).toBe(metade.CORPO.hermetico.w);
     expect(fora.VASOS.separador_oleo.escala).toBeLessThan(metade.VASOS.separador_oleo.escala);
+    // O tanque encolhe por inteiro: a linha de líquido sai da válvula dele, e a do condensador entra no lugar certo
+    const [t, m] = [fora, metade].map((a) => a.caixaDoVaso('tanque_liquido'));
+    expect([t.w / m.w, t.h / m.h].map((v) => Math.round(v * 100))).toEqual([80, 80]);
+    expect(fora.LINHA_LIQUIDO.centro.y).toBeCloseTo(fora.noVaso('tanque_liquido', 0, fora.VASOS.tanque_liquido.sai).y, 6);
+    expect(fora.PESCADOR.topo).toBeGreaterThan(t.y);
+    expect(fora.tracadoDe(true).pontos.some((q) => Math.abs(q.x - fora.PESCADOR.x) < 1 && Math.abs(q.y - fora.noVaso('tanque_liquido', 0, 100).y) < 1)).toBe(true);
     const folga = (a: typeof fora) => { const v = a.caixaDoVaso('separador_oleo'); return a.CORPO.condensador.x - v.x - v.w; };
     expect(folga(fora)).toBeGreaterThan(folga(metade) * 2);
     const textos = montarCenaEscala(estado('NORMAL', 'hermetico'), acessorios, 'hermetico', 'fora').rotulos.map((r) => r.texto);
@@ -459,6 +465,7 @@ describe('evaporadora e condensador reduzidos (só no Vulkan)', () => {
     expect(textos.some((t) => t.includes('1 metro'))).toBe(false);
     const ficha = (parte: string) => cartaoDaPeca(parte, estado('NORMAL', 'hermetico'), acessorios, false, 'hermetico', 'fora')!;
     expect(ficha('separador_oleo').sections.map((x) => x.text).join(' ')).toMatch(/1,1 vez maior/);
+    expect(ficha('tanque_liquido').sections.map((x) => x.text).join(' ')).toMatch(/46,8 cm[\s\S]*80% do tamanho das outras/);
     expect(ficha('evaporador').footer).toMatch(/^Desenho fora de escala, ilustrativo/);
     const e = escala();
     aplicarEscolha(e, 'tamanho', 'fora');

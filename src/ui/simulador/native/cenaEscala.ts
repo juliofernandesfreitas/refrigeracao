@@ -368,7 +368,7 @@ function pintarVasoSimples(p: Pintor, { caixaDoVaso }: ArranjoVulkan, id: 'separ
 
 /** Tanque de líquido para o APK sem a imagem dele: corpo, nível, tubo pescador e válvula. */
 function pintarTanqueSimples(p: Pintor, { VASOS, PESCADOR, noVaso }: ArranjoVulkan, cheio: number) {
-  const { x, base } = VASOS.tanque_liquido, c = ret(x - 113, base - 468, 226, 468), j = ret(x - 100, base - 455, 200, 443), sai = noVaso('tanque_liquido', 0, VASOS.tanque_liquido.sai).y;
+  const { x, base, escala: e } = VASOS.tanque_liquido, c = ret(x - 113 * e, base - 468 * e, 226 * e, 468 * e), j = ret(x - 100 * e, base - 455 * e, 200 * e, 443 * e), sai = noVaso('tanque_liquido', 0, VASOS.tanque_liquido.sai).y;
   p.caixa(c, '#475569', 34, 0, METAL);
   p.caixa(j, '#3b2a22', 24, 0, CHAPADO);
   p.caixa(ret(j.x, j.y + j.h * (1 - cheio), j.w, j.h * cheio), PALETA.nucleo[COR.LIQUIDO_ALTA], 20, 0, CHAPADO);
@@ -413,9 +413,9 @@ function pintarVasos(p: Pintor, a: ArranjoVulkan, t: Tabela, estado: CircuitDiag
     forma('acumulador', 1, [-72, 72, -24, 336], [vapor(noVaso('acumulador', -40, 0).x, y), vapor(noVaso('acumulador', 40, 0).x, y), nivel], 'succao');
   }
   if (nivelTanque !== null) {
-    const { x, base, entra } = VASOS.tanque_liquido, v = vapor(x, base - 300), nivel = v > 0.01 ? 0.015 : nivelTanque;  // com vapor na linha, o nível está na ponta do pescador
+    const { x, base, entra, escala } = VASOS.tanque_liquido, v = vapor(x, base - 300 * escala), nivel = v > 0.01 ? 0.015 : nivelTanque;  // com vapor na linha, o nível está na ponta do pescador
     soNoAntigo(p, () => na('tanque_liquido', () => pintarTanqueSimples(p, a, nivel)), MARCA.TANQUE);
-    forma('tanque_liquido', 2, [-146, 118, -6, 566], [vapor(CORPO.condensador.x + CORPO.condensador.w + 20, base - entra), v, nivel], 'linha_liquido', [0, 0], MARCA.TANQUE);
+    forma('tanque_liquido', 2, [-146, 118, -6, 566], [vapor(CORPO.condensador.x + CORPO.condensador.w + 20, base - entra * escala), v, nivel], 'linha_liquido', [0, 0], MARCA.TANQUE);
   }
 }
 
