@@ -165,16 +165,24 @@ vec4 separador(vec2 p, vec3 fundo) {
 
 /** Fundo de aco da peca cortada: a metade de tras do cilindro, vista por dentro. `n`: -1 a 1 de parede a parede. */
 vec3 vasoAco(float n, float y, vec3 tom) {
-    float z = sqrt(max(0.0, 1.0 - n * n)), brilho = exp(-pow((n - 0.46 - li.luz.x * 0.2) / 0.13, 2.0)) + 0.45 * exp(-pow((n + 0.62) / 0.09, 2.0));
-    float risca = onda(vec2(n * 90.0, y * 0.015)) * 0.6 + onda(vec2(n * 34.0, y * 0.05 + 5.0)) * 0.4;
-    return tom * (0.26 + 0.62 * z) * (0.90 + 0.20 * risca) + tom * brilho * 0.55;
+    float z = sqrt(max(0.0, 1.0 - n * n)), foco = n - 0.40 - li.luz.x * 0.25;
+    float risca = onda(vec2(n * 120.0, y * 0.010)) * 0.6 + onda(vec2(n * 41.0, y * 0.03 + 5.0)) * 0.4;
+    float luz = 0.09 + 0.40 * z * z + 0.85 * exp(-pow(foco / 0.10, 2.0)) + 0.22 * exp(-pow(foco / 0.34, 2.0)) + 0.28 * exp(-pow((n + 0.70) / 0.06, 2.0));
+    return tom * luz * (0.88 + 0.24 * risca);
+}
+/** Reflexo na frente do corte, como num vidro: da volume ao que esta dentro. */
+vec3 vasoReflexo(vec3 c, float n) {
+    return c + vec3(1.0) * (0.11 * smoothstep(0.035, 0.015, abs(n + 0.80)) + 0.05 * smoothstep(0.012, 0.004, abs(n + 0.73)) + 0.05 * smoothstep(0.05, 0.02, abs(n - 0.86)));
 }
 /** Liquido parado que deixa ver o fundo: escurece com a altura de liquido em cima e nas beiras, com luz ondulando dentro. */
-vec3 vasoTransparente(vec3 atras, vec3 cor, float n, float fundura, vec2 q) {
-    float z = sqrt(max(0.0, 1.0 - n * n));
-    float w = ondas(q * 0.045 + vec2(vs.t * 0.10, -vs.t * 0.07)), fio = 1.0 - abs(2.0 * ondas(q * vec2(0.055, 0.032) + vec2(-vs.t * 0.16, vs.t * 0.11) + w) - 1.0);
-    vec3 c = mix(atras * (cor * 1.7 + 0.06), cor * (0.34 + 0.50 * z), 0.58) * mix(1.12, 0.66, fundura) * (0.86 + 0.28 * w);
-    return c + mix(cor, vec3(1.0), 0.35) * pow(fio, 5.0) * 0.15 * (1.0 - 0.75 * fundura) * z;
+vec3 vasoTransparente(vec3 tom, vec3 cor, float n, float abaixo, vec2 q) {
+    // O fundo aparece torto pela ondulacao e tingido; a luz entra pela superficie em feixes e vai sumindo
+    float w = ondas(q * vec2(0.035, 0.022) + vec2(vs.t * 0.16, -vs.t * 0.10)), z = sqrt(max(0.0, 1.0 - n * n));
+    vec3 atras = vasoAco(clamp(n + (w - 0.5) * 0.16, -1.0, 1.0), q.y + 30.0 * w, tom);
+    float some = exp(-abaixo / 170.0), feixe = onda(vec2(q.x * 0.050 + q.y * 0.016 + vs.t * 0.10, vs.t * 0.22)) * 0.6 + onda(vec2(q.x * 0.115 + q.y * 0.034 - vs.t * 0.14, 4.0 + vs.t * 0.3)) * 0.4;
+    vec3 c = atras * (cor * 1.9 + 0.05) * (0.30 + 0.62 * some) + cor * (0.08 + 0.26 * z) * (0.55 + 0.60 * some) * (0.72 + 0.56 * w);
+    c += mix(cor, vec3(1.0), 0.22) * smoothstep(0.48, 0.82, feixe) * some * z * 0.38;
+    return c + mix(cor, vec3(1.0), 0.45) * exp(-abaixo / 5.0) * 0.16;
 }
 /** Superficie em perspectiva, com ondas e o menisco na beira. */
 vec3 vasoSuperficie(vec3 c, vec2 p, float nivel, float n, float alto, vec3 cor, float agito) {
@@ -208,25 +216,30 @@ vec4 acumulador(vec2 p, vec3 fundo) {
         float nivel = 6.0 + 225.0 * vs.nivel + (0.35 + 2.4 * molha) * (0.8 * sin(p.x * 0.11 + vs.t * 1.7) + 0.5 * sin(p.x * 0.23 - vs.t * 2.3) + 0.8 * pingo * sin(p.x * 0.42 - vs.t * 8.0));
         vec3 mel = vec3(1.0, 0.66, 0.05), liquido = mix(mel, vec3(0.10, 0.42, 1.0), smoothstep(0.10, 0.22, vs.nivel) * smoothstep(8.0, 30.0, p.y + 6.0 * ondas(p * 0.05 + vs.t * 0.1)));
         if (int(g.a * 255.0 / 40.0 + 0.5) == V_TUBO) {
-            // Dentro do cobre: o metal aparece e o vapor frio passa em fios claros
-            o = c * vec3(0.62, 0.74, 0.80) + FRIO * 0.05;
-            o = mix(o, FRIO * (0.60 + 0.65 * n.x), 0.40 + 0.28 * smoothstep(0.35, 0.75, n.x));
-            o += vec3(0.75, 0.95, 1.0) * smoothstep(0.55, 0.90, n.y) * 0.28;
-            if (p.x < -20.0) o = mix(o, FRIO * 1.15, smoothstep(0.45, 0.85, onda(vec2(p.x * 0.40, p.y * 0.05 + vs.t * 4.0))) * 0.55);  // entrada: desce para o defletor
-            float sobe = smoothstep(16.0, 24.0, p.x);  // depois do furo o oleo sobe em filme na parede e em gotinhas
-            o = mix(o, mel * (0.65 + 0.6 * n.x), smoothstep(1.5 + 1.0 * n.z, 0.5, d) * sobe * 0.75);
-            vec2 k = vasoGotas(p, Q_ACU, C_ACU, 80.0, 0.9, 6.5, 0.30, 1.25);
-            o = mix(o, mel + k.y * 0.6, k.x * sobe * 0.9);
-            if (vs.depois < 0.995) o = mix(o, vetMistura(c, n, d, 3.0, vs.depois, LIQ_BAIXA, FRIO), 0.80);
+            // Dentro do cobre: `s` anda com o gas, `a` atravessa o tubo (zero no eixo)
+            float s, a, sobe = 0.0;
+            if (p.x < -20.0) { s = 334.0 - p.y; a = p.x + 40.0; }
+            else if (p.y > 38.0) { s = p.x < 18.0 ? 251.0 - p.y : 244.0 + p.y; a = p.x < 18.0 ? -4.0 - p.x : p.x - 40.0; }
+            else { vec2 k = p - vec2(18.0, 38.0); s = 213.0 + 22.0 * atan(-k.y, -k.x); a = length(k) - 22.0; }
+            if (p.x > -20.0) sobe = smoothstep(247.0, 266.0, s);  // depois do furo o oleo sobe em filme na parede e em gotinhas
+            float z = sqrt(max(0.0, 1.0 - a * a / 100.0));
+            float fio = onda(vec2(a * 0.55, s * 0.020 - vs.t * 2.6)) * 0.55 + onda(vec2(a * 1.10 + 7.0, s * 0.034 - vs.t * 4.1)) * 0.45;
+            o = c * vec3(0.44, 0.50, 0.54) * (0.45 + 0.65 * z);
+            o = mix(o, vec3(0.22, 0.82, 1.0) * (0.28 + 0.66 * z), 0.54) + FRIO * smoothstep(0.46, 0.80, fio) * z * 0.42 + vec3(0.8, 0.97, 1.0) * pow(max(0.0, fio - 0.30) / 0.70, 4.0) * z * 0.55;
+            float filme = 0.5 + 1.5 * onda(vec2(s * 0.055 - vs.t * 1.5, a > 0.0 ? 1.0 : 6.0));
+            o = mix(o, mel * (0.55 + 0.55 * fio) + 0.25 * exp(-pow((10.0 - abs(a) - filme) / 0.35, 2.0)), smoothstep(filme + 0.4, filme - 0.3, 10.0 - abs(a)) * sobe * 0.92);
+            vec3 k = gota(vec2((s - vs.t * 62.0) * 0.55, a), 6.0, 0.26, 0.45, 1.15);
+            o = mix(o, mel * (0.75 + 0.35 * z) + 0.7 * exp(-dot(k.yz + 0.3, k.yz + 0.3) * 6.0), smoothstep(vs.ponto, -vs.ponto, k.x) * sobe);
+            if (vs.depois < 0.995) o = mix(o, vetMistura(c, n, d, 3.0, vs.depois, LIQ_BAIXA, FRIO), 0.50);
             vec2 f = p - vec2(18.0, 5.5);  // o furo puxa um fio de oleo
-            float fio = smoothstep(1.5 + 0.10 * f.y, 0.5, abs(f.x - f.y * f.y * 0.05 - 0.5 * sin(f.y * 0.6 - vs.t * 7.0))) * step(0.0, f.y) * smoothstep(14.0, 5.0, f.y);
+            fio = smoothstep(1.5 + 0.10 * f.y, 0.5, abs(f.x - f.y * f.y * 0.05 - 0.5 * sin(f.y * 0.6 - vs.t * 7.0))) * step(0.0, f.y) * smoothstep(14.0, 5.0, f.y);
             o = mix(o, mel * 1.1, fio);
         } else {
-            vec3 aco = vasoAco(x, p.y, vec3(0.38, 0.54, 0.68));
-            aco *= 1.0 - 0.45 * exp(-pow((abs(p.x - 18.0) - 33.0) / 5.0, 2.0)) * step(-8.0, p.x) * step(p.y, 251.0);  // sombra do tubo em U no fundo
+            const vec3 TOM = vec3(0.50, 0.66, 0.80);
+            vec3 aco = vasoAco(x, p.y, TOM);
+            aco *= 1.0 - 0.55 * exp(-pow((abs(p.x - 18.0) - 33.0) / 5.0, 2.0)) * step(-8.0, p.x) * step(p.y, 251.0);  // sombra do tubo em U no fundo
             if (p.y < nivel) {
-                float fundura = clamp((nivel - p.y) / 190.0, 0.0, 1.0);
-                o = vasoTransparente(aco, liquido, x, fundura, p);
+                o = vasoTransparente(TOM, liquido, x, (nivel - p.y) * (vs.nivel > 0.15 ? 1.0 : 4.0), p);
                 vec3 b = gota(vec2(p.x + 1.5 * sin(p.y * 0.15 + vs.t * 2.0), p.y - vs.t * 24.0), 9.0, 0.10 + 0.35 * molha, 0.4, 1.5);  // bolhas subindo
                 o += vec3(0.95) * smoothstep(vs.ponto, -vs.ponto, abs(b.x + 0.25) - 0.25) * 0.40;
                 float mexe = molha * exp(-(nivel - p.y) / 45.0) * exp(-pow((p.x + 42.0) / (12.0 + 0.3 * (nivel - p.y)), 2.0));  // a bica levanta espuma
@@ -236,8 +249,7 @@ vec4 acumulador(vec2 p, vec3 fundo) {
                 float volta = asin(clamp(x, -1.0, 1.0));
                 float nevoa = ondas(vec2(volta * 1.7 - vs.t * 0.55, p.y * 0.022 + volta * 0.7 + vs.t * 0.22)) * 0.6 + ondas(vec2(volta * 2.6 + vs.t * 0.40 + 20.0, p.y * 0.035 - volta * 0.6 + vs.t * 0.2)) * 0.4;
                 float corre = smoothstep(0.25, 0.9, length(vasoDirecao(p, Q_ACU, C_ACU)));
-                o = mix(aco, FRIO * (0.55 + 0.45 * redondo), 0.20 + 0.22 * smoothstep(0.30, 0.78, nevoa));
-                o *= 0.50 + 0.62 * redondo;
+                o = mix(aco, FRIO * (0.55 + 0.45 * redondo), 0.07 + 0.30 * smoothstep(0.38, 0.80, nevoa));
                 o = mix(o, FRIO * (0.65 + 0.6 * n.x), corre * smoothstep(0.45, 0.80, n.x) * 0.45);
                 // A mistura sai da entrada, bate no defletor e abre contra a parede: borrifo fino, nao um jato cheio
                 float s = clamp((262.0 - p.y) / 120.0, 0.0, 1.0), meio = -40.0 - 8.0 * smoothstep(0.1, 0.5, s), largo = 9.0 + 7.0 * s;
@@ -248,7 +260,7 @@ vec4 acumulador(vec2 p, vec3 fundo) {
                 // Oleo na parede e pingando da ponta do defletor; liquido quando sobra na succao
                 vec3 cor = mix(mel, vec3(0.15, 0.50, 1.0), molha);
                 float parede = p.x + 60.0, desce = smoothstep(232.0, 205.0, p.y);
-                o = mix(o, cor * (0.70 + 0.5 * onda(vec2(parede * 0.8, p.y * 0.08 + vs.t * 1.8))), vasoEscorre(parede, p.y, 1.9 + 2.6 * molha) * desce * step(p.x, 0.0));
+                o = mix(o, cor * (0.70 + 0.5 * onda(vec2(parede * 0.8, p.y * 0.08 + vs.t * 1.8))), vasoEscorre(parede, p.y, 0.9 + 2.6 * molha) * desce * step(p.x, 0.0));
                 float gt = vasoPingos(p + vec2(38.6, 0.0) + vec2(3.0, 0.0), 224.0, nivel, 6.0, 0.95, 1.25 + 1.2 * molha, 1.0) * step(abs(p.x + 38.6), 3.0);
                 o = mix(o, cor * 1.05, gt);
                 if (molha > 0.0) {  // retorno de liquido: bica que cai da entrada e quebra em gotas
@@ -258,6 +270,7 @@ vec4 acumulador(vec2 p, vec3 fundo) {
                 }
                 o = vasoSuperficie(o, p, nivel, x, 7.0, liquido, molha);
             }
+            o = vasoReflexo(o, x);
         }
         c = mix(c, o, onde);
     }
@@ -295,11 +308,12 @@ vec4 tanqueVertical(vec2 p, vec3 fundo) {
             o = mix(c * (rubi * 1.2 + 0.1), rubi * 0.8, 0.62) * (0.65 + 0.6 * onda(u));
             o = mix(o, QUENTE, gas * smoothstep(0.45, 0.62, onda(u + 7.0)) * 0.7);
         } else {
-            vec3 aco = vasoAco(x, p.y, vec3(0.46, 0.47, 0.50));
-            aco *= 1.0 - 0.45 * exp(-pow((p.x + 26.0) / 11.0, 2.0)) * step(16.0, p.y);  // sombra do pescador
+            const vec3 TOM = vec3(0.62, 0.61, 0.62);
+            vec3 aco = vasoAco(x, p.y, TOM);
+            aco *= 1.0 - 0.55 * exp(-pow((p.x + 26.0) / 11.0, 2.0)) * step(16.0, p.y);  // sombra do pescador
             float s = p.x + 97.0;
             if (p.y < nivel) {
-                o = vasoTransparente(aco, rubi, x, clamp((nivel - p.y) / 420.0, 0.0, 1.0), p * 0.72);
+                o = vasoTransparente(TOM, rubi, x, (nivel - p.y) * 0.65, p * 0.72);
                 // O que chega entra em jato por baixo da superficie, abre e se perde no liquido
                 float meia = 9.0 + 0.24 * s, y = p.y - 100.0 + 0.0012 * s * s, jato = exp(-pow(y / meia, 2.0)) * smoothstep(0.0, 6.0, s) * exp(-s / 60.0) * (1.0 - baixo);
                 float n = ondas(vec2(s * 0.040 - vs.t * 2.4, y / meia * 2.2 + 0.6 * ondas(vec2(s * 0.03 - vs.t, 3.0))));
@@ -313,7 +327,7 @@ vec4 tanqueVertical(vec2 p, vec3 fundo) {
             } else {
                 // Vapor quente parado em cima: quase nao se ve; o que condensa no aco escorre
                 float nevoa = ondas(vec2(p.x * 0.012 - vs.t * 0.07, p.y * 0.016 + vs.t * 0.04));
-                o = mix(aco * vec3(1.12, 0.98, 0.90), QUENTE * (0.55 + 0.45 * sqrt(max(0.0, 1.0 - x * x))), 0.20 + 0.10 * smoothstep(0.2, 0.8, nevoa));
+                o = aco * vec3(1.06, 0.97, 0.90) + QUENTE * (0.06 + 0.06 * smoothstep(0.2, 0.9, nevoa)) * (0.4 + 0.6 * sqrt(max(0.0, 1.0 - x * x)));
                 float col = floor(p.x / 9.0), sorte = sorteio(vec2(col, 5.0)), desce = fract(vs.t * (0.03 + 0.05 * sorte) + sorte * 7.0), topo = mix(446.0, nivel, desce * desce);
                 vec2 u = vec2(p.x - (col + 0.3 + 0.4 * sorteio(vec2(col, 8.0))) * 9.0, p.y - topo);
                 float gt = step(sorte, 0.45) * max(smoothstep(1.5 + vs.ponto, 1.5 - vs.ponto, length(u * vec2(1.0, 0.7))), 0.35 * smoothstep(0.8, 0.2, abs(u.x)) * step(0.0, u.y) * smoothstep(60.0, 0.0, u.y));
@@ -326,6 +340,7 @@ vec4 tanqueVertical(vec2 p, vec3 fundo) {
                 o = mix(o, rubi * 1.1 + 0.1, smoothstep(vs.ponto, -vs.ponto, b.x) * baixo * exp(-pow((s - 48.0) / 20.0, 2.0)) * smoothstep(nivel + 30.0, nivel, p.y));
                 o = vasoSuperficie(o, p, nivel, x, 11.0, rubi, baixo);
             }
+            o = vasoReflexo(o, x);
         }
         c = mix(c, o, onde);
     }

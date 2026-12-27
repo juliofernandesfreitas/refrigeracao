@@ -1005,3 +1005,5 @@ O proprietário autorizou só a análise documental e geométrica do Maneurop MT
 - **Nível:** ILUSTRATIVO. Nível, ondas, gotas, arco e cores não são medição nem simulação de escoamento. A BCCT e o Canvas 2D não mudaram.
 - **Verificado:** imagens do motor (normal, falta de gás, retorno de líquido, dois compressores), `ctest`, `npm test` e montagem do app. **Não verificado:** aparência e desempenho no S25 Ultra. Exige APK novo.
 - **Próximo passo:** avaliação do proprietário; publicar só com autorização dele.
+
+**Segunda passada (mesma data, pedido "melhore"):** aço do fundo com luz de cilindro, líquido que tinge e entorta o fundo com feixes de luz, reflexo na frente do corte e, no tubo em U, fluxo que acompanha a curva, com o óleo em filme e gotinhas depois do furo. Continua ilustrativo.
