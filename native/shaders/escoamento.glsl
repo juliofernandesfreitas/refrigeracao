@@ -54,6 +54,8 @@ vec4 escoamento(float tau, float s, float raio, float baixo, float mm, float jat
     if (dentro <= 0.0) return vec4(cobre, cobertura);
 
     float L = a.x, golfada = a.y, bolhas = a.z, gotas = a.w * smoothstep(8.0, 14.0, perto);
+    // Vapor seco nao tem gota de refrigerante: ali o canal das gotas leva o oleo que o compressor arrasta
+    float oleo = a.w * (1.0 - smoothstep(0.0, 0.03, L + b.x + a.z)) * smoothstep(3.0, 6.0, perto);
     float pelicula = b.x, nevoa = b.y, ferve = b.z * smoothstep(8.0, 14.0, perto), condensa = b.w;
     vec3 cl = alta ? vec3(0.90, 0.10, 0.10) : vec3(0.13, 0.38, 0.98), cv = alta ? vec3(1.0, 0.55, 0.20) : vec3(0.40, 0.93, 1.0);
     if (abs(baixo) < 0.02) baixo = 1e-4;
@@ -82,7 +84,17 @@ vec4 escoamento(float tau, float s, float raio, float baixo, float mm, float jat
         va = mix(tras, cv * (0.70 + 0.42 * n2) * (0.62 + 0.50 * ci), clamp(0.52 + 0.42 * n1 + 0.22 * n2, 0.0, 1.0));
         va += mix(cv, vec3(1.0), 0.55) * (0.20 * smoothstep(0.55, 0.9, n3) + 0.14 * smoothstep(0.6, 0.92, n4)) * ci;
         va = mix(va, mix(cv, vec3(1.0), 0.6) * (0.62 + 0.5 * n2), nevoa * 0.55 * (0.35 + 0.9 * n1));
-        if (gotas > 0.01) {  // arrastadas pelo vapor, em dois planos
+        if (oleo > 0.01) {  // gotinhas levadas pelo gas e um fio que escorre na parede
+            const vec3 OURO = vec3(1.0, 0.80, 0.05);
+            float fio = oleo * (0.10 + 0.13 * onda(vec2((tau * 0.4 - t * 0.4) * 430.0 / K * 0.5, sign(y) * 3.0)));
+            va = mix(va, OURO * (0.75 + 0.5 * o2), 0.85 * smoothstep(fio, fio - 0.06, 1.0 - ay) * (g > 0.3 ? step(0.0, h) : 1.0));
+            for (int k = 0; k < 2; k++) {
+                vec3 q = gota(vec2(uv * (k == 0 ? 0.62 : 0.80), y + float(k) * 13.0) + 5.0, k == 0 ? 0.50 : 0.30, oleo, 0.05, k == 0 ? 0.135 : 0.08);
+                vec2 z = q.yz + vec2(0.3, 0.35);
+                va = mix(va, OURO * (1.05 - 0.45 * smoothstep(0.3, 1.0, length(q.yz))) + exp(-dot(z, z) * 8.0) * 0.8, clamp(-q.x / w + 0.5, 0.0, 1.0));
+            }
+        }
+        if (oleo < 0.01 && gotas > 0.01) {  // arrastadas pelo vapor, em dois planos
             if (perto > 20.0) {
                 vec3 longe = gota(vec2(uv * 1.05, y) + vec2(3.0, 19.0), 0.2, gotas * 0.7, 0.015, 0.05);
                 va = mix(va, mix(cl, vec3(1.0), 0.35), 0.7 * clamp(-longe.x / w + 0.5, 0.0, 1.0));
@@ -148,10 +160,20 @@ vec4 escoamento(float tau, float s, float raio, float baixo, float mm, float jat
         f += mix(cl, vec3(1.0), 0.7) * 0.16 * condensa * (1.0 - molhado) * smoothstep(0.62, 0.9, fo) * ci;
     }
     float j = jato / K;
-    if (!alta && j > -1.0 && j < 9.0) {  // saida da valvula: jato que abre em cone
-        float ab = 0.24 + 0.14 * max(j, 0.0), ne = onda(vec2(j * 1.6 - t * 11.0, y * 7.0)), nf = onda(vec2(j * 4.2 - t * 19.0, y * 15.0));
-        float cone = (1.0 - smoothstep(ab - 0.14, ab + 0.10, ay + 0.16 * (ne - 0.5))) * (1.0 - smoothstep(1.5, 9.0, j));
-        f = mix(f, mix(vec3(0.72, 0.92, 1.0), vec3(1.0), nf) * (0.70 + 0.42 * nf), min(1.0, cone * (0.80 + 0.5 * ne) * mix(1.25, 0.7, j / 9.0)));
+    if (!alta && j > -1.0 && j < 46.0) {  // depois da valvula: nevoa e gotas em alta velocidade, que assentam ate o liquido correr embaixo
+        vec3 branco = vec3(0.90, 0.97, 1.0);
+        float ve = j - t * 15.0, n1 = onda(vec2(ve * 0.55, y * 1.9 + 4.0)), n2 = onda(vec2((j - t * 18.0) * 1.1, y * 5.0));
+        float nivel = mix(0.86, -1.35, smoothstep(5.0, 44.0, j)) + 0.55 * o1 + 0.20 * o2, ar = smoothstep(-0.05, 0.05, nivel - h);
+        vec3 e = mix(vec3(0.20, 0.42, 0.55), cv, 0.35 + 0.45 * n1) * (0.55 + 0.45 * ci);
+        e = mix(e, mix(cv, branco, 0.6) * (0.75 + 0.3 * n2), smoothstep(0.30, 0.85, n1) * mix(0.80, 0.30, j / 46.0));
+        e = mix(e, mix(cl, branco, 0.35 + 0.6 * n2), smoothstep(1.0, 0.2, ay + (n1 - 0.5)) * exp(-max(j, 0.0) / 9.0) * 0.9);
+        for (int k = 0; k < 2; k++) {
+            vec3 q = gota(vec2((j - t * (k == 0 ? 14.0 : 17.0)) * (k == 0 ? 0.55 : 0.8), y + 0.0009 * j * j + float(k) * 13.0), k == 0 ? 0.40 : 0.23, 0.55, 0.03, k == 0 ? 0.10 : 0.055);
+            vec2 z = q.yz + vec2(0.3, 0.35);
+            e = mix(e, mix(cl, branco, k == 0 ? 0.30 : 0.65) + exp(-dot(z, z) * 6.0) * 0.7, clamp(-q.x / w + 0.5, 0.0, 1.0) * smoothstep(4.0, 8.0, perto));
+        }
+        e += branco * 0.55 * sino(nivel - h, max(0.05, w));
+        f = mix(f, e, ar);
     }
     // Vidro: borda escura, reflexo e contraluz
     f *= mix(0.50, 1.0, 1.0 - smoothstep(0.74, 1.0, ay));

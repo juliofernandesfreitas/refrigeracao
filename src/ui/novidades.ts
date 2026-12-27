@@ -15,6 +15,23 @@ export interface Novidade {
 
 export const NOVIDADES: readonly Novidade[] = [
   {
+    id: '2026-12-27 01:00',
+    versao: '0.1.202',
+    titulo: 'Simulador em Vulkan: jato na válvula, óleo circulando e desenho "Fora de escala"',
+    itens: [
+      'Válvula de expansão, de perto: o líquido chega, acelera e sai em jato, que se rasga em névoa e gotas. Com falta de gás, as bolhas aparecem na chegada.',
+      'Óleo: gotinhas saem do compressor com o gás, ficam no separador e voltam ao cárter, agora com a linha ligada nele.',
+      'A válvula faz pequenos ajustes o tempo todo, e o jato engrossa ou afina com a abertura.',
+      'Separador de óleo refeito por dentro: a malha segura as gotinhas, o óleo desce pelos furos, e a boia sobe, salta, abre a agulha e desce até fechar.',
+      'Retorno de líquido: chega em golpes no acumulador, e parte vai para o tubo em U. Falta de gás: a ponta do pescador descobre e sobem bolsões de vapor.',
+      'Acumulador e tanque de líquido refeitos por dentro: aço e cobre à vista, líquido transparente com superfície e ondas. O óleo pinga e escorre, e o furo do tubo em U puxa o óleo de volta.',
+      'Tanque de líquido: o líquido entra, espalha e sobe pelo tubo pescador. Na falta de gás, cai em arco no fundo e o pescador puxa bolhas.',
+      'No "Fora de escala", os tubos têm a mesma grossura das conexões das peças, sem aquelas reduções.',
+      'Em Ajustes, "Escala do desenho" ganhou a opção "Fora de escala": peças menores e mais espaçadas.',
+      'As opções Real, 80%, 60% e 50% continuam iguais.',
+    ],
+  },
+  {
     id: '2026-12-27 00:00',
     versao: '0.1.201',
     titulo: 'Simulador em Vulkan: corrigida a causa que o diagnóstico mostrou',

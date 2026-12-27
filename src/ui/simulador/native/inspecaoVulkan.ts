@@ -39,8 +39,8 @@ export function cartaoDaPeca(parte: string, estado: CircuitDiagramState, acessor
   const info = infoDoAlvo(alvo, estado, acessorios);
   if (!info) return null;
 
-  const reducao = tamanho < 1 && (alvo === 'evaporador' || alvo === 'condensador') ? [{
-    rotulo: 'Desenho reduzido', texto: `Aparece com ${tamanho * 100}% do tamanho real, escolhido em Ajustes. As medidas escritas são as reais.`,
+  const reducao = tamanho !== 1 && (alvo === 'evaporador' || alvo === 'condensador') ? [{
+    rotulo: 'Desenho reduzido', texto: `Aparece com ${(tamanho === 'fora' ? 0.5 : tamanho) * 100}% do tamanho real, escolhido em Ajustes. As medidas escritas são as reais.`,
   }] : [];
   const secoes = cliente
     ? [{ label: '', text: info.cliente }]
@@ -51,7 +51,7 @@ export function cartaoDaPeca(parte: string, estado: CircuitDiagramState, acessor
       })),
       ...(info.aviso ? [{ label: 'Atenção', text: info.aviso }] : []),
       // O tanque daqui é o vertical; a medida do deitado é só do Canvas 2D
-      ...(escala ? [...(alvo === 'tanque_liquido' ? [] : textosDoDesenho(alvo, escala)), ...textosDaLinhaLiquido(alvo), ...reducao].map((t) => ({ label: t.rotulo, text: t.texto })) : []),
+      ...(escala ? [...(alvo === 'tanque_liquido' ? [] : textosDoDesenho(alvo, escala)), ...textosDaLinhaLiquido(alvo, tamanho), ...reducao].map((t) => ({ label: t.rotulo, text: t.texto })) : []),
     ];
   const cinematico = (parte === 'compressor' && cena.compressorAnimado !== undefined) || cena.formas.some((f) => f.movimento && daPeca(cena.partes[f.parte - 1], parte)
     && cena.movimentos[f.movimento - 1].fidelidade.nivel === 'cinematico');
@@ -63,7 +63,7 @@ export function cartaoDaPeca(parte: string, estado: CircuitDiagramState, acessor
     alert: info.status ? `Cenário simulado · ${info.status.texto}` : '',
     critical: info.status?.nivel === 'critico',
     sections: Object.freeze(secoes),
-    footer: `Desenho ${escala ? 'em escala, ' : ''}ilustrativo${cinematico ? '; movimento cinemático, sem valores físicos' : ''}. `
+    footer: `Desenho ${!escala ? '' : tamanho === 'fora' ? 'fora de escala, ' : 'em escala, '}ilustrativo${cinematico ? '; movimento cinemático, sem valores físicos' : ''}. `
       + `Cenário simulado: ${BANNERS_DIAGNOSTICO[estado.cenario.id].titulo}. Nada aqui é medição deste equipamento. `
       + 'Textos: catálogo da BCCT.',
     // Em escala, a própria tela aproxima a peça: não há outra vista para abrir.

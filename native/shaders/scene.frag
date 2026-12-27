@@ -300,7 +300,7 @@ void main() {
     float escala = inGeom.z * 1000.0 / 160.0;  // a forma cobre 320 mm da peca
     li = Linha(inColor.r, inColor.g, inColor.b, inColor2.x, inColor2.y, inShape.z, inColor2.z > 0.5, inColor2.w > 0.5,
                clamp((pc.camera.xy - inGeom.xy) * vec2(2.5, -2.5), -0.7, 0.7), 0.0, 1.0, 0.0, 0.0,
-               16.2 * pc.extra.x / escala);
+               (inExtra.x > 0.0 ? inExtra.x : 16.2) * pc.extra.x / escala);
     vec2 q = (inWorld - inGeom.xy) * vec2(1000.0, -1000.0) / escala + vec2(128.0, 0.0);
     outColor = linhaLiquido(q, escala, inShape.y > 0.5, pc.halo.rgb);
     if (outColor.a <= 0.0) discard;
@@ -309,7 +309,9 @@ void main() {
     bool noBulbo = inColor2.w > 0.5;
     float escala = inShape.y;
     vec2 q = (inWorld - inGeom.xy) * vec2(noBulbo ? 1000.0 : -1000.0, -1000.0) / escala + inShape.zw;  // a saida da valvula vai para a esquerda
-    float h = clamp(inColor2.x + inColor2.y * cos(TAU * pc.view.w / pc.hunt.z), 0.05, 1.0);
+    // Regulando, a valvula nunca para de todo: um ajuste pequeno e lento, ilustrativo e bem menor que a oscilacao de defeito
+    float ajuste = inColor2.z > 0.5 && abs(inColor2.y) < 0.001 ? 0.045 * sin(mod(pc.view.w, 3600.0) * TAU / 7.2) : 0.0;
+    float h = clamp(inColor2.x + ajuste + inColor2.y * cos(TAU * pc.view.w / pc.hunt.z), 0.05, 1.0);
     li.luz = clamp((pc.camera.xy - inGeom.xy) * vec2(2.5, -2.5), -0.7, 0.7);
     li.raio = inExtra.x * pc.extra.x / escala;
     vt = Vet(inColor.r, inColor.g, h, inColor.b + (h - inColor2.x) * 0.45, mod(pc.view.w * (0.35 + 1.1 * sqrt(inColor2.x)), 3600.0),

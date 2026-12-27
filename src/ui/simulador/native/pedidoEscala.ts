@@ -18,11 +18,13 @@ export const COMPRESSORES_EM_ESCALA = Object.freeze([
 ]);
 
 /** Tamanho da evaporadora e do condensador no desenho. Só muda o desenho, e só no Vulkan. */
-const OPCOES_TAMANHO = Object.freeze(TAMANHOS.map((k) => Object.freeze({ id: String(k), nome: k === 1 ? 'Real' : `${k * 100}%`, k, imagem: 'evaporador' })));
+const OPCOES_TAMANHO = Object.freeze(TAMANHOS.map((k) => Object.freeze(
+  k === 'fora' ? { id: 'fora', nome: 'Fora de escala', tamanho: k, k: 0.5, imagem: 'evaporador' }
+    : { id: String(k), nome: k === 1 ? 'Real' : `${k * 100}%`, tamanho: k, k, imagem: 'evaporador' })));
 
 const CHAVE_TAMANHO = 'simulador.tamanhoTrocadores';
 export function lerTamanho(): TamanhoTrocadores {
-  try { return OPCOES_TAMANHO.find((x) => x.id === localStorage.getItem(CHAVE_TAMANHO))?.k ?? 1; } catch { return 1; }
+  try { return OPCOES_TAMANHO.find((x) => x.id === localStorage.getItem(CHAVE_TAMANHO))?.tamanho ?? 1; } catch { return 1; }
 }
 export function guardarTamanho(k: TamanhoTrocadores): void {
   try { localStorage.setItem(CHAVE_TAMANHO, String(k)); } catch { /* sem armazenamento: vale só até fechar */ }
@@ -58,7 +60,7 @@ export function aplicarEscolha(e: EscalaVulkan, menu: string, opcao: string): vo
     if (o) e.aoEscolherPecas(o.pecas);
   } else if (menu === 'tamanho') {
     const t = OPCOES_TAMANHO.find((x) => x.id === opcao);
-    if (t) e.aoEscolherTamanho(t.k);
+    if (t) e.aoEscolherTamanho(t.tamanho);
   }
 }
 
@@ -84,7 +86,7 @@ export function pedidoEmEscala(estado: CircuitDiagramState, acessorios: Acessori
       menus: [
         menu('cenario', 'Cenário', estado.cenario.id, escala.cenarios),
         menu('compressor', 'Compressor', escala.compressor, COMPRESSORES_EM_ESCALA),
-        menu('tamanho', 'Evaporadora e condensador', String(escala.tamanho), OPCOES_TAMANHO),
+        menu('tamanho', 'Escala do desenho', String(escala.tamanho), OPCOES_TAMANHO),
         menu('pecas', 'Peças', idDasPecas(escala.pecas), OPCOES_PECAS),
       ],
       speeds: VELOCIDADES.map((v) => ({ name: v.nome, speed: v.rps })),

@@ -13,9 +13,10 @@ import type { EscolhaCompressor } from '../src/ui/simulador/escala/telaEscala';
 import { elementoDoAlvo } from '../src/ui/simulador/canvas/alvosDoModelo';
 import type { IdAlvo } from '../src/ui/simulador/canvas/RefrigerationCanvas';
 import ATLAS from '../src/ui/simulador/native/atlasEscala.json';
-import { montarCenaEscala } from '../src/ui/simulador/native/cenaEscala';
+import { montarCenaEscala, tabelaDaCena } from '../src/ui/simulador/native/cenaEscala';
 import { codificarCena } from '../src/ui/simulador/native/cenaVulkan';
-import { PASSO_ESCOAMENTO } from '../src/ui/simulador/native/escoamentoCena';
+import { aparenciaDoCaminho, PASSO_ESCOAMENTO } from '../src/ui/simulador/native/escoamentoCena';
+import { PASSO } from '../src/ui/simulador/escala/conteudoEscala';
 import { cartaoDaPeca } from '../src/ui/simulador/native/inspecaoVulkan';
 import { OPCOES_PECAS, PECAS_PADRAO, type PecasOpcionais } from '../src/ui/simulador/native/pecasOpcionais';
 import { aplicarEscolha, estadoEmEscala, pedidoEmEscala, type EscalaVulkan } from '../src/ui/simulador/native/pedidoEscala';
@@ -228,7 +229,7 @@ describe('separador, acumulador e reservatório (só no Vulkan)', () => {
   it('o menu liga e desliga cada peça no desenho, no toque e no caminho; o tanque fica sempre', () => {
     for (const c of COMPRESSORES) for (const { pecas } of OPCOES_PECAS) {
       const x = cena('NORMAL', c, pecas), h = c === 'hermetico', { acumuladorSuccao: a, separadorOleo: s } = pecas;
-      expect(vasos(x).map((f) => f.cor2[0])).toEqual([...(s ? [0] : []), ...(a ? [1] : []), 2]);
+      expect(vasos(x).map((f) => f.cor2[0])).toEqual([...(s ? [0] : []), ...(a ? [1] : []), 2, ...(s ? [3] : [])]);  // 3: o óleo chegando ao compressor
       expect(partes(x).has('acumulador_succao')).toBe(a);
       expect(partes(x).has('separador_oleo')).toBe(s);
       for (const [id, x, trecho, ligada] of [['acumulador', noVaso('acumulador', 40, 0).x, 'succao', a], ['separador_oleo', noVaso('separador_oleo', 0, 0).x, 'descarga', s]] as const) {
@@ -236,6 +237,29 @@ describe('separador, acumulador e reservatório (só no Vulkan)', () => {
         // por dentro da peça, na coluna onde só ela leva o fluido
         expect(arranjoVulkan(1, pecas).tracadoDe(h).pontos.some((q) => q.trecho === trecho && Math.abs(q.x - x) < 5 && q.y > v.y + v.h * 0.7 && q.y < v.y + v.h * 0.9)).toBe(ligada);
       }
+    }
+  });
+
+  it('fora de escala, o tubo tem a grossura da conexão de cada peça; em escala, não muda', () => {
+    const f = arranjoVulkan('fora'), cobre = (t: Parameters<typeof f.larguraTubo>[0]) => f.larguraTubo(t) * 0.54;
+    for (const [t, raio] of [
+      ['succao', 11.2 * f.VASOS.acumulador.escala], ['descarga', 11.2 * f.VASOS.separador_oleo.escala], ['linha_bifasica', 6.35 * f.VALVULA.escala],
+      ['linha_liquido', 5.4 * f.SOLENOIDE.escala], ['linha_liquido_apos_filtro', 5.4 * f.SOLENOIDE.escala],
+    ] as const) expect(Math.abs(cobre(t) - raio)).toBeLessThan(0.3);
+    expect(arranjoVulkan(1).larguraTubo('succao')).toBe(40);
+    expect(arranjoVulkan(0.5).larguraTubo('linha_liquido')).toBe(30);
+  });
+
+  it('o óleo vai com o vapor seco: muito até o separador, pouco depois dele, e nunca muda o estado', () => {
+    for (const { pecas } of OPCOES_PECAS) {
+      const t = tabelaDaCena(estado('NORMAL', 'hermetico'), 'hermetico', 1, pecas), c = arranjoVulkan(1, pecas).caixaDoVaso('separador_oleo');
+      const GOTAS = 3, sem = aparenciaDoCaminho(t), x = cena('NORMAL', 'hermetico', pecas);
+      const gotas = x.movimentos.filter((m) => m.peca === 'refrigerante').flatMap((m) => m.amostras.filter((_, i) => i % 8 === GOTAS));
+      expect(gotas[2]).toBeGreaterThan(0.5);
+      const depois = Array.from(t.x).findIndex((v, i) => t.trecho[i] === 0 && v > c.x + c.w + 40 && t.y[i] < c.y);
+      if (pecas.separadorOleo && depois > 0) expect(gotas[Math.round((depois * PASSO) / PASSO_ESCOAMENTO)]).toBeLessThan(0.1);
+      expect(gotas[gotas.length - 2]).toBeLessThan(0.3);
+      expect(sem.every((a) => a.length === 8)).toBe(true);
     }
   });
 
@@ -343,7 +367,7 @@ describe('controles da tela em escala', () => {
     const p = pedidoEmEscala(estado('FALTA_DE_GAS', 'semi_hermetico'), acessorios, escala('semi_hermetico'), 'Título', false);
     const t = p.fullScreen!;
     expect(t.menus.map((m) => [m.id, m.value, m.options.length])).toEqual([
-      ['cenario', 'FALTA_DE_GAS', CENARIOS.length], ['compressor', 'semi_hermetico', 2], ['tamanho', '1', 4], ['pecas', 'acumulador_e_separador', 4],
+      ['cenario', 'FALTA_DE_GAS', CENARIOS.length], ['compressor', 'semi_hermetico', 2], ['tamanho', '1', 5], ['pecas', 'acumulador_e_separador', 4],
     ]);
     expect(t.speeds.map((v) => v.name)).toEqual(['Didático', 'Lento', 'Natural', 'Rápido']);
     for (const v of [t.speed, ...t.speeds.map((x) => x.speed)]) {
@@ -419,7 +443,7 @@ describe('evaporadora e condensador reduzidos (só no Vulkan)', () => {
       for (const q of x.areas) expect(q.x + q.w).toBeLessThanOrEqual(x.largura + 0.02);
       if (!pecas.separadorOleo) continue;
       // Fora da coluna do meio, o tubo não atravessa o corpo
-      const corpo = a.tracadoDe(c === 'hermetico').pontos.filter((q) => q.trecho === 'descarga' && q.x > 1240 && q.x < sep.x + sep.w && q.y > sep.y && q.y < sep.y + sep.h);
+      const corpo = a.tracadoDe(c === 'hermetico').pontos.filter((q) => q.trecho === 'descarga' && q.x > a.VASOS.separador_oleo.x + 7 && q.x < sep.x + sep.w && q.y > sep.y && q.y < sep.y + sep.h);
       expect(corpo, `${k} ${c}`).toEqual([]);
       expect(a.CORPO.condensador.x).toBeGreaterThanOrEqual(1330);
     }
@@ -446,6 +470,32 @@ describe('evaporadora e condensador reduzidos (só no Vulkan)', () => {
     expect(ficha(1)).not.toMatch(/do tamanho real/);
   });
 
+  it('"Fora de escala": tudo menor na tela que em 50%, com mais espaço entre as peças, e sem régua', () => {
+    const metade = arranjoVulkan(0.5), fora = arranjoVulkan('fora');
+    expect(fora.MUNDO.largura).toBeGreaterThan(metade.MUNDO.largura * 1.15);
+    expect(fora.CORPO.evaporador.w).toBe(metade.CORPO.evaporador.w);
+    expect(fora.CORPO.hermetico.w).toBe(metade.CORPO.hermetico.w);
+    expect(fora.VASOS.separador_oleo.escala).toBeLessThan(metade.VASOS.separador_oleo.escala);
+    // O tanque encolhe por inteiro: a linha de líquido sai da válvula dele, e a do condensador entra no lugar certo
+    const [t, m] = [fora, metade].map((a) => a.caixaDoVaso('tanque_liquido'));
+    expect([t.w / m.w, t.h / m.h].map((v) => Math.round(v * 100))).toEqual([80, 80]);
+    expect(fora.LINHA_LIQUIDO.centro.y).toBeCloseTo(fora.noVaso('tanque_liquido', 0, fora.VASOS.tanque_liquido.sai).y, 6);
+    expect(fora.PESCADOR.topo).toBeGreaterThan(t.y);
+    expect(fora.tracadoDe(true).pontos.some((q) => Math.abs(q.x - fora.PESCADOR.x) < 1 && Math.abs(q.y - fora.noVaso('tanque_liquido', 0, 100).y) < 1)).toBe(true);
+    const folga = (a: typeof fora) => { const v = a.caixaDoVaso('separador_oleo'); return a.CORPO.condensador.x - v.x - v.w; };
+    expect(folga(fora)).toBeGreaterThan(folga(metade) * 2);
+    const textos = montarCenaEscala(estado('NORMAL', 'hermetico'), acessorios, 'hermetico', 'fora').rotulos.map((r) => r.texto);
+    expect(textos).toContain('Desenho fora de escala');
+    expect(textos.some((t) => t.includes('1 metro'))).toBe(false);
+    const ficha = (parte: string) => cartaoDaPeca(parte, estado('NORMAL', 'hermetico'), acessorios, false, 'hermetico', 'fora')!;
+    expect(ficha('separador_oleo').sections.map((x) => x.text).join(' ')).toMatch(/1,1 vez maior/);
+    expect(ficha('tanque_liquido').sections.map((x) => x.text).join(' ')).toMatch(/46,8 cm[\s\S]*80% do tamanho das outras/);
+    expect(ficha('evaporador').footer).toMatch(/^Desenho fora de escala, ilustrativo/);
+    const e = escala();
+    aplicarEscolha(e, 'tamanho', 'fora');
+    expect(e.aoEscolherTamanho).toHaveBeenCalledExactlyOnceWith('fora');
+  });
+
   it('o estado do refrigerante em cada etapa não muda com o tamanho', () => {
     const fluxo = (k: TamanhoTrocadores) => barraDePecas(estado('FILTRO_SECADOR_OBSTRUIDO', 'hermetico'), acessorios, 'hermetico', k);
     for (const k of TAMANHOS) expect(fluxo(k).map((p) => p.alert)).toEqual(fluxo(1).map((p) => p.alert));
@@ -461,7 +511,7 @@ describe('evaporadora e condensador reduzidos (só no Vulkan)', () => {
     expect(e.aoEscolherTamanho).toHaveBeenCalledTimes(1);
     expect(e.aoEscolherTamanho).toHaveBeenCalledWith(0.5);
     const t = pedidoEmEscala(estado('NORMAL', 'hermetico'), acessorios, e, 'x', false).fullScreen!;
-    expect(t.menus.find((m) => m.id === 'tamanho')).toMatchObject({ value: '0.8', options: [{ name: 'Real', scale: 1 }, { name: '80%' }, { name: '60%' }, { name: '50%', scale: 0.5 }] });
+    expect(t.menus.find((m) => m.id === 'tamanho')).toMatchObject({ value: '0.8', options: [{ name: 'Real', scale: 1 }, { name: '80%' }, { name: '60%' }, { name: '50%', scale: 0.5 }, { id: 'fora', name: 'Fora de escala', scale: 0.5 }] });
   });
 });
 

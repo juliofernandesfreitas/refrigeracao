@@ -12,7 +12,7 @@ import { fatorVelocidade, type IdAlvo } from '../canvas/RefrigerationCanvas';
 import { TOKENS_ESCURO, codigoFase, corDoAlerta, textoDoSelo, zonaTermica } from '../canvas/SimulatorColorTokens';
 import type { AlvoToque } from '../canvas/ZoomSuave';
 import {
-  ALTURAS, EIXO_COMPRESSOR, PECAS, REAL, Y_EQUALIZADOR, sNoTrecho, trechoEm, type ArranjoEscala, type SondaEscala, type Tracado, type Trecho,
+  ALTURAS, PECAS, REAL, Y_EQUALIZADOR, sNoTrecho, trechoEm, type ArranjoEscala, type SondaEscala, type Tracado, type Trecho,
 } from './arranjoEscala';
 import { MEDIDAS } from './medidas';
 import { limitar } from './mtz80/cinematica';
@@ -103,10 +103,10 @@ export interface AlertaEscala {
 
 /** Onde as setas do sentido ficam (o sentido vem do próprio caminho). */
 export function setasDe(hermetico: boolean, a: ArranjoEscala = REAL): readonly Ponto[] {
-  const { dy, X_LIQUIDO: x, k } = a, linha = [{ x, y: 440 }, { x, y: 1320 - dy }];
+  const { dy, X_LIQUIDO: x, k, anda } = a, linha = [{ x, y: 440 }, { x, y: 1320 - dy }];
   return hermetico
-    ? [{ x: 200, y: 1190 - dy }, { x: 560, y: a.CONEXAO.succao.y }, { x: 1200, y: k < 1 ? 1418 - dy : 1060 }, ...linha]
-    : [{ x: 200, y: 1250 - dy }, { x: 640, y: a.CHAO - 38 }, { x: 1040, y: a.Y_DESCARGA_SEMI }, ...linha];
+    ? [{ x: 200, y: 1190 - dy }, { x: 560, y: a.CONEXAO.succao.y }, { x: 1200 + anda, y: k < 1 ? 1418 - dy : 1060 }, ...linha]
+    : [{ x: 200, y: 1250 - dy }, { x: 640, y: a.CHAO - 38 }, { x: 1040 + anda, y: a.Y_DESCARGA_SEMI }, ...linha];
 }
 
 const n2 = (mm: number) => (mm / 1000).toLocaleString('pt-BR', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
@@ -164,7 +164,7 @@ export function rotulosEscala(e: CircuitDiagramState, hermetico: boolean, linha:
   const [xc, yc] = menor ? [co.x + 20, co.y - 48] : [co.x + co.w + 30, 905];
   por('Condensador', xc, yc, 'left', `${n2(MEDIDAS.condensador.largura)} m`);
   if (parado) por('Ventilador parado', xc, menor ? yc - 70 : 980, 'left', undefined, 0.86);
-  if (hermetico) por('Compressor', EIXO_COMPRESSOR - (menor ? 105 : 0), he.y - 58, 'center', `${Math.round(he.h / 10)} cm`);
+  if (hermetico) por('Compressor', a.EIXO - (menor ? 105 : 0), he.y - 58, 'center', `${Math.round(he.h / 10)} cm`);
   else {
     por('Compressor', semi.x - 45, semi.y + 130, 'right');
     por('medida a confirmar', semi.x - 45, semi.y + 200, 'right', undefined, 0.8);

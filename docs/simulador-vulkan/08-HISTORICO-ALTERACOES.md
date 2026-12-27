@@ -969,4 +969,54 @@ O proprietário autorizou só a análise documental e geométrica do Maneurop MT
 - **Origem:** o texto do "Copiar diagnóstico" enviado pelo proprietário. O driver Adreno 830 recusa o programa único (`-13`).
 - **Feito:** um programa por família de forma, com limite de tamanho na montagem. Detalhes e testes em [`33`](./33-RELATORIO-ATUALIZACAO-E-ABERTURA.md) §6.
 - **Não mudou:** desenho (zero pixels de diferença), cena, BCCT, Canvas 2D e a parte Kotlin.
-- **Não verificado:** S25 Ultra. Publicar o 0.1.201 depende de autorização.
+- **Publicado:** APK 0.1.201 em 2026-12-27, com autorização do proprietário (PR 192, `a72f452`); número, assinatura e programas de desenho conferidos no arquivo publicado.
+- **Não verificado:** abertura no S25 Ultra e instalação pelo próprio app a partir do 0.1.200.
+
+---
+
+## [Desenho "Fora de escala" no Vulkan] — 2026-12-27
+
+- **Origem:** no tamanho 50%, o proprietário achou a tela "muito embolada". Sobre prévia, escolheu a opção B e pediu que ela fosse uma opção à parte, sem mexer nas que já existem.
+- **Feito:** em Ajustes, o grupo passou a se chamar "Escala do desenho" e ganhou "Fora de escala": evaporadora e condensador pela metade, as outras peças cerca de 16% menores na tela que em 50% (separador e acumulador, 26%; tanque de líquido, 33%, reduzido depois a pedido dele), mais espaço entre elas, sem a régua de 1 metro. Posições em `LUGARES_FORA` (`native/arranjoVulkan.ts`).
+- **Não mudou:** Real, 80%, 60% e 50% (cenas idênticas byte a byte), Canvas 2D, BCCT, motor nativo.
+- **Verificado:** imagens geradas pelo motor com os dois compressores e o menu "Peças"; testes e montagem do app. **Não verificado:** aparelho.
+
+---
+
+## [Jato na válvula, acumulador vivo e óleo circulando] — 2026-12-27
+
+- **Origem:** pedido do proprietário: fluido saindo da válvula "igual acontece", chegada também, acumulador "mais realista" e óleo percorrendo a linha, entrando no separador e voltando ao compressor. A equalização externa ficou fora, por ordem dele.
+- **Válvula** (`valvula.glsl`: `vetChegada`, `vetJato`; `escoamento.glsl`): líquido que acelera até o orifício, bolhas quando a cena traz vapor na chegada, jato em cone, névoa, gotas e líquido que assenta no tubo seguinte.
+- **Acumulador** (`vasos.glsl`): jato no defletor, gás girando, gotas caindo, superfície com profundidade, bolhas e óleo puxado pelo furo do tubo em U.
+- **Óleo:** gotas no vapor seco, pelo canal das gotas da tabela do escoamento (`oleoDoCaminho`, em `cenaEscala.ts`): muitas até o separador, poucas depois dele e na sucção. A linha de retorno termina em um bico no cárter, nos dois compressores. A boia passou a abrir em 45% do ciclo de 12 s (antes 30%), para o retorno aparecer mais.
+- **Também corrigido:** no "Fora de escala", o acumulador estava 6 mm fora do eixo do tubo de sucção.
+- **Nível:** tudo ILUSTRATIVO. Não é simulação de escoamento, taxa de arraste de óleo, vazão nem medição. Fase, título, abertura e presença de bolhas continuam vindo da BCCT, que não mudou. O ponto e a bitola da entrada de óleo no compressor são **a confirmar**.
+- **Precisa de APK novo:** o motor nativo mudou. Vale para todas as opções de escala do Vulkan; o Canvas 2D não muda.
+- **Verificado:** imagens do motor em vários instantes (normal, falta de gás, retorno de líquido, dois compressores), `ctest` 10 de 10, `npm test` e montagem do app. **Não verificado:** aparência e desempenho no S25 Ultra; os programas de desenho ficaram maiores, ainda abaixo do limite de 300 kB cada.
+- **Próximo passo:** avaliação do proprietário pelo vídeo; publicar só com autorização dele.
+
+---
+
+## [Tubos na bitola das peças, acumulador e tanque refeitos por dentro] — 2026-12-27
+
+- **Origem:** o proprietário perguntou por que os tubos reduziam tanto nas peças, achou o acumulador estranho e pediu o tanque de líquido "real".
+- **Tubos:** a tubulação era desenhada quase no dobro da grossura das conexões (sucção: raio 21,6 mm contra 12,3 mm), e uma luva de redução fazia a passagem. No "Fora de escala" cada trecho passa a ter a grossura da conexão (`TUBO_FORA`, em `arranjoVulkan.ts`); a luva fica só como emenda. As opções em escala mantêm a tubulação grossa, por decisão anterior dele de não mexer nelas.
+- **Acumulador e tanque** (`vasos.glsl`): o vapor opaco escondia a peça modelada. Agora aparecem o aço do fundo e o cobre dos tubos; o líquido deixa ver o fundo e tem superfície com ondas. No tanque, a entrada e o pescador, modelados no dobro, acompanham a bitola do tubo (`vasoBitola`); na falta de gás o líquido cai em arco e o pescador puxa bolhas. Valem em todas as escalas.
+- **Nível:** ILUSTRATIVO. Nível, ondas, gotas, arco e cores não são medição nem simulação de escoamento. A BCCT e o Canvas 2D não mudaram.
+- **Verificado:** imagens do motor (normal, falta de gás, retorno de líquido, dois compressores), `ctest`, `npm test` e montagem do app. **Não verificado:** aparência e desempenho no S25 Ultra. Exige APK novo.
+- **Próximo passo:** avaliação do proprietário; publicar só com autorização dele.
+
+**Segunda passada (mesma data, pedido "melhore"):** aço do fundo com luz de cilindro, líquido que tinge e entorta o fundo com feixes de luz, reflexo na frente do corte e, no tubo em U, fluxo que acompanha a curva, com o óleo em filme e gotinhas depois do furo. Continua ilustrativo.
+
+---
+
+## [Funcionamento da válvula, do separador, do acumulador e do tanque] — 2026-12-27
+
+- **Origem:** pedido do proprietário: "aprimore e melhore o funcionamento da válvula expansora, acumulador, separador e do tanque de líquido".
+- **Válvula** (`valvula.glsl`, `scene.frag`): com a válvula regulando, a haste faz um ajuste pequeno e lento (4,5% do curso, 7,2 s), bem menor que a oscilação de defeito. O jato engrossa, fica mais forte e molha mais o tubo conforme a abertura; na sede, o líquido sobe em leque em volta da agulha.
+- **Separador** (`vasoCiclo`, `separador`): aço à vista, gotas que a malha segura, óleo que corre sobre a divisória, cai pelos furos e enche a câmara. A boia fica presa pela agulha fechada até o empuxo vencer, salta, abre e desce com o nível.
+- **Acumulador:** no retorno de líquido, a chegada vem em golpes, o nível sobe e cede, e respingos vão para a boca do tubo em U.
+- **Tanque:** na falta de gás, o nível oscila na ponta do pescador; quando ela descobre, sobem bolhas e bolsões de vapor pelo tubo.
+- **Nível:** ILUSTRATIVO, com movimento das peças cinemático. Períodos, amplitudes, nível, golpes e gotas foram escolhidos para a leitura do desenho: não vêm de cálculo, medição nem fabricante. Abertura, título e defeito continuam vindo da BCCT, que não mudou. O Canvas 2D não mudou.
+- **Verificado:** imagens do motor (normal, falta de gás, retorno de líquido), `ctest`, `npm test` e montagem do app. Um teste do cartão das peças estourou o tempo quando tudo rodou junto; repetido sem carga, o bloco inteiro passou. **Não verificado:** aparência e desempenho no S25 Ultra; o programa dos vasos subiu de 204 kB para cerca de 248 kB (limite do projeto: 300 kB). Exige APK novo.
+- **Próximo passo:** avaliação do proprietário; publicar só com autorização dele.
