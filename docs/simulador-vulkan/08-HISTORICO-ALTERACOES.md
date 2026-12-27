@@ -961,3 +961,12 @@ O proprietário autorizou só a análise documental e geométrica do Maneurop MT
 - **Conferido:** número 200, mesma assinatura do 0.1.199 e SHA-256 igual ao da publicação.
 - **Não verificado:** instalação e abertura do simulador no S25 Ultra; atualização pelo próprio app em aparelho real (só na próxima versão).
 - **Próximo passo:** receber o texto do "Copiar diagnóstico" e só então corrigir a abertura. Nenhuma peça nova até abrir.
+
+---
+
+## [Abertura no S25 Ultra: programa de desenho dividido em sete] — 2026-12-27
+
+- **Origem:** o texto do "Copiar diagnóstico" enviado pelo proprietário. O driver Adreno 830 recusa o programa único (`-13`).
+- **Feito:** um programa por família de forma, com limite de tamanho na montagem. Detalhes e testes em [`33`](./33-RELATORIO-ATUALIZACAO-E-ABERTURA.md) §6.
+- **Não mudou:** desenho (zero pixels de diferença), cena, BCCT, Canvas 2D e a parte Kotlin.
+- **Não verificado:** S25 Ultra. Publicar o 0.1.201 depende de autorização.

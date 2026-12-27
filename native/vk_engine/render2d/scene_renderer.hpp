@@ -31,6 +31,7 @@ private:
     [[nodiscard]] VkClearColorValue clearColor() const override;
     std::uint32_t pushConstants(const Frame& frame, void* out) const override;
     [[nodiscard]] std::uint32_t pushSize() const override;
+    [[nodiscard]] std::uint32_t programOf(const void* instance) const override;
 
     Scene scene_;
     float mechanismTime_ = 0.0F;

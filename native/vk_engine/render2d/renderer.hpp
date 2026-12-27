@@ -15,10 +15,20 @@
 
 namespace refsim::render2d {
 
-/** SPIR-V dos dois estagios (lido dos assets no Android, de arquivo nos testes). */
+/** SPIR-V dos dois estagios (lido dos assets no Android, de arquivo nos testes). `frag` pode trazer varios programas
+ *  emendados, um por familia de forma (cmake/CompileShaders.cmake). */
 struct ShaderCode {
     std::span<const std::uint32_t> vert;
     std::span<const std::uint32_t> frag;
+};
+
+/** Separa os programas emendados num arquivo. Vazio = arquivo cortado ou que nao e SPIR-V. */
+std::vector<std::span<const std::uint32_t>> splitModules(std::span<const std::uint32_t> code);
+
+/** Instancias seguidas que usam o mesmo programa. */
+struct Run {
+    std::uint32_t program, first, count;
+    bool operator==(const Run&) const = default;
 };
 
 class Renderer {
@@ -81,6 +91,8 @@ protected:
     /** Escreve as constantes do quadro em `out` (kMaxPushBytes) e devolve quantos bytes usou. */
     virtual std::uint32_t pushConstants(const Frame& frame, void* out) const = 0;
     [[nodiscard]] virtual std::uint32_t pushSize() const = 0;
+    /** Qual dos programas de ShaderCode::frag desenha a instancia. */
+    [[nodiscard]] virtual std::uint32_t programOf(const void* /*instance*/) const { return 0; }
 
     bool createTexture(const Texture& texture);
     /** Mais texturas do fragment shader (set 0, binding 2 + slot), com o mesmo amostrador; opcionais. */
@@ -111,7 +123,13 @@ private:
                               VmaAllocation& allocation, void*& mapped);
     bool createDescriptors();
     bool createRenderPass(VkFormat format, VkImageLayout finalLayout);
-    bool createPipeline(const ShaderCode& shaders);
+    bool createPipelines(const ShaderCode& shaders);
+    VkResult createPipeline(VkShaderModule vert, VkShaderModule frag, VkPipeline& out) const;
+    /** Agrupa as instancias por programa, sem mudar a ordem: ela e a do desenho. */
+    void group(const void* data, std::uint32_t count, std::vector<Run>& out) const;
+    /** Desenha as instancias [from, to) de `runs`; a primeira do buffer e a `base`. */
+    void draw(VkCommandBuffer cmd, const std::vector<Run>& runs, std::uint32_t from, std::uint32_t to, std::uint32_t base,
+              std::uint32_t& bound) const;
     void loadPipelineCache();
 
     std::function<void(const char*)> step_;
@@ -145,7 +163,8 @@ private:
     VkRenderPass renderPass_ = VK_NULL_HANDLE;
     VkPipelineLayout pipelineLayout_ = VK_NULL_HANDLE;
     VkPipelineCache cache_ = VK_NULL_HANDLE;
-    VkPipeline pipeline_ = VK_NULL_HANDLE;
+    std::vector<VkPipeline> pipelines_;
+    std::vector<Run> runs_, dynamicRuns_;
 };
 
 }  // namespace refsim::render2d

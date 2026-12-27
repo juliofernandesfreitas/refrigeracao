@@ -77,3 +77,14 @@ Na branch `feat/simulador-vulkan`, **sem publicar**. APK previsto: 0.1.200 (conf
 **Publicado:** 0.1.200 em 2026-12-26 ("Pode publicar o 0.1.200 quando a CI passar"). APK conferido: número, assinatura igual à do 0.1.199 e SHA-256.
 
 **Próximo passo:** ele instalar à mão pela última vez, tentar abrir o simulador e mandar o diagnóstico.
+
+## 6. Causa da abertura e correção (2026-12-27)
+
+**Diagnóstico do S25 Ultra** (APK 0.1.200, Android 17, Adreno 830, driver 512.800.64), nas duas tentativas: imagens enviadas sem erro, 3,6 GB livres, e `vkCreateGraphicsPipelines` devolveu `-13` (`VK_ERROR_UNKNOWN`) depois de cerca de 0,8 s. Não foi memória nem tempo: o 0.1.199 corrigia a suspeita errada.
+
+**Causa:** o driver recusa montar o `scene.frag`. Todas as peças estavam num programa só, que cresceu a cada entrega: 529 kB no 0.1.194 (o último com abertura confirmada pelo proprietário), 594 kB no 0.1.197 (tanque de líquido; abertura não confirmada) e 638 kB no 0.1.198 (solenoide; não abre). O limite exato do driver não é publicado; que seja o tamanho ou a complexidade é **inferência** (a falha começou com esse aumento), a confirmar no aparelho.
+
+**Correção:** o `scene.frag` é compilado uma vez por família de forma, em 7 programas; o maior tem 228 kB. Vão emendados no mesmo arquivo; o motor separa (`splitModules`), monta um por um e troca de programa conforme a forma, na mesma ordem de desenho. A montagem falha se um programa passar de 300 kB (`native/cmake/JoinShaders.cmake`). O diário diz qual dos 7 falhou, se algum falhar.
+
+**Verificado:** 71 vistas (normal, hunting e filtro obstruído) sem um pixel de diferença entre o motor antigo e o novo, com placa por software; testes nativos com as Validation Layers; APK de publicação montado para as quatro arquiteturas.
+**Não verificado:** o S25 Ultra, que é o que decide; desempenho.
