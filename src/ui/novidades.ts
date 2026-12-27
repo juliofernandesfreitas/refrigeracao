@@ -21,7 +21,9 @@ export const NOVIDADES: readonly Novidade[] = [
     itens: [
       'Válvula de expansão, de perto: o líquido chega, acelera e sai em jato, que se rasga em névoa e gotas. Com falta de gás, as bolhas aparecem na chegada.',
       'Óleo: gotinhas saem do compressor com o gás, ficam no separador e voltam ao cárter, agora com a linha ligada nele.',
-      'Acumulador: o gás entra em jato e roda, o óleo cai e escorre, e o furo do tubo em U puxa o óleo de volta. No retorno de líquido, ele enche.',
+      'Acumulador e tanque de líquido refeitos por dentro: aço e cobre à vista, líquido transparente com superfície e ondas. O óleo pinga e escorre, e o furo do tubo em U puxa o óleo de volta.',
+      'Tanque de líquido: o líquido entra, espalha e sobe pelo tubo pescador. Na falta de gás, cai em arco no fundo e o pescador puxa bolhas.',
+      'No "Fora de escala", os tubos têm a mesma grossura das conexões das peças, sem aquelas reduções.',
       'Em Ajustes, "Escala do desenho" ganhou a opção "Fora de escala": peças menores e mais espaçadas.',
       'As opções Real, 80%, 60% e 50% continuam iguais.',
     ],

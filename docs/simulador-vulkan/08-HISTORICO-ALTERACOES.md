@@ -994,3 +994,14 @@ O proprietário autorizou só a análise documental e geométrica do Maneurop MT
 - **Precisa de APK novo:** o motor nativo mudou. Vale para todas as opções de escala do Vulkan; o Canvas 2D não muda.
 - **Verificado:** imagens do motor em vários instantes (normal, falta de gás, retorno de líquido, dois compressores), `ctest` 10 de 10, `npm test` e montagem do app. **Não verificado:** aparência e desempenho no S25 Ultra; os programas de desenho ficaram maiores, ainda abaixo do limite de 300 kB cada.
 - **Próximo passo:** avaliação do proprietário pelo vídeo; publicar só com autorização dele.
+
+---
+
+## [Tubos na bitola das peças, acumulador e tanque refeitos por dentro] — 2026-12-27
+
+- **Origem:** o proprietário perguntou por que os tubos reduziam tanto nas peças, achou o acumulador estranho e pediu o tanque de líquido "real".
+- **Tubos:** a tubulação era desenhada quase no dobro da grossura das conexões (sucção: raio 21,6 mm contra 12,3 mm), e uma luva de redução fazia a passagem. No "Fora de escala" cada trecho passa a ter a grossura da conexão (`TUBO_FORA`, em `arranjoVulkan.ts`); a luva fica só como emenda. As opções em escala mantêm a tubulação grossa, por decisão anterior dele de não mexer nelas.
+- **Acumulador e tanque** (`vasos.glsl`): o vapor opaco escondia a peça modelada. Agora aparecem o aço do fundo e o cobre dos tubos; o líquido deixa ver o fundo e tem superfície com ondas. No tanque, a entrada e o pescador, modelados no dobro, acompanham a bitola do tubo (`vasoBitola`); na falta de gás o líquido cai em arco e o pescador puxa bolhas. Valem em todas as escalas.
+- **Nível:** ILUSTRATIVO. Nível, ondas, gotas, arco e cores não são medição nem simulação de escoamento. A BCCT e o Canvas 2D não mudaram.
+- **Verificado:** imagens do motor (normal, falta de gás, retorno de líquido, dois compressores), `ctest`, `npm test` e montagem do app. **Não verificado:** aparência e desempenho no S25 Ultra. Exige APK novo.
+- **Próximo passo:** avaliação do proprietário; publicar só com autorização dele.

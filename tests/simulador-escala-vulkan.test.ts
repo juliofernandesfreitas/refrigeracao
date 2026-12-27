@@ -240,6 +240,16 @@ describe('separador, acumulador e reservatório (só no Vulkan)', () => {
     }
   });
 
+  it('fora de escala, o tubo tem a grossura da conexão de cada peça; em escala, não muda', () => {
+    const f = arranjoVulkan('fora'), cobre = (t: Parameters<typeof f.larguraTubo>[0]) => f.larguraTubo(t) * 0.54;
+    for (const [t, raio] of [
+      ['succao', 11.2 * f.VASOS.acumulador.escala], ['descarga', 11.2 * f.VASOS.separador_oleo.escala], ['linha_bifasica', 6.35 * f.VALVULA.escala],
+      ['linha_liquido', 5.4 * f.SOLENOIDE.escala], ['linha_liquido_apos_filtro', 5.4 * f.SOLENOIDE.escala],
+    ] as const) expect(Math.abs(cobre(t) - raio)).toBeLessThan(0.3);
+    expect(arranjoVulkan(1).larguraTubo('succao')).toBe(40);
+    expect(arranjoVulkan(0.5).larguraTubo('linha_liquido')).toBe(30);
+  });
+
   it('o óleo vai com o vapor seco: muito até o separador, pouco depois dele, e nunca muda o estado', () => {
     for (const { pecas } of OPCOES_PECAS) {
       const t = tabelaDaCena(estado('NORMAL', 'hermetico'), 'hermetico', 1, pecas), c = arranjoVulkan(1, pecas).caixaDoVaso('separador_oleo');

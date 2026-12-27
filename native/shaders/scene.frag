@@ -300,7 +300,7 @@ void main() {
     float escala = inGeom.z * 1000.0 / 160.0;  // a forma cobre 320 mm da peca
     li = Linha(inColor.r, inColor.g, inColor.b, inColor2.x, inColor2.y, inShape.z, inColor2.z > 0.5, inColor2.w > 0.5,
                clamp((pc.camera.xy - inGeom.xy) * vec2(2.5, -2.5), -0.7, 0.7), 0.0, 1.0, 0.0, 0.0,
-               16.2 * pc.extra.x / escala);
+               (inExtra.x > 0.0 ? inExtra.x : 16.2) * pc.extra.x / escala);
     vec2 q = (inWorld - inGeom.xy) * vec2(1000.0, -1000.0) / escala + vec2(128.0, 0.0);
     outColor = linhaLiquido(q, escala, inShape.y > 0.5, pc.halo.rgb);
     if (outColor.a <= 0.0) discard;

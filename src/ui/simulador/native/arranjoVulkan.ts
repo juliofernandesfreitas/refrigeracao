@@ -50,13 +50,21 @@ const FOLGA_SEPARADOR = 75;
 const LUGARES_FORA = Object.freeze({ dx: -50, dy: 0, eixo: EIXO_COMPRESSOR + 90, evaporador: 620, condensador: 1830 });
 const SEPARADOR_FORA = 210, ESCALA_VASOS = 1.25, ESCALA_VASOS_FORA = 1.1, ESCALA_TANQUE_FORA = 0.8;
 
+/**
+ * "Fora de escala": grossura dos tubos igual à das conexões das peças, para não haver redução na emenda. Metade do cobre =
+ * grossura × 0,54 = raio da conexão × escala da peça: acumulador e separador 11,2 × 1,1; saída da válvula 6,35 × 1,8; solenoide 5,4 × 1,8.
+ */
+const TUBO_FORA: Readonly<Record<Trecho, number>> = Object.freeze({
+  descarga: 22.8, condensador: 18, linha_liquido: 18, linha_liquido_apos_filtro: 18, linha_bifasica: 21.2, evaporador: 18, succao: 22.8,
+});
+
 function criarArranjoVulkan(tamanho: TamanhoTrocadores, pecas: PecasOpcionais) {
   const fora = tamanho === 'fora', k = fora ? 0.5 : tamanho, aoLado = fora ? SEPARADOR_FORA : 0, escalaVasos = fora ? ESCALA_VASOS_FORA : ESCALA_VASOS;
   const desce = k < 1 && pecas.separadorOleo;
   const arranjo = criarArranjo(k, desce ? FOLGA_SEPARADOR : 0, fora ? LUGARES_FORA : undefined), { dx, dy, EIXO, ALTURAS, CHAO, CONEXAO, CORPO, X_LIQUIDO, Y_EQUALIZADOR, montarTracado } = arranjo;
 
   /** Os tubos das serpentinas encolhem com os trocadores; os das linhas, não. */
-  const larguraTubo = (t: Trecho) => LARGURA_TUBO[t] * (t === 'evaporador' || t === 'condensador' ? k : 1);
+  const larguraTubo = (t: Trecho) => (fora ? TUBO_FORA[t] : LARGURA_TUBO[t] * (t === 'evaporador' || t === 'condensador' ? k : 1));
   /**
    * Tanque de líquido vertical (referência Rotamil TLU140V05), entre a saída do condensador e o filtro. Só no Vulkan; o
    * Canvas 2D fica com o deitado. `entra` e `sai`: alturas da entrada lateral e da saída da válvula, no desenho da peça.

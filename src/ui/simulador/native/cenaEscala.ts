@@ -206,8 +206,9 @@ function pintarLuvas(p: Pintor, a: ArranjoVulkan) {
   const { evaporador: ev, condensador: co } = a.CORPO, { evaporador: ye, condensador: yc } = a.ALTURAS;
   for (const [id, x, y] of [['evaporador', ev.x + ev.w, ye[0]], ['evaporador', ev.x, ye[4]], ['condensador', co.x, yc[0]], ['condensador', co.x + co.w, yc[4]]] as const) {
     p.identificar(id, () => {
-      p.caixa(ret(x - 24, y - 22, 48, 44), '#B87333', 6, 0, METAL);
-      p.caixa(ret(x - 24, y - 22, 48, 44), '#3f2517', 6, 3);
+      const [w, h] = a.fora ? [20, 14] : [24, 22];
+      p.caixa(ret(x - w, y - h, 2 * w, 2 * h), '#B87333', 6, 0, METAL);
+      p.caixa(ret(x - w, y - h, 2 * w, 2 * h), '#3f2517', 6, a.fora ? 2 : 3);
     });
   }
 }
@@ -315,7 +316,7 @@ const pecaDeitada = (y: number, para: Ponto, k: number): Grupo => (
  * Filtro secador e visor (docs/simulador-vulkan/27): a vista do técnico e, embaixo, o corte, que surge ao aproximar. A
  * fase antes e depois do filtro, a umidade e a obstrução são as do cenário; o resto do desenho é ilustrativo.
  */
-function pintarLinhaLiquido(p: Pintor, { LINHA_LIQUIDO }: ArranjoVulkan, linha: PlanoLinha, t: Tabela) {
+function pintarLinhaLiquido(p: Pintor, { LINHA_LIQUIDO, fora, larguraTubo }: ArranjoVulkan, linha: PlanoLinha, t: Tabela) {
   const { escala: k, centro: c, corte, comprimento, meiaAltura } = LINHA_LIQUIDO, tem = (id: IdPeca) => (linha.pecas.some((x) => x.id === id) ? 1 : 0);
   const filtro = tem('filtro_secador'), visor = tem('visor_liquido');
   if (!filtro && !visor) return;
@@ -325,7 +326,7 @@ function pintarLinhaLiquido(p: Pintor, { LINHA_LIQUIDO }: ArranjoVulkan, linha: 
     p.forma({
       tipo: FORMA.IMAGEM, g: [c.x, y, (comprimento / 2) * k, meiaAltura * k], marcas: MARCA.LINHA_LIQUIDO,
       cor: [vapor('linha_liquido'), vapor('linha_liquido_apos_filtro'), umido, INVISIVEL_NO_APK_ANTIGO], cor2: [umido, ruim * 0.85, filtro, visor],
-      p: [0, emCorte, ruim, 0],
+      p: [0, emCorte, ruim, 0], ...(fora ? { tau: [larguraTubo('linha_liquido') * 0.54, 0] as const } : {}),
     });
   }
 }
