@@ -1090,3 +1090,12 @@ O proprietário autorizou só a análise documental e geométrica do Maneurop MT
 - **Verificado:** testes do app e Kotlin, testes do motor (com o da câmera lenta), build web e APK de depuração, e a tela num navegador com a parte nativa simulada.
 - **Não verificado:** aparelho real. A camada do desenho sobre a página (posição, rolagem, recorte e toques) não foi vista rodando no Android.
 - **Próximo passo:** o proprietário testar no S25 Ultra.
+
+---
+
+## [Publicação do APK 0.1.205] — 2026-12-27
+
+- **Autorização:** publicar a entrega do Vulkan dentro da página, com o cabeçalho menor; valeu só para ela. PR 196 na `main` (`60b13e9`), com a CI aprovada.
+- **Conferido:** APK 0.1.205 publicado, arquivo íntegro (SHA-256 igual ao da publicação) e mesma assinatura do 0.1.204. O APK do relógio também foi remontado, porque a pasta `android/` mudou.
+- **Não verificado:** aparelho real.
+- **Próximo passo:** o proprietário testar no S25 Ultra: abrir o quadro em Vulkan, rolar a página, tocar numa peça e ir para a tela cheia e voltar.
