@@ -1049,3 +1049,12 @@ O proprietário autorizou só a análise documental e geométrica do Maneurop MT
 - **Verificado:** vitest 716 + 706; Kotlin com os 6 testes novos; APK de verificação compilado e não publicado; os 10 testes do motor. O de recuperação falhou uma vez, com outra compilação rodando junto, e passou nas duas repetições. Maior programa de desenho: 249 kB (limite 300 kB).
 - **Não verificado:** aparelho real, desempenho e as telas nativas em funcionamento.
 - **Próximo passo:** o proprietário avaliar as imagens e autorizar, se quiser, a publicação do 0.1.203; completar o pedido dos pressostatos.
+
+---
+
+## [Publicação do APK 0.1.203] — 2026-12-27
+
+- **Autorização:** "Publicar o 0.1.203", com a CI aprovada. PR 194 na `main` (`f3f2ab5`).
+- **Conferido:** APK 0.1.203 publicado, arquivo íntegro, mesma assinatura do 0.1.202 e imagem dos pressostatos incluída.
+- **Não verificado:** aparelho real.
+- **Próximo passo:** o proprietário testar os pressostatos no S25 Ultra e completar o pedido.

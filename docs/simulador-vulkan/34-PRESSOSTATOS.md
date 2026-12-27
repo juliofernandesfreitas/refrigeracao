@@ -1,6 +1,6 @@
 # 34 — Pressostatos de alta: KP5 e ACB
 
-**Situação (2026-12-27):** os dois estão **no motor Vulkan, na branch** (§8), por ordem do proprietário ("Levar ao simulador"). Sem merge, sem APK e sem teste em aparelho. O pedido chegou com a seção 1 (documentação) e parece interrompido; as demais seções aguardam o proprietário.
+**Situação (2026-12-27):** os dois estão no motor Vulkan (§8) e **publicados no APK 0.1.203**, por ordem do proprietário ("Levar ao simulador"; "Publicar o 0.1.203"). Sem teste em aparelho. O pedido chegou com a seção 1 (documentação) e parece interrompido; as demais seções aguardam o proprietário.
 
 ## 1. Pedido
 
