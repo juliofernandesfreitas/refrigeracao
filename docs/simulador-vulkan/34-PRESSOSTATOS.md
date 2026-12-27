@@ -1,6 +1,6 @@
 # 34 — Pressostatos de alta: KP5 e ACB
 
-**Situação (2026-12-27):** só a leitura da documentação e o inventário. Nada modelado, desenhado nem programado. O pedido chegou com a seção 1 (documentação) e parece interrompido; as demais seções aguardam o proprietário.
+**Situação (2026-12-27):** inventário feito e **prévia interativa pronta, fora do app** (§7). O motor Vulkan não mudou. O pedido chegou com a seção 1 (documentação) e parece interrompido; as demais seções aguardam o proprietário.
 
 ## 1. Pedido
 
@@ -57,10 +57,30 @@ Dois componentes para o simulador Vulkan, no mesmo padrão dos demais: **Danfoss
 
 ## 5. Decisões do proprietário
 
-1. **Pressão que aciona o contato.** (a) Regulador manual de pressão na própria peça, sem mexer na BCCT: recomendado para começar. (b) Pressão calculada pelo cenário: precisa de regra aprovada e com teste na BCCT.
-2. **Onde ficam.** Recomendado: KP5 no lugar da caixa "A" e ACB na linha de descarga, junto ao compressor, como segunda proteção.
-3. **Efeito no circuito.** Se o desarme para o compressor no desenho ou só mostra o contato abrindo.
+1. **Pressão que aciona o contato: decidido, regulador de pressão** ("Regulador de pressão", 2026-12-27), sem mexer na BCCT. A pressão calculada pelo cenário ficou de fora; exigiria regra aprovada e com teste.
+2. **Onde ficam (em aberto).** Recomendado: KP5 no lugar da caixa "A" e ACB na linha de descarga, junto ao compressor, como segunda proteção.
+3. **Efeito no circuito (em aberto).** Se o desarme para o compressor no desenho ou só mostra o contato abrindo.
 
 ## 6. Regras
 
 Só no Vulkan; o Canvas 2D não muda. Nenhum CAD, figura ou logotipo do fabricante no repositório. Movimento cinemático, cores e tempos ilustrativos. Sem APK, merge ou publicação sem autorização.
+
+## 7. Prévia
+
+Código em `modelagem/pressostatos/`: `pecas.py` (sólidos próprios, com a origem de cada medida), `gerar.py` (verificação e malhas) e `previa/`. As imagens usam `modelagem/vasos/render.py` e não são versionadas.
+
+**O que mostra:** um regulador de 0 a 35 bar aciona os dois. No KP5, o fole empurra o estribo, o braço gira e o contato passa de 1-2 para 1-4; desarme e diferencial são reguláveis e mexem nas molas. No ACB, o diafragma inverte a curva, o eixo levanta a lâmina e o contato abre. Um esquema mostra os dois em série com a bobina do contator.
+
+**Regra dos contatos:** abre em `pressão ≥ desarme`, fecha em `pressão ≤ rearme` e, entre os dois, fica como estava. No KP5, rearme = desarme − diferencial.
+
+**Origem do que aparece**
+
+| Item | Origem |
+|---|---|
+| Faixas, pontos de atuação, terminais, sentido do contato | Publicado |
+| Caixa, conexão e eixos do KP5 | Publicado ou medido no STEP |
+| Fole, molas, braço, blocos, diafragma, eixo e lâmina | Inferido dos cortes publicados |
+| Cursos (1,2 mm no KP5; diafragma de 0,9 mm para cada lado no ACB), forma do gatilho, tempo do estalo, faísca | Proposto ou ilustrativo; os cursos estão ampliados |
+| KP5 em 24 bar com diferencial de 4 bar | Exemplo; não é recomendação de regulagem |
+
+**Limitações:** não calcula força de mola, de fole nem de diafragma. O regulador manda na pressão: ela não cai sozinha quando o compressor para. As tolerâncias dos pontos não são simuladas.

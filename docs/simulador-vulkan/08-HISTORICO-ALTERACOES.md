@@ -1028,3 +1028,13 @@ O proprietário autorizou só a análise documental e geométrica do Maneurop MT
 - **Publicação:** autorizada pelo proprietário ("pode publicar"), com a CI aprovada. PR 193 na `main` (`652f604`). APK 0.1.202 conferido: mesma assinatura do 0.1.201 e arquivo igual ao publicado. **Não verificado:** S25 Ultra.
 - **Pressostatos:** documentação do KP5 060-117191 e do ACB 061F6050 lida e registrada em [`34`](./34-PRESSOSTATOS.md). Só documentos.
 - **Próximo passo:** o proprietário testar o 0.1.202, completar o pedido dos pressostatos e decidir os três pontos do `34` §5.
+
+---
+
+## [Prévia dos pressostatos KP5 e ACB] — 2026-12-27
+
+- **Decisão do proprietário:** o contato é acionado por um regulador de pressão, sem mexer na BCCT.
+- **Feito:** modelo próprio dos dois mecanismos e prévia interativa, com desarme e diferencial reguláveis no KP5 e esquema elétrico ([`34`](./34-PRESSOSTATOS.md) §7). Fora do app: motor, `src/` e BCCT não mudaram.
+- **Verificado:** sólidos válidos; contatos virando nos pontos previstos (KP5 em 24 e 20 bar no exemplo; ACB em 26,5 e 18 bar) no navegador, em tela larga e de celular; `npm test`.
+- **Não verificado:** S25 Ultra; forças, cursos reais e tolerâncias.
+- **Próximo passo:** avaliação do proprietário e o resto do pedido; depois, integrar ao motor Vulkan (exige APK novo e autorização).

@@ -1,0 +1,68 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<title>Pressostatos KP5 e ACB</title>
+<meta name="claude:search" content="Prévia interativa de dois pressostatos de alta pressão em corte, o KP5 e o ACB do tipo cebolinha. Um regulador de pressão faz o fole, o diafragma e os contatos se moverem, e um esquema elétrico mostra se o compressor segue ligado.">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Instrument+Sans:wght@400;600&family=Sofia+Sans+Condensed:wght@800&display=swap">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#fff,#120d0b);--ink:light-dark(#15110f,#f7efe9);--sub:light-dark(#5a4f49,#c3b3a9);--li:light-dark(#d9d0ca,#40332c);--pal:light-dark(#efe9e4,#1e1713);--ac:light-dark(#c9300f,#ff6a42);--ok:light-dark(#0b6f4a,#45cf98)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 "Instrument Sans",system-ui,sans-serif;overflow-x:clip}
+main{max-width:1240px;margin:auto;padding:16px 16px 48px}
+h1,h2,output{font-family:"Sofia Sans Condensed","Arial Narrow",sans-serif;font-weight:800;line-height:1.05;margin:0}
+h1{font-size:clamp(30px,5vw,44px);text-wrap:balance}
+h2{font-size:26px}
+p{margin:.4rem 0;max-width:68ch}
+.regua{position:sticky;top:0;z-index:2;background:var(--bg);padding:10px 0 12px;border-bottom:1px solid var(--li);margin-bottom:16px}
+.fila{display:flex;flex-wrap:wrap;gap:8px 14px;align-items:center}
+output{font-size:34px;font-variant-numeric:tabular-nums;color:var(--ac);min-width:4.6em}
+input[type=range]{width:100%;height:44px;accent-color:var(--ac);margin:0;touch-action:pan-y}
+button{font:inherit;color:inherit;min-height:44px;padding:8px 14px;border:1px solid var(--li);border-radius:8px;background:var(--bg);cursor:pointer}
+button[aria-pressed=true]{background:var(--ac);border-color:var(--ac);color:light-dark(#fff,#120d0b);font-weight:600}
+:focus-visible{outline:3px solid var(--ac);outline-offset:2px}
+.dois{display:grid;grid-template-columns:minmax(0,1.55fr) minmax(0,1fr);gap:20px}
+article{display:flex;flex-direction:column;gap:8px}
+canvas{display:block;width:100%;border-radius:10px;background:#202a36;touch-action:pan-y}
+#c_kp5{aspect-ratio:92/108}#c_acb{aspect-ratio:46/84}
+.est{font-weight:600}.est.on{color:var(--ok)}.est.off{color:var(--ac)}
+.partes{display:flex;flex-wrap:wrap;gap:6px}.partes button{padding:6px 10px;font-size:15px}
+.fala{min-height:4.5em}
+.eletr{background:var(--pal);margin:28px 0 0;padding:18px 16px;border-radius:10px}
+svg{display:block;width:100%;height:auto;margin-top:8px}
+svg text{font:600 15px "Instrument Sans",system-ui,sans-serif;fill:var(--ink)}
+.fio{stroke:var(--sub);stroke-width:3;fill:none}.fio.v{stroke:var(--ac);stroke-width:5}
+.nota{color:var(--sub);font-size:15px}
+label{display:block}
+@media(max-width:760px){.dois{grid-template-columns:minmax(0,1fr)}#c_acb{max-width:330px;margin:auto}svg.larga{display:none}}
+@media(min-width:761px){svg.alta{display:none}#c_kp5{max-height:78vh;object-fit:contain}}
+</style>
+</head>
+<body>
+<main>
+<h1>Suba a pressão e veja o contato virar</h1>
+<div class="regua">
+<div class="fila"><label for="p">Pressão de alta</label><output id="vp" for="p"></output><button id="auto">Subir e descer sozinho</button><button id="vista" aria-pressed="false">Ver por fora</button></div>
+<input id="p" type="range" min="0" max="35" step="0.1" value="14">
+</div>
+<div class="dois">
+<article><h2>KP5 060-117191</h2><div class="est" id="e_kp5" aria-live="polite"></div>
+<canvas id="c_kp5" role="img" aria-label="KP5 em corte: fole, mola principal, braço e contatos"></canvas>
+<div class="partes" id="b_kp5" role="group" aria-label="Partes do KP5"></div><p class="fala" id="f_kp5"></p>
+<label for="d">Desarme: <b id="vd"></b></label><input id="d" type="range" min="8" max="32" step="0.5" value="24">
+<label for="h">Diferencial: <b id="vh"></b></label><input id="h" type="range" min="1.8" max="6" step="0.1" value="4">
+</article>
+<article><h2>ACB 061F6050</h2><div class="est" id="e_acb" aria-live="polite"></div>
+<canvas id="c_acb" role="img" aria-label="ACB em corte: diafragma, eixo, lâmina e contatos"></canvas>
+<div class="partes" id="b_acb" role="group" aria-label="Partes do ACB"></div><p class="fala" id="f_acb"></p>
+<p>Desarma em <b>26,5 bar</b> e rearma em <b>18 bar</b>. De fábrica, sem regulagem.</p>
+</article>
+</div>
+<section class="eletr"><h2 id="comp"></h2><div id="esq"></div></section>
+<p class="nota">O regulador manda na pressão: num sistema real, ela cairia depois da parada do compressor. Os pontos de desarme e rearme vêm da Danfoss. O KP5 abre em 24 bar com diferencial de 4 só como exemplo; o ajuste certo depende do sistema. Mecanismo modelado a partir dos cortes publicados; cursos ampliados, cores e tempo do estalo são ilustrativos (no KP5 real ele leva poucos milésimos de segundo).</p>
+</main>
+<script src="cena.js"></script>
+</body>
+</html>
