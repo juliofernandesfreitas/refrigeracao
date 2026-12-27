@@ -1069,3 +1069,12 @@ O proprietário autorizou só a análise documental e geométrica do Maneurop MT
 - **Verificado:** testes do app e Kotlin, build, APK de depuração compilado e não publicado, testes do motor e render em pé.
 - **Não verificado:** aparelho real, giro com a tela aberta e desempenho.
 - **Próximo passo:** o proprietário avaliar e autorizar, se quiser, a publicação do 0.1.204.
+
+---
+
+## [Publicação do APK 0.1.204] — 2026-12-27
+
+- **Autorização:** "Publicar o 0.1.204", com a CI aprovada. PR 195 na `main` (`0f37d58`).
+- **Conferido:** APK 0.1.204 publicado, arquivo íntegro, mesma assinatura do 0.1.203 e tela em pé incluída.
+- **Não verificado:** aparelho real.
+- **Próximo passo:** o proprietário testar a tela em pé e o giro no S25 Ultra.
