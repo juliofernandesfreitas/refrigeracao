@@ -168,6 +168,11 @@ void Engine::setPressure(float bar, float cutOut, float differential, bool mainO
     send({Input::Kind::Pressure, bar, cutOut, differential, mainOpen ? 1.0F : 0.0F, compactOpen ? 1.0F : 0.0F});
 }
 
+void Engine::setPace(float factor) {
+    if (!std::isfinite(factor)) return;
+    send({Input::Kind::Pace, std::clamp(factor, 0.05F, 1.0F), 0.0F, 0.0F, 0.0F, 0.0F});
+}
+
 void Engine::setTubes(float scale) { send({Input::Kind::Tubes, scale, 0.0F, 0.0F, 0.0F, 0.0F}); }
 void Engine::showFlow(float at, bool follow) {
     if (at >= 0.0F && std::isfinite(at)) publishedFlow_.store(at, std::memory_order_release);  // quem consulta ja ve o pedido
@@ -201,6 +206,11 @@ void Engine::applyInputs() {
             compactTarget_ = input.e;
             mechanism_.setRunning(input.d == 0.0F && input.e == 0.0F);
             if (!wantsAnimation()) stepSwitches(1.0F);  // pausado: vai direto para a posicao nova
+            dirty_ = true;
+            continue;
+        }
+        if (input.kind == Input::Kind::Pace) {
+            pace_ = input.a;
             dirty_ = true;
             continue;
         }
@@ -307,6 +317,7 @@ void Engine::applyInputs() {
             case Input::Kind::Mechanism:
             case Input::Kind::Tubes:
             case Input::Kind::Pressure:
+            case Input::Kind::Pace:
             case Input::Kind::Stop: continue;  // nada mudou na tela
             case Input::Kind::Opacity: {
                 const auto role = static_cast<std::size_t>(std::max(input.a, 0.0F));
@@ -1004,7 +1015,7 @@ void Engine::drawFrame() {
     const double interval = continuous_ ? std::chrono::duration<double>(start - lastFrame_).count() : 0.0;
     const double before = animationSeconds_;
     if (animating) {
-        double step = std::min(interval, 0.1);
+        double step = std::min(interval, 0.1) * static_cast<double>(pace_);
         if (shownScene_ && shownScene_->approach) {  // o circuito segue o ritmo do compressor
             const auto real = static_cast<float>(step);
             mechanism_.advance(real);
@@ -1109,7 +1120,7 @@ void Engine::drawFrame() {
     dirty_ = false;
     {
         const std::lock_guard<std::mutex> lock(mutex_);
-        view_ = {camera_.zoom(), camera_.center().x, camera_.center().y};
+        view_ = {camera_.zoom(), camera_.center().x, camera_.center().y, static_cast<float>(animationSeconds_)};
     }
     frames_.fetch_add(1, std::memory_order_relaxed);
 

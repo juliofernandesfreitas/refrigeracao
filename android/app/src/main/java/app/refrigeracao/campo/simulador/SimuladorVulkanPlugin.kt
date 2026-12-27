@@ -1,8 +1,11 @@
 package app.refrigeracao.campo.simulador
 
 import android.app.Activity
+import android.os.Handler
+import android.os.Looper
 import android.util.Base64
 import android.util.Log
+import android.webkit.WebView
 import androidx.activity.ComponentActivity
 import androidx.annotation.Keep
 import com.getcapacitor.JSArray
@@ -10,9 +13,12 @@ import com.getcapacitor.JSObject
 import com.getcapacitor.Plugin
 import com.getcapacitor.PluginCall
 import com.getcapacitor.PluginMethod
+import com.getcapacitor.WebViewListener
 import com.getcapacitor.annotation.CapacitorPlugin
+import java.util.concurrent.CountDownLatch
 import java.util.concurrent.ExecutorService
 import java.util.concurrent.Executors
+import java.util.concurrent.TimeUnit
 import java.util.concurrent.atomic.AtomicInteger
 
 /** A PoC so pode ser montada numa Activity de pe: o pedido de abrir chega depois, por outra thread. */
@@ -40,6 +46,26 @@ class SimuladorVulkanPlugin : Plugin() {
 
     /** Sobe a cada pedido de fechar: uma abertura que ainda esperava a sondagem desiste. */
     private val closeRequests = AtomicInteger()
+
+    /** O Vulkan dentro da pagina, se houver (so um motor por vez: a tela cheia o fecha antes de abrir). */
+    private var quadro: SimuladorQuadro? = null
+    private val pedidosDeQuadro = AtomicInteger()
+
+    override fun load() {
+        super.load()
+        // A pagina recarregada (atualizacao das telas) nao sabe do quadro: ele sai junto.
+        bridge.addWebViewListener(object : WebViewListener() {
+            override fun onPageStarted(webView: WebView?) = fecharQuadroAgora()
+        })
+    }
+
+    private fun fecharQuadroAgora() {
+        pedidosDeQuadro.incrementAndGet()
+        activity.runOnUiThread {
+            quadro?.close()
+            quadro = null
+        }
+    }
 
     /** Abre a PoC 2D de laboratorio. Nao muda o motor do simulador, que segue no Canvas 2D. */
     @PluginMethod
@@ -200,10 +226,12 @@ class SimuladorVulkanPlugin : Plugin() {
     ) {
         val appContext = context.applicationContext
         val request = closeRequests.get()
+        fecharQuadroAgora()
         try {
             DiarioAbertura.passo("cena recebida")
             probeExecutor.execute {
                 try {
+                    esperarMotorLivre()
                     val caps = NativeVulkanBridge.queryCapabilities(appContext, false)
                     if (!caps.optBoolean("pocAvailable", false)) {
                         recusar(call, caps.optString("reason", "unsupported"))
@@ -236,6 +264,19 @@ class SimuladorVulkanPlugin : Plugin() {
         } catch (t: Throwable) {
             Log.e(TAG, "Executor indisponivel ao abrir a tela nativa", t)
             recusar(call, "plugin_exception")
+        }
+    }
+
+    /** O motor anterior termina em segundo plano; abrir antes disso seria recusado. So na thread de sondagem. */
+    private fun esperarMotorLivre() {
+        // A thread de interface fecha o quadro primeiro.
+        val fechado = CountDownLatch(1)
+        activity.runOnUiThread { fechado.countDown() }
+        fechado.await(1, TimeUnit.SECONDS)
+        var espera = 0
+        while (host == null && NativeVulkanBridge.isLibraryLoaded && NativeVulkanBridge.nativePocBusy() && espera < 60) {
+            Thread.sleep(50)
+            espera++
         }
     }
 
@@ -322,6 +363,154 @@ class SimuladorVulkanPlugin : Plugin() {
         }
     }
 
+    /**
+     * O simulador dentro da pagina, sobre o quadro que a interface mede. Recebe a mesma cena em escala da tela cheia
+     * (`scene` e `fullScreen`) e a posicao do quadro.
+     */
+    @PluginMethod
+    fun quadroAbrir(call: PluginCall) {
+        val cena = decodeScene(call.getString("scene", ""))
+        val tela = call.getObject("fullScreen")?.let { TelaEscala.ler(it) }
+        val posicao = lerPosicao(call.getObject("position"))
+        if (cena == null || tela == null || posicao == null) {
+            call.resolve(pocResult(false, "invalid_scene"))
+            return
+        }
+        fecharQuadroAgora()
+        val pedido = pedidosDeQuadro.get()
+        val appContext = context.applicationContext
+        DiarioAbertura.iniciar(appContext, "quadro")
+        probeExecutor.execute {
+            try {
+                esperarMotorLivre()
+                val caps = NativeVulkanBridge.queryCapabilities(appContext, false)
+                if (!caps.optBoolean("pocAvailable", false)) {
+                    recusar(call, caps.optString("reason", "unsupported"))
+                    return@execute
+                }
+                val vertex = appContext.assets.open("shaders/scene.vert.spv").use { it.readBytes() }
+                val fragment = appContext.assets.open("shaders/scene.frag.spv").use { it.readBytes() }
+                val imagens = ImagensEscala.carregar(appContext.assets, tela.atlas)
+                if (imagens == null) {
+                    recusar(call, "images_unavailable")
+                    return@execute
+                }
+                activity.runOnUiThread {
+                    try {
+                        abrirQuadro(call, pedido, vertex, fragment, cena, tela, imagens, posicao)
+                    } finally {
+                        imagens.soltar()  // o motor ja ficou com o conteudo
+                    }
+                }
+            } catch (t: Throwable) {
+                Log.e(TAG, "Falha ao abrir o quadro em Vulkan", t)
+                DiarioAbertura.passo(DiarioAbertura.resumoDoErro(t))
+                recusar(call, "${t.javaClass.simpleName}: ${t.message ?: "unknown"}")
+            }
+        }
+    }
+
+    private fun abrirQuadro(call: PluginCall, pedido: Int, vertex: ByteArray, fragment: ByteArray, cena: ByteArray,
+        tela: TelaEscala, imagens: ImagensEscala.Dados, posicao: PosicaoQuadro) {
+        val componentActivity = activity as? ComponentActivity
+        if (pedido != pedidosDeQuadro.get()) return recusar(call, "cancelled")
+        if (host != null) return recusar(call, "fullscreen_open")
+        if (componentActivity == null || !activityPodeReceberPoc(componentActivity)) return recusar(call, "activity_unavailable")
+        var novo: SimuladorQuadro? = null
+        try {
+            novo = SimuladorQuadro(componentActivity, bridge.webView, object : SimuladorQuadro.Listener {
+                override fun onReady() = emit("quadroPronto", "")
+                override fun onFailed(reason: String) {
+                    if (quadro === novo) quadro = null
+                    emit("quadroFalhou", reason)
+                }
+            }, cena, tela)
+            quadro = novo
+            if (novo.open(vertex, fragment, imagens, posicao)) {
+                call.resolve(pocResult(true, ""))
+            } else {
+                quadro = null
+                recusar(call, "engine_creation_failed")
+            }
+        } catch (t: Throwable) {
+            Log.e(TAG, "Falha ao montar o quadro em Vulkan", t)
+            DiarioAbertura.passo(DiarioAbertura.resumoDoErro(t))
+            quadro?.close()
+            quadro = null
+            recusar(call, "${t.javaClass.simpleName}: ${t.message ?: "unknown"}")
+        }
+    }
+
+    @PluginMethod
+    fun quadroPosicao(call: PluginCall) {
+        val posicao = lerPosicao(call.getObject("position"))
+        activity.runOnUiThread {
+            if (posicao != null) quadro?.mover(posicao)
+            call.resolve(pocResult(quadro != null, ""))
+        }
+    }
+
+    @PluginMethod
+    fun quadroCena(call: PluginCall) {
+        val cena = decodeScene(call.getString("scene", ""))
+        val tela = call.getObject("fullScreen")?.let { TelaEscala.ler(it) }
+        activity.runOnUiThread {
+            val aceita = cena != null && tela != null && quadro?.updateScene(cena, tela) == true
+            call.resolve(pocResult(quadro != null, if (aceita) "" else "invalid_scene"))
+        }
+    }
+
+    @PluginMethod
+    fun quadroRitmo(call: PluginCall) {
+        val pausado = call.getBoolean("paused", false) ?: false
+        val passo = call.getFloat("pace", 1f) ?: 1f
+        activity.runOnUiThread {
+            quadro?.ritmo(pausado, passo)
+            call.resolve(pocResult(quadro != null, ""))
+        }
+    }
+
+    /**
+     * Gesto feito na pagina, em px CSS do quadro. Depois de um toque ou de uma escolha, responde com a peca e o zoom
+     * quando o motor ja os aplicou.
+     */
+    @PluginMethod
+    fun quadroGesto(call: PluginCall) {
+        val tipo = call.getString("type", "") ?: ""
+        fun numero(chave: String, padrao: Float) = call.getFloat(chave, padrao) ?: padrao
+        val x = numero("x", 0f); val y = numero("y", 0f)
+        val dx = numero("dx", 0f); val dy = numero("dy", 0f); val fator = numero("factor", 1f)
+        val parte = text(call.getString("part", ""), MAX_PART)
+        activity.runOnUiThread {
+            val atual = quadro
+            when (tipo) {
+                "tap" -> atual?.tocar(x, y)
+                "move" -> atual?.transformar(dx, dy, fator, x, y)
+                "reset" -> atual?.inteiro()
+                "select" -> if (parte.isNotEmpty()) atual?.escolher(parte)
+            }
+            fun responder() {
+                val (escolhida, zoom) = quadro?.estado() ?: ("" to 1f)
+                call.resolve(JSObject().put("open", quadro != null).put("part", escolhida).put("zoom", zoom.toDouble()))
+            }
+            if (tipo == "move") responder()
+            else Handler(Looper.getMainLooper()).postDelayed({ responder() }, ESPERA_GESTO_MS)
+        }
+    }
+
+    @PluginMethod
+    fun quadroFechar(call: PluginCall) {
+        fecharQuadroAgora()
+        call.resolve(pocResult(false, ""))
+    }
+
+    private fun lerPosicao(json: JSObject?): PosicaoQuadro? {
+        if (json == null) return null
+        fun numero(chave: String) = json.optDouble(chave, Double.NaN).toFloat()
+        return PosicaoQuadro(numero("x"), numero("y"), numero("width"), numero("height"), numero("clipTop"),
+            numero("clipBottom"), numero("cover"), numero("viewportWidth"), json.optBoolean("visible", false))
+    }
+
     @PluginMethod
     fun closePoc(call: PluginCall) {
         closeRequests.incrementAndGet()
@@ -362,11 +551,13 @@ class SimuladorVulkanPlugin : Plugin() {
     override fun handleOnPause() {
         super.handleOnPause()
         host?.setResumed(false)
+        quadro?.setResumed(false)
     }
 
     override fun handleOnResume() {
         super.handleOnResume()
         host?.setResumed(true)
+        quadro?.setResumed(true)
     }
 
     private fun emit(type: String, reason: String, part: String = "", view: Boolean = false) {
@@ -384,7 +575,8 @@ class SimuladorVulkanPlugin : Plugin() {
             probeExecutor.execute {
                 try {
                     val caps = NativeVulkanBridge.queryCapabilities(appContext, forceRefresh)
-                    call.resolve(caps)
+                    // Este APK sabe desenhar dentro da pagina (a parte web pode ser mais nova que o APK).
+                    call.resolve(caps.put("quadroVersao", VERSAO_QUADRO))
                 } catch (t: Throwable) {
                     Log.e(TAG, "Falha inesperada na sondagem SimuladorVulkan.capabilities()", t)
                     call.resolve(emergencyFallbackJson(t))
@@ -411,7 +603,12 @@ class SimuladorVulkanPlugin : Plugin() {
 
     override fun handleOnDestroy() {
         closeRequests.incrementAndGet()
-        activity.runOnUiThread { host?.close() }
+        pedidosDeQuadro.incrementAndGet()
+        activity.runOnUiThread {
+            host?.close()
+            quadro?.close()
+            quadro = null
+        }
         probeExecutor.shutdown()
         super.handleOnDestroy()
     }
@@ -439,6 +636,8 @@ class SimuladorVulkanPlugin : Plugin() {
         private const val TAG = "RefrigeracaoVulkan"
         // Folga sobre o maior caso de uma cena dentro dos limites de cena.hpp (perto de 1 MB em base64).
         private const val MAX_SCENE_BASE64 = 2 * 1024 * 1024
+        private const val VERSAO_QUADRO = 1
+        private const val ESPERA_GESTO_MS = 80L
         private const val MAX_TITLE = 120
         private const val MAX_PART = 64
         private const val MAX_SECTIONS = 24

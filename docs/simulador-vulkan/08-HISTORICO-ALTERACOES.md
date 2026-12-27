@@ -1069,3 +1069,24 @@ O proprietário autorizou só a análise documental e geométrica do Maneurop MT
 - **Verificado:** testes do app e Kotlin, build, APK de depuração compilado e não publicado, testes do motor e render em pé.
 - **Não verificado:** aparelho real, giro com a tela aberta e desempenho.
 - **Próximo passo:** o proprietário avaliar e autorizar, se quiser, a publicação do 0.1.204.
+
+---
+
+## [Publicação do APK 0.1.204] — 2026-12-27
+
+- **Autorização:** "Publicar o 0.1.204", com a CI aprovada. PR 195 na `main` (`0f37d58`).
+- **Conferido:** APK 0.1.204 publicado, arquivo íntegro, mesma assinatura do 0.1.203 e tela em pé incluída.
+- **Não verificado:** aparelho real.
+- **Próximo passo:** o proprietário testar a tela em pé e o giro no S25 Ultra.
+
+---
+
+## [Vulkan dentro da página do Simulador] — 2026-12-27
+
+- **Pedido:** o simulador em pé no quadro onde estava o Canvas 2D, com a escolha Canvas 2D ou Vulkan nas configurações; prévia B (quadro mais alto); cabeçalho Pausar, Câmera lenta e Normal menor; publicar.
+- **Autorização:** publicar esta entrega.
+- **O que mudou:** quadro em Vulkan no Laboratório, opção em Ajustes, cabeçalho menor, câmera lenta no motor. Detalhes no [`36`](./36-VULKAN-NA-PAGINA.md). Entrada 0.1.205 em `novidades.ts`.
+- **O que não mudou:** Canvas 2D, BCCT, Diagnóstico, Ao vivo e os desenhos.
+- **Verificado:** testes do app e Kotlin, testes do motor (com o da câmera lenta), build web e APK de depuração, e a tela num navegador com a parte nativa simulada.
+- **Não verificado:** aparelho real. A camada do desenho sobre a página (posição, rolagem, recorte e toques) não foi vista rodando no Android.
+- **Próximo passo:** o proprietário testar no S25 Ultra.

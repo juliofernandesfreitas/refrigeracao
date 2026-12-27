@@ -63,6 +63,7 @@ struct EngineMetrics {
 struct ViewState {
     float zoom = 1.0F;
     float x = 0.0F, y = 0.0F;  // ponto do mundo no meio da area livre
+    float time = 0.0F;         // relogio da animacao, em segundos (para com a pausa; anda no ritmo pedido)
 };
 
 struct EngineConfig {
@@ -175,6 +176,8 @@ public:
      * dos gestos.
      */
     void setPressure(float bar, float cutOut, float differential, bool mainOpen, bool compactOpen);
+    /** Ritmo do relogio da animacao: 1 = normal, 0.25 = camera lenta (entre 0.05 e 1; numero invalido nao entra). */
+    void setPace(float factor);
     /** Grossura dos tubos na cena em escala (render2d::kMinTubes a kMaxTubes). Thread dos gestos. */
     void setTubes(float scale);
     /**
@@ -209,7 +212,7 @@ public:
 private:
     using Clock = std::chrono::steady_clock;
     struct Input {
-        enum class Kind : std::uint8_t { Transform, Fling, Stop, DoubleTap, Reset, Tap, Deselect, Select, Swipe, Opacity, Mechanism, Tubes, Flow, Pressure };
+        enum class Kind : std::uint8_t { Transform, Fling, Stop, DoubleTap, Reset, Tap, Deselect, Select, Swipe, Opacity, Mechanism, Tubes, Flow, Pressure, Pace };
         Kind kind;
         float a, b, c, d, e;
     };
@@ -374,6 +377,7 @@ private:
     bool framed_ = true;        // nenhum gesto tirou a camera do circuito inteiro ou da peca escolhida
     bool swipeReady_ = true;    // `framed_` quando o dedo encostou: o proprio deslize ja move a camera
     bool onSelection_ = false;  // a camera esta na peca escolhida: nenhum gesto depois do toque
+    float pace_ = 1.0F;  // so na thread de desenho
     render2d::Mechanism mechanism_;
     std::vector<render2d::Shape> mechanismShapes_;
     render2d::FlowLook flowLook_;

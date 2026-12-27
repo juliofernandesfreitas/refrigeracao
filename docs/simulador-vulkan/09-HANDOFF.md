@@ -71,7 +71,9 @@ O modo Ao vivo no Vulkan segue **adiado sem data**.
 
 **2026-12-27, pressostatos KP5 e ACB:** no motor, só no Vulkan e só em "Fora de escala" ([`34`](./34-PRESSOSTATOS.md) §8). Publicado e conferido no APK 0.1.203 (PR 194, `f3f2ab5`), autorizado ("Publicar o 0.1.203"); a autorização valeu só para ele. Sem teste em aparelho. Aguarda o teste do proprietário e o resto do pedido.
 
-**2026-12-27, tela em pé:** pronta na branch, só em "Fora de escala" ([`35`](./35-TELA-EM-PE.md)). Exige APK novo (0.1.204), **não publicado**: aguarda autorização. Sem teste em aparelho.
+**2026-12-27, tela em pé:** só em "Fora de escala" ([`35`](./35-TELA-EM-PE.md)). Publicada e conferida no APK 0.1.204 (PR 195, `0f37d58`), autorizada ("Publicar o 0.1.204"); a autorização valeu só para ele. Sem teste em aparelho.
+
+**2026-12-27, Vulkan dentro da página e escolha em Ajustes:** ([`36`](./36-VULKAN-NA-PAGINA.md)). No Laboratório, o desenho em pé aparece no quadro do Canvas quando Vulkan é o escolhido; o cabeçalho de velocidade ficou menor. Publicação autorizada pelo proprietário para esta entrega (APK 0.1.205). **Sem teste em aparelho**: o próximo passo é ele conferir no S25 Ultra a abertura, a rolagem, os toques e o cartão.
 
 ---
 

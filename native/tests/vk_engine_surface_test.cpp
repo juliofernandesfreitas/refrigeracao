@@ -752,6 +752,33 @@ std::shared_ptr<render2d::Scene> scaleScene() {
     return scene;
 }
 
+// Camera lenta no quadro da pagina: o relogio do desenho anda no ritmo pedido; numero invalido nao entra.
+void paceSlowsTheDrawingClock() {
+    runtime::EngineConfig c = sceneConfig();
+    c.scene = scaleScene();
+    Engine engine(std::move(c));
+    engine.setMechanism(1.5F, true, true);
+    engine.setResumed(true);
+    CHECK(attach(engine, headlessSurface, {1782, 822}));
+    CHECK(advances(engine));
+    auto elapsed = [&] {
+        const float before = engine.view().time;
+        std::this_thread::sleep_for(400ms);
+        return engine.view().time - before;
+    };
+    const float normal = elapsed();
+    CHECK(normal > 0.0F);
+    engine.setPace(0.25F);
+    CHECK(engine.waitCommands(5s));
+    CHECK(advances(engine));
+    CHECK(elapsed() < normal * 0.5F);
+    engine.setPace(NAN);
+    engine.setPace(1.0F);
+    CHECK(engine.waitCommands(5s));
+    CHECK(advances(engine));
+    CHECK(elapsed() > normal * 0.6F);
+}
+
 // O toque so aproxima: mesma cena, mesmo desenho, sem parar a animacao. Vale com o compressor em qualquer velocidade.
 void scaleSceneApproaches() {
     const auto scene = scaleScene();
@@ -1166,6 +1193,7 @@ int main() {
     selectionFollowsTheTap();
     detailViewKeepsTheCircuitFraming();
     scaleSceneApproaches();
+    paceSlowsTheDrawingClock();
     swipeWalksTheCircuit();
     doubleTapAndPartsBar();
     doubleTapOnTheBackground();
