@@ -24,7 +24,7 @@ import {
 } from '../escala/conteudoEscala';
 import type { EscolhaCompressor } from '../escala/telaEscala';
 import {
-  LONGE, arranjoVulkan, estadoDaValvula, type ArranjoVulkan, type IdVaso, type TamanhoTrocadores,
+  LONGE, arranjoVulkan, estadoDaValvula, type ArranjoVulkan, type IdVaso, type Desenho,
 } from './arranjoVulkan';
 import ATLAS from './atlasEscala.json';
 import type { CenaVulkan } from './cenaVulkan';
@@ -559,7 +559,7 @@ function pintarTextos(p: Pintor, a: ArranjoVulkan, rotulos: readonly RotuloEscal
 const GIRO_VENTILADOR = 9;
 
 /** O caminho do refrigerante com o estado que a BCCT dá a cada ponto. */
-export function tabelaDaCena(estado: CircuitDiagramState, escolha: EscolhaCompressor, tamanho: TamanhoTrocadores = 1,
+export function tabelaDaCena(estado: CircuitDiagramState, escolha: EscolhaCompressor, tamanho: Desenho = 1,
   pecas: PecasOpcionais = PECAS_PADRAO): Tabela {
   const tab = montarTabela(arranjoVulkan(tamanho, pecas).tracadoDe(escolha === 'hermetico'));
   preencherTabela(tab, estado.cenario, 0);
@@ -568,7 +568,7 @@ export function tabelaDaCena(estado: CircuitDiagramState, escolha: EscolhaCompre
 
 /** `tamanho`: a evaporadora e o condensador no desenho, em fração do real; o resto continua em escala. `pecas`: a escolha do menu "Peças". */
 export function montarCenaEscala(estado: CircuitDiagramState, acessorios: AcessoriosComerciais, escolha: EscolhaCompressor,
-  tamanho: TamanhoTrocadores = 1, pecas: PecasOpcionais = PECAS_PADRAO): CenaVulkan {
+  tamanho: Desenho = 1, pecas: PecasOpcionais = PECAS_PADRAO): CenaVulkan {
   const a = arranjoVulkan(tamanho, pecas), { k, EIXO, ALTURAS, CENTROS_VENTILADOR, CHAO, CONEXAO, CORPO, MUNDO, alvosDe, tracadoDe } = a;
   const hermetico = escolha === 'hermetico', p = new Pintor(), linha = planoLinha(estado, acessorios);
   const tab = tabelaDaCena(estado, escolha, tamanho, pecas);

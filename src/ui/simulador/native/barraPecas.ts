@@ -9,7 +9,7 @@ import { TOKENS_ESCURO, indiceCorFluido, paletaFluido } from '../canvas/Simulato
 import type { Trecho } from '../escala/arranjoEscala';
 import { PASSO, TRECHOS, type Tabela } from '../escala/conteudoEscala';
 import type { EscolhaCompressor } from '../escala/telaEscala';
-import { arranjoVulkan, type TamanhoTrocadores } from './arranjoVulkan';
+import { arranjoVulkan, type Desenho } from './arranjoVulkan';
 import { montarCenaEscala, tabelaDaCena } from './cenaEscala';
 import { nomeDoEstado } from './escoamentoCena';
 import { PECAS_PADRAO, type PecasOpcionais } from './pecasOpcionais';
@@ -56,7 +56,7 @@ export function entraESai(parte: string, t: Tabela): { readonly before: FluidoVu
 }
 
 export function barraDePecas(estado: CircuitDiagramState, acessorios: AcessoriosComerciais, escolha: EscolhaCompressor,
-  tamanho: TamanhoTrocadores, pecas: PecasOpcionais = PECAS_PADRAO): readonly PecaBarraVulkan[] {
+  tamanho: Desenho, pecas: PecasOpcionais = PECAS_PADRAO): readonly PecaBarraVulkan[] {
   const t = tabelaDaCena(estado, escolha, tamanho, pecas), cena = montarCenaEscala(estado, acessorios, escolha, tamanho, pecas);
   return PECAS_DA_BARRA.filter((p) => cena.areas.some((a) => cena.partes[a.parte - 1] === p.id)).map((p) => {
     const status = infoDoAlvo(alvoDoElemento(p.id)!, estado, acessorios)?.status;
@@ -72,7 +72,7 @@ export function barraDePecas(estado: CircuitDiagramState, acessorios: Acessorios
 /** Distância entre os pontos do mapa pequeno, em mm: fina o bastante para as curvas da serpentina. */
 const PASSO_MAPA = 50;
 
-export function mapaDoCircuito(estado: CircuitDiagramState, escolha: EscolhaCompressor, tamanho: TamanhoTrocadores,
+export function mapaDoCircuito(estado: CircuitDiagramState, escolha: EscolhaCompressor, tamanho: Desenho,
   pecas: PecasOpcionais = PECAS_PADRAO): MapaVulkan {
   const t = tabelaDaCena(estado, escolha, tamanho, pecas), { MUNDO, CORPO, caixaDoVaso } = arranjoVulkan(tamanho, pecas);
   const points: number[] = [], colors: number[] = [], palette: string[] = [];

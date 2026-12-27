@@ -11,12 +11,13 @@ import type { AlvoToque } from '../canvas/ZoomSuave';
 import type { CircuitDiagramState, DiagnosticScenario } from '../../../core/simulador';
 import { aberturaVET } from '../canvas/RefrigerationCanvas';
 import {
-  EIXO_COMPRESSOR, criarArranjo, type SondaEscala, type Tracado, type Trecho,
+  EIXO_COMPRESSOR, criarArranjo, type ArranjoEscala, type SondaEscala, type Tracado, type Trecho,
 } from '../escala/arranjoEscala';
 import {
   LARGURA_TUBO, alertasEscala, alvosEscala, caixasDaLinha, rotulosEscala, setasDe as setasDoCanvas, type AlertaEscala, type RotuloEscala,
 } from '../escala/conteudoEscala';
 import { PECAS_PADRAO, idDasPecas, type PecasOpcionais } from './pecasOpcionais';
+import { arranjoEmPe } from './arranjoEmPe';
 import { PECA_ACB } from './pressostatos';
 
 const p = (x: number, y: number): Ponto => ({ x, y });
@@ -41,6 +42,8 @@ export function estadoDaValvula(cenario: DiagnosticScenario) {
  */
 export const TAMANHOS = Object.freeze([1, 0.8, 0.6, 0.5, 'fora'] as const);
 export type TamanhoTrocadores = (typeof TAMANHOS)[number];
+/** O que se desenha: um dos tamanhos ou o "Fora de escala" rearranjado para a tela em pé (arranjoEmPe.ts). */
+export type Desenho = TamanhoTrocadores | 'fora_em_pe';
 
 type DoRotulo = [estado: CircuitDiagramState, hermetico: boolean, linha: PlanoLinha];
 
@@ -58,6 +61,72 @@ const SEPARADOR_FORA = 210, ESCALA_VASOS = 1.25, ESCALA_VASOS_FORA = 1.1, ESCALA
 const TUBO_FORA: Readonly<Record<Trecho, number>> = Object.freeze({
   descarga: 22.8, condensador: 18, linha_liquido: 18, linha_liquido_apos_filtro: 18, linha_bifasica: 21.2, evaporador: 18, succao: 22.8,
 });
+
+/** O que os alvos do toque e os alertas precisam saber do lugar de cada peça. */
+type LugaresDosAlvos = ArranjoEscala & {
+  readonly LINHA_LIQUIDO: { readonly centro: Ponto; readonly corte: number };
+  readonly FILTRO: Ponto;
+  readonly VISOR: Ponto;
+  readonly VALVULA: { readonly escala: number; readonly eixo: Ponto };
+  readonly BULBO: { readonly escala: number; readonly zero: Ponto; readonly eixoTubo: number };
+  readonly SOLENOIDE: { readonly escala: number; readonly eixo: Ponto };
+  readonly caixaDoVaso: (id: IdVaso) => Retangulo;
+  readonly pressostatoDe: (id: 'pressostato_alta' | 'pressostato_baixa', hermetico: boolean) => { readonly caixa: Retangulo };
+  readonly pressostatosDe: (hermetico: boolean) => { readonly kp5: { readonly caixa: Retangulo } };
+  readonly tracadoDe: (hermetico: boolean) => Tracado;
+};
+
+/** Onde se toca e o que os alertas contornam: a mesma regra na tela deitada e em pé. */
+export function alvosDoArranjo(a: LugaresDosAlvos, pecas: PecasOpcionais, fora: boolean) {
+  const { LINHA_LIQUIDO, FILTRO, VISOR, VALVULA, BULBO, SOLENOIDE, caixaDoVaso, pressostatoDe, pressostatosDe, tracadoDe, sondasDe } = a;
+  const doBulbo = (x: number, y: number) => p(BULBO.zero.x + x * BULBO.escala, BULBO.zero.y - (y - BULBO.eixoTubo) * BULBO.escala);
+  /** Caixas das peças; a segunda de cada uma é o corte, para o toque enquadrar as duas vistas. */
+  const caixaDaPeca = (c: Ponto, meia: number, cima: number, baixo: number): readonly Retangulo[] => [LINHA_LIQUIDO.centro.y, LINHA_LIQUIDO.corte].map((y) => (
+    ret(c.x - meia, y - cima, 2 * meia, cima + baixo)));
+  const CAIXAS: Readonly<Record<string, readonly Retangulo[]>> = Object.freeze({
+    // Corpo, elemento e porca da válvula; do bulbo, só ele e as cintas
+    expansao: [ret(VALVULA.eixo.x - 56 * VALVULA.escala, VALVULA.eixo.y - 50 * VALVULA.escala, 94 * VALVULA.escala, 112 * VALVULA.escala)],
+    bulbo: [ret(doBulbo(-20, 104).x, doBulbo(-20, 104).y, 56 * BULBO.escala, 40 * BULBO.escala)],
+    solenoide: [ret(SOLENOIDE.eixo.x - 79 * SOLENOIDE.escala, SOLENOIDE.eixo.y - 73 * SOLENOIDE.escala, 94 * SOLENOIDE.escala, 129 * SOLENOIDE.escala)],
+    filtro_secador: caixaDaPeca(FILTRO, 127, 53, 53), visor_liquido: caixaDaPeca(VISOR, 108, 29, 27),
+  });
+
+  /** As caixas dos trechos retos, sem a parte do tubo que passa por dentro do separador ou do acumulador. */
+  function caixasPorFora(hermetico: boolean, trecho: 'descarga' | 'succao', folga: number): readonly Retangulo[] {
+    const caixas = caixasDaLinha(tracadoDe(hermetico), [trecho], folga);
+    if (!(trecho === 'descarga' ? pecas.separadorOleo : pecas.acumuladorSuccao)) return caixas;
+    const v = caixaDoVaso(trecho === 'descarga' ? 'separador_oleo' : 'acumulador'), dentro = (x: number, y: number) => x > v.x && x < v.x + v.w && y > v.y && y < v.y + v.h;
+    return caixas.flatMap((c) => {
+      const x0 = c.x + folga, x1 = c.x + c.w - folga, y0 = c.y + folga, y1 = c.y + c.h - folga;
+      if (dentro(x0, y0) && dentro(x1, y1)) return [];
+      if (dentro(x1, y1)) return [x1 - x0 > y1 - y0 ? ret(c.x, c.y, v.x - c.x, c.h) : ret(c.x, c.y, c.w, v.y - c.y)];
+      return [c];
+    });
+  }
+
+  function alvosDe(hermetico: boolean, linha: PlanoLinha): readonly AlvoToque[] {
+    const todos = alvosEscala(hermetico, linha, sondasDe(hermetico), a), tubos = ['linha_liquido', 'linha_succao', 'linha_descarga'];
+    const em = (id: AlvoToque['id'], caixas: readonly Retangulo[]) => caixas.map((caixa) => ({ id, caixa }));
+    return todos.filter((x) => !tubos.includes(x.id)).flatMap((x) => {
+      if (fora && x.id === 'pressostato_alta') return em(x.id, [pressostatosDe(hermetico).kp5.caixa]);
+      if (x.id === 'pressostato_alta' || x.id === 'pressostato_baixa') return em(x.id, [pressostatoDe(x.id, hermetico).caixa]);
+      return em(x.id, x.id === 'tanque_liquido' ? [caixaDoVaso(x.id)] : CAIXAS[x.id] ?? [x.caixa]);
+    }).concat(
+      pecas.separadorOleo ? em('separador_oleo', [caixaDoVaso('separador_oleo')]) : [], pecas.acumuladorSuccao ? em('acumulador', [caixaDoVaso('acumulador')]) : [],
+      em('linha_descarga', caixasPorFora(hermetico, 'descarga', 26)), em('linha_succao', caixasPorFora(hermetico, 'succao', 26)),
+      em('linha_liquido', caixasDaLinha(tracadoDe(hermetico), ['linha_liquido', 'linha_liquido_apos_filtro'], 24)));
+  }
+
+  /** Os alertas contornam só a peça, não o corte. */
+  const alvosDosAlertas = (alvos: readonly AlvoToque[]): readonly AlvoToque[] => alvos.filter((a) => a.caixa !== CAIXAS[a.id]?.[1]);
+
+  /** Os alertas do Canvas 2D, com o contorno da sucção e da descarga no caminho daqui. */
+  const alertasDe = (e: CircuitDiagramState, hermetico: boolean, alvos: readonly AlvoToque[]): readonly AlertaEscala[] => e.destaques.flatMap((d) => (
+    alertasEscala({ ...e, destaques: [d] }, hermetico, alvosDosAlertas(alvos), a).map((q) => (
+      d.componente === 'linha_succao' ? { ...q, caixas: caixasPorFora(hermetico, 'succao', 36) }
+        : d.componente === 'linha_descarga' ? { ...q, caixas: caixasPorFora(hermetico, 'descarga', 34) } : q))));
+  return { alvosDe, alvosDosAlertas, alertasDe };
+}
 
 function criarArranjoVulkan(tamanho: TamanhoTrocadores, pecas: PecasOpcionais) {
   const fora = tamanho === 'fora', k = fora ? 0.5 : tamanho, aoLado = fora ? SEPARADOR_FORA : 0, escalaVasos = fora ? ESCALA_VASOS_FORA : ESCALA_VASOS;
@@ -220,51 +289,9 @@ function criarArranjoVulkan(tamanho: TamanhoTrocadores, pecas: PecasOpcionais) {
     });
   }
 
-  /** Caixas das peças; a segunda de cada uma é o corte, para o toque enquadrar as duas vistas. */
-  const caixaDaPeca = (c: Ponto, meia: number, cima: number, baixo: number): readonly Retangulo[] => [Y, LINHA_LIQUIDO.corte].map((y) => (
-    ret(c.x - meia, y - cima, 2 * meia, cima + baixo)));
-  const CAIXAS: Readonly<Record<string, readonly Retangulo[]>> = Object.freeze({
-    // Corpo, elemento e porca da válvula; do bulbo, só ele e as cintas
-    expansao: [ret(VALVULA.eixo.x - 56 * VALVULA.escala, VALVULA.eixo.y - 50 * VALVULA.escala, 94 * VALVULA.escala, 112 * VALVULA.escala)],
-    bulbo: [ret(doBulbo(-20, 104).x, doBulbo(-20, 104).y, 56 * BULBO.escala, 40 * BULBO.escala)],
-    solenoide: [ret(SOLENOIDE.eixo.x - 79 * SOLENOIDE.escala, SOLENOIDE.eixo.y - 73 * SOLENOIDE.escala, 94 * SOLENOIDE.escala, 129 * SOLENOIDE.escala)],
-    filtro_secador: caixaDaPeca(FILTRO, 127, 53, 53), visor_liquido: caixaDaPeca(VISOR, 108, 29, 27),
-  });
-
-  /** As caixas dos trechos retos, sem a parte do tubo que passa por dentro do separador ou do acumulador. */
-  function caixasPorFora(hermetico: boolean, trecho: 'descarga' | 'succao', folga: number): readonly Retangulo[] {
-    const caixas = caixasDaLinha(tracadoDe(hermetico), [trecho], folga);
-    if (!(trecho === 'descarga' ? pecas.separadorOleo : pecas.acumuladorSuccao)) return caixas;
-    const v = caixaDoVaso(trecho === 'descarga' ? 'separador_oleo' : 'acumulador'), dentro = (x: number, y: number) => x > v.x && x < v.x + v.w && y > v.y && y < v.y + v.h;
-    return caixas.flatMap((c) => {
-      const x0 = c.x + folga, x1 = c.x + c.w - folga, y0 = c.y + folga, y1 = c.y + c.h - folga;
-      if (dentro(x0, y0) && dentro(x1, y1)) return [];
-      if (dentro(x1, y1)) return [x1 - x0 > y1 - y0 ? ret(c.x, c.y, v.x - c.x, c.h) : ret(c.x, c.y, c.w, v.y - c.y)];
-      return [c];
-    });
-  }
-
-  function alvosDe(hermetico: boolean, linha: PlanoLinha): readonly AlvoToque[] {
-    const a = alvosEscala(hermetico, linha, sondasDe(hermetico), arranjo), tubos = ['linha_liquido', 'linha_succao', 'linha_descarga'];
-    const em = (id: AlvoToque['id'], caixas: readonly Retangulo[]) => caixas.map((caixa) => ({ id, caixa }));
-    return a.filter((x) => !tubos.includes(x.id)).flatMap((x) => {
-      if (fora && x.id === 'pressostato_alta') return em(x.id, [pressostatosDe(hermetico).kp5.caixa]);
-      if (x.id === 'pressostato_alta' || x.id === 'pressostato_baixa') return em(x.id, [pressostatoDe(x.id, hermetico).caixa]);
-      return em(x.id, x.id === 'tanque_liquido' ? [caixaDoVaso(x.id)] : CAIXAS[x.id] ?? [x.caixa]);
-    }).concat(
-      pecas.separadorOleo ? em('separador_oleo', [caixaDoVaso('separador_oleo')]) : [], pecas.acumuladorSuccao ? em('acumulador', [caixaDoVaso('acumulador')]) : [],
-      em('linha_descarga', caixasPorFora(hermetico, 'descarga', 26)), em('linha_succao', caixasPorFora(hermetico, 'succao', 26)),
-      em('linha_liquido', caixasDaLinha(tracadoDe(hermetico), ['linha_liquido', 'linha_liquido_apos_filtro'], 24)));
-  }
-
-  /** Os alertas contornam só a peça, não o corte. */
-  const alvosDosAlertas = (alvos: readonly AlvoToque[]): readonly AlvoToque[] => alvos.filter((a) => a.caixa !== CAIXAS[a.id]?.[1]);
-
-  /** Os alertas do Canvas 2D, com o contorno da sucção e da descarga no caminho daqui. */
-  const alertasDe = (e: CircuitDiagramState, hermetico: boolean, alvos: readonly AlvoToque[]): readonly AlertaEscala[] => e.destaques.flatMap((d) => (
-    alertasEscala({ ...e, destaques: [d] }, hermetico, alvosDosAlertas(alvos), arranjo).map((a) => (
-      d.componente === 'linha_succao' ? { ...a, caixas: caixasPorFora(hermetico, 'succao', 36) }
-        : d.componente === 'linha_descarga' ? { ...a, caixas: caixasPorFora(hermetico, 'descarga', 34) } : a))));
+  const { alvosDe, alvosDosAlertas, alertasDe } = alvosDoArranjo({
+    ...arranjo, LINHA_LIQUIDO, FILTRO, VISOR, VALVULA, BULBO, SOLENOIDE, caixaDoVaso, pressostatoDe, pressostatosDe, tracadoDe, sondasDe,
+  }, pecas, fora);
 
   const LUGAR: Readonly<Record<string, Pick<RotuloEscala, 'x' | 'y' | 'lado'> & Partial<Pick<RotuloEscala, 'k'>>>> = Object.freeze({
     'Filtro secador': { x: FILTRO.x + 32, y: Y + 90, lado: 'center', k: 0.86 }, Visor: { x: VISOR.x, y: Y + 66, lado: 'center' },
@@ -300,8 +327,8 @@ export type ArranjoVulkan = ReturnType<typeof criarArranjoVulkan>;
 
 const PRONTOS = new Map<string, ArranjoVulkan>();
 /** O arranjo de cada tamanho e escolha do menu "Peças" é montado uma vez só. */
-export function arranjoVulkan(k: TamanhoTrocadores = 1, pecas: PecasOpcionais = PECAS_PADRAO): ArranjoVulkan {
-  const chave = `${k} ${idDasPecas(pecas)}`, a = PRONTOS.get(chave) ?? criarArranjoVulkan(k, pecas);
+export function arranjoVulkan(k: Desenho = 1, pecas: PecasOpcionais = PECAS_PADRAO): ArranjoVulkan {
+  const chave = `${k} ${idDasPecas(pecas)}`, a = PRONTOS.get(chave) ?? (k === 'fora_em_pe' ? arranjoEmPe(arranjoVulkan('fora', pecas), pecas) : criarArranjoVulkan(k, pecas));
   PRONTOS.set(chave, a);
   return a;
 }

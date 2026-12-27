@@ -36,4 +36,16 @@ class TelaEscalaTest {
             "solenoide", "expansao", "evaporador")
         for (nome in nomes) assertTrue(nome, ImagensEscala.nomeValido(nome) && File("src/main/assets/cenas/pecas/$nome.webp").exists())
     }
+
+    @Test
+    fun emPeUsaOCaminhoDoOutroArranjo() {
+        fun mapa(largura: Float, altura: Float) = MapaEscala(largura, altura, 50f, floatArrayOf(0f, 1f), floatArrayOf(0f, 1f), intArrayOf(0, 0), emptyList())
+        fun peca(saida: Float) = listOf(PecaBarra("condensador", "Condensador", "condensador", 0, 0, AlertaPeca.NENHUM, saida))
+        val soDeitada = TelaEscala("camara-fria", emptyList(), emptyList(), 1f, 0.5f, 2f, "", false, null, peca(10f), mapa(3f, 2f))
+        val dupla = soDeitada.copy(emPe = CaminhoEmPe(null, peca(20f), mapa(2f, 3f)))
+        assertEquals(20f, dupla.paraTela(true).pecas[0].saida, 0f)
+        assertEquals(3f, dupla.paraTela(true).mapa!!.altura, 0f)
+        assertEquals(dupla, dupla.paraTela(false))
+        assertEquals(soDeitada, soDeitada.paraTela(true))
+    }
 }

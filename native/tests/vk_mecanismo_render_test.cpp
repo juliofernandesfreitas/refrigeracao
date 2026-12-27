@@ -502,7 +502,8 @@ int drawScene(rhi::Context& context, const test::Shaders& shaders, char** argv) 
     render2d::SceneRenderer renderer(s);
     CHECK(renderer.init(context, VK_FORMAT_R8G8B8A8_UNORM, VK_IMAGE_LAYOUT_TRANSFER_SRC_OPTIMAL, shaders.view(), std::string{},
                         error));
-    constexpr VkExtent2D kSize{1782, 822};
+    VkExtent2D kSize{1782, 822};  // REFSIM_TAM="822x1782": em pe
+    if (const char* wanted = std::getenv("REFSIM_TAM")) std::sscanf(wanted, "%ux%u", &kSize.width, &kSize.height);
     test::Offscreen target(context, renderer.renderPass(), kSize);
     render2d::Mechanism mechanism;
     std::vector<render2d::Shape> shapes;

@@ -38,8 +38,18 @@ object LayoutSimulador {
         }
     }
 
-    /** No circuito em escala o cartao fica sempre a direita, abaixo dos controles de cima (`topo`) e acima da barra de pecas (`base`). */
-    fun cartaoEmEscala(largura: Int, altura: Int, sistema: Reserva, topo: Int, base: Int = 0): QuadroCartao = QuadroCartao(
+    /** O circuito em escala segue a mesma regra do motor para escolher entre a cena em pe e a deitada. */
+    fun emPe(largura: Int, altura: Int): Boolean = altura >= largura
+
+    /**
+     * No circuito em escala o cartao fica abaixo dos controles de cima (`topo`) e acima da barra de pecas (`base`): a direita
+     * na tela deitada; em pe, embaixo e na largura toda, com o desenho em cima dele.
+     */
+    fun cartaoEmEscala(largura: Int, altura: Int, sistema: Reserva, topo: Int, base: Int = 0): QuadroCartao = if (emPe(largura, altura)) QuadroCartao(
+        largura - sistema.esquerda - sistema.direita,
+        (altura - sistema.topo - sistema.baixo - topo - base) * PARTE_DO_CARTAO / 100, false, true,
+        Reserva(sistema.esquerda, sistema.topo + topo, sistema.direita, sistema.baixo + base)
+    ) else QuadroCartao(
         (largura - sistema.esquerda - sistema.direita) * PARTE_EM_ESCALA / 100,
         altura - sistema.topo - sistema.baixo - topo - base, true, false,
         Reserva(sistema.esquerda, sistema.topo + topo, sistema.direita, sistema.baixo + base)

@@ -25,6 +25,9 @@ data class PecaBarra(val id: String, val nome: String, val imagem: String, val a
 /** Velocidade pronta da animacao, em voltas por segundo. */
 data class Velocidade(val nome: String, val voltas: Float)
 
+/** O que muda quando o circuito e rearranjado para a tela em pe: o caminho tem outro comprimento. */
+data class CaminhoEmPe(val estados: EstadosEscala?, val pecas: List<PecaBarra>, val mapa: MapaEscala)
+
 /** O circuito em escala: as imagens da cena e os controles por cima dela. */
 data class TelaEscala(
     val atlas: String,
@@ -41,8 +44,14 @@ data class TelaEscala(
     val pecas: List<PecaBarra> = emptyList(),
     val mapa: MapaEscala? = null,
     /** Regulador dos pressostatos de alta; nulo = a cena nao os tem. */
-    val regulador: ReguladorEscala? = null
+    val regulador: ReguladorEscala? = null,
+    /** Nulo = so ha o arranjo deitado, e a tela fica deitada. */
+    val emPe: CaminhoEmPe? = null
 ) {
+    /** Os controles com o caminho do arranjo que esta na tela. */
+    fun paraTela(emPeAgora: Boolean): TelaEscala =
+        if (!emPeAgora || emPe == null) this else copy(estados = emPe.estados, pecas = emPe.pecas, mapa = emPe.mapa)
+
     companion object {
         private const val MAX_TEXTO = 60
         private const val MAX_MENUS = 8
@@ -70,19 +79,24 @@ data class TelaEscala(
                 Velocidade(texto(it, "name"), it.optDouble("speed", 0.0).toFloat())
             } ?: return null
             if (velocidades.any { !(it.voltas in minima..maxima) }) return null
-            val pecas = lista(json.optJSONArray("parts"), MAX_PECAS) {
+            val pecas = pecas(json) ?: return null
+            val emPe = json.optJSONObject("portrait")?.let { r ->
+                CaminhoEmPe(EstadosEscala.ler(r.optJSONObject("states")), pecas(r) ?: return null, MapaEscala.ler(r.optJSONObject("map")) ?: return null)
+            }
+            return TelaEscala(atlas, menus, velocidades, velocidade, minima, maxima,
+                texto(json, "animatedPart"), json.optBoolean("paused", false),
+                EstadosEscala.ler(json.optJSONObject("states")), pecas, MapaEscala.ler(json.optJSONObject("map")),
+                ReguladorEscala.ler(json.optJSONObject("regulator")), emPe)
+        }
+
+        private fun pecas(json: JSONObject): List<PecaBarra>? = lista(json.optJSONArray("parts"), MAX_PECAS) {
                 PecaBarra(texto(it, "id"), texto(it, "name"), texto(it, "image"), cor(it, "from"), cor(it, "to"),
                     when (it.optString("alert")) {
                         "critical" -> AlertaPeca.CRITICO
                         "warning" -> AlertaPeca.ATENCAO
                         else -> AlertaPeca.NENHUM
                     }, it.optDouble("at", -1.0).toFloat())
-            } ?: return null
-            return TelaEscala(atlas, menus, velocidades, velocidade, minima, maxima,
-                texto(json, "animatedPart"), json.optBoolean("paused", false),
-                EstadosEscala.ler(json.optJSONObject("states")), pecas, MapaEscala.ler(json.optJSONObject("map")),
-                ReguladorEscala.ler(json.optJSONObject("regulator")))
-        }
+            }
 
         private fun cor(json: JSONObject, chave: String) = corHex(json.optString(chave)) ?: 0xFF94A3B8.toInt()
 

@@ -1049,3 +1049,23 @@ O proprietário autorizou só a análise documental e geométrica do Maneurop MT
 - **Verificado:** vitest 716 + 706; Kotlin com os 6 testes novos; APK de verificação compilado e não publicado; os 10 testes do motor. O de recuperação falhou uma vez, com outra compilação rodando junto, e passou nas duas repetições. Maior programa de desenho: 249 kB (limite 300 kB).
 - **Não verificado:** aparelho real, desempenho e as telas nativas em funcionamento.
 - **Próximo passo:** o proprietário avaliar as imagens e autorizar, se quiser, a publicação do 0.1.203; completar o pedido dos pressostatos.
+
+---
+
+## [Publicação do APK 0.1.203] — 2026-12-27
+
+- **Autorização:** "Publicar o 0.1.203", com a CI aprovada. PR 194 na `main` (`f3f2ab5`).
+- **Conferido:** APK 0.1.203 publicado, arquivo íntegro, mesma assinatura do 0.1.202 e imagem dos pressostatos incluída.
+- **Não verificado:** aparelho real.
+- **Próximo passo:** o proprietário testar os pressostatos no S25 Ultra e completar o pedido.
+
+---
+
+## [Tela cheia com o celular em pé] — 2026-12-27
+
+- **Pedido:** versão vertical do Vulkan; escolhida a prévia B, preenchendo o vazio do lado direito. Só na branch, sem merge e sem APK.
+- **O que mudou:** arranjo em pé do "Fora de escala", tela que segue o giro, ficha e ajustes embaixo, barra em duas filas. Detalhes no [`35`](./35-TELA-EM-PE.md). Entrada 0.1.204 em `novidades.ts`. O teste de render do motor aceita o tamanho por `REFSIM_TAM`.
+- **O que não mudou:** Canvas 2D, BCCT, desenho deitado e opções em escala.
+- **Verificado:** testes do app e Kotlin, build, APK de depuração compilado e não publicado, testes do motor e render em pé.
+- **Não verificado:** aparelho real, giro com a tela aberta e desempenho.
+- **Próximo passo:** o proprietário avaliar e autorizar, se quiser, a publicação do 0.1.204.

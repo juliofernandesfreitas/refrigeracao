@@ -6,6 +6,7 @@ import android.graphics.RectF
 import android.graphics.drawable.InsetDrawable
 import android.text.SpannableString
 import android.text.Spanned
+import android.text.TextUtils
 import android.text.style.ForegroundColorSpan
 import android.view.Gravity
 import android.view.View
@@ -23,6 +24,7 @@ import java.util.Locale
 internal class ControlesEscala(
     private val activity: Activity,
     private var tela: TelaEscala,
+    private var emPe: Boolean,
     private val saida: Saida
 ) {
     interface Saida {
@@ -58,6 +60,7 @@ internal class ControlesEscala(
     private val cenario = EstiloEscala.texto(activity, "", 13f).apply {
         gravity = Gravity.CENTER_VERTICAL
         maxLines = 1
+        ellipsize = TextUtils.TruncateAt.END
         minHeight = dp(48)
         isFocusable = true
         setOnClickListener { alternarCenario() }
@@ -138,7 +141,8 @@ internal class ControlesEscala(
         raiz.addView(mostrarTudo, lugar(Gravity.TOP or Gravity.RIGHT).apply { width = dp(48); height = dp(48) })
         raiz.addView(parado, lugar(Gravity.TOP or Gravity.CENTER_HORIZONTAL))
         raiz.addView(canto, lugar(Gravity.BOTTOM or Gravity.LEFT))
-        raiz.addView(barra, FrameLayout.LayoutParams(CHEIO, dp(BarraPecas.ALTURA), Gravity.BOTTOM).apply { setMargins(dp(6), 0, dp(6), dp(4)) })
+        raiz.addView(barra, FrameLayout.LayoutParams(CHEIO, dp(alturaDaBarra), Gravity.BOTTOM).apply { setMargins(dp(6), 0, dp(6), dp(4)) })
+        arrumarTela()
         mostrarTela()
         arrumar()
         if (!preferencias.getBoolean(VIU_GESTOS, false)) alternarAjuda()
@@ -166,6 +170,31 @@ internal class ControlesEscala(
         mostrarTela()
         if (nova.estados == null) fecharEstados()
     }
+
+    /** A tela girou: `nova` ja traz o caminho do arranjo desta posicao. As escolhas e a regulagem continuam. */
+    fun girar(nova: TelaEscala, agoraEmPe: Boolean) {
+        fecharLista()
+        fecharAjustes()
+        fecharEstados()
+        mapa?.let { raiz.removeView(it) }
+        mapa = null
+        emPe = agoraEmPe
+        arrumarTela()
+        atualizar(nova)
+        arrumar()
+    }
+
+    /** O que tem lugar diferente em pe e deitado. */
+    private fun arrumarTela() {
+        barra.arrumar(emPe)
+        (barra.layoutParams as FrameLayout.LayoutParams).height = dp(alturaDaBarra)
+        // Em pe, o aviso desce uma linha: em cima so cabem o cenario e os botoes.
+        (parado.layoutParams as FrameLayout.LayoutParams).topMargin = dp(if (emPe) 52 else 2)
+        cenario.maxWidth = if (emPe) activity.resources.displayMetrics.run { minOf(widthPixels, heightPixels) } - dp(4 * 48 + 32) else Int.MAX_VALUE
+        raiz.requestLayout()
+    }
+
+    private val alturaDaBarra get() = if (emPe) BarraPecas.ALTURA_EM_PE else BarraPecas.ALTURA
 
     /** A peca escolhida acende na barra; `perto` = a camera saiu do circuito inteiro. */
     fun escolhida(parte: String, perto: Boolean) {
@@ -203,10 +232,10 @@ internal class ControlesEscala(
     }
 
     /** O que os controles cobrem embaixo, em pixels: o desenho se ajeita acima. */
-    val embaixo get() = (if (comBarra) dp(BarraPecas.ALTURA + 4) else 0) + alturaLegenda
+    val embaixo get() = (if (comBarra) dp(alturaDaBarra + 4) else if (painel != null && emPe) alturaDoPainel() else 0) + alturaLegenda
 
     /** O que os ajustes cobrem a direita. */
-    val aDireita get() = if (painel == null) 0 else larguraDoPainel()
+    val aDireita get() = if (painel == null || emPe) 0 else larguraDoPainel()
 
     private val comBarra get() = barraAberta && !escondido && painel == null
 
@@ -262,7 +291,7 @@ internal class ControlesEscala(
     private fun arrumar() {
         val aberto = painel != null
         mostrar(aEsquerda, !escondido)
-        mostrar(emCimaADireita, !escondido && !aberto)
+        mostrar(emCimaADireita, !escondido && (!aberto || emPe))
         mostrar(mostrarTudo, escondido)
         mostrar(barra, comBarra)
         mostrar(canto, !barraAberta && !escondido && !aberto)
@@ -285,7 +314,8 @@ internal class ControlesEscala(
         if (mapa != null) return
         mapa = MapaCircuito(activity, dados!!) { x, y -> tela.mapa?.let { saida.irPara(it, x, y) } }.also {
             // Por baixo das listas e do cartao, que abrem depois.
-            raiz.addView(it, 0, FrameLayout.LayoutParams(dp(LARGURA_MAPA), JUSTO, Gravity.TOP or Gravity.LEFT).apply { setMargins(dp(10), dp(54), 0, 0) })
+            raiz.addView(it, 0, FrameLayout.LayoutParams(dp(if (emPe) LARGURA_MAPA_EM_PE else LARGURA_MAPA), JUSTO, Gravity.TOP or Gravity.LEFT)
+                .apply { setMargins(dp(10), dp(if (emPe) 104 else 54), 0, 0) })
         }
         acompanharMapa()
     }
@@ -312,7 +342,7 @@ internal class ControlesEscala(
         preferencias.edit().putBoolean(BARRA_ABERTA, sim).apply()
         arrumar()
         if (sim) {
-            barra.translationY = dp(BarraPecas.ALTURA).toFloat()
+            barra.translationY = dp(alturaDaBarra).toFloat()
             barra.animate().translationY(0f).setDuration(160).start()
         }
         saida.areaMudou()
@@ -341,12 +371,14 @@ internal class ControlesEscala(
             override fun medidas(sim: Boolean) { medidas = sim; saida.medidas(sim); mostrarAjustes() }
         })
         painel = novo
-        raiz.addView(novo, FrameLayout.LayoutParams(larguraDoPainel(), CHEIO, Gravity.RIGHT))
+        // Em pe, os ajustes sobem de baixo e o desenho continua a vista em cima.
+        raiz.addView(novo, if (emPe) FrameLayout.LayoutParams(CHEIO, alturaDoPainel(), Gravity.BOTTOM) else FrameLayout.LayoutParams(larguraDoPainel(), CHEIO, Gravity.RIGHT))
         arrumar()
         saida.areaMudou()
     }
 
-    private fun larguraDoPainel() = minOf(dp(390), raiz.width * 46 / 100).coerceAtLeast(dp(280))
+    private fun alturaDoPainel() = raiz.height * 55 / 100
+    private fun larguraDoPainel() = if (emPe) raiz.width else minOf(dp(390), raiz.width * 46 / 100).coerceAtLeast(dp(280))
 
     private fun voltarAoPadrao() {
         gas = true
@@ -410,9 +442,14 @@ internal class ControlesEscala(
 
     /** A faixa fica acima da barra; sem ela, desce ate a borda. */
     private fun lugarDaFaixa() = FrameLayout.LayoutParams(
-        minOf(dp(640), (raiz.width - aDireita - dp(if (barraAberta) 16 else 128)).coerceAtLeast(dp(280))), JUSTO,
+        minOf(dp(640), (raiz.width - aDireita - dp(if (barraAberta || emPe) 16 else 128)).coerceAtLeast(dp(280))), JUSTO,
         Gravity.BOTTOM or Gravity.CENTER_HORIZONTAL
-    ).apply { setMargins(0, dp(50), aDireita, if (comBarra) dp(BarraPecas.ALTURA + 8) else dp(6)) }
+    ).apply { setMargins(0, dp(50), aDireita, when {
+        comBarra -> dp(alturaDaBarra + 8)
+        !emPe || escondido -> dp(6)
+        painel != null -> alturaDoPainel() + dp(4)
+        else -> dp(58)  // acima da setinha e de "Circuito inteiro"
+    }) }
 
     private fun abrirFaixa(doPonto: Boolean): PainelEstados {
         legenda?.let {
@@ -605,6 +642,7 @@ internal class ControlesEscala(
         const val LER_PONTO_MS = 150L
         const val LER_MAPA_MS = 80L
         const val LARGURA_MAPA = 150
+        const val LARGURA_MAPA_EM_PE = 96
         /** Distancia, no curso da barra (0 a 1), em que uma velocidade com nome puxa o dedo. */
         const val IMA = 0.02f
         const val BARRA_ABERTA = "barraDePecas"
