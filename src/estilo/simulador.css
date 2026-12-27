@@ -193,8 +193,14 @@
 .bv-detalhes {display:flex;gap:7px;flex-wrap:wrap;margin-top:12px}
 .bv-detalhes button {min-height:46px;padding:6px 12px;border:1px solid var(--cor-borda-campo);background:var(--cor-campo);color:var(--cor-tinta);border-radius:8px}
 .bv-detalhes button[aria-pressed=true] {background:#c4eedc;color:#112b22;border-color:#487967}
-.ritmo-circuito {display:flex;gap:4px;padding:4px;background:var(--cor-campo);border-radius:9px;margin-bottom:6px}
-.ritmo-circuito button {flex:1;border:0;border-radius:6px;min-height:44px;background:transparent;color:var(--cor-tinta);font-weight:650}
+.ritmo-circuito {display:flex;gap:3px;padding:3px;background:var(--cor-campo);border-radius:8px;margin-bottom:4px}
+.ritmo-circuito button {position:relative;flex:1;border:0;border-radius:6px;min-height:30px;padding:0 6px;background:transparent;color:var(--cor-tinta);font-weight:650;font-size:13px;white-space:nowrap}
+/* A faixa é baixa; o toque vale um pouco além dela. */
+.ritmo-circuito button::after {content:'';position:absolute;inset:-6px 0}
+.ritmo-circuito .ritmo-inteiro {flex:0 0 auto;min-width:52px;border-left:1px solid var(--cor-divisoria)}
+.ritmo-circuito .ritmo-inteiro:disabled {opacity:0.45}
+.quadro-vulkan {position:relative;margin:0 auto;overflow:hidden;border-radius:14px;background:var(--cor-campo);isolation:isolate;user-select:none;-webkit-user-select:none}
+.quadro-vulkan-espera {position:absolute;inset:0;display:grid;place-items:center;color:var(--cor-tinta-suave);font-size:var(--fs-legenda)}
 .ritmo-circuito button[aria-pressed=true] {background:#c4eedc;color:#152c23}
 @media(max-width:680px){.simulador-bancada .bancada-circuito {order:-1}}
 
@@ -256,15 +262,12 @@ body.com-tela-cheia { overflow: hidden; }
 /* Telas mais curtas: só o valor escolhido, sem o nome do menu */
 .tc-compacta .tc-menu-rotulo:not(.sempre) { display: none; }
 .tc-grupo { display: flex; gap: 8px; }
-.tc-botao, .tc-segmento {
+.tc-botao {
   border: 1px solid #334155; border-radius: 999px; background: rgba(17, 26, 43, 0.9); color: #E7ECF1; font-weight: 600; white-space: nowrap;
 }
 .tc-botao { position: relative; min-height: 34px; padding: 0 13px; font-size: 13.5px; }
 /* O botão é baixo para não cobrir o circuito; a área de toque passa dele. */
-.tc-botao::after, .tc-segmento button::after { content: ''; position: absolute; inset: -6px 0; }
-.tc-segmento { display: inline-flex; padding: 3px; }
-.tc-segmento button { position: relative; min-height: 28px; padding: 0 12px; border: 0; border-radius: 999px; background: none; color: #A7B1BE; font-size: 13.5px; font-weight: 600; }
-.tc-segmento button[aria-pressed="true"] { background: #1F6FD6; color: #fff; }
+.tc-botao::after { content: ''; position: absolute; inset: -6px 0; }
 .tc :is(button, input):focus-visible { outline: 2px solid #67E8F9; outline-offset: 2px; }
 .tc-menu { position: relative; }
 .tc-menu-rotulo { margin-right: 6px; color: #94A3B8; font-weight: 500; }

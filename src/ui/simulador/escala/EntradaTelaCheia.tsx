@@ -1,18 +1,12 @@
-/** Entrada da tela cheia na página do simulador: escolhe o motor gráfico e abre. */
-import { useState } from 'preact/hooks';
+/** Entrada da tela cheia na página do simulador: abre com o desenho escolhido em Ajustes. */
 import type { DiagnosticScenarioId } from '../../../core/simulador';
 import { BaixarApk } from '../../BaixarApk';
 import type { AcaoSimulador, EscolhaTelaCheia, EstadoSimulador } from '../SimulatorViewModel';
 import type { AberturaVulkan } from '../native/useAberturaVulkan';
 import type { EscolhaCompressor } from './telaEscala';
 import { DiagnosticoAbertura } from './DiagnosticoAbertura';
-import { EscolhaMotor, SimuladorTelaCheia, motivoSemVulkan, type MotorTela } from './SimuladorTelaCheia';
-
-const CHAVE = 'simulador.motorTelaCheia';
-
-function lerMotor(): MotorTela {
-  try { return localStorage.getItem(CHAVE) === 'vulkan' ? 'vulkan' : 'canvas'; } catch { return 'canvas'; }
-}
+import { SimuladorTelaCheia, motivoSemVulkan } from './SimuladorTelaCheia';
+import { NOME_MOTOR, useDesenhoEscolhido } from '../motorGrafico';
 
 const NOME_ESCOLHA: Readonly<Record<EscolhaTelaCheia, string>> = Object.freeze({ escala: 'Câmara fria em escala', minha: 'Minha montagem' });
 
@@ -34,12 +28,8 @@ interface Props {
 }
 
 export function EntradaTelaCheia({ vm, semMedidas, escolha, aoEscolher, despachar, cenarios, vulkan, compressor, aoEscolherCompressor, aberta, aoMudar }: Props) {
-  const [motor, definirMotor] = useState<MotorTela>(lerMotor);
+  const [motor] = useDesenhoEscolhido();
   const motivo = motor === 'vulkan' ? motivoSemVulkan(vulkan) : null;
-  const escolher = (m: MotorTela) => {
-    definirMotor(m);
-    try { localStorage.setItem(CHAVE, m); } catch { /* sem armazenamento: vale só até fechar */ }
-  };
   return (
     <div class="simulador-tela-cheia">
       {semMedidas && (
@@ -54,13 +44,12 @@ export function EntradaTelaCheia({ vm, semMedidas, escolha, aoEscolher, despacha
             : 'Abre a sua montagem no desenho simples, sem escala.'}</p>
         </>
       )}
-      <EscolhaMotor valor={motor} aoEscolher={escolher} classe="simulador-motor" />
       <button type="button" class="botao botao-principal" disabled={vulkan.abrindo || motivo !== null}
         onClick={() => { if (motor === 'vulkan') void vulkan.abrir(); else aoMudar(true); }}>Abrir em tela cheia</button>
-      <p class="ajuda">Canvas 2D ou Vulkan vale para a tela cheia. O desenho desta página não muda.</p>
+      <p class="ajuda">Desenho em {NOME_MOTOR[motor]}. Para trocar: Ajustes (aba Mais) › Desenho do simulador.</p>
       {motivo && vulkan.situacao.tipo !== 'precisa-apk' && <p class="ajuda" role="status">{motivo}</p>}
       {motor === 'vulkan' && vulkan.situacao.tipo === 'precisa-apk' && <BaixarApk instalado={vulkan.apk} preciso={vulkan.situacao.preciso} />}
-      {vulkan.falha && !aberta && <p class="ajuda" role="alert">O simulador em Vulkan foi encerrado ({vulkan.falha}). Escolha Canvas 2D para continuar.</p>}
+      {vulkan.falha && !aberta && <p class="ajuda" role="alert">O simulador em Vulkan foi encerrado ({vulkan.falha}). Em Ajustes dá para voltar ao Canvas 2D.</p>}
       {motor === 'vulkan' && !aberta && <DiagnosticoAbertura falha={vulkan.falha} abrindo={vulkan.abrindo || vulkan.aberta} />}
       {aberta && <SimuladorTelaCheia vm={vm} despachar={despachar} cenarios={cenarios} vulkan={vulkan}
         compressor={compressor} aoEscolherCompressor={aoEscolherCompressor} aoFechar={() => aoMudar(false)} />}

@@ -430,6 +430,11 @@ REFSIM_JNI(void, nativePocSetPressure)
     if (PocSession* poc = session(handle)) poc->engine->setPressure(bar, cutOut, differential, mainOpen == JNI_TRUE, compactOpen == JNI_TRUE);
 }
 
+/** Ritmo da animacao: 1 = normal, 0.25 = camera lenta. */
+REFSIM_JNI(void, nativePocSetPace)(JNIEnv*, jobject, jlong handle, jfloat factor) {
+    if (PocSession* poc = session(handle)) poc->engine->setPace(factor);
+}
+
 /** Grossura dos tubos na cena em escala: 1 = medida real. */
 REFSIM_JNI(void, nativePocSetTubes)(JNIEnv*, jobject, jlong handle, jfloat scale) {
     if (PocSession* poc = session(handle)) poc->engine->setTubes(scale);

@@ -18,9 +18,6 @@ import { RPS_MAX, RPS_MIN, RPS_PADRAO, VELOCIDADES } from './mtz80/cinematica';
 import { pedirTelaInteira, useTelaDeitada } from './telaDeitada';
 import type { ConfigEscala, EscolhaCompressor, TelaEscala } from './telaEscala';
 
-export type MotorTela = 'canvas' | 'vulkan';
-export const NOME_MOTOR: Readonly<Record<MotorTela, string>> = Object.freeze({ canvas: 'Canvas 2D', vulkan: 'Vulkan' });
-
 /** Fração da tela que a ficha cobre à direita. */
 const COBERTO = 0.34;
 
@@ -47,16 +44,6 @@ function Menu<T extends string>({ rotulo, valor, opcoes, aberto, sempre, aoAbrir
           ))}
         </ul>
       )}
-    </div>
-  );
-}
-
-export function EscolhaMotor({ valor, aoEscolher, classe }: { valor: MotorTela; aoEscolher: (m: MotorTela) => void; classe: string }) {
-  return (
-    <div class={classe} role="group" aria-label="Motor gráfico">
-      {(['canvas', 'vulkan'] as const).map((m) => (
-        <button type="button" key={m} aria-pressed={valor === m} onClick={() => aoEscolher(m)}>{NOME_MOTOR[m]}</button>
-      ))}
     </div>
   );
 }
@@ -139,11 +126,6 @@ export function SimuladorTelaCheia({ vm, despachar, cenarios, vulkan, compressor
   }, [aviso]);
   useEffect(() => { if (vulkan.falha) definirAviso(`O Vulkan foi encerrado (${vulkan.falha}). O circuito continua no Canvas 2D.`); }, [vulkan.falha]);
 
-  const escolherMotor = (m: MotorTela) => {
-    if (m === 'canvas') return;
-    const motivo = motivoSemVulkan(vulkan);
-    if (motivo) definirAviso(motivo); else void vulkan.abrir();
-  };
   const tocar = (id: string | null) => {
     definirMenu(null);
     if (id === null) return;
@@ -195,7 +177,6 @@ export function SimuladorTelaCheia({ vm, despachar, cenarios, vulkan, compressor
             <button type="button" class="tc-botao tc-pausa" onClick={pausar}>{pausado ? 'Continuar' : 'Pausar'}</button>
           </div>
           <div class="tc-grupo">
-            <EscolhaMotor valor="canvas" aoEscolher={escolherMotor} classe="tc-segmento" />
             <button type="button" class="tc-botao" onClick={aoFechar} aria-label="Sair da tela cheia">{tela.w < 940 ? 'Sair' : 'Sair da tela cheia'}</button>
           </div>
         </div>

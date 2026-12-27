@@ -44,6 +44,8 @@ export interface CapacidadesVulkanNativas {
   pocAvailable?: boolean;
   /** V0.2: versao da cena (RSC1) que o APK desenha. Ausente ou 0 em APKs sem o simulador nativo. */
   simuladorVersao?: number;
+  /** 1 = o APK desenha dentro da página (0.1.205 em diante). */
+  quadroVersao?: number;
   activeEngine?: 'canvas2d' | 'vulkan';
   fallback: 'canvas2d';
   reason: string;
@@ -101,7 +103,9 @@ export interface EventoPocVulkan {
     /** V0.2 2B.3: peça tocada, pedido de inspeção e saída dela. */
     | 'selected' | 'inspect' | 'inspectClosed'
     /** Tela em escala: escolha num menu (`menu` e `option`). */
-    | 'choice';
+    | 'choice'
+    /** Vulkan dentro da página: primeiro quadro na tela, ou falha (volta o Canvas 2D). */
+    | 'quadroPronto' | 'quadroFalhou';
   reason: string;
   /** Identificador da peça no modelo técnico, em `selected` e `inspect`. */
   part?: string;
@@ -234,7 +238,42 @@ export interface PedidoSimuladorVulkan {
   fullScreen?: TelaCheiaVulkan;
 }
 
+/** Onde o quadro da página está, em px CSS (ver quadroPagina.ts). */
+export interface PosicaoQuadroVulkan {
+  x: number;
+  y: number;
+  width: number;
+  height: number;
+  clipTop: number;
+  clipBottom: number;
+  cover: number;
+  viewportWidth: number;
+  visible: boolean;
+}
+
+/** Gesto feito na página sobre o desenho, em px CSS do quadro. `state` só pergunta. */
+export type GestoQuadroVulkan =
+  | { type: 'tap'; x: number; y: number }
+  | { type: 'move'; dx: number; dy: number; factor: number; x: number; y: number }
+  | { type: 'select'; part: string }
+  | { type: 'reset' }
+  | { type: 'state' };
+
+export interface EstadoQuadroVulkan {
+  open: boolean;
+  /** Peça escolhida no motor; vazio = nenhuma. */
+  part: string;
+  zoom: number;
+}
+
 export interface PonteSimuladorVulkan {
+  /** Vulkan dentro da página (APK com `quadroVersao`). */
+  quadroAbrir(pedido: PedidoSimuladorVulkan & { position: PosicaoQuadroVulkan }): Promise<RespostaPocVulkan>;
+  quadroPosicao(p: { position: PosicaoQuadroVulkan }): Promise<unknown>;
+  quadroCena(pedido: PedidoSimuladorVulkan): Promise<unknown>;
+  quadroRitmo(r: { paused: boolean; pace: number }): Promise<unknown>;
+  quadroGesto(g: GestoQuadroVulkan): Promise<EstadoQuadroVulkan>;
+  quadroFechar(): Promise<unknown>;
   capabilities(opcoes?: { forceRefresh?: boolean }): Promise<CapacidadesVulkanNativas>;
   status(): Promise<EstadoPluginVulkan>;
   openPoc(): Promise<RespostaPocVulkan>;
@@ -455,6 +494,12 @@ export function ponteSimuladorVulkan(): Promise<PonteSimuladorVulkan | null> {
         showCard: (cartao) => p.showCard(cartao),
         openInspection: (pedido) => p.openInspection(pedido),
         openingReport: () => p.openingReport(),
+        quadroAbrir: (pedido) => p.quadroAbrir(pedido),
+        quadroPosicao: (posicao) => p.quadroPosicao(posicao),
+        quadroCena: (pedido) => p.quadroCena(pedido),
+        quadroRitmo: (r) => p.quadroRitmo(r),
+        quadroGesto: (g) => p.quadroGesto(g),
+        quadroFechar: () => p.quadroFechar(),
         aoEvento: (ouvinte) => p.addListener('event', ouvinte),
       };
       return ponte;

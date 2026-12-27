@@ -198,6 +198,11 @@ object NativeVulkanBridge {
     @JvmStatic
     external fun nativePocResetView(handle: Long)
 
+    /** Ritmo da animacao: 1 = normal, 0.25 = camera lenta. */
+    @Keep
+    @JvmStatic
+    external fun nativePocSetPace(handle: Long, factor: Float)
+
     /** Margens da superficie `width` x `height` cobertas por controles e barras, em px. */
     @Keep
     @JvmStatic

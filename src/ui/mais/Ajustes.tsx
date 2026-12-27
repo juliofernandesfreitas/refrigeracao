@@ -8,6 +8,7 @@ import { useDicas } from '../dicas';
 import { useAtualizacao } from '../../atualizacao/atualizador';
 import { useModoTeste } from '../../bluetooth/teste';
 import { ESTILOS_BARRA, type EstiloBarra } from '../barra';
+import { NOME_MOTOR, useDesenhoEscolhido } from '../simulador/motorGrafico';
 
 /** Telas que abrem a partir de Ajustes (com botão Voltar no topo). */
 export const SUBTELAS = {
@@ -42,6 +43,7 @@ export function Ajustes({ tema, estiloBarra, avisoAtualizacao, equipamento, unid
   const atualizacao = useAtualizacao();
   const dicas = useDicas();
   const [modoTeste, definirModoTeste] = useModoTeste();
+  const [desenho, definirDesenho] = useDesenhoEscolhido();
   const [reexibidas, setReexibidas] = useState(false);
   return (
     <>
@@ -53,6 +55,16 @@ export function Ajustes({ tema, estiloBarra, avisoAtualizacao, equipamento, unid
       <SecaoMenu titulo="Diagnóstico" id="ajustes-diagnostico">
         <SeletorModoDiagnostico />
         <p class="modo-lista-nota">Medição, leituras, gráficos, SA, SR e alarmes funcionam nos três modos.</p>
+      </SecaoMenu>
+
+      <SecaoMenu titulo="Simulador" id="ajustes-simulador">
+        <LinhaMenu icone="ajustes" titulo="Desenho do simulador" sub="Na página do Simulador e na tela cheia. O Vulkan só funciona no aplicativo do Android" empilhar>
+          <div class="simulador-motor" role="group" aria-label="Desenho do simulador">
+            {(['canvas', 'vulkan'] as const).map((m) => (
+              <button type="button" key={m} aria-pressed={desenho === m} onClick={() => definirDesenho(m)}>{NOME_MOTOR[m]}</button>
+            ))}
+          </div>
+        </LinhaMenu>
       </SecaoMenu>
 
       <SecaoMenu titulo="Aparência" id="ajustes-aparencia">

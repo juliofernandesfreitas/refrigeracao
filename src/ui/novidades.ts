@@ -15,6 +15,17 @@ export interface Novidade {
 
 export const NOVIDADES: readonly Novidade[] = [
   {
+    id: '2026-12-27 21:00',
+    versao: '0.1.205',
+    titulo: 'Simulador: desenho em Vulkan dentro da página',
+    itens: [
+      'Em Ajustes dá para escolher o desenho do simulador: Canvas 2D ou Vulkan. A escolha vale para a página e para a tela cheia, no lugar dos botões que ficavam no Simulador.',
+      'Com Vulkan, o desenho em pé aparece no próprio quadro do Laboratório (câmara fria): tocar, aproximar, arrastar, pausar e câmera lenta.',
+      'Os botões Pausar, Câmera lenta e Normal ficaram bem menores.',
+      'Precisa do APK novo. Nas montagens sem desenho em escala o quadro continua em Canvas 2D, com o motivo escrito.',
+    ],
+  },
+  {
     id: '2026-12-27 18:00',
     versao: '0.1.204',
     titulo: 'Simulador em Vulkan: tela cheia com o celular em pé',
