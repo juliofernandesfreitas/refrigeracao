@@ -980,3 +980,17 @@ O proprietário autorizou só a análise documental e geométrica do Maneurop MT
 - **Feito:** em Ajustes, o grupo passou a se chamar "Escala do desenho" e ganhou "Fora de escala": evaporadora e condensador pela metade, as outras peças cerca de 16% menores na tela que em 50% (separador e acumulador, 26%; tanque de líquido, 33%, reduzido depois a pedido dele), mais espaço entre elas, sem a régua de 1 metro. Posições em `LUGARES_FORA` (`native/arranjoVulkan.ts`).
 - **Não mudou:** Real, 80%, 60% e 50% (cenas idênticas byte a byte), Canvas 2D, BCCT, motor nativo.
 - **Verificado:** imagens geradas pelo motor com os dois compressores e o menu "Peças"; testes e montagem do app. **Não verificado:** aparelho.
+
+---
+
+## [Jato na válvula, acumulador vivo e óleo circulando] — 2026-12-27
+
+- **Origem:** pedido do proprietário: fluido saindo da válvula "igual acontece", chegada também, acumulador "mais realista" e óleo percorrendo a linha, entrando no separador e voltando ao compressor. A equalização externa ficou fora, por ordem dele.
+- **Válvula** (`valvula.glsl`: `vetChegada`, `vetJato`; `escoamento.glsl`): líquido que acelera até o orifício, bolhas quando a cena traz vapor na chegada, jato em cone, névoa, gotas e líquido que assenta no tubo seguinte.
+- **Acumulador** (`vasos.glsl`): jato no defletor, gás girando, gotas caindo, superfície com profundidade, bolhas e óleo puxado pelo furo do tubo em U.
+- **Óleo:** gotas no vapor seco, pelo canal das gotas da tabela do escoamento (`oleoDoCaminho`, em `cenaEscala.ts`): muitas até o separador, poucas depois dele e na sucção. A linha de retorno termina em um bico no cárter, nos dois compressores. A boia passou a abrir em 45% do ciclo de 12 s (antes 30%), para o retorno aparecer mais.
+- **Também corrigido:** no "Fora de escala", o acumulador estava 6 mm fora do eixo do tubo de sucção.
+- **Nível:** tudo ILUSTRATIVO. Não é simulação de escoamento, taxa de arraste de óleo, vazão nem medição. Fase, título, abertura e presença de bolhas continuam vindo da BCCT, que não mudou. O ponto e a bitola da entrada de óleo no compressor são **a confirmar**.
+- **Precisa de APK novo:** o motor nativo mudou. Vale para todas as opções de escala do Vulkan; o Canvas 2D não muda.
+- **Verificado:** imagens do motor em vários instantes (normal, falta de gás, retorno de líquido, dois compressores), `ctest` 10 de 10, `npm test` e montagem do app. **Não verificado:** aparência e desempenho no S25 Ultra; os programas de desenho ficaram maiores, ainda abaixo do limite de 300 kB cada.
+- **Próximo passo:** avaliação do proprietário pelo vídeo; publicar só com autorização dele.

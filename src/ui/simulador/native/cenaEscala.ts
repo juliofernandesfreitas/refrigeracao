@@ -28,7 +28,7 @@ import {
 } from './arranjoVulkan';
 import ATLAS from './atlasEscala.json';
 import type { CenaVulkan } from './cenaVulkan';
-import { ladoDeAlta, tabelasDoEscoamento } from './escoamentoCena';
+import { ladoDeAlta, tabelasDoEscoamento, type OleoNoGas } from './escoamentoCena';
 import { ORIGEM_COMPRESSOR, desenharCompressorEmCorte } from './equipamentosCena';
 import { PECAS_PADRAO, type PecasOpcionais } from './pecasOpcionais';
 import { FORMA, MARCA, MATERIAL, Pintor, ampliar, corRgba, type Cor, type FormaCena, type Grupo } from './pintorCena';
@@ -117,15 +117,26 @@ function esquadria(antes: Pedaco | undefined, depois: Pedaco | undefined): numbe
   return Math.abs(k) < 1e-3 ? 0 : k;
 }
 
+/**
+ * Óleo que o gás leva: sai do compressor, quase todo fica no separador e o resto dá a volta e desce pela sucção.
+ * As quantidades são só do desenho.
+ */
+function oleoDoCaminho(a: ArranjoVulkan, t: Tabela, pecas: PecasOpcionais): OleoNoGas {
+  const c = a.caixaDoVaso('separador_oleo'), succao = TRECHOS.indexOf('succao');
+  let passa = pecas.separadorOleo ? t.n : -1;
+  for (let i = 0; pecas.separadorOleo && i < t.n; i++) if (t.x[i] > c.x && t.x[i] < c.x + c.w && t.y[i] > c.y && t.y[i] < c.y + c.h) passa = i;
+  return (i) => (t.trecho[i] === succao ? 0.16 : i <= passa ? 0.62 : pecas.separadorOleo ? 0.07 : 0.62);
+}
+
 /** Núcleo com a cor da fase e as bolhas, gotas ou traços presos ao tempo de trânsito. Devolve o tempo da volta (s). */
-function pintarFluido(p: Pintor, a: ArranjoVulkan, t: Tabela, lista: readonly Pedaco[], estado: CircuitDiagramState): number {
+function pintarFluido(p: Pintor, a: ArranjoVulkan, t: Tabela, lista: readonly Pedaco[], estado: CircuitDiagramState, oleo: OleoNoGas): number {
   const perfil = estado.cenario.perfil, noPasso = (l: number) => Math.min(t.n - 1, Math.max(0, Math.floor(l / PASSO)));
   const corDe = (i: number) => indiceCorFluido(t.fase[i], t.titulo[i]);
   const ate = [0];
   for (let i = 0; i < t.n; i++) ate.push(ate[i] + PASSO / t.velocidade[i]);
   const tauEm = (l: number) => { const i = noPasso(l); return ate[i] + ((l - i * PASSO) / PASSO) * (ate[i + 1] - ate[i]); };
   const primeiraTabela = p.movimentos.length + 1;
-  p.movimentos.push(...tabelasDoEscoamento(t));
+  p.movimentos.push(...tabelasDoEscoamento(t, oleo));
   const valvula = Math.max(0, t.fase.indexOf(codigoFase('bifasico_evaporando')) * PASSO + 14);
   const inicioEvaporador = lista.find((q) => q.trecho === 'evaporador')?.l0 ?? 0;
   for (const [ordem, q] of lista.entries()) {
@@ -401,10 +412,10 @@ function pintarVasos(p: Pintor, a: ArranjoVulkan, t: Tabela, estado: CircuitDiag
     }));
   };
   if (pecas.separadorOleo) {
-    // No semi-hermético a linha sobe até o corpo; no hermético passa por trás dele. O ponto exato é a confirmar
-    const s = VASOS.separador_oleo, fim = (hermetico ? 1036 : 1000) + a.anda, sobe = hermetico ? -100 : (s.base - 1440 + dy) / s.escala, sai = noVaso('separador_oleo', 68, 9), y = 1514 - dy;
+    // Entra pelo lado do cárter: no hermético, em linha reta; no semi-hermético, subindo até o óleo. O ponto exato é a confirmar
+    const s = VASOS.separador_oleo, fim = hermetico ? 1036 + a.anda : CORPO.semi.x + CORPO.semi.w + 36, sobe = hermetico ? -100 : (s.base - 1440 + 30 + dy) / s.escala, sai = noVaso('separador_oleo', 68, 9), y = 1514 - dy;
     soNoAntigo(p, () => na('separador_oleo', () => pintarVasoSimples(p, a, 'separador_oleo', 0.3, '#E0B020',
-      [sai, { x: sai.x, y }, { x: fim, y }, ...(hermetico ? [] : [{ x: fim, y: 1440 - dy }])])), MARCA.VASO);
+      [sai, { x: sai.x, y }, { x: fim, y }, ...(hermetico ? [] : [{ x: fim, y: 1410 - dy }])])), MARCA.VASO);
     forma('separador_oleo', 0, [(fim - s.x) / s.escala - 9, 92, -84, 270], [1, 1, 0], 'descarga', [(fim - s.x) / s.escala, sobe]);
   }
   if (pecas.acumuladorSuccao) {
@@ -570,7 +581,7 @@ export function montarCenaEscala(estado: CircuitDiagramState, acessorios: Acesso
     });
     const caminho = pedacos(tracadoDe(hermetico));
     pintarCobre(p, a, caminho);
-    volta = pintarFluido(p, a, tab, caminho, estado);
+    volta = pintarFluido(p, a, tab, caminho, estado, oleoDoCaminho(a, tab, pecas));
     if (estado.efeitos.includes('geada_entrada_evaporador')) {
       const y = ALTURAS.evaporador[0];
       p.identificar('evaporador', () => pintarGeada(p, [{ x: ev.x + ev.w, y }, { x: ev.x + 135 * k, y }], a.larguraTubo('evaporador'), true));
@@ -605,6 +616,14 @@ export function montarCenaEscala(estado: CircuitDiagramState, acessorios: Acesso
       });
       luva(CONEXAO.succao.x + 4, CONEXAO.succao.x - 18, CONEXAO.succao.y, 20, 20);
       luva(CONEXAO.descarga.x - 4, CONEXAO.descarga.x + 16, CONEXAO.descarga.y, 20, 18);
+    }
+    if (pecas.separadorOleo) {  // retorno de óleo no cárter, por cima do corte do compressor; altura e bitola a confirmar
+      const c = CORPO.semi, x = hermetico ? a.EIXO + 107 : c.x + c.w - 6, y = hermetico ? a.noVaso('separador_oleo', 0, -75.2).y : 1410 - a.dy;
+      const x0 = hermetico ? -84 : -34, x1 = 44, meia = 26;
+      p.identificar(elementoDoAlvo('separador_oleo').id, () => p.forma({
+        tipo: FORMA.IMAGEM, g: [x + (x0 + x1) / 2, y, (x1 - x0) / 2, meia], marcas: MARCA.VASO, cor: [1, 1, 0, INVISIVEL_NO_APK_ANTIGO],
+        cor2: [3, 0, 0, 0], p: [0, 1, (x0 + x1) / 2, 0], tau: [a.larguraTubo('descarga') * 0.54, 0],
+      }));
     }
     p.circulo({ x: 0, y: 0 }, 30, '#FFFFFF', 0, { ...CHAPADO, cor: [1, 1, 1, INVISIVEL_NO_APK_ANTIGO], marcas: MARCA.ALVO });
     pintarAlertas(p, a.alertasDe(estado, hermetico, alvos));

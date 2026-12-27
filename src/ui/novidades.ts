@@ -17,8 +17,11 @@ export const NOVIDADES: readonly Novidade[] = [
   {
     id: '2026-12-27 01:00',
     versao: '0.1.202',
-    titulo: 'Simulador em Vulkan: desenho "Fora de escala"',
+    titulo: 'Simulador em Vulkan: jato na válvula, óleo circulando e desenho "Fora de escala"',
     itens: [
+      'Válvula de expansão, de perto: o líquido chega, acelera e sai em jato, que se rasga em névoa e gotas. Com falta de gás, as bolhas aparecem na chegada.',
+      'Óleo: gotinhas saem do compressor com o gás, ficam no separador e voltam ao cárter, agora com a linha ligada nele.',
+      'Acumulador: o gás entra em jato e roda, o óleo cai e escorre, e o furo do tubo em U puxa o óleo de volta. No retorno de líquido, ele enche.',
       'Em Ajustes, "Escala do desenho" ganhou a opção "Fora de escala": peças menores e mais espaçadas.',
       'As opções Real, 80%, 60% e 50% continuam iguais.',
     ],

@@ -108,7 +108,7 @@ function criarArranjoVulkan(tamanho: TamanhoTrocadores, pecas: PecasOpcionais) {
    */
   const VASOS = Object.freeze({
     separador_oleo: Object.freeze({ x: 1233 + aoLado, base: 1420 - dy, escala: escalaVasos, corpo: [-92, 82, 0, 263] as const }),
-    acumulador: Object.freeze({ x: 190, base: 1500 - dy, escala: escalaVasos, corpo: [-64, 64, -20, 320] as const }),
+    acumulador: Object.freeze({ x: 140 + 40 * escalaVasos, base: 1500 - dy, escala: escalaVasos, corpo: [-64, 64, -20, 320] as const }),
     tanque_liquido: TANQUE,
   });
   /** Do desenho da peça (mm reais, z para cima) para o mundo. */

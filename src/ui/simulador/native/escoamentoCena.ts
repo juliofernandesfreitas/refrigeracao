@@ -40,8 +40,12 @@ function aparencia(fase: number, x: number): Aparencia {
   }
 }
 
+/** Óleo que o gás arrasta em cada passo do caminho (0 a 1). Só aparece onde o vapor está seco. Ilustrativo: não é taxa de arraste. */
+export type OleoNoGas = (i: number) => number;
+const GOTAS = 3;
+
 /** A aparência em cada passo do caminho, sem degrau entre um estado e outro. A válvula separa alta e baixa. */
-export function aparenciaDoCaminho(t: Tabela): readonly Aparencia[] {
+export function aparenciaDoCaminho(t: Tabela, oleo: OleoNoGas = () => 0): readonly Aparencia[] {
   const LADO = 9;
   let p: Aparencia[] = Array.from({ length: t.n }, (_, i) => aparencia(t.fase[i], t.titulo[i]));
   const alta = Array.from({ length: t.n }, (_, i) => ladoDeAlta(t.fase[i]));
@@ -53,15 +57,17 @@ export function aparenciaDoCaminho(t: Tabela): readonly Aparencia[] {
       return s / m;
     }));
   }
-  return p.map((a, i) => {
+  return p.map((antes, i) => {
+    const a = [...antes];
     const f = t.fase[i], x = t.titulo[i], ferve = f === EVAPORANDO ? 1.25 : f === FLASH || f === LIQUIDO_SUCCAO ? 0.35 : 0;
+    if (f === DESCARGA || f === VAPOR_ALTA || f === VAPOR_BAIXA) a[GOTAS] = Math.max(a[GOTAS], oleo(i));
     return [...a, Math.min(1, a[2] * ferve), f === CONDENSANDO ? suave(1, 0.9, x) * suave(0.12, 0.45, x) : 0];
   });
 }
 
 /** A tabela que o motor lê, no mesmo lugar das de movimento: uma amostra a cada PASSO_ESCOAMENTO. */
-export function tabelasDoEscoamento(t: Tabela): readonly Movimento[] {
-  const p = aparenciaDoCaminho(t), total = Math.ceil((t.n * PASSO) / PASSO_ESCOAMENTO) + 1;
+export function tabelasDoEscoamento(t: Tabela, oleo?: OleoNoGas): readonly Movimento[] {
+  const p = aparenciaDoCaminho(t, oleo), total = Math.ceil((t.n * PASSO) / PASSO_ESCOAMENTO) + 1;
   return Array.from({ length: Math.ceil(total / AMOSTRAS) }, (_, k): Movimento => Object.freeze({
     peca: 'refrigerante',
     fidelidade: Object.freeze({
@@ -93,7 +99,7 @@ export interface EstadosDoCaminho {
 }
 
 const TEXTOS = Object.freeze({
-  quente: ['Vapor superaquecido, alta pressão', 'Só vapor quente, sem nenhuma gota. Saiu do compressor e ainda vai esfriar antes de condensar.'],
+  quente: ['Vapor superaquecido, alta pressão', 'Só vapor quente, sem gota de refrigerante; as gotinhas amarelas são óleo do compressor. Saiu do compressor e ainda vai esfriar antes de condensar.'],
   comecaCondensar: ['Condensação: começo', 'O vapor perde calor para o ar. O líquido se forma como uma película fina na parede do tubo.'],
   condensando: ['Condensação: vapor virando líquido', 'O líquido corre embaixo e o vapor em cima. O calor que sai é o da mudança de estado, então a temperatura quase não muda.'],
   ultimasBolhas: ['Condensação: últimas bolhas', 'Quase tudo já é líquido. As bolhas encolhem até sumir.'],
@@ -103,7 +109,7 @@ const TEXTOS = Object.freeze({
   fervendo: ['Evaporação: líquido fervendo', 'O líquido recebe o calor da câmara e forma bolhas. O calor muda o estado, então a temperatura quase não muda.'],
   ultimasGotas: ['Evaporação: últimas gotas', 'Sobram uma película fina e gotas soltas, que secam até virar só vapor.'],
   retorno: ['Líquido na sucção: perigo', 'A mistura não terminou de evaporar, e o líquido está indo para o compressor.'],
-  frio: ['Vapor superaquecido, baixa pressão', 'Só vapor. É assim que o refrigerante deve chegar ao compressor.'],
+  frio: ['Vapor superaquecido, baixa pressão', 'Só vapor, com um pouco de óleo voltando. É assim que o refrigerante deve chegar ao compressor.'],
 } as const);
 
 function textoDe(fase: number, x: number): keyof typeof TEXTOS {

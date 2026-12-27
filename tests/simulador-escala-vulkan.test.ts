@@ -13,9 +13,10 @@ import type { EscolhaCompressor } from '../src/ui/simulador/escala/telaEscala';
 import { elementoDoAlvo } from '../src/ui/simulador/canvas/alvosDoModelo';
 import type { IdAlvo } from '../src/ui/simulador/canvas/RefrigerationCanvas';
 import ATLAS from '../src/ui/simulador/native/atlasEscala.json';
-import { montarCenaEscala } from '../src/ui/simulador/native/cenaEscala';
+import { montarCenaEscala, tabelaDaCena } from '../src/ui/simulador/native/cenaEscala';
 import { codificarCena } from '../src/ui/simulador/native/cenaVulkan';
-import { PASSO_ESCOAMENTO } from '../src/ui/simulador/native/escoamentoCena';
+import { aparenciaDoCaminho, PASSO_ESCOAMENTO } from '../src/ui/simulador/native/escoamentoCena';
+import { PASSO } from '../src/ui/simulador/escala/conteudoEscala';
 import { cartaoDaPeca } from '../src/ui/simulador/native/inspecaoVulkan';
 import { OPCOES_PECAS, PECAS_PADRAO, type PecasOpcionais } from '../src/ui/simulador/native/pecasOpcionais';
 import { aplicarEscolha, estadoEmEscala, pedidoEmEscala, type EscalaVulkan } from '../src/ui/simulador/native/pedidoEscala';
@@ -228,7 +229,7 @@ describe('separador, acumulador e reservatório (só no Vulkan)', () => {
   it('o menu liga e desliga cada peça no desenho, no toque e no caminho; o tanque fica sempre', () => {
     for (const c of COMPRESSORES) for (const { pecas } of OPCOES_PECAS) {
       const x = cena('NORMAL', c, pecas), h = c === 'hermetico', { acumuladorSuccao: a, separadorOleo: s } = pecas;
-      expect(vasos(x).map((f) => f.cor2[0])).toEqual([...(s ? [0] : []), ...(a ? [1] : []), 2]);
+      expect(vasos(x).map((f) => f.cor2[0])).toEqual([...(s ? [0] : []), ...(a ? [1] : []), 2, ...(s ? [3] : [])]);  // 3: o óleo chegando ao compressor
       expect(partes(x).has('acumulador_succao')).toBe(a);
       expect(partes(x).has('separador_oleo')).toBe(s);
       for (const [id, x, trecho, ligada] of [['acumulador', noVaso('acumulador', 40, 0).x, 'succao', a], ['separador_oleo', noVaso('separador_oleo', 0, 0).x, 'descarga', s]] as const) {
@@ -236,6 +237,19 @@ describe('separador, acumulador e reservatório (só no Vulkan)', () => {
         // por dentro da peça, na coluna onde só ela leva o fluido
         expect(arranjoVulkan(1, pecas).tracadoDe(h).pontos.some((q) => q.trecho === trecho && Math.abs(q.x - x) < 5 && q.y > v.y + v.h * 0.7 && q.y < v.y + v.h * 0.9)).toBe(ligada);
       }
+    }
+  });
+
+  it('o óleo vai com o vapor seco: muito até o separador, pouco depois dele, e nunca muda o estado', () => {
+    for (const { pecas } of OPCOES_PECAS) {
+      const t = tabelaDaCena(estado('NORMAL', 'hermetico'), 'hermetico', 1, pecas), c = arranjoVulkan(1, pecas).caixaDoVaso('separador_oleo');
+      const GOTAS = 3, sem = aparenciaDoCaminho(t), x = cena('NORMAL', 'hermetico', pecas);
+      const gotas = x.movimentos.filter((m) => m.peca === 'refrigerante').flatMap((m) => m.amostras.filter((_, i) => i % 8 === GOTAS));
+      expect(gotas[2]).toBeGreaterThan(0.5);
+      const depois = Array.from(t.x).findIndex((v, i) => t.trecho[i] === 0 && v > c.x + c.w + 40 && t.y[i] < c.y);
+      if (pecas.separadorOleo && depois > 0) expect(gotas[Math.round((depois * PASSO) / PASSO_ESCOAMENTO)]).toBeLessThan(0.1);
+      expect(gotas[gotas.length - 2]).toBeLessThan(0.3);
+      expect(sem.every((a) => a.length === 8)).toBe(true);
     }
   });
 
