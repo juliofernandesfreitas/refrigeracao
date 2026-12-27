@@ -1105,4 +1105,5 @@ O proprietário autorizou só a análise documental e geométrica do Maneurop MT
 ## [Teste do 0.1.205 no aparelho] — 2026-12-27
 
 - **Relato do proprietário:** o desenho em Vulkan "abriu no quadro".
-- **Ainda sem relato:** rolagem da página, toque e cartão da peça, ida à tela cheia e volta, fluidez e calor.
+- **Depois:** "rolagem e toque ok".
+- **Ainda sem relato:** ida à tela cheia e volta, sair do app e voltar, e calor.
