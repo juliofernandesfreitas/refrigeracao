@@ -73,7 +73,7 @@ O modo Ao vivo no Vulkan segue **adiado sem data**.
 
 **2026-12-27, tela em pé:** só em "Fora de escala" ([`35`](./35-TELA-EM-PE.md)). Publicada e conferida no APK 0.1.204 (PR 195, `0f37d58`), autorizada ("Publicar o 0.1.204"); a autorização valeu só para ele. Sem teste em aparelho.
 
-**2026-12-27, Vulkan dentro da página e escolha em Ajustes:** ([`36`](./36-VULKAN-NA-PAGINA.md)). No Laboratório, o desenho em pé aparece no quadro do Canvas quando Vulkan é o escolhido; o cabeçalho de velocidade ficou menor. Publicado e conferido no APK 0.1.205 (PR 196, `60b13e9`), autorizado; a autorização valeu só para ele. **Sem teste em aparelho**: o próximo passo é ele conferir no S25 Ultra a abertura, a rolagem, os toques e o cartão.
+**2026-12-27, Vulkan dentro da página e escolha em Ajustes:** ([`36`](./36-VULKAN-NA-PAGINA.md)). No Laboratório, o desenho em pé aparece no quadro do Canvas quando Vulkan é o escolhido; o cabeçalho de velocidade ficou menor. Publicado e conferido no APK 0.1.205 (PR 196, `60b13e9`), autorizado; a autorização valeu só para ele. No aparelho do proprietário o desenho **abriu no quadro** (relato dele); rolagem, toques, cartão, tela cheia e calor seguem sem relato.
 
 ---
 
