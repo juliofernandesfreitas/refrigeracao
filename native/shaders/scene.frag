@@ -2,6 +2,15 @@
 #extension GL_GOOGLE_include_directive : require
 
 // Formas por distancia assinada (nitidas em qualquer zoom) e texto por atlas SDF.
+// Compilado uma vez por FAMILIA de forma (cmake/CompileShaders.cmake): com tudo num programa so, o driver Adreno 830
+// recusa a montagem (VK_ERROR_UNKNOWN). Peca nova = familia nova, aqui e em programOf (scene_renderer.cpp).
+#define BASICA 0      // tubos simples, caixas, letras, imagens, contorno e setas de calor
+#define COMPRESSOR 1
+#define REFRIGERANTE 2
+#define LINHA 3       // filtro secador e visor
+#define VALVULA 4     // valvula de expansao e bulbo
+#define VASO 5        // separador, acumulador e tanque de liquido
+#define SOLENOIDE 6
 layout(location = 0) in vec2 inWorld;
 layout(location = 1) in vec2 inUv;
 layout(location = 2) flat in vec4 inGeom;
@@ -139,12 +148,15 @@ vec3 fluido(vec3 color, float along, float lado, float raio, float comprimento, 
 #include "escoamento.glsl"
 #include "linha_liquido.glsl"
 
+#if FAMILIA == REFRIGERANTE
 /** O ponto do tubo em `u` (0 a 1 ao longo do pedaco) e `s` (lado). */
 vec4 trecho(float u, float s, float raio, float baixo, int marcas) {
     float mm = mix(inTrecho.x, inTrecho.y, u);
     return escoamento(mix(inExtra.x, inExtra.y, u), s, raio * 1000.0, baixo, mm, mm - inStyle.w * 1000.0,
                       (marcas & 262144) != 0, mix(inInicioA, inFimA, u), mix(inInicioB, inFimB, u));
 }
+
+#endif
 
 /** Hunting: a frente de evaporacao vai e volta. */
 vec3 hunting() {
@@ -165,6 +177,7 @@ vec4 reta(vec4 cor) { return cor.a > 0.0 ? vec4(cor.rgb / cor.a, cor.a) : vec4(0
 #include "solenoide.glsl"
 vec4 doAtlas(vec4 recorte, vec2 uv) { return texture(imagens, mix(recorte.xy, recorte.zw, uv)); }
 
+#if FAMILIA == COMPRESSOR
 /** Pecas do compressor hermetico animado: o mesmo desenho de escala/mtz80/sombreadores.ts, em milimetros. As imagens
  *  vem com a luz pronta; o giro, o gas na camara, o oleo e as particulas mudam a cada quadro. Gas e oleo ilustrativos. */
 vec4 compressor(int kind) {
@@ -268,6 +281,8 @@ vec4 compressor(int kind) {
     return vec4(mix(c, vec3(1.0), exp(-dot(brilho, brilho) * 7.0) * 0.75), (1.0 - smoothstep(0.55, 1.0, r)) * inColor.a);
 }
 
+#endif
+
 void main() {
     int kind = int(inMeta.x);
     int marks = int(inMeta.w);
@@ -277,12 +292,77 @@ void main() {
 
     if ((marks & (8388608 | 16777216 | 33554432)) != 0 && kind != 5 && textureSize(vasoCor, 0).x > 1) discard;
 
-    if (kind > 5) {
-        outColor = compressor(kind);
-        if (outColor.a <= 0.0) discard;
-        return;
+#if FAMILIA == COMPRESSOR
+    outColor = compressor(kind);
+    if (outColor.a <= 0.0) discard;
+#elif FAMILIA == LINHA
+    // filtro secador e visor (linha_liquido.glsl); a cor e o recorte levam o estado
+    float escala = inGeom.z * 1000.0 / 160.0;  // a forma cobre 320 mm da peca
+    li = Linha(inColor.r, inColor.g, inColor.b, inColor2.x, inColor2.y, inShape.z, inColor2.z > 0.5, inColor2.w > 0.5,
+               clamp((pc.camera.xy - inGeom.xy) * vec2(2.5, -2.5), -0.7, 0.7), 0.0, 1.0, 0.0, 0.0,
+               16.2 * pc.extra.x / escala);
+    vec2 q = (inWorld - inGeom.xy) * vec2(1000.0, -1000.0) / escala + vec2(128.0, 0.0);
+    outColor = linhaLiquido(q, escala, inShape.y > 0.5, pc.halo.rgb);
+    if (outColor.a <= 0.0) discard;
+#elif FAMILIA == VALVULA
+    // valvula de expansao ou bulbo (valvula.glsl)
+    bool noBulbo = inColor2.w > 0.5;
+    float escala = inShape.y;
+    vec2 q = (inWorld - inGeom.xy) * vec2(noBulbo ? 1000.0 : -1000.0, -1000.0) / escala + inShape.zw;  // a saida da valvula vai para a esquerda
+    float h = clamp(inColor2.x + inColor2.y * cos(TAU * pc.view.w / pc.hunt.z), 0.05, 1.0);
+    li.luz = clamp((pc.camera.xy - inGeom.xy) * vec2(2.5, -2.5), -0.7, 0.7);
+    li.raio = inExtra.x * pc.extra.x / escala;
+    vt = Vet(inColor.r, inColor.g, h, inColor.b + (h - inColor2.x) * 0.45, mod(pc.view.w * (0.35 + 1.1 * sqrt(inColor2.x)), 3600.0),
+             1000.0 / (pc.view.z * escala), inColor2.z > 0.5);
+    outColor = noBulbo ? bulbo(q) : valvula(q, pc.halo.rgb);
+    if (outColor.a <= 0.0) discard;
+#elif FAMILIA == VASO
+    // separador, acumulador ou tanque de liquido (vasos.glsl)
+    float escala = inShape.y;
+    vec2 q = (inWorld - inGeom.xy) * vec2(1000.0, -1000.0) / escala + inShape.zw;
+    li.luz = clamp((pc.camera.xy - inGeom.xy) * vec2(2.5, -2.5), -0.7, 0.7);
+    li.raio = inExtra.x * pc.extra.x / escala;
+    vt.ponto = 1000.0 / (pc.view.z * escala);
+    vs = Vaso(inColor.r, inColor.g, inColor.b, mod(pc.view.w, 3600.0), vt.ponto, inColor2.yz);
+    outColor = vaso(int(inColor2.x + 0.5), q, pc.halo.rgb);
+    if (outColor.a <= 0.0) discard;
+#elif FAMILIA == SOLENOIDE
+    // valvula solenoide (solenoide.glsl): em pe, com a bobina para a esquerda
+    float escala = inShape.y;
+    vec2 q = (inGeom.yx - inWorld.yx) * 1000.0 / escala + inShape.zw;
+    li.luz = clamp((pc.camera.xy - inGeom.xy) * vec2(2.5, -2.5), -0.7, 0.7);
+    li.raio = inExtra.x * pc.extra.x / escala;
+    vt.ponto = 1000.0 / (pc.view.z * escala);
+    vs = Vaso(inColor.r, inColor.g, 0.0, mod(pc.view.w, 3600.0), vt.ponto, vec2(0.0));
+    outColor = solenoide(q, pc.halo.rgb, inColor2.x, inColor2.y);
+    if (outColor.a <= 0.0) discard;
+#elif FAMILIA == REFRIGERANTE
+    // refrigerante de perto (escoamento.glsl)
+    vec2 rel = inWorld - inGeom.xy;
+    vec4 cor;
+    if (kind == 1) {
+        cor = tanque(rel * 1000.0, inGeom.zw * 1000.0, inMeta.y * 1000.0, inShape.y * 1000.0);
+    } else if (kind == 0) {
+        vec2 ab = inGeom.zw - inGeom.xy;
+        float comprimento = max(length(ab), 1e-6);
+        vec2 dir = ab / comprimento;
+        float x = dot(rel, dir), lado = dir.x * rel.y - dir.y * rel.x;
+        if (abs(lado) > inMeta.y + pixel) discard;
+        // Cada ponta e cortada na esquadria: os pedacos emendam sem gomo nem degrau no canto.
+        float x0 = inTrecho.z * lado, x1 = comprimento + inTrecho.w * lado, folga = 0.6 * pixel;
+        if (x < x0 - folga || x > x1 + folga) discard;
+        cor = trecho(clamp((x - x0) / max(x1 - x0, 1e-6), 0.0, 1.0), lado / inMeta.y, inMeta.y, dir.x, marks);
+    } else {
+        float raio = length(rel), vai = inExtra.y < inExtra.x ? -1.0 : 1.0;
+        if (abs(raio - inGeom.z) > inMeta.y + pixel) discard;
+        float a = mod(atan(rel.y, rel.x) - inShape.x - inShape.y * 0.5 + PI, TAU) - PI;
+        float u = a / inShape.y + 0.5, folga = 0.6 * pixel / (inShape.y * raio);
+        if (u < -folga || u > 1.0 + folga) discard;
+        cor = trecho(clamp(u, 0.0, 1.0), (inGeom.z - raio) / inMeta.y * vai, inMeta.y, -rel.y / raio * vai, marks);
     }
-
+    if (cor.a <= 0.0) discard;
+    outColor = cor;
+#else
     if (kind == 2) {
         float sd = texture(atlas, inUv).r;
         float aa = clamp(fwidth(sd) * 0.75, 1e-4, 0.25);
@@ -300,51 +380,6 @@ void main() {
             outColor = inColor;
             return;
         }
-        if ((marks & 524288) != 0) {  // filtro secador e visor (linha_liquido.glsl); a cor e o recorte levam o estado
-            float escala = inGeom.z * 1000.0 / 160.0;  // a forma cobre 320 mm da peca
-            li = Linha(inColor.r, inColor.g, inColor.b, inColor2.x, inColor2.y, inShape.z, inColor2.z > 0.5, inColor2.w > 0.5,
-                       clamp((pc.camera.xy - inGeom.xy) * vec2(2.5, -2.5), -0.7, 0.7), 0.0, 1.0, 0.0, 0.0,
-                       16.2 * pc.extra.x / escala);
-            vec2 q = (inWorld - inGeom.xy) * vec2(1000.0, -1000.0) / escala + vec2(128.0, 0.0);
-            outColor = linhaLiquido(q, escala, inShape.y > 0.5, pc.halo.rgb);
-            if (outColor.a <= 0.0) discard;
-            return;
-        }
-        if ((marks & 2097152) != 0) {  // valvula de expansao ou bulbo (valvula.glsl)
-            bool noBulbo = inColor2.w > 0.5;
-            float escala = inShape.y;
-            vec2 q = (inWorld - inGeom.xy) * vec2(noBulbo ? 1000.0 : -1000.0, -1000.0) / escala + inShape.zw;  // a saida da valvula vai para a esquerda
-            float h = clamp(inColor2.x + inColor2.y * cos(TAU * pc.view.w / pc.hunt.z), 0.05, 1.0);
-            li.luz = clamp((pc.camera.xy - inGeom.xy) * vec2(2.5, -2.5), -0.7, 0.7);
-            li.raio = inExtra.x * pc.extra.x / escala;
-            vt = Vet(inColor.r, inColor.g, h, inColor.b + (h - inColor2.x) * 0.45, mod(pc.view.w * (0.35 + 1.1 * sqrt(inColor2.x)), 3600.0),
-                     1000.0 / (pc.view.z * escala), inColor2.z > 0.5);
-            outColor = noBulbo ? bulbo(q) : valvula(q, pc.halo.rgb);
-            if (outColor.a <= 0.0) discard;
-            return;
-        }
-        if ((marks & (8388608 | 16777216)) != 0) {  // separador, acumulador ou tanque de liquido (vasos.glsl)
-            float escala = inShape.y;
-            vec2 q = (inWorld - inGeom.xy) * vec2(1000.0, -1000.0) / escala + inShape.zw;
-            li.luz = clamp((pc.camera.xy - inGeom.xy) * vec2(2.5, -2.5), -0.7, 0.7);
-            li.raio = inExtra.x * pc.extra.x / escala;
-            vt.ponto = 1000.0 / (pc.view.z * escala);
-            vs = Vaso(inColor.r, inColor.g, inColor.b, mod(pc.view.w, 3600.0), vt.ponto, inColor2.yz);
-            outColor = vaso(int(inColor2.x + 0.5), q, pc.halo.rgb);
-            if (outColor.a <= 0.0) discard;
-            return;
-        }
-        if ((marks & 33554432) != 0) {  // valvula solenoide (solenoide.glsl): em pe, com a bobina para a esquerda
-            float escala = inShape.y;
-            vec2 q = (inGeom.yx - inWorld.yx) * 1000.0 / escala + inShape.zw;
-            li.luz = clamp((pc.camera.xy - inGeom.xy) * vec2(2.5, -2.5), -0.7, 0.7);
-            li.raio = inExtra.x * pc.extra.x / escala;
-            vt.ponto = 1000.0 / (pc.view.z * escala);
-            vs = Vaso(inColor.r, inColor.g, 0.0, mod(pc.view.w, 3600.0), vt.ponto, vec2(0.0));
-            outColor = solenoide(q, pc.halo.rgb, inColor2.x, inColor2.y);
-            if (outColor.a <= 0.0) discard;
-            return;
-        }
         vec4 pixelDaImagem = texture(imagens, inUv);
         float alpha = pixelDaImagem.a * inColor.a;
         if (alpha <= 0.0) discard;
@@ -353,33 +388,6 @@ void main() {
         return;
     }
 
-    if ((marks & 32768) != 0) {  // refrigerante de perto (escoamento.glsl)
-        vec2 rel = inWorld - inGeom.xy;
-        vec4 cor;
-        if (kind == 1) {
-            cor = tanque(rel * 1000.0, inGeom.zw * 1000.0, inMeta.y * 1000.0, inShape.y * 1000.0);
-        } else if (kind == 0) {
-            vec2 ab = inGeom.zw - inGeom.xy;
-            float comprimento = max(length(ab), 1e-6);
-            vec2 dir = ab / comprimento;
-            float x = dot(rel, dir), lado = dir.x * rel.y - dir.y * rel.x;
-            if (abs(lado) > inMeta.y + pixel) discard;
-            // Cada ponta e cortada na esquadria: os pedacos emendam sem gomo nem degrau no canto.
-            float x0 = inTrecho.z * lado, x1 = comprimento + inTrecho.w * lado, folga = 0.6 * pixel;
-            if (x < x0 - folga || x > x1 + folga) discard;
-            cor = trecho(clamp((x - x0) / max(x1 - x0, 1e-6), 0.0, 1.0), lado / inMeta.y, inMeta.y, dir.x, marks);
-        } else {
-            float raio = length(rel), vai = inExtra.y < inExtra.x ? -1.0 : 1.0;
-            if (abs(raio - inGeom.z) > inMeta.y + pixel) discard;
-            float a = mod(atan(rel.y, rel.x) - inShape.x - inShape.y * 0.5 + PI, TAU) - PI;
-            float u = a / inShape.y + 0.5, folga = 0.6 * pixel / (inShape.y * raio);
-            if (u < -folga || u > 1.0 + folga) discard;
-            cor = trecho(clamp(u, 0.0, 1.0), (inGeom.z - raio) / inMeta.y * vai, inMeta.y, -rel.y / raio * vai, marks);
-        }
-        if (cor.a <= 0.0) discard;
-        outColor = cor;
-        return;
-    }
     if ((marks & 65536) != 0) {  // calor: seta que sai do tubo ou entra nele; inShape.y = sentido
         vec2 ab = inGeom.zw - inGeom.xy, dir = normalize(ab), rel = inWorld - inGeom.xy;
         float fim = length(ab);
@@ -463,4 +471,5 @@ void main() {
     float alpha = clamp(0.5 - d / aa, 0.0, 1.0);
     if (alpha <= 0.0) discard;
     outColor = vec4(color, alpha * opacity);
+#endif
 }

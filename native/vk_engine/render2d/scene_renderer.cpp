@@ -139,6 +139,21 @@ VkClearColorValue SceneRenderer::clearColor() const {
 
 std::uint32_t SceneRenderer::pushSize() const { return sizeof(Push); }
 
+/** As familias de scene.frag, na mesma ordem. */
+std::uint32_t SceneRenderer::programOf(const void* instance) const {
+    enum : std::uint32_t { kBasic, kCompressor, kRefrigerant, kLiquidLine, kValve, kVessel, kSolenoid };
+    const Shape& shape = *static_cast<const Shape*>(instance);
+    const int kind = static_cast<int>(shape.kind), marks = static_cast<int>(shape.flags);
+    if (kind > 5) return kCompressor;
+    if (kind == 2) return kBasic;
+    if (kind != 5) return (marks & 32768) != 0 ? kRefrigerant : kBasic;
+    if ((marks & 1024) != 0) return kBasic;
+    if ((marks & 524288) != 0) return kLiquidLine;
+    if ((marks & 2097152) != 0) return kValve;
+    if ((marks & (8388608 | 16777216)) != 0) return kVessel;
+    return (marks & 33554432) != 0 ? kSolenoid : kBasic;
+}
+
 std::uint32_t SceneRenderer::pushConstants(const Frame& frame, void* out) const {
     const Push push{{frame.preRotation[0], frame.preRotation[1], frame.preRotation[2], frame.preRotation[3]},
                     {frame.logicalWidth, frame.logicalHeight, frame.scale, frame.timeSeconds},

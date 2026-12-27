@@ -350,6 +350,22 @@ void testDestaque(rhi::Context& context, const test::Shaders& shaders) {
 
 }  // namespace
 
+/** O driver Adreno 830 recusou o programa unico de 638 kB: cada familia fica num programa pequeno. */
+void testSplitPrograms(const test::Shaders& shaders) {
+    const std::span<const std::uint32_t> all = shaders.view().frag;
+    const auto programs = render2d::splitModules(all);
+    CHECK(programs.size() == 7);
+    std::size_t words = 0;
+    for (const auto& program : programs) {
+        CHECK(program.size_bytes() <= 300000);
+        words += program.size();
+    }
+    CHECK(words == all.size());
+    CHECK(!programs.empty() && render2d::splitModules(all.first(programs[0].size() + 3)).empty());  // cortado
+    CHECK(render2d::splitModules(all.subspan(1)).empty());
+    CHECK(render2d::splitModules({}).empty());
+}
+
 int main(int argc, char** argv) {
     std::atomic<std::uint32_t> messages{0};
     std::string error;
@@ -440,6 +456,7 @@ int main(int argc, char** argv) {
         camera.zoomAt(4.0F, kW * 0.5F, kH * 0.2F);
         dump(draw(target, VK_SURFACE_TRANSFORM_IDENTITY_BIT_KHR, 0.0F), name + "-zoom");
     }
+    testSplitPrograms(shaders);
     testMovimentos(*context, shaders);
     testFormasEMateriais(*context, shaders);
     testTrocaDeCena(*context, shaders, scene);

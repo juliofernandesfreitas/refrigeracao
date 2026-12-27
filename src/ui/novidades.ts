@@ -15,6 +15,15 @@ export interface Novidade {
 
 export const NOVIDADES: readonly Novidade[] = [
   {
+    id: '2026-12-27 00:00',
+    versao: '0.1.201',
+    titulo: 'Simulador em Vulkan: corrigida a causa que o diagnóstico mostrou',
+    itens: [
+      'A placa de vídeo do celular recusava o desenho porque todas as peças iam num programa só, grande demais. Agora cada tipo de peça tem o seu.',
+      'O desenho não muda. Precisa do APK novo.',
+    ],
+  },
+  {
     id: '2026-12-26 23:00',
     versao: '0.1.200',
     titulo: 'O app instala a própria atualização, e o simulador diz por que não abriu',
