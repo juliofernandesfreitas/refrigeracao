@@ -1038,3 +1038,14 @@ O proprietário autorizou só a análise documental e geométrica do Maneurop MT
 - **Verificado:** sólidos válidos; contatos virando nos pontos previstos (KP5 em 24 e 20 bar no exemplo; ACB em 26,5 e 18 bar) no navegador, em tela larga e de celular; `npm test`.
 - **Não verificado:** S25 Ultra; forças, cursos reais e tolerâncias.
 - **Próximo passo:** avaliação do proprietário e o resto do pedido; depois, integrar ao motor Vulkan (exige APK novo e autorização).
+
+---
+
+## [Pressostatos KP5 e ACB no simulador] — 2026-12-27
+
+- **Pedido:** "Levar ao simulador": KP5 no lugar da caixa "A", ACB na descarga perto do compressor e compressor parando no desarme. Só na branch, sem merge e sem APK.
+- **O que mudou:** os dois pressostatos no motor Vulkan, em "Fora de escala"; regulador de pressão no cartão e nos Ajustes; parada do compressor, do fluido e do ventilador do condensador; aviso com atalho para religar. Detalhes no [`34`](./34-PRESSOSTATOS.md) §8. Entrada 0.1.203 em `novidades.ts`.
+- **O que não mudou:** Canvas 2D, BCCT e as opções em escala (exceto que o ventilador da evaporadora ganhou relógio próprio, sem efeito visível nelas).
+- **Verificado:** vitest 716 + 706; Kotlin com os 6 testes novos; APK de verificação compilado e não publicado; os 10 testes do motor. O de recuperação falhou uma vez, com outra compilação rodando junto, e passou nas duas repetições. Maior programa de desenho: 249 kB (limite 300 kB).
+- **Não verificado:** aparelho real, desempenho e as telas nativas em funcionamento.
+- **Próximo passo:** o proprietário avaliar as imagens e autorizar, se quiser, a publicação do 0.1.203; completar o pedido dos pressostatos.

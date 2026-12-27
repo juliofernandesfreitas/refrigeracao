@@ -1,6 +1,7 @@
 #include "render2d/scene_renderer.hpp"
 
 #include <algorithm>
+#include <cmath>
 #include <cstddef>
 #include <cstring>
 
@@ -19,6 +20,7 @@ struct Push {
     float halo[4];
     float hunt[4];
     float extra[4];
+    float press[4];
 };
 static_assert(sizeof(Push) <= Renderer::kMaxPushBytes);
 static_assert(sizeof(kFonteSdfAtlas) == static_cast<std::size_t>(fonte::kLargura) * fonte::kAltura);
@@ -84,7 +86,8 @@ bool SceneRenderer::createPictures() {
     static constexpr std::uint8_t kNothing[4] = {};
     Texture colors{VK_IMAGE_TYPE_2D,       VK_IMAGE_VIEW_TYPE_2D, VK_FORMAT_R8G8B8A8_UNORM, 1, 1, kNothing,
                    VK_SAMPLER_ADDRESS_MODE_CLAMP_TO_EDGE};
-    Texture lineColors = colors, lineData = colors, lineField = colors, valveColors = colors, valveField = colors, vesselColors = colors, vesselField = colors;
+    Texture lineColors = colors, lineData = colors, lineField = colors, valveColors = colors, valveField = colors, vesselColors = colors, vesselField = colors,
+            switches = colors;
     Texture ids = colors;
     ids.format = VK_FORMAT_R8_UNORM;
     ids.pixels = std::span<const std::uint8_t>(kNothing, 1);
@@ -127,10 +130,15 @@ bool SceneRenderer::createPictures() {
             return true;
         };
         if (!cut(atlas->valve, valveColors, valveField) || !cut(atlas->vessels, vesselColors, vesselField)) return false;
+        if (const ColorPicture* p = atlas->pressureSwitches ? &*atlas->pressureSwitches : nullptr) {
+            if (std::max(p->width, p->height) > limit) return false;
+            fill(switches, p->width, p->height, p->rgba);
+            switches.mips = true;
+        }
     }
     return createPicture(0, colors) && createPicture(1, ids) && createPicture(2, lineColors) && createPicture(3, lineData) &&
            createPicture(4, lineField) && createPicture(5, valveColors) && createPicture(6, valveField) &&
-           createPicture(7, vesselColors) && createPicture(8, vesselField);
+           createPicture(7, vesselColors) && createPicture(8, vesselField) && createPicture(9, switches);
 }
 
 VkClearColorValue SceneRenderer::clearColor() const {
@@ -141,7 +149,7 @@ std::uint32_t SceneRenderer::pushSize() const { return sizeof(Push); }
 
 /** As familias de scene.frag, na mesma ordem. */
 std::uint32_t SceneRenderer::programOf(const void* instance) const {
-    enum : std::uint32_t { kBasic, kCompressor, kRefrigerant, kLiquidLine, kValve, kVessel, kSolenoid };
+    enum : std::uint32_t { kBasic, kCompressor, kRefrigerant, kLiquidLine, kValve, kVessel, kSolenoid, kPressureSwitch };
     const Shape& shape = *static_cast<const Shape*>(instance);
     const int kind = static_cast<int>(shape.kind), marks = static_cast<int>(shape.flags);
     if (kind > 5) return kCompressor;
@@ -151,7 +159,8 @@ std::uint32_t SceneRenderer::programOf(const void* instance) const {
     if ((marks & 524288) != 0) return kLiquidLine;
     if ((marks & 2097152) != 0) return kValve;
     if ((marks & (8388608 | 16777216)) != 0) return kVessel;
-    return (marks & 33554432) != 0 ? kSolenoid : kBasic;
+    if ((marks & 33554432) != 0) return kSolenoid;
+    return (marks & 67108864) != 0 ? kPressureSwitch : kBasic;
 }
 
 std::uint32_t SceneRenderer::pushConstants(const Frame& frame, void* out) const {
@@ -160,7 +169,9 @@ std::uint32_t SceneRenderer::pushConstants(const Frame& frame, void* out) const 
                     {frame.center.x, frame.center.y, scene_.pulsePeriod, frame.zoom},
                     {scene_.halo[0], scene_.halo[1], scene_.halo[2], scene_.halo[3]},
                     {scene_.huntEnd, scene_.huntAmplitude, scene_.huntAmplitude != 0.0F ? scene_.huntPeriod : 1.0F, mechanismTime_},
-                    {flow_.tubes, flow_.heat, flow_.markX, flow_.markY}};
+                    {flow_.tubes, flow_.heat, flow_.markX, flow_.markY},
+                    {pressure_.bar, std::round(pressure_.cutOut * 10.0F) * 100.0F + std::round(pressure_.differential * 10.0F),
+                     std::round(pressure_.main * 1000.0F) * 1001.0F + std::round(pressure_.compact * 1000.0F), pressure_.fanLead}};
     std::memcpy(out, &push, sizeof(push));
     return sizeof(push);
 }

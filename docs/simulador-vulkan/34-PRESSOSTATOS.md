@@ -1,6 +1,6 @@
 # 34 — Pressostatos de alta: KP5 e ACB
 
-**Situação (2026-12-27):** inventário feito e **prévia interativa pronta, fora do app** (§7). O motor Vulkan não mudou. O pedido chegou com a seção 1 (documentação) e parece interrompido; as demais seções aguardam o proprietário.
+**Situação (2026-12-27):** os dois estão **no motor Vulkan, na branch** (§8), por ordem do proprietário ("Levar ao simulador"). Sem merge, sem APK e sem teste em aparelho. O pedido chegou com a seção 1 (documentação) e parece interrompido; as demais seções aguardam o proprietário.
 
 ## 1. Pedido
 
@@ -58,8 +58,10 @@ Dois componentes para o simulador Vulkan, no mesmo padrão dos demais: **Danfoss
 ## 5. Decisões do proprietário
 
 1. **Pressão que aciona o contato: decidido, regulador de pressão** ("Regulador de pressão", 2026-12-27), sem mexer na BCCT. A pressão calculada pelo cenário ficou de fora; exigiria regra aprovada e com teste.
-2. **Onde ficam (em aberto).** Recomendado: KP5 no lugar da caixa "A" e ACB na linha de descarga, junto ao compressor, como segunda proteção.
-3. **Efeito no circuito (em aberto).** Se o desarme para o compressor no desenho ou só mostra o contato abrindo.
+2. **Onde ficam: decidido.** KP5 no lugar da caixa "A" e ACB na linha de descarga, perto do compressor.
+3. **Efeito no circuito: decidido.** O desarme para o compressor no desenho.
+
+As duas últimas vêm da resposta "Levar ao simulador" (2026-12-27) à proposta com esses pontos, só na branch.
 
 ## 6. Regras
 
@@ -84,3 +86,34 @@ Código em `modelagem/pressostatos/`: `pecas.py` (sólidos próprios, com a orig
 | KP5 em 24 bar com diferencial de 4 bar | Exemplo; não é recomendação de regulagem |
 
 **Limitações:** não calcula força de mola, de fole nem de diafragma. O regulador manda na pressão: ela não cai sozinha quando o compressor para. As tolerâncias dos pontos não são simuladas.
+
+## 8. No simulador
+
+**Onde aparece:** só no Vulkan e só em "Fora de escala". Nas opções em escala continua a caixa "A", porque o proprietário pediu para deixá-las quietas e falta espaço ali. O pressostato de baixa segue como caixa "B". O Canvas 2D e a BCCT não mudaram.
+
+**O que faz**
+
+- De longe, a vista externa; ao aproximar, o corte com as peças móveis da §7. Na tampa do KP5, os ponteiros seguem a regulagem.
+- Tocar num deles abre o cartão com o regulador de pressão (0 a 35 bar, começa em 14) e o estado do contato; no KP5, também o desarme e o diferencial. O regulador está também em Ajustes, e "Voltar ao padrão" o restaura.
+- Qualquer um aberto para o compressor, o fluido e o ventilador do condensador. O da evaporadora continua.
+- Um aviso no alto diz quem abriu; o toque nele baixa a pressão até religar.
+
+**Proposto por nós, a confirmar pelo proprietário:** o ventilador da evaporadora continuar e o do condensador parar junto com o compressor.
+
+**Partes do código**
+
+| Parte | Arquivo |
+|---|---|
+| Imagens (2400 × 2144, 230 kB; cerca de 27 MB na placa de vídeo) | `modelagem/pressostatos/motor.py` → `camara-fria-pressostatos.webp` e `native/shaders/pressostatos_atlas.glsl` |
+| Desenho e movimento | `native/shaders/pressostatos.glsl`, família 7 de `scene.frag` (32 kB) |
+| Estalo e parada | `Engine::setPressure`, `Mechanism::setRunning` |
+| Regra dos contatos, com memória | `RegulagemPressao.kt` (testada em `RegulagemPressaoTest.kt`) |
+| Regulador e aviso | `ReguladorView.kt`, `ControlesEscala.kt` |
+| Limites, exemplo de regulagem e textos | `src/ui/simulador/native/pressostatos.ts` |
+| Lugar no desenho | `pressostatosDe` em `arranjoVulkan.ts` |
+
+**Limitações:** as da §7 valem aqui. A cor e as etapas do refrigerante são do cenário e não mudam com o regulador; parado, o fluido congela, sem equalizar as pressões.
+
+**Verificado:** testes de TypeScript, Kotlin e do motor (contagens no [`08`](./08-HISTORICO-ALTERACOES.md)); imagens do motor com os contatos fechados e abertos; as montagens com e sem peças opcionais, sem sobreposição.
+
+**Não verificado:** nada no S25 Ultra. As telas nativas (regulador, aviso, ajustes) compilam, mas não foram vistas em funcionamento.

@@ -17,10 +17,11 @@ import {
   LARGURA_TUBO, alertasEscala, alvosEscala, caixasDaLinha, rotulosEscala, setasDe as setasDoCanvas, type AlertaEscala, type RotuloEscala,
 } from '../escala/conteudoEscala';
 import { PECAS_PADRAO, idDasPecas, type PecasOpcionais } from './pecasOpcionais';
+import { PECA_ACB } from './pressostatos';
 
 const p = (x: number, y: number): Ponto => ({ x, y });
 /** Rótulos no lugar novo; os do filtro e do visor somem ao aproximar, porque o corte aparece ali. */
-export const LONGE: ReadonlySet<string> = new Set(['Compressor', 'Filtro secador', 'Visor', 'VET', 'Bulbo', 'Tanque de líquido', 'Separador', 'Acumulador', 'Solenoide']);
+export const LONGE: ReadonlySet<string> = new Set(['Compressor', 'Filtro secador', 'Visor', 'VET', 'Bulbo', 'Tanque de líquido', 'Separador', 'Acumulador', 'Solenoide', 'KP5', 'ACB']);
 /**
  * O que a válvula mostra em cada cenário, sem unidade. `abertura` e `oscila`: as mesmas do Canvas 2D (aberturaVET).
  * `calor` do bulbo: o que equilibra carga = equalização + mola nessa abertura (0,125 + 0,2·h) / 0,45, como na prévia (29 §6).
@@ -197,6 +198,28 @@ function criarArranjoVulkan(tamanho: TamanhoTrocadores, pecas: PecasOpcionais) {
     return { caixa: arranjo.PECAS[id], tomada: arranjo.tomadaDoPressostato(id, hermetico) };
   }
 
+  /**
+   * Pressostatos de alta do desenho "Fora de escala" (34): o KP5 no lugar da caixa "A" e o ACB na descarga, perto do
+   * compressor. `centro`, `meia` e `corpo` em mm da peça (z para cima); `tubo`: altura do tubo onde cada um está ligado.
+   */
+  function pressostatosDe(hermetico: boolean) {
+    const descarga = tracadoDe(hermetico).pontos.filter((q) => q.trecho === 'descarga');
+    const alturaDoTubo = (x: number, vale: (y: number) => boolean) => descarga.filter((q) => vale(q.y)).reduce((a, b) => (Math.abs(b.x - x) < Math.abs(a.x - x) ? b : a)).y;
+    const por = (id: string, escala: number, x: number, y: number, eixo: number, base: number, centro: Ponto, meia: Ponto, corpo: readonly [number, number, number, number]) => {
+      const zero = p(x - eixo * escala, y - 17 + base * escala);
+      const [x0, x1, z0, z1] = corpo;
+      return Object.freeze({
+        id, escala, tubo: p(x, y), centro, meia, lugar: p(zero.x + centro.x * escala, zero.y - centro.y * escala),
+        caixa: ret(zero.x + x0 * escala, zero.y - z1 * escala, (x1 - x0) * escala, (z1 - z0) * escala),
+      });
+    };
+    const xKp5 = 1560, xAcb = hermetico ? 1225 : 1170;
+    return Object.freeze({
+      kp5: por('pressostato_alta', 1.6, xKp5, alturaDoTubo(xKp5, () => true), 24.5, -28.6, p(42, 20), p(46, 54), [0, 84, -28.6, 70.5]),
+      acb: por(PECA_ACB, 1.6, xAcb, alturaDoTubo(xAcb, (y) => (hermetico ? y === CONEXAO.descarga.y : y < CORPO.semi.y)), 0, 0, p(0, 31.5), p(16, 34.5), [-12, 12, 0, 66]),
+    });
+  }
+
   /** Caixas das peças; a segunda de cada uma é o corte, para o toque enquadrar as duas vistas. */
   const caixaDaPeca = (c: Ponto, meia: number, cima: number, baixo: number): readonly Retangulo[] => [Y, LINHA_LIQUIDO.corte].map((y) => (
     ret(c.x - meia, y - cima, 2 * meia, cima + baixo)));
@@ -225,6 +248,7 @@ function criarArranjoVulkan(tamanho: TamanhoTrocadores, pecas: PecasOpcionais) {
     const a = alvosEscala(hermetico, linha, sondasDe(hermetico), arranjo), tubos = ['linha_liquido', 'linha_succao', 'linha_descarga'];
     const em = (id: AlvoToque['id'], caixas: readonly Retangulo[]) => caixas.map((caixa) => ({ id, caixa }));
     return a.filter((x) => !tubos.includes(x.id)).flatMap((x) => {
+      if (fora && x.id === 'pressostato_alta') return em(x.id, [pressostatosDe(hermetico).kp5.caixa]);
       if (x.id === 'pressostato_alta' || x.id === 'pressostato_baixa') return em(x.id, [pressostatoDe(x.id, hermetico).caixa]);
       return em(x.id, x.id === 'tanque_liquido' ? [caixaDoVaso(x.id)] : CAIXAS[x.id] ?? [x.caixa]);
     }).concat(
@@ -257,13 +281,18 @@ function criarArranjoVulkan(tamanho: TamanhoTrocadores, pecas: PecasOpcionais) {
       ...(q.texto === 'Compressor' && hermetico && fora ? { x: EIXO, y: 1072 - dy, k: 0.96 } : {}),
       ...(q.texto === 'Compressor' && hermetico && !fora && pecas.separadorOleo ? { x: 838, y: 1092 - dy, k: 0.96 } : {}),
     })).filter((q) => q.texto !== 'Pressostatos' || !pecas.acumuladorSuccao);  // o tubo passa onde ficava o nome; as letras A e B continuam
+    if (fora && x[2].pecas.some((q) => q.id === 'pressostato_alta')) {
+      const { kp5, acb } = pressostatosDe(hermetico);
+      r.push({ texto: 'KP5', x: kp5.caixa.x + kp5.caixa.w + 16, y: kp5.caixa.y + 62, lado: 'left', k: 0.78 },
+        hermetico ? { texto: 'ACB', x: acb.tubo.x, y: acb.caixa.y - 26, lado: 'center', k: 0.78 } : { texto: 'ACB', x: acb.caixa.x - 14, y: acb.caixa.y + 50, lado: 'right', k: 0.78 });
+    }
     if (pecas.separadorOleo) r.push({ texto: 'Separador', ...(fora ? { x: 1555, y: 1300 - dy, lado: 'left' } : { x: desce ? 1245 : 1237, y: (desce ? 988 : 1058) - dy, lado: 'center' }), k: 0.78 });
     if (pecas.acumuladorSuccao) r.push({ texto: 'Acumulador', ...(hermetico ? p(292, 1330 - dy) : p(380, 1425 - dy)), lado: 'left', k: 0.84 });
     return r;
   }
 
   return Object.freeze({
-    ...arranjo, fora, larguraTubo, PESCADOR, LINHA_LIQUIDO, FILTRO, VISOR, VALVULA, BULBO, SOLENOIDE, VASOS, noVaso, caixaDoVaso, pressostatoDe, tubosFinosDe, tracadoDe, setasDe, sondasDe,
+    ...arranjo, fora, larguraTubo, PESCADOR, LINHA_LIQUIDO, FILTRO, VISOR, VALVULA, BULBO, SOLENOIDE, VASOS, noVaso, caixaDoVaso, pressostatoDe, pressostatosDe, tubosFinosDe, tracadoDe, setasDe, sondasDe,
     alvosDe, alvosDosAlertas, alertasDe, rotulosDe,
   });
 }

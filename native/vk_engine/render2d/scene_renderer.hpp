@@ -23,6 +23,7 @@ public:
     void animate(std::uint32_t slot, std::span<const Shape> shapes, float mechanismTime);
     /** Grossura dos tubos, setas de calor e ponto acompanhado, na tela em escala. Antes de record(). */
     void setFlow(const FlowLook& flow) { flow_ = flow; }
+    void setPressure(const PressureLook& pressure) { pressure_ = pressure; }
     [[nodiscard]] Point2 worldSize() const override { return {scene_.width, scene_.height}; }
 
 private:
@@ -36,6 +37,7 @@ private:
     Scene scene_;
     float mechanismTime_ = 0.0F;
     FlowLook flow_;
+    PressureLook pressure_;
 };
 
 }  // namespace refsim::render2d

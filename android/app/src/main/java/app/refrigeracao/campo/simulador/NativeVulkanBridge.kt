@@ -159,6 +159,11 @@ object NativeVulkanBridge {
     @JvmStatic
     external fun nativePocSetMechanism(handle: Long, turnsPerSecond: Float, gas: Boolean, oil: Boolean)
 
+    /** Regulador dos pressostatos de alta (bar) e se cada contato esta aberto: qualquer um aberto para o compressor. */
+    @Keep
+    @JvmStatic
+    external fun nativePocSetPressure(handle: Long, bar: Float, cutOut: Float, differential: Float, mainOpen: Boolean, compactOpen: Boolean)
+
     /** Grossura dos tubos na cena em escala: 1 = medida real. */
     @Keep
     @JvmStatic

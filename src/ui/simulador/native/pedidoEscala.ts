@@ -11,6 +11,7 @@ import { montarCenaEscala, tabelaDaCena } from './cenaEscala';
 import { codificarCena, paraBase64 } from './cenaVulkan';
 import { estadosDoCaminho } from './escoamentoCena';
 import { OPCOES_PECAS, idDasPecas, type PecasOpcionais } from './pecasOpcionais';
+import { PECA_ACB, REGULADOR } from './pressostatos';
 import type { EstadosVulkan, MenuVulkan, PedidoSimuladorVulkan } from './ponteVulkan';
 
 export const COMPRESSORES_EM_ESCALA = Object.freeze([
@@ -98,6 +99,7 @@ export function pedidoEmEscala(estado: CircuitDiagramState, acessorios: Acessori
       states: estadosEmEscala(estado, escala.compressor, escala.tamanho, escala.pecas),
       parts: barraDePecas(estado, acessorios, escala.compressor, escala.tamanho, escala.pecas),
       map: mapaDoCircuito(estado, escala.compressor, escala.tamanho, escala.pecas),
+      ...(cena.partes.includes(PECA_ACB) ? { regulator: REGULADOR } : {}),
     },
   };
 }

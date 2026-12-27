@@ -15,6 +15,18 @@ export interface Novidade {
 
 export const NOVIDADES: readonly Novidade[] = [
   {
+    id: '2026-12-27 12:00',
+    versao: '0.1.203',
+    titulo: 'Simulador em Vulkan: pressostatos de alta KP5 e ACB',
+    itens: [
+      'No desenho "Fora de escala", o KP5 entra no lugar da caixa "A" e o ACB (tipo cebolinha) fica na descarga, perto do compressor.',
+      'De perto, abrem em corte: fole, molas, braço e contatos do KP5; diafragma, eixo e contato do ACB.',
+      'Toque num deles para regular a pressão de alta e ver o contato abrir e fechar. No KP5 dá para mudar o desarme e o diferencial.',
+      'Quando um abre, o compressor, o fluido e o ventilador do condensador param. Baixe a pressão até o rearme, ou toque no aviso, para religar.',
+      'A pressão é a do regulador, não a do cenário. Precisa do APK novo.',
+    ],
+  },
+  {
     id: '2026-12-27 01:00',
     versao: '0.1.202',
     titulo: 'Simulador em Vulkan: jato na válvula, óleo circulando e desenho "Fora de escala"',

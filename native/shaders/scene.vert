@@ -21,6 +21,7 @@ layout(push_constant) uniform Push {
     vec4 halo;
     vec4 hunt;    // fim, amplitude, periodo, relogio do compressor animado
     vec4 extra;   // grossura dos tubos, setas de calor (0 a 1), ponto acompanhado (x negativo = nenhum)
+    vec4 press;   // regulador de pressao; w = quanto o ventilador da evaporadora esta a frente do relogio
 } pc;
 
 layout(location = 0) out vec2 outWorld;
@@ -210,7 +211,7 @@ void main() {
     if (kind != 2) {
         if (inMove.x > 0.5) animar(kind, geom, shape, cor);
         if ((marcas & PERCURSO) != 0 && kind != IMAGEM) percorrer(kind, geom, shape, cor, oculto);
-        if ((marcas & GIRA) != 0) girar(kind, geom, shape, inExtra.zw, pc.view.w * inExtra.x);  // em torno de f
+        if ((marcas & GIRA) != 0) girar(kind, geom, shape, inExtra.zw, (pc.view.w + (inExtra.y > 0.5 ? pc.press.w : 0.0)) * inExtra.x);  // em torno de f
     }
     vec4 meta = inMeta;
     if ((marcas & TELA) != 0) meta.yz *= min(pc.view.x, pc.view.y) / pc.view.z;  // igual em qualquer zoom

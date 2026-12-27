@@ -20,7 +20,7 @@ function(refsim_compile_shaders target out_dir)
         # (o motor separa: splitModules em renderer.cpp).
         set(_families 0)
         if(name STREQUAL "scene.frag")
-            set(_families 0 1 2 3 4 5 6)
+            set(_families 0 1 2 3 4 5 6 7)
         endif()
         set(_parts)
         set(_compile)

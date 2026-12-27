@@ -169,6 +169,12 @@ public:
     /** Compressor em movimento da cena em escala: voltas por segundo (mechanism::kMinSpeed a kMaxSpeed) e o que se
      *  mostra dele. O fluido e os ventiladores acompanham. Thread dos gestos. */
     void setMechanism(float turnsPerSecond, bool gas, bool oil);
+    /**
+     * Regulador de pressao dos pressostatos de alta: pressao e ajustes do KP5 em bar, e se cada contato esta aberto (quem
+     * decide e a interface). Qualquer um aberto para o compressor e o fluido; o ventilador da evaporadora continua. Thread
+     * dos gestos.
+     */
+    void setPressure(float bar, float cutOut, float differential, bool mainOpen, bool compactOpen);
     /** Grossura dos tubos na cena em escala (render2d::kMinTubes a kMaxTubes). Thread dos gestos. */
     void setTubes(float scale);
     /**
@@ -203,7 +209,7 @@ public:
 private:
     using Clock = std::chrono::steady_clock;
     struct Input {
-        enum class Kind : std::uint8_t { Transform, Fling, Stop, DoubleTap, Reset, Tap, Deselect, Select, Swipe, Opacity, Mechanism, Tubes, Flow };
+        enum class Kind : std::uint8_t { Transform, Fling, Stop, DoubleTap, Reset, Tap, Deselect, Select, Swipe, Opacity, Mechanism, Tubes, Flow, Pressure };
         Kind kind;
         float a, b, c, d, e;
     };
@@ -269,6 +275,7 @@ private:
     void applyInputs();
     /** Move o ponto mostrado e leva a camera ate ele; as setas de calor aparecem e somem aos poucos. */
     void stepFlow(float seconds, float fluidSeconds);
+    void stepSwitches(float seconds);
     void leaveFlow();
     [[nodiscard]] bool flowMoving() const { return flowCamera_ || flowLook_.heat != heatTarget(); }
     [[nodiscard]] float heatTarget() const { return flowAt_ >= 0.0F && flowArrows_ ? 1.0F : 0.0F; }
@@ -370,6 +377,8 @@ private:
     render2d::Mechanism mechanism_;
     std::vector<render2d::Shape> mechanismShapes_;
     render2d::FlowLook flowLook_;
+    render2d::PressureLook pressure_;
+    float mainTarget_ = 0.0F, compactTarget_ = 0.0F;  // para onde vai o estalo de cada pressostato
     float flowAt_ = -1.0F;      // ponto mostrado; negativo = nenhum
     bool flowFollow_ = false;   // acompanha a porcao do fluido
     bool flowCamera_ = false;   // a camera ainda vai ate o ponto

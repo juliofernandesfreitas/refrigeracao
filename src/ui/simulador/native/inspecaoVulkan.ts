@@ -21,6 +21,7 @@ import { textosDoDesenho } from '../escala/textosPeca';
 import { textosDaLinhaLiquido, type TamanhoTrocadores } from './arranjoVulkan';
 import { entraESai } from './barraPecas';
 import type { EscolhaCompressor } from '../escala/telaEscala';
+import { FICHA_PRESSOSTATO, PECA_ACB } from './pressostatos';
 import type { CartaoVulkan, EventoPocVulkan, PedidoInspecaoVulkan } from './ponteVulkan';
 
 /** A peça e as sub-peças dela ("compressor" leva "compressor.pistao"). */
@@ -30,14 +31,28 @@ const temInspecao = (parte: string) => !parte.startsWith('linha_') && !parte.sta
 
 const tocavel = (c: CenaVulkan, parte: string) => c.areas.some((a) => c.partes[a.parte - 1] === parte);
 
+/** KP5 e ACB: os textos vêm da ficha do modelo (pressostatos.ts), não do catálogo da BCCT. */
+function cartaoDoPressostato(parte: string, ficha: (typeof FICHA_PRESSOSTATO)[string], estado: CircuitDiagramState, cliente: boolean): CartaoVulkan {
+  return Object.freeze({
+    part: parte, title: ficha.titulo, subtitle: '', alert: '', critical: false,
+    sections: Object.freeze(cliente ? [{ label: '', text: ficha.cliente }] : ficha.secoes.map((s) => ({ label: s.rotulo, text: s.texto }))),
+    footer: `Desenho fora de escala, ilustrativo. A pressão é a do regulador da tela, não a do cenário simulado (${BANNERS_DIAGNOSTICO[estado.cenario.id].titulo}). `
+      + 'Nada aqui é medição deste equipamento. Textos: documentação da Danfoss.',
+    summary: { text: cliente ? ficha.cliente : ficha.resumo },
+    canInspect: false,
+  });
+}
+
 /** `escala`: o compressor desenhado na tela em escala; nulo no circuito sem escala. */
 export function cartaoDaPeca(parte: string, estado: CircuitDiagramState, acessorios: AcessoriosComerciais | null,
   cliente: boolean, escala: EscolhaCompressor | null = null, tamanho: TamanhoTrocadores = 1): CartaoVulkan | null {
-  const alvo = alvoDoElemento(parte);
+  const alvo = parte === PECA_ACB ? 'pressostato_alta' : alvoDoElemento(parte);
   const cena = escala && acessorios ? montarCenaEscala(estado, acessorios, escala, tamanho) : montarCenaVulkan(estado, acessorios, 'clean');
   if (!alvo || !tocavel(cena, parte)) return null;
   const info = infoDoAlvo(alvo, estado, acessorios);
   if (!info) return null;
+  const ficha = escala && tamanho === 'fora' ? FICHA_PRESSOSTATO[parte] : undefined;
+  if (ficha) return cartaoDoPressostato(parte, ficha, estado, cliente);
 
   const reducao = tamanho !== 1 && (alvo === 'evaporador' || alvo === 'condensador') ? [{
     rotulo: 'Desenho reduzido', texto: `Aparece com ${(tamanho === 'fora' ? 0.5 : tamanho) * 100}% do tamanho real, escolhido em Ajustes. As medidas escritas são as reais.`,

@@ -10,6 +10,7 @@
 import { useEffect, useState } from 'preact/hooks';
 import { APK_COM_SIMULADOR_VULKAN, nomeApk } from '../../../atualizacao/regras';
 import { VERSAO_CENA } from './cenaVulkan';
+import type { ReguladorVulkan } from './pressostatos';
 
 /** Versao de ABI esperada pelo codigo TypeScript atual (sincronizada com native/include/refrigeracao/abi_version.hpp). */
 export const ABI_SIMULADOR_VULKAN = 1;
@@ -209,6 +210,8 @@ export interface TelaCheiaVulkan {
   readonly parts?: readonly PecaBarraVulkan[];
   /** Mapa pequeno. APK que não o conhece ignora. */
   readonly map?: MapaVulkan;
+  /** Regulador de pressão dos pressostatos de alta. APK anterior ao 0.1.203 ignora. */
+  readonly regulator?: ReguladorVulkan;
 }
 
 export interface EstadosVulkan {

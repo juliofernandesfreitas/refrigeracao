@@ -441,7 +441,8 @@ class SimuladorSurfaceHost(
         }
 
         if (escala != null && dados.resumo != null && !cartaoCompleto) {
-            colocarCartao(root, quadro, dados, CartaoCurto(activity, dados, dados.resumo, quadro.alturaMaxima - dp(16), ::dispensarCartao) {
+            colocarCartao(root, quadro, dados, CartaoCurto(activity, dados, dados.resumo, quadro.alturaMaxima - dp(16),
+                controlesEscala?.regulador(dados.parte), ::dispensarCartao) {
                 cartaoCompleto = true
                 montarCartao(dados)
             })
@@ -637,6 +638,12 @@ class SimuladorSurfaceHost(
         override fun pausar(pausada: Boolean) = setPaused(pausada)
         override fun mecanismo(voltas: Float, gas: Boolean, oleo: Boolean) {
             if (handle != 0L) NativeVulkanBridge.nativePocSetMechanism(handle, voltas, gas, oleo)
+        }
+        override fun pressao(r: RegulagemPressao?) {
+            if (handle == 0L) return
+            // Sem pressostatos na cena, o motor recebe os contatos fechados.
+            if (r == null) NativeVulkanBridge.nativePocSetPressure(handle, 0f, 0f, 0f, false, false)
+            else NativeVulkanBridge.nativePocSetPressure(handle, r.pressao, r.desarme, r.diferencial, r.kp5Aberto, r.acbAberto)
         }
         override fun tubos(grossura: Float) {
             if (handle != 0L) NativeVulkanBridge.nativePocSetTubes(handle, grossura)

@@ -22,6 +22,7 @@ import { OPCOES_PECAS, PECAS_PADRAO, type PecasOpcionais } from '../src/ui/simul
 import { aplicarEscolha, estadoEmEscala, pedidoEmEscala, type EscalaVulkan } from '../src/ui/simulador/native/pedidoEscala';
 import { PECAS_DA_BARRA, barraDePecas, mapaDoCircuito } from '../src/ui/simulador/native/barraPecas';
 import { FORMA, MARCA } from '../src/ui/simulador/native/pintorCena';
+import { PECA_ACB, REGULADOR } from '../src/ui/simulador/native/pressostatos';
 
 const COMPRESSORES = ['hermetico', 'semi_hermetico'] as const;
 const { acessorios } = EQUIPMENT_PRESETS.camara_fria_resfriados;
@@ -576,5 +577,62 @@ describe('barra de peças e cartão curto', () => {
     expect(resumo('evaporador', 'RETORNO_DE_LIQUIDO')).toEqual(['Mistura fria', 'Vapor com líquido']);
     expect(resumo('filtro_secador', 'FILTRO_SECADOR_OBSTRUIDO')).toEqual(['Líquido', 'Líquido com bolhas']);
     expect(resumo('pressostato_alta', 'NORMAL')).toEqual([undefined, undefined]);
+  });
+});
+
+describe('pressostatos de alta KP5 e ACB (só no "Fora de escala")', () => {
+  const TODAS = OPCOES_PECAS.map((o) => o.pecas);
+  const fora = (c: EscolhaCompressor, pecas?: PecasOpcionais) => montarCenaEscala(estado('NORMAL', c), acessorios, c, 'fora', pecas);
+  type Caixa = { x: number; y: number; w: number; h: number };
+  const cruza = (a: Caixa, b: Caixa) => a.x < b.x + b.w && b.x < a.x + a.w && a.y < b.y + b.h && b.y < a.y + a.h;
+
+  it('um de cada, ligado ao tubo de descarga e sem encostar em outra peça, em toda montagem', () => {
+    for (const c of COMPRESSORES) for (const pecas of TODAS) {
+      const x = fora(c, pecas), a = arranjoVulkan('fora', pecas), nome = `${c} ${JSON.stringify(pecas)}`;
+      const figuras = x.formas.filter((f) => f.marcas & MARCA.PRESSOSTATO && f.tipo === FORMA.IMAGEM);
+      expect(figuras.map((f) => f.cor2[0]), nome).toEqual([0, 1]);
+      const { kp5, acb } = a.pressostatosDe(c === 'hermetico');
+      const descarga = a.tracadoDe(c === 'hermetico').pontos.filter((q) => q.trecho === 'descarga');
+      for (const q of [kp5, acb]) expect(Math.min(...descarga.map((d) => Math.hypot(d.x - q.tubo.x, d.y - q.tubo.y))), `${nome} ${q.id}`).toBeLessThan(13);
+      expect(cruza(kp5.caixa, acb.caixa), nome).toBe(false);
+      for (const q of [kp5, acb]) for (const o of a.alvosDe(c === 'hermetico', planoLinha(estado('NORMAL', c), acessorios))) {
+        const peca = elementoDoAlvo(o.id as IdAlvo).id;
+        if (peca === 'pressostato_alta' || /linha|tubo/.test(o.id)) continue;
+        expect(cruza(q.caixa, o.caixa), `${nome}: ${q.id} sobre ${o.id}`).toBe(false);
+      }
+      const partes = new Set(x.areas.map((q) => x.partes[q.parte - 1]));
+      expect(partes.has('pressostato_alta') && partes.has(PECA_ACB), nome).toBe(true);
+      const textos = x.rotulos.map((r) => r.texto);
+      expect(textos).toContain('KP5');
+      expect(textos).toContain('ACB');
+    }
+  });
+
+  it('nas opções em escala nada muda: sem KP5, sem ACB e sem regulador', () => {
+    for (const t of TAMANHOS.filter((v) => v !== 'fora')) {
+      const x = montarCenaEscala(estado('NORMAL', 'hermetico'), acessorios, 'hermetico', t);
+      expect(x.formas.some((f) => f.marcas & MARCA.PRESSOSTATO), String(t)).toBe(false);
+      expect(x.partes).not.toContain(PECA_ACB);
+      expect(pedidoEmEscala(estado('NORMAL', 'hermetico'), acessorios, escala('hermetico', t), 'Título', false).fullScreen!.regulator).toBeUndefined();
+    }
+  });
+
+  it('o regulador vai com os limites publicados, e os pontos dele cabem na escala', () => {
+    const r = pedidoEmEscala(estado('NORMAL', 'hermetico'), acessorios, escala('hermetico', 'fora'), 'Título', false).fullScreen!.regulator!;
+    expect(r).toEqual(REGULADOR);
+    expect([r.main.minCutOut, r.main.maxCutOut, r.main.minDifferential, r.main.maxDifferential]).toEqual([8, 32, 1.8, 6]);
+    expect([r.compact.cutOut, r.compact.cutIn]).toEqual([26.5, 18]);
+    expect(r.start).toBeLessThan(Math.min(r.main.cutOut - r.main.differential, r.compact.cutIn));
+    expect(r.max).toBeGreaterThan(Math.max(r.main.maxCutOut, r.compact.cutOut));
+    expect(r.main.minCutOut - r.main.maxDifferential).toBeGreaterThanOrEqual(r.min);
+  });
+
+  it('o toque abre a ficha de cada um; em escala, a caixa "A" fica com a ficha de sempre', () => {
+    const ficha = (parte: string, t: TamanhoTrocadores, cliente = false) => cartaoDaPeca(parte, estado('NORMAL', 'hermetico'), acessorios, cliente, 'hermetico', t);
+    expect(ficha('pressostato_alta', 'fora')!.title).toContain('KP5');
+    expect(ficha(PECA_ACB, 'fora')!.title).toContain('ACB');
+    expect(ficha(PECA_ACB, 'fora')!.footer).toContain('ilustrativo');
+    expect(ficha('pressostato_alta', 1)!.title).not.toContain('KP5');
+    expect(JSON.stringify(ficha('pressostato_alta', 'fora', true)!.sections)).not.toContain('060-');
   });
 });

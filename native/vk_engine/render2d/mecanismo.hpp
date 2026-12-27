@@ -144,8 +144,10 @@ public:
 
     /** Voltas por segundo pedidas; a velocidade chega la aos poucos e o angulo nunca salta. */
     void setSpeed(float turnsPerSecond) {
-        if (std::isfinite(turnsPerSecond)) target_ = std::clamp(turnsPerSecond, mechanism::kMinSpeed, mechanism::kMaxSpeed);
+        if (std::isfinite(turnsPerSecond)) wanted_ = std::clamp(turnsPerSecond, mechanism::kMinSpeed, mechanism::kMaxSpeed);
     }
+    /** Desligado por um pressostato: para aos poucos e, ao religar, volta a velocidade pedida. */
+    void setRunning(bool running) { running_ = running; }
     void setLayers(bool gas, bool oil) {
         gas_ = gas;
         oil_ = oil;
@@ -155,12 +157,15 @@ public:
     /** Relogio do oleo e do gas. */
     [[nodiscard]] float time() const { return time_; }
     /** Quanto o fluido e os ventiladores do circuito andam para cada segundo (telaEscala.ts, ritmo()). */
-    [[nodiscard]] float pace() const { return std::clamp(std::sqrt(speed_ / 1.5F), 0.12F, 2.2F); }
+    [[nodiscard]] float pace() const { return paceOf(speed_) * (running_ ? 1.0F : mechanism::unit(speed_ / 0.4F)); }
+    /** O mesmo ritmo com o compressor ligado: o ventilador da evaporadora nao para com ele. */
+    [[nodiscard]] float ratedPace() const { return paceOf(wanted_); }
 
     void advance(float dt) {
         using namespace mechanism;
         if (!(dt > 0.0F)) return;
-        speed_ += (target_ - speed_) * (1.0F - std::exp(-dt / 0.35F));
+        speed_ += ((running_ ? wanted_ : 0.0F) - speed_) * (1.0F - std::exp(-dt / 0.35F));
+        if (!running_ && speed_ < 0.01F) speed_ = 0.0F;
         step_ = speed_ * kTurn * dt;
         angle_ += static_cast<double>(step_);
         const float alive = unit(speed_ / 0.4F);
@@ -592,7 +597,9 @@ private:
 
     // Estado do movimento
     double angle_ = 0.6;
-    float speed_ = mechanism::kDefaultSpeed, target_ = mechanism::kDefaultSpeed;
+    [[nodiscard]] static float paceOf(float speed) { return std::clamp(std::sqrt(speed / 1.5F), 0.12F, 2.2F); }
+    float speed_ = mechanism::kDefaultSpeed, wanted_ = mechanism::kDefaultSpeed;
+    bool running_ = true;
     float time_ = 0.0F, step_ = 0.0F, flow_ = 0.0F;
     bool gas_ = true, oil_ = true;
     std::uint32_t seed_ = 0x9E3779B9U;

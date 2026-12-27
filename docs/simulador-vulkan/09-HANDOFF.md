@@ -69,7 +69,7 @@ O modo Ao vivo no Vulkan segue **adiado sem data**.
 
 **2026-12-27, APK 0.1.202 publicado** (PR 193, `652f604`), autorizado pelo proprietário ("pode publicar") depois de ter mandado não gerar: "Fora de escala", tubos na bitola das peças, óleo circulando e o funcionamento da válvula, do separador, do acumulador e do tanque (últimas entradas do [`08`](./08-HISTORICO-ALTERACOES.md)). Assinatura conferida; sem teste em aparelho.
 
-**2026-12-27, pressostatos KP5 e ACB:** inventário em [`34`](./34-PRESSOSTATOS.md); decidido o acionamento por regulador de pressão. Prévia interativa pronta fora do app (`34` §7, `modelagem/pressostatos/`); o motor não mudou. Aguarda a avaliação da prévia, o resto do pedido e as decisões 2 e 3 do `34` §5.
+**2026-12-27, pressostatos KP5 e ACB:** no motor, só no Vulkan e só em "Fora de escala", na branch ([`34`](./34-PRESSOSTATOS.md) §8). Exige APK novo (0.1.203, ainda **sem autorização** de merge ou publicação). Sem teste em aparelho. Aguarda a avaliação do proprietário e o resto do pedido.
 
 ---
 

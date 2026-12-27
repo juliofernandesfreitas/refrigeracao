@@ -39,7 +39,9 @@ data class TelaEscala(
     /** Mudancas de estado do refrigerante; nulo = a interface nao mandou. */
     val estados: EstadosEscala? = null,
     val pecas: List<PecaBarra> = emptyList(),
-    val mapa: MapaEscala? = null
+    val mapa: MapaEscala? = null,
+    /** Regulador dos pressostatos de alta; nulo = a cena nao os tem. */
+    val regulador: ReguladorEscala? = null
 ) {
     companion object {
         private const val MAX_TEXTO = 60
@@ -78,7 +80,8 @@ data class TelaEscala(
             } ?: return null
             return TelaEscala(atlas, menus, velocidades, velocidade, minima, maxima,
                 texto(json, "animatedPart"), json.optBoolean("paused", false),
-                EstadosEscala.ler(json.optJSONObject("states")), pecas, MapaEscala.ler(json.optJSONObject("map")))
+                EstadosEscala.ler(json.optJSONObject("states")), pecas, MapaEscala.ler(json.optJSONObject("map")),
+                ReguladorEscala.ler(json.optJSONObject("regulator")))
         }
 
         private fun cor(json: JSONObject, chave: String) = corHex(json.optString(chave)) ?: 0xFF94A3B8.toInt()
