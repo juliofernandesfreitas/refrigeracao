@@ -48,21 +48,38 @@ internal class BarraPecas(contexto: Context, private val saida: Saida) : LinearL
         isFocusable = true
         setOnClickListener { saida.seguir() }
     }
+    private val esconder = EstiloEscala.redondo(contexto, Icone.Forma.BAIXO, "Esconder a barra de peças", 0xFF1E3357.toInt()) { saida.esconder() }
+    /** So com a tela em pe: os botoes numa fila propria, para as pecas ficarem com a largura toda. */
+    private val botoes = LinearLayout(contexto).apply { gravity = Gravity.CENTER_VERTICAL }
     private var pecas: List<PecaBarra> = emptyList()
     private var escolhida = ""
 
     init {
-        gravity = Gravity.CENTER_VERTICAL
         isClickable = true  // o toque entre as pecas nao passa para o desenho
         background = EstiloEscala.fundo(contexto, EstiloEscala.FUNDO, EstiloEscala.BORDA, 16)
         setPadding(dp(contexto, 4), 0, dp(contexto, 4), 0)
-        addView(EstiloEscala.redondo(contexto, Icone.Forma.BAIXO, "Esconder a barra de peças", 0xFF1E3357.toInt()) { saida.esconder() },
-            LayoutParams(dp(contexto, 48), dp(contexto, 56)))
-        addView(circuito, LayoutParams(JUSTO, dp(contexto, 56)))
-        addView(rolavel, LayoutParams(0, CHEIO, 1f))
-        addView(estados, LayoutParams(JUSTO, dp(contexto, 56)))
-        addView(seguir, LayoutParams(JUSTO, dp(contexto, 56)).apply { leftMargin = dp(contexto, 4) })
+        arrumar(false)
         seguindo(false)
+    }
+
+    /** Deitada: tudo numa fila. Em pe: os botoes em cima e as pecas embaixo. */
+    fun arrumar(emPe: Boolean) {
+        removeAllViews()
+        botoes.removeAllViews()
+        orientation = if (emPe) VERTICAL else HORIZONTAL
+        gravity = Gravity.CENTER_VERTICAL
+        val alto = dp(context, if (emPe) 48 else 56)
+        val dono = if (emPe) botoes else this
+        fun botao(largura: Int) = LayoutParams(if (emPe) 0 else largura, alto, if (emPe) 1f else 0f).apply { leftMargin = dp(context, 4) }
+        dono.addView(esconder, LayoutParams(dp(context, 48), alto))
+        dono.addView(circuito, botao(JUSTO).apply { if (!emPe) leftMargin = 0 })
+        if (!emPe) addView(rolavel, LayoutParams(0, CHEIO, 1f))
+        dono.addView(estados, botao(JUSTO).apply { if (!emPe) leftMargin = 0 })
+        dono.addView(seguir, botao(JUSTO))
+        if (emPe) {
+            addView(botoes, LayoutParams(CHEIO, dp(context, ALTURA_EM_PE - ALTURA)))
+            addView(rolavel, LayoutParams(CHEIO, 0, 1f))
+        }
     }
 
     fun mostrar(novas: List<PecaBarra>, comEstados: Boolean) {
@@ -198,6 +215,8 @@ internal class BarraPecas(contexto: Context, private val saida: Saida) : LinearL
     companion object {
         /** Altura da barra, em dp. */
         const val ALTURA = 70
+        /** Com a tela em pe: mais a fila dos botoes. */
+        const val ALTURA_EM_PE = 124
         private const val CHEIO = ViewGroup.LayoutParams.MATCH_PARENT
         private const val JUSTO = ViewGroup.LayoutParams.WRAP_CONTENT
     }

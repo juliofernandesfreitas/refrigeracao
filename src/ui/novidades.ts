@@ -15,6 +15,17 @@ export interface Novidade {
 
 export const NOVIDADES: readonly Novidade[] = [
   {
+    id: '2026-12-27 18:00',
+    versao: '0.1.204',
+    titulo: 'Simulador em Vulkan: tela cheia com o celular em pé',
+    itens: [
+      'No desenho "Fora de escala", a tela segue o giro: em pé, o circuito é rearranjado na altura; deitado, continua como era.',
+      'Em pé, a ficha da peça abre embaixo, na largura toda, e o desenho fica à vista em cima. Os ajustes também sobem de baixo.',
+      'A barra de peças ganhou uma fila só para os botões, e as peças ficam com a largura toda.',
+      'Nas opções Real, 80%, 60% e 50% a tela continua deitada. Precisa do APK novo.',
+    ],
+  },
+  {
     id: '2026-12-27 12:00',
     versao: '0.1.203',
     titulo: 'Simulador em Vulkan: pressostatos de alta KP5 e ACB',

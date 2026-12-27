@@ -5,7 +5,7 @@ import {
 import { RPS_MAX, RPS_MIN, RPS_PADRAO, VELOCIDADES } from '../escala/mtz80/cinematica';
 import type { EscolhaCompressor } from '../escala/telaEscala';
 import { circuitoDoExplorador, type EstadoSimulador } from '../SimulatorViewModel';
-import { TAMANHOS, type TamanhoTrocadores } from './arranjoVulkan';
+import { TAMANHOS, type Desenho, type TamanhoTrocadores } from './arranjoVulkan';
 import { barraDePecas, mapaDoCircuito } from './barraPecas';
 import { montarCenaEscala, tabelaDaCena } from './cenaEscala';
 import { codificarCena, paraBase64 } from './cenaVulkan';
@@ -65,7 +65,7 @@ export function aplicarEscolha(e: EscalaVulkan, menu: string, opcao: string): vo
   }
 }
 
-function estadosEmEscala(estado: CircuitDiagramState, escolha: EscolhaCompressor, tamanho: TamanhoTrocadores, pecas: PecasOpcionais): EstadosVulkan {
+function estadosEmEscala(estado: CircuitDiagramState, escolha: EscolhaCompressor, tamanho: Desenho, pecas: PecasOpcionais): EstadosVulkan {
   const e = estadosDoCaminho(tabelaDaCena(estado, escolha, tamanho, pecas));
   return {
     step: e.passo, liquid: e.liquido,
@@ -76,11 +76,16 @@ function estadosEmEscala(estado: CircuitDiagramState, escolha: EscolhaCompressor
 
 export function pedidoEmEscala(estado: CircuitDiagramState, acessorios: AcessoriosComerciais, escala: EscalaVulkan,
   titulo: string, parado: boolean): PedidoSimuladorVulkan {
-  const cena = montarCenaEscala(estado, acessorios, escala.compressor, escala.tamanho, escala.pecas);
+  const { compressor: c, tamanho, pecas } = escala, cena = montarCenaEscala(estado, acessorios, c, tamanho, pecas);
+  const doCaminho = (d: Desenho) => ({
+    states: estadosEmEscala(estado, c, d, pecas), parts: barraDePecas(estado, acessorios, c, d, pecas), map: mapaDoCircuito(estado, c, d, pecas),
+  });
+  const deitada = paraBase64(codificarCena(cena));
   const menu = (id: string, label: string, value: string, opcoes: readonly { id: string; nome: string; imagem?: string; k?: number }[]): MenuVulkan =>
     ({ id, label, value, options: opcoes.map((o) => ({ id: o.id, name: o.nome, ...(o.imagem ? { image: o.imagem, scale: o.k ?? 1 } : {}) })) });
   return {
-    scene: paraBase64(codificarCena(cena)),
+    // Só o "Fora de escala" tem versão em pé. O APK anterior deita a tela e mostra a deitada, como antes
+    ...(tamanho === 'fora' ? { scene: paraBase64(codificarCena(montarCenaEscala(estado, acessorios, c, 'fora_em_pe', pecas))), sceneLandscape: deitada } : { scene: deitada }),
     title: titulo,
     fullScreen: {
       atlas: cena.atlas ?? '',
@@ -96,9 +101,8 @@ export function pedidoEmEscala(estado: CircuitDiagramState, acessorios: Acessori
       maxSpeed: RPS_MAX,
       animatedPart: cena.compressorAnimado ? 'compressor' : '',
       paused: parado,
-      states: estadosEmEscala(estado, escala.compressor, escala.tamanho, escala.pecas),
-      parts: barraDePecas(estado, acessorios, escala.compressor, escala.tamanho, escala.pecas),
-      map: mapaDoCircuito(estado, escala.compressor, escala.tamanho, escala.pecas),
+      ...doCaminho(tamanho),
+      ...(tamanho === 'fora' ? { portrait: doCaminho('fora_em_pe') } : {}),
       ...(cena.partes.includes(PECA_ACB) ? { regulator: REGULADOR } : {}),
     },
   };

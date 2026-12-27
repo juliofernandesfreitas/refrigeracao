@@ -13,7 +13,7 @@ import org.json.JSONArray
 import org.json.JSONObject
 
 /** O circuito em miniatura, em milimetros do desenho: o caminho do refrigerante, com a cor dele, e as pecas grandes. */
-class MapaEscala private constructor(
+class MapaEscala internal constructor(
     val largura: Float, val altura: Float, private val passo: Float,
     val x: FloatArray, val y: FloatArray, val cores: IntArray,
     /** esquerda, topo, largura e altura de cada peca. */

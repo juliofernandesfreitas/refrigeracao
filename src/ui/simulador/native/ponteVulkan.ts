@@ -191,7 +191,7 @@ export interface MenuVulkan {
   readonly options: readonly { readonly id: string; readonly name: string; readonly image?: string; readonly scale?: number }[];
 }
 
-/** Circuito em escala: a tela nativa deita, carrega as imagens da cena e mostra estes controles. */
+/** Circuito em escala: a tela nativa deita (ou segue o giro, com `portrait`), carrega as imagens da cena e mostra estes controles. */
 export interface TelaCheiaVulkan {
   /** Nome das imagens da cena (assets/cenas). */
   readonly atlas: string;
@@ -212,6 +212,8 @@ export interface TelaCheiaVulkan {
   readonly map?: MapaVulkan;
   /** Regulador de pressão dos pressostatos de alta. APK anterior ao 0.1.203 ignora. */
   readonly regulator?: ReguladorVulkan;
+  /** O mesmo para o arranjo em pé (o caminho tem outro comprimento). Sem ele, a tela fica sempre deitada. APK anterior ao 0.1.204 ignora. */
+  readonly portrait?: Required<Pick<TelaCheiaVulkan, 'states' | 'parts' | 'map'>>;
 }
 
 export interface EstadosVulkan {

@@ -82,4 +82,16 @@ class LayoutSimuladorTest {
         assertEquals(1440 - 160, esquerda.alturaMaxima)
         assertFalse(LayoutSimulador.cartao(3120, 1440, area, 700f, 700f).aEsquerda)
     }
+
+    @Test
+    fun emPeOCartaoEmEscalaFicaEmbaixoNaLarguraToda() {
+        val sistema = Reserva(0, 100, 0, 40)
+        val c = LayoutSimulador.cartaoEmEscala(1440, 3120, sistema, 175, 450)
+        assertFalse(c.emCima)
+        assertEquals(1440, c.largura)
+        assertEquals((3120 - 140 - 175 - 450) * 45 / 100, c.alturaMaxima)
+        assertEquals(Reserva(0, 275, 0, 490), c.margens)  // entre os botoes de cima e a barra
+        assertTrue(LayoutSimulador.emPe(1440, 3120))
+        assertFalse(LayoutSimulador.emPe(3120, 1440))
+    }
 }

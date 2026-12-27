@@ -55,7 +55,7 @@ class SimuladorSurfaceHost(
     private var title: String = POC_TITLE,
     /** A mesma cena arranjada para a tela deitada. */
     private val sceneLandscape: ByteArray? = null,
-    /** Circuito em escala, sempre deitado e com controles proprios; nulo no simulador sem escala. */
+    /** Circuito em escala, com controles proprios: deitado, ou nas duas posicoes se vier com o arranjo em pe; nulo no simulador sem escala. */
     private val escala: TelaEscala? = null
 ) : SurfaceHolder.Callback, ComponentCallbacks2 {
 
@@ -110,6 +110,11 @@ class SimuladorSurfaceHost(
     private var gestos: GestosCircuito? = null
     // Tela em escala: os controles, a faixa do sistema, e o que restaurar ao fechar.
     private var controlesEscala: ControlesEscala? = null
+    /** A ultima que a interface mandou, com os dois arranjos. */
+    private var telaEscala = escala
+    private var emPe = false
+    /** O que o cartao cobre embaixo, com a tela em pe. */
+    private var alturaDoCartao = 0
     private var sistema = Reserva(0, 0, 0, 0)
     /** "Ver detalhes" tocado: o cartao da peca abre inteiro. */
     private var cartaoCompleto = false
@@ -182,7 +187,7 @@ class SimuladorSurfaceHost(
         }
         // O pedido de abrir chega depois, por outra thread: o app pode ja estar em segundo plano.
         setResumed(activity.lifecycle.currentState.isAtLeast(Lifecycle.State.RESUMED))
-        if (escala != null) deitarTela()
+        if (escala != null) prepararTela()
         buildViews(debuggable)
         controlesEscala?.iniciar()
         activity.onBackPressedDispatcher.addCallback(activity, backCallback)
@@ -212,7 +217,11 @@ class SimuladorSurfaceHost(
             if (!diagnostics) hud?.text = tituloAtual()
             surfaceView?.contentDescription = descricao()
         }
-        nova?.let { controlesEscala?.atualizar(it) }
+        nova?.let {
+            telaEscala = it
+            orientarTela()
+            controlesEscala?.atualizar(it.paraTela(emPe))
+        }
         // O texto do cartao aberto depende do cenario e da montagem.
         if (escala != null) cartaoDados?.let { listener.onSelected(it.parte, false) }
         return true
@@ -424,6 +433,7 @@ class SimuladorSurfaceHost(
         cartao?.let { (it.parent as? ViewGroup)?.removeView(it) }
         cartao = null
         cartaoDados = null
+        alturaDoCartao = 0
     }
 
     private fun montarCartao(dados: CartaoPeca) {
@@ -562,6 +572,12 @@ class SimuladorSurfaceHost(
         root.addView(moldura, FrameLayout.LayoutParams(quadro.largura, wrap(), vertical or horizontal).apply {
             setMargins(quadro.margens.esquerda, quadro.margens.topo, quadro.margens.direita, quadro.margens.baixo)
         })
+        if (escala != null && emPe) {
+            // Em pe o cartao vai embaixo, com a altura do texto: o motor enquadra a peca no que sobra em cima.
+            moldura.measure(View.MeasureSpec.makeMeasureSpec(quadro.largura, View.MeasureSpec.EXACTLY),
+                View.MeasureSpec.makeMeasureSpec(quadro.alturaMaxima, View.MeasureSpec.AT_MOST))
+            alturaDoCartao = moldura.measuredHeight
+        }
         cartao = moldura
         cartaoDados = dados
         if (escala != null) atualizarEscala()
@@ -570,10 +586,10 @@ class SimuladorSurfaceHost(
     /** Peca, cartao ou camera mudaram: arruma os controles e diz ao motor o que o cartao cobre. */
     private fun atualizarEscala() {
         val controles = controlesEscala ?: return
-        val coberto = if (cartao == null || areaLargura == 0) controles.aDireita else quadroEmEscala().largura
+        val coberto = if (emPe || cartao == null || areaLargura == 0) controles.aDireita else quadroEmEscala().largura
         controles.escolhida(escolhida, perto)
         if (areaLargura > 0) {
-            enviarArea(sistema.copy(direita = sistema.direita + coberto, baixo = sistema.baixo + controles.embaixo), areaLargura, areaAltura)
+            enviarArea(sistema.copy(direita = sistema.direita + coberto, baixo = sistema.baixo + controles.embaixo + alturaDoCartao), areaLargura, areaAltura)
         }
     }
 
@@ -596,10 +612,16 @@ class SimuladorSurfaceHost(
         atualizarEscala()
     }
 
-    /** O circuito em escala e largo: a tela deita e as barras do sistema saem enquanto ele estiver aberto. */
-    private fun deitarTela() {
+    /** Com o arranjo em pe, a tela segue o giro do celular; sem ele, o circuito e largo e a tela deita. */
+    private fun orientarTela() {
+        val pedida = if (telaEscala?.emPe != null) ActivityInfo.SCREEN_ORIENTATION_SENSOR else ActivityInfo.SCREEN_ORIENTATION_SENSOR_LANDSCAPE
+        if (activity.requestedOrientation != pedida) activity.requestedOrientation = pedida
+    }
+
+    /** As barras do sistema saem enquanto o circuito em escala estiver aberto. */
+    private fun prepararTela() {
         orientacaoAntes = activity.requestedOrientation
-        activity.requestedOrientation = ActivityInfo.SCREEN_ORIENTATION_SENSOR_LANDSCAPE
+        orientarTela()
         val janela = activity.window
         barrasAntes = ViewCompat.getRootWindowInsets(janela.decorView)
             ?.isVisible(WindowInsetsCompat.Type.statusBars()) ?: true
@@ -626,7 +648,7 @@ class SimuladorSurfaceHost(
         return minOf(largura / mapa.largura, altura / mapa.altura) * camera[0]
     }
 
-    private fun criarControlesEscala(tela: TelaEscala) = ControlesEscala(activity, tela, object : ControlesEscala.Saida {
+    private fun criarControlesEscala(tela: TelaEscala) = ControlesEscala(activity, tela, emPe, object : ControlesEscala.Saida {
         override fun sair() = close()
         override fun escolher(menu: String, opcao: String) = listener.onChoice(menu, opcao)
         override fun circuitoInteiro() = verInteiro()
@@ -927,7 +949,8 @@ class SimuladorSurfaceHost(
             controls.addView(buttons, FrameLayout.LayoutParams(wrap(), wrap()))
         } else {
             label.visibility = View.GONE  // so com as medidas ligadas
-            controlesEscala = criarControlesEscala(escala).also {
+            emPe = escala.emPe != null && activity.resources.configuration.orientation == Configuration.ORIENTATION_PORTRAIT
+            controlesEscala = criarControlesEscala(escala.paraTela(emPe)).also {
                 controls.addView(it.raiz, FrameLayout.LayoutParams(match(), match()))
             }
         }
@@ -988,6 +1011,8 @@ class SimuladorSurfaceHost(
             if (nova == sistema && largura == areaLargura && altura == areaAltura && areaEnviada != null) return
             sistema = nova
             enviarArea(nova, largura, altura)
+            val agora = telaEscala?.emPe != null && LayoutSimulador.emPe(largura, altura)
+            if (agora != emPe) return girou(agora)
             handler.post { cartaoDados?.let { montarCartao(it) } ?: atualizarEscala() }
             return
         }
@@ -999,6 +1024,17 @@ class SimuladorSurfaceHost(
         if (!enviarArea(area, largura, altura)) return
         // Girou ou a area mudou com um cartao aberto: ele acompanha, fora do leiaute em curso.
         cartaoDados?.let { dados -> handler.post { if (cartaoDados === dados) montarCartao(dados) } }
+    }
+
+    /** O motor troca de cena com a tela; aqui os controles trocam de lugar e o desenho recomeca do circuito inteiro. */
+    private fun girou(agora: Boolean) {
+        emPe = agora
+        handler.post {
+            val tela = telaEscala ?: return@post
+            if (handle == 0L) return@post
+            controlesEscala?.girar(tela.paraTela(emPe), emPe)
+            verInteiro()
+        }
     }
 
     /** `false` = o motor ja tem esta area. */
