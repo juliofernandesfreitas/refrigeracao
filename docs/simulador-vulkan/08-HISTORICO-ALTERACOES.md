@@ -1020,3 +1020,32 @@ O proprietário autorizou só a análise documental e geométrica do Maneurop MT
 - **Nível:** ILUSTRATIVO, com movimento das peças cinemático. Períodos, amplitudes, nível, golpes e gotas foram escolhidos para a leitura do desenho: não vêm de cálculo, medição nem fabricante. Abertura, título e defeito continuam vindo da BCCT, que não mudou. O Canvas 2D não mudou.
 - **Verificado:** imagens do motor (normal, falta de gás, retorno de líquido), `ctest`, `npm test` e montagem do app. Um teste do cartão das peças estourou o tempo quando tudo rodou junto; repetido sem carga, o bloco inteiro passou. **Não verificado:** aparência e desempenho no S25 Ultra; o programa dos vasos subiu de 204 kB para cerca de 248 kB (limite do projeto: 300 kB). Exige APK novo.
 - **Próximo passo:** avaliação do proprietário; publicar só com autorização dele.
+
+---
+
+## [Publicação do APK 0.1.202 e inventário dos pressostatos] — 2026-12-27
+
+- **Publicação:** autorizada pelo proprietário ("pode publicar"), com a CI aprovada. PR 193 na `main` (`652f604`). APK 0.1.202 conferido: mesma assinatura do 0.1.201 e arquivo igual ao publicado. **Não verificado:** S25 Ultra.
+- **Pressostatos:** documentação do KP5 060-117191 e do ACB 061F6050 lida e registrada em [`34`](./34-PRESSOSTATOS.md). Só documentos.
+- **Próximo passo:** o proprietário testar o 0.1.202, completar o pedido dos pressostatos e decidir os três pontos do `34` §5.
+
+---
+
+## [Prévia dos pressostatos KP5 e ACB] — 2026-12-27
+
+- **Decisão do proprietário:** o contato é acionado por um regulador de pressão, sem mexer na BCCT.
+- **Feito:** modelo próprio dos dois mecanismos e prévia interativa, com desarme e diferencial reguláveis no KP5 e esquema elétrico ([`34`](./34-PRESSOSTATOS.md) §7). Fora do app: motor, `src/` e BCCT não mudaram.
+- **Verificado:** sólidos válidos; contatos virando nos pontos previstos (KP5 em 24 e 20 bar no exemplo; ACB em 26,5 e 18 bar) no navegador, em tela larga e de celular; `npm test`.
+- **Não verificado:** S25 Ultra; forças, cursos reais e tolerâncias.
+- **Próximo passo:** avaliação do proprietário e o resto do pedido; depois, integrar ao motor Vulkan (exige APK novo e autorização).
+
+---
+
+## [Pressostatos KP5 e ACB no simulador] — 2026-12-27
+
+- **Pedido:** "Levar ao simulador": KP5 no lugar da caixa "A", ACB na descarga perto do compressor e compressor parando no desarme. Só na branch, sem merge e sem APK.
+- **O que mudou:** os dois pressostatos no motor Vulkan, em "Fora de escala"; regulador de pressão no cartão e nos Ajustes; parada do compressor, do fluido e do ventilador do condensador; aviso com atalho para religar. Detalhes no [`34`](./34-PRESSOSTATOS.md) §8. Entrada 0.1.203 em `novidades.ts`.
+- **O que não mudou:** Canvas 2D, BCCT e as opções em escala (exceto que o ventilador da evaporadora ganhou relógio próprio, sem efeito visível nelas).
+- **Verificado:** vitest 716 + 706; Kotlin com os 6 testes novos; APK de verificação compilado e não publicado; os 10 testes do motor. O de recuperação falhou uma vez, com outra compilação rodando junto, e passou nas duas repetições. Maior programa de desenho: 249 kB (limite 300 kB).
+- **Não verificado:** aparelho real, desempenho e as telas nativas em funcionamento.
+- **Próximo passo:** o proprietário avaliar as imagens e autorizar, se quiser, a publicação do 0.1.203; completar o pedido dos pressostatos.

@@ -31,6 +31,7 @@ import type { CenaVulkan } from './cenaVulkan';
 import { ladoDeAlta, tabelasDoEscoamento, type OleoNoGas } from './escoamentoCena';
 import { ORIGEM_COMPRESSOR, desenharCompressorEmCorte } from './equipamentosCena';
 import { PECAS_PADRAO, type PecasOpcionais } from './pecasOpcionais';
+import { PECA_ACB } from './pressostatos';
 import { FORMA, MARCA, MATERIAL, Pintor, ampliar, corRgba, type Cor, type FormaCena, type Grupo } from './pintorCena';
 
 const T = TOKENS_ESCURO, PALETA = paletaFluido(T), PI = Math.PI;
@@ -431,6 +432,27 @@ function pintarVasos(p: Pintor, a: ArranjoVulkan, t: Tabela, estado: CircuitDiag
   }
 }
 
+/**
+ * KP5 e ACB (docs/simulador-vulkan/34): fechados de longe, em corte ao aproximar. A cena só diz onde ficam: a pressão, o
+ * desarme e a posição dos contatos vêm do regulador da tela.
+ */
+function pintarPressostatos(p: Pintor, a: ArranjoVulkan, hermetico: boolean) {
+  const { kp5, acb } = a.pressostatosDe(hermetico);
+  for (const [q, ehAcb] of [[kp5, 0], [acb, 1]] as const) {
+    p.identificar(q.id, () => {
+      soNoAntigo(p, () => {
+        p.caixa(q.caixa, '#94A3B8', 9, 0, METAL);
+        p.caixa(q.caixa, '#0F172A', 9, 3);
+      }, MARCA.PRESSOSTATO);
+      p.caixa(ret(q.tubo.x - 7, q.tubo.y - 18, 14, 9), '#B87348', 1, 0, METAL);  // tomada soldada no tubo
+      p.forma({
+        tipo: FORMA.IMAGEM, g: [q.lugar.x, q.lugar.y, q.meia.x * q.escala, q.meia.y * q.escala], marcas: MARCA.PRESSOSTATO,
+        cor: [0, 0, 0, INVISIVEL_NO_APK_ANTIGO], cor2: [ehAcb, 0, 0, 0], p: [0, q.escala, q.centro.x, q.centro.y],
+      });
+    });
+  }
+}
+
 function pintarPecas(p: Pintor, a: ArranjoVulkan, linha: PlanoLinha, estado: CircuitDiagramState, hermetico: boolean, tab: Tabela, pecas: PecasOpcionais) {
   const { BULBO, FILTRO, SOLENOIDE, VISOR, pressostatoDe } = a;
   const tem = (id: IdPeca) => linha.pecas.some((x) => x.id === id);
@@ -457,8 +479,9 @@ function pintarPecas(p: Pintor, a: ArranjoVulkan, linha: PlanoLinha, estado: Cir
     });
   });
   pintarValvulaEBulbo(p, a, estado, tab);
+  if (a.fora && tem('pressostato_alta')) pintarPressostatos(p, a, hermetico);
   for (const id of ['pressostato_alta', 'pressostato_baixa'] as const) {
-    if (!tem(id)) continue;
+    if (!tem(id) || (a.fora && id === 'pressostato_alta')) continue;
     const { caixa: c, tomada } = pressostatoDe(id, hermetico);
     na(id, () => {
       p.polilinha(tomada.flatMap((q) => [q.x, q.y]), 7, T.tuboFino);
@@ -561,10 +584,11 @@ export function montarCenaEscala(estado: CircuitDiagramState, acessorios: Acesso
       CENTROS_VENTILADOR[id].forEach((c, i) => {
         const lado = d * 1.02;
         p.imagem(ret(c.x - lado / 2, c.y - lado / 2, lado, lado), recorte(`${id}-helice`), {
-          p: [i * 0.5 + (parada ? 0.3 : 0), 0, 0, 0], ...(parada ? {} : { marcas: MARCA.GIRA, tau: [GIRO_VENTILADOR * sentido, 0], f: [c.x, c.y] }),
+          p: [i * 0.5 + (parada ? 0.3 : 0), 0, 0, 0], ...(parada ? {} : { marcas: MARCA.GIRA, tau: [GIRO_VENTILADOR * sentido, id === 'evaporador' ? 1 : 0], f: [c.x, c.y] }),
         });
       });
     });
+    // tau[1] = 1: continua com o compressor parado pelo pressostato; o do condensador para junto
     helices('evaporador', 457 * k, -1, false);
     helices('condensador', 450 * k, 1, sujo);
     p.identificar('evaporador', () => p.imagem(ev, recorte('evaporador-grade')));
@@ -631,6 +655,7 @@ export function montarCenaEscala(estado: CircuitDiagramState, acessorios: Acesso
     pintarSondas(p, a, hermetico);
     pintarTextos(p, a, a.rotulosDe(estado, hermetico, linha));
     for (const x of alvos) p.area(elementoDoAlvo(x.id as IdAlvo).id, x.caixa);
+    if (a.fora && linha.pecas.some((x) => x.id === 'pressostato_alta')) p.area(PECA_ACB, a.pressostatosDe(hermetico).acb.caixa);
   });
 
   // O grupo leva o lugar dos textos para metros; o tamanho e a âncora vão aqui

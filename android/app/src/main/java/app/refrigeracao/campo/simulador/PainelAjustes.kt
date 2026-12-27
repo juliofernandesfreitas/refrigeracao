@@ -31,7 +31,7 @@ internal data class Ajustes(
 
 /** Painel da direita: cada opcao mostra o que faz. So a thread de interface. */
 @SuppressLint("ViewConstructor")
-internal class PainelAjustes(contexto: Context, largura: Int, private var estado: Ajustes, private val saida: Saida) : LinearLayout(contexto) {
+internal class PainelAjustes(contexto: Context, largura: Int, private var estado: Ajustes, private val regulador: View?, private val saida: Saida) : LinearLayout(contexto) {
     interface Saida {
         fun fechar()
         fun padrao()
@@ -86,6 +86,11 @@ internal class PainelAjustes(contexto: Context, largura: Int, private var estado
         }
         tudo.addView(escolhas, LayoutParams(CHEIO, JUSTO))
         tudo.addView(caixa("Velocidade", nomeVelocidade, regua, dp(contexto, 40)))
+        regulador?.let {
+            tudo.addView(caixa("Pressostatos", EstiloEscala.texto(contexto, "KP5 e ACB", 13f, EstiloEscala.AMARELO), it.apply {
+                setPadding(dp(contexto, 4), 0, dp(contexto, 4), 0)
+            }))
+        }
         tudo.addView(coluna().apply {
             background = EstiloEscala.fundo(contexto, EstiloEscala.CAIXA, EstiloEscala.BORDA, 12)
             setPadding(dp(contexto, 12), 0, dp(contexto, 12), 0)

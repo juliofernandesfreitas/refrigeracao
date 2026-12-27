@@ -354,7 +354,7 @@ void testDestaque(rhi::Context& context, const test::Shaders& shaders) {
 void testSplitPrograms(const test::Shaders& shaders) {
     const std::span<const std::uint32_t> all = shaders.view().frag;
     const auto programs = render2d::splitModules(all);
-    CHECK(programs.size() == 7);
+    CHECK(programs.size() == 8);
     std::size_t words = 0;
     for (const auto& program : programs) {
         CHECK(program.size_bytes() <= 300000);

@@ -197,6 +197,7 @@ REFSIM_JNI(jboolean, nativeImagensGuardar)(JNIEnv* env, jobject, jlong images, j
             case 5: put(of(atlas->valve).fieldWidth, of(atlas->valve).fieldHeight, of(atlas->valve).field); break;
             case 6: put(of(atlas->vessels).width, of(atlas->vessels).height, of(atlas->vessels).rgba); break;
             case 7: put(of(atlas->vessels).fieldWidth, of(atlas->vessels).fieldHeight, of(atlas->vessels).field); break;
+            case 8: put(of(atlas->pressureSwitches).width, of(atlas->pressureSwitches).height, of(atlas->pressureSwitches).rgba); break;
             default: return JNI_FALSE;
         }
         return JNI_TRUE;
@@ -239,6 +240,7 @@ REFSIM_JNI(jlong, nativePocCreate)
             check(loaded->liquidLine, "filtro e visor");
             check(loaded->valve, "valvula de expansao");
             check(loaded->vessels, "vasos");
+            check(loaded->pressureSwitches, "pressostatos");
             if (!loaded->masks.empty() && loaded->consistent()) {
                 created->atlas = std::make_shared<const refsim::render2d::Atlas>(std::move(*loaded));
             }
@@ -420,6 +422,12 @@ REFSIM_JNI(void, nativePocSetLayerOpacity)(JNIEnv*, jobject, jlong handle, jint 
 REFSIM_JNI(void, nativePocSetMechanism)
 (JNIEnv*, jobject, jlong handle, jfloat turnsPerSecond, jboolean gas, jboolean oil) {
     if (PocSession* poc = session(handle)) poc->engine->setMechanism(turnsPerSecond, gas == JNI_TRUE, oil == JNI_TRUE);
+}
+
+/** Regulador de pressao dos pressostatos de alta: em bar, e se cada contato esta aberto (para o compressor). */
+REFSIM_JNI(void, nativePocSetPressure)
+(JNIEnv*, jobject, jlong handle, jfloat bar, jfloat cutOut, jfloat differential, jboolean mainOpen, jboolean compactOpen) {
+    if (PocSession* poc = session(handle)) poc->engine->setPressure(bar, cutOut, differential, mainOpen == JNI_TRUE, compactOpen == JNI_TRUE);
 }
 
 /** Grossura dos tubos na cena em escala: 1 = medida real. */

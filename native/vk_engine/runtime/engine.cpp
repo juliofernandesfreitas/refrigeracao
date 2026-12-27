@@ -163,6 +163,11 @@ void Engine::setMechanism(float turnsPerSecond, bool gas, bool oil) {
     send({Input::Kind::Mechanism, turnsPerSecond, gas ? 1.0F : 0.0F, oil ? 1.0F : 0.0F, 0.0F, 0.0F});
 }
 
+void Engine::setPressure(float bar, float cutOut, float differential, bool mainOpen, bool compactOpen) {
+    if (!std::isfinite(bar) || !std::isfinite(cutOut) || !std::isfinite(differential)) return;
+    send({Input::Kind::Pressure, bar, cutOut, differential, mainOpen ? 1.0F : 0.0F, compactOpen ? 1.0F : 0.0F});
+}
+
 void Engine::setTubes(float scale) { send({Input::Kind::Tubes, scale, 0.0F, 0.0F, 0.0F, 0.0F}); }
 void Engine::showFlow(float at, bool follow) {
     if (at >= 0.0F && std::isfinite(at)) publishedFlow_.store(at, std::memory_order_release);  // quem consulta ja ve o pedido
@@ -185,6 +190,17 @@ void Engine::applyInputs() {
         if (input.kind == Input::Kind::Mechanism) {
             mechanism_.setSpeed(input.a);
             mechanism_.setLayers(input.b != 0.0F, input.c != 0.0F);
+            dirty_ = true;
+            continue;
+        }
+        if (input.kind == Input::Kind::Pressure) {
+            pressure_.bar = std::clamp(input.a, 0.0F, 60.0F);
+            pressure_.cutOut = std::clamp(input.b, 0.0F, 60.0F);
+            pressure_.differential = std::clamp(input.c, 0.0F, 9.9F);
+            mainTarget_ = input.d;
+            compactTarget_ = input.e;
+            mechanism_.setRunning(input.d == 0.0F && input.e == 0.0F);
+            if (!wantsAnimation()) stepSwitches(1.0F);  // pausado: vai direto para a posicao nova
             dirty_ = true;
             continue;
         }
@@ -290,6 +306,7 @@ void Engine::applyInputs() {
                 break;
             case Input::Kind::Mechanism:
             case Input::Kind::Tubes:
+            case Input::Kind::Pressure:
             case Input::Kind::Stop: continue;  // nada mudou na tela
             case Input::Kind::Opacity: {
                 const auto role = static_cast<std::size_t>(std::max(input.a, 0.0F));
@@ -639,6 +656,13 @@ bool Engine::dropRendererFor(const render2d::Scene& scene) {
     return true;
 }
 
+/** O estalo: o contato muda de lado em cerca de 0,13 s, no relogio de verdade (o do circuito para com o compressor). */
+void Engine::stepSwitches(float seconds) {
+    const float most = seconds / 0.13F;
+    pressure_.main += std::clamp(mainTarget_ - pressure_.main, -most, most);
+    pressure_.compact += std::clamp(compactTarget_ - pressure_.compact, -most, most);
+}
+
 void Engine::leaveFlow() {
     flowAt_ = -1.0F;
     flowFollow_ = flowCamera_ = flowHeld_ = false;
@@ -982,8 +1006,11 @@ void Engine::drawFrame() {
     if (animating) {
         double step = std::min(interval, 0.1);
         if (shownScene_ && shownScene_->approach) {  // o circuito segue o ritmo do compressor
-            mechanism_.advance(static_cast<float>(step));
+            const auto real = static_cast<float>(step);
+            mechanism_.advance(real);
+            stepSwitches(real);
             step *= static_cast<double>(mechanism_.pace());
+            pressure_.fanLead += real * mechanism_.ratedPace() - static_cast<float>(step);
         }
         animationSeconds_ += step;
     }
@@ -1022,7 +1049,10 @@ void Engine::drawFrame() {
         stepFlow(elapsed, animating ? static_cast<float>(animationSeconds_ - before) : 0.0F);
         if (flowCamera_ || flowFollow_) governor_.touch(moment);
     }
-    if (shownScene_ && shownScene_->approach) static_cast<render2d::SceneRenderer&>(*renderer_).setFlow(flowLook_);
+    if (shownScene_ && shownScene_->approach) {
+        static_cast<render2d::SceneRenderer&>(*renderer_).setFlow(flowLook_);
+        static_cast<render2d::SceneRenderer&>(*renderer_).setPressure(pressure_);
+    }
     if (shownScene_ && shownScene_->atlas && !render2d::layered(*shownScene_)) {
         mechanismShapes_.clear();
         if (shownScene_->mechanism) {

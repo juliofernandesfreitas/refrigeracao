@@ -23,6 +23,14 @@ struct FlowLook {
     float markX = -1.0F, markY = -1.0F;
 };
 
+/** Regulador de pressao dos pressostatos de alta, como o desenho mostra. Pressoes em bar. */
+struct PressureLook {
+    float bar = 14.0F;
+    float cutOut = 24.0F, differential = 4.0F;  // ajustes do KP5
+    float main = 0.0F, compact = 0.0F;          // estalo do KP5 e do ACB: 0 = normal, 1 = desarmado
+    float fanLead = 0.0F;                       // segundos que o ventilador da evaporadora andou com o compressor parado
+};
+
 struct FlowPoint {
     float x = 0.0F, y = 0.0F;
     float speed = 0.0F;  // unidades do mundo por segundo da animacao

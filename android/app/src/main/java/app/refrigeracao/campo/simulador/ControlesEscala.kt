@@ -34,6 +34,8 @@ internal class ControlesEscala(
         fun medidas(ligadas: Boolean)
         fun pausar(pausada: Boolean)
         fun mecanismo(voltas: Float, gas: Boolean, oleo: Boolean)
+        /** Regulador dos pressostatos de alta; nulo = a cena nao os tem, e o compressor anda. */
+        fun pressao(r: RegulagemPressao?)
         /** Grossura dos tubos no desenho: 1 = em escala. */
         fun tubos(grossura: Float)
         /** Leva a camera a `mm` da saida do compressor e, com `seguir`, acompanha o fluido dali em diante. */
@@ -82,6 +84,21 @@ internal class ControlesEscala(
         setOnClickListener { saida.circuitoInteiro() }
     }
     private val canto = linha()
+    /** Aviso de compressor parado; o toque baixa a pressao ate religar. */
+    private val parado = EstiloEscala.texto(activity, "", 13f, EstiloEscala.CRITICO).apply {
+        gravity = Gravity.CENTER
+        minHeight = dp(48)
+        maxLines = 1
+        pilula(this, EstiloEscala.CRITICO)
+        isFocusable = true
+        accessibilityLiveRegion = View.ACCESSIBILITY_LIVE_REGION_POLITE
+        setOnClickListener {
+            regulagem?.religar()
+            mudouPressao()
+        }
+    }
+    private var regulagem = tela.regulador?.let { RegulagemPressao(it) }
+    private val reguladores = ArrayList<ReguladorView>()
     private var barraAberta = preferencias.getBoolean(BARRA_ABERTA, true)
     private var painel: PainelAjustes? = null
     private var ajuda: View? = null
@@ -119,6 +136,7 @@ internal class ControlesEscala(
         raiz.addView(aEsquerda, lugar(Gravity.TOP or Gravity.LEFT))
         raiz.addView(emCimaADireita, lugar(Gravity.TOP or Gravity.RIGHT))
         raiz.addView(mostrarTudo, lugar(Gravity.TOP or Gravity.RIGHT).apply { width = dp(48); height = dp(48) })
+        raiz.addView(parado, lugar(Gravity.TOP or Gravity.CENTER_HORIZONTAL))
         raiz.addView(canto, lugar(Gravity.BOTTOM or Gravity.LEFT))
         raiz.addView(barra, FrameLayout.LayoutParams(CHEIO, dp(BarraPecas.ALTURA), Gravity.BOTTOM).apply { setMargins(dp(6), 0, dp(6), dp(4)) })
         mostrarTela()
@@ -129,13 +147,22 @@ internal class ControlesEscala(
     /** Aplica ao motor, ja aberto, a velocidade e a pausa com que a tela comeca. */
     fun iniciar() {
         aplicar()
+        saida.pressao(regulagem)
         definirPausa(pausada)
     }
 
     fun atualizar(nova: TelaEscala) {
         if (nova == tela) return
+        val outro = nova.regulador != tela.regulador
         tela = nova
         fecharLista()
+        if (outro) {
+            // Mudou para um tamanho sem os pressostatos (ou voltou): a regulagem recomeca e o compressor anda.
+            fecharAjustes()
+            reguladores.clear()
+            regulagem = nova.regulador?.let { RegulagemPressao(it) }
+            mudouPressao()
+        }
         mostrarTela()
         if (nova.estados == null) fecharEstados()
     }
@@ -146,6 +173,33 @@ internal class ControlesEscala(
         parteEscolhida = parte
         barra.escolher(parte, deLonge)
         arrumar()
+    }
+
+    /** Regulador para o cartao desta peca; nulo = ela nao e um pressostato de alta. */
+    fun regulador(parte: String): ReguladorView? {
+        val r = regulagem ?: return null
+        if (parte != r.limites.parteKp5 && parte != r.limites.parteAcb) return null
+        return novoRegulador(r, parte)
+    }
+
+    private fun novoRegulador(r: RegulagemPressao, parte: String): ReguladorView {
+        reguladores.removeAll { !it.isAttachedToWindow }
+        return ReguladorView(activity, r, parte, ::mudouPressao).also { reguladores.add(it) }
+    }
+
+    private fun mudouPressao() {
+        saida.pressao(regulagem)
+        for (v in reguladores) v.atualizar()
+        mostrarParado()
+    }
+
+    /** Com os ajustes abertos, quem avisa e o proprio regulador. */
+    private fun mostrarParado() {
+        val r = regulagem
+        val sim = r != null && r.parado && !escondido && painel == null
+        val aviso = if (sim) "Compressor parado: ${r!!.quemAbriu()} · Religar" else ""
+        if (sim && parado.text.toString() != aviso) parado.text = aviso
+        mostrar(parado, sim)
     }
 
     /** O que os controles cobrem embaixo, em pixels: o desenho se ajeita acima. */
@@ -214,6 +268,7 @@ internal class ControlesEscala(
         mostrar(canto, !barraAberta && !escondido && !aberto)
         mostrar(voltarInteiro, !deLonge)
         legenda?.layoutParams = lugarDaFaixa()
+        mostrarParado()
         arrumarMapa()
     }
 
@@ -267,7 +322,7 @@ internal class ControlesEscala(
         if (fecharAjustes()) return
         fecharLista()
         saida.ajustesAbertos()
-        val novo = PainelAjustes(activity, larguraDoPainel(), estadoDosAjustes(), object : PainelAjustes.Saida {
+        val novo = PainelAjustes(activity, larguraDoPainel(), estadoDosAjustes(), regulagem?.let { novoRegulador(it, "") }, object : PainelAjustes.Saida {
             override fun fechar() { fecharAjustes() }
             override fun padrao() = voltarAoPadrao()
             override fun gestos() = alternarAjuda()
@@ -298,6 +353,10 @@ internal class ControlesEscala(
         oleo = true
         velocidade = tela.velocidade
         if (medidas) { medidas = false; saida.medidas(false) }
+        regulagem?.let {
+            it.padrao()
+            mudouPressao()
+        }
         mudarGrossura(1f)
         aplicar()
         // A primeira opcao de cada menu e a de fabrica. O cenario, que nao fica nos ajustes, continua.

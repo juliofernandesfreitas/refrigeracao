@@ -13,7 +13,8 @@ import app.refrigeracao.campo.simulador.EstiloEscala.dp
 /** Cartao curto da peca: o alerta, como o refrigerante entra e sai, e uma frase. O resto fica em "Ver detalhes". */
 @SuppressLint("ViewConstructor")
 internal class CartaoCurto(
-    contexto: Context, dados: CartaoPeca, resumo: ResumoCartao, private val alturaMaxima: Int, aoFechar: () -> Unit, aoVerDetalhes: () -> Unit
+    contexto: Context, dados: CartaoPeca, resumo: ResumoCartao, private val alturaMaxima: Int, extra: View?,
+    aoFechar: () -> Unit, aoVerDetalhes: () -> Unit
 ) : LinearLayout(contexto) {
     init {
         orientation = VERTICAL
@@ -33,6 +34,7 @@ internal class CartaoCurto(
             if (dados.alerta.isNotEmpty()) addView(EstiloEscala.texto(contexto, dados.alerta, 13f, corDoAlerta).apply {
                 setPadding(0, 0, 0, dp(contexto, 6))
             })
+            extra?.let { addView(it, LayoutParams(CHEIO, JUSTO)) }
             resumo.antes?.let { addView(fluido("Entra", it)) }
             resumo.depois?.let { addView(fluido("Sai", it)) }
             if (resumo.texto.isNotEmpty()) addView(EstiloEscala.texto(contexto, resumo.texto, 14f, 0xFFE2E8F0.toInt(), false).apply {

@@ -63,6 +63,16 @@ struct ValvePictures {
     }
 };
 
+/** Uma imagem so de cor: pressostatos KP5 e ACB (modelagem/pressostatos/motor.py, pressostatos.glsl). */
+struct ColorPicture {
+    std::uint32_t width = 0, height = 0;
+    std::vector<std::uint8_t> rgba;  // cor ja multiplicada pelo alfa
+
+    [[nodiscard]] bool consistent() const {
+        return width > 1 && height > 1 && rgba.size() == static_cast<std::size_t>(width) * height * 4;
+    }
+};
+
 struct Atlas {
     std::uint32_t width = 0, height = 0;
     std::vector<std::uint8_t> rgba;  // 4 bytes por pixel, cor ja multiplicada pelo alfa
@@ -77,12 +87,15 @@ struct Atlas {
     std::optional<ValvePictures> valve;
     /** Opcional: sem elas, separador, acumulador e tanque de liquido ficam no desenho simples da cena. */
     std::optional<ValvePictures> vessels;
+    /** Opcional: sem ela, os pressostatos de alta ficam no desenho simples da cena. */
+    std::optional<ColorPicture> pressureSwitches;
 
     [[nodiscard]] bool consistent() const {
         const std::size_t pixels = static_cast<std::size_t>(width) * height;
         return pixels != 0 && rgba.size() == pixels * 4 && (ids.empty() || ids.size() == pixels) &&
                masks.size() == static_cast<std::size_t>(maskWidth) * maskHeight * 4 &&
-               (!liquidLine || liquidLine->consistent()) && (!valve || valve->consistent()) && (!vessels || vessels->consistent());
+               (!liquidLine || liquidLine->consistent()) && (!valve || valve->consistent()) && (!vessels || vessels->consistent()) &&
+               (!pressureSwitches || pressureSwitches->consistent());
     }
 };
 

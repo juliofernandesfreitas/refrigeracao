@@ -11,6 +11,7 @@
 #define VALVULA 4     // valvula de expansao e bulbo
 #define VASO 5        // separador, acumulador e tanque de liquido
 #define SOLENOIDE 6
+#define PRESSOSTATO 7   // KP5 e ACB
 layout(location = 0) in vec2 inWorld;
 layout(location = 1) in vec2 inUv;
 layout(location = 2) flat in vec4 inGeom;
@@ -34,6 +35,7 @@ layout(push_constant) uniform Push {
     vec4 halo;
     vec4 hunt;
     vec4 extra;  // grossura dos tubos, setas de calor (0 a 1), ponto acompanhado
+    vec4 press;  // regulador de pressao (pressostatos.glsl); w = quanto o ventilador da evaporadora esta a frente do relogio
 } pc;
 
 layout(set = 0, binding = 0) uniform sampler2D atlas;
@@ -175,6 +177,7 @@ vec4 reta(vec4 cor) { return cor.a > 0.0 ? vec4(cor.rgb / cor.a, cor.a) : vec4(0
 #include "valvula.glsl"
 #include "vasos.glsl"
 #include "solenoide.glsl"
+#include "pressostatos.glsl"
 vec4 doAtlas(vec4 recorte, vec2 uv) { return texture(imagens, mix(recorte.xy, recorte.zw, uv)); }
 
 #if FAMILIA == COMPRESSOR
@@ -291,6 +294,7 @@ void main() {
     if ((marks & 4194304) != 0 && textureSize(vetCor, 0).x > 1) discard;  // desenho simples, para o APK antigo ou sem as imagens
 
     if ((marks & (8388608 | 16777216 | 33554432)) != 0 && kind != 5 && textureSize(vasoCor, 0).x > 1) discard;
+    if ((marks & 67108864) != 0 && kind != 5 && textureSize(pressoCor, 0).x > 1) discard;
 
 #if FAMILIA == COMPRESSOR
     outColor = compressor(kind);
@@ -337,6 +341,12 @@ void main() {
     vt.ponto = 1000.0 / (pc.view.z * escala);
     vs = Vaso(inColor.r, inColor.g, 0.0, mod(pc.view.w, 3600.0), vt.ponto, vec2(0.0));
     outColor = solenoide(q, pc.halo.rgb, inColor2.x, inColor2.y);
+    if (outColor.a <= 0.0) discard;
+#elif FAMILIA == PRESSOSTATO
+    // pressostato KP5 ou ACB (pressostatos.glsl)
+    float escala = inShape.y;
+    prPonto = 1000.0 / (pc.view.z * escala);
+    outColor = pressostato((inWorld - inGeom.xy) * vec2(1000.0, -1000.0) / escala + inShape.zw, pc.halo.rgb, inColor2.x > 0.5);
     if (outColor.a <= 0.0) discard;
 #elif FAMILIA == REFRIGERANTE
     // refrigerante de perto (escoamento.glsl)

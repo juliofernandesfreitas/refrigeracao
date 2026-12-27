@@ -9,7 +9,8 @@ import android.util.Log
  * Imagens do circuito em escala: o atlas de cor dos equipamentos e do compressor, e os recortes das pecas moveis
  * (geradas por modelagem/movel/atlas.py). A linha de liquido (filtro secador e visor) sai de
  * modelagem/linha_liquido/motor.py; a valvula de expansao e o bulbo, de modelagem/vet/motor.py; o separador, o
- * acumulador, o tanque de liquido e a solenoide, de modelagem/vasos/motor.py.
+ * acumulador, o tanque de liquido e a solenoide, de modelagem/vasos/motor.py; os
+ * pressostatos, de modelagem/pressostatos/motor.py.
  * Os nomes e os lugares de cada figura vem na cena.
  */
 object ImagensEscala {
@@ -27,6 +28,7 @@ object ImagensEscala {
     private const val VALVULA_CAMPO = 5
     private const val VASOS = 6
     private const val VASOS_CAMPO = 7
+    private const val PRESSOSTATOS = 8
 
     /** As imagens ja na memoria do motor. Quem carrega solta, tenha a tela aberto ou nao. */
     class Dados(imagens: Long) {
@@ -64,6 +66,7 @@ object ImagensEscala {
             if (guardar(assets, "$nome-vasos", destino, VASOS)) {
                 guardar(assets, "$nome-vasos-campo", destino, VASOS_CAMPO, multiplicar = false)
             }
+            guardar(assets, "$nome-pressostatos", destino, PRESSOSTATOS)
             pronto = true
             return dados
         } finally {

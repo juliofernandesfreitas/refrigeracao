@@ -787,6 +787,18 @@ void scaleSceneApproaches() {
     CHECK(advances(engine));
     CHECK(engine.selection() == "compressor" && engine.rendererBuilds() == 1 && engine.view().zoom > 2.0F);
 
+    // Pressostato aberto: o compressor para, mas a tela continua (o ventilador da evaporadora anda). Numero invalido nao entra.
+    engine.setPressure(30.0F, 24.0F, 4.0F, true, true);
+    engine.setPressure(NAN, 24.0F, 4.0F, false, false);
+    CHECK(engine.waitCommands(5s));
+    CHECK(advances(engine));
+    CHECK(engine.rendererBuilds() == 1);
+    engine.setPaused(true);
+    engine.setPressure(14.0F, 24.0F, 4.0F, false, false);
+    CHECK(engine.waitCommands(5s));
+    engine.setPaused(false);
+    CHECK(advances(engine));
+
     // O cartao cobre a direita: a peca vai para o meio do que sobrou.
     engine.setViewportInsets(1782, 822, {0.0F, 0.0F, 620.0F, 0.0F});
     CHECK(advances(engine));

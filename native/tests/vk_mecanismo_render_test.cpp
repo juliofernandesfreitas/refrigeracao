@@ -9,6 +9,7 @@
 #include <fstream>
 #include <iostream>
 #include <memory>
+#include <sstream>
 #include <string>
 
 #include "render2d/imagem.hpp"
@@ -376,6 +377,87 @@ void testVasos(rhi::Context& context, const test::Shaders& shaders) {
     CHECK(!full->consistent());
 }
 
+// KP5 e ACB: so desenham com a imagem propria, que esconde o desenho simples; o estalo muda o desenho.
+void testPressostatos(rhi::Context& context, const test::Shaders& shaders) {
+    render2d::Scene s = scene(nullptr);
+    auto bare = synthetic(*s.mechanism);
+    s.mechanism.reset();
+    render2d::Shape simple{};
+    simple.geom[0] = 0.05F;
+    simple.geom[1] = 0.10F;
+    simple.geom[2] = simple.geom[3] = 0.03F;
+    simple.kind = 1.0F;
+    simple.flags = 67108864.0F;  // MARCA.PRESSOSTATO
+    simple.color[0] = simple.color[1] = simple.color[2] = simple.color[3] = 1.0F;
+    const auto piece = [](float acb, float x, float meioX, float meioZ, float w, float h) {
+        render2d::Shape f{};
+        f.geom[0] = x;
+        f.geom[1] = 0.36F;
+        f.geom[2] = w;
+        f.geom[3] = h;
+        f.kind = render2d::kShapeImage;
+        f.flags = 67108864.0F;
+        f.color2[0] = acb;
+        f.p[1] = 1.0F;
+        f.p[2] = meioX;
+        f.p[3] = meioZ;
+        return f;
+    };
+    s.shapes = {simple, piece(0.0F, 0.20F, 42.0F, 20.0F, 0.046F, 0.054F), piece(1.0F, 0.32F, 0.0F, 31.5F, 0.016F, 0.035F)};
+    const auto draw = [&](std::shared_ptr<const render2d::Atlas> atlas, const render2d::PressureLook& look) {
+        s.atlas = std::move(atlas);
+        render2d::SceneRenderer renderer(s);
+        std::string error;
+        CHECK(renderer.init(context, VK_FORMAT_R8G8B8A8_UNORM, VK_IMAGE_LAYOUT_TRANSFER_SRC_OPTIMAL, shaders.view(), std::string{}, error));
+        renderer.setPressure(look);
+        render2d::Camera2D camera;
+        camera.setWorld(s.width, s.height);
+        camera.resize(400.0F, 400.0F);
+        camera.setView(3.0F, {0.22F, 0.34F});
+        test::Offscreen target(context, renderer.renderPass(), {400, 400});
+        return target.draw([&](VkCommandBuffer cmd, VkFramebuffer fb) {
+            renderer.record(cmd, fb, target.extent, VK_SURFACE_TRANSFORM_IDENTITY_BIT_KHR, camera, 0.4F);
+        });
+    };
+    auto full = std::make_shared<render2d::Atlas>(*bare);
+    full->pressureSwitches = render2d::ColorPicture{64, 64, std::vector<std::uint8_t>(64 * 64 * 4)};
+    for (std::size_t i = 0; i < full->pressureSwitches->rgba.size(); ++i) {
+        full->pressureSwitches->rgba[i] = i % 4 == 3 ? 255 : static_cast<std::uint8_t>((i / 4 % 64) * 3);
+    }
+    CHECK(full->consistent());
+    const auto without = draw(bare, {}), normal = draw(full, {}), tripped = draw(full, {30.0F, 24.0F, 4.0F, 1.0F, 1.0F, 0.0F});
+    CHECK(without != normal);
+    CHECK(normal != tripped);
+    CHECK(tripped == draw(full, {30.0F, 24.0F, 4.0F, 1.0F, 1.0F, 0.0F}));
+    full->pressureSwitches->rgba.pop_back();
+    CHECK(!full->consistent());
+}
+
+/** Desligado por um pressostato, o compressor para de todo e, ao religar, volta a velocidade pedida. */
+void testParada() {
+    render2d::Mechanism m;
+    m.setSpeed(3.0F);
+    const auto run = [&](int frames) {
+        for (int i = 0; i < frames; ++i) m.advance(1.0F / 60.0F);
+    };
+    run(180);
+    const float rated = m.pace();
+    CHECK(m.speed() > 2.9F);
+    m.setRunning(false);
+    run(300);
+    const double angle = m.angle();
+    CHECK(m.speed() == 0.0F && m.pace() == 0.0F);
+    CHECK(std::fabs(m.ratedPace() - rated) < 0.02F);
+    run(60);
+    CHECK(m.angle() == angle);
+    m.setSpeed(1.0F);  // mexer na velocidade nao religa
+    run(60);
+    CHECK(m.speed() == 0.0F);
+    m.setRunning(true);
+    run(180);
+    CHECK(std::fabs(m.speed() - 1.0F) < 0.01F);
+}
+
 /** A cena inteira do app (cenaEscala.ts) com as imagens reais, em 1782x822 (S25 Ultra deitado). */
 int drawScene(rhi::Context& context, const test::Shaders& shaders, char** argv) {
     auto a = std::make_shared<render2d::Atlas>();
@@ -405,6 +487,12 @@ int drawScene(rhi::Context& context, const test::Shaders& shaders, char** argv) 
         vessels.rgba = readBytes(folder + "vasos.rgba");
         vessels.field = readBytes(folder + "vasos-campo.rgba");
         a->vessels = std::move(vessels);
+    }
+    if (std::ifstream sizes(folder + "pressostatos.txt"); sizes) {  // KP5 e ACB (modelagem/pressostatos/motor.py --cru)
+        render2d::ColorPicture switches;
+        sizes >> switches.width >> switches.height;
+        switches.rgba = readBytes(folder + "pressostatos.rgba");
+        a->pressureSwitches = std::move(switches);
     }
     CHECK(a->consistent());
     render2d::Scene s;
@@ -439,6 +527,22 @@ int drawScene(rhi::Context& context, const test::Shaders& shaders, char** argv) 
     all.push_back({8.0F, 3.33F, 0.68F, 1.0F, -1.0F});
     all.push_back({30.0F, 3.365F, 0.68F, 1.0F, -1.0F});
     all.push_back({1.7F, 2.7F, 0.6F, 1.0F, -1.0F});
+    // REFSIM_ZOOM="zoom,x,y;...": so essas, no lugar das de cima; REFSIM_T: instante; REFSIM_PRESSAO="bar,desarme,diferencial,kp5,acb"
+    if (const char* wanted = std::getenv("REFSIM_ZOOM")) {
+        all.clear();
+        std::stringstream list(wanted);
+        for (std::string one; std::getline(list, one, ';');) {
+            std::array<float, 5> v{1.0F, 0.0F, 0.0F, 1.0F, -1.0F};
+            if (std::sscanf(one.c_str(), "%f,%f,%f", &v[0], &v[1], &v[2]) == 3) all.push_back(v);
+        }
+    }
+    const char* instant = std::getenv("REFSIM_T");
+    const float at = instant != nullptr ? std::strtof(instant, nullptr) : 0.7F;
+    if (const char* wanted = std::getenv("REFSIM_PRESSAO")) {
+        render2d::PressureLook look;
+        std::sscanf(wanted, "%f,%f,%f,%f,%f", &look.bar, &look.cutOut, &look.differential, &look.main, &look.compact);
+        renderer.setPressure(look);
+    }
     // REFSIM_VISTAS=10-14: so essas vistas
     int i = 0, from = 0, to = 1 << 20;
     if (const char* only = std::getenv("REFSIM_VISTAS")) std::sscanf(only, "%d-%d", &from, &to);
@@ -462,7 +566,7 @@ int drawScene(rhi::Context& context, const test::Shaders& shaders, char** argv) 
         img.width = kSize.width;
         img.height = kSize.height;
         img.rgba = target.draw([&](VkCommandBuffer cmd, VkFramebuffer fb) {
-            renderer.record(cmd, fb, target.extent, VK_SURFACE_TRANSFORM_IDENTITY_BIT_KHR, camera, 0.7F);
+            renderer.record(cmd, fb, target.extent, VK_SURFACE_TRANSFORM_IDENTITY_BIT_KHR, camera, at);
         });
         dump(img, std::string(argv[4]) + "/v" + std::to_string(i++) + ".ppm");
     }
@@ -501,6 +605,8 @@ int main(int argc, char** argv) {
     testLinhaLiquido(*context, shaders);
     testValvula(*context, shaders);
     testVasos(*context, shaders);
+    testPressostatos(*context, shaders);
+    testParada();
     CHECK(messages == 0);
     return test::summary("vk_mecanismo_render_test");
 }

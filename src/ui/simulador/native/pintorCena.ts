@@ -27,12 +27,13 @@ export const FORMA = Object.freeze({ CAPSULA: 0, CAIXA: 1, ARCO: 3, QUADRILATERO
  * corte?, geada, 0). VASO (do 0.1.195 em diante): numa imagem, separador ou acumulador (vasos.glsl); em outra
  * forma, o desenho simples, que some quando há as imagens. TANQUE (do 0.1.197 em diante): o mesmo
  * para o tanque de líquido vertical; marca própria porque as imagens do 0.1.195 e do 0.1.196 têm o deitado. SOLENOIDE (do
- * 0.1.198 em diante): idem, solenoide.glsl; cor2 = (diafragma aberto, bobina ligada). REPETE: desenho repetido de um pedaço do caminho, que não conta para o toque nem para os estados.
+ * 0.1.198 em diante): idem, solenoide.glsl; cor2 = (diafragma aberto, bobina ligada). PRESSOSTATO (do 0.1.203 em diante): idem,
+ * KP5 (cor2 = 0) ou ACB (cor2 = 1), pressostatos.glsl; a pressão e os contatos vêm do regulador da tela, não da cena. REPETE: desenho repetido de um pedaço do caminho, que não conta para o toque nem para os estados.
  */
 export const MARCA = Object.freeze({
   FLUXO: 1, HUNTING: 2, GIRA: 4, PERCURSO: 256, TELA: 512, FIXA: 2048, FLUIDO: 4096, LONGE: 8192, GEADA: 16384,
   ESCOAMENTO: 32768, CALOR: 65536, ALVO: 131072, ALTA: 262144, LINHA_LIQUIDO: 524288, REPETE: 1048576,
-  VALVULA: 2097152, SO_ANTIGO: 4194304, VASO: 8388608, TANQUE: 16777216, SOLENOIDE: 33554432,
+  VALVULA: 2097152, SO_ANTIGO: 4194304, VASO: 8388608, TANQUE: 16777216, SOLENOIDE: 33554432, PRESSOSTATO: 67108864,
 });
 const MARCAS_COM_PONTO = MARCA.GIRA | MARCA.PERCURSO | MARCA.FIXA;
 /**
