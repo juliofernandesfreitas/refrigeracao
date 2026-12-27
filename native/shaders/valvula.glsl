@@ -95,10 +95,11 @@ vec3 vetChegada(vec2 p, vec3 atras, float d) {
 }
 /** Saida do orificio: o liquido sai em jato, se rasga em fios e nevoa, abre em cone, bate na parede e escorre embaixo. */
 vec3 vetJato(vec2 p, vec3 atras, float d) {
-    float s = max(p.x - 1.0, 0.0), corre = vt.relogio * 135.0;
+    float s = max(p.x - 1.0, 0.0), corre = vt.relogio * 135.0, abre = smoothstep(0.05, 0.95, vt.h);  // mais aberta: jato mais grosso, forte e molhado
+    atras *= vec3(0.55, 0.72, 0.90);
     // Com bolhas na chegada, o jato engasga
-    float forca = mix(1.0, 0.25 + 0.9 * smoothstep(0.30, 0.62, onda(vec2(vt.relogio * 5.0 - s * 0.03, 2.0))), smoothstep(0.02, 0.25, vt.antes));
-    float meio = 0.9 - 0.0011 * s * s + (onda(vec2((s - corre) * 0.055, 1.0)) - 0.5) * s * 0.11, largo = 1.5 + s * 0.13, y = (p.y - meio) / largo;
+    float forca = mix(0.55 + 0.55 * abre, 0.25 + 0.9 * smoothstep(0.30, 0.62, onda(vec2(vt.relogio * 5.0 - s * 0.03, 2.0))), smoothstep(0.02, 0.25, vt.antes));
+    float meio = 0.9 - 0.0011 * s * s + (onda(vec2((s - corre) * 0.055, 1.0)) - 0.5) * s * 0.11, largo = 0.9 + 1.3 * abre + s * (0.09 + 0.08 * abre), y = (p.y - meio) / largo;
     float n1 = onda(vec2((s - corre) * 0.16, y * 2.2 + 4.0)), n2 = onda(vec2((s - corre * 1.15) * 0.30, y * 5.0)), n3 = onda(vec2((s - corre * 0.8) * 0.11, p.y * 0.55 + 9.0));
     vec3 branco = vec3(0.90, 0.97, 1.0), c = vetVolume(atras, BAIXA_V * 0.80, d, 5.0, 0.62) * (0.62 + 0.55 * n3);
     float nevoa = smoothstep(0.25, 0.85, 0.55 * n3 + 0.45 * n1) * mix(0.85, 0.35, smoothstep(10.0, 50.0, s));
@@ -110,16 +111,19 @@ vec3 vetJato(vec2 p, vec3 atras, float d) {
     float estica = mix(3.2, 1.2, smoothstep(4.0, 40.0, s));
     for (int k = 0; k < 2; k++) {
         float cel = k == 0 ? 2.6 : 1.5;
-        vec3 q = gota(vec2((s - corre * (k == 0 ? 0.92 : 1.1)) / estica, p.y + 0.0016 * s * s + float(k) * 31.0), cel, 0.60 * forca, 0.16, k == 0 ? 0.62 : 0.36);
+        vec3 q = gota(vec2(s / estica - corre * (k == 0 ? 0.42 : 0.55), p.y + 0.0016 * s * s + float(k) * 31.0), cel, 0.60 * forca, 0.16, k == 0 ? 0.62 : 0.36);
         vec2 z = q.yz + vec2(0.3, -0.35);
         c = mix(c, mix(BAIXA_L * 1.2, branco, k == 0 ? 0.25 : 0.65) + exp(-dot(z, z) * 6.0) * 0.8, smoothstep(vt.ponto, -vt.ponto, q.x) * smoothstep(1.0, 6.0, s));
     }
     // O que bateu na parede: respingo em cima, liquido correndo embaixo
-    float filme = (p.y < 0.0 ? 2.7 * smoothstep(8.0, 52.0, s) : 0.75 * smoothstep(10.0, 26.0, s)) * (0.55 + 0.9 * onda(vec2((s - corre * 0.35) * 0.16, p.y < 0.0 ? 3.0 : 12.0)));
+    float filme = (p.y < 0.0 ? (1.5 + 1.7 * abre) * smoothstep(8.0, 52.0, s) : 0.75 * smoothstep(10.0, 26.0, s)) * (0.55 + 0.9 * onda(vec2((s - corre * 0.35) * 0.16, p.y < 0.0 ? 3.0 : 12.0)));
     filme = min(filme, 2.5);
     float molha = smoothstep(filme + 0.12, filme - 0.12, d) * step(0.05, filme);
     c = mix(c, vetLiquido(atras, vec3(n1, n2, 0.0), d, 4.0, BAIXA_L * 1.1), molha * 0.92);
     c += branco * (1.0 - smoothstep(0.0, 0.28, abs(d - filme))) * smoothstep(0.3, 1.0, filme) * 0.55;
+    // Na sede o liquido passa em volta da agulha, sobe em leque e vira para a saida
+    float sobe = p.y + 3.0, leque = exp(-pow((abs(p.x) - 0.9 - 0.42 * max(sobe, 0.0)) / (0.35 + 0.55 * abre), 2.0)) * smoothstep(-0.4, 0.3, sobe) * smoothstep(7.0, 2.0, sobe);
+    c = mix(c, mix(BAIXA_L * 1.2 + 0.15, branco, smoothstep(0.25, 0.70, onda(vec2(p.x * 1.6, sobe * 0.55 - corre * 0.30)))), leque * forca * 0.95);
     float sede = 1.0 - smoothstep(0.5, 6.5, length(p - vec2(0.0, -2.0)));
     return c + branco * sede * (0.30 + 0.6 * n2) * smoothstep(0.01, 0.1, vt.h) * forca;
 }

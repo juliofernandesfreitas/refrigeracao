@@ -1007,3 +1007,16 @@ O proprietário autorizou só a análise documental e geométrica do Maneurop MT
 - **Próximo passo:** avaliação do proprietário; publicar só com autorização dele.
 
 **Segunda passada (mesma data, pedido "melhore"):** aço do fundo com luz de cilindro, líquido que tinge e entorta o fundo com feixes de luz, reflexo na frente do corte e, no tubo em U, fluxo que acompanha a curva, com o óleo em filme e gotinhas depois do furo. Continua ilustrativo.
+
+---
+
+## [Funcionamento da válvula, do separador, do acumulador e do tanque] — 2026-12-27
+
+- **Origem:** pedido do proprietário: "aprimore e melhore o funcionamento da válvula expansora, acumulador, separador e do tanque de líquido".
+- **Válvula** (`valvula.glsl`, `scene.frag`): com a válvula regulando, a haste faz um ajuste pequeno e lento (4,5% do curso, 7,2 s), bem menor que a oscilação de defeito. O jato engrossa, fica mais forte e molha mais o tubo conforme a abertura; na sede, o líquido sobe em leque em volta da agulha.
+- **Separador** (`vasoCiclo`, `separador`): aço à vista, gotas que a malha segura, óleo que corre sobre a divisória, cai pelos furos e enche a câmara. A boia fica presa pela agulha fechada até o empuxo vencer, salta, abre e desce com o nível.
+- **Acumulador:** no retorno de líquido, a chegada vem em golpes, o nível sobe e cede, e respingos vão para a boca do tubo em U.
+- **Tanque:** na falta de gás, o nível oscila na ponta do pescador; quando ela descobre, sobem bolhas e bolsões de vapor pelo tubo.
+- **Nível:** ILUSTRATIVO, com movimento das peças cinemático. Períodos, amplitudes, nível, golpes e gotas foram escolhidos para a leitura do desenho: não vêm de cálculo, medição nem fabricante. Abertura, título e defeito continuam vindo da BCCT, que não mudou. O Canvas 2D não mudou.
+- **Verificado:** imagens do motor (normal, falta de gás, retorno de líquido), `ctest`, `npm test` e montagem do app. Um teste do cartão das peças estourou o tempo quando tudo rodou junto; repetido sem carga, o bloco inteiro passou. **Não verificado:** aparência e desempenho no S25 Ultra; o programa dos vasos subiu de 204 kB para cerca de 248 kB (limite do projeto: 300 kB). Exige APK novo.
+- **Próximo passo:** avaliação do proprietário; publicar só com autorização dele.
