@@ -1020,3 +1020,11 @@ O proprietário autorizou só a análise documental e geométrica do Maneurop MT
 - **Nível:** ILUSTRATIVO, com movimento das peças cinemático. Períodos, amplitudes, nível, golpes e gotas foram escolhidos para a leitura do desenho: não vêm de cálculo, medição nem fabricante. Abertura, título e defeito continuam vindo da BCCT, que não mudou. O Canvas 2D não mudou.
 - **Verificado:** imagens do motor (normal, falta de gás, retorno de líquido), `ctest`, `npm test` e montagem do app. Um teste do cartão das peças estourou o tempo quando tudo rodou junto; repetido sem carga, o bloco inteiro passou. **Não verificado:** aparência e desempenho no S25 Ultra; o programa dos vasos subiu de 204 kB para cerca de 248 kB (limite do projeto: 300 kB). Exige APK novo.
 - **Próximo passo:** avaliação do proprietário; publicar só com autorização dele.
+
+---
+
+## [Publicação do APK 0.1.202 e inventário dos pressostatos] — 2026-12-27
+
+- **Publicação:** autorizada pelo proprietário ("pode publicar"), com a CI aprovada. PR 193 na `main` (`652f604`). APK 0.1.202 conferido: mesma assinatura do 0.1.201 e arquivo igual ao publicado. **Não verificado:** S25 Ultra.
+- **Pressostatos:** documentação do KP5 060-117191 e do ACB 061F6050 lida e registrada em [`34`](./34-PRESSOSTATOS.md). Só documentos.
+- **Próximo passo:** o proprietário testar o 0.1.202, completar o pedido dos pressostatos e decidir os três pontos do `34` §5.

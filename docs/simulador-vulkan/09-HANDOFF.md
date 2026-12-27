@@ -67,7 +67,9 @@ O modo Ao vivo no Vulkan segue **adiado sem data**.
 
 **2026-12-26, tanque de líquido vertical:** no motor, só no Vulkan, entre o condensador e o filtro ([`32`](./32-TANQUE-DE-LIQUIDO-VERTICAL.md)). Trocou o deitado. Publicado e conferido no APK 0.1.197 (PR 188, `50cd76c`), sem teste em aparelho.
 
-**2026-12-27, na branch e sem publicar (previsto para o APK 0.1.202):** "Fora de escala", tubos na bitola das peças, óleo circulando e o funcionamento da válvula, do separador, do acumulador e do tanque (últimas entradas do [`08`](./08-HISTORICO-ALTERACOES.md)). O proprietário mandou **não gerar aplicativo nem mesclar**; falta a avaliação dele.
+**2026-12-27, APK 0.1.202 publicado** (PR 193, `652f604`), autorizado pelo proprietário ("pode publicar") depois de ter mandado não gerar: "Fora de escala", tubos na bitola das peças, óleo circulando e o funcionamento da válvula, do separador, do acumulador e do tanque (últimas entradas do [`08`](./08-HISTORICO-ALTERACOES.md)). Assinatura conferida; sem teste em aparelho.
+
+**2026-12-27, pressostatos KP5 e ACB:** inventário em [`34`](./34-PRESSOSTATOS.md); nada desenhado nem programado. Aguarda o resto do pedido e três decisões do proprietário.
 
 ---
 
