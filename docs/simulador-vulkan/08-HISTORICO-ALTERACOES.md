@@ -971,3 +971,12 @@ O proprietário autorizou só a análise documental e geométrica do Maneurop MT
 - **Não mudou:** desenho (zero pixels de diferença), cena, BCCT, Canvas 2D e a parte Kotlin.
 - **Publicado:** APK 0.1.201 em 2026-12-27, com autorização do proprietário (PR 192, `a72f452`); número, assinatura e programas de desenho conferidos no arquivo publicado.
 - **Não verificado:** abertura no S25 Ultra e instalação pelo próprio app a partir do 0.1.200.
+
+---
+
+## [Desenho "Fora de escala" no Vulkan] — 2026-12-27
+
+- **Origem:** no tamanho 50%, o proprietário achou a tela "muito embolada". Sobre prévia, escolheu a opção B e pediu que ela fosse uma opção à parte, sem mexer nas que já existem.
+- **Feito:** em Ajustes, o grupo passou a se chamar "Escala do desenho" e ganhou "Fora de escala": evaporadora e condensador pela metade, as outras peças cerca de 16% menores na tela que em 50% (separador e acumulador, 26%), mais espaço entre elas, sem a régua de 1 metro. Posições em `LUGARES_FORA` (`native/arranjoVulkan.ts`).
+- **Não mudou:** Real, 80%, 60% e 50% (cenas idênticas byte a byte), Canvas 2D, BCCT, motor nativo.
+- **Verificado:** imagens geradas pelo motor com os dois compressores e o menu "Peças"; testes e montagem do app. **Não verificado:** aparelho.

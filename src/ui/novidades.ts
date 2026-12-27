@@ -15,6 +15,15 @@ export interface Novidade {
 
 export const NOVIDADES: readonly Novidade[] = [
   {
+    id: '2026-12-27 01:00',
+    versao: '0.1.202',
+    titulo: 'Simulador em Vulkan: desenho "Fora de escala"',
+    itens: [
+      'Em Ajustes, "Escala do desenho" ganhou a opção "Fora de escala": peças menores e mais espaçadas.',
+      'As opções Real, 80%, 60% e 50% continuam iguais.',
+    ],
+  },
+  {
     id: '2026-12-27 00:00',
     versao: '0.1.201',
     titulo: 'Simulador em Vulkan: corrigida a causa que o diagnóstico mostrou',

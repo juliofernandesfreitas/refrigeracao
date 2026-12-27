@@ -57,7 +57,7 @@ function serpentina(c: Retangulo, ys: readonly number[], entraPelaDireita: boole
 
 /** Imagem do compressor hermético: 380 × 440 mm em volta do eixo, com a base em y = CHAO. */
 export const EIXO_COMPRESSOR = 891;
-const X_SUCCAO = 200, X_DESCARGA = 1200, MOLDURA = 34;
+const X_SUCCAO = 200, X_DESCARGA_REAL = 1200, MOLDURA = 34;
 const PASSES = [95, 206, 317, 429, 540].map((y) => y / 635);
 const p = (x: number, y: number): Ponto => ({ x, y });
 
@@ -67,32 +67,45 @@ function ventiladores(c: Retangulo, n: number, k: number): readonly Ponto[] {
   return Object.freeze(Array.from({ length: n }, (_, i) => p(c.x + (MOLDURA + 58) * k + passo * (i + 0.5), c.y + c.h / 2)));
 }
 
+/** Posições próprias do desenho "Fora de escala" (native/arranjoVulkan.ts), em mm: `dx` e `dy` menores que o normal deixam o mundo maior. */
+export interface Lugares {
+  readonly dx: number;
+  readonly dy: number;
+  readonly eixo: number;
+  /** Lado esquerdo de cada um. */
+  readonly evaporador: number;
+  readonly condensador: number;
+}
+
 /**
  * O arranjo com a evaporadora e o condensador em `k` do tamanho real (1 = em escala). Só o Vulkan usa outro valor
  * (native/arranjoVulkan.ts); o Canvas 2D fica com o real. O que está à direita do condensador ou abaixo da evaporadora
  * acompanha o espaço que sobra, `dx` e `dy`, e as outras peças aparecem maiores na tela. `folga`: quanto o condensador, e o
  * que vem depois dele, vai para a direita.
  */
-export function criarArranjo(k: number, folga = 0) {
-  const dx = MEDIDAS.condensador.largura * (1 - k) - folga, dy = MEDIDAS.evaporador.altura * (1 - k);
+export function criarArranjo(k: number, folga = 0, lugares?: Lugares) {
+  const dx = lugares?.dx ?? MEDIDAS.condensador.largura * (1 - k) - folga, dy = lugares?.dy ?? MEDIDAS.evaporador.altura * (1 - k);
+  const EIXO = lugares?.eixo ?? EIXO_COMPRESSOR;
+  /** Quanto o compressor, e o que fica ao lado dele, anda para a direita. */
+  const anda = EIXO - EIXO_COMPRESSOR, X_DESCARGA = X_DESCARGA_REAL + anda;
   const MUNDO = Object.freeze({ largura: 3500 - dx, altura: 1613 - dy });
   /** Altura do chão: compressor, condensador e tanque se apoiam nele. */
   const CHAO = 1541 - dy;
 
   const CORPO = Object.freeze({
-    evaporador: caixa(330, 150, MEDIDAS.evaporador.largura * k, MEDIDAS.evaporador.altura * k),
-    condensador: caixa(1330 + folga, CHAO - MEDIDAS.condensador.altura * k, MEDIDAS.condensador.largura * k, MEDIDAS.condensador.altura * k),
-    hermetico: caixa(EIXO_COMPRESSOR - MEDIDAS.compressorHermetico.largura / 2, CHAO - MEDIDAS.compressorHermetico.altura,
+    evaporador: caixa(lugares?.evaporador ?? 330, 150, MEDIDAS.evaporador.largura * k, MEDIDAS.evaporador.altura * k),
+    condensador: caixa(lugares?.condensador ?? 1330 + folga, CHAO - MEDIDAS.condensador.altura * k, MEDIDAS.condensador.largura * k, MEDIDAS.condensador.altura * k),
+    hermetico: caixa(EIXO - MEDIDAS.compressorHermetico.largura / 2, CHAO - MEDIDAS.compressorHermetico.altura,
       MEDIDAS.compressorHermetico.largura, MEDIDAS.compressorHermetico.altura),
-    semi: caixa(EIXO_COMPRESSOR - MEDIDAS.compressorSemiHermetico.largura / 2, CHAO - 76 - MEDIDAS.compressorSemiHermetico.altura,
+    semi: caixa(EIXO - MEDIDAS.compressorSemiHermetico.largura / 2, CHAO - 76 - MEDIDAS.compressorSemiHermetico.altura,
       MEDIDAS.compressorSemiHermetico.largura, MEDIDAS.compressorSemiHermetico.altura),
     tanque: caixa(2680 - dx, 1329 - dy, MEDIDAS.tanque.largura, MEDIDAS.tanque.altura),
   });
 
   /** Conexões do MTZ80 no plano do desenho (docs 26 §11.3): alturas do fabricante, rebatidas para os lados. */
   const CONEXAO = Object.freeze({
-    succao: Object.freeze({ x: EIXO_COMPRESSOR - 171, y: CHAO - 265 }),
-    descarga: Object.freeze({ x: EIXO_COMPRESSOR + 171, y: CHAO - 74 }),
+    succao: Object.freeze({ x: EIXO - 171, y: CHAO - 265 }),
+    descarga: Object.freeze({ x: EIXO + 171, y: CHAO - 74 }),
   });
 
   const X_LIQUIDO = 3390 - dx;
@@ -113,7 +126,7 @@ export function criarArranjo(k: number, folga = 0) {
     solenoide: caixa(X_LIQUIDO - 74, Y_SOLENOIDE - 32, 110, 64),
     expansao: caixa(2905 - dx, ALTURAS.evaporador[0] - 84, 110, 120),
     bulbo: caixa(160, 725 - dy, 24, 80),
-    pressostato_alta: caixa(1105, 1296 - dy, 56, 68),
+    pressostato_alta: caixa(1105 + anda, 1296 - dy, 56, 68),
     pressostato_baixa: caixa(392, 1330 - dy, 56, 68),
   });
   /** Tomada da equalização externa na sucção: depois do bulbo, no sentido do fluxo. */
@@ -125,11 +138,11 @@ export function criarArranjo(k: number, folga = 0) {
     const semi = CORPO.semi;
     // Condensador baixo: a descarga sobe do compressor e só depois desce até a entrada
     const descargaSemi = Y_DESCARGA_SEMI < yc[0]
-      ? [p(EIXO_COMPRESSOR, Y_DESCARGA_SEMI), p(X_DESCARGA, Y_DESCARGA_SEMI), p(X_DESCARGA, yc[0])] : [p(EIXO_COMPRESSOR, yc[0])];
+      ? [p(EIXO, Y_DESCARGA_SEMI), p(X_DESCARGA, Y_DESCARGA_SEMI), p(X_DESCARGA, yc[0])] : [p(EIXO, yc[0])];
     const trechos: readonly (readonly [Trecho, readonly Ponto[]])[] = [
       ['descarga', hermetico
         ? [p(CONEXAO.descarga.x, CONEXAO.descarga.y), p(X_DESCARGA, CONEXAO.descarga.y), p(X_DESCARGA, yc[0]), p(co.x, yc[0])]
-        : [p(EIXO_COMPRESSOR, semi.y), ...descargaSemi, p(co.x, yc[0])]],
+        : [p(EIXO, semi.y), ...descargaSemi, p(co.x, yc[0])]],
       ['condensador', serpentina(co, yc, false, RECUO_CURVA)],
       ['linha_liquido', [p(co.x + co.w, yc[4]), p(X_LIQUIDO, yc[4]), p(X_LIQUIDO, 1130 - dy)]],
       ['linha_liquido_apos_filtro', [p(X_LIQUIDO, 1130 - dy), p(X_LIQUIDO, ye[0]), p(2960 - dx, ye[0])]],
@@ -137,7 +150,7 @@ export function criarArranjo(k: number, folga = 0) {
       ['evaporador', serpentina(ev, ye, true, RECUO_CURVA)],
       ['succao', hermetico
         ? [p(ev.x, ye[4]), p(X_SUCCAO, ye[4]), p(X_SUCCAO, CONEXAO.succao.y), p(CONEXAO.succao.x, CONEXAO.succao.y)]
-        : [p(ev.x, ye[4]), p(X_SUCCAO, ye[4]), p(X_SUCCAO, CHAO - 38), p(EIXO_COMPRESSOR, CHAO - 38), p(EIXO_COMPRESSOR, semi.y + semi.h)]],
+        : [p(ev.x, ye[4]), p(X_SUCCAO, ye[4]), p(X_SUCCAO, CHAO - 38), p(EIXO, CHAO - 38), p(EIXO, semi.y + semi.h)]],
     ];
     const pontos: PontoTracado[] = [], faixa = {} as Record<Trecho, readonly [number, number]>;
     let l = 0;
@@ -169,8 +182,8 @@ export function criarArranjo(k: number, folga = 0) {
       { id: 'SH', texto: 'SH', contatos: [p(X_SUCCAO, 985 - dy)], etiqueta: p(340, 985 - dy) },
       { id: 'PB', texto: 'Baixa', contatos: [p(X_SUCCAO, 1095 - dy)], etiqueta: p(368, 1095 - dy) },
       hermetico
-        ? { id: 'PA', texto: 'Alta', contatos: [p(X_DESCARGA, Math.max(1120 - dy, ALTURAS.condensador[0] + 55))], etiqueta: p(1085, Math.max(985 - dy, ALTURAS.condensador[0] - 70)) }
-        : { id: 'PA', texto: 'Alta', contatos: [p(1240, ALTURAS.condensador[0])], etiqueta: p(1240, ALTURAS.condensador[0] + 120) },
+        ? { id: 'PA', texto: 'Alta', contatos: [p(X_DESCARGA, Math.max(1120 - dy, ALTURAS.condensador[0] + 55))], etiqueta: p(1085 + anda, Math.max(985 - dy, ALTURAS.condensador[0] - 70)) }
+        : { id: 'PA', texto: 'Alta', contatos: [p(1240 + anda, ALTURAS.condensador[0])], etiqueta: p(1240 + anda, ALTURAS.condensador[0] + 120) },
       { id: 'SC', texto: 'SC', contatos: [p(2600 - dx, Y_LIQUIDO)], etiqueta: p(2600 - dx, Y_LIQUIDO - 110) },
       { id: 'DT', texto: 'ΔT', contatos: [p(X_LIQUIDO, 1040 - dy), p(X_LIQUIDO, 1222 - dy)], etiqueta: p(3215 - dx, 1222 - dy) },
     ]);
@@ -195,7 +208,7 @@ export function criarArranjo(k: number, folga = 0) {
     evaporador: ventiladores(CORPO.evaporador, 3, k),
   });
   return Object.freeze({
-    k, dx, dy, MUNDO, CHAO, CORPO, CONEXAO, X_LIQUIDO, ALTURAS, PECAS, Y_SOLENOIDE, Y_DESCARGA_SEMI, Y_EQUALIZADOR, montarTracado,
+    k, dx, dy, EIXO, anda, MUNDO, CHAO, CORPO, CONEXAO, X_LIQUIDO, ALTURAS, PECAS, Y_SOLENOIDE, Y_DESCARGA_SEMI, Y_EQUALIZADOR, montarTracado,
     TRACADO_HERMETICO, TRACADO_SEMI, sondasDe, tomadaDoPressostato, CENTROS_VENTILADOR,
   });
 }

@@ -16,7 +16,7 @@ import {
 import { elementoDoAlvo } from '../canvas/alvosDoModelo';
 import { COR, TOKENS_ESCURO, codigoFase, indiceCorFluido, paletaFluido } from '../canvas/SimulatorColorTokens';
 import {
-  EIXO_COMPRESSOR, MUNDO as MUNDO_REAL, type CurvaTracado, type Trecho,
+  MUNDO as MUNDO_REAL, type CurvaTracado, type Trecho,
 } from '../escala/arranjoEscala';
 import {
   NUCLEO, PASSO, TRECHOS, montarTabela, planoSemi, preencherTabela,
@@ -402,7 +402,7 @@ function pintarVasos(p: Pintor, a: ArranjoVulkan, t: Tabela, estado: CircuitDiag
   };
   if (pecas.separadorOleo) {
     // No semi-hermético a linha sobe até o corpo; no hermético passa por trás dele. O ponto exato é a confirmar
-    const s = VASOS.separador_oleo, fim = hermetico ? 1036 : 1000, sobe = hermetico ? -100 : (s.base - 1440 + dy) / s.escala, sai = noVaso('separador_oleo', 68, 9), y = 1514 - dy;
+    const s = VASOS.separador_oleo, fim = (hermetico ? 1036 : 1000) + a.anda, sobe = hermetico ? -100 : (s.base - 1440 + dy) / s.escala, sai = noVaso('separador_oleo', 68, 9), y = 1514 - dy;
     soNoAntigo(p, () => na('separador_oleo', () => pintarVasoSimples(p, a, 'separador_oleo', 0.3, '#E0B020',
       [sai, { x: sai.x, y }, { x: fim, y }, ...(hermetico ? [] : [{ x: fim, y: 1440 - dy }])])), MARCA.VASO);
     forma('separador_oleo', 0, [(fim - s.x) / s.escala - 9, 92, -84, 270], [1, 1, 0], 'descarga', [(fim - s.x) / s.escala, sobe]);
@@ -508,6 +508,10 @@ function pintarTextos(p: Pintor, a: ArranjoVulkan, rotulos: readonly RotuloEscal
     });
   }
   const y = 1586 - a.dy, longe = { ...CHAPADO, marcas: MARCA.LONGE };
+  if (a.fora) {  // sem régua: aqui cada peça tem a própria escala
+    p.rotulos.push({ texto: 'Desenho fora de escala', x: 110, y, tamanho: 45, alinhamento: 'left', cor: corRgba(T.texto), halo: true, ancora: { x: 110, y }, longe: true });
+    return;
+  }
   for (const [x0, y0, x1, y1] of [[110, y - 16, 110, y + 16], [110, y, 1110, y], [1110, y - 16, 1110, y + 16]]) p.linha(x0, y0, x1, y1, 6, T.texto, longe);
   p.rotulos.push({
     texto: a.k < 1 ? `1 metro · evaporadora e condensador reduzidos a ${Math.round(a.k * 100)}%` : '1 metro', x: 1135, y, tamanho: 45, alinhamento: 'left', cor: corRgba(T.texto), halo: true, ancora: { x: 1135, y }, longe: true,
@@ -530,7 +534,7 @@ export function tabelaDaCena(estado: CircuitDiagramState, escolha: EscolhaCompre
 /** `tamanho`: a evaporadora e o condensador no desenho, em fração do real; o resto continua em escala. `pecas`: a escolha do menu "Peças". */
 export function montarCenaEscala(estado: CircuitDiagramState, acessorios: AcessoriosComerciais, escolha: EscolhaCompressor,
   tamanho: TamanhoTrocadores = 1, pecas: PecasOpcionais = PECAS_PADRAO): CenaVulkan {
-  const a = arranjoVulkan(tamanho, pecas), { k, ALTURAS, CENTROS_VENTILADOR, CHAO, CONEXAO, CORPO, MUNDO, alvosDe, tracadoDe } = a;
+  const a = arranjoVulkan(tamanho, pecas), { k, EIXO, ALTURAS, CENTROS_VENTILADOR, CHAO, CONEXAO, CORPO, MUNDO, alvosDe, tracadoDe } = a;
   const hermetico = escolha === 'hermetico', p = new Pintor(), linha = planoLinha(estado, acessorios);
   const tab = tabelaDaCena(estado, escolha, tamanho, pecas);
   const alvos = alvosDe(hermetico, linha);
@@ -587,7 +591,7 @@ export function montarCenaEscala(estado: CircuitDiagramState, acessorios: Acesso
     if (!hermetico) {
       const plano = planoSemi(estado), c = CORPO.semi;
       // CAIXA_CORTE tem 0,366 de altura: aqui ela mede o que a tabela de medidas manda
-      p.identificar('compressor', () => p.grupo(ampliar({ x: ORIGEM_COMPRESSOR.x, y: 0.503 }, { x: EIXO_COMPRESSOR, y: c.y + c.h / 2 }, c.h / 0.366),
+      p.identificar('compressor', () => p.grupo(ampliar({ x: ORIGEM_COMPRESSOR.x, y: 0.503 }, { x: EIXO, y: c.y + c.h / 2 }, c.h / 0.366),
         () => desenharCompressorEmCorte(p, plano, T, PALETA)));
     }
     p.linha(-2000, CHAO, MUNDO.largura + 2000, CHAO, 4, '#475569', CHAPADO);
@@ -631,7 +635,7 @@ export function montarCenaEscala(estado: CircuitDiagramState, acessorios: Acesso
     atlas: ATLAS.nome,
     ...(hermetico ? {
       compressorAnimado: Object.freeze({
-        eixo: EIXO_COMPRESSOR / 1000, base: CHAO / 1000, escala: 0.001, formasAtras, parte: p.partes.indexOf('compressor') + 1,
+        eixo: EIXO / 1000, base: CHAO / 1000, escala: 0.001, formasAtras, parte: p.partes.indexOf('compressor') + 1,
         cores: Object.freeze({
           succao: corRgba(PALETA.nucleo[retorno ? COR.LIQUIDO_SUCCAO : COR.VAPOR_BAIXA]),
           compressao: corRgba(PALETA.nucleo[COR.COMPRESSAO]), descarga: corRgba(PALETA.nucleo[COR.VAPOR_ALTA]),

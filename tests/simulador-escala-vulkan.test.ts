@@ -343,7 +343,7 @@ describe('controles da tela em escala', () => {
     const p = pedidoEmEscala(estado('FALTA_DE_GAS', 'semi_hermetico'), acessorios, escala('semi_hermetico'), 'Título', false);
     const t = p.fullScreen!;
     expect(t.menus.map((m) => [m.id, m.value, m.options.length])).toEqual([
-      ['cenario', 'FALTA_DE_GAS', CENARIOS.length], ['compressor', 'semi_hermetico', 2], ['tamanho', '1', 4], ['pecas', 'acumulador_e_separador', 4],
+      ['cenario', 'FALTA_DE_GAS', CENARIOS.length], ['compressor', 'semi_hermetico', 2], ['tamanho', '1', 5], ['pecas', 'acumulador_e_separador', 4],
     ]);
     expect(t.speeds.map((v) => v.name)).toEqual(['Didático', 'Lento', 'Natural', 'Rápido']);
     for (const v of [t.speed, ...t.speeds.map((x) => x.speed)]) {
@@ -419,7 +419,7 @@ describe('evaporadora e condensador reduzidos (só no Vulkan)', () => {
       for (const q of x.areas) expect(q.x + q.w).toBeLessThanOrEqual(x.largura + 0.02);
       if (!pecas.separadorOleo) continue;
       // Fora da coluna do meio, o tubo não atravessa o corpo
-      const corpo = a.tracadoDe(c === 'hermetico').pontos.filter((q) => q.trecho === 'descarga' && q.x > 1240 && q.x < sep.x + sep.w && q.y > sep.y && q.y < sep.y + sep.h);
+      const corpo = a.tracadoDe(c === 'hermetico').pontos.filter((q) => q.trecho === 'descarga' && q.x > a.VASOS.separador_oleo.x + 7 && q.x < sep.x + sep.w && q.y > sep.y && q.y < sep.y + sep.h);
       expect(corpo, `${k} ${c}`).toEqual([]);
       expect(a.CORPO.condensador.x).toBeGreaterThanOrEqual(1330);
     }
@@ -446,6 +446,25 @@ describe('evaporadora e condensador reduzidos (só no Vulkan)', () => {
     expect(ficha(1)).not.toMatch(/do tamanho real/);
   });
 
+  it('"Fora de escala": tudo menor na tela que em 50%, com mais espaço entre as peças, e sem régua', () => {
+    const metade = arranjoVulkan(0.5), fora = arranjoVulkan('fora');
+    expect(fora.MUNDO.largura).toBeGreaterThan(metade.MUNDO.largura * 1.15);
+    expect(fora.CORPO.evaporador.w).toBe(metade.CORPO.evaporador.w);
+    expect(fora.CORPO.hermetico.w).toBe(metade.CORPO.hermetico.w);
+    expect(fora.VASOS.separador_oleo.escala).toBeLessThan(metade.VASOS.separador_oleo.escala);
+    const folga = (a: typeof fora) => { const v = a.caixaDoVaso('separador_oleo'); return a.CORPO.condensador.x - v.x - v.w; };
+    expect(folga(fora)).toBeGreaterThan(folga(metade) * 2);
+    const textos = montarCenaEscala(estado('NORMAL', 'hermetico'), acessorios, 'hermetico', 'fora').rotulos.map((r) => r.texto);
+    expect(textos).toContain('Desenho fora de escala');
+    expect(textos.some((t) => t.includes('1 metro'))).toBe(false);
+    const ficha = (parte: string) => cartaoDaPeca(parte, estado('NORMAL', 'hermetico'), acessorios, false, 'hermetico', 'fora')!;
+    expect(ficha('separador_oleo').sections.map((x) => x.text).join(' ')).toMatch(/1,1 vez maior/);
+    expect(ficha('evaporador').footer).toMatch(/^Desenho fora de escala, ilustrativo/);
+    const e = escala();
+    aplicarEscolha(e, 'tamanho', 'fora');
+    expect(e.aoEscolherTamanho).toHaveBeenCalledExactlyOnceWith('fora');
+  });
+
   it('o estado do refrigerante em cada etapa não muda com o tamanho', () => {
     const fluxo = (k: TamanhoTrocadores) => barraDePecas(estado('FILTRO_SECADOR_OBSTRUIDO', 'hermetico'), acessorios, 'hermetico', k);
     for (const k of TAMANHOS) expect(fluxo(k).map((p) => p.alert)).toEqual(fluxo(1).map((p) => p.alert));
@@ -461,7 +480,7 @@ describe('evaporadora e condensador reduzidos (só no Vulkan)', () => {
     expect(e.aoEscolherTamanho).toHaveBeenCalledTimes(1);
     expect(e.aoEscolherTamanho).toHaveBeenCalledWith(0.5);
     const t = pedidoEmEscala(estado('NORMAL', 'hermetico'), acessorios, e, 'x', false).fullScreen!;
-    expect(t.menus.find((m) => m.id === 'tamanho')).toMatchObject({ value: '0.8', options: [{ name: 'Real', scale: 1 }, { name: '80%' }, { name: '60%' }, { name: '50%', scale: 0.5 }] });
+    expect(t.menus.find((m) => m.id === 'tamanho')).toMatchObject({ value: '0.8', options: [{ name: 'Real', scale: 1 }, { name: '80%' }, { name: '60%' }, { name: '50%', scale: 0.5 }, { id: 'fora', name: 'Fora de escala', scale: 0.5 }] });
   });
 });
 
