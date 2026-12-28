@@ -1101,3 +1101,12 @@ O proprietário autorizou só a análise documental e geométrica do Maneurop MT
 - **Verificado:** testes do app, build, HTML offline e a tela no navegador com a parte nativa simulada.
 - **Não verificado:** aparelho real com o manifold.
 - **Próximo passo:** o proprietário avaliar e, se quiser, autorizar a publicação do 0.1.206.
+
+---
+
+## [Publicação do APK 0.1.206] — 2026-12-28
+
+- **Autorização:** "Publicar o 0.1.206", com a CI aprovada; valeu só para ele. PR 198 na `main` (`09edf73`).
+- **Conferido:** APK 0.1.206 publicado, arquivo íntegro, mesma assinatura do 0.1.205 e telas do Ao vivo incluídas.
+- **Não verificado:** aparelho real com o manifold.
+- **Próximo passo:** o proprietário testar no S25 Ultra: fluidez e calor com o manifold conectado, queda e volta do Bluetooth e se 5 s é um tempo bom.
