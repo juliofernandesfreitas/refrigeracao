@@ -8,8 +8,9 @@ import kotlin.math.roundToInt
 object Formato {
     private val br = Locale.forLanguageTag("pt-BR")
 
-    /** Pressão: inteiro (o mostrador do relógio é pequeno). */
-    fun pressao(psi: Double?): String = if (psi == null || psi.isNaN()) "--" else psi.roundToInt().toString()
+    /** Pressão com uma casa ("250,0") ou inteira ("250"), conforme o ajuste "Casa decimal". */
+    fun pressao(psi: Double?, casa: Boolean): String =
+        if (casa || psi == null || psi.isNaN()) temperatura(psi) else psi.roundToInt().toString()
 
     /** Temperatura com uma casa: "38,0". */
     fun temperatura(c: Double?): String =

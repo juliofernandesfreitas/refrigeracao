@@ -91,7 +91,7 @@ fun EstanqueidadeNovo() {
                         Icone(Ic.Manometro, 5.5f, e.cor.baixaClara); EspH(1.4f)
                         Column {
                             T("Pressão de Teste", 2.4f, cor = e.cinzaTexto)
-                            TA(valorUnidade(F.um(t.p0 ?: atual), "psi", 0.62f), 4.7f, peso = FontWeight.Bold)
+                            TA(valorUnidade(c.pressao(t.p0 ?: atual), "psi", 0.62f), 4.7f, peso = FontWeight.Bold)
                         }
                     }
                     Pilula(if (rodando && !t.semLeitura) "Em Teste" else sit, Color.White, lerp(Color.Black, if (falta) e.cor.aviso else e.cor.baixa, 0.55f), borda = if (falta) e.cor.aviso else e.cor.baixaClara, tamanhoCw = 3.5f, horizCw = 2.4f, modifier = Modifier.toque(alternar))
@@ -120,7 +120,7 @@ fun EstanqueidadeNovo() {
                 Row(Modifier.width(65.0f.cw)) {
                     T("Pressão (psi)", 3.1f)
                     androidx.compose.foundation.layout.Spacer(Modifier.weight(1f))
-                    T(F.um(atual) + " psi", 2.6f)
+                    T(c.pressao(atual) + " psi", 2.6f)
                 }
                 GraficoTeste(Modifier.width(69.4f.cw).height(16.8f.cw), 5)
                 Esp(0.7f)
@@ -131,7 +131,7 @@ fun EstanqueidadeNovo() {
                 T(restante, 10.8f, Modifier.toque(alternar), peso = FontWeight.Medium)
                 Esp(0.5f)
                 Row(horizontalArrangement = Arrangement.spacedBy(1.7f.cw)) {
-                    CaixaValor("Pressão Atual", F.um(atual), Modifier.width(33.6f.cw).height(11.5f.cw), unidade = "psi", valorCw = 5.0f)
+                    CaixaValor("Pressão Atual", c.pressao(atual), Modifier.width(33.6f.cw).height(11.5f.cw), unidade = "psi", valorCw = 5.0f)
                     CaixaValor("Variação", F.sinal(t.delta()), Modifier.width(33.6f.cw).height(11.5f.cw), unidade = "psi", valorCw = 5.0f)
                 }
                 Esp(1.2f)
@@ -148,7 +148,7 @@ fun EstanqueidadeNovo() {
                     EspH(2.4f)
                     Column {
                         T("Pressão Atual", 3.1f)
-                        TA(valorUnidade(F.um(atual), "psi", 0.62f), 6.0f, peso = FontWeight.Medium)
+                        TA(valorUnidade(c.pressao(atual), "psi", 0.62f), 6.0f, peso = FontWeight.Medium)
                         T("Variação (${t.duracaoMs / 60_000L} min)", 3.1f)
                         val d = t.delta()
                         Row(verticalAlignment = Alignment.CenterVertically) {
@@ -166,7 +166,7 @@ fun EstanqueidadeNovo() {
                     Icone(Ic.Manometro, 5.5f, e.cor.acento); EspH(1.4f)
                     Column(Modifier.weight(1f)) {
                         T("Pressão de Teste", 2.9f)
-                        TA(valorUnidade(F.um(t.p0 ?: atual), "psi", 0.62f), 4.7f, peso = FontWeight.Bold)
+                        TA(valorUnidade(c.pressao(t.p0 ?: atual), "psi", 0.62f), 4.7f, peso = FontWeight.Bold)
                     }
                     Box(Modifier.width(0.4f.cw).height(7.2f.cw).background(Color(0x55FFFFFF)))
                     Column(Modifier.padding(start = 2.9f.cw), horizontalAlignment = Alignment.CenterHorizontally) {
@@ -194,8 +194,8 @@ fun EstanqueidadeNovo() {
                 Box(Modifier.width(67.2f.cw).height(0.4f.cw).background(Color(0x44FFFFFF)))
                 Esp(0.7f)
                 Row(Modifier.width(65.0f.cw)) {
-                    CaixaValor("Pressão Inicial", F.um(t.p0), Modifier.weight(1f), unidade = "psi", valorCw = 4.3f, comCartao = false)
-                    CaixaValor("Pressão Atual", F.um(atual), Modifier.weight(1f), unidade = "psi", valorCw = 4.3f, comCartao = false)
+                    CaixaValor("Pressão Inicial", c.pressao(t.p0), Modifier.weight(1f), unidade = "psi", valorCw = 4.3f, comCartao = false)
+                    CaixaValor("Pressão Atual", c.pressao(atual), Modifier.weight(1f), unidade = "psi", valorCw = 4.3f, comCartao = false)
                 }
                 Esp(0.5f)
                 T("Variação", 3.1f, cor = e.cinzaTexto)
@@ -215,8 +215,8 @@ fun EstanqueidadeNovo() {
                 }
                 Esp(0.7f)
                 Row(horizontalArrangement = Arrangement.spacedBy(1.9f.cw)) {
-                    CaixaValor("Pressão Inicial", F.um(t.p0), Modifier.width(33.6f.cw).height(10.1f.cw), unidade = "psi", valorCw = 4.3f)
-                    CaixaValor("Pressão Atual", F.um(atual), Modifier.width(33.6f.cw).height(10.1f.cw), unidade = "psi", valorCw = 4.3f)
+                    CaixaValor("Pressão Inicial", c.pressao(t.p0), Modifier.width(33.6f.cw).height(10.1f.cw), unidade = "psi", valorCw = 4.3f)
+                    CaixaValor("Pressão Atual", c.pressao(atual), Modifier.width(33.6f.cw).height(10.1f.cw), unidade = "psi", valorCw = 4.3f)
                 }
                 Esp(0.7f)
                 Row(
@@ -234,7 +234,7 @@ fun EstanqueidadeNovo() {
                     Icone(Ic.Manometro, 5.5f, e.cor.acento); EspH(1.2f)
                     Column(Modifier.weight(1f)) {
                         T("Pressão de Teste", 2.8f)
-                        TA(valorUnidade(F.um(t.p0 ?: atual), "psi", 0.62f), 4.3f, peso = FontWeight.Medium)
+                        TA(valorUnidade(c.pressao(t.p0 ?: atual), "psi", 0.62f), 4.3f, peso = FontWeight.Medium)
                     }
                     Box(Modifier.width(0.4f.cw).height(7.2f.cw).background(Color(0x55FFFFFF)))
                     Column(Modifier.padding(start = 2.4f.cw), horizontalAlignment = Alignment.CenterHorizontally) {

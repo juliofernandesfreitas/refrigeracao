@@ -9,7 +9,7 @@ import { lerNumero } from '../campos';
 import { contasDoPainel } from '../../bluetooth/painel';
 import { useManifoldAoVivo } from '../ManifoldBluetooth';
 import { fmtMicrons, useVacuometro } from '../VacuometroTesto';
-import { Dispositivos, fmtN } from './AoVivo';
+import { CASAS_MOSTRADOR, Dispositivos, fmtN } from './AoVivo';
 import { COR, Cronometro, Ic, useSegundo } from './base';
 import type { NomeGlifo } from './glifos';
 
@@ -83,7 +83,7 @@ function Atendimento({ cfg, equipamento, inicio, abrirEquipamento }: { cfg: Conf
   const rotuloU = UNIDADES.find((x) => x.id === u)?.rotulo ?? u;
   const l = m.estado === 'lendo' ? m.leitura : null;
   const c = l ? contasDoPainel(l, cfg, u, lerNumero(cfg.altitude) ?? 0) : null;
-  const casas = u === 'psig' || u === 'kPa' ? 0 : 1;
+  const casas = CASAS_MOSTRADOR[u];
   const micr = v.estado === 'lendo' && v.leitura ? v.leitura.microns : undefined;
   const vacuo = micr === undefined ? '—' : micr === null ? '> 20.000' : fmtMicrons(micr);
   const texto = [

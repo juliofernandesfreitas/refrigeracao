@@ -44,7 +44,7 @@ private fun DoisBlocos(nome1: String, nome2: String, valor1: String, valor2: Str
 fun CheiaPainel(c: Contexto) {
     val cara = LocalCara.current
     val m = c.m; val v = VisorFaixas(c)
-    DoisBlocos("Baixa", "Alta", textoPressao(m?.pBaixa), textoPressao(m?.pAlta), F.um(m?.satBaixa) + " °C", F.um(m?.satAlta) + " °C", 176f, c.monitor.ajustes.economia)
+    DoisBlocos("Baixa", "Alta", c.pressao(m?.pBaixa), c.pressao(m?.pAlta), F.um(m?.satBaixa) + " °C", F.um(m?.satAlta) + " °C", 176f, c.monitor.ajustes.economia)
     Txt(c.topo, 240f, 40f, 32f, if (c.demo) cara.aviso else cara.tinta, cara.medio)
     Txt(c.fluido, 240f, 70f, 30f, cara.apagado, cara.medio, max = 250f)
     Txt(v.textoSuperaq, 178f, 398f, 76f, if (foraDaFaixa(v.faixaSuperaq)) cara.aviso else cara.tinta)
@@ -124,7 +124,7 @@ fun CheiaAlicate(c: Contexto, v: VisorAlicate) {
 @Composable
 fun CheiaAlarme(c: Contexto, fechar: () -> Unit) {
     val cara = LocalCara.current
-    BlocoUnico(cara.alta, false, "Alta demais", textoPressao(c.m?.pAlta), "psi, limite ${textoLimite(c.monitor.ajustes.limiteHpMax)}")
+    BlocoUnico(cara.alta, false, "Alta demais", c.pressao(c.m?.pAlta), "psi, limite ${textoLimite(c.monitor.ajustes.limiteHpMax)}")
     Txt("Fechar", 240f, 408f, 52f)
     Toque(60f, 342f, 360f, 120f, fechar)
 }

@@ -69,7 +69,7 @@ function Palco({ modelo, historico, vista, visor, travado, unidade: uniPressao, 
     const d: Desenho | null = modelo === 'linha' ? criarLinha(cv) : criarCena3D(cv, modelo);
     if (!d) { aoFalhar(); return; }
     let quadro = 0, ultimo = 0, assinatura = '', perdido = false, amostras: Amostra[] = [], unidade = '', casas = 2, meia = 0, partidas: Partida[] = [], partidasAte = -1;
-    const rotuloPressao = UNIDADES.find((x) => x.id === uniPressao)!.rotulo, casasPressao = uniPressao === 'bar' || uniPressao === 'kgfcm2' ? 1 : 0;
+    const rotuloPressao = UNIDADES.find((x) => x.id === uniPressao)!.rotulo, casasPressao = uniPressao === 'kPa' ? 0 : 1;
     const medir = () => { if (el.clientWidth && el.clientHeight) { d.tamanho(el.clientWidth, el.clientHeight); meia = el.clientWidth / 2; assinatura = ''; } };
     medir();
     const obs = new ResizeObserver(medir);

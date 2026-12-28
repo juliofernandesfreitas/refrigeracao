@@ -109,7 +109,7 @@ fun ManometroPainel(c: Contexto) {
         cubo(cara.tinta, Color(0xFFC9CFD2))
     }
     val v = VisorFaixas(c)
-    Txt(textoPressao(m?.pBaixa), 178f, 336f, 54f, cara.baixa, max = 116f); Txt(textoPressao(m?.pAlta), 302f, 336f, 54f, cara.alta, max = 116f)
+    Txt(c.pressao(m?.pBaixa), 178f, 336f, 54f, cara.baixa, max = 116f); Txt(c.pressao(m?.pAlta), 302f, 336f, 54f, cara.alta, max = 116f)
     Txt("SA ${v.textoSuperaq}", 187f, 392f, 24f, if (foraDaFaixa(v.faixaSuperaq)) cara.aviso else cara.tinta, max = 92f)
     Txt("SR ${v.textoSubresfr}", 289f, 392f, 24f, if (foraDaFaixa(v.faixaSubresfr)) cara.aviso else cara.tinta, max = 92f)
     Txt(if (c.demo) c.topo else c.fluido, 240f, 434f, 24f, if (c.demo) cara.aviso else cara.ok, max = 180f)
@@ -181,8 +181,8 @@ fun ManometroTeste(c: Contexto, v: VisorTeste) {
         }
         NumerosEscala((0..4).map { k -> val x = (k - 2) * t.limite; k / 4f to (if (x > 0) "+" else "") + textoLimite(x).replace('-', '−') }, cara.tinta, 26f)
         if (v.estado != EstadoTeste.Pronto) {
-            Txt(F.um(t.p0), 128f, 238f, 26f); Txt("início", 128f, 262f, 20f, cara.apagado, cara.medio)
-            Txt(F.um(t.atual()), 352f, 238f, 26f); Txt("agora", 352f, 262f, 20f, cara.apagado, cara.medio)
+            Txt(c.pressao(t.p0), 128f, 238f, 26f); Txt("início", 128f, 262f, 20f, cara.apagado, cara.medio)
+            Txt(c.pressao(t.atual()), 352f, 238f, 26f); Txt("agora", 352f, 262f, 20f, cara.apagado, cara.medio)
         }
         Desenho { ponteiroNaEscala(f, if (v.nivel == Nivel.Perigo) cara.alta else cara.tinta, 170f); cubo(cara.tinta, Color(0xFFC9CFD2)) }
     }
@@ -236,7 +236,7 @@ fun ManometroAlarme(c: Contexto, fechar: () -> Unit) {
     }
     NumerosEscala(e.numeros, b)
     Desenho { ponteiro(aM(f), b); drawCircle(b, 17f, Offset(MEIO, MEIO)) }
-    Txt(textoPressao(c.m?.pAlta), 240f, 356f, 76f, b, max = 230f)
+    Txt(c.pressao(c.m?.pAlta), 240f, 356f, 76f, b, max = 230f)
     Txt("Limite ${textoLimite(limite)}", 240f, 394f, 24f, b)
     Txt("Fechar", 240f, 436f, 26f, b)
     Toque(110f, 396f, 260f, 84f, fechar)

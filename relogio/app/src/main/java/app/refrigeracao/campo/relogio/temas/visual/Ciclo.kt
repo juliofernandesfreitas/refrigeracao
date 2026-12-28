@@ -50,7 +50,7 @@ fun CicloPainel(c: Contexto) {
     val cara = LocalCara.current
     val m = c.m; val v = VisorFaixas(c)
     Desenho { circuito(m?.pAlta != null, m?.pBaixa != null); compressorEValvula() }
-    val alta = textoPressao(m?.pAlta)
+    val alta = c.pressao(m?.pAlta)
     Txt(alta, 240f, if (',' in alta) 138f else 142f, if (',' in alta) 80f else 90f, max = 300f)
     Txt("condensa ${v.condensa} °C", 240f, 178f, 28f, cara.alta, cara.medio)
     val medio = androidx.compose.ui.text.font.FontWeight.Medium
@@ -59,7 +59,7 @@ fun CicloPainel(c: Contexto) {
     Txt(v.textoSuperaq, 340f, 248f, 54f, if (foraDaFaixa(v.faixaSuperaq)) cara.aviso else cara.tinta, medio)
     Txt("Superaq.", 340f, 278f, 25f, cara.baixa, cara.medio)
     if (c.demo) Txt("exemplo", 238f, 238f, 21f, cara.aviso, cara.medio)
-    val baixa = textoPressao(m?.pBaixa)
+    val baixa = c.pressao(m?.pBaixa)
     Txt(baixa, 240f, if (',' in baixa) 364f else 368f, if (',' in baixa) 80f else 90f, max = 300f)
     Txt("evapora ${v.evapora} °C", 240f, 401f, 28f, cara.baixa, cara.medio)
 }
@@ -139,7 +139,7 @@ fun CicloAlarme(c: Contexto, fechar: () -> Unit) {
     }
     val medio = androidx.compose.ui.text.font.FontWeight.Medium
     Txt("Alta demais", 240f, 124f, 30f, Color(0xFFFF8A73), medio)
-    Txt(textoPressao(c.m?.pAlta), 240f, 260f, 126f, max = 360f)
+    Txt(c.pressao(c.m?.pAlta), 240f, 260f, 126f, max = 360f)
     Txt("psi, limite ${textoLimite(c.monitor.ajustes.limiteHpMax)}", 240f, 300f, 28f, cara.apagado, cara.medio)
     Botao("Fechar", 240f, 361f, 164f, 62f, Color.White, Color.Black, 30f, fechar)
 }

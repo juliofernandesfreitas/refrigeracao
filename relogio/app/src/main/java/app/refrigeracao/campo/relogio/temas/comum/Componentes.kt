@@ -327,7 +327,7 @@ fun CartaoPressao(
     val cor = if (alta) e.cor.alta else e.cor.baixa
     val clara = if (alta) e.cor.altaClara else e.cor.baixaClara
     val nome = if (alta) "HP" else "LP"
-    val texto = F.um(valor)
+    val texto = LocalContexto.current.pressao(valor)
     /** Tudo dentro do cartão cresce com a altura dele (a referência é 23% da largura da tela). */
     val k = alturaCw / 23f
     val pilulaPsi = @Composable {
