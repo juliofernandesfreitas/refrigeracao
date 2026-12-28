@@ -47,6 +47,7 @@ import { useDesenhoEscolhido } from './motorGrafico';
 import { QuadroVulkan, type ComandosQuadro } from './native/QuadroVulkan';
 import { situacaoQuadro, type SituacaoQuadro } from './native/quadroPagina';
 import { TestePocVulkan } from './native/TestePocVulkan';
+import { firmarCenario, type CenarioFirme } from './native/aoVivoVulkan';
 import { useAberturaVulkan } from './native/useAberturaVulkan';
 import { EntradaTelaCheia } from './escala/EntradaTelaCheia';
 import { temEscala } from './escala/medidas';
@@ -76,12 +77,17 @@ export interface PainelProps {
   modo: 'diagnostico' | 'explorador';
   /** Para o desenho enquanto outra tela o cobre (PoC Vulkan). */
   suspenso?: boolean;
-  /** A página que pode desenhar em Vulkan (Laboratório): o que o desenho em escala precisa além do estado. */
-  vulkan?: { temDesenho: boolean; compressor: EscolhaCompressor; pecas: PecasOpcionais };
+  /** A página que pode desenhar em Vulkan (Laboratório e Ao vivo): o que o desenho em escala precisa além do estado. */
+  vulkan?: { temDesenho: boolean; compressor: EscolhaCompressor; pecas: PecasOpcionais;
+    /** Por que esta montagem não tem desenho em Vulkan. */
+    semDesenho?: string;
+    /** Ao vivo: hora (ms) da última leitura e se o manifold parou de responder. */
+    aoVivo?: { quando: number; semSinal: boolean };
+  };
 }
 
 /** Painel comum: manifold, desenho com zoom e inspeção, banner do cenário, sumário e "Explicar ao Cliente". */
-export function PainelSimulador({ estado, acessorios, vm, despachar, cfg, modo, suspenso = false, vulkan }: PainelProps) {
+export function PainelSimulador({ estado: recebido, acessorios, vm, despachar, cfg, modo, suspenso = false, vulkan }: PainelProps) {
   const [ritmo, definirRitmo] = useState(1);
   const quadro = useRef<HTMLDivElement>(null);
   const motorGrafico = useMotorSimulador();
@@ -91,9 +97,14 @@ export function PainelSimulador({ estado, acessorios, vm, despachar, cfg, modo, 
   const [perto, definirPerto] = useState(false);
   const comandos = useRef<ComandosQuadro | null>(null);
   const situacao: SituacaoQuadro = vulkan
-    ? situacaoQuadro({ desenho, temDesenho: vulkan.temDesenho && acessorios !== null, nativo: Capacitor.isNativePlatform(), decisao: motorGrafico, apk })
+    ? situacaoQuadro({ desenho, temDesenho: vulkan.temDesenho && acessorios !== null, semDesenho: vulkan.semDesenho, nativo: Capacitor.isNativePlatform(), decisao: motorGrafico, apk })
     : { tipo: 'canvas' };
   const emVulkan = !falhaVulkan && (situacao.tipo === 'vulkan' || situacao.tipo === 'esperando');
+  // Ao vivo em Vulkan: os números são os da última leitura; o cenário só passa para o desenho depois de firmar.
+  const firme = useRef<CenarioFirme | null>(null);
+  const aoVivo = emVulkan && acessorios ? vulkan?.aoVivo : undefined;
+  firme.current = aoVivo ? firmarCenario(firme.current, recebido, acessorios!, aoVivo.quando) : null;
+  const estado = firme.current?.estado ?? recebido;
   const cliente = vm.explicarCliente;
   const banner = BANNERS_DIAGNOSTICO[estado.cenario.id];
   const pecaEmFoco = vm.foco?.tipo === 'peca' ? vm.foco.id : null;
@@ -119,14 +130,14 @@ export function PainelSimulador({ estado, acessorios, vm, despachar, cfg, modo, 
           {emVulkan
             ? situacao.tipo === 'vulkan'
               ? (
-                <QuadroVulkan estado={estado} acessorios={acessorios!} compressor={vulkan!.compressor} pecas={vulkan!.pecas} ritmo={ritmo} suspenso={suspenso}
+                <QuadroVulkan estado={firme.current?.desenho ?? estado} acessorios={firme.current?.acessorios ?? acessorios!} compressor={vulkan!.compressor} pecas={vulkan!.pecas} ritmo={aoVivo?.semSinal ? 0 : ritmo} suspenso={suspenso}
                   foco={vm.foco} aoTocarPeca={(id) => despachar({ tipo: 'tocar', id })} aoAproximar={definirPerto} comandos={comandos} aoFalhar={definirFalhaVulkan}>
                   {cartao}
                 </QuadroVulkan>
               )
               : <div class="simulador-carregando" role="status" aria-label="Carregando o simulador" />
             : (
-              <RefrigerationCanvas velocidade={ritmo} suspenso={suspenso} estado={estado} acessorios={acessorios} class="simulador-canvas"
+              <RefrigerationCanvas velocidade={vulkan?.aoVivo?.semSinal ? 0 : ritmo} suspenso={suspenso} estado={estado} acessorios={acessorios} class="simulador-canvas"
                 foco={vm.foco} aoTocarPeca={(id) => despachar({ tipo: 'tocar', id })} aoRestaurarZoom={() => despachar({ tipo: 'focar', foco: null })}
                 insetInferior={pecaEmFoco ? INSET_CARTAO : 0}>
                 {cartao}

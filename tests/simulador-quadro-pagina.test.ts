@@ -38,6 +38,7 @@ describe('quadro da página', () => {
 
   it('montagem sem desenho em pé fica no Canvas e diz por quê', () => {
     expect(situacaoQuadro({ ...base, temDesenho: false })).toMatchObject({ tipo: 'aviso', texto: expect.stringContaining('câmara fria') });
+    expect(situacaoQuadro({ ...base, temDesenho: false, semDesenho: 'motivo próprio' })).toEqual({ tipo: 'aviso', texto: 'motivo próprio' });
   });
 
   it('no navegador avisa que o Vulkan é do aplicativo', () => {

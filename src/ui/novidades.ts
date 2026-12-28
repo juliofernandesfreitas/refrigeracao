@@ -15,6 +15,18 @@ export interface Novidade {
 
 export const NOVIDADES: readonly Novidade[] = [
   {
+    id: '2026-12-28 17:00',
+    versao: '0.1.206',
+    titulo: 'Simulador em Vulkan ao vivo com o manifold',
+    itens: [
+      'Em Consulta › Simulador › Ao vivo (manifold), com Vulkan escolhido em Ajustes, o desenho em Vulkan acompanha as leituras do manifold.',
+      'As pressões, temperaturas, SH e SC mudam a cada leitura. O desenho só troca de cenário depois de 5 segundos na condição nova, para não ficar piscando no limite.',
+      'Se o Bluetooth cair, o desenho para, os números somem e aparece desde que horas está sem sinal.',
+      'Vale para câmara fria e refrigeração com VET e tanque de líquido, compressor alternativo e R-134a, R-404A, R-448A, R-449A ou R-452A. Nas outras máquinas continua o Canvas 2D, com o motivo escrito.',
+      'O giro do compressor e o movimento do fluido são ilustrativos: o manifold não mede rotação nem vazão.',
+    ],
+  },
+  {
     id: '2026-12-27 21:00',
     versao: '0.1.205',
     titulo: 'Simulador: desenho em Vulkan dentro da página',
