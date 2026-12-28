@@ -47,7 +47,7 @@ Arquitetura aprovada: **Alternativa C Refinada** ([`02`](./02-ARQUITETURA-VULKAN
 | Tela cheia em escala, P2 (a mesma cena no motor Vulkan, cena versão 4, controles nativos) | implementada; sem teste em aparelho; exige APK novo | [`26`](./26-REAVALIACAO-GRAFICA.md) §15 |
 | 2B.4-C a E, 2B.5 a 2B.9, 2C | não iniciadas, não autorizadas | [plano](./planos/2026-12-25-v02-parte2b.md) |
 
-O modo Ao vivo no Vulkan segue **adiado sem data**.
+O modo Ao vivo no Vulkan foi **retomado pelo proprietário em 2026-12-28** (ver o fim desta seção).
 
 ---
 
@@ -74,6 +74,8 @@ O modo Ao vivo no Vulkan segue **adiado sem data**.
 **2026-12-27, tela em pé:** só em "Fora de escala" ([`35`](./35-TELA-EM-PE.md)). Publicada e conferida no APK 0.1.204 (PR 195, `0f37d58`), autorizada ("Publicar o 0.1.204"); a autorização valeu só para ele. Sem teste em aparelho.
 
 **2026-12-27, Vulkan dentro da página e escolha em Ajustes:** ([`36`](./36-VULKAN-NA-PAGINA.md)). No Laboratório, o desenho em pé aparece no quadro do Canvas quando Vulkan é o escolhido; o cabeçalho de velocidade ficou menor. Publicação autorizada pelo proprietário para esta entrega (APK 0.1.205). **Sem teste em aparelho**: o próximo passo é ele conferir no S25 Ultra a abertura, a rolagem, os toques e o cartão.
+
+**2026-12-28, Ao vivo (manifold) no Vulkan:** o modo Ao vivo usa o quadro em Vulkan da página ([`37`](./37-AO-VIVO-NO-VULKAN.md)), na branch `claude/brave-ramanujan-eon41g`, com entrada 0.1.206. Só telas, sem mudança no motor. Sem teste em aparelho. Publicar depende de autorização do proprietário.
 
 ---
 
@@ -299,7 +301,7 @@ allprojects { troca(buildscript.repositories); troca(repositories) }
 Regras gerais de autorização em [`AGENTS.md`](../../AGENTS.md). Autorizações anteriores, já cumpridas: [`10`](./10-COORDENACAO-CHATGPT.md) §6 e [`08`](./08-HISTORICO-ALTERACOES.md).
 
 **Sem autorização no momento:**
-- V0.2 **2B.4-C a E**, **2B.5 a 2B.9** e **2C**, o modo Ao vivo no Vulkan (adiado sem data), partes seguintes da V0.1, renderização avançada, **Vulkan Compute**, 3D novo e **motores científicos**;
+- V0.2 **2B.4-C a E**, **2B.5 a 2B.9** e **2C**, o Ao vivo no Vulkan em tela cheia ([`37`](./37-AO-VIVO-NO-VULKAN.md), opção B), partes seguintes da V0.1, renderização avançada, **Vulkan Compute**, 3D novo e **motores científicos**;
 - merge na `main`, APK (de produção ou de teste) e Releases;
 - alterar o `apk.yml`, ou o comportamento da BCCT, do BLE ou do Wear OS;
 - reiniciar o projeto, simplificar a arquitetura ou descartar funcionalidades;

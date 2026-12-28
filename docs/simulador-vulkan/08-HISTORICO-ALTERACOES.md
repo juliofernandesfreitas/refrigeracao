@@ -1090,3 +1090,14 @@ O proprietário autorizou só a análise documental e geométrica do Maneurop MT
 - **Verificado:** testes do app e Kotlin, testes do motor (com o da câmera lenta), build web e APK de depuração, e a tela num navegador com a parte nativa simulada.
 - **Não verificado:** aparelho real. A camada do desenho sobre a página (posição, rolagem, recorte e toques) não foi vista rodando no Android.
 - **Próximo passo:** o proprietário testar no S25 Ultra.
+
+---
+
+## [Ao vivo (manifold) no Vulkan] — 2026-12-28
+
+- **Pedido:** ligar o simulador Vulkan às leituras ao vivo do manifold. "Quero implantar", para a opção A (na página), em branch e sem publicar.
+- **O que mudou:** o modo Ao vivo desenha em Vulkan nas máquinas que têm desenho, com troca de cenário após 5 s e desenho parado sem sinal. Detalhes no [`37`](./37-AO-VIVO-NO-VULKAN.md). Entrada 0.1.206 em `novidades.ts`.
+- **O que não mudou:** BCCT, motor nativo, Laboratório, Diagnóstico e o Ao vivo em Canvas 2D.
+- **Verificado:** testes do app, build, HTML offline e a tela no navegador com a parte nativa simulada.
+- **Não verificado:** aparelho real com o manifold.
+- **Próximo passo:** o proprietário avaliar e, se quiser, autorizar a publicação do 0.1.206.

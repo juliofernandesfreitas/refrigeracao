@@ -21,12 +21,14 @@ export type SituacaoQuadro =
   /** Vulkan escolhido e não dá: fica o Canvas 2D, com o motivo. `baixar`: APK que resolve. */
   | { readonly tipo: 'aviso'; readonly texto: string; readonly baixar?: number };
 
-export function situacaoQuadro({ desenho, temDesenho, nativo, decisao: d, apk }: {
+export function situacaoQuadro({ desenho, temDesenho, semDesenho, nativo, decisao: d, apk }: {
   desenho: MotorTela; temDesenho: boolean; nativo: boolean; decisao: DecisaoMotorSimulador; apk: number;
+  /** Por que não há desenho, quando a tela sabe dizer melhor que o texto geral. */
+  semDesenho?: string;
 }): SituacaoQuadro {
   if (desenho === 'canvas') return { tipo: 'canvas' };
   const aviso = (texto: string, baixar?: number): SituacaoQuadro => ({ tipo: 'aviso', texto, ...(baixar ? { baixar } : {}) });
-  if (!temDesenho) return aviso('O desenho em pé do Vulkan ainda só existe para a câmara fria. Este continua em Canvas 2D.');
+  if (!temDesenho) return aviso(semDesenho || 'O desenho em pé do Vulkan ainda só existe para a câmara fria. Este continua em Canvas 2D.');
   if (!nativo) return aviso('O Vulkan só funciona no aplicativo instalado no Android. Aqui o desenho é o Canvas 2D.');
   // No aplicativo, "web" é só o valor de partida, antes de a placa responder.
   if (d.motivoFallback === 'web_ou_pwa') return { tipo: 'esperando' };
