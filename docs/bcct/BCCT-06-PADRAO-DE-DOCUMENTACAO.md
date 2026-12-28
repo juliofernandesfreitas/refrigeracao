@@ -1,0 +1,302 @@
+# BCCT-06 · Padrão de documentação científica
+
+**Projeto 3 PhDs · Base de Conhecimento Científico e Técnico (BCCT)** · 2026-12-09
+
+Regras para escrever um item de conhecimento, classificá-lo, citar fontes e ligá-lo a fichas, código, dados e testes. Valem para:
+
+- os documentos da BCCT;
+- as fichas (`docs/teoria/fichas/`);
+- os dados (`src/data/`, `assets/`);
+- os testes e as fixtures;
+- e, numa etapa futura, os comentários no código.
+
+---
+
+## 1. Regras gerais
+
+1. **Português técnico simples**, como no resto do repositório. Siglas do campo (SA, SR, CTOA, DTD) definidas no [BCCT-01](BCCT-01-AUDITORIA-CIENTIFICA.md), seção 1.1, e no glossário do [BCCT-04](BCCT-04-INDICE-MESTRE-CIENTIFICO.md).
+2. **Um item, uma afirmação verificável.** Se duas partes podem estar certas ou erradas de forma independente, são dois itens.
+3. **Número sempre com unidade, fonte e domínio de validade.** Um número sem fonte é F0 e precisa aparecer assim.
+4. **Separar fato, decisão e heurística.** O item diz o que a fonte afirma. A decisão de uso fica na ficha. A heurística de campo é identificada como tal (F1).
+5. **Não esconder incerteza.** Se o valor tem faixa, tolerância ou dispersão na fonte, ela vai no item.
+6. **Rastreável dos dois lados.** O item aponta para o código e o teste; o código e o teste apontam para o ID.
+
+---
+
+## 2. Modelo de item de conhecimento
+
+Copie este modelo para `docs/bcct/itens/<DOM>/<ID>.md` quando o item precisar de texto longo, ou preencha os mesmos campos em `registro.yaml` (ver o [BCCT-05](BCCT-05-ARQUITETURA-DO-CONHECIMENTO.md), seção 4).
+
+```markdown
+# <ID> · <Título curto>
+
+| Campo | Valor |
+|---|---|
+| Domínio | <prefixo e nome> |
+| Versão | <n> (AAAA-MM-DD) |
+| Situação | Proposto · Em pesquisa · Analisado · Aprovado · Aplicado · Validado · Revisado · Retirado |
+| Ficha | F-nnn (seção) |
+| Classificação | P_ · F_ · C_ · Ab_ · V_ (seção 3) |
+
+## Enunciado
+Uma ou duas frases: o que o item afirma, sem ambiguidade.
+
+## Expressão ou valor
+Fórmula em texto simples, com o mesmo símbolo do código quando possível.
+Tabela, se for o caso, com unidades no cabeçalho.
+
+| Símbolo | Descrição | Unidade (SI) | Faixa usada no app |
+|---|---|---|---|
+
+## Domínio de validade
+Faixas de temperatura, pressão, fluido, geometria, regime em que a fonte garante o resultado.
+O que o app faz fora do domínio (bloqueia, avisa, extrapola).
+
+## Hipóteses e simplificações
+O que o modelo ignora e o erro típico disso, se a fonte disser.
+
+## Incerteza
+Tolerância ou dispersão segundo a fonte; incerteza da implementação (interpolação, arredondamento).
+
+## Fontes
+- Primária: <referência completa> — <local exato: capítulo, tabela, equação, página> — acesso: direto | transcrição | citação.
+- Secundária: ...
+- Conferência: o que foi conferido, por quem, quando, como (numérico, por referência, por coerência).
+
+## Implementação
+- Código: `caminho/arquivo.ts#Lx-Ly` (constante ou função).
+- Dados: `src/data/...json` (campo).
+- Tela onde aparece: ...
+
+## Validação
+- Testes: `tests/...test.ts › nome do teste` (tipo V_).
+- Fixture: `tests/fixtures/...` (fonte e tolerância).
+- Validação pendente: ver BCCT-08 (VAL-nn).
+
+## Relações
+- Depende de: <IDs>
+- Usado por: <IDs>
+- Achados: ACH-nn · Lacunas: LAC-nn · Pesquisa: PQ-nn
+
+## Histórico
+| Versão | Data | Mudança | Motivo | Decisão |
+|---|---|---|---|---|
+```
+
+---
+
+## 3. Escalas de classificação
+
+Os níveis são **independentes**. Um item pode ser F5 (fonte excelente) e ter confiabilidade D, se foi mal transcrito ou mal aplicado.
+
+### 3.1 Profundidade (P): quanto de física o item carrega
+
+| Nível | Definição | Exemplo no app |
+|---|---|---|
+| **P1** | Número ou limiar isolado, sem modelo | Limiar de 0,4 da pontuação (DIA-008); 500 µ (VAC-001) |
+| **P2** | Tabela ou regra empírica, sem lei física explícita | Matriz de falhas (DIA-007); fatores de altitude (SEL-002) |
+| **P3** | Correlação semiempírica com domínio de validade | Siebel (CTE-011); SA alvo da Carrier (CIC-011) |
+| **P4** | Modelo físico simplificado (balanço, lei física com hipóteses) | Gosney-Olama (CTE-009); ρgΔz (EQU-006); inércia (ADG-005) |
+| **P5** | Modelo físico de referência (equação de estado, formulação padrão internacional) | CoolProp HEOS (TER-001); Hyland-Wexler (PSI-001) |
+
+A profundidade não é nota de qualidade: um limiar P1 bem calibrado pode ser melhor que um modelo P4 mal aplicado. Ela indica **o que pode dar errado** (P1/P2: falta calibração; P4/P5: hipóteses e domínio).
+
+### 3.2 Fundamentação (F): em que fonte o item se apoia
+
+| Nível | Definição | Exemplos |
+|---|---|---|
+| **F0** | Nenhuma fonte registrada | `ComponentInfoCatalog.ts` (SIM-004) |
+| **F1** | Experiência de campo, pedido ou decisão do Júlio [J], sem fonte escrita | Corrente 60%/100% (DIA-006); solo = TBU (ADG-010) |
+| **F2** | Fonte secundária: apostila, transcrição, texto técnico sem autoria ou edição conferida | PDF [T]; “via Bloco 6” |
+| **F3** | Documento de fabricante identificado (catálogo, manual, boletim, software de seleção) | Manuais Full Gauge (CTL-001); Heatcraft (SEL-001) |
+| **F4** | Norma técnica ou handbook de referência, com edição | ASHRAE Handbook; ABNT NBR; ISO; EN; AHRI |
+| **F5** | Literatura primária revisada por pares ou base de referência metrológica | Gosney & Olama (1975); NIST REFPROP; equações publicadas no CoolProp |
+
+Regras:
+
+- **Acesso por transcrição** (o valor veio de um texto que cita a fonte, e a fonte não foi aberta) **reduz um nível** até a conferência direta. Por exemplo, ASHRAE via Bloco 5 = F3 efetivo até conferir a página. Nos documentos 01 a 04 desta primeira auditoria, a classificação registra a **fonte declarada**; a redução por transcrição será aplicada quando o registro for criado (etapa C do BCCT-05).
+- Quando há conflito entre fontes, vale a mais alta e mais recente, e o conflito é registrado no item.
+- Norma substituída ou cancelada vale como F3, a não ser que a ficha justifique.
+
+### 3.3 Confiabilidade (C): confiança de que o valor implementado está certo para o uso que o app faz
+
+| Nível | Critério |
+|---|---|
+| **A** | Conferido contra fonte independente (numérico ou tabela), sem divergência acima da tolerância |
+| **B** | Fonte F4/F5 transcrita corretamente; conferência parcial ou só por referência |
+| **C** | Plausível e coerente, mas não conferido |
+| **D** | Inconsistência interna, conflito entre fontes ou divergência conhecida ainda não resolvida |
+| **E** | Erro provável, por evidência numérica ou física |
+
+Mudança de nível:
+
+- C → B ou A exige conferência registrada (quem, quando, como, resultado).
+- Qualquer nível vai para D quando surge um achado de inconsistência, até ele ser resolvido.
+- E exige ação: corrigir, retirar ou exibir aviso na tela.
+
+### 3.4 Abrangência (Ab): quanto do escopo do app o item cobre
+
+| Nível | Critério |
+|---|---|
+| **Am** (ampla) | Vale para todos os fluidos, aplicações e faixas que o app oferece naquela função |
+| **Pa** (parcial) | Vale só para parte dos fluidos, das aplicações ou das faixas; o resto é extrapolação ou falta |
+| **Re** (restrita) | Caso único, um fluido, uma aplicação ou uma faixa estreita |
+
+### 3.5 Validação (V): que prova existe hoje
+
+| Nível | Critério |
+|---|---|
+| **V0** | Nenhum teste |
+| **V1** | Teste de regressão: fixa o valor que o próprio código produz ou um caso sintético inventado |
+| **V2** | Teste contra exemplo numérico da **mesma** fonte do item (exemplo do [T], caso da ficha) |
+| **V3** | Teste contra referência **independente**: outra fonte, outro software, recálculo independente |
+| **V4** | Comparação com dados de campo ou de laboratório registrados |
+| **V5** | Desempenho estatístico medido (por exemplo acurácia do diagnóstico em N casos reais, com intervalo de confiança) |
+
+V2 prova que o código implementa a fonte; V3 prova que a fonte (e o código) concordam com outra referência; V4 e V5 provam que funciona no mundo real.
+
+---
+
+## 4. Citação de fontes
+
+### 4.1 Hierarquia
+
+Quando houver escolha, use a fonte mais alta desta lista:
+
+1. Norma técnica vigente (ABNT, ISO, IEC, EN, ASHRAE Standard, AHRI), com ano.
+2. Handbook de referência (ASHRAE Handbook, com volume, edição e ano).
+3. Artigo revisado por pares ou relatório técnico de instituição (NIST, IIR, universidades).
+4. Base de dados de referência (NIST REFPROP, CoolProp com a versão, INMET).
+5. Documento de fabricante identificado (código, revisão, data).
+6. Livro-texto (com edição).
+7. Apostila, curso ou texto técnico sem revisão.
+8. Experiência de campo [J], com data e contexto.
+
+### 4.2 Formato
+
+Referência completa uma vez em `fontes.yaml` (ou na tabela de fontes), e no item só o ID da fonte mais o local exato.
+
+| Tipo | Como citar | Exemplo |
+|---|---|---|
+| Norma | Entidade, número, parte, ano, título; local = seção, tabela, equação | ABNT NBR 15220-2:2022, Tabela A.1 |
+| Handbook | Editor, título, volume, edição, ano; local = capítulo, equação, tabela, página | ASHRAE Handbook — Refrigeration (SI), 2022, Cap. 24, Tab. 1, p. 24.x |
+| Artigo | Autores, ano, título, revista, volume, páginas, DOI | Gosney, W. B.; Olama, H. A. L. (1975). Heat and enthalpy gains through cold room doorways. *Proc. Inst. Refrig.* 72, 31–41 (a conferir) |
+| Software | Nome, versão, modelo usado, data da geração | CoolProp 8.1.0, backend HEOS, gerado em AAAA-MM-DD por `tools/gerar_tabelas.py` |
+| Fabricante | Empresa, título, código do documento, revisão, data; local = página, tabela | Danfoss, *Thermostatic expansion valves TE 2*, código e revisão, tabela de capacidades |
+| Base de dados | Nome, versão do conjunto, data de acesso | ASHRAE Climatic Design Conditions 2009, estação nnn |
+| GWP | Relatório e horizonte | IPCC AR4, 100 anos |
+| Campo [J] | Data, contexto, número de casos observados se houver | [J] 2026-12-06, experiência em câmaras de supermercado |
+
+### 4.3 Regras
+
+1. **Local exato é obrigatório** para F3 a F5. Sem local, a fundamentação cai um nível.
+2. **Edição e ano são obrigatórios.** O ASHRAE muda valores entre edições.
+3. **Dizer o acesso:** direto (a fonte foi aberta), transcrição (veio por outro texto) ou citação (outro autor cita).
+4. **Fonte em outra língua:** citar a original e, se houver, a tradução usada.
+5. **Conversão de unidades** feita pelo projeto (por exemplo °F → °C) é registrada no item, com a conta.
+6. **Nunca inventar** página, tabela ou número de norma. Escreva “local a confirmar” e mantenha o nível baixo até conferir.
+
+---
+
+## 5. Unidades, notação e números
+
+| Regra | Detalhe |
+|---|---|
+| Sistema | SI. Pressão interna em **kPa absoluto**; diferenças de temperatura em **K**; temperaturas em **°C**; potência em **kW** ou **W**; energia em **kJ** |
+| Unidades de campo | psig, bar(g), kgf/cm², °F, BTU/h, TR: só na tela, convertidas com os fatores de MET-001 |
+| Decimal | Vírgula nos documentos em português; ponto no código e no YAML |
+| Símbolos | Os do glossário do [BCCT-04](BCCT-04-INDICE-MESTRE-CIENTIFICO.md); índice “bolha” e “orvalho” explícito em mistura |
+| Algarismos | Os da fonte. Não acrescentar precisão: 272 − 6·t, não 272,0 − 6,00·t |
+| Conversões exatas | Guardar o fator exato (6,894757 kPa/psi; 1,8 K/°F) e mostrar arredondado |
+| Faixas | Intervalo fechado [a; b], dizendo se os extremos contam como “normal” |
+| Tolerância de teste | Sempre justificada: incerteza da fonte, arredondamento da tabela ou precisão do método |
+
+---
+
+## 6. Conhecimento em textos de interface e da IA
+
+Números e regras técnicas aparecem também em textos de tela e nas instruções da IA. Eles seguem a mesma regra.
+
+| Lugar | Exemplo | Regra |
+|---|---|---|
+| `src/ui/comoMedir.ts` | Sondas a 15 cm; regime de 10–20 min | O texto cita o ID (MET-005) num comentário; o número vem do item |
+| `src/ui/dicas.ts`, `AjudaVet.tsx` | Bulbo às 4 ou 8 h; ¼ de volta e 15 min | DIA-013 |
+| `ComponentInfoCatalog.ts` | SH do parafuso 5–10 K; descarga 70–95 °C | Hoje F0 (SIM-004): cada faixa precisa de fonte ou de rótulo “valor típico, sem fonte” |
+| `netlify/ia/*.ts` | Instruções e regras de segurança | Números citados na instrução precisam de ID; a resposta da IA segue a seção 7 do [BCCT-05](BCCT-05-ARQUITETURA-DO-CONHECIMENTO.md) |
+| `src/ui/novidades.ts` e similares | Anúncios de funções | Sem número técnico novo que não esteja na BCCT |
+
+---
+
+## 7. Padrão para testes e fixtures
+
+1. **Nome do teste** com o ID e o caso. Exemplo: `CTE-009 · Gosney & Olama: porta 1,2 × 2,2 m`. Adotar na etapa E do [BCCT-05](BCCT-05-ARQUITETURA-DO-CONHECIMENTO.md).
+2. **Valor de referência com origem.** No teste ou na fixture: de onde veio (fonte e local) e quem recalculou.
+3. **Tolerância justificada** (seção 5).
+4. **Fixture com cabeçalho**, como já fazem `psicrometria-estados.json` e `gosney-olama-porta.json`:
+
+   ```json
+   {
+     "descricao": "...",
+     "bcct": ["CTE-009"],
+     "fonte": "Gosney & Olama (1975); ASHRAE Refrigeration 2022, Cap. 24 (local a confirmar)",
+     "acesso": "transcrição (Bloco 4) + recálculo independente em Python",
+     "unidades": { "...": "..." },
+     "tolerancia": { "...": "..." },
+     "casos": [ ... ]
+   }
+   ```
+
+5. **Separar o tipo de validação.** Teste V1 (regressão) e teste V3 (referência independente) em `describe` diferentes, para a matriz de validação poder contar.
+6. **Casos de borda** do domínio de validade: dentro, no limite e fora (o que o app faz).
+
+---
+
+## 8. Padrão para dados de catálogo
+
+Todo registro de catálogo (compressor, produto, controlador, fluido) deve ter:
+
+| Campo | Conteúdo |
+|---|---|
+| `fonte` | ID da fonte (documento do fabricante, tabela ASHRAE) |
+| `documento` | Código e revisão do documento, quando for de fabricante |
+| `local` | Página ou tabela |
+| `conferido` | `true` / `false` (os compressores já têm) |
+| `conferidoPor`, `conferidoEm` | Quem e quando |
+| `situacao` | `pendente` · `a_conferir` · `conferido` · `aprovado` (os controladores e produtos já usam parte disso) |
+| `bcct` | ID do item que define o significado dos campos (por exemplo CMP-002 para a condição de capacidade) |
+
+Variante copiada de outro modelo (como os 8 controladores “a conferir”) é marcada `derivadoDe: <id do modelo base>` até a conferência.
+
+---
+
+## 9. Padrão para fichas
+
+Acrescentar ao modelo atual (`docs/teoria/fichas/_modelo.md`), sem mudar o que já existe:
+
+```markdown
+## Itens BCCT
+| ID | Ação (cria · altera · retira) | Versão | Classificação depois da ficha |
+|---|---|---|---|
+
+## Validação
+Testes novos ou alterados, com o tipo (V1–V5) e a tolerância.
+
+## Revisão externa
+PQ-nn respondidas que embasam a ficha; o que foi conferido na fonte primária.
+```
+
+---
+
+## 10. Checklist antes de aprovar um item
+
+- [ ] Enunciado sem ambiguidade, uma afirmação só.
+- [ ] Expressão com unidades SI e símbolos do glossário.
+- [ ] Domínio de validade escrito, e o comportamento do app fora dele definido.
+- [ ] Fonte primária com edição, ano e local exato, ou o motivo de não haver.
+- [ ] Acesso declarado (direto, transcrição ou citação).
+- [ ] Classificação P/F/C/Ab/V justificada.
+- [ ] Incerteza ou tolerância registrada.
+- [ ] Conflitos com outros itens ou fontes resolvidos ou registrados.
+- [ ] Código e teste identificados (para “Aplicado”).
+- [ ] Para itens de segurança: fonte F4 conferida diretamente.
+- [ ] Decisão do Júlio com data (regra de ouro).
