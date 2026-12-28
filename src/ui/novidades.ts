@@ -15,6 +15,14 @@ export interface Novidade {
 
 export const NOVIDADES: readonly Novidade[] = [
   {
+    id: '2026-12-28 22:00',
+    versao: '0.1.208',
+    titulo: 'Mostradores do manifold com números do mesmo tamanho',
+    itens: [
+      'Nos mostradores ao vivo, a baixa e a alta usam o mesmo tamanho de número, e o título e o psig ficam alinhados nos dois lados.',
+    ],
+  },
+  {
     id: '2026-12-28 21:00',
     versao: '0.1.207',
     titulo: 'Pressão com uma casa decimal no celular e no relógio',
