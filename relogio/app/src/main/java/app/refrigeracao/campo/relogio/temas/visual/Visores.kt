@@ -53,8 +53,8 @@ fun visorEstanq(c: Contexto): VisorTeste {
     val lado = if (t.canal == Canal.LP) "na baixa" else "na alta"
     return VisorTeste(
         // Antes de começar, a pressão; depois, quanto ela mudou.
-        false, "Estanqueidade", if (pronto) textoPressao(t.atual()) else F.sinal(t.delta()).replace('-', '−'),
-        if (pronto) "psi $lado" else "psi desde ${F.um(t.p0)}",
+        false, "Estanqueidade", if (pronto) c.pressao(t.atual()) else F.sinal(t.delta()).replace('-', '−'),
+        if (pronto) "psi $lado" else "psi desde ${c.pressao(t.p0)}",
         situacao, nivel, if (pronto) "psi $lado" else "psi, ${situacao.lowercase()}",
         tempoCurto(t.restanteMs(c.agora) / 1000L), t.estado,
         { t.alternar(System.currentTimeMillis()) }, { t.zerar() },

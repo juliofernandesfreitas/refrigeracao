@@ -15,6 +15,16 @@ export interface Novidade {
 
 export const NOVIDADES: readonly Novidade[] = [
   {
+    id: '2026-12-28 21:00',
+    versao: '0.1.207',
+    titulo: 'Pressão com uma casa decimal no celular e no relógio',
+    itens: [
+      'No celular, as pressões em psig aparecem com uma casa decimal, como 38,0 e 250,0.',
+      'No relógio, os temas que mostravam a pressão inteira passam a mostrar a casa decimal.',
+      'No relógio, em Ajustes (Sistema), a opção Casa decimal escolhe entre 250,0 e 250. Vem ligada.',
+    ],
+  },
+  {
     id: '2026-12-28 17:00',
     versao: '0.1.206',
     titulo: 'Simulador em Vulkan ao vivo com o manifold',

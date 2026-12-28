@@ -47,7 +47,7 @@ fun AroPainel(c: Contexto) {
     Txt(c.topo, 240f, 58f, 27f, if (c.demo) cara.aviso else cara.apagado, cara.medio, max = 150f)
     Txt(c.fluido, 240f, 98f, 32f, max = 200f)
     Txt("Baixa", 146f, 142f, 28f, cara.baixa); Txt("Alta", 334f, 142f, 28f, cara.alta)
-    Txt(textoPressao(m?.pBaixa), 146f, 232f, 106f, max = 170f); Txt(textoPressao(m?.pAlta), 334f, 232f, 106f, max = 170f)
+    Txt(c.pressao(m?.pBaixa), 146f, 232f, 106f, max = 170f); Txt(c.pressao(m?.pAlta), 334f, 232f, 106f, max = 170f)
     Txt(F.um(m?.satBaixa) + " °C", 146f, 270f, 34f, cara.baixa, cara.medio); Txt(F.um(m?.satAlta) + " °C", 334f, 270f, 34f, cara.alta, cara.medio)
     val v = VisorFaixas(c)
     Txt(v.textoSuperaq, 166f, 350f, 62f, if (foraDaFaixa(v.faixaSuperaq)) cara.aviso else cara.tinta)
@@ -140,7 +140,7 @@ fun AroAlarme(c: Contexto, fechar: () -> Unit) {
         risco(aA(f), 206f, 240f, 6f, Color.White)
     }
     Txt("Alta acima do limite", 240f, 100f, 34f, cara.alta, max = 330f)
-    Txt(textoPressao(c.m?.pAlta), 240f, 246f, 164f, max = 370f)
+    Txt(c.pressao(c.m?.pAlta), 240f, 246f, 164f, max = 370f)
     Txt("psi", 240f, 288f, 32f, cara.apagado, cara.medio)
     Txt("Limite ${textoLimite(limite)}", 240f, 330f, 32f, cara.tinta, cara.medio)
     Botao("Fechar", 240f, 381f, 160f, 58f, Color(0xFF2A3540), Color.White, 32f, fechar)

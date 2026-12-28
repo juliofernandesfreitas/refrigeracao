@@ -5,9 +5,11 @@ import org.junit.Test
 
 class FormatoTest {
     @Test fun pressao() {
-        assertEquals("119", Formato.pressao(118.6))
-        assertEquals("--", Formato.pressao(null))
-        assertEquals("--", Formato.pressao(Double.NaN))
+        assertEquals("118,6", Formato.pressao(118.6, casa = true))
+        assertEquals("250,0", Formato.pressao(250.0, casa = true))
+        assertEquals("119", Formato.pressao(118.6, casa = false))
+        assertEquals("--", Formato.pressao(null, casa = true))
+        assertEquals("--", Formato.pressao(Double.NaN, casa = false))
     }
 
     @Test fun temperatura() {

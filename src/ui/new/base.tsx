@@ -143,7 +143,7 @@ export function Manometro({ lado, valor, texto, unidade, fundo, fundoTexto, aoTo
       </svg>
       <span class="nw-dial-texto" style={`color:${cor}`}>
         <span class="nw-dial-tag">{alta ? 'Alta · HP' : 'Baixa · LP'}</span>
-        <strong class={texto.length > 5 ? 'longo' : ''}>{texto}</strong>
+        <strong class={texto.length > 4 ? 'longo' : ''}>{texto}</strong>
         <span class="nw-dial-uni">{unidade}</span>
         <span class="nw-dial-min">0</span>
         <span class="nw-dial-max">{fundoTexto}</span>

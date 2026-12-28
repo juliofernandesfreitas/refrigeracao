@@ -1,5 +1,13 @@
 package app.refrigeracao.campo.relogio.temas
 
+import androidx.compose.runtime.CompositionLocalProvider
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.key
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.setValue
+import app.refrigeracao.campo.relogio.monitor.Ajustes
+import app.refrigeracao.campo.relogio.monitor.ArmazemMemoria
+import org.junit.Assert.assertFalse
 import androidx.compose.ui.test.junit4.createComposeRule
 import androidx.compose.ui.test.click
 import androidx.compose.ui.test.onAllNodesWithText
@@ -137,12 +145,40 @@ class GerenciadorTemasTest {
         val alta = mon.ultima!!.let { it.copy(manifold = it.manifold!!.copy(pAlta = 462.0)) }
         regra.runOnIdle { mon.registrar(alta, Cenario.agora) }
         regra.onNodeWithText("Alta acima do limite").assertExists()
+        regra.onAllNodesWithText("462,0").onFirst().assertExists()
+        regra.runOnIdle { mon.ajustes.casaDecimal = false }
         regra.onAllNodesWithText("462").onFirst().assertExists()
         regra.onRoot().performTouchInput { click(androidx.compose.ui.geometry.Offset(width * 0.5f, height * 381f / 480f)) }
         regra.waitForIdle()
         regra.onNodeWithText("Alta acima do limite").assertDoesNotExist()
         regra.runOnIdle { mon.registrar(alta, Cenario.agora) }
         regra.onNodeWithText("Alta acima do limite").assertDoesNotExist()
+    }
+
+    /** A casa decimal da pressão vem ligada, e a escolha fica guardada no relógio. */
+    @Test
+    fun casaDecimalFicaGuardada() {
+        val armazem = ArmazemMemoria()
+        assertTrue(Ajustes(armazem).casaDecimal)
+        Ajustes(armazem).casaDecimal = false
+        assertFalse(Ajustes(armazem).casaDecimal)
+    }
+
+    /** Os quatro desenhos da página de ajustes têm a chave. */
+    @Test
+    fun casaDecimalNosAjustesDeTodosOsTemas() {
+        val mon = Cenario.monitor(Cenario.original, TemaId.ARO)
+        var tema by mutableStateOf(TemaId.ORIGINAL)
+        regra.setContent {
+            TemaRelogio {
+                val c = Contexto(mon, mon.ultima!!, Cenario.agora, ligado = true, demo = false, bateriaRelogio = 78)
+                CompositionLocalProvider(LocalContexto provides c, LocalEstilo provides Estilos.de(tema)) { key(tema) { PaginaDoTema(tema, Pagina.Sistema) } }
+            }
+        }
+        for (t in listOf(TemaId.ORIGINAL, TemaId.ARO, TemaId.SAMSUNG_01, TemaId.LEITURA)) {
+            regra.runOnIdle { tema = t }
+            regra.onNodeWithText("Casa decimal", useUnmergedTree = true).assertExists()
+        }
     }
 
     @Test

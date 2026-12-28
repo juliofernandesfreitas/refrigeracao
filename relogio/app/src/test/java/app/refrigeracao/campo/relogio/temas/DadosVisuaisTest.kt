@@ -19,11 +19,12 @@ import org.junit.Test
 class DadosVisuaisTest {
 
     @Test fun pressaoGrande() {
-        assertEquals("--", textoPressao(null))
-        assertEquals("120", textoPressao(120.4))
-        assertEquals("34,5", textoPressao(34.5))
-        assertEquals("100", textoPressao(99.96))
-        assertEquals("-12,3", textoPressao(-12.3))
+        assertEquals("--", textoPressao(null, casa = true))
+        assertEquals("120,4", textoPressao(120.4, casa = true))
+        assertEquals("34,5", textoPressao(34.5, casa = true))
+        assertEquals("120", textoPressao(120.4, casa = false))
+        assertEquals("35", textoPressao(34.5, casa = false))
+        assertEquals("-12", textoPressao(-12.3, casa = false))
     }
 
     @Test fun escalaCresceComAPressao() {

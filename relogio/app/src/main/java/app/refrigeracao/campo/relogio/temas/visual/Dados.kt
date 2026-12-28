@@ -3,6 +3,7 @@ package app.refrigeracao.campo.relogio.temas.visual
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.setValue
+import app.refrigeracao.campo.relogio.dados.Formato
 import app.refrigeracao.campo.relogio.temas.comum.F
 import java.util.Locale
 import kotlin.math.abs
@@ -12,12 +13,8 @@ import kotlin.math.log10
  * O que os temas Aro, Cor cheia, Ciclo e Manômetro mostram, já decidido e sem desenho (testado em DadosTest).
  */
 
-/** Pressão grande: com uma casa abaixo de 100 e inteira daí para cima, para o número caber bem grande. */
-fun textoPressao(v: Double?): String = when {
-    v == null || v.isNaN() -> "--"
-    abs(v) < 99.95 -> F.um(v)
-    else -> F.inteiro(v)
-}
+/** Pressão grande, com ou sem a casa decimal. */
+fun textoPressao(v: Double?, casa: Boolean): String = Formato.pressao(v, casa)
 
 /** Fundo de escala: o menor degrau onde a pressão cabe. */
 fun fundoDeEscala(v: Double?, degraus: List<Double>): Double =

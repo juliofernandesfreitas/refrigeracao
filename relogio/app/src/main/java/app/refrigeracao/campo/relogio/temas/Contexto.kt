@@ -1,6 +1,7 @@
 package app.refrigeracao.campo.relogio.temas
 
 import androidx.compose.runtime.staticCompositionLocalOf
+import app.refrigeracao.campo.relogio.dados.Formato
 import app.refrigeracao.campo.relogio.dados.Leituras
 import app.refrigeracao.campo.relogio.dados.Manifold
 import app.refrigeracao.campo.relogio.monitor.Monitor
@@ -57,6 +58,8 @@ class Contexto(
         else -> "Sem sinal"
     }
     val economia: Boolean get() = monitor.ajustes.economia || miniatura
+    /** Pressão no formato escolhido nos ajustes. */
+    fun pressao(psi: Double?): String = Formato.pressao(psi, monitor.ajustes.casaDecimal)
 
     /** Mesmo estado, desenhado como miniatura (gerenciador de temas): sem toque e sem animação. */
     fun miniatura(): Contexto = Contexto(monitor, leituras, agora, ligado, demo, bateriaRelogio, Acoes(), tela44, miniatura = true, idade = idade, avisosLigados = avisosLigados)

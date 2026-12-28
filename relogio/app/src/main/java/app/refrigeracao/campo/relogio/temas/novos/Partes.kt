@@ -149,7 +149,7 @@ fun TabelaEstatistica(modifier: Modifier) {
         listOf(Triple("LP", lp, e.cor.baixaClara), Triple("HP", hp, e.cor.altaClara)).forEach { (n, s, cor) ->
             Row(verticalAlignment = Alignment.CenterVertically) {
                 T(n, 2.8f, Modifier.weight(0.8f), cor = cor, peso = FontWeight.Bold, alinhar = TextAlign.Start)
-                listOf(s?.min, s?.media, s?.max).forEach { T(F.um(it), 3.1f, Modifier.weight(1f), cor = Color.White, peso = FontWeight.Medium) }
+                listOf(s?.min, s?.media, s?.max).forEach { T(c.pressao(it), 3.1f, Modifier.weight(1f), cor = Color.White, peso = FontWeight.Medium) }
             }
         }
     }
@@ -182,7 +182,7 @@ fun DialPressao(alta: Boolean, tamanhoCw: Float, modifier: Modifier = Modifier, 
                 EspH(0.5f * k)
                 T(if (alta) "HP" else "LP", 3.1f * k, cor = clara, peso = FontWeight.Medium)
             }
-            T(F.um(v), valorCw, cor = Color.White, peso = FontWeight.Bold)
+            T(c.pressao(v), valorCw, cor = Color.White, peso = FontWeight.Bold)
             if (psiPilula) Pilula("psi", Color.White, lerp(Color.Black, cor, 0.45f), tamanhoCw = 2.5f * k, horizCw = 2.2f * k)
             else T("psi", 2.8f * k, cor = e.cinzaTexto)
         }

@@ -185,7 +185,7 @@ fun PaginaMedidas() {
         BotaoLista("Zerar") { mon.zerarMonitoramento(System.currentTimeMillis()) }
         Assunto("Testes")
         LinhaValor("Vácuo em 30 s", mon.vacuo.tendencia(c.agora)?.let { F.sinal(it).substringBefore(',').replace('-', '−') + " µ" } ?: "--")
-        LinhaValor("Início do teste", F.um(mon.estanqueidade.p0) + " psi")
+        LinhaValor("Início do teste", c.pressao(mon.estanqueidade.p0) + " psi")
         Assunto("Aparelhos")
         LinhaValor("Manifold", m?.bateria?.let { "$it%" } ?: "--")
         LinhaValor("Vacuômetro", c.leituras.vacuometro?.bateria?.takeUnless { c.semSinal }?.let { "$it%" } ?: "--")
@@ -203,7 +203,7 @@ private fun Extremos(nome: String, canal: Canal, cor: Color) {
         L(nome, 30f, Modifier.weight(1.1f), cor = cor, peso = cara.forte)
         listOf("mín" to e?.min, "méd" to e?.media, "máx" to e?.max).forEach { (n, x) ->
             Column(Modifier.weight(1f), horizontalAlignment = Alignment.CenterHorizontally) {
-                L(n, 23f, cor = cara.apagado); L(textoPressao(x), 32f, peso = cara.forte)
+                L(n, 23f, cor = cara.apagado); L(LocalContexto.current.pressao(x), 32f, peso = cara.forte)
             }
         }
     }
@@ -247,6 +247,7 @@ fun PaginaAjustes() {
     Lista("Ajustes") {
         LinhaValor("Tema", TemaId.de(aj.tema).nome) { c.acoes.abrir(Sobreposta.Temas) }
         LinhaValor("Fluido", c.fluido) { c.acoes.abrir(Sobreposta.Fluido) }
+        LinhaChave("Casa decimal", aj.casaDecimal) { aj.casaDecimal = it }
         LinhaValor("Limites", "Mudar") { c.acoes.abrir(Sobreposta.Limites) }
         LinhaValor("Testes", "Mudar") { c.acoes.abrir(Sobreposta.AjustesTestes) }
         LinhaChave("Alertas", aj.alertasAtivos) { aj.alertasAtivos = it }

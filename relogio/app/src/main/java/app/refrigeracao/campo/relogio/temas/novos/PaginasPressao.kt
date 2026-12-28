@@ -228,8 +228,8 @@ fun Manifold02Novo() {
                 }
                 Esp(0.6f)
                 Row(horizontalArrangement = Arrangement.spacedBy(2f.cw)) {
-                    ChipTemp("LP", F.um(m?.pBaixa) + " psi", false, Modifier.width(38f.cw).height(10.4f.cw), Chip.IconeRotuloValor, valorCw = 4.8f, icone = Ic.Termometro, k = 1.2f)
-                    ChipTemp("HP", F.um(m?.pAlta) + " psi", true, Modifier.width(38f.cw).height(10.4f.cw), Chip.IconeRotuloValor, valorCw = 4.8f, icone = Ic.Termometro, k = 1.2f)
+                    ChipTemp("LP", c.pressao(m?.pBaixa) + " psi", false, Modifier.width(38f.cw).height(10.4f.cw), Chip.IconeRotuloValor, valorCw = 4.8f, icone = Ic.Termometro, k = 1.2f)
+                    ChipTemp("HP", c.pressao(m?.pAlta) + " psi", true, Modifier.width(38f.cw).height(10.4f.cw), Chip.IconeRotuloValor, valorCw = 4.8f, icone = Ic.Termometro, k = 1.2f)
                 }
                 Esp(1.2f)
                 Row(horizontalArrangement = Arrangement.spacedBy(2f.cw)) {
@@ -326,7 +326,7 @@ private fun PilulaPressao(alta: Boolean, modifier: Modifier) {
             Icone(Ic.Manometro, 2.8f, if (alta) e.cor.altaClara else e.cor.baixaClara); EspH(0.5f)
             T(if (alta) "HP" else "LP", 3f, cor = if (alta) e.cor.altaClara else e.cor.baixaClara)
         }
-        TA(valorUnidade(F.um(if (alta) c.m?.pAlta else c.m?.pBaixa), "psi", 0.62f), 4.6f, cor = Color.White, peso = FontWeight.Bold)
+        TA(valorUnidade(c.pressao(if (alta) c.m?.pAlta else c.m?.pBaixa), "psi", 0.62f), 4.6f, cor = Color.White, peso = FontWeight.Bold)
     }
 }
 
@@ -473,7 +473,7 @@ private fun PressaoTile(alta: Boolean, v: Double?) {
         if (e.id != SAMSUNG_03) { Icone(Ic.Manometro, 5.8f, if (cheio) Color.White else clara, traco = 2.1f); EspH(1.2f) }
         Column(horizontalAlignment = if (e.id == SAMSUNG_03) Alignment.CenterHorizontally else Alignment.Start) {
             T(if (alta) "HP" else "LP", 3.4f, cor = if (cheio) Color.White else clara, alinhar = TextAlign.Start)
-            TA(valorUnidade(F.um(v), "psi", 0.6f), 5.9f, cor = Color.White, peso = FontWeight.Bold)
+            TA(valorUnidade(LocalContexto.current.pressao(v), "psi", 0.6f), 5.9f, cor = Color.White, peso = FontWeight.Bold)
         }
     }
 }

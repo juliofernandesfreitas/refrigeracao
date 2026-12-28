@@ -17,7 +17,7 @@ import { TEXTO_ESTADO } from './comp/EtiquetaEstado';
 import { Icone } from './comp/Icone';
 
 /** Casas decimais da pressão em cada unidade (psi inteiro como no manifold; bar com duas). */
-const CASAS: Record<string, number> = { psig: 0, bar: 2, kPa: 0, kgfcm2: 2 };
+const CASAS: Record<string, number> = { psig: 1, bar: 2, kPa: 0, kgfcm2: 2 };
 
 interface PropsPressao {
   lado: 'baixa' | 'alta';

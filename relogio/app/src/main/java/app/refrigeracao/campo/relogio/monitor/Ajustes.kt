@@ -47,6 +47,8 @@ class Ajustes(internal val armazem: Armazem) {
     var temasApresentados by logico("temas.apresentados.v3", false)
     /** Guardar o histórico das leituras para os gráficos ("Registro de dados"). */
     var registro by logico("registro", true)
+    /** Pressão com uma casa decimal ("250,0") ou inteira ("250"). */
+    var casaDecimal by logico("pressao.casa", true)
 
     // Alertas configuráveis (psi relativo, K).
     var alertasAtivos by logico("alertas.ativos", true)
