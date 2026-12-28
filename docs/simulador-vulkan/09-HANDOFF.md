@@ -75,7 +75,7 @@ O modo Ao vivo no Vulkan foi **retomado pelo proprietário em 2026-12-28** (ver 
 
 **2026-12-27, Vulkan dentro da página e escolha em Ajustes:** ([`36`](./36-VULKAN-NA-PAGINA.md)). No Laboratório, o desenho em pé aparece no quadro do Canvas quando Vulkan é o escolhido; o cabeçalho de velocidade ficou menor. Publicação autorizada pelo proprietário para esta entrega (APK 0.1.205). **Sem teste em aparelho**: o próximo passo é ele conferir no S25 Ultra a abertura, a rolagem, os toques e o cartão.
 
-**2026-12-28, Ao vivo (manifold) no Vulkan:** o modo Ao vivo usa o quadro em Vulkan da página ([`37`](./37-AO-VIVO-NO-VULKAN.md)), só telas, sem mudança no motor. Publicado e conferido no APK 0.1.206 (PR 198, `09edf73`), autorizado ("Publicar o 0.1.206"); a autorização valeu só para ele. Sem teste em aparelho.
+**2026-12-28, Ao vivo (manifold) no Vulkan:** o modo Ao vivo usa o quadro em Vulkan da página ([`37`](./37-AO-VIVO-NO-VULKAN.md)), só telas, sem mudança no motor. Publicado e conferido no APK 0.1.206 (PR 198, `09edf73`), autorizado ("Publicar o 0.1.206"); a autorização valeu só para ele. O proprietário testou em 2026-12-28 e relatou "Funcionou", sem detalhar fluidez, calor, reconexão nem o tempo de 5 s.
 
 ---
 

@@ -1110,3 +1110,4 @@ O proprietário autorizou só a análise documental e geométrica do Maneurop MT
 - **Conferido:** APK 0.1.206 publicado, arquivo íntegro, mesma assinatura do 0.1.205 e telas do Ao vivo incluídas.
 - **Não verificado:** aparelho real com o manifold.
 - **Próximo passo:** o proprietário testar no S25 Ultra: fluidez e calor com o manifold conectado, queda e volta do Bluetooth e se 5 s é um tempo bom.
+- **Relato do proprietário (2026-12-28):** "Funcionou". Sem detalhe sobre fluidez, calor, queda e volta do Bluetooth ou o tempo de 5 s.
