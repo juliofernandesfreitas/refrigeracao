@@ -29,6 +29,9 @@ import { AvisoPausa, AvisoSemSinal, CASAS_MOSTRADOR, fmtN } from '../new/AoVivo'
 import { alternarPausa } from '../new/base';
 import { ladosDaMedicao, type LadoMedido } from './contas';
 import { Linha, Lista, Situacao } from './pecas';
+import type { Hud } from '../tema';
+import { Arco, comCasas } from '../hud/pecas';
+import { Tendencia } from '../hud/Tendencia';
 
 type Lado = 'baixa' | 'alta';
 
@@ -98,6 +101,8 @@ function textoSat(l: LadoMedido): string {
 }
 
 interface Props {
+  /** Temas da Central: 'arco' e 'painel' têm a pressão num mostrador em arco e a tendência na própria tela. */
+  hud: Hud | null;
   /** Configuração com o fluido que vale nas contas (o do manifold ligado ou o escolhido à mão). */
   cfg: Config;
   /** Configuração como está guardada (para avisar quando o gás do manifold é outro). */
@@ -122,7 +127,7 @@ interface Props {
   aoSalvar: () => void;
 }
 
-export function MedirPressoes({ cfg, cfgGuardado, leituras: c, setLeituras, camposBt, pausa, resultado, diagPedido, fluido, topo, sintoma, setSintoma, extras, abrirResultado, abrirLeituras, abrirGrafico, aoSalvar }: Props) {
+export function MedirPressoes({ hud, cfg, cfgGuardado, leituras: c, setLeituras, camposBt, pausa, resultado, diagPedido, fluido, topo, sintoma, setSintoma, extras, abrirResultado, abrirLeituras, abrirGrafico, aoSalvar }: Props) {
   const [modo] = useModoDiagnostico();
   const bt = useManifoldAoVivo();
   const g = useGravacaoAtual();
@@ -144,17 +149,18 @@ export function MedirPressoes({ cfg, cfgGuardado, leituras: c, setLeituras, camp
   const faltam = OBRIGATORIOS.filter((o) => lerNumero(c[o.k] ?? '') === undefined).length;
   const mudar = (k: string) => (v: string) => setLeituras((x) => ({ ...x, [k]: v }));
 
+  const arco = hud === 'arco' || hud === 'painel';
   const coluna = (id: Lado) => {
     const s = SOBRE_O_LADO[id];
     const l = lados[id];
     const caixa = (k: string, rotulo: string | undefined, unidade: string, grande: boolean) => (
-      <Caixa rotulo={rotulo} nome={OBRIGATORIOS.find((o) => o.k === k)!.rotulo} unidade={unidade} valor={c[k] ?? ''} grande={grande} sinal vivo={lendo && !!camposBt[k]}
+      <Caixa rotulo={rotulo} nome={OBRIGATORIOS.find((o) => o.k === k)!.rotulo} unidade={unidade} valor={hud && grande && lendo && camposBt[k] ? comCasas(c[k], cfg.unidade) : c[k] ?? ''} grande={grande} sinal vivo={lendo && !!camposBt[k]}
         aoMudar={mudar(k)} aoAbrir={() => setLado(id)} aoExplicar={() => setExplicar(k)} />
     );
     return (
       <section class={`mf-col ${id}`} aria-label={s.titulo}>
         <h2><button type="button" onClick={() => setLado(id)} aria-label={`${s.titulo}: onde medir e detalhes`}>{id === 'baixa' ? 'Baixa' : 'Alta'}</button></h2>
-        {caixa(s.pressao, undefined, uni, true)}
+        {arco ? <div class="hud-med-arco"><Arco lado={id} valor={c[s.pressao]} unidade={cfg.unidade} />{caixa(s.pressao, undefined, uni, true)}</div> : caixa(s.pressao, undefined, uni, true)}
         <div class="mf-calc" aria-live="off">
           <small>{id === 'baixa' ? 'Evapora a' : 'Condensa a'}</small>
           <span class={l.sat.estado === 'fora' ? 'fora' : ''}><b>{textoSat(l)}</b>{l.sat.estado === 'ok' && <i>°C</i>}</span>
@@ -207,6 +213,7 @@ export function MedirPressoes({ cfg, cfgGuardado, leituras: c, setLeituras, camp
       {semSinal && <AvisoSemSinal nome="manifold" ultima={ultima} reconectando={bt.reconectando} />}
       <div class="mf-mangueiras">{coluna('baixa')}{coluna('alta')}</div>
       {acao}
+      {arco && g && <Tendencia cfg={cfg} pausado={pausa !== null} aoAbrir={abrirGrafico} />}
       {(lendo || resultado) && (
         <div class="mf-dupla">
           {lendo && <button type="button" class="mf-sec" aria-pressed={pausa !== null} onClick={alternarPausa}><Icone nome={pausa === null ? 'pausa' : 'tocar'} />{pausa === null ? 'Pausar' : 'Retomar'}</button>}
@@ -214,7 +221,7 @@ export function MedirPressoes({ cfg, cfgGuardado, leituras: c, setLeituras, camp
         </div>
       )}
       <Lista>
-        {(lendo || g) && <Linha icone="grafico" titulo="Gráfico" valor="15 min" aoTocar={abrirGrafico} />}
+        {!arco && (lendo || g) && <Linha icone="grafico" titulo="Gráfico" valor="15 min" aoTocar={abrirGrafico} />}
         <Linha titulo="Mais leituras" sub={extras === 0 ? 'Ar, corrente e descarga deixam o resultado mais seguro' : undefined} valor={`${extras} de ${EXTRAS.length}`} aoTocar={abrirLeituras} />
         {modo !== 'instrumentacao' && <Linha titulo="Relato do cliente" valor={relato?.curto ?? 'Nenhum'} aoTocar={() => setRelatoAberto(relato ? 'causas' : 'lista')} />}
         <Linha titulo="Protocolo em 8 passos" aoTocar={() => setProtocolo(true)} />

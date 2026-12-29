@@ -19,7 +19,7 @@ import { AvisoAtualizacao, CartaoAtualizacoes } from './Atualizacoes';
 import { useAtualizacao } from '../atualizacao/atualizador';
 import { BotaoFichaFluido } from './FichaFluido';
 import { marcarVistas, temNaoVista } from './novidades';
-import { useNew, useTema, type Tema } from './tema';
+import { hudDoTema, usaCasca, useNew, useTema, type Tema } from './tema';
 import { CabecalhoVoltar } from './comp/CabecalhoVoltar';
 import { Ajustes, SUBTELAS } from './mais/Ajustes';
 import { CentralAjuda } from './mais/CentralAjuda';
@@ -160,7 +160,7 @@ export function App() {
   const [arg, setArg] = useState<string | undefined>();
   const [tema, setTema] = useTema();
   // Tema Manifold: outra organização do app, em quatro abas (src/ui/manifold). Os dados e o botão Voltar são os mesmos.
-  const manif = tema === 'manifold';
+  const manif = usaCasca(tema);
   const [lugar, setLugar] = useState<Lugar>(LUGAR_INICIAL);
   /** Rolagem de cada tela empilhada, para o Voltar devolver o técnico ao mesmo ponto (Manifold). */
   const alturas = useRef<number[]>([]);
@@ -274,8 +274,8 @@ export function App() {
   };
   /** Troca o tema sem sair de Aparência: cada organização continua de Ajustes. */
   const mudarTema = (t: Tema) => {
-    if (t === 'manifold' && !manif) setLugar(LUGAR_INICIAL);
-    if (t !== 'manifold' && manif) setAba('ajustes');
+    if (usaCasca(t) && !manif) setLugar(LUGAR_INICIAL);
+    if (!usaCasca(t) && manif) setAba('ajustes');
     setTema(t);
   };
 
@@ -562,7 +562,7 @@ export function App() {
   if (manif) {
     return (
       <>
-        <Casca cfg={cfg} cfgConta={cfgConta} set={set} prefs={prefs} setPrefs={setPrefs} lugar={lugar} mudarLugar={mudarLugar}
+        <Casca hud={hudDoTema(tema)} cfg={cfg} cfgConta={cfgConta} set={set} prefs={prefs} setPrefs={setPrefs} lugar={lugar} mudarLugar={mudarLugar}
           tela={sub} arg={arg} abrir={abrirSub} voltar={fecharSub} andamento={andamento} setAndamento={setAndamento} setLeituras={setLeituras}
           atual={atual} localAtual={atual?.local || (eqAndamento ? etiquetaEquipamento(cadastro, eqAndamento) : null)} arExterno={arExterno}
           pedido={pedidoDiag} setPedido={setPedidoDiag} setSintoma={setSintoma} setContestacao={setContestacao} fluido={acoesFluido}

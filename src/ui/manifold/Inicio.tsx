@@ -17,6 +17,27 @@ function Instrumento({ nome, estado, reconectando, aoTocar }: { nome: string; es
   return <button type="button" class={lendo ? 'ligado' : ''} onClick={aoTocar}>{nome}<small>{lendo ? 'Lendo' : estado === 'parado' ? 'Desligado' : textoConexao(estado, reconectando)}</small></button>;
 }
 
+/** As visitas do dia e o caminho para a agenda. */
+export function VisitasDeHoje({ visitas, aoAgenda }: { visitas: Visita[]; aoAgenda: () => void }) {
+  return (
+    <section class="mf-secao">
+      <h2>Visitas de hoje</h2>
+      <Lista>
+        {visitas.map((x) => {
+          const s = situacao(x);
+          return (
+            <button type="button" class="mf-linha" key={x.id} onClick={aoAgenda}>
+              <span class={`mf-hora${x.hora ? '' : ' sem'}`}>{x.hora || '–'}</span>
+              <span class="mf-linha-texto"><span>{x.cliente || 'Sem nome'}</span><small>{s === 'feita' ? `Feita às ${horaDe(x.saida)}` : s === 'no-local' ? `No local desde ${horaDe(x.chegada)}` : x.servico || x.endereco}</small></span>
+            </button>
+          );
+        })}
+        <Linha titulo={visitas.length === 0 ? 'Nenhuma visita hoje' : 'Abrir a agenda'} sub={visitas.length === 0 ? 'Abra a agenda para pôr os clientes do dia' : undefined} aoTocar={aoAgenda} />
+      </Lista>
+    </section>
+  );
+}
+
 export function Inicio({ cfg, leituras, resultado, sistema, local, visitas, usadas, aoMedir, aoAgenda, aoFerramenta }: {
   cfg: Config; leituras: Campos; resultado: ReturnType<typeof calcularResultado>;
   /** Nome do tipo de sistema. */
@@ -45,21 +66,7 @@ export function Inicio({ cfg, leituras, resultado, sistema, local, visitas, usad
         )}
         <button type="button" class="mf-acao centro" onClick={() => aoMedir('pressoes')}>{aberta ? 'Continuar medição' : 'Começar medição'}</button>
       </section>
-      <section class="mf-secao">
-        <h2>Visitas de hoje</h2>
-        <Lista>
-          {visitas.map((x) => {
-            const s = situacao(x);
-            return (
-              <button type="button" class="mf-linha" key={x.id} onClick={aoAgenda}>
-                <span class={`mf-hora${x.hora ? '' : ' sem'}`}>{x.hora || '–'}</span>
-                <span class="mf-linha-texto"><span>{x.cliente || 'Sem nome'}</span><small>{s === 'feita' ? `Feita às ${horaDe(x.saida)}` : s === 'no-local' ? `No local desde ${horaDe(x.chegada)}` : x.servico || x.endereco}</small></span>
-              </button>
-            );
-          })}
-          <Linha titulo={visitas.length === 0 ? 'Nenhuma visita hoje' : 'Abrir a agenda'} sub={visitas.length === 0 ? 'Abra a agenda para pôr os clientes do dia' : undefined} aoTocar={aoAgenda} />
-        </Lista>
-      </section>
+      <VisitasDeHoje visitas={visitas} aoAgenda={aoAgenda} />
       <section class="mf-secao">
         <h2>Instrumentos</h2>
         <div class="mf-instrumentos">
