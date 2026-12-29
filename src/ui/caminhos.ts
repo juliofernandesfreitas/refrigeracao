@@ -46,5 +46,8 @@ export const noManifold = (): boolean => typeof document !== 'undefined' && docu
 
 /** O texto com os caminhos do tema em uso. */
 export function comCaminho(texto: string, manifold = noManifold()): string {
-  return manifold ? TROCAS.reduce((t, [de, para]) => t.replaceAll(de, para), texto) : texto;
+  if (!manifold) return texto;
+  const t = TROCAS.reduce((x, [de, para]) => x.replaceAll(de, para), texto);
+  // Nos temas da Central, Ajustes é uma aba.
+  return typeof document !== 'undefined' && document.documentElement.dataset.hud ? t.replaceAll('Ajustes (a engrenagem do Início)', 'Ajustes') : t;
 }

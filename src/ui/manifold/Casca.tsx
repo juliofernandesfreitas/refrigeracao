@@ -59,9 +59,12 @@ import { MedirPressoes } from './Medir';
 import { Fichas } from './pecas';
 import { ResultadoManifold } from './Resultado';
 import {
-  ABAS_MANIFOLD, FICHAS_MEDIR, FICHAS_SERVICOS, acharFerramenta, dicaDoLugar, ehSubtela, tituloDaAba, tituloDaTela, useUsadas, type Ferramenta, type Lugar, type Tela,
+  ABAS_MANIFOLD, FICHAS_MEDIR, FICHAS_SERVICOS, acharFerramenta, dicaDoLugar, ehSubtela, ehDeAjustes, tituloDaAba, tituloDaTela, useUsadas, type Ferramenta, type Lugar, type Tela,
 } from './telas';
 import { MedirVacuo } from './Vacuo';
+import type { Hud } from '../tema';
+import { PainelHud } from '../hud/Painel';
+import { SituacaoTopo } from '../hud/pecas';
 
 /** Leva as leituras dos aparelhos para a medição só enquanto uma tela de medição está aberta. */
 function ComAparelhos({ cfg, leituras, setLeituras, ligado, children }: {
@@ -104,6 +107,8 @@ function FaixaParada() {
 }
 
 export interface PropsCasca {
+  /** Visual da Central do PC: qual tela inicial; null no tema Manifold. */
+  hud: Hud | null;
   /** Configuração guardada e a das contas (com o gás do manifold, quando ele manda). */
   cfg: Config; cfgConta: Config; set: (m: Partial<Config>) => void;
   prefs: Preferencias; setPrefs: (m: Partial<Preferencias>) => void;
@@ -132,7 +137,7 @@ export interface PropsCasca {
 }
 
 export function Casca(p: PropsCasca) {
-  const { cfg, cfgConta, lugar, tela, arg, andamento, arExterno, abrir } = p;
+  const { hud, cfg, cfgConta, lugar, tela, arg, andamento, arExterno, abrir } = p;
   const leituras = andamento.leituras;
   const perfil = cfg.perfis.find((x) => x.id === cfg.perfil) ?? cfg.perfis[0];
   const [modo] = useModoDiagnostico();
@@ -170,6 +175,10 @@ export function Casca(p: PropsCasca) {
     if (tela === null) {
       switch (lugar.aba) {
         case 'inicio':
+          if (hud) return <PainelHud variante={hud} cfg={cfgConta} perfil={perfil} leituras={leituras} resultado={resultado} diag={modo === 'automatico' ? resultado?.d ?? null : diagPedido}
+            local={p.localAtual} visitas={p.visitas} pausado={pausa !== null}
+            aoMedir={(medir) => p.mudarLugar({ aba: 'medir', medir })} aoAgenda={() => p.mudarLugar({ aba: 'servicos', servicos: 'agenda' })}
+            aoResultado={() => abrir('resultado')} aoGrafico={() => abrir('grafico')} aoFerramenta={(id) => abrirFerramenta(id)} />;
           return <Inicio cfg={cfgConta} leituras={leituras} resultado={resultado} sistema={nomePerfil(perfil)} local={p.localAtual} visitas={p.visitas} usadas={usadas}
             aoMedir={(medir) => p.mudarLugar({ aba: 'medir', medir })} aoAgenda={() => p.mudarLugar({ aba: 'servicos', servicos: 'agenda' })} aoFerramenta={(id) => abrirFerramenta(id)} />;
         case 'ferramentas': return <Ferramentas aoAbrir={abrirFerramenta} texto={busca} setTexto={setBusca} />;
@@ -215,7 +224,7 @@ export function Casca(p: PropsCasca) {
   const telaDeMedicao = ({ camposBt, amperes }: LeiturasDosAparelhos): ComponentChildren => {
     if (tela === null && lugar.aba === 'medir') {
       return (
-        <MedirPressoes cfg={cfgConta} cfgGuardado={cfg} leituras={leituras} setLeituras={p.setLeituras} camposBt={camposBt} pausa={pausa} resultado={resultado} diagPedido={diagPedido}
+        <MedirPressoes hud={hud} cfg={cfgConta} cfgGuardado={cfg} leituras={leituras} setLeituras={p.setLeituras} camposBt={camposBt} pausa={pausa} resultado={resultado} diagPedido={diagPedido}
           fluido={p.fluido} topo={p.aviso} sintoma={andamento.sintoma} setSintoma={p.setSintoma} extras={extras}
           abrirResultado={() => abrir('resultado')} abrirLeituras={() => abrir('leituras')} abrirGrafico={() => abrir('grafico')} aoSalvar={p.aoSalvar} />
       );
@@ -240,17 +249,24 @@ export function Casca(p: PropsCasca) {
   };
 
   const noAltoDaAba = tela === null;
-  const titulo = tela ? tituloDaTela(tela) : tituloDaAba(lugar.aba, new Date());
+  const titulo = tela ? tituloDaTela(tela) : hud && lugar.aba === 'inicio' ? 'Painel' : tituloDaAba(lugar.aba, new Date());
+  const emAjustes = ehDeAjustes(tela);
+  // O topo mostra o fluido das contas: com o manifold ligado, é o dele (como a linha do fluido no tema Manifold).
+  const contexto = p.equipamento.replace(dadosFluido(cfg.fluido).rotulo, dadosFluido(cfgConta.fluido).rotulo)
+    .split(' · ').map((x, i) => (i === 1 ? x.toUpperCase() : x)).join(' · ');
   return (
     <>
       <header class={`painel-topo mf-topo${noAltoDaAba ? '' : ' com-voltar'}`}>
         <div class="mf-topo-linha">
           {!noAltoDaAba && <button type="button" class="mf-icone voltar" onClick={p.voltar} aria-label="Voltar"><Icone nome="esquerda" tamanho={26} espessura={2.4} /></button>}
-          <div class="mf-topo-titulo"><h1>{titulo}</h1>{tela === 'equipamento' && p.subtituloFicha && <p>{p.subtituloFicha}</p>}</div>
+          {hud && noAltoDaAba && <span class="hud-logo" aria-hidden="true"><Icone nome="medir" tamanho={24} espessura={2} /></span>}
+          <div class="mf-topo-titulo"><h1>{titulo}</h1>
+            {hud && noAltoDaAba && <button type="button" class="hud-contexto" onClick={p.abrirEquipamento} aria-label={`${contexto}. Trocar equipamento e local`}>{contexto}</button>}{tela === 'equipamento' && p.subtituloFicha && <p>{p.subtituloFicha}</p>}</div>
           {tela === null && lugar.aba === 'medir' && lugar.medir === 'pressoes' && p.limpar && <button type="button" class="mf-limpar" onClick={p.limpar}>Limpar</button>}
           {tela === 'estatica' && p.limparEstatica && <button type="button" class="mf-limpar" onClick={p.limparEstatica}>Limpar</button>}
+          {hud && noAltoDaAba && lugar.aba !== 'servicos' && <SituacaoTopo aoTocar={() => abrir('instrumentos')} />}
           <BotaoAjudaDica tela={dica} aberta={ajuda} aoAlternar={() => setAjuda(!ajuda)} />
-          {noAltoDaAba && lugar.aba === 'inicio' && (
+          {!hud && noAltoDaAba && lugar.aba === 'inicio' && (
             <button type="button" class="mf-icone" onClick={() => abrir('ajustes')} aria-label={p.avisoAtualizacao ? 'Ajustes, há novidade' : 'Ajustes'}><Icone nome="engrenagem" tamanho={26} />{p.avisoAtualizacao && <span class="mf-ponto" />}</button>
           )}
         </div>
@@ -258,7 +274,7 @@ export function Casca(p: PropsCasca) {
       <main class={`tela mf-tela mf-tela-${tela ?? lugar.aba}${ehSubtela(tela) || tela === 'faixas' ? ` subtela subtela-${tela}` : ''}`}>
         <AvisoAtualizacao />
         {ajuda && <DicaContextual tela={dica} reaberta aoFecharReaberta={() => setAjuda(false)} />}
-        {noAltoDaAba && lugar.aba === 'medir' && placa(cfgConta)}
+        {!hud && noAltoDaAba && lugar.aba === 'medir' && placa(cfgConta)}
         {ferramenta?.comSistema && placa(cfg)}
         {noAltoDaAba && lugar.aba === 'medir' && <Fichas rotulo="Medir" fichas={FICHAS_MEDIR} ativa={lugar.medir} aoEscolher={(medir) => p.mudarLugar({ medir })} />}
         {noAltoDaAba && lugar.aba === 'medir' && lugar.medir === 'vacuo' ? <MedirVacuo />
@@ -273,10 +289,16 @@ export function Casca(p: PropsCasca) {
         <FaixaParada />
         <nav class="mf-nav" aria-label="Abas">
           {ABAS_MANIFOLD.map((a) => (
-            <button type="button" key={a.id} aria-current={lugar.aba === a.id ? 'page' : undefined} onClick={() => p.mudarLugar({ aba: a.id })}>
-              <Icone nome={a.icone} tamanho={24} espessura={2} /><span>{a.nome}</span>
+            <button type="button" key={a.id} class={`aba-${a.id}`} aria-current={lugar.aba === a.id && !(hud && emAjustes) ? 'page' : undefined} onClick={() => p.mudarLugar({ aba: a.id })}>
+              <Icone nome={a.icone} tamanho={24} espessura={2} /><span>{hud && a.id === 'inicio' ? 'Painel' : a.nome}</span>
             </button>
           ))}
+          {hud && (
+            <button type="button" class="aba-ajustes" aria-current={emAjustes ? 'page' : undefined} aria-label={p.avisoAtualizacao ? 'Ajustes, há novidade' : 'Ajustes'}
+              onClick={() => { if (tela === 'ajustes') window.scrollTo(0, 0); else if (emAjustes) p.voltar(); else abrir('ajustes'); }}>
+              <Icone nome="engrenagem" tamanho={24} espessura={2} /><span>Ajustes</span>{p.avisoAtualizacao && <i class="mf-ponto" />}
+            </button>
+          )}
         </nav>
       </div>
       <ComoMedirFolha leitura={explicar} rotulo={EXTRAS.find((e) => e.k === explicar)?.rotulo ?? ''} aoFechar={() => setExplicar(null)} />

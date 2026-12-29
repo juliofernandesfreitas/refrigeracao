@@ -15,6 +15,19 @@ export interface Novidade {
 
 export const NOVIDADES: readonly Novidade[] = [
   {
+    id: '2026-12-29 21:00',
+    versao: '0.1.209',
+    titulo: 'Três temas novos com o visual da Central do PC',
+    itens: [
+      'Em Ajustes › Aparência: Circuito, Telemetria e Cabine. Fundo quadriculado, cartões com cantoneiras e uma cor para cada assunto. Os outros temas continuam iguais.',
+      'Circuito: a tela inicial mostra o desenho do ciclo com as temperaturas no lugar, e embaixo as pressões, a corrente, o SA e o SR. A peça da falha mais provável fica marcada com !.',
+      'Telemetria: o SA e o SR em mostradores e a curva dos últimos 15 minutos já na tela inicial.',
+      'Cabine: as pressões grandes, os instrumentos e os atalhos na tela inicial.',
+      'São cinco abas: Painel, Medir, Ferramentas, Serviços e Ajustes. O botão no topo mostra se o manifold está ao vivo e abre os instrumentos.',
+      'Nascem no escuro e têm a versão clara para o sol forte. O desenho e o movimento do ciclo são ilustrativos: o manifold não mede vazão.',
+    ],
+  },
+  {
     id: '2026-12-28 22:00',
     versao: '0.1.208',
     titulo: 'Mostradores do manifold com números do mesmo tamanho',

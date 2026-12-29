@@ -1,4 +1,4 @@
-import { LUZES, useLuz, type Tema } from '../tema';
+import { LUZES, usaCasca, useLuz, type Tema } from '../tema';
 import type { Cabecalho } from '../cabecalho';
 import { SecaoMenu, LinhaMenu } from '../comp/Menu';
 import { EscolhaTema } from '../comp/EscolhaTema';
@@ -14,8 +14,8 @@ export function Aparencia({ tema, setTema, cab, setCab }: {
   const [contorno, setContorno] = useContorno();
   const taxa = useTaxaEscolhida();
   const [luz, setLuz] = useLuz();
-  // O Manifold tem claro e escuro no mesmo tema; o cabeçalho e o contorno são dos outros.
-  const manifold = tema === 'manifold';
+  // O Manifold e os da Central têm claro e escuro no mesmo tema; o cabeçalho e o contorno são dos outros.
+  const manifold = usaCasca(tema);
   return (
     <SecaoMenu titulo="Personalização" id="aparencia-config">
       <div class="menu-bloco"><EscolhaTema valor={tema} aoEscolher={setTema} /></div>

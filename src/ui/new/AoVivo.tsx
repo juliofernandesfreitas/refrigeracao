@@ -43,7 +43,7 @@ export const fmtN = (v: number | null | undefined, casas = 1) =>
 /** Casas do número grande do manômetro em cada unidade. */
 export const CASAS_MOSTRADOR: Record<UnidadePressao, number> = { psig: 1, bar: 1, kPa: 0, kgfcm2: 1 };
 /** Passo "redondo" da escala dos gráficos de pressão em cada unidade. */
-const PASSO_ESCALA: Record<UnidadePressao, number> = { psig: 50, bar: 4, kPa: 400, kgfcm2: 4 };
+export const PASSO_ESCALA: Record<UnidadePressao, number> = { psig: 50, bar: 4, kPa: 400, kgfcm2: 4 };
 const rotuloUni = (u: UnidadePressao) => UNIDADES.find((x) => x.id === u)!.rotulo;
 
 /** Conecta sozinho os instrumentos que já funcionaram antes neste celular (como a barra Instrumentos). */
