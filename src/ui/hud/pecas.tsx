@@ -1,5 +1,6 @@
 /** Peças do visual da Central do PC: mostrador em arco com régua de pontos, cartão pequeno e situação no topo. */
 import type { ComponentChildren } from 'preact';
+import { useId } from 'preact/hooks';
 import type { UnidadePressao } from '../../core/unidades';
 import type { Estado } from '../../core/diagnostico';
 import { fundoEscalaPsi, psiPara } from '../../bluetooth/painel';
@@ -27,11 +28,13 @@ export function comCasas(texto: string | undefined, unidade: UnidadePressao): st
 }
 
 export function DesenhoArco({ fracao, cor }: { fracao: number; cor: string }) {
+  const id = useId();
   return (
     <svg class="hud-arco" viewBox="0 0 160 136" aria-hidden="true" style={`--tom:${cor}`}>
+      <defs><linearGradient id={id} gradientUnits="userSpaceOnUse" x1="20" x2="140" y1="0" y2="0"><stop stop-color="#3B82F6" /><stop offset=".75" stop-color="var(--tom)" /></linearGradient></defs>
       {PONTOS.map(([x, y]) => <circle cx={x} cy={y} r="1.4" class="hud-arco-ponto" />)}
       <path d={arco(60, INICIO, FIM, 80, 80)} class="hud-arco-trilho" />
-      {fracao > 0 && <path d={arco(60, INICIO, INICIO + (FIM - INICIO) * Math.max(0.01, fracao), 80, 80)} class="hud-arco-valor" />}
+      {fracao > 0 && <path d={arco(60, INICIO, INICIO + (FIM - INICIO) * Math.max(0.01, fracao), 80, 80)} class="hud-arco-valor" stroke={`url(#${id})`} />}
     </svg>
   );
 }
@@ -42,7 +45,7 @@ export function Arco({ lado, valor, unidade }: { lado: 'baixa' | 'alta'; valor: 
 
 /** Cor do SA e do SR pelo estado; sem estado, a cor do texto. */
 export const corDoEstado = (e: Estado | null): string => (e === null ? 'var(--cor-tinta)' : e === 'normal' ? 'var(--cor-ok)' : 'var(--cor-atencao)');
-export const textoEstado = (e: Estado | null, vazio: string): string => (e === null ? vazio : TEXTO_ESTADO[e].palavra);
+export const textoEstado = (e: Estado | null, vazio: string): string => (e === null ? vazio : e === 'normal' ? 'Na faixa' : TEXTO_ESTADO[e].palavra);
 
 /** Cartão pequeno: rótulo, número grande, barra e uma linha embaixo. */
 export function Mini({ rotulo, valor, unidade, cor, fracao, pe, aoTocar }: {

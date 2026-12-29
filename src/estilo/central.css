@@ -58,7 +58,8 @@
 :root[data-hud] body { background: none; }
 :root[data-hud] body::before {
   content: ''; position: fixed; inset: 0; z-index: -1; pointer-events: none;
-  background: linear-gradient(var(--hud-grade) 1px, transparent 1px) 0 0 / 34px 34px, linear-gradient(90deg, var(--hud-grade) 1px, transparent 1px) 0 0 / 34px 34px, var(--cor-fundo);
+  background: linear-gradient(var(--hud-grade) 1px, transparent 1px) 0 0 / 34px 34px, linear-gradient(90deg, var(--hud-grade) 1px, transparent 1px) 0 0 / 34px 34px,
+    radial-gradient(circle at 15% 14%, color-mix(in srgb, var(--mf-acao) 14%, transparent), transparent 330px), radial-gradient(circle at 90% 85%, color-mix(in srgb, var(--cor-ok) 12%, transparent), transparent 300px), var(--cor-fundo);
 }
 
 /* ---------- Topo ---------- */
@@ -114,7 +115,7 @@ button.hud-cartao:active { filter: brightness(1.25); }
 .hud-arco { display: block; width: 100%; }
 .hud-arco-ponto { fill: var(--cor-tinta-suave); opacity: .6; }
 .hud-arco-trilho { fill: none; stroke: var(--hud-trilho); stroke-width: 10; stroke-linecap: round; }
-.hud-arco-valor { fill: none; stroke: var(--tom); stroke-width: 10; stroke-linecap: round; }
+.hud-arco-valor { fill: none; stroke-width: 10; stroke-linecap: round; }
 .hud-relogio { text-align: center; padding: 10px 8px; }
 .hud-relogio > small { display: block; font: 600 15px/1.2 var(--mf-num); text-transform: uppercase; letter-spacing: .2px; }
 .hud-relogio-arco { position: relative; display: block; max-width: 172px; margin: 6px auto 0; }
@@ -155,24 +156,20 @@ button.hud-cartao:active { filter: brightness(1.25); }
 .hud-atalhos .icone { color: var(--tom); }
 
 /* ---------- Ciclo ---------- */
-.hud-ciclo { display: block; width: 100%; margin-top: 8px; font-family: var(--mf-num); }
-.hud-ciclo .descarga { --t: var(--cor-alta); } .hud-ciclo .liquido { --t: var(--hud-laranja); } .hud-ciclo .mistura { --t: var(--hud-verde-agua); } .hud-ciclo .succao { --t: var(--cor-baixa); }
-.hud-tubo { stroke: var(--t); stroke-width: 7; }
-.hud-fluxo { stroke: #FFFFFF; stroke-opacity: .7; stroke-width: 2.5; stroke-dasharray: 5 13; animation: hud-corre .9s linear infinite; }
+.hud-ciclo { display: block; width: 100%; margin-top: 4px; font-family: var(--mf-num); }
+.hud-ciclo .descarga { --t: var(--cor-alta); } .hud-ciclo .liquido { --t: var(--hud-laranja); } .hud-ciclo .succao { --t: var(--cor-baixa); }
+.hud-tubo { fill: none; stroke: var(--t); stroke-width: 5; stroke-linejoin: round; }
+.hud-fluxo { fill: none; stroke: #FFFFFF; stroke-opacity: .75; stroke-width: 2; stroke-dasharray: 4 14; animation: hud-corre 1s linear infinite; }
 @keyframes hud-corre { to { stroke-dashoffset: -18; } }
-.hud-seta { fill: var(--t); stroke: var(--cor-superficie); stroke-width: 1.5; transform-box: view-box; scale: 1.5; }
-.hud-peca-borda { fill: none; stroke: var(--cor-borda-campo); stroke-width: 1.5; }
-.hud-peca-fundo { fill: #0B1826; }
-.hud-capilar { fill: none; stroke: #D98A52; stroke-width: 3; }
-.hud-peca.suspeita .hud-peca-borda { stroke: var(--cor-atencao); stroke-width: 3.5; }
-.hud-peca-nome { text-anchor: middle; font-size: 14.5px; font-weight: 600; fill: var(--cor-tinta); }
+.hud-peca-nome { text-anchor: middle; font-size: 14px; font-weight: 600; letter-spacing: .4px; fill: var(--cor-tinta-suave); }
 .hud-peca.suspeita .hud-peca-nome { fill: var(--cor-atencao); font-weight: 700; }
-.hud-peca-placa { fill: #000000; fill-opacity: .88; stroke: #38BDF8; }
-.hud-peca-valor { font: 700 14.5px var(--hud-painel); fill: #7DD3FC; }
-.hud-peca.alta .hud-peca-placa { stroke: #FF6B74; }
-.hud-peca.alta .hud-peca-valor { fill: #FF9AA0; }
-.hud-nota-linha { text-anchor: middle; font-size: 15px; font-weight: 700; fill: var(--cor-tinta-suave); }
-.hud-nota-valor { text-anchor: middle; font: 700 15px var(--hud-painel); fill: var(--cor-tinta); }
+.hud-peca.suspeita .hud-contorno { stroke: var(--cor-atencao); stroke-width: 3; }
+.hud-troca { fill: #0B1420; stroke: #3F6680; stroke-width: 1.5; }
+.hud-aletas { stroke: #5B7488; stroke-width: 1.3; opacity: .7; }
+.hud-serpentina { fill: none; stroke: var(--lado-peca); stroke-width: 4; stroke-linecap: round; }
+.hud-peca.baixa { --lado-peca: #38BDF8; } .hud-peca.alta { --lado-peca: #FF6B74; }
+.hud-peca-placa { fill: #02060C; stroke: var(--lado-peca); }
+.hud-peca-valor { text-anchor: middle; font: 700 15px var(--hud-painel); letter-spacing: -.5px; fill: var(--lado-peca); }
 
 /* ---------- Peças do Manifold com o desenho da Central ---------- */
 :root[data-hud] :is(.mf-secao > h2, .menu-secao-titulo) { display: flex; align-items: center; gap: 9px; }
@@ -277,3 +274,36 @@ button.hud-cartao:active { filter: brightness(1.25); }
 :root[data-hud] .mf-lista summary { padding-left: 12px; padding-right: 12px; }
 :root[data-hud] .mf-lista details > :not(summary) { padding-left: 12px; padding-right: 12px; }
 :root[data-hud] .hud-med-arco:focus-within:has(.editavel) { padding-bottom: 22px; }
+
+/* Como na prévia: textos em caixa alta, unidade na cor do lado, caixa do SA e do SR e atalho principal cheio */
+.hud-contexto { font: 700 12.5px/1.3 var(--hud-painel); letter-spacing: -.3px; }
+.hud-mini-pe, .hud-passo b, .hud-instrumentos :is(b, small), .hud-atalhos button { text-transform: uppercase; }
+.hud-mini-valor i { color: var(--tom); }
+.hud-mini-pe { white-space: nowrap; }
+.hud-passo b { letter-spacing: .5px; }
+.hud-passo > i { box-shadow: 0 0 0 5px color-mix(in srgb, var(--tom) 24%, transparent); margin-left: 5px; }
+.hud-instrumentos small { display: block; font: 600 14.5px/1.3 var(--mf-num); }
+.hud-atalhos .principal { background: var(--mf-acao); border-color: var(--mf-acao); color: var(--mf-acao-tinta); }
+.hud-atalhos .principal .icone { color: inherit; }
+.hud-vivo-lado.baixa i, :root[data-hud] .baixa .hud-med-arco .mf-med i { color: var(--cor-baixa); }
+.hud-vivo-lado.alta i, :root[data-hud] .alta .hud-med-arco .mf-med i { color: var(--cor-alta); }
+:root[data-hud] .mf-sec { text-transform: uppercase; }
+:root[data-hud] .mf-sec.principal { border-color: var(--mf-acao); background: var(--mf-acao); color: var(--mf-acao-tinta); }
+:root[data-hud] .mf-fim { flex: none; margin-top: 10px; padding: 8px 10px; border: 1px solid var(--cor-divisoria); border-radius: 4px; }
+:root[data-hud] .mf-fim.ok { border-color: color-mix(in srgb, var(--cor-ok) 55%, transparent); background: var(--cor-ok-fundo); }
+:root[data-hud] .mf-fim.fora { border-color: color-mix(in srgb, var(--cor-atencao) 55%, transparent); background: var(--cor-atencao-fundo); }
+:root[data-hud] .mf-fim.ok b { color: var(--cor-ok); }
+:root[data-hud] .mf-fim.fora b { color: var(--cor-atencao); }
+:root[data-hud] .mf-fim .mf-estado { font: 700 16px/1.2 var(--mf-num); text-transform: uppercase; }
+:root:is([data-hud="arco"], [data-hud="painel"]) {
+  & .mf-calc { display: flex; align-items: center; justify-content: space-between; min-height: 40px; margin-top: 6px; padding: 4px 2px; border-top: 1px solid var(--cor-divisoria); }
+  & .mf-calc span.fora b { font-size: 15px; }
+  & .mf-col > .mf-med { margin-top: 0; padding: 0 8px; }
+  & .mf-col > .mf-med > label, & button.mf-med:not(.grande) { display: flex; align-items: center; justify-content: space-between; min-height: 48px; gap: 6px; }
+  & .mf-col > .mf-med.vazia:not(.grande) input { width: 62px; text-align: right; }
+  & .mf-calc b, & .mf-col > .mf-med :is(b, input) { font-size: 19px; }
+}
+@media (max-width: 359px) {
+  :root:is([data-hud="arco"], [data-hud="painel"]) :is(.mf-calc b, .mf-col > .mf-med :is(b, input)) { font-size: 16px; }
+  :root:is([data-hud="arco"], [data-hud="painel"]) .mf-calc small { font-size: 13px; }
+}

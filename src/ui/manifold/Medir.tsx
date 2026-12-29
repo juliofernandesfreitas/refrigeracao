@@ -30,7 +30,7 @@ import { alternarPausa } from '../new/base';
 import { ladosDaMedicao, type LadoMedido } from './contas';
 import { Linha, Lista, Situacao } from './pecas';
 import type { Hud } from '../tema';
-import { Arco, comCasas } from '../hud/pecas';
+import { Arco, comCasas, textoEstado } from '../hud/pecas';
 import { Tendencia } from '../hud/Tendencia';
 
 type Lado = 'baixa' | 'alta';
@@ -162,14 +162,14 @@ export function MedirPressoes({ hud, cfg, cfgGuardado, leituras: c, setLeituras,
         <h2><button type="button" onClick={() => setLado(id)} aria-label={`${s.titulo}: onde medir e detalhes`}>{id === 'baixa' ? 'Baixa' : 'Alta'}</button></h2>
         {arco ? <div class="hud-med-arco"><Arco lado={id} valor={c[s.pressao]} unidade={cfg.unidade} />{caixa(s.pressao, undefined, uni, true)}</div> : caixa(s.pressao, undefined, uni, true)}
         <div class="mf-calc" aria-live="off">
-          <small>{id === 'baixa' ? 'Evapora a' : 'Condensa a'}</small>
+          <small>{id === 'baixa' ? 'Evapora' : 'Condensa'}{!arco && ' a'}</small>
           <span class={l.sat.estado === 'fora' ? 'fora' : ''}><b>{textoSat(l)}</b>{l.sat.estado === 'ok' && <i>°C</i>}</span>
         </div>
-        {caixa(s.tubo, id === 'baixa' ? 'Tubo de sucção' : 'Tubo de líquido', '°C', false)}
-        <div class="mf-fim">
+        {caixa(s.tubo, arco ? (id === 'baixa' ? 'Sucção' : 'Líquido') : id === 'baixa' ? 'Tubo de sucção' : 'Tubo de líquido', '°C', false)}
+        <div class={`mf-fim${l.delta !== null && l.estado ? (l.estado === 'normal' ? ' ok' : ' fora') : ''}`}>
           <small lang="pt">{l.rotulo.replace('Superaquecimento', 'Superaque­cimento').replace('Sub-resfriamento', 'Sub-resfria­mento')}</small>
           <span><b class={l.delta === null ? 'nada' : ''}>{l.delta === null ? '–' : fmtN(l.delta)}</b>{l.delta !== null && <i>K</i>}</span>
-          {l.estado && l.delta !== null && <Situacao estado={l.estado} />}
+          {l.estado && l.delta !== null && <Situacao estado={l.estado} texto={hud ? textoEstado(l.estado, '') : undefined} />}
           {l.duvidosa ? <span class="mf-faixa">duvidosa, fora da conta</span>
             : l.faixa && l.delta !== null && <span class="mf-faixa">faixa {fmtFaixa(l.faixa)}</span>}
         </div>
@@ -185,6 +185,11 @@ export function MedirPressoes({ hud, cfg, cfgGuardado, leituras: c, setLeituras,
         ? modo === 'manual' ? ['As quatro leituras estão prontas', 'Ver medições e diagnosticar'] : ['As quatro leituras estão prontas', 'Ver todas as medições']
         : d.normal ? ['Resultado', 'Leituras dentro das faixas']
           : d.hipoteses.length > 0 ? ['Mais provável', d.hipoteses[0].falha.nome] : ['Resultado', 'Nenhuma falha da tabela combina'];
+      if (hud) return (
+        <button type="button" class={`hud-cartao hud-passo ${!d ? 'azul' : d.normal ? 'ok' : 'atencao'}`} onClick={abrirResultado}>
+          <i aria-hidden="true" /><span><b>{texto}</b><small>{d && !d.normal && d.hipoteses.length > 0 ? 'Mais provável. Tocar para ver o resultado' : 'Tocar para ver o resultado'}</small></span><Icone nome="direita" tamanho={24} />
+        </button>
+      );
       return <button type="button" class="mf-acao" onClick={abrirResultado}><span><small>{cima}</small>{texto}</span><Icone nome="direita" tamanho={24} /></button>;
     }
     const falta = faltam < 4 && <p class="mf-falta" role="status">{faltam === 1 ? 'Falta 1' : `Faltam ${faltam}`} de 4 leituras para o resultado.</p>;
@@ -217,7 +222,7 @@ export function MedirPressoes({ hud, cfg, cfgGuardado, leituras: c, setLeituras,
       {(lendo || resultado) && (
         <div class="mf-dupla">
           {lendo && <button type="button" class="mf-sec" aria-pressed={pausa !== null} onClick={alternarPausa}><Icone nome={pausa === null ? 'pausa' : 'tocar'} />{pausa === null ? 'Pausar' : 'Retomar'}</button>}
-          <button type="button" class="mf-sec" onClick={aoSalvar}><Icone nome="salvar" />Salvar</button>
+          <button type="button" class={`mf-sec${hud ? ' principal' : ''}`} onClick={aoSalvar}><Icone nome="salvar" />Salvar</button>
         </div>
       )}
       <Lista>

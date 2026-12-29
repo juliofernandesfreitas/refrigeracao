@@ -176,7 +176,7 @@ export function Casca(p: PropsCasca) {
       switch (lugar.aba) {
         case 'inicio':
           if (hud) return <PainelHud variante={hud} cfg={cfgConta} perfil={perfil} leituras={leituras} resultado={resultado} diag={modo === 'automatico' ? resultado?.d ?? null : diagPedido}
-            local={p.localAtual} visitas={p.visitas} usadas={usadas} pausado={pausa !== null}
+            local={p.localAtual} visitas={p.visitas} pausado={pausa !== null}
             aoMedir={(medir) => p.mudarLugar({ aba: 'medir', medir })} aoAgenda={() => p.mudarLugar({ aba: 'servicos', servicos: 'agenda' })}
             aoResultado={() => abrir('resultado')} aoGrafico={() => abrir('grafico')} aoFerramenta={(id) => abrirFerramenta(id)} />;
           return <Inicio cfg={cfgConta} leituras={leituras} resultado={resultado} sistema={nomePerfil(perfil)} local={p.localAtual} visitas={p.visitas} usadas={usadas}
@@ -252,7 +252,8 @@ export function Casca(p: PropsCasca) {
   const titulo = tela ? tituloDaTela(tela) : hud && lugar.aba === 'inicio' ? 'Painel' : tituloDaAba(lugar.aba, new Date());
   const emAjustes = ehDeAjustes(tela);
   // O topo mostra o fluido das contas: com o manifold ligado, é o dele (como a linha do fluido no tema Manifold).
-  const contexto = p.equipamento.replace(dadosFluido(cfg.fluido).rotulo, dadosFluido(cfgConta.fluido).rotulo);
+  const contexto = p.equipamento.replace(dadosFluido(cfg.fluido).rotulo, dadosFluido(cfgConta.fluido).rotulo)
+    .split(' · ').map((x, i) => (i === 1 ? x.toUpperCase() : x)).join(' · ');
   return (
     <>
       <header class={`painel-topo mf-topo${noAltoDaAba ? '' : ' com-voltar'}`}>

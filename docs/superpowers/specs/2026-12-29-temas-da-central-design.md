@@ -8,11 +8,13 @@ Três temas em Ajustes › Aparência, com a mesma organização em abas do tema
 
 | Opção da prévia | id (fixo) | Nome provisório | Tela inicial | Medir | Barra |
 |---|---|---|---|---|---|
-| A | `hud-ciclo` | Circuito | Ciclo com fotos das peças | Em caixas | Fixa |
+| A | `hud-ciclo` | Circuito | Desenho do ciclo | Em caixas | Fixa |
 | B | `hud-arco` | Telemetria | SA e SR em mostrador e tendência | Mostradores em arco | Flutuante colorida |
 | C | `hud-painel` | Cabine | Pressões grandes, instrumentos e atalhos | Mostradores em arco | Flutuante colorida |
 
 Os nomes são provisórios até o Júlio escolher. Para trocar: campo `nome` em `src/ui/tema.ts` e o texto da novidade. O id não muda, porque fica guardado no celular.
+
+O Júlio viu a primeira versão do ciclo, com fotos das peças, e pediu o desenho igual ao da prévia. Os três temas seguem a imagem da prévia.
 
 ## Caminhos considerados
 
@@ -26,7 +28,7 @@ Os nomes são provisórios até o Júlio escolher. Para trocar: campo `nome` em 
 - Azul é a baixa e vermelho é a alta. Estado sempre com a palavra, nunca só a cor.
 - Nascem no escuro; a versão clara é guardada à parte da do Manifold.
 - Sem blur, por causa dos 120 Hz.
-- Fotos e movimento do ciclo são ilustrativos; o movimento só aparece com o manifold lendo.
+- Desenho e movimento do ciclo são ilustrativos; o movimento só aparece com o manifold lendo.
 
 ## Onde está
 

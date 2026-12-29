@@ -8,8 +8,8 @@ import type { Ferramenta, OpcaoFerramenta } from './telas';
 const ICONE_ESTADO: Record<Estado, NomeIcone> = { baixo: 'desce', normal: 'ok', alto: 'sobe' };
 
 /** Alto, baixo ou normal: seta (ou certo), palavra e cor, nunca só a cor. */
-export function Situacao({ estado }: { estado: Estado }) {
-  return <span class={`mf-estado ${estado === 'normal' ? 'ok' : 'fora'}`}><Icone nome={ICONE_ESTADO[estado]} tamanho={18} espessura={3} />{TEXTO_ESTADO[estado].palavra}</span>;
+export function Situacao({ estado, texto = TEXTO_ESTADO[estado].palavra }: { estado: Estado; texto?: string }) {
+  return <span class={`mf-estado ${estado === 'normal' ? 'ok' : 'fora'}`}><Icone nome={ICONE_ESTADO[estado]} tamanho={18} espessura={3} />{texto}</span>;
 }
 
 /** Fichas de uma aba, sublinhadas (Pressões, Vácuo, Elétrica). */

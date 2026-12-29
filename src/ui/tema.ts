@@ -22,7 +22,7 @@ export const TEMAS: readonly OpcaoTema[] = [
   { id: 'new', nome: 'New', descricao: 'Modo campo: manômetros em arco, gráficos e barra flutuante' },
   { id: 'manifold', nome: 'Manifold', descricao: 'Quatro abas embaixo: Início, Medir, Ferramentas e Serviços' },
   // Visual da Central do PC. Os ids ficam guardados no celular: para trocar o nome, mude só o `nome`.
-  { id: 'hud-ciclo', nome: 'Circuito', descricao: 'Visual da Central do PC: o ciclo com as peças e as leituras no lugar' },
+  { id: 'hud-ciclo', nome: 'Circuito', descricao: 'Visual da Central do PC: o desenho do ciclo com as leituras' },
   { id: 'hud-arco', nome: 'Telemetria', descricao: 'Visual da Central do PC: mostradores em arco e gráfico na tela inicial' },
   { id: 'hud-painel', nome: 'Cabine', descricao: 'Visual da Central do PC: pressões grandes, instrumentos e atalhos' },
 ];
