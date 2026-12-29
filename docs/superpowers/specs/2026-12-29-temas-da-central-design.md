@@ -6,13 +6,13 @@ Pedido do Júlio (29/12/2026): redesenhar o app usando a Central do PC como exem
 
 Três temas em Ajustes › Aparência, com a mesma organização em abas do tema Manifold. Muda a tela inicial e o desenho; nenhuma fórmula, faixa, leitura Bluetooth ou dado guardado muda.
 
-| Opção da prévia | id (fixo) | Nome provisório | Tela inicial | Medir | Barra |
+| Opção da prévia | id (fixo) | Nome | Tela inicial | Medir | Barra |
 |---|---|---|---|---|---|
 | A | `hud-ciclo` | Circuito | Desenho do ciclo | Em caixas | Fixa |
 | B | `hud-arco` | Telemetria | SA e SR em mostrador e tendência | Mostradores em arco | Flutuante colorida |
 | C | `hud-painel` | Cabine | Pressões grandes, instrumentos e atalhos | Mostradores em arco | Flutuante colorida |
 
-Os nomes são provisórios até o Júlio escolher. Para trocar: campo `nome` em `src/ui/tema.ts` e o texto da novidade. O id não muda, porque fica guardado no celular.
+O Júlio aprovou os nomes e autorizou publicar em 29/12/2026. Para trocar um nome: campo `nome` em `src/ui/tema.ts` e o texto da novidade. O id não muda, porque fica guardado no celular.
 
 O Júlio viu a primeira versão do ciclo, com fotos das peças, e pediu o desenho igual ao da prévia. Os três temas seguem a imagem da prévia.
 
@@ -38,4 +38,4 @@ O Júlio viu a primeira versão do ciclo, com fotos das peças, e pediu o desenh
 
 - Verificado: testes, montagem e telas no Chromium em 412 e 330 px, com e sem os instrumentos de mentira, no claro e no escuro.
 - **Não verificado:** no celular, no APK, com os instrumentos de verdade e a 120 Hz.
-- Próximo passo: o Júlio escolhe os nomes e autoriza (ou não) publicar. Depois de testar no celular, decide se algum vira o padrão.
+- Próximo passo: o Júlio testa no celular (APK 0.1.209) e decide se algum vira o padrão.
