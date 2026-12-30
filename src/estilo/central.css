@@ -312,7 +312,7 @@ button.hud-cartao:active { filter: brightness(1.25); }
    Tons apagados de propósito: longe do azul da baixa, do vermelho da alta e das cores de estado, que são vivas.
    A cor pinta o assunto inteiro, a pedido do Júlio: os itens no tom do assunto e o título
    um passo mais escuro. As letras do título e do nome de cada item têm uma cor diferente da do fundo (--aj-letra); o texto de apoio é neutro (--aj-apoio). */
-.aj-grupo { --aj: #24504B; --aj-apoio: #EEF2F6; --aj-borda: #3A6E67; --aj-faixa: #16332F; --aj-letra: #F6D37C; }
+.aj-grupo { --aj: #24504B; --aj-apoio: #EEF2F6; --aj-borda: #3A6E67; --aj-faixa: #16332F; --aj-letra: #FFE600; }
 .aj-causa { --aj: #54461F; --aj-apoio: #EEF2F6; --aj-borda: #79683A; --aj-faixa: #352B11; --aj-letra: #B6DBFF; }
 .aj-aparelhos { --aj: #33486B; --aj-apoio: #EEF2F6; --aj-borda: #52698F; --aj-faixa: #1E2D47; --aj-letra: #FFC59E; }
 .aj-app { --aj: #5C3E2C; --aj-apoio: #EEF2F6; --aj-borda: #85604A; --aj-faixa: #3A2519; --aj-letra: #96E8D5; }
