@@ -20,7 +20,7 @@ export const NOVIDADES: readonly Novidade[] = [
     titulo: 'Ajustes com cor e ícone nos temas da Central',
     itens: [
       'Em Circuito, Telemetria e Cabine, cada assunto dos Ajustes tem a sua cor, no título e em todos os itens: Medição em verde, Quando o app sugere a causa em ocre, Aparelhos em azul-acinzentado e App em marrom.',
-      'Cada item ganhou um ícone e o nome em negrito, para achar de relance. A ordem dos itens é a mesma.',
+      'As letras dos títulos e dos nomes dos itens também são coloridas, e cada item ganhou um ícone, para achar de relance. A ordem dos itens é a mesma.',
       'Vale no claro e no escuro.',
     ],
   },
