@@ -13,7 +13,7 @@ import { fmtV, novo } from './relatorio';
 let viva: Execucao | null = null;
 /** Voltar do Android durante um teste pausa o teste em vez de sair da tela. */
 export const pararEnsaio = () => { if (!viva) return false; viva.parar('Você pediu para parar', true); return true; };
-const KEV = 'lab.evidencia.v1';
+const KEV = 'lab.evidencia.v2', PARTE_S = 600;
 type Ev = ResultadoEvidencia & { webview: string };
 const tempo = (s: number) => (s < 90 ? `${Math.max(1, Math.round(s))} s` : s < 5400 ? `${Math.round(s / 60)} min` : `${Math.floor(s / 3600)} h ${Math.round((s % 3600) / 60)} min`);
 const VER = { corresponde: 'A apresentação corresponde ao conteúdo da página', nao: 'A apresentação não corresponde ao conteúdo da página', inconclusivo: 'Conferência inconclusiva' };
@@ -26,10 +26,10 @@ export function csvTrechos(p: Plano, f: Feito[], ev: string | null): string {
 }
 export function textoEnsaio(p: Plano, f: Feito[], ev: Ev | null, info: Info | null): string {
   const a = info ?? p.aparelho ?? {}, l = [`Refrigeração Lab: teste ${TESTES[p.tipo].nome}`, `Data: ${p.criado}`, `Aparelho: ${a.fabricante ?? '?'} ${a.modelo ?? '?'}, Android ${a.android ?? '?'}, WebView ${a.webview ?? '?'}`, `Lab: ${p.labVersao}. Brilho fixo em ${Math.round(p.brilho * 100)}%. Letra ${Math.round(p.letra * 100)}%.`, `Trechos: ${feitosDe(p, f)} de ${total(p)}; ${f.filter((x) => !x.valido).length} refeitos ou falhos; ${f.filter((x) => x.avisos.includes('aquecido')).length} aquecidos; ${new Set(f.map((x) => x.sessao)).size} sessões.`, ''];
-  if (p.tipo === 'evidencia') { const e = avaliarEvidencia(f, p); l.push(`${VER[e.j.veredito]}.`, ...e.j.motivos.map((m) => `- ${m}`), '', 'Ritmo pedido; mudanças da página; quadros da janela; quadros apresentados, por segundo', ...e.j.passos.map((x) => `- ${x.ritmo}; ${fmtV(x.atualizacoes)}; ${fmtV(x.janela)}; ${fmtV(x.apresentados)}`), '', `Códigos lidos na janela: ${e.j.codigos.validos} de ${e.j.codigos.lidos}; fora de ordem ${e.j.codigos.foraDeOrdem}; atraso entre ${e.j.codigos.atrasoMinMs == null ? '?' : fmtV(e.j.codigos.atrasoMinMs)} e ${e.j.codigos.atrasoMaxMs == null ? '?' : fmtV(e.j.codigos.atrasoMaxMs)} ms`, '', 'Cobertura dos medidores (perceber não prova cobertura completa)', ...e.cargas.map((c) => `- ${c.texto}`)); return l.join('\n'); }
+  if (p.tipo === 'evidencia') { const e = avaliarEvidencia(f, p); l.push(`${VER[e.j.veredito]}.`, ...e.j.motivos.map((m) => `- ${m}`), '', 'Ritmo pedido; mudanças da página; quadros da janela; quadros apresentados, por segundo', ...e.j.passos.map((x) => `- ${x.ritmo}; ${fmtV(x.atualizacoes)}; ${fmtV(x.janela)}; ${fmtV(x.apresentados)}`), '', `Códigos lidos na janela: ${e.j.codigos.validos} de ${e.j.codigos.lidos}; fora de ordem ${e.j.codigos.foraDeOrdem}; o mais rápido chegou à janela em até ${e.j.codigos.atrasoMaxMs == null ? '?' : fmtV(e.j.codigos.atrasoMaxMs)} ms`, '', 'Cobertura dos medidores (perceber não prova cobertura completa)', ...e.cargas.map((c) => `- ${c.texto}`)); return l.join('\n'); }
   l.push(ev ? `Evidência: ${VER[ev.j.veredito]}, conferida em ${ev.quando}.` : 'Evidência ainda não conferida: "Janela na tela" diz que a janela foi mostrada, não que o conteúdo da página mudou.', 'Cadência JavaScript, renderização da janela e apresentação são medidas diferentes.', 'Três repetições são avaliação preliminar da variação. Nada aqui aponta versão superior.', '');
   const ch = new Map<string, Feito[]>(); for (const x of f.filter(usavel)) { const k = `${nomeDe(x.cena)}, ${x.luz}, ${TIPOS[x.tipo] ?? x.tipo}, nível ${x.nivel}`; ch.set(k, [...(ch.get(k) ?? []), x]); }
-  for (const [k, v] of ch) { l.push(k); for (const i of INDS) { if (i.so && i.so !== v[0].tipo) continue; const o = v.map((x) => i.de(x.resumo)).filter((x): x is number => x != null); if (o.length) l.push(`- ${titulo(i.nome, ev?.j.veredito ?? null)}: ${o.length > 5 ? `${fmtV(Math.min(...o))} a ${fmtV(Math.max(...o))}` : o.map(fmtV).join('; ')} ${i.un}`); } l.push(''); }
+  for (const [k, v] of ch) { l.push(k); for (const i of INDS) { if (i.so && i.so !== v[0].tipo) continue; const o = v.map((x) => i.de(x.resumo)).filter((x): x is number => x != null); if (o.length) l.push(`- ${titulo(i.nome, ev?.j.veredito ?? null)}${i.soInfo ? ' (não compare)' : ''}: ${o.length > 5 ? `${fmtV(Math.min(...o))} a ${fmtV(Math.max(...o))}` : o.map(fmtV).join('; ')} ${i.un}`); } l.push(''); }
   if (p.tipo === 'consumo') { const ref = f.filter((x) => x.cena === 'ev:referencia' && usavel(x)); l.push('Consumo acima da tela de referência (estimado)'); for (const c of new Set(f.map((x) => x.cena))) if (c !== 'ev:referencia') { const d = acimaDaReferencia(f.filter((x) => x.cena === c && usavel(x)), ref); l.push(`- ${nomeDe(c)}: ${d ? d.valores.map(fmtV).join('; ') + ' W' : 'sem leitura'}`); } l.push(''); }
   const falha = f.filter((x) => !x.valido); if (falha.length) l.push('Trechos que não valeram', ...falha.map((x) => `- ${x.chave}, ${nomeDe(x.cena)}, ${TIPOS[x.tipo] ?? x.tipo}: ${x.motivo}`));
   return l.join('\n');
@@ -41,16 +41,23 @@ async function exportar(p: Plano, f: Feito[], ev: Ev | null, info: Info | null) 
   grava(K.arquivos, [{ tipo: p.tipo, quando: new Date().toISOString(), arquivos: a }, ...le<Guardado[]>(K.arquivos, [])].slice(0, 20)); return a;
 }
 
+/** Refaz a conta da última conferência a partir do que está guardado, para uma correção do Lab valer sem repetir o teste. */
+export function reavalia(l: { plano: Plano; feitos: Feito[] }[]) {
+  const u = l.filter((x) => x.plano.tipo === 'evidencia' && feitosDe(x.plano, x.feitos) === total(x.plano)).sort((a, b) => b.plano.criado.localeCompare(a.plano.criado))[0];
+  if (u) grava(KEV, { ...avaliarEvidencia(u.feitos, u.plano), webview: String(u.plano.aparelho?.webview ?? '') });
+}
+const divide = (p: Plano) => p.blocos.length > 2;
+
 /* ---------- Tela ---------- */
 type Aberto = { plano: Plano; feitos: Feito[] };
 export function Medir({ voltar, info, lerInfo, letra }: { voltar: () => void; info: Info | null; lerInfo: () => Promise<Info | null>; letra: number }) {
-  useEstado(); const [lista, setLista] = useState<Aberto[] | null>(null), [ab, setAb] = useState<Aberto | null>(null), [novoT, setNovo] = useState<TipoEnsaio | null>(null), [cena, setCena] = useState<VNode | null>(null), [sit, setSit] = useState<Situacao | null>(null), [erro, setErro] = useState(''), [luz, setLuz] = useState<'claro' | 'escuro'>('claro'), [bri, setBri] = useState(0.5), [vs, setVs] = useState<string[]>(['d']), [ocupado, setO] = useState(''), [apaga, setApaga] = useState(false), palco = useRef<HTMLDivElement>(null);
+  useEstado(); const [lista, setLista] = useState<Aberto[] | null>(null), [ab, setAb] = useState<Aberto | null>(null), [novoT, setNovo] = useState<TipoEnsaio | null>(null), [cena, setCena] = useState<VNode | null>(null), [sit, setSit] = useState<Situacao | null>(null), [erro, setErro] = useState(''), [luz, setLuz] = useState<'claro' | 'escuro'>('claro'), [bri, setBri] = useState(0.5), [vs, setVs] = useState<string[]>(['d']), [ocupado, setO] = useState(''), [apaga, setApaga] = useState(false), [partes, setPartes] = useState<'tudo' | 'partes'>('tudo'), palco = useRef<HTMLDivElement>(null);
   const ev = le<Ev | null>(KEV, null), evVale = ev && ev.webview === String(info?.webview ?? '') ? ev : null;
-  const recarrega = async () => { try { const { ensaios } = await nat.listar(), l: Aberto[] = []; for (const id of ensaios) { const x = await carregar(id); if (x) l.push(x); } setLista(l.sort((a, b) => b.plano.criado.localeCompare(a.plano.criado))); } catch (x) { setErro(msg(x)); setLista([]); } };
+  const recarrega = async () => { try { const { ensaios } = await nat.listar(), l: Aberto[] = []; for (const id of ensaios) { const x = await carregar(id); if (x) l.push(x); } reavalia(l); setLista(l.sort((a, b) => b.plano.criado.localeCompare(a.plano.criado))); } catch (x) { setErro(msg(x)); setLista([]); } };
   useEffect(() => { recarrega(); return () => { viva?.parar('Você saiu da página de testes', true); }; }, []);
+  const Partes = () => <Escolha nome="Fazer" ops={[['tudo', 'Tudo de uma vez'], ['partes', 'Parar daqui a 10 min']]} v={partes} muda={setPartes} />;
   const rodar = async (x: Aberto) => {
-    setErro(''); setAb(x); const ex = new Execucao(x.plano, x.feitos, { mostrar: setCena, situacao: setSit, palco: () => palco.current }); viva = ex; await ex.rodar(); viva = null; setCena(null); setAb({ ...x });
-    if (x.plano.tipo === 'evidencia' && feitosDe(x.plano, x.feitos) === total(x.plano)) grava(KEV, { ...avaliarEvidencia(x.feitos, x.plano), webview: String(info?.webview ?? '') });
+    setErro(''); setAb(x); const ex = new Execucao(x.plano, x.feitos, { mostrar: setCena, situacao: setSit, palco: () => palco.current }); viva = ex; await ex.rodar(partes === 'partes' && divide(x.plano) ? PARTE_S : null); viva = null; setCena(null); setAb({ ...x });
     recarrega();
   };
   const comecar = async (t: TipoEnsaio) => { const i = await lerInfo(), p = planejar(t, { luz, brilho: bri, letra, versoes: vs }, Math.floor(Math.random() * 2 ** 31), i); setNovo(null); try { await nat.gravar({ ensaio: p.id, nome: 'plano', texto: JSON.stringify(p) }); } catch (x) { setErro(msg(x)); return; } rodar({ plano: p, feitos: [] }); };
@@ -63,8 +70,8 @@ export function Medir({ voltar, info, lerInfo, letra }: { voltar: () => void; in
     const res = p.tipo === 'evidencia' && f.some((x) => x.passo) ? avaliarEvidencia(f, p) : null;
     return <Pagina titulo={TESTES[p.tipo].nome} voltar={sair}>
       <p class="lab-nota">{new Date(p.criado).toLocaleString('pt-BR')}. {n} de {tt} trechos.</p>
-      {sit?.fase === 'pausado' && <p role="status" class="ts-aviso">Pausado: {sit.texto}. O que já foi medido está guardado.</p>}{sit?.fase === 'erro' && <p role="status" class="lab-erro">O teste parou por um erro: {sit.texto}. O que já foi medido está guardado.</p>}
-      {falta && <div class="lab-exp"><button class="lab-forte" onClick={() => rodar(ab)}>Continuar, faltam cerca de {tempo(restante(p, f))}</button></div>}
+      {sit?.fase === 'pausado' && <p role="status" class="ts-aviso">{sit.texto === 'Parte concluída' ? sit.texto : `Pausado: ${sit.texto}`}. O que já foi medido está guardado.</p>}{sit?.fase === 'erro' && <p role="status" class="lab-erro">O teste parou por um erro: {sit.texto}. O que já foi medido está guardado.</p>}
+      {falta && divide(p) && <Partes />}{falta && <div class="lab-exp"><button class="lab-forte" onClick={() => rodar(ab)}>Continuar, faltam cerca de {tempo(restante(p, f))}</button></div>}
       {f.length > 0 && <div class="lab-exp"><button class={falta ? '' : 'lab-forte'} disabled={!!ocupado} onClick={() => manda(true)}>{ocupado || 'Salvar e enviar'}</button><button disabled={!!ocupado} onClick={() => manda(false)}>Só salvar</button></div>}{erro && <p role="status" class="lab-nota">{erro}</p>}
       {res && <section><h2>{VER[res.j.veredito]}</h2>{res.j.motivos.map((m) => <p>{m}</p>)}<div class="cp-tab cp-tab4"><table><caption>Por segundo: o ritmo pedido, quantas vezes a página mudou, quantos quadros a janela desenhou e quantos chegaram à tela</caption><thead><tr><th>Ritmo</th><th>Página</th><th>Janela</th><th>Tela</th></tr></thead><tbody>{res.j.passos.map((x) => <tr><th>{x.ritmo || 'Parado'}</th><td>{fmtV(Math.round(x.atualizacoes))}</td><td>{fmtV(Math.round(x.janela))}</td><td>{fmtV(Math.round(x.apresentados))}</td></tr>)}</tbody></table></div><p class="lab-nota">Códigos lidos na imagem da janela: {res.j.codigos.validos} de {res.j.codigos.lidos}, {res.j.codigos.foraDeOrdem} fora de ordem.</p>
         <h2>O que cada medidor percebeu</h2><ul class="lab-lin">{res.cargas.map((c) => <li class={c.percebeu ? 'feito' : ''}><strong>{c.percebeu == null ? 'Sem leitura' : c.percebeu ? 'Percebeu' : 'Não percebeu'}</strong><span>{c.texto}</span></li>)}</ul><p class="lab-nota">Perceber uma carga não prova cobertura completa. Por isso CPU, GPU e memória continuam como parcialmente medidas.</p></section>}
@@ -77,6 +84,7 @@ export function Medir({ voltar, info, lerInfo, letra }: { voltar: () => void; in
     return <Pagina titulo={t.nome} voltar={() => setNovo(null)}><p>{t.para}. Leva {t.dura}, conforme as pausas para esfriar.</p>
       {novoT !== 'completo' && novoT !== 'evidencia' && <Escolha nome="Tema" ops={[['claro', 'Claro'], ['escuro', 'Escuro']]} v={luz} muda={setLuz} />}<Escolha nome="Brilho fixo, só no Lab" ops={[[0.3, '30%'], [0.5, '50%'], [1, '100%']]} v={bri} muda={setBri} />
       {esc && <div class="lab-esc" role="group" aria-label="Versões"><span>{um ? 'Versão' : 'Versões, até 4'}</span><div>{VERSOES.map((id) => <button aria-pressed={vs.includes(id)} aria-label={nomeDe(id)} onClick={() => setVs(um ? [id] : vs.includes(id) ? (vs.length > 1 ? vs.filter((x) => x !== id) : vs) : vs.length < 4 ? [...vs, id] : vs)}>{id.toUpperCase()}</button>)}</div></div>}
+      {novoT !== 'evidencia' && novoT !== 'duracao' && <Partes />}
       <h2>Antes de começar</h2><ul class="ts-ck"><li>Tire o celular do carregador.</li><li>Ative o Não perturbe.</li><li>Deixe o celular parado, na vertical e fora do sol.</li></ul>
       <p>O Lab faz os gestos sozinho. Para interromper, toque na tela ou use o Voltar. Dá para continuar depois.</p>{novoT === 'evidencia' && <p class="ts-aviso">Este teste pisca uma faixa pequena em preto e branco, até 120 vezes por segundo.</p>}
       <div class="lab-exp"><button class="lab-forte" onClick={() => comecar(novoT)}>Começar</button></div></Pagina>;

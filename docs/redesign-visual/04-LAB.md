@@ -1,6 +1,6 @@
 # Refrigeração Lab
 
-APK de teste, separado do aplicativo oficial, para avaliar as 12 versões, o app com modos e o "Montar a minha" no Galaxy S25 Ultra. Fases 1 e 2 autorizadas pelo Júlio em 30/12/2026; fase 3 e APK 0.2, no mesmo dia. **Bluetooth real, mudança no aplicativo, publicação e mesclagem não estão autorizados.**
+APK de teste, separado do aplicativo oficial, para avaliar as 12 versões, o app com modos e o "Montar a minha" no Galaxy S25 Ultra. Fases 1 e 2 autorizadas pelo Júlio em 30/12/2026; fase 3 e APK 0.2, no mesmo dia; correções e APK 0.3, também em 30/12/2026. **Bluetooth real, mudança no aplicativo, publicação e mesclagem não estão autorizados.**
 
 ## Situação
 
@@ -8,7 +8,7 @@ APK de teste, separado do aplicativo oficial, para avaliar as 12 versões, o app
 |---|---|
 | 1. Correção dos layouts | Pronta; defeitos achados no aparelho corrigidos na 0.2 |
 | 2. Lab, painel de métricas e exportação | **Funcionou no S25 Ultra** (Lab 0.1) |
-| 3. Testes de desempenho | APK 0.2 montado; **os testes ainda não rodaram em aparelho nenhum** |
+| 3. Testes de desempenho | Rodaram no S25 Ultra com o Lab 0.2; correções no Lab 0.3. **Falta a Comparação, com três repetições** |
 | 4. Bluetooth real | Não autorizado |
 
 ## O que o S25 Ultra respondeu (Lab 0.1, Android 17, WebView 159)
@@ -73,14 +73,14 @@ Sem a permissão de internet, a página abre só com os arquivos de dentro do AP
 ## Chave de assinatura
 
 - Chave **descartável**, criada pelo roteiro numa pasta fora do repositório, com senha sorteada que não é mostrada. Não está no repositório nem na conversa.
-- Certificado dos APK 0.1 e 0.2 (público), SHA-256: `f770ca1af17db4524191024db2a67ec42da392de8070b3511d27ff9ddfe19292`.
+- Certificado dos APK 0.1, 0.2 e 0.3 (público), SHA-256: `f770ca1af17db4524191024db2a67ec42da392de8070b3511d27ff9ddfe19292`.
 - Se o ambiente de montagem se perder, a chave se perde: gera-se outra e é preciso desinstalar o Lab antes de instalar a versão nova. As notas dentro do Lab somem; os relatórios em Downloads ficam.
 - Se o Lab virar permanente, a chave deve ficar com o Júlio: num segredo do GitHub Actions cadastrado por ele (exige autorizar mudança na CI) ou no computador dele, assinando lá.
 
 ## Montar
 
 ```bash
-LAB_CHAVE_DIR=/pasta/fora/do/repositorio docs/redesign-visual/lab/montar-apk.sh 0.2 2
+LAB_CHAVE_DIR=/pasta/fora/do/repositorio docs/redesign-visual/lab/montar-apk.sh 0.3 3
 ```
 
 O segundo número é o código da versão e precisa aumentar a cada APK entregue. O roteiro reprova a montagem se houver permissão, referência ao aplicativo oficial, modo de depuração ou assinatura igual à oficial.
@@ -89,20 +89,37 @@ O segundo número é o código da versão e precisa aumentar a cada APK entregue
 
 O conferidor, os testes, o painel e os relatórios não conhecem as versões. Para avaliar outras telas, troque a lista em [`cenas.tsx`](lab/web/cenas.tsx) e os gestos em [`roteiros.ts`](lab/web/roteiros.ts).
 
-## Verificação (0.2)
+## Resultados do Lab 0.2 no S25 Ultra (30/12/2026)
 
-| O quê | Resultado |
-|---|---|
-| Layout em 360 × 780 com as margens do S25 Ultra: 28 cenas, em pé e deitado, letra 100, 115 e 130%, claro (escuro e sem sinal só em pé) | Nenhum texto cortado ou sobreposto; nenhum alvo abaixo do mínimo |
-| Contas, relógios, evidência e arquivo bruto (`web/testes.mjs`) | 23 testes passaram |
-| Ensaios com celular imitado (`testes/ensaio.cjs`): evidência honesta e falsa, gestos das 12 versões, interrupção, fechamento no meio, retomada, aquecimento, carregador | 0 falhas |
-| Bateria funcional das 12 versões | 0 falhas |
-| Montagem, lint, testes unitários e inspeção do pacote | Aprovados |
+Arquivos enviados pelo Júlio: três Conferir a evidência, uma Interferência e um Rápido. O resumo refeito das amostras brutas bate com o exportado. Os arquivos não estão no repositório.
 
-Dois defeitos que podiam derrubar a D e a I1 ao trocar de tela foram achados e corrigidos.
+- **Erro do Lab na evidência, corrigido no 0.3.** O veredito foi "não corresponde", mas a conta estava errada: consultas que caem no mesmo quadro recebem do Android o mesmo instante, e cada resposta contava como um quadro. Com instantes distintos, nos três testes: 120, 60, 30, 10 e 0 mudanças por segundo deram 120, 60, 30, 10 e 0 quadros na tela, com 240 de 240 códigos lidos em ordem. **A apresentação corresponde ao conteúdo da página.** Quadros perdidos e intervalos já ignoravam repetições e não mudaram.
+- **Rápido, uma repetição: aponta onde olhar, não compara versões.** A A2 perdeu 36 quadros em 8 s, com CPU de 86% de um núcleo e 3,4 W. C2, D e J desenham 120 quadros por segundo o tempo todo (2,0 a 2,9 W). A1 e I1 animam cerca de metade do tempo (1,6 a 1,8 W). B, C1, E, F, H e I2 ficam quase paradas (1,0 a 1,6 W). Com a leitura parada, 11 das 12 não desenham nada.
+- **D e E, três repetições com a leitura mudando:** D de 2,35 a 2,77 W; E de 1,05 a 1,27 W. Diferença observada, a confirmar.
+- **Interferência:** medir não cria quadros, mas custa cerca de 6 pontos de CPU. Compare CPU só no mesmo nível de medição.
+- **GPU por quadro não compara versões:** a mesma D deu 3,3 e 7 ms.
+- **O JavaScript da página não aparece na CPU do Lab** (carga conhecida não percebida nos três testes).
+- **Layout:** 1 aviso em 336 telas, com uma janela de detalhe aberta na primeira tela. A causa provável é um toque durante a conferência, que não era bloqueado.
 
-**Não verificado:** os testes da fase 3 em aparelho real, em especial os toques enviados pelo Lab, a leitura do código na imagem da janela e o alinhamento dos relógios. O conferidor não julga leitura ao sol.
+## O que mudou no Lab 0.3
+
+- Evidência por instantes distintos; a conferência já guardada no celular é reavaliada sozinha. O atraso informa só o limite que se pode provar.
+- A2: a fita da escala é uma camada pronta que desliza. No Chromium, em 6 s: recálculos de layout de 68 para 6 e pintura de 44 para 23 ms, com o mesmo desenho. **O ganho no S25 Ultra ainda não foi medido.**
+- Teste **Comparação**: 12 versões, um tema, três repetições, leitura mudando e gestos. São cerca de 16 min de medição, mais as esperas para esfriar (no Rápido, somaram cerca de 5 min para 12 telas).
+- "Parar daqui a 10 min": para entre uma versão e outra e guarda o ponto. Pausa mínima entre telas de 8 para 4 s; a regra de esfriar não mudou.
+- Painel: GPU por quadro só como informação; quadros fora do prazo separados entre movimento e primeiro quadro depois de pausa; aviso de que a CPU não inclui o JavaScript.
+- Avaliação guiada das 12, com andamento e continuação. Tocar de novo na nota não a apaga mais.
+- Toques bloqueados durante a conferência de layout.
+
+## Verificação (0.3)
+
+- Dados reais: os três testes de evidência passam a "corresponde"; nenhum número de quadros perdidos mudou; 120 trechos recalculados do bruto sem diferença.
+- Contas: 28 testes. Celular imitado: evidência, roteiros, retomada, condições, partes, reavaliação e avaliação guiada. Evidência falsa continua recusada, também com instantes repetidos.
+- Layout: 336 telas (28 cenas, dois temas, três letras, em pé e deitado) sem texto ruim e sem alvo pequeno.
+- **Não verificado:** o Lab 0.3 em aparelho real.
 
 ## Próximo passo
 
-O Júlio roda Conferir a evidência, Interferência e Rápido e envia os arquivos. Com eles se confere se os números fazem sentido antes do Completo.
+O Júlio roda a **Comparação** e a **avaliação das 12** e envia os arquivos. Duração, Consumo e Alternância ficam para as finalistas. As animações contínuas de C2, D e J são decisão dele depois da Comparação.
+
+**Depois deste Lab, a pedido dele:** um segundo app de teste com os temas atuais do aplicativo oficial, onde ele relatou lentidão e dificuldade de tocar e ler em todos os grupos de temas. O oficial já tem o "Modo de teste dos instrumentos", e pode ser aberto dentro de um app de teste sem ser alterado. Ainda não começou.

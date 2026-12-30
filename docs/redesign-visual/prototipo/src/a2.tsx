@@ -20,7 +20,9 @@ export function Fita({ lado, L, h, abrir }: { lado: 'baixa' | 'alta'; L: Lida; h
   const falta = !alvo ? 0 : p < alvo[0] ? alvo[0] - p : p > alvo[1] ? alvo[1] - p : 0;
   const alc = ALCANCE[lado].find((a) => a >= Math.abs(falta) * 1.45) ?? ALCANCE[lado][ALCANCE[lado].length - 1], px = MEIO / alc;
   // A fita é desenhada em torno de uma âncora redonda e só desliza; os riscos não são refeitos a cada leitura.
-  const anc = Math.round(p / 10) * 10, y = (v: number) => MEIO - (v - anc) * px;
+  // A âncora só muda depois de 8 psi, para uma leitura que oscila não refazer a fita; a margem de 12 além da janela cobre a diferença.
+  const guarda = useRef(Math.round(p / 10) * 10); if (Math.abs(p - guarda.current) > 8) guarda.current = Math.round(p / 10) * 10;
+  const anc = guarda.current, y = (v: number) => MEIO - (v - anc) * px;
   const k = psigPara(1, e.unidade), alvoPasso = (alc * k) / 3, m = 10 ** Math.floor(Math.log10(alvoPasso)), passo = [1, 2, 5, 10].map((x) => x * m).find((x) => x >= alvoPasso * 0.62)!;
   const lo = anc - alc - 12, hi = anc + alc + 12, us: number[] = [];
   for (let i = Math.ceil((lo * k) / (passo / 5)); i <= (hi * k) / (passo / 5); i++) us.push(i);
@@ -32,12 +34,13 @@ export function Fita({ lado, L, h, abrir }: { lado: 'baixa' | 'alta'; L: Lida; h
     <button class={`ft ft-${lado}`} onClick={() => abrir({ t: 'valor', id: kP })} aria-label={`${g[kP].nome} ${fmtP(p, e.unidade)} ${rotUn(e.unidade)}, saturação ${fmt(sat.valor)} °C. ${crit.curto} ${fmt(crit.valor)} K, ${sitTxt(crit)}`}>
       <span class="ft-t"><b>{g[kP].curto}</b><i>{rotUn(e.unidade)}</i><small>{lado === 'baixa' ? '°C no orvalho' : '°C na bolha'}</small></span>
       <span class="ft-j">
-        <svg viewBox={`0 0 ${AW} ${AH}`} preserveAspectRatio="xMidYMid slice" aria-hidden="true">
-          <g class="ft-m" style={{ transform: `translateY(${(p - anc) * px}px)` }}>
+        {/* Camada pronta que só desliza. A chave troca com a âncora: a fita nova já nasce no lugar, sem correr de uma para a outra. */}
+        <span class="ft-m" key={`${anc}|${alc}`} style={{ transform: `translateY(${(((p - anc) * px) / AH) * 100}%)` } as never} aria-hidden="true"><svg viewBox={`0 0 ${AW} ${AH}`}>
             {alvo && <rect class="ft-faixa" x="78" width="36" y={y(alvo[1])} height={Math.max(3, y(alvo[0]) - y(alvo[1]))} rx="3" />}
             {us.map((i) => { const v = (i * passo) / 5, yy = y(v / k), g1 = i % 5 === 0; return <><path class={g1 ? 'r1' : 'r2'} d={`M${g1 ? 58 : 67} ${yy}H78`} />{g1 && <text x="51" y={yy + 6} text-anchor="end">{fmt(v, passo < 1 ? 1 : 0)}</text>}</>; })}
             {ts.map((t) => { const yy = y(psig(pressaoSaturacao(e.fluido, t, cx)!)), g1 = t % pt === 0; return <><path class={g1 ? 'r1 rt' : 'r2 rt'} d={`M114 ${yy}H${g1 ? 132 : 123}`} />{g1 && <text class="tt" x="138" y={yy + 5.5}>{fmt(t, 0)}°</text>}</>; })}
-          </g>
+        </svg></span>
+        <svg viewBox={`0 0 ${AW} ${AH}`} preserveAspectRatio="xMidYMid slice" aria-hidden="true">
           <path class="ft-col" d={`M78 0V${AH}M114 0V${AH}`} />
           {d10 != null && Math.abs(d10 * px) > 1.5 && <path class="ft-tend" d={`M96 ${MEIO}V${MEIO - d10 * px}`} />}
         </svg>

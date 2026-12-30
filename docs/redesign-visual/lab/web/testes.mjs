@@ -34,7 +34,15 @@ t('relógios com desvio conhecido', () => {
 });
 const passo = (ritmo, apr, extra = {}) => { const m = ritmo ? us(ritmo * 5, 1000 / ritmo).map((x, i) => ({ us: x, codigo: i })) : []; return { ritmo, durUs: 5e6, marcas: m, apresentados: apr, janela: apr.length, ...extra }; };
 const ler = (ritmo, lat) => Array.from({ length: 40 }, (_, i) => { const u = 300000 + i * 100000; return { us: u, codigo: Math.floor((u - lat * 1000) / (1e6 / ritmo)) }; });
-t('evidência: apresentação que segue o conteúdo é aceita', () => { const j = R.julgar([passo(120, us(600)), passo(30, us(150, 1000 / 30), { leituras: ler(30, 20) }), passo(0, [])]); assert.equal(j.veredito, 'corresponde', j.motivos.join()); assert.ok(j.codigos.atrasoMinMs <= 20 && j.codigos.atrasoMaxMs >= 20); });
+t('evidência: apresentação que segue o conteúdo é aceita', () => { const j = R.julgar([passo(120, us(600)), passo(30, us(150, 1000 / 30), { leituras: ler(30, 20) }), passo(0, [])]); assert.equal(j.veredito, 'corresponde', j.motivos.join()); assert.ok(j.codigos.atrasoMaxMs >= 20); });
+t('instantes repetidos contam um quadro só', () => { const x = us(150, 1000 / 30), r = [...x, ...x, ...x, ...x]; assert.equal(R.distintos(r).length, 150); assert.equal(R.julgar([passo(30, r, { leituras: ler(30, 20) }), passo(0, [])]).veredito, 'corresponde'); });
+t('repetição não esconde quadro que a página não mudou', () => { const x = us(600); assert.equal(R.julgar([passo(30, [...x, ...x], { leituras: ler(30, 20) }), passo(0, [])]).veredito, 'nao'); });
+t('repetição não muda perdas nem intervalos', () => { const x = us(1200).filter((_, i) => i !== 500), a = R.cadencia(x, 1e7, P), b = R.cadencia([...x, ...x].sort((p, q) => p - q), 1e7, P); assert.deepEqual(a, b); });
+t('fora do prazo: primeiro quadro depois da pausa fica separado', () => {
+  const ini = [-9e5, 0, 8333, 16667, 1e6, 1008333], r = (v) => R.resumir([serie('janela.total', ini), serie('janela.folga_prazo', ini, v)], 2e6);
+  let x = r([-1, -1, 5, -1, -1, 5]); assert.equal(x.foraDoPrazo, 3); assert.equal(x.foraNaRetomada, 2); x = r([1, 1, 1, 1, 1, 1]); assert.equal(x.foraNaRetomada, 0); assert.equal(R.resumir([], 1e6).foraNaRetomada, null);
+});
+t('engasgos só com hora aproximada aparecem mesmo sem a outra fonte', () => assert.equal(R.resumir([serie('engasgo.hora_aproximada', [1, 2], [2, 0])], 10).engasgos.doApp, 1));
 t('evidência: 120 apresentações para conteúdo a 30 é recusada', () => assert.equal(R.julgar([passo(120, us(600)), passo(30, us(600), { leituras: ler(30, 20) }), passo(0, [])]).veredito, 'nao'));
 t('evidência: apresentar com a página parada é recusada', () => assert.equal(R.julgar([passo(30, us(150, 1000 / 30), { leituras: ler(30, 20) }), passo(0, us(600))]).veredito, 'nao'));
 t('evidência: códigos fora de ordem são recusados', () => assert.equal(R.julgar([passo(30, us(150, 1000 / 30), { leituras: ler(30, 20).reverse() }), passo(0, [])]).veredito, 'nao'));

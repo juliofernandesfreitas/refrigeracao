@@ -9,7 +9,7 @@
   window.__salvos = []; window.__cfgv = C; let at = null, calor = 0, brilho = -1; window.__log = [];
   const ok = (v) => Promise.resolve(v);
   window.__labFalso = {
-    Aparelho: { info: () => ok({ labVersao: '0.2', labCommit: 'teste', fabricante: 'samsung', modelo: 'SM-S938B', android: '17', sdk: C.sdk, webview: 'com.google.android.webview 159', escalaLetra: C.letra, taxaHz: 120, navegacao: 'gestos', telaDividida: false, temaEscuro: false, carregando: C.carregando, economiaEnergia: false, bateriaPct: 80, termicoEstado: C.estado || 0, termicoFolga: C.folga + (calor = Math.max(0, calor - 0.02)), tempBateria: 35.2 }), barras: () => ok(), orientar: () => ok(), telaAcesa: () => ok() },
+    Aparelho: { info: () => ok({ labVersao: '0.3', labCommit: 'teste', fabricante: 'samsung', modelo: 'SM-S938B', android: '17', sdk: C.sdk, webview: 'com.google.android.webview 159', escalaLetra: C.letra, taxaHz: 120, navegacao: 'gestos', telaDividida: false, temaEscuro: false, carregando: C.carregando, economiaEnergia: false, bateriaPct: 80, termicoEstado: C.estado || 0, termicoFolga: C.folga + (calor = Math.max(0, calor - 0.02)), tempBateria: 35.2 }), barras: () => ok(), orientar: () => ok(), telaAcesa: () => ok() },
     Metricas: { sondar: () => ok({}), rastro: () => ok({ ok: false, motivo: 'x' }) },
     Relatorio: { salvar: (o) => { window.__salvos.push(o); return ok({ uri: 'content://media/' + window.__salvos.length, onde: 'Downloads › Refrigeração Lab › ' + o.nome, mime: o.mime }); }, foto: () => ok({}), compartilhar: (o) => { window.__env = o.uris; return ok(); } },
     Ensaio: {
@@ -23,7 +23,9 @@
         const js = /JavaScript em/.test(carga) && C.veJs, cpu = cada(500), gb = /imagens/.test(carga) ? 96 : 0;
         const f = [F('janela.total', 'ms', 'parcial', quad, quad.map(() => 9 + Math.random() * 3)), F('janela.gpu', 'ms', 'parcial', quad, quad.map(() => (/Desenho/.test(carga) ? 12 : 5) + Math.random())), F('janela.folga_prazo', 'ms', 'calculada', quad, quad.map(() => 12)), F('engasgo', 'tipo', 'medida', quad, quad.map((_, i) => (i % 97 === 96 ? 2 : 0))),
           F('bateria.corrente', 'µA', 'parcial', i5, i5.map(() => -450000 - Math.random() * 40000)), F('bateria.tensao', 'mV', 'medida', s1, s1.map(() => 4300)), F('bateria.temperatura', '°C', 'medida', s1, s1.map((_, i) => 35 + i * 0.02)), F('termico.folga', 'fração', 'medida', s1, s1.map((_, i) => C.folga + i * 0.002)), F('termico.estado', 'nível', 'medida', s1, s1.map(() => 0)), F('cpu.lab', 'ms acumulados', 'parcial', cpu, cpu.map((_, i) => i * (js ? 400 : 150))), F('mem.rss', 'MB', 'parcial', cpu, cpu.map(() => 300 + gb + Math.random() * 4)), F('tela.taxa', 'Hz', 'medida', s1, s1.map(() => C.hz || 60)), F('mem.pss_depois', 'MB', 'parcial', [dur + 4e5], [420 + gb]), F('mem.graficos_depois', 'MB', 'parcial', [dur + 4e5], [300 + gb])];
-        if (a.nivel !== 'minimo') f.push(F('apresentado', 'ms até a tela', 'medida', quad, quad.map(() => 20)), F('vsync', 'ms até o prazo', 'medida', a.q.map(us)));
+        // Como no S25 Ultra: há resposta a cada volta da tela enquanto o conteúdo muda, e as que caem no mesmo quadro repetem o instante.
+        const rep = temCod && quad.length ? a.q.map(us).map((x) => quad.filter((y) => y <= x + 18000).pop()).filter((x) => x != null).concat(quad) : quad;
+        if (a.nivel !== 'minimo') f.push(F('apresentado', 'ms até a tela', 'medida', rep, rep.map(() => 20)), F('vsync', 'ms até o prazo', 'medida', a.q.map(us)));
         const d = disco(); (d[o.ensaio] ??= {})[o.trecho + '.android'] = f.length; poe(d); return { de: a.de.toString(), ate: ate.toString(), falhas: {}, pedidos: 0, respostas: 0, fontes: f };
       },
       cancelar: () => { if (at) cancelAnimationFrame(at.id); at = null; return ok(); },

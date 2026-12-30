@@ -34,8 +34,8 @@ export function textoLayout(r: Relatorio, linhas: LinhaLayout[]): string {
   if (alvos.size) l.push('', 'Alvos de toque menores que 48 dp (56 dp nas ações de campo)', ...[...alvos].map(([n, s]) => `- ${n}: ${[...s].join('; ')}`));
   return l.join('\n');
 }
-export function textoAvaliacao(r: Relatorio, notas: Record<string, Nota>, nome: (id: string) => string): string {
-  const l = cab(r, 'avaliação das versões'); for (const [id, n] of Object.entries(notas)) l.push(`${nome(id)}: ${n.nota == null ? 'sem nota' : `nota ${n.nota} de 5`}${n.problemas.length ? `; ${n.problemas.join(', ')}` : ''}${n.texto ? `; "${n.texto}"` : ''}`);
+export function textoAvaliacao(r: Relatorio, notas: Record<string, Nota>, nome: (id: string) => string, versoes: string[]): string {
+  const l = cab(r, 'avaliação das versões'); l.push(`${versoes.filter((v) => notas[v]?.nota != null).length} de ${versoes.length} versões com nota.`, ''); for (const [id, n] of Object.entries(notas)) l.push(`${nome(id)}: ${n.nota == null ? 'sem nota' : `nota ${n.nota} de 5`}${n.problemas.length ? `; ${n.problemas.join(', ')}` : ''}${n.texto ? `; "${n.texto}"` : ''}`);
   return l.join('\n');
 }
 export function textoNavegacao(r: Relatorio, itens: { nome: string; ok: boolean; detalhe: string }[]): string { return [...cab(r, 'navegação do Android'), ...itens.map((i) => `- ${i.nome}: ${i.ok ? 'aconteceu' : 'ainda não aconteceu'}${i.detalhe ? ` (${i.detalhe})` : ''}`)].join('\n'); }

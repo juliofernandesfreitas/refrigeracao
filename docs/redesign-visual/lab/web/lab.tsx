@@ -1,18 +1,19 @@
 /** Refrigeração Lab: avaliação das telas no aparelho. Não lê nem altera nada do aplicativo oficial. */
 import { render, type ComponentChildren } from 'preact';
 import { useEffect, useMemo, useRef, useState } from 'preact/hooks';
-import { est, faixaLetra, muda, useEstado, type Cenario } from '../../prototipo/src/base';
+import { est, faixaLetra, muda, useEstado, zeraTelas, type Cenario } from '../../prototipo/src/base';
 import { CAMPO, CENAS, CENA_TESTE, type Cena } from './cenas';
 import { conferir } from './conferidor';
 import { ETIQ, evidencias, montar, type Etiqueta, type Item } from './metricas';
 import { sondarPagina } from './pagina';
 import { aparelho, metricas, msg, nativo, relatorio, type Bruto, type Info } from './ponte';
 import { Escolha, Exportar, K, Pagina, Selo, carimbo, grava, le, type Guardado } from './pecas';
+import { VERSOES } from './ensaio';
 import { Medir, pararEnsaio } from './medir';
 import { fmtV, novo, textoAvaliacao, textoDisponibilidade, textoLayout, textoNavegacao, type LinhaLayout, type Nota, type Relatorio } from './relatorio';
 import './lab.css';
 
-type Tela = 'inicio' | 'cena' | 'layout' | 'navegacao' | 'painel' | 'medir' | 'relatorios';
+type Tela = 'inicio' | 'cena' | 'guiada' | 'layout' | 'navegacao' | 'painel' | 'medir' | 'relatorios';
 const G = globalThis as unknown as { __labPronto?: boolean; __labVoltar?: () => boolean };
 const espera = (ms: number) => new Promise((r) => setTimeout(r, ms));
 const quadros = () => new Promise((r) => requestAnimationFrame(() => requestAnimationFrame(r)));
@@ -30,9 +31,38 @@ function Condicoes({ letra, setLetra, sistema }: { letra: number; setLetra: (n: 
 
 /* ---------- Avaliar em tela cheia ---------- */
 const PROBLEMAS = ['Texto sobreposto', 'Texto cortado', 'Letra pequena', 'Botão difícil de tocar', 'Difícil ao sol', 'Lento ou travando'];
+const VAZIA: Nota = { nota: null, problemas: [], texto: '' };
+const comNota = (n: Record<string, Nota>) => VERSOES.filter((v) => n[v]?.nota != null).length;
+/** Nota, problemas e observação de uma tela. Cada toque já fica guardado; tocar de novo na nota não a apaga. */
+function Avaliacao({ id, n, poe }: { id: string; n: Nota; poe: (m: Partial<Nota>) => void }) {
+  return <><div class="lab-esc lab-notas" role="group" aria-label="Sua nota"><span>Sua nota, de 1 (ruim) a 5 (ótima)</span><div>{[1, 2, 3, 4, 5].map((x) => <button aria-pressed={n.nota === x} onClick={() => poe({ nota: x })}>{x}</button>)}</div></div>
+    <div class="lab-esc" role="group" aria-label="Problemas"><span>Problemas que você viu</span><div>{PROBLEMAS.map((p) => <button aria-pressed={n.problemas.includes(p)} onClick={() => poe({ problemas: n.problemas.includes(p) ? n.problemas.filter((x) => x !== p) : [...n.problemas, p] })}>{p}</button>)}</div></div>
+    <label class="lab-txt">Observação<textarea key={id} rows={2} value={n.texto} onInput={(ev) => poe({ texto: ev.currentTarget.value })} /></label></>;
+}
+
+/** As 12 versões em sequência: usar a tela, dar a nota, ir para a próxima. Continua de onde parou. */
+function Guiada({ sair, info }: { sair: () => void; info: Info | null }) {
+  const e = useEstado(), [notas, setN] = useState(() => le<Record<string, Nota>>(K.notas, {})), falta = (n: Record<string, Nota>, de: number) => { for (let k = 0; k < VERSOES.length; k++) { const v = VERSOES[(de + k) % VERSOES.length]; if (n[v]?.nota == null) return v; } return null; };
+  const [id, setId] = useState<string | null>(() => falta(notas, 0)), [aberto, setA] = useState(false), feitas = comNota(notas), c = CENAS.find((x) => x.id === id);
+  useMemo(() => { if (id) { zeraTelas(); c?.antes?.(); } }, [id]);
+  useEffect(() => { aparelho.barras({ fundoEscuro: e.luz === 'escuro' || !!c?.topoEscuro }).catch(() => {}); }, [e.luz, id]);
+  useEffect(() => { fechaMenu = aberto ? () => setA(false) : null; return () => { fechaMenu = null; }; }, [aberto]);
+  if (!id || !c) return <Pagina titulo="Avaliação das 12 versões" voltar={sair}><p>As 12 versões têm nota. Toque em uma para rever.</p><div class="lab-vers">{VERSOES.map((v) => <button aria-label={`${nomeCena(v)}, nota ${notas[v]?.nota}`} onClick={() => setId(v)}><b>{notas[v]?.nota}</b><span>{v.toUpperCase()}, {nomeCena(v)}</span></button>)}</div>
+    <Exportar tipo="avaliacao" faz={() => { const r = novo('avaliacao', info, notas); return [r, textoAvaliacao(r, notas, nomeCena, VERSOES)]; }} /></Pagina>;
+  const n = notas[id] ?? VAZIA, i = VERSOES.indexOf(id), poe = (m: Partial<Nota>) => { const x = { ...notas, [id]: { ...n, ...m } }; setN(x); grava(K.notas, x); };
+  const segue = () => { setA(false); setId(falta(notas, i + 1)); }, outras = VERSOES.some((v) => v !== id && notas[v]?.nota == null);
+  return <div class="lab-cena"><div class="lab-palco"><c.El key={id} ir={() => {}} /></div>
+    {!aberto && <button class="lab-dar" onClick={() => setA(true)}>Dar nota<small>{feitas} de 12</small></button>}
+    {aberto && <div class="lab-veu" onClick={() => setA(false)}><section class="lab-menu" role="dialog" aria-label={`Avaliar ${c.nome}`} onClick={(ev) => ev.stopPropagation()}>
+      <div class="lab-cab"><h2>{rot(c)}</h2><span class="lab-prog">{feitas} de 12 com nota</span></div>
+      <Avaliacao id={id} n={n} poe={poe} /><Escolha nome="Tema" ops={[['claro', 'Claro'], ['escuro', 'Escuro']]} v={e.luz} muda={(luz) => muda({ luz })} />
+      <div class="lab-exp"><button class="lab-forte" disabled={n.nota == null} onClick={segue}>{n.nota == null ? 'Escolha uma nota para seguir' : outras ? 'Próxima versão' : 'Terminar'}</button><button onClick={() => setA(false)}>Voltar à tela</button>{n.nota == null && outras && <button onClick={segue}>Pular por enquanto</button>}<button onClick={sair}>Parar aqui</button></div>
+    </section></div>}
+  </div>;
+}
 function VerCena({ id, ir, sair, cond, info }: { id: string; ir: (id: string) => void; sair: () => void; cond: ComponentChildren; info: Info | null }) {
   const e = useEstado(), c = CENAS.find((x) => x.id === id)!, [menu, setMenu] = useState(false), [puxa, setPuxa] = useState(true), [notas, setN] = useState(() => le<Record<string, Nota>>(K.notas, {})), [s, setS] = useState('');
-  const lista = CENAS.filter((x) => !x.soConferir), i = lista.findIndex((x) => x.id === id), n = notas[id] ?? { nota: null, problemas: [], texto: '' };
+  const lista = CENAS.filter((x) => !x.soConferir), i = lista.findIndex((x) => x.id === id), n = notas[id] ?? VAZIA;
   const poe = (m: Partial<Nota>) => { const x = { ...notas, [id]: { ...n, ...m } }; setN(x); grava(K.notas, x); };
   useMemo(() => c.antes?.(), [id]);
   useEffect(() => { aparelho.barras({ fundoEscuro: e.luz === 'escuro' || !!c.topoEscuro }).catch(() => {}); }, [e.luz, id]);
@@ -45,9 +75,7 @@ function VerCena({ id, ir, sair, cond, info }: { id: string; ir: (id: string) =>
         <div class="lab-vai"><button disabled={i <= 0} onClick={() => ir(lista[i - 1].id)} aria-label="Anterior">Anterior</button><strong>{rot(c)}</strong><button disabled={i >= lista.length - 1} onClick={() => ir(lista[i + 1].id)} aria-label="Próxima">Próxima</button></div>
         {c.Ajustes && <details class="lab-aj" open><summary>Peças desta tela</summary><c.Ajustes /></details>}
         {cond}
-        <Escolha nome="Sua nota" ops={[1, 2, 3, 4, 5].map((x): [number, string] => [x, String(x)])} v={n.nota ?? 0} muda={(x) => poe({ nota: n.nota === x ? null : x })} />
-        <div class="lab-esc" role="group" aria-label="Problemas"><span>Problemas que você viu</span><div>{PROBLEMAS.map((p) => <button aria-pressed={n.problemas.includes(p)} onClick={() => poe({ problemas: n.problemas.includes(p) ? n.problemas.filter((x) => x !== p) : [...n.problemas, p] })}>{p}</button>)}</div></div>
-        <label class="lab-txt">Observação<textarea rows={2} value={n.texto} onInput={(ev) => poe({ texto: ev.currentTarget.value })} /></label>
+        <Avaliacao id={id} n={n} poe={poe} />
         {s && <p role="status" class="lab-nota">{s}</p>}
         <div class="lab-exp"><button class="lab-forte" onClick={() => setMenu(false)}>Ver em tela cheia</button><button onClick={foto}>Tirar foto</button><button onClick={() => { setMenu(false); setPuxa(false); }}>Esconder a alça</button><button onClick={sair}>Sair da tela</button></div>
         <p class="lab-nota">Página: {innerWidth} × {innerHeight} px. {info?.navegacao ? `Navegação por ${info.navegacao}.` : ''} Com a alça escondida, o Voltar do Android sai da tela.</p>
@@ -70,7 +98,7 @@ function Layout({ voltar, info, lerInfo }: { voltar: () => void; info: Info | nu
         if (o !== 'atual') { await aparelho.orientar({ modo: o }); await espera(1200); const deitada = innerWidth > innerHeight; if (deitada !== (o === 'paisagem')) { setE(`O Android não girou a tela para ${o}; essa parte não foi conferida.`); continue; } }
         for (const c of cenas) for (const luz of ['claro', 'escuro'] as const) for (const z of letras) {
           if (para.current) throw new Error('Conferência interrompida');
-          c.antes?.(); muda({ luz, zoom: z }); setA({ c, i: ++i, n }); await quadros(); await espera(/^h$|sup-2/.test(c.id) ? 700 : 420);
+          zeraTelas(); c.antes?.(); muda({ luz, zoom: z }); setA({ c, i: ++i, n }); await quadros(); await espera(/^h$|sup-2/.test(c.id) ? 700 : 420);
           const raiz = palco.current?.querySelector('.lz'); if (raiz) out.push({ cena: c.id, nome: rot(c), tema: luz, letra: z, orientacao: innerWidth > innerHeight ? 'paisagem' : 'retrato', largura: innerWidth, altura: innerHeight, ...conferir(raiz, CAMPO) });
         }
       }
@@ -78,7 +106,7 @@ function Layout({ voltar, info, lerInfo }: { voltar: () => void; info: Info | nu
     await aparelho.orientar({ modo: 'livre' }).catch(() => {}); await aparelho.telaAcesa({ ligar: false }).catch(() => {});
     muda(antes); setA(null); setR(out);
   };
-  if (andando) return <div class="lab-cena"><div class="lab-palco" ref={palco}><andando.c.El key={`${andando.c.id}${andando.i}`} ir={() => {}} /></div><div class="lab-anda" role="status"><b style={{ width: `${(100 * andando.i) / andando.n}%` }} /><button onClick={() => { para.current = true; }}>Conferindo {andando.i} de {andando.n}. Parar</button></div></div>;
+  if (andando) return <div class="lab-cena"><div class="lab-palco" ref={palco}><andando.c.El key={`${andando.c.id}${andando.i}`} ir={() => {}} /></div><div class="lab-tampa" aria-hidden="true" /><div class="lab-anda" role="status"><b style={{ width: `${(100 * andando.i) / andando.n}%` }} /><button onClick={() => { para.current = true; }}>Conferindo {andando.i} de {andando.n}. Parar</button></div></div>;
   const ruins = res?.filter((x) => x.sobrepostos.length || x.cortados.length) ?? [], alvos = new Set(res?.filter((x) => x.alvos.length).map((x) => x.nome));
   return <Pagina titulo="Conferir layout" voltar={voltar}>
     <p>O Lab abre cada tela, nos dois temas e em quatro tamanhos de letra, e procura texto sobreposto, texto cortado e botão pequeno.</p>
@@ -145,7 +173,7 @@ const Linha = ({ i }: { i: Item }) => <li><div class="lab-cab"><strong>{i.nome}<
 /* ---------- Relatórios guardados ---------- */
 function Relatorios({ voltar, info }: { voltar: () => void; info: Info | null }) {
   const g = le<Guardado[]>(K.arquivos, []), notas = le<Record<string, Nota>>(K.notas, {}), [s, setS] = useState('');
-  return <Pagina titulo="Relatórios" voltar={voltar}><h2>Suas avaliações</h2>{Object.keys(notas).length === 0 ? <p>Nenhuma ainda. Em Avaliar, puxe a alça da direita e dê uma nota.</p> : <><ul class="lab-lin">{Object.entries(notas).map(([id, n]) => <li><strong>{nomeCena(id)}</strong><span>{n.nota == null ? 'Sem nota' : `Nota ${n.nota} de 5`}{n.problemas.length ? `. ${n.problemas.join(', ')}` : ''}{n.texto ? `. ${n.texto}` : ''}</span></li>)}</ul><Exportar tipo="avaliacao" faz={() => { const r = novo('avaliacao', info, notas); return [r, textoAvaliacao(r, notas, nomeCena)]; }} /></>}
+  return <Pagina titulo="Relatórios" voltar={voltar}><h2>Suas avaliações</h2>{Object.keys(notas).length === 0 ? <p>Nenhuma ainda. No início, toque em Avaliar as 12 versões.</p> : <><ul class="lab-lin">{Object.entries(notas).map(([id, n]) => <li><strong>{nomeCena(id)}</strong><span>{n.nota == null ? 'Sem nota' : `Nota ${n.nota} de 5`}{n.problemas.length ? `. ${n.problemas.join(', ')}` : ''}{n.texto ? `. ${n.texto}` : ''}</span></li>)}</ul><Exportar tipo="avaliacao" faz={() => { const r = novo('avaliacao', info, notas); return [r, textoAvaliacao(r, notas, nomeCena, VERSOES)]; }} /></>}
     <h2>Já salvos</h2>{g.length === 0 ? <p>Os relatórios ficam em Downloads, na pasta Refrigeração Lab, e continuam lá se o Lab for desinstalado.</p> : <ul class="lab-lin">{g.map((x) => <li><strong>{x.arquivos[0].onde}</strong><button onClick={() => relatorio.compartilhar({ uris: x.arquivos.map((a) => a.uri) }).catch((e) => setS(msg(e)))}>Enviar de novo</button></li>)}</ul>}{s && <p role="status" class="lab-erro">{s}</p>}</Pagina>;
 }
 
@@ -156,7 +184,7 @@ function Lab() {
   const sistema = Number(info?.escalaLetra ?? 1);
   useEffect(() => { if (tela !== 'medir') muda({ zoom: letra || Math.min(1.3, Math.max(1, sistema)) }); }, [letra, sistema, tela]);
   useEffect(() => { lerInfo().then((i) => { if (i?.temaEscuro) muda({ luz: 'escuro' }); }); G.__labPronto = true; }, []);
-  useEffect(() => { if (tela !== 'cena') aparelho.barras({ fundoEscuro: e.luz === 'escuro' }).catch(() => {}); }, [tela, e.luz]);
+  useEffect(() => { if (tela !== 'cena' && tela !== 'guiada') aparelho.barras({ fundoEscuro: e.luz === 'escuro' }).catch(() => {}); }, [tela, e.luz]);
   // Tudo o que o Android faz com o Lab é percebido aqui; o estado das telas precisa sobreviver.
   useEffect(() => {
     let deitada = innerWidth > innerHeight, z = 0;
@@ -178,18 +206,19 @@ function Lab() {
     };
   }, []);
   const abre = (id: string, de: Tela = 'inicio') => { veio.current = de; setCena(id); setTela('cena'); };
-  const cond = <Condicoes letra={letra} setLetra={setLetra} sistema={sistema} />, volta = () => setTela('inicio');
+  const cond = <Condicoes letra={letra} setLetra={setLetra} sistema={sistema} />, volta = () => setTela('inicio'), feitas = tela === 'inicio' ? comNota(le<Record<string, Nota>>(K.notas, {})) : 0;
   const corpo = tela === 'cena' ? <VerCena id={cena} ir={setCena} sair={sair} cond={cond} info={info} />
-    : tela === 'layout' ? <Layout voltar={volta} info={info} lerInfo={lerInfo} /> : tela === 'navegacao' ? <Navegacao voltar={volta} info={info} nav={nav} abrir={() => abre('c2', 'navegacao')} />
+    : tela === 'guiada' ? <Guiada sair={volta} info={info} /> : tela === 'layout' ? <Layout voltar={volta} info={info} lerInfo={lerInfo} /> : tela === 'navegacao' ? <Navegacao voltar={volta} info={info} nav={nav} abrir={() => abre('c2', 'navegacao')} />
       : tela === 'painel' ? <Painel voltar={volta} lerInfo={lerInfo} /> : tela === 'relatorios' ? <Relatorios voltar={volta} info={info} />
         : tela === 'medir' ? <Medir voltar={volta} info={info} lerInfo={lerInfo} letra={letra || Math.min(1.3, Math.max(1, sistema))} />
           : <Pagina titulo="Refrigeração Lab"><p class="lab-ab">Aplicativo de teste, separado do oficial. Todas as leituras são simuladas.</p>
+            <button class="lab-guia" onClick={() => setTela('guiada')}><strong>Avaliar as 12 versões</strong><span>{feitas === 0 ? 'Uma por vez: use a tela e dê a nota' : feitas < 12 ? `${feitas} de 12 com nota. Continue de onde parou` : 'As 12 têm nota. Rever ou enviar'}</span></button>
             <h2>Conferir o celular</h2><div class="lab-menuini">
               <button class="lab-1" onClick={() => setTela('medir')}><strong>Testes de desempenho</strong><span>Medir, continuar um teste e comparar versões</span></button><button onClick={() => setTela('painel')}><strong>Painel de métricas</strong><span>O que este celular consegue medir</span></button><button onClick={() => setTela('layout')}><strong>Conferir layout</strong><span>Texto sobreposto, cortado e botão pequeno</span></button>
               <button onClick={() => setTela('navegacao')}><strong>Navegação do Android</strong><span>Voltar, girar, sair, dividir a tela</span></button><button onClick={() => setTela('relatorios')}><strong>Relatórios</strong><span>Avaliações e arquivos salvos</span></button>
               </div>
-            <h2>Avaliar em tela cheia</h2>{cond}<div class="lab-vers">{CENAS.filter((c) => !c.soConferir).map((c) => <button class={c.grupo === 'versoes' ? '' : 'larga'} onClick={() => abre(c.id)}>{c.grupo === 'versoes' && <b>{c.id.toUpperCase()}</b>}<span>{c.nome}</span></button>)}</div>
+            <h2>Ver uma tela por vez</h2>{cond}<div class="lab-vers">{CENAS.filter((c) => !c.soConferir).map((c) => <button class={c.grupo === 'versoes' ? '' : 'larga'} onClick={() => abre(c.id)}>{c.grupo === 'versoes' && <b>{c.id.toUpperCase()}</b>}<span>{c.nome}</span></button>)}</div>
             <p class="lab-nota">Lab {String(info?.labVersao ?? 'fora do APK')}{info?.labCommit ? `, ${info.labCommit}` : ''}. Página {innerWidth} × {innerHeight} px.</p></Pagina>;
-  return <div class={`lab lz${faixaLetra(tela === 'cena' ? 1 : e.zoom)}`} data-luz={e.luz}>{corpo}</div>;
+  return <div class={`lab lz${faixaLetra(tela === 'cena' || tela === 'guiada' ? 1 : e.zoom)}`} data-luz={e.luz}>{corpo}</div>;
 }
 render(<Lab />, document.getElementById('app')!);

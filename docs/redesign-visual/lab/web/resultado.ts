@@ -18,6 +18,9 @@ export function recorta(s: Serie | undefined, durUs: number): { t: number[]; v: 
   return { t, v };
 }
 
+/** Consultas que caem no mesmo quadro recebem do Android o mesmo instante: cada quadro conta uma vez só. Entrada em µs. */
+export function distintos(t: number[]): number[] { const o: number[] = []; for (const x of [...t].sort((a, b) => a - b)) if (!o.length || x - o[o.length - 1] > 500) o.push(x); return o; }
+
 /** Um intervalo maior que isto é pausa: a tela não tinha o que mostrar. */
 export const PAUSA_MS = 100;
 export interface Cadencia extends Dist { porSegundo: number; perdidos: number | null; pausas: number }
@@ -31,13 +34,15 @@ export function cadencia(t: number[], durUs: number, periodoMs: number | null): 
   const curtos = iv.filter((d) => d <= PAUSA_MS), d = dist(curtos.length ? curtos : iv); if (!d) return null;
   let perdidos: number | null = null;
   if (periodoMs) { perdidos = 0; let ritmo = 0; for (const x of iv) { if (x <= periodoMs * 1.5) { ritmo++; continue; } if (ritmo >= 3 && x <= PAUSA_MS) perdidos += Math.round(x / periodoMs) - 1; ritmo = 0; } }
-  return { ...d, porSegundo: (t.length / durUs) * 1e6, perdidos, pausas: iv.length - curtos.length };
+  return { ...d, porSegundo: (distintos(t).length / durUs) * 1e6, perdidos, pausas: iv.length - curtos.length };
 }
 
 export interface Resumo {
   /** Três medidas diferentes: nunca somadas, trocadas nem usadas uma no lugar da outra. */
   pagina: Cadencia | null; janela: Cadencia | null; apresentado: Cadencia | null;
   janelaTotal: Dist | null; gpu: Dist | null; ateTela: Dist | null; foraDoPrazo: number | null;
+  /** Dos quadros fora do prazo, os que são o primeiro depois de uma pausa. Não interrompem nenhum movimento. Ausente nos testes feitos no Lab 0.2. */
+  foraNaRetomada?: number | null;
   engasgos: { quadros: number; doApp: number; doCompositor: number; outros: number; horaAproximada: number } | null;
   tarefasLongas: number | null; quadrosLongos: number | null;
   cpuPct: number | null; rssMax: number | null; pss: number | null; graficos: number | null;
@@ -66,6 +71,9 @@ export function resumir(series: Serie[], durUs: number): Resumo {
   const cpu = r('cpu.lab'), nc = cpu.t.length, rss = num(r('mem.rss').v), en = energia(r('bateria.corrente'), r('bateria.tensao'), durUs), tb = num(r('bateria.temperatura').v), fo = num(r('termico.folga').v), es = num(r('termico.estado').v);
   // Leituras feitas de propósito logo depois do trecho: fora do intervalo, com nome próprio.
   const depois = (id: string) => num(por.get(id)?.v ?? [])[0] ?? null;
+  // O quadro anterior pode estar antes do trecho: a série inteira diz se havia movimento.
+  const fp = por.get('janela.folga_prazo'), inst = distintos(por.get('janela.total')?.t ?? fp?.t ?? []);
+  const depoisDePausa = (x: number) => { let k = inst.length - 1; while (k >= 0 && inst[k] > x - 500) k--; return k < 0 || x - inst[k] > PAUSA_MS * 1000; };
   const conta = (id: string) => (tem(id) ? r(id).t.length : null), ult = <X,>(v: X[]) => (v.length ? v[v.length - 1] : null);
   const m = r('pagina.marca'), ap = r('apresentado').t, aberturaMs = m.t.length ? m.v[0] : null, prim = m.t.length ? ap.find((x) => x > m.t[0]) : undefined;
   const cobertura: Record<string, number> = {}, perdidas: Record<string, number> = {};
@@ -73,7 +81,8 @@ export function resumir(series: Serie[], durUs: number): Resumo {
   return {
     pagina: cad('pagina.quadro'), janela: cad('janela.total'), apresentado: cad('apresentado'), janelaTotal: ds('janela.total'), gpu: ds('janela.gpu'), ateTela: ds('apresentado'),
     foraDoPrazo: folga.length ? folga.filter((x) => x < 0).length : null,
-    engasgos: tem('engasgo') && tipos.length ? { quadros: tipos.length, doApp: tipos.filter((x) => x & 2).length, doCompositor: tipos.filter((x) => x & 1).length, outros: tipos.filter((x) => x & 4).length, horaAproximada: e[1].t.length } : null,
+    foraNaRetomada: folga.length ? fp!.t.filter((x, i) => x >= 0 && x <= durUs && (fp!.v[i] ?? 0) < 0 && depoisDePausa(x)).length : null,
+    engasgos: tipos.length ? { quadros: tipos.length, doApp: tipos.filter((x) => x & 2).length, doCompositor: tipos.filter((x) => x & 1).length, outros: tipos.filter((x) => x & 4).length, horaAproximada: e[1].t.length } : null,
     tarefasLongas: conta('pagina.tarefa_longa'), quadrosLongos: conta('pagina.quadro_longo'),
     cpuPct: nc >= 2 && cpu.t[nc - 1] > cpu.t[0] ? (100 * (cpu.v[nc - 1]! - cpu.v[0]!)) / ((cpu.t[nc - 1] - cpu.t[0]) / 1000) : null, rssMax: rss.length ? Math.max(...rss) : null, pss: depois('mem.pss_depois'), graficos: depois('mem.graficos_depois'),
     potenciaW: en?.w ?? null, energiaMWh: en?.mwh ?? null, tempIni: tb[0] ?? null, tempFim: ult(tb), folgaIni: fo[0] ?? null, folgaFim: ult(fo), estadoMax: es.length ? Math.max(...es) : null,
@@ -110,20 +119,20 @@ export function comparar(a: Faixa | null, b: Faixa | null): Leitura { if (!a || 
 export interface LeituraCodigo { us: number; codigo: number | null }
 export interface Passo { ritmo: number; durUs: number; /** instantes (µs) e códigos que a página desenhou */ marcas: { us: number; codigo: number }[]; apresentados: number[]; janela: number; leituras?: LeituraCodigo[] }
 export type Veredito = 'corresponde' | 'nao' | 'inconclusivo';
-export interface Julgamento { veredito: Veredito; motivos: string[]; passos: { ritmo: number; atualizacoes: number; janela: number; apresentados: number; razao: number | null }[]; codigos: { lidos: number; validos: number; foraDeOrdem: number; desconhecidos: number; atrasoMinMs: number | null; atrasoMaxMs: number | null } }
+export interface Julgamento { veredito: Veredito; motivos: string[]; passos: { ritmo: number; atualizacoes: number; janela: number; apresentados: number; razao: number | null }[]; codigos: { lidos: number; validos: number; foraDeOrdem: number; desconhecidos: number; /** Pelo menos um código já estava na janela este tempo depois de desenhado. O Android só diz quando a cópia terminou, então não há limite inferior que se possa provar. */ atrasoMaxMs: number | null } }
 
 export function julgar(passos: Passo[]): Julgamento {
   const mot: string[] = []; let v: Veredito = 'corresponde'; const pior = (x: Veredito, m: string) => { mot.push(m); if (x === 'nao' || v === 'corresponde') v = x; };
-  const linhas = passos.map((p) => { const s = p.durUs / 1e6, at = p.marcas.filter((m) => m.us >= 0 && m.us <= p.durUs).length / s, ap = p.apresentados.filter((x) => x >= 0 && x <= p.durUs).length / s; return { ritmo: p.ritmo, atualizacoes: at, janela: p.janela / s, apresentados: ap, razao: at > 0 ? ap / at : null }; });
+  const linhas = passos.map((p) => { const s = p.durUs / 1e6, at = p.marcas.filter((m) => m.us >= 0 && m.us <= p.durUs).length / s, ap = distintos(p.apresentados.filter((x) => x >= 0 && x <= p.durUs)).length / s; return { ritmo: p.ritmo, atualizacoes: at, janela: p.janela / s, apresentados: ap, razao: at > 0 ? ap / at : null }; });
   for (const l of linhas) {
     if (l.ritmo === 0) { if (l.apresentados > 2) pior('nao', `Com a página parada, ainda houve ${l.apresentados.toFixed(1).replace('.', ',')} apresentações por segundo.`); continue; }
     if (l.atualizacoes < l.ritmo * 0.85) { pior('inconclusivo', `A página não sustentou ${l.ritmo} atualizações por segundo.`); continue; }
     if (l.apresentados === 0) pior('inconclusivo', `Sem horários de apresentação a ${l.ritmo} por segundo.`); else if (Math.abs(l.razao! - 1) > 0.1) pior('nao', `A ${l.ritmo} atualizações por segundo, houve ${l.razao!.toFixed(2).replace('.', ',')} apresentações para cada mudança do conteúdo.`);
   }
   if (!linhas.some((l) => l.ritmo === 0) || !linhas.some((l) => l.ritmo > 0 && l.ritmo < 100)) pior('inconclusivo', 'Faltam a tela parada ou um ritmo mais lento que a tela.');
-  let lidos = 0, validos = 0, fora = 0, desc = 0, min = -Infinity, max = Infinity;
-  for (const p of passos) { let ant = -1; for (const r of p.leituras ?? []) { lidos++; if (r.codigo == null) continue; validos++; const i = p.marcas.findIndex((m) => m.codigo === r.codigo); if (i < 0) { desc++; continue; } if (i < ant) fora++; ant = Math.max(ant, i); max = Math.min(max, (r.us - p.marcas[i].us) / 1000); if (p.marcas[i + 1]) min = Math.max(min, (r.us - p.marcas[i + 1].us) / 1000); } }
+  let lidos = 0, validos = 0, fora = 0, desc = 0, max = Infinity;
+  for (const p of passos) { let ant = -1; for (const r of p.leituras ?? []) { lidos++; if (r.codigo == null) continue; validos++; const i = p.marcas.findIndex((m) => m.codigo === r.codigo); if (i < 0) { desc++; continue; } if (i < ant) fora++; ant = Math.max(ant, i); max = Math.min(max, (r.us - p.marcas[i].us) / 1000); } }
   if (lidos === 0 || validos < lidos * 0.8) pior('inconclusivo', 'Poucos códigos foram lidos na imagem da janela.'); else if (fora > validos * 0.02 || desc > validos * 0.02) pior('nao', 'Os códigos lidos na janela não seguem a sequência desenhada pela página.');
   if (v === 'corresponde') mot.push('Os quadros apresentados acompanham o ritmo do conteúdo, param com ele, e os códigos lidos na janela seguem a sequência da página.');
-  return { veredito: v, motivos: mot, passos: linhas, codigos: { lidos, validos, foraDeOrdem: fora, desconhecidos: desc, atrasoMinMs: Number.isFinite(min) ? Math.max(0, min) : null, atrasoMaxMs: Number.isFinite(max) ? max : null } };
+  return { veredito: v, motivos: mot, passos: linhas, codigos: { lidos, validos, foraDeOrdem: fora, desconhecidos: desc, atrasoMaxMs: Number.isFinite(max) ? max : null } };
 }
