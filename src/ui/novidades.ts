@@ -15,6 +15,16 @@ export interface Novidade {
 
 export const NOVIDADES: readonly Novidade[] = [
   {
+    id: '2026-12-30 00:10',
+    versao: '0.1.210',
+    titulo: 'Ajustes com cor e ícone nos temas da Central',
+    itens: [
+      'Em Circuito, Telemetria e Cabine, cada assunto dos Ajustes tem a sua cor: Medição em verde, Quando o app sugere a causa em ocre, Aparelhos em azul-acinzentado e App em marrom.',
+      'Cada item ganhou um ícone e o nome em negrito, para achar de relance. A ordem dos itens é a mesma.',
+      'Vale no claro e no escuro.',
+    ],
+  },
+  {
     id: '2026-12-29 21:00',
     versao: '0.1.209',
     titulo: 'Três temas novos com o visual da Central do PC',

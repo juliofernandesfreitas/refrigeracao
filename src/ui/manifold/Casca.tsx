@@ -195,7 +195,7 @@ export function Casca(p: PropsCasca) {
     }
     if (ehSubtela(tela)) return p.subtela;
     switch (tela) {
-      case 'ajustes': return <AjustesManifold cfg={cfg} set={p.set} prefs={p.prefs} setPrefs={p.setPrefs} equipamento={p.equipamento} avisoAtualizacao={p.avisoAtualizacao}
+      case 'ajustes': return <AjustesManifold hud={hud} cfg={cfg} set={p.set} prefs={p.prefs} setPrefs={p.setPrefs} equipamento={p.equipamento} avisoAtualizacao={p.avisoAtualizacao}
         relatos={p.relatos} abrir={abrir} abrirEquipamento={p.abrirEquipamento} abrirRelato={p.abrirRelato} />;
       case 'instrumentos': return <><Dispositivos /><p class="nota">Toque num instrumento para conectar ou desconectar. A gravação começa sozinha na primeira leitura.</p></>;
       case 'faixas': return <Faixas cfg={cfg} set={p.set} />;
