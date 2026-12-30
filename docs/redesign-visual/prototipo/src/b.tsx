@@ -36,7 +36,7 @@ function Plano({ L, w, h, base, vista, setVista }: { L: Lida; w: number; h: numb
   const cota = (x1: number, x2: number, y: number, ry: number, gz: Grandeza, cls: string, abaixo = false) => {
     const a = Math.min(x1, x2), b = Math.max(x1, x2), curta = b - a < 74, m = curta ? b + 10 : (a + b) / 2;
     // Etiqueta própria: o número nunca fica por cima de linha ou de curva.
-    const val = `${fmt(gz.valor)} K`, larg = 42 + gz.simbolo[1].length * 6.3 + val.length * 9.7, y0 = abaixo ? y + 8 : curta ? y - 14 : y - 37, x0 = Math.max(6, Math.min(w - (y0 + 32 > base - 76 ? 199 : 6) - larg, curta ? b + 12 : m - larg / 2));
+    const val = `${fmt(gz.valor)} K`, larg = 42 + gz.simbolo[1].length * 6.3 + val.length * 9.7, y0 = abaixo ? y + 8 : curta ? y - 14 : y - 37, x0 = Math.max(6, Math.min(w - (y0 + 32 > base - 76 ? (e.zoom === 1.3 ? 224 : e.zoom === 1.15 ? 210 : 199) : 6) - larg, curta ? b + 12 : m - larg / 2));
     return <g class={`cota ${cls}`}><path class="cota-g" d={`M${x1} ${ry}V${y}M${x2} ${ry}V${y}`} /><path class="cota-h" d={`M${x1} ${y}H${x2}`} />
       {b - a > 16 && <path class="cota-p" d={`M${a} ${y}l8 -4v8zM${b} ${y}l-8 -4v8z`} />}
       <rect class="cota-s" x={x0} y={y0 + 2.5} width={larg} height="29" rx="9" /><rect class="cota-e" x={x0} y={y0} width={larg} height="29" rx="9" />
@@ -119,7 +119,7 @@ export function PropB() {
   const caixa = useRef<HTMLDivElement>(null), ini = useRef<{ y: number; n: number } | null>(null);
   const [tam, setTam] = useState({ w: 412, h: 848 });
   useLayoutEffect(() => { const o = new ResizeObserver(([x]) => setTam({ w: x.contentRect.width, h: x.contentRect.height })); o.observe(caixa.current!); return () => o.disconnect(); }, []);
-  const alturas = [84, 288, tam.h - 150], alt = Math.max(84, Math.min(alturas[2], alturas[nivel] - (arr ?? 0)));
+  const alturas = [84, e.zoom === 1.3 ? 356 : e.zoom === 1.15 ? 320 : 288, tam.h - 150], alt = Math.max(84, Math.min(alturas[2], alturas[nivel] - (arr ?? 0)));
   const vista = livre ?? VISTAS[nome ?? 'Tudo'](L);
   const semTabela = L.c.tEvap == null || L.c.tCondBolha == null;
   const larga = () => { if (!ini.current) return; ini.current = null; const n = alturas.map((a, i) => [Math.abs(a - alt), i]).sort((a, b) => a[0] - b[0])[0][1]; setNivel(arr != null && Math.abs(arr) < 5 ? (nivel === 1 ? 2 : 1) : n); setArr(null); };

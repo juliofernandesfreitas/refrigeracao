@@ -10,12 +10,14 @@ import { FLUIDOS_COMUNS, fluido, pressaoSaturacao, temperaturaSaturacao } from '
 import { P_ATM_NIVEL_MAR, UNIDADES, type UnidadePressao } from '../../../../src/core/unidades';
 
 export { FLUIDOS_COMUNS, fluido, pressaoSaturacao, UNIDADES };
-export type Letra = 'a' | 'b' | 'c' | 'd';
+export type Letra = 'a' | 'b' | 'c' | 'd' | 'e' | 'f' | 'h' | 'i' | 'j';
+/** Letra do sistema: 1 é o padrão do Android. O texto cresce por inteiro; números já grandes e rótulos dentro de desenho crescem menos. */
+export type Zoom = 1 | 1.15 | 1.3;
 export type Cenario = 'desvio' | 'faixa' | 'sinal';
 export type Luz = 'claro' | 'escuro';
 
 /* ---------- Estado compartilhado: as quatro propostas sempre mostram a mesma leitura ---------- */
-export interface Estado { cen: Cenario; fluido: string; unidade: UnidadePressao; luz: Luz; hold: boolean; toques: number; tique: number; hora: Date;
+export interface Estado { cen: Cenario; fluido: string; unidade: UnidadePressao; luz: Luz; zoom: Zoom; hold: boolean; toques: number; tique: number; hora: Date;
   /** Onde a pessoa está: vale para as duas versões da mesma identidade (A1 e A2, C1 e C2). */
   posA: number; nivelC: 1 | 2 | 3; pecaC: Peca; vistosC: string[]; verificarC: string | null }
 export type Peca = 'Condensador' | 'Compressor' | 'Linha de líquido' | 'Válvula de expansão' | 'Câmara' | 'Linha de sucção' | 'Sistema';
@@ -23,7 +25,7 @@ const q = new URLSearchParams(location.search);
 /** ?parado: leitura fixa, para captura de tela e conferência dos números. */
 export const PARADO = q.has('parado');
 export let est: Estado = {
-  cen: (q.get('cen') as Cenario) || 'desvio', fluido: 'R404A', unidade: 'psig', luz: (q.get('luz') as Luz) || 'claro',
+  cen: (q.get('cen') as Cenario) || 'desvio', fluido: 'R404A', unidade: 'psig', luz: (q.get('luz') as Luz) || 'claro', zoom: (Number(q.get('zoom')) || 1) as Zoom,
   hold: false, toques: 0, tique: 0, hora: new Date(),
   posA: 3, nivelC: 2, pecaC: 'Sistema', vistosC: [], verificarC: null,
 };
@@ -180,7 +182,15 @@ export const FUNCOES: readonly Funcao[] = [
   F('Atualizações e novidades', 'versão apk', 'Ajustes', 'Registrar', 'Equipamentos', 'Registrar'),
   F('Sobre o app', 'versão licença', 'Ajustes', 'Registrar', 'Equipamentos', 'Registrar'),
 ];
-export const noLugar = (p: Letra, onde: string) => FUNCOES.filter((f) => f[p] === onde);
+/** Propostas da rodada 3: o lugar sai da função do instrumento (A) ou da peça (C). */
+const LUGAR3: Record<'e' | 'f' | 'i' | 'j', Record<string, string>> = {
+  e: { Pressões: 'Medição', Vácuo: 'Medição', Elétrica: 'Medição', Consulta: 'Biblioteca', Serviço: 'Operação', Ajustes: 'Configuração' },
+  f: { Pressões: 'Gaveta, medir', Vácuo: 'Gaveta, medir', Elétrica: 'Gaveta, medir', Consulta: 'Gaveta, consultar', Serviço: 'Gaveta, atender', Ajustes: 'Gaveta, ajustar' },
+  i: { Pressões: 'Medir', Vácuo: 'Medir', Elétrica: 'Medir', Consulta: 'Consultar', Serviço: 'Atender', Ajustes: 'Ajustar' },
+  j: { Pressões: 'Órbita das medidas', Vácuo: 'Órbita das medidas', Elétrica: 'Órbita das medidas', Consulta: 'Órbita do conhecimento', Serviço: 'Órbita dos serviços', Ajustes: 'Órbita dos ajustes' },
+};
+export const lugar = (f: Funcao, p: Letra): string => p === 'a' || p === 'b' || p === 'c' || p === 'd' ? f[p] : p === 'h' ? (f.c === 'Equipamentos' ? 'Local' : f.c === 'Sistema' ? 'Unidade' : f.c) : LUGAR3[p][f.a];
+export const noLugar = (p: Letra, onde: string) => FUNCOES.filter((f) => lugar(f, p) === onde);
 const limpo = (s: string) => s.normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase();
 
 /* ---------- Janelas ---------- */
@@ -217,14 +227,14 @@ function Busca({ p, abrir, fechar }: { p: Letra; abrir: (j: Janela) => void; fec
   const [t, setT] = useState('');
   const partes = limpo(t).split(/\s+/).filter(Boolean);
   const achadas = FUNCOES.filter((f) => { const alvo = limpo(`${f.nome} ${f.tb}`); return partes.every((x) => alvo.includes(x)); });
-  const lugares = [...new Set(achadas.map((f) => f[p]))];
+  const lugares = [...new Set(achadas.map((f) => lugar(f, p)))];
   return (
     <Folha titulo="Todas as funções" fechar={fechar} alta>
       <label class="fo-busca"><Ic n="lupa" /><input type="search" placeholder="Buscar, ex.: degelo" value={t} onInput={(e) => setT(e.currentTarget.value)} /></label>
       {achadas.length === 0 && <p class="fo-vazio">Nada com “{t}”. Tente o nome do aparelho, da peça ou da medida.</p>}
       {lugares.map((lu) => (
         <section class="fo-grupo"><h3>{lu}</h3>
-          {achadas.filter((f) => f[p] === lu).map((f) => <button class="fo-item" onClick={() => abrir({ t: 'funcao', f })}>{f.nome}<Ic n="direita" /></button>)}
+          {achadas.filter((f) => lugar(f, p) === lu).map((f) => <button class="fo-item" onClick={() => abrir({ t: 'funcao', f })}>{f.nome}<Ic n="direita" /></button>)}
         </section>
       ))}
     </Folha>
@@ -268,7 +278,7 @@ export function Janelas({ p, j, abrir }: { p: Letra; j: Janela; abrir: (j: Janel
   if (j.t === 'valor') { const g = ler(e).g[j.id]; return <Folha titulo={g.nome} fechar={fechar}><DetalheValor g={g} /></Folha>; }
   return (
     <Folha titulo={j.f.nome} fechar={fechar}>
-      <p class="fo-lugar">Nesta proposta fica em <strong>{j.f[p]}</strong>.</p>
+      <p class="fo-lugar">Nesta proposta fica em <strong>{lugar(j.f, p)}</strong>.</p>
       <p class="fo-nota">Só o caminho está pronto. A tela será desenhada na próxima etapa, depois da sua avaliação.</p>
     </Folha>
   );
@@ -303,6 +313,8 @@ const IC = {
   laudo: <><path class="d" d="M6 3h12v18l-3-2-3 2-3-2-3 2z" /><path d="M9 8h6M9 12h6" /></>,
   planta: <><path class="d" d="M4 5h7v5H4zM13 14h7v5h-7z" /><path d="M11 7.500h5.500V14M13 16.500H7.500V10" /></>,
   curva: <path d="M4 4v16h16M7 15l4-5 3 3 5-7" />, subir: <path d="M12 20V5M6 11l6-6 6 6" />, trocar: <path d="M4 8h15l-3.500-3.500M20 16H5l3.500 3.500" />,
+  olho: <><path class="d" d="M2.500 12C5 7 8.300 5 12 5s7 2 9.500 7c-2.500 5-5.800 7-9.500 7s-7-2-9.500-7z" /><circle cx="12" cy="12" r="2.800" /></>,
+  menu: <path d="M4 8h16M4 16h16" />, mais: <path d="M12 5v14M5 12h14" />, menos: <path d="M5 12h14" />, abrir: <path d="M14 4h6v6M20 4l-7.500 7.500M10 20H4v-6M4 20l7.500-7.500" />,
   chegar: <><path class="d" d="M12 21s-6.500-6-6.500-11a6.500 6.500 0 0 1 13 0c0 5-6.500 11-6.500 11z" /><circle cx="12" cy="10" r="2.300" /></>,
 } as const;
 export type NomeIc = keyof typeof IC;
