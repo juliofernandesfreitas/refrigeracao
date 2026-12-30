@@ -1,5 +1,7 @@
 /** Conferidor de layout: textos que se cruzam, textos cortados sem rolagem e alvos de toque pequenos. Serve a qualquer tela HTML. */
 export interface Achados { sobrepostos: string[]; cortados: string[]; alvos: string[] }
+/** Mínimos da área de toque, em unidades lógicas: qualquer botão e ação de campo (usada com luva ou em pé). */
+export const ALVO = { geral: 48, campo: 56 };
 interface Texto { q: DOMRect; x0: number; x1: number; y0: number; y1: number; cortado: Element | null; s: string; el: Element }
 
 const classe = (e: Element) => (e.closest('[class]')?.getAttribute('class') ?? e.tagName).split(' ')[0];
@@ -18,7 +20,20 @@ function recorte(el: Element, q: DOMRect) {
   return { left, right, top, bottom, cortado };
 }
 
-export function conferir(raiz: Element): Achados {
+/** Área que responde ao toque: anda do centro para fora enquanto o ponto ainda pertence ao botão. Inclui áreas ampliadas por ::before. */
+export function areaDeToque(b: Element): { l: number; a: number } {
+  const v = b.getBoundingClientRect(); if (v.top < 0 || v.bottom > innerHeight || v.left < 0 || v.right > innerWidth) b.scrollIntoView({ block: 'center', inline: 'center' });
+  const r = b.getBoundingClientRect(), x = (Math.max(0, r.left) + Math.min(innerWidth, r.right)) / 2, y = (Math.max(0, r.top) + Math.min(innerHeight, r.bottom)) / 2;
+  const meu = (px: number, py: number) => { const e = document.elementFromPoint(px, py); return !!e && (e === b || b.contains(e)); };
+  // Fora da parte visível não há como sondar: vale o retângulo do botão.
+  if (r.bottom < 1 || r.top > innerHeight - 1 || r.right < 1 || r.left > innerWidth - 1 || !meu(x, y)) return { l: r.width, a: r.height };
+  const anda = (dx: number, dy: number) => { let n = 0; while (n < 60 && meu(x + dx * (n + 1), y + dy * (n + 1))) n++; return n; };
+  // Um botão parcialmente fora da tela ou coberto por uma barra fixa conta pelo desenho inteiro: a rolagem o descobre.
+  return { l: Math.max(r.width, Math.min(120, anda(-1, 0) + anda(1, 0) + 1)), a: Math.max(r.height, anda(0, -1) + anda(0, 1) + 1) };
+}
+
+/** `campo` reconhece, pelo rótulo, as ações usadas em campo. */
+export function conferir(raiz: Element, campo?: RegExp): Achados {
   const T: Texto[] = [], w = document.createTreeWalker(raiz, NodeFilter.SHOW_TEXT);
   for (let n = w.nextNode(); n; n = w.nextNode()) {
     const s = n.textContent?.trim(), el = n.parentElement; if (!s || !el) continue;
@@ -39,8 +54,11 @@ export function conferir(raiz: Element): Achados {
     for (let j = i + 1; j < T.length; j++) { const b = T[j]; if (Math.min(a.x1, b.x1) - Math.max(a.x0, b.x0) > 3 && Math.min(a.y1, b.y1) - Math.max(a.y0, b.y0) > 2 && !opacoSobre(a.el, b.el) && !opacoSobre(b.el, a.el)) S.add(`${a.s} × ${b.s} (${classe(a.el)}, ${classe(b.el)})`); }
   });
   for (const b of raiz.querySelectorAll('button,a[href],select,input')) {
-    if (b.closest('.a-roda') || !visivel(b, raiz)) continue; const r = b.getBoundingClientRect();
-    if (r.width > 0 && (r.width < 44 || r.height < 44)) A.add(`${(b.getAttribute('aria-label') ?? b.textContent ?? '').trim().slice(0, 22)} (${classe(b)}): ${Math.round(r.width)} × ${Math.round(r.height)}`);
+    if (b.closest('.a-roda') || !visivel(b, raiz)) continue;
+    const r = b.getBoundingClientRect(); if (r.width < 1 || r.height < 1) continue;
+    const nome = (b.getAttribute('aria-label') ?? b.textContent ?? '').trim(), min = campo?.test(nome) ? ALVO.campo : ALVO.geral;
+    if (r.width >= min - 0.5 && r.height >= min - 0.5) continue;
+    const t = areaDeToque(b); if (t.l < min - 0.5 || t.a < min - 0.5) A.add(`${nome.replace(/[\d−,.]+/g, '#').slice(0, 26)} (${classe(b)}): ${Math.round(t.l)} × ${Math.round(t.a)}, mínimo ${min}`);
   }
   return { sobrepostos: [...S], cortados: [...C], alvos: [...A] };
 }

@@ -16,18 +16,18 @@ const Q = 'Quadros', P = 'Processador e memória', E = 'Bateria e energia', T = 
 export const DEFS: Def[] = [
   { id: 'pagina', grupo: Q, nome: 'Cadência da página', api: 'requestAnimationFrame', se: 'parcial', limite: 'É o ritmo do JavaScript. Sozinha, não prova que o quadro chegou à tela.' },
   { id: 'janelaTotal', grupo: Q, nome: 'Tempo de quadro da janela', api: 'FrameMetrics.TOTAL_DURATION', se: 'parcial', limite: 'Quadros que o Android desenhou nesta janela. Não inclui o trabalho interno do processo da página.' },
-  { id: 'janelaGpu', grupo: Q, nome: 'Tempo de GPU por quadro', api: 'FrameMetrics.GPU_DURATION', se: 'parcial', limite: 'GPU gasta pela janela. Não é o uso da GPU em porcentagem, nem inclui o processo da página.' },
+  { id: 'janelaGpu', grupo: Q, nome: 'Tempo de GPU por quadro', api: 'FrameMetrics.GPU_DURATION', se: 'parcial', limite: 'GPU que o Android atribui à janela. Não é o uso da GPU em porcentagem, e a cobertura do WebView não está comprovada.' },
   { id: 'janelaPrazo', grupo: Q, nome: 'Quadros dentro do prazo', api: 'FrameMetrics.DEADLINE', se: 'calculada', limite: 'Compara o tempo de cada quadro com o prazo dado pelo Android.' },
-  { id: 'apresentado', grupo: Q, nome: 'Quadros apresentados na tela', api: 'SurfaceControl.TransactionStats', se: 'medida', limite: 'Instante em que o sistema levou o quadro à tela. É a evidência mais forte sem computador.' },
+  { id: 'apresentado', grupo: Q, nome: 'Quadros apresentados na tela', api: 'SurfaceControl.TransactionStats', se: 'medida', limite: 'Instante em que o sistema levou a janela à tela. Se corresponde ao conteúdo da página, quem diz é o teste Conferir a evidência.' },
   { id: 'engasgoSistema', grupo: Q, nome: 'Engasgos apontados pelo sistema', api: 'AttachedSurfaceControl.registerOnJankDataListener', se: 'medida', limite: 'O próprio Android classifica cada quadro e diz se a causa foi o app.' },
   { id: 'vsync', grupo: Q, nome: 'Sinal de vsync', api: 'Choreographer.postVsyncCallback', se: 'medida', limite: 'Ritmo oferecido ao app. Não quer dizer que todos os quadros foram usados.' },
   { id: 'vsyncPrazo', grupo: Q, nome: 'Prazo do quadro', api: 'Choreographer.FrameTimeline', se: 'medida', limite: 'Tempo disponível até o prazo, no começo do quadro.' },
   { id: 'taxa', grupo: Q, nome: 'Taxa da tela', api: 'Display.getRefreshRate', se: 'medida', limite: 'Taxa no momento da leitura; a tela adaptável muda sozinha.' },
   { id: 'tarefasLongas', grupo: Q, nome: 'Travamentos da página', api: 'PerformanceObserver longtask', se: 'medida', limite: 'Só conta tarefas acima de 50 ms na linha principal da página.' },
   { id: 'quadrosLongos', grupo: Q, nome: 'Quadros longos da página', api: 'PerformanceObserver long-animation-frame', se: 'medida', limite: 'Só conta quadros acima de 50 ms.' },
-  { id: 'cpuLab', grupo: P, nome: 'CPU do processo do Lab', api: 'Process.getElapsedCpuTime', se: 'parcial', limite: 'Não inclui o processo separado que desenha a página.' },
+  { id: 'cpuLab', grupo: P, nome: 'CPU do processo do Lab', api: 'Process.getElapsedCpuTime', se: 'parcial', limite: 'Não inclui o processo isolado da página. O quanto do WebView entra aqui é verificado em Conferir a evidência.' },
   { id: 'cpuPagina', grupo: P, nome: 'CPU do processo da página', api: 'nenhuma', se: 'indisponivel', limite: '', fora: 'O Android não mostra a um app o processo isolado do WebView. Opcional: ADB ou Perfetto.' },
-  { id: 'memLab', grupo: P, nome: 'Memória do processo do Lab', api: 'Debug.getMemoryInfo', se: 'parcial', limite: 'Não inclui o processo separado que desenha a página.' },
+  { id: 'memLab', grupo: P, nome: 'Memória do processo do Lab', api: 'Debug.getMemoryInfo', se: 'parcial', limite: 'Não inclui o processo isolado da página. O quanto do WebView entra aqui é verificado em Conferir a evidência.' },
   { id: 'memPagina', grupo: P, nome: 'Memória do processo da página', api: 'ActivityManager.getProcessMemoryInfo', se: 'medida', limite: 'Só se o Android mostrar o processo ao Lab.' },
   { id: 'memJs', grupo: P, nome: 'Memória do JavaScript', api: 'performance.memory', se: 'parcial', limite: 'O WebView arredonda o valor e ele não inclui imagens nem gráficos.' },
   { id: 'gpuUso', grupo: P, nome: 'Uso da GPU em porcentagem', api: 'nenhuma', se: 'indisponivel', limite: '', fora: 'Não há interface pública. Opcional: GPUWatch no próprio aparelho, Perfetto ou Android GPU Inspector.' },
@@ -39,7 +39,7 @@ export const DEFS: Def[] = [
   { id: 'carga', grupo: E, nome: 'Carga restante', api: 'BatteryManager.CHARGE_COUNTER', se: 'medida', limite: 'Do celular inteiro; muda em degraus.' },
   { id: 'energiaBateria', grupo: E, nome: 'Energia restante', api: 'BatteryManager.ENERGY_COUNTER', se: 'medida', limite: 'Muitos aparelhos não informam.' },
   { id: 'energiaPartes', grupo: E, nome: 'Energia por componente', api: 'SystemHealthManager.getPowerMonitorReadings', se: 'medida', limite: 'Do celular inteiro, separada por componente. Depende de o fabricante expor os medidores.' },
-  { id: 'energiaVersao', grupo: E, nome: 'Consumo de cada versão', api: 'diferença entre testes', se: 'estimada', limite: 'Virá da comparação com um teste de referência, na fase 3.' },
+  { id: 'energiaVersao', grupo: E, nome: 'Consumo de cada versão', api: 'diferença entre testes', se: 'estimada', limite: 'Vem do teste de Consumo, pela comparação com uma tela de referência.' },
   { id: 'tempBateria', grupo: T, nome: 'Temperatura da bateria', api: 'ACTION_BATTERY_CHANGED', se: 'medida', limite: 'É a única temperatura em °C aberta aos apps. Reage devagar.' },
   { id: 'termicoEstado', grupo: T, nome: 'Estado térmico', api: 'PowerManager.getCurrentThermalStatus', se: 'medida', limite: 'Nível de 0 (normal) a 6 (desligamento). Não é temperatura.' },
   { id: 'termicoFolga', grupo: T, nome: 'Folga térmica', api: 'PowerManager.getThermalHeadroom', se: 'medida', limite: 'Fração do limite, não temperatura.' },
@@ -70,7 +70,7 @@ export function classificar(d: Def, r: Bruto | undefined): Item {
   return { ...base, etiqueta: d.se, valor: r.valor, un: r.un ?? null, amostras: r.n ?? null, intervaloMs: finito(r.intervaloMs) ? r.intervaloMs : null, motivo: r.motivo ?? null, detalhes };
 }
 export function montar(b: Record<string, Bruto>): Item[] {
-  const t: Record<string, Bruto> = { ...b, potencia: potencia(b), energiaVersao: { ok: false, motivo: 'Só existe depois dos testes de desempenho (fase 3)' } };
+  const t: Record<string, Bruto> = { ...b, potencia: potencia(b), energiaVersao: { ok: false, motivo: 'Vem do teste de Consumo, em Testes de desempenho' } };
   return DEFS.map((d) => classificar(d, t[d.id]));
 }
 

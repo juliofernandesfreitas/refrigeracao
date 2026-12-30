@@ -34,7 +34,7 @@ export function Plano({ L, w, h, base, vista, setVista, so }: { so?: boolean; L:
   const pis: number[] = []; for (let p = Math.ceil(psigPara(psig(vista.p0), e.unidade) / pp) * pp; p <= psigPara(psig(vista.p1), e.unidade); p += pp) pis.push(p);
   const pB = c.pBaixaAbs, pA = c.pAltaAbs, yb = Y(pB), ya = Y(pA);
   /** Cota: a distância horizontal é a diferença de temperatura. As etiquetas ocupam lugar: nenhum outro texto entra por cima. */
-  const kz = lz === 130 ? 1.13 : lz === 115 ? 1.07 : 1, vistasL = lz === 130 ? 190 : 206;
+  const kz = lz === 130 ? 1.13 : lz === 115 ? 1.07 : 1, vistasL = w < 380 ? 176 : lz === 130 ? 190 : 206;
   const ocup: [number, number, number, number][] = so ? [] : [[w - vistasL, base - 78, w, base - 24]];
   const livre = (x0: number, y0: number, x1: number, y1: number) => ocup.every(([a, b, c2, d]) => x1 < a || x0 > c2 || y1 < b || y0 > d);
   const cota = (x1: number, x2: number, y: number, ry: number, gz: Grandeza, cls: string, abaixo = false) => {
@@ -135,7 +135,7 @@ export function PropB() {
   const caixa = useRef<HTMLDivElement>(null), ini = useRef<{ y: number; n: number } | null>(null);
   const [tam, setTam] = useState({ w: 412, h: 848 });
   useLayoutEffect(() => { const o = new ResizeObserver(([x]) => setTam({ w: x.contentRect.width, h: x.contentRect.height })); o.observe(caixa.current!); return () => o.disconnect(); }, []);
-  const alturas = [84, lz === 130 ? 336 : lz === 115 ? 320 : 288, tam.h - 150], alt = Math.max(84, Math.min(alturas[2], alturas[nivel] - (arr ?? 0)));
+  const alturas = [84, lz === 130 ? 336 : lz === 115 ? 300 : 288, tam.h - 150], alt = Math.max(84, Math.min(alturas[2], alturas[nivel] - (arr ?? 0)));
   const vista = livre ?? VISTAS[nome ?? 'Tudo'](L);
   const semTabela = L.c.tEvap == null || L.c.tCondBolha == null;
   const larga = () => { if (!ini.current) return; ini.current = null; const n = alturas.map((a, i) => [Math.abs(a - alt), i]).sort((a, b) => a[0] - b[0])[0][1]; setNivel(arr != null && Math.abs(arr) < 5 ? (nivel === 1 ? 2 : 1) : n); setArr(null); };

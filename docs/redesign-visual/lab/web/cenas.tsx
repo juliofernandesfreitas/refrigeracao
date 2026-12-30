@@ -39,3 +39,5 @@ export const CENAS: Cena[] = [
 ];
 /** Cena animada usada enquanto as métricas são testadas: precisa produzir quadros o tempo todo. */
 export const CENA_TESTE = CENAS.find((c) => c.id === 'd')!;
+/** Ações de campo, pelo rótulo do botão: pedem 56 dp. */
+export const CAMPO = /^(parar|ler|voltar a ler|ver diagnóstico|funções|buscar|todas as funções|ciente|entender|órbitas|menu)\b/i;

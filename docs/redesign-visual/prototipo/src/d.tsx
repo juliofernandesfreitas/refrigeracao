@@ -115,7 +115,7 @@ export function PropD() {
   return (
     <div class={`p pd${L.semSinal ? ' sem-sinal' : ''}`} data-luz={e.luz}>
       <header class="d-topo"><button onClick={() => abrir({ t: 'fluido' })}><strong>{LOCAL}</strong><span>{fluido(e.fluido).rotulo}<Ic n="abaixo" t={18} /></span></button><Aviso lida={L} /></header>
-      <div class="d-trilho" ref={trilho} onScroll={(ev) => { const t = ev.currentTarget; const n = Math.round(t.scrollLeft / t.clientWidth); if (n !== et) setEt(n); }}>
+      <div class="d-trilho" ref={trilho} onScroll={(ev) => { const t = ev.currentTarget; if (!t.clientWidth) return; const n = Math.max(0, Math.min(4, Math.round(t.scrollLeft / t.clientWidth))); if (n !== et) setEt(n); }}>
         {ETAPAS.map(([n, sub], i) => (
           <section class="d-plano" aria-label={n}><div class="d-dentro">
             {i === 1 ? <Medir L={L} abrir={abrir} /> : <><h2>{n}</h2><p class="d-sub">{sub}</p>{noLugar('d', n).map((f) => <button class="d-f" onClick={() => abrir({ t: 'funcao', f })}>{f.nome}<Ic n="direita" t={22} /></button>)}</>}

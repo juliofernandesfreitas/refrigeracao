@@ -7,6 +7,7 @@ import android.os.Bundle;
 import android.os.Handler;
 import android.os.Looper;
 import android.view.Display;
+import android.view.MotionEvent;
 import android.view.ViewGroup;
 import android.view.WindowManager;
 import android.webkit.WebView;
@@ -27,6 +28,7 @@ public class LabActivity extends BridgeActivity {
         registerPlugin(AparelhoPlugin.class);
         registerPlugin(MetricasPlugin.class);
         registerPlugin(RelatorioPlugin.class);
+        registerPlugin(EnsaioPlugin.class);
         super.onCreate(estado);
         if (getBridge() == null || getBridge().getWebView() == null) { mostrarErro("O WebView do Android não abriu."); return; }
         letra();
@@ -47,6 +49,23 @@ public class LabActivity extends BridgeActivity {
         super.onConfigurationChanged(nova);
         letra();
         if (getBridge() != null) getBridge().triggerWindowJSEvent("lab:config");
+    }
+
+    /** Ligada durante um ensaio. Os toques do roteiro vão direto ao WebView e não passam por aqui; o que chega é da pessoa. */
+    volatile boolean guarda = false;
+
+    @Override
+    public boolean dispatchTouchEvent(MotionEvent e) {
+        if (!guarda) return super.dispatchTouchEvent(e);
+        if (e.getActionMasked() == MotionEvent.ACTION_DOWN && getBridge() != null) getBridge().triggerWindowJSEvent("lab:toque");
+        return true;
+    }
+
+    /** Aviso, painel de notificações ou outro app por cima: o trecho em andamento deixa de valer. */
+    @Override
+    public void onWindowFocusChanged(boolean tem) {
+        super.onWindowFocusChanged(tem);
+        if (!tem && guarda && getBridge() != null) getBridge().triggerWindowJSEvent("lab:perdeu");
     }
 
     /** O aumento automático do WebView é desligado; a página lê a escala do Android e se reorganiza. */

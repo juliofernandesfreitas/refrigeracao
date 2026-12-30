@@ -1,0 +1,129 @@
+/** Todas as contas do Lab. Só usa amostras de dentro do intervalo do trecho; o que falta sai como null, nunca zero. */
+export interface Serie { id: string; un: string; conf: string; /** µs a partir do começo do trecho */ t: number[]; v: (number | null)[]; perdidas?: number }
+export type TipoTrecho = 'abertura' | 'parada' | 'leitura' | 'interacao' | 'troca' | 'referencia' | 'evidencia';
+
+export const posto = (o: ArrayLike<number>, p: number) => (o.length ? o[Math.max(0, Math.min(o.length - 1, Math.ceil(p * o.length) - 1))] : NaN);
+const soma = (v: ArrayLike<number>) => { let s = 0; for (let i = 0; i < v.length; i++) s += v[i]; return s; };
+/** Um percentil só é informado com amostras suficientes para ele existir. */
+export const MIN = { p95: 20, p99: 100, corrente: 5 };
+
+export interface Dist { n: number; media: number; p50: number; p95: number | null; p99: number | null; pior: number }
+export function dist(v: number[]): Dist | null {
+  if (!v.length) return null; const o = Float64Array.from(v).sort();
+  return { n: o.length, media: soma(o) / o.length, p50: posto(o, 0.5), p95: o.length >= MIN.p95 ? posto(o, 0.95) : null, p99: o.length >= MIN.p99 ? posto(o, 0.99) : null, pior: o[o.length - 1] };
+}
+export function recorta(s: Serie | undefined, durUs: number): { t: number[]; v: (number | null)[] } {
+  const t: number[] = [], v: (number | null)[] = []; if (!s) return { t, v };
+  const i = s.t.map((x, k) => [x, s.v[k]] as const).filter(([x]) => x >= 0 && x <= durUs).sort((a, b) => a[0] - b[0]); for (const [x, y] of i) { t.push(x); v.push(y); }
+  return { t, v };
+}
+
+/** Um intervalo maior que isto é pausa: a tela não tinha o que mostrar. */
+export const PAUSA_MS = 100;
+export interface Cadencia extends Dist { porSegundo: number; perdidos: number | null; pausas: number }
+/**
+ * Cadência de uma sequência de quadros. Quadro perdido: buraco de até 100 ms no meio de um movimento, isto é, depois de pelo menos
+ * três quadros no ritmo da tela. Conteúdo que se atualiza mais devagar de propósito não conta como perda.
+ */
+export function cadencia(t: number[], durUs: number, periodoMs: number | null): Cadencia | null {
+  if (t.length < 2) return null;
+  const iv: number[] = []; for (let i = 1; i < t.length; i++) { const d = (t[i] - t[i - 1]) / 1000; if (d > 0.5) iv.push(d); }
+  const curtos = iv.filter((d) => d <= PAUSA_MS), d = dist(curtos.length ? curtos : iv); if (!d) return null;
+  let perdidos: number | null = null;
+  if (periodoMs) { perdidos = 0; let ritmo = 0; for (const x of iv) { if (x <= periodoMs * 1.5) { ritmo++; continue; } if (ritmo >= 3 && x <= PAUSA_MS) perdidos += Math.round(x / periodoMs) - 1; ritmo = 0; } }
+  return { ...d, porSegundo: (t.length / durUs) * 1e6, perdidos, pausas: iv.length - curtos.length };
+}
+
+export interface Resumo {
+  /** Três medidas diferentes: nunca somadas, trocadas nem usadas uma no lugar da outra. */
+  pagina: Cadencia | null; janela: Cadencia | null; apresentado: Cadencia | null;
+  janelaTotal: Dist | null; gpu: Dist | null; ateTela: Dist | null; foraDoPrazo: number | null;
+  engasgos: { quadros: number; doApp: number; doCompositor: number; outros: number; horaAproximada: number } | null;
+  tarefasLongas: number | null; quadrosLongos: number | null;
+  cpuPct: number | null; rssMax: number | null; pss: number | null; graficos: number | null;
+  potenciaW: number | null; energiaMWh: number | null; tempIni: number | null; tempFim: number | null; folgaIni: number | null; folgaFim: number | null; estadoMax: number | null;
+  /** Duração de cada evento marcado pela página: trocas de modo e gestos. */
+  marcas: Dist | null;
+  hz: number | null; aberturaMs: number | null; ateApresentarMs: number | null;
+  /** Amostras de cada fonte dentro do intervalo. */
+  cobertura: Record<string, number>; perdidas: Record<string, number>;
+}
+const num = (v: (number | null)[]) => v.filter((x): x is number => x != null && Number.isFinite(x));
+
+/** Energia no intervalo: cada corrente vale até a próxima leitura, com a última tensão conhecida. Só com leituras que cubram o trecho. */
+export function energia(i: { t: number[]; v: (number | null)[] }, u: { t: number[]; v: (number | null)[] }, durUs: number): { w: number; mwh: number } | null {
+  if (i.t.length < MIN.corrente || !u.t.length || i.t[0] > durUs * 0.25 || durUs - i.t[i.t.length - 1] > durUs * 0.35) return null;
+  let j = 0, us = 0, k = 0;
+  for (let x = 0; x < i.t.length; x++) { const a = i.v[x]; if (a == null) continue; while (k + 1 < u.t.length && u.t[k + 1] <= i.t[x]) k++; const mv = u.v[k]; if (mv == null) continue; const dt = (x + 1 < i.t.length ? i.t[x + 1] : durUs) - i.t[x]; j += (Math.abs(a) / 1e6) * (mv / 1e3) * dt; us += dt; }
+  if (!us) return null; const w = j / us; return { w, mwh: (w * durUs) / 3.6e6 };
+}
+
+export function resumir(series: Serie[], durUs: number): Resumo {
+  const por = new Map(series.map((s) => [s.id, s])), r = (id: string) => recorta(por.get(id), durUs), tem = (id: string) => por.has(id);
+  const hzs = num(r('tela.taxa').v), hz = hzs.length ? posto(Float64Array.from(hzs).sort(), 0.5) : null, T = hz ? 1000 / hz : null;
+  const cad = (id: string) => cadencia(r(id).t, durUs, T), ds = (id: string) => dist(num(r(id).v));
+  const folga = num(r('janela.folga_prazo').v), e = [r('engasgo'), r('engasgo.hora_aproximada')], tipos = e.flatMap((x) => num(x.v));
+  const cpu = r('cpu.lab'), nc = cpu.t.length, rss = num(r('mem.rss').v), en = energia(r('bateria.corrente'), r('bateria.tensao'), durUs), tb = num(r('bateria.temperatura').v), fo = num(r('termico.folga').v), es = num(r('termico.estado').v);
+  // Leituras feitas de propósito logo depois do trecho: fora do intervalo, com nome próprio.
+  const depois = (id: string) => num(por.get(id)?.v ?? [])[0] ?? null;
+  const conta = (id: string) => (tem(id) ? r(id).t.length : null), ult = <X,>(v: X[]) => (v.length ? v[v.length - 1] : null);
+  const m = r('pagina.marca'), ap = r('apresentado').t, aberturaMs = m.t.length ? m.v[0] : null, prim = m.t.length ? ap.find((x) => x > m.t[0]) : undefined;
+  const cobertura: Record<string, number> = {}, perdidas: Record<string, number> = {};
+  for (const s of series) { cobertura[s.id] = r(s.id).t.length; if (s.perdidas) perdidas[s.id] = s.perdidas; }
+  return {
+    pagina: cad('pagina.quadro'), janela: cad('janela.total'), apresentado: cad('apresentado'), janelaTotal: ds('janela.total'), gpu: ds('janela.gpu'), ateTela: ds('apresentado'),
+    foraDoPrazo: folga.length ? folga.filter((x) => x < 0).length : null,
+    engasgos: tem('engasgo') && tipos.length ? { quadros: tipos.length, doApp: tipos.filter((x) => x & 2).length, doCompositor: tipos.filter((x) => x & 1).length, outros: tipos.filter((x) => x & 4).length, horaAproximada: e[1].t.length } : null,
+    tarefasLongas: conta('pagina.tarefa_longa'), quadrosLongos: conta('pagina.quadro_longo'),
+    cpuPct: nc >= 2 && cpu.t[nc - 1] > cpu.t[0] ? (100 * (cpu.v[nc - 1]! - cpu.v[0]!)) / ((cpu.t[nc - 1] - cpu.t[0]) / 1000) : null, rssMax: rss.length ? Math.max(...rss) : null, pss: depois('mem.pss_depois'), graficos: depois('mem.graficos_depois'),
+    potenciaW: en?.w ?? null, energiaMWh: en?.mwh ?? null, tempIni: tb[0] ?? null, tempFim: ult(tb), folgaIni: fo[0] ?? null, folgaFim: ult(fo), estadoMax: es.length ? Math.max(...es) : null,
+    marcas: dist(num(m.v)), hz, aberturaMs, ateApresentarMs: prim != null && aberturaMs != null ? (prim - m.t[0]) / 1000 : null, cobertura, perdidas,
+  };
+}
+
+/** Curvas leves para o painel: o pior intervalo de cada faixa de tempo, para nenhum engasgo sumir na redução. O bruto fica no arquivo. */
+export type Curva = [number, number][];
+export function curvas(series: Serie[], durUs: number, faixas = 160): Record<string, Curva> {
+  const por = new Map(series.map((s) => [s.id, s])), c: Record<string, Curva> = {}, larg = durUs / faixas;
+  for (const [id, nome] of [['pagina.quadro', 'pagina'], ['janela.total', 'janela'], ['apresentado', 'apresentado']] as const) {
+    const { t } = recorta(por.get(id), durUs); if (t.length < 2) continue; const b = new Map<number, number>();
+    for (let i = 1; i < t.length; i++) { const k = Math.min(faixas - 1, Math.floor(t[i] / larg)); b.set(k, Math.max(b.get(k) ?? 0, (t[i] - t[i - 1]) / 1000)); }
+    c[nome] = [...b].sort((x, y) => x[0] - y[0]).map(([k, v]) => [((k + 0.5) * larg) / 1e6, Math.round(v * 100) / 100]);
+  }
+  const eng = recorta(por.get('engasgo'), durUs), en: Curva = []; eng.v.forEach((v, i) => { if (v) en.push([eng.t[i] / 1e6, v]); }); if (en.length) c.engasgo = en.slice(0, 400);
+  for (const [id, nome] of [['termico.folga', 'folga'], ['bateria.temperatura', 'temp'], ['mem.rss', 'rss']] as const) { const { t, v } = recorta(por.get(id), durUs); const p: Curva = []; t.forEach((x, i) => { if (v[i] != null) p.push([x / 1e6, v[i]!]); }); if (p.length) c[nome] = p.filter((_, i) => i % Math.ceil(p.length / 60) === 0); }
+  const a = recorta(por.get('bateria.corrente'), durUs), u = num(recorta(por.get('bateria.tensao'), durUs).v); if (a.t.length && u.length) { const p: Curva = []; a.t.forEach((x, i) => { if (a.v[i] != null) p.push([x / 1e6, Math.round((Math.abs(a.v[i]!) / 1e6) * (u[0] / 1e3) * 1000) / 1000]); }); c.potencia = p.filter((_, i) => i % Math.ceil(p.length / 60) === 0); }
+  return c;
+}
+
+/* ---------- Repetições ---------- */
+export interface Faixa { valores: number[]; min: number; max: number; meio: number }
+export function faixa(v: (number | null | undefined)[]): Faixa | null { const o = v.filter((x): x is number => x != null && Number.isFinite(x)); if (!o.length) return null; const s = [...o].sort((a, b) => a - b), m = s.length >> 1; return { valores: o, min: s[0], max: s[s.length - 1], meio: s.length % 2 ? s[m] : (s[m - 1] + s[m]) / 2 }; }
+/** Chance de as faixas de duas versões iguais saírem separadas só por acaso: 2 em C(a+b, a) ordens possíveis. Com 3 e 3, 1 em 10. */
+export function acaso(a: number, b: number): number { let c = 1; for (let i = 1; i <= a; i++) c = (c * (b + i)) / i; return Math.min(1, 2 / c); }
+export type Leitura = 'insuficiente' | 'sem' | 'observada';
+export const LEITURA: Record<Leitura, string> = { insuficiente: 'Repetições insuficientes para comparar', sem: 'Sem diferença observada: as faixas se sobrepõem', observada: 'Diferença observada, a confirmar com mais repetições' };
+/** Três repetições mostram variação, não provam superioridade: nunca há vencedora nem significância. */
+export function comparar(a: Faixa | null, b: Faixa | null): Leitura { if (!a || !b || a.valores.length < 3 || b.valores.length < 3) return 'insuficiente'; return a.max < b.min || b.max < a.min ? 'observada' : 'sem'; }
+
+/* ---------- Conferir a evidência ---------- */
+export interface LeituraCodigo { us: number; codigo: number | null }
+export interface Passo { ritmo: number; durUs: number; /** instantes (µs) e códigos que a página desenhou */ marcas: { us: number; codigo: number }[]; apresentados: number[]; janela: number; leituras?: LeituraCodigo[] }
+export type Veredito = 'corresponde' | 'nao' | 'inconclusivo';
+export interface Julgamento { veredito: Veredito; motivos: string[]; passos: { ritmo: number; atualizacoes: number; janela: number; apresentados: number; razao: number | null }[]; codigos: { lidos: number; validos: number; foraDeOrdem: number; desconhecidos: number; atrasoMinMs: number | null; atrasoMaxMs: number | null } }
+
+export function julgar(passos: Passo[]): Julgamento {
+  const mot: string[] = []; let v: Veredito = 'corresponde'; const pior = (x: Veredito, m: string) => { mot.push(m); if (x === 'nao' || v === 'corresponde') v = x; };
+  const linhas = passos.map((p) => { const s = p.durUs / 1e6, at = p.marcas.filter((m) => m.us >= 0 && m.us <= p.durUs).length / s, ap = p.apresentados.filter((x) => x >= 0 && x <= p.durUs).length / s; return { ritmo: p.ritmo, atualizacoes: at, janela: p.janela / s, apresentados: ap, razao: at > 0 ? ap / at : null }; });
+  for (const l of linhas) {
+    if (l.ritmo === 0) { if (l.apresentados > 2) pior('nao', `Com a página parada, ainda houve ${l.apresentados.toFixed(1).replace('.', ',')} apresentações por segundo.`); continue; }
+    if (l.atualizacoes < l.ritmo * 0.85) { pior('inconclusivo', `A página não sustentou ${l.ritmo} atualizações por segundo.`); continue; }
+    if (l.apresentados === 0) pior('inconclusivo', `Sem horários de apresentação a ${l.ritmo} por segundo.`); else if (Math.abs(l.razao! - 1) > 0.1) pior('nao', `A ${l.ritmo} atualizações por segundo, houve ${l.razao!.toFixed(2).replace('.', ',')} apresentações para cada mudança do conteúdo.`);
+  }
+  if (!linhas.some((l) => l.ritmo === 0) || !linhas.some((l) => l.ritmo > 0 && l.ritmo < 100)) pior('inconclusivo', 'Faltam a tela parada ou um ritmo mais lento que a tela.');
+  let lidos = 0, validos = 0, fora = 0, desc = 0, min = -Infinity, max = Infinity;
+  for (const p of passos) { let ant = -1; for (const r of p.leituras ?? []) { lidos++; if (r.codigo == null) continue; validos++; const i = p.marcas.findIndex((m) => m.codigo === r.codigo); if (i < 0) { desc++; continue; } if (i < ant) fora++; ant = Math.max(ant, i); max = Math.min(max, (r.us - p.marcas[i].us) / 1000); if (p.marcas[i + 1]) min = Math.max(min, (r.us - p.marcas[i + 1].us) / 1000); } }
+  if (lidos === 0 || validos < lidos * 0.8) pior('inconclusivo', 'Poucos códigos foram lidos na imagem da janela.'); else if (fora > validos * 0.02 || desc > validos * 0.02) pior('nao', 'Os códigos lidos na janela não seguem a sequência desenhada pela página.');
+  if (v === 'corresponde') mot.push('Os quadros apresentados acompanham o ritmo do conteúdo, param com ele, e os códigos lidos na janela seguem a sequência da página.');
+  return { veredito: v, motivos: mot, passos: linhas, codigos: { lidos, validos, foraDeOrdem: fora, desconhecidos: desc, atrasoMinMs: Number.isFinite(min) ? Math.max(0, min) : null, atrasoMaxMs: Number.isFinite(max) ? max : null } };
+}

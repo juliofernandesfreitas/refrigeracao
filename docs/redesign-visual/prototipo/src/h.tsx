@@ -37,7 +37,7 @@ export function PropH({ so = false }: { so?: boolean }) {
     const it = el.map((x, i) => { const [px, py] = tela.current!.onde(PONTOS[ck.current[i]] ?? [0, 0, 0], w, h); return { i, x, px, py, lw: x.offsetWidth, lh: x.offsetHeight }; }).sort((p, q) => p.px - q.px);
     const meio = Math.ceil(it.length / 2), topo = 88;
     // Letra grande em tela estreita: as duas colunas encolhem juntas o necessário para não se tocarem.
-    const maior = (v: typeof it) => Math.max(0, ...v.map((q) => q.lw)), ap = Math.min(1, (w - 28) / Math.max(1, maior(it.slice(0, meio)) + maior(it.slice(meio)))); it.forEach((q) => { q.lw *= ap; });
+    const maior = (v: typeof it) => Math.max(0, ...v.map((q) => q.lw)), ap = Math.min(1, (w - 28) / Math.max(1, maior(it.slice(0, meio)) + maior(it.slice(meio)))); it.forEach((q) => { q.lw *= ap; q.x.style.minHeight = `${48 / ap}px`; q.lh = q.x.offsetHeight * ap; });
     [it.slice(0, meio), it.slice(meio)].forEach((col, c) => col.sort((p, q) => p.py - q.py).forEach((q, n) => {
       const tx = c ? w - q.lw - 10 : 10, ty = topo + n * (q.lh + 6), ax = c ? tx + 16 + n * 9 : tx + q.lw - 16 - n * 9;
       q.x.style.transform = `translate(${tx}px,${ty}px) scale(${ap})`; ls[q.i]?.setAttribute('d', `M${q.px} ${q.py}L${ax} ${ty + q.lh}`); pts[q.i]?.setAttribute('cx', `${q.px}`); pts[q.i]?.setAttribute('cy', `${q.py}`);

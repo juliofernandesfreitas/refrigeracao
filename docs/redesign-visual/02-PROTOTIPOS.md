@@ -96,4 +96,4 @@ A1, A2, B, C1, C2 e D são da rodada 3, porque não mudaram. D e J se movem sem 
 ## Pendências
 
 - 120 FPS, consumo, leitura no sol, vibração e o 3D da H na placa de vídeo real: só no S25 Ultra.
-- Conferido de 360 px de largura para cima. O S25 Ultra tem 412 px, ou 384 px com o zoom da tela aumentado (a confirmar no aparelho).
+- Conferido de 360 px de largura para cima. No S25 Ultra do Júlio, a tela útil medida é de 360 × 780.

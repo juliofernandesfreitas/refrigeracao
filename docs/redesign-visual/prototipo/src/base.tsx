@@ -35,6 +35,9 @@ export let est: Estado = {
   posA: 3, nivelC: 2, pecaC: 'Sistema', vistosC: [], verificarC: null, foco: 'saEvap',
 };
 const ouvintes = new Set<() => void>();
+const INICIO = { ...est };
+/** Volta todas as telas ao estado de abertura, mantendo tema, letra e cenário. O Lab usa antes de cada ensaio. */
+export function zeraTelas() { guardados.clear(); const { luz, zoom, cen } = est; est = { ...INICIO, hora: new Date(), luz, zoom, cen }; reiniciaLeituras(); }
 export function muda(m: Partial<Estado>) { est = { ...est, ...m }; ouvintes.forEach((f) => f()); }
 export function useEstado(): Estado {
   const [, r] = useState(0);
@@ -147,6 +150,8 @@ export type Lida = ReturnType<typeof ler>;
 export interface Ponto { saEvap: number | null; saTotal: number | null; sr: number | null; pBaixa: number; pAlta: number }
 let hist: Ponto[] = [], chaveH = '', ultT = -1;
 const ponto = (L: Lida): Ponto => ({ saEvap: L.c.saEvap, saTotal: L.c.saTotal, sr: L.c.sr, pBaixa: L.l.pBaixa, pAlta: L.l.pAlta });
+/** Volta a sequência simulada ao começo: cada ensaio do Lab vê exatamente as mesmas leituras. */
+export function reiniciaLeituras() { chaveH = ''; muda({ tique: 0 }); }
 export function historico(e: Estado): Ponto[] {
   const k = e.cen + e.fluido;
   if (k !== chaveH) { chaveH = k; ultT = e.tique; hist = Array.from({ length: 60 }, (_, i) => ponto(ler({ ...e, tique: e.tique - 59 + i }, PARADO && i === 59))); }
@@ -348,7 +353,7 @@ export function Rola({ children }: { children: ComponentChildren }) {
     x.addEventListener('scroll', mede, { passive: true }); mede();
     return () => { o.disconnect(); x.removeEventListener('scroll', mede); };
   }, []);
-  useLayoutEffect(() => { const x = cx.current!, p = x.querySelector('.p'); if (p) x.style.background = getComputedStyle(p).backgroundColor; }, [luz, children]);
+  useLayoutEffect(() => { const x = cx.current!, p = x.querySelector('.p'); if (p) { const c = getComputedStyle(p); x.style.background = /^(rgba\(0, 0, 0, 0\)|transparent)$/.test(c.backgroundColor) ? c.getPropertyValue('--fundo') : c.backgroundColor; } }, [luz, children]);
   return <div class="rola" ref={cx}>{children}</div>;
 }
 

@@ -65,10 +65,13 @@ public class AparelhoPlugin extends Plugin {
         }
         PowerManager p = getActivity().getSystemService(PowerManager.class);
         r.put("economiaEnergia", p.isPowerSaveMode());
+        if (Build.VERSION.SDK_INT >= 29) r.put("termicoEstado", p.getCurrentThermalStatus());
+        if (Build.VERSION.SDK_INT >= 30) { float f = p.getThermalHeadroom(0); r.put("termicoFolga", Float.isNaN(f) ? JSObject.NULL : (Object) f); }
         Intent b = getContext().registerReceiver(null, new IntentFilter(Intent.ACTION_BATTERY_CHANGED));
         if (b != null) {
             int max = b.getIntExtra(BatteryManager.EXTRA_SCALE, -1), n = b.getIntExtra(BatteryManager.EXTRA_LEVEL, -1);
             r.put("bateriaPct", max > 0 && n >= 0 ? (Object) Math.round(100f * n / max) : JSObject.NULL);
+            int dt = b.getIntExtra(BatteryManager.EXTRA_TEMPERATURE, Integer.MIN_VALUE); if (dt != Integer.MIN_VALUE) r.put("tempBateria", dt / 10.0);
             r.put("carregando", b.getIntExtra(BatteryManager.EXTRA_PLUGGED, 0) != 0);
         }
         try { r.put("brilho", Settings.System.getInt(getContext().getContentResolver(), Settings.System.SCREEN_BRIGHTNESS)); r.put("brilhoAutomatico", Settings.System.getInt(getContext().getContentResolver(), Settings.System.SCREEN_BRIGHTNESS_MODE) == 1); }

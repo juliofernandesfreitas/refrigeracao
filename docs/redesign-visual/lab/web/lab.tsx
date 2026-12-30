@@ -2,11 +2,13 @@
 import { render, type ComponentChildren } from 'preact';
 import { useEffect, useMemo, useRef, useState } from 'preact/hooks';
 import { est, faixaLetra, muda, useEstado, type Cenario } from '../../prototipo/src/base';
-import { CENAS, CENA_TESTE, type Cena } from './cenas';
+import { CAMPO, CENAS, CENA_TESTE, type Cena } from './cenas';
 import { conferir } from './conferidor';
 import { ETIQ, evidencias, montar, type Etiqueta, type Item } from './metricas';
 import { sondarPagina } from './pagina';
-import { aparelho, metricas, msg, nativo, relatorio, type Arquivo, type Bruto, type Info } from './ponte';
+import { aparelho, metricas, msg, nativo, relatorio, type Bruto, type Info } from './ponte';
+import { Escolha, Exportar, K, Pagina, Selo, carimbo, grava, le, type Guardado } from './pecas';
+import { Medir, pararEnsaio } from './medir';
 import { fmtV, novo, textoAvaliacao, textoDisponibilidade, textoLayout, textoNavegacao, type LinhaLayout, type Nota, type Relatorio } from './relatorio';
 import './lab.css';
 
@@ -17,40 +19,6 @@ const quadros = () => new Promise((r) => requestAnimationFrame(() => requestAnim
 const nomeCena = (id: string) => CENAS.find((c) => c.id === id)?.nome ?? id;
 const rot = (c: Cena) => (c.grupo === 'versoes' ? `${c.id.toUpperCase()}, ${c.nome}` : c.nome);
 const CENS: [Cenario, string][] = [['desvio', 'Com desvios'], ['faixa', 'Dentro das faixas'], ['sinal', 'Sem sinal']];
-
-/* ---------- Guardado no próprio Lab ---------- */
-const le = <T,>(k: string, v: T): T => { try { return JSON.parse(localStorage.getItem(k) ?? '') as T; } catch { return v; } };
-const grava = (k: string, v: unknown) => { try { localStorage.setItem(k, JSON.stringify(v)); } catch { /* vale até fechar */ } };
-const K = { notas: 'lab.notas.v1', arquivos: 'lab.arquivos.v1', painel: 'lab.painel.v1' };
-
-/* ---------- Relatórios ---------- */
-const carimbo = () => new Date().toLocaleString('sv').replace(/[: ]/g, '-');
-async function salvar(tipo: string, r: Relatorio, texto: string): Promise<Arquivo[]> {
-  const b = `lab-${tipo}-${carimbo()}`;
-  const a = [await relatorio.salvar({ nome: `${b}.json`, mime: 'application/json', texto: JSON.stringify(r, null, 1) }), await relatorio.salvar({ nome: `${b}.txt`, mime: 'text/plain', texto })];
-  grava(K.arquivos, [{ tipo, quando: r.quando, arquivos: a }, ...le<Guardado[]>(K.arquivos, [])].slice(0, 20));
-  return a;
-}
-interface Guardado { tipo: string; quando: string; arquivos: Arquivo[] }
-
-/** Salva em Downloads e, se pedido, abre o envio do Android. Todo erro aparece na tela. */
-function Exportar({ tipo, faz }: { tipo: string; faz: () => [Relatorio, string] }) {
-  const [s, setS] = useState(''), [ocupado, setO] = useState(false);
-  const vai = async (enviar: boolean) => {
-    setO(true); setS('');
-    try { const [r, t] = faz(), a = await salvar(tipo, r, t); setS(`Salvo em ${a[0].onde}`); if (enviar) await relatorio.compartilhar({ uris: a.map((x) => x.uri) }); } catch (e) { setS(msg(e)); }
-    setO(false);
-  };
-  const copia = async () => { const [, t] = faz(); try { await navigator.clipboard.writeText(t); setS('Resumo copiado'); } catch { setS('O Android não deixou copiar. Use Salvar.'); } };
-  return <div class="lab-exp"><button class="lab-forte" disabled={ocupado} onClick={() => vai(true)}>Salvar e enviar</button><button disabled={ocupado} onClick={() => vai(false)}>Só salvar</button><button onClick={copia}>Copiar resumo</button>{s && <p role="status">{s}</p>}</div>;
-}
-
-/* ---------- Peças ---------- */
-const Pagina = ({ titulo, voltar, children }: { titulo: string; voltar?: () => void; children: ComponentChildren }) => (
-  <main class="lab-pg"><header>{voltar && <button class="lab-volta" onClick={voltar} aria-label="Voltar"><svg viewBox="0 0 24 24" width="26" height="26" aria-hidden="true"><path d="M15 5l-7 7 7 7" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" /></svg></button>}<h1>{titulo}</h1></header>{children}</main>
-);
-const Escolha = <T extends string | number>({ nome, ops, v, muda: m }: { nome: string; ops: [T, string][]; v: T; muda: (v: T) => void }) => <div class="lab-esc" role="group" aria-label={nome}><span>{nome}</span><div>{ops.map(([k, n]) => <button aria-pressed={k === v} onClick={() => m(k)}>{n}</button>)}</div></div>;
-const Selo = ({ e }: { e: Etiqueta }) => <span class={`lab-selo e-${e}`}>{ETIQ[e][0]}</span>;
 
 function Condicoes({ letra, setLetra, sistema }: { letra: number; setLetra: (n: number) => void; sistema: number }) {
   const e = useEstado();
@@ -94,7 +62,7 @@ function Layout({ voltar, info, lerInfo }: { voltar: () => void; info: Info | nu
   const [quais, setQ] = useState<'versoes' | 'todas'>('versoes'), [ori, setOri] = useState<'atual' | 'duas'>('atual'), [andando, setA] = useState<{ c: Cena; i: number; n: number } | null>(null), [res, setR] = useState<LinhaLayout[] | null>(null), [erro, setE] = useState(''), palco = useRef<HTMLDivElement>(null), para = useRef(false);
   useEffect(() => () => { para.current = true; aparelho.orientar({ modo: 'livre' }).catch(() => {}); }, []);
   const roda = async () => {
-    const antes = estadoAtual(), cenas = CENAS.filter((c) => c.id !== 'modos' && c.id !== 'minha' && (quais === 'todas' || c.grupo === 'versoes')), sis = Math.min(1.3, Number((await lerInfo())?.escalaLetra ?? 1)), letras = [...new Set([sis, 1, 1.15, 1.3])], oris = ori === 'duas' ? (['retrato', 'paisagem'] as const) : (['atual'] as const);
+    const antes = estadoAtual(), cenas = CENAS.filter((c) => c.id !== 'modos' && c.id !== 'minha' && (quais === 'todas' || c.grupo === 'versoes')), sis = Math.min(1.3, Number((await lerInfo())?.escalaLetra ?? 1)), letras = [...new Set([sis, 1, 1.15, 1.3].map((z) => Math.round(z * 100) / 100))], oris = ori === 'duas' ? (['retrato', 'paisagem'] as const) : (['atual'] as const);
     const n = cenas.length * letras.length * 2 * oris.length, out: LinhaLayout[] = []; let i = 0; para.current = false; setE('');
     try {
       await aparelho.telaAcesa({ ligar: true }).catch(() => {});
@@ -102,8 +70,8 @@ function Layout({ voltar, info, lerInfo }: { voltar: () => void; info: Info | nu
         if (o !== 'atual') { await aparelho.orientar({ modo: o }); await espera(1200); const deitada = innerWidth > innerHeight; if (deitada !== (o === 'paisagem')) { setE(`O Android não girou a tela para ${o}; essa parte não foi conferida.`); continue; } }
         for (const c of cenas) for (const luz of ['claro', 'escuro'] as const) for (const z of letras) {
           if (para.current) throw new Error('Conferência interrompida');
-          c.antes?.(); muda({ luz, zoom: z }); setA({ c, i: ++i, n }); await quadros(); await espera(c.id === 'h' ? 700 : 260);
-          const raiz = palco.current?.querySelector('.lz'); if (raiz) out.push({ cena: c.id, nome: rot(c), tema: luz, letra: z, orientacao: innerWidth > innerHeight ? 'paisagem' : 'retrato', largura: innerWidth, altura: innerHeight, ...conferir(raiz) });
+          c.antes?.(); muda({ luz, zoom: z }); setA({ c, i: ++i, n }); await quadros(); await espera(/^h$|sup-2/.test(c.id) ? 700 : 420);
+          const raiz = palco.current?.querySelector('.lz'); if (raiz) out.push({ cena: c.id, nome: rot(c), tema: luz, letra: z, orientacao: innerWidth > innerHeight ? 'paisagem' : 'retrato', largura: innerWidth, altura: innerHeight, ...conferir(raiz, CAMPO) });
         }
       }
     } catch (x) { setE(msg(x)); }
@@ -118,7 +86,7 @@ function Layout({ voltar, info, lerInfo }: { voltar: () => void; info: Info | nu
     <div class="lab-exp"><button class="lab-forte" onClick={roda}>{res ? 'Conferir de novo' : 'Começar'}</button></div>{erro && <p role="status" class="lab-erro">{erro}</p>}
     {res && <><h2>{res.length === 0 ? 'Nada conferido' : ruins.length === 0 ? `Nenhum texto sobreposto ou cortado em ${res.length} telas` : `${ruins.length} de ${res.length} telas com problema`}</h2>
       <ul class="lab-lin">{ruins.map((x) => <li><strong>{x.nome}</strong><span>{x.tema}, letra {Math.round(x.letra * 100)}%, {x.orientacao}, {x.largura} × {x.altura}</span>{x.sobrepostos.map((s) => <span>Sobreposto: {s}</span>)}{x.cortados.map((s) => <span>Cortado: {s}</span>)}</li>)}</ul>
-      {alvos.size > 0 && <p class="lab-nota">Telas com algum botão menor que 44 px: {[...alvos].join('; ')}. A lista completa vai no relatório.</p>}
+      {alvos.size > 0 && <p class="lab-nota">Telas com algum alvo menor que 48 dp, ou 56 dp nas ações de campo: {[...alvos].join('; ')}. A lista completa vai no relatório.</p>}
       <p class="lab-nota">O conferidor não julga beleza nem leitura ao sol: para isso, use Avaliar.</p>
       {res.length > 0 && <Exportar tipo="layout" faz={() => { const r = novo('layout', info, res); return [r, textoLayout(r, res)]; }} />}</>}
   </Pagina>;
@@ -162,7 +130,7 @@ function Painel({ voltar, lerInfo }: { voltar: () => void; lerInfo: () => Promis
   if (fase === 'quadros') return <div class="lab-cena"><div class="lab-palco"><CENA_TESTE.El ir={() => {}} /></div><div class="lab-anda" role="status"><b class="lab-tempo" style={{ animationDuration: `${SEG + 1.5}s` }} /><span>Testando as métricas. Não toque na tela.</span></div></div>;
   const itens = res ? montar(res.bruto) : [], ev = res ? evidencias(res.bruto) : null, faz = (): [Relatorio, string] => { const r = novo('disponibilidade', res!.info, { quando: res!.quando, itens, evidencias: ev, bruto: res!.bruto }); return [r, textoDisponibilidade(r, itens, res!.bruto)]; };
   return <Pagina titulo="Painel de métricas" voltar={voltar}>
-    <p>Pergunta ao seu celular, por {SEG} segundos, quais medições ele responde de verdade. Não mede o desempenho das versões: isso virá na fase 3.</p>
+    <p>Pergunta ao seu celular, por {SEG} segundos, quais medições ele responde de verdade. Para medir as versões, use Testes de desempenho.</p>
     <div class="lab-exp"><button class="lab-forte" disabled={!!fase} onClick={testar}>{res ? 'Testar de novo' : 'Testar as métricas'}</button>{res && <button disabled={!!fase} onClick={rastrear}>{fase === 'rastro' ? 'Gravando o rastro, até 90 s' : 'Testar o rastro'}</button>}</div>{erro && <p role="status" class="lab-erro">{erro}</p>}
     {ev && res && <>
       <h2>O quadro chega mesmo à tela?</h2><ol class="lab-ev">{ev.linhas.map((x) => <li class={x.porSegundo == null ? 'nao' : ''}><strong>{x.nome}</strong><b>{x.porSegundo == null ? 'sem resposta' : fmtV(Math.round(x.porSegundo * 10) / 10)}</b><span>{x.porSegundo == null ? x.texto : `por segundo, ${x.texto}`}</span></li>)}</ol><p>{ev.conclusao}</p>
@@ -186,7 +154,7 @@ function Lab() {
   const e = useEstado(), [tela, setTela] = useState<Tela>('inicio'), [cena, setCena] = useState('a1'), [info, setInfo] = useState<Info | null>(null), [letra, setLetra] = useState(0), [nav, setNav] = useState<Nav>(NAV0), veio = useRef<Tela>('inicio'), telaR = useRef(tela); telaR.current = tela;
   const lerInfo = async () => { try { const i = await aparelho.info(); setInfo(i); return i; } catch { return null; } };
   const sistema = Number(info?.escalaLetra ?? 1);
-  useEffect(() => { muda({ zoom: letra || Math.min(1.3, Math.max(1, sistema)) }); }, [letra, sistema, tela]);
+  useEffect(() => { if (tela !== 'medir') muda({ zoom: letra || Math.min(1.3, Math.max(1, sistema)) }); }, [letra, sistema, tela]);
   useEffect(() => { lerInfo().then((i) => { if (i?.temaEscuro) muda({ luz: 'escuro' }); }); G.__labPronto = true; }, []);
   useEffect(() => { if (tela !== 'cena') aparelho.barras({ fundoEscuro: e.luz === 'escuro' }).catch(() => {}); }, [tela, e.luz]);
   // Tudo o que o Android faz com o Lab é percebido aqui; o estado das telas precisa sobreviver.
@@ -202,6 +170,7 @@ function Lab() {
   useEffect(() => {
     G.__labVoltar = () => {
       const conta = () => setNav((n) => ({ ...n, voltar: n.voltar + 1 }));
+      if (pararEnsaio()) return true;
       if (fechaMenu) { fechaMenu(); conta(); return true; }
       if (document.querySelector('.fo-fundo')) { history.back(); conta(); return true; }
       if (telaR.current !== 'inicio') { sair(); conta(); return true; }
@@ -213,12 +182,12 @@ function Lab() {
   const corpo = tela === 'cena' ? <VerCena id={cena} ir={setCena} sair={sair} cond={cond} info={info} />
     : tela === 'layout' ? <Layout voltar={volta} info={info} lerInfo={lerInfo} /> : tela === 'navegacao' ? <Navegacao voltar={volta} info={info} nav={nav} abrir={() => abre('c2', 'navegacao')} />
       : tela === 'painel' ? <Painel voltar={volta} lerInfo={lerInfo} /> : tela === 'relatorios' ? <Relatorios voltar={volta} info={info} />
-        : tela === 'medir' ? <Pagina titulo="Testes de desempenho" voltar={volta}><p>Ainda não existem. Eles dependem do resultado do painel de métricas neste celular e da sua autorização para a fase 3.</p><div class="lab-exp"><button class="lab-forte" onClick={() => setTela('painel')}>Abrir o painel</button></div></Pagina>
+        : tela === 'medir' ? <Medir voltar={volta} info={info} lerInfo={lerInfo} letra={letra || Math.min(1.3, Math.max(1, sistema))} />
           : <Pagina titulo="Refrigeração Lab"><p class="lab-ab">Aplicativo de teste, separado do oficial. Todas as leituras são simuladas.</p>
             <h2>Conferir o celular</h2><div class="lab-menuini">
-              <button class="lab-1" onClick={() => setTela('painel')}><strong>Painel de métricas</strong><span>O que este celular consegue medir</span></button><button onClick={() => setTela('layout')}><strong>Conferir layout</strong><span>Texto sobreposto, cortado e botão pequeno</span></button>
+              <button class="lab-1" onClick={() => setTela('medir')}><strong>Testes de desempenho</strong><span>Medir, continuar um teste e comparar versões</span></button><button onClick={() => setTela('painel')}><strong>Painel de métricas</strong><span>O que este celular consegue medir</span></button><button onClick={() => setTela('layout')}><strong>Conferir layout</strong><span>Texto sobreposto, cortado e botão pequeno</span></button>
               <button onClick={() => setTela('navegacao')}><strong>Navegação do Android</strong><span>Voltar, girar, sair, dividir a tela</span></button><button onClick={() => setTela('relatorios')}><strong>Relatórios</strong><span>Avaliações e arquivos salvos</span></button>
-              <button class="lab-off" onClick={() => setTela('medir')}><strong>Testes de desempenho</strong><span>Fase 3, ainda não disponível</span></button></div>
+              </div>
             <h2>Avaliar em tela cheia</h2>{cond}<div class="lab-vers">{CENAS.filter((c) => !c.soConferir).map((c) => <button class={c.grupo === 'versoes' ? '' : 'larga'} onClick={() => abre(c.id)}>{c.grupo === 'versoes' && <b>{c.id.toUpperCase()}</b>}<span>{c.nome}</span></button>)}</div>
             <p class="lab-nota">Lab {String(info?.labVersao ?? 'fora do APK')}{info?.labCommit ? `, ${info.labCommit}` : ''}. Página {innerWidth} × {innerHeight} px.</p></Pagina>;
   return <div class={`lab lz${faixaLetra(tela === 'cena' ? 1 : e.zoom)}`} data-luz={e.luz}>{corpo}</div>;

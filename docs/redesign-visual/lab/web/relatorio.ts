@@ -4,7 +4,7 @@ import type { Achados } from './conferidor';
 import type { Bruto, Info } from './ponte';
 
 export const ESQUEMA = 'refrigeracao-lab/1';
-export type Tipo = 'disponibilidade' | 'layout' | 'avaliacao' | 'navegacao';
+export type Tipo = 'disponibilidade' | 'layout' | 'avaliacao' | 'navegacao' | 'ensaio';
 export interface Relatorio { esquema: string; tipo: Tipo; quando: string; aparelho: Info | null; pagina: Record<string, unknown>; dados: unknown }
 export interface LinhaLayout extends Achados { cena: string; nome: string; tema: string; letra: number; orientacao: string; largura: number; altura: number }
 export interface Nota { nota: number | null; problemas: string[]; texto: string }
@@ -31,7 +31,7 @@ export function textoLayout(r: Relatorio, linhas: LinhaLayout[]): string {
   l.push(`${linhas.length} telas conferidas, ${ruins.length} com texto sobreposto ou cortado.`, '');
   for (const x of ruins) l.push(`${x.nome}, ${x.tema}, letra ${Math.round(x.letra * 100)}%, ${x.orientacao}, ${x.largura} x ${x.altura}`, ...x.sobrepostos.map((s) => `- sobreposto: ${s}`), ...x.cortados.map((s) => `- cortado: ${s}`));
   const alvos = new Map<string, Set<string>>(); linhas.forEach((x) => x.alvos.forEach((a) => (alvos.get(x.nome) ?? alvos.set(x.nome, new Set()).get(x.nome)!).add(a)));
-  if (alvos.size) l.push('', 'Alvos de toque com menos de 44 px', ...[...alvos].map(([n, s]) => `- ${n}: ${[...s].join('; ')}`));
+  if (alvos.size) l.push('', 'Alvos de toque menores que 48 dp (56 dp nas ações de campo)', ...[...alvos].map(([n, s]) => `- ${n}: ${[...s].join('; ')}`));
   return l.join('\n');
 }
 export function textoAvaliacao(r: Relatorio, notas: Record<string, Nota>, nome: (id: string) => string): string {
