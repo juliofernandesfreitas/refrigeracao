@@ -1,6 +1,7 @@
 /** Proposta A, Bancada: o celular é um instrumento só. Mostrador duplo e chave giratória. */
 import { useRef, useState } from 'preact/hooks';
-import { Aviso, Forma, Ic, Janelas, LOCAL, Num, fluido, fmt, fmtP, ler, muda, noLugar, pressaoSaturacao, psig, psigPara, rotUn, sitTxt, useEstado, type Grandeza, type Janela, type Lida, type NomeIc } from './base';
+import { PainelDigital } from './a2';
+import { Aviso, Forma, Ic, Janelas, LOCAL, Num, Troca, fluido, fmt, fmtP, ler, muda, noLugar, pressaoSaturacao, psig, psigPara, rotUn, sitTxt, useEstado, type Grandeza, type Janela, type Lida, type NomeIc } from './base';
 import type { UnidadePressao } from '../../../../src/core/unidades';
 
 const POS: { nome: string; ic: NomeIc }[] = [
@@ -100,23 +101,24 @@ function Medir({ L, abrir }: { L: Lida; abrir: (j: Janela) => void }) {
   );
 }
 
-export function PropA() {
+export function PropA({ digital = false, aoTrocar }: { digital?: boolean; aoTrocar?: () => void }) {
   const e = useEstado(), L = ler(e);
   const [j, abrir] = useState<Janela>(null);
-  const [pos, setPos] = useState(3);
+  const pos = e.posA, setPos = (n: number) => muda({ posA: n });
   const [giro, setGiro] = useState<number | null>(null);
   const ini = useRef({ x: 0, on: false, arrastou: false });
   const vai = (i: number) => { const n = Math.max(0, Math.min(POS.length - 1, i)); if (n !== pos) navigator.vibrate?.(9); setPos(n); };
   const fim = () => { if (!ini.current.on) return; ini.current.on = false; if (giro != null) vai(pos - Math.round(giro / PASSO)); setGiro(null); };
   return (
-    <div class={`p pa${L.semSinal ? ' sem-sinal' : ''}`} data-luz={e.luz}>
+    <div class={`p pa${digital ? ' pdig' : ''}${L.semSinal ? ' sem-sinal' : ''}`} data-luz={e.luz}>
       <header class="a-topo">
         <button class="a-fluido" onClick={() => abrir({ t: 'fluido' })}><strong>{fluido(e.fluido).rotulo}</strong><span>{LOCAL}</span></button>
         <button class="a-bt" onClick={() => abrir({ t: 'busca' })}><Ic n="lupa" />Funções</button>
       </header>
       <div class="a-placa"><Aviso lida={L} /></div>
+      <Troca ops={['Analógico', 'Digital']} i={digital ? 1 : 0} aoTrocar={aoTrocar} />
       <main class="a-corpo">
-        {pos === 3 ? <Medir L={L} abrir={abrir} /> : (
+        {pos === 3 ? (digital ? <PainelDigital L={L} abrir={abrir} /> : <Medir L={L} abrir={abrir} />) : (
           <div class="a-lista"><h2>{POS[pos].nome}</h2>
             {noLugar('a', POS[pos].nome).map((f) => <button onClick={() => abrir({ t: 'funcao', f })}><i />{f.nome}<Ic n="direita" t={20} /></button>)}
           </div>

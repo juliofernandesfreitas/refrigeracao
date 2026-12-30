@@ -1,14 +1,13 @@
 /** Proposta C, Supervisório: a planta do sistema é o menu. Cinza calmo; cor viva só no que saiu da faixa. */
 import { useRef, useState } from 'preact/hooks';
-import { Aviso, Forma, Ic, Janelas, LOCAL, Num, faixaTxt, fluido, fmt, fmtP, ler, muda, noLugar, rotUn, sitTxt, useEstado, type Grandeza, type Janela, type Lida, type NomeIc } from './base';
+import { Aviso, Forma, Ic, Janelas, LOCAL, Num, Troca, fluido, fmt, fmtP, ler, muda, noLugar, rotUn, sitTxt, useEstado, type Grandeza, type Janela, type Lida, type NomeIc, type Peca } from './base';
 
-type Peca = 'Condensador' | 'Compressor' | 'Linha de líquido' | 'Válvula de expansão' | 'Câmara' | 'Linha de sucção' | 'Sistema';
-const DADOS: Record<Peca, string[]> = {
+export const DADOS: Record<Peca, string[]> = {
   Condensador: ['pAlta', 'tBolha', 'tExterno', 'ctoa'], Compressor: ['pBaixa', 'pAlta', 'tSuccao', 'tDescarga'], 'Linha de líquido': ['tLiquido', 'tBolha', 'sr'],
   'Válvula de expansão': ['saEvap', 'tSaidaEvap', 'tEvap'], Câmara: ['tCamara', 'tEvap', 'dtd', 'saEvap'], 'Linha de sucção': ['pBaixa', 'tSuccao', 'saTotal'],
   Sistema: ['saEvap', 'saTotal', 'sr', 'dtd', 'ctoa'],
 };
-const EQUIP = [['Câmara 1, resfriados', 'Leitura simulada em andamento'], ['Câmara 2, congelados', 'Sem instrumento conectado'], ['Expositor de bebidas', 'Sem instrumento conectado'], ['Adega do restaurante', 'Sem instrumento conectado']];
+export const EQUIP = [['Câmara 1, resfriados', 'Leitura simulada em andamento'], ['Câmara 2, congelados', 'Sem instrumento conectado'], ['Expositor de bebidas', 'Sem instrumento conectado'], ['Adega do restaurante', 'Sem instrumento conectado']];
 
 const ZIG = (x: number, y: number, n: number, p: number, h: number) => `M${x} ${y}` + Array.from({ length: n }, (_, i) => `l${p / 2} ${i % 2 ? -h : h}l${p / 2} 0`).join('');
 
@@ -54,14 +53,13 @@ function Barra({ g, abrir }: { g: Grandeza; abrir: (j: Janela) => void }) {
   );
 }
 
-export function PropC() {
+export function PropC({ aoTrocar }: { aoTrocar?: () => void }) {
   const e = useEstado(), L = ler(e), { g } = L;
   const [j, abrir] = useState<Janela>(null);
-  const [nivel, setNivel] = useState<1 | 2 | 3>(2);
-  const [peca, setPeca] = useState<Peca>('Sistema');
+  const nivel = e.nivelC, setNivel = (n: 1 | 2 | 3) => muda({ nivelC: n }), peca = e.pecaC;
   const [esq, setEsq] = useState(false);
-  const [vistos, setVistos] = useState<string[]>([]);
-  const ir = (p: Peca) => { setPeca(p); setNivel(3); };
+  const vistos = e.vistosC, setVistos = (v: string[]) => muda({ vistosC: v });
+  const ir = (p: Peca) => muda({ pecaC: p, nivelC: 3 });
   const fila = L.fora.filter((x) => !vistos.includes(x.id + x.sit)), a = fila[0];
   const x0 = useRef(0), arr = useRef(false);
   const rec = () => { if (a) setVistos([...vistos, a.id + a.sit]); };
@@ -73,7 +71,7 @@ export function PropC() {
           <button class="c-al-t" onClick={() => { if (!arr.current) abrir({ t: 'valor', id: a.id }); }}><Forma sit={a.sit} /><span><strong>{a.nome}</strong><span>{fmt(a.valor)} K, {sitTxt(a)}. {fila.length > 1 ? `Mais ${fila.length - 1} na fila` : 'Último da fila'}</span></span></button>
           <button class="c-rec" onClick={rec}>Ciente</button></> : <p><strong>{L.fora.length ? `${L.fora.length} fora da faixa, todos com ciência` : 'Nenhuma das 5 avaliações fora da faixa'}</strong><span>Perfil Câmara fria de resfriados, VET</span></p>}
       </div>
-      <div class="c-trilha"><button onClick={() => setNivel(1)}>Equipamentos</button><Ic n="direita" t={16} /><button onClick={() => setNivel(2)} aria-current={nivel === 2 ? 'page' : undefined} disabled={nivel === 1}>Câmara 1</button>{nivel === 3 && <><Ic n="direita" t={16} /><span>{peca}</span></>}</div>
+      <div class="c-trilha"><button onClick={() => setNivel(1)}>Equipamentos</button><Ic n="direita" t={16} /><button onClick={() => setNivel(2)} aria-current={nivel === 2 ? 'page' : undefined} disabled={nivel === 1}>Câmara 1</button>{nivel === 3 && <><Ic n="direita" t={16} /><span>{peca}</span></>}<Troca ops={['Clássico', 'Avançado']} i={0} aoTrocar={aoTrocar} /></div>
       <main class="c-corpo">
         <div class="c-tela" key={nivel + peca} data-n={nivel}>
           {nivel === 1 && <>

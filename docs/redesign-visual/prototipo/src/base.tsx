@@ -2,7 +2,7 @@
  * Base comum dos quatro protótipos: dados simulados, contas (as do núcleo do app, só importadas), estado,
  * lista de funções e janelas. Nada aqui altera src/: o núcleo é apenas lido.
  */
-import type { ComponentChildren } from 'preact';
+import type { ComponentChildren, ComponentType } from 'preact';
 import { useEffect, useRef, useState } from 'preact/hooks';
 import { PERFIS_PADRAO, type Faixa } from '../../../../src/core/perfis';
 import { classificar, diagnosticar, type Leituras } from '../../../../src/core/diagnostico';
@@ -15,13 +15,17 @@ export type Cenario = 'desvio' | 'faixa' | 'sinal';
 export type Luz = 'claro' | 'escuro';
 
 /* ---------- Estado compartilhado: as quatro propostas sempre mostram a mesma leitura ---------- */
-export interface Estado { cen: Cenario; fluido: string; unidade: UnidadePressao; luz: Luz; hold: boolean; toques: number; tique: number; hora: Date }
+export interface Estado { cen: Cenario; fluido: string; unidade: UnidadePressao; luz: Luz; hold: boolean; toques: number; tique: number; hora: Date;
+  /** Onde a pessoa está: vale para as duas versões da mesma identidade (A1 e A2, C1 e C2). */
+  posA: number; nivelC: 1 | 2 | 3; pecaC: Peca; vistosC: string[]; verificarC: string | null }
+export type Peca = 'Condensador' | 'Compressor' | 'Linha de líquido' | 'Válvula de expansão' | 'Câmara' | 'Linha de sucção' | 'Sistema';
 const q = new URLSearchParams(location.search);
 /** ?parado: leitura fixa, para captura de tela e conferência dos números. */
 export const PARADO = q.has('parado');
 export let est: Estado = {
   cen: (q.get('cen') as Cenario) || 'desvio', fluido: 'R404A', unidade: 'psig', luz: (q.get('luz') as Luz) || 'claro',
   hold: false, toques: 0, tique: 0, hora: new Date(),
+  posA: 3, nivelC: 2, pecaC: 'Sistema', vistosC: [], verificarC: null,
 };
 const ouvintes = new Set<() => void>();
 export function muda(m: Partial<Estado>) { est = { ...est, ...m }; ouvintes.forEach((f) => f()); }
@@ -73,10 +77,11 @@ function pressaoDaCondensacao(id: string, t: number): number | null {
 
 const S = (e: ReturnType<typeof classificar>): Sit => (e === 'alto' ? 'acima' : e === 'baixo' ? 'abaixo' : e === 'normal' ? 'dentro' : null);
 
-export function ler(e: Estado) {
+/** Leituras de um instante. `parada` tira a oscilação simulada. */
+export function ler(e: Estado, parada = PARADO) {
   const caso = CASOS[e.cen === 'sinal' ? 'desvio' : e.cen];
   // Oscilação simulada, pequena e repetível: não vem de nenhum aparelho.
-  const n = (k: number, amp: number) => (PARADO ? 0 : amp * (0.6 * Math.sin(e.tique * 0.7 + k) + 0.4 * Math.sin(e.tique * 0.23 + 2 * k)));
+  const n = (k: number, amp: number) => (parada ? 0 : amp * (0.6 * Math.sin(e.tique * 0.7 + k) + 0.4 * Math.sin(e.tique * 0.23 + 2 * k)));
   const r1 = (x: number) => Math.round(x * 10) / 10;
   const l: Leituras = {
     ...caso, fluido: e.fluido, unidade: 'psig', altitude: 0, compressor: 'hermetico_refrig',
@@ -120,6 +125,17 @@ export function ler(e: Estado) {
   return { l, c, g, d, alvoBaixa, alvoAlta, semSinal: e.cen === 'sinal', fora: ['saEvap', 'saTotal', 'sr', 'dtd', 'ctoa'].map((k) => g[k]).filter((x) => x.sit === 'acima' || x.sit === 'abaixo') };
 }
 export type Lida = ReturnType<typeof ler>;
+
+/** Último minuto da leitura simulada, um ponto por segundo. Refeito quando o caso ou o fluido muda. */
+export interface Ponto { saEvap: number | null; saTotal: number | null; sr: number | null; pBaixa: number; pAlta: number }
+let hist: Ponto[] = [], chaveH = '', ultT = -1;
+const ponto = (L: Lida): Ponto => ({ saEvap: L.c.saEvap, saTotal: L.c.saTotal, sr: L.c.sr, pBaixa: L.l.pBaixa, pAlta: L.l.pAlta });
+export function historico(e: Estado): Ponto[] {
+  const k = e.cen + e.fluido;
+  if (k !== chaveH) { chaveH = k; ultT = e.tique; hist = Array.from({ length: 60 }, (_, i) => ponto(ler({ ...e, tique: e.tique - 59 + i }, PARADO && i === 59))); }
+  else if (e.tique !== ultT) { ultT = e.tique; hist = [...hist.slice(1), ponto(ler(e))]; }
+  return hist;
+}
 export const horaTxt = (d: Date) => d.toLocaleTimeString('pt-BR');
 
 /* ---------- Funções do app: todas têm lugar nas quatro propostas ---------- */
@@ -168,7 +184,7 @@ export const noLugar = (p: Letra, onde: string) => FUNCOES.filter((f) => f[p] ==
 const limpo = (s: string) => s.normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase();
 
 /* ---------- Janelas ---------- */
-export type Janela = { t: 'busca' } | { t: 'fluido' } | { t: 'valor'; id: string } | { t: 'funcao'; f: Funcao } | null;
+export type Janela = { t: 'busca' } | { t: 'fluido' } | { t: 'valor'; id: string } | { t: 'funcao'; f: Funcao } | { t: 'livre'; titulo: string; Corpo: ComponentType<{ abrir: (j: Janela) => void }> } | null;
 
 /** Voltar do Android fecha a janela em vez de sair do protótipo. */
 export function useVoltar(aberta: boolean, fechar: () => void) {
@@ -248,6 +264,7 @@ export function Janelas({ p, j, abrir }: { p: Letra; j: Janela; abrir: (j: Janel
   if (!j) return null;
   if (j.t === 'busca') return <Busca p={p} abrir={abrir} fechar={fechar} />;
   if (j.t === 'fluido') return <FolhaFluido fechar={fechar} />;
+  if (j.t === 'livre') return <Folha titulo={j.titulo} fechar={fechar}><j.Corpo abrir={abrir} /></Folha>;
   if (j.t === 'valor') { const g = ler(e).g[j.id]; return <Folha titulo={g.nome} fechar={fechar}><DetalheValor g={g} /></Folha>; }
   return (
     <Folha titulo={j.f.nome} fechar={fechar}>
@@ -290,6 +307,10 @@ const IC = {
 } as const;
 export type NomeIc = keyof typeof IC;
 export const Ic = ({ n, t = 24 }: { n: NomeIc; t?: number }) => <svg class="ic" viewBox="0 0 24 24" width={t} height={t} aria-hidden="true">{IC[n]}</svg>;
+
+/** Troca entre as duas versões da mesma identidade, sem mexer na leitura. */
+export const Troca = ({ ops, i, aoTrocar }: { ops: [string, string]; i: 0 | 1; aoTrocar?: () => void }) => aoTrocar
+  ? <button class="troca" role="switch" aria-checked={i === 1} aria-label={`Versão ${ops[i]}. Trocar para ${ops[1 - i]}`} onClick={aoTrocar}>{ops.map((o, n) => <span class={n === i ? 'on' : ''}>{o}</span>)}</button> : null;
 
 /** Aviso fixo de todas as telas. */
 export function Aviso({ lida }: { lida: Lida }) {

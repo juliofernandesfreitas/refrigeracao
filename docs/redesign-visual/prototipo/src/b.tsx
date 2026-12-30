@@ -17,6 +17,7 @@ function Plano({ L, w, h, base, vista, setVista }: { L: Lida; w: number; h: numb
   const e = useEstado(), { l, c, g } = L;
   const [mira, setMira] = useState<number | null>(null);
   const dedos = useRef(new Map<number, [number, number]>());
+  const id = useMemo(() => `b${Math.random().toString(36).slice(2, 7)}`, []);
   const ref = useRef<{ v: Vista; d: number; cx: number; cy: number } | null>(null);
   const X = (t: number) => ((t - vista.t0) / (vista.t1 - vista.t0)) * w;
   const Y = (p: number) => base - ((ln(p) - ln(vista.p0)) / (ln(vista.p1) - ln(vista.p0))) * (base - 8);
@@ -34,9 +35,12 @@ function Plano({ L, w, h, base, vista, setVista }: { L: Lida; w: number; h: numb
   /** Cota: a distância horizontal é a diferença de temperatura. */
   const cota = (x1: number, x2: number, y: number, ry: number, gz: Grandeza, cls: string, abaixo = false) => {
     const a = Math.min(x1, x2), b = Math.max(x1, x2), curta = b - a < 74, m = curta ? b + 10 : (a + b) / 2;
-    return <g class={`cota ${cls}`}><path d={`M${x1} ${ry}V${y}M${x2} ${ry}V${y}M${x1} ${y}H${x2}`} />
-      {b - a > 16 && <path class="cota-p" d={`M${a} ${y}l7 -3.500v7zM${b} ${y}l-7 -3.500v7z`} />}
-      <text x={curta && b > w - 130 ? w - 8 : m} y={abaixo ? y + 21 : curta ? y + 6 : y - 7} text-anchor={!curta ? 'middle' : b > w - 130 ? 'end' : 'start'}><tspan class="stix">{gz.simbolo[0]}</tspan><tspan class="stix sb" dy="4">{gz.simbolo[1]}</tspan><tspan dy="-4" class="cota-v" dx="5">{fmt(gz.valor)} K</tspan></text></g>;
+    // Etiqueta própria: o número nunca fica por cima de linha ou de curva.
+    const val = `${fmt(gz.valor)} K`, larg = 42 + gz.simbolo[1].length * 6.3 + val.length * 9.7, y0 = abaixo ? y + 8 : curta ? y - 14 : y - 37, x0 = Math.max(6, Math.min(w - (y0 + 32 > base - 76 ? 199 : 6) - larg, curta ? b + 12 : m - larg / 2));
+    return <g class={`cota ${cls}`}><path class="cota-g" d={`M${x1} ${ry}V${y}M${x2} ${ry}V${y}`} /><path class="cota-h" d={`M${x1} ${y}H${x2}`} />
+      {b - a > 16 && <path class="cota-p" d={`M${a} ${y}l8 -4v8zM${b} ${y}l-8 -4v8z`} />}
+      <rect class="cota-s" x={x0} y={y0 + 2.5} width={larg} height="29" rx="9" /><rect class="cota-e" x={x0} y={y0} width={larg} height="29" rx="9" />
+      <text x={x0 + 10} y={y0 + 20}><tspan class="stix">{gz.simbolo[0]}</tspan><tspan class="stix sb" dy="4">{gz.simbolo[1]}</tspan><tspan dy="-4" class="cota-v" dx="6">{val}</tspan></text></g>;
   };
   const down = (ev: PointerEvent) => {
     (ev.currentTarget as Element).setPointerCapture(ev.pointerId); dedos.current.set(ev.pointerId, [ev.offsetX, ev.offsetY]);
@@ -67,19 +71,24 @@ function Plano({ L, w, h, base, vista, setVista }: { L: Lida; w: number; h: numb
     <svg class="b-plano" width={w} height={h} onPointerDown={down} onPointerMove={move} onPointerUp={up} onPointerCancel={up}
       onWheel={(ev) => { ev.preventDefault(); aplica(vista, ev.deltaY > 0 ? 1.12 : 0.89, ev.offsetX, ev.offsetY, ev.offsetX, ev.offsetY); }}
       role="img" aria-label={`Plano pressão por temperatura. ${g.saEvap.nome} ${fmt(g.saEvap.valor)} K, ${g.saTotal.nome} ${fmt(g.saTotal.valor)} K, ${g.sr.nome} ${fmt(g.sr.valor)} K`}>
-      <defs><clipPath id="b-vap"><path d={`M${orv[0]}L${orv.join('L')}L${w + 40} -40L${w + 40} ${h}L${orv[0].split(' ')[0]} ${h}z`} /></clipPath></defs>
-      {/* Isotermas: cada faixa de temperatura tem a sua cor, só na região de vapor. */}
-      <g clip-path="url(#b-vap)">{faixas.map((t) => <rect x={X(t)} y="0" width={X(t + passoCor) - X(t) + .5} height={h} style={{ fill: corT(t + passoCor / 2, e.luz) }} />)}</g>
+      <defs>
+        <linearGradient id={`${id}t`} gradientUnits="userSpaceOnUse" x1="0" y1="0" x2={w} y2="0">{Array.from({ length: 13 }, (_, i) => <stop offset={i / 12} style={{ stopColor: corT(vista.t0 + ((vista.t1 - vista.t0) * i) / 12, e.luz) }} />)}</linearGradient>
+        <linearGradient id={`${id}l`} x2="0" y2="1"><stop offset="0" class="lz0" /><stop offset=".55" class="lz1" /><stop offset="1" class="lz2" /></linearGradient>
+        <linearGradient id={`${id}q`} x2="1" y2="1"><stop offset="0" class="lq0" /><stop offset="1" class="lq1" /></linearGradient><clipPath id={id}><path d={`M${orv[0]}L${orv.join('L')}L${w + 40} -40L${w + 40} ${h}L${orv[0].split(' ')[0]} ${h}z`} /></clipPath></defs>
+      <rect width={w} height={h} fill={`url(#${id}q)`} />
+      {/* Isotermas: a cor segue a temperatura em transição contínua; as linhas finas marcam cada passo do eixo. */}
+      <g clip-path={`url(#${id})`}><rect width={w} height={h} fill={`url(#${id}t)`} /><rect width={w} height={h} fill={`url(#${id}l)`} />{faixas.map((t) => <path class="iso" d={`M${X(t)} 0V${h}`} />)}</g>
       {tis.map((t) => <path class="gr" d={`M${X(t)} 0V${base}`} />)}{pis.map((p) => <path class="gr" d={`M0 ${Y(abs(p / kUn))}H${w}`} />)}
-      <path class="cv" d={`M${bolha.join('L')}`} /><path class="cv cv-o" d={`M${orv.join('L')}`} />
-      <text class="reg" x="16" y="134">líquido</text><text class="reg" x={w - 16} y={base - 104} text-anchor="end">vapor</text>
+      <path class="cv-b2" d={`M${orv.join('L')}`} /><path class="cv-b1" d={`M${orv.join('L')}`} /><path class="cv" d={`M${bolha.join('L')}`} /><path class="cv cv-o" d={`M${orv.join('L')}`} />
+      <text class="reg" x="16" y="134">região de líquido</text><text class="reg" x={w - 16} y={X(l.tSaidaEvap!) - X(c.tEvap!) < 74 ? yb - 92 : base - 104} text-anchor="end">região de vapor</text>
       <g class="iso-b"><path d={`M${X(c.tEvap!)} ${yb}H${X(l.tSuccao)}`} /></g>
       {cota(X(c.tEvap!), X(l.tSaidaEvap!), yb - 30, yb, g.saEvap, `s-${g.saEvap.sit}`)}
       {cota(X(c.tEvap!), X(l.tSuccao), yb + 34, yb, g.saTotal, `s-${g.saTotal.sit}`, true)}
       {cota(X(c.tCondBolha!), X(l.tLiquido), ya + 34, ya, g.sr, `s-${g.sr.sit}`, X(c.tCondBolha!) > w - 130)}
+      <g class="hl"><circle class="h-b" cx={X(l.tSaidaEvap!)} cy={yb} r="13" /><circle class="h-b" cx={X(l.tSuccao)} cy={yb} r="13" /><circle class="h-a" cx={X(l.tLiquido)} cy={ya} r="13" /></g>
       <g class="pb"><circle cx={X(c.tEvap!)} cy={yb} r="6" class="calc" /><circle cx={X(l.tSaidaEvap!)} cy={yb} r="7" /><circle cx={X(l.tSuccao)} cy={yb} r="7" /></g>
       <g class="pa2"><circle cx={X(c.tCondBolha!)} cy={ya} r="6" class="calc" /><circle cx={X(l.tLiquido)} cy={ya} r="7" /></g>
-      <g class="rot">{X(l.tSaidaEvap!) - X(c.tEvap!) > 60 && <text x={X(l.tSaidaEvap!)} y={yb + 21} text-anchor="middle">saída evap.</text>}<text x={Math.min(X(l.tSuccao), w - 34)} y={yb - 13} text-anchor="middle">sucção</text></g>
+      <g class="rot">{X(l.tSaidaEvap!) - X(c.tEvap!) > 60 && <text x={X(l.tSaidaEvap!)} y={yb + 21} text-anchor="middle">saída evap.</text>}{X(l.tSuccao) - X(c.tEvap!) > 100 && <text x={Math.min(X(l.tSuccao), w - 34)} y={yb - 17} text-anchor="middle">sucção</text>}</g>
       {pis.map((p) => { const y = Y(abs(p / kUn)); return y > 148 && y < base - 12 && <text class="ex" x="8" y={y - 4}>{fmt(p, pp < 1 ? 1 : 0)}</text>; })}
       {tis.map((t) => X(t) > 18 && X(t) < w - 22 && <text class="ex" x={X(t)} y={base - 7} text-anchor="middle">{fmt(t, pt < 1 ? 1 : 0)}</text>)}
       {mira != null && tm != null && <g class="mira"><path d={`M${mira} 0V${base}`} /><g transform={`translate(${Math.max(6, Math.min(w - 176, mira - 85))} 128)`}><rect width="170" height="66" rx="4" /><text x="12" y="21">{fmt(tm)} °C</text>
