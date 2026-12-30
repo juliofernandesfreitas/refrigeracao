@@ -1,6 +1,6 @@
 /** Proposta D, Visita: o app acompanha o atendimento. O estado do fluido vira altura numa coluna de vidro e cobre. */
 import { useEffect, useRef, useState } from 'preact/hooks';
-import { Aviso, Forma, Ic, Janelas, LOCAL, Num, PARADO, fluido, fmt, fmtP, ler, muda, noLugar, rotUn, sitTxt, useEstado, type Grandeza, type Janela, type Lida } from './base';
+import { Aviso, Forma, Ic, Janelas, LOCAL, Num, PARADO, fluido, fmt, fmtP, ler, muda, noLugar, rotUn, sitTxt, useEstado, type Grandeza, type Janela, type Lida, useGuardado } from './base';
 
 const ETAPAS = [
   ['Chegar', 'Cliente, aparelho e o que ele sente'], ['Medir', ''], ['Entender', 'O que as medidas dizem'], ['Agir', 'Peças, ajustes e parâmetros'], ['Registrar', 'O que fica guardado'],
@@ -70,7 +70,7 @@ function Coluna({ L }: { L: Lida }) {
   return <canvas ref={ref} class="d-cv" style={{ width: `${W}px`, height: `${H}px` }} aria-hidden="true" />;
 }
 
-function Medir({ L, abrir }: { L: Lida; abrir: (j: Janela, ev?: Event) => void }) {
+export function Medir({ L, abrir }: { L: Lida; abrir: (j: Janela, ev?: Event) => void }) {
   const e = useEstado(), { g, l, c } = L, X = 14;
   if (c.tEvap == null || c.tCondBolha == null) return <p class="d-fora">Com esta pressão, a saturação do {fluido(e.fluido).rotulo} sai da tabela do app.</p>;
   const y = (t: number) => yT(t), xb = X + TUBO.baixa + LT, ye = y(c.tEvap), ys = y(l.tSaidaEvap!), yt = y(l.tSuccao), yq = y(l.tLiquido);
@@ -101,7 +101,7 @@ function Medir({ L, abrir }: { L: Lida; abrir: (j: Janela, ev?: Event) => void }
 export function PropD() {
   const e = useEstado(), L = ler(e);
   const [j, setJ] = useState<Janela>(null);
-  const [et, setEt] = useState(1);
+  const [et, setEt] = useGuardado('d.etapa', 1);
   const trilho = useRef<HTMLDivElement>(null);
   /** O número tocado cresce até virar o cartão de detalhe. */
   const abrir = (n: Janela, ev?: Event) => {
@@ -111,7 +111,7 @@ export function PropD() {
     doc.startViewTransition(async () => { el.style.removeProperty('view-transition-name'); setJ(n); await new Promise((r) => setTimeout(r, 24)); });
   };
   const vai = (i: number, suave = true) => { const t = trilho.current; if (t) t.scrollTo({ left: i * t.clientWidth, behavior: suave ? 'smooth' : 'auto' }); };
-  useEffect(() => { vai(1, false); }, []);
+  useEffect(() => { vai(et, false); }, []);
   return (
     <div class={`p pd${L.semSinal ? ' sem-sinal' : ''}`} data-luz={e.luz}>
       <header class="d-topo"><button onClick={() => abrir({ t: 'fluido' })}><strong>{LOCAL}</strong><span>{fluido(e.fluido).rotulo}<Ic n="abaixo" t={18} /></span></button><Aviso lida={L} /></header>

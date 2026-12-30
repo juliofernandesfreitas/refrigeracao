@@ -1,6 +1,6 @@
 /** Proposta C, Supervisório: a planta do sistema é o menu. Cinza calmo; cor viva só no que saiu da faixa. */
 import { useRef, useState } from 'preact/hooks';
-import { Aviso, Forma, Ic, Janelas, LOCAL, Num, Troca, fluido, fmt, fmtP, ler, muda, noLugar, rotUn, sitTxt, useEstado, type Grandeza, type Janela, type Lida, type NomeIc, type Peca } from './base';
+import { Aviso, Forma, Ic, Janelas, LOCAL, Num, Troca, fluido, fmt, fmtP, ler, muda, noLugar, rotUn, sitTxt, useEstado, type Grandeza, type Janela, type Lida, type NomeIc, type Peca, useGuardado } from './base';
 
 export const DADOS: Record<Peca, string[]> = {
   Condensador: ['pAlta', 'tBolha', 'tExterno', 'ctoa'], Compressor: ['pBaixa', 'pAlta', 'tSuccao', 'tDescarga'], 'Linha de líquido': ['tLiquido', 'tBolha', 'sr'],
@@ -11,7 +11,7 @@ export const EQUIP = [['Câmara 1, resfriados', 'Leitura simulada em andamento']
 
 const ZIG = (x: number, y: number, n: number, p: number, h: number) => `M${x} ${y}` + Array.from({ length: n }, (_, i) => `l${p / 2} ${i % 2 ? -h : h}l${p / 2} 0`).join('');
 
-function Planta({ L, ir }: { L: Lida; ir: (p: Peca) => void }) {
+export function Planta({ L, ir }: { L: Lida; ir: (p: Peca) => void }) {
   const e = useEstado(), { g, l } = L;
   const marca = (k: string, x: number, y: number) => { const s = g[k].sit; return (s === 'acima' || s === 'abaixo') && <g class="c-marca" transform={`translate(${x} ${y})`}><rect x="-13" y="-13" width="26" height="26" rx="3" /><path d={s === 'acima' ? 'M0 -7l8 13h-16z' : 'M0 7l-8 -13h16z'} /></g>; };
   const alvo = (p: Peca, x: number, y: number, w: number, h: number) => <rect class="c-alvo" x={x} y={y} width={w} height={h} rx="6" role="button" tabIndex={0} aria-label={`Abrir ${p}`} onClick={() => ir(p)} onKeyDown={(ev) => { if (ev.key === 'Enter') ir(p); }} />;
@@ -41,7 +41,7 @@ function Planta({ L, ir }: { L: Lida; ir: (p: Peca) => void }) {
 }
 
 /** Indicador analógico em movimento: a posição diz mais rápido que o número se está fora. */
-function Barra({ g, abrir }: { g: Grandeza; abrir: (j: Janela) => void }) {
+export function Barra({ g, abrir }: { g: Grandeza; abrir: (j: Janela) => void }) {
   const f = g.faixa!, v = g.valor ?? 0, m = (f[1] - f[0]) || 1, lo = f[0] - m * 0.9, hi = f[1] + m * 0.9, pc = (x: number) => Math.max(1.5, Math.min(98.5, ((x - lo) / (hi - lo)) * 100));
   const saiu = v > hi || v < lo;
   return (
@@ -57,7 +57,7 @@ export function PropC({ aoTrocar }: { aoTrocar?: () => void }) {
   const e = useEstado(), L = ler(e), { g } = L;
   const [j, abrir] = useState<Janela>(null);
   const nivel = e.nivelC, setNivel = (n: 1 | 2 | 3) => muda({ nivelC: n }), peca = e.pecaC;
-  const [esq, setEsq] = useState(false);
+  const [esq, setEsq] = useGuardado('c.mao', false);
   const vistos = e.vistosC, setVistos = (v: string[]) => muda({ vistosC: v });
   const ir = (p: Peca) => muda({ pecaC: p, nivelC: 3 });
   const fila = L.fora.filter((x) => !vistos.includes(x.id + x.sit)), a = fila[0];

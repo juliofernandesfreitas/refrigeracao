@@ -16,7 +16,7 @@ const AREA: Record<Exclude<Peca, 'Sistema'>, [number, number, number, number]> =
 const ONDE: Record<string, Exclude<Peca, 'Sistema'> | null> = { falta: null, excesso: null, gnc: null, carga_termica: null, restricao: 'Linha de líquido', ar_evap: 'Câmara', ar_cond: 'Condensador', vet_fechada: 'Válvula de expansão', vet_aberta: 'Válvula de expansão', compressor: 'Compressor' };
 const INDICIO: Record<string, string> = { pBaixa: 'pressão de baixa (DTD)', pAlta: 'pressão de alta (CTOA)', sa: 'superaquecimento no evaporador', sr: 'sub-resfriamento', corrente: 'corrente', dtAr: 'ΔT do ar' };
 
-function Planta({ L, ir, abrir, foco }: { L: Lida; ir: (p: Peca) => void; abrir: (j: Janela) => void; foco: Peca | null }) {
+export function Planta({ L, ir, abrir, foco }: { L: Lida; ir: (p: Peca) => void; abrir: (j: Janela) => void; foco: Peca | null }) {
   const e = useEstado(), { g, l } = L, anda = !e.hold && !L.semSinal && !PARADO;
   /** Local da medição: ponto no tubo e linha até o valor, sem juízo. */
   const Med = ({ p, t, r, v, u, a = 'start', lado = '', s }: { p: [number, number]; t: [number, number]; r: string; v: string; u: string; a?: 'start' | 'end'; lado?: string; s?: string }) => (
@@ -73,7 +73,7 @@ function Planta({ L, ir, abrir, foco }: { L: Lida; ir: (p: Peca) => void; abrir:
 }
 
 /** Uma avaliação: número, régua com a faixa do perfil e a palavra. */
-function Medida({ g, abrir }: { g: Grandeza; abrir: (j: Janela) => void }) {
+export function Medida({ g, abrir }: { g: Grandeza; abrir: (j: Janela) => void }) {
   const f = g.faixa!, v = g.valor, m = f[1] - f[0], lo = f[0] - m, hi = f[1] + m, pc = (x: number) => Math.max(3, Math.min(97, ((x - lo) / (hi - lo)) * 100)), n = { saEvap: 'SA do evaporador', saTotal: 'SA total na sucção', sr: 'Sub-resfriamento', dtd: 'DTD', ctoa: 'CTOA' }[g.id];
   return <button class={`md2 s-${g.sit}`} onClick={() => abrir({ t: 'valor', id: g.id })} aria-label={`${g.nome} ${fmt(v)} K, ${sitTxt(g)}`}><span class="md2-n">{n}</span><strong><Num v={v} /><small>K</small></strong>
     <span class="md2-r"><b />{v != null && <i style={{ left: `${pc(v)}%` }} />}</span><span class="md2-s"><Forma sit={g.sit} />{g.sit === 'acima' ? `> ${fmt(f[1], f[1] % 1 ? 1 : 0)}` : g.sit === 'abaixo' ? `< ${fmt(f[0], f[0] % 1 ? 1 : 0)}` : g.sit ? `${fmt(f[0], f[0] % 1 ? 1 : 0)} a ${fmt(f[1], f[1] % 1 ? 1 : 0)}` : 'sem valor'}</span></button>;

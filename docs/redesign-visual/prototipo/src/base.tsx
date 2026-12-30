@@ -19,7 +19,9 @@ export type Luz = 'claro' | 'escuro';
 /* ---------- Estado compartilhado: as quatro propostas sempre mostram a mesma leitura ---------- */
 export interface Estado { cen: Cenario; fluido: string; unidade: UnidadePressao; luz: Luz; zoom: Zoom; hold: boolean; toques: number; tique: number; hora: Date;
   /** Onde a pessoa está: vale para as duas versões da mesma identidade (A1 e A2, C1 e C2). */
-  posA: number; nivelC: 1 | 2 | 3; pecaC: Peca; vistosC: string[]; verificarC: string | null }
+  posA: number; nivelC: 1 | 2 | 3; pecaC: Peca; vistosC: string[]; verificarC: string | null;
+  /** Grandeza que a pessoa está acompanhando: vale para todas as experiências que focam uma por vez. */
+  foco: string }
 export type Peca = 'Condensador' | 'Compressor' | 'Linha de líquido' | 'Válvula de expansão' | 'Câmara' | 'Linha de sucção' | 'Sistema';
 const q = new URLSearchParams(location.search);
 /** ?parado: leitura fixa, para captura de tela e conferência dos números. */
@@ -27,7 +29,7 @@ export const PARADO = q.has('parado');
 export let est: Estado = {
   cen: (q.get('cen') as Cenario) || 'desvio', fluido: 'R404A', unidade: 'psig', luz: (q.get('luz') as Luz) || 'claro', zoom: (Number(q.get('zoom')) || 1) as Zoom,
   hold: false, toques: 0, tique: 0, hora: new Date(),
-  posA: 3, nivelC: 2, pecaC: 'Sistema', vistosC: [], verificarC: null,
+  posA: 3, nivelC: 2, pecaC: 'Sistema', vistosC: [], verificarC: null, foco: 'saEvap',
 };
 const ouvintes = new Set<() => void>();
 export function muda(m: Partial<Estado>) { est = { ...est, ...m }; ouvintes.forEach((f) => f()); }
@@ -47,6 +49,14 @@ const CASOS: Record<Exclude<Cenario, 'sinal'>, Omit<Leituras, 'fluido' | 'unidad
 };
 export const perfil = PERFIS_PADRAO.find((p) => p.id === 'camara_resfriados')!;
 export const LOCAL = 'Câmara 1, resfriados';
+
+/** Estado de tela que sobrevive à troca de experiência: ao voltar, a pessoa encontra tudo onde deixou. */
+const guardados = new Map<string, unknown>();
+export function useGuardado<T>(chave: string, ini: T | (() => T)): [T, (v: T | ((x: T) => T)) => void] {
+  const [v, setV] = useState<T>(() => (guardados.has(chave) ? (guardados.get(chave) as T) : typeof ini === 'function' ? (ini as () => T)() : ini));
+  const ref = useRef(v); ref.current = v;
+  return [v, (n) => { const x = typeof n === 'function' ? (n as (x: T) => T)(ref.current) : n; ref.current = x; guardados.set(chave, x); setV(() => x); }];
+}
 
 export type Sit = 'acima' | 'abaixo' | 'dentro' | null;
 export interface Grandeza {

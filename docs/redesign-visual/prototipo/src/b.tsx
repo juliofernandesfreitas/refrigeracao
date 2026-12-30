@@ -1,11 +1,11 @@
 /** Proposta B, Isoterma: o plano pressão × temperatura é a tela; tudo é ponto, curva ou distância. */
 import { useLayoutEffect, useMemo, useRef, useState } from 'preact/hooks';
-import { Aviso, Forma, Ic, Janelas, LOCAL, Num, abs, fluido, fmt, fmtP, ler, muda, noLugar, pressaoSaturacao, psig, psigPara, rotUn, sitTxt, useEstado, type Grandeza, type Janela, type Lida } from './base';
+import { Aviso, Forma, Ic, Janelas, LOCAL, Num, abs, fluido, fmt, fmtP, ler, muda, noLugar, pressaoSaturacao, psig, psigPara, rotUn, sitTxt, useEstado, type Grandeza, type Janela, type Lida, useGuardado } from './base';
 
 const QUESTOES = ['Agora', 'Comparar', 'Consultar', 'Registrar'] as const;
 interface Vista { t0: number; t1: number; p0: number; p1: number }
 const ln = Math.log;
-const VISTAS: Record<string, (L: Lida) => Vista> = {
+export const VISTAS: Record<string, (L: Lida) => Vista> = {
   Tudo: (L) => ({ t0: -34, t1: 56, p0: abs(Math.max(-5, L.l.pBaixa * 0.2)), p1: abs(L.l.pAlta * 2.7) }),
   Baixa: (L) => ({ t0: L.c.tEvap! - 8, t1: L.l.tSuccao + 9, p0: abs(L.l.pBaixa * 0.62), p1: abs(L.l.pBaixa * 1.5) }),
   Alta: (L) => ({ t0: L.l.tLiquido - 2.2, t1: L.c.tCondOrvalho! + 1.6, p0: abs(L.l.pAlta * 0.955), p1: abs(L.l.pAlta * 1.045) }),
@@ -13,7 +13,7 @@ const VISTAS: Record<string, (L: Lida) => Vista> = {
 const S = ({ g }: { g: Grandeza }) => <span class="sim"><i>{g.simbolo[0]}</i><sub>{g.simbolo[1]}</sub></span>;
 const bonito = (b: number) => { const m = 10 ** Math.floor(Math.log10(b)), r = b / m; return (r < 1.5 ? 1 : r < 3.5 ? 2 : r < 7.5 ? 5 : 10) * m; };
 
-function Plano({ L, w, h, base, vista, setVista }: { L: Lida; w: number; h: number; base: number; vista: Vista; setVista: (v: Vista) => void }) {
+export function Plano({ L, w, h, base, vista, setVista }: { L: Lida; w: number; h: number; base: number; vista: Vista; setVista: (v: Vista) => void }) {
   const e = useEstado(), { l, c, g } = L;
   const [mira, setMira] = useState<number | null>(null);
   const dedos = useRef(new Map<number, [number, number]>());
@@ -111,10 +111,10 @@ function Linha({ g, abrir }: { g: Grandeza; abrir: (j: Janela) => void }) {
 export function PropB() {
   const e = useEstado(), L = ler(e), { g } = L;
   const [j, abrir] = useState<Janela>(null);
-  const [aba, setAba] = useState<(typeof QUESTOES)[number]>('Agora');
-  const [nome, setNome] = useState<string | null>('Tudo');
-  const [livre, setLivre] = useState<Vista | null>(null);
-  const [nivel, setNivel] = useState(1);
+  const [aba, setAba] = useGuardado<(typeof QUESTOES)[number]>('b.aba', 'Agora');
+  const [nome, setNome] = useGuardado<string | null>('b.vista', 'Tudo');
+  const [livre, setLivre] = useGuardado<Vista | null>('b.livre', null);
+  const [nivel, setNivel] = useGuardado('b.nivel', 1);
   const [arr, setArr] = useState<number | null>(null);
   const caixa = useRef<HTMLDivElement>(null), ini = useRef<{ y: number; n: number } | null>(null);
   const [tam, setTam] = useState({ w: 412, h: 848 });

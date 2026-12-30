@@ -1,11 +1,11 @@
 /** Proposta I, Minimalismo técnico: uma grandeza por vez. A altura da tela é a escala; o resto aparece quando se pede. */
 import { useEffect, useRef, useState } from 'preact/hooks';
-import { Aviso, Forma, Ic, Janelas, LOCAL, Num, faixaTxt, fluido, fmt, fmtP, historico, ler, muda, noLugar, rotUn, sitTxt, useEstado, type Grandeza, type Janela, type Ponto } from './base';
+import { Aviso, Forma, Ic, Janelas, LOCAL, Num, Troca, faixaTxt, fluido, fmt, fmtP, historico, ler, muda, noLugar, rotUn, sitTxt, useEstado, type Grandeza, type Janela, type Ponto } from './base';
 import { Tendencia } from './graficos';
 import { Tabela } from './e';
 
-const ORDEM = ['saEvap', 'saTotal', 'sr', 'dtd', 'ctoa', 'pBaixa', 'pAlta'];
-const SIGLA: Record<string, string> = { saEvap: 'SA evaporador', saTotal: 'SA total', sr: 'Sub-resfr.', dtd: 'DTD', ctoa: 'CTOA', pBaixa: 'Baixa', pAlta: 'Alta' };
+export const ORDEM = ['saEvap', 'saTotal', 'sr', 'dtd', 'ctoa', 'pBaixa', 'pAlta'];
+export const SIGLA: Record<string, string> = { saEvap: 'SA evaporador', saTotal: 'SA total', sr: 'Sub-resfr.', dtd: 'DTD', ctoa: 'CTOA', pBaixa: 'Baixa', pAlta: 'Alta' };
 
 function Regua({ g, alvo, un }: { g: Grandeza; alvo: [number, number] | null; un: number }) {
   // A régua ocupa a altura toda da página: faixa clara, posição da leitura em traço cheio.
@@ -33,16 +33,18 @@ function Pagina({ k, h, prof, setProf, abrir }: { k: string; h: Ponto[]; prof: n
   );
 }
 
-export function PropI() {
+export function PropI({ aoTrocar }: { aoTrocar?: () => void }) {
   const e = useEstado(), L = ler(e), { g } = L, h = historico(e);
-  const [j, abrir] = useState<Janela>(null), [i, setI] = useState(0), [prof, setProf] = useState(0), [menu, setMenu] = useState<string | null>(null);
+  const [j, abrir] = useState<Janela>(null), [i, setI0] = useState(() => Math.max(0, ORDEM.indexOf(e.foco))), [prof, setProf] = useState(0), [menu, setMenu] = useState<string | null>(null);
+  const setI = (n: number) => { setI0(n); muda({ foco: ORDEM[n] }); };
   const tr = useRef<HTMLDivElement>(null);
   const vai = (n: number, suave = true) => { const t = tr.current; if (t) t.scrollTo({ top: n * t.clientHeight, behavior: suave && Math.abs(n - i) < 3 ? 'smooth' : 'auto' }); };
-  useEffect(() => { const t = tr.current; if (!t) return; const o = new ResizeObserver(() => t.style.setProperty('--ah', `${t.clientHeight - 48}px`)); o.observe(t); return () => o.disconnect(); }, [menu]);
+  useEffect(() => { const t = tr.current; if (!t) return; const o = new ResizeObserver(() => t.style.setProperty('--ah', `${t.clientHeight - 48}px`)); o.observe(t); if (i) vai(i, false); return () => o.disconnect(); }, [menu]);
   const val = (k: string) => (k === 'pBaixa' || k === 'pAlta' ? fmtP(L.l[k], e.unidade) : fmt(g[k].valor));
   return (
     <div class={`p pi${L.semSinal ? ' sem-sinal' : ''}`} data-luz={e.luz}>
       <header class="i-topo"><button onClick={() => abrir({ t: 'fluido' })}>{LOCAL}<span>{fluido(e.fluido).rotulo}</span></button><Aviso lida={L} /></header>
+      <Troca ops={['Mínimo', 'Foco']} i={0} aoTrocar={aoTrocar} />
       {menu ? <main class="i-menu"><nav>{['Medir', 'Consultar', 'Atender', 'Ajustar'].map((m) => <button aria-current={m === menu ? 'page' : undefined} onClick={() => setMenu(m)}>{m}</button>)}</nav>{noLugar('i', menu).map((f) => <button class="i-f" onClick={() => abrir({ t: 'funcao', f })}>{f.nome}</button>)}</main> : <>
         <div class="i-tr" ref={tr} onScroll={(ev) => { const t = ev.currentTarget, n = Math.round(t.scrollTop / t.clientHeight); if (n !== i) { setI(n); setProf(0); } }}>{ORDEM.map((k, n) => <Pagina k={k} h={h} prof={n === i ? prof : 0} setProf={setProf} abrir={abrir} />)}</div>
         <nav class="i-idx" aria-label="Grandezas">{ORDEM.map((k, n) => { const c = g[k]; return <button aria-current={n === i ? 'true' : undefined} onClick={() => vai(n)} class={`s-${c.sit}`}><span>{SIGLA[k]}</span><strong>{val(k)}</strong>{c.sit && <Forma sit={c.sit} />}</button>; })}<button onClick={() => abrir({ t: 'livre', titulo: 'Todas as grandezas', Corpo: Tabela })}><span>Todas</span><strong>{Object.keys(g).length}</strong><Ic n="direita" t={17} /></button></nav></>}

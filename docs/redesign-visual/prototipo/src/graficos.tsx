@@ -14,7 +14,7 @@ export function Tendencia({ h, k, g, w = 340, a = 92, eixo = true }: { h: Ponto[
   const X = (i: number) => x0 + (i / (ys.length - 1)) * (w - x0 - 8), Y = (v: number) => a - 4 - ((v - l0) / (l1 - l0)) * (a - 8);
   return <svg class="g-tend" viewBox={`0 0 ${w} ${a}`} aria-hidden="true"><rect class="g-faixa" x={x0} y={Y(f[1])} width={w - x0 - 8} height={Y(f[0]) - Y(f[1])} /><path class="g-lim" d={`M${x0} ${Y(f[1])}H${w - 8}M${x0} ${Y(f[0])}H${w - 8}`} />
     {eixo && <>{[f[0], f[1]].map((v, i) => { const junto = Math.max(0, 12 - (Y(f[0]) - Y(f[1]))) / 2; return <text x={x0 - 5} y={Y(v) + 4.5 + (i ? -junto : junto)} text-anchor="end">{fmt(v, v % 1 ? 1 : 0)}</text>; })}</>}
-    <path class="g-linha" d={`M${ys.map((v, i) => `${X(i).toFixed(1)} ${Y(v).toFixed(1)}`).join('L')}`} /><circle class="g-ponto" cx={X(ys.length - 1)} cy={Y(ys[ys.length - 1])} r="4.5" /></svg>;
+    <path class="g-area" d={`M${x0} ${a - 4}L${ys.map((v, i) => `${X(i).toFixed(1)} ${Y(v).toFixed(1)}`).join('L')}L${X(ys.length - 1)} ${a - 4}z`} /><path class="g-linha" d={`M${ys.map((v, i) => `${X(i).toFixed(1)} ${Y(v).toFixed(1)}`).join('L')}`} /><circle class="g-ponto" cx={X(ys.length - 1)} cy={Y(ys[ys.length - 1])} r="4.5" /></svg>;
 }
 
 /** Plano pressão × temperatura reduzido, com os pontos da leitura. */
@@ -23,7 +23,7 @@ export function MiniPT({ L, e, w = 170, a = 130 }: { L: Lida; e: Estado; w?: num
   const cv = useMemo(() => { const r: string[] = []; for (let t = t0; t <= t1; t += 2) { const p = pressaoSaturacao(e.fluido, t, 'orvalho'); if (p != null && p > p0 * 0.9 && p < p1 * 1.1) r.push(`${X(t).toFixed(1)} ${Y(p).toFixed(1)}`); } return r.join('L'); }, [e.fluido, w, a, p1]);
   if (c.tEvap == null || c.tCondBolha == null) return <p class="g-vazio">Fora da tabela do app.</p>;
   return <svg class="g-pt" viewBox={`0 0 ${w} ${a}`} aria-hidden="true">{[-20, 0, 20, 40].map((t) => <><path class="g-gr" d={`M${X(t)} 6V${a - 18}`} /><text x={X(t)} y={a - 4} text-anchor="middle">{fmt(t, 0)}</text></>)}
-    <path class="g-cv" d={`M${cv}`} /><path class="g-bx" d={`M${X(c.tEvap)} ${Y(c.pBaixaAbs)}H${X(l.tSuccao)}`} /><circle class="g-b0" cx={X(c.tEvap)} cy={Y(c.pBaixaAbs)} r="4" /><circle class="g-b" cx={X(l.tSaidaEvap!)} cy={Y(c.pBaixaAbs)} r="4.5" /><circle class="g-b" cx={X(l.tSuccao)} cy={Y(c.pBaixaAbs)} r="4.5" /><circle class="g-a" cx={X(l.tLiquido)} cy={Y(c.pAltaAbs)} r="5" /></svg>;
+    <path class="g-vap" d={`M${cv}L${w - 6} ${a - 18}L6 ${a - 18}z`} /><path class="g-cv" d={`M${cv}`} /><path class="g-bx" d={`M${X(c.tEvap)} ${Y(c.pBaixaAbs)}H${X(l.tSuccao)}`} /><circle class="g-b0" cx={X(c.tEvap)} cy={Y(c.pBaixaAbs)} r="4" /><circle class="g-b" cx={X(l.tSaidaEvap!)} cy={Y(c.pBaixaAbs)} r="4.5" /><circle class="g-b" cx={X(l.tSuccao)} cy={Y(c.pBaixaAbs)} r="4.5" /><circle class="g-a" cx={X(l.tLiquido)} cy={Y(c.pAltaAbs)} r="5" /></svg>;
 }
 
 /** Todas as temperaturas no mesmo eixo: cheio é medido, vazado é calculado. Os rótulos se afastam sozinhos. */

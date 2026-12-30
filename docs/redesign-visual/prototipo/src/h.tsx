@@ -1,6 +1,6 @@
 /** Proposta H, Digital Twin (conceito visual): a instalação em três dimensões. Navega-se andando em volta e seguindo o caminho do refrigerante. */
 import { useEffect, useRef, useState } from 'preact/hooks';
-import { Aviso, Forma, Ic, Janelas, LOCAL, Num, PARADO, fluido, fmt, fmtP, ler, muda, noLugar, rotUn, sitTxt, useEstado, type Janela } from './base';
+import { Aviso, Forma, Ic, Janelas, LOCAL, Num, PARADO, fluido, fmt, fmtP, ler, muda, noLugar, rotUn, sitTxt, useEstado, type Janela, useGuardado } from './base';
 import { PECAS3, PONTOS, criarTela, type Cam } from './tela3d';
 import { DADOS } from './c';
 
@@ -10,10 +10,10 @@ const VISTAS: Cam[] = [{ foco: [0.0, 0.92, -0.1], d: 9.2, yaw: 0.42, pitch: 0.34
 const ROTULOS: string[][] = [['saEvap', 'pBaixa', 'pAlta', 'tCamara'], ['pAlta', 'tDescarga', 'tLiquido', 'pBaixa', 'ctoa']];
 const DA_PECA: Record<string, string[]> = { ...DADOS, Condensador: ['tBolha', 'tExterno', 'ctoa'], 'Linha de líquido': ['tLiquido', 'sr', 'pAlta'], 'Linha de sucção': ['tSuccao', 'pBaixa', 'saTotal'], 'Válvula de expansão': ['saEvap', 'tSaidaEvap', 'tEvap'] };
 
-export function PropH() {
+export function PropH({ so = false }: { so?: boolean }) {
   const e = useEstado(), L = ler(e), { g } = L;
-  const [j, abrir] = useState<Janela>(null), [nivel, setNivel] = useState(0), [pi, setPi] = useState(0), [dentro, setDentro] = useState(false), [sem3d, setSem] = useState(false);
-  const cv = useRef<HTMLCanvasElement>(null), cx = useRef<HTMLDivElement>(null), tela = useRef<ReturnType<typeof criarTela>>(null), cam = useRef<Cam>({ ...VISTAS[0] }), alvo = useRef<Cam>({ ...VISTAS[0] }), xr = useRef(0), raf = useRef(0), pede = useRef<() => void>(() => {});
+  const [j, abrir] = useState<Janela>(null), [nivel, setNivel] = useGuardado('h.nivel', 0), [pi, setPi] = useGuardado('h.peca', 0), [dentro, setDentro] = useGuardado('h.dentro', false), [sem3d, setSem] = useState(false);
+  const cv = useRef<HTMLCanvasElement>(null), cx = useRef<HTMLDivElement>(null), tela = useRef<ReturnType<typeof criarTela>>(null), ini = () => (nivel === 2 ? { foco: PECAS3[pi].foco, d: PECAS3[pi].d, yaw: PECAS3[pi].yaw, pitch: PECAS3[pi].pitch } : { ...VISTAS[nivel] }), cam = useRef<Cam>(ini()), alvo = useRef<Cam>(ini()), xr = useRef(0), raf = useRef(0), pede = useRef<() => void>(() => {});
   const luz = useRef(e.luz); luz.current = e.luz; const dr = useRef(dentro); dr.current = dentro;
   const peca = PECAS3[pi], chaves = nivel === 2 ? DA_PECA[peca.id] : ROTULOS[nivel], ck = useRef(chaves); ck.current = chaves;
   useEffect(() => {
@@ -51,8 +51,7 @@ export function PropH() {
   const up = (ev: PointerEvent) => { ded.current.delete(ev.pointerId); if (ded.current.size < 2) pin.current = null; if (and.current < 8 && ev.type === 'pointerup') { const r = cx.current!.getBoundingClientRect(), x = ev.clientX - r.left, y = ev.clientY - r.top; let m = 74, k = -1; PECAS3.forEach((p, i) => { const q = tela.current!.onde(p.c, r.width, r.height), d = Math.hypot(q[0] - x, q[1] - y); if (d < m) { m = d; k = i; } }); if (k >= 0) ir(2, k); } };
   const val = (k: string) => (k === 'pBaixa' || k === 'pAlta' ? fmtP(L.l[k], e.unidade) : fmt(g[k].valor));
   const lug = nivel === 0 ? 'Local' : nivel === 1 ? 'Unidade' : peca.id, fs = noLugar('h', lug);
-  return (
-    <div class={`p ph${L.semSinal ? ' sem-sinal' : ''}`} data-luz={e.luz}>
+  const cena = (
       <div class="h-cena" ref={cx}>
         <canvas ref={cv} class="h-cv" onPointerDown={down} onPointerMove={move} onPointerUp={up} onPointerCancel={up} onWheel={(ev) => { ev.preventDefault(); zoom(alvo.current.d * (ev.deltaY > 0 ? 1.12 : 0.89)); }} role="img" aria-label="Modelo ilustrativo da instalação. Arraste para girar; use os botões abaixo para ir às peças." />
         {sem3d && <p class="h-sem">Este navegador não abriu o desenho 3D. As medidas continuam no cartão abaixo.</p>}
@@ -63,6 +62,11 @@ export function PropH() {
         <button class="h-den" aria-pressed={dentro} onClick={() => setDentro(!dentro)}><Ic n="olho" />Por dentro</button>
         <span class="h-ilu">Modelo ilustrativo</span>
       </div>
+  );
+  if (so) return <>{cena}<Janelas p="h" j={j} abrir={abrir} /></>;
+  return (
+    <div class={`p ph${L.semSinal ? ' sem-sinal' : ''}`} data-luz={e.luz}>
+      {cena}
       <nav class="h-cam" aria-label="Caminho do refrigerante"><button aria-label="Peça anterior no caminho" onClick={() => ir(2, (pi + PECAS3.length - 1) % PECAS3.length)}><Ic n="voltar" /></button><div>{PECAS3.map((p, i) => <button aria-label={p.nome} aria-current={nivel === 2 && i === pi ? 'step' : undefined} onClick={() => ir(2, i)}><i /></button>)}</div><button aria-label="Próxima peça no caminho" onClick={() => ir(2, nivel === 2 ? (pi + 1) % PECAS3.length : pi)}><Ic n="direita" /></button></nav>
       <section class="h-card">
         <h2>{nivel === 0 ? 'Instalação' : nivel === 1 ? 'Unidade externa' : peca.nome}<small>{nivel === 2 ? `${pi + 1} de ${PECAS3.length} no caminho do refrigerante` : nivel === 0 ? `${L.fora.length} de 5 avaliações fora da faixa` : 'Compressor, condensador e tanque de líquido'}</small></h2>

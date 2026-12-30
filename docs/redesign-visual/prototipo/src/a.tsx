@@ -4,7 +4,7 @@ import { PainelDigital } from './a2';
 import { Aviso, Forma, Ic, Janelas, LOCAL, Num, Troca, fluido, fmt, fmtP, ler, muda, noLugar, pressaoSaturacao, psig, psigPara, rotUn, sitTxt, useEstado, type Grandeza, type Janela, type Lida, type NomeIc } from './base';
 import type { UnidadePressao } from '../../../../src/core/unidades';
 
-const POS: { nome: string; ic: NomeIc }[] = [
+export const POS: { nome: string; ic: NomeIc }[] = [
   { nome: 'Ajustes', ic: 'ajuste' }, { nome: 'Elétrica', ic: 'raio' }, { nome: 'Vácuo', ic: 'vacuo' },
   { nome: 'Pressões', ic: 'mostrador' }, { nome: 'Consulta', ic: 'livro' }, { nome: 'Serviço', ic: 'ficha' },
 ];
@@ -57,7 +57,7 @@ const Ponteiro = ({ lado, p, id }: { lado: 'baixa' | 'alta'; p: number; id: stri
   return <g class={`pont pont-${lado}`} style={{ transform: `rotate(${a}deg)` }}><path d={`M${C - 5.5} ${C - 88}L${C - 1.200} ${C - 170}h2.400L${C + 5.5} ${C - 88}z`} /></g>;
 };
 
-function Janelinha({ g, abrir }: { g: Grandeza; abrir: (j: Janela) => void }) {
+export function Janelinha({ g, abrir }: { g: Grandeza; abrir: (j: Janela) => void }) {
   const f = g.faixa!, v = g.valor ?? 0, max = Math.max(f[1] * 1.6, Math.abs(v) * 1.12), pc = (x: number) => `${Math.max(0, Math.min(100, (x / max) * 100))}%`;
   return (
     <button class={`jan j-${g.sit}`} onClick={() => abrir({ t: 'valor', id: g.id })}>
@@ -69,7 +69,7 @@ function Janelinha({ g, abrir }: { g: Grandeza; abrir: (j: Janela) => void }) {
   );
 }
 
-function Medir({ L, abrir }: { L: Lida; abrir: (j: Janela) => void }) {
+export function Medir({ L, abrir, so = false }: { L: Lida; abrir: (j: Janela) => void; so?: boolean }) {
   const e = useEstado(), { g, l } = L;
   const seg = useRef(0);
   const solta = () => clearTimeout(seg.current);
@@ -95,9 +95,33 @@ function Medir({ L, abrir }: { L: Lida; abrir: (j: Janela) => void }) {
         </div>
         <span class="a-vidro" />
       </div>
-      <p class="a-leg"><b /> Faixa verde: onde a pressão ficaria com DTD e CTOA dentro do perfil, câmara a {fmt(l.tArRetorno, 0)} °C e ar a {fmt(l.tArCondensador, 0)} °C.</p>
-      <div class="a-jans">{['saEvap', 'saTotal', 'sr'].map((k) => <Janelinha g={g[k]} abrir={abrir} />)}</div>
+      {!so && <p class="a-leg"><b /> Faixa verde: onde a pressão ficaria com DTD e CTOA dentro do perfil, câmara a {fmt(l.tArRetorno, 0)} °C e ar a {fmt(l.tArCondensador, 0)} °C.</p>}
+      {!so && <div class="a-jans">{['saEvap', 'saTotal', 'sr'].map((k) => <Janelinha g={g[k]} abrir={abrir} />)}</div>}
     </>
+  );
+}
+
+/** Chave giratória: gira com encaixe, ou toca-se direto na posição. */
+export function Chave({ pos, setPos }: { pos: number; setPos: (n: number) => void }) {
+  const [giro, setGiro] = useState<number | null>(null);
+  const ini = useRef({ x: 0, on: false, arrastou: false });
+  const vai = (i: number) => { const n = Math.max(0, Math.min(POS.length - 1, i)); if (n !== pos) navigator.vibrate?.(9); setPos(n); };
+  const fim = () => { if (!ini.current.on) return; ini.current.on = false; if (giro != null) vai(pos - Math.round(giro / PASSO)); setGiro(null); };
+  return (
+      <nav class="a-chave" aria-label="Chave de funções"
+        onPointerDown={(ev) => { ini.current = { x: ev.clientX, on: true, arrastou: false }; }}
+        onPointerMove={(ev) => { const i = ini.current; if (!i.on) return; const dx = ev.clientX - i.x; if (!i.arrastou && Math.abs(dx) < 8) return; if (!i.arrastou) { i.arrastou = true; ev.currentTarget.setPointerCapture(ev.pointerId); } setGiro((dx / 285) * 57.3); }}
+        onPointerUp={fim} onPointerCancel={fim}>
+        <div class={`a-roda${giro != null ? ' a-solta' : ''}`} style={{ transform: `rotate(${-(pos * PASSO) + (giro ?? 0)}deg)` }}>
+          <span class="a-serrilha" />
+          {POS.map((x, i) => (
+            <button style={{ transform: `rotate(${i * PASSO}deg)` }} aria-current={i === pos ? 'page' : undefined} onClick={() => { if (!ini.current.arrastou) vai(i); }}>
+              <Ic n={x.ic} t={26} /><span>{x.nome}</span>
+            </button>
+          ))}
+        </div>
+        <span class="a-indice" />
+      </nav>
   );
 }
 
@@ -105,10 +129,6 @@ export function PropA({ digital = false, aoTrocar }: { digital?: boolean; aoTroc
   const e = useEstado(), L = ler(e);
   const [j, abrir] = useState<Janela>(null);
   const pos = e.posA, setPos = (n: number) => muda({ posA: n });
-  const [giro, setGiro] = useState<number | null>(null);
-  const ini = useRef({ x: 0, on: false, arrastou: false });
-  const vai = (i: number) => { const n = Math.max(0, Math.min(POS.length - 1, i)); if (n !== pos) navigator.vibrate?.(9); setPos(n); };
-  const fim = () => { if (!ini.current.on) return; ini.current.on = false; if (giro != null) vai(pos - Math.round(giro / PASSO)); setGiro(null); };
   return (
     <div class={`p pa${digital ? ' pdig' : ''}${L.semSinal ? ' sem-sinal' : ''}`} data-luz={e.luz}>
       <header class="a-topo">
@@ -128,20 +148,7 @@ export function PropA({ digital = false, aoTrocar }: { digital?: boolean; aoTroc
         <button aria-pressed={e.hold} disabled={L.semSinal} onClick={() => muda({ hold: !e.hold })}><Ic n={e.hold ? 'tocar' : 'pausa'} />{e.hold ? 'Voltar a ler' : 'Parar leitura'}</button>
         <button class="a-forte" onClick={() => abrir({ t: 'funcao', f: noLugar('a', 'Pressões').find((f) => f.nome.startsWith('Resultado'))! })}><Ic n="laudo" />Ver diagnóstico</button>
       </div>}
-      <nav class="a-chave" aria-label="Chave de funções"
-        onPointerDown={(ev) => { ini.current = { x: ev.clientX, on: true, arrastou: false }; }}
-        onPointerMove={(ev) => { const i = ini.current; if (!i.on) return; const dx = ev.clientX - i.x; if (!i.arrastou && Math.abs(dx) < 8) return; if (!i.arrastou) { i.arrastou = true; ev.currentTarget.setPointerCapture(ev.pointerId); } setGiro((dx / 285) * 57.3); }}
-        onPointerUp={fim} onPointerCancel={fim}>
-        <div class={`a-roda${giro != null ? ' a-solta' : ''}`} style={{ transform: `rotate(${-(pos * PASSO) + (giro ?? 0)}deg)` }}>
-          <span class="a-serrilha" />
-          {POS.map((x, i) => (
-            <button style={{ transform: `rotate(${i * PASSO}deg)` }} aria-current={i === pos ? 'page' : undefined} onClick={() => { if (!ini.current.arrastou) vai(i); }}>
-              <Ic n={x.ic} t={26} /><span>{x.nome}</span>
-            </button>
-          ))}
-        </div>
-        <span class="a-indice" />
-      </nav>
+      <Chave pos={pos} setPos={setPos} />
       <Janelas p="a" j={j} abrir={abrir} />
     </div>
   );

@@ -13,7 +13,7 @@ const AH = 300, AW = 192, MEIO = AH / 2;
 /** Alcances possíveis da janela: abre o bastante para a faixa esperada aparecer, em degraus, para a escala não respirar a cada leitura. */
 const ALCANCE = { baixa: [15, 30, 40, 60, 80], alta: [40, 80, 130, 200] } as const;
 
-function Fita({ lado, L, h, abrir }: { lado: 'baixa' | 'alta'; L: Lida; h: Ponto[]; abrir: (j: Janela) => void }) {
+export function Fita({ lado, L, h, abrir }: { lado: 'baixa' | 'alta'; L: Lida; h: Ponto[]; abrir: (j: Janela) => void }) {
   const e = useEstado(), { g, l } = L;
   const kP = lado === 'baixa' ? 'pBaixa' as const : 'pAlta' as const, p = l[kP], alvo = lado === 'baixa' ? L.alvoBaixa : L.alvoAlta, crit = g[lado === 'baixa' ? 'dtd' : 'ctoa'];
   const cx = lado === 'baixa' ? 'orvalho' as const : 'bolha' as const, sat = g[lado === 'baixa' ? 'tEvap' : 'tBolha'];
@@ -51,7 +51,7 @@ function Fita({ lado, L, h, abrir }: { lado: 'baixa' | 'alta'; L: Lida; h: Ponto
 }
 
 const N = 30;
-function Regua({ g, h, abrir }: { g: Grandeza; h: Ponto[]; abrir: (j: Janela) => void }) {
+export function Regua({ g, h, abrir }: { g: Grandeza; h: Ponto[]; abrir: (j: Janela) => void }) {
   const f = g.faixa!, v = g.valor, max = Math.max(f[1] * 1.6, Math.abs(v ?? 0) * 1.12), s = max / N;
   const ys = h.map((x) => x[g.id as 'saEvap']), ok = ys.filter((x): x is number => x != null), lo = Math.min(...ok), hi = Math.max(...ok), a = Math.max(hi - lo, 2), md = (hi + lo) / 2;
   const tr = ok.length === ys.length ? ys.map((x, i) => `${((i / 59) * 78).toFixed(1)} ${(15 - ((x! - md) / a) * 20).toFixed(1)}`).join('L') : null;
@@ -67,14 +67,14 @@ function Regua({ g, h, abrir }: { g: Grandeza; h: Ponto[]; abrir: (j: Janela) =>
   );
 }
 
-export function PainelDigital({ L, abrir }: { L: Lida; abrir: (j: Janela) => void }) {
+export function PainelDigital({ L, abrir, so = false }: { L: Lida; abrir: (j: Janela) => void; so?: boolean }) {
   const e = useEstado(), h = historico(e), seg = useRef(0), solta = () => clearTimeout(seg.current);
   return (
     <>
       <div class="ft-par" onPointerDown={() => { seg.current = window.setTimeout(() => { navigator.vibrate?.(18); muda({ hold: !e.hold }); }, 550); }} onPointerUp={solta} onPointerCancel={solta} onPointerLeave={solta}>
         <Fita lado="baixa" L={L} h={h} abrir={abrir} /><Fita lado="alta" L={L} h={h} abrir={abrir} />
       </div>
-      <div class="rgs">{['saEvap', 'saTotal', 'sr'].map((k) => <Regua g={L.g[k]} h={h} abrir={abrir} />)}<p>Traço: último minuto simulado. Blocos verdes: faixa do perfil. {fluido(e.fluido).rotulo}.</p></div>
+      {!so && <div class="rgs">{['saEvap', 'saTotal', 'sr'].map((k) => <Regua g={L.g[k]} h={h} abrir={abrir} />)}<p>Traço: último minuto simulado. Blocos verdes: faixa do perfil. {fluido(e.fluido).rotulo}.</p></div>}
     </>
   );
 }
