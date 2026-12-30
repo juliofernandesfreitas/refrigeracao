@@ -1,0 +1,38 @@
+apply plugin: 'com.android.application'
+
+// Assinatura própria do Lab. A chave e a senha ficam fora do repositório; sem elas, a versão final não é montada.
+def chave = System.getenv('LAB_CHAVE_ARQUIVO')
+def senhaArquivo = System.getenv('LAB_CHAVE_SENHA_ARQUIVO')
+
+android {
+    namespace = 'app.refrigeracao.lab'
+    compileSdk = 36
+    defaultConfig {
+        applicationId 'app.refrigeracao.lab'
+        minSdk 24
+        targetSdk 36
+        versionCode = Integer.parseInt(System.getenv('LAB_VERSAO_CODIGO') ?: '1')
+        versionName = System.getenv('LAB_VERSAO_NOME') ?: '0.1'
+        buildConfigField 'String', 'COMMIT', "\"${System.getenv('LAB_COMMIT') ?: 'local'}\""
+    }
+    buildFeatures { buildConfig = true }
+    compileOptions { sourceCompatibility JavaVersion.VERSION_21; targetCompatibility JavaVersion.VERSION_21 }
+    sourceSets { main { assets.srcDirs = [System.getenv('LAB_ASSETS') ?: 'src/main/assets'] } }
+    signingConfigs {
+        lab {
+            if (chave) {
+                def senha = file(senhaArquivo).text.trim()
+                storeFile = file(chave); storePassword = senha; keyAlias = 'lab'; keyPassword = senha
+            }
+        }
+    }
+    buildTypes { release { minifyEnabled false; signingConfig = chave ? signingConfigs.lab : null } }
+    lint { abortOnError = true; disable 'GradleDependency', 'AndroidGradlePluginVersion', 'OldTargetApi' }
+}
+dependencies {
+    implementation project(':capacitor-android')
+    implementation 'androidx.appcompat:appcompat:1.7.1'
+    implementation 'androidx.core:core:1.17.0'
+    implementation 'androidx.webkit:webkit:1.14.0'
+    testImplementation 'junit:junit:4.13.2'
+}

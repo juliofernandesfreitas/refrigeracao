@@ -2,7 +2,7 @@
 
 Planejamento, inventário e diretrizes do Júlio: [`01-PLANEJAMENTO.md`](01-PLANEJAMENTO.md). Não é preciso reler o `src/` do aplicativo para continuar.
 
-**Situação (30/12/2026), rodada 4:** doze versões da tela de medição, o estudo do aplicativo único com modos e o "Montar a minha". Parecer de arquitetura em [`03-PARECER-ARQUITETURA.md`](03-PARECER-ARQUITETURA.md). **Parado, à espera da avaliação do Júlio.** As outras sete tarefas não começaram, e nada foi implementado no aplicativo. Referência-base: `fa596df`.
+**Situação (30/12/2026), rodada 4:** doze versões da tela de medição, o estudo do aplicativo único com modos e o "Montar a minha". Parecer de arquitetura em [`03-PARECER-ARQUITETURA.md`](03-PARECER-ARQUITETURA.md). O teste no S25 Ultra mostrou sobreposições e cortes; eles foram corrigidos e a avaliação passa a ser pelo APK [`Refrigeração Lab`](04-LAB.md). As outras sete tarefas não começaram, e nada foi implementado no aplicativo. Referência-base: `fa596df`.
 
 | Versão | Como se organiza | Como se navega |
 |---|---|---|
@@ -91,9 +91,9 @@ A1, A2, B, C1, C2 e D são da rodada 3, porque não mudaram. D e J se movem sem 
 - As sobreposições e os cortes achados na rodada 2 foram corrigidos em A1, A2, B, C1, C2 e D.
 - O texto comum cresce 30%. Para caber sem cortar, rótulos apertados crescem menos, em geral de 10% a 20%; números já grandes crescem até 10%; e textos dentro dos desenhos, de 3% a 12%.
 - Em 130%, na C1, na E e na F parte do conteúdo de baixo pede rolagem. Na B, a folha sobe 68 px e o gráfico cede esse espaço, só com a letra ampliada.
-- O comparador simula a letra do sistema. Falta conferir com o ajuste real do Android, e o app precisará limitar o crescimento dos números grandes do mesmo jeito.
+- O comparador simula a letra do sistema; o Refrigeração Lab usa a do Android de verdade.
 
 ## Pendências
 
 - 120 FPS, consumo, leitura no sol, vibração e o 3D da H na placa de vídeo real: só no S25 Ultra.
-- Em 330 px de largura há apertos conhecidos: na B, o seletor cobre parte de uma etiqueta; na C1, o botão de alternar fica justo. O S25 Ultra tem 412 px.
+- Conferido de 360 px de largura para cima. O S25 Ultra tem 412 px, ou 384 px com o zoom da tela aumentado (a confirmar no aparelho).

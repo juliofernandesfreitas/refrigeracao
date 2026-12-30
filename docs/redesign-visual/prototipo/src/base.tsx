@@ -3,7 +3,7 @@
  * lista de funções e janelas. Nada aqui altera src/: o núcleo é apenas lido.
  */
 import type { ComponentChildren, ComponentType } from 'preact';
-import { useEffect, useRef, useState } from 'preact/hooks';
+import { useEffect, useRef, useState, useLayoutEffect } from 'preact/hooks';
 import { PERFIS_PADRAO, type Faixa } from '../../../../src/core/perfis';
 import { classificar, diagnosticar, type Leituras } from '../../../../src/core/diagnostico';
 import { FLUIDOS_COMUNS, fluido, pressaoSaturacao, temperaturaSaturacao } from '../../../../src/core/saturacao';
@@ -12,7 +12,10 @@ import { P_ATM_NIVEL_MAR, UNIDADES, type UnidadePressao } from '../../../../src/
 export { FLUIDOS_COMUNS, fluido, pressaoSaturacao, UNIDADES };
 export type Letra = 'a' | 'b' | 'c' | 'd' | 'e' | 'f' | 'h' | 'i' | 'j';
 /** Letra do sistema: 1 é o padrão do Android. O texto cresce por inteiro; números já grandes e rótulos dentro de desenho crescem menos. */
-export type Zoom = 1 | 1.15 | 1.3;
+/** Escala da letra do sistema. As três do comparador; no Lab, qualquer valor lido do Android. */
+export type Zoom = number;
+/** Faixa de desenho usada para uma escala: 100%, 115% ou 130% (o máximo previsto). Arredonda para cima, para a letra nunca sair menor que a pedida até 130%. */
+export const faixaLetra = (z: number): 100 | 115 | 130 => (z <= 1.04 ? 100 : z <= 1.17 ? 115 : 130);
 export type Cenario = 'desvio' | 'faixa' | 'sinal';
 export type Luz = 'claro' | 'escuro';
 
@@ -52,6 +55,8 @@ export const LOCAL = 'Câmara 1, resfriados';
 
 /** Estado de tela que sobrevive à troca de experiência: ao voltar, a pessoa encontra tudo onde deixou. */
 const guardados = new Map<string, unknown>();
+/** Prepara o estado de uma tela antes de abri-la (usado pela lista de cenas do Lab). */
+export const prepara = (chave: string, v: unknown) => { guardados.set(chave, v); };
 export function useGuardado<T>(chave: string, ini: T | (() => T)): [T, (v: T | ((x: T) => T)) => void] {
   const [v, setV] = useState<T>(() => (guardados.has(chave) ? (guardados.get(chave) as T) : typeof ini === 'function' ? (ini as () => T)() : ini));
   const ref = useRef(v); ref.current = v;
@@ -333,6 +338,19 @@ export const Ic = ({ n, t = 24 }: { n: NomeIc; t?: number }) => <svg class="ic" 
 /** Troca entre as duas versões da mesma identidade, sem mexer na leitura. */
 export const Troca = ({ ops, i, aoTrocar }: { ops: [string, string]; i: 0 | 1; aoTrocar?: () => void }) => aoTrocar
   ? <button class="troca" role="switch" aria-checked={i === 1} aria-label={`Versão ${ops[i]}. Trocar para ${ops[1 - i]}`} onClick={aoTrocar}>{ops.map((o, n) => <span class={n === i ? 'on' : ''}>{o}</span>)}</button> : null;
+
+/** Moldura rolável de uma versão: guarda a posição para as janelas abrirem sempre na parte visível e pinta as áreas seguras com o fundo dela. */
+export function Rola({ children }: { children: ComponentChildren }) {
+  const cx = useRef<HTMLDivElement>(null), { luz } = useEstado();
+  useLayoutEffect(() => {
+    const x = cx.current!, mede = () => { const c = getComputedStyle(x); x.style.setProperty('--rt', `${x.scrollTop}px`); x.style.setProperty('--rh', `${x.clientHeight - parseFloat(c.paddingTop) - parseFloat(c.paddingBottom)}px`); x.classList.toggle('rola-alta', x.scrollHeight > x.clientHeight + 1); };
+    const o = new ResizeObserver(mede); o.observe(x); if (x.firstElementChild) o.observe(x.firstElementChild);
+    x.addEventListener('scroll', mede, { passive: true }); mede();
+    return () => { o.disconnect(); x.removeEventListener('scroll', mede); };
+  }, []);
+  useLayoutEffect(() => { const x = cx.current!, p = x.querySelector('.p'); if (p) x.style.background = getComputedStyle(p).backgroundColor; }, [luz, children]);
+  return <div class="rola" ref={cx}>{children}</div>;
+}
 
 /** Aviso fixo de todas as telas. */
 export function Aviso({ lida }: { lida: Lida }) {
