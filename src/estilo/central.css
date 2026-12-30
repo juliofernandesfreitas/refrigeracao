@@ -307,3 +307,39 @@ button.hud-cartao:active { filter: brightness(1.25); }
   :root:is([data-hud="arco"], [data-hud="painel"]) :is(.mf-calc b, .mf-col > .mf-med :is(b, input)) { font-size: 16px; }
   :root:is([data-hud="arco"], [data-hud="painel"]) .mf-calc small { font-size: 13px; }
 }
+
+/* ---------- Ajustes: uma cor por assunto ----------
+   Fundos apagados de propósito (só as letras são neon, a pedido do Júlio): longe do azul da baixa, do vermelho da alta e das cores de estado, que são vivas.
+   A cor pinta o assunto inteiro, a pedido do Júlio: os itens no tom do assunto e o título
+   um passo mais escuro. As letras do título e do nome de cada item têm uma cor diferente da do fundo (--aj-letra); o texto de apoio é neutro (--aj-apoio). */
+.aj-grupo { --aj: #24504B; --aj-apoio: #EEF2F6; --aj-borda: #3A6E67; --aj-faixa: #16332F; --aj-letra: #FFE600; }
+.aj-causa { --aj: #54461F; --aj-apoio: #EEF2F6; --aj-borda: #79683A; --aj-faixa: #352B11; --aj-letra: #2CEBFF; }
+.aj-aparelhos { --aj: #33486B; --aj-apoio: #EEF2F6; --aj-borda: #52698F; --aj-faixa: #1E2D47; --aj-letra: #39FF14; }
+.aj-app { --aj: #5C3E2C; --aj-apoio: #EEF2F6; --aj-borda: #85604A; --aj-faixa: #3A2519; --aj-letra: #1FFFC4; }
+/* As cores são as mesmas nos três temas, no claro e no escuro, a pedido do Júlio: o neon só dá leitura no fundo escuro. */
+:root[data-hud] .aj-grupo { gap: 0; margin-top: 0; margin-bottom: 12px; border: 1px solid var(--aj-borda); background: var(--aj); color: var(--aj-apoio); }
+:root[data-visual="manifold"][data-hud] .aj-grupo > h2 { min-height: 48px; padding: 8px 12px; gap: 12px; background: var(--aj-faixa); color: var(--aj-letra); font: 700 20px/1.15 var(--mf-num); letter-spacing: .8px; }
+:root[data-hud] .aj-grupo > h2::before { display: none; }
+:root[data-hud] .aj-grupo .mf-lista { border: 0; background: none; }
+:root[data-visual="manifold"][data-hud] .aj-grupo :is(.mf-linha, .modo-opcao) { min-height: 60px; padding-left: 12px; padding-right: 12px; background: none; border-color: var(--aj-borda); color: var(--aj-apoio); }
+:root[data-visual="manifold"][data-hud] .aj-grupo :is(.mf-linha, .modo-opcao) :is(small, strong, .mf-linha-texto, .mf-linha-texto > span, .mf-linha-valor, .menu-item-titulo, .menu-item-sub, .icone) { color: inherit; }
+:root[data-visual="manifold"][data-hud] .aj-grupo :is(.mf-linha, .modo-opcao) :is(.mf-linha-texto > span:first-child, .menu-item-titulo) { color: var(--aj-letra); font-size: 17.5px; font-weight: 700; }
+:root[data-visual="manifold"][data-hud] .aj-grupo :is(.mf-linha > .icone:first-child, .menu-item-icone) { flex: none; box-sizing: border-box; width: 38px; height: 38px; padding: 7px; border-radius: 6px; background: var(--aj-faixa); color: var(--aj-letra); }
+:root[data-visual="manifold"][data-hud] .aj-grupo .modo-opcao.ativo { background: color-mix(in srgb, var(--aj-borda) 55%, var(--aj)); }
+:root[data-visual="manifold"][data-hud] .aj-grupo .modo-opcao.ativo .menu-item-icone { background: var(--aj-letra); color: var(--aj-faixa); }
+:root[data-visual="manifold"][data-hud] .aj-grupo :is(button.mf-linha, .modo-opcao):active { background: var(--aj-borda); }
+:root[data-visual="manifold"][data-hud] .aj-grupo .tema-marca { border-color: var(--aj-apoio); }
+:root[data-visual="manifold"][data-hud] .aj-grupo .tema-marca::after { background: var(--aj-apoio); }
+:root[data-visual="manifold"][data-hud] .aj-grupo .chave { background: var(--aj-borda); box-shadow: inset 0 0 0 2px var(--aj-apoio); }
+:root[data-visual="manifold"][data-hud] .aj-grupo .chave .chave-bola { background: var(--aj-apoio); }
+:root[data-visual="manifold"][data-hud] .aj-grupo .chave[aria-checked="true"] { background: var(--aj-apoio); }
+:root[data-visual="manifold"][data-hud] .aj-grupo .chave[aria-checked="true"] .chave-bola { background: var(--aj); }
+/* Letra muito grande no celular: o nome do item não pode quebrar no meio da palavra. */
+:root[data-hud] .aj-grupo .mf-linha-texto { overflow-wrap: break-word; }
+@media (max-width: 310px) {
+  :root[data-visual="manifold"][data-hud] .aj-grupo .mf-linha { gap: 8px; padding-left: 8px; padding-right: 8px; }
+  :root[data-visual="manifold"][data-hud] .aj-grupo .mf-linha > .icone:first-child { width: 32px; height: 32px; padding: 5px; }
+  :root[data-visual="manifold"][data-hud] .aj-grupo .mf-linha-texto { min-width: min-content; }
+  :root[data-visual="manifold"][data-hud] .aj-grupo .mf-linha-valor { font-size: 14px; }
+}
+:root[data-hud] .aj-grupo .mf-ponto { background: #4CC2FF; }
