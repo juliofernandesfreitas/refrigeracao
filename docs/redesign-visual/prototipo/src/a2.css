@@ -1,4 +1,4 @@
-.pdig { --fundo:#CFD7D9; --alta:#A81818; --baixa:#0A4C9C; --tinta:#0C1A1D; --suave:#3B4C51; --linha:#9FADB1; --sup:#E9EEEF; --sup2:#F8FBFB; --faixa:#00A37F; --verde:#006B54; --alarme:#9E1F14; --marca:#0C1A1D; --vidro1:#FDFEFE; --vidro2:#EDF2F3; --apag:#C5D0D3; --risco:#0C1A1D; font-stretch:92%;
+.pdig { --fundo:#CFD7D9; --alta:#A81818; --baixa:#0A4C9C; --tinta:#0C1A1D; --suave:#3B4C51; --linha:#9FADB1; --sup:#E9EEEF; --sup2:#F8FBFB; --faixa:#00A37F; --verde:#005C48; --alarme:#9E1F14; --marca:#0C1A1D; --vidro1:#FDFEFE; --vidro2:#EDF2F3; --apag:#C5D0D3; --risco:#0C1A1D; font-stretch:92%;
   background:repeating-linear-gradient(90deg,rgba(255,255,255,.16) 0 1px,transparent 1px 3px),linear-gradient(165deg,#EAEFF0,#C3CDD0 55%,#DBE2E4); }
 .pdig[data-luz=escuro] { --fundo:#000; --tinta:#EAFBF6; --suave:#9DB6B2; --linha:#24383A; --sup:#0A1213; --sup2:#0E1819; --faixa:#19D3A2; --verde:#4FE8BD; --alarme:#FF7466; --marca:#4FE8BD; --vidro1:#0C1617; --vidro2:#020505; --apag:#1C2B2D; --risco:#EAFBF6; background:#000; }
 .pdig .aviso { background:none; box-shadow:inset 0 0 0 1.5px var(--tinta); color:var(--tinta); border-radius:4px; }
