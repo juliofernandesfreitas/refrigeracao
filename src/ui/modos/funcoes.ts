@@ -79,9 +79,10 @@ function destino(f: Funcao): string {
   f.ir({ abrir: (t) => { d = t; }, lugar: (l) => { d = `${l.aba}:${l.medir ?? l.servicos ?? ''}`; }, resultado: nada('resultado'), equipamento: nada('equipamento'), fluido: nada('fluido'), salvar: nada('salvar'), relatar: nada('relatar'), ficha: nada('ficha'), pausar: nada('pausar') });
   return d;
 }
-const IRMAS: Partial<Record<Tela, Tela>> = { gravacao: 'grafico', relatos: 'ajuda', equipamento: 'instrumentos' };
+const IRMAS: Partial<Record<Tela, Tela>> = { gravacao: 'grafico', relatos: 'ajuda' };
 /** A função que levou à tela aberta, para a navegação de cada modo marcar onde a pessoa está. */
 export function funcaoAberta(t: Tela | null, l: Lugar): Funcao | undefined {
+  if (t === 'equipamento' || (!t && l.aba === 'servicos')) { const nome = t || l.servicos === 'equipamentos' ? 'Equipamentos' : l.servicos === 'historico' ? 'Atendimentos' : 'Agenda'; return FUNCOES.find((f) => f.nome === nome); }
   const alvo = t ?? (l.aba === 'medir' ? `medir:${l.medir}` : l.aba === 'servicos' ? `servicos:${l.servicos}` : 'pt');
   return FUNCOES.find((f) => destino(f) === alvo) ?? (t && IRMAS[t] ? FUNCOES.find((f) => destino(f) === IRMAS[t]) : undefined);
 }

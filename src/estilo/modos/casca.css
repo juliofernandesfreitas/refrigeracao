@@ -155,3 +155,11 @@
 :host(.pe) .qt .pa .a-chave { height: 92px; } :host(.pe) .c-rail { width: 68px; border-top: 2px solid var(--linha); } :host(.pe) .c-rail button { min-height: 66px; }
 /* Na Mona Sans o zero de largura fixa é cortado e, pequeno, parece riscado: aqui vale o zero comum. */
 .qt-propria[data-modo=aten] * { font-variant-numeric: normal !important; }
+/* A folga da barra de estado é só do alto; no pé ela abria um vão entre a faixa e a navegação. */
+:host(.pe) .mo.mo { padding-top: 0; }
+@media (orientation: landscape) and (max-height: 520px) {
+  :host(.pe) .qt .pa .a-chave { height: 82px; } :host(.pe) .c-rail button { min-height: 50px; }
+  :host(.pe) .d-nav { display: flex; align-items: center; gap: 18px; padding: 4px 14px; } :host(.pe) .d-nav > * { flex: 1; min-width: 0; }
+  :host(.pe) .d-etapas { container-type: inline-size; } :host(.pe) .d-etapas i { transform: translateX(calc(var(--i) * 20cqw)); }
+  :host(.pe) .e-cmd { padding-block: 4px; }
+}
