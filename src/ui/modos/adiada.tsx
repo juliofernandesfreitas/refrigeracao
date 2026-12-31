@@ -15,3 +15,5 @@ export const AjustesDosModos = lazy(() => import('./TelaModos').then((m) => ({ d
 export const FerramentasDosModos = lazy(() => import('./TelaModos').then((m) => ({ default: m.FerramentasModos })));
 export const MedirDosModos = lazy(() => import('./TelaModos').then((m) => ({ default: m.MedirModos })));
 export const ConclusaoDosModos = lazy(() => import('./TelaModos').then((m) => ({ default: m.ConclusaoModos })));
+export const VacuoDosModos = lazy(() => import('./TelaModos').then((m) => ({ default: m.VacuoModos })));
+export const EntradasDosModos = lazy(() => import('./TelaModos').then((m) => ({ default: m.EntradasModos })));

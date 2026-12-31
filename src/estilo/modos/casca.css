@@ -150,6 +150,8 @@
 /* Atendimento: a etapa em cima, o nome da tela grande. */
 :host(.topo) .pd { background: var(--sup); } .cb-d { align-items: flex-start; padding: 8px 10px 8px 8px; } .cb-d .cb-volta { border-radius: 50%; box-shadow: inset 0 0 0 1.5px var(--linha); } .cb-d .cb-t { padding-left: 6px; } .cb-d .cb-t h1 { font-size: calc(29px * var(--ln, 1)); font-stretch: 108%; font-weight: 800; letter-spacing: -.02em; } .cb-d .cb-t p:first-child { color: var(--cobre); font-weight: 700; } .cb-d .cb-b { border-radius: 24px; } .cb-d .cb-b:not(.cb-q) { box-shadow: inset 0 0 0 1.5px var(--linha); }
 /* Engenharia: a tela é uma folha da mesa aberta. */
-:host(.topo) .pe { background: var(--sup); } .cb-e .cb-volta { border-radius: 11px; background: linear-gradient(150deg, var(--aco1, var(--acento)), var(--acento)); color: var(--acento-t); width: 44px; height: 44px; margin: 2px; } .cb-e .cb-b:not(.cb-q) { border-radius: 10px; box-shadow: inset 0 0 0 1.5px var(--linha); } .cb-e .cb-t { padding-left: 4px; } .cb-e .cb-t h1 { font-size: calc(23px * var(--ln, 1)); }
+:host(.topo) .pe { background: var(--sup); } .cb-e .cb-volta { border-radius: 11px; background: linear-gradient(150deg, var(--aco1, var(--acento)), var(--acento)); color: var(--acento-t); } .cb-e .cb-b:not(.cb-q) { border-radius: 10px; box-shadow: inset 0 0 0 1.5px var(--linha); } .cb-e .cb-t { padding-left: 4px; } .cb-e .cb-t h1 { font-size: calc(23px * var(--ln, 1)); }
 :host(.pe) .d-nav { padding-top: 8px; background: var(--sup); box-shadow: 0 -1px 0 var(--linha); } :host(.pe) .d-nav::before { display: none; }
 :host(.pe) .qt .pa .a-chave { height: 92px; } :host(.pe) .c-rail { width: 68px; border-top: 2px solid var(--linha); } :host(.pe) .c-rail button { min-height: 66px; }
+/* Na Mona Sans o zero de largura fixa é cortado e, pequeno, parece riscado: aqui vale o zero comum. */
+.qt-propria[data-modo=aten] * { font-variant-numeric: normal !important; }

@@ -68,7 +68,7 @@ import { MedirVacuo } from './Vacuo';
 import type { Hud } from '../tema';
 import { PainelHud } from '../hud/Painel';
 import { SituacaoTopo } from '../hud/pecas';
-import { AjustesDosModos, ConclusaoDosModos, FerramentasDosModos, MedirDosModos, MolduraAdiada, TelaModosAdiada } from '../modos/adiada';
+import { AjustesDosModos, ConclusaoDosModos, EntradasDosModos, FerramentasDosModos, MedirDosModos, MolduraAdiada, TelaModosAdiada, VacuoDosModos } from '../modos/adiada';
 import type { AcoesModos } from '../modos/funcoes';
 import { etiquetaEquipamento, nomeEquipamento } from '../cadastro';
 import { alternarPausa } from '../new/base';
@@ -201,7 +201,7 @@ export function Casca(p: PropsCasca) {
           <>
             <Fichas rotulo="Serviços" fichas={FICHAS_SERVICOS} ativa={lugar.servicos} aoEscolher={(servicos) => p.mudarLugar({ servicos })} />
             {lugar.servicos === 'agenda' && p.agenda}
-            {lugar.servicos === 'historico' && <HistoricoManifold atendimentos={p.atendimentos} cfg={cfg} telaOcupada={p.telaOcupada} aoContinuar={p.aoContinuar} aoApagar={p.aoApagar} verGravacaoAtual={() => abrir('gravacao')} />}
+            {lugar.servicos === 'historico' && <HistoricoManifold atendimentos={p.atendimentos} cfg={cfg} telaOcupada={p.telaOcupada} aoContinuar={p.aoContinuar} aoApagar={p.aoApagar} verGravacaoAtual={() => abrir('gravacao')} Entradas={modos ? EntradasDosModos : undefined} />}
             {lugar.servicos === 'equipamentos' && p.equipamentos}
           </>
         );
@@ -311,7 +311,7 @@ export function Casca(p: PropsCasca) {
       {!cinco && noAltoDaAba && lugar.aba === 'medir' && placa(cfgConta)}
       {!modos && ferramenta?.comSistema && placa(cfg)}
       {noAltoDaAba && lugar.aba === 'medir' && <Fichas rotulo="Medir" fichas={FICHAS_MEDIR} ativa={lugar.medir} aoEscolher={(medir) => p.mudarLugar({ medir })} />}
-      {noAltoDaAba && lugar.aba === 'medir' && lugar.medir === 'vacuo' ? <MedirVacuo />
+      {noAltoDaAba && lugar.aba === 'medir' && lugar.medir === 'vacuo' ? (modos ? <VacuoDosModos /> : <MedirVacuo />)
         : noAltoDaAba && lugar.aba === 'medir' && lugar.medir === 'eletrica' ? <AlicateBluetooth unidade={cfg.unidade} />
           : medindo ? <ComAparelhos cfg={cfg} leituras={leituras} setLeituras={p.setLeituras} ligado={pausa === null}>{telaDeMedicao}</ComAparelhos>
             : conteudo}

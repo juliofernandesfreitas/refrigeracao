@@ -9,6 +9,8 @@ import '../../estilo/modos/proprias.css';
 export { AjustesModos } from './telas/Ajustes';
 export { ConclusaoModos } from './telas/Conclusao';
 export { FerramentasModos } from './telas/Ferramentas';
+export { EntradasModos } from './telas/Historico';
+export { VacuoModos } from './telas/Vacuo';
 export { MedirModos } from './telas/Medir';
 import { Component, type ComponentChildren, type VNode } from 'preact';
 import { createPortal } from 'preact/compat';

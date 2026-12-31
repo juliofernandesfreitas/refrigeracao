@@ -28,3 +28,15 @@ exports.irPara = async (p, nome) => {
   await p.evaluate(`(async () => { ${exports.RAIZES} const b = acha('.a-bt') ?? acha('.d-centro1') ?? acha('.e-busca') ?? todos('.nv2 button,.c-rail button').find((x) => /Funções/.test(x.textContent)); if (b) b.click(); else { acha('.cb-volta')?.click(); await new Promise((k) => setTimeout(k, 250)); (acha('.a-bt') ?? acha('.d-centro1')).click(); } for (let i = 0; i < 40; i++) { const x = todos('.fo-item').find((y) => y.textContent === ${JSON.stringify(nome)}); if (x) { x.click(); return; } await new Promise((k) => setTimeout(k, 50)); } throw new Error('função não encontrada: ' + ${JSON.stringify(nome)}); })()`);
   await p.waitForTimeout(450);
 };
+/** Atendimentos, agenda e cadastro de mentira (nomes e endereços inventados), para ver as telas com conteúdo. */
+exports.DADOS = (() => {
+  const h = new Date(), iso = (d, hh = 9) => { const x = new Date(h); x.setDate(x.getDate() - d); x.setHours(hh, 20, 0, 0); return x.toISOString(); }, dia = `${h.getFullYear()}-${String(h.getMonth() + 1).padStart(2, '0')}-${String(h.getDate()).padStart(2, '0')}`;
+  const ctx = { fluido: 'R404A', perfil: 'camara_resfriados', altitude: '0', unidade: 'psig' }, at = (id, d, local, normal, sa, sr, falha, eq) => ({ id, criado: iso(d), atualizado: iso(d, 10), local, obs: '', contexto: ctx, leituras: { pBaixa: '42', pAlta: '249', tSuccao: '-5', tLiquido: '35' }, estatica: { pressao: '', temperatura: '' }, resumo: { sa, rotuloSA: 'SA do evaporador', sr, falha, normal }, resumoEstatica: null, equipamentoId: eq });
+  const eq = (id, clienteId, local, marca, modelo, serie) => ({ id, clienteId, local, marca, modelo, serie, perfil: 'camara_resfriados', fluido: 'R404A', cargaG: 2400, tensao: '220 V tri', capacidade: 12000, capacidadeUnidade: 'btuh', obs: '', criado: iso(90), atualizado: iso(2) });
+  const vis = (id, ordem, cliente, servico, hora, chegada, saida) => ({ id, dia, ordem, cliente, endereco: 'Rua de Exemplo, 100', servico, hora, obs: '', chegada, saida, criado: iso(3), atualizado: iso(1) });
+  return {
+    'refrigeracao.atendimentos.v1': [at('a1', 1, 'Padaria de Exemplo, câmara', false, 15.8, 1.2, 'Falta de fluido', 'e1'), at('a2', 4, 'Mercado de Exemplo', true, 5.1, 4.8, null, 'e2'), at('a3', 40, 'Padaria de Exemplo, câmara', true, 5.4, 4.2, null, 'e1')],
+    'refrigeracao.agenda.v1': [vis('v1', 1, 'Padaria de Exemplo', 'Preventiva da câmara', '08:30', iso(0, 8), iso(0, 9)), vis('v2', 2, 'Mercado de Exemplo', 'Não gela', '10:30', null, null)],
+    'refrigeracao.cadastro.v1': { clientes: [{ id: 'c1', nome: 'Padaria de Exemplo', telefone: '', endereco: 'Rua de Exemplo, 100', criado: iso(90), atualizado: iso(2) }], equipamentos: [eq('e1', 'c1', 'Câmara de resfriados', 'Marca A', 'UC-12', 'S-0001'), eq('e2', null, 'Balcão refrigerado', 'Marca B', 'BR-3', 'S-0002')] },
+  };
+})();
