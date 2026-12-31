@@ -118,6 +118,14 @@ export function resumir(series: Serie[], durUs: number): Resumo {
   };
 }
 
+export interface GestoMedido { nome: string; ms: number; perdidos: number | null; incertos: number; pior: number | null }
+/** Onde se perde quadro: a mesma conta do trecho, separada por gesto. Cada gesto vai do toque até o começo do próximo. */
+export function porGesto(series: Serie[], durUs: number, nomes: string[]): GestoMedido[] {
+  const por = new Map(series.map((s) => [s.id, s])), m = recorta(por.get('pagina.marca'), durUs), ap = recorta(por.get('apresentado'), durUs), hzs = num(recorta(por.get('tela.taxa'), durUs).v), T = hzs.length ? 1000 / posto(Float64Array.from(hzs).sort(), 0.5) : null;
+  const mv = por.get('pagina.movimento'), at = num(ap.v), atraso = (at.length ? posto(Float64Array.from(at).sort(), 0.1) : 20) * 1000;
+  return m.t.map((ini, i) => { const fim = m.t[i + 1] ?? durUs, t = ap.t.filter((x) => x >= ini + atraso && x < fim + atraso), c = cadencia(t, Math.max(1, fim - ini), T, mv?.t.length ? { ...mv, atrasoUs: atraso } : undefined); return { nome: nomes[i] ?? `gesto ${i + 1}`, ms: Math.round((fim - ini) / 1000), perdidos: c?.perdidos ?? null, incertos: c?.incertos ?? 0, pior: c ? Math.round(c.pior * 10) / 10 : null }; });
+}
+
 /** Curvas leves para o painel: o pior intervalo de cada faixa de tempo, para nenhum engasgo sumir na redução. O bruto fica no arquivo. */
 export type Curva = [number, number][];
 export function curvas(series: Serie[], durUs: number, faixas = 160): Record<string, Curva> {

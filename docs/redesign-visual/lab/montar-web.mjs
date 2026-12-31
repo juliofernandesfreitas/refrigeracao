@@ -1,5 +1,5 @@
 /** Gera os arquivos web do Lab. Uso: node docs/redesign-visual/lab/montar-web.mjs <pasta de saída>. */
-import { mkdirSync, writeFileSync } from 'node:fs';
+import { cpSync, existsSync, mkdirSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
 import { fileURLToPath } from 'node:url';
 import { empacota } from '../prototipo/comum.mjs';
 const saida = process.argv[2]; if (!saida) throw new Error('informe a pasta de saída');
@@ -11,4 +11,13 @@ writeFileSync(`${saida}/public/lab.js`, js); writeFileSync(`${saida}/public/lab.
 for (const f of ['cordova.js', 'cordova_plugins.js']) writeFileSync(`${saida}/public/${f}`, '');
 writeFileSync(`${saida}/capacitor.config.json`, JSON.stringify({ appId: 'app.refrigeracao.lab', appName: 'Refrigeração Lab', webDir: 'dist', loggingBehavior: 'none' }));
 writeFileSync(`${saida}/capacitor.plugins.json`, '[]');
+
+// O aplicativo oficial, já montado (npm run build), entra inteiro: mesmas telas, estilos e letras. O pacote de atualização e o trabalhador de cache ficam de fora.
+const app = process.env.LAB_APP ?? fileURLToPath(new URL('../../../dist', import.meta.url)); if (!existsSync(`${app}/index.html`)) throw new Error('monte o aplicativo antes: npm run build');
+rmSync(`${saida}/public/app`, { recursive: true, force: true });
+cpSync(app, `${saida}/public/app`, { recursive: true, filter: (f) => !/\/atualizacao(\/|$)|versao\.json$|\/sw\.js$|\/workbox-|registerSW/.test(f.slice(app.length)) });
+// Antes do app: troca a ponte do Android por uma que só tem o botão Voltar. Ele se comporta como instalado, mas não alcança nada do celular.
+const ponte = `(function(){var o=[];window.__voltar=function(){o.forEach(function(f){f({canGoBack:true})})};var c={PluginHeaders:[{name:'App',methods:[{name:'addListener'},{name:'removeListener'},{name:'exitApp',rtype:'promise'}]}],nativeCallback:function(p,m,x,f){if(m==='addListener'&&x&&x.eventName==='backButton')o.push(f);return Promise.resolve('1')},nativePromise:function(p,m){if(m==='exitApp'&&parent.__labAppSair)parent.__labAppSair();return Promise.resolve({})}};
+try{Object.defineProperty(window,'androidBridge',{value:{postMessage:function(){}},configurable:true,writable:true})}catch(e){window.androidBridge={postMessage:function(){}}}window.Capacitor=c;})();`;
+const pag = `${saida}/public/app/index.html`, h = readFileSync(pag, 'utf8'); if (!h.includes('<head>')) throw new Error('index.html do aplicativo sem <head>'); writeFileSync(pag, h.replace('<head>', `<head><script>${ponte}</script>`));
 console.log('web do Lab pronta');

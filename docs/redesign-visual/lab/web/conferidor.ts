@@ -5,12 +5,13 @@ export const ALVO = { geral: 48, campo: 56 };
 interface Texto { q: DOMRect; x0: number; x1: number; y0: number; y1: number; cortado: Element | null; s: string; el: Element }
 
 const classe = (e: Element) => (e.closest('[class]')?.getAttribute('class') ?? e.tagName).split(' ')[0];
+const janela = (e: Element) => e.ownerDocument.defaultView ?? window;
 const visivel = (e: Element, raiz: Element) => { for (let k: Element | null = e; k && k !== raiz; k = k.parentElement) { const c = getComputedStyle(k); if (c.visibility === 'hidden' || +c.opacity <= 0.05) return false; } return true; };
 
 /** Parte visível de um retângulo e quem o corta sem dar rolagem. */
 function recorte(el: Element, q: DOMRect) {
   let { left, right, top, bottom } = q, cortado: Element | null = null, rola = false;
-  for (let k: Element | null = el; k && k !== document.documentElement; k = k.parentElement) {
+  for (let k: Element | null = el; k && k !== el.ownerDocument.documentElement; k = k.parentElement) {
     const c = getComputedStyle(k), cx = c.overflowX !== 'visible', cy = c.overflowY !== 'visible'; if (!cx && !cy) continue;
     const z = k.getBoundingClientRect(), sx = /auto|scroll/.test(c.overflowX) && k.scrollWidth > k.clientWidth + 1, sy = /auto|scroll/.test(c.overflowY) && k.scrollHeight > k.clientHeight + 1;
     if (!rola && ((cx && !sx && (q.right > z.right + 2 || q.left < z.left - 2)) || (cy && !sy && (q.bottom > z.bottom + 3 || q.top < z.top - 3)))) cortado ??= k;
@@ -22,6 +23,7 @@ function recorte(el: Element, q: DOMRect) {
 
 /** Área que responde ao toque: anda do centro para fora enquanto o ponto ainda pertence ao botão. Inclui áreas ampliadas por ::before. */
 export function areaDeToque(b: Element): { l: number; a: number } {
+  const { innerWidth, innerHeight } = janela(b);
   const v = b.getBoundingClientRect(); if (v.top < 0 || v.bottom > innerHeight || v.left < 0 || v.right > innerWidth) b.scrollIntoView({ block: 'center', inline: 'center' });
   const r = b.getBoundingClientRect(), x = (Math.max(0, r.left) + Math.min(innerWidth, r.right)) / 2, y = (Math.max(0, r.top) + Math.min(innerHeight, r.bottom)) / 2;
   const meu = (px: number, py: number) => { const e = (b.getRootNode() as Document | ShadowRoot).elementFromPoint(px, py); return !!e && (e === b || b.contains(e)); };

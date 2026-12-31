@@ -1,12 +1,13 @@
 /** Relatórios do Lab: um JSON completo, para análise, e um texto curto, para ler. */
 import { ETIQ, evidencias, type Item } from './metricas';
 import type { Achados } from './conferidor';
+import { textoLeitura, type Leitura } from './legibilidade';
 import type { Bruto, Info } from './ponte';
 
 export const ESQUEMA = 'refrigeracao-lab/1';
 export type Tipo = 'disponibilidade' | 'layout' | 'avaliacao' | 'navegacao' | 'ensaio';
 export interface Relatorio { esquema: string; tipo: Tipo; quando: string; aparelho: Info | null; pagina: Record<string, unknown>; dados: unknown }
-export interface LinhaLayout extends Achados { cena: string; nome: string; tema: string; letra: number; orientacao: string; largura: number; altura: number }
+export interface LinhaLayout extends Achados { cena: string; nome: string; tema: string; letra: number; orientacao: string; largura: number; altura: number; /** Letra, contraste e botões. A partir do Lab 0.5. */ leitura?: Leitura }
 export interface Nota { nota: number | null; problemas: string[]; texto: string }
 
 export function novo(tipo: Tipo, aparelho: Info | null, dados: unknown): Relatorio {
@@ -30,6 +31,7 @@ export function textoLayout(r: Relatorio, linhas: LinhaLayout[]): string {
   const ruins = linhas.filter((x) => x.sobrepostos.length || x.cortados.length), l = cab(r, 'conferência de layout');
   l.push(`${linhas.length} telas conferidas, ${ruins.length} com texto sobreposto ou cortado.`, '');
   for (const x of ruins) l.push(`${x.nome}, ${x.tema}, letra ${Math.round(x.letra * 100)}%, ${x.orientacao}, ${x.largura} x ${x.altura}`, ...x.sobrepostos.map((s) => `- sobreposto: ${s}`), ...x.cortados.map((s) => `- cortado: ${s}`));
+  const lei = linhas.filter((x) => x.leitura); if (lei.length) l.push('', 'Letra, contraste e botões', ...lei.flatMap((x) => [`${x.nome}, ${x.tema}, letra ${Math.round(x.letra * 100)}%`, ...textoLeitura(x.leitura!).map((t) => `- ${t}`), ...x.leitura!.menores.map((t) => `- letra pequena: ${t}`), ...x.leitura!.fracos.map((t) => `- contraste fraco: ${t}`)]));
   const alvos = new Map<string, Set<string>>(); linhas.forEach((x) => x.alvos.forEach((a) => (alvos.get(x.nome) ?? alvos.set(x.nome, new Set()).get(x.nome)!).add(a)));
   if (alvos.size) l.push('', 'Alvos de toque menores que 48 dp (56 dp nas ações de campo)', ...[...alvos].map(([n, s]) => `- ${n}: ${[...s].join('; ')}`));
   return l.join('\n');

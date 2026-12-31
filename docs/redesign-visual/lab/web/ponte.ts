@@ -4,7 +4,7 @@ import { Capacitor, registerPlugin } from '@capacitor/core';
 export interface Bruto { ok: boolean; valor?: unknown; un?: string; n?: number; intervaloMs?: number | null; motivo?: string; [k: string]: unknown }
 export type Info = Record<string, unknown> & { escalaLetra?: number; taxaHz?: number; navegacao?: string; telaDividida?: boolean; temaEscuro?: boolean };
 export interface Arquivo { uri: string; onde: string; mime: string }
-interface Aparelho { info(): Promise<Info>; barras(o: { fundoEscuro: boolean }): Promise<void>; orientar(o: { modo: 'retrato' | 'paisagem' | 'livre' }): Promise<void>; telaAcesa(o: { ligar: boolean }): Promise<void> }
+interface Aparelho { info(): Promise<Info>; barras(o: { fundoEscuro: boolean }): Promise<void>; letraDaPagina(o: { porcento: number }): Promise<void>; orientar(o: { modo: 'retrato' | 'paisagem' | 'livre' }): Promise<void>; telaAcesa(o: { ligar: boolean }): Promise<void> }
 interface Metricas { sondar(o: { segundos: number }): Promise<Record<string, Bruto>>; rastro(o: { segundos: number }): Promise<Bruto> }
 interface Relatorio { salvar(o: { nome: string; mime: string; texto: string }): Promise<Arquivo>; foto(o: { nome: string }): Promise<Arquivo>; compartilhar(o: { uris: string[]; mime?: string }): Promise<void> }
 

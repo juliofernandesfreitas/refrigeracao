@@ -101,6 +101,13 @@ public class AparelhoPlugin extends Plugin {
         });
     }
 
+    /** Letra do aplicativo real, de 80 a 200%. */
+    @PluginMethod
+    public void letraDaPagina(PluginCall call) {
+        int p = Math.max(80, Math.min(200, call.getInt("porcento", 100)));
+        getActivity().runOnUiThread(() -> { LabActivity a = (LabActivity) getActivity(); a.zoomDaLetra = p; a.letra(); call.resolve(); });
+    }
+
     @PluginMethod
     public void telaAcesa(PluginCall call) {
         boolean s = Boolean.TRUE.equals(call.getBoolean("ligar", false));

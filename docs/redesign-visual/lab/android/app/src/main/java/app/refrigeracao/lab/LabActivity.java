@@ -68,10 +68,13 @@ public class LabActivity extends BridgeActivity {
         if (!tem && guarda && getBridge() != null) getBridge().triggerWindowJSEvent("lab:perdeu");
     }
 
+    /** Aumento da letra feito pelo WebView. 100 nas telas do Lab; com o aplicativo real aberto, o mesmo que ele recebe quando instalado. */
+    volatile int zoomDaLetra = 100;
+
     /** O aumento automático do WebView é desligado; a página lê a escala do Android e se reorganiza. */
-    private void letra() {
+    void letra() {
         WebView w = getBridge() == null ? null : getBridge().getWebView();
-        if (w != null) w.getSettings().setTextZoom(100);
+        if (w != null) w.getSettings().setTextZoom(zoomDaLetra);
     }
 
     /** A página decide o que o Voltar fecha; se não houver nada, o Lab sai da frente, como o Android faz. */

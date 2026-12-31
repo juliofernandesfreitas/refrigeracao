@@ -5,10 +5,13 @@ import { prepara } from '../../prototipo/src/base';
 import { Lz, Modos, Quatro, NOMES, VS, Versao, type V } from '../../prototipo/src/telas';
 import { MODOS } from '../../prototipo/src/modos';
 import { QUATRO, type Identidade } from '../../prototipo/src/quatro';
+import { MODOS_REAIS, Oficial, TEMAS, type Alvo } from './oficial';
 import { Controles, Minha, PRONTAS, useMinha } from '../../prototipo/src/minha';
 
 export interface Cena {
-  id: string; nome: string; grupo: 'quatro' | 'versoes' | 'modos' | 'minha';
+  id: string; nome: string; grupo: 'real' | 'temas' | 'reais' | 'quatro' | 'versoes' | 'modos' | 'minha';
+  /** Cena do aplicativo oficial: tema e modo a abrir. Ausente nas telas de estudo. */
+  alvo?: Alvo;
   /** Desenha a cena em tela cheia. `ir` abre outra cena (o botão de alternar entre versões irmãs usa isto). */
   El: (x: { ir: (id: string) => void }) => VNode;
   /** Ajustes próprios da cena, mostrados no menu do Lab. */
@@ -36,7 +39,15 @@ export const fixaQuatro = (v: string, ident: Identidade) => { const m = QUATRO.f
 /** Versões que estão no app de quatro modos. */
 export const FINALISTAS = QUATRO.flatMap((m) => m.v.map((v) => ({ id: `q-${v}`, v, nome: `${m.nome}, ${v.toUpperCase()}` })));
 
+/** Aplicativo oficial: os 11 temas e as seis telas dos quatro modos, com o código e os estilos reais. */
+export const TEMAS_REAIS: Cena[] = TEMAS.map(([t, nome]): Cena => ({ id: `t-${t}`, nome: `Tema ${nome}`, grupo: 'temas', alvo: { tema: t }, El: () => <Oficial alvo={{ tema: t }} /> }));
+const modoReal = (v: string, modo: string, nome: string, identidade: Identidade): Cena => { const alvo: Alvo = { tema: 'modos', modo, versao: v, identidade }; return { id: identidade === 'uni' ? `o-${v}` : `o-${v}-p`, nome: identidade === 'uni' ? `${nome}, no aplicativo` : `${nome}, no aplicativo, identidade do modo`, grupo: 'reais', alvo, El: () => <Oficial alvo={alvo} />, topoEscuro: true }; };
+export const MODOS_NO_APP: Cena[] = MODOS_REAIS.map(([v, m, n]) => modoReal(v, m, n, 'uni'));
+export const MODOS_NO_APP_P: Cena[] = MODOS_REAIS.map(([v, m, n]) => modoReal(v, m, n, 'propria'));
+
 export const CENAS: Cena[] = [
+  { id: 'real', nome: 'Aplicativo Refrigeração', grupo: 'real', El: () => <Oficial /> },
+  ...TEMAS_REAIS, ...MODOS_NO_APP, ...MODOS_NO_APP_P,
   { id: 'quatro', nome: 'App com quatro modos', grupo: 'quatro', El: () => <Quatro />, antes: () => prepara('q.fixo', undefined), topoEscuro: true },
   ...VS.map((v): Cena => ({ id: v, nome: NOMES[v], grupo: 'versoes', El: ({ ir }) => <Versao v={v} troca={(n: V) => ir(n)} /> })),
   ...FINALISTAS.map((f): Cena => ({ id: f.id, nome: f.nome, grupo: 'quatro', El: () => <Quatro />, antes: () => fixaQuatro(f.v, 'uni'), topoEscuro: true, soConferir: true })),

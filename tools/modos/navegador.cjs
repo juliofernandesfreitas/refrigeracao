@@ -1,6 +1,6 @@
 /** Peças comuns das conferências do tema Modos no Chromium: serve o dist/, liga os instrumentos de teste e escolhe tema e modo. */
 const http = require('node:http'), fs = require('node:fs'), path = require('node:path');
-const DIST = path.resolve(__dirname, '../../dist'), MIME = { '.html': 'text/html', '.js': 'text/javascript', '.css': 'text/css', '.svg': 'image/svg+xml', '.json': 'application/json', '.woff2': 'font/woff2', '.webp': 'image/webp', '.png': 'image/png' };
+const DIST = process.env.MODOS_DIST ?? path.resolve(__dirname, '../../dist'), MIME = { '.html': 'text/html', '.js': 'text/javascript', '.css': 'text/css', '.svg': 'image/svg+xml', '.json': 'application/json', '.woff2': 'font/woff2', '.webp': 'image/webp', '.png': 'image/png' };
 exports.servir = (raiz = DIST) => new Promise((ok) => { const s = http.createServer((q, r) => { let f = path.join(raiz, decodeURIComponent(q.url.split('?')[0])); if (!f.startsWith(raiz) || !fs.existsSync(f) || fs.statSync(f).isDirectory()) f = path.join(raiz, 'index.html'); r.setHeader('content-type', MIME[path.extname(f)] ?? 'application/octet-stream'); r.end(fs.readFileSync(f)); }).listen(0, () => ok(s)); });
 /** Leituras que entram digitadas; as do manifold de teste passam por cima quando ele conecta. */
 exports.LEITURAS = { tSaidaEvap: '3', tDescarga: '92', tArRetorno: '4', tArCondensador: '28' };

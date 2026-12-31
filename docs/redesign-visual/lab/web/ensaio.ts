@@ -4,27 +4,29 @@ import { h } from 'preact';
 import { est, muda, reiniciaLeituras, zeraTelas } from '../../prototipo/src/base';
 import { MODOS } from '../../prototipo/src/modos';
 import type { Identidade } from '../../prototipo/src/quatro';
-import { CENAS, FINALISTAS, fixaQuatro } from './cenas';
+import { CENAS, FINALISTAS, MODOS_NO_APP, MODOS_NO_APP_P, TEMAS_REAIS, fixaQuatro } from './cenas';
+import { aoVivo, janelaDoApp } from './oficial';
 import { rastrear } from './movimento';
 import { BITS, CARGAS, CodigoVisual, RITMOS, TelaCarga, marcasCodigo, perceber, type Carga, type Percebido } from './evidencia';
 import { aparelho, ensaio as nat, msg, type Info, type SerieBruta } from './ponte';
 import { INCERTEZA_MAX_MS, alinhar, ponte } from './relogio';
-import { curvas, julgar, resumir, type Curva, type Julgamento, type Passo, type Resumo, type TipoTrecho } from './resultado';
+import { curvas, julgar, porGesto, resumir, type Curva, type GestoMedido, type Julgamento, type Passo, type Resumo, type TipoTrecho } from './resultado';
 import { executar, roteiroDe } from './roteiros';
 
-export type TipoEnsaio = 'evidencia' | 'interferencia' | 'rapido' | 'comparacao' | 'finalistas' | 'completo' | 'alternancia' | 'duracao' | 'consumo';
+export type TipoEnsaio = 'evidencia' | 'interferencia' | 'rapido' | 'comparacao' | 'finalistas' | 'aplicativo' | 'completo' | 'alternancia' | 'duracao' | 'consumo';
 export type Nivel = 'minimo' | 'apresentacao' | 'completo';
 export interface PTrecho { tipo: TipoTrecho; seg: number; arg?: string }
 export interface Bloco { i: number; cena: string; luz: 'claro' | 'escuro'; rep: number; nivel: Nivel; trechos: PTrecho[]; esfria: boolean }
 export interface Plano { esquema: 'refrigeracao-lab-ensaio/1'; id: string; tipo: TipoEnsaio; criado: string; semente: number; brilho: number; letra: number; folgaBase: number | null; identidade?: Identidade; blocos: Bloco[]; labVersao: string; aparelho: Info | null }
-export interface Feito { chave: string; bloco: number; trecho: number; tentativa: number; sessao: number; quando: string; cena: string; luz: string; rep: number; nivel: Nivel; tipo: TipoTrecho; arg?: string; durUs: number; valido: boolean; motivo: string | null; avisos: string[]; incertezaMs: number | null; desvioUs: number | null; falhas: Record<string, string>; de: string; ate: string; resumo: Resumo; curvas: Record<string, Curva>; passo?: Passo }
+export interface Feito { chave: string; bloco: number; trecho: number; tentativa: number; sessao: number; quando: string; cena: string; luz: string; rep: number; nivel: Nivel; tipo: TipoTrecho; arg?: string; durUs: number; valido: boolean; motivo: string | null; avisos: string[]; incertezaMs: number | null; desvioUs: number | null; falhas: Record<string, string>; de: string; ate: string; resumo: Resumo; curvas: Record<string, Curva>; passo?: Passo; /** Só nos trechos de interação, a partir do Lab 0.5. */ gestos?: GestoMedido[] }
 export interface Situacao { fase: 'medindo' | 'esfriando' | 'pausado' | 'pronto' | 'erro'; feito: number; total: number; texto: string; restanteS: number; folga?: number | null; temp?: number | null }
 
 export const TESTES: Record<TipoEnsaio, { nome: string; para: string; dura: string }> = {
   evidencia: { nome: 'Conferir a evidência', para: 'Os quadros apresentados são mesmo os da página? O que cada medidor percebe?', dura: '3 min' },
+  aplicativo: { nome: 'Aplicativo real', para: 'Os temas e os modos do Refrigeração de verdade, três vezes em ordem sorteada, com leitura mudando e gestos. Pode ser feita em partes', dura: '15 a 45 min' },
   interferencia: { nome: 'Interferência', para: 'Quanto a própria medição altera o resultado', dura: '6 min' },
   rapido: { nome: 'Rápido', para: 'As 12 versões, uma vez, para ver se tudo funciona', dura: '10 a 20 min' },
-  finalistas: { nome: 'Finalistas', para: 'O app de quatro modos: as seis telas, três vezes em ordem sorteada, com leitura mudando e gestos', dura: '10 min' },
+  finalistas: { nome: 'Finalistas', para: 'O estudo do app de quatro modos: as seis telas, três vezes em ordem sorteada, com leitura mudando e gestos', dura: '10 min' },
   comparacao: { nome: 'Comparação', para: 'As 12 versões, três vezes em ordem sorteada, com leitura mudando e gestos. Pode ser feita em partes', dura: '20 a 35 min' },
   completo: { nome: 'Completo', para: '12 versões, dois temas, três repetições em ordem sorteada', dura: '1h a 2h' },
   alternancia: { nome: 'Alternância', para: '200 trocas entre modos: tempo e memória', dura: '6 min' },
@@ -41,7 +43,10 @@ export function embaralha<T>(v: T[], r: () => number): T[] { const o = [...v]; f
 const QUATRO: PTrecho[] = [{ tipo: 'abertura', seg: 2 }, { tipo: 'parada', seg: 6 }, { tipo: 'leitura', seg: 8 }, { tipo: 'interacao', seg: 12 }];
 const DOIS: PTrecho[] = [{ tipo: 'leitura', seg: 8 }, { tipo: 'interacao', seg: 12 }];
 export const VERSOES = CENAS.filter((c) => c.grupo === 'versoes').map((c) => c.id);
-export interface Opcoes { luz: 'claro' | 'escuro'; brilho: number; letra: number; versoes: string[]; identidade?: Identidade }
+/** Telas do aplicativo real que podem ser medidas. */
+export const REAIS = [...TEMAS_REAIS, ...MODOS_NO_APP].map((c) => c.id);
+export type Conjunto = 'tudo' | 'temas' | 'modos';
+export interface Opcoes { luz: 'claro' | 'escuro'; brilho: number; letra: number; versoes: string[]; identidade?: Identidade; conjunto?: Conjunto }
 
 export function planejar(tipo: TipoEnsaio, o: Opcoes, semente: number, info: Info | null): Plano {
   const r = sorteio(semente), b: Omit<Bloco, 'i'>[] = [], { luz } = o, um = (cena: string, x: Partial<Bloco> = {}): Omit<Bloco, 'i'> => ({ cena, luz, rep: 1, nivel: 'completo', trechos: QUATRO, esfria: true, ...x });
@@ -54,13 +59,14 @@ export function planejar(tipo: TipoEnsaio, o: Opcoes, semente: number, info: Inf
     for (let k = 1; k <= 3; k++) for (const [cena, nivel] of embaralha((['d', 'e'] as const).flatMap((c) => (['minimo', 'apresentacao', 'completo'] as const).map((n) => [c, n] as const)), r)) b.push(um(cena, { nivel, rep: k, esfria: false, trechos: [{ tipo: 'parada', seg: 6 }, { tipo: 'leitura', seg: 8 }] }));
   } else if (tipo === 'rapido') for (const c of embaralha(VERSOES, r)) b.push(um(c));
   else if (tipo === 'finalistas') for (let k = 1; k <= 3; k++) for (const f of embaralha(FINALISTAS, r)) b.push(um(f.id, { rep: k, trechos: DOIS }));
+  else if (tipo === 'aplicativo') { const m = o.identidade === 'propria' ? MODOS_NO_APP_P : MODOS_NO_APP, l = [...(o.conjunto === 'modos' ? [] : TEMAS_REAIS), ...(o.conjunto === 'temas' ? [] : m)]; for (let k = 1; k <= 3; k++) for (const c of embaralha(l, r)) b.push(um(c.id, { rep: k, trechos: DOIS })); }
   else if (tipo === 'comparacao') for (let k = 1; k <= 3; k++) for (const c of embaralha(VERSOES, r)) b.push(um(c, { rep: k, trechos: DOIS }));
   else if (tipo === 'completo') for (let k = 1; k <= 3; k++) for (const [c, l] of embaralha(VERSOES.flatMap((c) => (['claro', 'escuro'] as const).map((l) => [c, l] as const)), r)) b.push(um(c, { luz: l, rep: k }));
   else if (tipo === 'alternancia') b.push(...Array.from({ length: 10 }, (_, k) => um('modos', { rep: k + 1, esfria: k % 5 === 0, trechos: [{ tipo: 'troca', seg: 20, arg: '20' }] })));
   else if (tipo === 'duracao') b.push(um(o.versoes[0] ?? 'd', { trechos: Array.from({ length: 30 }, (): PTrecho => ({ tipo: 'leitura', seg: 60 })) }));
   else { const l = ['ref', ...o.versoes]; for (const [k, ord] of [l, [...l].reverse()].entries()) for (const c of ord) b.push(um(c === 'ref' ? 'ev:referencia' : c, { rep: k + 1, trechos: Array.from({ length: 5 }, (): PTrecho => ({ tipo: c === 'ref' ? 'referencia' : 'leitura', seg: 60 })) })); }
   const q = new Date(), id = `${tipo}-${q.toLocaleString('sv').replace(/[: ]/g, '-')}`;
-  return { esquema: 'refrigeracao-lab-ensaio/1', id, tipo, criado: q.toISOString(), semente, brilho: o.brilho, letra: o.letra, folgaBase: null, ...(tipo === 'finalistas' ? { identidade: o.identidade ?? 'uni' } : {}), blocos: b.map((x, i) => ({ ...x, i })), labVersao: String(info?.labVersao ?? '?'), aparelho: info };
+  return { esquema: 'refrigeracao-lab-ensaio/1', id, tipo, criado: q.toISOString(), semente, brilho: o.brilho, letra: o.letra, folgaBase: null, ...(tipo === 'finalistas' || (tipo === 'aplicativo' && o.conjunto !== 'temas') ? { identidade: o.identidade ?? 'uni' } : {}), blocos: b.map((x, i) => ({ ...x, i })), labVersao: String(info?.labVersao ?? '?'), aparelho: info };
 }
 
 /* ---------- Arquivos ---------- */
@@ -77,7 +83,7 @@ const TENTATIVAS = 3;
 export const resolvido = (f: Feito[], b: number, t: number) => f.some((x) => x.bloco === b && x.trecho === t && (x.valido || (x.tentativa >= TENTATIVAS && !x.motivo?.startsWith('Pausa:'))));
 export const total = (p: Plano) => p.blocos.reduce((n, b) => n + b.trechos.length, 0);
 export const feitosDe = (p: Plano, f: Feito[]) => p.blocos.reduce((n, b) => n + b.trechos.filter((_, t) => resolvido(f, b.i, t)).length, 0);
-export function restante(p: Plano, f: Feito[]): number { let s = 0; for (const b of p.blocos) { let falta = false; b.trechos.forEach((t, k) => { if (!resolvido(f, b.i, k)) { s += t.seg + 2.2; falta = true; } }); if (falta) s += b.esfria ? 6 : 3; } return Math.round(s); }
+export function restante(p: Plano, f: Feito[]): number { let s = 0; for (const b of p.blocos) { let falta = false; const app = /^[to]-/.test(b.cena) ? 4 : 0; b.trechos.forEach((t, k) => { if (!resolvido(f, b.i, k)) { s += t.seg + 2.2; falta = true; } }); if (falta) s += (b.esfria ? 6 : 3) + app; } return Math.round(s); }
 
 /* ---------- Execução ---------- */
 class Parou extends Error { constructor(public motivo: string, public pessoa: boolean) { super(motivo); } }
@@ -145,7 +151,7 @@ export class Execucao {
       while (!resolvido(this.feitos, b.i, t)) {
         const p = b.trechos[t];
         if (p.tipo === 'abertura' || p.tipo === 'evidencia' || !aberta) { this.g.mostrar(null); await this.pausa(250); }
-        if (p.tipo !== 'abertura' && p.tipo !== 'evidencia' && !aberta) { this.preparaTela(b); this.g.mostrar(this.tela(b, p)); aberta = true; await this.pausa(1200); }
+        if (p.tipo !== 'abertura' && p.tipo !== 'evidencia' && !aberta) { this.preparaTela(b); this.g.mostrar(this.tela(b, p)); aberta = true; await this.pausa(1200); await this.esperaApp(b); }
         await this.medir(b, t, p, calor); aberta = p.tipo === 'abertura' || aberta;
         // Depois de um trecho que falhou, a tela é aberta de novo: uma janela esquecida não pode contaminar a próxima tentativa.
         if (!this.feitos[this.feitos.length - 1].valido) aberta = false;
@@ -153,6 +159,12 @@ export class Execucao {
       // Testes longos conferem calor e carregador entre trechos, sem fechar a tela.
       if (p60(b.trechos[t])) { await this.condicoes(); if (this.plano.tipo === 'duracao') calor = null; }
     }
+  }
+  /** O aplicativo real abre, conecta o manifold de teste e só então pode ser medido. */
+  private async esperaApp(b: Bloco) {
+    if (!CENAS.find((c) => c.id === b.cena)?.alvo) return; const ini = performance.now();
+    while (!aoVivo(this.g.palco())) { if (performance.now() - ini > 15_000) throw new Error('o aplicativo não começou a ler o manifold de teste'); await this.pausa(150); }
+    await this.pausa(900);
   }
   private preparaTela(b: Bloco) { zeraTelas(); CENAS.find((c) => c.id === b.cena)?.antes?.(); if (b.cena.startsWith('q-')) fixaQuatro(b.cena.slice(2), this.plano.identidade ?? 'uni'); muda({ luz: b.luz, zoom: this.plano.letra, cen: 'desvio', hold: false }); }
   private tela(b: Bloco, p: PTrecho): VNode {
@@ -172,19 +184,20 @@ export class Execucao {
     const a0 = alinhar(); await nat.preparar({ nivel: b.nivel, segundos: p.seg + 4 }); await this.pausa(300);
     const obs = b.nivel === 'completo' ? Object.keys(longas).filter((x) => PerformanceObserver.supportedEntryTypes?.includes(x)).map((x) => { const o = new PerformanceObserver((l) => l.getEntries().forEach((e) => longas[x].push([e.startTime, e.duration]))); o.observe({ type: x }); return o; }) : [];
     // A sonda usa as funções originais: o rastreio de movimento só pode ver o que o conteúdo pede.
-    const raf = requestAnimationFrame.bind(window), caf = cancelAnimationFrame.bind(window), mov = b.nivel === 'completo' ? rastrear() : null;
+    const raf = requestAnimationFrame.bind(window), caf = cancelAnimationFrame.bind(window), J = janelaDoApp(this.g.palco()), iso = J?.document.querySelector('.modos-tela')?.shadowRoot, mov = b.nivel === 'completo' ? rastrear(J ?? window, iso ? [iso] : []) : null, nomes: string[] = [];
+    if (J && b.nivel === 'completo' && J.PerformanceObserver.supportedEntryTypes?.includes('long-animation-frame')) { const dif = J.performance.timeOrigin - performance.timeOrigin, o = new J.PerformanceObserver((l) => l.getEntries().forEach((e) => longas['long-animation-frame'].push([e.startTime + dif, e.duration]))); o.observe({ type: 'long-animation-frame' }); obs.push(o); }
     if (mov) { const f = (x: number) => { if (fim.n < q.length) q[fim.n++] = x; mov.olha(performance.now()); fim.id = raf(f); }; fim.id = raf(f); }
     const { de } = await nat.comecar(), t0 = performance.now(); let motivo: string | null = null, leituras: { t: string; codigo?: number }[] | null = null;
     const resta = () => Math.max(0, durMs - (performance.now() - t0));
     try {
       if (p.tipo === 'abertura') { this.preparaTela(b); const i = performance.now(); this.g.mostrar(this.tela(b, p)); marcas.push([i, (await quadros()) - i]); }
-      else if (p.tipo === 'interacao') { for (const a of roteiroDe(b.cena)) { if (resta() < 900) { problemas.push('roteiro não coube no tempo'); break; } const i = performance.now(), e = await executar(a, this.g.palco() ?? document.body, this.pausa); marcas.push([i, performance.now() - i]); if (e) { problemas.push(e); break; } } }
+      else if (p.tipo === 'interacao') { for (const a of roteiroDe(b.cena)) { if (resta() < 900) { problemas.push('roteiro não coube no tempo'); break; } const i = performance.now(), e = await executar(a, this.g.palco() ?? document.body, this.pausa); marcas.push([i, performance.now() - i]); nomes.push(a.nome); if (e) { problemas.push(e); break; } } }
       else if (p.tipo === 'troca') await this.trocas(Number(p.arg), marcas);
       else if (p.arg?.startsWith('le:')) { const r = this.g.palco()?.querySelector('.ev-cod')?.getBoundingClientRect(); if (r) leituras = (await nat.lerCodigo({ x: r.left, y: r.top, l: r.width, a: r.height, bits: BITS, vezes: 40, pausaMs: 110 })).leituras; }
       if (resta() > 0) await this.pausa(resta());
     } catch (e) { if (!(e instanceof Parou)) throw e; motivo = `Pausa: ${e.motivo}`; }
     const fimP = performance.now(), ent = await nat.terminar({ ensaio: this.plano.id, sessao: this.sessao, trecho: chave });
-    caf(fim.id); const movs = mov?.fim() ?? []; obs.forEach((o) => { o.takeRecords().forEach((e) => longas[e.entryType]?.push([e.startTime, e.duration])); o.disconnect(); });
+    caf(fim.id); const movs = mov?.fim() ?? []; obs.forEach((o) => { if (o instanceof PerformanceObserver) o.takeRecords().forEach((e) => longas[e.entryType]?.push([e.startTime, e.duration])); o.disconnect(); });
     const a1 = alinhar(), durUs = Number(BigInt(ent.ate) - BigInt(ent.de)) / 1000, pg = a0 && a1 ? ponte(a0, a1, BigInt(de)) : null, us = (x: number) => (pg ? pg.us(x) : (x - t0) * 1000);
     const conf = pg && pg.incertezaMs <= INCERTEZA_MAX_MS ? 'medida' : 'parcial', S = (id: string, un: string, v: [number, number][], c = conf): SerieBruta => ({ id, un, conf: c, t: v.map((x) => Math.round(us(x[0]) * 10) / 10), v: v.map((x) => Math.round(x[1] * 1000) / 1000) });
     const eCodigo = !!p.arg && /^(conta|le):/.test(p.arg), cod = eCodigo ? marcasCodigo.filter((m) => m.p >= t0 - 3000 && m.p <= fimP + 50) : [];
@@ -195,6 +208,7 @@ export class Execucao {
     const series = [...ent.fontes, ...pagina], avisos = [calor, !pg ? 'relógios sem alinhamento' : pg.incertezaMs > INCERTEZA_MAX_MS ? 'relógios com incerteza acima de 1 ms' : null, series.some((s) => s.perdidas) ? 'parte das amostras não coube na memória' : null].filter((x): x is string => !!x);
     if (!motivo && problemas.length) motivo = problemas.join('; ');
     const f: Feito = { chave, bloco: b.i, trecho: t, tentativa, sessao: this.sessao, quando: new Date().toISOString(), cena: b.cena, luz: b.luz, rep: b.rep, nivel: b.nivel, tipo: p.tipo, arg: p.arg, durUs, valido: !motivo, motivo, avisos, incertezaMs: pg?.incertezaMs ?? null, desvioUs: pg?.desvioUs ?? null, falhas: ent.falhas, de: ent.de, ate: ent.ate, resumo: resumir(series, durUs), curvas: curvas(series, durUs) };
+    if (p.tipo === 'interacao' && nomes.length) f.gestos = porGesto(series, durUs, nomes);
     if (eCodigo) f.passo = { ritmo: Number(p.arg!.split(':')[1]), durUs, marcas: cod.map((m) => ({ us: us(m.p), codigo: m.codigo })), apresentados: ent.fontes.find((x) => x.id === 'apresentado')?.t ?? [], janela: f.resumo.cobertura['janela.total'] ?? 0, ...(leituras ? { leituras: leituras.map((l) => ({ us: Number(BigInt(l.t) - BigInt(de)) / 1000, codigo: l.codigo ?? null })) } : {}) };
     await nat.gravar({ ensaio: this.plano.id, nome: 'trechos', texto: JSON.stringify(f) + '\n', somar: true }); this.feitos.push(f); marcasCodigo.length = 0;
     if (motivo?.startsWith('Pausa:')) throw this.parou ?? new Parou(motivo, false);

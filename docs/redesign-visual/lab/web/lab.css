@@ -35,3 +35,10 @@
 .cp-tab { overflow-x:auto; } .cp-tab table { border-collapse:collapse; font-size:15px; min-width:100%; } .cp-tab caption { text-align:left; color:var(--m); padding-bottom:6px; font-size:15px; } .cp-tab th,.cp-tab td { text-align:right; padding:8px; border-top:1px solid var(--l); font-variant-numeric:tabular-nums; vertical-align:top; } .cp-tab th:first-child { text-align:left; font-weight:600; min-width:130px; } .cp-tab small { display:block; color:var(--m); font-size:13px; white-space:nowrap; } .lab.lz130 .cp-l { grid-template-columns:60px 1fr 74px; }
 .cp-tab4 th:first-child { min-width:0; }
 .lab.lz130 .cp-l { grid-template-columns:70px 1fr 74px; } .lab.lz130 .cp-linha { grid-template-columns:62px 1fr; }
+
+/* Aplicativo real dentro do Lab: fica entre as barras do Android, porque uma moldura não recebe as margens da tela. */
+.of { position:absolute; inset:0; padding:env(safe-area-inset-top,0px) env(safe-area-inset-right,0px) env(safe-area-inset-bottom,0px) env(safe-area-inset-left,0px); background:#000; } .of-app { display:block; width:100%; height:100%; border:0; }
+.lab-vers.lab-reais { grid-template-columns:1fr 1fr; } .lab-ses { display:grid; gap:2px; } .cp-cal { width:100%; height:auto; display:block; }
+.cp-cal .cp-base { fill:none; stroke:var(--l); stroke-width:1; } .cp-cal .cp-ln { fill:none; stroke:var(--a); stroke-width:2.500; stroke-linejoin:round; stroke-linecap:round; }
+/* Nomes de tema são mais compridos que A1 e C2. */
+.cp-l { grid-template-columns:78px 1fr 58px; } .cp-linha { grid-template-columns:78px 1fr; } .cp-l>span,.cp-linha>span { font-size:14px; font-stretch:78%; line-height:1.15; } .lab.lz130 .cp-l { grid-template-columns:92px 1fr 70px; } .lab.lz130 .cp-linha { grid-template-columns:92px 1fr; }

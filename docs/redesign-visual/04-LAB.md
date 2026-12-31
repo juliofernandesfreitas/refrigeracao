@@ -193,3 +193,42 @@ O Júlio dispensou a escolha pelas prévias e pediu as duas identidades no aplic
 ## Encerramento
 
 Em 31/12/2026 o Júlio encerrou a fase experimental e autorizou a integração dos quatro modos no aplicativo oficial. **Não haverá outro APK do Lab só para a medição.** O Lab, as 12 versões, os sete modos e o Montar a minha ficam aqui para uso futuro. A integração está em `05-INTEGRACAO.md`.
+
+## Lab 0.5: o aplicativo real entra no Lab
+
+Autorizado em 31/12/2026, depois da entrega do aplicativo para homologação. Mesma chave e mesmo pacote do 0.4: instala por cima, sem perder notas, testes nem dados brutos.
+
+**O que dá para abrir, avaliar, conferir e medir**
+
+| Família | Telas | Como é feita |
+|---|---|---|
+| Aplicativo real | Uso livre, os 11 temas e os quatro modos (6 telas, nas duas identidades) | A própria montagem do aplicativo (`dist/`), numa moldura, com os instrumentos de teste dele |
+| Estudos | As 12 versões, os quatro modos do 0.4, os sete modos | Telas do protótipo, com leitura simulada |
+| Montar a minha | As peças e as combinações prontas | Protótipo |
+
+- **Isolamento.** O Lab não pede Bluetooth nem internet, e guarda os dados na pasta dele. A ponte do Android é trocada por uma que só tem o botão Voltar (`montar-web.mjs`).
+- **Condições iguais.** Cada tela medida abre com o mesmo fluido, sistema, leituras e sem gravação aberta. O que a pessoa deixou no uso livre volta depois.
+- **Teste novo, Aplicativo real:** temas e modos, três vezes em ordem sorteada, com leitura e gestos. Pode ser feito em partes.
+
+**Diagnóstico ampliado**
+
+- **Onde trava:** quadros perdidos, incertos e pior intervalo por gesto (`porGesto`, em `resultado.ts`).
+- **Calor e consumo:** temperatura, folga térmica e potência na ordem em que o teste foi feito, para ver se foi a posição, e não a tela, que esquentou. Também mostra quanto a bateria esquentou em cada trecho.
+- **Ergonomia e legibilidade** (`legibilidade.ts`), em Conferir layout: menor letra, contraste WCAG AA sobre fundo liso, botões abaixo de 48 dp, botões colados e botões no terço de cima. No aplicativo real, passa por todas as abas.
+- A contagem de quadros corrigida não mudou. O rastreio de movimento passou a enxergar a moldura e a tela isolada dos modos.
+
+**Primeiros achados nos temas atuais, no computador (a confirmar no celular)**
+
+- Claro, Clean, Futuro e New têm dois pontos de 10 px que piscam sem parar enquanto o manifold está ligado e gravando. No Circuito, o fluxo do desenho corre sempre. Isso mantém a tela compondo quadros o tempo todo.
+- Sete temas têm botões de 44 dp no topo e nas fichas (Limpar, Dicas, Leituras, Estática), abaixo dos 48. No Manifold e nos da Central, os botões "onde medir" têm 36 dp de altura.
+
+**Limites**
+
+- O aplicativo real faz contas, gravação e leitura; os estudos só desenham. **Não compare uma família com a outra.**
+- A moldura fica entre as barras do Android. No aplicativo instalado, a cor do topo vai até a borda da tela.
+- As partes nativas do aplicativo (simulador Vulkan, visualizador 3D, Bluetooth, câmera) não existem no Lab.
+- Contraste sobre degradê, foto ou desenho não é calculado; a conta é da tela, sem sol.
+
+**Verificado no Chromium, com celular imitado:** 34 contas; 52 verificações nas 17 telas reais; os ensaios anteriores do Lab sem falha. **Não verificado:** nada disto rodou ainda no celular.
+
+Para montar: `npm run build` e depois `docs/redesign-visual/lab/montar-apk.sh 0.5 5`.

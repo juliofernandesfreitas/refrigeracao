@@ -46,6 +46,12 @@ Medido no Chromium do servidor, **não no celular**. Sem freio da CPU, a maior t
 - A janela de detalhe não provoca recálculo do que está atrás dela.
 - D: o canvas é desenhado por software neste navegador, o que domina a medida. No S25 Ultra, no Lab 0.4, a D perdeu 1 a 2 quadros na leitura e 3 a 6 nos gestos.
 
+## APK de homologação
+
+`0.1.211`, montado localmente do commit `5a113bb`, com a mesma chave do aplicativo e o identificador de teste (`app.refrigeracao.campo.teste`, nome Refri Teste). Instala ao lado do oficial, com dados próprios. Os testes de navegação passaram também sobre o conteúdo extraído do APK.
+
+- Neste servidor foi preciso usar idioma UTF-8 (um teste nativo grava arquivo com acento) e o espelho do Maven Central no Google, por limite de acessos. O projeto não mudou por isso.
+
 ## Não verificado
 
 - Bluetooth com instrumentos de verdade, 120 FPS, consumo, temperatura e leitura ao sol: só no celular.
@@ -54,6 +60,6 @@ Medido no Chromium do servidor, **não no celular**. Sem freio da CPU, a maior t
 ## Ficou para depois
 
 - As outras propostas (B, F, H, I1, I2 e J) e **Montar a minha** continuam em `prototipo/` e entram no Lab ampliado.
-- Ampliação do Refrigeração Lab com os 11 temas reais, as 12 versões e os quatro modos (autorizada em 2026-12-31).
+- A ampliação do Refrigeração Lab com o aplicativo real foi feita no Lab 0.5 (`04-LAB.md`).
 - Problemas de lentidão, toque e leitura relatados nos temas atuais.
 - Publicação, com autorização própria.
