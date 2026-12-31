@@ -9,6 +9,8 @@ class Comandos(contexto: Context, private val caminho: String = CAMINHO) : Envia
     private val app = contexto.applicationContext
 
     override fun enviar(json: String) {
+        // Longe, vai pelos dois caminhos: o celular reconhece o comando repetido pelo id.
+        CaminhoProprio.mandar(caminho.substringAfterLast('/'), json)
         val dados = json.encodeToByteArray()
         val mensagens = Wearable.getMessageClient(app)
         // Vai para quem mandou a última leitura; sem isso, para quem estiver ligado.

@@ -27,6 +27,8 @@ export interface EstadoRelogio {
   ligados?: RelogioVisto[];
   versaoCodigo?: number;
   versaoNome?: string;
+  /** Caminho pela internet por servidor nosso, para o relógio longe do celular (APKs antigos não têm). */
+  proprio?: { par: boolean; emUso: boolean; erro?: string };
   erro?: string;
 }
 
@@ -34,8 +36,8 @@ export interface Andamento { etapa: 'baixando' | 'enviando' | 'conectando' | 'in
 
 interface PonteRelogio {
   estado(): Promise<EstadoRelogio>;
-  /** perto: quantos receberam pelo Bluetooth (APKs antigos não mandam). */
-  enviarLeituras(o: { json: string }): Promise<{ enviados: number; perto?: number }>;
+  /** ligado: há instrumento ou teste rodando (só então o celular abre conexão com o servidor). perto: quantos receberam pelo Bluetooth (APKs antigos não mandam). */
+  enviarLeituras(o: { json: string; ligado: boolean }): Promise<{ enviados: number; perto?: number }>;
   atualizar(o: { url: string }): Promise<{ relogios: number }>;
   /** Depuração sem fio: pareia com o código de "Parear novo dispositivo" do relógio. */
   parear(o: { host: string; porta: number; codigo: string }): Promise<void>;
@@ -153,7 +155,7 @@ export function iniciarPonteRelogio(lerCfg: () => EscolhaFluido & { altitude: nu
       try {
         const pacote = pacoteRelogio(m, v, lerCfg(), agora, internet, comandos ? testes.estado(agora) : undefined, a ? alicateDoPacote(a, estatistica, agora) : undefined);
         if (agora < confirmar.ate) pacote.quedasRecebidas = confirmar.ids;
-        const { enviados, perto } = await ponte.enviarLeituras({ json: JSON.stringify(pacote) });
+        const { enviados, perto } = await ponte.enviarLeituras({ json: JSON.stringify(pacote), ligado });
         falhasSeguidas = enviados > 0 ? 0 : falhasSeguidas + 1;
         internet = pelaInternet(enviados, perto);
         if (enviados !== entregues) { entregues = enviados; ouvintesEnvio.forEach((f) => f(enviados)); }

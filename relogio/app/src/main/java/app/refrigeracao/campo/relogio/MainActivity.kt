@@ -22,6 +22,7 @@ import androidx.compose.ui.platform.LocalConfiguration
 import androidx.compose.ui.platform.LocalDensity
 import app.refrigeracao.campo.relogio.atualizacao.AtualizarActivity
 import app.refrigeracao.campo.relogio.atualizacao.Atualizador
+import app.refrigeracao.campo.relogio.dados.CaminhoProprio
 import app.refrigeracao.campo.relogio.dados.Celular
 import app.refrigeracao.campo.relogio.dados.LeiturasDemo
 import app.refrigeracao.campo.relogio.dados.OuvinteCelular
@@ -55,6 +56,7 @@ class MainActivity : ComponentActivity() {
         Avisos.appNaFrente = true
         Avisos.recolher(this)
         Atualizador.conferir(this)
+        CaminhoProprio.preparar(this)
         // Procura versão nova pela internet do próprio relógio (no máximo a cada 6 h).
         app.refrigeracao.campo.relogio.atualizacao.BuscaInternet.procurar(this)
     }
@@ -91,8 +93,10 @@ class MainActivity : ComponentActivity() {
             // Só com o app à vista: fora dele quem trabalha é o serviço que recebe do celular.
             repeatOnLifecycle(Lifecycle.State.STARTED) {
                 var n = 0
-                while (true) {
+                val visivelDesde = System.currentTimeMillis()
+                try { while (true) {
                     agora = System.currentTimeMillis()
+                    CaminhoProprio.passo(this@MainActivity, agora, visivelDesde)
                     if (Celular.leituras.value == null) monitor.registrar(Demo.leituras(agora, inicioDemo), agora)
                     else { monitor.semSinal = !Celular.ligado(agora); monitor.tique(agora) }
                     if (n++ % 60 == 0) {
@@ -100,7 +104,7 @@ class MainActivity : ComponentActivity() {
                         avisosLigados = NotificationManagerCompat.from(this@MainActivity).areNotificationsEnabled()
                     }
                     delay(1000L - agora % 1000L)
-                }
+                } } finally { CaminhoProprio.parar() }
             }
         }
         SideEffect { Cores.altoContraste = monitor.ajustes.altoContraste }

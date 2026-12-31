@@ -1,0 +1,78 @@
+{
+  "rules": {
+    ".read": false,
+    ".write": false,
+    "pares": {
+      "$celular": {
+        "relogios": {
+          ".read": "auth != null && auth.uid === $celular",
+          ".write": "auth != null && auth.uid === $celular",
+          "$relogio": {
+            ".validate": "newData.val() === true && $relogio.length <= 128"
+          }
+        },
+        "leitura": {
+          ".read": "auth != null && (auth.uid === $celular || root.child('pares').child($celular).child('relogios').child(auth.uid).val() === true)",
+          ".write": "auth != null && auth.uid === $celular",
+          ".validate": "newData.isString() && newData.val().length <= 8000"
+        },
+        "pedido": {
+          ".read": "auth != null && auth.uid === $celular",
+          "$relogio": {
+            ".write": "auth != null && auth.uid === $relogio && root.child('pares').child($celular).child('relogios').child($relogio).val() === true",
+            ".validate": "newData.val() === now"
+          }
+        },
+        "comando": {
+          ".read": "auth != null && auth.uid === $celular",
+          "$relogio": {
+            ".write": "auth != null && ((auth.uid === $relogio && root.child('pares').child($celular).child('relogios').child($relogio).val() === true) || (auth.uid === $celular && !newData.exists()))",
+            ".validate": "newData.isString() && newData.val().length <= 4000"
+          }
+        },
+        "quedas": {
+          ".read": "auth != null && auth.uid === $celular",
+          "$relogio": {
+            ".write": "auth != null && ((auth.uid === $relogio && root.child('pares').child($celular).child('relogios').child($relogio).val() === true) || (auth.uid === $celular && !newData.exists()))",
+            ".validate": "newData.isString() && newData.val().length <= 8000"
+          }
+        },
+        "$outro": {
+          ".validate": false
+        }
+      }
+    },
+    "tecnicos": {
+      ".read": false,
+      ".write": false
+    },
+    "assistir": {
+      "$codigo": {
+        ".read": "data.child('expira').isNumber() && data.child('expira').val() > now",
+        ".write": "auth != null && root.child('tecnicos').child(auth.uid).val() === true && (data.exists() ? (data.child('dono').val() === auth.uid && (!newData.exists() || data.child('expira').val() > now)) : (!newData.exists() || newData.child('dono').val() === auth.uid))",
+        ".validate": "$codigo.matches(/^[A-Za-z0-9_-]{22}$/) && newData.hasChildren(['dono', 'expira'])",
+        "dono": {
+          ".validate": "newData.val() === auth.uid"
+        },
+        "expira": {
+          ".validate": "newData.isNumber() && (data.exists() ? newData.val() === data.val() : (newData.val() > now && newData.val() <= now + 14460000))"
+        },
+        "leitura": {
+          ".validate": "newData.hasChildren(['em', 'json'])",
+          "em": {
+            ".validate": "newData.isNumber() && newData.val() <= now + 5000 && newData.val() > now - 15000"
+          },
+          "json": {
+            ".validate": "newData.isString() && newData.val().length <= 4000"
+          },
+          "$outro": {
+            ".validate": false
+          }
+        },
+        "$outro": {
+          ".validate": false
+        }
+      }
+    }
+  }
+}

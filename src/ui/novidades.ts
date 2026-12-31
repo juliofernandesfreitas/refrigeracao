@@ -15,6 +15,17 @@ export interface Novidade {
 
 export const NOVIDADES: readonly Novidade[] = [
   {
+    id: '2026-12-31 10:00',
+    versao: '0.1.212',
+    titulo: 'Relógio recebe as leituras longe do celular',
+    itens: [
+      'Com internet no relógio (4G ou Wi-Fi) e no celular, as leituras chegam ao pulso mesmo fora do alcance do Bluetooth, por um servidor próprio. O caminho do Google fica de reserva.',
+      'Para preparar, abra o app no celular e no relógio, um perto do outro e com internet. Só precisa uma vez.',
+      'Em Aparelhos › Relógio aparece "Longe do celular: pronto" quando der certo.',
+      'Atualize também o app do relógio.',
+    ],
+  },
+  {
     id: '2026-12-31 09:00',
     versao: '0.1.211',
     titulo: 'Tema Modos: quatro jeitos de medir na tela inicial',
