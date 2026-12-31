@@ -15,6 +15,15 @@ export interface Novidade {
 
 export const NOVIDADES: readonly Novidade[] = [
   {
+    id: '2026-12-31 16:00',
+    versao: '0.1.216',
+    titulo: 'Transmissão entre celulares com menos atraso',
+    itens: [
+      'As leituras chegam ao outro celular a cada segundo, e não a cada dois. Com internet lenta, o app não espera mais a resposta de uma leitura para mandar a seguinte.',
+      'Quem precisa atualizar é o celular que transmite. Vale também para quem acompanha pelo navegador.',
+    ],
+  },
+  {
     id: '2026-12-31 14:00',
     versao: '0.1.215',
     titulo: 'Leituras de outro celular dentro do app',
