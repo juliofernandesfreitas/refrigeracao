@@ -164,7 +164,7 @@ O Júlio dispensou a escolha pelas prévias e pediu as duas identidades no aplic
 - Contas: 33 testes, incluindo engasgo no meio da animação, emendado no descanso e travamento longo, todos ainda contados. Os 345 trechos reais do Rápido e do Completo, refeitos, dão os mesmos números de antes.
 - Celular imitado, 0 falhas: quatro modos, descanso, Finalistas, evidência reavaliada, avaliação guiada, partes, condições, retomada e gestos das versões alteradas.
 - Bateria funcional das três versões alteradas (A2, C2 e D): 140 verificações, 0 falhas.
-- Layout: 492 telas (40 cenas), em pé e deitado, três letras, claro e escuro: nenhum texto cortado e nenhum alvo pequeno.
+- Layout: 492 telas (41 cenas), em pé e deitado, três letras, claro e escuro: nenhum texto cortado e nenhum alvo pequeno.
 - **Não verificado:** o Lab 0.4 em aparelho real, em especial 120 quadros por segundo, consumo e a regra 2 no WebView do S25 Ultra. O Chromium de teste anda a 60.
 
 ## Próximo passo
