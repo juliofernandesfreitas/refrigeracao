@@ -3,6 +3,7 @@
  * Verde = lendo, amarela = conectando ou reconectando, vermelha = problema, cinza = desconectado.
  */
 import { useEffect } from 'preact/hooks';
+import { podeUsarOsProprios } from '../bluetooth/origem';
 import { temBluetooth } from '../bluetooth/plugin';
 import type { EstadoAoVivo } from '../bluetooth/manifoldAoVivo';
 import { conectarManifold, conectarManifoldAoAbrir, useManifoldAoVivo } from './ManifoldBluetooth';
@@ -23,6 +24,7 @@ const TEXTO_LUZ: Record<Luz, string> = { verde: 'ao vivo', amarela: 'conectando'
 
 /** Conecta os três, um depois do outro (o Bluetooth do Android lida melhor com uma conexão por vez). */
 export async function conectarInstrumentos(): Promise<void> {
+  if (!(await podeUsarOsProprios())) return;
   await conectarManifold();
   await conectarVacuometro();
   await conectarAlicate();

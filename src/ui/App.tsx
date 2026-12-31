@@ -46,9 +46,9 @@ import { Compressores } from './Compressores';
 import { EscolhaBarra, itensDaBarra } from './mais/EscolhaBarra';
 import { CapturaBluetooth } from './mais/CapturaBluetooth';
 import { RelogioTela } from './RelogioTela';
-import { FaixaTransmissao, TransmissaoTela } from './Transmissao';
+import { FaixaTransmissao, PerguntaDaOrigem, TransmissaoTela } from './Transmissao';
 import { iniciarPonteRelogio } from '../relogio/ponte';
-import { prepararTransmissao } from '../transmissao';
+import { prepararTransmissao, useAltitudeDeFora } from '../transmissao';
 import { PainelManifold } from './PainelManifold';
 import { VacuometroTesto } from './VacuometroTesto';
 import { AlertaAoVivo, BarraColeta, Gravacoes } from './Gravacoes';
@@ -116,7 +116,10 @@ function tituloNew(aba: Aba, fichaDiag: FichaDiag, fichaConsulta: FichaConsulta,
 }
 
 export function App() {
-  const [cfg, set] = useConfig();
+  const [cfgGuardada, set] = useConfig();
+  // Acompanhando outro celular, a altitude das contas é a do local da medição.
+  const altitudeDeFora = useAltitudeDeFora();
+  const cfg = altitudeDeFora === null ? cfgGuardada : { ...cfgGuardada, altitude: String(altitudeDeFora) };
   const [prefs, setPrefs] = usePreferencias();
   const [barra, setBarra] = useBarra();
   const [aba, setAba] = useState<Aba>('diag');
@@ -547,6 +550,7 @@ export function App() {
   const folhas = (
     <>
       <AvisoSaida visivel={saida.aviso} />
+      <PerguntaDaOrigem />
       <ConfirmaSaida aberta={saida.confirmando} aoCancelar={saida.cancelar} aoSair={saida.sair} />
 
       <FolhaSalvar aberta={folhaSalvar} aoFechar={() => setFolhaSalvar(false)} atual={atual} aoSalvar={salvarAtendimento}

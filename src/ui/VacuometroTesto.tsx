@@ -5,6 +5,7 @@
 import { useEffect, useState } from 'preact/hooks';
 import { VacuometroAoVivo, type SituacaoVacuometro } from '../bluetooth/vacuometroAoVivo';
 import { ble, temBluetooth } from '../bluetooth/plugin';
+import { leiturasDeFora, pararLeiturasDeFora, podeUsarOsProprios } from '../bluetooth/origem';
 import { fmt } from './campos';
 import { CENTRO, caminhoArco, pontoArco } from './mostrador';
 import { Icone } from './comp/Icone';
@@ -32,8 +33,13 @@ function aoMudar(s: SituacaoVacuometro) {
   ouvintes.forEach((f) => f(s));
 }
 
+/** Leitura que chega de outro celular, no lugar da do Bluetooth; null = vale a deste celular. */
+let deFora: SituacaoVacuometro | null = null;
+export function vacuometroDeFora(s: SituacaoVacuometro | null): void { deFora = s; aoMudar(situacaoAtual()); }
+const situacaoAtual = (): SituacaoVacuometro => deFora ?? vacuometro().situacao();
+
 function vacuometro(): VacuometroAoVivo {
-  conexao ??= new VacuometroAoVivo(ble, aoMudar, {
+  conexao ??= new VacuometroAoVivo(ble, (s) => { if (!deFora) aoMudar(s); }, {
     memoria: {
       ler: () => { try { return localStorage.getItem(CHAVE_VACUOMETRO); } catch { return null; } },
       gravar: (id) => { try { localStorage.setItem(CHAVE_VACUOMETRO, id); } catch { /* sem espaço */ } },
@@ -45,14 +51,14 @@ function vacuometro(): VacuometroAoVivo {
 let desconectouAMao = false;
 let jaTentouAoAbrir = false;
 
-export function conectarVacuometro(): Promise<void> { desconectouAMao = false; return vacuometro().conectar(); }
-export function desconectarVacuometro(): Promise<void> { desconectouAMao = true; return vacuometro().desconectar(); }
+export async function conectarVacuometro(): Promise<void> { if (!(await podeUsarOsProprios())) return; desconectouAMao = false; return vacuometro().conectar(); }
+export async function desconectarVacuometro(): Promise<void> { if (deFora) { pararLeiturasDeFora(); return; } desconectouAMao = true; return vacuometro().desconectar(); }
 export function vacuometroConhecido(): boolean { try { return !!localStorage.getItem(CHAVE_VACUOMETRO); } catch { return false; } }
 
 /** Ao abrir a tela: conecta sozinho no testo 552 que já funcionou antes; se não achar, volta quieto. */
 export function conectarVacuometroAoAbrir(): Promise<void> {
   const v = vacuometro();
-  if (jaTentouAoAbrir || desconectouAMao || !vacuometroConhecido() || v.situacao().estado !== 'parado') return Promise.resolve();
+  if (leiturasDeFora() || jaTentouAoAbrir || desconectouAMao || !vacuometroConhecido() || v.situacao().estado !== 'parado') return Promise.resolve();
   jaTentouAoAbrir = true;
   return v.conectar().then(() => {
     const s = v.situacao();
@@ -66,12 +72,14 @@ export function ouvirVacuometro(f: (s: SituacaoVacuometro) => void): () => void 
   return () => { ouvintes.delete(f); };
 }
 
+/** Situação agora (sem assinar as mudanças). */
+export function situacaoVacuometro(): SituacaoVacuometro { return situacaoAtual(); }
+
 export function useVacuometro(): SituacaoVacuometro {
-  const v = vacuometro();
-  const [s, setS] = useState(() => v.situacao());
+  const [s, setS] = useState(situacaoAtual);
   useEffect(() => {
     ouvintes.add(setS);
-    setS(v.situacao());
+    setS(situacaoAtual());
     return () => { ouvintes.delete(setS); };
   }, []);
   return s;

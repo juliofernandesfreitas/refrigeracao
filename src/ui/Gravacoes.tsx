@@ -223,7 +223,7 @@ export function Gravacoes({ unidade }: { unidade: UnidadePressao }) {
                     <small>{quando(g.inicio)}</small>
                   </span>
                   <span class="atendimento-sub">
-                    {fmtDuracao(duracaoS(g))}{g.obs.trim() ? ` · ${instrumentosDa(g).map((i) => NOME[i]).join(' e ')}` : ''}{gasDaGravacao(g) ? ` · ${gasDaGravacao(g)}` : ''}
+                    {fmtDuracao(duracaoS(g))}{g.obs.trim() ? ` · ${instrumentosDa(g).map((i) => NOME[i]).join(' e ')}` : ''}{gasDaGravacao(g) ? ` · ${gasDaGravacao(g)}` : ''}{g.deOutroCelular && ' · de outro celular'}
                   </span>
                   {(b || a) && (
                     <span class="atendimento-resultado">

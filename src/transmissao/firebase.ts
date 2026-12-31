@@ -3,6 +3,7 @@ import { initializeApp } from 'firebase/app';
 import { connectAuthEmulator, indexedDBLocalPersistence, initializeAuth, signInAnonymously } from 'firebase/auth';
 import { connectDatabaseEmulator, getDatabase, goOffline, goOnline, onValue, ref, remove, set } from 'firebase/database';
 import { EMULADOR, FIREBASE, PORTA_BANCO, PORTA_CONTAS } from './config';
+import type { Leitor } from './acompanhar';
 import { Recusado, type Servidor } from './sessao';
 
 const traduzir = (e: unknown): never => {
@@ -43,5 +44,27 @@ export function abrirServidor(): Servidor {
     mandar: (codigo, l) => set(sessao(codigo, '/leitura'), l).catch(traduzir),
     apagar: (codigo) => remove(sessao(codigo)).catch(traduzir),
     desligar: () => goOffline(banco),
+  };
+}
+
+/** Só leitura, sem conta: é o que a página do navegador faz, dentro do app. */
+export function abrirLeitor(): Leitor {
+  const banco = getDatabase(initializeApp(FIREBASE, 'acompanhar'));
+  if (EMULADOR) connectDatabaseEmulator(banco, '127.0.0.1', PORTA_BANCO);
+  let diferenca = 0;
+  onValue(ref(banco, '.info/serverTimeOffset'), (x) => { diferenca = Number(x.val()) || 0; });
+  return {
+    agora: () => Date.now() + diferenca,
+    ouvir(codigo, f) {
+      goOnline(banco);
+      const paradas = [
+        onValue(ref(banco, '.info/connected'), (x) => f.conexao(x.val() === true)),
+        onValue(ref(banco, `assistir/${codigo}`), (x) => {
+          const s = x.val() as { expira?: unknown; leitura?: unknown } | null;
+          if (!s || typeof s.expira !== 'number') f.fim(); else f.dados({ expira: s.expira, leitura: s.leitura });
+        }, f.fim),
+      ];
+      return () => { paradas.forEach((p) => p()); goOffline(banco); };
+    },
   };
 }
