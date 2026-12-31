@@ -10,6 +10,7 @@ import {
   SEM_ESTATISTICA, TECLAS, correnteParaDiagnostico, enderecoBluetooth, escalaDe, marcasDaEscala, modoManual, textoDoVisor, somarEstatistica, type Estatistica, type LeituraAlicate, type TeclaAlicate,
 } from '../bluetooth/cms061';
 import { abrirLocalizacao, abrirPermissoes, ble, temBluetooth } from '../bluetooth/plugin';
+import { leiturasDeFora, pararLeiturasDeFora, podeUsarOsProprios } from '../bluetooth/origem';
 import type { UnidadePressao } from '../core/unidades';
 import { HistoricoAlicate } from '../core/historicoAlicate';
 import { AperteTecla } from './alicate/AperteTecla';
@@ -50,8 +51,13 @@ function aoMudar(s: SituacaoAlicate) {
   ouvintes.forEach((f) => f(s));
 }
 
+/** Leitura que chega de outro celular, no lugar da do Bluetooth; null = vale a deste celular. */
+let deFora: SituacaoAlicate | null = null;
+export function alicateDeFora(s: SituacaoAlicate | null): void { deFora = s; aoMudar(situacaoAtual()); }
+const situacaoAtual = (): SituacaoAlicate => deFora ?? alicate().situacao();
+
 function alicate(): AlicateAoVivo {
-  conexao ??= new AlicateAoVivo(ble, aoMudar, {
+  conexao ??= new AlicateAoVivo(ble, (s) => { if (!deFora) aoMudar(s); }, {
     memoria: {
       ler: () => { try { return localStorage.getItem(CHAVE_ALICATE); } catch { return null; } },
       gravar: (id) => { try { if (id) localStorage.setItem(CHAVE_ALICATE, id); else localStorage.removeItem(CHAVE_ALICATE); } catch { /* sem espaço */ } },
@@ -63,20 +69,20 @@ function alicate(): AlicateAoVivo {
 let desconectouAMao = false;
 let jaTentouAoAbrir = false;
 
-export function conectarAlicate(): Promise<void> { desconectouAMao = false; return alicate().conectar(); }
-export function escolherAlicate(id: string): Promise<void> { desconectouAMao = false; return alicate().escolher(id); }
-export function desconectarAlicate(): Promise<void> { desconectouAMao = true; return alicate().desconectar(); }
-export function apertarTecla(codigo: number): Promise<boolean> { return alicate().tecla(codigo); }
+export async function conectarAlicate(): Promise<void> { if (!(await podeUsarOsProprios())) return; desconectouAMao = false; return alicate().conectar(); }
+export async function escolherAlicate(id: string): Promise<void> { if (!(await podeUsarOsProprios())) return; desconectouAMao = false; return alicate().escolher(id); }
+export async function desconectarAlicate(): Promise<void> { if (deFora) { pararLeiturasDeFora(); return; } desconectouAMao = true; return alicate().desconectar(); }
+export function apertarTecla(codigo: number): Promise<boolean> { return deFora ? Promise.resolve(false) : alicate().tecla(codigo); }
 export function ouvirAlicate(f: (d: DadoBruto) => void): Promise<string[]> { return alicate().ouvir(f); }
 export function pararDeOuvirAlicate(): void { alicate().pararDeOuvir(); }
-export function situacaoAlicate(): SituacaoAlicate { return alicate().situacao(); }
+export function situacaoAlicate(): SituacaoAlicate { return situacaoAtual(); }
 
 /** Ao abrir a tela: conecta sozinho no alicate que já funcionou antes; se não achar, volta quieto. */
 export function conectarAlicateAoAbrir(): Promise<void> {
   const a = alicate();
   let conhecido = false;
   try { conhecido = !!localStorage.getItem(CHAVE_ALICATE); } catch { /* sem armazenamento */ }
-  if (jaTentouAoAbrir || desconectouAMao || !conhecido || a.situacao().estado !== 'parado') return Promise.resolve();
+  if (leiturasDeFora() || jaTentouAoAbrir || desconectouAMao || !conhecido || a.situacao().estado !== 'parado') return Promise.resolve();
   jaTentouAoAbrir = true;
   return a.conectar().then(() => {
     const s = a.situacao();
@@ -91,16 +97,15 @@ export function conectarAlicateAoAbrir(): Promise<void> {
 export function ouvirSituacaoAlicate(f: (s: SituacaoAlicate, e: Estatistica, trocando: boolean) => void): () => void {
   const g = (s: SituacaoAlicate) => f(s, estatistica, trocando);
   ouvintes.add(g);
-  if (conexao) g(conexao.situacao());
+  if (conexao || deFora) g(situacaoAtual());
   return () => { ouvintes.delete(g); };
 }
 
 export function useAlicate(): SituacaoAlicate {
-  const a = alicate();
-  const [s, setS] = useState(() => a.situacao());
+  const [s, setS] = useState(situacaoAtual);
   useEffect(() => {
     ouvintes.add(setS);
-    setS(a.situacao());
+    setS(situacaoAtual());
     return () => { ouvintes.delete(setS); };
   }, []);
   return s;
@@ -397,6 +402,7 @@ export function AlicateBluetooth({ unidade }: { unidade: UnidadePressao }) {
       {falhou && <p class="foto-aviso" role="alert"><Icone nome="alerta" />O alicate não recebeu a tecla. Tente de novo mais perto.</p>}
       {semHz && l.funcao !== 'hz' && l.funcao !== 'duty' && <p class="foto-aviso" role="status"><Icone nome="alerta" />O alicate recebeu, mas não saiu de {l.nome}. O Hz / % só alterna em Frequência: toque em Frequência primeiro.</p>}
 
+      {deFora ? <p class="nota">As teclas ficam no celular que está com o alicate. Aqui é só para acompanhar.</p> : <>
       <div class={`ali-funcoes ${aba.tecla.toLowerCase()}`}>
         <div class="ali-fichas" role="group" aria-label="Teclas F1 a F4">
           {TECLAS_F.map((t) => (
@@ -445,11 +451,12 @@ export function AlicateBluetooth({ unidade }: { unidade: UnidadePressao }) {
         ))}
       </div>
       )}
+      </>}
       <div class="ali-topo">
-        <p class="bt-ao-vivo pm-status" role="status"><span class="bt-ponto" aria-hidden="true" />CMS061 · Ao vivo</p>
-        <button type="button" class="botao botao-pilula botao-secundario" onClick={() => void desconectarAlicate()}>Desconectar</button>
+        <p class="bt-ao-vivo pm-status" role="status"><span class="bt-ponto" aria-hidden="true" />CMS061 · {deFora ? 'Outro celular' : 'Ao vivo'}</p>
+        <button type="button" class="botao botao-pilula botao-secundario" onClick={() => void desconectarAlicate()}>{deFora ? 'Parar' : 'Desconectar'}</button>
       </div>
-      <button type="button" class="botao botao-secundario" onClick={() => setRegistro(true)}>Registro do Bluetooth{gravandoBluetooth() ? ' (gravando)' : ''}</button>
+      {!deFora && <button type="button" class="botao botao-secundario" onClick={() => setRegistro(true)}>Registro do Bluetooth{gravandoBluetooth() ? ' (gravando)' : ''}</button>}
       {pedido && <AperteTecla alvo={pedido} aoFechar={() => setPedido(null)}
         visor={{ texto: textoDoVisor(l), unidade: l.unidade, nome: l.nome, manual: modoManual(l), escala, parte: cheio }} />}
       <RegistroBluetooth aberta={registro} aoFechar={() => setRegistro(false)} />
