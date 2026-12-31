@@ -1,0 +1,42 @@
+# Quadro de Ressalvas Científicas e Técnicas (BCCT-15). Cartão permanente: edite à mão, mantenha o histórico e
+# regenere o quadro com npm run bcct:gerar. Esquema: docs/bcct/ressalvas/ressalva.schema.json
+id: RSV-0098
+titulo: 'Unidade desconhecida passa no contrato C4 e dá erro cru na leitura (I3-4)'
+ids_relacionados: [I3-4]
+origem:
+  fonte: 'Conferência da R-B, fila F2-RB-2 (commit 1b680c4, PR 175)'
+  data: '2026-12-25'
+  etapa: R
+  procedencia: repositório
+categoria: software/compilador
+prioridade: baixa
+prioridade_origem: proposta na abertura do cartão
+estado: Aberta
+programa: Fase 1 (registro e ferramentas)
+descricao: 'Um C4 válido, sem GRZ e com unidade que o validador não converte, gera erro interno que não diz qual entrada falhou.'
+impacto: 'Mensagem confusa; nenhum número errado.'
+condicoes: 'C4 com grz nulo e unidade fora de unidades.ts.'
+evidencias:
+- tipo: codigo
+  local: tools/bcct/bancada/incerteza.ts
+  nota: 'daLeitura'
+- tipo: documento
+  local: docs/bcct/coordenacao/revisoes/F2-achados-na-r-a-para-decisao.md
+  nota: 'evidência e correção proposta'
+criterio_de_encerramento: 'C4 recusa a unidade desconhecida, com mensagem, na versão 0.4.'
+proxima_acao: 'Incluir na versão 0.4 dos contratos.'
+etapa_prevista: 'Fase 2 da etapa R'
+responsavel: Júlio (decisão)
+dependencias: [RSV-0088]
+verificacao:
+  computacional: 'reproduzido por teste da R-B'
+  validacao_empirica: nenhuma
+  revisao_humana: nenhuma (R0)
+  autorizacao_uso: não se aplica
+  reverificacao: nenhuma registrada
+limitacoes_residuais: []
+historico:
+- data: '2026-12-31'
+  evento: 'Aberto. Fica para a versão 0.4 dos contratos.'
+  estado: Aberta
+atualizado: '2026-12-31'

@@ -1,6 +1,6 @@
 {
  "nota": "Gerado por tools/bcct/ressalvas.ts; não edite à mão. Prioridade é ordinal, não probabilidade; nenhum número aqui mede completude científica.",
- "atualizado": "2026-12-25",
+ "atualizado": "2026-12-31",
  "cartoes": [
   {
    "id": "RSV-0001",
@@ -6306,7 +6306,7 @@
   },
   {
    "id": "RSV-0090",
-   "titulo": "Antigravity indisponível: tabela de sentidos sem executor e correções sem segunda conferência",
+   "titulo": "Tabela de sentidos sem versão final e correções da R-B sem segunda conferência",
    "ids_relacionados": [
     "PQ-03"
    ],
@@ -6342,7 +6342,7 @@
     }
    ],
    "criterio_de_encerramento": "Fila F2-RB-2 conferida, tabela de sentidos entregue e correções conferidas.",
-   "proxima_acao": "O Antigravity executa a fila F2-RB-2, começando pela tabela de sentidos; a integração a mantém atualizada.",
+   "proxima_acao": "Garantir o isolamento da sessão cega do Claude Code, que faz a F2-RB-3; depois, conferir e apresentar o PR 175 ao Júlio.",
    "etapa_prevista": "Fase 2 da etapa R",
    "responsavel": "Júlio (decisão)",
    "dependencias": [],
@@ -6381,9 +6381,14 @@
      "data": "2026-12-25",
      "evento": "O Júlio informou que o Antigravity voltou. A fila passou a listar os documentos que repetem a matriz do diagnóstico, que ele não deve ler antes de entregar a tabela.",
      "estado": "Aberta"
+    },
+    {
+     "data": "2026-12-31",
+     "evento": "Fila F2-RB-2 entregue e conferida (PR 175, não integrado). O Júlio definiu que o Claude Code executa toda a Fase 2, com a tabela numa sessão separada e cega, e que o Codex audita. Título anterior: “Antigravity indisponível: tabela de sentidos sem executor e correções sem segunda conferência”.",
+     "estado": "Aberta"
     }
    ],
-   "atualizado": "2026-12-25"
+   "atualizado": "2026-12-31"
   },
   {
    "id": "RSV-0091",
@@ -6555,24 +6560,313 @@
     }
    ],
    "atualizado": "2026-12-25"
+  },
+  {
+   "id": "RSV-0094",
+   "titulo": "A propagação de primeira ordem não avisa quando não basta (I3-3)",
+   "ids_relacionados": [
+    "I3-3"
+   ],
+   "origem": {
+    "fonte": "Conferência da R-B, fila F2-RB-2 (commit 1b680c4, PR 175)",
+    "data": "2026-12-25",
+    "etapa": "R",
+    "procedencia": "repositório"
+   },
+   "categoria": "metodologia de validação",
+   "prioridade": "alta",
+   "prioridade_origem": "proposta na abertura do cartão",
+   "estado": "Planejada",
+   "programa": "Fase 1 (registro e ferramentas)",
+   "descricao": "O aviso de modelo não linear só aparece quando a incerteza dá zero, e ignora os termos cruzados. No exemplo 9.3 do JCGM 101 a primeira ordem dá 0,0539 mg e o Monte Carlo da norma, 0,0754 mg, sem aviso.",
+   "impacto": "Incerteza subestimada em silêncio.",
+   "condicoes": "Modelo não linear na faixa da incerteza.",
+   "evidencias": [
+    {
+     "tipo": "codigo",
+     "local": "tools/bcct/bancada/incerteza.ts",
+     "nota": "falsoZero e curvatura"
+    },
+    {
+     "tipo": "documento",
+     "local": "docs/bcct/coordenacao/revisoes/F2-achados-na-r-a-para-decisao.md",
+     "nota": "evidência e correção proposta"
+    }
+   ],
+   "criterio_de_encerramento": "Aviso, e nenhum intervalo, quando a segunda ordem pesa, com o exemplo 9.3 em teste.",
+   "proxima_acao": "Corrigir em PR próprio depois da integração do PR 175, com teste escrito antes; auditoria do Codex.",
+   "etapa_prevista": "Fase 2 da etapa R",
+   "responsavel": "Júlio (decisão)",
+   "dependencias": [
+    "RSV-0090"
+   ],
+   "verificacao": {
+    "computacional": "reproduzido por teste da R-B; correção ensaiada em cópia descartável",
+    "validacao_empirica": "nenhuma",
+    "revisao_humana": "nenhuma (R0)",
+    "autorizacao_uso": "não se aplica",
+    "reverificacao": "nenhuma registrada"
+   },
+   "limitacoes_residuais": [],
+   "historico": [
+    {
+     "data": "2026-12-31",
+     "evento": "Aberto com a correção aprovada pelo Júlio, para depois da integração do PR 175.",
+     "estado": "Planejada"
+    }
+   ],
+   "atualizado": "2026-12-31"
+  },
+  {
+   "id": "RSV-0095",
+   "titulo": "O gerador inverte sentido, cria falha sem efeito e perde caso por redação (I4-1 a I4-3)",
+   "ids_relacionados": [
+    "I4-1",
+    "I4-2",
+    "I4-3"
+   ],
+   "origem": {
+    "fonte": "Conferência da R-B, fila F2-RB-2 (commit 1b680c4, PR 175)",
+    "data": "2026-12-25",
+    "etapa": "R",
+    "procedencia": "repositório"
+   },
+   "categoria": "metodologia de validação",
+   "prioridade": "alta",
+   "prioridade_origem": "proposta na abertura do cartão",
+   "estado": "Planejada",
+   "programa": "Fase 1 (registro e ferramentas)",
+   "descricao": "I4-1: fração sobre valor de partida negativo inverte o sentido. I4-2: falha cujo efeito não tem número gera caso igual ao sem falha. I4-3: a definição escrita de outro jeito descarta o grupo.",
+   "impacto": "Caso errado, impossível de acertar ou perdido no banco sintético.",
+   "condicoes": "I4-1: magnitude relativa com partida não positiva. I4-2: efeito sem magnitude junto de indicador sem mudança. I4-3: textos diferentes em extras.",
+   "evidencias": [
+    {
+     "tipo": "codigo",
+     "local": "tools/bcct/bancada/banco.ts",
+     "nota": "chave, semNumero e montagem do grupo"
+    },
+    {
+     "tipo": "documento",
+     "local": "docs/bcct/coordenacao/revisoes/F2-achados-na-r-a-para-decisao.md",
+     "nota": "evidência e correção proposta"
+    }
+   ],
+   "criterio_de_encerramento": "Os três casos com teste, sem descartar falha medida sem efeito visível.",
+   "proxima_acao": "Corrigir em PR próprio depois da integração do PR 175, com teste escrito antes; auditoria do Codex.",
+   "etapa_prevista": "Fase 2 da etapa R",
+   "responsavel": "Júlio (decisão)",
+   "dependencias": [
+    "RSV-0090",
+    "RSV-0093"
+   ],
+   "verificacao": {
+    "computacional": "reproduzido por teste da R-B; correção ensaiada em cópia descartável",
+    "validacao_empirica": "nenhuma",
+    "revisao_humana": "nenhuma (R0)",
+    "autorizacao_uso": "não se aplica",
+    "reverificacao": "nenhuma registrada"
+   },
+   "limitacoes_residuais": [],
+   "historico": [
+    {
+     "data": "2026-12-31",
+     "evento": "Aberto com a correção aprovada pelo Júlio, para depois da integração do PR 175.",
+     "estado": "Planejada"
+    }
+   ],
+   "atualizado": "2026-12-31"
+  },
+  {
+   "id": "RSV-0096",
+   "titulo": "A métrica de acerto aceita falha repetida no vocabulário (I9-1)",
+   "ids_relacionados": [
+    "I9-1"
+   ],
+   "origem": {
+    "fonte": "Conferência da R-B, fila F2-RB-2 (commit 1b680c4, PR 175)",
+    "data": "2026-12-25",
+    "etapa": "R",
+    "procedencia": "repositório"
+   },
+   "categoria": "metodologia de validação",
+   "prioridade": "média",
+   "prioridade_origem": "proposta na abertura do cartão",
+   "estado": "Planejada",
+   "programa": "Fase 1 (registro e ferramentas)",
+   "descricao": "Com a mesma falha declarada duas vezes, o limite de k é contornado.",
+   "impacto": "Acerto garantido sem mérito.",
+   "condicoes": "Vocabulário declarado com repetição.",
+   "evidencias": [
+    {
+     "tipo": "codigo",
+     "local": "tools/bcct/bancada/metricas.ts",
+     "nota": "limite de k"
+    },
+    {
+     "tipo": "documento",
+     "local": "docs/bcct/coordenacao/revisoes/F2-achados-na-r-a-para-decisao.md",
+     "nota": "evidência e correção proposta"
+    }
+   ],
+   "criterio_de_encerramento": "Vocabulário com repetição recusado, com teste.",
+   "proxima_acao": "Corrigir em PR próprio depois da integração do PR 175, com teste escrito antes; auditoria do Codex.",
+   "etapa_prevista": "Fase 2 da etapa R",
+   "responsavel": "Júlio (decisão)",
+   "dependencias": [
+    "RSV-0090"
+   ],
+   "verificacao": {
+    "computacional": "reproduzido por teste da R-B; correção ensaiada em cópia descartável",
+    "validacao_empirica": "nenhuma",
+    "revisao_humana": "nenhuma (R0)",
+    "autorizacao_uso": "não se aplica",
+    "reverificacao": "nenhuma registrada"
+   },
+   "limitacoes_residuais": [],
+   "historico": [
+    {
+     "data": "2026-12-31",
+     "evento": "Aberto com a correção aprovada pelo Júlio, para depois da integração do PR 175.",
+     "estado": "Planejada"
+    }
+   ],
+   "atualizado": "2026-12-31"
+  },
+  {
+   "id": "RSV-0097",
+   "titulo": "O contrato C8 aceita valor impossível e conversão errada, e recusa conversão certa (C8-1 a C8-6)",
+   "ids_relacionados": [
+    "C8-1",
+    "C8-2",
+    "C8-3",
+    "C8-4",
+    "C8-5",
+    "C8-6"
+   ],
+   "origem": {
+    "fonte": "Conferência da R-B, fila F2-RB-2 (commit 1b680c4, PR 175)",
+    "data": "2026-12-25",
+    "etapa": "R",
+    "procedencia": "repositório"
+   },
+   "categoria": "metodologia de validação",
+   "prioridade": "alta",
+   "prioridade_origem": "proposta na abertura do cartão",
+   "estado": "Planejada",
+   "programa": "Fase 1 (registro e ferramentas)",
+   "descricao": "Passam pressão absoluta negativa, umidade relativa acima de 1, unidade desconhecida sem conversão e erro de conversão grande com expoente ou inteiro. É recusado arredondamento correto.",
+   "impacto": "Valor de partida errado poderia entrar no banco sintético. O contrato é proposta e recusa documento real.",
+   "condicoes": "Documento C8.",
+   "evidencias": [
+    {
+     "tipo": "codigo",
+     "local": "tools/bcct/bancada/contratos.ts",
+     "nota": "maquina e conferirConversao"
+    },
+    {
+     "tipo": "documento",
+     "local": "docs/bcct/coordenacao/revisoes/F2-achados-na-r-a-para-decisao.md",
+     "nota": "evidência e correção proposta"
+    }
+   ],
+   "criterio_de_encerramento": "Os seis casos com teste, e os 22 valores da máquina sem falha ainda aceitos.",
+   "proxima_acao": "Corrigir em PR próprio depois da integração do PR 175, com teste escrito antes; auditoria do Codex.",
+   "etapa_prevista": "Fase 2 da etapa R",
+   "responsavel": "Júlio (decisão)",
+   "dependencias": [
+    "RSV-0090",
+    "RSV-0092"
+   ],
+   "verificacao": {
+    "computacional": "reproduzido por teste da R-B; correção ensaiada em cópia descartável",
+    "validacao_empirica": "nenhuma",
+    "revisao_humana": "nenhuma (R0)",
+    "autorizacao_uso": "não se aplica",
+    "reverificacao": "nenhuma registrada"
+   },
+   "limitacoes_residuais": [],
+   "historico": [
+    {
+     "data": "2026-12-31",
+     "evento": "Aberto com a correção aprovada pelo Júlio, para depois da integração do PR 175.",
+     "estado": "Planejada"
+    }
+   ],
+   "atualizado": "2026-12-31"
+  },
+  {
+   "id": "RSV-0098",
+   "titulo": "Unidade desconhecida passa no contrato C4 e dá erro cru na leitura (I3-4)",
+   "ids_relacionados": [
+    "I3-4"
+   ],
+   "origem": {
+    "fonte": "Conferência da R-B, fila F2-RB-2 (commit 1b680c4, PR 175)",
+    "data": "2026-12-25",
+    "etapa": "R",
+    "procedencia": "repositório"
+   },
+   "categoria": "software/compilador",
+   "prioridade": "baixa",
+   "prioridade_origem": "proposta na abertura do cartão",
+   "estado": "Aberta",
+   "programa": "Fase 1 (registro e ferramentas)",
+   "descricao": "Um C4 válido, sem GRZ e com unidade que o validador não converte, gera erro interno que não diz qual entrada falhou.",
+   "impacto": "Mensagem confusa; nenhum número errado.",
+   "condicoes": "C4 com grz nulo e unidade fora de unidades.ts.",
+   "evidencias": [
+    {
+     "tipo": "codigo",
+     "local": "tools/bcct/bancada/incerteza.ts",
+     "nota": "daLeitura"
+    },
+    {
+     "tipo": "documento",
+     "local": "docs/bcct/coordenacao/revisoes/F2-achados-na-r-a-para-decisao.md",
+     "nota": "evidência e correção proposta"
+    }
+   ],
+   "criterio_de_encerramento": "C4 recusa a unidade desconhecida, com mensagem, na versão 0.4.",
+   "proxima_acao": "Incluir na versão 0.4 dos contratos.",
+   "etapa_prevista": "Fase 2 da etapa R",
+   "responsavel": "Júlio (decisão)",
+   "dependencias": [
+    "RSV-0088"
+   ],
+   "verificacao": {
+    "computacional": "reproduzido por teste da R-B",
+    "validacao_empirica": "nenhuma",
+    "revisao_humana": "nenhuma (R0)",
+    "autorizacao_uso": "não se aplica",
+    "reverificacao": "nenhuma registrada"
+   },
+   "limitacoes_residuais": [],
+   "historico": [
+    {
+     "data": "2026-12-31",
+     "evento": "Aberto. Fica para a versão 0.4 dos contratos.",
+     "estado": "Aberta"
+    }
+   ],
+   "atualizado": "2026-12-31"
   }
  ],
  "totais": {
-  "cartoes": 93,
-  "ativos": 93,
+  "cartoes": 98,
+  "ativos": 98,
   "agrupados": 0,
-  "idsHistoricos": 103,
+  "idsHistoricos": 115,
   "porGrupo": {
-   "pendentes": 53,
+   "pendentes": 58,
    "reverificacao": 37,
    "limitacoes": 3,
    "resolvidas": 0
   },
   "porEstado": {
    "A confirmar": 8,
-   "Aberta": 43,
+   "Aberta": 44,
    "Em investigação": 0,
-   "Planejada": 2,
+   "Planejada": 6,
    "Em correção": 0,
    "Corrigida — aguardando reverificação": 37,
    "Corrigida e reverificada": 0,
@@ -6584,54 +6878,54 @@
   {
    "rotulo": "alta",
    "porGrupo": {
-    "pendentes": 17,
+    "pendentes": 20,
     "reverificacao": 17,
     "limitacoes": 0,
     "resolvidas": 0
    },
-   "total": 34
+   "total": 37
   },
   {
    "rotulo": "média",
    "porGrupo": {
-    "pendentes": 28,
+    "pendentes": 29,
     "reverificacao": 16,
     "limitacoes": 1,
     "resolvidas": 0
    },
-   "total": 45
+   "total": 46
   },
   {
    "rotulo": "baixa",
    "porGrupo": {
-    "pendentes": 8,
+    "pendentes": 9,
     "reverificacao": 4,
     "limitacoes": 2,
     "resolvidas": 0
    },
-   "total": 14
+   "total": 15
   }
  ],
  "porCategoria": [
   {
-   "rotulo": "software/compilador",
-   "porGrupo": {
-    "pendentes": 6,
-    "reverificacao": 12,
-    "limitacoes": 1,
-    "resolvidas": 0
-   },
-   "total": 19
-  },
-  {
    "rotulo": "metodologia de validação",
    "porGrupo": {
-    "pendentes": 9,
+    "pendentes": 13,
     "reverificacao": 8,
     "limitacoes": 1,
     "resolvidas": 0
    },
-   "total": 18
+   "total": 22
+  },
+  {
+   "rotulo": "software/compilador",
+   "porGrupo": {
+    "pendentes": 7,
+    "reverificacao": 12,
+    "limitacoes": 1,
+    "resolvidas": 0
+   },
+   "total": 20
   },
   {
    "rotulo": "metrologia",
@@ -6718,12 +7012,12 @@
   {
    "rotulo": "Fase 1 (registro e ferramentas)",
    "porGrupo": {
-    "pendentes": 29,
+    "pendentes": 34,
     "reverificacao": 34,
     "limitacoes": 3,
     "resolvidas": 0
    },
-   "total": 66
+   "total": 71
   },
   {
    "rotulo": "Programa A",
@@ -6820,24 +7114,24 @@
   {
    "rotulo": "R",
    "porGrupo": {
-    "pendentes": 8,
+    "pendentes": 13,
     "reverificacao": 9,
     "limitacoes": 0,
     "resolvidas": 0
    },
-   "total": 17
+   "total": 22
   }
  ],
  "porProcedencia": [
   {
    "rotulo": "repositório",
    "porGrupo": {
-    "pendentes": 36,
+    "pendentes": 41,
     "reverificacao": 25,
     "limitacoes": 2,
     "resolvidas": 0
    },
-   "total": 63
+   "total": 68
   },
   {
    "rotulo": "repositório e conversa",

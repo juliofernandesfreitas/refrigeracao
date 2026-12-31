@@ -2,7 +2,7 @@
 
 > Gerado por `tools/bcct/ressalvas.ts` a partir de `docs/bcct/ressalvas/cartoes/`; não edite à mão. Regenere com `npm run bcct:gerar`. Regras do quadro: [BCCT-15](../BCCT-15-QUADRO-DE-RESSALVAS.md). Painel: [painel.html](painel.html). Dados: [quadro.json](quadro.json).
 
-Último cartão atualizado em 2026-12-25.
+Último cartão atualizado em 2026-12-31.
 
 **Como ler.**
 - A prioridade é ordinal (crítica, alta, média, baixa) e não é probabilidade de ocorrência.
@@ -14,21 +14,21 @@
 
 | Grupo | Cartões |
 |---|---:|
-| Pendências abertas | 53 |
+| Pendências abertas | 58 |
 | Corrigidas, aguardando reverificação | 37 |
 | Limitações aceitas ou documentadas | 3 |
 | Histórico resolvido (corrigidas e reverificadas) | 0 |
-| **Cartões ativos** | **93** |
+| **Cartões ativos** | **98** |
 | Agrupados em outro cartão (fora da soma) | 0 |
 
-IDs históricos distintos vinculados aos cartões ativos: 103.
+IDs históricos distintos vinculados aos cartões ativos: 115.
 
 | Estado | Cartões |
 |---|---:|
 | A confirmar | 8 |
-| Aberta | 43 |
+| Aberta | 44 |
 | Em investigação | 0 |
-| Planejada | 2 |
+| Planejada | 6 |
 | Em correção | 0 |
 | Corrigida — aguardando reverificação | 37 |
 | Corrigida e reverificada | 0 |
@@ -37,14 +37,14 @@ IDs históricos distintos vinculados aos cartões ativos: 103.
 
 | Prioridade | Pendências abertas | Aguardando reverificação | Limitações aceitas | Resolvidas | Total |
 |---|---:|---:|---:|---:|---:|
-| alta | 17 | 17 | 0 | 0 | 34 |
-| média | 28 | 16 | 1 | 0 | 45 |
-| baixa | 8 | 4 | 2 | 0 | 14 |
+| alta | 20 | 17 | 0 | 0 | 37 |
+| média | 29 | 16 | 1 | 0 | 46 |
+| baixa | 9 | 4 | 2 | 0 | 15 |
 
 | Categoria | Pendências abertas | Aguardando reverificação | Limitações aceitas | Resolvidas | Total |
 |---|---:|---:|---:|---:|---:|
-| software/compilador | 6 | 12 | 1 | 0 | 19 |
-| metodologia de validação | 9 | 8 | 1 | 0 | 18 |
+| metodologia de validação | 13 | 8 | 1 | 0 | 22 |
+| software/compilador | 7 | 12 | 1 | 0 | 20 |
 | metrologia | 6 | 6 | 0 | 0 | 12 |
 | dados e fontes | 9 | 2 | 0 | 0 | 11 |
 | observatório | 6 | 3 | 1 | 0 | 10 |
@@ -56,7 +56,7 @@ IDs históricos distintos vinculados aos cartões ativos: 103.
 
 | Programa | Pendências abertas | Aguardando reverificação | Limitações aceitas | Resolvidas | Total |
 |---|---:|---:|---:|---:|---:|
-| Fase 1 (registro e ferramentas) | 29 | 34 | 3 | 0 | 66 |
+| Fase 1 (registro e ferramentas) | 34 | 34 | 3 | 0 | 71 |
 | Programa A | 19 | 0 | 0 | 0 | 19 |
 | App | 5 | 3 | 0 | 0 | 8 |
 
@@ -69,15 +69,15 @@ IDs históricos distintos vinculados aos cartões ativos: 103.
 | K+ final | 4 | 8 | 0 | 0 | 12 |
 | L | 10 | 4 | 1 | 0 | 15 |
 | ACH-27 | 3 | 2 | 0 | 0 | 5 |
-| R | 8 | 9 | 0 | 0 | 17 |
+| R | 13 | 9 | 0 | 0 | 22 |
 
 | Procedência | Pendências abertas | Aguardando reverificação | Limitações aceitas | Resolvidas | Total |
 |---|---:|---:|---:|---:|---:|
-| repositório | 36 | 25 | 2 | 0 | 63 |
+| repositório | 41 | 25 | 2 | 0 | 68 |
 | repositório e conversa | 8 | 12 | 1 | 0 | 21 |
 | conversa recuperada | 9 | 0 | 0 | 0 | 9 |
 
-## Pendências abertas (53)
+## Pendências abertas (58)
 
 | ID | Prioridade | Estado | Título | IDs históricos | Próxima ação |
 |---|---|---|---|---|---|
@@ -95,9 +95,12 @@ IDs históricos distintos vinculados aos cartões ativos: 103.
 | [RSV-0066](#rsv-0066) | alta | Aberta | Revisão humana real e autorização: tudo em R0/A0 | K-AUD-07, AF-08, P-07 | Depende de revisores humanos. |
 | [RSV-0067](#rsv-0067) | alta | Planejada | Bancada reservada de casos CV | — | Lacrar o primeiro conjunto quando houver casos, com guarda do Júlio. |
 | [RSV-0076](#rsv-0076) | alta | Aberta | ACH-02 · Na mesma tela, a lista de hipóteses e o simulador podem apontar causas diferentes | ACH-02 | Aguardar decisão do Júlio; não alterar regras de diagnóstico sem aprovação. |
-| [RSV-0090](#rsv-0090) | alta | Aberta | Antigravity indisponível: tabela de sentidos sem executor e correções sem segunda conferência | PQ-03 | O Antigravity executa a fila F2-RB-2, começando pela tabela de sentidos; a integração a mantém atualizada. |
+| [RSV-0090](#rsv-0090) | alta | Aberta | Tabela de sentidos sem versão final e correções da R-B sem segunda conferência | PQ-03 | Garantir o isolamento da sessão cega do Claude Code, que faz a F2-RB-3; depois, conferir e apresentar o PR 175 ao Júlio. |
 | [RSV-0092](#rsv-0092) | alta | Aberta | Os valores da máquina sem falha não têm contrato nem fonte | RSV-0090 | A R-B confere o contrato C8 proposto (fila F2-RB-2, item 10) e busca os valores (item 7); depois, aceite do Júlio. |
 | [RSV-0093](#rsv-0093) | alta | Aberta | A tabela de sentidos não tem campo para o ponto de operação do ensaio | RSV-0092 | R-A propõe na versão 0.4, junto com V1 a V6; até lá, a R-B escreve o ponto em extras, nos dois documentos. |
+| [RSV-0094](#rsv-0094) | alta | Planejada | A propagação de primeira ordem não avisa quando não basta (I3-3) | I3-3 | Corrigir em PR próprio depois da integração do PR 175, com teste escrito antes; auditoria do Codex. |
+| [RSV-0095](#rsv-0095) | alta | Planejada | O gerador inverte sentido, cria falha sem efeito e perde caso por redação (I4-1 a I4-3) | I4-1, I4-2, I4-3 | Corrigir em PR próprio depois da integração do PR 175, com teste escrito antes; auditoria do Codex. |
+| [RSV-0097](#rsv-0097) | alta | Planejada | O contrato C8 aceita valor impossível e conversão errada, e recusa conversão certa (C8-1 a C8-6) | C8-1, C8-2, C8-3, C8-4, C8-5, C8-6 | Corrigir em PR próprio depois da integração do PR 175, com teste escrito antes; auditoria do Codex. |
 | [RSV-0002](#rsv-0002) | média | A confirmar | ACH-J02 · Promoção a E2 sem os requisitos documentais | ACH-J02 | Obter as sondas originais da auditoria da J e reexecutá-las contra o compilador atual (depende de autorização). |
 | [RSV-0005](#rsv-0005) | média | A confirmar | ACH-J05 · Experiência de campo sem método de confirmação | ACH-J05 | Obter as sondas originais da auditoria da J e reexecutá-las contra o compilador atual (depende de autorização). |
 | [RSV-0006](#rsv-0006) | média | A confirmar | ACH-J06 · Versões repetidas no histórico das entradas | ACH-J06 | Obter as sondas originais da auditoria da J e reexecutá-las contra o compilador atual (depende de autorização). |
@@ -126,6 +129,7 @@ IDs históricos distintos vinculados aos cartões ativos: 103.
 | [RSV-0088](#rsv-0088) | média | Aberta | C6 aceita combinação incoerente de tipo, família, transformação e unidade (V1 a V4 e V6) | V1, V2, V3, V4, V6 | R-A corrige antes do primeiro resultado real. |
 | [RSV-0089](#rsv-0089) | média | Aberta | Valor e diferença de temperatura distinguidos pelo nome, com erro nos dois sentidos (V5) | V5a, V5b | R-A corrige antes do primeiro documento real de incerteza. |
 | [RSV-0091](#rsv-0091) | média | Aberta | Monte Carlo recusa leituras correlacionadas que não são normais | RSV-0048 | Procurar na literatura metrológica um método para o erro comum do mesmo instrumento. |
+| [RSV-0096](#rsv-0096) | média | Planejada | A métrica de acerto aceita falha repetida no vocabulário (I9-1) | I9-1 | Corrigir em PR próprio depois da integração do PR 175, com teste escrito antes; auditoria do Codex. |
 | [RSV-0037](#rsv-0037) | baixa | Aberta | Tempo de execução medido em contêiner não descreve evolução nem o celular | — | Nenhuma até haver necessidade. |
 | [RSV-0054](#rsv-0054) | baixa | Aberta | CST-0001 e EQ-0002 · Classe dimensional genérica | CST-0001, EQ-0002, GRZ-0004 | Pesquisa; depende de autorização. |
 | [RSV-0058](#rsv-0058) | baixa | Aberta | IAPS Skeleton Tables 1985 não consultadas | IAPWS-SR1-86-1992 | Pesquisa; depende de autorização. |
@@ -134,6 +138,7 @@ IDs históricos distintos vinculados aos cartões ativos: 103.
 | [RSV-0065](#rsv-0065) | baixa | Aberta | Restrições e hipóteses em texto livre | KF-9 | Depende de autorização. |
 | [RSV-0068](#rsv-0068) | baixa | Planejada | Itens de aplicação sem esquema | J-12 | Não antecipar sem autorização. |
 | [RSV-0069](#rsv-0069) | baixa | Aberta | CAU com nomes curtos de sintomas e falhas | J-10 | Depende de autorização. |
+| [RSV-0098](#rsv-0098) | baixa | Aberta | Unidade desconhecida passa no contrato C4 e dá erro cru na leitura (I3-4) | I3-4 | Incluir na versão 0.4 dos contratos. |
 
 ## Corrigidas, aguardando reverificação (37)
 
@@ -2916,7 +2921,7 @@ Nenhum cartão.
 
 ### RSV-0090
 
-**Antigravity indisponível: tabela de sentidos sem executor e correções sem segunda conferência**
+**Tabela de sentidos sem versão final e correções da R-B sem segunda conferência**
 
 | Campo | Valor |
 |---|---|
@@ -2931,7 +2936,7 @@ Nenhum cartão.
 | Condições de ocorrência | Enquanto não houver outra ferramenta ou pessoa na frente R-B. |
 | Evidências | documento: docs/bcct/coordenacao/tarefas/F2-rb-2-fila-acumulada.md (tudo o que espera a R-B); documento: docs/bcct/coordenacao/tarefas/F2-rb-1-conferencia-e-fontes.md (parte 3, não iniciada); documento: docs/bcct/coordenacao/revisoes/F2-fontes-rsv0080-rsv0081-por-r-b.md (seção 4) |
 | Critério de encerramento | Fila F2-RB-2 conferida, tabela de sentidos entregue e correções conferidas. |
-| Próxima ação | O Antigravity executa a fila F2-RB-2, começando pela tabela de sentidos; a integração a mantém atualizada. |
+| Próxima ação | Garantir o isolamento da sessão cega do Claude Code, que faz a F2-RB-3; depois, conferir e apresentar o PR 175 ao Júlio. |
 | Etapa prevista | Fase 2 da etapa R |
 | Responsável | Júlio (decisão) |
 | Dependências | — |
@@ -2941,8 +2946,8 @@ Nenhum cartão.
 | Autorização de uso | não se aplica |
 | Reverificação | nenhuma registrada |
 | Limitações residuais | A fonte AHRI-210-240-2008 foi aberta só pela R-B: o site não respondeu na segunda conferência.; Esperam a R-B: GRZ-0016 a GRZ-0024, a propagação de incerteza (PR 162) e a atualização de JCGM-101.yaml, que ainda está como alvo; o documento já foi aberto pela R-A. |
-| Histórico | 2026-12-25: Aberto na integração dos PRs 160 e 161. [Aberta] · 2026-12-25: PR 162 integrado sem revisão cruzada, por falta de executor na R-B. [Aberta] · 2026-12-25: O Júlio decidiu manter a frente R-B com o Antigravity: o que depende dela é pulado e se acumula na fila F2-RB-2 até ele voltar. [Aberta] · 2026-12-25: O Júlio informou que o Antigravity voltou. A fila passou a listar os documentos que repetem a matriz do diagnóstico, que ele não deve ler antes de entregar a tabela. [Aberta] |
-| Atualizado | 2026-12-25 |
+| Histórico | 2026-12-25: Aberto na integração dos PRs 160 e 161. [Aberta] · 2026-12-25: PR 162 integrado sem revisão cruzada, por falta de executor na R-B. [Aberta] · 2026-12-25: O Júlio decidiu manter a frente R-B com o Antigravity: o que depende dela é pulado e se acumula na fila F2-RB-2 até ele voltar. [Aberta] · 2026-12-25: O Júlio informou que o Antigravity voltou. A fila passou a listar os documentos que repetem a matriz do diagnóstico, que ele não deve ler antes de entregar a tabela. [Aberta] · 2026-12-31: Fila F2-RB-2 entregue e conferida (PR 175, não integrado). O Júlio definiu que o Claude Code executa toda a Fase 2, com a tabela numa sessão separada e cega, e que o Codex audita. Título anterior: “Antigravity indisponível: tabela de sentidos sem executor e correções sem segunda conferência”. [Aberta] |
+| Atualizado | 2026-12-31 |
 
 ### RSV-0091
 
@@ -3033,3 +3038,153 @@ Nenhum cartão.
 | Limitações residuais | — |
 | Histórico | 2026-12-25: Aberto na integração do PR 171. [Aberta] |
 | Atualizado | 2026-12-25 |
+
+### RSV-0094
+
+**A propagação de primeira ordem não avisa quando não basta (I3-3)**
+
+| Campo | Valor |
+|---|---|
+| IDs históricos e relacionados | I3-3 |
+| Origem | Conferência da R-B, fila F2-RB-2 (commit 1b680c4, PR 175) · 2026-12-25 · etapa R · procedência: repositório |
+| Categoria | metodologia de validação |
+| Prioridade | alta (proposta na abertura do cartão) |
+| Estado | Planejada |
+| Programa | Fase 1 (registro e ferramentas) |
+| Descrição | O aviso de modelo não linear só aparece quando a incerteza dá zero, e ignora os termos cruzados. No exemplo 9.3 do JCGM 101 a primeira ordem dá 0,0539 mg e o Monte Carlo da norma, 0,0754 mg, sem aviso. |
+| Impacto | Incerteza subestimada em silêncio. |
+| Condições de ocorrência | Modelo não linear na faixa da incerteza. |
+| Evidências | codigo: tools/bcct/bancada/incerteza.ts (falsoZero e curvatura); documento: docs/bcct/coordenacao/revisoes/F2-achados-na-r-a-para-decisao.md (evidência e correção proposta) |
+| Critério de encerramento | Aviso, e nenhum intervalo, quando a segunda ordem pesa, com o exemplo 9.3 em teste. |
+| Próxima ação | Corrigir em PR próprio depois da integração do PR 175, com teste escrito antes; auditoria do Codex. |
+| Etapa prevista | Fase 2 da etapa R |
+| Responsável | Júlio (decisão) |
+| Dependências | RSV-0090 |
+| Verificação computacional | reproduzido por teste da R-B; correção ensaiada em cópia descartável |
+| Validação empírica | nenhuma |
+| Revisão humana | nenhuma (R0) |
+| Autorização de uso | não se aplica |
+| Reverificação | nenhuma registrada |
+| Limitações residuais | — |
+| Histórico | 2026-12-31: Aberto com a correção aprovada pelo Júlio, para depois da integração do PR 175. [Planejada] |
+| Atualizado | 2026-12-31 |
+
+### RSV-0095
+
+**O gerador inverte sentido, cria falha sem efeito e perde caso por redação (I4-1 a I4-3)**
+
+| Campo | Valor |
+|---|---|
+| IDs históricos e relacionados | I4-1, I4-2, I4-3 |
+| Origem | Conferência da R-B, fila F2-RB-2 (commit 1b680c4, PR 175) · 2026-12-25 · etapa R · procedência: repositório |
+| Categoria | metodologia de validação |
+| Prioridade | alta (proposta na abertura do cartão) |
+| Estado | Planejada |
+| Programa | Fase 1 (registro e ferramentas) |
+| Descrição | I4-1: fração sobre valor de partida negativo inverte o sentido. I4-2: falha cujo efeito não tem número gera caso igual ao sem falha. I4-3: a definição escrita de outro jeito descarta o grupo. |
+| Impacto | Caso errado, impossível de acertar ou perdido no banco sintético. |
+| Condições de ocorrência | I4-1: magnitude relativa com partida não positiva. I4-2: efeito sem magnitude junto de indicador sem mudança. I4-3: textos diferentes em extras. |
+| Evidências | codigo: tools/bcct/bancada/banco.ts (chave, semNumero e montagem do grupo); documento: docs/bcct/coordenacao/revisoes/F2-achados-na-r-a-para-decisao.md (evidência e correção proposta) |
+| Critério de encerramento | Os três casos com teste, sem descartar falha medida sem efeito visível. |
+| Próxima ação | Corrigir em PR próprio depois da integração do PR 175, com teste escrito antes; auditoria do Codex. |
+| Etapa prevista | Fase 2 da etapa R |
+| Responsável | Júlio (decisão) |
+| Dependências | RSV-0090, RSV-0093 |
+| Verificação computacional | reproduzido por teste da R-B; correção ensaiada em cópia descartável |
+| Validação empírica | nenhuma |
+| Revisão humana | nenhuma (R0) |
+| Autorização de uso | não se aplica |
+| Reverificação | nenhuma registrada |
+| Limitações residuais | — |
+| Histórico | 2026-12-31: Aberto com a correção aprovada pelo Júlio, para depois da integração do PR 175. [Planejada] |
+| Atualizado | 2026-12-31 |
+
+### RSV-0096
+
+**A métrica de acerto aceita falha repetida no vocabulário (I9-1)**
+
+| Campo | Valor |
+|---|---|
+| IDs históricos e relacionados | I9-1 |
+| Origem | Conferência da R-B, fila F2-RB-2 (commit 1b680c4, PR 175) · 2026-12-25 · etapa R · procedência: repositório |
+| Categoria | metodologia de validação |
+| Prioridade | média (proposta na abertura do cartão) |
+| Estado | Planejada |
+| Programa | Fase 1 (registro e ferramentas) |
+| Descrição | Com a mesma falha declarada duas vezes, o limite de k é contornado. |
+| Impacto | Acerto garantido sem mérito. |
+| Condições de ocorrência | Vocabulário declarado com repetição. |
+| Evidências | codigo: tools/bcct/bancada/metricas.ts (limite de k); documento: docs/bcct/coordenacao/revisoes/F2-achados-na-r-a-para-decisao.md (evidência e correção proposta) |
+| Critério de encerramento | Vocabulário com repetição recusado, com teste. |
+| Próxima ação | Corrigir em PR próprio depois da integração do PR 175, com teste escrito antes; auditoria do Codex. |
+| Etapa prevista | Fase 2 da etapa R |
+| Responsável | Júlio (decisão) |
+| Dependências | RSV-0090 |
+| Verificação computacional | reproduzido por teste da R-B; correção ensaiada em cópia descartável |
+| Validação empírica | nenhuma |
+| Revisão humana | nenhuma (R0) |
+| Autorização de uso | não se aplica |
+| Reverificação | nenhuma registrada |
+| Limitações residuais | — |
+| Histórico | 2026-12-31: Aberto com a correção aprovada pelo Júlio, para depois da integração do PR 175. [Planejada] |
+| Atualizado | 2026-12-31 |
+
+### RSV-0097
+
+**O contrato C8 aceita valor impossível e conversão errada, e recusa conversão certa (C8-1 a C8-6)**
+
+| Campo | Valor |
+|---|---|
+| IDs históricos e relacionados | C8-1, C8-2, C8-3, C8-4, C8-5, C8-6 |
+| Origem | Conferência da R-B, fila F2-RB-2 (commit 1b680c4, PR 175) · 2026-12-25 · etapa R · procedência: repositório |
+| Categoria | metodologia de validação |
+| Prioridade | alta (proposta na abertura do cartão) |
+| Estado | Planejada |
+| Programa | Fase 1 (registro e ferramentas) |
+| Descrição | Passam pressão absoluta negativa, umidade relativa acima de 1, unidade desconhecida sem conversão e erro de conversão grande com expoente ou inteiro. É recusado arredondamento correto. |
+| Impacto | Valor de partida errado poderia entrar no banco sintético. O contrato é proposta e recusa documento real. |
+| Condições de ocorrência | Documento C8. |
+| Evidências | codigo: tools/bcct/bancada/contratos.ts (maquina e conferirConversao); documento: docs/bcct/coordenacao/revisoes/F2-achados-na-r-a-para-decisao.md (evidência e correção proposta) |
+| Critério de encerramento | Os seis casos com teste, e os 22 valores da máquina sem falha ainda aceitos. |
+| Próxima ação | Corrigir em PR próprio depois da integração do PR 175, com teste escrito antes; auditoria do Codex. |
+| Etapa prevista | Fase 2 da etapa R |
+| Responsável | Júlio (decisão) |
+| Dependências | RSV-0090, RSV-0092 |
+| Verificação computacional | reproduzido por teste da R-B; correção ensaiada em cópia descartável |
+| Validação empírica | nenhuma |
+| Revisão humana | nenhuma (R0) |
+| Autorização de uso | não se aplica |
+| Reverificação | nenhuma registrada |
+| Limitações residuais | — |
+| Histórico | 2026-12-31: Aberto com a correção aprovada pelo Júlio, para depois da integração do PR 175. [Planejada] |
+| Atualizado | 2026-12-31 |
+
+### RSV-0098
+
+**Unidade desconhecida passa no contrato C4 e dá erro cru na leitura (I3-4)**
+
+| Campo | Valor |
+|---|---|
+| IDs históricos e relacionados | I3-4 |
+| Origem | Conferência da R-B, fila F2-RB-2 (commit 1b680c4, PR 175) · 2026-12-25 · etapa R · procedência: repositório |
+| Categoria | software/compilador |
+| Prioridade | baixa (proposta na abertura do cartão) |
+| Estado | Aberta |
+| Programa | Fase 1 (registro e ferramentas) |
+| Descrição | Um C4 válido, sem GRZ e com unidade que o validador não converte, gera erro interno que não diz qual entrada falhou. |
+| Impacto | Mensagem confusa; nenhum número errado. |
+| Condições de ocorrência | C4 com grz nulo e unidade fora de unidades.ts. |
+| Evidências | codigo: tools/bcct/bancada/incerteza.ts (daLeitura); documento: docs/bcct/coordenacao/revisoes/F2-achados-na-r-a-para-decisao.md (evidência e correção proposta) |
+| Critério de encerramento | C4 recusa a unidade desconhecida, com mensagem, na versão 0.4. |
+| Próxima ação | Incluir na versão 0.4 dos contratos. |
+| Etapa prevista | Fase 2 da etapa R |
+| Responsável | Júlio (decisão) |
+| Dependências | RSV-0088 |
+| Verificação computacional | reproduzido por teste da R-B |
+| Validação empírica | nenhuma |
+| Revisão humana | nenhuma (R0) |
+| Autorização de uso | não se aplica |
+| Reverificação | nenhuma registrada |
+| Limitações residuais | — |
+| Histórico | 2026-12-31: Aberto. Fica para a versão 0.4 dos contratos. [Aberta] |
+| Atualizado | 2026-12-31 |

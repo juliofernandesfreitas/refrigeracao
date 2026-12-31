@@ -1,6 +1,6 @@
 # BCCT-16 · Protocolo multiagente e plano da etapa R
 
-**Base de Conhecimento Científico e Técnico (BCCT)** · versão 1.10 · 2026-12-25
+**Base de Conhecimento Científico e Técnico (BCCT)** · versão 1.11 · 2026-12-31
 
 | Campo | Valor |
 |---|---|
@@ -187,8 +187,9 @@ Contrato só muda com versão nova, aceite das duas frentes e registro. Oráculo
 |---|---|---|
 | **Júlio** | Aprova, decide, autoriza merges e etapas; guarda o conjunto reservado | — |
 | **ChatGPT** | Coordenação, planejamento, auditoria | Não aprova no lugar do Júlio; a auditoria dele não conta como revisão humana |
-| **Claude Code** | R-A e integração | Não revisa a própria frente |
-| **Antigravity** | R-B | Não altera esquemas nem compilador |
+| **Claude Code** | R-A e integração; desde 2026-12-31, também a R-B na Fase 2 | Não revisa a própria frente. A sessão que leu o diagnóstico não edita a tabela da PQ-03 |
+| **Antigravity** | R-B até a F2-RB-2 (PR #175) | Sem tarefa em curso |
+| **Codex** | Auditoria independente das correções, desde 2026-12-31 | Não conta como revisão humana nem como validação científica |
 
 - Se o ChatGPT estiver indisponível, o trabalho já autorizado continua; o que depende de auditoria espera, ou você decide.
 - Como quem planeja também audita, a auditoria deve reexecutar os testes, e não só ler os relatórios.
@@ -297,6 +298,12 @@ O aceite é do formato dos documentos. Não é validação científica e **não 
 
 *Contrato C8, em 2026-12-25.* O Júlio pediu a proposta e autorizou juntar o PR #171. Isso não é o aceite do contrato: o C8 só entra em vigor com a conferência da R-B e um aceite próprio (§5.5).
 
+*Execução da Fase 2, em 2026-12-31.* O Júlio definiu que o Claude Code assume toda a execução da Fase 2, inclusive a F2-RB-3 e os ajustes dos testes da R-B, e que não incumbiu o Antigravity dessa tarefa. Os cinco ajustes da tabela vão para uma sessão separada do Claude Code, sem o histórico da integradora e sem acesso ao diagnóstico; se isso não puder ser garantido, o impedimento é informado antes de editar. O Codex faz a auditoria independente. A Fase 3 continua fechada.
+
+*O que muda na independência.* A R-A e a R-B passam a ter o mesmo executor. O cegamento protege a tabela contra a cópia do diagnóstico, mas não cria duas ferramentas: a revisão cruzada das correções passa a ser a do Codex. Quando a R-A mudar um teste da R-B, o commit diz qual e por quê, para o Codex conferir.
+
+*Os 14 achados no código da R-A, em 2026-12-31.* O Júlio aprovou corrigir os 11 confirmados (I3-3, I4-1 a I4-3, I9-1, C8-1 a C8-6) depois da integração do PR #175.
+
 ---
 
 ## 9. Objetivo científico permanente e escopo operacional (regra permanente)
@@ -337,3 +344,4 @@ Registrar uma ideia não exige esperar a etapa atual terminar.
 | 1.8 | 2026-12-25 | Autorização do PR #162 (§8) |
 | 1.9 | 2026-12-25 | Decisão sobre a frente R-B (§8). Antes: “Quem assume a frente R-B continua sem decisão” |
 | 1.10 | 2026-12-25 | C8 em §5.5 e §8, como proposta |
+| 1.11 | 2026-12-31 | Claude Code executa toda a Fase 2, sessão cega para a PQ-03, Codex na auditoria e aprovação dos 11 defeitos (§6.1 e §8). Antes: “Claude Code: R-A e integração” e “Antigravity: R-B” |

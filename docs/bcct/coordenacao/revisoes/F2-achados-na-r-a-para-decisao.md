@@ -1,6 +1,6 @@
 # Os 14 achados da R-B no código da R-A · para decisão do Júlio
 
-**De:** frente R-A (Claude Code). **Data:** 2026-12-31. **Origem:** entrega do Antigravity na fila F2-RB-2 (`1b680c4`, PR #175), itens 3, 4, 9 e 10. **Nada foi corrigido:** o Júlio deixou estes itens para uma decisão separada.
+**De:** frente R-A (Claude Code). **Data:** 2026-12-31. **Origem:** entrega do Antigravity na fila F2-RB-2 (`1b680c4`, PR #175), itens 3, 4, 9 e 10. **Nada foi corrigido ainda.** Decisão no fim do documento.
 
 Os 14 testes foram reproduzidos. As correções propostas foram ensaiadas numa cópia descartável, fora das branches. Nada aqui está no app nem muda R0.
 
@@ -70,6 +70,12 @@ Os 14 testes foram reproduzidos. As correções propostas foram ensaiadas numa c
 | Todos | **I4-3** | Cuidado prático: se a tabela v2 mudar uma palavra das `definicao` em `extras`, só o caso sem falha sobra dos 13. Até a correção, manter o texto igual ao do documento da máquina sem falha |
 
 **Ordem:** os testes `it.fails` da R-B estão no PR #175. Corrigido o código, eles passam a acusar “falha esperada que não ocorreu”, e só a R-B os altera. Por isso a correção deve entrar **depois** do PR #175.
+
+## Decisão do Júlio (2026-12-31)
+
+- **Aprovada** a correção dos 11 confirmados, depois da integração do PR #175, em PR próprio.
+- Os testes da R-B que mudam são ajustados pelo Claude Code, e não mais pela R-B do Antigravity. O Codex audita.
+- Cartões: RSV-0094 a RSV-0097; o I3-4, na RSV-0098.
 
 ## Decisões pedidas
 

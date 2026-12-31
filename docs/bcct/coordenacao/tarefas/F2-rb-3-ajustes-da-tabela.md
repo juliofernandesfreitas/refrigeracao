@@ -1,6 +1,10 @@
 # F2-RB-3 · Ajustes da tabela de sentidos
 
-**Para:** Antigravity. **De:** integração. **Base:** a sua entrega, `1b680c4` (PR #175), ainda não integrada.
+**Para:** sessão separada do Claude Code, cega. **De:** integração. **Base:** a entrega do Antigravity, `1b680c4` (PR #175), ainda não integrada.
+
+> **Quem executa (decisão do Júlio, 2026-12-31).** O Antigravity não foi incumbido desta tarefa; a versão anterior deste arquivo dizia o contrário, por erro da integração. Executa uma sessão do Claude Code **sem o histórico da sessão integradora e sem acesso ao diagnóstico do app**. A integradora leu o diagnóstico e não edita a tabela.
+>
+> **Condição para começar.** O isolamento é técnico, e não só uma instrução: a sessão não pode ter o repositório, terminal, internet, GitHub nem outras conversas. Recebe um pacote com a tabela v1, esta tarefa, o esquema e as regras do contrato C3 e o texto das fontes. O pacote é montado por script e registrado com hash. Sem isso garantido, a tabela não é editada.
 
 ## O que foi conferido
 
@@ -55,7 +59,11 @@ Os 14 achados no código da R-A esperam [decisão do Júlio](../revisoes/F2-acha
 
 ## Entrega
 
+A sessão cega devolve os arquivos; a integradora os publica sem mudar o conteúdo, com o registro da sessão, e devolve os erros do validador para a própria sessão corrigir.
+
+
 - Tabela na **versão 2**, em arquivo novo, com `substitui` apontando a v1. A v1 não é apagada.
 - Uma seção “Ajustes F2-RB-3” na revisão `F2-fila-por-r-b.md`, com o resultado de cada T.
 - Push em `bcct/r-b-oraculos`, no mesmo PR #175.
+- O campo `autor` da v2 declara a ferramenta real e a sessão cega.
 - Continuam valendo os limites da [F2-RB-2](F2-rb-2-fila-acumulada.md), inclusive **não consultar o diagnóstico do app** até esta entrega.

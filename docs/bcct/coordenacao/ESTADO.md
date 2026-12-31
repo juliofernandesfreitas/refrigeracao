@@ -1,13 +1,13 @@
 # Estado da coordenação · Etapa R
 
-Leia primeiro: [`CLAUDE.md`](../../../CLAUDE.md), este arquivo e o [BCCT-16](../BCCT-16-PROTOCOLO-MULTIAGENTE.md). Só o integrador (Claude Code) edita este arquivo. Atualizado em 2026-12-25.
+Leia primeiro: [`CLAUDE.md`](../../../CLAUDE.md), este arquivo e o [BCCT-16](../BCCT-16-PROTOCOLO-MULTIAGENTE.md). Só o integrador (Claude Code) edita este arquivo. Atualizado em 2026-12-31.
 
 | Item | Situação |
 |---|---|
 | Fase | **2 · Paralelo**, aberta pelo Júlio em 2026-12-25. A Fase 1 está encerrada; as fases 3 e 4 não foram abertas |
 | Base comum (B0) | `f72a7dc`, em `bcct/r-integracao`, aceita pelo Júlio |
-| Frente R-A (Claude Code) | Contratos **0.3 em vigor**; GRZ-0013 a 0024, propagação de incerteza, gerador do banco sintético e métricas integrados. Contrato C8, da máquina sem falha, integrado **como proposta**: não vale para documento real |
-| Frente R-B (Antigravity) | **Ativa:** o Júlio informou a volta em 2026-12-25. Entregou a [fila F2-RB-2](tarefas/F2-rb-2-fila-acumulada.md) (PR #175, **não integrado**). Tarefa: [F2-RB-3](tarefas/F2-rb-3-ajustes-da-tabela.md), cinco ajustes na tabela de sentidos |
+| Frente R-A (Claude Code) | Contratos **0.3 em vigor**; GRZ-0013 a 0024, propagação de incerteza, gerador do banco sintético e métricas integrados. Contrato C8, da máquina sem falha, integrado **como proposta**: não vale para documento real. Próximo, depois do PR #175: os [11 defeitos aprovados](revisoes/F2-achados-na-r-a-para-decisao.md), em PR próprio |
+| Frente R-B (Claude Code, desde 2026-12-31) | Por definição do Júlio, o Claude Code executa toda a Fase 2. A [F2-RB-3](tarefas/F2-rb-3-ajustes-da-tabela.md), cinco ajustes na tabela da PQ-03, vai para uma **sessão separada e cega**: sem o histórico da integradora e sem acesso ao diagnóstico do app. **Impedida** até o Júlio escolher como garantir o isolamento. A entrega anterior, do Antigravity, está no PR #175, **não integrado** |
 | Integração | Cada merge em `bcct/r-integracao` depende de autorização do Júlio |
 | Sessão integradora | Uma só publica em `bcct/r-integracao`: a do Claude Code que abriu os PRs #154 e #155 (`session_01AfHunu9yqKt9rb8g2SPfvS`), autorizada pelo Júlio em 2026-12-25. Outra sessão propõe a mudança ao Júlio e não faz push nesta branch |
 | CI | `.github/workflows/bcct.yml`: só valida |
@@ -18,9 +18,9 @@ Confirmado pelo Júlio em 2026-12-25: a auditoria externa contemplou o commit **
 
 ## Agora
 
-1. **R-A:** segue no que não depende da R-B: gerador do banco sintético e métricas integrados (PR #164), só com dados fictícios. O que resta da bancada depende da tabela de sentidos e dos valores da máquina sem falha (RSV-0092). V1 a V6 (RSV-0088 e RSV-0089) ficam para antes do primeiro documento real.
-2. **Integração:** a cada entrega da R-A, acrescenta à fila o que a R-B precisa conferir.
-3. **Antigravity:** a [fila F2-RB-2](tarefas/F2-rb-2-fila-acumulada.md), começando pela tabela de sentidos (PQ-03), que é o caminho crítico. A sessão integradora não a escreve, porque já leu o diagnóstico que a tabela vai conferir.
+1. **Tabela da PQ-03:** ninguém a edita até o isolamento da sessão cega estar garantido (F2-RB-3, “Quem executa”).
+2. **Integração:** confere a entrega da sessão cega e apresenta o PR #175 ao Júlio, para autorização.
+3. **Depois do PR #175:** R-A corrige os 11 defeitos em PR próprio e ajusta os testes da R-B; o **Codex** audita de forma independente. V1 a V6 (RSV-0088 e RSV-0089), o ponto de operação (RSV-0093) e o I3-4 ficam para a versão 0.4.
 
 As decisões do Júlio estão no [BCCT-16](../BCCT-16-PROTOCOLO-MULTIAGENTE.md), §8.
 
@@ -73,3 +73,6 @@ As decisões do Júlio estão no [BCCT-16](../BCCT-16-PROTOCOLO-MULTIAGENTE.md),
 | 2026-12-25 | Claude Code, integração | Entrega conferida nos PDFs: 192 magnitudes e 22 valores de referência conferem; cinco ajustes pedidos na F2-RB-3 |
 | 2026-12-31 | Júlio | Autorizou trazer a `main` para `bcct/r-integracao`, com as versões da BCCT de `AGENTS.md` e `CLAUDE.md`. Os 14 achados da R-B no código da R-A ficam para decisão separada |
 | 2026-12-31 | Claude Code, integração | `main` (`fa596df`) incorporada em `d3e7fc1`. [Lista dos 14 achados](revisoes/F2-achados-na-r-a-para-decisao.md), com evidência e proposta; nada corrigido |
+| 2026-12-31 | Júlio | Aprovou corrigir os 11 defeitos confirmados, depois da integração do PR #175. I3-1 e I3-2 ficam como estão; I3-4, na 0.4 |
+| 2026-12-31 | Júlio | Definiu que o Claude Code executa toda a Fase 2, com a F2-RB-3 e os ajustes dos testes da R-B; que a F2-RB-3 não foi incumbida ao Antigravity; que a tabela vai a uma sessão separada e cega; e que o Codex audita. A Fase 3 continua fechada |
+| 2026-12-31 | Claude Code, integração | Correção de registro: a F2-RB-3 saiu endereçada ao Antigravity por escolha da integração, não do Júlio. Impedimento do isolamento informado ao Júlio; tabela não editada |

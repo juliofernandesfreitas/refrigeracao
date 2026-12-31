@@ -1,0 +1,42 @@
+# Quadro de Ressalvas Científicas e Técnicas (BCCT-15). Cartão permanente: edite à mão, mantenha o histórico e
+# regenere o quadro com npm run bcct:gerar. Esquema: docs/bcct/ressalvas/ressalva.schema.json
+id: RSV-0097
+titulo: 'O contrato C8 aceita valor impossível e conversão errada, e recusa conversão certa (C8-1 a C8-6)'
+ids_relacionados: [C8-1, C8-2, C8-3, C8-4, C8-5, C8-6]
+origem:
+  fonte: 'Conferência da R-B, fila F2-RB-2 (commit 1b680c4, PR 175)'
+  data: '2026-12-25'
+  etapa: R
+  procedencia: repositório
+categoria: metodologia de validação
+prioridade: alta
+prioridade_origem: proposta na abertura do cartão
+estado: Planejada
+programa: Fase 1 (registro e ferramentas)
+descricao: 'Passam pressão absoluta negativa, umidade relativa acima de 1, unidade desconhecida sem conversão e erro de conversão grande com expoente ou inteiro. É recusado arredondamento correto.'
+impacto: 'Valor de partida errado poderia entrar no banco sintético. O contrato é proposta e recusa documento real.'
+condicoes: 'Documento C8.'
+evidencias:
+- tipo: codigo
+  local: tools/bcct/bancada/contratos.ts
+  nota: 'maquina e conferirConversao'
+- tipo: documento
+  local: docs/bcct/coordenacao/revisoes/F2-achados-na-r-a-para-decisao.md
+  nota: 'evidência e correção proposta'
+criterio_de_encerramento: 'Os seis casos com teste, e os 22 valores da máquina sem falha ainda aceitos.'
+proxima_acao: 'Corrigir em PR próprio depois da integração do PR 175, com teste escrito antes; auditoria do Codex.'
+etapa_prevista: 'Fase 2 da etapa R'
+responsavel: Júlio (decisão)
+dependencias: [RSV-0090, RSV-0092]
+verificacao:
+  computacional: 'reproduzido por teste da R-B; correção ensaiada em cópia descartável'
+  validacao_empirica: nenhuma
+  revisao_humana: nenhuma (R0)
+  autorizacao_uso: não se aplica
+  reverificacao: nenhuma registrada
+limitacoes_residuais: []
+historico:
+- data: '2026-12-31'
+  evento: 'Aberto com a correção aprovada pelo Júlio, para depois da integração do PR 175.'
+  estado: Planejada
+atualizado: '2026-12-31'

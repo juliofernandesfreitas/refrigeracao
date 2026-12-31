@@ -1,6 +1,6 @@
 # BCCT-14 · Relatório de execução da Fase 1
 
-**Base de Conhecimento Científico e Técnico (BCCT)** · versão 5.16 · 2026-12-25
+**Base de Conhecimento Científico e Técnico (BCCT)** · versão 5.17 · 2026-12-31
 
 | Campo | Valor |
 |---|---|
@@ -1827,6 +1827,8 @@ A **Fase 2 foi aberta pelo Júlio** no mesmo dia, começando pela correção das
 
 *PR #171 integrado em 2026-12-25, com autorização do Júlio.* Entrou a proposta do contrato C8, que diz de onde saem os valores da máquina sem falha (RSV-0092). Ele não está em vigor: recusa documento real até a conferência da R-B e o aceite do Júlio. Nenhum valor real foi escrito. A falta do ponto de operação na tabela de sentidos ficou na RSV-0093.
 
+*Situação em 2026-12-31.* A `main` foi incorporada (`d3e7fc1`). A fila F2-RB-2, do Antigravity, está no PR #175, conferida e não integrada: faltam cinco ajustes na tabela da PQ-03 (F2-RB-3). Dos 14 achados no código da R-A, 11 são defeitos com correção aprovada (RSV-0094 a RSV-0097), dois seguem o JCGM 100 e um fica para a 0.4 (RSV-0098). O Claude Code passou a executar toda a Fase 2, e o Codex, a auditar. A PQ-03 não está congelada, e a Fase 3 não foi aberta.
+
 ---
 
 ## 8. Histórico
@@ -1854,3 +1856,4 @@ A **Fase 2 foi aberta pelo Júlio** no mesmo dia, começando pela correção das
 | 5.14 | 2026-12-25 | §7: PR #162 integrado (GRZ-0016 a GRZ-0024 e propagação de incerteza); a frase “A bancada ainda não foi construída” fica como registro da situação anterior |
 | 5.15 | 2026-12-25 | §7: PR #164 integrado (gerador do banco sintético e métricas); RSV-0092 aberta |
 | 5.16 | 2026-12-25 | §7: PR #171 integrado (contrato C8 em proposta); RSV-0093 aberta |
+| 5.17 | 2026-12-31 | §7: situação da Fase 2, execução pelo Claude Code, 11 defeitos aprovados (RSV-0094 a RSV-0098) |
