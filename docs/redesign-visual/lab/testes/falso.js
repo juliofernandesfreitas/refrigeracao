@@ -9,7 +9,7 @@
   window.__salvos = []; window.__cfgv = C; let at = null, calor = 0, brilho = -1; window.__log = [];
   const ok = (v) => Promise.resolve(v);
   window.__labFalso = {
-    Aparelho: { letraDaPagina: (o) => { window.__letra = o.porcento; return ok(); }, info: () => ok({ labVersao: '0.5', labCommit: 'teste', fabricante: 'samsung', modelo: 'SM-S938B', android: '17', sdk: C.sdk, webview: 'com.google.android.webview 159', escalaLetra: C.letra, taxaHz: 120, navegacao: 'gestos', telaDividida: false, temaEscuro: false, carregando: C.carregando, economiaEnergia: false, bateriaPct: 80, termicoEstado: C.estado || 0, termicoFolga: C.folga + (calor = Math.max(0, calor - 0.02)), tempBateria: 35.2 }), barras: () => ok(), orientar: () => ok(), telaAcesa: () => ok() },
+    Aparelho: { letraDaPagina: (o) => { window.__letra = o.porcento; return ok(); }, info: () => ok({ rede: 'wifi', labVersao: '0.6', labCommit: 'teste', fabricante: 'samsung', modelo: 'SM-S938B', android: '17', sdk: C.sdk, webview: 'com.google.android.webview 159', escalaLetra: C.letra, taxaHz: 120, navegacao: 'gestos', telaDividida: false, temaEscuro: false, carregando: C.carregando, economiaEnergia: false, bateriaPct: 80, termicoEstado: C.estado || 0, termicoFolga: C.folga + (calor = Math.max(0, calor - 0.02)), tempBateria: 35.2 }), barras: () => ok(), orientar: () => ok(), telaAcesa: () => ok() },
     Metricas: { sondar: () => ok({}), rastro: () => ok({ ok: false, motivo: 'x' }) },
     Relatorio: { salvar: (o) => { window.__salvos.push(o); return ok({ uri: 'content://media/' + window.__salvos.length, onde: 'Downloads › Refrigeração Lab › ' + o.nome, mime: o.mime }); }, foto: () => ok({}), compartilhar: (o) => { window.__env = o.uris; return ok(); } },
     Ensaio: {

@@ -1,11 +1,12 @@
 /** Relatórios do Lab: um JSON completo, para análise, e um texto curto, para ler. */
 import { ETIQ, evidencias, type Item } from './metricas';
 import type { Achados } from './conferidor';
+import type { Nota as NotaServidor, ResultadoServidor } from './servidor';
 import { textoLeitura, type Leitura } from './legibilidade';
 import type { Bruto, Info } from './ponte';
 
 export const ESQUEMA = 'refrigeracao-lab/1';
-export type Tipo = 'disponibilidade' | 'layout' | 'avaliacao' | 'navegacao' | 'ensaio';
+export type Tipo = 'disponibilidade' | 'layout' | 'avaliacao' | 'navegacao' | 'ensaio' | 'servidor';
 export interface Relatorio { esquema: string; tipo: Tipo; quando: string; aparelho: Info | null; pagina: Record<string, unknown>; dados: unknown }
 export interface LinhaLayout extends Achados { cena: string; nome: string; tema: string; letra: number; orientacao: string; largura: number; altura: number; /** Letra, contraste e botões. A partir do Lab 0.5. */ leitura?: Leitura }
 export interface Nota { nota: number | null; problemas: string[]; texto: string }
@@ -39,5 +40,10 @@ export function textoLayout(r: Relatorio, linhas: LinhaLayout[]): string {
 export function textoAvaliacao(r: Relatorio, notas: Record<string, Nota>, nome: (id: string) => string, versoes: string[]): string {
   const l = cab(r, 'avaliação das versões'); l.push(`${versoes.filter((v) => notas[v]?.nota != null).length} de ${versoes.length} versões com nota.`, ''); for (const [id, n] of Object.entries(notas)) l.push(`${nome(id)}: ${n.nota == null ? 'sem nota' : `nota ${n.nota} de 5`}${n.problemas.length ? `; ${n.problemas.join(', ')}` : ''}${n.texto ? `; "${n.texto}"` : ''}`);
   return l.join('\n');
+}
+export function textoServidor(r: Relatorio, s: ResultadoServidor, ver: Record<NotaServidor, string>, sel: Record<NotaServidor, string>, redes: Record<string, string>): string {
+  const l = cab(r, 'teste do servidor'); l.push(`${ver[s.veredito]}. Rede: ${redes[s.rede] ?? s.rede}.${s.interrompido ? ' Interrompido.' : ''}`, '');
+  for (const [n, p] of [['Servidor do relógio', s.relogio], ['Atualização', s.atualizacao]] as const) if (p) l.push(n, ...p.linhas.map((x) => `- [${sel[x.nota]}] ${x.nome}: ${x.texto}`), ...(p.volta?.ms ? [`- P95 das leituras: ${p.volta.ms.p95 == null ? 'poucas amostras' : `${Math.round(p.volta.ms.p95)} ms`}`] : []), '');
+  l.push('Mede do celular ao servidor e de volta. Não prova que o relógio recebe.'); return l.join('\n');
 }
 export function textoNavegacao(r: Relatorio, itens: { nome: string; ok: boolean; detalhe: string }[]): string { return [...cab(r, 'navegação do Android'), ...itens.map((i) => `- ${i.nome}: ${i.ok ? 'aconteceu' : 'ainda não aconteceu'}${i.detalhe ? ` (${i.detalhe})` : ''}`)].join('\n'); }

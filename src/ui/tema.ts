@@ -3,7 +3,7 @@
  * Só muda atributos no <html>: o CSS (estilo/tokens.css e estilo/clean.css) faz o resto.
  */
 import { useEffect, useState } from 'preact/hooks';
-import { marcarModo } from './modos/escolhas';
+import { escolhasDosModos, marcarModo, modoAtual } from './modos/escolhas';
 
 export type Tema = 'auto' | 'claro' | 'escuro' | 'clean' | 'clean-escuro' | 'futuro' | 'new' | 'manifold' | 'hud-ciclo' | 'hud-arco' | 'hud-painel' | 'modos';
 
@@ -119,6 +119,9 @@ export function useTema(): [Tema, (t: Tema) => void] {
   // Aplica já na troca: as telas do New leem o tema no mesmo quadro, sem piscar o desenho antigo.
   return [t, (n: Tema) => { aplicarTema(n); setT(n); }];
 }
+
+/** Nome para mostrar em Ajustes: no tema Modos, é o do modo escolhido. */
+export const nomeDoTema = (t: Tema): string => (t === 'modos' ? modoAtual(escolhasDosModos()).nome : TEMAS.find((x) => x.id === t)?.nome ?? '');
 
 /** Quem depende do claro ou escuro sem ser a tela que o troca. */
 const ouvintesLuz = new Set<() => void>();

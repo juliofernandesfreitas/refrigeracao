@@ -20,7 +20,7 @@ APK=$LAB_SAIDA/app/outputs/apk/release/app-release.apk; FT=$(ls -d "$ANDROID_HOM
 # Conferências que reprovam a montagem.
 MAN=$("$FT/aapt2" dump badging "$APK"); XML=$("$FT/aapt2" dump xmltree --file AndroidManifest.xml "$APK")
 grep -q "package: name='app.refrigeracao.lab'" <<<"$MAN" || { echo "Pacote errado" >&2; exit 1; }
-PERM=$(grep -o "uses-permission: name='[^']*'" <<<"$MAN" | grep -v DYNAMIC_RECEIVER_NOT_EXPORTED || true); [ -z "$PERM" ] || { echo "Permissão inesperada: $PERM" >&2; exit 1; }
+PERM=$(grep -o "uses-permission: name='[^']*'" <<<"$MAN" | grep -vE "DYNAMIC_RECEIVER_NOT_EXPORTED|'android.permission.(INTERNET|ACCESS_NETWORK_STATE)'" || true); [ -z "$PERM" ] || { echo "Permissão inesperada: $PERM" >&2; exit 1; }
 ! grep -q "refrigeracao.campo\|visita.app.local" <<<"$XML" || { echo "Referência ao aplicativo oficial" >&2; exit 1; }
 ! grep -q "application-debuggable" <<<"$MAN" || { echo "APK em modo de depuração" >&2; exit 1; }
 CERT=$("$FT/apksigner" verify --print-certs "$APK" 2>/dev/null | grep -m1 -o "SHA-256 digest: .*" | cut -d' ' -f3)

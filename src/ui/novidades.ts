@@ -15,6 +15,15 @@ export interface Novidade {
 
 export const NOVIDADES: readonly Novidade[] = [
   {
+    id: '2026-12-31 12:00',
+    versao: '0.1.214',
+    titulo: 'Cada modo com o próprio botão na lista de temas',
+    itens: [
+      'Em Ajustes › Aparência, no lugar de um botão só (Modos), aparece o grupo Modos de medir, com quatro: Instrumentação, Supervisório, Atendimento e Engenharia. Um toque já abre o modo escolhido.',
+      'A troca pelo nome do modo, no alto da tela, continua. Identidade e animação ficam logo abaixo da lista. Os outros 11 temas não mudaram.',
+    ],
+  },
+  {
     id: '2026-12-31 11:00',
     versao: '0.1.213',
     titulo: 'Transmitir as leituras para outro celular',

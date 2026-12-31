@@ -232,3 +232,22 @@ Autorizado em 31/12/2026, depois da entrega do aplicativo para homologação. Me
 **Verificado no Chromium, com celular imitado:** 34 contas; 52 verificações nas 17 telas reais; os ensaios anteriores do Lab sem falha. **Não verificado:** nada disto rodou ainda no celular.
 
 Para montar: `npm run build` e depois `docs/redesign-visual/lab/montar-apk.sh 0.5 5`.
+
+## Lab 0.6: Teste do servidor
+
+Pedido pelo Júlio em 31/12/2026. Instala por cima do 0.5, com a mesma chave. Leva cerca de 2 min, em duas partes (`lab/web/servidor.ts`):
+
+- **Servidor do relógio** (Firebase, `servidor/regras.json`): resposta, regras de acesso, 60 leituras do celular ao relógio (uma por segundo), 10 comandos na volta, queda da internet e retomada. Usa três contas anônimas criadas na hora, com mensagens inventadas, e apaga tudo no fim. Se for interrompido, apaga na próxima abertura. Não toca no par do relógio de verdade.
+- **Atualização:** os três endereços do aplicativo, o pacote e o hash dele, e a Release com APK.
+
+**Internet:** o Lab passou a pedir `INTERNET` e `ACCESS_NETWORK_STATE`. O aplicativo embutido continua sem acesso, por uma regra de conteúdo (CSP) na página dele, para as medições não mudarem. O endereço e a identificação do servidor são lidos do código do aplicativo na montagem.
+
+**Resultado contra os servidores reais, em 31/12/2026, pelo computador**
+
+- O servidor do relógio responde e cria contas, mas **recusa todas as gravações: as regras ainda não foram publicadas no Firebase.** Falta publicar `servidor/regras.json`; até lá, o relógio longe do celular segue pelo caminho do Google. Por isso, as leituras, os comandos e a retomada só foram verificados no servidor imitado.
+- Atualização certa: o endereço principal respondeu, o hash do pacote conferiu e a Release tem APK. O endereço reserva do Netlify está com a versão de 05/12/2026; o aplicativo usa sempre o mais novo.
+
+**Limites:** mede do celular ao servidor e de volta. Não testa o relógio, o pareamento nem a troca do Bluetooth para a internet.
+
+**Verificado:** 39 contas e 13 verificações com servidor imitado (certo, regras fechadas, perda, lentidão, hash errado, sem endereço, interrupção e queda da internet). Não verificado no celular.
+

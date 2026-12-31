@@ -3,10 +3,23 @@
    (Medir, Ferramentas, Serviços, Ajustes), que usam a estrutura do tema Manifold e a cor do modo escolhido. */
 .modos-tela { position: fixed; inset: 0; z-index: 5; background: #07141D; overscroll-behavior: none; }
 .tela.modos-main { padding: 0; }
-.tema-mini-modos { background: linear-gradient(90deg, #00805A 0 25%, #007A9C 25% 50%, #B8420C 50% 75%, #5B2FE0 75%) top / 100% 9px no-repeat, #EAF1F6; }
-.tema-mini-modos .tema-mini-topo { background: transparent; }
-.tema-mini-modos .tema-mini-cartao { background: #0A1B2A; }
-/* Cinco abas, como nos temas da Central: a primeira volta ao modo, a última é Ajustes. */
+/* Os modos ficam em grupo próprio, dois por linha: os nomes são mais compridos. */
+.tema-grupo { margin: 16px 0 8px; font-weight: 700; color: var(--cor-tinta); }
+.menu-cartao .tema-lista.tema-modos { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+/* Miniatura de cada modo: a cor da barra e o desenho que a tela tem. */
+.menu-cartao .tema-modos .tema-opcao .tema-mini { height: 56px; }
+[class*="tema-mini-modo-"] { position: relative; background: #EAF1F6; }
+[class*="tema-mini-modo-"] .tema-mini-topo { height: 10px; background: var(--mini); }
+[class*="tema-mini-modo-"] :is(.tema-mini-cartao, .tema-mini-cartao.curto) { position: absolute; margin: 0; }
+.tema-mini-modo-inst { --mini: #00805A; } .tema-mini-modo-sup { --mini: #007A9C; } .tema-mini-modo-aten { --mini: #B8420C; } .tema-mini-modo-eng { --mini: #5B2FE0; }
+.tema-mini-modo-inst .tema-mini-cartao { left: calc(50% - 17px); top: 17px; width: 34px; height: 34px; border-radius: 50%; border: 3px solid #B98A2E; background: radial-gradient(circle, #FFFFFF 8px, transparent 8.5px), conic-gradient(from 225deg, #0A5CE0 0 30%, #2CC79B 0 45%, #CF2118 0 75%, #FFFFFF 0); }
+.tema-mini-modo-inst .tema-mini-cartao.curto { left: calc(50% - 1.5px); top: 21px; width: 3px; height: 14px; border: 0; border-radius: 2px; background: #14201C; transform: rotate(40deg); transform-origin: 50% 100%; }
+.tema-mini-modo-sup .tema-mini-cartao { left: 18%; right: 18%; top: 21px; width: auto; height: 26px; border: 3px solid #B4612F; border-radius: 6px; background: none; }
+.tema-mini-modo-sup .tema-mini-cartao.curto { left: calc(82% - 13px); top: 24px; width: 22px; height: 20px; border-radius: 10px 10px 5px 5px; background: #1E2A31; box-shadow: calc(-1 * clamp(52px, 24vw, 84px)) 0 0 -1px #6F8792; }
+.tema-mini-modo-aten .tema-mini-cartao { left: calc(50% - 19px); top: 17px; width: 14px; height: 34px; border-radius: 4px; border-block: 3px solid #A4582B; background: linear-gradient(#FFFFFF 25%, #E2491F 25%); }
+.tema-mini-modo-aten .tema-mini-cartao.curto { left: calc(50% + 5px); top: 17px; width: 14px; height: 34px; background: linear-gradient(#FFFFFF 60%, #1277E0 60%); }
+.tema-mini-modo-eng .tema-mini-cartao { left: 10%; top: 19px; width: 37%; height: 30px; border-radius: 4px; background: linear-gradient(#0F56C8 4px, transparent 4px), linear-gradient(#0F56C8, #0F56C8) 5px 11px / 55% 5px no-repeat, linear-gradient(#9FB4C6, #9FB4C6) 5px 20px / 75% 3px no-repeat, #FFFFFF; }
+.tema-mini-modo-eng .tema-mini-cartao.curto { left: 53%; top: 19px; width: 37%; height: 30px; border-radius: 4px; background: linear-gradient(#C22A1C 4px, transparent 4px), linear-gradient(#C22A1C, #C22A1C) 5px 11px / 70% 5px no-repeat, linear-gradient(#9FB4C6, #9FB4C6) 5px 20px / 50% 3px no-repeat, #FFFFFF; }
 :root[data-modos] .mf-nav { grid-template-columns: repeat(5, minmax(0, 1fr)); }
 :root[data-modos] .mf-nav button { font-size: 13.5px; }
 :root[data-modos] .mf-nav .mf-ponto { position: absolute; top: 8px; right: 22%; }

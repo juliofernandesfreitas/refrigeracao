@@ -42,3 +42,6 @@
 .cp-cal .cp-base { fill:none; stroke:var(--l); stroke-width:1; } .cp-cal .cp-ln { fill:none; stroke:var(--a); stroke-width:2.500; stroke-linejoin:round; stroke-linecap:round; }
 /* Nomes de tema são mais compridos que A1 e C2. */
 .cp-l { grid-template-columns:78px 1fr 58px; } .cp-linha { grid-template-columns:78px 1fr; } .cp-l>span,.cp-linha>span { font-size:14px; font-stretch:78%; line-height:1.15; } .lab.lz130 .cp-l { grid-template-columns:92px 1fr 70px; } .lab.lz130 .cp-linha { grid-template-columns:92px 1fr; }
+/* Teste do servidor */
+.sv-n { flex:none; font-size:14px; padding:3px 9px; border-radius:8px; color:#fff; background:#5B5470; } .sv-n.sv-ok { background:#0B6B4F; } .sv-n.sv-aviso { background:#FFD25E; color:#2B1D00; } .sv-n.sv-falha { background:#A81410; }
+.lab .sv-v { border-radius:14px; padding:14px 16px; font-size:22px; font-weight:700; background:#5B5470; color:#fff; } .sv-v small { display:block; font-size:15px; font-weight:500; } .lab .sv-v.sv-ok { background:#0B6B4F; } .lab .sv-v.sv-aviso { background:#FFD25E; color:#2B1D00; } .lab .sv-v.sv-falha { background:#A81410; } .lab .sv-p { font-size:20px; font-weight:650; min-height:3em; }

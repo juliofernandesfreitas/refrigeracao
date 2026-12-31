@@ -12,10 +12,11 @@ import { aparelho, metricas, msg, nativo, relatorio, type Bruto, type Info } fro
 import { Escolha, Exportar, K, Pagina, Selo, carimbo, grava, le, type Guardado } from './pecas';
 import { REAIS, VERSOES } from './ensaio';
 import { Medir, pararEnsaio } from './medir';
+import { Servidor, pararServidor } from './servidorTela';
 import { fmtV, novo, textoAvaliacao, textoDisponibilidade, textoLayout, textoNavegacao, type LinhaLayout, type Nota, type Relatorio } from './relatorio';
 import './lab.css';
 
-type Tela = 'inicio' | 'cena' | 'guiada' | 'guiada2' | 'layout' | 'navegacao' | 'painel' | 'medir' | 'relatorios';
+type Tela = 'inicio' | 'cena' | 'guiada' | 'guiada2' | 'layout' | 'navegacao' | 'painel' | 'medir' | 'relatorios' | 'servidor';
 const G = globalThis as unknown as { __labPronto?: boolean; __labVoltar?: () => boolean };
 const espera = (ms: number) => new Promise((r) => setTimeout(r, ms));
 const quadros = () => new Promise((r) => requestAnimationFrame(() => requestAnimationFrame(r)));
@@ -211,7 +212,7 @@ function Lab() {
   useEffect(() => {
     G.__labVoltar = () => {
       const conta = () => setNav((n) => ({ ...n, voltar: n.voltar + 1 }));
-      if (pararEnsaio()) return true;
+      if (pararEnsaio() || pararServidor()) return true;
       if (fechaMenu) { fechaMenu(); conta(); return true; }
       const mo = document.querySelector<HTMLElement>('.qt .mo-fundo'); if (mo) { mo.click(); conta(); return true; }
       if (document.querySelector('.fo-fundo')) { history.back(); conta(); return true; }
@@ -224,7 +225,7 @@ function Lab() {
   const cond = <Condicoes letra={letra} setLetra={setLetra} sistema={sistema} />, volta = () => setTela('inicio'), feitas = tela === 'inicio' ? comNota(le<Record<string, Nota>>(K.notas, {})) : 0, feitasReais = tela === 'inicio' ? comNota(le<Record<string, Nota>>(K.notas, {}), REAIS) : 0;
   const corpo = tela === 'cena' ? <VerCena id={cena} ir={setCena} sair={sair} cond={cond} info={info} />
     : tela === 'guiada' ? <Guiada key="estudo" sair={volta} info={info} lista={VERSOES} titulo="Avaliação das 12 versões" /> : tela === 'guiada2' ? <Guiada key="real" sair={volta} info={info} lista={REAIS} titulo="Avaliação do aplicativo real" /> : tela === 'layout' ? <Layout voltar={volta} info={info} lerInfo={lerInfo} /> : tela === 'navegacao' ? <Navegacao voltar={volta} info={info} nav={nav} abrir={() => abre('c2', 'navegacao')} />
-      : tela === 'painel' ? <Painel voltar={volta} lerInfo={lerInfo} /> : tela === 'relatorios' ? <Relatorios voltar={volta} info={info} />
+      : tela === 'painel' ? <Painel voltar={volta} lerInfo={lerInfo} /> : tela === 'servidor' ? <Servidor voltar={volta} info={info} lerInfo={lerInfo} /> : tela === 'relatorios' ? <Relatorios voltar={volta} info={info} />
         : tela === 'medir' ? <Medir voltar={volta} info={info} lerInfo={lerInfo} letra={letra || Math.min(1.3, Math.max(1, sistema))} />
           : <Pagina titulo="Refrigeração Lab"><p class="lab-ab">Aplicativo de teste, separado do oficial. Todas as leituras são de teste.</p>
             <button class="lab-app" onClick={() => abre('real')}><strong>Aplicativo Refrigeração</strong><span>O aplicativo de verdade, com os 11 temas e os quatro modos, usando instrumentos de teste. Troque o tema em Ajustes › Aparência.</span><i aria-hidden="true"><b /><b /><b /><b /></i></button>
@@ -233,7 +234,7 @@ function Lab() {
             <button class="lab-guia" onClick={() => setTela('guiada')}><strong>Avaliar as 12 versões</strong><span>{feitas === 0 ? 'Uma por vez: use a tela e dê a nota' : feitas < 12 ? `${feitas} de 12 com nota. Continue de onde parou` : 'As 12 têm nota. Rever ou enviar'}</span></button>
             <h2>Conferir o celular</h2><div class="lab-menuini">
               <button class="lab-1" onClick={() => setTela('medir')}><strong>Testes de desempenho</strong><span>Medir, continuar um teste e comparar versões</span></button><button onClick={() => setTela('painel')}><strong>Painel de métricas</strong><span>O que este celular consegue medir</span></button><button onClick={() => setTela('layout')}><strong>Conferir layout</strong><span>Texto sobreposto, cortado e botão pequeno</span></button>
-              <button onClick={() => setTela('navegacao')}><strong>Navegação do Android</strong><span>Voltar, girar, sair, dividir a tela</span></button><button onClick={() => setTela('relatorios')}><strong>Relatórios</strong><span>Avaliações e arquivos salvos</span></button>
+              <button onClick={() => setTela('servidor')}><strong>Teste do servidor</strong><span>Relógio longe do celular e atualização</span></button><button onClick={() => setTela('navegacao')}><strong>Navegação do Android</strong><span>Voltar, girar, sair, dividir a tela</span></button><button onClick={() => setTela('relatorios')}><strong>Relatórios</strong><span>Avaliações e arquivos salvos</span></button>
               </div>
             <h2>Ver uma tela por vez</h2>{cond}<h3>Aplicativo real</h3><div class="lab-vers lab-reais">{[...TEMAS_REAIS, ...MODOS_NO_APP].map((c) => <button onClick={() => abre(c.id)}><span>{c.nome.replace(', no aplicativo', '')}</span></button>)}</div><h3>Estudos e Montar a minha</h3><div class="lab-vers">{CENAS.filter((c) => !c.soConferir && !c.alvo && c.id !== 'quatro' && c.id !== 'real').map((c) => <button class={c.grupo === 'versoes' ? '' : 'larga'} onClick={() => abre(c.id)}>{c.grupo === 'versoes' && <b>{c.id.toUpperCase()}</b>}<span>{c.nome}</span></button>)}</div>
             <p class="lab-nota">Lab {String(info?.labVersao ?? 'fora do APK')}{info?.labCommit ? `, ${info.labCommit}` : ''}. Página {innerWidth} × {innerHeight} px.</p></Pagina>;
