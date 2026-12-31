@@ -39,7 +39,8 @@ export interface EstadoTransmissao {
 }
 const PARADA: EstadoTransmissao = { fase: 'parada', codigo: null, expira: null, conectado: false, enviadoEm: null, aviso: null, erro: null, contaRecusada: null };
 
-export const HORAS = [1, 2, 4] as const;
+/** O banco também recusa mais que a maior (servidor/regras.json). */
+export const HORAS = [1, 4, 12] as const;
 /** Menor intervalo entre envios: cada medição nova sai na hora, até umas duas por segundo. */
 const ENVIO_MS = 450;
 /** Sem medição nova, repete o pacote de vez em quando (instrumento reconectando, por exemplo). */
@@ -87,6 +88,9 @@ export class Transmissao {
     pacote: () => { json: string; ligado: boolean };
     memoria: Memoria;
     aoMudar: (s: EstadoTransmissao) => void;
+    /** Para o diário: o servidor confirmou um envio; a conexão foi religada. */
+    aoConfirmar?: () => void;
+    aoReligar?: (motivo: 'caiu' | 'muda') => void;
     limite?: number;
     tentarDeNovo?: number;
   }) {}
@@ -197,6 +201,7 @@ export class Transmissao {
     this.religouEm = agora;
     // Os que estavam no ar são da conexão velha: a resposta deles não diz nada da nova.
     this.semResposta.clear();
+    this.op.aoReligar?.(muda ? 'muda' : 'caiu');
     srv.reconectar();
   }
 
@@ -217,7 +222,7 @@ export class Transmissao {
     const envio = { saiu: agora };
     this.semResposta.add(envio);
     srv.mandar(codigo, { em: srv.agora(), json }).then(
-      () => { this.recusas = 0; if (this.s.fase === 'ativa') this.mudar({ enviadoEm: Date.now() }); },
+      () => { this.recusas = 0; this.op.aoConfirmar?.(); if (this.s.fase === 'ativa') this.mudar({ enviadoEm: Date.now() }); },
       (e) => {
         // Recusa que demorou é de leitura que ficou presa numa queda e envelheceu: não diz nada da sessão.
         // Três seguidas de leituras frescas: a sessão não vale mais.
