@@ -65,4 +65,10 @@ t('o resumo refeito do arquivo bruto é igual', () => {
   const csv = 'ensaio;sessao;trecho;fonte;t_ns;valor;unidade;confiabilidade;no_intervalo\n' + s.flatMap((x) => x.t.map((v, i) => `e;1;t1;${x.id};${de + BigInt(Math.round(v * 1000))};${x.v[i]};${x.un};${x.conf};1`)).join('\n') + '\n';
   assert.deepEqual(R.resumir(B.lerBruto(csv, { t1: { de: de.toString() } }).t1, 7e6), R.resumir(s, 7e6));
 });
+const V = await usa('servidor.ts'), env = (k) => new Map(Array.from({ length: k }, (_, i) => [i + 1, i * 1000]));
+t('servidor: leitura que não chega é perdida', () => { const c = V.contar(env(5), [1, 2, 4, 5].map((x) => ({ n: x, t: (x - 1) * 1000 + 80 }))); assert.equal(c.perdidas, 1); assert.equal(c.foraDeOrdem, 0); perto(c.ms.p50, 80); });
+t('servidor: repetida ao reconectar não conta duas vezes', () => { const c = V.contar(env(2), [{ n: 1, t: 50 }, { n: 2, t: 1050 }, { n: 2, t: 9000 }]); assert.equal(c.chegaram, 2); assert.equal(c.repetidas, 1); perto(c.ms.pior, 50); });
+t('servidor: atrasada depois da seguinte é fora de ordem', () => { const c = V.contar(env(3), [{ n: 1, t: 50 }, { n: 3, t: 2050 }, { n: 2, t: 2090 }]); assert.equal(c.foraDeOrdem, 1); assert.equal(c.perdidas, 0); });
+t('servidor: mensagem que não foi enviada é ignorada', () => { const c = V.contar(env(1), [{ n: 99, t: 5 }]); assert.equal(c.chegaram, 0); assert.equal(c.ms, null); });
+t('servidor: uma falha vale mais que avisos', () => { const l = (...x) => x.map((nota) => ({ nome: '', nota, texto: '' })); assert.equal(V.veredito(l('ok', 'aviso', 'falha')), 'falha'); assert.equal(V.veredito(l('ok', 'nao')), 'aviso'); assert.equal(V.veredito(l('ok')), 'ok'); });
 console.log(n, 'testes passaram');

@@ -5,6 +5,8 @@ import android.content.IntentFilter;
 import android.content.pm.ActivityInfo;
 import android.content.pm.PackageInfo;
 import android.content.res.Configuration;
+import android.net.ConnectivityManager;
+import android.net.NetworkCapabilities;
 import android.os.BatteryManager;
 import android.os.Build;
 import android.os.PowerManager;
@@ -64,6 +66,7 @@ public class AparelhoPlugin extends Plugin {
             r.put("navegacao", in.getInsets(WindowInsetsCompat.Type.tappableElement()).bottom > 0 ? "botões" : "gestos");
         }
         PowerManager p = getActivity().getSystemService(PowerManager.class);
+        r.put("rede", rede());
         r.put("economiaEnergia", p.isPowerSaveMode());
         if (Build.VERSION.SDK_INT >= 29) r.put("termicoEstado", p.getCurrentThermalStatus());
         if (Build.VERSION.SDK_INT >= 30) { float f = p.getThermalHeadroom(0); r.put("termicoFolga", Float.isNaN(f) ? JSObject.NULL : (Object) f); }
@@ -99,6 +102,14 @@ public class AparelhoPlugin extends Plugin {
             getActivity().setRequestedOrientation("retrato".equals(m) ? ActivityInfo.SCREEN_ORIENTATION_PORTRAIT : "paisagem".equals(m) ? ActivityInfo.SCREEN_ORIENTATION_LANDSCAPE : ActivityInfo.SCREEN_ORIENTATION_UNSPECIFIED);
             call.resolve();
         });
+    }
+
+    /** Só o tipo de rede, para o relatório do Teste do servidor. Nome e endereço da rede não são lidos. */
+    private String rede() {
+        ConnectivityManager m = (ConnectivityManager) getContext().getSystemService(android.content.Context.CONNECTIVITY_SERVICE);
+        NetworkCapabilities c = m == null ? null : m.getNetworkCapabilities(m.getActiveNetwork());
+        if (c == null) return "nenhuma";
+        return c.hasTransport(NetworkCapabilities.TRANSPORT_WIFI) ? "wifi" : c.hasTransport(NetworkCapabilities.TRANSPORT_CELLULAR) ? "movel" : c.hasTransport(NetworkCapabilities.TRANSPORT_ETHERNET) ? "cabo" : "outra";
     }
 
     /** Letra do aplicativo real, de 80 a 200%. */
