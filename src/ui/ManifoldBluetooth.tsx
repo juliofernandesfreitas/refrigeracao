@@ -1,3 +1,4 @@
+import { comCaminho } from './caminhos';
 import { useEffect, useRef, useState } from 'preact/hooks';
 import { ManifoldAoVivo, type SituacaoAoVivo } from '../bluetooth/manifoldAoVivo';
 import { ble } from '../bluetooth/plugin';
@@ -179,9 +180,9 @@ export function ManifoldBluetooth({ cfg, aberta, aoFechar, fluido }: Props) {
           {s.estado === 'parado' || s.estado === 'erro'
             ? <button type="button" class="botao botao-secundario" onClick={() => void conectarManifold()}><Icone nome="bluetooth" />Conectar</button>
             : <button type="button" class="botao botao-secundario" onClick={() => void desconectarManifold()}>Desconectar</button>}
-          <button type="button" class="botao botao-principal" onClick={aoFechar}>{l ? 'Ver o Diagnóstico' : 'Fechar'}</button>
+          <button type="button" class="botao botao-principal" onClick={aoFechar}>{l ? comCaminho('Ver o Diagnóstico') : 'Fechar'}</button>
         </div>
-        <p class="nota ajuda">Enquanto estiver conectado, as leituras entram sozinhas no Diagnóstico e se atualizam a cada segundo. Feche o app AI Tools antes: o manifold só conversa com um aplicativo por vez.</p>
+        <p class="nota ajuda">{comCaminho('Enquanto estiver conectado, as leituras entram sozinhas no Diagnóstico e se atualizam a cada segundo. Feche o app AI Tools antes: o manifold só conversa com um aplicativo por vez.')}</p>
       </div>
     </Folha>
   );

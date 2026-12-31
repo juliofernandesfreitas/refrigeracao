@@ -1405,7 +1405,8 @@ export interface RefrigerationCanvasProps {
   children?: ComponentChildren;
 }
 
-function useTemaCanvas(): TemaCanvas {
+/** Tema do desenho, acompanhando o app e o aparelho (também usado pelo simulador em Vulkan). */
+export function useTemaCanvas(): TemaCanvas {
   const [t, setT] = useState<TemaCanvas>(temaCanvasDoDocumento);
   useEffect(() => {
     const atualizar = () => setT(temaCanvasDoDocumento());

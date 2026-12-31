@@ -176,6 +176,8 @@ fun SistemaNovo() {
             Esp(vao)
             Linha(w(), Ic.Documento, "Tamanho do texto", app.refrigeracao.campo.relogio.tema.NOMES_NIVEL_TEXTO[aj.tamanhoTexto.coerceIn(0, 2)], h, corIcone, sub = e.id == SAMSUNG_05 || e.id == GARMIN_05) { aj.tamanhoTexto = (aj.tamanhoTexto + 1) % 3 }
             Esp(vao)
+            Linha(w(), Ic.Manometro, "Casa decimal", null, h, corIcone, ligado = aj.casaDecimal, aoMudar = { aj.casaDecimal = it })
+            Esp(vao)
             Linha(w(), Ic.Sino, "Alertas", null, h, corIcone, ligado = aj.alertasAtivos, aoMudar = { aj.alertasAtivos = it })
             Esp(vao)
             Linha(w(), Ic.Deslizadores, "Limites de alerta", null, h, corIcone) { c.acoes.abrir(Sobreposta.Limites) }
@@ -239,7 +241,7 @@ fun MostradorNovo() {
     val e = LocalEstilo.current
     val c = LocalContexto.current
     val m = c.m
-    val lp = F.um(m?.pBaixa); val hp = F.um(m?.pAlta)
+    val lp = c.pressao(m?.pBaixa); val hp = c.pressao(m?.pAlta)
     Box(Modifier.fillMaxSize().background(Color.Black).toque { c.acoes.irPara(Pagina.Painel) }, contentAlignment = Alignment.TopCenter) {
         when (e.id) {
             SAMSUNG_01 -> {

@@ -1,0 +1,10 @@
+# Emenda os programas PARTS em OUT e apaga as partes. Falha se algum passar de LIMIT bytes (ver CompileShaders.cmake).
+string(REPLACE "|" ";" PARTS "${PARTS}")
+foreach(part IN LISTS PARTS)
+    file(SIZE "${part}" size)
+    if(size GREATER LIMIT)
+        message(FATAL_ERROR "${part}: ${size} bytes; o limite de um programa de desenho e ${LIMIT}. Separe em outra familia.")
+    endif()
+endforeach()
+execute_process(COMMAND ${CMAKE_COMMAND} -E cat ${PARTS} OUTPUT_FILE "${OUT}" COMMAND_ERROR_IS_FATAL ANY)
+file(REMOVE ${PARTS})

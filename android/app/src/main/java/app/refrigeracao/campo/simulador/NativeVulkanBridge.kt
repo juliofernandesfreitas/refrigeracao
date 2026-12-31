@@ -2,6 +2,7 @@ package app.refrigeracao.campo.simulador
 
 import android.content.Context
 import android.content.pm.PackageManager
+import android.graphics.Bitmap
 import android.os.Build
 import android.util.Log
 import android.view.Surface
@@ -22,7 +23,7 @@ object NativeVulkanBridge {
     const val EXPECTED_ABI_VERSION: Int = 1
     const val STAGE: String = "V0.1-parte3-recuperacao"
     /** Igual a VERSAO_CENA (cenaVulkan.ts) e a cena.hpp. */
-    const val SCENE_VERSION: Int = 2
+    const val SCENE_VERSION: Int = 4
 
     val isLibraryLoaded: Boolean
     val loadError: String?
@@ -59,6 +60,24 @@ object NativeVulkanBridge {
     @JvmStatic
     private external fun nativeDetectCapabilitiesJson(): String
 
+    // Imagens do circuito em escala, fora da cota de memoria do Java (ImagensEscala).
+    @Keep
+    @JvmStatic
+    external fun nativeImagensNova(): Long
+
+    @Keep
+    @JvmStatic
+    external fun nativeImagensGuardar(images: Long, slot: Int, bitmap: Bitmap): Boolean
+
+    @Keep
+    @JvmStatic
+    external fun nativeImagensCampoDaLinha(images: Long, field: ByteArray): Boolean
+
+    @Keep
+    @JvmStatic
+    external fun nativeImagensSoltar(images: Long)
+
+    // `images` vale para todas as cenas ate fechar; 0 sem o circuito em escala.
     // PoC 2D: chamadas apenas pela thread de interface, atraves do SimuladorSurfaceHost.
     @Keep
     @JvmStatic
@@ -68,12 +87,19 @@ object NativeVulkanBridge {
         cachePath: String,
         validation: Boolean,
         scene: ByteArray?,
-        sceneLandscape: ByteArray?
+        sceneLandscape: ByteArray?,
+        images: Long,
+        diaryPath: String
     ): Long
 
     @Keep
     @JvmStatic
     external fun nativePocSurfaceChanged(handle: Long, surface: Surface, width: Int, height: Int): Boolean
+
+    /** Troca a cena sem recriar o motor. `false` = bytes recusados; fica a anterior. */
+    @Keep
+    @JvmStatic
+    external fun nativePocUpdateScene(handle: Long, scene: ByteArray, sceneLandscape: ByteArray?): Boolean
 
     @Keep
     @JvmStatic
@@ -104,12 +130,78 @@ object NativeVulkanBridge {
 
     @Keep
     @JvmStatic
+    /** Toque simples: o motor escolhe a peca sob o ponto e desenha a moldura. */
+    external fun nativePocTap(handle: Long, x: Float, y: Float)
+    external fun nativePocClearSelection(handle: Long)
+
+    /** Escolhe a peca da cena em escala pelo identificador, e a camera vai ate ela. */
+    external fun nativePocSelectPart(handle: Long, part: String)
+
+    /** Identificador da peca escolhida; vazio = nenhuma. */
+    external fun nativePocSelection(handle: Long): String
+
+    /** Cena de inspecao de uma peca; `false` = bytes recusados. */
+    external fun nativePocOpenDetail(handle: Long, scene: ByteArray, sceneLandscape: ByteArray?): Boolean
+    external fun nativePocCloseDetail(handle: Long)
+
+    /** Vista em camadas (manifesto, atlas pre-multiplicado e mapa de identificacao); `false` = recusada. */
+    @Keep
+    @JvmStatic
+    external fun nativePocOpenView(handle: Long, manifest: ByteArray, color: ByteArray, ids: ByteArray): Boolean
+
+    /** Opacidade (0 a 1) das camadas de um papel da vista. */
+    @Keep
+    @JvmStatic
+    external fun nativePocSetLayerOpacity(handle: Long, role: Int, opacity: Float)
+
+    /** Compressor animado da cena em escala: voltas por segundo, e se o refrigerante e o oleo aparecem. */
+    @Keep
+    @JvmStatic
+    external fun nativePocSetMechanism(handle: Long, turnsPerSecond: Float, gas: Boolean, oil: Boolean)
+
+    /** Regulador dos pressostatos de alta (bar) e se cada contato esta aberto: qualquer um aberto para o compressor. */
+    @Keep
+    @JvmStatic
+    external fun nativePocSetPressure(handle: Long, bar: Float, cutOut: Float, differential: Float, mainOpen: Boolean, compactOpen: Boolean)
+
+    /** Grossura dos tubos na cena em escala: 1 = medida real. */
+    @Keep
+    @JvmStatic
+    external fun nativePocSetTubes(handle: Long, scale: Float)
+
+    /** Mostra o ponto do caminho a `at` metros do compressor (negativo = nenhum) e, com `follow`, acompanha o fluido. */
+    @Keep
+    @JvmStatic
+    external fun nativePocShowFlow(handle: Long, at: Float, follow: Boolean)
+
+    /** Onde esta o ponto mostrado, em metros desde o compressor; negativo = nenhum. */
+    @Keep
+    @JvmStatic
+    external fun nativePocFlowPosition(handle: Long): Float
+
+    /** Camera do ultimo quadro, em `out`: zoom e o ponto do desenho (metros) no meio da area livre. */
+    @Keep
+    @JvmStatic
+    external fun nativePocCamera(handle: Long, out: FloatArray): Boolean
+
+    @Keep
+    @JvmStatic
     external fun nativePocDoubleTap(handle: Long, x: Float, y: Float)
+
+    /** Deslize rapido: 1 = proxima peca, -1 = anterior, 0 = circuito inteiro. Sem o que navegar, vira inercia. */
+    @Keep
+    @JvmStatic
+    external fun nativePocSwipe(handle: Long, step: Int, vx: Float, vy: Float)
 
     /** Centraliza e restaura o enquadramento. */
     @Keep
     @JvmStatic
     external fun nativePocResetView(handle: Long)
+
+    /** Ritmo da animacao: 1 = normal, 0.25 = camera lenta. */
+    @Keep
+    @JvmStatic
+    external fun nativePocSetPace(handle: Long, factor: Float)
 
     /** Margens da superficie `width` x `height` cobertas por controles e barras, em px. */
     @Keep

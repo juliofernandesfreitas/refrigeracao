@@ -243,6 +243,28 @@ void testCameraViewportChanges() {
 }
 
 /** Passa `seconds` em quadros de 1/`hz`. */
+/** 2A: a cena troca com a tela aberta. Zoom e ponto no meio ficam; enquadrado continua enquadrado. */
+void testCameraWorldChange() {
+    render2d::Camera2D cam = portraitCamera();
+    cam.changeWorld(1.0F, 1.2F);
+    CHECK(cam.framed());
+    CHECK_NEAR(cam.center().y, 0.6, 1e-6);
+
+    cam.zoomAt(4.0F, 500.0F, 1000.0F);
+    cam.panBy(-100.0F, 50.0F);
+    const float zoom = cam.zoom();
+    const auto held = cam.center();
+    for (const float height : {1.2F, 1.25F, 1.2F}) {
+        cam.changeWorld(1.0F, height);
+        CHECK(!cam.framed());
+        CHECK(cam.zoom() == zoom);
+        CHECK_NEAR(cam.center().x, held.x, 1e-6);
+        CHECK_NEAR(cam.center().y, held.y, 1e-6);
+    }
+    cam.changeWorld(0.0F, -1.0F);  // medidas impossiveis: nada muda
+    CHECK(cam.zoom() == zoom);
+}
+
 void run(render2d::CameraMotion& motion, render2d::Camera2D& cam, float seconds, float hz = 120.0F) {
     const int frames = static_cast<int>(std::lround(seconds * hz));
     for (int i = 0; i < frames; ++i) motion.step(1.0F / hz, cam);
@@ -476,6 +498,7 @@ int main() {
     testCameraTransform();
     testCameraOverscroll();
     testCameraViewportChanges();
+    testCameraWorldChange();
     testCameraInertia();
     testCameraAnimations();
     testSpscQueue();

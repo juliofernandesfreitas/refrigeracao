@@ -36,11 +36,24 @@ import { MiniManifoldBar } from './components/MiniManifoldBar';
 import { PhaseLegendSummary } from './components/PhaseLegendSummary';
 import { ComponentInspectionSheet, NOME_ALVO } from './components/ComponentInspectionSheet';
 import {
-  circuitoDoDiagnostico, circuitoDoExplorador, useSimulatorViewModel, type AcaoSimulador, type EstadoSimulador,
+  circuitoDoDiagnostico, circuitoDoExplorador, montagemDaTelaCheia, useSimulatorViewModel,
+  type AcaoSimulador, type EscolhaTelaCheia, type EstadoSimulador,
 } from './SimulatorViewModel';
 import { useMotorSimulador } from './native/ponteVulkan';
+import { Capacitor } from '@capacitor/core';
+import { useApkInstalado } from '../../atualizacao/apkInstalado';
+import { BaixarApk } from '../BaixarApk';
+import { useDesenhoEscolhido } from './motorGrafico';
+import { QuadroVulkan, type ComandosQuadro } from './native/QuadroVulkan';
+import { situacaoQuadro, type SituacaoQuadro } from './native/quadroPagina';
 import { TestePocVulkan } from './native/TestePocVulkan';
-import { AbrirSimuladorVulkan } from './native/AbrirSimuladorVulkan';
+import { firmarCenario, type CenarioFirme } from './native/aoVivoVulkan';
+import { useAberturaVulkan } from './native/useAberturaVulkan';
+import { EntradaTelaCheia } from './escala/EntradaTelaCheia';
+import { temEscala } from './escala/medidas';
+import type { EscolhaCompressor } from './escala/telaEscala';
+import { estadoEmEscala, guardarTamanho, lerTamanho } from './native/pedidoEscala';
+import { gravarPecas, lerPecas, type PecasOpcionais } from './native/pecasOpcionais';
 
 /** Fração da altura do desenho que o cartão compacto de inspeção ocupa embaixo. */
 export const INSET_CARTAO = 0.3;
@@ -64,18 +77,43 @@ export interface PainelProps {
   modo: 'diagnostico' | 'explorador';
   /** Para o desenho enquanto outra tela o cobre (PoC Vulkan). */
   suspenso?: boolean;
+  /** A página que pode desenhar em Vulkan (Laboratório e Ao vivo): o que o desenho em escala precisa além do estado. */
+  vulkan?: { temDesenho: boolean; compressor: EscolhaCompressor; pecas: PecasOpcionais;
+    /** Por que esta montagem não tem desenho em Vulkan. */
+    semDesenho?: string;
+    /** Ao vivo: hora (ms) da última leitura e se o manifold parou de responder. */
+    aoVivo?: { quando: number; semSinal: boolean };
+  };
 }
 
 /** Painel comum: manifold, desenho com zoom e inspeção, banner do cenário, sumário e "Explicar ao Cliente". */
-export function PainelSimulador({ estado, acessorios, vm, despachar, cfg, modo, suspenso = false }: PainelProps) {
+export function PainelSimulador({ estado: recebido, acessorios, vm, despachar, cfg, modo, suspenso = false, vulkan }: PainelProps) {
   const [ritmo, definirRitmo] = useState(1);
   const quadro = useRef<HTMLDivElement>(null);
   const motorGrafico = useMotorSimulador();
+  const [desenho] = useDesenhoEscolhido();
+  const apk = useApkInstalado();
+  const [falhaVulkan, definirFalhaVulkan] = useState('');
+  const [perto, definirPerto] = useState(false);
+  const comandos = useRef<ComandosQuadro | null>(null);
+  const situacao: SituacaoQuadro = vulkan
+    ? situacaoQuadro({ desenho, temDesenho: vulkan.temDesenho && acessorios !== null, semDesenho: vulkan.semDesenho, nativo: Capacitor.isNativePlatform(), decisao: motorGrafico, apk })
+    : { tipo: 'canvas' };
+  const emVulkan = !falhaVulkan && (situacao.tipo === 'vulkan' || situacao.tipo === 'esperando');
+  // Ao vivo em Vulkan: os números são os da última leitura; o cenário só passa para o desenho depois de firmar.
+  const firme = useRef<CenarioFirme | null>(null);
+  const aoVivo = emVulkan && acessorios ? vulkan?.aoVivo : undefined;
+  firme.current = aoVivo ? firmarCenario(firme.current, recebido, acessorios!, aoVivo.quando) : null;
+  const estado = firme.current?.estado ?? recebido;
   const cliente = vm.explicarCliente;
   const banner = BANNERS_DIAGNOSTICO[estado.cenario.id];
   const pecaEmFoco = vm.foco?.tipo === 'peca' ? vm.foco.id : null;
   const estadoEmFoco = vm.foco?.tipo === 'estado' ? vm.foco.id as EstadoFisicoId : null;
   const opcoes = useMemo(() => opcoesDeFoco(estado, acessorios), [estado, acessorios]);
+  const cartao = (
+    <ComponentInspectionSheet alvo={pecaEmFoco} estado={estado} acessorios={acessorios} cliente={cliente}
+      aoFechar={() => despachar({ tipo: 'focar', foco: null })} />
+  );
   return (
     <div class={`simulador simulador-${modo}`} data-motor-grafico={motorGrafico.motorAtivo}>
       <MiniManifoldBar estado={estado} unidade={cfg.unidade} cliente={cliente} />
@@ -87,13 +125,27 @@ export function PainelSimulador({ estado, acessorios, vm, despachar, cfg, modo, 
         <div class="bancada-circuito" ref={quadro}>
           <div class="ritmo-circuito" role="group" aria-label="Velocidade da animação">
             {([0, 0.25, 1] as const).map(v => <button type="button" key={v} aria-pressed={ritmo === v} onClick={() => definirRitmo(v)}>{v === 0 ? 'Pausar' : v === 1 ? 'Normal' : 'Câmera lenta'}</button>)}
+            {emVulkan && <button type="button" class="ritmo-inteiro" disabled={!perto} onClick={() => comandos.current?.inteiro()} aria-label="Voltar para 100%">100%</button>}
           </div>
-      <RefrigerationCanvas velocidade={ritmo} suspenso={suspenso} estado={estado} acessorios={acessorios} class="simulador-canvas"
-        foco={vm.foco} aoTocarPeca={(id) => despachar({ tipo: 'tocar', id })} aoRestaurarZoom={() => despachar({ tipo: 'focar', foco: null })}
-        insetInferior={pecaEmFoco ? INSET_CARTAO : 0}>
-        <ComponentInspectionSheet alvo={pecaEmFoco} estado={estado} acessorios={acessorios} cliente={cliente}
-          aoFechar={() => despachar({ tipo: 'focar', foco: null })} />
-      </RefrigerationCanvas>
+          {emVulkan
+            ? situacao.tipo === 'vulkan'
+              ? (
+                <QuadroVulkan estado={firme.current?.desenho ?? estado} acessorios={firme.current?.acessorios ?? acessorios!} compressor={vulkan!.compressor} pecas={vulkan!.pecas} ritmo={aoVivo?.semSinal ? 0 : ritmo} suspenso={suspenso}
+                  foco={vm.foco} aoTocarPeca={(id) => despachar({ tipo: 'tocar', id })} aoAproximar={definirPerto} comandos={comandos} aoFalhar={definirFalhaVulkan}>
+                  {cartao}
+                </QuadroVulkan>
+              )
+              : <div class="simulador-carregando" role="status" aria-label="Carregando o simulador" />
+            : (
+              <RefrigerationCanvas velocidade={vulkan?.aoVivo?.semSinal ? 0 : ritmo} suspenso={suspenso} estado={estado} acessorios={acessorios} class="simulador-canvas"
+                foco={vm.foco} aoTocarPeca={(id) => despachar({ tipo: 'tocar', id })} aoRestaurarZoom={() => despachar({ tipo: 'focar', foco: null })}
+                insetInferior={pecaEmFoco ? INSET_CARTAO : 0}>
+                {cartao}
+              </RefrigerationCanvas>
+            )}
+          {falhaVulkan && <p class="ajuda" role="alert">O Vulkan não abriu aqui ({falhaVulkan}). O desenho continua em Canvas 2D.</p>}
+          {situacao.tipo === 'aviso' && <p class="ajuda" role="status">{situacao.texto}</p>}
+          {situacao.tipo === 'aviso' && situacao.baixar !== undefined && <BaixarApk instalado={apk} preciso={situacao.baixar} />}
         </div>
       </div>
       <p class="simulador-dica ajuda">Toque numa peça para aproximar. Com zoom, arraste com um dedo ou use dois dedos; o botão 100% volta ao circuito inteiro.</p>
@@ -226,8 +278,33 @@ export function SimuladorExplorador({ cfg, leituras = {}, fluido }: { cfg: Confi
 export function SimuladorLaboratorio({ cfg }: { cfg: Config }) {
   const [vm, despachar] = useSimulatorViewModel();
   const [telaNativaAberta, definirTelaNativaAberta] = useState(false);
+  const [telaCheia, definirTelaCheia] = useState(false);
+  const [compressorEmEscala, escolherCompressorEmEscala] = useState<EscolhaCompressor>('hermetico');
+  const [pecas, definirPecas] = useState<PecasOpcionais>(lerPecas);
+  const escolherPecas = (p: PecasOpcionais) => {
+    definirPecas(p);
+    gravarPecas(p);
+  };
+  const [tamanho, definirTamanho] = useState(lerTamanho);
   const estado = useMemo(() => circuitoDoExplorador(vm), [vm.cenario, vm.fluido, vm.expansao, vm.compressor]);
+  const [escolhaTela, escolherTela] = useState<EscolhaTelaCheia>('escala');
+  const vmTela = useMemo(() => montagemDaTelaCheia(vm, escolhaTela), [vm, escolhaTela]);
+  const emEscala = temEscala(vmTela);
+  const estadoVulkan = useMemo(() => (emEscala ? estadoEmEscala(vmTela, compressorEmEscala) : estado),
+    [estado, emEscala, compressorEmEscala, vmTela.presetId]);
+  const cenarios = useMemo(() => CENARIOS.map((id) => ({ id, nome: NOME_CURTO_CENARIO[id] })), []);
   const preset = vm.presetId ? EQUIPMENT_PRESETS[vm.presetId] : null;
+  const presetTela = vmTela.presetId ? EQUIPMENT_PRESETS[vmTela.presetId] : null;
+  const vulkan = useAberturaVulkan({
+    estado: estadoVulkan, acessorios: vmTela.acessorios, cliente: vm.explicarCliente, aoMudar: definirTelaNativaAberta,
+    escala: emEscala ? {
+      compressor: compressorEmEscala, tamanho, cenarios, aoEscolherCompressor: escolherCompressorEmEscala,
+      pecas, aoEscolherPecas: escolherPecas,
+      aoEscolherTamanho: (k) => { definirTamanho(k); guardarTamanho(k); },
+      aoEscolherCenario: (valor) => despachar({ tipo: 'cenario', valor }),
+    } : null,
+    titulo: `Vulkan (Lab) · ${presetTela ? presetTela.nome : 'Montagem própria'} · ${NOME_CURTO_CENARIO[vm.cenario]}`,
+  });
   const nomesPreset = Object.fromEntries(PRESET_IDS.map((id) => [id, EQUIPMENT_PRESETS[id].nome])) as Record<(typeof PRESET_IDS)[number], string>;
   const e = vm.expansao;
   return (
@@ -246,9 +323,11 @@ export function SimuladorLaboratorio({ cfg }: { cfg: Config }) {
             </select>
           </label>
         </div>
-        <PainelSimulador estado={estado} acessorios={vm.acessorios} vm={vm} despachar={despachar} cfg={cfg} modo="explorador" suspenso={telaNativaAberta} />
-        <AbrirSimuladorVulkan estado={estado} acessorios={vm.acessorios} aoMudar={definirTelaNativaAberta}
-          titulo={`Vulkan (Lab) · ${preset ? preset.nome : 'Montagem própria'} · ${NOME_CURTO_CENARIO[vm.cenario]}`} />
+        <EntradaTelaCheia vm={vmTela} semMedidas={!temEscala(vm)} escolha={escolhaTela} aoEscolher={escolherTela} despachar={despachar} vulkan={vulkan} aberta={telaCheia} aoMudar={definirTelaCheia}
+          compressor={compressorEmEscala} aoEscolherCompressor={escolherCompressorEmEscala} cenarios={cenarios} />
+        <PainelSimulador estado={estado} acessorios={vm.acessorios} vm={vm} despachar={despachar} cfg={cfg} modo="explorador"
+          suspenso={telaNativaAberta || telaCheia}
+          vulkan={{ temDesenho: temEscala(vm), compressor: vm.compressor.construcao === 'hermetico' ? 'hermetico' : 'semi_hermetico', pecas }} />
         <TestePocVulkan aoMudar={definirTelaNativaAberta} />
       </section>
 

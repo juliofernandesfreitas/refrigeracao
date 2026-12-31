@@ -1,3 +1,4 @@
+import { comCaminho } from '../caminhos';
 import { useEffect, useState } from 'preact/hooks';
 import { useAtualizacao } from '../../atualizacao/atualizador';
 import { consultarMotorSimulador } from '../simulador/native/ponteVulkan';
@@ -59,7 +60,7 @@ export function SobreApp() {
         <ul class="novidade-itens">
           <li>Tabelas pressão × temperatura calculadas com o CoolProp, com ponto de orvalho e de bolha para gases com glide.</li>
           <li>Pressão corrigida pela altitude do local, também para manifold digital.</li>
-          <li>Faixas de SA, SR e demais valores editáveis em Consulta › Faixas.</li>
+          <li>Faixas de SA, SR e demais valores editáveis em {comCaminho('Consulta › Faixas')}.</li>
         </ul>
         <p class="nota sobre-aviso">O resultado é apoio ao diagnóstico. Confira sempre com o manual do fabricante do equipamento.</p>
       </section>

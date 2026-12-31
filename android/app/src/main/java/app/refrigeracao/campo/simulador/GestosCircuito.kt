@@ -1,10 +1,13 @@
 package app.refrigeracao.campo.simulador
 
+import kotlin.math.abs
 import kotlin.math.hypot
 
 /**
  * Gestos da tela nativa, sem classes do Android (testados no computador): um dedo arrasta; dois ou mais arrastam
- * e ampliam ao mesmo tempo, em torno do ponto entre eles; soltar em movimento lanca; dois toques ampliam.
+ * e ampliam ao mesmo tempo, em torno do ponto entre eles; soltar em movimento lanca; um toque escolhe a peca e
+ * dois ampliam; um deslize rapido e reto passa de peca ou volta ([Saida.deslizar]). A escolha aparece na hora ([Saida.tocar]); o cartao so depois da janela do duplo toque
+ * ([Saida.confirmarToque]), para o primeiro toque de um duplo nao abrir nada.
  *
  * Sempre que um dedo entra ou sai, a referencia recomeca e nada se move: e isso que evita saltos. Nada aqui
  * aloca durante o gesto. A inercia e as animacoes ficam no motor, que as desenha quadro a quadro.
@@ -19,14 +22,20 @@ class GestosCircuito(private val limites: Limites, private val saida: Saida) {
         val velocidadeMinima: Float,
         val velocidadeMaxima: Float,
         /** Abaixo desta distancia media dos dedos ao centro, nao ha zoom: o tremor viraria salto. */
-        val envergaduraMinima: Float
+        val envergaduraMinima: Float,
+        /** Menor percurso de um deslize que troca de peca. */
+        val deslizeMinimo: Float
     )
 
     interface Saida {
         fun parar()
         fun transformar(dx: Float, dy: Float, fator: Float, x: Float, y: Float)
         fun lancar(vx: Float, vy: Float)
+        /** Deslize rapido de um dedo: 1 = para a esquerda (proxima), -1 = para a direita, 0 = para baixo (volta). */
+        fun deslizar(passo: Int, vx: Float, vy: Float)
         fun duploToque(x: Float, y: Float)
+        fun tocar(x: Float, y: Float)
+        fun confirmarToque()
     }
 
     private var dedos = 0
@@ -40,6 +49,7 @@ class GestosCircuito(private val limites: Limites, private val saida: Saida) {
     private var inicioX = 0f
     private var inicioY = 0f
     private var haToqueAnterior = false
+    private var pendente = false
     private var toqueT = 0L
     private var toqueX = 0f
     private var toqueY = 0f
@@ -125,12 +135,31 @@ class GestosCircuito(private val limites: Limites, private val saida: Saida) {
             toqueT = t
             toqueX = inicioX
             toqueY = inicioY
-            if (duplo) saida.duploToque(x, y)
+            if (duplo) {
+                pendente = false
+                saida.duploToque(x, y)
+            } else {
+                confirmar()  // o anterior nao era metade de um duplo
+                pendente = true
+                saida.tocar(x, y)
+            }
         } else {
             haToqueAnterior = false
-            if (arrastando && dedos == 1) lancarSeEmMovimento(t)
+            if (arrastando && dedos == 1) lancarSeEmMovimento(x, y, t)
+            confirmar()
         }
         dedos = 0
+    }
+
+    /** Passou a janela do duplo toque. Com um dedo na tela, e o fim desse gesto que decide. */
+    fun vencerToque() {
+        if (dedos == 0) confirmar()
+    }
+
+    private fun confirmar() {
+        if (!pendente) return
+        pendente = false
+        saida.confirmarToque()
     }
 
     /** O sistema tomou o gesto (ou rejeitou a palma): nada e lancado. */
@@ -139,6 +168,7 @@ class GestosCircuito(private val limites: Limites, private val saida: Saida) {
         arrastando = false
         haToqueAnterior = false
         total = 0
+        confirmar()
     }
 
     private fun recomecar(x: FloatArray, y: FloatArray, n: Int) {
@@ -168,7 +198,19 @@ class GestosCircuito(private val limites: Limites, private val saida: Saida) {
         total++
     }
 
-    private fun lancarSeEmMovimento(t: Long) {
+    /** O passo de um deslize, ou `null`: rapido, reto e so com um dedo do comeco ao fim. */
+    private fun passoDoDeslize(dx: Float, dy: Float, ms: Long): Int? {
+        if (ultimoMultiploT != SEM_TEMPO || ms > DESLIZE_MS) return null
+        val ax = abs(dx)
+        val ay = abs(dy)
+        return when {
+            ax >= limites.deslizeMinimo && ax >= ay * RETIDAO -> if (dx < 0f) 1 else -1
+            dy >= limites.deslizeMinimo && ay >= ax * RETIDAO -> 0
+            else -> null
+        }
+    }
+
+    private fun lancarSeEmMovimento(x: Float, y: Float, t: Long) {
         if (total < 2 || (ultimoMultiploT != SEM_TEMPO && t - ultimoMultiploT < SOSSEGO_APOS_PINCA_MS)) return
         val ultima = (total - 1) % AMOSTRAS
         if (t - amostraT[ultima] > PARADO_MS) return
@@ -185,13 +227,16 @@ class GestosCircuito(private val limites: Limites, private val saida: Saida) {
         val modulo = hypot(vx, vy)
         if (modulo < limites.velocidadeMinima) return
         val corte = minOf(modulo, limites.velocidadeMaxima) / modulo
-        saida.lancar(vx * corte, vy * corte)
+        val passo = passoDoDeslize(x - inicioX, y - inicioY, t - inicioT)
+        if (passo == null) saida.lancar(vx * corte, vy * corte) else saida.deslizar(passo, vx * corte, vy * corte)
     }
 
     private companion object {
         const val AMOSTRAS = 24
         const val JANELA_MS = 100L
         const val PARADO_MS = 40L
+        const val DESLIZE_MS = 450L
+        const val RETIDAO = 1.6f
         const val SOSSEGO_APOS_PINCA_MS = 120L
         const val SEM_TEMPO = Long.MIN_VALUE
     }

@@ -1,3 +1,4 @@
+import { comCaminho } from './caminhos';
 import { useEffect, useState } from 'preact/hooks';
 import { equalizar, type Achado } from '../core/equalizacao';
 import type { Perfil } from '../core/perfis';
@@ -52,13 +53,13 @@ export function Equalizar({ cfg, perfil, leituras, setLeituras }: Props) {
 
   return (
     <>
-      <p class="introducao">Confere se o compressor, o condensador, o evaporador e a expansão combinam entre si. Se um deles não acompanha os outros, o app aponta qual é e sugere o ajuste. Usa as mesmas leituras do Diagnóstico.</p>
+      <p class="introducao">Confere se o compressor, o condensador, o evaporador e a expansão combinam entre si. Se um deles não acompanha os outros, o app aponta qual é e sugere o ajuste. {comCaminho('Usa as mesmas leituras do Diagnóstico.')}</p>
       <ol class="passos passos-numerados">
         <li>Com a máquina estável (10 a 20 minutos ligada), anote as pressões de baixa e de alta e as temperaturas da sucção e da linha de líquido.</li>
         <li>Meça o ar que entra no evaporador e o ar que entra no condensador, este à sombra. Sem essas duas medidas o app não calcula o DTD nem o CTOA.</li>
         <li>Se tiver o catálogo das peças, informe as capacidades para o app comparar uma com a outra. Esse passo é opcional.</li>
       </ol>
-      <Cartao titulo="Leituras (as mesmas do Diagnóstico)">
+      <Cartao titulo={comCaminho('Leituras (as mesmas do Diagnóstico)')}>
         <div class="lado-campos">
           <CampoNumero rotulo="Pressão de baixa" unidade={u.rotulo} valor={leituras.pBaixa ?? ''} onValor={set('pBaixa')} negativo={false} rodape={linhaSat(cfg, leituras.pBaixa ?? '', 'baixa')} />
           <CampoNumero rotulo="Temp. sucção" unidade="°C" valor={leituras.tSuccao ?? ''} onValor={set('tSuccao')} rodape="" />

@@ -14,7 +14,7 @@ export function fmt(v: number | null | undefined, casas = 1): string {
 }
 
 /** Tecla Enter (ou "Próximo" do teclado) leva ao próximo campo de leitura; no último, fecha o teclado. */
-function irParaProximo(e: JSX.TargetedKeyboardEvent<HTMLInputElement>) {
+export function irParaProximo(e: JSX.TargetedKeyboardEvent<HTMLInputElement>) {
   if (e.key !== 'Enter') return;
   e.preventDefault();
   const todos = Array.from(document.querySelectorAll<HTMLInputElement>('input[data-sequencia]'));

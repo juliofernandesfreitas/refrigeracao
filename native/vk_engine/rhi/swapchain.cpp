@@ -7,15 +7,17 @@ namespace refsim::rhi {
 SurfaceState surfaceState(const VkSurfaceCapabilitiesKHR& capabilities, VkExtent2D sizeHint) {
     SurfaceState state;
     state.transform = capabilities.currentTransform;
-    state.window = capabilities.currentExtent;
-    if (capabilities.currentExtent.width == UINT32_MAX) {
-        const VkExtent2D lo = capabilities.minImageExtent;
-        const VkExtent2D hi = capabilities.maxImageExtent;
-        state.window.width = sizeHint.width == 0 ? 0 : std::clamp(sizeHint.width, lo.width, hi.width);
-        state.window.height = sizeHint.height == 0 ? 0 : std::clamp(sizeHint.height, lo.height, hi.height);
+    // Zero: o Android escondeu a janela (multijanela), ou a propria superficie nao tem area.
+    if (sizeHint.width == 0 || sizeHint.height == 0 || capabilities.currentExtent.width == 0 ||
+        capabilities.currentExtent.height == 0) {
+        return state;
     }
-    // O tamanho pedido pela janela tambem vale zero quando o Android a esconde (multijanela).
-    if (sizeHint.width == 0 || sizeHint.height == 0) state.window = {0, 0};
+    // Vale o tamanho que a tela informou (surfaceChanged): o currentExtent pode chegar atrasado depois do giro,
+    // sem OUT_OF_DATE nem SUBOPTIMAL em seguida, e o desenho ficaria esticado ate o proximo giro.
+    const VkExtent2D lo = capabilities.minImageExtent;
+    const VkExtent2D hi = capabilities.maxImageExtent;
+    state.window.width = std::clamp(sizeHint.width, lo.width, hi.width);
+    state.window.height = std::clamp(sizeHint.height, lo.height, hi.height);
     return state;
 }
 

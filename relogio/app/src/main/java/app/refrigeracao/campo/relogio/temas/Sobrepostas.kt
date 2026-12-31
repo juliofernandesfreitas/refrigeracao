@@ -41,6 +41,16 @@ import app.refrigeracao.campo.relogio.temas.comum.Icone
 import app.refrigeracao.campo.relogio.temas.comum.Interruptor
 import app.refrigeracao.campo.relogio.temas.comum.T
 import app.refrigeracao.campo.relogio.temas.comum.toque
+import app.refrigeracao.campo.relogio.temas.visual.Assunto
+import app.refrigeracao.campo.relogio.temas.visual.BotaoLista
+import app.refrigeracao.campo.relogio.temas.visual.BotoesPrevia
+import app.refrigeracao.campo.relogio.temas.visual.ComCara
+import app.refrigeracao.campo.relogio.temas.visual.LinhaChave
+import app.refrigeracao.campo.relogio.temas.visual.LinhaPasso
+import app.refrigeracao.campo.relogio.temas.visual.LinhaTema
+import app.refrigeracao.campo.relogio.temas.visual.LinhaValor
+import app.refrigeracao.campo.relogio.temas.visual.Lista
+import app.refrigeracao.campo.relogio.temas.visual.Nota
 
 @Composable
 fun TelaSobreposta(s: Sobreposta, fechar: () -> Unit) {
@@ -56,6 +66,7 @@ fun TelaSobreposta(s: Sobreposta, fechar: () -> Unit) {
 @Composable
 private fun Folha(titulo: String, fechar: () -> Unit, conteudo: @Composable () -> Unit) {
     val e = LocalEstilo.current
+    if (e.id.visual) { Lista(titulo, fechar) { conteudo() }; return }
     Box(Modifier.fillMaxSize().background(Color.Black).toque {}) {
         Column(
             Modifier.fillMaxSize().verticalScroll(rememberScrollState()).padding(top = 8f.cw, bottom = 22f.cw, start = 13f.cw, end = 13f.cw),
@@ -97,14 +108,14 @@ fun Miniatura(tema: TemaId, tamanhoCw: Float, pagina: Pagina = Pagina.Painel, mo
     Box(modifier.size(tamanhoCw.cw).clip(CircleShape).background(Color.Black)) {
         CompositionLocalProvider(LocalCw provides cw * (tamanhoCw / 100f), LocalContexto provides c.miniatura(), app.refrigeracao.campo.relogio.tema.LocalNivelTexto provides 0) {
             PaginaDoTema(tema, pagina)
-            AcabamentoDoTema(tema, pagina.ordinal)
+            AcabamentoDoTema(tema, pagina)
         }
     }
 }
 
 /**
- * Gerenciador de temas: miniaturas vivas dos nove (desenhadas com os dados atuais), pré-visualização das
- * 11 páginas, aplicar (gravado na hora) e restaurar o original. Nada que esteja rodando para.
+ * Gerenciador de temas: miniaturas vivas de todos (desenhadas com os dados atuais), pré-visualização das
+ * páginas, aplicar (gravado na hora) e restaurar o original. Nada que esteja rodando para.
  */
 @Composable
 private fun GerenciadorTemas(fechar: () -> Unit) {
@@ -118,8 +129,10 @@ private fun GerenciadorTemas(fechar: () -> Unit) {
     }
     val atual = TemaId.de(aj.tema)
     Folha("Temas", fechar) {
-        T("Toque para pré-visualizar", 3.8f, cor = Color(0xFFB8C0CC))
+        val visual = LocalEstilo.current.id.visual
+        if (visual) Nota("Toque para pré-visualizar") else T("Toque para pré-visualizar", 3.8f, cor = Color(0xFFB8C0CC))
         for (t in TemaId.entries) {
+            if (visual) { LinhaTema(t.nome, t.descricao, t == atual, { previa = t }) { Miniatura(t, 20f) }; continue }
             val e = LocalEstilo.current
             Row(
                 Modifier.fillMaxWidth().height(24f.cw).cabeNaTela().toque { previa = t }
@@ -136,31 +149,22 @@ private fun GerenciadorTemas(fechar: () -> Unit) {
                 }
             }
         }
-        Botao("Restaurar original", destaque = atual != TemaId.ORIGINAL) { aj.tema = TemaId.ORIGINAL.name; fechar() }
+        val restaurar = { aj.tema = TemaId.ORIGINAL.name; fechar() }
+        if (visual) BotaoLista("Restaurar original", aoTocar = restaurar) else Botao("Restaurar original", destaque = atual != TemaId.ORIGINAL, aoTocar = restaurar)
     }
 }
 
-/** Pré-visualização: as 11 páginas do tema (deslizar), sem mexer em nada, com Aplicar e Voltar. */
+/** Pré-visualização: as páginas do tema (deslizar), sem mexer em nada, com Aplicar e Voltar. */
 @Composable
 private fun Previa(tema: TemaId, aplicar: () -> Unit, voltar: () -> Unit) {
     val c = LocalContexto.current
-    val paginas = rememberPagerState { Pagina.entries.size }
+    val paginas = rememberPagerState { tema.paginas.size }
     Box(Modifier.fillMaxSize().background(Color.Black)) {
         CompositionLocalProvider(LocalContexto provides c.miniatura()) {
-            HorizontalPager(paginas, Modifier.fillMaxSize()) { i -> PaginaDoTema(tema, Pagina.entries[i]) }
-            AcabamentoDoTema(tema, paginas.currentPage)
+            HorizontalPager(paginas, Modifier.fillMaxSize()) { i -> PaginaDoTema(tema, tema.paginas[i]) }
+            AcabamentoDoTema(tema, tema.paginas[paginas.currentPage])
         }
-        CompositionLocalProvider(LocalEstilo provides Estilos.de(tema)) {
-            Column(Modifier.align(Alignment.BottomCenter).padding(bottom = 7f.cw), horizontalAlignment = Alignment.CenterHorizontally) {
-                Box(Modifier.background(Color.Black.copy(alpha = 0.8f), RoundedCornerShape(50)).padding(horizontal = 2.4f.cw, vertical = 0.4f.cw)) {
-                    T("Prévia · ${tema.nome} · ${Pagina.entries[paginas.currentPage].titulo}", 2.4f, cor = Color.White)
-                }
-                Row(Modifier.padding(top = 1f.cw), horizontalArrangement = Arrangement.spacedBy(2f.cw)) {
-                    Botao("Voltar", aoTocar = voltar)
-                    Botao("Aplicar", destaque = true, aoTocar = aplicar)
-                }
-            }
-        }
+        ComCara(tema) { BotoesPrevia("${tema.nome}, ${tema.titulo(tema.paginas[paginas.currentPage])}", voltar, aplicar) }
     }
 }
 
@@ -169,6 +173,7 @@ private fun Previa(tema: TemaId, aplicar: () -> Unit, voltar: () -> Unit) {
 @Composable
 private fun Passo(rotulo: String, valor: String, menos: () -> Unit, mais: () -> Unit) {
     val e = LocalEstilo.current
+    if (e.id.visual) { LinhaPasso(rotulo, valor, menos, mais); return }
     Row(
         Modifier.fillMaxWidth().height(10f.cw).cabeNaTela().background(e.cor.cartao, RoundedCornerShape(3f.cw)).border(1.dp, e.cor.borda, RoundedCornerShape(3f.cw)).padding(horizontal = 1.4f.cw),
         verticalAlignment = Alignment.CenterVertically,
@@ -186,6 +191,7 @@ private fun Passo(rotulo: String, valor: String, menos: () -> Unit, mais: () -> 
 @Composable
 private fun Chave(rotulo: String, ligado: Boolean, aoMudar: (Boolean) -> Unit) {
     val e = LocalEstilo.current
+    if (e.id.visual) { LinhaChave(rotulo, ligado, aoMudar); return }
     Row(
         Modifier.fillMaxWidth().height(9f.cw).cabeNaTela().background(e.cor.cartao, RoundedCornerShape(3f.cw)).border(1.dp, e.cor.borda, RoundedCornerShape(3f.cw)).padding(horizontal = 2.4f.cw),
         verticalAlignment = Alignment.CenterVertically,
@@ -196,7 +202,7 @@ private fun Chave(rotulo: String, ligado: Boolean, aoMudar: (Boolean) -> Unit) {
 }
 
 @Composable
-private fun Secao(t: String) = T(t.uppercase(), 2.4f, Modifier.fillMaxWidth().padding(top = 1.4f.cw), cor = corAcento(), peso = FontWeight.Bold, espacamentoEm = 0.1f, alinhar = TextAlign.Start)
+private fun Secao(t: String) = if (LocalEstilo.current.id.visual) Assunto(t) else T(t.uppercase(), 2.4f, Modifier.fillMaxWidth().padding(top = 1.4f.cw), cor = corAcento(), peso = FontWeight.Bold, espacamentoEm = 0.1f, alinhar = TextAlign.Start)
 
 /** Limites dos alarmes (informativos: não substituem as proteções da máquina). */
 @Composable
@@ -204,13 +210,15 @@ private fun Limites(fechar: () -> Unit) {
     val a = LocalContexto.current.monitor.ajustes
     Folha("Limites de alerta", fechar) {
         Chave("Alertas ativos", a.alertasAtivos) { a.alertasAtivos = it }
-        Passo("HP máxima", "${F.um(a.limiteHpMax)} psi", { a.limiteHpMax = (a.limiteHpMax - 5).coerceAtLeast(5.0) }, { a.limiteHpMax += 5 })
-        Passo("LP mínima", "${F.um(a.limiteLpMin)} psi", { a.limiteLpMin = (a.limiteLpMin - 5).coerceAtLeast(0.0) }, { a.limiteLpMin += 5 })
-        Passo("SH mínimo", "${F.um(a.limiteShMin)} K", { a.limiteShMin = (a.limiteShMin - 0.5).coerceAtLeast(0.0) }, { a.limiteShMin = (a.limiteShMin + 0.5).coerceAtMost(a.limiteShMax) })
-        Passo("SH máximo", "${F.um(a.limiteShMax)} K", { a.limiteShMax = (a.limiteShMax - 0.5).coerceAtLeast(a.limiteShMin) }, { a.limiteShMax += 0.5 })
-        Passo("SC mínimo", "${F.um(a.limiteScMin)} K", { a.limiteScMin = (a.limiteScMin - 0.5).coerceAtLeast(0.0) }, { a.limiteScMin = (a.limiteScMin + 0.5).coerceAtMost(a.limiteScMax) })
-        Passo("SC máximo", "${F.um(a.limiteScMax)} K", { a.limiteScMax = (a.limiteScMax - 0.5).coerceAtLeast(a.limiteScMin) }, { a.limiteScMax += 0.5 })
-        T("Alarmes informativos. Não substituem as proteções da máquina.", 2.4f, cor = Color(0xFFB8C0CC), maxLinhas = 3)
+        val v = LocalEstilo.current.id.visual
+        Passo(if (v) "Alta, máxima" else "HP máxima", "${F.um(a.limiteHpMax)} psi", { a.limiteHpMax = (a.limiteHpMax - 5).coerceAtLeast(5.0) }, { a.limiteHpMax += 5 })
+        Passo(if (v) "Baixa, mínima" else "LP mínima", "${F.um(a.limiteLpMin)} psi", { a.limiteLpMin = (a.limiteLpMin - 5).coerceAtLeast(0.0) }, { a.limiteLpMin += 5 })
+        Passo(if (v) "Superaq., mínimo" else "SH mínimo", "${F.um(a.limiteShMin)} K", { a.limiteShMin = (a.limiteShMin - 0.5).coerceAtLeast(0.0) }, { a.limiteShMin = (a.limiteShMin + 0.5).coerceAtMost(a.limiteShMax) })
+        Passo(if (v) "Superaq., máximo" else "SH máximo", "${F.um(a.limiteShMax)} K", { a.limiteShMax = (a.limiteShMax - 0.5).coerceAtLeast(a.limiteShMin) }, { a.limiteShMax += 0.5 })
+        Passo(if (v) "Sub-resfr., mínimo" else "SC mínimo", "${F.um(a.limiteScMin)} K", { a.limiteScMin = (a.limiteScMin - 0.5).coerceAtLeast(0.0) }, { a.limiteScMin = (a.limiteScMin + 0.5).coerceAtMost(a.limiteScMax) })
+        Passo(if (v) "Sub-resfr., máximo" else "SC máximo", "${F.um(a.limiteScMax)} K", { a.limiteScMax = (a.limiteScMax - 0.5).coerceAtLeast(a.limiteScMin) }, { a.limiteScMax += 0.5 })
+        val aviso = "Alarmes informativos. Não substituem as proteções da máquina."
+        if (LocalEstilo.current.id.visual) Nota(aviso) else T(aviso, 2.4f, cor = Color(0xFFB8C0CC), maxLinhas = 3)
     }
 }
 
@@ -234,6 +242,13 @@ private fun AjustesTestes(fechar: () -> Unit) {
 @Composable
 private fun Fluido(fechar: () -> Unit) {
     val c = LocalContexto.current
+    if (LocalEstilo.current.id.visual) {
+        Lista("Fluido", fechar) {
+            LinhaValor("Em uso", c.fluido)
+            Nota("As temperaturas de evaporação e condensação, o superaquecimento e o sub-resfriamento chegam do celular, calculados com este fluido. Para trocar, mude no app do celular.")
+        }
+        return
+    }
     Folha("Fluido", fechar) {
         Spacer(Modifier.height(4f.cw))
         T(c.fluido, 12f, cor = corAcento(), peso = FontWeight.Bold)

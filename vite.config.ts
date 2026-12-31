@@ -23,6 +23,18 @@ function versaoDoCommit(): number {
 const VERSAO = versaoDoCommit();
 
 /**
+ * Impressão da parte nativa (pastas android/ e native/ do commit). Vai no versao.json do site e no de dentro do APK:
+ * se forem diferentes, falta instalar o APK novo. Substitui o número que era ajustado à mão e ficava para trás.
+ */
+function impressaoNativa(): string {
+  try {
+    const pastas = execSync('git rev-parse HEAD:android HEAD:native', { stdio: ['ignore', 'pipe', 'ignore'] }).toString().trim();
+    return createHash('sha256').update(pastas).digest('hex').slice(0, 16);
+  } catch { return ''; } // sem git: não se sabe, e o app não pede APK por isto
+}
+const NATIVO = impressaoNativa();
+
+/**
  * APK montado no GitHub a partir de um ramo que não é a main (pré-lançamento, para testar no celular).
  * Ele não baixa a parte web da main: ela é de outro código e apagaria justamente o que está em teste.
  */
@@ -65,7 +77,7 @@ function pacoteAtualizacao(): Plugin {
         writeFileSync(join(saida, pacote), zip);
         // O atualizador do APK só aceita o pacote com a impressão digital (SHA-256) dele; sem ela, recusa o download.
         const checksum = createHash('sha256').update(zip).digest('hex');
-        const info = { versao: VERSAO, data: new Date(VERSAO * 1000).toISOString(), pacote, checksum, apkMinimo: APK_MINIMO };
+        const info = { versao: VERSAO, data: new Date(VERSAO * 1000).toISOString(), pacote, checksum, apkMinimo: APK_MINIMO, nativo: NATIVO };
         writeFileSync(join(saida, 'versao.json'), JSON.stringify(info, null, 2));
       },
     },
@@ -73,7 +85,7 @@ function pacoteAtualizacao(): Plugin {
 }
 
 export default defineConfig({
-  define: { __VERSAO__: JSON.stringify(VERSAO), __APK_DE_TESTE__: JSON.stringify(APK_DE_TESTE) },
+  define: { __VERSAO__: JSON.stringify(VERSAO), __APK_DE_TESTE__: JSON.stringify(APK_DE_TESTE), __NATIVO__: JSON.stringify(NATIVO) },
   // Caminhos relativos: o app funciona em qualquer endereço (GitHub Pages, servidor próprio).
   base: './',
   plugins: [
@@ -100,7 +112,7 @@ export default defineConfig({
       workbox: {
         // O arquivo principal passou de 2 MB (240 fluidos): sem isto ele ficaria fora do uso sem internet.
         maximumFileSizeToCacheInBytes: 4 * 1024 * 1024,
-        globPatterns: ['**/*.{js,css,html,svg,png,json,woff2}', 'assets/{manifold,vacuometro,relogio}-*.webp', 'assets/{fullgauge,coel,grafico}_*.webp'],
+        globPatterns: ['**/*.{js,css,html,svg,png,json,woff2}', 'assets/{manifold,vacuometro,relogio}-*.webp', 'assets/{fullgauge,coel,grafico}_*.webp', 'assets/{mtz80,condensador,evaporador}-*.webp'],
         // As fotos dos aparelhos do tema New (Dispositivos) também ficam offline: são poucos KB.
         // Fotos e desenhos de ligação das controladoras também ficam offline (aba Diagrama elétrico).
         // versao.json e o pacote do APK ficam fora do cache offline.

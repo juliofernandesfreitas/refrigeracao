@@ -1,0 +1,572 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "Modelo técnico do simulador (versão 1)",
+  "description": "Contrato independente de linguagem (ADR-019). Raízes: #/$defs/modelo (estrutura) e #/$defs/estado (estado).",
+  "$defs": {
+    "id": {
+      "type": "string",
+      "pattern": "^[a-z][a-z0-9_]*(\\.[a-z][a-z0-9_]*)*$"
+    },
+    "idOuNulo": {
+      "anyOf": [
+        {
+          "$ref": "#/$defs/id"
+        },
+        {
+          "type": "null"
+        }
+      ]
+    },
+    "meio": {
+      "enum": [
+        "refrigerante",
+        "oleo",
+        "fluido_do_bulbo",
+        "sinal_eletrico"
+      ]
+    },
+    "fidelidade": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "nivel",
+        "fonte",
+        "hipoteses",
+        "validacao"
+      ],
+      "properties": {
+        "nivel": {
+          "enum": [
+            "ilustrativo",
+            "cinematico",
+            "fisico_simplificado",
+            "quantitativo_validado"
+          ]
+        },
+        "fonte": {
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "hipoteses": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          }
+        },
+        "validacao": {
+          "anyOf": [
+            {
+              "type": "object",
+              "additionalProperties": false,
+              "required": [
+                "referencia",
+                "erro"
+              ],
+              "properties": {
+                "referencia": {
+                  "type": "string",
+                  "minLength": 1
+                },
+                "erro": {
+                  "type": "string",
+                  "minLength": 1
+                }
+              }
+            },
+            {
+              "type": "null"
+            }
+          ]
+        }
+      },
+      "allOf": [
+        {
+          "if": {
+            "properties": {
+              "nivel": {
+                "const": "quantitativo_validado"
+              }
+            }
+          },
+          "then": {
+            "properties": {
+              "fonte": {
+                "type": "string",
+                "minLength": 1
+              },
+              "validacao": {
+                "type": "object"
+              }
+            }
+          }
+        },
+        {
+          "if": {
+            "properties": {
+              "nivel": {
+                "const": "fisico_simplificado"
+              }
+            }
+          },
+          "then": {
+            "properties": {
+              "fonte": {
+                "type": "string",
+                "minLength": 1
+              },
+              "hipoteses": {
+                "minItems": 1
+              }
+            }
+          }
+        }
+      ]
+    },
+    "porta": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "id",
+        "meio",
+        "sentido"
+      ],
+      "properties": {
+        "id": {
+          "$ref": "#/$defs/id"
+        },
+        "meio": {
+          "$ref": "#/$defs/meio"
+        },
+        "sentido": {
+          "enum": [
+            "entrada",
+            "saida",
+            "tomada"
+          ]
+        }
+      }
+    },
+    "peca": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "id",
+        "tipo",
+        "nome",
+        "pai",
+        "portas",
+        "passagens",
+        "apoiadaEm",
+        "fidelidade"
+      ],
+      "properties": {
+        "id": {
+          "$ref": "#/$defs/id"
+        },
+        "tipo": {
+          "$ref": "#/$defs/id"
+        },
+        "nome": {
+          "type": "string",
+          "minLength": 1
+        },
+        "pai": {
+          "$ref": "#/$defs/idOuNulo"
+        },
+        "portas": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/porta"
+          }
+        },
+        "passagens": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": [
+              "de",
+              "para"
+            ],
+            "properties": {
+              "de": {
+                "$ref": "#/$defs/id"
+              },
+              "para": {
+                "$ref": "#/$defs/id"
+              }
+            }
+          }
+        },
+        "apoiadaEm": {
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "fidelidade": {
+          "$ref": "#/$defs/fidelidade"
+        }
+      }
+    },
+    "ponta": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "peca",
+        "porta"
+      ],
+      "properties": {
+        "peca": {
+          "$ref": "#/$defs/id"
+        },
+        "porta": {
+          "$ref": "#/$defs/id"
+        }
+      }
+    },
+    "ligacao": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "id",
+        "tipo",
+        "meio",
+        "de",
+        "para",
+        "linha"
+      ],
+      "properties": {
+        "id": {
+          "type": "string"
+        },
+        "tipo": {
+          "enum": [
+            "tubo",
+            "tomada_pressao",
+            "capilar_sensor",
+            "sinal"
+          ]
+        },
+        "meio": {
+          "$ref": "#/$defs/meio"
+        },
+        "de": {
+          "$ref": "#/$defs/ponta"
+        },
+        "para": {
+          "$ref": "#/$defs/ponta"
+        },
+        "linha": {
+          "enum": [
+            "linha_descarga",
+            "linha_liquido",
+            "linha_bifasica",
+            "linha_succao",
+            null
+          ]
+        }
+      }
+    },
+    "percurso": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "id",
+        "meio",
+        "ligacoes"
+      ],
+      "properties": {
+        "id": {
+          "$ref": "#/$defs/id"
+        },
+        "meio": {
+          "enum": [
+            "refrigerante",
+            "oleo"
+          ]
+        },
+        "ligacoes": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          }
+        }
+      }
+    },
+    "medicao": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "id",
+        "nome",
+        "ligacao",
+        "peca"
+      ],
+      "properties": {
+        "id": {
+          "$ref": "#/$defs/id"
+        },
+        "nome": {
+          "type": "string",
+          "minLength": 1
+        },
+        "ligacao": {
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "peca": {
+          "$ref": "#/$defs/idOuNulo"
+        }
+      }
+    },
+    "circuitos": {
+      "type": "integer",
+      "minimum": 1
+    },
+    "modelo": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "versao",
+        "montagem",
+        "pecas",
+        "ligacoes",
+        "percursos",
+        "medicoes"
+      ],
+      "properties": {
+        "versao": {
+          "const": 1
+        },
+        "montagem": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "compressor",
+            "expansao",
+            "fluidoId",
+            "circuitos"
+          ],
+          "properties": {
+            "compressor": {
+              "type": "object",
+              "additionalProperties": false,
+              "required": [
+                "principio",
+                "construcao"
+              ],
+              "properties": {
+                "principio": {
+                  "type": "string"
+                },
+                "construcao": {
+                  "type": "string"
+                }
+              }
+            },
+            "expansao": {
+              "type": "object",
+              "additionalProperties": false,
+              "required": [
+                "tipo",
+                "orificio",
+                "equalizacao"
+              ],
+              "properties": {
+                "tipo": {
+                  "type": "string"
+                },
+                "orificio": {
+                  "type": [
+                    "string",
+                    "null"
+                  ]
+                },
+                "equalizacao": {
+                  "type": [
+                    "string",
+                    "null"
+                  ]
+                }
+              }
+            },
+            "fluidoId": {
+              "type": "string"
+            },
+            "circuitos": {
+              "type": "object",
+              "additionalProperties": false,
+              "required": [
+                "condensador",
+                "evaporador"
+              ],
+              "properties": {
+                "condensador": {
+                  "$ref": "#/$defs/circuitos"
+                },
+                "evaporador": {
+                  "$ref": "#/$defs/circuitos"
+                }
+              }
+            }
+          }
+        },
+        "pecas": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/peca"
+          }
+        },
+        "ligacoes": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/ligacao"
+          }
+        },
+        "percursos": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/percurso"
+          }
+        },
+        "medicoes": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/medicao"
+          }
+        }
+      }
+    },
+    "elemento": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "id",
+        "alerta",
+        "geada",
+        "padrao"
+      ],
+      "properties": {
+        "id": {
+          "type": "string"
+        },
+        "alerta": {
+          "enum": [
+            "normal",
+            "atencao",
+            "critico"
+          ]
+        },
+        "geada": {
+          "enum": [
+            "nenhuma",
+            "entrada",
+            "total"
+          ]
+        },
+        "padrao": {
+          "enum": [
+            "NORMAL",
+            "FLASH_GAS",
+            "STARVED",
+            "FLOODED",
+            "HUNTING"
+          ]
+        }
+      }
+    },
+    "grandeza": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "id",
+        "valor",
+        "unidade",
+        "origem",
+        "medicao"
+      ],
+      "properties": {
+        "id": {
+          "$ref": "#/$defs/id"
+        },
+        "valor": {
+          "type": "number"
+        },
+        "unidade": {
+          "type": "string",
+          "minLength": 1
+        },
+        "origem": {
+          "enum": [
+            "medido",
+            "tabela_bcct",
+            "calculado_bcct",
+            "suposto"
+          ]
+        },
+        "medicao": {
+          "$ref": "#/$defs/idOuNulo"
+        }
+      }
+    },
+    "estado": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "versao",
+        "cenario",
+        "pecas",
+        "ligacoes",
+        "grandezas",
+        "fidelidade"
+      ],
+      "properties": {
+        "versao": {
+          "const": 1
+        },
+        "cenario": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "id",
+            "semCenario"
+          ],
+          "properties": {
+            "id": {
+              "type": "string"
+            },
+            "semCenario": {
+              "type": "boolean"
+            }
+          }
+        },
+        "pecas": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/elemento"
+          }
+        },
+        "ligacoes": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/elemento"
+          }
+        },
+        "grandezas": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/grandeza"
+          }
+        },
+        "fidelidade": {
+          "$ref": "#/$defs/fidelidade"
+        }
+      }
+    }
+  }
+}

@@ -131,6 +131,7 @@ if(ANDROID)
     target_link_libraries(refrigeracao_sim PRIVATE
         refsim_engine
         android
+        jnigraphics
         log
         dl
     )
@@ -190,4 +191,6 @@ else()
     refsim_gpu_test(vk_engine_surface_test)
     target_compile_definitions(vk_engine_surface_test PRIVATE "REFSIM_TEST_DATA=\"${CMAKE_CURRENT_SOURCE_DIR}/tests/dados\"")
     refsim_gpu_test(vk_engine_recovery_test)
+    refsim_gpu_test(vk_imagem_render_test)
+    refsim_gpu_test(vk_mecanismo_render_test)
 endif()

@@ -3,7 +3,8 @@
  * (forçador de teto) e compressor alternativo semi-hermético em corte, com o mecanismo animado.
  * O estado (ventilador parado, aletas sujas, óleo, descarga quente) vem dos planos do Canvas 2D.
  */
-import { ret, retCentro, type Retangulo } from '../canvas/desenho';
+import { ret, retCentro, type Ponto, type Retangulo } from '../canvas/desenho';
+import { mecanismoAlternativo, type Movimento } from '../../../mecanismos';
 import type { PlanoSerpentina } from '../canvas/SerpentineRenderer';
 import type { PlanoCompressor } from '../canvas/CompressorRenderer';
 import { COR, misturar, type PaletaFluido, type SimulatorColorTokens } from '../canvas/SimulatorColorTokens';
@@ -166,7 +167,10 @@ export function desenharCompressorEmCorte(p: Pintor, plano: PlanoCompressor, t: 
   const m = METAIS[t.tema];
   const eixoY = 0.551, manivela = 0.03, biela = 0.1, meia = 0.031, topo = 0.402;
   const w = PI2 * Math.min(2, plano.frequencia);
-  const cinematica = (marcas: number, fase: number) => ({ marcas, tau: [w, fase] as const, f: [manivela, biela] as const });
+  const mecanismo = mecanismoAlternativo({ manivela, biela });
+  Object.values(mecanismo).forEach((m: Movimento) => p.movimento(m)); // ordem das tabelas na cena: a do mecanismo
+  const anima = (m: Movimento, fase: number, pivo?: Ponto) => ({ ...p.movimento(m, pivo), tau: [w, fase] as const });
+  const parte = (id: string, desenhar: () => void) => p.identificar(`compressor.${id}`, desenhar);
   const borda = plano.descargaQuente ? t.alerta.quente : t.compressor.borda;
   const liquido = paleta.nucleo[COR.LIQUIDO_SUCCAO];
   const descarga = paleta.nucleo[COR.VAPOR_ALTA];
@@ -175,79 +179,102 @@ export function desenharCompressorEmCorte(p: Pintor, plano: PlanoCompressor, t: 
   const oleo = plano.retornoLiquido ? misturar(t.oleo, liquido, 0.42) : t.oleo;
 
   // Pés e carcaça (motor à esquerda, cárter à direita).
-  for (const x of [1.15, 1.37]) p.caixa(ret(x, 0.665, 0.045, 0.02), m.pe, 0.004);
   const motor = ret(1.128, 0.415, 0.122, 0.253), carter = ret(1.232, 0.385, 0.2, 0.283);
-  p.caixa(motor, m.carcaca, 0.03);
-  p.caixa(carter, m.carcaca, 0.02);
-  p.caixa(ret(1.138, 0.425, 0.102, 0.233), m.oco, 0.022);
-  p.caixa(ret(1.24, 0.5, 0.182, 0.158), m.oco, 0.02);
-  p.caixa(motor, borda, 0.03, 0.004);
-  p.caixa(carter, borda, 0.02, 0.004);
-  const alturaOleo = 0.066 * Math.min(1, plano.nivelOleo);
-  p.caixa(ret(1.244, 0.654 - alturaOleo, 0.174, alturaOleo), comAlfa(oleo, 0.85), 0.012);
+  parte('carcaca', () => {
+    for (const x of [1.15, 1.37]) p.caixa(ret(x, 0.665, 0.045, 0.02), m.pe, 0.004);
+    p.caixa(motor, m.carcaca, 0.03);
+    p.caixa(carter, m.carcaca, 0.02);
+    p.caixa(ret(1.138, 0.425, 0.102, 0.233), m.oco, 0.022);
+    p.caixa(ret(1.24, 0.5, 0.182, 0.158), m.oco, 0.02);
+    p.caixa(motor, borda, 0.03, 0.004);
+    p.caixa(carter, borda, 0.02, 0.004);
+  });
+  parte('carter', () => {
+    const alturaOleo = 0.066 * Math.min(1, plano.nivelOleo);
+    p.caixa(ret(1.244, 0.654 - alturaOleo, 0.174, alturaOleo), comAlfa(oleo, 0.85), 0.012);
+  });
 
   // Motor elétrico: estator de cobre e rotor girando.
-  for (const [a, b] of [[0.437, 0.492], [0.61, 0.648]]) {
-    p.caixa(ret(1.15, a, 0.078, b - a), misturar(t.compressor.cobre, '#000000', 0.3), 0.006);
-    for (let x = 1.157; x < 1.226; x += 0.0095) p.linha(x, a + 0.006, x, b - 0.006, 0.0055, t.compressor.cobre);
-    for (const x of [1.15, 1.228]) p.linha(x, a + 0.012, x, b - 0.012, 0.018, t.compressor.cobre);
-  }
-  p.caixa(ret(1.152, 0.499, 0.074, 0.104), m.acoEscuro, 0.008);
-  for (let i = 0; i < 7; i++) {
-    p.linha(1.156, 0.503, 1.222, 0.503, 0.007, m.brilho,
-      { marcas: MARCA.PERCURSO, cor2: [0, 1, 0, 0], tau: [w, i / 7], f: [1.156, 0.599] });
-  }
-  p.linha(1.14, eixoY, 1.415, eixoY, 0.018, m.acoEscuro);
-  p.linha(1.14, eixoY - 0.003, 1.415, eixoY - 0.003, 0.004, comAlfa(m.brilho, 0.7));
-  for (const x of [1.238, 1.406]) p.caixa(ret(x, eixoY - 0.018, 0.016, 0.036), m.aco, 0.003);
+  parte('motor.estator', () => {
+    for (const [a, b] of [[0.437, 0.492], [0.61, 0.648]]) {
+      p.caixa(ret(1.15, a, 0.078, b - a), misturar(t.compressor.cobre, '#000000', 0.3), 0.006);
+      for (let x = 1.157; x < 1.226; x += 0.0095) p.linha(x, a + 0.006, x, b - 0.006, 0.0055, t.compressor.cobre);
+      for (const x of [1.15, 1.228]) p.linha(x, a + 0.012, x, b - 0.012, 0.018, t.compressor.cobre);
+    }
+  });
+  parte('motor.rotor', () => {
+    p.caixa(ret(1.152, 0.499, 0.074, 0.104), m.acoEscuro, 0.008);
+    for (let i = 0; i < 7; i++) {
+      p.linha(1.156, 0.503, 1.222, 0.503, 0.007, m.brilho,
+        { marcas: MARCA.PERCURSO, cor2: [0, 1, 0, 0], tau: [w, i / 7], f: [1.156, 0.599] });
+    }
+  });
+  parte('virabrequim', () => {
+    p.linha(1.14, eixoY, 1.415, eixoY, 0.018, m.acoEscuro);
+    p.linha(1.14, eixoY - 0.003, 1.415, eixoY - 0.003, 0.004, comAlfa(m.brilho, 0.7));
+    for (const x of [1.238, 1.406]) p.caixa(ret(x, eixoY - 0.018, 0.016, 0.036), m.aco, 0.003);
+  });
 
   // Dois cilindros em oposição de fase.
   const cilindros = [[1.29, 0], [1.375, 0.5]] as const;
   const pino = eixoY - manivela;
   for (const [x, fase] of cilindros) {
-    p.caixa(ret(x - meia - 0.007, 0.396, 2 * meia + 0.014, 0.112), m.acoEscuro, 0.003);
-    p.caixa(ret(x - meia, 0.396, 2 * meia, 0.112), m.oco, 0.001);
-    // Gás acima do pistão: a cor vai da sucção à descarga na compressão.
-    p.caixa(ret(x - meia + 0.001, 0.397, 2 * meia - 0.002, topo - 0.396), comAlfa(succao, 0.8), 0.001, 0,
-      { ...cinematica(MARCA.GAS, fase), cor2: corRgba(comAlfa(descarga, 0.95)) });
-    p.circulo({ x, y: pino }, 0.027, m.acoEscuro, 0, cinematica(MARCA.MANIVELA, fase));
-    p.linha(x, pino, x, pino - biela, 0.015, m.biela, cinematica(MARCA.BIELA, fase));
-    p.circulo({ x, y: pino }, 0.0125, m.brilho, 0, cinematica(MARCA.MANIVELA, fase));
-    p.circulo({ x, y: pino }, 0.006, m.furo, 0, cinematica(MARCA.MANIVELA, fase));
-    p.caixa(ret(x - meia + 0.002, topo, 2 * meia - 0.004, 0.036), m.pistao, 0.004, 0, cinematica(MARCA.PISTAO, fase));
-    for (const d of [0.007, 0.014]) {
-      p.linha(x - meia + 0.004, topo + d, x + meia - 0.004, topo + d, 0.0028, m.furo, cinematica(MARCA.PISTAO, fase));
+    parte('cilindro', () => {
+      p.caixa(ret(x - meia - 0.007, 0.396, 2 * meia + 0.014, 0.112), m.acoEscuro, 0.003);
+      p.caixa(ret(x - meia, 0.396, 2 * meia, 0.112), m.oco, 0.001);
+      // Gás acima do pistão: a cor vai da sucção à descarga na compressão.
+      p.caixa(ret(x - meia + 0.001, 0.397, 2 * meia - 0.002, topo - 0.396), comAlfa(succao, 0.8), 0.001, 0,
+        { ...anima(mecanismo.gas, fase), cor2: corRgba(comAlfa(descarga, 0.95)) });
+    });
+    parte('virabrequim', () => p.circulo({ x, y: pino }, 0.027, m.acoEscuro, 0, anima(mecanismo.manivela, fase)));
+    parte('biela', () => p.linha(x, pino, x, pino - biela, 0.015, m.biela, anima(mecanismo.biela, fase)));
+    parte('virabrequim', () => {
+      p.circulo({ x, y: pino }, 0.0125, m.brilho, 0, anima(mecanismo.manivela, fase));
+      p.circulo({ x, y: pino }, 0.006, m.furo, 0, anima(mecanismo.manivela, fase));
+    });
+    parte('pistao', () => {
+      p.caixa(ret(x - meia + 0.002, topo, 2 * meia - 0.004, 0.036), m.pistao, 0.004, 0, anima(mecanismo.pistao, fase));
+      for (const d of [0.007, 0.014]) {
+        p.linha(x - meia + 0.004, topo + d, x + meia - 0.004, topo + d, 0.0028, m.furo, anima(mecanismo.pistao, fase));
+      }
+      p.circulo({ x, y: topo + 0.019 }, 0.0085, m.pe, 0, anima(mecanismo.pistao, fase));
+      p.circulo({ x, y: topo + 0.019 }, 0.004, m.brilho, 0, anima(mecanismo.pistao, fase));
+    });
+  }
+  parte('carter', () => {
+    for (let i = 0; i < 6; i++) {
+      p.circulo({ x: 1.255 + i * 0.03, y: 0.62 }, 0.0035, oleo, 0,
+        { marcas: MARCA.PERCURSO, cor2: [0, 0.55, 0, 0], tau: [w, (i * 0.37) % 1], f: [1.262 + i * 0.03, 0.57] });
     }
-    p.circulo({ x, y: topo + 0.019 }, 0.0085, m.pe, 0, cinematica(MARCA.PISTAO, fase));
-    p.circulo({ x, y: topo + 0.019 }, 0.004, m.brilho, 0, cinematica(MARCA.PISTAO, fase));
-  }
-  for (let i = 0; i < 6; i++) {
-    p.circulo({ x: 1.255 + i * 0.03, y: 0.62 }, 0.0035, oleo, 0,
-      { marcas: MARCA.PERCURSO, cor2: [0, 0.55, 0, 0], tau: [w, (i * 0.37) % 1], f: [1.262 + i * 0.03, 0.57] });
-  }
+  });
 
   // Cabeçote: câmaras de sucção e descarga, placa de válvulas, aletas e parafusos.
   const cabecote = ret(1.244, 0.338, 0.178, 0.054);
-  p.caixa(cabecote, m.cabecote, 0.01);
-  for (const [x] of cilindros) {
-    p.caixa(ret(x - 0.036, 0.347, 0.033, 0.043), misturar(succao, m.oco, 0.45), 0.005);
-    p.caixa(ret(x + 0.003, 0.347, 0.033, 0.043), misturar(descarga, m.oco, 0.35), 0.005);
-  }
-  p.caixa(cabecote, borda, 0.01, 0.004);
-  for (let x = 1.256; x < 1.415; x += 0.017) p.linha(x, 0.322, x, 0.338, 0.006, m.acoEscuro);
-  p.linha(1.24, 0.395, 1.426, 0.395, 0.006, m.aco);
-  for (const x of [1.249, 1.333, 1.417]) p.circulo({ x, y: 0.3405 }, 0.005, m.brilho);
-  for (const [x, fase] of cilindros) {
-    p.linha(x - meia + 0.003, 0.3995, x - 0.004, 0.3995, 0.005, m.valvula,
-      { marcas: MARCA.VALVULA, cor2: [0.03, 0.5, 0.55, 0], tau: [w, fase], f: [x - meia + 0.003, 0.3995] });
-    p.linha(x + 0.004, 0.3905, x + meia - 0.003, 0.3905, 0.005, m.valvula,
-      { marcas: MARCA.VALVULA, cor2: [0.8, 1, -0.6, 0], tau: [w, fase], f: [x + 0.004, 0.3905] });
-    for (let i = 0; i < 4; i++) {
-      p.circulo({ x: x - 0.024 + (i % 2) * 0.012, y: 0.37 }, 0.0048, succao, 0,
-        { marcas: MARCA.PERCURSO, cor2: [0.04 + i * 0.09, 0.32 + i * 0.09, 0, 0], tau: [w, fase], f: [x - 0.018 + (i % 3) * 0.014, 0.45] });
-      p.circulo({ x: x + 0.008 + (i % 2) * 0.014, y: 0.4 }, 0.0042, descarga, 0,
-        { marcas: MARCA.PERCURSO, cor2: [0.8 + i * 0.03, 0.93 + i * 0.02, 0, 0], tau: [w, fase], f: [x + 0.012 + (i % 3) * 0.008, 0.355] });
+  parte('placa_valvulas', () => {
+    p.caixa(cabecote, m.cabecote, 0.01);
+    for (const [x] of cilindros) {
+      p.caixa(ret(x - 0.036, 0.347, 0.033, 0.043), misturar(succao, m.oco, 0.45), 0.005);
+      p.caixa(ret(x + 0.003, 0.347, 0.033, 0.043), misturar(descarga, m.oco, 0.35), 0.005);
     }
+    p.caixa(cabecote, borda, 0.01, 0.004);
+    for (let x = 1.256; x < 1.415; x += 0.017) p.linha(x, 0.322, x, 0.338, 0.006, m.acoEscuro);
+    p.linha(1.24, 0.395, 1.426, 0.395, 0.006, m.aco);
+    for (const x of [1.249, 1.333, 1.417]) p.circulo({ x, y: 0.3405 }, 0.005, m.brilho);
+  });
+  for (const [x, fase] of cilindros) {
+    parte('valvula_succao', () => p.linha(x - meia + 0.003, 0.3995, x - 0.004, 0.3995, 0.005, m.valvula,
+      anima(mecanismo.valvulaSuccao, fase, { x: x - meia + 0.003, y: 0.3995 })));
+    parte('valvula_descarga', () => p.linha(x + 0.004, 0.3905, x + meia - 0.003, 0.3905, 0.005, m.valvula,
+      anima(mecanismo.valvulaDescarga, fase, { x: x + 0.004, y: 0.3905 })));
+    // Partículas de gás atravessando as válvulas.
+    parte('cilindro', () => {
+      for (let i = 0; i < 4; i++) {
+        p.circulo({ x: x - 0.024 + (i % 2) * 0.012, y: 0.37 }, 0.0048, succao, 0,
+          { marcas: MARCA.PERCURSO, cor2: [0.04 + i * 0.09, 0.32 + i * 0.09, 0, 0], tau: [w, fase], f: [x - 0.018 + (i % 3) * 0.014, 0.45] });
+        p.circulo({ x: x + 0.008 + (i % 2) * 0.014, y: 0.4 }, 0.0042, descarga, 0,
+          { marcas: MARCA.PERCURSO, cor2: [0.8 + i * 0.03, 0.93 + i * 0.02, 0, 0], tau: [w, fase], f: [x + 0.012 + (i % 3) * 0.008, 0.355] });
+      }
+    });
   }
 
   // Dutos: a sucção passa pelo motor (arrefece) e sobe ao cabeçote; a descarga sai por cima.
@@ -263,8 +290,9 @@ export function desenharCompressorEmCorte(p: Pintor, plano: PlanoCompressor, t: 
   duto([1.19, 0.425, 1.19, 0.365, 1.246, 0.365], succao);
   duto([1.333, 0.34, 1.333, 0.315, 1.28, 0.315, 1.28, 0.3], descarga);
   // Caixa de bornes e visor de óleo.
-  const bornes = retCentro(1.123, 0.49, 0.022, 0.08);
-  p.peca(bornes, m.pe, borda, 0.004);
-  p.circulo({ x: 1.405, y: 0.636 }, 0.014, oleo);
-  p.circulo({ x: 1.405, y: 0.636 }, 0.014, borda, 0.004);
+  parte('carcaca', () => {
+    p.peca(retCentro(1.123, 0.49, 0.022, 0.08), m.pe, borda, 0.004);
+    p.circulo({ x: 1.405, y: 0.636 }, 0.014, oleo);
+    p.circulo({ x: 1.405, y: 0.636 }, 0.014, borda, 0.004);
+  });
 }

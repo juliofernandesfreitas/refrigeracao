@@ -4,7 +4,7 @@
  */
 import { useEffect, useState } from 'preact/hooks';
 
-export type Tema = 'auto' | 'claro' | 'escuro' | 'clean' | 'clean-escuro' | 'futuro' | 'new';
+export type Tema = 'auto' | 'claro' | 'escuro' | 'clean' | 'clean-escuro' | 'futuro' | 'new' | 'manifold' | 'hud-ciclo' | 'hud-arco' | 'hud-painel';
 
 export interface OpcaoTema {
   id: Tema;
@@ -20,16 +20,42 @@ export const TEMAS: readonly OpcaoTema[] = [
   { id: 'clean-escuro', nome: 'Clean escuro', descricao: 'Preto puro e só o essencial' },
   { id: 'futuro', nome: 'Futuro Neon', descricao: 'Ousado: vidro, brilho ciano e verde-água' },
   { id: 'new', nome: 'New', descricao: 'Modo campo: manômetros em arco, gráficos e barra flutuante' },
+  { id: 'manifold', nome: 'Manifold', descricao: 'Quatro abas embaixo: Início, Medir, Ferramentas e Serviços' },
+  // Visual da Central do PC. Os ids ficam guardados no celular: para trocar o nome, mude só o `nome`.
+  { id: 'hud-ciclo', nome: 'Circuito', descricao: 'Visual da Central do PC: o desenho do ciclo com as leituras' },
+  { id: 'hud-arco', nome: 'Telemetria', descricao: 'Visual da Central do PC: mostradores em arco e gráfico na tela inicial' },
+  { id: 'hud-painel', nome: 'Cabine', descricao: 'Visual da Central do PC: pressões grandes, instrumentos e atalhos' },
+];
+
+/** Qual das três telas iniciais do visual da Central do PC; null nos outros temas. */
+export type Hud = 'ciclo' | 'arco' | 'painel';
+export const hudDoTema = (t: Tema): Hud | null => (t === 'hud-ciclo' ? 'ciclo' : t === 'hud-arco' ? 'arco' : t === 'hud-painel' ? 'painel' : null);
+
+/** Temas com a organização em abas do Manifold (src/ui/manifold/Casca.tsx). */
+export const usaCasca = (t: Tema): boolean => t === 'manifold' || hudDoTema(t) !== null;
+
+/** O Manifold é um tema só, com versão clara e escura; "auto" segue o celular. */
+export type Luz = 'auto' | 'claro' | 'escuro';
+export const LUZES: readonly { id: Luz; nome: string }[] = [
+  { id: 'auto', nome: 'Automático' },
+  { id: 'claro', nome: 'Claro' },
+  { id: 'escuro', nome: 'Escuro' },
 ];
 
 const CHAVE = 'refrigeracao.tema.v1';
+const CHAVE_LUZ = 'refrigeracao.manifold-luz.v1';
+const CHAVE_LUZ_HUD = 'refrigeracao.hud-luz.v1';
 
 export function lerTema(guardado: string | null): Tema {
   return TEMAS.some((t) => t.id === guardado) ? (guardado as Tema) : 'auto';
 }
 
-/** Atributos do <html> para cada tema: data-theme (cores) e data-visual (menos informação). */
-export function atributosDoTema(t: Tema): { theme: 'light' | 'dark' | null; visual: 'clean' | 'futuro' | 'new' | null } {
+export function lerLuz(guardado: string | null): Luz {
+  return LUZES.some((l) => l.id === guardado) ? (guardado as Luz) : 'auto';
+}
+
+/** Atributos do <html> para cada tema: data-theme (cores) e data-visual (menos informação). `luz` só vale no Manifold. */
+export function atributosDoTema(t: Tema, luz: Luz = 'auto'): { theme: 'light' | 'dark' | null; visual: 'clean' | 'futuro' | 'new' | 'manifold' | null } {
   switch (t) {
     case 'claro': return { theme: 'light', visual: null };
     case 'escuro': return { theme: 'dark', visual: null };
@@ -37,12 +63,22 @@ export function atributosDoTema(t: Tema): { theme: 'light' | 'dark' | null; visu
     case 'clean-escuro': return { theme: 'dark', visual: 'clean' };
     case 'futuro': return { theme: 'dark', visual: 'futuro' };
     case 'new': return { theme: 'dark', visual: 'new' };
+    case 'manifold': case 'hud-ciclo': case 'hud-arco': case 'hud-painel': return { theme: luz === 'claro' ? 'light' : luz === 'escuro' ? 'dark' : null, visual: 'manifold' };
     default: return { theme: null, visual: null };
   }
 }
 
 function carregar(): Tema {
   try { return lerTema(localStorage.getItem(CHAVE)); } catch { return 'auto'; }
+}
+
+/** Os temas da Central nascem no escuro, como ela; o Manifold segue o celular. A escolha de cada um é guardada à parte. */
+function carregarLuz(t: Tema): Luz {
+  const hud = hudDoTema(t) !== null;
+  try {
+    const guardado = localStorage.getItem(hud ? CHAVE_LUZ_HUD : CHAVE_LUZ);
+    return hud && guardado === null ? 'escuro' : lerLuz(guardado);
+  } catch { return hud ? 'escuro' : 'auto'; }
 }
 
 /** Tema aplicado agora (para as telas que mudam de estrutura no tema New). */
@@ -52,14 +88,18 @@ const ouvintes = new Set<(t: Tema) => void>();
 export function aplicarTema(t: Tema): void {
   if (aplicado !== t) { aplicado = t; ouvintes.forEach((f) => f(t)); }
   const raiz = document.documentElement;
-  const { theme, visual } = atributosDoTema(t);
+  const { theme, visual } = atributosDoTema(t, carregarLuz(t));
+  const hud = hudDoTema(t);
+  if (hud) raiz.dataset.hud = hud; else delete raiz.dataset.hud;
   if (theme) raiz.dataset.theme = theme; else delete raiz.dataset.theme;
   if (visual) raiz.dataset.visual = visual; else delete raiz.dataset.visual;
   // Barra de status do celular acompanha o painel do topo.
   const cor = visual === 'new' ? '#090D13' : visual === 'futuro' ? '#05070F' : theme === 'dark' ? '#000000' : visual === 'clean' ? '#FFFFFF' : theme === 'light' ? '#0F2336' : null;
   document.querySelectorAll<HTMLMetaElement>('meta[name="theme-color"]').forEach((m) => {
     if (!m.dataset.original) m.dataset.original = m.content;
-    m.content = cor ?? m.dataset.original;
+    // Manifold: o topo é da cor do fundo; no automático cada <meta> já vale para o seu lado (claro ou escuro).
+    const doManifold = visual === 'manifold' ? ((theme ?? (m.media.includes('dark') ? 'dark' : 'light')) === 'dark' ? '#000000' : '#FFFFFF') : null;
+    m.content = doManifold ?? cor ?? m.dataset.original;
   });
 }
 
@@ -74,6 +114,16 @@ export function useTema(): [Tema, (t: Tema) => void] {
   }, [t]);
   // Aplica já na troca: as telas do New leem o tema no mesmo quadro, sem piscar o desenho antigo.
   return [t, (n: Tema) => { aplicarTema(n); setT(n); }];
+}
+
+/** Claro, escuro ou automático do tema em uso (Manifold e os da Central). */
+export function useLuz(): [Luz, (l: Luz) => void] {
+  const [, redesenhar] = useState(0);
+  return [carregarLuz(aplicado), (n) => {
+    try { localStorage.setItem(hudDoTema(aplicado) ? CHAVE_LUZ_HUD : CHAVE_LUZ, n); } catch { /* sem armazenamento: fica no automático */ }
+    aplicarTema(aplicado);
+    redesenhar((x) => x + 1);
+  }];
 }
 
 /** O tema New está ligado? Muda junto com a troca de tema (as telas do New têm outra estrutura). */

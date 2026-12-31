@@ -219,9 +219,9 @@ private fun Dica(texto: String) {
 private fun Painel() {
     val c = LocalContexto.current
     Tela("Pressões") {
-        Grande("LP · baixa", F.um(c.m?.pBaixa), "psi", Azul, aoTocar = { c.acoes.irPara(Pagina.Manifold) })
+        Grande("LP · baixa", c.pressao(c.m?.pBaixa), "psi", Azul, aoTocar = { c.acoes.irPara(Pagina.Manifold) })
         Esp(1.2f)
-        Grande("HP · alta", F.um(c.m?.pAlta), "psi", Vermelho, aoTocar = { c.acoes.irPara(Pagina.Manifold) })
+        Grande("HP · alta", c.pressao(c.m?.pAlta), "psi", Vermelho, aoTocar = { c.acoes.irPara(Pagina.Manifold) })
         Dica("mais abaixo")
         Detalhe("Vácuo", F.micron(c.micron) + " µ", Verde)
         Detalhe("Fluido", c.fluido)
@@ -237,9 +237,9 @@ private fun Manifold() {
     val c = LocalContexto.current
     val m = c.m
     Tela("Manifold ${c.fluido}") {
-        Grande("LP · baixa", F.um(m?.pBaixa), "psi", Azul, tamanho = 15f, embaixo = "Evap. ${F.temp(m?.satBaixa)}")
+        Grande("LP · baixa", c.pressao(m?.pBaixa), "psi", Azul, tamanho = 15f, embaixo = "Evap. ${F.temp(m?.satBaixa)}")
         Esp(0.6f)
-        Grande("HP · alta", F.um(m?.pAlta), "psi", Vermelho, tamanho = 15f, embaixo = "Cond. ${F.temp(m?.satAlta)}")
+        Grande("HP · alta", c.pressao(m?.pAlta), "psi", Vermelho, tamanho = 15f, embaixo = "Cond. ${F.temp(m?.satAlta)}")
         Dica("mais abaixo")
         Detalhe("Bateria manifold", m?.bateria?.let { "$it%" } ?: "--")
         Detalhe("Conexão", c.textoConexao, if (c.ligado) Verde else Ambar)
@@ -294,8 +294,8 @@ private fun Estanqueidade() {
         Esp(1.2f)
         BotoesTeste(rodando, { t.alternar(c.agora); Unit }, { t.zerar() })
         Dica("detalhes")
-        Detalhe("Pressão inicial", F.um(t.p0) + " psi")
-        Detalhe("Pressão atual", F.um(t.atual()) + " psi")
+        Detalhe("Pressão inicial", c.pressao(t.p0) + " psi")
+        Detalhe("Pressão atual", c.pressao(t.atual()) + " psi")
         Detalhe("Limite de queda", F.um(t.limite) + " psi")
         Detalhe("Lado", if (t.canal.name == "LP") "LP (baixa)" else "HP (alta)", corLado)
         BotaoTexto("Ajustar teste") { c.acoes.abrir(Sobreposta.AjustesTestes) }
@@ -365,6 +365,7 @@ private fun Sistema() {
     Tela("Sistema") {
         LinhaSistema("Tema", TemaId.de(aj.tema).nome) { c.acoes.abrir(Sobreposta.Temas) }
         LinhaSistema("Fluido", c.fluido) { c.acoes.abrir(Sobreposta.Fluido) }
+        LinhaChave("Casa decimal", aj.casaDecimal) { aj.casaDecimal = it }
         LinhaChave("Alertas", aj.alertasAtivos) { aj.alertasAtivos = it }
         LinhaSistema("Limites", "Ajustar") { c.acoes.abrir(Sobreposta.Limites) }
         LinhaSistema("Testes", "Ajustar") { c.acoes.abrir(Sobreposta.AjustesTestes) }
@@ -412,8 +413,8 @@ private fun Resumo() {
     val m = c.m
     Tela("Resumo") {
         Row(Modifier.cabeNaTela(), horizontalArrangement = Arrangement.spacedBy(2f.cw)) {
-            Celula("LP", F.um(m?.pBaixa), Azul)
-            Celula("HP", F.um(m?.pAlta), Vermelho)
+            Celula("LP", c.pressao(m?.pBaixa), Azul)
+            Celula("HP", c.pressao(m?.pAlta), Vermelho)
         }
         Esp(2f)
         Row(Modifier.cabeNaTela(), horizontalArrangement = Arrangement.spacedBy(2f.cw)) {
@@ -449,11 +450,11 @@ private fun Mostrador() {
             Row(horizontalArrangement = Arrangement.spacedBy(5f.cw), verticalAlignment = Alignment.CenterVertically) {
                 Column(horizontalAlignment = Alignment.CenterHorizontally) {
                     T("LP", 5.2f, cor = Azul, peso = FontWeight.Bold)
-                    T(F.inteiro(m?.pBaixa), 9f, peso = FontWeight.Bold)
+                    T(c.pressao(m?.pBaixa), 9f, peso = FontWeight.Bold)
                 }
                 Column(horizontalAlignment = Alignment.CenterHorizontally) {
                     T("HP", 5.2f, cor = Vermelho, peso = FontWeight.Bold)
-                    T(F.inteiro(m?.pAlta), 9f, peso = FontWeight.Bold)
+                    T(c.pressao(m?.pAlta), 9f, peso = FontWeight.Bold)
                 }
             }
             Esp(1f)

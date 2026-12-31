@@ -126,6 +126,9 @@ body.digitando .tela { padding-bottom: 40vh; }
 .atualizacoes-acoes .botao { flex: 1; }
 .atualizacoes .botao:disabled { opacity: 0.6; }
 .atualizacoes .linha-auto { border-top: 1px solid var(--cor-divisoria); border-bottom: 1px solid var(--cor-divisoria); }
+.baixar-apk { display: flex; flex-direction: column; gap: var(--e2); }
+.baixar-apk-passos { padding-left: 1.3em; list-style: decimal; }
+.baixar-apk-passos li + li { margin-top: var(--e1); }
 .atualizacoes-estado.nova { color: var(--cor-ok-forte); font-weight: var(--fw-forte); }
 
 /* ---------- Foto do manifold ---------- */

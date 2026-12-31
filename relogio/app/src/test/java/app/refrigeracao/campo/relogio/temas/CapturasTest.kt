@@ -22,7 +22,7 @@ import org.robolectric.annotation.Config
 import org.robolectric.annotation.GraphicsMode
 
 /**
- * Fotos das 110 telas (10 temas × 11 páginas) no Galaxy Watch 7 de 44 mm (480×480 px, 240 dp), com o
+ * Fotos das telas de todos os temas no Galaxy Watch 7 de 44 mm (480×480 px, 240 dp), com o
  * cenário fixo de [Cenario]. Saem em app/build/capturas/<tema>/<nn-pagina>.png.
  */
 @RunWith(AndroidJUnit4::class)
@@ -36,16 +36,16 @@ open class CapturasTest {
     open val nivel = 0
 
     protected fun tema(t: TemaId) {
-        val base = if (t == TemaId.ORIGINAL) Cenario.original else Cenario.novos
+        val base = if (t == TemaId.ORIGINAL || t.visual) Cenario.original else Cenario.novos
         val mon = Cenario.monitor(base, t)
         val c = Contexto(mon, mon.ultima!!, Cenario.agora, ligado = true, demo = false, bateriaRelogio = 78, tela44 = tela44)
-        Pagina.entries.forEach { p ->
-            captureRoboImage("$pasta/${t.name.lowercase()}/${"%02d".format(p.ordinal + 1)}-${p.name.lowercase()}.png") {
+        t.paginas.forEachIndexed { i, p ->
+            captureRoboImage("$pasta/${t.name.lowercase()}/${"%02d".format(i + 1)}-${p.name.lowercase()}.png") {
                 TemaRelogio {
                     CompositionLocalProvider(LocalContexto provides c, app.refrigeracao.campo.relogio.tema.LocalNivelTexto provides nivel) {
                         Box(Modifier.fillMaxSize()) {
                             PaginaDoTema(t, p)
-                            AcabamentoDoTema(t, p.ordinal)
+                            AcabamentoDoTema(t, p)
                         }
                     }
                 }
@@ -55,6 +55,10 @@ open class CapturasTest {
 
     @Test fun original() = tema(TemaId.ORIGINAL)
     @Test fun leitura() = tema(TemaId.LEITURA)
+    @Test fun aro() = tema(TemaId.ARO)
+    @Test fun cheia() = tema(TemaId.CHEIA)
+    @Test fun ciclo() = tema(TemaId.CICLO)
+    @Test fun manometro() = tema(TemaId.MANOMETRO)
     @Test fun samsung01() = tema(TemaId.SAMSUNG_01)
     @Test fun samsung02() = tema(TemaId.SAMSUNG_02)
     @Test fun samsung03() = tema(TemaId.SAMSUNG_03)
@@ -65,14 +69,14 @@ open class CapturasTest {
     @Test fun garmin05() = tema(TemaId.GARMIN_05)
 }
 
-/** As mesmas 110 telas no Galaxy Watch 7 de 40 mm (432×432 px, 216 dp). */
+/** As mesmas telas no Galaxy Watch 7 de 40 mm (432×432 px, 216 dp). */
 @Config(sdk = [35], qualifiers = "w216dp-h216dp-round-xhdpi")
 class Capturas40mmTest : CapturasTest() {
     override val pasta = "build/capturas-40mm"
     override val tela44 = false
 }
 
-/** As 110 telas em 44 mm com o texto no tamanho Máximo (Sistema → Tamanho do texto). */
+/** As telas em 44 mm com o texto no tamanho Máximo (Sistema → Tamanho do texto). */
 @Config(sdk = [35], qualifiers = "w240dp-h240dp-round-xhdpi")
 class CapturasMaximoTest : CapturasTest() {
     override val pasta = "build/capturas-maximo"
@@ -87,7 +91,7 @@ class CapturasCelularTest {
     private val agora = Cenario.agora
 
     private fun monitor(t: TemaId, estado: EstadoTeste): Monitor {
-        val mon = Cenario.monitor(if (t == TemaId.ORIGINAL) Cenario.original else Cenario.novos, t)
+        val mon = Cenario.monitor(if (t == TemaId.ORIGINAL || t.visual) Cenario.original else Cenario.novos, t)
         val ultima = mon.ultima!!
         mon.receberDoCelular(ultima, agora) // sai da demonstração
         fun sit(ms: Long, a: Double, b: Double) = SituacaoCelular(estado, agora - ms, ms, a, b, false, 94_000L)
@@ -104,7 +108,7 @@ class CapturasCelularTest {
         captureRoboImage("build/capturas-celular/${t.name.lowercase()}-$nome.png") {
             TemaRelogio {
                 CompositionLocalProvider(LocalContexto provides c, LocalEstilo provides Estilos.de(t)) {
-                    Box(Modifier.fillMaxSize()) { PaginaDoTema(t, p); AcabamentoDoTema(t, p.ordinal); AvisoComando(Modifier.align(Alignment.Center)) }
+                    Box(Modifier.fillMaxSize()) { PaginaDoTema(t, p); AcabamentoDoTema(t, p); AvisoComando(Modifier.align(Alignment.Center)) }
                 }
             }
         }
@@ -113,7 +117,7 @@ class CapturasCelularTest {
     private fun tema(t: TemaId) {
         val falta = monitor(t, EstadoTeste.Inconclusivo)
         listOf(Pagina.Estanqueidade, Pagina.Vacuometro).forEach { foto("falta-${it.name.lowercase()}", t, falta, true, it) }
-        listOf(Pagina.Estanqueidade, Pagina.Painel, Pagina.Tile, Pagina.Mostrador).forEach { foto("semsinal-${it.name.lowercase()}", t, monitor(t, EstadoTeste.Rodando), false, it) }
+        listOf(Pagina.Estanqueidade, Pagina.Painel, Pagina.Tile, Pagina.Mostrador).filter { it in t.paginas }.forEach { foto("semsinal-${it.name.lowercase()}", t, monitor(t, EstadoTeste.Rodando), false, it) }
         foto("avisos-desligados", t, falta, true, Pagina.Alertas)
         val mudo = monitor(t, EstadoTeste.Pronto).apply { envia = EnviaComando { } }
         mudo.estanqueidade.alternar(agora); mudo.tique(agora + 8_000)
@@ -122,12 +126,16 @@ class CapturasCelularTest {
 
     @Test fun original() = tema(TemaId.ORIGINAL)
     @Test fun leitura() = tema(TemaId.LEITURA)
+    @Test fun aro() = tema(TemaId.ARO)
+    @Test fun cheia() = tema(TemaId.CHEIA)
+    @Test fun ciclo() = tema(TemaId.CICLO)
+    @Test fun manometro() = tema(TemaId.MANOMETRO)
     @Test fun samsung01() = tema(TemaId.SAMSUNG_01)
     @Test fun garmin01() = tema(TemaId.GARMIN_01)
-    @Test fun outros() = TemaId.entries.forEach { t -> foto("semsinal-mostrador", t, monitor(t, EstadoTeste.Rodando), false, Pagina.Mostrador); foto("falta-vacuometro", t, monitor(t, EstadoTeste.Inconclusivo), true, Pagina.Vacuometro); foto("falta-estanqueidade", t, monitor(t, EstadoTeste.Inconclusivo), true, Pagina.Estanqueidade) }
+    @Test fun outros() = TemaId.entries.filterNot { it.visual }.forEach { t -> foto("semsinal-mostrador", t, monitor(t, EstadoTeste.Rodando), false, Pagina.Mostrador); foto("falta-vacuometro", t, monitor(t, EstadoTeste.Inconclusivo), true, Pagina.Vacuometro); foto("falta-estanqueidade", t, monitor(t, EstadoTeste.Inconclusivo), true, Pagina.Estanqueidade) }
 }
 
-/** Página do alicate: as cinco medições e os casos especiais, nos dez temas, em 40 mm (a tela mais apertada). */
+/** Página do alicate: as cinco medições e os casos especiais, em todos os tipos de desenho, em 40 mm (a tela mais apertada). */
 @RunWith(AndroidJUnit4::class)
 @GraphicsMode(GraphicsMode.Mode.NATIVE)
 @Config(sdk = [35], qualifiers = "w216dp-h216dp-round-xhdpi")
@@ -153,7 +161,7 @@ class CapturasAlicateTest {
         captureRoboImage("build/capturas-alicate/${t.name.lowercase()}-$nome.png") {
             TemaRelogio {
                 CompositionLocalProvider(LocalContexto provides c) {
-                    Box(Modifier.fillMaxSize()) { PaginaDoTema(t, Pagina.Alicate); AcabamentoDoTema(t, Pagina.Alicate.ordinal) }
+                    Box(Modifier.fillMaxSize()) { PaginaDoTema(t, Pagina.Alicate); AcabamentoDoTema(t, Pagina.Alicate) }
                 }
             }
         }
@@ -163,6 +171,10 @@ class CapturasAlicateTest {
 
     @Test fun original() = tema(TemaId.ORIGINAL)
     @Test fun leitura() = tema(TemaId.LEITURA)
+    @Test fun aro() = tema(TemaId.ARO)
+    @Test fun cheia() = tema(TemaId.CHEIA)
+    @Test fun ciclo() = tema(TemaId.CICLO)
+    @Test fun manometro() = tema(TemaId.MANOMETRO)
     @Test fun samsung01() = tema(TemaId.SAMSUNG_01)
     @Test fun garmin01() = tema(TemaId.GARMIN_01)
 }

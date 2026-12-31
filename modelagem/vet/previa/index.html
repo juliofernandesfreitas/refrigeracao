@@ -1,0 +1,104 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<title>Válvula de expansão TE2</title>
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="claude:search" content="Prévia interativa de uma válvula de expansão termostática com bulbo, capilar e equalização externa, para o simulador de refrigeração. Três propostas de vista, corte em movimento e controles de bulbo, pressão e mola.">
+<style>
+:root{--bg:#f3f5f8;--sup:#fff;--tx:#141a24;--tx2:#4b5768;--li:#d3dae4;--ac:#1656c4;--ac-tx:#fff;--foco:#0b62d6;--carga:#b3208f;--eq:#1a6fd0;--mola:#66728a;color-scheme:light dark}
+@media (prefers-color-scheme:dark){:root{--bg:#0b0f16;--sup:#151b26;--tx:#eef2f8;--tx2:#a6b2c4;--li:#2b3546;--ac:#2f6fe0;--foco:#6db0ff;--carga:#e557c0;--eq:#4c9dff;--mola:#9aa7bd}}
+:root[data-theme=light]{color-scheme:light;--bg:#f3f5f8;--sup:#fff;--tx:#141a24;--tx2:#4b5768;--li:#d3dae4;--ac:#1656c4;--foco:#0b62d6;--carga:#b3208f;--eq:#1a6fd0;--mola:#66728a}
+:root[data-theme=dark]{color-scheme:dark;--bg:#0b0f16;--sup:#151b26;--tx:#eef2f8;--tx2:#a6b2c4;--li:#2b3546;--ac:#2f6fe0;--foco:#6db0ff;--carga:#e557c0;--eq:#4c9dff;--mola:#9aa7bd}
+*{box-sizing:border-box;min-width:0}
+[hidden]{display:none!important}
+body{margin:0;background:var(--bg);color:var(--tx);font:16px/1.5 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif}
+main{max-width:1240px;margin:auto;padding:12px 16px 48px}
+h1{font-size:1.5rem;line-height:1.15;margin:.3rem 0 .7rem;text-wrap:balance}
+h2{font-size:1.15rem;margin:0 0 .5rem}
+p{margin:.35rem 0;max-width:70ch}
+button,input{font:inherit;color:inherit}
+button{min-height:44px;padding:8px 14px;border:1px solid var(--li);border-radius:10px;background:var(--sup);cursor:pointer}
+button[aria-pressed=true]{background:var(--ac);border-color:var(--ac);color:var(--ac-tx);font-weight:600}
+:focus-visible{outline:3px solid var(--foco);outline-offset:2px}
+.fila{display:flex;flex-wrap:wrap;gap:8px}
+#palco{position:relative;height:min(64vh,680px);min-height:330px;border-radius:14px;overflow:hidden;background:#0a0f18;margin-top:10px}
+#palco canvas{position:absolute;inset:0;width:100%;height:100%;display:block}
+#sobre{touch-action:none;cursor:grab}
+#cam,#vista{position:absolute;display:flex;gap:6px}
+#cam{right:10px;top:10px;flex-direction:column}
+#vista{left:10px;right:10px;bottom:10px;flex-wrap:wrap}
+#cam button,#vista button{background:rgba(16,22,33,.86);color:#eef2f8;border-color:#3a475c;padding:8px 12px}
+#cam button{min-width:44px}
+#vista button[aria-pressed=true]{background:#eef2f8;color:#10151e}
+#oque{margin:8px 0 14px;color:var(--tx2)}
+.grade{display:grid;gap:14px;grid-template-columns:repeat(auto-fit,minmax(min(100%,340px),1fr));align-items:start}
+.painel{background:var(--sup);border:1px solid var(--li);border-radius:14px;padding:14px 16px}
+.campo{margin:12px 0}
+.campo label{display:flex;justify-content:space-between;gap:10px;font-weight:600}
+.campo output{font-weight:400;color:var(--tx2);text-align:right}
+input[type=range]{width:100%;height:44px;margin:0;accent-color:var(--ac)}
+.forca{display:grid;grid-template-columns:6.2em 1fr;gap:6px 10px;align-items:center;margin:.6rem 0}
+.trilho{display:flex;height:26px;border-radius:6px;overflow:hidden;background:color-mix(in srgb,var(--li) 55%,transparent)}
+.trilho i{display:block;height:100%}
+.ch{display:flex;flex-wrap:wrap;gap:4px 16px;color:var(--tx2);font-size:.93rem}
+.ch i{display:inline-block;width:.8em;height:.8em;border-radius:3px;margin-right:.4em}
+#abre{font-size:1.25rem;font-weight:650}
+dl{margin:.4rem 0 0;display:grid;grid-template-columns:auto 1fr;gap:4px 12px}
+dt{color:var(--tx2)}dd{margin:0}
+table{border-collapse:collapse;width:100%}
+th,td{text-align:left;vertical-align:top;padding:7px 12px 7px 0;border-bottom:1px solid var(--li)}
+th{font-weight:600}
+section{margin-top:26px}
+.nota{color:var(--tx2);font-size:.93rem}
+#erro{position:absolute;inset:0;display:grid;place-items:center;color:#eef2f8;padding:20px;text-align:center}
+@media (max-height:480px) and (orientation:landscape){#palco{height:84vh;min-height:240px}}
+</style>
+</head>
+<body>
+<main>
+<h1>Válvula de expansão, bulbo e equalização</h1>
+<div class="fila" id="props" role="group" aria-label="Proposta de vista"></div>
+<div id="palco">
+<canvas id="gl"></canvas><canvas id="sobre" tabindex="0" role="img" aria-label="Válvula de expansão ligada ao evaporador, com bulbo na sucção e linha de equalização. Arraste para mover, use dois dedos ou a roda para aproximar, toque numa peça para identificá-la."></canvas>
+<div id="vista" role="group" aria-label="Aproximar"></div>
+<div id="cam"><button id="mais" aria-label="Aproximar">+</button><button id="menos" aria-label="Afastar">−</button><button id="pausa" aria-label="Pausar">❚❚</button></div>
+<div id="erro">Carregando as imagens…</div>
+</div>
+<p id="oque"></p>
+<div class="grade">
+<div class="painel">
+<h2>Situação</h2>
+<div class="fila" id="casos" role="group" aria-label="Situação"></div>
+<p id="caso" aria-live="polite"></p>
+<div class="campo"><label for="T">Temperatura do bulbo <output id="o-T"></output></label><input type="range" id="T" min="0" max="100"></div>
+<div class="campo"><label for="E">Pressão na saída do evaporador <output id="o-E"></output></label><input type="range" id="E" min="0" max="100"></div>
+<div class="campo"><label for="M">Aperto da mola <output id="o-M"></output></label><input type="range" id="M" min="0" max="100"></div>
+</div>
+<div class="painel">
+<h2>Equilíbrio no diafragma</h2>
+<p id="abre" aria-live="polite"></p>
+<div class="forca"><span>Abre</span><div class="trilho" id="f-abre"></div><span>Fecha</span><div class="trilho" id="f-fecha"></div></div>
+<div class="ch"><span><i style="background:var(--carga)"></i>Carga do bulbo</span><span><i style="background:var(--eq)"></i>Equalização</span><span><i style="background:var(--mola)"></i>Mola</span><span><i style="background:var(--tx)"></i>Apoio na sede ou no batente</span></div>
+<p class="nota">Barras sem unidade. Mostram o sentido do equilíbrio, não valores medidos.</p>
+<div class="fila"><button id="nomes" aria-pressed="false">Mostrar nomes</button><button id="setas" aria-pressed="true">Setas de força</button></div>
+</div>
+<div class="painel" id="ficha" aria-live="polite"><h2>Peça</h2><p>Toque numa peça do desenho para saber o nome, a função e de onde vieram as medidas.</p></div>
+</div>
+<section>
+<h2>O que é fiel e o que é só desenho</h2>
+<table><tbody>
+<tr><th>Medidas externas</th><td>Cotas da ficha do fabricante: 30 e 35 mm na vertical, 35 e 54 mm na horizontal, bulbo de 50 × 14,5 mm.</td></tr>
+<tr><th>Interior</th><td>Medido por mim no corte em escala da ficha. Sede, agulha e curso não estão cotados: são propostas.</td></tr>
+<tr><th>Movimento das peças</th><td>Cinemático. Diafragma, haste, agulha e molas andam juntos e na ordem certa.</td></tr>
+<tr><th>Abertura</th><td>Qualitativa. O sentido de cada força está certo, mas faltam área do diafragma, rigidez da mola e curva da carga para calcular.</td></tr>
+<tr><th>Escoamento</th><td>Ilustrativo. O caminho segue as passagens do corte. Não há vazão, pressão nem título calculados.</td></tr>
+<tr><th>Evaporador</th><td>Reduzido e fora de escala, só para ligar a válvula ao bulbo.</td></tr>
+<tr><th>Atraso do bulbo</th><td>O bulbo responde devagar na tela. O tempo é ilustrativo.</td></tr>
+</tbody></table>
+<p class="nota">Referência: Danfoss TE2 068Z3445, ficha AI556829249127en-000101. Desenho próprio, sem vínculo com o fabricante nem aprovação dele.</p>
+</section>
+</main>
+<script src="cena.js"></script>
+</body>
+</html>

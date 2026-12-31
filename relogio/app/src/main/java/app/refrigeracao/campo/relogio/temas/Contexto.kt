@@ -1,13 +1,14 @@
 package app.refrigeracao.campo.relogio.temas
 
 import androidx.compose.runtime.staticCompositionLocalOf
+import app.refrigeracao.campo.relogio.dados.Formato
 import app.refrigeracao.campo.relogio.dados.Leituras
 import app.refrigeracao.campo.relogio.dados.Manifold
 import app.refrigeracao.campo.relogio.monitor.Monitor
 import java.util.Calendar
 import java.util.Locale
 
-/** As 11 páginas de cada tema, na ordem do pager. */
+/** As páginas do app. Cada tema diz quais usa e em que ordem ([paginas]). */
 enum class Pagina(val titulo: String) {
     Painel("Painel"), Manifold("Manifold"), Manifold02("Manifold 02"), Temperaturas("Temperaturas"), Alicate("Alicate"),
     Estanqueidade("Estanqueidade"), Vacuometro("Vacuômetro"), Alertas("Alertas"),
@@ -57,6 +58,8 @@ class Contexto(
         else -> "Sem sinal"
     }
     val economia: Boolean get() = monitor.ajustes.economia || miniatura
+    /** Pressão no formato escolhido nos ajustes. */
+    fun pressao(psi: Double?): String = Formato.pressao(psi, monitor.ajustes.casaDecimal)
 
     /** Mesmo estado, desenhado como miniatura (gerenciador de temas): sem toque e sem animação. */
     fun miniatura(): Contexto = Contexto(monitor, leituras, agora, ligado, demo, bateriaRelogio, Acoes(), tela44, miniatura = true, idade = idade, avisosLigados = avisosLigados)
