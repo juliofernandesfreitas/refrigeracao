@@ -4,7 +4,7 @@ Estado em 2026-12-31. Branch `claude/sharp-archimedes-8l4u9c`, PR 204 em rascunh
 
 ## O que entrou
 
-O tema **Modos** é a 12ª opção em Ajustes › Aparência. Os 11 temas anteriores continuam iguais.
+O tema **Modos** é a 12ª opção em Ajustes › Aparência.  Desde a 0.1.214, cada modo tem o próprio botão na lista, no grupo "Modos de medir" (`EscolhaTema.tsx`); por dentro continua sendo um tema só. Os 11 temas anteriores continuam iguais.
 
 | Modo | Versões | Arquivos |
 |---|---|---|

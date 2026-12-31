@@ -1,5 +1,5 @@
 import type { Tema } from '../tema';
-import { TEMAS } from '../tema';
+import { nomeDoTema } from '../tema';
 import { useState } from 'preact/hooks';
 import { SecaoMenu, ItemMenu, LinhaMenu } from '../comp/Menu';
 import { Chave } from '../comp/Chave';
@@ -68,7 +68,7 @@ export function Ajustes({ tema, estiloBarra, avisoAtualizacao, equipamento, unid
       </SecaoMenu>
 
       <SecaoMenu titulo="Aparência" id="ajustes-aparencia">
-        <ItemMenu icone="sol" titulo={SUBTELAS.aparencia} sub="Tema, cabeçalho, contorno e taxa da tela" valor={TEMAS.find((t) => t.id === tema)?.nome} aoTocar={() => abrir('aparencia')} />
+        <ItemMenu icone="sol" titulo={SUBTELAS.aparencia} sub="Tema, cabeçalho, contorno e taxa da tela" valor={nomeDoTema(tema)} aoTocar={() => abrir('aparencia')} />
         <ItemMenu icone="barra" titulo={SUBTELAS.barra} sub="Como a barra de baixo anima" valor={ESTILOS_BARRA.find((e) => e.id === estiloBarra)?.nome} aoTocar={() => abrir('barra')} />
       </SecaoMenu>
 
@@ -99,7 +99,7 @@ export function Ajustes({ tema, estiloBarra, avisoAtualizacao, equipamento, unid
         <ItemMenu icone="info" titulo={SUBTELAS.sobre} sub="Onde roda, referências e avisos" aoTocar={() => abrir('sobre')} />
       </SecaoMenu>
 
-      <p class="rodape">{TEMAS.find((t) => t.id === tema)?.nome} · Funciona sem internet</p>
+      <p class="rodape">{nomeDoTema(tema)} · Funciona sem internet</p>
     </>
   );
 }
