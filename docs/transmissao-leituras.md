@@ -30,8 +30,9 @@ fechada e não há APK. O relógio está fora do escopo.
 - **Quem transmite:** só a conta anônima que estiver em `tecnicos/{conta}: true`, cadastrada à mão no console. O app mostra a conta
   quando ela é recusada. Limpar os dados do app cria outra conta.
 - **O que vai:** só leituras e gás. Sem cliente, endereço, localização nem identificação dos aparelhos. Pressão em psi.
-- **Um arquivo de regras para o banco inteiro.** Publicar regras troca todas. `servidor/regras.json` leva junto a parte do relógio
-  (`pares`), copiada do PR #163 (commit `44eb947`). Se ela mudar lá, atualize aqui antes de publicar.
+- **Um arquivo de regras para o banco inteiro.** Publicar regras troca todas. Em 31/12/2026 o banco tinha só as regras padrão, com
+  tudo bloqueado, então `servidor/regras.json` libera só a transmissão. Quando o relógio (PR #163) for publicado, junte a parte dele
+  (`pares`) a este arquivo e publique as duas juntas; publicar só a dele derruba a transmissão.
 
 ## Limites conhecidos
 
@@ -61,7 +62,7 @@ com as regras novas. O consumo de dados com o custo da conexão não foi medido.
 ## Próximas etapas, cada uma com autorização do Júlio
 
 1. **Firebase (console):** confirmar plano Spark sem cartão, login anônimo ligado, restrições da chave (a que está no código é a do app
-   Android do PR #163; a web pode precisar de um app Web) e quais regras estão no ar. Publicar `servidor/regras.json`.
+   Android do PR #163; a web pode precisar de um app Web). Publicar `servidor/regras.json`.
 2. **Publicar a página no Firebase Hosting** (escolha do Júlio em 31/12/2026). Endereço: `https://refrigeracao-relogio.web.app/acompanhar.html`.
    Vai só esse arquivo; o app e o porteiro da Netlify não mudam. A produção da Netlify foi descartada porque estava na versão de 05/12/2026.
    Num computador com o Node 22 e a conta Google do projeto, nesta branch:

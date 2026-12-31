@@ -1,9 +1,8 @@
 /**
- * Confere servidor/regras.json (parte da transmissão) no emulador oficial do Realtime Database, sem tocar no banco de verdade.
+ * Confere servidor/regras.json no emulador oficial do Realtime Database, sem tocar no banco de verdade.
  *   curl -o /tmp/db.jar https://storage.googleapis.com/firebase-preview-drop/emulator/firebase-database-emulator-v4.11.2.jar
  *   node servidor/testar-regras.mjs /tmp/db.jar
  * Usa o mesmo SDK do app, para conferir também quem já está com a página aberta quando a transmissão termina.
- * A parte do relógio ("pares") é conferida pelo servidor/relogio/testar-regras.mjs do PR #163.
  */
 import { spawn } from 'node:child_process';
 import { readFileSync } from 'node:fs';
