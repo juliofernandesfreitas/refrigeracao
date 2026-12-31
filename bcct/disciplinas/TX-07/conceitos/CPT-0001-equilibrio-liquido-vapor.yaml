@@ -1,0 +1,78 @@
+# Entrada real do piloto da etapa K: conceito com o perfil de profundidade do BCCT-06 §11.
+id: CPT-0001
+tipo: conceito
+titulo: Equilíbrio líquido-vapor de substância pura (saturação)
+versao: 1
+situacao: Analisada
+no_principal: TX-07.6
+nos_secundarios: [TX-07.5, TX-11.1, TX-11.8, TX-31.5]
+natureza: consolidado
+revisao: R0
+estado:
+  conteudo: E3
+  validacao: VC0
+  autorizacao: A0
+perfil:
+  definicao_e_fundamentos:
+    definicao: "Estado em que o líquido e o vapor de uma mesma substância pura coexistem em equilíbrio. Nele, pressão e temperatura não são independentes: a cada temperatura entre o ponto triplo e o ponto crítico corresponde uma única pressão de saturação, e as propriedades de cada fase (massa específica, entalpia, entropia) ficam determinadas pela temperatura."
+    fundamentacao_cientifica: "Critério de equilíbrio de fases: mesma temperatura, mesma pressão e mesma energia de Gibbs específica nas duas fases (critério de Maxwell; IAPWS-R6-95-2018, pp. 12 e 15). Deslocar esse equilíbrio ao longo da linha de coexistência dá a equação de Clapeyron (EQ-0001)."
+    principios_fisicos: "Segunda lei (minimização da energia de Gibbs a T e P fixas); regra das fases de Gibbs para um componente e duas fases (um grau de liberdade); a mudança de fase a T e P constantes absorve ou libera a entalpia de vaporização h_lv = T·(s'' − s')."
+  historia:
+    desenvolvimento_historico: a pesquisar
+  formalizacao:
+    equacoes_fundamentais:
+      - {id: EQ-0001, nota: "forma geral de Clapeyron e aproximações de Clausius-Clapeyron"}
+      - {id: EQ-0002, nota: "gás ideal, hipótese das aproximações"}
+    deducoes_matematicas: "Em disciplinas/TX-07/deducoes/EQ-0001.md: da igualdade das energias de Gibbs à forma geral, a razão exata Z''·(1 − v'/v'') entre a forma aproximada e a geral, e a forma integrada."
+    variaveis_e_constantes: [GRZ-0001, GRZ-0002, GRZ-0005, GRZ-0010, GRZ-0011, GRZ-0012, CST-0001]
+    analise_dimensional: "dP/dT tem dimensão de pressão por temperatura (M L⁻¹ T⁻² Θ⁻¹); h_lv/(T·Δv) tem (L² T⁻²)/(Θ·L³ M⁻¹) = M L⁻¹ T⁻² Θ⁻¹: a forma geral é homogênea. Na forma integrada, h_lv/(R_esp·T) é adimensional, como exige o argumento da exponencial. A checagem é feita pelo compilador a partir das grandezas (GRZ) e não prova validade física."
+  alternativas:
+    modelos_alternativos:
+      - {id: MOD-0001, nota: "aproximação de Clausius-Clapeyron com h_lv constante"}
+  validade:
+    hipoteses: "Substância pura; duas fases em equilíbrio mecânico, térmico e químico; interface plana (sem efeito de tensão superficial); sem campos externos relevantes."
+    condicoes_de_validade: "Do ponto triplo ao ponto crítico. Para a água: 273,16 K ≤ T ≤ 647,096 K (IAPWS-SR1-86-1992, eq. (10), p. 6)."
+    limitacoes: "Não descreve misturas zeotrópicas, em que a temperatura varia durante a mudança de fase a pressão constante (glide; TX-07.7). Não descreve estados metaestáveis (líquido superaquecido, vapor sub-resfriado) nem o desequilíbrio de transientes rápidos. Gases não condensáveis no mesmo volume quebram a hipótese de substância pura: a pressão total passa a ser a soma das pressões parciais e deixa de ser a pressão de saturação do fluido (CAU-0001, CAU-0002)."
+    excecoes: "Gotas e bolhas muito pequenas (interface curva) têm pressão de equilíbrio diferente da de interface plana (TX-07.12); não tratado aqui."
+    casos_particulares: "Ponto triplo (três fases; para a água, 273,16 K e pressão medida de (611,657 ± 0,010) Pa, IAPWS-G5-01-2026, §4.2, p. 5). Ponto crítico (as fases se tornam idênticas: ρ' = ρ'' = ρ_c, h_lv = 0; para a água, 647,096 K, 22,064 MPa e 322 kg/m³, IAPWS-SR1-86-1992, p. 3)."
+  regimes:
+    condicoes_de_equilibrio: "T, P e energia de Gibbs específica iguais nas duas fases; com um único componente, fixar T fixa P."
+    condicoes_transitorias: a pesquisar
+  relacoes:
+    fenomenos_associados: "Ebulição e condensação; pressão de vapor; ponto de ebulição normal; cavitação; vaporização súbita na expansão (TX-13.6); pressões parciais em mistura com gases (lei de Dalton, TX-07.7)."
+    interacoes_multidisciplinares: [TX-07.5, TX-07.7, TX-11.1, TX-11.8, TX-16.2, TX-27.2, TX-31.5, TX-46.2]
+  evidencia:
+    metodos_experimentais: "Medição direta da pressão de vapor (ponto triplo: GUILDNER-JOHNSON-JONES-1976, por citação no G5); calorimetria de vaporização com aquecimento elétrico, que mede γ = L + β (OSBORNE-STIMSON-GINNINGS-1939, pp. 199–200); medição de massas específicas saturadas (dados citados por SAUL-WAGNER-1987, Figs. 1 e 2)."
+    metodos_de_medicao: "No campo, a pressão é medida por manômetro e convertida em temperatura de saturação pela tabela do fluido (TER-001, TER-002); a conversão supõe substância pura e equilíbrio."
+    incertezas: "As incertezas das equações de saturação da água são as da Tabela 3 das IAPS Skeleton Tables 1985 (IAPWS-SR1-86-1992, §7, p. 6), não consultada. A pressão do ponto triplo medida tem ±0,010 Pa (IAPWS-G5-01-2026, §4.2; fator de abrangência não informado no G5). A propagação da incerteza da pressão medida para a temperatura de saturação usa a inclinação dP/dT (OPO-0001)."
+    resultados_experimentais_publicados: "SAUL-WAGNER-1987, Fig. 1 (p. 894): os dados selecionados de pressão de vapor ficam dentro de cerca de ±0,1 % da eq. (2.1), sem desvio sistemático segundo o texto da p. 895; ρ'' até cerca de ±0,5 % perto do crítico (valores lidos na figura). NIST-IR-7350-2006: experimento que mostra o efeito de gases não condensáveis na pressão do condensador."
+    casos_de_validacao: [CV-0001, CV-0003, CV-0004]
+  aplicacao:
+    aplicacoes_de_engenharia: "Converter a pressão medida em temperatura de saturação (superaquecimento, subresfriamento, temperaturas de evaporação e de condensação); dimensionar trocadores pela temperatura de mudança de fase; carga de fluido."
+    aplicacoes_computacionais:
+      - {id: TER-001, nota: "tabela de saturação P×T do app (leitura, sem mudança)"}
+      - {id: TER-002, nota: "interpolação ln P × 1/T (leitura, sem mudança)"}
+    implicacoes_diagnosticas:
+      - {id: RIN-0001, nota: "se há gás não condensável, a pressão lida no condensador deixa de ser a de saturação do fluido; a temperatura de saturação calculada pela tabela sai acima da real e o subresfriamento calculado aumenta"}
+  fontes_e_fronteira:
+    pesquisas_emergentes: a pesquisar
+fontes:
+  - ref: IAPWS-R6-95-2018
+    local: "pp. 12 e 15: critério de equilíbrio de fases de Maxwell"
+  - ref: IAPWS-SR1-86-1992
+    local: "p. 3 (constantes críticas) e eq. (10), p. 6 (domínio)"
+  - ref: IAPWS-G5-01-2026
+    local: "§4.1 e §4.2, p. 5: constantes críticas e ponto triplo"
+  - ref: SAUL-WAGNER-1987
+    local: "Figs. 1 e 2 e texto, pp. 894–895"
+  - ref: OSBORNE-STIMSON-GINNINGS-1939
+    local: "pp. 199–200 e 248: método calorimétrico"
+relacoes:
+  - tipo: cita
+    alvo: NIST-IR-7350-2006
+    nota: "evidência de que a quebra da hipótese de substância pura (não condensáveis) aparece nas medições"
+historico:
+  - versao: 1
+    data: "2026-12-10"
+    por: Claude Code
+    nota: "Criado no piloto da etapa K."

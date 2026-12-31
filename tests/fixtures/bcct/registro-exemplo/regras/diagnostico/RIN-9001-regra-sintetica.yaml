@@ -1,0 +1,18 @@
+# Entrada SINTÉTICA de teste do validador (etapa J). Não é conhecimento: ID, título e valores inventados.
+id: RIN-9001
+titulo: Entrada sintética RIN-9001
+versao: 1
+situacao: Proposta
+natureza: nao-validado
+revisao: R0
+estado:
+  conteudo: E0
+  validacao: VC0
+  autorizacao: A0
+no_principal: TX-46.2
+motor: diagnostico
+historico:
+  - versao: 1
+    data: "2026-12-09"
+    por: Claude Code
+    nota: amostra sintética de teste

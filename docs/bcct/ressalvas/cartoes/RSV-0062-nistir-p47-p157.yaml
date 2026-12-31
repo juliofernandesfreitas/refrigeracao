@@ -1,0 +1,46 @@
+# Quadro de Ressalvas Científicas e Técnicas (BCCT-15). Cartão permanente: edite à mão, mantenha o histórico e
+# regenere o quadro com npm run bcct:gerar. Esquema: docs/bcct/ressalvas/ressalva.schema.json
+id: RSV-0062
+titulo: NISTIR p. 47 e p. 157 e referência sem falha
+ids_relacionados:
+- NIST-IR-7350-2006
+- CAU-0001
+- CAU-0002
+- CAU-0003
+origem:
+  fonte: Relatórios da Fase 1 e documento de ressalvas
+  data: '2026-12-10'
+  etapa: K
+  procedencia: repositório
+categoria: dados e fontes
+prioridade: baixa
+prioridade_origem: decisão do Júlio
+estado: Aberta
+programa: Programa A
+descricao: Tensão textual na p. 47 sobre a sobrecarga; ponto inconsistente da condição 08 na p. 157 (provável erro de rótulo); referência sem falha não extraída.
+impacto: Magnitude das CAU é variação entre níveis, não efeito total.
+condicoes: CAU da NISTIR.
+evidencias:
+- tipo: documento
+  local: docs/bcct/BCCT-14-RELATORIO-DA-FASE-1.md §3.11
+  nota: itens 3, 4 e 10
+criterio_de_encerramento: Trechos conferidos sem inventar correção de rótulo; referência sem falha extraída.
+proxima_acao: Pesquisa; depende de autorização.
+etapa_prevista: Programa A
+responsavel: Júlio (decisão); execução a definir
+dependencias: []
+verificacao:
+  computacional: nenhuma específica
+  validacao_empirica: nenhuma
+  revisao_humana: nenhuma (R0)
+  autorizacao_uso: não se aplica
+  reverificacao: nenhuma registrada
+limitacoes_residuais: []
+historico:
+- data: '2026-12-23'
+  evento: Cartão criado na abertura do Quadro de Ressalvas, a partir do BCCT-Quadro-de-Ressalvas.md, rev. 01 (23/12/2026), conferido no repositório.
+  estado: Aberta
+- data: '2026-12-23'
+  evento: Prioridade proposta na criação do quadro aprovada pelo Júlio, junto com o quadro. O estado não mudou.
+  estado: Aberta
+atualizado: '2026-12-23'

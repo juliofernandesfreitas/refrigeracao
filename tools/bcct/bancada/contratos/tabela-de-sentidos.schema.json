@@ -1,0 +1,202 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://bcct.invalid/bancada/tabela-de-sentidos.schema.json",
+  "title": "C3 · Tabela de sentidos das falhas",
+  "description": "Como cada falha muda cada indicador, segundo a literatura (PQ-03). Não pode ser copiada do motor avaliado. O nome da falha é neutro; a correspondência com as falhas do app é feita pela frente R-A.",
+  "type": "object",
+  "$ref": "comum.schema.json#/$defs/cabecalho",
+  "required": ["contrato", "situacao", "falhas", "indicadores", "linhas"],
+  "properties": {
+    "contrato": {"const": "C3"},
+    "situacao": {"$ref": "comum.schema.json#/$defs/situacao"},
+    "falhas": {
+      "type": "array",
+      "minItems": 1,
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": ["id", "definicao"],
+        "properties": {
+          "id": {"$ref": "https://bcct.invalid/esquemas/comum.schema.json#/$defs/nomeCurto"},
+          "definicao": {"description": "Como a falha é definida na literatura.", "type": "string", "minLength": 10}
+        }
+      }
+    },
+    "indicadores": {
+      "description": "Lista aberta. Os nomes usuais estão em docs/bcct/coordenacao/contratos.md.",
+      "type": "array",
+      "minItems": 1,
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": ["id", "definicao", "grz", "unidade"],
+        "properties": {
+          "id": {"$ref": "https://bcct.invalid/esquemas/comum.schema.json#/$defs/nomeCurto"},
+          "definicao": {"type": "string", "minLength": 10},
+          "grz": {
+            "description": "null só com grz_justificativa.",
+            "anyOf": [{"$ref": "https://bcct.invalid/esquemas/comum.schema.json#/$defs/idGRZ"}, {"type": "null"}]
+          },
+          "grz_justificativa": {"$ref": "comum.schema.json#/$defs/texto"},
+          "unidade": {"description": "Unidade da variação do indicador. Diferenças de temperatura em K.", "$ref": "comum.schema.json#/$defs/texto"}
+        }
+      }
+    },
+    "linhas": {
+      "type": "array",
+      "minItems": 1,
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": ["falha", "indicador", "sentido", "condicoes", "referencia_sem_falha", "magnitude", "tipo_de_evidencia", "fontes", "evidencia_contraria"],
+        "properties": {
+          "falha": {"$ref": "https://bcct.invalid/esquemas/comum.schema.json#/$defs/nomeCurto"},
+          "indicador": {"$ref": "https://bcct.invalid/esquemas/comum.schema.json#/$defs/nomeCurto"},
+          "sentido": {
+            "description": "sem-mudanca exige fonte que tenha medido e não visto efeito; sem-evidencia diz que não se achou fonte.",
+            "enum": ["aumenta", "diminui", "sem-mudanca", "depende", "sem-evidencia"]
+          },
+          "condicoes": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": [
+              "expansao",
+              "reservatorio_de_liquido",
+              "acumulador_de_succao",
+              "modulacao_do_compressor",
+              "fluido",
+              "natureza_do_fluido",
+              "convencao_de_saturacao",
+              "meio_de_rejeicao",
+              "modo_de_operacao",
+              "falhas_simultaneas",
+              "equipamento",
+              "regime",
+              "severidade",
+              "extras"
+            ],
+            "properties": {
+              "expansao": {
+                "description": "“outra” exige a descrição em extras.",
+                "enum": ["capilar", "orificio-fixo", "valvula-termostatica", "valvula-eletronica", "outra", "nao-informada"]
+              },
+              "reservatorio_de_liquido": {"enum": ["com", "sem", "nao-informado"]},
+              "acumulador_de_succao": {"enum": ["com", "sem", "nao-informado"]},
+              "modulacao_do_compressor": {"description": "“outra” exige a descrição em extras.", "enum": ["velocidade-fixa", "velocidade-variavel", "outra", "nao-informada"]},
+              "fluido": {"$ref": "comum.schema.json#/$defs/texto"},
+              "natureza_do_fluido": {"description": "“outra” exige a descrição em extras.", "enum": ["puro", "azeotropico", "zeotropico", "outra", "nao-informada"]},
+              "convencao_de_saturacao": {
+                "description": "Em qual temperatura de saturação a fonte se apoia, em fluido com glide.",
+                "enum": ["bolha", "orvalho", "media", "nao-se-aplica", "nao-informada"]
+              },
+              "meio_de_rejeicao": {"description": "“outra” exige a descrição em extras.", "enum": ["ar", "agua", "outra", "nao-informada"]},
+              "modo_de_operacao": {"description": "“outra” exige a descrição em extras.", "enum": ["resfriamento", "aquecimento", "outra", "nao-informada"]},
+              "falhas_simultaneas": {
+                "description": "Outras falhas de /falhas presentes no mesmo ensaio.",
+                "type": "array",
+                "minItems": 0,
+                "uniqueItems": true,
+                "items": {"$ref": "https://bcct.invalid/esquemas/comum.schema.json#/$defs/nomeCurto"}
+              },
+              "equipamento": {"$ref": "comum.schema.json#/$defs/texto"},
+              "regime": {"$ref": "comum.schema.json#/$defs/texto"},
+              "severidade": {"description": "Como a falha foi imposta e quanto, como na fonte.", "$ref": "comum.schema.json#/$defs/texto"},
+              "extras": {
+                "description": "Condições que a lista não prevê, documentadas. Entram na comparação entre linhas.",
+                "type": "object",
+                "propertyNames": {"pattern": "^[a-z][a-z0-9_]*$"},
+                "additionalProperties": {
+                  "type": "object",
+                  "additionalProperties": false,
+                  "required": ["valor", "definicao"],
+                  "properties": {"valor": {"$ref": "comum.schema.json#/$defs/texto"}, "definicao": {"$ref": "comum.schema.json#/$defs/texto"}}
+                }
+              }
+            }
+          },
+          "referencia_sem_falha": {"description": "Em relação a quê o indicador muda.", "$ref": "comum.schema.json#/$defs/texto"},
+          "magnitude": {
+            "anyOf": [
+              {
+                "description": "Ponto.",
+                "type": "object",
+                "additionalProperties": false,
+                "required": ["valor", "unidade", "base"],
+                "properties": {
+                  "valor": {"$ref": "comum.schema.json#/$defs/decimal"},
+                  "unidade": {"description": "A do indicador; “1” quando a base é relativa.", "$ref": "comum.schema.json#/$defs/texto"},
+                  "base": {
+                    "description": "relativa-a-referencia: fração da referência sem falha (0.08, não 8 %).",
+                    "enum": ["absoluta", "relativa-a-referencia"]
+                  },
+                  "tolerancia": {
+                    "description": "Só em sem-mudanca: variação que a fonte trata como ausência de efeito, na unidade da magnitude.",
+                    "type": "object",
+                    "additionalProperties": false,
+                    "required": ["valor", "fontes"],
+                    "properties": {
+                      "valor": {"$ref": "comum.schema.json#/$defs/decimal"},
+                      "fontes": {
+                        "description": "De onde sai a tolerância.",
+                        "type": "array",
+                        "minItems": 1,
+                        "items": {"$ref": "comum.schema.json#/$defs/fonte"}
+                      }
+                    }
+                  },
+                  "nota": {"$ref": "comum.schema.json#/$defs/texto"}
+                }
+              },
+              {
+                "description": "Faixa.",
+                "type": "object",
+                "additionalProperties": false,
+                "required": ["min", "max", "unidade", "base"],
+                "properties": {
+                  "min": {"$ref": "comum.schema.json#/$defs/decimal"},
+                  "max": {"$ref": "comum.schema.json#/$defs/decimal"},
+                  "unidade": {"description": "A do indicador; “1” quando a base é relativa.", "$ref": "comum.schema.json#/$defs/texto"},
+                  "base": {
+                    "description": "relativa-a-referencia: fração da referência sem falha (0.08, não 8 %).",
+                    "enum": ["absoluta", "relativa-a-referencia"]
+                  },
+                  "tolerancia": {
+                    "description": "Só em sem-mudanca: variação que a fonte trata como ausência de efeito, na unidade da magnitude.",
+                    "type": "object",
+                    "additionalProperties": false,
+                    "required": ["valor", "fontes"],
+                    "properties": {
+                      "valor": {"$ref": "comum.schema.json#/$defs/decimal"},
+                      "fontes": {
+                        "description": "De onde sai a tolerância.",
+                        "type": "array",
+                        "minItems": 1,
+                        "items": {"$ref": "comum.schema.json#/$defs/fonte"}
+                      }
+                    }
+                  },
+                  "nota": {"$ref": "comum.schema.json#/$defs/texto"}
+                }
+              },
+              {"type": "null"}
+            ]
+          },
+          "tipo_de_evidencia": {"enum": ["experimento", "modelo", "livro-ou-manual", "nenhuma"]},
+          "fontes": {"$ref": "comum.schema.json#/$defs/fontes"},
+          "evidencia_contraria": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": ["busca", "nota", "fontes"],
+            "properties": {
+              "busca": {"enum": ["encontrada", "procurada-e-nao-encontrada", "nao-procurada"]},
+              "nota": {"$ref": "comum.schema.json#/$defs/texto"},
+              "fontes": {"$ref": "comum.schema.json#/$defs/fontes"}
+            }
+          },
+          "nota": {"$ref": "comum.schema.json#/$defs/texto"}
+        }
+      }
+    }
+  },
+  "unevaluatedProperties": false
+}

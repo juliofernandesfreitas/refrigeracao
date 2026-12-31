@@ -1,0 +1,121 @@
+# Gerado por tools/bcct/taxonomia.ts a partir do BCCT-09. Não editar à mão: mude o documento e regenere (npm run bcct:gerar).
+id: TX-16
+titulo: Psicrometria e ar úmido
+versao: 1
+situacao: aprovada
+area: III
+nucleo: true
+prioridade: true
+grau: D4
+nos:
+  - id: TX-16.1
+    titulo: Ar seco e ar úmido
+    situacao: aprovada
+    grau: D4
+    capitulos:
+      - Composição do ar seco
+      - ar úmido como mistura de gases
+      - hipótese de gás ideal e seus limites
+  - id: TX-16.2
+    titulo: Pressão de saturação da água e do gelo
+    situacao: aprovada
+    grau: D4
+    ancoras:
+      - Hyland-Wexler (1983)
+      - formulações da IAPWS
+      - aproximações de Magnus-Tetens e seus erros
+      - Goff-Gratch (histórica)
+    no_app:
+      - PSI-001
+  - id: TX-16.3
+    titulo: Grandezas psicrométricas
+    situacao: aprovada
+    grau: D4
+    capitulos:
+      - Razão de umidade
+      - umidade relativa
+      - grau de saturação
+      - umidade absoluta
+      - ponto de orvalho e ponto de geada
+      - entalpia
+      - volume específico
+      - fator de intensificação
+    no_app:
+      - PSI-002
+      - PSI-004
+      - PSI-005
+  - id: TX-16.4
+    titulo: Bulbo úmido
+    situacao: aprovada
+    grau: D4
+    capitulos:
+      - Temperatura de saturação adiabática
+      - bulbo úmido psicrométrico
+      - psicrômetros aspirados e de giro
+      - coeficiente psicrométrico
+    no_app:
+      - PSI-003
+      - PSI-006
+  - id: TX-16.5
+    titulo: Ar úmido real e altitude
+    situacao: aprovada
+    grau: D4
+    capitulos:
+      - Correções de não idealidade
+      - cartas psicrométricas para outras pressões
+    no_app:
+      - PSI-007
+  - id: TX-16.6
+    titulo: Processos psicrométricos
+    situacao: aprovada
+    grau: D4
+    capitulos:
+      - Aquecimento e resfriamento sensível
+      - resfriamento com desumidificação
+      - ponto de orvalho do equipamento e fator de desvio
+      - fator de calor sensível
+      - mistura de correntes
+      - umidificação adiabática e a vapor
+      - resfriamento evaporativo direto e indireto
+      - desumidificação por dessecante
+    no_app:
+      - ADG-008
+      - CIC-007
+  - id: TX-16.7
+    titulo: Psicrometria em baixa temperatura
+    situacao: aprovada
+    grau: D4
+    capitulos:
+      - Ar abaixo de 0 °C
+      - geada
+      - ponto de geada
+      - infiltração em câmaras de congelados
+    no_app:
+      - CTE-008
+  - id: TX-16.8
+    titulo: Psicrometria aplicada à conservação
+    situacao: aprovada
+    grau: D4
+    capitulos:
+      - Umidade de equilíbrio e atividade de água
+      - umidade-alvo de câmaras e adegas
+      - condensação em superfícies
+    no_app:
+      - ADG-001
+      - ADG-007
+  - id: TX-16.9
+    titulo: Medição de umidade
+    situacao: aprovada
+    grau: D4
+    capitulos:
+      - Higrômetros capacitivos e resistivos
+      - espelho resfriado
+      - psicrômetros
+      - incerteza e deriva
+    liga_com:
+      - TX-27.6
+historico:
+  - versao: 1
+    data: 2026-12-17
+    por: Claude Code (gerado por tools/bcct/taxonomia.ts)
+    nota: "Gerado do docs/bcct/BCCT-09-TAXONOMIA-CIENTIFICA-ENCICLOPEDICA.md (versão 2.1). Situação “aprovada”: decisão P-01 do Júlio, 2026-12-09 (BCCT-00 §7), que aprovou as 58 disciplinas e as 542 subdisciplinas. O documento é a fonte do mapa; este arquivo é gerado, não editado à mão."

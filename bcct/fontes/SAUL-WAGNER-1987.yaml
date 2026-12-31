@@ -1,0 +1,27 @@
+id: SAUL-WAGNER-1987
+tipo: artigo
+titulo: International Equations for the Saturation Properties of Ordinary Water Substance
+autor_ou_editor: "A. Saul e W. Wagner"
+ano: 1987
+edicao: "J. Phys. Chem. Ref. Data 16, 893–901 (1987)"
+identificadores:
+  doi: 10.1063/1.555787
+  url: https://srd.nist.gov/jpcrdreprint/1.555787.pdf
+acesso: direto
+acesso_nota: "Reimpressão baixada do NIST em 2026-12-10. Conferidos: Fig. 1 e texto (p. 894–895), desvios dos dados experimentais selecionados em relação às equações de p_s e ρ''; Fig. 2 (ρ'); §3 (p. 896), β = (T/ρ') dp_s/dT (3.1) e γ = (T/ρ'') dp_s/dT (3.2) usados para obter conjuntos de dados de ρ' e ρ''; §5 (p. 898), consistência termodinâmica; referências 11 a 14."
+hash_original: a37e98fee5791a7dd60812451f70f5ef536f4b41adec1aad75640b2df132b0cb
+nivel_F: F5
+licenca: "© 1987 Secretário de Comércio dos EUA, cessão à AIP/ACS. Citar e parafrasear; não reproduzir figuras nem tabelas."
+avaliacao:
+  metodologia: "Ajuste das equações de saturação a dados selecionados; parte dos dados de ρ' e ρ'' foi gerada de β e γ calorimétricos pela relação de Clapeyron."
+  qualidade_da_evidencia: "Revisada por pares; publica a comparação com os dados (Figs. 1 e 2): Δp_s em cerca de ±0,1 % e Δρ'' até cerca de ±0,5 % perto do crítico, lidos nas figuras."
+  dominio: "Do ponto triplo ao ponto crítico."
+  independencia: "Comparação publicada contra dados experimentais; para ρ'', parte dos dados vem de Clapeyron aplicado a γ medido."
+situacao: vigente
+observacoes: "Base científica das equações do IAPWS-SR1-86-1992."
+versao: 1
+historico:
+  - versao: 1
+    data: "2026-12-10"
+    por: Claude Code
+    nota: "Registrada no piloto da etapa K."

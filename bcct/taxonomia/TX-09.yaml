@@ -1,0 +1,107 @@
+# Gerado por tools/bcct/taxonomia.ts a partir do BCCT-09. Não editar à mão: mude o documento e regenere (npm run bcct:gerar).
+id: TX-09
+titulo: Termodinâmica do não equilíbrio e da irreversibilidade
+versao: 1
+situacao: aprovada
+area: II
+nucleo: false
+prioridade: true
+grau: D4
+nos:
+  - id: TX-09.1
+    titulo: Termodinâmica irreversível linear
+    situacao: aprovada
+    grau: D4
+    capitulos:
+      - Fluxos e forças
+      - relações de reciprocidade de Onsager
+      - produção local de entropia
+      - efeitos acoplados (Soret, Dufour, termoeletricidade como caso particular)
+    ancoras:
+      - Onsager (1931)
+      - de Groot e Mazur, *Non-Equilibrium Thermodynamics*
+      - Kondepudi e Prigogine
+      - produção de entropia σ = Σ J·X ≥ 0
+      - hipótese de equilíbrio local e seus limites
+    liga_com:
+      - TX-06.3
+      - TX-15.1
+  - id: TX-09.2
+    titulo: Minimização da geração de entropia
+    situacao: aprovada
+    grau: D4
+    capitulos:
+      - Método de Bejan aplicado a trocadores, escoamentos e ciclos
+    ancoras:
+      - Bejan, *Entropy Generation Minimization*
+      - número de geração de entropia de trocadores
+      - compromisso entre irreversibilidade térmica (ΔT) e viscosa (Δp)
+      - paradoxo do trocador em contracorrente (a confirmar a formulação)
+    liga_com:
+      - TX-07.4
+      - TX-14.8
+      - TX-29.1
+  - id: TX-09.3
+    titulo: Termodinâmica de tempo finito
+    situacao: aprovada
+    grau: D4
+    capitulos:
+      - Modelos endorreversíveis
+      - eficiência de Curzon-Ahlborn
+      - limites de potência frigorífica com trocadores finitos
+    ancoras:
+      - Curzon e Ahlborn (1975)
+      - limites de COP de refrigeradores endorreversíveis
+      - "crítica: modelos endorreversíveis dependem de hipóteses de transferência (lei linear de Newton), e as conclusões mudam com a lei escolhida"
+    liga_com:
+      - TX-07.9
+  - id: TX-09.4
+    titulo: Teoria construtal
+    situacao: aprovada
+    grau: D4
+    capitulos:
+      - Proposta de Bejan sobre a evolução de configurações de escoamento. *Classificar com cuidado:* há debate na literatura sobre o alcance da teoria ([BCCT-06](BCCT-06-PADRAO-DE-DOCUMENTACAO.md), §3.6, categoria “controverso”)
+    ancoras:
+      - Bejan e Lorente (a confirmar a obra)
+      - separar o uso como método de projeto de geometrias (árvores de aletas, distribuição de escoamento) da pretensão de lei física geral
+  - id: TX-09.5
+    titulo: Sistemas longe do equilíbrio
+    situacao: aprovada
+    grau: D4
+    capitulos:
+      - Metaestabilidade e relaxação
+      - não equilíbrio térmico entre fases
+      - atraso de vaporização em capilares e orifícios
+    ancoras:
+      - atraso de vaporização (*flashing delay*) e escoamento metaestável em tubos capilares
+      - modelos de não equilíbrio homogêneo (HRM, a confirmar)
+      - efeito no fluxo de massa previsto
+    liga_com:
+      - TX-13.6
+      - TX-30.6
+  - id: TX-09.6
+    titulo: Termodinâmica estocástica
+    situacao: aprovada
+    grau: D4
+    capitulos:
+      - Flutuações e relações de flutuação. *Fronteira de pesquisa, aplicação remota ao campo.*
+    ancoras:
+      - igualdade de Jarzynski (1997)
+      - teorema de flutuação de Crooks
+      - revisão de Seifert (2012). *Pesquisa emergente* no sentido do [BCCT-06](BCCT-06-PADRAO-DE-DOCUMENTACAO.md), §3.6, para aplicações em engenharia
+  - id: TX-09.7
+    titulo: Termodinâmica de processos com reação e mudança de fase fora do equilíbrio
+    situacao: aprovada
+    grau: D4
+    capitulos:
+      - Cinética de transição de fase
+      - crescimento de cristais de gelo
+      - densificação de geada como processo de não equilíbrio
+    liga_com:
+      - TX-15.4
+      - TX-39.4
+historico:
+  - versao: 1
+    data: 2026-12-17
+    por: Claude Code (gerado por tools/bcct/taxonomia.ts)
+    nota: "Gerado do docs/bcct/BCCT-09-TAXONOMIA-CIENTIFICA-ENCICLOPEDICA.md (versão 2.1). Situação “aprovada”: decisão P-01 do Júlio, 2026-12-09 (BCCT-00 §7), que aprovou as 58 disciplinas e as 542 subdisciplinas. O documento é a fonte do mapa; este arquivo é gerado, não editado à mão."

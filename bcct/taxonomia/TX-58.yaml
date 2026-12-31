@@ -1,0 +1,80 @@
+# Gerado por tools/bcct/taxonomia.ts a partir do BCCT-09. Não editar à mão: mude o documento e regenere (npm run bcct:gerar).
+id: TX-58
+titulo: História da ciência e da tecnologia do frio
+versao: 1
+situacao: aprovada
+area: IX
+nucleo: false
+prioridade: false
+grau: D3
+notas: "A faceta História (seção 1.6) registra a história de cada conceito. Esta disciplina cobre o que nenhum conceito isolado cobre: instituições, indústria, regulação e o método historiográfico."
+nos:
+  - id: TX-58.1
+    titulo: Método da história da ciência e da tecnologia
+    situacao: aprovada
+    grau: D3
+    capitulos:
+      - Fontes primárias de arquivo
+      - patentes
+      - historiografia
+      - anacronismo
+  - id: TX-58.2
+    titulo: Do gelo natural à refrigeração mecânica
+    situacao: aprovada
+    grau: D3
+    capitulos:
+      - Comércio de gelo
+      - primeiras máquinas de compressão, de absorção e de ar (inventores e datas a confirmar nas fontes)
+  - id: TX-58.3
+    titulo: História da termodinâmica
+    situacao: aprovada
+    grau: D3
+    capitulos:
+      - De Carnot a Gibbs
+      - o desenvolvimento da entropia
+    liga_com:
+      - TX-07
+  - id: TX-58.4
+    titulo: História dos fluidos refrigerantes
+    situacao: aprovada
+    grau: D3
+    capitulos:
+      - Gerações
+      - CFC
+      - Protocolo de Montreal (1987)
+      - Emenda de Kigali (2016)
+    liga_com:
+      - TX-31.2
+      - TX-41
+  - id: TX-58.5
+    titulo: Instituições e normas
+    situacao: aprovada
+    grau: D3
+    capitulos:
+      - IIR
+      - ASHRAE
+      - ABNT
+      - evolução das normas de segurança
+    liga_com:
+      - TX-49
+  - id: TX-58.6
+    titulo: Refrigeração e climatização no Brasil
+    situacao: aprovada
+    grau: D3
+    capitulos:
+      - Indústria
+      - formação profissional
+      - cadeia do frio (fontes a pesquisar)
+  - id: TX-58.7
+    titulo: História dos métodos de diagnóstico
+    situacao: aprovada
+    grau: D3
+    capitulos:
+      - Da regra prática de campo aos métodos de FDD
+    liga_com:
+      - TX-46
+historico:
+  - versao: 1
+    data: 2026-12-17
+    por: Claude Code (gerado por tools/bcct/taxonomia.ts)
+    nota: "Gerado do docs/bcct/BCCT-09-TAXONOMIA-CIENTIFICA-ENCICLOPEDICA.md (versão 2.1). Situação “aprovada”: decisão P-01 do Júlio, 2026-12-09 (BCCT-00 §7), que aprovou as 58 disciplinas e as 542 subdisciplinas. O documento é a fonte do mapa; este arquivo é gerado, não editado à mão."

@@ -1,0 +1,171 @@
+# Gerado por tools/bcct/taxonomia.ts a partir do BCCT-09. Não editar à mão: mude o documento e regenere (npm run bcct:gerar).
+id: TX-22
+titulo: Engenharia elétrica
+versao: 1
+situacao: aprovada
+area: V
+nucleo: true
+prioridade: true
+grau: D4
+nos:
+  - id: TX-22.1
+    titulo: Circuitos
+    situacao: aprovada
+    grau: D4
+    capitulos:
+      - Leis de Ohm e de Kirchhoff
+      - corrente alternada monofásica e trifásica
+      - fasores
+      - potências ativa, reativa e aparente
+      - fator de potência
+    ancoras:
+      - P = √3·V_L·I_L·cos φ (trifásico equilibrado)
+      - componentes simétricas (Fortescue, 1918) para sistemas desequilibrados
+      - potência em regime não senoidal (IEEE 1459, a confirmar)
+    liga_com:
+      - TX-01.5
+  - id: TX-22.2
+    titulo: Máquinas elétricas
+    situacao: aprovada
+    grau: D4
+    capitulos:
+      - Motores de indução monofásicos (capacitor permanente, partida a capacitor, fase dividida; relés de partida e PTC)
+      - motores trifásicos
+      - partida direta, estrela-triângulo e suave
+      - motores síncronos de ímã permanente e BLDC
+      - motores EC de ventiladores
+      - motores de polos sombreados
+      - circuito equivalente
+      - escorregamento
+      - classes de rendimento
+      - classes de isolamento
+      - protetor térmico interno
+    ancoras:
+      - Fitzgerald, Kingsley e Umans
+      - Chapman, *Electric Machinery Fundamentals*
+      - circuito equivalente de Steinmetz
+      - teoria do campo girante e dos dois campos para o motor monofásico
+      - classes de rendimento IE (IEC 60034-30-1)
+      - classes térmicas de isolamento (IEC 60085)
+    no_app:
+      - CTE-020
+      - CTE-025
+      - ACH-22
+    notas: "No app: CTE-020 (motores) e a potência de ventiladores usada em CTE-025 (ACH-22)."
+  - id: TX-22.3
+    titulo: Diagnóstico elétrico de compressores e motores
+    situacao: aprovada
+    grau: D4
+    capitulos:
+      - Resistência dos enrolamentos
+      - isolamento (megômetro)
+      - corrente de rotor bloqueado
+      - capacitores (IEC 60252)
+      - RLA, MCC e corrente de placa
+    ancoras:
+      - relação entre as resistências C-S, C-R e S-R no monofásico
+      - índice de polarização (IEEE 43, a confirmar a aplicabilidade a compressores herméticos)
+      - corrente esperada pelo polinômio do compressor (PQ-08)
+    no_app:
+      - CIC-012
+      - ELE-001
+      - ELE-002
+      - DIA-006
+      - ACH-11
+      - LAC-13
+      - PQ-08
+      - PQ-22
+  - id: TX-22.4
+    titulo: Instalações elétricas
+    situacao: aprovada
+    grau: D4
+    capitulos:
+      - ABNT NBR 5410
+      - condutores
+      - queda de tensão
+      - disjuntores e curvas
+      - dispositivos DR
+      - aterramento
+      - proteção contra surtos
+    ancoras:
+      - queda de tensão admissível e o dimensionamento pela NBR 5410 (a confirmar a edição)
+      - coordenação disjuntor-motor na partida
+      - NBR 5419 (proteção contra descargas atmosféricas)
+  - id: TX-22.5
+    titulo: Qualidade de energia
+    situacao: aprovada
+    grau: D4
+    capitulos:
+      - Faixa de tensão (PRODIST, Módulo 8)
+      - desequilíbrio de tensão e redução de potência do motor (NEMA MG 1, a confirmar)
+      - harmônicos de inversores
+      - afundamentos e transitórios
+    ancoras:
+      - definições de desequilíbrio (NEMA, IEC e IEEE dão fórmulas diferentes; registrar qual é usada)
+      - IEEE 519 (harmônicos)
+      - IEC 61000-4-30 (métodos de medição)
+    liga_com:
+      - TX-24.6
+  - id: TX-22.6
+    titulo: Proteção de motores
+    situacao: aprovada
+    grau: D4
+    capitulos:
+      - Relés térmicos
+      - falta e sequência de fase
+      - monitores de fase (scroll trifásico girando ao contrário)
+    ancoras:
+      - curvas de disparo e classes de relés
+      - proteção interna de compressores (*klixon*) e tempo de rearme
+  - id: TX-22.7
+    titulo: Medições elétricas
+    situacao: aprovada
+    grau: D4
+    capitulos:
+      - Alicate amperímetro (valor eficaz verdadeiro)
+      - multímetro
+      - megômetro
+      - analisador de energia
+      - categorias de medição (CAT III e IV)
+    ancoras:
+      - IEC 61010-1 (categorias de medição)
+      - erro de alicates de média retificada com correntes distorcidas por inversores
+    liga_com:
+      - TX-27.6
+  - id: TX-22.8
+    titulo: Segurança elétrica
+    situacao: aprovada
+    grau: D4
+    capitulos:
+      - NR-10
+      - choque e arco elétrico
+      - descarga de capacitores
+      - bloqueio e etiquetagem
+    liga_com:
+      - TX-45.3
+  - id: TX-22.9
+    titulo: Tarifação e energia
+    situacao: aprovada
+    grau: D4
+    capitulos:
+      - Estruturas tarifárias
+      - demanda contratada
+    liga_com:
+      - TX-42.5
+  - id: TX-22.10
+    titulo: Modelagem elétrica do motor-compressor no ciclo
+    situacao: aprovada
+    grau: D4
+    capitulos:
+      - Potência elétrica como função das pressões e da rotação
+      - acoplamento entre o modelo elétrico e o termodinâmico
+      - corrente como sensor virtual de carga
+    liga_com:
+      - TX-28.4
+      - TX-30.3
+      - TX-46.2
+historico:
+  - versao: 1
+    data: 2026-12-17
+    por: Claude Code (gerado por tools/bcct/taxonomia.ts)
+    nota: "Gerado do docs/bcct/BCCT-09-TAXONOMIA-CIENTIFICA-ENCICLOPEDICA.md (versão 2.1). Situação “aprovada”: decisão P-01 do Júlio, 2026-12-09 (BCCT-00 §7), que aprovou as 58 disciplinas e as 542 subdisciplinas. O documento é a fonte do mapa; este arquivo é gerado, não editado à mão."

@@ -1,0 +1,48 @@
+# Quadro de Ressalvas Científicas e Técnicas (BCCT-15). Cartão permanente: edite à mão, mantenha o histórico e
+# regenere o quadro com npm run bcct:gerar. Esquema: docs/bcct/ressalvas/ressalva.schema.json
+id: RSV-0070
+titulo: 'Forma não é conteúdo: esquema e compilador não verificam a ciência'
+ids_relacionados: []
+origem:
+  fonte: Etapa J
+  data: '2026-12-09'
+  etapa: J
+  procedencia: repositório
+categoria: metodologia de validação
+prioridade: média
+prioridade_origem: decisão do Júlio
+estado: Limitação aceita/documentada
+programa: Fase 1 (registro e ferramentas)
+descricao: O JSON Schema e o compilador não conferem se uma equação está certa nem se a fonte diz o que a entrada afirma; regras fora do esquema só valem rodando o validador.
+impacto: Entrada bem formada pode estar errada.
+condicoes: Todo o registro.
+evidencias:
+- tipo: documento
+  local: docs/bcct/BCCT-14-RELATORIO-DA-FASE-1.md §2.7
+  nota: itens 5 e 6
+- tipo: documento
+  local: docs/bcct/BCCT-14-RELATORIO-DA-FASE-1.md §6.3
+  nota: “por desenho”
+criterio_de_encerramento: 'Permanente: conteúdo é responsabilidade da revisão (R1 a R3) e da validação (VC).'
+proxima_acao: Manter.
+etapa_prevista: permanente
+responsavel: Júlio (decisão); execução a definir
+dependencias: []
+verificacao:
+  computacional: nenhuma específica
+  validacao_empirica: nenhuma
+  revisao_humana: nenhuma (R0)
+  autorizacao_uso: não se aplica
+  reverificacao: nenhuma registrada
+limitacoes_residuais: []
+historico:
+- data: '2026-12-09'
+  evento: Documentado na etapa J, apresentada ao Júlio.
+  estado: Limitação aceita/documentada
+- data: '2026-12-23'
+  evento: Cartão criado na abertura do Quadro de Ressalvas, a partir do BCCT-Quadro-de-Ressalvas.md, rev. 01 (23/12/2026), conferido no repositório.
+  estado: Limitação aceita/documentada
+- data: '2026-12-23'
+  evento: Prioridade proposta na criação do quadro aprovada pelo Júlio, junto com o quadro. O estado não mudou.
+  estado: Limitação aceita/documentada
+atualizado: '2026-12-23'

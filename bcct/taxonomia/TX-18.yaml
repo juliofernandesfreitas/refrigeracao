@@ -1,0 +1,85 @@
+# Gerado por tools/bcct/taxonomia.ts a partir do BCCT-09. Não editar à mão: mude o documento e regenere (npm run bcct:gerar).
+id: TX-18
+titulo: Acústica e vibrações
+versao: 1
+situacao: aprovada
+area: III
+nucleo: false
+prioridade: false
+grau: D3
+nos:
+  - id: TX-18.1
+    titulo: Fundamentos de acústica
+    situacao: aprovada
+    grau: D3
+    capitulos:
+      - Pressão, potência e intensidade sonora
+      - decibel
+      - ponderações
+      - bandas de oitava
+  - id: TX-18.2
+    titulo: Fontes de ruído em sistemas frigoríficos
+    situacao: aprovada
+    grau: D3
+    capitulos:
+      - Compressores (pulsação, válvulas)
+      - ventiladores (ruído tonal na frequência de passagem das pás)
+      - ruído de expansão
+      - escoamento bifásico
+      - golpe de solenoides
+  - id: TX-18.3
+    titulo: Controle de ruído
+    situacao: aprovada
+    grau: D3
+    capitulos:
+      - Absorção
+      - isolamento
+      - barreiras
+      - silenciadores
+      - amortecedores de pulsação
+  - id: TX-18.4
+    titulo: Vibrações mecânicas
+    situacao: aprovada
+    grau: D3
+    capitulos:
+      - Frequências naturais
+      - ressonância
+      - isolamento (coxins, transmissibilidade)
+      - vibração de tubulações e fadiga
+      - desbalanceamento
+      - análise espectral para diagnóstico
+    liga_com:
+      - TX-44.3
+      - TX-21.2
+  - id: TX-18.5
+    titulo: Normas e limites
+    situacao: aprovada
+    grau: D3
+    capitulos:
+      - ABNT NBR 10152
+      - ISO 3744 e 3745
+      - EN 12102
+      - ISO 10816 e ISO 20816
+    no_app:
+      - LAC-32
+  - id: TX-18.6
+    titulo: Termoacústica
+    situacao: aprovada
+    grau: D3
+    capitulos:
+      - Motores e refrigeradores termoacústicos (Swift)
+    liga_com:
+      - TX-37.9
+  - id: TX-18.7
+    titulo: Diagnóstico acústico
+    situacao: aprovada
+    grau: D3
+    capitulos:
+      - Detecção de vazamento por ultrassom
+      - ruído de rolamentos
+      - ruídos característicos de falhas
+historico:
+  - versao: 1
+    data: 2026-12-17
+    por: Claude Code (gerado por tools/bcct/taxonomia.ts)
+    nota: "Gerado do docs/bcct/BCCT-09-TAXONOMIA-CIENTIFICA-ENCICLOPEDICA.md (versão 2.1). Situação “aprovada”: decisão P-01 do Júlio, 2026-12-09 (BCCT-00 §7), que aprovou as 58 disciplinas e as 542 subdisciplinas. O documento é a fonte do mapa; este arquivo é gerado, não editado à mão."

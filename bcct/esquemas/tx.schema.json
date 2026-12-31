@@ -1,0 +1,157 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://bcct.invalid/esquemas/tx.schema.json",
+  "title": "BCCT · TX · disciplina da taxonomia e os seus nós",
+  "description": "Um arquivo por disciplina (taxonomia/TX-nn.yaml), com subdisciplinas, capítulos e subcapítulos aninhados, sem limite de profundidade (BCCT-09 §1; BCCT-12 §5.1). O eixo D (mapa) é do nó; o grau é aberto (D1, D2, … sem máximo). O validador confere que o código de cada filho estende o do pai. Etapa L: os arquivos são gerados do BCCT-09 por tools/bcct/taxonomia.ts (não editar à mão). Capítulos e subcapítulos não têm código até ganharem entrada (BCCT-09 §1.2): ficam como texto do nó (capitulos, subcapitulos).",
+  "type": "object",
+  "$ref": "comum.schema.json#/$defs/base",
+  "allOf": [
+    {
+      "$ref": "comum.schema.json#/$defs/camposBase"
+    }
+  ],
+  "required": [
+    "situacao"
+  ],
+  "properties": {
+    "id": {
+      "$ref": "comum.schema.json#/$defs/idDisciplina"
+    },
+    "situacao": {
+      "$ref": "#/$defs/situacao"
+    },
+    "area": {
+      "description": "Grande área (BCCT-09 §2), em algarismos romanos.",
+      "type": "string",
+      "pattern": "^[IVXLC]+$"
+    },
+    "nucleo": {
+      "description": "Núcleo RAC (refrigeração, ar-condicionado e climatização) da tabela do BCCT-09 §2: disciplina de que o técnico depende diretamente no campo. Só orienta a ordem do trabalho.",
+      "type": "boolean"
+    },
+    "prioridade": {
+      "description": "Prioridade científica da segunda diretriz (BCCT-09 §2).",
+      "type": "boolean"
+    },
+    "grau": {
+      "$ref": "#/$defs/grau"
+    },
+    "ancoras": {
+      "type": "array",
+      "items": {
+        "$ref": "comum.schema.json#/$defs/texto"
+      }
+    },
+    "liga_com": {
+      "type": "array",
+      "uniqueItems": true,
+      "items": {
+        "$ref": "comum.schema.json#/$defs/idTX"
+      }
+    },
+    "nos": {
+      "type": "array",
+      "items": {
+        "$ref": "#/$defs/no"
+      }
+    }
+  },
+  "$defs": {
+    "situacao": {
+      "enum": [
+        "proposta",
+        "aprovada",
+        "retirada"
+      ]
+    },
+    "grau": {
+      "type": "string",
+      "pattern": "^D(0|[1-9]\\d*)$"
+    },
+    "no": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "id",
+        "titulo"
+      ],
+      "properties": {
+        "id": {
+          "$ref": "comum.schema.json#/$defs/idTX"
+        },
+        "titulo": {
+          "$ref": "comum.schema.json#/$defs/texto"
+        },
+        "situacao": {
+          "$ref": "#/$defs/situacao"
+        },
+        "grau": {
+          "$ref": "#/$defs/grau"
+        },
+        "capitulos": {
+          "description": "Capítulos do nó, sem código (BCCT-09 §1.2), na ordem do documento.",
+          "type": "array",
+          "items": {
+            "$ref": "comum.schema.json#/$defs/texto"
+          }
+        },
+        "ancoras": {
+          "type": "array",
+          "items": {
+            "$ref": "comum.schema.json#/$defs/texto"
+          }
+        },
+        "liga_com": {
+          "type": "array",
+          "uniqueItems": true,
+          "items": {
+            "$ref": "comum.schema.json#/$defs/idTX"
+          }
+        },
+        "nos": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/no"
+          }
+        },
+        "no_app": {
+          "description": "IDs de itens do app, achados, lacunas e perguntas citados em “No app” no BCCT-09 (faixas por extenso).",
+          "type": "array",
+          "uniqueItems": true,
+          "items": {
+            "type": "string",
+            "pattern": "^[A-Z]{2,3}-\\d+$"
+          }
+        },
+        "escopo": {
+          "description": "Nota de escopo do BCCT-09 (o que o nó cobre e o que fica noutro nó).",
+          "$ref": "comum.schema.json#/$defs/texto"
+        },
+        "subcapitulos": {
+          "description": "Subcapítulos (D5 em diante) sem código, com o texto do documento.",
+          "type": "array",
+          "items": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": [
+              "titulo"
+            ],
+            "properties": {
+              "titulo": {
+                "$ref": "comum.schema.json#/$defs/texto"
+              },
+              "texto": {
+                "$ref": "comum.schema.json#/$defs/texto"
+              }
+            }
+          }
+        },
+        "notas": {
+          "description": "Texto do documento que não é ID (por exemplo, “Liga com: todas as disciplinas da área III”), guardado como está.",
+          "$ref": "comum.schema.json#/$defs/texto"
+        }
+      }
+    }
+  },
+  "unevaluatedProperties": false
+}

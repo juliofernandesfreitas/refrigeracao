@@ -1,0 +1,113 @@
+# Gerado por tools/bcct/taxonomia.ts a partir do BCCT-09. Não editar à mão: mude o documento e regenere (npm run bcct:gerar).
+id: TX-26
+titulo: Automação industrial e sistemas conectados
+versao: 1
+situacao: aprovada
+area: V
+nucleo: false
+prioridade: true
+grau: D4
+nos:
+  - id: TX-26.1
+    titulo: CLPs e controladores dedicados
+    situacao: aprovada
+    grau: D4
+    capitulos:
+      - IEC 61131-3
+    ancoras:
+      - linguagens da IEC 61131-3
+      - ciclo de varredura
+      - determinismo temporal
+  - id: TX-26.2
+    titulo: Redes e protocolos
+    situacao: aprovada
+    grau: D4
+    capitulos:
+      - Modbus
+      - BACnet
+      - LonWorks
+      - KNX
+      - MQTT
+      - OPC UA
+    ancoras:
+      - BACnet (ANSI/ASHRAE 135)
+      - OPC UA (IEC 62541)
+      - MQTT (OASIS)
+      - modelo de dados de cada protocolo e o mapeamento para grandezas da BCCT (`GRZ`)
+    liga_com:
+      - TX-23.5
+  - id: TX-26.3
+    titulo: Supervisão
+    situacao: aprovada
+    grau: D4
+    capitulos:
+      - SCADA
+      - sistemas de automação predial
+      - telemetria
+      - registro de dados
+    notas: "No app: gravação e datalog."
+    ancoras:
+      - funções de automação predial e seu efeito no desempenho energético (EN ISO 52120-1, antiga EN 15232, a confirmar)
+  - id: TX-26.4
+    titulo: Monitoramento remoto e gêmeos digitais
+    situacao: aprovada
+    grau: D4
+    capitulos:
+      - Registradores de temperatura
+      - alarmes
+      - rastreio da cadeia do frio
+    ancoras:
+      - projeto de alarmes (prioridade, inundação de alarmes; ISA-18.2, a confirmar)
+      - registradores com rastreabilidade para cadeia do frio
+    escopo: a infraestrutura de dados; os gêmeos digitais (modelo calibrado) estão em TX-50.5
+    liga_com:
+      - TX-50.5
+      - TX-39.9
+      - TX-55.4
+  - id: TX-26.5
+    titulo: Segurança cibernética de sistemas de controle
+    situacao: aprovada
+    grau: D4
+    capitulos:
+      - IEC 62443
+  - id: TX-26.6
+    titulo: Semântica de dados de edificações
+    situacao: aprovada
+    grau: D4
+    capitulos:
+      - Project Haystack
+      - Brick Schema
+    liga_com:
+      - TX-48.1
+    notas: "Liga com: TX-48.1 (ontologia da BCCT)."
+    ancoras:
+      - Brick (Balaji et al., 2016, a confirmar)
+      - marcação de pontos de supervisão com grandezas e equipamentos
+  - id: TX-26.7
+    titulo: Instrumentação de campo conectada
+    situacao: aprovada
+    grau: D4
+    capitulos:
+      - Manifolds e vacuômetros com BLE
+      - protocolos proprietários
+      - integridade e taxa de dados
+    liga_com:
+      - TX-28.5
+  - id: TX-26.8
+    titulo: Qualidade de dados de campo
+    situacao: aprovada
+    grau: D4
+    capitulos:
+      - Carimbo de tempo
+      - sincronização
+      - dados faltantes
+      - dados duplicados
+      - validação na entrada
+    liga_com:
+      - TX-02.11
+      - TX-48.9
+historico:
+  - versao: 1
+    data: 2026-12-17
+    por: Claude Code (gerado por tools/bcct/taxonomia.ts)
+    nota: "Gerado do docs/bcct/BCCT-09-TAXONOMIA-CIENTIFICA-ENCICLOPEDICA.md (versão 2.1). Situação “aprovada”: decisão P-01 do Júlio, 2026-12-09 (BCCT-00 §7), que aprovou as 58 disciplinas e as 542 subdisciplinas. O documento é a fonte do mapa; este arquivo é gerado, não editado à mão."

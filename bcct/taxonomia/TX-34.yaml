@@ -1,0 +1,92 @@
+# Gerado por tools/bcct/taxonomia.ts a partir do BCCT-09. Não editar à mão: mude o documento e regenere (npm run bcct:gerar).
+id: TX-34
+titulo: Refrigeração industrial
+versao: 1
+situacao: aprovada
+area: VI
+nucleo: true
+prioridade: false
+grau: D3
+nos:
+  - id: TX-34.1
+    titulo: Sistemas com amônia
+    situacao: aprovada
+    grau: D3
+    capitulos:
+      - Recirculação por bomba
+      - inundados
+      - separadores de líquido
+      - purga de não condensáveis
+      - drenagem de óleo
+      - tratamento de água no condensador evaporativo
+  - id: TX-34.2
+    titulo: Sistemas com CO₂
+    situacao: aprovada
+    grau: D3
+    capitulos:
+      - Cascatas NH₃/CO₂
+      - CO₂ como fluido secundário volátil
+    no_app:
+      - TER-008
+      - LAC-07
+      - PQ-19
+  - id: TX-34.3
+    titulo: Túneis e congeladores contínuos
+    situacao: aprovada
+    grau: D3
+    capitulos:
+      - Ar forçado
+      - espirais
+      - IQF
+      - placas
+      - criogênico
+    liga_com:
+      - TX-39.4
+  - id: TX-34.4
+    titulo: Armazéns frigoríficos
+    situacao: aprovada
+    grau: D3
+    capitulos:
+      - Grandes câmaras
+      - congelamento do solo e aquecimento do piso
+      - atmosfera controlada
+  - id: TX-34.5
+    titulo: Resfriamento de processo
+    situacao: aprovada
+    grau: D3
+    capitulos:
+      - Chillers industriais
+      - água gelada
+      - salmouras
+      - refrigeração de bebidas e laticínios
+  - id: TX-34.6
+    titulo: Patinação e pistas de gelo
+    situacao: aprovada
+    grau: D3
+  - id: TX-34.7
+    titulo: Segurança de instalações de amônia
+    situacao: aprovada
+    grau: D3
+    capitulos:
+      - ABNT NBR 16069
+      - NR-36 (abate e processamento de carnes)
+      - ventilação
+      - detecção
+      - salas de máquinas
+      - planos de emergência
+    no_app:
+      - LAC-07
+      - PQ-19
+  - id: TX-34.8
+    titulo: Compressores industriais
+    situacao: aprovada
+    grau: D3
+    capitulos:
+      - Parafuso com válvula de corrediça
+      - alternativos de grande porte
+      - economizadores
+historico:
+  - versao: 1
+    data: 2026-12-17
+    por: Claude Code (gerado por tools/bcct/taxonomia.ts)
+    nota: "Gerado do docs/bcct/BCCT-09-TAXONOMIA-CIENTIFICA-ENCICLOPEDICA.md (versão 2.1). Situação “aprovada”: decisão P-01 do Júlio, 2026-12-09 (BCCT-00 §7), que aprovou as 58 disciplinas e as 542 subdisciplinas. O documento é a fonte do mapa; este arquivo é gerado, não editado à mão."

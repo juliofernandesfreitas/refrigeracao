@@ -1,0 +1,52 @@
+# Quadro de Ressalvas Científicas e Técnicas (BCCT-15). Cartão permanente: edite à mão, mantenha o histórico e
+# regenere o quadro com npm run bcct:gerar. Esquema: docs/bcct/ressalvas/ressalva.schema.json
+id: RSV-0064
+titulo: Fontes citadas e ainda não consultadas diretamente
+ids_relacionados:
+- ASHRAE-SE-2004
+- CALLEN-1985
+- JCGM-101
+- GUILDNER-JOHNSON-JONES-1976
+- WAGNER-PRUSS-1993
+origem:
+  fonte: Relatórios da Fase 1 e documento de ressalvas
+  data: '2026-12-10'
+  etapa: K
+  procedencia: repositório
+categoria: dados e fontes
+prioridade: média
+prioridade_origem: decisão do Júlio
+estado: Aberta
+programa: Programa A
+descricao: ASHRAE SE 2004, Callen e JCGM 101 são alvos; Guildner et al. é usado por citação. WAGNER-PRUSS-1993 ganhou avaliação completa na L (versão 2).
+impacto: Fonte tratada como inspecionada sem ter sido.
+condicoes: Entradas que citam essas fontes.
+evidencias:
+- tipo: documento
+  local: docs/bcct/BCCT-14-RELATORIO-DA-FASE-1.md §3.10
+  nota: item 2
+- tipo: documento
+  local: docs/bcct/BCCT-14-RELATORIO-DA-FASE-1.md §6.2
+  nota: WAGNER-PRUSS-1993 versão 2
+- tipo: documento
+  local: bcct/fontes/WAGNER-PRUSS-1993.yaml
+criterio_de_encerramento: Cada fonte consultada e registrada, ou mantida explicitamente como alvo.
+proxima_acao: Pesquisa; depende de autorização.
+etapa_prevista: Programa A
+responsavel: Júlio (decisão); execução a definir
+dependencias: []
+verificacao:
+  computacional: nenhuma específica
+  validacao_empirica: nenhuma
+  revisao_humana: nenhuma (R0)
+  autorizacao_uso: não se aplica
+  reverificacao: nenhuma registrada
+limitacoes_residuais: []
+historico:
+- data: '2026-12-23'
+  evento: Cartão criado na abertura do Quadro de Ressalvas, a partir do BCCT-Quadro-de-Ressalvas.md, rev. 01 (23/12/2026), conferido no repositório.
+  estado: Aberta
+- data: '2026-12-23'
+  evento: Prioridade proposta na criação do quadro aprovada pelo Júlio, junto com o quadro. O estado não mudou.
+  estado: Aberta
+atualizado: '2026-12-23'

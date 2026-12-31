@@ -1,0 +1,197 @@
+# Gerado por tools/bcct/taxonomia.ts a partir do BCCT-09. Não editar à mão: mude o documento e regenere (npm run bcct:gerar).
+id: TX-03
+titulo: Métodos numéricos e computação científica
+versao: 1
+situacao: aprovada
+area: I
+nucleo: false
+prioridade: true
+grau: D4
+nos:
+  - id: TX-03.1
+    titulo: Erros numéricos
+    situacao: aprovada
+    grau: D4
+    capitulos:
+      - Representação em ponto flutuante (IEEE 754, precisão dupla do JavaScript)
+      - arredondamento e truncamento
+      - condicionamento
+      - estabilidade de algoritmos
+      - cancelamento catastrófico
+  - id: TX-03.2
+    titulo: Raízes de equações
+    situacao: aprovada
+    grau: D4
+    capitulos:
+      - Bisseção
+      - Newton-Raphson
+      - secante
+      - método de Brent
+      - sistemas não lineares (Newton multivariado, continuação)
+    ancoras:
+      - inversão de funções de propriedade
+      - solução simultânea de um ciclo (balanços acoplados de compressor, trocadores e válvula)
+    no_app:
+      - PSI-006
+  - id: TX-03.3
+    titulo: Tabelas, interpolação e aproximação de propriedades
+    situacao: aprovada
+    grau: D4
+    capitulos:
+      - Interpolação em tabelas 1D e 2D
+      - bicúbica
+      - splines
+      - tabelas adaptativas
+      - métodos de busca em tabelas
+    ancoras:
+      - tabelas bicúbicas e TTSE do CoolProp
+      - método SBTL (*spline-based table look-up*, Kunick; diretriz da IAPWS, a confirmar)
+    liga_com:
+      - TX-11.12
+    no_app:
+      - TER-002
+      - TER-003
+      - TER-007
+  - id: TX-03.4
+    titulo: Integração numérica
+    situacao: aprovada
+    grau: D4
+    capitulos:
+      - Trapézio
+      - Simpson
+      - quadratura de Gauss
+      - integração adaptativa
+  - id: TX-03.5
+    titulo: Equações diferenciais ordinárias numéricas
+    situacao: aprovada
+    grau: D4
+    capitulos:
+      - Euler explícito e implícito
+      - Runge-Kutta
+      - passo adaptativo
+      - métodos para sistemas rígidos (BDF)
+      - equações diferenciais-algébricas
+    liga_com:
+      - TX-50.1
+    notas: "Liga com: TX-50.1 (modelos dinâmicos de ciclo)."
+  - id: TX-03.6
+    titulo: Equações diferenciais parciais numéricas
+    situacao: aprovada
+    grau: D4
+    capitulos:
+      - Diferenças finitas
+      - volumes finitos
+      - elementos finitos
+      - métodos espectrais
+      - Crank-Nicolson
+      - critérios de estabilidade (Courant, número de Fourier da malha)
+    liga_com:
+      - TX-14.2
+      - TX-17.1
+  - id: TX-03.7
+    titulo: Álgebra linear numérica
+    situacao: aprovada
+    grau: D4
+    capitulos:
+      - Métodos diretos
+      - iterativos (Gauss-Seidel, gradiente conjugado, GMRES)
+      - pré-condicionamento
+      - matrizes esparsas
+  - id: TX-03.8
+    titulo: Otimização numérica
+    situacao: aprovada
+    grau: D4
+    capitulos:
+      - Gradiente
+      - quase-Newton (BFGS)
+      - Nelder-Mead
+      - Levenberg-Marquardt
+      - algoritmos evolutivos e de enxame
+  - id: TX-03.9
+    titulo: Métodos estocásticos
+    situacao: aprovada
+    grau: D4
+    capitulos:
+      - Monte Carlo
+      - quase-Monte Carlo
+      - hipercubo latino
+      - amostragem por importância
+    liga_com:
+      - TX-02.5
+  - id: TX-03.10
+    titulo: Verificação e validação de software científico
+    situacao: aprovada
+    grau: D4
+    capitulos:
+      - Verificação de código e de solução
+      - soluções manufaturadas
+      - convergência de malha e índice GCI (Roache)
+      - ASME V&V 20
+      - testes de propriedade e invariantes
+    no_app:
+      - VAL-10
+    notas: "No app: VAL-10 do [BCCT-08](BCCT-08-MATRIZ-DE-VALIDACAO.md)."
+  - id: TX-03.11
+    titulo: Computação em dispositivos móveis
+    situacao: aprovada
+    grau: D4
+    capitulos:
+      - Custo de operações em JavaScript
+      - WebAssembly
+      - Web Workers
+      - memória e coleta de lixo
+      - aproximações rápidas com erro controlado
+      - orçamento de quadro a 120 Hz
+    notas: "Liga com: [BCCT-12](BCCT-12-ARQUITETURA-DE-CONSUMO-DO-CONHECIMENTO.md) §13."
+  - id: TX-03.12
+    titulo: Reprodutibilidade computacional e software científico
+    situacao: aprovada
+    grau: D4
+    capitulos:
+      - Controle de versões
+      - testes automáticos
+      - integração contínua
+      - ambientes fixados
+      - determinismo numérico
+      - registro de versões de dados e de código
+    ancoras:
+      - IEEE 754 (operações básicas com arredondamento correto)
+      - em JavaScript, funções como `Math.exp`, `Math.log` e `Math.pow` são aproximadas pela implementação (especificação ECMA-262, a confirmar a redação), por isso a reprodução entre motores JavaScript é dentro de tolerância, não bit a bit
+      - Wilson et al. (2014), “Best practices for scientific computing”
+    liga_com:
+      - TX-03.10
+      - TX-48.3
+  - id: TX-03.13
+    titulo: Computação paralela e de alto desempenho
+    situacao: aprovada
+    grau: D4
+    capitulos:
+      - Vetorização
+      - paralelismo em *threads* e *Workers*
+      - GPU
+      - WebAssembly
+      - custo de memória e de energia
+    liga_com:
+      - TX-03.11
+      - TX-17.8
+  - id: TX-03.14
+    titulo: Diferenciação automática e computação simbólica
+    situacao: aprovada
+    grau: D4
+    capitulos:
+      - Modos direto e reverso
+      - sistemas de álgebra computacional
+      - análise dimensional automática
+      - geração de código a partir de expressões
+    ancoras:
+      - Griewank e Walther, *Evaluating Derivatives*
+      - coeficientes de sensibilidade do GUM (TX-27.2) e jacobianos de equações de estado
+      - "regra da BCCT: computação simbólica só no build ([BCCT-12](BCCT-12-ARQUITETURA-DE-CONSUMO-DO-CONHECIMENTO.md), §5.3)"
+    liga_com:
+      - TX-01.1
+      - TX-27.2
+historico:
+  - versao: 1
+    data: 2026-12-17
+    por: Claude Code (gerado por tools/bcct/taxonomia.ts)
+    nota: "Gerado do docs/bcct/BCCT-09-TAXONOMIA-CIENTIFICA-ENCICLOPEDICA.md (versão 2.1). Situação “aprovada”: decisão P-01 do Júlio, 2026-12-09 (BCCT-00 §7), que aprovou as 58 disciplinas e as 542 subdisciplinas. O documento é a fonte do mapa; este arquivo é gerado, não editado à mão."

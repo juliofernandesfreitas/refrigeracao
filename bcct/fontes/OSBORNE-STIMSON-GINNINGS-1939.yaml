@@ -1,0 +1,28 @@
+id: OSBORNE-STIMSON-GINNINGS-1939
+tipo: artigo
+titulo: "Measurements of heat capacity and heat of vaporization of water in the range 0° to 100° C"
+autor_ou_editor: "N. S. Osborne, H. F. Stimson e D. C. Ginnings"
+ano: 1939
+edicao: "J. Res. Natl. Bur. Stand. 23, 197–260 (agosto de 1939), Research Paper RP1228"
+identificadores:
+  doi: 10.6028/jres.023.008
+  url: https://nvlpubs.nist.gov/nistpubs/jres/23/jresv23n2p197_A1b.pdf
+acesso: direto
+acesso_nota: "PDF baixado em 2026-12-10. Conferidos: método calorimétrico e definição de γ = L + β, com β = T u dP/dT (pp. 199–200); papel de β (p. 248); fórmula empírica de γ (p. 254); cálculo do volume do vapor saturado a partir de γ por γ = u' T dP/dT (p. 255); Tabela 13 (pp. 255–256)."
+hash_original: 04742f21e1ba9c52146f725e5aa7998d1b40c048d62ca0b8be0b331bbe5423aa
+nivel_F: F5
+licenca: "Publicação do NBS (governo dos EUA). Citar e parafrasear."
+avaliacao:
+  metodologia: "Calorimetria com aquecimento elétrico; 152 experimentos de vaporização medem γ diretamente; β é obtido de dP/dT e do volume do líquido (pequeno: 1/1600 de γ a 100 °C, p. 248)."
+  qualidade_da_evidencia: "Medição primária clássica do calor de vaporização da água."
+  dominio: "0 °C a 100 °C nas medições; fórmula de γ citada até 200 °C (p. 254)."
+  condicoes_experimentais: "Unidade de energia: joule internacional; 1 int. J = 1,00019 abs. J é estimativa dos próprios autores (p. 253). A pressão de vapor vem de formulação não publicada (H. T. Gerry) dos dados do Reichsanstalt."
+  aplicabilidade: "Medida calorimétrica de γ independente da relação de Clapeyron. O volume do vapor saturado u' tabelado NÃO é independente: foi calculado de γ pela própria relação de Clapeyron (p. 255)."
+  independencia: "O calor latente medido é experimento; os volumes do vapor da Tabela 13 são derivados por Clapeyron (circulares para validar Clapeyron)."
+situacao: vigente
+versao: 1
+historico:
+  - versao: 1
+    data: "2026-12-10"
+    por: Claude Code
+    nota: "Registrada no piloto da etapa K."

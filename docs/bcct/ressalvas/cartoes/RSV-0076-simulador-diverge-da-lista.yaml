@@ -1,0 +1,45 @@
+# Quadro de Ressalvas Científicas e Técnicas (BCCT-15). Cartão permanente: edite à mão, mantenha o histórico e
+# regenere o quadro com npm run bcct:gerar. Esquema: docs/bcct/ressalvas/ressalva.schema.json
+id: RSV-0076
+titulo: ACH-02 · Na mesma tela, a lista de hipóteses e o simulador podem apontar causas diferentes
+ids_relacionados:
+- ACH-02
+origem:
+  fonte: Conferência da tela do resultado, ao verificar a RSV-0045; o problema já estava no BCCT-01 como ACH-02
+  data: '2026-12-23'
+  etapa: L
+  procedencia: repositório
+categoria: diagnóstico
+prioridade: alta
+prioridade_origem: proposta na abertura do cartão
+estado: Aberta
+programa: App
+descricao: O simulador do resultado escolhe o cenário por uma árvore própria, sem receber a hipótese da matriz do diagnóstico.
+impacto: O técnico vê duas causas diferentes para as mesmas leituras, o que pode reforçar a hipótese errada.
+condicoes: 'Reproduzido com R-410A, AC capilar, baixa 90 psig e 25 °C, alta 380 psig e 40 °C: a lista começa em “Pouco ar no condensador” e o simulador mostra “Falta de gás”. São valores de exemplo, não um caso de campo.'
+evidencias:
+- tipo: codigo
+  local: src/core/simulador/mapper/DiagnosticToCircuitMapper.ts
+  nota: escolherCenario
+- tipo: documento
+  local: docs/bcct/BCCT-01-AUDITORIA-CIENTIFICA.md
+  nota: ACH-02
+- tipo: pacote
+  local: 'BCCT-QUADRO-DE-RESSALVAS.zip: evidencias/tela-do-resultado.png'
+criterio_de_encerramento: Decisão do Júlio; o simulador recebe a hipótese do diagnóstico, ou a tela diz que o desenho é ilustração, com teste.
+proxima_acao: Aguardar decisão do Júlio; não alterar regras de diagnóstico sem aprovação.
+etapa_prevista: a definir pelo Júlio
+responsavel: Júlio (decisão)
+dependencias: []
+verificacao:
+  computacional: reproduzido no app construído em 2026-12-23
+  validacao_empirica: nenhuma
+  revisao_humana: nenhuma (R0)
+  autorizacao_uso: não se aplica
+  reverificacao: nenhuma registrada
+limitacoes_residuais: []
+historico:
+- data: '2026-12-23'
+  evento: Aberto ao conferir a tela do resultado durante os ajustes da auditoria externa. Nada foi alterado.
+  estado: Aberta
+atualizado: '2026-12-23'

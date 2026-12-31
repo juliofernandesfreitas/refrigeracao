@@ -1,0 +1,116 @@
+# Gerado por tools/bcct/taxonomia.ts a partir do BCCT-09. Não editar à mão: mude o documento e regenere (npm run bcct:gerar).
+id: TX-15
+titulo: Transferência de massa
+versao: 1
+situacao: aprovada
+area: III
+nucleo: true
+prioridade: true
+grau: D4
+nos:
+  - id: TX-15.1
+    titulo: Difusão molecular
+    situacao: aprovada
+    grau: D4
+    capitulos:
+      - Lei de Fick
+      - difusividade
+      - misturas multicomponentes (Maxwell-Stefan)
+  - id: TX-15.2
+    titulo: Convecção de massa
+    situacao: aprovada
+    grau: D4
+    capitulos:
+      - Coeficiente de transferência de massa
+      - analogia entre calor e massa
+      - número de Lewis e relação de Lewis para o sistema ar-água
+  - id: TX-15.3
+    titulo: Transferência simultânea de calor e massa
+    situacao: aprovada
+    grau: D4
+    capitulos:
+      - Resfriamento evaporativo
+      - desumidificação em serpentina
+      - teoria do bulbo úmido
+      - torres de resfriamento e condensadores evaporativos
+    ancoras:
+      - métodos de Merkel e de Poppe
+      - ε-NTU para torres
+  - id: TX-15.4
+    titulo: Formação de geada e degelo
+    situacao: aprovada
+    grau: D4
+    capitulos:
+      - Nucleação
+      - densificação
+      - crescimento
+      - condutividade da geada
+      - efeito na vazão de ar e na capacidade
+      - fusão, sublimação e drenagem no degelo
+      - fração do calor de degelo que fica na câmara
+    ancoras:
+      - modelos de Hayashi
+      - Sami-Duong
+      - Hermes e colaboradores
+      - eficiência de degelo de Niederer (1976, a confirmar)
+    no_app:
+      - CTE-008
+      - CTE-022
+      - CTE-023
+      - LAC-19
+      - PQ-24
+  - id: TX-15.5
+    titulo: Transpiração e perda de massa de produtos
+    situacao: aprovada
+    grau: D4
+    capitulos:
+      - Coeficientes de transpiração (Becker e Fricke)
+      - desidratação de congelados
+      - sublimação
+      - liofilização
+    no_app:
+      - LAC-18
+      - PQ-11
+  - id: TX-15.6
+    titulo: Permeação e difusão em sólidos
+    situacao: aprovada
+    grau: D4
+    capitulos:
+      - Difusão de gases em espumas (envelhecimento de PIR e PUR)
+      - permeação de refrigerante em mangueiras e elastômeros
+      - difusão de umidade em isolantes
+    no_app:
+      - LAC-15
+  - id: TX-15.7
+    titulo: Adsorção e absorção
+    situacao: aprovada
+    grau: D4
+    capitulos:
+      - Ligação com TX-10.6, TX-37.1 e TX-37.2
+  - id: TX-15.8
+    titulo: Transferência de massa na mudança de fase de misturas
+    situacao: aprovada
+    grau: D4
+    capitulos:
+      - Resistência de difusão na interface
+      - efeito no coeficiente de ebulição e de condensação
+    liga_com:
+      - TX-14.6
+      - TX-14.7
+  - id: TX-15.9
+    titulo: Umidade em câmaras e edificações
+    situacao: aprovada
+    grau: D4
+    capitulos:
+      - Balanço de umidade
+      - fontes e sumidouros
+      - migração de vapor
+    no_app:
+      - ADG-008
+      - LAC-20
+      - PQ-25
+historico:
+  - versao: 1
+    data: 2026-12-17
+    por: Claude Code (gerado por tools/bcct/taxonomia.ts)
+    nota: "Gerado do docs/bcct/BCCT-09-TAXONOMIA-CIENTIFICA-ENCICLOPEDICA.md (versão 2.1). Situação “aprovada”: decisão P-01 do Júlio, 2026-12-09 (BCCT-00 §7), que aprovou as 58 disciplinas e as 542 subdisciplinas. O documento é a fonte do mapa; este arquivo é gerado, não editado à mão."

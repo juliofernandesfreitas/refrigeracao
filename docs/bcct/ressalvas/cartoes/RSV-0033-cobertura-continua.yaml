@@ -1,0 +1,51 @@
+# Quadro de Ressalvas Científicas e Técnicas (BCCT-15). Cartão permanente: edite à mão, mantenha o histórico e
+# regenere o quadro com npm run bcct:gerar. Esquema: docs/bcct/ressalvas/ressalva.schema.json
+id: RSV-0033
+titulo: OBS-L02 · Pontos e espaçamento não demonstram validade contínua
+ids_relacionados:
+- OBS-L02
+- AF-06
+- KP-03
+- K-AUD-09
+origem:
+  fonte: Auditoria externa da etapa L (ChatGPT), recuperada no documento de ressalvas
+  data: '2026-12-23'
+  etapa: L
+  procedencia: repositório e conversa
+categoria: metodologia de validação
+prioridade: alta
+prioridade_origem: documento de ressalvas
+estado: Aberta
+programa: Fase 1 (registro e ferramentas)
+descricao: 'A geometria da cobertura é necessária, não suficiente: R1 e espaçamento declarado não confirmam a física entre os pontos.'
+impacto: Cobertura regional ou abrangente poderia ser promovida só pela geometria.
+condicoes: Caso CV com interpolação declarada (nenhum caso real usa hoje).
+evidencias:
+- tipo: documento
+  local: docs/bcct/BCCT-14-RELATORIO-DA-FASE-1.md §6.7
+  nota: R1 é portão fraco; espaçamento no limite
+- tipo: codigo
+  local: tools/bcct/dominios.ts
+  nota: cobertura geométrica
+- tipo: documento
+  local: bcct/propriedades/PRP-0001-saturacao-da-agua-iapws-sr1-86.yaml
+  nota: VC1 só no ponto do CV-0004
+criterio_de_encerramento: 'Justificativa científica e numérica vinculada ao domínio: densidade de amostragem, erro de interpolação, regiões críticas e transições, testes independentes entre nós e limites
+  da análise. Cobertura empírica nunca promovida só pela geometria.'
+proxima_acao: Pesquisa e correção dependem de autorização.
+etapa_prevista: Etapa R ou Programa A, a definir
+responsavel: Júlio (decisão); execução a definir
+dependencias:
+- RSV-0029
+verificacao:
+  computacional: nenhuma específica
+  validacao_empirica: nenhuma
+  revisao_humana: nenhuma (R0)
+  autorizacao_uso: não se aplica
+  reverificacao: nenhuma registrada
+limitacoes_residuais: []
+historico:
+- data: '2026-12-23'
+  evento: Cartão criado na abertura do Quadro de Ressalvas, a partir do BCCT-Quadro-de-Ressalvas.md, rev. 01 (23/12/2026), conferido no repositório.
+  estado: Aberta
+atualizado: '2026-12-23'

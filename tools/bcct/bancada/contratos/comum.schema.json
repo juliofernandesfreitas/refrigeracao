@@ -1,0 +1,98 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://bcct.invalid/bancada/comum.schema.json",
+  "title": "Bancada · definições comuns dos contratos",
+  "description": "Partes repetidas dos contratos C2, C3, C4, C6 e C7 (versão 0.3). O domínio estruturado, a chave de fonte e a decisão do Júlio vêm de bcct/esquemas/comum.schema.json, sem cópia.",
+  "$defs": {
+    "texto": {"type": "string", "minLength": 1, "pattern": "\\S"},
+    "decimal": {"description": "Literal decimal com ponto, como na fonte.", "type": "string", "pattern": "^[+-]?\\d+(\\.\\d+)?([eE][+-]?\\d+)?$"},
+    "frente": {
+      "description": "Frente do BCCT-16 (R-A, R-B, …), integracao ou julio. Aberto a frentes futuras; quem pode escrever cada contrato real está em DONOS (contratos.ts).",
+      "type": "string",
+      "pattern": "^(R-[A-Z]+|[a-z0-9]+(-[a-z0-9]+)*)$"
+    },
+    "autor": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["frente", "tipo", "ferramenta", "modelo"],
+      "properties": {
+        "frente": {"$ref": "comum.schema.json#/$defs/frente"},
+        "tipo": {"enum": ["ia", "humano"]},
+        "ferramenta": {"anyOf": [{"$ref": "comum.schema.json#/$defs/texto"}, {"type": "null"}]},
+        "modelo": {
+          "description": "Modelo declarado pela própria ferramenta. Se ela não o mostra: “não exposto pelo ambiente”. Nunca adivinhar. Autor humano: null.",
+          "anyOf": [{"$ref": "comum.schema.json#/$defs/texto"}, {"type": "null"}]
+        }
+      }
+    },
+    "substitui": {
+      "anyOf": [
+        {
+          "type": "object",
+          "additionalProperties": false,
+          "required": ["versao", "motivo"],
+          "properties": {"versao": {"type": "integer", "minimum": 1}, "motivo": {"$ref": "comum.schema.json#/$defs/texto"}}
+        },
+        {"type": "null"}
+      ]
+    },
+    "situacao": {"description": "superado: já esteve congelado e foi substituído; não se usa para abandonar proposta.", "enum": ["proposto", "congelado", "superado"]},
+    "fonte": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["ref", "local"],
+      "properties": {
+        "ref": {"description": "Chave de uma fonte em bcct/fontes/.", "$ref": "https://bcct.invalid/esquemas/comum.schema.json#/$defs/chaveFonte"},
+        "local": {
+          "description": "Seção, tabela ou equação e página. Marcador de pendência (“a confirmar”, “p. ?”) só em documento proposto.",
+          "$ref": "comum.schema.json#/$defs/texto"
+        },
+        "nota": {
+          "description": "Obrigatória em documento congelado quando a fonte não está vigente: por que ela serve mesmo assim.",
+          "$ref": "comum.schema.json#/$defs/texto"
+        }
+      }
+    },
+    "fontes": {"type": "array", "minItems": 0, "items": {"$ref": "comum.schema.json#/$defs/fonte"}},
+    "arquivo": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["arquivo", "sha256"],
+      "properties": {
+        "arquivo": {"$ref": "https://bcct.invalid/esquemas/comum.schema.json#/$defs/caminho"},
+        "sha256": {"$ref": "https://bcct.invalid/esquemas/comum.schema.json#/$defs/sha256"}
+      }
+    },
+    "pendenciasDeDominio": {
+      "type": "array",
+      "minItems": 0,
+      "description": "Variável do domínio que ainda não tem GRZ no registro. Não se cria GRZ aqui: a falta fica registrada e impede congelar.",
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": ["nome", "grandeza", "unidade", "faixa", "motivo"],
+        "properties": {
+          "nome": {"$ref": "https://bcct.invalid/esquemas/comum.schema.json#/$defs/nomeCurto"},
+          "grandeza": {"$ref": "comum.schema.json#/$defs/texto"},
+          "unidade": {"$ref": "comum.schema.json#/$defs/texto"},
+          "faixa": {"$ref": "comum.schema.json#/$defs/texto"},
+          "motivo": {"$ref": "comum.schema.json#/$defs/texto"}
+        }
+      }
+    },
+    "cabecalho": {
+      "type": "object",
+      "required": ["versao_do_contrato", "id", "versao", "ficticio", "data", "autor", "limitacoes", "substitui"],
+      "properties": {
+        "versao_do_contrato": {"const": "0.3"},
+        "id": {"$ref": "https://bcct.invalid/esquemas/comum.schema.json#/$defs/nomeCurto"},
+        "versao": {"type": "integer", "minimum": 1},
+        "ficticio": {"description": "true só em exemplo de teste: nunca é evidência.", "type": "boolean"},
+        "data": {"$ref": "https://bcct.invalid/esquemas/comum.schema.json#/$defs/data"},
+        "autor": {"$ref": "comum.schema.json#/$defs/autor"},
+        "limitacoes": {"type": "array", "minItems": 1, "items": {"$ref": "comum.schema.json#/$defs/texto"}},
+        "substitui": {"$ref": "comum.schema.json#/$defs/substitui"}
+      }
+    }
+  }
+}

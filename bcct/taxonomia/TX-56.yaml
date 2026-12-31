@@ -1,0 +1,98 @@
+# Gerado por tools/bcct/taxonomia.ts a partir do BCCT-09. Não editar à mão: mude o documento e regenere (npm run bcct:gerar).
+id: TX-56
+titulo: Refrigeração para transporte
+versao: 1
+situacao: aprovada
+area: VI
+nucleo: true
+prioridade: false
+grau: D3
+notas: Nova disciplina na revisão 2 (seção 2.1).
+nos:
+  - id: TX-56.1
+    titulo: Modos de transporte
+    situacao: aprovada
+    grau: D3
+    capitulos:
+      - Rodoviário
+      - ferroviário
+      - marítimo (contêineres refrigerados)
+      - aéreo
+  - id: TX-56.2
+    titulo: Unidades de refrigeração de transporte
+    situacao: aprovada
+    grau: D3
+    capitulos:
+      - Acionamento pelo motor do veículo, por motor próprio ou elétrico
+      - unidades de contêiner
+      - placas eutéticas
+      - sistemas criogênicos (nitrogênio líquido, CO₂ sólido)
+    liga_com:
+      - TX-36
+      - TX-19.9
+  - id: TX-56.3
+    titulo: Carrocerias isotérmicas
+    situacao: aprovada
+    grau: D3
+    capitulos:
+      - Coeficiente global de transmissão K
+      - ensaios
+      - envelhecimento do isolamento
+    ancoras:
+      - Acordo ATP das Nações Unidas (classes de equipamento e ensaios, a confirmar a edição)
+    liga_com:
+      - TX-51.2
+      - TX-19.4
+  - id: TX-56.4
+    titulo: Carga térmica no transporte
+    situacao: aprovada
+    grau: D3
+    capitulos:
+      - Aberturas de porta na distribuição urbana
+      - radiação solar
+      - pré-resfriamento da carga
+      - distribuição de ar entre os volumes
+    liga_com:
+      - TX-30.14
+      - TX-12.12
+  - id: TX-56.5
+    titulo: Atmosfera controlada no transporte
+    situacao: aprovada
+    grau: D3
+    capitulos:
+      - Controle de O₂ e CO₂
+      - etileno
+    liga_com:
+      - TX-39.6
+  - id: TX-56.6
+    titulo: Monitoramento e rastreabilidade
+    situacao: aprovada
+    grau: D3
+    capitulos:
+      - Registradores
+      - telemetria
+      - conformidade
+    liga_com:
+      - TX-26.4
+      - TX-39.9
+  - id: TX-56.7
+    titulo: Fluidos e vazamentos no transporte
+    situacao: aprovada
+    grau: D3
+    capitulos:
+      - Fluidos usados
+      - vazamentos por vibração
+    liga_com:
+      - TX-31
+      - TX-18.4
+  - id: TX-56.8
+    titulo: Falhas típicas e manutenção
+    situacao: aprovada
+    grau: D3
+    liga_com:
+      - TX-46.9
+historico:
+  - versao: 1
+    data: 2026-12-17
+    por: Claude Code (gerado por tools/bcct/taxonomia.ts)
+    nota: "Gerado do docs/bcct/BCCT-09-TAXONOMIA-CIENTIFICA-ENCICLOPEDICA.md (versão 2.1). Situação “aprovada”: decisão P-01 do Júlio, 2026-12-09 (BCCT-00 §7), que aprovou as 58 disciplinas e as 542 subdisciplinas. O documento é a fonte do mapa; este arquivo é gerado, não editado à mão."

@@ -1,0 +1,29 @@
+id: NIST-NSRDS-49-2016
+tipo: manual
+titulo: "CYCLE_D: NIST Vapor Compression Cycle Design Program, Version 5.1 — User's Guide"
+edicao: "NIST NSRDS 49, junho de 2016; 43 páginas no PDF"
+autor_ou_editor: "J. S. Brown, P. A. Domanski e E. W. Lemmon (NIST)"
+ano: 2016
+identificadores:
+  doi: 10.6028/NIST.NSRDS.49
+  url: https://nvlpubs.nist.gov/nistpubs/NSRDS/NIST.NSRDS.49.pdf
+acesso: direto
+acesso_nota: "PDF baixado do portal oficial do NIST e conferido em 2026-12-25 (43 páginas no PDF). Conferidos: pp. 6–7 (pp. 12–13 do PDF), distinção entre grandezas do ciclo termodinâmico (por unidade de massa de refrigerante) e grandezas do sistema (capacidade frigorífica do evaporador e alocação do calor rejeitado do motor); Apêndice D, p. 34 (p. 40 do PDF), nomenclatura e definições de capacidade frigorífica específica do evaporador (Qevap), capacidade frigorífica do evaporador, potência total (compressor, ventiladores interno e externo e controles) e coeficiente de desempenho em resfriamento e aquecimento (COPc, COPh e COPc,sys = capacidade frigorífica do sistema / potência total)."
+hash_original: 3972c46063c4a17f6eef3d0ce7f8e94cefff8df1cb852f3a66f6af309dcec68c
+nivel_F: F5
+licenca: "Publicação oficial do NIST (governo dos EUA, domínio público conforme nota no documento). Citar e parafrasear."
+avaliacao:
+  metodologia: "Manual técnico e especificação termodinâmica de referência do modelo de ciclo por compressão a vapor do NIST (baseado no REFPROP)."
+  qualidade_da_evidencia: "Publicação oficial da série NIST Standard Reference Data (NSRDS 49)."
+  dominio: "Ciclos de compressão a vapor subcríticos e transcríticos em modos de resfriamento e aquecimento."
+  condicoes_experimentais: "Documentação de simulação termodinâmica de referência; não é ensaio laboratorial."
+  aplicabilidade: "Define de forma clara e rastreável a capacidade frigorífica do evaporador/sistema (W ou kW) e o COP em modo resfriamento (COPc e COPc,sys, adimensional = 1), explicitando a fronteira de energia considerada (apenas ciclo vs sistema com auxiliares)."
+  atualidade: "Versão 5.1, junho de 2016."
+  independencia: "Independente do app."
+situacao: vigente
+versao: 1
+historico:
+  - versao: 1
+    data: "2026-12-25"
+    por: "Antigravity (R-B)"
+    nota: "Registrada na etapa R, fase 2 (tarefa F2-RB-1, parte 2), para capacidade frigorífica e COP (RSV-0080)."

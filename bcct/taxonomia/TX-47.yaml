@@ -1,0 +1,141 @@
+# Gerado por tools/bcct/taxonomia.ts a partir do BCCT-09. Não editar à mão: mude o documento e regenere (npm run bcct:gerar).
+id: TX-47
+titulo: Inteligência artificial aplicada à engenharia
+versao: 1
+situacao: aprovada
+area: VIII
+nucleo: false
+prioridade: true
+grau: D4
+nos:
+  - id: TX-47.1
+    titulo: Modelos de linguagem
+    situacao: aprovada
+    grau: D4
+    capitulos:
+      - Capacidades e limites
+      - alucinação
+      - calibração da confiança
+      - janelas de contexto
+    ancoras:
+      - arquitetura Transformer (Vaswani et al., 2017)
+      - revisões sobre alucinação (Ji et al., 2023, a confirmar)
+      - calibração de redes neurais (Guo et al., 2017)
+  - id: TX-47.2
+    titulo: Recuperação aumentada (RAG) e ancoragem
+    situacao: aprovada
+    grau: D4
+    capitulos:
+      - Busca lexical e semântica
+      - citação obrigatória
+      - resposta "fora da base"
+      - avaliação da fidelidade às fontes
+    liga_com:
+      - TX-48
+    ancoras:
+      - RAG (Lewis et al., 2020)
+      - BM25 como linha de base lexical
+      - métricas de fidelidade (*faithfulness*) e de atribuição
+    no_app:
+      - IA-001
+      - IA-003
+      - ACH-20
+      - LAC-27
+      - PQ-28
+  - id: TX-47.3
+    titulo: Aprendizado de máquina clássico
+    situacao: aprovada
+    grau: D4
+    capitulos:
+      - Regressão
+      - classificação
+      - validação cruzada
+      - sobreajuste
+    liga_com:
+      - TX-02.3
+      - TX-46.4
+    ancoras:
+      - Hastie, Tibshirani e Friedman, *The Elements of Statistical Learning*
+      - Bishop, *Pattern Recognition and Machine Learning*
+      - vazamento de dados entre treino e teste
+  - id: TX-47.4
+    titulo: Visão computacional
+    situacao: aprovada
+    grau: D4
+    capitulos:
+      - Leitura de mostradores e visores (OCR)
+      - qualidade de imagem
+      - verificação humana
+    no_app:
+      - MET-009
+      - IA-002
+  - id: TX-47.5
+    titulo: Avaliação de sistemas de IA
+    situacao: aprovada
+    grau: D4
+    capitulos:
+      - Conjuntos de perguntas de referência
+      - métricas
+      - avaliação humana
+      - regressões
+    ancoras:
+      - conjuntos de avaliação fixos e versionados
+      - avaliação cega
+      - contaminação do conjunto de teste
+    liga_com:
+      - TX-02.9
+  - id: TX-47.6
+    titulo: IA no dispositivo
+    situacao: aprovada
+    grau: D4
+    capitulos:
+      - Modelos pequenos
+      - quantização
+      - restrições de memória e energia (*pesquisa emergente* para este uso)
+  - id: TX-47.7
+    titulo: Governança e riscos
+    situacao: aprovada
+    grau: D4
+    capitulos:
+      - Concordância entre IAs não é validação
+      - vieses
+      - privacidade (LGPD)
+      - transparência
+    ancoras:
+      - NIST AI Risk Management Framework 1.0 (2023)
+      - ISO/IEC 42001 (sistema de gestão de IA, a confirmar o escopo)
+    notas: "Liga com: BCCT-06 §4.5."
+  - id: TX-47.8
+    titulo: Integração neuro-simbólica
+    situacao: aprovada
+    grau: D4
+    capitulos:
+      - Modelos de linguagem combinados com motores simbólicos
+      - saída estruturada
+      - verificação da saída por regras e por cálculo
+      - ferramentas chamadas pelo modelo
+    ancoras:
+      - revisões de IA neuro-simbólica (Garcez e Lamb, a confirmar)
+      - "a arquitetura da BCCT como acoplamento fraco: o motor calcula e conclui, o modelo de linguagem redige ([BCCT-12](BCCT-12-ARQUITETURA-DE-CONSUMO-DO-CONHECIMENTO.md), §8.1)"
+    liga_com:
+      - TX-48.2
+      - TX-46.13
+  - id: TX-47.9
+    titulo: Aprendizado com poucos dados e conhecimento físico
+    situacao: aprovada
+    grau: D4
+    capitulos:
+      - Modelos informados pela física
+      - aprendizado por transferência
+      - aumento de dados por simulação
+    ancoras:
+      - redes neurais informadas pela física (*physics-informed*, a confirmar a obra de referência)
+      - risco de o simulador ensinar ao modelo os próprios erros (ACH-02)
+    liga_com:
+      - TX-04.4
+      - TX-50.6
+historico:
+  - versao: 1
+    data: 2026-12-17
+    por: Claude Code (gerado por tools/bcct/taxonomia.ts)
+    nota: "Gerado do docs/bcct/BCCT-09-TAXONOMIA-CIENTIFICA-ENCICLOPEDICA.md (versão 2.1). Situação “aprovada”: decisão P-01 do Júlio, 2026-12-09 (BCCT-00 §7), que aprovou as 58 disciplinas e as 542 subdisciplinas. O documento é a fonte do mapa; este arquivo é gerado, não editado à mão."

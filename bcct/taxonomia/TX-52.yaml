@@ -1,0 +1,114 @@
+# Gerado por tools/bcct/taxonomia.ts a partir do BCCT-09. Não editar à mão: mude o documento e regenere (npm run bcct:gerar).
+id: TX-52
+titulo: Hidráulica e sistemas de fluido secundário
+versao: 1
+situacao: aprovada
+area: VI
+nucleo: true
+prioridade: false
+grau: D3
+ancoras:
+  - capítulos de sistemas hidrônicos do ASHRAE Handbook HVAC Systems and Equipment (a confirmar números)
+  - guias do IIR sobre fluidos secundários (a confirmar)
+notas: Nova disciplina na revisão 2 (seção 2.1).
+nos:
+  - id: TX-52.1
+    titulo: Hidráulica de redes
+    situacao: aprovada
+    grau: D3
+    capitulos:
+      - Perda de carga em redes
+      - curva do sistema
+      - redes em malha (Hardy Cross)
+      - golpe de aríete
+    liga_com:
+      - TX-12.4
+      - TX-12.9
+      - TX-01.9
+  - id: TX-52.2
+    titulo: Bombas
+    situacao: aprovada
+    grau: D3
+    capitulos:
+      - Curvas
+      - associação em série e em paralelo
+      - NPSH e cavitação
+      - velocidade variável
+    liga_com:
+      - TX-12.10
+      - TX-24.4
+  - id: TX-52.3
+    titulo: Sistemas de água gelada
+    situacao: aprovada
+    grau: D3
+    capitulos:
+      - Primário-secundário
+      - primário variável
+      - vazão constante e variável
+      - ΔT baixo no retorno (*low ΔT*)
+    liga_com:
+      - TX-35
+  - id: TX-52.4
+    titulo: Fluidos secundários
+    situacao: aprovada
+    grau: D3
+    capitulos:
+      - Glicóis
+      - salmouras
+      - CO₂ volátil
+      - pasta de gelo
+      - escolha e propriedades
+    liga_com:
+      - TX-11.11
+      - TX-34
+  - id: TX-52.5
+    titulo: Balanceamento e controle hidráulico
+    situacao: aprovada
+    grau: D3
+    capitulos:
+      - Válvulas de balanceamento
+      - válvulas independentes da pressão
+      - autoridade da válvula
+    liga_com:
+      - TX-25
+  - id: TX-52.6
+    titulo: Expansão, pressurização e desaeração
+    situacao: aprovada
+    grau: D3
+    capitulos:
+      - Tanques de expansão
+      - separadores de ar e de lama
+  - id: TX-52.7
+    titulo: Tratamento de água
+    situacao: aprovada
+    grau: D3
+    capitulos:
+      - Incrustação
+      - corrosão
+      - biofilme
+      - controle de Legionella
+    liga_com:
+      - TX-10.5
+      - TX-53.2
+  - id: TX-52.8
+    titulo: Torres de resfriamento e condensadores evaporativos (lado da água)
+    situacao: aprovada
+    grau: D3
+    liga_com:
+      - TX-15
+      - TX-37.6
+  - id: TX-52.9
+    titulo: Água de processo e produção de gelo
+    situacao: aprovada
+    grau: D3
+    capitulos:
+      - Fábricas de gelo
+      - água de degelo
+      - resfriadores de líquido para processo
+    liga_com:
+      - TX-34
+historico:
+  - versao: 1
+    data: 2026-12-17
+    por: Claude Code (gerado por tools/bcct/taxonomia.ts)
+    nota: "Gerado do docs/bcct/BCCT-09-TAXONOMIA-CIENTIFICA-ENCICLOPEDICA.md (versão 2.1). Situação “aprovada”: decisão P-01 do Júlio, 2026-12-09 (BCCT-00 §7), que aprovou as 58 disciplinas e as 542 subdisciplinas. O documento é a fonte do mapa; este arquivo é gerado, não editado à mão."

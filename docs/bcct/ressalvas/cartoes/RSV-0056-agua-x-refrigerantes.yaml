@@ -1,0 +1,44 @@
+# Quadro de Ressalvas Científicas e Técnicas (BCCT-15). Cartão permanente: edite à mão, mantenha o histórico e
+# regenere o quadro com npm run bcct:gerar. Esquema: docs/bcct/ressalvas/ressalva.schema.json
+id: RSV-0056
+titulo: Resultados da água não se transferem a refrigerantes
+ids_relacionados:
+- CV-0002
+- MOD-0001
+origem:
+  fonte: Relatórios da Fase 1 e documento de ressalvas
+  data: '2026-12-10'
+  etapa: K
+  procedencia: repositório
+categoria: ciência
+prioridade: média
+prioridade_origem: decisão do Júlio
+estado: Aberta
+programa: Programa A
+descricao: Os números de erro do Clausius-Clapeyron são da água.
+impacto: Generalização indevida.
+condicoes: Uso dos resultados do piloto para refrigerantes.
+evidencias:
+- tipo: documento
+  local: docs/bcct/BCCT-14-RELATORIO-DA-FASE-1.md §3.10
+  nota: item 3
+criterio_de_encerramento: Casos próprios por fluido, composição e região de fase.
+proxima_acao: Pesquisa; depende de autorização.
+etapa_prevista: Programa A
+responsavel: Júlio (decisão); execução a definir
+dependencias: []
+verificacao:
+  computacional: nenhuma específica
+  validacao_empirica: nenhuma
+  revisao_humana: nenhuma (R0)
+  autorizacao_uso: não se aplica
+  reverificacao: nenhuma registrada
+limitacoes_residuais: []
+historico:
+- data: '2026-12-23'
+  evento: Cartão criado na abertura do Quadro de Ressalvas, a partir do BCCT-Quadro-de-Ressalvas.md, rev. 01 (23/12/2026), conferido no repositório.
+  estado: Aberta
+- data: '2026-12-23'
+  evento: Prioridade proposta na criação do quadro aprovada pelo Júlio, junto com o quadro. O estado não mudou.
+  estado: Aberta
+atualizado: '2026-12-23'

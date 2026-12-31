@@ -1,0 +1,29 @@
+# Fonte consultada na etapa K (piloto). Valores e locais conferidos no PDF baixado em 2026-12-10.
+id: IAPWS-SR1-86-1992
+tipo: norma
+titulo: Revised Supplementary Release on Saturation Properties of Ordinary Water Substance
+edicao: "IAPWS SR1-86(1992), revisão aprovada em São Petersburgo, setembro de 1992; 7 páginas"
+autor_ou_editor: International Association for the Properties of Water and Steam (IAPWS)
+ano: 1992
+identificadores:
+  url: https://iapws.org/technical-guidance/release/Supp-sat.download
+acesso: direto
+acesso_nota: "PDF baixado do sítio da IAPWS em 2026-12-10 e lido na íntegra; os números citados nas entradas vêm das equações (1) a (10), das constantes da p. 3 e da Tabela 1 (p. 7)."
+hash_original: a10d38d73339b0713c86cfac88f9adcba137202167ccdfa1cd58238c438361d7
+nivel_F: F4
+licenca: "Página 1: “Unrestricted publication allowed in all countries.” Mesmo assim, as entradas citam e parafraseiam; os coeficientes ficam só na implementação de referência (tools/bcct/referencia/), com a fonte."
+avaliacao:
+  metodologia: "Correlações simples ajustadas pela IAPS/IAPWS aos dados selecionados de pressão de vapor e de densidades saturadas; h e s do líquido e do vapor saem das equações (6) a (9), que são a relação de Clapeyron aplicada à função auxiliar α (detalhes em SAUL-WAGNER-1987)."
+  qualidade_da_evidencia: "Formulação internacional de referência para a água, com tabela de conferência de programas (Tabela 1, 14 algarismos significativos no cálculo, §8)."
+  dominio: "273,16 K ≤ T ≤ 647,096 K, do ponto triplo ao ponto crítico (eq. 10, p. 6)."
+  condicoes_experimentais: "Não é medição: é correlação. As incertezas são as da Tabela 3 das IAPS Skeleton Tables 1985 (§7, p. 6), não consultadas."
+  aplicabilidade: "Água ordinária saturada. Não se aplica a fluidos refrigerantes halogenados; aqui serve como sistema de referência bem caracterizado para verificar a relação de Clapeyron e a aproximação de Clausius-Clapeyron."
+  atualidade: "A IAPWS-95 (IAPWS-R6-95-2018) é a formulação científica completa mais recente; o SR1-86 continua emitido como release suplementar para as propriedades de saturação."
+  independencia: "Independente do código do app. Não é independente da relação de Clapeyron: as equações (6) a (9) são a própria relação aplicada a α."
+situacao: vigente
+versao: 1
+historico:
+  - versao: 1
+    data: "2026-12-10"
+    por: Claude Code
+    nota: "Registrada no piloto da etapa K, com o PDF aberto e o hash conferido."

@@ -62,7 +62,7 @@ Regras de escolha da faixa de SA: em capilar com TBU e TBS medidos, usa SA alvo 
 | Pressão de baixa | Pelo DTD: DTD alto = baixa baixa; DTD baixo = baixa alta |
 | Pressão de alta | Pelo CTOA |
 | Corrente | < 60% da nominal = baixa; > 100% = alta |
-| Causas mostradas | Até 3, só com pontuação ≥ 40% na matriz de falhas |
+| Causas mostradas | Até 3, só com índice ≥ 0,40 na matriz de falhas. O índice é heurístico e não calibrado, de −1 a +1; não é probabilidade (ACH-27). Até 2026-12-23 esta linha dizia “pontuação ≥ 40%” |
 
 ## 5. Matriz de falhas
 

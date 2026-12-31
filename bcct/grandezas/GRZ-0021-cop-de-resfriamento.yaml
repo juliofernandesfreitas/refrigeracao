@@ -1,0 +1,30 @@
+id: GRZ-0021
+tipo: grandeza
+titulo: "Coeficiente de desempenho em resfriamento (COP)"
+versao: 1
+situacao: Analisada
+natureza: consolidado
+revisao: R0
+estado:
+  conteudo: E2
+  validacao: VC0
+  autorizacao: A0
+no_principal: TX-30.1
+nos_secundarios: [TX-29.1]
+simbolo: COP_c
+especie: cop-de-resfriamento
+dimensao: {}
+unidade_si: "1"
+fontes:
+  - ref: BROWN-DOMANSKI-2014
+    local: "COP = Q_L,R/W_R, §2.1, p. 253; fronteira da análise, §2.2, p. 254"
+  - ref: NIST-NSRDS-49-2016
+    local: "COPc e COPc,sys = capacidade do sistema ÷ potência total, Apêndice D, p. 34"
+  - ref: BIPM-SI-2019
+    local: "§5.4.7, p. 146 (grandezas de unidade um; razões podem ser escritas com as unidades, como g/kg)"
+notas: "Capacidade frigorífica dividida pela potência consumida, as duas em W e nas mesmas condições. O documento diz a fronteira: só o ciclo ou o compressor, ou o equipamento com ventiladores e controles. O COP de aquecimento é outra grandeza (tem no numerador o calor entregue) e não usa esta GRZ. O EER em Btu/(W·h) também não: a conversão precisa ser declarada."
+historico:
+  - versao: 1
+    data: "2026-12-25"
+    por: Claude Code
+    nota: "Criada na Fase 2 da etapa R (RSV-0080), com as fontes registradas pela R-B na F2-RB-1. Necessária aos eixos da PQ-03."

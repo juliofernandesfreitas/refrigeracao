@@ -1,0 +1,25 @@
+id: IAPWS-G5-01-2026
+tipo: norma
+titulo: Guideline on the Use of Fundamental Physical Constants and Basic Constants of Water
+edicao: "IAPWS G5-01(2026); primeira emissão em 2001 (Gaithersburg); 7 páginas"
+autor_ou_editor: International Association for the Properties of Water and Steam (IAPWS)
+ano: 2026
+identificadores:
+  url: https://iapws.org/technical-guidance/release/fundam.download
+acesso: direto
+acesso_nota: "PDF baixado em 2026-12-10. Conferidos: §2.1 (usar o CODATA mais recente, ajuste de 2022), §3.2 (massa molar relativa da água VSMOW, p. 4), §4.1 (constantes críticas, p. 5) e §4.2 (ponto triplo, p. 5)."
+hash_original: 5e9e5b7bebb3aca93ec6677e44adf6c43b93348797333c62b298c72380eebf59
+nivel_F: F4
+licenca: "Mesma cláusula de atribuição da IAPWS-95. Citar e parafrasear."
+avaliacao:
+  metodologia: "Recomendação de valores de constantes, com as referências primárias."
+  qualidade_da_evidencia: "Guia da IAPWS; os valores medidos remetem ao trabalho original (ex.: GUILDNER-JOHNSON-JONES-1976)."
+  dominio: "Constantes da água ordinária e constantes físicas fundamentais."
+  independencia: "O valor medido da pressão do ponto triplo (611,657 ± 0,010) Pa é medição de laboratório, independente das correlações de saturação."
+situacao: vigente
+versao: 1
+historico:
+  - versao: 1
+    data: "2026-12-10"
+    por: Claude Code
+    nota: "Registrada no piloto da etapa K."

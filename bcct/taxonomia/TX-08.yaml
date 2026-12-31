@@ -1,0 +1,142 @@
+# Gerado por tools/bcct/taxonomia.ts a partir do BCCT-09. Não editar à mão: mude o documento e regenere (npm run bcct:gerar).
+id: TX-08
+titulo: Termodinâmica estatística e teoria cinética
+versao: 1
+situacao: aprovada
+area: II
+nucleo: false
+prioridade: true
+grau: D4
+nos:
+  - id: TX-08.1
+    titulo: Ensembles e função de partição
+    situacao: aprovada
+    grau: D4
+    capitulos:
+      - Microcanônico, canônico e grande canônico
+      - entropia de Boltzmann e de Gibbs
+    ancoras:
+      - S = k_B ln Ω
+      - função de partição Z e a energia livre de Helmholtz A = −k_B T ln Z
+      - equivalência dos ensembles no limite termodinâmico
+      - McQuarrie, *Statistical Mechanics*
+      - Callen (parte estatística)
+    liga_com:
+      - TX-07.5
+      - TX-11.3
+    notas: "Liga com: TX-07.5, TX-11.3 (a forma em energia de Helmholtz das equações de referência)."
+  - id: TX-08.2
+    titulo: Gás ideal estatístico
+    situacao: aprovada
+    grau: D4
+    capitulos:
+      - Graus de liberdade
+      - equipartição
+      - capacidade térmica translacional, rotacional e vibracional
+    ancoras:
+      - cp do gás ideal a partir das frequências vibracionais
+      - temperatura característica de vibração
+      - por que o cp⁰ dos refrigerantes cresce com a temperatura
+      - parte ideal das equações de estado de referência
+    liga_com:
+      - TX-11.3
+  - id: TX-08.3
+    titulo: Gases e líquidos reais
+    situacao: aprovada
+    grau: D4
+    capitulos:
+      - Coeficientes do virial
+      - potenciais intermoleculares (Lennard-Jones)
+      - bases moleculares de equações de estado (SAFT, PC-SAFT)
+    ancoras:
+      - segundo coeficiente do virial a partir do potencial
+      - SAFT (Chapman, Gubbins, Jackson e Radosz)
+      - PC-SAFT (Gross e Sadowski, 2001)
+      - uso para fluidos com poucos dados experimentais (HFO novas)
+    liga_com:
+      - TX-11.2
+      - TX-11.4
+  - id: TX-08.4
+    titulo: Teoria cinética dos gases
+    situacao: aprovada
+    grau: D4
+    capitulos:
+      - Distribuição de Maxwell-Boltzmann
+      - livre caminho médio
+      - viscosidade, condutividade e difusividade (Chapman-Enskog)
+      - gases rarefeitos e número de Knudsen
+      - regime molecular no vácuo
+    ancoras:
+      - Chapman e Cowling
+      - Hirschfelder, Curtiss e Bird
+      - integrais de colisão
+      - número de Knudsen e transição para o regime molecular na evacuação de sistemas (por que o Pirani depende do gás)
+      - método de Chung para propriedades de transporte (a confirmar)
+    liga_com:
+      - TX-11.5
+      - TX-30.10
+      - TX-27.5
+  - id: TX-08.5
+    titulo: Simulação molecular
+    situacao: aprovada
+    grau: D4
+    capitulos:
+      - Dinâmica molecular
+      - Monte Carlo de Metropolis
+      - previsão de propriedades de fluidos novos
+    ancoras:
+      - Allen e Tildesley
+      - Frenkel e Smit
+      - campos de força
+      - incerteza de propriedades previstas por simulação comparada com medição
+    liga_com:
+      - TX-03.9
+  - id: TX-08.6
+    titulo: Teoria clássica da nucleação
+    situacao: aprovada
+    grau: D4
+    capitulos:
+      - Barreira de energia livre
+      - taxa de nucleação
+      - super-resfriamento da água e de alimentos
+    ancoras:
+      - raio crítico
+      - nucleação homogênea e heterogênea
+      - super-resfriamento da água antes do congelamento
+      - superaquecimento necessário para iniciar a ebulição
+      - limites da teoria clássica (*controverso* em sistemas pequenos)
+    liga_com:
+      - TX-14.6
+      - TX-39.4
+      - TX-07.12
+  - id: TX-08.7
+    titulo: Flutuações e fenômenos críticos
+    situacao: aprovada
+    grau: D4
+    capitulos:
+      - Flutuações de densidade
+      - compressibilidade e espalhamento
+      - teoria de escala
+      - grupo de renormalização (visão geral)
+    ancoras:
+      - divergência de cp e da compressibilidade perto do ponto crítico
+      - consequência prática para o CO₂ perto de 31 °C (propriedades muito sensíveis a pequenas variações de P e T)
+    liga_com:
+      - TX-06.5
+      - TX-13.11
+  - id: TX-08.8
+    titulo: Teoria cinética de líquidos e de sólidos
+    situacao: aprovada
+    grau: D4
+    capitulos:
+      - Condução térmica por fônons
+      - teoria de Debye
+      - transporte em líquidos (modelos de Eyring, a confirmar)
+    liga_com:
+      - TX-06.2
+      - TX-11.9
+historico:
+  - versao: 1
+    data: 2026-12-17
+    por: Claude Code (gerado por tools/bcct/taxonomia.ts)
+    nota: "Gerado do docs/bcct/BCCT-09-TAXONOMIA-CIENTIFICA-ENCICLOPEDICA.md (versão 2.1). Situação “aprovada”: decisão P-01 do Júlio, 2026-12-09 (BCCT-00 §7), que aprovou as 58 disciplinas e as 542 subdisciplinas. O documento é a fonte do mapa; este arquivo é gerado, não editado à mão."

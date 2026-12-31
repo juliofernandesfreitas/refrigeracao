@@ -1,0 +1,203 @@
+# Gerado por tools/bcct/taxonomia.ts a partir do BCCT-09. Não editar à mão: mude o documento e regenere (npm run bcct:gerar).
+id: TX-01
+titulo: Matemática pura e aplicada
+versao: 1
+situacao: aprovada
+area: I
+nucleo: false
+prioridade: true
+grau: D4
+nos:
+  - id: TX-01.1
+    titulo: Cálculo e análise real
+    situacao: aprovada
+    grau: D4
+    capitulos:
+      - Limites e continuidade
+      - derivadas e diferenciais
+      - integrais e integrais impróprias
+      - séries de Taylor e linearização
+      - funções de várias variáveis
+      - diferenciais exatas e inexatas
+      - funções homogêneas
+    ancoras:
+      - teorema de Euler para funções homogêneas (propriedades extensivas e intensivas)
+      - regra cíclica e de reciprocidade das derivadas parciais (base das relações de Maxwell)
+      - transformada de Legendre (potenciais termodinâmicos)
+      - multiplicadores de Lagrange (equilíbrio com restrições)
+      - teorema do valor médio (limites de erro de interpolação)
+    liga_com:
+      - TX-07.5
+      - TX-02.5
+      - TX-03.3
+  - id: TX-01.2
+    titulo: Álgebra linear
+    situacao: aprovada
+    grau: D4
+    capitulos:
+      - Sistemas lineares
+      - espaços vetoriais
+      - autovalores e autovetores
+      - decomposições LU, QR e em valores singulares
+      - mínimos quadrados
+      - condicionamento
+    ancoras:
+      - ajuste por mínimos quadrados de polinômios de compressor (forma de 10 coeficientes do AHRI 540)
+      - análise modal
+      - estabilidade de sistemas lineares por autovalores
+    liga_com:
+      - TX-03.7
+      - TX-25.3
+    no_app:
+      - LAC-04
+      - PQ-06
+  - id: TX-01.3
+    titulo: Equações diferenciais ordinárias
+    situacao: aprovada
+    grau: D4
+    capitulos:
+      - Primeira ordem e sistemas lineares
+      - soluções analíticas
+      - estabilidade (Lyapunov)
+      - sistemas rígidos
+      - problemas de valor de contorno
+    ancoras:
+      - resposta de primeira ordem e constante de tempo (inércia térmica)
+      - oscilador amortecido
+      - retrato de fase
+    no_app:
+      - ADG-005
+  - id: TX-01.4
+    titulo: Equações diferenciais parciais
+    situacao: aprovada
+    grau: D4
+    capitulos:
+      - Classificação (parabólicas, elípticas, hiperbólicas)
+      - separação de variáveis
+      - funções de Green
+      - soluções de similaridade
+      - problemas de fronteira móvel
+    ancoras:
+      - equação do calor
+      - Laplace e Poisson
+      - equação da onda
+      - problema de Stefan e solução de Neumann (congelamento)
+      - solução de Blasius
+    liga_com:
+      - TX-14.2
+      - TX-14.3
+      - TX-12.5
+  - id: TX-01.5
+    titulo: Transformadas e análise complexa
+    situacao: aprovada
+    grau: D4
+    capitulos:
+      - Laplace
+      - Fourier (série e transformada, FFT)
+      - transformada Z
+      - wavelets
+      - resíduos
+    ancoras:
+      - função de transferência
+      - análise espectral de vibração
+      - discretização de controladores
+    liga_com:
+      - TX-25.1
+      - TX-18.4
+  - id: TX-01.6
+    titulo: Análise vetorial e tensorial
+    situacao: aprovada
+    grau: D4
+    capitulos:
+      - Gradiente, divergente, rotacional
+      - teoremas de Gauss e de Stokes
+      - teorema do transporte de Reynolds
+      - tensores de tensão e de taxa de deformação
+    liga_com:
+      - TX-12.3
+      - TX-21.1
+  - id: TX-01.7
+    titulo: Análise dimensional e semelhança
+    situacao: aprovada
+    grau: D4
+    capitulos:
+      - Grandezas de base e dimensões
+      - homogeneidade dimensional
+      - teorema Π de Buckingham
+      - semelhança geométrica, cinemática e dinâmica
+      - escalonamento
+    ancoras:
+      - números de Reynolds, Prandtl, Nusselt, Grashof, Rayleigh, Biot, Fourier, Péclet, Stanton, Sherwood, Schmidt, Lewis, Bond, Weber, Froude, Jakob, Mach, Eckert, Boiling (Bo), número de convecção (Co) e parâmetro de Martinelli (X_tt)
+    notas: "Liga com: todas as disciplinas da área III. É a base da conferência dimensional automática do registro de equações ([BCCT-12](BCCT-12-ARQUITETURA-DE-CONSUMO-DO-CONHECIMENTO.md), §5.3)."
+  - id: TX-01.8
+    titulo: Otimização
+    situacao: aprovada
+    grau: D4
+    capitulos:
+      - Linear
+      - não linear com e sem restrições
+      - condições de Karush-Kuhn-Tucker
+      - otimização multiobjetivo e fronteira de Pareto
+      - otimização global
+    liga_com:
+      - TX-03.8
+      - TX-29.2
+      - TX-29.8
+  - id: TX-01.9
+    titulo: Matemática discreta, lógica e grafos
+    situacao: aprovada
+    grau: D4
+    capitulos:
+      - Lógica proposicional e de predicados
+      - teoria dos conjuntos
+      - conjuntos difusos
+      - grafos e redes
+      - combinatória
+    ancoras:
+      - regras de produção
+      - lógica difusa (pertinência gradual na classificação de leituras)
+      - grafos dirigidos acíclicos (dependências do conhecimento)
+      - método de Hardy Cross (redes de tubulação)
+    liga_com:
+      - TX-46.5
+      - TX-48.1
+      - TX-48.2
+    no_app:
+      - ACH-03
+  - id: TX-01.10
+    titulo: Teoria da aproximação e interpolação
+    situacao: aprovada
+    grau: D4
+    capitulos:
+      - Interpolação polinomial e de Lagrange
+      - splines (incluindo as monotônicas)
+      - aproximação de Chebyshev e racional
+      - erro de interpolação
+      - extrapolação
+    ancoras:
+      - interpolação ln P × 1/T entre nós de tabela
+      - fenômeno de Runge
+    no_app:
+      - TER-002
+      - TER-003
+  - id: TX-01.11
+    titulo: Sistemas dinâmicos não lineares
+    situacao: aprovada
+    grau: D4
+    capitulos:
+      - Pontos de equilíbrio
+      - bifurcações
+      - ciclos-limite
+      - caos determinístico
+    ancoras:
+      - oscilação sustentada de uma malha de controle como ciclo-limite (oscilação da VET)
+    liga_com:
+      - TX-25.3
+    no_app:
+      - ACH-19
+      - LAC-26
+historico:
+  - versao: 1
+    data: 2026-12-17
+    por: Claude Code (gerado por tools/bcct/taxonomia.ts)
+    nota: "Gerado do docs/bcct/BCCT-09-TAXONOMIA-CIENTIFICA-ENCICLOPEDICA.md (versão 2.1). Situação “aprovada”: decisão P-01 do Júlio, 2026-12-09 (BCCT-00 §7), que aprovou as 58 disciplinas e as 542 subdisciplinas. O documento é a fonte do mapa; este arquivo é gerado, não editado à mão."

@@ -1,0 +1,242 @@
+# Gerado por tools/bcct/taxonomia.ts a partir do BCCT-09. Não editar à mão: mude o documento e regenere (npm run bcct:gerar).
+id: TX-14
+titulo: Transferência de calor
+versao: 1
+situacao: aprovada
+area: III
+nucleo: true
+prioridade: true
+grau: D4
+nos:
+  - id: TX-14.1
+    titulo: Condução em regime permanente
+    situacao: aprovada
+    grau: D4
+    capitulos:
+      - Lei de Fourier
+      - resistência térmica
+      - paredes compostas
+      - cilindros e esferas
+      - raio crítico de isolamento
+      - resistência de contato
+      - geração interna
+      - aletas e eficiência de aleta
+      - eficiência global da superfície aletada
+      - pontes térmicas lineares e pontuais
+    ancoras:
+      - eficiência de aleta anular e aproximação de Schmidt (a confirmar)
+      - coeficientes ψ e χ (ISO 10211, ISO 14683)
+    no_app:
+      - CTE-001
+      - LAC-15
+  - id: TX-14.2
+    titulo: Condução transiente
+    situacao: aprovada
+    grau: D4
+    capitulos:
+      - Capacitância concentrada e número de Biot
+      - soluções analíticas (gráficos de Heisler e de Gröber)
+      - meio semi-infinito
+      - soluções multidimensionais por produto
+      - onda térmica anual no solo
+    no_app:
+      - ADG-005
+      - ADG-010
+      - ACH-13
+  - id: TX-14.3
+    titulo: Mudança de fase na condução
+    situacao: aprovada
+    grau: D4
+    capitulos:
+      - Problema de Stefan
+      - solução de Neumann
+      - "tempo de congelamento (Plank e suas extensões: Pham, Cleland)"
+      - materiais de mudança de fase
+      - formação de gelo em tubos
+    no_app:
+      - LAC-17
+      - PQ-10
+  - id: TX-14.4
+    titulo: Convecção forçada
+    situacao: aprovada
+    grau: D4
+    capitulos:
+      - Camadas limite
+      - analogias de Reynolds e de Chilton-Colburn
+      - escoamento interno laminar e turbulento
+      - escoamento externo
+      - bancos de tubos
+      - superfícies aletadas de serpentinas
+      - microcanais
+    ancoras:
+      - Dittus-Boelter
+      - Gnielinski
+      - Sieder-Tate
+      - Shah e London (laminar)
+      - Churchill-Bernstein
+      - Zukauskas
+      - correlações de Wang, Chi e Chang para aletas planas e com persianas
+  - id: TX-14.5
+    titulo: Convecção natural
+    situacao: aprovada
+    grau: D4
+    capitulos:
+      - Números de Grashof e de Rayleigh
+      - placas e cilindros
+      - cavidades
+      - estratificação
+      - condensadores estáticos de refrigeradores domésticos
+    ancoras:
+      - Churchill-Chu
+      - Morgan
+    liga_com:
+      - TX-32.1
+      - TX-40.2
+  - id: TX-14.6
+    titulo: Ebulição
+    situacao: aprovada
+    grau: D4
+    capitulos:
+      - Curva de ebulição (Nukiyama)
+      - nucleação
+      - ebulição em piscina
+      - fluxo crítico
+      - ebulição em escoamento
+      - secagem
+      - efeito do óleo
+      - ebulição de misturas zeotrópicas
+      - superfícies intensificadoras (tubos com microaletas, superfícies porosas)
+    ancoras:
+      - Rohsenow
+      - Cooper
+      - Gorenflo
+      - Stephan-Abdelsalam
+      - Zuber e Kutateladze (fluxo crítico)
+      - Chen
+      - Shah
+      - Gungor-Winterton
+      - Liu-Winterton
+      - Kandlikar
+      - Kattan-Thome-Favrat
+      - Wojtan-Ursenbacher-Thome
+      - degradação de misturas por resistência de difusão (Thome; Schlünder)
+  - id: TX-14.7
+    titulo: Condensação
+    situacao: aprovada
+    grau: D4
+    capitulos:
+      - Filme laminar (Nusselt)
+      - condensação em tubos horizontais
+      - condensação em gotas
+      - efeito de gases não condensáveis
+      - condensação de misturas zeotrópicas
+      - dessuperaquecimento e sub-resfriamento no condensador
+      - condensação em superfícies externas (vidros, carcaças)
+    ancoras:
+      - Nusselt
+      - Shah (1979, 2009 e revisões posteriores)
+      - Cavallini e colaboradores
+      - Dobson-Chato
+      - Thome-El Hajal-Cavallini
+      - método de Silver-Bell-Ghaly para misturas
+    no_app:
+      - ADG-007
+      - DIA-010
+    notas: "No app: ADG-007, DIA-010 (gases não condensáveis)."
+  - id: TX-14.8
+    titulo: Trocadores de calor
+    situacao: aprovada
+    grau: D4
+    capitulos:
+      - Tipos (tubo-aletado, microcanal, placas brasadas, casco e tubo, coaxial, tubo em tubo, arame sobre tubo)
+      - método da diferença média logarítmica e fator F
+      - método ε-NTU
+      - análise por zonas (dessuperaquecimento, condensação, sub-resfriamento; evaporação, superaquecimento)
+      - incrustação
+      - serpentinas molhadas
+      - serpentinas com geada
+      - desempenho fora do ponto de projeto
+      - dimensionamento e avaliação
+    ancoras:
+      - método da entalpia para serpentina molhada (Threlkeld; Braun, Klein e Mitchell, 1989)
+      - AHRI 410
+    no_app:
+      - EQU-002
+      - SEL-007
+      - LAC-11
+      - PQ-23
+  - id: TX-14.9
+    titulo: Radiação térmica
+    situacao: aprovada
+    grau: D4
+    capitulos:
+      - Corpo negro
+      - superfícies cinzentas
+      - fatores de forma
+      - troca entre superfícies
+      - radiação solar e acréscimo solar
+      - temperatura efetiva do céu e resfriamento radiativo noturno
+      - transmissividade espectral de vidros
+      - termografia
+    no_app:
+      - CTE-004
+  - id: TX-14.10
+    titulo: Mecanismos combinados
+    situacao: aprovada
+    grau: D4
+    capitulos:
+      - Coeficiente global U
+      - resistências em série e em paralelo
+      - coeficiente combinado de convecção e radiação
+      - problemas conjugados sólido-fluido
+    no_app:
+      - CTE-003
+      - ADG-007
+    notas: "No app: CTE-003, ADG-007 (h_ext = 7,7 W/m²K = 1/0,13)."
+  - id: TX-14.11
+    titulo: Micro e nanoescala
+    situacao: aprovada
+    grau: D4
+    capitulos:
+      - Microcanais
+      - efeitos de rarefação
+      - nanofluidos (*evidência controversa sobre ganhos*)
+  - id: TX-14.12
+    titulo: Intensificação de transferência de calor
+    situacao: aprovada
+    grau: D4
+    capitulos:
+      - Métodos passivos (aletas, inserções, superfícies) e ativos (vibração, eletro-hidrodinâmica)
+      - critérios de desempenho (ganho de troca × penalidade de bombeamento)
+  - id: TX-14.13
+    titulo: Isolamento térmico
+    situacao: aprovada
+    grau: D4
+    capitulos:
+      - Materiais
+      - condutividade de projeto e envelhecimento
+      - umidade em isolantes
+      - barreira de vapor
+      - condensação intersticial (método de Glaser)
+      - espessura mínima contra condensação em tubos frios
+      - painéis isolantes a vácuo
+    no_app:
+      - CTE-002
+      - LAC-15
+      - PQ-13
+  - id: TX-14.14
+    titulo: Medição em transferência de calor
+    situacao: aprovada
+    grau: D4
+    capitulos:
+      - Fluxímetros
+      - termopares em superfícies
+      - termografia
+      - método da placa quente protegida
+    liga_com:
+      - TX-27.4
+historico:
+  - versao: 1
+    data: 2026-12-17
+    por: Claude Code (gerado por tools/bcct/taxonomia.ts)
+    nota: "Gerado do docs/bcct/BCCT-09-TAXONOMIA-CIENTIFICA-ENCICLOPEDICA.md (versão 2.1). Situação “aprovada”: decisão P-01 do Júlio, 2026-12-09 (BCCT-00 §7), que aprovou as 58 disciplinas e as 542 subdisciplinas. O documento é a fonte do mapa; este arquivo é gerado, não editado à mão."

@@ -1,0 +1,29 @@
+id: NIST-IR-7350-2006
+tipo: artigo
+titulo: Performance of a Residential Heat Pump Operating in the Cooling Mode with Single Faults Imposed
+autor_ou_editor: "M. Kim, W. V. Payne, P. A. Domanski (NIST) e C. J. L. Hermes (UFSC)"
+ano: 2006
+edicao: "NISTIR 7350, setembro de 2006; 175 páginas no PDF"
+identificadores:
+  doi: 10.6028/NIST.IR.7350
+  url: https://nvlpubs.nist.gov/nistpubs/ir/2006/ir7350.pdf
+acesso: direto
+acesso_nota: "PDF baixado em 2026-12-10. As páginas citadas são as impressas no relatório (a numeração do PDF é outra). Conferidos: §3.3.6 (p. 18), definição da falha de não condensáveis; §4.3 (p. 22), modelo de referência sem falha por polinômio multivariado; §5.1.6 (p. 44), resultados da falha; p. 47, comparação dos resíduos entre falhas; p. 51, efeito do reservatório de líquido; Tabela D.8 (p. 153) e resumos dos testes (pp. 154–158; pp. 171–175 do PDF)."
+hash_original: 3449ad5d173057ad5592baffb2aa811ab1cb2eba7eeadfce2d49daa8606841a0
+nivel_F: F5
+licenca: "Relatório do NIST (governo dos EUA). Citar e parafrasear; os números da Tabela D.8 entram só como evidência citada, com a página."
+avaliacao:
+  metodologia: "Laboratório: bomba de calor split residencial com R410A e válvula de expansão termostática (carga de referência 4,65 kg), em câmaras psicrométricas; falhas únicas implantadas em níveis crescentes; resíduos = valor medido menos o previsto pelo modelo polinomial sem falha (§4.3)."
+  qualidade_da_evidencia: "Experimento controlado, uma unidade, regime permanente; relatório técnico do NIST (não é artigo revisado por pares)."
+  dominio: "Modo resfriamento; quatro condições de operação; não condensáveis (nitrogênio seco) de 5 % a 20 % da massa que encheria o sistema à pressão atmosférica."
+  condicoes_experimentais: "Os níveis de 10 %, 15 % (rotulado 16 na Tabela D.8) e 20 % só em duas condições extremas (p. 44). Na Tabela D.8, o teste de 10 % da condição 08 tem no cabeçalho temperaturas lidas que não batem com as da condição: a conferir."
+  aplicabilidade: "Equipamento com válvula termostática e sem reservatório de líquido grande; a extrapolação para capilar, orifício fixo, outros fluidos ou sistemas com reservatório não é coberta (p. 51)."
+  independencia: "Experimento independente do app e da relação de Clapeyron."
+situacao: vigente
+observacoes: "Texto da p. 47 com inconsistência interna: diz que a temperatura de saturação na entrada do condensador é minimamente afetada pela sobrecarga e, na frase seguinte, lista a sobrecarga entre as falhas com resíduo positivo. Registrado como pendência da CAU-0001."
+versao: 1
+historico:
+  - versao: 1
+    data: "2026-12-10"
+    por: Claude Code
+    nota: "Registrada no piloto da etapa K."

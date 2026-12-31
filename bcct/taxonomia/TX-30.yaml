@@ -1,0 +1,380 @@
+# Gerado por tools/bcct/taxonomia.ts a partir do BCCT-09. Não editar à mão: mude o documento e regenere (npm run bcct:gerar).
+id: TX-30
+titulo: "Engenharia frigorífica: ciclos, componentes e sistemas"
+versao: 1
+situacao: aprovada
+area: VI
+nucleo: true
+prioridade: true
+grau: D4
+notas: Disciplina central do app. Concentra cerca de 50 dos 130 itens inventariados em BCCT-02 (distribuição completa em BCCT-10 §3).
+nos:
+  - id: TX-30.1
+    titulo: Ciclo teórico e real
+    situacao: aprovada
+    grau: D4
+    capitulos:
+      - Ciclo de Carnot reverso
+      - ciclo padrão de compressão de vapor
+      - ciclo real com superaquecimento, subresfriamento e perdas de carga
+      - efeito frigorífico
+      - trabalho específico
+      - COP e EER
+      - trocador intermediário líquido-sucção
+    ancoras:
+      - superaquecimento total e útil
+      - subresfriamento
+      - temperatura de descarga
+    no_app:
+      - CIC-001
+      - CIC-002
+      - CIC-003
+      - CIC-004
+      - CIC-005
+      - CIC-006
+      - CIC-007
+      - CIC-008
+      - CIC-009
+      - CIC-010
+      - CIC-011
+      - CIC-013
+      - ACH-04
+      - ACH-09
+      - LAC-22
+      - LAC-30
+      - PQ-04
+      - PQ-30
+    notas: "No app: CIC-001 a CIC-011, CIC-013, ACH-04, ACH-09, LAC-22, LAC-30, PQ-04, PQ-30."
+  - id: TX-30.2
+    titulo: Arquiteturas de sistema
+    situacao: aprovada
+    grau: D4
+    capitulos:
+      - Simples estágio
+      - duplo estágio com resfriamento intermediário (tanque *flash* aberto ou fechado, economizador)
+      - cascata
+      - sistemas multievaporadores com válvula de pressão de evaporação
+      - centrais de supermercado (*rack*)
+      - recirculação de líquido por bomba
+      - inundados
+      - "*multi-split* e VRF"
+      - sistemas transcríticos de CO₂ (*booster*, ejetor, compressão paralela)
+      - sistemas secundários (salmoura, glicol, CO₂ volátil)
+    no_app:
+      - SIM-004
+      - LAC-07
+      - PQ-19
+    notas: "No app: o simulador modela só o sistema simples (SIM-004 traz as faixas típicas por componente); arquiteturas como CO₂ transcrítico estão em LAC-07 e PQ-19."
+  - id: TX-30.3
+    titulo: Compressores
+    situacao: aprovada
+    grau: D4
+    capitulos:
+      - "Tipos: alternativo hermético, semi-hermético e aberto"
+      - rotativo de pistão rolante
+      - scroll
+      - parafuso simples e duplo
+      - centrífugo
+      - linear
+      - "Desempenho: eficiências volumétrica, isentrópica e global"
+      - razão de compressão
+      - mapas polinomiais de 10 coeficientes (AHRI 540, EN 12900)
+      - "Limites: envelope de operação"
+      - temperatura de descarga
+      - superaquecimento mínimo
+      - injeção de líquido e de vapor
+      - óleo
+      - "Seleção e falhas típicas: golpe de líquido"
+      - diluição do óleo
+      - superaquecimento do motor
+      - quebra de válvulas
+    no_app:
+      - SEL-004
+      - SEL-005
+      - SEL-006
+      - SEL-008
+      - CMP-001
+      - CMP-002
+      - CMP-003
+      - CIC-010
+      - CIC-013
+      - EQU-005
+      - ACH-05
+      - ACH-06
+      - ACH-18
+      - LAC-04
+      - PQ-06
+      - PQ-07
+    notas: "No app: SEL-004, SEL-005, SEL-006, SEL-008, CMP-001 a CMP-003, CIC-010, CIC-013, EQU-005, ACH-05, ACH-06, ACH-18, LAC-04, PQ-06, PQ-07."
+  - id: TX-30.4
+    titulo: Condensadores
+    situacao: aprovada
+    grau: D4
+    capitulos:
+      - "Tipos: ar (aletados, microcanais)"
+      - água (casco-tubo, placas, coaxial)
+      - evaporativos
+      - torres de resfriamento associadas
+      - "Grandezas: diferença de temperatura de projeto"
+      - subresfriamento
+      - incrustação
+      - capacidade em função da temperatura do ar
+      - "Falhas: sujeira"
+      - recirculação de ar quente
+      - ventilador fraco
+      - não condensáveis
+    no_app:
+      - SEL-009
+      - EQU-007
+      - CIC-004
+      - ACH-07
+      - PQ-07
+  - id: TX-30.5
+    titulo: Evaporadores
+    situacao: aprovada
+    grau: D4
+    capitulos:
+      - "Tipos: aletados de convecção forçada e natural"
+      - placas
+      - casco-tubo inundado e de expansão seca
+      - "*roll-bond*"
+      - tubos lisos
+      - "Grandezas: diferença de temperatura (DT1, TD)"
+      - passo de aletas e geada
+      - distribuição de fluido (distribuidores tipo Venturi)
+      - fator de calor sensível
+      - "Degelo: resistências elétricas"
+      - gás quente
+      - ciclo reverso
+      - água
+      - ar
+    no_app:
+      - SEL-001
+      - SEL-003
+      - SEL-007
+      - EQU-002
+      - CIC-006
+      - CIC-007
+      - CTE-023
+      - LAC-11
+      - LAC-19
+      - PQ-23
+      - PQ-24
+  - id: TX-30.6
+    titulo: Dispositivos de expansão
+    situacao: aprovada
+    grau: D4
+    capitulos:
+      - "Tubo capilar: dimensionamento"
+      - escoamento estrangulado
+      - seleção por catálogo
+      - Orifício fixo
+      - VET
+      - VEE
+      - válvula de pressão constante
+      - boias de alta e de baixa
+      - ejetores e expansores
+    no_app:
+      - SIM-003
+      - EQU-004
+      - CIC-011
+      - DIA-013
+      - ACH-12
+      - LAC-14
+      - LAC-26
+      - PQ-09
+      - PQ-15
+  - id: TX-30.7
+    titulo: Componentes auxiliares
+    situacao: aprovada
+    grau: D4
+    capitulos:
+      - "Filtro secador (dessecantes: peneira molecular, alumina ativada; capacidade de água)"
+      - visor de líquido com indicador de umidade
+      - separador de óleo
+      - acumulador de sucção
+      - tanque de líquido
+      - válvulas solenoide, de retenção, de quatro vias, reguladoras de pressão
+      - pressostatos
+      - termostatos
+      - trocadores intermediários
+    no_app:
+      - CIC-008
+  - id: TX-30.8
+    titulo: Tubulação frigorífica
+    situacao: aprovada
+    grau: D4
+    capitulos:
+      - Dimensionamento de linhas de sucção, descarga, líquido e condensado
+      - velocidades mínimas para arraste de óleo
+      - sifões e linhas duplas de sucção
+      - perda de carga em temperatura saturada equivalente
+      - isolamento de linhas
+      - suportes e dilatação
+    liga_com:
+      - TX-12.4
+      - TX-13.8
+    no_app:
+      - EQU-006
+      - LAC-09
+      - LAC-10
+      - PQ-21
+  - id: TX-30.9
+    titulo: Carga de fluido
+    situacao: aprovada
+    grau: D4
+    capitulos:
+      - "Métodos: por massa (placa)"
+      - por superaquecimento (gráfico de carga para orifício fixo)
+      - por subresfriamento (VET e VEE)
+      - por visor (método e limitações)
+      - carga adicional por metro de tubulação
+      - Inventário de fluido por componente
+      - sobrecarga e falta de carga e seus sintomas
+      - fluidos zeotrópicos carregados na fase líquida
+    no_app:
+      - CIC-003
+      - CIC-011
+      - ACH-12
+      - LAC-14
+      - PQ-09
+    notas: "No app: CIC-003 e CIC-011 (base dos métodos por subresfriamento e por superaquecimento), ACH-12, LAC-14, PQ-09."
+  - id: TX-30.10
+    titulo: Comissionamento, evacuação e testes
+    situacao: aprovada
+    grau: D4
+    capitulos:
+      - Teste de estanqueidade (nitrogênio, pressões de teste)
+      - evacuação (alvo em mícrons; teste de decaimento; triplo vácuo; vácuo com aquecimento)
+      - desidratação
+      - quebra de vácuo com o fluido
+      - verificação de partida
+      - registros
+    no_app:
+      - VAC-001
+      - VAC-002
+      - VAC-003
+      - VAC-006
+      - MET-008
+      - ACH-25
+      - LAC-23
+      - PQ-16
+  - id: TX-30.11
+    titulo: Operação em carga parcial e variável
+    situacao: aprovada
+    grau: D4
+    capitulos:
+      - Ciclagem liga-desliga e perdas de partida
+      - coeficiente de degradação
+      - velocidade variável
+      - IPLV/NPLV
+      - SEER e CSPF (ISO 16358)
+      - influência de temperatura externa
+    no_app:
+      - EQU-001
+      - EQU-003
+      - LAC-33
+      - PQ-30
+  - id: TX-30.12
+    titulo: Modelagem de sistemas e componentes
+    situacao: aprovada
+    grau: D4
+    capitulos:
+      - Modelos de regime permanente (por componente, sistema acoplado)
+      - modelos dinâmicos (fronteira móvel, volumes finitos)
+      - modelos de carga de fluido
+      - "bibliotecas abertas (a confirmar: ACHP, Modelica TIL e outras)"
+    liga_com:
+      - TX-04
+      - TX-50
+    no_app:
+      - EQU-001
+      - EQU-002
+      - EQU-003
+      - EQU-004
+      - EQU-005
+      - EQU-006
+      - EQU-007
+      - SIM-001
+      - SIM-002
+      - SIM-003
+      - SIM-004
+      - ACH-02
+      - ACH-16
+    notas: "No app: EQU-001 a EQU-007 (equalização de componentes), SIM-001 a SIM-004, ACH-02, ACH-16."
+  - id: TX-30.13
+    titulo: Física das falhas do sistema frigorífico
+    situacao: aprovada
+    grau: D4
+    capitulos:
+      - Assinaturas físicas de falta e excesso de carga, restrição, não condensáveis, condensador sujo, evaporador sujo ou com geada, compressor ineficiente, VET com defeito, umidade, óleo em excesso
+      - superposição de falhas
+    liga_com:
+      - TX-46
+    notas: "Liga com: TX-46 (o diagnóstico usa esta física)."
+    no_app:
+      - DIA-007
+      - DIA-012
+      - DIA-010
+      - ACH-01
+      - LAC-31
+      - PQ-29
+  - id: TX-30.14
+    titulo: Carga térmica de refrigeração (câmaras, túneis, adegas)
+    situacao: aprovada
+    grau: D4
+    capitulos:
+      - "Parcelas: transmissão"
+      - infiltração (abertura de portas, cortinas, antecâmaras)
+      - produto (resfriamento, congelamento, subresfriamento, calor de respiração)
+      - embalagem
+      - pessoas
+      - iluminação
+      - motores de ventiladores
+      - degelo
+      - fatores de segurança
+      - tempo de operação diário
+      - "Métodos de referência: ASHRAE Refrigeration, capítulo de cargas térmicas (a confirmar o número na edição atual)"
+      - métodos de fabricantes
+      - métodos de infiltração (Gosney-Olama, ASHRAE)
+    liga_com:
+      - TX-14
+      - TX-15
+      - TX-16
+      - TX-39
+    no_app:
+      - CTE-012
+      - CTE-013
+      - CTE-014
+      - CTE-017
+      - CTE-018
+      - CTE-019
+      - CTE-020
+      - CTE-021
+      - CTE-022
+      - CTE-023
+      - CTE-024
+      - CTE-025
+      - CTE-026
+      - CTE-027
+      - ADG-006
+      - ADG-009
+      - ADG-011
+      - ACH-13
+      - ACH-14
+      - ACH-22
+      - LAC-15
+      - LAC-16
+      - LAC-17
+      - LAC-18
+      - LAC-19
+      - LAC-20
+      - PQ-10
+      - PQ-11
+      - PQ-13
+    notas: "No app: CTE-012 a CTE-014, CTE-017 a CTE-027, ADG-006, ADG-009, ADG-011, ACH-13, ACH-14, ACH-22, LAC-15 a LAC-20, PQ-10, PQ-11, PQ-13."
+historico:
+  - versao: 1
+    data: 2026-12-17
+    por: Claude Code (gerado por tools/bcct/taxonomia.ts)
+    nota: "Gerado do docs/bcct/BCCT-09-TAXONOMIA-CIENTIFICA-ENCICLOPEDICA.md (versão 2.1). Situação “aprovada”: decisão P-01 do Júlio, 2026-12-09 (BCCT-00 §7), que aprovou as 58 disciplinas e as 542 subdisciplinas. O documento é a fonte do mapa; este arquivo é gerado, não editado à mão."

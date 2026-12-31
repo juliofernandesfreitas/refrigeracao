@@ -1,0 +1,28 @@
+id: OIML-R109-1993
+tipo: norma
+titulo: "Pressure gauges and vacuum gauges with elastic sensing elements (standard instruments)"
+edicao: "OIML R 109, Edition 1993 (E); 12 páginas"
+autor_ou_editor: "International Organization of Legal Metrology (OIML)"
+ano: 1993
+identificadores:
+  url: https://www.oiml.org/en/files/pdf_r/r109-e93.pdf
+acesso: direto
+acesso_nota: "PDF digitalizado baixado do portal oficial da OIML e lido visualmente em 2026-12-25 (12 páginas). Conferidos: §2.1 pressão manométrica (gauge pressure: pressão acima da pressão ambiente), p. 4; §2.2 vácuo (pressão abaixo da pressão ambiente), p. 4; §2.3 pressão ambiente (pressão atmosférica ou do recinto fechado onde está o instrumento), p. 4; §3.1 unidade de medida de pressão (pascal, Pa) e §3.2 múltiplos SI (kPa, MPa, GPa) e bar/mbar, p. 5."
+hash_original: dd8c1b3af92cf325cb7ff1852c757863e2f3dc3f8cef634e6b1c5a195f599d60
+nivel_F: F4
+licenca: "Recomendação internacional publicada pela OIML com acesso aberto no portal oficial. Citar e parafrasear; não reproduzir o texto integral."
+avaliacao:
+  metodologia: "Recomendação internacional de metrologia legal para instrumentos-padrão de medição de pressão com elemento sensor elástico."
+  qualidade_da_evidencia: "Referência normativa primária de metrologia legal (OIML)."
+  dominio: "Manômetros e vacuômetros padrão com elemento elástico (0,06 MPa a 250 MPa; vácuo de -0,1 MPa a 0)."
+  condicoes_experimentais: "Documento normativo de metrologia legal."
+  aplicabilidade: "Define pressão manométrica relativa à pressão ambiente (§2.1 e §2.3, p. 4) e a unidade SI Pa (§3.1, p. 5). Limitação importante: trata pressão acima da ambiente (§2.1) separadamente de vácuo (§2.2), enquanto na metrologia atual de pressão (ver EURAMET-CG17-2022 e BIPM-CCM-WGPV-2023) a pressão manométrica admite valores positivos e negativos em torno da pressão atmosférica local."
+  atualidade: "Edição de 1993, listada como vigente pela OIML."
+  independencia: "Independente do app."
+situacao: vigente
+versao: 1
+historico:
+  - versao: 1
+    data: "2026-12-25"
+    por: "Antigravity (R-B)"
+    nota: "Registrada na etapa R, fase 2 (tarefa F2-RB-1, parte 2), para definição de pressão manométrica (RSV-0080)."

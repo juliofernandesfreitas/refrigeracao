@@ -1,0 +1,40 @@
+# Quadro de Ressalvas Científicas e Técnicas (BCCT-15). Cartão permanente: edite à mão, mantenha o histórico e
+# regenere o quadro com npm run bcct:gerar. Esquema: docs/bcct/ressalvas/ressalva.schema.json
+id: RSV-0082
+titulo: 'Autoria, transição do lacre e grau do oráculo reservado são declarados, não provados'
+ids_relacionados: []
+origem:
+  fonte: 'Contratos da Fase 1 da etapa R (guia, “Limites conhecidos”)'
+  data: '2026-12-25'
+  etapa: R
+  procedencia: repositório
+categoria: revisão/governança
+prioridade: média
+prioridade_origem: proposta na abertura do cartão
+estado: Aberta
+programa: Fase 1 (registro e ferramentas)
+descricao: 'O validador confere a forma do que o documento declara. Não prova quem o escreveu, que a versão 2 do lacre partiu da versão 1, quem viu os casos nem o grau de um oráculo reservado antes da abertura.'
+impacto: 'Uma declaração falsa, mas bem formada, passa. A independência do conjunto reservado depende do histórico do Git e da conferência na abertura.'
+condicoes: 'Documentos reais C2 a C7, sobretudo o lacre.'
+evidencias:
+- tipo: documento
+  local: docs/bcct/coordenacao/contratos.md
+  nota: 'seção “Limites conhecidos”'
+criterio_de_encerramento: 'Procedimento de abertura do lacre definido, com conferência do arquivo e do histórico do Git, ou limitação aceita pelo Júlio.'
+proxima_acao: 'Definir o procedimento antes de lacrar casos reais.'
+etapa_prevista: 'Antes do primeiro lacre real'
+responsavel: Júlio (decisão)
+dependencias: [RSV-0067]
+verificacao:
+  computacional: 'nenhuma possível no documento isolado'
+  validacao_empirica: nenhuma
+  revisao_humana: nenhuma (R0)
+  autorizacao_uso: não se aplica
+  reverificacao: nenhuma registrada
+limitacoes_residuais:
+- texto: 'Identificação documental não é autenticação criptográfica.'
+historico:
+- data: '2026-12-25'
+  evento: Aberto no aceite dos contratos 0.2 (Fase 1 da etapa R).
+  estado: Aberta
+atualizado: '2026-12-25'

@@ -1,0 +1,50 @@
+# Quadro de Ressalvas Científicas e Técnicas (BCCT-15). Cartão permanente: edite à mão, mantenha o histórico e
+# regenere o quadro com npm run bcct:gerar. Esquema: docs/bcct/ressalvas/ressalva.schema.json
+id: RSV-0077
+titulo: 'PRs da BCCT sem integração contínua'
+ids_relacionados: []
+origem:
+  fonte: Planejamento da etapa R (BCCT-16)
+  data: '2026-12-25'
+  etapa: R
+  procedencia: repositório
+categoria: software/compilador
+prioridade: média
+prioridade_origem: proposta na abertura do cartão
+estado: Corrigida — aguardando reverificação
+programa: Fase 1 (registro e ferramentas)
+descricao: 'Os fluxos do GitHub não rodam nos PRs da BCCT: os testes são informados por quem fez o trabalho, em execução local.'
+impacto: 'Com dois agentes, uma quebra pode ser integrada sem conferência automática.'
+condicoes: 'PRs entre branches da BCCT, fora da main.'
+evidencias:
+- tipo: documento
+  local: docs/bcct/BCCT-16-PROTOCOLO-MULTIAGENTE.md §6.5
+  nota: 'proposta de CI só de validação'
+correcao:
+  commits:
+  - '4fa76ea'
+  pr: 154
+  testes:
+  - tests/bcct/ressalvas.test.ts
+  resultado: 'Fluxo bcct.yml roda testes, tipos, build e conferência do dist/ na branch de integração e nos PRs para ela.'
+criterio_de_encerramento: 'CI de validação rodando nas branches da BCCT, ou limitação aceita pelo Júlio.'
+proxima_acao: 'Reverificação independente.'
+etapa_prevista: a definir pelo Júlio
+responsavel: Júlio (decisão)
+dependencias: []
+verificacao:
+  computacional: 'fluxo criado; a primeira execução fica registrada no PR 154'
+  validacao_empirica: nenhuma
+  revisao_humana: nenhuma (R0)
+  autorizacao_uso: não se aplica
+  reverificacao: nenhuma registrada
+limitacoes_residuais:
+- texto: 'Só cobre bcct/r-integracao e os PRs para ela. Os PRs 94, 95 e 115 continuam sem CI.'
+historico:
+- data: '2026-12-25'
+  evento: Aberto na Fase 0 da etapa R.
+  estado: Aberta
+- data: '2026-12-25'
+  evento: 'CI de validação autorizada pelo Júlio e criada no commit 4fa76ea.'
+  estado: Corrigida — aguardando reverificação
+atualizado: '2026-12-25'

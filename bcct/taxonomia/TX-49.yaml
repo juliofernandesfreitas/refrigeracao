@@ -1,0 +1,87 @@
+# Gerado por tools/bcct/taxonomia.ts a partir do BCCT-09. Não editar à mão: mude o documento e regenere (npm run bcct:gerar).
+id: TX-49
+titulo: Normalização, regulação e legislação técnica
+versao: 1
+situacao: aprovada
+area: VIII
+nucleo: false
+prioridade: false
+grau: D3
+nos:
+  - id: TX-49.1
+    titulo: Sistema de normalização
+    situacao: aprovada
+    grau: D3
+    capitulos:
+      - ISO, IEC, CEN, ABNT, ASHRAE, AHRI, ANSI
+      - diferença entre norma voluntária, regulamento técnico e lei
+      - como as normas são citadas e licenciadas
+  - id: TX-49.2
+    titulo: Normas de projeto e segurança de sistemas frigoríficos
+    situacao: aprovada
+    grau: D3
+    capitulos:
+      - ISO 5149
+      - EN 378
+      - ASHRAE 15
+      - ABNT NBR 16069
+    liga_com:
+      - TX-45.1
+  - id: TX-49.3
+    titulo: Normas regulamentadoras brasileiras (NR)
+    situacao: aprovada
+    grau: D3
+    capitulos:
+      - NR-10, NR-12, NR-13, NR-33, NR-35, NR-36
+  - id: TX-49.4
+    titulo: Normas de climatização no Brasil
+    situacao: aprovada
+    grau: D3
+    capitulos:
+      - ABNT NBR 16401 (partes 1 a 3)
+      - NBR 16655 (instalação de splits, a confirmar escopo e partes)
+      - NBR 13971 (manutenção)
+      - PMOC
+      - ANVISA RE 9/2003
+    no_app:
+      - LAC-24
+      - PQ-27
+  - id: TX-49.5
+    titulo: Normas de ensaio e desempenho
+    situacao: aprovada
+    grau: D3
+    liga_com:
+      - TX-27.8
+  - id: TX-49.6
+    titulo: Regulação ambiental de fluidos
+    situacao: aprovada
+    grau: D3
+    liga_com:
+      - TX-31.9
+  - id: TX-49.7
+    titulo: Certificação e etiquetagem
+    situacao: aprovada
+    grau: D3
+    capitulos:
+      - Inmetro
+      - portarias de conformidade
+  - id: TX-49.8
+    titulo: Normas de qualificação profissional
+    situacao: aprovada
+    grau: D3
+    capitulos:
+      - Certificação de técnicos para manuseio de fluidos
+      - programas de capacitação
+  - id: TX-49.9
+    titulo: Acompanhamento de revisões
+    situacao: aprovada
+    grau: D3
+    capitulos:
+      - Normas canceladas e substituídas
+      - vigência
+      - impacto de mudança de edição em regras do app
+historico:
+  - versao: 1
+    data: 2026-12-17
+    por: Claude Code (gerado por tools/bcct/taxonomia.ts)
+    nota: "Gerado do docs/bcct/BCCT-09-TAXONOMIA-CIENTIFICA-ENCICLOPEDICA.md (versão 2.1). Situação “aprovada”: decisão P-01 do Júlio, 2026-12-09 (BCCT-00 §7), que aprovou as 58 disciplinas e as 542 subdisciplinas. O documento é a fonte do mapa; este arquivo é gerado, não editado à mão."

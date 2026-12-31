@@ -1,0 +1,82 @@
+# Gerado por tools/bcct/taxonomia.ts a partir do BCCT-09. Não editar à mão: mude o documento e regenere (npm run bcct:gerar).
+id: TX-40
+titulo: Conservação de outros bens perecíveis
+versao: 1
+situacao: aprovada
+area: VII
+nucleo: false
+prioridade: false
+grau: D3
+nos:
+  - id: TX-40.1
+    titulo: Vinho
+    situacao: aprovada
+    grau: D3
+    capitulos:
+      - Química do envelhecimento
+      - temperatura e sua estabilidade
+      - UR e rolha
+      - luz
+      - vibração
+      - temperaturas de serviço por estilo
+      - ponto de congelamento por teor alcoólico
+    no_app:
+      - ADG-001
+      - ADG-002
+      - ADG-003
+      - ADG-004
+      - ACH-08
+      - PQ-12
+    notas: "No app: ADG-001 a ADG-004, ACH-08, PQ-12."
+  - id: TX-40.2
+    titulo: Bebidas
+    situacao: aprovada
+    grau: D3
+    capitulos:
+      - Cerveja
+      - chope
+      - refrigerantes
+      - carbonatação e temperatura
+  - id: TX-40.3
+    titulo: Flores e plantas
+    situacao: aprovada
+    grau: D3
+  - id: TX-40.4
+    titulo: Farmacêuticos e vacinas
+    situacao: aprovada
+    grau: D3
+    capitulos:
+      - Faixa de 2 °C a 8 °C
+      - ultracongelamento
+      - boas práticas de armazenamento e distribuição
+      - equipamentos qualificados (OMS PQS)
+  - id: TX-40.5
+    titulo: Biológicos e biobancos
+    situacao: aprovada
+    grau: D3
+    capitulos:
+      - Sangue e hemocomponentes
+      - tecidos
+      - criopreservação
+      - refrigeradores de laboratório
+  - id: TX-40.6
+    titulo: Obras de arte, arquivos e acervos
+    situacao: aprovada
+    grau: D3
+    capitulos:
+      - Climatização para conservação
+  - id: TX-40.7
+    titulo: Produtos químicos sensíveis à temperatura
+    situacao: aprovada
+    grau: D3
+  - id: TX-40.8
+    titulo: Charutos, chocolates e outros produtos de nicho
+    situacao: aprovada
+    grau: D3
+    capitulos:
+      - Temperatura, UR e eflorescência
+historico:
+  - versao: 1
+    data: 2026-12-17
+    por: Claude Code (gerado por tools/bcct/taxonomia.ts)
+    nota: "Gerado do docs/bcct/BCCT-09-TAXONOMIA-CIENTIFICA-ENCICLOPEDICA.md (versão 2.1). Situação “aprovada”: decisão P-01 do Júlio, 2026-12-09 (BCCT-00 §7), que aprovou as 58 disciplinas e as 542 subdisciplinas. O documento é a fonte do mapa; este arquivo é gerado, não editado à mão."

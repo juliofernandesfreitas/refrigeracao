@@ -1,0 +1,59 @@
+# Entrada real do piloto da etapa K.
+id: CAU-0001
+tipo: causal
+titulo: Gases não condensáveis aumentam a pressão de condensação
+versao: 1
+situacao: Analisada
+no_principal: TX-30.13
+nos_secundarios: [TX-46.12, TX-07.7, TX-30.4]
+natureza: modelo-aproximado
+revisao: R0
+estado:
+  conteudo: E3
+  validacao: VC0
+  autorizacao: A0
+causa: gases-nao-condensaveis
+efeito: pressao-de-condensacao
+mecanismo: CPT-0001
+sentido: aumenta
+magnitude:
+  valor: "temperatura de saturação na entrada do condensador (calculada da pressão medida): +3,84 °F entre 5 % e 20 % de não condensáveis na condição 05; +3,29 °F entre 5 % e 20 % na condição 08"
+  unidade: "°F (diferença de temperatura, como na fonte; 1 °F de diferença = 5/9 K, cerca de +2,1 K e +1,8 K)"
+  origem: dados
+  nota: "Valores da Tabela D.8 e dos resumos de teste do NIST-IR-7350-2006 (pp. 154–158). A referência sem falha não foi extraída: o número mede a variação entre níveis de falha, não o efeito total em relação ao sistema sem falha. A conversão °F→K usa a definição da escala Fahrenheit; nenhuma fonte de conversão foi aberta no piloto."
+condicoes:
+  fluido: R410A
+  expansao: valvula-termostatica
+  equipamento: bomba de calor split residencial, sem reservatório de líquido grande
+  regime: permanente, modo resfriamento
+  carga: "nominal (4,65 kg), não condensável medido como fração da massa que encheria o sistema à pressão atmosférica"
+contexto_operacional: laboratorio-falha-implantada
+evidencias_a_favor:
+  - ref: NIST-IR-7350-2006
+    local: "§5.1.6, p. 44; Tabela D.8, p. 153; resumos dos testes, pp. 154–158"
+    independencia: experimento
+    nota: "A temperatura de saturação na entrada do condensador sobe com o nível de não condensáveis nas duas condições com quatro níveis (05 e 08), e o relatório atribui o excesso de pressão à pressão parcial dos não condensáveis (p. 44, citando o ASHRAE Handbook, alvo ASHRAE-SE-2004)."
+evidencias_contra:
+  - ref: NIST-IR-7350-2006
+    local: "resumo do teste rotulado condição 08, 10 %, p. 157"
+    independencia: experimento
+    nota: "Ponto fora da tendência: 368,68 psia e 107,96 °F, abaixo do teste a 5 % da mesma condição (425,15 psia; 118,80 °F). O cabeçalho do resumo traz temperaturas de entrada do ar próprias da condição 05 (79,50 °F interna; 81,82 °F externa), então o mais provável é erro de rótulo, não efeito inverso. Fica excluído de uso quantitativo até ser esclarecido."
+  - nota: "Busca de evidência contrária feita só no NIST-IR-7350-2006 (uma unidade, um fluido, um tipo de expansão). Outras fontes não foram procuradas: a ausência de contraexemplo aqui não significa que não existam."
+interacoes:
+  - com: reservatorio-de-liquido
+    efeito: mascara
+    ref: NIST-IR-7350-2006
+    nota: "p. 51: um reservatório de líquido grande pode atenuar a falha, porque os não condensáveis tendem a se acumular nele"
+forca_da_evidencia: moderada
+fontes:
+  - ref: NIST-IR-7350-2006
+    local: "§3.3.6, p. 18 (definição da falha); §5.1.6, p. 44; p. 51; Tabela D.8, p. 153"
+  - ref: ASHRAE-SE-2004
+    local: "a confirmar"
+    nota: "citado pelo NISTIR (“35.6”) para o mecanismo; alvo de pesquisa, não consultado"
+notas: "Mecanismo: com gás não condensável no condensador, a pressão total é a soma da pressão do fluido (a de saturação na temperatura em que ele de fato condensa) com a pressão parcial do gás (lei de Dalton). A hipótese de substância pura do CPT-0001 deixa de valer. Força moderada, e não forte: um equipamento, um fluido, uma válvula termostática, regime permanente, dois conjuntos de condições com quatro níveis e um ponto inconsistente."
+historico:
+  - versao: 1
+    data: "2026-12-10"
+    por: Claude Code
+    nota: "Criada no piloto da etapa K."

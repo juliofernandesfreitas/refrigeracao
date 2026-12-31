@@ -1,0 +1,60 @@
+# Quadro de Ressalvas Científicas e Técnicas (BCCT-15). Cartão permanente: edite à mão, mantenha o histórico e
+# regenere o quadro com npm run bcct:gerar. Esquema: docs/bcct/ressalvas/ressalva.schema.json
+id: RSV-0085
+titulo: 'Limite da métrica deduzido do nome erra em nomes compostos (A4 e A5)'
+ids_relacionados: [A4, A5]
+origem:
+  fonte: 'Checagem da R-B sobre os contratos 0.2 (commit 981cdfb)'
+  data: '2026-12-25'
+  etapa: R
+  procedencia: repositório
+categoria: metodologia de validação
+prioridade: média
+prioridade_origem: proposta na abertura do cartão
+estado: Corrigida — aguardando reverificação
+programa: Fase 1 (registro e ferramentas)
+descricao: 'O validador deduz do nome se a métrica tem limite. A4: “brier-reducao-por-falha” e “rmse-reducao-relativa”, que podem ser negativas, são recusadas. A5: “rmse-razao” e “brier-multiclasse” negativos são aceitos.'
+impacto: 'Recusa resultado correto ou deixa passar valor impossível. A convenção de nomes do guia evita os casos, mas depende de quem escreve.'
+condicoes: 'C6 com métrica de nome composto.'
+evidencias:
+- tipo: teste
+  local: tests/bcct/adversariais-r/contratos.test.ts
+  nota: 'A4 e A5; it.fails até a versão 0.2'
+- tipo: codigo
+  local: tools/bcct/bancada/medidas.ts
+  nota: 'limitesDaMetrica'
+- tipo: documento
+  local: docs/bcct/coordenacao/revisoes/F1-checagem-n1-n7-por-r-b.md
+  nota: 'seção 4'
+correcao:
+  commits:
+  - '71e4bc2'
+  pr: 160
+  testes:
+  - tests/bcct/bancada/casos-de-borda-a1-a7.test.ts
+  - tests/bcct/adversariais-r/contratos.test.ts
+  resultado: 'O C6 declara familia_da_metrica e transformacao, e os limites saem delas. O nome só é conferido contra a família.'
+criterio_de_encerramento: 'Natureza da métrica declarada em campo próprio, e não deduzida do nome, com teste.'
+proxima_acao: 'Reverificação humana ou procedimento independente aprovado pelo Júlio.'
+etapa_prevista: 'Início da Fase 2 da etapa R, se o Júlio a liberar'
+responsavel: Júlio (decisão)
+dependencias: []
+verificacao:
+  computacional: 'testes passam na branch de integração; conferência da R-B em docs/bcct/coordenacao/revisoes/F2-conferencia-0.3-por-r-b.md'
+  validacao_empirica: nenhuma
+  revisao_humana: nenhuma (R0)
+  autorizacao_uso: não se aplica
+  reverificacao: nenhuma registrada
+limitacoes_residuais:
+- texto: 'Combinações incoerentes de tipo, família, transformação e unidade ainda passam: RSV-0088.'
+historico:
+- data: '2026-12-25'
+  evento: Aberto no aceite dos contratos 0.2 (Fase 1 da etapa R).
+  estado: Aberta
+- data: '2026-12-25'
+  evento: 'Fase 2 aberta pelo Júlio. Correção proposta no PR 160 (contratos 0.3), à espera da conferência da R-B.'
+  estado: Em correção
+- data: '2026-12-25'
+  evento: 'Contratos 0.3 conferidos pela R-B (parecer “aceitar”), aceitos pelo Júlio e integrados.'
+  estado: Corrigida — aguardando reverificação
+atualizado: '2026-12-25'

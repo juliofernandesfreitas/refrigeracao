@@ -1,0 +1,164 @@
+# Gerado por tools/bcct/taxonomia.ts a partir do BCCT-09. Não editar à mão: mude o documento e regenere (npm run bcct:gerar).
+id: TX-21
+titulo: Engenharia mecânica
+versao: 1
+situacao: aprovada
+area: IV
+nucleo: false
+prioridade: true
+grau: D4
+nos:
+  - id: TX-21.1
+    titulo: Mecânica dos sólidos
+    situacao: aprovada
+    grau: D4
+    capitulos:
+      - Tensão e deformação
+      - critérios de escoamento (von Mises, Tresca)
+      - flambagem
+    ancoras:
+      - Timoshenko
+      - Shigley (Budynas e Nisbett)
+      - tensão térmica em tubos com restrição
+    liga_com:
+      - TX-05.2
+  - id: TX-21.2
+    titulo: Fadiga e fratura
+    situacao: aprovada
+    grau: D4
+    capitulos:
+      - Curvas S-N
+      - concentração de tensão
+      - fadiga térmica
+      - fadiga por vibração de tubos
+      - fratura frágil a baixa temperatura
+    ancoras:
+      - relação de Basquin
+      - regra de Miner (dano acumulado)
+      - Coffin-Manson (baixo ciclo)
+      - lei de Paris (propagação de trinca)
+      - trincas em tubos de interligação por vibração do compressor
+    liga_com:
+      - TX-18.4
+  - id: TX-21.3
+    titulo: Vasos e tubulações sob pressão
+    situacao: aprovada
+    grau: D4
+    capitulos:
+      - Pressão de projeto
+      - espessura de parede (Barlow, Lamé)
+      - ensaios hidrostático e pneumático
+      - dispositivos de alívio (válvula de segurança, plugue fusível, disco de ruptura) e seu dimensionamento (ISO 4126; EN 13136)
+    liga_com:
+      - TX-45.2
+      - TX-49.3
+    notas: "Liga com: TX-45.2, TX-49.3 (NR-13)."
+    ancoras:
+      - ASME B31.5 (tubulação de refrigeração)
+      - EN 14276 (equipamentos sob pressão de sistemas frigoríficos)
+      - "ISO 5149-2 (projeto e ensaios). Requisito de segurança existente preservado: este nó só documenta"
+      - o app não dimensiona dispositivos de alívio
+  - id: TX-21.4
+    titulo: Elementos de máquinas
+    situacao: aprovada
+    grau: D4
+    capitulos:
+      - Mancais
+      - eixos
+      - acoplamentos
+      - correias
+      - selos mecânicos
+    ancoras:
+      - vida L10 de rolamentos (ISO 281)
+      - tensão e alinhamento de correias
+      - selos mecânicos de compressores abertos
+  - id: TX-21.5
+    titulo: Máquinas de deslocamento positivo
+    situacao: aprovada
+    grau: D4
+    capitulos:
+      - Cinemática de alternativos, scroll, parafuso, pistão rolante e palhetas
+      - espaço morto e reexpansão
+      - eficiência volumétrica
+      - perdas em válvulas
+    liga_com:
+      - TX-30.3
+    ancoras:
+      - η_v = 1 − C·[(P_d/P_s)^(1/n) − 1] para alternativo ideal com espaço morto C
+      - razão de volume embutida (*built-in volume ratio*) em scroll e parafuso e as perdas por sub- e sobrecompressão
+  - id: TX-21.6
+    titulo: Projeto mecânico de trocadores
+    situacao: aprovada
+    grau: D4
+    capitulos:
+      - Expansão de tubos em aletas
+      - juntas
+      - dilatação térmica
+    liga_com:
+      - TX-14.8
+      - TX-21.10
+  - id: TX-21.7
+    titulo: Fabricação, montagem e ensaios
+    situacao: aprovada
+    grau: D4
+    capitulos:
+      - Conformação e flangeamento de tubos
+      - brasagem
+      - limpeza
+      - ensaios não destrutivos
+      - detecção de vazamento por hélio
+    escopo: a montagem e os ensaios como o técnico e o instalador os fazem; a fabricação industrial está em TX-21.10
+    ancoras:
+      - boas práticas de brasagem com nitrogênio
+      - ensaio de estanqueidade e de pressão em campo (ISO 5149-2; EN 378-2)
+      - métodos de detecção de vazamento (EN 1779, a confirmar)
+    liga_com:
+      - TX-19.6
+      - TX-30.10
+  - id: TX-21.8
+    titulo: Dinâmica de rotores
+    situacao: aprovada
+    grau: D4
+    capitulos:
+      - Balanceamento
+      - velocidades críticas
+    ancoras:
+      - qualidade de balanceamento (ISO 21940, antiga ISO 1940, a confirmar)
+      - velocidades críticas de ventiladores de rotação variável
+    liga_com:
+      - TX-18.4
+  - id: TX-21.9
+    titulo: Normas de tubos e conexões
+    situacao: aprovada
+    grau: D4
+    capitulos:
+      - Tubos de cobre ACR (ASTM B280)
+      - medidas em polegadas e em milímetros
+      - conexões de flange
+    liga_com:
+      - TX-19.2
+  - id: TX-21.10
+    titulo: Engenharia de fabricação industrial
+    situacao: aprovada
+    grau: D4
+    capitulos:
+      - Processos de conformação, usinagem e união em escala
+      - fabricação de trocadores (expansão mecânica e hidráulica, brasagem de microcanais de alumínio em forno com atmosfera controlada)
+      - montagem e ensaio de compressores
+      - controle estatístico de processo
+      - tolerâncias geométricas
+      - fabricação aditiva de trocadores
+    ancoras:
+      - Kalpakjian e Schmid, *Manufacturing Engineering and Technology*
+      - tolerâncias geométricas (ISO 1101; ASME Y14.5)
+      - controle estatístico de processo (Montgomery)
+      - defeitos de fabricação como origem de falhas de campo (a confirmar fontes)
+    liga_com:
+      - TX-19.6
+      - TX-44.4
+      - TX-02.6
+historico:
+  - versao: 1
+    data: 2026-12-17
+    por: Claude Code (gerado por tools/bcct/taxonomia.ts)
+    nota: "Gerado do docs/bcct/BCCT-09-TAXONOMIA-CIENTIFICA-ENCICLOPEDICA.md (versão 2.1). Situação “aprovada”: decisão P-01 do Júlio, 2026-12-09 (BCCT-00 §7), que aprovou as 58 disciplinas e as 542 subdisciplinas. O documento é a fonte do mapa; este arquivo é gerado, não editado à mão."

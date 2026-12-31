@@ -1,0 +1,53 @@
+# Quadro de Ressalvas Científicas e Técnicas (BCCT-15). Cartão permanente: edite à mão, mantenha o histórico e
+# regenere o quadro com npm run bcct:gerar. Esquema: docs/bcct/ressalvas/ressalva.schema.json
+id: RSV-0075
+titulo: Teste do quadro falha em clone raso, como o da montagem do APK
+ids_relacionados: []
+origem:
+  fonte: Verificação em clone raso feita ao preparar os ajustes da auditoria externa
+  data: '2026-12-23'
+  etapa: L
+  procedencia: repositório
+categoria: software/compilador
+prioridade: média
+prioridade_origem: proposta na abertura do cartão
+estado: Corrigida — aguardando reverificação
+programa: Fase 1 (registro e ferramentas)
+descricao: O teste confere no git se cada commit de correção existe. Num clone raso o histórico não está lá, e a conferência acusa commit inexistente.
+impacto: Depois de mesclado na main, o npm test da montagem do APK (.github/workflows/apk.yml, checkout sem histórico) falharia e nenhum APK sairia.
+condicoes: Clone raso (fetch-depth 1), que é o padrão do actions/checkout.
+evidencias:
+- tipo: codigo
+  local: tests/bcct/ressalvas.test.ts
+  nota: conferência em commitsDoHistorico (tools/bcct/ressalvas.ts), com teste em repositório temporário
+- tipo: conversa
+  local: Reprodução de 2026-12-23 sobre o commit 7b10283, com 29 erros commit-inexistente
+correcao:
+  commits:
+  - 3de1e9f
+  pr: 115
+  testes:
+  - tests/bcct/ressalvas.test.ts
+  resultado: 'Clone raso confirma os commits que tem e avisa os que não baixou; histórico completo continua recusando commit inexistente.'
+criterio_de_encerramento: A suíte passa em clone raso, avisando os commits que não deu para conferir, e continua recusando commit inexistente onde há histórico completo.
+proxima_acao: Reverificação independente. Mesclar a cadeia de PRs com commit de mesclagem, sem squash.
+etapa_prevista: reverificação a definir
+responsavel: Júlio
+dependencias: []
+verificacao:
+  computacional: falha reproduzida em clone raso; tests/bcct/ressalvas.test.ts passa depois
+  validacao_empirica: nenhuma
+  revisao_humana: nenhuma (R0)
+  autorizacao_uso: não se aplica
+  reverificacao: nenhuma registrada
+limitacoes_residuais:
+- texto: Na montagem do APK (clone raso) os commits não são conferidos; a conferência vale onde há o histórico completo.
+- texto: Se a cadeia de PRs for mesclada com squash, os commits citados nos cartões somem do histórico da main e a conferência volta a falhar. Mesclar com commit de mesclagem.
+historico:
+- data: '2026-12-23'
+  evento: Aberto ao reproduzir a falha em clone raso, durante os ajustes da auditoria externa.
+  estado: Aberta
+- data: '2026-12-23'
+  evento: 'Corrigida junto com a RSV-0074 (commit 3de1e9f, PR #115). O critério passou a pedir o aviso dos commits não conferidos.'
+  estado: Corrigida — aguardando reverificação
+atualizado: '2026-12-23'

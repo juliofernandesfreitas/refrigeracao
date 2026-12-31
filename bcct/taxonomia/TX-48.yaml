@@ -1,0 +1,153 @@
+# Gerado por tools/bcct/taxonomia.ts a partir do BCCT-09. Não editar à mão: mude o documento e regenere (npm run bcct:gerar).
+id: TX-48
+titulo: Engenharia do conhecimento e informação científica
+versao: 1
+situacao: aprovada
+area: VIII
+nucleo: false
+prioridade: true
+grau: D4
+nos:
+  - id: TX-48.1
+    titulo: Ontologias e taxonomias
+    situacao: aprovada
+    grau: D4
+    capitulos:
+      - Classes, relações e propriedades
+      - poli-hierarquia
+      - tesauros (SKOS)
+      - OWL e RDF como referência conceitual
+      - ontologias de engenharia existentes (QUDT para unidades; Brick e Haystack para edificações)
+    ancoras:
+      - Gruber (1993), definição de ontologia
+      - recomendações W3C (OWL 2, SKOS)
+      - ISO 25964 (tesauros)
+    notas: "No app: a própria BCCT; ver BCCT-12 §4."
+  - id: TX-48.2
+    titulo: Representação de conhecimento
+    situacao: aprovada
+    grau: D4
+    capitulos:
+      - Regras
+      - quadros
+      - grafos
+      - lógica
+      - incerteza
+    ancoras:
+      - Davis, Shrobe e Szolovits (1993), “What is a knowledge representation?”
+      - regras de produção
+      - redes semânticas
+      - representação de incerteza (probabilidade, intervalos, crença)
+    liga_com:
+      - TX-01.9
+      - TX-47.8
+  - id: TX-48.3
+    titulo: Proveniência e rastreabilidade
+    situacao: aprovada
+    grau: D4
+    capitulos:
+      - Modelo W3C PROV como referência
+      - citação com página
+      - versões
+    no_app:
+      - LAC-34
+    ancoras:
+      - PROV-O (entidade, atividade, agente)
+      - reprodutibilidade de resultados históricos ([BCCT-12](BCCT-12-ARQUITETURA-DE-CONSUMO-DO-CONHECIMENTO.md), §10.1)
+  - id: TX-48.4
+    titulo: Qualidade da informação
+    situacao: aprovada
+    grau: D4
+    capitulos:
+      - Níveis de evidência
+      - revisão por pares
+      - conflitos de fonte
+      - verificação de que a fonte citada sustenta a afirmação
+    notas: "Liga com: BCCT-06 §3.6."
+    ancoras:
+      - sistemas de graduação de evidência (GRADE, como referência de método)
+      - "verificação de citação: a fonte existe, o local existe e o conteúdo sustenta a afirmação (três checagens diferentes)"
+    liga_com:
+      - TX-47.8
+  - id: TX-48.5
+    titulo: Recuperação da informação
+    situacao: aprovada
+    grau: D4
+    capitulos:
+      - Índices invertidos
+      - normalização de texto em português (acentos, plural, sinônimos técnicos)
+      - ranqueamento
+    notas: "Liga com: BCCT-12 §9."
+    ancoras:
+      - Manning, Raghavan e Schütze, *Introduction to Information Retrieval*
+      - BM25 (Robertson)
+      - radicalização para o português (a confirmar o algoritmo)
+  - id: TX-48.6
+    titulo: Terminologia técnica
+    situacao: aprovada
+    grau: D4
+    capitulos:
+      - Glossários
+      - equivalências português-inglês
+      - siglas
+      - termos regionais do Brasil ("gás" por fluido, "manifold" por conjunto manométrico)
+    ancoras:
+      - ISO 704 (princípios de terminologia)
+      - vocabulário do IIR (dicionário internacional da refrigeração, a confirmar a edição)
+  - id: TX-48.7
+    titulo: Direitos autorais e licenças
+    situacao: aprovada
+    grau: D4
+    capitulos:
+      - Lei 9.610/1998
+      - licenças abertas (CC, MIT)
+      - dados públicos
+      - normas protegidas
+    notas: "Liga com: BCCT-11 §3.7."
+  - id: TX-48.8
+    titulo: Bibliometria e revisão sistemática
+    situacao: aprovada
+    grau: D4
+    capitulos:
+      - Estratégias de busca
+      - PRISMA
+      - avaliação de qualidade de estudos
+    ancoras:
+      - PRISMA 2020 (Page et al., 2021)
+      - revisão de escopo
+      - viés de publicação
+  - id: TX-48.9
+    titulo: Gestão de dados científicos
+    situacao: aprovada
+    grau: D4
+    capitulos:
+      - Princípios FAIR
+      - metadados
+      - identificadores persistentes
+      - curadoria e versão de conjuntos de dados
+    ancoras:
+      - Wilkinson et al. (2016), princípios FAIR
+      - DOI de conjuntos de dados
+      - dicionário de dados
+    liga_com:
+      - TX-02.11
+      - TX-26.8
+  - id: TX-48.10
+    titulo: Engenharia de bases de conhecimento
+    situacao: aprovada
+    grau: D4
+    capitulos:
+      - Ciclo de vida de bases de conhecimento
+      - aquisição de conhecimento de especialistas
+      - manutenção e consistência
+      - governança
+    ancoras:
+      - aquisição de conhecimento e o “gargalo” de Feigenbaum (a confirmar)
+      - CommonKADS (Schreiber et al., a confirmar)
+    liga_com:
+      - TX-55.3
+historico:
+  - versao: 1
+    data: 2026-12-17
+    por: Claude Code (gerado por tools/bcct/taxonomia.ts)
+    nota: "Gerado do docs/bcct/BCCT-09-TAXONOMIA-CIENTIFICA-ENCICLOPEDICA.md (versão 2.1). Situação “aprovada”: decisão P-01 do Júlio, 2026-12-09 (BCCT-00 §7), que aprovou as 58 disciplinas e as 542 subdisciplinas. O documento é a fonte do mapa; este arquivo é gerado, não editado à mão."

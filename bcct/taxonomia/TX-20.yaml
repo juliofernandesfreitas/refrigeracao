@@ -1,0 +1,137 @@
+# Gerado por tools/bcct/taxonomia.ts a partir do BCCT-09. Não editar à mão: mude o documento e regenere (npm run bcct:gerar).
+id: TX-20
+titulo: Tribologia e lubrificação
+versao: 1
+situacao: aprovada
+area: IV
+nucleo: true
+prioridade: true
+grau: D4
+nos:
+  - id: TX-20.1
+    titulo: Atrito e desgaste
+    situacao: aprovada
+    grau: D4
+    capitulos:
+      - Desgaste adesivo, abrasivo, por fadiga superficial e corrosivo
+      - regimes de lubrificação limite, mista, elasto-hidrodinâmica e hidrodinâmica (curva de Stribeck)
+    ancoras:
+      - lei de desgaste de Archard
+      - parâmetro de Stribeck (μN/p)
+      - espessura mínima de filme elasto-hidrodinâmico (Hamrock e Dowson)
+      - razão λ entre filme e rugosidade
+  - id: TX-20.2
+    titulo: Lubrificantes de refrigeração
+    situacao: aprovada
+    grau: D4
+    capitulos:
+      - Mineral, alquilbenzeno, POE, PVE, PAG, PAO
+      - grau de viscosidade ISO
+      - índice de viscosidade
+      - ponto de fluidez
+      - ponto de floculação
+      - rigidez dielétrica
+    no_app:
+      - FLU-005
+    ancoras:
+      - ISO 3448 (graus de viscosidade)
+      - ASTM D2270 (índice de viscosidade)
+      - DIN 51503 (óleos para máquinas frigoríficas, a confirmar a parte)
+      - ASHRAE Handbook Refrigeration, capítulo de lubrificantes (a confirmar o número na edição)
+  - id: TX-20.3
+    titulo: Interação refrigerante-óleo
+    situacao: aprovada
+    grau: D4
+    capitulos:
+      - Solubilidade e diluição
+      - queda de viscosidade
+      - espuma na partida
+      - migração de refrigerante para o cárter e resistência de cárter
+      - partida inundada
+    ancoras:
+      - diagramas de Daniel (solubilidade × viscosidade × temperatura, a confirmar a denominação)
+      - viscosidade da mistura e espessura de filme nos mancais
+      - lacuna de miscibilidade
+    liga_com:
+      - TX-10.2
+      - TX-11.6
+  - id: TX-20.4
+    titulo: Tribologia de compressores
+    situacao: aprovada
+    grau: D4
+    capitulos:
+      - Mancais
+      - pistão e cilindro
+      - espirais
+      - rotores de parafuso
+      - palhetas e pistão rolante
+      - perda de lubricidade sem cloro e aditivos
+      - compressores sem óleo (mancais magnéticos e aerostáticos)
+    ancoras:
+      - teoria de mancais hidrodinâmicos (equação de Reynolds da lubrificação; número de Sommerfeld)
+      - folgas axiais e radiais de scroll e vazamento interno
+    liga_com:
+      - TX-21.4
+      - TX-21.5
+  - id: TX-20.5
+    titulo: Aditivos
+    situacao: aprovada
+    grau: D4
+    capitulos:
+      - Antidesgaste
+      - extrema pressão
+      - antioxidantes
+      - sequestrantes de ácido
+    ancoras:
+      - Rudnick, *Lubricant Additives* (a confirmar edição)
+      - compatibilidade de aditivos com refrigerantes
+  - id: TX-20.6
+    titulo: Análise de óleo
+    situacao: aprovada
+    grau: D4
+    capitulos:
+      - Acidez (TAN)
+      - umidade (Karl Fischer)
+      - metais de desgaste
+      - cor e odor
+      - testes de acidez de campo
+    no_app:
+      - LAC-28
+    ancoras:
+      - ASTM D664 e D974 (acidez)
+      - ASTM D6304 (Karl Fischer)
+      - espectrometria de metais de desgaste
+      - limites de alerta propostos por fabricantes de compressores (a confirmar fontes)
+    liga_com:
+      - TX-10.7
+      - TX-44.3
+  - id: TX-20.7
+    titulo: Gestão do óleo no sistema
+    situacao: aprovada
+    grau: D4
+    capitulos:
+      - Separadores de óleo
+      - retorno de óleo
+      - equalização entre compressores em paralelo
+      - troca de óleo em retrofit e resíduo admissível
+    ancoras:
+      - velocidade mínima para arraste de óleo em linhas verticais (critério de Jacobs, a confirmar)
+      - taxa de circulação de óleo (OCR) e sua medição (ASHRAE 41.4, a confirmar)
+    liga_com:
+      - TX-13.8
+      - TX-30.8
+  - id: TX-20.8
+    titulo: Efeito do óleo na transferência de calor e na queda de pressão
+    situacao: aprovada
+    grau: D4
+    capitulos:
+      - Degradação do coeficiente de ebulição com a fração de óleo
+      - acúmulo de óleo em evaporadores
+    liga_com:
+      - TX-14.6
+      - TX-13.7
+historico:
+  - versao: 1
+    data: 2026-12-17
+    por: Claude Code (gerado por tools/bcct/taxonomia.ts)
+    nota: "Gerado do docs/bcct/BCCT-09-TAXONOMIA-CIENTIFICA-ENCICLOPEDICA.md (versão 2.1). Situação “aprovada”: decisão P-01 do Júlio, 2026-12-09 (BCCT-00 §7), que aprovou as 58 disciplinas e as 542 subdisciplinas. O documento é a fonte do mapa; este arquivo é gerado, não editado à mão."

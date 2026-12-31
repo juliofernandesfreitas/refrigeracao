@@ -1,0 +1,239 @@
+# Gerado por tools/bcct/taxonomia.ts a partir do BCCT-09. Não editar à mão: mude o documento e regenere (npm run bcct:gerar).
+id: TX-46
+titulo: Detecção e diagnóstico de falhas
+versao: 1
+situacao: aprovada
+area: VIII
+nucleo: true
+prioridade: true
+grau: D4
+nos:
+  - id: TX-46.1
+    titulo: Fundamentos
+    situacao: aprovada
+    grau: D4
+    capitulos:
+      - Falha, defeito e sintoma
+      - detecção, isolamento e identificação
+      - residuais
+      - observabilidade e diagnosticabilidade
+      - falhas múltiplas e simultâneas
+    ancoras:
+      - revisões de FDD em HVAC&R (Katipamula e Brambley, 2005, partes I e II; Kim e Katipamula, 2018)
+  - id: TX-46.2
+    titulo: Métodos baseados em modelos físicos
+    situacao: aprovada
+    grau: D5
+    capitulos:
+      - Modelos de referência sem falha
+      - residuais desacoplados (Li e Braun, *decoupling-based FDD*)
+      - sensores virtuais
+    liga_com:
+      - TX-28.4
+      - TX-30.12
+      - TX-04.7
+    subcapitulos:
+      - titulo: Modelo de referência sem falha
+        texto: Modelos de regime permanente por correlação nas condições externas ou por primeiros princípios; domínio de treino e risco de extrapolação. *Liga com:* TX-04.7.
+      - titulo: Geração de residuais e limiares
+        texto: r = medido − esperado; limiar derivado da incerteza combinada do modelo e da medição (TX-27.2), não fixado por hábito.
+      - titulo: Detecção de regime permanente
+        texto: Detectores por média móvel e variância (trabalhos do NIST, a confirmar); por que diagnosticar fora do regime gera falso alarme (ligação com MET-005).
+      - titulo: Residuais desacoplados
+        texto: Características que respondem a uma só falha (Li e Braun); sensores virtuais como fonte de residuais.
+      - titulo: Isolamento por assinatura
+        texto: Matriz de assinaturas de residuais (sinal + ou −); residuais estruturados (Gertler, a confirmar); relação com a matriz de falhas do app (DIA-007).
+      - titulo: Estimação de parâmetros e observadores
+        texto: Estimar UA, eficiência volumétrica ou carga como diagnóstico; observadores de estado; Isermann, *Fault-Diagnosis Systems* (a confirmar).
+      - titulo: Limites
+        texto: Qualidade do modelo; dados de treino sem falha; deriva lenta confundida com o “normal”.
+  - id: TX-46.3
+    titulo: Métodos baseados em regras e conhecimento
+    situacao: aprovada
+    grau: D4
+    capitulos:
+      - Tabelas de sintomas e causas
+      - regras de especialista
+      - árvores de decisão
+      - a matriz de falhas do app como caso
+    ancoras:
+      - regras de diagnóstico de fabricantes (gráficos de carga por superaquecimento)
+      - "protocolos de campo (ex.: ACCA Standard 5 / ANSI QI de instalação, a confirmar a aplicabilidade)"
+    no_app:
+      - DIA-001
+      - DIA-002
+      - DIA-003
+      - DIA-004
+      - DIA-005
+      - DIA-006
+      - DIA-007
+      - DIA-008
+      - DIA-009
+      - DIA-010
+      - DIA-011
+      - DIA-012
+      - DIA-013
+      - ACH-01
+      - ACH-09
+      - LAC-30
+      - LAC-31
+      - PQ-04
+      - PQ-29
+    notas: "No app: DIA-001 a DIA-013, ACH-01, ACH-09, LAC-30, LAC-31, PQ-04, PQ-29."
+  - id: TX-46.4
+    titulo: Métodos baseados em dados
+    situacao: aprovada
+    grau: D4
+    capitulos:
+      - Classificadores
+      - redes neurais
+      - árvores e florestas
+      - aprendizado não supervisionado
+      - necessidade de dados rotulados
+      - desequilíbrio de classes
+    liga_com:
+      - TX-47.3
+  - id: TX-46.5
+    titulo: Métodos probabilísticos
+    situacao: aprovada
+    grau: D4
+    capitulos:
+      - Redes bayesianas
+      - razão de verossimilhança
+      - prioris por tipo de equipamento
+      - atualização sequencial com testes
+      - incerteza de medição como verossimilhança
+    liga_com:
+      - TX-02.1
+      - TX-02.4
+    no_app:
+      - DIA-008
+      - DIA-011
+      - ACH-03
+      - ACH-17
+      - PQ-05
+  - id: TX-46.6
+    titulo: Avaliação de FDD
+    situacao: aprovada
+    grau: D4
+    capitulos:
+      - Conjuntos de dados de referência (dados de falhas implantadas em laboratório; a confirmar acesso e licença)
+      - métricas (taxa de falsos alarmes, de não detecção, de diagnóstico errado)
+      - "protocolos de avaliação (ex.: métodos propostos pelo NIST e por Yuill e Braun para FDD de equipamentos unitários)"
+      - matriz de confusão
+    no_app:
+      - LAC-02
+      - ACH-17
+  - id: TX-46.7
+    titulo: Diagnóstico interativo
+    situacao: aprovada
+    grau: D4
+    capitulos:
+      - Testes de confirmação escolhidos pelo ganho de informação
+      - diálogo com o técnico
+      - contestação de hipóteses
+    no_app:
+      - DIA-011
+      - DIA-013
+      - IA-001
+  - id: TX-46.8
+    titulo: Prognóstico e vida remanescente
+    situacao: aprovada
+    grau: D4
+    capitulos:
+      - Degradação lenta (sujeira, perda gradual de carga)
+      - tendências
+  - id: TX-46.9
+    titulo: Diagnóstico por domínio
+    situacao: aprovada
+    grau: D4
+    capitulos:
+      - Ciclo frigorífico
+      - elétrica
+      - controle e sensores
+      - ar e água
+      - câmaras (portas, degelo)
+      - inverter
+    liga_com:
+      - TX-22.3
+      - TX-23.7
+      - TX-24.7
+  - id: TX-46.10
+    titulo: Simulação de falhas
+    situacao: aprovada
+    grau: D4
+    capitulos:
+      - Geração de sintomas por modelo físico
+      - consistência entre simulador e diagnóstico
+    no_app:
+      - SIM-001
+      - SIM-002
+      - ACH-02
+      - ACH-19
+  - id: TX-46.11
+    titulo: Explicabilidade do diagnóstico
+    situacao: aprovada
+    grau: D4
+    capitulos:
+      - Por que esta causa
+      - que evidência mudaria a conclusão
+  - id: TX-46.12
+    titulo: Raciocínio causal no diagnóstico
+    situacao: aprovada
+    grau: D4
+    capitulos:
+      - Grafo causal falha → mecanismo → sintoma
+      - teste de confirmação como intervenção
+      - explicação contrafactual
+      - relações causais com contexto e evidência a favor e contra
+    ancoras:
+      - Pearl (2009)
+      - grafos dirigidos com sinal (SDG) na revisão de Venkatasubramanian et al. (2003, partes I a III)
+      - raciocínio qualitativo (Forbus; de Kleer e Brown, a confirmar)
+      - registro como entradas `CAU` ([BCCT-12](BCCT-12-ARQUITETURA-DE-CONSUMO-DO-CONHECIMENTO.md), §4.5)
+    liga_com:
+      - TX-02.12
+      - TX-30.13
+  - id: TX-46.13
+    titulo: Diagnóstico por consistência e por abdução
+    situacao: aprovada
+    grau: D4
+    capitulos:
+      - Conflitos e diagnósticos mínimos
+      - diagnóstico baseado em consistência
+      - motor geral de diagnóstico (GDE)
+      - cobertura parcimoniosa
+      - falhas múltiplas
+      - seleção de medições por entropia
+    ancoras:
+      - Reiter (1987), “A theory of diagnosis from first principles”
+      - de Kleer e Williams (1987), “Diagnosing multiple faults”
+      - Peng e Reggia (1990), *Abductive Inference Models for Diagnostic Problem-Solving*
+      - crescimento combinatório das hipóteses com falhas múltiplas e o limite de cardinalidade
+    liga_com:
+      - TX-01.9
+      - TX-48.2
+      - TX-47.8
+  - id: TX-46.14
+    titulo: Incerteza, evidência correlacionada e informação incompleta
+    situacao: aprovada
+    grau: D4
+    capitulos:
+      - Leituras ausentes
+      - “não observado” diferente de “normal”
+      - evidências que dependem da mesma medição
+      - limiares com zona de indeterminação
+      - pontuação heurística diferente de probabilidade calibrada
+    ancoras:
+      - regras de decisão com zona de guarda (TX-27.2)
+      - calibração de probabilidades e diagrama de confiabilidade (TX-02.9)
+      - dupla contagem de evidências correlacionadas em classificadores ingênuos
+    liga_com:
+      - TX-27.2
+      - TX-02.4
+      - TX-02.9
+historico:
+  - versao: 1
+    data: 2026-12-17
+    por: Claude Code (gerado por tools/bcct/taxonomia.ts)
+    nota: "Gerado do docs/bcct/BCCT-09-TAXONOMIA-CIENTIFICA-ENCICLOPEDICA.md (versão 2.1). Situação “aprovada”: decisão P-01 do Júlio, 2026-12-09 (BCCT-00 §7), que aprovou as 58 disciplinas e as 542 subdisciplinas. O documento é a fonte do mapa; este arquivo é gerado, não editado à mão."

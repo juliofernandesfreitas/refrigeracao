@@ -1,0 +1,1481 @@
+{
+ "nota": "Medições por commit, extraídas em 2026-12-17 (etapa L) e gravadas aqui como dados de entrada do Observatório. Registro: o compilador do próprio commit rodou no worktree do commit (git worktree), e o resumo foi gravado (no commit da etapa J não há compilador nem entrada: a contagem é a dos arquivos YAML de bcct/, zero). Documentos: os leitores de tools/bcct/observatorio.ts da etapa L aplicados aos documentos do commit. Testes: saída de npm test e de npm run bcct no worktree de cada commit, neste contêiner de nuvem (não descreve o desempenho no celular), durante a auditoria final da K+ (2026-12-17). Não editar à mão: um valor errado aqui se corrige com nova extração, registrada no histórico do BCCT-14.",
+ "instantaneos": [
+  {
+   "rotulo": "J",
+   "descricao": "Etapa J: esquemas JSON e validador do registro, sem entradas",
+   "commit": "0a85d9306d16a176dea40bf9ef717f3083308ca9",
+   "data": "2026-12-09T22:31:00Z",
+   "procedencia": "commit 0a85d93; registro sem compilador (contagem de arquivos); documentos do commit; testes medidos no worktree",
+   "registro": {
+    "compilador": false,
+    "entradas": 0,
+    "porTipo": {},
+    "erros": null,
+    "avisos": null,
+    "arestas": null,
+    "origens": {},
+    "casos": null,
+    "casosPassaram": null,
+    "evidencias": null,
+    "diagnosticos": {},
+    "estados": {}
+   },
+   "documentos": {
+    "disciplinas": 58,
+    "nos": 542,
+    "porGrau": {
+     "D3": 27,
+     "D4": 31
+    },
+    "nosD5": [
+     "TX-07.5",
+     "TX-27.2",
+     "TX-46.2"
+    ],
+    "itens": 130,
+    "porF": {
+     "F0": 3,
+     "F1": 26,
+     "F2": 25,
+     "F3": 17,
+     "F4": 51,
+     "F5": 8
+    },
+    "porV": {
+     "V0": 14,
+     "V1": 68,
+     "V2": 34,
+     "V3": 14
+    },
+    "porConfiabilidade": {
+     "A": 30,
+     "B": 40,
+     "C": 41,
+     "D": 17,
+     "E": 2
+    },
+    "achados": 26,
+    "lacunas": 34,
+    "perguntas": 30,
+    "investigacoes": 104,
+    "oportunidades": {
+     "registrada": 18
+    },
+    "contradicoes": 7,
+    "fichas": 3
+   },
+   "testes": {
+    "total": 903,
+    "passaram": 903,
+    "falharam": 0,
+    "bcct": 65,
+    "adversariais": 0,
+    "arquivos": 74,
+    "duracao_s": 7.75,
+    "procedencia": "npm test e npm run bcct no worktree de 0a85d93 (auditoria final da K+, 2026-12-17); adversariais = testes de adversariais.test.ts e complementacao.test.ts"
+   }
+  },
+  {
+   "rotulo": "K",
+   "descricao": "Etapa K: piloto com entradas reais e compilador",
+   "commit": "5ab78031b42f135cf05e18f518f5d92b6c2a78bc",
+   "data": "2026-12-10T03:23:52Z",
+   "procedencia": "commit 5ab7803; registro compilado pelo compilador do commit; documentos do commit; testes medidos no worktree",
+   "registro": {
+    "compilador": true,
+    "entradas": 40,
+    "porTipo": {
+     "cau": 5,
+     "cpt": 1,
+     "eq": 2,
+     "mod": 1,
+     "fonte": 15,
+     "cst": 1,
+     "grz": 8,
+     "opo": 1,
+     "prp": 1,
+     "rin": 1,
+     "cv": 4
+    },
+    "erros": 0,
+    "avisos": 5,
+    "arestas": 179,
+    "origens": {
+     "implicita": 68,
+     "explicita": 15,
+     "inversa": 83,
+     "gerada": 13
+    },
+    "casos": 14,
+    "casosPassaram": 14,
+    "evidencias": null,
+    "diagnosticos": {
+     "aviso:cau-sem-evidencia-contra": 3,
+     "aviso:rin-nao-discrimina": 1,
+     "aviso:uso-sem-autorizacao": 1
+    },
+    "estados": {
+     "CAU-0001": {
+      "tipo": "cau",
+      "conteudo": "E3",
+      "validacao": "VC0",
+      "autorizacao": "A0",
+      "revisao": "R0",
+      "execucao": "X0",
+      "uso": "U0",
+      "natureza": "modelo-aproximado"
+     },
+     "CAU-0002": {
+      "tipo": "cau",
+      "conteudo": "E3",
+      "validacao": "VC0",
+      "autorizacao": "A0",
+      "revisao": "R0",
+      "execucao": "X0",
+      "uso": "U0",
+      "natureza": "correlacao-empirica"
+     },
+     "CAU-0003": {
+      "tipo": "cau",
+      "conteudo": "E1",
+      "validacao": "VC0",
+      "autorizacao": "A0",
+      "revisao": "R0",
+      "execucao": "X0",
+      "uso": "U0",
+      "natureza": "correlacao-empirica"
+     },
+     "CAU-0004": {
+      "tipo": "cau",
+      "conteudo": "E1",
+      "validacao": "VC0",
+      "autorizacao": "A0",
+      "revisao": "R0",
+      "execucao": "X0",
+      "uso": "U0",
+      "natureza": "correlacao-empirica"
+     },
+     "CAU-0005": {
+      "tipo": "cau",
+      "conteudo": "E1",
+      "validacao": "VC0",
+      "autorizacao": "A0",
+      "revisao": "R0",
+      "execucao": "X0",
+      "uso": "U0",
+      "natureza": "correlacao-empirica"
+     },
+     "CPT-0001": {
+      "tipo": "cpt",
+      "conteudo": "E3",
+      "validacao": "VC0",
+      "autorizacao": "A0",
+      "revisao": "R0",
+      "execucao": "X0",
+      "uso": "U0",
+      "natureza": "consolidado"
+     },
+     "EQ-0001": {
+      "tipo": "eq",
+      "conteudo": "E3",
+      "validacao": "VC0",
+      "autorizacao": "A0",
+      "revisao": "R0",
+      "execucao": "X0",
+      "uso": "U0",
+      "natureza": "consolidado"
+     },
+     "EQ-0002": {
+      "tipo": "eq",
+      "conteudo": "E3",
+      "validacao": "VC0",
+      "autorizacao": "A0",
+      "revisao": "R0",
+      "execucao": "X0",
+      "uso": "U0",
+      "natureza": "modelo-aproximado"
+     },
+     "MOD-0001": {
+      "tipo": "mod",
+      "conteudo": "E3",
+      "validacao": "VC0",
+      "autorizacao": "A0",
+      "revisao": "R0",
+      "execucao": "X0",
+      "uso": "U1",
+      "natureza": "modelo-aproximado"
+     },
+     "CST-0001": {
+      "tipo": "cst",
+      "conteudo": "E2",
+      "validacao": "VC0",
+      "autorizacao": "A0",
+      "revisao": "R0",
+      "execucao": "X0",
+      "uso": "U0",
+      "natureza": "consolidado"
+     },
+     "GRZ-0001": {
+      "tipo": "grz",
+      "conteudo": "E2",
+      "validacao": "VC0",
+      "autorizacao": "A0",
+      "revisao": "R0",
+      "execucao": "X0",
+      "uso": "U0",
+      "natureza": "consolidado"
+     },
+     "GRZ-0002": {
+      "tipo": "grz",
+      "conteudo": "E2",
+      "validacao": "VC0",
+      "autorizacao": "A0",
+      "revisao": "R0",
+      "execucao": "X0",
+      "uso": "U0",
+      "natureza": "consolidado"
+     },
+     "GRZ-0003": {
+      "tipo": "grz",
+      "conteudo": "E2",
+      "validacao": "VC0",
+      "autorizacao": "A0",
+      "revisao": "R0",
+      "execucao": "X0",
+      "uso": "U0",
+      "natureza": "consolidado"
+     },
+     "GRZ-0004": {
+      "tipo": "grz",
+      "conteudo": "E2",
+      "validacao": "VC0",
+      "autorizacao": "A0",
+      "revisao": "R0",
+      "execucao": "X0",
+      "uso": "U0",
+      "natureza": "consolidado"
+     },
+     "GRZ-0005": {
+      "tipo": "grz",
+      "conteudo": "E2",
+      "validacao": "VC0",
+      "autorizacao": "A0",
+      "revisao": "R0",
+      "execucao": "X0",
+      "uso": "U0",
+      "natureza": "consolidado"
+     },
+     "GRZ-0010": {
+      "tipo": "grz",
+      "conteudo": "E2",
+      "validacao": "VC0",
+      "autorizacao": "A0",
+      "revisao": "R0",
+      "execucao": "X0",
+      "uso": "U0",
+      "natureza": "consolidado"
+     },
+     "GRZ-0011": {
+      "tipo": "grz",
+      "conteudo": "E2",
+      "validacao": "VC0",
+      "autorizacao": "A0",
+      "revisao": "R0",
+      "execucao": "X0",
+      "uso": "U0",
+      "natureza": "consolidado"
+     },
+     "GRZ-0012": {
+      "tipo": "grz",
+      "conteudo": "E2",
+      "validacao": "VC0",
+      "autorizacao": "A0",
+      "revisao": "R0",
+      "execucao": "X0",
+      "uso": "U0",
+      "natureza": "consolidado"
+     },
+     "OPO-0001": {
+      "tipo": "opo",
+      "conteudo": null,
+      "validacao": null,
+      "autorizacao": null,
+      "revisao": null,
+      "execucao": "X0",
+      "uso": "U0",
+      "natureza": null
+     },
+     "PRP-0001": {
+      "tipo": "prp",
+      "conteudo": "E3",
+      "validacao": "VC1",
+      "autorizacao": "A0",
+      "revisao": "R0",
+      "execucao": "X0",
+      "uso": "U0",
+      "natureza": "correlacao-empirica"
+     },
+     "RIN-0001": {
+      "tipo": "rin",
+      "conteudo": "E3",
+      "validacao": "VC0",
+      "autorizacao": "A0",
+      "revisao": "R0",
+      "execucao": "X0",
+      "uso": "U0",
+      "natureza": "correlacao-empirica"
+     },
+     "CV-0001": {
+      "tipo": "cv",
+      "conteudo": "E3",
+      "validacao": "VC0",
+      "autorizacao": "A0",
+      "revisao": "R0",
+      "execucao": "X0",
+      "uso": "U0",
+      "natureza": "consolidado"
+     },
+     "CV-0002": {
+      "tipo": "cv",
+      "conteudo": "E3",
+      "validacao": "VC0",
+      "autorizacao": "A0",
+      "revisao": "R0",
+      "execucao": "X0",
+      "uso": "U0",
+      "natureza": "consolidado"
+     },
+     "CV-0003": {
+      "tipo": "cv",
+      "conteudo": "E3",
+      "validacao": "VC0",
+      "autorizacao": "A0",
+      "revisao": "R0",
+      "execucao": "X0",
+      "uso": "U0",
+      "natureza": "consolidado"
+     },
+     "CV-0004": {
+      "tipo": "cv",
+      "conteudo": "E3",
+      "validacao": "VC0",
+      "autorizacao": "A0",
+      "revisao": "R0",
+      "execucao": "X0",
+      "uso": "U0",
+      "natureza": "consolidado"
+     }
+    }
+   },
+   "documentos": {
+    "disciplinas": 58,
+    "nos": 542,
+    "porGrau": {
+     "D3": 27,
+     "D4": 31
+    },
+    "nosD5": [
+     "TX-07.5",
+     "TX-27.2",
+     "TX-46.2"
+    ],
+    "itens": 130,
+    "porF": {
+     "F0": 3,
+     "F1": 26,
+     "F2": 25,
+     "F3": 17,
+     "F4": 51,
+     "F5": 8
+    },
+    "porV": {
+     "V0": 14,
+     "V1": 68,
+     "V2": 34,
+     "V3": 14
+    },
+    "porConfiabilidade": {
+     "A": 30,
+     "B": 40,
+     "C": 41,
+     "D": 17,
+     "E": 2
+    },
+    "achados": 26,
+    "lacunas": 34,
+    "perguntas": 30,
+    "investigacoes": 104,
+    "oportunidades": {
+     "analisada": 1,
+     "registrada": 17
+    },
+    "contradicoes": 7,
+    "fichas": 3
+   },
+   "testes": {
+    "total": 950,
+    "passaram": 950,
+    "falharam": 0,
+    "bcct": 112,
+    "adversariais": 0,
+    "arquivos": 76,
+    "duracao_s": 10.08,
+    "procedencia": "npm test e npm run bcct no worktree de 5ab7803 (auditoria final da K+, 2026-12-17); adversariais = testes de adversariais.test.ts e complementacao.test.ts"
+   }
+  },
+  {
+   "rotulo": "K+",
+   "descricao": "Etapa K+: consolidação depois da auditoria externa",
+   "commit": "be769737655dced732b7d9fa7d10511cecb36afc",
+   "data": "2026-12-10T12:20:38Z",
+   "procedencia": "commit be76973; registro compilado pelo compilador do commit; documentos do commit; testes medidos no worktree",
+   "registro": {
+    "compilador": true,
+    "entradas": 40,
+    "porTipo": {
+     "cau": 5,
+     "cpt": 1,
+     "eq": 2,
+     "mod": 1,
+     "fonte": 15,
+     "cst": 1,
+     "grz": 8,
+     "opo": 1,
+     "prp": 1,
+     "rin": 1,
+     "cv": 4
+    },
+    "erros": 0,
+    "avisos": 6,
+    "arestas": 182,
+    "origens": {
+     "implicita": 68,
+     "explicita": 14,
+     "inversa": 82,
+     "gerada": 18
+    },
+    "casos": 14,
+    "casosPassaram": 14,
+    "evidencias": 24,
+    "diagnosticos": {
+     "aviso:incerteza-da-referencia-a-confirmar": 1,
+     "aviso:vc-nao-confirmada": 1,
+     "info:vc-parcial": 1,
+     "aviso:cau-sem-evidencia-contra": 3,
+     "aviso:rin-nao-discrimina": 1
+    },
+    "estados": {
+     "CAU-0001": {
+      "tipo": "cau",
+      "conteudo": "E3",
+      "validacao": "VC0",
+      "autorizacao": "A0",
+      "revisao": "R0",
+      "execucao": "X0",
+      "uso": "U0",
+      "natureza": "modelo-aproximado"
+     },
+     "CAU-0002": {
+      "tipo": "cau",
+      "conteudo": "E3",
+      "validacao": "VC0",
+      "autorizacao": "A0",
+      "revisao": "R0",
+      "execucao": "X0",
+      "uso": "U0",
+      "natureza": "correlacao-empirica"
+     },
+     "CAU-0003": {
+      "tipo": "cau",
+      "conteudo": "E1",
+      "validacao": "VC0",
+      "autorizacao": "A0",
+      "revisao": "R0",
+      "execucao": "X0",
+      "uso": "U0",
+      "natureza": "correlacao-empirica"
+     },
+     "CAU-0004": {
+      "tipo": "cau",
+      "conteudo": "E1",
+      "validacao": "VC0",
+      "autorizacao": "A0",
+      "revisao": "R0",
+      "execucao": "X0",
+      "uso": "U0",
+      "natureza": "correlacao-empirica"
+     },
+     "CAU-0005": {
+      "tipo": "cau",
+      "conteudo": "E1",
+      "validacao": "VC0",
+      "autorizacao": "A0",
+      "revisao": "R0",
+      "execucao": "X0",
+      "uso": "U0",
+      "natureza": "correlacao-empirica"
+     },
+     "CPT-0001": {
+      "tipo": "cpt",
+      "conteudo": "E3",
+      "validacao": "VC0",
+      "autorizacao": "A0",
+      "revisao": "R0",
+      "execucao": "X0",
+      "uso": "U0",
+      "natureza": "consolidado"
+     },
+     "EQ-0001": {
+      "tipo": "eq",
+      "conteudo": "E3",
+      "validacao": "VC0",
+      "autorizacao": "A0",
+      "revisao": "R0",
+      "execucao": "X0",
+      "uso": "U0",
+      "natureza": "consolidado"
+     },
+     "EQ-0002": {
+      "tipo": "eq",
+      "conteudo": "E3",
+      "validacao": "VC0",
+      "autorizacao": "A0",
+      "revisao": "R0",
+      "execucao": "X0",
+      "uso": "U0",
+      "natureza": "modelo-aproximado"
+     },
+     "MOD-0001": {
+      "tipo": "mod",
+      "conteudo": "E3",
+      "validacao": "VC0",
+      "autorizacao": "A0",
+      "revisao": "R0",
+      "execucao": "X0",
+      "uso": "U0",
+      "natureza": "modelo-aproximado"
+     },
+     "CST-0001": {
+      "tipo": "cst",
+      "conteudo": "E2",
+      "validacao": "VC0",
+      "autorizacao": "A0",
+      "revisao": "R0",
+      "execucao": "X0",
+      "uso": "U0",
+      "natureza": "consolidado"
+     },
+     "GRZ-0001": {
+      "tipo": "grz",
+      "conteudo": "E2",
+      "validacao": "VC0",
+      "autorizacao": "A0",
+      "revisao": "R0",
+      "execucao": "X0",
+      "uso": "U0",
+      "natureza": "consolidado"
+     },
+     "GRZ-0002": {
+      "tipo": "grz",
+      "conteudo": "E2",
+      "validacao": "VC0",
+      "autorizacao": "A0",
+      "revisao": "R0",
+      "execucao": "X0",
+      "uso": "U0",
+      "natureza": "consolidado"
+     },
+     "GRZ-0003": {
+      "tipo": "grz",
+      "conteudo": "E2",
+      "validacao": "VC0",
+      "autorizacao": "A0",
+      "revisao": "R0",
+      "execucao": "X0",
+      "uso": "U0",
+      "natureza": "consolidado"
+     },
+     "GRZ-0004": {
+      "tipo": "grz",
+      "conteudo": "E2",
+      "validacao": "VC0",
+      "autorizacao": "A0",
+      "revisao": "R0",
+      "execucao": "X0",
+      "uso": "U0",
+      "natureza": "consolidado"
+     },
+     "GRZ-0005": {
+      "tipo": "grz",
+      "conteudo": "E2",
+      "validacao": "VC0",
+      "autorizacao": "A0",
+      "revisao": "R0",
+      "execucao": "X0",
+      "uso": "U0",
+      "natureza": "consolidado"
+     },
+     "GRZ-0010": {
+      "tipo": "grz",
+      "conteudo": "E2",
+      "validacao": "VC0",
+      "autorizacao": "A0",
+      "revisao": "R0",
+      "execucao": "X0",
+      "uso": "U0",
+      "natureza": "consolidado"
+     },
+     "GRZ-0011": {
+      "tipo": "grz",
+      "conteudo": "E2",
+      "validacao": "VC0",
+      "autorizacao": "A0",
+      "revisao": "R0",
+      "execucao": "X0",
+      "uso": "U0",
+      "natureza": "consolidado"
+     },
+     "GRZ-0012": {
+      "tipo": "grz",
+      "conteudo": "E2",
+      "validacao": "VC0",
+      "autorizacao": "A0",
+      "revisao": "R0",
+      "execucao": "X0",
+      "uso": "U0",
+      "natureza": "consolidado"
+     },
+     "OPO-0001": {
+      "tipo": "opo",
+      "conteudo": null,
+      "validacao": null,
+      "autorizacao": null,
+      "revisao": null,
+      "execucao": "X0",
+      "uso": "U0",
+      "natureza": null
+     },
+     "PRP-0001": {
+      "tipo": "prp",
+      "conteudo": "E3",
+      "validacao": "VC1",
+      "autorizacao": "A0",
+      "revisao": "R0",
+      "execucao": "X0",
+      "uso": "U0",
+      "natureza": "correlacao-empirica"
+     },
+     "RIN-0001": {
+      "tipo": "rin",
+      "conteudo": "E3",
+      "validacao": "VC0",
+      "autorizacao": "A0",
+      "revisao": "R0",
+      "execucao": "X0",
+      "uso": "U0",
+      "natureza": "correlacao-empirica"
+     },
+     "CV-0001": {
+      "tipo": "cv",
+      "conteudo": "E3",
+      "validacao": "VC0",
+      "autorizacao": "A0",
+      "revisao": "R0",
+      "execucao": "X0",
+      "uso": "U0",
+      "natureza": "consolidado"
+     },
+     "CV-0002": {
+      "tipo": "cv",
+      "conteudo": "E3",
+      "validacao": "VC0",
+      "autorizacao": "A0",
+      "revisao": "R0",
+      "execucao": "X0",
+      "uso": "U0",
+      "natureza": "consolidado"
+     },
+     "CV-0003": {
+      "tipo": "cv",
+      "conteudo": "E3",
+      "validacao": "VC0",
+      "autorizacao": "A0",
+      "revisao": "R0",
+      "execucao": "X0",
+      "uso": "U0",
+      "natureza": "consolidado"
+     },
+     "CV-0004": {
+      "tipo": "cv",
+      "conteudo": "E3",
+      "validacao": "VC0",
+      "autorizacao": "A0",
+      "revisao": "R0",
+      "execucao": "X0",
+      "uso": "U0",
+      "natureza": "consolidado"
+     }
+    }
+   },
+   "documentos": {
+    "disciplinas": 58,
+    "nos": 542,
+    "porGrau": {
+     "D3": 27,
+     "D4": 31
+    },
+    "nosD5": [
+     "TX-07.5",
+     "TX-27.2",
+     "TX-46.2"
+    ],
+    "itens": 130,
+    "porF": {
+     "F0": 3,
+     "F1": 26,
+     "F2": 25,
+     "F3": 17,
+     "F4": 51,
+     "F5": 8
+    },
+    "porV": {
+     "V0": 14,
+     "V1": 68,
+     "V2": 34,
+     "V3": 14
+    },
+    "porConfiabilidade": {
+     "A": 30,
+     "B": 40,
+     "C": 41,
+     "D": 17,
+     "E": 2
+    },
+    "achados": 26,
+    "lacunas": 34,
+    "perguntas": 30,
+    "investigacoes": 104,
+    "oportunidades": {
+     "analisada": 1,
+     "registrada": 17
+    },
+    "contradicoes": 7,
+    "fichas": 3
+   },
+   "testes": {
+    "total": 1018,
+    "passaram": 1018,
+    "falharam": 0,
+    "bcct": 180,
+    "adversariais": 68,
+    "arquivos": 77,
+    "duracao_s": 16.83,
+    "procedencia": "npm test e npm run bcct no worktree de be76973 (auditoria final da K+, 2026-12-17); adversariais = testes de adversariais.test.ts e complementacao.test.ts"
+   }
+  },
+  {
+   "rotulo": "K+ final",
+   "descricao": "Complementação final da K+: domínios, procedência, identidade das grandezas",
+   "commit": "1530c7c2ce0f717918cc7e00bb17140b37835cd6",
+   "data": "2026-12-13T13:48:22Z",
+   "procedencia": "commit 1530c7c; registro compilado pelo compilador do commit; documentos do commit; testes medidos no worktree",
+   "registro": {
+    "compilador": true,
+    "entradas": 40,
+    "porTipo": {
+     "cau": 5,
+     "cpt": 1,
+     "eq": 2,
+     "mod": 1,
+     "fonte": 15,
+     "cst": 1,
+     "grz": 8,
+     "opo": 1,
+     "prp": 1,
+     "rin": 1,
+     "cv": 4
+    },
+    "erros": 0,
+    "avisos": 8,
+    "arestas": 187,
+    "origens": {
+     "implicita": 68,
+     "explicita": 14,
+     "inversa": 82,
+     "gerada": 23
+    },
+    "casos": 14,
+    "casosPassaram": 14,
+    "evidencias": 22,
+    "diagnosticos": {
+     "aviso:grandeza-classe-dimensional": 2,
+     "aviso:incerteza-da-referencia-a-confirmar": 1,
+     "aviso:vc-nao-confirmada": 1,
+     "info:vc-parcial": 1,
+     "aviso:cau-sem-evidencia-contra": 3,
+     "aviso:rin-nao-discrimina": 1
+    },
+    "estados": {
+     "CAU-0001": {
+      "tipo": "cau",
+      "conteudo": "E3",
+      "validacao": "VC0",
+      "autorizacao": "A0",
+      "revisao": "R0",
+      "execucao": "X0",
+      "uso": "U0",
+      "natureza": "modelo-aproximado"
+     },
+     "CAU-0002": {
+      "tipo": "cau",
+      "conteudo": "E3",
+      "validacao": "VC0",
+      "autorizacao": "A0",
+      "revisao": "R0",
+      "execucao": "X0",
+      "uso": "U0",
+      "natureza": "correlacao-empirica"
+     },
+     "CAU-0003": {
+      "tipo": "cau",
+      "conteudo": "E1",
+      "validacao": "VC0",
+      "autorizacao": "A0",
+      "revisao": "R0",
+      "execucao": "X0",
+      "uso": "U0",
+      "natureza": "correlacao-empirica"
+     },
+     "CAU-0004": {
+      "tipo": "cau",
+      "conteudo": "E1",
+      "validacao": "VC0",
+      "autorizacao": "A0",
+      "revisao": "R0",
+      "execucao": "X0",
+      "uso": "U0",
+      "natureza": "correlacao-empirica"
+     },
+     "CAU-0005": {
+      "tipo": "cau",
+      "conteudo": "E1",
+      "validacao": "VC0",
+      "autorizacao": "A0",
+      "revisao": "R0",
+      "execucao": "X0",
+      "uso": "U0",
+      "natureza": "correlacao-empirica"
+     },
+     "CPT-0001": {
+      "tipo": "cpt",
+      "conteudo": "E3",
+      "validacao": "VC0",
+      "autorizacao": "A0",
+      "revisao": "R0",
+      "execucao": "X0",
+      "uso": "U0",
+      "natureza": "consolidado"
+     },
+     "EQ-0001": {
+      "tipo": "eq",
+      "conteudo": "E3",
+      "validacao": "VC0",
+      "autorizacao": "A0",
+      "revisao": "R0",
+      "execucao": "X0",
+      "uso": "U0",
+      "natureza": "consolidado"
+     },
+     "EQ-0002": {
+      "tipo": "eq",
+      "conteudo": "E3",
+      "validacao": "VC0",
+      "autorizacao": "A0",
+      "revisao": "R0",
+      "execucao": "X0",
+      "uso": "U0",
+      "natureza": "modelo-aproximado"
+     },
+     "MOD-0001": {
+      "tipo": "mod",
+      "conteudo": "E3",
+      "validacao": "VC0",
+      "autorizacao": "A0",
+      "revisao": "R0",
+      "execucao": "X0",
+      "uso": "U0",
+      "natureza": "modelo-aproximado"
+     },
+     "CST-0001": {
+      "tipo": "cst",
+      "conteudo": "E2",
+      "validacao": "VC0",
+      "autorizacao": "A0",
+      "revisao": "R0",
+      "execucao": "X0",
+      "uso": "U0",
+      "natureza": "consolidado"
+     },
+     "GRZ-0001": {
+      "tipo": "grz",
+      "conteudo": "E2",
+      "validacao": "VC0",
+      "autorizacao": "A0",
+      "revisao": "R0",
+      "execucao": "X0",
+      "uso": "U0",
+      "natureza": "consolidado"
+     },
+     "GRZ-0002": {
+      "tipo": "grz",
+      "conteudo": "E2",
+      "validacao": "VC0",
+      "autorizacao": "A0",
+      "revisao": "R0",
+      "execucao": "X0",
+      "uso": "U0",
+      "natureza": "consolidado"
+     },
+     "GRZ-0003": {
+      "tipo": "grz",
+      "conteudo": "E2",
+      "validacao": "VC0",
+      "autorizacao": "A0",
+      "revisao": "R0",
+      "execucao": "X0",
+      "uso": "U0",
+      "natureza": "consolidado"
+     },
+     "GRZ-0004": {
+      "tipo": "grz",
+      "conteudo": "E2",
+      "validacao": "VC0",
+      "autorizacao": "A0",
+      "revisao": "R0",
+      "execucao": "X0",
+      "uso": "U0",
+      "natureza": "consolidado"
+     },
+     "GRZ-0005": {
+      "tipo": "grz",
+      "conteudo": "E2",
+      "validacao": "VC0",
+      "autorizacao": "A0",
+      "revisao": "R0",
+      "execucao": "X0",
+      "uso": "U0",
+      "natureza": "consolidado"
+     },
+     "GRZ-0010": {
+      "tipo": "grz",
+      "conteudo": "E2",
+      "validacao": "VC0",
+      "autorizacao": "A0",
+      "revisao": "R0",
+      "execucao": "X0",
+      "uso": "U0",
+      "natureza": "consolidado"
+     },
+     "GRZ-0011": {
+      "tipo": "grz",
+      "conteudo": "E2",
+      "validacao": "VC0",
+      "autorizacao": "A0",
+      "revisao": "R0",
+      "execucao": "X0",
+      "uso": "U0",
+      "natureza": "consolidado"
+     },
+     "GRZ-0012": {
+      "tipo": "grz",
+      "conteudo": "E2",
+      "validacao": "VC0",
+      "autorizacao": "A0",
+      "revisao": "R0",
+      "execucao": "X0",
+      "uso": "U0",
+      "natureza": "consolidado"
+     },
+     "OPO-0001": {
+      "tipo": "opo",
+      "conteudo": null,
+      "validacao": null,
+      "autorizacao": null,
+      "revisao": null,
+      "execucao": "X0",
+      "uso": "U0",
+      "natureza": null
+     },
+     "PRP-0001": {
+      "tipo": "prp",
+      "conteudo": "E3",
+      "validacao": "VC1",
+      "autorizacao": "A0",
+      "revisao": "R0",
+      "execucao": "X0",
+      "uso": "U0",
+      "natureza": "correlacao-empirica"
+     },
+     "RIN-0001": {
+      "tipo": "rin",
+      "conteudo": "E3",
+      "validacao": "VC0",
+      "autorizacao": "A0",
+      "revisao": "R0",
+      "execucao": "X0",
+      "uso": "U0",
+      "natureza": "correlacao-empirica"
+     },
+     "CV-0001": {
+      "tipo": "cv",
+      "conteudo": "E3",
+      "validacao": "VC0",
+      "autorizacao": "A0",
+      "revisao": "R0",
+      "execucao": "X0",
+      "uso": "U0",
+      "natureza": "consolidado"
+     },
+     "CV-0002": {
+      "tipo": "cv",
+      "conteudo": "E3",
+      "validacao": "VC0",
+      "autorizacao": "A0",
+      "revisao": "R0",
+      "execucao": "X0",
+      "uso": "U0",
+      "natureza": "consolidado"
+     },
+     "CV-0003": {
+      "tipo": "cv",
+      "conteudo": "E3",
+      "validacao": "VC0",
+      "autorizacao": "A0",
+      "revisao": "R0",
+      "execucao": "X0",
+      "uso": "U0",
+      "natureza": "consolidado"
+     },
+     "CV-0004": {
+      "tipo": "cv",
+      "conteudo": "E3",
+      "validacao": "VC0",
+      "autorizacao": "A0",
+      "revisao": "R0",
+      "execucao": "X0",
+      "uso": "U0",
+      "natureza": "consolidado"
+     }
+    }
+   },
+   "documentos": {
+    "disciplinas": 58,
+    "nos": 542,
+    "porGrau": {
+     "D3": 27,
+     "D4": 31
+    },
+    "nosD5": [
+     "TX-07.5",
+     "TX-27.2",
+     "TX-46.2"
+    ],
+    "itens": 130,
+    "porF": {
+     "F0": 3,
+     "F1": 26,
+     "F2": 25,
+     "F3": 17,
+     "F4": 51,
+     "F5": 8
+    },
+    "porV": {
+     "V0": 14,
+     "V1": 68,
+     "V2": 34,
+     "V3": 14
+    },
+    "porConfiabilidade": {
+     "A": 30,
+     "B": 40,
+     "C": 41,
+     "D": 17,
+     "E": 2
+    },
+    "achados": 26,
+    "lacunas": 34,
+    "perguntas": 30,
+    "investigacoes": 104,
+    "oportunidades": {
+     "analisada": 1,
+     "registrada": 17
+    },
+    "contradicoes": 7,
+    "fichas": 3
+   },
+   "testes": {
+    "total": 1063,
+    "passaram": 1063,
+    "falharam": 0,
+    "bcct": 225,
+    "adversariais": 112,
+    "arquivos": 78,
+    "duracao_s": 19.77,
+    "procedencia": "npm test e npm run bcct no worktree de 1530c7c (auditoria final da K+, 2026-12-17); adversariais = testes de adversariais.test.ts e complementacao.test.ts"
+   }
+  },
+  {
+   "rotulo": "L",
+   "descricao": "Etapa L: correções AF, taxonomia no registro e Observatório",
+   "commit": "dc8cc5e10e85305a37f6ba4ff0cfbd41540f1bf0",
+   "data": "2026-12-17",
+   "procedencia": "commit dc8cc5e; instantâneo que o próprio gerador gravou em observatorio.json nesse commit, copiado em 2026-12-25 (RSV-0079); registro compilado e documentos lidos na geração; testes: medição de 2026-12-17 (docs/bcct/observatorio/medicao-testes.json)",
+   "registro": {
+    "compilador": true,
+    "entradas": 98,
+    "porTipo": {
+     "cau": 5,
+     "cpt": 1,
+     "eq": 2,
+     "mod": 1,
+     "fonte": 15,
+     "cst": 1,
+     "grz": 8,
+     "opo": 1,
+     "prp": 1,
+     "rin": 1,
+     "tx": 58,
+     "cv": 4
+    },
+    "erros": 0,
+    "avisos": 8,
+    "arestas": 189,
+    "origens": {
+     "explicita": 14,
+     "gerada": 25,
+     "implicita": 68,
+     "inversa": 82
+    },
+    "casos": 14,
+    "casosPassaram": 14,
+    "evidencias": 22,
+    "diagnosticos": {
+     "aviso:grandeza-classe-dimensional": 2,
+     "aviso:incerteza-da-referencia-a-confirmar": 1,
+     "aviso:vc-nao-confirmada": 1,
+     "info:vc-parcial": 1,
+     "aviso:cau-sem-evidencia-contra": 3,
+     "aviso:rin-nao-discrimina": 1
+    },
+    "estados": {
+     "CAU-0001": {
+      "tipo": "cau",
+      "conteudo": "E3",
+      "validacao": "VC0",
+      "autorizacao": "A0",
+      "revisao": "R0",
+      "execucao": "X0",
+      "uso": "U0",
+      "natureza": "modelo-aproximado"
+     },
+     "CAU-0002": {
+      "tipo": "cau",
+      "conteudo": "E3",
+      "validacao": "VC0",
+      "autorizacao": "A0",
+      "revisao": "R0",
+      "execucao": "X0",
+      "uso": "U0",
+      "natureza": "correlacao-empirica"
+     },
+     "CAU-0003": {
+      "tipo": "cau",
+      "conteudo": "E1",
+      "validacao": "VC0",
+      "autorizacao": "A0",
+      "revisao": "R0",
+      "execucao": "X0",
+      "uso": "U0",
+      "natureza": "correlacao-empirica"
+     },
+     "CAU-0004": {
+      "tipo": "cau",
+      "conteudo": "E1",
+      "validacao": "VC0",
+      "autorizacao": "A0",
+      "revisao": "R0",
+      "execucao": "X0",
+      "uso": "U0",
+      "natureza": "correlacao-empirica"
+     },
+     "CAU-0005": {
+      "tipo": "cau",
+      "conteudo": "E1",
+      "validacao": "VC0",
+      "autorizacao": "A0",
+      "revisao": "R0",
+      "execucao": "X0",
+      "uso": "U0",
+      "natureza": "correlacao-empirica"
+     },
+     "CPT-0001": {
+      "tipo": "cpt",
+      "conteudo": "E3",
+      "validacao": "VC0",
+      "autorizacao": "A0",
+      "revisao": "R0",
+      "execucao": "X0",
+      "uso": "U0",
+      "natureza": "consolidado"
+     },
+     "EQ-0001": {
+      "tipo": "eq",
+      "conteudo": "E3",
+      "validacao": "VC0",
+      "autorizacao": "A0",
+      "revisao": "R0",
+      "execucao": "X0",
+      "uso": "U0",
+      "natureza": "consolidado"
+     },
+     "EQ-0002": {
+      "tipo": "eq",
+      "conteudo": "E3",
+      "validacao": "VC0",
+      "autorizacao": "A0",
+      "revisao": "R0",
+      "execucao": "X0",
+      "uso": "U0",
+      "natureza": "modelo-aproximado"
+     },
+     "MOD-0001": {
+      "tipo": "mod",
+      "conteudo": "E3",
+      "validacao": "VC0",
+      "autorizacao": "A0",
+      "revisao": "R0",
+      "execucao": "X0",
+      "uso": "U0",
+      "natureza": "modelo-aproximado"
+     },
+     "CST-0001": {
+      "tipo": "cst",
+      "conteudo": "E2",
+      "validacao": "VC0",
+      "autorizacao": "A0",
+      "revisao": "R0",
+      "execucao": "X0",
+      "uso": "U0",
+      "natureza": "consolidado"
+     },
+     "GRZ-0001": {
+      "tipo": "grz",
+      "conteudo": "E2",
+      "validacao": "VC0",
+      "autorizacao": "A0",
+      "revisao": "R0",
+      "execucao": "X0",
+      "uso": "U0",
+      "natureza": "consolidado"
+     },
+     "GRZ-0002": {
+      "tipo": "grz",
+      "conteudo": "E2",
+      "validacao": "VC0",
+      "autorizacao": "A0",
+      "revisao": "R0",
+      "execucao": "X0",
+      "uso": "U0",
+      "natureza": "consolidado"
+     },
+     "GRZ-0003": {
+      "tipo": "grz",
+      "conteudo": "E2",
+      "validacao": "VC0",
+      "autorizacao": "A0",
+      "revisao": "R0",
+      "execucao": "X0",
+      "uso": "U0",
+      "natureza": "consolidado"
+     },
+     "GRZ-0004": {
+      "tipo": "grz",
+      "conteudo": "E2",
+      "validacao": "VC0",
+      "autorizacao": "A0",
+      "revisao": "R0",
+      "execucao": "X0",
+      "uso": "U0",
+      "natureza": "consolidado"
+     },
+     "GRZ-0005": {
+      "tipo": "grz",
+      "conteudo": "E2",
+      "validacao": "VC0",
+      "autorizacao": "A0",
+      "revisao": "R0",
+      "execucao": "X0",
+      "uso": "U0",
+      "natureza": "consolidado"
+     },
+     "GRZ-0010": {
+      "tipo": "grz",
+      "conteudo": "E2",
+      "validacao": "VC0",
+      "autorizacao": "A0",
+      "revisao": "R0",
+      "execucao": "X0",
+      "uso": "U0",
+      "natureza": "consolidado"
+     },
+     "GRZ-0011": {
+      "tipo": "grz",
+      "conteudo": "E2",
+      "validacao": "VC0",
+      "autorizacao": "A0",
+      "revisao": "R0",
+      "execucao": "X0",
+      "uso": "U0",
+      "natureza": "consolidado"
+     },
+     "GRZ-0012": {
+      "tipo": "grz",
+      "conteudo": "E2",
+      "validacao": "VC0",
+      "autorizacao": "A0",
+      "revisao": "R0",
+      "execucao": "X0",
+      "uso": "U0",
+      "natureza": "consolidado"
+     },
+     "OPO-0001": {
+      "tipo": "opo",
+      "conteudo": null,
+      "validacao": null,
+      "autorizacao": null,
+      "revisao": null,
+      "execucao": "X0",
+      "uso": "U0",
+      "natureza": null
+     },
+     "PRP-0001": {
+      "tipo": "prp",
+      "conteudo": "E3",
+      "validacao": "VC1",
+      "autorizacao": "A0",
+      "revisao": "R0",
+      "execucao": "X0",
+      "uso": "U0",
+      "natureza": "correlacao-empirica"
+     },
+     "RIN-0001": {
+      "tipo": "rin",
+      "conteudo": "E3",
+      "validacao": "VC0",
+      "autorizacao": "A0",
+      "revisao": "R0",
+      "execucao": "X0",
+      "uso": "U0",
+      "natureza": "correlacao-empirica"
+     },
+     "CV-0001": {
+      "tipo": "cv",
+      "conteudo": "E3",
+      "validacao": "VC0",
+      "autorizacao": "A0",
+      "revisao": "R0",
+      "execucao": "X0",
+      "uso": "U0",
+      "natureza": "consolidado"
+     },
+     "CV-0002": {
+      "tipo": "cv",
+      "conteudo": "E3",
+      "validacao": "VC0",
+      "autorizacao": "A0",
+      "revisao": "R0",
+      "execucao": "X0",
+      "uso": "U0",
+      "natureza": "consolidado"
+     },
+     "CV-0003": {
+      "tipo": "cv",
+      "conteudo": "E3",
+      "validacao": "VC0",
+      "autorizacao": "A0",
+      "revisao": "R0",
+      "execucao": "X0",
+      "uso": "U0",
+      "natureza": "consolidado"
+     },
+     "CV-0004": {
+      "tipo": "cv",
+      "conteudo": "E3",
+      "validacao": "VC0",
+      "autorizacao": "A0",
+      "revisao": "R0",
+      "execucao": "X0",
+      "uso": "U0",
+      "natureza": "consolidado"
+     }
+    }
+   },
+   "documentos": {
+    "disciplinas": 58,
+    "nos": 542,
+    "porGrau": {
+     "D3": 27,
+     "D4": 31
+    },
+    "nosD5": [
+     "TX-07.5",
+     "TX-27.2",
+     "TX-46.2"
+    ],
+    "itens": 130,
+    "porF": {
+     "F0": 3,
+     "F1": 26,
+     "F2": 25,
+     "F3": 17,
+     "F4": 51,
+     "F5": 8
+    },
+    "porV": {
+     "V0": 14,
+     "V1": 68,
+     "V2": 34,
+     "V3": 14
+    },
+    "porConfiabilidade": {
+     "A": 30,
+     "B": 40,
+     "C": 41,
+     "D": 17,
+     "E": 2
+    },
+    "achados": 26,
+    "lacunas": 34,
+    "perguntas": 30,
+    "investigacoes": 104,
+    "oportunidades": {
+     "analisada": 1,
+     "registrada": 17
+    },
+    "contradicoes": 7,
+    "fichas": 3
+   },
+   "testes": {
+    "total": 1136,
+    "passaram": 1136,
+    "falharam": 0,
+    "bcct": 298,
+    "adversariais": 132,
+    "arquivos": 82,
+    "duracao_s": 39.12,
+    "procedencia": "npm test (vitest com o relatório JSON) medido por tools/bcct/gerar.mjs em 2026-12-17, neste computador; adversariais = tests/bcct/adversariais.test.ts, tests/bcct/complementacao.test.ts, tests/bcct/correcoes-l.test.ts; a duração é a do vitest e não descreve o celular"
+   }
+  }
+ ]
+}

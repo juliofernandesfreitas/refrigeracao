@@ -1,0 +1,33 @@
+id: GRZ-0015
+tipo: grandeza
+titulo: "Tensão elétrica (diferença de potencial elétrico)"
+versao: 1
+situacao: Analisada
+natureza: consolidado
+revisao: R0
+estado:
+  conteudo: E2
+  validacao: VC0
+  autorizacao: A0
+no_principal: TX-22.1
+nos_secundarios: [TX-27.1]
+simbolo: U
+especie: diferenca-de-potencial-eletrico
+dimensao:
+  massa: 1
+  comprimento: 2
+  tempo: -3
+  corrente_eletrica: -1
+unidade_si: "V"
+unidades_aceitas:
+  - unidade: "mV"
+    fator: 0.001
+fontes:
+  - ref: BIPM-SI-2019
+    local: "Tabela 4 (volt, V = kg m² s⁻³ A⁻¹, p. 133) e nota (e), nomes “voltage” e “tension”, p. 134"
+notas: "Diferença de potencial elétrico entre dois pontos. Em corrente alternada, dizer se o valor é eficaz ou de pico e se é entre fases ou entre fase e neutro: isso é do documento, não da GRZ."
+historico:
+  - versao: 1
+    data: "2026-12-25"
+    por: Claude Code
+    nota: "Criada na Fase 2 da etapa R (RSV-0080), com a fonte aberta. Necessária às condições de ensaio da PQ-03."

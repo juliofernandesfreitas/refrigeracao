@@ -1,0 +1,79 @@
+# Gerado por tools/bcct/taxonomia.ts a partir do BCCT-09. Não editar à mão: mude o documento e regenere (npm run bcct:gerar).
+id: TX-41
+titulo: Engenharia ambiental e clima
+versao: 1
+situacao: aprovada
+area: VII
+nucleo: false
+prioridade: false
+grau: D3
+nos:
+  - id: TX-41.1
+    titulo: Química atmosférica dos refrigerantes
+    situacao: aprovada
+    grau: D3
+    capitulos:
+      - Ozônio estratosférico
+      - tempo de vida atmosférico
+      - radiação e forçamento radiativo
+      - produtos de degradação (TFA, ácido trifluoroacético)
+    no_app:
+      - FLU-002
+      - FLU-003
+  - id: TX-41.2
+    titulo: Métricas climáticas
+    situacao: aprovada
+    grau: D3
+    capitulos:
+      - GWP e GTP
+      - horizontes de 20 e 100 anos
+      - diferenças entre AR4, AR5 e AR6
+    no_app:
+      - ACH-24
+  - id: TX-41.3
+    titulo: Emissões
+    situacao: aprovada
+    grau: D3
+    capitulos:
+      - Vazamentos diretos
+      - emissões indiretas (energia)
+      - TEWI e LCCP
+      - fatores de emissão da rede elétrica brasileira
+  - id: TX-41.4
+    titulo: Análise de ciclo de vida
+    situacao: aprovada
+    grau: D3
+    capitulos:
+      - ISO 14040 e 14044
+  - id: TX-41.5
+    titulo: Resíduos
+    situacao: aprovada
+    grau: D3
+    capitulos:
+      - Recolhimento e destinação de fluidos
+      - óleos usados
+      - equipamentos (logística reversa, Política Nacional de Resíduos Sólidos)
+  - id: TX-41.6
+    titulo: PFAS e regulação química emergente
+    situacao: aprovada
+    grau: D3
+    capitulos:
+      - "*Pesquisa emergente* e *controverso*: a classificação de certos HFO e HFC como PFAS em propostas regulatórias"
+  - id: TX-41.7
+    titulo: Ruído ambiental e vizinhança
+    situacao: aprovada
+    grau: D3
+    liga_com:
+      - TX-18.5
+  - id: TX-41.8
+    titulo: Água
+    situacao: aprovada
+    grau: D3
+    capitulos:
+      - Consumo de torres e condensadores evaporativos
+      - legionela e tratamento de água
+historico:
+  - versao: 1
+    data: 2026-12-17
+    por: Claude Code (gerado por tools/bcct/taxonomia.ts)
+    nota: "Gerado do docs/bcct/BCCT-09-TAXONOMIA-CIENTIFICA-ENCICLOPEDICA.md (versão 2.1). Situação “aprovada”: decisão P-01 do Júlio, 2026-12-09 (BCCT-00 §7), que aprovou as 58 disciplinas e as 542 subdisciplinas. O documento é a fonte do mapa; este arquivo é gerado, não editado à mão."

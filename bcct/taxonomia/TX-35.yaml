@@ -1,0 +1,130 @@
+# Gerado por tools/bcct/taxonomia.ts a partir do BCCT-09. Não editar à mão: mude o documento e regenere (npm run bcct:gerar).
+id: TX-35
+titulo: Climatização e AVAC
+versao: 1
+situacao: aprovada
+area: VI
+nucleo: true
+prioridade: false
+grau: D3
+nos:
+  - id: TX-35.1
+    titulo: Carga térmica de edificações
+    situacao: aprovada
+    grau: D3
+    capitulos:
+      - "Métodos: balanço térmico, séries temporais radiantes"
+      - ganho solar
+      - ocupação
+      - equipamentos
+      - ventilação
+    liga_com:
+      - TX-14.10
+    no_app:
+      - LAC-08
+      - PQ-20
+  - id: TX-35.2
+    titulo: Sistemas
+    situacao: aprovada
+    grau: D3
+    capitulos:
+      - Janela
+      - split *hi-wall*, piso-teto, cassete, duto
+      - multi-split
+      - VRF
+      - self-contained
+      - "*rooftop*"
+      - chillers com fan-coils
+      - sistemas de água condensada
+  - id: TX-35.3
+    titulo: Distribuição de ar
+    situacao: aprovada
+    grau: D3
+    capitulos:
+      - Dutos (método de igual atrito, recuperação estática)
+      - difusores
+      - insuflamento e retorno
+      - jatos
+  - id: TX-35.4
+    titulo: Qualidade do ar interior
+    situacao: aprovada
+    grau: D3
+    capitulos:
+      - Taxas de ventilação (ABNT NBR 16401-3, ASHRAE 62.1)
+      - filtragem (ISO 16890, que substituiu as classes G, M e F da EN 779)
+      - CO₂ como indicador
+      - manutenção (PMOC, Lei 13.589/2018)
+    no_app:
+      - LAC-24
+      - PQ-27
+  - id: TX-35.5
+    titulo: Conforto térmico
+    situacao: aprovada
+    grau: D3
+    capitulos:
+      - PMV/PPD (ISO 7730, ASHRAE 55)
+      - conforto adaptativo
+    liga_com:
+      - TX-16.3
+      - TX-12.12
+  - id: TX-35.6
+    titulo: Ambientes especiais
+    situacao: aprovada
+    grau: D3
+    capitulos:
+      - Salas limpas
+      - hospitais (ABNT NBR 7256)
+      - data centers (envelopes ASHRAE TC 9.9)
+      - laboratórios
+  - id: TX-35.7
+    titulo: Ar-condicionado inverter
+    situacao: aprovada
+    grau: D3
+    capitulos:
+      - Princípios
+      - diagnóstico de placas
+      - ciclo reverso e degelo em bomba de calor
+    no_app:
+      - LAC-06
+      - PQ-18
+  - id: TX-35.8
+    titulo: Instalação de splits
+    situacao: aprovada
+    grau: D3
+    capitulos:
+      - Distâncias máximas e desníveis
+      - carga adicional
+      - dreno
+      - suporte
+      - vácuo
+    no_app:
+      - VAC-001
+      - VAC-002
+      - VAC-003
+      - VAC-004
+      - VAC-005
+      - VAC-006
+    notas: "No app: VAC-001 a VAC-006."
+  - id: TX-35.9
+    titulo: Desempenho sazonal e etiquetagem
+    situacao: aprovada
+    grau: D3
+    capitulos:
+      - IDRS e CSPF
+      - Inmetro
+      - Procel
+    no_app:
+      - LAC-33
+  - id: TX-35.10
+    titulo: Ar-condicionado automotivo
+    situacao: aprovada
+    grau: D3
+    capitulos:
+      - R-134a e R-1234yf
+      - compressores de deslocamento variável
+      - veículos elétricos e bomba de calor
+historico:
+  - versao: 1
+    data: 2026-12-17
+    por: Claude Code (gerado por tools/bcct/taxonomia.ts)
+    nota: "Gerado do docs/bcct/BCCT-09-TAXONOMIA-CIENTIFICA-ENCICLOPEDICA.md (versão 2.1). Situação “aprovada”: decisão P-01 do Júlio, 2026-12-09 (BCCT-00 §7), que aprovou as 58 disciplinas e as 542 subdisciplinas. O documento é a fonte do mapa; este arquivo é gerado, não editado à mão."

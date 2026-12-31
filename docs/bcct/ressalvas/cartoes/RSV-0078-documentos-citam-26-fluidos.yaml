@@ -1,0 +1,44 @@
+# Quadro de Ressalvas Científicas e Técnicas (BCCT-15). Cartão permanente: edite à mão, mantenha o histórico e
+# regenere o quadro com npm run bcct:gerar. Esquema: docs/bcct/ressalvas/ressalva.schema.json
+id: RSV-0078
+titulo: 'Documentos da BCCT citam 26 fluidos; a tabela tem 240'
+ids_relacionados:
+- TER-001
+- ACH-15
+origem:
+  fonte: Planejamento da etapa R (BCCT-16)
+  data: '2026-12-25'
+  etapa: R
+  procedencia: repositório
+categoria: dados e fontes
+prioridade: média
+prioridade_origem: proposta na abertura do cartão
+estado: Aberta
+programa: Fase 1 (registro e ferramentas)
+descricao: 'A main ampliou src/data/saturacao.json para 240 fluidos. BCCT-01, 02, 03, 07, 08, 10, 11 e 13 ainda descrevem 26, inclusive em validações e conferências externas.'
+impacto: 'As conferências descritas não cobrem os fluidos novos; ler o documento como atual superestima a cobertura.'
+condicoes: 'Desde a incorporação da main na branch de integração.'
+evidencias:
+- tipo: codigo
+  local: src/data/saturacao.json
+  nota: '240 fluidos'
+- tipo: documento
+  local: docs/bcct/BCCT-02-INVENTARIO-DE-CONHECIMENTO.md
+  nota: 'TER-001 com 26 fluidos'
+criterio_de_encerramento: 'Documentos atualizados e a conferência de cada fluido novo descrita, com o que não foi conferido.'
+proxima_acao: 'Aguardar autorização; decidir se entra na etapa R ou no Programa A.'
+etapa_prevista: a definir pelo Júlio
+responsavel: Júlio (decisão)
+dependencias: []
+verificacao:
+  computacional: 'contagem feita no arquivo em 2026-12-25'
+  validacao_empirica: nenhuma
+  revisao_humana: nenhuma (R0)
+  autorizacao_uso: não se aplica
+  reverificacao: nenhuma registrada
+limitacoes_residuais: []
+historico:
+- data: '2026-12-25'
+  evento: Aberto na Fase 0 da etapa R.
+  estado: Aberta
+atualizado: '2026-12-25'

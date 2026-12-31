@@ -1,0 +1,115 @@
+# Gerado por tools/bcct/taxonomia.ts a partir do BCCT-09. Não editar à mão: mude o documento e regenere (npm run bcct:gerar).
+id: TX-10
+titulo: Química física
+versao: 1
+situacao: aprovada
+area: II
+nucleo: false
+prioridade: false
+grau: D3
+nos:
+  - id: TX-10.1
+    titulo: Termoquímica e combustão
+    situacao: aprovada
+    grau: D3
+    capitulos:
+      - Entalpias de formação e de combustão
+      - limites de inflamabilidade (LFL, UFL)
+      - velocidade de queima
+      - energia mínima de ignição
+      - temperatura de autoignição
+    liga_com:
+      - TX-31.6
+      - TX-45.1
+  - id: TX-10.2
+    titulo: Equilíbrio de fases de misturas
+    situacao: aprovada
+    grau: D3
+    capitulos:
+      - Equilíbrio líquido-vapor e líquido-líquido-vapor
+      - solubilidade de refrigerante em óleo
+      - miscibilidade
+      - solubilidade de gases não condensáveis
+    liga_com:
+      - TX-20.3
+  - id: TX-10.3
+    titulo: Soluções e eletrólitos
+    situacao: aprovada
+    grau: D3
+    capitulos:
+      - Salmouras e glicóis (ponto de congelamento)
+      - pares de absorção LiBr-água e amônia-água
+      - cristalização do LiBr
+    liga_com:
+      - TX-11.11
+      - TX-37.1
+  - id: TX-10.4
+    titulo: Cinética química e estabilidade
+    situacao: aprovada
+    grau: D3
+    capitulos:
+      - Decomposição térmica de refrigerantes e de óleos
+      - formação de ácidos (HF, HCl)
+      - estabilidade das HFO
+      - ensaio de tubo selado (ASHRAE 97)
+    liga_com:
+      - TX-31.7
+  - id: TX-10.5
+    titulo: Eletroquímica e corrosão
+    situacao: aprovada
+    grau: D3
+    capitulos:
+      - Corrosão galvânica
+      - corrosão do cobre em ninho de formigas (formicária)
+      - corrosão de alumínio em microcanais
+      - proteção catódica
+    liga_com:
+      - TX-19.7
+  - id: TX-10.6
+    titulo: Adsorção e química de superfície
+    situacao: aprovada
+    grau: D3
+    capitulos:
+      - Isotermas de Langmuir, BET e Dubinin
+      - dessecantes (peneiras moleculares 3A e 4A, sílica-gel, alumina ativada)
+    liga_com:
+      - TX-30.7
+      - TX-37.2
+    notas: "Liga com: TX-30.7 (filtro secador), TX-37.2."
+  - id: TX-10.7
+    titulo: Água e higroscopia
+    situacao: aprovada
+    grau: D3
+    capitulos:
+      - Umidade em óleos POE e PAG
+      - hidrólise do POE
+      - teor de água admissível
+    liga_com:
+      - TX-20.6
+    no_app:
+      - LAC-28
+  - id: TX-10.8
+    titulo: Química atmosférica
+    situacao: aprovada
+    grau: D3
+    capitulos:
+      - Destruição do ozônio
+      - tempo de vida atmosférico
+      - produtos de degradação (ácido trifluoroacético das HFO)
+    liga_com:
+      - TX-41
+  - id: TX-10.9
+    titulo: Química de alimentos
+    situacao: aprovada
+    grau: D3
+    capitulos:
+      - Água ligada e atividade de água
+      - escurecimento
+      - oxidação lipídica
+    liga_com:
+      - TX-39
+historico:
+  - versao: 1
+    data: 2026-12-17
+    por: Claude Code (gerado por tools/bcct/taxonomia.ts)
+    nota: "Gerado do docs/bcct/BCCT-09-TAXONOMIA-CIENTIFICA-ENCICLOPEDICA.md (versão 2.1). Situação “aprovada”: decisão P-01 do Júlio, 2026-12-09 (BCCT-00 §7), que aprovou as 58 disciplinas e as 542 subdisciplinas. O documento é a fonte do mapa; este arquivo é gerado, não editado à mão."

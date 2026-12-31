@@ -1,0 +1,46 @@
+# Quadro de Ressalvas Científicas e Técnicas (BCCT-15). Cartão permanente: edite à mão, mantenha o histórico e
+# regenere o quadro com npm run bcct:gerar. Esquema: docs/bcct/ressalvas/ressalva.schema.json
+id: RSV-0059
+titulo: Consistência SR1-86 × IAPWS-95 a verificar nas fontes
+ids_relacionados:
+- IAPWS-SR1-86-1992
+- IAPWS-R6-95-2018
+origem:
+  fonte: Auditoria externa (ChatGPT), recuperada no documento de ressalvas
+  data: a confirmar
+  etapa: K
+  procedencia: conversa recuperada
+categoria: dados e fontes
+prioridade: média
+prioridade_origem: decisão do Júlio
+estado: A confirmar
+programa: Programa A
+descricao: Verificar a consistência publicada entre as formulações; concordância modelo × modelo ou com CoolProp é verificação cruzada, não validação nem orçamento de incerteza, e perto do ponto crítico
+  exige tratamento próprio.
+impacto: Concordância entre modelos lida como validação.
+condicoes: Comparações entre formulações.
+evidencias:
+- tipo: conversa
+  local: BCCT-Quadro-de-Ressalvas.md, rev. 01 (23/12/2026) §7
+- tipo: documento
+  local: bcct/fontes/IAPWS-R6-95-2018.yaml
+criterio_de_encerramento: Consistência publicada localizada e registrada; não há afirmação no repositório até lá.
+proxima_acao: Pesquisa; depende de autorização.
+etapa_prevista: Programa A
+responsavel: Júlio (decisão); execução a definir
+dependencias: []
+verificacao:
+  computacional: nenhuma específica
+  validacao_empirica: nenhuma
+  revisao_humana: nenhuma (R0)
+  autorizacao_uso: não se aplica
+  reverificacao: nenhuma registrada
+limitacoes_residuais: []
+historico:
+- data: '2026-12-23'
+  evento: Cartão criado na abertura do Quadro de Ressalvas, a partir do BCCT-Quadro-de-Ressalvas.md, rev. 01 (23/12/2026), conferido no repositório.
+  estado: A confirmar
+- data: '2026-12-23'
+  evento: Prioridade proposta na criação do quadro aprovada pelo Júlio, junto com o quadro. O estado não mudou.
+  estado: A confirmar
+atualizado: '2026-12-23'

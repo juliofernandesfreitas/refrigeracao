@@ -1,0 +1,83 @@
+# Entrada real do piloto da etapa K. Fontes abertas e conferidas em 2026-12-10; ver bcct/fontes/.
+id: EQ-0001
+tipo: equacao
+titulo: Equação de Clapeyron e aproximações de Clausius-Clapeyron
+versao: 1
+situacao: Analisada
+no_principal: TX-07.5
+nos_secundarios: [TX-07.6, TX-11.1, TX-11.12, TX-16.2, TX-31.5]
+# A forma geral é consolidada; as formas de Clausius-Clapeyron são modelo aproximado (natureza por forma).
+natureza: consolidado
+revisao: R0
+estado:
+  conteudo: E3
+  validacao: VC0
+  autorizacao: A0
+formas:
+  - nome: Clapeyron, forma geral
+    expressao: "dP/dT = h_lv / (T * (v_v - v_l))"
+    natureza: consolidado
+    hipoteses:
+      - "duas fases de uma substância pura em equilíbrio: T, P e energia de Gibbs específica iguais nas duas fases (critério de Maxwell, IAPWS-R6-95-2018, pp. 12 e 15)"
+      - "o estado se desloca ao longo da linha de coexistência (variação simultânea de T e P que mantém o equilíbrio)"
+      - "h_lv é a diferença de entalpia específica entre as fases à mesma T e P; v_v − v_l, a diferença de volume específico"
+    validade: "Toda a linha de coexistência de duas fases de substância pura, do ponto triplo ao ponto crítico (para a água: 273,16 K a 647,096 K). Vale também para sólido-vapor e sólido-líquido com as grandezas da transição. No ponto crítico, h_lv → 0 e v_v − v_l → 0: a forma resolvida para dP/dT fica indeterminada (0/0), embora dP/dT seja finita. Não se aplica a misturas zeotrópicas (a linha de bolha e a de orvalho não são uma linha de coexistência de substância pura) nem a estados metaestáveis."
+  - nome: Clapeyron, resolvida para a entalpia de vaporização
+    expressao: "h_lv = T * dP/dT * (v_v - v_l)"
+    natureza: consolidado
+    hipoteses:
+      - "as mesmas da forma geral"
+    validade: "A mesma da forma geral, incluindo o ponto crítico (h_lv = 0 quando v_v = v_l). É a forma usada pela IAPWS nas eqs. (6) e (7) do SR1-86 e por Osborne, Stimson e Ginnings para calcular o volume do vapor a partir do calor de vaporização medido."
+  - nome: Clausius-Clapeyron, forma diferencial
+    expressao: "(1/P) * dP/dT = h_lv / (R_esp * T^2)"
+    natureza: modelo-aproximado
+    hipoteses:
+      - "volume específico do líquido desprezível diante do volume do vapor (v_l ≪ v_v)"
+      - "vapor saturado como gás ideal: P·v_v = R_esp·T (EQ-0002)"
+    validade: "Longe do ponto crítico, onde Z_v ≈ 1 e v_l/v_v ≈ 0. A razão exata entre esta forma e a forma geral é (dP/dT)_CC/(dP/dT) = Z_v·(1 − v_l/v_v), com Z_v = P·v_v/(R_esp·T) (dedução em deducoes/EQ-0001.md, §4). Para a água (CV-0002): −0,05 % em dP/dT no ponto triplo e −1,6 % a 373,1243 K, sempre por falta. Perde o sentido perto do ponto crítico (Z_v e 1 − v_l/v_v caem juntos e o erro cresce sem limite)."
+  - nome: Clausius-Clapeyron, forma integrada com h_lv constante
+    expressao: "ln(P2/P1) = -(h_lv/R_esp) * (1/T2 - 1/T1)"
+    natureza: modelo-aproximado
+    hipoteses:
+      - "as duas hipóteses da forma diferencial"
+      - "h_lv constante entre T1 e T2"
+    validade: "Intervalos curtos de temperatura, longe do ponto crítico. Para a água, entre o ponto triplo e 373,1243 K (100 K), o erro em P2 vai de −27 % a +23 % conforme a temperatura em que se toma h_lv, e é de −5,4 % com a média das duas extremidades (CV-0002). O modelo com essa hipótese é o MOD-0001."
+variaveis:
+  P:     {grandeza: GRZ-0001, unidade: Pa, descricao: "pressão de saturação (absoluta)"}
+  T:     {grandeza: GRZ-0002, unidade: K, descricao: "temperatura de saturação"}
+  h_lv:  {grandeza: GRZ-0010, unidade: J/kg, descricao: "entalpia de vaporização, h'' − h'"}
+  v_v:   {grandeza: GRZ-0011, unidade: m3/kg, descricao: "volume específico do vapor saturado, 1/ρ''"}
+  v_l:   {grandeza: GRZ-0011, unidade: m3/kg, descricao: "volume específico do líquido saturado, 1/ρ'"}
+  R_esp: {grandeza: GRZ-0012, unidade: J/(kg*K), descricao: "constante específica do vapor, R/M (EQ-0002)"}
+  P1:    {grandeza: GRZ-0001, unidade: Pa, descricao: "pressão de saturação em T1"}
+  P2:    {grandeza: GRZ-0001, unidade: Pa, descricao: "pressão de saturação em T2"}
+  T1:    {grandeza: GRZ-0002, unidade: K, descricao: "temperatura do estado de referência"}
+  T2:    {grandeza: GRZ-0002, unidade: K, descricao: "temperatura do estado calculado"}
+validade: "Forma geral: toda a linha de coexistência de substância pura, com indeterminação 0/0 no ponto crítico. Formas de Clausius-Clapeyron: longe do ponto crítico; a integrada, em intervalos curtos de temperatura. Domínio por forma acima."
+deducao: deducoes/EQ-0001.md
+incerteza_de_modelo: "Forma geral: sem incerteza de modelo no equilíbrio de fases de substância pura; a incerteza do resultado vem só das entradas (h_lv, dP/dT, volumes). Forma diferencial de Clausius-Clapeyron, na água: −0,054 % (273,16 K) e −1,59 % (373,1243 K) em dP/dT (CV-0002), com explicação exata Z_v·(1 − v_l/v_v). Forma integrada: ver MOD-0001. Esses números são da água e não se transferem a outro fluido sem novo caso."
+fontes:
+  - ref: IAPWS-SR1-86-1992
+    local: "eqs. (6) e (7), p. 4–5: h' = α + (T/ρ')·dp/dT e h'' = α + (T/ρ'')·dp/dT, cuja diferença é a forma resolvida para h_lv"
+  - ref: SAUL-WAGNER-1987
+    local: "§3, p. 896, eqs. (3.1) e (3.2): β = (T/ρ')·dp_s/dT e γ = (T/ρ'')·dp_s/dT, usadas para obter ρ' e ρ'' de dados calorimétricos"
+  - ref: OSBORNE-STIMSON-GINNINGS-1939
+    local: "p. 248 (o calor latente é “one of the terms in the Clapeyron equation”) e p. 255 (u' calculado por γ = u'·T·dP/dT)"
+  - ref: OSBORNE-STIMSON-GINNINGS-1939-B
+    local: "pp. 262–263: β = u·T·dP/dt, γ = u'·T·dP/dt e consistência “using the Clapeyron factor”"
+  - ref: IAPWS-R6-95-2018
+    local: "pp. 12 e 15: critério de equilíbrio de fases de Maxwell (igualdade de pressão, temperatura e energia de Gibbs), premissa da dedução"
+  - ref: CALLEN-1985
+    local: "a confirmar"
+    nota: "alvo de pesquisa do PB-006 e do PB-066 (dedução de livro-texto); não consultado"
+relacoes:
+  - tipo: depende_de
+    alvo: CPT-0001
+    nota: "a equação é a condição de equilíbrio líquido-vapor deslocada ao longo da linha de coexistência"
+casos: [CV-0001, CV-0002]
+notas: "Clapeyron × Clausius-Clapeyron, em uma linha: a forma geral é exata e usa h_lv e os dois volumes; Clausius-Clapeyron troca v_v − v_l por R_esp·T/P, o que exige vapor ideal e líquido de volume desprezível, e a integrada ainda supõe h_lv constante. Consequências computacionais: a forma geral precisa de três propriedades de saturação (h_lv, ρ', ρ''), a diferencial só de P, T e h_lv, e a integrada permite extrapolar P com dois parâmetros. Por isso a integrada é barata e serve de interpolação entre nós próximos, mas extrapolar com ela por dezenas de kelvins erra dezenas de por cento. A validação científica da forma geral (VC) exige dados com h_lv, dP/dT, ρ' e ρ'' medidos de forma independente; os dados clássicos da água foram reduzidos com a própria relação (SAUL-WAGNER-1987, §3; OSBORNE-STIMSON-GINNINGS-1939, p. 255) e não servem para isso. Fica em VC0 até esse caso existir."
+historico:
+  - versao: 1
+    data: "2026-12-10"
+    por: Claude Code
+    nota: "Primeira versão real, no piloto da etapa K. Substitui o exemplo ilustrativo do BCCT-12 §5.3, que continua lá como exemplo."

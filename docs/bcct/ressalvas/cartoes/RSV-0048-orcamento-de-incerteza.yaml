@@ -1,0 +1,58 @@
+# Quadro de Ressalvas Científicas e Técnicas (BCCT-15). Cartão permanente: edite à mão, mantenha o histórico e
+# regenere o quadro com npm run bcct:gerar. Esquema: docs/bcct/ressalvas/ressalva.schema.json
+id: RSV-0048
+titulo: Orçamento de incerteza combinada
+ids_relacionados:
+- PQ-01
+- PB-001
+- OPO-0001
+- LAC-03
+- K-AUD-08
+origem:
+  fonte: Relatórios da Fase 1 e documento de ressalvas
+  data: '2026-12-10'
+  etapa: K
+  procedencia: repositório
+categoria: metrologia
+prioridade: alta
+prioridade_origem: decisão do Júlio
+estado: Aberta
+programa: Programa A
+descricao: Não há orçamento de incerteza combinada para as comparações de validação nem para as grandezas de campo (SA, SR, DTD, CTOA).
+impacto: Comparações e limiares sem incerteza propagada.
+condicoes: Toda comparação CV e todo índice de campo.
+evidencias:
+- tipo: documento
+  local: docs/bcct/BCCT-14-RELATORIO-DA-FASE-1.md §4.10
+  nota: item 6
+- tipo: documento
+  local: docs/bcct/BCCT-14-RELATORIO-DA-FASE-1.md §4.11
+  nota: item 5
+- tipo: documento
+  local: bcct/oportunidades/OPO-0001-incerteza-de-sa-sr-dtd-ctoa.yaml
+- tipo: documento
+  local: docs/bcct/BCCT-07-PLANO-DE-PESQUISA.md
+  nota: PQ-01
+criterio_de_encerramento: 'Metodologia GUM aplicada: incertezas dos instrumentos, propagação, correlações e hipóteses registradas.'
+proxima_acao: Pesquisa; depende de autorização.
+etapa_prevista: Programa A
+responsavel: Júlio (decisão); execução a definir
+dependencias: []
+verificacao:
+  computacional: nenhuma específica
+  validacao_empirica: nenhuma
+  revisao_humana: nenhuma (R0)
+  autorizacao_uso: não se aplica
+  reverificacao: nenhuma registrada
+limitacoes_residuais: []
+historico:
+- data: '2026-12-23'
+  evento: Cartão criado na abertura do Quadro de Ressalvas, a partir do BCCT-Quadro-de-Ressalvas.md, rev. 01 (23/12/2026), conferido no repositório.
+  estado: Aberta
+- data: '2026-12-23'
+  evento: Prioridade proposta na criação do quadro aprovada pelo Júlio, junto com o quadro. O estado não mudou.
+  estado: Aberta
+- data: '2026-12-25'
+  evento: 'A bancada da etapa R ganhou a ferramenta de propagação, pelo GUM e por Monte Carlo (PR 162). O orçamento continua por fazer: faltam as incertezas dos instrumentos, com fonte, e só foram usados dados fictícios.'
+  estado: Aberta
+atualizado: '2026-12-25'

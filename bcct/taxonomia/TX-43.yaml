@@ -1,0 +1,84 @@
+# Gerado por tools/bcct/taxonomia.ts a partir do BCCT-09. Não editar à mão: mude o documento e regenere (npm run bcct:gerar).
+id: TX-43
+titulo: Meteorologia e climatologia aplicadas
+versao: 1
+situacao: aprovada
+area: VII
+nucleo: false
+prioridade: false
+grau: D3
+nos:
+  - id: TX-43.1
+    titulo: Dados climáticos de projeto
+    situacao: aprovada
+    grau: D3
+    capitulos:
+      - TBS e TBU coincidentes por percentil (0,4 %, 1 %, 2 %)
+      - ano meteorológico típico
+      - extremos
+      - ASHRAE Climatic Design Conditions
+      - ABNT NBR 16401-1
+      - normais climatológicas do INMET
+    no_app:
+      - LAC-21
+      - PQ-26
+  - id: TX-43.2
+    titulo: Radiação solar
+    situacao: aprovada
+    grau: D3
+    capitulos:
+      - Geometria solar
+      - radiação direta e difusa
+      - temperatura sol-ar
+    no_app:
+      - CTE-004
+  - id: TX-43.3
+    titulo: Temperatura do solo
+    situacao: aprovada
+    grau: D3
+    capitulos:
+      - Amplitude amortecida com a profundidade (Kusuda-Achenbach)
+    no_app:
+      - ADG-010
+      - ACH-13
+  - id: TX-43.4
+    titulo: Microclima de instalação
+    situacao: aprovada
+    grau: D3
+    capitulos:
+      - Recirculação
+      - ilhas de calor
+      - telhados
+      - condensadoras em nichos
+  - id: TX-43.5
+    titulo: Previsão do tempo e reanálise como dado de entrada
+    situacao: aprovada
+    grau: D3
+    capitulos:
+      - Incerteza da temperatura prevista versus medida
+      - distância da estação
+    no_app:
+      - MET-006
+      - ACH-21
+  - id: TX-43.6
+    titulo: Altitude e pressão atmosférica
+    situacao: aprovada
+    grau: D3
+    capitulos:
+      - Atmosfera padrão
+      - variação barométrica do dia
+    no_app:
+      - MET-002
+      - SEL-002
+  - id: TX-43.7
+    titulo: Mudança climática
+    situacao: aprovada
+    grau: D3
+    capitulos:
+      - Tendências de temperatura de projeto
+      - consequências para dimensionamento
+historico:
+  - versao: 1
+    data: 2026-12-17
+    por: Claude Code (gerado por tools/bcct/taxonomia.ts)
+    nota: "Gerado do docs/bcct/BCCT-09-TAXONOMIA-CIENTIFICA-ENCICLOPEDICA.md (versão 2.1). Situação “aprovada”: decisão P-01 do Júlio, 2026-12-09 (BCCT-00 §7), que aprovou as 58 disciplinas e as 542 subdisciplinas. O documento é a fonte do mapa; este arquivo é gerado, não editado à mão."

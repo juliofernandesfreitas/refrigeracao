@@ -1,0 +1,103 @@
+# Gerado por tools/bcct/taxonomia.ts a partir do BCCT-09. Não editar à mão: mude o documento e regenere (npm run bcct:gerar).
+id: TX-06
+titulo: Física moderna e da matéria condensada
+versao: 1
+situacao: aprovada
+area: II
+nucleo: false
+prioridade: false
+grau: D3
+nos:
+  - id: TX-06.1
+    titulo: Mecânica quântica elementar e estatísticas quânticas
+    situacao: aprovada
+    grau: D3
+    capitulos:
+      - Níveis de energia
+      - estatísticas de Fermi-Dirac e de Bose-Einstein
+  - id: TX-06.2
+    titulo: Física do estado sólido
+    situacao: aprovada
+    grau: D3
+    capitulos:
+      - Bandas de energia
+      - semicondutores
+      - fônons
+      - condução térmica em sólidos (fônons e elétrons)
+      - lei de Wiedemann-Franz
+      - capacidade térmica (modelos de Einstein e de Debye)
+  - id: TX-06.3
+    titulo: Termoeletricidade
+    situacao: aprovada
+    grau: D3
+    capitulos:
+      - Efeitos Seebeck, Peltier e Thomson
+      - relações de Kelvin
+      - figura de mérito ZT
+      - materiais (telureto de bismuto e outros)
+      - limites de COP do módulo termoelétrico
+    liga_com:
+      - TX-37.5
+      - TX-32.1
+  - id: TX-06.4
+    titulo: Magnetismo da matéria e efeito magnetocalórico
+    situacao: aprovada
+    grau: D3
+    capitulos:
+      - Ferro- e paramagnetismo
+      - transição de Curie
+      - variação adiabática de temperatura
+      - histerese magnética
+      - materiais (gadolínio, La(Fe,Si)₁₃, compostos MnFeP)
+    liga_com:
+      - TX-37.5
+  - id: TX-06.5
+    titulo: Transições de fase e fenômenos críticos
+    situacao: aprovada
+    grau: D3
+    capitulos:
+      - Transições de primeira e de segunda ordem
+      - parâmetro de ordem
+      - expoentes críticos
+      - comportamento das propriedades perto do ponto crítico
+    liga_com:
+      - TX-11.3
+      - TX-13.11
+    notas: "Liga com: TX-11.3, TX-13.11 (CO₂ perto de 31 °C)."
+  - id: TX-06.6
+    titulo: Física de baixas temperaturas
+    situacao: aprovada
+    grau: D3
+    capitulos:
+      - Terceira lei
+      - superfluidez do hélio
+      - supercondutividade
+    liga_com:
+      - TX-36
+  - id: TX-06.7
+    titulo: Superfícies e interfaces
+    situacao: aprovada
+    grau: D3
+    capitulos:
+      - Tensão superficial
+      - molhabilidade e ângulo de contato
+      - nucleação heterogênea
+    liga_com:
+      - TX-14.6
+      - TX-14.7
+      - TX-15.4
+  - id: TX-06.8
+    titulo: Efeitos calóricos de estado sólido
+    situacao: aprovada
+    grau: D3
+    capitulos:
+      - Elastocalórico (transformação martensítica, ligas NiTi)
+      - barocalórico (cristais plásticos)
+      - eletrocalórico (polímeros e cerâmicas ferroelétricas)
+    liga_com:
+      - TX-37.5
+historico:
+  - versao: 1
+    data: 2026-12-17
+    por: Claude Code (gerado por tools/bcct/taxonomia.ts)
+    nota: "Gerado do docs/bcct/BCCT-09-TAXONOMIA-CIENTIFICA-ENCICLOPEDICA.md (versão 2.1). Situação “aprovada”: decisão P-01 do Júlio, 2026-12-09 (BCCT-00 §7), que aprovou as 58 disciplinas e as 542 subdisciplinas. O documento é a fonte do mapa; este arquivo é gerado, não editado à mão."

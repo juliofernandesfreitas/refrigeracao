@@ -1,26 +1,19 @@
-# AGENTS.md · Orientação comum para agentes de IA
+# AGENTS.md · Ponto de entrada para agentes de IA
 
-Vale para qualquer agente (Claude Code, Codex, Gemini, Antigravity ou outro). O responsável pelo projeto e quem autoriza é o **Júlio**.
+Vale para qualquer agente (Antigravity, Claude Code, Codex, Gemini ou outro). As regras do projeto estão no [`CLAUDE.md`](CLAUDE.md), apesar do nome: **leia-o inteiro antes de qualquer trabalho**. Este arquivo só aponta o caminho e não substitui nenhuma regra de lá.
 
-App de campo para refrigeração e ar-condicionado: Preact + Vite + TypeScript, no Android com Capacitor. Visão geral e comandos no [`README.md`](README.md).
+## Na BCCT (branches `bcct/**`)
 
-## Leia só o que a tarefa pede
+1. [`CLAUDE.md`](CLAUDE.md): regras permanentes.
+2. [`docs/bcct/coordenacao/ESTADO.md`](docs/bcct/coordenacao/ESTADO.md): fase atual, tarefa autorizada e o que não fazer.
+3. [`docs/bcct/BCCT-16-PROTOCOLO-MULTIAGENTE.md`](docs/bcct/BCCT-16-PROTOCOLO-MULTIAGENTE.md): papéis, donos dos arquivos, contratos e revisão cruzada.
 
-| Tarefa | Leia |
-|---|---|
-| Qualquer uma | Este arquivo |
-| Simulador em Vulkan | [`09-HANDOFF.md`](docs/simulador-vulkan/09-HANDOFF.md); os demais documentos da pasta, só os que ele ou a tarefa citarem |
-| BCCT (branches `bcct/**`) | O `AGENTS.md` e o `CLAUDE.md` **da própria branch**, que valem mais que este arquivo para aquela frente |
-| Teoria e regras de cálculo | [`docs/teoria/`](docs/teoria/README.md) |
-| Outras | O documento do assunto em `docs/` |
+## O que mais causa erro
 
-## Regras
-
-1. **A BCCT é a fonte científica oficial** (`src/core/`, `src/data/`, `docs/teoria/` e, nas branches dela, `bcct/` e `docs/bcct/`). Fórmula, faixa ou limite só muda com aprovação do Júlio e com teste. Resposta de IA não é fonte: não invente valor, referência nem medição; escreva "a confirmar".
-2. **Frentes independentes.** Trabalhe só nos arquivos da sua frente e não altere o que outra está fazendo (BCCT, simulador, relógio em `relogio/`, app).
-3. **Um agente por branch.** Antes de trabalhar, `git fetch` e confira se a branch mudou. Nunca faça *squash*, *rebase* nem *push* forçado em branch compartilhada.
-4. **Autorização antes de merge e publicação.** Um *push* em `main`, `app-android`, `novidades`, `claude/project-thread-kz9m3m` ou `claude/project-thread-tyawsw` publica o app e o APK ([`apk.yml`](.github/workflows/apk.yml)), mesmo que só mude documentos. APK de teste também pede autorização. Uma autorização vale só para o que nomeia.
-5. **Mudança que chega ao app** leva entrada em [`src/ui/novidades.ts`](src/ui/novidades.ts), com o número do próximo APK.
-6. **Repositório público:** nunca registre chaves, senhas nem dados pessoais.
-7. **Português do Brasil** em commits e documentos. Ao fechar uma tarefa, registre o que mudou, o que foi e o que não foi verificado, e o próximo passo (no simulador, `08` e `09`). Nada essencial pode ficar só na conversa.
-8. **Antes de dizer que está pronto:** `npm test` e, se o código mudou, `npm run build`.
+- Só faça o que o `ESTADO.md` diz que está autorizado. Quem autoriza é o Júlio.
+- Nenhum merge ou push na `main`: ele publica o app.
+- Trabalhe na branch da sua frente e só nos arquivos dela (BCCT-16 §5.3).
+- IA nunca é fonte. Não invente referência, página, valor ou resultado: escreva “a confirmar”.
+- Teste passando não é validação científica. Concordância entre IAs também não.
+- O repositório é público: nada de dados pessoais, chaves ou cópia de normas e artigos.
+- Commits e documentos em português do Brasil.

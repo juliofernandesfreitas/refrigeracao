@@ -1,0 +1,119 @@
+# Gerado por tools/bcct/taxonomia.ts a partir do BCCT-09. Não editar à mão: mude o documento e regenere (npm run bcct:gerar).
+id: TX-24
+titulo: Eletrônica de potência
+versao: 1
+situacao: aprovada
+area: V
+nucleo: false
+prioridade: true
+grau: D4
+nos:
+  - id: TX-24.1
+    titulo: Dispositivos
+    situacao: aprovada
+    grau: D4
+    capitulos:
+      - IGBT
+      - MOSFET de silício, SiC e GaN
+      - diodos rápidos
+      - módulos IPM
+    ancoras:
+      - Mohan, Undeland e Robbins, *Power Electronics*
+      - Baliga (dispositivos)
+      - perdas de condução e de comutação
+  - id: TX-24.2
+    titulo: Retificação e correção de fator de potência
+    situacao: aprovada
+    grau: D4
+    capitulos:
+      - PFC ativo e passivo
+      - barramento CC
+    ancoras:
+      - IEC 61000-3-2 (limites de harmônicos de corrente)
+      - capacitor do barramento e ondulação
+  - id: TX-24.3
+    titulo: Inversores
+    situacao: aprovada
+    grau: D4
+    capitulos:
+      - PWM e modulação vetorial
+      - controle V/f
+      - controle orientado ao campo
+      - controle sem sensor de motores BLDC e PMSM
+      - enfraquecimento de campo
+    ancoras:
+      - Erickson e Maksimović
+      - Bose, *Modern Power Electronics and AC Drives*
+      - Krishnan (PMSM e BLDC)
+      - modulação vetorial espacial (SVPWM)
+      - estimadores de posição por força contraeletromotriz
+    liga_com:
+      - TX-22.2
+      - TX-25
+  - id: TX-24.4
+    titulo: Acionamento de compressores, ventiladores e bombas de velocidade variável
+    situacao: aprovada
+    grau: D4
+    ancoras:
+      - IEC 61800 (acionamentos de velocidade ajustável)
+      - limites de rotação mínima por lubrificação do compressor
+    liga_com:
+      - TX-20.4
+      - TX-25.5
+  - id: TX-24.5
+    titulo: Perdas e térmica de semicondutores
+    situacao: aprovada
+    grau: D4
+    capitulos:
+      - Dissipadores
+      - resfriamento do inversor pelo próprio refrigerante
+    ancoras:
+      - resistência térmica junção-ambiente
+      - ciclagem térmica e vida de módulos
+    liga_com:
+      - TX-57
+  - id: TX-24.6
+    titulo: Harmônicos, interferência e filtros
+    situacao: aprovada
+    grau: D4
+    liga_com:
+      - TX-22.5
+    ancoras:
+      - filtros de entrada
+      - correntes de modo comum e de rolamento
+  - id: TX-24.7
+    titulo: Diagnóstico de inversores
+    situacao: aprovada
+    grau: D4
+    capitulos:
+      - Sobrecorrente
+      - sobretensão no barramento
+      - falha de módulo
+      - sensores de corrente
+    liga_com:
+      - TX-46.9
+      - TX-23.8
+  - id: TX-24.8
+    titulo: Acionamento de válvulas eletrônicas
+    situacao: aprovada
+    grau: D4
+    capitulos:
+      - Motor de passo
+      - válvulas pulsadas (PWM)
+    liga_com:
+      - TX-30.6
+  - id: TX-24.9
+    titulo: Eficiência de acionamentos em carga parcial
+    situacao: aprovada
+    grau: D4
+    capitulos:
+      - Rendimento do conjunto inversor-motor em função da rotação e da carga
+    ancoras:
+      - IEC 61800-9-2 (classes de eficiência de sistemas de acionamento, a confirmar)
+    liga_com:
+      - TX-42.2
+historico:
+  - versao: 1
+    data: 2026-12-17
+    por: Claude Code (gerado por tools/bcct/taxonomia.ts)
+    nota: "Gerado do docs/bcct/BCCT-09-TAXONOMIA-CIENTIFICA-ENCICLOPEDICA.md (versão 2.1). Situação “aprovada”: decisão P-01 do Júlio, 2026-12-09 (BCCT-00 §7), que aprovou as 58 disciplinas e as 542 subdisciplinas. O documento é a fonte do mapa; este arquivo é gerado, não editado à mão."

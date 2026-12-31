@@ -1,0 +1,91 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://bcct.invalid/esquemas/cau.schema.json",
+  "title": "BCCT · CAU · relação causal contextualizada",
+  "description": "Causa, efeito, mecanismo, sentido, condições, contexto, evidências a favor e contra, interações, natureza e força (BCCT-12 §4.5; BCCT-06 §12). evidencias_contra é obrigatório mesmo vazio: vazio quer dizer “não procurado ainda”. Enquanto não houver vocabulário de falhas e sintomas no registro (etapa K), causa, efeito e interacoes[].com aceitam ID ou nome curto.",
+  "type": "object",
+  "$ref": "comum.schema.json#/$defs/cabecalhoConhecimento",
+  "required": ["no_principal", "causa", "efeito", "sentido", "evidencias_a_favor", "evidencias_contra", "forca_da_evidencia"],
+  "properties": {
+    "id": { "$ref": "comum.schema.json#/$defs/idCAU" },
+    "tipo": { "const": "causal" },
+    "causa": { "$ref": "comum.schema.json#/$defs/idOuNome" },
+    "efeito": { "$ref": "comum.schema.json#/$defs/idOuNome" },
+    "mecanismo": {
+      "description": "MOD ou CPT que explica o caminho físico. Sem mecanismo, a relação é empírica.",
+      "anyOf": [{ "$ref": "comum.schema.json#/$defs/idMOD" }, { "$ref": "comum.schema.json#/$defs/idCPT" }]
+    },
+    "sentido": { "enum": ["aumenta", "diminui", "sem-efeito"] },
+    "magnitude": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["origem"],
+      "properties": {
+        "valor": { "anyOf": [{ "type": "number" }, { "$ref": "comum.schema.json#/$defs/texto" }] },
+        "unidade": { "$ref": "comum.schema.json#/$defs/texto" },
+        "incerteza": { "anyOf": [{ "type": "number", "minimum": 0 }, { "$ref": "comum.schema.json#/$defs/texto" }] },
+        "origem": { "enum": ["modelo", "dados"] },
+        "nota": { "$ref": "comum.schema.json#/$defs/texto" }
+      }
+    },
+    "condicoes": { "$ref": "comum.schema.json#/$defs/condicoes" },
+    "contexto_operacional": {
+      "anyOf": [
+        { "$ref": "comum.schema.json#/$defs/nomeCurto" },
+        { "type": "array", "minItems": 1, "items": { "$ref": "comum.schema.json#/$defs/nomeCurto" } }
+      ]
+    },
+    "evidencias_a_favor": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": ["ref", "independencia"],
+        "properties": {
+          "ref": { "$ref": "comum.schema.json#/$defs/refEvidencia" },
+          "local": { "$ref": "comum.schema.json#/$defs/texto" },
+          "independencia": { "$ref": "comum.schema.json#/$defs/independencia" },
+          "nota": { "$ref": "comum.schema.json#/$defs/texto" }
+        }
+      }
+    },
+    "evidencias_contra": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "anyOf": [{ "required": ["nota"] }, { "required": ["ref"] }],
+        "properties": {
+          "nota": { "$ref": "comum.schema.json#/$defs/texto" },
+          "ref": { "$ref": "comum.schema.json#/$defs/refEvidencia" },
+          "local": { "$ref": "comum.schema.json#/$defs/texto" },
+          "independencia": { "$ref": "comum.schema.json#/$defs/independencia" }
+        }
+      }
+    },
+    "interacoes": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": ["com", "efeito"],
+        "properties": {
+          "com": { "$ref": "comum.schema.json#/$defs/idOuNome" },
+          "efeito": { "enum": ["soma", "mascara", "inverte", "cancela", "a confirmar"] },
+          "ref": { "anyOf": [{ "$ref": "comum.schema.json#/$defs/chaveFonte" }, { "$ref": "comum.schema.json#/$defs/aConfirmar" }] },
+          "nota": { "$ref": "comum.schema.json#/$defs/texto" }
+        }
+      }
+    },
+    "forca_da_evidencia": { "$ref": "comum.schema.json#/$defs/forca" }
+  },
+  "allOf": [
+    { "$ref": "comum.schema.json#/$defs/camposConhecimento" },
+    {
+      "$comment": "Sem mecanismo, a relação é empírica: não pode declarar natureza consolidada nem de modelo.",
+      "if": { "not": { "required": ["mecanismo"] } },
+      "then": { "properties": { "natureza": { "not": { "enum": ["consolidado", "modelo-aproximado"] } } } }
+    }
+  ],
+  "unevaluatedProperties": false
+}

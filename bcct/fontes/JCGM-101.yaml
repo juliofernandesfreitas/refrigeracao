@@ -1,0 +1,14 @@
+id: JCGM-101
+tipo: norma
+titulo: "JCGM 101, método de Monte Carlo para a incerteza (como o descrevem o BCCT-09, TX-27.2, e o BCCT-11, PB-068; título exato, ano e conteúdo a confirmar no documento)"
+autor_ou_editor: Joint Committee for Guides in Metrology (JCGM)
+acesso: alvo
+acesso_nota: "Alvo de pesquisa do PB-001 (BCCT-11, que o nomeia “JCGM 101”): não consultado no piloto; ano, edição e título a confirmar no documento. Para a OPO-0001, é o alvo para o caso em que a não linearidade torne insuficiente a eq. (10) do JCGM-100-2008 (limitação que o próprio GUM aponta na nota de 5.1.2)."
+licenca: "© JCGM (presumido como no JCGM 100); citar e parafrasear."
+situacao: vigente
+versao: 1
+historico:
+  - versao: 1
+    data: "2026-12-10"
+    por: Claude Code
+    nota: "Registrada como alvo no piloto da etapa K."

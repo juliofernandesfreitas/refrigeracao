@@ -1,0 +1,57 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://bcct.invalid/esquemas/fonte.schema.json",
+  "title": "BCCT · fonte",
+  "description": "Uma fonte por arquivo (fontes/<CHAVE>.yaml), com os campos do BCCT-05 §4.2 e do BCCT-12 §5.5. acesso “alvo” marca a fonte ainda não consultada: é alvo de pesquisa, e entrada que dependa só dela continua “não validado”. A fonte mais recente não é automaticamente a melhor (BCCT-06 §4.4): a avaliação fica registrada.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["id", "tipo", "titulo", "acesso", "licenca", "situacao"],
+  "properties": {
+    "id": { "$ref": "comum.schema.json#/$defs/chaveFonte" },
+    "tipo": { "enum": ["norma", "handbook", "artigo", "livro", "tese", "catalogo", "manual", "apostila", "software", "base-de-dados", "campo"] },
+    "titulo": { "$ref": "comum.schema.json#/$defs/texto" },
+    "edicao": { "$ref": "comum.schema.json#/$defs/texto" },
+    "autor_ou_editor": { "$ref": "comum.schema.json#/$defs/texto" },
+    "ano": { "type": "integer", "minimum": 1000, "maximum": 9999 },
+    "identificadores": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "doi": { "$ref": "comum.schema.json#/$defs/texto" },
+        "isbn": { "$ref": "comum.schema.json#/$defs/texto" },
+        "url": { "$ref": "comum.schema.json#/$defs/texto" }
+      }
+    },
+    "acesso": { "enum": ["direto", "transcricao", "citacao", "alvo"] },
+    "acesso_nota": { "$ref": "comum.schema.json#/$defs/texto" },
+    "original_em": { "$ref": "comum.schema.json#/$defs/texto" },
+    "hash_original": { "anyOf": [{ "$ref": "comum.schema.json#/$defs/sha256" }, { "type": "null" }] },
+    "nivel_F": { "description": "Escala F do BCCT-06 §3.2.", "enum": ["F0", "F1", "F2", "F3", "F4", "F5"] },
+    "licenca": { "description": "Direitos da fonte (BCCT-11 §3.7): citar e parafrasear; não reproduzir tabelas e textos protegidos.", "$ref": "comum.schema.json#/$defs/texto" },
+    "avaliacao": {
+      "description": "Critérios do BCCT-06 §4.4.",
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "metodologia": { "$ref": "comum.schema.json#/$defs/texto" },
+        "qualidade_da_evidencia": { "$ref": "comum.schema.json#/$defs/texto" },
+        "dominio": { "$ref": "comum.schema.json#/$defs/texto" },
+        "condicoes_experimentais": { "$ref": "comum.schema.json#/$defs/texto" },
+        "aplicabilidade": { "$ref": "comum.schema.json#/$defs/texto" },
+        "atualidade": { "$ref": "comum.schema.json#/$defs/texto" },
+        "independencia": { "$ref": "comum.schema.json#/$defs/texto" }
+      }
+    },
+    "situacao": { "enum": ["vigente", "substituida", "cancelada"] },
+    "substituida_por": { "anyOf": [{ "$ref": "comum.schema.json#/$defs/chaveFonte" }, { "type": "null" }] },
+    "observacoes": { "$ref": "comum.schema.json#/$defs/texto" },
+    "versao": { "type": "integer", "minimum": 1 },
+    "historico": { "$ref": "comum.schema.json#/$defs/historico" }
+  },
+  "allOf": [
+    {
+      "if": { "required": ["situacao"], "properties": { "situacao": { "const": "substituida" } } },
+      "then": { "required": ["substituida_por"], "properties": { "substituida_por": { "$ref": "comum.schema.json#/$defs/chaveFonte" } } }
+    }
+  ]
+}

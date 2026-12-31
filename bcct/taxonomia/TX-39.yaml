@@ -1,0 +1,143 @@
+# Gerado por tools/bcct/taxonomia.ts a partir do BCCT-09. Não editar à mão: mude o documento e regenere (npm run bcct:gerar).
+id: TX-39
+titulo: Ciência de alimentos e conservação pelo frio
+versao: 1
+situacao: aprovada
+area: VII
+nucleo: true
+prioridade: false
+grau: D4
+nos:
+  - id: TX-39.1
+    titulo: Composição e propriedades termofísicas de alimentos
+    situacao: aprovada
+    grau: D4
+    capitulos:
+      - Água, proteína, gordura, carboidrato, fibra e cinzas
+      - massa específica, calor específico, condutividade e difusividade por composição (modelos de Choi e Okos)
+      - acima e abaixo do congelamento
+    ancoras:
+      - bases de dados de composição (USDA FoodData Central; Tabela Brasileira de Composição de Alimentos, TACO)
+      - ASHRAE Refrigeration, capítulo de propriedades térmicas de alimentos (número a confirmar)
+    no_app:
+      - CTE-011
+      - CTE-016
+      - ACH-14
+      - LAC-17
+      - PQ-10
+  - id: TX-39.2
+    titulo: Ponto de congelamento inicial e água não congelada
+    situacao: aprovada
+    grau: D4
+    capitulos:
+      - Depressão crioscópica
+      - fração de gelo em função da temperatura (Chen; Schwartzberg)
+      - água ligada
+      - entalpia aparente no congelamento
+    no_app:
+      - CTE-011
+      - ACH-14
+    notas: "No app: CTE-011 (o modelo de Siebel não tem a fração de água não congelada; ACH-14)."
+  - id: TX-39.3
+    titulo: Resfriamento
+    situacao: aprovada
+    grau: D4
+    capitulos:
+      - Tempo de meia e sete oitavos de resfriamento
+      - fatores de forma
+      - números de Biot
+      - hidroresfriamento, ar forçado, vácuo, gelo
+    liga_com:
+      - TX-14.2
+  - id: TX-39.4
+    titulo: Congelamento
+    situacao: aprovada
+    grau: D4
+    capitulos:
+      - Equação de Plank e suas correções (Cleland e Earle; Pham)
+      - tempo de congelamento
+      - congelamento rápido e cristalização
+      - IQF
+      - criogênico
+      - placas
+    liga_com:
+      - TX-34.3
+      - TX-36.6
+    no_app:
+      - CTE-013
+      - CTE-026
+    notas: "No app: CTE-013 (pull-down e regime), CTE-026 (túnel por lote)."
+  - id: TX-39.5
+    titulo: Descongelamento e têmpera
+    situacao: aprovada
+    grau: D4
+  - id: TX-39.6
+    titulo: Fisiologia pós-colheita
+    situacao: aprovada
+    grau: D4
+    capitulos:
+      - Respiração (calor vital) em função da temperatura (Q₁₀)
+      - climatéricos e não climatéricos
+      - etileno
+      - injúria por frio
+      - transpiração e perda de massa
+      - atmosfera controlada e modificada
+    no_app:
+      - CTE-015
+      - ACH-14
+      - LAC-18
+      - PQ-11
+  - id: TX-39.7
+    titulo: Condições de armazenamento
+    situacao: aprovada
+    grau: D4
+    capitulos:
+      - Temperatura, UR e vida útil por produto
+      - compatibilidade de armazenamento conjunto (odores, etileno)
+    ancoras:
+      - tabelas do ASHRAE Refrigeration e do IIR (*Recommendations for the processing and handling of frozen foods*, a confirmar edição)
+    no_app:
+      - CTE-024
+      - CTE-016
+  - id: TX-39.8
+    titulo: Microbiologia e segurança dos alimentos
+    situacao: aprovada
+    grau: D4
+    capitulos:
+      - Crescimento microbiano por temperatura
+      - zona de perigo
+      - "*Listeria* a frio"
+      - legislação sanitária brasileira (RDC da ANVISA, a confirmar números vigentes)
+      - HACCP/APPCC
+  - id: TX-39.9
+    titulo: Cadeia do frio
+    situacao: aprovada
+    grau: D4
+    capitulos:
+      - Logística
+      - transporte refrigerado (acordo ATP para transporte internacional de perecíveis)
+      - rupturas e excursões de temperatura
+      - indicadores tempo-temperatura
+  - id: TX-39.10
+    titulo: Qualidade e vida útil
+    situacao: aprovada
+    grau: D4
+    capitulos:
+      - Cinética de degradação
+      - modelos de Arrhenius
+      - vida útil por temperatura (*TTT, time-temperature tolerance*)
+  - id: TX-39.11
+    titulo: Embalagem
+    situacao: aprovada
+    grau: D4
+    capitulos:
+      - Massa e calor específico de embalagens
+      - barreira
+      - influência no resfriamento
+    no_app:
+      - CTE-014
+historico:
+  - versao: 1
+    data: 2026-12-17
+    por: Claude Code (gerado por tools/bcct/taxonomia.ts)
+    nota: "Gerado do docs/bcct/BCCT-09-TAXONOMIA-CIENTIFICA-ENCICLOPEDICA.md (versão 2.1). Situação “aprovada”: decisão P-01 do Júlio, 2026-12-09 (BCCT-00 §7), que aprovou as 58 disciplinas e as 542 subdisciplinas. O documento é a fonte do mapa; este arquivo é gerado, não editado à mão."

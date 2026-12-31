@@ -1,0 +1,106 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://bcct.invalid/ressalvas/ressalva.schema.json",
+  "title": "Cartão do Quadro de Ressalvas Científicas e Técnicas (BCCT-15)",
+  "description": "Uma ressalva de auditoria, revisão ou etapa: achado, limitação, risco, dívida técnica, lacuna, verificação pendente ou correção concluída. O cartão aponta para os registros da BCCT (ACH, LAC, PQ, PB, OPO, CV...) e não os duplica. Regras entre cartões (referências, estados, caminhos) ficam em tools/bcct/ressalvas.ts.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["id", "titulo", "ids_relacionados", "origem", "categoria", "prioridade", "prioridade_origem", "estado", "programa", "descricao", "impacto", "condicoes", "evidencias", "criterio_de_encerramento", "proxima_acao", "etapa_prevista", "responsavel", "dependencias", "verificacao", "limitacoes_residuais", "historico", "atualizado"],
+  "properties": {
+    "id": { "type": "string", "pattern": "^RSV-[0-9]{4,}$", "description": "ID permanente; nunca reaproveitado. Largura mínima de quatro dígitos." },
+    "titulo": { "$ref": "#/$defs/texto" },
+    "ids_relacionados": { "type": "array", "uniqueItems": true, "items": { "type": "string", "pattern": "^[A-Z][A-Za-z0-9]*(-[A-Za-z0-9.]+)*$" }, "description": "IDs originais e históricos (ACH, K-AUD, AF, OBS-L, CV, PQ...), preservados como foram escritos." },
+    "origem": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["fonte", "data", "etapa", "procedencia"],
+      "properties": {
+        "fonte": { "$ref": "#/$defs/texto" },
+        "data": { "anyOf": [{ "$ref": "#/$defs/data" }, { "const": "a confirmar" }] },
+        "etapa": { "enum": ["anterior à Fase 1", "J", "K", "K+", "K+ final", "L", "ACH-27", "R"] },
+        "procedencia": { "enum": ["repositório", "conversa recuperada", "repositório e conversa"], "description": "Onde a ressalva foi encontrada: no repositório, só na conversa de auditoria recuperada, ou nos dois." }
+      }
+    },
+    "categoria": { "enum": ["ciência", "metrologia", "metodologia de validação", "software/compilador", "dados e fontes", "diagnóstico", "IA", "observatório", "documentação", "interface", "revisão/governança"] },
+    "prioridade": { "enum": ["crítica", "alta", "média", "baixa"], "description": "Ordinal; não é probabilidade de ocorrência." },
+    "prioridade_origem": { "enum": ["documento de ressalvas", "proposta na criação do quadro", "proposta na abertura do cartão", "decisão do Júlio"] },
+    "bloqueio": { "$ref": "#/$defs/texto", "description": "Obrigatório na prioridade crítica: o que fica bloqueado e por quê." },
+    "estado": { "$ref": "#/$defs/estado" },
+    "agrupada_em": { "type": "string", "pattern": "^RSV-[0-9]{4,}$", "description": "Obrigatório no estado Superada/agrupada: o cartão principal." },
+    "programa": { "enum": ["Programa A", "Programa B", "Fase 1 (registro e ferramentas)", "App"] },
+    "descricao": { "$ref": "#/$defs/texto" },
+    "impacto": { "$ref": "#/$defs/texto" },
+    "condicoes": { "$ref": "#/$defs/texto", "description": "Condições de ocorrência." },
+    "evidencias": { "type": "array", "minItems": 1, "items": { "$ref": "#/$defs/evidencia" } },
+    "correcao": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["commits", "testes", "resultado"],
+      "properties": {
+        "commits": { "type": "array", "minItems": 1, "items": { "type": "string", "pattern": "^[0-9a-f]{7,40}$" } },
+        "pr": { "type": "integer", "minimum": 1 },
+        "testes": { "type": "array", "items": { "type": "string", "minLength": 1 } },
+        "resultado": { "$ref": "#/$defs/texto" }
+      }
+    },
+    "criterio_de_encerramento": { "$ref": "#/$defs/texto" },
+    "proxima_acao": { "$ref": "#/$defs/texto" },
+    "etapa_prevista": { "$ref": "#/$defs/texto" },
+    "responsavel": { "$ref": "#/$defs/texto" },
+    "dependencias": { "type": "array", "uniqueItems": true, "items": { "type": "string", "pattern": "^RSV-[0-9]{4,}$" } },
+    "verificacao": {
+      "type": "object",
+      "additionalProperties": false,
+      "description": "Os eixos não se somam: verificação computacional não é validação empírica, nem revisão humana, nem autorização de uso.",
+      "required": ["computacional", "validacao_empirica", "revisao_humana", "autorizacao_uso", "reverificacao"],
+      "properties": {
+        "computacional": { "$ref": "#/$defs/texto" },
+        "validacao_empirica": { "$ref": "#/$defs/texto" },
+        "revisao_humana": { "$ref": "#/$defs/texto" },
+        "autorizacao_uso": { "$ref": "#/$defs/texto" },
+        "reverificacao": { "$ref": "#/$defs/texto", "description": "Quem reexecutou os cenários depois da correção, e quando. IA não conta." },
+        "conferencia_externa": { "$ref": "#/$defs/texto", "description": "Conferências por IA ou sem independência: registradas, nunca contadas como reverificação." }
+      }
+    },
+    "limitacoes_residuais": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": ["texto"],
+        "properties": { "texto": { "$ref": "#/$defs/texto" }, "cartao": { "type": "string", "pattern": "^RSV-[0-9]{4,}$" } }
+      }
+    },
+    "historico": {
+      "type": "array",
+      "minItems": 1,
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": ["data", "evento", "estado"],
+        "properties": { "data": { "$ref": "#/$defs/data" }, "evento": { "$ref": "#/$defs/texto" }, "estado": { "$ref": "#/$defs/estado" } }
+      }
+    },
+    "atualizado": { "$ref": "#/$defs/data" }
+  },
+  "allOf": [
+    { "if": { "properties": { "prioridade": { "const": "crítica" } } }, "then": { "required": ["bloqueio"] } },
+    { "if": { "properties": { "estado": { "const": "Superada/agrupada" } } }, "then": { "required": ["agrupada_em"] } },
+    { "if": { "properties": { "estado": { "enum": ["Corrigida — aguardando reverificação", "Corrigida e reverificada"] } } }, "then": { "required": ["correcao"] } }
+  ],
+  "$defs": {
+    "texto": { "type": "string", "minLength": 1 },
+    "data": { "type": "string", "pattern": "^[0-9]{4}-[0-9]{2}-[0-9]{2}$" },
+    "estado": { "enum": ["A confirmar", "Aberta", "Em investigação", "Planejada", "Em correção", "Corrigida — aguardando reverificação", "Corrigida e reverificada", "Limitação aceita/documentada", "Superada/agrupada"] },
+    "evidencia": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["tipo", "local"],
+      "properties": {
+        "tipo": { "enum": ["documento", "codigo", "teste", "commit", "pacote", "conversa"], "description": "documento, codigo e teste apontam para um arquivo do repositório (o caminho é a primeira palavra de local); pacote é uma entrega fora do git; conversa é a auditoria recuperada." },
+        "local": { "$ref": "#/$defs/texto" },
+        "nota": { "$ref": "#/$defs/texto" }
+      }
+    }
+  }
+}

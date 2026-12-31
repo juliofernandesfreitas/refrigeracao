@@ -1,0 +1,28 @@
+id: AHRI-210-240-2008
+tipo: norma
+titulo: "Performance Rating of Unitary Air-Conditioning & Air-Source Heat Pump Equipment"
+edicao: "ANSI/AHRI Standard 210/240-2008 with Addenda 1 and 2 (aprovada pela ANSI em dezembro de 2012); 136 páginas no PDF"
+autor_ou_editor: "Air-Conditioning, Heating, and Refrigeration Institute (AHRI)"
+ano: 2012
+identificadores:
+  url: http://www.digeca.go.cr/sites/default/files/documentos/ansi.ahri_standard_210.240_with_addenda_1_and_2.pdf
+acesso: direto
+acesso_nota: "PDF baixado e conferido em 2026-12-25 (136 páginas no PDF; edição 2008 incorporando Adendos 1 e 2, aprovada pela ANSI em dezembro de 2012). Conferidos: §3.4, p. 2 (p. 9 do PDF), definição de EER como razão entre capacidade frigorífica em Btu/h e potência elétrica de entrada em W (em Btu/(W·h)); Apêndice C, §1.17, p. 40 (p. 47 do PDF), definição de Coefficient of Performance (COP) como razão adimensional entre taxa média de aquecimento entregue e potência elétrica média consumida pela bomba de calor (com inclusão explícita de ventilador interno em unidades dutadas); Apêndice C, referência à ASHRAE 37-2005 para cálculo da capacidade frigorífica total do lado do ar (p. 71, p. 78 do PDF)."
+hash_original: 15942109e65f6f96a0fe6a2d9c5923e95de8ad95ae8edf207d3dad246f38d60a
+nivel_F: F4
+licenca: "Norma ANSI/AHRI. Citar e parafrasear; não reproduzir tabelas ou seções normativas."
+avaliacao:
+  metodologia: "Norma industrial americana de ensaio e classificação de desempenho de condicionadores de ar unitários e bombas de calor ar-ar."
+  qualidade_da_evidencia: "Norma técnica reconhecida pela ANSI."
+  dominio: "Condicionadores de ar unitários e bombas de calor ar-ar por compressão a vapor acionados eletricamente com capacidade inferior a 65 000 Btu/h (19 000 W) (§2, p. 1)."
+  condicoes_experimentais: "Norma de ensaio em câmara psicrométrica/calorimétrica (referenciando ASHRAE 37)."
+  aplicabilidade: "Útil para registrar a convenção normativa dos EUA: nesta norma, COP (Apêndice C §1.17, p. 40) designa o coeficiente adimensional em aquecimento, enquanto o índice em resfriamento usa EER em Btu/(W·h) (§3.4, p. 2). Para a grandeza COP adimensional em SI abrangendo resfriamento e aquecimento, combinar com NIST-NSRDS-49-2016 e BROWN-DOMANSKI-2014."
+  atualidade: "Edição 2008 com Adendos 1 e 2 (2012); sucedida posteriormente pela AHRI 210/240-2023 (não aberta diretamente nesta etapa, a confirmar)."
+  independencia: "Independente do app."
+situacao: vigente
+versao: 1
+historico:
+  - versao: 1
+    data: "2026-12-25"
+    por: "Antigravity (R-B)"
+    nota: "Registrada na etapa R, fase 2 (tarefa F2-RB-1, parte 2), para documentar COP e convenção normativa de capacidade/EER (RSV-0080)."

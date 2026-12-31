@@ -1,0 +1,38 @@
+id: GRZ-0020
+tipo: grandeza
+titulo: "Vazão mássica"
+versao: 1
+situacao: Analisada
+natureza: consolidado
+revisao: R0
+estado:
+  conteudo: E2
+  validacao: VC0
+  autorizacao: A0
+no_principal: TX-12.14
+nos_secundarios: [TX-30.1]
+simbolo: q_m
+especie: vazao-massica
+dimensao:
+  massa: 1
+  tempo: -1
+unidade_si: "kg/s"
+unidades_aceitas:
+  - unidade: "g/s"
+    fator: 0.001
+  - unidade: "kg/h"
+    fator: 0.0002777777777777778
+    nota: "1 h = 3600 s (BIPM-SI-2019, Tabela 8, p. 140)"
+fontes:
+  - ref: OIML-D2-2007
+    local: "quilograma por segundo, §2.3.13, p. 7"
+  - ref: NIST-IR-7350-2006
+    local: "vazão mássica de refrigerante, m_R, Nomenclatura, p. xi; medidor Coriolis, p. 11"
+  - ref: BIPM-SI-2019
+    local: "Tabela 8 (hora, p. 140)"
+notas: "Massa que atravessa uma seção por unidade de tempo. O documento diz de qual fluido (refrigerante, ar seco ou ar úmido) e em que ponto. Não é a vazão volumétrica, que ainda não tem GRZ."
+historico:
+  - versao: 1
+    data: "2026-12-25"
+    por: Claude Code
+    nota: "Criada na Fase 2 da etapa R (RSV-0080), com as fontes registradas pela R-B na F2-RB-1. Necessária aos eixos da PQ-03."

@@ -1,0 +1,41 @@
+id: GRZ-0017
+tipo: grandeza
+titulo: "Diferença de pressão"
+versao: 1
+situacao: Analisada
+natureza: consolidado
+revisao: R0
+estado:
+  conteudo: E2
+  validacao: VC0
+  autorizacao: A0
+no_principal: TX-27.5
+nos_secundarios: [TX-12.1]
+simbolo: Dp
+especie: diferenca-de-pressao
+dimensao:
+  massa: 1
+  comprimento: -1
+  tempo: -2
+unidade_si: "Pa"
+unidades_aceitas:
+  - unidade: "kPa"
+    fator: 1000
+  - unidade: "MPa"
+    fator: 1000000
+  - unidade: "bar"
+    fator: 100000
+    nota: "unidade fora do SI (BIPM-SI-2019, Tabela 8, p. 140)"
+fontes:
+  - ref: BIPM-CCM-WGPV-2023
+    local: "tipos de pressão, p. 2; pressão diferencial, setor F, p. 3; incerteza que varia com a pressão de linha, p. 9"
+  - ref: EURAMET-CG17-2022
+    local: "pressão de linha, §3, p. 2; pressão diferencial em meio gasoso, §5.3.2.3, p. 7"
+  - ref: BIPM-SI-2019
+    local: "Tabela 4 (pascal, p. 133) e Tabela 8 (bar, p. 140)"
+notas: "Diferença entre as pressões de dois pontos, como a queda de pressão num evaporador, num filtro ou na linha de líquido. Quais são os pontos e o sentido (entrada menos saída) é o documento que diz. A pressão manométrica é o caso em que a referência é a atmosfera e tem GRZ própria (GRZ-0016), para uma leitura de manômetro não passar por queda de pressão."
+historico:
+  - versao: 1
+    data: "2026-12-25"
+    por: Claude Code
+    nota: "Criada na Fase 2 da etapa R (RSV-0080), com as fontes registradas pela R-B na F2-RB-1. Necessária aos eixos da PQ-03."

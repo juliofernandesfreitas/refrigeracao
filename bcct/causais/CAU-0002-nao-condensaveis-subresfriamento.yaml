@@ -1,0 +1,49 @@
+# Entrada real do piloto da etapa K (auxiliar: segunda evidência da RIN-0001).
+id: CAU-0002
+tipo: causal
+titulo: Gases não condensáveis aumentam o subresfriamento calculado na saída do condensador
+versao: 1
+situacao: Analisada
+no_principal: TX-30.13
+nos_secundarios: [TX-46.12, TX-30.4]
+natureza: correlacao-empirica
+revisao: R0
+estado:
+  conteudo: E3
+  validacao: VC0
+  autorizacao: A0
+causa: gases-nao-condensaveis
+efeito: subresfriamento
+sentido: aumenta
+magnitude:
+  valor: "subresfriamento na saída do condensador: +5,90 °F entre 5 % e 20 % na condição 05 (10,52 → 16,42 °F); +4,01 °F entre 5 % e 20 % na condição 08 (9,62 → 13,63 °F)"
+  unidade: "°F (diferença de temperatura, como na fonte)"
+  origem: dados
+  nota: "Tabela D.8 e resumos de teste do NIST-IR-7350-2006 (pp. 154–158); variação entre níveis, sem a referência sem falha."
+condicoes:
+  fluido: R410A
+  expansao: valvula-termostatica
+  equipamento: bomba de calor split residencial, sem reservatório de líquido grande
+  regime: permanente, modo resfriamento
+contexto_operacional: laboratorio-falha-implantada
+evidencias_a_favor:
+  - ref: NIST-IR-7350-2006
+    local: "§5.1.6, p. 44: “the residuals for the liquid line subcooling (ΔTsc) provide the strongest and most consistent indication of the increasing level of fault”; Tabela D.8, p. 153"
+    independencia: experimento
+evidencias_contra:
+  - nota: "Busca de evidência contrária feita só no NIST-IR-7350-2006. Não se procurou ensaio com orifício fixo, capilar ou reservatório de líquido, em que a resposta do subresfriamento pode ser outra."
+interacoes:
+  - com: reservatorio-de-liquido
+    efeito: mascara
+    ref: NIST-IR-7350-2006
+    nota: "p. 51"
+forca_da_evidencia: moderada
+fontes:
+  - ref: NIST-IR-7350-2006
+    local: "§5.1.6, p. 44; Tabela D.8, p. 153"
+notas: "Sem mecanismo declarado, por isso correlação empírica. Mecanismo proposto, não confirmado na fonte (hipótese): o subresfriamento é calculado com a temperatura de saturação da pressão medida; se essa pressão inclui a pressão parcial do gás, a temperatura de saturação calculada fica acima da temperatura em que o fluido realmente condensa (CPT-0001, CAU-0001) e o subresfriamento calculado cresce mesmo sem mudar o estado do líquido. O NISTIR não separa a parte aparente de uma eventual parte real."
+historico:
+  - versao: 1
+    data: "2026-12-10"
+    por: Claude Code
+    nota: "Criada no piloto da etapa K."

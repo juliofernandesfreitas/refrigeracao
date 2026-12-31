@@ -1,0 +1,43 @@
+id: GRZ-0016
+tipo: grandeza
+titulo: "Pressão manométrica"
+versao: 1
+situacao: Analisada
+natureza: consolidado
+revisao: R0
+estado:
+  conteudo: E2
+  validacao: VC0
+  autorizacao: A0
+no_principal: TX-27.5
+nos_secundarios: [TX-12.1]
+simbolo: p_e
+especie: pressao-manometrica
+dimensao:
+  massa: 1
+  comprimento: -1
+  tempo: -2
+unidade_si: "Pa"
+unidades_aceitas:
+  - unidade: "kPa"
+    fator: 1000
+  - unidade: "MPa"
+    fator: 1000000
+  - unidade: "bar"
+    fator: 100000
+    nota: "unidade fora do SI (BIPM-SI-2019, Tabela 8, p. 140)"
+fontes:
+  - ref: BIPM-CCM-WGPV-2023
+    local: "tipos de pressão e pressão diferencial com pressão de linha atmosférica, p. 2; pressão manométrica negativa, setor E, p. 3"
+  - ref: EURAMET-CG17-2022
+    local: "pressão absoluta como soma da manométrica e da barométrica, §5.3.2.2, p. 7"
+  - ref: OIML-R109-1993
+    local: "pressão manométrica, vácuo e pressão ambiente, §2.1 a §2.3, p. 4"
+  - ref: BIPM-SI-2019
+    local: "Tabela 4 (pascal, p. 133) e Tabela 8 (bar, p. 140)"
+notas: "Diferença entre a pressão absoluta e a pressão atmosférica no local e no momento da medição. É positiva acima da atmosférica e negativa abaixo dela; a OIML R 109 usa o nome só para o lado positivo e chama o outro de vácuo. Não é a pressão absoluta (GRZ-0001): passar de uma para a outra exige a pressão barométrica local e a incerteza dela, e não um valor fixo. Diferença entre dois pontos do sistema é a GRZ-0017."
+historico:
+  - versao: 1
+    data: "2026-12-25"
+    por: Claude Code
+    nota: "Criada na Fase 2 da etapa R (RSV-0080), com as fontes registradas pela R-B na F2-RB-1. Necessária às leituras de manômetro da PQ-03."

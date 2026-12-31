@@ -1,0 +1,54 @@
+name: BCCT (validação)
+
+# Só valida: não publica APK, Release nem atualização, e não usa nenhum segredo.
+# A publicação continua exclusivamente no apk.yml, na main.
+on:
+  push:
+    branches: [bcct/r-integracao]
+  pull_request:
+    branches: [bcct/r-integracao]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: bcct-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  validar:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    env:
+      LANG: C.UTF-8
+      LC_ALL: C.UTF-8
+    steps:
+      - uses: actions/checkout@v5
+        with:
+          # Histórico completo: o teste do Quadro de Ressalvas confere os commits citados nos cartões.
+          fetch-depth: 0
+          persist-credentials: false
+
+      - uses: actions/setup-node@v5
+        with:
+          node-version: 22
+          cache: npm
+
+      - run: npm ci
+      - name: Testes (app e BCCT)
+        run: npm test
+      - name: Tipos
+        if: ${{ !cancelled() }}
+        run: npx tsc --noEmit -p .
+      - name: Build
+        if: ${{ !cancelled() }}
+        run: npm run build
+      - name: Nada da BCCT no pacote do app
+        if: ${{ !cancelled() }}
+        run: |
+          test -d dist
+          if grep -rlE "RSV-[0-9]{4}|bcct/observatorio" dist; then
+            echo "::error::conteúdo da BCCT encontrado em dist/"
+            exit 1
+          fi

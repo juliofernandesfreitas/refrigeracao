@@ -1,0 +1,137 @@
+# Gerado por tools/bcct/taxonomia.ts a partir do BCCT-09. Não editar à mão: mude o documento e regenere (npm run bcct:gerar).
+id: TX-25
+titulo: Teoria de controle
+versao: 1
+situacao: aprovada
+area: V
+nucleo: true
+prioridade: true
+grau: D4
+nos:
+  - id: TX-25.1
+    titulo: Modelagem de sistemas de controle
+    situacao: aprovada
+    grau: D4
+    capitulos:
+      - Funções de transferência
+      - espaço de estados
+      - linearização
+      - tempo morto
+      - modelos de primeira ordem com atraso
+    ancoras:
+      - atraso de transporte do bulbo da VET
+      - constante de tempo do sensor
+  - id: TX-25.2
+    titulo: Controle clássico
+    situacao: aprovada
+    grau: D4
+    capitulos:
+      - Liga-desliga com histerese
+      - P, PI, PID
+      - sintonia (Ziegler-Nichols, SIMC de Skogestad, IMC)
+      - anti-windup
+    no_app:
+      - CTL-002
+      - CTL-003
+  - id: TX-25.3
+    titulo: Estabilidade
+    situacao: aprovada
+    grau: D4
+    capitulos:
+      - Critérios de Routh-Hurwitz e de Nyquist
+      - margens de ganho e de fase
+      - lugar das raízes
+      - oscilação da VET como problema de estabilidade
+    ancoras:
+      - linha de superaquecimento mínimo estável (MSS, Huelle, 1972)
+    no_app:
+      - SIM-002
+      - ACH-19
+      - LAC-26
+      - PQ-15
+  - id: TX-25.4
+    titulo: Controle de superaquecimento
+    situacao: aprovada
+    grau: D4
+    capitulos:
+      - VET (elemento termostático, cargas do bulbo líquida, gasosa e cruzada, MOP, equalização interna e externa)
+      - VEE com controle PID ou adaptativo
+      - busca do superaquecimento mínimo estável
+    no_app:
+      - DIA-013
+    notas: "No app: DIA-013, F-001."
+  - id: TX-25.5
+    titulo: Controle de capacidade
+    situacao: aprovada
+    grau: D4
+    capitulos:
+      - Liga-desliga
+      - desvio de gás quente
+      - descarregadores
+      - velocidade variável
+      - scroll modulado
+      - centrais com vários compressores
+      - pressão de sucção flutuante
+  - id: TX-25.6
+    titulo: Controle da pressão de condensação
+    situacao: aprovada
+    grau: D4
+    capitulos:
+      - Ventiladores por pressão
+      - inundação do condensador (*flooded head*)
+      - pressão de condensação flutuante
+  - id: TX-25.7
+    titulo: Controle de degelo
+    situacao: aprovada
+    grau: D4
+    capitulos:
+      - Por tempo
+      - por temperatura
+      - sob demanda
+      - detecção de geada (Δp do ar, ΔT, sensores capacitivos e ópticos)
+    liga_com:
+      - TX-15.4
+  - id: TX-25.8
+    titulo: Controle avançado
+    situacao: aprovada
+    grau: D4
+    capitulos:
+      - Controle preditivo (MPC)
+      - desacoplamento multivariável
+      - controle robusto e adaptativo
+      - lógica difusa
+      - aprendizado por reforço (*pesquisa emergente*)
+  - id: TX-25.9
+    titulo: Controle digital
+    situacao: aprovada
+    grau: D4
+    capitulos:
+      - Discretização
+      - amostragem
+      - implementação em microcontrolador
+  - id: TX-25.10
+    titulo: Lógica dos controladores comerciais
+    situacao: aprovada
+    grau: D4
+    capitulos:
+      - Máquinas de estado
+      - parâmetros
+      - atrasos de proteção
+      - tempo mínimo desligado
+      - alarmes
+    no_app:
+      - CTL-001
+      - CTL-002
+      - CTL-003
+  - id: TX-25.11
+    titulo: Controle de umidade
+    situacao: aprovada
+    grau: D4
+    capitulos:
+      - Desumidificação com reaquecimento
+      - controle de UR em câmaras e adegas
+historico:
+  - versao: 1
+    data: 2026-12-17
+    por: Claude Code (gerado por tools/bcct/taxonomia.ts)
+    nota: "Gerado do docs/bcct/BCCT-09-TAXONOMIA-CIENTIFICA-ENCICLOPEDICA.md (versão 2.1). Situação “aprovada”: decisão P-01 do Júlio, 2026-12-09 (BCCT-00 §7), que aprovou as 58 disciplinas e as 542 subdisciplinas. O documento é a fonte do mapa; este arquivo é gerado, não editado à mão."

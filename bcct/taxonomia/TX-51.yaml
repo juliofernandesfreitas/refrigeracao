@@ -1,0 +1,125 @@
+# Gerado por tools/bcct/taxonomia.ts a partir do BCCT-09. Não editar à mão: mude o documento e regenere (npm run bcct:gerar).
+id: TX-51
+titulo: Física das edificações e construção frigorífica
+versao: 1
+situacao: aprovada
+area: III
+nucleo: true
+prioridade: false
+grau: D3
+notas: Nova disciplina na revisão 2. Reúne a física das edificações e a engenharia civil aplicada à refrigeração (seção 2.1).
+nos:
+  - id: TX-51.1
+    titulo: Transferência de calor, ar e umidade em envoltórias
+    situacao: aprovada
+    grau: D3
+    capitulos:
+      - Condução em multicamadas
+      - pontes térmicas
+      - difusão de vapor
+      - condensação intersticial
+      - método de Glaser e seus limites
+      - simulação higrotérmica transiente
+    ancoras:
+      - ISO 13788 (método de Glaser)
+      - EN 15026 (simulação higrotérmica)
+      - Künzel (modelo do WUFI, a confirmar)
+    liga_com:
+      - TX-14.1
+      - TX-15.6
+  - id: TX-51.2
+    titulo: Envoltória de câmaras frigoríficas
+    situacao: aprovada
+    grau: D3
+    capitulos:
+      - Painéis sanduíche
+      - barreira de vapor do lado quente
+      - juntas
+      - pontes térmicas em fixações
+      - portas
+      - envelhecimento do isolamento
+    liga_com:
+      - TX-19.4
+      - TX-30.14
+    no_app:
+      - LAC-15
+  - id: TX-51.3
+    titulo: Ganhos solares e radiação em edificações
+    situacao: aprovada
+    grau: D3
+    capitulos:
+      - Temperatura sol-ar
+      - fator solar
+      - sombreamento
+      - cores e refletância de coberturas
+    liga_com:
+      - TX-43
+      - TX-14.9
+  - id: TX-51.4
+    titulo: Infiltração e estanqueidade ao ar
+    situacao: aprovada
+    grau: D3
+    capitulos:
+      - Ensaio de pressurização (ISO 9972)
+      - efeito chaminé
+      - infiltração por frestas e portas
+    liga_com:
+      - TX-12.7
+  - id: TX-51.5
+    titulo: Pisos frigoríficos e congelamento do solo
+    situacao: aprovada
+    grau: D3
+    capitulos:
+      - Levantamento por congelamento do solo (*frost heave*)
+      - aquecimento e ventilação sob o piso
+      - isolamento de pisos
+    ancoras:
+      - capítulo de construção de câmaras do ASHRAE Handbook Refrigeration (a confirmar número e edição)
+      - temperatura do solo (Kusuda-Achenbach, TX-43)
+    liga_com:
+      - TX-14.2
+      - TX-43
+  - id: TX-51.6
+    titulo: Estruturas e fundações de instalações frigoríficas
+    situacao: aprovada
+    grau: D3
+    capitulos:
+      - Cargas de equipamentos em coberturas
+      - vibração transmitida à estrutura
+      - bases de condensadoras e torres
+    liga_com:
+      - TX-18.4
+      - TX-21.1
+  - id: TX-51.7
+    titulo: Acústica de edificações
+    situacao: aprovada
+    grau: D3
+    capitulos:
+      - Isolamento do ruído de condensadoras e de casas de máquinas
+    liga_com:
+      - TX-18.3
+  - id: TX-51.8
+    titulo: Desempenho higrotérmico e patologias
+    situacao: aprovada
+    grau: D3
+    capitulos:
+      - Condensação superficial
+      - mofo
+      - gelo em painéis
+      - degradação por umidade
+    liga_com:
+      - TX-53.3
+  - id: TX-51.9
+    titulo: Normas de desempenho de edificações no Brasil
+    situacao: aprovada
+    grau: D3
+    capitulos:
+      - ABNT NBR 15220
+      - ABNT NBR 15575
+    liga_com:
+      - TX-49
+historico:
+  - versao: 1
+    data: 2026-12-17
+    por: Claude Code (gerado por tools/bcct/taxonomia.ts)
+    nota: "Gerado do docs/bcct/BCCT-09-TAXONOMIA-CIENTIFICA-ENCICLOPEDICA.md (versão 2.1). Situação “aprovada”: decisão P-01 do Júlio, 2026-12-09 (BCCT-00 §7), que aprovou as 58 disciplinas e as 542 subdisciplinas. O documento é a fonte do mapa; este arquivo é gerado, não editado à mão."

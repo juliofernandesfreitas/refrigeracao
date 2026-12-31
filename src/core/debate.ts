@@ -7,6 +7,7 @@ import type { Falha, Indicadores, Leituras } from './diagnostico';
 import { COMPRESSORES, nomePerfil, type Faixa, type Perfil } from './perfis';
 import { fluido as dadosFluido } from './saturacao';
 import { UNIDADES } from './unidades';
+import { CABECALHO_INDICE_IA, hipoteseParaIa } from './indiceHeuristico';
 import {
   CONFERENCIAS, LIMITES_DEBATE, conferencia, leituraDuvidosa, type Contestacao, type DiagnosticoContestado, type MensagemDebate,
 } from './contestacao';
@@ -73,10 +74,10 @@ export function contextoDoDebate({ perfil, l, d, ct, falha, relato, arEstimado }
   if (ind.length) linhas.push(`Indicadores: ${ind.map((k) => `${NOME[k]} ${d.indicadores[k]}`).join('; ')}.`);
   if (d.alertas.length) linhas.push(`Alertas: ${d.alertas.map((a) => a.texto).join(' ')}`);
 
-  linhas.push('', 'Hipóteses do app agora (nota de 0 a 100%):');
+  linhas.push('', CABECALHO_INDICE_IA);
   if (d.hipoteses.length === 0) linhas.push(d.normal ? '- Leituras dentro das faixas.' : '- Nenhuma falha da matriz explica.');
   d.hipoteses.forEach((h, i) => {
-    const partes = [`${i + 1}. ${h.falha.nome}: ${Math.round(h.pontuacao * 100)}%${h.confirmada ? ' (confirmada em campo)' : ''}`];
+    const partes = [hipoteseParaIa(i + 1, h.falha.nome, h.pontuacao, h.confirmada)];
     if (h.combinam.length) partes.push(`combina: ${h.combinam.map((k) => NOME[k]).join(', ')}`);
     if (h.contrariam.length) partes.push(`não combina: ${h.contrariam.map((k) => NOME[k]).join(', ')}`);
     linhas.push(`- ${partes.join('; ')}`);

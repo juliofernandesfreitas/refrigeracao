@@ -1,0 +1,188 @@
+# Gerado por tools/bcct/taxonomia.ts a partir do BCCT-09. Não editar à mão: mude o documento e regenere (npm run bcct:gerar).
+id: TX-12
+titulo: Mecânica dos fluidos
+versao: 1
+situacao: aprovada
+area: III
+nucleo: true
+prioridade: true
+grau: D4
+nos:
+  - id: TX-12.1
+    titulo: Estática dos fluidos e manometria
+    situacao: aprovada
+    grau: D4
+    capitulos:
+      - Pressão
+      - pressão absoluta, manométrica e diferencial
+      - manômetros de coluna e de Bourdon
+      - forças em superfícies
+      - empuxo
+    no_app:
+      - MET-003
+      - MET-004
+      - EQU-006
+      - ACH-10
+  - id: TX-12.2
+    titulo: Cinemática
+    situacao: aprovada
+    grau: D4
+    capitulos:
+      - Descrições de Lagrange e de Euler
+      - linhas de corrente e de trajetória
+      - vorticidade
+      - função de corrente
+  - id: TX-12.3
+    titulo: Equações de conservação
+    situacao: aprovada
+    grau: D4
+    capitulos:
+      - Continuidade
+      - quantidade de movimento (Navier-Stokes)
+      - energia
+      - formas integral e diferencial
+      - equação de Bernoulli e seus limites
+  - id: TX-12.4
+    titulo: Escoamento interno viscoso
+    situacao: aprovada
+    grau: D4
+    capitulos:
+      - Laminar (Hagen-Poiseuille)
+      - turbulento
+      - região de entrada
+      - diâmetro hidráulico
+      - microcanais
+    ancoras:
+      - equação de Darcy-Weisbach
+      - fator de atrito de Colebrook-White, Haaland e Churchill
+      - diagrama de Moody
+      - perdas localizadas por coeficiente K e por comprimento equivalente
+    no_app:
+      - LAC-10
+      - PQ-21
+  - id: TX-12.5
+    titulo: Camada limite
+    situacao: aprovada
+    grau: D4
+    capitulos:
+      - Teoria de Prandtl
+      - solução de Blasius
+      - separação
+      - camada limite térmica
+    liga_com:
+      - TX-14.4
+  - id: TX-12.6
+    titulo: Turbulência
+    situacao: aprovada
+    grau: D4
+    capitulos:
+      - Médias de Reynolds
+      - escalas de Kolmogorov
+      - intensidade turbulenta
+      - modelos de turbulência (detalhe em TX-17.3)
+  - id: TX-12.7
+    titulo: Escoamento externo, jatos e trocas por portas
+    situacao: aprovada
+    grau: D4
+    capitulos:
+      - Arrasto
+      - escoamento sobre cilindros e bancos de tubos
+      - jatos livres e de parede
+      - plumas
+      - cortinas de ar
+      - troca de ar por diferença de densidade em aberturas
+    ancoras:
+      - modelo de Gosney e Olama (1975)
+      - trabalhos de Fritzsche e Lilienblum e de Hendrix e colaboradores sobre portas de câmara (a confirmar)
+      - efeito Coandă
+    no_app:
+      - CTE-006
+      - CTE-007
+      - CTE-009
+      - CTE-010
+      - LAC-16
+      - PQ-13
+  - id: TX-12.8
+    titulo: Escoamento compressível
+    situacao: aprovada
+    grau: D4
+    capitulos:
+      - Número de Mach
+      - escoamento isentrópico
+      - bocais
+      - escoamento bloqueado em orifícios, válvulas e válvulas de alívio
+      - ondas de choque (ejetores)
+      - escoamentos de Fanno e de Rayleigh
+  - id: TX-12.9
+    titulo: Escoamento transiente
+    situacao: aprovada
+    grau: D4
+    capitulos:
+      - Golpe de aríete
+      - golpe de líquido em linhas de amônia
+      - pulsação de pressão de compressores alternativos
+    liga_com:
+      - TX-45.2
+      - TX-18.2
+  - id: TX-12.10
+    titulo: Turbomáquinas e ventiladores
+    situacao: aprovada
+    grau: D4
+    capitulos:
+      - Equação de Euler
+      - leis de semelhança (afinidade)
+      - curva do ventilador × curva do sistema
+      - ventiladores axiais e centrífugos
+      - bombas e cavitação (NPSH)
+      - compressores centrífugos
+    liga_com:
+      - TX-30.3
+      - TX-35.3
+  - id: TX-12.11
+    titulo: Meios porosos
+    situacao: aprovada
+    grau: D4
+    capitulos:
+      - Leis de Darcy e de Forchheimer
+      - filtros
+      - leitos de adsorção
+      - produto empilhado em câmaras
+  - id: TX-12.12
+    titulo: Escoamento de ar em ambientes
+    situacao: aprovada
+    grau: D4
+    capitulos:
+      - Distribuição de ar
+      - alcance de jatos
+      - estratificação térmica
+      - curto-circuito de ar
+    liga_com:
+      - TX-35.3
+      - TX-35.5
+      - TX-33.8
+      - TX-17.6
+  - id: TX-12.13
+    titulo: Reologia
+    situacao: aprovada
+    grau: D4
+    capitulos:
+      - Fluidos não newtonianos
+      - pasta de gelo
+      - alimentos fluidos
+      - óleo com refrigerante dissolvido
+  - id: TX-12.14
+    titulo: Medição de vazão e de velocidade
+    situacao: aprovada
+    grau: D4
+    capitulos:
+      - Tubo de Pitot
+      - placa de orifício
+      - anemômetros de fio quente e de hélice
+      - medidores Coriolis
+    liga_com:
+      - TX-28
+historico:
+  - versao: 1
+    data: 2026-12-17
+    por: Claude Code (gerado por tools/bcct/taxonomia.ts)
+    nota: "Gerado do docs/bcct/BCCT-09-TAXONOMIA-CIENTIFICA-ENCICLOPEDICA.md (versão 2.1). Situação “aprovada”: decisão P-01 do Júlio, 2026-12-09 (BCCT-00 §7), que aprovou as 58 disciplinas e as 542 subdisciplinas. O documento é a fonte do mapa; este arquivo é gerado, não editado à mão."

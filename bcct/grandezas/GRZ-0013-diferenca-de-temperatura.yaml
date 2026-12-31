@@ -1,0 +1,27 @@
+id: GRZ-0013
+tipo: grandeza
+titulo: "Diferença de temperatura"
+versao: 1
+situacao: Analisada
+natureza: consolidado
+revisao: R0
+estado:
+  conteudo: E2
+  validacao: VC0
+  autorizacao: A0
+no_principal: TX-27.1
+nos_secundarios: [TX-01.7]
+simbolo: DT
+especie: diferenca-de-temperatura
+dimensao:
+  temperatura_termodinamica: 1
+unidade_si: "K"
+fontes:
+  - ref: BIPM-SI-2019
+    local: "diferença ou intervalo de temperatura em kelvins ou graus Celsius, com o mesmo valor numérico, p. 129; cuidado com temperatura × diferença de temperatura, §2.3.4, p. 136"
+notas: "Diferença entre duas temperaturas. Superaquecimento, subresfriamento e variação de temperatura do ar são diferenças de temperatura, cada uma com os seus dois pontos: a GRZ dá a grandeza, e quais são os pontos é o documento que diz. O SI admite o grau Celsius para diferenças; aqui só o K é aceito, por convenção do repositório, para não somar 273,15 por engano. Não é a temperatura termodinâmica (GRZ-0002), embora tenha a mesma dimensão."
+historico:
+  - versao: 1
+    data: "2026-12-25"
+    por: Claude Code
+    nota: "Criada na Fase 2 da etapa R (RSV-0080), com a fonte aberta. Necessária aos eixos da PQ-03."

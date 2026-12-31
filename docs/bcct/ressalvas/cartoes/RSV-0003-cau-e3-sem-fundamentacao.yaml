@@ -1,0 +1,51 @@
+# Quadro de Ressalvas Científicas e Técnicas (BCCT-15). Cartão permanente: edite à mão, mantenha o histórico e
+# regenere o quadro com npm run bcct:gerar. Esquema: docs/bcct/ressalvas/ressalva.schema.json
+id: RSV-0003
+titulo: ACH-J03 · CAU em E3 sem fundamentação
+ids_relacionados:
+- ACH-J03
+origem:
+  fonte: Auditoria externa da etapa J (ChatGPT), recuperada da conversa; consolidação curta, não a reprodução das sondas originais
+  data: a confirmar
+  etapa: J
+  procedencia: conversa recuperada
+categoria: ciência
+prioridade: alta
+prioridade_origem: decisão do Júlio
+estado: A confirmar
+programa: Fase 1 (registro e ferramentas)
+descricao: Relação causal (CAU) pode chegar a E3 sem fundamentação, fontes, evidências, limites e condições de causalidade.
+impacto: Causalidade apresentada como estabelecida sem base, com risco para regras de diagnóstico que a usem.
+condicoes: CAU em E3 sem evidências a favor e contra, mecanismo, condições de validade ou limites.
+evidencias:
+- tipo: conversa
+  local: BCCT-Quadro-de-Ressalvas.md, rev. 01 (23/12/2026) §2
+- tipo: documento
+  local: docs/bcct/BCCT-14-RELATORIO-DA-FASE-1.md §6.3
+  nota: os sete IDs não estavam no repositório até a etapa L
+- tipo: pacote
+  local: 'BCCT-AUDITORIA-FINAL-K-PLUS.zip: 01-RELATORIO-DA-AUDITORIA.md §0, item 3'
+  nota: a auditoria final da K+ não encontrou os IDs
+- tipo: codigo
+  local: tools/bcct/compilador.ts
+  nota: 'indício de mecanismo relacionado (não é reverificação): aviso ''cau-sem-evidencia-contra'' do compilador; as CAU reais estão em E1 (bcct/causais/)'
+criterio_de_encerramento: Conferir fundamentação, fontes, evidências, limites e condições; repetir o cenário original e registrar o resultado. Não atribuir solução sem repetir os cenários originais.
+proxima_acao: Obter as sondas originais da auditoria da J e reexecutá-las contra o compilador atual (depende de autorização).
+etapa_prevista: a definir pelo Júlio
+responsavel: Júlio (envio das sondas originais e autorização); execução a definir
+dependencias: []
+verificacao:
+  computacional: nenhuma específica
+  validacao_empirica: nenhuma
+  revisao_humana: nenhuma (R0)
+  autorizacao_uso: não se aplica
+  reverificacao: nenhuma registrada
+limitacoes_residuais: []
+historico:
+- data: '2026-12-23'
+  evento: Cartão criado na abertura do Quadro de Ressalvas, a partir do BCCT-Quadro-de-Ressalvas.md, rev. 01 (23/12/2026), conferido no repositório.
+  estado: A confirmar
+- data: '2026-12-23'
+  evento: Prioridade proposta na criação do quadro aprovada pelo Júlio, junto com o quadro. O estado não mudou.
+  estado: A confirmar
+atualizado: '2026-12-23'

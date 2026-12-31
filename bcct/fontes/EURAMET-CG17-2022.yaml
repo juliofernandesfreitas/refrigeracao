@@ -1,0 +1,28 @@
+id: EURAMET-CG17-2022
+tipo: norma
+titulo: "Guidelines on the Calibration of Electromechanical and Mechanical Manometers"
+edicao: "EURAMET Calibration Guide No. 17, Version 4.1 (09/2022), identificador I-CAL-GUI-017/v4.1/2022/09; 46 páginas no PDF"
+autor_ou_editor: "EURAMET e.V., Technical Committee for Mass and Related Quantities (W. Sabuga, O. Ott, Y. Durgut, J. Šetina, P. Otal, N. Medina, A. Altintas)"
+ano: 2022
+identificadores:
+  url: "https://www.euramet.org/download?tx_eurametfiles_download%5Baction%5D=download&tx_eurametfiles_download%5Bcontroller%5D=File&tx_eurametfiles_download%5Bfiles%5D=37681&tx_eurametfiles_download%5Bidentifier%5D=%252Fdocs%252FPublications%252Fcalguides%252FI-CAL-GUI-017_Calibration_Guideline_No._17_web.pdf&cHash=9bc897cc2a061f86b88891d775fba0e5"
+acesso: direto
+acesso_nota: "PDF baixado do portal oficial da EURAMET e conferido em 2026-12-25. Conferidos: §1 escopo cobrindo pressão absoluta, pressão manométrica positiva e negativa e pressão diferencial, p. 2 (p. 7 do PDF); §3 definição de pressão de linha (line pressure) como pressão estática de referência para pressões diferenciais, p. 2 (p. 7 do PDF); §5.3.2.1–5.3.2.3 montagens para pressão manométrica positiva, pressão absoluta e manométrica negativa (incluindo obtenção da pressão absoluta pela soma da pressão manométrica com a pressão barométrica) e pressão diferencial em meios gasosos, pp. 6–8 (pp. 11–13 do PDF)."
+hash_original: a8c9c6d561f1ef365c5da2ade1b484bf60ae09034e0ca6e844e881364400e457
+nivel_F: F4
+licenca: "Guia de calibração publicado pela EURAMET com acesso aberto para referência técnica. Citar e parafrasear; não reproduzir tabelas ou seções."
+avaliacao:
+  metodologia: "Guia técnico da organização regional de metrologia europeia (EURAMET TC-M) para calibração de manômetros mecânicos e eletromecânicos."
+  qualidade_da_evidencia: "Referência metrológica internacional amplamente adotada por laboratórios acreditados e institutos nacionais de metrologia."
+  dominio: "Calibração de manômetros de pressão absoluta, manométrica (positiva e negativa) e diferencial, em meios gasosos e hidráulicos."
+  condicoes_experimentais: "Guia metrológico de calibração."
+  aplicabilidade: "Estabelece a relação aditiva entre pressão absoluta, pressão manométrica e pressão barométrica (§5.3.2.2, p. 7) e define a pressão de linha de referência para pressão diferencial (§3, p. 2; §5.3.2.3, pp. 7–8)."
+  atualidade: "Versão 4.1 de setembro de 2022, vigente."
+  independencia: "Independente do app."
+situacao: vigente
+versao: 1
+historico:
+  - versao: 1
+    data: "2026-12-25"
+    por: "Antigravity (R-B)"
+    nota: "Registrada na etapa R, fase 2 (tarefa F2-RB-1, parte 2), para pressão manométrica e diferença de pressão (RSV-0080)."

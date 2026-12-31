@@ -1,0 +1,25 @@
+{
+  "$comment": "Vocabulário fechado de relações do BCCT-12 §4.3, na mesma ordem da tabela. origem e alvo só aparecem onde o documento os define; ITEM = item de aplicação (BCCT-04 §1.1), FONTE = chave de fonte. As inversas e as relações geradas são do compilador (etapa K). Teste: tests/bcct/esquemas.test.ts.",
+  "relacoes": [
+    { "nome": "e_um", "inversa": "generaliza" },
+    { "nome": "parte_de", "inversa": "tem_parte" },
+    { "nome": "depende_de", "inversa": "base_de" },
+    { "nome": "deriva_de", "inversa": "origina" },
+    { "nome": "caso_particular_de", "inversa": "generaliza_caso" },
+    { "nome": "aproxima", "inversa": "aproximada_por" },
+    { "nome": "alternativa_a", "simetrica": true },
+    { "nome": "substitui", "inversa": "substituida_por" },
+    { "nome": "contradiz", "simetrica": true },
+    { "nome": "confirma", "inversa": "confirmada_por" },
+    { "nome": "usa_grandeza", "inversa": "usada_em", "origem": ["EQ", "MOD"], "alvo": ["GRZ"] },
+    { "nome": "valida", "inversa": "validada_por", "origem": ["CV"] },
+    { "nome": "verifica", "inversa": "verificada_por", "origem": ["CV"] },
+    { "nome": "implementado_em", "gerada": true },
+    { "nome": "testado_por", "gerada": true },
+    { "nome": "usado_por", "inversa": "usa", "alvo": ["FUN", "ITEM"] },
+    { "nome": "cita", "inversa": "citada_por", "alvo": ["FONTE"] },
+    { "nome": "mede", "inversa": "medida_por", "alvo": ["GRZ"] },
+    { "nome": "causa", "inversa": "causada_por" },
+    { "nome": "indica", "inversa": "indicada_por" }
+  ]
+}

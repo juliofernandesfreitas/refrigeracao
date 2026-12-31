@@ -1,0 +1,85 @@
+# Quadro de Ressalvas Científicas e Técnicas (BCCT-15). Cartão permanente: edite à mão, mantenha o histórico e
+# regenere o quadro com npm run bcct:gerar. Esquema: docs/bcct/ressalvas/ressalva.schema.json
+id: RSV-0040
+titulo: AL-03 / ACH-27 · Índice heurístico apresentado como porcentagem
+ids_relacionados:
+- ACH-27
+- AL-03
+- DIA-008
+- DIA-011
+- IA-003
+origem:
+  fonte: Alerta AL-03 do Observatório (etapa L), registrado como ACH-27 pelo Júlio
+  data: '2026-12-23'
+  etapa: L
+  procedencia: repositório
+categoria: interface
+prioridade: alta
+prioridade_origem: decisão do Júlio
+estado: Corrigida — aguardando reverificação
+programa: App
+descricao: A pontuação heurística aparecia como porcentagem na tela do diagnóstico, na folha Contestar e no contexto da IA; o domínio real é [−1, +1].
+impacto: Índice não calibrado lido como probabilidade, taxa de acerto ou confiança; índice negativo virava “−56%” com barra vazia.
+condicoes: Código do app até 64f27f2.
+evidencias:
+- tipo: documento
+  local: docs/bcct/BCCT-14-RELATORIO-DA-FASE-1.md §6.10
+- tipo: documento
+  local: docs/bcct/BCCT-01-AUDITORIA-CIENTIFICA.md
+  nota: ACH-27
+- tipo: codigo
+  local: src/core/indiceHeuristico.ts
+- tipo: teste
+  local: tests/indice-heuristico.test.ts
+- tipo: pacote
+  local: 'BCCT-ACH-27.zip: 1-leia-primeiro/telas/'
+  nota: fotos antes e depois
+- tipo: pacote
+  local: 'BCCT-ETAPA-L.zip: 6-evidencias/ach-27/'
+  nota: testes e varredura antes e depois
+correcao:
+  commits:
+  - 825387d
+  pr: 95
+  testes:
+  - tests/indice-heuristico.test.ts
+  - tests/bcct/observatorio.test.ts
+  resultado: '5 testes de tela e IA falhavam no código antigo e passam no novo; varredura nova: 5 ocorrências em 64f27f2, 0 depois; impressão digital do motor igual (221.078 hipóteses e 1.566 contestações).'
+criterio_de_encerramento: Reverificação registrada por revisão humana da tela; a correção de apresentação não encerra a calibração (cartão do ACH-17).
+proxima_acao: Aguardar aprovação do Júlio e reverificação humana.
+etapa_prevista: reverificação a definir
+responsavel: Júlio
+dependencias: []
+verificacao:
+  computacional: tests/indice-heuristico.test.ts passa na suíte de 2026-12-23
+  validacao_empirica: nenhuma
+  revisao_humana: nenhuma (R0)
+  autorizacao_uso: não se aplica
+  reverificacao: nenhuma registrada
+  conferencia_externa: 'Auditoria por IA (ChatGPT) do pacote ACH-27: integridade, patches, telas e testes isolados. Não conta como reverificação (IA não valida).'
+limitacoes_residuais:
+- texto: Calibração não feita
+  cartao: RSV-0046
+- texto: Varredura textual
+  cartao: RSV-0043
+- texto: Renderização fora do npm test
+  cartao: RSV-0044
+- texto: Título “Diagnóstico provável” (trocado em 2026-12-23, à espera de reverificação)
+  cartao: RSV-0045
+historico:
+- data: '2026-12-23'
+  evento: Registrado como ACH-27 (commit 64f27f2).
+  estado: Aberta
+- data: '2026-12-23'
+  evento: 'Correção aprovada pelo Júlio e feita (commit 825387d, PR #95).'
+  estado: Corrigida — aguardando reverificação
+- data: '2026-12-23'
+  evento: Cartão criado na abertura do Quadro de Ressalvas, a partir do BCCT-Quadro-de-Ressalvas.md, rev. 01 (23/12/2026), conferido no repositório.
+  estado: Corrigida — aguardando reverificação
+- data: '2026-12-23'
+  evento: Prioridade proposta na criação do quadro aprovada pelo Júlio, junto com o quadro. O estado não mudou.
+  estado: Corrigida — aguardando reverificação
+- data: '2026-12-23'
+  evento: 'O título citado nas limitações residuais foi trocado (RSV-0045). O estado deste cartão não mudou.'
+  estado: Corrigida — aguardando reverificação
+atualizado: '2026-12-23'

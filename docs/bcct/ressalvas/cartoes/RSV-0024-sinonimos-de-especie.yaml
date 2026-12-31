@@ -1,0 +1,61 @@
+# Quadro de Ressalvas Científicas e Técnicas (BCCT-15). Cartão permanente: edite à mão, mantenha o histórico e
+# regenere o quadro com npm run bcct:gerar. Esquema: docs/bcct/ressalvas/ressalva.schema.json
+id: RSV-0024
+titulo: AF-03 · Sinônimos escapavam das regras de espécie
+ids_relacionados:
+- AF-03
+- KP-02
+origem:
+  fonte: Auditoria final da K+ (autoverificação por IA, pacote BCCT-AUDITORIA-FINAL-K-PLUS.zip)
+  data: '2026-12-17'
+  etapa: K+ final
+  procedencia: repositório
+categoria: metrologia
+prioridade: média
+prioridade_origem: decisão do Júlio
+estado: Corrigida — aguardando reverificação
+programa: Fase 1 (registro e ferramentas)
+descricao: 'Vocabulário de espécie aberto: “torque” com joule era aceito.'
+impacto: Evidência de verificação ou cobertura inflada pelo defeito.
+condicoes: Compilador do commit 1530c7c.
+evidencias:
+- tipo: documento
+  local: docs/bcct/BCCT-14-RELATORIO-DA-FASE-1.md §6.2
+  nota: AF-03
+- tipo: pacote
+  local: 'BCCT-AUDITORIA-FINAL-K-PLUS.zip: 01-RELATORIO-DA-AUDITORIA.md'
+  nota: AF-03
+- tipo: teste
+  local: tests/bcct/correcoes-l.test.ts
+  nota: describe com AF-03
+correcao:
+  commits:
+  - dc8cc5e
+  pr: 95
+  testes:
+  - tests/bcct/correcoes-l.test.ts
+  resultado: Vocabulário controlado com sinônimos. O teste falhava contra o compilador de 1530c7c e passa depois (BCCT-14 §6.2); continua passando na suíte de 2026-12-23.
+criterio_de_encerramento: Reverificação registrada por revisor humano ou procedimento independente aprovado pelo Júlio.
+proxima_acao: Aguardar reverificação; manter o teste de regressão.
+etapa_prevista: reverificação a definir
+responsavel: Júlio (decisão); execução a definir
+dependencias: []
+verificacao:
+  computacional: tests/bcct/correcoes-l.test.ts (AF-03) passa na suíte de 2026-12-23
+  validacao_empirica: nenhuma
+  revisao_humana: nenhuma (R0)
+  autorizacao_uso: não se aplica
+  reverificacao: nenhuma registrada
+limitacoes_residuais:
+- texto: Espécies novas exigem manutenção do vocabulário
+historico:
+- data: '2026-12-17'
+  evento: Corrigido na etapa L (commit dc8cc5e), com teste que falhava antes.
+  estado: Corrigida — aguardando reverificação
+- data: '2026-12-23'
+  evento: Cartão criado na abertura do Quadro de Ressalvas, a partir do BCCT-Quadro-de-Ressalvas.md, rev. 01 (23/12/2026), conferido no repositório.
+  estado: Corrigida — aguardando reverificação
+- data: '2026-12-23'
+  evento: Prioridade proposta na criação do quadro aprovada pelo Júlio, junto com o quadro. O estado não mudou.
+  estado: Corrigida — aguardando reverificação
+atualizado: '2026-12-23'

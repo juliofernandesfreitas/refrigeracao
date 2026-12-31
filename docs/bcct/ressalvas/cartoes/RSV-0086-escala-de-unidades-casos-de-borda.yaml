@@ -1,0 +1,60 @@
+# Quadro de Ressalvas Científicas e Técnicas (BCCT-15). Cartão permanente: edite à mão, mantenha o histórico e
+# regenere o quadro com npm run bcct:gerar. Esquema: docs/bcct/ressalvas/ressalva.schema.json
+id: RSV-0086
+titulo: 'Comparação de unidades recusa pares corretos (A6 e A7)'
+ids_relacionados: [A6, A7]
+origem:
+  fonte: 'Checagem da R-B sobre os contratos 0.2 (commit 981cdfb)'
+  data: '2026-12-25'
+  etapa: R
+  procedencia: repositório
+categoria: metrologia
+prioridade: média
+prioridade_origem: proposta na abertura do cartão
+estado: Corrigida — aguardando reverificação
+programa: Fase 1 (registro e ferramentas)
+descricao: 'A6: g/cm3 com kg/L é recusado por arredondamento de ponto flutuante. A7: K com °C é recusado quando a grandeza não tem GRZ, embora passe com GRZ-0002.'
+impacto: 'Documento correto é recusado. Nenhum erro de escala passa por esta causa.'
+condicoes: 'C4 com unidade composta escrita de dois jeitos, ou temperatura sem GRZ.'
+evidencias:
+- tipo: teste
+  local: tests/bcct/adversariais-r/contratos.test.ts
+  nota: 'A6 e A7; it.fails até a versão 0.2'
+- tipo: codigo
+  local: tools/bcct/bancada/medidas.ts
+  nota: 'mesmaEscala e problemaDaUnidade'
+- tipo: documento
+  local: docs/bcct/coordenacao/revisoes/F1-checagem-n1-n7-por-r-b.md
+  nota: 'seção 4'
+correcao:
+  commits:
+  - '71e4bc2'
+  pr: 160
+  testes:
+  - tests/bcct/bancada/casos-de-borda-a1-a7.test.ts
+  - tests/bcct/adversariais-r/contratos.test.ts
+  resultado: 'A6: escala comparada com tolerância relativa de 1e-12. A7: leitura em °C aceita quando o nome indica valor de temperatura.'
+criterio_de_encerramento: 'Comparação com tolerância relativa e °C aceito na leitura de temperatura sem GRZ, com teste.'
+proxima_acao: 'Reverificação humana ou procedimento independente aprovado pelo Júlio.'
+etapa_prevista: 'Início da Fase 2 da etapa R, se o Júlio a liberar'
+responsavel: Júlio (decisão)
+dependencias: []
+verificacao:
+  computacional: 'testes passam na branch de integração; conferência da R-B em docs/bcct/coordenacao/revisoes/F2-conferencia-0.3-por-r-b.md'
+  validacao_empirica: nenhuma
+  revisao_humana: nenhuma (R0)
+  autorizacao_uso: não se aplica
+  reverificacao: nenhuma registrada
+limitacoes_residuais:
+- texto: 'A distinção entre valor e diferença de temperatura pelo nome ainda erra nos dois sentidos: RSV-0089.'
+historico:
+- data: '2026-12-25'
+  evento: Aberto no aceite dos contratos 0.2 (Fase 1 da etapa R).
+  estado: Aberta
+- data: '2026-12-25'
+  evento: 'Fase 2 aberta pelo Júlio. Correção proposta no PR 160 (contratos 0.3), à espera da conferência da R-B.'
+  estado: Em correção
+- data: '2026-12-25'
+  evento: 'Contratos 0.3 conferidos pela R-B (parecer “aceitar”), aceitos pelo Júlio e integrados.'
+  estado: Corrigida — aguardando reverificação
+atualizado: '2026-12-25'
