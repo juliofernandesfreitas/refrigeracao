@@ -21,3 +21,10 @@ exports.abrir = async (b, porta, { tema = 'modos', modos = {}, luz = 'claro', vi
   if (safe) await p.evaluate(([a, z]) => { document.documentElement.style.setProperty('--st', `${a}px`); document.documentElement.style.setProperty('--sb', `${z}px`); }, safe);
   return p;
 };
+/** Raízes da página: o documento e as telas isoladas (a do modo e as duas pontas da moldura). */
+exports.RAIZES = `const raizes = () => [document, ...[...document.querySelectorAll('.modos-tela,.moldura')].map((e) => e.shadowRoot).filter(Boolean)], acha = (s) => { for (const r of raizes()) { const e = r.querySelector(s); if (e) return e; } return null; }, todos = (s) => raizes().flatMap((r) => [...r.querySelectorAll(s)]);`;
+/** Vai a qualquer função pela busca do próprio modo, de onde a pessoa estiver. */
+exports.irPara = async (p, nome) => {
+  await p.evaluate(`(async () => { ${exports.RAIZES} const b = acha('.a-bt') ?? acha('.d-centro1') ?? acha('.e-busca') ?? todos('.nv2 button,.c-rail button').find((x) => /Funções/.test(x.textContent)); if (b) b.click(); else { acha('.cb-volta')?.click(); await new Promise((k) => setTimeout(k, 250)); (acha('.a-bt') ?? acha('.d-centro1')).click(); } for (let i = 0; i < 40; i++) { const x = todos('.fo-item').find((y) => y.textContent === ${JSON.stringify(nome)}); if (x) { x.click(); return; } await new Promise((k) => setTimeout(k, 50)); } throw new Error('função não encontrada: ' + ${JSON.stringify(nome)}); })()`);
+  await p.waitForTimeout(450);
+};

@@ -42,7 +42,7 @@ const TROCAS: readonly [string, string][] = [
   ['Ver o Diagnóstico', 'Ver as leituras'],
 ];
 
-export const noManifold = (): boolean => typeof document !== 'undefined' && document.documentElement.dataset.visual === 'manifold';
+export const noManifold = (): boolean => typeof document !== 'undefined' && /^(manifold|modos)$/.test(document.documentElement.dataset.visual ?? '');
 
 /** O texto com os caminhos do tema em uso. */
 export function comCaminho(texto: string, manifold = noManifold()): string {

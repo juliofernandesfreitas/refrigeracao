@@ -1,4 +1,5 @@
 /** Tema Manifold › Serviços › Histórico: atendimentos salvos e gravações dos instrumentos na mesma lista. */
+import { cls } from '../comp/familia';
 import { useMemo, useState } from 'preact/hooks';
 import { duracaoS, fmtDuracao, instrumentosDa, type Gravacao } from '../../core/gravacao';
 import { fluido } from '../../core/saturacao';
@@ -35,7 +36,7 @@ export function HistoricoManifold({ atendimentos, cfg, telaOcupada, aoContinuar,
       {atual && <Lista><Linha icone="grafico" titulo="Gravando agora" sub={`Desde ${hora(atual.inicio)}. Toque para ver gráficos e tabela`} aoTocar={verGravacaoAtual} /></Lista>}
       {!carregada && itens.length === 0 && <p class="nota">Carregando o histórico…</p>}
       {carregada && itens.length === 0 && !atual && (
-        <div class="mf-vazio">
+        <div class={cls('mf-vazio')}>
           <h2>Nada salvo ainda</h2>
           <p>Salve um atendimento em Medir, ou conecte o manifold ou o vacuômetro: a gravação aparece aqui sozinha.</p>
         </div>

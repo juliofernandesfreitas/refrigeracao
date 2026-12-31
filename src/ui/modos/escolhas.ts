@@ -47,7 +47,7 @@ export const escolhasDosModos = (): Escolhas => atual;
 /** Marca o <html> com o modo e a identidade, para as telas comuns (Medir, Ferramentas…) usarem as mesmas cores. */
 export function marcarModo(ligado: boolean): void {
   const r = document.documentElement;
-  if (ligado) { r.dataset.modos = atual.modo; r.dataset.identidade = atual.identidade; } else { delete r.dataset.modos; delete r.dataset.identidade; }
+  if (ligado) { r.dataset.modos = atual.modo; r.dataset.identidade = atual.identidade; r.dataset.versao = versaoAtual(atual); } else { delete r.dataset.modos; delete r.dataset.identidade; delete r.dataset.versao; }
 }
 export function escolher(m: Partial<Escolhas>): void {
   atual = { ...atual, ...m };

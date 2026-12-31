@@ -37,55 +37,73 @@ function Grupo({ cor, titulo, children }: { cor: 'medicao' | 'causa' | 'aparelho
   );
 }
 
-export function AjustesManifold({ hud, cfg, set, prefs, setPrefs, equipamento, avisoAtualizacao, relatos, abrir, abrirEquipamento, abrirRelato }: {
-  hud: Hud | null; cfg: Config; set: (m: Partial<Config>) => void; prefs: Preferencias; setPrefs: (m: Partial<Preferencias>) => void;
+export interface PropsAjustes {
+  cfg: Config; set: (m: Partial<Config>) => void; prefs: Preferencias; setPrefs: (m: Partial<Preferencias>) => void;
   equipamento: string; avisoAtualizacao: boolean; relatos: { fila: number; total: number };
   abrir: (t: Tela) => void; abrirEquipamento: () => void; abrirRelato: () => void;
-}) {
+}
+export type ItemAjuste = { icone: NomeIcone; titulo: string; sub?: string } & ({ valor?: string; aviso?: boolean; aoTocar: () => void } | { ligada: boolean; aoMudar: (v: boolean) => void });
+export type AssuntoAjuste = 'medicao' | 'causa' | 'aparelhos' | 'app';
+export interface GrupoAjustes { cor: AssuntoAjuste; titulo: string; /** Vazio em 'causa': o assunto é o seletor de diagnóstico. */ itens: ItemAjuste[] }
+
+/** Todos os ajustes, na ordem, com o que cada um mostra e faz. O Manifold, a Central e os modos desenham a partir daqui. */
+export function useAjustes({ cfg, set, prefs, setPrefs, equipamento, avisoAtualizacao, relatos, abrir, abrirEquipamento, abrirRelato }: PropsAjustes): { grupos: GrupoAjustes[]; folha: ComponentChildren } {
   const [escolha, setEscolha] = useState<ItemEscolha | null>(null);
   const { automatica } = useGravacoes();
   const atualizacao = useAtualizacao();
   const [teste, setTeste] = useModoTeste();
   const [luz] = useLuz();
-  const ic = (nome: NomeIcone) => (hud ? nome : undefined);
+  const grupos: GrupoAjustes[] = [
+    { cor: 'medicao', titulo: 'Medição', itens: [
+      { icone: 'local', titulo: 'Equipamento e local', sub: equipamento, aoTocar: abrirEquipamento },
+      { icone: 'medir', titulo: 'Unidade de pressão', valor: UNIDADES.find((u) => u.id === cfg.unidade)!.rotulo, aoTocar: () => setEscolha('unidade') },
+      { icone: 'montanha', titulo: 'Altitude', valor: `${cfg.altitude || '0'} m`, aoTocar: () => setEscolha('altitude') },
+      { icone: 'faixas', titulo: TITULOS_TELAS.faixas, sub: 'O que conta como baixo, normal e alto', aoTocar: () => abrir('faixas') },
+    ] },
+    { cor: 'causa', titulo: 'Quando o app sugere a causa', itens: [] },
+    { cor: 'aparelhos', titulo: 'Aparelhos', itens: [
+      { icone: 'instrumentos', titulo: TITULOS_TELAS.instrumentos, sub: 'Conectar e desconectar manifold, vacuômetro, alicate e relógio', aoTocar: () => abrir('instrumentos') },
+      { icone: 'gravar', titulo: 'Gravar sozinho', sub: 'Começa quando o manifold ou o vacuômetro conecta', ligada: automatica, aoMudar: ligarGravacaoAutomatica },
+      { icone: 'relogio', titulo: TITULOS_TELAS.relogio, aoTocar: () => abrir('relogio') },
+      { icone: 'transmitir', titulo: TITULOS_TELAS.transmissao, sub: 'Acompanhar de outro celular, pela internet', aoTocar: () => abrir('transmissao') },
+      { icone: 'camera', titulo: TITULOS_TELAS.foto, aoTocar: () => abrir('foto') },
+      { icone: 'bluetooth', titulo: TITULOS_TELAS.bluetooth, sub: 'Para ensinar um aparelho novo ao app', aoTocar: () => abrir('bluetooth') },
+    ] },
+    { cor: 'app', titulo: 'App', itens: [
+      { icone: 'paleta', titulo: SUBTELAS.aparencia, sub: 'Trocar o tema, claro ou escuro', valor: LUZES.find((l) => l.id === luz)?.nome, aoTocar: () => abrir('aparencia') },
+      { icone: 'atualizar', titulo: SUBTELAS.atualizacoes, sub: atualizacao.automatica ? 'Atualiza sozinho' : 'Só quando você mandar', aviso: avisoAtualizacao, aoTocar: () => abrir('atualizacoes') },
+      { icone: 'dados', titulo: SUBTELAS.dados, sub: 'Guardar ou passar para outro celular', aoTocar: () => abrir('dados') },
+      { icone: 'ajuda', titulo: SUBTELAS.ajuda, aoTocar: () => abrir('ajuda') },
+      { icone: 'balao', titulo: 'Relatar problema ou ideia', aoTocar: abrirRelato },
+      ...(relatos.total > 0 ? [{ icone: 'enviar' as const, titulo: SUBTELAS.relatos, valor: relatos.fila > 0 ? `${relatos.fila} para enviar` : 'tudo enviado', aviso: relatos.fila > 0, aoTocar: () => abrir('relatos') }] : []),
+      { icone: 'frasco', titulo: 'Modo de teste', sub: 'Instrumentos de mentira, para treinar. Desligue para usar os de verdade', ligada: teste, aoMudar: setTeste },
+      { icone: 'info', titulo: SUBTELAS.sobre, aoTocar: () => abrir('sobre') },
+    ] },
+  ];
+  const folha = (
+    <Folha aberta={escolha !== null} titulo={escolha ? TITULO_ESCOLHA[escolha] : ''} aoFechar={() => setEscolha(null)}>
+      {escolha && <EscolhaDoCabecalho item={escolha} cfg={cfg} set={set} prefs={prefs} setPrefs={setPrefs} aoFechar={() => setEscolha(null)} aoVerTudo={() => { setEscolha(null); abrirEquipamento(); }} />}
+    </Folha>
+  );
+  return { grupos, folha };
+}
+
+export function AjustesManifold({ hud, ...p }: PropsAjustes & { hud: Hud | null }) {
+  const { grupos, folha } = useAjustes(p);
   return (
     <>
-      <Grupo cor="medicao" titulo="Medição">
-        <Lista>
-          <Linha icone={ic('local')} titulo="Equipamento e local" sub={equipamento} aoTocar={abrirEquipamento} />
-          <Linha icone={ic('medir')} titulo="Unidade de pressão" valor={UNIDADES.find((u) => u.id === cfg.unidade)!.rotulo} aoTocar={() => setEscolha('unidade')} />
-          <Linha icone={ic('montanha')} titulo="Altitude" valor={`${cfg.altitude || '0'} m`} aoTocar={() => setEscolha('altitude')} />
-          <Linha icone={ic('faixas')} titulo={TITULOS_TELAS.faixas} sub="O que conta como baixo, normal e alto" aoTocar={() => abrir('faixas')} />
-        </Lista>
-      </Grupo>
-      <Grupo cor="causa" titulo="Quando o app sugere a causa">
-        <SeletorModoDiagnostico />
-      </Grupo>
-      <Grupo cor="aparelhos" titulo="Aparelhos">
-        <Lista>
-          <Linha icone={ic('instrumentos')} titulo={TITULOS_TELAS.instrumentos} sub="Conectar e desconectar manifold, vacuômetro, alicate e relógio" aoTocar={() => abrir('instrumentos')} />
-          <LinhaChave icone={ic('gravar')} titulo="Gravar sozinho" sub="Começa quando o manifold ou o vacuômetro conecta" ligada={automatica} aoMudar={ligarGravacaoAutomatica} />
-          <Linha icone={ic('relogio')} titulo={TITULOS_TELAS.relogio} aoTocar={() => abrir('relogio')} />
-          <Linha icone={ic('transmitir')} titulo={TITULOS_TELAS.transmissao} sub="Acompanhar de outro celular, pela internet" aoTocar={() => abrir('transmissao')} />
-          <Linha icone={ic('camera')} titulo={TITULOS_TELAS.foto} aoTocar={() => abrir('foto')} />
-          <Linha icone={ic('bluetooth')} titulo={TITULOS_TELAS.bluetooth} sub="Para ensinar um aparelho novo ao app" aoTocar={() => abrir('bluetooth')} />
-        </Lista>
-      </Grupo>
-      <Grupo cor="app" titulo="App">
-        <Lista>
-          <Linha icone={ic('paleta')} titulo={SUBTELAS.aparencia} sub="Trocar o tema, claro ou escuro" valor={LUZES.find((l) => l.id === luz)?.nome} aoTocar={() => abrir('aparencia')} />
-          <Linha icone={ic('atualizar')} titulo={SUBTELAS.atualizacoes} sub={atualizacao.automatica ? 'Atualiza sozinho' : 'Só quando você mandar'} aviso={avisoAtualizacao} aoTocar={() => abrir('atualizacoes')} />
-          <Linha icone={ic('dados')} titulo={SUBTELAS.dados} sub="Guardar ou passar para outro celular" aoTocar={() => abrir('dados')} />
-          <Linha icone={ic('ajuda')} titulo={SUBTELAS.ajuda} aoTocar={() => abrir('ajuda')} />
-          <Linha icone={ic('balao')} titulo="Relatar problema ou ideia" aoTocar={abrirRelato} />
-          {relatos.total > 0 && <Linha icone={ic('enviar')} titulo={SUBTELAS.relatos} valor={relatos.fila > 0 ? `${relatos.fila} para enviar` : 'tudo enviado'} aviso={relatos.fila > 0} aoTocar={() => abrir('relatos')} />}
-          <LinhaChave icone={ic('frasco')} titulo="Modo de teste" sub="Instrumentos de mentira, para treinar. Desligue para usar os de verdade" ligada={teste} aoMudar={setTeste} />
-          <Linha icone={ic('info')} titulo={SUBTELAS.sobre} aoTocar={() => abrir('sobre')} />
-        </Lista>
-      </Grupo>
-      <Folha aberta={escolha !== null} titulo={escolha ? TITULO_ESCOLHA[escolha] : ''} aoFechar={() => setEscolha(null)}>
-        {escolha && <EscolhaDoCabecalho item={escolha} cfg={cfg} set={set} prefs={prefs} setPrefs={setPrefs} aoFechar={() => setEscolha(null)} aoVerTudo={() => { setEscolha(null); abrirEquipamento(); }} />}
-      </Folha>
+      {grupos.map((g) => (
+        <Grupo key={g.cor} cor={g.cor} titulo={g.titulo}>
+          {g.cor === 'causa' ? <SeletorModoDiagnostico /> : (
+            <Lista>
+              {g.itens.map((i) => 'aoMudar' in i
+                ? <LinhaChave key={i.titulo} icone={hud ? i.icone : undefined} titulo={i.titulo} sub={i.sub ?? ''} ligada={i.ligada} aoMudar={i.aoMudar} />
+                : <Linha key={i.titulo} icone={hud ? i.icone : undefined} titulo={i.titulo} sub={i.sub} valor={i.valor} aviso={i.aviso} aoTocar={i.aoTocar} />)}
+            </Lista>
+          )}
+        </Grupo>
+      ))}
+      {folha}
     </>
   );
 }

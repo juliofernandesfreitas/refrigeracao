@@ -1,8 +1,9 @@
 /** Modo Engenharia (Central): mesa de painéis modulares, densa, em que cada painel amplia. */
 import type { ComponentChildren } from 'preact';
-import { Aviso, Forma, Ic, Janelas, Num, faixaTxt, fluido, fmt, fmtP, noLugar, rotUn, sitTxt, tresDe, useEstado, useGuardado, useJanela, useLer, type Janela, type NomeIc } from './base';
+import { Aviso, Forma, Ic, Janelas, Num, faixaTxt, fluido, fmt, fmtP, guardar, noLugar, rotUn, sitTxt, tresDe, useEstado, useGuardado, useJanela, useLer, type Janela, type NomeIc } from './base';
 import { fundo } from './escala';
 import { CASAS } from './sessao';
+import type { PropsNavegacao } from './modulos';
 import css from '../../estilo/modos/e.css?inline';
 import { CINCO, Escada, MiniPT, Tendencia, afastamento } from './graficos';
 
@@ -61,5 +62,10 @@ function Central() {
   );
 }
 
+/** As mesas da central ficam no alto e a busca embaixo, como na tela inicial do modo. */
+const MesasNoTopo = ({ onde, ir }: PropsNavegacao) => <nav class="e-mesas" aria-label="Mesas">{MESAS.map((m, i) => <button aria-current={m === onde ? 'page' : undefined} onClick={() => { guardar('e.mesa', i); ir(); }}>{m}</button>)}</nav>;
+function PeDaCentral({ abrir }: PropsNavegacao) { const ler = useLer(); return <footer class="e-cmd"><button class="e-busca" onClick={() => abrir({ t: 'busca' })}><Ic n="lupa" t={22} />Buscar função</button><button class="e-parar" aria-pressed={ler.parada} onClick={ler.f}><Ic n={ler.ic} />{ler.curto}</button></footer>; }
+
+export const navegacao = { e: { Topo: MesasNoTopo, Pe: PeDaCentral } };
 export const estilo = css;
 export const modulo = { e: () => <Central /> };

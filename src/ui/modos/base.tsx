@@ -40,6 +40,9 @@ export function useGuardado<T>(chave: string, ini: T): [T, (v: T) => void] {
   return [v, (x) => { guardados.set(chave, x); setV(() => x); }];
 }
 
+/** Troca de fora o que um módulo guardou: a moldura das outras telas usa isto para voltar ao modo já no lugar certo. */
+export const guardar = (chave: string, x: unknown): void => { guardados.set(chave, x); };
+
 export interface Estado extends Contexto, Vista { fluido: string; unidade: UnidadePressao }
 export function useEstado(): Estado {
   const c = useContext(Sessao)!, [, r] = useState(0);

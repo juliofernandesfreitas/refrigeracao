@@ -122,3 +122,34 @@
 .mo .aviso { z-index: 1; }
 /* A janela não muda o tamanho de nada atrás dela: abrir um detalhe não refaz a planta nem o mostrador. */
 .fo-fundo { contain: strict; }
+
+/* ---------- Moldura das outras telas: o alto e o pé são os do próprio modo ---------- */
+.moldura-alto { display: contents; }
+:host(.moldura) { display: block; } :host(.moldura) .lz, :host(.moldura) .mo { height: auto; min-height: 0; } :host(.moldura) .p { height: auto; min-height: 0; overflow: visible; container-type: normal; }
+:host(.topo) .mo, :host(.topo) .lz { height: 100%; } :host(.topo) .mo { background: none; } :host(.topo) .p { flex: none; }
+:host(.janela) { position: fixed; inset: 0; z-index: 45; } :host(.janela) :is(.lz, .mo, .p) { height: 100%; } :host(.janela) :is(.mo, .p) { background: none; }
+:host(.pe) .mo.mo, :host(.pe) .mo .p.p { background: none; }
+:host(.pe) .mo .pa.pa { background: linear-gradient(transparent, var(--fundo) 12%); } :host(.topo) .mo .pd.pd { background: var(--sup); } :host(.pe) .mo .d-nav { background: var(--sup); }
+.cb { display: flex; align-items: center; gap: 6px; padding: 6px 10px 6px 6px; }
+.cb-volta { flex: none; width: 48px; height: 48px; display: grid; place-items: center; }
+.cb-t { flex: 1; min-width: 0; } .cb-t p { margin: 0; font-size: calc(14px * var(--lz, 1)); line-height: 1.2; color: var(--suave); font-weight: 600; } .cb-t h1 { margin: 0; font-size: calc(25px * var(--ln, 1)); line-height: 1.08; font-weight: 750; font-stretch: inherit; letter-spacing: 0; overflow-wrap: anywhere; } .cb-t .cb-s { font-weight: 500; }
+.cb-b { flex: none; min-width: 48px; min-height: 48px; padding: 0 12px; font-size: calc(16px * var(--lz, 1)); font-weight: 650; } .cb-q { padding: 0; } .cb-q b { display: grid; place-items: center; width: 30px; height: 30px; margin: auto; border-radius: 50%; box-shadow: inset 0 0 0 2px currentColor; font-size: calc(17px * var(--lz, 1)); } .cb-q[aria-pressed=true] b { background: var(--tinta); color: var(--fundo); }
+.cb-ctx { display: flex; align-items: center; gap: 10px; width: 100%; min-height: 48px; padding: 4px 12px 4px 14px; text-align: left; border-top: 1px solid var(--linha); } .cb-ctx b { flex: none; font-size: calc(18px * var(--lz, 1)); font-weight: 750; } .cb-ctx span { flex: 1; min-width: 0; font-size: calc(15px * var(--lz, 1)); line-height: 1.2; color: var(--suave); }
+/* Instrumentação: placa de identificação parafusada, com teclas. */
+:host(.topo) .pa { background: var(--sup); box-shadow: inset 0 -1.5px 0 var(--linha); }
+.cb-a1, .cb-a2 { padding: 8px 26px 8px 10px; gap: 10px; position: relative; } .cb-a1 { background: radial-gradient(circle at calc(100% - 11px) 11px, var(--aro1) 0 3px, var(--aro2) 3.5px 4.5px, transparent 5px), radial-gradient(circle at calc(100% - 11px) calc(100% - 11px), var(--aro1) 0 3px, var(--aro2) 3.5px 4.5px, transparent 5px); }
+:is(.cb-a1, .cb-a2) :is(.cb-volta, .cb-b) { border-radius: 8px; background: var(--sup2); box-shadow: inset 0 0 0 1.5px var(--linha), 0 2px 0 var(--linha); } :is(.cb-a1, .cb-a2) :is(.cb-volta, .cb-b):active { transform: translateY(2px); box-shadow: inset 0 0 0 1.5px var(--linha); }
+.cb-a1 .cb-t h1 { font-stretch: 76%; font-size: calc(28px * var(--ln, 1)); } .cb-a1 .cb-t p:first-child { color: var(--latao); }
+.cb-a2 { padding-right: 10px; } .cb-a2::after { content: ''; position: absolute; left: 0; right: 0; bottom: -1px; height: 3px; background: repeating-linear-gradient(90deg, var(--faixa) 0 9px, transparent 9px 12px); } .cb-a2 .cb-t h1 { font-stretch: 84%; }
+/* Supervisório: caminho da planta até a tela. */
+:host(.topo) :is(.pc, .pc2) { background: var(--sup); }
+.cb-c1 { background: var(--tinta); color: var(--fundo); padding: 4px 6px 4px 0; } .cb-c1 .cb-t p { color: inherit; opacity: .82; } .cb-c1 .cb-t p:first-child::before { content: 'Planta  ›  '; white-space: pre; } .cb-c1 .cb-volta { border-right: 2px solid color-mix(in srgb, var(--fundo) 30%, transparent); width: 56px; height: 56px; } .cb-c1 .cb-b { box-shadow: inset 0 0 0 1.5px color-mix(in srgb, var(--fundo) 45%, transparent); } .cb-c1 .cb-q { box-shadow: none; }
+.pc .cb-ctx { background: var(--sup2); border-bottom: 2px solid var(--linha); }
+.cb-c2 { border-bottom: 1px solid var(--linha); } .cb-c2 .cb-t { padding-left: 12px; border-left: 4px solid var(--acao); } .cb-c2 .cb-t p:first-child::before { content: 'Planta › '; }
+.cb-c2 :is(.cb-volta, .cb-b) { border-radius: 24px; } .cb-c2 .cb-b:not(.cb-q) { box-shadow: inset 0 0 0 1.5px var(--linha); }
+/* Atendimento: a etapa em cima, o nome da tela grande. */
+:host(.topo) .pd { background: var(--sup); } .cb-d { align-items: flex-start; padding: 8px 10px 8px 8px; } .cb-d .cb-volta { border-radius: 50%; box-shadow: inset 0 0 0 1.5px var(--linha); } .cb-d .cb-t { padding-left: 6px; } .cb-d .cb-t h1 { font-size: calc(29px * var(--ln, 1)); font-stretch: 108%; font-weight: 800; letter-spacing: -.02em; } .cb-d .cb-t p:first-child { color: var(--cobre); font-weight: 700; } .cb-d .cb-b { border-radius: 24px; } .cb-d .cb-b:not(.cb-q) { box-shadow: inset 0 0 0 1.5px var(--linha); }
+/* Engenharia: a tela é uma folha da mesa aberta. */
+:host(.topo) .pe { background: var(--sup); } .cb-e .cb-volta { border-radius: 11px; background: linear-gradient(150deg, var(--aco1, var(--acento)), var(--acento)); color: var(--acento-t); width: 44px; height: 44px; margin: 2px; } .cb-e .cb-b:not(.cb-q) { border-radius: 10px; box-shadow: inset 0 0 0 1.5px var(--linha); } .cb-e .cb-t { padding-left: 4px; } .cb-e .cb-t h1 { font-size: calc(23px * var(--ln, 1)); }
+:host(.pe) .d-nav { padding-top: 8px; background: var(--sup); box-shadow: 0 -1px 0 var(--linha); } :host(.pe) .d-nav::before { display: none; }
+:host(.pe) .qt .pa .a-chave { height: 92px; } :host(.pe) .c-rail { width: 68px; border-top: 2px solid var(--linha); } :host(.pe) .c-rail button { min-height: 66px; }

@@ -2,7 +2,14 @@
  * Tema Modos: a tela inicial. Junta a sessão (leituras e contas que o app já tem), o modo escolhido e as ações,
  * e mostra o módulo de medir. Os módulos ficam num Shadow DOM: os estilos deles não se misturam com os dos outros temas.
  */
-import './../../estilo/modos/fontes.css';
+import '../../estilo/modos/fontes.css';
+import '../../estilo/modos/cores.css';
+import '../../estilo/modos/telas.css';
+import '../../estilo/modos/proprias.css';
+export { AjustesModos } from './telas/Ajustes';
+export { ConclusaoModos } from './telas/Conclusao';
+export { FerramentasModos } from './telas/Ferramentas';
+export { MedirModos } from './telas/Medir';
 import { Component, type ComponentChildren, type VNode } from 'preact';
 import { createPortal } from 'preact/compat';
 import { useEffect, useLayoutEffect, useMemo, useRef, useState } from 'preact/hooks';
@@ -19,12 +26,13 @@ import type { Campos } from '../leituras';
 import { useManifoldAoVivo } from '../ManifoldBluetooth';
 import { usePausa, useSegundo } from '../new/base';
 import { LUZES, useLuz, useLuzResolvida } from '../tema';
-import { Ic, Rolagem, Sessao, type Contexto, type NomeIc } from './base';
+import { Ic, Janelas, Rolagem, Sessao, useJanela, type Contexto, type NomeIc } from './base';
 import { IDENTIDADES, MODOS, MOVIMENTOS, modoAtual, useEscolhas, versaoAtual, type IdModo, type Versao } from './escolhas';
-import type { AcoesModos } from './funcoes';
+import type { Lugar, Tela } from '../manifold/telas';
+import { funcaoAberta, lugarDa, type AcoesModos, type Letra } from './funcoes';
 import { regrasDaIdentidade } from './identidade';
 import { faixaLetra, useEscalaDaLetra } from './letra';
-import { VERSOES, carregar, pronto, type Pacote } from './modulos';
+import { VERSOES, carregar, pronto, type Navegacao, type Pacote } from './modulos';
 import { Mov } from './movimento';
 import { Historico, montarSessao, type EntradaSessao } from './sessao';
 
@@ -53,10 +61,10 @@ class Protecao extends Component<{ children: ComponentChildren; medir: () => voi
 }
 
 /** Caixa isolada: o que está dentro não herda os estilos do app nem os afeta. */
-function Isolado({ children }: { children: ComponentChildren }) {
+function Isolado({ children, classe }: { children: ComponentChildren; classe?: string }) {
   const ref = useRef<HTMLDivElement>(null), [raiz, setRaiz] = useState<ShadowRoot | null>(null);
   useLayoutEffect(() => { const d = ref.current!; setRaiz(d.shadowRoot ?? d.attachShadow({ mode: 'open' })); }, []);
-  return <div class="modos-tela" ref={ref}>{raiz && createPortal(<>{children}</>, raiz as unknown as Element)}</div>;
+  return <div class={classe || 'modos-tela'} ref={ref}>{raiz && createPortal(<>{children}</>, raiz as unknown as Element)}</div>;
 }
 
 function Gravando({ abrir }: { abrir: () => void }) {
@@ -107,10 +115,11 @@ function usePacote(v: Versao): Pacote | undefined {
   return p;
 }
 
-export function TelaModos(p: PropsModos) {
+/** Tudo o que a tela do modo e a moldura das outras telas têm em comum: a sessão, as escolhas e as ações, sempre atuais. */
+function useModos(p: PropsModos) {
   const { cfg, perfil, leituras, resultado, diag, acoes } = p;
   const m = useManifoldAoVivo(), desde = usePausa(), [teste] = useModoTeste(), luz = useLuzResolvida(), escala = useEscalaDaLetra();
-  const [x] = useEscolhas(), M = modoAtual(x), v = versaoAtual(x), [, poe] = useEscolhas(), [menu, setMenu] = useState(false), pacote = usePacote(v);
+  const [x, poe] = useEscolhas(), M = modoAtual(x), v = versaoAtual(x), pacote = usePacote(v);
   const aoVivo = m.estado === 'lendo' && !!m.leitura, semSinal = !aoVivo && m.reconectando;
   const L = useMemo(() => montarSessao({ cfg, perfil, leituras, auto: p.auto, resultado, diag, aoVivo, semSinal }),
     [cfg.fluido, cfg.unidade, cfg.altitude, perfil, leituras, p.auto.tArCondensador, resultado, diag, aoVivo, semSinal]);
@@ -122,24 +131,100 @@ export function TelaModos(p: PropsModos) {
     fluido: () => ref.current.fluido(), salvar: () => ref.current.salvar(), relatar: () => ref.current.relatar(), ficha: (id) => ref.current.ficha(id), pausar: () => ref.current.pausar(),
   }), []);
   const ctx = useMemo<Contexto>(() => ({ L, hist, luz, hold: desde !== null, desde, teste, local: p.local, equipamentos: p.equipamentos, acoes: fixas }), [L, hist, luz, desde, teste, p.local, p.equipamentos]);
-  const Tela = pacote?.modulo[v] as (() => VNode) | undefined, tela = useMemo(() => Tela && <Rolagem><Tela /></Rolagem>, [Tela]);
   const css = useMemo(() => (x.identidade === 'uni' ? regrasDaIdentidade(M.id, luz) : ''), [x.identidade, M.id, luz]);
-  const alertas = L.alertas.filter((a) => a.nivel === 'critico' || !LEMBRETE.test(a.texto)), alerta = alertas.find((a) => a.nivel === 'critico') ?? alertas[0], grava = !!useGravacaoAtual(), medir = () => fixas.lugar({ aba: 'medir', medir: 'pressoes' });
+  return { L, ctx, x, poe, M, v, pacote, luz, escala, css, acoes: fixas, avisoAtualizacao: p.avisoAtualizacao };
+}
+type Comum = ReturnType<typeof useModos>;
+
+/** Contorno isolado com os estilos do modo. A tela inicial usa um; a moldura das outras telas usa dois, o alto e o pé. */
+function Contorno({ c, classe = '', children }: { c: Comum; classe?: string; children: ComponentChildren }) {
   return (
-    <Isolado>
-      <style>{casca + comum}</style><style>{pacote?.estilo ?? ''}</style><style>{tamanho}</style>{css && <style>{css}</style>}
-      <Sessao.Provider value={ctx}><Mov.Provider value={x.movimento}>
-        <div class={`lz lz${faixaLetra(escala)}`} style={{ '--tz': String(1 / escala) } as never}>
-          <div class={`mo qt qt-${x.identidade}`} data-luz={luz} data-modo={M.id}>
-            <div class={`mo-barra${grava && M.versoes.length > 1 ? ' cheia' : ''}`}><button class="mo-m" aria-expanded={menu} aria-label={`Modo ${M.nome}. Trocar de modo${p.avisoAtualizacao ? ', há novidade' : ''}`} onClick={() => setMenu(!menu)}><Ic n={ICONES[M.id]} t={24} /><span>{M.nome}</span><Ic n="abaixo" t={18} />{p.avisoAtualizacao && <i class="qt-pt" />}</button>
-              <Gravando abrir={() => fixas.abrir('gravacao')} />
-              {M.versoes.length > 1 && <div class="mo-v" role="group" aria-label={`Versões do modo ${M.nome}`}>{M.versoes.map((y) => <button key={y.id} aria-pressed={y.id === v} onClick={() => poe({ versao: { ...x.versao, [M.id]: y.id } })}>{y.nome}</button>)}</div>}</div>
-            {alerta && <button class={`qt-alerta ${alerta.nivel}`} role="status" onClick={fixas.resultado}><span>{alerta.texto}</span>{alertas.length > 1 && <small>+{alertas.length - 1}</small>}</button>}
-            <div class="mo-tela" key={v}><Protecao key={v} medir={medir}>{tela}</Protecao></div>
-            {menu && <Menu fechar={() => setMenu(false)} acoes={fixas} avisoAtualizacao={p.avisoAtualizacao} />}
-          </div>
-        </div>
+    <Isolado classe={classe}>
+      <style>{casca + comum}</style><style>{c.pacote?.estilo ?? ''}</style><style>{tamanho}</style>{c.css && <style>{c.css}</style>}
+      <Sessao.Provider value={c.ctx}><Mov.Provider value={c.x.movimento}>
+        <div class={`lz lz${faixaLetra(c.escala)}`} style={{ '--tz': String(1 / c.escala) } as never}><div class={`mo qt qt-${c.x.identidade}`} data-luz={c.luz} data-modo={c.M.id}>{children}</div></div>
       </Mov.Provider></Sessao.Provider>
     </Isolado>
   );
+}
+function Barra({ c, menu, setMenu }: { c: Comum; menu: boolean; setMenu: (v: boolean) => void }) {
+  const { M, v, x, poe, acoes, avisoAtualizacao: novo } = c, grava = !!useGravacaoAtual();
+  return (
+    <div class={`mo-barra${grava && M.versoes.length > 1 ? ' cheia' : ''}`}><button class="mo-m" aria-expanded={menu} aria-label={`Modo ${M.nome}. Trocar de modo${novo ? ', há novidade' : ''}`} onClick={() => setMenu(!menu)}><Ic n={ICONES[M.id]} t={24} /><span>{M.nome}</span><Ic n="abaixo" t={18} />{novo && <i class="qt-pt" />}</button>
+      <Gravando abrir={() => acoes.abrir('gravacao')} />
+      {M.versoes.length > 1 && <div class="mo-v" role="group" aria-label={`Versões do modo ${M.nome}`}>{M.versoes.map((y) => <button key={y.id} aria-pressed={y.id === v} onClick={() => poe({ versao: { ...x.versao, [M.id]: y.id } })}>{y.nome}</button>)}</div>}</div>
+  );
+}
+function Alerta({ c }: { c: Comum }) {
+  const alertas = c.L.alertas.filter((a) => a.nivel === 'critico' || !LEMBRETE.test(a.texto)), a = alertas.find((y) => y.nivel === 'critico') ?? alertas[0];
+  return a ? <button class={`qt-alerta ${a.nivel}`} role="status" onClick={c.acoes.resultado}><span>{a.texto}</span>{alertas.length > 1 && <small>+{alertas.length - 1}</small>}</button> : null;
+}
+
+export function TelaModos(p: PropsModos) {
+  const c = useModos(p), [menu, setMenu] = useState(false), { v } = c;
+  const Tela = c.pacote?.modulo[v] as (() => VNode) | undefined, tela = useMemo(() => Tela && <Rolagem><Tela /></Rolagem>, [Tela]);
+  return (
+    <Contorno c={c}>
+      <Barra c={c} menu={menu} setMenu={setMenu} /><Alerta c={c} />
+      <div class="mo-tela" key={v}><Protecao key={v} medir={() => c.acoes.lugar({ aba: 'medir', medir: 'pressoes' })}>{tela}</Protecao></div>
+      {menu && <Menu fechar={() => setMenu(false)} acoes={c.acoes} avisoAtualizacao={p.avisoAtualizacao} />}
+    </Contorno>
+  );
+}
+
+export interface PropsMoldura extends PropsModos {
+  tela: Tela | null; lugar: Lugar; titulo: string; subtitulo?: string;
+  /** Fluido e sistema das contas, nas telas que dependem deles. */
+  contexto?: { fluido: string; sistema: string };
+  voltar: () => void; limpar?: () => void;
+  ajuda?: { aberta: boolean; alternar: () => void };
+  children: ComponentChildren;
+}
+const RAIZ: Record<Versao, string> = { a1: 'p pa', a2: 'p pa pdig', c1: 'p pc', c2: 'p pc2', d: 'p pd', e: 'p pe' }, LETRA: Record<Versao, Letra> = { a1: 'a', a2: 'a', c1: 'c', c2: 'c', d: 'd', e: 'e' };
+/** Mede uma ponta da moldura e avisa o CSS: avisos, títulos de tabela e a faixa da gravação se encaixam nela. */
+function useMedida(nome: string, lado: 'offsetHeight' | 'offsetWidth' = 'offsetHeight') {
+  const ref = useRef<HTMLDivElement>(null);
+  useLayoutEffect(() => { const e = ref.current!, r = document.documentElement, f = () => r.style.setProperty(nome, `${e[lado]}px`), o = new ResizeObserver(f); o.observe(e); f(); return () => { o.disconnect(); r.style.removeProperty(nome); }; }, []);
+  return ref;
+}
+/** Moldura de todas as telas que não são a inicial do modo: a barra, o título e a navegação do próprio modo, em volta do conteúdo. */
+export function MolduraModos(p: PropsMoldura) {
+  const c = useModos(p), { v } = c, [menu, setMenu] = useState(false), topo = useMedida('--cm-topo'), pe = useMedida('--altura-nav');
+  const f = funcaoAberta(p.tela, p.lugar), onde = f ? lugarDa(f, LETRA[v]) : null, N = c.pacote?.navegacao[v], ir = () => c.acoes.lugar({ aba: 'inicio' });
+  return (
+    <>
+      <div class={`cm-topo${menu ? ' aberta' : ''}`}><div ref={topo} class="cm-medida">
+        <Contorno c={c} classe="moldura topo">
+          <Barra c={c} menu={menu} setMenu={setMenu} />
+          <div class={RAIZ[v]} data-luz={c.luz}>
+            <header class={`cb cb-${v}`}>
+              <button class="cb-volta" onClick={p.voltar} aria-label="Voltar"><Ic n="voltar" t={26} /></button>
+              <div class="cb-t">{onde && <p>{onde}</p>}<h1>{p.titulo}</h1>{p.subtitulo && <p class="cb-s">{p.subtitulo}</p>}</div>
+              {p.limpar && <button class="cb-b" onClick={p.limpar}>Limpar</button>}
+              {p.ajuda && <button class="cb-b cb-q" aria-pressed={p.ajuda.aberta} aria-label="Dicas desta tela" onClick={p.ajuda.alternar}><b>?</b></button>}
+            </header>
+            {N?.Topo && <N.Topo onde={onde} ir={ir} abrir={() => {}} />}
+            {p.contexto && <button class="cb-ctx" onClick={c.acoes.equipamento} aria-label={`${p.contexto.fluido}, ${p.contexto.sistema}. Trocar equipamento e local`}><b>{p.contexto.fluido}</b><span>{p.contexto.sistema}</span><Ic n="direita" t={20} /></button>}
+          </div>
+          {menu && <Menu fechar={() => setMenu(false)} acoes={c.acoes} avisoAtualizacao={p.avisoAtualizacao} />}
+        </Contorno>
+      </div></div>
+      <Sessao.Provider value={c.ctx}>{p.children}</Sessao.Provider>
+      <div class="cm-nav" ref={pe}>{N && <PeDaMoldura c={c} N={N} onde={onde} ir={ir} />}</div>
+    </>
+  );
+}
+function PeDaMoldura({ c, N, onde, ir }: { c: Comum; N: Navegacao; onde: string | null; ir: () => void }) {
+  const [busca, setBusca] = useState(false);
+  return (
+    <>
+      <Contorno c={c} classe="moldura pe"><div class={RAIZ[c.v]} data-luz={c.luz}><N.Pe onde={onde} ir={ir} abrir={(j) => { if (j?.t === 'busca') setBusca(true); }} /></div></Contorno>
+      {busca && <Contorno c={c} classe="moldura janela"><div class={RAIZ[c.v]} data-luz={c.luz}><Busca letra={LETRA[c.v]} fechar={() => setBusca(false)} /></div></Contorno>}
+    </>
+  );
+}
+/** A mesma busca de funções da tela do modo. */
+function Busca({ letra, fechar }: { letra: Letra; fechar: () => void }) {
+  const [, abrir] = useJanela();
+  return <Janelas p={letra} j={{ t: 'busca' }} abrir={(j) => { fechar(); if (j) abrir(j); }} />;
 }

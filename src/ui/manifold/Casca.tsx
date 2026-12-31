@@ -2,6 +2,8 @@
  * Tema Manifold: o app em quatro abas (Início, Medir, Ferramentas, Serviços), com os Ajustes na engrenagem.
  * O App.tsx continua dono dos dados e do histórico do botão Voltar; aqui fica só o que se vê.
  */
+import { dicasDaTela } from '../dicas';
+import { cls } from '../comp/familia';
 import type { ComponentChildren } from 'preact';
 import { useEffect, useMemo, useState } from 'preact/hooks';
 import { comMedicaoAtual, diagnosticarContestado, type Contestacao } from '../../core/contestacao';
@@ -66,7 +68,7 @@ import { MedirVacuo } from './Vacuo';
 import type { Hud } from '../tema';
 import { PainelHud } from '../hud/Painel';
 import { SituacaoTopo } from '../hud/pecas';
-import { TelaModosAdiada } from '../modos/adiada';
+import { AjustesDosModos, ConclusaoDosModos, FerramentasDosModos, MedirDosModos, MolduraAdiada, TelaModosAdiada } from '../modos/adiada';
 import type { AcoesModos } from '../modos/funcoes';
 import { etiquetaEquipamento, nomeEquipamento } from '../cadastro';
 import { alternarPausa } from '../new/base';
@@ -80,7 +82,7 @@ function ComAparelhos({ cfg, leituras, setLeituras, ligado, children }: {
 
 /** Fluido e tipo de sistema numa linha; tocar abre "Equipamento e local". */
 function Placa({ rotulo, sistema, aoTocar }: { rotulo: string; sistema: string; aoTocar: () => void }) {
-  return <button type="button" class="mf-placa" onClick={aoTocar} aria-label={`${rotulo}, ${sistema}. Trocar equipamento e local`}><b>{rotulo}</b><span>{sistema}</span><Icone nome="direita" tamanho={20} /></button>;
+  return <button type="button" class={cls('mf-placa')} onClick={aoTocar} aria-label={`${rotulo}, ${sistema}. Trocar equipamento e local`}><b>{rotulo}</b><span>{sistema}</span><Icone nome="direita" tamanho={20} /></button>;
 }
 
 /** Faixa única em cima das abas: as pressões de agora (fora de Medir), o tempo de gravação e Encerrar. */
@@ -93,14 +95,14 @@ function Faixa({ cfg, comPressoes, segundos, avisos, abrir, encerrar }: { cfg: C
   const p = (x: number | null) => fmtN(x === null ? null : psiPara(x, cfg.unidade), casas);
   const vacuo = v.estado === 'lendo' && v.leitura ? (v.leitura.microns === null ? '> 20.000' : fmtMicrons(v.leitura.microns)) : null;
   return (
-    <div class="mf-faixa-viva" role="region" aria-label="Gravação">
-      <button type="button" class="mf-faixa-texto" onClick={abrir} aria-label={`Gravando há ${fmtRelogio(segundos)}${avisos > 0 ? `, ${avisos === 1 ? '1 aviso' : `${avisos} avisos`}` : ''}. Ver a gravação`}>
+    <div class={cls('mf-faixa-viva')} role="region" aria-label="Gravação">
+      <button type="button" class={cls('mf-faixa-texto')} onClick={abrir} aria-label={`Gravando há ${fmtRelogio(segundos)}${avisos > 0 ? `, ${avisos === 1 ? '1 aviso' : `${avisos} avisos`}` : ''}. Ver a gravação`}>
         {comPressoes && l && <><b class="baixa">{p(l.pBaixa)}</b><b class="alta">{p(l.pAlta)}</b></>}
         {comPressoes && !l && vacuo && <b>{vacuo}<i> mícrons</i></b>}
-        <span class="mf-gravando"><i aria-hidden="true" />{!(comPressoes && (l || vacuo)) && 'Gravando '}{fmtRelogio(segundos)}</span>
-        {avisos > 0 && <span class="mf-aviso"><Icone nome="alerta" tamanho={18} />{avisos}</span>}
+        <span class={cls('mf-gravando')}><i aria-hidden="true" />{!(comPressoes && (l || vacuo)) && 'Gravando '}{fmtRelogio(segundos)}</span>
+        {avisos > 0 && <span class={cls('mf-aviso')}><Icone nome="alerta" tamanho={18} />{avisos}</span>}
       </button>
-      <button type="button" class="mf-encerrar" onClick={encerrar}>Encerrar</button>
+      <button type="button" class={cls('mf-encerrar')} onClick={encerrar}>Encerrar</button>
     </div>
   );
 }
@@ -108,7 +110,7 @@ function Faixa({ cfg, comPressoes, segundos, avisos, abrir, encerrar }: { cfg: C
 function FaixaParada() {
   const { atual, pausado } = useGravacoes();
   if (atual || !pausado) return null;
-  return <div class="mf-faixa-viva" role="status"><span class="mf-faixa-texto">Gravação salva</span><button type="button" class="mf-encerrar" onClick={gravarDeNovo}>Gravar de novo</button></div>;
+  return <div class={cls('mf-faixa-viva')} role="status"><span class={cls('mf-faixa-texto')}>Gravação salva</span><button type="button" class={cls('mf-encerrar')} onClick={gravarDeNovo}>Gravar de novo</button></div>;
 }
 
 export interface PropsCasca {
@@ -193,7 +195,8 @@ export function Casca(p: PropsCasca) {
             aoResultado={() => abrir('resultado')} aoGrafico={() => abrir('grafico')} aoFerramenta={(id) => abrirFerramenta(id)} />;
           return <Inicio cfg={cfgConta} leituras={leituras} resultado={resultado} sistema={nomePerfil(perfil)} local={p.localAtual} visitas={p.visitas} usadas={usadas}
             aoMedir={(medir) => p.mudarLugar({ aba: 'medir', medir })} aoAgenda={() => p.mudarLugar({ aba: 'servicos', servicos: 'agenda' })} aoFerramenta={(id) => abrirFerramenta(id)} />;
-        case 'ferramentas': return <Ferramentas aoAbrir={abrirFerramenta} texto={busca} setTexto={setBusca} />;
+        case 'ferramentas': if (modos) return <FerramentasDosModos aoAbrir={abrirFerramenta} texto={busca} setTexto={setBusca} />;
+          return <Ferramentas aoAbrir={abrirFerramenta} texto={busca} setTexto={setBusca} />;
         case 'servicos': return (
           <>
             <Fichas rotulo="Serviços" fichas={FICHAS_SERVICOS} ativa={lugar.servicos} aoEscolher={(servicos) => p.mudarLugar({ servicos })} />
@@ -207,8 +210,10 @@ export function Casca(p: PropsCasca) {
     }
     if (ehSubtela(tela)) return p.subtela;
     switch (tela) {
-      case 'ajustes': return <AjustesManifold hud={hud} cfg={cfg} set={p.set} prefs={p.prefs} setPrefs={p.setPrefs} equipamento={p.equipamento} avisoAtualizacao={p.avisoAtualizacao}
-        relatos={p.relatos} abrir={abrir} abrirEquipamento={p.abrirEquipamento} abrirRelato={p.abrirRelato} />;
+      case 'ajustes': {
+        const doApp = { cfg, set: p.set, prefs: p.prefs, setPrefs: p.setPrefs, equipamento: p.equipamento, avisoAtualizacao: p.avisoAtualizacao, relatos: p.relatos, abrir, abrirEquipamento: p.abrirEquipamento, abrirRelato: p.abrirRelato };
+        return modos ? <AjustesDosModos {...doApp} /> : <AjustesManifold hud={hud} {...doApp} />;
+      }
       case 'instrumentos': return <><Dispositivos /><p class="nota">Toque num instrumento para conectar ou desconectar. A gravação começa sozinha na primeira leitura.</p></>;
       case 'faixas': return <Faixas cfg={cfg} set={p.set} />;
       case 'relogio': return <RelogioTela />;
@@ -242,12 +247,17 @@ export function Casca(p: PropsCasca) {
     resultado: () => (resultado ? abrir('resultado') : p.mudarLugar({ aba: 'medir', medir: 'pressoes' })),
   };
 
+  const propsDoModo = {
+    cfg: cfgConta, perfil, leituras, auto, camposBt: null, resultado, diag: modo === 'automatico' ? resultado?.d ?? null : diagPedido,
+    local: p.localAtual || p.equipamento.split(' · ')[1], equipamentos: aparelhosDoModo, acoes: acoesModos, avisoAtualizacao: p.avisoAtualizacao,
+  };
+
   const telaDeMedicao = ({ camposBt, amperes }: LeiturasDosAparelhos): ComponentChildren => {
     if (noModo) {
-      return <TelaModosAdiada cfg={cfgConta} perfil={perfil} leituras={leituras} auto={auto} camposBt={camposBt} resultado={resultado} diag={modo === 'automatico' ? resultado?.d ?? null : diagPedido}
-        local={p.localAtual || p.equipamento.split(' · ')[1]} equipamentos={aparelhosDoModo} acoes={acoesModos} avisoAtualizacao={p.avisoAtualizacao} />;
+      return <TelaModosAdiada {...propsDoModo} camposBt={camposBt} />;
     }
     if (tela === null && lugar.aba === 'medir') {
+      if (modos) return <MedirDosModos cfg={cfgConta} cfgGuardado={cfg} leituras={leituras} setLeituras={p.setLeituras} camposBt={camposBt} pausa={pausa} resultado={resultado} diagPedido={diagPedido} fluido={p.fluido} topo={p.aviso} sintoma={andamento.sintoma} setSintoma={p.setSintoma} extras={extras} abrirResultado={() => abrir('resultado')} abrirLeituras={() => abrir('leituras')} abrirGrafico={() => abrir('grafico')} aoSalvar={p.aoSalvar} hud={null} />;
       return (
         <MedirPressoes hud={hud} cfg={cfgConta} cfgGuardado={cfg} leituras={leituras} setLeituras={p.setLeituras} camposBt={camposBt} pausa={pausa} resultado={resultado} diagPedido={diagPedido}
           fluido={p.fluido} topo={p.aviso} sintoma={andamento.sintoma} setSintoma={p.setSintoma} extras={extras}
@@ -267,7 +277,7 @@ export function Casca(p: PropsCasca) {
           motor={modo === 'automatico' || diagPedido ? 'completo' : modo === 'instrumentacao' ? 'desligado' : 'pedir'}
           aoDiagnosticar={modo === 'manual' ? () => p.setPedido(resultado.l) : undefined}
           desatualizado={modo === 'manual' && !!p.pedido && JSON.stringify(p.pedido) !== JSON.stringify(resultado.l)}
-          comparacao={p.comparacao} salvo={!!p.atual} aoSalvar={p.aoSalvar} abrirLeituras={() => abrir('leituras')} />
+          comparacao={p.comparacao} salvo={!!p.atual} aoSalvar={p.aoSalvar} abrirLeituras={() => abrir('leituras')} Topo={modos ? ConclusaoDosModos : undefined} />
       );
     }
     return conteudo;
@@ -294,50 +304,74 @@ export function Casca(p: PropsCasca) {
       </>
     );
   }
+  const principal = (
+    <main class={cls(`tela mf-tela mf-tela-${tela ?? lugar.aba}${ehSubtela(tela) || tela === 'faixas' ? ` subtela subtela-${tela}` : ''}`)}>
+      <AvisoAtualizacao />
+      {ajuda && <DicaContextual tela={dica} reaberta aoFecharReaberta={() => setAjuda(false)} />}
+      {!cinco && noAltoDaAba && lugar.aba === 'medir' && placa(cfgConta)}
+      {!modos && ferramenta?.comSistema && placa(cfg)}
+      {noAltoDaAba && lugar.aba === 'medir' && <Fichas rotulo="Medir" fichas={FICHAS_MEDIR} ativa={lugar.medir} aoEscolher={(medir) => p.mudarLugar({ medir })} />}
+      {noAltoDaAba && lugar.aba === 'medir' && lugar.medir === 'vacuo' ? <MedirVacuo />
+        : noAltoDaAba && lugar.aba === 'medir' && lugar.medir === 'eletrica' ? <AlicateBluetooth unidade={cfg.unidade} />
+          : medindo ? <ComAparelhos cfg={cfg} leituras={leituras} setLeituras={p.setLeituras} ligado={pausa === null}>{telaDeMedicao}</ComAparelhos>
+            : conteudo}
+    </main>
+  );
+  const faixas = (
+    <>
+      <FaixaTransmissao aoAbrir={() => { if (tela !== 'transmissao') abrir('transmissao'); }} />
+      <BarraColeta ondeFica="Serviços › Histórico" aoVerAtual={() => abrir('gravacao')} aoSalvarDiagnostico={p.salvarNaColeta}
+        aoVerGravacoes={() => p.mudarLugar({ aba: 'servicos', servicos: 'historico' })}
+        faixa={(f) => <Faixa {...f} cfg={cfg} comPressoes={!(noAltoDaAba && lugar.aba === 'medir')} />} />
+      <FaixaParada />
+    </>
+  );
+  if (modos) {
+    const deMedir = noAltoDaAba && lugar.aba === 'medir', comContexto = deMedir ? cfgConta : ferramenta?.comSistema ? cfg : null;
+    return (
+      <>
+        <MolduraAdiada {...propsDoModo} tela={tela} lugar={lugar} titulo={titulo} subtitulo={tela === 'equipamento' ? p.subtituloFicha : undefined}
+          contexto={comContexto ? { fluido: dadosFluido(comContexto.fluido).rotulo, sistema: nomePerfil(perfil) } : undefined}
+          voltar={noAltoDaAba ? () => p.mudarLugar({ aba: 'inicio' }) : p.voltar}
+          limpar={deMedir && lugar.medir === 'pressoes' ? p.limpar ?? undefined : tela === 'estatica' ? p.limparEstatica ?? undefined : undefined}
+          ajuda={dica && dicasDaTela(dica).length > 0 ? { aberta: ajuda, alternar: () => setAjuda(!ajuda) } : undefined}>
+          {principal}
+          <div class="cm-faixas">{faixas}</div>
+        </MolduraAdiada>
+        {folhasDaMedicao}
+      </>
+    );
+  }
   return (
     <>
-      <header class={`painel-topo mf-topo${noAltoDaAba ? '' : ' com-voltar'}`}>
-        <div class="mf-topo-linha">
-          {!noAltoDaAba && <button type="button" class="mf-icone voltar" onClick={p.voltar} aria-label="Voltar"><Icone nome="esquerda" tamanho={26} espessura={2.4} /></button>}
+      <header class={cls(`painel-topo mf-topo${noAltoDaAba ? '' : ' com-voltar'}`)}>
+        <div class={cls('mf-topo-linha')}>
+          {!noAltoDaAba && <button type="button" class={cls('mf-icone voltar')} onClick={p.voltar} aria-label="Voltar"><Icone nome="esquerda" tamanho={26} espessura={2.4} /></button>}
           {hud && noAltoDaAba && <span class="hud-logo" aria-hidden="true"><Icone nome="medir" tamanho={24} espessura={2} /></span>}
-          <div class="mf-topo-titulo"><h1>{titulo}</h1>
+          <div class={cls('mf-topo-titulo')}><h1>{titulo}</h1>
             {hud && noAltoDaAba && <button type="button" class="hud-contexto" onClick={p.abrirEquipamento} aria-label={`${contexto}. Trocar equipamento e local`}>{contexto}</button>}{tela === 'equipamento' && p.subtituloFicha && <p>{p.subtituloFicha}</p>}</div>
-          {tela === null && lugar.aba === 'medir' && lugar.medir === 'pressoes' && p.limpar && <button type="button" class="mf-limpar" onClick={p.limpar}>Limpar</button>}
-          {tela === 'estatica' && p.limparEstatica && <button type="button" class="mf-limpar" onClick={p.limparEstatica}>Limpar</button>}
+          {tela === null && lugar.aba === 'medir' && lugar.medir === 'pressoes' && p.limpar && <button type="button" class={cls('mf-limpar')} onClick={p.limpar}>Limpar</button>}
+          {tela === 'estatica' && p.limparEstatica && <button type="button" class={cls('mf-limpar')} onClick={p.limparEstatica}>Limpar</button>}
           {hud && noAltoDaAba && lugar.aba !== 'servicos' && <SituacaoTopo aoTocar={() => abrir('instrumentos')} />}
           <BotaoAjudaDica tela={dica} aberta={ajuda} aoAlternar={() => setAjuda(!ajuda)} />
           {!cinco && noAltoDaAba && lugar.aba === 'inicio' && (
-            <button type="button" class="mf-icone" onClick={() => abrir('ajustes')} aria-label={p.avisoAtualizacao ? 'Ajustes, há novidade' : 'Ajustes'}><Icone nome="engrenagem" tamanho={26} />{p.avisoAtualizacao && <span class="mf-ponto" />}</button>
+            <button type="button" class={cls('mf-icone')} onClick={() => abrir('ajustes')} aria-label={p.avisoAtualizacao ? 'Ajustes, há novidade' : 'Ajustes'}><Icone nome="engrenagem" tamanho={26} />{p.avisoAtualizacao && <span class={cls('mf-ponto')} />}</button>
           )}
         </div>
       </header>
-      <main class={`tela mf-tela mf-tela-${tela ?? lugar.aba}${ehSubtela(tela) || tela === 'faixas' ? ` subtela subtela-${tela}` : ''}`}>
-        <AvisoAtualizacao />
-        {ajuda && <DicaContextual tela={dica} reaberta aoFecharReaberta={() => setAjuda(false)} />}
-        {!hud && noAltoDaAba && lugar.aba === 'medir' && placa(cfgConta)}
-        {ferramenta?.comSistema && placa(cfg)}
-        {noAltoDaAba && lugar.aba === 'medir' && <Fichas rotulo="Medir" fichas={FICHAS_MEDIR} ativa={lugar.medir} aoEscolher={(medir) => p.mudarLugar({ medir })} />}
-        {noAltoDaAba && lugar.aba === 'medir' && lugar.medir === 'vacuo' ? <MedirVacuo />
-          : noAltoDaAba && lugar.aba === 'medir' && lugar.medir === 'eletrica' ? <AlicateBluetooth unidade={cfg.unidade} />
-            : medindo ? <ComAparelhos cfg={cfg} leituras={leituras} setLeituras={p.setLeituras} ligado={pausa === null}>{telaDeMedicao}</ComAparelhos>
-              : conteudo}
-      </main>
-      <div class="mf-pe">
-        <FaixaTransmissao aoAbrir={() => { if (tela !== 'transmissao') abrir('transmissao'); }} />
-        <BarraColeta ondeFica="Serviços › Histórico" aoVerAtual={() => abrir('gravacao')} aoSalvarDiagnostico={p.salvarNaColeta}
-          aoVerGravacoes={() => p.mudarLugar({ aba: 'servicos', servicos: 'historico' })}
-          faixa={(f) => <Faixa {...f} cfg={cfg} comPressoes={!(noAltoDaAba && lugar.aba === 'medir')} />} />
-        <FaixaParada />
-        <nav class="mf-nav" aria-label="Abas">
+      {principal}
+      <div class={cls('mf-pe')}>
+        {faixas}
+        <nav class={cls('mf-nav')} aria-label="Abas">
           {ABAS_MANIFOLD.map((a) => (
             <button type="button" key={a.id} class={`aba-${a.id}`} aria-current={lugar.aba === a.id && !(cinco && emAjustes) ? 'page' : undefined} onClick={() => p.mudarLugar({ aba: a.id })}>
-              <Icone nome={a.icone} tamanho={24} espessura={2} /><span>{a.id !== 'inicio' || !cinco ? a.nome : modos ? 'Modo' : 'Painel'}</span>
+              <Icone nome={a.icone} tamanho={24} espessura={2} /><span>{a.id !== 'inicio' || !cinco ? a.nome : 'Painel'}</span>
             </button>
           ))}
           {cinco && (
             <button type="button" class="aba-ajustes" aria-current={emAjustes ? 'page' : undefined} aria-label={p.avisoAtualizacao ? 'Ajustes, há novidade' : 'Ajustes'}
               onClick={() => { if (tela === 'ajustes') window.scrollTo(0, 0); else if (emAjustes) p.voltar(); else abrir('ajustes'); }}>
-              <Icone nome="engrenagem" tamanho={24} espessura={2} /><span>Ajustes</span>{p.avisoAtualizacao && <i class="mf-ponto" />}
+              <Icone nome="engrenagem" tamanho={24} espessura={2} /><span>Ajustes</span>{p.avisoAtualizacao && <i class={cls('mf-ponto')} />}
             </button>
           )}
         </nav>
