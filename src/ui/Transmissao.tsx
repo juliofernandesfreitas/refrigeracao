@@ -1,7 +1,8 @@
 import { useRef, useState } from 'preact/hooks';
 import qrcode from 'qrcode-generator';
-import { acompanhar, encerrarTransmissao, iniciarTransmissao, instrumentosLigados, pararDeAcompanhar, useAcompanhar, usePerguntaDaOrigem, useTransmissao } from '../transmissao';
+import { acompanhar, encerrarTransmissao, iniciarTransmissao, instrumentosLigados, linhasDoDiario, pararDeAcompanhar, useAcompanhar, usePerguntaDaOrigem, useTransmissao } from '../transmissao';
 import { codigoNoTexto } from '../transmissao/acompanhar';
+import { diarioEmTexto } from '../transmissao/registro';
 import { linkDe } from '../transmissao/link';
 import { tempo } from '../transmissao/pagina/estado';
 import { HORAS } from '../transmissao/sessao';
@@ -139,6 +140,26 @@ export function PerguntaDaOrigem() {
   );
 }
 
+/** O que aconteceu com a transmissão, para descobrir por que ela parou. */
+function DiarioDaTransmissao() {
+  const [aberto, setAberto] = useState(false);
+  const [aviso, setAviso] = useState('');
+  const linhas = linhasDoDiario();
+  if (linhas.length === 0) return null;
+  return (
+    <section class="cartao">
+      <h2 class="cartao-titulo">Diário da transmissão</h2>
+      <p class="nota">Se a transmissão parar, copie e mande: ele mostra se quem parou foi o Bluetooth, o app ou a internet. Não leva leituras nem o link.</p>
+      <div class="transm-botoes">
+        <button type="button" class="botao botao-secundario" aria-expanded={aberto} onClick={() => setAberto(!aberto)}>{aberto ? 'Fechar o diário' : 'Ver o diário'}</button>
+        <button type="button" class="botao botao-secundario" onClick={() => void copiar(diarioEmTexto(linhasDoDiario())).then((ok) => setAviso(ok ? 'Diário copiado.' : 'Não deu para copiar neste celular.'))}>Copiar o diário</button>
+      </div>
+      {aviso && <p class="nota" role="status">{aviso}</p>}
+      {aberto && <pre class="transm-diario">{diarioEmTexto(linhas.slice(-40).reverse())}</pre>}
+    </section>
+  );
+}
+
 /** Aparelhos › Transmitir: abre, compartilha e encerra a transmissão das leituras. */
 export function TransmissaoTela() {
   const s = useTransmissao();
@@ -164,6 +185,7 @@ export function TransmissaoTela() {
           {recado && <p class="nota" role="status">{recado}</p>}
         </section>
         <p class="nota">Quem tiver o link vê as leituras até você encerrar, mesmo que o receba de outra pessoa.</p>
+        <DiarioDaTransmissao />
       </>
     );
   }
@@ -204,6 +226,7 @@ export function TransmissaoTela() {
       </section>
       <p class="nota">Vão as leituras, o gás e a altitude usada nas contas. Cliente, endereço e localização não vão. Mantenha o app aberto e com internet.</p>
       {!abrindo && <CartaoAcompanhar />}
+      {!abrindo && <DiarioDaTransmissao />}
     </>
   );
 }

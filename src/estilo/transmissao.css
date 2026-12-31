@@ -20,3 +20,4 @@
 .mf-pe .transm-faixa { margin: 0 var(--margem-tela) 6px; }
 /* A faixa fica em cima das abas: o fim da tela sobe junto. */
 body:has(.mf-pe .transm-faixa) .mf-tela.mf-tela { padding-bottom: calc(var(--altura-nav) + env(safe-area-inset-bottom) + 136px); }
+.transm-diario { font: 13px/1.5 'JetBrains Mono', monospace; white-space: pre-wrap; overflow-wrap: anywhere; margin-top: var(--e3); }

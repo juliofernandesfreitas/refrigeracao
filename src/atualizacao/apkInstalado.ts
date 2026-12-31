@@ -12,6 +12,8 @@ export function definirApkInstalado(n: number): void {
   ouvintes.forEach((f) => f(n));
 }
 
+export const numeroDoApk = () => numero;
+
 export function useApkInstalado(): number {
   const [n, setN] = useState(numero);
   useEffect(() => {

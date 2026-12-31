@@ -47,7 +47,9 @@ try {
   const ouvir = (banco, caminho) => { const e = []; onValue(no(banco, caminho), (x) => e.push(x.exists() ? 'valor' : 'vazio'), () => e.push('cancelada')); return e; };
 
   await confere('conta fora da lista abrir', false, set(no(outra, C), sessao('outra')));
-  await confere('técnico abrir por 5 horas', false, set(no(tec, A), sessao('tec', 5 * 3600_000)));
+  await confere('técnico abrir por 13 horas', false, set(no(tec, A), sessao('tec', 13 * 3600_000)));
+  await confere('técnico abrir por 12 horas', true, set(no(tec, C), sessao('tec', 12 * 3600_000)));
+  await confere('técnico encerrar a de 12 horas', true, remove(no(tec, C)));
   await confere('técnico abrir com código curto', false, set(no(tec, 'abc'), sessao('tec')));
   await confere('técnico abrir em nome de outro', false, set(no(tec, A), sessao('outra')));
   await confere('técnico abrir', true, set(no(tec, A), sessao('tec')));

@@ -73,9 +73,9 @@ O Júlio decidiu que as correções para o **Galaxy S24 FE**, de hardware inferi
 - Leituras, contas e motores científicos são os mesmos nas duas versões: só muda o que pesa na tela.
 - Ainda não criado. Falta definir nome, identificador, distribuição e atualização automática, depois dos testes no S24 FE.
 
-## 0.1.218: visual próprio no aplicativo inteiro (31/12/2026)
+## 0.1.219: visual próprio no aplicativo inteiro (31/12/2026)
 
-Pedido do Júlio: **quem escolhe o tema novo não quer ver o antigo.** Até a 0.1.217, só a tela inicial de cada modo era nova. Agora todas as telas têm o desenho do modo. **Falta autorização para mesclar e publicar.**
+Pedido do Júlio: **quem escolhe o tema novo não quer ver o antigo.** Até a 0.1.218, só a tela inicial de cada modo era nova. Agora todas as telas têm o desenho do modo. **Falta autorização para mesclar e publicar.**
 
 **O que mudou**
 
@@ -96,7 +96,7 @@ Pedido do Júlio: **quem escolhe o tema novo não quer ver o antigo.** Até a 0.
 | Telas iniciais | 864, 0 com defeito | `node tools/modos/conferir.cjs` |
 | Os 11 temas, contra a `main` | 194 telas: 192 idênticas; 2 do Futuro com até 3 níveis de cor em 255, variação já conhecida do navegador | `node tools/modos/temas.cjs` |
 | Sem internet | os quatro abrem | `node tools/modos/semrede.cjs` |
-| Troca da 0.1.217 pela nova | 11 temas, leituras e gravação preservados | navegador, com o conteúdo dos dois APKs |
+| Troca da 0.1.218 pela nova | 11 temas, leituras e gravação preservados | navegador, com o conteúdo dos dois APKs |
 | Fluidez de Medir, Gráfico e Ajustes, a 60 Hz e com a CPU freada 4 vezes | nenhum quadro acima de 25 ms | medição avulsa |
 
 **Limites conhecidos**
