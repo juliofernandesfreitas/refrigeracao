@@ -18,6 +18,8 @@ export interface Leitor {
   ouvir(codigo: string, f: { dados: (s: { expira: number; leitura: unknown }) => void; fim: () => void; conexao: (c: boolean) => void }): () => void;
   /** Hora do servidor (ms). */
   agora(): number;
+  /** Larga a conexão e abre outra já. */
+  reconectar(): void;
 }
 
 export interface EstadoAcompanhar {
@@ -66,6 +68,8 @@ export class Acompanhante {
   private limite: ReturnType<typeof setTimeout> | null = null;
   private vez = 0;
   private expira = 0;
+  /** Último pacote que chegou, ou última vez que religou (ms, deste celular). */
+  private sinal = 0;
   private em = 0;
   private ligados = new Set<Nome>();
   /** Última medição de cada um, com a hora do servidor. */
@@ -108,6 +112,7 @@ export class Acompanhante {
 
   private chegou({ expira, leitura }: { expira: number; leitura: unknown }) {
     this.expira = expira;
+    this.sinal = Date.now();
     if (this.limite) { clearTimeout(this.limite); this.limite = null; }
     if (this.s.fase === 'abrindo') this.mudar({ fase: 'ativa' });
     if (objeto(leitura) && typeof leitura.em === 'number' && typeof leitura.json === 'string' && leitura.em > this.em) {
@@ -136,6 +141,8 @@ export class Acompanhante {
     if (this.s.fase !== 'ativa' || !this.leitor) return;
     const agora = this.leitor.agora();
     if (agora >= this.expira) { this.parar({ aviso: 'O prazo da transmissão acabou.' }); return; }
+    // Quem transmite manda ao menos a cada 10 s. Nada em 14: ou parou lá, ou a conexão daqui morreu sem avisar.
+    if (Date.now() - this.sinal > 14_000) { this.sinal = Date.now(); this.leitor.reconectar(); }
     const ver = (n: Nome) => {
       if (!this.ligados.has(n)) return { estado: 'parado' } as const;
       const u = this.ultimas.get(n);

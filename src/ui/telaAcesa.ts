@@ -6,7 +6,12 @@
  */
 import { Capacitor, registerPlugin } from '@capacitor/core';
 
-interface SegundoPlano { ligar(): Promise<void>; desligar(): Promise<void> }
+interface SegundoPlano {
+  ligar(): Promise<void>;
+  desligar(): Promise<void>;
+  /** Não deixa o Android pausar a página com o app fora da tela (APK antigo recusa a chamada). */
+  semPausa(o: { ligar: boolean }): Promise<void>;
+}
 let plugin: SegundoPlano | null | undefined;
 /** Embrulhado em função: o plugin do Capacitor é um Proxy e não pode ser devolvido por uma função async. */
 function segundoPlano(): SegundoPlano | null {
@@ -60,4 +65,13 @@ export function telaAcesa(fonte: string, ligar: boolean): void {
 export function manterVivo(fonte: string, ligar: boolean): void {
   if (ligar === vivos.has(fonte)) return;
   if (ligar) { vivos.add(fonte); servico(true); } else { vivos.delete(fonte); if (vivos.size === 0) servico(false); }
+}
+
+/** Quem está mandando ou recebendo pela internet com a tela apagada: além de vivo, o app não pode ser pausado. */
+const semPausa = new Set<string>();
+export function naoPausar(fonte: string, ligar: boolean): void {
+  manterVivo(fonte, ligar);
+  if (ligar === semPausa.has(fonte)) return;
+  if (ligar) semPausa.add(fonte); else semPausa.delete(fonte);
+  try { void segundoPlano()?.semPausa({ ligar: semPausa.size > 0 }).catch(() => { /* APK antigo: segue como antes */ }); } catch { /* sem plugin */ }
 }

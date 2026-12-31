@@ -46,6 +46,7 @@ export function abrirServidor(): Servidor {
     criar: (codigo, s) => set(sessao(codigo), s).catch(traduzir),
     mandar: (codigo, l) => set(sessao(codigo, '/leitura'), l).catch(traduzir),
     apagar: (codigo) => remove(sessao(codigo)).catch(traduzir),
+    reconectar: () => { goOffline(banco); goOnline(banco); },
     desligar: () => goOffline(banco),
   };
 }
@@ -58,6 +59,7 @@ export function abrirLeitor(): Leitor {
   onValue(ref(banco, '.info/serverTimeOffset'), (x) => { diferenca = Number(x.val()) || 0; });
   return {
     agora: () => Date.now() + diferenca,
+    reconectar: () => { goOffline(banco); goOnline(banco); },
     ouvir(codigo, f) {
       goOnline(banco);
       const paradas = [
