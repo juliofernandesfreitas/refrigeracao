@@ -30,9 +30,9 @@ fechada e não há APK. O relógio está fora do escopo.
 - **Quem transmite:** só a conta anônima que estiver em `tecnicos/{conta}: true`, cadastrada à mão no console. O app mostra a conta
   quando ela é recusada. Limpar os dados do app cria outra conta.
 - **O que vai:** só leituras e gás. Sem cliente, endereço, localização nem identificação dos aparelhos. Pressão em psi.
-- **Um arquivo de regras para o banco inteiro.** Publicar regras troca todas. Em 31/12/2026 o banco tinha só as regras padrão, com
-  tudo bloqueado, então `servidor/regras.json` libera só a transmissão. Quando o relógio (PR #163) for publicado, junte a parte dele
-  (`pares`) a este arquivo e publique as duas juntas; publicar só a dele derruba a transmissão.
+- **Um arquivo de regras para o banco inteiro.** Publicar regras troca todas. `servidor/regras.json` traz a parte do relógio (`pares`,
+  PR #163) e a da transmissão (`tecnicos` e `assistir`); é igual nas duas branches. Publique sempre o arquivo inteiro.
+- **Ordem combinada com o Júlio em 31/12/2026:** o relógio (PR #163) entra antes da transmissão.
 
 ## Limites conhecidos
 
