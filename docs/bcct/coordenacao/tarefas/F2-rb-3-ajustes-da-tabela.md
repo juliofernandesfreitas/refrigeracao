@@ -4,7 +4,7 @@
 
 > **Quem executa (decisão do Júlio, 2026-12-31).** O Antigravity não foi incumbido desta tarefa; a versão anterior deste arquivo dizia o contrário, por erro da integração. Executa uma sessão do Claude Code **sem o histórico da sessão integradora e sem acesso ao diagnóstico do app**. A integradora leu o diagnóstico e não edita a tabela.
 >
-> **Condição para começar.** O isolamento é técnico, e não só uma instrução: a sessão não pode ter o repositório, terminal, internet, GitHub nem outras conversas. Recebe um pacote com a tabela v1, esta tarefa, o esquema e as regras do contrato C3 e o texto das fontes. O pacote é montado por script e registrado com hash. Sem isso garantido, a tabela não é editada.
+> **Condição para começar.** O isolamento é técnico, e não só uma instrução: a sessão não pode ter o repositório, terminal, internet, GitHub nem outras conversas. Recebe um pacote com a tabela v1, esta tarefa, o esquema e as regras do contrato C3 e o texto das fontes. O pacote é montado por script e registrado com hash. Sem isso garantido, a tabela não é editada. Pacote e manifesto em [`pacotes/F2-RB-3`](../pacotes/F2-RB-3/README.md); a tarefa que a sessão recebe é a [versão cega](../../../../tools/bcct/sessao-cega/f2-rb-3/TAREFA.md) deste arquivo.
 
 ## O que foi conferido
 

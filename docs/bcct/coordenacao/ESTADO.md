@@ -7,7 +7,7 @@ Leia primeiro: [`CLAUDE.md`](../../../CLAUDE.md), este arquivo e o [BCCT-16](../
 | Fase | **2 · Paralelo**, aberta pelo Júlio em 2026-12-25. A Fase 1 está encerrada; as fases 3 e 4 não foram abertas |
 | Base comum (B0) | `f72a7dc`, em `bcct/r-integracao`, aceita pelo Júlio |
 | Frente R-A (Claude Code) | Contratos **0.3 em vigor**; GRZ-0013 a 0024, propagação de incerteza, gerador do banco sintético e métricas integrados. Contrato C8, da máquina sem falha, integrado **como proposta**: não vale para documento real. Próximo, depois do PR #175: os [11 defeitos aprovados](revisoes/F2-achados-na-r-a-para-decisao.md), em PR próprio |
-| Frente R-B (Claude Code, desde 2026-12-31) | Por definição do Júlio, o Claude Code executa toda a Fase 2. A [F2-RB-3](tarefas/F2-rb-3-ajustes-da-tabela.md), cinco ajustes na tabela da PQ-03, vai para uma **sessão separada e cega**: sem o histórico da integradora e sem acesso ao diagnóstico do app. **Impedida** até o Júlio escolher como garantir o isolamento. A entrega anterior, do Antigravity, está no PR #175, **não integrado** |
+| Frente R-B (Claude Code, desde 2026-12-31) | Por definição do Júlio, o Claude Code executa toda a Fase 2. A [F2-RB-3](tarefas/F2-rb-3-ajustes-da-tabela.md), cinco ajustes na tabela da PQ-03, vai para uma **sessão separada e cega**: sem o histórico da integradora e sem acesso ao diagnóstico do app. O Júlio escolheu a sessão no computador dele. [Pacote](pacotes/F2-RB-3/README.md) montado, **à espera de conferência; a sessão não foi iniciada**. A entrega anterior, do Antigravity, está no PR #175, **não integrado** |
 | Integração | Cada merge em `bcct/r-integracao` depende de autorização do Júlio |
 | Sessão integradora | Uma só publica em `bcct/r-integracao`: a do Claude Code que abriu os PRs #154 e #155 (`session_01AfHunu9yqKt9rb8g2SPfvS`), autorizada pelo Júlio em 2026-12-25. Outra sessão propõe a mudança ao Júlio e não faz push nesta branch |
 | CI | `.github/workflows/bcct.yml`: só valida |
@@ -18,7 +18,7 @@ Confirmado pelo Júlio em 2026-12-25: a auditoria externa contemplou o commit **
 
 ## Agora
 
-1. **Tabela da PQ-03:** ninguém a edita até o isolamento da sessão cega estar garantido (F2-RB-3, “Quem executa”).
+1. **Tabela da PQ-03:** ninguém a edita. Conferir o [pacote da sessão cega](pacotes/F2-RB-3/README.md); depois, o Júlio autoriza o início.
 2. **Integração:** confere a entrega da sessão cega e apresenta o PR #175 ao Júlio, para autorização.
 3. **Depois do PR #175:** R-A corrige os 11 defeitos em PR próprio e ajusta os testes da R-B; o **Codex** audita de forma independente. V1 a V6 (RSV-0088 e RSV-0089), o ponto de operação (RSV-0093) e o I3-4 ficam para a versão 0.4.
 
@@ -76,3 +76,5 @@ As decisões do Júlio estão no [BCCT-16](../BCCT-16-PROTOCOLO-MULTIAGENTE.md),
 | 2026-12-31 | Júlio | Aprovou corrigir os 11 defeitos confirmados, depois da integração do PR #175. I3-1 e I3-2 ficam como estão; I3-4, na 0.4 |
 | 2026-12-31 | Júlio | Definiu que o Claude Code executa toda a Fase 2, com a F2-RB-3 e os ajustes dos testes da R-B; que a F2-RB-3 não foi incumbida ao Antigravity; que a tabela vai a uma sessão separada e cega; e que o Codex audita. A Fase 3 continua fechada |
 | 2026-12-31 | Claude Code, integração | Correção de registro: a F2-RB-3 saiu endereçada ao Antigravity por escolha da integração, não do Júlio. Impedimento do isolamento informado ao Júlio; tabela não editada |
+| 2026-12-31 | Júlio | Pediu o pacote da sessão cega para o computador dele, com conferência antes de iniciar |
+| 2026-12-31 | Claude Code, integração | [Pacote](pacotes/F2-RB-3/README.md) montado do commit `4e4c465`. Tabela não editada |

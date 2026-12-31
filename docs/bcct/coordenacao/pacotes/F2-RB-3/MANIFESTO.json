@@ -1,0 +1,4630 @@
+{
+ "pacote": "F2-RB-3, sessão cega",
+ "commits_de_origem": {
+  "entrega_da_tabela_v1": "1b680c4bd42c3564459cb125ec44de8cc6599f4f",
+  "contrato_e_grandezas": "f5e45c6f3ee732986cc1b0540d2a97bb2556a4b3",
+  "tarefa_scripts_e_montador": "4e4c465902aeaebf576a3e34af085f0b06c6ef89"
+ },
+ "conferencia_de_vazamento": {
+  "termos_do_diagnostico_procurados": 94,
+  "encontrados": [
+   {
+    "arquivo": "sessao/regras/fontes/NIST-IR-7350-2006.yaml",
+    "termo": "CAU-000"
+   }
+  ],
+  "explicacao": "A ficha do NISTIR 7350 cita o registro causal CAU-0001 ao apontar uma frase contraditória da p. 47 do próprio relatório. Não traz regra nem sentido do diagnóstico do app."
+ },
+ "arquivos": [
+  {
+   "caminho": "LEIA-ME.md",
+   "bytes": 2610,
+   "sha256": "55a35278a736d3fb7420d7ef103a2f6d1c7d2a6211990868e96f113fd50caa75",
+   "origem": {
+    "tipo": "cópia",
+    "commit": "4e4c465902aeaebf576a3e34af085f0b06c6ef89",
+    "arquivo": "tools/bcct/sessao-cega/f2-rb-3/LEIA-ME.md"
+   }
+  },
+  {
+   "caminho": "devolver.ps1",
+   "bytes": 1260,
+   "sha256": "13fdf0cf7675d9945743bd592382246622415c5843f3ca5b301f316b0099c85e",
+   "origem": {
+    "tipo": "cópia",
+    "commit": "4e4c465902aeaebf576a3e34af085f0b06c6ef89",
+    "arquivo": "tools/bcct/sessao-cega/f2-rb-3/devolver.ps1"
+   }
+  },
+  {
+   "caminho": "iniciar.ps1",
+   "bytes": 4745,
+   "sha256": "3c862727e2fe74c7700175922425bdfc02bd406dd3a7aa843856309481c3811c",
+   "origem": {
+    "tipo": "cópia",
+    "commit": "4e4c465902aeaebf576a3e34af085f0b06c6ef89",
+    "arquivo": "tools/bcct/sessao-cega/f2-rb-3/iniciar.ps1"
+   }
+  },
+  {
+   "caminho": "sessao/INDICE.md",
+   "bytes": 1255,
+   "sha256": "b642f03c1ee0e8ba1a9b8ae94552b30adefee07eab1a5c8ee7240c087d1c4d18",
+   "origem": {
+    "tipo": "gerado",
+    "por": "tools/bcct/sessao-cega/f2-rb-3/montar.py",
+    "commit": "4e4c465902aeaebf576a3e34af085f0b06c6ef89"
+   }
+  },
+  {
+   "caminho": "sessao/TAREFA.md",
+   "bytes": 6422,
+   "sha256": "24ad4396f0251145211913a1dde74cab4c3b2da83d42fd24a5ffd07e0f42195b",
+   "origem": {
+    "tipo": "cópia",
+    "commit": "4e4c465902aeaebf576a3e34af085f0b06c6ef89",
+    "arquivo": "tools/bcct/sessao-cega/f2-rb-3/TAREFA.md"
+   }
+  },
+  {
+   "caminho": "sessao/dados/LEIA.md",
+   "bytes": 2181,
+   "sha256": "cf681516060c89770fa59198bd19c63c33dc4930c39106f04897ca78076b4a84",
+   "origem": {
+    "tipo": "cópia",
+    "commit": "4e4c465902aeaebf576a3e34af085f0b06c6ef89",
+    "arquivo": "tools/bcct/sessao-cega/f2-rb-3/DADOS.md"
+   }
+  },
+  {
+   "caminho": "sessao/dados/ensaios.json",
+   "bytes": 393593,
+   "sha256": "21bda253c6d8ba23d62c4c2a775f5a1faa0779aa69404e7633e883be27b60f71",
+   "origem": {
+    "tipo": "gerado",
+    "por": "tools/bcct/sessao-cega/f2-rb-3/montar.py",
+    "commit": "4e4c465902aeaebf576a3e34af085f0b06c6ef89",
+    "de": [
+     "sessao/fontes/NIST-IR-7350-2006.pdf, Apêndice D"
+    ]
+   }
+  },
+  {
+   "caminho": "sessao/dados/maquina-sem-falha.yaml",
+   "bytes": 19024,
+   "sha256": "ccae8cdd6211d9136c9a250983cfdef29bf237512cf888f1d4fe62a81edfd10e",
+   "origem": {
+    "tipo": "gerado",
+    "por": "tools/bcct/sessao-cega/f2-rb-3/montar.py",
+    "commit": "4e4c465902aeaebf576a3e34af085f0b06c6ef89",
+    "de": [
+     "1b680c4bd42c3564459cb125ec44de8cc6599f4f:docs/bcct/coordenacao/revisoes/F2-fila-por-r-b.md, bloco yaml do item 7"
+    ]
+   }
+  },
+  {
+   "caminho": "sessao/dados/tabela-v1-resumo.csv",
+   "bytes": 110755,
+   "sha256": "9e1b3b448faab2df8985170598aae57d4e2d74a681ead904b2da44d871f071d2",
+   "origem": {
+    "tipo": "gerado",
+    "por": "tools/bcct/sessao-cega/f2-rb-3/montar.py",
+    "commit": "4e4c465902aeaebf576a3e34af085f0b06c6ef89",
+    "de": [
+     "1b680c4bd42c3564459cb125ec44de8cc6599f4f:tools/bcct/oraculos/tabela-de-sentidos-pq03-v1.yaml"
+    ]
+   }
+  },
+  {
+   "caminho": "sessao/dados/tabela-v1.json",
+   "bytes": 682672,
+   "sha256": "de2c8186f53df3957d1e478e24bc2ac2c48aceb74f64539727089cedf0cc5345",
+   "origem": {
+    "tipo": "gerado",
+    "por": "tools/bcct/sessao-cega/f2-rb-3/montar.py",
+    "commit": "4e4c465902aeaebf576a3e34af085f0b06c6ef89",
+    "de": [
+     "1b680c4bd42c3564459cb125ec44de8cc6599f4f:tools/bcct/oraculos/tabela-de-sentidos-pq03-v1.yaml"
+    ]
+   }
+  },
+  {
+   "caminho": "sessao/fontes/DU-DOMANSKI-PAYNE-2016.pdf",
+   "bytes": 1286437,
+   "sha256": "061d080ed2b20a6dfffb532b6f9829efc7cf4f7d4cd1f27330473d11474bb297",
+   "origem": {
+    "tipo": "fonte",
+    "url": "https://tsapps.nist.gov/publication/get_pdf.cfm?pub_id=918162"
+   }
+  },
+  {
+   "caminho": "sessao/fontes/DU-DOMANSKI-PAYNE-2016/p001.txt",
+   "bytes": 1542,
+   "sha256": "f7c872e277f00f452bc8f975b8dc5781eae737a291a856cba625b908553d2bac",
+   "origem": {
+    "tipo": "texto extraído",
+    "de": "sessao/fontes/DU-DOMANSKI-PAYNE-2016.pdf",
+    "pagina_do_pdf": 1
+   }
+  },
+  {
+   "caminho": "sessao/fontes/DU-DOMANSKI-PAYNE-2016/p002.txt",
+   "bytes": 887,
+   "sha256": "1265b79a82aca5acb4c16725f6a5d7fc3e366812fff84f6effc5f5d837fdf3b6",
+   "origem": {
+    "tipo": "texto extraído",
+    "de": "sessao/fontes/DU-DOMANSKI-PAYNE-2016.pdf",
+    "pagina_do_pdf": 2
+   }
+  },
+  {
+   "caminho": "sessao/fontes/DU-DOMANSKI-PAYNE-2016/p003.txt",
+   "bytes": 801,
+   "sha256": "7fd45a5d73380c61f82c86310696885ae38042578e610c9bbd3a0af2772d011f",
+   "origem": {
+    "tipo": "texto extraído",
+    "de": "sessao/fontes/DU-DOMANSKI-PAYNE-2016.pdf",
+    "pagina_do_pdf": 3
+   }
+  },
+  {
+   "caminho": "sessao/fontes/DU-DOMANSKI-PAYNE-2016/p004.txt",
+   "bytes": 2035,
+   "sha256": "2d86644539dc494cae395b8d055c57f5fb58c2a28509779a8dbc61ae32b55c91",
+   "origem": {
+    "tipo": "texto extraído",
+    "de": "sessao/fontes/DU-DOMANSKI-PAYNE-2016.pdf",
+    "pagina_do_pdf": 4
+   }
+  },
+  {
+   "caminho": "sessao/fontes/DU-DOMANSKI-PAYNE-2016/p005.txt",
+   "bytes": 1866,
+   "sha256": "26410fc4b255bd545e22dfc954271b46845dc800910145ca26ea3c9390e34678",
+   "origem": {
+    "tipo": "texto extraído",
+    "de": "sessao/fontes/DU-DOMANSKI-PAYNE-2016.pdf",
+    "pagina_do_pdf": 5
+   }
+  },
+  {
+   "caminho": "sessao/fontes/DU-DOMANSKI-PAYNE-2016/p006.txt",
+   "bytes": 1744,
+   "sha256": "980d140ecf91c459dda9d38ea892a07f7223149ef14665b31d4cb00f9972c91a",
+   "origem": {
+    "tipo": "texto extraído",
+    "de": "sessao/fontes/DU-DOMANSKI-PAYNE-2016.pdf",
+    "pagina_do_pdf": 6
+   }
+  },
+  {
+   "caminho": "sessao/fontes/DU-DOMANSKI-PAYNE-2016/p007.txt",
+   "bytes": 1678,
+   "sha256": "c25a598fba09ca5b784b1badb43b4880fe724a6041c4946014d039a800695cec",
+   "origem": {
+    "tipo": "texto extraído",
+    "de": "sessao/fontes/DU-DOMANSKI-PAYNE-2016.pdf",
+    "pagina_do_pdf": 7
+   }
+  },
+  {
+   "caminho": "sessao/fontes/DU-DOMANSKI-PAYNE-2016/p008.txt",
+   "bytes": 1577,
+   "sha256": "d0689c29063b6b0bec33191fefe921d3a25e7431c60d6b54b9b7d321fbd65984",
+   "origem": {
+    "tipo": "texto extraído",
+    "de": "sessao/fontes/DU-DOMANSKI-PAYNE-2016.pdf",
+    "pagina_do_pdf": 8
+   }
+  },
+  {
+   "caminho": "sessao/fontes/DU-DOMANSKI-PAYNE-2016/p009.txt",
+   "bytes": 1808,
+   "sha256": "f61893d4d9369de1b051fdeec21d02ed0d984328aba5d62991a9f3599e5bc7d5",
+   "origem": {
+    "tipo": "texto extraído",
+    "de": "sessao/fontes/DU-DOMANSKI-PAYNE-2016.pdf",
+    "pagina_do_pdf": 9
+   }
+  },
+  {
+   "caminho": "sessao/fontes/DU-DOMANSKI-PAYNE-2016/p010.txt",
+   "bytes": 2023,
+   "sha256": "ae709faed1912add1cd3e4c558c0573dfbd0da6ad31fc895040acd1b970bb837",
+   "origem": {
+    "tipo": "texto extraído",
+    "de": "sessao/fontes/DU-DOMANSKI-PAYNE-2016.pdf",
+    "pagina_do_pdf": 10
+   }
+  },
+  {
+   "caminho": "sessao/fontes/DU-DOMANSKI-PAYNE-2016/p011.txt",
+   "bytes": 1719,
+   "sha256": "9ceaf60aa7fc73751eeec317a14e87572fc5ec70efef55d7fe746fcdf9a08654",
+   "origem": {
+    "tipo": "texto extraído",
+    "de": "sessao/fontes/DU-DOMANSKI-PAYNE-2016.pdf",
+    "pagina_do_pdf": 11
+   }
+  },
+  {
+   "caminho": "sessao/fontes/DU-DOMANSKI-PAYNE-2016/p012.txt",
+   "bytes": 1881,
+   "sha256": "26eb9e35b6dcf62351cd196d68ec95cbaeedc8903a63a4ca97de757392d9d8f4",
+   "origem": {
+    "tipo": "texto extraído",
+    "de": "sessao/fontes/DU-DOMANSKI-PAYNE-2016.pdf",
+    "pagina_do_pdf": 12
+   }
+  },
+  {
+   "caminho": "sessao/fontes/DU-DOMANSKI-PAYNE-2016/p013.txt",
+   "bytes": 1888,
+   "sha256": "740e96f5be5a7cca493460412cb8597507f5435badb4d124c7b1ff7c9fefbeaf",
+   "origem": {
+    "tipo": "texto extraído",
+    "de": "sessao/fontes/DU-DOMANSKI-PAYNE-2016.pdf",
+    "pagina_do_pdf": 13
+   }
+  },
+  {
+   "caminho": "sessao/fontes/DU-DOMANSKI-PAYNE-2016/p014.txt",
+   "bytes": 1876,
+   "sha256": "7568d045e59383faaabdf34bc2d8f7a3c175ad4606672617b7db450d6a28d594",
+   "origem": {
+    "tipo": "texto extraído",
+    "de": "sessao/fontes/DU-DOMANSKI-PAYNE-2016.pdf",
+    "pagina_do_pdf": 14
+   }
+  },
+  {
+   "caminho": "sessao/fontes/DU-DOMANSKI-PAYNE-2016/p015.txt",
+   "bytes": 1735,
+   "sha256": "2002ead3ad79f3e629240ec3fa04d6c0cc44a88516c7a71232166aa23a0bdcb5",
+   "origem": {
+    "tipo": "texto extraído",
+    "de": "sessao/fontes/DU-DOMANSKI-PAYNE-2016.pdf",
+    "pagina_do_pdf": 15
+   }
+  },
+  {
+   "caminho": "sessao/fontes/DU-DOMANSKI-PAYNE-2016/p016.txt",
+   "bytes": 1312,
+   "sha256": "e87476b595dd93c9a7b27b39f9815ba6492a669af2f0fce9e56e2ae7ebc75dab",
+   "origem": {
+    "tipo": "texto extraído",
+    "de": "sessao/fontes/DU-DOMANSKI-PAYNE-2016.pdf",
+    "pagina_do_pdf": 16
+   }
+  },
+  {
+   "caminho": "sessao/fontes/DU-DOMANSKI-PAYNE-2016/p017.txt",
+   "bytes": 1613,
+   "sha256": "2e6bcba3728676b6149a6a16cacad8f098297c71288ade61871ba0f17b4464b5",
+   "origem": {
+    "tipo": "texto extraído",
+    "de": "sessao/fontes/DU-DOMANSKI-PAYNE-2016.pdf",
+    "pagina_do_pdf": 17
+   }
+  },
+  {
+   "caminho": "sessao/fontes/DU-DOMANSKI-PAYNE-2016/p018.txt",
+   "bytes": 1660,
+   "sha256": "74526e6b72fe4a5252ed848af59eef588fcf4c874e012fb96d1764ccda286f13",
+   "origem": {
+    "tipo": "texto extraído",
+    "de": "sessao/fontes/DU-DOMANSKI-PAYNE-2016.pdf",
+    "pagina_do_pdf": 18
+   }
+  },
+  {
+   "caminho": "sessao/fontes/DU-DOMANSKI-PAYNE-2016/p019.txt",
+   "bytes": 1720,
+   "sha256": "977b921c26df5d887c37f75fe1745ad1b0d112b2d2686218d5dfc6101beb8d3b",
+   "origem": {
+    "tipo": "texto extraído",
+    "de": "sessao/fontes/DU-DOMANSKI-PAYNE-2016.pdf",
+    "pagina_do_pdf": 19
+   }
+  },
+  {
+   "caminho": "sessao/fontes/DU-DOMANSKI-PAYNE-2016/p020.txt",
+   "bytes": 1538,
+   "sha256": "a37783da8f5b806afd19b34c307094625d5ae62ff493a6797664f36d5637ea8d",
+   "origem": {
+    "tipo": "texto extraído",
+    "de": "sessao/fontes/DU-DOMANSKI-PAYNE-2016.pdf",
+    "pagina_do_pdf": 20
+   }
+  },
+  {
+   "caminho": "sessao/fontes/DU-DOMANSKI-PAYNE-2016/p021.txt",
+   "bytes": 235,
+   "sha256": "a659d2cafdf9f54f6c8611096ed7602c84512d7024f7e8476179f88ae71b079a",
+   "origem": {
+    "tipo": "texto extraído",
+    "de": "sessao/fontes/DU-DOMANSKI-PAYNE-2016.pdf",
+    "pagina_do_pdf": 21
+   }
+  },
+  {
+   "caminho": "sessao/fontes/DU-DOMANSKI-PAYNE-2016/p022.txt",
+   "bytes": 1309,
+   "sha256": "6d872a1b25acf38b474c9ababe253b3650885df166369f1feeb3208927c94de9",
+   "origem": {
+    "tipo": "texto extraído",
+    "de": "sessao/fontes/DU-DOMANSKI-PAYNE-2016.pdf",
+    "pagina_do_pdf": 22
+   }
+  },
+  {
+   "caminho": "sessao/fontes/DU-DOMANSKI-PAYNE-2016/p023.txt",
+   "bytes": 1600,
+   "sha256": "f4939b6e7aada0917d722a9cd488358204d03a4a5913f8d819d43eb81c1fd276",
+   "origem": {
+    "tipo": "texto extraído",
+    "de": "sessao/fontes/DU-DOMANSKI-PAYNE-2016.pdf",
+    "pagina_do_pdf": 23
+   }
+  },
+  {
+   "caminho": "sessao/fontes/DU-DOMANSKI-PAYNE-2016/p024.txt",
+   "bytes": 1388,
+   "sha256": "78cc6f938fb1eab874742008434f164e7ed9b1ce7dd30abf6f752a4fffe102fa",
+   "origem": {
+    "tipo": "texto extraído",
+    "de": "sessao/fontes/DU-DOMANSKI-PAYNE-2016.pdf",
+    "pagina_do_pdf": 24
+   }
+  },
+  {
+   "caminho": "sessao/fontes/DU-DOMANSKI-PAYNE-2016/p025.txt",
+   "bytes": 821,
+   "sha256": "dde325bf339a12a348e77da56baccd77df93d9dba34434acf791d2738929413c",
+   "origem": {
+    "tipo": "texto extraído",
+    "de": "sessao/fontes/DU-DOMANSKI-PAYNE-2016.pdf",
+    "pagina_do_pdf": 25
+   }
+  },
+  {
+   "caminho": "sessao/fontes/DU-DOMANSKI-PAYNE-2016/p026.txt",
+   "bytes": 19,
+   "sha256": "e42c31371786bb6e64ccf85f9079ec2aedcb835e9d50f626bcdf3e7b80b8e36f",
+   "origem": {
+    "tipo": "texto extraído",
+    "de": "sessao/fontes/DU-DOMANSKI-PAYNE-2016.pdf",
+    "pagina_do_pdf": 26
+   }
+  },
+  {
+   "caminho": "sessao/fontes/DU-DOMANSKI-PAYNE-2016/p027.txt",
+   "bytes": 20,
+   "sha256": "bb14f3ad7110c8a68d65210a55dcb7b132cc448277526b157ed9731bf8785a83",
+   "origem": {
+    "tipo": "texto extraído",
+    "de": "sessao/fontes/DU-DOMANSKI-PAYNE-2016.pdf",
+    "pagina_do_pdf": 27
+   }
+  },
+  {
+   "caminho": "sessao/fontes/DU-DOMANSKI-PAYNE-2016/p028.txt",
+   "bytes": 21,
+   "sha256": "6414b977546cd6b34a72844554c1845dcbd9aed1e5603e0482c4382dcbdbed83",
+   "origem": {
+    "tipo": "texto extraído",
+    "de": "sessao/fontes/DU-DOMANSKI-PAYNE-2016.pdf",
+    "pagina_do_pdf": 28
+   }
+  },
+  {
+   "caminho": "sessao/fontes/DU-DOMANSKI-PAYNE-2016/p029.txt",
+   "bytes": 20,
+   "sha256": "a596b819aef89c8b90b68ac464dae1c040351e6651ea207f2d9bf09c29a23fd3",
+   "origem": {
+    "tipo": "texto extraído",
+    "de": "sessao/fontes/DU-DOMANSKI-PAYNE-2016.pdf",
+    "pagina_do_pdf": 29
+   }
+  },
+  {
+   "caminho": "sessao/fontes/DU-DOMANSKI-PAYNE-2016/p030.txt",
+   "bytes": 21,
+   "sha256": "23ed251a15cdb79221442d67f9eb7ad008fd52189d01b141e246886ff29eea85",
+   "origem": {
+    "tipo": "texto extraído",
+    "de": "sessao/fontes/DU-DOMANSKI-PAYNE-2016.pdf",
+    "pagina_do_pdf": 30
+   }
+  },
+  {
+   "caminho": "sessao/fontes/DU-DOMANSKI-PAYNE-2016/p031.txt",
+   "bytes": 20,
+   "sha256": "325eeae1c1969b5599d9f6373d26c7955c0b23b7dfb1dc914128c6d8c8dabd10",
+   "origem": {
+    "tipo": "texto extraído",
+    "de": "sessao/fontes/DU-DOMANSKI-PAYNE-2016.pdf",
+    "pagina_do_pdf": 31
+   }
+  },
+  {
+   "caminho": "sessao/fontes/DU-DOMANSKI-PAYNE-2016/p032.txt",
+   "bytes": 18,
+   "sha256": "44f2eda7382f5fbe8676ece882d8090503f1a9e09dc5f9af9e965540d51d0a5e",
+   "origem": {
+    "tipo": "texto extraído",
+    "de": "sessao/fontes/DU-DOMANSKI-PAYNE-2016.pdf",
+    "pagina_do_pdf": 32
+   }
+  },
+  {
+   "caminho": "sessao/fontes/DU-DOMANSKI-PAYNE-2016/p033.txt",
+   "bytes": 19,
+   "sha256": "71505a70a18d7e8178e0c154e950fbdc9447c817b878630349e7198807f6cb5f",
+   "origem": {
+    "tipo": "texto extraído",
+    "de": "sessao/fontes/DU-DOMANSKI-PAYNE-2016.pdf",
+    "pagina_do_pdf": 33
+   }
+  },
+  {
+   "caminho": "sessao/fontes/DU-DOMANSKI-PAYNE-2016/p034.txt",
+   "bytes": 20,
+   "sha256": "f9117545ea230af7cb9463c4bef576532cf358e1bcdd30a15c4fda6d253baf3f",
+   "origem": {
+    "tipo": "texto extraído",
+    "de": "sessao/fontes/DU-DOMANSKI-PAYNE-2016.pdf",
+    "pagina_do_pdf": 34
+   }
+  },
+  {
+   "caminho": "sessao/fontes/DU-DOMANSKI-PAYNE-2016/p035.txt",
+   "bytes": 20,
+   "sha256": "0124d6ef0eee3e59561005349683ca66a80b5f54c97170e25d5af27885088a00",
+   "origem": {
+    "tipo": "texto extraído",
+    "de": "sessao/fontes/DU-DOMANSKI-PAYNE-2016.pdf",
+    "pagina_do_pdf": 35
+   }
+  },
+  {
+   "caminho": "sessao/fontes/DU-DOMANSKI-PAYNE-2016/p036.txt",
+   "bytes": 21,
+   "sha256": "19f8f78f3f17f668ac79ef7adf92aa459604209f7c1aaca640c9b03f2a7da998",
+   "origem": {
+    "tipo": "texto extraído",
+    "de": "sessao/fontes/DU-DOMANSKI-PAYNE-2016.pdf",
+    "pagina_do_pdf": 36
+   }
+  },
+  {
+   "caminho": "sessao/fontes/DU-DOMANSKI-PAYNE-2016/p037.txt",
+   "bytes": 19,
+   "sha256": "cab7bb2f15b4163c39750c789a2181bb9bc5e4aab233a1c8d561cac7a9ebeaba",
+   "origem": {
+    "tipo": "texto extraído",
+    "de": "sessao/fontes/DU-DOMANSKI-PAYNE-2016.pdf",
+    "pagina_do_pdf": 37
+   }
+  },
+  {
+   "caminho": "sessao/fontes/HU-YUILL-2021.pdf",
+   "bytes": 1058854,
+   "sha256": "8c879ea71b619d235548d14d96c71ec5d7c1200810fe7110925e9c4cd0b83679",
+   "origem": {
+    "tipo": "fonte",
+    "url": "https://www.osti.gov/servlets/purl/1977081"
+   }
+  },
+  {
+   "caminho": "sessao/fontes/HU-YUILL-2021/p001.txt",
+   "bytes": 908,
+   "sha256": "ff7cc3a9f8a4c2fc53d80931525f490a6489d54f5adbd299b5dd69a59c647f7f",
+   "origem": {
+    "tipo": "texto extraído",
+    "de": "sessao/fontes/HU-YUILL-2021.pdf",
+    "pagina_do_pdf": 1
+   }
+  },
+  {
+   "caminho": "sessao/fontes/HU-YUILL-2021/p002.txt",
+   "bytes": 2099,
+   "sha256": "f8f1b05ce7211141c3c0589e49c995b167d47a4de540b5feee6cd27477ec2e1e",
+   "origem": {
+    "tipo": "texto extraído",
+    "de": "sessao/fontes/HU-YUILL-2021.pdf",
+    "pagina_do_pdf": 2
+   }
+  },
+  {
+   "caminho": "sessao/fontes/HU-YUILL-2021/p003.txt",
+   "bytes": 2418,
+   "sha256": "b050461aa66ee77d7f7ae37ea2b98a5733b91c49dfb9b61e648b3baf9f7d82f9",
+   "origem": {
+    "tipo": "texto extraído",
+    "de": "sessao/fontes/HU-YUILL-2021.pdf",
+    "pagina_do_pdf": 3
+   }
+  },
+  {
+   "caminho": "sessao/fontes/HU-YUILL-2021/p004.txt",
+   "bytes": 2945,
+   "sha256": "d40fdb5cd95523afaf0f60e1581b15627c79d0044e84619df148796f81228367",
+   "origem": {
+    "tipo": "texto extraído",
+    "de": "sessao/fontes/HU-YUILL-2021.pdf",
+    "pagina_do_pdf": 4
+   }
+  },
+  {
+   "caminho": "sessao/fontes/HU-YUILL-2021/p005.txt",
+   "bytes": 1532,
+   "sha256": "1a7a5d15464fbf39c376842965eb7ab95f8b17db555eed71129a30f5ed6cad67",
+   "origem": {
+    "tipo": "texto extraído",
+    "de": "sessao/fontes/HU-YUILL-2021.pdf",
+    "pagina_do_pdf": 5
+   }
+  },
+  {
+   "caminho": "sessao/fontes/HU-YUILL-2021/p006.txt",
+   "bytes": 1708,
+   "sha256": "cf0683d8653a7439ba59b9d1c883680ef54bc8e1a04a7b4e6a695445b2573ddc",
+   "origem": {
+    "tipo": "texto extraído",
+    "de": "sessao/fontes/HU-YUILL-2021.pdf",
+    "pagina_do_pdf": 6
+   }
+  },
+  {
+   "caminho": "sessao/fontes/HU-YUILL-2021/p007.txt",
+   "bytes": 3115,
+   "sha256": "3cb0d5d0bbd183f34478bac58ebffaf31b90e0cb39deb8664781bff71c8fa856",
+   "origem": {
+    "tipo": "texto extraído",
+    "de": "sessao/fontes/HU-YUILL-2021.pdf",
+    "pagina_do_pdf": 7
+   }
+  },
+  {
+   "caminho": "sessao/fontes/HU-YUILL-2021/p008.txt",
+   "bytes": 3226,
+   "sha256": "6dd447e6cb3936ec929f199ee9d203ccbee77088b5721435b5d44c4bfd8c1575",
+   "origem": {
+    "tipo": "texto extraído",
+    "de": "sessao/fontes/HU-YUILL-2021.pdf",
+    "pagina_do_pdf": 8
+   }
+  },
+  {
+   "caminho": "sessao/fontes/HU-YUILL-2021/p009.txt",
+   "bytes": 1602,
+   "sha256": "1d581a0b43afcbcb0b6b1b13b7a15464c18a985c92dc7801fb94b7fbfa8c0eef",
+   "origem": {
+    "tipo": "texto extraído",
+    "de": "sessao/fontes/HU-YUILL-2021.pdf",
+    "pagina_do_pdf": 9
+   }
+  },
+  {
+   "caminho": "sessao/fontes/HU-YUILL-2021/p010.txt",
+   "bytes": 3194,
+   "sha256": "0c536984cdd67d5b18307de3a71cc033b03d8ee39cac73df15f5e5f6a1b16161",
+   "origem": {
+    "tipo": "texto extraído",
+    "de": "sessao/fontes/HU-YUILL-2021.pdf",
+    "pagina_do_pdf": 10
+   }
+  },
+  {
+   "caminho": "sessao/fontes/HU-YUILL-2021/p011.txt",
+   "bytes": 2351,
+   "sha256": "67eb17f156215fc1cd5b8cd71ab76c55c6a43b50188f3f7b6a7f5c098196b091",
+   "origem": {
+    "tipo": "texto extraído",
+    "de": "sessao/fontes/HU-YUILL-2021.pdf",
+    "pagina_do_pdf": 11
+   }
+  },
+  {
+   "caminho": "sessao/fontes/HU-YUILL-2021/p012.txt",
+   "bytes": 4444,
+   "sha256": "a994dd46fc7db2b221d51412536c9af4970db4e0ef7584d9dc31f21f565cc8ab",
+   "origem": {
+    "tipo": "texto extraído",
+    "de": "sessao/fontes/HU-YUILL-2021.pdf",
+    "pagina_do_pdf": 12
+   }
+  },
+  {
+   "caminho": "sessao/fontes/HU-YUILL-2021/p013.txt",
+   "bytes": 1304,
+   "sha256": "6795dcd4e2c6134a1e5c974f1ded787a98f5e4b008cf8677c5ace393d5781f77",
+   "origem": {
+    "tipo": "texto extraído",
+    "de": "sessao/fontes/HU-YUILL-2021.pdf",
+    "pagina_do_pdf": 13
+   }
+  },
+  {
+   "caminho": "sessao/fontes/HU-YUILL-2021/p014.txt",
+   "bytes": 3883,
+   "sha256": "5e88d3cb5993f1af935fc6d1a5249328cb346a492c361a3eef0037defdba31fe",
+   "origem": {
+    "tipo": "texto extraído",
+    "de": "sessao/fontes/HU-YUILL-2021.pdf",
+    "pagina_do_pdf": 14
+   }
+  },
+  {
+   "caminho": "sessao/fontes/HU-YUILL-2021/p015.txt",
+   "bytes": 4808,
+   "sha256": "bf54766608b2c062dbc192c85cf74149ca5312159fd6429578aa18ed3c514642",
+   "origem": {
+    "tipo": "texto extraído",
+    "de": "sessao/fontes/HU-YUILL-2021.pdf",
+    "pagina_do_pdf": 15
+   }
+  },
+  {
+   "caminho": "sessao/fontes/HU-YUILL-2021/p016.txt",
+   "bytes": 1652,
+   "sha256": "b23996a1b3ebe988b1c05cebe9abcf7dc9e84149168da8ac62ff02067d9dae2a",
+   "origem": {
+    "tipo": "texto extraído",
+    "de": "sessao/fontes/HU-YUILL-2021.pdf",
+    "pagina_do_pdf": 16
+   }
+  },
+  {
+   "caminho": "sessao/fontes/HU-YUILL-2021/p017.txt",
+   "bytes": 3110,
+   "sha256": "feda1f5783d928b545698372ac4d674903ec8c1602026ffbf788206b3779c462",
+   "origem": {
+    "tipo": "texto extraído",
+    "de": "sessao/fontes/HU-YUILL-2021.pdf",
+    "pagina_do_pdf": 17
+   }
+  },
+  {
+   "caminho": "sessao/fontes/HU-YUILL-2021/p018.txt",
+   "bytes": 1333,
+   "sha256": "59b4c12d06bbace1f2041f478057c97d120176786753e8813e77c331304d46da",
+   "origem": {
+    "tipo": "texto extraído",
+    "de": "sessao/fontes/HU-YUILL-2021.pdf",
+    "pagina_do_pdf": 18
+   }
+  },
+  {
+   "caminho": "sessao/fontes/HU-YUILL-2021/p019.txt",
+   "bytes": 3459,
+   "sha256": "94b9380a4e41c496eefea1559bce4710a84e8725896c51f2dc215a48ccd2fe41",
+   "origem": {
+    "tipo": "texto extraído",
+    "de": "sessao/fontes/HU-YUILL-2021.pdf",
+    "pagina_do_pdf": 19
+   }
+  },
+  {
+   "caminho": "sessao/fontes/HU-YUILL-2021/p020.txt",
+   "bytes": 3168,
+   "sha256": "ea584321a3255686678068f3d933b7666cc87f03722df2a13b6e75983b2c17f2",
+   "origem": {
+    "tipo": "texto extraído",
+    "de": "sessao/fontes/HU-YUILL-2021.pdf",
+    "pagina_do_pdf": 20
+   }
+  },
+  {
+   "caminho": "sessao/fontes/HU-YUILL-2021/p021.txt",
+   "bytes": 3876,
+   "sha256": "5369bfda5a0e3b5398b95e69c149d83701720edb99c078f7877ec466c725d0f5",
+   "origem": {
+    "tipo": "texto extraído",
+    "de": "sessao/fontes/HU-YUILL-2021.pdf",
+    "pagina_do_pdf": 21
+   }
+  },
+  {
+   "caminho": "sessao/fontes/HU-YUILL-2021/p022.txt",
+   "bytes": 3183,
+   "sha256": "99e882e78512de51613a2fb733570f3f01bc5356bac93a4efa68f2c239dedf8c",
+   "origem": {
+    "tipo": "texto extraído",
+    "de": "sessao/fontes/HU-YUILL-2021.pdf",
+    "pagina_do_pdf": 22
+   }
+  },
+  {
+   "caminho": "sessao/fontes/HU-YUILL-2021/p023.txt",
+   "bytes": 2298,
+   "sha256": "3b64c2b5f8c11bf0bb0a9fb1e6b0fc0da0539988b5e6d042a567d9ac5b20be85",
+   "origem": {
+    "tipo": "texto extraído",
+    "de": "sessao/fontes/HU-YUILL-2021.pdf",
+    "pagina_do_pdf": 23
+   }
+  },
+  {
+   "caminho": "sessao/fontes/HU-YUILL-2021/p024.txt",
+   "bytes": 361,
+   "sha256": "8bfdcdedb94a932ca27ef5d0188f66ea114bc512363ae68de486b2cb368ced28",
+   "origem": {
+    "tipo": "texto extraído",
+    "de": "sessao/fontes/HU-YUILL-2021.pdf",
+    "pagina_do_pdf": 24
+   }
+  },
+  {
+   "caminho": "sessao/fontes/HU-YUILL-2021/p025.txt",
+   "bytes": 3281,
+   "sha256": "391dd371260bdbd19ef6ca7e66fb7e96fc8a90679e25d2c6562cde2b0fec4491",
+   "origem": {
+    "tipo": "texto extraído",
+    "de": "sessao/fontes/HU-YUILL-2021.pdf",
+    "pagina_do_pdf": 25
+   }
+  },
+  {
+   "caminho": "sessao/fontes/HU-YUILL-2021/p026.txt",
+   "bytes": 3578,
+   "sha256": "cdba8b46b3307414a9764c58934b0eb9cf084c766019e3dbf73f965c96e634d6",
+   "origem": {
+    "tipo": "texto extraído",
+    "de": "sessao/fontes/HU-YUILL-2021.pdf",
+    "pagina_do_pdf": 26
+   }
+  },
+  {
+   "caminho": "sessao/fontes/HU-YUILL-2021/p027.txt",
+   "bytes": 2991,
+   "sha256": "f7ed845a0fe18adb5b60a11a54aa24e37e9364f3a198e7eff5c599009fb5ab33",
+   "origem": {
+    "tipo": "texto extraído",
+    "de": "sessao/fontes/HU-YUILL-2021.pdf",
+    "pagina_do_pdf": 27
+   }
+  },
+  {
+   "caminho": "sessao/fontes/NIST-IR-7350-2006.pdf",
+   "bytes": 2990368,
+   "sha256": "3449ad5d173057ad5592baffb2aa811ab1cb2eba7eeadfce2d49daa8606841a0",
+   "origem": {
+    "tipo": "fonte",
+    "url": "https://nvlpubs.nist.gov/nistpubs/ir/2006/ir7350.pdf"
+   }
+  },
+  {
+   "caminho": "sessao/fontes/NIST-IR-7350-2006/p001.txt",
+   "bytes": 907,
+   "sha256": "839ee64d6e2cb7a5d055f7196fcbdd93705414bc22a8c6d0d92e050bab2c31d6",
+   "origem": {
+    "tipo": "texto extraído",
+    "de": "sessao/fontes/NIST-IR-7350-2006.pdf",
+    "pagina_do_pdf": 1
+   }
+  },
+  {
+   "caminho": "sessao/fontes/NIST-IR-7350-2006/p002.txt",
+   "bytes": 0,
+   "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+   "origem": {
+    "tipo": "texto extraído",
+    "de": "sessao/fontes/NIST-IR-7350-2006.pdf",
+    "pagina_do_pdf": 2
+   }
+  },
+  {
+   "caminho": "sessao/fontes/NIST-IR-7350-2006/p003.txt",
+   "bytes": 1626,
+   "sha256": "fbd60b1afd04c27941f23e7fcadaed6458812680f805596502b63f5d5e18a38a",
+   "origem": {
+    "tipo": "texto extraído",
+    "de": "sessao/fontes/NIST-IR-7350-2006.pdf",
+    "pagina_do_pdf": 3
+   }
+  },
+  {
+   "caminho": "sessao/fontes/NIST-IR-7350-2006/p004.txt",
+   "bytes": 0,
+   "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+   "origem": {
+    "tipo": "texto extraído",
+    "de": "sessao/fontes/NIST-IR-7350-2006.pdf",
+    "pagina_do_pdf": 4
+   }
+  },
+  {
+   "caminho": "sessao/fontes/NIST-IR-7350-2006/p005.txt",
+   "bytes": 451,
+   "sha256": "d8caddd11c192f5b1d7545881e4ae8bf9e1571b9497219933110c83327964eb6",
+   "origem": {
+    "tipo": "texto extraído",
+    "de": "sessao/fontes/NIST-IR-7350-2006.pdf",
+    "pagina_do_pdf": 5
+   }
+  },
+  {
+   "caminho": "sessao/fontes/NIST-IR-7350-2006/p006.txt",
+   "bytes": 2005,
+   "sha256": "730685fde47fc863fd3ce6a702b493c701ecd13e5d38f24031f4a1b0a7cfacb3",
+   "origem": {
+    "tipo": "texto extraído",
+    "de": "sessao/fontes/NIST-IR-7350-2006.pdf",
+    "pagina_do_pdf": 6
+   }
+  },
+  {
+   "caminho": "sessao/fontes/NIST-IR-7350-2006/p007.txt",
+   "bytes": 5629,
+   "sha256": "4c20cd5cf0b76de345bacbba59d2dbffb45bd1e1f0b08b6814a38db4b5cdcb5f",
+   "origem": {
+    "tipo": "texto extraído",
+    "de": "sessao/fontes/NIST-IR-7350-2006.pdf",
+    "pagina_do_pdf": 7
+   }
+  },
+  {
+   "caminho": "sessao/fontes/NIST-IR-7350-2006/p008.txt",
+   "bytes": 1891,
+   "sha256": "343369a0aa9a52e87bc7866a82664a29ecaa28d42218681b4ac312d7cf63b69c",
+   "origem": {
+    "tipo": "texto extraído",
+    "de": "sessao/fontes/NIST-IR-7350-2006.pdf",
+    "pagina_do_pdf": 8
+   }
+  },
+  {
+   "caminho": "sessao/fontes/NIST-IR-7350-2006/p009.txt",
+   "bytes": 2218,
+   "sha256": "02fd1cedbfb697b4f47a1fc07899f374d85a8f9c8d2344b72b8c0bab0bb0ecf0",
+   "origem": {
+    "tipo": "texto extraído",
+    "de": "sessao/fontes/NIST-IR-7350-2006.pdf",
+    "pagina_do_pdf": 9
+   }
+  },
+  {
+   "caminho": "sessao/fontes/NIST-IR-7350-2006/p010.txt",
+   "bytes": 4610,
+   "sha256": "ff49a1f5cf10ba8d30a4a4ae6119386bd602afb51fb6a48a15629a744941b313",
+   "origem": {
+    "tipo": "texto extraído",
+    "de": "sessao/fontes/NIST-IR-7350-2006.pdf",
+    "pagina_do_pdf": 10
+   }
+  },
+  {
+   "caminho": "sessao/fontes/NIST-IR-7350-2006/p011.txt",
+   "bytes": 4989,
+   "sha256": "4c9ac16eab35afc33fb287e1f4a79f0020def40224d3e6e22a9783dac0c3d1e8",
+   "origem": {
+    "tipo": "texto extraído",
+    "de": "sessao/fontes/NIST-IR-7350-2006.pdf",
+    "pagina_do_pdf": 11
+   }
+  },
+  {
+   "caminho": "sessao/fontes/NIST-IR-7350-2006/p012.txt",
+   "bytes": 4789,
+   "sha256": "0480b6c12d4c0d881f32b982150a3c98735efb982912396eb9d9a744adfb73b8",
+   "origem": {
+    "tipo": "texto extraído",
+    "de": "sessao/fontes/NIST-IR-7350-2006.pdf",
+    "pagina_do_pdf": 12
+   }
+  },
+  {
+   "caminho": "sessao/fontes/NIST-IR-7350-2006/p013.txt",
+   "bytes": 4715,
+   "sha256": "7afad18c974005d6594100a6e9be239fa7c7023489e58a58e10025769df19b6a",
+   "origem": {
+    "tipo": "texto extraído",
+    "de": "sessao/fontes/NIST-IR-7350-2006.pdf",
+    "pagina_do_pdf": 13
+   }
+  },
+  {
+   "caminho": "sessao/fontes/NIST-IR-7350-2006/p014.txt",
+   "bytes": 4676,
+   "sha256": "ab23286a8fc2248ae524eb33f49217e19b625a48543f7e1bdf7c98676ed28218",
+   "origem": {
+    "tipo": "texto extraído",
+    "de": "sessao/fontes/NIST-IR-7350-2006.pdf",
+    "pagina_do_pdf": 14
+   }
+  },
+  {
+   "caminho": "sessao/fontes/NIST-IR-7350-2006/p015.txt",
+   "bytes": 3140,
+   "sha256": "562821d80094db915fa1f9082573bf59790ca5f68edae0232e529ce49a124f09",
+   "origem": {
+    "tipo": "texto extraído",
+    "de": "sessao/fontes/NIST-IR-7350-2006.pdf",
+    "pagina_do_pdf": 15
+   }
+  },
+  {
+   "caminho": "sessao/fontes/NIST-IR-7350-2006/p016.txt",
+   "bytes": 2249,
+   "sha256": "16bd115db2ba48a0a5c17976a09e29c53937f4b2501db4aae7c11df5cb5392ce",
+   "origem": {
+    "tipo": "texto extraído",
+    "de": "sessao/fontes/NIST-IR-7350-2006.pdf",
+    "pagina_do_pdf": 16
+   }
+  },
+  {
+   "caminho": "sessao/fontes/NIST-IR-7350-2006/p017.txt",
+   "bytes": 1630,
+   "sha256": "6f096453e31c02f73072592e12861da8e3f7282c464a51c50861dd65bb215b28",
+   "origem": {
+    "tipo": "texto extraído",
+    "de": "sessao/fontes/NIST-IR-7350-2006.pdf",
+    "pagina_do_pdf": 17
+   }
+  },
+  {
+   "caminho": "sessao/fontes/NIST-IR-7350-2006/p018.txt",
+   "bytes": 3940,
+   "sha256": "e09912f61aa875c8bf07285960e683a069af6face99c9db432a2a85b65bbc92b",
+   "origem": {
+    "tipo": "texto extraído",
+    "de": "sessao/fontes/NIST-IR-7350-2006.pdf",
+    "pagina_do_pdf": 18
+   }
+  },
+  {
+   "caminho": "sessao/fontes/NIST-IR-7350-2006/p019.txt",
+   "bytes": 1690,
+   "sha256": "7c23256c5c211bbe47d7b8d92e5a3c714fdb2c73baee3c510aa2ec53f73fc011",
+   "origem": {
+    "tipo": "texto extraído",
+    "de": "sessao/fontes/NIST-IR-7350-2006.pdf",
+    "pagina_do_pdf": 19
+   }
+  },
+  {
+   "caminho": "sessao/fontes/NIST-IR-7350-2006/p020.txt",
+   "bytes": 3909,
+   "sha256": "f17e7d2b5b5e2de5e37c3f489a4bc9059f555f795fbcd78c056c245d519e780f",
+   "origem": {
+    "tipo": "texto extraído",
+    "de": "sessao/fontes/NIST-IR-7350-2006.pdf",
+    "pagina_do_pdf": 20
+   }
+  },
+  {
+   "caminho": "sessao/fontes/NIST-IR-7350-2006/p021.txt",
+   "bytes": 1105,
+   "sha256": "ec02d99360fae0e300d8d5174dcbbb6dc83c142f76df46da6c7e863510ab2cda",
+   "origem": {
+    "tipo": "texto extraído",
+    "de": "sessao/fontes/NIST-IR-7350-2006.pdf",
+    "pagina_do_pdf": 21
+   }
+  },
+  {
+   "caminho": "sessao/fontes/NIST-IR-7350-2006/p022.txt",
+   "bytes": 4092,
+   "sha256": "98844c4ab38afa1260ee04b119df36fbedebf00b1db40901cb2c3aabacc09dc1",
+   "origem": {
+    "tipo": "texto extraído",
+    "de": "sessao/fontes/NIST-IR-7350-2006.pdf",
+    "pagina_do_pdf": 22
+   }
+  },
+  {
+   "caminho": "sessao/fontes/NIST-IR-7350-2006/p023.txt",
+   "bytes": 4049,
+   "sha256": "87408f11ee5c68b2d7ea250e9dc2b790e3d0a7bdfb02c1eba70246fe7c82898e",
+   "origem": {
+    "tipo": "texto extraído",
+    "de": "sessao/fontes/NIST-IR-7350-2006.pdf",
+    "pagina_do_pdf": 23
+   }
+  },
+  {
+   "caminho": "sessao/fontes/NIST-IR-7350-2006/p024.txt",
+   "bytes": 760,
+   "sha256": "36c80504e0a972c85e72117d7356aa939a3130eb38d91c0120958e5e230fb89b",
+   "origem": {
+    "tipo": "texto extraído",
+    "de": "sessao/fontes/NIST-IR-7350-2006.pdf",
+    "pagina_do_pdf": 24
+   }
+  },
+  {
+   "caminho": "sessao/fontes/NIST-IR-7350-2006/p025.txt",
+   "bytes": 1170,
+   "sha256": "2d5bf0442b4e44eb96d1897d72f68c0a5427f2a670a090846124342a8d14b157",
+   "origem": {
+    "tipo": "texto extraído",
+    "de": "sessao/fontes/NIST-IR-7350-2006.pdf",
+    "pagina_do_pdf": 25
+   }
+  },
+  {
+   "caminho": "sessao/fontes/NIST-IR-7350-2006/p026.txt",
+   "bytes": 1250,
+   "sha256": "1737194e8fbe16486e308a0edd64a85f218de5c4f286eecce5e24359761adc65",
+   "origem": {
+    "tipo": "texto extraído",
+    "de": "sessao/fontes/NIST-IR-7350-2006.pdf",
+    "pagina_do_pdf": 26
+   }
+  },
+  {
+   "caminho": "sessao/fontes/NIST-IR-7350-2006/p027.txt",
+   "bytes": 140,
+   "sha256": "b909aadf3714eb8f73ec18eabcfd682ecc5456006e6c568b0ed4894d1821272e",
+   "origem": {
+    "tipo": "texto extraído",
+    "de": "sessao/fontes/NIST-IR-7350-2006.pdf",
+    "pagina_do_pdf": 27
+   }
+  },
+  {
+   "caminho": "sessao/fontes/NIST-IR-7350-2006/p028.txt",
+   "bytes": 2972,
+   "sha256": "a7bea589612a52862b9cfefb13a0e595e9d59171fb27bf274839c9cc142fa4a2",
+   "origem": {
+    "tipo": "texto extraído",
+    "de": "sessao/fontes/NIST-IR-7350-2006.pdf",
+    "pagina_do_pdf": 28
+   }
+  },
+  {
+   "caminho": "sessao/fontes/NIST-IR-7350-2006/p029.txt",
+   "bytes": 1114,
+   "sha256": "2745a4cae5f4a593181e3b3b8ee2d2eceea378b5a1e314a7b7ec787673b17045",
+   "origem": {
+    "tipo": "texto extraído",
+    "de": "sessao/fontes/NIST-IR-7350-2006.pdf",
+    "pagina_do_pdf": 29
+   }
+  },
+  {
+   "caminho": "sessao/fontes/NIST-IR-7350-2006/p030.txt",
+   "bytes": 3521,
+   "sha256": "0755e429237823b52d1991c5470d1ce468d45d6c71491cfc759de71933af6183",
+   "origem": {
+    "tipo": "texto extraído",
+    "de": "sessao/fontes/NIST-IR-7350-2006.pdf",
+    "pagina_do_pdf": 30
+   }
+  },
+  {
+   "caminho": "sessao/fontes/NIST-IR-7350-2006/p031.txt",
+   "bytes": 3824,
+   "sha256": "08249366e5a8641a07efc1e89410a27008961da4b3585228206932295e1af407",
+   "origem": {
+    "tipo": "texto extraído",
+    "de": "sessao/fontes/NIST-IR-7350-2006.pdf",
+    "pagina_do_pdf": 31
+   }
+  },
+  {
+   "caminho": "sessao/fontes/NIST-IR-7350-2006/p032.txt",
+   "bytes": 1675,
+   "sha256": "f2fabd7e59e26e0083af61f0bbe7693283d7c039d29c5931501baf2e61f8bf94",
+   "origem": {
+    "tipo": "texto extraído",
+    "de": "sessao/fontes/NIST-IR-7350-2006.pdf",
+    "pagina_do_pdf": 32
+   }
+  },
+  {
+   "caminho": "sessao/fontes/NIST-IR-7350-2006/p033.txt",
+   "bytes": 1716,
+   "sha256": "5c38cd711135a1939de939e3a8bc58f3c34dcaed9764cc8f3694db53b081d3d7",
+   "origem": {
+    "tipo": "texto extraído",
+    "de": "sessao/fontes/NIST-IR-7350-2006.pdf",
+    "pagina_do_pdf": 33
+   }
+  },
+  {
+   "caminho": "sessao/fontes/NIST-IR-7350-2006/p034.txt",
+   "bytes": 1982,
+   "sha256": "c90a11b81e3bdb9669c767de69406af78bb88596a7abed36a3210aa78e764ad8",
+   "origem": {
+    "tipo": "texto extraído",
+    "de": "sessao/fontes/NIST-IR-7350-2006.pdf",
+    "pagina_do_pdf": 34
+   }
+  },
+  {
+   "caminho": "sessao/fontes/NIST-IR-7350-2006/p035.txt",
+   "bytes": 3135,
+   "sha256": "dde51548be2f95fe1652f31e570189df1d6aecb6f7f86eb80320448ce2f23a6f",
+   "origem": {
+    "tipo": "texto extraído",
+    "de": "sessao/fontes/NIST-IR-7350-2006.pdf",
+    "pagina_do_pdf": 35
+   }
+  },
+  {
+   "caminho": "sessao/fontes/NIST-IR-7350-2006/p036.txt",
+   "bytes": 2469,
+   "sha256": "7e8ef28eb24d6d5d26f8d4043f4801d8f4c8f343536c3bc311b62ba4ebfea72e",
+   "origem": {
+    "tipo": "texto extraído",
+    "de": "sessao/fontes/NIST-IR-7350-2006.pdf",
+    "pagina_do_pdf": 36
+   }
+  },
+  {
+   "caminho": "sessao/fontes/NIST-IR-7350-2006/p037.txt",
+   "bytes": 3014,
+   "sha256": "0485c546ddbb498df3e26c469e9689c7c0728e721e95e7bbaf31b341506eaaec",
+   "origem": {
+    "tipo": "texto extraído",
+    "de": "sessao/fontes/NIST-IR-7350-2006.pdf",
+    "pagina_do_pdf": 37
+   }
+  },
+  {
+   "caminho": "sessao/fontes/NIST-IR-7350-2006/p038.txt",
+   "bytes": 3497,
+   "sha256": "2be92244a98b390f07dc95c2add6f849fee8cafa7f9a27577820d17ad5cf406e",
+   "origem": {
+    "tipo": "texto extraído",
+    "de": "sessao/fontes/NIST-IR-7350-2006.pdf",
+    "pagina_do_pdf": 38
+   }
+  },
+  {
+   "caminho": "sessao/fontes/NIST-IR-7350-2006/p039.txt",
+   "bytes": 4507,
+   "sha256": "7571272c2d2126915af32680d353284db4888072ffda165e3acc81acebfc865e",
+   "origem": {
+    "tipo": "texto extraído",
+    "de": "sessao/fontes/NIST-IR-7350-2006.pdf",
+    "pagina_do_pdf": 39
+   }
+  },
+  {
+   "caminho": "sessao/fontes/NIST-IR-7350-2006/p040.txt",
+   "bytes": 2774,
+   "sha256": "06668fc0ec9e6c7431381342c79b33a491837c277ade2a8fe9f68240c76adc02",
+   "origem": {
+    "tipo": "texto extraído",
+    "de": "sessao/fontes/NIST-IR-7350-2006.pdf",
+    "pagina_do_pdf": 40
+   }
+  },
+  {
+   "caminho": "sessao/fontes/NIST-IR-7350-2006/p041.txt",
+   "bytes": 3820,
+   "sha256": "dd38f8797cc529e86817a6543e25ed2680e28404ae7f16e72288cd1977be23f3",
+   "origem": {
+    "tipo": "texto extraído",
+    "de": "sessao/fontes/NIST-IR-7350-2006.pdf",
+    "pagina_do_pdf": 41
+   }
+  },
+  {
+   "caminho": "sessao/fontes/NIST-IR-7350-2006/p042.txt",
+   "bytes": 3679,
+   "sha256": "905ae38e35465ac3cf545ced9f7e3cb64b510705a82165040a4c30a774b81d34",
+   "origem": {
+    "tipo": "texto extraído",
+    "de": "sessao/fontes/NIST-IR-7350-2006.pdf",
+    "pagina_do_pdf": 42
+   }
+  },
+  {
+   "caminho": "sessao/fontes/NIST-IR-7350-2006/p043.txt",
+   "bytes": 3747,
+   "sha256": "8c2dfefb6d557ae63e4572840d3421e2dd4b6252e97a0a85736d3f07162727db",
+   "origem": {
+    "tipo": "texto extraído",
+    "de": "sessao/fontes/NIST-IR-7350-2006.pdf",
+    "pagina_do_pdf": 43
+   }
+  },
+  {
+   "caminho": "sessao/fontes/NIST-IR-7350-2006/p044.txt",
+   "bytes": 3448,
+   "sha256": "13fc0f5db2183a33ff2869c726518368a0768572942fd9dab1b9fe38fbb4564f",
+   "origem": {
+    "tipo": "texto extraído",
+    "de": "sessao/fontes/NIST-IR-7350-2006.pdf",
+    "pagina_do_pdf": 44
+   }
+  },
+  {
+   "caminho": "sessao/fontes/NIST-IR-7350-2006/p045.txt",
+   "bytes": 3941,
+   "sha256": "7b2f1a5d26416bcc661bfb7038213db7437ee7016818acacc004e8b141a9365a",
+   "origem": {
+    "tipo": "texto extraído",
+    "de": "sessao/fontes/NIST-IR-7350-2006.pdf",
+    "pagina_do_pdf": 45
+   }
+  },
+  {
+   "caminho": "sessao/fontes/NIST-IR-7350-2006/p046.txt",
+   "bytes": 2954,
+   "sha256": "c03d46dff7f7cce6a8f8d508f556fdce853b6dbc8c291176930fba57f941d719",
+   "origem": {
+    "tipo": "texto extraído",
+    "de": "sessao/fontes/NIST-IR-7350-2006.pdf",
+    "pagina_do_pdf": 46
+   }
+  },
+  {
+   "caminho": "sessao/fontes/NIST-IR-7350-2006/p047.txt",
+   "bytes": 4236,
+   "sha256": "b6c172555ae8881e582838a1510f44f6c1061527d30dc562ba910f14a1dae9ef",
+   "origem": {
+    "tipo": "texto extraído",
+    "de": "sessao/fontes/NIST-IR-7350-2006.pdf",
+    "pagina_do_pdf": 47
+   }
+  },
+  {
+   "caminho": "sessao/fontes/NIST-IR-7350-2006/p048.txt",
+   "bytes": 4587,
+   "sha256": "93daf7d784327bcd9848fcde8e4f380340a4cdf360c2769e6b299f47feda41fd",
+   "origem": {
+    "tipo": "texto extraído",
+    "de": "sessao/fontes/NIST-IR-7350-2006.pdf",
+    "pagina_do_pdf": 48
+   }
+  },
+  {
+   "caminho": "sessao/fontes/NIST-IR-7350-2006/p049.txt",
+   "bytes": 3240,
+   "sha256": "12c6f896a82cb6b39b7218ac38e6539c5394c9f9720ab8911acc4f27f29e2702",
+   "origem": {
+    "tipo": "texto extraído",
+    "de": "sessao/fontes/NIST-IR-7350-2006.pdf",
+    "pagina_do_pdf": 49
+   }
+  },
+  {
+   "caminho": "sessao/fontes/NIST-IR-7350-2006/p050.txt",
+   "bytes": 4279,
+   "sha256": "ff8f64ee24c83664c901de8bf5266bc9b321a8ba735f833a17c80f43ad8ab63e",
+   "origem": {
+    "tipo": "texto extraído",
+    "de": "sessao/fontes/NIST-IR-7350-2006.pdf",
+    "pagina_do_pdf": 50
+   }
+  },
+  {
+   "caminho": "sessao/fontes/NIST-IR-7350-2006/p051.txt",
+   "bytes": 4676,
+   "sha256": "f89210bba42d4bb96e232b3107311a6b93b095da64852bde9ceb212af27ab90c",
+   "origem": {
+    "tipo": "texto extraído",
+    "de": "sessao/fontes/NIST-IR-7350-2006.pdf",
+    "pagina_do_pdf": 51
+   }
+  },
+  {
+   "caminho": "sessao/fontes/NIST-IR-7350-2006/p052.txt",
+   "bytes": 3416,
+   "sha256": "2259ddf7e45cd4a931a3734083a81890bb4988aa040c4effd41272604d9efbd0",
+   "origem": {
+    "tipo": "texto extraído",
+    "de": "sessao/fontes/NIST-IR-7350-2006.pdf",
+    "pagina_do_pdf": 52
+   }
+  },
+  {
+   "caminho": "sessao/fontes/NIST-IR-7350-2006/p053.txt",
+   "bytes": 4200,
+   "sha256": "66d74265238e62db509a5b60c6b4c8d5b9058e5db1517294f7a89990c0257235",
+   "origem": {
+    "tipo": "texto extraído",
+    "de": "sessao/fontes/NIST-IR-7350-2006.pdf",
+    "pagina_do_pdf": 53
+   }
+  },
+  {
+   "caminho": "sessao/fontes/NIST-IR-7350-2006/p054.txt",
+   "bytes": 4543,
+   "sha256": "be4b137b8156630165f2ddc31ccd66c1a034d41c9c75091079b7153b29d67b6f",
+   "origem": {
+    "tipo": "texto extraído",
+    "de": "sessao/fontes/NIST-IR-7350-2006.pdf",
+    "pagina_do_pdf": 54
+   }
+  },
+  {
+   "caminho": "sessao/fontes/NIST-IR-7350-2006/p055.txt",
+   "bytes": 4100,
+   "sha256": "bfa95b874ff1e56a6c800206ff8fd65aea8df546dc7dee7ce332226e4abe182d",
+   "origem": {
+    "tipo": "texto extraído",
+    "de": "sessao/fontes/NIST-IR-7350-2006.pdf",
+    "pagina_do_pdf": 55
+   }
+  },
+  {
+   "caminho": "sessao/fontes/NIST-IR-7350-2006/p056.txt",
+   "bytes": 4753,
+   "sha256": "9fb60583f1c0faa764e0f2543d141409002406fec41c88b466d745436a8cb43b",
+   "origem": {
+    "tipo": "texto extraído",
+    "de": "sessao/fontes/NIST-IR-7350-2006.pdf",
+    "pagina_do_pdf": 56
+   }
+  },
+  {
+   "caminho": "sessao/fontes/NIST-IR-7350-2006/p057.txt",
+   "bytes": 2361,
+   "sha256": "14c3c2b1db5d8e666ce9c44086f7fd11f7e7526af54101880743fabec4c3c746",
+   "origem": {
+    "tipo": "texto extraído",
+    "de": "sessao/fontes/NIST-IR-7350-2006.pdf",
+    "pagina_do_pdf": 57
+   }
+  },
+  {
+   "caminho": "sessao/fontes/NIST-IR-7350-2006/p058.txt",
+   "bytes": 4150,
+   "sha256": "72d1d4c62779238d4fe50a52f1d2c6a365a2470aad0c1a40f34fd24ae9fa168c",
+   "origem": {
+    "tipo": "texto extraído",
+    "de": "sessao/fontes/NIST-IR-7350-2006.pdf",
+    "pagina_do_pdf": 58
+   }
+  },
+  {
+   "caminho": "sessao/fontes/NIST-IR-7350-2006/p059.txt",
+   "bytes": 3950,
+   "sha256": "2394edddcf87fef203e466fc86637ea12de93adae43a031e5197f6a2d33dffac",
+   "origem": {
+    "tipo": "texto extraído",
+    "de": "sessao/fontes/NIST-IR-7350-2006.pdf",
+    "pagina_do_pdf": 59
+   }
+  },
+  {
+   "caminho": "sessao/fontes/NIST-IR-7350-2006/p060.txt",
+   "bytes": 4682,
+   "sha256": "25c5269a3ae44ad325fb8a5b8b0df30620bff470ced8e3040e19f7b56d6df823",
+   "origem": {
+    "tipo": "texto extraído",
+    "de": "sessao/fontes/NIST-IR-7350-2006.pdf",
+    "pagina_do_pdf": 60
+   }
+  },
+  {
+   "caminho": "sessao/fontes/NIST-IR-7350-2006/p061.txt",
+   "bytes": 2219,
+   "sha256": "5e658d9b091b0d39bde7e37c58e28bc132e2f9a5d2d6aa4e896311c0a1bc142a",
+   "origem": {
+    "tipo": "texto extraído",
+    "de": "sessao/fontes/NIST-IR-7350-2006.pdf",
+    "pagina_do_pdf": 61
+   }
+  },
+  {
+   "caminho": "sessao/fontes/NIST-IR-7350-2006/p062.txt",
+   "bytes": 4111,
+   "sha256": "58b4358fa2544f8c945550674381dd6a8a80d33f35c859e8a5b84dcf895841a4",
+   "origem": {
+    "tipo": "texto extraído",
+    "de": "sessao/fontes/NIST-IR-7350-2006.pdf",
+    "pagina_do_pdf": 62
+   }
+  },
+  {
+   "caminho": "sessao/fontes/NIST-IR-7350-2006/p063.txt",
+   "bytes": 4571,
+   "sha256": "d083d687d4e06384909b0053d1806250f32d5944fdb2e8dd602dd5175ade0b5d",
+   "origem": {
+    "tipo": "texto extraído",
+    "de": "sessao/fontes/NIST-IR-7350-2006.pdf",
+    "pagina_do_pdf": 63
+   }
+  },
+  {
+   "caminho": "sessao/fontes/NIST-IR-7350-2006/p064.txt",
+   "bytes": 3284,
+   "sha256": "799ddfcb353c63785b17ba2bc2c454ec9a3d686ddcbecee5452e62c374919ed2",
+   "origem": {
+    "tipo": "texto extraído",
+    "de": "sessao/fontes/NIST-IR-7350-2006.pdf",
+    "pagina_do_pdf": 64
+   }
+  },
+  {
+   "caminho": "sessao/fontes/NIST-IR-7350-2006/p065.txt",
+   "bytes": 2746,
+   "sha256": "0d5b3b4927362a054e8fc72789759ff188853deb6a6698a5fae87859a3113959",
+   "origem": {
+    "tipo": "texto extraído",
+    "de": "sessao/fontes/NIST-IR-7350-2006.pdf",
+    "pagina_do_pdf": 65
+   }
+  },
+  {
+   "caminho": "sessao/fontes/NIST-IR-7350-2006/p066.txt",
+   "bytes": 3086,
+   "sha256": "c4c59245806780ae3060a825d589ec2fafb9ff26f4a0bdbc1e0af10f5871a7e8",
+   "origem": {
+    "tipo": "texto extraído",
+    "de": "sessao/fontes/NIST-IR-7350-2006.pdf",
+    "pagina_do_pdf": 66
+   }
+  },
+  {
+   "caminho": "sessao/fontes/NIST-IR-7350-2006/p067.txt",
+   "bytes": 3430,
+   "sha256": "95a1c630134f5e0f101c847842c9b2e61f373ddfb3bb292889945b5de6b4ab94",
+   "origem": {
+    "tipo": "texto extraído",
+    "de": "sessao/fontes/NIST-IR-7350-2006.pdf",
+    "pagina_do_pdf": 67
+   }
+  },
+  {
+   "caminho": "sessao/fontes/NIST-IR-7350-2006/p068.txt",
+   "bytes": 1469,
+   "sha256": "d38fe3ced2545657dc9266786c0e90733e65f5af4fbb38768ab4db94ec9fd847",
+   "origem": {
+    "tipo": "texto extraído",
+    "de": "sessao/fontes/NIST-IR-7350-2006.pdf",
+    "pagina_do_pdf": 68
+   }
+  },
+  {
+   "caminho": "sessao/fontes/NIST-IR-7350-2006/p069.txt",
+   "bytes": 3119,
+   "sha256": "7f209e0749b1c87b4d4c97fd4f04baa35ed4b38ba3906998bdaa3ff4b435c7aa",
+   "origem": {
+    "tipo": "texto extraído",
+    "de": "sessao/fontes/NIST-IR-7350-2006.pdf",
+    "pagina_do_pdf": 69
+   }
+  },
+  {
+   "caminho": "sessao/fontes/NIST-IR-7350-2006/p070.txt",
+   "bytes": 3709,
+   "sha256": "5f4a604f48a150b1adf1f16055ec7c41c5ffbc2b31893fa0b5fdccedbf4c29d0",
+   "origem": {
+    "tipo": "texto extraído",
+    "de": "sessao/fontes/NIST-IR-7350-2006.pdf",
+    "pagina_do_pdf": 70
+   }
+  },
+  {
+   "caminho": "sessao/fontes/NIST-IR-7350-2006/p071.txt",
+   "bytes": 4455,
+   "sha256": "6278331e8c2692c21fd8376e0f280176b5cc2e07ed1e125bff2964760a81c5cd",
+   "origem": {
+    "tipo": "texto extraído",
+    "de": "sessao/fontes/NIST-IR-7350-2006.pdf",
+    "pagina_do_pdf": 71
+   }
+  },
+  {
+   "caminho": "sessao/fontes/NIST-IR-7350-2006/p072.txt",
+   "bytes": 4517,
+   "sha256": "f7258d064acc5ae9f8c1d8af4d9a4fc84c07ee06ae0a0073b25066d5f296ca36",
+   "origem": {
+    "tipo": "texto extraído",
+    "de": "sessao/fontes/NIST-IR-7350-2006.pdf",
+    "pagina_do_pdf": 72
+   }
+  },
+  {
+   "caminho": "sessao/fontes/NIST-IR-7350-2006/p073.txt",
+   "bytes": 3990,
+   "sha256": "ad02e293bf7bf2965bf8175bb20e58788f2db566a6ff04cce5312bb798eb7702",
+   "origem": {
+    "tipo": "texto extraído",
+    "de": "sessao/fontes/NIST-IR-7350-2006.pdf",
+    "pagina_do_pdf": 73
+   }
+  },
+  {
+   "caminho": "sessao/fontes/NIST-IR-7350-2006/p074.txt",
+   "bytes": 3999,
+   "sha256": "f288c606b2ad640db65269cfe99dfbea6b54cc588100c86e84b5dc219231cbee",
+   "origem": {
+    "tipo": "texto extraído",
+    "de": "sessao/fontes/NIST-IR-7350-2006.pdf",
+    "pagina_do_pdf": 74
+   }
+  },
+  {
+   "caminho": "sessao/fontes/NIST-IR-7350-2006/p075.txt",
+   "bytes": 4086,
+   "sha256": "27294af61e81505335791359569efc67442bad802d329d3ac744ae52c496db76",
+   "origem": {
+    "tipo": "texto extraído",
+    "de": "sessao/fontes/NIST-IR-7350-2006.pdf",
+    "pagina_do_pdf": 75
+   }
+  },
+  {
+   "caminho": "sessao/fontes/NIST-IR-7350-2006/p076.txt",
+   "bytes": 4087,
+   "sha256": "cf4424b203d4c5659e30e9c0b2d3c7284aadeb7532789a28c81797820bf7e1cd",
+   "origem": {
+    "tipo": "texto extraído",
+    "de": "sessao/fontes/NIST-IR-7350-2006.pdf",
+    "pagina_do_pdf": 76
+   }
+  },
+  {
+   "caminho": "sessao/fontes/NIST-IR-7350-2006/p077.txt",
+   "bytes": 3899,
+   "sha256": "f80554f41ab4a4f2a653577ce12c6585d85e5895ff4bb61446d7b3eea048d779",
+   "origem": {
+    "tipo": "texto extraído",
+    "de": "sessao/fontes/NIST-IR-7350-2006.pdf",
+    "pagina_do_pdf": 77
+   }
+  },
+  {
+   "caminho": "sessao/fontes/NIST-IR-7350-2006/p078.txt",
+   "bytes": 3936,
+   "sha256": "a526e9f60fa0afe20310ea4641002bbedba924d5f4a32d8925bdd41e07817f65",
+   "origem": {
+    "tipo": "texto extraído",
+    "de": "sessao/fontes/NIST-IR-7350-2006.pdf",
+    "pagina_do_pdf": 78
+   }
+  },
+  {
+   "caminho": "sessao/fontes/NIST-IR-7350-2006/p079.txt",
+   "bytes": 3285,
+   "sha256": "eb0f9ec1b1cf14b7bd4354ba5fc473209efe034447ab902a1d27d125e7765b0c",
+   "origem": {
+    "tipo": "texto extraído",
+    "de": "sessao/fontes/NIST-IR-7350-2006.pdf",
+    "pagina_do_pdf": 79
+   }
+  },
+  {
+   "caminho": "sessao/fontes/NIST-IR-7350-2006/p080.txt",
+   "bytes": 2290,
+   "sha256": "cbf75f275e87110130c4a071f88ea314ea13a4c9d9f568822befe1f7a9a8a7b3",
+   "origem": {
+    "tipo": "texto extraído",
+    "de": "sessao/fontes/NIST-IR-7350-2006.pdf",
+    "pagina_do_pdf": 80
+   }
+  },
+  {
+   "caminho": "sessao/fontes/NIST-IR-7350-2006/p081.txt",
+   "bytes": 2508,
+   "sha256": "227d3ffc4467d920e56f3a5d10379f711ab30eafde3ea8b122e1c6e9c9e62818",
+   "origem": {
+    "tipo": "texto extraído",
+    "de": "sessao/fontes/NIST-IR-7350-2006.pdf",
+    "pagina_do_pdf": 81
+   }
+  },
+  {
+   "caminho": "sessao/fontes/NIST-IR-7350-2006/p082.txt",
+   "bytes": 2727,
+   "sha256": "10d83c50c08f809034ea8094782271d70841eb3a2ca62d675c31282f56e01d78",
+   "origem": {
+    "tipo": "texto extraído",
+    "de": "sessao/fontes/NIST-IR-7350-2006.pdf",
+    "pagina_do_pdf": 82
+   }
+  },
+  {
+   "caminho": "sessao/fontes/NIST-IR-7350-2006/p083.txt",
+   "bytes": 2497,
+   "sha256": "24129a23903527df820163d1a516ec3878fefe579f01e5f8aae4714d44751813",
+   "origem": {
+    "tipo": "texto extraído",
+    "de": "sessao/fontes/NIST-IR-7350-2006.pdf",
+    "pagina_do_pdf": 83
+   }
+  },
+  {
+   "caminho": "sessao/fontes/NIST-IR-7350-2006/p084.txt",
+   "bytes": 2647,
+   "sha256": "1fc9073b019cb04da173965d7db78165798974c9c6c3bc4afca3ae17db711c27",
+   "origem": {
+    "tipo": "texto extraído",
+    "de": "sessao/fontes/NIST-IR-7350-2006.pdf",
+    "pagina_do_pdf": 84
+   }
+  },
+  {
+   "caminho": "sessao/fontes/NIST-IR-7350-2006/p085.txt",
+   "bytes": 3252,
+   "sha256": "b860b5897af0d90d48b6bf949b5df0bac39c10a0797e84b615e8be2e5b9069aa",
+   "origem": {
+    "tipo": "texto extraído",
+    "de": "sessao/fontes/NIST-IR-7350-2006.pdf",
+    "pagina_do_pdf": 85
+   }
+  },
+  {
+   "caminho": "sessao/fontes/NIST-IR-7350-2006/p086.txt",
+   "bytes": 2534,
+   "sha256": "05350648de1f92e3f9b17523b4e189548a6d989d148e3fe0af8afaab03349f21",
+   "origem": {
+    "tipo": "texto extraído",
+    "de": "sessao/fontes/NIST-IR-7350-2006.pdf",
+    "pagina_do_pdf": 86
+   }
+  },
+  {
+   "caminho": "sessao/fontes/NIST-IR-7350-2006/p087.txt",
+   "bytes": 2821,
+   "sha256": "61e1fcfcdfb064472bc9f4b87e264862ce0268ef9b512f9483e5f291bb6ce429",
+   "origem": {
+    "tipo": "texto extraído",
+    "de": "sessao/fontes/NIST-IR-7350-2006.pdf",
+    "pagina_do_pdf": 87
+   }
+  },
+  {
+   "caminho": "sessao/fontes/NIST-IR-7350-2006/p088.txt",
+   "bytes": 1510,
+   "sha256": "7f3d0ab97bbdfcd82019c3eb2a649b63cfb5b1d34a135481f4079ce2bf51a08d",
+   "origem": {
+    "tipo": "texto extraído",
+    "de": "sessao/fontes/NIST-IR-7350-2006.pdf",
+    "pagina_do_pdf": 88
+   }
+  },
+  {
+   "caminho": "sessao/fontes/NIST-IR-7350-2006/p089.txt",
+   "bytes": 3512,
+   "sha256": "461be42aedc7b576c5558117ca3a819e78c688abc37dad8f2ea1b1e3ac1f3984",
+   "origem": {
+    "tipo": "texto extraído",
+    "de": "sessao/fontes/NIST-IR-7350-2006.pdf",
+    "pagina_do_pdf": 89
+   }
+  },
+  {
+   "caminho": "sessao/fontes/NIST-IR-7350-2006/p090.txt",
+   "bytes": 3093,
+   "sha256": "33260573abbb63a6d3e0c93f86b60bf8c5a82675b0ad32a234d7c9a2899d759f",
+   "origem": {
+    "tipo": "texto extraído",
+    "de": "sessao/fontes/NIST-IR-7350-2006.pdf",
+    "pagina_do_pdf": 90
+   }
+  },
+  {
+   "caminho": "sessao/fontes/NIST-IR-7350-2006/p091.txt",
+   "bytes": 3809,
+   "sha256": "523a3a703f69872bc617a000985b48c59bb80f428c31761eabe3fcba537ed59d",
+   "origem": {
+    "tipo": "texto extraído",
+    "de": "sessao/fontes/NIST-IR-7350-2006.pdf",
+    "pagina_do_pdf": 91
+   }
+  },
+  {
+   "caminho": "sessao/fontes/NIST-IR-7350-2006/p092.txt",
+   "bytes": 3668,
+   "sha256": "dadc0d2fc0622d9e7c90c045c8e90d084dc9105caa24718d7eb0cb7384ab08c5",
+   "origem": {
+    "tipo": "texto extraído",
+    "de": "sessao/fontes/NIST-IR-7350-2006.pdf",
+    "pagina_do_pdf": 92
+   }
+  },
+  {
+   "caminho": "sessao/fontes/NIST-IR-7350-2006/p093.txt",
+   "bytes": 4627,
+   "sha256": "a7120e9f890ceec1bc6ed2b552dbc868f110d8733104bc423c3bff969d3fa9ca",
+   "origem": {
+    "tipo": "texto extraído",
+    "de": "sessao/fontes/NIST-IR-7350-2006.pdf",
+    "pagina_do_pdf": 93
+   }
+  },
+  {
+   "caminho": "sessao/fontes/NIST-IR-7350-2006/p094.txt",
+   "bytes": 1188,
+   "sha256": "bcb69f65dc1d685c7064bfcd4e588c8c14378df612d55525008ede59bf210488",
+   "origem": {
+    "tipo": "texto extraído",
+    "de": "sessao/fontes/NIST-IR-7350-2006.pdf",
+    "pagina_do_pdf": 94
+   }
+  },
+  {
+   "caminho": "sessao/fontes/NIST-IR-7350-2006/p095.txt",
+   "bytes": 3824,
+   "sha256": "ce140470bbd40075273111226509d0248a5cf0c49de6da602cc2657d90dafa2e",
+   "origem": {
+    "tipo": "texto extraído",
+    "de": "sessao/fontes/NIST-IR-7350-2006.pdf",
+    "pagina_do_pdf": 95
+   }
+  },
+  {
+   "caminho": "sessao/fontes/NIST-IR-7350-2006/p096.txt",
+   "bytes": 4084,
+   "sha256": "73f73d1ee4762e09b7fc6e2a51864d51f478d1f0c423c160d374a40ea529fd1f",
+   "origem": {
+    "tipo": "texto extraído",
+    "de": "sessao/fontes/NIST-IR-7350-2006.pdf",
+    "pagina_do_pdf": 96
+   }
+  },
+  {
+   "caminho": "sessao/fontes/NIST-IR-7350-2006/p097.txt",
+   "bytes": 4133,
+   "sha256": "bbdbcd261e23a792c0832d61c527a5b5b5c4fb8a8fac719271dff8d12ef34c63",
+   "origem": {
+    "tipo": "texto extraído",
+    "de": "sessao/fontes/NIST-IR-7350-2006.pdf",
+    "pagina_do_pdf": 97
+   }
+  },
+  {
+   "caminho": "sessao/fontes/NIST-IR-7350-2006/p098.txt",
+   "bytes": 4025,
+   "sha256": "e04a53541b6eb608124c6ae9dacd520f9be8f96e567c470dbb888fcdf17df12d",
+   "origem": {
+    "tipo": "texto extraído",
+    "de": "sessao/fontes/NIST-IR-7350-2006.pdf",
+    "pagina_do_pdf": 98
+   }
+  },
+  {
+   "caminho": "sessao/fontes/NIST-IR-7350-2006/p099.txt",
+   "bytes": 4100,
+   "sha256": "a094f89dbdbdb2b070490d4f7085ffb3525288217b4dbbeb75bc6e7375e82748",
+   "origem": {
+    "tipo": "texto extraído",
+    "de": "sessao/fontes/NIST-IR-7350-2006.pdf",
+    "pagina_do_pdf": 99
+   }
+  },
+  {
+   "caminho": "sessao/fontes/NIST-IR-7350-2006/p100.txt",
+   "bytes": 4206,
+   "sha256": "24167abf0ae82c8ae63a3cd1dbdfc8e1cd76a4085b444291d313dbe9a4131f94",
+   "origem": {
+    "tipo": "texto extraído",
+    "de": "sessao/fontes/NIST-IR-7350-2006.pdf",
+    "pagina_do_pdf": 100
+   }
+  },
+  {
+   "caminho": "sessao/fontes/NIST-IR-7350-2006/p101.txt",
+   "bytes": 4183,
+   "sha256": "3bdf197e0921a2ce2233550370a2b344efaadc0ffcb805d245a4c81ebd945448",
+   "origem": {
+    "tipo": "texto extraído",
+    "de": "sessao/fontes/NIST-IR-7350-2006.pdf",
+    "pagina_do_pdf": 101
+   }
+  },
+  {
+   "caminho": "sessao/fontes/NIST-IR-7350-2006/p102.txt",
+   "bytes": 4141,
+   "sha256": "5880adde95c7adc6e0e4f6a7c4cf3c4514b0fa3ca145725fb6c5e2207d9c0572",
+   "origem": {
+    "tipo": "texto extraído",
+    "de": "sessao/fontes/NIST-IR-7350-2006.pdf",
+    "pagina_do_pdf": 102
+   }
+  },
+  {
+   "caminho": "sessao/fontes/NIST-IR-7350-2006/p103.txt",
+   "bytes": 3945,
+   "sha256": "741a85541c0900cdf07720655d06e94e7eb487e2023bc4a83fa06951fb866de8",
+   "origem": {
+    "tipo": "texto extraído",
+    "de": "sessao/fontes/NIST-IR-7350-2006.pdf",
+    "pagina_do_pdf": 103
+   }
+  },
+  {
+   "caminho": "sessao/fontes/NIST-IR-7350-2006/p104.txt",
+   "bytes": 3878,
+   "sha256": "b66bdc153f19222f00690c24ea7e2d3fe760821296973c48259309701aaa1cc2",
+   "origem": {
+    "tipo": "texto extraído",
+    "de": "sessao/fontes/NIST-IR-7350-2006.pdf",
+    "pagina_do_pdf": 104
+   }
+  },
+  {
+   "caminho": "sessao/fontes/NIST-IR-7350-2006/p105.txt",
+   "bytes": 4208,
+   "sha256": "d7827aaea9a72f176ed7c7c4717f78c247dd45a6ccbc5b33c007df57e0ac6d49",
+   "origem": {
+    "tipo": "texto extraído",
+    "de": "sessao/fontes/NIST-IR-7350-2006.pdf",
+    "pagina_do_pdf": 105
+   }
+  },
+  {
+   "caminho": "sessao/fontes/NIST-IR-7350-2006/p106.txt",
+   "bytes": 4058,
+   "sha256": "eea5d53b5ab71b6f3bdc75887dea52eca5e2ca4463124f425b99a503abb9d165",
+   "origem": {
+    "tipo": "texto extraído",
+    "de": "sessao/fontes/NIST-IR-7350-2006.pdf",
+    "pagina_do_pdf": 106
+   }
+  },
+  {
+   "caminho": "sessao/fontes/NIST-IR-7350-2006/p107.txt",
+   "bytes": 3780,
+   "sha256": "413df0d01d498716d57b07abe554cd98b1e564c74108eba74bb9b2a5f1983bcf",
+   "origem": {
+    "tipo": "texto extraído",
+    "de": "sessao/fontes/NIST-IR-7350-2006.pdf",
+    "pagina_do_pdf": 107
+   }
+  },
+  {
+   "caminho": "sessao/fontes/NIST-IR-7350-2006/p108.txt",
+   "bytes": 4049,
+   "sha256": "b1582c972718c0afa4256413be2fcb05fe401a04b9e6694452339592836bb908",
+   "origem": {
+    "tipo": "texto extraído",
+    "de": "sessao/fontes/NIST-IR-7350-2006.pdf",
+    "pagina_do_pdf": 108
+   }
+  },
+  {
+   "caminho": "sessao/fontes/NIST-IR-7350-2006/p109.txt",
+   "bytes": 2584,
+   "sha256": "5bd6c0aaa6612b6006efe0b6bdb63095edbfd1b74e4039738a6819d87e93ab6f",
+   "origem": {
+    "tipo": "texto extraído",
+    "de": "sessao/fontes/NIST-IR-7350-2006.pdf",
+    "pagina_do_pdf": 109
+   }
+  },
+  {
+   "caminho": "sessao/fontes/NIST-IR-7350-2006/p110.txt",
+   "bytes": 6581,
+   "sha256": "30e542619381e9de348344890bf42d630929698ddeb6962109083da5d41d550e",
+   "origem": {
+    "tipo": "texto extraído",
+    "de": "sessao/fontes/NIST-IR-7350-2006.pdf",
+    "pagina_do_pdf": 110
+   }
+  },
+  {
+   "caminho": "sessao/fontes/NIST-IR-7350-2006/p111.txt",
+   "bytes": 6581,
+   "sha256": "617a427f271ca28238d3fd7d9bc635b998f7d159280afaf0afc6a4b9343b85a3",
+   "origem": {
+    "tipo": "texto extraído",
+    "de": "sessao/fontes/NIST-IR-7350-2006.pdf",
+    "pagina_do_pdf": 111
+   }
+  },
+  {
+   "caminho": "sessao/fontes/NIST-IR-7350-2006/p112.txt",
+   "bytes": 6581,
+   "sha256": "0411b78696a00787ca4a898fb38ce5b04cd007d2a05614c417a898aca64d492a",
+   "origem": {
+    "tipo": "texto extraído",
+    "de": "sessao/fontes/NIST-IR-7350-2006.pdf",
+    "pagina_do_pdf": 112
+   }
+  },
+  {
+   "caminho": "sessao/fontes/NIST-IR-7350-2006/p113.txt",
+   "bytes": 6581,
+   "sha256": "1985dd6a362f383ae919d19d87ee95f48af0abba551d0689ea654f9d9818844e",
+   "origem": {
+    "tipo": "texto extraído",
+    "de": "sessao/fontes/NIST-IR-7350-2006.pdf",
+    "pagina_do_pdf": 113
+   }
+  },
+  {
+   "caminho": "sessao/fontes/NIST-IR-7350-2006/p114.txt",
+   "bytes": 6581,
+   "sha256": "610e347d90f04f46723f77e230dba70451eef8e96c0727dbe3db1647db4fcf5f",
+   "origem": {
+    "tipo": "texto extraído",
+    "de": "sessao/fontes/NIST-IR-7350-2006.pdf",
+    "pagina_do_pdf": 114
+   }
+  },
+  {
+   "caminho": "sessao/fontes/NIST-IR-7350-2006/p115.txt",
+   "bytes": 6581,
+   "sha256": "8e0350a74f31be90b56a0fe16d9b2dcedad8541b80f098601ee81c317fcfb8bb",
+   "origem": {
+    "tipo": "texto extraído",
+    "de": "sessao/fontes/NIST-IR-7350-2006.pdf",
+    "pagina_do_pdf": 115
+   }
+  },
+  {
+   "caminho": "sessao/fontes/NIST-IR-7350-2006/p116.txt",
+   "bytes": 6581,
+   "sha256": "33fc0b8295936121772d8f59f59e984b615b7a645e68e19d40b92c1197e124cd",
+   "origem": {
+    "tipo": "texto extraído",
+    "de": "sessao/fontes/NIST-IR-7350-2006.pdf",
+    "pagina_do_pdf": 116
+   }
+  },
+  {
+   "caminho": "sessao/fontes/NIST-IR-7350-2006/p117.txt",
+   "bytes": 6652,
+   "sha256": "867b657e0d0ea6df2ebbde22dea7407b8c5291002553a833d9b96589a9b83462",
+   "origem": {
+    "tipo": "texto extraído",
+    "de": "sessao/fontes/NIST-IR-7350-2006.pdf",
+    "pagina_do_pdf": 117
+   }
+  },
+  {
+   "caminho": "sessao/fontes/NIST-IR-7350-2006/p118.txt",
+   "bytes": 1933,
+   "sha256": "ff463f26d3c261da9c9701a3fa484f1ff2bcfe1eb4b69b02dc7740a862cd1c7a",
+   "origem": {
+    "tipo": "texto extraído",
+    "de": "sessao/fontes/NIST-IR-7350-2006.pdf",
+    "pagina_do_pdf": 118
+   }
+  },
+  {
+   "caminho": "sessao/fontes/NIST-IR-7350-2006/p119.txt",
+   "bytes": 6738,
+   "sha256": "753a3a09c69d70f5abebfbd1ae8cec71f3f58f9fa2ae4e62e8795461d5b732af",
+   "origem": {
+    "tipo": "texto extraído",
+    "de": "sessao/fontes/NIST-IR-7350-2006.pdf",
+    "pagina_do_pdf": 119
+   }
+  },
+  {
+   "caminho": "sessao/fontes/NIST-IR-7350-2006/p120.txt",
+   "bytes": 6739,
+   "sha256": "8e06d18d010613df03fb36bee17368acd840b231bb7f43a0a5dde113a1d4ea99",
+   "origem": {
+    "tipo": "texto extraído",
+    "de": "sessao/fontes/NIST-IR-7350-2006.pdf",
+    "pagina_do_pdf": 120
+   }
+  },
+  {
+   "caminho": "sessao/fontes/NIST-IR-7350-2006/p121.txt",
+   "bytes": 6737,
+   "sha256": "c295616df7b0233a56d89cf7c34b9a872290a9f16bf40b171362ebe5dd5fbfcd",
+   "origem": {
+    "tipo": "texto extraído",
+    "de": "sessao/fontes/NIST-IR-7350-2006.pdf",
+    "pagina_do_pdf": 121
+   }
+  },
+  {
+   "caminho": "sessao/fontes/NIST-IR-7350-2006/p122.txt",
+   "bytes": 6739,
+   "sha256": "e6ebe84087e0124019ecd38cebe961a0c06e819a7c1e3e216f752a2c7f413fa7",
+   "origem": {
+    "tipo": "texto extraído",
+    "de": "sessao/fontes/NIST-IR-7350-2006.pdf",
+    "pagina_do_pdf": 122
+   }
+  },
+  {
+   "caminho": "sessao/fontes/NIST-IR-7350-2006/p123.txt",
+   "bytes": 6738,
+   "sha256": "323f3e41876aa5c87b09040b8dcd6d20fb406e3e74c1792a8a28aab11d3f14a7",
+   "origem": {
+    "tipo": "texto extraído",
+    "de": "sessao/fontes/NIST-IR-7350-2006.pdf",
+    "pagina_do_pdf": 123
+   }
+  },
+  {
+   "caminho": "sessao/fontes/NIST-IR-7350-2006/p124.txt",
+   "bytes": 6739,
+   "sha256": "3ea37d61457acd4034cf86188f20c4a9f2a66977ae67fbb25615f2286e050e4d",
+   "origem": {
+    "tipo": "texto extraído",
+    "de": "sessao/fontes/NIST-IR-7350-2006.pdf",
+    "pagina_do_pdf": 124
+   }
+  },
+  {
+   "caminho": "sessao/fontes/NIST-IR-7350-2006/p125.txt",
+   "bytes": 6738,
+   "sha256": "0b7cc07026415326077faea8235a09901ead384582fe7ff99ad617c4ba10d77d",
+   "origem": {
+    "tipo": "texto extraído",
+    "de": "sessao/fontes/NIST-IR-7350-2006.pdf",
+    "pagina_do_pdf": 125
+   }
+  },
+  {
+   "caminho": "sessao/fontes/NIST-IR-7350-2006/p126.txt",
+   "bytes": 6739,
+   "sha256": "348ab75c4711590803b653d45ce12e38b37959cdf660f351c902789e5d4b4101",
+   "origem": {
+    "tipo": "texto extraído",
+    "de": "sessao/fontes/NIST-IR-7350-2006.pdf",
+    "pagina_do_pdf": 126
+   }
+  },
+  {
+   "caminho": "sessao/fontes/NIST-IR-7350-2006/p127.txt",
+   "bytes": 1841,
+   "sha256": "359cdfeec77ec6c5e6aba10977313d1abd0ff0c0ce95b52c4acd7ce248e599e5",
+   "origem": {
+    "tipo": "texto extraído",
+    "de": "sessao/fontes/NIST-IR-7350-2006.pdf",
+    "pagina_do_pdf": 127
+   }
+  },
+  {
+   "caminho": "sessao/fontes/NIST-IR-7350-2006/p128.txt",
+   "bytes": 6794,
+   "sha256": "65d9836ea38fb67f49de6f3811a13cb5fe6cf617eac1c439d68ded49d4bbec1e",
+   "origem": {
+    "tipo": "texto extraído",
+    "de": "sessao/fontes/NIST-IR-7350-2006.pdf",
+    "pagina_do_pdf": 128
+   }
+  },
+  {
+   "caminho": "sessao/fontes/NIST-IR-7350-2006/p129.txt",
+   "bytes": 6793,
+   "sha256": "34335e4ac655d676fe80ddbd9458350e337cf440a5680de71eb57f34897a4c98",
+   "origem": {
+    "tipo": "texto extraído",
+    "de": "sessao/fontes/NIST-IR-7350-2006.pdf",
+    "pagina_do_pdf": 129
+   }
+  },
+  {
+   "caminho": "sessao/fontes/NIST-IR-7350-2006/p130.txt",
+   "bytes": 6794,
+   "sha256": "e7b6a64733b45f064ccca5686f986d2a4805ab2dc7165f46747a6f5cfec52960",
+   "origem": {
+    "tipo": "texto extraído",
+    "de": "sessao/fontes/NIST-IR-7350-2006.pdf",
+    "pagina_do_pdf": 130
+   }
+  },
+  {
+   "caminho": "sessao/fontes/NIST-IR-7350-2006/p131.txt",
+   "bytes": 6794,
+   "sha256": "9a0e6abb42f453df9815ff16f8d2b502ed498dfb0a888fbcceef98fa627f747f",
+   "origem": {
+    "tipo": "texto extraído",
+    "de": "sessao/fontes/NIST-IR-7350-2006.pdf",
+    "pagina_do_pdf": 131
+   }
+  },
+  {
+   "caminho": "sessao/fontes/NIST-IR-7350-2006/p132.txt",
+   "bytes": 6794,
+   "sha256": "4ce65dc7f7cf9f14c68436b4df136b1f0c6de4f50da7ae915345af7f4b8bdb17",
+   "origem": {
+    "tipo": "texto extraído",
+    "de": "sessao/fontes/NIST-IR-7350-2006.pdf",
+    "pagina_do_pdf": 132
+   }
+  },
+  {
+   "caminho": "sessao/fontes/NIST-IR-7350-2006/p133.txt",
+   "bytes": 6793,
+   "sha256": "b3fc4c6855c3dffbd042366cd60c1b4b106f1ab39d4b90cd43bffc3668ee9f52",
+   "origem": {
+    "tipo": "texto extraído",
+    "de": "sessao/fontes/NIST-IR-7350-2006.pdf",
+    "pagina_do_pdf": 133
+   }
+  },
+  {
+   "caminho": "sessao/fontes/NIST-IR-7350-2006/p134.txt",
+   "bytes": 6794,
+   "sha256": "eab599930cb134adf7e76718f7fe0ad9f5e260888ec88103216d7b0903d037df",
+   "origem": {
+    "tipo": "texto extraído",
+    "de": "sessao/fontes/NIST-IR-7350-2006.pdf",
+    "pagina_do_pdf": 134
+   }
+  },
+  {
+   "caminho": "sessao/fontes/NIST-IR-7350-2006/p135.txt",
+   "bytes": 2988,
+   "sha256": "263550d9ab08415a60bf77f7b648f20e92d652e7629840c76972c0ea226f286a",
+   "origem": {
+    "tipo": "texto extraído",
+    "de": "sessao/fontes/NIST-IR-7350-2006.pdf",
+    "pagina_do_pdf": 135
+   }
+  },
+  {
+   "caminho": "sessao/fontes/NIST-IR-7350-2006/p136.txt",
+   "bytes": 2425,
+   "sha256": "30d7712b777e55ff5fd65e2b4291b513e893db4ac4213fdbddde6156cc34963a",
+   "origem": {
+    "tipo": "texto extraído",
+    "de": "sessao/fontes/NIST-IR-7350-2006.pdf",
+    "pagina_do_pdf": 136
+   }
+  },
+  {
+   "caminho": "sessao/fontes/NIST-IR-7350-2006/p137.txt",
+   "bytes": 6665,
+   "sha256": "086ef9a97d13f062e4eac0bf670f717945ca398fde9ba2452e556c057f52d697",
+   "origem": {
+    "tipo": "texto extraído",
+    "de": "sessao/fontes/NIST-IR-7350-2006.pdf",
+    "pagina_do_pdf": 137
+   }
+  },
+  {
+   "caminho": "sessao/fontes/NIST-IR-7350-2006/p138.txt",
+   "bytes": 6664,
+   "sha256": "56584e88d517c3d855351ef7ec1ba3fc83d3b02552a48d1738995ceb53da0dfb",
+   "origem": {
+    "tipo": "texto extraído",
+    "de": "sessao/fontes/NIST-IR-7350-2006.pdf",
+    "pagina_do_pdf": 138
+   }
+  },
+  {
+   "caminho": "sessao/fontes/NIST-IR-7350-2006/p139.txt",
+   "bytes": 6665,
+   "sha256": "39025750a628db37bc9a1a5eab1800aff6c648480226ad4dc2883111896db8a5",
+   "origem": {
+    "tipo": "texto extraído",
+    "de": "sessao/fontes/NIST-IR-7350-2006.pdf",
+    "pagina_do_pdf": 139
+   }
+  },
+  {
+   "caminho": "sessao/fontes/NIST-IR-7350-2006/p140.txt",
+   "bytes": 6665,
+   "sha256": "92d12a6eba44c99ee22c10e518214c38c72246fae4884d1dafe792717484fbb8",
+   "origem": {
+    "tipo": "texto extraído",
+    "de": "sessao/fontes/NIST-IR-7350-2006.pdf",
+    "pagina_do_pdf": 140
+   }
+  },
+  {
+   "caminho": "sessao/fontes/NIST-IR-7350-2006/p141.txt",
+   "bytes": 6665,
+   "sha256": "ceaff31bc1fc4ad7264aa506851aded27acd4aa1a9b2a15d1f20dcd27a40c479",
+   "origem": {
+    "tipo": "texto extraído",
+    "de": "sessao/fontes/NIST-IR-7350-2006.pdf",
+    "pagina_do_pdf": 141
+   }
+  },
+  {
+   "caminho": "sessao/fontes/NIST-IR-7350-2006/p142.txt",
+   "bytes": 6665,
+   "sha256": "b2a8554cee2da3c0a574b96cb0f69a320b8d68ab83aeb84365735e945ceec3cf",
+   "origem": {
+    "tipo": "texto extraído",
+    "de": "sessao/fontes/NIST-IR-7350-2006.pdf",
+    "pagina_do_pdf": 142
+   }
+  },
+  {
+   "caminho": "sessao/fontes/NIST-IR-7350-2006/p143.txt",
+   "bytes": 6665,
+   "sha256": "4071b88524cf7d33c0cf335e0090edf18723c62b491f0a2f023f788536a86090",
+   "origem": {
+    "tipo": "texto extraído",
+    "de": "sessao/fontes/NIST-IR-7350-2006.pdf",
+    "pagina_do_pdf": 143
+   }
+  },
+  {
+   "caminho": "sessao/fontes/NIST-IR-7350-2006/p144.txt",
+   "bytes": 6665,
+   "sha256": "3d883011e2bdffbddad285feb80beda15a351d232cfecbbb411a59d0512d4850",
+   "origem": {
+    "tipo": "texto extraído",
+    "de": "sessao/fontes/NIST-IR-7350-2006.pdf",
+    "pagina_do_pdf": 144
+   }
+  },
+  {
+   "caminho": "sessao/fontes/NIST-IR-7350-2006/p145.txt",
+   "bytes": 6664,
+   "sha256": "a91059b41f2c728f36243d0fca0dce0ef071a80714412121f89d12d8fa963757",
+   "origem": {
+    "tipo": "texto extraído",
+    "de": "sessao/fontes/NIST-IR-7350-2006.pdf",
+    "pagina_do_pdf": 145
+   }
+  },
+  {
+   "caminho": "sessao/fontes/NIST-IR-7350-2006/p146.txt",
+   "bytes": 6665,
+   "sha256": "7a2421ba01c8c955fa3aa6c58df0f1c4c3230e02635d2866ad7b6654fafb1f2e",
+   "origem": {
+    "tipo": "texto extraído",
+    "de": "sessao/fontes/NIST-IR-7350-2006.pdf",
+    "pagina_do_pdf": 146
+   }
+  },
+  {
+   "caminho": "sessao/fontes/NIST-IR-7350-2006/p147.txt",
+   "bytes": 2930,
+   "sha256": "7d37335c0de0131236ca5abf45ae0166d3b4261f4bf7c8def5d37c1d823eb522",
+   "origem": {
+    "tipo": "texto extraído",
+    "de": "sessao/fontes/NIST-IR-7350-2006.pdf",
+    "pagina_do_pdf": 147
+   }
+  },
+  {
+   "caminho": "sessao/fontes/NIST-IR-7350-2006/p148.txt",
+   "bytes": 1804,
+   "sha256": "aea6e24a6d270f19144307b6df31803393753e474e2acf61365b4b31dca3a210",
+   "origem": {
+    "tipo": "texto extraído",
+    "de": "sessao/fontes/NIST-IR-7350-2006.pdf",
+    "pagina_do_pdf": 148
+   }
+  },
+  {
+   "caminho": "sessao/fontes/NIST-IR-7350-2006/p149.txt",
+   "bytes": 6792,
+   "sha256": "4851aa5a05910f02675dee765c177563e8e767e419b84b9e027b680e201ee88d",
+   "origem": {
+    "tipo": "texto extraído",
+    "de": "sessao/fontes/NIST-IR-7350-2006.pdf",
+    "pagina_do_pdf": 149
+   }
+  },
+  {
+   "caminho": "sessao/fontes/NIST-IR-7350-2006/p150.txt",
+   "bytes": 6793,
+   "sha256": "32cc730075a1a5c04e1ddac5c729bc3811c9a817845dd5e3bc88b387f23a2791",
+   "origem": {
+    "tipo": "texto extraído",
+    "de": "sessao/fontes/NIST-IR-7350-2006.pdf",
+    "pagina_do_pdf": 150
+   }
+  },
+  {
+   "caminho": "sessao/fontes/NIST-IR-7350-2006/p151.txt",
+   "bytes": 6793,
+   "sha256": "c00720c91bac0df3dad9f0bac141961d9638f98b45a4e0c4c91a4ea0041e6c60",
+   "origem": {
+    "tipo": "texto extraído",
+    "de": "sessao/fontes/NIST-IR-7350-2006.pdf",
+    "pagina_do_pdf": 151
+   }
+  },
+  {
+   "caminho": "sessao/fontes/NIST-IR-7350-2006/p152.txt",
+   "bytes": 6793,
+   "sha256": "d5e275dd8645e6953f2f8c01c205052eedaa63ec8e228a47d9d68c17a8afe73e",
+   "origem": {
+    "tipo": "texto extraído",
+    "de": "sessao/fontes/NIST-IR-7350-2006.pdf",
+    "pagina_do_pdf": 152
+   }
+  },
+  {
+   "caminho": "sessao/fontes/NIST-IR-7350-2006/p153.txt",
+   "bytes": 6792,
+   "sha256": "3b8144667aa5635a5ce5c8843a2966986a43f1417450b8ac2561d2164a131b63",
+   "origem": {
+    "tipo": "texto extraído",
+    "de": "sessao/fontes/NIST-IR-7350-2006.pdf",
+    "pagina_do_pdf": 153
+   }
+  },
+  {
+   "caminho": "sessao/fontes/NIST-IR-7350-2006/p154.txt",
+   "bytes": 6792,
+   "sha256": "b8f440c8f4c421aec4360456077d9e9801e5c42290e3f3d9f3dadd67bd18fd5b",
+   "origem": {
+    "tipo": "texto extraído",
+    "de": "sessao/fontes/NIST-IR-7350-2006.pdf",
+    "pagina_do_pdf": 154
+   }
+  },
+  {
+   "caminho": "sessao/fontes/NIST-IR-7350-2006/p155.txt",
+   "bytes": 6793,
+   "sha256": "07160a2cf9b4fe93080bf197e8ee039860a31fe5be88cfaacac78e25cc3cbf33",
+   "origem": {
+    "tipo": "texto extraído",
+    "de": "sessao/fontes/NIST-IR-7350-2006.pdf",
+    "pagina_do_pdf": 155
+   }
+  },
+  {
+   "caminho": "sessao/fontes/NIST-IR-7350-2006/p156.txt",
+   "bytes": 1598,
+   "sha256": "6c938f8e7db095c6d680abcde355e73c705eb281f714b6edfd1e93bbbcfba37e",
+   "origem": {
+    "tipo": "texto extraído",
+    "de": "sessao/fontes/NIST-IR-7350-2006.pdf",
+    "pagina_do_pdf": 156
+   }
+  },
+  {
+   "caminho": "sessao/fontes/NIST-IR-7350-2006/p157.txt",
+   "bytes": 6793,
+   "sha256": "e2f485391e249bf23e26257693ea60a152f1c97ebeba719ad47b9ce36d93c325",
+   "origem": {
+    "tipo": "texto extraído",
+    "de": "sessao/fontes/NIST-IR-7350-2006.pdf",
+    "pagina_do_pdf": 157
+   }
+  },
+  {
+   "caminho": "sessao/fontes/NIST-IR-7350-2006/p158.txt",
+   "bytes": 6793,
+   "sha256": "59c9445b07057c73aac667cd218493b5bc86b05eb01a9861bcd89d908edba2a9",
+   "origem": {
+    "tipo": "texto extraído",
+    "de": "sessao/fontes/NIST-IR-7350-2006.pdf",
+    "pagina_do_pdf": 158
+   }
+  },
+  {
+   "caminho": "sessao/fontes/NIST-IR-7350-2006/p159.txt",
+   "bytes": 6793,
+   "sha256": "1bef4e7a674f26643c83e0fe2a765ac62baab3cc39c64597387d5b729ded814e",
+   "origem": {
+    "tipo": "texto extraído",
+    "de": "sessao/fontes/NIST-IR-7350-2006.pdf",
+    "pagina_do_pdf": 159
+   }
+  },
+  {
+   "caminho": "sessao/fontes/NIST-IR-7350-2006/p160.txt",
+   "bytes": 6793,
+   "sha256": "d0791a546bda0a9c777d07603dfedea29680c898701fb7003788958c5fdbad65",
+   "origem": {
+    "tipo": "texto extraído",
+    "de": "sessao/fontes/NIST-IR-7350-2006.pdf",
+    "pagina_do_pdf": 160
+   }
+  },
+  {
+   "caminho": "sessao/fontes/NIST-IR-7350-2006/p161.txt",
+   "bytes": 6793,
+   "sha256": "3c8c4d61a62d6dc579892f0f24f0c2f1d39d1dfc0bc2f6c6fabc1c01eb22773d",
+   "origem": {
+    "tipo": "texto extraído",
+    "de": "sessao/fontes/NIST-IR-7350-2006.pdf",
+    "pagina_do_pdf": 161
+   }
+  },
+  {
+   "caminho": "sessao/fontes/NIST-IR-7350-2006/p162.txt",
+   "bytes": 6793,
+   "sha256": "b8969534317bbb607fdbe1fb4350c6dd0ed84cf171960f6378dba6aebaf45ed0",
+   "origem": {
+    "tipo": "texto extraído",
+    "de": "sessao/fontes/NIST-IR-7350-2006.pdf",
+    "pagina_do_pdf": 162
+   }
+  },
+  {
+   "caminho": "sessao/fontes/NIST-IR-7350-2006/p163.txt",
+   "bytes": 1595,
+   "sha256": "fc84bd687620debad21fac96a2d04873dd552731fa8132261856550224e5cec0",
+   "origem": {
+    "tipo": "texto extraído",
+    "de": "sessao/fontes/NIST-IR-7350-2006.pdf",
+    "pagina_do_pdf": 163
+   }
+  },
+  {
+   "caminho": "sessao/fontes/NIST-IR-7350-2006/p164.txt",
+   "bytes": 6664,
+   "sha256": "e2c0a792939fc26240f440bf694d40b263d9da8d86c23b7c2d6e270935510d45",
+   "origem": {
+    "tipo": "texto extraído",
+    "de": "sessao/fontes/NIST-IR-7350-2006.pdf",
+    "pagina_do_pdf": 164
+   }
+  },
+  {
+   "caminho": "sessao/fontes/NIST-IR-7350-2006/p165.txt",
+   "bytes": 6664,
+   "sha256": "6da9d1b24323505d7decb9f8d19116084fb030f050e4bdd903518163571be995",
+   "origem": {
+    "tipo": "texto extraído",
+    "de": "sessao/fontes/NIST-IR-7350-2006.pdf",
+    "pagina_do_pdf": 165
+   }
+  },
+  {
+   "caminho": "sessao/fontes/NIST-IR-7350-2006/p166.txt",
+   "bytes": 6664,
+   "sha256": "7592a8a98c7c29372bd1e31b4a4c80cc5dd3dd3bf017b1231afc7a087bb2b323",
+   "origem": {
+    "tipo": "texto extraído",
+    "de": "sessao/fontes/NIST-IR-7350-2006.pdf",
+    "pagina_do_pdf": 166
+   }
+  },
+  {
+   "caminho": "sessao/fontes/NIST-IR-7350-2006/p167.txt",
+   "bytes": 6664,
+   "sha256": "602177a1a2f854985960ed9c90a310c65503cf5e07459d25ee080701cb36ee88",
+   "origem": {
+    "tipo": "texto extraído",
+    "de": "sessao/fontes/NIST-IR-7350-2006.pdf",
+    "pagina_do_pdf": 167
+   }
+  },
+  {
+   "caminho": "sessao/fontes/NIST-IR-7350-2006/p168.txt",
+   "bytes": 6664,
+   "sha256": "26346a8035a94bfaa8e9316ef10a7e87bf347de708d420d26c0c5bdfa7f87af5",
+   "origem": {
+    "tipo": "texto extraído",
+    "de": "sessao/fontes/NIST-IR-7350-2006.pdf",
+    "pagina_do_pdf": 168
+   }
+  },
+  {
+   "caminho": "sessao/fontes/NIST-IR-7350-2006/p169.txt",
+   "bytes": 6664,
+   "sha256": "6a328206165c5f6c2f0ec80895cf5db422b5efc7877d31ce90ef6a1682b44ccd",
+   "origem": {
+    "tipo": "texto extraído",
+    "de": "sessao/fontes/NIST-IR-7350-2006.pdf",
+    "pagina_do_pdf": 169
+   }
+  },
+  {
+   "caminho": "sessao/fontes/NIST-IR-7350-2006/p170.txt",
+   "bytes": 1362,
+   "sha256": "bd1a7627fa78f4fd1d2272169b8d2a071e90032801ae73283d06511f4c26fbcf",
+   "origem": {
+    "tipo": "texto extraído",
+    "de": "sessao/fontes/NIST-IR-7350-2006.pdf",
+    "pagina_do_pdf": 170
+   }
+  },
+  {
+   "caminho": "sessao/fontes/NIST-IR-7350-2006/p171.txt",
+   "bytes": 6790,
+   "sha256": "596685e8b8ca3dc9fad9931db9fb8d61d61ec887bbf053d791fe4588a0a92feb",
+   "origem": {
+    "tipo": "texto extraído",
+    "de": "sessao/fontes/NIST-IR-7350-2006.pdf",
+    "pagina_do_pdf": 171
+   }
+  },
+  {
+   "caminho": "sessao/fontes/NIST-IR-7350-2006/p172.txt",
+   "bytes": 6791,
+   "sha256": "6a0a6b876f576c684afd0c491fdf25282b3741e3ca2354cabb9b0e2e8f1a0acb",
+   "origem": {
+    "tipo": "texto extraído",
+    "de": "sessao/fontes/NIST-IR-7350-2006.pdf",
+    "pagina_do_pdf": 172
+   }
+  },
+  {
+   "caminho": "sessao/fontes/NIST-IR-7350-2006/p173.txt",
+   "bytes": 6790,
+   "sha256": "a413658b220b75c34157fbe6e02dffb530a42cfa61a5559f5daad60af68501d5",
+   "origem": {
+    "tipo": "texto extraído",
+    "de": "sessao/fontes/NIST-IR-7350-2006.pdf",
+    "pagina_do_pdf": 173
+   }
+  },
+  {
+   "caminho": "sessao/fontes/NIST-IR-7350-2006/p174.txt",
+   "bytes": 6791,
+   "sha256": "8eb55d31085a401115e910cca1919a1274b09cb7855439f206624030e473c1e5",
+   "origem": {
+    "tipo": "texto extraído",
+    "de": "sessao/fontes/NIST-IR-7350-2006.pdf",
+    "pagina_do_pdf": 174
+   }
+  },
+  {
+   "caminho": "sessao/fontes/NIST-IR-7350-2006/p175.txt",
+   "bytes": 6790,
+   "sha256": "bd0d9cb35b1fe581957981a5c0d1e8e7a9a9c98dd68d7d63e441ad73dd0e04fd",
+   "origem": {
+    "tipo": "texto extraído",
+    "de": "sessao/fontes/NIST-IR-7350-2006.pdf",
+    "pagina_do_pdf": 175
+   }
+  },
+  {
+   "caminho": "sessao/fontes/NIST-SP-1087-2008.pdf",
+   "bytes": 1970032,
+   "sha256": "7b44a4096a2a59e0930ef8be10236596b5625feb0d892302035f21659c9f1404",
+   "origem": {
+    "tipo": "fonte",
+    "url": "https://nvlpubs.nist.gov/nistpubs/Legacy/SP/nistspecialpublication1087.pdf"
+   }
+  },
+  {
+   "caminho": "sessao/fontes/NIST-SP-1087-2008/p001.txt",
+   "bytes": 346,
+   "sha256": "ef6bd8265afb06d9e5340f426766d2ee145d8dc945ce44b15d90203fa5c558c0",
+   "origem": {
+    "tipo": "texto extraído",
+    "de": "sessao/fontes/NIST-SP-1087-2008.pdf",
+    "pagina_do_pdf": 1
+   }
+  },
+  {
+   "caminho": "sessao/fontes/NIST-SP-1087-2008/p002.txt",
+   "bytes": 1659,
+   "sha256": "85b73b725eb6fdd6d14716d04e20476d01d17b64380b126b28ef73e64f1b3f1e",
+   "origem": {
+    "tipo": "texto extraído",
+    "de": "sessao/fontes/NIST-SP-1087-2008.pdf",
+    "pagina_do_pdf": 2
+   }
+  },
+  {
+   "caminho": "sessao/fontes/NIST-SP-1087-2008/p003.txt",
+   "bytes": 658,
+   "sha256": "92ffb1f7f3de944eb9e07a0a29d54fc896af08b0f35ec8014ba26ebf9b6376bf",
+   "origem": {
+    "tipo": "texto extraído",
+    "de": "sessao/fontes/NIST-SP-1087-2008.pdf",
+    "pagina_do_pdf": 3
+   }
+  },
+  {
+   "caminho": "sessao/fontes/NIST-SP-1087-2008/p004.txt",
+   "bytes": 3809,
+   "sha256": "224b4049f8a2d8057e4e5a2531cf4f7f85a0a5b22df3659ed784235c7c1d1c30",
+   "origem": {
+    "tipo": "texto extraído",
+    "de": "sessao/fontes/NIST-SP-1087-2008.pdf",
+    "pagina_do_pdf": 4
+   }
+  },
+  {
+   "caminho": "sessao/fontes/NIST-SP-1087-2008/p005.txt",
+   "bytes": 2731,
+   "sha256": "7edc61b752b8b743e29d8f6e4e699c3baf16d865f10e0ccdb83faae7aca9dfe2",
+   "origem": {
+    "tipo": "texto extraído",
+    "de": "sessao/fontes/NIST-SP-1087-2008.pdf",
+    "pagina_do_pdf": 5
+   }
+  },
+  {
+   "caminho": "sessao/fontes/NIST-SP-1087-2008/p006.txt",
+   "bytes": 4562,
+   "sha256": "3485bea7224bc20b861484aed7c9c847489c8dc60f8b7495168e2952275dffa4",
+   "origem": {
+    "tipo": "texto extraído",
+    "de": "sessao/fontes/NIST-SP-1087-2008.pdf",
+    "pagina_do_pdf": 6
+   }
+  },
+  {
+   "caminho": "sessao/fontes/NIST-SP-1087-2008/p007.txt",
+   "bytes": 4996,
+   "sha256": "8579e8420672370a23197858588b4d38ee49816e124b837b5ff699369bd6b5d6",
+   "origem": {
+    "tipo": "texto extraído",
+    "de": "sessao/fontes/NIST-SP-1087-2008.pdf",
+    "pagina_do_pdf": 7
+   }
+  },
+  {
+   "caminho": "sessao/fontes/NIST-SP-1087-2008/p008.txt",
+   "bytes": 4326,
+   "sha256": "11084dfe2051988976e987c78e29a5ec8643d79113d33cfd73de5475288e42b5",
+   "origem": {
+    "tipo": "texto extraído",
+    "de": "sessao/fontes/NIST-SP-1087-2008.pdf",
+    "pagina_do_pdf": 8
+   }
+  },
+  {
+   "caminho": "sessao/fontes/NIST-SP-1087-2008/p009.txt",
+   "bytes": 4831,
+   "sha256": "1dc5e3491a3c3cf02038d123814eb65d75cebac2ef308ab0349e291cbb19550b",
+   "origem": {
+    "tipo": "texto extraído",
+    "de": "sessao/fontes/NIST-SP-1087-2008.pdf",
+    "pagina_do_pdf": 9
+   }
+  },
+  {
+   "caminho": "sessao/fontes/NIST-SP-1087-2008/p010.txt",
+   "bytes": 4341,
+   "sha256": "b492316a5f02d7f40369664471cf41057f44ac641ec0039df196f7e2081d65cb",
+   "origem": {
+    "tipo": "texto extraído",
+    "de": "sessao/fontes/NIST-SP-1087-2008.pdf",
+    "pagina_do_pdf": 10
+   }
+  },
+  {
+   "caminho": "sessao/fontes/NIST-SP-1087-2008/p011.txt",
+   "bytes": 1813,
+   "sha256": "95e6b26cd671985a23710f2c57587c133e66ddf49ce2289373d0255d49e25b3e",
+   "origem": {
+    "tipo": "texto extraído",
+    "de": "sessao/fontes/NIST-SP-1087-2008.pdf",
+    "pagina_do_pdf": 11
+   }
+  },
+  {
+   "caminho": "sessao/fontes/NIST-SP-1087-2008/p012.txt",
+   "bytes": 1465,
+   "sha256": "dae7d59818b3eb9aa0a092fa69aafe376889296926b62a7b12d36a959b4e0eea",
+   "origem": {
+    "tipo": "texto extraído",
+    "de": "sessao/fontes/NIST-SP-1087-2008.pdf",
+    "pagina_do_pdf": 12
+   }
+  },
+  {
+   "caminho": "sessao/fontes/NIST-SP-1087-2008/p013.txt",
+   "bytes": 3989,
+   "sha256": "77b8589a5e0a3b0be0c90deb5fb6564725b95da9ebfbd52d12539c5e012e2ea9",
+   "origem": {
+    "tipo": "texto extraído",
+    "de": "sessao/fontes/NIST-SP-1087-2008.pdf",
+    "pagina_do_pdf": 13
+   }
+  },
+  {
+   "caminho": "sessao/fontes/NIST-SP-1087-2008/p014.txt",
+   "bytes": 348,
+   "sha256": "3bf07235f6fe871070b842e9d8e008b37a5982863007e4ddb3c5e7062864889c",
+   "origem": {
+    "tipo": "texto extraído",
+    "de": "sessao/fontes/NIST-SP-1087-2008.pdf",
+    "pagina_do_pdf": 14
+   }
+  },
+  {
+   "caminho": "sessao/fontes/NIST-SP-1087-2008/p015.txt",
+   "bytes": 4380,
+   "sha256": "0a9cd14ee79025619422610c6a10703f49161bca0e5f5b39cfa633309a75cd07",
+   "origem": {
+    "tipo": "texto extraído",
+    "de": "sessao/fontes/NIST-SP-1087-2008.pdf",
+    "pagina_do_pdf": 15
+   }
+  },
+  {
+   "caminho": "sessao/fontes/NIST-SP-1087-2008/p016.txt",
+   "bytes": 4081,
+   "sha256": "55dd7ec59e5f6b7ba45660adb41f4cc6a76f67288def24cc2072a016e1e0c5f4",
+   "origem": {
+    "tipo": "texto extraído",
+    "de": "sessao/fontes/NIST-SP-1087-2008.pdf",
+    "pagina_do_pdf": 16
+   }
+  },
+  {
+   "caminho": "sessao/fontes/NIST-SP-1087-2008/p017.txt",
+   "bytes": 4113,
+   "sha256": "3fd7c13c4a119c8851d0d9d2e1376790b995cc23e65555943f39db10a1098950",
+   "origem": {
+    "tipo": "texto extraído",
+    "de": "sessao/fontes/NIST-SP-1087-2008.pdf",
+    "pagina_do_pdf": 17
+   }
+  },
+  {
+   "caminho": "sessao/fontes/NIST-SP-1087-2008/p018.txt",
+   "bytes": 3642,
+   "sha256": "1ef496c6eb7da21940fbcc908c74eb296327df3d9187b701ef9fbeb96cba6546",
+   "origem": {
+    "tipo": "texto extraído",
+    "de": "sessao/fontes/NIST-SP-1087-2008.pdf",
+    "pagina_do_pdf": 18
+   }
+  },
+  {
+   "caminho": "sessao/fontes/NIST-SP-1087-2008/p019.txt",
+   "bytes": 1868,
+   "sha256": "91067e36c1d7aa6431835e97721b62940e53c57a88dfc09c55de9c063d7f330d",
+   "origem": {
+    "tipo": "texto extraído",
+    "de": "sessao/fontes/NIST-SP-1087-2008.pdf",
+    "pagina_do_pdf": 19
+   }
+  },
+  {
+   "caminho": "sessao/fontes/NIST-SP-1087-2008/p020.txt",
+   "bytes": 2861,
+   "sha256": "46592ca4756512159b79ec626fd3c572e0d0ae59d9c9c14e514b2cde1aa36508",
+   "origem": {
+    "tipo": "texto extraído",
+    "de": "sessao/fontes/NIST-SP-1087-2008.pdf",
+    "pagina_do_pdf": 20
+   }
+  },
+  {
+   "caminho": "sessao/fontes/NIST-SP-1087-2008/p021.txt",
+   "bytes": 4028,
+   "sha256": "c3ff4e3a2cd280b1f73f137ea5d0439936bb08090d362ed16322386a0e099ac9",
+   "origem": {
+    "tipo": "texto extraído",
+    "de": "sessao/fontes/NIST-SP-1087-2008.pdf",
+    "pagina_do_pdf": 21
+   }
+  },
+  {
+   "caminho": "sessao/fontes/NIST-SP-1087-2008/p022.txt",
+   "bytes": 2857,
+   "sha256": "96b630782e60f907f9d45c7bff7f36fbe50fc5a1ab7bcdd1867ba21042b41167",
+   "origem": {
+    "tipo": "texto extraído",
+    "de": "sessao/fontes/NIST-SP-1087-2008.pdf",
+    "pagina_do_pdf": 22
+   }
+  },
+  {
+   "caminho": "sessao/fontes/NIST-SP-1087-2008/p023.txt",
+   "bytes": 3925,
+   "sha256": "8321d827de3b5be127aa914b78e843a81bd9e0c31ef4a763a3e36d931e07d9bd",
+   "origem": {
+    "tipo": "texto extraído",
+    "de": "sessao/fontes/NIST-SP-1087-2008.pdf",
+    "pagina_do_pdf": 23
+   }
+  },
+  {
+   "caminho": "sessao/fontes/NIST-SP-1087-2008/p024.txt",
+   "bytes": 3173,
+   "sha256": "e01b52f818a466c0f29751061596bfa9c651f60ac2305ae0ba605e29b58cfa95",
+   "origem": {
+    "tipo": "texto extraído",
+    "de": "sessao/fontes/NIST-SP-1087-2008.pdf",
+    "pagina_do_pdf": 24
+   }
+  },
+  {
+   "caminho": "sessao/fontes/NIST-SP-1087-2008/p025.txt",
+   "bytes": 1854,
+   "sha256": "165d6340115c44c6e131486f5ef1199e88f9f4088291a3fdba7c73ad7eb63234",
+   "origem": {
+    "tipo": "texto extraído",
+    "de": "sessao/fontes/NIST-SP-1087-2008.pdf",
+    "pagina_do_pdf": 25
+   }
+  },
+  {
+   "caminho": "sessao/fontes/NIST-SP-1087-2008/p026.txt",
+   "bytes": 1370,
+   "sha256": "54f36a33e3631d8ca52e312001e607f033700bd0aa6a19c1bc188e5675270c0d",
+   "origem": {
+    "tipo": "texto extraído",
+    "de": "sessao/fontes/NIST-SP-1087-2008.pdf",
+    "pagina_do_pdf": 26
+   }
+  },
+  {
+   "caminho": "sessao/fontes/NIST-SP-1087-2008/p027.txt",
+   "bytes": 2819,
+   "sha256": "c4e7db542588fa3a946ed1e40a30f36dc0fa9ab7af11b16a23b1c8ccc4374da0",
+   "origem": {
+    "tipo": "texto extraído",
+    "de": "sessao/fontes/NIST-SP-1087-2008.pdf",
+    "pagina_do_pdf": 27
+   }
+  },
+  {
+   "caminho": "sessao/fontes/NIST-SP-1087-2008/p028.txt",
+   "bytes": 2180,
+   "sha256": "27bad5e337e1c4f463012a0c16ccecf82cdc5b3ed302971ae6381bbe58470b89",
+   "origem": {
+    "tipo": "texto extraído",
+    "de": "sessao/fontes/NIST-SP-1087-2008.pdf",
+    "pagina_do_pdf": 28
+   }
+  },
+  {
+   "caminho": "sessao/fontes/NIST-SP-1087-2008/p029.txt",
+   "bytes": 7083,
+   "sha256": "6cba2bbaf1bcda1596094a5bf6059cc5c56d7ed7353a028d8284f84faadc0248",
+   "origem": {
+    "tipo": "texto extraído",
+    "de": "sessao/fontes/NIST-SP-1087-2008.pdf",
+    "pagina_do_pdf": 29
+   }
+  },
+  {
+   "caminho": "sessao/fontes/NIST-SP-1087-2008/p030.txt",
+   "bytes": 3317,
+   "sha256": "d15532fc397f8abf8703dbf7eb111c0f6da967aae5fec49cd4496ad1f5b70c29",
+   "origem": {
+    "tipo": "texto extraído",
+    "de": "sessao/fontes/NIST-SP-1087-2008.pdf",
+    "pagina_do_pdf": 30
+   }
+  },
+  {
+   "caminho": "sessao/fontes/NIST-SP-1087-2008/p031.txt",
+   "bytes": 3418,
+   "sha256": "77df8f8d92a13bd75d0033538fc578aef23dc0e4ae49a0c582db62a70d858750",
+   "origem": {
+    "tipo": "texto extraído",
+    "de": "sessao/fontes/NIST-SP-1087-2008.pdf",
+    "pagina_do_pdf": 31
+   }
+  },
+  {
+   "caminho": "sessao/fontes/NIST-SP-1087-2008/p032.txt",
+   "bytes": 8163,
+   "sha256": "5f13a24dfc955fc650af6515683226e938e7dccf5b0c5899a0d4435f064233e8",
+   "origem": {
+    "tipo": "texto extraído",
+    "de": "sessao/fontes/NIST-SP-1087-2008.pdf",
+    "pagina_do_pdf": 32
+   }
+  },
+  {
+   "caminho": "sessao/fontes/NIST-SP-1087-2008/p033.txt",
+   "bytes": 3000,
+   "sha256": "b9beb73dfc359f107ddb919dc36506c47d97e088702d1b9f12d8cbb3a44297e9",
+   "origem": {
+    "tipo": "texto extraído",
+    "de": "sessao/fontes/NIST-SP-1087-2008.pdf",
+    "pagina_do_pdf": 33
+   }
+  },
+  {
+   "caminho": "sessao/fontes/NIST-SP-1087-2008/p034.txt",
+   "bytes": 9737,
+   "sha256": "7605638caa8e4e418030833f6e78733942c2f9dbf024283cfda91352894ab92e",
+   "origem": {
+    "tipo": "texto extraído",
+    "de": "sessao/fontes/NIST-SP-1087-2008.pdf",
+    "pagina_do_pdf": 34
+   }
+  },
+  {
+   "caminho": "sessao/fontes/NIST-SP-1087-2008/p035.txt",
+   "bytes": 1555,
+   "sha256": "eeaf01027ceba16d98db12e5af19fdb8603db2004778489ea2076cf1e64a5ecd",
+   "origem": {
+    "tipo": "texto extraído",
+    "de": "sessao/fontes/NIST-SP-1087-2008.pdf",
+    "pagina_do_pdf": 35
+   }
+  },
+  {
+   "caminho": "sessao/fontes/NIST-SP-1087-2008/p036.txt",
+   "bytes": 474,
+   "sha256": "4ffafae007a93b0b5e86577d0ce6cd5c58145f6c9fdb183c8a640463050ef1ab",
+   "origem": {
+    "tipo": "texto extraído",
+    "de": "sessao/fontes/NIST-SP-1087-2008.pdf",
+    "pagina_do_pdf": 36
+   }
+  },
+  {
+   "caminho": "sessao/fontes/NIST-SP-1087-2008/p037.txt",
+   "bytes": 2429,
+   "sha256": "50ea2ea1d7b8400120b6b34401e00ae273e84eec71a3535540710b9f25b9fb21",
+   "origem": {
+    "tipo": "texto extraído",
+    "de": "sessao/fontes/NIST-SP-1087-2008.pdf",
+    "pagina_do_pdf": 37
+   }
+  },
+  {
+   "caminho": "sessao/fontes/NIST-SP-1087-2008/p038.txt",
+   "bytes": 1823,
+   "sha256": "09477ec38a6ae95dbe8d925c4c292c0e6a7f86012ee9fb46d9868a55be56e415",
+   "origem": {
+    "tipo": "texto extraído",
+    "de": "sessao/fontes/NIST-SP-1087-2008.pdf",
+    "pagina_do_pdf": 38
+   }
+  },
+  {
+   "caminho": "sessao/fontes/NIST-SP-1087-2008/p039.txt",
+   "bytes": 3218,
+   "sha256": "6757593655753e62e945a4d7e711ab389476d2f24c28baf54a068f2dfa4e08eb",
+   "origem": {
+    "tipo": "texto extraído",
+    "de": "sessao/fontes/NIST-SP-1087-2008.pdf",
+    "pagina_do_pdf": 39
+   }
+  },
+  {
+   "caminho": "sessao/fontes/NIST-SP-1087-2008/p040.txt",
+   "bytes": 3788,
+   "sha256": "261d91a9e0c333932a351bae2fbb2860570ba92bbf2f7b7c646f9288787ec5b7",
+   "origem": {
+    "tipo": "texto extraído",
+    "de": "sessao/fontes/NIST-SP-1087-2008.pdf",
+    "pagina_do_pdf": 40
+   }
+  },
+  {
+   "caminho": "sessao/fontes/NIST-SP-1087-2008/p041.txt",
+   "bytes": 4348,
+   "sha256": "1d0041180f8f107b1095d7cb8b8435421315a2006b6e3589b8eb25d959f7b195",
+   "origem": {
+    "tipo": "texto extraído",
+    "de": "sessao/fontes/NIST-SP-1087-2008.pdf",
+    "pagina_do_pdf": 41
+   }
+  },
+  {
+   "caminho": "sessao/fontes/NIST-SP-1087-2008/p042.txt",
+   "bytes": 3043,
+   "sha256": "97e8fc91ca0d35ba6fa0799d7fca2edd8975e7f641d4ee67781e3dc26886642e",
+   "origem": {
+    "tipo": "texto extraído",
+    "de": "sessao/fontes/NIST-SP-1087-2008.pdf",
+    "pagina_do_pdf": 42
+   }
+  },
+  {
+   "caminho": "sessao/fontes/NIST-SP-1087-2008/p043.txt",
+   "bytes": 4117,
+   "sha256": "c63ee2579ca3afbddfe11abb999a2d612ad0c1f8a9b8b28f8b634f8884206ada",
+   "origem": {
+    "tipo": "texto extraído",
+    "de": "sessao/fontes/NIST-SP-1087-2008.pdf",
+    "pagina_do_pdf": 43
+   }
+  },
+  {
+   "caminho": "sessao/fontes/NIST-SP-1087-2008/p044.txt",
+   "bytes": 2863,
+   "sha256": "d246321d7cf0606071b9858893eb123055db89bc7e221cbc6231495a041718ad",
+   "origem": {
+    "tipo": "texto extraído",
+    "de": "sessao/fontes/NIST-SP-1087-2008.pdf",
+    "pagina_do_pdf": 44
+   }
+  },
+  {
+   "caminho": "sessao/fontes/NIST-SP-1087-2008/p045.txt",
+   "bytes": 4338,
+   "sha256": "4e721ea3d635a879a3b1c62667b614d940a8b2328cf84c4fd2ff1914b0ea4d58",
+   "origem": {
+    "tipo": "texto extraído",
+    "de": "sessao/fontes/NIST-SP-1087-2008.pdf",
+    "pagina_do_pdf": 45
+   }
+  },
+  {
+   "caminho": "sessao/fontes/NIST-SP-1087-2008/p046.txt",
+   "bytes": 224,
+   "sha256": "5e85377f7e77ef9e93546bda7726e7a76fe4a6615f4547f952b61f4b9af9e540",
+   "origem": {
+    "tipo": "texto extraído",
+    "de": "sessao/fontes/NIST-SP-1087-2008.pdf",
+    "pagina_do_pdf": 46
+   }
+  },
+  {
+   "caminho": "sessao/fontes/NIST-SP-1087-2008/p047.txt",
+   "bytes": 4131,
+   "sha256": "2bba262bbeb3233635db9d6f2717010ec32548c0345630c9826dce17facc76a7",
+   "origem": {
+    "tipo": "texto extraído",
+    "de": "sessao/fontes/NIST-SP-1087-2008.pdf",
+    "pagina_do_pdf": 47
+   }
+  },
+  {
+   "caminho": "sessao/fontes/NIST-SP-1087-2008/p048.txt",
+   "bytes": 3907,
+   "sha256": "071aa6bd0a538f9fc15b35510be3e839c087ca2075f381f0860408c725207d5e",
+   "origem": {
+    "tipo": "texto extraído",
+    "de": "sessao/fontes/NIST-SP-1087-2008.pdf",
+    "pagina_do_pdf": 48
+   }
+  },
+  {
+   "caminho": "sessao/fontes/NIST-SP-1087-2008/p049.txt",
+   "bytes": 1163,
+   "sha256": "830cb429ee4f4eab3b296b704d945217ec764d4bb162cfb803dedfaeac804416",
+   "origem": {
+    "tipo": "texto extraído",
+    "de": "sessao/fontes/NIST-SP-1087-2008.pdf",
+    "pagina_do_pdf": 49
+   }
+  },
+  {
+   "caminho": "sessao/fontes/NIST-SP-1087-2008/p050.txt",
+   "bytes": 2321,
+   "sha256": "6ae040f5499bd209e513dd206eba301a05202b0f5754e89c881f09f9fd5ef033",
+   "origem": {
+    "tipo": "texto extraído",
+    "de": "sessao/fontes/NIST-SP-1087-2008.pdf",
+    "pagina_do_pdf": 50
+   }
+  },
+  {
+   "caminho": "sessao/fontes/NIST-SP-1087-2008/p051.txt",
+   "bytes": 3752,
+   "sha256": "839ae1bc777bb9332dda0872ee045a4e15ba7f1ab258da97cf18eca0f0170781",
+   "origem": {
+    "tipo": "texto extraído",
+    "de": "sessao/fontes/NIST-SP-1087-2008.pdf",
+    "pagina_do_pdf": 51
+   }
+  },
+  {
+   "caminho": "sessao/fontes/NIST-SP-1087-2008/p052.txt",
+   "bytes": 3701,
+   "sha256": "cd712a662cb08e8476054c485952ab141f40e8cd5bbeb902878582203d2bd4ed",
+   "origem": {
+    "tipo": "texto extraído",
+    "de": "sessao/fontes/NIST-SP-1087-2008.pdf",
+    "pagina_do_pdf": 52
+   }
+  },
+  {
+   "caminho": "sessao/fontes/NIST-SP-1087-2008/p053.txt",
+   "bytes": 4121,
+   "sha256": "c039e4f83e4f7956334f2f5ae05cf8e508196a4c75784bc566524b94fac90ee8",
+   "origem": {
+    "tipo": "texto extraído",
+    "de": "sessao/fontes/NIST-SP-1087-2008.pdf",
+    "pagina_do_pdf": 53
+   }
+  },
+  {
+   "caminho": "sessao/fontes/NIST-SP-1087-2008/p054.txt",
+   "bytes": 3476,
+   "sha256": "5374ff995a22eb514e7ea6e494839d34a899af5f9a4cc96aac58fe776bb032e5",
+   "origem": {
+    "tipo": "texto extraído",
+    "de": "sessao/fontes/NIST-SP-1087-2008.pdf",
+    "pagina_do_pdf": 54
+   }
+  },
+  {
+   "caminho": "sessao/fontes/NIST-SP-1087-2008/p055.txt",
+   "bytes": 2912,
+   "sha256": "c41d778d87e22ac3bdcf91fe42eb60502bdfb4161416211045f942777463e022",
+   "origem": {
+    "tipo": "texto extraído",
+    "de": "sessao/fontes/NIST-SP-1087-2008.pdf",
+    "pagina_do_pdf": 55
+   }
+  },
+  {
+   "caminho": "sessao/fontes/NIST-SP-1087-2008/p056.txt",
+   "bytes": 3331,
+   "sha256": "5899e0c64c2fbc79316fdc4e9cd7cb74978f71184660beacf4c534370c6b1b8c",
+   "origem": {
+    "tipo": "texto extraído",
+    "de": "sessao/fontes/NIST-SP-1087-2008.pdf",
+    "pagina_do_pdf": 56
+   }
+  },
+  {
+   "caminho": "sessao/fontes/NIST-SP-1087-2008/p057.txt",
+   "bytes": 1735,
+   "sha256": "78588faaa175f65113fcdaae4b821417f2c85da7f5e648f0e85c5946e1e56c69",
+   "origem": {
+    "tipo": "texto extraído",
+    "de": "sessao/fontes/NIST-SP-1087-2008.pdf",
+    "pagina_do_pdf": 57
+   }
+  },
+  {
+   "caminho": "sessao/fontes/NIST-SP-1087-2008/p058.txt",
+   "bytes": 4416,
+   "sha256": "5349424be3ca6e8d0dc12d6781fe3c7f72e4fecad9e08f146a823f7d54c35af7",
+   "origem": {
+    "tipo": "texto extraído",
+    "de": "sessao/fontes/NIST-SP-1087-2008.pdf",
+    "pagina_do_pdf": 58
+   }
+  },
+  {
+   "caminho": "sessao/fontes/NIST-SP-1087-2008/p059.txt",
+   "bytes": 3438,
+   "sha256": "ccdb846e04fbaa57cacfc8dfcf7281f062a02982e708d4ac4550a3abee5d0859",
+   "origem": {
+    "tipo": "texto extraído",
+    "de": "sessao/fontes/NIST-SP-1087-2008.pdf",
+    "pagina_do_pdf": 59
+   }
+  },
+  {
+   "caminho": "sessao/fontes/NIST-SP-1087-2008/p060.txt",
+   "bytes": 3063,
+   "sha256": "e6ba8bea6f66abe636e963d4448424498d1fed0ab41d820b56228206b7e0df6b",
+   "origem": {
+    "tipo": "texto extraído",
+    "de": "sessao/fontes/NIST-SP-1087-2008.pdf",
+    "pagina_do_pdf": 60
+   }
+  },
+  {
+   "caminho": "sessao/fontes/NIST-SP-1087-2008/p061.txt",
+   "bytes": 4097,
+   "sha256": "70fb12b823d4c03f280c3e0ce6b289ec341be0bca4e4025bf78ff0b01c01b6e2",
+   "origem": {
+    "tipo": "texto extraído",
+    "de": "sessao/fontes/NIST-SP-1087-2008.pdf",
+    "pagina_do_pdf": 61
+   }
+  },
+  {
+   "caminho": "sessao/fontes/NIST-SP-1087-2008/p062.txt",
+   "bytes": 3936,
+   "sha256": "60621e413b85b51f99c5f3dfc075b888afea9c94d3ccfe895e0e31bdb6652b84",
+   "origem": {
+    "tipo": "texto extraído",
+    "de": "sessao/fontes/NIST-SP-1087-2008.pdf",
+    "pagina_do_pdf": 62
+   }
+  },
+  {
+   "caminho": "sessao/fontes/NIST-SP-1087-2008/p063.txt",
+   "bytes": 1928,
+   "sha256": "719052171ab938d3b0aea4823492ec6c72f4b10c6ee056a1824af4b07ac5de0a",
+   "origem": {
+    "tipo": "texto extraído",
+    "de": "sessao/fontes/NIST-SP-1087-2008.pdf",
+    "pagina_do_pdf": 63
+   }
+  },
+  {
+   "caminho": "sessao/fontes/NIST-SP-1087-2008/p064.txt",
+   "bytes": 3618,
+   "sha256": "54c46797661232022996beedffb7edbebfbfe78a97d5997e3f6ea0b51560611a",
+   "origem": {
+    "tipo": "texto extraído",
+    "de": "sessao/fontes/NIST-SP-1087-2008.pdf",
+    "pagina_do_pdf": 64
+   }
+  },
+  {
+   "caminho": "sessao/fontes/NIST-SP-1087-2008/p065.txt",
+   "bytes": 1940,
+   "sha256": "79b5c88ac754d74d01a71e165fc0b476c94a780bdb096bde5470b1e6624bab20",
+   "origem": {
+    "tipo": "texto extraído",
+    "de": "sessao/fontes/NIST-SP-1087-2008.pdf",
+    "pagina_do_pdf": 65
+   }
+  },
+  {
+   "caminho": "sessao/fontes/NIST-SP-1087-2008/p066.txt",
+   "bytes": 4351,
+   "sha256": "baa95800eaf5ec2fc03d224c4395a1e8c1d422f6b06bd3bfa0b4486c56f81873",
+   "origem": {
+    "tipo": "texto extraído",
+    "de": "sessao/fontes/NIST-SP-1087-2008.pdf",
+    "pagina_do_pdf": 66
+   }
+  },
+  {
+   "caminho": "sessao/fontes/NIST-SP-1087-2008/p067.txt",
+   "bytes": 3048,
+   "sha256": "2e1a6c1af10830851a0a2ad713fc0a003e6b1e1fb46ac08221ed77cf64571e20",
+   "origem": {
+    "tipo": "texto extraído",
+    "de": "sessao/fontes/NIST-SP-1087-2008.pdf",
+    "pagina_do_pdf": 67
+   }
+  },
+  {
+   "caminho": "sessao/fontes/NIST-SP-1087-2008/p068.txt",
+   "bytes": 4308,
+   "sha256": "cf835a4213a9d09e6002f5e45d1e4fd833097850c8969f68ea41cbf43ad11150",
+   "origem": {
+    "tipo": "texto extraído",
+    "de": "sessao/fontes/NIST-SP-1087-2008.pdf",
+    "pagina_do_pdf": 68
+   }
+  },
+  {
+   "caminho": "sessao/fontes/NIST-SP-1087-2008/p069.txt",
+   "bytes": 2531,
+   "sha256": "5afec4328a40817a3016e78a7d9142772c30b1dd716d8d6f83a6eb4ac50b91d2",
+   "origem": {
+    "tipo": "texto extraído",
+    "de": "sessao/fontes/NIST-SP-1087-2008.pdf",
+    "pagina_do_pdf": 69
+   }
+  },
+  {
+   "caminho": "sessao/fontes/NIST-SP-1087-2008/p070.txt",
+   "bytes": 2857,
+   "sha256": "e9612447de9e1c53d36175613c83c72fd86a78a660d8cf2a30e61944f1d2bb0e",
+   "origem": {
+    "tipo": "texto extraído",
+    "de": "sessao/fontes/NIST-SP-1087-2008.pdf",
+    "pagina_do_pdf": 70
+   }
+  },
+  {
+   "caminho": "sessao/fontes/NIST-SP-1087-2008/p071.txt",
+   "bytes": 4044,
+   "sha256": "d35bc6e93ce5e295440623e1a34974aaef217ad62bf00d08e265e6d1c530de09",
+   "origem": {
+    "tipo": "texto extraído",
+    "de": "sessao/fontes/NIST-SP-1087-2008.pdf",
+    "pagina_do_pdf": 71
+   }
+  },
+  {
+   "caminho": "sessao/fontes/NIST-SP-1087-2008/p072.txt",
+   "bytes": 2909,
+   "sha256": "665292f87666b5d96637c2a8c5202583ab838f3f87eb38d20492d13bd59049ec",
+   "origem": {
+    "tipo": "texto extraído",
+    "de": "sessao/fontes/NIST-SP-1087-2008.pdf",
+    "pagina_do_pdf": 72
+   }
+  },
+  {
+   "caminho": "sessao/fontes/NIST-SP-1087-2008/p073.txt",
+   "bytes": 3734,
+   "sha256": "82c0e054db2eedebacc61453bee7fe5fde7ba0f8c0217703aceb83ac911fa16c",
+   "origem": {
+    "tipo": "texto extraído",
+    "de": "sessao/fontes/NIST-SP-1087-2008.pdf",
+    "pagina_do_pdf": 73
+   }
+  },
+  {
+   "caminho": "sessao/fontes/NIST-SP-1087-2008/p074.txt",
+   "bytes": 6792,
+   "sha256": "8cb026e692ba8d61459ed79bff5ddcfb346508a6c6830ce5746aea8515fd893b",
+   "origem": {
+    "tipo": "texto extraído",
+    "de": "sessao/fontes/NIST-SP-1087-2008.pdf",
+    "pagina_do_pdf": 74
+   }
+  },
+  {
+   "caminho": "sessao/fontes/NIST-SP-1087-2008/p075.txt",
+   "bytes": 2533,
+   "sha256": "bea8b5e11ad83b8da593af21764134ec95fd1a5598a123587792a6486b3f70e7",
+   "origem": {
+    "tipo": "texto extraído",
+    "de": "sessao/fontes/NIST-SP-1087-2008.pdf",
+    "pagina_do_pdf": 75
+   }
+  },
+  {
+   "caminho": "sessao/fontes/NIST-SP-1087-2008/p076.txt",
+   "bytes": 1180,
+   "sha256": "32773d02b485f92ddd398ecb896fd70dc67f834e2e9aa14be5740b7da29cc324",
+   "origem": {
+    "tipo": "texto extraído",
+    "de": "sessao/fontes/NIST-SP-1087-2008.pdf",
+    "pagina_do_pdf": 76
+   }
+  },
+  {
+   "caminho": "sessao/fontes/NIST-SP-1087-2008/p077.txt",
+   "bytes": 3520,
+   "sha256": "34824e6a99945b4c9bb7166d5eec8c9594bb58d2f699e011dc0ebf5eb593f886",
+   "origem": {
+    "tipo": "texto extraído",
+    "de": "sessao/fontes/NIST-SP-1087-2008.pdf",
+    "pagina_do_pdf": 77
+   }
+  },
+  {
+   "caminho": "sessao/fontes/NIST-SP-1087-2008/p078.txt",
+   "bytes": 3858,
+   "sha256": "5e2911ef23d46f7530c8e93ef0cce1c7397b606e760fc80c352e56f554c39c53",
+   "origem": {
+    "tipo": "texto extraído",
+    "de": "sessao/fontes/NIST-SP-1087-2008.pdf",
+    "pagina_do_pdf": 78
+   }
+  },
+  {
+   "caminho": "sessao/fontes/NIST-SP-1087-2008/p079.txt",
+   "bytes": 2475,
+   "sha256": "dce81ee2e9c953aa355325cb02e3716679244140574f8b7672069a0f2e12fda9",
+   "origem": {
+    "tipo": "texto extraído",
+    "de": "sessao/fontes/NIST-SP-1087-2008.pdf",
+    "pagina_do_pdf": 79
+   }
+  },
+  {
+   "caminho": "sessao/fontes/NIST-SP-1087-2008/p080.txt",
+   "bytes": 7566,
+   "sha256": "f94851eac87fe7e666c26c969d437aeabeff906e2c22b33ab738b60927092bcc",
+   "origem": {
+    "tipo": "texto extraído",
+    "de": "sessao/fontes/NIST-SP-1087-2008.pdf",
+    "pagina_do_pdf": 80
+   }
+  },
+  {
+   "caminho": "sessao/fontes/NIST-SP-1087-2008/p081.txt",
+   "bytes": 2451,
+   "sha256": "773ce302459f3ed4b357bebfa6987c7deeae5aa1207f9a81f1286d3c1d6054ee",
+   "origem": {
+    "tipo": "texto extraído",
+    "de": "sessao/fontes/NIST-SP-1087-2008.pdf",
+    "pagina_do_pdf": 81
+   }
+  },
+  {
+   "caminho": "sessao/fontes/NIST-SP-1087-2008/p082.txt",
+   "bytes": 7086,
+   "sha256": "cbecfaf6ec592140d5f82020a97bc53154c2dc31b32215e4f39a3e7487e6536a",
+   "origem": {
+    "tipo": "texto extraído",
+    "de": "sessao/fontes/NIST-SP-1087-2008.pdf",
+    "pagina_do_pdf": 82
+   }
+  },
+  {
+   "caminho": "sessao/fontes/NIST-SP-1087-2008/p083.txt",
+   "bytes": 6335,
+   "sha256": "35b6633e1cea88f97e681ec1c59ce853e7f1b52213c5ec6be73b4d97049292b9",
+   "origem": {
+    "tipo": "texto extraído",
+    "de": "sessao/fontes/NIST-SP-1087-2008.pdf",
+    "pagina_do_pdf": 83
+   }
+  },
+  {
+   "caminho": "sessao/fontes/NIST-SP-1087-2008/p084.txt",
+   "bytes": 7770,
+   "sha256": "b1a4611e41b447c460b9e041cc28801033ebc1dcb2c3cedf0a43472acdaaec99",
+   "origem": {
+    "tipo": "texto extraído",
+    "de": "sessao/fontes/NIST-SP-1087-2008.pdf",
+    "pagina_do_pdf": 84
+   }
+  },
+  {
+   "caminho": "sessao/fontes/NIST-SP-1087-2008/p085.txt",
+   "bytes": 6020,
+   "sha256": "18913415993996cb77a378cc71dd3904fd597a764bf1287f6152ea681e36c94a",
+   "origem": {
+    "tipo": "texto extraído",
+    "de": "sessao/fontes/NIST-SP-1087-2008.pdf",
+    "pagina_do_pdf": 85
+   }
+  },
+  {
+   "caminho": "sessao/fontes/NIST-SP-1087-2008/p086.txt",
+   "bytes": 5938,
+   "sha256": "ec0814f56ac27606f2f5f7da9c7885660a8c81ad10aa61d69e8d645135b91b97",
+   "origem": {
+    "tipo": "texto extraído",
+    "de": "sessao/fontes/NIST-SP-1087-2008.pdf",
+    "pagina_do_pdf": 86
+   }
+  },
+  {
+   "caminho": "sessao/fontes/NIST-SP-1087-2008/p087.txt",
+   "bytes": 6481,
+   "sha256": "15cecbdfd13bf6d3a963289edc9ea37566ace9e7175c0992e766153b08e18fe0",
+   "origem": {
+    "tipo": "texto extraído",
+    "de": "sessao/fontes/NIST-SP-1087-2008.pdf",
+    "pagina_do_pdf": 87
+   }
+  },
+  {
+   "caminho": "sessao/fontes/NIST-SP-1087-2008/p088.txt",
+   "bytes": 2091,
+   "sha256": "e70503fd72b50863dce27c36825d4c7437b9a24f5aef130691f36c219d378ccd",
+   "origem": {
+    "tipo": "texto extraído",
+    "de": "sessao/fontes/NIST-SP-1087-2008.pdf",
+    "pagina_do_pdf": 88
+   }
+  },
+  {
+   "caminho": "sessao/fontes/NIST-SP-1087-2008/p089.txt",
+   "bytes": 4011,
+   "sha256": "e0179a96da8fa7418f53347ddd8566746c67ec4ade1fcba9a542144cba48ad6e",
+   "origem": {
+    "tipo": "texto extraído",
+    "de": "sessao/fontes/NIST-SP-1087-2008.pdf",
+    "pagina_do_pdf": 89
+   }
+  },
+  {
+   "caminho": "sessao/fontes/NIST-SP-1087-2008/p090.txt",
+   "bytes": 670,
+   "sha256": "c012b8ad191f2505b3dd6719f31434e967df97134bb6f7da551d5af25d29896f",
+   "origem": {
+    "tipo": "texto extraído",
+    "de": "sessao/fontes/NIST-SP-1087-2008.pdf",
+    "pagina_do_pdf": 90
+   }
+  },
+  {
+   "caminho": "sessao/fontes/NIST-SP-1087-2008/p091.txt",
+   "bytes": 3977,
+   "sha256": "4ea894e939684c3507f12ab335570def40dc87f362a417b90c8167f110e2f116",
+   "origem": {
+    "tipo": "texto extraído",
+    "de": "sessao/fontes/NIST-SP-1087-2008.pdf",
+    "pagina_do_pdf": 91
+   }
+  },
+  {
+   "caminho": "sessao/fontes/NIST-SP-1087-2008/p092.txt",
+   "bytes": 4189,
+   "sha256": "0f0cfbd3f9eaf0d9045af95df395ba4aeb10c7d0cd495b565f9b3ed685355d33",
+   "origem": {
+    "tipo": "texto extraído",
+    "de": "sessao/fontes/NIST-SP-1087-2008.pdf",
+    "pagina_do_pdf": 92
+   }
+  },
+  {
+   "caminho": "sessao/fontes/NIST-SP-1087-2008/p093.txt",
+   "bytes": 1239,
+   "sha256": "86aa3a93bcfc36ba9036133f64f7011a5f0096b47d42de49c840c4a7eb5ef4a9",
+   "origem": {
+    "tipo": "texto extraído",
+    "de": "sessao/fontes/NIST-SP-1087-2008.pdf",
+    "pagina_do_pdf": 93
+   }
+  },
+  {
+   "caminho": "sessao/fontes/NIST-SP-1087-2008/p094.txt",
+   "bytes": 232,
+   "sha256": "79d5b97e62b157bdd9e581e9e0d9b6af51611baeb29bab97856d10c76d1b3ebe",
+   "origem": {
+    "tipo": "texto extraído",
+    "de": "sessao/fontes/NIST-SP-1087-2008.pdf",
+    "pagina_do_pdf": 94
+   }
+  },
+  {
+   "caminho": "sessao/fontes/NIST-SP-1087-2008/p095.txt",
+   "bytes": 104,
+   "sha256": "d84fa5aaeaea6b4f1f0a8aa233c51345e87bba7a5e3e9a9c62dcdd8c367b79ea",
+   "origem": {
+    "tipo": "texto extraído",
+    "de": "sessao/fontes/NIST-SP-1087-2008.pdf",
+    "pagina_do_pdf": 95
+   }
+  },
+  {
+   "caminho": "sessao/fontes/NIST-SP-1087-2008/p096.txt",
+   "bytes": 57,
+   "sha256": "fb405b02195e4cc91afb9e720df27b2334dd9952930f032bb95ba7fbc5f4516f",
+   "origem": {
+    "tipo": "texto extraído",
+    "de": "sessao/fontes/NIST-SP-1087-2008.pdf",
+    "pagina_do_pdf": 96
+   }
+  },
+  {
+   "caminho": "sessao/fontes/NIST-SP-1087-2008/p097.txt",
+   "bytes": 93,
+   "sha256": "691acf2cdd0026dfe8b60c245ae0d818ef56046445d6111a7c1403e2347b8943",
+   "origem": {
+    "tipo": "texto extraído",
+    "de": "sessao/fontes/NIST-SP-1087-2008.pdf",
+    "pagina_do_pdf": 97
+   }
+  },
+  {
+   "caminho": "sessao/fontes/NIST-SP-1087-2008/p098.txt",
+   "bytes": 119,
+   "sha256": "6e0db531e24b25ef2aab01063cf62301d2743cc1bf03c10cbf7157d5321e8ec5",
+   "origem": {
+    "tipo": "texto extraído",
+    "de": "sessao/fontes/NIST-SP-1087-2008.pdf",
+    "pagina_do_pdf": 98
+   }
+  },
+  {
+   "caminho": "sessao/fontes/NIST-SP-811-2008.pdf",
+   "bytes": 2027518,
+   "sha256": "788dd8f0bcb0ec06e40c300690266742532a7e760a93be57764b77ed0ef3482f",
+   "origem": {
+    "tipo": "fonte",
+    "url": "https://nvlpubs.nist.gov/nistpubs/Legacy/SP/nistspecialpublication811e2008.pdf"
+   }
+  },
+  {
+   "caminho": "sessao/fontes/NIST-SP-811-2008/p001.txt",
+   "bytes": 378,
+   "sha256": "56d2c8071d3c29da8c95c16a50065f57c3050d2c93ab2761c66dff4d53a196d4",
+   "origem": {
+    "tipo": "texto extraído",
+    "de": "sessao/fontes/NIST-SP-811-2008.pdf",
+    "pagina_do_pdf": 1
+   }
+  },
+  {
+   "caminho": "sessao/fontes/NIST-SP-811-2008/p002.txt",
+   "bytes": 0,
+   "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+   "origem": {
+    "tipo": "texto extraído",
+    "de": "sessao/fontes/NIST-SP-811-2008.pdf",
+    "pagina_do_pdf": 2
+   }
+  },
+  {
+   "caminho": "sessao/fontes/NIST-SP-811-2008/p003.txt",
+   "bytes": 482,
+   "sha256": "ce702ac82306d3dcbb918d8feb6219c73b468c490523839cc12c7f97e428e2ea",
+   "origem": {
+    "tipo": "texto extraído",
+    "de": "sessao/fontes/NIST-SP-811-2008.pdf",
+    "pagina_do_pdf": 3
+   }
+  },
+  {
+   "caminho": "sessao/fontes/NIST-SP-811-2008/p004.txt",
+   "bytes": 628,
+   "sha256": "e78f8535b77c7843b9cdd802c0eb24ddd6d66c5ae43b056d7f6e2d57c710712a",
+   "origem": {
+    "tipo": "texto extraído",
+    "de": "sessao/fontes/NIST-SP-811-2008.pdf",
+    "pagina_do_pdf": 4
+   }
+  },
+  {
+   "caminho": "sessao/fontes/NIST-SP-811-2008/p005.txt",
+   "bytes": 3899,
+   "sha256": "facbdef339889c172b6d8019bead9dce9c557eb62018aae624c3987bbede05ed",
+   "origem": {
+    "tipo": "texto extraído",
+    "de": "sessao/fontes/NIST-SP-811-2008.pdf",
+    "pagina_do_pdf": 5
+   }
+  },
+  {
+   "caminho": "sessao/fontes/NIST-SP-811-2008/p006.txt",
+   "bytes": 2610,
+   "sha256": "05277b8deeed11963d0dff315a75e79f2c12228896c8d2610561046db7701474",
+   "origem": {
+    "tipo": "texto extraído",
+    "de": "sessao/fontes/NIST-SP-811-2008.pdf",
+    "pagina_do_pdf": 6
+   }
+  },
+  {
+   "caminho": "sessao/fontes/NIST-SP-811-2008/p007.txt",
+   "bytes": 3870,
+   "sha256": "0cf18f6f05488241d7013713acbd13862a0122315ff218d3323627821104a747",
+   "origem": {
+    "tipo": "texto extraído",
+    "de": "sessao/fontes/NIST-SP-811-2008.pdf",
+    "pagina_do_pdf": 7
+   }
+  },
+  {
+   "caminho": "sessao/fontes/NIST-SP-811-2008/p008.txt",
+   "bytes": 3860,
+   "sha256": "acc5fc4b207222233ce450a4d9b1c72f59c4cb552fa40a768a97b2222632586e",
+   "origem": {
+    "tipo": "texto extraído",
+    "de": "sessao/fontes/NIST-SP-811-2008.pdf",
+    "pagina_do_pdf": 8
+   }
+  },
+  {
+   "caminho": "sessao/fontes/NIST-SP-811-2008/p009.txt",
+   "bytes": 6157,
+   "sha256": "baf30293532b0c95f05916339efabac9da8f6dc649f3748fb01470b6168e8505",
+   "origem": {
+    "tipo": "texto extraído",
+    "de": "sessao/fontes/NIST-SP-811-2008.pdf",
+    "pagina_do_pdf": 9
+   }
+  },
+  {
+   "caminho": "sessao/fontes/NIST-SP-811-2008/p010.txt",
+   "bytes": 6544,
+   "sha256": "466cc7d7d0a3c3476819a25e19a86cb611bc9bfa28526303b03c308c01d4a810",
+   "origem": {
+    "tipo": "texto extraído",
+    "de": "sessao/fontes/NIST-SP-811-2008.pdf",
+    "pagina_do_pdf": 10
+   }
+  },
+  {
+   "caminho": "sessao/fontes/NIST-SP-811-2008/p011.txt",
+   "bytes": 6711,
+   "sha256": "41aa696319a2ec2a575200bb125f988219b067abfc8ed5b60805978a889c6d93",
+   "origem": {
+    "tipo": "texto extraído",
+    "de": "sessao/fontes/NIST-SP-811-2008.pdf",
+    "pagina_do_pdf": 11
+   }
+  },
+  {
+   "caminho": "sessao/fontes/NIST-SP-811-2008/p012.txt",
+   "bytes": 1519,
+   "sha256": "666a5d62289fd01b6a2dc0a2c0c4a34df0f9163f3263871880651a6b83c45bc2",
+   "origem": {
+    "tipo": "texto extraído",
+    "de": "sessao/fontes/NIST-SP-811-2008.pdf",
+    "pagina_do_pdf": 12
+   }
+  },
+  {
+   "caminho": "sessao/fontes/NIST-SP-811-2008/p013.txt",
+   "bytes": 3463,
+   "sha256": "00674138e7cfa9359c77853d395d184d71b25dd8118933ecb4085ba42793e7bd",
+   "origem": {
+    "tipo": "texto extraído",
+    "de": "sessao/fontes/NIST-SP-811-2008.pdf",
+    "pagina_do_pdf": 13
+   }
+  },
+  {
+   "caminho": "sessao/fontes/NIST-SP-811-2008/p014.txt",
+   "bytes": 3830,
+   "sha256": "f6a8bd8142d84206a1b2cacc76b7c92148ee06cdc353f8944468c5eaae277ac1",
+   "origem": {
+    "tipo": "texto extraído",
+    "de": "sessao/fontes/NIST-SP-811-2008.pdf",
+    "pagina_do_pdf": 14
+   }
+  },
+  {
+   "caminho": "sessao/fontes/NIST-SP-811-2008/p015.txt",
+   "bytes": 3375,
+   "sha256": "3f5a42ae70f9b093e8ca6baf4e194aad13d2790dec84f942fb26cbf086810c02",
+   "origem": {
+    "tipo": "texto extraído",
+    "de": "sessao/fontes/NIST-SP-811-2008.pdf",
+    "pagina_do_pdf": 15
+   }
+  },
+  {
+   "caminho": "sessao/fontes/NIST-SP-811-2008/p016.txt",
+   "bytes": 3679,
+   "sha256": "a7c533d264e2de1f96e911eb898f78e479ca1ba626bb864204411a671446f12e",
+   "origem": {
+    "tipo": "texto extraído",
+    "de": "sessao/fontes/NIST-SP-811-2008.pdf",
+    "pagina_do_pdf": 16
+   }
+  },
+  {
+   "caminho": "sessao/fontes/NIST-SP-811-2008/p017.txt",
+   "bytes": 4981,
+   "sha256": "31daf28438004033647514b2e997db69faf675b6c4e43880a96e1c464f46d564",
+   "origem": {
+    "tipo": "texto extraído",
+    "de": "sessao/fontes/NIST-SP-811-2008.pdf",
+    "pagina_do_pdf": 17
+   }
+  },
+  {
+   "caminho": "sessao/fontes/NIST-SP-811-2008/p018.txt",
+   "bytes": 4910,
+   "sha256": "58ed89515ab09540da086d7ce85718f906910d3d93804557162c7fe9addc01e4",
+   "origem": {
+    "tipo": "texto extraído",
+    "de": "sessao/fontes/NIST-SP-811-2008.pdf",
+    "pagina_do_pdf": 18
+   }
+  },
+  {
+   "caminho": "sessao/fontes/NIST-SP-811-2008/p019.txt",
+   "bytes": 4729,
+   "sha256": "292d47d5fc4f6f913894822287f72f6fdc44e0d963ed5f1006a8119c9300be0b",
+   "origem": {
+    "tipo": "texto extraído",
+    "de": "sessao/fontes/NIST-SP-811-2008.pdf",
+    "pagina_do_pdf": 19
+   }
+  },
+  {
+   "caminho": "sessao/fontes/NIST-SP-811-2008/p020.txt",
+   "bytes": 5198,
+   "sha256": "16a5d96fd6299c4c41987d52f4d122e76d268b7b3f761c8cd97a160496032a28",
+   "origem": {
+    "tipo": "texto extraído",
+    "de": "sessao/fontes/NIST-SP-811-2008.pdf",
+    "pagina_do_pdf": 20
+   }
+  },
+  {
+   "caminho": "sessao/fontes/NIST-SP-811-2008/p021.txt",
+   "bytes": 5450,
+   "sha256": "deb75b8e15d0b2c9b0e767b63b1ccac85a34c57fe239da13a03430e9e117093f",
+   "origem": {
+    "tipo": "texto extraído",
+    "de": "sessao/fontes/NIST-SP-811-2008.pdf",
+    "pagina_do_pdf": 21
+   }
+  },
+  {
+   "caminho": "sessao/fontes/NIST-SP-811-2008/p022.txt",
+   "bytes": 3370,
+   "sha256": "ffeb47aafea1070d818c6cc5f7e614200a22171ac7870350d597d823ef60303b",
+   "origem": {
+    "tipo": "texto extraído",
+    "de": "sessao/fontes/NIST-SP-811-2008.pdf",
+    "pagina_do_pdf": 22
+   }
+  },
+  {
+   "caminho": "sessao/fontes/NIST-SP-811-2008/p023.txt",
+   "bytes": 4512,
+   "sha256": "ef2486d150de38e4848b9bb7beeff88e93761f19a6e6efbec5b148dca12834a3",
+   "origem": {
+    "tipo": "texto extraído",
+    "de": "sessao/fontes/NIST-SP-811-2008.pdf",
+    "pagina_do_pdf": 23
+   }
+  },
+  {
+   "caminho": "sessao/fontes/NIST-SP-811-2008/p024.txt",
+   "bytes": 2531,
+   "sha256": "3aca929fbdc862139be04a9ada10ba65feda0692cf7a447f6e2222192b5e8bc0",
+   "origem": {
+    "tipo": "texto extraído",
+    "de": "sessao/fontes/NIST-SP-811-2008.pdf",
+    "pagina_do_pdf": 24
+   }
+  },
+  {
+   "caminho": "sessao/fontes/NIST-SP-811-2008/p025.txt",
+   "bytes": 2734,
+   "sha256": "d8cc3922e37b97b53c87d72f457de9a0c7d85eeb4b67190053a98d1b927d904d",
+   "origem": {
+    "tipo": "texto extraído",
+    "de": "sessao/fontes/NIST-SP-811-2008.pdf",
+    "pagina_do_pdf": 25
+   }
+  },
+  {
+   "caminho": "sessao/fontes/NIST-SP-811-2008/p026.txt",
+   "bytes": 3127,
+   "sha256": "029631fe6451b1cb04b099411777be5e0345fa8718d0e9103430353264de547a",
+   "origem": {
+    "tipo": "texto extraído",
+    "de": "sessao/fontes/NIST-SP-811-2008.pdf",
+    "pagina_do_pdf": 26
+   }
+  },
+  {
+   "caminho": "sessao/fontes/NIST-SP-811-2008/p027.txt",
+   "bytes": 3618,
+   "sha256": "84b8451cd8a87fff57e18a1529b1fdb119ee5c57d309ff424533cd07cc6d0216",
+   "origem": {
+    "tipo": "texto extraído",
+    "de": "sessao/fontes/NIST-SP-811-2008.pdf",
+    "pagina_do_pdf": 27
+   }
+  },
+  {
+   "caminho": "sessao/fontes/NIST-SP-811-2008/p028.txt",
+   "bytes": 2953,
+   "sha256": "3fbbe4a2cd0c40cc0c9240ec2e7be0ac8aae0d249f82ce689a05a558a5142b03",
+   "origem": {
+    "tipo": "texto extraído",
+    "de": "sessao/fontes/NIST-SP-811-2008.pdf",
+    "pagina_do_pdf": 28
+   }
+  },
+  {
+   "caminho": "sessao/fontes/NIST-SP-811-2008/p029.txt",
+   "bytes": 3208,
+   "sha256": "9ac7a93209f7de87d647b9120494f815bfa4f8c68c2fc8d748e7a50c4ffff6a4",
+   "origem": {
+    "tipo": "texto extraído",
+    "de": "sessao/fontes/NIST-SP-811-2008.pdf",
+    "pagina_do_pdf": 29
+   }
+  },
+  {
+   "caminho": "sessao/fontes/NIST-SP-811-2008/p030.txt",
+   "bytes": 3297,
+   "sha256": "c970e324ec6ec6adad57bf57b3df7ca91a5a3e50dab82083006af44fbddceb01",
+   "origem": {
+    "tipo": "texto extraído",
+    "de": "sessao/fontes/NIST-SP-811-2008.pdf",
+    "pagina_do_pdf": 30
+   }
+  },
+  {
+   "caminho": "sessao/fontes/NIST-SP-811-2008/p031.txt",
+   "bytes": 3676,
+   "sha256": "1ad52e8a7b4247ea48d1a2b2ed7e3dc0e0f5978838e07daa635cc0f7c3abe8c9",
+   "origem": {
+    "tipo": "texto extraído",
+    "de": "sessao/fontes/NIST-SP-811-2008.pdf",
+    "pagina_do_pdf": 31
+   }
+  },
+  {
+   "caminho": "sessao/fontes/NIST-SP-811-2008/p032.txt",
+   "bytes": 3638,
+   "sha256": "90f5ab51e6bb88bbef1fc8eb9ee4a2a1822116e3366e65619073b078bcc216e2",
+   "origem": {
+    "tipo": "texto extraído",
+    "de": "sessao/fontes/NIST-SP-811-2008.pdf",
+    "pagina_do_pdf": 32
+   }
+  },
+  {
+   "caminho": "sessao/fontes/NIST-SP-811-2008/p033.txt",
+   "bytes": 4127,
+   "sha256": "cb137c0de475d4987497d4b2d91734f5e51417ea1a65290e8269fdb70fac00aa",
+   "origem": {
+    "tipo": "texto extraído",
+    "de": "sessao/fontes/NIST-SP-811-2008.pdf",
+    "pagina_do_pdf": 33
+   }
+  },
+  {
+   "caminho": "sessao/fontes/NIST-SP-811-2008/p034.txt",
+   "bytes": 3548,
+   "sha256": "6a33e84893a5588336c18721d2c3d5fd296f848fe2e24d309332ba760f49c6b7",
+   "origem": {
+    "tipo": "texto extraído",
+    "de": "sessao/fontes/NIST-SP-811-2008.pdf",
+    "pagina_do_pdf": 34
+   }
+  },
+  {
+   "caminho": "sessao/fontes/NIST-SP-811-2008/p035.txt",
+   "bytes": 3801,
+   "sha256": "f488cd4a779b1ddbc9df8c9dd224542a1dabc018da3b11946f0b73cf496496e4",
+   "origem": {
+    "tipo": "texto extraído",
+    "de": "sessao/fontes/NIST-SP-811-2008.pdf",
+    "pagina_do_pdf": 35
+   }
+  },
+  {
+   "caminho": "sessao/fontes/NIST-SP-811-2008/p036.txt",
+   "bytes": 3640,
+   "sha256": "a55b0c4ae8a3b20bcb89e29861c7b3f32312c950104d76ebdd95c5ebf4be1acf",
+   "origem": {
+    "tipo": "texto extraído",
+    "de": "sessao/fontes/NIST-SP-811-2008.pdf",
+    "pagina_do_pdf": 36
+   }
+  },
+  {
+   "caminho": "sessao/fontes/NIST-SP-811-2008/p037.txt",
+   "bytes": 2088,
+   "sha256": "1949b3f74cf5198c54f1e374d15d8a0cdd0593df8f3c5853949b69b73fb5816f",
+   "origem": {
+    "tipo": "texto extraído",
+    "de": "sessao/fontes/NIST-SP-811-2008.pdf",
+    "pagina_do_pdf": 37
+   }
+  },
+  {
+   "caminho": "sessao/fontes/NIST-SP-811-2008/p038.txt",
+   "bytes": 5408,
+   "sha256": "c7a93c50b4b305c7caf68c76f17853e154e3697a02d326e235ffbda1a9668cc6",
+   "origem": {
+    "tipo": "texto extraído",
+    "de": "sessao/fontes/NIST-SP-811-2008.pdf",
+    "pagina_do_pdf": 38
+   }
+  },
+  {
+   "caminho": "sessao/fontes/NIST-SP-811-2008/p039.txt",
+   "bytes": 2980,
+   "sha256": "7e0ca752f034bf2b4ca75d5ab53c279e8e273dc07adc4aa8f0233c1bdd15b605",
+   "origem": {
+    "tipo": "texto extraído",
+    "de": "sessao/fontes/NIST-SP-811-2008.pdf",
+    "pagina_do_pdf": 39
+   }
+  },
+  {
+   "caminho": "sessao/fontes/NIST-SP-811-2008/p040.txt",
+   "bytes": 2922,
+   "sha256": "aac348ee7b5b758c4eaee77ff859d25febe280cd4fcacde5e7913326747a7cc3",
+   "origem": {
+    "tipo": "texto extraído",
+    "de": "sessao/fontes/NIST-SP-811-2008.pdf",
+    "pagina_do_pdf": 40
+   }
+  },
+  {
+   "caminho": "sessao/fontes/NIST-SP-811-2008/p041.txt",
+   "bytes": 3831,
+   "sha256": "0506f7e291ad48349619d0cbb8d0a7f62621d7bc0b7b8078b9bda7ebbf09de2d",
+   "origem": {
+    "tipo": "texto extraído",
+    "de": "sessao/fontes/NIST-SP-811-2008.pdf",
+    "pagina_do_pdf": 41
+   }
+  },
+  {
+   "caminho": "sessao/fontes/NIST-SP-811-2008/p042.txt",
+   "bytes": 3164,
+   "sha256": "fc614338cf785e2b1aee6652fa3071d5ef25cf44e4828c24ccf3da0247ba545c",
+   "origem": {
+    "tipo": "texto extraído",
+    "de": "sessao/fontes/NIST-SP-811-2008.pdf",
+    "pagina_do_pdf": 42
+   }
+  },
+  {
+   "caminho": "sessao/fontes/NIST-SP-811-2008/p043.txt",
+   "bytes": 2866,
+   "sha256": "88b4ad8713253038ee77583351f9e48d97bbf6beef0f4e834246846a4c5b9232",
+   "origem": {
+    "tipo": "texto extraído",
+    "de": "sessao/fontes/NIST-SP-811-2008.pdf",
+    "pagina_do_pdf": 43
+   }
+  },
+  {
+   "caminho": "sessao/fontes/NIST-SP-811-2008/p044.txt",
+   "bytes": 2994,
+   "sha256": "498b5c0f95f5421a3c9f55cd7bd1f1298cd81b8b5dd9663272cf0e012017f474",
+   "origem": {
+    "tipo": "texto extraído",
+    "de": "sessao/fontes/NIST-SP-811-2008.pdf",
+    "pagina_do_pdf": 44
+   }
+  },
+  {
+   "caminho": "sessao/fontes/NIST-SP-811-2008/p045.txt",
+   "bytes": 4138,
+   "sha256": "234393e1848989bfcec6066736098470f8e380400ce40c64acaafbfd0764e8f3",
+   "origem": {
+    "tipo": "texto extraído",
+    "de": "sessao/fontes/NIST-SP-811-2008.pdf",
+    "pagina_do_pdf": 45
+   }
+  },
+  {
+   "caminho": "sessao/fontes/NIST-SP-811-2008/p046.txt",
+   "bytes": 3393,
+   "sha256": "f9ca3a98e7e85a90d419848ff0af817cd3d36b7cfeda446bb5f1c6a2f4a5195b",
+   "origem": {
+    "tipo": "texto extraído",
+    "de": "sessao/fontes/NIST-SP-811-2008.pdf",
+    "pagina_do_pdf": 46
+   }
+  },
+  {
+   "caminho": "sessao/fontes/NIST-SP-811-2008/p047.txt",
+   "bytes": 3314,
+   "sha256": "d6ad6b29a4a10ff675b7d1a53677ffd2b5bf9d14af74e03e36faa0c0d74710e9",
+   "origem": {
+    "tipo": "texto extraído",
+    "de": "sessao/fontes/NIST-SP-811-2008.pdf",
+    "pagina_do_pdf": 47
+   }
+  },
+  {
+   "caminho": "sessao/fontes/NIST-SP-811-2008/p048.txt",
+   "bytes": 4215,
+   "sha256": "e55c56397bd675ecef5db91eb1e9c52f9e6330e83dce51382d0c1e6965ee7204",
+   "origem": {
+    "tipo": "texto extraído",
+    "de": "sessao/fontes/NIST-SP-811-2008.pdf",
+    "pagina_do_pdf": 48
+   }
+  },
+  {
+   "caminho": "sessao/fontes/NIST-SP-811-2008/p049.txt",
+   "bytes": 3051,
+   "sha256": "4be2b6d8639c4547773767eb9b094cef0119b5cdb7eec19edc3adc00921c141d",
+   "origem": {
+    "tipo": "texto extraído",
+    "de": "sessao/fontes/NIST-SP-811-2008.pdf",
+    "pagina_do_pdf": 49
+   }
+  },
+  {
+   "caminho": "sessao/fontes/NIST-SP-811-2008/p050.txt",
+   "bytes": 610,
+   "sha256": "7152dbb46d8787dfb2360a466fe2994edd679c82c2798205496b3c4ebb573c81",
+   "origem": {
+    "tipo": "texto extraído",
+    "de": "sessao/fontes/NIST-SP-811-2008.pdf",
+    "pagina_do_pdf": 50
+   }
+  },
+  {
+   "caminho": "sessao/fontes/NIST-SP-811-2008/p051.txt",
+   "bytes": 2381,
+   "sha256": "544f6a05b4730cc6b142f050842801c7db81f122c6f0a8cd651a963686990855",
+   "origem": {
+    "tipo": "texto extraído",
+    "de": "sessao/fontes/NIST-SP-811-2008.pdf",
+    "pagina_do_pdf": 51
+   }
+  },
+  {
+   "caminho": "sessao/fontes/NIST-SP-811-2008/p052.txt",
+   "bytes": 3664,
+   "sha256": "88c7b77ece5f9237df7896b8b5af300ffedbee356514ced8966edb34354ef86e",
+   "origem": {
+    "tipo": "texto extraído",
+    "de": "sessao/fontes/NIST-SP-811-2008.pdf",
+    "pagina_do_pdf": 52
+   }
+  },
+  {
+   "caminho": "sessao/fontes/NIST-SP-811-2008/p053.txt",
+   "bytes": 2743,
+   "sha256": "529365448b6be861a8cc5a8cba96e462c675b2597e3ab3dabd7ad0f8a1be36f6",
+   "origem": {
+    "tipo": "texto extraído",
+    "de": "sessao/fontes/NIST-SP-811-2008.pdf",
+    "pagina_do_pdf": 53
+   }
+  },
+  {
+   "caminho": "sessao/fontes/NIST-SP-811-2008/p054.txt",
+   "bytes": 4119,
+   "sha256": "5289028f81f48d0a9b485ef070e1f10265ebcade6d383e447fe8b5d8d68ac79e",
+   "origem": {
+    "tipo": "texto extraído",
+    "de": "sessao/fontes/NIST-SP-811-2008.pdf",
+    "pagina_do_pdf": 54
+   }
+  },
+  {
+   "caminho": "sessao/fontes/NIST-SP-811-2008/p055.txt",
+   "bytes": 3130,
+   "sha256": "d423a1122735ecd9e6a2508e5cd6c1618756553ba4626147787f75fbb27762eb",
+   "origem": {
+    "tipo": "texto extraído",
+    "de": "sessao/fontes/NIST-SP-811-2008.pdf",
+    "pagina_do_pdf": 55
+   }
+  },
+  {
+   "caminho": "sessao/fontes/NIST-SP-811-2008/p056.txt",
+   "bytes": 2041,
+   "sha256": "68f971e80ab1251b7bdde2d77412944463cb33ee6ce96e2b88661f1cfbd0a752",
+   "origem": {
+    "tipo": "texto extraído",
+    "de": "sessao/fontes/NIST-SP-811-2008.pdf",
+    "pagina_do_pdf": 56
+   }
+  },
+  {
+   "caminho": "sessao/fontes/NIST-SP-811-2008/p057.txt",
+   "bytes": 6606,
+   "sha256": "251c8904d73c957d836250d7f22e7c432a09586557e1ba654950c9d70ad936bc",
+   "origem": {
+    "tipo": "texto extraído",
+    "de": "sessao/fontes/NIST-SP-811-2008.pdf",
+    "pagina_do_pdf": 57
+   }
+  },
+  {
+   "caminho": "sessao/fontes/NIST-SP-811-2008/p058.txt",
+   "bytes": 5491,
+   "sha256": "cc13ac143be75dfa2384a37dbc5e512e7005a86941df62c91ffd58076245c306",
+   "origem": {
+    "tipo": "texto extraído",
+    "de": "sessao/fontes/NIST-SP-811-2008.pdf",
+    "pagina_do_pdf": 58
+   }
+  },
+  {
+   "caminho": "sessao/fontes/NIST-SP-811-2008/p059.txt",
+   "bytes": 6686,
+   "sha256": "8a29e4b70162e45072147485edd80321b5dce88bd60d44dcf3443201fc42979e",
+   "origem": {
+    "tipo": "texto extraído",
+    "de": "sessao/fontes/NIST-SP-811-2008.pdf",
+    "pagina_do_pdf": 59
+   }
+  },
+  {
+   "caminho": "sessao/fontes/NIST-SP-811-2008/p060.txt",
+   "bytes": 6316,
+   "sha256": "573ef9a763469985f1fb7fe11f9cf7187e4e0680e476a039a5be6759b20ae4dd",
+   "origem": {
+    "tipo": "texto extraído",
+    "de": "sessao/fontes/NIST-SP-811-2008.pdf",
+    "pagina_do_pdf": 60
+   }
+  },
+  {
+   "caminho": "sessao/fontes/NIST-SP-811-2008/p061.txt",
+   "bytes": 6973,
+   "sha256": "147ed7c55b01547c99d229f920caab3ba5d0c7c7b8b9a2e943dd8e7a92051916",
+   "origem": {
+    "tipo": "texto extraído",
+    "de": "sessao/fontes/NIST-SP-811-2008.pdf",
+    "pagina_do_pdf": 61
+   }
+  },
+  {
+   "caminho": "sessao/fontes/NIST-SP-811-2008/p062.txt",
+   "bytes": 7062,
+   "sha256": "b22cfe1513e7e42b88ec6b265af32103f67b7f178ed1213565e20e96e58cc14e",
+   "origem": {
+    "tipo": "texto extraído",
+    "de": "sessao/fontes/NIST-SP-811-2008.pdf",
+    "pagina_do_pdf": 62
+   }
+  },
+  {
+   "caminho": "sessao/fontes/NIST-SP-811-2008/p063.txt",
+   "bytes": 6587,
+   "sha256": "96477f89a178003975d883cec6cd7b8242b00e158dbbf2593e128cb92f3bbd91",
+   "origem": {
+    "tipo": "texto extraído",
+    "de": "sessao/fontes/NIST-SP-811-2008.pdf",
+    "pagina_do_pdf": 63
+   }
+  },
+  {
+   "caminho": "sessao/fontes/NIST-SP-811-2008/p064.txt",
+   "bytes": 6641,
+   "sha256": "8a9083ccea8f608757ea6e46d000a3f718847600b52e254e6699bea3a95d1d73",
+   "origem": {
+    "tipo": "texto extraído",
+    "de": "sessao/fontes/NIST-SP-811-2008.pdf",
+    "pagina_do_pdf": 64
+   }
+  },
+  {
+   "caminho": "sessao/fontes/NIST-SP-811-2008/p065.txt",
+   "bytes": 6809,
+   "sha256": "34f87e42c4ad942d488d23aaff59e85bf71ace7579cd66dee3a1b5f7341023c4",
+   "origem": {
+    "tipo": "texto extraído",
+    "de": "sessao/fontes/NIST-SP-811-2008.pdf",
+    "pagina_do_pdf": 65
+   }
+  },
+  {
+   "caminho": "sessao/fontes/NIST-SP-811-2008/p066.txt",
+   "bytes": 7011,
+   "sha256": "79154fc7367e381fb498f9b18792f00482155edee8f41af2c35959f0bf8ae529",
+   "origem": {
+    "tipo": "texto extraído",
+    "de": "sessao/fontes/NIST-SP-811-2008.pdf",
+    "pagina_do_pdf": 66
+   }
+  },
+  {
+   "caminho": "sessao/fontes/NIST-SP-811-2008/p067.txt",
+   "bytes": 6763,
+   "sha256": "993e3526e3aabf9e2ab8ebd1cee59f05f61b122158137e8d963af6795193986c",
+   "origem": {
+    "tipo": "texto extraído",
+    "de": "sessao/fontes/NIST-SP-811-2008.pdf",
+    "pagina_do_pdf": 67
+   }
+  },
+  {
+   "caminho": "sessao/fontes/NIST-SP-811-2008/p068.txt",
+   "bytes": 1158,
+   "sha256": "6a4845f0b433b7fc0e084debf027ee13aa758b91b23c3bb1338c7d9c415b4571",
+   "origem": {
+    "tipo": "texto extraído",
+    "de": "sessao/fontes/NIST-SP-811-2008.pdf",
+    "pagina_do_pdf": 68
+   }
+  },
+  {
+   "caminho": "sessao/fontes/NIST-SP-811-2008/p069.txt",
+   "bytes": 5540,
+   "sha256": "fb96cb8cce651d8913f6f3956b8f4cd73c3f35289d569878f203d40188483aca",
+   "origem": {
+    "tipo": "texto extraído",
+    "de": "sessao/fontes/NIST-SP-811-2008.pdf",
+    "pagina_do_pdf": 69
+   }
+  },
+  {
+   "caminho": "sessao/fontes/NIST-SP-811-2008/p070.txt",
+   "bytes": 7567,
+   "sha256": "8144b5059b19e411d2f74a7748607aa1ec4bc7cf1154605887a11df800f0ba8d",
+   "origem": {
+    "tipo": "texto extraído",
+    "de": "sessao/fontes/NIST-SP-811-2008.pdf",
+    "pagina_do_pdf": 70
+   }
+  },
+  {
+   "caminho": "sessao/fontes/NIST-SP-811-2008/p071.txt",
+   "bytes": 5144,
+   "sha256": "4cae247c7a7a03a0f0b2d8d2251c13b24c9aa39f8915f70a1bb6dc9c92699d8c",
+   "origem": {
+    "tipo": "texto extraído",
+    "de": "sessao/fontes/NIST-SP-811-2008.pdf",
+    "pagina_do_pdf": 71
+   }
+  },
+  {
+   "caminho": "sessao/fontes/NIST-SP-811-2008/p072.txt",
+   "bytes": 4730,
+   "sha256": "10b9987dfc2411774fc6a3115036cd0842bdfec3204878d9579373086d926b11",
+   "origem": {
+    "tipo": "texto extraído",
+    "de": "sessao/fontes/NIST-SP-811-2008.pdf",
+    "pagina_do_pdf": 72
+   }
+  },
+  {
+   "caminho": "sessao/fontes/NIST-SP-811-2008/p073.txt",
+   "bytes": 5254,
+   "sha256": "a9cb6abaca99976d84fd1f1327fff8428def90926037cffb463af26d40cfa19b",
+   "origem": {
+    "tipo": "texto extraído",
+    "de": "sessao/fontes/NIST-SP-811-2008.pdf",
+    "pagina_do_pdf": 73
+   }
+  },
+  {
+   "caminho": "sessao/fontes/NIST-SP-811-2008/p074.txt",
+   "bytes": 5731,
+   "sha256": "708fe5e1a520137558048cf43b0619e7c055718a27d3505443812fbc0237619b",
+   "origem": {
+    "tipo": "texto extraído",
+    "de": "sessao/fontes/NIST-SP-811-2008.pdf",
+    "pagina_do_pdf": 74
+   }
+  },
+  {
+   "caminho": "sessao/fontes/NIST-SP-811-2008/p075.txt",
+   "bytes": 6322,
+   "sha256": "47f0de42a7c1ee77d94d9781b5f8f415ec540332bba0384e9c5c3624617e48e0",
+   "origem": {
+    "tipo": "texto extraído",
+    "de": "sessao/fontes/NIST-SP-811-2008.pdf",
+    "pagina_do_pdf": 75
+   }
+  },
+  {
+   "caminho": "sessao/fontes/NIST-SP-811-2008/p076.txt",
+   "bytes": 5120,
+   "sha256": "e387cceb5b40dc692dec1c5fdcc7ee3d009b5b649e6a13d270a946062fcb823c",
+   "origem": {
+    "tipo": "texto extraído",
+    "de": "sessao/fontes/NIST-SP-811-2008.pdf",
+    "pagina_do_pdf": 76
+   }
+  },
+  {
+   "caminho": "sessao/fontes/NIST-SP-811-2008/p077.txt",
+   "bytes": 6504,
+   "sha256": "baf92bf1284d3aff065a934ebb52bc040187757e393497d260f94f13dc9da395",
+   "origem": {
+    "tipo": "texto extraído",
+    "de": "sessao/fontes/NIST-SP-811-2008.pdf",
+    "pagina_do_pdf": 77
+   }
+  },
+  {
+   "caminho": "sessao/fontes/NIST-SP-811-2008/p078.txt",
+   "bytes": 5535,
+   "sha256": "aba6372becb545582854c919383b07bac6e608cbf26bb03b057f830db4f11f64",
+   "origem": {
+    "tipo": "texto extraído",
+    "de": "sessao/fontes/NIST-SP-811-2008.pdf",
+    "pagina_do_pdf": 78
+   }
+  },
+  {
+   "caminho": "sessao/fontes/NIST-SP-811-2008/p079.txt",
+   "bytes": 5748,
+   "sha256": "61eca1a0d1d1bc7d9399a057420b94a55edee821dfe90b127394fb4f07577ea5",
+   "origem": {
+    "tipo": "texto extraído",
+    "de": "sessao/fontes/NIST-SP-811-2008.pdf",
+    "pagina_do_pdf": 79
+   }
+  },
+  {
+   "caminho": "sessao/fontes/NIST-SP-811-2008/p080.txt",
+   "bytes": 6963,
+   "sha256": "d349a51c944e3989fc338e1b2bb7cd90235a83e740127b22a02d49b5f39e82fc",
+   "origem": {
+    "tipo": "texto extraído",
+    "de": "sessao/fontes/NIST-SP-811-2008.pdf",
+    "pagina_do_pdf": 80
+   }
+  },
+  {
+   "caminho": "sessao/fontes/NIST-SP-811-2008/p081.txt",
+   "bytes": 1557,
+   "sha256": "85af3a21b3aa3c0eb75fb6fa928331aa18caf0b24f510f378d8ee3a83a0f266e",
+   "origem": {
+    "tipo": "texto extraído",
+    "de": "sessao/fontes/NIST-SP-811-2008.pdf",
+    "pagina_do_pdf": 81
+   }
+  },
+  {
+   "caminho": "sessao/fontes/NIST-SP-811-2008/p082.txt",
+   "bytes": 3630,
+   "sha256": "a4c10bc6a7c3fd60c7e6b5254700edd60259daf7d164f51ef2e39c822b40cf33",
+   "origem": {
+    "tipo": "texto extraído",
+    "de": "sessao/fontes/NIST-SP-811-2008.pdf",
+    "pagina_do_pdf": 82
+   }
+  },
+  {
+   "caminho": "sessao/fontes/NIST-SP-811-2008/p083.txt",
+   "bytes": 4475,
+   "sha256": "d96440ca785cac1801a594f67e08801e60950da842ce28c525dc9e4077b5c1f0",
+   "origem": {
+    "tipo": "texto extraído",
+    "de": "sessao/fontes/NIST-SP-811-2008.pdf",
+    "pagina_do_pdf": 83
+   }
+  },
+  {
+   "caminho": "sessao/fontes/NIST-SP-811-2008/p084.txt",
+   "bytes": 1739,
+   "sha256": "179f000dff7c432796347e05bd0521f601de4558f8c85baa3323165327e0f5cf",
+   "origem": {
+    "tipo": "texto extraído",
+    "de": "sessao/fontes/NIST-SP-811-2008.pdf",
+    "pagina_do_pdf": 84
+   }
+  },
+  {
+   "caminho": "sessao/fontes/NIST-SP-811-2008/p085.txt",
+   "bytes": 2808,
+   "sha256": "2e6f0ffed83bbcba16b2fc756f9eb4216a0739ef18961040ac5ded54e43636ce",
+   "origem": {
+    "tipo": "texto extraído",
+    "de": "sessao/fontes/NIST-SP-811-2008.pdf",
+    "pagina_do_pdf": 85
+   }
+  },
+  {
+   "caminho": "sessao/fontes/NIST-SP-811-2008/p086.txt",
+   "bytes": 3241,
+   "sha256": "3a5257060f8706ab797f804efb8fe04d03feed5a35415ace1a9d415d350d6893",
+   "origem": {
+    "tipo": "texto extraído",
+    "de": "sessao/fontes/NIST-SP-811-2008.pdf",
+    "pagina_do_pdf": 86
+   }
+  },
+  {
+   "caminho": "sessao/fontes/NIST-SP-811-2008/p087.txt",
+   "bytes": 2000,
+   "sha256": "ec0d7a4a91457faa2213cf8e2419bf3ed78d2e7186a8e953a7a52cda95ba0738",
+   "origem": {
+    "tipo": "texto extraído",
+    "de": "sessao/fontes/NIST-SP-811-2008.pdf",
+    "pagina_do_pdf": 87
+   }
+  },
+  {
+   "caminho": "sessao/fontes/NIST-SP-811-2008/p088.txt",
+   "bytes": 148,
+   "sha256": "46bd0a0829a31cdae7ffc03ec8bccb928f7725a07bcd87ccd8d11337197d8445",
+   "origem": {
+    "tipo": "texto extraído",
+    "de": "sessao/fontes/NIST-SP-811-2008.pdf",
+    "pagina_do_pdf": 88
+   }
+  },
+  {
+   "caminho": "sessao/fontes/NIST-SP-811-2008/p089.txt",
+   "bytes": 3926,
+   "sha256": "e0382226d1d653d134012eb1f3370b0b3de94d34fed558494add05a5308b06d1",
+   "origem": {
+    "tipo": "texto extraído",
+    "de": "sessao/fontes/NIST-SP-811-2008.pdf",
+    "pagina_do_pdf": 89
+   }
+  },
+  {
+   "caminho": "sessao/fontes/NIST-SP-811-2008/p090.txt",
+   "bytes": 4006,
+   "sha256": "a695c240ada0a4695b85d5d149209595c9a39f77eb9199c29d0f4db887e65abc",
+   "origem": {
+    "tipo": "texto extraído",
+    "de": "sessao/fontes/NIST-SP-811-2008.pdf",
+    "pagina_do_pdf": 90
+   }
+  },
+  {
+   "caminho": "sessao/regras/comum.schema.json",
+   "bytes": 4835,
+   "sha256": "b52109572fc0993625e4749cefa6287c7ba141adf3a7b94adce1645af95f22c7",
+   "origem": {
+    "tipo": "cópia",
+    "commit": "f5e45c6f3ee732986cc1b0540d2a97bb2556a4b3",
+    "arquivo": "tools/bcct/bancada/contratos/comum.schema.json"
+   }
+  },
+  {
+   "caminho": "sessao/regras/fontes/DU-DOMANSKI-PAYNE-2016.yaml",
+   "bytes": 3311,
+   "sha256": "e728681540c0a18edffb233f491459bc48289f352f3d221bce29877900d04d5d",
+   "origem": {
+    "tipo": "cópia",
+    "commit": "1b680c4bd42c3564459cb125ec44de8cc6599f4f",
+    "arquivo": "bcct/fontes/DU-DOMANSKI-PAYNE-2016.yaml"
+   }
+  },
+  {
+   "caminho": "sessao/regras/fontes/HU-YUILL-2021.yaml",
+   "bytes": 3054,
+   "sha256": "69064af3c5b5c2c5b1c4dfa43596e9cafb8aeb5e6aa38e2435aa3c973be59d3a",
+   "origem": {
+    "tipo": "cópia",
+    "commit": "1b680c4bd42c3564459cb125ec44de8cc6599f4f",
+    "arquivo": "bcct/fontes/HU-YUILL-2021.yaml"
+   }
+  },
+  {
+   "caminho": "sessao/regras/fontes/NIST-IR-7350-2006.yaml",
+   "bytes": 2768,
+   "sha256": "72e14f62338a2facecf376496835addb1ab74539b310668d2e01b11e9e4c8848",
+   "origem": {
+    "tipo": "cópia",
+    "commit": "1b680c4bd42c3564459cb125ec44de8cc6599f4f",
+    "arquivo": "bcct/fontes/NIST-IR-7350-2006.yaml"
+   }
+  },
+  {
+   "caminho": "sessao/regras/fontes/NIST-SP-1087-2008.yaml",
+   "bytes": 3025,
+   "sha256": "c74c27ca70ffcd035bfb86d612122e0b42a68a02a6aa3d6e53a1f7c588674383",
+   "origem": {
+    "tipo": "cópia",
+    "commit": "1b680c4bd42c3564459cb125ec44de8cc6599f4f",
+    "arquivo": "bcct/fontes/NIST-SP-1087-2008.yaml"
+   }
+  },
+  {
+   "caminho": "sessao/regras/fontes/NIST-SP-811-2008.yaml",
+   "bytes": 2333,
+   "sha256": "5bf96c11f944537caeb5a8f40d601a81940b566ff531f165519da981c6af7fde",
+   "origem": {
+    "tipo": "cópia",
+    "commit": "1b680c4bd42c3564459cb125ec44de8cc6599f4f",
+    "arquivo": "bcct/fontes/NIST-SP-811-2008.yaml"
+   }
+  },
+  {
+   "caminho": "sessao/regras/grandezas/GRZ-0001-pressao-absoluta.yaml",
+   "bytes": 1404,
+   "sha256": "e9199f728dd2e7a3fa3b1733b41c38040e6c0a05d47cb8db56f8b2c4217902e4",
+   "origem": {
+    "tipo": "cópia",
+    "commit": "f5e45c6f3ee732986cc1b0540d2a97bb2556a4b3",
+    "arquivo": "bcct/grandezas/GRZ-0001-pressao-absoluta.yaml"
+   }
+  },
+  {
+   "caminho": "sessao/regras/grandezas/GRZ-0002-temperatura-termodinamica.yaml",
+   "bytes": 1222,
+   "sha256": "113b4319631e1d83e3ad86c0925417b854ae4b8d7760b40601d573e61e97bf5a",
+   "origem": {
+    "tipo": "cópia",
+    "commit": "f5e45c6f3ee732986cc1b0540d2a97bb2556a4b3",
+    "arquivo": "bcct/grandezas/GRZ-0002-temperatura-termodinamica.yaml"
+   }
+  },
+  {
+   "caminho": "sessao/regras/grandezas/GRZ-0013-diferenca-de-temperatura.yaml",
+   "bytes": 1196,
+   "sha256": "0502f178a01f87588536f8829baa7d216bb82e18a67337b7206a67b159d485e2",
+   "origem": {
+    "tipo": "cópia",
+    "commit": "f5e45c6f3ee732986cc1b0540d2a97bb2556a4b3",
+    "arquivo": "bcct/grandezas/GRZ-0013-diferenca-de-temperatura.yaml"
+   }
+  },
+  {
+   "caminho": "sessao/regras/grandezas/GRZ-0014-corrente-eletrica.yaml",
+   "bytes": 831,
+   "sha256": "30c177cf490a3ab709e3b70fa154f8ae8fa74a045f46d689f15785b44ca6ff1d",
+   "origem": {
+    "tipo": "cópia",
+    "commit": "f5e45c6f3ee732986cc1b0540d2a97bb2556a4b3",
+    "arquivo": "bcct/grandezas/GRZ-0014-corrente-eletrica.yaml"
+   }
+  },
+  {
+   "caminho": "sessao/regras/grandezas/GRZ-0017-diferenca-de-pressao.yaml",
+   "bytes": 1483,
+   "sha256": "faceca41c5cad56fbfeef63b165c9b3180d6909c45443e2e277309505b03bc54",
+   "origem": {
+    "tipo": "cópia",
+    "commit": "f5e45c6f3ee732986cc1b0540d2a97bb2556a4b3",
+    "arquivo": "bcct/grandezas/GRZ-0017-diferenca-de-pressao.yaml"
+   }
+  },
+  {
+   "caminho": "sessao/regras/grandezas/GRZ-0018-potencia-eletrica-ativa.yaml",
+   "bytes": 1325,
+   "sha256": "3dbfe21bec1252f6390ec043062605861d02e7e5802ad4606fc445da960a0765",
+   "origem": {
+    "tipo": "cópia",
+    "commit": "f5e45c6f3ee732986cc1b0540d2a97bb2556a4b3",
+    "arquivo": "bcct/grandezas/GRZ-0018-potencia-eletrica-ativa.yaml"
+   }
+  },
+  {
+   "caminho": "sessao/regras/grandezas/GRZ-0019-capacidade-frigorifica.yaml",
+   "bytes": 1471,
+   "sha256": "e7bb3d3d4aeee78f7f8064fe1a1f76cd2ac31b61e6fd6327fcdfe496b204aab2",
+   "origem": {
+    "tipo": "cópia",
+    "commit": "f5e45c6f3ee732986cc1b0540d2a97bb2556a4b3",
+    "arquivo": "bcct/grandezas/GRZ-0019-capacidade-frigorifica.yaml"
+   }
+  },
+  {
+   "caminho": "sessao/regras/grandezas/GRZ-0020-vazao-massica.yaml",
+   "bytes": 1145,
+   "sha256": "1e83ce35d3fd6aa0be02710fcfd82724c89e18f367bc6169848274cee10f9b57",
+   "origem": {
+    "tipo": "cópia",
+    "commit": "f5e45c6f3ee732986cc1b0540d2a97bb2556a4b3",
+    "arquivo": "bcct/grandezas/GRZ-0020-vazao-massica.yaml"
+   }
+  },
+  {
+   "caminho": "sessao/regras/grandezas/GRZ-0021-cop-de-resfriamento.yaml",
+   "bytes": 1279,
+   "sha256": "621bd452418357b0e4ce47316052d36aeaf2a3661c159229e5a6288af1cdcffb",
+   "origem": {
+    "tipo": "cópia",
+    "commit": "f5e45c6f3ee732986cc1b0540d2a97bb2556a4b3",
+    "arquivo": "bcct/grandezas/GRZ-0021-cop-de-resfriamento.yaml"
+   }
+  },
+  {
+   "caminho": "sessao/regras/regras-c3.md",
+   "bytes": 4910,
+   "sha256": "db54d1197ec083aa77f5f0249acaef275b9a6e574c285864f790ece108179705",
+   "origem": {
+    "tipo": "gerado",
+    "por": "tools/bcct/sessao-cega/f2-rb-3/montar.py",
+    "commit": "4e4c465902aeaebf576a3e34af085f0b06c6ef89",
+    "de": [
+     "f5e45c6f3ee732986cc1b0540d2a97bb2556a4b3:tools/bcct/bancada/contratos.ts"
+    ]
+   }
+  },
+  {
+   "caminho": "sessao/regras/tabela-de-sentidos.schema.json",
+   "bytes": 10213,
+   "sha256": "37e95d2120b334f098af14148317a09a2af265397b6ea4bfbc1d7c3b3b2c873b",
+   "origem": {
+    "tipo": "cópia",
+    "commit": "f5e45c6f3ee732986cc1b0540d2a97bb2556a4b3",
+    "arquivo": "tools/bcct/bancada/contratos/tabela-de-sentidos.schema.json"
+   }
+  },
+  {
+   "caminho": "sessao/saida/LEIA.md",
+   "bytes": 55,
+   "sha256": "41d8927dbce0c8f6b4a1a034e60ceeaca24b8114452e159300136f1e2e1b9bad",
+   "origem": {
+    "tipo": "gerado",
+    "por": "tools/bcct/sessao-cega/f2-rb-3/montar.py",
+    "commit": "4e4c465902aeaebf576a3e34af085f0b06c6ef89"
+   }
+  }
+ ]
+}
