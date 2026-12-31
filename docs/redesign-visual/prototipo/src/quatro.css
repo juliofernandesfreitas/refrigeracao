@@ -1,0 +1,34 @@
+/* App com quatro modos. Cada modo tem um par de cores próprio, usado na barra, no menu e nas ações. */
+.qt { --q1:#00805A; --q2:#00573F; --qt:#FFF; } .qt[data-modo=sup],.qt [data-modo=sup] { --q1:#007A9C; --q2:#004F75; } .qt[data-modo=aten],.qt [data-modo=aten] { --q1:#C2480F; --q2:#8C2B08; } .qt[data-modo=eng],.qt [data-modo=eng] { --q1:#5B2FE0; --q2:#33189C; } .qt [data-modo=inst] { --q1:#00805A; --q2:#00573F; }
+.qt .mo-barra { height:52px; background:linear-gradient(100deg,var(--q1),var(--q2)); color:var(--qt); box-shadow:inset 0 1px 0 rgba(255,255,255,.22),inset 0 -1px 0 rgba(0,0,0,.25); padding:0 6px; } .qt .mo-m { font-size:19px; font-weight:750; min-height:52px; } .qt .mo-v { background:rgba(0,0,0,.24); padding:2px; border-radius:11px; } .qt .mo-v button { min-height:48px; min-width:56px; margin-block:-2px; font-size:15px; border-radius:9px; color:inherit; padding:0 10px; } .qt .mo-v [aria-pressed=true] { background:#FFF; color:var(--q2); }
+.qt .mo-fundo { inset:52px 0 0; } .qt .mo-lista { background:#07141D; padding:10px 10px 14px; } .qt .mo-lista .qt-m { grid-template-columns:52px 1fr; gap:12px; min-height:66px; } .qt .mo-lista strong { font-size:19px; } .qt-ic { width:50px; height:50px; border-radius:15px; display:grid; place-items:center; background:linear-gradient(145deg,var(--q1),var(--q2)); box-shadow:inset 0 1px 0 rgba(255,255,255,.4); color:#fff; } .qt .mo-lista [aria-current] { background:rgba(255,255,255,.12); }
+
+.qt-ap { margin:8px 4px 0; padding:12px 8px 0; border-top:1px solid rgba(255,255,255,.18); display:grid; gap:8px; } .qt-op { display:grid; grid-template-columns:84px 1fr; align-items:center; gap:8px; font-size:15.5px; font-weight:600; } .qt-op>div { display:grid; grid-template-columns:1fr 1fr; background:rgba(255,255,255,.1); border-radius:12px; } .qt .mo-lista .qt-op button { display:block; min-height:48px; width:auto; padding:0 6px; text-align:center; font-size:15.5px; font-weight:700; border-radius:12px; } .qt .mo-lista .qt-op [aria-pressed=true] { background:#FFF; color:#07141D; } .qt-ap p { margin:0; font-size:14px; line-height:1.35; color:#BCD0DB; }
+/* Troca de modo: só opacidade e posição, feitas pelo compositor. */
+.qt .mo-tela { animation:qt-e 220ms cubic-bezier(.2,.9,.3,1); } @keyframes qt-e { from { opacity:0; transform:translateY(10px); } }
+
+/* Proposta 1: base comum. O que muda por modo é a cor viva e o material do instrumento. */
+.qt-uni .p.pe.p .e-estr { background:radial-gradient(120% 160% at 100% 0,#8B5CFF 0,#5B2FE0 42%,#26107A 84%); } .qt-uni .p.pe.p .e-parar { background:linear-gradient(180deg,#7B4DFF,#4B22C9); color:#fff; } .qt-uni .pe .e-rel path { stroke:#D6C6FF; }
+.qt-uni .p.pa.p[data-luz] { --roda:#04352A; --roda-t:#A8F0D4; --marca:#FFC83D; } .qt-uni .p.pdig.p { background:linear-gradient(165deg,#F6FAFC,#DCE8EE 60%,#EEF5F8); } .qt-uni .p.pdig.p[data-luz=escuro] { background:#03080E; }
+.qt-uni .p.pd.p { background:radial-gradient(110% 55% at 28% 26%,#FFFFFF,#E9F1F6 55%,#FBE9DE); } .qt-uni .p.pd.p[data-luz=escuro] { background:radial-gradient(110% 60% at 30% 28%,#0D2230,#03080E 62%,#1C0B03); }
+.qt-uni .p.pc2.p { background:linear-gradient(180deg,#F1F7FA,#DDEAF1); } .qt-uni .p.pc2.p[data-luz=escuro] { background:linear-gradient(180deg,#061622,#03080E); }
+
+/* Proposta 2: a barra usa os materiais e a letra do próprio modo. */
+.qt-propria[data-modo=inst],.qt-propria [data-modo=inst] { --q1:#1F4A3B; --q2:#0F2A21; } .qt-propria[data-modo=inst] .mo-barra { font-family:'Saira',sans-serif; box-shadow:inset 0 -3px 0 #D9A93A; } .qt-propria[data-modo=inst] .mo-v [aria-pressed=true] { background:linear-gradient(#F6DC96,#D9A93A); color:#1D1500; }
+.qt-propria[data-modo=sup],.qt-propria [data-modo=sup] { --q1:#2A3338; --q2:#14191C; } .qt-propria[data-modo=sup] .mo-barra { box-shadow:inset 0 -3px 0 #FFC800; } .qt-propria[data-modo=sup] .mo-v,.qt-propria[data-modo=sup] .mo-v button { border-radius:3px; } .qt-propria[data-modo=sup] .mo-v [aria-pressed=true] { background:#FFC800; color:#1A1300; }
+.qt-propria[data-modo=aten],.qt-propria [data-modo=aten] { --q1:#D98A54; --q2:#9A4A1C; } .qt-propria[data-modo=aten] .mo-barra { font-family:'Mona Sans',sans-serif; font-stretch:100%; background:linear-gradient(180deg,#AE5823,#7E360F); }
+.qt-propria[data-modo=eng],.qt-propria [data-modo=eng] { --q1:#1E6BE8; --q2:#081C4A; } .qt-propria[data-modo=eng] .mo-barra { background:linear-gradient(100deg,#0F56C8,#081C4A); font-family:'Encode Sans',sans-serif; }
+
+/* Com a barra de modos sobram 681 px no S25 Ultra: as telas cabem inteiras, com os comandos sempre à vista, até a letra de 115%. */
+.lz .qt .pa,.lz .qt .pc2 { --hm:680; } .lz130 .qt .pa { --hm:760; } .lz130 .qt .pc2 { --hm:712; }
+/* C2: fluido, desvios e hipóteses numa linha só; o aviso de simulação fica no canto livre da planta. Nenhuma letra da planta diminui. */
+.qt .pc2 .t2 { position:relative; z-index:2; width:128px; height:54px; padding:3px 0 0 10px; } .qt .pc2 .t2-f { width:100%; } .qt .pc2 .t2-f strong { font-size:13px; font-weight:650; font-stretch:64%; white-space:nowrap; } .qt .pc2 .t2-f span { font-size:18px; font-weight:750; color:var(--tinta); }
+.qt .pc2 .q2 { position:relative; z-index:1; margin-top:-54px; height:54px; padding:3px 8px 3px 132px; grid-template-columns:1fr 1fr; gap:5px; } .qt .pc2 .q2-b { font-size:14.5px; font-stretch:76%; gap:5px; } .qt .pc2 .q2 .aviso { position:absolute; right:5px; top:60px; max-width:66px; font-size:12px; font-stretch:78%; text-align:center; padding:3px 5px; } .qt .pc2.sem-sinal .q2 .aviso { max-width:92px; }
+.qt .pc2 .lg2 { padding-block:3px; } .qt .pc2 .mds2 { margin-bottom:4px; } .qt .pc2 .nv2 { height:58px; }
+.mo.qt { background:var(--q2); }
+.qt .pc2 .lg2 { gap:9px; white-space:nowrap; font-size:13px; font-stretch:76%; } .qt .pc2 .lg2:not(.lg2-h) .lg2-i { display:flex; } .qt .pc2 .lg2 .lg2-l { display:none; } .qt .pc2 .lg2 .lg2-c { display:inline; } .qt .pc2 .lg2-h { white-space:normal; }
+/* Bancada: nomes e situações numa linha, para o instrumento manter o tamanho. */
+.qt .pa .a-chave { height:92px; } .qt .pa .jan-s { white-space:nowrap; font-stretch:68%; font-size:14px; } .qt .pa .jan-n { min-height:0; font-stretch:76%; }
+.qt .pdig .ft-p { font-stretch:70%; padding-block:6px 7px; } .qt .pdig .ft-p,.qt .pdig .ft-p small { white-space:nowrap; } .lz115 .qt .pdig .ft-p { font-size:15px; } .qt .pdig .ft-p small { font-size:12.5px; } .lz130 .qt .pdig .ft-p { font-size:14.5px; } .qt .pdig .ft-t { padding-block:6px 4px; }
+.qt .pdig .rg-n { font-size:13.5px; font-stretch:62%; white-space:nowrap; } .lz130 .qt .pdig .rg-n { font-size:12.5px; }
+.qt .pc2 .pl2 { max-height:none; }

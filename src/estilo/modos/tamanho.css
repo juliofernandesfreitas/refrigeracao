@@ -1,0 +1,99 @@
+/* Alturas, letra ampliada, áreas seguras e área de toque.
+   Fica dentro do Shadow DOM do tema Modos: não alcança os outros temas nem é alcançado por eles. */
+/* App único com modos */
+.mo { position: relative; height: 100%; display: flex; flex-direction: column; background: #0B2129; }
+.mo-barra { flex: none; height: 48px; display: flex; align-items: center; justify-content: space-between; gap: 6px; padding: 0 6px 0 4px; background: #0B2129; color: #EAF5F8; font-family: 'Archivo',sans-serif; font-stretch: 88%; }
+.mo-m { display: flex; align-items: center; gap: 7px; min-height: 48px; padding: 0 8px; font-size: calc(17px * var(--lz, 1)); font-weight: 700; }
+.mo-v { display: flex; background: rgba(255,255,255,.12); border-radius: 9px; }
+.mo-v button { min-height: 44px; padding: 0 9px; font-size: calc(14px * var(--lz, 1)); font-weight: 650; border-radius: 9px; }
+.mo-v [aria-pressed=true] { background: #EAF5F8; color: #0B2129; }
+.mo-tela { flex: 1; min-height: 0; }
+.mo .ic { stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
+.mo-fundo { position: absolute; inset: 48px 0 0; z-index: 20; background: rgba(2,12,16,.55); animation: fo-f 160ms; }
+.mo-lista { background: #0F2C36; color: #EAF5F8; font-family: 'Archivo',sans-serif; font-stretch: 90%; padding: 6px 8px 12px; border-radius: 0 0 22px 22px; animation: mo-d 220ms cubic-bezier(.2,.9,.3,1); max-height: 100%; overflow: auto; }
+@keyframes mo-d {
+  from { transform: translateY(-16px); opacity: .4; }
+}
+.mo-lista button { display: grid; grid-template-columns: 34px 1fr auto; align-items: center; gap: 8px; width: 100%; min-height: 62px; padding: 6px 10px; border-radius: 14px; text-align: left; }
+.mo-lista span { font-size: calc(15px * var(--lz, 1)); line-height: 1.250; color: #B5CDD5; }
+.mo-lista strong { display: block; font-size: calc(18px * var(--lz, 1)); color: #EAF5F8; font-weight: 700; }
+.mo-lista [aria-current] { background: rgba(255,255,255,.13); }
+.mo-lista .mo-id { grid-template-columns: 1fr auto; margin-top: 6px; border-top: 1px solid rgba(255,255,255,.18); border-radius: 0; }
+.mo-id i { width: 50px; height: 30px; border-radius: 15px; background: #3B5863; position: relative; }
+.mo-id i::after { content: ''; position: absolute; left: 3px; top: 3px; width: 24px; height: 24px; border-radius: 50%; background: #fff; transition: transform 200ms; }
+.mo-id[aria-checked=true] i { background: #1FA38F; }
+.mo-id[aria-checked=true] i::after { transform: translateX(20px); }
+.lz130 .mo-v button { font-size: calc(12px * var(--lz, 1)); padding: 0 6px; }
+.lz130 .mo-m { font-size: calc(15px * var(--lz, 1)); }
+/* Fase 1 do Refrigeração Lab: altura curta, letra ampliada, paisagem e áreas seguras.
+   Abaixo da altura mínima a versão rola inteira, em vez de espremer; dentro dela, cada lista continua com a própria rolagem. */
+.rola { height: 100%; overflow: hidden auto; overscroll-behavior: none; scrollbar-width: none; padding: var(--st,env(safe-area-inset-top,0px)) var(--sr,env(safe-area-inset-right,0px)) var(--sb,env(safe-area-inset-bottom,0px)) var(--sl,env(safe-area-inset-left,0px)); }
+.rola::-webkit-scrollbar { display: none; }
+.rola>.p { height: max(100%,calc(var(--hm,640)*1px)); max-width: 480px; margin-inline: auto; }
+.rola:has(>.p>.fo-fundo) { overflow: hidden; }
+.rola>.p>.fo-fundo { top: var(--rt,0px); bottom: auto; height: var(--rh,100%); }
+/* No app com modos a barra fica com a área de cima; a versão, com a de baixo. */
+.mo { padding-top: var(--st,env(safe-area-inset-top,0px)); }
+.mo .rola { padding-top: 0; }
+.mo-fundo { top: calc(48px + var(--st,env(safe-area-inset-top,0px))); }
+.pa { --hm: 690; }
+.lz115 .pa { --hm: 710; }
+.lz130 .pa { --hm: 760; }
+.pc2 { --hm: 760; }
+.lz130 .pc2 { --hm: 790; }
+/* Sinal de que há mais conteúdo embaixo, sem máscara (que pesaria na composição). */
+:is(.pa .a-acoes,.d-nav) { position: relative; }
+:is(.pa .a-acoes,.d-nav)::before { content: ''; position: absolute; left: 0; right: 0; bottom: 100%; height: 16px; background: linear-gradient(transparent,var(--fundo)); pointer-events: none; }
+.a-corpo, .d-dentro { padding-bottom: 16px; }
+:is(.lz115,.lz130) .pc .c-trilha { gap: 2px; padding-inline: 8px; }
+.lz130 .pc .c-trilha { font-stretch: 78%; }
+.lz130 .pe .aviso { font-size: calc(12px * var(--lz, 1)); white-space: nowrap; }
+.lz130 .pe .aviso-sinal { white-space: normal; }
+@container (max-width:380px) {
+  .c-trilha { padding-inline: 6px; font-stretch: 76%; font-size: calc(15px * var(--lz, 1)); }
+  .lz130 .pa .a-p strong { font-size: calc(23px * var(--lz, 1)); }
+  .a-p strong { font-size: calc(28px * var(--lz, 1)); }
+  .a-p em { font-size: calc(15px * var(--lz, 1)); margin-top: 2px; }
+  .a-p small { font-size: calc(11.5px * var(--lz, 1)); }
+  .lz130 .e-p b { font-stretch: 78%; }
+}
+@container (max-height:760px) {
+  .pa .a-p strong { font-size: calc(29px * var(--lz, 1)); }
+  .lz130 .pa .a-p strong { font-size: calc(24px * var(--lz, 1)); }
+  .pa .a-p em { font-size: calc(16px * var(--lz, 1)); margin-top: 2px; }
+}
+@container (max-height:760px) and (max-width:380px) {
+  .pa .a-p strong { font-size: calc(25px * var(--lz, 1)); }
+  .lz130 .pa .a-p strong { font-size: calc(21px * var(--lz, 1)); }
+  .pa .a-p em { font-size: calc(14px * var(--lz, 1)); }
+  .pa .a-p small { font-size: calc(10.5px * var(--lz, 1)); }
+}
+.lz115 .pd .d-cena { margin-bottom: 46px; }
+.lz115 .pd .d-ilu { left: 14px; right: 14px; bottom: -44px; font-size: calc(12px * var(--lz, 1)); }
+.rola>.pc2 { max-width: 412px; }
+.lz130 .e-p header { flex-wrap: wrap; }
+.lz130 .e-p header>* { overflow-wrap: anywhere; min-width: 0; }
+.lz115 .pc2 .pl2 svg { --lz: calc(1.01 * var(--tz, 1)); }
+/* Fase 3: área de toque mínima de 48 dp em tudo e 56 dp nas ações de campo (parar, diagnóstico, buscar, menu, ciente). */
+.pc2 .q2-b, .c-cab button, .c-cab>button, .e-mesas button, .mo-v button, .fo-un button { min-height: 48px; }
+.c-cab :is(button) { min-height: 48px; }
+.a-bt, .a-acoes button, .e-busca, .e-parar, .d-etapas button, .c-rec { min-height: 56px; }
+/* A alça da folha continua fina; a área que responde é que cresce, para cima e para baixo. */
+.e-p header button { width: 48px; height: 48px; }
+/* Modos: três versões cabem a partir de 360 px. */
+.mo-v button { min-width: 48px; }
+@media (max-width:400px) {
+  .mo-barra { padding-inline: 2px; gap: 2px; }
+  .mo-m { padding-inline: 6px; gap: 4px; min-width: 0; }
+  .mo-m span { overflow: hidden; text-overflow: ellipsis; }
+  .mo-v button { padding-inline: 6px; font-size: calc(13px * var(--lz, 1)); font-stretch: 78%; }
+  .mo-barra:has(.mo-v button:nth-child(3)) .mo-m .ic:first-child { display: none; }
+  .lz115 .mo-m { font-size: calc(15px * var(--lz, 1)); }
+  .lz130 .mo-m { font-size: calc(13.5px * var(--lz, 1)); }
+  .lz130 .mo-v button { font-size: calc(11.5px * var(--lz, 1)); padding-inline: 4px; }
+}
+/* Prontas: a avaliação da B quebra em duas linhas e o mostrador deitado acompanha a altura. */
+.pe .e-busca, .pe .e-parar { min-height: 56px; }
+.pe .e-estr button { min-height: 48px; }
+.pc .c-b { min-height: 50px; }
+.lz115 .pc .c-planta { --lz: calc(1.01 * var(--tz, 1)); }

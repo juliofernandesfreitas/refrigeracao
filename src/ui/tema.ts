@@ -3,8 +3,9 @@
  * Só muda atributos no <html>: o CSS (estilo/tokens.css e estilo/clean.css) faz o resto.
  */
 import { useEffect, useState } from 'preact/hooks';
+import { marcarModo } from './modos/escolhas';
 
-export type Tema = 'auto' | 'claro' | 'escuro' | 'clean' | 'clean-escuro' | 'futuro' | 'new' | 'manifold' | 'hud-ciclo' | 'hud-arco' | 'hud-painel';
+export type Tema = 'auto' | 'claro' | 'escuro' | 'clean' | 'clean-escuro' | 'futuro' | 'new' | 'manifold' | 'hud-ciclo' | 'hud-arco' | 'hud-painel' | 'modos';
 
 export interface OpcaoTema {
   id: Tema;
@@ -25,6 +26,8 @@ export const TEMAS: readonly OpcaoTema[] = [
   { id: 'hud-ciclo', nome: 'Circuito', descricao: 'Visual da Central do PC: o desenho do ciclo com as leituras' },
   { id: 'hud-arco', nome: 'Telemetria', descricao: 'Visual da Central do PC: mostradores em arco e gráfico na tela inicial' },
   { id: 'hud-painel', nome: 'Cabine', descricao: 'Visual da Central do PC: pressões grandes, instrumentos e atalhos' },
+  // Quatro experiências de medir na mesma tela inicial (src/ui/modos). O resto do app é o do Manifold.
+  { id: 'modos', nome: 'Modos', descricao: 'Instrumentação, Supervisório, Atendimento e Engenharia, com troca na hora' },
 ];
 
 /** Qual das três telas iniciais do visual da Central do PC; null nos outros temas. */
@@ -32,7 +35,7 @@ export type Hud = 'ciclo' | 'arco' | 'painel';
 export const hudDoTema = (t: Tema): Hud | null => (t === 'hud-ciclo' ? 'ciclo' : t === 'hud-arco' ? 'arco' : t === 'hud-painel' ? 'painel' : null);
 
 /** Temas com a organização em abas do Manifold (src/ui/manifold/Casca.tsx). */
-export const usaCasca = (t: Tema): boolean => t === 'manifold' || hudDoTema(t) !== null;
+export const usaCasca = (t: Tema): boolean => t === 'manifold' || t === 'modos' || hudDoTema(t) !== null;
 
 /** O Manifold é um tema só, com versão clara e escura; "auto" segue o celular. */
 export type Luz = 'auto' | 'claro' | 'escuro';
@@ -63,7 +66,7 @@ export function atributosDoTema(t: Tema, luz: Luz = 'auto'): { theme: 'light' | 
     case 'clean-escuro': return { theme: 'dark', visual: 'clean' };
     case 'futuro': return { theme: 'dark', visual: 'futuro' };
     case 'new': return { theme: 'dark', visual: 'new' };
-    case 'manifold': case 'hud-ciclo': case 'hud-arco': case 'hud-painel': return { theme: luz === 'claro' ? 'light' : luz === 'escuro' ? 'dark' : null, visual: 'manifold' };
+    case 'manifold': case 'modos': case 'hud-ciclo': case 'hud-arco': case 'hud-painel': return { theme: luz === 'claro' ? 'light' : luz === 'escuro' ? 'dark' : null, visual: 'manifold' };
     default: return { theme: null, visual: null };
   }
 }
@@ -93,6 +96,7 @@ export function aplicarTema(t: Tema): void {
   if (hud) raiz.dataset.hud = hud; else delete raiz.dataset.hud;
   if (theme) raiz.dataset.theme = theme; else delete raiz.dataset.theme;
   if (visual) raiz.dataset.visual = visual; else delete raiz.dataset.visual;
+  marcarModo(t === 'modos');
   // Barra de status do celular acompanha o painel do topo.
   const cor = visual === 'new' ? '#090D13' : visual === 'futuro' ? '#05070F' : theme === 'dark' ? '#000000' : visual === 'clean' ? '#FFFFFF' : theme === 'light' ? '#0F2336' : null;
   document.querySelectorAll<HTMLMetaElement>('meta[name="theme-color"]').forEach((m) => {
@@ -116,6 +120,9 @@ export function useTema(): [Tema, (t: Tema) => void] {
   return [t, (n: Tema) => { aplicarTema(n); setT(n); }];
 }
 
+/** Quem depende do claro ou escuro sem ser a tela que o troca. */
+const ouvintesLuz = new Set<() => void>();
+
 /** Claro, escuro ou automático do tema em uso (Manifold e os da Central). */
 export function useLuz(): [Luz, (l: Luz) => void] {
   const [, redesenhar] = useState(0);
@@ -123,7 +130,20 @@ export function useLuz(): [Luz, (l: Luz) => void] {
     try { localStorage.setItem(hudDoTema(aplicado) ? CHAVE_LUZ_HUD : CHAVE_LUZ, n); } catch { /* sem armazenamento: fica no automático */ }
     aplicarTema(aplicado);
     redesenhar((x) => x + 1);
+    ouvintesLuz.forEach((f) => f());
   }];
+}
+
+const escuroDoCelular = () => typeof matchMedia === 'function' && matchMedia('(prefers-color-scheme: dark)').matches;
+/** Claro ou escuro que está valendo agora, já com o automático resolvido pelo celular. */
+export function useLuzResolvida(): 'claro' | 'escuro' {
+  const [luz] = useLuz(), [cel, setCel] = useState(escuroDoCelular), [, r] = useState(0);
+  useEffect(() => {
+    const q = matchMedia('(prefers-color-scheme: dark)'), f = () => setCel(q.matches), g = () => r((x) => x + 1);
+    q.addEventListener('change', f); ouvintesLuz.add(g);
+    return () => { q.removeEventListener('change', f); ouvintesLuz.delete(g); };
+  }, []);
+  return luz === 'auto' ? (cel ? 'escuro' : 'claro') : luz;
 }
 
 /** O tema New está ligado? Muda junto com a troca de tema (as telas do New têm outra estrutura). */
