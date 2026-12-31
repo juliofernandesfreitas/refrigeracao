@@ -46,6 +46,13 @@ Não use porcentagem escolhida por conveniência.
 
 Na p. 157, o ensaio de não condensáveis a 10 % está rotulado como Condição #08, mas as temperaturas impressas (79,5 °F interna, 81,8 °F externa) são as da #05. Se incluir esse nível, registre a dúvida.
 
+## Dois cuidados (acrescentados em 2026-12-31)
+
+- **Não mude o texto de `condicoes.extras`** nas linhas da VET: o gerador ainda compara a redação, e qualquer diferença em relação ao documento da máquina sem falha descarta os casos (achado I4-3).
+- Na revisão, item 3, corrija o resultado de `propagarGUM` no exemplo 9.3 do JCGM 101: é 0,0539 mg (Tabela 6, GUF1), como no seu teste, e não 0,075 mg.
+
+Os 14 achados no código da R-A esperam [decisão do Júlio](../revisoes/F2-achados-na-r-a-para-decisao.md). Não altere os `it.fails` agora.
+
 ## Entrega
 
 - Tabela na **versão 2**, em arquivo novo, com `substitui` apontando a v1. A v1 não é apagada.

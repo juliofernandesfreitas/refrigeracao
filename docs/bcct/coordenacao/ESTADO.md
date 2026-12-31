@@ -71,3 +71,5 @@ As decisões do Júlio estão no [BCCT-16](../BCCT-16-PROTOCOLO-MULTIAGENTE.md),
 | 2026-12-25 | Claude Code, integração | Frente R-B reaberta. A fila passou a listar todos os lugares que repetem a matriz do diagnóstico, não só o código |
 | 2026-12-25 | Antigravity | Fila F2-RB-2 entregue: tabela de sentidos v1, máquina sem falha, sete fontes e 14 defeitos da R-A (`1b680c4`, PR #175) |
 | 2026-12-25 | Claude Code, integração | Entrega conferida nos PDFs: 192 magnitudes e 22 valores de referência conferem; cinco ajustes pedidos na F2-RB-3 |
+| 2026-12-31 | Júlio | Autorizou trazer a `main` para `bcct/r-integracao`, com as versões da BCCT de `AGENTS.md` e `CLAUDE.md`. Os 14 achados da R-B no código da R-A ficam para decisão separada |
+| 2026-12-31 | Claude Code, integração | `main` (`fa596df`) incorporada em `d3e7fc1`. [Lista dos 14 achados](revisoes/F2-achados-na-r-a-para-decisao.md), com evidência e proposta; nada corrigido |
