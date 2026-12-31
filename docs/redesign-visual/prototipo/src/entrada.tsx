@@ -4,7 +4,7 @@ import { useEffect, useRef, useState } from 'preact/hooks';
 import { muda, useEstado, type Cenario, type Zoom } from './base';
 import { MODOS, troca } from './modos';
 import { Controles, Minha, useMinha } from './minha';
-import { COMPAT, Lz, Modos, NOMES, VS, Versao, type V } from './telas';
+import { COMPAT, Lz, Modos, Quatro, NOMES, VS, Versao, type V } from './telas';
 
 /** Quadro do comparador: o botão de alternar troca a versão só dentro dele. */
 function Quadro({ v }: { v: V }) {
@@ -40,7 +40,7 @@ function Comparador() {
   useEffect(() => { const f = () => setLargo(innerWidth >= 760); addEventListener('resize', f); return () => removeEventListener('resize', f); }, []);
   useEffect(() => { muda({ toques: 0 }); }, [p, vista]);
   const conta = (ev: Event) => { if ((ev.target as Element).closest('.p,.mm,.mo')) muda({ toques: e.toques + 1 }); };
-  const tela = vista === 'modos' ? <Modos /> : vista === 'minha' ? <Lz><Minha c={m.c} /></Lz> : <Versao v={p} troca={setP} />;
+  const tela = ini === 'quatro' ? <Quatro identidade={q.get('ident') === 'propria' ? 'propria' : 'uni'} /> : vista === 'modos' ? <Modos /> : vista === 'minha' ? <Lz><Minha c={m.c} /></Lz> : <Versao v={p} troca={setP} />;
   if (q.has('so')) return tela;
   const opcoes = <>
     <div class="k-g"><span>Leitura simulada</span><div class="k-ops k-lin">{CENS.map(([id, n]) => <button aria-pressed={e.cen === id} onClick={() => muda({ cen: id, hold: false, verificarC: null, vistosC: [] })}>{n}</button>)}</div></div>

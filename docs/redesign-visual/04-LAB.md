@@ -118,8 +118,34 @@ Arquivos enviados pelo Júlio: três Conferir a evidência, uma Interferência e
 - Layout: 336 telas (28 cenas, dois temas, três letras, em pé e deitado) sem texto ruim e sem alvo pequeno.
 - **Não verificado:** o Lab 0.3 em aparelho real.
 
+## Resultados do Lab 0.3 no S25 Ultra (30/12/2026)
+
+Completo (288 trechos), Alternância, Duração com a E e Conferir a evidência. Os 349 trechos conferem com os dados brutos. No Completo, 9 trechos interrompidos foram refeitos e nenhum saiu aquecido. **O Completo teve ventilador; a Duração, não.** A evidência voltou a corresponder ao conteúdo.
+
+| Versão | Quadros perdidos, leitura mudando (8 s) | Com gestos (12 s) | Potência, leitura mudando |
+|---|---|---|---|
+| A1 | 2 a 6 | 3 a 13 | 0,99 a 2,98 W |
+| A2 | 61 a 72 no Lab 0.3; **0 a 2 sem as pausas da animação** | 85 a 95; **2 a 7 sem as pausas** | 1,42 a 2,09 W |
+| C1 | 0 | 1 a 10 | 0,75 a 1,65 W |
+| C2 | 0 | 0 a 1 | 1,65 a 2,25 W |
+| D | 0 a 3 | 9 a 14 | 1,83 a 2,61 W |
+| E | 0 | 0 a 8 | 0,58 a 1,51 W |
+
+- **Falha de contagem ainda presente no Lab 0.3.** A fita da A2 desliza por 0,9 s e descansa até a leitura seguinte. Esse descanso de 67 a 92 ms fica abaixo do limite de 100 ms e conta como perda. A separação acima foi feita à parte, por tamanho do buraco (até 50 ms ou acima), e é provisória: a regra definitiva precisa provar que não havia quadro em andamento, para não esconder engasgo real. Os números originais ficam nos arquivos.
+- Alternância: 200 trocas, 18 a 22 ms no meio, 55 ms na pior, memória sem crescimento.
+- Duração, E por 30 minutos: bateria de 33,3 a 34,4 °C, sem quadro perdido.
+- C2 e D desenham 120 quadros por segundo o tempo todo com a leitura mudando. Potência de trecho curto variou muito e serve só como sinal.
+
+## Decisões do Júlio para o Lab 0.4
+
+- App com quatro modos: Instrumentação (A1, A2), Supervisório (C2, C1), Atendimento (D) e Engenharia (E). As outras versões, os testes e os relatórios continuam no Lab.
+- Meta de 120 FPS em animações, transições e interações. Economia só do que é desenhado sem necessidade.
+- Corrigir a contagem sem mascarar engasgos e com rastreabilidade. Teste Finalistas de cerca de 10 minutos, sem repetir os já feitos.
+- Sessão compartilhada, carregamento sob demanda e separação entre visual, navegação, cálculo e aquisição de dados.
+- Sem integração com o aplicativo oficial, Bluetooth, CI, mesclagem ou publicação.
+
 ## Próximo passo
 
-O Júlio roda a **Comparação** e a **avaliação das 12** e envia os arquivos. Duração, Consumo e Alternância ficam para as finalistas. As animações contínuas de C2, D e J são decisão dele depois da Comparação.
+**Autorizadas só as prévias**, em `rodada-5-*.jpg`: proposta 1, identidade unificada com uma cor viva por modo; proposta 2, cada modo com a sua identidade. No protótipo: `propostas.html?p=quatro&ident=uni` ou `&ident=propria`. O APK 0.4 espera a escolha do Júlio. A preferência inicial dele é a unificada.
 
 **Depois deste Lab, a pedido dele:** um segundo app de teste com os temas atuais do aplicativo oficial, onde ele relatou lentidão e dificuldade de tocar e ler em todos os grupos de temas. O oficial já tem o "Modo de teste dos instrumentos", e pode ser aberto dentro de um app de teste sem ser alterado. Ainda não começou.

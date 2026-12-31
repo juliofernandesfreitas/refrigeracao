@@ -13,6 +13,7 @@ import { PropI } from './i';
 import { PropI2 } from './i2';
 import { PropJ } from './j';
 import { AppModos } from './modos';
+import { AppQuatro, type Identidade } from './quatro';
 import './comum.css'; import './a.css'; import './b.css'; import './c.css'; import './d.css'; import './a2.css'; import './c2.css'; import './e.css'; import './f.css'; import './h.css'; import './i.css'; import './j.css'; import './modos.css'; import './tamanho.css';
 
 export type V = 'a1' | 'a2' | 'b' | 'c1' | 'c2' | 'd' | 'e' | 'f' | 'h' | 'i1' | 'i2' | 'j';
@@ -29,5 +30,6 @@ function Crua({ v, troca, semTroca }: { v: V; troca: (n: V) => void; semTroca?: 
   return v === 'a1' || v === 'a2' ? <PropA digital={v === 'a2'} aoTrocar={t} /> : v === 'b' ? <PropB /> : v === 'i1' ? <PropI aoTrocar={t} /> : v === 'i2' ? <PropI2 aoTrocar={t} /> : v === 'c1' ? <PropC aoTrocar={t} /> : v === 'c2' ? <PropC2 aoTrocar={t} /> : <PropD />;
 }
 export const Lz = ({ children }: { children: VNode }) => { const z = useEstado().zoom; return <div class={`lz lz${faixaLetra(z)}`}>{children}</div>; };
+export const Quatro = ({ identidade }: { identidade: Identidade }) => <Lz><AppQuatro identidade={identidade} versao={(v) => <Uma v={v as V} troca={() => {}} semTroca />} /></Lz>;
 export const Modos = () => <Lz><AppModos versao={(v) => <Uma v={v as V} troca={() => {}} semTroca />} /></Lz>;
 
