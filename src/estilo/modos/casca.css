@@ -89,7 +89,7 @@
 
 /* O tema Modos ocupa a tela inteira; a janela e os avisos do app abrem por cima. */
 .lz { height: 100%; }
-.mo .aviso { position: relative; } .mo .aviso::after { content: ''; position: absolute; inset: -12px -6px; }
+.mo .aviso { position: relative; } .mo .aviso::after { content: ''; position: absolute; inset: -14px -6px; }
 .mo .aviso.o-aoVivo { background: var(--verde); color: var(--fundo); box-shadow: none; }
 .pont.vazio { opacity: .3; }
 .qt-grav { flex: none; display: flex; align-items: center; gap: 5px; min-height: 48px; padding: 0 8px; border-radius: 9px; font-size: calc(15px * var(--lz, 1)); font-weight: 700; font-variant-numeric: tabular-nums; }
@@ -115,3 +115,10 @@
 .mo .aviso.o-teste { background: #FFC83D; color: #231500; box-shadow: none; }
 .qt .mo-barra.cheia .mo-m .qt-pt { display: none; }
 .mo .pa .a-disco { width: min(384px, 97%, 42cqh); }
+.c-b-t.perto i { transform: translateX(-100%); } .c-b-t.perto i + i { transform: translateX(0); }
+.pc .c-trilha button { min-width: 48px; }
+.lz130 .qt .pc2 .t2-f strong { font-size: calc(11.5px * var(--lz, 1)); font-stretch: 62%; }
+.lz130 .qt .mo-barra.cheia .mo-m { font-size: calc(14px * var(--lz, 1)); font-stretch: 66%; } .lz130 .qt .mo-barra.cheia .mo-v button { font-size: calc(11.5px * var(--lz, 1)); font-stretch: 68%; padding-inline: 4px; } .lz130 .qt .mo-barra.cheia .qt-grav { font-size: calc(12.5px * var(--lz, 1)); }
+.mo .aviso { z-index: 1; }
+/* A janela não muda o tamanho de nada atrás dela: abrir um detalhe não refaz a planta nem o mostrador. */
+.fo-fundo { contain: strict; }

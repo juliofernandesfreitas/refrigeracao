@@ -43,7 +43,7 @@ function Barra({ g, abrir }: { g: Grandeza; abrir: (j: Janela) => void }) {
   return (
     <button class={`c-b s-${g.sit}`} onClick={() => abrir({ t: 'valor', id: g.id })}>
       <span class="c-b-n">{g.curto}</span>
-      <span class="c-b-t"><b style={{ left: `${pc(f[0])}%`, width: `${pc(f[1]) - pc(f[0])}%` }} />{g.valor != null && <svg viewBox="0 0 14 20" style={{ left: `${pc(v)}%` }}>{saiu ? <path d={v > hi ? 'M1 1l12 9-12 9z' : 'M13 1L1 10l12 9z'} /> : <path d="M7 20L1 9V1h12v8z" />}</svg>}<i style={{ left: `${pc(f[0])}%` }}>{fmt(f[0], f[0] % 1 ? 1 : 0)}</i><i style={{ left: `${pc(f[1])}%` }}>{fmt(f[1], f[1] % 1 ? 1 : 0)}</i></span>
+      <span class={`c-b-t${pc(f[1]) - pc(f[0]) < 45 ? ' perto' : ''}`}><b style={{ left: `${pc(f[0])}%`, width: `${pc(f[1]) - pc(f[0])}%` }} />{g.valor != null && <svg viewBox="0 0 14 20" style={{ left: `${pc(v)}%` }}>{saiu ? <path d={v > hi ? 'M1 1l12 9-12 9z' : 'M13 1L1 10l12 9z'} /> : <path d="M7 20L1 9V1h12v8z" />}</svg>}<i style={{ left: `${pc(f[0])}%` }}>{fmt(f[0], f[0] % 1 ? 1 : 0)}</i><i style={{ left: `${pc(f[1])}%` }}>{fmt(f[1], f[1] % 1 ? 1 : 0)}</i></span>
       <span class="c-b-v">{g.valor === null ? '–' : <><Forma sit={g.sit} /><Num v={g.valor} /><small>K</small></>}</span>
     </button>
   );

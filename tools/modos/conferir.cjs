@@ -1,6 +1,6 @@
 /**
  * Confere os quatro modos no Chromium: texto cortado ou sobreposto e área de toque, em todas as combinações.
- * Usa o conferidor do Refrigeração Lab. Uso: npm run build && node tools/modos/conferir.cjs [rapido]
+ * Usa o conferidor do Refrigeração Lab. Uso: npm run build && node tools/modos/conferir.cjs [rapido|vivo|vazio|capilar|bar]
  */
 const { chromium } = require('playwright'), { buildSync } = require('esbuild'), path = require('node:path'), N = require('./navegador.cjs');
 const CONF = buildSync({ entryPoints: [path.resolve(__dirname, '../../docs/redesign-visual/lab/web/conferidor.ts')], bundle: true, write: false, format: 'iife', globalName: 'Conf', target: 'chrome120' }).outputFiles[0].text;
@@ -9,7 +9,7 @@ const V = [['inst', 'a1'], ['inst', 'a2'], ['sup', 'c2'], ['sup', 'c1'], ['aten'
 const TAM = rapido ? [[360, 780]] : [[360, 780], [412, 915], [780, 360]], LETRAS = rapido ? [1.15] : [1, 1.15, 1.3], CASOS = { vivo: {}, vazio: { vivo: false, leituras: {} }, ...(rapido ? {} : { capilar: { cfg: { perfil: 'ac_capilar', fluido: 'R410A', unidade: 'kPa' } }, bar: { cfg: { unidade: 'bar' } } }) };
 (async () => {
   const s = await N.servir(), b = await chromium.launch(), J = [], ruins = [], alvos = new Map(); let n = 0;
-  for (const [caso, x] of Object.entries(CASOS)) for (const [w, h] of TAM) for (const z of LETRAS) J.push({ caso, x, w, h, z });
+  for (const [caso, x] of Object.entries(CASOS).filter(([k]) => rapido || !process.argv[2] || k === process.argv[2])) for (const [w, h] of TAM) for (const z of LETRAS) J.push({ caso, x, w, h, z });
   await Promise.all([0, 1, 2, 3].map(async () => { while (J.length) {
     const { caso, x, w, h, z } = J.shift(), p = await N.abrir(b, s.address().port, { ...x, w, h, modos: {}, luz: 'claro' });
     await p.waitForTimeout(x.vivo === false ? 700 : 3300); await p.addScriptTag({ content: CONF + ';window.Conf=Conf' });

@@ -2,6 +2,9 @@
 import { Forma, fluido, fmt, fmtP, pressaoSaturacao, psigDe, psigPara, rotUn, sitTxt, tresDe, useEstado, useSegurar, type Grandeza, type Janela, type Lida, type Ponto } from './base';
 import { useMemo, useRef } from 'preact/hooks';
 
+/** Faixa de números longos (ar-condicionado com capilar) não cabe com a palavra "dentro": fica a faixa, com o sinal de dentro ao lado. */
+const curta = (g: Grandeza): string => { const t = sitTxt(g); return t.length > 18 ? t.replace('dentro, ', '') : t; };
+
 /** Dígitos que rolam só quando mudam; o leitor de tela recebe o número inteiro. */
 function Rola({ txt }: { txt: string }) {
   return <span class="rola"><span class="so-leitor">{txt}</span><span aria-hidden="true">{[...txt].map((c, i) => (/\d/.test(c)
@@ -55,7 +58,7 @@ function Fita({ lado, L, h, abrir }: { lado: 'baixa' | 'alta'; L: Lida; h: Ponto
         <span class="ft-l"><strong><Rola txt={fmtP(medida, e.unidade)} /></strong><em>{fmt(sat.valor)}{sat.valor !== null && <small>°C</small>}</em></span>
       </span>
       <span class="ft-p">{medida === null ? 'Sem leitura' : falta !== 0 ? <>Faixa {fmt(psigPara(Math.abs(falta), e.unidade), casas)} {rotUn(e.unidade)} {falta > 0 ? 'acima' : 'abaixo'}</> : alvo ? 'Na faixa calculada' : 'Falta o ar para a faixa'}
-        <small>{crit.curto} {fmt(crit.valor)} K, {sitTxt(crit)}</small>
+        <small>{crit.curto} {fmt(crit.valor)} K, {curta(crit)}</small>
         <small class="ft-d">{dT == null ? ' ' : Math.abs(dT) < 10 ** -casas / 2 ? 'Estável em 10 s' : <><Forma sit={dT > 0 ? 'acima' : 'abaixo'} />{fmt(Math.abs(dT), casas)} em 10 s</>}</small></span>
     </button>
   );
@@ -68,7 +71,7 @@ function Regua({ g, h, abrir }: { g: Grandeza; h: Ponto[]; abrir: (j: Janela) =>
   const tr = ok.length > 1 && ok.length === ys.length ? ys.map((x, i) => `${((i / (ys.length - 1)) * 78).toFixed(1)} ${(15 - ((x! - md) / a) * 20).toFixed(1)}`).join('L') : null;
   return (
     <button class={`rg s-${g.sit}`} onClick={() => abrir({ t: 'valor', id: g.id })}>
-      <span class="rg-n">{g.curto}<small><Forma sit={g.sit} />{sitTxt(g)}</small></span>
+      <span class="rg-n">{g.curto}<small><Forma sit={g.sit} />{curta(g)}</small></span>
       <span class="rg-v"><Rola txt={fmt(v)} />{v !== null && <small>K</small>}</span>
       <span class="rg-g" aria-hidden="true">
         {tr && <svg viewBox="-2 0 86 30" preserveAspectRatio="none"><path d={`M${tr}`} /></svg>}

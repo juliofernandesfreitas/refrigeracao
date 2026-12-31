@@ -66,7 +66,6 @@ import type { Hud } from '../tema';
 import { PainelHud } from '../hud/Painel';
 import { SituacaoTopo } from '../hud/pecas';
 import { TelaModosAdiada } from '../modos/adiada';
-import { modoAtual, useEscolhas } from '../modos/escolhas';
 import type { AcoesModos } from '../modos/funcoes';
 import { etiquetaEquipamento, nomeEquipamento } from '../cadastro';
 import { alternarPausa } from '../new/base';
@@ -149,7 +148,6 @@ export function Casca(p: PropsCasca) {
   const { hud, modos, cfg, cfgConta, lugar, tela, arg, andamento, arExterno, abrir } = p;
   /** Os temas da Central e o Modos têm Ajustes na barra de baixo, e a primeira aba com nome próprio. */
   const cinco = hud !== null || modos;
-  const [escolhas] = useEscolhas();
   const noModo = modos && tela === null && lugar.aba === 'inicio';
   const leituras = andamento.leituras;
   const perfil = cfg.perfis.find((x) => x.id === cfg.perfil) ?? cfg.perfis[0];
@@ -330,7 +328,7 @@ export function Casca(p: PropsCasca) {
         <nav class="mf-nav" aria-label="Abas">
           {ABAS_MANIFOLD.map((a) => (
             <button type="button" key={a.id} class={`aba-${a.id}`} aria-current={lugar.aba === a.id && !(cinco && emAjustes) ? 'page' : undefined} onClick={() => p.mudarLugar({ aba: a.id })}>
-              <Icone nome={a.icone} tamanho={24} espessura={2} /><span>{a.id !== 'inicio' || !cinco ? a.nome : modos ? modoAtual(escolhas).nome : 'Painel'}</span>
+              <Icone nome={a.icone} tamanho={24} espessura={2} /><span>{a.id !== 'inicio' || !cinco ? a.nome : modos ? 'Modo' : 'Painel'}</span>
             </button>
           ))}
           {cinco && (
