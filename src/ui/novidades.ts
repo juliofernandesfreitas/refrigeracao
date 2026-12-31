@@ -15,6 +15,18 @@ export interface Novidade {
 
 export const NOVIDADES: readonly Novidade[] = [
   {
+    id: '2026-12-31 21:00',
+    versao: '0.1.219',
+    titulo: 'Cada modo com o visual próprio no aplicativo inteiro',
+    itens: [
+      'Quem escolhe Instrumentação, Supervisório, Atendimento ou Engenharia vê esse visual em todas as telas: Medir, Ajustes, Ferramentas, Serviços, Resultado, Vácuo, Gráfico, formulários, avisos e janelas. Nada do tema antigo aparece.',
+      'A navegação do modo continua embaixo em todas as telas, e o Voltar do alto devolve à tela inicial dele.',
+      'Com o celular deitado, o alto rola junto com a página e sobra mais espaço para as leituras.',
+      'Na Engenharia, foram corrigidos os cartões Desvios e Tabela completa da tela inicial.',
+      'Os 11 temas anteriores não mudaram.',
+    ],
+  },
+  {
     id: '2026-12-31 20:00',
     versao: '0.1.218',
     titulo: 'Transmissão de até 12 horas e diário',

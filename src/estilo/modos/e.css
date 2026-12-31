@@ -144,3 +144,7 @@
 .e-lista button { border-radius: 16px; background: var(--cart); box-shadow: inset 0 0 0 1px var(--borda),0 8px 18px -10px rgba(11,40,96,.26); }
 .e-corpo { grid-auto-rows: max-content; }
 .e-p header span:not(.e-ch) { white-space: nowrap; font-size: calc(12px * var(--lz, 1)); font-stretch: 76%; }
+.e-ver .ic { flex: none; width: 20px; }
+.e-p header .e-ch { color: #fff; }
+.e-p:not(.e-l) header { flex-wrap: wrap; } .e-p:not(.e-l) header h2 + span { order: 9; flex: 0 0 100%; padding-left: 33px; margin-top: -8px; line-height: 1; }
+.e-p header button { flex: none; margin-left: auto; }

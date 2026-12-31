@@ -8,6 +8,7 @@ import { Aviso, Forma, Ic, Janelas, Num, fluido, fmt, fmtP, muda, noLugar, rotUn
 import { DADOS } from './pecasDoSistema';
 import { RAMPA_MS, useDesperto } from './movimento';
 import { Compressor, Condensador, DefsPecas, Evaporador, Filtro, GradesFrente, Isolado, Pas, Registro, Tanque, Tubo, Valvula, Visor } from './pecas';
+import type { PropsNavegacao } from './modulos';
 import css from '../../estilo/modos/c2.css?inline';
 
 const VW = 412, VH = 496;
@@ -163,5 +164,12 @@ function Avancado() {
   );
 }
 
+/** Os comandos da planta nas outras telas. O botão aceso é o da peça a que a tela pertence. */
+function PeDaPlanta({ onde, ir, abrir }: PropsNavegacao) {
+  const ler = useLer(), vai = (m: Parameters<typeof muda>[0]) => () => { muda(m); ir(); }, eq = onde === 'Equipamentos', T = ({ ic, n, on, f }: { ic: NomeIc; n: string; on?: boolean; f: () => void }) => <button aria-pressed={on} onClick={f}><Ic n={ic} />{n}</button>;
+  return <nav class="nv2" aria-label="Comandos"><T ic="ficha" n="Clientes" on={eq} f={vai({ nivelC: 1 })} /><T ic="planta" n="Planta" f={vai({ nivelC: 2 })} /><T ic={ler.ic} n={ler.curto} f={ler.f} /><T ic="laudo" n="Sistema" on={onde === 'Sistema'} f={vai({ nivelC: 3, pecaC: 'Sistema' })} /><T ic="lupa" n="Funções" f={() => abrir({ t: 'busca' })} /></nav>;
+}
+
+export const navegacao = { c2: { Pe: PeDaPlanta } };
 export const estilo = css;
 export const modulo = { c2: () => <Avancado /> };

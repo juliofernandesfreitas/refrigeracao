@@ -44,11 +44,25 @@ export const janelaDoApp = (palco: Element | null | undefined) => (moldura(palco
 /** Onde procurar os elementos de uma cena: a própria página, ou o documento do aplicativo e a tela isolada dos modos. */
 export function raizes(palco: Element): (Element | Document | ShadowRoot)[] {
   const d = janelaDoApp(palco)?.document; if (!d) return [palco];
-  const s = d.querySelector('.modos-tela')?.shadowRoot; return s ? [s, d] : [d];
+  // No tema Modos, a tela inicial e as duas pontas da moldura das outras telas são isoladas.
+  return [...[...d.querySelectorAll('.modos-tela,.moldura')].map((e) => e.shadowRoot).filter((s) => s !== null), d];
 }
 export const acha = (palco: Element, sel: string): HTMLElement | null => { for (const r of raizes(palco)) { const l = [...r.querySelectorAll<HTMLElement>(sel)], e = l.find((x) => x.getClientRects().length) ?? l[0]; if (e) return e; } return null; };
 /** Quanto a moldura está deslocada dentro da página: os toques são dados em coordenadas do Lab. */
 export const desvio = (palco: Element, e: Element) => { const m = moldura(palco); if (!m || e.ownerDocument === document) return { x: 0, y: 0 }; const r = m.getBoundingClientRect(); return { x: r.left, y: r.top }; };
+
+/** Funções que a conferência abre nos modos: uma de cada tipo de tela. */
+export const FUNCOES = ['Leituras digitadas', 'Resultado do diagnóstico', 'Vacuômetro', 'Alicate amperímetro', 'Gráfico', 'Instrumentos', 'Mais leituras', 'Equalizar', 'Pressão e temperatura', 'Ficha do fluido', 'Compressores', 'Controladores', 'Carga térmica', 'Agenda', 'Atendimentos', 'Equipamentos', 'Salvar atendimento', 'Aparência', 'Dados e exportação', 'Todos os ajustes'];
+/** Abre uma função pela busca do próprio modo, de qualquer tela. Devolve falso quando não a encontra. */
+export async function abrirFuncao(palco: Element, nome: string, pausa: (ms: number) => Promise<void>): Promise<boolean> {
+  const todos = (sel: string) => raizes(palco).flatMap((r) => [...r.querySelectorAll<HTMLElement>(sel)]), busca = () => acha(palco, '.a-bt') ?? acha(palco, '.d-centro1') ?? acha(palco, '.e-busca') ?? todos('.nv2 button,.c-rail button').find((x) => /Funções/.test(x.textContent ?? '')) ?? null;
+  for (let k = 0; k < 5 && !busca(); k++) { acha(palco, '.cb-volta')?.click(); await pausa(260); }
+  busca()?.click();
+  for (let k = 0; k < 30; k++) { await pausa(50); const x = todos('.fo-item').find((e) => e.textContent === nome); if (x) { x.click(); await pausa(480); return true; } }
+  return false;
+}
+/** Sobra do tema antigo dentro de um modo: tem de ser sempre nenhuma. */
+export const sobraDoAntigo = (palco: Element): string | null => { const d = janelaDoApp(palco)?.document; if (!d) return null; if (d.documentElement.dataset.visual !== 'modos') return `tema ${d.documentElement.dataset.visual}`; const e = d.querySelector('[class^="mf-"],[class*=" mf-"]'); return e ? `peça ${e.getAttribute('class')}` : null; };
 
 /** O app guarda as leituras do manifold assim que elas chegam: é o sinal de que está ao vivo, em qualquer tema. */
 export function aoVivo(palco: Element | null): boolean {

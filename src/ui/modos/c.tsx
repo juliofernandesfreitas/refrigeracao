@@ -1,7 +1,8 @@
 /** Modo Supervisório, Clássico: a planta do sistema é o menu. Cinza calmo; cor viva só no que saiu da faixa. */
-import { useRef } from 'preact/hooks';
+import { useEffect, useRef } from 'preact/hooks';
 import { Aviso, Forma, Ic, Janelas, Num, fluido, fmt, fmtP, muda, noLugar, rotUn, sitTxt, useEstado, useGuardado, useJanela, useLer, type Grandeza, type Janela, type Lida, type NomeIc, type Peca } from './base';
 import { DADOS } from './pecasDoSistema';
+import type { PropsNavegacao } from './modulos';
 import css from '../../estilo/modos/c.css?inline';
 
 const ZIG = (x: number, y: number, n: number, p: number, h: number) => `M${x} ${y}` + Array.from({ length: n }, (_, i) => `l${p / 2} ${i % 2 ? -h : h}l${p / 2} 0`).join('');
@@ -101,5 +102,13 @@ function Supervisorio() {
   );
 }
 
+/** A coluna de comandos, do lado da mão que a pessoa escolheu. */
+function ColunaDeComandos({ onde, ir, abrir }: PropsNavegacao) {
+  const ler = useLer(), [esq, setEsq] = useGuardado('c.mao', false), vai = (m: Parameters<typeof muda>[0]) => () => { muda(m); ir(); }, T = ({ ic, n, on, f }: { ic: NomeIc; n: string; on?: boolean; f: () => void }) => <button aria-pressed={on} onClick={f}><Ic n={ic} />{n}</button>;
+  useEffect(() => { document.documentElement.dataset.mao = esq ? 'esquerda' : 'direita'; return () => { delete document.documentElement.dataset.mao; }; }, [esq]);
+  return <nav class="c-rail" aria-label="Comandos"><T ic="planta" n="Planta" f={vai({ nivelC: 2 })} /><T ic="laudo" n="Sistema" on={onde === 'Sistema'} f={vai({ nivelC: 3, pecaC: 'Sistema' })} /><T ic={ler.ic} n={ler.curto} on={ler.parada} f={ler.f} /><T ic="lupa" n="Funções" f={() => abrir({ t: 'busca' })} /><T ic="trocar" n="Mão" f={() => setEsq(!esq)} /></nav>;
+}
+
+export const navegacao = { c1: { Pe: ColunaDeComandos } };
 export const estilo = css;
 export const modulo = { c1: () => <Supervisorio /> };

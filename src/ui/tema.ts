@@ -58,7 +58,7 @@ export function lerLuz(guardado: string | null): Luz {
 }
 
 /** Atributos do <html> para cada tema: data-theme (cores) e data-visual (menos informação). `luz` só vale no Manifold. */
-export function atributosDoTema(t: Tema, luz: Luz = 'auto'): { theme: 'light' | 'dark' | null; visual: 'clean' | 'futuro' | 'new' | 'manifold' | null } {
+export function atributosDoTema(t: Tema, luz: Luz = 'auto'): { theme: 'light' | 'dark' | null; visual: 'clean' | 'futuro' | 'new' | 'manifold' | 'modos' | null } {
   switch (t) {
     case 'claro': return { theme: 'light', visual: null };
     case 'escuro': return { theme: 'dark', visual: null };
@@ -66,7 +66,8 @@ export function atributosDoTema(t: Tema, luz: Luz = 'auto'): { theme: 'light' | 
     case 'clean-escuro': return { theme: 'dark', visual: 'clean' };
     case 'futuro': return { theme: 'dark', visual: 'futuro' };
     case 'new': return { theme: 'dark', visual: 'new' };
-    case 'manifold': case 'modos': case 'hud-ciclo': case 'hud-arco': case 'hud-painel': return { theme: luz === 'claro' ? 'light' : luz === 'escuro' ? 'dark' : null, visual: 'manifold' };
+    case 'modos': return { ...atributosDoTema('manifold', luz), visual: 'modos' };
+    case 'manifold': case 'hud-ciclo': case 'hud-arco': case 'hud-painel': return { theme: luz === 'claro' ? 'light' : luz === 'escuro' ? 'dark' : null, visual: 'manifold' };
     default: return { theme: null, visual: null };
   }
 }
@@ -102,7 +103,7 @@ export function aplicarTema(t: Tema): void {
   document.querySelectorAll<HTMLMetaElement>('meta[name="theme-color"]').forEach((m) => {
     if (!m.dataset.original) m.dataset.original = m.content;
     // Manifold: o topo é da cor do fundo; no automático cada <meta> já vale para o seu lado (claro ou escuro).
-    const doManifold = visual === 'manifold' ? ((theme ?? (m.media.includes('dark') ? 'dark' : 'light')) === 'dark' ? '#000000' : '#FFFFFF') : null;
+    const doManifold = visual === 'manifold' || visual === 'modos' ? ((theme ?? (m.media.includes('dark') ? 'dark' : 'light')) === 'dark' ? '#000000' : '#FFFFFF') : null;
     m.content = doManifold ?? cor ?? m.dataset.original;
   });
 }

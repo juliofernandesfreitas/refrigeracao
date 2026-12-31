@@ -251,3 +251,11 @@ Pedido pelo Júlio em 31/12/2026. Instala por cima do 0.5, com a mesma chave. Le
 
 **Verificado:** 39 contas e 13 verificações com servidor imitado (certo, regras fechadas, perda, lentidão, hash errado, sem endereço, interrupção e queda da internet). Não verificado no celular.
 
+## Lab 0.7: conferência das telas completas dos modos
+
+Instala por cima do 0.6, com a mesma chave. Leva dentro o aplicativo 0.1.219, com o visual próprio em todas as telas.
+
+- **Conferir layout, Aplicativo real:** além dos 11 temas, abre 20 funções em cada versão dos modos, nas duas identidades, claro e escuro, e acusa qualquer sobra do tema antigo. São mais telas que antes: conte cerca de 8 minutos.
+- Os testes de desempenho, o Finalistas e o Teste do servidor não mudaram. **Não é preciso repetir a bateria já feita.**
+
+**Verificado no Chromium:** 3 verificações, 0 falhas, com todas as telas. Não verificado no celular.

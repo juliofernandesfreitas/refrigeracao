@@ -1,7 +1,8 @@
 /** Modo Atendimento (Visita): o app acompanha o atendimento. O estado do fluido vira altura numa coluna de vidro e cobre. */
 import type { RefObject } from 'preact';
 import { useEffect, useLayoutEffect, useMemo, useRef } from 'preact/hooks';
-import { Aviso, Forma, Ic, Janelas, Num, fluido, fmt, fmtP, noLugar, rotUn, sitTxt, tresDe, useEstado, useGuardado, useJanela, useLer, type Grandeza, type Janela, type Lida } from './base';
+import { Aviso, Forma, Ic, Janelas, Num, fluido, fmt, fmtP, guardar, noLugar, rotUn, sitTxt, tresDe, useEstado, useGuardado, useJanela, useLer, type Grandeza, type Janela, type Lida } from './base';
+import type { PropsNavegacao } from './modulos';
 import css from '../../estilo/modos/d.css?inline';
 import { RAMPA_MS, useDesperto } from './movimento';
 
@@ -162,5 +163,13 @@ function Visita() {
   );
 }
 
+/** Os passos da visita nas outras telas: a bolinha fica na etapa a que a tela pertence. */
+function PeDaVisita({ onde, ir, abrir }: PropsNavegacao) {
+  const ler = useLer(), et = Math.max(0, ETAPAS.findIndex(([n]) => n === (onde ?? 'Medir'))), vai = (i: number) => { guardar('d.etapa', i); ir(); };
+  return <nav class="d-nav"><div class="d-etapas" style={{ '--i': et } as never}><i />{ETAPAS.map(([n], i) => <button aria-current={i === et ? 'step' : undefined} onClick={() => vai(i)}><b />{n}</button>)}</div>
+    <div class="d-dock"><button aria-pressed={ler.parada} onClick={ler.f}><Ic n={ler.ic} />{ler.parada ? ler.nome : ler.curto}</button><button class="d-centro1" onClick={() => abrir({ t: 'busca' })} aria-label="Buscar e ver todas as funções"><Ic n="lupa" t={30} /></button><button onClick={() => vai(Math.min(4, et + 1))} disabled={et === 4}>{et === 4 ? 'Fim' : ETAPAS[et + 1][0]}<Ic n="direita" /></button></div></nav>;
+}
+
+export const navegacao = { d: { Pe: PeDaVisita } };
 export const estilo = css;
 export const modulo = { d: () => <Visita /> };

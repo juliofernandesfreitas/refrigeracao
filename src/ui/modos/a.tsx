@@ -4,6 +4,7 @@ import { PainelDigital } from './a2';
 import { fundo } from './escala';
 import { Aviso, Forma, Ic, Janelas, Num, fluido, fmt, fmtP, muda, noLugar, pressaoSaturacao, psigDe, psigPara, rotUn, sitTxt, tresDe, useEstado, useJanela, useLer, useSegurar, type Grandeza, type Janela, type Lida, type NomeIc } from './base';
 import type { UnidadePressao } from '../../core/unidades';
+import type { PropsNavegacao } from './modulos';
 import css from '../../estilo/modos/a.css?inline';
 import css2 from '../../estilo/modos/a2.css?inline';
 
@@ -152,5 +153,9 @@ function Bancada({ digital = false }: { digital?: boolean }) {
   );
 }
 
+/** A chave giratória também manda nas outras telas: girar leva à posição escolhida. */
+const PeDaChave = ({ onde, ir }: PropsNavegacao) => <Chave pos={Math.max(0, POS.findIndex((x) => x.nome === (onde ?? 'Pressões')))} setPos={(n) => { muda({ posA: n }); ir(); }} />;
+
+export const navegacao = { a1: { Pe: PeDaChave }, a2: { Pe: PeDaChave } };
 export const estilo = css + css2;
 export const modulo = { a1: () => <Bancada />, a2: () => <Bancada digital /> };
