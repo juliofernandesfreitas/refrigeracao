@@ -23,7 +23,7 @@ import com.google.firebase.database.ValueEventListener
  * Só abre conexão com o app à vista e sem Bluetooth: perto, ou com a tela apagada, não gasta nada.
  *
  * O par se forma sozinho e perto, pela Data Layer (que só liga aparelhos do mesmo dono): cada lado deixa lá a sua conta
- * anônima, e o celular autoriza a do relógio. As regras do banco (servidor/relogio/regras.json) recusam qualquer outra.
+ * anônima, e o celular autoriza a do relógio. As regras do banco (servidor/regras.json) recusam qualquer outra.
  * Tudo aqui roda na linha principal.
  */
 object CaminhoProprio {

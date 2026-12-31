@@ -32,7 +32,7 @@ import java.util.concurrent.TimeUnit;
  * No banco fica só a última leitura, apagada ao fim do uso.
  *
  * O par se forma sozinho pela Data Layer: o relógio deixa lá a conta anônima dele, este lado autoriza e deixa a sua.
- * As regras do banco estão em servidor/relogio/regras.json; as mensagens, em relogio/PROTOCOLO.md.
+ * As regras do banco estão em servidor/regras.json; as mensagens, em relogio/PROTOCOLO.md.
  */
 class CaminhoProprio {
     interface Ouvinte { void recebeu(String evento, String json); }

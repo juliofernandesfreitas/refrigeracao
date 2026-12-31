@@ -1,5 +1,5 @@
 /**
- * Confere as regras do banco (regras.json) no emulador oficial do Realtime Database, sem tocar no banco de verdade.
+ * Confere as regras do banco (servidor/regras.json, parte do relógio) no emulador oficial do Realtime Database, sem tocar no banco de verdade.
  *   curl -o /tmp/db.jar https://storage.googleapis.com/firebase-preview-drop/emulator/firebase-database-emulator-v4.11.2.jar
  *   node servidor/relogio/testar-regras.mjs /tmp/db.jar
  */
@@ -31,7 +31,7 @@ const confere = async (nome, esperado, resposta) => {
 try {
   let r = null;
   for (let i = 0; i < 60 && !r?.ok; i++) {
-    r = await pede('PUT', '.settings/rules', 'owner', JSON.parse(readFileSync(new URL('./regras.json', import.meta.url), 'utf8'))).catch(() => null);
+    r = await pede('PUT', '.settings/rules', 'owner', JSON.parse(readFileSync(new URL('../regras.json', import.meta.url), 'utf8'))).catch(() => null);
     if (!r?.ok) await new Promise((f) => setTimeout(f, 250));
   }
   if (!r?.ok) throw new Error(`O emulador recusou as regras: ${r ? await r.text() : 'não subiu'}`);

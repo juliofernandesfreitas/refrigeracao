@@ -67,8 +67,11 @@ No banco, tudo fica em `pares/{uid do celular}`:
   instrumento ligado ou teste rodando, e só manda se houver pedido. Falhou: usa o caminho do Google por 10 s.
 - Comandos vão pelos dois caminhos da internet; o celular reconhece o repetido pelo `id`.
 - Com a tela do relógio apagada, longe, os avisos ainda dependem do caminho do Google (o aviso próprio é a próxima etapa).
-- Segurança: `servidor/relogio/regras.json`, conferidas por `servidor/relogio/testar-regras.mjs`. Os dados do projeto que estão no
+- Segurança: `servidor/regras.json`, conferidas por `servidor/relogio/testar-regras.mjs`. Os dados do projeto que estão no
   código (`CaminhoProprio.java` e `CaminhoProprio.kt`) só identificam o servidor; não são senha.
+
+- O banco tem um arquivo de regras só, e publicar troca todas: `servidor/regras.json` traz a parte do relógio (`pares`) e a da
+  transmissão para outro celular (`tecnicos` e `assistir`, PR #205). Publique sempre o arquivo inteiro.
 
 ## Testes de campo e alertas (rodam no celular)
 
