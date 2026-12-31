@@ -18,6 +18,8 @@ export interface Servidor {
   mandar(codigo: string, l: { em: number; json: string }): Promise<void>;
   /** Só termina com a confirmação do servidor: sem internet, espera por ela. */
   apagar(codigo: string): Promise<void>;
+  /** Larga a conexão e abre outra já. Com a tela apagada, o Firebase esperaria até 5 minutos para tentar de novo. */
+  reconectar(): void;
   desligar(): void;
 }
 
@@ -38,9 +40,15 @@ export interface EstadoTransmissao {
 const PARADA: EstadoTransmissao = { fase: 'parada', codigo: null, expira: null, conectado: false, enviadoEm: null, aviso: null, erro: null, contaRecusada: null };
 
 export const HORAS = [1, 2, 4] as const;
-const ENVIO_MS = 1000;
+/** Menor intervalo entre envios: cada medição nova sai na hora, até umas duas por segundo. */
+const ENVIO_MS = 450;
+/** Sem medição nova, repete o pacote de vez em quando (instrumento reconectando, por exemplo). */
+const REPETIR_MS = 2000;
 /** Envios sem resposta ao mesmo tempo. Esperar a confirmação de cada um somava a demora da rede ao atraso; sem limite, a rede ruim faria fila. */
-const SEM_RESPOSTA = 4;
+const SEM_RESPOSTA = 8;
+/** Conexão que parece viva mas não responde há tanto tempo está morta (troca de Wi-Fi para 4G, por exemplo). */
+const MUDA_MS = 8000;
+const RELIGAR_MS = 8000;
 /** Sem instrumento ligado: só para o visitante saber que o celular do técnico segue no ar. */
 const VIDA_MS = 10_000;
 const LIMITE_MS = 15_000;
@@ -67,7 +75,9 @@ export class Transmissao {
   private servidor: Servidor | null = null;
   private pararConexao: (() => void) | null = null;
   private ultimoEnvio = 0;
-  private semResposta = 0;
+  /** Hora em que saiu cada envio ainda sem resposta. */
+  private semResposta = new Set<{ saiu: number }>();
+  private religouEm = 0;
   private recusas = 0;
 
   constructor(private op: {
@@ -105,6 +115,7 @@ export class Transmissao {
     this.servidor?.desligar();
     this.ultimoEnvio = 0;
     this.recusas = 0;
+    this.semResposta.clear();
     this.mudar({ ...PARADA, ...p });
   }
 
@@ -178,25 +189,41 @@ export class Transmissao {
     }
   }
 
-  /** Chamado a cada leitura e a cada segundo: manda só a última. Sem conexão ou com a rede entupida, pula em vez de guardar em fila. */
-  passo(): void {
+  /** Religa a conexão que caiu ou emudeceu. Chamado pelas leituras do Bluetooth, que chegam mesmo com a tela apagada. */
+  private vigiar(srv: Servidor, agora: number): void {
+    const maisVelho = Math.min(...[...this.semResposta].map((x) => x.saiu));
+    const muda = this.s.conectado && agora - maisVelho > MUDA_MS;
+    if ((this.s.conectado && !muda) || agora - this.religouEm < RELIGAR_MS) return;
+    this.religouEm = agora;
+    // Os que estavam no ar são da conexão velha: a resposta deles não diz nada da nova.
+    this.semResposta.clear();
+    srv.reconectar();
+  }
+
+  /** Chamado a cada medição nova e a cada segundo: manda só a última. Sem conexão ou com a rede entupida, pula em vez de guardar em fila. */
+  passo(nova = false): void {
     const srv = this.servidor;
     const { fase, codigo, expira, conectado } = this.s;
     if (fase !== 'ativa' || !codigo || expira === null) return;
     // Sem conexão a hora do servidor pode não estar acertada, mas o prazo vale assim mesmo.
     if ((srv?.agora() ?? Date.now()) >= expira) { void this.encerrar(); return; }
-    if (!srv || !conectado || this.semResposta >= SEM_RESPOSTA) return;
-    const { json, ligado } = this.op.pacote();
+    if (!srv) return;
     const agora = Date.now();
-    if (agora - this.ultimoEnvio < (ligado ? ENVIO_MS : VIDA_MS) - 50) return;
+    this.vigiar(srv, agora);
+    if (!conectado || this.semResposta.size >= SEM_RESPOSTA) return;
+    const { json, ligado } = this.op.pacote();
+    if (agora - this.ultimoEnvio < (!ligado ? VIDA_MS : nova ? ENVIO_MS : REPETIR_MS) - 50) return;
     this.ultimoEnvio = agora;
-    this.semResposta++;
+    const envio = { saiu: agora };
+    this.semResposta.add(envio);
     srv.mandar(codigo, { em: srv.agora(), json }).then(
       () => { this.recusas = 0; if (this.s.fase === 'ativa') this.mudar({ enviadoEm: Date.now() }); },
       (e) => {
-        // Uma recusa isolada é leitura que esperou demais a internet. Três seguidas: a sessão não vale mais.
+        // Recusa que demorou é de leitura que ficou presa numa queda e envelheceu: não diz nada da sessão.
+        // Três seguidas de leituras frescas: a sessão não vale mais.
+        if (Date.now() - envio.saiu > MUDA_MS) return;
         if (e instanceof Recusado && this.s.fase === 'ativa' && ++this.recusas >= 3) void this.encerrar('O servidor parou de aceitar as leituras. A transmissão foi encerrada.');
       },
-    ).finally(() => { this.semResposta--; });
+    ).finally(() => { this.semResposta.delete(envio); });
   }
 }

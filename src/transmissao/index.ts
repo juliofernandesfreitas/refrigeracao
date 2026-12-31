@@ -10,7 +10,7 @@ import { temInstrumento } from '../relogio/pacote';
 import { alicateDeFora, desconectarAlicate, ouvirSituacaoAlicate, situacaoAlicate } from '../ui/AlicateBluetooth';
 import { salvarGravacaoAgora } from '../ui/gravacoes';
 import { desconectarManifold, manifoldDeFora, ouvirManifold, situacaoManifold } from '../ui/ManifoldBluetooth';
-import { manterVivo } from '../ui/telaAcesa';
+import { naoPausar } from '../ui/telaAcesa';
 import { desconectarVacuometro, ouvirVacuometro, situacaoVacuometro, vacuometroDeFora } from '../ui/VacuometroTesto';
 import { Acompanhante, type EstadoAcompanhar, type Recebida, type Recebidas } from './acompanhar';
 import { pacoteTransmissao, type Instrumentos } from './pacote';
@@ -34,7 +34,7 @@ const transmissao = new Transmissao({
   },
   aoMudar: (s) => {
     const noAr = s.fase === 'ativa' || s.fase === 'encerrando';
-    manterVivo('transmissao', noAr);
+    naoPausar('transmissao', noAr);
     if (noAr && !relogio) relogio = setInterval(() => transmissao.passo(), 1000);
     if (!noAr && relogio) { clearInterval(relogio); relogio = null; }
     ouvintes.forEach((f) => f(s));
@@ -48,10 +48,10 @@ export function prepararTransmissao(cfg: typeof lerCfg): void {
   iniciada = true;
   lerCfg = cfg;
   instrumentos.manifold = situacaoManifold();
-  ouvirManifold((s) => { instrumentos.manifold = s; transmissao.passo(); });
-  ouvirVacuometro((s) => { instrumentos.vacuometro = s; transmissao.passo(); });
+  ouvirManifold((s) => { instrumentos.manifold = s; transmissao.passo(true); });
+  ouvirVacuometro((s) => { instrumentos.vacuometro = s; transmissao.passo(true); });
   // Passando por outras funções, as leituras do alicate não valem (mesma regra do relógio).
-  ouvirSituacaoAlicate((s, e, trocando) => { instrumentos.alicate = trocando ? { ...s, leitura: null } : s; instrumentos.estatistica = e; transmissao.passo(); });
+  ouvirSituacaoAlicate((s, e, trocando) => { instrumentos.alicate = trocando ? { ...s, leitura: null } : s; instrumentos.estatistica = e; transmissao.passo(true); });
   void transmissao.retomar();
   cuidarDaOrigem({ perguntar: () => new Promise((ok) => { responder?.(false); responder = ok; avisarPergunta(); }), parar: () => acompanhante.parar({ aviso: 'Você parou de acompanhar.' }) });
   // O app se atualizou ou recarregou no meio: volta a acompanhar. Fechado de vez, não volta.
@@ -119,7 +119,7 @@ const acompanhante = new Acompanhante({
   entregar,
   aoMudar: (s) => {
     const noAr = s.fase !== 'parada';
-    manterVivo('acompanhar', s.fase === 'ativa');
+    naoPausar('acompanhar', s.fase === 'ativa');
     if (noAr && !relogioAcompanhar) relogioAcompanhar = setInterval(() => acompanhante.passo(), 1000);
     if (!noAr) { sessao.gravar(null); if (relogioAcompanhar) { clearInterval(relogioAcompanhar); relogioAcompanhar = null; } }
     ouvintesAcompanhar.forEach((f) => f(s));

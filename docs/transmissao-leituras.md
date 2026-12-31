@@ -25,10 +25,16 @@ no 0.1.215. O relógio usa o mesmo banco por outro caminho (`relogio/PROTOCOLO.m
 
 - **Leitura atrasada:** a idade é da medição, na hora do servidor. Até 6 s "Ao vivo"; de 6 a 15 s em amarelo com o tempo; depois, "--".
   A página refaz a conta a cada segundo, mesmo sem chegar nada. Mais de 30 s sem nada do técnico: aviso no alto.
-- **Envio:** a cada 1 s com instrumento ligado e a cada 10 s sem, só com internet e só a última leitura. Não espera a confirmação de uma
-  para mandar a próxima, mas com 4 sem resposta pula: não há fila. O banco recusa leitura medida há mais de 15 s.
-- **Atraso:** até a versão 0.1.215 (2 s entre envios, um por vez) chegava a 6 s com 1,2 s de rede em cada sentido; agora, 4 s, dos quais 2,4 são
-  a própria rede. Com rede boa, de 2,6 s para 1 s. Medido no emulador com atraso simulado, não em celular.
+- **Envio:** cada medição nova sai na hora, até umas duas por segundo; sem medição nova, a cada 2 s com instrumento ligado e a cada 10 s
+  sem. Só com internet e só a última leitura. Não espera a confirmação de uma para mandar a próxima, mas com 8 sem resposta pula: não há
+  fila. O banco recusa leitura medida há mais de 15 s.
+- **Atraso** (pior caso no emulador, com atraso de rede simulado; não é medida em celular): com 300 ms em cada sentido, manifold 2,2 s, vácuo
+  1,7 s e alicate 1,3 s. O manifold mede uma vez por segundo. Entre dois celulares, o Júlio mediu 5 a 10 s no 0.1.215 e cerca de 3 s no 0.1.216.
+- **Tela apagada ou outro app:** com a página escondida, o Firebase espera até 5 minutos para reconectar depois de qualquer queda. Por isso o app
+  vigia sozinho: sem conexão, ou com ela muda há 8 s, larga e abre outra, chamado pelas leituras do Bluetooth. No Android,
+  `SegundoPlano.semPausa` diz ao WebView que a janela segue visível, para ele não segurar nem congelar a página.
+- **Recusa do banco** só encerra a transmissão quando é de três leituras frescas seguidas. As que ficaram presas numa queda voltam recusadas por
+  serem velhas, e até o 0.1.216 isso podia encerrar a sessão.
 - **Quem transmite:** só a conta anônima que estiver em `tecnicos/{conta}: true`, cadastrada à mão no console. O app mostra a conta
   quando ela é recusada. Limpar os dados do app cria outra conta.
 - **O que vai:** leituras, gás e a altitude usada nas contas. Sem cliente, endereço, localização nem identificação dos aparelhos. Na página, pressão em psi.
@@ -79,7 +85,8 @@ dados com o custo da conexão.
 
 ## Próximas etapas, cada uma com autorização do Júlio
 
-1. Conferir entre dois celulares o atraso da 0.1.216 e a transmissão com a tela bloqueada. O acompanhamento dentro do app (0.1.215) já
+1. Conferir entre dois celulares, com a 0.1.217, a transmissão por 15 minutos ou mais com a tela bloqueada e em outro app. No 0.1.216 ela
+   parava depois de um tempo. A parte nativa (`semPausa`) só foi compilada, não testada em aparelho. O acompanhamento dentro do app (0.1.215) já
    funcionou entre dois celulares em 31/12/2026, com 5 a 10 s de atraso.
 2. Se a página do visitante mudar, publicar de novo, num computador com a conta Google do projeto:
 
