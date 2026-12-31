@@ -94,7 +94,7 @@ Pedido do Júlio: **quem escolhe o tema novo não quer ver o antigo.** Até a 0.
 | Nada do Manifold se perdeu | botões, campos e opções comparados pelo nome, sem falta | idem |
 | Navegação e as 40 funções | 139 verificações, 0 falhas | `node tools/modos/navegacao.cjs` |
 | Telas iniciais | 864, 0 com defeito | `node tools/modos/conferir.cjs` |
-| Os 11 temas, contra a `main` | 194 telas: 192 idênticas; 2 do Futuro com até 3 níveis de cor em 255, variação já conhecida do navegador | `node tools/modos/temas.cjs` |
+| Os 11 temas, contra a `main` e a 0.1.218 publicada | 194 telas por rodada: de 190 a 192 idênticas. As demais mudam de uma rodada para outra, com 1 a 3 níveis de cor em 255: variação do navegador | `node tools/modos/temas.cjs` |
 | Sem internet | os quatro abrem | `node tools/modos/semrede.cjs` |
 | Troca da 0.1.218 pela nova | 11 temas, leituras e gravação preservados | navegador, com o conteúdo dos dois APKs |
 | Fluidez de Medir, Gráfico e Ajustes, a 60 Hz e com a CPU freada 4 vezes | nenhum quadro acima de 25 ms | medição avulsa |
