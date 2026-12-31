@@ -152,3 +152,30 @@
 .md-tag, .md-tag * { min-width: 0; overflow-wrap: anywhere; hyphens: auto; } .md-lado p { overflow-wrap: anywhere; } .va-esc, .va dd { min-width: 0; }
 :root[data-modos] .ali-tecla { font-stretch: 78%; } :root[data-modos] .ali-tecla small { font-stretch: 66%; font-size: 12.5px; } :root[data-modos] .nw-seg button { padding-inline: 6px; font-stretch: 80%; }
 :root:is([data-modos="inst"], [data-modos="aten"], [data-modos="eng"]) .re-n { grid-template-columns: repeat(auto-fit, minmax(min(100%, 9.2em), 1fr)); } .va-dados dd { display: flex; flex-wrap: wrap; align-items: baseline; column-gap: 4px; } :root[data-versao="c1"] .campo-rotulo-nome { font-stretch: 70%; } :root[data-versao="c1"] .ali-valor { font-stretch: 62%; letter-spacing: -.02em; } .md-lado p { font-stretch: 74%; }
+
+/* Controladores: abas e volta com a peça de cada versão. */
+:root[data-modos] .ctrl-abas button { min-height: 60px; font-size: 13.5px; font-stretch: 80%; border: 0; border-radius: var(--raio-b); background: var(--tecla); box-shadow: var(--tecla-sombra); color: var(--cor-tinta); white-space: normal; }
+:root[data-modos] .ctrl-abas button.ativa { background: var(--cor-tinta); color: var(--cor-fundo); } :root[data-modos] .ctrl-abas button.ativa .icone { color: inherit; }
+:root[data-modos] .ctrl-trocar { min-height: 48px; padding: 0 16px 0 10px; border: 0; border-radius: var(--raio-b); background: var(--tecla); box-shadow: var(--tecla-sombra); color: var(--cor-tinta); font-weight: 650; }
+:root[data-versao="c1"] .ctrl-abas { gap: 0; } :root[data-versao="c1"] .ctrl-abas button { border-bottom: 4px solid var(--cor-divisoria); box-shadow: none; } :root[data-versao="c1"] .ctrl-abas button.ativa { background: #FFC800; color: #1A1300; border-color: var(--cor-tinta); }
+:root:is([data-versao="c2"], [data-versao="e"]) .ctrl-abas button.ativa { background: var(--acento); color: var(--acento-t); } :root[data-versao="d"] .ctrl-abas { gap: 0; padding: 5px; border-radius: 22px; background: var(--cor-superficie); box-shadow: 0 0 0 1.5px var(--cor-divisoria); } :root[data-versao="d"] .ctrl-abas button { background: none; box-shadow: none; border-radius: 17px; } :root[data-versao="d"] .ctrl-abas button.ativa { background: var(--acento); color: var(--acento-t); }
+
+/* Como tirar a leitura: etiqueta do instrumento, linha de tabela, ponto da planta, passo da visita ou verbete. */
+:root[data-modos] .como-medir-fichas > div { border-left: 0; border-radius: var(--raio-cartao); background: var(--cor-superficie); box-shadow: 0 0 0 1.5px var(--cor-divisoria); }
+:root[data-modos] .como-medir-fichas dt { font-size: 15px; font-weight: 750; color: var(--cor-tinta); } :root[data-modos] .como-medir h3 { font-size: 17px; text-transform: none; letter-spacing: 0; color: var(--cor-tinta); }
+:root[data-versao="a1"] .como-medir-fichas > div { box-shadow: 0 0 0 1.5px #8A6100, inset 0 0 0 3px var(--cor-superficie), inset 0 0 0 4px #E7C676; } :root[data-versao="a2"] .como-medir-fichas > div { box-shadow: inset 0 4px 0 var(--cor-ok), 0 0 0 1.5px var(--cor-borda-campo); padding-top: 16px; }
+:root[data-versao="c1"] .como-medir-fichas { gap: 0; border: 1.5px solid var(--cor-borda-campo); } :root[data-versao="c1"] .como-medir-fichas > div { border-radius: 0; box-shadow: none; padding: 0; } :root[data-versao="c1"] .como-medir-fichas dt { margin: 0; padding: 8px 12px; background: var(--cor-tinta); color: var(--cor-fundo); } :root[data-versao="c1"] .como-medir-fichas dd { padding: 10px 12px; }
+:root[data-versao="c2"] .como-medir-fichas { position: relative; padding-left: 26px; } :root[data-versao="c2"] .como-medir-fichas::before { content: ''; position: absolute; left: 6px; top: 20px; bottom: 20px; width: 7px; border-radius: 4px; background: linear-gradient(90deg, #7A3B14, #E9A06A 45%, #8A4518); } :root[data-versao="c2"] .como-medir-fichas > div { position: relative; } :root[data-versao="c2"] .como-medir-fichas > div::before { content: ''; position: absolute; left: -26px; top: 13px; width: 19px; height: 19px; border-radius: 50%; background: var(--cor-superficie); box-shadow: inset 0 0 0 5px var(--acento); }
+:root[data-versao="d"] .como-medir-fichas > div { box-shadow: 0 6px 18px rgba(60, 30, 10, .14); } :root[data-versao="d"] .como-medir-fichas dt { color: var(--cor-tinta); } :root[data-versao="e"] .como-medir-fichas > div { box-shadow: inset 0 3px 0 var(--acento), 0 2px 8px rgba(30, 10, 80, .14); }
+
+/* Confirmação: cada versão fecha a janela com a sua peça. */
+:root[data-modos] .dialogo { padding: 22px 18px 18px; border-radius: var(--raio-cartao); } :root[data-modos] .dialogo-botoes { gap: 10px; margin-top: 16px; } :root[data-modos] .dialogo-botoes .botao { min-height: 56px; border-radius: var(--raio-b); }
+:root[data-versao="c1"] .dialogo { padding-top: 0; border-radius: 0; } :root[data-versao="c1"] .dialogo h2 { margin: 0 -18px; padding: 14px 18px; background: var(--cor-tinta); color: var(--cor-fundo); } :root[data-versao="d"] .dialogo { border-radius: 28px; text-align: center; } :root[data-versao="d"] .dialogo::before { content: ''; display: block; width: 62px; height: 9px; margin: -6px auto 14px; border-radius: 5px; background: linear-gradient(90deg, #8A3F14, #E9A06A 50%, #8A3F14); }
+:root[data-versao="e"] .dialogo { padding-top: 0; overflow: hidden; } :root[data-versao="e"] .dialogo h2 { margin: 0 -18px; padding: 15px 18px; background: linear-gradient(100deg, #0E2A33, #3A2391); color: #FFF; }
+
+/* Filtros dos compressores: um grupo separado do outro. */
+:root[data-modos] .comp-filtro { gap: 9px; } :root[data-modos] .comp-filtro + .comp-filtro { margin-top: 18px; } :root[data-modos] .comp-filtro .selecao-rotulo { font-weight: 700; color: var(--cor-tinta); }
+
+/* Letra ampliada no Clássico: rótulo quebra em vez de cortar. */
+:root[data-versao="c1"] :is(.campo-rotulo-nome, .campo-rotulo) { white-space: normal; overflow-wrap: anywhere; min-width: 0; } :root[data-versao="c1"] .md p { font-stretch: 72%; overflow-wrap: anywhere; min-width: 0; }
+:root[data-modos] .busca-fluido-limpar { min-width: 48px; min-height: 48px; }
