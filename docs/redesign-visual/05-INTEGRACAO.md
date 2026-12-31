@@ -62,4 +62,13 @@ Medido no Chromium do servidor, **não no celular**. Sem freio da CPU, a maior t
 - As outras propostas (B, F, H, I1, I2 e J) e **Montar a minha** continuam em `prototipo/` e entram no Lab ampliado.
 - A ampliação do Refrigeração Lab com o aplicativo real foi feita no Lab 0.5 (`04-LAB.md`).
 - Problemas de lentidão, toque e leitura relatados nos temas atuais.
-- Publicação, com autorização própria.
+- Aplicativo separado para o Galaxy S24 FE, descrito abaixo.
+
+## Decisão: versão separada para aparelho mais simples (31/12/2026)
+
+O Júlio decidiu que as correções para o **Galaxy S24 FE**, de hardware inferior ao do S25 Ultra, irão para um **aplicativo oficial separado**, sem mudar o que ele usa.
+
+- Os resultados do Lab devem ser separados por aparelho. O Lab 0.6 serve aos dois; o modelo já sai no relatório.
+- Correção que só o S24 FE precisa vai para a versão separada. Correção que serve aos dois pode ir para o aplicativo atual, com autorização.
+- Leituras, contas e motores científicos são os mesmos nas duas versões: só muda o que pesa na tela.
+- Ainda não criado. Falta definir nome, identificador, distribuição e atualização automática, depois dos testes no S24 FE.
