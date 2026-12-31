@@ -14,7 +14,7 @@ import { createHash } from 'node:crypto';
 import { cpSync, existsSync, mkdirSync, mkdtempSync, readFileSync, readdirSync, rmSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
-import { describe, expect, it } from 'vitest';
+import { afterAll, beforeAll, describe, expect, it } from 'vitest';
 import { parse, stringify } from 'yaml';
 import {
   ARQUIVO_ESQUEMA,
@@ -211,25 +211,27 @@ describe('Quadro de Ressalvas · regras (cópias temporárias)', () => {
   };
   const reverificar = (c: Sintetico, quem: string) => { corrigir(c); mudarEstado(c, 'Corrigida e reverificada'); c.verificacao.reverificacao = quem; };
 
-  /** Copia o esquema e os cartões reais para uma raiz temporária, acrescenta o sintético, aplica a mudança e valida. */
+  /** Uma cópia do repositório para todos os cenários: copiar a cada um passava do limite de tempo na CI. */
+  let tmp = '';
+  let reais: string[] = [];
+  beforeAll(() => {
+    tmp = mkdtempSync(join(tmpdir(), 'bcct-rsv-'));
+    for (const p of ['docs', 'bcct', 'tools/bcct', 'tests', 'src']) cpSync(join(RAIZ, p), join(tmp, p), { recursive: true, filter: (s) => !s.includes('node_modules') });
+    reais = readdirSync(join(tmp, PASTA_CARTOES)).sort().map((n) => readFileSync(join(tmp, PASTA_CARTOES, n), 'utf8'));
+  });
+  afterAll(() => rmSync(tmp, { recursive: true, force: true }));
+
+  /** Refaz a pasta de cartões da cópia com os cartões reais e o sintético, aplica a mudança e valida. */
   const comMudanca = (mudar: (c: Sintetico, todos: Sintetico[]) => void) => {
-    const tmp = mkdtempSync(join(tmpdir(), 'bcct-rsv-'));
-    try {
-      for (const p of ['docs', 'bcct', 'tools/bcct', 'tests', 'src']) cpSync(join(RAIZ, p), join(tmp, p), { recursive: true, filter: (s) => !s.includes('node_modules') });
-      const pasta = join(tmp, PASTA_CARTOES);
-      const nomes = readdirSync(pasta).sort();
-      const dados = nomes.map((n) => parse(readFileSync(join(pasta, n), 'utf8')) as Sintetico);
-      const c = sintetico();
-      dados.push(c);
-      mudar(c, dados);
-      rmSync(pasta, { recursive: true });
-      mkdirSync(pasta);
-      dados.forEach((d, i) => writeFileSync(join(pasta, `${d.id}-teste-${i}.yaml`), stringify(d)));
-      const { cartoes } = lerCartoes(tmp);
-      return validarCartoes(tmp, cartoes);
-    } finally {
-      rmSync(tmp, { recursive: true, force: true });
-    }
+    const pasta = join(tmp, PASTA_CARTOES);
+    const dados = reais.map((t) => parse(t) as Sintetico);
+    const c = sintetico();
+    dados.push(c);
+    mudar(c, dados);
+    rmSync(pasta, { recursive: true });
+    mkdirSync(pasta);
+    dados.forEach((d, i) => writeFileSync(join(pasta, `${d.id}-teste-${i}.yaml`), stringify(d)));
+    return validarCartoes(tmp, lerCartoes(tmp).cartoes);
   };
   const regras = (d: { nivel: string; regra: string }[]) => erros(d).map((x) => x.regra);
   const regrasDe = (mudar: (c: Sintetico, todos: Sintetico[]) => void) => regras(comMudanca(mudar));
