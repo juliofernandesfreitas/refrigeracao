@@ -24,7 +24,7 @@ function recorte(el: Element, q: DOMRect) {
 export function areaDeToque(b: Element): { l: number; a: number } {
   const v = b.getBoundingClientRect(); if (v.top < 0 || v.bottom > innerHeight || v.left < 0 || v.right > innerWidth) b.scrollIntoView({ block: 'center', inline: 'center' });
   const r = b.getBoundingClientRect(), x = (Math.max(0, r.left) + Math.min(innerWidth, r.right)) / 2, y = (Math.max(0, r.top) + Math.min(innerHeight, r.bottom)) / 2;
-  const meu = (px: number, py: number) => { const e = document.elementFromPoint(px, py); return !!e && (e === b || b.contains(e)); };
+  const meu = (px: number, py: number) => { const e = (b.getRootNode() as Document | ShadowRoot).elementFromPoint(px, py); return !!e && (e === b || b.contains(e)); };
   // Fora da parte visível não há como sondar: vale o retângulo do botão.
   if (r.bottom < 1 || r.top > innerHeight - 1 || r.right < 1 || r.left > innerWidth - 1 || !meu(x, y)) return { l: r.width, a: r.height };
   const anda = (dx: number, dy: number) => { let n = 0; while (n < 60 && meu(x + dx * (n + 1), y + dy * (n + 1))) n++; return n; };

@@ -317,12 +317,15 @@ export function App() {
   const reaberta = telaDica !== null && dicaReaberta === telaDica;
   const botaoAjuda = <BotaoAjudaDica tela={telaDica} aberta={reaberta} aoAlternar={() => setDicaReaberta(reaberta ? null : telaDica)} />;
 
+  // Tema Modos: o modo é a casa. De Medir, Ferramentas ou Serviços, o Voltar leva a ele antes de pensar em sair.
+  const voltaAoModo = tema === 'modos' && lugar.aba !== 'inicio';
   // Botão Voltar do Android: fecha janelas, depois resultado e subtelas; na tela principal pede confirmação para sair.
   const saida = useSaidaSegura({
-    podeVoltarNoApp: () => resultadoAberto || sub !== null || naFicha,
+    podeVoltarNoApp: () => resultadoAberto || sub !== null || naFicha || voltaAoModo,
     voltarNoApp: () => {
       if (resultadoAberto) fecharResultado();
       else if (naFicha) fecharEquip();
+      else if (sub === null && voltaAoModo) mudarLugar({ aba: 'inicio' });
       else fecharSub();
     },
   });
@@ -562,7 +565,7 @@ export function App() {
   if (manif) {
     return (
       <>
-        <Casca hud={hudDoTema(tema)} cfg={cfg} cfgConta={cfgConta} set={set} prefs={prefs} setPrefs={setPrefs} lugar={lugar} mudarLugar={mudarLugar}
+        <Casca hud={hudDoTema(tema)} modos={tema === 'modos'} abrirEquip={abrirEquip} cfg={cfg} cfgConta={cfgConta} set={set} prefs={prefs} setPrefs={setPrefs} lugar={lugar} mudarLugar={mudarLugar}
           tela={sub} arg={arg} abrir={abrirSub} voltar={fecharSub} andamento={andamento} setAndamento={setAndamento} setLeituras={setLeituras}
           atual={atual} localAtual={atual?.local || (eqAndamento ? etiquetaEquipamento(cadastro, eqAndamento) : null)} arExterno={arExterno}
           pedido={pedidoDiag} setPedido={setPedidoDiag} setSintoma={setSintoma} setContestacao={setContestacao} fluido={acoesFluido}

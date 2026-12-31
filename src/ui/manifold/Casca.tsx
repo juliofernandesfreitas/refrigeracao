@@ -65,6 +65,11 @@ import { MedirVacuo } from './Vacuo';
 import type { Hud } from '../tema';
 import { PainelHud } from '../hud/Painel';
 import { SituacaoTopo } from '../hud/pecas';
+import { TelaModosAdiada } from '../modos/adiada';
+import { modoAtual, useEscolhas } from '../modos/escolhas';
+import type { AcoesModos } from '../modos/funcoes';
+import { etiquetaEquipamento, nomeEquipamento } from '../cadastro';
+import { alternarPausa } from '../new/base';
 
 /** Leva as leituras dos aparelhos para a medição só enquanto uma tela de medição está aberta. */
 function ComAparelhos({ cfg, leituras, setLeituras, ligado, children }: {
@@ -109,6 +114,10 @@ function FaixaParada() {
 export interface PropsCasca {
   /** Visual da Central do PC: qual tela inicial; null no tema Manifold. */
   hud: Hud | null;
+  /** Tema Modos: a tela inicial é o modo escolhido, em tela cheia. */
+  modos: boolean;
+  /** Abre a ficha de um aparelho cadastrado. */
+  abrirEquip: (id: string) => void;
   /** Configuração guardada e a das contas (com o gás do manifold, quando ele manda). */
   cfg: Config; cfgConta: Config; set: (m: Partial<Config>) => void;
   prefs: Preferencias; setPrefs: (m: Partial<Preferencias>) => void;
@@ -137,7 +146,11 @@ export interface PropsCasca {
 }
 
 export function Casca(p: PropsCasca) {
-  const { hud, cfg, cfgConta, lugar, tela, arg, andamento, arExterno, abrir } = p;
+  const { hud, modos, cfg, cfgConta, lugar, tela, arg, andamento, arExterno, abrir } = p;
+  /** Os temas da Central e o Modos têm Ajustes na barra de baixo, e a primeira aba com nome próprio. */
+  const cinco = hud !== null || modos;
+  const [escolhas] = useEscolhas();
+  const noModo = modos && tela === null && lugar.aba === 'inicio';
   const leituras = andamento.leituras;
   const perfil = cfg.perfis.find((x) => x.id === cfg.perfil) ?? cfg.perfis[0];
   const [modo] = useModoDiagnostico();
@@ -221,7 +234,19 @@ export function Casca(p: PropsCasca) {
     }
   })();
 
+  const aparelhosDoModo = useMemo(() => (modos ? p.cadastro.equipamentos.slice(0, 12).map((e) => ({ id: e.id, nome: nomeEquipamento(e), sub: etiquetaEquipamento(p.cadastro, e) })) : []), [modos, p.cadastro]);
+  /** O que um modo pode pedir ao app. Nada aqui é novo: são as telas, o fluido, a pausa e o salvar de sempre. */
+  const acoesModos: AcoesModos = {
+    abrir: (t, a) => (acharFerramenta(t) ? abrirFerramenta(t as Ferramenta, a) : abrir(t, a)),
+    lugar: p.mudarLugar, equipamento: p.abrirEquipamento, fluido: p.fluido.aoEscolher, salvar: p.aoSalvar, relatar: p.abrirRelato, ficha: p.abrirEquip, pausar: alternarPausa,
+    resultado: () => (resultado ? abrir('resultado') : p.mudarLugar({ aba: 'medir', medir: 'pressoes' })),
+  };
+
   const telaDeMedicao = ({ camposBt, amperes }: LeiturasDosAparelhos): ComponentChildren => {
+    if (noModo) {
+      return <TelaModosAdiada cfg={cfgConta} perfil={perfil} leituras={leituras} auto={auto} camposBt={camposBt} resultado={resultado} diag={modo === 'automatico' ? resultado?.d ?? null : diagPedido}
+        local={p.localAtual || p.equipamento.split(' · ')[1]} equipamentos={aparelhosDoModo} acoes={acoesModos} avisoAtualizacao={p.avisoAtualizacao} />;
+    }
     if (tela === null && lugar.aba === 'medir') {
       return (
         <MedirPressoes hud={hud} cfg={cfgConta} cfgGuardado={cfg} leituras={leituras} setLeituras={p.setLeituras} camposBt={camposBt} pausa={pausa} resultado={resultado} diagPedido={diagPedido}
@@ -249,11 +274,26 @@ export function Casca(p: PropsCasca) {
   };
 
   const noAltoDaAba = tela === null;
-  const titulo = tela ? tituloDaTela(tela) : hud && lugar.aba === 'inicio' ? 'Painel' : tituloDaAba(lugar.aba, new Date());
+  const titulo = tela ? tituloDaTela(tela) : cinco && lugar.aba === 'inicio' ? 'Painel' : tituloDaAba(lugar.aba, new Date());
   const emAjustes = ehDeAjustes(tela);
   // O topo mostra o fluido das contas: com o manifold ligado, é o dele (como a linha do fluido no tema Manifold).
   const contexto = p.equipamento.replace(dadosFluido(cfg.fluido).rotulo, dadosFluido(cfgConta.fluido).rotulo)
     .split(' · ').map((x, i) => (i === 1 ? x.toUpperCase() : x)).join(' · ');
+  const folhasDaMedicao = (
+    <>
+      <ComoMedirFolha leitura={explicar} rotulo={EXTRAS.find((e) => e.k === explicar)?.rotulo ?? ''} aoFechar={() => setExplicar(null)} />
+      {relato && <FolhaSintoma aberta={causas} sintoma={relato} perfil={perfil} aoFechar={() => setCausas(false)} />}
+    </>
+  );
+  // O modo ocupa a tela inteira e tem a própria barra; as leituras entram do mesmo jeito que nas outras telas de medição.
+  if (noModo) {
+    return (
+      <>
+        <main class="tela modos-main"><ComAparelhos cfg={cfg} leituras={leituras} setLeituras={p.setLeituras} ligado={pausa === null}>{telaDeMedicao}</ComAparelhos></main>
+        {folhasDaMedicao}
+      </>
+    );
+  }
   return (
     <>
       <header class={`painel-topo mf-topo${noAltoDaAba ? '' : ' com-voltar'}`}>
@@ -266,7 +306,7 @@ export function Casca(p: PropsCasca) {
           {tela === 'estatica' && p.limparEstatica && <button type="button" class="mf-limpar" onClick={p.limparEstatica}>Limpar</button>}
           {hud && noAltoDaAba && lugar.aba !== 'servicos' && <SituacaoTopo aoTocar={() => abrir('instrumentos')} />}
           <BotaoAjudaDica tela={dica} aberta={ajuda} aoAlternar={() => setAjuda(!ajuda)} />
-          {!hud && noAltoDaAba && lugar.aba === 'inicio' && (
+          {!cinco && noAltoDaAba && lugar.aba === 'inicio' && (
             <button type="button" class="mf-icone" onClick={() => abrir('ajustes')} aria-label={p.avisoAtualizacao ? 'Ajustes, há novidade' : 'Ajustes'}><Icone nome="engrenagem" tamanho={26} />{p.avisoAtualizacao && <span class="mf-ponto" />}</button>
           )}
         </div>
@@ -289,11 +329,11 @@ export function Casca(p: PropsCasca) {
         <FaixaParada />
         <nav class="mf-nav" aria-label="Abas">
           {ABAS_MANIFOLD.map((a) => (
-            <button type="button" key={a.id} class={`aba-${a.id}`} aria-current={lugar.aba === a.id && !(hud && emAjustes) ? 'page' : undefined} onClick={() => p.mudarLugar({ aba: a.id })}>
-              <Icone nome={a.icone} tamanho={24} espessura={2} /><span>{hud && a.id === 'inicio' ? 'Painel' : a.nome}</span>
+            <button type="button" key={a.id} class={`aba-${a.id}`} aria-current={lugar.aba === a.id && !(cinco && emAjustes) ? 'page' : undefined} onClick={() => p.mudarLugar({ aba: a.id })}>
+              <Icone nome={a.icone} tamanho={24} espessura={2} /><span>{a.id !== 'inicio' || !cinco ? a.nome : modos ? modoAtual(escolhas).nome : 'Painel'}</span>
             </button>
           ))}
-          {hud && (
+          {cinco && (
             <button type="button" class="aba-ajustes" aria-current={emAjustes ? 'page' : undefined} aria-label={p.avisoAtualizacao ? 'Ajustes, há novidade' : 'Ajustes'}
               onClick={() => { if (tela === 'ajustes') window.scrollTo(0, 0); else if (emAjustes) p.voltar(); else abrir('ajustes'); }}>
               <Icone nome="engrenagem" tamanho={24} espessura={2} /><span>Ajustes</span>{p.avisoAtualizacao && <i class="mf-ponto" />}
@@ -301,8 +341,7 @@ export function Casca(p: PropsCasca) {
           )}
         </nav>
       </div>
-      <ComoMedirFolha leitura={explicar} rotulo={EXTRAS.find((e) => e.k === explicar)?.rotulo ?? ''} aoFechar={() => setExplicar(null)} />
-      {relato && <FolhaSintoma aberta={causas} sintoma={relato} perfil={perfil} aoFechar={() => setCausas(false)} />}
+      {folhasDaMedicao}
     </>
   );
 }
