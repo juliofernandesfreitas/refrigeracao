@@ -26,6 +26,8 @@ export const PAUSA_MS = 100;
 export interface Cadencia extends Dist { porSegundo: number; perdidos: number | null; pausas: number;
   /** Só com registro de movimento (regra 2): o que a regra 1 contaria, para comparar com testes antigos, e quantos buracos de até 100 ms são pausa provada. */
   perdidosRegra1?: number | null; pausasProvadas?: number;
+  /** Quadros que podem ter faltado em buracos acima de 100 ms com pausa provada só em parte: a página pode ter ficado em movimento sem ter imagem nova. Somados aos perdidos, dão o limite de cima. */
+  incertos?: number;
   /** Buracos acima de 100 ms com movimento o tempo todo. Não entram nos perdidos; pedem conferência. */
   travadas?: number }
 /** Tempo (µs) sem nenhum movimento na página entre dois instantes. Fora do que foi registrado, vale movimento: só se desconta o que está provado. */
@@ -49,13 +51,13 @@ export function cadencia(t: number[], durUs: number, periodoMs: number | null, m
   let perdidos: number | null = null;
   if (periodoMs) { perdidos = 0; let ritmo = 0; for (const x of iv) { if (x <= periodoMs * 1.5) { ritmo++; continue; } if (ritmo >= 3 && x <= PAUSA_MS) perdidos += Math.round(x / periodoMs) - 1; ritmo = 0; } }
   if (mov && periodoMs) {
-    let p = 0, r = 0, pr = 0, tr = 0; iv.forEach((x, i) => { if (x <= periodoMs * 1.5) { r++; return; }
+    let p = 0, r = 0, pr = 0, tr = 0, inc = 0; iv.forEach((x, i) => { if (x <= periodoMs * 1.5) { r++; return; }
 if (r >= 3) {
-        // O excesso além da pausa provada conta como perda, mesmo emendado num descanso longo. Acima de 100 ms de excesso, é buraco a conferir.
+        // O excesso além da pausa provada conta como perda; emendado num descanso longo, fica como incerto. Acima de 100 ms de excesso, é buraco a conferir.
         const pv = provada(i), sobra = x - par[i]; if (pv && x <= PAUSA_MS) pr++;
-        if (sobra > PAUSA_MS) tr++; else p += Math.max(0, Math.round(sobra / periodoMs) - 1 - (pv ? ARRANQUE : 0));
+        const n = Math.max(0, Math.round(sobra / periodoMs) - 1 - (pv ? ARRANQUE : 0)); if (sobra > PAUSA_MS) tr++; else if (pv && x > PAUSA_MS) inc += n; else p += n;
       } r = 0; });
-    return { ...d, porSegundo: (distintos(t).length / durUs) * 1e6, perdidos: p, pausas: iv.length - curtos.length, perdidosRegra1: perdidos, pausasProvadas: pr, travadas: tr };
+    return { ...d, porSegundo: (distintos(t).length / durUs) * 1e6, perdidos: p, pausas: iv.length - curtos.length, perdidosRegra1: perdidos, pausasProvadas: pr, incertos: inc, travadas: tr };
   }
   return { ...d, porSegundo: (distintos(t).length / durUs) * 1e6, perdidos, pausas: iv.length - curtos.length };
 }
@@ -99,8 +101,9 @@ export function resumir(series: Serie[], durUs: number): Resumo {
   const depoisDePausa = (x: number) => { let k = inst.length - 1; while (k >= 0 && inst[k] > x - 500) k--; return k < 0 || x - inst[k] > PAUSA_MS * 1000; };
   const conta = (id: string) => (tem(id) ? r(id).t.length : null), ult = <X,>(v: X[]) => (v.length ? v[v.length - 1] : null);
   const m = r('pagina.marca'), ap = r('apresentado').t, aberturaMs = m.t.length ? m.v[0] : null, prim = m.t.length ? ap.find((x) => x > m.t[0]) : undefined;
-  // O movimento é da página; o quadro chega à tela um pouco depois. O atraso típico sai do próprio trecho.
-  const mv = por.get('pagina.movimento'), at = num(r('apresentado').v), atraso = at.length ? posto(Float64Array.from(at).sort(), 0.5) : 20;
+  // O movimento é da página; o quadro chega à tela um pouco depois. Um pedido feito com a tela parada espera o próximo desenho e infla o
+  // valor: por isso vale o décimo mais rápido do trecho, não o do meio (erro do Lab 0.4, que contava descanso como perda).
+  const mv = por.get('pagina.movimento'), at = num(r('apresentado').v), atraso = at.length ? posto(Float64Array.from(at).sort(), 0.1) : 20;
   const cobertura: Record<string, number> = {}, perdidas: Record<string, number> = {};
   for (const s of series) { cobertura[s.id] = r(s.id).t.length; if (s.perdidas) perdidas[s.id] = s.perdidas; }
   return {

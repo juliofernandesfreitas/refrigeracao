@@ -167,8 +167,29 @@ O Júlio dispensou a escolha pelas prévias e pediu as duas identidades no aplic
 - Layout: 492 telas (41 cenas), em pé e deitado, três letras, claro e escuro: nenhum texto cortado e nenhum alvo pequeno.
 - **Não verificado:** o Lab 0.4 em aparelho real, em especial 120 quadros por segundo, consumo e a regra 2 no WebView do S25 Ultra. O Chromium de teste anda a 60.
 
-## Próximo passo
+## Resultados do Finalistas (Lab 0.4, 31/12/2026)
 
-O Júlio usa o app de quatro modos nas duas identidades e roda o teste **Finalistas**. Depois decide a identidade e se autoriza a etapa seguinte. Nada foi integrado ao aplicativo oficial.
+36 trechos, sem interrupção. Só as amostras brutas foram enviadas; as telas foram separadas pelo padrão dos gestos. **A1 e A2 não puderam ser distinguidas.** Identidade usada e uso de ventilador não foram informados.
 
-**Depois deste Lab, a pedido dele:** um segundo app de teste com os temas atuais do aplicativo oficial, onde ele relatou lentidão e dificuldade de tocar e ler em todos os grupos de temas. O oficial já tem o "Modo de teste dos instrumentos", e pode ser aberto dentro de um app de teste sem ser alterado. Ainda não começou.
+| Tela | Perdidos, leitura ao vivo (8 s) | Com gestos (12 s) |
+|---|---|---|
+| C2 | 0 | 2 a 8 (antes, 0 a 1) |
+| E | 0 | 0, e até 6 no pior caso |
+| C1 | 0 | 1, e até 6 no pior caso |
+| D | 1 a 2 | 3 a 6 (antes, 9 a 14) |
+| A1 e A2 | 0 a 2 | 6 a 14, e até 31 no pior caso |
+
+- **Erro da regra 2 no Lab 0.4, corrigido no código.** O atraso entre a página e a tela saía da mediana das respostas; com a tela parada, o pedido espera o próximo desenho e a mediana chegava a 100 ms, quando o real é de 17 a 33. Descanso contava como perda. **Os quadros perdidos que o Lab 0.4 mostra no celular para A1 e A2 não valem.**
+- Agora há três números: perdidos (certos), incertos (ao lado de um descanso longo) e a contagem antiga. Os dados brutos não mudam e podem ser recalculados com `lab/testes/recalcular.mjs`.
+- C2 e D passaram de 120 para cerca de 76 quadros desenhados por segundo com a leitura mudando, por causa da animação que descansa.
+- Um trecho da C2 marcou 8,7 W com a CPU do Lab baixa: foi outra atividade do celular e o consumo foi descartado.
+
+### Limitações de todos os resultados do Lab
+- Um aparelho só, três repetições no máximo: mostra variação, não prova superioridade.
+- Telas de estudo com leitura simulada. O aplicativo oficial tem Bluetooth, gravação e dados reais por trás.
+- Temperatura e ventilador mudaram entre os testes; potência de trecho curto é só sinal.
+- CPU não inclui o JavaScript da página; GPU por quadro não compara versões.
+
+## Encerramento
+
+Em 31/12/2026 o Júlio encerrou a fase experimental e autorizou a integração dos quatro modos no aplicativo oficial. **Não haverá outro APK do Lab só para a medição.** O Lab, as 12 versões, os sete modos e o Montar a minha ficam aqui para uso futuro. A integração está em `05-INTEGRACAO.md`.

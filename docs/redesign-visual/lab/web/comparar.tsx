@@ -10,6 +10,7 @@ export interface Ind { id: string; nome: string; un: string; et: Etiqueta; de: (
 /** Indicadores do painel. As três medidas de quadro têm linhas próprias. */
 export const INDS: Ind[] = [
   { id: 'apPerd', nome: 'Apresentação: quadros perdidos', un: 'quadros', et: 'calculada', de: (r) => r.apresentado?.perdidos ?? null, casas: 0, nota: 'Buracos de até 100 ms no meio de um movimento. Só deixa de contar o tempo em que a página comprovadamente não movia nada.' },
+  { id: 'apInc', nome: 'Apresentação: quadros incertos', un: 'quadros', et: 'estimada', de: (r) => r.apresentado?.incertos ?? null, casas: 0, nota: 'Podem ter faltado ao lado de um descanso longo. Somados aos perdidos, dão o pior caso.' },
   { id: 'apTrav', nome: 'Apresentação: buracos acima de 100 ms em movimento', un: 'buracos', et: 'calculada', de: (r) => r.apresentado?.travadas ?? null, casas: 0, nota: 'A conferir: pode ser travamento ou uma animação que já não mudava a imagem.' },
   { id: 'apR1', nome: 'Apresentação: perdidos pela contagem antiga', un: 'quadros', et: 'calculada', de: (r) => (r.apresentado ? r.apresentado.perdidosRegra1 ?? r.apresentado.perdidos : null), casas: 0, soInfo: true, nota: 'Regra usada até o Lab 0.3, em que o descanso de uma animação podia contar como perda. Fica aqui para comparar com os testes antigos.' },
   { id: 'apP95', nome: 'Apresentação: intervalo P95', un: 'ms', et: 'calculada', de: (r) => r.apresentado?.p95 ?? null, casas: 1 },

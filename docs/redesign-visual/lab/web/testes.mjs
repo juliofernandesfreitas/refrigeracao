@@ -39,7 +39,12 @@ t('evidência: apresentação que segue o conteúdo é aceita', () => { const j 
 const anima = (tira = () => false) => { const q = [], m = { t: [], v: [], atrasoUs: 20000 }; for (let s = 0; s < 8; s++) { m.t.push(s * 1e6, s * 1e6 + 916667); m.v.push(1, 0); for (let i = 0; i < 110; i++) if (!tira(s, i)) q.push(Math.round(s * 1e6 + 20000 + (i + 1) * P * 1000)); } return [q, m]; };
 t('regra 2: descanso provado não é perda, e a contagem antiga fica guardada', () => { const [q, m] = anima(), n = R.cadencia(q, 8.1e6, P, m), v = R.cadencia(q, 8.1e6, P); assert.ok(v.perdidos >= 70, String(v.perdidos)); assert.equal(n.perdidos, 0); assert.equal(n.perdidosRegra1, v.perdidos); assert.equal(n.pausasProvadas, 7); assert.ok(n.pior < 10); });
 t('regra 2: engasgo no meio da animação continua contado', () => { const [q, m] = anima((s, i) => s === 3 && i > 40 && i <= 50); assert.equal(R.cadencia(q, 8.1e6, P, m).perdidos, 10); });
-t('regra 2: engasgo emendado no descanso só perde a parte provada', () => { const [q, m] = anima((s, i) => s === 3 && i >= 102); const n = R.cadencia(q, 8.1e6, P, m); assert.ok(n.perdidos >= 5 && n.perdidos <= 8, JSON.stringify(n)); });
+t('regra 2: engasgo emendado no descanso só perde a parte provada', () => { const [q, m] = anima((s, i) => s === 3 && i >= 102); const n = R.cadencia(q, 8.1e6, P, m); assert.ok(n.perdidos === 0 && n.incertos >= 5 && n.incertos <= 8, JSON.stringify(n)); });
+t('regra 2: pedido que esperou o próximo desenho não estica o atraso', () => {
+  // Bancada no S25 Ultra: 0,42 s de animação por segundo; a maioria das respostas vem de pedidos que esperaram.
+  const t = [], v = [], mt = [], mv = []; for (let s = 0; s < 8; s++) { mt.push(s * 1e6, s * 1e6 + 42e4); mv.push(1, 0); for (let i = 1; i <= 50; i++) { t.push(Math.round(s * 1e6 + 25000 + i * P * 1000)); v.push(i <= 20 ? 25 : 110); } }
+  const r = R.resumir([serie('apresentado', t, v), serie('pagina.movimento', mt, mv), serie('tela.taxa', [0], [120])], 8e6).apresentado; assert.equal(r.perdidos, 0); assert.equal(r.incertos, 0); assert.equal(r.travadas, 0);
+});
 t('regra 2: travamento longo em movimento aparece', () => { const [q, m] = anima((s, i) => s === 3 && i > 40 && i <= 60); assert.equal(R.cadencia(q, 8.1e6, P, m).travadas, 1); });
 t('regra 2: sem prova de pausa, vale perda', () => { const [q] = anima(), m = { t: [0], v: [1], atrasoUs: 20000 }; assert.equal(R.cadencia(q, 8.1e6, P, m).perdidos, R.cadencia(q, 8.1e6, P).perdidos); });
 t('instantes repetidos contam um quadro só', () => { const x = us(150, 1000 / 30), r = [...x, ...x, ...x, ...x]; assert.equal(R.distintos(r).length, 150); assert.equal(R.julgar([passo(30, r, { leituras: ler(30, 20) }), passo(0, [])]).veredito, 'corresponde'); });
