@@ -22,7 +22,9 @@ export function Fita({ lado, L, h, abrir }: { lado: 'baixa' | 'alta'; L: Lida; h
   // A fita é desenhada em torno de uma âncora redonda e só desliza; os riscos não são refeitos a cada leitura.
   // A âncora só muda depois de 8 psi, para uma leitura que oscila não refazer a fita; a margem de 12 além da janela cobre a diferença.
   const guarda = useRef(Math.round(p / 10) * 10); if (Math.abs(p - guarda.current) > 8) guarda.current = Math.round(p / 10) * 10;
-  const anc = guarda.current, y = (v: number) => MEIO - (v - anc) * px;
+  const anc = guarda.current, desliza = (p - anc) * px, antes = useRef(desliza), salto = Math.abs(desliza - antes.current); antes.current = desliza;
+  // Mudança menor que um ponto da tela não vira animação: seriam quadros iguais. As demais correm na taxa cheia, mais longas quanto maior o salto.
+  const dura = salto < 0.6 ? 0 : Math.min(900, Math.round(420 + salto * 16)), y = (v: number) => MEIO - (v - anc) * px;
   const k = psigPara(1, e.unidade), alvoPasso = (alc * k) / 3, m = 10 ** Math.floor(Math.log10(alvoPasso)), passo = [1, 2, 5, 10].map((x) => x * m).find((x) => x >= alvoPasso * 0.62)!;
   const lo = anc - alc - 12, hi = anc + alc + 12, us: number[] = [];
   for (let i = Math.ceil((lo * k) / (passo / 5)); i <= (hi * k) / (passo / 5); i++) us.push(i);
@@ -35,7 +37,7 @@ export function Fita({ lado, L, h, abrir }: { lado: 'baixa' | 'alta'; L: Lida; h
       <span class="ft-t"><b>{g[kP].curto}</b><i>{rotUn(e.unidade)}</i><small>{lado === 'baixa' ? '°C no orvalho' : '°C na bolha'}</small></span>
       <span class="ft-j">
         {/* Camada pronta que só desliza. A chave troca com a âncora: a fita nova já nasce no lugar, sem correr de uma para a outra. */}
-        <span class="ft-m" key={`${anc}|${alc}`} style={{ transform: `translateY(${(((p - anc) * px) / AH) * 100}%)` } as never} aria-hidden="true"><svg viewBox={`0 0 ${AW} ${AH}`}>
+        <span class="ft-m" key={`${anc}|${alc}`} style={{ transform: `translateY(${(desliza / AH) * 100}%)`, transitionDuration: `${dura}ms` } as never} aria-hidden="true"><svg viewBox={`0 0 ${AW} ${AH}`}>
             {alvo && <rect class="ft-faixa" x="78" width="36" y={y(alvo[1])} height={Math.max(3, y(alvo[0]) - y(alvo[1]))} rx="3" />}
             {us.map((i) => { const v = (i * passo) / 5, yy = y(v / k), g1 = i % 5 === 0; return <><path class={g1 ? 'r1' : 'r2'} d={`M${g1 ? 58 : 67} ${yy}H78`} />{g1 && <text x="51" y={yy + 6} text-anchor="end">{fmt(v, passo < 1 ? 1 : 0)}</text>}</>; })}
             {ts.map((t) => { const yy = y(psig(pressaoSaturacao(e.fluido, t, cx)!)), g1 = t % pt === 0; return <><path class={g1 ? 'r1 rt' : 'r2 rt'} d={`M114 ${yy}H${g1 ? 132 : 123}`} />{g1 && <text class="tt" x="138" y={yy + 5.5}>{fmt(t, 0)}°</text>}</>; })}

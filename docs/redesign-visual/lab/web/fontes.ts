@@ -12,6 +12,7 @@ export const FONTES: Record<string, FonteDic> = {
   apresentado: { interface: 'SurfaceControl.TransactionStats', relogio: M, resolucao: 'por quadro', cobre: 'Instante em que a janela foi à tela', naoCobre: 'Se o conteúdo da página mudou: ver o teste Conferir a evidência' },
   'apresentado.sem_horario': { interface: 'SurfaceControl.TransactionStats', relogio: M, resolucao: 'por resposta', cobre: 'Respostas sem horário', naoCobre: '' },
   'pagina.quadro': { interface: 'requestAnimationFrame', relogio: P, resolucao: 'por chamada', cobre: 'Cadência do JavaScript', naoCobre: 'Desenho e apresentação' },
+  'pagina.movimento': { interface: 'getAnimations, requestAnimationFrame do conteúdo, toque e rolagem', relogio: P, resolucao: 'por volta da tela, só quando muda', cobre: '1: algo se move na página; 0: nada se move. Prova as pausas', naoCobre: 'Se o quadro foi desenhado' },
   'pagina.tarefa_longa': { interface: 'PerformanceObserver longtask', relogio: P, resolucao: 'acima de 50 ms', cobre: 'Travamentos da linha principal da página', naoCobre: 'Tarefas menores' },
   'pagina.quadro_longo': { interface: 'PerformanceObserver long-animation-frame', relogio: P, resolucao: 'acima de 50 ms', cobre: 'Quadros longos da página', naoCobre: 'Quadros menores' },
   'pagina.marca': { interface: 'performance.now', relogio: P, resolucao: 'por evento', cobre: 'Abertura, troca, gesto ou atualização do código visual; o valor é a duração em ms ou o código', naoCobre: '' },

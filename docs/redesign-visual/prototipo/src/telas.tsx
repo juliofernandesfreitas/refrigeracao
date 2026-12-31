@@ -30,6 +30,6 @@ function Crua({ v, troca, semTroca }: { v: V; troca: (n: V) => void; semTroca?: 
   return v === 'a1' || v === 'a2' ? <PropA digital={v === 'a2'} aoTrocar={t} /> : v === 'b' ? <PropB /> : v === 'i1' ? <PropI aoTrocar={t} /> : v === 'i2' ? <PropI2 aoTrocar={t} /> : v === 'c1' ? <PropC aoTrocar={t} /> : v === 'c2' ? <PropC2 aoTrocar={t} /> : <PropD />;
 }
 export const Lz = ({ children }: { children: VNode }) => { const z = useEstado().zoom; return <div class={`lz lz${faixaLetra(z)}`}>{children}</div>; };
-export const Quatro = ({ identidade }: { identidade: Identidade }) => <Lz><AppQuatro identidade={identidade} versao={(v) => <Uma v={v as V} troca={() => {}} semTroca />} /></Lz>;
+export const Quatro = ({ identidade }: { identidade?: Identidade }) => <Lz><AppQuatro identidade={identidade} versao={(v) => <Uma v={v as V} troca={() => {}} semTroca />} /></Lz>;
 export const Modos = () => <Lz><AppModos versao={(v) => <Uma v={v as V} troca={() => {}} semTroca />} /></Lz>;
 

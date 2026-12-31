@@ -87,10 +87,10 @@ let fechaMenu: (() => void) | null = null;
 
 /* ---------- Conferir layout ---------- */
 function Layout({ voltar, info, lerInfo }: { voltar: () => void; info: Info | null; lerInfo: () => Promise<Info | null> }) {
-  const [quais, setQ] = useState<'versoes' | 'todas'>('versoes'), [ori, setOri] = useState<'atual' | 'duas'>('atual'), [andando, setA] = useState<{ c: Cena; i: number; n: number } | null>(null), [res, setR] = useState<LinhaLayout[] | null>(null), [erro, setE] = useState(''), palco = useRef<HTMLDivElement>(null), para = useRef(false);
+  const [quais, setQ] = useState<'quatro' | 'versoes' | 'todas'>('quatro'), [ori, setOri] = useState<'atual' | 'duas'>('atual'), [andando, setA] = useState<{ c: Cena; i: number; n: number } | null>(null), [res, setR] = useState<LinhaLayout[] | null>(null), [erro, setE] = useState(''), palco = useRef<HTMLDivElement>(null), para = useRef(false);
   useEffect(() => () => { para.current = true; aparelho.orientar({ modo: 'livre' }).catch(() => {}); }, []);
   const roda = async () => {
-    const antes = estadoAtual(), cenas = CENAS.filter((c) => c.id !== 'modos' && c.id !== 'minha' && (quais === 'todas' || c.grupo === 'versoes')), sis = Math.min(1.3, Number((await lerInfo())?.escalaLetra ?? 1)), letras = [...new Set([sis, 1, 1.15, 1.3].map((z) => Math.round(z * 100) / 100))], oris = ori === 'duas' ? (['retrato', 'paisagem'] as const) : (['atual'] as const);
+    const antes = estadoAtual(), cenas = CENAS.filter((c) => c.id !== 'quatro' && c.id !== 'modos' && c.id !== 'minha' && (quais === 'todas' || c.grupo === quais)), sis = Math.min(1.3, Number((await lerInfo())?.escalaLetra ?? 1)), letras = [...new Set([sis, 1, 1.15, 1.3].map((z) => Math.round(z * 100) / 100))], oris = ori === 'duas' ? (['retrato', 'paisagem'] as const) : (['atual'] as const);
     const n = cenas.length * letras.length * 2 * oris.length, out: LinhaLayout[] = []; let i = 0; para.current = false; setE('');
     try {
       await aparelho.telaAcesa({ ligar: true }).catch(() => {});
@@ -110,7 +110,7 @@ function Layout({ voltar, info, lerInfo }: { voltar: () => void; info: Info | nu
   const ruins = res?.filter((x) => x.sobrepostos.length || x.cortados.length) ?? [], alvos = new Set(res?.filter((x) => x.alvos.length).map((x) => x.nome));
   return <Pagina titulo="Conferir layout" voltar={voltar}>
     <p>O Lab abre cada tela, nos dois temas e em quatro tamanhos de letra, e procura texto sobreposto, texto cortado e botão pequeno.</p>
-    <Escolha nome="Telas" ops={[['versoes', 'As 12 versões'], ['todas', 'Tudo, com modos e prontas']]} v={quais} muda={setQ} /><Escolha nome="Posição do celular" ops={[['atual', 'Como está'], ['duas', 'Em pé e deitado']]} v={ori} muda={setOri} />
+    <Escolha nome="Telas" ops={[['quatro', 'App com quatro modos'], ['versoes', 'As 12 versões'], ['todas', 'Tudo, com modos e prontas']]} v={quais} muda={setQ} /><Escolha nome="Posição do celular" ops={[['atual', 'Como está'], ['duas', 'Em pé e deitado']]} v={ori} muda={setOri} />
     <div class="lab-exp"><button class="lab-forte" onClick={roda}>{res ? 'Conferir de novo' : 'Começar'}</button></div>{erro && <p role="status" class="lab-erro">{erro}</p>}
     {res && <><h2>{res.length === 0 ? 'Nada conferido' : ruins.length === 0 ? `Nenhum texto sobreposto ou cortado em ${res.length} telas` : `${ruins.length} de ${res.length} telas com problema`}</h2>
       <ul class="lab-lin">{ruins.map((x) => <li><strong>{x.nome}</strong><span>{x.tema}, letra {Math.round(x.letra * 100)}%, {x.orientacao}, {x.largura} × {x.altura}</span>{x.sobrepostos.map((s) => <span>Sobreposto: {s}</span>)}{x.cortados.map((s) => <span>Cortado: {s}</span>)}</li>)}</ul>
@@ -200,6 +200,7 @@ function Lab() {
       const conta = () => setNav((n) => ({ ...n, voltar: n.voltar + 1 }));
       if (pararEnsaio()) return true;
       if (fechaMenu) { fechaMenu(); conta(); return true; }
+      const mo = document.querySelector<HTMLElement>('.qt .mo-fundo'); if (mo) { mo.click(); conta(); return true; }
       if (document.querySelector('.fo-fundo')) { history.back(); conta(); return true; }
       if (telaR.current !== 'inicio') { sair(); conta(); return true; }
       return false;
@@ -212,12 +213,13 @@ function Lab() {
       : tela === 'painel' ? <Painel voltar={volta} lerInfo={lerInfo} /> : tela === 'relatorios' ? <Relatorios voltar={volta} info={info} />
         : tela === 'medir' ? <Medir voltar={volta} info={info} lerInfo={lerInfo} letra={letra || Math.min(1.3, Math.max(1, sistema))} />
           : <Pagina titulo="Refrigeração Lab"><p class="lab-ab">Aplicativo de teste, separado do oficial. Todas as leituras são simuladas.</p>
+            <button class="lab-app" onClick={() => abre('quatro')}><strong>App com quatro modos</strong><span>Instrumentação, Supervisório, Atendimento e Engenharia. Identidade, tema e animação ficam no menu de modos.</span><i aria-hidden="true"><b /><b /><b /><b /></i></button>
             <button class="lab-guia" onClick={() => setTela('guiada')}><strong>Avaliar as 12 versões</strong><span>{feitas === 0 ? 'Uma por vez: use a tela e dê a nota' : feitas < 12 ? `${feitas} de 12 com nota. Continue de onde parou` : 'As 12 têm nota. Rever ou enviar'}</span></button>
             <h2>Conferir o celular</h2><div class="lab-menuini">
               <button class="lab-1" onClick={() => setTela('medir')}><strong>Testes de desempenho</strong><span>Medir, continuar um teste e comparar versões</span></button><button onClick={() => setTela('painel')}><strong>Painel de métricas</strong><span>O que este celular consegue medir</span></button><button onClick={() => setTela('layout')}><strong>Conferir layout</strong><span>Texto sobreposto, cortado e botão pequeno</span></button>
               <button onClick={() => setTela('navegacao')}><strong>Navegação do Android</strong><span>Voltar, girar, sair, dividir a tela</span></button><button onClick={() => setTela('relatorios')}><strong>Relatórios</strong><span>Avaliações e arquivos salvos</span></button>
               </div>
-            <h2>Ver uma tela por vez</h2>{cond}<div class="lab-vers">{CENAS.filter((c) => !c.soConferir).map((c) => <button class={c.grupo === 'versoes' ? '' : 'larga'} onClick={() => abre(c.id)}>{c.grupo === 'versoes' && <b>{c.id.toUpperCase()}</b>}<span>{c.nome}</span></button>)}</div>
+            <h2>Ver uma tela por vez</h2>{cond}<div class="lab-vers">{CENAS.filter((c) => !c.soConferir && c.id !== 'quatro').map((c) => <button class={c.grupo === 'versoes' ? '' : 'larga'} onClick={() => abre(c.id)}>{c.grupo === 'versoes' && <b>{c.id.toUpperCase()}</b>}<span>{c.nome}</span></button>)}</div>
             <p class="lab-nota">Lab {String(info?.labVersao ?? 'fora do APK')}{info?.labCommit ? `, ${info.labCommit}` : ''}. Página {innerWidth} × {innerHeight} px.</p></Pagina>;
   return <div class={`lab lz${faixaLetra(tela === 'cena' || tela === 'guiada' ? 1 : e.zoom)}`} data-luz={e.luz}>{corpo}</div>;
 }

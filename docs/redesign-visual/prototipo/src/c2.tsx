@@ -2,9 +2,11 @@
  * C2, Supervisório avançado. Três coisas, três desenhos: local da medição (ponto neutro), desvio operacional
  * (marca na grandeza calculada, entre os pontos que a formam) e hipótese de defeito (só na lista, nunca confirmada).
  */
-import { useState } from 'preact/hooks';
+import type { ComponentChildren } from 'preact';
+import { useEffect, useRef, useState } from 'preact/hooks';
 import { Aviso, Forma, Ic, Janelas, LOCAL, Num, PARADO, Troca, fluido, fmt, fmtP, ler, muda, noLugar, rotUn, sitTxt, useEstado, type Grandeza, type Janela, type Lida, type NomeIc, type Peca } from './base';
 import { DADOS, EQUIP } from './c';
+import { RAMPA_MS, useDesperto } from './movimento';
 import { Compressor, Condensador, DefsPecas, Evaporador, Filtro, GradesFrente, Isolado, Pas, Registro, Tanque, Tubo, Valvula, Visor } from './pecas';
 
 const VW = 412, VH = 496;
@@ -16,8 +18,21 @@ const AREA: Record<Exclude<Peca, 'Sistema'>, [number, number, number, number]> =
 const ONDE: Record<string, Exclude<Peca, 'Sistema'> | null> = { falta: null, excesso: null, gnc: null, carga_termica: null, restricao: 'Linha de líquido', ar_evap: 'Câmara', ar_cond: 'Condensador', vet_fechada: 'Válvula de expansão', vet_aberta: 'Válvula de expansão', compressor: 'Compressor' };
 const INDICIO: Record<string, string> = { pBaixa: 'pressão de baixa (DTD)', pAlta: 'pressão de alta (CTOA)', sa: 'superaquecimento no evaporador', sr: 'sub-resfriamento', corrente: 'corrente', dtAr: 'ΔT do ar' };
 
+/** Ventilador: gira no compositor e desacelera até parar, sem salto, quando a ilustração descansa. */
+function Helice({ gira, desperto, style, children }: { gira: boolean; desperto: boolean; style: Record<string, string>; children: ComponentChildren }) {
+  const ref = useRef<HTMLSpanElement>(null);
+  useEffect(() => {
+    const a = gira ? ref.current?.getAnimations()[0] : undefined; if (!a) return;
+    const N = 9, de = a.playState === 'paused' ? 0 : a.playbackRate, ate = desperto ? 1 : 0; if (de === ate) return; if (ate) { a.updatePlaybackRate(0.1); a.play(); }
+    let n = 0; const id = setInterval(() => { n++; const k = n / N, v = de + (ate - de) * k * (2 - k); if (n < N) a.updatePlaybackRate(Math.max(0.05, v)); else { clearInterval(id); if (ate) a.updatePlaybackRate(1); else a.pause(); } }, RAMPA_MS / N);
+    return () => clearInterval(id);
+  }, [gira, desperto]);
+  return <span ref={ref} class={`fan2${gira ? ' gira' : ''}`} style={style}>{children}</span>;
+}
+
 export function Planta({ L, ir, abrir, foco }: { L: Lida; ir: (p: Peca) => void; abrir: (j: Janela) => void; foco: Peca | null }) {
   const e = useEstado(), { g, l } = L, anda = !e.hold && !L.semSinal && !PARADO;
+  const desperto = useDesperto(L.fora.map((x) => x.id + x.sit).join(), anda);
   /** Local da medição: ponto no tubo e linha até o valor, sem juízo. */
   const Med = ({ p, t, r, v, u, a = 'start', lado = '', s }: { p: [number, number]; t: [number, number]; r: string; v: string; u: string; a?: 'start' | 'end'; lado?: string; s?: string }) => (
     <g class={`m2 ${lado}`} text-anchor={a}><path class="m2-l" d={`M${p[0]} ${p[1]}L${a === 'end' ? t[0] + 3 : t[0] - 3} ${t[1] + 13}`} /><circle cx={p[0]} cy={p[1]} r="5.500" class="m2-p" /><circle cx={p[0]} cy={p[1]} r="1.900" class="m2-c" />
@@ -29,7 +44,7 @@ export function Planta({ L, ir, abrir, foco }: { L: Lida; ir: (p: Peca) => void;
   const alvo = (p: Exclude<Peca, 'Sistema'>) => { const [x, y, w, h] = AREA[p]; return <rect class="alv2" x={x} y={y} width={w} height={h} rx="10" role="button" tabIndex={0} aria-label={`Abrir ${p}`} onClick={() => ir(p)} onKeyDown={(ev) => { if (ev.key === 'Enter') ir(p); }} />; };
   const h = e.verificarC ? ONDE[e.verificarC] : null, hx = h && AREA[h];
   const z = foco && foco !== 'Sistema' ? AREA[foco] : null;
-  const fan = ([cx, cy, r]: [number, number, number], frio: boolean) => <span class={`fan2${anda ? ' gira' : ''}`} style={{ left: `${((cx - r * 0.96) / VW) * 100}%`, top: `${((cy - r * 0.96) / VH) * 100}%`, width: `${((r * 1.92) / VW) * 100}%` }}><Pas frio={frio} /></span>;
+  const fan = ([cx, cy, r]: [number, number, number], frio: boolean) => <Helice gira={anda} desperto={desperto} style={{ left: `${((cx - r * 0.96) / VW) * 100}%`, top: `${((cy - r * 0.96) / VH) * 100}%`, width: `${((r * 1.92) / VW) * 100}%` }}><Pas frio={frio} /></Helice>;
   return (
     <div class={`pl2${z ? ' pl2-z' : ''}`}><div class="pl2-in" style={z ? { transformOrigin: '0 0', transform: `translate(${Math.max(-55, Math.min(0, 50 - ((z[0] + z[2] / 2) / VW) * 155))}%, ${Math.max(-101, Math.min(0, 26.5 - ((z[1] + z[3] / 2) / VH) * 155))}%) scale(1.55)` } : undefined}>
       <svg viewBox={`0 0 ${VW} ${VH}`} aria-hidden="true">
@@ -116,7 +131,7 @@ export function PropC2({ aoTrocar }: { aoTrocar?: () => void }) {
           {!(nivel === 3 && peca === 'Sistema') && <Planta L={L} ir={ir} abrir={abrir} foco={nivel === 3 ? peca : null} />}
           {nivel === 2 ? <>
             {hip ? <p class="lg2 lg2-h"><i class="lg-h" />Verificar aqui: {hip.falha.nome.split(' (')[0].toLowerCase()}. Hipótese não confirmada.<button onClick={() => muda({ verificarC: null })}>Tirar</button></p>
-              : <p class="lg2"><span><i class="lg-m" />medição</span><span><i class="lg-d" />desvio</span><span><i class="lg-h" />hipótese</span><span class="lg2-i">Desenho e animação ilustrativos</span></p>}
+              : <p class="lg2"><span><i class="lg-m" />medição</span><span><i class="lg-d" />desvio</span><span><i class="lg-h" />hipótese</span><span class="lg2-i"><span class="lg2-l">Desenho e animação ilustrativos</span><span class="lg2-c">Desenho ilustrativo</span></span></p>}
             <div class="mds2">{DADOS.Sistema.map((k) => <Medida g={g[k]} abrir={abrir} />)}</div>
           </> : <section class="fc2">
             <h2>{peca}</h2>

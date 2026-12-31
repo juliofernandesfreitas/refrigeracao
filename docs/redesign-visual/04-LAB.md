@@ -1,6 +1,6 @@
 # Refrigeração Lab
 
-APK de teste, separado do aplicativo oficial, para avaliar as 12 versões, o app com modos e o "Montar a minha" no Galaxy S25 Ultra. Fases 1 e 2 autorizadas pelo Júlio em 30/12/2026; fase 3 e APK 0.2, no mesmo dia; correções e APK 0.3, também em 30/12/2026. **Bluetooth real, mudança no aplicativo, publicação e mesclagem não estão autorizados.**
+APK de teste, separado do aplicativo oficial, para avaliar as 12 versões, o app com modos e o "Montar a minha" no Galaxy S25 Ultra. Fases 1 e 2 autorizadas pelo Júlio em 30/12/2026; fase 3 e APK 0.2, no mesmo dia; correções e APK 0.3, também em 30/12/2026; app de quatro modos e APK 0.4 em 31/12/2026. **Bluetooth real, mudança no aplicativo, publicação e mesclagem não estão autorizados.**
 
 ## Situação
 
@@ -8,7 +8,8 @@ APK de teste, separado do aplicativo oficial, para avaliar as 12 versões, o app
 |---|---|
 | 1. Correção dos layouts | Pronta; defeitos achados no aparelho corrigidos na 0.2 |
 | 2. Lab, painel de métricas e exportação | **Funcionou no S25 Ultra** (Lab 0.1) |
-| 3. Testes de desempenho | Rodaram no S25 Ultra com o Lab 0.2; correções no Lab 0.3. **Falta a Comparação, com três repetições** |
+| 3. Testes de desempenho | Rodaram no S25 Ultra com os Labs 0.2 e 0.3 |
+| 4. App com quatro modos | APK 0.4 montado; **falta a avaliação no S25 Ultra** |
 | 4. Bluetooth real | Não autorizado |
 
 ## O que o S25 Ultra respondeu (Lab 0.1, Android 17, WebView 159)
@@ -73,14 +74,14 @@ Sem a permissão de internet, a página abre só com os arquivos de dentro do AP
 ## Chave de assinatura
 
 - Chave **descartável**, criada pelo roteiro numa pasta fora do repositório, com senha sorteada que não é mostrada. Não está no repositório nem na conversa.
-- Certificado dos APK 0.1, 0.2 e 0.3 (público), SHA-256: `f770ca1af17db4524191024db2a67ec42da392de8070b3511d27ff9ddfe19292`.
+- Certificado dos APK 0.1 a 0.4 (público), SHA-256: `f770ca1af17db4524191024db2a67ec42da392de8070b3511d27ff9ddfe19292`.
 - Se o ambiente de montagem se perder, a chave se perde: gera-se outra e é preciso desinstalar o Lab antes de instalar a versão nova. As notas dentro do Lab somem; os relatórios em Downloads ficam.
 - Se o Lab virar permanente, a chave deve ficar com o Júlio: num segredo do GitHub Actions cadastrado por ele (exige autorizar mudança na CI) ou no computador dele, assinando lá.
 
 ## Montar
 
 ```bash
-LAB_CHAVE_DIR=/pasta/fora/do/repositorio docs/redesign-visual/lab/montar-apk.sh 0.3 3
+LAB_CHAVE_DIR=/pasta/fora/do/repositorio docs/redesign-visual/lab/montar-apk.sh 0.4 4
 ```
 
 O segundo número é o código da versão e precisa aumentar a cada APK entregue. O roteiro reprova a montagem se houver permissão, referência ao aplicativo oficial, modo de depuração ou assinatura igual à oficial.
@@ -144,8 +145,30 @@ Completo (288 trechos), Alternância, Duração com a E e Conferir a evidência.
 - Sessão compartilhada, carregamento sob demanda e separação entre visual, navegação, cálculo e aquisição de dados.
 - Sem integração com o aplicativo oficial, Bluetooth, CI, mesclagem ou publicação.
 
+## O que mudou no Lab 0.4
+
+O Júlio dispensou a escolha pelas prévias e pediu as duas identidades no aplicativo.
+
+- **App com quatro modos** (`prototipo/src/quatro.tsx`): Instrumentação, Supervisório, Atendimento e Engenharia. No menu de modos ficam identidade (unificada ou de cada modo), tema e animação; a escolha é guardada no aparelho. Outra versão entra com uma linha na lista `QUATRO`.
+- **Arquitetura:** a leitura, o fluido, a unidade e a pausa vêm da sessão comum; as contas continuam no núcleo, só lidas; o módulo de medir só é montado quando escolhido. No Lab o código dos módulos vai num arquivo só; dividir o carregamento do código fica para a integração.
+- **Encaixe em 360 × 780:** com a barra de modos, a C2 deixava os comandos fora da tela. Agora C2, A1 e A2 cabem inteiras até a letra de 115%; a 130%, rolam.
+- **Animação econômica** (padrão no app de quatro modos): ventiladores e bolhas andam na taxa cheia e descansam 6 s depois do último toque ou mudança de situação, desacelerando. Em descanso, a tela só é desenhada quando a leitura muda. A contínua continua disponível, e as 12 versões avulsas usam a contínua, para comparar com os testes antigos.
+- **D:** abrir um detalhe fotografava a página inteira; agora só o cartão se move. Vidro, vapor e cobre ficam prontos, e o deslize entre etapas não redesenha a tela. No Chromium, o pior intervalo ao abrir o detalhe caiu de 50 para 17 ms.
+- **A2:** mudança menor que um ponto da tela não vira animação; as demais duram conforme o salto.
+- **Contagem de quadros, regra 2:** a página registra quando algo se move (animação, quadro pedido, dedo, rolagem). De cada buraco só se desconta o tempo comprovadamente parado, mais dois quadros de arranque; o excesso continua contando. Buracos acima de 100 ms em movimento aparecem à parte. A contagem antiga vai junto, e os testes anteriores mantêm os números, com aviso.
+- **Teste Finalistas:** as seis telas do app, três repetições, cerca de 8 min mais as esperas para esfriar.
+- Continuam no Lab: as 12 versões, os sete modos, o Montar a minha, os testes e os relatórios guardados.
+
+## Verificação (0.4)
+
+- Contas: 33 testes, incluindo engasgo no meio da animação, emendado no descanso e travamento longo, todos ainda contados. Os 345 trechos reais do Rápido e do Completo, refeitos, dão os mesmos números de antes.
+- Celular imitado, 0 falhas: quatro modos, descanso, Finalistas, evidência reavaliada, avaliação guiada, partes, condições, retomada e gestos das versões alteradas.
+- Bateria funcional das três versões alteradas (A2, C2 e D): 140 verificações, 0 falhas.
+- Layout: 492 telas (40 cenas), em pé e deitado, três letras, claro e escuro: nenhum texto cortado e nenhum alvo pequeno.
+- **Não verificado:** o Lab 0.4 em aparelho real, em especial 120 quadros por segundo, consumo e a regra 2 no WebView do S25 Ultra. O Chromium de teste anda a 60.
+
 ## Próximo passo
 
-**Autorizadas só as prévias**, em `rodada-5-*.jpg`: proposta 1, identidade unificada com uma cor viva por modo; proposta 2, cada modo com a sua identidade. No protótipo: `propostas.html?p=quatro&ident=uni` ou `&ident=propria`. O APK 0.4 espera a escolha do Júlio. A preferência inicial dele é a unificada.
+O Júlio usa o app de quatro modos nas duas identidades e roda o teste **Finalistas**. Depois decide a identidade e se autoriza a etapa seguinte. Nada foi integrado ao aplicativo oficial.
 
 **Depois deste Lab, a pedido dele:** um segundo app de teste com os temas atuais do aplicativo oficial, onde ele relatou lentidão e dificuldade de tocar e ler em todos os grupos de temas. O oficial já tem o "Modo de teste dos instrumentos", e pode ser aberto dentro de um app de teste sem ser alterado. Ainda não começou.

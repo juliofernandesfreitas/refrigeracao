@@ -60,6 +60,8 @@ export const LOCAL = 'Câmara 1, resfriados';
 const guardados = new Map<string, unknown>();
 /** Prepara o estado de uma tela antes de abri-la (usado pela lista de cenas do Lab). */
 export const prepara = (chave: string, v: unknown) => { guardados.set(chave, v); };
+/** Valor preparado, se houver. */
+export const preparado = <T,>(chave: string): T | undefined => guardados.get(chave) as T | undefined;
 export function useGuardado<T>(chave: string, ini: T | (() => T)): [T, (v: T | ((x: T) => T)) => void] {
   const [v, setV] = useState<T>(() => (guardados.has(chave) ? (guardados.get(chave) as T) : typeof ini === 'function' ? (ini as () => T)() : ini));
   const ref = useRef(v); ref.current = v;

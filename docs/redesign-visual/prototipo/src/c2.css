@@ -27,3 +27,5 @@
 .pc2 .ic { stroke-width:1.900; stroke-linecap:round; stroke-linejoin:round; } .pc2 .ic .d { fill:currentColor; fill-opacity:.18; } .pc2.sem-sinal .pl2,.pc2.sem-sinal .mds2,.pc2.sem-sinal .fc2-g { opacity:.55; } .pc2 .fo { border-radius:22px 22px 0 0; }
 @container (max-width:380px) { .q2-b { font-size:13.500px; gap:4px; } .q2 { gap:5px; padding-inline:8px; } .pc2 .aviso { font-size:12px; } .lg2-i { display:none; } .mds2 { gap:3px; margin-inline:5px; } .md2 { padding:6px 4px; } .md2 strong { font-size:21px; } .md2-n { font-size:12px; } }
 .ls2-a { padding:9px 0; line-height:1.250; } .ls2-a strong { margin-bottom:2px; }
+
+.lg2 .lg2-c { display:none; }

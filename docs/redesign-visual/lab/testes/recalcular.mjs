@@ -10,6 +10,7 @@ let mal = 0; const cmp = (a, b, onde) => { if (a && typeof a === 'object') { for
 // Fonte ligada e sem nenhuma amostra não gera linha no arquivo: o zero dela só existe no JSON.
 for (const x of tr) { const n = resumir(s[x.chave] ?? [], x.durUs), v = structuredClone(x.resumo); for (const k of Object.keys(v.cobertura)) if (!(k in n.cobertura) && v.cobertura[k] === 0) delete v.cobertura[k]; for (const k of ['tarefasLongas', 'quadrosLongos']) if (v[k] === 0 && n[k] === null) v[k] = null;
   // Do Lab 0.2: sem este campo, e com cada resposta contada como um quadro.
+  // Até o Lab 0.3 não havia registro de movimento: os campos da regra 2 não existem no arquivo.
   if (v.foraNaRetomada === undefined) { delete n.foraNaRetomada; if (v.apresentado) v.apresentado.porSegundo = n.apresentado?.porSegundo; }
   cmp(v, n, x.chave); }
 console.log(mal ? `${mal} diferenças` : `${tr.length} trechos conferidos: o resumo é igual ao recalculado das amostras brutas`); process.exit(mal ? 1 : 0);

@@ -22,6 +22,9 @@ export const ROTEIROS: Record<string, Acao[]> = {
   j: [{ nome: 'próximo estado', toca: '.j-seg', muda: '.j-lente' }, { nome: 'estado anterior', toca: '.j-ant', muda: '.j-lente' }, { nome: 'girar a órbita', arrasta: '.j-orb', dy: 0.42, dx: 0, ms: 420, muda: '.j-gira' }, ...detalhe('.j-nuc')],
 };
 
+/** O app com quatro modos usa os gestos da versão que está dentro dele. */
+export const roteiroDe = (cena: string): Acao[] => ROTEIROS[cena.replace(/^q-/, '')] ?? [];
+
 const marca = (e: Element | null) => { if (!e) return ''; const r = e.getBoundingClientRect(); return [e.scrollTop, e.scrollLeft, Math.round(r.top), Math.round(r.height), e.getAttribute('style'), e.getAttribute('data-k'), e.getAttribute('data-n'), e.innerHTML.length, [...e.querySelectorAll('[aria-current],[aria-pressed=true],[aria-expanded=true]')].map((x) => x.textContent).join(), [...e.querySelectorAll('path')].slice(0, 6).map((p) => p.getAttribute('d')).join(), e.closest('.rola')?.scrollTop].join('|'); };
 
 /** Executa um passo e devolve o que falhou, ou null. `pausa` obedece à interrupção do ensaio. */
