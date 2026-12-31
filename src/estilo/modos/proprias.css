@@ -179,3 +179,4 @@
 /* Letra ampliada no Clássico: rótulo quebra em vez de cortar. */
 :root[data-versao="c1"] :is(.campo-rotulo-nome, .campo-rotulo) { white-space: normal; overflow-wrap: anywhere; min-width: 0; } :root[data-versao="c1"] .md p { font-stretch: 72%; overflow-wrap: anywhere; min-width: 0; }
 :root[data-modos] .busca-fluido-limpar { min-width: 48px; min-height: 48px; }
+:root[data-modos] :is(.comp-legenda, .campos-linha + .nota, .grade-2 + .nota) { margin-top: 10px; }
