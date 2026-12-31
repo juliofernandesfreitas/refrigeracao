@@ -4,7 +4,7 @@ import { useEffect, useMemo, useRef, useState } from 'preact/hooks';
 import { est, faixaLetra, muda, useEstado, zeraTelas, type Cenario } from '../../prototipo/src/base';
 import { CAMPO, CENAS, CENA_TESTE, MODOS_NO_APP, TEMAS_REAIS, type Cena } from './cenas';
 import { analisar, textoLeitura } from './legibilidade';
-import { aoVivo, janelaDoApp, voltarNoApp } from './oficial';
+import { abrirFuncao, FUNCOES, sobraDoAntigo, aoVivo, janelaDoApp, voltarNoApp } from './oficial';
 import { conferir } from './conferidor';
 import { ETIQ, evidencias, montar, type Etiqueta, type Item } from './metricas';
 import { sondarPagina } from './pagina';
@@ -113,7 +113,7 @@ function Layout({ voltar, info, lerInfo }: { voltar: () => void; info: Info | nu
   if (andando) return <div class="lab-cena"><div class="lab-palco" ref={palco}><andando.c.El key={`${andando.c.id}${andando.i}`} ir={() => {}} /></div><div class="lab-tampa" aria-hidden="true" /><div class="lab-anda" role="status"><b style={{ width: `${(100 * andando.i) / andando.n}%` }} /><button onClick={() => { para.current = true; }}>Conferindo {andando.i} de {andando.n}. Parar</button></div></div>;
   const ruins = res?.filter((x) => x.sobrepostos.length || x.cortados.length) ?? [], alvos = new Set(res?.filter((x) => x.alvos.length).map((x) => x.nome));
   return <Pagina titulo="Conferir layout" voltar={voltar}>
-    <p>O Lab abre cada tela, no claro e no escuro, e procura texto sobreposto, texto cortado, letra pequena, contraste fraco e botão pequeno. No aplicativo real, passa por todas as abas com a letra do seu celular; nas telas de estudo, usa quatro tamanhos de letra.</p>
+    <p>O Lab abre cada tela, no claro e no escuro, e procura texto sobreposto, texto cortado, letra pequena, contraste fraco e botão pequeno. No aplicativo real, passa por todas as abas, e nos modos por 20 telas de cada versão, com a letra do seu celular; nas telas de estudo, usa quatro tamanhos de letra.</p>
     <Escolha nome="Telas" ops={[['real', 'Aplicativo real'], ['quatro', 'Estudo dos quatro modos'], ['versoes', 'As 12 versões'], ['todas', 'Todos os estudos']]} v={quais} muda={setQ} /><Escolha nome="Posição do celular" ops={[['atual', 'Como está'], ['duas', 'Em pé e deitado']]} v={ori} muda={setOri} />
     <div class="lab-exp"><button class="lab-forte" onClick={roda}>{res ? 'Conferir de novo' : 'Começar'}</button></div>{erro && <p role="status" class="lab-erro">{erro}</p>}
     {res && <><h2>{res.length === 0 ? 'Nada conferido' : ruins.length === 0 ? `Nenhum texto sobreposto ou cortado em ${res.length} telas` : `${ruins.length} de ${res.length} telas com problema`}</h2>
@@ -128,7 +128,11 @@ function Layout({ voltar, info, lerInfo }: { voltar: () => void; info: Info | nu
 async function conferirApp(c: Cena, { luz, z }: { luz: 'claro' | 'escuro'; z: number }, out: LinhaLayout[], palco: () => Element | null, parou: () => boolean) {
   const ini = performance.now(); while (!aoVivo(palco())) { if (parou()) return; if (performance.now() - ini > 15_000) throw new Error(`${c.nome}: o aplicativo não abriu a tempo`); await espera(120); } await espera(500);
   const d = janelaDoApp(palco())!.document, poe = (raiz: Element, aba: string) => { const w = d.defaultView!; out.push({ ...conferir(raiz, CAMPO), leitura: analisar(raiz), cena: c.id, nome: aba ? `${c.nome}, ${aba}` : c.nome, tema: luz, letra: z, orientacao: w.innerWidth > w.innerHeight ? 'paisagem' : 'retrato', largura: w.innerWidth, altura: w.innerHeight }); };
-  const isolada = d.querySelector('.modos-tela')?.shadowRoot?.querySelector('.lz'); if (isolada) { poe(isolada, ''); return; }
+  const isolada = d.querySelector('.modos-tela')?.shadowRoot?.querySelector('.lz'); if (isolada) {
+    poe(isolada, '');
+    for (const f of FUNCOES) { if (parou()) return; if (!await abrirFuncao(palco()!, f, espera)) throw new Error(`${c.nome}: a função ${f} não abriu`); const resto = sobraDoAntigo(palco()!); poe(d.body, f); if (resto) out[out.length - 1].cortados.push(`Sobrou do tema antigo: ${resto}`); d.dispatchEvent(new KeyboardEvent('keydown', { key: 'Escape', bubbles: true })); await espera(120); }
+    return;
+  }
   const n = d.querySelectorAll('.nav-inferior button,.mf-nav button').length;
   for (let i = 0; i < n; i++) { if (parou()) return; const b = d.querySelectorAll<HTMLElement>('.nav-inferior button,.mf-nav button')[i]; b?.click(); await espera(380); poe(d.body, b?.textContent?.trim() || `aba ${i + 1}`); }
 }
